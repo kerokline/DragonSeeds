@@ -59,6 +59,8 @@ segments:
     subsegments:
       - [0x800, rodata, main_rodata]
       - [0x3708, asm, main_text_0]
+      - [0x7244, c, main/80016A44]
+      - [0x7298, asm]
       - [0x7854, c, main/80017054]
       - [0x7864, asm]
       - [0x789C, c, main/8001709C]
