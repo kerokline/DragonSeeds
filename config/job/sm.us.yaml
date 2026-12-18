@@ -29,6 +29,7 @@ options:
 
   symbol_addrs_path:
     - config/symbol_addrs.us.txt
+    - config/job/sm.symbol_addrs.us.txt
   undefined_funcs_auto_path: build/us/job_sm_undefined_funcs_auto.txt
   undefined_syms_auto_path: build/us/job_sm_undefined_syms_auto.txt
 
@@ -62,12 +63,14 @@ segments:
       - [0x2277C, c, 800BFE94]
       - [0x22830, asm, sm_text_22830]
       - [0x266C4, c, 800C3DDC]
-      - [0x267C8, asm, sm_text_267C8]
+      - [0x267C8, c, 800C3EE0]
+      - [0x26958, asm, sm_text_26958]
       - [0x28A1C, c, 800C6134]
       - [0x28B70, c, 800C6288]
       - [0x28BD0, c, 800C62E8]
       - [0x28C38, c, 800C6350]
-      - [0x28C78, asm, sm_text_28C78]
+      - [0x28C78, c, 800C6390]
+      - [0x28E28, asm, sm_text_28E28]
       - [0x2A3E4, c, 800C7AFC]
       - [0x2A4E4, asm, sm_text_2A4E4]
       - [0x2DB44, c, 800CB25C]
