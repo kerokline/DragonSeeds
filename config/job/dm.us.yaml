@@ -48,6 +48,8 @@ segments:
       - [0x66C, asm, dm_text]
       - [0x1BF4, c, 8009F30C]
       - [0x1F40, asm, dm_text_1F40]
+      - [0x5B8C, c, 800A32A4]
+      - [0x5E9C, asm, dm_text_5E9C]
       - [0x8404, c, 800A5B1C]
       - [0x85E8, asm, dm_text_85E8]
       - [0x96D8, c, 800A6DF0]
