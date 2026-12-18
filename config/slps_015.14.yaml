@@ -83,6 +83,8 @@ segments:
       - [0xA524, asm]
       - [0xAD38, c, main/8001B834]
       - [0xAD7C, asm]
+      - [0xB13C, c, main/8001BAD0]
+      - [0xB168, asm]
       - [0x40588, data, main_data]
       - { start: 0x49788, type: bss, vram: 0x80058F88, name: main_bss }
   - [0x51000]
