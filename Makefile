@@ -44,7 +44,8 @@ else ifeq ($(VERSION),jp)
   CC1 ?= $(TOOLS)/gcc-2.7.2-cdk/cc1
   # These JP functions match only with GCC 2.8.1. Their code is the same on
   # both discs (docs/toolchain.md, "JP compiler").
-  GCC281_FILES := src/job/dm/800A8B1C.c src/job/vs/800C4478.c
+  GCC281_FILES := src/job/dm/800A8B1C.c src/job/vs/800C4478.c \
+                  src/job/vs/800B0B68.c
   # The JP twins of the US files with other settings use the same settings
   # as on US (docs/toolchain.md, section 6). The JP twins of the US
   # CDK_FILES use the Cygnus compiler, the JP default, so they need no list.
