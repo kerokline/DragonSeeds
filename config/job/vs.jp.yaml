@@ -92,6 +92,7 @@ segments:
       - [0x25CD4, asm]
       - [0x26744, c, 800C3D28]
       - [0x267DC, c, 800C3DC0]
-      - [0x26874, asm]
+      - [0x26874, c, 800C3E58]
+      - [0x26ABC, asm]
       - [0x26D3C, data, vs_data]
   - [0x5DFB8]
