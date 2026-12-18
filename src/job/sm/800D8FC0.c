@@ -1,0 +1,16 @@
+#include "sm.h"
+
+/* Functions in the US exe that are not named yet. */
+void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
+
+extern s16 D_800972FC;
+extern Unk24 D_8010DDC8;
+extern Unk24 D_8010DFA8[];
+extern u8 D_8008A7B0[][20];
+
+/* US 0x800D8FC0 */
+void func_800D8FC0(void) {
+    func_80035E30(&D_8010DDC8, D_8008A7B0[D_800972FC], 0);
+    func_80035E30(&D_8010DFA8[0], D_8008A7B0[D_800972FC], 0);
+    func_80035E30(&D_8010DFA8[1], D_8008A7B0[D_800972FC], 0);
+}
