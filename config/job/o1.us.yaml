@@ -47,6 +47,7 @@ segments:
       - [0x0, rodata, o1_rodata]
       - [0x30, asm, o1_text_0]
       - [0xBBC, c, 8009E2D4]
-      - [0xBEC, asm, o1_text_1]
+      - [0xBEC, c, 8009E304]
+      - [0xC84, asm, o1_text_1]
       - [0xD48, data, o1_data]
   - [0x105C]
