@@ -1,0 +1,5 @@
+// jp1-port
+// Region map: US names (SLUS_007.34 and its JOB/*.X) = JP addresses (SLPS_015.14
+// and its JOB/*.X). The name is the US address, the value is the JP address.
+func_80017054 = 0x80015E38;
+D_8008AA99 = 0x80092161;
