@@ -48,6 +48,6 @@ segments:
       - [0x30, asm, o1_text_0]
       - [0xBBC, c, 8009E2D4]
       - [0xBEC, c, 8009E304]
-      - [0xC84, asm, o1_text_1]
+      - [0xC84, c, 8009E39C]
       - [0xD48, data, o1_data]
   - [0x105C]
