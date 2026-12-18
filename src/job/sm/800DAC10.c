@@ -1,0 +1,37 @@
+#include "sm.h"
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+} Unk8;
+
+extern Unk24 D_8010DDC8;
+extern Unk24 D_8010DFA8;
+extern Unk24 D_8010DBC0[];
+extern UnkAE40 D_8010AE40;
+extern Unk8 D_8010CC18[];
+extern u16 D_8010CDFC[];
+extern u16 D_8010CE10[];
+extern u16 D_8010CE24[];
+
+/* US 0x800DAC10 */
+void func_800DAC10(void) {
+    D_8010DDC8.unkE = D_8010CC18[D_8010AE40.unk0].unk0;
+    D_8010DDC8.unkF = D_8010CC18[D_8010AE40.unk0].unk2;
+    D_8010DDC8.unk8 = D_8010CC18[D_8010AE40.unk0].unk4;
+    D_8010DDC8.unkA = D_8010CC18[D_8010AE40.unk0].unk6;
+    D_8010DFA8.unkE = D_8010CC18[D_8010CDFC[(u16)D_8010AE40.unkE]].unk0;
+    D_8010DFA8.unkF = D_8010CC18[D_8010CDFC[(u16)D_8010AE40.unkE]].unk2;
+    D_8010DFA8.unk8 = D_8010CC18[D_8010CDFC[(u16)D_8010AE40.unkE]].unk4;
+    D_8010DFA8.unkA = D_8010CC18[D_8010CDFC[(u16)D_8010AE40.unkE]].unk6;
+    D_8010DBC0[1].unkE = D_8010CC18[D_8010CE10[(u16)D_8010AE40.unkC]].unk0;
+    D_8010DBC0[1].unkF = D_8010CC18[D_8010CE10[(u16)D_8010AE40.unkC]].unk2;
+    D_8010DBC0[1].unk8 = D_8010CC18[D_8010CE10[(u16)D_8010AE40.unkC]].unk4;
+    D_8010DBC0[1].unkA = D_8010CC18[D_8010CE10[(u16)D_8010AE40.unkC]].unk6;
+    D_8010DBC0[0].unkE = D_8010CC18[D_8010CE24[(u16)D_8010AE40.unk2]].unk0;
+    D_8010DBC0[0].unkF = D_8010CC18[D_8010CE24[(u16)D_8010AE40.unk2]].unk2;
+    D_8010DBC0[0].unk8 = D_8010CC18[D_8010CE24[(u16)D_8010AE40.unk2]].unk4;
+    D_8010DBC0[0].unkA = D_8010CC18[D_8010CE24[(u16)D_8010AE40.unk2]].unk6;
+}
