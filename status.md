@@ -56,7 +56,13 @@ gives the reasons for each phase.*
 
 ## Update this page
 
-1. On `main`, run `make`. It must print `OK`.
-2. Run `python3 tools/progress.py --format yaml > ../DragonSeeds-wiki/_data/progress.yml`.
-3. If `docs/STATUS.md` changed, update `_data/phases.yml`.
-4. Commit both files to the `wiki` branch with `git commit -s`.
+The progress updates itself. After you pull `main`, the `post-merge` hook
+runs `tools/publish-status.sh`. That script runs `make`. If the build
+matches, it commits the new counts to `_data/progress.yml` here and pushes
+them. The hook needs `git config core.hooksPath .githooks` and this wiki
+worktree.
+
+To update the progress by hand, run `bash tools/publish-status.sh` on `main`.
+
+The phases do not update themselves. When `docs/STATUS.md` changes, edit
+`_data/phases.yml` and commit it with `git commit -s`.
