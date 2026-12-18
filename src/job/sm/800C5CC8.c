@@ -29,12 +29,32 @@ typedef struct {
     /* 0x26 */ u16 pad2;
 } POLY_FT4;
 
+/* The field names are the US offsets. The names in this struct are 10
+ * glyphs long on US and 6 on JP, so the JP fields are lower. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x200];
+    /* 0x200 */ s16 unk200[0x8A];
+    /* 0x314 */ s16 unk324[0xC];
+    /* 0x32C */ s16 unk34C[8];
+#else
     /* 0x000 */ u8 unk0[0x200];
     /* 0x200 */ s16 unk200[0x92];
     /* 0x324 */ s16 unk324[0x14];
     /* 0x34C */ s16 unk34C[8];
+#endif
 } Unk84350;
+
+/* A name has NAME_LEN glyphs of GLYPH_W pixels. */
+#ifdef VERSION_JP
+#define NAME_LEN 6
+#define GLYPH_W 16
+#define NAME_X 0xA0
+#else
+#define NAME_LEN 10
+#define GLYPH_W 8
+#define NAME_X 0xA8
+#endif
 
 /* Functions in the US exe that are not named yet. */
 void func_8001B490(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -60,7 +80,7 @@ void func_800C5CC8(s32 arg0) {
     POLY_FT4 p;
     s16 i;
     s16 j;
-    s16 n = 10;
+    s16 n = NAME_LEN;
 
     func_80049A20(&p);
     func_800499C0(&p, 0);
@@ -94,31 +114,35 @@ void func_800C5CC8(s32 arg0) {
         n--;
     }
     func_8001B834(0, 0x1E, 0x60, 0x1E, 0, 0, 0x1000, 0x1000, 0);
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < NAME_LEN; i++) {
         if (i >= (s32)((u32)(arg0 & 0xFF) >> 3)) {
             break;
         }
-        func_8001B490(D_80084350.unk324[i], (s16)(p.x0 + (s16)(i * 8 + 0x40) - n * 4 + 0xA8),
+        func_8001B490(D_80084350.unk324[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
                       (s16)(p.y0 + 0x90), 1);
     }
     func_8001B834(0, D_8010D300, D_8010D300, D_8010D300, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
-        if (i >= ((s32)((u32)(arg0 & 0xFF) >> 3)) - 12) {
+        if (i >= ((s32)((u32)(arg0 & 0xFF) >> 3)) - (NAME_LEN + 2)) {
             break;
         }
         for (j = 0; j < 2; j++) {
+#ifdef VERSION_JP
+            func_800C6134(D_80084350.unk34C[i * 2 + j + 1], (s16)(p.x0 + (s16)(j * 64 + 0x20) + 0xA0),
+#else
             func_800C6134(D_80084350.unk34C[i * 2 + j + 1], (s16)(p.x0 + j * 68 + 0xD8),
+#endif
                           (s16)(p.y0 + (s16)(i * 20 + 0x28) + 0x78));
         }
     }
-    for (n = 10; D_80084350.unk200[n] == 0; n--) {
+    for (n = NAME_LEN; D_80084350.unk200[n] == 0; n--) {
     }
     func_8001B834(0, 0x60, 0x1E, 0x1E, 0, 0, 0x1000, 0x1000, 0);
-    for (i = 0; i < 10; i++) {
-        if (i >= ((s32)((u32)(arg0 & 0xFF) >> 3)) - 16) {
+    for (i = 0; i < NAME_LEN; i++) {
+        if (i >= ((s32)((u32)(arg0 & 0xFF) >> 3)) - (NAME_LEN + 6)) {
             break;
         }
-        func_8001B490(D_80084350.unk200[i], (s16)(p.x0 + (s16)(i * 8 + 0x40) - n * 4 + 0xA8),
+        func_8001B490(D_80084350.unk200[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
                       (s16)(p.y0 + 0xE0), 1);
     }
 }

@@ -5,6 +5,13 @@ void func_8001B834(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void func_8001B490(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
 
+/* The width of one glyph in pixels. JP glyphs are wider. */
+#ifdef VERSION_JP
+#define GLYPH_W 12
+#else
+#define GLYPH_W 8
+#endif
+
 /* US 0x800BF9AC */
 void func_800BF9AC(u16 *arg0, s16 arg1, s16 arg2) {
     s32 i;
@@ -33,7 +40,7 @@ void func_800BF9AC(u16 *arg0, s16 arg1, s16 arg2) {
             c = arg0[i] & 0xFFF;
             func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
             func_8001B490(c, arg1 + x, arg2 + y, 3);
-            x += 8;
+            x += GLYPH_W;
             break;
         }
         i++;

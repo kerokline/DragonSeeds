@@ -11,7 +11,24 @@ void func_8001B06C(s32 arg0, s32 arg1, s32 arg2);
 void func_800D6E60(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
+/* The field names are the US offsets. The JP offsets are lower: the record
+ * at 0x320 (US) is 0x10 shorter on JP, and the fields before it are 0x10
+ * lower. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x310];
+    /* 0x310 */ u8 unk320;
+    /* 0x311 */ u8 unk321[0x791];
+    /* 0xAA2 */ u8 unkBC2;
+    /* 0xAA3 */ u8 unkBC3;
+    /* 0xAA4 */ u8 unkBC4[0x12];
+    /* 0xAB6 */ s16 unkBE6;
+    /* 0xAB8 */ u8 unkBE8[2];
+    /* 0xABA */ u8 unkBEA;
+    /* 0xABB */ u8 unkBEB;
+    /* 0xABC */ u8 unkBEC[0x58];
+    /* 0xB14 */ u16 unkC44;
+#else
     /* 0x000 */ u8 unk0[0x320];
     /* 0x320 */ u8 unk320;
     /* 0x321 */ u8 unk321[0x8A1];
@@ -24,6 +41,7 @@ typedef struct {
     /* 0xBEB */ u8 unkBEB;
     /* 0xBEC */ u8 unkBEC[0x58];
     /* 0xC44 */ u16 unkC44;
+#endif
 } Unk84350;
 
 extern s32 D_8010DAB4;
@@ -113,7 +131,7 @@ void func_800D1228(void) {
             func_800D6E60();
         }
     }
-    if ((D_8008A938 & 0x80) && D_8010D140 != 0) {
+    if ((D_8008A938 & SM_PAD_CLOSE) && D_8010D140 != 0) {
         func_8001A6DC(3);
         switch (D_8010D3DC) {
         case 0:

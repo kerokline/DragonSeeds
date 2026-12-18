@@ -17,11 +17,18 @@ extern s32 D_8008A774;
 extern UnkD128 D_8010D128;
 extern UnkD128 D_8010D230;
 
+/* US steps the counters only when D_8005ACA8 is 0. JP always steps them. */
+#ifdef VERSION_JP
+#define STEP_ON 1
+#else
+#define STEP_ON (D_8005ACA8 == 0)
+#endif
+
 /* US 0x800BFC08 */
 void func_800BFC08(void) {
     s32 t;
 
-    if (D_8005ACA8 == 0) {
+    if (STEP_ON) {
         if (D_8010D128.unk8 != D_8010D128.unkC && D_8010D128.unk14 == 0) {
             t = D_8008A774 & 3;
             if (t == 0) {

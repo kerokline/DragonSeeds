@@ -22,6 +22,13 @@ extern s32 D_800937C0;
 extern s32 D_8005ACA8;
 extern Unk24 D_80092170[];
 
+/* US steps the counters only when D_8005ACA8 is 0. JP always steps them. */
+#ifdef VERSION_JP
+#define STEP_ON 1
+#else
+#define STEP_ON (D_8005ACA8 == 0)
+#endif
+
 /* US 0x800CE22C */
 void func_800CE22C(void) {
     u32 v;
@@ -53,7 +60,7 @@ void func_800CE22C(void) {
                 func_8001A938();
                 func_80018CC4(((D_8010D390 & 0xF00) << 8) | 2);
             }
-            if (D_8005ACA8 == 0) {
+            if (STEP_ON) {
                 D_8010D38F++;
             }
         } else if (D_800937C0 == 1) {
@@ -62,18 +69,18 @@ void func_800CE22C(void) {
                     func_8001A938();
                     func_8001A6DC(((u8)D_8010D390 >> 4) + 20);
                 }
-                if (D_8005ACA8 == 0) {
+                if (STEP_ON) {
                     D_8010D38F++;
                 }
             } else if (D_8010D38F == 90) {
                 func_8001A938();
                 func_80018CC4(((D_8010D390 & 0xF) << 16) | 3);
-                if (D_8005ACA8 == 0) {
+                if (STEP_ON) {
                     D_8010D38F++;
                 }
             } else if (D_8010D38F == 91) {
                 func_8001A938();
-                if (D_8005ACA8 == 0) {
+                if (STEP_ON) {
                     D_8010D38F++;
                 }
             }
@@ -90,7 +97,7 @@ void func_800CE22C(void) {
             D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
                 func_800D7080(1, D_80100BD0);
         } else if (D_80092170[7].unk4 == 0x100 && D_80092170[6].unk14 > 0x10) {
-            if (D_8005ACA8 == 0) {
+            if (STEP_ON) {
                 D_80092170[6].unk14 -= 8;
             }
             D_80092170[6].unk15 = D_80092170[6].unk16 = D_80092170[6].unk14;

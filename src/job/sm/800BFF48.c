@@ -26,9 +26,19 @@ extern u8 D_800F9A84[];
 extern u8 D_800FB214[];
 extern s32 D_8010D31C;
 extern void (*D_800F898C[])(void);
+#ifdef VERSION_JP
+/* JP-only text objects (JP addresses). */
+extern u8 D_800EFE70_jp[];
+extern u8 D_800EFD00_jp[];
+extern u8 D_800EFA90_jp[];
+extern u8 D_800F0CA0_jp[];
+extern u8 D_800F0088_jp[];
+extern u8 D_800F0D08_jp[];
+#endif
 
 /* US 0x800BFF48 */
 void func_800BFF48(void) {
+#ifndef VERSION_JP
     if (D_8005ACA8 == 0) {
         D_8010D290 = D_80100BD0;
         D_8010D291 = D_8010D322;
@@ -36,9 +46,27 @@ void func_800BFF48(void) {
         D_80100BD0 = D_8010D290;
         D_8010D322 = D_8010D291;
     }
+#endif
     if (D_8008A750[3] == 0 && D_8008A750[0] == 0) {
         if (D_80100CDD != 0) {
             if (D_80092270 == 0) {
+#ifdef VERSION_JP
+                if (D_8010DAF0 == D_800EFE70_jp) {
+                    func_800BC434(D_8010DAF0, 8, 0xB0, 2, -1);
+                } else if (D_8010DAF0 == D_800EFD00_jp) {
+                    func_800BC434(D_8010DAF0, 8, 0xB0, 4, -1);
+                } else if (D_8010DAF0 == D_800EFA90_jp) {
+                    func_800BC434(D_8010DAF0, 8, 0xB0, 0xD, -1);
+                } else if (D_8010DAF0 == D_800F0CA0_jp) {
+                    func_800BC434(D_8010DAF0, 8, 0xB0, -1, 0);
+                } else if (D_8010DAF0 == D_800F0088_jp) {
+                    func_800BC434(D_8010DAF0, 8, 0xB0, -1, 0x38);
+                } else if (D_8010DAF0 == D_800F0D08_jp) {
+                    func_800BC434(D_8010DAF0, 8, 0xB0, 5, 0xD);
+                } else {
+                    func_800BC434(D_8010DAF0, 8, 0xB0, -1, -1);
+                }
+#else
                 if (D_8010DAF0 == D_800F8E4C || D_8010DAF0 == D_800F92C4 ||
                     D_8010DAF0 == D_800F95C0) {
                     func_800BC434(D_8010DAF0, 8, 0xB0, 0x13, -1);
@@ -49,6 +77,7 @@ void func_800BFF48(void) {
                 } else {
                     func_800BC434(D_8010DAF0, 8, 0xB0, -1, -1);
                 }
+#endif
             }
             if (D_80100CDD != 0) {
                 goto end;

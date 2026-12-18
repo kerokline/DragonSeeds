@@ -67,6 +67,35 @@ void func_800CBDB8(void) {
             func_800D6E60();
         }
     }
+#ifdef VERSION_JP
+    if (D_8008A938 & SM_PAD_OK) {
+        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+            if (D_8010D388[2] == 0) {
+                if (ok) {
+                    D_8010DAA8 = D_80100BD8 + 0x80000001;
+                    func_8001A6DC(1);
+                    D_80100BD8 = 0;
+                    func_800BF980();
+                }
+            } else {
+                func_8001A6DC(3);
+                D_8010DAA8 = 0x80000001;
+            }
+        }
+    } else if (D_8008A938 & SM_PAD_BACK) {
+        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+            if (D_8010D388[2] == 0) {
+                if (ok) {
+                    func_8001A6DC(4);
+                    D_8010DAA8 = 0x80000002;
+                    func_800BF980();
+                }
+            } else {
+                func_8001A6DC(3);
+                D_8010DAA8 = 0x80000001;
+            }
+        }
+#else
     if (D_8008A938 & 0x40) {
         if (D_8010D140 != 0 && D_80100BD1 != 0 && D_8010D388[2] == 0 && ok) {
             D_8010DAA8 = D_80100BD8 + 0x80000001;
@@ -85,6 +114,7 @@ void func_800CBDB8(void) {
             func_8001A6DC(3);
             D_8010DAA8 = 0x80000001;
         }
+#endif
     } else if (D_8008A940 & 0x5000) {
         if (D_8010D388[2] == 0 && ok && D_8010D140 != 0) {
             func_8001A6DC(0);

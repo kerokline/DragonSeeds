@@ -9,9 +9,15 @@ void func_800BE048(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6);
 void func_800D6E60(void);
 
+/* The field name is the US offset. On JP, unk238 is at 0x228. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x228];
+    /* 0x228 */ u8 unk238;
+#else
     /* 0x000 */ u8 unk0[0x238];
     /* 0x238 */ u8 unk238;
+#endif
 } Unk84350;
 
 extern s32 D_8010D384;
@@ -54,17 +60,23 @@ void func_800C78C8(void) {
         }
     }
 check:
+#ifndef VERSION_JP
     if (D_80100CDD != 0) {
+#endif
         switch (D_8010D35C) {
         case 0:
             if (D_8008A750[3] != 0) {
                 break;
             }
             if (D_8008A750[0] == 0) {
+#ifdef VERSION_JP
+                if (D_80100CDD != 0 && D_80092270 == 0 && D_8010D144 != 0) {
+#else
                 if (D_80092270 == 0 && D_8010D144 != 0) {
+#endif
                     func_800D6E60();
                 }
-                if (D_8010D140 != 0 && (D_8008A938 & 0x80)) {
+                if (D_8010D140 != 0 && (D_8008A938 & SM_PAD_CLOSE)) {
                     func_80014A68(0x10001, 0x20, 0x50000000, 0);
                     func_8001A840(1, 0, 0x10E, 0x1E);
                 }
@@ -86,5 +98,7 @@ check:
             }
             break;
         }
+#ifndef VERSION_JP
     }
+#endif
 }
