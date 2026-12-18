@@ -20,6 +20,8 @@ tracks). The ISO9660 volume ID is `JALECO` on both.
 | Entry point | `0x8002BBD0` | `0x8002A4B8` |
 | Load address | `0x80010000` | `0x80010000` |
 | Text size (header) | `0x8D800` | `0x50800` |
+| Content ends (last nonzero byte + 1) | `0x8005AC20` | `0x80058F7C` |
+| JOB overlay base (end of BSS) | `0x8009D718` | `0x8009BB38` |
 
 A dump with other hashes is a different dump or a different revision.
 Record it here before you measure against it.
@@ -45,9 +47,8 @@ The files that differ:
 
 - **Both boot exes.** See the next section.
 - **All seven `JOB/*.X` files** (`CM`, `DM`, `O1`, `SM`, `TM`, `VM`,
-  `VS`). At least `SM.X` starts with a table of Shift-JIS character codes,
-  so some of these are data, not code. Which ones hold code is an open
-  question.
+  `VS`). They are code overlays that share one load address on each disc.
+  See [`overlays.md`](overlays.md).
 - **13 of 26 `DT/*.DAT` files**, the root `DRATOC.TBL`, `SYSTEM.CNF`
   (the boot name), two `XA` streams and the scene sound bank
   (`SND/SE/SCENE.VB`/`.VH`). This is what a localization would change.
@@ -69,9 +70,11 @@ masked, so code that moved but did not change still hashes the same.
 | Pieces (roughly functions) | 1,070 | 1,057 |
 | Identical to a piece in the other exe | 804 (75 %) | 804 (76 %) |
 
-The US exe is 250 KB larger but has only about 13 more functions, so the
-growth is mostly **data, not code**. English text and a font are the
-likely reason, but this has not been checked.
+The US exe file is 250 KB larger, but that is **BSS written out as
+zeros**, not content: the US image is all zero from `0x8005AC20` to its
+end. The content differs by only about 7.3 KB. (An earlier version of this
+file guessed "English text". [`overlays.md`](overlays.md) has the
+measurement that corrected it.)
 
 Caveats: splitting at `jr ra` is a heuristic. Functions with more than one
 return, or with no `jr ra`, are split wrong, and data in the text section

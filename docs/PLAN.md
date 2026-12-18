@@ -39,7 +39,7 @@ it does not, the JP disc gets its own config and shares only what matches.
 
 | Phase | Done when |
 |---|---|
-| **0. Disc inventory** | Both discs listed and compared. Which `JOB/*.X` files are code, and their load addresses. *(Started: `discs.md`.)* |
+| **0. Disc inventory** | Both discs listed and compared. Which `JOB/*.X` files are code, and their load addresses. *(Done: `discs.md`, `overlays.md`.)* |
 | **1. Toolchain** | The compiler and flags are identified (GCC version, `-O` level, assembler, `maspsx` or not), and one small function builds byte-identical. |
 | **2. Split** | A `splat` config splits `SLUS_007.34` into asm and data, and it rebuilds to the retail SHA-1 from asm alone (the "shiftable" build). Then the overlays. |
 | **3. Matching** | Functions are moved from asm to C one at a time, and each must still rebuild the retail bytes. Progress is measured per image and published. |
@@ -66,7 +66,7 @@ choice is made in phase 5, with measurements, not here.
 
 - Which compiler built the game? The PsyQ library dates (1997-1998) limit
   the range. The code itself has to decide it.
-- Which `JOB/*.X` files are overlays, and where do they load?
+- Which game mode does each `JOB/*.X` overlay run? (All seven are code, at one base: `overlays.md`.)
 - Are the US and JP exes the same source? `discs.md` says "probably".
 - Where should native builds be distributed, and in what form? This is a
   decision for the owner. Builds never include game data.
