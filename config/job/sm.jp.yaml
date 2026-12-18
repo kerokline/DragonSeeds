@@ -95,6 +95,8 @@ segments:
       - [0x3ABD4, asm]
       - [0x3CB9C, c, 800DB65C]
       - [0x3CC34, asm]
+      - [0x3E280, c, 800DCD7C]
+      - [0x3E36C, asm]
       - [0x3EB78, c, 800DD8E4]
       - [0x3EBFC, c, 800DD6A4]
       - [0x3ECE8, asm]
