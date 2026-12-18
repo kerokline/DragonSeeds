@@ -14,11 +14,7 @@ extern Struct_800EC0C8 D_800EC0C8;
 
 /* US 0x800C3DC0 */
 void func_800C3DC0(void) {
-#ifdef VERSION_JP
-    if (*(D_800EDB7C + D_800EDBFC) & 0x8000) {
-#else
     if (D_800EDB7C[D_800EDBFC] & 0x8000) {
-#endif
         D_800EDB7C[D_800EDBFC] &= 0x7FFF;
         D_800EC0FC[D_800EDBFC] = 0;
         D_800EB870[D_800EDBFC] = 0;

@@ -28,16 +28,6 @@ void func_800B05DC(s32 arg0) {
     s32 j;
     POLY_FT4 *p;
 
-#ifdef VERSION_JP
-    *(D_800CB800 + arg0 * 2) = (POLY_FT4 *)D_800C9334;
-    D_800C9334 += 32 * sizeof(POLY_FT4);
-    *(D_800CB800 + arg0 * 2 + 1) = (POLY_FT4 *)D_800C9334;
-    D_800C9334 += 32 * sizeof(POLY_FT4);
-    *(D_800CB810 + arg0 * 2) = (POLY_FT4 *)D_800C9334;
-    D_800C9334 += 4 * sizeof(POLY_FT4);
-    *(D_800CB810 + arg0 * 2 + 1) = (POLY_FT4 *)D_800C9334;
-    D_800C9334 += 4 * sizeof(POLY_FT4);
-#else
     D_800CB800[arg0 * 2] = (POLY_FT4 *)D_800C9334;
     D_800C9334 += 32 * sizeof(POLY_FT4);
     D_800CB800[arg0 * 2 + 1] = (POLY_FT4 *)D_800C9334;
@@ -46,7 +36,6 @@ void func_800B05DC(s32 arg0) {
     D_800C9334 += 4 * sizeof(POLY_FT4);
     D_800CB810[arg0 * 2 + 1] = (POLY_FT4 *)D_800C9334;
     D_800C9334 += 4 * sizeof(POLY_FT4);
-#endif
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 32; j++) {
