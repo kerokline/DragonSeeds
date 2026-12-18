@@ -93,6 +93,8 @@ segments:
       - [0xC078, asm]
       - [0xC148, c, main/8001B948]
       - [0xC1A0, asm]
+      - [0xC218, c, main/8001BA18]
+      - [0xC270, asm]
       - [0xC2D0, c, main/8001BAD0]
       - [0xC2FC, asm]
       - [0xC3C0, c, main/8001BBC0]
