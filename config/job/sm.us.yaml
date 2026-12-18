@@ -64,6 +64,8 @@ segments:
       - [0x2DB94, asm, sm_text_2DB94]
       - [0x2F284, c, 800CC99C]
       - [0x2F350, asm, sm_text_2F350]
+      - [0x31E3C, c, 800CF554]
+      - [0x31F08, asm, sm_text_31F08]
       - [0x33A54, c, 800D116C]
       - [0x33B10, asm, sm_text_33B10]
       - [0x395D4, c, 800D6CEC]
