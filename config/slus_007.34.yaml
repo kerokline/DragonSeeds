@@ -72,6 +72,8 @@ segments:
       - [0xB1A0, asm, main_text_1]
       - [0xB4AC, c, main/8001ACAC]
       - [0xB4C4, asm]
+      - [0xC2D0, c, main/8001BAD0]
+      - [0xC2FC, asm]
       - [0xC4BC, c, main/8001BCBC]
       - [0xC4E0, asm]
       - [0xC5A4, c, main/8001BDA4]
