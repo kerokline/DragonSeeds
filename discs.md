@@ -1,6 +1,6 @@
 ---
 title: The retail discs
-nav_order: 2
+nav_order: 3
 ---
 
 # The retail discs

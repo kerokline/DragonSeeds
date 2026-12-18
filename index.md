@@ -23,12 +23,14 @@ The project makes two things:
 | | |
 |---|---|
 | Source code and working notes | [github.com/kerokline/DragonSeeds](https://github.com/kerokline/DragonSeeds) |
-| Current status | [`docs/STATUS.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/STATUS.md) |
+| Current status | [Status](status.html), from [`docs/STATUS.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/STATUS.md) |
 | The plan | [`docs/PLAN.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/PLAN.md) |
 | This wiki's source | the [`wiki` branch](https://github.com/kerokline/DragonSeeds/tree/wiki) |
 
 ## Pages
 
+- [Status](status.html): how much of the game is matched, and where
+  each phase of the project is.
 - [The retail discs](discs.html): the North American and Japanese
   releases, and how closely they match.
 - [The JOB overlays](overlays.html): the seven code overlays and where

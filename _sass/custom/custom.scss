@@ -1,0 +1,30 @@
+// Progress bars and phase states on the Status page (status.md).
+
+.ds-bar {
+  display: inline-block;
+  width: 8rem;
+  height: 0.6rem;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 0.3rem;
+  overflow: hidden;
+
+  > span {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    background: #2ea043;
+  }
+}
+
+.ds-state {
+  padding: 0.05rem 0.45rem;
+  border-radius: 0.6rem;
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+
+.ds-state-done { background: #1f6f3a; color: #ffffff; }
+.ds-state-active { background: #9a6700; color: #ffffff; }
+.ds-state-not-started { background: rgba(255, 255, 255, 0.12); }

@@ -1,6 +1,6 @@
 ---
 title: Toolchain
-nav_order: 4
+nav_order: 5
 ---
 
 # Toolchain
@@ -11,9 +11,9 @@ and the full numbers.*
 
 | | Finding |
 |---|---|
-| Compiler | **GCC 2.8.x** (2.8.0 and 2.8.1 not yet told apart) |
+| Compiler | **GCC 2.8.x**. The build uses 2.8.1. No function tells 2.8.0 and 2.8.1 apart yet. |
 | Flags | `-O2 -G0` |
-| Assembler | Sony's ASPSX, version 2.56 or later |
+| Assembler | Sony's ASPSX, version 2.56 or later. The build emulates it with maspsx. |
 | Division | No divide-by-zero checks |
 | SDK libraries | PsyQ **4.3** on the North American disc, **4.2** on the Japanese disc |
 
@@ -32,5 +32,9 @@ and the full numbers.*
   closest to the retail code, and two functions matched it exactly apart
   from addresses.
 
-This is not final until a function builds byte for byte with this
-toolchain.
+- **Confirmation:** the function at `0x8001A938` builds from C, byte for
+  byte. With it in place, the whole North American exe rebuilds to its
+  retail SHA-1. So the toolchain is confirmed.
+
+The build gets each tool at a fixed version and checks its hash. The
+versions are in `docs/toolchain.md` on `main`.

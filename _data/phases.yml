@@ -1,0 +1,26 @@
+# The project phases (docs/PLAN.md, section 3, on main) and their state.
+# docs/STATUS.md on main is the authoritative state. Update this file when
+# STATUS.md changes. state: done, active or not started.
+updated: 2026-12-18
+phases:
+  - name: "0. Disc inventory"
+    state: done
+    note: Both discs are listed and compared. All seven JOB files are code overlays.
+  - name: "1. Toolchain"
+    state: done
+    note: GCC 2.8.1, -O2 -G0, ASPSX 2.56. A byte-identical function confirms it. Every tool is pinned.
+  - name: "2. Split"
+    state: active
+    note: The US exe rebuilds to its retail SHA-1. The seven overlays are not split yet.
+  - name: "3. Matching"
+    state: active
+    note: The first US function is matched.
+  - name: "4. Japanese disc"
+    state: not started
+    note: The Japanese exe will build from the same source tree.
+  - name: "5. Native build"
+    state: not started
+    note: The same C, built as a 64-bit program for Windows first.
+  - name: "6. Launcher"
+    state: not started
+    note: Finds your disc, checks it, and starts the game.

@@ -1,0 +1,16 @@
+# Written by tools/progress.py on the main branch. Do not edit by hand.
+updated: 2026-12-18
+commit: 00679fa44ba8
+version: us
+images:
+  - name: SLUS_007.34
+    game:
+      functions: 146
+      functions_matched: 1
+      bytes: 48052
+      bytes_matched: 104
+    sdk:
+      functions: 938
+      functions_matched: 0
+      bytes: 205804
+      bytes_matched: 0
