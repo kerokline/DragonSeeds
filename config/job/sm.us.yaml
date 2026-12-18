@@ -111,6 +111,8 @@ segments:
       - [0x33B10, asm, sm_text_33B10]
       - [0x33E6C, c, 800D1584]
       - [0x34184, asm, sm_text_34184]
+      - [0x386F4, c, 800D5E0C]
+      - [0x38A40, asm, sm_text_38A40]
       - [0x38F78, c, 800D6690]
       - [0x39158, asm, sm_text_39158]
       - [0x3948C, c, 800D6BA4]
