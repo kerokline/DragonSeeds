@@ -68,6 +68,8 @@ segments:
       - [0x399AC, asm, sm_text_399AC]
       - [0x39A6C, c, 800D7184]
       - [0x39AD4, asm, sm_text_39AD4]
+      - [0x3B828, c, 800D8F40]
+      - [0x3B8A8, asm, sm_text_3B8A8]
       - [0x3BA50, c, 800D9168]
       - [0x3BA98, asm, sm_text_3BA98]
       - [0x3DF0C, c, 800DB624]
