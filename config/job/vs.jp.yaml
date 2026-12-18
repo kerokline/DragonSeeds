@@ -75,6 +75,7 @@ segments:
       - [0x13170, asm]
       - [0x1BBF0, c, 800B9308]
       - [0x1BCD8, asm]
+      - [0x1E764, c, 800BC098]
       - [0x1E89C, c, 800BC1CC]
       - [0x1E918, asm]
       - [0x1F828, c, 800C4478]
