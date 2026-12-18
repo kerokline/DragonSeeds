@@ -11,10 +11,14 @@ void func_8001A840(s32 mode, s16 id, s32 unused, s32 arg3) {
 
     if (mode == 1) {
         func_8001FD14(id, v, arg3);
-        D_800884DC &= 1;
+#ifndef VERSION_JP
+        D_800884DC &= 1; /* JP does not keep these flags. */
+#endif
     }
     if (mode == 0) {
         func_8001FB50(id, v, arg3);
-        D_800884DC |= 2;
+#ifndef VERSION_JP
+        D_800884DC |= 2; /* JP does not keep these flags. */
+#endif
     }
 }

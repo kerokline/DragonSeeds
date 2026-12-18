@@ -21,6 +21,11 @@ extern s16 D_800972FC;
 
 /* US 0x8001B7A4 */
 void func_8001B7A4(s16 arg0, s32 arg1, s32 arg2) {
+#ifdef VERSION_JP
+    /* JP draws every glyph id, at the same y. */
+    func_8001B5A4(arg0, arg1, arg2, &D_800937C8);
+    func_80035610(&D_800937C8, D_8008A7B0[D_800972FC], 0);
+#else
     if (arg0 != 0xFA0) {
         if (arg0 < 0x5AD) {
             func_8001B5A4(arg0, arg1, arg2, &D_800937C8);
@@ -29,4 +34,5 @@ void func_8001B7A4(s16 arg0, s32 arg1, s32 arg2) {
         }
         func_80035610(&D_800937C8, D_8008A7B0[D_800972FC], 0);
     }
+#endif
 }

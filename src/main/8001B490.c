@@ -22,6 +22,10 @@ void func_8001B490(s16 id, s16 x, s16 y, u32 mode) {
     s32 pri;
     u32 sel;
 
+#ifdef VERSION_JP
+    /* JP draws every glyph id, at the same y. */
+    func_8001B5A4(id, x, y, &D_800937F8);
+#else
     if (id == 0xFA0) {
         return;
     }
@@ -30,6 +34,7 @@ void func_8001B490(s16 id, s16 x, s16 y, u32 mode) {
     } else {
         func_8001B5A4(id, x, y + 2, &D_800937F8);
     }
+#endif
     sel = mode >> 16;
     pri = mode & 0xF;
     switch (sel) {
