@@ -88,6 +88,7 @@ segments:
       - [0x7F00, c, main/8001A760]
       - [0x7F38, c, main/8001A798]
       - [0x7F58, asm]
+      - [0x812C, c, main/8001AA58]
       - [0x8168, c, main/8001A6B4]
       - [0x8190, asm]
       - [0x9730, c, main/8001AF50]
