@@ -77,6 +77,8 @@ segments:
       - [0x3521C, asm]
       - [0x383FC, c, 800D6FCC]
       - [0x3844C, asm]
+      - [0x388A4, c, 800D701C]
+      - [0x3890C, asm]
       - [0x3AB10, c, 800D95F4]
       - [0x3AB9C, c, 800DB624]
       - [0x3ABD4, asm]
