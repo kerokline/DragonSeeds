@@ -45,4 +45,17 @@ typedef struct {
     /* 0x20 */ s32 unk20;
 } UnkAE40;
 
+/* Pad masks that JP tests in place of the US mask (JP round 2, measured
+ * against the JP JOB/SM.X). The names are guesses: the US game confirms
+ * with cross (0x40) and the JP game with circle (0x20). */
+#ifdef VERSION_JP
+#define SM_PAD_OK 0x20
+#define SM_PAD_BACK 0x40
+#define SM_PAD_CLOSE 0x60
+#else
+#define SM_PAD_OK 0x40
+#define SM_PAD_BACK 0x10
+#define SM_PAD_CLOSE 0x80
+#endif
+
 #endif

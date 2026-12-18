@@ -30,13 +30,6 @@ extern s32 D_8008A938;
 extern s32 D_8010D140;
 extern u8 D_80100BD1;
 
-/* The pad buttons that close the screen. */
-#ifdef VERSION_JP
-#define CONFIRM_MASK 0x60
-#else
-#define CONFIRM_MASK 0x80
-#endif
-
 /* US 0x800D6690 */
 void func_800D6690(s32 *arg0) {
     Unk12 tbl = D_8009FC80;
@@ -64,7 +57,7 @@ void func_800D6690(s32 *arg0) {
             D_8010DB20.unkE = (D_8008A774 * 2 & 0x10) - 0x20;
             func_80035610(&D_8010DB20, D_8005AC80[D_800972FC], 1);
         }
-        if ((D_8008A938 & CONFIRM_MASK) && D_8010D140 != 0 && D_80100BD1 != 0) {
+        if ((D_8008A938 & SM_PAD_CLOSE) && D_8010D140 != 0 && D_80100BD1 != 0) {
             func_8001A6DC(3);
             *arg0 = tbl.unk0[(D_8010DAA4 & 0xF) - 2];
         }
