@@ -46,6 +46,8 @@ segments:
     subsegments:
       - [0x0, rodata, vm_rodata]
       - [0x28C, asm, vm_text]
+      - [0x8064, c, 800A577C]
+      - [0x8244, asm, vm_text_8244]
       - [0xAEDC, c, 800A85F4]
       - [0xAF1C, c, 800A8634]
       - [0xAF40, c, 800A8658]
