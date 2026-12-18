@@ -25,10 +25,18 @@ void func_800CBCDC(void) {
         func_80019130(0);
         D_80092170[7].unk4 = 0xC4;
         D_80092170[8].unk4 = 0xC4;
+#ifdef VERSION_JP
+        D_80092170[8].unk6 = -0x30;
+#else
         D_80092170[8].unk6 = -0x28;
+#endif
         D_80092170[9].unk4 = 0xC4;
         D_80092170[9].unkA = 0x20;
+#ifdef VERSION_JP
+        D_80092170[9].unk6 = -0x10;
+#else
         D_80092170[9].unk6 = -8;
+#endif
         D_8010DAF4 = 0;
         D_80100BD0 = 0;
         D_8010DAAC = flag;
