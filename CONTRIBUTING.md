@@ -22,6 +22,12 @@ game-data rule below before each commit, so CI has nothing to catch:
 git config core.hooksPath .githooks
 ```
 
+The same setting turns on the `post-merge` hook. After you pull `main`, it
+runs `tools/publish-status.sh`. That script runs `make`, and if the build
+matches, it updates the wiki's Status page. It needs WSL or Linux and a wiki
+worktree (`git worktree add ../DragonSeeds-wiki wiki`). To turn it off, run
+`git config dragonseeds.publishStatus false`.
+
 To fix a branch that is missing sign-offs:
 
 ```sh

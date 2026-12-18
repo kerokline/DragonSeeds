@@ -10,6 +10,7 @@
 | `setup.sh` | Fetches the pinned build tools and checks the SHA-256 of each download. Runs in WSL or Linux. `make setup` runs it. |
 | `requirements.txt` | The Python packages for the build, with exact versions and hashes. `setup.sh` installs them. |
 | `progress.py [--format yaml]` | Counts the matched functions and bytes in the built exe, with game code and the PsyQ SDK apart. Run it after `make` prints `OK`. The YAML form is the wiki's `_data/progress.yml`. |
+| `publish-status.sh` | Runs `make`, and if the build matches, writes the progress to the wiki worktree and commits and pushes it when the counts changed. The `post-merge` hook runs it after you pull `main`. |
 | `pad_exe.py EXE` | Pads a built PS-X EXE with zeros to the size in its header. The build uses it. |
 
 `DISC` is a `.cue` (the first data track is read) or a cooked `.iso`. Python
