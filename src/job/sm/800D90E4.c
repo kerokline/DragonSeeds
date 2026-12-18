@@ -1,0 +1,22 @@
+#include "sm.h"
+
+/* Functions in the US exe that are not named yet. */
+void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
+
+extern s32 D_8010AE64;
+extern Unk24 D_8010DE18[];
+extern Unk24 D_8010DE3C;
+extern s16 D_800972FC;
+extern u8 D_8008A7B0[][20];
+
+/* US 0x800D90E4 */
+void func_800D90E4(void) {
+    if (D_8010AE64 == 0) {
+        D_8010DE18[1].unk4 = -0x58;
+        D_8010DE18[1].unk6 = 0x36;
+    } else {
+        D_8010DE18[1].unk4 = -0x98;
+        D_8010DE18[1].unk6 = 0x34;
+    }
+    func_80035E30(&D_8010DE3C, D_8008A7B0[D_800972FC], 1);
+}

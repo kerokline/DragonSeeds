@@ -6,6 +6,7 @@
 | [`HANDOFF.md`](HANDOFF.md) | What to do next, and traps. |
 | [`PLAN.md`](PLAN.md) | What we intend, and why. |
 | [`discs.md`](discs.md) | The retail discs: hashes, layout, US/JP differences. |
+| [`exe-files.md`](exe-files.md) | The source-file edges in the US exe, and how they were found. |
 | [`overlays.md`](overlays.md) | The seven `JOB/*.X` code overlays: load base, loader, layout. |
 | [`toolchain.md`](toolchain.md) | The compiler, flags and SDK that built the game, and how that was measured. |
 | [`matching.md`](matching.md) | How to match a function, our lessons and traps, and where Frost's BoF3 lessons apply. |

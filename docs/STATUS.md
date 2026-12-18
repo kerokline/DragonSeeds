@@ -12,9 +12,12 @@ Last updated: 2026-12-18.
 | Wiki | Jekyll site on the `wiki` branch, published by GitHub Pages. Its Status page shows the output of `tools/progress.py`. |
 | Discs | US and JP dumps identified and compared ([`discs.md`](discs.md)). |
 | Overlays | All seven `JOB/*.X` are code overlays at one base for each disc ([`overlays.md`](overlays.md)). The US base `0x8009D718` is confirmed by the split. |
-| Toolchain | GCC 2.8.1, `-O2 -G0`, maspsx as ASPSX 2.56, no division traps. SDK PsyQ 4.3 (US) and 4.2 (JP). Confirmed by a byte-identical function ([`toolchain.md`](toolchain.md)). |
+| Toolchain | GCC 2.8.1, `-O3 -G0` (the `Makefile` uses `-O2`, which gives the same code for one-function files), maspsx as ASPSX 2.56, no division traps. SDK PsyQ 4.3 (US) and 4.2 (JP). Confirmed by a byte-identical function ([`toolchain.md`](toolchain.md)). |
 | Pins | Every tool is pinned with a SHA-256 in `tools/setup.sh` and `tools/requirements.txt`. A clean `sh tools/setup.sh && make` in WSL prints `OK`. |
 | Split | `config/slus_007.34.yaml` splits the US exe into rodata, text, data and BSS. `make` rebuilds `SLUS_007.34` to its retail SHA-1. Each US `JOB/*.X` has its own config in `config/job/`, and `make` rebuilds all seven to their retail SHA-1. CI has no disc, so it does not run `make`. |
-| Matching | US exe: 1 of 146 game functions (`0x8001A938`), 0 of 938 SDK functions (`tools/progress.py`). US overlays: 0 of 399 functions. |
+| Matching | US exe: 40 of 146 game functions, 0 of 938 SDK functions (`tools/progress.py`). US overlays: 130 of 399 functions (CM 8/16, DM 31/70, O1 2/5, SM 41/165, TM 7/18, VM 4/19, VS 37/106). Round 1 (2026-12-18) added 169 of these. Every C file holds one function. |
+| Counts | Overlay counts are confirmed (399). The SDK count is 927, not 938: splat has 4 zero-size labels and 8 false splits, and misses the BIOS stub `0x8004B4C0` (US). `tools/progress.py` still shows 938. The exe split puts 139 game functions in `0x80012F08`-`0x8001E2E0`. `progress.py` counts 146, because it also counts the code after the SDK range. |
+| Files | The US exe game code is split into 8 source files ([`exe-files.md`](exe-files.md)). `0x80018218`-`0x8001BF7C` (75 functions) is not split yet. The library is not split into objects. |
+| JP | `config/slps_015.14.yaml` splits the JP exe. `make` does not use it yet. About 72 % of exe functions are the same code in US and JP, but nearly all of these are SDK. Only 21 of 146 game functions and 51 of 399 overlay functions are unchanged ([`discs.md`](discs.md)). |
 | Native build | Not started. |
 | Launcher | Not started. |
