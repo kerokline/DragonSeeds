@@ -33,4 +33,5 @@ The project makes two things:
   releases, and how closely they match.
 - [The JOB overlays](overlays.html): the seven code overlays and where
   they load.
+- [Toolchain](toolchain.html): the compiler and SDK that built the game.
 - [Editing this wiki](editing.html)
