@@ -21,6 +21,18 @@ void func_8001B834(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 
 void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void func_8001A6DC(s32 arg0);
 
+/* JP scans fewer codes for a page, reads other buttons, and draws wider
+   glyphs (JP disc). */
+#ifdef VERSION_JP
+#define SCAN_MAX 37
+#define BUTTONS 0x60
+#define GLYPH_W 12
+#else
+#define SCAN_MAX 0x3A
+#define BUTTONS 0x80
+#define GLYPH_W 8
+#endif
+
 /* US 0x8009DF04 (JOB/O1.X) */
 void func_8009DF04(u16 *text, s16 x, s16 y) {
     s32 found;
@@ -53,11 +65,11 @@ void func_8009DF04(u16 *text, s16 x, s16 y) {
                 break;
             }
             n++;
-        } while (found == 0 && n < 0x3A);
+        } while (found == 0 && n < SCAN_MAX);
         D_8009E708.unk0 = 1;
         break;
     case 1:
-        if (D_8008A938 & 0x80) {
+        if (D_8008A938 & BUTTONS) {
             D_8009E708.unk14 = 0;
             D_8009E708.unk0 = 2;
             D_8009E708.unk8 = D_8009E708.unkC;
@@ -66,7 +78,11 @@ void func_8009DF04(u16 *text, s16 x, s16 y) {
         } else if (D_8009E708.unk8 == D_8009E708.unkC) {
             D_8009E708.unk0 = 2;
         } else {
+#ifdef VERSION_JP
+            if (D_8008A774 & 1) {
+#else
             if ((D_8008A774 & 1) && D_8005ACA8 == 0) {
+#endif
                 D_8009E708.unk8++;
             }
             c = text[D_8009E708.unk8];
@@ -90,7 +106,7 @@ void func_8009DF04(u16 *text, s16 x, s16 y) {
         }
         if (code == 7) {
             D_8009E708.unk0 = 3;
-        } else if (D_8008A938 & 0x80) {
+        } else if (D_8008A938 & BUTTONS) {
             if (code == 1) {
                 D_8009E708.unk0 = 3;
             } else {
@@ -120,12 +136,16 @@ void func_8009DF04(u16 *text, s16 x, s16 y) {
             break;
         default:
         case 0:
+#ifdef VERSION_JP
+            func_8001B490(text[i] % 4096, x + dx, y + dy, 1);
+#else
             code = text[i] % 4096;
             if (code == 0xFA0) {
                 code = 0;
             }
             func_8001B490(code, x + dx, y + dy, 1);
-            dx += 8;
+#endif
+            dx += GLYPH_W;
             break;
         }
     }
