@@ -10,3 +10,5 @@ D_8010D351 = 0x8010D351;
 D_8010D291 = 0x8010D291;
 // func_800CE22C reads this byte with its own %hi/%lo pair.
 D_8010D38F = 0x8010D38F;
+// func_800CB2AC reads and writes this byte with its own %hi/%lo pair.
+D_8010D389 = 0x8010D389;
