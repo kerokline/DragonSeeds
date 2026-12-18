@@ -69,5 +69,7 @@ segments:
       - [0xB178, asm]
       - [0xB29C, c, 800A8C74]
       - [0xB2A8, asm]
+      - [0xB738, c, 800A9110]
+      - [0xB750, asm]
       - [0xBB68, data, dm_data]
   - [0x23554]
