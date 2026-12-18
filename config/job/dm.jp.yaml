@@ -57,6 +57,7 @@ segments:
       - [0x9648, c, 800A7134]
       - [0x9650, asm]
       - [0xA970, c, 800A717C]
-      - [0xA978, asm]
+      - [0xA978, c, 800A7184]
+      - [0xA980, asm]
       - [0xBB68, data, dm_data]
   - [0x23554]
