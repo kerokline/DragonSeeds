@@ -118,7 +118,7 @@ segments:
       - [0xB334, c, main/8001BCE0]
       - [0xB390, c, main/8001BD38]
       - [0xB400, c, main/8001BCBC]
-      - [0xB424, asm]
+      - [0xB424, c, main/8001BEF4]
       - [0xB488, c, main/8001BF58]
       - [0xB4AC, asm]
       - [0x40588, data, main_data]
