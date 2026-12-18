@@ -54,7 +54,13 @@ mark them.
 
 ## Pull requests
 
+Every change to `main` lands through a pull request. Nobody pushes to
+`main` directly. Changes to the `wiki` branch are committed directly.
+
+- Work on a topic branch, named `<area>/<short-topic>` (for example
+  `docs/overlay-loader`).
 - One topic for each pull request.
+- CI must pass before a merge.
 - Say which disc (US or JP) you measured against.
 - Use clear commit subjects in the imperative, for example
   `disc: list the JOB overlays`.
