@@ -33,6 +33,7 @@ options:
 
   symbol_addrs_path:
     - config/symbol_addrs.jp.txt
+    - config/job/tm.symbol_addrs.jp.txt
   undefined_funcs_auto_path: build/jp/job_tm_undefined_funcs_auto.txt
   undefined_syms_auto_path: build/jp/job_tm_undefined_syms_auto.txt
 
@@ -49,7 +50,8 @@ segments:
     vram: 0x8009BB38
     subsegments:
       - [0x0, rodata, tm_rodata]
-      - [0x294, asm, tm_text]
+      - [0x294, c, 800A61B0]
+      - [0x2F8, asm, tm_text]
       - [0xB08, c, 800A6118]
       - [0xB30, asm]
       - [0x3654, c, 800A6154]

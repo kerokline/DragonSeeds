@@ -33,6 +33,7 @@ options:
 
   symbol_addrs_path:
     - config/symbol_addrs.jp.txt
+    - config/job/o1.symbol_addrs.jp.txt
   undefined_funcs_auto_path: build/jp/job_o1_undefined_funcs_auto.txt
   undefined_syms_auto_path: build/jp/job_o1_undefined_syms_auto.txt
 

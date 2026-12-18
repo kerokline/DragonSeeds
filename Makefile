@@ -137,7 +137,8 @@ $(BUILD)/baserom/JOB/$(1).X:
 	@mkdir -p $(BUILD)/baserom
 	$(HOSTPY) tools/disc.py extract "$(DISC)" JOB/$(1).X --out $(BUILD)/baserom
 
-$(BUILD)/.split-$(2): config/job/$(call lc,$(1)).$(VERSION).yaml config/symbol_addrs.$(VERSION).txt $(BUILD)/baserom/JOB/$(1).X
+# An overlay can have its own region map (config/job/<name>.symbol_addrs.<version>.txt).
+$(BUILD)/.split-$(2): config/job/$(call lc,$(1)).$(VERSION).yaml config/symbol_addrs.$(VERSION).txt $(wildcard config/job/$(call lc,$(1)).symbol_addrs.$(VERSION).txt) $(BUILD)/baserom/JOB/$(1).X
 	@mkdir -p $(BUILD)/JOB
 	cp $(BUILD)/baserom/JOB/$(1).X $(BUILD)/JOB/$(1).X
 	rm -rf -- $(ASM)/job/$(call lc,$(1))
