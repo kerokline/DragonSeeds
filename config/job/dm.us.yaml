@@ -49,7 +49,7 @@ segments:
       - [0x9890, c, 800A6FA8]
       - [0x98C0, asm, dm_text_98C0]
       - [0x9A1C, c, 800A7134]
-      - [0x9A24, asm, dm_text_9A24]
+      - [0x9A24, c, 800A713C]
       - [0x9A64, c, 800A717C]
       - [0x9A6C, c, 800A7184]
       - [0x9A74, asm, dm_text_9A74]
