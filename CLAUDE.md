@@ -60,10 +60,21 @@ Status is not restated here. `STATUS.md` is authoritative.
 
 ## Branches
 
-| Branch | Holds |
-|---|---|
-| `main` | Source, tools, `docs/`. |
-| `wiki` | The wiki: a Jekyll site that GitHub Pages builds. No shared history with `main`. Edit it in a worktree: `git worktree add ../DragonSeeds-wiki wiki`. |
+| Branch | Holds | How changes land |
+|---|---|---|
+| `main` | Source, tools, `docs/`. | Pull request only. |
+| `wiki` | The wiki: a Jekyll site that GitHub Pages builds. No shared history with `main`. Edit it in a worktree: `git worktree add ../DragonSeeds-wiki wiki`. | Commit directly to `wiki`. |
+
+A change to `main` goes through a pull request:
+
+1. Make a topic branch from an up-to-date `main`. Name it
+   `<area>/<short-topic>`, for example `split/first-config` or
+   `docs/overlay-loader`.
+2. Commit with `git commit -s`, and push the branch.
+3. Open a pull request against `main`. Say which disc (US or JP) any
+   measurement used (`CONTRIBUTING.md`).
+4. Merge only when CI passes and the owner approves. Never push to `main`
+   directly. Never merge a pull request without the owner's approval.
 
 ## Environment
 
