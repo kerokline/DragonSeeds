@@ -52,5 +52,7 @@ segments:
       - [0x30, asm, o1_text]
       - [0x7C4, c, 8009E2D4]
       - [0x7F4, asm]
+      - [0xB98, c, 8009E304]
+      - [0xC30, asm]
       - [0xCEC, data, o1_data]
   - [0xF8C]

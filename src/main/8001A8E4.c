@@ -12,5 +12,7 @@ void func_8001A8E4(s16 arg0) {
 
     func_80025480(D_800922EE, t, t);
     func_8002370C(arg0);
+#ifndef VERSION_JP
     D_800884DC |= 2;
+#endif
 }

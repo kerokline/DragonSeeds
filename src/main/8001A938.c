@@ -19,5 +19,7 @@ void func_8001A938(void) {
     D_8005AC40[0] = 0xC8;
     func_80031460(9, D_8005AC40, 0, -1);
     func_80031C78();
+#ifndef VERSION_JP
     D_800884DC &= 2;
+#endif
 }
