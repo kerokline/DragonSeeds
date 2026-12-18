@@ -34,4 +34,6 @@ The project makes two things:
 - [The JOB overlays](overlays.html): the seven code overlays and where
   they load.
 - [Toolchain](toolchain.html): the compiler and SDK that built the game.
+- [Community research](community.html): the GameFAQs guide and breeding
+  research by players.
 - [Editing this wiki](editing.html)
