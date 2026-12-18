@@ -8,16 +8,16 @@ phases:
     note: Both discs are listed and compared. All seven JOB files are code overlays.
   - name: "1. Toolchain"
     state: done
-    note: GCC 2.8.1, -O2 -G0, ASPSX 2.56. A byte-identical function confirms it. Every tool is pinned.
+    note: "US: GCC 2.8.1, -O2 -G0 (the game used -O3), ASPSX 2.56. JP: Cygnus GCC 2.7.2-970404, the same flags. Matched functions confirm both. Every tool is pinned."
   - name: "2. Split"
     state: active
-    note: The US exe rebuilds to its retail SHA-1. The seven overlays are not split yet.
+    note: Both exes and all fourteen overlays rebuild to their retail SHA-1. The US exe game code is split into 8 source files. One part and the SDK are not split into files yet.
   - name: "3. Matching"
     state: active
-    note: The first US function is matched.
+    note: 170 of 545 US game functions are matched. The work goes on in rounds of parallel units.
   - name: "4. Japanese disc"
-    state: not started
-    note: The Japanese exe will build from the same source tree.
+    state: active
+    note: "The Japanese disc builds from the same C. Every US match that has a Japanese twin matches. 19 of 167 files need a VERSION_JP conditional."
   - name: "5. Native build"
     state: not started
     note: The same C, built as a 64-bit program for Windows first.

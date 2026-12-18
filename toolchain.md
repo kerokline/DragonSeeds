@@ -6,13 +6,14 @@ nav_order: 5
 # Toolchain
 
 *Summary of [`docs/toolchain.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/toolchain.md),
-measured 2026-12-18 on the North American disc. That file has the method
-and the full numbers.*
+measured 2026-12-18 on both discs. That file has the method and the full
+numbers.*
 
 | | Finding |
 |---|---|
-| Compiler | **GCC 2.8.x**. The build uses 2.8.1. No function tells 2.8.0 and 2.8.1 apart yet. |
-| Flags | `-O2 -G0` |
+| Compiler, North American disc | **GCC 2.8.x**. The build uses 2.8.1. No function tells 2.8.0 and 2.8.1 apart yet. |
+| Compiler, Japanese disc | **Cygnus GCC `cygnus-2.7.2-970404`**, the SN Systems build for PS1 |
+| Flags | `-O3 -G0`. A file with one function compiles the same at `-O2`, and the build uses `-O2` until files hold more than one function. |
 | Assembler | Sony's ASPSX, version 2.56 or later. The build emulates it with maspsx. |
 | Division | No divide-by-zero checks |
 | SDK libraries | PsyQ **4.3** on the North American disc, **4.2** on the Japanese disc |
@@ -32,6 +33,14 @@ and the full numbers.*
   closest to the retail code, and two functions matched it exactly apart
   from addresses.
 
+- **The Japanese compiler:** the Japanese game code puts the stack restore
+  before `jr ra`, and GCC 2.8.1 never does. Cygnus GCC 2.7.2-970404 writes
+  that form. With the same C files, it gives 143 of 167 Japanese functions,
+  and GCC 2.8.1 gives 42. The two discs were built with different
+  compilers.
+- **`-O3`:** in two places, the order of the read-only data is not the
+  order of the code. GCC 2.8.1 makes this only at `-O3`, where it moves
+  small functions to the end of the file.
 - **Confirmation:** the function at `0x8001A938` builds from C, byte for
   byte. With it in place, the whole North American exe rebuilds to its
   retail SHA-1. So the toolchain is confirmed.
