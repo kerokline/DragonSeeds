@@ -60,6 +60,8 @@ segments:
       - [0x28C38, asm, sm_text_28C38]
       - [0x2DB44, c, 800CB25C]
       - [0x2DB94, asm, sm_text_2DB94]
+      - [0x33A54, c, 800D116C]
+      - [0x33B10, asm, sm_text_33B10]
       - [0x395D4, c, 800D6CEC]
       - [0x395F8, c, 800D6D10]
       - [0x3961C, asm, sm_text_3961C]
