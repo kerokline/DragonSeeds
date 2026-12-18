@@ -1,0 +1,107 @@
+#include "sm.h"
+
+/* Functions in the US exe that are not named yet. */
+void func_8001A6DC(s32 arg0);
+
+void func_800CA994(void);
+void func_800CAC94(void);
+u8 func_800D360C(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_800D70C4(s32 arg0);
+s16 func_800D7080(s32 arg0, s32 arg1);
+
+typedef struct {
+    /* 0x000 */ u8 unk0[0x238];
+    /* 0x238 */ u8 unk238;
+} Unk84350;
+
+extern s32 D_8010D384;
+extern void *D_8010DAF0;
+extern u8 D_800FE978[];
+extern u8 D_800FCFB4[];
+extern u8 D_80100CDD;
+extern u8 D_80100BD2;
+extern u8 D_80100BD1;
+extern u8 D_80100BD0;
+extern u8 D_8010DAF4;
+extern u8 D_8010D322;
+extern u8 D_80084588;
+extern s16 D_80092270;
+extern Unk24 D_80092170[];
+extern s32 D_8010D140;
+extern s32 D_8005ACA8;
+extern s32 D_8008A938;
+extern s32 D_8008A940;
+extern Unk84350 D_80084350;
+
+/* US 0x800C70E0 */
+void func_800C70E0(void) {
+    s16 i;
+    u8 sel;
+
+    if (D_8010D384 < 0) {
+        D_8010D384 &= 0x7FFFFFFF;
+        D_8010DAF0 = D_800FE978;
+        D_80100CDD = 0;
+        D_8010DAF4 = 0;
+        D_80100BD2 = 0;
+        D_80100BD1 = 0;
+    }
+    if (D_8010D322 - 1U < 31) {
+        D_8010D322++;
+        if (D_80084588 == 0) {
+            func_800CAC94();
+        } else {
+            func_800CA994();
+        }
+    } else {
+        if (D_80092170[7].unk4 > 0) {
+            if (D_80100BD0 < 16) {
+                D_80100BD0++;
+            }
+            D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
+                func_800D7080(0, D_80100BD0);
+        }
+        if (D_8010D140 != 0) {
+            D_80100BD1 = func_800D360C(D_800FCFB4, 3, D_80100BD2, D_8010DAF4);
+            if (D_8010DAF4 < 12 && D_8005ACA8 == 0) {
+                D_8010DAF4++;
+            }
+            if (D_80100BD1 != 0) {
+                func_800D70C4(3);
+            }
+        }
+    }
+    if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (D_8008A938 & 0x40) {
+            if (D_80092270 == 0) {
+                for (i = 0; i < 3; i++) {
+                    sel = D_80100BD2;
+                    if (sel == i) {
+                        func_8001A6DC(1);
+                        D_8010D384 = sel + 0x80000003;
+                        if (D_80084350.unk238 != 0 && D_80100BD2 == 0) {
+                            D_8010D384 = 0x80000007;
+                        }
+                    }
+                }
+            }
+        } else if (D_8008A938 & 0x10) {
+            func_8001A6DC(4);
+            D_8010D384 = 0x80000004;
+        } else if (D_8008A940 & 0x1000) {
+            func_8001A6DC(0);
+            if (D_80100BD2 != 0) {
+                D_80100BD2--;
+            } else {
+                D_80100BD2 = 2;
+            }
+        } else if (D_8008A940 & 0x4000) {
+            func_8001A6DC(0);
+            if (D_80100BD2 < 2) {
+                D_80100BD2++;
+            } else {
+                D_80100BD2 = 0;
+            }
+        }
+    }
+}

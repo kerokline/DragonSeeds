@@ -1,0 +1,14 @@
+// Region map for US JOB/SM.X: names of objects in this overlay that splat
+// cannot find by itself (US disc). All seven overlays load at 0x8009D718,
+// so each overlay has its own file. Names of exe objects are in
+// config/symbol_addrs.us.txt.
+//
+// func_800C6390 reads this byte with its own %hi/%lo pair, not as an
+// offset from D_8010D350. So it is a variable of its own.
+D_8010D351 = 0x8010D351;
+// func_800BFF48 reads this byte the same way, as a variable of its own.
+D_8010D291 = 0x8010D291;
+// func_800CE22C reads this byte with its own %hi/%lo pair.
+D_8010D38F = 0x8010D38F;
+// func_800CB2AC reads and writes this byte with its own %hi/%lo pair.
+D_8010D389 = 0x8010D389;
