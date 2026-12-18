@@ -66,6 +66,8 @@ segments:
       - [0x2277C, c, 800BFE94]
       - [0x22830, c, 800BFF48]
       - [0x229F4, asm, sm_text_229F4]
+      - [0x23A48, c, 800C1160]
+      - [0x23D30, asm, sm_text_23D30]
       - [0x2402C, c, 800C1744]
       - [0x242BC, asm, sm_text_242BC]
       - [0x264E8, c, 800C3C00]
