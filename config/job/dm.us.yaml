@@ -56,7 +56,7 @@ segments:
       - [0x9A74, asm, dm_text_9A74]
       - [0x9E4C, c, 800A7564]
       - [0x9F30, c, 800A7648]
-      - [0xA1E0, asm, dm_text_A1E0]
+      - [0xA1E0, c, 800A78F8]
       - [0xA534, c, 800A7C4C]
       - [0xA72C, c, 800A7E44]
       - [0xA830, c, 800A7F48]
