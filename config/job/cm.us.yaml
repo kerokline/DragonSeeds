@@ -46,9 +46,11 @@ segments:
     subsegments:
       - [0x0, rodata, cm_rodata]
       - [0xB8, asm, cm_text_0]
+      - [0x18D8, c, 8009EFF0]
+      - [0x1AC4, asm, cm_text_1]
       - [0x4274, c, 800A198C]
       - [0x427C, c, 800A1994]
-      - [0x42C8, asm, cm_text_1]
+      - [0x42C8, asm, cm_text_2]
       - [0x437C, c, 800A1A94]
       - [0x43E0, c, 800A1AF8]
       - [0x43E8, data, cm_data]
