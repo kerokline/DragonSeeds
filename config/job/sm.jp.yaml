@@ -108,7 +108,7 @@ segments:
       - [0x2C6DC, c, 800CA994]
       - [0x2C9EC, asm]
       - [0x2CFAC, c, 800D7184]
-      - [0x2D000, asm]
+      - [0x2D000, c, 800CB2AC]
       - [0x2D608, c, 800CB8CC]
       - [0x2DA1C, c, 800CBCDC]
       - [0x2DB00, c, 800CBDB8]
