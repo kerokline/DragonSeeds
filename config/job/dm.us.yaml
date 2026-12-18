@@ -50,6 +50,8 @@ segments:
       - [0x98C0, asm, dm_text_98C0]
       - [0x9A1C, c, 800A7134]
       - [0x9A24, asm, dm_text_9A24]
+      - [0x9A64, c, 800A717C]
+      - [0x9A6C, asm, dm_text_9A6C]
       - [0xAB28, c, 800A8240]
       - [0xAB5C, asm, dm_text_AB5C]
       - [0xB31C, c, 800A8A34]
