@@ -75,6 +75,8 @@ segments:
       - [0x6690, asm]
       - [0x66D8, c, main/800170F4]
       - [0x66E8, asm]
+      - [0x752C, c, main/8001A6A8]
+      - [0x7538, asm]
       - [0x40588, data, main_data]
       - { start: 0x49788, type: bss, vram: 0x80058F88, name: main_bss }
   - [0x51000]
