@@ -45,7 +45,9 @@ s32 func_800A78F8(s32 arg0) {
     s16 done;
 
     func_800A82E0(&D_800C2758[1], 0x1000000, 0x17, 0, 0, 0x2C0, 0x1F2);
+#ifndef VERSION_JP
     D_800C2758[1].unk14 = D_800C2758[1].unk15 = D_800C2758[1].unk16 = 0x80;
+#endif
     v = D_800C280E;
     D_800C2758[1].unk8 = 0x80;
     D_800C2758[1].unkA = 0xE8;
@@ -76,7 +78,9 @@ s32 func_800A78F8(s32 arg0) {
     }
     for (i = 0; i < 2; i++) {
         func_800A82E0(&D_800C2758[1], 0x61000000 - i * 0x60000000, 0x15, 0, (1 - i) * 120, 0x2C0, 0x1F1 - i);
+#ifndef VERSION_JP
         D_800C2758[1].unk14 = D_800C2758[1].unk15 = D_800C2758[1].unk16 = 0x80;
+#endif
         D_800C2758[1].unk8 = 0xA0 - i * 16;
         D_800C2758[1].unkA = 0x78;
         D_800C2758[1].unk4 = i * 8 - 0x50;
