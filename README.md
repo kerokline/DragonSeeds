@@ -24,17 +24,20 @@ next.
 
 ## Your disc
 
-Put your dumps in `discImages/` in the repo root. Git ignores the folder.
+Put your dumps in `inputs/discs/` in the repo root. Git ignores the folder.
 Redump-style `.cue`/`.bin` dumps work directly. Convert a `.chd` with
 `chdman extractcd -i game.chd -o game.cue` first.
 [`docs/discs.md`](docs/discs.md) lists the dumps this project is verified
 against.
 
 ```sh
-python tools/disc.py ls      "discImages/Dragon Seeds (USA).cue"
-python tools/disc.py compare "discImages/Dragon Seeds (USA).cue" \
-                             "discImages/Dragon Seeds - Saishuu Shinka Keitai (Japan).cue"
+python tools/disc.py ls      "inputs/discs/Dragon Seeds (USA).cue"
+python tools/disc.py compare "inputs/discs/Dragon Seeds (USA).cue" \
+                             "inputs/discs/Dragon Seeds - Saishuu Shinka Keitai (Japan).cue"
 ```
+
+The build makes its assembly and data files from your own exe. They are
+game data, so git ignores them, and they never appear in a commit.
 
 ## Documentation
 

@@ -7,7 +7,8 @@ Last updated: 2026-12-18.
 
 | Area | State |
 |---|---|
-| Repo | Scaffold: docs, `tools/disc.py`, `tools/codegen_fingerprint.py`, CI (DCO and game-data checks). |
+| Repo | Scaffold: docs, `tools/disc.py`, `tools/codegen_fingerprint.py`, CI (DCO and game-data checks). `tools/check-game-data.sh` also rejects splat output and runs as a pre-commit hook (`.githooks/`). |
+| Layout | US-first source layout. JP will be a region map (PLAN section 2). |
 | Wiki | Jekyll site on the `wiki` branch, published by GitHub Pages. |
 | Discs | US and JP dumps identified and compared ([`discs.md`](discs.md)). |
 | Overlays | All seven `JOB/*.X` are code overlays at one base for each disc ([`overlays.md`](overlays.md)). |

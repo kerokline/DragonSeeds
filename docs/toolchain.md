@@ -29,6 +29,23 @@ The compilers are the PS1 builds of
 `maspsx` is [mkst/maspsx](https://github.com/mkst/maspsx). The build fetches
 them. The repo never stores them.
 
+### Pinning
+
+**Decided (owner, 2026-12-18).** A build is only evidence if the next person
+gets the same tools. So:
+
+- One setup script fetches every tool: the old-gcc release, maspsx, splat,
+  binutils and any Python packages. Nobody installs them by hand.
+- Each tool is pinned to an exact version: a release tag, or a commit for
+  a git checkout. Never `latest` or a branch.
+- Each download is checked against a SHA-256 recorded in the repo. A
+  mismatch stops the setup.
+- Python packages are pinned in a `requirements.txt` with exact versions.
+- The toolchain runs in WSL or Linux, on the Linux file system (HANDOFF trap).
+
+Upgrading a tool is a commit of its own. It changes the pin and the hash,
+and it shows the matched functions still match.
+
 ## 1. SDK version (library signatures)
 
 Each exe was matched against the PsyQ library signatures of every SDK

@@ -15,6 +15,13 @@ license. It is the project's record of where each contribution came from.
 For a decompilation that record matters more than usual, because it keeps
 "a contributor wrote this C" separate from "this was copied from somewhere".
 
+Turn on the repo's hooks once per clone. They check the sign-off and the
+game-data rule below before each commit, so CI has nothing to catch:
+
+```sh
+git config core.hooksPath .githooks
+```
+
 To fix a branch that is missing sign-offs:
 
 ```sh
@@ -27,8 +34,16 @@ git push --force-with-lease
 Never commit a disc image, a file extracted from a disc, or a dump of
 memory, even a small one. Also never paste one into an issue, a comment
 or a commit message. Names, sizes, addresses and hashes are fine. Contents
-are not. `.gitignore` covers the usual files, and CI rejects disc images and
-PS-X executables. But a paste is up to you.
+are not.
+
+The assembly and data files that `splat` writes (`asm/`, `assets/`) come
+from the retail exe, so they are game data too. The build regenerates them
+from your own disc. Commit the C, the headers and the splat config, never
+what splat writes.
+
+`.gitignore` covers the usual files. `tools/check-game-data.sh` rejects
+disc images, PS-X executables, splat output and dumped data tables, both in
+CI and in the pre-commit hook. But a paste is up to you.
 
 ## Evidence
 

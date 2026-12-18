@@ -1,6 +1,6 @@
 # --- Game data: never commit (CLAUDE.md, hard rule 1) ---------------------
 # Discs and anything dumped or extracted from them. Put your own discs in
-# inputs/disc/<region>/ (docs/discs.md).
+# inputs/discs/ (docs/discs.md).
 inputs/
 *.bin
 *.cue
@@ -19,8 +19,21 @@ SLPS_*
 SCUS_*
 SLES_*
 extracted/
+*.str
+*.xa
+*.vab
+*.tim
+
+# --- splat output: generated from the retail exe, so it is game data --------
+# `make` (or the build script) regenerates all of it from your own disc.
+# tools/check-game-data.sh rejects it in CI and in the pre-commit hook.
+asm/
 assets/
-discImages/
+expected/
+*.ld
+undefined_funcs_auto.txt
+undefined_syms_auto.txt
+.splache
 
 # --- Build output -----------------------------------------------------------
 build/

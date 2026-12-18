@@ -5,7 +5,10 @@ the result in the doc it belongs to.
 
 1. **Set up the split and match one function.** Choose the build system
    (CMake or Make, with `splat`, `maspsx` and GCC 2.8.1 from
-   decompals/old-gcc, flags in [`toolchain.md`](toolchain.md)). Match one
+   decompals/old-gcc, flags in [`toolchain.md`](toolchain.md)). Pin every
+   tool first (toolchain.md, "Pinning"): one setup script fetches them at
+   fixed versions and checks their SHA-256. splat writes into the ignored
+   `asm/` and `assets/`, never a tracked path. Match one
    small function byte for byte first. `0x80014BAC` and `0x8001A938`
    already match with addresses masked. Then make a `config/slus_007.34.yaml`
    that rebuilds `SLUS_007.34` to its SHA-1 from asm, with the seven JOB
@@ -21,10 +24,10 @@ the result in the doc it belongs to.
 
 ## Traps
 
-- The dumps are `.chd` in the owner's `discImages/`. `tools/disc.py` reads
-  `.cue`/`.bin`. Convert with `chdman extractcd`, or unzip the Redump
-  `.zip`, into `discImages/` or a scratch folder. Never put the result in
-  a tracked path.
+- The dumps are in the ignored `inputs/discs/`. `tools/disc.py` reads
+  `.cue`/`.bin`. Convert a `.chd` with `chdman extractcd`, or unzip the
+  Redump `.zip`, into `inputs/discs/` or a scratch folder. Never put the
+  result in a tracked path.
 - The 32-bit GCC 2.8+ builds cannot read a source file on `/mnt/c` in
   WSL (`cpp: Value too large for defined data type`). Copy the source to
   the WSL file system first.

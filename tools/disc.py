@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 """Read a PlayStation disc dump: list its files, or compare two dumps.
 
-    python tools/disc.py ls      inputs/disc/us/game.cue
-    python tools/disc.py compare inputs/disc/us/game.cue inputs/disc/jp/game.cue
-    python tools/disc.py extract inputs/disc/us/game.cue SYSTEM.CNF --out build/x
+    python tools/disc.py ls      "inputs/discs/Dragon Seeds (USA).cue"
+    python tools/disc.py compare "inputs/discs/Dragon Seeds (USA).cue" "inputs/discs/<JP name>.cue"
+    python tools/disc.py extract "inputs/discs/Dragon Seeds (USA).cue" SYSTEM.CNF --out build/x
 
 Reads the first data track of a .cue (MODE2/2352 raw sectors, the Redump
 layout) or a cooked 2048-byte .iso. It never writes to a dump. A .chd must be

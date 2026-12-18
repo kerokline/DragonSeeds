@@ -35,6 +35,13 @@ functions are the same on both discs once addresses are masked, and 288 of
 discs are one code base and get one source tree, as with BoF3's twins. If
 it does not, the JP disc gets its own config and shares only what matches.
 
+**Decided (owner, 2026-12-18): the source layout follows the US exe.** Files,
+function names and the order of the C follow `SLUS_007.34`. JP is expressed
+as a region map against it: a `symbol_addrs` file for each disc, and
+`VERSION_US` / `VERSION_JP` conditionals only where the code differs. We
+expect that map to be small (`discs.md`). If the first JP split shows it is
+not, the fallback above applies.
+
 ## 3. Phases
 
 | Phase | Done when |
@@ -57,6 +64,27 @@ already makes (`LoadImage`, `DrawOTag`, `SpuSetKey`, `CdRead`, and so on). On
 PS1 those link to the real library. On a host they link to our platform
 layer. Pointer-size and endian assumptions are fixed in the C so that
 they still match on PS1.
+
+**Decided (owner, 2026-12-18): the seam rules.** They follow the model that
+took the BoF3 decomp to a full match and a 64-bit build
+([raulcorreia7/bof3-decomp](https://github.com/raulcorreia7/bof3-decomp),
+`docs/portability.md`). We follow the rules and write our own code.
+
+- Game code reads as the 1998 source did. It has no platform `#ifdef`.
+  Every difference between the PS1 compiler and a modern host lives in seam
+  headers, and each seam macro has a matching form and a portable form.
+- One conditional is allowed in game code: `AVOID_UB`, for a retail defect
+  with no fix that keeps the bytes. The `#else` keeps the retail lines, and
+  the defect gets a `DIVERGENCE.md` entry.
+- Game code uses fixed-width types (`s8`...`u32`). Never cast a pointer
+  through `u32` or `s32`.
+- A struct the game reads from the disc or from hardware has its size and
+  member offsets checked at compile time on both targets.
+- PS1 addresses (scratchpad, hardware registers) are reached through one
+  macro that a host build maps elsewhere. Game files are never edited to
+  port them.
+- Every change builds both ways before it lands: the PS1 build matches
+  byte for byte, and the native build compiles and passes its smoke test.
 
 The platform layer will probably use SDL3 for windows, input and audio,
 and our own GPU emulation or a renderer that does the same job. That

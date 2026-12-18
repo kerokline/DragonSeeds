@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Reject a commit without a DCO sign-off (CONTRIBUTING.md). CI checks the
+# same thing on every pull request (.github/workflows/dco.yml).
+# Enable once per clone:  git config core.hooksPath .githooks
+if grep -qiE '^Signed-off-by: .+ <.+@.+>[[:space:]]*$' "$1"; then
+    exit 0
+fi
+echo "commit-msg: no Signed-off-by line. Commit with: git commit -s"
+exit 1

@@ -19,9 +19,12 @@ Status is not restated here. `STATUS.md` is authoritative.
 
 1. **Never commit game data.** No disc images, no files extracted from a
    disc, no memory dumps. Also never paste one into a doc, an issue or a
-   commit message. Discs live in the ignored `discImages/`, and extractions
-   go to `build/` or a scratch folder. Names, sizes, addresses and hashes are
-   fine. Contents are not.
+   commit message. Discs live in the ignored `inputs/discs/`, and extractions
+   go to `build/` or a scratch folder. splat output (`asm/`, `assets/`) is
+   made from the retail exe, so it is game data too: the build regenerates
+   it, and git never holds it. Names, sizes, addresses and hashes are fine.
+   Contents are not. `tools/check-game-data.sh` enforces this in CI and in
+   the pre-commit hook (`git config core.hooksPath .githooks`).
 2. **The matching C is the record.** A change that makes a function stop
    matching is a bug, whatever it improves. Changes for the native build go
    behind seams (PLAN section 4), and every change in behavior gets a
