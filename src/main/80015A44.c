@@ -18,8 +18,19 @@ extern s32 D_8008AA78;
 /* US 0x80015A44 */
 s32 func_80015A44(CdlFILE *fp, u8 *path) {
     u8 dirs[16][16];
+#ifdef VERSION_JP
+    /* JP: an 8-byte local, in memory from its declaration, so its stack
+     * slot comes before f. */
+    s32 arg[2];
+#define ARG arg[0]
+#define ARG_PTR arg
+#endif
     CdlFILE f;
+#ifndef VERSION_JP
     s32 arg;
+#define ARG arg
+#define ARG_PTR &arg
+#endif
     s32 n;
     s32 i;
     u8 c;
@@ -46,9 +57,9 @@ s32 func_80015A44(CdlFILE *fp, u8 *path) {
         }
         n++;
     }
-    arg = D_8008AA78;
+    ARG = D_8008AA78;
     for (i = 0; i < n; i++) {
-        func_800158AC(&f, dirs[i], i + 1, &arg);
+        func_800158AC(&f, dirs[i], i + 1, ARG_PTR);
         *fp = f;
         if (fp->pos.track == 0) {
             return 0;
