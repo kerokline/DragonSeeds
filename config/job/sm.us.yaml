@@ -133,7 +133,7 @@ segments:
       - [0x3F550, c, 800DCC68]
       - [0x3F664, c, 800DCD7C]
       - [0x3F74C, c, 800DCE64]
-      - [0x3F7FC, asm, sm_text_3F7FC]
+      - [0x3F7FC, c, 800DCF14]
       - [0x3FAA0, c, 800DD1B8]
       - [0x3FC0C, c, 800DD324]
       - [0x3FD38, c, 800DD450]
