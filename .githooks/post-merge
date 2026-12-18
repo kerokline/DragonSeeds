@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# After a pull or merge on main, publish the matching progress to the wiki
+# (tools/publish-status.sh). It never makes the pull fail.
+# Turn it off: git config dragonseeds.publishStatus false
+[ "$(git config --bool dragonseeds.publishStatus)" = false ] && exit 0
+[ "$(git branch --show-current)" = main ] || exit 0
+bash "$(git rev-parse --show-toplevel)/tools/publish-status.sh" || true
+exit 0
