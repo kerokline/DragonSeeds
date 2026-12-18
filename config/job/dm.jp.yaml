@@ -80,6 +80,8 @@ segments:
       - [0xABB4, c, 800A87AC]
       - [0xAC1C, c, 800A8814]
       - [0xAC8C, asm]
+      - [0xADBC, c, 800A8880]
+      - [0xAE44, asm]
       - [0xB144, c, 800A8B1C]
       - [0xB178, asm]
       - [0xB29C, c, 800A8C74]
