@@ -56,11 +56,35 @@ segments:
     # BSS: 0x8005AC30 to 0x8009D718, the range the start-up code zeroes
     # (docs/overlays.md). The US file also stores it as zeros.
     bss_size: 0x42AE8
+    # Source-file edges (US disc). Each subsegment is named by the address of
+    # the first function of its file. The evidence for each edge is in the
+    # matching-round-1 report of the `bounds` unit.
     subsegments:
-      - [0x800, rodata, main_rodata]
-      - [0x3708, asm, main_text_0]
+      # .rodata, one block for each file. A file with no rodata has no entry.
+      - [0x800, rodata, main/80012F08]
+      - [0x8C0, rodata, main/80014E6C]
+      - [0x924, rodata, main/800158AC]
+      # 0x80010154-0x800116D0 can hold the rodata of more than one file
+      # (0x80018218 to 0x8001BF7C). Those edges are not proven yet.
+      - [0x954, rodata, main/80018218]
+      - [0x1ED0, rodata, main/8001BF7C]
+      - [0x2458, rodata, sdk/8001E2E0]
+      # .text: game code.
+      - [0x3708, asm, main/80012F08]
+      - [0x566C, asm, main/80014E6C]
+      - [0x5B88, asm, main/80015388]
+      - [0x60AC, asm, main/800158AC]
+      - [0x72E0, asm, main/80016AE0]
+      - [0x7904, asm, main/80017104]
+      # 0x80018218-0x8001BF7C may be more than one file (not proven yet).
+      - [0x8A18, asm, main/80018218]
       - [0xB138, c, main/8001A938]
-      - [0xB1A0, asm, main_text_1]
-      - [0x420C0, data, main_data]
+      - [0xB1A0, asm, main/8001A9A0]
+      - [0xC77C, asm, main/8001BF7C]
+      # .text: PsyQ 4.3 library (docs/toolchain.md), then code after
+      # 0x80051090 that the signatures did not identify.
+      - [0xEAE0, asm, sdk/8001E2E0]
+      # .data starts at 0x8005186C: a table of game function pointers.
+      - [0x4206C, data, main_data]
       - { start: 0x4B430, type: bss, vram: 0x8005AC30, name: main_bss }
   - [0x8E000]
