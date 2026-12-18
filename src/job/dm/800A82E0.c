@@ -20,11 +20,18 @@ typedef struct {
     s32 unk20;
 } S82E0;
 
+/* The JP disc stores 0x80 in unk14-unk16 (JOB/DM.X, JP 0x800A6418). */
+#ifdef VERSION_JP
+#define UNK14_INIT 0x80
+#else
+#define UNK14_INIT 0x40
+#endif
+
 /* US 0x800A82E0 (JOB/DM.X) */
 void func_800A82E0(S82E0 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5, s16 arg6) {
-    arg0->unk16 = 0x40;
-    arg0->unk15 = 0x40;
-    arg0->unk14 = 0x40;
+    arg0->unk16 = UNK14_INIT;
+    arg0->unk15 = UNK14_INIT;
+    arg0->unk14 = UNK14_INIT;
     arg0->unk0 = arg1;
     arg0->unkC = arg2;
     arg0->unkE = arg3;
