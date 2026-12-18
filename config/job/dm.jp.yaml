@@ -52,5 +52,7 @@ segments:
       - [0x8AC, asm, dm_text]
       - [0x7DD0, c, 800A6FA8]
       - [0x7E00, asm]
+      - [0x9648, c, 800A7134]
+      - [0x9650, asm]
       - [0xBB68, data, dm_data]
   - [0x23554]
