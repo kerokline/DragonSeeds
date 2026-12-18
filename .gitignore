@@ -1,0 +1,52 @@
+# --- Game data: never commit (CLAUDE.md, hard rule 1) ---------------------
+# Discs and anything dumped or extracted from them. Put your own discs in
+# inputs/disc/<region>/ (docs/discs.md).
+inputs/
+*.bin
+*.cue
+*.iso
+*.img
+*.chd
+*.ccd
+*.sub
+*.mds
+*.mdf
+*.pbp
+*.ecm
+*.exe
+SLUS_*
+SLPS_*
+SCUS_*
+SLES_*
+extracted/
+assets/
+discImages/
+
+# --- Build output -----------------------------------------------------------
+build/
+build-*/
+out/
+*.o
+*.obj
+*.elf
+*.map
+*.d
+
+# --- Python -----------------------------------------------------------------
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# --- Editors and OS ---------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Machine-local agent notes (CLAUDE.md, "Environment notes") ------------
+CLAUDE.local.md
+.claude/settings.local.json
+docs/gitIgnored/

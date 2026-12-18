@@ -1,0 +1,53 @@
+# Dragon Seeds decomp: session bootstrap
+
+A matching decompilation of Jaleco's 1998 PlayStation game *Dragon Seeds*
+(US `SLUS_007.34` first, then JP `SLPS_015.14`), and later a native build
+with our own executable and launcher made from the same C.
+
+**Read at session start:**
+
+1. This file.
+2. [`docs/STATUS.md`](docs/STATUS.md), for what is true today, and
+   [`docs/HANDOFF.md`](docs/HANDOFF.md), for what to pick up next.
+3. [`docs/PLAN.md`](docs/PLAN.md), for the phases and the reasons.
+4. [`docs/discs.md`](docs/discs.md), for the discs and how they differ.
+5. [`docs/README.md`](docs/README.md), for where notes go.
+
+Status is not restated here. `STATUS.md` is authoritative.
+
+## Hard rules
+
+1. **Never commit game data.** No disc images, no files extracted from a
+   disc, no memory dumps. Also never paste one into a doc, an issue or a
+   commit message. Discs live in the ignored `discImages/`, and extractions
+   go to `build/` or a scratch folder. Names, sizes, addresses and hashes are
+   fine. Contents are not.
+2. **The matching C is the record.** A change that makes a function stop
+   matching is a bug, whatever it improves. Changes for the native build go
+   behind seams (PLAN section 4), and every change in behavior gets a
+   `docs/DIVERGENCE.md` entry.
+3. **Addresses are load-bearing.** `0x8002BBD0` is a place in a specific
+   exe. Never reformat or "clean up" one without knowing what it points at,
+   and always say which disc it belongs to.
+4. **No stubs.** A function that replaces original code is complete, or
+   it aborts loudly. `return 0;` or `// TODO` in its place is a silent fork.
+5. **Evidence over assertion.** A claim about the game cites the measurement
+   that produced it (`docs/README.md`). Game facts that come from memory are
+   guesses. Mark them as guesses, or ask the owner.
+6. **Every commit is signed off.** Use `git commit -s`. CI checks every pull
+   request. Never rewrite history to add a missing sign-off without asking
+   the owner first.
+7. **Vendor nothing copyleft.** The project is MIT. Read other decomps and
+   cite them, but do not copy their code.
+
+## Branches
+
+| Branch | Holds |
+|---|---|
+| `main` | Source, tools, `docs/`. |
+| `wiki` | The wiki: a Jekyll site that GitHub Pages builds. No shared history with `main`. Edit it in a worktree: `git worktree add ../DragonSeeds-wiki wiki`. |
+
+## Environment
+
+Machine-specific notes (interpreter names, toolchains, where the discs are)
+go in `CLAUDE.local.md` in the repo root. Git does not track that file.

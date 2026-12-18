@@ -1,0 +1,54 @@
+# Checks that need no disc: no game data in the tree, and the tools parse.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  no-game-data:
+    name: No game data
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Reject disc images, PS-X executables and large binaries
+        run: |
+          set -u
+          fail=0
+          while IFS= read -r -d '' f; do
+            case "${f,,}" in
+              *.bin|*.cue|*.iso|*.img|*.chd|*.ccd|*.sub|*.mds|*.mdf|*.pbp|*.ecm|*.str|*.xa|*.vb|*.vh|*.tim)
+                echo "disc file type: $f"; fail=1; continue ;;
+            esac
+            [ -f "$f" ] || continue
+            if [ "$(head -c 8 "$f")" = "PS-X EXE" ]; then
+              echo "PS-X executable: $f"; fail=1
+            fi
+            if head -c 12 "$f" | cmp -s - <(printf '\x00\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\x00'); then
+              echo "raw CD sectors: $f"; fail=1
+            fi
+            size=$(stat -c %s "$f")
+            if [ "$size" -gt 1048576 ] && ! [[ "$f" == docs/images/* ]]; then
+              echo "file over 1 MiB: $f ($size bytes)"; fail=1
+            fi
+          done < <(git ls-files -z)
+          if [ "$fail" -ne 0 ]; then
+            echo "Game data must never be committed (CONTRIBUTING.md)."
+            exit 1
+          fi
+          echo "ok: $(git ls-files | wc -l) files checked"
+
+  tools:
+    name: Tools parse
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m py_compile tools/*.py
+      - run: python tools/disc.py --help

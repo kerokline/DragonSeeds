@@ -1,0 +1,16 @@
+Dragon Seeds decomp
+
+The MIT license in LICENSE covers only work that this project's contributors
+wrote and own: tools, documentation, build files, and the C they write.
+
+It does not cover Dragon Seeds itself. The game's code, data, text, art,
+music, names and marks belong to their rights holders. This repository holds
+none of the game's data, and it claims no rights over the game.
+
+The C in this repository is written to compile to the same machine code as
+the retail game. It is a description of how that program works, not a copy
+of its data, and it is published for preservation, study and
+interoperability.
+
+Third-party SDK headers or libraries, if any are added later, keep their own
+terms. Each one is listed here with its source when it is added.

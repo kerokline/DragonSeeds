@@ -1,0 +1,72 @@
+# Plan
+
+Status: **proposal**, 2026-12-18. The owner decides. Change this file when a
+decision changes. Do not fork it into a second plan.
+
+## 1. What this project is
+
+*Dragon Seeds* is a 1998 PlayStation game by Jaleco. It had no PC release.
+The project has two products, and they have different invariants:
+
+| | Matching decomp | Native build |
+|---|---|---|
+| Nature | **Archival**: the retail program as it was | **Living**: plays on modern machines |
+| Correct means | Compiles to the retail bytes | Plays as the retail game does, unless a change is recorded |
+| A difference is | A defect | Allowed only with a ledger entry |
+
+The matching C comes first, and the native build is made from it. The
+native build never changes the matching C silently. A change it needs
+goes behind a seam (section 4), and every change in behavior gets an entry
+in `docs/DIVERGENCE.md`. That file is made when the first change happens.
+
+This is the model of the community *Breath of Fire III* decomp, where one
+`main` branch stays byte-matching on PS1 and also builds as portable 64-bit
+C. Its layout is a reference, not a base. Nothing is vendored.
+
+## 2. Targets
+
+- **First target: the North American disc** (`SLUS_007.34`).
+- **Second: the Japanese disc** (`SLPS_015.14`), from the same source with
+  region conditionals.
+
+[`discs.md`](discs.md) measured that about three quarters of the boot exe's
+functions are the same on both discs once addresses are masked, and 288 of
+315 files are byte-identical. If the first split confirms it, the two
+discs are one code base and get one source tree, as with BoF3's twins. If
+it does not, the JP disc gets its own config and shares only what matches.
+
+## 3. Phases
+
+| Phase | Done when |
+|---|---|
+| **0. Disc inventory** | Both discs listed and compared. Which `JOB/*.X` files are code, and their load addresses. *(Started: `discs.md`.)* |
+| **1. Toolchain** | The compiler and flags are identified (GCC version, `-O` level, assembler, `maspsx` or not), and one small function builds byte-identical. |
+| **2. Split** | A `splat` config splits `SLUS_007.34` into asm and data, and it rebuilds to the retail SHA-1 from asm alone (the "shiftable" build). Then the overlays. |
+| **3. Matching** | Functions are moved from asm to C one at a time, and each must still rebuild the retail bytes. Progress is measured per image and published. |
+| **4. JP** | The JP exe builds from the same tree with region conditionals. |
+| **5. Native build** | The same C builds as a 64-bit host program, with a platform layer for the PS1 hardware: GPU, SPU, CD and pad. The first target is Windows x64. |
+| **6. Launcher** | A launcher finds the player's disc, checks its hash against `discs.md`, extracts what the native build needs into a local cache (never into the repo), and starts the game. |
+
+Phases 3 and 5 overlap. Portability seams are cheapest when they are added
+as each function is matched.
+
+## 4. Seams for the native build
+
+The matching C talks to the hardware only through the PsyQ library calls it
+already makes (`LoadImage`, `DrawOTag`, `SpuSetKey`, `CdRead`, and so on). On
+PS1 those link to the real library. On a host they link to our platform
+layer. Pointer-size and endian assumptions are fixed in the C so that
+they still match on PS1.
+
+The platform layer will probably use SDL3 for windows, input and audio,
+and our own GPU emulation or a renderer that does the same job. That
+choice is made in phase 5, with measurements, not here.
+
+## 5. Open questions
+
+- Which compiler built the game? The PsyQ library dates (1997-1998) limit
+  the range. The code itself has to decide it.
+- Which `JOB/*.X` files are overlays, and where do they load?
+- Are the US and JP exes the same source? `discs.md` says "probably".
+- Where should native builds be distributed, and in what form? This is a
+  decision for the owner. Builds never include game data.

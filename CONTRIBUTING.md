@@ -1,0 +1,45 @@
+# Contributing
+
+Thank you for helping. This page tells you what a pull request needs.
+
+## Sign every commit (DCO)
+
+Every non-merge commit needs a `Signed-off-by:` line with your real name and
+email. `git commit -s` adds it. CI checks every pull request
+(`.github/workflows/dco.yml`).
+
+The line says that you agree to the
+[Developer Certificate of Origin 1.1](https://developercertificate.org/): you
+wrote the change, or you have the right to submit it under this project's
+license. It is the project's record of where each contribution came from.
+For a decompilation that record matters more than usual, because it keeps
+"a contributor wrote this C" separate from "this was copied from somewhere".
+
+To fix a branch that is missing sign-offs:
+
+```sh
+git rebase --signoff main
+git push --force-with-lease
+```
+
+## Never commit game data
+
+Never commit a disc image, a file extracted from a disc, or a dump of
+memory, even a small one. Also never paste one into an issue, a comment
+or a commit message. Names, sizes, addresses and hashes are fine. Contents
+are not. `.gitignore` covers the usual files, and CI rejects disc images and
+PS-X executables. But a paste is up to you.
+
+## Evidence
+
+A claim about the game's code cites the measurement that produced it: the
+command you ran, the address, the disc. "I remember that..." is not
+evidence. [`docs/README.md`](docs/README.md) says where notes go and how to
+mark them.
+
+## Pull requests
+
+- One topic for each pull request.
+- Say which disc (US or JP) you measured against.
+- Use clear commit subjects in the imperative, for example
+  `disc: list the JOB overlays`.
