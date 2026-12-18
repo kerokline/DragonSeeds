@@ -7,42 +7,46 @@ the result in the doc it belongs to.
    `make` checks all eight US images. CI has no disc, so it checks only
    tools and docs. A disc job needs a runner that holds a disc, such as a
    self-hosted runner. The owner decides where that runner is.
-2. **Port each new US match to JP.** JP round 1 ported every US match that
-   has a JP twin, with the method in [`matching.md`](matching.md)
-   ("Porting to JP"). Keep it that way: a US match is done when its JP twin
-   builds too, or when it has no JP twin.
+2. **Port the round-2 US matches to JP.** Round 2 matched 179 US
+   functions and ported none of them. Use the method in
+   [`matching.md`](matching.md) ("Porting to JP"). Check first whether the
+   JP twins of the US files with other settings use the same settings
+   ([`toolchain.md`](toolchain.md), section 6). These are the US MDEC block
+   in `JOB/DM.X` and the US LZSS file in the exe. Then each US match is done
+   when its JP twin builds too, or when it has no JP twin.
 3. **Match more functions.** Read [`matching.md`](matching.md) first,
-   including the round-1 lessons and open blockers. Leads, all US:
-   - Near misses with 2 to 7 differences: exe `0x80014B58`, `0x8001A654`,
-     `0x8001AFEC`, `0x80017064`; `JOB/O1.X` `0x8009E39C`; `JOB/DM.X`
-     `0x800A8468` (one instruction).
-   - Functions that need their rodata in the same file: exe `0x80014BAC`
-     and `0x80014FE8` (their rodata edges are now in the config);
-     `JOB/CM.X` `0x8009F43C` and `JOB/TM.X` `0x800A09C8` (one jump table
-     each); `JOB/CM.X` `0x8009D7D0` and `JOB/TM.X` `0x8009D9AC` (their
-     rodata splits cleanly).
-   - Not tried yet: the larger functions in every image.
+   including the round-2 lessons, the open blockers and the near misses
+   after round 2. Leads, all US:
+   - The near-miss table in `matching.md`. DM `0x800A8468` and SM
+     `0x800CC338` are 1 instruction off.
+   - Functions with a jump table: use the TM `0x800A09C8` method. SM
+     `0x800A15A4`, `0x800B8558`, `0x800C566C`, `0x800D6158`, `0x800B88F8`;
+     CM `0x8009F43C`; VS `0x800C1184`.
+   - The delay slots that ASPSX filled (`toolchain.md`, section 6). This
+     needs a change to maspsx or a way to tell it about the slot.
+   - Not tried yet: most functions above 250 instructions in every image.
 4. **Prove the file edges in `0x80018218`-`0x8001BF7C`** (US,
    [`exe-files.md`](exe-files.md)). Then split the library at `0x8001E2E0`
    into PsyQ objects.
 5. **Fix the counts in `tools/progress.py`.** Skip symbols of size 0, and
    count the 8 false splits and the missed stub as STATUS says.
-6. **Add a C header for GTE inline asm.** `JOB/VS.X` `0x800B06F4` and
-   `0x800B0918` (US) need it. Only `include/gte_macros.inc` exists.
-7. **Name the overlays.** Find out which game mode loads each `JOB/*.X`.
+6. **Name the overlays.** Find out which game mode loads each `JOB/*.X`.
    Read the loader (`0x8001501C`-`0x80015348` on the US disc) and its
    callers.
-8. **Put the JP porting tools in `tools/`.** The scripts that find a JP
+7. **Put the JP porting tools in `tools/`.** The scripts that find a JP
    twin, map the symbols and add the segment are in a scratch folder
    only. The pairing of US and JP functions is not in the repo either.
+   Round 2 also used a script that compares the opcodes of unmatched
+   functions with all built objects to find copies. It is in a scratch
+   folder only.
    Three pairs that were "paired by position only" were wrong.
-9. **Find out what `D_800884DC` and `D_8005ACA8` (US) are.** The US code
+8. **Find out what `D_800884DC` and `D_8005ACA8` (US) are.** The US code
    updates and tests them, and the JP code does not. They are probably
    US-only.
-10. **Decompress the `DT/*.DAT` files.** 13 of them differ between the
+9. **Decompress the `DT/*.DAT` files.** 13 of them differ between the
     discs, and they can hold text. The decompressor is probably the LZSS
     file at US `0x80016AE0` ([`exe-files.md`](exe-files.md)).
-11. **When C files get more than one function, compile with `-O3`.**
+10. **When C files get more than one function, compile with `-O3`.**
    One-function files are the same at `-O2` and `-O3`. A file with several
    functions is not ([`toolchain.md`](toolchain.md)).
 

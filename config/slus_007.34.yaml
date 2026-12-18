@@ -57,7 +57,9 @@ segments:
     # (docs/overlays.md). The US file also stores it as zeros.
     bss_size: 0x42AE8
     # Source-file edges (US disc). Each subsegment is named by the address of
-    # the first function of its file. The evidence for each edge is in the
+    # the first function of its file. A rodata block whose name would be the
+    # same as a c segment is named by its own address (0x800100C0): splat
+    # stops on that name otherwise (docs/matching.md). The evidence for each edge is in the
     # matching-round-1 report of the `bounds` unit.
     subsegments:
       # .rodata, one block for each file. A file with no rodata has no entry.
