@@ -1,0 +1,41 @@
+#include "common.h"
+
+extern s16 D_800A8734[][12];
+extern s16 D_800A9094[][12];
+
+void func_8001B834(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
+void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void func_800A7974(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+
+/* US 0x800A577C (JOB/VM.X) */
+void func_800A577C(s32 arg0, s32 arg1, s32 arg2) {
+    s32 i;
+
+    switch (arg0) {
+    case 0:
+        if (arg1 & 1) {
+            func_8001B834(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
+        } else {
+            func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+        }
+        for (i = 0; i < 12; i++) {
+            func_8001B490(D_800A8734[arg1][i], arg2 + 0x20 + i * 8, 0xB0, 3);
+        }
+        break;
+    case 1:
+        if (arg1 & 1) {
+            func_8001B834(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
+        } else {
+            func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+        }
+        for (i = 0; i < 12; i++) {
+            func_8001B490(D_800A9094[arg1][i], arg2 + 0x20 + i * 8, 0xB0, 3);
+        }
+        break;
+    default:
+        func_800A7974(arg1, arg2 + 0x20, 0xB0, 5);
+        func_8001B490(0x31, arg2 + 0x70, 0xB0, 3);
+        break;
+    }
+    func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+}

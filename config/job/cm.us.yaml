@@ -54,7 +54,7 @@ segments:
       - [0x3EC0, c, 800A15D8]
       - [0x4274, c, 800A198C]
       - [0x427C, c, 800A1994]
-      - [0x42C8, asm, cm_text_3]
+      - [0x42C8, c, 800A19E0]
       - [0x437C, c, 800A1A94]
       - [0x43E0, c, 800A1AF8]
       - [0x43E8, data, cm_data]
