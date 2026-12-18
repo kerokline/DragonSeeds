@@ -85,6 +85,8 @@ segments:
       - [0xB294, asm]
       - [0xB4AC, c, main/8001ACAC]
       - [0xB4C4, asm]
+      - [0xB750, c, main/8001AF50]
+      - [0xB798, asm]
       - [0xBAE8, c, main/8001B2E8]
       - [0xBB24, asm]
       - [0xC034, c, main/8001B834]
