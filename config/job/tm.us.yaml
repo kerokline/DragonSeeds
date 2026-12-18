@@ -48,6 +48,7 @@ segments:
       - [0x294, asm, tm_text_0]
       - [0x8A00, c, 800A6118]
       - [0x8A3C, c, 800A6154]
-      - [0x8A5C, asm, tm_text_1]
+      - [0x8A5C, c, 800A6174]
+      - [0x8A98, asm, tm_text_1]
       - [0x8AFC, data, tm_data]
   - [0xB4D0]
