@@ -63,5 +63,7 @@ segments:
       - [0x3BA98, asm, sm_text_3BA98]
       - [0x3DF0C, c, 800DB624]
       - [0x3DF44, asm, sm_text_3DF44]
+      - [0x3FE34, c, 800DD54C]
+      - [0x3FE7C, asm, sm_text_3FE7C]
       - [0x40250, data, sm_data]
   - [0x708D8]
