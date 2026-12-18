@@ -50,5 +50,7 @@ segments:
     subsegments:
       - [0x0, rodata, cm_rodata]
       - [0xC0, asm, cm_text]
+      - [0x3E74, c, 800A198C]
+      - [0x3E7C, asm]
       - [0x42E0, data, cm_data]
   - [0x969C]
