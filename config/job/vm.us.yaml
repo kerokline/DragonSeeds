@@ -48,6 +48,7 @@ segments:
       - [0x28C, asm, vm_text]
       - [0xAEDC, c, 800A85F4]
       - [0xAF1C, c, 800A8634]
-      - [0xAF40, asm, vm_text_AF40]
+      - [0xAF40, c, 800A8658]
+      - [0xAF80, asm, vm_text_AF80]
       - [0xAFE4, data, vm_data]
   - [0xDC04]
