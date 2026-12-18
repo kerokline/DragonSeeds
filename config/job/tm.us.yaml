@@ -50,6 +50,8 @@ segments:
       - [0x7780, c, 800A4E98]
       - [0x7B34, c, 800A524C]
       - [0x7E88, asm, tm_text_1]
+      - [0x81D4, c, 800A58EC]
+      - [0x847C, asm, tm_text_847C]
       - [0x8A00, c, 800A6118]
       - [0x8A3C, c, 800A6154]
       - [0x8A5C, c, 800A6174]
