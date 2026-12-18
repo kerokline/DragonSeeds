@@ -62,7 +62,7 @@ segments:
     subsegments:
       # .rodata, one block for each file. A file with no rodata has no entry.
       - [0x800, rodata, main/80012F08]
-      - [0x8C0, rodata, main/80014E6C]
+      - [0x8C0, rodata, main/800100C0]
       - [0x924, rodata, main/800158AC]
       # 0x80010154-0x800116D0 can hold the rodata of more than one file
       # (0x80018218 to 0x8001BF7C). Those edges are not proven yet.
@@ -71,6 +71,8 @@ segments:
       - [0x2458, rodata, sdk/8001E2E0]
       # .text: game code.
       - [0x3708, asm, main/80012F08]
+      - [0x41F8, c, main/800139F8]
+      - [0x4354, asm]
       - [0x51F4, c, main/800149F4]
       - [0x5268, c, main/80014A68]
       - [0x528C, c, main/80014A8C]
@@ -79,7 +81,7 @@ segments:
       - [0x5484, c, main/80014C84]
       - [0x557C, c, main/80014D7C]
       - [0x5648, c, main/80014E48]
-      - [0x566C, asm, main/80014E6C]
+      - [0x566C, c, main/80014E6C]
       - [0x57E8, c, main/80014FE8]
       - [0x5868, c, main/80015068]
       - [0x58E8, c, main/800150E8]
@@ -91,6 +93,10 @@ segments:
       - [0x5F58, c, main/80015758]
       - [0x6010, c, main/80015810]
       - [0x60AC, asm, main/800158AC]
+      - [0x6244, c, main/80015A44]
+      - [0x63D8, asm]
+      - [0x68B8, c, main/800160B8]
+      - [0x6A34, asm]
       - [0x6DA0, c, main/800165A0]
       - [0x6DFC, c, main/800165FC]
       - [0x6ED0, asm]
