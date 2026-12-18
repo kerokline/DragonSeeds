@@ -97,6 +97,8 @@ segments:
       - [0x9778, asm]
       - [0xA50C, c, main/8001ACAC]
       - [0xA524, asm]
+      - [0xA9C8, c, main/8001B6AC]
+      - [0xAA30, asm]
       - [0xAD38, c, main/8001B834]
       - [0xAD7C, c, main/8001BDA4]
       - [0xADA0, asm]
