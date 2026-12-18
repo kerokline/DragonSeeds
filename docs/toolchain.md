@@ -1,9 +1,10 @@
 # Toolchain: what built the game
 
 Status: **measured** 2026-12-18, US disc (`SLUS_007.34` and its `JOB`
-overlays). The JP disc was checked with the fingerprint only (step 2). Not
-yet confirmed by a byte-identical function. That is the phase-1 test
-(PLAN section 3).
+overlays). The JP disc was checked with the fingerprint only (step 2).
+**Confirmed** 2026-12-18 by a byte-identical function: US `0x8001A938`,
+built from C and linked into the full exe, which rebuilds to the retail
+SHA-1 (section 4).
 
 ## Result
 
@@ -18,16 +19,19 @@ yet confirmed by a byte-identical function. That is the phase-1 test
 | Division | No divide-by-zero traps. **Do not** pass `--expand-div` to `maspsx` | measured |
 | `char` sign | Not decided: `-funsigned-char` made no difference in the sample | open |
 
-Proposed build line, to be confirmed by the first byte-identical function:
+The build line. The first byte-identical function confirmed it (section 4):
 
 ```
-gcc-2.8.1-psx -O2 -G0 -msoft-float  ->  maspsx --aspsx-version=2.56  ->  GNU as -EL -march=r3000 -G0
+cpp -P -undef -nostdinc  |  cc1 (GCC 2.8.1) -O2 -G0 -mcpu=3000 -mgas -msoft-float -fgnu-linker
+  ->  maspsx --aspsx-version=2.56  ->  as -EL -march=r3000 -mtune=r3000 -no-pad-sections -G0
 ```
+
+The `Makefile` holds the exact flags.
 
 The compilers are the PS1 builds of
 [decompals/old-gcc](https://github.com/decompals/old-gcc) (release 0.17).
-`maspsx` is [mkst/maspsx](https://github.com/mkst/maspsx). The build fetches
-them. The repo never stores them.
+`maspsx` is [mkst/maspsx](https://github.com/mkst/maspsx). `tools/setup.sh`
+fetches them. The repo never stores them.
 
 ### Pinning
 
@@ -45,6 +49,23 @@ gets the same tools. So:
 
 Upgrading a tool is a commit of its own. It changes the pin and the hash,
 and it shows the matched functions still match.
+
+The pins. `tools/setup.sh` holds the URLs and hashes, and
+`tools/requirements.txt` holds the Python packages with their hashes.
+
+| Tool | Pin | Used for |
+|---|---|---|
+| GCC (old-gcc) | release `0.17`, `gcc-2.8.1-psx.tar.gz` | `cc1` |
+| PSn00bSDK toolchain | release `v0.24`, `gcc-mipsel-none-elf-12.3.0-linux.zip` | `cpp` 12.3.0; `as`, `ld`, `objcopy` from binutils 2.40 |
+| maspsx | commit `670417cf5bd5d9dae4a962b18f400363670da5c5` | ASPSX emulation |
+| m2c | commit `c632946b8cfbe8fce442b522dba92dfa72f1f317` | first-draft C (not part of the build) |
+| uv | release `0.14.0` | installs Python and the packages |
+| Python | 3.14.4, installed by uv | splat |
+| splat64 | 0.50.1, with spimdisasm 1.42.4 and rabbitizer 1.16.2 | the split |
+
+These are the versions that built the first match (section 4). The
+preprocessor is the pinned GCC 12.3.0 `cpp`, not the host's, so the host
+compiler does not change the build.
 
 ## 1. SDK version (library signatures)
 
@@ -141,6 +162,36 @@ BoF3's code has the ASPSX trap after 50 of its 53. So this game's
 divisions were not expanded with checks, and the matching build must not
 add them.
 
+## 4. The first byte-identical function
+
+US `0x8001A938` (26 words) is `src/main/8001A938.c`. The config puts it in
+the split as a `c` segment between two `asm` segments. `make` builds the
+whole exe with it, and the result has the retail SHA-1
+(`d0e439bd5c4b85c906bb5635dbe9e3dba486c9db`). So the build line above makes
+the retail bytes, with real relocations, not with masked addresses.
+
+The first `m2c` C for it did not match. Two changes were necessary:
+
+- The first call takes the cleared 4-byte buffer as its argument. Without
+  that argument, GCC does not keep the buffer address in `$a0`, and the
+  store order changes.
+- With the argument, every instruction matches. The call order and the
+  constants stayed as `m2c` wrote them.
+
+The exe layout that the rebuild measured (US):
+
+| Range | Holds |
+|---|---|
+| `0x80010000`-`0x80012F08` | `.rodata`. Strings and jump tables. The text starts at `0x80012F08`, the first function prologue. |
+| `0x80012F08`-`0x800518C0` | `.text`. The `.data` start is splat's estimate. The bytes match, but the boundary is not confirmed. |
+| `0x800518C0`-`0x8005AC30` | `.data` |
+| `0x8005AC30`-`0x8009D718` | `.bss`. The start-up code zeroes this range. |
+| to `0x8009D800` | Zeros. The file stores BSS and pads to 2,048 bytes. `tools/pad_exe.py` pads to the size in the header. |
+
+The sections have no padding between them. splat aligns each section end
+to 16 bytes by default, and that moved the text 8 bytes. The config turns
+that off (`ld_align_section_vram_end: False`).
+
 ## Reproducing
 
 - Steps 1 and 3 used throwaway scripts in a session scratchpad, together
@@ -156,7 +207,7 @@ add them.
 
 ## Open
 
-- **2.8.0 or 2.8.1?** Not one sample function told them apart. A
+- **2.8.0 or 2.8.1?** The build uses 2.8.1. Not one sample function told them apart. A
   difference may show in functions that are hand-matched later.
 - **The ASPSX version.** 2.56 or later. The sample cannot tell those
   versions apart.

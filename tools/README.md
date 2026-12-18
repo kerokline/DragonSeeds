@@ -7,6 +7,9 @@
 | `disc.py extract DISC FILE... --out DIR` | Copies files off a disc. Use an ignored `DIR` (`build/`). |
 | `check-game-data.sh [--staged]` | Rejects game data in git: disc files, PS-X exes, splat output, dumped data tables. CI runs it on every tracked file. The pre-commit hook runs it on staged files. |
 | `codegen_fingerprint.py FILE [--raw --base ADDR] [--start A --end B]` | Counts how global addresses and divisions are compiled, to tell PS1 compilers apart (`docs/toolchain.md`). |
+| `setup.sh` | Fetches the pinned build tools and checks the SHA-256 of each download. Runs in WSL or Linux. `make setup` runs it. |
+| `requirements.txt` | The Python packages for the build, with exact versions and hashes. `setup.sh` installs them. |
+| `pad_exe.py EXE` | Pads a built PS-X EXE with zeros to the size in its header. The build uses it. |
 
 `DISC` is a `.cue` (the first data track is read) or a cooked `.iso`. Python
 3.8 or later, standard library only.

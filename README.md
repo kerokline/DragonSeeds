@@ -18,7 +18,8 @@ Fan project. It is not affiliated with or endorsed by the rights holders of
 ## Status
 
 Early. The two retail discs (North American and Japanese) have been compared.
-The matching work has not started. [`docs/STATUS.md`](docs/STATUS.md) is the
+The North American boot exe builds byte for byte from its split, and the
+matching work has started. [`docs/STATUS.md`](docs/STATUS.md) is the
 authoritative state, and [`docs/HANDOFF.md`](docs/HANDOFF.md) says what comes
 next.
 
@@ -38,6 +39,20 @@ python tools/disc.py compare "inputs/discs/Dragon Seeds (USA).cue" \
 
 The build makes its assembly and data files from your own exe. They are
 game data, so git ignores them, and they never appear in a commit.
+
+## Build
+
+Build in WSL or Linux on x86-64. You need `make`, `curl`, `unzip` and
+`python3`. The setup script gets all other tools at fixed versions.
+
+```sh
+sh tools/setup.sh   # get the pinned tools, once
+make extract        # copy the boot exe from your disc
+make                # build build/us/SLUS_007.34 and check its SHA-1
+```
+
+A correct build prints `build/us/SLUS_007.34: OK`.
+[`docs/toolchain.md`](docs/toolchain.md) lists the tools and their versions.
 
 ## Documentation
 
