@@ -65,6 +65,8 @@ segments:
       - [0x78AC, asm]
       - [0x78F4, c, main/800170F4]
       - [0x7904, asm]
+      - [0xAE24, c, main/8001A624]
+      - [0xAE54, asm]
       - [0xAEA8, c, main/8001A6A8]
       - [0xAEB4, c, main/8001A6B4]
       - [0xAEDC, asm]
