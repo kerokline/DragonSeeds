@@ -1,0 +1,50 @@
+# splat config for the US overlay JOB/SM.X (docs/overlays.md).
+# The overlay is a raw image with no header. It loads at 0x8009D718, the
+# main exe's end of BSS. Edges were found by hand (docs/overlays.md, "Split").
+name: SM.X
+sha1: fff65533dfea79904802fb5314d6d9e3b71c9fdf
+options:
+  basename: job_sm
+  target_path: build/us/JOB/SM.X
+  elf_path: build/us/job_sm.elf
+  base_path: ../..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/us/job/sm
+  src_path: src/job/sm
+  build_path: build/us
+  asset_path: assets/us/job/sm
+  create_asm_dependencies: True
+
+  ld_script_path: build/us/job_sm.ld
+  ld_dependencies: True
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  find_file_boundaries: False
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  section_order: [".rodata", ".text", ".data", ".bss"]
+
+  symbol_addrs_path:
+    - config/symbol_addrs.us.txt
+  undefined_funcs_auto_path: build/us/job_sm_undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/job_sm_undefined_syms_auto.txt
+
+  subalign: 2
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+segments:
+  - name: sm
+    type: code
+    start: 0x0
+    vram: 0x8009D718
+    subsegments:
+      - [0x0, rodata, sm_rodata]
+      - [0x26BC, asm, sm_text]
+      - [0x40250, data, sm_data]
+  - [0x708D8]

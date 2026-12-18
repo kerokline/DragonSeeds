@@ -1,0 +1,50 @@
+# splat config for the US overlay JOB/TM.X (docs/overlays.md).
+# The overlay is a raw image with no header. It loads at 0x8009D718, the
+# main exe's end of BSS. Edges were found by hand (docs/overlays.md, "Split").
+name: TM.X
+sha1: b5d6eb367b51fb0d4e155b710d8c93455a2fc6f4
+options:
+  basename: job_tm
+  target_path: build/us/JOB/TM.X
+  elf_path: build/us/job_tm.elf
+  base_path: ../..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/us/job/tm
+  src_path: src/job/tm
+  build_path: build/us
+  asset_path: assets/us/job/tm
+  create_asm_dependencies: True
+
+  ld_script_path: build/us/job_tm.ld
+  ld_dependencies: True
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  find_file_boundaries: False
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  section_order: [".rodata", ".text", ".data", ".bss"]
+
+  symbol_addrs_path:
+    - config/symbol_addrs.us.txt
+  undefined_funcs_auto_path: build/us/job_tm_undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/job_tm_undefined_syms_auto.txt
+
+  subalign: 2
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+segments:
+  - name: tm
+    type: code
+    start: 0x0
+    vram: 0x8009D718
+    subsegments:
+      - [0x0, rodata, tm_rodata]
+      - [0x294, asm, tm_text]
+      - [0x8AFC, data, tm_data]
+  - [0xB4D0]

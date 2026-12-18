@@ -3,10 +3,10 @@
 What to pick up next, in order. Remove an item when it is done and record
 the result in the doc it belongs to.
 
-1. **Split the overlays.** Give each `JOB/*.X` its own splat config at
-   `0x8009D718` ([`overlays.md`](overlays.md)), and make `make` rebuild
-   each one to its SHA-1. Add a CI job that needs a disc. CI without a disc
-   checks only tools and docs.
+1. **Add a CI job that builds from a disc.** The overlays are split and
+   `make` checks all eight US images. CI has no disc, so it checks only
+   tools and docs. A disc job needs a runner that holds a disc, such as a
+   self-hosted runner. The owner decides where that runner is.
 2. **Find the file boundaries in the exe.** The text is one asm file now.
    splat suggests rodata splits at `0x80010174` and `0x800117A8` (jump
    tables). The library starts at `0x8001E2E0` ([`toolchain.md`](toolchain.md)).
