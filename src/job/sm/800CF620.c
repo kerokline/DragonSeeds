@@ -13,7 +13,19 @@ typedef struct {
     s32 unk1C;
 } UnkD128;
 
+/* The field names are the US offsets. On JP, the fields from unk320 on are
+ * 0x10 lower, and those from unkBC2 on are 0x120 or 0x130 lower. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x310];
+    /* 0x310 */ u8 unk320;
+    /* 0x311 */ u8 unk321[0x791];
+    /* 0xAA2 */ u8 unkBC2;
+    /* 0xAA3 */ u8 unkBC3[0x13];
+    /* 0xAB6 */ s16 unkBE6;
+    /* 0xAB8 */ u8 unkBE8[0x5C];
+    /* 0xB14 */ u16 unkC44;
+#else
     /* 0x000 */ u8 unk0[0x320];
     /* 0x320 */ u8 unk320;
     /* 0x321 */ u8 unk321[0x8A1];
@@ -22,6 +34,7 @@ typedef struct {
     /* 0xBE6 */ s16 unkBE6;
     /* 0xBE8 */ u8 unkBE8[0x5C];
     /* 0xC44 */ u16 unkC44;
+#endif
 } Unk84350;
 
 extern s32 D_8010DAB0;
@@ -83,7 +96,7 @@ void func_800CF620(void) {
         if (D_8010D128.unk18 != 0 || D_8010D128.unk1C != 0) {
             func_800D6E60();
         }
-        if ((D_8008A938 & 0x80) && D_8010D140 != 0) {
+        if ((D_8008A938 & SM_PAD_CLOSE) && D_8010D140 != 0) {
             if (D_8010D3D0 == 0) {
                 func_8001A6DC(3);
                 if (D_80084350.unk320 == 0) {
