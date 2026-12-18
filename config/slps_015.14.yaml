@@ -1,15 +1,17 @@
 # splat config for the JP boot exe, SLPS_015.14 (docs/discs.md).
-# `make` does not use this file yet. It is for a read-only split, to compare
-# the JP exe with the US exe (docs/discs.md, "How close are they?").
-# Paths are from the repo root. Run: python -m splat split config/slps_015.14.yaml
+# Paths are from the repo root. `make VERSION=jp` runs splat with this file.
 # splat writes asm/jp/ and build/jp/. Both are ignored: they are game data.
 # The JP SDK is PsyQ 4.2 (docs/toolchain.md). The code-to-data edges below
 # were found by hand, as for the US exe (docs/overlays.md, "Split"):
 # - text starts at the first function, 0x80012CCC (JP disc);
 # - text ends at 0x8004FD88, after the last `jr ra`. A table of 8 function
 #   pointers follows, then data, as on the US disc.
-# There is no BSS segment: the JP file stores no BSS. Its start-up code
-# zeroes the range (docs/overlays.md, "A correction to the exe size").
+# BSS is 0x80058F88 to 0x8009BB38 (JP disc), the range that the start-up
+# code at 0x8002A4B8 zeroes. Unlike the US file, the JP file does not store
+# all of BSS: it stops at 0x80060800, the size in its header. That part of
+# BSS is zeros, and tools/pad_exe.py writes it, as for the US exe.
+# There are no C segments yet. The source tree follows the US exe (PLAN
+# section 2), so src_path is src/, as in the US config.
 name: SLPS_015.14
 sha1: e04ef5f1b35bb87cfa2393b4f84cd3c8852bc3f6
 options:
@@ -31,6 +33,8 @@ options:
   # The exe has no padding between sections (as on the US disc).
   ld_align_section_vram_end: False
   ld_align_segment_vram_end: False
+  # BSS is NOBITS in the ELF. tools/pad_exe.py adds the stored zeros.
+  ld_bss_is_noload: True
 
   find_file_boundaries: False
 
@@ -39,6 +43,8 @@ options:
 
   section_order: [".rodata", ".text", ".data", ".bss"]
 
+  symbol_addrs_path:
+    - config/symbol_addrs.jp.txt
   undefined_funcs_auto_path: build/jp/undefined_funcs_auto.txt
   undefined_syms_auto_path: build/jp/undefined_syms_auto.txt
 
@@ -58,8 +64,69 @@ segments:
     type: code
     start: 0x800
     vram: 0x80010000
+    # BSS: 0x80058F88 to 0x8009BB38 (JP disc).
+    bss_size: 0x42BB0
     subsegments:
       - [0x800, rodata, main_rodata]
       - [0x34CC, asm, main_text]
+      - [0x4448, c, main/80015068]
+      - [0x44CC, asm]
+      - [0x4EF8, c, main/800165A0]
+      - [0x4F54, asm]
+      - [0x5268, c, main/80016A98]
+      - [0x52B4, asm]
+      - [0x6068, c, main/80016A44]
+      - [0x60C4, asm]
+      - [0x6638, c, main/80017054]
+      - [0x6648, asm]
+      - [0x6680, c, main/8001709C]
+      - [0x6690, asm]
+      - [0x66D8, c, main/800170F4]
+      - [0x66E8, asm]
+      - [0x752C, c, main/8001A6A8]
+      - [0x7538, asm]
+      - [0x7814, c, main/8001A624]
+      - [0x7844, asm]
+      - [0x7F00, c, main/8001A760]
+      - [0x7F38, c, main/8001A798]
+      - [0x7F58, c, main/8001A7B8]
+      - [0x7F84, c, main/8001A7F0]
+      - [0x7FA8, c, main/8001A8E4]
+      - [0x7FF0, asm]
+      - [0x812C, c, main/8001AA58]
+      - [0x8168, c, main/8001A6B4]
+      - [0x8190, asm]
+      - [0x89BC, c, main/8001B2E8]
+      - [0x89F8, c, main/8001A938]
+      - [0x8A54, asm]
+      - [0x9730, c, main/8001AF50]
+      - [0x9778, asm]
+      - [0xA50C, c, main/8001ACAC]
+      - [0xA524, asm]
+      - [0xA9C8, c, main/8001B6AC]
+      - [0xAA30, asm]
+      - [0xAD38, c, main/8001B834]
+      - [0xAD7C, c, main/8001BDA4]
+      - [0xADA0, asm]
+      - [0xAE74, c, main/8001B948]
+      - [0xAED0, c, main/8001B9A0]
+      - [0xAF4C, c, main/8001BDC8]
+      - [0xAFB0, c, main/8001BA18]
+      - [0xB00C, c, main/8001BA70]
+      - [0xB070, c, main/8001BAFC]
+      - [0xB0CC, c, main/8001BB54]
+      - [0xB13C, c, main/8001BAD0]
+      - [0xB168, c, main/8001BE2C]
+      - [0xB1CC, c, main/8001BBF0]
+      - [0xB228, asm]
+      - [0xB2A0, c, main/8001BBC0]
+      - [0xB2D0, c, main/8001BE90]
+      - [0xB334, c, main/8001BCE0]
+      - [0xB390, c, main/8001BD38]
+      - [0xB400, c, main/8001BCBC]
+      - [0xB424, c, main/8001BEF4]
+      - [0xB488, c, main/8001BF58]
+      - [0xB4AC, asm]
       - [0x40588, data, main_data]
+      - { start: 0x49788, type: bss, vram: 0x80058F88, name: main_bss }
   - [0x51000]

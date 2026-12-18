@@ -106,20 +106,60 @@ wrong pairs. The function counts are corrected splat counts (see
 [`STATUS.md`](STATUS.md)). They count entry points, not source functions.
 An earlier `jr ra` estimate gave 804 identical pieces (75 %).
 
-The comparison masks addresses only. It cannot tell a localization change
-from a logic change. Text lengths, window sizes, text positions, and
-two-byte (Shift-JIS) against one-byte text handling all count as
-"changed". So the changed counts are an upper bound on real code changes.
-Open: how much of the language is in script files on the disc, and how
-much is in the code. Matched C in both regions will show this.
+The comparison masks addresses only. It counts a compiler difference and a
+localization change as "changed". JP round 1 measured both (next section).
+
+### Why the functions differ (JP round 1)
+
+Status: **measured** 2026-12-18, both discs.
+
+**The compiler.** JP game code was built with Cygnus GCC
+`cygnus-2.7.2-970404`, and US game code with GCC 2.8.1
+([`toolchain.md`](toolchain.md), section 5). Most "changed" functions
+differ only because of this.
+
+**The source.** Each of the 167 US-matched functions that has a JP twin
+now builds for both discs from one C file. Only 19 files need a
+`VERSION_JP` conditional:
+
+| Kind of difference | Functions | Examples (US addresses) |
+|---|---|---|
+| None | 148 | |
+| Constant: positions, sizes, counts, limits | 5 | `JOB/DM.X` `0x800A7564`: 12 rows on JP, 17 on US |
+| Logic | 13 | Exe `0x8001A938`: a US-only update of `D_800884DC`. `JOB/SM.X` `0x800C62E8`: a US-only test of `D_8005ACA8` |
+| Constant and logic | 1 | `JOB/VS.X` `0x800BFEB8`: JP skips on the Start button only |
+| Text | 0 | |
+| Data | 0 | |
+
+Most logic differences are small US additions. The US code updates
+`D_800884DC` and tests `D_8005ACA8`, and the JP code does neither. Neither
+global has a known JP twin, so both are probably US-only. One JP change
+inlines a helper: JP `JOB/VS.X` `0x800AD694` holds the body of US
+`0x800AE9E0`.
+
+**Where the text is.** The game text is not in strings in the code.
+
+- It is in the `.data` sections of the overlays, as tables of 16-bit glyph
+  codes. US uses codes `0x05xx` for Latin glyphs. JP uses codes from
+  `0x0001` to `0x04FF`.
+- US has about 102.7 KB of these tables and JP about 84.3 KB. SM holds
+  most of them. The growth of each overlay's `.data` matches its tables.
+- The exe holds the glyph draw routines (US `0x8001B490`, `0x8001B7A4`),
+  not text. Its ASCII strings are file paths and debug messages, and they
+  are almost the same on both discs. Neither exe has Shift-JIS text.
+- 13 `DT/*.DAT` files and two `XA` streams also differ. The DT files are
+  compressed, so their contents are not measured yet.
+
+The text tables are counted by a heuristic (the `classify` unit). The
+US count is exact. The JP count can include other data.
 
 ## What it means for the plan
 
-The working assumption in [`PLAN.md`](PLAN.md) was the shape of *Breath of
-Fire III*'s US and JP discs: one code base, most functions unchanged, and
-region conditionals where the code differs. The function comparison
-supports this for the SDK only. The game code and the overlays changed in
-most functions, so region conditionals can be too many. **Open: the owner
-decides how JP is covered.**
+The two discs are one code base with localization, as
+[`PLAN.md`](PLAN.md) section 2 assumes. JP round 1 put every US match that
+has a JP twin into the JP build from the same C. 19 of 167 files need a
+conditional. The JP build needs its own compiler, and a region map for
+the exe and one for each overlay (`config/symbol_addrs.jp.txt`,
+`config/job/<name>.symbol_addrs.jp.txt`).
 
 Next measurements: see [`HANDOFF.md`](HANDOFF.md).

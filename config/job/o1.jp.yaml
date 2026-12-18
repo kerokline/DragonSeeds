@@ -1,0 +1,59 @@
+# splat config for the JP overlay JOB/O1.X (docs/overlays.md).
+# The overlay is a raw image with no header. It loads at 0x8009BB38 (JP
+# disc), the main exe's end of BSS: the JP start-up code at 0x8002A4C0
+# zeroes BSS up to that address. The .text and .data edges are the first
+# function and the end of the last `jr ra` delay slot. They were found by
+# hand, as for the US overlays (docs/overlays.md, "Split"), and the build
+# confirms them with the SHA-1 below. There are no C segments yet.
+name: O1.X
+sha1: 05b1335a6a5d18be8f11d6ae4bad2c188bf94b6e
+options:
+  basename: job_o1
+  target_path: build/jp/JOB/O1.X
+  elf_path: build/jp/job_o1.elf
+  base_path: ../..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/jp/job/o1
+  src_path: src/job/o1
+  build_path: build/jp
+  asset_path: assets/jp/job/o1
+  create_asm_dependencies: True
+
+  ld_script_path: build/jp/job_o1.ld
+  ld_dependencies: True
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  find_file_boundaries: False
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  section_order: [".rodata", ".text", ".data", ".bss"]
+
+  symbol_addrs_path:
+    - config/symbol_addrs.jp.txt
+    - config/job/o1.symbol_addrs.jp.txt
+  undefined_funcs_auto_path: build/jp/job_o1_undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/jp/job_o1_undefined_syms_auto.txt
+
+  subalign: 2
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+segments:
+  - name: o1
+    type: code
+    start: 0x0
+    vram: 0x8009BB38
+    subsegments:
+      - [0x0, rodata, o1_rodata]
+      - [0x30, asm, o1_text]
+      - [0x7C4, c, 8009E2D4]
+      - [0x7F4, asm]
+      - [0xB98, c, 8009E304]
+      - [0xC30, asm]
+      - [0xCEC, data, o1_data]
+  - [0xF8C]

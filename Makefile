@@ -6,7 +6,9 @@
 #   make          build SLUS_007.34 and the seven JOB/*.X, and check each SHA-1
 #   make clean    remove build/us/ and asm/us/
 #
-# The disc is read from inputs/discs/ (docs/discs.md).
+# Add VERSION=jp to do the same for the JP disc: SLPS_015.14, build/jp/ and
+# asm/jp/. Each version has its own folders, so `make clean` for one version
+# does not touch the other. The disc is read from inputs/discs/ (docs/discs.md).
 
 VERSION   ?= us
 TOOLS     ?= $(HOME)/.local/share/dragonseeds/tools
@@ -16,6 +18,18 @@ ifeq ($(VERSION),us)
   BASENAME := slus_007.34
   DISC     ?= inputs/discs/Dragon Seeds (USA).cue
   VERSION_DEFINE := -DVERSION_US
+  # GCC 2.8.1 built the US game code (docs/toolchain.md).
+  CC1 ?= $(TOOLS)/gcc-2.8.1/cc1
+else ifeq ($(VERSION),jp)
+  EXE      := SLPS_015.14
+  BASENAME := slps_015.14
+  DISC     ?= inputs/discs/Dragon Seeds - Saishuu Shinka Keitai (Japan).cue
+  VERSION_DEFINE := -DVERSION_JP
+  # Cygnus GCC cygnus-2.7.2-970404 built the JP game code (docs/toolchain.md).
+  CC1 ?= $(TOOLS)/gcc-2.7.2-cdk/cc1
+  # These JP functions match only with GCC 2.8.1. Their code is the same on
+  # both discs (docs/toolchain.md, "JP compiler").
+  GCC281_FILES := src/job/dm/800A8B1C.c src/job/vs/800C4478.c
 else
   $(error VERSION=$(VERSION) is not supported yet)
 endif
@@ -31,7 +45,6 @@ BASEROM   := $(BUILD)/baserom/$(EXE)
 # Pinned tools (tools/setup.sh). Override one on the command line only to
 # test a tool change. A tool change is a commit of its own.
 CROSS   ?= $(TOOLS)/binutils/bin/mipsel-none-elf-
-CC1     ?= $(TOOLS)/gcc-2.8.1/cc1
 PYTHON  ?= $(TOOLS)/venv/bin/python
 MASPSX  ?= $(PYTHON) $(TOOLS)/maspsx/maspsx.py
 HOSTPY  ?= python3
@@ -92,6 +105,9 @@ $(BUILD)/src/%.o: src/%.c $(SPLIT_STAMP) $(JOB_STAMPS)
 	$(MASPSX) $(MASPSXFLAGS) < $(BUILD)/src/$*.s0 > $(BUILD)/src/$*.s
 	$(AS) $(ASFLAGS) -o $@ $(BUILD)/src/$*.s
 
+# A file that a different compiler built gets that compiler.
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC281_FILES)): CC1 := $(TOOLS)/gcc-2.8.1/cc1
+
 $(BUILD)/asm/%.o: asm/%.s $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)
 	$(AS) $(ASFLAGS) -o $@ $<
@@ -104,6 +120,8 @@ link-objects-%:
 $(ELF): $(SPLIT_STAMP) $(C_FILES) link-objects-$(BASENAME)
 	$(LD) $(LDFLAGS) -o $@
 
+# objcopy does not write BSS. pad_exe.py adds zeros up to the size in the
+# exe header: all of BSS for US, and the start of BSS for JP.
 $(TARGET): $(ELF)
 	$(OBJCOPY) -O binary $< $@
 	$(HOSTPY) tools/pad_exe.py $@
@@ -119,7 +137,8 @@ $(BUILD)/baserom/JOB/$(1).X:
 	@mkdir -p $(BUILD)/baserom
 	$(HOSTPY) tools/disc.py extract "$(DISC)" JOB/$(1).X --out $(BUILD)/baserom
 
-$(BUILD)/.split-$(2): config/job/$(call lc,$(1)).$(VERSION).yaml config/symbol_addrs.$(VERSION).txt $(BUILD)/baserom/JOB/$(1).X
+# An overlay can have its own region map (config/job/<name>.symbol_addrs.<version>.txt).
+$(BUILD)/.split-$(2): config/job/$(call lc,$(1)).$(VERSION).yaml config/symbol_addrs.$(VERSION).txt $(wildcard config/job/$(call lc,$(1)).symbol_addrs.$(VERSION).txt) $(BUILD)/baserom/JOB/$(1).X
 	@mkdir -p $(BUILD)/JOB
 	cp $(BUILD)/baserom/JOB/$(1).X $(BUILD)/JOB/$(1).X
 	rm -rf -- $(ASM)/job/$(call lc,$(1))

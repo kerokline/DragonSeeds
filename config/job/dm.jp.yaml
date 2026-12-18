@@ -1,0 +1,98 @@
+# splat config for the JP overlay JOB/DM.X (docs/overlays.md).
+# The overlay is a raw image with no header. It loads at 0x8009BB38 (JP
+# disc), the main exe's end of BSS: the JP start-up code at 0x8002A4C0
+# zeroes BSS up to that address. The .text and .data edges are the first
+# function and the end of the last `jr ra` delay slot. They were found by
+# hand, as for the US overlays (docs/overlays.md, "Split"), and the build
+# confirms them with the SHA-1 below. There are no C segments yet.
+name: DM.X
+sha1: dd86aba2709ca69fcc716a04debc687edd1bd61e
+options:
+  basename: job_dm
+  target_path: build/jp/JOB/DM.X
+  elf_path: build/jp/job_dm.elf
+  base_path: ../..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/jp/job/dm
+  src_path: src/job/dm
+  build_path: build/jp
+  asset_path: assets/jp/job/dm
+  create_asm_dependencies: True
+
+  ld_script_path: build/jp/job_dm.ld
+  ld_dependencies: True
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  find_file_boundaries: False
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  section_order: [".rodata", ".text", ".data", ".bss"]
+
+  symbol_addrs_path:
+    - config/symbol_addrs.jp.txt
+    - config/job/dm.symbol_addrs.jp.txt
+  undefined_funcs_auto_path: build/jp/job_dm_undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/jp/job_dm_undefined_syms_auto.txt
+
+  subalign: 2
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+segments:
+  - name: dm
+    type: code
+    start: 0x0
+    vram: 0x8009BB38
+    subsegments:
+      - [0x0, rodata, dm_rodata]
+      - [0x8AC, asm, dm_text]
+      - [0xA7C, c, 800A8A74]
+      - [0xA84, asm]
+      - [0x3EDC, c, 800A713C]
+      - [0x3F1C, asm]
+      - [0x7C70, c, 800A8A7C]
+      - [0x7C78, asm]
+      - [0x7DD0, c, 800A6FA8]
+      - [0x7E00, asm]
+      - [0x81A4, c, 800A6FD8]
+      - [0x823C, asm]
+      - [0x9648, c, 800A7134]
+      - [0x9650, asm]
+      - [0x9B6C, c, 800A7564]
+      - [0x9C54, c, 800A7648]
+      - [0x9F08, c, 800A8154]
+      - [0x9F88, c, 800A78F8]
+      - [0xA2C0, c, 800A81D4]
+      - [0xA328, c, 800A7C4C]
+      - [0xA528, c, 800A8240]
+      - [0xA55C, c, 800A7E44]
+      - [0xA664, c, 800A8274]
+      - [0xA6CC, c, 800A7F48]
+      - [0xA8E0, c, 800A82E0]
+      - [0xA930, c, 800A8A34]
+      - [0xA970, c, 800A717C]
+      - [0xA978, c, 800A7184]
+      - [0xA980, asm]
+      - [0xAABC, c, 800A86B8]
+      - [0xAB4C, c, 800A8744]
+      - [0xABB4, c, 800A87AC]
+      - [0xAC1C, c, 800A8814]
+      - [0xAC8C, asm]
+      - [0xADBC, c, 800A8880]
+      - [0xAE44, c, 800A8594]
+      - [0xAF6C, asm]
+      - [0xB034, c, 800A89C4]
+      - [0xB0A8, c, 800A8A84]
+      - [0xB144, c, 800A8B1C]
+      - [0xB178, asm]
+      - [0xB29C, c, 800A8C74]
+      - [0xB2A8, asm]
+      - [0xB738, c, 800A9110]
+      - [0xB750, asm]
+      - [0xBB68, data, dm_data]
+  - [0x23554]

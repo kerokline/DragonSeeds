@@ -152,6 +152,37 @@ symbol.
 - A loop that retail does not reverse, with the bound kept in a register.
   US `JOB/SM.X` `0x800BFCF8`.
 
+## Porting to JP
+
+A US match is ported to JP with the same C file. Status: **measured**, JP
+round 1 (2026-12-18), 167 functions.
+
+1. Find the JP twin of the US function. Check it by what it calls and what
+   it writes. A twin found only by position can be wrong.
+2. Add a `c` segment at the JP offset in the JP config, with the same name
+   as the US segment.
+3. Map each symbol that the C uses to its JP address. Read the addresses
+   from the relocations of the **JP-compiled** object, not the US one: the
+   two compilers order the instructions differently. Map the function's
+   own name too.
+   - A name of an exe object goes in `config/symbol_addrs.jp.txt`.
+   - A name of an overlay object goes in
+     `config/job/<name>.symbol_addrs.jp.txt`. Two overlays can need one US
+     name at two JP addresses (US `D_800A82BC` in CM and TM).
+   - If splat already uses the US name for a different JP object, add a
+     JP-only alias, `<name>_jp`, for that object.
+4. Build both regions. If JP does not match, find the first difference.
+   Add the smallest `#ifdef VERSION_JP` that makes JP match and keeps US
+   matching. Say what kind of difference it is: constant, text, data or
+   logic.
+
+| JP shows | Write | Where (US) |
+|---|---|---|
+| A statement is missing | `#ifndef VERSION_JP` around it | Exe `0x8001A938`, `JOB/TM.X` `0x800A6118` |
+| Only a number differs | A macro with a value for each region | `JOB/DM.X` `0x800A7564`, `JOB/SM.X` `0x800CBCDC` |
+| The body of a US-only function, inside the caller | A `static inline` copy of that function under `VERSION_JP` | `JOB/VS.X` `0x800AF640` |
+| Stack slots in a different order | Move a local into the block that uses it. US code stays the same. | `JOB/DM.X` `0x800A8594` |
+
 ## Traps
 
 | Symptom | Cause | Fix |
@@ -161,5 +192,6 @@ symbol.
 | `cc1` fails with `Value too large for defined data type` | The 32-bit `cc1` opened a file on `/mnt/c` | Use a pipe into `cc1`, as the `Makefile` does |
 | A side-by-side diff shows false shifts near a `mult` | `objdump -d` hides runs of zero words (`nop`) as `...` | Use `objdump -z` |
 | The asm of a function is gone after it becomes a `c` segment | splat writes no asm for a `c` range | Split the original config again into a scratch folder, and compare against that |
+| A JP port seems to need `A[i]` written as `*(A + i)` | The JP C was compiled with GCC 2.8.1 | Use the JP compiler (`make VERSION=jp`). The plain US C matches. |
 | `include/include_asm.h` changes after a splat run | splat run with an absolute `base_path` rewrites it | Run splat with the tracked config, or restore the file with `git checkout` |
 | The link fails with "jump to a non-instruction-aligned address" | A C file that does not match was left in `src/` and is in a segment | Keep work-in-progress C in a scratch folder |

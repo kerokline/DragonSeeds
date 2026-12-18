@@ -3,7 +3,7 @@
 Status: **measured** 2026-12-18 on both discs (hashes in
 [`discs.md`](discs.md)). Load addresses were first **inferred** from call
 targets and the start-up code. The US split (section "Split") confirms the
-US base. The JP base is still inferred.
+US base. The JP split confirms the JP base (section "JP split").
 
 ## Summary
 
@@ -13,7 +13,7 @@ load at the same address, one at a time:
 | | US (`SLUS_007.34`) | JP (`SLPS_015.14`) |
 |---|---|---|
 | Overlay base | `0x8009D718` | `0x8009BB38` |
-| Is the main exe's | end of BSS (`_end`) | end of BSS (presumably, see below) |
+| Is the main exe's | end of BSS (`_end`) | end of BSS |
 | Name strings | `0x800100C0`-`0x80010118` | `0x80010058`-`0x800100B0` |
 | Loader code (name references) | `0x8001501C`-`0x80015348` | `0x80013D00`-`0x800140FC` |
 
@@ -47,8 +47,10 @@ names (`CM`, `DM`, `SM`, `VS`...) suggest modes, but that is a guess.
    (`lui v1, 0x800A; addiu v1, v1, -0x28E8`), then passes the same
    address to the heap setup. So `0x8009D718` is the main program's end
    of BSS, and the overlays are linked to load there. The JP entry
-   (`0x8002A4B8`) builds its own base at `0x8002A4C0` and `0x8002A4F4` the
-   same way. Its BSS bounds were not read.
+   (`0x8002A4B8`) zeroes memory from `0x80058F88` up to `0x8009BB38`
+   (`lui v1, 0x800A; addiu v1, v1, -0x44C8`). It then passes the same
+   address to the heap setup at `0x8002A4F4`. So `0x8009BB38` is the JP
+   end of BSS.
 4. **Pointer tables.** In `CM`, `O1`, `TM` and `VM`, the words after the
    `DT\...` name point back into the file with the base above (offsets
    such as `+0x328`). These are **switch jump tables** in `.rodata`, not
@@ -119,6 +121,30 @@ BSS to the start-up code.
 
 The real difference in content is therefore about 7.3 KB
 (`0x4AC20` against `0x48F7C` bytes from `0x80010000`), not 250 KB.
+
+## JP split
+
+Status: **measured** 2026-12-18, JP disc. `make VERSION=jp` rebuilds the JP
+exe and all seven JP overlays to their retail SHA-1. Each overlay has
+`config/job/<name>.jp.yaml`, with `vram: 0x8009BB38`. The edges were found
+as for US, and each one is confirmed by the rebuild SHA-1.
+
+| File | SHA-1 | `.text` from | `.data` from | Functions |
+|---|---|---|---|---|
+| `CM.X` | `3c8ddf28e6378245f55b4ef2a0ff738edf58a300` | `+0xC0` | `+0x42E0` | 16 |
+| `DM.X` | `dd86aba2709ca69fcc716a04debc687edd1bd61e` | `+0x8AC` | `+0xBB68` | 70 |
+| `O1.X` | `05b1335a6a5d18be8f11d6ae4bad2c188bf94b6e` | `+0x30` | `+0xCEC` | 5 |
+| `SM.X` | `242cb2481a6de1dc56e4a9e5d2502e9414b4aa5e` | `+0x3088` | `+0x3EE3C` | 164 |
+| `TM.X` | `6cb285cc105884c1d3ce4bbfd88626dc0740a2d8` | `+0x294` | `+0x8790` | 18 |
+| `VM.X` | `3ebc2c887e15113c33b2dacfc0c812e2a2da5330` | `+0x28C` | `+0xAF88` | 19 |
+| `VS.X` | `e944256eb310230340faf119a140330174a828a5` | `+0xF68` | `+0x26D3C` | 104 |
+
+In CM, the word at `+0xBC` is the end of a string, not code. In DM, two
+`0x03E00008` words at `+0x22BAC` are data, as on the US disc.
+
+JP BSS is `0x80058F88` to `0x8009BB38`. The JP file stores zeros only up
+to `0x80060800`, the size in its header. `tools/pad_exe.py` writes these
+zeros for both discs.
 
 ## What it means for the split
 

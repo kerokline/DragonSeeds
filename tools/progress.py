@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Count the matched functions in a built image.
 
-    python3 tools/progress.py [--version us] [--format text|yaml]
+    python3 tools/progress.py [--version us|jp] [--format text|yaml]
 
 Run it after `make` prints OK. It reads two kinds of file from build/<version>/:
 
@@ -21,28 +21,43 @@ import subprocess
 import sys
 
 # Images, by version. `sdk` is the PsyQ library range: it is counted apart
-# from the game code (docs/toolchain.md, section 1).
-IMAGES = {
-    "us": [
+# from the game code (docs/toolchain.md, section 1). The JP range starts at
+# the JP twin of the first US SDK function. It ends at the first JP twin of
+# the seven US functions after the SDK. The JP exe has three of them before
+# the twin of US 0x80051090 (JP matching round 1, function pairing).
+SDK = {
+    "us": (0x8001E2E0, 0x80051090),  # US disc
+    "jp": (0x8001C4B8, 0x8004F598),  # JP disc
+}
+EXE = {"us": "SLUS_007.34", "jp": "SLPS_015.14"}
+JOBS = ("CM", "DM", "O1", "SM", "TM", "VM", "VS")
+
+
+def images(version):
+    """The boot exe, then the JOB overlays (docs/overlays.md)."""
+    exe = EXE[version]
+    return [
         {
-            "name": "SLUS_007.34",
-            "elf": "build/us/slus_007.34.elf",
-            "src": "build/us/src",
-            "sdk": (0x8001E2E0, 0x80051090),
+            "name": exe,
+            "elf": f"build/{version}/{exe.lower()}.elf",
+            "src": f"build/{version}/src",
+            "sdk": SDK[version],
             # C for the overlays is under src/job/ and counts for them.
             "skip": ("job",),
         },
     ] + [
-        # The JOB overlays (docs/overlays.md). They link no SDK code.
+        # The overlays link no SDK code.
         {
             "name": f"JOB/{job}.X",
-            "elf": f"build/us/job_{job.lower()}.elf",
-            "src": f"build/us/src/job/{job.lower()}",
+            "elf": f"build/{version}/job_{job.lower()}.elf",
+            "src": f"build/{version}/src/job/{job.lower()}",
             "sdk": None,
         }
-        for job in ("CM", "DM", "O1", "SM", "TM", "VM", "VS")
-    ],
-}
+        for job in JOBS
+    ]
+
+
+IMAGES = {version: images(version) for version in EXE}
 
 STT_FUNC = 2
 SHT_SYMTAB = 2

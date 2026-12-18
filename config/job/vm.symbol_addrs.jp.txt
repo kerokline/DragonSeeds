@@ -1,0 +1,12 @@
+// Region map for JP JOB/VM.X: the US names of objects in this overlay,
+// with their JP addresses (JP disc). All seven overlays load at 0x8009BB38,
+// so each overlay has its own file. Names of exe objects are in
+// config/symbol_addrs.jp.txt.
+func_800A8634 = 0x8009FDE0;
+D_800AB238 = 0x800A8AF0;
+func_800A85F4 = 0x8009C6E8;
+D_800AB290 = 0x800A8B48;
+func_800A8658 = 0x800A4554;
+func_800A8698 = 0x8009BDC4;
+D_800AA724 = 0x800A82F8;
+D_800AB234 = 0x800A8AE8;

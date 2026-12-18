@@ -38,24 +38,36 @@ extern Struct_800EDBA8 D_800EDBA8;
 void func_800BFEB8(void) {
     s32 t;
 
+#ifdef VERSION_JP
+    func_8001E1E8(9, &D_80092170, 0, 0);
+#else
     func_8001E1E8(7, &D_80092170, 0, 0);
+#endif
     D_80092170.unk4 = -0x8C;
     D_80092170.unk6 = 0x54;
     D_80092170.unk8 = 0x70;
     D_80092170.unkA = 0x10;
     func_80035E30(&D_80092170, &D_8005AC58[D_800972FC], 1);
+#ifdef VERSION_JP
+    if (D_8008A938 & 0x08000800) {
+#else
     if (D_8008A938 != 0) {
+#endif
         D_800EDBA0 = 0x708;
     }
     if (D_800EDBA0 == 0x708) {
         func_80014A68(0x10001, 0x20, 0x60000000, 0);
         D_800EDB1C = -1;
     }
+#ifdef VERSION_JP
+    if (D_800EDBA0 >= 0x713) {
+#else
     t = D_800EDBA0;
     if (t >= 0x708) {
         D_800EDB1C = -1;
     }
     if (t >= 0x713) {
+#endif
         D_80084344 = -1;
         D_800884A4 = -1;
         func_8001A938();

@@ -18,7 +18,9 @@ extern S40 D_800AB290[];
 
 /* US 0x800A8658 (JOB/VM.X) */
 void func_800A8658(s32 arg0) {
+#ifndef VERSION_JP
     D_800AB160[arg0] = 0;
+#endif
     D_800AB290[arg0].unk8 = 0;
     D_800AB290[arg0].unk0 = 0;
     D_800AB290[arg0].unk10 = 0;

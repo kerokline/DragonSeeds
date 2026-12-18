@@ -19,6 +19,12 @@ TOOLS=${DS_TOOLS:-$HOME/.local/share/dragonseeds/tools}
 GCC_URL=https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.8.1-psx.tar.gz
 GCC_SHA256=f6f6e883942d4d3289d048236c672e71ed410e546aaae8ff655952f1567e1be0
 
+# Cygnus GCC cygnus-2.7.2-970404 (SN build for PS1) from decompals/old-gcc,
+# for the JP disc (docs/toolchain.md, "JP compiler"). Hash from the release
+# metadata.
+GCC_CDK_URL=https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.7.2-cdk.tar.gz
+GCC_CDK_SHA256=42bb0df96db11a9b5d2e23d78bdc962791f40046280d3d360da93fe5eef6f0bb
+
 # binutils 2.40 and cpp 12.3.0 for mipsel-none-elf, from the PSn00bSDK v0.24
 # release. We use its as, ld, objcopy and cpp. We do not use its gcc.
 BINUTILS_URL=https://github.com/Lameguy64/PSn00bSDK/releases/download/v0.24/gcc-mipsel-none-elf-12.3.0-linux.zip
@@ -98,6 +104,14 @@ if [ ! -x "$TOOLS/gcc-2.8.1/cc1" ]; then
 	fetch "$GCC_URL" "$GCC_SHA256" "$DL/gcc-2.8.1-psx.tar.gz"
 	mkdir -p "$TOOLS/gcc-2.8.1"
 	tar -xzf "$DL/gcc-2.8.1-psx.tar.gz" -C "$TOOLS/gcc-2.8.1"
+fi
+
+# --- GCC cygnus-2.7.2-970404 (JP) ----------------------------------------------
+if [ ! -x "$TOOLS/gcc-2.7.2-cdk/cc1" ]; then
+	step "GCC cygnus-2.7.2-970404 (JP)"
+	fetch "$GCC_CDK_URL" "$GCC_CDK_SHA256" "$DL/gcc-2.7.2-cdk.tar.gz"
+	mkdir -p "$TOOLS/gcc-2.7.2-cdk"
+	tar -xzf "$DL/gcc-2.7.2-cdk.tar.gz" -C "$TOOLS/gcc-2.7.2-cdk"
 fi
 
 # --- binutils and cpp ---------------------------------------------------------

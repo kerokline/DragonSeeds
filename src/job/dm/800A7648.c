@@ -36,11 +36,19 @@ extern s16 D_800972FC;
 void func_800A82E0(Sprite *, s32, u16, u8, u8, s16, s16);
 void func_80035E30(Sprite *, S20 *, s32);
 
+#ifdef VERSION_JP
+#define TOP_Y 0x19
+#define HOLD_FRAMES 0x40
+#else
+#define TOP_Y 0x39
+#define HOLD_FRAMES 0x80
+#endif
+
 /* US 0x800A7648 (JOB/DM.X) */
 s32 func_800A7648(u16 (*arg0)[2], s32 arg1) {
     s16 i;
 
-    if (arg1 == 0 || D_800C2818[3] - (D_800C2874 >> 4) >= 0x39) {
+    if (arg1 == 0 || D_800C2818[3] - (D_800C2874 >> 4) >= TOP_Y) {
         D_800C274C = 0;
         D_800C2874 += 9;
     } else {
@@ -62,7 +70,7 @@ s32 func_800A7648(u16 (*arg0)[2], s32 arg1) {
             func_80035E30(D_800C2758, &D_8008A7D8[D_800972FC], 0);
         }
     }
-    if (D_800C2758[0].unk6 < -0x57 || D_800C274C > 0x80) {
+    if (D_800C2758[0].unk6 < -0x57 || D_800C274C > HOLD_FRAMES) {
         return 1;
     }
     return 0;
