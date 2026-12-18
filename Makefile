@@ -6,7 +6,9 @@
 #   make          build SLUS_007.34 and the seven JOB/*.X, and check each SHA-1
 #   make clean    remove build/us/ and asm/us/
 #
-# The disc is read from inputs/discs/ (docs/discs.md).
+# Add VERSION=jp to do the same for the JP disc: SLPS_015.14, build/jp/ and
+# asm/jp/. Each version has its own folders, so `make clean` for one version
+# does not touch the other. The disc is read from inputs/discs/ (docs/discs.md).
 
 VERSION   ?= us
 TOOLS     ?= $(HOME)/.local/share/dragonseeds/tools
@@ -16,6 +18,11 @@ ifeq ($(VERSION),us)
   BASENAME := slus_007.34
   DISC     ?= inputs/discs/Dragon Seeds (USA).cue
   VERSION_DEFINE := -DVERSION_US
+else ifeq ($(VERSION),jp)
+  EXE      := SLPS_015.14
+  BASENAME := slps_015.14
+  DISC     ?= inputs/discs/Dragon Seeds - Saishuu Shinka Keitai (Japan).cue
+  VERSION_DEFINE := -DVERSION_JP
 else
   $(error VERSION=$(VERSION) is not supported yet)
 endif
@@ -104,6 +111,8 @@ link-objects-%:
 $(ELF): $(SPLIT_STAMP) $(C_FILES) link-objects-$(BASENAME)
 	$(LD) $(LDFLAGS) -o $@
 
+# objcopy does not write BSS. pad_exe.py adds zeros up to the size in the
+# exe header: all of BSS for US, and the start of BSS for JP.
 $(TARGET): $(ELF)
 	$(OBJCOPY) -O binary $< $@
 	$(HOSTPY) tools/pad_exe.py $@

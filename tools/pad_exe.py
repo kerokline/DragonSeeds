@@ -2,9 +2,10 @@
 """Pad a PS-X EXE to the size that its header gives: 0x800 + the text size.
 
 The US exe stores its BSS as zeros, so the text size in its header covers
-BSS (docs/overlays.md, "A correction to the exe size"). objcopy does not
-write BSS, so this script adds the zeros. It stops if the file is already
-larger than the header says.
+BSS (docs/overlays.md, "A correction to the exe size"). The JP exe stores
+only the start of its BSS, up to a 2 KB edge. objcopy does not write BSS,
+so this script adds the zeros. It stops if the file is already larger
+than the header says.
 """
 import struct
 import sys
