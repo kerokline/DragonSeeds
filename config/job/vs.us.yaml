@@ -72,7 +72,7 @@ segments:
       - [0x10C68, c, 800AE380]
       - [0x10ECC, asm, vs_text_10ECC]
       - [0x112C8, c, 800AE9E0]
-      - [0x113EC, asm, vs_text_113EC]
+      - [0x113EC, c, 800AEB04]
       - [0x11718, c, 800AEE30]
       - [0x119D4, asm, vs_text_119D4]
       - [0x11F28, c, 800AF640]
