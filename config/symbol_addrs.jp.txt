@@ -129,3 +129,7 @@ D_8008A774_jp = 0x8008A774;  // JP-only name, the US name D_8008A774 is JP 0x800
 D_8005AC58_jp = 0x8005AC58;  // JP-only name, the US name D_8005AC58 is JP 0x80060208
 D_800972FC_jp = 0x800972FC;  // JP-only name, the US name D_800972FC is JP 0x8009B958
 func_80035610_jp = 0x80035610;  // JP-only name, the US name func_80035610 is JP 0x80033C08
+func_800A7C4C = 0x800A5E60;
+D_800C2758 = 0x800BED88;
+D_8008A7D8 = 0x80099568;
+func_80035E30 = 0x80034428;
