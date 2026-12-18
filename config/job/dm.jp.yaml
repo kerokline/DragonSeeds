@@ -66,6 +66,7 @@ segments:
       - [0xA528, asm]
       - [0xA55C, c, 800A7E44]
       - [0xA664, asm]
+      - [0xA6CC, c, 800A7F48]
       - [0xA8E0, c, 800A82E0]
       - [0xA930, asm]
       - [0xA970, c, 800A717C]
