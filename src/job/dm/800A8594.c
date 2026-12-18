@@ -36,7 +36,6 @@ extern s32 D_800B13BC;
 
 /* US 0x800A8594 (JOB/DM.X) */
 s32 func_800A8594(S8594 *arg0) {
-    Rect rect;
     s32 ret;
     S8594Src *src;
     s32 i;
@@ -52,6 +51,8 @@ s32 func_800A8594(S8594 *arg0) {
         D_800C28B8 = 1;
     }
     if (D_800B13B8 != src->unk10 || D_800B13BC != src->unk12) {
+        Rect rect;
+
         rect.x = 0;
         rect.y = 0;
         rect.w = 0x1E0;
