@@ -73,6 +73,8 @@ segments:
       - [0x32FA4, asm]
       - [0x33D30, c, 800D6E3C]
       - [0x33D54, asm]
+      - [0x35198, c, 800D6E60]
+      - [0x3521C, asm]
       - [0x383FC, c, 800D6FCC]
       - [0x3844C, asm]
       - [0x3AB10, c, 800D95F4]
