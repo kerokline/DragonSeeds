@@ -49,6 +49,7 @@ segments:
       - [0xE7DC, c, 800ABEF4]
       - [0xE880, c, 800ABF98]
       - [0xE924, asm, vs_text_E924]
+      - [0x26D60, c, 800C4478]
       - [0x26DF0, c, 800C4508]
       - [0x26E68, asm, vs_text_26E68]
       - [0x26FDC, c, 800C46F4]
