@@ -53,6 +53,7 @@ segments:
       - [0x1A58, c, 800A1994]
       - [0x1AA4, asm]
       - [0x3E74, c, 800A198C]
-      - [0x3E7C, asm]
+      - [0x3E7C, c, 800A1AF8]
+      - [0x3E84, asm]
       - [0x42E0, data, cm_data]
   - [0x969C]
