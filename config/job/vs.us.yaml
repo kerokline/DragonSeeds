@@ -104,6 +104,8 @@ segments:
       - [0x1FBFC, asm, vs_text_1FBFC]
       - [0x21ADC, c, 800BF1F4]
       - [0x21BC8, asm, vs_text_21BC8]
+      - [0x22004, c, 800BF71C]
+      - [0x222D0, asm, vs_text_222D0]
       - [0x226B0, c, 800BFDC8]
       - [0x227A0, c, 800BFEB8]
       - [0x228DC, c, 800BFFF4]
