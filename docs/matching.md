@@ -291,6 +291,11 @@ round 1 (2026-12-18), 167 functions.
 | Only a number differs | A macro with a value for each region | `JOB/DM.X` `0x800A7564`, `JOB/SM.X` `0x800CBCDC` |
 | The body of a US-only function, inside the caller | A `static inline` copy of that function under `VERSION_JP` | `JOB/VS.X` `0x800AF640` |
 | Stack slots in a different order | Move a local into the block that uses it. US code stays the same. | `JOB/DM.X` `0x800A8594` |
+| A number that differs in many files of one overlay (button masks) | One macro for each value in the overlay's header, with a value for each region | `JOB/SM.X`: `SM_PAD_OK` and others in `src/job/sm/sm.h` |
+| A struct of the exe with a different layout (shorter name fields) | The struct under `#ifdef VERSION_JP`, with a padding array of the JP size | `JOB/VS.X` `0x800C32E8`, `JOB/SM.X` `0x800C5CC8` |
+| A JP function that is mostly different | The whole JP body under `#ifdef VERSION_JP`, and the US body unchanged under `#else` | `JOB/TM.X` `0x800A58EC`, `JOB/SM.X` `0x800CD150`, `JOB/DM.X` `0x800A32A4` |
+| A JP stack slot for a scalar local whose address the code takes | Declare it as an array of two, before the struct local. Cygnus gives a slot when an array is declared, and to a scalar only when its address is first taken. | Exe `0x80015A44` |
+| splat stops: two names at one address | A round-1 `_jp` alias holds the address. If no C uses the alias, remove it, or rename it to the US name. | Exe `0x80017064`, `JOB/SM.X` `0x800A8198` |
 
 ## Traps
 
