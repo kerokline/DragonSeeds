@@ -12,6 +12,7 @@ SHA-1 (section 4).
 |---|---|---|
 | SDK libraries | **PsyQ 4.3** on the US disc, **PsyQ 4.2** on the JP disc | measured (signatures) |
 | Compiler | **GCC 2.8.x** (2.8.0 and 2.8.1 gave identical results) | measured, sample of 47 functions |
+| Compiler, JP disc | **Cygnus GCC `cygnus-2.7.2-970404`**, the SN Systems build for PS1 (old-gcc `gcc-2.7.2-cdk`), with the same flags and ASPSX 2.56 (section 5) | measured, 167 function pairs |
 | Not the compiler | GCC 2.6.3, 2.7.2 (they never split addresses); 2.91.66 and 2.95.2 (further from retail) | measured |
 | Optimization | **`-O3`** (`-O2 -finline-functions`). A file with one function compiles the same at `-O2` and `-O3`, so the sample did not decide it. The file layout decides it: in US `0x80014BAC`/`0x80013B54` and `0x80014FE8`/`0x80014E6C`, the rodata order is not the text order. GCC 2.8.1 `-O2` cannot make this, and `-O3` makes it (it writes small functions at the end of the file). `-O1` was further from retail | measured (round 1, `bounds` unit); the `Makefile` still uses `-O2`, which is correct for one-function files |
 | Small data | `-G0`: no `$gp`-based access in game code, and `gp=0` in both exe headers | measured |
@@ -206,6 +207,42 @@ that off (`ld_align_section_vram_end: False`).
   python tools/codegen_fingerprint.py build/x/JOB/CM.X --raw --base 0x8009D718
   ```
 
+## 5. JP compiler
+
+Status: **measured** 2026-12-18, JP disc (`SLPS_015.14` and its `JOB`
+overlays), JP round 1.
+
+The JP game code was built with a different compiler from the US game
+code. It is Cygnus GCC `cygnus-2.7.2-970404` (`SN32.3.7.0004 (SonyPSX)`).
+old-gcc release 0.17 ships it as `gcc-2.7.2-cdk.tar.gz`, and
+`tools/setup.sh` pins it. The flags and the assembler are the same as on
+the US disc. The `Makefile` selects the compiler from `VERSION`.
+
+This compiler writes global addresses as `%hi`/`%lo` pairs, as GCC 2.8
+does. So the fingerprint in section 2 does not separate it from GCC 2.8.
+The epilogue separates them:
+
+- GCC 2.8.1 always puts the stack restore in the `jr ra` delay slot.
+- The Cygnus compiler writes the epilogue as text. It puts the restore
+  before `jr ra`, and the assembler adds a `nop`. When it has an
+  instruction to fill the slot, it fills it.
+
+The 170 US C files were compiled with each compiler. Relocated fields were
+masked. 167 of the 170 have a JP twin.
+
+| Compiler | Equal to the JP twin (of 167) | Equal to the US function (of 170) |
+|---|---|---|
+| GCC 2.8.1 | 42 | 170 |
+| Cygnus `cygnus-2.7.2-970404` | 143 | 45 |
+
+No ASPSX version (1.07 to 2.86) gives the JP epilogue with GCC 2.8.1.
+GCC 2.5.7, 2.6.0, 2.6.3, FSF 2.7.2, 2.8.0, 2.91.66 and 2.95.2 do not match.
+
+Two JP functions match only with GCC 2.8.1: JP `JOB/DM.X` `0x800A6C7C` and
+JP `JOB/VS.X` `0x800BB360` (US `0x800A8B1C` and `0x800C4478`). Their code
+is the same on both discs. `GCC281_FILES` in the `Makefile` builds them
+with GCC 2.8.1.
+
 ## Open
 
 - **2.8.0 or 2.8.1?** The build uses 2.8.1. Not one sample function told them apart. A
@@ -214,5 +251,5 @@ that off (`ld_align_section_vram_end: False`).
   versions apart.
 - **`char` signedness.** It needs a function that loads a `char` and widens
   it.
-- **The JP disc's compiler** is assumed the same (same fingerprint, step 2),
-  but step 3 was not run on it.
+- **Two JP functions match only with GCC 2.8.1** (section 5). Perhaps they
+  were compiled once and linked into both discs. That is a guess.
