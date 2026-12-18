@@ -86,6 +86,8 @@ segments:
       - [0x26D60, c, 800C4478]
       - [0x26DF0, c, 800C4508]
       - [0x26E68, asm, vs_text_26E68]
+      - [0x26EF8, c, 800C4610]
+      - [0x26F68, asm, vs_text_26F68]
       - [0x26FDC, c, 800C46F4]
       - [0x27034, data, vs_data]
   - [0x5E31C]
