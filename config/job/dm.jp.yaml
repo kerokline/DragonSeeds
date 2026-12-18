@@ -75,6 +75,8 @@ segments:
       - [0xA970, c, 800A717C]
       - [0xA978, c, 800A7184]
       - [0xA980, asm]
+      - [0xAABC, c, 800A86B8]
+      - [0xAB4C, asm]
       - [0xABB4, c, 800A87AC]
       - [0xAC1C, asm]
       - [0xB144, c, 800A8B1C]
