@@ -1,10 +1,18 @@
 #include "sm.h"
 
+/* The field names are the US offsets. On JP, the fields are 0x10 lower. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x214];
+    /* 0x214 */ s32 unk224;
+    /* 0x218 */ u8 unk228[0x10];
+    /* 0x228 */ u8 unk238;
+#else
     /* 0x000 */ u8 unk0[0x224];
     /* 0x224 */ s32 unk224;
     /* 0x228 */ u8 unk228[0x10];
     /* 0x238 */ u8 unk238;
+#endif
 } Unk84350;
 
 /* Functions in the US exe that are not named yet. */
@@ -94,7 +102,7 @@ void func_800CA510(void) {
     }
     if (D_8010D374 == 4) {
         func_800D6E60();
-        if (D_8008A938 & 0x80) {
+        if (D_8008A938 & SM_PAD_CLOSE) {
             func_8001A6DC(3);
             D_8010D384 = 0x80000008;
         }
@@ -102,7 +110,7 @@ void func_800CA510(void) {
         if (func_800D39C8(D_80100BD8, 0, 2) == 0) {
             return;
         }
-        if (D_8008A938 & 0x40) {
+        if (D_8008A938 & SM_PAD_OK) {
             func_8001A6DC(1);
             if (D_80100BD8 == 0) {
                 D_8010DAF0 = D_800FE3AC;
@@ -114,7 +122,7 @@ void func_800CA510(void) {
                 D_8010DAF0 = D_80100BC0[D_8010D374];
             }
             D_8010D370 = 1;
-        } else if (D_8008A938 & 0x10) {
+        } else if (D_8008A938 & SM_PAD_BACK) {
             func_8001A6DC(4);
             D_80100CDD = 0;
             D_8010D370 = 1;
@@ -126,7 +134,7 @@ void func_800CA510(void) {
                 D_80100BD8 ^= 1;
             }
         }
-    } else if (D_8008A938 & 0x80) {
+    } else if (D_8008A938 & SM_PAD_CLOSE) {
         if (D_8010D128[7] != 0) {
             func_8001A6DC(0);
         }

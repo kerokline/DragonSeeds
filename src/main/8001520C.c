@@ -18,7 +18,9 @@ void func_8001520C(void) {
         if (func_80016A98(1) != 0) {
             return;
         }
-        D_8008A948 = 3;
+#ifndef VERSION_JP
+        D_8008A948 = 3; /* JP does not set this. */
+#endif
         func_800168F4(D_80010100, D_80010140);
         D_8008A94C.unk2 = 0;
     }

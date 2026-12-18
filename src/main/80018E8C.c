@@ -47,7 +47,9 @@ s32 func_80018E8C(void) {
             } else {
                 func_8001A938();
                 D_800937C0 = 1;
-                D_800884DC &= 2;
+#ifndef VERSION_JP
+                D_800884DC &= 2; /* JP does not clear these flags. */
+#endif
             }
         } else if (func_80031460(0x11, 0, func_8001B2E8, 0) == 0) {
             func_8001A938();

@@ -29,7 +29,10 @@ s32 func_800149F4(s32 arg0);
 void func_8009E39C(void) {
     s32 t;
 
+#ifndef VERSION_JP
+    /* JP has no test of D_8005ACA8. */
     if (D_8005ACA8 == 0) {
+#endif
         if (D_8009E708.unk8 != D_8009E708.unkC && D_8009E708.unk14 == 0) {
             D_8009E738_t *p;
             t = D_8008A774 & 3;
@@ -54,5 +57,7 @@ void func_8009E39C(void) {
                 }
             }
         }
+#ifndef VERSION_JP
     }
+#endif
 }

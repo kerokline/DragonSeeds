@@ -36,7 +36,9 @@ void func_80014E6C(void) {
         if (func_80016A98(1) != 0) {
             return;
         }
-        D_8008A948 = 1;
+#ifndef VERSION_JP
+        D_8008A948 = 1; /* JP does not set this flag. */
+#endif
         func_800168F4(D_800100CC, D_80010140);
         D_8008A960.unk2 = 0;
     }

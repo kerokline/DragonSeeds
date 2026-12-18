@@ -153,12 +153,34 @@ inlines a helper: JP `JOB/VS.X` `0x800AD694` holds the body of US
 The text tables are counted by a heuristic (the `classify` unit). The
 US count is exact. The JP count can include other data.
 
+**JP round 2.** Status: **measured** 2026-12-18. JP round 2 ported the
+176 round-2 US matches that have a JP twin. 108 needed no conditional, and
+68 needed one. Most of the 68 are of the kinds above: US-only updates and
+tests of `D_8005ACA8`, `D_8008A948` and `D_800884DC`. Round 2 also found
+text differences in code, which round 1 did not:
+
+- JP glyphs are 12 or 16 pixels wide, and US glyphs are 8. So JP lines
+  and names hold fewer glyphs (US `JOB/TM.X` `0x800A09C8`: 13 glyphs on
+  JP, 24 on US).
+- The exe struct at US `D_80084350` has shorter name fields on JP. Its
+  records of names are `0x72` bytes on JP and `0x82` on US.
+- The US exe glyph routines (US `0x8001B490`, `0x8001B7A4`) skip glyph
+  `0xFA0` and move higher codes down by 2. JP draws each glyph directly.
+- `JOB/SM.X` uses other button masks on JP (for example `0x20` on JP and
+  `0x40` on US). The names in `src/job/sm/sm.h` are guesses.
+
+Six pairs in the round-1 pairing table were wrong. Their right JP twins,
+from the strings and globals that each function uses: US `0x80014FE8` is
+JP `0x80013CCC`, `0x800150E8` is `0x80013EBC`, `0x80015188` is
+`0x80013F54`, `0x8001520C` is `0x80013FD0`, `0x80015290` is `0x8001404C`,
+and `0x8001B25C` is `0x80019C7C`.
+
 ## What it means for the plan
 
 The two discs are one code base with localization, as
 [`PLAN.md`](PLAN.md) section 2 assumes. JP round 1 put every US match that
-has a JP twin into the JP build from the same C. 19 of 167 files need a
-conditional. The JP build needs its own compiler, and a region map for
+has a JP twin into the JP build from the same C, and JP round 2 did the
+same for round 2. 87 of 343 files need a conditional. The JP build needs its own compiler, and a region map for
 the exe and one for each overlay (`config/symbol_addrs.jp.txt`,
 `config/job/<name>.symbol_addrs.jp.txt`).
 

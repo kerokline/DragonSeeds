@@ -19,11 +19,18 @@ extern s16 D_8010D300[];
 extern s16 D_800972FC;
 extern u8 D_8008A7B0[][20];
 
+/* US steps the scroll only when D_8005ACA8 is 0. JP always steps it. */
+#ifdef VERSION_JP
+#define STEP_ON 1
+#else
+#define STEP_ON (D_8005ACA8 == 0)
+#endif
+
 /* US 0x800C5A7C */
 s32 func_800C5A7C(Unk4 *arg0) {
     s16 i = 0;
 
-    if (D_8005ACA8 == 0) {
+    if (STEP_ON) {
         D_8010D318 += 6;
     }
     for (; arg0[i].unk0 + arg0[i].unk2 != 0; i++) {
@@ -33,7 +40,7 @@ s32 func_800C5A7C(Unk4 *arg0) {
         D_8010DB48.unkA = 0x18;
         D_8010DB48.unk4 = -0x80;
         D_8010DB48.unk6 = D_8010D2E0[i] - (D_8010D318 >> 4);
-        if (D_8005ACA8 == 0) {
+        if (STEP_ON) {
             if (D_8010D2E0[i] - (D_8010D318 >> 4) < -0x18 && D_8010D300[i] != 0) {
                 D_8010D300[i]--;
             } else if (D_8010D2E0[i] - (D_8010D318 >> 4) < 0x30 &&

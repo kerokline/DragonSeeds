@@ -72,6 +72,16 @@ void func_800D5E0C(void) {
             D_8010DAE0.unkC = D_8010DAE0.unkD = D_8010DAE0.unkE =
                 D_80100BE0 >> 4;
             func_80035360(&D_8010DAE0, D_8008A7D8[D_800972FC], 0);
+#ifdef VERSION_JP
+            if (!((D_80100BE0 >> 3) & 1)) {
+                D_80100BE0 += 0x100;
+                if (((D_80100BE0 >> 4) & 0xFF) == 0xF0) {
+                    D_80100BE0 += 8;
+                }
+            } else {
+                D_80100BE0 -= 0x100;
+            }
+#else
             if (!((D_80100BE0 >> 3) & 1)) {
                 if (D_8005ACA8 == 0) {
                     D_80100BE0 += 0x100;
@@ -82,6 +92,7 @@ void func_800D5E0C(void) {
             } else if (D_8005ACA8 == 0) {
                 D_80100BE0 -= 0x100;
             }
+#endif
             if (((D_80100BE0 >> 4) & 0xFF) == 0) {
                 D_80100BE0 &= 0xFF7;
             }

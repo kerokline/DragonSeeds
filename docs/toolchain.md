@@ -275,8 +275,20 @@ Not solved:
 
 Why these files differ is a guess: they were compiled once, earlier, and
 linked in again without a rebuild. The JP disc has the same kind of mix
-(section 5). We do not know yet whether the JP twins of these files use
-the same settings. The JP pass of US round 2 will check this.
+(section 5).
+
+**JP twins.** Status: **measured** 2026-12-18, JP round 2. Each JP twin of
+these files matches with the same settings as its US file. Its code is the
+same as the US code, except for addresses. This supports the guess.
+
+| JP twins (JP disc) | Settings that match | `Makefile` (JP block) |
+|---|---|---|
+| `JOB/DM.X` `0x800A6DE0`-`0x800A6F18` (6) | Cygnus, default flags | None: Cygnus is the JP default |
+| `JOB/DM.X` `0x800A6CB0`, `0x800A6D3C`, `0x800A702C`, `0x800A70BC` | GCC 2.8.1 with `-mno-split-addresses`. Cygnus with `-fpic` matches only `0x800A6CB0`. | `NOSPLIT_FILES` |
+| Exe `0x80015E48`, `0x80015E6C`, `0x80015E90`, `0x80015EA0` (LZSS) | GCC 2.8.1 with `-mno-split-addresses` and ASPSX 2.34. Cygnus with `-fpic` and ASPSX 2.34 also matches. The build uses the US settings. | `NOSPLIT_FILES`, `ASPSX234_FILES` |
+
+One more JP function matches only with GCC 2.8.1: JP `JOB/VS.X`
+`0x800AF0FC` (US `0x800B0B68`). `GCC281_FILES` lists it.
 
 ## Open
 
@@ -286,5 +298,5 @@ the same settings. The JP pass of US round 2 will check this.
   versions apart.
 - **`char` signedness.** It needs a function that loads a `char` and widens
   it.
-- **Two JP functions match only with GCC 2.8.1** (section 5). Perhaps they
+- **Three JP functions outside the modules of section 6 match only with GCC 2.8.1** (sections 5 and 6). Perhaps they
   were compiled once and linked into both discs. That is a guess.

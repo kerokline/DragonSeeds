@@ -1,7 +1,16 @@
 #include "common.h"
 
-extern s16 D_800A8734[][12];
-extern s16 D_800A9094[][12];
+/* A JP name is 8 glyphs, each 12 pixels wide (JP disc). */
+#ifdef VERSION_JP
+#define NAME_LEN 8
+#define GLYPH_W 12
+#else
+#define NAME_LEN 12
+#define GLYPH_W 8
+#endif
+
+extern s16 D_800A8734[][NAME_LEN];
+extern s16 D_800A9094[][NAME_LEN];
 
 void func_8001B834(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
 void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
@@ -18,8 +27,8 @@ void func_800A577C(s32 arg0, s32 arg1, s32 arg2) {
         } else {
             func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         }
-        for (i = 0; i < 12; i++) {
-            func_8001B490(D_800A8734[arg1][i], arg2 + 0x20 + i * 8, 0xB0, 3);
+        for (i = 0; i < NAME_LEN; i++) {
+            func_8001B490(D_800A8734[arg1][i], arg2 + 0x20 + i * GLYPH_W, 0xB0, 3);
         }
         break;
     case 1:
@@ -28,8 +37,8 @@ void func_800A577C(s32 arg0, s32 arg1, s32 arg2) {
         } else {
             func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         }
-        for (i = 0; i < 12; i++) {
-            func_8001B490(D_800A9094[arg1][i], arg2 + 0x20 + i * 8, 0xB0, 3);
+        for (i = 0; i < NAME_LEN; i++) {
+            func_8001B490(D_800A9094[arg1][i], arg2 + 0x20 + i * GLYPH_W, 0xB0, 3);
         }
         break;
     default:

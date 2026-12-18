@@ -1,5 +1,23 @@
 #include "common.h"
 
+/* JP (JP disc) draws other text: lines of 13 glyphs 12 pixels wide, and
+   labels with glyphs 16 pixels wide and other positions and glyph codes. */
+#ifdef VERSION_JP
+#define LINE_LEN 13
+#define LINE_GLYPH_W 12
+#define LABEL_X 0x28
+#define LABEL_GLYPH_W 16
+#define MARK_GLYPH 0x22
+#define MARK_X 0x68
+#else
+#define LINE_LEN 24
+#define LINE_GLYPH_W 8
+#define LABEL_X 0x38
+#define LABEL_GLYPH_W 8
+#define MARK_GLYPH 0x5B7
+#define MARK_X 0x60
+#endif
+
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -24,7 +42,7 @@ extern u8 D_800922B4[];
 extern s16 D_800972FC;
 extern D_8008A7B0_t D_8008A7B0[];
 extern D_8008A7B0_t D_8008A7D8[];
-extern s16 D_800A8840[][24];
+extern s16 D_800A8840[][LINE_LEN];
 extern s16 D_800A8428[];
 
 void func_800A6154(s32 arg0);
@@ -82,9 +100,13 @@ void func_800A09C8(void) {
         *(s32 *)&D_8008A77C = 0x10003;
         break;
     }
+#ifdef VERSION_JP
+    D_800A8B38++;
+#else
     if (D_8005ACA8 == 0) {
         D_800A8B38++;
     }
+#endif
     if (D_800A8B38 >= 14) {
         D_800A8B38 = 0;
     }
@@ -93,15 +115,15 @@ void func_800A09C8(void) {
     func_80035610(D_80092248, &D_8008A7B0[D_800972FC], 0);
     func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < 24; j++) {
-            func_8001B490(D_800A8840[i][j], j * 8 + 0x78, i * 16 + 0x28, 3);
+        for (j = 0; j < LINE_LEN; j++) {
+            func_8001B490(D_800A8840[i][j], j * LINE_GLYPH_W + 0x78, i * 16 + 0x28, 3);
         }
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            func_8001B490(D_800A8428[j], (s16)(i * 0xA0 + 0x38) + j * 8, 0x50, 3);
+            func_8001B490(D_800A8428[j], (s16)(i * 0xA0 + LABEL_X) + j * LABEL_GLYPH_W, 0x50, 3);
         }
-        func_8001B490(i + 0x5B7, i * 0xA0 + 0x60, 0x50, 3);
+        func_8001B490(i + MARK_GLYPH, i * 0xA0 + MARK_X, 0x50, 3);
     }
     func_8001AE4C(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
     func_80035610(D_800922B4, &D_8008A7D8[D_800972FC], 1);

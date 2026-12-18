@@ -93,6 +93,9 @@ void func_800BCDE0(void) {
         D_800EDB38[s ^ 1] = -1;
         D_800EF0E8 = s + 13;
         D_800884A4 = 0;
+#ifdef VERSION_JP
+        D_800EDC00 |= 0x00100000;
+#endif
         if (D_800EDB68[0][D_800EDB78] == 4 || D_800EDB68[1][D_800EDB78] == 4) {
             D_800EDC00 &= ~0x02000000;
         }
@@ -105,6 +108,9 @@ void func_800BCDE0(void) {
         D_800EF0E8 = 0;
         D_800EDB40 = 1;
         D_800884A4 = -1;
+#ifdef VERSION_JP
+        D_800EDC00 &= ~0x00100000;
+#endif
         D_800EDB58 = 0x80000004;
         if (D_800EDB1C == 3) {
             D_800EDB1C = -1;

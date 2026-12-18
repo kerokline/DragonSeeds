@@ -1,5 +1,16 @@
 #include "common.h"
 
+#ifdef VERSION_JP
+/* JP: a shorter name (two-byte characters) and three values, not one. */
+typedef struct {
+    s16 unk0[12];
+    s32 unk18;
+    s32 unk1C;
+    s32 unk20;
+    s32 unk24;
+    u8 pad28[0x58];
+} S22F0;
+#else
 typedef struct {
     s16 unk0[20];
     s32 unk28;
@@ -7,6 +18,7 @@ typedef struct {
     s32 unk30;
     u8 pad34[0x4C];
 } S22F0;
+#endif
 
 typedef struct {
     s32 unk0;
@@ -49,6 +61,33 @@ void func_8001B324(s32 *, s32 *);
 void func_80035610(S2170 *, S5AC58 *, s32);
 
 /* US 0x800A32A4 (JOB/DM.X) */
+#ifdef VERSION_JP
+/* JP 0x800A15E4: the same panel with the JP text layout. */
+void func_800A32A4(s32 arg0) {
+    s32 buf[8];
+    s32 n;
+
+    for (n = 0; n < 4; n++) {
+        func_8001B490(D_800B0A14[n], n * 32 + 0xA0, 0x80, 3);
+    }
+    func_8001AE4C(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
+    n = D_800922F0[arg0][D_800C2708.unk0 + D_800C2708.unk4].unk18;
+    func_8001B324(&n, buf);
+    for (n = 0; n < 4; n++) {
+        D_80092170.unk6 = 8;
+        D_80092170.unk4 = n * 8 - 0x20;
+        D_80092170.unkE = D_800B0AF4[buf[n + 4]].unk0;
+        D_80092170.unkF = D_800B0AF4[buf[n + 4]].unk2;
+        func_80035610(&D_80092170, &D_8005AC58[D_800972FC], 3);
+    }
+    func_800A2EF0(n = D_800922F0[arg0][D_800C2708.unk0 + D_800C2708.unk4].unk1C, 0xB0, 0x80, 2);
+    func_800A2EF0(n = D_800922F0[arg0][D_800C2708.unk0 + D_800C2708.unk4].unk20, 0xD0, 0x80, 2);
+    func_800A2EF0(n = D_800922F0[arg0][D_800C2708.unk0 + D_800C2708.unk4].unk24, 0xF0, 0x80, 2);
+    for (n = 0; n < 6; n++) {
+        func_8001B490(D_800922F0[arg0][D_800C2708.unk0 + D_800C2708.unk4].unk0[n], n * 16 + 0x80, 0x90, 3);
+    }
+}
+#else
 void func_800A32A4(s32 arg0) {
     s32 buf[8];
     s32 n;
@@ -75,3 +114,4 @@ void func_800A32A4(s32 arg0) {
         func_8001B490(D_800922F0[arg0][D_800C2708.unk0 + D_800C2708.unk4].unk0[n], n * 8 + 0x80, 0x90, 3);
     }
 }
+#endif

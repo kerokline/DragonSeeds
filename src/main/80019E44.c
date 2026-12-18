@@ -27,7 +27,11 @@ extern s32 D_8005ACA8;
 void func_80019E44(s32 i, s32 hold) {
     func_8001B25C(&D_80092028[i], &D_80091DF8[i]);
     func_80017104(D_80093238[i].unk0, D_80093238[i].unk4, D_80051EEC[i], D_80051EFC[i], i);
+#ifdef VERSION_JP
+    if (hold == 0) { /* JP does not test D_8005ACA8. */
+#else
     if (hold == 0 && D_8005ACA8 == 0) {
+#endif
         if (++D_80093238[i].unk4 >= D_80093238[i].unk8) {
             D_80093238[i].unk4 = 0;
         }
