@@ -13,11 +13,12 @@ SHA-1 (section 4).
 | SDK libraries | **PsyQ 4.3** on the US disc, **PsyQ 4.2** on the JP disc | measured (signatures) |
 | Compiler | **GCC 2.8.x** (2.8.0 and 2.8.1 gave identical results) | measured, sample of 47 functions |
 | Not the compiler | GCC 2.6.3, 2.7.2 (they never split addresses); 2.91.66 and 2.95.2 (further from retail) | measured |
-| Optimization | `-O2` (`-O3` gave the same results; `-O1` was further from retail) | measured |
+| Optimization | **`-O3`** (`-O2 -finline-functions`). A file with one function compiles the same at `-O2` and `-O3`, so the sample did not decide it. The file layout decides it: in US `0x80014BAC`/`0x80013B54` and `0x80014FE8`/`0x80014E6C`, the rodata order is not the text order. GCC 2.8.1 `-O2` cannot make this, and `-O3` makes it (it writes small functions at the end of the file). `-O1` was further from retail | measured (round 1, `bounds` unit); the `Makefile` still uses `-O2`, which is correct for one-function files |
 | Small data | `-G0`: no `$gp`-based access in game code, and `gp=0` in both exe headers | measured |
 | Assembler | ASPSX, version 2.56 or later. 2.56 to 2.86 gave the same results; 2.21 and 2.34 were worse | measured, version open |
 | Division | No divide-by-zero traps. **Do not** pass `--expand-div` to `maspsx` | measured |
-| `char` sign | Not decided: `-funsigned-char` made no difference in the sample | open |
+| `char` sign | Not decided: `-funsigned-char` made no difference in the sample. No round-1 match (154 functions) used a plain `char` | open |
+| Delay slots | Filled, except in one block of US `JOB/DM.X` (`0x800A8C74`-`0x800A91DC`, SDK-like sound DMA code). There, `jal` and `jr ra` slots hold `nop` and branch slots are filled. `0x800A8CFC` matches only with `-fno-delayed-branch` | measured, one function |
 
 The build line. The first byte-identical function confirmed it (section 4):
 

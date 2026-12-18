@@ -61,14 +61,37 @@ Both link the same PsyQ library generation (embedded `$Id` strings:
 linked against the same library build, and the US exe has the *older*
 `intr.c`.
 
-Function comparison: each exe is split at every `jr ra` (plus its delay
-slot), and each piece is hashed with jump targets and 16-bit immediates
-masked, so code that moved but did not change still hashes the same.
+Function comparison (measured 2026-12-18, matching round 1, `counts` unit).
+Both exes were split with splat (`config/slus_007.34.yaml`,
+`config/slps_015.14.yaml`). The functions were paired in order, then by
+similarity. For "same code", `jal` and `j` targets and the address halves of
+`lui`, `addiu`, `ori`, loads and stores were masked.
 
 | | US | JP |
 |---|---|---|
-| Pieces (roughly functions) | 1,070 | 1,057 |
-| Identical to a piece in the other exe | 804 (75 %) | 804 (76 %) |
+| Functions | 1,073 | 1,059 |
+| Same bytes | 182 | 182 |
+| Same code, addresses differ | 583 | 583 |
+| Changed | 281 | 281 |
+| Only in this exe | 27 | 13 |
+
+About 72 % of the exe functions are unchanged, but nearly all of them are
+SDK. The SDK (US `0x8001E2E0`-`0x80051090`) has 927 US functions, and 744
+of them are unchanged. The game code has 146 US functions, and only 21 of
+them are unchanged. JP has 137 game functions.
+
+The overlays (`JOB/*.X`) are not near twins. 51 of the 399 US overlay
+functions are unchanged. 292 of the changed ones have a different length.
+
+| Overlay | US | JP | Same bytes | Addresses differ | Changed | US only | JP only |
+|---|---|---|---|---|---|---|---|
+| CM | 16 | 16 | 2 | 0 | 14 | 0 | 0 |
+| DM | 70 | 70 | 7 | 19 | 44 | 0 | 0 |
+| O1 | 5 | 5 | 0 | 1 | 4 | 0 | 0 |
+| SM | 165 | 164 | 3 | 8 | 153 | 1 | 0 |
+| TM | 18 | 18 | 0 | 1 | 16 | 1 | 1 |
+| VM | 19 | 19 | 0 | 1 | 17 | 1 | 1 |
+| VS | 106 | 104 | 0 | 9 | 94 | 3 | 1 |
 
 The US exe file is 250 KB larger, but that is **BSS written out as
 zeros**, not content: the US image is all zero from `0x8005AC20` to its
@@ -76,18 +99,20 @@ end. The content differs by only about 7.3 KB. (An earlier version of this
 file guessed "English text". [`overlays.md`](overlays.md) has the
 measurement that corrected it.)
 
-Caveats: splitting at `jr ra` is a heuristic. Functions with more than one
-return, or with no `jr ra`, are split wrong, and data in the text section
-counts as pieces. Treat the numbers as "about three quarters," not as
-exact counts.
+Caveats: the JP overlay base (`0x8009BB38`) and the JP overlay text edges
+come from a heuristic. The heuristic finds all seven US edges correctly. 56
+of the 281 changed exe pairs are out of order, and some of them can be
+wrong pairs. The function counts are corrected splat counts (see
+[`STATUS.md`](STATUS.md)). They count entry points, not source functions.
+An earlier `jr ra` estimate gave 804 identical pieces (75 %).
 
 ## What it means for the plan
 
-The shape is like *Breath of Fire III*'s US and JP discs: one code base,
-with most functions unchanged and the differences in localization and some
-code. One decomp can then cover both discs, with region conditionals where
-the code differs. That is the working assumption in
-[`PLAN.md`](PLAN.md). It is confirmed only when the first split of both
-exes shows the matched functions in the same order.
+The working assumption in [`PLAN.md`](PLAN.md) was the shape of *Breath of
+Fire III*'s US and JP discs: one code base, most functions unchanged, and
+region conditionals where the code differs. The function comparison
+supports this for the SDK only. The game code and the overlays changed in
+most functions, so region conditionals can be too many. **Open: the owner
+decides how JP is covered.**
 
 Next measurements: see [`HANDOFF.md`](HANDOFF.md).

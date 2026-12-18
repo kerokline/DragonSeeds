@@ -68,6 +68,90 @@ Then the row is **measured** for Dragon Seeds.
 |---|---|---|
 | A buffer address goes into `$a0` before the stores that clear it, and the call after them has no visible argument setup | Pass the buffer to the call. The call takes it as `$a0`. Without the argument, GCC stores through `%lo(sym)` and the order changes. | US `0x8001A938` |
 
+Round 1 (2026-12-18) added the rows below. Each one comes from a matched
+function. "Near miss" marks a row that helped but did not finish a match.
+
+**Order of statements and stores**
+
+| Asm shows | Write | Where |
+|---|---|---|
+| Stores to one struct in an order that is not the field order | Write the stores in the retail order. The scheduler keeps their relative order. | US `JOB/O1.X` `0x8009E304`, `JOB/SM.X` `0x800D6FCC` |
+| Byte stores in the order `0x16`, `0x15`, `0x14` | A chain, `s.u14 = s.u15 = s.u16 = x;`. The rightmost is stored first. | US `JOB/DM.X` `0x800A7648`, `JOB/SM.X` `0x800D116C` |
+| A load scheduled before earlier stores to the same struct | Put the statement that uses the load first | US `JOB/DM.X` `0x800A6FD8` |
+| The order of two `lui` for two global stores | It follows the source order of the stores | US `JOB/CM.X` `0x8009F1DC` |
+| A byte global loaded before a halfword global that comes earlier in the argument list | Read the byte into a local first, then pass it | US `0x8001A8E4` |
+| `&= ~1` and `&= ~2` as two `and` instructions | Two statements. One statement folds into `& ~3`. | US `JOB/VS.X` (see `0x800BE954`) |
+
+**Globals and pointers**
+
+| Asm shows | Write | Where |
+|---|---|---|
+| `lui` + `addiu` of a global again for each access, with no base kept in a register | Index the global in each statement (`D[i].f`). Do not keep `&D[i]` in a pointer local. | US `JOB/TM.X` `0x800A6118`, `JOB/CM.X` `0x8009EFF0`, `JOB/VS.X` `0x800ABF98`, `JOB/SM.X` `0x800DCE64` |
+| `%lo(sym+0x10)` on a symbol | A struct field, `.unk10[i]` | US `JOB/VS.X` `0x800C3D28` |
+| One word stored as `lui 0x1; ori N` to a global that is read as `lh 0x2(base)` | A struct of two `s16`, and the store `*(s32 *)&D = 0x1000N;` | US `0x8001B948` (and 11 functions of this kind, `0x8001B9A0`-`0x8001BEF4`) |
+| `lui`/`ori` of a constant address at the function entry, used in one arm | A pointer local at the top: `s32 *p = (s32 *)0x80160004;` | US `JOB/SM.X` `0x800DB65C` |
+| The `%hi` of a global is loaded again after a call. GCC keeps it in `$s0` instead | Set the result local in both arms (`ok = 1;` / `ok = 0;`), then store it. A preset `ok = 0` keeps `%hi` in `$s0`. | US `0x800165A0` |
+| A function pointer from a table stored to a global in the `jalr` delay slot | `G = T[i]; G();` | US `0x8001BDC8`, `JOB/VS.X` `0x800BB5A0` |
+| `addu v0, s2, v0` (base first) for `p->arr[p->idx]` | A struct with an array member. A `s32 *` array gives `addu v0, v0, s2`. | US `JOB/DM.X` `0x800A8880` |
+| A load reordered against a store to a struct | Make the scalar an array (`s16 X[]; X[0]`) | US `JOB/VS.X` `0x800BD118` |
+| The same pointer into one global, in a different register in each branch | One pointer local for each branch | US `JOB/O1.X` `0x8009E39C` (near miss: 35 differences to 7) |
+
+**Locals, types and constants**
+
+| Asm shows | Write | Where |
+|---|---|---|
+| `addu vX, sN, zero` copies a flag before `beqz vX` | Declare the flag `s16` or `s8`, not `s32`. With `s32`, combine removes the copy. | US `JOB/DM.X` `0x800A78F8` |
+| An `s16` result, zeroed in `$t0` and not `$v1` | Declare the result `s16`, not `s32` | US `JOB/SM.X` `0x800D701C` |
+| A constant such as `0x80000000` in `$s0` from the prologue, used after calls | A local `s32 flag = 0x80000000;` that the code uses more than once. With one use, GCC propagates it. | US `JOB/SM.X` `0x800CC99C`, `0x800CF554`, `0x800CBCDC` |
+| `lw` of a global, `sll 1; andi 0x10`, stored to a `u8` field, with no `lbu` | `(x * 2 & 0x10)`. `((x << 1) & 0x10)` lets combine narrow the load. | US `JOB/SM.X` `0x800D6E60`, `0x800BFB7C` |
+| `(e) * (e)` in one register, and a temp changes the allocation | Write the expression two times in one statement | US `JOB/SM.X` `0x800D7080` |
+| `(cond == 0) * 240` as shifts and a subtract, not a branch | `s32 t = x == 0;` and then `t * 240` | US `JOB/DM.X` `0x800A8A84` |
+| `addiu` of a constant before the scaled index is added | Keep the source term order: `j + (0x19 - i * 2)`, `arg2 + 0x10 + arg3 * 32` | US `JOB/DM.X` `0x800A78F8`, `JOB/CM.X` `0x800A09E0` |
+| `sll`/`sra` 16 kept around an add, and the constant not reassociated | An `(s16)` cast on the subexpression | US `JOB/TM.X` `0x800A58EC` (near miss) |
+| An odd `lh` reload in a compare chain | An `(s16)` cast on the later compares | US `JOB/VS.X` `0x800BFFF4` |
+| A stack `u16` argument read with `lhu` where it is used | Declare the argument `s32`, and pass it to a `u16` parameter | US `JOB/VS.X` `0x800C4318` |
+| A constant counter `lui s0, 0x80; addiu -1`, which splat names `D_7FFFFF` | Write the plain constant `0x800000` | US `JOB/DM.X` `0x800A8880` |
+| A divide by the magic number `0x10624DD3` and a shift | Check the shift. It was `/2000`, not `/1000`. | US `JOB/CM.X` `0x8009EFF0` |
+
+**Loops and control flow**
+
+| Asm shows | Write | Where |
+|---|---|---|
+| A loop counter zeroed in `$s1` in the prologue, before calls that do not use it | `s16 i = 0;` at the declaration, then `for (; i < N; i++)` | US `JOB/DM.X` `0x800A7564` |
+| The allocation follows how loop variables are reused | Reuse one counter for both loops, or give each loop its own counter. Try both. | US `JOB/VS.X` `0x800B9308`, `0x800AE9E0`, `0x800AE380` |
+| A backward copy loop with `j` to itself and no exit test | An unsigned counter, `for (i = n - 1; i >= 0; i--)`. The original has this bug, and GCC removes the test. | US `0x80016A44` |
+| `bnez r, found` and `beqz s0, out` in a retry loop | `while (1) { r = f(); if (r) break; if (--i == 0) return; }` | US `JOB/DM.X` `0x800A8880`, `0x800A8594` |
+| `v0 = 1` in a branch slot, then `v0 = 0`, then `v0 = 1` | `if (a \|\| b) return 1; return 0;`. `return a \|\| b;` gives a different shape. | US `JOB/DM.X` `0x800A7648` |
+| `blez` and `slti`, not one unsigned range compare | Nested `if (x > 0) { if (x < 4) ... }` | US `JOB/VS.X` `0x800BE954` |
+| Two branches end in one shared tail call | Write the same call at the end of each branch. GCC cross-jumps them. | US `JOB/CM.X` `0x800A09E0`, `JOB/VS.X` `0x800C3E58` |
+| Two return paths, each with its own move to `$v0` | A separate `return r;` in the first branch | US `JOB/CM.X` `0x8009EFF0` |
+| `addu a3, zero, zero` in the `jal` slot, and `$a0` not set before the call | The function passes its own `arg0` through: `func(arg0, 0)` | US `0x80016A98` |
+| A local in the frame whose address goes to a call, then used as a counter | `n = arg0; f(&n, buf);`, then use `n` as the counter | US `JOB/TM.X` `0x800A524C` |
+
+**Inlining**
+
+| Asm shows | Write | Where |
+|---|---|---|
+| A pointer to a local struct in `$v1` (`addiu $v1, $sp, N`), with stores in another function's order | That function is inlined. The original file holds both functions. For now, `src/job/sm/800D6FCC.h` holds the body, and `0x800D70C4` includes it as `static inline`. When files are merged, put both in one file and compile it with `-O3`. | US `JOB/SM.X` `0x800D70C4` (callee `0x800D6FCC`) |
+
+**Frost's BoF3 lessons that worked here:** index the global directly, not
+through a pointer local; give each loop its own counter; and the method
+(find the pass in the `.lreg` dump, then change what it reads). The
+`$at` global spelling does not carry over: our `cc1` never writes it for a
+symbol.
+
+**Open blockers.** Each one stopped more than one function.
+
+- A `%hi` that is not tied to its load register: retail `lui v1; lw v1,
+  %lo(v1)`, and ours `lui v0; lw v1, 0(v0)`. US `JOB/DM.X` `0x800A8B50`,
+  `0x800A8ECC`.
+- `x |= A; x &= ~B;` on one global: retail keeps both stores, and ours
+  merges them. US `JOB/VS.X` `0x800BE954`, `0x800B9644`.
+- Loop-invariant hoisting that retail does not do. US `JOB/TM.X`
+  `0x800A58EC`, `JOB/VS.X` `0x800AE018`.
+- A loop that retail does not reverse, with the bound kept in a register.
+  US `JOB/SM.X` `0x800BFCF8`.
+
 ## Traps
 
 | Symptom | Cause | Fix |
@@ -75,3 +159,7 @@ Then the row is **measured** for Dragon Seeds.
 | The text moves by a few bytes after a config change | splat aligns each section end to 16 bytes by default | Keep `ld_align_section_vram_end: False` in the config |
 | A function matches in a side-by-side diff but `make` fails | The diff masks relocations | Trust only `make`. Check the symbols that the relocations name. |
 | `cc1` fails with `Value too large for defined data type` | The 32-bit `cc1` opened a file on `/mnt/c` | Use a pipe into `cc1`, as the `Makefile` does |
+| A side-by-side diff shows false shifts near a `mult` | `objdump -d` hides runs of zero words (`nop`) as `...` | Use `objdump -z` |
+| The asm of a function is gone after it becomes a `c` segment | splat writes no asm for a `c` range | Split the original config again into a scratch folder, and compare against that |
+| `include/include_asm.h` changes after a splat run | splat run with an absolute `base_path` rewrites it | Run splat with the tracked config, or restore the file with `git checkout` |
+| The link fails with "jump to a non-instruction-aligned address" | A C file that does not match was left in `src/` and is in a segment | Keep work-in-progress C in a scratch folder |
