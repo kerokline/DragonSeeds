@@ -2,6 +2,12 @@
 
 /* Functions in the US exe that are not named yet. */
 void func_8001BF7C(s32 arg0, s32 arg1, s32 arg2);
+#ifdef VERSION_JP
+/* US func_8001BF7C is JP 0x8001ACAC, and the JP map already names that
+ * address func_8001ACAC_jp. */
+#define func_8001BF7C func_8001ACAC_jp
+void func_8001ACAC_jp(s32 arg0, s32 arg1, s32 arg2);
+#endif
 void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11,
                    s32 arg12);
