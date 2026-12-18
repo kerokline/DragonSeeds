@@ -27,6 +27,13 @@ extern s32 D_8008A938;
 extern s32 D_8008A940;
 extern u8 D_800F874D;
 
+/* US also tests D_80100CDD before it reads the pad. JP does not. */
+#ifdef VERSION_JP
+#define TEXT_DONE 1
+#else
+#define TEXT_DONE (D_80100CDD != 0)
+#endif
+
 /* US 0x800C1448 */
 void func_800C1448(void) {
     if (D_8010D31C < 0) {
@@ -57,27 +64,33 @@ void func_800C1448(void) {
     }
     if (D_80092270 != 0x100 && D_8010D140 != 0) {
         D_80100BD1 = func_800D360C(D_800F89C4, 2, D_80100BD2, D_8010DAF4);
+#ifdef VERSION_JP
+        if (D_8010DAF4 < 12) {
+            D_8010DAF4++;
+        }
+#else
         if (D_8010DAF4 < 12 && D_8005ACA8 == 0) {
             D_8010DAF4++;
         }
         if (D_80100BD1 != 0) {
             func_800D70C4(3);
         }
+#endif
     }
-    if (D_8008A938 & 0x40) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0 && D_80100CDD != 0) {
+    if (D_8008A938 & SM_PAD_OK) {
+        if (D_8010D140 != 0 && D_80100BD1 != 0 && TEXT_DONE) {
             func_8001A6DC(1);
             D_8010D31C = 0x80000006;
             D_800F874D = D_80100BD2;
         }
-    } else if (D_8008A938 & 0x10) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0 && D_80100CDD != 0) {
+    } else if (D_8008A938 & SM_PAD_BACK) {
+        if (D_8010D140 != 0 && D_80100BD1 != 0 && TEXT_DONE) {
             func_8001A6DC(4);
             D_80100BD2 = 0;
             D_8010D31C = 0x80000002;
         }
     } else if (D_8008A940 & 0x5000) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0 && D_80100CDD != 0) {
+        if (D_8010D140 != 0 && D_80100BD1 != 0 && TEXT_DONE) {
             func_8001A6DC(0);
             if (D_80100BD2 == 0) {
                 D_80100BD2 = 1;
