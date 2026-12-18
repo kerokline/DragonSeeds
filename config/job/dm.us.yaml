@@ -58,6 +58,8 @@ segments:
       - [0xAB5C, c, 800A8274]
       - [0xABC8, c, 800A82E0]
       - [0xAC18, asm, dm_text_AC18]
+      - [0xB02C, c, 800A8744]
+      - [0xB094, asm, dm_text_B094]
       - [0xB31C, c, 800A8A34]
       - [0xB35C, c, 800A8A74]
       - [0xB364, c, 800A8A7C]
