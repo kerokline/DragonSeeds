@@ -31,4 +31,6 @@ The project makes two things:
 
 - [The retail discs](discs.html): the North American and Japanese
   releases, and how closely they match.
+- [The JOB overlays](overlays.html): the seven code overlays and where
+  they load.
 - [Editing this wiki](editing.html)

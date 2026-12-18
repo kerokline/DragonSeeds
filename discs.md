@@ -26,8 +26,11 @@ different dump or revision, and the project's numbers may not apply to it.
   about half of the `DT/*.DAT` files, two XA streams and one sound bank. This is
   what a localization changes.
 - In the boot executable, **about three quarters of the functions are the
-  same** once addresses are masked. The US executable is 250 KB larger
-  but has only about 13 more functions, so the growth is mostly data.
+  same** once addresses are masked. The US executable file is 250 KB
+  larger only because it stores its zero-filled BSS region. The content
+  differs by about 7.3 KB.
+- The seven `JOB/*.X` files are code overlays. See
+  [The JOB overlays](overlays.html).
 
 The working assumption is that the two discs are one code base, so one
 decomp can build both. The first split of both executables will confirm
