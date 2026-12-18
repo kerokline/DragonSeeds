@@ -92,6 +92,7 @@ segments:
       - [0x2A1B0, c, 800C78C8]
       - [0x2A3E4, c, 800C7AFC]
       - [0x2A4E4, asm, sm_text_2A4E4]
+      - [0x2C968, c, 800CA080]
       - [0x2CDF8, c, 800CA510]
       - [0x2D27C, c, 800CA994]
       - [0x2D57C, asm, sm_text_2D57C]
