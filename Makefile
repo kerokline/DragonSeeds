@@ -20,6 +20,14 @@ ifeq ($(VERSION),us)
   VERSION_DEFINE := -DVERSION_US
   # GCC 2.8.1 built the US game code (docs/toolchain.md).
   CC1 ?= $(TOOLS)/gcc-2.8.1/cc1
+  # These US functions match only with the Cygnus compiler that built the JP
+  # game code: the SDK-like block of JOB/DM.X, 0x800A8C74-0x800A91DC, with
+  # nop in its jal and jr ra delay slots (docs/toolchain.md).
+  CDK_FILES := $(addprefix src/job/dm/,800A8C80.c 800A8CFC.c 800A8D1C.c \
+               800A8D58.c 800A8D94.c 800A8DB8.c)
+  # In the same block, these US functions load each global with its own
+  # lui, in the load register: -mno-split-addresses (docs/toolchain.md).
+  NOSPLIT_FILES := $(addprefix src/job/dm/,800A8ECC.c 800A8F5C.c)
 else ifeq ($(VERSION),jp)
   EXE      := SLPS_015.14
   BASENAME := slps_015.14
@@ -107,6 +115,8 @@ $(BUILD)/src/%.o: src/%.c $(SPLIT_STAMP) $(JOB_STAMPS)
 
 # A file that a different compiler built gets that compiler.
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC281_FILES)): CC1 := $(TOOLS)/gcc-2.8.1/cc1
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(CDK_FILES)): CC1 := $(TOOLS)/gcc-2.7.2-cdk/cc1
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(NOSPLIT_FILES)): CC1FLAGS += -mno-split-addresses
 
 $(BUILD)/asm/%.o: asm/%.s $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)
