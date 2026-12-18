@@ -101,7 +101,7 @@ segments:
       - [0xC270, c, main/8001BA70]
       - [0xC2D0, c, main/8001BAD0]
       - [0xC2FC, c, main/8001BAFC]
-      - [0xC354, asm]
+      - [0xC354, c, main/8001BB54]
       - [0xC3C0, c, main/8001BBC0]
       - [0xC3F0, c, main/8001BBF0]
       - [0xC448, asm]
