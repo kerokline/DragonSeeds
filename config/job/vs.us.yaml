@@ -51,6 +51,8 @@ segments:
       - [0xE924, asm, vs_text_E924]
       - [0x1EAB4, c, 800BC1CC]
       - [0x1EB30, asm, vs_text_1EB30]
+      - [0x25B00, c, 800C3218]
+      - [0x25BD0, asm, vs_text_25BD0]
       - [0x26610, c, 800C3D28]
       - [0x266A8, c, 800C3DC0]
       - [0x26740, asm, vs_text_26740]
