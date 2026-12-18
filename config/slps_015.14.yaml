@@ -85,6 +85,8 @@ segments:
       - [0x7538, asm]
       - [0x7814, c, main/8001A624]
       - [0x7844, asm]
+      - [0x8168, c, main/8001A6B4]
+      - [0x8190, asm]
       - [0x9730, c, main/8001AF50]
       - [0x9778, asm]
       - [0xA50C, c, main/8001ACAC]
