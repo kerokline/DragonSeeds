@@ -55,5 +55,7 @@ segments:
       - [0xE364, asm]
       - [0x10580, c, 800AE240]
       - [0x106C0, asm]
+      - [0x1F828, c, 800C4478]
+      - [0x1F8B8, asm]
       - [0x26D3C, data, vs_data]
   - [0x5DFB8]
