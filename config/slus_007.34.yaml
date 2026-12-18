@@ -1,0 +1,66 @@
+# splat config for the US boot exe, SLUS_007.34 (docs/discs.md).
+# Paths are from the repo root. `make` runs splat with this file.
+# splat writes asm/us/ and build/us/. Both are ignored: they are game data.
+name: SLUS_007.34
+sha1: d0e439bd5c4b85c906bb5635dbe9e3dba486c9db
+options:
+  basename: slus_007.34
+  target_path: build/us/SLUS_007.34
+  elf_path: build/us/slus_007.34.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/us
+  src_path: src
+  build_path: build/us
+  asset_path: assets/us
+  create_asm_dependencies: True
+
+  ld_script_path: build/us/slus_007.34.ld
+  ld_dependencies: True
+  # The exe has no padding between sections (rodata ends at 0x80012F08).
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  # BSS is NOBITS in the ELF. tools/pad_exe.py adds the stored zeros.
+  ld_bss_is_noload: True
+
+  find_file_boundaries: False
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+
+  symbol_addrs_path:
+    - config/symbol_addrs.us.txt
+  undefined_funcs_auto_path: build/us/undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/undefined_syms_auto.txt
+
+  subalign: 2
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+segments:
+  - name: header
+    type: header
+    start: 0x0
+
+  - name: main
+    type: code
+    start: 0x800
+    vram: 0x80010000
+    # BSS: 0x8005AC30 to 0x8009D718, the range the start-up code zeroes
+    # (docs/overlays.md). The US file also stores it as zeros.
+    bss_size: 0x42AE8
+    subsegments:
+      - [0x800, rodata, main_rodata]
+      - [0x3708, asm, main_text_0]
+      - [0xB138, c, main/8001A938]
+      - [0xB1A0, asm, main_text_1]
+      - [0x420C0, data, main_data]
+      - { start: 0x4B430, type: bss, vram: 0x8005AC30, name: main_bss }
+  - [0x8E000]
