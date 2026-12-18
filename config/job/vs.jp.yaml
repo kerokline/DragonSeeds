@@ -59,6 +59,8 @@ segments:
       - [0xF4BC, c, 800AD190]
       - [0xF618, c, 800AD2E8]
       - [0xF7DC, asm]
+      - [0xFA70, c, 800AD738]
+      - [0xFBB0, asm]
       - [0x10580, c, 800AE240]
       - [0x106C0, asm]
       - [0x12E04, c, 800B05DC]
