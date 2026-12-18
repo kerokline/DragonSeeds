@@ -70,7 +70,7 @@ segments:
       - [0xB31C, c, 800A8A34]
       - [0xB35C, c, 800A8A74]
       - [0xB364, c, 800A8A7C]
-      - [0xB36C, asm, dm_text_B36C]
+      - [0xB36C, c, 800A8A84]
       - [0xB404, c, 800A8B1C]
       - [0xB438, asm, dm_text_B438]
       - [0xB55C, c, 800A8C74]
