@@ -18,6 +18,9 @@ SLUS_*
 SLPS_*
 SCUS_*
 SLES_*
+# Git on Windows ignores case, so SLUS_* also matches the splat config
+# config/slus_007.34.yaml. Keep every splat config.
+!config/**/*.yaml
 extracted/
 *.str
 *.xa
