@@ -65,5 +65,7 @@ segments:
       - [0xA980, asm]
       - [0xABB4, c, 800A87AC]
       - [0xAC1C, asm]
+      - [0xB144, c, 800A8B1C]
+      - [0xB178, asm]
       - [0xBB68, data, dm_data]
   - [0x23554]
