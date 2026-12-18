@@ -9,7 +9,7 @@
 | `codegen_fingerprint.py FILE [--raw --base ADDR] [--start A --end B]` | Counts how global addresses and divisions are compiled, to tell PS1 compilers apart (`docs/toolchain.md`). |
 | `setup.sh` | Fetches the pinned build tools and checks the SHA-256 of each download. Runs in WSL or Linux. `make setup` runs it. |
 | `requirements.txt` | The Python packages for the build, with exact versions and hashes. `setup.sh` installs them. |
-| `progress.py [--format yaml]` | Counts the matched functions and bytes in the built exe, with game code and the PsyQ SDK apart. Run it after `make` prints `OK`. The YAML form is the wiki's `_data/progress.yml`. |
+| `progress.py [--format yaml]` | Counts the matched functions and bytes in the built exe and in each `JOB/*.X` overlay. In the exe, game code and the PsyQ SDK are counted apart. Run it after `make` prints `OK`. The YAML form is the wiki's `_data/progress.yml`. |
 | `pad_exe.py EXE` | Pads a built PS-X EXE with zeros to the size in its header. The build uses it. |
 
 `DISC` is a `.cue` (the first data track is read) or a cooked `.iso`. Python

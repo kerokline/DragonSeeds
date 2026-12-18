@@ -1,9 +1,9 @@
 # Dragon Seeds matching build. Run it in WSL or Linux (docs/toolchain.md).
 #
 #   make setup    fetch the pinned tools (tools/setup.sh)
-#   make extract  copy the boot exe from your disc into build/us/baserom/
-#   make split    run splat: asm/us/ and the linker script
-#   make          build build/us/SLUS_007.34 and check its SHA-1
+#   make extract  copy the boot exe and JOB/*.X from your disc into build/us/baserom/
+#   make split    run splat on each image: asm/us/ and the linker scripts
+#   make          build SLUS_007.34 and the seven JOB/*.X, and check each SHA-1
 #   make clean    remove build/us/ and asm/us/
 #
 # The disc is read from inputs/discs/ (docs/discs.md).
@@ -54,10 +54,17 @@ LDFLAGS     := -EL --no-check-sections -nostdlib -Map $(BUILD)/$(BASENAME).map \
 C_FILES     := $(shell find src -name '*.c' 2>/dev/null)
 SPLIT_STAMP := $(BUILD)/.split
 
-.PHONY: all setup extract split check clean link-objects
+# The JOB overlays (docs/overlays.md). Each is a raw image with no header and
+# has its own splat config, config/job/<name>.<version>.yaml.
+JOBS        := CM DM O1 SM TM VM VS
+lc           = $(shell echo $(1) | tr A-Z a-z)
+JOB_CHECKS  := $(foreach j,$(JOBS),check-job_$(call lc,$(j)))
+JOB_STAMPS  := $(foreach j,$(JOBS),$(BUILD)/.split-job_$(call lc,$(j)))
+
+.PHONY: all setup extract split check clean link-objects-% check-job_%
 .DELETE_ON_ERROR:
 
-all: check
+all: check $(JOB_CHECKS)
 
 setup:
 	sh tools/setup.sh
@@ -66,7 +73,7 @@ $(BASEROM):
 	@mkdir -p $(dir $@)
 	$(HOSTPY) tools/disc.py extract "$(DISC)" $(EXE) --out $(dir $@)
 
-extract: $(BASEROM)
+extract: $(BASEROM) $(foreach j,$(JOBS),$(BUILD)/baserom/JOB/$(j).X)
 
 # splat reads the exe at options.target_path, so the split copies it there
 # first. The build later puts the built exe at the same path.
@@ -77,9 +84,9 @@ $(SPLIT_STAMP): $(CONFIG) config/symbol_addrs.$(VERSION).txt $(BASEROM)
 	$(PYTHON) -m splat split $(CONFIG)
 	touch $@
 
-split: $(SPLIT_STAMP)
+split: $(SPLIT_STAMP) $(JOB_STAMPS)
 
-$(BUILD)/src/%.o: src/%.c $(SPLIT_STAMP)
+$(BUILD)/src/%.o: src/%.c $(SPLIT_STAMP) $(JOB_STAMPS)
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPPFLAGS) $< | $(CC1) $(CC1FLAGS) -o $(BUILD)/src/$*.s0
 	$(MASPSX) $(MASPSXFLAGS) < $(BUILD)/src/$*.s0 > $(BUILD)/src/$*.s
@@ -90,11 +97,11 @@ $(BUILD)/asm/%.o: asm/%.s $(SPLIT_STAMP)
 	$(AS) $(ASFLAGS) -o $@ $<
 
 # The object list is known only after the split: it is read from the
-# linker script that splat wrote.
-link-objects: $(SPLIT_STAMP)
-	$(MAKE) --no-print-directory $$(sed -n 's|.*\(build/$(VERSION)/[^ )]*\.o\).*|\1|p' $(LD_SCRIPT) | sort -u)
+# linker script that splat wrote, $(BUILD)/<basename>.ld.
+link-objects-%:
+	$(MAKE) --no-print-directory $$(sed -n 's|.*\(build/$(VERSION)/[^ )]*\.o\).*|\1|p' $(BUILD)/$*.ld | sort -u)
 
-$(ELF): $(SPLIT_STAMP) $(C_FILES) link-objects
+$(ELF): $(SPLIT_STAMP) $(C_FILES) link-objects-$(BASENAME)
 	$(LD) $(LDFLAGS) -o $@
 
 $(TARGET): $(ELF)
@@ -103,6 +110,35 @@ $(TARGET): $(ELF)
 
 check: $(TARGET)
 	@echo "$$(sed -n 's/^sha1: //p' $(CONFIG))  $(TARGET)" | sha1sum -c -
+
+# One set of rules for each overlay. $(1) is the file name (CM) and $(2) the
+# basename (job_cm). An overlay has no header and no stored BSS, so objcopy
+# writes the whole file and no padding step follows.
+define JOB_RULES
+$(BUILD)/baserom/JOB/$(1).X:
+	@mkdir -p $(BUILD)/baserom
+	$(HOSTPY) tools/disc.py extract "$(DISC)" JOB/$(1).X --out $(BUILD)/baserom
+
+$(BUILD)/.split-$(2): config/job/$(call lc,$(1)).$(VERSION).yaml config/symbol_addrs.$(VERSION).txt $(BUILD)/baserom/JOB/$(1).X
+	@mkdir -p $(BUILD)/JOB
+	cp $(BUILD)/baserom/JOB/$(1).X $(BUILD)/JOB/$(1).X
+	rm -rf -- $(ASM)/job/$(call lc,$(1))
+	$(PYTHON) -m splat split config/job/$(call lc,$(1)).$(VERSION).yaml
+	touch $$@
+
+$(BUILD)/$(2).elf: $(BUILD)/.split-$(2) $(C_FILES) link-objects-$(2)
+	$(LD) -EL --no-check-sections -nostdlib -Map $(BUILD)/$(2).map \
+	    -T $(BUILD)/$(2).ld -T $(BUILD)/$(2)_undefined_syms_auto.txt \
+	    -T $(BUILD)/$(2)_undefined_funcs_auto.txt -o $$@
+
+$(BUILD)/JOB/$(1).X: $(BUILD)/$(2).elf
+	$(OBJCOPY) -O binary $$< $$@
+
+check-$(2): $(BUILD)/JOB/$(1).X
+	@echo "$$$$(sed -n 's/^sha1: //p' config/job/$(call lc,$(1)).$(VERSION).yaml)  $$<" | sha1sum -c -
+endef
+
+$(foreach j,$(JOBS),$(eval $(call JOB_RULES,$(j),job_$(call lc,$(j)))))
 
 clean:
 	rm -rf -- $(BUILD) $(ASM)

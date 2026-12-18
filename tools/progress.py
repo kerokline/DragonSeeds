@@ -29,7 +29,18 @@ IMAGES = {
             "elf": "build/us/slus_007.34.elf",
             "src": "build/us/src",
             "sdk": (0x8001E2E0, 0x80051090),
+            # C for the overlays is under src/job/ and counts for them.
+            "skip": ("job",),
         },
+    ] + [
+        # The JOB overlays (docs/overlays.md). They link no SDK code.
+        {
+            "name": f"JOB/{job}.X",
+            "elf": f"build/us/job_{job.lower()}.elf",
+            "src": f"build/us/src/job/{job.lower()}",
+            "sdk": None,
+        }
+        for job in ("CM", "DM", "O1", "SM", "TM", "VM", "VS")
     ],
 }
 
@@ -63,10 +74,14 @@ def elf_functions(path):
     return funcs
 
 
-def c_functions(src_dir):
-    """Return the names of the functions defined in the objects built from C."""
+def c_functions(src_dir, skip=()):
+    """Return the names of the functions defined in the objects built from C.
+
+    Folders named in skip, directly under src_dir, belong to other images."""
     names = set()
-    for root, _dirs, files in os.walk(src_dir):
+    for root, dirs, files in os.walk(src_dir):
+        if root == src_dir:
+            dirs[:] = [d for d in dirs if d not in skip]
         for file in files:
             if file.endswith(".o"):
                 names.update(elf_functions(os.path.join(root, file)))
@@ -75,12 +90,15 @@ def c_functions(src_dir):
 
 def count(image):
     funcs = elf_functions(image["elf"])
-    matched = c_functions(image["src"]) if os.path.isdir(image["src"]) else set()
+    matched = (c_functions(image["src"], image.get("skip", ()))
+               if os.path.isdir(image["src"]) else set())
     unknown = matched - funcs.keys()
     if unknown:
         raise ValueError(f"C functions not in {image['elf']}: {sorted(unknown)}")
-    lo, hi = image["sdk"]
-    parts = {"game": [0, 0, 0, 0], "sdk": [0, 0, 0, 0]}
+    lo, hi = image["sdk"] or (0, 0)
+    parts = {"game": [0, 0, 0, 0]}
+    if image["sdk"]:
+        parts["sdk"] = [0, 0, 0, 0]
     for name, (addr, size) in funcs.items():
         part = parts["sdk" if lo <= addr < hi else "game"]
         part[0] += 1

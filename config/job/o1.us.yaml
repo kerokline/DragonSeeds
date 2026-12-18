@@ -1,0 +1,50 @@
+# splat config for the US overlay JOB/O1.X (docs/overlays.md).
+# The overlay is a raw image with no header. It loads at 0x8009D718, the
+# main exe's end of BSS. Edges were found by hand (docs/overlays.md, "Split").
+name: O1.X
+sha1: db8d39e30a7a46ff7222fb5ba76d7de12f02af0c
+options:
+  basename: job_o1
+  target_path: build/us/JOB/O1.X
+  elf_path: build/us/job_o1.elf
+  base_path: ../..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/us/job/o1
+  src_path: src/job/o1
+  build_path: build/us
+  asset_path: assets/us/job/o1
+  create_asm_dependencies: True
+
+  ld_script_path: build/us/job_o1.ld
+  ld_dependencies: True
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  find_file_boundaries: False
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  section_order: [".rodata", ".text", ".data", ".bss"]
+
+  symbol_addrs_path:
+    - config/symbol_addrs.us.txt
+  undefined_funcs_auto_path: build/us/job_o1_undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/job_o1_undefined_syms_auto.txt
+
+  subalign: 2
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+segments:
+  - name: o1
+    type: code
+    start: 0x0
+    vram: 0x8009D718
+    subsegments:
+      - [0x0, rodata, o1_rodata]
+      - [0x30, asm, o1_text]
+      - [0xD48, data, o1_data]
+  - [0x105C]

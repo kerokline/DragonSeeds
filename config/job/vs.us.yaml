@@ -1,0 +1,50 @@
+# splat config for the US overlay JOB/VS.X (docs/overlays.md).
+# The overlay is a raw image with no header. It loads at 0x8009D718, the
+# main exe's end of BSS. Edges were found by hand (docs/overlays.md, "Split").
+name: VS.X
+sha1: 852ba4366a1e58a6b63daf4d5c896aa0d4fd3b10
+options:
+  basename: job_vs
+  target_path: build/us/JOB/VS.X
+  elf_path: build/us/job_vs.elf
+  base_path: ../..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/us/job/vs
+  src_path: src/job/vs
+  build_path: build/us
+  asset_path: assets/us/job/vs
+  create_asm_dependencies: True
+
+  ld_script_path: build/us/job_vs.ld
+  ld_dependencies: True
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  find_file_boundaries: False
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  section_order: [".rodata", ".text", ".data", ".bss"]
+
+  symbol_addrs_path:
+    - config/symbol_addrs.us.txt
+  undefined_funcs_auto_path: build/us/job_vs_undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/job_vs_undefined_syms_auto.txt
+
+  subalign: 2
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+segments:
+  - name: vs
+    type: code
+    start: 0x0
+    vram: 0x8009D718
+    subsegments:
+      - [0x0, rodata, vs_rodata]
+      - [0xF80, asm, vs_text]
+      - [0x27034, data, vs_data]
+  - [0x5E31C]
