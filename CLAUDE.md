@@ -42,6 +42,21 @@ Status is not restated here. `STATUS.md` is authoritative.
    the owner first.
 7. **Vendor nothing copyleft.** The project is MIT. Read other decomps and
    cite them, but do not copy their code.
+8. **Text that people read outside the game is in ASD-STE100 Simplified
+   Technical English.** This covers every README, the wiki, `CONTRIBUTING.md`,
+   issue and pull-request templates, and all launcher and native-build UI:
+   labels, dialogs, messages and errors.
+   - Short sentences: 20 words at most in an instruction, 25 in a
+     description. One topic for each sentence, and six sentences at most in
+     a paragraph.
+   - Active voice. Instructions in the imperative ("Put your disc in
+     `inputs/discs/`").
+   - One word for one meaning. Use the same term each time, and do not
+     change words for variety.
+   - A label says what its control does ("Check disc", not "OK").
+   - **Never the game's own text.** Dialogue, menus, item and place names
+     and their translations keep their own voice. This rule does not
+     rewrite them.
 
 ## Branches
 
