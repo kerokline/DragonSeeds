@@ -101,6 +101,7 @@ segments:
       - [0x2DB00, c, 800CBDB8]
       - [0x2DE28, c, 800CC11C]
       - [0x2E044, asm]
+      - [0x2E550, c, 800CC870]
       - [0x2E668, c, 800CC99C]
       - [0x2E73C, c, 800CCA68]
       - [0x2EA58, asm]
