@@ -24,8 +24,17 @@ extern u8 D_80084588;
 extern u8 D_8010D322;
 extern u8 D_8010D323;
 extern u8 D_800F874D;
-extern s16 D_800FB584[][12];
-extern s16 D_800FBEE4[][12];
+/* An item name has ITEM_LEN glyphs of ITEM_W pixels. JP stops at the first
+ * 0 glyph. */
+#ifdef VERSION_JP
+#define ITEM_LEN 8
+#define ITEM_W 12
+#else
+#define ITEM_LEN 12
+#define ITEM_W 8
+#endif
+extern s16 D_800FB584[][ITEM_LEN];
+extern s16 D_800FBEE4[][ITEM_LEN];
 extern s16 D_800FC634[][6];
 extern s16 D_800FCAF0[][6];
 extern s16 D_800972FC;
@@ -52,18 +61,28 @@ void func_800CA994(void) {
         if (i != 0) {
             switch (D_800F874D) {
             case 0:
-                for (j = 0; j < 12; j++) {
+                for (j = 0; j < ITEM_LEN; j++) {
+#ifdef VERSION_JP
+                    if (D_800FB584[D_8010D323][j] == 0) {
+                        break;
+                    }
+#endif
                     func_8001B490(D_800FB584[D_8010D323][j],
-                                  (s16)(D_8010DAE0.unk4 + (s16)(j * 8 + 0xA0)), 0x98,
+                                  (s16)(D_8010DAE0.unk4 + (s16)(j * ITEM_W + 0xA0)), 0x98,
                                   0x20001);
                 }
                 func_800C3EE0(D_800FC634[D_8010D323][0],
                               (s16)(D_8010DAE0.unk4 + 0x120), 0x98, 0x80);
                 break;
             case 1:
-                for (j = 0; j < 12; j++) {
+                for (j = 0; j < ITEM_LEN; j++) {
+#ifdef VERSION_JP
+                    if (D_800FBEE4[D_8010D323][j] == 0) {
+                        break;
+                    }
+#endif
                     func_8001B490(D_800FBEE4[D_8010D323][j],
-                                  (s16)(D_8010DAE0.unk4 + (s16)(j * 8 + 0xA0)), 0x98,
+                                  (s16)(D_8010DAE0.unk4 + (s16)(j * ITEM_W + 0xA0)), 0x98,
                                   0x20001);
                 }
                 func_800C3EE0(D_800FCAF0[D_8010D323][0],

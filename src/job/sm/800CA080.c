@@ -11,7 +11,21 @@ typedef struct {
     /* 0x0E */ u8 unkE;
 } UnkDAE0;
 
+/* The field names are the US offsets. The JP offsets are lower: the
+ * records from 0x320 (US) on are 0x82 bytes on US and 0x72 on JP. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x214];
+    /* 0x214 */ s32 unk224;
+    /* 0x218 */ u8 unk228[0x11];
+    /* 0x229 */ u8 unk239[0x64];
+    /* 0x28D */ u8 unk29D[0x9B];
+    /* 0x328 */ u8 unk348;
+    /* 0x329 */ u8 unk349[0x46];
+    /* 0x36F */ u8 unk38F;
+    /* 0x370 */ u8 unk390[0x5];
+    /* 0x375 */ u8 unk395;
+#else
     /* 0x000 */ u8 unk0[0x224];
     /* 0x224 */ s32 unk224;
     /* 0x228 */ u8 unk228[0x11];
@@ -22,6 +36,7 @@ typedef struct {
     /* 0x38F */ u8 unk38F;
     /* 0x390 */ u8 unk390[5];
     /* 0x395 */ u8 unk395;
+#endif
 } Unk84350;
 
 typedef struct {
@@ -150,12 +165,18 @@ void func_800CA080(void) {
         D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
             func_800D7080(0, D_80100BD0);
     }
+#ifdef VERSION_JP
+    if (D_80100CDD != 0 && D_80092270 == 0 && D_8010D140 != 0) {
+        func_800D6E60();
+    }
+#else
     if (D_80100CDD != 0 && D_80092270 == 0) {
         if (D_8010D128[6] != 0 || (D_8010D128[7] != 0 && D_8010DAF0 == D_800FF60C)) {
             func_800D6E60();
         }
     }
-    if (D_8010D140 != 0 && D_80092270 == 0 && (D_8008A938 & 0x80)) {
+#endif
+    if (D_8010D140 != 0 && D_80092270 == 0 && (D_8008A938 & SM_PAD_CLOSE)) {
         func_8001A6DC(3);
         D_800FCEA4 = 0;
         D_8010D384 = 0x80000004;

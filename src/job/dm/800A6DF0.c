@@ -41,7 +41,9 @@ void func_80046DF0(Rect *, s32, s32, s32);
 
 /* US 0x800A6DF0 (JOB/DM.X) */
 void func_800A6DF0(void) {
+#ifndef VERSION_JP
     Rect rect;
+#endif
 
     if (D_8008A950.unk2 != 0) {
         func_800A8330(D_8009DCCC, 0x3C);
@@ -49,10 +51,15 @@ void func_800A6DF0(void) {
         D_8008A950.unk2 = 0;
     }
     while (1) {
+#ifdef VERSION_JP
+        /* JP shows no text here and does not read the buttons. */
+        if (D_800C28B8 == 1) {
+#else
         func_80015758(0, D_8008AA10);
         func_80015758(0x10, D_8008AA10 + 0x22);
         func_80015388(D_8008AA10, D_8008AA10 + 0x22);
         if ((D_8008A938 & 0x840) || D_800C28B8 == 1) {
+#endif
             func_80046C6C(0);
             func_800A8744();
             break;
@@ -70,11 +77,14 @@ void func_800A6DF0(void) {
     }
     func_80023880(0x7F, 0x7F);
     func_80024EE0(0, 0x7F, 0x7F);
+#ifndef VERSION_JP
+    /* JP does not clear the screen here. */
     rect.x = 0;
     rect.y = 0;
     rect.w = 0x140;
     rect.h = 0x1E0;
     func_80046DF0(&rect, 0, 0, 0);
+#endif
     D_8008A780 = 0x10002;
     D_800884C0 = 1;
     *(s32 *)&D_8008A950 = 0;

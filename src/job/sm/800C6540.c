@@ -1,10 +1,19 @@
 #include "sm.h"
 
+/* The field names are the US offsets. On JP, unk238 is at 0x228 and unk348
+ * is at 0x328. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x228];
+    /* 0x228 */ u8 unk238;
+    /* 0x229 */ u8 unk239[0xFF];
+    /* 0x328 */ s32 unk348;
+#else
     /* 0x000 */ u8 unk0[0x238];
     /* 0x238 */ u8 unk238;
     /* 0x239 */ u8 unk239[0x10F];
     /* 0x348 */ s32 unk348;
+#endif
 } Unk84350;
 
 /* Functions in the US exe that are not named yet. */

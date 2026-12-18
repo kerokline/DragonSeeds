@@ -19,13 +19,22 @@ extern u8 D_800884C0;
 extern s16 D_800972FC;
 extern u8 D_8005AC58[][20];
 
+/* The VRAM row of the texture page and the v of the sprite. */
+#ifdef VERSION_JP
+#define TP_Y 0x188
+#define SP_V 0x88
+#else
+#define TP_Y 0x120
+#define SP_V 0x20
+#endif
+
 /* US 0x80014A8C */
 void func_80014A8C(void) {
     GsSPRITE sp;
     u16 tp;
 
     if (D_800884C0 != 0) {
-        tp = func_80049900(0, 0, 0x380, 0x120);
+        tp = func_80049900(0, 0, 0x380, TP_Y);
         sp.attribute = 0x40000000;
         sp.x = 0x10;
         sp.y = 0x48;
@@ -33,7 +42,7 @@ void func_80014A8C(void) {
         sp.h = 0x10;
         sp.tpage = tp;
         sp.u = 0x80;
-        sp.v = 0x20;
+        sp.v = SP_V;
         sp.cx = 0x380;
         sp.cy = 0x1ED;
         sp.r = 0x80;

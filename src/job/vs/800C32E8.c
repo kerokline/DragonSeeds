@@ -1,5 +1,21 @@
 #include "common.h"
 
+/* JP (JP disc) has another layout of D_80084350: 0xD80 bytes for each
+   element, and entries of 0x72 bytes from offset 0x36E (the entry count
+   is a guess). The member keeps its US name. */
+#ifdef VERSION_JP
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 pad2[0x70];
+} Struct_80084350_e;
+
+typedef struct {
+    u8 pad0[0x36E];
+    Struct_80084350_e unk38E[22];
+    u8 padD3A[0x46];
+} Struct_80084350;
+#else
 typedef struct {
     u8 unk0;
     u8 unk1;
@@ -11,6 +27,7 @@ typedef struct {
     Struct_80084350_e unk38E[24];
     u8 padFBE[0x42];
 } Struct_80084350;
+#endif
 
 typedef struct {
     s16 unk0[3][2];

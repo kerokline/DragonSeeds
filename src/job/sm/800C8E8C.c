@@ -1,10 +1,19 @@
 #include "sm.h"
 
+/* The field names are the US offsets. On JP, unk224 is at 0x214 and unk348
+ * is at 0x328. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x214];
+    /* 0x214 */ s32 unk224;
+    /* 0x218 */ u8 unk228[0x110];
+    /* 0x328 */ u8 unk348;
+#else
     /* 0x000 */ u8 unk0[0x224];
     /* 0x224 */ s32 unk224;
     /* 0x228 */ u8 unk228[0x120];
     /* 0x348 */ u8 unk348;
+#endif
 } Unk84350;
 
 typedef struct {
@@ -103,7 +112,7 @@ void func_800C8E8C(void) {
         }
     }
     if (D_8010D35E == 0 && D_8010D360 != 0) {
-        if ((D_8008A938 & 0x40) && D_8010D140 != 0) {
+        if ((D_8008A938 & SM_PAD_OK) && D_8010D140 != 0) {
             func_8001A6DC(1);
             if (D_80084698 > D_8010D34C) {
                 D_8010DAF0 = D_800FF988;
@@ -112,7 +121,7 @@ void func_800C8E8C(void) {
             }
             D_80100CDD = 0;
             D_8010D35E = 1;
-        } else if ((D_8008A938 & 0x10) && D_8010D140 != 0) {
+        } else if ((D_8008A938 & SM_PAD_BACK) && D_8010D140 != 0) {
             func_8001A6DC(4);
             D_8010D384 = 0x80000002;
             D_8010DAF4 = 0;
@@ -120,7 +129,7 @@ void func_800C8E8C(void) {
             D_8010D322 = 15;
         }
     } else if (D_8010D35E == 1 && D_8010D140 != 0 && ok) {
-        if (D_8008A938 & 0x40) {
+        if (D_8008A938 & SM_PAD_OK) {
             if (D_80100BD8 == 0) {
                 func_8001A6DC(1);
                 if (D_80084350.unk348 > D_8010D34C) {
@@ -160,7 +169,7 @@ void func_800C8E8C(void) {
                 D_8010DAF0 = D_800FF978[func_800149F4(4)];
                 D_80100CDD = 0;
             }
-        } else if (D_8008A938 & 0x10) {
+        } else if (D_8008A938 & SM_PAD_BACK) {
             func_8001A6DC(4);
             D_80100BD8 = 0;
             D_80100BD4 = 0;
@@ -171,7 +180,7 @@ void func_800C8E8C(void) {
             func_8001A6DC(0);
             D_80100BD8 ^= 1;
         }
-    } else if (D_8010D35E == 2 && D_8010D140 != 0 && (D_8008A938 & 0x80)) {
+    } else if (D_8010D35E == 2 && D_8010D140 != 0 && (D_8008A938 & SM_PAD_CLOSE)) {
         func_8001A6DC(3);
         D_8010DAF4 = 0;
         D_80100BD0 = 0;

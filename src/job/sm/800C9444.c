@@ -1,6 +1,21 @@
 #include "sm.h"
 
+/* The field names are the US offsets. On JP, the fields are 0x10 lower up
+ * to unk29D, and 0x20 lower from unk348 on. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x214];
+    /* 0x214 */ s32 unk224;
+    /* 0x218 */ u8 unk228[0x10];
+    /* 0x228 */ u8 unk238;
+    /* 0x229 */ u8 unk239[0x64];
+    /* 0x28D */ u8 unk29D[0x9B];
+    /* 0x328 */ u8 unk348;
+    /* 0x329 */ u8 unk349[0x46];
+    /* 0x36F */ u8 unk38F;
+    /* 0x370 */ u8 unk390[5];
+    /* 0x375 */ u8 unk395;
+#else
     /* 0x000 */ u8 unk0[0x224];
     /* 0x224 */ s32 unk224;
     /* 0x228 */ u8 unk228[0x10];
@@ -12,6 +27,7 @@ typedef struct {
     /* 0x38F */ u8 unk38F;
     /* 0x390 */ u8 unk390[5];
     /* 0x395 */ u8 unk395;
+#endif
 } Unk84350;
 
 typedef struct {
@@ -144,7 +160,7 @@ check:
     if (D_8010D362 != 0) {
         if (D_8010D128[6] != 0) {
             if (D_8010D363 == 1) {
-                if (D_8008A938 & 0x80) {
+                if (D_8008A938 & SM_PAD_CLOSE) {
                     func_8001A6DC(3);
                     D_8010DAF0 = D_800FFA20;
                     D_80100CDD = 0;
@@ -161,7 +177,7 @@ check:
                 if (func_800D39C8(D_80100BD8, 0, 2) == 0) {
                     return;
                 }
-                if (D_8008A938 & 0x40) {
+                if (D_8008A938 & SM_PAD_OK) {
                     func_8001A6DC(1);
                     if (D_80100BD8 == 0) {
                         switch (D_800F874D & 1) {
@@ -183,7 +199,7 @@ check:
                     } else {
                         D_8010D384 = 0x8000000A;
                     }
-                } else if (D_8008A938 & 0x10) {
+                } else if (D_8008A938 & SM_PAD_BACK) {
                     func_8001A6DC(4);
                     D_8010D384 = 0x8000000A;
                 } else if ((D_8008A940 & 0x5000) && D_8010D128[6] != 0) {
@@ -197,7 +213,7 @@ check:
             return;
         }
     }
-    if (D_8010D140 != 0 && (D_8008A938 & 0x80)) {
+    if (D_8010D140 != 0 && (D_8008A938 & SM_PAD_CLOSE)) {
         func_8001A6DC(3);
         D_8010D384 = 0x80000002;
     }

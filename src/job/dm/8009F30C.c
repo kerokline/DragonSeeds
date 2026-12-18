@@ -17,7 +17,11 @@ void func_80035610(u8 *, S8A7B0 *, s32);
 void func_8009F30C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 idx;
 
+#ifdef VERSION_JP
+    if (arg0 != 0) { /* JP does not test D_8005ACA8. */
+#else
     if (arg0 != 0 && D_8005ACA8 == 0) {
+#endif
         idx = D_800C2548;
     } else {
         idx = 2;

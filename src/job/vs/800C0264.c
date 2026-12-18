@@ -49,7 +49,8 @@ extern Struct_DrArea D_800FB9E8[];
 extern OrderingTable D_8005AC58[];
 extern u16 D_8008A848;
 
-/* US 0x800C0264 */
+/* US 0x800C0264. JP (JP disc) sets the rect fields in field order: x, y,
+   w, h. The effect is the same. */
 void func_800C0264(void) {
     Struct_Vec v;
     Struct_Mat m;
@@ -75,15 +76,25 @@ void func_800C0264(void) {
     }
     D_8008D62C = a;
     D_800EF0F0.x = 0;
+#ifdef VERSION_JP
+    D_800EF0F0.y = D_8009D778[D_800972FC][0] + a + 120;
+#endif
     D_800EF0F0.w = 320;
     D_800EF0F0.h = 120 - a;
+#ifndef VERSION_JP
     D_800EF0F0.y = D_8009D778[D_800972FC][0] + a + 120;
+#endif
     func_80047A30(&D_800EF0D0[D_800972FC], &D_800EF0F0);
     func_80049960(D_8005AC58[D_800972FC].org + D_8008A848 + 1, &D_800EF0D0[D_800972FC]);
     D_800EF0F0.x = 0;
+#ifdef VERSION_JP
+    D_800EF0F0.y = D_8009D778[D_800972FC][0];
+#endif
     D_800EF0F0.w = 320;
     D_800EF0F0.h = 240;
+#ifndef VERSION_JP
     D_800EF0F0.y = D_8009D778[D_800972FC][0];
+#endif
     func_80047A30(&D_800FB9E8[D_800972FC], &D_800EF0F0);
     func_80049960(D_8005AC58[D_800972FC].org + D_8008A848 - 1, &D_800FB9E8[D_800972FC]);
 }

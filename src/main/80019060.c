@@ -21,5 +21,7 @@ void func_80019060(void) {
     func_800330D0(D_800937C4);
     D_8005AC40[0] = 0xC8;
     func_80031460(0x1B, D_8005AC40, 0, -1);
-    D_800884DC |= 1;
+#ifndef VERSION_JP
+    D_800884DC |= 1; /* JP does not set this flag. */
+#endif
 }

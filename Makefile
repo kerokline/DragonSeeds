@@ -44,7 +44,22 @@ else ifeq ($(VERSION),jp)
   CC1 ?= $(TOOLS)/gcc-2.7.2-cdk/cc1
   # These JP functions match only with GCC 2.8.1. Their code is the same on
   # both discs (docs/toolchain.md, "JP compiler").
-  GCC281_FILES := src/job/dm/800A8B1C.c src/job/vs/800C4478.c
+  GCC281_FILES := src/job/dm/800A8B1C.c src/job/vs/800C4478.c \
+                  src/job/vs/800B0B68.c
+  # The JP twins of the US files with other settings use the same settings
+  # as on US (docs/toolchain.md, section 6). The JP twins of the US
+  # CDK_FILES use the Cygnus compiler, the JP default, so they need no list.
+  # The JP twins of these JOB/DM.X functions (JP 0x800A6CB0, 0x800A6D3C,
+  # 0x800A702C, 0x800A70BC) match only with GCC 2.8.1 and
+  # -mno-split-addresses.
+  NOSPLIT_FILES := $(addprefix src/job/dm/,800A8B50.c 800A8BDC.c 800A8ECC.c \
+                   800A8F5C.c)
+  # The JP twins of these LZSS functions (JP 0x80015E48-0x80015ED8) match
+  # with GCC 2.8.1, -mno-split-addresses and ASPSX 2.34, as on US.
+  ASPSX234_FILES := $(addprefix src/main/,80017064.c 80017088.c 800170AC.c \
+                    800170BC.c)
+  NOSPLIT_FILES += $(ASPSX234_FILES)
+  GCC281_FILES += $(NOSPLIT_FILES)
 else
   $(error VERSION=$(VERSION) is not supported yet)
 endif
