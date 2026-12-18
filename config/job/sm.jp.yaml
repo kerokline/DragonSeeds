@@ -92,7 +92,7 @@ segments:
       - [0x39D4C, asm]
       - [0x39EA4, c, 800D8FC0]
       - [0x39F4C, c, 800D9064]
-      - [0x39FD0, asm]
+      - [0x39FD0, c, 800D90E4]
       - [0x3A054, c, 800D9168]
       - [0x3A09C, asm]
       - [0x3A6C8, c, 800D91B0]

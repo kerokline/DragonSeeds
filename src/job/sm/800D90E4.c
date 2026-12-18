@@ -12,8 +12,13 @@ extern u8 D_8008A7B0[][20];
 /* US 0x800D90E4 */
 void func_800D90E4(void) {
     if (D_8010AE64 == 0) {
+#ifdef VERSION_JP
+        D_8010DE18[1].unk4 = -0x50;
+        D_8010DE18[1].unk6 = 0x54;
+#else
         D_8010DE18[1].unk4 = -0x58;
         D_8010DE18[1].unk6 = 0x36;
+#endif
     } else {
         D_8010DE18[1].unk4 = -0x98;
         D_8010DE18[1].unk6 = 0x34;
