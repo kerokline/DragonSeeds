@@ -8,6 +8,7 @@
 | [`discs.md`](discs.md) | The retail discs: hashes, layout, US/JP differences. |
 | [`overlays.md`](overlays.md) | The seven `JOB/*.X` code overlays: load base, loader, layout. |
 | [`toolchain.md`](toolchain.md) | The compiler, flags and SDK that built the game, and how that was measured. |
+| [`matching.md`](matching.md) | How to match a function, our lessons and traps, and where Frost's BoF3 lessons apply. |
 | `<topic>.md` | A finding: one subject for each file, lowercase with hyphens (`overlay-loader.md`). |
 
 The `wiki` branch (published at <https://kerokline.github.io/DragonSeeds/>)

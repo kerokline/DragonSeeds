@@ -13,7 +13,8 @@ the result in the doc it belongs to.
    The game code before it is about 57 KB.
 3. **Match more functions.** `0x80014BAC` matched with masked addresses in
    the sample. It uses strings in `.rodata`, so its C file needs its rodata
-   in the same file.
+   in the same file. Read [`matching.md`](matching.md) first. When a BoF3
+   lesson works here, record it there.
 4. **Confirm the twin.** With both exes split, pair the functions in order
    and replace the `jr ra` estimate in `discs.md` with a real count.
 5. **Name the overlays.** Find out which game mode loads each `JOB/*.X`.
