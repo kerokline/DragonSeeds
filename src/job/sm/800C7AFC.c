@@ -32,7 +32,11 @@ void func_800C7AFC(void) {
         (D_8010D128.unk1C != 0 || D_8010D128.unk18 != 0)) {
         func_800D6E60();
     }
+#ifdef VERSION_JP
+    if ((D_8008A938 & 0x60) && D_8010D140 != 0 && D_80100BD1 != 0) {
+#else
     if ((D_8008A938 & 0x80) && D_8010D140 != 0 && D_80100BD1 != 0 && D_80100CDD != 0) {
+#endif
         func_8001A6DC(3);
         D_8010D384 = 0x80000002;
     }
