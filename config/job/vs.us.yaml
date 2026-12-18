@@ -54,6 +54,8 @@ segments:
       - [0x10678, c, 800ADD90]
       - [0x107BC, c, 800ADED4]
       - [0x10900, asm, vs_text_10900]
+      - [0x10B28, c, 800AE240]
+      - [0x10C68, asm, vs_text_10C68]
       - [0x112C8, c, 800AE9E0]
       - [0x113EC, asm, vs_text_113EC]
       - [0x12EC4, c, 800B05DC]
