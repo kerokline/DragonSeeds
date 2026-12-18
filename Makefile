@@ -30,6 +30,11 @@ ifeq ($(VERSION),us)
   # with -mno-split-addresses.
   NOSPLIT_FILES := $(addprefix src/job/dm/,800A8B50.c 800A8BDC.c 800A8ECC.c \
                    800A8F5C.c)
+  # The LZSS file, 0x80016AE0-0x80017104, was assembled by an older ASPSX:
+  # these functions match only with ASPSX 2.34 and -mno-split-addresses.
+  ASPSX234_FILES := $(addprefix src/main/,80017064.c 80017088.c 800170AC.c \
+                    800170BC.c)
+  NOSPLIT_FILES += $(ASPSX234_FILES)
 else ifeq ($(VERSION),jp)
   EXE      := SLPS_015.14
   BASENAME := slps_015.14
@@ -119,6 +124,7 @@ $(BUILD)/src/%.o: src/%.c $(SPLIT_STAMP) $(JOB_STAMPS)
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC281_FILES)): CC1 := $(TOOLS)/gcc-2.8.1/cc1
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(CDK_FILES)): CC1 := $(TOOLS)/gcc-2.7.2-cdk/cc1
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(NOSPLIT_FILES)): CC1FLAGS += -mno-split-addresses
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(ASPSX234_FILES)): MASPSXFLAGS := --aspsx-version=2.34
 
 $(BUILD)/asm/%.o: asm/%.s $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)
