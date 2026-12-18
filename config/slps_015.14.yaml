@@ -108,7 +108,7 @@ segments:
       - [0xAFB0, c, main/8001BA18]
       - [0xB00C, c, main/8001BA70]
       - [0xB070, c, main/8001BAFC]
-      - [0xB0CC, asm]
+      - [0xB0CC, c, main/8001BB54]
       - [0xB13C, c, main/8001BAD0]
       - [0xB168, asm]
       - [0xB2A0, c, main/8001BBC0]
