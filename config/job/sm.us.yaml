@@ -88,7 +88,7 @@ segments:
       - [0x28C78, c, 800C6390]
       - [0x28E28, asm, sm_text_28E28]
       - [0x299C8, c, 800C70E0]
-      - [0x29CD0, asm, sm_text_29CD0]
+      - [0x29CD0, c, 800C73E8]
       - [0x2A1B0, c, 800C78C8]
       - [0x2A3E4, c, 800C7AFC]
       - [0x2A4E4, asm, sm_text_2A4E4]
