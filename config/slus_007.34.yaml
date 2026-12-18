@@ -71,6 +71,7 @@ segments:
       - [0x2458, rodata, sdk/8001E2E0]
       # .text: game code.
       - [0x3708, asm, main/80012F08]
+      - [0x4044, c, main/80013844]
       - [0x41F8, c, main/800139F8]
       - [0x4354, asm]
       - [0x51F4, c, main/800149F4]
@@ -117,6 +118,7 @@ segments:
       - [0x8970, c, main/80018170]
       # 0x80018218-0x8001BF7C may be more than one file (not proven yet).
       - [0x8A18, asm, main/80018218]
+      - [0x91FC, c, main/800189FC]
       - [0x93BC, c, main/80018BBC]
       - [0x94C4, asm]
       - [0x9860, c, main/80019060]
