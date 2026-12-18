@@ -57,5 +57,7 @@ segments:
       - [0x3961C, asm, sm_text_3961C]
       - [0x39724, c, 800D6E3C]
       - [0x39748, asm, sm_text_39748]
+      - [0x3DF0C, c, 800DB624]
+      - [0x3DF44, asm, sm_text_3DF44]
       - [0x40250, data, sm_data]
   - [0x708D8]
