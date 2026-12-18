@@ -6,3 +6,5 @@
 // func_800C6390 reads this byte with its own %hi/%lo pair, not as an
 // offset from D_8010D350. So it is a variable of its own.
 D_8010D351 = 0x8010D351;
+// func_800BFF48 reads this byte the same way, as a variable of its own.
+D_8010D291 = 0x8010D291;
