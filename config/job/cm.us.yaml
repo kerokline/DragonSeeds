@@ -51,6 +51,7 @@ segments:
       - [0x1D24, asm, cm_text_1]
       - [0x32C8, c, 800A09E0]
       - [0x3600, asm, cm_text_2]
+      - [0x3EC0, c, 800A15D8]
       - [0x4274, c, 800A198C]
       - [0x427C, c, 800A1994]
       - [0x42C8, asm, cm_text_3]
