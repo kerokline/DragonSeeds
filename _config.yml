@@ -1,0 +1,30 @@
+title: Dragon Seeds decomp
+description: Reference wiki for the Dragon Seeds decompilation and preservation project.
+remote_theme: just-the-docs/just-the-docs@v0.12.0
+plugins:
+  - jekyll-remote-theme
+  - jekyll-seo-tag
+
+color_scheme: dark
+search_enabled: true
+heading_anchors: true
+back_to_top: true
+back_to_top_text: "Back to top"
+
+aux_links:
+  "Source on GitHub": "https://github.com/kerokline/DragonSeeds"
+aux_links_new_tab: true
+
+gh_edit_link: true
+gh_edit_link_text: "Edit this page on GitHub"
+gh_edit_repository: "https://github.com/kerokline/DragonSeeds"
+gh_edit_branch: "wiki"
+gh_edit_view_mode: "edit"
+
+footer_content: >-
+  Fan project. Not affiliated with or endorsed by the rights holders of
+  Dragon Seeds. No game data is hosted here.
+
+exclude:
+  - README.md
+  - .github/
