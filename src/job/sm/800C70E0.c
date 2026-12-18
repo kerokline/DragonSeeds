@@ -9,9 +9,16 @@ u8 func_800D360C(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800D70C4(s32 arg0);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
+/* The field names are the US offsets. The JP offsets are lower: the
+ * records from 0x320 (US) on are 0x82 bytes on US and 0x72 on JP. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x228];
+    /* 0x228 */ u8 unk238;
+#else
     /* 0x000 */ u8 unk0[0x238];
     /* 0x238 */ u8 unk238;
+#endif
 } Unk84350;
 
 extern s32 D_8010D384;
@@ -63,16 +70,22 @@ void func_800C70E0(void) {
         }
         if (D_8010D140 != 0) {
             D_80100BD1 = func_800D360C(D_800FCFB4, 3, D_80100BD2, D_8010DAF4);
+#ifdef VERSION_JP
+            if (D_8010DAF4 < 12) {
+                D_8010DAF4++;
+            }
+#else
             if (D_8010DAF4 < 12 && D_8005ACA8 == 0) {
                 D_8010DAF4++;
             }
             if (D_80100BD1 != 0) {
                 func_800D70C4(3);
             }
+#endif
         }
     }
     if (D_8010D140 != 0 && D_80100BD1 != 0) {
-        if (D_8008A938 & 0x40) {
+        if (D_8008A938 & SM_PAD_OK) {
             if (D_80092270 == 0) {
                 for (i = 0; i < 3; i++) {
                     sel = D_80100BD2;
@@ -85,7 +98,7 @@ void func_800C70E0(void) {
                     }
                 }
             }
-        } else if (D_8008A938 & 0x10) {
+        } else if (D_8008A938 & SM_PAD_BACK) {
             func_8001A6DC(4);
             D_8010D384 = 0x80000004;
         } else if (D_8008A940 & 0x1000) {
