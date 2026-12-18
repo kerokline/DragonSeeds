@@ -78,6 +78,8 @@ segments:
       - [0x1E764, c, 800BC098]
       - [0x1E89C, c, 800BC1CC]
       - [0x1E918, asm]
+      - [0x1F1B8, c, 800C4508]
+      - [0x1F230, asm]
       - [0x1F828, c, 800C4478]
       - [0x1F8B8, asm]
       - [0x2261C, c, 800BFDC8]
