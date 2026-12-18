@@ -10,7 +10,10 @@ the result in the doc it belongs to.
 2. **Decide how JP is covered (owner).** Round 1 measured the twin
    ([`discs.md`](discs.md)). The SDK is shared, but most game and overlay
    functions changed. PLAN section 2 assumes region conditionals. The
-   owner decides if that still holds.
+   owner decides if that still holds. The changed counts are an upper
+   bound: localization (text lengths, positions, Shift-JIS handling) also
+   counts as a change. As functions match, record which differences are
+   language and which are logic.
 3. **Match more functions.** Read [`matching.md`](matching.md) first,
    including the round-1 lessons and open blockers. Leads, all US:
    - Near misses with 2 to 7 differences: exe `0x80014B58`, `0x8001A654`,

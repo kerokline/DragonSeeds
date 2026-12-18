@@ -106,6 +106,13 @@ wrong pairs. The function counts are corrected splat counts (see
 [`STATUS.md`](STATUS.md)). They count entry points, not source functions.
 An earlier `jr ra` estimate gave 804 identical pieces (75 %).
 
+The comparison masks addresses only. It cannot tell a localization change
+from a logic change. Text lengths, window sizes, text positions, and
+two-byte (Shift-JIS) against one-byte text handling all count as
+"changed". So the changed counts are an upper bound on real code changes.
+Open: how much of the language is in script files on the disc, and how
+much is in the code. Matched C in both regions will show this.
+
 ## What it means for the plan
 
 The working assumption in [`PLAN.md`](PLAN.md) was the shape of *Breath of
