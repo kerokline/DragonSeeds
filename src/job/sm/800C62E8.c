@@ -15,7 +15,11 @@ void func_800C62E8(void) {
         D_8008A778[1] = 0;
     }
     func_800BFF48();
+#ifdef VERSION_JP
+    D_8010DB44++;
+#else
     if (D_8005ACA8 == 0) {
         D_8010DB44++;
     }
+#endif
 }

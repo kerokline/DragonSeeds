@@ -61,6 +61,8 @@ segments:
       - [0x1ED28, c, 800BFAE4]
       - [0x1EDC0, c, 800BFB7C]
       - [0x1EE4C, asm]
+      - [0x21E88, c, 800C62E8]
+      - [0x21EDC, asm]
       - [0x2772C, c, 800C6288]
       - [0x2778C, asm]
       - [0x27F7C, c, 800CB25C]
