@@ -80,6 +80,8 @@ segments:
       - [0x388A4, c, 800D701C]
       - [0x3890C, c, 800D7080]
       - [0x38954, asm]
+      - [0x39CC8, c, 800D8F40]
+      - [0x39D4C, asm]
       - [0x3AB10, c, 800D95F4]
       - [0x3AB9C, c, 800DB624]
       - [0x3ABD4, asm]
