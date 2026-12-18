@@ -71,6 +71,8 @@ segments:
       - [0x34CC, asm, main_text]
       - [0x4EF8, c, main/800165A0]
       - [0x4F54, asm]
+      - [0x6068, c, main/80016A44]
+      - [0x60C4, asm]
       - [0x6638, c, main/80017054]
       - [0x6648, asm]
       - [0x6680, c, main/8001709C]
