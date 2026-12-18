@@ -46,5 +46,6 @@ segments:
     subsegments:
       - [0x0, rodata, vs_rodata]
       - [0xF80, asm, vs_text]
+      - [0x26FDC, c, 800C46F4]
       - [0x27034, data, vs_data]
   - [0x5E31C]
