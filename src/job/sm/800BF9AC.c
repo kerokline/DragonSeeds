@@ -1,0 +1,41 @@
+#include "common.h"
+
+/* Functions in the US exe that are not named yet. */
+void func_8001B834(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+                   s32 arg6, s32 arg7, s32 arg8);
+void func_8001B490(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
+
+/* US 0x800BF9AC */
+void func_800BF9AC(u16 *arg0, s16 arg1, s16 arg2) {
+    s32 i;
+    s32 c;
+    s32 x = 0;
+    s32 y = 0;
+    s32 done = 0;
+
+    i = 0;
+    do {
+        c = arg0[i] >> 12;
+        switch (c) {
+        case 1:
+        case 7:
+            done = 1;
+            break;
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            x = 0;
+            y += 16;
+            break;
+        default:
+            c = arg0[i] & 0xFFF;
+            func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+            func_8001B490(c, arg1 + x, arg2 + y, 3);
+            x += 8;
+            break;
+        }
+        i++;
+    } while (!done && i < 200);
+}

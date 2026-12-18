@@ -16,10 +16,10 @@ SHA-1 (section 4).
 | Not the compiler | GCC 2.6.3, 2.7.2 (they never split addresses); 2.91.66 and 2.95.2 (further from retail) | measured |
 | Optimization | **`-O3`** (`-O2 -finline-functions`). A file with one function compiles the same at `-O2` and `-O3`, so the sample did not decide it. The file layout decides it: in US `0x80014BAC`/`0x80013B54` and `0x80014FE8`/`0x80014E6C`, the rodata order is not the text order. GCC 2.8.1 `-O2` cannot make this, and `-O3` makes it (it writes small functions at the end of the file). `-O1` was further from retail | measured (round 1, `bounds` unit); the `Makefile` still uses `-O2`, which is correct for one-function files |
 | Small data | `-G0`: no `$gp`-based access in game code, and `gp=0` in both exe headers | measured |
-| Assembler | ASPSX, version 2.56 or later. 2.56 to 2.86 gave the same results; 2.21 and 2.34 were worse | measured, version open |
+| Assembler | ASPSX, version 2.56 or later, for the game code. The US LZSS file needs 2.34 (section 6). 2.56 to 2.86 gave the same results; 2.21 and 2.34 were worse | measured, version open |
 | Division | No divide-by-zero traps. **Do not** pass `--expand-div` to `maspsx` | measured |
 | `char` sign | Not decided: `-funsigned-char` made no difference in the sample. No round-1 match (154 functions) used a plain `char` | open |
-| Delay slots | Filled, except in one block of US `JOB/DM.X` (`0x800A8C74`-`0x800A91DC`, SDK-like sound DMA code). There, `jal` and `jr ra` slots hold `nop` and branch slots are filled. `0x800A8CFC` matches only with `-fno-delayed-branch` | measured, one function |
+| Delay slots | Filled, except in some files that were built with other settings (section 6) | measured, US round 2 |
 
 The build line. The first byte-identical function confirmed it (section 4):
 
@@ -242,6 +242,41 @@ Two JP functions match only with GCC 2.8.1: JP `JOB/DM.X` `0x800A6C7C` and
 JP `JOB/VS.X` `0x800BB360` (US `0x800A8B1C` and `0x800C4478`). Their code
 is the same on both discs. `GCC281_FILES` in the `Makefile` builds them
 with GCC 2.8.1.
+
+## 6. Files built with other settings (US)
+
+Status: **measured** 2026-12-18, US disc, US round 2. Each row is proved
+by functions that rebuild to the retail SHA-1.
+
+Most US game code uses the build line above. Some files do not. The
+`Makefile` gives each of these files its own compiler or flags, with a
+list of file names for each setting.
+
+| Range (US) | What it is | Settings | Matched with them | `Makefile` list |
+|---|---|---|---|---|
+| `JOB/DM.X` `0x800A8C80`-`0x800A8DDC` | MDEC decode code | Cygnus `cygnus-2.7.2-970404`, default flags | `0x800A8C80`, `0x800A8CFC`, `0x800A8D1C`, `0x800A8D58`, `0x800A8D94`, `0x800A8DB8` | `CDK_FILES` |
+| `JOB/DM.X` `0x800A8B50`-`0x800A8FE8` | The same block | GCC 2.8.1 with `-mno-split-addresses` | `0x800A8B50`, `0x800A8BDC`, `0x800A8ECC`, `0x800A8F5C` | `NOSPLIT_FILES` |
+| Exe `0x80016AE0`-`0x80017104` | The LZSS file | GCC 2.8.1 with `-mno-split-addresses`, ASPSX 2.34 | `0x80017064`, `0x80017088`, `0x800170AC`, `0x800170BC` | `ASPSX234_FILES` |
+
+`-mno-split-addresses` makes GCC 2.8.1 write a `lui` for each global
+access, in the register of the load: `lui v1; lw v1, %lo(sym)(v1)`. The
+Cygnus compiler rejects this flag.
+
+Not solved:
+
+- `JOB/DM.X` `0x800A8DDC`, `0x800A8FE8` and `0x800A907C` (US). Retail
+  moves the instruction before a `j` or `jal` into its delay slot, for
+  example `lui a0; jal; addiu a0`. Our guess is that ASPSX filled these
+  slots in reorder mode. maspsx does not do this.
+- `JOB/DM.X` `0x800A91AC` and `0x800A91DC` (US) use `addi` forms that GCC
+  does not write. They are probably hand-written asm.
+- Exe `0x80016AE0` (US) has 2 differences with the LZSS settings, both in
+  its epilogue.
+
+Why these files differ is a guess: they were compiled once, earlier, and
+linked in again without a rebuild. The JP disc has the same kind of mix
+(section 5). We do not know yet whether the JP twins of these files use
+the same settings. The JP pass of US round 2 will check this.
 
 ## Open
 
