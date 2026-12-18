@@ -25,9 +25,11 @@ ifeq ($(VERSION),us)
   # nop in its jal and jr ra delay slots (docs/toolchain.md).
   CDK_FILES := $(addprefix src/job/dm/,800A8C80.c 800A8CFC.c 800A8D1C.c \
                800A8D58.c 800A8D94.c 800A8DB8.c)
-  # In the same block, these US functions load each global with its own
-  # lui, in the load register: -mno-split-addresses (docs/toolchain.md).
-  NOSPLIT_FILES := $(addprefix src/job/dm/,800A8ECC.c 800A8F5C.c)
+  # These US functions of JOB/DM.X (0x800A8B50-0x800A8FE8) do a lui for each
+  # global, in the register that the load or la writes. GCC 2.8.1 does this
+  # with -mno-split-addresses.
+  NOSPLIT_FILES := $(addprefix src/job/dm/,800A8B50.c 800A8BDC.c 800A8ECC.c \
+                   800A8F5C.c)
 else ifeq ($(VERSION),jp)
   EXE      := SLPS_015.14
   BASENAME := slps_015.14
