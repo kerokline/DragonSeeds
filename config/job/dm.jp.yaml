@@ -1,0 +1,54 @@
+# splat config for the JP overlay JOB/DM.X (docs/overlays.md).
+# The overlay is a raw image with no header. It loads at 0x8009BB38 (JP
+# disc), the main exe's end of BSS: the JP start-up code at 0x8002A4C0
+# zeroes BSS up to that address. The .text and .data edges are the first
+# function and the end of the last `jr ra` delay slot. They were found by
+# hand, as for the US overlays (docs/overlays.md, "Split"), and the build
+# confirms them with the SHA-1 below. There are no C segments yet.
+name: DM.X
+sha1: dd86aba2709ca69fcc716a04debc687edd1bd61e
+options:
+  basename: job_dm
+  target_path: build/jp/JOB/DM.X
+  elf_path: build/jp/job_dm.elf
+  base_path: ../..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/jp/job/dm
+  src_path: src/job/dm
+  build_path: build/jp
+  asset_path: assets/jp/job/dm
+  create_asm_dependencies: True
+
+  ld_script_path: build/jp/job_dm.ld
+  ld_dependencies: True
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+  find_file_boundaries: False
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  section_order: [".rodata", ".text", ".data", ".bss"]
+
+  symbol_addrs_path:
+    - config/symbol_addrs.jp.txt
+  undefined_funcs_auto_path: build/jp/job_dm_undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/jp/job_dm_undefined_syms_auto.txt
+
+  subalign: 2
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+segments:
+  - name: dm
+    type: code
+    start: 0x0
+    vram: 0x8009BB38
+    subsegments:
+      - [0x0, rodata, dm_rodata]
+      - [0x8AC, asm, dm_text]
+      - [0xBB68, data, dm_data]
+  - [0x23554]
