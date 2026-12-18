@@ -9,12 +9,12 @@ Last updated: 2026-12-18.
 |---|---|
 | Repo | Docs, `tools/`, a `Makefile` (WSL or Linux), CI (DCO and game-data checks). `tools/check-game-data.sh` also rejects splat output and runs as a pre-commit hook (`.githooks/`). |
 | Layout | US-first source layout. JP will be a region map (PLAN section 2). |
-| Wiki | Jekyll site on the `wiki` branch, published by GitHub Pages. |
+| Wiki | Jekyll site on the `wiki` branch, published by GitHub Pages. Its Status page shows the output of `tools/progress.py`. |
 | Discs | US and JP dumps identified and compared ([`discs.md`](discs.md)). |
 | Overlays | All seven `JOB/*.X` are code overlays at one base for each disc ([`overlays.md`](overlays.md)). |
 | Toolchain | GCC 2.8.1, `-O2 -G0`, maspsx as ASPSX 2.56, no division traps. SDK PsyQ 4.3 (US) and 4.2 (JP). Confirmed by a byte-identical function ([`toolchain.md`](toolchain.md)). |
 | Pins | Every tool is pinned with a SHA-256 in `tools/setup.sh` and `tools/requirements.txt`. A clean `sh tools/setup.sh && make` in WSL prints `OK`. |
 | Split | `config/slus_007.34.yaml` splits the US exe into rodata, text, data and BSS. `make` rebuilds `SLUS_007.34` to its retail SHA-1. The overlays are not split. |
-| Matching | US exe: 1 function (`0x8001A938`). Overlays: 0. |
+| Matching | US exe: 1 of 146 game functions (`0x8001A938`), 0 of 938 SDK functions (`tools/progress.py`). Overlays: 0. |
 | Native build | Not started. |
 | Launcher | Not started. |
