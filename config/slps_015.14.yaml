@@ -1,0 +1,65 @@
+# splat config for the JP boot exe, SLPS_015.14 (docs/discs.md).
+# `make` does not use this file yet. It is for a read-only split, to compare
+# the JP exe with the US exe (docs/discs.md, "How close are they?").
+# Paths are from the repo root. Run: python -m splat split config/slps_015.14.yaml
+# splat writes asm/jp/ and build/jp/. Both are ignored: they are game data.
+# The JP SDK is PsyQ 4.2 (docs/toolchain.md). The code-to-data edges below
+# were found by hand, as for the US exe (docs/overlays.md, "Split"):
+# - text starts at the first function, 0x80012CCC (JP disc);
+# - text ends at 0x8004FD88, after the last `jr ra`. A table of 8 function
+#   pointers follows, then data, as on the US disc.
+# There is no BSS segment: the JP file stores no BSS. Its start-up code
+# zeroes the range (docs/overlays.md, "A correction to the exe size").
+name: SLPS_015.14
+sha1: e04ef5f1b35bb87cfa2393b4f84cd3c8852bc3f6
+options:
+  basename: slps_015.14
+  target_path: build/jp/SLPS_015.14
+  elf_path: build/jp/slps_015.14.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/jp
+  src_path: src
+  build_path: build/jp
+  asset_path: assets/jp
+  create_asm_dependencies: True
+
+  ld_script_path: build/jp/slps_015.14.ld
+  ld_dependencies: True
+  # The exe has no padding between sections (as on the US disc).
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+
+  find_file_boundaries: False
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+
+  undefined_funcs_auto_path: build/jp/undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/jp/undefined_syms_auto.txt
+
+  subalign: 2
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+segments:
+  - name: header
+    type: header
+    start: 0x0
+
+  - name: main
+    type: code
+    start: 0x800
+    vram: 0x80010000
+    subsegments:
+      - [0x800, rodata, main_rodata]
+      - [0x34CC, asm, main_text]
+      - [0x40588, data, main_data]
+  - [0x51000]
