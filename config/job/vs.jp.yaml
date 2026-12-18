@@ -82,6 +82,8 @@ segments:
       - [0x1F8B8, asm]
       - [0x2261C, c, 800BFDC8]
       - [0x22710, asm]
+      - [0x22844, c, 800BFFF4]
+      - [0x22A98, asm]
       - [0x26744, c, 800C3D28]
       - [0x267DC, c, 800C3DC0]
       - [0x26874, asm]
