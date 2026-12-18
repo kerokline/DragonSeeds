@@ -51,6 +51,8 @@ segments:
       - [0x0, rodata, sm_rodata]
       - [0x3088, c, 8009FDD4]
       - [0x316C, asm]
+      - [0x10684, c, 800BFDD4]
+      - [0x1074C, asm]
       - [0x1E42C, c, 800BFD34]
       - [0x1E434, c, 800BF980]
       - [0x1E460, asm]
