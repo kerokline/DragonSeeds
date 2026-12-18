@@ -7,6 +7,7 @@
 | [`PLAN.md`](PLAN.md) | What we intend, and why. |
 | [`discs.md`](discs.md) | The retail discs: hashes, layout, US/JP differences. |
 | [`overlays.md`](overlays.md) | The seven `JOB/*.X` code overlays: load base, loader, layout. |
+| [`toolchain.md`](toolchain.md) | The compiler, flags and SDK that built the game, and how that was measured. |
 | `<topic>.md` | A finding: one subject for each file, lowercase with hyphens (`overlay-loader.md`). |
 
 The `wiki` branch (published at <https://kerokline.github.io/DragonSeeds/>)
