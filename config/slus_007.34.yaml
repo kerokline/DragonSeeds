@@ -107,7 +107,7 @@ segments:
       - [0xC448, asm]
       - [0xC4BC, c, main/8001BCBC]
       - [0xC4E0, c, main/8001BCE0]
-      - [0xC538, asm]
+      - [0xC538, c, main/8001BD38]
       - [0xC5A4, c, main/8001BDA4]
       - [0xC5C8, c, main/8001BDC8]
       - [0xC62C, c, main/8001BE2C]
