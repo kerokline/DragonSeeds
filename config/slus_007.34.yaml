@@ -112,7 +112,7 @@ segments:
       - [0xC5C8, c, main/8001BDC8]
       - [0xC62C, c, main/8001BE2C]
       - [0xC690, c, main/8001BE90]
-      - [0xC6F4, asm]
+      - [0xC6F4, c, main/8001BEF4]
       - [0xC758, c, main/8001BF58]
       - [0xC77C, asm]
       - [0x420C0, data, main_data]
