@@ -83,6 +83,8 @@ segments:
       - [0x3DF0C, c, 800DB624]
       - [0x3DF44, c, 800DB65C]
       - [0x3DFDC, asm, sm_text_3DFDC]
+      - [0x3F74C, c, 800DCE64]
+      - [0x3F7FC, asm, sm_text_3F7FC]
       - [0x3FE34, c, 800DD54C]
       - [0x3FE7C, c, 800DD594]
       - [0x3FEFC, c, 800DD614]
