@@ -18,11 +18,18 @@ ifeq ($(VERSION),us)
   BASENAME := slus_007.34
   DISC     ?= inputs/discs/Dragon Seeds (USA).cue
   VERSION_DEFINE := -DVERSION_US
+  # GCC 2.8.1 built the US game code (docs/toolchain.md).
+  CC1 ?= $(TOOLS)/gcc-2.8.1/cc1
 else ifeq ($(VERSION),jp)
   EXE      := SLPS_015.14
   BASENAME := slps_015.14
   DISC     ?= inputs/discs/Dragon Seeds - Saishuu Shinka Keitai (Japan).cue
   VERSION_DEFINE := -DVERSION_JP
+  # Cygnus GCC cygnus-2.7.2-970404 built the JP game code (docs/toolchain.md).
+  CC1 ?= $(TOOLS)/gcc-2.7.2-cdk/cc1
+  # These JP functions match only with GCC 2.8.1. Their code is the same on
+  # both discs (docs/toolchain.md, "JP compiler").
+  GCC281_FILES := src/job/dm/800A8B1C.c src/job/vs/800C4478.c
 else
   $(error VERSION=$(VERSION) is not supported yet)
 endif
@@ -38,7 +45,6 @@ BASEROM   := $(BUILD)/baserom/$(EXE)
 # Pinned tools (tools/setup.sh). Override one on the command line only to
 # test a tool change. A tool change is a commit of its own.
 CROSS   ?= $(TOOLS)/binutils/bin/mipsel-none-elf-
-CC1     ?= $(TOOLS)/gcc-2.8.1/cc1
 PYTHON  ?= $(TOOLS)/venv/bin/python
 MASPSX  ?= $(PYTHON) $(TOOLS)/maspsx/maspsx.py
 HOSTPY  ?= python3
@@ -98,6 +104,9 @@ $(BUILD)/src/%.o: src/%.c $(SPLIT_STAMP) $(JOB_STAMPS)
 	$(CPP) $(CPPFLAGS) $< | $(CC1) $(CC1FLAGS) -o $(BUILD)/src/$*.s0
 	$(MASPSX) $(MASPSXFLAGS) < $(BUILD)/src/$*.s0 > $(BUILD)/src/$*.s
 	$(AS) $(ASFLAGS) -o $@ $(BUILD)/src/$*.s
+
+# A file that a different compiler built gets that compiler.
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC281_FILES)): CC1 := $(TOOLS)/gcc-2.8.1/cc1
 
 $(BUILD)/asm/%.o: asm/%.s $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)
