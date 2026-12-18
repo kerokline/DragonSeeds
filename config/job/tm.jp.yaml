@@ -58,6 +58,7 @@ segments:
       - [0x5DD4, asm]
       - [0x72E4, c, 800A4B60]
       - [0x7620, c, 800A4E98]
-      - [0x79C4, asm]
+      - [0x79C4, c, 800A524C]
+      - [0x7D1C, asm]
       - [0x8790, data, tm_data]
   - [0xA680]
