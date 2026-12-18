@@ -70,6 +70,7 @@ segments:
       - [0xAEA8, c, main/8001A6A8]
       - [0xAEB4, c, main/8001A6B4]
       - [0xAEDC, asm]
+      - [0xAF60, c, main/8001A760]
       - [0xAF98, c, main/8001A798]
       - [0xAFB8, asm]
       - [0xB138, c, main/8001A938]
