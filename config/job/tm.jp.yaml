@@ -50,6 +50,8 @@ segments:
     subsegments:
       - [0x0, rodata, tm_rodata]
       - [0x294, asm, tm_text]
+      - [0xB08, c, 800A6118]
+      - [0xB30, asm]
       - [0x3654, c, 800A6154]
       - [0x3674, asm]
       - [0x8790, data, tm_data]
