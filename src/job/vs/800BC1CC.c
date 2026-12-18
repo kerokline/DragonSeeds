@@ -14,7 +14,11 @@ extern s32 D_800EDC00;
 
 /* US 0x800BC1CC */
 void func_800BC1CC(void) {
+#ifdef VERSION_JP
+    if (*(D_800EDB38 + D_800EE5B0) == -1 || (D_800EDC00 & D_800C7968[D_800EE5B0])) {
+#else
     if (D_800EDB38[D_800EE5B0] == -1 || (D_800EDC00 & D_800C7968[D_800EE5B0])) {
+#endif
         D_800EEDF8[D_800EE5B0].unk14 += 10;
     }
 }
