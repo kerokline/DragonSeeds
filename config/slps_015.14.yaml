@@ -114,7 +114,7 @@ segments:
       - [0xB1CC, c, main/8001BBF0]
       - [0xB228, asm]
       - [0xB2A0, c, main/8001BBC0]
-      - [0xB2D0, asm]
+      - [0xB2D0, c, main/8001BE90]
       - [0xB334, c, main/8001BCE0]
       - [0xB390, c, main/8001BD38]
       - [0xB400, c, main/8001BCBC]
