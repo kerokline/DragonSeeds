@@ -1,0 +1,58 @@
+#include "common.h"
+
+typedef struct {
+    u8 val0, val1, val2, val3;
+} CdlATV;
+
+typedef struct {
+    u8 minute, second, sector, track;
+} CdlLOC;
+
+void func_8001A938(void);
+void func_8001B2E8(void);
+s32 func_80031460(s32 com, u8 *param, void (*cb)(void), s32 arg3);
+s32 func_800316A4(s32 arg0, CdlLOC *loc, s32 arg2, s32 arg3, s32 arg4);
+s32 func_800330D0(CdlATV *vol);
+CdlLOC *func_80033150(s32 i, CdlLOC *p);
+extern u32 D_800884DC;
+extern u8 D_8008A718[];
+extern u32 D_8008A774;
+extern s32 D_80091DEC;
+extern s32 D_80091DF0;
+extern s32 D_80092060;
+extern s32 D_800922E0;
+extern s32 D_800937C0;
+extern CdlATV D_800937C4;
+
+/* US 0x80018E8C */
+s32 func_80018E8C(void) {
+    CdlLOC loc;
+
+    if (D_800937C0 == 0 && (D_8008A774 & 0x1F) == 0) {
+        if (D_80092060 > D_80091DF0 || D_80092060 < D_800922E0 - 300) {
+            if (D_80091DEC != 0) {
+                D_800937C4.val0 = 0;
+                D_800937C4.val1 = 0;
+                D_800937C4.val2 = 0;
+                D_800937C4.val3 = 0;
+                func_800330D0(&D_800937C4);
+                D_80092060 = D_800922E0;
+                func_80033150(D_800922E0, &loc);
+                D_800937C4.val0 = D_8008A718[1] * 90 / 127;
+                D_800937C4.val1 = 0;
+                D_800937C4.val2 = D_8008A718[1] * 90 / 127;
+                D_800937C4.val3 = 0;
+                func_800330D0(&D_800937C4);
+                func_800316A4(200, &loc, 0x1B, 0, -1);
+            } else {
+                func_8001A938();
+                D_800937C0 = 1;
+                D_800884DC &= 2;
+            }
+        } else if (func_80031460(0x11, 0, func_8001B2E8, 0) == 0) {
+            func_8001A938();
+            D_800937C0 = 1;
+        }
+    }
+    return D_800937C0;
+}
