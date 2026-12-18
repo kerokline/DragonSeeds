@@ -65,6 +65,8 @@ segments:
       - [0xAEB4, asm]
       - [0xB138, c, main/8001A938]
       - [0xB1A0, asm, main_text_1]
+      - [0xB4AC, c, main/8001ACAC]
+      - [0xB4C4, asm]
       - [0x420C0, data, main_data]
       - { start: 0x4B430, type: bss, vram: 0x8005AC30, name: main_bss }
   - [0x8E000]
