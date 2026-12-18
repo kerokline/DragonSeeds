@@ -3,3 +3,5 @@
 // and its JOB/*.X). The name is the US address, the value is the JP address.
 func_80017054 = 0x80015E38;
 D_8008AA99 = 0x80092161;
+func_8001709C = 0x80015E80;
+D_8008AA98 = 0x80092160;
