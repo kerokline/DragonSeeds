@@ -94,7 +94,7 @@ segments:
       - [0xAB5C, c, 800A8274]
       - [0xABC8, c, 800A82E0]
       - [0xAC18, c, 800A8330]
-      - [0xAD50, asm, dm_text_AD50]
+      - [0xAD50, c, 800A8468]
       - [0xAE7C, c, 800A8594]
       - [0xAFA0, c, 800A86B8]
       - [0xB02C, c, 800A8744]
