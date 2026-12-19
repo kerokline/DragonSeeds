@@ -29,6 +29,13 @@ typedef struct {
 void func_80051714(SVECTOR *rot, GsCOORDINATE2 *c);
 
 extern u8 D_8009D650[2];
+#ifdef VERSION_JP
+/* JP keeps the second mode byte apart from the first. */
+extern u8 D_80060200_jp;
+#define MODE_Y D_80060200_jp
+#else
+#define MODE_Y D_8009D650[1]
+#endif
 extern GsRVIEW2 D_8009D658;
 extern s16 D_8009D678[3];
 extern GsCOORDINATE2 D_8009D680;
@@ -39,7 +46,10 @@ extern s16 D_8009D710[3];
 
 /* US 0x800512F0 */
 s32 func_800512F0(s32 hold) {
-    if (hold == 0) {
+#ifndef VERSION_JP /* JP does not test hold. */
+    if (hold == 0)
+#endif
+    {
         D_8009D6D0.vx += 0x38;
         D_8009D6D0.vz += 0x71;
         if (D_8009D6D8 != 0) {
@@ -57,7 +67,7 @@ s32 func_800512F0(s32 hold) {
                 }
                 break;
             }
-            switch (D_8009D650[1]) {
+            switch (MODE_Y) {
             case 0:
                 D_8009D658.vry -= D_8009D678[1];
                 if (D_8009D658.vry < D_8009D708[1]) {
