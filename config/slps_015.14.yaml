@@ -150,7 +150,7 @@ segments:
       - [0x93B8, c, main/80019540]
       - [0x9628, c, main/8001AE4C]
       - [0x9730, c, main/8001AF50]
-      - [0x9778, asm]
+      - [0x9778, c, main/800197AC]
       - [0x9860, c, main/80019890]
       - [0x9980, c, main/8001AF98]
       - [0x99D8, c, main/8001AFEC]
