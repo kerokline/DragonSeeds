@@ -50,10 +50,13 @@ segments:
     vram: 0x8009BB38
     subsegments:
       - [0x0, rodata, dm_rodata]
+      - [0x3C8, .rodata, 8009E3A4]
+      - [0x3E8, rodata, dm_rodata_3E8]
       - [0x8AC, c, 8009DD84]
       - [0xA7C, c, 800A8A74]
       - [0xA84, c, 8009DF50]
-      - [0xEDC, asm]
+      - [0xEDC, c, 8009E3A4]
+      - [0x14BC, asm]
       - [0x1D8C, c, 8009F30C]
       - [0x20C8, asm]
       - [0x3EDC, c, 800A713C]
