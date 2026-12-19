@@ -147,7 +147,7 @@ segments:
       - [0x90A0, c, main/8001AD7C]
       - [0x9174, c, main/800193DC]
       - [0x92DC, c, main/8001B324]
-      - [0x93B8, asm]
+      - [0x93B8, c, main/80019540]
       - [0x9628, c, main/8001AE4C]
       - [0x9730, c, main/8001AF50]
       - [0x9778, asm]
