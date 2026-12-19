@@ -76,10 +76,10 @@ else ifeq ($(VERSION),jp)
   # The JP twin of 80051090.c (JP 0x8004F818) has the same expanded div
   # checks as on US.
   EXPANDDIV_FILES := src/main/80051090.c
-  # The JP twins of the US REORDER_FILES (JP 0x800A6F3C, 0x800A7148) match
-  # with the same settings as on US: -fpic, GNU as in reorder mode, and
-  # include/reorder.inc.
-  REORDER_FILES := $(addprefix src/job/dm/,800A8DDC.c 800A8FE8.c)
+  # The JP twins of the US REORDER_FILES (JP 0x800A6F3C, 0x800A7148,
+  # 0x800A71DC) match with the same settings as on US: -fpic, GNU as in
+  # reorder mode, and include/reorder.inc.
+  REORDER_FILES := $(addprefix src/job/dm/,800A8DDC.c 800A8FE8.c 800A907C.c)
 else
   $(error VERSION=$(VERSION) is not supported yet)
 endif
