@@ -18,12 +18,20 @@ void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
 s16 func_800D701C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0xAA6];
+#else
     /* 0x000 */ u8 unk0[0xBC6];
+#endif
     /* 0xBC6 */ s16 unkBC6[10];
 } Unk84350;
 
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x00 */ u8 unk0[0x2];
+#else
     /* 0x00 */ u8 unk0[0x32];
+#endif
     /* 0x32 */ s16 unk32;
 } Unk32;
 
@@ -47,7 +55,11 @@ typedef struct {
     u8 v[8];
 } Off8;
 typedef struct {
+#ifdef VERSION_JP
+    s16 (*v[8])[8];
+#else
     s16 (*v[8])[10];
+#endif
 } Tbl8;
 extern const Off8 D_8009FB50;
 extern const Tbl8 D_8009FB58;
@@ -89,12 +101,26 @@ extern s32 D_8010DAAC;
 extern s32 D_8010DAB4;
 extern void *D_8010DAF0;
 
+/* JP compares 6 numbers where US compares 10. */
+#ifdef VERSION_JP
+#define CODE_LEN 6
+#else
+#define CODE_LEN 10
+#endif
+
 /* US 0x800CE924 */
 void func_800CE924(void) {
+#ifdef VERSION_JP
+    s16 n = 0;
+    Off8 off = D_8009FB50;
+    Tbl8 tbl = D_8009FB58;
+    Unk24 spr;
+#else
     Off8 off = D_8009FB50;
     Tbl8 tbl = D_8009FB58;
     Unk24 spr;
     s16 n = 0;
+#endif
     s32 ok = 0;
     s16 i;
     s16 j;
@@ -126,7 +152,11 @@ void func_800CE924(void) {
             }
         } else if (D_8010D128[7] != 0) {
         check:
+#ifdef VERSION_JP
+            if (D_8010D3CC == 2) {
+#else
             if (D_8010D3CC == 2 || (D_8010D144 != 0 && D_8010D3CC == 4)) {
+#endif
                 func_800D6E60();
             }
         }
@@ -145,11 +175,19 @@ void func_800CE924(void) {
     }
     func_800D3F18();
     if (D_8010D398 != 0) {
+#ifdef VERSION_JP
+        for (i = 0; i < 5; i++) {
+            func_800D6FCC(&spr, 0, 0x1C, 0xE0, 0x80, 0x380, 0x1E4);
+            spr.unkA = 0x10;
+            spr.unk8 = 0x10;
+            spr.unk4 = i * 14 - 0x6C;
+#else
         for (i = 0; i < 10; i++) {
             func_800D6FCC(&spr, 0, 0x1C, 0xE0, 0x80, 0x380, 0x1E4);
             spr.unk8 = 7;
             spr.unkA = 0x10;
             spr.unk4 = i * 8 - 0x7B;
+#endif
             spr.unk6 = 0x12;
             func_80035610(&spr, D_8008A7B0[D_800972FC], 0);
         }
@@ -176,7 +214,7 @@ void func_800CE924(void) {
         D_8010D398 = r;
         if (r != 0) {
             D_80106378.unk32 = 0;
-            for (i = 0; i < 10; i++) {
+            for (i = 0; i < CODE_LEN; i++) {
                 D_80084350.unkBC6[i] = D_8010D1C0[i];
                 if (D_8010D1C0[i] != 0) {
                     D_80106410.unk32 = D_8010D1C0[i];
@@ -195,7 +233,7 @@ void func_800CE924(void) {
                     if (D_8010D1C0[0] != tbl.v[j][i][0]) {
                         continue;
                     }
-                    for (n = 1; n < 10; n++) {
+                    for (n = 1; n < CODE_LEN; n++) {
                         if (D_8010D1C0[n] != tbl.v[j][i][n]) {
                             goto next;
                         }
@@ -260,6 +298,72 @@ void func_800CE924(void) {
         D_8010DAB4 = 0x80000004;
         return;
     }
+#ifdef VERSION_JP
+    /* JP has no close-button branch. OK and back both take the steps that
+     * US gives to the close button. */
+    if (D_8008A938 & SM_PAD_OK) {
+        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+            if (D_8010D3CC == 0) {
+                D_8010DAF0 = D_8009FAB8;
+                D_80100CDD = 0;
+                D_8010D3CC = 1;
+            } else if (D_8010D3CC == 2) {
+                func_8001A6DC(3);
+                D_8010DAF0 = D_80106604;
+                D_80100CDD = 0;
+                D_8010D3CC = 3;
+            } else if (ok && D_8010D3CC == 3) {
+                if (D_80100BD8 == 0) {
+                    D_8010DAF0 = D_8010669C;
+                    D_80100CDD = 0;
+                    D_8010D3CC = 4;
+                    for (i = 0; i < 6; i++) {
+                        D_80084350.unkBC6[i] = D_8010D1C0[i];
+                        n += D_8010D1C0[i];
+                    }
+                    D_80100BE4 = n % 6;
+                } else {
+                    func_800BCD6C();
+                    D_8010D398 = 0;
+                    D_80100BD0 = 0;
+                    D_8010DAF0 = D_8009FAB8;
+                    D_80100CDD = 0;
+                    D_8010D3CC = 1;
+                }
+                func_8001A6DC(1);
+                D_80100BD8 = 0;
+                D_80100BD4 = 0;
+                func_800BF980();
+            } else if (D_8010D3CC == 4) {
+                func_80014A68(0x10001, 0x30, 0x60000000, 0);
+            }
+        }
+    } else if (D_8008A938 & SM_PAD_BACK) {
+        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+            if (D_8010D3CC == 0) {
+                D_8010DAF0 = D_8009FAB8;
+                D_80100CDD = 0;
+                D_8010D3CC = 1;
+            } else if (D_8010D3CC == 2) {
+                func_8001A6DC(3);
+                D_8010DAF0 = D_80106604;
+                D_80100CDD = 0;
+                D_8010D3CC = 3;
+            } else if (ok && D_8010D3CC == 3) {
+                func_800BCD6C();
+                D_8010D398 = 0;
+                func_8001A6DC(4);
+                D_8010DAF0 = D_8009FAB8;
+                D_80100CDD = 0;
+                D_8010D3CC = 1;
+                D_80100BD0 = 0;
+                D_80100BD8 = 0;
+                D_80100BD4 = 0;
+            } else if (D_8010D3CC == 4) {
+                func_80014A68(0x10001, 0x30, 0x60000000, 0);
+            }
+        }
+#else
     if (D_8008A938 & 0x40) {
         if (D_8010D140 != 0 && D_80100BD1 != 0 && D_8010D3CC != 0 &&
             D_8010D3CC != 2 && ok && D_8010D3CC == 3) {
@@ -313,6 +417,7 @@ void func_800CE924(void) {
                 func_80014A68(0x10001, 0x30, 0x60000000, 0);
             }
         }
+#endif
     } else if (D_8008A940 & 0x5000) {
         if (ok && D_8010D140 != 0 && D_8010D3CC == 3) {
             func_8001A6DC(0);

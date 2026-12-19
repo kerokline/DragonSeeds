@@ -31,7 +31,11 @@ extern s16 D_8010DB4E;
 
 /* US 0x800D3F18 */
 void func_800D3F18(void) {
+#ifdef VERSION_JP
+    u8 u[6] = {0x00, 0x40, 0x60, 0x20, 0x80, 0xB0};
+#else
     u8 u[6] = {0x00, 0xF0, 0x50, 0x20, 0x80, 0xB0};
+#endif
     s16 i;
     s16 n;
 
@@ -39,11 +43,15 @@ void func_800D3F18(void) {
     D_8010DB48.unkA = 0x10;
     for (i = 0; i < 6; i++) {
         D_8010DB48.unkE = u[i];
+#ifdef VERSION_JP
+        D_8010DB48.unk8 = (i / 4) * 16 + 0x20;
+#else
         if (i < 2) {
             D_8010DB48.unk8 = 0x20 - i * 16;
         } else {
             D_8010DB48.unk8 = 0x30;
         }
+#endif
         D_8010DB48.unk4 = D_8010DAF8.unk4 + (s16)((s16)(i / 3) * 0x38 + 8);
         if (D_8010DAA4 == 4) {
             if ((D_80100BDE == i + 1 || D_8010DAA2[0] == i + 1 || D_8010DAA2[1] == i + 1) &&

@@ -11,7 +11,13 @@ void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
 s16 func_800D7080(s32 arg0, s32 arg1);
 
 typedef struct {
+/* VERSION_JP: the fields from unk224 on are at 0x10 less, and from
+ * unk344 on at 0x20 less. */
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x214];
+#else
     /* 0x000 */ u8 unk0[0x224];
+#endif
     /* 0x224 */ s32 unk224;
     /* 0x228 */ u8 unk228[0x10];
     /* 0x238 */ u8 unk238;
@@ -19,7 +25,11 @@ typedef struct {
     /* 0x320 */ u8 unk320;
     /* 0x321 */ u8 unk321[2];
     /* 0x323 */ u8 unk323;
+#ifdef VERSION_JP
+    /* 0x324 */ u8 unk324[0x10];
+#else
     /* 0x324 */ u8 unk324[0x20];
+#endif
     /* 0x344 */ u8 unk344[6];
     /* 0x34A */ u8 unk34A;
     /* 0x34B */ u8 unk34B;
@@ -29,7 +39,11 @@ typedef struct {
     /* 0x38F */ u8 unk38F;
     /* 0x390 */ u8 unk390[5];
     /* 0x395 */ u8 unk395;
+#ifdef VERSION_JP
+    /* 0x396 */ u8 unk396[0x7A2];
+#else
     /* 0x396 */ u8 unk396[0x8B2];
+#endif
     /* 0xC48 */ u16 unkC48;
 } Unk84350;
 
@@ -50,6 +64,9 @@ extern u8 D_800FDEE0[];
 extern void *D_800FE18C[];
 extern u8 D_80100BD0;
 extern u8 D_80100CDD;
+#ifdef VERSION_JP
+extern s32 D_8010D128[];
+#endif
 extern s32 D_8010D140;
 extern s32 D_8010D144;
 extern u8 D_8010D352;
@@ -81,9 +98,13 @@ void func_800C6A84(void) {
                  (D_80084350.unk224 < 10 && D_80084350.unk38F == 100) ||
                  (D_80084350.unk224 < 30 && D_80084350.unk395 == 78))) {
                 if (D_80084350.unk323 == 0 && D_80084350.unk344 != 0) {
+#ifdef VERSION_JP
+                    D_8010DAF0 = D_800FD8D8[func_800149F4(4)];
+#else
                     n = 4;
                     t = D_800FD8D8;
                     D_8010DAF0 = t[func_800149F4(n)];
+#endif
                 } else {
                     D_8010D356 = 1;
                     D_8010D352 = 0;
@@ -157,14 +178,23 @@ void func_800C6A84(void) {
             D_80092170[6].unk6 = -0x68;
             func_80035E30(&D_80092170[6], D_8008A7D8[D_800972FC], 1);
         }
+#ifdef VERSION_JP
+        /* JP has no test of unk323 and unk344 here. It reads D_8010D140 and
+         * D_8010D144 as D_8010D128[6] and [7], and unk238 as D_80084588. */
+        if ((D_8010D128[6] != 0 &&
+             (D_8010D353 != 0 || D_8010D352 != 0 || D_80084588 != 0 ||
+              D_8010D356 != 0)) ||
+            D_8010D128[7] != 0) {
+#else
         if ((D_8010D140 != 0 &&
              !(D_80084350.unk323 == 0 && D_80084350.unk344 != 0) &&
              (D_8010D353 != 0 || D_8010D352 != 0 || D_80084350.unk238 != 0 ||
               D_8010D356 != 0)) ||
             D_8010D144 != 0) {
+#endif
             func_800D6E60();
         }
-        if ((D_8008A938 & 0x80) && D_8010D140 != 0) {
+        if ((D_8008A938 & SM_PAD_CLOSE) && D_8010D140 != 0) {
             if (D_8010D353 == 0) {
                 D_8010D355 = 0;
                 if ((D_8010D352 == 0 && D_80084588 == 0) ||
