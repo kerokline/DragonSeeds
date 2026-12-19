@@ -397,7 +397,8 @@ Notes for the next try:
 ## Porting to JP
 
 A US match is ported to JP with the same C file. Status: **measured**, JP
-round 1 (2026-12-18), 167 functions.
+round 1 (2026-12-18), 167 functions. Rounds 2 and 3 added rows to the
+table below.
 
 1. Find the JP twin of the US function. Check it by what it calls and what
    it writes. A twin found only by position can be wrong.
@@ -429,6 +430,31 @@ round 1 (2026-12-18), 167 functions.
 | A JP function that is mostly different | The whole JP body under `#ifdef VERSION_JP`, and the US body unchanged under `#else` | `JOB/TM.X` `0x800A58EC`, `JOB/SM.X` `0x800CD150`, `JOB/DM.X` `0x800A32A4` |
 | A JP stack slot for a scalar local whose address the code takes | Declare it as an array of two, before the struct local. Cygnus gives a slot when an array is declared, and to a scalar only when its address is first taken. | Exe `0x80015A44` |
 | splat stops: two names at one address | A round-1 `_jp` alias holds the address. If no C uses the alias, remove it, or rename it to the US name. | Exe `0x80017064`, `JOB/SM.X` `0x800A8198` |
+| The archive load loop (`lui 0x8012` in each pass) | No change. The US C matches with the JP compiler. | `JOB/DM.X` `0x800A55F8`, `JOB/CM.X` `0x8009D7D0`, `JOB/SM.X` `0x8009FEB8` and four more |
+| No test of `D_8005ACA8` | `#ifndef VERSION_JP` around the `if` line only, with the braces kept. Where JP only adds to a frame count, put that statement under `#ifdef VERSION_JP`. | `JOB/CM.X` `0x8009D950`, `JOB/TM.X` `0x8009DB38`, exe `0x80014790` |
+| A scalar global read as base and offset of its neighbor | Read it as the array or struct member | `JOB/DM.X` `0x8009F658` |
+| A loop counter and its pointer giv in swapped saved registers | Give the inner loops a different variable from the outer loop. Check that US still matches. | `JOB/DM.X` `0x800A06CC` |
+| An index add in another order (`base + b*6`, then `+ a`) | A 2D array, `D[b][a]` | `JOB/DM.X` `0x800A06CC` |
+| A `%hi` register used again for a store after an `if`/`else`, where one store after the join gives a new `lui` | Put the store in both branches. Cygnus merges the tails. | `JOB/VS.X` `0x800BE954` |
+| A compare with a register that holds 1 (`bne x, s3`), not `beqz` | Test the stored copy (`A[0] == 1`), not `(a & 1) == 1` | `JOB/VS.X` `0x800BE954` |
+| A branch delay slot filled with a store to a plain field of a struct that has volatile fields | On JP, make the fields plain, and reach the volatile ones through `*(volatile T *)&` | Exe `0x8001A098` |
+| A US parameter replaced by a JP-only global | A macro for the argument with a value for each region, and the global as `D_<JP address>_jp` | Exe `0x80051548`, `0x800514A4` |
+| One element of a US array is a separate JP object | A macro for that element with a value for each region | Exe `0x80051090`, `0x800512F0` |
+| A wider type on JP (`lw`/`sltu` where US has `lbu`/`slt`) | The `extern` under `#ifdef VERSION_JP` with the JP type | Exe `0x80051548`, `0x800517A0` |
+| An extra copy of an argument decides the temp registers | A JP-only `s32 p = arg0;` | `JOB/VM.X` `0x800A16EC` |
+| "jump to a non-instruction-aligned address" after a C rodata of 6 or 10 bytes | A 2-byte `[off, pad]` subsegment before the next rodata split | `JOB/SM.X` `0x800C3144` |
+| A rodata object that two functions read, and one is still asm | No local initializer and no rodata split. Use an `extern` struct and copy it. | `JOB/SM.X` `0x800C8AEC` |
+| "symbol already defined": a JP-only object is at the address of a US name | Map the US name to its real JP address, and give the JP object a `_jp` name | `JOB/SM.X` `0x800A18AC`, `0x800B816C` |
+| `jal` to exe functions with no name in soft-float code | The libgcc names in the overlay's JP map. Confirm each helper by its first words against US. | `JOB/SM.X` `0x800C8AEC` |
+| A new `c` segment in the middle of an `asm` range hides the asm after it | Add an `[end, asm]` segment after the new `c` segment | Exe JP `0x8004F818`, `0x80014C98` |
+| Two lanes map one exe name | Keep one line. A repeated line stops splat. Check also that no JP address has two names: a "JP-only" name can be the twin of a US name that another lane mapped. | `D_80088690` (JP `0x80095D28`), round 3 merge |
+
+Not solved, JP round 3: `JOB/TM.X` `0x800A5B94` (JP `0x800A3D88`). The JP
+body is written. 12 differences are left, all in register choice: retail
+keeps an index in `a0`, and ours puts it in `s2`. The loops that share a
+counter decide the order of `s0`-`s2`. A search of about 1,000 ways to
+share the counters gave 12 at best. The file is in WSL on the owner's
+machine, at `~/ds-r3/jp-tmvm/open/800A5B94.c`.
 
 ## Traps
 

@@ -7,12 +7,14 @@ the result in the doc it belongs to.
    `make` checks all eight US images. CI has no disc, so it checks only
    tools and docs. A disc job needs a runner that holds a disc, such as a
    self-hosted runner. The owner decides where that runner is.
-2. **Port each new US match to JP.** JP round 2 ported every round-2 US
-   match that has a JP twin. Keep it that way: a US match is done when its
-   JP twin builds too, or when it has no JP twin. Use the method in
-   [`matching.md`](matching.md) ("Porting to JP"). Six pairs in the
-   round-1 pairing table were wrong ([`discs.md`](discs.md)). Check each
-   twin by what it calls and what it writes.
+2. **Port each new US match to JP.** JP round 3 ported every round-3 US
+   match that has a JP twin, except one: TM `0x800A5B94` (JP
+   `0x800A3D88`). Its JP body is written, and 12 differences are left, all
+   in register choice ([`matching.md`](matching.md), "Porting to JP"). Keep
+   the rule: a US match is done when its JP twin builds too, or when it
+   has no JP twin. Use the method in [`matching.md`](matching.md). Six
+   pairs in the round-1 pairing table were wrong ([`discs.md`](discs.md)).
+   Check each twin by what it calls and what it writes.
 3. **Match more functions.** Read [`matching.md`](matching.md) first,
    including the round-3 lessons, the open blockers and the near misses
    after round 3. Leads, all US:
