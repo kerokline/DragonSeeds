@@ -195,6 +195,8 @@ segments:
       - [0xB4AC, asm]
       - [0xCBC0, c, main/8001E1E8]
       - [0xCCB8, asm]
+      - [0x3FD98, c, main/800514A4]
+      - [0x3FE44, asm]
       - [0x40018, c, main/80051090]
       - [0x4027C, c, main/800512F0]
       - [0x4042C, asm]
