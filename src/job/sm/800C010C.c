@@ -263,7 +263,12 @@ void func_800C010C(void) {
         for (i = 0; i < 3; i++) {
             for (j = 1; j < D_8010D2D0[i] + 1; j++) {
                 if (i == 2) {
+#ifdef VERSION_JP
+                    /* JP indexes the row with i, not with the constant 2. */
+                    D_8008A728[k] = D_800F8768[i][j] + 18;
+#else
                     D_8008A728[k] = D_800F8768[2][j] + 18;
+#endif
                 } else {
                     D_8008A728[k] = D_800F8768[i][j] + i * 8;
                 }
