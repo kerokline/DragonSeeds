@@ -132,7 +132,7 @@ segments:
       - [0x9860, c, main/80019060]
       - [0x9930, asm]
       - [0x9BDC, c, main/800193DC]
-      - [0x9D40, asm]
+      - [0x9D40, c, main/80019540]
       - [0x9FAC, c, main/800197AC]
       - [0xA090, c, main/80019890]
       - [0xA1AC, asm]
