@@ -209,7 +209,7 @@ segments:
       - [0xC758, c, main/8001BF58]
       - [0xC77C, c, main/8001BF7C]
       - [0xCA5C, c, main/8001C25C]
-      - [0xCE54, asm]
+      - [0xCE54, c, main/8001C654]
       - [0xD154, c, main/8001C954]
       - [0xD980, c, main/8001D180]
       - [0xDC54, c, main/8001D454]
