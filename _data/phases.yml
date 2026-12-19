@@ -1,23 +1,23 @@
 # The project phases (docs/PLAN.md, section 3, on main) and their state.
 # docs/STATUS.md on main is the authoritative state. Update this file when
 # STATUS.md changes. state: done, active or not started.
-updated: 2026-12-18
+updated: 2026-12-19
 phases:
   - name: "0. Disc inventory"
     state: done
     note: Both discs are listed and compared. All seven JOB files are code overlays.
   - name: "1. Toolchain"
     state: done
-    note: "US: GCC 2.8.1, -O2 -G0 (the game used -O3), ASPSX 2.56. JP: Cygnus GCC 2.7.2-970404, the same flags. Matched functions confirm both. Every tool is pinned."
+    note: "US: GCC 2.8.1, -O2 -G0 (the game used -O3), ASPSX 2.56. JP: Cygnus GCC 2.7.2-970404, the same flags. Matched functions confirm both. Some files use other settings, for example GCC 2.7.2 for the LZSS decompressor. Every tool is pinned."
   - name: "2. Split"
     state: active
     note: Both exes and all fourteen overlays rebuild to their retail SHA-1. The US exe game code is split into 8 source files. One part and the SDK are not split into files yet.
   - name: "3. Matching"
     state: active
-    note: 170 of 545 US game functions are matched. The work goes on in rounds of parallel units.
+    note: 426 of 545 US game functions are matched after three rounds. The work goes on in rounds of parallel units.
   - name: "4. Japanese disc"
     state: active
-    note: "The Japanese disc builds from the same C. Every US match that has a Japanese twin matches. 19 of 167 files need a VERSION_JP conditional."
+    note: "The Japanese disc builds from the same C. 418 Japanese functions match. One US match is not ported yet, and 4 have no Japanese twin. 131 of 426 files need a VERSION_JP conditional."
   - name: "5. Native build"
     state: not started
     note: The same C, built as a 64-bit program for Windows first.

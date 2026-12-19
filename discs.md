@@ -6,7 +6,7 @@ nav_order: 3
 # The retail discs
 
 *Summary of [`docs/discs.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/discs.md),
-measured 2026-12-18. That file has the method and the full numbers.*
+measured 2026-12-18 and 2026-12-19. That file has the method and the full numbers.*
 
 | | North America | Japan |
 |---|---|---|
@@ -32,6 +32,26 @@ different dump or revision, and the project's numbers may not apply to it.
 - The seven `JOB/*.X` files are code overlays. See
   [The JOB overlays](overlays.html).
 
-The working assumption is that the two discs are one code base, so one
-decomp can build both. The first split of both executables will confirm
-or reject that.
+The two discs are one code base, and one decomp builds both. After
+three rounds of matching, 418 Japanese functions build from the same C
+files as their North American twins.
+
+## How the code differs
+
+These differences come from the functions that match on both discs.
+
+- **Compiler:** the two discs were built with different compilers. See
+  [Toolchain](toolchain.html).
+- **Text:** a name is 6 glyphs long on the Japanese disc and 10 on the
+  North American disc. Japanese glyphs are 12 to 16 pixels wide. Many
+  screens position their text differently for this reason.
+- **Buttons:** the menu code tests different button masks on the two
+  discs.
+- **Menus:** the table of menu handlers has 6 entries on the North
+  American disc and 4 on the Japanese disc. Two North American handlers
+  have no Japanese twin.
+- **A few functions exist on one disc only.** In some places the Japanese
+  code holds the body of a function that is separate on the North
+  American disc.
+- About one third of the matched C files need a `VERSION_JP` conditional.
+  The other files are the same for both discs.
