@@ -122,7 +122,7 @@ segments:
       - [0xB380, c, 800A8D58]
       - [0xB3BC, c, 800A8D94]
       - [0xB3E0, c, 800A8DB8]
-      - [0xB404, asm]
+      - [0xB404, c, 800A8DDC]
       - [0xB4F4, c, 800A8ECC]
       - [0xB584, c, 800A8F5C]
       - [0xB610, asm]
