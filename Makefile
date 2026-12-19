@@ -39,6 +39,10 @@ ifeq ($(VERSION),us)
   # 2.34. GCC 2.8.1 writes their epilogue and one delay slot differently.
   # The functions above match with these settings too.
   GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c 80016E48.c)
+  # These US functions after the PsyQ library (0x80051090-0x8005186C) have
+  # the divide-by-zero and overflow checks of an expanded div. maspsx writes
+  # them with --expand-div.
+  EXPANDDIV_FILES := src/main/80051090.c
 else ifeq ($(VERSION),jp)
   EXE      := SLPS_015.14
   BASENAME := slps_015.14
@@ -146,6 +150,7 @@ $(patsubst src/%.c,$(BUILD)/src/%.o,$(NOSPLIT_FILES)): CC1FLAGS += -mno-split-ad
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(ASPSX234_FILES)): MASPSXFLAGS := --aspsx-version=2.34
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC272_FILES)): CC1 := $(TOOLS)/gcc-2.7.2/cc1
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC272_FILES)): MASPSXFLAGS := --aspsx-version=2.34
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(EXPANDDIV_FILES)): MASPSXFLAGS += --expand-div
 
 $(BUILD)/asm/%.o: asm/%.s $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)
