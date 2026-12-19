@@ -47,6 +47,18 @@ extern GsOT D_8005AC58[];
 extern u32 D_800938A8;
 extern s32 D_80093874;
 
+/* JP 0x8001B2A4 draws five items, not seven, at another place, and reads
+ * other buttons. */
+#ifdef VERSION_JP
+#define C654_X0 -12
+#define C654_ITEMS 5
+#define C654_CURSOR 2
+#else
+#define C654_X0 -40
+#define C654_ITEMS 7
+#define C654_CURSOR 3
+#endif
+
 /* US 0x8001C654 */
 void func_8001C654(void) {
     s32 i;
@@ -57,7 +69,7 @@ void func_8001C654(void) {
         D_80093880.cursor = 1;
     }
     func_8001E1E8(D_800938B0, &D_80092170[0], 0, 0);
-    D_80092170[0].x = -40;
+    D_80092170[0].x = C654_X0;
     D_80092170[0].y = -56;
     D_80092170[0].w = 24;
     D_80092170[0].h = 16;
@@ -68,7 +80,7 @@ void func_8001C654(void) {
         D_80092170[0].u = 0xE8;
     }
     func_80035E30(&D_80092170[0], &D_8005AC58[D_800972FC], 1);
-    for (i = 0, j = 1; i < 7; i++, j++) {
+    for (i = 0, j = 1; i < C654_ITEMS; i++, j++) {
         func_8001E1E8(D_800938B0, &D_80092170[j], 0, 0);
         D_80092170[j].x = D_80011838[i].x;
         D_80092170[j].y = D_80011838[i].y;
@@ -76,17 +88,40 @@ void func_8001C654(void) {
         D_80092170[j].h = D_80011838[i].h;
         D_80092170[j].u = D_80011838[i].u;
         D_80092170[j].v = D_80011838[i].v;
+#ifndef VERSION_JP
         if (i >= 4) {
             D_80092170[j].cy += 2;
         }
+#endif
         func_80035E30(&D_80092170[j], &D_8005AC58[D_800972FC], 2);
     }
-    D_80092170[D_80093880.cursor + 3].cy += 1;
-    func_80035E30(&D_80092170[D_80093880.cursor + 3], &D_8005AC58[D_800972FC], 1);
+    D_80092170[D_80093880.cursor + C654_CURSOR].cy += 1;
+    func_80035E30(&D_80092170[D_80093880.cursor + C654_CURSOR], &D_8005AC58[D_800972FC], 1);
     if (D_800938A8 & ((0x1000 << D_80093880.sel) | (0x4000 << D_80093880.sel))) {
         func_8001A6DC(0);
         D_80093880.cursor ^= 1;
     }
+#ifdef VERSION_JP
+    if (D_800938A8 & (0x20 << D_80093880.sel)) {
+        if (D_80093880.cursor == 0) {
+            D_80093874 = 2;
+            if (D_80093880.sel > 0) {
+                D_80093874 = 3;
+            }
+        } else {
+            D_80093880.flags = 0x80000000;
+            func_8001A6DC(4);
+        }
+    }
+    if (D_800938A8 & (0x800 << D_80093880.sel)) {
+        func_8001A6DC(4);
+        D_80093874 = 1;
+    }
+    if (D_800938A8 & (0x40 << D_80093880.sel)) {
+        func_8001A6DC(4);
+        D_80093880.flags = 0x80000000;
+    }
+#else
     if (D_800938A8 & (0x40 << D_80093880.sel)) {
         func_8001A6DC(1);
         if (D_80093880.cursor == 0) {
@@ -102,4 +137,5 @@ void func_8001C654(void) {
         func_8001A6DC(4);
         D_80093874 = 1;
     }
+#endif
 }
