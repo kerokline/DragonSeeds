@@ -123,6 +123,8 @@ segments:
       - [0x8970, c, main/80018170]
       # 0x80018218-0x8001BF7C may be more than one file (not proven yet).
       - [0x8A18, asm, main/80018218]
+      - [0x8F2C, c, main/8001872C]
+      - [0x8FF4, asm]
       - [0x91FC, c, main/800189FC]
       - [0x93BC, c, main/80018BBC]
       - [0x94C4, asm]
