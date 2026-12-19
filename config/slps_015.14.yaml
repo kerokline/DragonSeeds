@@ -96,7 +96,7 @@ segments:
       - [0x5268, c, main/80016A98]
       - [0x52B4, c, main/80015BD8]
       - [0x5498, c, main/800166D0]
-      - [0x554C, asm]
+      - [0x554C, c, main/80015DB8]
       - [0x5850, c, main/800168F4]
       - [0x58F8, c, main/800160B8]
       - [0x5A78, asm]
