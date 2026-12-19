@@ -23,8 +23,13 @@ void func_800BFAE4(s32 arg0);
 void func_800BFC08(s32 arg0);
 void func_800BC434(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
+/* The field name is the US offset. JP has shorter name fields before it. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0xB1A];
+#else
     /* 0x000 */ u8 unk0[0xC4A];
+#endif
     /* 0xC4A */ u16 unkC4A;
 } Unk84350;
 
@@ -102,7 +107,7 @@ void func_800B88F8(void) {
         arg = D_800F37B4[D_8010D234];
         func_800BC434(arg, 8, 0xB0, -1, -1);
         func_800BFAE4(4);
-        if (D_8010D140 != 0 && (D_8008A938 & 0x80)) {
+        if (D_8010D140 != 0 && (D_8008A938 & SM_PAD_CLOSE)) {
             D_8010D1F8[1]++;
         }
         func_80035440(D_80092078, D_8005AC58[D_800972FC], 4);

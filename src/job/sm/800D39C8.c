@@ -188,7 +188,11 @@ s32 func_800D39C8(s32 sel, s32 row, s32 count) {
         D_8010DAE0.unkE = 0;
         func_80035360(&D_8010DAE0, D_8008A7B0[D_800972FC], 1);
     }
+#ifdef VERSION_JP
+    if (D_80100BD4 < count + 7) {
+#else
     if (D_80100BD4 < count + 7 && D_8005ACA8 == 0) {
+#endif
         D_80100BD4++;
     }
     return p.y3 - p.y0 == 0x18;

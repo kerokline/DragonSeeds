@@ -13,6 +13,16 @@ typedef struct {
     /* 0x4C */ s16 unk4C[18];
 } Unk95C;
 
+#ifdef VERSION_JP
+/* JP-only: the text lines of the dialog, one s16 glyph array each. */
+extern s16 *D_800F48E0_jp[];
+/* JP-only: five glyphs after the number. JP 0x800C52C4 reads it too, so
+ * it is a shared object, not a local initializer. */
+typedef struct {
+    s16 v[5];
+} Tail5;
+extern Tail5 D_8009C784_jp;
+#endif
 extern Unk95C *D_8010095C[];
 extern s32 D_8010D378[];
 extern s16 D_8010D380;
@@ -24,6 +34,11 @@ void func_800C8AEC(s16 *p, s16 a, s16 b) {
     s16 t;
     s16 q;
     u8 i;
+#ifdef VERSION_JP
+    /* JP writes the number into a text line, then a fixed tail of five
+     * glyphs. The line slot moves with the record index (n / 5). */
+    Tail5 tail = D_8009C784_jp;
+#endif
 
     f = ((p[0] + p[0] * 0.01 + 1.0) * 0.04) * (a + b * 0.01);
     n = f;
@@ -39,6 +54,26 @@ void func_800C8AEC(s16 *p, s16 a, s16 b) {
     }
     t = f;
     q = t / 10;
+#ifdef VERSION_JP
+    if (q == 0) {
+        D_800F48E0_jp[D_8010D378[D_8010D380]][D_8010D378[D_8010D380] / 5 + 3] = t + 0x21;
+        for (i = D_8010D378[D_8010D380] / 5 + 4; i < D_8010D378[D_8010D380] / 5 + 9; i++) {
+            D_800F48E0_jp[D_8010D378[D_8010D380]][i] = tail.v[i - (D_8010D378[D_8010D380] / 5 + 4)];
+        }
+        for (i = D_8010D378[D_8010D380] / 5 + 9; i < 13; i++) {
+            D_800F48E0_jp[D_8010D378[D_8010D380]][i] = 0;
+        }
+    } else {
+        D_800F48E0_jp[D_8010D378[D_8010D380]][D_8010D378[D_8010D380] / 5 + 3] = q + 0x21;
+        D_800F48E0_jp[D_8010D378[D_8010D380]][D_8010D378[D_8010D380] / 5 + 4] = t - (s16)(f / 10.0f) * 10 + 0x21;
+        for (i = D_8010D378[D_8010D380] / 5 + 5; i < D_8010D378[D_8010D380] / 5 + 10; i++) {
+            D_800F48E0_jp[D_8010D378[D_8010D380]][i] = tail.v[i - (D_8010D378[D_8010D380] / 5 + 5)];
+        }
+        for (i = D_8010D378[D_8010D380] / 5 + 10; i < 13; i++) {
+            D_800F48E0_jp[D_8010D378[D_8010D380]][i] = 0;
+        }
+    }
+#else
     if (q == 0) {
         D_8010095C[D_8010D378[D_8010D380]]->unk4C[0] = t + 0x5B6;
         D_8010095C[D_8010D378[D_8010D380]]->unk4C[1] = 0x5B0;
@@ -53,4 +88,5 @@ void func_800C8AEC(s16 *p, s16 a, s16 b) {
             *(D_8010095C[D_8010D378[D_8010D380]]->unk4C + i) = 0;
         }
     }
+#endif
 }

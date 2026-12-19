@@ -81,12 +81,22 @@ void func_800D6E60(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
 typedef struct {
+#ifdef VERSION_JP
+    /* The field names are the US offsets. JP has shorter name fields. */
+    /* 0x000 */ u8 unk0[0x311];
+    /* 0x311 */ u8 unk321;
+    /* 0x312 */ u8 unk322[0x16];
+    /* 0x328 */ u8 unk348;
+    /* 0x329 */ u8 unk349;
+    /* 0x32A */ u8 unk34A[0x78C];
+#else
     /* 0x000 */ u8 unk0[0x321];
     /* 0x321 */ u8 unk321;
     /* 0x322 */ u8 unk322[0x26];
     /* 0x348 */ u8 unk348;
     /* 0x349 */ u8 unk349;
     /* 0x34A */ u8 unk34A[0x89C];
+#endif
     /* 0xBE6 */ s16 unkBE6;
     /* 0xBE8 */ u8 unkBE8[0x5C];
     /* 0xC44 */ u16 unkC44;
@@ -261,7 +271,7 @@ void func_800D189C(void) {
                     func_800D6E60();
                 }
                 func_800D6870(D_80092170[8], D_80092170[9]);
-                if ((D_8008A938 & 0x80) && D_8010D140 != 0 && D_8010D410 == 0) {
+                if ((D_8008A938 & SM_PAD_CLOSE) && D_8010D140 != 0 && D_8010D410 == 0) {
                     func_80014A68(0x10001, 0x30, 0x60000000, 0);
                     D_8010D410 = 1;
                 }
