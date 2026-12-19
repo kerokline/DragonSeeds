@@ -16,6 +16,27 @@ void func_800D6E60(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x214];
+    /* 0x214 */ s32 unk224;
+    /* 0x218 */ u8 unk228[0x10];
+    /* 0x228 */ struct {
+        u8 a;
+        u8 b;
+    } unk238[0x32];
+    /* 0x28C */ struct {
+        u8 a;
+        u8 b;
+    } unk29C[0x42];
+    /* 0x310 */ u8 unk320;
+    /* 0x311 */ u8 unk321[2];
+    /* 0x313 */ u8 unk323;
+    /* 0x314 */ u8 unk324[0x10];
+    /* 0x324 */ u8 unk344[0x4B];
+    /* 0x36F */ u8 unk38F;
+    /* 0x370 */ u8 unk390[5];
+    /* 0x375 */ u8 unk395;
+#else
     /* 0x000 */ u8 unk0[0x224];
     /* 0x224 */ s32 unk224;
     /* 0x228 */ u8 unk228[0x10];
@@ -31,6 +52,7 @@ typedef struct {
     /* 0x38F */ u8 unk38F;
     /* 0x390 */ u8 unk390[5];
     /* 0x395 */ u8 unk395;
+#endif
 } Unk84350;
 
 extern Unk84350 D_80084350;
@@ -102,8 +124,14 @@ void func_800C2A50(void) {
             break;
         case 1:
             have = D_80084350.unk224;
+#ifdef VERSION_JP
+            /* JP folds the row offset into the address of D_800F8920. */
+            tv = D_800F8398[idx = (D_800F8768[D_8010D34C][D_8010D323] +
+                                   *(D_800F8920[1] + D_8010D34C)) * 2][0];
+#else
             tv = D_800F8398[idx = (D_800F8768[D_8010D34C][D_8010D323] +
                                    D_800F8920[1][D_8010D34C]) * 2][0];
+#endif
             if (have >= tv * D_8010D2B8) {
                 D_80084350.unk224 = have - tv * D_8010D2B8;
                 func_8001A6DC(9);
@@ -146,16 +174,27 @@ void func_800C2A50(void) {
             }
             switch (D_800F874D & 1) {
             case 0:
+#ifdef VERSION_JP
+                /* JP reads the table as pairs of bytes. */
+                if (D_80084350.unk238[D_8009E0DC[D_8010D34C] +
+                                      D_800F8750[D_8010D34C][D_8010D323] - 0x2C].b >= 200) {
+#else
                 if (D_80084350.unk239[(D_8009E0DC[D_8010D34C] +
                                        D_800F8750[D_8010D34C][D_8010D323] - 0x2C) * 2] >= 200) {
+#endif
                     D_8010DAF0 = D_800FA3EC;
                     D_80100CDD = 0;
                     D_8010D31C = 0x80000009;
                 }
                 break;
             case 1:
+#ifdef VERSION_JP
+                if (D_80084350.unk29C[D_8009E0E0[D_8010D34C] +
+                                      D_800F8768[D_8010D34C][D_8010D323] - 5].b >= 200) {
+#else
                 if (D_80084350.unk29D[(D_8009E0E0[D_8010D34C] +
                                        D_800F8768[D_8010D34C][D_8010D323] - 5) * 2] >= 200) {
+#endif
                     D_8010DAF0 = D_800FA3EC;
                     D_80100CDD = 0;
                     D_8010D31C = 0x80000009;
@@ -168,7 +207,7 @@ void func_800C2A50(void) {
     }
     if (D_8010D2B4 != 0 && D_8010D128[6] != 0) {
         ok = func_800D39C8(D_80100BD8, 0, 2);
-        if (D_8008A938 & 0x40) {
+        if (D_8008A938 & SM_PAD_OK) {
             if (ok != 0) {
                 func_8001A6DC(1);
                 if (D_80100BD8 == 0) {
@@ -190,7 +229,7 @@ void func_800C2A50(void) {
                     D_8010D31C = 0x80000009;
                 }
             }
-        } else if (D_8008A938 & 0x10) {
+        } else if (D_8008A938 & SM_PAD_BACK) {
             if (ok != 0) {
                 func_8001A6DC(4);
                 D_8010D31C = 0x80000009;
@@ -199,7 +238,7 @@ void func_800C2A50(void) {
             func_8001A6DC(0);
             D_80100BD8 ^= 1;
         }
-    } else if (D_8010D2B4 == 0 && D_8010D140 != 0 && (D_8008A938 & 0x80)) {
+    } else if (D_8010D2B4 == 0 && D_8010D140 != 0 && (D_8008A938 & SM_PAD_CLOSE)) {
         func_8001A6DC(3);
         D_8010D31C = 0x80000002;
     }
