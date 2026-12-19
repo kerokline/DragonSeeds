@@ -1,5 +1,39 @@
 #include "common.h"
 
+#ifdef VERSION_JP
+/* JP (JP disc) has another layout of D_80084350 (as in JOB/TM.X JP
+   0x800A3B4C): 0xD80 bytes for each element, 0x72 for each entry, and the
+   fields after the name 0x10 bytes lower. The fields keep their US names.
+   The entry count is a guess. */
+typedef struct {
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3[0x23];
+    /* 0x26 */ s16 unk36;
+    /* 0x28 */ s16 unk38;
+    /* 0x2A */ s16 unk3A;
+    /* 0x2C */ s16 unk3C;
+    /* 0x2E */ s16 unk3E;
+    /* 0x30 */ s16 unk40;
+    /* 0x32 */ s16 unk42;
+    /* 0x34 */ s16 unk44;
+    /* 0x36 */ u8 unk46[0x1C];
+    /* 0x52 */ s16 unk62;
+    /* 0x54 */ s16 unk64;
+    /* 0x56 */ u8 unk66[9];
+    /* 0x5F */ u8 unk6F;
+    /* 0x60 */ u8 unk70[5];
+    /* 0x65 */ u8 unk75;
+    /* 0x66 */ u8 unk76[0xC];
+} Entry;
+
+typedef struct {
+    u8 unk0[0x310];
+    Entry unk320[23];
+    u8 unkD4E[0x32];
+} D_80084350_t;
+#else
 typedef struct {
     /* 0x00 */ u8 unk0;
     /* 0x01 */ u8 unk1;
@@ -28,6 +62,7 @@ typedef struct {
     Entry unk320[25];
     u8 unkFD2[0x2E];
 } D_80084350_t;
+#endif
 
 typedef struct {
     s16 unk0;
@@ -44,10 +79,17 @@ extern Tbl D_800A9CA0[];
 
 /* The entry is indexed again in each access. A pointer local folds 0x320
    into the symbol, and retail does not. */
+#ifdef VERSION_JP
+#define E D_80084350[p].unk320[q]
+#else
 #define E D_80084350[arg0].unk320[q]
+#endif
 
 /* US 0x800A16EC (JOB/VM.X) */
 void func_800A16EC(s32 arg0, s32 arg1) {
+#ifdef VERSION_JP
+    s32 p = arg0; /* JP: this copy also decides the temp registers. */
+#endif
     s32 q = arg1; /* This copy decides the temp registers. */
     s32 lv;
     s32 a;
