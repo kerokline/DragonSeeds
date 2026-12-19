@@ -39,14 +39,25 @@ extern s32 D_800C25A0[];
 extern s32 D_800C25A4;
 extern s32 D_800C25A8;
 extern Song D_800AD864[];
-extern u8 D_800B008C[];
+extern u8 D_800B008C[][6];
 extern s16 D_800B00D4[][2];
 extern s16 D_800B00E4[];
 extern s16 D_800B00EC[][4];
 extern s16 D_800B011C[];
+/* JP (JP disc) has names of 6 glyphs, not 10, and the entries of
+   D_800A954C are 4 bytes, not 14. */
+#ifdef VERSION_JP
+typedef struct {
+    s16 unk0[2];
+} Info2;
+extern s16 D_800AB424[][6];
+extern Info2 D_800A954C[];
+#else
+typedef Info Info2;
 extern s16 D_800AB424[][10];
+extern Info2 D_800A954C[];
+#endif
 extern Info D_800AE344[];
-extern Info D_800A954C[];
 extern s16 D_80092028[];
 extern Voice D_80091DF8;
 extern s32 D_8008A8A0;
@@ -77,6 +88,7 @@ void func_80035610(Sprite *, S20 *, s32);
 void func_800A06CC(void) {
     s32 i;
     s32 j;
+    s32 k;
     s32 x;
     s32 y;
 
@@ -99,7 +111,7 @@ void func_800A06CC(void) {
         case 0:
             D_800C2708[0] = D_800C2708[1];
             func_800139F8();
-            func_8001B06C(0, D_800AD864[D_800C2708[0]].b0, D_800B008C[D_800AD864[D_800C2708[0]].b2 + D_800AD864[D_800C2708[0]].b3 * 6]);
+            func_8001B06C(0, D_800AD864[D_800C2708[0]].b0, D_800B008C[D_800AD864[D_800C2708[0]].b3][D_800AD864[D_800C2708[0]].b2]);
             func_8001B034();
             func_800199AC(0, D_800AD864[D_800C2708[0]].b4, D_800AD864[D_800C2708[0]].b5);
             func_80019F28();
@@ -151,21 +163,21 @@ void func_800A06CC(void) {
             }
             x = 0xA0;
             y = 0x20;
-            for (j = 0; j < 4; j++) {
-                for (i = 0; i < 2; i++) {
-                    func_8001B490(D_800B00D4[j][i], x + i * 16, y + j * 16, 3);
+            for (i = 0; i < 4; i++) {
+                for (j = 0; j < 2; j++) {
+                    func_8001B490(D_800B00D4[i][j], x + j * 16, y + i * 16, 3);
                 }
-                func_8001B490(D_800B00E4[j], x + 0x78, y + j * 16, 3);
+                func_8001B490(D_800B00E4[i], x + 0x78, y + i * 16, 3);
             }
-            for (j = 0; j < 5; j++) {
-                for (i = 0; i < 4; i++) {
-                    func_8001B490(D_800B00EC[j][i], x + i * 16, y + 0x40 + j * 16, 3);
+            for (i = 0; i < 5; i++) {
+                for (j = 0; j < 4; j++) {
+                    func_8001B490(D_800B00EC[i][j], x + j * 16, y + 0x40 + i * 16, 3);
                 }
-                func_8001B490(D_800B011C[j], x + 0x78, y + 0x40 + j * 16, 3);
+                func_8001B490(D_800B011C[i], x + 0x78, y + 0x40 + i * 16, 3);
             }
             func_8001B490(8, x + 0x68, y + 0x10, 3);
-            for (i = 0; i < 6; i++) {
-                func_8001B490(D_800AB424[D_800C2708[0]][i], x + 0x28 + i * 16, y, 3);
+            for (k = 0; k < 6; k++) {
+                func_8001B490(D_800AB424[D_800C2708[0]][k], x + 0x28 + k * 16, y, 3);
             }
             func_800A2EF0(D_800AE344[D_800C2708[0]].unk0[0], x + 0x60, y + 0x20, 3);
             func_800A2EF0(D_800AE344[D_800C2708[0]].unk0[2], x + 0x60, y + 0x30, 3);
@@ -185,8 +197,8 @@ void func_800A06CC(void) {
                     D_800C2708[1] = 0x1CF;
                 }
             }
-            for (i = 0; i < 6; i++) {
-                func_8001B490(D_800AB424[D_800C2708[1]][i], x + 0x28 + i * 16, 0xD0, 3);
+            for (k = 0; k < 6; k++) {
+                func_8001B490(D_800AB424[D_800C2708[1]][k], x + 0x28 + k * 16, 0xD0, 3);
             }
             func_80019E44(0, 0);
             if (D_8008A938 & 0x20) {

@@ -1,5 +1,28 @@
 #include "common.h"
 
+/* JP (JP disc) draws other text: rows of 15 glyphs 12 pixels wide, and
+   labels with glyphs 16 pixels wide and other positions and glyph codes.
+   The pad masks are the ones of JOB/SM.X (sm.h): the names are guesses. */
+#ifdef VERSION_JP
+#define ROW_LEN 15
+#define ROW_GLYPH_W 12
+#define LABEL_X 0x28
+#define LABEL_GLYPH_W 16
+#define MARK_GLYPH 0x22
+#define MARK_X 0x68
+#define PAD_OK 0x20
+#define PAD_BACK 0x40
+#else
+#define ROW_LEN 24
+#define ROW_GLYPH_W 8
+#define LABEL_X 0x38
+#define LABEL_GLYPH_W 8
+#define MARK_GLYPH 0x5B7
+#define MARK_X 0x60
+#define PAD_OK 0x40
+#define PAD_BACK 0x10
+#endif
+
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -53,8 +76,8 @@ extern s16 D_800972FC;
 extern D_8008A7B0_t D_8008A7B0[];
 extern D_8008A7B0_t D_8008A7D8[];
 extern s16 D_800A8428[];
-extern s16 D_800A8430[][24];
-extern s16 D_800A8398[][24];
+extern s16 D_800A8430[][ROW_LEN];
+extern s16 D_800A8398[][ROW_LEN];
 
 void func_800A6174(s32 arg0);
 s32 func_800A35E8(s32 arg0, s32 arg1);
@@ -98,19 +121,19 @@ void func_800A2F60(void) {
         res[0] = func_800A35E8(0, 0);
         res[1] = func_800A35E8(0, 1);
         if (res[0] != 0 && res[1] != 0) {
-            if (D_8008A938 & 0x50) {
+            if (D_8008A938 & (PAD_OK | PAD_BACK)) {
                 D_800A8B10.unk4++;
-            } else if (D_8008A93C & 0x50) {
+            } else if (D_8008A93C & (PAD_OK | PAD_BACK)) {
                 D_800A8B10.unk4++;
             }
         } else {
-            if (D_800A8B40.unk0 != 0 && (D_8008A938 & 0x10)) {
+            if (D_800A8B40.unk0 != 0 && (D_8008A938 & PAD_BACK)) {
                 if ((D_800A8B40.unk0 & 1) || ((D_800A8B40.unk0 & 2) && (D_800A8B40.unk4 & 4))) {
                     func_8001A6DC(4);
                     D_800A8B10.unk4 = 8;
                 }
             }
-            if (D_800A8B40.unk4 != 0 && (D_8008A93C & 0x10)) {
+            if (D_800A8B40.unk4 != 0 && (D_8008A93C & PAD_BACK)) {
                 if ((D_800A8B40.unk4 & 1) || ((D_800A8B40.unk4 & 2) && (D_800A8B40.unk0 & 4))) {
                     func_8001A6DC(4);
                     D_800A8B10.unk4 = 8;
@@ -152,26 +175,30 @@ void func_800A2F60(void) {
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            func_8001B490(D_800A8428[j], (s16)(i * 0xA0 + 0x38) + j * 8, 0x50, 3);
+            func_8001B490(D_800A8428[j], (s16)(i * 0xA0 + LABEL_X) + j * LABEL_GLYPH_W, 0x50, 3);
         }
-        func_8001B490(i + 0x5B7, i * 0xA0 + 0x60, 0x50, 3);
+        func_8001B490(i + MARK_GLYPH, i * 0xA0 + MARK_X, 0x50, 3);
     }
     if (D_800A8AE0 == 0) {
         for (i = 0; i < 3; i++) {
-            for (j = 0; j < 24; j++) {
-                func_8001B490(D_800A8430[i][j], j * 8 + 0x78, i * 16 + 0x18, 3);
+            for (j = 0; j < ROW_LEN; j++) {
+                func_8001B490(D_800A8430[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
             }
         }
     } else {
         for (i = 0; i < 3; i++) {
-            for (j = 0; j < 24; j++) {
-                func_8001B490(D_800A8398[i][j], j * 8 + 0x78, i * 16 + 0x18, 3);
+            for (j = 0; j < ROW_LEN; j++) {
+                func_8001B490(D_800A8398[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
             }
         }
     }
+#ifdef VERSION_JP
+    D_800A8B38++;
+#else
     if (D_8005ACA8 == 0) {
         D_800A8B38++;
     }
+#endif
     if (D_800A8B38 >= 14) {
         D_800A8B38 = 0;
     }

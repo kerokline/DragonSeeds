@@ -41,6 +41,13 @@ void func_800499C0(POLY_FT4 *arg0, s32 arg1);
 void func_800499F0(POLY_FT4 *arg0, s32 arg1);
 void func_80049A20(POLY_FT4 *arg0);
 
+/* JP draws the list 8 pixels lower. */
+#ifdef VERSION_JP
+#define LIST_DY 8
+#else
+#define LIST_DY 0
+#endif
+
 extern s16 D_800972FC;
 extern u8 D_8008A7D8[][20];
 
@@ -73,7 +80,7 @@ s32 func_800D360C(Pos *arg0, s32 count, s32 sel, s32 lim) {
         if (lim < i + 8) {
             if (i < lim) {
                 p.x0 = -0x8C;
-                y = i * 24 + (s16)(((16 - (lim - i) * 2) >> 1) - 0x5C);
+                y = i * 24 + (s16)(((16 - (lim - i) * 2) >> 1) - (0x5C - LIST_DY));
                 p.y0 = y;
                 p.x1 = -0x44;
                 p.y1 = y;
@@ -85,21 +92,21 @@ s32 func_800D360C(Pos *arg0, s32 count, s32 sel, s32 lim) {
                 p.x0 = -0x8C;
                 p.x1 = -0x44;
                 p.x2 = -0x8C;
-                p.y0 = i * 24 - 0x5C;
-                p.y1 = i * 24 - 0x5C;
-                p.y2 = i * 24 - 0x5C;
+                p.y0 = i * 24 - (0x5C - LIST_DY);
+                p.y1 = i * 24 - (0x5C - LIST_DY);
+                p.y2 = i * 24 - (0x5C - LIST_DY);
                 p.x3 = -0x44;
-                p.y3 = i * 24 - 0x5C;
+                p.y3 = i * 24 - (0x5C - LIST_DY);
             }
         } else {
             p.x0 = -0x8C;
             p.x1 = -0x44;
             p.x2 = -0x8C;
-            p.y0 = i * 24 - 0x5C;
-            p.y1 = i * 24 - 0x5C;
-            p.y2 = i * 24 - 0x4C;
+            p.y0 = i * 24 - (0x5C - LIST_DY);
+            p.y1 = i * 24 - (0x5C - LIST_DY);
+            p.y2 = i * 24 - (0x4C - LIST_DY);
             p.x3 = -0x44;
-            p.y3 = i * 24 - 0x4C;
+            p.y3 = i * 24 - (0x4C - LIST_DY);
         }
         func_80035440(&p, D_8008A7D8[D_800972FC], 0);
         p.u0 = 0;
@@ -114,7 +121,7 @@ s32 func_800D360C(Pos *arg0, s32 count, s32 sel, s32 lim) {
         if (lim < i + 8) {
             if (i < lim) {
                 d = (lim - i) * 3;
-                y = i * 24 + (s16)((24 - d) / 2 - 0x60);
+                y = i * 24 + (s16)((24 - d) / 2 - (0x60 - LIST_DY));
                 p.y0 = y;
                 p.y1 = y;
                 p.x0 = -0x90;
@@ -125,23 +132,23 @@ s32 func_800D360C(Pos *arg0, s32 count, s32 sel, s32 lim) {
                 p.y3 = y + d;
             } else {
                 p.x0 = -0x90;
-                p.y0 = i * 24 - 0x60;
+                p.y0 = i * 24 - (0x60 - LIST_DY);
                 p.x1 = -0x40;
-                p.y1 = i * 24 - 0x60;
+                p.y1 = i * 24 - (0x60 - LIST_DY);
                 p.x2 = -0x90;
-                p.y2 = i * 24 - 0x60;
+                p.y2 = i * 24 - (0x60 - LIST_DY);
                 p.x3 = -0x40;
-                p.y3 = i * 24 - 0x60;
+                p.y3 = i * 24 - (0x60 - LIST_DY);
             }
         } else {
             p.x0 = -0x90;
-            p.y0 = i * 24 - 0x60;
+            p.y0 = i * 24 - (0x60 - LIST_DY);
             p.x1 = -0x40;
-            p.y1 = i * 24 - 0x60;
+            p.y1 = i * 24 - (0x60 - LIST_DY);
             p.x2 = -0x90;
-            p.y2 = i * 24 - 0x48;
+            p.y2 = i * 24 - (0x48 - LIST_DY);
             p.x3 = -0x40;
-            p.y3 = i * 24 - 0x48;
+            p.y3 = i * 24 - (0x48 - LIST_DY);
         }
         if (sel == i && p.y0 == p.y3 - 0x18) {
             p.clut = func_80049940(0x380, 0x1E7);

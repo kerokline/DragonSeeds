@@ -68,6 +68,12 @@ else ifeq ($(VERSION),jp)
                     800170BC.c)
   NOSPLIT_FILES += $(ASPSX234_FILES)
   GCC281_FILES += $(NOSPLIT_FILES)
+  # The JP twins of these LZSS functions (JP 0x800158C4, 0x8001595C,
+  # 0x80015C2C) match only with GCC 2.7.2 and ASPSX 2.34, as on US.
+  GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c 80016E48.c)
+  # The JP twin of 80051090.c (JP 0x8004F818) has the same expanded div
+  # checks as on US.
+  EXPANDDIV_FILES := src/main/80051090.c
 else
   $(error VERSION=$(VERSION) is not supported yet)
 endif

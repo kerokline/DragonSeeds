@@ -55,6 +55,22 @@ typedef struct {
     u8 unk0[0x6C];
 } D_80092248_t;
 
+/* JP tests other button bits, and draws fewer and wider glyphs from a
+   shorter row of codes (JP disc). */
+#ifdef VERSION_JP
+#define CM_BUTTON 0x40
+#define CM_ROW 16
+#define CM_COLS 15
+#define CM_X0 0x80
+#define CM_GLYPH_W 12
+#else
+#define CM_BUTTON 0x10
+#define CM_ROW 24
+#define CM_COLS 24
+#define CM_X0 0x78
+#define CM_GLYPH_W 8
+#endif
+
 extern s16 D_8008A76E;
 extern s32 D_800A8518[];
 extern s32 D_800A8484;
@@ -76,7 +92,7 @@ extern s32 D_8008A76C;
 extern D_800A8440_t D_800A8440[];
 extern s32 D_8005ACA8;
 extern s32 D_800A8458;
-extern s16 D_800A8304[][24];
+extern s16 D_800A8304[][CM_ROW];
 extern D_80092248_t D_80092248[];
 extern s16 D_800972FC;
 extern D_8008A7B0_t D_8008A7B0[];
@@ -140,13 +156,13 @@ void func_8009D950(void) {
         if (res[0] == 1 && res[1] == res[0]) {
             D_800A8484 = 100;
         } else {
-            if (D_800A8438.unk0 != 0 && (D_8008A938 & 0x10)) {
+            if (D_800A8438.unk0 != 0 && (D_8008A938 & CM_BUTTON)) {
                 if ((D_800A8438.unk0 & 1) || ((D_800A8438.unk0 & 2) && (D_800A8438.unk4 & 4))) {
                     func_8001A6DC(4);
                     D_800A8484 = 6;
                 }
             }
-            if (D_800A8438.unk4 != 0 && (D_8008A93C & 0x10)) {
+            if (D_800A8438.unk4 != 0 && (D_8008A93C & CM_BUTTON)) {
                 if ((D_800A8438.unk4 & 1) || ((D_800A8438.unk4 & 2) && (D_800A8438.unk0 & 4))) {
                     func_8001A6DC(4);
                     D_800A8484 = 6;
@@ -191,7 +207,11 @@ void func_8009D950(void) {
         D_80091DB8[1].e[2].unk0 = D_800A8440[1].v[2];
         break;
     }
-    if (D_8005ACA8 == 0) {
+#ifndef VERSION_JP
+    /* JP has no test of D_8005ACA8. */
+    if (D_8005ACA8 == 0)
+#endif
+    {
         D_800A8458++;
     }
     if (D_800A8458 >= 14) {
@@ -199,8 +219,8 @@ void func_8009D950(void) {
     }
     func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 3; i++) {
-        for (j = 0; j < 24; j++) {
-            func_8001B490(D_800A8304[i][j], j * 8 + 0x78, i * 16 + 0x18, 3);
+        for (j = 0; j < CM_COLS; j++) {
+            func_8001B490(D_800A8304[i][j], j * CM_GLYPH_W + CM_X0, i * 16 + 0x18, 3);
         }
     }
     func_800A09E0(1, 0x20, 0x10, 1);

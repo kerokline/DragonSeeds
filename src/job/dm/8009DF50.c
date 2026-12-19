@@ -5,10 +5,23 @@ typedef struct {
     s16 unk2;
 } D_8008A950_t;
 
+/* The field names are the US offsets. JP (JP disc) has another layout of
+   D_80084350: the fields from 0x322 are 0x10 lower, the fields from 0x35A
+   are 0x20 lower, and an element is 0xD80 bytes. */
+#ifdef VERSION_JP
+#define FIGHTER_A 0x10
+#define FIGHTER_B 0x20
+#define FIGHTER_SIZE 0xD80
+#else
+#define FIGHTER_A 0
+#define FIGHTER_B 0
+#define FIGHTER_SIZE 0x1000
+#endif
+
 typedef struct {
-    u8 pad0[0x322];
+    u8 pad0[0x322 - FIGHTER_A];
     u8 unk322;
-    u8 pad323[0x35A - 0x323];
+    u8 pad323[0x35A - 0x323 - (FIGHTER_B - FIGHTER_A)];
     s16 unk35A;
     u8 pad35C[0x366 - 0x35C];
     s16 unk366;
@@ -33,7 +46,7 @@ typedef struct {
     u8 pad39B;
     s16 unk39C;
     s16 unk39E;
-    u8 pad3A0[0x1000 - 0x3A0];
+    u8 pad3A0[FIGHTER_SIZE - 0x3A0 + FIGHTER_B];
 } Fighter;
 
 typedef struct {

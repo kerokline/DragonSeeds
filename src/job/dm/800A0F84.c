@@ -55,6 +55,20 @@ extern S20 D_8008A7B0[];
 extern S20 D_8008A7D8[];
 extern s16 *D_800B0488[];
 extern s16 D_800B0498[];
+#ifdef VERSION_JP
+/* JP-only texts (JP disc): 4 rows of 19 glyphs. */
+extern s16 D_800ACFC0_jp[][20];
+extern s16 D_800AD060_jp[][20];
+#endif
+
+/* JP (JP disc) reads other button bits. */
+#ifdef VERSION_JP
+#define BTN_A 0x20
+#define BTN_B 0x40
+#else
+#define BTN_A 0x40
+#define BTN_B 0x10
+#endif
 
 s32 func_8001A624(void);
 void func_80018218(D_8008D800_t arg0);
@@ -128,6 +142,12 @@ void func_800A0F84(void) {
                             j++;
                         }
                     }
+#ifdef VERSION_JP
+                    /* JP has one result text and no debug prints here. */
+                    if (j > 0) {
+                        D_800C26F0 = 1;
+                    }
+#else
                     if (j > 0) {
                         D_800C26F0 = 2;
                         func_8004A140(D_8009D974);
@@ -135,6 +155,7 @@ void func_800A0F84(void) {
                         D_800C26F0 = 1;
                         func_8004A140(D_8009D97C);
                     }
+#endif
                     D_800C25A0[1]++;
                 } else {
                     D_800C2710 = 0;
@@ -158,11 +179,11 @@ void func_800A0F84(void) {
     case 6:
         D_800C25A0[1]++;
     case 7:
-        if (D_8008A938 & 0x40) {
+        if (D_8008A938 & BTN_A) {
             D_800C2714 = 0;
             func_8001A6DC(1);
             D_800C25A0[1]++;
-        } else if (D_8008A938 & 0x10) {
+        } else if (D_8008A938 & BTN_B) {
             D_800C2714 = 1;
             func_8001A6DC(4);
             D_800C25A0[1]++;
@@ -193,6 +214,26 @@ void func_800A0F84(void) {
     func_80035610(&D_80092248[0], &D_8008A7B0[D_800972FC], 0);
     func_80035610(&D_80092248[3], &D_8008A7D8[D_800972FC], 1);
     func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+#ifdef VERSION_JP
+    /* JP draws 19 wider glyphs in each row from one of two texts, and 8
+       glyphs in the last line. */
+    if (D_800C26F0 == 0) {
+        for (j = 0; j < 4; j++) {
+            for (i = 0; i < 19; i++) {
+                func_8001B490(D_800ACFC0_jp[j][i], i * 14 + 0x18, j * 16 + 0x70, 0x20001);
+            }
+        }
+    } else {
+        for (j = 0; j < 4; j++) {
+            for (i = 0; i < 19; i++) {
+                func_8001B490(D_800AD060_jp[j][i], i * 14 + 0x18, j * 16 + 0x70, 0x20001);
+            }
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        func_8001B490(D_800B0498[i], i * 14 + 0xB0, 0xC0, 0x20001);
+    }
+#else
     text = D_800B0488[D_800C26F0];
     for (j = 0; j < 4; j++) {
         y = j * 16 + 0x70;
@@ -204,4 +245,5 @@ void func_800A0F84(void) {
     for (i = 0; i < 10; i++) {
         func_8001B490(D_800B0498[i], i * 8 + 0xB0, 0xC0, 0x20001);
     }
+#endif
 }

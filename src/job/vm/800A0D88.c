@@ -1,5 +1,50 @@
 #include "common.h"
 
+/* JP (JP disc) draws rows of 13 glyphs 12 pixels wide. */
+#ifdef VERSION_JP
+#define ROW_LEN 13
+#define ROW_GLYPH_W 12
+#else
+#define ROW_LEN 16
+#define ROW_GLYPH_W 8
+#endif
+
+#ifdef VERSION_JP
+/* JP (JP disc) has another layout of D_80084350 (as in JOB/TM.X JP
+   0x800A3B4C): 0xD80 bytes for each element, 0x72 for each entry, and the
+   fields after the name 0x10 bytes lower. The fields keep their US names.
+   The entry count is a guess. */
+typedef struct {
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ u8 unk2[0x16];
+    /* 0x18 */ u8 unk28;
+    /* 0x19 */ u8 unk29;
+    /* 0x1A */ u8 unk2A[0x45];
+    /* 0x5F */ u8 unk6F;
+    /* 0x60 */ u8 unk70;
+    /* 0x61 */ u8 unk71;
+    /* 0x62 */ u8 unk72;
+    /* 0x63 */ u8 unk73;
+    /* 0x64 */ u8 unk74;
+    /* 0x65 */ u8 unk75;
+    /* 0x66 */ u8 unk76;
+    /* 0x67 */ u8 unk77;
+    /* 0x68 */ u8 unk78;
+    /* 0x69 */ u8 unk79;
+    /* 0x6A */ u8 unk7A;
+    /* 0x6B */ u8 unk7B;
+    /* 0x6C */ s16 unk7C;
+    /* 0x6E */ s16 unk7E;
+    /* 0x70 */ u8 unk80[2];
+} Entry;
+
+typedef struct {
+    u8 unk0[0x310];
+    Entry unk320[23];
+    u8 unkD4E[0x32];
+} D_80084350_t;
+#else
 typedef struct {
     /* 0x00 */ u8 unk0;
     /* 0x01 */ u8 unk1;
@@ -30,6 +75,7 @@ typedef struct {
     Entry unk320[25];
     u8 unkFD2[0x2E];
 } D_80084350_t;
+#endif
 
 typedef struct {
     s16 unk0;
@@ -125,7 +171,7 @@ extern u8 D_80092248[];
 extern s16 D_800972FC;
 extern D_8008A7B0_t D_8008A7B0[];
 extern D_8008A7B0_t D_8008A7D8[];
-extern s16 D_800AAD98[][16];
+extern s16 D_800AAD98[][ROW_LEN];
 extern Rect6 D_800AA748[];
 
 void func_800A8634(s32 arg0);
@@ -234,9 +280,13 @@ void func_800A0D88(void) {
         *(s32 *)&D_8008A784 = 0x10003;
         break;
     }
+#ifdef VERSION_JP
+    D_800AB198++;
+#else
     if (D_8005ACA8 == 0) {
         D_800AB198++;
     }
+#endif
     if (D_800AB198 >= 14) {
         D_800AB198 = 0;
     }
@@ -245,8 +295,8 @@ void func_800A0D88(void) {
     func_80035610(D_80092248, &D_8008A7B0[D_800972FC], 0);
     func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < 16; j++) {
-            func_8001B490(D_800AAD98[i][j], j * 8 + 0x78, i * 16 + 0x28, 3);
+        for (j = 0; j < ROW_LEN; j++) {
+            func_8001B490(D_800AAD98[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x28, 3);
         }
     }
     for (i = 0; i < 2; i++) {

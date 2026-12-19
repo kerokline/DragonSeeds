@@ -175,6 +175,33 @@ JP `0x80013CCC`, `0x800150E8` is `0x80013EBC`, `0x80015188` is
 `0x80013F54`, `0x8001520C` is `0x80013FD0`, `0x80015290` is `0x8001404C`,
 and `0x8001B25C` is `0x80019C7C`.
 
+### JP round 3 (2026-12-19)
+
+Status: **measured**, JP round 3. It ported 75 of the 77 round-3 US
+matches. 32 needed no conditional, and 43 needed one.
+
+- **US exe `0x8001D180` has no JP twin.** The menu handler table (US
+  `D_80052388`, JP `0x8005082C`) has 6 entries on US and 4 on JP. US
+  `0x8001D180` and `0x8001D454` are the two that JP does not have.
+- **The JP menus differ.** The JP twins of US exe `0x8001BF7C` and
+  `0x8001C25C` (JP `0x8001ACAC`, `0x8001AF44`) are mostly different code.
+  The JP main menu has 3 items. JP `0x8001ACAC` has no jump table.
+- **The camera and model module differs in logic and data**, not only in
+  the compiler (US `0x80051090`-`0x800517A0`). JP has a frame counter
+  that US does not have, and the three JP functions before the twin of US
+  `0x80051090` are the twins of US `0x800514A4`, `0x80051548` and
+  `0x80051688`.
+- **Text**: JP names are 6 glyphs, and US names are 10. JP glyphs are 12
+  to 16 pixels wide. The exe struct `D_80084350` has its fields `0x10`
+  lower after the name on JP, in DM, O1, SM, TM and VM.
+- **Button masks differ in CM, DM, TM and VM too**, as in SM: `0x10`
+  on US is `0x40` on JP.
+- **JP does not test `D_8005ACA8`** in any function of this round. This
+  supports the guess that it is US-only (HANDOFF).
+- **VS**: JP `0x800AD03C` (US `0x800AF0EC`) holds the body of US
+  `0x800AE9E0`, which has no JP twin.
+- **Not ported**: TM `0x800A5B94` (JP `0x800A3D88`).
+
 ## What it means for the plan
 
 The two discs are one code base with localization, as

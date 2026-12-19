@@ -304,6 +304,14 @@ same as the US code, except for addresses. This supports the guess.
 | `JOB/DM.X` `0x800A6CB0`, `0x800A6D3C`, `0x800A702C`, `0x800A70BC` | GCC 2.8.1 with `-mno-split-addresses`. Cygnus with `-fpic` matches only `0x800A6CB0`. | `NOSPLIT_FILES` |
 | Exe `0x80015E48`, `0x80015E6C`, `0x80015E90`, `0x80015EA0` (LZSS) | GCC 2.8.1 with `-mno-split-addresses` and ASPSX 2.34. Cygnus with `-fpic` and ASPSX 2.34 also matches. The build uses the US settings. | `NOSPLIT_FILES`, `ASPSX234_FILES` |
 
+JP round 3 (**measured** 2026-12-19) adds two rows. The JP block of the
+`Makefile` has the same two lists as the US block.
+
+| JP twins (JP disc) | Settings that match | `Makefile` (JP block) |
+|---|---|---|
+| Exe `0x800158C4`, `0x8001595C`, `0x80015C2C` (LZSS, US `0x80016AE0`, `0x80016B78`, `0x80016E48`) | GCC 2.7.2 and ASPSX 2.34: 0 differences. GCC 2.8.1 with `-mno-split-addresses` and ASPSX 2.34 leaves 2, 7 and 7. | `GCC272_FILES` |
+| Exe `0x8004F818` (US `0x80051090`) | The JP default compiler, with maspsx `--expand-div` | `EXPANDDIV_FILES` |
+
 One more JP function matches only with GCC 2.8.1: JP `JOB/VS.X`
 `0x800AF0FC` (US `0x800B0B68`). `GCC281_FILES` lists it.
 
