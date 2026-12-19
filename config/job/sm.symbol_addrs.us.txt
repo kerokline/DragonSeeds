@@ -12,19 +12,23 @@ D_8010D291 = 0x8010D291;
 D_8010D38F = 0x8010D38F;
 // func_800CB2AC reads and writes this byte with its own %hi/%lo pair.
 D_8010D389 = 0x8010D389;
-// libgcc soft-float helpers in the US exe. func_800C8AEC calls them, and
-// GCC emits these names under -msoft-float. They are exe objects, so they
+// libgcc soft-float helpers in the US exe. func_800C8AEC and func_800C7BFC
+// call them, and GCC emits these names under -msoft-float. __addsf3 and
+// __nesf2 are guesses from the alphabetical order of the helpers in the exe;
+// the match of func_800C7BFC confirms the calls. They are exe objects, so they
 // can move to config/symbol_addrs.us.txt. splat warns that they are in no
 // segment of this overlay. That warning is expected. Do not add
 // absolute:True: then splat leaves them out of the undefined-symbols file,
 // and the link fails.
 __adddf3 = 0x8001E2E0;
+__addsf3 = 0x8001E710;
 __divsf3 = 0x8001E980;
 __fixsfsi = 0x8001EC30;
 __floatsidf = 0x8001EDC0;
 __floatsisf = 0x8001EF80;
 __gesf2 = 0x8001F040;
 __muldf3 = 0x8001F150;
+__nesf2 = 0x8001F690;
 __subsf3 = 0x8001F6C0;
 __truncdfsf2 = 0x8001F740;
 // func_800C3144 reads and writes this halfword with its own %hi/%lo pair,
