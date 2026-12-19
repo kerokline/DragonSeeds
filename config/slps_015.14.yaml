@@ -88,7 +88,7 @@ segments:
       - [0x4940, asm]
       - [0x4AD8, c, main/80015758]
       - [0x4B94, c, main/80015810]
-      - [0x4C34, asm]
+      - [0x4C34, c, main/80015520]
       - [0x4E70, c, main/80016874]
       - [0x4EF8, c, main/800165A0]
       - [0x4F54, asm]
