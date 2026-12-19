@@ -69,6 +69,26 @@ extern s16 D_80084340[];
 extern s16 D_80084344;
 extern s16 D_8008A756;
 extern s32 D_8008A938;
+extern s32 D_8008A89C;
+
+/* The buttons that skip the screen. */
+#ifdef VERSION_JP
+#define BD314_SKIP_PAD (D_8008A89C & 0x800)
+#else
+#define BD314_SKIP_PAD (D_8008A938 & 0x840)
+#endif
+
+/*
+ * JP draws sprite 9 only. Its D_8009E404 table has two rows less
+ * before these sprites, and sprite 9 starts at another x.
+ */
+#ifdef VERSION_JP
+#define BD314_ROW 3
+#define BD314_X9 -0x44
+#else
+#define BD314_ROW 5
+#define BD314_X9 -8
+#endif
 typedef struct {
     s32 unk0[6];
     s32 unk18[2];
@@ -130,7 +150,9 @@ void func_800BD314(void) {
         if (D_800EDC00 & 0x4000) {
             if (D_800EEE1C > 0) {
                 D_8008D610[21] = hi;
+#ifndef VERSION_JP
                 D_80092170[8].attribute = hi;
+#endif
                 D_80092170[9].attribute = hi;
             } else {
                 func_800C4680(1, 8);
@@ -138,7 +160,9 @@ void func_800BD314(void) {
                 D_800EDBE0.unk0 = 0xC0;
                 D_800EDBE0.unk2 = 0x780;
                 func_8001E1E8(3, &D_80092170[9], 0, 0);
+#ifndef VERSION_JP
                 D_80092170[8].attribute = hi;
+#endif
                 D_80092170[9].attribute = hi;
                 D_8008A998.unk18[1] = 1;
                 D_800EF894 = D_800C8E60;
@@ -149,19 +173,26 @@ void func_800BD314(void) {
                 }
             }
         } else {
+#ifndef VERSION_JP
             func_8001E1E8(3, &D_80092170[8], 0, 0);
+#endif
             func_8001E1E8(3, &D_80092170[9], 0, 0);
-            n = 5;
+            n = BD314_ROW;
             mode = 0x20001;
-            D_80092170[9].x = -8;
+            D_80092170[9].x = BD314_X9;
             if (D_800EEDF8[0] > 0) {
                 D_800EF0E8 = 8;
                 D_8008D610[24] = 0x14A;
                 if (D_800EDC00 & 0x8000) {
-                    n = 7;
+                    n = BD314_ROW + 2;
+#ifdef VERSION_JP
+                    D_80092170[9].x = -0x4C;
+                    mode = 0x40001;
+#else
                     mode = 0x40001;
                     D_80092170[8].attribute = hi;
                     D_80092170[9].x = -0x4C;
+#endif
                 }
             } else {
                 func_800C4680(0, 8);
@@ -170,6 +201,7 @@ void func_800BD314(void) {
             }
             D_800EDBE0.unk0 = 0xC0;
             D_800EDBE0.unk2 = 0x80;
+#ifndef VERSION_JP
             if (n == 5) {
                 D_80092170[8].x = -0x68;
                 D_80092170[8].y = D_8009E404[0].unk2;
@@ -178,6 +210,7 @@ void func_800BD314(void) {
                 D_80092170[8].u += D_8009E404[0].unk8;
                 D_80092170[8].v += D_8009E404[0].unkA;
             }
+#endif
             D_80092170[9].y = D_8009E404[n].unk2;
             D_80092170[9].w = D_8009E404[n].unk4;
             D_80092170[9].h = D_8009E404[n].unk6;
@@ -198,7 +231,9 @@ void func_800BD314(void) {
         D_8008A998.unk30 = D_800EEDF8[4];
     }
     if (D_80084340[1] == 1) {
+#ifndef VERSION_JP
         func_80035E30(&D_80092170[8], &D_8005AC58[D_800972FC], 1);
+#endif
         func_80035E30(&D_80092170[9], &D_8005AC58[D_800972FC], 1);
     }
     i = ++D_8008D610[20];
@@ -207,7 +242,7 @@ void func_800BD314(void) {
         if (i >= D_800EDBD4 + 40) {
             D_8008D610[21] = 0x80000000;
         }
-        if (i >= 10 && (D_8008A938 & 0x840)) {
+        if (i >= 10 && BD314_SKIP_PAD) {
             D_800EDC00 = flags | 0x02000000;
             D_800EDB1C = -1;
             D_800EDB7C[0] = -1;
@@ -221,7 +256,7 @@ void func_800BD314(void) {
         }
     } else if (D_80084340[1] == 1) {
         if (i >= 10) {
-            if ((D_8008A938 & 0x840) || i >= D_8008D610[24]) {
+            if (BD314_SKIP_PAD || i >= D_8008D610[24]) {
                 D_800EE5B8[0].unk34 = -1;
                 D_800EE5B8[1].unk34 = -1;
                 func_80014A68(0x10001, 0x20, 0x60000000, 0);
