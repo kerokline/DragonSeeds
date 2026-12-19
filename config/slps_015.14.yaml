@@ -120,7 +120,7 @@ segments:
       - [0x7814, c, main/8001A624]
       - [0x7844, asm]
       - [0x7D5C, c, main/8001A654]
-      - [0x7DB0, asm]
+      - [0x7DB0, c, main/8001872C]
       - [0x7E78, c, main/8001A6DC]
       - [0x7F00, c, main/8001A760]
       - [0x7F38, c, main/8001A798]
