@@ -61,7 +61,7 @@ segments:
       - [0x2928, asm, sm_text_2928]
       - [0x4194, c, 800A18AC]
       - [0x4740, c, 800A1E58]
-      - [0x4DDC, asm, sm_text_4DDC]
+      - [0x4DDC, c, 800A24F4]
       - [0x5568, c, 800A2C80]
       - [0x5BBC, asm, sm_text_5BBC]
       - [0xA0E8, c, 800A7800]
