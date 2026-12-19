@@ -117,7 +117,7 @@ segments:
       - [0xB640, c, 800A8D58]
       - [0xB67C, c, 800A8D94]
       - [0xB6A0, c, 800A8DB8]
-      - [0xB6C4, asm, dm_text_B6C4]
+      - [0xB6C4, c, 800A8DDC]
       - [0xB7B4, c, 800A8ECC]
       - [0xB844, c, 800A8F5C]
       - [0xB8D0, asm, dm_text_B8D0]
