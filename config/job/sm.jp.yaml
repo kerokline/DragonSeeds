@@ -62,6 +62,8 @@ segments:
       - [0x3088, c, 8009FDD4]
       - [0x316C, c, 8009FEB8]
       - [0x32F8, asm]
+      - [0x4818, c, 800A18AC]
+      - [0x4DC8, asm]
       - [0x5BE0, c, 800A2C80]
       - [0x6190, asm]
       - [0xAC4C, c, 800A8198]
