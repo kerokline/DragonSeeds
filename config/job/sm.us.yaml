@@ -140,7 +140,7 @@ segments:
       - [0x2F350, c, 800CCA68]
       - [0x2F660, asm, sm_text_2F660]
       - [0x2FA38, c, 800CD150]
-      - [0x2FFAC, asm, sm_text_2FFAC]
+      - [0x2FFAC, c, 800CD6C4]
       - [0x30B14, c, 800CE22C]
       - [0x30DFC, c, 800CE514]
       - [0x3120C, c, 800CE924]
