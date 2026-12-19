@@ -94,6 +94,7 @@ segments:
       - [0x5A90, c, main/80015290]
       - [0x5B14, c, main/80015314]
       - [0x5B88, asm, main/80015388]
+      - [0x5D20, c, main/80015520]
       - [0x5F58, c, main/80015758]
       - [0x6010, c, main/80015810]
       - [0x60AC, c, main/800158AC]
