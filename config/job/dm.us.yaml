@@ -45,11 +45,14 @@ segments:
     vram: 0x8009D718
     subsegments:
       - [0x0, rodata, dm_rodata]
+      - [0x148, .rodata, 8009E3A4]
+      - [0x168, rodata, dm_rodata_168]
       - [0x5C4, .rodata, 800A718C]
       - [0x5F4, rodata, dm_rodata_5F4]
       - [0x66C, c, 8009DD84]
       - [0x838, c, 8009DF50]
-      - [0xC8C, asm, dm_text_C8C]
+      - [0xC8C, c, 8009E3A4]
+      - [0x11F0, asm, dm_text_11F0]
       - [0x1BF4, c, 8009F30C]
       - [0x1F40, asm, dm_text_1F40]
       - [0x57D8, c, 800A2EF0]
