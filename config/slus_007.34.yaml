@@ -69,6 +69,7 @@ segments:
       # 0x80010154-0x800116D0 can hold the rodata of more than one file
       # (0x80018218 to 0x8001BF7C). Those edges are not proven yet.
       - [0x954, rodata, main/80018218]
+      - [0x1ECC, .rodata, main/8001B5A4]
       - [0x1ED0, rodata, main/8001BF7C]
       - [0x2458, rodata, sdk/8001E2E0]
       # .text: game code.
@@ -172,7 +173,7 @@ segments:
       - [0xBB24, c, main/8001B324]
       - [0xBBFC, c, main/8001B3FC]
       - [0xBC90, c, main/8001B490]
-      - [0xBDA4, asm]
+      - [0xBDA4, c, main/8001B5A4]
       - [0xBEAC, c, main/8001B6AC]
       - [0xBF10, c, main/8001B710]
       - [0xBFA4, c, main/8001B7A4]
