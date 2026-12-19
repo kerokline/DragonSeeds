@@ -70,7 +70,9 @@ segments:
       # (0x80018218 to 0x8001BF7C). Those edges are not proven yet.
       - [0x954, rodata, main/80018218]
       - [0x1ECC, .rodata, main/8001B5A4]
-      - [0x1ED0, rodata, main/8001BF7C]
+      - [0x1ED0, rodata, main/800116D0]
+      - [0x1FA8, .rodata, main/8001BF7C]
+      - [0x1FC0, rodata, main/800117C0]
       - [0x2458, rodata, sdk/8001E2E0]
       # .text: game code.
       - [0x3708, asm, main/80012F08]
@@ -198,7 +200,7 @@ segments:
       - [0xC690, c, main/8001BE90]
       - [0xC6F4, c, main/8001BEF4]
       - [0xC758, c, main/8001BF58]
-      - [0xC77C, asm, main/8001BF7C]
+      - [0xC77C, c, main/8001BF7C]
       - [0xCA5C, c, main/8001C25C]
       - [0xCE54, asm]
       - [0xD980, c, main/8001D180]
