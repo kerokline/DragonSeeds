@@ -177,6 +177,7 @@ segments:
       - [0xB7EC, c, main/8001AFEC]
       - [0xB834, c, main/8001B034]
       - [0xB86C, asm]
+      - [0xB9A4, c, main/8001B1A4]
       - [0xBA5C, c, main/8001B25C]
       - [0xBAE8, c, main/8001B2E8]
       - [0xBB24, c, main/8001B324]
