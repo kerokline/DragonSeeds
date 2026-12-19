@@ -53,7 +53,7 @@ segments:
       - [0x7448, c, 800A4B60]
       - [0x7780, c, 800A4E98]
       - [0x7B34, c, 800A524C]
-      - [0x7E88, asm, tm_text_1]
+      - [0x7E88, c, 800A55A0]
       - [0x81D4, c, 800A58EC]
       - [0x847C, asm, tm_text_847C]
       - [0x8A00, c, 800A6118]
