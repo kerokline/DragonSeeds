@@ -129,6 +129,7 @@ segments:
       - [0x2946C, c, 800C78C8]
       - [0x2969C, c, 800C7AFC]
       - [0x2978C, asm]
+      - [0x2A60C, c, 800C8AEC]
       - [0x2AC0C, c, 800C8E8C]
       - [0x2B1C8, c, 800C9444]
       - [0x2B7CC, asm]
