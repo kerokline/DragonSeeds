@@ -77,6 +77,14 @@ extern s32 D_800C8E6C;
 extern s16 D_800972FC;
 extern Struct_8005AC58 D_8005AC58[];
 extern s32 D_8008A938;
+extern s32 D_8008A89C;
+
+/* The buttons that skip the screen. */
+#ifdef VERSION_JP
+#define BD9CC_SKIP_PAD (D_8008A89C & 0x800)
+#else
+#define BD9CC_SKIP_PAD (D_8008A938 & 0x840)
+#endif
 extern Struct_800EE5B8 D_800EE5B8[];
 extern s32 D_800EDC00;
 extern s16 D_8008A756;
@@ -93,6 +101,15 @@ void func_800BD9CC(void) {
         D_8008D610.unk50 = 0;
         func_800C4680(0, 9);
         D_800EDB7C = -0x7FFD;
+#ifdef VERSION_JP
+        func_8001E1E8(3, &D_80092170.spr[1], 0, 0);
+        D_80092170.spr[1].x = -0x30;
+        D_80092170.spr[1].y = D_8009E404[13];
+        D_80092170.spr[1].w = D_8009E404[14];
+        D_80092170.spr[1].h = D_8009E404[15];
+        D_80092170.spr[1].u += D_8009E404[16];
+        D_80092170.spr[1].v += D_8009E404[17];
+#else
         func_8001E1E8(3, &D_80092170.spr[0], 0, 0);
         D_80092170.spr[0].x = -0x60;
         D_80092170.spr[0].y = D_8009E404[1];
@@ -107,6 +124,7 @@ void func_800BD9CC(void) {
         D_80092170.spr[1].h = D_8009E404[9];
         D_80092170.spr[1].u += D_8009E404[10];
         D_80092170.spr[1].v += D_8009E404[11];
+#endif
         func_8001A938();
         func_80018CC4(0x10001);
         D_800EF0E8 = 0x10;
@@ -118,11 +136,13 @@ void func_800BD9CC(void) {
     if (D_800EDBB8[0].unk0 == 9 && D_800EDBB8[0].unk4 == 0x13) {
         D_800EF890[0] = D_800C8E6C;
     }
+#ifndef VERSION_JP
     func_80035E30(&D_80092290[0], &D_8005AC58[D_800972FC], 1);
+#endif
     func_80035E30(&D_80092290[1], &D_8005AC58[D_800972FC], 1);
     n = ++D_8008D610.unk50;
     if (n >= 10) {
-        if ((D_8008A938 & 0x840) || n >= 0x1CC) {
+        if (BD9CC_SKIP_PAD || n >= 0x1CC) {
             D_800EE5B8[0].unk34 = -1;
             D_800EE5B8[1].unk34 = -1;
             func_80014A68(0x10001, 0x20, 0x60000000, 0);

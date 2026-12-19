@@ -40,6 +40,12 @@ void func_800AC548(s16 arg0, u8 *arg1) {
     s32 n;
     s32 m;
     PrimFT4 *p;
+#ifdef VERSION_JP
+    s32 a;
+#define AC548_ROW ((a >> 16) * 2 + i)
+#else
+#define AC548_ROW (arg0 * 2 + i)
+#endif
 
     D_800EB8F4 = (u16 *)(arg1 + 0xAE);
     D_800ECBD2 = *D_800EB8F4++;
@@ -51,14 +57,18 @@ void func_800AC548(s16 arg0, u8 *arg1) {
     do {
         i = 0;
     } while (0);
+#ifdef VERSION_JP
+    /* REFACTOR(count): a shifted copy of arg0, set before the loop; JP keeps the sll out of the loop */
+    a = arg0 << 16;
+#endif
     n = D_800ECBD2;
     m = (s16)D_800ECBD2;
 loop:
     /* REFACTOR(weight): loop-depth weight for the inner loop without invariant motion; sets the lh/lhu order and t1-t3 */
     do {
         for (j = 0; j < 20; j++) {
-            D_800ED010[arg0 * 2 + i][j].tag = 0x09000000;
-            p = &D_800ED010[arg0 * 2 + i][j];
+            D_800ED010[AC548_ROW][j].tag = 0x09000000;
+            p = &D_800ED010[AC548_ROW][j];
             p->rgbc0 = 0x2E808080;
             k = j - j / m * n;
             D_800EC6F0 = p;
