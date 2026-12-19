@@ -115,7 +115,7 @@ segments:
       - [0x66E8, c, main/80017E1C]
       - [0x6804, asm]
       - [0x752C, c, main/8001A6A8]
-      - [0x7538, asm]
+      - [0x7538, c, main/80017F34]
       - [0x7778, c, main/80018170]
       - [0x7814, c, main/8001A624]
       - [0x7844, asm]
