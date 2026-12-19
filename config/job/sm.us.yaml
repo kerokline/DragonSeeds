@@ -62,7 +62,7 @@ segments:
       - [0x22464, c, 800BFB7C]
       - [0x224F0, c, 800BFC08]
       - [0x225B4, c, 800BFCCC]
-      - [0x225E0, asm, sm_text_225E0]
+      - [0x225E0, c, 800BFCF8]
       - [0x2261C, c, 800BFD34]
       - [0x22624, c, 800BFD3C]
       - [0x226BC, c, 800BFDD4]
