@@ -59,6 +59,8 @@ segments:
       # file would start at 0xC22, so two zero bytes fill the gap.
       - [0xC22, pad]
       - [0xC24, rodata, sm_rodata_C24]
+      - [0xC34, .rodata, 800C566C]
+      - [0xC4C, rodata, sm_rodata_C4C]
       - [0x2F40, .rodata, 800D6870]
       - [0x2F4C, rodata, sm_rodata_2F4C]
       - [0x3088, c, 8009FDD4]
@@ -113,7 +115,7 @@ segments:
       - [0x25E2C, c, 800C4070]
       - [0x25FE8, asm]
       - [0x27454, c, 800C6350]
-      - [0x27494, asm]
+      - [0x27494, c, 800C566C]
       - [0x2772C, c, 800C6288]
       - [0x2778C, c, 800C5A7C]
       - [0x279B8, c, 800C5CC8]
