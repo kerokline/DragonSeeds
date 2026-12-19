@@ -52,6 +52,11 @@ segments:
       - [0x0, rodata, sm_rodata]
       - [0xA78, .rodata, 800B88F8]
       - [0xA90, rodata, sm_rodata_A90]
+      - [0xC1C, .rodata, 800C3144]
+      # The local array of 800C3144 is 6 bytes. With subalign 2, the next
+      # file would start at 0xC22, so two zero bytes fill the gap.
+      - [0xC22, pad]
+      - [0xC24, rodata, sm_rodata_C24]
       - [0x2F40, .rodata, 800D6870]
       - [0x2F4C, rodata, sm_rodata_2F4C]
       - [0x3088, c, 8009FDD4]
@@ -92,6 +97,8 @@ segments:
       - [0x2362C, c, 800C1744]
       - [0x238BC, c, 800C19D4]
       - [0x23B5C, asm]
+      - [0x24F1C, c, 800C3144]
+      - [0x25578, asm]
       - [0x259B0, c, 800C3C00]
       - [0x25B90, c, 800C3DDC]
       - [0x25C98, c, 800C3EE0]
