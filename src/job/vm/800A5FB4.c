@@ -105,8 +105,9 @@ void *memcpy(void *dst, const void *src, u32 n);
 
 /* US 0x800A35E8 (JOB/VM.X) */
 s32 func_800A5FB4(s32 arg0, s32 arg1) {
-    /* A local copy of the parameter. With the parameter itself, global
-       allocation ranks the index below the draw loop values. */
+    /* REFACTOR(count): a local copy of the parameter. It halves the life
+       of the index, so global allocation ranks it above the draw loop
+       values. */
     s32 player = arg1;
     s32 ret;
     s32 flags;
@@ -213,8 +214,9 @@ s32 func_800A5FB4(s32 arg0, s32 arg1) {
             D_800AB290[player].unk8++;
         }
         break;
-    /* The same body as case 1. Cross-jumping keeps one copy, but the
-       flags references of both copies decide its saved register. */
+    /* REFACTOR(count): the same body as case 1. Cross-jumping keeps one
+       copy, but the flags references of both copies decide its saved
+       register. */
     case 7:
         flags |= 1;
         if (func_8001A624() == -1) {
@@ -297,6 +299,8 @@ s32 func_800A5FB4(s32 arg0, s32 arg1) {
         D_800AB290[player].unk8++;
     }
     case 11:
+        /* REFACTOR(count): two ORs, not one, add a flags reference and
+           give flags its saved register. */
         flags |= 1;
         flags |= 4;
         func_80018218(D_8008D800);
@@ -331,6 +335,8 @@ s32 func_800A5FB4(s32 arg0, s32 arg1) {
         D_800AB290[player].unk8++;
     }
     case 13:
+        /* REFACTOR(count): two ORs, not one, add a flags reference and
+           give flags its saved register. */
         flags |= 1;
         flags |= 4;
         func_80018218(D_8008D800);
@@ -343,6 +349,8 @@ s32 func_800A5FB4(s32 arg0, s32 arg1) {
         }
         break;
     case 14:
+        /* REFACTOR(count): two ORs, not one, add a flags reference and
+           give flags its saved register. */
         flags |= 1;
         flags |= 8;
         D_800AB1A0[player] = 4;
@@ -354,6 +362,8 @@ s32 func_800A5FB4(s32 arg0, s32 arg1) {
         }
         break;
     default:
+        /* REFACTOR(count): two ORs, not one, add a flags reference and
+           give flags its saved register. */
         flags |= 1;
         flags |= 0x10;
         ret = 1;
