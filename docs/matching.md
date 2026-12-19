@@ -629,6 +629,27 @@ table below.
 | `jal` to exe functions with no name in soft-float code | The libgcc names in the overlay's JP map. Confirm each helper by its first words against US. | `JOB/SM.X` `0x800C8AEC` |
 | A new `c` segment in the middle of an `asm` range hides the asm after it | Add an `[end, asm]` segment after the new `c` segment | Exe JP `0x8004F818`, `0x80014C98` |
 | Two lanes map one exe name | Keep one line. A repeated line stops splat. Check also that no JP address has two names: a "JP-only" name can be the twin of a US name that another lane mapped. | `D_80088690` (JP `0x80095D28`), round 3 merge |
+| `(&S.v[k])[i]`: the base is offset before the index, where US has `S.v[i + k]` | A macro for each region. JP writes `(&S.v[k])[i]` | Exe `0x8001C954`, `0x8001D990` |
+| A multiply by 72 built from two shifts of the index | Write the index as `v << 1`, not `v * 2` (JP-only block) | Exe `0x8001D990` |
+| A loop bound in a temp register, where US keeps it in a saved register | Set the bound variable just before the loop on JP, and use the plain constants later | Exe `0x80012F08` |
+| A US screen with no JP code and no JP rodata | No port. List it as US-only | Exe `0x8001D180`, `0x8001D454` |
+| The JP twins of the US `REORDER_FILES` | The same list in the JP block of the `Makefile`. Do not change the US list. | `JOB/DM.X` `0x800A8DDC`, `0x800A8FE8`, `0x800A907C` |
+| An older JP screen (other rows, lengths and pages) | The whole body under `#ifdef VERSION_JP`, with the US body under `#else` | `JOB/DM.X` `0x8009E908`, `0x800A5D00` |
+| `default:` placed first in the code of a switch | Put `default:` first in the JP switch | `JOB/DM.X` `0x800A5D00` |
+| An index register one rank too low | Weight blocks. Nested blocks add more weight. Tag each one. | `JOB/DM.X` `0x800A5D00` |
+| Two counters in different registers where US uses one variable | A different variable for one of them on JP | `JOB/TM.X` `0x8009E1E8` |
+| An `ori` of a flag word placed late in a block | Put `flags \|= X` after the call that comes next. The scheduler can move it over the call. | `JOB/TM.X` `0x8009E1E8` |
+| A multiply by `0x72` where US has `0x82` | The JP save slot is `0x72` bytes, and the JP save block is `0xD80` bytes (6-character names) | `JOB/TM.X` `0x8009E1E8`, `JOB/VS.X` `0x800BEA9C` |
+| A `sll` of a parameter moved out of a `goto` loop, with the `sra` kept in the loop | A JP-only shifted copy before the label | `JOB/VS.X` `0x800AC548` |
+| Address `base + a*N`, then `+ b`, where US adds `a*N + b` first. A cast to a 2D type does not give it. | Declare the `extern` as a real 2D array under `#ifdef VERSION_JP` | `JOB/VS.X` `0x800BDCD0`, `0x800BEA9C` |
+| The skip-button test reads another pad word with another mask | One macro for each region | `JOB/VS.X` `0x800BD9CC`, `0x800BD314`, `0x800BDCD0`, `0x800BE254` |
+| Each `case` loads its value, then jumps to a shared tail | Under JP, put `x = ...` in each case and the label after it | `JOB/VS.X` `0x800BEA9C` |
+| `lhu` where US has `lw` of the same global | `*(u16 *)&D_...` under JP | `JOB/VS.X` `0x800B6B44` |
+| An index `(x-k)*2` that is not folded; byte pairs indexed separately | An array of 2-byte pair structs in the JP struct | `JOB/SM.X` `0x800C2A50`, `0x800C37BC` |
+| A row offset folded into the symbol address (`%hi(sym+N)`) | `*(A[1] + x)`, not `A[1][x]` | `JOB/SM.X` `0x800C2A50` |
+| An `lwl`/`lwr` copy from a rodata object that another function also reads | A file-scope `const` struct, copied by struct assignment. The C file must define the object. | `JOB/SM.X` `0x800C7BFC` |
+| An `lwl`/`lwr` copy of a rodata object that only this function reads | A local array initializer | `JOB/SM.X` `0x800C7BFC` |
+| A button branch that US has and JP does not | Write the button tests again under `#ifdef VERSION_JP` | `JOB/SM.X` `0x800CE924` |
 
 Not solved, JP round 3: `JOB/TM.X` `0x800A5B94` (JP `0x800A3D88`). The JP
 body is written. 12 differences are left, all in register choice: retail
@@ -636,6 +657,27 @@ keeps an index in `a0`, and ours puts it in `s2`. The loops that share a
 counter decide the order of `s0`-`s2`. A search of about 1,000 ways to
 share the counters gave 12 at best. The file is in WSL on the owner's
 machine, at `~/ds-r3/jp-tmvm/open/800A5B94.c`.
+
+Not solved, JP round 4 (JP disc). Each file is in WSL on the owner's
+machine, under `~/ds-r4/`:
+
+| US | JP | Left | First difference | File |
+|---|---|---|---|---|
+| `JOB/SM.X` `0x800C1D68` | `0x800BF694` | 1 | Retail tests `D_8010D29C` again at the branch target. Our build threads the jump past that test. | `jp-sm/open/800C1D68.c` |
+| `JOB/SM.X` `0x800CD6C4` | `0x800CAE80` | 3 | A sum goes to `a1` and is stored late. Retail has it in `v0` and stores it at once. JP has a different screen here. | `jp-sm/open/800CD6C4.c` |
+| `JOB/VM.X` `0x8009E290` | `0x8009C718` | 3 | Retail computes `arg1*4` before it loads the address of `D_800AB290`. When it lands, name JP `0x800A8734` as `D_800AAD58`. | `jp-dmtmvm/open/8009E290.c` |
+| `JOB/TM.X` `0x800A35E8` | `0x800A190C` | 12 | Retail keeps `player<<2` and adds `player` in each row. Ours keeps `player*5`. | `jp-dmtmvm/open/800A35E8.c` |
+| `JOB/VM.X` `0x800A5FB4` | `0x800A4584` | 11 hunks | The two blockers above together | `jp-dmtmvm/open/800A5FB4.c` |
+
+No JP twin: exe `0x8001D454`. The JP text and rodata have no space for it
+between the twins of `0x8001C954` and `0x8001D990`. Exe `0x8001D180` is
+US-only for the same reason.
+
+Names corrected in JP round 4: `D_800EB690_jp` is the twin of US
+`D_800EE0E8` (`JOB/VS.X`). `D_800F7A38_jp`, `D_800F8468_jp` and
+`D_800F48E0_jp` are the twins of US `D_801067A8`, `D_80107DA4` and
+`D_8010095C` (`JOB/SM.X`). The relocations of the ported twins prove each
+one.
 
 ## Traps
 

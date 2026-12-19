@@ -7,14 +7,16 @@ the result in the doc it belongs to.
    `make` checks all eight US images. CI has no disc, so it checks only
    tools and docs. A disc job needs a runner that holds a disc, such as a
    self-hosted runner. The owner decides where that runner is.
-2. **Port each new US match to JP.** JP round 3 ported every round-3 US
-   match that has a JP twin, except one: TM `0x800A5B94` (JP
-   `0x800A3D88`). Its JP body is written, and 12 differences are left, all
-   in register choice ([`matching.md`](matching.md), "Porting to JP"). Keep
-   the rule: a US match is done when its JP twin builds too, or when it
-   has no JP twin. Use the method in [`matching.md`](matching.md). Six
-   pairs in the round-1 pairing table were wrong ([`discs.md`](discs.md)).
-   Check each twin by what it calls and what it writes.
+2. **Port each new US match to JP.** JP round 4 ported 39 of the 45
+   round-4 US matches. One has no JP twin (exe `0x8001D454`). Six US
+   matches are open on JP: TM `0x800A5B94` and `0x800A35E8`, VM
+   `0x8009E290` and `0x800A5FB4`, SM `0x800C1D68` and `0x800CD6C4`. Each
+   has a written JP body and 1 to 12 differences
+   ([`matching.md`](matching.md), "Porting to JP"). Keep the rule: a US
+   match is done when its JP twin builds too, or when it has no JP twin.
+   Check each twin by what it calls and what it writes. Six pairs in the
+   round-1 pairing table were wrong ([`discs.md`](discs.md)), and rounds
+   3 and 4 found "JP-only" names that are twins of US names.
 3. **Match more functions.** Read [`matching.md`](matching.md) first,
    including the round-4 lessons, the open blockers and the near misses
    after round 4. Leads, all US:
@@ -99,6 +101,12 @@ the result in the doc it belongs to.
   `73f88f8b`. Read it with `git show 73f88f8b:docs/matching.md`.
 - A lane's compare script can count `s8` against `fp`, or hide an offset.
   Only `make` proves a match.
+- A stale object can hide a broken file list in the `Makefile`. JP round
+  4 had this: a port commit cut the US `REORDER_FILES` list, and `make`
+  printed OK until the objects were removed. After a change to a file
+  list, remove the objects of that folder and run `make` again.
+- Splat does not export a symbol that is inside a C rodata subsegment.
+  The C file must define it (`JOB/SM.X` `0x800C7BFC` on JP).
 - `make` runs in WSL or Linux. The pinned `cpp` reads the C and writes to
   `cc1` on a pipe, so the 32-bit `cc1` never opens a file. This is why the
   build works from a checkout on `/mnt/c`.

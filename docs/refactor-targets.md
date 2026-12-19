@@ -26,36 +26,52 @@ A comment on the line above the form gives its kind. Find all of them with
 | Image (US) | Function | File and line | What it does |
 |---|---|---|---|
 | Exe | `0x8001B1A4` | `src/main/8001B1A4.c:22` | Four levels around `len += 1;`. They raise `len` above `p` in global allocation. Levels 1 to 3 did not change the order. |
-| `JOB/SM.X` | `0x800B8558` | `src/job/sm/800B8558.c:43` | `do { i = 0; } while (0);` raises `i` above `total`. `i` has 7 references and needs 8. About 35 plain forms did not match. |
-| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:27` | Raises `mask` above `j` |
-| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:50` | Around `k++;` after a call. The loop notes keep the increment after the `jal`. |
-| `JOB/VS.X` | `0x800AC548` | `src/job/vs/800AC548.c:50` | `do { i = 0; } while (0);` raises `i` above `n` |
-| `JOB/VS.X` | `0x800AC548` | `src/job/vs/800AC548.c:57` | Around the inner loop. It adds loop depth with no invariant motion. |
-| `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:163` | `do { k = i << 2; } while (0);` raises the scaled index above `w` in local allocation |
+| `JOB/SM.X` | `0x800B8558` | `src/job/sm/800B8558.c:51` | `do { i = 0; } while (0);` raises `i` above `total`. `i` has 7 references and needs 8. About 35 plain forms did not match. |
+| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:29` | Raises `mask` above `j` |
+| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:64` | Around `k++;` after a call. The loop notes keep the increment after the `jal`. |
+| `JOB/VS.X` | `0x800AC548` | `src/job/vs/800AC548.c:56` | `do { i = 0; } while (0);` raises `i` above `n` |
+| `JOB/VS.X` | `0x800AC548` | `src/job/vs/800AC548.c:67` | Around the inner loop. It adds loop depth with no invariant motion. |
+| `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:201` | `do { k = i << 2; } while (0);` raises the scaled index above `w` in local allocation |
 
 ## Count forms
 
 | Image (US) | Function | File and line | What it does |
 |---|---|---|---|
-| Exe | `0x80012F08` | `src/main/80012F08.c:180`, `:186` | Uses the counter `i` again for two archive header words. The longer life puts the clear-loop pointer first. |
-| `JOB/DM.X` | `0x8009E908` | `src/job/dm/8009E908.c:218` | `p += 4; p += 4;` for `p += 8;`. It replaced a weight block. |
+| Exe | `0x80012F08` | `src/main/80012F08.c:193`, `:200` | Uses the counter `i` again for two archive header words. The longer life puts the clear-loop pointer first. |
+| `JOB/DM.X` | `0x8009E908` | `src/job/dm/8009E908.c:209`, `:390` | `p += 4; p += 4;` for `p += 8;`. It replaced a weight block. |
 | `JOB/SM.X` | `0x800BCA04` | `src/job/sm/800BCA04.c:16` | Copies of `arg3` and `arg1` to locals |
-| `JOB/SM.X` | `0x800BF310` | `src/job/sm/800BF310.c:57` | A copy of `arg1` to a local |
+| `JOB/SM.X` | `0x800BF310` | `src/job/sm/800BF310.c:83` | A copy of `arg1` to a local |
 | `JOB/SM.X` | `0x800C1D68` | `src/job/sm/800C1D68.c:172` | Three pointers to one record |
-| `JOB/SM.X` | `0x800C490C` | `src/job/sm/800C490C.c:37` | A copy of `arg0` to a local, after `i = 0` |
-| `JOB/TM.X` | `0x8009E1E8` | `src/job/tm/8009E1E8.c:183` | One sum, byte and pointer for both checksum blocks |
+| `JOB/SM.X` | `0x800C490C` | `src/job/sm/800C490C.c:75` | A copy of `arg0` to a local, after `i = 0` |
+| `JOB/TM.X` | `0x8009E1E8` | `src/job/tm/8009E1E8.c:263` | One sum, byte and pointer for both checksum blocks |
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:106` | A copy of `arg1` to a local |
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:215` | `case 7` as a separate copy of the `case 1` body. Not measured as necessary on TM. |
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:298`, `:334`, `:348`, `:360` | `flags \|= 1; flags \|= N;` as two statements |
 | `JOB/VM.X` | `0x8009E290` | `src/job/vm/8009E290.c:198` | The same as TM `0x8009E1E8`. Not measured as necessary on VM. |
 | `JOB/VM.X` | `0x800A5FB4` | `src/job/vm/800A5FB4.c:108`, `:217`, `:302`, `:338`, `:352`, `:365` | The same forms as TM `0x800A35E8` |
-| `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:154`, `:161` | A table-base local for each case |
+| `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:192`, `:199` | A table-base local for each case |
 
 ## Layout forms
 
 | Image (US) | Function | File and line | What it does |
 |---|---|---|---|
 | Exe | `0x80016780` | `src/main/80016780.c:25` | A `do { } while (0);` around the entry tests. `loop.c` then does not move the read-error return, and the reload pass keeps `move a2, zero`. |
+
+## JP-only forms
+
+These forms are in a `VERSION_JP` block. The JP twin needs them, and the US
+function does not. Measured in JP round 4, JP disc.
+
+| Image (JP) | Function (US address) | File and line | Tag | What it does |
+|---|---|---|---|---|
+| `JOB/DM.X` | `0x800A5D00` (JP `0x800A3FD0`) | `src/job/dm/800A5D00.c:151` | weight | Three empty loops raise the count of `i`, so that it gets `s1` |
+| `JOB/DM.X` | `0x800A5D00` | `src/job/dm/800A5D00.c:249` | weight, count | Two empty loops and a split statement for the same `i` |
+| `JOB/SM.X` | `0x800BF310` (JP `0x800BD32C`) | `src/job/sm/800BF310.c:80` | count | A copy of `arg0` to a local puts it in `s2` |
+| `JOB/VS.X` | `0x800AC548` (JP `0x800AA3A8`) | `src/job/vs/800AC548.c:61` | count | A shifted copy of `arg0` before the loop keeps the `sll` out of the loop |
+| Exe | `0x8001D990` (JP `0x8001BCA8`) | `src/main/8001D990.c:157` | layout | `v << 1`, not `v * 2`, keeps two shifts apart in a multiply by 72 |
+
+On JP, `JOB/VS.X` `0x800BEA9C` does not need its US weight block or its two
+base locals. They are in the US arm of the conditional.
 
 ## Other forms to look at again
 
