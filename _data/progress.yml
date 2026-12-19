@@ -1,14 +1,14 @@
 # Written by tools/progress.py on the main branch. Do not edit by hand.
 updated: 2026-12-19
-commit: ed54d916992a
+commit: 0a9754645cdc
 version: us
 images:
   - name: SLUS_007.34
     game:
       functions: 146
-      functions_matched: 128
+      functions_matched: 136
       bytes: 48052
-      bytes_matched: 27216
+      bytes_matched: 36312
     sdk:
       functions: 938
       functions_matched: 0
@@ -23,9 +23,9 @@ images:
   - name: JOB/DM.X
     game:
       functions: 70
-      functions_matched: 59
+      functions_matched: 65
       bytes: 47028
-      bytes_matched: 23644
+      bytes_matched: 31380
   - name: JOB/O1.X
     game:
       functions: 5
@@ -35,24 +35,24 @@ images:
   - name: JOB/SM.X
     game:
       functions: 165
-      functions_matched: 119
+      functions_matched: 136
       bytes: 252820
-      bytes_matched: 65228
+      bytes_matched: 99228
   - name: JOB/TM.X
     game:
       functions: 18
-      functions_matched: 14
+      functions_matched: 16
       bytes: 34920
-      bytes_matched: 10696
+      bytes_matched: 26400
   - name: JOB/VM.X
     game:
       functions: 19
-      functions_matched: 15
+      functions_matched: 17
       bytes: 44376
-      bytes_matched: 11828
+      bytes_matched: 28472
   - name: JOB/VS.X
     game:
       functions: 106
-      functions_matched: 75
+      functions_matched: 85
       bytes: 155828
-      bytes_matched: 37144
+      bytes_matched: 50684
