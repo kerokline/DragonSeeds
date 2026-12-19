@@ -137,7 +137,7 @@ segments:
       - [0x8FF4, asm]
       - [0x91FC, c, main/800189FC]
       - [0x93BC, c, main/80018BBC]
-      - [0x94C4, asm]
+      - [0x94C4, c, main/80018CC4]
       - [0x968C, c, main/80018E8C]
       - [0x9860, c, main/80019060]
       - [0x9930, asm]
