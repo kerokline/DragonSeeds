@@ -215,6 +215,7 @@ loop:
         spr[6].unk14 = 0x30;
     }
     func_80035610(&D_80092248, &D_8008A7B0[D_800972FC], 0);
+    /* REFACTOR(count): two steps give p one more reference, so it outranks i in global allocation */
     p += 4;
     p += 4;
     i++;
