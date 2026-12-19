@@ -69,6 +69,8 @@ segments:
       - [0xABE4, asm, sm_text_ABE4]
       - [0xD598, c, 800AACB0]
       - [0xD8A8, asm, sm_text_D8A8]
+      - [0x106B4, c, 800ADDCC]
+      - [0x10800, asm, sm_text_10800]
       - [0x1AA54, c, 800B816C]
       - [0x1AE40, c, 800B8558]
       - [0x1B1E0, c, 800B88F8]
