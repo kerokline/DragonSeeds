@@ -183,7 +183,7 @@ void func_800A75C0(s32, s32, s32, s32);
 void func_800A7CC8(s32);
 void *memcpy(void *dst, const void *src, u32 n);
 
-/* US 0x8009E1E8 (JOB/VM.X) */
+/* US 0x8009E290 (JOB/VM.X) */
 s32 func_8009E290(s32 arg0, s32 arg1) {
     s32 buf[8];
     s32 flags;

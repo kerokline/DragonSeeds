@@ -103,7 +103,7 @@ void func_80035610(void *, S20 *, s32);
 void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void *memcpy(void *dst, const void *src, u32 n);
 
-/* US 0x800A35E8 (JOB/VM.X) */
+/* US 0x800A5FB4 (JOB/VM.X) */
 s32 func_800A5FB4(s32 arg0, s32 arg1) {
     /* REFACTOR(count): a local copy of the parameter. It halves the life
        of the index, so global allocation ranks it above the draw loop
