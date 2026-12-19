@@ -198,6 +198,9 @@ segments:
       # .text: PsyQ 4.3 library (docs/toolchain.md), then code after
       # 0x80051090 that the signatures did not identify.
       - [0xEAE0, asm, sdk/8001E2E0]
+      - [0x41E88, c, main/80051688]
+      - [0x41F14, asm]
+      - [0x41FA0, asm]
       # .data starts at 0x8005186C: a table of game function pointers.
       - [0x4206C, data, main_data]
       - { start: 0x4B430, type: bss, vram: 0x8005AC30, name: main_bss }
