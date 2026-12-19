@@ -34,6 +34,8 @@ void func_800C490C(s32 arg0) {
     float cur;
 
     i = 0;
+    /* REFACTOR(count): the copy of arg0 moves its register copy after
+     * i = 0, as in retail. */
     id = arg0;
     switch (D_800F874D & 1) {
     case 0:

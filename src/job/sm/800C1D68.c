@@ -169,6 +169,8 @@ void func_800C1D68(void) {
                 D_8010D2A0.unk6 = D_8010D323 * 16 - 0x50;
                 t = D_8008A774 * 8;
                 i = t & 0xF8;
+                /* REFACTOR(count): three pointers to one record give the
+                 * three base copies (v1, a1, a2) that retail uses. */
                 s = &D_8010D2A0;
                 p = &D_8010D2A0;
                 r = &D_8010D2A0;
