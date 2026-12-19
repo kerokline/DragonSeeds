@@ -101,7 +101,7 @@ segments:
       - [0x63D8, c, main/80015BD8]
       - [0x65B8, c, main/80015DB8]
       - [0x68B8, c, main/800160B8]
-      - [0x6A34, asm]
+      - [0x6A34, c, main/80016234]
       - [0x6DA0, c, main/800165A0]
       - [0x6DFC, c, main/800165FC]
       - [0x6ED0, c, main/800166D0]
