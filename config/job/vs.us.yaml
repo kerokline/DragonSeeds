@@ -89,6 +89,8 @@ segments:
       - [0x139FC, c, 800B1114]
       - [0x13E9C, c, 800B15B4]
       - [0x14440, asm, vs_text_14440]
+      - [0x1942C, c, 800B6B44]
+      - [0x19B4C, asm, vs_text_19B4C]
       - [0x1A3E4, c, 800B7AFC]
       - [0x1A53C, asm, vs_text_1A53C]
       - [0x1BBF0, c, 800B9308]
