@@ -429,3 +429,4 @@ D_800F48E0_jp = 0x800F48E0;  // JP-only object
 func_800C8AEC = 0x800C6144;
 D_8009C784_jp = 0x8009C784;  // JP-only object
 func_800BCA04 = 0x800BA6D4;
+func_800BBD68 = 0x800B9894;

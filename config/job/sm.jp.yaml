@@ -85,6 +85,7 @@ segments:
       - [0x1A7A4, asm]
       - [0x1AB40, c, 800B88F8]
       - [0x1B13C, asm]
+      - [0x1DD5C, c, 800BBD68]
       - [0x1E42C, c, 800BFD34]
       - [0x1E434, c, 800BF980]
       - [0x1E460, c, 800BF9AC]
