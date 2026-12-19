@@ -9,7 +9,9 @@ typedef struct {
     u32 flg;
     MATRIX coord;
     MATRIX workm;
+    void *param;
     void *super;
+    void *sub;
 } GsCOORDINATE2;
 
 typedef struct {
