@@ -21,9 +21,17 @@ void func_8001B834(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 
 void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void func_8001A6DC(s32 arg0);
 
+/* JP scans fewer codes for a page, reads other buttons, and draws wider
+   glyphs (JP disc). */
+#ifdef VERSION_JP
+#define SCAN_MAX 37
+#define BUTTONS 0x60
+#define GLYPH_W 12
+#else
 #define SCAN_MAX 0x3A
 #define BUTTONS 0x80
 #define GLYPH_W 8
+#endif
 
 /* US 0x800A574C (JOB/DM.X). The same code as JOB/O1.X 0x8009DF04. */
 void func_800A574C(u16 *text, s16 x, s16 y) {
@@ -70,7 +78,11 @@ void func_800A574C(u16 *text, s16 x, s16 y) {
         } else if (D_800C2658.unk8 == D_800C2658.unkC) {
             D_800C2658.unk0 = 2;
         } else {
+#ifdef VERSION_JP
+            if (D_8008A774 & 1) {
+#else
             if ((D_8008A774 & 1) && D_8005ACA8 == 0) {
+#endif
                 D_800C2658.unk8++;
             }
             c = text[D_800C2658.unk8];
@@ -124,11 +136,15 @@ void func_800A574C(u16 *text, s16 x, s16 y) {
             break;
         default:
         case 0:
+#ifdef VERSION_JP
+            func_8001B490(text[i] % 4096, x + dx, y + dy, 3);
+#else
             code = text[i] % 4096;
             if (code == 0xFA0) {
                 code = 0;
             }
             func_8001B490(code, x + dx, y + dy, 3);
+#endif
             dx += GLYPH_W;
             break;
         }
