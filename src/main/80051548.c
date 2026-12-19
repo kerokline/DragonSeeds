@@ -44,7 +44,16 @@ void func_80036858(MATRIX *m);
 void func_800388A0(GsCOORDINATE2 *c, MATRIX *m);
 void func_8003682C(MATRIX *m);
 void func_80039020(GsDOBJ2 *obj, void *ot, s32 shift, void *scratch);
+#ifdef VERSION_JP
+/* JP counts the objects in a u32, and keeps its own frame counter in
+   place of hold. */
+extern u32 D_8009D700;
+extern s32 D_80097DF8_jp;
+#define HOLD D_80097DF8_jp
+#else
 extern u8 D_8009D700;
+#define HOLD hold
+#endif
 extern GsDOBJ2 D_8009D6E0[];
 
 /* US 0x80051548 */
@@ -53,7 +62,7 @@ s32 func_80051548(void *ot, u16 shift, s32 hold) {
     s32 i;
     GsDOBJ2 *obj;
 
-    if (D_8009D6D8 == 0 || func_800512F0(hold) == 0) {
+    if (D_8009D6D8 == 0 || func_800512F0(HOLD) == 0) {
         return 0;
     }
     func_80037F40(&D_8009D658);
@@ -67,8 +76,15 @@ s32 func_80051548(void *ot, u16 shift, s32 hold) {
         func_8003682C(&m);
         func_80039020(obj, ot, 14 - shift, (void *)0x1F800000);
     }
+#ifdef VERSION_JP
+    D_80097DF8_jp++;
+    if (D_8009D6D8 != 0) {
+        D_8009D6D8--;
+    }
+#else
     if (D_8009D6D8 != 0 && hold == 0) {
         D_8009D6D8--;
     }
+#endif
     return 1;
 }

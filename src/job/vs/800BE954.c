@@ -13,11 +13,11 @@ extern s32 D_8008D65C;
 extern s32 D_80093874;
 
 #ifdef VERSION_JP
-extern u8 D_80095D28_jp[];
+extern u8 D_80088690[];
 extern s32 D_800EB690_jp[];
 
 /* JP 0x800BCB08 (US 0x800BE954). The JP body is mostly different: JP
-   copies four bytes of D_80095D28_jp into D_800EB690_jp, sets flags of
+   copies four bytes of D_80088690 into D_800EB690_jp, sets flags of
    D_800EDC00 from them, and has no early return. D_80093874 = 0 is in
    both branches: one store after them gives a new `lui`. */
 void func_800BE954(void) {
@@ -36,12 +36,12 @@ void func_800BE954(void) {
         func_8001A938();
     }
     func_8001BF7C(flag, mode, 0);
-    a = D_80095D28_jp[0];
+    a = D_80088690[0];
     D_800EB690_jp[0] = a & 1;
     D_800EB690_jp[1] = (a >> 4) & 1;
-    D_800EB690_jp[2] = D_80095D28_jp[1];
-    D_800EB690_jp[3] = D_80095D28_jp[2];
-    D_800EB690_jp[4] = D_80095D28_jp[3];
+    D_800EB690_jp[2] = D_80088690[1];
+    D_800EB690_jp[3] = D_80088690[2];
+    D_800EB690_jp[4] = D_80088690[3];
     D_800EDC00 &= 0xFF7FDF87;
     if (D_800EB690_jp[0] == 1) {
         D_800EDC00 |= 0x20;

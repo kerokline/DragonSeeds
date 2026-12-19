@@ -62,6 +62,63 @@ extern GsSPRITE D_80092170[];
 extern s16 D_800972FC;
 extern GsOT D_8005AC58[];
 
+#ifdef VERSION_JP
+/* JP 0x8001ACAC: a different menu. It keeps no second texture index, and
+   it masks other buttons for each kind. It draws 16 sprites in a lower
+   box, and it does not test the cancel buttons. */
+void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
+    s32 i;
+
+    D_80093870 = mode;
+    D_80093878 = kind;
+    D_800938B0 = tex;
+    if (mode & 0x80000000) {
+        D_80093870 = mode & 0xFF;
+        D_80093874 = 0;
+        D_80093880.unk0 = 0;
+        if (D_80093878 < 3) {
+            D_80093880.unk0 = 1;
+        }
+        D_80093880.flags = 0x80000000;
+        func_8001A6DC(2);
+    }
+    D_800938A8 = D_8008A938;
+    D_800938A4 = D_8008A89C;
+    if (D_80093870 == 0) {
+        D_800938A8 = 0;
+        D_800938A4 = 0;
+    }
+    switch (D_80093878) {
+    case 0:
+    case 2:
+        D_800938A8 &= 0xF7FF;
+        D_800938A4 &= 0xF7FF;
+        break;
+    case 1:
+        D_800938A8 &= 0xF7FFF7FF;
+        D_800938A4 &= 0xF7FFF7FF;
+        break;
+    case 3:
+        D_800938A8 = (u16)D_800938A8;
+        D_800938A4 = (u16)D_800938A4;
+        break;
+    }
+    func_8001AF50(D_800972FC, 0x60000000, -0x6F, -0x41, 0xDE, 0x8A, 0x96, 0x32, 0);
+    func_80035360(&D_800931F8[D_800972FC], &D_8005AC58[D_800972FC], 3);
+    for (i = 0; i < 16; i++) {
+        func_8001E1E8(D_800938B0, &D_80092170[0], 0, 0);
+        D_80092170[0].x = D_800116D0[i].x;
+        D_80092170[0].y = D_800116D0[i].y;
+        D_80092170[0].w = D_800116D0[i].w;
+        D_80092170[0].h = D_800116D0[i].h;
+        D_80092170[0].u = D_800116D0[i].u;
+        D_80092170[0].v = D_800116D0[i].v;
+        func_80035E30(&D_80092170[0], &D_8005AC58[D_800972FC], 2);
+    }
+    D_800938A0 = D_80052388[D_80093880.flags & 0xF];
+    D_800938A0();
+}
+#else
 /* US 0x8001BF7C */
 void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
     s32 i;
@@ -123,3 +180,4 @@ void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
         D_80093874 = 1;
     }
 }
+#endif

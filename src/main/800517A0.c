@@ -9,7 +9,11 @@ typedef struct {
 
 void func_80037280(u32 *p);
 void func_80038E90(u32 *tmd, GsDOBJ2 *obj, s32 n);
+#ifdef VERSION_JP
+extern u32 D_8009D700; /* JP counts the objects in a u32. */
+#else
 extern u8 D_8009D700;
+#endif
 extern GsDOBJ2 D_8009D6E0[];
 extern u8 D_8009D680[];
 

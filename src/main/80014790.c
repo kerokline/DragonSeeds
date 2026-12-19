@@ -60,7 +60,10 @@ void func_80014790(void) {
         }
         if (D_8008A750.unk0 == 0) {
             D_800884C0 = 0;
-            if (D_8005ACA8 == 0) {
+#ifndef VERSION_JP /* JP does not test D_8005ACA8. */
+            if (D_8005ACA8 == 0)
+#endif
+            {
                 D_800884E4 -= f->unk4;
             }
             if (D_800884E4 <= 0) {
@@ -68,7 +71,10 @@ void func_80014790(void) {
                 D_800884E4 = 0;
             }
         } else {
-            if (D_8005ACA8 == 0) {
+#ifndef VERSION_JP /* JP does not test D_8005ACA8. */
+            if (D_8005ACA8 == 0)
+#endif
+            {
                 D_800884E4 += f->unk4;
             }
             if (D_800884E4 >= 0xFF) {
