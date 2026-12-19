@@ -35,6 +35,10 @@ Earlier, part of these lessons was in a second file,
 repo moved that file into `docs/matching.md` (commit `6ba2cd2c`). Use the
 link above, not an older copy.
 
+The sections of the table are in the file at commit `73f88f8b` only. Later
+commits of the upstream repo changed the section names. In a local clone,
+read the pinned file with `git show 73f88f8b:docs/matching.md`.
+
 ### What carries over to Dragon Seeds
 
 Status: **inferred**, 2026-12-18. BoF3 was built with GCC 2.7.2. Dragon
@@ -323,76 +327,253 @@ counter; and the method (find the pass in the `.lreg` dump, then change
 what it reads). The `$at` global spelling does not carry over: our `cc1`
 never writes it for a symbol.
 
+### Round 4 (US, 2026-12-19)
+
+Round 4 added 45 functions and the rows below. Each row comes from a
+matched function, unless it says "near miss". All addresses are US.
+
+**How global allocation ranks a variable.** Status: **measured** on GCC
+2.8.1, in five lanes. The priority of a pseudo is
+`floor_log2(refs) * refs / life`. `refs` is the weighted count of its
+references, and `life` is the number of insns that it lives through. Both
+numbers are in the `.lreg` and `.greg` dumps (`cc1 -dl -dg`). The formula
+predicted each saved-register swap that the lanes examined. So for a swap,
+read the two priorities first, and then change a count or a life:
+
+| To change | Write | Where |
+|---|---|---|
+| One more reference | Split a statement: `p += 4; p += 4;` for `p += 8;`, or `flags \|= 1; flags \|= 4;` for `flags \|= 5;`. The references are counted before combine joins them. | `JOB/DM.X` `0x8009E908`; `JOB/TM.X` `0x800A35E8` |
+| One more reference | Write two equal `case` bodies, not `case 1: case 7:`. Cross-jumping keeps one copy, but both are counted. | `JOB/VM.X` `0x800A5FB4`; `JOB/TM.X` `0x8009E1E8` |
+| A shorter life for a parameter | Copy it to a local at the top, and use only the local: `slot = arg1;`. With two parameters, write the copies in the order that the registers need. | `JOB/SM.X` `0x800BF310`, `0x800BCA04`, `0x800C490C`; `JOB/TM.X` `0x800A35E8` |
+| A longer life for a counter | Use the counter variable again for a later value | Exe `0x80012F08`; `JOB/SM.X` `0x800C1D68`, `0x800C490C` |
+| A value out of a long-lived pseudo | Give it a new local in its block | `JOB/TM.X` `0x800A35E8`, `0x8009E1E8` |
+| A tie between two constants | The lower pseudo number wins. Move the stores, so that one life is not longer than the other. | `JOB/SM.X` `0x800C010C` |
+| One more reference, when no plain form does it | A weight block: `do { i = 0; } while (0);`. Each level adds about one reference. Exe `0x8001B1A4` needs four levels. | `JOB/SM.X` `0x800B8558`, `0x800ADDCC`; `JOB/VS.X` `0x800AC548`, `0x800BEA9C`; exe `0x8001B1A4` |
+
+A weight block is the last choice. Try the plain forms first. The owner
+accepts a weight block in a match (2026-12-19). Each one has a
+`REFACTOR(weight)` comment in the C, and
+[`refactor-targets.md`](refactor-targets.md) lists it. A weight block also
+puts loop notes around its statement. The scheduler does not move an insn
+across them, so the block can fix or break a schedule (`JOB/SM.X`
+`0x800ADDCC`; near miss `JOB/VS.X` `0x800BF9E8`).
+
+**Scheduling and statement order**
+
+| Asm shows | Write | Where |
+|---|---|---|
+| A table base (`lui`/`addiu`) after the index math, where retail has it first | Expand the base first: `tbl = D; p = &tbl[n];`. sched1 breaks a tie by insn order. | `JOB/VS.X` `0x800B6B44` |
+| A call argument after a table base and its multiply | Index the table directly at each use (`D[i].unk2`), with no `st = &tbl[i]` pointer | `JOB/SM.X` `0x800A24F4` |
+| A giv increment before `i++`, where retail has it after | A second counter for the second index: `for (i = 0, j = 1; i < 7; i++, j++)` with `D[j]` | Exe `0x8001C654`, `0x8001D990` |
+| `andi` in the `jal` delay slot, before the call that uses the other half of the value | Read the global two times before the call: `i = T[k] >= 2; v = T[k] & 1;` | Exe `0x8001D454` |
+| The `%hi` of a store target first in the block, before the loads of the value | Compute the value in a `u8` block local, then store it: `{ u8 t = a \| (b << 4); G[0] = t; }` | Exe `0x8001C954` |
+| One load, then one multiply chain two times | Two plain reads of the global. Then try each order of the stores around them with a script. One order of seven matched. | Exe `0x80018CC4` |
+| Two schedule differences in an init block | Try each order of the field stores of each record with a script | `JOB/SM.X` `0x800C010C`, `0x800C1D68`; `JOB/VS.X` `0x800BEA9C`; exe `0x8001C654` |
+| A load scheduled before a group of stores | Put the store that needs the load first | `JOB/TM.X` `0x8009E1E8` |
+| A copy of a value just read, before `x = x == 0` | Keep the struct copy between the read and the store: `id = G.f; rect = G.r; G.f = G.f == 0;` | `JOB/DM.X` `0x800A8468` |
+| A constant kept in `a2` after a call | `f++; f &= 7;` as two statements after the call | `JOB/SM.X` `0x800BBD68` |
+| `v1 = x + 8`, then `x = v1` in the `jal` delay slot | `f(..., x + 8, ...); x += 8;` | `JOB/SM.X` `0x800CD6C4` |
+| `j` with a `nop` slot, not a filled slot | `D[k] = ...; k++;`, not `D[k++]` | `JOB/SM.X` `0x800C010C` |
+| A load into `v0`, then `addiu a0, v0, 1` in the delay slot | `r = *p; r = f(r + 1);` | `JOB/SM.X` `0x800ADDCC` |
+
+**Loops**
+
+| Asm shows | Write | Where |
+|---|---|---|
+| A constant set up after the hoisted loop invariants | Make the value a giv of the counter, set in the loop: `w = j * 16 - j * 2 + 0x86;`. `j * 14` joins another giv, and `w += 14` puts the constant first. | `JOB/DM.X` `0x800A5D00` |
+| A loop-invariant product folded into the giv base | Put the constant beside the giv and the invariant last: `j * 8 + 0x28 + arg1 * 160` | `JOB/TM.X` `0x8009E1E8` |
+| The wrong setup order with an indexed array | Walk a pointer that is set before the `for`: `p = D; for (...) *p++ = 0;` | Exe `0x80012F08` |
+| A wait loop on a volatile status bit, with the test at the top and at the bottom | `volatile s32 cnt = N; while (*REG & BIT) { if (--cnt == -1) { f(msg); return -1; } } return 0;` | `JOB/DM.X` `0x800A8FE8`, `0x800A907C` |
+| A loop with a result that no code reads | Write the loop. GCC 2.8.1 does not delete it: `t = D & 7; while (t >= 2) t -= 2;` | `JOB/SM.X` `0x800CD6C4` |
+| Loop counters one saved register off | Swap which variable is the outer counter and which is the inner one | `JOB/SM.X` `0x800CE924` |
+| One saved register for two limits, where retail has two | Split the limit from the count: `rows = 4; if (t < 5) rows = t;` | `JOB/TM.X` `0x8009E1E8` |
+| A loop with a jump to its test, and a shared call tail | Put the call inside each branch, after its own `while`. Cross-jumping joins the tails. | `JOB/SM.X` `0x800C490C` |
+| A global load hoisted before the table bases | Copy the global to a local before the loop | `JOB/VS.X` `0x800AFE8C` |
+| A constant multiplier in a saved register, also passed to a call | One `s16` variable for the constant, used again for a later constant: `a = 3000; ...; a = 31;` | `JOB/VS.X` `0x800AFE8C` |
+
+**Constants and arithmetic**
+
+| Asm shows | Write | Where |
+|---|---|---|
+| A 72-byte or 24-byte step as `((x<<4)+(x<<1))<<2` or `((v<<1)+(v<<2))<<2` | The index is a product of two factors. Put the doubled index in a variable first: `j = D.v[2] * 2; f(&D[j + 1]);`, or assign it in the subscript: `T[idx = (a + b) * 2][0]`. This removes the round-3 "24-byte stride" blocker. | Exe `0x8001D990`; `JOB/SM.X` `0x800C2A50`, `0x800C37BC` |
+| A copy in a delay slot before `andi 1` | `x % 2`, not `x & 1` | `JOB/SM.X` `0x800C7BFC` |
+| `lbu a1; addiu a1, a1, 1` in one register | `len = p[1]; len += 1;`, not `len = p[1] + 1;` | Exe `0x8001B1A4` |
+| A field update through a copy, with `sra` | `v = p[2]; u = v; v &= M; v \|= f(u >> 16); p[2] = v;`. A bitfield gives `srl`. | Exe `0x8001B1A4` |
+| `lh` and `lhu` of one field | Two locals: `s32 a = x.unk0; s16 ang = x.unk0;` | `JOB/VS.X` `0x800B6B44` |
+| A row index `(a*5+b)<<2` before the base is added | A 1-D table, `T[a * 5 + b]`. A 2-D table computes the two parts apart. | `JOB/VS.X` `0x800BEA9C` |
+| A row computed one time into a saved register | Declare the row index `s16`, and index a 2-D table `T[k][i]` | `JOB/SM.X` `0x800CD6C4` |
+| `addu` with the index first, for byte tables | Hold the bases as `s32` locals, and write `*(u8 *)(idx + t1)` | `JOB/SM.X` `0x800ADDCC` |
+| `addu v0, v0, a0` with the call result first | A temp: `r = f(q[1]) + q[0]; p->b1 = r;` | `JOB/SM.X` `0x800ADDCC` |
+| `sll a0, t2, 16` before a call, and no `sra` | The callee takes `void`. The `sll` is left from the loop exit. | `JOB/SM.X` `0x800C010C` |
+| Two libcalls with the same product, registers in the wrong order | Write the product two times. cse joins the calls. | `JOB/SM.X` `0x800C2A50` |
+
+**Control flow**
+
+| Asm shows | Write | Where |
+|---|---|---|
+| `beq v1, 1` with `a0 = 1` in the delay slot, then a shared call | Two arms: `if (x == 1) f(1, ...); else if (x == 2) f(0, ...);` | `JOB/SM.X` `0x800CE924` |
+| The `%hi` of a global kept in a saved register across calls | `if (x != 0) { f(2); } else { f(3); }`, not `f(x != 0 ? 2 : 3)` | Exe `0x80012F08` |
+| Two cases load a table address and jump to one shared tail | A base local for each case, and `goto set;` to the shared load | `JOB/VS.X` `0x800BEA9C` |
+| A `beqz`/`beq` chain for an inner switch, with the wrong branch sense | Order the cases: `case 0: {...} break; case 8: break; default: ...` | `JOB/TM.X` `0x8009E1E8`; `JOB/VM.X` `0x8009E290` |
+| A read-error return that is not moved out of the entry tests | A `do { ... } while (0);` around the tests. The loop notes stop the move. It has a `REFACTOR(layout)` comment. | Exe `0x80016780` |
+
+**Globals, arrays and structs**
+
+| Asm shows | Write | Where |
+|---|---|---|
+| A byte field read again after other stores | Make the field `volatile`, and read it one time into a local | `JOB/SM.X` `0x800C0E80` |
+| One base register and two copies of it | Three pointer locals to the same record, set after the direct stores | `JOB/SM.X` `0x800C1D68` |
+| Saved registers swapped on stack parameters | Store through the element (`qp[i].code = c;`), and take `q = &qp[i]` only after the stores | `JOB/VS.X` `0x800B1114` |
+| `(q+1)<<3` plus the base, with the 8 not folded | Index directly, `D[i * 4 + 1].vy`, with no pointer local | `JOB/VS.X` `0x800AFE8C` |
+| A pointer that steps by 2, for `D[4 + i]` | A new pointer in each pass: `q = &D[i]; ... q[4]` | `JOB/VS.X` `0x800BEA9C` |
+| A struct reached as `sym+0x362`, then `addiu v0, a0, -0x362` | Pass the members: `f(D.unk35A[2], D.unk36E[2][0], ...)` | `JOB/SM.X` `0x800C7BFC` |
+| `lwl`/`lwr` block copies, and a copy loop that tests alignment | `memcpy` with a constant size on `u8` arrays | `JOB/TM.X` `0x800A35E8` |
+| A scalar global load before a store to a struct array | `extern s32 X[];` and `X[0]` (the round-2 row, measured again) | `JOB/TM.X` `0x800A35E8`; `JOB/VS.X` `0x800BE254`, `0x800BDCD0` |
+| All loads of a rodata table before the stores | Declare the table `const` (the round-3 row, measured again four times) | `JOB/VS.X` `0x800BD314`, `0x800BE254`, `0x800BDCD0`, `0x800BD9CC` |
+
+**Rodata and tools**
+
+| Asm shows | Write | Where |
+|---|---|---|
+| A jump table after strings that asm owns | Keep the strings in asm rodata, and split only the table. If the C object owns the strings, the image is 4 bytes short. | `JOB/TM.X` `0x800A35E8`; `JOB/VM.X` `0x800A5FB4` |
+| The image is 4 bytes short after a C jump table | A `[offset, pad]` subsegment after the `.rodata` entry | `JOB/TM.X` `0x8009E1E8`; `JOB/VM.X` `0x8009E290`; `JOB/SM.X` `0x800D3F18` |
+| A jump table at 4 mod 8, after a local initializer | GNU `as` aligns the table to 8 inside the object. Keep the initial values in asm rodata, and copy them as a struct: `Off8 off = D_8009FB50;`. | `JOB/SM.X` `0x800CE924` |
+| `jal` to exe `0x8001E710`, `0x8001F550`, `0x8001F690` in float code | `__addsf3`, `__mulsf3` and `__nesf2`. Plain `float` C calls them. | `JOB/SM.X` `0x800C7BFC`, `0x800C2A50` |
+| `lui a0; jal; addiu a0`, or `jal; sw` with a volatile store in the slot | The file was assembled in reorder mode. Use `REORDER_FILES` ([`toolchain.md`](toolchain.md), section 6). | `JOB/DM.X` `0x800A8DDC`, `0x800A8FE8`, `0x800A907C` |
+| A compare script counts `s8` against `fp` | They are one register. Map one to the other. A round-3 count of 24 for `JOB/SM.X` `0x800BCA04` was 18. | Round-3 scripts in `~/ds-r3/` |
+
+**Measured, and different from what we thought**
+
+- A variable that is set two times to constants still gets a `REG_EQUIV`
+  note on GCC 2.8.1. Only a source that is not constant keeps it in a
+  register, for example a sign extension that the loop pass hoists
+  (`JOB/VS.X` `0x800AFE8C`).
+- The exe file offset is the address minus `0x8000F800`.
+- A rodata block with the name of the first text function stops a `c`
+  segment of that name. Name the block by its own address
+  (exe `0x80012F08`, as at `0x800100C0` in round 2).
+- When a basic block has exactly three local quantities, local allocation
+  can swap `v0` and `v1` for an address and its value. A fourth quantity,
+  or a call in another block, changes it. Status: **inferred** from
+  experiments on `JOB/SM.X` `0x800A15A4` (near miss). No lane read
+  `local-alloc.c`.
+
+**Frost's BoF3 lessons and our BoF3 notes in round 4.** Status:
+**measured**. The lanes read Frost's guide at the pinned commit, and the
+owner's private notes from the BoF3 rounds.
+
+- The allocation priority formula is from Frost's guide. It is the most
+  useful lesson of the round (the table above).
+- "sched1 breaks a tie by insn order" worked at `JOB/VS.X` `0x800B6B44`
+  and `JOB/SM.X` `0x800A24F4`.
+- "A cached local deleted, and the expression written in place" worked at
+  `JOB/VS.X` `0x800B1114`.
+- "Index the global directly" worked again at `JOB/VS.X` `0x800BE254` and
+  `0x800C250C`.
+- "Copy a parameter to a local", "a new local for each block" and "change
+  a count with real source" are from the owner's notes. They closed five
+  functions (the table above).
+- The weight block is in both sources. It closed five functions here.
+- "A value set two times keeps its register" did not work on GCC 2.8.1
+  (see above).
+- No GCC 2.7.2 setting helped a function outside the LZSS file. Lane
+  exe-b tried six compilers and 13 flags on seven near misses.
+
 **Open blockers.** Each one stopped more than one function. All
 addresses are US.
 
-- Global allocation gives a saved register to the wrong value: a hoisted
-  address, a constant or a short-lived temp gets a higher priority than a
-  parameter or a counter, and no source order changes it. `JOB/SM.X`
-  `0x800BF310` (9 differences), `0x800BCA04`, `0x800C9A44`; `JOB/DM.X`
-  `0x8009E908` (30, one swap); `JOB/VS.X` `0x800BD314`, `0x800B1114` (7);
-  `JOB/CM.X` `0x8009F43C`.
-- A local that is set once to a constant gets a `REG_EQUIV` note and
-  loses its register. Retail keeps it in a saved register for the whole
-  function. `JOB/DM.X` `0x800A1624`; `JOB/CM.X` `0x800A03D8`, `0x800A0D18`.
-- Loop-invariant hoisting, or a combined giv, that retail does not have.
-  `JOB/VS.X` `0x800AC548`, `0x800AC724` (about 3 instructions),
-  `0x800BAF20`, `0x800C250C`; `JOB/SM.X` `0x800ADDCC`, `0x800BC434`,
-  `0x800C4228`; `JOB/DM.X` `0x800A5D00` (4 differences, a giv start value).
 - The archive-header loaders: retail loads a header word into the
   register of its `%hi`, or keeps copies of base pointers. Exe
-  `0x800187F4` (15), `0x8001B06C`, `0x80019130`, `0x800199AC`.
-- A schedule that no statement order gives. `JOB/VS.X` `0x800BD9CC`,
-  `0x800BDCD0`; `JOB/SM.X` `0x800BBD68` (5), `0x800C37BC`; exe
-  `0x8001D454` (12), `0x8001C654`.
+  `0x800187F4` (10), `0x8001B06C` (28), `0x80019130` (37), `0x800199AC`
+  (37). In the retail exe, `%hi(D_80160004)` and `*(s32 *)0x80160004`
+  give the same bytes, so the constant address is a valid spelling. A
+  `static inline` loader helper made `0x80019130` worse.
+- Loop-invariant hoisting, or a combined giv, that retail does not have.
+  `JOB/VS.X` `0x800AC724` (about 3 instructions: retail hoists only the
+  `sll 16`), `0x800B7264`, `0x800BAF20`; `JOB/SM.X` `0x800BC434`,
+  `0x800C4228`; `JOB/CM.X` `0x800A0D18`.
+- A local that is set once to a constant gets a `REG_EQUIV` note and
+  loses its register. `JOB/DM.X` `0x800A1624`; `JOB/CM.X` `0x800A03D8`.
+- A sched1 or sched2 order that no statement order gives. Exe
+  `0x8001365C` (2: two `lui` with priority 1); `JOB/VS.X` `0x800C4680`
+  (4), `0x800B7C54` (2), `0x800B9F70`; `JOB/SM.X` `0x800D9344` (7),
+  `0x800A15A4` (2).
+- A rank in global allocation that no count change gives without a side
+  effect. `JOB/CM.X` `0x8009F43C` (2); `JOB/VS.X` `0x800BF9E8` (5),
+  `0x800C3608` (49); `JOB/SM.X` `0x800C9A44`.
 - Cross-jumping that merges the tails of four cases but not their equal
-  call bodies. Exe `0x80018218`.
-- A 24-byte stride as `((v<<1)+(v<<2))<<2`, where ours is
-  `((v<<1)+v)<<3`. `JOB/SM.X` `0x800C2A50`; exe `0x8001D990`.
+  call bodies. Exe `0x80018218` (14).
 - `x + 0x80000000` folded into a `subu`. `JOB/SM.X` `0x800CC338` (1).
-- Delay slots that ASPSX filled and maspsx does not. `JOB/DM.X`
-  `0x800A8DDC`, `0x800A8FE8`, `0x800A907C` match in all other
-  instructions ([`toolchain.md`](toolchain.md), section 6).
+- `return 0` live in `v0` before a volatile read. `JOB/DM.X`
+  `0x800A9128` (12).
 - Hand-written asm, not C: `JOB/DM.X` `0x800A91AC`, `0x800A91DC`.
 
-Round 3 removed these blockers: `x |= A; x &= ~B` (the volatile store),
-the `lui 0x8012` load loop (`dst` set twice), the loop that is not
-reversed (bound in a local), soft float (plain `float` C), and the jump
-tables (18 functions matched with the rodata split). Rounds 1 and 2
-removed two more: the `%hi` that is not tied to its load register
-(`-mno-split-addresses`), and the hoisting in TM `0x800A58EC` (term order).
+Round 4 removed these blockers: the delay slots that the assembler filled
+(`REORDER_FILES`), the 24-byte stride (a doubled index in a variable), the
+exe schedules at `0x8001D454` and `0x8001C654`, and most cases of "global
+allocation gives a saved register to the wrong value" (the priority
+table). Round 3 removed these: `x |= A; x &= ~B` (the volatile store), the
+`lui 0x8012` load loop (`dst` set twice), the loop that is not reversed
+(bound in a local), soft float (plain `float` C), and the jump tables.
+Rounds 1 and 2 removed two more: the `%hi` that is not tied to its load
+register (`-mno-split-addresses`), and the hoisting in TM `0x800A58EC`
+(term order).
 
-**Near misses after round 3** (US, difference count; a count from a
-compare script can be about two times the number of instructions):
+**Near misses after round 4** (US, difference count from the lane's
+compare script; the scripts differ, so compare a count only with counts of
+the same lane):
 
 | Image | Function (differences) |
 |---|---|
-| Exe | `0x80016780` (1), `0x8001D454` (12), `0x8001C954` (13), `0x800187F4` (15), `0x8001C654` (25), `0x80018CC4` (33), `0x8001B06C` (36), `0x80015388` (37), `0x8001B1A4` (37), `0x8001365C` (38), `0x80019130` (40), `0x800199AC` (41), `0x80018218` (56), `0x8001D990` (83), `0x8001A1E4` (180) |
-| `JOB/CM.X` | `0x800A0D18` (75), `0x8009F43C` (77), `0x800A03D8` (209) |
-| `JOB/DM.X` | `0x800A8468` (1), `0x800A5D00` (4), `0x800A9128` (12), `0x8009E908` (30), `0x800A1624` (about 60 groups) |
-| `JOB/SM.X` | `0x800CC338` (1), `0x800D3F18` (3), `0x800BBD68` (5), `0x800CCD78` (7), `0x800BF310` (9), `0x800B8558` (10), `0x800A15A4` (12), `0x800C2A50` (14), `0x800C6A84` (17), `0x800C0E80` (21), `0x800C37BC` (21), `0x800BCA04` (24), `0x800ADDCC` (29), `0x800D9344` (69), `0x800A24F4` (87), `0x800BC434` (202) |
-| `JOB/VS.X` | `0x800C4680` (3), `0x800AC724` (about 3), `0x800BDCD0` (about 5), `0x800B1114` (7), `0x800AC548` (about 12), `0x800BD9CC` (15), `0x800B7C54` (26), `0x800B9F70` (30), `0x800BD314` (37), `0x800BF9E8` (45), `0x800C3608` (50), `0x800C250C` (60), `0x800BE254` (96) |
+| Exe | `0x8001365C` (2), `0x800187F4` (10), `0x80018218` (14), `0x80015388` (20), `0x8001B06C` (28), `0x80019130` (37), `0x800199AC` (37), `0x8001A1E4` (179), `0x80017104` (367, first draft) |
+| `JOB/CM.X` | `0x8009F43C` (2), `0x800A0D18` (75), `0x800A03D8` (209) |
+| `JOB/DM.X` | `0x800A9128` (12), `0x800A1624` (about 173 groups; the round-3 count of 60 was from a script that was not aligned) |
+| `JOB/SM.X` | `0x800CC338` (1), `0x800A15A4` (2), `0x800BCF50` (2 aligned), `0x800D9344` (7), `0x800CCD78` (7), `0x800D6158` (25 aligned), `0x800BE048` (56 aligned), `0x800C4228` (84 aligned), `0x800A32D4` (174), `0x800BC434` (202), `0x800A6804` (about 325), `0x800CAC94` (337) |
+| `JOB/VS.X` | `0x800B7C54` (2), `0x800C4680` (4), `0x800BF9E8` (5), `0x800AC724` (7, about 3 instructions), `0x800B9F70` (30), `0x800C3608` (49), `0x800B98B4` (139), `0x800C0508` (140), `0x800B7264` (258), `0x800BAF20` (256) |
 
-The near-miss C files of round 3 are in WSL on the owner's machine, at
-`~/ds-r3/<lane>/nearmiss/<ADDR>.c`. The first line of each file gives the
-count and the first difference. They are not in the repo.
+The near-miss C files of round 4 are in WSL on the owner's machine, at
+`~/ds-r4/<lane>/nearmiss/<ADDR>.c`. The first line of each file gives the
+count and the first difference. They are not in the repo. The lanes are
+`exe-a`, `exe-b`, `small` (CM, TM, VM), `dm`, `sm-a`, `sm-b`, `sm-c`,
+`vs-a` and `vs-b`. The round-3 files are in `~/ds-r3/`.
 
 Notes for the next try:
 
-- Exe `0x80016780` matches with egcs 2.91.66, and its inlined copy in
-  `0x80016234` matches with GCC 2.8.1. So the right C form is not found yet.
-- Exe `0x80018218` and `0x8001C954` also need a rodata split when they
-  match. SM `0x800A6804`, `0x800B8558`, `0x800C7BFC` and `0x800D3F18` need
-  one too, next to an existing split.
-- Not tried in round 3: exe `0x80012F08`, `0x80013B54`, `0x80017104`; CM
-  `0x8009DF18`, `0x8009F830`; TM `0x800A0E18`, `0x800A20F8`, `0x800A35E8`
-  (the same code as VM `0x800A5FB4`); VM `0x800A45D0`; SM `0x800A0040`,
-  `0x800B4E2C`, `0x800BCF50`, `0x800BE048`, `0x800C010C`, `0x800C1D68`,
-  `0x800C490C`, `0x800C7BFC`, `0x800CD6C4`, `0x800CE924`, `0x800D9680`,
-  `0x800D9EA4`, `0x800DAE4C` and the SM functions above 1200 instructions;
-  VS `0x800AFE8C`, `0x800B1B58`, `0x800B278C`, `0x800B6B44`, `0x800B7264`,
-  `0x800BA3B4`, `0x800BC248`, `0x800BEA9C`, `0x800C0508`, `0x800C276C` and
-  the VS functions above 990 instructions.
+- `JOB/SM.X` `0x800A32D4` and `0x800A4D80` are 95% the same by opcode.
+  The stats block at the end differs. A match of one gives most of the
+  other.
+- `JOB/TM.X` `0x800A0E18` and `JOB/VM.X` `0x800A195C` are partly the same
+  (0.53). No other twin pair is left in CM, TM and VM.
+- `JOB/SM.X` `0x800DAE4C`, `0x800D9680` and `0x800D9EA4` are sequences of
+  stores, like `0x800D9344`. The field order and priority lesson of
+  `0x800D9344` probably applies.
+- Exe `0x80017104` is built with GCC 2.8.1 and the default settings. It
+  is not part of the LZSS file (four settings compared, 393 to 1079
+  differences).
+- Rodata splits that a match will need: exe `0x80018218`; `JOB/SM.X`
+  `0x800A15A4` (`[0x1F0, .rodata, 800A15A4]`), `0x800A6804`, `0x800A32D4`;
+  `JOB/VS.X` `0x800C0508` (`[0xD50, .rodata, 800C0508]`).
+- `JOB/SM.X` `0x800BCF50` has one difference left: retail sets the row
+  counter after the hoisted loop values, and an explicit `for` init puts
+  it before them. `0x800BE048` needs a rodata split for its jump table,
+  inside `sm_rodata_838`.
+- m2c needs the rodata file that holds the jump table of the function.
+  Without it, m2c stops with "jump table is not provided".
+- `JOB/VS.X` `0x800B7264` needs a `gte_avsz3()` macro in `include/gte.h`.
+  Add it in the commit that matches the function.
+- Not tried in round 4: exe `0x80013B54`; CM `0x8009DF18`, `0x8009F830`
+  (m2c draft only); DM `0x800A35B4`; TM `0x800A0E18`, `0x800A20F8`; VM
+  `0x800A195C`, `0x800A45D0`; SM `0x800A0040`, `0x800A4D80`, `0x800A82FC`,
+  `0x800AAFC0`, `0x800ADF18`, `0x800B4E2C`, `0x800B5EDC`, `0x800B8EF0`,
+  `0x800C9A44`, `0x800CFCA4`, `0x800D1F18`,
+  `0x800D49EC`, `0x800D71EC`, `0x800D9680`, `0x800D9EA4`, `0x800DAE4C`,
+  `0x800DB6F4`; VS `0x8009E698`, `0x8009FCE0`, `0x800B1B58`, `0x800B278C`
+  (m2c draft only), `0x800B31A0`, `0x800B4364`, `0x800B82C0`, `0x800BA3B4`,
+  `0x800BC248` (m2c draft only), `0x800C1594`, `0x800C276C`.
+- The lane scripts that helped most are in scratch folders only: a
+  priority reader (`~/ds-r4/small/pri.py`), a statement-order permuter
+  (`~/ds-r4/exe-b/perm.py`), a source-variant runner
+  (`~/ds-r4/sm-a/forms.py`) and compare scripts that mask relocations.
 
 ## Porting to JP
 
