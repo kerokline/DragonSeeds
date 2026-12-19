@@ -22,25 +22,38 @@ void func_800D6870(Unk24 a, Unk24 b) {
     u16 next[6] = {1, 2, 0, 2, 0, 1};
     u16 r;
 
-    if (D_8005ACA8 == 0) {
+#ifndef VERSION_JP
+    if (D_8005ACA8 == 0)
+#endif
+    {
         D_8010DA90++;
     }
     r = func_800149F4(100);
+#ifndef VERSION_JP
     if (D_8005ACA8 != 0 && r == 0) {
         r = 1;
     }
+#endif
     if (r == 0 || D_8010DA90 - D_8010DA94 < 7) {
         func_80035E30(&a, D_8005AC58[D_800972FC], 1);
         if (r == 0) {
             D_8010DA94 = D_8010DA90;
         }
     }
+#ifdef VERSION_JP
+    if ((D_8010D128[6] != 0 || D_8010D128[7] != 0) && D_8010DA90 - D_8010DA98 >= 5) {
+        D_8010DA9E = 1;
+    } else if (D_8010D128[6] == 0 && D_8010D128[7] == 0 && D_8010DAF0 != D_8009FAB8) {
+        D_8010DA9E = 0;
+    }
+#else
     if (((D_8010D128[6] != 0 || D_8010D128[7] != 0) && D_8010DA90 - D_8010DA98 >= 5) ||
         D_8010DAF0 == D_8009FAB8) {
         D_8010DA9E = 1;
     } else if (D_8010D128[6] == 0 && D_8010D128[7] == 0) {
         D_8010DA9E = 0;
     }
+#endif
     if (D_8010DA9E != 0) {
         D_8010DA9C = 2;
     } else if (D_8010DA9C != 2) {
@@ -58,7 +71,10 @@ void func_800D6870(Unk24 a, Unk24 b) {
         D_800922B4.unkF = D_8010DA9C * 40 + 0x20;
         func_80035E30(&b, D_8005AC58[D_800972FC], 1);
     }
-    if (D_8005ACA8 == 0) {
+#ifndef VERSION_JP
+    if (D_8005ACA8 == 0)
+#endif
+    {
         if (D_8010D128[6] == 0 && D_8010D128[7] == 0) {
             if (D_8010DA90 - D_8010DA98 == 4) {
                 if (r < 0x46 - D_8010DA9C * 20) {
