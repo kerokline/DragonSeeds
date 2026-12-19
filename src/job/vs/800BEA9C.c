@@ -1,11 +1,23 @@
 #include "common.h"
 
-/* One record of D_80084350, 0x82 bytes, at 0x320 + idx * 0x82 + pl * 0x1000. */
+/*
+ * One record of D_80084350, 0x82 bytes, at 0x320 + idx * 0x82 + pl * 0x1000.
+ * JP: 0x72 bytes, at 0x310 + idx * 0x72 + pl * 0xD80. The JP name field
+ * is 0x10 bytes shorter, so each field after unk2 is 0x10 lower.
+ */
 typedef struct {
+#ifdef VERSION_JP
+    u8 pad[0x310];
+#else
     u8 pad[0x320];
+#endif
     /* 0x00 */ u8 unk0[2];
     /* 0x02 */ u8 unk2;
+#ifdef VERSION_JP
+    /* 0x03 */ u8 pad3[0x27];
+#else
     /* 0x03 */ u8 pad3[0x37];
+#endif
     /* 0x3A */ s16 unk3A;
     /* 0x3C */ u8 pad3C[0xA];
     /* 0x46 */ u16 unk46;
@@ -26,7 +38,11 @@ typedef struct {
     /* 0x80 */ u8 pad80[2];
 } Rec;
 
+#ifdef VERSION_JP
+#define RECI(pl, idx) ((Rec *)((u8 *)&D_80084350 + (idx) * 0x72 + (pl) * 0xD80))
+#else
 #define RECI(pl, idx) ((Rec *)((u8 *)&D_80084350 + (idx) * 0x82 + (pl) * 0x1000))
+#endif
 
 typedef struct {
     s32 unk0;
@@ -101,6 +117,13 @@ void func_800BF9E8(void);
 
 extern s16 D_80084340[];
 extern s16 D_80084342;
+
+/* JP reads the mode at the end as D_80084340[1], from the array base. */
+#ifdef VERSION_JP
+#define VS_MODE D_80084340[1]
+#else
+#define VS_MODE D_80084342
+#endif
 extern u8 D_80084350[];
 extern u8 D_80088690[];
 extern s32 D_8008A790[];
@@ -110,7 +133,11 @@ extern Coord2 D_80091DF8[];
 extern SVec D_80092028[];
 extern s32 D_800938AC;
 extern Struct_800C8F88 D_800C8F88[];
+#ifdef VERSION_JP
+extern s32 D_800C9018[][5];
+#else
 extern s32 D_800C9018[];
+#endif
 extern s32 D_800C907C[];
 extern u8 D_800C908C[][5];
 extern s16 D_800EC05E;
@@ -150,6 +177,17 @@ void func_800BEA9C(void) {
         func_80018CC4(0x150000);
         D_800938AC = 0x150000;
         break;
+#ifdef VERSION_JP
+    case 1:
+        x = D_800C9018[D_8008A998.unk8][D_8008A998.unkC];
+        goto set;
+    case 2:
+    case 3:
+        i = func_80049D70() & 3;
+        x = D_800C907C[i];
+    set:
+        D_800938AC = x;
+#else
     case 1:
         /* REFACTOR(count): a local for the table base, local to this case, gives the base its own register. */
         u = D_800C9018;
@@ -168,6 +206,7 @@ void func_800BEA9C(void) {
     set:
         x = *t;
         D_800938AC = x;
+#endif
         func_80018CC4(x);
         break;
     }
@@ -265,17 +304,19 @@ void func_800BEA9C(void) {
     D_800EDBE0[5] = 0;
     D_800EDBE0[6] = 0;
     D_800EDB1C = -1;
+#ifndef VERSION_JP
     D_800FBA08 = -1;
+#endif
     D_800EDBF8 = 0;
     D_800EDC00 = 0x02000003;
     D_8008D610[8] = D_8008A790[3];
     D_8008D610[9] = D_8008A790[5];
-    if (D_80084342 == 3) {
+    if (VS_MODE == 3) {
         D_800EDC00 = 0x03000003;
         D_800EE0E8[0] = 0;
         D_800EE0E8[1] = 0;
-        D_800EE0E8[2] = D_80084342;
-        D_800EE0E8[3] = D_80084342;
+        D_800EE0E8[2] = VS_MODE;
+        D_800EE0E8[3] = VS_MODE;
         D_800EE0E8[4] = 0;
     }
     if (D_800EE0E8[0] == 1) {
@@ -296,5 +337,10 @@ void func_800BEA9C(void) {
     if (D_800EE0E8[4] == 1) {
         D_800EDC00 |= 0x800000;
     }
+#ifdef VERSION_JP
+    if (VS_MODE == 0) {
+        D_800EDC00 |= 4;
+    }
+#endif
     D_8008D610[0] = 0xE10;
 }
