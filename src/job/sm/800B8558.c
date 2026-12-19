@@ -40,6 +40,7 @@ void func_800B8558(s32 arg0, s32 arg1) {
             sums[2] = 0;
             /* The block adds one loop-weighted reference to i. Without it,
              * global allocation ranks i below total (US build, cc1 -dl). */
+            /* REFACTOR(weight): raises i above total in global allocation */
             do {
                 i = 0;
             } while (0);
