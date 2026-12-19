@@ -25,6 +25,11 @@ GCC_SHA256=f6f6e883942d4d3289d048236c672e71ed410e546aaae8ff655952f1567e1be0
 GCC_CDK_URL=https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.7.2-cdk.tar.gz
 GCC_CDK_SHA256=42bb0df96db11a9b5d2e23d78bdc962791f40046280d3d360da93fe5eef6f0bb
 
+# GCC 2.7.2 for PS1, from decompals/old-gcc, for the US LZSS file
+# (docs/toolchain.md, section 6). Hash from the release metadata.
+GCC272_URL=https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.7.2-psx.tar.gz
+GCC272_SHA256=500a459b3485e885a8d302cac23c2a4632f3900e03a09153f6190699fd723571
+
 # binutils 2.40 and cpp 12.3.0 for mipsel-none-elf, from the PSn00bSDK v0.24
 # release. We use its as, ld, objcopy and cpp. We do not use its gcc.
 BINUTILS_URL=https://github.com/Lameguy64/PSn00bSDK/releases/download/v0.24/gcc-mipsel-none-elf-12.3.0-linux.zip
@@ -112,6 +117,14 @@ if [ ! -x "$TOOLS/gcc-2.7.2-cdk/cc1" ]; then
 	fetch "$GCC_CDK_URL" "$GCC_CDK_SHA256" "$DL/gcc-2.7.2-cdk.tar.gz"
 	mkdir -p "$TOOLS/gcc-2.7.2-cdk"
 	tar -xzf "$DL/gcc-2.7.2-cdk.tar.gz" -C "$TOOLS/gcc-2.7.2-cdk"
+fi
+
+# --- GCC 2.7.2 (US LZSS file) -------------------------------------------------
+if [ ! -x "$TOOLS/gcc-2.7.2/cc1" ]; then
+	step "GCC 2.7.2 (US LZSS file)"
+	fetch "$GCC272_URL" "$GCC272_SHA256" "$DL/gcc-2.7.2-psx.tar.gz"
+	mkdir -p "$TOOLS/gcc-2.7.2"
+	tar -xzf "$DL/gcc-2.7.2-psx.tar.gz" -C "$TOOLS/gcc-2.7.2"
 fi
 
 # --- binutils and cpp ---------------------------------------------------------

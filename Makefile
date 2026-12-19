@@ -35,6 +35,10 @@ ifeq ($(VERSION),us)
   ASPSX234_FILES := $(addprefix src/main/,80017064.c 80017088.c 800170AC.c \
                     800170BC.c)
   NOSPLIT_FILES += $(ASPSX234_FILES)
+  # These functions of the LZSS file match only with GCC 2.7.2 and ASPSX
+  # 2.34. GCC 2.8.1 writes their epilogue and one delay slot differently.
+  # The functions above match with these settings too.
+  GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c 80016E48.c)
 else ifeq ($(VERSION),jp)
   EXE      := SLPS_015.14
   BASENAME := slps_015.14
@@ -140,6 +144,8 @@ $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC281_FILES)): CC1 := $(TOOLS)/gcc-2.8.1/
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(CDK_FILES)): CC1 := $(TOOLS)/gcc-2.7.2-cdk/cc1
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(NOSPLIT_FILES)): CC1FLAGS += -mno-split-addresses
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(ASPSX234_FILES)): MASPSXFLAGS := --aspsx-version=2.34
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC272_FILES)): CC1 := $(TOOLS)/gcc-2.7.2/cc1
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC272_FILES)): MASPSXFLAGS := --aspsx-version=2.34
 
 $(BUILD)/asm/%.o: asm/%.s $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)
