@@ -38,7 +38,7 @@ ifeq ($(VERSION),us)
   # These functions of the LZSS file match only with GCC 2.7.2 and ASPSX
   # 2.34. GCC 2.8.1 writes their epilogue and one delay slot differently.
   # The functions above match with these settings too.
-  GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c)
+  GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c 80016E48.c)
 else ifeq ($(VERSION),jp)
   EXE      := SLPS_015.14
   BASENAME := slps_015.14
