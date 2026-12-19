@@ -30,15 +30,13 @@ ifeq ($(VERSION),us)
   # with -mno-split-addresses.
   NOSPLIT_FILES := $(addprefix src/job/dm/,800A8B50.c 800A8BDC.c 800A8ECC.c \
                    800A8F5C.c)
-  # The LZSS file, 0x80016AE0-0x80017104, was assembled by an older ASPSX:
-  # these functions match only with ASPSX 2.34 and -mno-split-addresses.
-  ASPSX234_FILES := $(addprefix src/main/,80017064.c 80017088.c 800170AC.c \
-                    800170BC.c)
-  NOSPLIT_FILES += $(ASPSX234_FILES)
-  # These functions of the LZSS file match only with GCC 2.7.2 and ASPSX
-  # 2.34. GCC 2.8.1 writes their epilogue and one delay slot differently.
-  # The functions above match with these settings too.
-  GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c 80016E48.c)
+  # The LZSS file, 0x80016AE0-0x80017104, was built with GCC 2.7.2 and
+  # assembled by an older ASPSX, 2.34. GCC 2.8.1 writes the epilogue and one
+  # delay slot of the first three functions differently. The last four
+  # functions give the same objects with GCC 2.8.1, -mno-split-addresses and
+  # ASPSX 2.34.
+  GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c 80016E48.c \
+                  80017064.c 80017088.c 800170AC.c 800170BC.c)
   # These US functions after the PsyQ library (0x80051090-0x8005186C) have
   # the divide-by-zero and overflow checks of an expanded div. maspsx writes
   # them with --expand-div.
@@ -62,15 +60,12 @@ else ifeq ($(VERSION),jp)
   # -mno-split-addresses.
   NOSPLIT_FILES := $(addprefix src/job/dm/,800A8B50.c 800A8BDC.c 800A8ECC.c \
                    800A8F5C.c)
-  # The JP twins of these LZSS functions (JP 0x80015E48-0x80015ED8) match
-  # with GCC 2.8.1, -mno-split-addresses and ASPSX 2.34, as on US.
-  ASPSX234_FILES := $(addprefix src/main/,80017064.c 80017088.c 800170AC.c \
-                    800170BC.c)
-  NOSPLIT_FILES += $(ASPSX234_FILES)
   GCC281_FILES += $(NOSPLIT_FILES)
   # The JP twins of these LZSS functions (JP 0x800158C4, 0x8001595C,
-  # 0x80015C2C) match only with GCC 2.7.2 and ASPSX 2.34, as on US.
-  GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c 80016E48.c)
+  # 0x80015C2C, 0x80015E48-0x80015ED8) match with GCC 2.7.2 and ASPSX 2.34,
+  # as on US.
+  GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c 80016E48.c \
+                  80017064.c 80017088.c 800170AC.c 800170BC.c)
   # The JP twin of 80051090.c (JP 0x8004F818) has the same expanded div
   # checks as on US.
   EXPANDDIV_FILES := src/main/80051090.c
@@ -153,7 +148,6 @@ $(BUILD)/src/%.o: src/%.c $(SPLIT_STAMP) $(JOB_STAMPS)
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC281_FILES)): CC1 := $(TOOLS)/gcc-2.8.1/cc1
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(CDK_FILES)): CC1 := $(TOOLS)/gcc-2.7.2-cdk/cc1
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(NOSPLIT_FILES)): CC1FLAGS += -mno-split-addresses
-$(patsubst src/%.c,$(BUILD)/src/%.o,$(ASPSX234_FILES)): MASPSXFLAGS := --aspsx-version=2.34
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC272_FILES)): CC1 := $(TOOLS)/gcc-2.7.2/cc1
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC272_FILES)): MASPSXFLAGS := --aspsx-version=2.34
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(EXPANDDIV_FILES)): MASPSXFLAGS += --expand-div
