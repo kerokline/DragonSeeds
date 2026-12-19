@@ -69,6 +69,21 @@ extern s16 D_80084340[];
 extern s16 D_80084344;
 extern s16 D_8008A756;
 extern s32 D_8008A938;
+extern s32 D_8008A89C;
+
+/* The buttons that skip the screen. */
+#ifdef VERSION_JP
+#define BE254_SKIP_PAD (D_8008A89C & 0x08000800)
+#else
+#define BE254_SKIP_PAD (D_8008A938 & 0x08400840)
+#endif
+
+/* The first D_8009E404 row of these sprites. The JP table has two rows less before it. */
+#ifdef VERSION_JP
+#define BE254_ROW 0
+#else
+#define BE254_ROW 2
+#endif
 typedef struct {
     s32 unk0[6];
     s32 unk18[2];
@@ -191,7 +206,7 @@ void func_800BE254(void) {
                 }
             }
         }
-        if (D_8008D610[20] >= 10 && (D_8008A938 & 0x08400840)) {
+        if (D_8008D610[20] >= 10 && BE254_SKIP_PAD) {
             D_8008D610[22] = 1;
             D_800EDB1C = -1;
             D_8008D610[20] = 0;
@@ -218,7 +233,7 @@ void func_800BE254(void) {
             D_8008D610[22] |= 0x80000000;
             if (D_800EDC00 & 0x4000) {
                 func_800C4680(0, 9);
-                n = 2;
+                n = BE254_ROW;
                 D_800EF0E8 = 0x10;
                 D_800EDB40 = 5;
                 D_8008D610[23] = 0;
@@ -226,7 +241,7 @@ void func_800BE254(void) {
                 D_80091DF8[0].t[2] -= D_80091DF8[5].t[2];
             } else {
                 func_800C4680(1, 9);
-                n = 3;
+                n = BE254_ROW + 1;
                 D_800EF0E8 = 0xF;
                 D_800EDB40 = 5;
                 D_8008D610[23] = 1;
@@ -242,7 +257,7 @@ void func_800BE254(void) {
                 D_80092170[k].h = D_8009E404[n].unk6;
                 D_80092170[k].u += D_8009E404[n].unk8;
                 D_80092170[k].v += D_8009E404[n].unkA;
-                n = 4;
+                n = BE254_ROW + 2;
             }
             func_8001A938();
             func_80018CC4(0x10001);
@@ -253,7 +268,7 @@ void func_800BE254(void) {
         func_80035E30(&D_80092170[8], &D_8005AC58[D_800972FC], 1);
         func_80035E30(&D_80092170[9], &D_8005AC58[D_800972FC], 1);
         if (D_8008D610[20] >= 10) {
-            if ((D_8008A938 & 0x08400840) || D_8008D610[20] >= 0x1CD) {
+            if (BE254_SKIP_PAD || D_8008D610[20] >= 0x1CD) {
                 D_800EE5B8[0].unk34 = -1;
                 D_800EE5B8[1].unk34 = -1;
                 func_80014A68(0x10001, 0x20, 0x60000000, 0);
