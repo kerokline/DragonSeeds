@@ -51,7 +51,7 @@ segments:
       - [0x180, rodata, tm_rodata_180]
       - [0x1F8, .rodata, 800A2F60]
       - [0x224, rodata, tm_rodata_224]
-      - [0x294, asm, tm_text_0]
+      - [0x294, c, 8009D9AC]
       - [0x420, c, 8009DB38]
       - [0xAD0, asm, tm_text_AD0]
       - [0x32B0, c, 800A09C8]
