@@ -30,3 +30,7 @@ __truncdfsf2 = 0x8001F740;
 // func_800C3144 reads and writes this halfword with its own %hi/%lo pair,
 // not as an offset from D_8010D2BC.
 D_8010D2BE = 0x8010D2BE;
+// func_800C6A84 reads and writes these bytes with their own %hi/%lo pairs,
+// not as offsets from D_8010D354.
+D_8010D355 = 0x8010D355;
+D_8010D356 = 0x8010D356;
