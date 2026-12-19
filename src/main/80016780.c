@@ -22,7 +22,7 @@ s32 func_80016780(u8 *name, u8 *dst, s32 sector, s32 count) {
     s32 off;
     u8 *p;
 
-    /* REFACTOR(weight): loop notes around the entry tests keep loop.c from
+    /* REFACTOR(layout): loop notes around the entry tests keep loop.c from
      * moving the read-error return, so the label before the seek stays and
      * reload_cse keeps move a2,zero */
     do {
