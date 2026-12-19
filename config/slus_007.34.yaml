@@ -73,6 +73,8 @@ segments:
       - [0x1ED0, rodata, main/800116D0]
       - [0x1FA8, .rodata, main/8001BF7C]
       - [0x1FC0, rodata, main/800117C0]
+      - [0x2288, .rodata, main/8001C954]
+      - [0x229C, rodata, main/80011A9C]
       - [0x2458, rodata, sdk/8001E2E0]
       # .text: game code.
       - [0x3708, asm, main/80012F08]
@@ -208,6 +210,7 @@ segments:
       - [0xC77C, c, main/8001BF7C]
       - [0xCA5C, c, main/8001C25C]
       - [0xCE54, asm]
+      - [0xD154, c, main/8001C954]
       - [0xD980, c, main/8001D180]
       - [0xDC54, c, main/8001D454]
       - [0xE190, asm]
