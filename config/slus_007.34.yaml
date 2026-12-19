@@ -76,6 +76,7 @@ segments:
       - [0x4044, c, main/80013844]
       - [0x41F8, c, main/800139F8]
       - [0x4354, asm]
+      - [0x4F90, c, main/80014790]
       - [0x51F4, c, main/800149F4]
       - [0x5268, c, main/80014A68]
       - [0x528C, c, main/80014A8C]
