@@ -34,10 +34,12 @@ extern s32 D_800FBA30;
    GCC deletes as dead. `*(T + i)`, not `T[i]`: the `T[i]` form loads the
    table address first. */
 void func_800B9644(void) {
+#ifndef VERSION_JP
     s32 a;
     s32 b;
     s32 t;
     s32 c;
+#endif
 
     D_800EF890[0] = -1;
     D_800EF890[1] = -1;
@@ -46,6 +48,7 @@ void func_800B9644(void) {
         D_8008A782 = 0;
         D_800F0518 = 0x80000000;
     }
+#ifndef VERSION_JP
     c = D_8008A938;
     D_800F0570 = c;
     switch (D_80084340[1]) {
@@ -83,6 +86,7 @@ void func_800B9644(void) {
             }
         }
     }
+#endif
     D_800EF0EC = *(D_800C793C + D_800F0518);
     D_800EF0EC();
     if (D_800EDC00 & 0x10000) {
@@ -95,7 +99,10 @@ void func_800B9644(void) {
             }
             func_800C3E58();
         }
-        if (!(D_800EDC00 & 0x100000)) {
+#ifndef VERSION_JP
+        if (!(D_800EDC00 & 0x100000))
+#endif
+        {
             func_800C3218();
             func_800C0EF4();
             func_800C0508();
