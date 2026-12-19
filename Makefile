@@ -49,7 +49,7 @@ ifeq ($(VERSION),us)
   # instruction before a jump into the slot when the jump does not depend on
   # it. GNU as does the same, so these files skip maspsx (--passthrough).
   # include/reorder.inc makes `move` an addu, as ASPSX writes it.
-  REORDER_FILES := src/job/dm/800A8DDC.c
+  REORDER_FILES := $(addprefix src/job/dm/,800A8DDC.c 800A8FE8.c)
 else ifeq ($(VERSION),jp)
   EXE      := SLPS_015.14
   BASENAME := slps_015.14
