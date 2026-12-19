@@ -136,6 +136,7 @@ segments:
       - [0x9FAC, c, main/800197AC]
       - [0xA090, c, main/80019890]
       - [0xA1AC, asm]
+      - [0xA374, c, main/80019B74]
       - [0xA644, c, main/80019E44]
       - [0xA728, c, main/80019F28]
       - [0xA898, c, main/8001A098]
