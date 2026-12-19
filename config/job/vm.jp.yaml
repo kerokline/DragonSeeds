@@ -65,7 +65,7 @@ segments:
       - [0x8A4C, asm]
       - [0xA01C, c, 800A75C0]
       - [0xA3C0, c, 800A7974]
-      - [0xA718, asm]
+      - [0xA718, c, 800A7CC8]
       - [0xAA10, c, 800A8014]
       - [0xAC4C, c, 800A82BC]
       - [0xAF88, data, vm_data]
