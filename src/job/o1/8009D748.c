@@ -4,6 +4,20 @@ typedef struct {
     s16 x, y, w, h;
 } Rect16;
 
+/* The JP exe has a shorter layout of this struct: the fields are 0x10
+   lower, and an element is 0xD80 bytes, not 0x1000 (JP disc). */
+#ifdef VERSION_JP
+typedef struct {
+    u8 unk0[0x214];
+    s32 unk224;
+    s32 unk228;
+    s32 unk22C;
+    s32 unk230;
+    s32 unk234;
+    u8 unk238[0xE8];
+    u8 unk320[0xA70];
+} D_80084350_t;
+#else
 typedef struct {
     u8 unk0[0x224];
     s32 unk224;
@@ -14,6 +28,7 @@ typedef struct {
     u8 unk238[0xE8];
     u8 unk320[0xCE0];
 } D_80084350_t;
+#endif
 
 typedef struct {
     u8 unk0[4];
@@ -30,9 +45,15 @@ extern s16 D_8008A962;
 extern s32 D_8009E738[];
 extern s32 D_8009E730;
 extern Rect16 D_8009E6AC[];
+#ifdef VERSION_JP
+extern D_80084350_t D_80084350[];
+#define O1_TEXT_ARG 0x72
+#else
 /* O1 has no symbol for the array base; retail references 0x80084670 (base + 0x320). */
 extern u8 D_80084670[];
 #define D_80084350 ((D_80084350_t *)(D_80084670 - 0x320))
+#define O1_TEXT_ARG 0x82
+#endif
 extern s16 D_8008A756;
 extern D_80092170_t D_80092170[];
 extern s32 D_8005ACA8;
@@ -119,8 +140,8 @@ void func_8009D748(void) {
             func_8001AC08((void *)0x80120000, D_8009E6AC[i].x, D_8009E6AC[i].y, D_8009E6AC[i].w, D_8009E6AC[i].h);
             func_80046C6C(0);
         }
-        func_8001AF98(D_80084350[0].unk320, 0x82);
-        func_8001AF98(D_80084350[1].unk320, 0x82);
+        func_8001AF98(D_80084350[0].unk320, O1_TEXT_ARG);
+        func_8001AF98(D_80084350[1].unk320, O1_TEXT_ARG);
         D_80084350[0].unk228 = 0xC9;
         D_80084350[0].unk22C = 1;
         D_80084350[0].unk230 = 1;
@@ -149,7 +170,11 @@ void func_8009D748(void) {
         D_8009E730++;
     case 3:
         if (D_8009E738[6] > 0) {
-            if (D_8005ACA8 == 0) {
+#ifndef VERSION_JP
+            /* JP has no test of D_8005ACA8. */
+            if (D_8005ACA8 == 0)
+#endif
+            {
                 D_8009E738[6] -= 0x10;
             }
         } else {
@@ -157,7 +182,10 @@ void func_8009D748(void) {
         }
         func_8009E39C(0);
         func_800193DC(D_8009E738[6] - 8, -0x68, D_8009E738[2], 0x38);
-        if (D_8005ACA8 == 0) {
+#ifndef VERSION_JP
+        if (D_8005ACA8 == 0)
+#endif
+        {
             D_8009E738[4]++;
         }
         if (D_8009E738[4] >= 30) {
