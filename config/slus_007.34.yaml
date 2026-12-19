@@ -198,6 +198,8 @@ segments:
       - [0xC6F4, c, main/8001BEF4]
       - [0xC758, c, main/8001BF58]
       - [0xC77C, asm, main/8001BF7C]
+      - [0xD980, c, main/8001D180]
+      - [0xDC54, asm]
       - [0xE9E8, c, main/8001E1E8]
       # .text: PsyQ 4.3 library (docs/toolchain.md), then code after
       # 0x80051090 that the signatures did not identify.
