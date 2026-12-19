@@ -161,6 +161,7 @@ segments:
       - [0xA028, c, main/80019E44]
       - [0xA100, c, main/80019F28]
       - [0xA274, asm]
+      - [0xA32C, c, main/8001A098]
       - [0xA47C, c, main/8001B25C]
       - [0xA50C, c, main/8001ACAC]
       - [0xA524, asm]
