@@ -14,24 +14,46 @@ the result in the doc it belongs to.
    round-1 pairing table were wrong ([`discs.md`](discs.md)). Check each
    twin by what it calls and what it writes.
 3. **Match more functions.** Read [`matching.md`](matching.md) first,
-   including the round-2 lessons, the open blockers and the near misses
-   after round 2. Leads, all US:
-   - The near-miss table in `matching.md`. DM `0x800A8468` and SM
-     `0x800CC338` are 1 instruction off.
-   - Functions with a jump table: use the TM `0x800A09C8` method. SM
-     `0x800A15A4`, `0x800B8558`, `0x800C566C`, `0x800D6158`, `0x800B88F8`;
-     CM `0x8009F43C`; VS `0x800C1184`.
+   including the round-3 lessons, the open blockers and the near misses
+   after round 3. Leads, all US:
+   - The near-miss table in `matching.md`. Exe `0x80016780`, DM
+     `0x800A8468` and SM `0x800CC338` are 1 instruction off. SM
+     `0x800D3F18` and DM `0x800A5D00` are 3 and 4 off.
+   - The functions that round 3 did not try (`matching.md`, "Notes for the
+     next try"). Most are above 500 instructions.
+   - Try the rows of Frost's guide itself on the near misses. Round 3 used
+     only the rows that `matching.md` already holds. The LZSS file was
+     built with GCC 2.7.2, the BoF3 compiler.
    - The delay slots that ASPSX filled (`toolchain.md`, section 6). This
-     needs a change to maspsx or a way to tell it about the slot.
-   - Not tried yet: most functions above 250 instructions in every image.
+     needs a change to maspsx or a way to tell it about the slot. Three
+     DM functions wait for it.
+   - Check if the four small LZSS functions can move from
+     `ASPSX234_FILES` to `GCC272_FILES`. They give the same objects with
+     both settings.
 4. **Prove the file edges in `0x80018218`-`0x8001BF7C`** (US,
    [`exe-files.md`](exe-files.md)). Then split the library at `0x8001E2E0`
    into PsyQ objects.
 5. **Fix the counts in `tools/progress.py`.** Skip symbols of size 0, and
    count the 8 false splits and the missed stub as STATUS says.
-6. **Name the overlays.** Find out which game mode loads each `JOB/*.X`.
-   Read the loader (`0x8001501C`-`0x80015348` on the US disc) and its
-   callers.
+6. **Name the overlays, and make a catalog of the game systems.** Find
+   out which game mode loads each `JOB/*.X`, and then which functions
+   belong to which system. Read the loader (`0x8001501C`-`0x80015348` on
+   the US disc) and its callers.
+   - The owner's account of the game (not measured): three large systems
+     and some small ones. Combat is a 3D arena with rock-paper-scissors
+     rules. Breeding makes dragons from words and phrases. Training is a
+     set of minigames that raise stats. The small systems are shops,
+     storage, and the "memory forest", which makes random dragons or reads
+     the memory card and makes specific dragons for the saves of some
+     other games.
+   - Evidence to use: the loader's callers, the strings in each overlay's
+     rodata (cite the address, do not quote the text), the SDK functions
+     that an overlay calls (memory card, GTE, sound), the `DT/*.DAT` files
+     that it loads, and a breakpoint on the loader in an emulator.
+   - Leads from round 3 (US, not confirmed): DM `0x800A5D00` reads as a
+     name-entry screen. Exe `0x80051090`-`0x800517A0` is a camera and
+     model module (`GsRVIEW2`, `GsDOBJ2`). CM, DM, O1, TM and VM share one
+     archive load loop, and TM and VM share draw and state-machine code.
 7. **Put the JP porting tools in `tools/`.** The scripts that find a JP
    twin, map the symbols and add the segment are in a scratch folder
    only. The pairing of US and JP functions is not in the repo either.
@@ -78,6 +100,9 @@ the result in the doc it belongs to.
   `.cue`/`.bin`. Convert a `.chd` with `chdman extractcd`, or unzip the
   Redump `.zip`, into `inputs/discs/` or a scratch folder. Never put the
   result in a tracked path.
+- A string literal in a C file makes rodata in that object, and the text
+  after it moves. Keep a string in the asm rodata and declare it `extern`
+  ([`matching.md`](matching.md), round 3).
 - The 32-bit GCC 2.8+ builds cannot open a file on `/mnt/c` in WSL
   (`cpp: Value too large for defined data type`). The `Makefile` avoids
   this with the pipe above. If you run `cc1` by hand, use a pipe too.

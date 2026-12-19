@@ -58,6 +58,7 @@ The pins. `tools/setup.sh` holds the URLs and hashes, and
 | Tool | Pin | Used for |
 |---|---|---|
 | GCC (old-gcc) | release `0.17`, `gcc-2.8.1-psx.tar.gz` | `cc1` |
+| GCC 2.7.2 (old-gcc) | release `0.17`, `gcc-2.7.2-psx.tar.gz` | `cc1` for the US LZSS file (section 6) |
 | PSn00bSDK toolchain | release `v0.24`, `gcc-mipsel-none-elf-12.3.0-linux.zip` | `cpp` 12.3.0; `as`, `ld`, `objcopy` from binutils 2.40 |
 | maspsx | commit `670417cf5bd5d9dae4a962b18f400363670da5c5` | ASPSX emulation |
 | m2c | commit `c632946b8cfbe8fce442b522dba92dfa72f1f317` | first-draft C (not part of the build) |
@@ -164,6 +165,11 @@ BoF3's code has the ASPSX trap after 50 of its 53. So this game's
 divisions were not expanded with checks, and the matching build must not
 add them.
 
+One exception, **measured** 2026-12-19 (US round 3): exe `0x80051090`
+(US), in the module after the library, has the checks. It matches only
+with maspsx `--expand-div` (section 6). The count above covers the
+overlays only.
+
 ## 4. The first byte-identical function
 
 US `0x8001A938` (26 words) is `src/main/8001A938.c`. The config puts it in
@@ -245,8 +251,8 @@ with GCC 2.8.1.
 
 ## 6. Files built with other settings (US)
 
-Status: **measured** 2026-12-18, US disc, US round 2. Each row is proved
-by functions that rebuild to the retail SHA-1.
+Status: **measured** 2026-12-18 (US round 2) and 2026-12-19 (US round 3),
+US disc. Each row is proved by functions that rebuild to the retail SHA-1.
 
 Most US game code uses the build line above. Some files do not. The
 `Makefile` gives each of these files its own compiler or flags, with a
@@ -257,6 +263,19 @@ list of file names for each setting.
 | `JOB/DM.X` `0x800A8C80`-`0x800A8DDC` | MDEC decode code | Cygnus `cygnus-2.7.2-970404`, default flags | `0x800A8C80`, `0x800A8CFC`, `0x800A8D1C`, `0x800A8D58`, `0x800A8D94`, `0x800A8DB8` | `CDK_FILES` |
 | `JOB/DM.X` `0x800A8B50`-`0x800A8FE8` | The same block | GCC 2.8.1 with `-mno-split-addresses` | `0x800A8B50`, `0x800A8BDC`, `0x800A8ECC`, `0x800A8F5C` | `NOSPLIT_FILES` |
 | Exe `0x80016AE0`-`0x80017104` | The LZSS file | GCC 2.8.1 with `-mno-split-addresses`, ASPSX 2.34 | `0x80017064`, `0x80017088`, `0x800170AC`, `0x800170BC` | `ASPSX234_FILES` |
+| Exe `0x80016AE0`-`0x80017054` | The LZSS file, its three large functions | GCC 2.7.2 (`gcc-2.7.2-psx` from old-gcc), ASPSX 2.34 | `0x80016AE0`, `0x80016B78`, `0x80016E48` | `GCC272_FILES` |
+| Exe `0x80051090` | Camera and model code after the library | GCC 2.8.1, maspsx `--expand-div` | `0x80051090` | `EXPANDDIV_FILES` |
+
+GCC 2.8.1 writes the epilogue and one delay slot of the three large LZSS
+functions differently from retail. GCC 2.7.2 matches them. The four small
+LZSS functions give the same objects with the GCC 2.7.2 settings
+(measured, US round 3), so the whole file was probably built with GCC
+2.7.2. They stay in `ASPSX234_FILES` for now.
+
+Exe `0x80051090` (US) has the divide-by-zero and overflow checks of an
+expanded `div` (`break 7`, `break 6`). The six other functions of that
+module, `0x800512F0`-`0x800517A0`, have no division and match with the
+default settings. See "Division" in section 3.
 
 `-mno-split-addresses` makes GCC 2.8.1 write a `lui` for each global
 access, in the register of the load: `lui v1; lw v1, %lo(sym)(v1)`. The
@@ -270,8 +289,6 @@ Not solved:
   slots in reorder mode. maspsx does not do this.
 - `JOB/DM.X` `0x800A91AC` and `0x800A91DC` (US) use `addi` forms that GCC
   does not write. They are probably hand-written asm.
-- Exe `0x80016AE0` (US) has 2 differences with the LZSS settings, both in
-  its epilogue.
 
 Why these files differ is a guess: they were compiled once, earlier, and
 linked in again without a rebuild. The JP disc has the same kind of mix
