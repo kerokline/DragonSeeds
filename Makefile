@@ -35,6 +35,14 @@ ifeq ($(VERSION),us)
   ASPSX234_FILES := $(addprefix src/main/,80017064.c 80017088.c 800170AC.c \
                     800170BC.c)
   NOSPLIT_FILES += $(ASPSX234_FILES)
+  # These functions of the LZSS file match only with GCC 2.7.2 and ASPSX
+  # 2.34. GCC 2.8.1 writes their epilogue and one delay slot differently.
+  # The functions above match with these settings too.
+  GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c 80016E48.c)
+  # These US functions after the PsyQ library (0x80051090-0x8005186C) have
+  # the divide-by-zero and overflow checks of an expanded div. maspsx writes
+  # them with --expand-div.
+  EXPANDDIV_FILES := src/main/80051090.c
 else ifeq ($(VERSION),jp)
   EXE      := SLPS_015.14
   BASENAME := slps_015.14
@@ -60,6 +68,12 @@ else ifeq ($(VERSION),jp)
                     800170BC.c)
   NOSPLIT_FILES += $(ASPSX234_FILES)
   GCC281_FILES += $(NOSPLIT_FILES)
+  # The JP twins of these LZSS functions (JP 0x800158C4, 0x8001595C,
+  # 0x80015C2C) match only with GCC 2.7.2 and ASPSX 2.34, as on US.
+  GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c 80016E48.c)
+  # The JP twin of 80051090.c (JP 0x8004F818) has the same expanded div
+  # checks as on US.
+  EXPANDDIV_FILES := src/main/80051090.c
 else
   $(error VERSION=$(VERSION) is not supported yet)
 endif
@@ -140,6 +154,9 @@ $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC281_FILES)): CC1 := $(TOOLS)/gcc-2.8.1/
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(CDK_FILES)): CC1 := $(TOOLS)/gcc-2.7.2-cdk/cc1
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(NOSPLIT_FILES)): CC1FLAGS += -mno-split-addresses
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(ASPSX234_FILES)): MASPSXFLAGS := --aspsx-version=2.34
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC272_FILES)): CC1 := $(TOOLS)/gcc-2.7.2/cc1
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC272_FILES)): MASPSXFLAGS := --aspsx-version=2.34
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(EXPANDDIV_FILES)): MASPSXFLAGS += --expand-div
 
 $(BUILD)/asm/%.o: asm/%.s $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)

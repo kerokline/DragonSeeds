@@ -3,7 +3,7 @@
 What is true today. Update this file when something changes. Do not keep
 history here: git keeps it.
 
-Last updated: 2026-12-18.
+Last updated: 2026-12-19.
 
 | Area | State |
 |---|---|
@@ -12,12 +12,12 @@ Last updated: 2026-12-18.
 | Wiki | Jekyll site on the `wiki` branch, published by GitHub Pages. Its Status page shows the output of `tools/progress.py`. |
 | Discs | US and JP dumps identified and compared ([`discs.md`](discs.md)). |
 | Overlays | All seven `JOB/*.X` are code overlays at one base for each disc ([`overlays.md`](overlays.md)). The splits confirm the US base `0x8009D718` and the JP base `0x8009BB38`. |
-| Toolchain | GCC 2.8.1, `-O3 -G0` (the `Makefile` uses `-O2`, which gives the same code for one-function files), maspsx as ASPSX 2.56, no division traps. SDK PsyQ 4.3 (US) and 4.2 (JP). Confirmed by a byte-identical function ([`toolchain.md`](toolchain.md)). |
+| Toolchain | GCC 2.8.1, `-O3 -G0` (the `Makefile` uses `-O2`, which gives the same code for one-function files), maspsx as ASPSX 2.56, no division traps. SDK PsyQ 4.3 (US) and 4.2 (JP). Confirmed by a byte-identical function ([`toolchain.md`](toolchain.md)). Some files use other settings: the US LZSS file uses GCC 2.7.2, and one US file uses division traps (`toolchain.md`, section 6). |
 | Pins | Every tool is pinned with a SHA-256 in `tools/setup.sh` and `tools/requirements.txt`. A clean `sh tools/setup.sh && make` in WSL prints `OK`. |
 | Split | `config/slus_007.34.yaml` splits the US exe into rodata, text, data and BSS. `make` rebuilds `SLUS_007.34` to its retail SHA-1. Each US `JOB/*.X` has its own config in `config/job/`, and `make` rebuilds all seven to their retail SHA-1. CI has no disc, so it does not run `make`. |
-| Matching | US exe: 101 of 146 game functions, 0 of 938 SDK functions (`tools/progress.py`). US overlays: 248 of 399 functions (CM 9/16, DM 48/70, O1 4/5, SM 104/165, TM 9/18, VM 9/19, VS 65/106). Round 1 added 169 functions and round 2 (2026-12-18) added 179. Every C file holds one function. Some US files need their own compiler or flags ([`toolchain.md`](toolchain.md), section 6). |
+| Matching | US exe: 128 of 146 game functions, 0 of 938 SDK functions (`tools/progress.py`). US overlays: 298 of 399 functions (CM 11/16, DM 59/70, O1 5/5, SM 119/165, TM 14/18, VM 15/19, VS 75/106). Round 1 added 169 functions, round 2 (2026-12-18) added 179, and round 3 (2026-12-19) added 77. Every C file holds one function. Some US files need their own compiler or flags ([`toolchain.md`](toolchain.md), section 6). Nine libgcc soft-float helpers in the US exe have names (`config/job/sm.symbol_addrs.us.txt`). |
 | Counts | Overlay counts are confirmed (399). The SDK count is 927, not 938: splat has 4 zero-size labels and 8 false splits, and misses the BIOS stub `0x8004B4C0` (US). `tools/progress.py` still shows 938. The exe split puts 139 game functions in `0x80012F08`-`0x8001E2E0`. `progress.py` counts 146, because it also counts the code after the SDK range. |
 | Files | The US exe game code is split into 8 source files ([`exe-files.md`](exe-files.md)). `0x80018218`-`0x8001BF7C` (75 functions) is not split yet. The library is not split into objects. |
-| JP | `make VERSION=jp` rebuilds `SLPS_015.14` and the seven JP `JOB/*.X` to their retail SHA-1. JP C is compiled with Cygnus GCC `cygnus-2.7.2-970404` ([`toolchain.md`](toolchain.md), section 5), except the files that `GCC281_FILES` lists. 343 functions match: every US match that has a JP twin (exe 98/140, CM 9/16, DM 48/70, O1 4/5, SM 103/165, TM 9/18, VM 9/19, VS 63/104, from `tools/progress.py --version jp`). Round 1 ported 167 and round 2 ported 176. 3 US matches have no JP twin. 87 C files need a `VERSION_JP` conditional ([`discs.md`](discs.md)). |
+| JP | `make VERSION=jp` rebuilds `SLPS_015.14` and the seven JP `JOB/*.X` to their retail SHA-1. JP C is compiled with Cygnus GCC `cygnus-2.7.2-970404` ([`toolchain.md`](toolchain.md), section 5), except the files that the JP block of the `Makefile` lists. 418 functions match (exe 124/140, CM 11/16, DM 59/70, O1 5/5, SM 118/165, TM 13/18, VM 15/19, VS 73/104, from `tools/progress.py --version jp`). Round 1 ported 167, round 2 ported 176, and round 3 (2026-12-19) ported 75. 4 US matches have no JP twin. 1 US match is not ported yet: TM `0x800A5B94` (JP `0x800A3D88`). 131 C files need a `VERSION_JP` conditional ([`discs.md`](discs.md)). |
 | Native build | Not started. |
 | Launcher | Not started. |
