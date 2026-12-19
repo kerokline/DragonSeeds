@@ -14,6 +14,14 @@ extern s32 D_800DFCD0[];
 extern s32 D_8010D110[];
 extern s32 D_8010D118;
 
+#ifdef VERSION_JP
+/* A 40-byte record of D_80093250: a 5-digit number at offset 7. */
+typedef struct {
+    /* 0x00 */ u8 unk0[7];
+    /* 0x07 */ u8 unk7[33];
+} Unk93250Rec;
+#endif
+
 /* US 0x800B8558 */
 void func_800B8558(s32 arg0, s32 arg1) {
     u8 buf[8];
@@ -48,7 +56,13 @@ void func_800B8558(s32 arg0, s32 arg1) {
                 do {
                     n = 0;
                     for (k = 0; k < 5; k++) {
+#ifdef VERSION_JP
+                        /* JP adds i * 40 before arg0 * 600, and keeps the 7
+                         * as the load offset. */
+                        buf[n] = ((Unk93250Rec *)D_80093250 + i + arg0 * 15)->unk7[k];
+#else
                         buf[n] = D_80093250[arg0][(k + 7) + i * 40];
+#endif
                         if (n != 0 || buf[0] != '0' || k >= 4) {
                             n++;
                         }
