@@ -68,6 +68,8 @@ segments:
     bss_size: 0x42BB0
     subsegments:
       - [0x800, rodata, main_rodata]
+      - [0x1E64, .rodata, main/8001B5A4]
+      - [0x1E68, rodata, main_rodata_1E68]
       - [0x34CC, asm, main_text]
       - [0x3C70, c, main/80013844]
       - [0x3E28, c, main/800139F8]
@@ -172,7 +174,7 @@ segments:
       - [0xAA30, c, main/8001B3FC]
       - [0xAAC4, c, main/8001B7A4]
       - [0xAB38, c, main/8001B490]
-      - [0xAC28, asm]
+      - [0xAC28, c, main/8001B5A4]
       - [0xAD38, c, main/8001B834]
       - [0xAD7C, c, main/8001BDA4]
       - [0xADA0, c, main/8001B878]
