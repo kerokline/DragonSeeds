@@ -202,7 +202,7 @@ segments:
       - [0x41D48, asm]
       - [0x41E88, c, main/80051688]
       - [0x41F14, c, main/80051714]
-      - [0x41FA0, asm]
+      - [0x41FA0, c, main/800517A0]
       # .data starts at 0x8005186C: a table of game function pointers.
       - [0x4206C, data, main_data]
       - { start: 0x4B430, type: bss, vram: 0x8005AC30, name: main_bss }
