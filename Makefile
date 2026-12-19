@@ -41,6 +41,13 @@ ifeq ($(VERSION),us)
   # the divide-by-zero and overflow checks of an expanded div. maspsx writes
   # them with --expand-div.
   EXPANDDIV_FILES := src/main/80051090.c
+  # These US functions of JOB/DM.X (0x800A8DDC-0x800A9110) were built by the
+  # Cygnus compiler with -fpic, which writes `la` and `lw sym` as macros. An
+  # assembler in reorder mode then filled some delay slots: it moved the
+  # instruction before a jump into the slot when the jump does not depend on
+  # it. GNU as does the same, so these files skip maspsx (--passthrough).
+  # include/reorder.inc makes `move` an addu, as ASPSX writes it.
+  REORDER_FILES := $(addprefix src/job/dm/,800A8DDC.c 800A8FE8.c 800A907C.c)
 else ifeq ($(VERSION),jp)
   EXE      := SLPS_015.14
   BASENAME := slps_015.14
@@ -142,7 +149,7 @@ $(BUILD)/src/%.o: src/%.c $(SPLIT_STAMP) $(JOB_STAMPS)
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPPFLAGS) $< | $(CC1) $(CC1FLAGS) -o $(BUILD)/src/$*.s0
 	$(MASPSX) $(MASPSXFLAGS) < $(BUILD)/src/$*.s0 > $(BUILD)/src/$*.s
-	$(AS) $(ASFLAGS) -o $@ $(BUILD)/src/$*.s
+	$(AS) $(ASFLAGS) -o $@ $(AS_PRELUDE) $(BUILD)/src/$*.s
 
 # A file that a different compiler built gets that compiler.
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC281_FILES)): CC1 := $(TOOLS)/gcc-2.8.1/cc1
@@ -151,6 +158,10 @@ $(patsubst src/%.c,$(BUILD)/src/%.o,$(NOSPLIT_FILES)): CC1FLAGS += -mno-split-ad
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC272_FILES)): CC1 := $(TOOLS)/gcc-2.7.2/cc1
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC272_FILES)): MASPSXFLAGS := --aspsx-version=2.34
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(EXPANDDIV_FILES)): MASPSXFLAGS += --expand-div
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(REORDER_FILES)): CC1 := $(TOOLS)/gcc-2.7.2-cdk/cc1
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(REORDER_FILES)): CC1FLAGS += -fpic
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(REORDER_FILES)): MASPSXFLAGS += --passthrough
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(REORDER_FILES)): AS_PRELUDE := include/reorder.inc
 
 $(BUILD)/asm/%.o: asm/%.s $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)
