@@ -47,7 +47,7 @@ segments:
       - [0x0, rodata, cm_rodata]
       - [0x10, .rodata, 8009D950]
       - [0x34, rodata, cm_rodata_34]
-      - [0xB8, asm, cm_text_0]
+      - [0xB8, c, 8009D7D0]
       - [0x238, c, 8009D950]
       - [0x800, asm, cm_text_800]
       - [0x18D8, c, 8009EFF0]
