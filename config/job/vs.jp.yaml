@@ -113,7 +113,7 @@ segments:
       - [0x1FAB8, asm]
       - [0x219D4, c, 800C4610]
       - [0x21A40, c, 800BF1F4]
-      - [0x21B30, asm]
+      - [0x21B30, c, 800BF2E0]
       - [0x21F70, c, 800BF71C]
       - [0x22240, asm]
       - [0x2261C, c, 800BFDC8]
