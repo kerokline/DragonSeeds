@@ -196,9 +196,7 @@ void func_8009E908(void) {
     }
     i = 0;
     spr = D_80092170;
-    do {
-        p = D_800AFDD0;
-    } while (0);
+    p = D_800AFDD0;
     sel = D_800AFE08[D_800C2708[0] + D_800C2708[1] * 3];
 loop:
     if (i == sel) {
@@ -217,7 +215,8 @@ loop:
         spr[6].unk14 = 0x30;
     }
     func_80035610(&D_80092248, &D_8008A7B0[D_800972FC], 0);
-    p += 8;
+    p += 4;
+    p += 4;
     i++;
     if (i < 6) {
         goto loop;
