@@ -51,7 +51,7 @@ segments:
     subsegments:
       - [0x0, rodata, dm_rodata]
       - [0x3C8, .rodata, 8009E3A4]
-      - [0x3E8, rodata, dm_rodata_3E8]
+      - [0x3E8, .rodata, 8009E908]
       - [0x420, .rodata, 8009F658]
       - [0x460, rodata, dm_rodata_460]
       - [0x488, .rodata, 8009FE88]
@@ -65,7 +65,7 @@ segments:
       - [0xA7C, c, 800A8A74]
       - [0xA84, c, 8009DF50]
       - [0xEDC, c, 8009E3A4]
-      - [0x14BC, asm]
+      - [0x14BC, c, 8009E908]
       - [0x1D8C, c, 8009F30C]
       - [0x20C8, c, 8009F658]
       - [0x271C, c, 8009FE88]
