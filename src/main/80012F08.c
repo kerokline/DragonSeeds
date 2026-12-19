@@ -121,6 +121,14 @@ extern u8 D_8008AA10[];
 extern s16 D_800972FC;
 extern u8 *D_80097480;
 
+/* JP 0x80012CCC loads one image, not two, and has a shorter clear loop and
+ * a shorter D_80086490. It has no reset check in the main loop. */
+#ifdef VERSION_JP
+#define MAIN_LOGO_Y 0x188
+#else
+#define MAIN_LOGO_Y 0x120
+#endif
+
 /* US 0x80012F08: the game's main function.
  * The clear loop walks a pointer, and i also holds the offsets read from the
  * archive header: with these uses, global allocation gives the pointer v1 and
@@ -160,7 +168,9 @@ void func_80012F08(void) {
     D_8008A95C = func_80036500();
     func_800363C8(D_80086350[0], D_80086350[1], D_80086350[2], &D_8005AC58[D_8008A95C]);
     func_80046C6C(0);
+#ifndef VERSION_JP
     n = 0x800;
+#endif
     func_800379E0(&D_8005AC58[D_8008A95C]);
     D_800884F0.tag = 0x50000000;
     D_800884F0.x = -0xA0;
@@ -171,6 +181,9 @@ void func_80012F08(void) {
     D_800884F0.g = 0;
     D_800884F0.b = 0;
     func_80018170();
+#ifdef VERSION_JP
+    n = 0x6C0;
+#endif
     p = D_80084350;
     for (i = 0; i < n; i++) {
         *p++ = 0;
@@ -181,8 +194,9 @@ void func_80012F08(void) {
      * ranks the clear-loop pointer above i (pointer v1, i a0) */
     i = *(s32 *)0x80160004;
     func_80016AE0(i + (u8 *)0x80160000, (u8 *)0x80120000, 0);
-    func_8001AC08((u8 *)0x80120000, 0x3A0, 0x120, 0x380, 0x1ED);
+    func_8001AC08((u8 *)0x80120000, 0x3A0, MAIN_LOGO_Y, 0x380, 0x1ED);
     func_80046C6C(0);
+#ifndef VERSION_JP
     /* REFACTOR(count): reuses i to lengthen its life, so global allocation
      * ranks the clear-loop pointer above i (pointer v1, i a0) */
     i = *(s32 *)0x80160008;
@@ -190,11 +204,22 @@ void func_80012F08(void) {
     func_8001AC08((u8 *)0x80120000, 0x380, 0x1A0, 0x390, 0x1EA);
     func_80046C6C(0);
     n = 1;
+#endif
     D_8005ACB0 = 0;
     D_800884D8 = 0;
     D_8008A766[0] = 3;
     D_8008A766[1] = 3;
     D_8005188C = 0;
+#ifdef VERSION_JP
+    D_80086490[0] = 1;
+    D_80086490[1] = 2;
+    D_80086490[2] = 1;
+    D_80086490[3] = 1;
+    D_80086490[4] = 0x11;
+    D_80086490[5] = 2;
+    D_80086490[6] = 3;
+    D_80086490[7] = 1;
+#else
     D_80086490[0] = n;
     D_80086490[1] = 2;
     D_80086490[2] = n;
@@ -214,6 +239,7 @@ void func_80012F08(void) {
     D_8008A738 = 0;
     D_8008648C = 0;
     D_8008A948 = 0;
+#endif
     while (1) {
         func_80037F40(D_8008A790);
         D_8008A95C = D_800972FC;
@@ -231,11 +257,14 @@ void func_80012F08(void) {
         D_8005AC50[0] = D_8008AA10[1] >> 4;
         D_8005AC50[1] = D_8008AA10[0x23] >> 4;
         func_80014B58();
+#ifndef VERSION_JP
         D_8005ACA8 = func_80013B54();
+#endif
         D_8005AC3C = D_8005186C[D_8008A780[0]];
         D_8005AC3C();
         func_80014A8C();
         func_80014790();
+#ifndef VERSION_JP
         func_80014D7C();
         if (D_8008648C != 0) {
             func_80015810(0, 0, 0);
@@ -277,12 +306,17 @@ void func_80012F08(void) {
             D_8008A738 = 0;
             D_8008648C = 0;
         }
+#endif
         func_80046208(-1);
         func_8002BD50(1);
         func_80046C6C(0);
+#ifdef VERSION_JP
+        D_8008A774++;
+#else
         if (D_8005ACA8 == 0) {
             D_8008A774++;
         }
+#endif
         if (D_800884A4 != 0) {
             func_8002BD50(2);
         } else {

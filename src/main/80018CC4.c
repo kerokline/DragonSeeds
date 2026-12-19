@@ -59,7 +59,9 @@ s32 func_80018CC4(s32 arg) {
         D_800937C4[2] = D_8008A718[1] * 90 / 127;
         func_800330D0(D_800937C4);
         func_800316A4(0xC8, &file, 0x1B, 0, -1);
+#ifndef VERSION_JP
         D_800884DC |= 1;
+#endif
     }
     return ret;
 }
