@@ -47,7 +47,6 @@ typedef struct {
 
 s32 func_800340D0(s32 arg0);
 s32 func_800341A0(s32 arg0);
-void func_800AE9E0(s32 arg0);
 void func_800B9518(SVECTOR *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
 void func_800B0E98(u8 *arg0, void *arg1, void *arg2, void *arg3, void *arg4, void *arg5, void *arg6, void *arg7, void *arg8);
 
@@ -76,6 +75,42 @@ extern u8 D_800CB230[];
 extern u8 D_800CB240[];
 extern Struct_800C4A18 D_800C4A18;
 extern Struct_800C4A18 D_800C4A54;
+
+#ifdef VERSION_JP
+extern SVECTOR D_800C9800[];
+
+/* JP: US 0x800AE9E0 has no JP twin. Its body is inlined here. */
+static inline void func_800AE9E0(s32 arg0) {
+    POLY_FT4 *p;
+    POLY_FT4 *p2;
+    Struct_800C4A18 *src;
+    Struct_800C4A18 *src2;
+    s32 i;
+
+    func_800B9518(D_800C9800, 400, 300, -200, 16);
+    src = &D_800C4A18;
+    for (i = 0, p = (POLY_FT4 *)D_800C9900[arg0 * 2]; i < 48; i++, p++) {
+        p->tag = 0x09000000;
+        p->code = 0x2E;
+        *(u32 *)&p->u0 = src->unk0;
+        *(u32 *)&p->u1 = src->unk4;
+        *(u16 *)&p->u2 = src->unk8;
+        *(u16 *)&p->u3 = src->unkA;
+    }
+    p2 = (POLY_FT4 *)D_800C9900[arg0 * 2 + 1];
+    src2 = &D_800C4A18;
+    for (i = 0; i < 48; i++, p2++) {
+        p2->tag = 0x09000000;
+        p2->code = 0x2E;
+        *(u32 *)&p2->u0 = src2->unk0;
+        *(u32 *)&p2->u1 = src2->unk4;
+        *(u16 *)&p2->u2 = src2->unk8;
+        *(u16 *)&p2->u3 = src2->unkA;
+    }
+}
+#else
+void func_800AE9E0(s32 arg0);
+#endif
 
 /* US 0x800AF0EC */
 void func_800AF0EC(s32 arg0, u8 *arg1) {
