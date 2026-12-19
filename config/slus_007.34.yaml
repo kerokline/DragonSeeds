@@ -65,7 +65,7 @@ segments:
       # .rodata, one block for each file. A file with no rodata has no entry.
       - [0x800, rodata, main/80012F08]
       - [0x8C0, rodata, main/800100C0]
-      - [0x924, rodata, main/800158AC]
+      - [0x924, rodata, main/80010124]
       # 0x80010154-0x800116D0 can hold the rodata of more than one file
       # (0x80018218 to 0x8001BF7C). Those edges are not proven yet.
       - [0x954, rodata, main/80018218]
@@ -95,7 +95,7 @@ segments:
       - [0x5B88, asm, main/80015388]
       - [0x5F58, c, main/80015758]
       - [0x6010, c, main/80015810]
-      - [0x60AC, asm, main/800158AC]
+      - [0x60AC, c, main/800158AC]
       - [0x6244, c, main/80015A44]
       - [0x63D8, c, main/80015BD8]
       - [0x65B8, asm]
