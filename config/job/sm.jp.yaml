@@ -90,7 +90,7 @@ segments:
       - [0x1E460, c, 800BF9AC]
       - [0x1E59C, asm]
       - [0x1EB70, c, 800BFCCC]
-      - [0x1EB9C, asm]
+      - [0x1EB9C, c, 800BCA04]
       - [0x1ECE4, c, 800BFCF8]
       - [0x1ED28, c, 800BFAE4]
       - [0x1EDC0, c, 800BFB7C]
