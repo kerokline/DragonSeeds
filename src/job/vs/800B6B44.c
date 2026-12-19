@@ -212,7 +212,11 @@ void func_800B6B44(s16 arg0) {
                 func_80035440(p, &D_8005AC80[D_800972FC], sz);
             }
         }
+#ifdef VERSION_JP
+        if ((*(u16 *)&D_800F0518 & 0xF) != 7) {
+#else
         if ((D_800F0518 & 0xF) != 7 && D_800EDAD0 == 0) {
+#endif
             D_800C4844[arg0][i].unk8 += 0x180;
             D_800C4844[arg0][i].unk4 += D_800C4844[arg0][i].unk8 >> 8;
             D_800C4844[arg0][i].unk0++;
