@@ -73,7 +73,7 @@ segments:
       - [0x3E28, c, main/800139F8]
       - [0x3F88, c, main/80014BAC]
       - [0x4064, c, main/80014A8C]
-      - [0x4130, asm]
+      - [0x4130, c, main/80014790]
       - [0x4358, c, main/80014A68]
       - [0x437C, c, main/80014B58]
       - [0x43D0, c, main/800149F4]
