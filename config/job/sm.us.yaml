@@ -76,6 +76,7 @@ segments:
       - [0x1F430, c, 800BCB48]
       - [0x1F654, c, 800BCD6C]
       - [0x1F838, asm, sm_text_1F838]
+      - [0x21BF8, c, 800BF310]
       - [0x21EB4, c, 800BF5CC]
       - [0x22268, c, 800BF980]
       - [0x22294, c, 800BF9AC]
