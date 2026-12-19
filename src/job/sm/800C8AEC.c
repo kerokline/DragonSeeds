@@ -8,14 +8,17 @@
 
 void func_8001A6DC(s32 arg0);
 
+/* JP keeps the text at offset 0 of each record. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x00 */ s16 unk4C[18];
+#else
     /* 0x00 */ u8 unk0[0x4C];
     /* 0x4C */ s16 unk4C[18];
+#endif
 } Unk95C;
 
 #ifdef VERSION_JP
-/* JP-only: the text lines of the dialog, one s16 glyph array each. */
-extern s16 *D_800F48E0_jp[];
 /* JP-only: five glyphs after the number. JP 0x800C52C4 reads it too, so
  * it is a shared object, not a local initializer. */
 typedef struct {
@@ -56,21 +59,21 @@ void func_800C8AEC(s16 *p, s16 a, s16 b) {
     q = t / 10;
 #ifdef VERSION_JP
     if (q == 0) {
-        D_800F48E0_jp[D_8010D378[D_8010D380]][D_8010D378[D_8010D380] / 5 + 3] = t + 0x21;
+        D_8010095C[D_8010D378[D_8010D380]]->unk4C[D_8010D378[D_8010D380] / 5 + 3] = t + 0x21;
         for (i = D_8010D378[D_8010D380] / 5 + 4; i < D_8010D378[D_8010D380] / 5 + 9; i++) {
-            D_800F48E0_jp[D_8010D378[D_8010D380]][i] = tail.v[i - (D_8010D378[D_8010D380] / 5 + 4)];
+            D_8010095C[D_8010D378[D_8010D380]]->unk4C[i] = tail.v[i - (D_8010D378[D_8010D380] / 5 + 4)];
         }
         for (i = D_8010D378[D_8010D380] / 5 + 9; i < 13; i++) {
-            D_800F48E0_jp[D_8010D378[D_8010D380]][i] = 0;
+            D_8010095C[D_8010D378[D_8010D380]]->unk4C[i] = 0;
         }
     } else {
-        D_800F48E0_jp[D_8010D378[D_8010D380]][D_8010D378[D_8010D380] / 5 + 3] = q + 0x21;
-        D_800F48E0_jp[D_8010D378[D_8010D380]][D_8010D378[D_8010D380] / 5 + 4] = t - (s16)(f / 10.0f) * 10 + 0x21;
+        D_8010095C[D_8010D378[D_8010D380]]->unk4C[D_8010D378[D_8010D380] / 5 + 3] = q + 0x21;
+        D_8010095C[D_8010D378[D_8010D380]]->unk4C[D_8010D378[D_8010D380] / 5 + 4] = t - (s16)(f / 10.0f) * 10 + 0x21;
         for (i = D_8010D378[D_8010D380] / 5 + 5; i < D_8010D378[D_8010D380] / 5 + 10; i++) {
-            D_800F48E0_jp[D_8010D378[D_8010D380]][i] = tail.v[i - (D_8010D378[D_8010D380] / 5 + 5)];
+            D_8010095C[D_8010D378[D_8010D380]]->unk4C[i] = tail.v[i - (D_8010D378[D_8010D380] / 5 + 5)];
         }
         for (i = D_8010D378[D_8010D380] / 5 + 10; i < 13; i++) {
-            D_800F48E0_jp[D_8010D378[D_8010D380]][i] = 0;
+            D_8010095C[D_8010D378[D_8010D380]]->unk4C[i] = 0;
         }
     }
 #else
