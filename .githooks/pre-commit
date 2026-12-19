@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
 # Reject game data before it is committed. CI runs the same check.
 # Enable once per clone:  git config core.hooksPath .githooks
-exec bash "$(git rev-parse --show-toplevel)/tools/check-game-data.sh" --staged
+#
+# The check script is found from this file's own place, not from the
+# worktree of the commit. The `wiki` worktree has no tools/ folder, and
+# with an absolute core.hooksPath this hook runs for its commits too.
+exec bash "$(dirname "$0")/../tools/check-game-data.sh" --staged
