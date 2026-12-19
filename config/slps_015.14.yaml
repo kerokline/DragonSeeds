@@ -157,6 +157,7 @@ segments:
       - [0x9A20, asm]
       - [0x9B60, c, main/8001B034]
       - [0x9B98, asm]
+      - [0x9D64, c, main/80019B74]
       - [0xA028, c, main/80019E44]
       - [0xA100, c, main/80019F28]
       - [0xA274, asm]
