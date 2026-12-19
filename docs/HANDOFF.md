@@ -7,34 +7,31 @@ the result in the doc it belongs to.
    `make` checks all eight US images. CI has no disc, so it checks only
    tools and docs. A disc job needs a runner that holds a disc, such as a
    self-hosted runner. The owner decides where that runner is.
-2. **Port each new US match to JP.** JP round 4 ported 39 of the 45
-   round-4 US matches. One has no JP twin (exe `0x8001D454`). Six US
-   matches are open on JP: TM `0x800A5B94` and `0x800A35E8`, VM
-   `0x8009E290` and `0x800A5FB4`, SM `0x800C1D68` and `0x800CD6C4`. Each
-   has a written JP body and 1 to 12 differences
-   ([`matching.md`](matching.md), "Porting to JP"). Keep the rule: a US
-   match is done when its JP twin builds too, or when it has no JP twin.
-   Check each twin by what it calls and what it writes. Six pairs in the
-   round-1 pairing table were wrong ([`discs.md`](discs.md)), and rounds
-   3 and 4 found "JP-only" names that are twins of US names.
+2. **Port each new US match to JP.** JP round 3 ported every round-3 US
+   match that has a JP twin, except one: TM `0x800A5B94` (JP
+   `0x800A3D88`). Its JP body is written, and 12 differences are left, all
+   in register choice ([`matching.md`](matching.md), "Porting to JP"). Keep
+   the rule: a US match is done when its JP twin builds too, or when it
+   has no JP twin. Use the method in [`matching.md`](matching.md). Six
+   pairs in the round-1 pairing table were wrong ([`discs.md`](discs.md)).
+   Check each twin by what it calls and what it writes.
 3. **Match more functions.** Read [`matching.md`](matching.md) first,
-   including the round-4 lessons, the open blockers and the near misses
-   after round 4. Leads, all US:
-   - The near-miss table in `matching.md`. Exe `0x8001365C`, CM
-     `0x8009F43C`, SM `0x800A15A4` and VS `0x800B7C54` are 2 differences
-     off. SM `0x800CC338` is 1 off.
-   - For a saved-register swap, read the two priorities in the `.greg`
-     dump first (`matching.md`, round 4). Then change a count or a life.
-   - The functions that round 4 did not try (`matching.md`, "Notes for
-     the next try"). Most are above 500 instructions. SM `0x800A32D4`
-     and `0x800A4D80` are nearly the same code.
-   - The four archive-header loaders of the exe. No compiler or flag
-     helped. The C form is not found.
-   - Remove rows from [`refactor-targets.md`](refactor-targets.md): find
-     the real source form for a weight block.
-   - A round of about 8 Opus lane-runs fits one usage window of the
-     owner. Round 4 had 9 lanes and some second runs, and the limit
-     stopped five lanes. Tell each lane to commit each match at once.
+   including the round-3 lessons, the open blockers and the near misses
+   after round 3. Leads, all US:
+   - The near-miss table in `matching.md`. Exe `0x80016780`, DM
+     `0x800A8468` and SM `0x800CC338` are 1 instruction off. SM
+     `0x800D3F18` and DM `0x800A5D00` are 3 and 4 off.
+   - The functions that round 3 did not try (`matching.md`, "Notes for the
+     next try"). Most are above 500 instructions.
+   - Try the rows of Frost's guide itself on the near misses. Round 3 used
+     only the rows that `matching.md` already holds. The LZSS file was
+     built with GCC 2.7.2, the BoF3 compiler.
+   - The delay slots that ASPSX filled (`toolchain.md`, section 6). This
+     needs a change to maspsx or a way to tell it about the slot. Three
+     DM functions wait for it.
+   - Check if the four small LZSS functions can move from
+     `ASPSX234_FILES` to `GCC272_FILES`. They give the same objects with
+     both settings.
 4. **Prove the file edges in `0x80018218`-`0x8001BF7C`** (US,
    [`exe-files.md`](exe-files.md)). Then split the library at `0x8001E2E0`
    into PsyQ objects.
@@ -65,9 +62,6 @@ the result in the doc it belongs to.
    Round 2 also used a script that compares the opcodes of unmatched
    functions with all built objects to find copies. It is in a scratch
    folder only.
-   Round 4 added a priority reader, a statement-order permuter and a
-   source-variant runner (`matching.md`, "Notes for the next try"). They
-   are in scratch folders only too.
    Three pairs that were "paired by position only" were wrong.
 8. **Find out what `D_800884DC` and `D_8005ACA8` (US) are.** The US code
    updates and tests them, and the JP code does not. They are probably
@@ -93,20 +87,9 @@ the result in the doc it belongs to.
   worktree's `.git` file holds a Windows path.
 - `tools/disc.py` run by Windows Python cannot follow an `inputs/discs`
   link that WSL made. Give it the real path.
-- One block of US `JOB/DM.X` (`0x800A8C74`-`0x800A91DC`) uses three
-  other build settings: `CDK_FILES`, `NOSPLIT_FILES` and `REORDER_FILES`
-  ([`toolchain.md`](toolchain.md), section 6). Test each one before a
-  long try on a function of that block.
-- Frost's guide has the sections that `matching.md` names only at commit
-  `73f88f8b`. Read it with `git show 73f88f8b:docs/matching.md`.
-- A lane's compare script can count `s8` against `fp`, or hide an offset.
-  Only `make` proves a match.
-- A stale object can hide a broken file list in the `Makefile`. JP round
-  4 had this: a port commit cut the US `REORDER_FILES` list, and `make`
-  printed OK until the objects were removed. After a change to a file
-  list, remove the objects of that folder and run `make` again.
-- Splat does not export a symbol that is inside a C rodata subsegment.
-  The C file must define it (`JOB/SM.X` `0x800C7BFC` on JP).
+- One block of US `JOB/DM.X` (`0x800A8C74`-`0x800A91DC`) has unfilled
+  `jal` and `jr ra` delay slots. It may need its own flags
+  ([`toolchain.md`](toolchain.md)).
 - `make` runs in WSL or Linux. The pinned `cpp` reads the C and writes to
   `cc1` on a pipe, so the 32-bit `cc1` never opens a file. This is why the
   build works from a checkout on `/mnt/c`.

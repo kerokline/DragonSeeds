@@ -30,24 +30,19 @@ ifeq ($(VERSION),us)
   # with -mno-split-addresses.
   NOSPLIT_FILES := $(addprefix src/job/dm/,800A8B50.c 800A8BDC.c 800A8ECC.c \
                    800A8F5C.c)
-  # The LZSS file, 0x80016AE0-0x80017104, was built with GCC 2.7.2 and
-  # assembled by an older ASPSX, 2.34. GCC 2.8.1 writes the epilogue and one
-  # delay slot of the first three functions differently. The last four
-  # functions give the same objects with GCC 2.8.1, -mno-split-addresses and
-  # ASPSX 2.34.
-  GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c 80016E48.c \
-                  80017064.c 80017088.c 800170AC.c 800170BC.c)
+  # The LZSS file, 0x80016AE0-0x80017104, was assembled by an older ASPSX:
+  # these functions match only with ASPSX 2.34 and -mno-split-addresses.
+  ASPSX234_FILES := $(addprefix src/main/,80017064.c 80017088.c 800170AC.c \
+                    800170BC.c)
+  NOSPLIT_FILES += $(ASPSX234_FILES)
+  # These functions of the LZSS file match only with GCC 2.7.2 and ASPSX
+  # 2.34. GCC 2.8.1 writes their epilogue and one delay slot differently.
+  # The functions above match with these settings too.
+  GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c 80016E48.c)
   # These US functions after the PsyQ library (0x80051090-0x8005186C) have
   # the divide-by-zero and overflow checks of an expanded div. maspsx writes
   # them with --expand-div.
   EXPANDDIV_FILES := src/main/80051090.c
-  # These US functions of JOB/DM.X (0x800A8DDC-0x800A9110) were built by the
-  # Cygnus compiler with -fpic, which writes `la` and `lw sym` as macros. An
-  # assembler in reorder mode then filled some delay slots: it moved the
-  # instruction before a jump into the slot when the jump does not depend on
-  # it. GNU as does the same, so these files skip maspsx (--passthrough).
-  # include/reorder.inc makes `move` an addu, as ASPSX writes it.
-  REORDER_FILES := $(addprefix src/job/dm/,800A8DDC.c 800A8FE8.c 800A907C.c)
 else ifeq ($(VERSION),jp)
   EXE      := SLPS_015.14
   BASENAME := slps_015.14
@@ -67,19 +62,18 @@ else ifeq ($(VERSION),jp)
   # -mno-split-addresses.
   NOSPLIT_FILES := $(addprefix src/job/dm/,800A8B50.c 800A8BDC.c 800A8ECC.c \
                    800A8F5C.c)
+  # The JP twins of these LZSS functions (JP 0x80015E48-0x80015ED8) match
+  # with GCC 2.8.1, -mno-split-addresses and ASPSX 2.34, as on US.
+  ASPSX234_FILES := $(addprefix src/main/,80017064.c 80017088.c 800170AC.c \
+                    800170BC.c)
+  NOSPLIT_FILES += $(ASPSX234_FILES)
   GCC281_FILES += $(NOSPLIT_FILES)
   # The JP twins of these LZSS functions (JP 0x800158C4, 0x8001595C,
-  # 0x80015C2C, 0x80015E48-0x80015ED8) match with GCC 2.7.2 and ASPSX 2.34,
-  # as on US.
-  GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c 80016E48.c \
-                  80017064.c 80017088.c 800170AC.c 800170BC.c)
+  # 0x80015C2C) match only with GCC 2.7.2 and ASPSX 2.34, as on US.
+  GCC272_FILES := $(addprefix src/main/,80016AE0.c 80016B78.c 80016E48.c)
   # The JP twin of 80051090.c (JP 0x8004F818) has the same expanded div
   # checks as on US.
   EXPANDDIV_FILES := src/main/80051090.c
-  # The JP twins of the US REORDER_FILES (JP 0x800A6F3C, 0x800A7148,
-  # 0x800A71DC) match with the same settings as on US: -fpic, GNU as in
-  # reorder mode, and include/reorder.inc.
-  REORDER_FILES := $(addprefix src/job/dm/,800A8DDC.c 800A8FE8.c 800A907C.c)
 else
   $(error VERSION=$(VERSION) is not supported yet)
 endif
@@ -153,19 +147,16 @@ $(BUILD)/src/%.o: src/%.c $(SPLIT_STAMP) $(JOB_STAMPS)
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPPFLAGS) $< | $(CC1) $(CC1FLAGS) -o $(BUILD)/src/$*.s0
 	$(MASPSX) $(MASPSXFLAGS) < $(BUILD)/src/$*.s0 > $(BUILD)/src/$*.s
-	$(AS) $(ASFLAGS) -o $@ $(AS_PRELUDE) $(BUILD)/src/$*.s
+	$(AS) $(ASFLAGS) -o $@ $(BUILD)/src/$*.s
 
 # A file that a different compiler built gets that compiler.
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC281_FILES)): CC1 := $(TOOLS)/gcc-2.8.1/cc1
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(CDK_FILES)): CC1 := $(TOOLS)/gcc-2.7.2-cdk/cc1
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(NOSPLIT_FILES)): CC1FLAGS += -mno-split-addresses
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(ASPSX234_FILES)): MASPSXFLAGS := --aspsx-version=2.34
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC272_FILES)): CC1 := $(TOOLS)/gcc-2.7.2/cc1
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC272_FILES)): MASPSXFLAGS := --aspsx-version=2.34
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(EXPANDDIV_FILES)): MASPSXFLAGS += --expand-div
-$(patsubst src/%.c,$(BUILD)/src/%.o,$(REORDER_FILES)): CC1 := $(TOOLS)/gcc-2.7.2-cdk/cc1
-$(patsubst src/%.c,$(BUILD)/src/%.o,$(REORDER_FILES)): CC1FLAGS += -fpic
-$(patsubst src/%.c,$(BUILD)/src/%.o,$(REORDER_FILES)): MASPSXFLAGS += --passthrough
-$(patsubst src/%.c,$(BUILD)/src/%.o,$(REORDER_FILES)): AS_PRELUDE := include/reorder.inc
 
 $(BUILD)/asm/%.o: asm/%.s $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)

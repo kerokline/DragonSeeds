@@ -71,6 +71,7 @@ extern u8 D_801020DC[];
 extern u8 D_801067A8[];
 #ifdef VERSION_JP
 /* JP text objects (JP addresses) that have no US name yet. */
+extern u8 D_800F8468_jp[];
 extern u8 D_800F4EA0_jp[];
 extern u8 D_800F769C_jp[];
 extern u8 D_800F672C_jp[];
@@ -82,6 +83,7 @@ extern u8 D_800F72F4_jp[];
 extern u8 D_80101B80[];
 extern u8 D_80101708[];
 extern u8 D_800F783C_jp[];
+extern u8 D_800F7A38_jp[];
 #endif
 extern s32 D_8010DAA4;
 extern s32 D_8010DAB4;
@@ -108,7 +110,7 @@ void func_800CB2AC(void) {
             if (D_80100CDD == 1 && D_80092170[7].unk4 == 0 &&
                 D_80092170[6].unk14 == 0x80) {
 #ifdef VERSION_JP
-                if (D_8010DAF0 == D_80107DA4 || D_8010DAF0 == D_80109DA0) {
+                if (D_8010DAF0 == D_800F8468_jp || D_8010DAF0 == D_80109DA0) {
                     func_800BC434(D_8010DAF0, 8, 0xB0, 0, -1);
                 } else if (D_8010DAF0 == D_800F4EA0_jp) {
                     func_800BC434(D_8010DAF0, 8, 0xB0, 0xD, -1);
@@ -130,7 +132,7 @@ void func_800CB2AC(void) {
                     func_800BC434(D_8010DAF0, 8, 0xB0, -1, 0x11000D);
                 } else if (D_8010DAF0 == D_801020DC) {
                     func_800BC434(D_8010DAF0, 8, 0xB0, -1, 0x11002B);
-                } else if (D_8010DAF0 == D_801067A8) {
+                } else if (D_8010DAF0 == D_800F7A38_jp) {
                     func_800BC434(D_8010DAF0, 8, 0xB0, 0, 0x11005E);
                 } else {
                     func_800BC434(D_8010DAF0, 8, 0xB0, -1, -1);

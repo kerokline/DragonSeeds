@@ -63,7 +63,7 @@ segments:
     # matching-round-1 report of the `bounds` unit.
     subsegments:
       # .rodata, one block for each file. A file with no rodata has no entry.
-      - [0x800, rodata, main/80010000]
+      - [0x800, rodata, main/80012F08]
       - [0x8C0, rodata, main/800100C0]
       - [0x924, rodata, main/80010124]
       # 0x80010154-0x800116D0 can hold the rodata of more than one file
@@ -73,12 +73,9 @@ segments:
       - [0x1ED0, rodata, main/800116D0]
       - [0x1FA8, .rodata, main/8001BF7C]
       - [0x1FC0, rodata, main/800117C0]
-      - [0x2288, .rodata, main/8001C954]
-      - [0x229C, rodata, main/80011A9C]
       - [0x2458, rodata, sdk/8001E2E0]
       # .text: game code.
-      - [0x3708, c, main/80012F08]
-      - [0x3E5C, asm]
+      - [0x3708, asm, main/80012F08]
       - [0x4044, c, main/80013844]
       - [0x41F8, c, main/800139F8]
       - [0x4354, asm]
@@ -112,7 +109,7 @@ segments:
       - [0x6DA0, c, main/800165A0]
       - [0x6DFC, c, main/800165FC]
       - [0x6ED0, c, main/800166D0]
-      - [0x6F80, c, main/80016780]
+      - [0x6F80, asm]
       - [0x7074, c, main/80016874]
       - [0x70F4, c, main/800168F4]
       - [0x7198, c, main/80016998]
@@ -138,7 +135,7 @@ segments:
       - [0x8FF4, asm]
       - [0x91FC, c, main/800189FC]
       - [0x93BC, c, main/80018BBC]
-      - [0x94C4, c, main/80018CC4]
+      - [0x94C4, asm]
       - [0x968C, c, main/80018E8C]
       - [0x9860, c, main/80019060]
       - [0x9930, asm]
@@ -178,7 +175,6 @@ segments:
       - [0xB7EC, c, main/8001AFEC]
       - [0xB834, c, main/8001B034]
       - [0xB86C, asm]
-      - [0xB9A4, c, main/8001B1A4]
       - [0xBA5C, c, main/8001B25C]
       - [0xBAE8, c, main/8001B2E8]
       - [0xBB24, c, main/8001B324]
@@ -211,11 +207,9 @@ segments:
       - [0xC758, c, main/8001BF58]
       - [0xC77C, c, main/8001BF7C]
       - [0xCA5C, c, main/8001C25C]
-      - [0xCE54, c, main/8001C654]
-      - [0xD154, c, main/8001C954]
+      - [0xCE54, asm]
       - [0xD980, c, main/8001D180]
-      - [0xDC54, c, main/8001D454]
-      - [0xE190, c, main/8001D990]
+      - [0xDC54, asm]
       - [0xE9E8, c, main/8001E1E8]
       # .text: PsyQ 4.3 library (docs/toolchain.md), then code after
       # 0x80051090 that the signatures did not identify.
