@@ -28,6 +28,7 @@ __floatsidf = 0x8001EDC0;
 __floatsisf = 0x8001EF80;
 __gesf2 = 0x8001F040;
 __muldf3 = 0x8001F150;
+__mulsf3 = 0x8001F550;
 __nesf2 = 0x8001F690;
 __subsf3 = 0x8001F6C0;
 __truncdfsf2 = 0x8001F740;
