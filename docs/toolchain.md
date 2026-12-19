@@ -251,8 +251,8 @@ with GCC 2.8.1.
 
 ## 6. Files built with other settings (US)
 
-Status: **measured** 2026-12-18 (US round 2) and 2026-12-19 (US round 3),
-US disc. Each row is proved by functions that rebuild to the retail SHA-1.
+Status: **measured** 2026-12-18 (US round 2) and 2026-12-19 (US rounds 3
+and 4), US disc. Each row is proved by functions that rebuild to the retail SHA-1.
 
 Most US game code uses the build line above. Some files do not. The
 `Makefile` gives each of these files its own compiler or flags, with a
@@ -262,15 +262,18 @@ list of file names for each setting.
 |---|---|---|---|---|
 | `JOB/DM.X` `0x800A8C80`-`0x800A8DDC` | MDEC decode code | Cygnus `cygnus-2.7.2-970404`, default flags | `0x800A8C80`, `0x800A8CFC`, `0x800A8D1C`, `0x800A8D58`, `0x800A8D94`, `0x800A8DB8` | `CDK_FILES` |
 | `JOB/DM.X` `0x800A8B50`-`0x800A8FE8` | The same block | GCC 2.8.1 with `-mno-split-addresses` | `0x800A8B50`, `0x800A8BDC`, `0x800A8ECC`, `0x800A8F5C` | `NOSPLIT_FILES` |
-| Exe `0x80016AE0`-`0x80017104` | The LZSS file | GCC 2.8.1 with `-mno-split-addresses`, ASPSX 2.34 | `0x80017064`, `0x80017088`, `0x800170AC`, `0x800170BC` | `ASPSX234_FILES` |
-| Exe `0x80016AE0`-`0x80017054` | The LZSS file, its three large functions | GCC 2.7.2 (`gcc-2.7.2-psx` from old-gcc), ASPSX 2.34 | `0x80016AE0`, `0x80016B78`, `0x80016E48` | `GCC272_FILES` |
+| `JOB/DM.X` `0x800A8DDC`-`0x800A907C` | The same block | Cygnus `cygnus-2.7.2-970404` with `-fpic`, and GNU `as` in reorder mode (see below) | `0x800A8DDC`, `0x800A8FE8`, `0x800A907C` | `REORDER_FILES` |
+| Exe `0x80016AE0`-`0x80017104` | The LZSS file | GCC 2.7.2 (`gcc-2.7.2-psx` from old-gcc), ASPSX 2.34 | `0x80016AE0`, `0x80016B78`, `0x80016E48`, `0x80017064`, `0x80017088`, `0x800170AC`, `0x800170BC` | `GCC272_FILES` |
 | Exe `0x80051090` | Camera and model code after the library | GCC 2.8.1, maspsx `--expand-div` | `0x80051090` | `EXPANDDIV_FILES` |
 
 GCC 2.8.1 writes the epilogue and one delay slot of the three large LZSS
 functions differently from retail. GCC 2.7.2 matches them. The four small
-LZSS functions give the same objects with the GCC 2.7.2 settings
-(measured, US round 3), so the whole file was probably built with GCC
-2.7.2. They stay in `ASPSX234_FILES` for now.
+LZSS functions give the same objects with the GCC 2.7.2 settings, so the
+whole file was probably built with GCC 2.7.2. Since US round 4, all seven
+are in `GCC272_FILES` on both discs, and the `ASPSX234_FILES` list is
+gone. The function after the file, exe `0x80017104`, uses the default
+settings (measured on a first draft: 393 differences with the default
+settings, and more than 1000 with each GCC 2.7.2 setting).
 
 Exe `0x80051090` (US) has the divide-by-zero and overflow checks of an
 expanded `div` (`break 7`, `break 6`). The six other functions of that
@@ -281,12 +284,47 @@ default settings. See "Division" in section 3.
 access, in the register of the load: `lui v1; lw v1, %lo(sym)(v1)`. The
 Cygnus compiler rejects this flag.
 
+**The reorder files.** Status: **measured**, US round 4. In `JOB/DM.X`
+`0x800A8DDC`, `0x800A8FE8` and `0x800A907C` (US), retail moves the
+instruction before a `j` or `jal` into its delay slot. Examples are
+`lui a0; jal; addiu a0`, and `jal; sw` with a volatile store in the slot.
+This is what GNU `as` does in `.set reorder` mode. The rule, measured on
+the four functions of the block:
+
+- The assembler moves the instruction before a jump or a branch into the
+  slot.
+- It does not move an instruction that writes a register that the jump
+  reads. For `jal`, it does not move one that reads or writes `$31`.
+- It does not move an instruction that is in a delay slot already.
+- On the R3000, it does not fill the slot when the jump reads a register
+  that was loaded two instructions before (`lw $31; addu $sp; j $31`
+  gives `addiu sp; jr ra; nop`).
+
+The last half of a macro counts as the instruction before the jump. So
+`la $4, sym; jal` gives `lui; jal; addiu`. GCC cannot fill these slots
+itself: it does not move a volatile store, and with `-fpic` the Cygnus
+compiler writes `la` and `lw reg, sym` as macros.
+
+ASPSX 2.56 and 2.34 do not do this. Matched objects have the same
+patterns with a `nop` (JP `JOB/CM.X`, US `0x8009F1DC`; the LZSS file). So
+this block had a different assembler from the rest of the game. maspsx
+always writes a `nop` after a jump in reorder mode.
+
+The build does this with tools that it has already. For each file in
+`REORDER_FILES`, the `Makefile` uses the Cygnus `cc1` with `-fpic`, gives
+maspsx `--passthrough`, and lets GNU `as` assemble in reorder mode. GNU
+`as` writes `move` as `or`, and ASPSX writes it as `addu`. The file
+`include/reorder.inc` holds a `move` macro for that. The `Makefile` gives
+it to `as` before the source (`AS_PRELUDE`). No pinned tool is changed. A
+maspsx option that does the same is a possible later change. The rule
+above is its specification.
+
 Not solved:
 
-- `JOB/DM.X` `0x800A8DDC`, `0x800A8FE8` and `0x800A907C` (US). Retail
-  moves the instruction before a `j` or `jal` into its delay slot, for
-  example `lui a0; jal; addiu a0`. Our guess is that ASPSX filled these
-  slots in reorder mode. maspsx does not do this.
+- `JOB/DM.X` `0x800A9128` (US) is in the same block and uses the same
+  settings. 12 differences are left: retail sets `v0 = 0` before a dead
+  volatile read, and our `cc1` sets it at the end
+  ([`matching.md`](matching.md), round 4).
 - `JOB/DM.X` `0x800A91AC` and `0x800A91DC` (US) use `addi` forms that GCC
   does not write. They are probably hand-written asm.
 
@@ -302,7 +340,7 @@ same as the US code, except for addresses. This supports the guess.
 |---|---|---|
 | `JOB/DM.X` `0x800A6DE0`-`0x800A6F18` (6) | Cygnus, default flags | None: Cygnus is the JP default |
 | `JOB/DM.X` `0x800A6CB0`, `0x800A6D3C`, `0x800A702C`, `0x800A70BC` | GCC 2.8.1 with `-mno-split-addresses`. Cygnus with `-fpic` matches only `0x800A6CB0`. | `NOSPLIT_FILES` |
-| Exe `0x80015E48`, `0x80015E6C`, `0x80015E90`, `0x80015EA0` (LZSS) | GCC 2.8.1 with `-mno-split-addresses` and ASPSX 2.34. Cygnus with `-fpic` and ASPSX 2.34 also matches. The build uses the US settings. | `NOSPLIT_FILES`, `ASPSX234_FILES` |
+| Exe `0x80015E48`, `0x80015E6C`, `0x80015E90`, `0x80015EA0` (LZSS) | GCC 2.7.2 and ASPSX 2.34, as on US (since US round 4). GCC 2.8.1 with `-mno-split-addresses` and ASPSX 2.34 also matches, and so does Cygnus with `-fpic` and ASPSX 2.34. | `GCC272_FILES` |
 
 JP round 3 (**measured** 2026-12-19) adds two rows. The JP block of the
 `Makefile` has the same two lists as the US block.
