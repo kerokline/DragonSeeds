@@ -22,6 +22,13 @@ typedef struct {
 void func_80036790(s32 super, GsCOORDINATE2 *c);
 
 extern u8 D_8009D650[2];
+#ifdef VERSION_JP
+/* JP keeps the second mode byte apart from the first. */
+extern u8 D_80060200_jp;
+#define MODE_Y D_80060200_jp
+#else
+#define MODE_Y D_8009D650[1]
+#endif
 extern s16 D_8009D678[3];
 extern GsCOORDINATE2 D_8009D680;
 extern SVECTOR D_8009D6D0;
@@ -50,10 +57,10 @@ void func_80051090(s16 x0, s16 y0, s16 z0, s16 x1, s16 y1, s16 z1, u16 frames) {
     }
     if (D_8009D708[1] < D_8009D710[1]) {
         D_8009D678[1] = (D_8009D710[1] - D_8009D708[1]) / D_8009D6D8 + 1;
-        D_8009D650[1] = 0;
+        MODE_Y = 0;
     } else {
         D_8009D678[1] = (D_8009D708[1] - D_8009D710[1]) / D_8009D6D8 + 1;
-        D_8009D650[1] = 1;
+        MODE_Y = 1;
     }
     if (D_8009D708[2] > D_8009D710[2]) {
         D_8009D678[2] = (D_8009D708[2] - D_8009D710[2]) / D_8009D6D8;
