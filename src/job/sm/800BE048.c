@@ -5,7 +5,11 @@ typedef struct {
     /* 0x01 */ u8 unk1;
     /* 0x02 */ u8 unk2;
     /* 0x03 */ u8 unk3;
+#ifdef VERSION_JP
+    /* 0x04 */ u8 unk4[0x10];
+#else
     /* 0x04 */ u8 unk4[0x20];
+#endif
     /* 0x24 */ s16 unk24;
     /* 0x26 */ s16 unk26;
     /* 0x28 */ u8 unk28;
@@ -51,8 +55,15 @@ typedef struct {
     /* 0x76 */ u8 unk76[0xC];
 } Rec;
 
+/* JP names are 6 characters, so the JP record is 0x72 bytes from 0x310,
+ * the fields after the name are 0x10 lower, and the save block is 0xD80
+ * bytes. The count of 23 records on JP is a guess (as in 0x800BF310). */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x210];
+#else
     /* 0x000 */ u8 unk0[0x220];
+#endif
     /* 0x220 */ u16 unk220;
     /* 0x222 */ u8 unk222[6];
     /* 0x228 */ s32 unk228;
@@ -60,8 +71,13 @@ typedef struct {
     /* 0x230 */ s32 unk230;
     /* 0x234 */ s32 unk234;
     /* 0x238 */ u8 unk238[0xE8];
+#ifdef VERSION_JP
+    /* 0x310 */ Rec unk320[23];
+    /* 0xD4E */ u8 unkFD2[0x32];
+#else
     /* 0x320 */ Rec unk320[25];
     /* 0xFD2 */ u8 unkFD2[0x2E];
+#endif
 } Unk84350;
 
 typedef struct {
