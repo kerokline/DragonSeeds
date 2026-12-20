@@ -15,8 +15,8 @@ void func_800C3218(void);
 void func_800C3E58(void);
 void func_800C409C(void);
 
-extern s32 D_8005ACA8;
-extern s16 D_80084340[];
+extern s32 gPadPaused;
+extern s16 gBattleSetup[];
 extern s32 D_800884A4;
 extern s16 D_8008A782;
 extern s32 gPadPressed;
@@ -43,15 +43,15 @@ void func_800B9644(void) {
 
     D_800EF890[0] = -1;
     D_800EF890[1] = -1;
-    if (D_80084340[0] != 0) {
-        D_80084340[0] = 0;
+    if (gBattleSetup[0] != 0) {
+        gBattleSetup[0] = 0;
         D_8008A782 = 0;
         D_800F0518 = 0x80000000;
     }
 #ifndef VERSION_JP
     c = gPadPressed;
     D_800F0570 = c;
-    switch (D_80084340[1]) {
+    switch (gBattleSetup[1]) {
     case 0:
     case 1:
         D_800F0570 = c & 0xFFFF;
@@ -60,7 +60,7 @@ void func_800B9644(void) {
         D_800F0570 = 0;
         break;
     }
-    if (D_8005ACA8 != 0) {
+    if (gPadPaused != 0) {
         if (D_800FBA08 == -1) {
             a = D_800F0518;
             D_800F0518 = 0x80000008;

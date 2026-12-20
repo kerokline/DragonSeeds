@@ -26,7 +26,7 @@ s32 Rng_Range(s32 arg0);
 void Snd_PlaySe(s32 arg0);
 void func_80035440(void *arg0, void *arg1, s32 arg2);
 
-void func_800BC434(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_800BF980(void);
 void func_800C490C(s32 arg0);
 void func_800CA994(void);
@@ -48,7 +48,7 @@ extern void *gDlgText;
 extern u8 D_8010DAB8[];
 extern s16 D_800972FC;
 extern u8 D_8008A7D8[][20];
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
 extern u8 D_80084698;
@@ -58,7 +58,7 @@ extern u8 D_800FFCF4[];
 extern u8 D_800FEA10[];
 extern void *D_800FF978[];
 extern u8 D_8010DAF4;
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern u8 D_800F874D;
 extern Unk12 D_800FC634[];
 extern Unk12 D_800FCAF0[];
@@ -94,14 +94,14 @@ void JunkShop_BuyGear(void) {
         if (D_8010D35E == 0) {
             func_800C490C(D_8010D323);
         } else if (gDlgLineDone != 0) {
-            func_800BC434(gDlgText, 8, 0xB0, -1, -1);
+            Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
         } else {
             gDlgLineDone = 1;
             func_800BF980();
         }
         func_80035440(D_8010DAB8, D_8008A7D8[D_800972FC], 0);
     }
-    if (D_8010D140 != 0) {
+    if (gDlgTextDone != 0) {
         switch (D_8010D35E) {
         case 1:
             ok = Menu_DrawChoices(D_80100BD8, 0, 2);
@@ -112,7 +112,7 @@ void JunkShop_BuyGear(void) {
         }
     }
     if (D_8010D35E == 0 && D_8010D360 != 0) {
-        if ((gPadPressed & SM_PAD_OK) && D_8010D140 != 0) {
+        if ((gPadPressed & SM_PAD_OK) && gDlgTextDone != 0) {
             Snd_PlaySe(1);
             if (D_80084698 > D_8010D34C) {
                 gDlgText = D_800FF988;
@@ -121,25 +121,25 @@ void JunkShop_BuyGear(void) {
             }
             gDlgLineDone = 0;
             D_8010D35E = 1;
-        } else if ((gPadPressed & SM_PAD_BACK) && D_8010D140 != 0) {
+        } else if ((gPadPressed & SM_PAD_BACK) && gDlgTextDone != 0) {
             Snd_PlaySe(4);
             gJunkShopStep = 0x80000002;
             D_8010DAF4 = 0;
             D_80100BD0 = 0;
             D_8010D322 = 15;
         }
-    } else if (D_8010D35E == 1 && D_8010D140 != 0 && ok) {
+    } else if (D_8010D35E == 1 && gDlgTextDone != 0 && ok) {
         if (gPadPressed & SM_PAD_OK) {
             if (D_80100BD8 == 0) {
                 Snd_PlaySe(1);
-                if (D_80084350.unk348 > D_8010D34C) {
+                if (gSave.unk348 > D_8010D34C) {
                     gJunkShopStep = 0x80000008;
                 } else {
                     gJunkShopStep = 0x8000000A;
                     switch (D_800F874D & 1) {
                     case 0:
-                        if (D_80084350.unk224 >= D_800FC634[D_8010D323].unk0) {
-                            D_80084350.unk224 -= D_800FC634[D_8010D323].unk0;
+                        if (gSave.unk224 >= D_800FC634[D_8010D323].unk0) {
+                            gSave.unk224 -= D_800FC634[D_8010D323].unk0;
                             Snd_PlaySe(9);
                         } else {
                             gDlgText = D_800FEA10;
@@ -148,8 +148,8 @@ void JunkShop_BuyGear(void) {
                         }
                         break;
                     case 1:
-                        if (D_80084350.unk224 >= D_800FCAF0[D_8010D323].unk0) {
-                            D_80084350.unk224 -= D_800FCAF0[D_8010D323].unk0;
+                        if (gSave.unk224 >= D_800FCAF0[D_8010D323].unk0) {
+                            gSave.unk224 -= D_800FCAF0[D_8010D323].unk0;
                             Snd_PlaySe(9);
                         } else {
                             gDlgText = D_800FEA10;
@@ -180,7 +180,7 @@ void JunkShop_BuyGear(void) {
             Snd_PlaySe(0);
             D_80100BD8 ^= 1;
         }
-    } else if (D_8010D35E == 2 && D_8010D140 != 0 && (gPadPressed & SM_PAD_CLOSE)) {
+    } else if (D_8010D35E == 2 && gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
         Snd_PlaySe(3);
         D_8010DAF4 = 0;
         D_80100BD0 = 0;

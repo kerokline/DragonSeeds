@@ -9,7 +9,7 @@ extern u8 D_8009DE64[];
 extern u8 D_8009DE6C[];
 
 /* US 0x800BFE94 */
-s32 func_800BFE94(s32 arg0, s32 arg1) {
+s32 Gear_Level(s32 arg0, s32 arg1) {
     s32 i;
     s32 n = 0;
 

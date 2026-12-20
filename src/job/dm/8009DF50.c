@@ -6,7 +6,7 @@ typedef struct {
 } D_8008A950_t;
 
 /* The field names are the US offsets. JP (JP disc) has another layout of
-   D_80084350: the fields from 0x322 are 0x10 lower, the fields from 0x35A
+   gSave: the fields from 0x322 are 0x10 lower, the fields from 0x35A
    are 0x20 lower, and an element is 0xD80 bytes. */
 #ifdef VERSION_JP
 #define FIGHTER_A 0x10
@@ -74,15 +74,15 @@ typedef struct {
     u8 unk0[12];
 } Move;
 
-extern D_8008A950_t D_8008A950;
-extern Fighter D_80084350[];
-extern D_80084340_t D_80084340;
+extern D_8008A950_t gDmModeState;
+extern Fighter gSave[];
+extern D_80084340_t gBattleSetup;
 extern Pick D_800AFD90[];
 extern Stats D_800AFDC0[];
 extern Move D_800AA634[];
 extern Move D_800AAAF0[];
 extern u8 D_800AFD8C[];
-extern s32 D_8008A998[];
+extern s32 gBattleCtx[];
 s32 Rng_Range(s32);
 
 /* US 0x8009DF50 (JOB/DM.X) */
@@ -90,8 +90,8 @@ void func_8009DF50(void) {
     s32 res[2];
     s32 k;
 
-    if (D_8008A950.unk2 != 0) {
-        D_8008A950.unk2 = 0;
+    if (gDmModeState.unk2 != 0) {
+        gDmModeState.unk2 = 0;
     }
     res[0] = Rng_Range(0xC);
     res[1] = Rng_Range(0xC);
@@ -102,63 +102,63 @@ void func_8009DF50(void) {
         }
     }
 
-    D_80084350[0].unk39C = D_800AFD90[res[0]].unk0;
-    D_80084350[0].unk39E = D_800AFD90[res[0]].unk1;
-    D_80084350[0].unk322 = D_800AFD90[res[0]].unk2;
+    gSave[0].unk39C = D_800AFD90[res[0]].unk0;
+    gSave[0].unk39E = D_800AFD90[res[0]].unk1;
+    gSave[0].unk322 = D_800AFD90[res[0]].unk2;
     k = D_800AFD90[res[0]].unk3;
-    D_80084350[0].unk35A = D_800AFDC0[k].unk0[0] + Rng_Range(0xB);
-    D_80084350[0].unk366 = D_800AFDC0[k].unk0[1] + Rng_Range(0xB);
-    D_80084350[0].unk380 = D_800AFDC0[k].unk0[2];
-    D_80084350[0].unk384 = D_800AFDC0[k].unk0[3] + Rng_Range(9);
-    D_80084350[0].unk382 = D_800AFDC0[k].unk0[4] + Rng_Range(9);
-    D_80084350[0].unk38F = (D_800AFDC0[k].unk0[5] + Rng_Range(D_800AFDC0[k].unk0[6])) * 2;
-    D_80084350[0].unk395 = (D_800AFDC0[k].unk0[5] + Rng_Range(D_800AFDC0[k].unk0[6])) * 2;
-    D_80084350[0].unk390 = D_800AA634[D_80084350[0].unk38F].unk0[2];
-    D_80084350[0].unk392 = D_800AA634[D_80084350[0].unk38F].unk0[4];
-    D_80084350[0].unk393 = k;
-    D_80084350[0].unk394 = D_800AA634[D_80084350[0].unk38F].unk0[10];
-    D_80084350[0].unk396 = D_800AAAF0[D_80084350[0].unk395].unk0[2];
-    D_80084350[0].unk398 = D_800AAAF0[D_80084350[0].unk395].unk0[4];
-    D_80084350[0].unk399 = k;
-    D_80084350[0].unk39A = D_800AAAF0[D_80084350[0].unk395].unk0[10];
+    gSave[0].unk35A = D_800AFDC0[k].unk0[0] + Rng_Range(0xB);
+    gSave[0].unk366 = D_800AFDC0[k].unk0[1] + Rng_Range(0xB);
+    gSave[0].unk380 = D_800AFDC0[k].unk0[2];
+    gSave[0].unk384 = D_800AFDC0[k].unk0[3] + Rng_Range(9);
+    gSave[0].unk382 = D_800AFDC0[k].unk0[4] + Rng_Range(9);
+    gSave[0].unk38F = (D_800AFDC0[k].unk0[5] + Rng_Range(D_800AFDC0[k].unk0[6])) * 2;
+    gSave[0].unk395 = (D_800AFDC0[k].unk0[5] + Rng_Range(D_800AFDC0[k].unk0[6])) * 2;
+    gSave[0].unk390 = D_800AA634[gSave[0].unk38F].unk0[2];
+    gSave[0].unk392 = D_800AA634[gSave[0].unk38F].unk0[4];
+    gSave[0].unk393 = k;
+    gSave[0].unk394 = D_800AA634[gSave[0].unk38F].unk0[10];
+    gSave[0].unk396 = D_800AAAF0[gSave[0].unk395].unk0[2];
+    gSave[0].unk398 = D_800AAAF0[gSave[0].unk395].unk0[4];
+    gSave[0].unk399 = k;
+    gSave[0].unk39A = D_800AAAF0[gSave[0].unk395].unk0[10];
 
-    D_80084350[1].unk39C = D_800AFD90[res[1]].unk0;
-    D_80084350[1].unk39E = D_800AFD90[res[1]].unk1;
-    D_80084350[1].unk322 = D_800AFD90[res[1]].unk2;
+    gSave[1].unk39C = D_800AFD90[res[1]].unk0;
+    gSave[1].unk39E = D_800AFD90[res[1]].unk1;
+    gSave[1].unk322 = D_800AFD90[res[1]].unk2;
     k = D_800AFD90[res[1]].unk3;
-    D_80084350[1].unk35A = D_800AFDC0[k].unk0[0] + Rng_Range(0xB);
-    D_80084350[1].unk366 = D_800AFDC0[k].unk0[1] + Rng_Range(0xB);
-    D_80084350[1].unk380 = D_800AFDC0[k].unk0[2];
-    D_80084350[1].unk384 = D_800AFDC0[k].unk0[3] + Rng_Range(9);
-    D_80084350[1].unk382 = D_800AFDC0[k].unk0[4] + Rng_Range(9);
-    D_80084350[1].unk38F = (D_800AFDC0[k].unk0[5] + Rng_Range(D_800AFDC0[k].unk0[6])) * 2;
-    D_80084350[1].unk395 = (D_800AFDC0[k].unk0[5] + Rng_Range(D_800AFDC0[k].unk0[6])) * 2;
-    D_80084350[1].unk390 = D_800AA634[D_80084350[0].unk38F].unk0[2];
-    D_80084350[1].unk392 = D_800AA634[D_80084350[0].unk38F].unk0[4];
-    D_80084350[1].unk393 = k;
-    D_80084350[1].unk394 = D_800AA634[D_80084350[0].unk38F].unk0[10];
-    D_80084350[1].unk396 = D_800AAAF0[D_80084350[0].unk395].unk0[2];
-    D_80084350[1].unk398 = D_800AAAF0[D_80084350[0].unk395].unk0[4];
-    D_80084350[1].unk399 = k;
-    D_80084350[1].unk39A = D_800AAAF0[D_80084350[0].unk395].unk0[10];
+    gSave[1].unk35A = D_800AFDC0[k].unk0[0] + Rng_Range(0xB);
+    gSave[1].unk366 = D_800AFDC0[k].unk0[1] + Rng_Range(0xB);
+    gSave[1].unk380 = D_800AFDC0[k].unk0[2];
+    gSave[1].unk384 = D_800AFDC0[k].unk0[3] + Rng_Range(9);
+    gSave[1].unk382 = D_800AFDC0[k].unk0[4] + Rng_Range(9);
+    gSave[1].unk38F = (D_800AFDC0[k].unk0[5] + Rng_Range(D_800AFDC0[k].unk0[6])) * 2;
+    gSave[1].unk395 = (D_800AFDC0[k].unk0[5] + Rng_Range(D_800AFDC0[k].unk0[6])) * 2;
+    gSave[1].unk390 = D_800AA634[gSave[0].unk38F].unk0[2];
+    gSave[1].unk392 = D_800AA634[gSave[0].unk38F].unk0[4];
+    gSave[1].unk393 = k;
+    gSave[1].unk394 = D_800AA634[gSave[0].unk38F].unk0[10];
+    gSave[1].unk396 = D_800AAAF0[gSave[0].unk395].unk0[2];
+    gSave[1].unk398 = D_800AAAF0[gSave[0].unk395].unk0[4];
+    gSave[1].unk399 = k;
+    gSave[1].unk39A = D_800AAAF0[gSave[0].unk395].unk0[10];
 
-    D_80084340.unk0 = 1;
-    D_80084340.unk2 = 3;
-    D_80084340.unk6 = D_800AFD8C[Rng_Range(3)];
-    D_80084340.unk4 = 0;
-    D_80084340.unk8 = 0;
-    D_80084340.unkA = 0;
-    D_8008A998[0] = 0;
-    D_8008A998[1] = 0;
-    D_8008A998[5] = 0;
-    D_8008A998[2] = 4;
-    D_8008A998[3] = 4;
-    D_8008A998[6] = 0;
-    D_8008A998[8] = 0;
-    D_8008A998[7] = 0;
-    D_8008A998[9] = 0;
-    D_8008A998[10] = 0;
-    D_8008A998[11] = 0;
-    D_8008A998[12] = 0;
-    *(s32 *)&D_8008A950 = 0x10004;
+    gBattleSetup.unk0 = 1;
+    gBattleSetup.unk2 = 3;
+    gBattleSetup.unk6 = D_800AFD8C[Rng_Range(3)];
+    gBattleSetup.unk4 = 0;
+    gBattleSetup.unk8 = 0;
+    gBattleSetup.unkA = 0;
+    gBattleCtx[0] = 0;
+    gBattleCtx[1] = 0;
+    gBattleCtx[5] = 0;
+    gBattleCtx[2] = 4;
+    gBattleCtx[3] = 4;
+    gBattleCtx[6] = 0;
+    gBattleCtx[8] = 0;
+    gBattleCtx[7] = 0;
+    gBattleCtx[9] = 0;
+    gBattleCtx[10] = 0;
+    gBattleCtx[11] = 0;
+    gBattleCtx[12] = 0;
+    *(s32 *)&gDmModeState = 0x10004;
 }

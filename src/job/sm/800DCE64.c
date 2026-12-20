@@ -14,7 +14,7 @@ typedef struct {
 extern s16 D_800972FC;
 extern Unk24 D_8010DEF0;
 extern Unk24 D_8010DDC8;
-extern UnkAE40 D_8010AE40;
+extern UnkAE40 gMiniGame;
 extern Unk8 D_8010CC18[];
 extern u8 D_8008A7D8[][20];
 extern u8 D_8008A7B0[][20];
@@ -22,9 +22,9 @@ extern u8 D_8008A7B0[][20];
 /* US 0x800DCE64 */
 void func_800DCE64(void) {
     func_80035440(&D_8010DEF0, D_8008A7D8[D_800972FC], 0);
-    D_8010DDC8.unkE = D_8010CC18[D_8010AE40.unk0].unk0;
-    D_8010DDC8.unkF = D_8010CC18[D_8010AE40.unk0].unk2;
-    D_8010DDC8.unk8 = D_8010CC18[D_8010AE40.unk0].unk4;
-    D_8010DDC8.unkA = D_8010CC18[D_8010AE40.unk0].unk6;
+    D_8010DDC8.unkE = D_8010CC18[gMiniGame.unk0].unk0;
+    D_8010DDC8.unkF = D_8010CC18[gMiniGame.unk0].unk2;
+    D_8010DDC8.unk8 = D_8010CC18[gMiniGame.unk0].unk4;
+    D_8010DDC8.unkA = D_8010CC18[gMiniGame.unk0].unk6;
     func_80035E30(&D_8010DDC8, D_8008A7B0[D_800972FC], 0);
 }

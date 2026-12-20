@@ -214,7 +214,7 @@ by the rate. The active dragon is slot 0 of the records (`0x80084670`).
 | Reader | US address | What it does |
 |---|---|---|
 | `JunkShop_UseItem`, `Item_RaiseStat` | `0x800C7BFC`, `0x800C8AEC` | An item adds `value * 0.04 * rate` to SPECIAL, MUSCLE, HP or SPEED. The matched C shows this |
-| `Training_Run` | `0x800BB8B4` in `0x800B8EF0` | Multiplies the three training results by the rates of MUSCLE, SPEED and SPECIAL. Read from the disassembly |
+| `Training_Run` | `0x800BB8B4` in `0x800B8EF0` | Multiplies the three battle counts by the rates of MUSCLE, SPEED and SPECIAL, only to show them on the result screen. `Dragon_ApplyGrowth` stores the growth, and `JOB/VS.X` makes the counts ([`training.md`](training.md)) |
 | `Dragon_ApplyGrowth` | `0x800BE048` | For slot `arg2` and slot 17, multiplies a gain by each rate and adds the result to the value. The matched C shows this (see the next section) |
 
 So the phrase, the species and the name category set how fast a dragon
@@ -231,10 +231,10 @@ calls no soft-float helper.
 | Argument | Meaning | Values that the callers give |
 |---|---|---|
 | `arg0` (mode) | 0: time passes. 1: time passes and the training gains apply | 0 or 1 |
-| `arg1` | The save block index. The block is `0x1000` bytes (`D_80084350[arg1]`) | 0 in each caller that was read |
+| `arg1` | The save block index. The block is `0x1000` bytes (`gSave[arg1]`) | 0 in each caller that was read |
 | `arg2` | The first record slot. The second pass always uses slot 17 | 0 in each caller that was read |
 | `arg3` (steps) | The count of 3-hour steps | 1, 2, or the steps to 06:00 of the next day (`Rest_Run`) |
-| `arg4`-`arg6` | The gains for SPEED, MUSCLE and SPECIAL | 0, or three words from `D_8008A998 + 0x28`-`0x30` (`Training_Run`, `0x800BB6F0`) |
+| `arg4`-`arg6` | The gains for SPEED, MUSCLE and SPECIAL | 0, or three words from `gBattleCtx + 0x28`-`0x30` (`Training_Run`, `0x800BB6F0`) |
 
 The callers were read from the disassembly: `0x800AB91C`, `0x800B972C`,
 `0x800B9DA4` and `0x800BB760` in `0x800B8EF0`, `0x800D8704` and
@@ -389,17 +389,47 @@ Status: **measured** 2026-12-20, from `src/job/sm/800D1F18.c` and
   help text has one page, there is no CLOSE button branch, and OK or BACK
   at the confirm step also leaves the screen.
 
+## The menu of the breeding room
+
+Status: **measured** 2026-12-20, US disc, from the disassembly of
+`Breed_Menu` (`JOB/SM.X` `0x800CCD78`, step 1 of `gBreedSteps`). It is not
+matched: 4 differences are left.
+
+- It shows the list of three choices at `0x80100BFC`. It has the same
+  code shape as `Biobank_Menu`.
+- Choice 0 starts step 2 (`Breed_PickSpecies`). Choice 2 starts step 7
+  (`Breed_Explain`).
+- Choice 1 and cancel show the line at `0x80102638`. Then the room goes
+  back to Reception: `gLabRoom` gets `0x80000001` and `gReceptionStep`
+  gets `0x80000002`.
+- For a matching try: 246 instructions, a frame of `0x18`, and `$ra` and
+  `$s0` saved. At `0x800CCE94`-`0x800CCEA4` the code tests `gDlgLineDone`
+  and loads the address of `D_80092170` into `$v1`. The next instruction
+  writes over `$v1`. This dead load is probably the cause of the 4
+  differences ([`matching.md`](matching.md), round 5).
+
 ## Not done
 
 - Weight is inferred. Read the code that draws the WEIGHT label to
   measure it.
-- `Training_Run` is not matched. Read it to find how it makes the three
-  gains that it gives to `Dragon_ApplyGrowth`.
-- The two tables of 12-byte rows at `0x800DEC90` and `0x800DF14C`, and
-  record offsets `0x62`, `0x64`, `0x6F` and `0x75`, are not identified.
+- `Training_Run` is traced ([`training.md`](training.md)). It does not
+  make the three gains: the battle in `JOB/VS.X` writes them.
+- The two tables of 12-byte rows at `0x800DEC90` and `0x800DF14C` are the
+  values of the weapons and the reflectors. Record offset `0x6F` is the
+  equipped weapon (100 is none), and `0x75` is the equipped reflector (78
+  is none): the storage scenes write them ([`town.md`](town.md)). The
+  battle reads `0x62` as the evasion value and `0x64` as the attack power
+  ([`battle.md`](battle.md)).
+- The battle reads the species at record offset `0x7C` and the form at
+  `0x7E`, not at `0x01` ([`battle.md`](battle.md)). `Training_Run` writes
+  `0x70`-`0x7E` before a battle ([`training.md`](training.md)). The other
+  writers are not read.
 - The classes of `0x800E46F0` (class 4: decline and clearing) are not
   read row by row.
-- The meaning of record offsets `0x2C`, `0x2E` and `0x30` is inferred or not known.
-- `JOB/VS.X` and the other overlays are not checked for a second table of forms.
+- Record offsets `0x2A` to `0x32` are the division, the best rank and the
+  battle counts ([`tournament.md`](tournament.md)).
+- `JOB/VS.X` has no form tree of its own. It has a table of model files,
+  20 rows of 11 forms ([`battle-systems.md`](battle-systems.md)). The
+  other overlays are not checked.
 - The stat tables of JP are not compared with the US tables. JP names are
   6 glyphs, so the name sum can differ.

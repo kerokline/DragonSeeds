@@ -11,7 +11,7 @@
 extern u8 D_80084670[][REC_SIZE];
 
 /* US 0x800BFCF8 */
-void func_800BFCF8(s32 arg0) {
+void Dragon_ClearRecord(s32 arg0) {
     /* The bound is a local: cse cannot carry its value into the loop, so
        the loop keeps it in a register and is not reversed. */
     s32 n = REC_SIZE;

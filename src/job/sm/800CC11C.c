@@ -42,7 +42,7 @@ typedef struct {
 
 extern s32 gReceptionStep;
 extern s16 D_8008A750[];
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern u8 gDlgLineDone;
 extern void *gDlgText;
 extern u8 D_80100ED0[];
@@ -54,9 +54,9 @@ extern u8 D_80101708[];
 extern u8 D_801015FC[];
 extern u8 D_801014F0[];
 extern Unk24 D_80092170[];
-extern UnkD128 D_8010D128;
+extern UnkD128 gDlgTextState;
 extern s32 gPadPressed;
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 extern u8 D_80100BD1;
 
 /* US 0x800CC11C */
@@ -66,26 +66,26 @@ void Reception_Talk(void) {
             return;
         }
         gReceptionStep &= 0x7FFFFFFF;
-        switch (D_80084350.unkC44 >> 15) {
+        switch (gSave.unkC44 >> 15) {
         case 0:
             gDlgText = D_80100ED0;
             break;
         case 1:
-            if (D_80084350.unk320 == 0) {
-                if (D_80084350.unkBC2 == 0) {
+            if (gSave.unk320 == 0) {
+                if (gSave.unkBC2 == 0) {
                     gDlgText = D_801019B8;
-                } else if (D_80084350.unkBE6 == 0) {
+                } else if (gSave.unkBE6 == 0) {
                     gDlgText = D_801018AC;
                 } else {
                     gDlgText = D_801017A0;
                 }
-            } else if (D_80084350.unkBC2 == 0) {
-                if (D_80084350.unk323 == 0) {
+            } else if (gSave.unkBC2 == 0) {
+                if (gSave.unk323 == 0) {
                     gDlgText = D_80101B80;
                 } else {
                     gDlgText = D_80101708;
                 }
-            } else if (D_80084350.unkBE6 == 0) {
+            } else if (gSave.unkBE6 == 0) {
                 gDlgText = D_801015FC;
             } else {
                 gDlgText = D_801014F0;
@@ -97,10 +97,10 @@ void Reception_Talk(void) {
     if (D_8008A750[3] == 0 && D_8008A750[0] == 0) {
         if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 &&
             D_80092170[6].unk14 == 0x80 &&
-            (D_8010D128.unk18 != 0 || D_8010D128.unk1C != 0)) {
+            (gDlgTextState.unk18 != 0 || gDlgTextState.unk1C != 0)) {
             Dlg_DrawNextIcon();
         }
-        if ((gPadPressed & SM_PAD_CLOSE) && D_8010D140 != 0 && D_80100BD1 != 0) {
+        if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && D_80100BD1 != 0) {
             Snd_PlaySe(3);
             gReceptionStep = 0x80000002;
             func_800BF980();

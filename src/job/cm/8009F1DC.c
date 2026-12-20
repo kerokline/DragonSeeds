@@ -24,8 +24,8 @@ typedef struct {
 
 extern s32 D_800A8490;
 extern D_800A84E8_t D_800A84E8;
-extern D_8008D770_t D_8008D770[];
-extern D_8008D800_t D_8008D800;
+extern D_8008D770_t gCardPort[];
+extern D_8008D800_t gCardRequest;
 
 s32 func_8001A624(void);
 void func_80018218(D_8008D800_t arg0);
@@ -45,23 +45,23 @@ void func_8009F1DC(void) {
         }
         break;
     case 2:
-        D_8008D770[idx].unk20 = 0;
+        gCardPort[idx].unk20 = 0;
         D_800A84E8.unk4[0] = 0;
         D_800A84E8.unk4[1] = 0;
-        D_8008D800.unk0[0] = idx;
+        gCardRequest.unk0[0] = idx;
         D_800A8490 = 3;
     case 3:
-        func_80018218(D_8008D800);
-        if (D_8008D770[idx].unk0 != 3 && D_8008D770[idx].unk28 == 0) {
+        func_80018218(gCardRequest);
+        if (gCardPort[idx].unk0 != 3 && gCardPort[idx].unk28 == 0) {
             D_800A84E8.unk4[idx] = 1;
-            D_800A84E8.unkC[idx][0] = D_8008D770[idx].unk0;
-            D_800A84E8.unkC[idx][1] = D_8008D770[idx].unk4;
-            D_800A84E8.unkC[idx][2] = D_8008D770[idx].unk18;
-            if (D_8008D770[idx].unk0 == 1 && D_8008D770[idx].unk18 == 0) {
+            D_800A84E8.unkC[idx][0] = gCardPort[idx].unk0;
+            D_800A84E8.unkC[idx][1] = gCardPort[idx].unk4;
+            D_800A84E8.unkC[idx][2] = gCardPort[idx].unk18;
+            if (gCardPort[idx].unk0 == 1 && gCardPort[idx].unk18 == 0) {
                 D_800A84E8.unkC[idx][3] = 4;
-            } else if (D_8008D770[idx].unk0 == 2) {
+            } else if (gCardPort[idx].unk0 == 2) {
                 D_800A84E8.unkC[idx][3] = 2;
-            } else if (D_8008D770[idx].unk4 == 4) {
+            } else if (gCardPort[idx].unk4 == 4) {
                 D_800A84E8.unkC[idx][3] = 3;
             } else {
                 D_800A84E8.unkC[idx][3] = 1;

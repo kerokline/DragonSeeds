@@ -11,7 +11,7 @@ typedef struct {
     u16 unk2;
 } Unk4;
 
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern s32 D_8010D318;
 extern Unk24 D_8010DB48;
 extern s16 D_8010D2E0[];
@@ -19,11 +19,11 @@ extern s16 D_8010D300[];
 extern s16 D_800972FC;
 extern u8 D_8008A7B0[][20];
 
-/* US steps the scroll only when D_8005ACA8 is 0. JP always steps it. */
+/* US steps the scroll only when gPadPaused is 0. JP always steps it. */
 #ifdef VERSION_JP
 #define STEP_ON 1
 #else
-#define STEP_ON (D_8005ACA8 == 0)
+#define STEP_ON (gPadPaused == 0)
 #endif
 
 /* US 0x800C5A7C */

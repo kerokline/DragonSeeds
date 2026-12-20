@@ -1,10 +1,10 @@
 #include "common.h"
 
-extern s16 D_8008A780[2];
+extern s16 gMode[2];
 
 /* US 0x8001BF58 */
 void func_8001BF58(void) {
-    if (D_8008A780[1] != 0) {
-        D_8008A780[1] = 0;
+    if (gMode[1] != 0) {
+        gMode[1] = 0;
     }
 }

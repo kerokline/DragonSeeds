@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80019130(s32 arg0);
 void func_8001ACC4(s32 arg0);
 void func_8001AD7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
@@ -107,5 +107,5 @@ void Lab_Init(void) {
     D_80100BD8 = 0;
     gLabRoom = 0x80000001;
     gReceptionStep = 0x80000000;
-    func_80014A68(0x10000, 0x20, 0x50000000, 0);
+    Fade_Start(0x10000, 0x20, 0x50000000, 0);
 }

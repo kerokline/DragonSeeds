@@ -23,7 +23,7 @@ extern s32 D_8008643C;
 extern s32 D_8008A784;
 extern u8 D_8009D718[];
 extern s16 D_8008A786;
-extern s32 D_8008A998;
+extern s32 gBattleCtx;
 extern Rect16 D_800AA7E8[];
 
 /* US 0x8009D9A4 (JOB/VM.X) */
@@ -61,5 +61,5 @@ void func_8009D9A4(void) {
         D_8008A786 = 0;
     }
     func_8001A7B8(0);
-    D_8008A784 = D_8008A998;
+    D_8008A784 = gBattleCtx;
 }

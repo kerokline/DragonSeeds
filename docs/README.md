@@ -14,6 +14,20 @@
 | [`toolchain.md`](toolchain.md) | The compiler, flags and SDK that built the game, and how that was measured. |
 | [`matching.md`](matching.md) | How to match a function, our lessons and traps, and where Frost's BoF3 lessons apply. |
 | [`refactor-targets.md`](refactor-targets.md) | Places where the matching C has a form that only steers the compiler. Each one is a place to look again. |
+| [`modes.md`](modes.md) | The game modes, the overlay that each one loads, and four exe functions. |
+| [`game-start.md`](game-start.md) | `JOB/DM.X`: the load screen and the first scenes of a new game. |
+| [`town.md`](town.md) | The town map, the home scenes and the records screen. |
+| [`panels.md`](panels.md) | The shared panels and helpers of `JOB/SM.X`, and fields of the save block. |
+| [`training.md`](training.md) | The Training Center and its two minigames. |
+| [`tournament.md`](tournament.md) | The tournament: divisions, ranks, opponents, prizes. |
+| [`wager.md`](wager.md) | The wager-battle place. |
+| [`forest.md`](forest.md) | The forest: wild dragons from the memory card, and release. |
+| [`biobank.md`](biobank.md) | The Biobank: the 16 cells of dragon storage. |
+| [`save.md`](save.md) | The save scene, the card file and its checksum. |
+| [`battle.md`](battle.md) | The battle in `JOB/VS.X`: the frame, the fighter values, the turn and damage rules. |
+| [`battle-systems.md`](battle-systems.md) | The battle phases, the commands, the CPU, the camera and loading. |
+| [`vs-split.md`](vs-split.md) | Proof that `JOB/VS.X` `0x8009FCE0` is one function, and its 27 effect blocks. |
+| [`two-player.md`](two-player.md) | `JOB/CM.X`, `JOB/TM.X` and `JOB/VM.X`: team battle, trade and wager battle. |
 | `<topic>.md` | A finding: one subject for each file, lowercase with hyphens (`overlay-loader.md`). |
 
 The `wiki` branch (published at <https://kerokline.github.io/DragonSeeds/>)

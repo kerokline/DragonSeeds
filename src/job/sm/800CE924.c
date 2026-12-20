@@ -2,7 +2,7 @@
 
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
 void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
 
@@ -35,7 +35,7 @@ typedef struct {
     /* 0x32 */ s16 unk32;
 } Unk32;
 
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern s8 D_80084F13;
 extern s16 D_8008A750[];
 extern s16 D_8008A756;
@@ -86,8 +86,8 @@ extern void *D_801065D8[];
 extern void *D_801065F0[];
 extern u8 D_80106604[];
 extern u8 D_8010669C[];
-extern s32 D_8010D128[];
-extern s32 D_8010D140;
+extern s32 gDlgTextState[];
+extern s32 gDlgTextDone;
 extern s32 D_8010D144;
 extern s16 gNameEntryText[];
 extern u8 D_8010D398;
@@ -144,13 +144,13 @@ void Breed_NameDragon(void) {
         D_80100BD0 = 0;
     }
     if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 && D_80092170[6].unk14 == 0x80) {
-        if (D_8010D128[6] != 0) {
+        if (gDlgTextState[6] != 0) {
             if (D_8010D3CC == 3) {
                 ok = Menu_DrawChoices(D_80100BD8, 0, 2);
             } else {
                 goto check;
             }
-        } else if (D_8010D128[7] != 0) {
+        } else if (gDlgTextState[7] != 0) {
         check:
 #ifdef VERSION_JP
             if (D_8010D3CC == 2) {
@@ -215,7 +215,7 @@ void Breed_NameDragon(void) {
         if (r != 0) {
             D_80106378.unk32 = 0;
             for (i = 0; i < CODE_LEN; i++) {
-                D_80084350.unkBC6[i] = gNameEntryText[i];
+                gSave.unkBC6[i] = gNameEntryText[i];
                 if (gNameEntryText[i] != 0) {
                     D_80106410.unk32 = gNameEntryText[i];
                 }
@@ -302,7 +302,7 @@ void Breed_NameDragon(void) {
     /* JP has no close-button branch. OK and back both take the steps that
      * US gives to the close button. */
     if (gPadPressed & SM_PAD_OK) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             if (D_8010D3CC == 0) {
                 gDlgText = D_8009FAB8;
                 gDlgLineDone = 0;
@@ -318,7 +318,7 @@ void Breed_NameDragon(void) {
                     gDlgLineDone = 0;
                     D_8010D3CC = 4;
                     for (i = 0; i < 6; i++) {
-                        D_80084350.unkBC6[i] = gNameEntryText[i];
+                        gSave.unkBC6[i] = gNameEntryText[i];
                         n += gNameEntryText[i];
                     }
                     gBreedNameSum = n % 6;
@@ -335,11 +335,11 @@ void Breed_NameDragon(void) {
                 D_80100BD4 = 0;
                 func_800BF980();
             } else if (D_8010D3CC == 4) {
-                func_80014A68(0x10001, 0x30, 0x60000000, 0);
+                Fade_Start(0x10001, 0x30, 0x60000000, 0);
             }
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             if (D_8010D3CC == 0) {
                 gDlgText = D_8009FAB8;
                 gDlgLineDone = 0;
@@ -360,19 +360,19 @@ void Breed_NameDragon(void) {
                 D_80100BD8 = 0;
                 D_80100BD4 = 0;
             } else if (D_8010D3CC == 4) {
-                func_80014A68(0x10001, 0x30, 0x60000000, 0);
+                Fade_Start(0x10001, 0x30, 0x60000000, 0);
             }
         }
 #else
     if (gPadPressed & 0x40) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0 && D_8010D3CC != 0 &&
+        if (gDlgTextDone != 0 && D_80100BD1 != 0 && D_8010D3CC != 0 &&
             D_8010D3CC != 2 && ok && D_8010D3CC == 3) {
             if (D_80100BD8 == 0) {
                 gDlgText = D_8010669C;
                 gDlgLineDone = 0;
                 D_8010D3CC = 4;
                 for (i = 0; i < 6; i++) {
-                    D_80084350.unkBC6[i] = gNameEntryText[i];
+                    gSave.unkBC6[i] = gNameEntryText[i];
                     n += gNameEntryText[i];
                 }
                 gBreedNameSum = n % 6;
@@ -390,7 +390,7 @@ void Breed_NameDragon(void) {
             func_800BF980();
         }
     } else if (gPadPressed & 0x10) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0 && D_8010D3CC != 0 &&
+        if (gDlgTextDone != 0 && D_80100BD1 != 0 && D_8010D3CC != 0 &&
             D_8010D3CC != 2 && ok && D_8010D3CC == 3) {
             func_800BCD6C();
             D_8010D398 = 0;
@@ -403,7 +403,7 @@ void Breed_NameDragon(void) {
             D_80100BD4 = 0;
         }
     } else if (gPadPressed & 0x80) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             if (D_8010D3CC == 0) {
                 gDlgText = D_8009FAB8;
                 gDlgLineDone = 0;
@@ -414,12 +414,12 @@ void Breed_NameDragon(void) {
                 gDlgLineDone = 0;
                 D_8010D3CC = 3;
             } else if (D_8010D3CC == 4) {
-                func_80014A68(0x10001, 0x30, 0x60000000, 0);
+                Fade_Start(0x10001, 0x30, 0x60000000, 0);
             }
         }
 #endif
     } else if (gPadRepeat & 0x5000) {
-        if (ok && D_8010D140 != 0 && D_8010D3CC == 3) {
+        if (ok && gDlgTextDone != 0 && D_8010D3CC == 3) {
             Snd_PlaySe(0);
             D_80100BD8 ^= 1;
         }

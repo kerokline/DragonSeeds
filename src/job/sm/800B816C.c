@@ -27,8 +27,8 @@ extern s16 D_800E472C[][7];
 extern s16 D_800DFD50[][10];
 extern s16 D_800DDBA8[][7];
 #endif
-extern Unk2190 D_800E2190[];
-extern s32 D_8010D110[];
+extern Unk2190 gWildDragonForms[];
+extern s32 gForestWildIds[];
 extern s32 D_8010D1E0;
 extern s32 D_8010D230[];
 extern u8 D_80093208[];
@@ -37,7 +37,7 @@ extern u8 D_8005AC58[][20];
 
 /* US 0x800B816C. Loop counters matter: the two nested loops share j, and
    each later loop has its own counter (global-alloc order). */
-void func_800B816C(s32 arg0, s32 arg1) {
+void Forest_DrawWildStatus(s32 arg0, s32 arg1) {
     s32 i;
     s32 j;
     s32 k;
@@ -61,11 +61,11 @@ void func_800B816C(s32 arg0, s32 arg1) {
     Text_DrawGlyph(8, arg0 + 0x68, arg1 + 0x10, 3);
     i = D_8010D1E0;
     for (k = 0; k < 6; k++) {
-        Text_DrawGlyph(D_800DFD50[D_8010D110[i]][k], arg0 + 0x28 + k * 16, arg1, 3);
+        Text_DrawGlyph(D_800DFD50[gForestWildIds[i]][k], arg0 + 0x28 + k * 16, arg1, 3);
     }
     func_800BF5CC(D_8010D230[3], arg0 + 0x60, arg1 + 0x20, 3);
     func_800BF5CC(D_8010D230[4], arg0 + 0x60, arg1 + 0x30, 3);
-    row = D_800E2190[D_8010D110[i]].unk1;
+    row = gWildDragonForms[gForestWildIds[i]].unk1;
     Text_DrawGlyph(D_800DDBA8[row][0], arg0 + 0x68, arg1 + 0x40, 3);
     Text_DrawGlyph(0x4AB, arg0 + 0x78, arg1 + 0x40, 3);
 #else
@@ -86,11 +86,11 @@ void func_800B816C(s32 arg0, s32 arg1) {
     Text_DrawGlyph(8, arg0 + 0x68, arg1 + 0x10, 3);
     i = D_8010D1E0;
     for (k = 0; k < 10; k++) {
-        Text_DrawGlyph(D_800DFD50[D_8010D110[i]][k], arg0 + 0x28 + k * 8, arg1, 3);
+        Text_DrawGlyph(D_800DFD50[gForestWildIds[i]][k], arg0 + 0x28 + k * 8, arg1, 3);
     }
     func_800BF5CC(D_8010D230[3], arg0 + 0x60, arg1 + 0x20, 3);
     func_800BF5CC(D_8010D230[4], arg0 + 0x60, arg1 + 0x30, 3);
-    row = D_800E2190[D_8010D110[i]].unk1;
+    row = gWildDragonForms[gForestWildIds[i]].unk1;
     for (m = 0; m < 4; m++) {
         Text_DrawGlyph(D_800DDBA8[row][m], arg0 + 0x60 + m * 8, arg1 + 0x40, 3);
     }

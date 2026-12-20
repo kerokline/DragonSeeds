@@ -19,14 +19,14 @@ extern u16 D_8010D390;
 extern u16 gBreedPhrase;
 extern u8 D_8009225C;
 extern s32 D_800937C0;
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern Unk24 D_80092170[];
 
-/* US steps the counters only when D_8005ACA8 is 0. JP always steps them. */
+/* US steps the counters only when gPadPaused is 0. JP always steps them. */
 #ifdef VERSION_JP
 #define STEP_ON 1
 #else
-#define STEP_ON (D_8005ACA8 == 0)
+#define STEP_ON (gPadPaused == 0)
 #endif
 
 /* US 0x800CE22C */

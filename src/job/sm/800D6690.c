@@ -21,13 +21,13 @@ extern void *gDlgText;
 extern void *D_8010AE34[];
 extern s32 gLabRoom;
 extern u8 D_8009225C;
-extern UnkD128 D_8010D128;
+extern UnkD128 gDlgTextState;
 extern Unk24 D_8010DB20;
 extern s32 D_8008A774;
 extern s16 D_800972FC;
 extern u8 D_8005AC80[][20];
 extern s32 gPadPressed;
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 extern u8 D_80100BD1;
 
 /* US 0x800D6690 */
@@ -45,10 +45,10 @@ void Lab_Explain(s32 *arg0) {
 #ifdef VERSION_JP
     if (D_8008A750[3] == 0 && D_8008A750[0] == 0) {
         if (gDlgLineDone != 0 && D_8009225C == 0x80 &&
-            (D_8010D128.unk18 != 0 || D_8010D128.unk1C != 0)) {
+            (gDlgTextState.unk18 != 0 || gDlgTextState.unk1C != 0)) {
 #else
     if (D_8008A750[3] == 0 && D_8008A750[0] == 0 && gDlgLineDone != 0) {
-        if (D_8009225C == 0x80 && (D_8010D128.unk18 != 0 || D_8010D128.unk1C != 0)) {
+        if (D_8009225C == 0x80 && (gDlgTextState.unk18 != 0 || gDlgTextState.unk1C != 0)) {
 #endif
             D_8010DB20.unkA = D_8010DB20.unk8 = 0x10;
             D_8010DB20.unkF = 0x90;
@@ -57,7 +57,7 @@ void Lab_Explain(s32 *arg0) {
             D_8010DB20.unkE = (D_8008A774 * 2 & 0x10) - 0x20;
             func_80035610(&D_8010DB20, D_8005AC80[D_800972FC], 1);
         }
-        if ((gPadPressed & SM_PAD_CLOSE) && D_8010D140 != 0 && D_80100BD1 != 0) {
+        if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && D_80100BD1 != 0) {
             Snd_PlaySe(3);
             *arg0 = tbl.unk0[(gLabRoom & 0xF) - 2];
         }

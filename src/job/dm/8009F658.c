@@ -34,16 +34,16 @@ typedef struct {
     s16 unk2;
 } Mode;
 
-extern Mode D_8008A950;
+extern Mode gDmModeState;
 #else
 typedef struct {
     u8 unk0[8];
 } S8;
 
 extern s16 D_8008A952;
-extern s32 D_8008A950;
+extern s32 gDmModeState;
 #endif
-extern s32 D_8008A948;
+extern s32 gPadCheckMode;
 extern s32 D_800C25A0[];
 extern s32 D_800C25A4;
 extern s32 D_800C25A8;
@@ -52,7 +52,7 @@ extern s32 gPadPressed;
 extern s32 gPadRepeat;
 extern s16 D_8008A756;
 extern u8 D_800884C0;
-extern s32 D_8008A780;
+extern s32 gMode;
 extern s32 D_8009385C;
 extern s32 D_80093874;
 extern S8 D_80086490[];
@@ -73,7 +73,7 @@ void func_80046C6C(s32);
 void func_80037CF0(s32, void *);
 void func_80018BBC(s32);
 void func_800187F4(s32);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32);
 void func_8001BF7C(s32, s32, s32);
 void func_8001AE4C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -81,7 +81,7 @@ void func_80035610(Sprite *, S20 *, s32);
 
 #ifdef VERSION_JP
 /* JP (JP disc) loads one image with fixed coordinates, reads other
-   button bits, does not set D_8008A948, and draws a shorter menu with no
+   button bits, does not set gPadCheckMode, and draws a shorter menu with no
    extra panels. */
 void func_8009F658(void) {
     s32 i;
@@ -89,7 +89,7 @@ void func_8009F658(void) {
     u8 *base;
     s16 info[16];
 
-    if (D_8008A950.unk2 != 0) {
+    if (gDmModeState.unk2 != 0) {
         base = (u8 *)0x80160000;
         i = ((s32 *)(base + 0x54))[0];
         func_80016AE0(i + (s32)base, 0x80120000, 0);
@@ -106,11 +106,11 @@ void func_8009F658(void) {
         D_800C2588 = 0;
         func_80018BBC(4);
         func_800187F4(0xB);
-        D_8008A950.unk2 = 0;
+        gDmModeState.unk2 = 0;
     }
     switch (D_800C25A4) {
     case 0:
-        func_80014A68(0x10000, 0x20, 0x60000000, 0);
+        Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800C25A0[1]++;
     case 1:
         if (D_8008A756 == 0) {
@@ -163,7 +163,7 @@ void func_8009F658(void) {
         }
         break;
     case 14:
-        func_80014A68(0x10001, 0x20, 0x60000000, 0);
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
         D_800C25A0[1]++;
     case 15:
         if (D_8008A756 == 0) {
@@ -173,8 +173,8 @@ void func_8009F658(void) {
         break;
     default:
         D_8009385C = 1;
-        D_8008A780 = 0x10002;
-        *(s32 *)&D_8008A950 = 0;
+        gMode = 0x10002;
+        *(s32 *)&gDmModeState = 0;
         break;
     }
     if (D_800C25A0[1] < 4) {
@@ -224,7 +224,7 @@ void func_8009F658(void) {
     }
     switch (D_800C25A4) {
     case 0:
-        func_80014A68(0x10000, 0x20, 0x60000000, 0);
+        Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800C25A0[1]++;
     case 1:
         if (D_8008A756 == 0) {
@@ -232,7 +232,7 @@ void func_8009F658(void) {
         }
         break;
     case 2:
-        D_8008A948 = 6;
+        gPadCheckMode = 6;
         D_800C25A0[1]++;
     case 3:
         if (gPadPressed & 0x40) {
@@ -256,7 +256,7 @@ void func_8009F658(void) {
         }
         break;
     case 10:
-        D_8008A948 = 6;
+        gPadCheckMode = 6;
         D_80088690 = D_80086490[0];
         func_8001BF7C(0x80000000, 2, 0);
         D_800C25A0[1]++;
@@ -268,7 +268,7 @@ void func_8009F658(void) {
         }
         break;
     case 12:
-        D_8008A948 = 7;
+        gPadCheckMode = 7;
         D_80088690 = D_80086490[1];
         func_8001BF7C(0x80000000, 1, 0);
         D_800C25A0[1]++;
@@ -280,7 +280,7 @@ void func_8009F658(void) {
         }
         break;
     case 14:
-        func_80014A68(0x10001, 0x20, 0x60000000, 0);
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
         D_800C25A0[1]++;
     case 15:
         if (D_8008A756 == 0) {
@@ -290,8 +290,8 @@ void func_8009F658(void) {
         break;
     default:
         D_8009385C = 1;
-        D_8008A780 = 0x10002;
-        D_8008A950 = 0;
+        gMode = 0x10002;
+        gDmModeState = 0;
         break;
     }
     if (D_800C25A4 < 4 || D_800C25A4 >= 14) {

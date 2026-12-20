@@ -49,9 +49,9 @@ typedef struct {
     s16 unkA;
 } Tbl;
 
-extern Unk84350 D_80084350[];
-extern Tbl D_800DEC90[];
-extern Tbl D_800DF14C[];
+extern Unk84350 gSave[];
+extern Tbl gWeaponStats[];
+extern Tbl gReflectorStats[];
 extern char D_8009E0BC[];
 void func_8004A140(char *);
 
@@ -83,37 +83,37 @@ void func_800BF310(s32 arg0, s32 arg1) {
     /* REFACTOR(count): the copy of arg1 gives it its own pseudo, so that
      * global allocation puts slot in s1 ahead of f, as in retail. */
     slot = arg1;
-    a = D_80084350[OWNER].unk320[slot].unk42 * 100 + D_80084350[OWNER].unk320[slot].unk44;
-    i = D_80084350[OWNER].unk320[slot].unk6F;
+    a = gSave[OWNER].unk320[slot].unk42 * 100 + gSave[OWNER].unk320[slot].unk44;
+    i = gSave[OWNER].unk320[slot].unk6F;
     if (i > 100) {
         i = 100;
     }
-    b = D_800DEC90[i].unk2 * 100;
-    c = D_80084350[OWNER].unk320[slot].unk3E * 100 + D_80084350[OWNER].unk320[slot].unk40;
-    d = D_80084350[OWNER].unk320[slot].unk36 * 100 + D_80084350[OWNER].unk320[slot].unk38;
-    i = D_80084350[OWNER].unk320[slot].unk6F;
+    b = gWeaponStats[i].unk2 * 100;
+    c = gSave[OWNER].unk320[slot].unk3E * 100 + gSave[OWNER].unk320[slot].unk40;
+    d = gSave[OWNER].unk320[slot].unk36 * 100 + gSave[OWNER].unk320[slot].unk38;
+    i = gSave[OWNER].unk320[slot].unk6F;
     if (i > 100) {
         i = 100;
     }
-    e = D_800DEC90[i].unk6 * 100 + D_800DEC90[i].unk8;
-    i = D_80084350[OWNER].unk320[slot].unk75;
+    e = gWeaponStats[i].unk6 * 100 + gWeaponStats[i].unk8;
+    i = gSave[OWNER].unk320[slot].unk75;
     if (i > 78) {
         i = 78;
     }
-    f = D_800DF14C[i].unk6 * 100 + D_800DF14C[i].unk8;
+    f = gReflectorStats[i].unk6 * 100 + gReflectorStats[i].unk8;
     v = (a + b * 3) / 2000;
     if (v >= 1000) {
         v = 999;
     }
-    D_80084350[OWNER].unk320[slot].unk64 = v;
-    i = D_80084350[OWNER].unk320[slot].unk6F;
-    if (i < 100 && D_80084350[OWNER].unk320[slot].unk2 == D_800DEC90[i].unkA) {
+    gSave[OWNER].unk320[slot].unk64 = v;
+    i = gSave[OWNER].unk320[slot].unk6F;
+    if (i < 100 && gSave[OWNER].unk320[slot].unk2 == gWeaponStats[i].unkA) {
         v = (s16)v;
         v += v / 10;
         if (v >= 1000) {
             v = 999;
         }
-        D_80084350[OWNER].unk320[slot].unk64 = v;
+        gSave[OWNER].unk320[slot].unk64 = v;
         func_8004A140(D_8009E0BC);
     }
     v = c * 25 / ((d + e + f) * 10);
@@ -123,5 +123,5 @@ void func_800BF310(s32 arg0, s32 arg1) {
     if (v >= 100) {
         v = 99;
     }
-    D_80084350[OWNER].unk320[slot].unk62 = v;
+    gSave[OWNER].unk320[slot].unk62 = v;
 }

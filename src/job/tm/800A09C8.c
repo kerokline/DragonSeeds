@@ -35,7 +35,7 @@ typedef struct {
 extern D_8008A77C_t D_8008A77C;
 extern D_800A8B10_t D_800A8B10;
 extern s16 D_8008A756;
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern s32 D_800A8B38;
 extern u8 D_80092248[];
 extern u8 D_800922B4[];
@@ -46,7 +46,7 @@ extern s16 D_800A8840[][LINE_LEN];
 extern s16 D_800A8428[];
 
 void func_800A6154(s32 arg0);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_800A0E18(s32 arg0, s32 arg1);
 void func_800A4B60(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -71,7 +71,7 @@ void func_800A09C8(void) {
     }
     switch (D_800A8B10.unk4) {
     case 0:
-        func_80014A68(0x10000, 0x20, 0x60000000, 0);
+        Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800A8B10.unk4++;
         goto common;
     case 2:
@@ -84,7 +84,7 @@ void func_800A09C8(void) {
         }
         break;
     case 4:
-        func_80014A68(0x10001, 0x20, 0x60000000, 0);
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
         func_8001A840(1, 0, 0x10E, 0x1E);
         D_800A8B10.unk4++;
     case 1:
@@ -103,7 +103,7 @@ void func_800A09C8(void) {
 #ifdef VERSION_JP
     D_800A8B38++;
 #else
-    if (D_8005ACA8 == 0) {
+    if (gPadPaused == 0) {
         D_800A8B38++;
     }
 #endif

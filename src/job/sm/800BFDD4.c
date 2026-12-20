@@ -4,7 +4,7 @@
 s32 Rng_Range(s32 arg0);
 
 /* US 0x800BFDD4 */
-s32 func_800BFDD4(s32 arg0, s32 arg1) {
+s32 Wager_PickGear(s32 arg0, s32 arg1) {
     if (arg0 == 0) {
         switch (arg1) {
         case 0:

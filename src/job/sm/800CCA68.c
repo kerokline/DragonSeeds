@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
 
 void Dlg_DrawNextIcon(void);
@@ -35,7 +35,7 @@ extern s32 gBreedStep;
 extern s32 gLabRoom;
 extern s32 gReceptionStep;
 extern s16 D_8008A750[];
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern void *gDlgText;
 extern u8 D_80101C8C[];
 extern u8 D_80102494[];
@@ -49,10 +49,10 @@ extern u8 D_80100BD0;
 extern u8 D_80100BD2;
 extern s16 D_80100BDC;
 extern Unk24 D_80092170[];
-extern s32 D_8010D128[];
+extern s32 gDlgTextState[];
 extern u8 D_80084F12;
 extern s32 gPadPressed;
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 extern s16 D_80092270;
 
 /* US 0x800CCA68 */
@@ -63,26 +63,26 @@ void Breed_Intro(void) {
         }
         gBreedStep &= 0x7FFFFFFF;
         if (D_8008A750[0] != 0) {
-            func_80014A68(0x10000, 0x30, 0x60000000, 0);
+            Fade_Start(0x10000, 0x30, 0x60000000, 0);
         }
-        switch ((D_80084350.unkC44 >> 14) & 1) {
+        switch ((gSave.unkC44 >> 14) & 1) {
         case 0:
             gDlgText = D_80101C8C;
-            D_80084350.unkC44 |= 0x4000;
+            gSave.unkC44 |= 0x4000;
             break;
         case 1:
-            if (D_80084350.unk320 == 0) {
-                if (D_80084350.unkBC2 == 0) {
+            if (gSave.unk320 == 0) {
+                if (gSave.unkBC2 == 0) {
                     gDlgText = D_80102494;
-                } else if (D_80084350.unkBE6 == 0) {
+                } else if (gSave.unkBE6 == 0) {
                     gDlgText = D_801023FC;
                 } else {
                     gDlgText = D_801022F0;
                 }
             } else {
-                if (D_80084350.unkBC2 == 0) {
+                if (gSave.unkBC2 == 0) {
                     gDlgText = D_80102258;
-                } else if (D_80084350.unkBE6 == 0) {
+                } else if (gSave.unkBE6 == 0) {
                     gDlgText = D_801020DC;
                 } else {
                     gDlgText = D_80101FD0;
@@ -106,16 +106,16 @@ void Breed_Intro(void) {
     }
     if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 &&
         D_80092170[6].unk14 == 0x80) {
-        if ((D_8010D128[6] != 0 && D_80084F12 == 0) || D_8010D128[7] != 0) {
+        if ((gDlgTextState[6] != 0 && D_80084F12 == 0) || gDlgTextState[7] != 0) {
             Dlg_DrawNextIcon();
         }
     }
-    if ((gPadPressed & SM_PAD_CLOSE) && D_8010D140 != 0 && D_80092270 == 0) {
+    if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && D_80092270 == 0) {
         if (D_80084F12 != 0) {
 #ifdef VERSION_JP
             Snd_PlaySe(3);
 #endif
-            func_80014A68(0x10001, 0x30, 0x60000000, 0);
+            Fade_Start(0x10001, 0x30, 0x60000000, 0);
             gLabRoom = 0x80000001;
             gReceptionStep = 0x80000002;
             D_80100BD2 = 0;

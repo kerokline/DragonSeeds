@@ -7,7 +7,7 @@ extern s32 D_80010140;
 extern s32 D_8008A748;
 
 /* US 0x80015314 */
-s32 func_80015314(void) {
+s32 Load_Vs(void) {
     s32 ok = 0;
 
     if (D_8008A748 != 0) {

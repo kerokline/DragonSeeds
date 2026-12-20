@@ -54,7 +54,7 @@ extern u8 D_8005AC58[][20];
 extern u8 D_8008A7B0[][20];
 extern u16 D_8010AE10[][4];
 extern s32 D_80100BD4;
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern UnkDAE0 D_8010DAE0;
 
 /* US 0x800D39C8 */
@@ -191,7 +191,7 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
 #ifdef VERSION_JP
     if (D_80100BD4 < count + 7) {
 #else
-    if (D_80100BD4 < count + 7 && D_8005ACA8 == 0) {
+    if (D_80100BD4 < count + 7 && gPadPaused == 0) {
 #endif
         D_80100BD4++;
     }

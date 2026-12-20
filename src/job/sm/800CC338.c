@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
 void func_8001ACC4(s32 arg0);
 void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
@@ -30,7 +30,7 @@ extern s32 gBreedStep;
 extern s32 gBiobankStep;
 extern s32 gNurseryStep;
 extern s16 D_8008A750[];
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern Unk24 D_80092170[];
 extern Unk24 D_80092248[];
 extern void *gDlgText;
@@ -43,8 +43,8 @@ extern u8 D_80100BD2;
 extern s16 D_80100BDC;
 extern u8 D_80100BEC[];
 extern u8 D_8010D38B;
-extern s32 D_8010D140;
-extern s32 D_8005ACA8;
+extern s32 gDlgTextDone;
+extern s32 gPadPaused;
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
 extern s16 D_80092270;
@@ -66,13 +66,13 @@ void Reception_Menu(void) {
     if (gReceptionStep < 0 && D_8008A750[3] == 0) {
         gReceptionStep &= 0x7FFFFFFF;
         if (D_8008A750[0] != 0) {
-            func_80014A68(0x10000, 0x30, 0x60000000, 0);
+            Fade_Start(0x10000, 0x30, 0x60000000, 0);
         }
         p = &D_80092170[6];
         func_800D6FCC(p, 0x01000000, 0, 0, 0, 0x2C0, 0x1F0);
         func_8001ACC4(0x10);
-        if (!(D_80084350.unkC44 >> 15)) {
-            D_80084350.unkC44 |= 0x8000;
+        if (!(gSave.unkC44 >> 15)) {
+            gSave.unkC44 |= 0x8000;
         }
         gDlgText = D_80101A50;
         gDlgLineDone = 0;
@@ -118,14 +118,14 @@ void Reception_Menu(void) {
         D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
             func_800D7080(0, D_80100BD0);
     }
-    if (D_8010D140 != 0) {
+    if (gDlgTextDone != 0) {
         D_80100BD1 = func_800D360C(D_80100BEC, 4, D_80100BD2, D_8010DAF4);
 #ifdef VERSION_JP
         if (D_8010DAF4 < 12) {
             D_8010DAF4++;
         }
 #else
-        if (D_8010DAF4 < 12 && D_8005ACA8 == 0) {
+        if (D_8010DAF4 < 12 && gPadPaused == 0) {
             D_8010DAF4++;
         }
         if (D_80100BD1 != 0) {
@@ -134,7 +134,7 @@ void Reception_Menu(void) {
 #endif
     }
     if (gPadPressed & SM_PAD_OK) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0 && D_80092270 == 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0 && D_80092270 == 0) {
             if (D_80100BD2 == 3) {
                 sel = 1;
                 goto accept;
@@ -142,20 +142,20 @@ void Reception_Menu(void) {
             for (i = 0; i < 3; i++) {
                 if (D_80100BD2 == i) {
                     Snd_PlaySe(1);
-                    func_80014A68(0x10001, 0x30, 0x60000000, 0);
+                    Fade_Start(0x10001, 0x30, 0x60000000, 0);
                     D_8010D38B = i + 2;
                 }
             }
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             sel = 4;
         accept:
             Snd_PlaySe(sel);
             gReceptionStep = 0x80000003;
         }
     } else if (gPadRepeat & 0x1000) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             Snd_PlaySe(0);
             if (D_80100BD2 != 0) {
                 D_80100BD2--;
@@ -164,7 +164,7 @@ void Reception_Menu(void) {
             }
         }
     } else if (gPadRepeat & 0x4000) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             Snd_PlaySe(0);
             if (D_80100BD2 < 3) {
                 D_80100BD2++;

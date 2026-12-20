@@ -45,7 +45,7 @@ void Dlg_DrawNextIcon(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
 extern s32 gJunkShopStep;
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern u8 D_80084588;
 extern u8 D_80084670;
 extern u8 D_8010D362;
@@ -66,8 +66,8 @@ extern u8 D_80100BD0;
 extern u8 D_80100BD8;
 extern s32 D_80100BD4;
 extern Unk24 D_80092170[];
-extern s32 D_8010D140;
-extern s32 D_8010D128[];
+extern s32 gDlgTextDone;
+extern s32 gDlgTextState[];
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
 
@@ -78,14 +78,14 @@ void JunkShop_AskEquip(void) {
 
     if (gJunkShopStep < 0) {
         gJunkShopStep &= 0x7FFFFFFF;
-        if ((D_80084350.unk238 >> 2) == 4) {
+        if ((gSave.unk238 >> 2) == 4) {
             D_8010D362 = 1;
             D_8010D363 = 1;
         } else {
             switch (sel = D_800F874D & 1) {
             case 0:
-                if (D_80084350.unk224 >= D_800FC634[D_8010D323].unk0) {
-                    D_80084350.unk224 -= D_800FC634[D_8010D323].unk0;
+                if (gSave.unk224 >= D_800FC634[D_8010D323].unk0) {
+                    gSave.unk224 -= D_800FC634[D_8010D323].unk0;
                     Snd_PlaySe(9);
                     D_8010D362 = 1;
                 } else {
@@ -93,8 +93,8 @@ void JunkShop_AskEquip(void) {
                 }
                 break;
             case 1:
-                if (D_80084350.unk224 >= D_800FCAF0[D_8010D323].unk0) {
-                    D_80084350.unk224 -= D_800FCAF0[D_8010D323].unk0;
+                if (gSave.unk224 >= D_800FCAF0[D_8010D323].unk0) {
+                    gSave.unk224 -= D_800FCAF0[D_8010D323].unk0;
                     Snd_PlaySe(9);
                     D_8010D362 = sel;
                 } else {
@@ -122,10 +122,10 @@ void JunkShop_AskEquip(void) {
                  func_800D7080(0, D_80100BD0)) == 0) {
             switch (D_800F874D & 1) {
             case 0:
-                ok = D_80084350.unk239[D_8010D323] < 200;
+                ok = gSave.unk239[D_8010D323] < 200;
                 break;
             case 1:
-                ok = D_80084350.unk29D[D_8010D323] < 200;
+                ok = gSave.unk29D[D_8010D323] < 200;
                 break;
             default:
                 goto check;
@@ -149,16 +149,16 @@ void JunkShop_AskEquip(void) {
                 }
                 D_8010D363 = 1;
             }
-        } else if (D_80084350.unk238 >= 2) {
-            D_80084350.unk238 = 0;
+        } else if (gSave.unk238 >= 2) {
+            gSave.unk238 = 0;
         }
-        if (D_8010D362 == 0 && D_8010D140 != 0) {
+        if (D_8010D362 == 0 && gDlgTextDone != 0) {
             Dlg_DrawNextIcon();
         }
     }
 check:
     if (D_8010D362 != 0) {
-        if (D_8010D128[6] != 0) {
+        if (gDlgTextState[6] != 0) {
             if (D_8010D363 == 1) {
                 if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
@@ -182,15 +182,15 @@ check:
                     if (D_80100BD8 == 0) {
                         switch (D_800F874D & 1) {
                         case 0:
-                            if (D_80084350.unk38F != 100 &&
-                                D_80084350.unk348 > D_8010D34C) {
+                            if (gSave.unk38F != 100 &&
+                                gSave.unk348 > D_8010D34C) {
                                 D_800F874D |= 2;
                             }
                             gJunkShopStep = 0x80000009;
                             break;
                         case 1:
-                            if (D_80084350.unk395 != 0x4E &&
-                                D_80084350.unk348 > D_8010D34C) {
+                            if (gSave.unk395 != 0x4E &&
+                                gSave.unk348 > D_8010D34C) {
                                 D_800F874D |= 2;
                             }
                             gJunkShopStep = 0x80000009;
@@ -202,7 +202,7 @@ check:
                 } else if (gPadPressed & SM_PAD_BACK) {
                     Snd_PlaySe(4);
                     gJunkShopStep = 0x8000000A;
-                } else if ((gPadRepeat & 0x5000) && D_8010D128[6] != 0) {
+                } else if ((gPadRepeat & 0x5000) && gDlgTextState[6] != 0) {
                     Snd_PlaySe(0);
                     D_80100BD8 ^= 1;
                 }
@@ -213,7 +213,7 @@ check:
             return;
         }
     }
-    if (D_8010D140 != 0 && (gPadPressed & SM_PAD_CLOSE)) {
+    if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
         Snd_PlaySe(3);
         gJunkShopStep = 0x80000002;
     }

@@ -4,7 +4,7 @@
 void Snd_PlaySe(s32 arg0);
 
 void func_800CA994(void);
-void func_800CAC94(void);
+void JunkShop_DrawItems(void);
 u8 func_800D360C(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800D70C4(s32 arg0);
 s16 func_800D7080(s32 arg0, s32 arg1);
@@ -34,11 +34,11 @@ extern u8 D_8010D322;
 extern u8 D_80084588;
 extern s16 D_80092270;
 extern Unk24 D_80092170[];
-extern s32 D_8010D140;
-extern s32 D_8005ACA8;
+extern s32 gDlgTextDone;
+extern s32 gPadPaused;
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 
 /* US 0x800C70E0 */
 void JunkShop_Menu(void) {
@@ -56,7 +56,7 @@ void JunkShop_Menu(void) {
     if (D_8010D322 - 1U < 31) {
         D_8010D322++;
         if (D_80084588 == 0) {
-            func_800CAC94();
+            JunkShop_DrawItems();
         } else {
             func_800CA994();
         }
@@ -68,14 +68,14 @@ void JunkShop_Menu(void) {
             D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
                 func_800D7080(0, D_80100BD0);
         }
-        if (D_8010D140 != 0) {
+        if (gDlgTextDone != 0) {
             D_80100BD1 = func_800D360C(D_800FCFB4, 3, D_80100BD2, D_8010DAF4);
 #ifdef VERSION_JP
             if (D_8010DAF4 < 12) {
                 D_8010DAF4++;
             }
 #else
-            if (D_8010DAF4 < 12 && D_8005ACA8 == 0) {
+            if (D_8010DAF4 < 12 && gPadPaused == 0) {
                 D_8010DAF4++;
             }
             if (D_80100BD1 != 0) {
@@ -84,7 +84,7 @@ void JunkShop_Menu(void) {
 #endif
         }
     }
-    if (D_8010D140 != 0 && D_80100BD1 != 0) {
+    if (gDlgTextDone != 0 && D_80100BD1 != 0) {
         if (gPadPressed & SM_PAD_OK) {
             if (D_80092270 == 0) {
                 for (i = 0; i < 3; i++) {
@@ -92,7 +92,7 @@ void JunkShop_Menu(void) {
                     if (sel == i) {
                         Snd_PlaySe(1);
                         gJunkShopStep = sel + 0x80000003;
-                        if (D_80084350.unk238 != 0 && D_80100BD2 == 0) {
+                        if (gSave.unk238 != 0 && D_80100BD2 == 0) {
                             gJunkShopStep = 0x80000007;
                         }
                     }

@@ -17,7 +17,7 @@ extern Unk24 D_8010DDC8;
 extern Unk24 D_8010DD30[];
 extern Unk24 D_8010DDA0;
 extern Unk24 D_8010DE60;
-extern UnkAE40 D_8010AE40;
+extern UnkAE40 gMiniGame;
 extern Unk8 D_8010CC18[];
 extern u16 D_8010CDF0[];
 extern u8 D_8008A7D8[][20];
@@ -32,20 +32,20 @@ void func_800DCF14(void) {
     D_8010DDC8.unkA = D_8010CC18[2].unk6;
     func_80035E30(&D_8010DDC8, D_8008A7B0[D_800972FC], 0);
     func_80035E30(&D_8010DD30[1], D_8008A7B0[D_800972FC], 0);
-    if ((u16)D_8010AE40.unk14 < 10) {
-        D_8010DD30[0].unkE = D_8010CC18[D_8010CDF0[(u16)D_8010AE40.unk14]].unk0;
-        D_8010DD30[0].unkF = D_8010CC18[D_8010CDF0[(u16)D_8010AE40.unk14]].unk2;
-        D_8010DD30[0].unk8 = D_8010CC18[D_8010CDF0[(u16)D_8010AE40.unk14]].unk4;
-        D_8010DD30[0].unkA = D_8010CC18[D_8010CDF0[(u16)D_8010AE40.unk14]].unk6;
+    if ((u16)gMiniGame.unk14 < 10) {
+        D_8010DD30[0].unkE = D_8010CC18[D_8010CDF0[(u16)gMiniGame.unk14]].unk0;
+        D_8010DD30[0].unkF = D_8010CC18[D_8010CDF0[(u16)gMiniGame.unk14]].unk2;
+        D_8010DD30[0].unk8 = D_8010CC18[D_8010CDF0[(u16)gMiniGame.unk14]].unk4;
+        D_8010DD30[0].unkA = D_8010CC18[D_8010CDF0[(u16)gMiniGame.unk14]].unk6;
         func_80035E30(&D_8010DD30[0], D_8008A7B0[D_800972FC], 0);
-    } else if ((u16)D_8010AE40.unk14 == 10) {
+    } else if ((u16)gMiniGame.unk14 == 10) {
         D_8010DD30[0].unkE = D_8010CC18[D_8010CDF0[0]].unk0;
         D_8010DD30[0].unkF = D_8010CC18[D_8010CDF0[0]].unk2;
         D_8010DD30[0].unk8 = D_8010CC18[D_8010CDF0[0]].unk4;
         D_8010DD30[0].unkA = D_8010CC18[D_8010CDF0[0]].unk6;
         func_80035E30(&D_8010DD30[0], D_8008A7B0[D_800972FC], 0);
         func_80035E30(&D_8010DDA0, D_8008A7B0[D_800972FC], 0);
-    } else if ((u16)D_8010AE40.unk14 == 20) {
+    } else if ((u16)gMiniGame.unk14 == 20) {
         D_8010DD30[0].unkE = D_8010CC18[D_8010CDF0[0]].unk0;
         D_8010DD30[0].unkF = D_8010CC18[D_8010CDF0[0]].unk2;
         D_8010DD30[0].unk8 = D_8010CC18[D_8010CDF0[0]].unk4;

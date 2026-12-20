@@ -56,7 +56,7 @@ typedef struct {
     s16 x, y, w, h;
 } RECT;
 
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80018CC4(s32 arg0);
 void func_8001A938(void);
 void func_8001E1E8(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
@@ -65,15 +65,15 @@ void func_80046FD8(RECT *arg0, s32 arg1, s32 arg2);
 void func_800C4680(s32 arg0, s32 arg1);
 
 extern Struct_8005AC58 D_8005AC58[];
-extern s16 D_80084340[];
+extern s16 gBattleSetup[];
 extern s16 D_80084344;
 extern s16 D_8008A756;
 extern s32 gPadPressed;
-extern s32 D_8008A89C;
+extern s32 gPadHeld;
 
 /* The buttons that skip the screen. */
 #ifdef VERSION_JP
-#define BE254_SKIP_PAD (D_8008A89C & 0x08000800)
+#define BE254_SKIP_PAD (gPadHeld & 0x08000800)
 #else
 #define BE254_SKIP_PAD (gPadPressed & 0x08400840)
 #endif
@@ -95,7 +95,7 @@ typedef struct {
     s32 unk38;
 } Struct_8008A998;
 
-extern Struct_8008A998 D_8008A998;
+extern Struct_8008A998 gBattleCtx;
 extern s32 D_8008A9B0;
 extern s32 D_8008A9B4;
 extern s32 D_8008D610[];
@@ -196,10 +196,10 @@ void func_800BE254(void) {
                 D_800EF890 = D_800C8E5C[0];
                 D_800EF0E8 = D_800C8F14[D_800EE5B8[0].unk38][D_800EE5B8[0].unk3C];
             }
-            D_8008A998.unk18[D_8008D610[23]] = 1;
-            D_8008A998.unk18[D_8008D610[23] ^ 1] = 0;
-            D_8008A998.unk34 = D_800EEDF8[0];
-            D_8008A998.unk38 = D_800EEDF8[9];
+            gBattleCtx.unk18[D_8008D610[23]] = 1;
+            gBattleCtx.unk18[D_8008D610[23] ^ 1] = 0;
+            gBattleCtx.unk34 = D_800EEDF8[0];
+            gBattleCtx.unk38 = D_800EEDF8[9];
             if (D_800EDB68[1][D_800EDB78] != 5) {
                 for (n = 0; n < 4; n++) {
                     D_800EC0C8[n][D_8008D610[23]] = 0;
@@ -271,7 +271,7 @@ void func_800BE254(void) {
             if (BE254_SKIP_PAD || D_8008D610[20] >= 0x1CD) {
                 D_800EE5B8[0].unk34 = -1;
                 D_800EE5B8[1].unk34 = -1;
-                func_80014A68(0x10001, 0x20, 0x60000000, 0);
+                Fade_Start(0x10001, 0x20, 0x60000000, 0);
                 D_800EDC00 |= 0x80000;
             }
             if (((D_800EDC00 & 0x80000) && D_8008A756 == 0) || D_8008D610[20] >= 0x1D7) {

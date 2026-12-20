@@ -23,7 +23,7 @@ void func_80045EB0(s32, s32);
 s32 func_80045F50(s32, s32, s32, s32, s32, s32);
 void func_80045E70(s32);
 extern s32 D_800884D8;
-extern s32 D_8008A950;
+extern s32 gDmModeState;
 extern s32 D_80086438;
 extern s32 D_8008643C;
 extern S3858 D_80093858;
@@ -39,7 +39,7 @@ void func_8009DD84(void) {
 
     if (D_800884D8 == 0) {
         D_800884D8 = 1;
-        D_8008A950 = 0x1000D;
+        gDmModeState = 0x1000D;
         return;
     }
     func_80018BBC(4);
@@ -69,8 +69,8 @@ void func_8009DD84(void) {
     if (D_80093858.unk4 != 0) {
         D_80093858.unk0 = 0;
         D_80093858.unk4 = 0;
-        D_8008A950 = 0x10007;
+        gDmModeState = 0x10007;
     } else {
-        D_8008A950 = 0x10002;
+        gDmModeState = 0x10002;
     }
 }

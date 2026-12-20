@@ -18,18 +18,18 @@ typedef struct {
     s32 unk8;
 } D_800A8440_t;
 
-extern D_8008D770_t D_8008D770[];
+extern D_8008D770_t gCardPort[];
 #ifdef VERSION_JP
 /* JP adds the row and the record before the symbol only with a real
  * array of 40-byte records. */
 typedef struct {
     u8 unk0[40];
 } D_80093250_t;
-extern D_80093250_t D_80093250[][15];
-#define F43C_CHAR(i, n) D_80093250[arg0][i].unk0[(n) + 7]
+extern D_80093250_t gCardDir[][15];
+#define F43C_CHAR(i, n) gCardDir[arg0][i].unk0[(n) + 7]
 #else
-extern u8 D_80093250[][600];
-#define F43C_CHAR(i, n) D_80093250[arg0][(n) + 7 + (i) * 40]
+extern u8 gCardDir[][600];
+#define F43C_CHAR(i, n) gCardDir[arg0][(n) + 7 + (i) * 40]
 #endif
 extern s32 D_800A3728[];
 extern D_800A8440_t D_800A8440[];
@@ -54,14 +54,14 @@ void func_8009F43C(s32 arg0, s32 arg1) {
     }
     switch (arg1) {
     case 1:
-        if (D_8008D770[arg0].unk18 != 0) {
+        if (gCardPort[arg0].unk18 != 0) {
             sums[0] = 0;
             sums[1] = 0;
             sums[2] = 0;
             /* REFACTOR(weight): one more reference for total. It then ranks
              * above arg0 in global allocation, and gets s2. */
             do { total = 0; } while (0);
-            for (i = 0; i < D_8008D770[arg0].unk18; i++) {
+            for (i = 0; i < gCardPort[arg0].unk18; i++) {
                 s32 v;
 
                 for (n = j = 0; n < 5; n++) {

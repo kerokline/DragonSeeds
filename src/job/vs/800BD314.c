@@ -56,7 +56,7 @@ typedef struct {
     s16 x, y, w, h;
 } RECT;
 
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80018CC4(s32 arg0);
 void func_8001A938(void);
 void func_8001E1E8(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
@@ -65,15 +65,15 @@ void func_80046FD8(RECT *arg0, s32 arg1, s32 arg2);
 void func_800C4680(s32 arg0, s32 arg1);
 
 extern Struct_8005AC58 D_8005AC58[];
-extern s16 D_80084340[];
+extern s16 gBattleSetup[];
 extern s16 D_80084344;
 extern s16 D_8008A756;
 extern s32 gPadPressed;
-extern s32 D_8008A89C;
+extern s32 gPadHeld;
 
 /* The buttons that skip the screen. */
 #ifdef VERSION_JP
-#define BD314_SKIP_PAD (D_8008A89C & 0x800)
+#define BD314_SKIP_PAD (gPadHeld & 0x800)
 #else
 #define BD314_SKIP_PAD (gPadPressed & 0x840)
 #endif
@@ -100,7 +100,7 @@ typedef struct {
     s32 unk38;
 } Struct_8008A998;
 
-extern Struct_8008A998 D_8008A998;
+extern Struct_8008A998 gBattleCtx;
 extern s32 D_8008D610[];
 extern s32 D_8008D664;
 extern GsSPRITE D_80092170[];
@@ -164,7 +164,7 @@ void func_800BD314(void) {
                 D_80092170[8].attribute = hi;
 #endif
                 D_80092170[9].attribute = hi;
-                D_8008A998.unk18[1] = 1;
+                gBattleCtx.unk18[1] = 1;
                 D_800EF894 = D_800C8E60;
                 if (D_800EDB68[0][D_800EDB78] != 5) {
                     for (n = 3; n >= 0; n--) {
@@ -218,7 +218,7 @@ void func_800BD314(void) {
             D_80092170[9].v += D_8009E404[n].unkA;
             func_8001A938();
             func_80018CC4(mode);
-            D_8008A998.unk18[0] = 1;
+            gBattleCtx.unk18[0] = 1;
             if (D_800EDB68[1][D_800EDB78] != 5) {
                 for (n = 3; n >= 0; n--) {
                     D_800EC0C8[n].unk0 = 0;
@@ -226,11 +226,11 @@ void func_800BD314(void) {
             }
         }
         D_800EDB40 = 0;
-        D_8008A998.unk28 = D_800EEDF8[6];
-        D_8008A998.unk2C = D_800EEDF8[3];
-        D_8008A998.unk30 = D_800EEDF8[4];
+        gBattleCtx.unk28 = D_800EEDF8[6];
+        gBattleCtx.unk2C = D_800EEDF8[3];
+        gBattleCtx.unk30 = D_800EEDF8[4];
     }
-    if (D_80084340[1] == 1) {
+    if (gBattleSetup[1] == 1) {
 #ifndef VERSION_JP
         func_80035E30(&D_80092170[8], &D_8005AC58[D_800972FC], 1);
 #endif
@@ -254,12 +254,12 @@ void func_800BD314(void) {
             D_8008D664 = 0x80000000;
             D_800EDBB8[6] = D_800EDBB8[7] - 1;
         }
-    } else if (D_80084340[1] == 1) {
+    } else if (gBattleSetup[1] == 1) {
         if (i >= 10) {
             if (BD314_SKIP_PAD || i >= D_8008D610[24]) {
                 D_800EE5B8[0].unk34 = -1;
                 D_800EE5B8[1].unk34 = -1;
-                func_80014A68(0x10001, 0x20, 0x60000000, 0);
+                Fade_Start(0x10001, 0x20, 0x60000000, 0);
                 D_800EDC00 |= 0x80000;
             }
             if (((D_800EDC00 & 0x80000) && D_8008A756 == 0) || D_8008D610[20] >= D_8008D610[24] + 10) {
@@ -281,7 +281,7 @@ void func_800BD314(void) {
             rect.w = 0x140;
             rect.h = 0xF0;
             func_80046FD8(&rect, 0x1C0, 0);
-            D_80084340[2] = -1;
+            gBattleSetup[2] = -1;
         end:
             func_8001A938();
             D_800EDBA8[0].unk0 = -1;

@@ -61,7 +61,7 @@ extern u8 D_8010D34C;
 extern s16 D_8010D32C;
 extern u8 D_8010D328[];
 extern u8 D_80084698;
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern Unk12 D_800FC634[];
 extern Unk12 D_800FCAF0[];
 extern void *gDlgText;
@@ -74,8 +74,8 @@ extern u8 D_8008A7B0[][20];
 extern Unk24 D_80092170[];
 extern s16 D_80092270;
 extern u8 D_80100BD0;
-extern s32 D_8010D128[];
-extern s32 D_8010D140;
+extern s32 gDlgTextState[];
+extern s32 gDlgTextDone;
 extern s32 gPadPressed;
 
 /* US 0x800CA080 */
@@ -86,28 +86,28 @@ void JunkShop_SendHome(void) {
         case 0:
             switch (D_800F874D & 1) {
             case 0:
-                if (D_80084350.unk239[D_8010D323] >= 200) {
+                if (gSave.unk239[D_8010D323] >= 200) {
                     gDlgText = D_800FF60C;
-                    D_80084350.unk224 += D_800FC634[D_8010D323].unk0;
-                    if (D_80084350.unk224 > 99999999) {
-                        D_80084350.unk224 = 99999999;
+                    gSave.unk224 += D_800FC634[D_8010D323].unk0;
+                    if (gSave.unk224 > 99999999) {
+                        gSave.unk224 = 99999999;
                     }
                     Snd_PlaySe(9);
                 } else {
-                    D_80084350.unk239[D_8010D323]++;
+                    gSave.unk239[D_8010D323]++;
                     gDlgText = D_800FFC5C;
                 }
                 break;
             case 1:
-                if (D_80084350.unk29D[D_8010D323] >= 200) {
+                if (gSave.unk29D[D_8010D323] >= 200) {
                     gDlgText = D_800FF60C;
-                    D_80084350.unk224 += D_800FCAF0[D_8010D323].unk0;
-                    if (D_80084350.unk224 > 99999999) {
-                        D_80084350.unk224 = 99999999;
+                    gSave.unk224 += D_800FCAF0[D_8010D323].unk0;
+                    if (gSave.unk224 > 99999999) {
+                        gSave.unk224 = 99999999;
                     }
                     Snd_PlaySe(9);
                 } else {
-                    D_80084350.unk29D[D_8010D323]++;
+                    gSave.unk29D[D_8010D323]++;
                     gDlgText = D_800FFC5C;
                 }
                 break;
@@ -116,24 +116,24 @@ void JunkShop_SendHome(void) {
         case 1:
             switch (D_800F874D & 1) {
             case 0:
-                if (D_80084350.unk239[D_80084350.unk38F] < 200) {
-                    D_80084350.unk239[D_80084350.unk38F]++;
+                if (gSave.unk239[gSave.unk38F] < 200) {
+                    gSave.unk239[gSave.unk38F]++;
                     gDlgText = D_800FFC5C;
-                    if (D_80084350.unk348 > D_8010D34C) {
-                        D_80084350.unk38F = D_8010D323;
+                    if (gSave.unk348 > D_8010D34C) {
+                        gSave.unk38F = D_8010D323;
                     }
                 } else {
                     gDlgText = D_800FF60C;
                 }
                 break;
             case 1:
-                if (D_80084350.unk29D[D_80084350.unk395] >= 200) {
+                if (gSave.unk29D[gSave.unk395] >= 200) {
                     gDlgText = D_800FF60C;
                 } else {
-                    D_80084350.unk29D[D_80084350.unk395]++;
+                    gSave.unk29D[gSave.unk395]++;
                     gDlgText = D_800FFC5C;
-                    if (D_80084350.unk348 > D_8010D34C) {
-                        D_80084350.unk395 = D_8010D323;
+                    if (gSave.unk348 > D_8010D34C) {
+                        gSave.unk395 = D_8010D323;
                     }
                 }
                 break;
@@ -166,17 +166,17 @@ void JunkShop_SendHome(void) {
             func_800D7080(0, D_80100BD0);
     }
 #ifdef VERSION_JP
-    if (gDlgLineDone != 0 && D_80092270 == 0 && D_8010D140 != 0) {
+    if (gDlgLineDone != 0 && D_80092270 == 0 && gDlgTextDone != 0) {
         Dlg_DrawNextIcon();
     }
 #else
     if (gDlgLineDone != 0 && D_80092270 == 0) {
-        if (D_8010D128[6] != 0 || (D_8010D128[7] != 0 && gDlgText == D_800FF60C)) {
+        if (gDlgTextState[6] != 0 || (gDlgTextState[7] != 0 && gDlgText == D_800FF60C)) {
             Dlg_DrawNextIcon();
         }
     }
 #endif
-    if (D_8010D140 != 0 && D_80092270 == 0 && (gPadPressed & SM_PAD_CLOSE)) {
+    if (gDlgTextDone != 0 && D_80092270 == 0 && (gPadPressed & SM_PAD_CLOSE)) {
         Snd_PlaySe(3);
         D_800FCEA4 = 0;
         gJunkShopStep = 0x80000004;

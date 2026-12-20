@@ -5,7 +5,7 @@ typedef struct {
     s16 unk2;
 } D_8008A950_t;
 
-extern D_8008A950_t D_8008A950;
+extern D_8008A950_t gDmModeState;
 extern s32 D_800C286C;
 extern s16 D_800C2748;
 extern s32 D_800C2870;
@@ -19,7 +19,7 @@ extern u16 D_800B1380[][2];
 extern u16 D_800B13A0[][2];
 extern u16 D_800B13B0[][2];
 
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A938(void);
 void func_80018CC4(s32);
 void func_80018E8C(void);
@@ -37,13 +37,13 @@ s32 func_800A7F48(s32 arg0);
 
 /* US 0x800A718C (JOB/DM.X) */
 void func_800A718C(void) {
-    if (D_8008A950.unk2 != 0) {
-        func_80014A68(0x10000, 0x20, 0x60000000, 1);
+    if (gDmModeState.unk2 != 0) {
+        Fade_Start(0x10000, 0x20, 0x60000000, 1);
         D_800C286C = 0;
         D_800C2748 = 0;
         D_800C2870 = 0;
         D_800C2874 = 0;
-        D_8008A950.unk2 = 0;
+        gDmModeState.unk2 = 0;
         func_8001A938();
         func_80018CC4(1);
     }
@@ -63,7 +63,7 @@ void func_800A718C(void) {
     case 2:
         func_800A78F8(0);
         if (func_800A7648(D_800B1314, 0) != 0) {
-            func_80014A68(0x10001, 0x20, 0x60000000, 1);
+            Fade_Start(0x10001, 0x20, 0x60000000, 1);
             D_800C2748++;
         }
         break;
@@ -72,7 +72,7 @@ void func_800A718C(void) {
         if (D_8008A756 == 0) {
             func_800A81D4();
             func_800A7564();
-            func_80014A68(0x10000, 0x20, 0x60000000, 1);
+            Fade_Start(0x10000, 0x20, 0x60000000, 1);
             D_800C2748++;
         }
         break;
@@ -85,7 +85,7 @@ void func_800A718C(void) {
         break;
     case 5:
         if (func_800A7C4C(1) != 0 && func_800A7648(D_800B1364, 0) != 0) {
-            func_80014A68(0x10001, 0x20, 0x60000000, 1);
+            Fade_Start(0x10001, 0x20, 0x60000000, 1);
             D_800C2748++;
         }
         break;
@@ -94,14 +94,14 @@ void func_800A718C(void) {
         if (D_8008A756 == 0) {
             func_800A8240();
             func_800A7564();
-            func_80014A68(0x10000, 0x20, 0x60000000, 1);
+            Fade_Start(0x10000, 0x20, 0x60000000, 1);
             D_800C2748++;
         }
         break;
     case 7:
         func_800A7E44();
         if (D_8008A756 == 0 && func_800A7648(D_800B1380, 0) != 0) {
-            func_80014A68(0x10001, 0x20, 0x60000000, 1);
+            Fade_Start(0x10001, 0x20, 0x60000000, 1);
             D_800C2748++;
         }
         break;
@@ -110,7 +110,7 @@ void func_800A718C(void) {
         if (D_8008A756 == 0) {
             func_800A8274();
             func_800A7564();
-            func_80014A68(0x10000, 0x20, 0x60000000, 1);
+            Fade_Start(0x10000, 0x20, 0x60000000, 1);
             D_800C2748++;
         }
         break;
@@ -123,7 +123,7 @@ void func_800A718C(void) {
         break;
     case 10:
         if (func_800A7F48(1) != 0 && func_800A7648(D_800B13B0, 1) != 0) {
-            func_80014A68(0x10001, 8, 0x50000000, 1);
+            Fade_Start(0x10001, 8, 0x50000000, 1);
             func_8001A840(1, 0, 0x10E, 0x1E);
             D_800C2748++;
         }
@@ -133,7 +133,7 @@ void func_800A718C(void) {
         func_800A7F48(0);
         if (D_8008A756 == 0 && (D_800937C0 != 0 || D_800C286C >= 0xD49)) {
             func_8001A938();
-            *(s32 *)&D_8008A950 = 0x10006;
+            *(s32 *)&gDmModeState = 0x10006;
         }
         break;
     }

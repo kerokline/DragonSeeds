@@ -1,7 +1,7 @@
 #include "common.h"
 
 #ifdef VERSION_JP
-/* JP (JP disc) has another layout of D_80084350 (as in JOB/TM.X JP
+/* JP (JP disc) has another layout of gSave (as in JOB/TM.X JP
    0x800A3B4C): 0xD80 bytes for each element, 0x72 for each entry, and the
    fields after the name 0x10 bytes lower. The fields keep their US names.
    The entry count is a guess. */
@@ -73,16 +73,16 @@ typedef struct {
     s16 unkA;
 } Tbl;
 
-extern D_80084350_t D_80084350[];
+extern D_80084350_t gSave[];
 extern Tbl D_800A97E4[];
 extern Tbl D_800A9CA0[];
 
 /* The entry is indexed again in each access. A pointer local folds 0x320
    into the symbol, and retail does not. */
 #ifdef VERSION_JP
-#define E D_80084350[p].unk320[q]
+#define E gSave[p].unk320[q]
 #else
-#define E D_80084350[arg0].unk320[q]
+#define E gSave[arg0].unk320[q]
 #endif
 
 /* US 0x800A16EC (JOB/VM.X) */

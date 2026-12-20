@@ -46,17 +46,17 @@ extern s32 D_8009E738[];
 extern s32 D_8009E730;
 extern Rect16 D_8009E6AC[];
 #ifdef VERSION_JP
-extern D_80084350_t D_80084350[];
+extern D_80084350_t gSave[];
 #define O1_TEXT_ARG 0x72
 #else
 /* O1 has no symbol for the array base; retail references 0x80084670 (base + 0x320). */
 extern u8 D_80084670[];
-#define D_80084350 ((D_80084350_t *)(D_80084670 - 0x320))
+#define gSave ((D_80084350_t *)(D_80084670 - 0x320))
 #define O1_TEXT_ARG 0x82
 #endif
 extern s16 D_8008A756;
 extern D_80092170_t D_80092170[];
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern u8 D_8009E460[];
 extern s16 D_800972FC;
 extern D_8005AC58_t D_8005AC58[];
@@ -65,7 +65,7 @@ extern D_80092170_t D_80092078[];
 extern D_80092170_t D_80092290[];
 extern s32 D_8009E720;
 extern s8 D_800884C0;
-extern s32 D_8008A960;
+extern s32 gStoryState;
 
 void func_8001AF50(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7,
                    s32 arg8);
@@ -81,9 +81,9 @@ void func_8001AC08(void *arg0, s32 x, s32 y, s32 w, s32 h);
 void func_8001B3FC(void);
 void func_8001B710(void);
 void func_80046C6C(s32 arg0);
-void func_8001AF98(void *arg0, s32 arg1);
+void Mem_Clear(void *arg0, s32 arg1);
 void func_80019130(s32 arg0);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8009E39C(s32 arg0);
 void func_800193DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8009E2D4(void);
@@ -140,13 +140,13 @@ void func_8009D748(void) {
             func_8001AC08((void *)0x80120000, D_8009E6AC[i].x, D_8009E6AC[i].y, D_8009E6AC[i].w, D_8009E6AC[i].h);
             func_80046C6C(0);
         }
-        func_8001AF98(D_80084350[0].unk320, O1_TEXT_ARG);
-        func_8001AF98(D_80084350[1].unk320, O1_TEXT_ARG);
-        D_80084350[0].unk228 = 0xC9;
-        D_80084350[0].unk22C = 1;
-        D_80084350[0].unk230 = 1;
-        D_80084350[0].unk234 = 6;
-        D_80084350[0].unk224 = 0xC8;
+        Mem_Clear(gSave[0].unk320, O1_TEXT_ARG);
+        Mem_Clear(gSave[1].unk320, O1_TEXT_ARG);
+        gSave[0].unk228 = 0xC9;
+        gSave[0].unk22C = 1;
+        gSave[0].unk230 = 1;
+        gSave[0].unk234 = 6;
+        gSave[0].unk224 = 0xC8;
         D_8008A962 = 0;
     }
     switch (D_8009E730) {
@@ -155,7 +155,7 @@ void func_8009D748(void) {
         func_80018BBC(4);
         func_800187F4(1);
         func_8001A7B8(0);
-        func_80014A68(0x10000, 0x20, 0x60000000, 0);
+        Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_8009E730++;
     case 1:
         if (D_8008A756 == 0) {
@@ -171,8 +171,8 @@ void func_8009D748(void) {
     case 3:
         if (D_8009E738[6] > 0) {
 #ifndef VERSION_JP
-            /* JP has no test of D_8005ACA8. */
-            if (D_8005ACA8 == 0)
+            /* JP has no test of gPadPaused. */
+            if (gPadPaused == 0)
 #endif
             {
                 D_8009E738[6] -= 0x10;
@@ -183,7 +183,7 @@ void func_8009D748(void) {
         func_8009E39C(0);
         func_800193DC(D_8009E738[6] - 8, -0x68, D_8009E738[2], 0x38);
 #ifndef VERSION_JP
-        if (D_8005ACA8 == 0)
+        if (gPadPaused == 0)
 #endif
         {
             D_8009E738[4]++;
@@ -209,7 +209,7 @@ void func_8009D748(void) {
         }
         break;
     case 6:
-        func_80014A68(0x10001, 0x20, 0x50000000, 0);
+        Fade_Start(0x10001, 0x20, 0x50000000, 0);
         func_8001A840(1, 0, 0x10E, 0x1E);
         D_8009E730++;
     case 7:
@@ -222,7 +222,7 @@ void func_8009D748(void) {
         }
         break;
     default:
-        D_8008A960 = 0x10006;
+        gStoryState = 0x10006;
         break;
     }
     for (src = 0; src < 2; src++) {

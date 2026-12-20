@@ -30,7 +30,7 @@ extern s32 D_8008A760;
 extern FadePrim D_800884F0;
 extern s32 D_800884E4;
 extern u8 D_800884C0;
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern u16 D_8008A95C;
 extern Unk20 D_8005AC58[];
 extern Unk20 D_8005AC80[];
@@ -60,8 +60,8 @@ void func_80014790(void) {
         }
         if (D_8008A750.unk0 == 0) {
             D_800884C0 = 0;
-#ifndef VERSION_JP /* JP does not test D_8005ACA8. */
-            if (D_8005ACA8 == 0)
+#ifndef VERSION_JP /* JP does not test gPadPaused. */
+            if (gPadPaused == 0)
 #endif
             {
                 D_800884E4 -= f->unk4;
@@ -71,8 +71,8 @@ void func_80014790(void) {
                 D_800884E4 = 0;
             }
         } else {
-#ifndef VERSION_JP /* JP does not test D_8005ACA8. */
-            if (D_8005ACA8 == 0)
+#ifndef VERSION_JP /* JP does not test gPadPaused. */
+            if (gPadPaused == 0)
 #endif
             {
                 D_800884E4 += f->unk4;

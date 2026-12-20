@@ -1,0 +1,676 @@
+# The 3D battle: phases, camera, commands and the screen
+
+Status: **measured** 2026-12-20 on the US disc, from the splat disassembly
+of `JOB/VS.X` (`asm/us/job/vs/`), the matched C in `src/job/vs/` and
+`src/main/`, and the `.data`/`.rodata` symbols, read with a scratch script.
+Lines marked **inferred** follow from the measured facts that they name.
+Lines marked **guess** are not checked. All addresses are US. A VS address
+is valid in `JOB/VS.X` only (all overlays load at `0x8009D718`).
+
+The main loop, the fighter structure and the damage rules are in
+`battle.md` (another lane). This file covers the second half of VS:
+`0x800B7264` to `0x800C46F4`.
+
+## Summary
+
+- The battle is a state machine of 9 phases. The phase number is
+  `D_800F0518`. Bit 31 is set when a phase starts, and the phase clears it
+  after its setup (the same rule as the SM scenes in `names.md`).
+- The battle is turn based. In each turn each player enters two commands.
+  The game then plays the two "rounds" of the turn.
+- A CPU player picks its commands from weighted random tables. In some
+  states it picks them after it reads the commands of the other player.
+- The camera is a `GsRVIEW2` in the exe (`gCamView`). One function sets
+  it each frame from a camera mode (24 modes).
+- The record fields `0x7C` and `0x7E` select the dragon model file: 20
+  species values and 11 forms.
+
+## The phase table
+
+`func_800B9644` (matched) runs once each frame. It calls
+`D_800C793C[D_800F0518]`, then the draw functions when bit `0x10000` of
+`D_800EDC00` is set (`src/job/vs/800B9644.c`).
+
+`D_800C793C` (`.data`, 9 function addresses):
+
+| Phase | Function | Matched | What it does |
+|---|---|---|---|
+| 0 | `func_800B98B4` | no | Loads the files of the battle (see "Phase 0") |
+| 1 | `func_800BEA9C` | yes | Sets up the battle: music, the two fighters from the save records, flags, the clock |
+| 2 | `func_800B9F70` | no | The intro camera and the start banner (see "Phase 2") |
+| 3 | `func_800BA3B4` | no | Command entry for both players, and the CPU (see "Phase 3") |
+| 4 | `func_800BB5A0` | yes | Starts the two commands of the round through `D_800C8D28` |
+| 5 | `func_800BC248` | no | Plays the round: hits, HP, KO and time out (see "Phase 5") |
+| 6 | `func_800BD118` | yes | The end of the battle. Runs sub-steps from `D_800C8E4C[D_8008D664]` |
+| 7 | `func_800BE954` | yes | The pause menu. It opens the exe menu `0x8001BF7C` |
+| 8 | `func_800C46F4` | yes | Calls `func_80015810` four times. `func_800B9644` sets this phase while `gPadPaused` is not 0, so it is the phase of the controller-disconnect pause ([`battle.md`](battle.md), [`modes.md`](modes.md)) |
+
+Measured transitions: 0 to 1 (`0x800B9F5C`), 1 to 2 (`800BEA9C.c`), 2 to
+3 (`0x800BA298`), 3 to 4 (`0x800BADC4`), 3 to 7 when START is pressed
+(`0x800BA930`), 5 to 3 or 4 (`0x800BC9D0`, `0x800BCA00`), 5 to 6
+(`0x800BC6CC`, `0x800BC71C`, `0x800BCA1C`), 7 to 3, 6 or 8 (`800BE954.c`).
+
+`D_800EDC00` is a word of flags. The bits that this pass read:
+
+| Bit | Meaning | Evidence |
+|---|---|---|
+| `0x1`, `0x2` | Animation of fighter 0, 1 runs | `func_800C1464` steps the frame of fighter `i` when `D_800C9190[i]` is set |
+| `0x8`, `0x10`, `0x2000` | HUD detail levels | `func_800BEA9C` sets them from option byte `D_80088690[2]`. `func_800C1594` tests `0x8` |
+| `0x20`, `0x40` | Player 1, player 2 uses the pad | `func_800BEA9C` sets them from bits 0 and 4 of `D_80088690[0]`. `func_800BA3B4` reads the pad only with the bit, and runs the CPU only without it |
+| `0x80` | HUD on | Set at the end of the intro (`0x800BA29C`). `func_800C1594` draws nothing without it |
+| `0x200`, `0x400` | Fighter 0, 1 is in a knock-back | `D_800C7968`, cleared in `func_800BCB40` |
+| `0x4000` | Player 1 wins | Set when player 2 has no HP (`0x800BC744`), or when player 1 has more HP at time out (`0x800BCA54`) |
+| `0x8000` | Draw | Set when both have no HP (`0x800BC738`) or the same HP at time out (`0x800BCA48`) |
+| `0x10000` | Draw the battle | Cleared in phase 0 (`0x800B9F60`), set in phase 2 (`0x800B9FBC`) |
+| `0x20000` | Help panel off | Set after two turns (`0x800BADE8`) |
+| `0x2000000` | Draw the arena | Cleared when the screen is dark (`func_800C3E58` mode 0). `func_800B9644` calls `func_800C276C` only with it |
+
+## Phase 0: loading
+
+`func_800B98B4` runs one time. Its steps, in order (all read):
+
+1. `Fade_Start(0x10001, 0x7F, 0x60000000, 0)`: a fast fade to black.
+   `Fade_Start` writes the fade block `D_8008A750` that
+   `func_80014790` steps (matched C, "step the screen fade"). A low half
+   of 1 fades to black, 0 fades in. Bit 16 starts it.
+2. Stops sound channels 1 to 3 (`func_80018BBC(7)`). Loads sound bank 2
+   into channel 1. Loads one bank for each fighter into channels 2 and 3:
+   `D_800C7988[species * 11 + form]`, with species less 10 when it is 10
+   or more.
+3. `CD\EC.DAT` and `CD\EF\EF.DAT`: each file is a count, then offsets.
+   Each entry is LZSS data (`func_80016AE0`) to `0x80160000`, then a TIM
+   that `func_8001A098` puts in VRAM.
+4. The arena: `D_800C7EB0[byte 0x80084346]` names one of `CD\BG\BG1.DAT`
+   to `BG4.DAT`. The arena number is also kept in `D_800FB9E0`.
+5. The dragon of each player: `D_800C7B40[species * 11 + form]`. Entry 1
+   goes to `0x80110000` (player 1) or `0x80158DA0` (player 2). Entry 2
+   goes to `D_800C7960[p]` (`0x8011EFA0`, `0x80167D40`): the model and
+   animation block that `func_800C4680` reads. Entry 3 goes to
+   `0x801A2000`, for player 1 only. The other entries are TIMs, in VRAM
+   page `p`.
+6. `CD\WP.DAT`, entry `record[0x6F] / 2`: two blocks to `D_800C7970`.
+7. `CD\RF.DAT`, entry `record[0x75] / 2`: one block to `D_800C7980[p]`,
+   then TIMs.
+8. `CD\EF\EFFE.TMD` to `0x801B0000`.
+9. Phase 1 starts.
+
+The record is `0x80084350 + p * 0x1000 + 0x320 + slot * 0x82`. The slot
+of player `p` is the halfword `0x80084348 + 2 * p`. So player 2 uses the
+second save block.
+
+### The model file table
+
+`D_800C7B40` has 20 rows of 11 file names. Row `s` uses folder `DA` to
+`DJ` for `s % 10`. The 11 columns are the forms. The first two columns
+name the same file (`JA`). Then come `JB`, `FA`, `FB`, `PA1`, `PA2`,
+`PB1`, `PB2`, `M` and `S`. Rows 10 to 19 have other files from form 3:
+`MFA` in place of `FA`, and so on.
+
+**inferred**: record `0x7C` is a species value from 0 to 19, and record
+`0x7E` is the form number of the form tree in `breeding.md` (0 to 10).
+`func_800BEA9C` copies them to `D_800EE5B8[p].unk38` (less 10 when 10 or
+more) and `.unk3C`. The file names follow the tree: one file for stage 0
+and the `a = 0` form of stage 1, then two of stage 2 (`F`), four of stage
+3 (`P`, from `a` and `b`), and forms 9 (`M`) and 10 (`S`).
+
+**inferred**: `0x6F` is the weapon and `0x75` is the reflector. The
+files are `WP.DAT` and `RF.DAT`, and the SM storage scenes list 100
+weapons and 78 reflectors (`names.md`). This agrees with the guess in
+`breeding.md` ("Growth rates", the two tables of 12-byte rows).
+
+## Phase 1 and the fighter values
+
+`func_800BEA9C` (matched) copies these record fields into
+`D_800EE5B8[p]` (64 bytes for each player). Names in the right column
+are from `breeding.md`.
+
+| `D_800EE5B8` field | Record | Meaning |
+|---|---|---|
+| `unk0` | `0x02` | Type: 0 Fire, 1 Aqua, 2 Storm |
+| `unk4` | `0x60` | ATTACKS. Phase 3 and `func_800C3608` subtract 1 for each special attack |
+| `unk8` | `0x46 / 7` | From SPECIAL |
+| `unkC` | `0x3A` | Max HP |
+| `unk1C` | `0x62 / 5` | From the derived value `0x62` |
+| `unk24` | `0x64` | The derived value `0x64` |
+| `unk28` | `0x72` | not known |
+| `unk2C` | `0x78` | **inferred**: reflector charges (see "Command 4") |
+| `unk30` | `100 - 0x76` | not known |
+| `unk38` | `0x7C` | Species, 0 to 9 |
+| `unk3C` | `0x7E` | Form, 0 to 10 |
+
+`D_800EEDF8[p]` (36 bytes) holds the values that change: `unk0` is the
+HP (starts at max HP), `unk8` starts at `unk2C`, and `unk20` keeps the HP
+at the start of a round (`0x800BC30C`).
+
+`func_800B82C0(0x801A2000)` (called through `func_800B9308` and
+`func_800BF9E8`) sets up the effects. It sorts each form into a group
+(`D_800ECF30[p]`): forms 0 to 2 are 0, 3 and 4 are 1, 5 to 8 are 2, form
+10 is 3, form 9 is 4 (`0x800B8310`-`0x800B83C8`). It keeps the type in
+`D_800EC0F8[p]`. Then it gives out primitive memory from `0x800CB870`
+upward (pointer `D_800C9334`) to the effect set-up functions
+`0x800AC03C`-`0x800B05DC`. **inferred**: each set-up function builds the
+primitives of one effect.
+
+## Phase 2: the intro
+
+`func_800B9F70`. Read in full.
+
+On entry it starts a fade-in (`Fade_Start(0x10000, 0x20, ...)`), sets
+bit `0x10000` (draw the battle), and puts the camera above the arena. A
+switch on the sub-step `D_8008D664` (`D_8008D610[21]`, 5 cases,
+`jtbl_8009E310`) then runs. `D_8008D610[20]` counts the frames of a step.
+
+| Sub-step | Frames | What it does |
+|---|---|---|
+| 0 | 64 | The camera comes down. View and reference height move by a speed (`[23]`) in 1/64 units (`[24]`). Camera mode 11 |
+| 1 | 64 | The camera moves along x and z each frame, then stops at a fixed place looking at the middle height of the two fighters |
+| 2 | 60 | Camera mode 0. Draws a banner sprite from texture 3. Frames 0 to 29 use rectangle row 0 of `D_8009E2F4`, frames 30 to 59 use row 1. Then phase 3 starts and the HUD comes on (`0x80`) |
+| 3 | 46 | Only when the mode `D_80084342` is 2: the camera looks at fighter 1 |
+| 4 | 16 | Then at fighter 2, then sub-step 1 |
+
+`D_800EDBB8[p]` (20 bytes) is the animation of fighter `p`: `unk0` the
+animation, `unk4` the frame, `unk8` the length, `unk10` a height that
+`func_800C4680` reads from the model block. The intro uses `unk10` as the
+height of each fighter.
+
+**guess**: the two banner pictures are a "ready" and a "fight" sign.
+Check: look at texture 3 in VRAM in an emulator.
+
+## Phase 3: command entry
+
+`func_800BA3B4`. Read in full.
+
+`D_800EDB90[p]` holds two command slots for each player. A slot is -1
+when it is empty. On entry the function empties all four slots, sets a
+CPU delay of 30 frames (`D_8008D610[26]`), and sets the turn time
+(`D_8008D610[1]`) to `D_8009E3AC[D_800EE0F0] * 30` frames. The four
+entries of `D_8009E3AC` are 10, 20, 30 and -1 (no limit). **inferred**:
+the HUD divides this time by 30 to show seconds (`0x800C19EC`), so the
+game counts 30 frames each second here.
+
+A human player:
+
+1. The pad word `gPadPressed` has player 1 in bits 0-15 and player 2 in
+   bits 16-31 (`0x800BA62C`).
+2. The button layout is a row of 8 words in `D_800C7EC0`. The row is the
+   option byte `0x80088694 + p`. Words 0 to 6 are the 7 command buttons.
+   Word 7 is the cancel button.
+3. A command button puts `D_800C7F40[i]` in the first empty slot and
+   plays sound 1. Cancel empties the last slot and plays sound 4. These
+   are the confirm and cancel sounds of the SM menus (`names.md`,
+   `Snd_PlaySe`).
+4. The 7 buttons give the commands 1, 2, 3, 4, 5, 6 and 6.
+
+START on either pad (`D_800F0570 & 0x08000800`) starts phase 7, the pause
+menu. `D_8008D610[19]` is 3 for player 1, 4 for player 2.
+
+When the turn time reaches 0, each empty slot gets command 6
+(`0x800BA98C`).
+
+When both players have two commands, the function copies them to
+`D_800EDB68[p][0..1]`, adds 1 to the turn count `D_800EEDF0`, and starts
+phase 4. In mode 1 it also writes a row of 12 bytes to a ring of 100 rows
+at `D_800EDC08` (index `D_800EE0CC`): the clock, both HP values, the two
+commands of player 1, the range and the ATTACKS of both players.
+**guess**: a log for a debug or replay feature. No reader was found in
+this pass.
+
+In mode 0, for the first two turns, the function draws a help panel with
+an animated cursor (`D_8009E39C`, `D_8009E33C`). **inferred**: it shows
+the buttons. Check: play the first battle of a new game.
+
+### The commands
+
+From this pass only (the damage rules are in `battle.md`):
+
+| Command | Evidence | Meaning |
+|---|---|---|
+| 1 | `func_800BB788`: subtracts 1 from the range `D_8008D610[2]`, or becomes 6 at range 0 | Move forward |
+| 2 | `func_800BB850`: adds 1 to the range, or becomes 6 at range 2 | Move back |
+| 3 | starts sequence 0 (`func_800C32E8`) at frame 19 of the round | **inferred**: weapon attack. The sound depends on `record[0x6F] / 2` (below 13, below 26, other) |
+| 4 | starts sequence 1 (`func_800C3608`) at frame 1 | Special attack (see "Command 4") |
+| 5 | changes command 4 of the other player | **inferred**: reflect |
+| 6 | used for "no command" | Wait |
+
+The range `D_8008D610[2]` is 0, 1 or 2. Phase 1 sets it to 1.
+
+### The CPU
+
+The CPU runs for each player without the pad flag, after the 30-frame
+delay. The loop starts with player 2 when player 1 has less HP (raw HP,
+`0x800BA750`).
+
+1. It computes the HP percentage of the player: `HP * 100 / max HP`.
+2. It sets a mood `D_800EEE48[p]` of 0, 1 or 2 from both HP percentages
+   and the thresholds `D_800C7F64`, `D_800C7F6C`, `D_800C7F74`. The
+   threshold row is `D_800EE0C0[0]`, from the opponent table `D_800C908C`
+   (`func_800BEA9C`). In mode 0 the rule is different: when the HP
+   percentage is below 80 or the clock is below 1800, the mood of player
+   1 becomes 0 and the mood of player 2 becomes 1 (`0x800BA7E8`).
+3. It calls `func_800BAF20(p, slot, mood)`.
+
+`func_800BAF20` picks commands (read in full):
+
+1. When the other player has no second command yet, it waits, except in
+   1 frame of 32 (`rand() & 0x1F`).
+2. It takes `r = rand() & 0x3FF` and walks a row of 6 weights until the
+   sum is more than `r`. The row is in `D_800C7F7C`: by a personality
+   (`D_800EE0C0[p + 1]`, a random 0 to 4 from phase 1), by who has
+   ATTACKS left (4 cases), and by the range that it expects (0 to 2).
+   The weights are 16-bit, and the command is `D_800C7F40[i]`.
+3. A forward command lowers the expected range by 1 and a back command
+   raises it by 1 (`D_8008D610[15]`, one halfword for each player).
+4. It removes some pairs: forward then back, back then forward, back then
+   command 3, and command 3 then forward. The second slot is emptied, so
+   it is picked again.
+5. Against a human, in mood 0, when the human has the more HP
+   (`D_800C8D20`) and `rand() & 0xFF` is below `D_800C8D18`, the mood
+   becomes 1.
+6. In mood 1, 2 or 3, after the other player has entered both commands,
+   it picks both slots again from `D_800C82DC`. That table has one row
+   of 6 weights for each mood, ATTACKS case, expected range and **command
+   of the other player in the same slot**. In mode 0 the mood is 3 when
+   the clock is below 900.
+
+So the CPU reads the commands of the other player before it picks, in
+moods 1 to 3. **inferred**: this makes a harder opponent when it is
+behind or late in the fight.
+
+## Phase 5: the round
+
+`func_800BC248`. Read in part.
+
+- On entry it sets bits `0x1` and `0x2`, selects the camera with
+  `func_800C1184(0)`, and keeps each HP in `D_800EEDF8[p].unk20`. It
+  also sets `D_8008D660` to the lower of `D_800C8D5C[command]` for the
+  two commands of the round.
+- In mode 0 it draws the two commands of the round as icons.
+- At the frame `D_800C8D78[command of the other player]` of the round,
+  a pending damage `D_800EDB38[p]` is subtracted from the HP of `p`.
+- When the HP of player 1 is 0 or less: the HP becomes 0, phase 6 starts,
+  and the exe byte `D_8008A9B8` is set to 1. For player 2 the byte is
+  `D_8008A9BC`. Then bit `0x4000` or `0x8000` is set (see the flag
+  table).
+- At the frame `D_800C8DB0[command]` it starts the sequence of the
+  command (`D_800C8DF4`, see "Sequences").
+- When the clock `D_8008D610[0]` is 0 or less at the end of a round,
+  phase 6 starts. The player with the more HP wins. The clock starts at
+  3600 (`func_800BEA9C`). Where it goes down is not read.
+- After the first round, phase 4 runs the second round. After the second
+  round, phase 3 starts again.
+
+## Sequences and command 4
+
+`func_800C3218` (matched) runs a sequence for each player each frame.
+`D_800EDB7C[p]` is the sequence number. Bit 15 is set when it starts, and
+-1 means none. `D_800EC0FC[p]` counts its frames. `D_800EDBFC` is the
+player, and the sequence functions read it as a global.
+
+`D_800C91A0`: 0 `func_800C32E8` (command 3), 1 `func_800C3608` (command
+4), 2 `func_800C3D28`, 3 `func_800C3DC0`. All four matched except
+`func_800C3608`.
+
+`D_800EC0C8` is 6 rows of 2 halfwords. A row is an effect that is active
+for player `p`. Rows 0 to 2 are the three types. Row 3 is the effect of
+sequence 0, rows 4 and 5 are those of sequences 2 and 3.
+
+`func_800C3608`, the special attack. Read in full. `t` is the type of
+player `p`. `o` is the other player.
+
+| Frame | What happens |
+|---|---|
+| 0 | Effect row `t` gets value 1. When `o` uses command 5: value 2 when `o` has charges (`unk2C > 0`), else 4. When `p` has no ATTACKS left: value 3. Sound `D_800C91E8[p]` |
+| 13 | Screen flash mode 0, step 16 |
+| 17 | Camera select 1 |
+| 35 | When ATTACKS > 0, subtracts 1 and plays sound `D_800C91E8[(p + 1) * 3 + t]`. Flash mode 3. Camera select 5 |
+| 47 | When `o` is not in a knock-back: flash mode 3, camera select 3, 4 and 2. When `o` uses command 5: `D_800EDBA8[o] = 2`, one charge of `o` less (and flag `0x40000`), sound `D_800C91E8[15 + p]`. Else sound `D_800C91E8[(p + 3) * 3 + t]` |
+| 57 | When `o` does not use command 5: flash mode 1, step 24, from level 255 |
+| 63 | Camera select 5. When flag `0x40000` is set: clears it, sound `D_800C91E8[(p + 1) * 3 + t]` |
+| 73 | When `o` uses command 5 and `p` uses command 4: flash mode 3 and a sound |
+| 81 | When `o` uses command 5: flash mode 1 |
+| end | When effect row `t` is 0 again: camera select 5, sequence -1, and a flash mode 1 when needed |
+
+**inferred**: with value 2 the attack comes back from a reflector, and
+frames 63 to 81 play the return. Value 3 is an attack with no ATTACKS
+left. Check: use a special attack against a reflect in an emulator.
+
+## Sound requests
+
+`D_800EF890[p]` is one sound for each player and frame. `func_800B9644`
+sets both to -1 at the start of each frame. `func_800BFDC8` (matched)
+plays each one that is not -1 with `Snd_PlaySe`. When the two players
+request the same sound pair of a fixed offset (`a - 0x1C == b - 0x30`),
+it plays only the first. This happens below `0x2D`, or when both dragons
+are the same species and sound class (`D_800C9108[form]`).
+
+## The camera
+
+`gCamView` (exe) is a `GsRVIEW2` (matched exe C, `800139F8.c`):
+`vpx, vpy, vpz` at 0-8, `vrx, vry, vrz` at `0xC`-`0x14`. The y axis points
+down, so a height is a negative y.
+
+`D_80091DF8` is an array of `GsCOORDINATE2` (0x50 bytes). Entry 2 is the
+arena, entries 0 and 1 are the fighters (children of 2), and entries 4
+and 5 are children of 0 and 1 (`func_80019F28`, exe). The fighters stand
+on the z axis. The middle between them is
+`((z0 + z4) + (z1 - z5)) / 2`.
+
+`func_800C0508` sets the camera each frame. Read in full.
+
+1. For each fighter whose animation is 1, 2, 7, 8 or 10, the z of its
+   child coordinate (4 or 5) is the drop of the root height in the
+   current animation frame: `-(rest height - frame height)`, from the
+   model block (`+0x90` animation offsets, 12-byte frames, height at
+   `+0xA`). For animations 7 and 10 a rise is not used.
+2. A switch on the low half of the camera mode `D_800EF0E8` (24 cases,
+   `jtbl_8009E468`). Bit 31 of the mode means "already set up".
+
+| Mode | View |
+|---|---|
+| 0 | Both fighters. Reference at the middle, at the middle height less `0x104`. The orbit distance grows with the gap between them |
+| 1 to 4 | Fighter `!(mode & 1)`. Pitch, yaw and height from `D_800C9120`, `D_800C9134`, `D_800C9148`. Distance 3500 |
+| 5, 6, and 24 or more | Keeps the angle when the arena turns: the yaw (`D_8008D610[5]`) follows `D_80092028[2].vy` |
+| 7, 17 | As mode 0, with a fixed height (`-0x2B2`, `-0x104`) |
+| 8, 9 | One time: fighter `mode & 1`, at the height of `D_8008C8A0[f]`. Distance 3500 |
+| 10 | Turns around the arena: the view is at the center, 2000 high. The reference goes around a circle of radius 3000, 8 units each frame |
+| 11 | No change. Another function sets the view (the intro uses this) |
+| 12 | No change |
+| 13, 14 | One time: a view from the child coordinate `mode - 9`, toward the coordinate in `D_800C915C` |
+| 15, 16 | Distance 3500, then the orbit |
+| 18, 19 | Fighter `mode & 1`. The height follows the animation (`+0x80` table of the model block) |
+| 20, 21 | Fighter `mode & 1` |
+| 22, 23 | As 20, 21. The camera goes down while the animation frame is 35 to 60 |
+
+The orbit (`func_800C0D84`, matched): `D_800EDBE0` holds a rotation and
+an offset. The view is the reference plus the offset turned by the
+rotation. `func_800C4580` (matched) stores the yaw of the view in
+`D_8008D624` and copies the view to `D_800FBA10`.
+
+`func_800C1184(n)` (matched) selects the mode from the two commands of
+the round. For example, `n = 0` gives mode 1 or 2 when both players use
+command 4, and `n = 5` gives mode 0.
+
+## Screen flash and dim
+
+`func_800C3E58` (matched) draws a full-screen box with the level
+`D_800EDB5C` each frame (`func_8001AF50`). `D_800EDB1C` is the mode and
+`D_800EDB18` the step.
+
+| Mode | Blend | What it does |
+|---|---|---|
+| 0 | Subtract | The screen goes dark. At full dark it clears `0x2000000`, so the arena is not drawn |
+| 1 | Subtract | The screen comes back. It sets `0x2000000` |
+| 2, 3 | Add | A white flash: up to 255, then down to 0 |
+
+The blend is from the attribute word: `0x60000000` and `0x50000000` set
+the semi-transparency bit and rate 2 or rate 1. Rate 2 is "subtract" and
+rate 1 is "add" in the PsyQ libgs attribute (**inferred** from the SDK
+layout).
+
+## The arena
+
+`func_800C276C` draws the arena when bit `0x2000000` is set. Read in
+part.
+
+1. A floor of quads. It projects each corner with `func_80034744` and
+   drops quads that are above the horizon line `D_8008D62C`.
+   `func_800C0264` (matched) computes that line from the camera.
+2. Strips of a panorama (`func_800C4318`, matched): 4 quads of 256 pixels
+   for each strip, with an x offset that follows the camera. The arena
+   number `D_800FB9E0` selects extra strips for some arenas.
+3. Two more quads with heights from `D_800C9198`.
+
+**inferred**: the strips are the far background (sky and hills).
+
+## The HUD
+
+`func_800C1594` draws the HUD when bit `0x80` is set. Read in part. It
+uses texture slots 0 to 6 and draws numbers with `func_800C250C`
+(matched: one sprite for each digit, font rows `D_8009E4F8`).
+
+- In phases 3 and 7 it draws the four command slots. An empty slot is
+  dimmer.
+- The turn time, in seconds. When fewer than 16 seconds are left, it
+  blinks, faster as the time goes down: every 10 frames, every 5, then
+  every 2 or every frame.
+- The damage values `D_800EDB38` and `D_800EDB3C` when bits `0x800` and
+  `0x1000` are set (`D_800C8DCC`).
+- More with the detail bits `0x8` and `0x10`.
+
+## Effect 27
+
+`func_800B7264(p)` is called from `func_8009FCE0` when the halfword
+`D_800ED6A0[27][p]` is not 0 (`0x800ABE0C`). Read in part.
+
+- When the value is more than 0, it resets the frame `D_800C9328[p]` and
+  sets the value to -1. So a positive value starts the effect.
+- It puts the coordinate of `D_800EEE50[p]` (320-byte rows) at the
+  point `D_8008C8A0[p]` of the fighter, and gets the screen matrix.
+- It builds rings of 4 points with `rsin`/`rcos`, projects them with the
+  GTE (`RTPT` and an average Z), and sorts quads.
+
+`func_800B6B44` (matched) is the effect beside it. It runs when
+`D_800C474C[p]` is not 0. `func_800BFFF4` sets that to type + 1 for a
+fighter of form 10 in an idle animation. **inferred**: an aura of the
+type around a form-10 dragon.
+
+## How the result goes back
+
+Read from the matched C of the phase 6 sub-steps (`800BD314.c`,
+`800BD9CC.c`, `800BDCD0.c`, `800BE254.c`) and from `func_800BC248`.
+
+| Exe address | Written | Value |
+|---|---|---|
+| `0x8008A9B8`, `0x8008A9BC` | phase 5 | 1 when player 1, player 2 has no HP |
+| `0x8008A998 + 0x18`, `+0x1C` | phase 6 | A result code (1 or 2) |
+| `0x8008A998 + 0x28`, `+0x2C`, `+0x30` | phase 6, `0x800BD314` | Three counters of player 1: words 6, 3 and 4 of `D_800EEDF8` |
+| `0x8008A998 + 0x34`, `+0x38` | phase 6, `0x800BDCD0` | The HP of both players |
+| `0x80084344` | phase 6 | -1: the battle is over |
+| `0x8008A9B0` | `0x800BD9CC` | 0 |
+
+`breeding.md` says that `Training_Run` (SM) gives the words at
+`0x8008A998 + 0x28`-`0x30` to `Dragon_ApplyGrowth` as the gains of SPEED,
+MUSCLE and SPECIAL. **inferred**: these gains come from counters of a VS
+battle. What each counter counts is not read.
+
+## Proposed names
+
+Evidence for each is in the sections above. All VS names are valid in
+`JOB/VS.X` only.
+
+| Address | Name |
+|---|---|
+| `0x800C793C` | `gVsPhaseFuncs` |
+| `0x800F0518` | `gVsPhase` |
+| `0x800EDC00` | `gVsFlags` |
+| `0x800B9644` | `Vs_Frame` |
+| `0x800B98B4` | `VsPhase_Load` |
+| `0x800B9F70` | `VsPhase_Intro` |
+| `0x800BA3B4` | `VsPhase_Command` |
+| `0x800BC248` | `VsPhase_Round` |
+| `0x800BE954` | `VsPhase_Pause` |
+| `0x800BAF20` | `VsAi_PickCommands` |
+| `0x800C0508` | `VsCam_Update` |
+| `0x800C0D84` | `VsCam_ApplyOrbit` |
+| `0x800C1184` | `VsCam_SelectMode` |
+| `0x800EF0E8` | `gVsCamMode` |
+| `0x800C4680` | `VsAnim_Set` |
+| `0x800C1464` | `VsAnim_Step` |
+| `0x800BFDC8` | `VsSnd_PlayRequests` |
+| `0x800EF890` | `gVsSeRequest` |
+| `0x800C3E58` | `VsScreen_Flash` |
+| `0x800C3218` | `VsSeq_Run` |
+| `0x800C91A0` | `gVsSeqFuncs` |
+| `0x800EDB7C` | `gVsSeq` |
+| `0x800C3608` | `VsSeq_Special` |
+| `0x800C1594` | `VsHud_Draw` |
+| `0x800C250C` | `VsHud_DrawNumber` |
+| `0x800C276C` | `VsArena_Draw` |
+| `0x8008A790` (exe) | `gCamView` |
+| `0x80014A68` (exe) | `Fade_Start` |
+
+## Not done
+
+- `func_800BC248`: the damage scale (`0x800BC62C`-`0x800BC6A0`) and the
+  icons of mode 0 are not read in detail.
+- `func_800C1594`: the gauges at the top (`0x800C164C`-`0x800C18B8`) and
+  the parts under bits `0x8`, `0x10` are not read.
+- `func_800C276C`: which arenas get the extra strips, and the floor grid
+  size.
+- `func_800B7264`: what effect 27 is. Find the writer of
+  `D_800ED6A0[27]`.
+- `func_800B82C0`: the set-up for each type was not read (code after
+  `0x800B83E4`).
+- The battle mode `D_80084342` (0 to 3) is not named. Mode 3 has no pad
+  input (`800B9644.c`). The other lane may name it.
+- Phase 8 (`func_800C46F4`) and `func_80015810` are not known.
+- Where the clock `D_8008D610[0]` goes down.
+- The JP disc was not read.
+
+## For a matching try
+
+All are US. Counts are from the splat function size divided by 4.
+
+### `func_800B9F70` (phase 2)
+
+- 273 instructions. Frame `0x20`. Saves `ra`, `s0`-`s2`.
+- The load of `D_800F0518` and the sign test come before `addiu sp`:
+  the compiler moved them up. Write `if (D_800F0518 < 0)` first.
+- `switch` on `D_8008D664` read as `lhu`: declare it as its own
+  `extern u16 D_8008D664`, as `800BCDE0.c` does. 5 cases,
+  `jtbl_8009E310` (`.rodata`, `0x8009E310`), default goes to the end.
+- Callees: `Fade_Start`, `func_8001E1E8(3, &D_80092170[0], 0, 0)`,
+  `func_80035E30(&D_80092170[0], &D_8005AC58[D_800972FC], 2)`.
+- Globals: `s32 D_8008D610[]` (indexes 20, 21, 23, 24), `GsRVIEW2
+  gCamView`, `Struct_800EDBB8 D_800EDBB8[2]` (20 bytes, `.unk10` used),
+  `D_800EDBC8`/`D_800EDBDC` are the two `.unk10` read as their own
+  symbols, `s32 D_800EF0E8`, `s16 D_80084342`, a 12-byte row type for
+  `D_8009E2F4` (`s16 x, y, w, h; u8 u, pad, v, pad`).
+- The banner code is the same shape as the mode-0 icons of
+  `func_800BA3B4` and the result sprite in `800BDCD0.c` (`u += row.u`).
+- Look-alikes: `func_800BCB40`, `func_800BCDE0`, `func_800BD118`.
+
+### `func_800C3608` (sequence 1)
+
+- 456 instructions. Frame `0x20`. Saves `ra`, `s0`, `s1`.
+- No jump table. Ten `if (D_800EC0FC[D_800EDBFC] == N)` blocks, in frame
+  order 13, 17, 35, 47, 57, 63, 73, 81, then the end test.
+- Callee: `func_800C1184` (7 calls).
+- Globals: `s16 D_800EDB7C[2]`, `s16 D_800EC0FC[2]`, `s32 D_800EDBFC`,
+  `s16 D_800EC0C8[6][2]`, `s16 D_800EB870[2]`, `s32 D_800EDB68[2][2]`,
+  `s32 D_800EDB78`, `Struct_800EE5B8 D_800EE5B8[2]` (64 bytes: `unk0`,
+  `unk4`, `unk2C`), `s32 D_800EF890[2]`, `s32 D_800C91E8[]`, `s32
+  D_800EDB1C`, `D_800EDB18`, `D_800EDB5C`, `D_800EDC00`, `s32
+  D_800C7968[2]`, `Pair D_800EDBA8[2]`.
+- The code reloads `D_800EDBFC` for each block. Index the globals with
+  `D_800EDBFC` each time, as `800C32E8.c` does. Do not keep it in a
+  local.
+- Look-alike: `func_800C32E8` (same table, same entry test). Start from
+  its C.
+
+### `func_800B98B4` (phase 0)
+
+- 431 instructions. Frame `0x38`. Saves `ra`, `s0`-`s7`.
+- No jump table. Five loops of the same shape: load a file to
+  `0x801B1000`, read the count word, LZSS each entry, upload a TIM. Some
+  loops count down with `bgtz`, two test `count < 4` or `< 2` at the
+  bottom. Write a `do { } while` or a `for` per loop to match.
+- Callees: `Fade_Start`, `func_80018BBC`, `func_800189FC` (3),
+  `func_800168F4` (8), `func_80016AE0` (14), `func_8001A098` (6).
+- Globals: `gBattleSetup` as `s16[]` (indexes 1, 3, 4, 5), the record base
+  `gSave` (offsets `0x39C`, `0x39E`, `0x38F`, `0x395` and `+0x1000`
+  for player 2), `s32 *D_800C7988[]`, `char *D_800C7B40[]`, `char
+  *D_800C7EB0[]`, `s32 D_800C7970[4]`, `s32 D_800C7980[2]`, `s32
+  D_800FB9E0`, and `D_801B1000`, `D_801B1004`, `D_801B1008` (the file
+  header words, used as symbols).
+- The record offsets are written as a multiply by `0x82` (`(i << 6) + i`,
+  then `<< 1`): use `slot * 0x82`.
+- Look-alike: `Town_Load` (`src/job/sm/8009FEB8.c`), which loads a file
+  and its pictures the same way.
+
+### `func_800C0508` (camera)
+
+- 543 instructions. Frame `0x78`. Saves `ra`, `s0`-`s7`. Two `MATRIX`
+  locals at `sp+0x10` and `sp+0x30`.
+- `jtbl_8009E468` (`.rodata`, `0x8009E468`), 24 entries. The switch reads
+  `D_800EF0E8` with `lhu`: declare a `u16` view of it. Entries 5, 6 and
+  the default share one body. 12 is an empty case.
+- The first loop walks `D_800EDBB8` with a pointer and stops at
+  `D_800EDBB8 + 0x28`. It steps `D_800C7960` with a second pointer.
+- Callees: `func_800340D0` (`rsin`), `func_800341A0` (`rcos`),
+  `func_800385E0` (4), `func_800C0D84` (4), `func_800C4580`.
+- Globals: `GsRVIEW2 gCamView` and the field symbols `D_8008A79C`,
+  `D_8008A7A0`, `D_8008A7A4` (splat split them: use the struct where the
+  asm uses `%lo(gCamView)` and the field symbol where it does not),
+  `GsCOORDINATE2 D_80091DF8[]` and `D_80091F38` (entry 4), `s16
+  D_8009203A`, `Struct_800EDBE0 D_800EDBE0` and `D_800EDBEC`, `s32
+  D_800EDB88`, `s32 D_800EEE4C`, `SVECTOR D_8008C8A0[]`, and four `s32`
+  tables `D_800C9120`, `D_800C9134`, `D_800C9148`, `D_800C915C`,
+  `D_800C9164`.
+- Look-alikes: `func_800C0D84`, `func_800C1184`, `func_800C0264`.
+
+### `func_800BA3B4` (phase 3)
+
+- 731 instructions. Frame `0x40`. Saves `ra`, `fp`, `s0`-`s7`. Two
+  locals at `sp+0x10` and `sp+0x14`: the next slot of each player.
+- No jump table. Callees: `func_8001E1E8` (4), `func_80035E30` (6),
+  `func_800BAF20`.
+- The CPU loop starts with `s0 = HP0 < HP1` and ends with `s0 ^= 1`.
+- Globals: `Pair D_800EDB90[2]`, `D_800EEDF8` (36-byte rows), `D_800EE5B8`
+  (64-byte rows), `s16 D_800EEE48[2]`, `s16 D_800EE0C0[3]`, `u8
+  D_800C7F64[]`, `D_800C7F6C[]`, `D_800C7F74[]`, `s32 D_800C7EC0[][8]`,
+  `s32 D_800C7F40[7]`, `s32 D_800C7F5C[2]`, the option bytes `D_80088690`,
+  `D_80088694`, `D_80088695`, and a 12-byte log row at `D_800EDC08`.
+- Look-alike: `func_800BB5A0` for the phase entry.
+
+### `func_800BAF20` (CPU)
+
+- 416 instructions. Frame `0x38`. Saves `ra`, `fp`, `s0`-`s7`. Three
+  arguments: player, slot, mood.
+- The expected range is a `u16` read from `D_8008D64C >> (p * 16)` and
+  clamped to 0..2 as `s16`.
+- Tables: `u16 D_800C7F7C[6][4][3][6]`, `u16 D_800C82DC[3][4][3][6][6]`,
+  `s32 D_800C8CFC[7]`, `u8 D_800C8D18[]`, `u8 D_800C8D20[]`.
+
+### `func_800BC248` (phase 5)
+
+- 574 instructions. Frame `0x38`. Saves `ra`, `fp`, `s0`-`s7`.
+- Callees: `func_8001E1E8`, `func_80035E30`, `rand` (`func_80049D70`, 2),
+  `func_800C1184`, `func_800C4508`, `func_800C4680` (2).
+- Tables by command: `s32 D_800C8D5C[]`, `D_800C8D78[]`, `D_800C8D94[]`,
+  `D_800C8DB0[]`, `s16 D_800C8DF4[]`, and `D_800C8DDC`, `D_800C8DE4`,
+  `D_800C8DEC` by player.
+
+### `func_800C1594` (HUD)
+
+- 990 instructions. Frame `0x40`. Saves `ra`, `s0`-`s7`. `sw s6,
+  0x10(sp)` is the fifth argument of `func_800C250C`.
+- Callees: `func_8001E1E8` (13), `func_80035E30` (19), `func_80035610`
+  (2), `rsin` (8), `rcos` (2), `func_800C250C` (11).
+- The divides by 30 and by 10 are by constant (`0x88888889`,
+  `0x66666667`): plain `/ 30` and `% 10`.
+
+### `func_800C276C` (arena)
+
+- 683 instructions. Frame `0x110`. Saves `ra`, `fp`, `s0`-`s7`.
+- It copies 4 bytes of `.rodata` `D_8009E670` to `sp+0x60` with
+  `lwl`/`lwr`: a local array or struct with an initializer.
+- Callees: `func_8001B25C`, `func_80038B70`, `func_8003682C`,
+  `func_80034744` (4), `func_80035440` (2), `func_800C4318` (3),
+  `func_80036790`, `func_800388A0`, `rsin`, `rcos`.
+
+### `func_800B7264` (effect 27)
+
+- 550 instructions. Frame `0x120`. Saves `ra`, `fp`, `s0`-`s7`. The
+  argument is kept at `sp+0x120` (its home slot) and reloaded often.
+- Inline GTE: `lwc2`/`swc2` and `RTPT`. Use the `gte.h` macros.
+- Callees: `func_800385E0`, `func_800388A0`, `func_8003682C`, `rsin` (4),
+  `rcos` (4), `func_80035440`.
+- Look-alike: `func_800B6B44`.
+
+### `func_800B82C0` (effect set-up)
+
+- 1042 instructions. Frame `0x38`. Saves `ra`, `fp`, `s0`-`s7`.
+- Calls 30 matched set-up functions once or twice each, in address
+  order. The pointer `D_800C9334` goes up after each one.
+- Its loop counters are `s16` (`sll 16`, `sra 16` on each use).

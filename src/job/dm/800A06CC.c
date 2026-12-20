@@ -33,7 +33,7 @@ typedef struct {
     s32 unk0[5];
 } S20;
 
-extern Mode D_8008A950;
+extern Mode gDmModeState;
 extern s32 D_800C2708[];
 extern s32 D_800C25A0[];
 extern s32 D_800C25A4;
@@ -60,12 +60,12 @@ extern Info2 D_800A954C[];
 extern Info D_800AE344[];
 extern s16 D_80092028[];
 extern Voice D_80091DF8;
-extern s32 D_8008A8A0;
+extern s32 gPad2Held;
 extern s32 gPadRepeat;
 extern s32 gPadPressed;
 extern s16 D_8008A756;
 extern s32 D_8009385C;
-extern s32 D_8008A780;
+extern s32 gMode;
 extern Sprite D_800922B4;
 extern s16 D_800972FC;
 extern S20 D_8008A7D8[];
@@ -80,7 +80,7 @@ void func_8001AFEC(s32 i, s32 j);
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void func_80019E44(s32 i, s32 hold);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800A2EF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80035610(Sprite *, S20 *, s32);
 
@@ -92,16 +92,16 @@ void func_800A06CC(void) {
     s32 x;
     s32 y;
 
-    if (D_8008A950.unk2 != 0) {
+    if (gDmModeState.unk2 != 0) {
         D_800C2708[0] = 0;
         D_800C2708[1] = 0;
         D_800C25A0[1] = 0;
         D_800C25A0[2] = 0;
-        D_8008A950.unk2 = 0;
+        gDmModeState.unk2 = 0;
     }
     switch (D_800C25A4) {
     case 0:
-        func_80014A68(0x10000, 0x20, 0x60000000, 0);
+        Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800C25A0[1]++;
         goto wait;
     case 2:
@@ -125,40 +125,40 @@ void func_800A06CC(void) {
             D_80091DF8.unk20 = 0x1400;
             D_800C25A0[2]++;
         case 1:
-            if (D_8008A8A0 & 0x20) {
+            if (gPad2Held & 0x20) {
                 D_80092028[1] += 0x10;
             }
-            if (D_8008A8A0 & 0x80) {
+            if (gPad2Held & 0x80) {
                 D_80092028[1] -= 0x10;
             }
-            if (D_8008A8A0 & 0x40) {
+            if (gPad2Held & 0x40) {
                 D_80092028[0] += 8;
             }
-            if (D_8008A8A0 & 0x10) {
+            if (gPad2Held & 0x10) {
                 D_80092028[0] -= 8;
             }
-            if (D_8008A8A0 & 0x8) {
+            if (gPad2Held & 0x8) {
                 D_80092028[2] += 8;
             }
-            if (D_8008A8A0 & 0x2) {
+            if (gPad2Held & 0x2) {
                 D_80092028[2] -= 8;
             }
-            if (D_8008A8A0 & 0x2000) {
+            if (gPad2Held & 0x2000) {
                 D_80091DF8.unk18 += 0x10;
             }
-            if (D_8008A8A0 & 0x8000) {
+            if (gPad2Held & 0x8000) {
                 D_80091DF8.unk18 -= 0x10;
             }
-            if (D_8008A8A0 & 0x4000) {
+            if (gPad2Held & 0x4000) {
                 D_80091DF8.unk1C += 0x10;
             }
-            if (D_8008A8A0 & 0x1000) {
+            if (gPad2Held & 0x1000) {
                 D_80091DF8.unk1C -= 0x10;
             }
-            if (D_8008A8A0 & 0x4) {
+            if (gPad2Held & 0x4) {
                 D_80091DF8.unk20 += 0x40;
             }
-            if (D_8008A8A0 & 0x1) {
+            if (gPad2Held & 0x1) {
                 D_80091DF8.unk20 -= 0x40;
             }
             x = 0xA0;
@@ -213,7 +213,7 @@ void func_800A06CC(void) {
         }
         break;
     case 4:
-        func_80014A68(0x10001, 0x20, 0x60000000, 0);
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
         D_800C25A0[1]++;
     case 1:
     case 5:
@@ -224,8 +224,8 @@ void func_800A06CC(void) {
         break;
     default:
         D_8009385C = 1;
-        D_8008A780 = 0x10002;
-        *(s32 *)&D_8008A950 = 0;
+        gMode = 0x10002;
+        *(s32 *)&gDmModeState = 0;
         break;
     }
     func_80035610(&D_800922B4, &D_8008A7D8[D_800972FC], 1);

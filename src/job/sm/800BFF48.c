@@ -4,13 +4,13 @@
 void func_80046C6C(s32 arg0);
 void func_800468F0(s32 arg0);
 
-void func_800BC434(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_800BF980(void);
 void func_800C3C00(void);
 void func_800C4070(void);
 void func_800C3DDC(void);
 
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern u8 D_80100BD0;
 extern u8 D_8010D290;
 extern u8 D_8010D291;
@@ -39,7 +39,7 @@ extern u8 D_800F0D08_jp[];
 /* US 0x800BFF48 */
 void func_800BFF48(void) {
 #ifndef VERSION_JP
-    if (D_8005ACA8 == 0) {
+    if (gPadPaused == 0) {
         D_8010D290 = D_80100BD0;
         D_8010D291 = D_8010D322;
     } else {
@@ -52,30 +52,30 @@ void func_800BFF48(void) {
             if (D_80092270 == 0) {
 #ifdef VERSION_JP
                 if (gDlgText == D_800EFE70_jp) {
-                    func_800BC434(gDlgText, 8, 0xB0, 2, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 2, -1);
                 } else if (gDlgText == D_800EFD00_jp) {
-                    func_800BC434(gDlgText, 8, 0xB0, 4, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 4, -1);
                 } else if (gDlgText == D_800EFA90_jp) {
-                    func_800BC434(gDlgText, 8, 0xB0, 0xD, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 0xD, -1);
                 } else if (gDlgText == D_800F0CA0_jp) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0);
                 } else if (gDlgText == D_800F0088_jp) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0x38);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x38);
                 } else if (gDlgText == D_800F0D08_jp) {
-                    func_800BC434(gDlgText, 8, 0xB0, 5, 0xD);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 5, 0xD);
                 } else {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
                 }
 #else
                 if (gDlgText == D_800F8E4C || gDlgText == D_800F92C4 ||
                     gDlgText == D_800F95C0) {
-                    func_800BC434(gDlgText, 8, 0xB0, 0x13, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 0x13, -1);
                 } else if (gDlgText == D_800F9A84) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0x85);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x85);
                 } else if (gDlgText == D_800FB214) {
-                    func_800BC434(gDlgText, 8, 0xB0, 0, 0x13);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 0, 0x13);
                 } else {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
                 }
 #endif
             }

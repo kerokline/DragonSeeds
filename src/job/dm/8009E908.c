@@ -24,8 +24,8 @@ typedef struct {
 #endif
 
 extern s16 D_8008A952;
-extern s32 D_8008A950;
-extern s32 D_8008A948;
+extern s32 gDmModeState;
+extern s32 gPadCheckMode;
 extern s32 D_800C2708[];
 extern s32 D_800C25A0[];
 extern s32 D_800C25A4;
@@ -42,7 +42,7 @@ extern u8 D_800AFE08[];
 #endif
 extern u8 D_800AFDD0[];
 extern u8 D_800884C0;
-extern s32 D_8008A780;
+extern s32 gMode;
 extern s32 D_800AFCAC;
 extern s32 D_800AFCB0;
 extern s32 D_800AFCB4;
@@ -57,7 +57,7 @@ extern S20 D_8008A7D8[];
 void func_8001AE4C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_8001A840(s32 mode, s16 id, s32 unused, s32 arg3);
 void func_8001A938(void);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A7F0(s32);
 void Snd_PlaySe(s32);
 void func_8009F30C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -65,7 +65,7 @@ void func_80035610(Sprite *, S20 *, s32);
 
 /* US 0x8009E908 (JOB/DM.X) */
 #ifdef VERSION_JP
-/* JP 0x8009CFF4: an older menu. It has no D_800C2650 and no D_8008A948,
+/* JP 0x8009CFF4: an older menu. It has no D_800C2650 and no gPadCheckMode,
    eight choices, and a third fixed box that is drawn from the table. */
 void func_8009E908(void) {
     s32 i;
@@ -95,7 +95,7 @@ void func_8009E908(void) {
     case 0:
         D_800C2708[0] = D_80092138[1];
         D_800C2708[1] = D_80092138[2];
-        func_80014A68(0x10000, 0x20, 0x60000000, 0);
+        Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800C25A0[1]++;
         goto wait;
     case 2:
@@ -104,7 +104,7 @@ void func_8009E908(void) {
         if (gPadPressed & 0x820) {
             func_8001A7F0(0);
             Snd_PlaySe(1);
-            func_80014A68(0x10001, 0x20, 0x60000000, 0);
+            Fade_Start(0x10001, 0x20, 0x60000000, 0);
             D_800C25A0[1]++;
         } else if ((gPadRepeat & 0x8000) && D_800C2708[0] > 0) {
             Snd_PlaySe(0);
@@ -135,7 +135,7 @@ void func_8009E908(void) {
         }
         break;
     case 4:
-        func_80014A68(0x10001, 0x20, 0x60000000, 0);
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
         D_800C25A0[1]++;
     case 1:
     case 5:
@@ -151,36 +151,36 @@ void func_8009E908(void) {
         D_80092138[0] = sel;
         switch (sel) {
         case 0:
-            D_8008A950 = 0x10008;
+            gDmModeState = 0x10008;
             break;
         case 1:
-            D_8008A950 = 0x10009;
+            gDmModeState = 0x10009;
             break;
         case 2:
             D_80088690 = D_80086490[1];
             D_800884C0 = 1;
-            D_8008A780 = D_800AFCAC;
+            gMode = D_800AFCAC;
             break;
         case 3:
             D_80088690 = D_80086490[1];
             D_800884C0 = 1;
-            D_8008A780 = D_800AFCB0;
+            gMode = D_800AFCB0;
             break;
         case 4:
             D_800884C0 = 1;
-            D_8008A780 = D_800AFCB4;
+            gMode = D_800AFCB4;
             break;
         case 5:
-            D_8008A950 = 0x1000A;
+            gDmModeState = 0x1000A;
             break;
         case 6:
-            D_8008A950 = 0x1000D;
+            gDmModeState = 0x1000D;
             break;
         case 7:
-            D_8008A950 = 0x1000B;
+            gDmModeState = 0x1000B;
             break;
         default:
-            D_8008A950 = 0x1000C;
+            gDmModeState = 0x1000C;
             break;
         }
         break;
@@ -245,7 +245,7 @@ void func_8009E908(void) {
         func_8001A840(1, 0, 0x10E, 0x1E);
         func_8001A938();
         D_800C2650 = 0;
-        D_8008A948 = 5;
+        gPadCheckMode = 5;
         D_8008A952 = 0;
     }
     D_800C2548++;
@@ -256,7 +256,7 @@ void func_8009E908(void) {
     case 0:
         D_800C2708[0] = D_80092138[1];
         D_800C2708[1] = D_80092138[2];
-        func_80014A68(0x10000, 0x20, 0x60000000, 0);
+        Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800C25A0[1]++;
         goto wait;
     case 2:
@@ -265,7 +265,7 @@ void func_8009E908(void) {
         if (gPadPressed & 0x840) {
             func_8001A7F0(0);
             Snd_PlaySe(1);
-            func_80014A68(0x10001, 0x20, 0x60000000, 0);
+            Fade_Start(0x10001, 0x20, 0x60000000, 0);
             D_800C2650 = 0;
             D_800C25A0[1]++;
         } else if (gPadPressed & 0x10) {
@@ -300,7 +300,7 @@ void func_8009E908(void) {
         }
         break;
     case 4:
-        func_80014A68(0x10001, 0x20, 0x60000000, 0);
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
         D_800C25A0[1]++;
     case 1:
     case 5:
@@ -319,49 +319,49 @@ void func_8009E908(void) {
         }
         switch (sel) {
         case 0:
-            D_8008A948 = 1;
-            D_8008A950 = 0x10008;
+            gPadCheckMode = 1;
+            gDmModeState = 0x10008;
             break;
         case 1:
-            D_8008A948 = 1;
-            D_8008A950 = 0x10009;
+            gPadCheckMode = 1;
+            gDmModeState = 0x10009;
             break;
         case 2:
-            D_8008A948 = 2;
+            gPadCheckMode = 2;
             D_80088690 = D_80086490[1];
             D_800884C0 = 1;
-            D_8008A780 = D_800AFCAC;
+            gMode = D_800AFCAC;
             break;
         case 3:
-            D_8008A948 = 3;
+            gPadCheckMode = 3;
             D_80088690 = D_80086490[1];
             D_800884C0 = 1;
-            D_8008A780 = D_800AFCB0;
+            gMode = D_800AFCB0;
             break;
         case 4:
-            D_8008A948 = 4;
+            gPadCheckMode = 4;
             D_800884C0 = 1;
-            D_8008A780 = D_800AFCB4;
+            gMode = D_800AFCB4;
             break;
         case 5:
-            D_8008A948 = 6;
-            D_8008A950 = 0x1000A;
+            gPadCheckMode = 6;
+            gDmModeState = 0x1000A;
             break;
         case 6:
-            D_8008A948 = 0;
-            D_8008A950 = 0x1000D;
+            gPadCheckMode = 0;
+            gDmModeState = 0x1000D;
             break;
         case 7:
-            D_8008A948 = 0;
-            D_8008A950 = 0x1000B;
+            gPadCheckMode = 0;
+            gDmModeState = 0x1000B;
             break;
         case 8:
-            D_8008A948 = 0;
-            D_8008A950 = 0x1000C;
+            gPadCheckMode = 0;
+            gDmModeState = 0x1000C;
             break;
         default:
-            D_8008A948 = 0;
-            D_8008A950 = 0x10006;
+            gPadCheckMode = 0;
+            gDmModeState = 0x10006;
             break;
         }
         break;

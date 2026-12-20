@@ -38,12 +38,12 @@ void func_800499C0(void *arg0, s32 arg1);
 void func_800499F0(void *arg0, s32 arg1);
 void func_80049A40(void *arg0);
 
-void func_800BC434(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_800BF980(void);
 void func_800D6870(Unk24 arg0, Unk24 arg1);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern u8 D_80100BD0;
 extern u8 D_8010DAA0;
 extern u8 D_8010D388;
@@ -95,7 +95,7 @@ void func_800CB2AC(void) {
     s16 i;
 
 #ifndef VERSION_JP
-    if (D_8005ACA8 == 0) {
+    if (gPadPaused == 0) {
         D_8010D388 = D_80100BD0;
         D_8010D389 = D_8010DAA0;
     } else {
@@ -109,55 +109,55 @@ void func_800CB2AC(void) {
                 D_80092170[6].unk14 == 0x80) {
 #ifdef VERSION_JP
                 if (gDlgText == D_80107DA4 || gDlgText == D_80109DA0) {
-                    func_800BC434(gDlgText, 8, 0xB0, 0, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 0, -1);
                 } else if (gDlgText == D_800F4EA0_jp) {
-                    func_800BC434(gDlgText, 8, 0xB0, 0xD, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 0xD, -1);
                 } else if (gDlgText == D_801014F0 || gDlgText == D_801015FC ||
                            gDlgText == D_801023FC || gDlgText == D_800F769C_jp ||
                            gDlgText == D_800F672C_jp || gDlgText == D_800F68CC_jp ||
                            gDlgText == D_800F6D44_jp || gDlgText == D_800F6DAC_jp ||
                            gDlgText == D_800F6E14_jp || gDlgText == D_800F72F4_jp) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0x110000);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110000);
                 } else if (gDlgText == D_80101B80) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 2);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 2);
                 } else if (gDlgText == D_80101FD0) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0x110003);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110003);
                 } else if (gDlgText == D_80101708) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0xD);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0xD);
                 } else if (gDlgText == D_801017A0) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0x110013);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110013);
                 } else if (gDlgText == D_800F783C_jp) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0x11000D);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x11000D);
                 } else if (gDlgText == D_801020DC) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0x11002B);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x11002B);
                 } else if (gDlgText == D_801067A8) {
-                    func_800BC434(gDlgText, 8, 0xB0, 0, 0x11005E);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 0, 0x11005E);
                 } else {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
                 }
 #else
                 if (gDlgText == D_80101450 || gDlgText == D_80107DA4 ||
                     gDlgText == D_80109DA0) {
-                    func_800BC434(gDlgText, 8, 0xB0, 0x13, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 0x13, -1);
                 } else if (gDlgText == D_801023FC) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0x110007);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110007);
                 } else if (gDlgText == D_80101FD0 || gDlgText == D_801061D4 ||
                            gDlgText == D_801045D4 || gDlgText == D_801048A8 ||
                            gDlgText == D_801051E8 || gDlgText == D_801052F4 ||
                            gDlgText == D_80105B94) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0x110000);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110000);
                 } else if (gDlgText == D_801014F0) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0x110013);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110013);
                 } else if (gDlgText == D_801015FC || gDlgText == D_801017A0) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0x110026);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110026);
                 } else if (gDlgText == D_8010538C) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0x110039);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110039);
                 } else if (gDlgText == D_801020DC) {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, 0x11005F);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x11005F);
                 } else if (gDlgText == D_801067A8) {
-                    func_800BC434(gDlgText, 8, 0xB0, 0x13, 0x1100AB);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 0x13, 0x1100AB);
                 } else {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
                 }
 #endif
             } else if (gDlgLineDone == 0) {

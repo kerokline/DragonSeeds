@@ -18,7 +18,7 @@ typedef struct {
 
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80019130(s32 arg0);
 void func_8001ACC4(s32 arg0);
 void func_8001AD7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
@@ -46,10 +46,10 @@ extern s32 D_8010DB44;
 extern u8 D_80100BD1;
 extern u8 D_80100BD2;
 extern u8 D_800FCEA4;
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern u8 D_80084588;
 extern s16 D_8010D380;
-extern s32 D_8010D378[];
+extern s32 gJunkDayItems[];
 extern u8 D_800F874D;
 extern u8 D_8010D323;
 extern u8 D_8010D34C;
@@ -116,19 +116,19 @@ void JunkShop_Init(void) {
     D_80100BD1 = 1;
     D_80100BD2 = 0;
     D_800FCEA4 = 3;
-    if (!((D_80084350.unk238 & 2) && (D_80084350.unk348 & 0xFFFF0000) == 0x10000) &&
-        D_80084350.unk238 >= 2) {
-        D_80084350.unk238 = 0;
+    if (!((gSave.unk238 & 2) && (gSave.unk348 & 0xFFFF0000) == 0x10000) &&
+        gSave.unk238 >= 2) {
+        gSave.unk238 = 0;
     }
     if (D_80084588 == 0) {
         D_8010D380 = 0;
-        D_8010D378[0] = Rng_Range(10);
-        D_8010D378[1] = Rng_Range(10);
-        while (D_8010D378[0] == D_8010D378[1]) {
-            D_8010D378[1] = Rng_Range(10);
+        gJunkDayItems[0] = Rng_Range(10);
+        gJunkDayItems[1] = Rng_Range(10);
+        while (gJunkDayItems[0] == gJunkDayItems[1]) {
+            gJunkDayItems[1] = Rng_Range(10);
         }
-        func_8001AD7C(D_8010D378[0] + 6, 0x280, 0, 0x2C0, 0x1F9);
-        func_8001AD7C(D_8010D378[1] + 6, 0x280, 0x68, 0x2C0, 0x1FA);
+        func_8001AD7C(gJunkDayItems[0] + 6, 0x280, 0, 0x2C0, 0x1F9);
+        func_8001AD7C(gJunkDayItems[1] + 6, 0x280, 0x68, 0x2C0, 0x1FA);
     } else {
         D_800F874D = Rng_Range(2);
         n = Rng_Range(9);
@@ -138,10 +138,10 @@ void JunkShop_Init(void) {
     }
     func_800BF980();
     D_80100BD8 = 0;
-    if ((D_80084350.unk238 & 2) && (D_80084350.unk348 & 0xFFFF0000) == 0x10000) {
+    if ((gSave.unk238 & 2) && (gSave.unk348 & 0xFFFF0000) == 0x10000) {
         gJunkShopStep = 0x8000000B;
     } else {
         gJunkShopStep = 0x80000001;
     }
-    func_80014A68(0x10000, 0x20, 0x50000000, 0);
+    Fade_Start(0x10000, 0x20, 0x50000000, 0);
 }

@@ -32,7 +32,7 @@ Addresses are US. After the renames, `make` and
 | `Rng_Range` | `0x800149F4` | read: returns the seed modulo the argument, then changes the seed |
 | `Rng_Step` | `0x80014B58` | read: changes the seed only |
 | `gRngSeed` | `0x8008A74C` | read: the two functions above |
-| `gPadPressed` | `0x8008A938` | inferred: the menus test it with the confirm and cancel masks. The code that fills it is not read |
+| `gPadPressed` | `0x8008A938` | read: `Pad_Update` fills it from the receive buffer of port 1. The menus test it with the confirm and cancel masks. `JOB/VS.X` reads bits 16-31 as the second pad |
 | `gPadRepeat` | `0x8008A940` | inferred: the menus test it with the four direction bits (`0x1000`, `0x2000`, `0x4000`, `0x8000`) to move a cursor |
 
 ## JOB/SM.X
@@ -100,8 +100,8 @@ functions.
 | Room | Room function | Step table | State word | Steps, in table order |
 |---|---|---|---|---|
 | Reception | `Lab_Reception` `0x800CBCDC` | `gReceptionSteps` `0x80100C88` (4) | `gReceptionStep` `0x8010DAA8` | `Reception_Greet` `0x800CBDB8`, `_Talk` `0x800CC11C`, `_Menu` `0x800CC338`, `_Leave` `0x800CC870` |
-| Breeding | `Lab_BreedRoom` `0x800CC99C` | `gBreedSteps` `0x80100C98` (8) | `gBreedStep` `0x8010DAAC` | `Breed_Intro` `0x800CCA68`, `0x800CCD78` (not matched, no name), `Breed_PickSpecies` `0x800CD150`, `Breed_PhraseSelect`, `Breed_Combine` `0x800CE22C`, `Breed_PhraseConfirm`, `Breed_NameDragon`, `Breed_Explain` `0x800D6CEC` |
-| Biobank | `Lab_Biobank` `0x800CF554` | `gBiobankSteps` `0x80100CB8` (4) | `gBiobankStep` `0x8010DAB0` | `Biobank_Greet` `0x800CF620`, `_Menu` `0x800CF904`, `0x800CFCA4` (not matched, no name), `Biobank_Explain` `0x800D6D10` |
+| Breeding | `Lab_BreedRoom` `0x800CC99C` | `gBreedSteps` `0x80100C98` (8) | `gBreedStep` `0x8010DAAC` | `Breed_Intro` `0x800CCA68`, `Breed_Menu` `0x800CCD78` (not matched), `Breed_PickSpecies` `0x800CD150`, `Breed_PhraseSelect`, `Breed_Combine` `0x800CE22C`, `Breed_PhraseConfirm`, `Breed_NameDragon`, `Breed_Explain` `0x800D6CEC` |
+| Biobank | `Lab_Biobank` `0x800CF554` | `gBiobankSteps` `0x80100CB8` (4) | `gBiobankStep` `0x8010DAB0` | `Biobank_Greet` `0x800CF620`, `_Menu` `0x800CF904`, `Biobank_Cells` `0x800CFCA4` (not matched), `Biobank_Explain` `0x800D6D10` |
 | Nursery | `Lab_Nursery` `0x800D116C` | `gNurserySteps` `0x80100CC8` (5) | `gNurseryStep` `0x8010DAB4` | `Nursery_Greet` `0x800D1228`, `_Menu` `0x800D1584`, `_Explain` `0x800D6E3C`, `_ShowDragon` `0x800D189C`, `Nursery_MakeDragon` `0x800D1F18` |
 
 Other names of this pass:
@@ -127,7 +127,7 @@ after its setup. The code stores both at one time, as `0x10000 + scene`.
 
 | Index | Name | US address | Evidence |
 |---|---|---|---|
-| 0 | `Town_Load` | `0x8009FEB8` | read (matched C): loads `DT\G0.DAT` and the town pictures, then starts the scene in `D_8008A998` |
+| 0 | `Town_Load` | `0x8009FEB8` | read (matched C): loads `DT\G0.DAT` and the town pictures, then starts the scene in `gBattleCtx` |
 | 1 | `TownMap_Run` | `0x800A0040` | read: a cursor on 8 places. `TownMap_Enter` (`0x800A15A4`) starts the scene of the place. "Map" is inferred |
 | 2 | `Home_Run` | `0x800A2C80` | read (matched C): a menu of 7 pictures. Items 0 to 5 start scenes 3 to 8, and item 6 goes back to the map. "Home" is the owner's account, not measured |
 | 3 | `WeaponStorage_Run` | `0x800A32D4` | read: lists the weapons that have a count above 0 in the save block (`+0x239`, 100 bytes). The player can equip one or sell one. It takes no random number. "Weapon" is inferred from the first name of its name table |
@@ -157,8 +157,10 @@ indexes: 1 `0x8009EE30`, 3 `0x800A1CC8`, 4 `0x800A34F0`, 5 `0x800A4CF4`,
 15 `0x800B6C74`, 16 `0x800D448C`, 17 `0x800D876C`. They are not in the
 JP region map yet.
 
-Not done: the value that `Wager_Run` stores to `D_8008A998` at
-`0x800AD164`, the items of the exe menu of scene 7, and the two other
+`Wager_Run` stores `0x1000C` to `gBattleCtx` at `0x800AD164`: scene 12
+with the start flag, the scene to go back to ([`wager.md`](wager.md)).
+
+Not done: the items of the exe menu of scene 7, and the two other
 places where `Dragon_ApplyGrowth` sets `D_8009386C` (`0x800BE8F8`,
 `0x800BE9C4`).
 
@@ -179,6 +181,73 @@ The evidence for these names is in [`breeding.md`](breeding.md).
 | `Item_RaiseStat` | `0x800C8AEC` |
 | `Dragon_ApplyGrowth` | `0x800BE048` |
 | `gJunkItemPrices` | `0x800FCF70` |
+
+## Names of the trace pass
+
+Status: **measured** 2026-12-20 on the US disc where a row says "read",
+from the disassembly. The doc in the last column has the evidence. No
+name is checked in the game. Most of these functions are not matched
+yet. After the renames, `make` and `make VERSION=jp` print `OK`.
+
+Exe:
+
+| Name | US address | Evidence | Doc |
+|---|---|---|---|
+| `gMode` | `0x8008A780` | read: the main loop calls the table `0x8005186C` with it | [`modes.md`](modes.md) |
+| `gDmModeState`, `gStoryState`, `gVmModeState`, `gCmModeState`, `gTmModeState` | `0x8008A950`, `0x8008A960`, `0x8008A988`, `0x8008A94C`, `0x8008A970` | read: the state word of each mode. `gStoryState` 9 loads `JOB/VS.X` | [`modes.md`](modes.md) |
+| `Load_Dm`, `Load_O1`, `Load_Sm`, `Load_Vm`, `Load_Cm`, `Load_Tm`, `Load_Vs` | `0x80014FE8`, `0x80014E6C`, `0x800150E8`, `0x80015188`, `0x8001520C`, `0x80015290`, `0x80015314` | read: each gives the name of its `JOB` file to the read call `0x800168F4` | [`modes.md`](modes.md) |
+| `Pad_Update` | `0x80015388` | read: fills the pressed, repeat and held words of both pads | [`modes.md`](modes.md) |
+| `gPad2Pressed`, `gPad2Repeat`, `gPadHeld`, `gPad2Held` | `0x8008A93C`, `0x8008A944`, `0x8008A89C`, `0x8008A8A0` | read: `Pad_Update` writes them | [`modes.md`](modes.md) |
+| `Pad_DisconnectPause` | `0x80013B54` | read: US only. Tests the pad types and stops the game with a menu | [`modes.md`](modes.md) |
+| `gPadPaused`, `gSoftReset`, `gPadCheckMode` | `0x8005ACA8`, `0x8008648C`, `0x8008A948` | read: the result, the reset request and the input of `Pad_DisconnectPause`. This answers HANDOFF item 8 for `D_8005ACA8` | [`modes.md`](modes.md) |
+| `Menu_DrawChoiceBox`, `Menu_ResetChoiceBox` | `0x8001A1E4`, `0x8001ACAC` | read: the choice box of one or two rows | [`modes.md`](modes.md) |
+| `Model_PoseAndDraw` | `0x80017104` | read: sets the pose of one model and sorts its objects | [`modes.md`](modes.md) |
+| `Fade_Start` | `0x80014A68` | read: writes the block that the screen fade reads | [`battle-systems.md`](battle-systems.md) |
+| `gCamView` | `0x8008A790` | read: the matched C has it as `GsRVIEW2` | [`battle-systems.md`](battle-systems.md) |
+| `Mem_Clear` | `0x8001AF98` | read (matched C): clears `size` bytes | [`forest.md`](forest.md) |
+| `gSave` | `0x80084350` | read: the save block of `0x1000` bytes. `Save_Run` writes it as the card file | [`save.md`](save.md) |
+| `gCardDir`, `gCardRequest`, `gCardPort` | `0x80093250`, `0x8008D800`, `0x8008D770` | read: the card directory, the request and the port status | [`save.md`](save.md) |
+| `gBattleSetup` | `0x80084340` | read: the caller of a battle fills it, and `JOB/VS.X` reads it | [`training.md`](training.md) |
+| `gBattleCtx` | `0x8008A998` | read: the scene and step to go back to, the battle parameters and the result words | [`tournament.md`](tournament.md) |
+| `gWagerOpponents` | `0x80093860` | read: `Wager_PickOpponents` writes three opponents | [`wager.md`](wager.md) |
+| `gBiobankLastCell` | `0x8005188C` | read: the cell of the last dragon that was taken out, plus 1 | [`biobank.md`](biobank.md) |
+| `gTeam` | `0x80091DB8` | read: `JOB/CM.X` writes three ids and a loss count for each player | [`two-player.md`](two-player.md) |
+| `gVmWager` | `0x80093820` | read: `JOB/VM.X` writes the kind, value and slot of each wager | [`two-player.md`](two-player.md) |
+
+`JOB/SM.X`:
+
+| Name | US address | Evidence | Doc |
+|---|---|---|---|
+| `Dlg_DrawText`, `gDlgTextState`, `gDlgTextDone` | `0x800BC434`, `0x8010D128`, `0x8010D140` | read: draws text in pages of 3 lines and puts the player name and a dragon name in it | [`panels.md`](panels.md) |
+| `gTownMapStep` | `0x8010D158` | read: the state word of `TownMap_Run` | [`town.md`](town.md) |
+| `gWeaponStats`, `gReflectorStats`, `gWeaponNames`, `gReflectorNames` | `0x800DEC90`, `0x800DF14C`, `0x800DDBE0`, `0x800DE540` | read: the storage scenes and the rank panel index them with record `0x6F` and `0x75` | [`town.md`](town.md) |
+| `WeaponShop_DrawStock`, `gWeaponShopSale` | `0x800C4228`, `0x800F874C` | read: draws the names and prices. The price factor is 0.8 when the flag is set | [`panels.md`](panels.md) |
+| `JunkShop_DrawItems`, `gJunkDayItems` | `0x800CAC94`, `0x8010D378` | read: draws the two items that `JunkShop_Init` selects | [`panels.md`](panels.md) |
+| `Tournament_DrawPanel` | `0x800B4E2C` | inferred: only `Tournament_Run` calls it. It draws a panel and one number | [`tournament.md`](tournament.md) |
+| `Tournament_PickGear`, `Wager_PickGear`, `Gear_Level` | `0x800BFD3C`, `0x800BFDD4`, `0x800BFE94` | read: the gear of an opponent, and a level of 0 to 2 from a gear row | [`tournament.md`](tournament.md), [`wager.md`](wager.md) |
+| `gTournamentPrizes`, `gTournamentOpponents`, `gTournamentOpponentStats`, `gTournamentStatSpread`, `gWdcOpponents`, `gWdcOpponentStats`, `gTournamentLossDivisors` | `0x800F0C24`, `0x800F0C94`, `0x800F0FC4`, `0x800F12F4`, `0x800F0F64`, `0x800F1294`, `0x800F0C90` | read: the tables of `Tournament_Run` | [`tournament.md`](tournament.md) |
+| `Ending_Load`, `Ending_Run` | `0x800C6350`, `0x800C566C` | read: `Tournament_Run` calls them after a title in the top division | [`tournament.md`](tournament.md) |
+| `Wager_PickOpponents` | `0x800ADDCC` | read (matched C): fills `gWagerOpponents` | [`wager.md`](wager.md) |
+| `Forest_PickWildDragons`, `Forest_DrawWildStatus`, `gForestWildIds` | `0x800B8558`, `0x800B816C`, `0x8010D110` | read (matched C): three indexes from the file names on the card, and their panel | [`forest.md`](forest.md) |
+| `gWildDragonForms`, `gWildDragonStats`, `gForestProductIds` | `0x800E2190`, `0x800E2C70`, `0x800DFCD0` | read: `Forest_Run` copies the first two to the record. The third holds 32 numbers of other products | [`forest.md`](forest.md) |
+| `Dragon_ClearRecord` | `0x800BFCF8` | read (matched C): clears the record of one slot | [`forest.md`](forest.md) |
+| `Breed_Menu` | `0x800CCD78` | read: the menu of the breeding room, with three choices. It is step 1 of `gBreedSteps` | [`breeding.md`](breeding.md) |
+| `Biobank_Cells` | `0x800CFCA4` | read: the grid of 16 cells. It is step 2 of `gBiobankSteps` | [`biobank.md`](biobank.md) |
+| `MuscleGame_Init`, `MuscleGame_Reset`, `MuscleGame_ResetRound`, `gMuscleGameState` | `0x800D9680`, `0x800D91B0`, `0x800D9344`, `0x8010AE64` | read: the setup and the state word of scene 16 | [`training.md`](training.md) |
+| `SpecialGame_Init`, `SpecialGame_Reset`, `SpecialGame_ShuffleTiles`, `SpecialGame_FixTiles`, `gSpecialGameState`, `gTileCells`, `gTileCellPos` | `0x800DAE4C`, `0x800D9268`, `0x800DD324`, `0x800DD450`, `0x8010D0AC`, `0x8010D0B0`, `0x8010D05C` | read: the setup, the tiles and the state word of scene 17 | [`training.md`](training.md) |
+| `gMiniGame` | `0x8010AE40` | read: the work record of both minigames | [`training.md`](training.md) |
+| `gTrainingFees` | `0x800F6D88` | read: the fee for each stage | [`training.md`](training.md) |
+
+Names for `JOB/CM.X`, `JOB/DM.X`, `JOB/TM.X`, `JOB/VM.X` and `JOB/VS.X`
+are proposed in [`two-player.md`](two-player.md),
+[`game-start.md`](game-start.md), [`battle.md`](battle.md) and
+[`battle-systems.md`](battle-systems.md). They are not applied. These
+overlays have no US symbol file yet: make
+`config/job/<name>.symbol_addrs.us.txt` and add it to the overlay's
+config first.
+
+`D_8010D228` and `D_8010D230` (`JOB/SM.X`) stay without a name. The town
+map, the forest and the tournament each use them for their own purpose.
 
 ## Seen but not named yet
 

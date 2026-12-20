@@ -709,16 +709,19 @@ Notes for the next try:
   has three weight or count forms that need a tag if it lands. The split
   is `[0x17714, c, 800B4E2C]`, then `[0x187C4, asm]`. `D_80092224` is an
   exe symbol, so check the link when its last asm user becomes C.
-- `JOB/SM.X` `0x800D9680`, `0x800D9EA4` and `0x800DAE4C` share one loop
-  over `D_8010DF60[0..1]`. Retail hoists the base, `0x2C0` and two flag
+- `JOB/SM.X` `0x800D9680` and `0x800DAE4C` share one loop over
+  `D_8010DF60[0..1]`. `0x800D9EA4` and `0x800D9344` do not have it
+  ([`training.md`](training.md), measured in the trace pass).
+  The round-5 note said that three functions share it: Retail hoists the base, `0x2C0` and two flag
   constants, and keeps four other constants in the loop. Find that loop
   form one time for all three.
 - `JOB/SM.X` `0x800D9344`: the retail store order of the `D_8010DDF0`
   block is `0xC`, 4, 6, `0x10`, `0x12`, `0x1E`, `0x1C`.
 - `JOB/VS.X` `0x800B278C` has `s0`-`s4` correct. Loop 2 is left.
-- `JOB/VS.X` `0x8009FCE0` covers 12,386 instructions up to `0x800ABE68`
-  in one asm block. It is probably more than one function. Check the
-  split before a try. The function counts can change.
+- `JOB/VS.X` `0x8009FCE0` covers 12,386 instructions up to `0x800ABE68`.
+  It is one function: 27 effect blocks, each behind a flag
+  ([`vs-split.md`](vs-split.md)). The split is correct. Match it one
+  block at a time.
 - A twin search by opcode found no built twin for DM `0x800A1624`,
   `0x800A35B4`; TM `0x800A0E18`, `0x800A20F8`; VM `0x800A195C`,
   `0x800A45D0`; CM `0x8009DF18`, `0x8009F830`.

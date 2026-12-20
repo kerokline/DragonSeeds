@@ -21,7 +21,7 @@ extern s16 D_8008A77A;
 extern s32 D_80086438;
 extern s32 D_8008643C;
 extern Rect8 D_800E4A8C[];
-extern s32 D_8008A998[];
+extern s32 gBattleCtx[];
 extern s32 D_8008A778;
 extern s32 D_8010D1FC;
 
@@ -57,6 +57,6 @@ void Town_Load(void) {
         }
         D_8008A77A = 0;
     }
-    D_8008A778 = D_8008A998[0];
-    D_8010D1FC = D_8008A998[1];
+    D_8008A778 = gBattleCtx[0];
+    D_8010D1FC = gBattleCtx[1];
 }

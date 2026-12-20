@@ -26,7 +26,7 @@ typedef struct {
     /* 0x20 */ s32 unk20;
 } Unk24;
 
-/* The record at D_8010AE40 (US). */
+/* The record at gMiniGame (US). */
 typedef struct {
     /* 0x00 */ u16 unk0;
     /* 0x02 */ s16 unk2;

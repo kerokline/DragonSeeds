@@ -71,7 +71,7 @@ void func_800C6134(s32 arg0, s32 arg1, s32 arg2);
 
 extern s16 D_8010D320;
 extern u8 D_8010D300;
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern s16 D_800972FC;
 extern u8 D_8008A7D8[][20];
 
@@ -110,7 +110,7 @@ void func_800C5CC8(s32 arg0) {
     if (D_8010D320 != 0) {
         return;
     }
-    while (D_80084350.unk324[n] == 0) {
+    while (gSave.unk324[n] == 0) {
         n--;
     }
     Text_SetGlyphStyle(0, 0x1E, 0x60, 0x1E, 0, 0, 0x1000, 0x1000, 0);
@@ -118,7 +118,7 @@ void func_800C5CC8(s32 arg0) {
         if (i >= (s32)((u32)(arg0 & 0xFF) >> 3)) {
             break;
         }
-        Text_DrawGlyph(D_80084350.unk324[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
+        Text_DrawGlyph(gSave.unk324[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
                       (s16)(p.y0 + 0x90), 1);
     }
     Text_SetGlyphStyle(0, D_8010D300, D_8010D300, D_8010D300, 0, 0, 0x1000, 0x1000, 0);
@@ -128,21 +128,21 @@ void func_800C5CC8(s32 arg0) {
         }
         for (j = 0; j < 2; j++) {
 #ifdef VERSION_JP
-            func_800C6134(D_80084350.unk34C[i * 2 + j + 1], (s16)(p.x0 + (s16)(j * 64 + 0x20) + 0xA0),
+            func_800C6134(gSave.unk34C[i * 2 + j + 1], (s16)(p.x0 + (s16)(j * 64 + 0x20) + 0xA0),
 #else
-            func_800C6134(D_80084350.unk34C[i * 2 + j + 1], (s16)(p.x0 + j * 68 + 0xD8),
+            func_800C6134(gSave.unk34C[i * 2 + j + 1], (s16)(p.x0 + j * 68 + 0xD8),
 #endif
                           (s16)(p.y0 + (s16)(i * 20 + 0x28) + 0x78));
         }
     }
-    for (n = NAME_LEN; D_80084350.unk200[n] == 0; n--) {
+    for (n = NAME_LEN; gSave.unk200[n] == 0; n--) {
     }
     Text_SetGlyphStyle(0, 0x60, 0x1E, 0x1E, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < NAME_LEN; i++) {
         if (i >= ((s32)((u32)(arg0 & 0xFF) >> 3)) - (NAME_LEN + 6)) {
             break;
         }
-        Text_DrawGlyph(D_80084350.unk200[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
+        Text_DrawGlyph(gSave.unk200[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
                       (s16)(p.y0 + 0xE0), 1);
     }
 }

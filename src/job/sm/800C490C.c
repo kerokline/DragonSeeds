@@ -49,7 +49,7 @@ typedef struct {
 } Unk84350;
 
 extern u8 D_800F874D;
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern s16 D_800F7EDC[][6];
 extern s16 D_800F8398[][6];
 #ifdef VERSION_JP
@@ -83,16 +83,16 @@ void func_800C490C(s32 arg0) {
             }
         }
         func_800C3EE0(D_800F7EDC[(u8)id][1], 0x60, 0xB0, 0x80);
-        if (D_80084350.unk320 == 0) {
+        if (gSave.unk320 == 0) {
             Text_DrawGlyph(SIGN_PLUS, 0x80, 0xB0, 0x30000);
             func_800C3EE0(D_800F7EDC[(u8)id][1], DIFF_X0, 0xB0, 0x80);
-        } else if (D_800F7EDC[(u8)id][1] >= D_800F7EDC[D_80084350.unk38F][1]) {
+        } else if (D_800F7EDC[(u8)id][1] >= D_800F7EDC[gSave.unk38F][1]) {
             Text_DrawGlyph(SIGN_PLUS, 0x80, 0xB0, 0x30000);
-            func_800C3EE0(D_800F7EDC[(u8)id][1] - D_800F7EDC[D_80084350.unk38F][1],
+            func_800C3EE0(D_800F7EDC[(u8)id][1] - D_800F7EDC[gSave.unk38F][1],
                           DIFF_X0, 0xB0, 0x80);
         } else {
             Text_DrawGlyph(SIGN_MINUS, 0x80, 0xB0, 0x30000);
-            func_800C3EE0(D_800F7EDC[D_80084350.unk38F][1] - D_800F7EDC[(u8)id][1],
+            func_800C3EE0(D_800F7EDC[gSave.unk38F][1] - D_800F7EDC[(u8)id][1],
                           DIFF_X0, 0xB0, 0x80);
         }
 #ifdef VERSION_JP
@@ -105,10 +105,10 @@ void func_800C490C(s32 arg0) {
         }
 #endif
         Text_DrawGlyph(0x2F - (D_800F7EDC[(u8)id][2] - 1) / 2, 0x68, 0xC0, 0x30000);
-        if (D_80084350.unk320 == 0 || D_80084350.unk38F == 100) {
+        if (gSave.unk320 == 0 || gSave.unk38F == 100) {
             Text_DrawGlyph(0x5AC, 0x80, 0xC0, 0x30000);
         } else {
-            Text_DrawGlyph(0x2F - (D_800F7EDC[D_80084350.unk38F][2] - 1) / 2, 0x7C, 0xC0, 0x30000);
+            Text_DrawGlyph(0x2F - (D_800F7EDC[gSave.unk38F][2] - 1) / 2, 0x7C, 0xC0, 0x30000);
         }
         func_800C3EE0(D_800F7EDC[(u8)id][3], 0x50, 0xD0, 0x80);
         func_800C3EE0((s16)(D_800F7EDC[(u8)id][4] / 10), 0x60, 0xD0, 0x80);
@@ -152,29 +152,29 @@ void func_800C490C(s32 arg0) {
             }
         }
         func_800C3EE0(D_800F8398[(u8)id][2], 0x60, 0xB0, 0x80);
-        if (D_80084350.unk320 == 0) {
+        if (gSave.unk320 == 0) {
             Text_DrawGlyph(SIGN_PLUS, 0x80, 0xB0, 0x30000);
             func_800C3EE0(D_800F8398[(u8)id][2], DIFF_X1, 0xB0, 0x80);
-        } else if (D_800F8398[(u8)id][2] >= D_800F8398[D_80084350.unk395][2]) {
+        } else if (D_800F8398[(u8)id][2] >= D_800F8398[gSave.unk395][2]) {
             Text_DrawGlyph(SIGN_PLUS, 0x80, 0xB0, 0x30000);
-            func_800C3EE0(D_800F8398[(u8)id][2] - D_800F8398[D_80084350.unk395][2],
+            func_800C3EE0(D_800F8398[(u8)id][2] - D_800F8398[gSave.unk395][2],
                           DIFF_X1, 0xB0, 0x80);
         } else {
             Text_DrawGlyph(SIGN_MINUS, 0x80, 0xB0, 0x30000);
-            func_800C3EE0(D_800F8398[D_80084350.unk395][2] - D_800F8398[(u8)id][2],
+            func_800C3EE0(D_800F8398[gSave.unk395][2] - D_800F8398[(u8)id][2],
                           DIFF_X1, 0xB0, 0x80);
         }
         func_800C3EE0(D_800F8398[(u8)id][1], 0x60, 0xC0, 0x80);
-        if (D_80084350.unk320 == 0) {
+        if (gSave.unk320 == 0) {
             Text_DrawGlyph(SIGN_PLUS, 0x80, 0xC0, 0x30000);
             func_800C3EE0(D_800F8398[(u8)id][1], DIFF_X2, 0xC0, 0x80);
-        } else if (D_800F8398[(u8)id][1] >= D_800F8398[D_80084350.unk395][1]) {
+        } else if (D_800F8398[(u8)id][1] >= D_800F8398[gSave.unk395][1]) {
             Text_DrawGlyph(SIGN_PLUS, 0x80, 0xC0, 0x30000);
-            func_800C3EE0(D_800F8398[(u8)id][1] - D_800F8398[D_80084350.unk395][1],
+            func_800C3EE0(D_800F8398[(u8)id][1] - D_800F8398[gSave.unk395][1],
                           DIFF_X2, 0xC0, 0x80);
         } else {
             Text_DrawGlyph(SIGN_MINUS, 0x80, 0xC0, 0x30000);
-            func_800C3EE0(D_800F8398[D_80084350.unk395][1] - D_800F8398[(u8)id][1],
+            func_800C3EE0(D_800F8398[gSave.unk395][1] - D_800F8398[(u8)id][1],
                           DIFF_X2, 0xC0, 0x80);
         }
         func_800C3EE0(D_800F8398[(u8)id][3], 0x50, 0xD0, 0x80);

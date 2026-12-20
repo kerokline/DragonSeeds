@@ -76,21 +76,21 @@ extern s32 D_800A8518[];
 extern s32 D_800A8484;
 extern D_800A84A8_t D_800A84A8;
 extern Pair D_800A8438;
-extern D_8008D770_t D_8008D770[];
+extern D_8008D770_t gCardPort[];
 extern Pair D_800A8480;
 extern D_800A84E8_t D_800A84E8;
 extern s16 D_8008A756;
 extern s32 gPadPressed;
-extern s32 D_8008A93C;
+extern s32 gPad2Pressed;
 extern s32 D_8009385C;
 extern s8 D_800884C0;
-extern s32 D_8008A780;
-extern s32 D_8008A950;
+extern s32 gMode;
+extern s32 gDmModeState;
 extern s32 D_8008A9AC;
-extern D_80091DB8_t D_80091DB8[];
+extern D_80091DB8_t gTeam[];
 extern s32 D_8008A76C;
 extern D_800A8440_t D_800A8440[];
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern s32 D_800A8458;
 extern s16 D_800A8304[][CM_ROW];
 extern D_80092248_t D_80092248[];
@@ -101,7 +101,7 @@ extern D_8008A7B0_t D_8008A7D8[];
 void func_800A1994(void);
 void func_8009F1DC(void);
 s32 func_8009DF18(s32 arg0, s32 arg1);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
 void func_800A09E0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
@@ -127,8 +127,8 @@ void func_8009D950(void) {
         D_800A84A8.unk20 = 0;
         D_800A8438.unk0 = 0;
         D_800A8438.unk4 = 0;
-        D_8008D770[0].unk1C = 8;
-        D_8008D770[1].unk1C = 8;
+        gCardPort[0].unk1C = 8;
+        gCardPort[1].unk1C = 8;
         func_800A1994();
         D_8008A76E = 0;
     }
@@ -145,7 +145,7 @@ void func_8009D950(void) {
         }
         break;
     case 2:
-        func_80014A68(0x10000, 0x20, 0x60000000, 0);
+        Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800A8480.unk4++;
         goto common;
     case 4:
@@ -162,7 +162,7 @@ void func_8009D950(void) {
                     D_800A8484 = 6;
                 }
             }
-            if (D_800A8438.unk4 != 0 && (D_8008A93C & CM_BUTTON)) {
+            if (D_800A8438.unk4 != 0 && (gPad2Pressed & CM_BUTTON)) {
                 if ((D_800A8438.unk4 & 1) || ((D_800A8438.unk4 & 2) && (D_800A8438.unk0 & 4))) {
                     Snd_PlaySe(4);
                     D_800A8484 = 6;
@@ -171,7 +171,7 @@ void func_8009D950(void) {
         }
         break;
     case 6:
-        func_80014A68(0x10001, 0x20, 0x60000000, 0);
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
         D_800A8480.unk4++;
     case 3:
     case 7:
@@ -185,31 +185,31 @@ void func_8009D950(void) {
     case 8:
         D_8009385C = 1;
         D_800884C0 = 1;
-        D_8008A780 = 0x10002;
-        D_8008A950 = 0;
+        gMode = 0x10002;
+        gDmModeState = 0;
         break;
     default:
         res[0] = func_8009DF18(0, 1);
         res[1] = func_8009DF18(1, 1);
         D_8008A9AC = 0;
-        D_80091DB8[0].e[0].unk2 = 0;
-        D_80091DB8[0].e[1].unk2 = 0;
-        D_80091DB8[0].e[2].unk2 = 0;
-        D_80091DB8[1].e[0].unk2 = 0;
-        D_80091DB8[1].e[1].unk2 = 0;
-        D_80091DB8[1].e[2].unk2 = 0;
+        gTeam[0].e[0].unk2 = 0;
+        gTeam[0].e[1].unk2 = 0;
+        gTeam[0].e[2].unk2 = 0;
+        gTeam[1].e[0].unk2 = 0;
+        gTeam[1].e[1].unk2 = 0;
+        gTeam[1].e[2].unk2 = 0;
         D_8008A76C = 0x10002;
-        D_80091DB8[0].e[0].unk0 = D_800A8440[0].v[0];
-        D_80091DB8[0].e[1].unk0 = D_800A8440[0].v[1];
-        D_80091DB8[0].e[2].unk0 = D_800A8440[0].v[2];
-        D_80091DB8[1].e[0].unk0 = D_800A8440[1].v[0];
-        D_80091DB8[1].e[1].unk0 = D_800A8440[1].v[1];
-        D_80091DB8[1].e[2].unk0 = D_800A8440[1].v[2];
+        gTeam[0].e[0].unk0 = D_800A8440[0].v[0];
+        gTeam[0].e[1].unk0 = D_800A8440[0].v[1];
+        gTeam[0].e[2].unk0 = D_800A8440[0].v[2];
+        gTeam[1].e[0].unk0 = D_800A8440[1].v[0];
+        gTeam[1].e[1].unk0 = D_800A8440[1].v[1];
+        gTeam[1].e[2].unk0 = D_800A8440[1].v[2];
         break;
     }
 #ifndef VERSION_JP
-    /* JP has no test of D_8005ACA8. */
-    if (D_8005ACA8 == 0)
+    /* JP has no test of gPadPaused. */
+    if (gPadPaused == 0)
 #endif
     {
         D_800A8458++;

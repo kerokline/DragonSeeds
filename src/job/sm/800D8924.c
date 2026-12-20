@@ -18,7 +18,7 @@ extern Unk24 D_8010DF18[];
 extern Unk24 D_8010DCC0[];
 extern Unk24 D_8010DD30[];
 extern Unk24 D_8010DBC0[];
-extern s32 D_8010AE64;
+extern s32 gMuscleGameState;
 extern Unk8 D_8010CC18[];
 extern u16 D_8010CDF0[];
 extern s16 D_800972FC;
@@ -42,7 +42,7 @@ void func_800D8924(void) {
     func_80035E30(&D_8010DBC0[0], D_8008A7B0[D_800972FC], 0);
     func_80035E30(&D_8010DBC0[2], D_8008A7B0[D_800972FC], 0);
     func_80035E30(&D_8010DBC0[3], D_8008A7B0[D_800972FC], 0);
-    if (D_8010AE64 == 8) {
+    if (gMuscleGameState == 8) {
         D_8010DD30[0].unkE = D_8010CC18[D_8010CDF0[0]].unk0;
         D_8010DD30[0].unkF = D_8010CC18[D_8010CDF0[0]].unk2;
         D_8010DD30[0].unk8 = D_8010CC18[D_8010CDF0[0]].unk4;

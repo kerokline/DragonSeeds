@@ -1,0 +1,398 @@
+# The battle: JOB/VS.X, first half
+
+Status: **measured** 2026-12-20 on the US disc, from the matched C of
+`JOB/VS.X` (`src/job/vs/`) and the splat disassembly of the functions
+that are not matched. Lines marked **inferred** or **guess** are not
+measured. All addresses are US. A VS address is valid in `JOB/VS.X`
+only, because all overlays load at `0x8009D718`.
+
+VS has no text, so the evidence is the code, the SDK calls and the
+dragon record fields of [`breeding.md`](breeding.md). The rendering and
+the later phases are in `battle-systems.md` (another pass). The split
+question for `0x8009FCE0` is in [`vs-split.md`](vs-split.md).
+
+## Summary
+
+- VS runs one phase function each frame from a table of 9. The state
+  word has the same form as the SM scene words: the index, and bit 31
+  when a phase starts.
+- Each fighter gets its values from a dragon record of the save block.
+  Fighter `i` reads save block `i`.
+- A turn has one command for each fighter. The command with the lower
+  number acts first. There are 7 command numbers and 6 handlers.
+- Damage is `base * (100 + v) / 100`. `v` is a random spread, plus a
+  bonus that changes during the battle, plus 50 on a critical hit, plus
+  or minus 10 from the type.
+- The type rule is a cycle of three: Fire beats Storm, Storm beats Aqua,
+  and Aqua beats Fire. It changes the damage of a special attack only.
+- The distance between the fighters has three steps. A physical attack
+  hits only at the near step.
+
+## The frame
+
+`func_800B9644` (matched) is the VS frame function. No VS code calls it.
+**inferred**: the exe calls it once each frame.
+
+1. It stores `gPadPressed` in `D_800F0570` (US only), masked by the mode.
+2. When `gPadPaused` is not 0, it saves the phase and sets phase 8. It
+   sets bit 20 (`0x100000`) of `D_800EDC00`. When `gPadPaused` is 0
+   again, it puts the phase back. What `gPadPaused` is, is not read.
+   `battle-systems.md` names phase 7 the pause menu, so this second
+   path is probably not the pause.
+3. It calls the phase function `D_800C793C[D_800F0518]`.
+4. When bit 16 (`0x10000`) of `D_800EDC00` is set, it calls the draw
+   functions. `func_800BFFF4` draws the two fighters (see "The draw of
+   a fighter").
+
+### The state words
+
+| Address | Type | Meaning | Evidence |
+|---|---|---|---|
+| `D_800F0518` | `s32` | The phase: an index into `D_800C793C`. Bit 31 is set when a phase starts, and the phase clears it after its setup | `func_800B9644`, `func_800BB5A0`, `func_800BD118`, `func_800BE954` |
+| `D_800C793C` | `void (*[9])(void)` | The phase table | `.data`, 9 function addresses |
+| `D_800EF0EC` | `void (*)(void)` | The phase function of this frame | `func_800B9644` |
+| `D_800EDC00` | `s32` | Flags. See the next table | |
+| `D_8008D610` | `s32 [22]` (exe BSS) | Battle words. Index 2 is the distance. Index 21 (`D_8008D664`) is the step of phase 6 | `func_800BEA9C`, `func_800BB788`, `func_800BD118` |
+
+Bits of `D_800EDC00` that this pass read:
+
+| Bit | Set by | Used by |
+|---|---|---|
+| `0x1`, `0x2` | `func_800BEA9C` (start value `0x02000003`) | Cleared at the start of each turn (`func_800BB5A0`) |
+| `0x600` (bits 9, 10) | not read | Cleared each turn (`func_800BB5A0`). `func_800BFFF4` gives `(D_800EDC00 >> 9) & 3` to `func_8009E698` |
+| `0x10000` | not read | `func_800B9644` draws the battle only when it is set |
+| `0x100000` | `func_800B9644`, while `gPadPaused` is not 0 | Effect timers stop (`D_800EDAD0`) |
+| `0x1000000`, `0x2000000` | `func_800BEA9C`, `func_800BD118` | Extra draw calls in `func_800B9644` |
+| `D_800C7968[i]` | A command handler, when fighter `i` evades | `func_800BC248` does not apply damage to `i` (**inferred**, read at `0x800BC4D8`) |
+| `D_800C8D54[i]` | `func_800BB920`, on a critical hit by fighter `i` | not read |
+
+### The phases
+
+| Index | Function | Matched | What it does |
+|---|---|---|---|
+| 0 | `func_800B98B4` | no | Not traced here. See `battle-systems.md` |
+| 1 | `func_800BEA9C` | yes | Sets up the battle: the fighter values (next section), the distance 1, the flags, and calls to exe set-up functions that are not read. Then phase 2 |
+| 2 | `func_800B9F70` | no | Not traced here. See `battle-systems.md` (the intro) |
+| 3 | `func_800BA3B4` | no | Not traced here. It has the jump table `0x8009E310` (5 cases). See `battle-systems.md` (command entry and the CPU) |
+| 4 | `func_800BB5A0` | yes | Resolves the turn (see "The turn"). Then phase 5 |
+| 5 | `func_800BC248` | no | Reads `D_800EDB38` at `0x800BC4E4` and `0x800BC984`. See `battle-systems.md` (the round, where the damage is subtracted from the HP) |
+| 6 | `func_800BD118` | yes | Runs one of 4 steps from `D_800C8E4C[D_8008D664]` |
+| 7 | `func_800BE954` | yes | Opens the exe menu `func_8001BF7C`, the menu that SM scene 7 opens |
+| 8 | `func_800C46F4` | yes | Calls `func_80015810` four times. `func_800B9644` sets this phase while `gPadPaused` is not 0 |
+
+The step `func_800BDCD0` of phase 6 copies the HP of the two fighters
+(`D_800EEDF8[0].unk0`, `[1].unk0`) to `gBattleCtx + 0x34` and `+ 0x38`.
+`gBattleCtx` is the exe block that SM uses to start a scene
+([`names.md`](names.md)). **inferred**: this is how the result goes back
+to the town.
+
+## The fighters
+
+VS keeps the fighters in parallel arrays, not in one struct. The index
+is the fighter, 0 or 1.
+
+### From the dragon record to the fighter
+
+`func_800BEA9C` reads the record of fighter `i` from save block `i`:
+`0x80084350 + i * 0x1000 + 0x320 + slot * 0x82`. The slot is the `s16`
+at `0x80084348 + i * 2`. Record offsets are from
+[`breeding.md`](breeding.md).
+
+`D_800EE5B8`: the fixed values of a fighter, `0x40` bytes each. The C
+type is in `src/job/vs/800BEA9C.c`.
+
+| Offset | Value | From the record | Used by |
+|---|---|---|---|
+| `0x00` | type, 0 to 2 | `0x02` (TYPE: 0 Fire, 1 Aqua, 2 Storm) | The type rule (`func_800BBC78`) |
+| `0x04` | specials left | `0x60` (ATTACKS) | A special attack needs it above 0 |
+| `0x08` | special power | `0x46` (SPECIAL, whole part) / 7 | Special damage |
+| `0x0C` | HP | `0x3A` (HP, whole part) | Copied to the HP of the battle |
+| `0x1C` | evasion, percent | `0x62` / 5 | The evasion test |
+| `0x24` | attack power | `0x64` | Physical damage |
+| `0x28` | critical chance, percent | `0x72` | The critical test |
+| `0x2C` | reflect value | `0x78` | A reflect returns damage only when it is above 0 |
+| `0x30` | `100 - x` | `0x76` | The reflect percentage |
+| `0x34` | -1 | | Cleared each turn |
+| `0x38` | species | `0x7C`, less 10 when 10 or more | The row of the table `0x800C8E74` |
+| `0x3C` | form, 0 to 10 | `0x7E` | The size class and the model |
+
+So two values that [`breeding.md`](breeding.md) calls derived are the
+battle values: `0x64` is the attack power, and `0x62` gives the evasion.
+This agrees with the guess there that `0x64` is a power from MUSCLE and
+that `0x62` is a speed rating.
+
+**guess**: `0x72`, `0x76` and `0x78` come from the weapon and the
+reflector of the dragon (record `0x6F` and `0x75`, and the two gear lists
+of the town). Check it with the code that writes these record offsets.
+
+`D_800EEDF8`: the values that change in the battle, `0x24` bytes each.
+
+| Offset | Start value | Meaning |
+|---|---|---|
+| `0x00` | HP (`D_800EE5B8.0x0C`) | HP. Written back to `gBattleCtx` (above) |
+| `0x04` | special power | A copy |
+| `0x08` | reflect value | A copy |
+| `0x0C` | 0 | Count of physical attacks made |
+| `0x10` | 0 | Count of special attacks made |
+| `0x14` | 0 | The bonus, from -50 to 50 (see "Damage") |
+| `0x18` | 0 | Count of physical attacks that the other fighter made out of range |
+| `0x1C`, `0x20` | 0 | not known |
+
+Other per-fighter values:
+
+| Address | Type | Meaning | Evidence |
+|---|---|---|---|
+| `D_800EDB68` | `s32 [2][2]` | The command of each fighter, in two slots. `D_800EDB78` selects the slot: 1 when slot 0 of fighter 0 is -1. `battle-systems.md` reads a turn as two rounds, one for each slot | `func_800BB5A0` |
+| `D_800EDB38` | `s32 [2]` | The damage to fighter `i` this turn, -1 for none | The command handlers |
+| `D_800EE5B0`, `D_800EF888` | `s32` | The fighter that acts now, and the other fighter | `func_800BB5A0` |
+| `D_800EEE48` | `s16 [2]` | A state of 1 or 2 that changes the evasion test. Set to -1 at the start | `func_800BB920`, `func_800BEA9C` |
+| `D_800EEE50` | `0x140` bytes each | The model of the fighter. **inferred**: 20 `GsDOBJ2` of 16 bytes, because `+0x04` is a `GsCOORDINATE2 *` and the effects use `+0x20`, `+0x30` and `+0x50` as more objects | `func_800B6B44`, `func_8009FCE0` |
+| `D_800ECF30` | `s16 [2]` | Size class from the form: 0 for forms 0-2, 1 for 3-4, 2 for 5-8, 4 for 9, 3 for 10 | `func_800B82C0`, `0x800B8310` |
+| `D_800EC0F8` | `s16 [2]` | A copy of the type | `func_800B82C0` |
+| `D_800EDBB8` | `0x14` bytes each | `+0x00` animation number, `+0x04` frame. **inferred** from `Model_PoseAndDraw(anim, frame, ...)` in `func_800BFFF4` | |
+
+## The distance
+
+`D_8008D610[2]` (`0x8008D618`) is 0, 1 or 2. Phase 1 sets it to 1.
+**inferred**: it is the distance, because the move commands change it
+by 1 within 0 to 2, a physical attack hits only at 0, and
+`func_8009FCE0` sets a depth of `0x8FC`, `0xAF0` or `0xCE4` from it.
+
+## The turn
+
+`func_800BB5A0` (phase 4) runs the command handlers of both fighters:
+
+1. The fighter with the lower command number acts first. With the same
+   number, fighter 0 acts first.
+2. It calls `D_800C8D28[command]` for the first fighter, then swaps the
+   two fighters and calls the handler of the second.
+3. It limits each bonus (`D_800EEDF8.0x14`) to -50 to 50.
+4. It sets phase 5.
+
+So the order in a turn is: moves, then physical attacks, then special
+attacks, then reflects, then waits.
+
+| Command | Handler | Matched | What it does |
+|---|---|---|---|
+| 0, 1 | `func_800BB788` | yes | Move nearer. When the other fighter moves away (2), only the positions change. If not, at distance 0 the command becomes 6. Otherwise the distance goes down by 1 |
+| 2 | `func_800BB850` | yes | Move away. When the other fighter's command is 1, only the positions change. If not, at distance 2 the command becomes 6. Otherwise the distance goes up by 1 |
+| 3 | `func_800BB920` | yes | Physical attack |
+| 4 | `func_800BBC78` | yes | Special attack |
+| 5 | `func_800BC098` | yes | Reflect |
+| 6 | `func_800BC1CC` | yes | Wait |
+
+The names of the commands are **inferred** from what each handler does.
+Commands 0 and 1 have the same handler. The difference between them is
+not found. The move-away handler tests for 1 only, not 0.
+
+## Damage
+
+`r(n)` below is a random number from the exe function `func_80049D70`,
+`(rand & 0xFF) * n >> 8`, so from 0 to `n - 1`.
+
+### Physical attack (command 3)
+
+At a distance above 0 the attack does nothing. The other fighter's
+`0x18` count goes up by 1, and the bonus of the attacker goes down by 5.
+
+At distance 0:
+
+1. **Evasion.** The test is skipped when the attacker's state
+   (`D_800EEE48`) is 1 or the target's state is 2. If not, `t` is
+   `r(100)`, or half of it when the attacker's state is 2 or the
+   target's state is 1. When the target's evasion is `t` or more, and the
+   target's command is not also 3, the target evades. The game sets the
+   evade bit of the target, and the attacker's bonus goes down by 5.
+2. **Spread.** `v = r(21) - 10 + bonus`.
+3. **Critical.** When `(rand & 0xFF) * 25 >> 6` (0 to 99) is less than
+   the critical chance, and the target did not evade, `v` goes up by 50
+   and the game sets the critical bit of the attacker.
+4. **Damage.** `attack power * (v + 100) / 100`, to `D_800EDB38` of the
+   target. The attack count goes up by 1.
+
+So two attacks at the same time cannot be evaded.
+
+### Special attack (command 4)
+
+1. The attacker needs a special left (`D_800EE5B8.0x04` above 0). If not,
+   nothing happens. The handler does not subtract 1. `battle-systems.md`
+   finds the subtraction in phase 3 and in `func_800C3608`.
+2. When the target's command is 3, the distance is 0, and the attacker
+   did not evade, the special is lost. So a physical attack at close
+   range stops a special.
+3. `v = r(11) - 5 + bonus`, then the type rule changes `v` by 10.
+4. Damage: `special power * (v + 100) / 100`, to the target.
+5. When the target's command is 5 (reflect), the handler stops here.
+6. If not, the special count goes up by 1, and the evasion test of the
+   physical attack runs (without the test of command 3).
+
+### The type rule
+
+`func_800BBC78`, `0x800BBC78`, a `switch` on the attacker's type:
+
+| Attacker | Target Fire | Target Aqua | Target Storm |
+|---|---|---|---|
+| Fire (0) | 0 | -10 | +10 |
+| Aqua (1) | +10 | 0 | -10 |
+| Storm (2) | -10 | +10 | 0 |
+
+The value is added to `v`, so the damage changes by about 10 percent.
+Fire beats Storm, Storm beats Aqua, and Aqua beats Fire. The physical
+attack has no type rule.
+
+This is the only three-way rule in the turn code. The owner's account of
+rock-paper-scissors rules (not measured) agrees with it.
+
+### Reflect (command 5)
+
+When the other fighter makes a special attack and has a special left:
+
+1. The damage of that special to the reflecting fighter is cancelled
+   (-1).
+2. When the reflect value (`0x2C`) is above 0, the attacker takes
+   `damage * (r(11) + x - 5) / 100`, with `x` the record byte `0x76`. So
+   the reflected part is from `x - 5` to `x + 5` percent.
+
+A reflect has no effect on a physical attack.
+
+### Wait (command 6)
+
+When the fighter takes no damage this turn, or evades, its bonus goes up
+by 10.
+
+### What the bonus does
+
+The bonus (`D_800EEDF8.0x14`) is added to `v` of each attack, so each
+point is 1 percent of damage. A miss out of range, or an evaded attack,
+costs 5. A wait with no damage gives 10. The limit is 50 either way.
+
+## The draw of a fighter
+
+`func_800BFFF4` (matched) draws both fighters each frame:
+
+1. For each fighter it animates the model (`Model_PoseAndDraw` with the
+   animation and frame of `D_800EDBB8`).
+2. When the fighter's form is 10 and the animation is 0, 1, 2 or 6, it
+   sets `D_800C474C[i]` to the type + 1. Then `func_8009FCE0` calls
+   `func_800B6B44`, which draws 16 small moving sprites near the
+   fighter, with a texture from the type. **inferred**: a form 10 dragon
+   has a glow in the colour of its type.
+3. It calls `func_8009E698` one time.
+4. It calls `func_8009FCE0(i)` for each fighter, unless
+   `D_8008D610[18]` hides it.
+
+### The effect flags
+
+`D_800ED6A0` and `D_800EB878` are `s16 [30][2]`, by effect and fighter.
+`func_800B9308` (matched) clears all of `D_800ED6A0` and sets all of
+`D_800EB878` to 1. An effect is drawn while its flag in `D_800ED6A0` is
+not 0. At its end it sets the flag to 0 and `D_800EB878` to 1. Details
+are in [`vs-split.md`](vs-split.md).
+
+### func_8009E698: starts the effects
+
+Status: **measured** for the code shape, **inferred** for the meaning.
+
+- `void func_8009E698(s32 bits)`, 1,290 instructions, frame `0x18`,
+  saves `$s0`-`$s3`. A leaf: it calls nothing. No jump table.
+- One caller: `func_800BFFF4`, with `(D_800EDC00 >> 9) & 3`. Bit 0 and
+  bit 1 are kept in a local `s16 [2]`, indexed by `i == 0`. So fighter 0
+  tests bit 1 and fighter 1 tests bit 0.
+- First it sets `D_800EC888[i]` from the size class: 0 for class 0,
+  `0x200` for class 3, `0x100` for the others.
+- Then, for each fighter, it reads the state `D_800EC0C8[i]` and the
+  value `D_800EC0FC[i]`. At the values 37, 47, 50 and 74 it sets one or
+  more flags of `D_800ED6A0` to 1 or 2, and clears others with
+  `D_800EB878`, `D_800ED67C`, `D_800EC1F8` and `D_800EC6F8`.
+
+**inferred**: this is the place where an action starts its effects at a
+fixed point of the action. What `D_800EC0FC` counts is not read.
+
+### func_8009FCE0: draws the effects of one fighter
+
+`void func_8009FCE0(s16 i)`. One function of 12,386 instructions with
+27 effect blocks. See [`vs-split.md`](vs-split.md).
+
+### func_800B1B58, func_800B278C, func_800B31A0: effects 11, 12, 13
+
+Each takes the fighter `i`. `func_8009FCE0` calls each one when its
+flag (`D_800ED6A0` offset `0x2C`, `0x30`, `0x34`) is not 0. The three
+share the timer `D_800ECF78[i]` and stop after 37 frames.
+
+| Function | Instr. | Frame | Draws (**inferred** from the helpers) |
+|---|---|---|---|
+| `func_800B1B58` | 781 | `0xD8` | Up to 5 parts in the slots `D_800C9290[i][5]` (-1 is a free slot). Three `rtps` each. Uses the object `D_800EEE50[i]` |
+| `func_800B278C` | 645 | `0xB0` | A ring of 8 quads (`func_800B06F4`) and a ring of 16 quads (`func_800B0918`), with a scale (`func_80034460`) |
+| `func_800B31A0` | 1,137 | `0xC0` | A ring of 8 quads, with `func_800340D0` and `func_800341A0` (the sine pair of `func_800B6B44`) |
+
+### func_800B4364: effects 18 to 26
+
+`void func_800B4364(s32 i, s32 k, s32 n)`. `func_8009FCE0` calls it with
+`k` from 18 to 26 and `n = k - 18`. 2,552 instructions, frame `0x1B8`.
+
+- It reads a value from `D_800C7110[n]`.
+- It keeps its state in `D_800ED67C[i]`. When the state is 0 it sets up
+  the effect: clears `D_800ED660`, `D_800ED678`, `D_800EDB00`,
+  `D_800EC6F4` for the fighter, and sets `D_800ECA40[i]` to 13 when the
+  flag of `k` is 1, or to 10. The state 26 (`0x1A`) has its own branch.
+- It draws with the mesh helpers: `func_800B1114` (flat triangles and
+  quads), `func_800B15B4` (shaded triangles and quads), `func_800B06F4`
+  and `func_800B0918` (rings).
+- It uses many tables in `.data` (`0x800C9800`-`0x800CB810`).
+
+Effect 1 hands its work to this function for the size classes 2, 3 and
+4 (effects 21, 18 and 24). **inferred**: effects 18 to 26 are three
+sizes of three effects.
+
+## For a matching try
+
+| Function | Instr. | Frame | Saved | Jump tables | Callees |
+|---|---|---|---|---|---|
+| `func_8009E698` | 1,290 | `0x18` | `$s0`-`$s3` | none | none |
+| `func_8009FCE0` | 12,386 | `0x310` | `$s0`-`$s7`, `$fp`, `$ra` | none | see [`vs-split.md`](vs-split.md) |
+| `func_800B1B58` | 781 | `0xD8` | `$s0`-`$s7`, `$fp`, `$ra` | none | `func_80034DD0`, `func_800385E0` (2), `func_800388A0` (2), `func_8003682C` (2) |
+| `func_800B278C` | 645 | `0xB0` | `$s0`-`$s7`, `$fp`, `$ra` | none | `func_80034DD0` (3), `func_80034460` (2), matrix calls (3 each), `func_800B06F4`, `func_800B0918` |
+| `func_800B31A0` | 1,137 | `0xC0` | `$s0`-`$s7`, `$fp`, `$ra` | none | `func_80034DD0` (3), `func_80034460` (2), matrix calls (3 each), `func_800340D0`, `func_800341A0`, `func_80034430`, `func_800B06F4` |
+| `func_800B4364` | 2,552 | `0x1B8` | `$s0`-`$s7`, `$fp`, `$ra` | none | matrix calls (10 each), `func_80034B10` (6), `func_80034B40` (4), `func_800345A0` (4), `func_800345D0` (4), `func_80034460` (4), `func_800B06F4` (4), `func_80035060` (2), `func_800B1114` (2), `func_800B0918` (2), `func_800340D0` (2), `func_800341A0` (2), `func_800349D8`, `func_80034350`, `func_800B15B4` |
+
+"Matrix calls" is the sequence `func_800385E0`, `func_800388A0`,
+`func_8003682C` with `(GsCOORDINATE2 *, MATRIX *)`, as in the matched
+`func_800B6B44`.
+
+Notes for each:
+
+- `func_8009E698`: all globals are `s16 [2]` arrays read as
+  `base + i * 2` (`D_800ECF30`, `D_800EC888`, `D_800EC0C8`, `D_800EC100`,
+  `D_800ED6A0`, `D_800ECF78`, `D_800EC1F8`, `D_800EC6F8`, `D_800EB870`,
+  `D_800EC0FC`, `D_800EB878`, `D_800ED67C`). The loop counter is an
+  `s16` (`sll 16`/`sra 16` pairs). It keeps many base addresses in
+  registers, so the C probably has local pointers or GCC hoisted them.
+  Start from `func_800B9308` (the same arrays as `s16 [][2]`).
+- `func_800B1B58`, `func_800B278C`, `func_800B31A0`: the argument is
+  stored to its home slot (`sw $a0, 0xD8($sp)` in `func_800B1B58`) and
+  read again, as in `func_8009FCE0`. Each computes
+  `D_800972FC + i * 2` at the start into an `s16` local. Each ends with
+  the same timer code (see "The effect flags"). Start from
+  `func_800B6B44` and `func_800B7C54`.
+- `func_800B4364`: 43 `mult` and 14 `div`. The three arguments are all
+  stored to their home slots. Start from `func_800B6B44` for the matrix
+  part and from the matched mesh helpers for the calls.
+- `D_800EEE50` is indexed `i * 0x140` (`(i * 5) << 6`).
+- The exe calls are prototyped in `src/main/80017E1C.c` and
+  `src/job/vs/800B6B44.c`. **inferred** from their arguments:
+  `func_80034DD0` is `RotMatrix`, `func_80034460` is `ScaleMatrix`,
+  `func_800385E0` and `func_800388A0` are `GsGetLw` and `GsGetLs`, and
+  `func_8003682C` is `GsSetLsMatrix`. These SDK names are not checked
+  against a library signature.
+
+## Not done
+
+- Phases 0, 2, 3 and 5 are not traced here. `battle-systems.md` has
+  them, with the CPU and the subtraction of the specials left.
+- The difference between commands 0 and 1.
+- What `D_800EEE48` states 1 and 2 are.
+- What `D_800EC0FC` counts, so the exact points where effects start.
+- What each effect looks like. A capture at each flag would name them.
+- The record offsets `0x72`, `0x76`, `0x78`, `0x7C` and `0x7E` are read
+  here, but the code that writes them is not found.
+- No JP compare of the battle rules.
