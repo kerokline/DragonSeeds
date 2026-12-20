@@ -9,13 +9,24 @@ void func_80035360(void *arg0, void *arg1, s32 arg2);
 s32 func_800D39C8(s32 sel, s32 row, s32 count);
 void func_800D6E60(void);
 
+/* The field names are the US offsets. JP has shorter name fields, so the
+ * JP fields are lower (as in 800C3144.c). */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x214];
+    /* 0x214 */ s32 unk224;
+    /* 0x218 */ u8 unk228[0x110];
+    /* 0x328 */ u8 unk348;
+    /* 0x329 */ u8 unk349[0x46];
+    /* 0x36F */ u8 unk38F[7];
+#else
     /* 0x000 */ u8 unk0[0x224];
     /* 0x224 */ s32 unk224;
     /* 0x228 */ u8 unk228[0x120];
     /* 0x348 */ u8 unk348;
     /* 0x349 */ u8 unk349[0x46];
     /* 0x38F */ u8 unk38F[7];
+#endif
 } Unk84350;
 
 typedef struct {
@@ -29,9 +40,16 @@ typedef struct {
     /* 0x0E */ u8 unkE;
 } UnkDAE0;
 
+/* A text line of 2-byte glyphs. On JP it starts at 0x34 and has 13
+ * glyphs. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x00 */ u8 unk0[0x34];
+    /* 0x34 */ s16 unk98[13];
+#else
     /* 0x00 */ u8 unk0[0x98];
     /* 0x98 */ s16 unk98[19];
+#endif
 } UnkFFAB8;
 
 extern s32 D_8010D384;
@@ -65,7 +83,11 @@ extern s32 D_8008A940;
 
 /* US 0x800C9A44 */
 void func_800C9A44(void) {
+#ifdef VERSION_JP
+    s16 tail[6] = {0x31, 0x6D, 0xA7, 0x62, 0x85, 0x15};
+#else
     s16 tail[2] = {0x5C6, 0x5B0};
+#endif
     s32 ok;
     s16 i;
     /* The temps keep fold() from moving the constants: retail adds -7, -4
@@ -104,6 +126,18 @@ void func_800C9A44(void) {
                     D_8010D366++;
                 }
                 D_8010D368 = D_8010D364;
+#ifdef VERSION_JP
+                for (i = 0; i < 13; i++) {
+                    if (i < D_8010D366) {
+                        D_800FFAB8.unk98[D_8010D366 - (i + 1)] = D_8010D368 % 10 + 0x21;
+                        D_8010D368 /= 10;
+                    } else if (i < D_8010D366 + 6) {
+                        D_800FFAB8.unk98[i] = tail[i - D_8010D366];
+                    } else {
+                        D_800FFAB8.unk98[i] = 0;
+                    }
+                }
+#else
                 for (i = 4; i < 19; i++) {
                     if (i <= D_8010D366 + 3) {
                         s32 t = i - 7;
@@ -118,6 +152,7 @@ void func_800C9A44(void) {
                         D_800FFAB8.unk98[i] = 0;
                     }
                 }
+#endif
                 D_8010DAF0 = &D_800FFAB8;
                 D_80100CDD = 0;
                 D_80100BD8 = 0;
@@ -154,14 +189,18 @@ void func_800C9A44(void) {
             func_800D6E60();
         }
         if (D_8010D36A != 0) {
+#ifdef VERSION_JP
+            if (D_8010D140 != 0 && ok != 0) {
+#else
             if (D_8010D128[7] != 0) {
                 func_800D6E60();
-                if (D_8008A938 & 0x80) {
+                if (D_8008A938 & SM_PAD_CLOSE) {
                     func_8001A6DC(3);
                 }
                 return;
             }
             if (D_8010D128[6] != 0 && ok != 0) {
+#endif
                 if (D_8008A938 & SM_PAD_OK) {
                     func_8001A6DC(1);
                     if (D_80100BD8 == 0) {
@@ -186,7 +225,7 @@ void func_800C9A44(void) {
                 return;
             }
         }
-        if (D_8010D36A == 0 && D_8010D140 != 0 && (D_8008A938 & 0x80)) {
+        if (D_8010D36A == 0 && D_8010D140 != 0 && (D_8008A938 & SM_PAD_CLOSE)) {
             func_8001A6DC(3);
             D_8010D384 = 0x8000000A;
         }
