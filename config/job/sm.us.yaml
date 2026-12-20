@@ -136,7 +136,7 @@ segments:
       - [0x2B3D4, c, 800C8AEC]
       - [0x2B774, c, 800C8E8C]
       - [0x2BD2C, c, 800C9444]
-      - [0x2C32C, asm, sm_text_2C32C]
+      - [0x2C32C, c, 800C9A44]
       - [0x2C968, c, 800CA080]
       - [0x2CDF8, c, 800CA510]
       - [0x2D27C, c, 800CA994]
