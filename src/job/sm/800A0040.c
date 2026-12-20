@@ -41,9 +41,14 @@ void func_800A18AC(s32 arg0, s32 arg1, s32 arg2);
 void func_800BF5CC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void TownMap_Enter(s32 place);
 
-/* The save block, with the US offsets (docs/town.md). */
+/* The save block, with the US offsets (docs/town.md). JP has shorter name
+ * fields. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x218];
+#else
     /* 0x000 */ u8 unk0[0x228];
+#endif
     /* 0x228 */ s32 unk228;
     /* 0x22C */ s32 unk22C;
     /* 0x230 */ s32 unk230;
@@ -53,7 +58,11 @@ typedef struct {
     /* 0x321 */ u8 unk321;
     /* 0x322 */ u8 unk322;
     /* 0x323 */ u8 unk323;
+#ifdef VERSION_JP
+    /* 0x324 */ u8 unk324[0x14];
+#else
     /* 0x324 */ u8 unk324[0x24];
+#endif
     /* 0x348 */ u8 unk348;
     /* 0x349 */ u8 unk349;
     /* 0x34A */ u8 unk34A[0x45];
@@ -97,6 +106,22 @@ typedef struct {
     /* 0xF */ u8 unkF;
 } Unk10;
 
+/* The button that shows the next panel: US 0x20, JP 0x10. */
+#ifdef VERSION_JP
+#define TM_PAD_PANEL 0x10
+#else
+#define TM_PAD_PANEL 0x20
+#endif
+
+/* The VRAM y and the texture v of the place markers. */
+#ifdef VERSION_JP
+#define TM_MARK_Y 0x1A8
+#define TM_MARK_V 0xA8
+#else
+#define TM_MARK_Y 0x170
+#define TM_MARK_V 0x70
+#endif
+
 #define setaddr(p, _addr) (((PTag *)(p))->addr = (u32)(_addr))
 #define getaddr(p) (u32)(((PTag *)(p))->addr)
 #define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
@@ -137,6 +162,10 @@ extern s16 D_800E4B6C[][6];
 extern s32 D_800E4AE4[][4];
 extern u8 D_800E4B44[][4];
 extern s16 D_800E4CD8[][9];
+#ifdef VERSION_JP
+/* JP-only: the four glyphs of the date label. */
+extern s16 D_800E0318_jp[];
+#endif
 extern Unk24 D_80092170[];
 extern Unk24 D_80092290[];
 extern Unk10 D_800931F8[];
@@ -163,7 +192,11 @@ void TownMap_Run(void) {
         }
         D_8010D228 = 0;
         func_8001AF50(0, 0x60000000, -0xA0, 0x44, 0x140, 0x34, 0x96, 0x32, 0);
+#ifdef VERSION_JP
+        func_8001AF50(1, 0x60000000, -0xC, -0x6C, 0x98, 0x18, 0x96, 0x32, 0);
+#else
         func_8001AF50(1, 0x60000000, -0x34, -0x6C, 0xC0, 0x18, 0x96, 0x32, 0);
+#endif
         func_8001AF50(2, 0x60000000, -0xA0, -0x78, 0x140, 0xF0, 0x96, 0x32, 0);
         func_8001AF50(3, 0x60000000, -0xC, -0x54, 0x98, 0x98, 0x96, 0x32, 0);
         func_8001AE4C(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
@@ -270,7 +303,7 @@ void TownMap_Run(void) {
             if (gPadPressed & SM_PAD_OK) {
                 Snd_PlaySe(1);
                 gTownMapStep++;
-            } else if (gPadPressed & 0x20) {
+            } else if (gPadPressed & TM_PAD_PANEL) {
                 if (D_80084670 != 0) {
                     D_8010D228 = 1;
                 }
@@ -286,19 +319,32 @@ void TownMap_Run(void) {
             break;
         case 1:
             func_800A1E58(0, 0x90, 0x20);
-            if (gPadPressed & 0x20) {
+#ifdef VERSION_JP
+            /* JP has one button for the next panel, and no back test. */
+            if (gPadPressed & TM_PAD_PANEL) {
+                D_8010D228 = 2;
+            }
+#else
+            if (gPadPressed & TM_PAD_PANEL) {
                 D_8010D228 = 2;
             } else if (gPadPressed & SM_PAD_BACK) {
                 D_8010D228 = 0;
             }
+#endif
             break;
         case 2:
             func_800A24F4(0, 0x90, 0x20);
-            if (gPadPressed & 0x20) {
+#ifdef VERSION_JP
+            if (gPadPressed & TM_PAD_PANEL) {
+                D_8010D228 = 0;
+            }
+#else
+            if (gPadPressed & TM_PAD_PANEL) {
                 D_8010D228 = 0;
             } else if (gPadPressed & SM_PAD_BACK) {
                 D_8010D228 = 0;
             }
+#endif
             break;
         default:
             D_8010D228 = 0;
@@ -319,6 +365,15 @@ void TownMap_Run(void) {
         TownMap_Enter(D_8010D1F8[0]);
         break;
     }
+#ifdef VERSION_JP
+    /* JP draws one help panel, and only on the map. */
+    if (D_80084670 != 0) {
+        if (D_8010D228 == 0) {
+            func_8001AE4C(1, 0, 0x2C0, 0x100, 0, 0xC, 0xAC, 0x50, 0x10, 0, 0, 0x380, 0x1E9);
+            func_80035610(&D_80092170[1], D_8005AC58[D_800972FC], 4);
+        }
+    }
+#else
     if (D_80084670 != 0) {
         switch (D_8010D228) {
         case 0:
@@ -341,6 +396,7 @@ void TownMap_Run(void) {
         func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x10, 0xC0, 0x38, 0x20, 0xB8, 0xA0, 0x380, 0x1E4);
         func_80035610(&D_80092170[1], D_8005AC58[D_800972FC], 2);
     }
+#endif
     if (gTownMapStep < 5) {
         if (gSave.unk320 != 0 && (gSave.unk323 == 0 || D_8010D228 == 0)) {
             func_8001AE4C(7, 0, D_800E4C6C[8][0], 0x100, 0, 8, 0x38, 0x58, 0x70,
@@ -365,6 +421,26 @@ void TownMap_Run(void) {
         }
     }
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+#ifdef VERSION_JP
+    for (i = 0; i < 4; i++) {
+        Text_DrawGlyph(D_800E0318_jp[i], i * 32 + 0xB8, 0x10, 3);
+    }
+    i = D_80084578;
+    func_8001B324(&i, buf);
+    for (i = 0; i < 4; i++) {
+        D_80092170[0].unk6 = -0x68;
+        D_80092170[0].unk4 = i * 8 - 8;
+        D_80092170[0].unkE = D_800E4B44[buf[i + 4]][0];
+        D_80092170[0].unkF = D_800E4B44[buf[i + 4]][2];
+        func_80035610(&D_80092170[0], D_8005AC58[D_800972FC], 3);
+    }
+    i = gSave.unk22C;
+    func_800BF5CC(i, 0xC8, 0x10, 2);
+    i = gSave.unk230;
+    func_800BF5CC(i, 0xE8, 0x10, 2);
+    i = gSave.unk234;
+    func_800BF5CC(i, 0x108, 0x10, 2);
+#else
     i = D_80084578;
     func_8001B324(&i, buf);
     for (i = 0; i < 4; i++) {
@@ -391,6 +467,7 @@ void TownMap_Run(void) {
     }
     Text_DrawGlyph(0x5AF, 0xC8, 0xF, 3);
     Text_DrawGlyph(0x5AD, 0x110, 0xF, 3);
+#endif
     func_80035360(D_80093208, D_8005AC58[D_800972FC], 4);
     func_800A18AC(0, 0, 0xB8);
     D_8010D190[1] = 0;
@@ -406,9 +483,9 @@ void TownMap_Run(void) {
         x = D_800E4BCC[i][0];
         y = D_800E4BCC[i][1];
         if (i == D_8010D1F8[0]) {
-            func_8001AE4C(2, 0, 0x380, 0x170, 0, x, y, 8, 8, 0, 0x70, 0x380, 0x1EE);
+            func_8001AE4C(2, 0, 0x380, TM_MARK_Y, 0, x, y, 8, 8, 0, TM_MARK_V, 0x380, 0x1EE);
         } else {
-            func_8001AE4C(2, 0, 0x380, 0x170, 0, x, y, 8, 8, 0, 0x70, 0x380, 0x1EF);
+            func_8001AE4C(2, 0, 0x380, TM_MARK_Y, 0, x, y, 8, 8, 0, TM_MARK_V, 0x380, 0x1EF);
         }
         func_80035610(&D_80092170[2], D_8008A7D8[D_800972FC], 0);
     }

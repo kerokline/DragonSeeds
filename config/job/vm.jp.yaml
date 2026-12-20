@@ -52,6 +52,10 @@ segments:
       - [0x0, rodata, vm_rodata]
       - [0x10, .rodata, 8009DB30]
       - [0x3C, rodata, vm_rodata_3C]
+      - [0xD8, .rodata, 8009E290]
+      # The jump table of 8009E290 is 0x84 bytes. With subalign 2, the next
+      # file would start at 0x15C, so four zero bytes fill the gap.
+      - [0x15C, pad]
       - [0x160, .rodata, 800A0D88]
       - [0x178, rodata, vm_rodata_178]
       - [0x1E8, .rodata, 800A595C]
@@ -60,7 +64,7 @@ segments:
       - [0x2F0, c, 8009D9A4]
       - [0x480, c, 8009DB30]
       - [0xBB0, c, 800A85F4]
-      - [0xBE0, asm]
+      - [0xBE0, c, 8009E290]
       - [0x364C, c, 800A0D88]
       - [0x4008, c, 800A16EC]
       - [0x42A8, c, 800A8634]
