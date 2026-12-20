@@ -13,7 +13,10 @@ This page shows the arithmetic that makes a new dragon. It comes from the
 game's code, not from play. It gives the rules and not the game's tables:
 the table contents are game data.
 
-The Japanese disc is not checked yet.
+The two functions that this page depends on most are matched on both
+discs: the one that writes a new dragon, and the one that makes a dragon
+grow. The Japanese disc has the same rules for the Nursery and for
+growth. Its tables and its name arithmetic are not compared yet.
 
 ## The inputs
 
@@ -106,6 +109,10 @@ value[i] = value[i] * 1.1    for all other values
 
 So each value grows by 10%, and your two selections grow by 20%.
 
+The game has a bug here, on both discs. The code keeps the nine values in
+a list that has space for eight. The ninth value is written over a saved
+register of the function that called it.
+
 ## Step 5: the growth rates
 
 Each of the five values with decimals (weight, HP, Speed, Muscle, Special)
@@ -123,10 +130,61 @@ The game uses the rates in three places:
 
 - An item from the junk shop adds `value * 0.04 * rate` to one value.
 - The Training Center multiplies the result of a training by the rate.
-- When you leave a shop or the Clone Lab, the game applies growth to
-  each dragon with its rates.
+- As time goes by, the game applies growth to your dragon with its
+  rates. See "Growth over time".
 
 An item cannot raise a value above 999.99.
+
+## Growth over time
+
+The game counts time in steps of 3 hours. Most actions, such as leaving a
+shop, take one step. A rest takes all the steps to 06:00 of the next day.
+
+For each step, a dragon gains weight and HP:
+
+```
+weight gain = 0.3 * weight rate
+HP gain     = 3.0 * HP rate
+```
+
+The game calculates in hundredths and drops the remainder. So a weight
+rate of 1.00 gives 0.30 for each step, and a rate of 0.85 gives 0.25.
+
+Training gives Speed, Muscle and Special. The Training Center gives a
+gain `n` for each of the three:
+
+```
+Speed gain   = 1.5 * n * Speed rate
+Muscle gain  = n * Muscle rate
+Special gain = n * Special rate
+```
+
+The limits are 99.90 for weight and 999.90 for each of the other four
+values.
+
+The new dragon in the Nursery slot gains weight and HP only after its
+first stage step. Training does not change it.
+
+### The calendar
+
+- A day starts at 06:00. When the hour reaches 24, the next day starts at
+  06:00.
+- A year has 12 months and 365 days. February has 28 days, and there is
+  no leap day.
+- The year counts from 0 to 9999, and then starts at 0 again.
+
+### Age and stages
+
+A dragon gets one day older for each 6 steps, up to an age of 999 days.
+One action adds one day at most.
+
+Each stage has a length in days. The lengths come from the starting
+values of the dragon: the same numbers that a stage step adds to Wisdom.
+When the age reaches the end of a stage, the next day gives the next
+stage step (see "The form").
+
+Some forms get weaker with age. For these forms, Muscle, HP and Special
+each lose 10% on each new day. Which forms these are is not read yet.
 
 ## The name
 
@@ -222,8 +280,9 @@ select the path:
    25%. The game makes up to 10 rounds, and each round can also stop
    with no special form.
 
-Some phrases always give the second special form at the fourth step.
-The game marks the dragon for this when it is made.
+Six phrases always give the second special form at the fourth step:
+phrase numbers 32, 35, 36, 37, 42 and 43. The game marks the dragon for
+this when it is made.
 
 Each species has three names. The two special forms have their own
 names, and all the other forms have the first name.
@@ -257,7 +316,7 @@ The player research is very accurate.
 | The phrase and the species change how fast a dragon grows | Correct. See "Step 5" |
 | Weight has a second decimal that the game does not show | Correct. The game keeps two decimals and shows one. The table has one decimal. The second decimal comes from the multiplication in the Nursery |
 | To select weight in the Nursery raises the weight, not its growth | Correct. It multiplies the weight by 1.2 in place of 1.1 |
-| Each species has a fixed weight growth | Not confirmed. Only Winged, Wasp and Natura have a fixed weight rate. The player numbers are gains for each step of time, and the code for those is not read yet |
+| Each species has a fixed weight growth (0.30, 0.25 or 0.90) | Partly. A step of 3 hours adds 0.3 times the weight rate. A rate of 1.00 gives 0.30, and the rate of Winged and Wasp (0.85) gives 0.25. Natura (1.40) gives 0.42, not 0.90. For the other five species the rate comes from the phrase, so it is not fixed |
 | The form of a dragon is random | Partly. See "The form". The first branch is random only when you select neither Muscle nor Special in the Nursery. The special forms are random, and Wisdom changes the chances |
 | Some names change what a dragon becomes when it grows | Partly. A name from a word list changes the growth rates. No other effect of the name is found yet |
 
@@ -268,9 +327,9 @@ item count that goes back to 0 at 256, and the list of 16 champions.
 ## What is not known
 
 - Which count divides the branch at the third step of the form.
-- Which phrases always give the second special form.
-- The growth that the game applies when you leave a place.
-- The function that writes the new dragon is not matched yet. This page
-  is from its disassembly.
-- The Japanese disc. Its names are 6 characters, and its text codes are
-  different, so the name arithmetic can be different.
+- How the Training Center makes the three training gains.
+- Which forms get weaker with age.
+- Two more values that the game calculates for each dragon, from Muscle,
+  Speed, weight and two tables. Their use is not known.
+- The tables and the name arithmetic of the Japanese disc. Its names are
+  6 characters, and its text codes are different.
