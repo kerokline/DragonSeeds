@@ -200,7 +200,7 @@ The player research is very accurate.
 |---|---|
 | A list of the base values of all 256 phrases | 251 of the 256 rows are the same as the game's table. Two rows differ by 1 in one value. Three rows near each other are not in the correct position |
 | A phrase gives one of five rows, "five down" from its position in the list | Correct. In the game's table, the five rows are 2 before the phrase to 2 after it. The player list starts 2 rows early, so the two descriptions are the same |
-| The five rows look equally likely | Not correct. The middle row has a chance of 40%, and each of the other four has 15% |
+| The game selects one of the five rows at random | Correct. The chances are not equal: the middle row has 40%, and each of the other four has 15% |
 | The species differences for weight, HP, Muscle, Speed and Special | Correct for all 8 species |
 | The species does not change Wisdom or the count of special attacks | Correct |
 | The types that each species can have | Correct for all 8 species |
