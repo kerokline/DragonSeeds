@@ -36,7 +36,7 @@ its image, and an include path for the folder of that image.
 
 | Tool | Does |
 |---|---|
-| `try.py FILE.c` | Compiles the file and compares each function with the retail function. Prints the rows that differ and a count. `-q` prints the count only. `--aligned` aligns the two with difflib, so an insert counts once and not as a shift. `--range A:B` counts only the rows at retail index A to B-1. `--func` and `--addr` select one function. |
+| `try.py FILE.c` | Compiles the file and compares each function with the retail function. Prints the rows that differ and a count. `-q` prints the count only. `--aligned` aligns the two with difflib, so an insert counts once and not as a shift. `--range A:B` counts only the rows at retail index A to B-1. `--block A:B` compares one part of a large function (see below). `--loose` ignores the registers. `--func` and `--addr` select one function. |
 | `dump.py FILE.c` | Writes the RTL dumps of `cc1` (cse, loop, combine, sched, lreg, greg) and prints their paths. |
 | `pri.py FILE.c` | Lists each pseudo register with its references, life, priority `floor_log2(refs) * refs / life` and hard register. `--saved` shows saved registers only. `--uids A:B` shows the pseudos set in those insns, with the source of each set. |
 | `perm.py FILE.c START:COUNT...` | Tries each order of the lines of each block, compiles each variant and stops at 0. `--same` uses one order for all blocks. `--move` moves one line only. |
@@ -120,6 +120,34 @@ Make a first draft of an unmatched function:
 ```sh
 python3 tools/match/m2c.py Breed_Menu
 ```
+
+## Compare one part of a large function
+
+Use `--block A:B` when a draft has only some parts of a large function.
+`A` and `B` are retail indexes or US addresses, as for `--range`. The tool
+does these steps:
+
+1. It finds the part of our code that is most like retail words `A` to
+   `B-1`.
+2. It aligns that part with the retail words, as `--aligned` does.
+3. It removes our rows before and after the part. These rows are other
+   parts of our function.
+
+Add `--loose` to ignore the register fields. A base register `$sp` stays,
+so a frame offset stays visible. The loose count shows the shape of the
+part: the opcodes, the constants and the frame offsets.
+
+```sh
+python3 tools/match/try.py drafts/us/vs/8009FCE0.c --block 0x800A7C10:0x800A8050 --loose
+```
+
+Read the rows at the two ends of the part. Code that is near the edge of
+a part can belong to the next part. The alignment can also move by one row
+on code that repeats.
+
+Only the full function can give the correct registers and spill slots.
+Thus, make the loose count small for each part first. Then make the
+registers correct when all parts are in the draft.
 
 ## Rules
 
