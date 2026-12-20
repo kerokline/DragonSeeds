@@ -44,14 +44,21 @@ void func_800AC724(s32 arg0, u8 *arg1) {
     }
     i = 0;
     m = (s16)n;
+#ifdef VERSION_JP
+    /* JP shifts the row before the goto loop, and loads the table in it. */
+    t = (arg0 << 16) >> 15;
+#define AC724_ROW(j) D_800EC7F8[t + i][j]
+#else
     tbl = D_800EC7F8;
     t = arg0 << 16;
+#define AC724_ROW(j) tbl[(t >> 15) + i][j]
+#endif
 loop:
     /* REFACTOR(weight): loop-depth weight for the inner loop without invariant motion, as in 0x800AC548 */
     do {
         for (j = 0; j < 50; j++) {
-            tbl[(t >> 15) + i][j].tag = 0x09000000;
-            p = &tbl[(t >> 15) + i][j];
+            AC724_ROW(j).tag = 0x09000000;
+            p = &AC724_ROW(j);
             p->rgbc0 = 0x2E808080;
             k = j - j / m * n;
             D_800EC6F0 = p;
