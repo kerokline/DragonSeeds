@@ -696,9 +696,10 @@ replaces the round-4 table.
 | `JOB/SM.X` | `0x800A15A4` (4, the same two instructions as before), `0x800CCD78` (4), `0x800D9344` (7), `0x800B4E2C` (12), `0x800D6158` (25), `0x800BE048` (56), `0x800C4228` (77), `0x800A32D4` (174), `0x800BC434` (202), `0x800A6804` (about 325), `0x800CAC94` (337), `0x800D9680` (501, first draft) |
 | `JOB/VS.X` | `0x800B9F70` (12), `0x800C3608` (49), `0x800B98B4` (139), `0x800C0508` (140), `0x800B278C` (163), `0x800B7264` (256), `0x800BAF20` (256) |
 
-The near-miss C files of round 5 are in WSL on the owner's machine, at
-`~/ds-r5/<lane>/nearmiss/<ADDR>.c`, with the notes of each lane in
-`~/ds-r5/<lane>/NOTES.md`. The lanes are `exe`, `small` (CM, DM, TM, VM),
+The newest draft of each open function is now in
+[`drafts/`](../drafts/README.md), with the notes of each lane in
+`drafts/notes/`. The round-5 files came from WSL on the owner's machine:
+`~/ds-r5/<lane>/nearmiss/<ADDR>.c` and `~/ds-r5/<lane>/NOTES.md`. The lanes are `exe`, `small` (CM, DM, TM, VM),
 `sm-a`, `sm-b`, `sm-c`, `vs-a` and `vs-b`. A function that round 5 did not
 work on has its file in `~/ds-r4/` or `~/ds-r3/` only.
 
@@ -736,7 +737,8 @@ Notes for the next try:
   Each of the not-tried SM and VS functions has 570 to 2,850
   instructions.
 - `include/gte.h` does not include `common.h`. Include `common.h` first.
-- Scripts in scratch folders only: `~/ds-r5/vs-b/rgn.sh` (differences in
+- [`tools/match/`](../tools/match/README.md) now has one tool for each
+  of these jobs. The scratch scripts were: `~/ds-r5/vs-b/rgn.sh` (differences in
   one range of a switch function), `~/ds-r5/sm-a/who.py` (pseudos of an
   insn range with priority and register), `~/ds-r5/sm-b/pria.py` and
   `~/ds-r5/vs-b/priall.py` (priority of each pseudo),

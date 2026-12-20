@@ -14,6 +14,7 @@
 | `glyphtext.py FILE`, or `--all DIR --out DIR` | Finds the glyph-code text tables of a US overlay and decodes them (`docs/text.md`). The output is game text: write it to `build/` only. |
 | `textxref.py OVERLAY [--by-func]` | Lists the functions that use each text table of a US overlay. Run it from the repo root after `make`. The output holds addresses only. |
 | `rename.py LIST` | Gives names to functions and objects: it changes the US symbol file, the JP region map and the C (`docs/names.md`). Run `make` for both discs after it. |
+| `match/` | The matching tools: compile and compare one file, RTL dumps, register priority, line-order and form search, twin search, JP port helpers and m2c ([`match/README.md`](match/README.md)). Run them in WSL or Linux after `make`. |
 | `pad_exe.py EXE` | Pads a built PS-X EXE with zeros to the size in its header. The build uses it. |
 
 `DISC` is a `.cue` (the first data track is read) or a cooked `.iso`. Python
