@@ -389,33 +389,114 @@ def alikey(w):
     return w & 0xFFFF0000
 
 
-def compare(ours, retail, aligned=False):
+def loosekey(w):
+    """The word with its register fields masked, for a compare of the shape
+    only. A base register `$sp` stays, so a frame access stays visible. The
+    sub-opcode of a REGIMM word and the coprocessor register of an `lwc2`,
+    `swc2` or `mfc2` word stay."""
+    op = w >> 26
+    rs = (w >> 21) & 0x1F
+    if op == 0:
+        return w & 0xFC0007FF
+    if op in (2, 3):
+        return w
+    if op == 1:
+        return w & 0xFC1FFFFF
+    if op == 0x12:
+        return w & 0xFFE0FFFF if rs < 0x10 else w
+    if op in (0x32, 0x3A):
+        return w if rs == 29 else w & 0xFC1FFFFF
+    return w if rs == 29 else w & 0xFC00FFFF
+
+
+def compare(ours, retail, aligned=False, loose=False):
     """Compare our instructions with the retail words.
 
     Return rows (mark, retail index, ours index), where mark is ' ' for a
     match, '*' for a different word, '-' for a word only in ours and '+'
-    for a word only in retail. Relocated fields are masked."""
+    for a word only in retail. Relocated fields are masked. With LOOSE, the
+    register fields are masked too (loosekey)."""
     rows = []
+    key = loosekey if loose else (lambda w: w)
     if not aligned:
         for k in range(max(len(ours), len(retail))):
             i = k if k < len(ours) else None
             j = k if k < len(retail) else None
             same = i is not None and j is not None and \
-                (ours[i][0] & mask(ours[i][2])) == (retail[j] & mask(ours[i][2]))
+                key(ours[i][0] & mask(ours[i][2])) == key(retail[j] & mask(ours[i][2]))
             rows.append((' ' if same else '*', j, i))
         return rows
-    sm = difflib.SequenceMatcher(None, [alikey(o[0]) for o in ours],
-                                 [alikey(w) for w in retail], autojunk=False)
+    return _aligned_rows(ours, retail, 0, key)
+
+
+def compare_block(ours, retail, lo, hi, loose=False):
+    """Compare a part of a function: retail words LO to HI-1 only, aligned
+    with all of our words. Our words before the first aligned row and after
+    the last aligned row are other parts of our function, so the rows drop
+    them. Return rows as compare() does, with retail indexes of the whole
+    function."""
+    key = loosekey if loose else (lambda w: w)
+    part = retail[lo:hi]
+    # Find the window with the full words and with the loose words. With
+    # LOOSE, more words look the same, so a short part can find the wrong
+    # window; without it, other registers can hide the right one. Keep the
+    # window that gives fewer differences.
+    best = None
+    for wkey in (lambda w: w, loosekey):
+        s, e = _window(ours, part, wkey)
+        rows = [(m, j, i + s if i is not None else None)
+                for m, j, i in _aligned_rows(ours[s:e], part, lo, key)]
+        keep = [k for k, r in enumerate(rows) if r[1] is not None and r[2] is not None]
+        if keep:
+            a, b = keep[0], keep[-1]
+            rows = [r for k, r in enumerate(rows) if a <= k <= b or r[2] is None]
+        else:
+            rows = [r for r in rows if r[1] is not None]
+        if best is None or count(rows) < count(best):
+            best = rows
+    return best
+
+
+def _window(ours, part, key):
+    """The slice [s, e) of OURS that holds the code of PART. A short part
+    has matches all over a large function (a `nop`, a `lui`), so take the
+    window of about the part's length with the most matched words."""
+    sm = difflib.SequenceMatcher(None, [alikey(key(o[0])) for o in ours],
+                                 [alikey(key(w)) for w in part], autojunk=False)
+    blocks = [b for b in sm.get_matching_blocks() if b.size]
+    if not blocks:
+        return 0, len(ours)
+    width = len(part) * 3 // 2 + 16
+    best, ba, bb, b = -1, 0, 0, 0
+    for a in range(len(blocks)):
+        b = max(b, a)
+        while b + 1 < len(blocks) and \
+                blocks[b + 1].a + blocks[b + 1].size - blocks[a].a <= width:
+            b += 1
+        n = sum(x.size for x in blocks[a:b + 1])
+        if n > best:
+            best, ba, bb = n, a, b
+    first, last = blocks[ba], blocks[bb]
+    s = max(0, first.a - first.b - 8)
+    e = min(len(ours), last.a + last.size + len(part) - (last.b + last.size) + 8)
+    return s, e
+
+
+def _aligned_rows(ours, retail, base, key):
+    """Rows of a difflib alignment. BASE is added to each retail index."""
+    rows = []
+    sm = difflib.SequenceMatcher(None, [alikey(key(o[0])) for o in ours],
+                                 [alikey(key(w)) for w in retail], autojunk=False)
     for tag, i1, i2, j1, j2 in sm.get_opcodes():
         if tag == 'equal':
             for i, j in zip(range(i1, i2), range(j1, j2)):
                 m = mask(ours[i][2])
-                rows.append((' ' if (ours[i][0] & m) == (retail[j] & m) else '*', j, i))
+                rows.append((' ' if key(ours[i][0] & m) == key(retail[j] & m) else '*', base + j, i))
             continue
         n = max(i2 - i1, j2 - j1)
         for k in range(n):
             i = i1 + k if i1 + k < i2 else None
-            j = j1 + k if j1 + k < j2 else None
+            j = base + j1 + k if j1 + k < j2 else None
             rows.append(('*' if i is not None and j is not None else
                          '-' if i is not None else '+', j, i))
     return rows
