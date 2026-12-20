@@ -65,4 +65,7 @@ Thumbs.db
 # --- Machine-local agent notes (CLAUDE.md, "Environment notes") ------------
 CLAUDE.local.md
 .claude/settings.local.json
+# Worktrees that agent sessions make. Each one is a full checkout with its
+# own asm/ and build/.
+.claude/worktrees/
 docs/gitIgnored/
