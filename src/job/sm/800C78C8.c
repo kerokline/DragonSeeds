@@ -20,13 +20,13 @@ typedef struct {
 #endif
 } Unk84350;
 
-extern s32 D_8010D384;
+extern s32 gJunkShopStep;
 extern s16 D_8008A750[];
 extern u8 D_800FCEA4;
 extern void *gDlgText;
 extern u8 D_800FEAA8[];
 extern void *D_80100358[];
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern u8 D_8010D35C;
 extern Unk84350 D_80084350;
 extern s16 D_80092270;
@@ -36,21 +36,21 @@ extern s32 gPadPressed;
 extern s32 D_8008A778;
 
 /* US 0x800C78C8 */
-void func_800C78C8(void) {
-    s32 t = D_8010D384;
+void JunkShop_Leave(void) {
+    s32 t = gJunkShopStep;
 
     if (t < 0) {
         if (D_8008A750[3] != 0) {
             goto check;
         }
-        D_8010D384 = t & 0x7FFFFFFF;
+        gJunkShopStep = t & 0x7FFFFFFF;
         if ((t & 0xF0) == 0) {
             if (D_800FCEA4 == 0) {
                 gDlgText = D_800FEAA8;
             } else {
                 gDlgText = D_80100358[Rng_Range(5)];
             }
-            D_80100CDD = 0;
+            gDlgLineDone = 0;
             D_8010D35C = 0;
         } else {
             D_8010D35C = 1;
@@ -61,7 +61,7 @@ void func_800C78C8(void) {
     }
 check:
 #ifndef VERSION_JP
-    if (D_80100CDD != 0) {
+    if (gDlgLineDone != 0) {
 #endif
         switch (D_8010D35C) {
         case 0:
@@ -70,7 +70,7 @@ check:
             }
             if (D_8008A750[0] == 0) {
 #ifdef VERSION_JP
-                if (D_80100CDD != 0 && D_80092270 == 0 && D_8010D144 != 0) {
+                if (gDlgLineDone != 0 && D_80092270 == 0 && D_8010D144 != 0) {
 #else
                 if (D_80092270 == 0 && D_8010D144 != 0) {
 #endif

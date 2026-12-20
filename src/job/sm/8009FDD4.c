@@ -5,7 +5,7 @@ extern s32 D_8010D1F8[8];
 extern s32 D_800863A0;
 extern s16 D_8008A778[];
 extern u8 D_8009386C;
-extern void (*D_800E4A14[])(void);
+extern void (*gSmSceneFuncs[])(void);
 extern void (*D_8010D11C)(void);
 
 /* US 0x8009FDD4 */
@@ -30,7 +30,7 @@ void func_8009FDD4(void) {
         D_8009386C = 0;
         *(s32 *)D_8008A778 = 0x10012;
     }
-    fn = D_800E4A14[D_8008A778[0]];
+    fn = gSmSceneFuncs[D_8008A778[0]];
     D_8010D11C = fn;
     fn();
 }

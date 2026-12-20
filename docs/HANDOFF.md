@@ -54,7 +54,9 @@ the result in the doc it belongs to.
 5. **Fix the counts in `tools/progress.py`.** Skip symbols of size 0, and
    count the 8 false splits and the missed stub as STATUS says.
 6. **Name more of the functions that [`text.md`](text.md) lists.**
-   The first 30 names and the rules are in [`names.md`](names.md). The text
+   The first 92 names and the rules are in [`names.md`](names.md).
+   The scene table of SM (`gSmSceneFuncs`) has 20 entries, and only 8
+   have a name. The text
    tables tell what each overlay is and which SM functions belong to
    which place in the town. Give each function and table a name in the
    US symbol file and the JP region map, and run `make` for both discs.

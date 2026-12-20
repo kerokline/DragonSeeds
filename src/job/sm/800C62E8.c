@@ -4,14 +4,14 @@
 void func_800BFF48(void);
 
 extern s16 D_8008A778[];
-extern s32 D_8010D31C;
+extern s32 gWeaponShopStep;
 extern s32 D_8010DB44;
 extern s32 D_8005ACA8;
 
 /* US 0x800C62E8 */
-void func_800C62E8(void) {
+void WeaponShop_Run(void) {
     if (D_8008A778[1] != 0) {
-        D_8010D31C = 0x80000000;
+        gWeaponShopStep = 0x80000000;
         D_8008A778[1] = 0;
     }
     func_800BFF48();

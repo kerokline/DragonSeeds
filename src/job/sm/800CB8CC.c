@@ -35,11 +35,11 @@ extern s16 D_80100BDC;
 extern u8 D_80100BE4;
 extern s32 D_80100BE0;
 extern u8 D_80100BD8;
-extern s32 D_8010DAA4;
-extern s32 D_8010DAA8;
+extern s32 gLabRoom;
+extern s32 gReceptionStep;
 
 /* US 0x800CB8CC */
-void func_800CB8CC(void) {
+void Lab_Init(void) {
     func_800D6FCC(&D_80092170[6], 0x1000000, 0, 0, 0, 0x2C0, 0x1F0);
     func_800D6FCC(&D_80092170[7], 0x1000000, 0x17, 0, 0, 0x2C0, 0x1F2);
     D_80092170[7].unk8 = 0xB0;
@@ -105,7 +105,7 @@ void func_800CB8CC(void) {
     D_80100BE4 = 0;
     D_80100BE0 = 0;
     D_80100BD8 = 0;
-    D_8010DAA4 = 0x80000001;
-    D_8010DAA8 = 0x80000000;
+    gLabRoom = 0x80000001;
+    gReceptionStep = 0x80000000;
     func_80014A68(0x10000, 0x20, 0x50000000, 0);
 }

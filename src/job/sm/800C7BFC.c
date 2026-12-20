@@ -78,12 +78,12 @@ extern Unk95C *D_8010095C[];
 extern u8 D_80100984[];
 extern u8 D_80100A1C[];
 extern u8 D_80100BD0;
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern s32 D_8010D140;
 extern u8 D_8010D322;
 extern s32 D_8010D378[];
 extern s16 D_8010D380;
-extern s32 D_8010D384;
+extern s32 gJunkShopStep;
 extern s16 D_8010DAE4;
 extern void *gDlgText;
 extern Unk24 D_8010DB20;
@@ -110,7 +110,7 @@ const Tail5 D_8009C784_jp = {{0x042C, 0x006A, 0x0081, 0x007D, 0x007A}};
 #endif
 
 /* US 0x800C7BFC */
-void func_800C7BFC(void) {
+void JunkShop_UseItem(void) {
     float f;
     s16 t;
     s16 q;
@@ -120,8 +120,8 @@ void func_800C7BFC(void) {
     s16 b2[4] = {0x00B3, 0x00D4, 0x00E8, 0x007E};
 #endif
 
-    if (D_8010D384 < 0) {
-        D_8010D384 &= 0x7FFFFFFF;
+    if (gJunkShopStep < 0) {
+        gJunkShopStep &= 0x7FFFFFFF;
         if (D_80084350.unk224 >= D_800FCF70[D_8010D378[D_8010D380]]) {
             if ((D_8010D378[D_8010D380] == 8 &&
                  (D_80084350.unk38F == 100 || D_80084350.unk38F % 2)) ||
@@ -370,7 +370,7 @@ void func_800C7BFC(void) {
         } else {
             gDlgText = D_800FEA10;
         }
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
         D_80100BD0 = 0;
         D_8010D322 = 14;
         D_8010DB20.unk8 = 0x10;
@@ -401,9 +401,9 @@ void func_800C7BFC(void) {
 #endif
         Snd_PlaySe(3);
         if (D_800FCEA4 == 0) {
-            D_8010D384 = 0x80000004;
+            gJunkShopStep = 0x80000004;
         } else {
-            D_8010D384 = 0x80000002;
+            gJunkShopStep = 0x80000002;
         }
     }
 }

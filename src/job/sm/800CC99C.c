@@ -4,20 +4,20 @@
 void func_8001ACC4(s32 arg0);
 void func_80019130(s32 arg0);
 
-extern s32 D_8010DAA4;
+extern s32 gLabRoom;
 extern s16 D_8008A756;
 extern Unk24 D_80092170[];
 extern u8 D_80100BD0;
 extern u8 D_80100BD2;
-extern s32 D_8010DAAC;
-extern void (*D_80100C98[])(void);
+extern s32 gBreedStep;
+extern void (*gBreedSteps[])(void);
 
 /* US 0x800CC99C */
-void func_800CC99C(void) {
+void Lab_BreedRoom(void) {
     s32 flag = 0x80000000;
 
-    if ((D_8010DAA4 & flag) && D_8008A756 == 0) {
-        D_8010DAA4 &= ~flag;
+    if ((gLabRoom & flag) && D_8008A756 == 0) {
+        gLabRoom &= ~flag;
         func_8001ACC4(0x11);
         func_80019130(4);
         D_80092170[7].unk4 = 0xC4;
@@ -28,7 +28,7 @@ void func_800CC99C(void) {
         D_80092170[9].unk6 = -0x20;
         D_80100BD0 = 0;
         D_80100BD2 = 0;
-        D_8010DAAC = flag;
+        gBreedStep = flag;
     }
-    D_80100C98[D_8010DAAC]();
+    gBreedSteps[gBreedStep]();
 }

@@ -49,7 +49,7 @@ extern u8 D_8010DAA0;
 extern u8 D_8010D388;
 extern u8 D_8010D389;
 extern s16 D_8008A750[];
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern Unk24 D_80092170[];
 extern void *gDlgText;
 extern u8 D_80101450[];
@@ -83,12 +83,12 @@ extern u8 D_80101B80[];
 extern u8 D_80101708[];
 extern u8 D_800F783C_jp[];
 #endif
-extern s32 D_8010DAA4;
-extern s32 D_8010DAB4;
+extern s32 gLabRoom;
+extern s32 gNurseryStep;
 extern POLY_G4 D_8010DAB8;
 extern s16 D_800972FC;
 extern u8 D_8008A7D8[][20];
-extern void (*D_80100C74[])(void);
+extern void (*gLabRoomFuncs[])(void);
 
 /* US 0x800CB2AC */
 void func_800CB2AC(void) {
@@ -105,7 +105,7 @@ void func_800CB2AC(void) {
 #endif
     if (D_8008A750[3] == 0) {
         if (D_8008A750[0] == 0) {
-            if (D_80100CDD == 1 && D_80092170[7].unk4 == 0 &&
+            if (gDlgLineDone == 1 && D_80092170[7].unk4 == 0 &&
                 D_80092170[6].unk14 == 0x80) {
 #ifdef VERSION_JP
                 if (gDlgText == D_80107DA4 || gDlgText == D_80109DA0) {
@@ -160,8 +160,8 @@ void func_800CB2AC(void) {
                     func_800BC434(gDlgText, 8, 0xB0, -1, -1);
                 }
 #endif
-            } else if (D_80100CDD == 0) {
-                D_80100CDD = 1;
+            } else if (gDlgLineDone == 0) {
+                gDlgLineDone = 1;
                 func_800BF980();
             }
         }
@@ -170,16 +170,16 @@ void func_800CB2AC(void) {
                 func_800D7080(0, 0);
         }
     }
-    if (D_80092170[7].unk4 == 0 && D_80092170[6].unk14 == 0x80 && D_80100CDD != 2 &&
-        (D_8010DAA4 != 4 || D_8010DAB4 != 3)) {
+    if (D_80092170[7].unk4 == 0 && D_80092170[6].unk14 == 0x80 && gDlgLineDone != 2 &&
+        (gLabRoom != 4 || gNurseryStep != 3)) {
         func_800D6870(D_80092170[8], D_80092170[9]);
     }
-    if (D_80092170[7].unk4 != 0xC4 && D_80092170[6].unk14 == 0x80 && D_80100CDD != 2 &&
-        (D_8010DAA4 != 4 || D_8010DAB4 != 3)) {
+    if (D_80092170[7].unk4 != 0xC4 && D_80092170[6].unk14 == 0x80 && gDlgLineDone != 2 &&
+        (gLabRoom != 4 || gNurseryStep != 3)) {
         func_80035E30(&D_80092170[7], D_8008A7D8[D_800972FC], 0);
     }
-    if (D_80092170[7].unk4 == 0 && D_80092170[6].unk14 == 0x80 && D_80100CDD != 2 &&
-        D_8010DAB4 != 3) {
+    if (D_80092170[7].unk4 == 0 && D_80092170[6].unk14 == 0x80 && gDlgLineDone != 2 &&
+        gNurseryStep != 3) {
         func_80049A40(&D_8010DAB8);
         func_800499C0(&D_8010DAB8, 1);
         func_800499F0(&D_8010DAB8, 1);
@@ -205,7 +205,7 @@ void func_800CB2AC(void) {
         D_8010DAB8.b3 = 0;
         func_80035440(&D_8010DAB8, D_8008A7D8[D_800972FC], 0);
     }
-    D_80100C74[D_8010DAA4]();
+    gLabRoomFuncs[gLabRoom]();
     for (i = 0; i < 2; i++) {
         D_80092170[6].unkC = i * 2 + 7;
         D_80092170[6].unk8 = 0x100 - i * 192;

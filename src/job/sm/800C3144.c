@@ -51,7 +51,7 @@ typedef struct {
 #endif
 } UnkFA164;
 
-extern s32 D_8010D31C;
+extern s32 gWeaponShopStep;
 extern u8 D_800F874D;
 extern Unk84350 D_80084350;
 extern const u8 D_8009E0DC[];
@@ -65,7 +65,7 @@ extern u8 D_8010D323;
 extern u8 D_8010D322;
 extern void *gDlgText;
 extern UnkFA164 D_800FA164;
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern u8 D_80100BD8;
 extern s32 D_80100BD4;
 extern s16 D_8010D2C2;
@@ -81,7 +81,7 @@ extern s32 gPadPressed;
 extern s32 gPadRepeat;
 
 /* US 0x800C3144 */
-void func_800C3144(void) {
+void WeaponShop_OldGear(void) {
 #ifdef VERSION_JP
     s16 tail[3] = {0x31, 0x69, 0x88};
 #else
@@ -91,8 +91,8 @@ void func_800C3144(void) {
     s16 i;
 
     ok = 0;
-    if (D_8010D31C < 0) {
-        D_8010D31C &= 0x7FFFFFFF;
+    if (gWeaponShopStep < 0) {
+        gWeaponShopStep &= 0x7FFFFFFF;
         D_8010D2C2 = (D_800F874D >> 1) & 1;
         if (D_8010D2C2 != 0) {
             switch (D_800F874D & 1) {
@@ -139,7 +139,7 @@ void func_800C3144(void) {
             }
 #endif
             gDlgText = &D_800FA164;
-            D_80100CDD = 0;
+            gDlgLineDone = 0;
             D_80100BD8 = 0;
             D_80100BD4 = 0;
             D_8010D322 = 0;
@@ -162,7 +162,7 @@ void func_800C3144(void) {
                                      D_800F8768[D_8010D34C][D_8010D323] - 5) * 2;
                 break;
             }
-            D_8010D31C = 0x80000002;
+            gWeaponShopStep = 0x80000002;
         }
     }
     if (D_8010D2C2 != 0) {
@@ -206,13 +206,13 @@ void func_800C3144(void) {
                         D_80084350.unk224 = 99999999;
                     }
                     Snd_PlaySe(9);
-                    D_8010D31C = 0x80000002;
+                    gWeaponShopStep = 0x80000002;
                 } else {
-                    D_8010D31C = 0x80000009;
+                    gWeaponShopStep = 0x80000009;
                 }
             } else if (gPadPressed & SM_PAD_BACK) {
                 Snd_PlaySe(4);
-                D_8010D31C = 0x80000009;
+                gWeaponShopStep = 0x80000009;
             } else if (gPadRepeat & 0x5000) {
                 Snd_PlaySe(0);
                 D_80100BD8 ^= 1;

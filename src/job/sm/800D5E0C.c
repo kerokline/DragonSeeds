@@ -20,12 +20,12 @@ typedef struct {
 
 extern Unk24 D_8010DB48;
 extern UnkDAE0 D_8010DAE0;
-extern s32 D_8010DAA4;
-extern s32 D_8010DAAC;
+extern s32 gLabRoom;
+extern s32 gBreedStep;
 extern s32 D_80100BE0;
 extern s16 D_800972FC;
 extern u8 D_8008A7D8[][20];
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern s32 D_8010D140;
 extern void *gDlgText;
 extern u8 D_80102B6C[];
@@ -39,14 +39,14 @@ void func_800D5E0C(void) {
     func_800D6FCC(&D_8010DB48, 0, 0x1B, 0, 0, 0x380, 0x1E9);
     D_8010DB48.unk8 = 0x50;
     D_8010DB48.unkA = 0x18;
-    n = D_8010DAA4 / 2 - 1;
+    n = gLabRoom / 2 - 1;
     D_8010DB48.unk4 = -0x58 - n * 40;
     D_8010DB48.unk6 = -0x58 - n * 8;
     m = D_80100BE0 & 7;
     D_8010DB48.unkE = (m % 3) * 80;
     D_8010DB48.unkF = (m / 3) * 24 - 0x78;
     func_80035610(&D_8010DB48, D_8008A7D8[D_800972FC], 0);
-    if (D_8010DAA4 == 4) {
+    if (gLabRoom == 4) {
         D_8010DAE0.unk0 = 0x40000000;
         D_8010DAE0.unkC = D_8010DAE0.unkD = D_8010DAE0.unkE = 0;
         D_8010DAE0.unk4 = -0x8C;
@@ -61,9 +61,9 @@ void func_800D5E0C(void) {
         D_8010DB48.unk4 = -0x60;
         D_8010DB48.unk6 = -0x58;
         func_80035610(&D_8010DB48, D_8008A7D8[D_800972FC], 0);
-        if (D_80100CDD != 0 &&
+        if (gDlgLineDone != 0 &&
             (D_8010D140 != 0 || gDlgText != D_80102B6C) &&
-            D_8010DAA4 == 2 && D_8010DAAC == 2) {
+            gLabRoom == 2 && gBreedStep == 2) {
             D_8010DAE0.unk0 = 0x40000000;
             D_8010DAE0.unk4 = -0x5E;
             D_8010DAE0.unk6 = -0x56;

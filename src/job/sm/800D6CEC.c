@@ -1,11 +1,11 @@
 #include "common.h"
 
 /* Functions in the US JOB/SM.X overlay that are not named yet. */
-void func_800D6690(s32 *arg0);
+void Lab_Explain(s32 *arg0);
 
-extern s32 D_8010DAAC;
+extern s32 gBreedStep;
 
 /* US 0x800D6CEC */
-void func_800D6CEC(void) {
-    func_800D6690(&D_8010DAAC);
+void Breed_Explain(void) {
+    Lab_Explain(&gBreedStep);
 }

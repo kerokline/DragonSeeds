@@ -4,15 +4,15 @@
 void func_800CB2AC(void);
 
 extern s16 D_8008A778[];
-extern s32 D_8010DAA4;
+extern s32 gLabRoom;
 extern s32 D_8010DB44;
 extern s32 D_8005ACA8;
 
 /* US 0x800D7184 */
-void func_800D7184(void) {
+void Lab_Run(void) {
     if (D_8008A778[1] != 0) {
         D_8008A778[1] = 0;
-        D_8010DAA4 = 0x80000000;
+        gLabRoom = 0x80000000;
     }
     func_800CB2AC();
 #ifdef VERSION_JP

@@ -8,11 +8,11 @@ u8 func_800D360C(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800D70C4(s32 arg0);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
-extern s32 D_8010D31C;
+extern s32 gWeaponShopStep;
 extern void *gDlgText;
 extern u8 D_800F9F9C[];
 extern u8 D_800F89C4[];
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern u8 D_80100BD2;
 extern u8 D_80100BD1;
 extern u8 D_80100BD0;
@@ -27,19 +27,19 @@ extern s32 gPadPressed;
 extern s32 gPadRepeat;
 extern u8 D_800F874D;
 
-/* US also tests D_80100CDD before it reads the pad. JP does not. */
+/* US also tests gDlgLineDone before it reads the pad. JP does not. */
 #ifdef VERSION_JP
 #define TEXT_DONE 1
 #else
-#define TEXT_DONE (D_80100CDD != 0)
+#define TEXT_DONE (gDlgLineDone != 0)
 #endif
 
 /* US 0x800C1448 */
-void func_800C1448(void) {
-    if (D_8010D31C < 0) {
-        D_8010D31C &= 0x7FFFFFFF;
+void WeaponShop_Browse(void) {
+    if (gWeaponShopStep < 0) {
+        gWeaponShopStep &= 0x7FFFFFFF;
         gDlgText = D_800F9F9C;
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
         D_80100BD2 = 0;
         D_80100BD1 = 0;
         D_8010DAF4 = 0;
@@ -80,14 +80,14 @@ void func_800C1448(void) {
     if (gPadPressed & SM_PAD_OK) {
         if (D_8010D140 != 0 && D_80100BD1 != 0 && TEXT_DONE) {
             Snd_PlaySe(1);
-            D_8010D31C = 0x80000006;
+            gWeaponShopStep = 0x80000006;
             D_800F874D = D_80100BD2;
         }
     } else if (gPadPressed & SM_PAD_BACK) {
         if (D_8010D140 != 0 && D_80100BD1 != 0 && TEXT_DONE) {
             Snd_PlaySe(4);
             D_80100BD2 = 0;
-            D_8010D31C = 0x80000002;
+            gWeaponShopStep = 0x80000002;
         }
     } else if (gPadRepeat & 0x5000) {
         if (D_8010D140 != 0 && D_80100BD1 != 0 && TEXT_DONE) {

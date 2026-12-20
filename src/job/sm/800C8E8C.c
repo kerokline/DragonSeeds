@@ -34,7 +34,7 @@ s32 Menu_DrawChoices(s32 arg0, s32 arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
-extern s32 D_8010D384;
+extern s32 gJunkShopStep;
 extern u8 D_8010D322;
 extern u8 D_8010D323;
 extern s16 D_8010D35E;
@@ -42,7 +42,7 @@ extern s16 D_8010D360;
 extern u8 D_80100BD8;
 extern s32 D_80100BD4;
 extern u8 D_80100BD0;
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern Unk24 D_80092170[];
 extern void *gDlgText;
 extern u8 D_8010DAB8[];
@@ -64,11 +64,11 @@ extern Unk12 D_800FC634[];
 extern Unk12 D_800FCAF0[];
 
 /* US 0x800C8E8C */
-void func_800C8E8C(void) {
+void JunkShop_BuyGear(void) {
     s32 ok = 0;
 
-    if (D_8010D384 < 0) {
-        D_8010D384 &= 0x7FFFFFFF;
+    if (gJunkShopStep < 0) {
+        gJunkShopStep &= 0x7FFFFFFF;
         D_8010D322 = 0;
         D_8010D35E = 0;
         D_8010D360 = 0;
@@ -93,10 +93,10 @@ void func_800C8E8C(void) {
     if (D_8010D360 != 0) {
         if (D_8010D35E == 0) {
             func_800C490C(D_8010D323);
-        } else if (D_80100CDD != 0) {
+        } else if (gDlgLineDone != 0) {
             func_800BC434(gDlgText, 8, 0xB0, -1, -1);
         } else {
-            D_80100CDD = 1;
+            gDlgLineDone = 1;
             func_800BF980();
         }
         func_80035440(D_8010DAB8, D_8008A7D8[D_800972FC], 0);
@@ -119,11 +119,11 @@ void func_800C8E8C(void) {
             } else {
                 gDlgText = D_800FFCF4;
             }
-            D_80100CDD = 0;
+            gDlgLineDone = 0;
             D_8010D35E = 1;
         } else if ((gPadPressed & SM_PAD_BACK) && D_8010D140 != 0) {
             Snd_PlaySe(4);
-            D_8010D384 = 0x80000002;
+            gJunkShopStep = 0x80000002;
             D_8010DAF4 = 0;
             D_80100BD0 = 0;
             D_8010D322 = 15;
@@ -133,9 +133,9 @@ void func_800C8E8C(void) {
             if (D_80100BD8 == 0) {
                 Snd_PlaySe(1);
                 if (D_80084350.unk348 > D_8010D34C) {
-                    D_8010D384 = 0x80000008;
+                    gJunkShopStep = 0x80000008;
                 } else {
-                    D_8010D384 = 0x8000000A;
+                    gJunkShopStep = 0x8000000A;
                     switch (D_800F874D & 1) {
                     case 0:
                         if (D_80084350.unk224 >= D_800FC634[D_8010D323].unk0) {
@@ -143,8 +143,8 @@ void func_800C8E8C(void) {
                             Snd_PlaySe(9);
                         } else {
                             gDlgText = D_800FEA10;
-                            D_80100CDD = 0;
-                            D_8010D384 = 10;
+                            gDlgLineDone = 0;
+                            gJunkShopStep = 10;
                         }
                         break;
                     case 1:
@@ -153,8 +153,8 @@ void func_800C8E8C(void) {
                             Snd_PlaySe(9);
                         } else {
                             gDlgText = D_800FEA10;
-                            D_80100CDD = 0;
-                            D_8010D384 = 10;
+                            gDlgLineDone = 0;
+                            gJunkShopStep = 10;
                         }
                         break;
                     }
@@ -167,7 +167,7 @@ void func_800C8E8C(void) {
                 D_80100BD8 = 0;
                 D_8010D35E = 2;
                 gDlgText = D_800FF978[Rng_Range(4)];
-                D_80100CDD = 0;
+                gDlgLineDone = 0;
             }
         } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
@@ -175,7 +175,7 @@ void func_800C8E8C(void) {
             D_80100BD4 = 0;
             D_8010D35E = 2;
             gDlgText = D_800FF978[Rng_Range(4)];
-            D_80100CDD = 0;
+            gDlgLineDone = 0;
         } else if (gPadRepeat & 0x5000) {
             Snd_PlaySe(0);
             D_80100BD8 ^= 1;
@@ -185,6 +185,6 @@ void func_800C8E8C(void) {
         D_8010DAF4 = 0;
         D_80100BD0 = 0;
         D_8010D322 = 15;
-        D_8010D384 = 0x80000002;
+        gJunkShopStep = 0x80000002;
     }
 }

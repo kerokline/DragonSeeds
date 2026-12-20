@@ -35,7 +35,7 @@ typedef struct {
 #endif
 } Unk84350;
 
-extern s32 D_8010D31C;
+extern s32 gWeaponShopStep;
 extern s16 D_8008A750[];
 extern s16 D_8008A756;
 extern Unk84350 D_80084350;
@@ -48,7 +48,7 @@ extern u8 D_800F8D40[];
 extern void *D_800F9E60[];
 extern void *D_800F97D4[];
 extern u8 D_800F874C;
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern u8 D_8010D292;
 extern u8 D_80100BD0;
 extern Unk24 D_80092170[];
@@ -57,9 +57,9 @@ extern s32 gPadPressed;
 extern s32 D_8010D140;
 
 /* US 0x800C0E80 */
-void func_800C0E80(void) {
-    if (D_8010D31C < 0 && D_8008A756 == 0) {
-        D_8010D31C &= 0x7FFFFFFF;
+void WeaponShop_Greet(void) {
+    if (gWeaponShopStep < 0 && D_8008A756 == 0) {
+        gWeaponShopStep &= 0x7FFFFFFF;
         if (D_80084350.unkC46 >> 15) {
             if (D_80084350.unk320 == 0) {
                 gDlgText = D_800F97FC;
@@ -89,7 +89,7 @@ void func_800C0E80(void) {
         } else {
             gDlgText = D_800F89D4;
         }
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
         D_8010D292 = 0;
     }
     if (D_80092170[7].unk4 > 0) {
@@ -100,7 +100,7 @@ void func_800C0E80(void) {
             D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
                 func_800D7080(0, D_80100BD0);
         }
-    } else if (D_80100CDD != 0 && D_80092170[7].unk4 == 0) {
+    } else if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0) {
         if (D_8010D128[6] != 0 || D_8010D128[7] != 0) {
             Dlg_DrawNextIcon();
         }
@@ -121,18 +121,18 @@ void func_800C0E80(void) {
                         } else {
                             gDlgText = D_800F8D40;
                         }
-                        D_80100CDD = 0;
+                        gDlgLineDone = 0;
                         D_8010D292 = 1;
                     } else {
-                        D_8010D31C = 0x80000002;
+                        gWeaponShopStep = 0x80000002;
                     }
                     break;
                 case 1:
-                    D_8010D31C = 0x80000002;
+                    gWeaponShopStep = 0x80000002;
                     break;
                 }
             } else {
-                D_8010D31C = 0x80000002;
+                gWeaponShopStep = 0x80000002;
             }
         }
     }

@@ -41,14 +41,14 @@ typedef struct {
 #endif
 } Unk84350;
 
-extern s32 D_8010D31C;
+extern s32 gWeaponShopStep;
 extern s16 D_8008A750[];
 extern Unk84350 D_80084350;
 extern void *gDlgText;
 extern u8 D_800FB42C[];
 extern void *D_800FB538[];
 extern s16 D_8010D298;
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern s16 D_80092270;
 extern s32 D_8010D144;
 extern s32 D_8010D140;
@@ -56,12 +56,12 @@ extern s32 gPadPressed;
 extern s32 D_8008A778;
 
 /* US 0x800C1744 */
-void func_800C1744(void) {
-    if (D_8010D31C < 0) {
+void WeaponShop_Leave(void) {
+    if (gWeaponShopStep < 0) {
         if (D_8008A750[3] != 0) {
             goto check;
         }
-        D_8010D31C &= 0x7FFFFFFF;
+        gWeaponShopStep &= 0x7FFFFFFF;
         if (D_80084350.unk320 != 0) {
             if ((D_80084350.unk224 < 40 && D_80084350.unk38F == 100 &&
                  D_80084350.unk395 == 78) ||
@@ -80,15 +80,15 @@ void func_800C1744(void) {
         } else {
             gDlgText = D_800FB538[0];
         }
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
     }
 check:
 #ifdef VERSION_JP
     if (D_8008A750[3] == 0) {
         if (D_8008A750[0] == 0) {
-            if (D_80100CDD != 0 && D_80092270 == 0 && D_8010D144 != 0) {
+            if (gDlgLineDone != 0 && D_80092270 == 0 && D_8010D144 != 0) {
 #else
-    if (D_80100CDD != 0 && D_8008A750[3] == 0) {
+    if (gDlgLineDone != 0 && D_8008A750[3] == 0) {
         if (D_8008A750[0] == 0) {
             if (D_80092270 == 0 && D_8010D144 != 0) {
 #endif

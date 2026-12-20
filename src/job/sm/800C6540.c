@@ -54,10 +54,10 @@ extern u8 D_800F874D;
 extern u8 D_8010D323;
 extern u8 D_8010D34C;
 extern u8 D_80100BD8;
-extern s32 D_8010D384;
+extern s32 gJunkShopStep;
 
 /* US 0x800C6540 */
-void func_800C6540(void) {
+void JunkShop_Init(void) {
     s16 i;
     s32 n;
 
@@ -139,9 +139,9 @@ void func_800C6540(void) {
     func_800BF980();
     D_80100BD8 = 0;
     if ((D_80084350.unk238 & 2) && (D_80084350.unk348 & 0xFFFF0000) == 0x10000) {
-        D_8010D384 = 0x8000000B;
+        gJunkShopStep = 0x8000000B;
     } else {
-        D_8010D384 = 0x80000001;
+        gJunkShopStep = 0x80000001;
     }
     func_80014A68(0x10000, 0x20, 0x50000000, 0);
 }

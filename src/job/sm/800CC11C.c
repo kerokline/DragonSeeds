@@ -40,10 +40,10 @@ typedef struct {
 #endif
 } Unk84350;
 
-extern s32 D_8010DAA8;
+extern s32 gReceptionStep;
 extern s16 D_8008A750[];
 extern Unk84350 D_80084350;
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern void *gDlgText;
 extern u8 D_80100ED0[];
 extern u8 D_801019B8[];
@@ -60,12 +60,12 @@ extern s32 D_8010D140;
 extern u8 D_80100BD1;
 
 /* US 0x800CC11C */
-void func_800CC11C(void) {
-    if (D_8010DAA8 < 0) {
+void Reception_Talk(void) {
+    if (gReceptionStep < 0) {
         if (D_8008A750[3] != 0) {
             return;
         }
-        D_8010DAA8 &= 0x7FFFFFFF;
+        gReceptionStep &= 0x7FFFFFFF;
         switch (D_80084350.unkC44 >> 15) {
         case 0:
             gDlgText = D_80100ED0;
@@ -92,17 +92,17 @@ void func_800CC11C(void) {
             }
             break;
         }
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
     }
     if (D_8008A750[3] == 0 && D_8008A750[0] == 0) {
-        if (D_80100CDD != 0 && D_80092170[7].unk4 == 0 &&
+        if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 &&
             D_80092170[6].unk14 == 0x80 &&
             (D_8010D128.unk18 != 0 || D_8010D128.unk1C != 0)) {
             Dlg_DrawNextIcon();
         }
         if ((gPadPressed & SM_PAD_CLOSE) && D_8010D140 != 0 && D_80100BD1 != 0) {
             Snd_PlaySe(3);
-            D_8010DAA8 = 0x80000002;
+            gReceptionStep = 0x80000002;
             func_800BF980();
         }
     }

@@ -21,11 +21,11 @@ typedef struct {
 #endif
 } Unk84350;
 
-extern s32 D_8010D384;
+extern s32 gJunkShopStep;
 extern void *gDlgText;
 extern u8 D_800FE978[];
 extern u8 D_800FCFB4[];
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern u8 D_80100BD2;
 extern u8 D_80100BD1;
 extern u8 D_80100BD0;
@@ -41,14 +41,14 @@ extern s32 gPadRepeat;
 extern Unk84350 D_80084350;
 
 /* US 0x800C70E0 */
-void func_800C70E0(void) {
+void JunkShop_Menu(void) {
     s16 i;
     u8 sel;
 
-    if (D_8010D384 < 0) {
-        D_8010D384 &= 0x7FFFFFFF;
+    if (gJunkShopStep < 0) {
+        gJunkShopStep &= 0x7FFFFFFF;
         gDlgText = D_800FE978;
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
         D_8010DAF4 = 0;
         D_80100BD2 = 0;
         D_80100BD1 = 0;
@@ -91,16 +91,16 @@ void func_800C70E0(void) {
                     sel = D_80100BD2;
                     if (sel == i) {
                         Snd_PlaySe(1);
-                        D_8010D384 = sel + 0x80000003;
+                        gJunkShopStep = sel + 0x80000003;
                         if (D_80084350.unk238 != 0 && D_80100BD2 == 0) {
-                            D_8010D384 = 0x80000007;
+                            gJunkShopStep = 0x80000007;
                         }
                     }
                 }
             }
         } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
-            D_8010D384 = 0x80000004;
+            gJunkShopStep = 0x80000004;
         } else if (gPadRepeat & 0x1000) {
             Snd_PlaySe(0);
             if (D_80100BD2 != 0) {

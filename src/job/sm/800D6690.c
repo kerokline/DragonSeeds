@@ -16,10 +16,10 @@ typedef struct {
 
 extern Unk12 D_8009FC80;
 extern s16 D_8008A750[];
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern void *gDlgText;
 extern void *D_8010AE34[];
-extern s32 D_8010DAA4;
+extern s32 gLabRoom;
 extern u8 D_8009225C;
 extern UnkD128 D_8010D128;
 extern Unk24 D_8010DB20;
@@ -31,7 +31,7 @@ extern s32 D_8010D140;
 extern u8 D_80100BD1;
 
 /* US 0x800D6690 */
-void func_800D6690(s32 *arg0) {
+void Lab_Explain(s32 *arg0) {
     Unk12 tbl = D_8009FC80;
 
     if (*arg0 < 0) {
@@ -39,15 +39,15 @@ void func_800D6690(s32 *arg0) {
             return;
         }
         *arg0 &= 0x7FFFFFFF;
-        D_80100CDD = 0;
-        gDlgText = D_8010AE34[(D_8010DAA4 & 0xF) - 2];
+        gDlgLineDone = 0;
+        gDlgText = D_8010AE34[(gLabRoom & 0xF) - 2];
     }
 #ifdef VERSION_JP
     if (D_8008A750[3] == 0 && D_8008A750[0] == 0) {
-        if (D_80100CDD != 0 && D_8009225C == 0x80 &&
+        if (gDlgLineDone != 0 && D_8009225C == 0x80 &&
             (D_8010D128.unk18 != 0 || D_8010D128.unk1C != 0)) {
 #else
-    if (D_8008A750[3] == 0 && D_8008A750[0] == 0 && D_80100CDD != 0) {
+    if (D_8008A750[3] == 0 && D_8008A750[0] == 0 && gDlgLineDone != 0) {
         if (D_8009225C == 0x80 && (D_8010D128.unk18 != 0 || D_8010D128.unk1C != 0)) {
 #endif
             D_8010DB20.unkA = D_8010DB20.unk8 = 0x10;
@@ -59,7 +59,7 @@ void func_800D6690(s32 *arg0) {
         }
         if ((gPadPressed & SM_PAD_CLOSE) && D_8010D140 != 0 && D_80100BD1 != 0) {
             Snd_PlaySe(3);
-            *arg0 = tbl.unk0[(D_8010DAA4 & 0xF) - 2];
+            *arg0 = tbl.unk0[(gLabRoom & 0xF) - 2];
         }
     }
 }

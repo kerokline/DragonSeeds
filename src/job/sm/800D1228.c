@@ -44,7 +44,7 @@ typedef struct {
 #endif
 } Unk84350;
 
-extern s32 D_8010DAB4;
+extern s32 gNurseryStep;
 extern s16 D_8008A750[];
 extern Unk84350 D_80084350;
 extern s16 D_8010D3DC;
@@ -58,7 +58,7 @@ extern u8 D_80108434[];
 extern u8 D_80108244[];
 extern u8 D_80108054[];
 extern u8 D_80100C2C[][6];
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern u8 D_80100BD0;
 extern s16 D_80100BDC;
 extern Unk24 D_80092170[];
@@ -67,12 +67,12 @@ extern s32 gPadPressed;
 extern s32 D_8010D140;
 
 /* US 0x800D1228 */
-void func_800D1228(void) {
-    if (D_8010DAB4 < 0) {
+void Nursery_Greet(void) {
+    if (gNurseryStep < 0) {
         if (D_8008A750[3] != 0) {
             return;
         }
-        D_8010DAB4 &= 0x7FFFFFFF;
+        gNurseryStep &= 0x7FFFFFFF;
         if (D_8008A750[0] != 0) {
             func_80014A68(0x10000, 0x30, 0x60000000, 0);
         }
@@ -111,7 +111,7 @@ void func_800D1228(void) {
                 gDlgText = D_80108054;
             }
         }
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
         D_80100BD0 = 0;
     }
     if (D_8008A750[3] != 0 || D_8008A750[0] != 0) {
@@ -125,7 +125,7 @@ void func_800D1228(void) {
         D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
             func_800D7080(0, D_80100BD0);
     }
-    if (D_80100CDD != 0 && D_80092170[7].unk4 == 0 &&
+    if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 &&
         D_80092170[6].unk14 == 0x80) {
         if (D_8010D128[6] != 0 || D_8010D128[7] != 0) {
             Dlg_DrawNextIcon();
@@ -135,10 +135,10 @@ void func_800D1228(void) {
         Snd_PlaySe(3);
         switch (D_8010D3DC) {
         case 0:
-            D_8010DAB4 = 0x80000001;
+            gNurseryStep = 0x80000001;
             break;
         case 1:
-            D_8010DAB4 = 0x80000003;
+            gNurseryStep = 0x80000003;
             break;
         }
     }

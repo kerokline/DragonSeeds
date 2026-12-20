@@ -72,7 +72,11 @@ def main():
             sys.exit('%s: not a splat name' % old)
         addr = int(m.group(1), 16)
         us = symfile(where, 'us')
-        if not rename_key(us, old, new):
+        have = os.path.exists(us) and re.search(
+            r'(?m)^%s\s*=' % re.escape(new), open(us, encoding='utf-8').read())
+        if have:
+            pass                                 # a second run: no new line
+        elif not rename_key(us, old, new):
             kind = ' // type:func' if old.startswith('func_') else ''
             with open(us, 'a', encoding='utf-8', newline='\n') as f:
                 f.write('%s = 0x%08X;%s\n' % (new, addr, kind))

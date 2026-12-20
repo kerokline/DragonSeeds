@@ -71,7 +71,7 @@ extern s16 D_80100BDC;
 extern s32 D_80100BE0;
 extern s8 D_80100BE4;
 extern s8 D_80100CDC;
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern u8 D_80104050[];
 extern Unk32 D_80106378;
 extern Unk32 D_80106410;
@@ -96,9 +96,9 @@ extern Unk24 D_8010D3A8;
 extern s16 D_8010D3AC;
 extern s32 D_8010D3CC;
 extern u8 D_8010DAA0;
-extern s32 D_8010DAA4;
-extern s32 D_8010DAAC;
-extern s32 D_8010DAB4;
+extern s32 gLabRoom;
+extern s32 gBreedStep;
+extern s32 gNurseryStep;
 extern void *gDlgText;
 
 /* JP compares 6 numbers where US compares 10. */
@@ -126,10 +126,10 @@ void Breed_NameDragon(void) {
     s16 j;
     u8 r;
 
-    if (D_8010DAAC < 0 && D_8008A756 == 0) {
-        D_8010DAAC &= 0x7FFFFFFF;
+    if (gBreedStep < 0 && D_8008A756 == 0) {
+        gBreedStep &= 0x7FFFFFFF;
         gDlgText = D_80104050;
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
         D_8010D3CC = 0;
         func_800BCD6C();
         D_8010D398 = 0;
@@ -143,7 +143,7 @@ void Breed_NameDragon(void) {
         D_80100BD4 = 0;
         D_80100BD0 = 0;
     }
-    if (D_80100CDD != 0 && D_80092170[7].unk4 == 0 && D_80092170[6].unk14 == 0x80) {
+    if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 && D_80092170[6].unk14 == 0x80) {
         if (D_8010D128[6] != 0) {
             if (D_8010D3CC == 3) {
                 ok = Menu_DrawChoices(D_80100BD8, 0, 2);
@@ -282,7 +282,7 @@ void Breed_NameDragon(void) {
             if (D_8010D3CC == 1) {
                 gDlgText = D_801065F0[Rng_Range(5)];
             }
-            D_80100CDD = 0;
+            gDlgLineDone = 0;
             D_8010D3CC = 2;
             if (D_80100BDC == 0x240 && D_80092270 == 0xC4) {
                 D_80100BD0 = 0;
@@ -294,8 +294,8 @@ void Breed_NameDragon(void) {
         return;
     }
     if (D_8008A750[0] != 0) {
-        D_8010DAA4 = 0x80000004;
-        D_8010DAB4 = 0x80000004;
+        gLabRoom = 0x80000004;
+        gNurseryStep = 0x80000004;
         return;
     }
 #ifdef VERSION_JP
@@ -305,17 +305,17 @@ void Breed_NameDragon(void) {
         if (D_8010D140 != 0 && D_80100BD1 != 0) {
             if (D_8010D3CC == 0) {
                 gDlgText = D_8009FAB8;
-                D_80100CDD = 0;
+                gDlgLineDone = 0;
                 D_8010D3CC = 1;
             } else if (D_8010D3CC == 2) {
                 Snd_PlaySe(3);
                 gDlgText = D_80106604;
-                D_80100CDD = 0;
+                gDlgLineDone = 0;
                 D_8010D3CC = 3;
             } else if (ok && D_8010D3CC == 3) {
                 if (D_80100BD8 == 0) {
                     gDlgText = D_8010669C;
-                    D_80100CDD = 0;
+                    gDlgLineDone = 0;
                     D_8010D3CC = 4;
                     for (i = 0; i < 6; i++) {
                         D_80084350.unkBC6[i] = gNameEntryText[i];
@@ -327,7 +327,7 @@ void Breed_NameDragon(void) {
                     D_8010D398 = 0;
                     D_80100BD0 = 0;
                     gDlgText = D_8009FAB8;
-                    D_80100CDD = 0;
+                    gDlgLineDone = 0;
                     D_8010D3CC = 1;
                 }
                 Snd_PlaySe(1);
@@ -342,19 +342,19 @@ void Breed_NameDragon(void) {
         if (D_8010D140 != 0 && D_80100BD1 != 0) {
             if (D_8010D3CC == 0) {
                 gDlgText = D_8009FAB8;
-                D_80100CDD = 0;
+                gDlgLineDone = 0;
                 D_8010D3CC = 1;
             } else if (D_8010D3CC == 2) {
                 Snd_PlaySe(3);
                 gDlgText = D_80106604;
-                D_80100CDD = 0;
+                gDlgLineDone = 0;
                 D_8010D3CC = 3;
             } else if (ok && D_8010D3CC == 3) {
                 func_800BCD6C();
                 D_8010D398 = 0;
                 Snd_PlaySe(4);
                 gDlgText = D_8009FAB8;
-                D_80100CDD = 0;
+                gDlgLineDone = 0;
                 D_8010D3CC = 1;
                 D_80100BD0 = 0;
                 D_80100BD8 = 0;
@@ -369,7 +369,7 @@ void Breed_NameDragon(void) {
             D_8010D3CC != 2 && ok && D_8010D3CC == 3) {
             if (D_80100BD8 == 0) {
                 gDlgText = D_8010669C;
-                D_80100CDD = 0;
+                gDlgLineDone = 0;
                 D_8010D3CC = 4;
                 for (i = 0; i < 6; i++) {
                     D_80084350.unkBC6[i] = gNameEntryText[i];
@@ -381,7 +381,7 @@ void Breed_NameDragon(void) {
                 D_8010D398 = 0;
                 D_80100BD0 = 0;
                 gDlgText = D_8009FAB8;
-                D_80100CDD = 0;
+                gDlgLineDone = 0;
                 D_8010D3CC = 1;
             }
             Snd_PlaySe(1);
@@ -396,7 +396,7 @@ void Breed_NameDragon(void) {
             D_8010D398 = 0;
             Snd_PlaySe(4);
             gDlgText = D_8009FAB8;
-            D_80100CDD = 0;
+            gDlgLineDone = 0;
             D_8010D3CC = 1;
             D_80100BD0 = 0;
             D_80100BD8 = 0;
@@ -406,12 +406,12 @@ void Breed_NameDragon(void) {
         if (D_8010D140 != 0 && D_80100BD1 != 0) {
             if (D_8010D3CC == 0) {
                 gDlgText = D_8009FAB8;
-                D_80100CDD = 0;
+                gDlgLineDone = 0;
                 D_8010D3CC = 1;
             } else if (D_8010D3CC == 2) {
                 Snd_PlaySe(3);
                 gDlgText = D_80106604;
-                D_80100CDD = 0;
+                gDlgLineDone = 0;
                 D_8010D3CC = 3;
             } else if (D_8010D3CC == 4) {
                 func_80014A68(0x10001, 0x30, 0x60000000, 0);

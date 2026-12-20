@@ -52,9 +52,9 @@ void func_80035E30(void *arg0, void *arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
-extern s32 D_8010D384;
+extern s32 gJunkShopStep;
 extern u8 D_800F874D;
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern u8 D_8010D323;
 extern u8 D_8010D322;
 extern u8 D_8010D34C;
@@ -79,9 +79,9 @@ extern s32 D_8010D140;
 extern s32 gPadPressed;
 
 /* US 0x800CA080 */
-void func_800CA080(void) {
-    if (D_8010D384 < 0) {
-        D_8010D384 &= 0x7FFFFFFF;
+void JunkShop_SendHome(void) {
+    if (gJunkShopStep < 0) {
+        gJunkShopStep &= 0x7FFFFFFF;
         switch ((D_800F874D >> 1) & 1) {
         case 0:
             switch (D_800F874D & 1) {
@@ -140,7 +140,7 @@ void func_800CA080(void) {
             }
             break;
         }
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
     }
     if (D_8010D322 < 32) {
         D_8010D322++;
@@ -166,11 +166,11 @@ void func_800CA080(void) {
             func_800D7080(0, D_80100BD0);
     }
 #ifdef VERSION_JP
-    if (D_80100CDD != 0 && D_80092270 == 0 && D_8010D140 != 0) {
+    if (gDlgLineDone != 0 && D_80092270 == 0 && D_8010D140 != 0) {
         Dlg_DrawNextIcon();
     }
 #else
-    if (D_80100CDD != 0 && D_80092270 == 0) {
+    if (gDlgLineDone != 0 && D_80092270 == 0) {
         if (D_8010D128[6] != 0 || (D_8010D128[7] != 0 && gDlgText == D_800FF60C)) {
             Dlg_DrawNextIcon();
         }
@@ -179,6 +179,6 @@ void func_800CA080(void) {
     if (D_8010D140 != 0 && D_80092270 == 0 && (gPadPressed & SM_PAD_CLOSE)) {
         Snd_PlaySe(3);
         D_800FCEA4 = 0;
-        D_8010D384 = 0x80000004;
+        gJunkShopStep = 0x80000004;
     }
 }

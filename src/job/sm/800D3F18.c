@@ -19,7 +19,7 @@ extern u8 D_801067A8[];
 extern u8 D_80107150[];
 extern u8 D_80107DA4[];
 extern u8 D_8010DAA2[2];
-extern s32 D_8010DAA4;
+extern s32 gLabRoom;
 extern void *gDlgText;
 extern Unk24 D_8010DAF8;
 /* D_8010DAFC and D_8010DAFE are D_8010DAF8.unk4 and .unk6, and D_8010DB4E
@@ -53,7 +53,7 @@ void func_800D3F18(void) {
         }
 #endif
         D_8010DB48.unk4 = D_8010DAF8.unk4 + (s16)((s16)(i / 3) * 0x38 + 8);
-        if (D_8010DAA4 == 4) {
+        if (gLabRoom == 4) {
             if ((D_80100BDE == i + 1 || D_8010DAA2[0] == i + 1 || D_8010DAA2[1] == i + 1) &&
                 gDlgText != D_801067A8 && gDlgText != D_80107150 &&
                 gDlgText != D_80107DA4) {
@@ -70,7 +70,7 @@ void func_800D3F18(void) {
     }
     D_8010DB48.unkE = 0xE0;
     D_8010DB48.unk8 = 0x10;
-    if (D_8010DAA4 == 4) {
+    if (gLabRoom == 4) {
         if ((D_80100BDE == 1 && gDlgText != D_80107150) || D_8010DAA2[0] == 1 ||
             D_8010DAA2[1] == 1) {
             D_8010DB48.unk14 = D_8010DB48.unk15 = D_8010DB48.unk16 = 0x80;
@@ -90,7 +90,7 @@ void func_800D3F18(void) {
     D_8010DB48.unk8 = 8;
     D_8010DB48.unkA = 0x10;
     n = D_8009E400[gBreedPhrase][0] + D_8009ED00[D_80100BE0 & 7][0];
-    if (D_8010DAA4 == 4) {
+    if (gLabRoom == 4) {
         if ((D_80100BDE == 1 && gDlgText != D_80107150) || D_8010DAA2[0] == 1 ||
             D_8010DAA2[1] == 1) {
             D_8010DB48.unk14 = D_8010DB48.unk15 = D_8010DB48.unk16 = 0x80;
@@ -121,7 +121,7 @@ void func_800D3F18(void) {
     D_8010DB48.unkE = 0xD8;
     D_8010DB48.unkF = 0x40;
     D_8010DB48.unk4 = D_8010DAFC + 0x38;
-    if (D_8010DAA4 == 4) {
+    if (gLabRoom == 4) {
         if ((D_80100BDE == 1 && gDlgText != D_80107150) || D_8010DAA2[0] == 1 ||
             D_8010DAA2[1] == 1) {
             D_8010DB48.unk14 = D_8010DB48.unk15 = D_8010DB48.unk16 = 0x80;
@@ -136,7 +136,7 @@ void func_800D3F18(void) {
     func_80035610(&D_8010DB48, D_8008A7D8[D_800972FC], 0);
     for (i = 1; i < 6; i++) {
         n = D_8009E400[gBreedPhrase][i] + D_8009ED00[D_80100BE0 & 7][i];
-        if (D_8010DAA4 == 4) {
+        if (gLabRoom == 4) {
             if ((D_80100BDE == i + 1 && gDlgText != D_80107150) ||
                 D_8010DAA2[0] == i + 1 || D_8010DAA2[1] == i + 1) {
                 func_800D6BA4(n, D_8010DAF8.unk4 + ((s16)(i / 3) + 1) * 0x38 - (s16)(i / 5) * 0x14,
@@ -159,7 +159,7 @@ void func_800D3F18(void) {
             }
         }
     }
-    if (D_8010DAA4 == 4) {
+    if (gLabRoom == 4) {
         D_8010DAFE = -0x38;
     } else {
         D_8010DAFE = -0x58;

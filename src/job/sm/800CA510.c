@@ -23,7 +23,7 @@ s32 Menu_DrawChoices(s32 arg0, s32 arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
-extern s32 D_8010D384;
+extern s32 gJunkShopStep;
 extern u8 D_80084588;
 extern u8 D_8010D374;
 extern void *gDlgText;
@@ -32,7 +32,7 @@ extern u8 D_800FE314[];
 extern u8 D_800FE8E0[];
 extern u8 D_800FE3AC[];
 extern void *D_80100BC0[];
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern s16 D_8010D370;
 extern s16 D_8010D36E;
 extern s16 D_8010D372;
@@ -50,9 +50,9 @@ extern s32 gPadRepeat;
 extern Unk84350 D_80084350;
 
 /* US 0x800CA510 */
-void func_800CA510(void) {
-    if (D_8010D384 < 0) {
-        D_8010D384 &= 0x7FFFFFFF;
+void JunkShop_SellTrophy(void) {
+    if (gJunkShopStep < 0) {
+        gJunkShopStep &= 0x7FFFFFFF;
         D_8010D374 = D_80084588 >> 2;
         switch (D_8010D374) {
         case 0:
@@ -65,7 +65,7 @@ void func_800CA510(void) {
             gDlgText = D_800FE314;
             break;
         }
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
         D_8010D370 = 0;
         D_8010D36E = 0;
         D_8010D372 = 0;
@@ -104,7 +104,7 @@ void func_800CA510(void) {
         Dlg_DrawNextIcon();
         if (gPadPressed & SM_PAD_CLOSE) {
             Snd_PlaySe(3);
-            D_8010D384 = 0x80000008;
+            gJunkShopStep = 0x80000008;
         }
     } else if (D_8010D370 == 0) {
         if (Menu_DrawChoices(D_80100BD8, 0, 2) == 0) {
@@ -114,17 +114,17 @@ void func_800CA510(void) {
             Snd_PlaySe(1);
             if (D_80100BD8 == 0) {
                 gDlgText = D_800FE3AC;
-                D_80100CDD = 0;
+                gDlgLineDone = 0;
                 D_8010D372 = 1;
             } else {
-                D_80100CDD = 0;
+                gDlgLineDone = 0;
                 D_8010D372 = 0;
                 gDlgText = D_80100BC0[D_8010D374];
             }
             D_8010D370 = 1;
         } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
-            D_80100CDD = 0;
+            gDlgLineDone = 0;
             D_8010D370 = 1;
             D_8010D372 = 0;
             gDlgText = D_80100BC0[D_8010D374];
@@ -149,6 +149,6 @@ void func_800CA510(void) {
             D_80084350.unk238 &= 3;
             D_80084350.unk238 |= ++D_8010D374 << 2;
         }
-        D_8010D384 = 0x80000014;
+        gJunkShopStep = 0x80000014;
     }
 }

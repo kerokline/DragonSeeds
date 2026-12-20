@@ -38,10 +38,10 @@ extern u8 D_800F8768[][8];
 extern u8 D_80100BD8;
 extern u8 D_800F874D;
 extern u8 D_800F874C;
-extern s32 D_8010D31C;
+extern s32 gWeaponShopStep;
 
 /* US 0x800C010C */
-void func_800C010C(void) {
+void WeaponShop_Init(void) {
     s16 i = 0;
     s16 j;
     s16 k;
@@ -280,6 +280,6 @@ void func_800C010C(void) {
     D_80100BD8 = 0;
     D_800F874D = 0;
     D_800F874C = 0;
-    D_8010D31C = 0x80000001;
+    gWeaponShopStep = 0x80000001;
     func_80014A68(0x10000, 0x20, 0x50000000, 0);
 }

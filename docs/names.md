@@ -59,14 +59,67 @@ The five `_Run` functions are not matched yet, so their names are in the
 US symbol file only. Add the JP twin to the JP region map when a twin is
 found.
 
+## JOB/SM.X: scenes and steps
+
+Status: **measured** for the tables and the state words, **inferred**
+for what each step does.
+
+SM runs one scene function each frame from `gSmSceneFuncs` (`0x800E4A14`,
+20 entries). Three scenes have a table of step functions and a state
+word that is the index of the step. Bit 31 of a state word is set when a
+step starts, and the step clears it after its setup. The tables were
+found as runs of function addresses in `.data`. The matched C of the
+scene functions calls through them.
+
+A step name is from the first dialogue line that the step shows
+([`text.md`](text.md)) and from the states that it sets.
+
+| Scene | Scene function | Step table | State word |
+|---|---|---|---|
+| Weapon shop | `WeaponShop_Run` `0x800C62E8` | `gWeaponShopSteps` `0x800F898C` (10) | `gWeaponShopStep` `0x8010D31C` |
+| Junk shop | `JunkShop_Run` `0x800CB25C` | `gJunkShopSteps` `0x800FCF84` (12) | `gJunkShopStep` `0x8010D384` |
+| Clone Lab | `Lab_Run` `0x800D7184` | `gLabRoomFuncs` `0x80100C74` (5) | `gLabRoom` `0x8010DAA4` |
+
+Weapon shop steps, in table order: `WeaponShop_Init` `0x800C010C`,
+`_Greet` `0x800C0E80`, `_Menu` `0x800C1160`, `_Browse` `0x800C1448`,
+`_Leave` `0x800C1744`, `_Explain` `0x800C19D4`, `_Buy` `0x800C1D68`,
+`_AskEquip` `0x800C2A50`, `_OldGear` `0x800C3144`, `_SendHome`
+`0x800C37BC`.
+
+Junk shop steps, in table order: `JunkShop_Init` `0x800C6540`, `_Greet`
+`0x800C6A84`, `_Menu` `0x800C70E0`, `_BuyItem` `0x800C73E8`, `_Leave`
+`0x800C78C8`, `_Intro` `0x800C7AFC`, `_UseItem` `0x800C7BFC`, `_BuyGear`
+`0x800C8E8C`, `_AskEquip` `0x800C9444`, `_OldGear` `0x800C9A44`,
+`_SendHome` `0x800CA080`, `_SellTrophy` `0x800CA510`.
+
+The Clone Lab has rooms, and each room has its own step table and state
+word. `gLabRoomFuncs` holds `Lab_Init` `0x800CB8CC` and the four room
+functions.
+
+| Room | Room function | Step table | State word | Steps, in table order |
+|---|---|---|---|---|
+| Reception | `Lab_Reception` `0x800CBCDC` | `gReceptionSteps` `0x80100C88` (4) | `gReceptionStep` `0x8010DAA8` | `Reception_Greet` `0x800CBDB8`, `_Talk` `0x800CC11C`, `_Menu` `0x800CC338`, `_Leave` `0x800CC870` |
+| Breeding | `Lab_BreedRoom` `0x800CC99C` | `gBreedSteps` `0x80100C98` (8) | `gBreedStep` `0x8010DAAC` | `Breed_Intro` `0x800CCA68`, `0x800CCD78` (not matched, no name), `Breed_PickSpecies` `0x800CD150`, `Breed_PhraseSelect`, `Breed_Combine` `0x800CE22C`, `Breed_PhraseConfirm`, `Breed_NameDragon`, `Breed_Explain` `0x800D6CEC` |
+| Biobank | `Lab_Biobank` `0x800CF554` | `gBiobankSteps` `0x80100CB8` (4) | `gBiobankStep` `0x8010DAB0` | `Biobank_Greet` `0x800CF620`, `_Menu` `0x800CF904`, `0x800CFCA4` (not matched, no name), `Biobank_Explain` `0x800D6D10` |
+| Nursery | `Lab_Nursery` `0x800D116C` | `gNurserySteps` `0x80100CC8` (5) | `gNurseryStep` `0x8010DAB4` | `Nursery_Greet` `0x800D1228`, `_Menu` `0x800D1584`, `_Explain` `0x800D6E3C`, `_ShowDragon` `0x800D189C`, `0x800D1F18` (not matched, no name) |
+
+Other names of this pass:
+
+| Name | US address | Evidence |
+|---|---|---|
+| `Lab_Explain` | `0x800D6690` | read: the three `_Explain` steps call it with the address of their state word. It shows the pages of the table `0x8010AE34` |
+| `gDlgLineDone` | `0x80100CDD` | inferred: each store to `gDlgText` clears it, and a step waits until it is not zero before it shows a choice |
+| `Breed_Combine` | `0x800CE22C` | read: packs `gBreedPhrase` into one byte (first word in bits 4-7), and three times of four adds a random number from -2 to 2 to it. Then it runs a timed sequence of effects and sounds |
+
+`Breed_Combine` shows that the phrase a player picks is not always the
+phrase that makes the dragon.
+
 ## Seen but not named yet
 
 - `0x80084350` + `0xBC6` is the dragon name in the save record
   (`Breed_NameDragon` writes it).
 - `0x80100BE4` gets the sum of the name's codes modulo 6. What reads it is
   not known.
-- `0x8010DAAC` is a state number for the Clone Lab steps. Bit 31 is set
-  when a step starts.
 - `0x8008A774` is probably a frame counter (the next icon and the random
   numbers use it).
 - `0x8009FB58` is the table of the eight word lists of the name check.

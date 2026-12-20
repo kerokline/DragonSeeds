@@ -138,7 +138,7 @@ extern s16 D_800972FC;
 extern u8 D_8009FB9C[];
 extern u8 D_80100BD0;
 extern u8 D_80100BD2;
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern u8 D_8010877C[];
 extern void *D_80109648[];
 extern u8 D_80109764[];
@@ -147,21 +147,21 @@ extern s32 D_8010D144;
 extern POLY_FT4 D_8010D3E8;
 extern u8 D_8010D410;
 extern u8 D_8010D411;
-extern s32 D_8010DAA4;
-extern s32 D_8010DAA8;
-extern s32 D_8010DAB4;
+extern s32 gLabRoom;
+extern s32 gReceptionStep;
+extern s32 gNurseryStep;
 extern POLY_G4 D_8010DAB8;
 extern void *gDlgText;
 
 /* US 0x800D189C */
-void func_800D189C(void) {
+void Nursery_ShowDragon(void) {
     s16 v;
     /* A pointer to D_80091DF8. It keeps the address in one register up to
      * the call to func_80049960, as in retail. */
     Unk91DF8 *rec;
 
-    if (D_8010DAB4 < 0 && D_8008A750[3] == 0) {
-        D_8010DAB4 &= 0x7FFFFFFF;
+    if (gNurseryStep < 0 && D_8008A750[3] == 0) {
+        gNurseryStep &= 0x7FFFFFFF;
         if (D_80084350.unkBE6 < 4) {
             switch ((D_80084350.unkC44 >> 11) & 1) {
             case 0:
@@ -178,7 +178,7 @@ void func_800D189C(void) {
                 D_80084350.unkC44 |= 0x800;
             }
         }
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
         func_800D6D34();
         func_800199AC(0, 0, 0);
         func_80019F28();
@@ -283,8 +283,8 @@ void func_800D189C(void) {
             D_80092170[8].unk4 = v;
             D_80092170[7].unk4 = v;
             D_80100BD2 = 2;
-            D_8010DAA4 = 0x80000001;
-            D_8010DAA8 = 0x80000002;
+            gLabRoom = 0x80000001;
+            gReceptionStep = 0x80000002;
             func_800168F4(D_8009FB9C, (void *)0x80160000);
         }
     }

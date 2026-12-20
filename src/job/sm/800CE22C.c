@@ -10,7 +10,7 @@ void func_8001A938(void);
 void func_800D49EC(s32 arg0);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
-extern s32 D_8010DAAC;
+extern s32 gBreedStep;
 extern s16 D_8008A750[];
 extern u8 D_80100BD0;
 extern u8 D_80100BDA;
@@ -30,12 +30,12 @@ extern Unk24 D_80092170[];
 #endif
 
 /* US 0x800CE22C */
-void func_800CE22C(void) {
+void Breed_Combine(void) {
     u32 v;
     s16 t;
 
-    if (D_8010DAAC < 0 && D_8008A750[3] == 0) {
-        D_8010DAAC &= 0x7FFFFFFF;
+    if (gBreedStep < 0 && D_8008A750[3] == 0) {
+        gBreedStep &= 0x7FFFFFFF;
         D_80100BD0 = 0;
         D_80100BDA = 0;
         func_8001A938();

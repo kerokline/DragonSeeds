@@ -16,7 +16,7 @@ extern u8 D_8010D290;
 extern u8 D_8010D291;
 extern u8 D_8010D322;
 extern s16 D_8008A750[];
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern s16 D_80092270;
 extern u8 *gDlgText;
 extern u8 D_800F8E4C[];
@@ -24,8 +24,8 @@ extern u8 D_800F92C4[];
 extern u8 D_800F95C0[];
 extern u8 D_800F9A84[];
 extern u8 D_800FB214[];
-extern s32 D_8010D31C;
-extern void (*D_800F898C[])(void);
+extern s32 gWeaponShopStep;
+extern void (*gWeaponShopSteps[])(void);
 #ifdef VERSION_JP
 /* JP-only text objects (JP addresses). */
 extern u8 D_800EFE70_jp[];
@@ -48,7 +48,7 @@ void func_800BFF48(void) {
     }
 #endif
     if (D_8008A750[3] == 0 && D_8008A750[0] == 0) {
-        if (D_80100CDD != 0) {
+        if (gDlgLineDone != 0) {
             if (D_80092270 == 0) {
 #ifdef VERSION_JP
                 if (gDlgText == D_800EFE70_jp) {
@@ -79,16 +79,16 @@ void func_800BFF48(void) {
                 }
 #endif
             }
-            if (D_80100CDD != 0) {
+            if (gDlgLineDone != 0) {
                 goto end;
             }
         }
-        D_80100CDD = 1;
+        gDlgLineDone = 1;
         func_800BF980();
     }
 end:
     func_800C3C00();
-    D_800F898C[D_8010D31C]();
+    gWeaponShopSteps[gWeaponShopStep]();
     func_800C4070();
     func_800C3DDC();
     func_80046C6C(0);

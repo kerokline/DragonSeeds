@@ -55,7 +55,7 @@ typedef struct {
 #define UNK29D_AT(i) D_80084350.unk29D[i]
 #endif
 
-extern s32 D_8010D31C;
+extern s32 gWeaponShopStep;
 extern u8 D_800F874D;
 extern Unk84350 D_80084350;
 extern const u8 D_8009E0DC[];
@@ -70,7 +70,7 @@ extern u8 D_8010D322;
 extern void *gDlgText;
 extern u8 D_800FA2E0[];
 extern u8 D_800FA3EC[];
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern s16 D_8010DAE4;
 extern u8 D_80100BD0;
 extern Unk24 D_80092170[];
@@ -80,11 +80,11 @@ extern s32 D_8010D140;
 extern s32 gPadPressed;
 
 /* US 0x800C37BC */
-void func_800C37BC(void) {
+void WeaponShop_SendHome(void) {
     s32 idx;
 
-    if (D_8010D31C < 0) {
-        D_8010D31C &= 0x7FFFFFFF;
+    if (gWeaponShopStep < 0) {
+        gWeaponShopStep &= 0x7FFFFFFF;
         switch ((D_800F874D >> 1) & 1) {
         case 0:
             switch (D_800F874D & 1) {
@@ -141,7 +141,7 @@ void func_800C37BC(void) {
             }
             break;
         }
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
     }
     if (D_8010DAE4 < 0x128 && D_8010D322 < 16) {
         D_8010D322++;
@@ -152,17 +152,17 @@ void func_800C37BC(void) {
         }
         D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
             func_800D7080(0, D_80100BD0);
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
     }
 #ifdef VERSION_JP
-    if (D_80100CDD != 0 && D_80092270 == 0 && D_8010D140 != 0) {
+    if (gDlgLineDone != 0 && D_80092270 == 0 && D_8010D140 != 0) {
 #else
-    if (D_80100CDD != 0 && D_80092270 == 0 && (D_8010D128[6] != 0 || D_8010D128[7] != 0)) {
+    if (gDlgLineDone != 0 && D_80092270 == 0 && (D_8010D128[6] != 0 || D_8010D128[7] != 0)) {
 #endif
         Dlg_DrawNextIcon();
     }
     if (D_8010D140 != 0 && D_80092270 == 0 && (gPadPressed & SM_PAD_CLOSE)) {
         Snd_PlaySe(3);
-        D_8010D31C = 0x80000002;
+        gWeaponShopStep = 0x80000002;
     }
 }

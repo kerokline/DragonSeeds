@@ -31,9 +31,9 @@ typedef struct {
 #endif
 } Unk84350;
 
-extern s32 D_8010DAAC;
-extern s32 D_8010DAA4;
-extern s32 D_8010DAA8;
+extern s32 gBreedStep;
+extern s32 gLabRoom;
+extern s32 gReceptionStep;
 extern s16 D_8008A750[];
 extern Unk84350 D_80084350;
 extern void *gDlgText;
@@ -44,7 +44,7 @@ extern u8 D_801022F0[];
 extern u8 D_80102258[];
 extern u8 D_801020DC[];
 extern u8 D_80101FD0[];
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern u8 D_80100BD0;
 extern u8 D_80100BD2;
 extern s16 D_80100BDC;
@@ -56,12 +56,12 @@ extern s32 D_8010D140;
 extern s16 D_80092270;
 
 /* US 0x800CCA68 */
-void func_800CCA68(void) {
-    if (D_8010DAAC < 0) {
+void Breed_Intro(void) {
+    if (gBreedStep < 0) {
         if (D_8008A750[3] != 0) {
             return;
         }
-        D_8010DAAC &= 0x7FFFFFFF;
+        gBreedStep &= 0x7FFFFFFF;
         if (D_8008A750[0] != 0) {
             func_80014A68(0x10000, 0x30, 0x60000000, 0);
         }
@@ -90,7 +90,7 @@ void func_800CCA68(void) {
             }
             break;
         }
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
         D_80100BD0 = 0;
     }
     if (D_8008A750[3] != 0 || D_8008A750[0] != 0) {
@@ -104,7 +104,7 @@ void func_800CCA68(void) {
         D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
             func_800D7080(0, D_80100BD0);
     }
-    if (D_80100CDD != 0 && D_80092170[7].unk4 == 0 &&
+    if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 &&
         D_80092170[6].unk14 == 0x80) {
         if ((D_8010D128[6] != 0 && D_80084F12 == 0) || D_8010D128[7] != 0) {
             Dlg_DrawNextIcon();
@@ -116,12 +116,12 @@ void func_800CCA68(void) {
             Snd_PlaySe(3);
 #endif
             func_80014A68(0x10001, 0x30, 0x60000000, 0);
-            D_8010DAA4 = 0x80000001;
-            D_8010DAA8 = 0x80000002;
+            gLabRoom = 0x80000001;
+            gReceptionStep = 0x80000002;
             D_80100BD2 = 0;
         } else {
             Snd_PlaySe(3);
-            D_8010DAAC = 0x80000001;
+            gBreedStep = 0x80000001;
         }
     }
 }
