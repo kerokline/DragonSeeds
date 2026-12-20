@@ -52,7 +52,6 @@ lane that made the draft.
 | Exe | `0x80015388` | 21 | [`us/main/80015388.c`](us/main/80015388.c) | round 5, lane `exe` |
 | Exe | `0x80017104` | 367 | [`us/main/80017104.c`](us/main/80017104.c) | round 4, lane `exe-a` |
 | Exe | `0x80018218` | 6 | [`us/main/80018218.c`](us/main/80018218.c) | round 5, lane `exe` |
-| Exe | `0x800187F4` | 8 | [`us/main/800187F4.c`](us/main/800187F4.c) | round 5, lane `exe` |
 | Exe | `0x80019130` | 35 | [`us/main/80019130.c`](us/main/80019130.c) | round 4, lane `exe-b` |
 | Exe | `0x800199AC` | 39 | [`us/main/800199AC.c`](us/main/800199AC.c) | round 4, lane `exe-b` |
 | Exe | `0x8001A1E4` | 207 | [`us/main/8001A1E4.c`](us/main/8001A1E4.c) | round 4, lane `exe-b` |

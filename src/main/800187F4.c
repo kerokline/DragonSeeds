@@ -1,4 +1,3 @@
-// 10 differences (cmp.py difflib count), first: local alloc (retail loads each archive header word into v0, the register of its %hi, and adds into a0; ours ties the word to a0). Alternative d_s.c: header read as *(s32 *)0x80160004 gives the same-register lui/lw bytes but still in a0 (12).
 #include "common.h"
 
 typedef struct {
@@ -40,6 +39,12 @@ extern s32 D_800884DC;
 /* US 0x800187F4 */
 void func_800187F4(s32 idx) {
     s32 n = idx;
+    /* REFACTOR(count): this first value is never read. The set before
+     * the third load makes base live from the top, so cse keeps base as
+     * the head of its constant and does not replace it with the copy of
+     * the first two loads. base then dies in a0 (move a0,s0). */
+    u8 *base = (u8 *)0x80160000;
+    s32 off;
 
     if (D_80092168[3] == 1 && D_80092118[3].a == 1 && D_80092118[3].b == idx) {
         func_8004A140(D_80010B2C);
@@ -50,9 +55,16 @@ void func_800187F4(s32 idx) {
         func_80018BBC(4);
     }
     func_800168F4(D_80051D34[n], (u8 *)0x80160000);
-    func_80016AE0((u8 *)0x80160000 + D_80160004, (u8 *)0x801F8000, 0);
-    func_80016AE0((u8 *)0x80160000 + D_80160008, (u8 *)0x80120000, 0);
-    func_80016AE0((u8 *)0x80160000 + D_8016000C, (u8 *)0x801FC000, 0);
+    /* REFACTOR(count): one variable for the three header words. It is
+     * set three times, so it is not local, and it does not get the a0
+     * hint of the sum (retail word in v0) */
+    off = D_80160004;
+    func_80016AE0((u8 *)0x80160000 + off, (u8 *)0x801F8000, 0);
+    off = D_80160008;
+    func_80016AE0((u8 *)0x80160000 + off, (u8 *)0x80120000, 0);
+    base = (u8 *)0x80160000;
+    off = D_8016000C;
+    func_80016AE0((u8 *)(off + (s32)base), (u8 *)0x801FC000, 0);
     D_800922D8.vab = func_8002B180((u8 *)0x801F8000, 3);
     if (D_800922D8.vab < 0) {
         D_80092154 = 1;
