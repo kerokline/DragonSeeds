@@ -90,8 +90,10 @@ python3 tools/match/try.py drafts/jp/sm/800BCF50.c --version jp --aligned -q --f
 ```
 
 The counts of TM `0x800A35E8` and VM `0x800A5FB4` are much higher than
-the counts in `docs/matching.md` (12 differences and 11 groups). The cause
-is not examined.
+the counts in `docs/matching.md` (12 differences and 11 groups). The
+cause is one swap of two saved registers, which changes almost every row
+([`notes/r7-jp.md`](notes/r7-jp.md)). The earlier lanes counted structure
+only.
 
 | Image | Function (US) | JP address | Differences | File | From |
 |---|---|---|---|---|---|
