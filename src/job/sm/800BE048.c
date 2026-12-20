@@ -130,6 +130,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
     s32 save;
     s32 w;
 
+    /* REFACTOR(count): a copy of arg1. It goes to t2 when k has a1. */
     save = arg1;
     if (arg3 != 0) {
         for (k = 0; k < arg3; k++) {
@@ -179,6 +180,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         }
                         break;
                     case 2:
+                        /* REFACTOR(count): k used again. It is then passed in a1, so it takes a1 before arg1. */
                         k = D_80084350[save].unk320[slot].unk2C;
                         if (k == 0) {
                             D_80084350[save].unk320[slot].unk29 += 0;

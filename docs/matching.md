@@ -740,6 +740,36 @@ Notes for the next try:
   `~/ds-r5/exe/perm2.py` (permutes several line blocks),
   `~/ds-r5/small/sigs.py` (twin search).
 
+**Round 6** (2026-12-20, US, then JP). Status: **measured**. Two lanes,
+two matches: `JOB/SM.X` `0x800BE048` (`Dragon_ApplyGrowth`, 56 before) and
+`0x800D1F18` (`Nursery_MakeDragon`, 1,469 instructions, first try). Both
+functions had a name and a traced logic ([`breeding.md`](breeding.md))
+before the try. The near-miss table and the not-tried list above still
+show them: remove them at the next full round.
+
+- A counter can take the argument register that a parameter prefers, if
+  the counter prefers it too. Use the counter again for a value that the
+  code then passes in that register to a call. This closed the
+  `prune_preferences` blocker of `0x800BE048`. The copy of the parameter
+  to a local, which failed alone in round 5, then works.
+- A local with many references keeps its register for the whole
+  function. A later block that needs that register for a pointer gets it
+  when the block has a new local of its own (`0x800BE048`, 37 to 5).
+- A call can pass a variable that is always 0 at that place, where plain
+  source passes 0. Retail then passes the register and not `$zero`
+  (`0x800D1F18`).
+- The type of a result variable matters: `Menu_DrawChoices` returns `u8`,
+  and the variable that holds it is `s32` (`0x800D1F18`, part of 600 to
+  35).
+- One store that both arms of a `switch` have can be in each arm in the
+  source (`0x800D1F18`).
+- A statement-order search on equal blocks closed the last 16 differences
+  of `0x800D1F18`: the script applies one order to all copies of a block
+  (WSL `~/ds-r6/nursery/perm.py`, scratch only).
+- Two jump tables of one function go in one `.rodata` split.
+- The lane scripts and notes are in WSL `~/ds-r6/` on the owner's
+  machine: `growth`, `nursery`, `growth-jp` and `nursery-jp`.
+
 ## Porting to JP
 
 A US match is ported to JP with the same C file. Status: **measured**, JP
@@ -819,6 +849,10 @@ table below.
 | `addiu D, -1; subu ..., i` where our build has `addiu i, 1; subu D, ...` | `D - (i + 1)` | `JOB/SM.X` `0x800C9A44` |
 | `subu` of `0x80000000`, where the US C needs a local that holds the constant | Write the constant at the add under JP. Cygnus gives the `subu`. | `JOB/SM.X` `0x800CC338` |
 | A record address as `(i*40 + row) + base`, then `+ n` with an offset of 7. A 2D or 3D `extern` does not give it. | An `extern` array of 40-byte record structs: `D[arg0][i].unk0[n + 7]` | `JOB/CM.X` `0x8009F43C` |
+| The code has numbers where US reads elements of a local copy of a rodata table | Keep the `extern` copy, and write the numbers in those places. A local initializer would put the table in the rodata of this object, at the wrong place. | `JOB/SM.X` `0x800D1F18` |
+| A `%hi` of a global loaded again in each pass of a loop, where our build keeps it in a saved register | Read the global as `*(volatile T *)&` in the loop. Tag it `REFACTOR(volatile)`. | `JOB/SM.X` `0x800D1F18` |
+| In a run of stores, the constant 1 and a `%hi` in swapped temp registers | Change the order of the plain stores | `JOB/SM.X` `0x800D1F18` |
+| Only the save structs differ (shorter names) | The struct members under `#ifdef VERSION_JP`. The code has no conditional. | `JOB/SM.X` `0x800BE048` |
 
 Not solved, JP round 3: `JOB/TM.X` `0x800A5B94` (JP `0x800A3D88`). The JP
 body is written. 12 differences are left, all in register choice: retail

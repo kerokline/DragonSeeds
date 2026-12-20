@@ -173,6 +173,7 @@ void Nursery_MakeDragon(void) {
     if (gNurseryStep < 0 && D_8008A750[3] == 0) {
         gNurseryStep &= 0x7FFFFFFF;
         if (D_8008A750[0] != 0) {
+            /* REFACTOR(count): ok is 0 here. Retail passes the register of ok, not $zero. */
             func_80014A68(0x10000, 0x30, 0x60000000, ok);
         }
         func_8001A760(5);
@@ -261,6 +262,7 @@ void Nursery_MakeDragon(void) {
         break;
     }
     Text_DrawGlyph(0x4AB, 0x98, 0x1C, 0x31);
+    /* REFACTOR(count): len is used again as the inner glyph counter. */
     len = 0;
     for (i = 0; i < 6; i++) {
         Text_DrawGlyph(gNameEntryText[i], i * 16 + 0xBA, 0x1C, 0x31);
@@ -553,7 +555,7 @@ void Nursery_MakeDragon(void) {
     if (gNurseryStep < 0 && D_8008A750[3] == 0) {
         gNurseryStep &= 0x7FFFFFFF;
         if (D_8008A750[0] != 0) {
-            /* ok is 0 here. Retail passes the register of ok, not $zero. */
+            /* REFACTOR(count): ok is 0 here. Retail passes the register of ok, not $zero. */
             func_80014A68(0x10000, 0x30, 0x60000000, ok);
         }
         func_8001A760(5);
@@ -654,6 +656,7 @@ void Nursery_MakeDragon(void) {
         D_80084F14 = gBreedNameSum / 3;
         break;
     }
+    /* REFACTOR(count): len is used again as the inner glyph counter. */
     len = 0;
     for (i = 0; i < 10; i++) {
         Text_DrawGlyph(gNameEntryText[i], i * 8 + 0xBA, 0x1C, 0x31);

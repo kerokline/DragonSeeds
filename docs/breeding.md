@@ -368,6 +368,27 @@ champions.
 The fan row numbers were compared by a hash of each row, in the browser
 and on the table, so no fan data and no game data was copied.
 
+## Other facts from the matched C
+
+Status: **measured** 2026-12-20, from `src/job/sm/800D1F18.c` and
+`src/job/sm/800BE048.c`, which match on both discs.
+
+- When the last Nursery step starts, `Nursery_MakeDragon` writes these
+  values to record slot 17 (US offsets): offset 0 is 1, offset 3 is 0,
+  offsets `0x24`, `0x26`, `0x28` and `0x29` are 0, offsets `0x2A` and
+  `0x2B` are 3 and 5, and offsets `0x2C` to `0x35` are 0.
+- The boost loop reads `gNurseryBoosts[2]`, the byte after the array, when
+  both boosts are set.
+- WISDOM (`0x5F`) is converted as a signed value. ATTACKS (`0x60`) and the
+  bytes at `0x69` and `0x6A` are converted as unsigned values.
+- JP has the same logic for the values, the boosts, the type rule, the
+  growth factors, the limits and the calendar. JP also has the `v[8]`
+  write over the saved `$s0`. The JP record is `0x72` bytes with a
+  `0x10`-byte name, so each field after the name is `0x10` lower.
+- JP differs in the Nursery screen only: the TYPE label is one glyph, the
+  help text has one page, there is no CLOSE button branch, and OK or BACK
+  at the confirm step also leaves the screen.
+
 ## Not done
 
 - Weight is inferred. Read the code that draws the WEIGHT label to
@@ -380,4 +401,5 @@ and on the table, so no fan data and no game data was copied.
   read row by row.
 - The meaning of record offsets `0x2C`, `0x2E` and `0x30` is inferred or not known.
 - `JOB/VS.X` and the other overlays are not checked for a second table of forms.
-- JP is not checked. JP names are 6 glyphs, so the name sum can differ.
+- The stat tables of JP are not compared with the US tables. JP names are
+  6 glyphs, so the name sum can differ.
