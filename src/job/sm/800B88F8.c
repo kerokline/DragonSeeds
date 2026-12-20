@@ -58,7 +58,7 @@ extern u8 D_8008A7D8[][20];
 
 /* US 0x800B88F8. The first argument of func_800BC434 goes through a local:
    then the -1 stack argument is stored from $a3, as in retail. */
-void func_800B88F8(void) {
+void ForestFarewell_Run(void) {
     s32 i;
     s32 arg;
 

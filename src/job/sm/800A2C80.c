@@ -33,7 +33,7 @@ extern u8 D_8008A7B0[][20];
 extern u8 D_800E4E88[][4];
 
 /* US 0x800A2C80 */
-void func_800A2C80(void) {
+void Home_Run(void) {
     s32 i;
 
     if (D_8008A778.unk2 != 0) {

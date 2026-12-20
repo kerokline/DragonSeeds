@@ -19,7 +19,7 @@ extern s16 D_800972FC;
 extern u8 D_8008A7D8[][20];
 
 /* US 0x800A8198 */
-void func_800A8198(void) {
+void Options_Run(void) {
     s32 i;
 
     if (D_8008A778.unk2 != 0) {
