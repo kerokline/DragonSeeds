@@ -150,7 +150,7 @@ step. A jump table on the stage (`0x8009E0C8`, 5 cases) sets the path:
 | 2 | `b`: with `n` = record `0x2C` and `age` = record `0x24`, `b` is 1 when `n * 100 / (age * 6)` is more than 40, and 0 when not, or when `n` is 0. A debug print calls the two results "A TYPE" and "B TYPE". The path grows by `3 * b` |
 | 3 | `c`: see below. The path grows by `c` |
 | 4 | No change to the path |
-| 5 or more | The step sets the record offset `0x00` to 0, but not for slot 17. **inferred**: the dragon dies. A debug string says so |
+| 5 or more | The step sets the record offset `0x00` to 0, but not for slot 17. It also sets `D_8009386C`, and the town map then runs scene 18 (`0x800B88F8`), which shows a line of the forest keeper. **inferred**: the dragon leaves for the forest. A debug string calls this "DRAGON DIE". The owner's account (not measured): an old dragon is sent to the forest, and only a dragon that dies in combat is dead |
 
 The value `c` of the fourth step:
 
