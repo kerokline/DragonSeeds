@@ -52,7 +52,7 @@ extern u8 D_8008A7D8[][20];
 extern s32 D_8008A778;
 
 /* US 0x800A7800 */
-void func_800A7800(void) {
+void Rest_Run(void) {
     s32 buf[8];
     s32 i;
     s32 j;

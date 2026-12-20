@@ -1,7 +1,8 @@
 # Names
 
 Status: **measured** 2026-12-20 where a row says "read", and **inferred**
-where it says so. Addresses are US. After the renames, `make` and
+where it says so. A section with its own status line uses that line.
+Addresses are US. After the renames, `make` and
 `make VERSION=jp` rebuild all 16 images to their retail SHA-1.
 
 ## How to name
@@ -113,6 +114,53 @@ Other names of this pass:
 
 `Breed_Combine` shows that the phrase a player picks is not always the
 phrase that makes the dragon.
+
+## JOB/SM.X: the scene table
+
+Status: **measured** 2026-12-20 on the US disc where a row says "read",
+from the matched C and the disassembly. No name is checked in the game.
+
+The scene number is the 16-bit value at `0x8008A778` (exe). The 16-bit
+value at `0x8008A77A` is 1 when a scene starts, and the scene clears it
+after its setup. The code stores both at one time, as `0x10000 + scene`.
+`func_8009FDD4` (matched) calls `gSmSceneFuncs[scene]` each frame.
+
+| Index | Name | US address | Evidence |
+|---|---|---|---|
+| 0 | `Town_Load` | `0x8009FEB8` | read (matched C): loads `DT\G0.DAT` and the town pictures, then starts the scene in `D_8008A998` |
+| 1 | `TownMap_Run` | `0x800A0040` | read: a cursor on 8 places. `TownMap_Enter` (`0x800A15A4`) starts the scene of the place. "Map" is inferred |
+| 2 | `Home_Run` | `0x800A2C80` | read (matched C): a menu of 7 pictures. Items 0 to 5 start scenes 3 to 8, and item 6 goes back to the map. "Home" is the owner's account, not measured |
+| 3 | `WeaponStorage_Run` | `0x800A32D4` | read: lists the weapons that have a count above 0 in the save block (`+0x239`, 100 bytes). The player can equip one or sell one. It takes no random number. "Weapon" is inferred from the first name of its name table |
+| 4 | `ReflectorStorage_Run` | `0x800A4D80` | read: the same code as scene 3 for the second gear list (`+0x29D`, 78 bytes) |
+| 5 | `Records_Run` | `0x800A6804` | read: draws 15 trophy flags (`+0xFD4`) and a list of 16 champions (`+0xC54`). `Tournament_Run` writes both. The name is inferred |
+| 6 | `Rest_Run` | `0x800A7800` | read (matched C): shows the date and three choices. Each choice calls `Dragon_ApplyGrowth` with a count of 3-hour steps: 1, 2, or the steps to 06:00 of the next day. "Rest" is inferred |
+| 7 | `Options_Run` | `0x800A8198` | inferred (matched C): opens the menu of the exe (`0x8001BF7C`) that DM and VS open too. Its items are not read |
+| 8 to 15 | | | `Save_Run`, `WeaponShop_Run`, `JunkShop_Run`, `Lab_Run`, `Wager_Run`, `Tournament_Run`, `Forest_Run`, `Training_Run` (above) |
+| 16 | `MuscleTraining_Run` | `0x800D71EC` | inferred: `Training_Run` starts it for program 0, and it uses the result lines of the muscle game only |
+| 17 | `SpecialTraining_Run` | `0x800DB6F4` | inferred: `Training_Run` starts it for program 1, and it uses the result lines of the special-attack game only |
+| 18 | `ForestFarewell_Run` | `0x800B88F8` | read (matched C): `func_8009FDD4` starts it from scene 1 when `D_8009386C` is not 0. `Dragon_ApplyGrowth` sets that byte when it clears a dragon record. The scene loads the file of the forest and shows one of two lines of the forest keeper. The name is inferred, and it agrees with the owner's account |
+| 19 | `Scene_Unused` | `0x800BFD34` | read (matched C): the function is empty. No store of 19 to the scene number was found in the exe, CM, DM, SM, VM or VS |
+
+The places of the map, in cursor order: 0 home, 1 weapon shop, 2 wager,
+3 junk shop, 4 forest, 5 tournament, 6 Training Center, 7 Clone Lab.
+`TownMap_Enter` has a jump table in this order, and each place puts its
+own number back in the cursor (`D_8010D1F8[0]`) when it goes back to the
+map.
+
+Scenes 3, 4, 5, 16 and 17 have no table of step functions. Each has a
+`switch` on a state word.
+
+The names of the scenes that are not matched are in the US symbol file
+only. The JP scene table (`0x800E0568`) has these addresses at the same
+indexes: 1 `0x8009EE30`, 3 `0x800A1CC8`, 4 `0x800A34F0`, 5 `0x800A4CF4`,
+8 `0x800A68EC`, 12 `0x800A945C`, 13 `0x800AC284`, 14 `0x800B3EAC`,
+15 `0x800B6C74`, 16 `0x800D448C`, 17 `0x800D876C`. They are not in the
+JP region map yet.
+
+Not done: the value that `Wager_Run` stores to `D_8008A998` at
+`0x800AD164`, the items of the exe menu of scene 7, and the two other
+places where `Dragon_ApplyGrowth` sets `D_8009386C` (`0x800BE8F8`,
+`0x800BE9C4`).
 
 ## JOB/SM.X: breeding data
 

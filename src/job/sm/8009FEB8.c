@@ -26,7 +26,7 @@ extern s32 D_8008A778;
 extern s32 D_8010D1FC;
 
 /* US 0x8009FEB8 */
-void func_8009FEB8(void) {
+void Town_Load(void) {
     u8 *base;
     s32 i;
     s32 dst;
