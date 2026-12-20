@@ -179,13 +179,60 @@ The game has eight lists of special words. When the name is the same as a
 word in a list, the host says a special line. The list also changes the
 five growth rates:
 
-- A name from the first list makes all five growth rates 0.10. This is a
-  large penalty: a usual rate is near 1.00.
-- A name from the second list adds 0.20 to all five growth rates.
-- A name from one of the other six lists adds 0.20 to one rate, or
-  subtracts 0.20 from one or two rates.
+| List | Names | Change to the growth rates |
+|---|---|---|
+| 1 | Fuck, Shit, Cock, Pussy, Asshole, Cunt, Sex, Bitch, Heroin, Crack | All five rates become 0.10. This is a large penalty: a usual rate is near 1.00 |
+| 2 | Matthew, Mark, Luke, John, Paul, Mohammed, Greg, Steve, Ed, Michael | Adds 0.20 to all five rates |
+| 3 | Namco, Konami, Nintendo, Capcom, Sega, EA, THQ, Sony, Interplay, Activision | Adds 0.20 to the weight rate |
+| 4 | Superman, Batman, Flash, Hawkman, Jordan, Manhunter, Spiderman, Hulk, Daredevil, Wolverine, Ascension, Spawn, Deadpool, Darkness, Nightwing, Preacher, Stormwatch, Crimson, Youngblood, Shaft | Adds 0.20 to the Muscle rate |
+| 5 | Goro, Kintaro, Snake, Kung Lao, Cage, Motaro, Scorpion, Raiden, Reptile, Ryu | Adds 0.20 to the Special rate |
+| 6 | Vader, Hummel, Gacy, Manson, Cobra, Sorcerer, Tesla, Hobgoblin, Red Skull, Sabretooth, Witchblade, Fathom, Vampirella, Kitana, Anna, Lady Jay, Scarlett, Lara, Sonya, Leia | Subtracts 0.20 from the weight rate and from the Muscle rate |
+| 7 | Washington, Earp, Rommel, Clinton, Reagan, Bush, MacArthur, Churchill, Jefferson, Roosevelt | Adds 0.20 to the HP rate |
+| 8 | Gon, Ling, Nina, Kuma, Panda, Chun Li, Cammy, Diddy, Daisy, Valentine | Subtracts 0.20 from the HP rate |
 
-This wiki does not print the lists, because they are game data.
+The game compares the character codes of the full name. So the capital
+letters and the spaces must be the same as in the table. These are the
+lists of the US disc.
+
+## The form
+
+Each species has 11 forms. The game does not keep the form. It keeps a
+**stage**, from 0 to 5, and a **path**. The form comes from the two.
+
+| Stage | Forms |
+|---|---|
+| 0 | One form |
+| 1 | Two forms: branch A or branch B |
+| 2 | Two forms: the next form of the same branch |
+| 3 | Four forms: each branch divides again |
+| 4 and 5 | The form of stage 3, or one of two special forms |
+
+A dragon goes to the next stage as time goes by. Three of these steps
+select the path:
+
+1. **The first step selects branch A or branch B.** A Muscle boost in the
+   Nursery gives branch A. A Special boost gives branch B. With neither
+   boost, the game selects the branch at random, with equal chances.
+2. **The third step divides the branch.** The game divides a count in the
+   dragon's record by its age. The result selects one of two forms. The
+   count is probably the count of fights, but this is not confirmed.
+3. **The fourth step can select a special form.** The chances are random.
+   The first special form has a chance of about 11% in each round. The
+   chance of the second special form is the Wisdom divided by 4, up to
+   25%. The game makes up to 10 rounds, and each round can also stop
+   with no special form.
+
+Some phrases always give the second special form at the fourth step.
+The game marks the dragon for this when it is made.
+
+Each species has three names. The two special forms have their own
+names, and all the other forms have the first name.
+
+A step also adds to Wisdom. Columns 7 and 8 of the starting values are
+the Wisdom gains of the first two steps.
+
+When a dragon at stage 5 gets one more step, the game removes it. The
+second special form does not get more steps.
 
 ## Compared with community research
 
@@ -210,7 +257,7 @@ The player research is very accurate.
 | Weight has a second decimal that the game does not show | Correct. The game keeps two decimals and shows one. The table has one decimal. The second decimal comes from the multiplication in the Nursery |
 | To select weight in the Nursery raises the weight, not its growth | Correct. It multiplies the weight by 1.2 in place of 1.1 |
 | Each species has a fixed weight growth | Not confirmed. Only Winged, Wasp and Natura have a fixed weight rate. The player numbers are gains for each step of time, and the code for those is not read yet |
-| The form of a dragon is random | Not confirmed. The code that selects the form is not found. One value in the new dragon depends on the Nursery selection, and it is a possible cause |
+| The form of a dragon is random | Partly. See "The form". The first branch is random only when you select neither Muscle nor Special in the Nursery. The special forms are random, and Wisdom changes the chances |
 | Some names change what a dragon becomes when it grows | Partly. A name from a word list changes the growth rates. No other effect of the name is found yet |
 
 These player notes are not checked against the code yet: the effect of
@@ -219,8 +266,8 @@ item count that goes back to 0 at 256, and the list of 16 champions.
 
 ## What is not known
 
-- The meaning of columns 7 and 8.
-- What selects the form of a dragon.
+- Which count divides the branch at the third step of the form.
+- Which phrases always give the second special form.
 - The growth that the game applies when you leave a place.
 - The function that writes the new dragon is not matched yet. This page
   is from its disassembly.

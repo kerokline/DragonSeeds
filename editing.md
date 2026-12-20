@@ -28,5 +28,10 @@ project repository. Each page is a Markdown file.
 
 - No game data: no text dumps, no extracted pictures or sounds, no hex
   dumps longer than a few bytes. Names, sizes, addresses and hashes are fine.
+- A fact about the game is not game data. A page can give a full list or
+  a full rule when each line states a fact about the game. For example,
+  a page can list the names that change the growth rates.
+- Write a list or a rule in your own words. Do not copy code from the
+  disc, and do not copy a table as its bytes.
 - A page about the game's code summarizes a finding from `docs/` on the
   `main` branch and links to it, so that the evidence stays with the code.
