@@ -1,11 +1,11 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-s32 func_800149F4(s32 arg0);
-void func_8001A6DC(s32 arg0);
+s32 Rng_Range(s32 arg0);
+void Snd_PlaySe(s32 arg0);
 void func_8001AD7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
-void func_800D6E60(void);
+void Dlg_DrawNextIcon(void);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 s16 func_800D7080(s32 arg0, s32 arg1);
@@ -51,7 +51,7 @@ extern Unk84350 D_80084350;
 extern u8 D_80084588;
 extern s16 D_8008A750[];
 extern u8 D_8008A7D8[][20];
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern Unk24 D_80092170[];
 extern s16 D_80092270;
 extern s16 D_800972FC;
@@ -75,7 +75,7 @@ extern u8 D_8010D354;
 extern u8 D_8010D355;
 extern u8 D_8010D356;
 extern s32 D_8010D384;
-extern void *D_8010DAF0;
+extern void *gDlgText;
 
 /* US 0x800C6A84 */
 void func_800C6A84(void) {
@@ -86,7 +86,7 @@ void func_800C6A84(void) {
 
     if (D_8010D384 < 0 && D_8008A750[3] == 0) {
         D_8010D384 &= 0x7FFFFFFF;
-        D_8010D352 = func_800149F4(2);
+        D_8010D352 = Rng_Range(2);
         D_8010D353 = 0;
         D_8010D354 = 0;
         D_8010D355 = 0;
@@ -99,17 +99,17 @@ void func_800C6A84(void) {
                  (D_80084350.unk224 < 30 && D_80084350.unk395 == 78))) {
                 if (D_80084350.unk323 == 0 && D_80084350.unk344 != 0) {
 #ifdef VERSION_JP
-                    D_8010DAF0 = D_800FD8D8[func_800149F4(4)];
+                    gDlgText = D_800FD8D8[Rng_Range(4)];
 #else
                     n = 4;
                     t = D_800FD8D8;
-                    D_8010DAF0 = t[func_800149F4(n)];
+                    gDlgText = t[Rng_Range(n)];
 #endif
                 } else {
                     D_8010D356 = 1;
                     D_8010D352 = 0;
                     D_80084350.unk238 = 0;
-                    D_8010DAF0 = D_800FDE48;
+                    gDlgText = D_800FDE48;
                     if (D_80084350.unk38F == 100) {
                         D_80084350.unk38F = 22;
                     }
@@ -118,10 +118,10 @@ void func_800C6A84(void) {
                     }
                 }
             } else if (D_80084350.unk320 == 0) {
-                p = D_800FD8D8[func_800149F4(4)];
+                p = D_800FD8D8[Rng_Range(4)];
                 D_8010D352 = 0;
                 D_80084350.unk238 = 0;
-                D_8010DAF0 = p;
+                gDlgText = p;
             } else if (D_80084350.unk34B == 0 && D_80084350.unk34A != 0 &&
                        (D_80084350.unk37E & 0x40)) {
                 if (D_80084350.unk34A == 2) {
@@ -129,21 +129,21 @@ void func_800C6A84(void) {
                     func_8001AD7C(5, 0x2C0, 0, 0x2C0, 0x1F8);
                 }
                 D_80084350.unk37E &= 0xBF;
-                D_8010DAF0 = D_800FE18C[D_80084350.unk34A - 1];
+                gDlgText = D_800FE18C[D_80084350.unk34A - 1];
                 if (D_8010D352 == 0 && D_80084350.unk238 == 0) {
                     D_8010D353 = 3;
                 }
             } else if ((D_8010D352 == 0 && D_80084588 == 0) ||
                        (D_80084350.unk323 == 0 && D_80084350.unk344 != 0)) {
-                D_8010DAF0 = D_800FD8D8[func_800149F4(4)];
+                gDlgText = D_800FD8D8[Rng_Range(4)];
             } else {
-                D_8010DAF0 = D_800FDD84[func_800149F4(7)];
+                gDlgText = D_800FDD84[Rng_Range(7)];
             }
         } else {
             D_80084350.unkC48 |= 0x8000;
             D_8010D352 = 0;
             D_80084350.unk238 = 0;
-            D_8010DAF0 = D_800FCFC4;
+            gDlgText = D_800FCFC4;
             if (D_80084350.unk320 != 0) {
                 if (D_80084350.unk323 != 0) {
                     D_8010D353 = 2;
@@ -192,9 +192,9 @@ void func_800C6A84(void) {
               D_8010D356 != 0)) ||
             D_8010D144 != 0) {
 #endif
-            func_800D6E60();
+            Dlg_DrawNextIcon();
         }
-        if ((D_8008A938 & SM_PAD_CLOSE) && D_8010D140 != 0) {
+        if ((gPadPressed & SM_PAD_CLOSE) && D_8010D140 != 0) {
             if (D_8010D353 == 0) {
                 D_8010D355 = 0;
                 if ((D_8010D352 == 0 && D_80084588 == 0) ||
@@ -202,20 +202,20 @@ void func_800C6A84(void) {
                     if (D_8010D356 == 0) {
                         D_8010D384 = 0x80000014;
                     } else {
-                        func_8001A6DC(10);
-                        func_8001A6DC(3);
-                        D_8010DAF0 = D_800FDEE0;
+                        Snd_PlaySe(10);
+                        Snd_PlaySe(3);
+                        gDlgText = D_800FDEE0;
                         D_8010D356 = 0;
                         D_80100CDD = 0;
                     }
                 } else {
-                    func_8001A6DC(3);
+                    Snd_PlaySe(3);
                     D_8010D384 = 0x80000002;
                 }
             } else {
-                func_8001A6DC(3);
+                Snd_PlaySe(3);
                 D_80100CDD = 0;
-                D_8010DAF0 = D_800FDE38[D_8010D353 - 1];
+                gDlgText = D_800FDE38[D_8010D353 - 1];
                 D_8010D353 = 0;
             }
         }

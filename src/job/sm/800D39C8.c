@@ -58,7 +58,7 @@ extern s32 D_8005ACA8;
 extern UnkDAE0 D_8010DAE0;
 
 /* US 0x800D39C8 */
-s32 func_800D39C8(s32 sel, s32 row, s32 count) {
+s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
     POLY_FT4 p;
     /* Not used. It makes the frame 0x78 bytes, as in the retail code. */
     s32 pad[4];

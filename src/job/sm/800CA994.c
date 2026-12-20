@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_8001B490(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Text_DrawGlyph(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80035360(void *arg0, void *arg1, s32 arg2);
 void func_80035610(void *arg0, void *arg1, s32 arg2);
 
@@ -67,7 +67,7 @@ void func_800CA994(void) {
                         break;
                     }
 #endif
-                    func_8001B490(D_800FB584[D_8010D323][j],
+                    Text_DrawGlyph(D_800FB584[D_8010D323][j],
                                   (s16)(D_8010DAE0.unk4 + (s16)(j * ITEM_W + 0xA0)), 0x98,
                                   0x20001);
                 }
@@ -81,7 +81,7 @@ void func_800CA994(void) {
                         break;
                     }
 #endif
-                    func_8001B490(D_800FBEE4[D_8010D323][j],
+                    Text_DrawGlyph(D_800FBEE4[D_8010D323][j],
                                   (s16)(D_8010DAE0.unk4 + (s16)(j * ITEM_W + 0xA0)), 0x98,
                                   0x20001);
                 }

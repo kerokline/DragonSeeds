@@ -61,8 +61,8 @@ extern Info D_800AE344[];
 extern s16 D_80092028[];
 extern Voice D_80091DF8;
 extern s32 D_8008A8A0;
-extern s32 D_8008A940;
-extern s32 D_8008A938;
+extern s32 gPadRepeat;
+extern s32 gPadPressed;
 extern s16 D_8008A756;
 extern s32 D_8009385C;
 extern s32 D_8008A780;
@@ -77,8 +77,8 @@ void func_800199AC(s32, s32, s32);
 void func_80019F28(void);
 void func_80019B74(s32, s32, s32);
 void func_8001AFEC(s32 i, s32 j);
-void func_8001B834(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
-void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void func_80019E44(s32 i, s32 hold);
 void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800A2EF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -165,45 +165,45 @@ void func_800A06CC(void) {
             y = 0x20;
             for (i = 0; i < 4; i++) {
                 for (j = 0; j < 2; j++) {
-                    func_8001B490(D_800B00D4[i][j], x + j * 16, y + i * 16, 3);
+                    Text_DrawGlyph(D_800B00D4[i][j], x + j * 16, y + i * 16, 3);
                 }
-                func_8001B490(D_800B00E4[i], x + 0x78, y + i * 16, 3);
+                Text_DrawGlyph(D_800B00E4[i], x + 0x78, y + i * 16, 3);
             }
             for (i = 0; i < 5; i++) {
                 for (j = 0; j < 4; j++) {
-                    func_8001B490(D_800B00EC[i][j], x + j * 16, y + 0x40 + i * 16, 3);
+                    Text_DrawGlyph(D_800B00EC[i][j], x + j * 16, y + 0x40 + i * 16, 3);
                 }
-                func_8001B490(D_800B011C[i], x + 0x78, y + 0x40 + i * 16, 3);
+                Text_DrawGlyph(D_800B011C[i], x + 0x78, y + 0x40 + i * 16, 3);
             }
-            func_8001B490(8, x + 0x68, y + 0x10, 3);
+            Text_DrawGlyph(8, x + 0x68, y + 0x10, 3);
             for (k = 0; k < 6; k++) {
-                func_8001B490(D_800AB424[D_800C2708[0]][k], x + 0x28 + k * 16, y, 3);
+                Text_DrawGlyph(D_800AB424[D_800C2708[0]][k], x + 0x28 + k * 16, y, 3);
             }
             func_800A2EF0(D_800AE344[D_800C2708[0]].unk0[0], x + 0x60, y + 0x20, 3);
             func_800A2EF0(D_800AE344[D_800C2708[0]].unk0[2], x + 0x60, y + 0x30, 3);
-            func_8001B490((&D_800A954C[D_800AD864[D_800C2708[0]].b1])->unk0[0], x + 0x68, y + 0x40, 3);
-            func_8001B490(0x4AB, x + 0x78, y + 0x40, 3);
+            Text_DrawGlyph((&D_800A954C[D_800AD864[D_800C2708[0]].b1])->unk0[0], x + 0x68, y + 0x40, 3);
+            Text_DrawGlyph(0x4AB, x + 0x78, y + 0x40, 3);
             func_800A2EF0(D_800AE344[D_800C2708[0]].unk0[3], x + 0x60, y + 0x50, 3);
             func_800A2EF0(D_800AE344[D_800C2708[0]].unk0[4], x + 0x68, y + 0x60, 2);
             func_800A2EF0(D_800AE344[D_800C2708[0]].unk0[5], x + 0x60, y + 0x70, 3);
             func_800A2EF0(D_800AE344[D_800C2708[0]].unk0[6], x + 0x60, y + 0x80, 3);
-            if (D_8008A940 & 0x8) {
+            if (gPadRepeat & 0x8) {
                 if (++D_800C2708[1] >= 0x1D0) {
                     D_800C2708[1] = 0;
                 }
             }
-            if (D_8008A940 & 0x4) {
+            if (gPadRepeat & 0x4) {
                 if (--D_800C2708[1] < 0) {
                     D_800C2708[1] = 0x1CF;
                 }
             }
             for (k = 0; k < 6; k++) {
-                func_8001B490(D_800AB424[D_800C2708[1]][k], x + 0x28 + k * 16, 0xD0, 3);
+                Text_DrawGlyph(D_800AB424[D_800C2708[1]][k], x + 0x28 + k * 16, 0xD0, 3);
             }
             func_80019E44(0, 0);
-            if (D_8008A938 & 0x20) {
+            if (gPadPressed & 0x20) {
                 D_800C25A8 = 0;
-            } else if (D_8008A938 & 0x40) {
+            } else if (gPadPressed & 0x40) {
                 D_800C25A0[2]++;
             }
             break;

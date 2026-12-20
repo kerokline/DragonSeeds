@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_8001A6DC(s32 arg0);
+void Snd_PlaySe(s32 arg0);
 void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
 
 typedef struct {
@@ -17,7 +17,7 @@ typedef struct {
 extern Unk12 D_8009FC80;
 extern s16 D_8008A750[];
 extern u8 D_80100CDD;
-extern void *D_8010DAF0;
+extern void *gDlgText;
 extern void *D_8010AE34[];
 extern s32 D_8010DAA4;
 extern u8 D_8009225C;
@@ -26,7 +26,7 @@ extern Unk24 D_8010DB20;
 extern s32 D_8008A774;
 extern s16 D_800972FC;
 extern u8 D_8005AC80[][20];
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern s32 D_8010D140;
 extern u8 D_80100BD1;
 
@@ -40,7 +40,7 @@ void func_800D6690(s32 *arg0) {
         }
         *arg0 &= 0x7FFFFFFF;
         D_80100CDD = 0;
-        D_8010DAF0 = D_8010AE34[(D_8010DAA4 & 0xF) - 2];
+        gDlgText = D_8010AE34[(D_8010DAA4 & 0xF) - 2];
     }
 #ifdef VERSION_JP
     if (D_8008A750[3] == 0 && D_8008A750[0] == 0) {
@@ -57,8 +57,8 @@ void func_800D6690(s32 *arg0) {
             D_8010DB20.unkE = (D_8008A774 * 2 & 0x10) - 0x20;
             func_80035610(&D_8010DB20, D_8005AC80[D_800972FC], 1);
         }
-        if ((D_8008A938 & SM_PAD_CLOSE) && D_8010D140 != 0 && D_80100BD1 != 0) {
-            func_8001A6DC(3);
+        if ((gPadPressed & SM_PAD_CLOSE) && D_8010D140 != 0 && D_80100BD1 != 0) {
+            Snd_PlaySe(3);
             *arg0 = tbl.unk0[(D_8010DAA4 & 0xF) - 2];
         }
     }

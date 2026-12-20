@@ -1,13 +1,13 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_8001A6DC(s32 arg0);
+void Snd_PlaySe(s32 arg0);
 void func_8001AD7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
 void func_80035360(void *arg0, void *arg1, s32 arg2);
 
-s32 func_800D39C8(s32 sel, s32 row, s32 count);
-void func_800D6E60(void);
+s32 Menu_DrawChoices(s32 sel, s32 row, s32 count);
+void Dlg_DrawNextIcon(void);
 s16 func_800D701C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* The field names are the US offsets. JP has shorter name fields, so the
@@ -63,7 +63,7 @@ extern s16 D_800F8398[][6];
 extern u8 D_8010D34C;
 extern u8 D_8010D323;
 extern u8 D_8010D322;
-extern void *D_8010DAF0;
+extern void *gDlgText;
 extern UnkFA164 D_800FA164;
 extern u8 D_80100CDD;
 extern u8 D_80100BD8;
@@ -77,8 +77,8 @@ extern Unk24 D_8010D328;
 extern s16 D_800972FC;
 extern u8 D_8008A7B0[][20];
 extern s32 D_8010D128[];
-extern s32 D_8008A938;
-extern s32 D_8008A940;
+extern s32 gPadPressed;
+extern s32 gPadRepeat;
 
 /* US 0x800C3144 */
 void func_800C3144(void) {
@@ -138,7 +138,7 @@ void func_800C3144(void) {
                 }
             }
 #endif
-            D_8010DAF0 = &D_800FA164;
+            gDlgText = &D_800FA164;
             D_80100CDD = 0;
             D_80100BD8 = 0;
             D_80100BD4 = 0;
@@ -179,17 +179,17 @@ void func_800C3144(void) {
         func_80035E30(&D_8010D328, D_8008A7B0[D_800972FC], 1);
         func_80035360(&D_8010DAE0, D_8008A7B0[D_800972FC], 1);
         if (D_8010D128[6] != 0) {
-            ok = func_800D39C8(D_80100BD8, 0, 2);
+            ok = Menu_DrawChoices(D_80100BD8, 0, 2);
         }
 #ifndef VERSION_JP
         if (D_8010D128[7] != 0) {
-            func_800D6E60();
+            Dlg_DrawNextIcon();
             return;
         }
 #endif
         if (D_8010D128[6] != 0 && ok != 0 && D_8010D328.unk4 == -0x70) {
-            if (D_8008A938 & SM_PAD_OK) {
-                func_8001A6DC(1);
+            if (gPadPressed & SM_PAD_OK) {
+                Snd_PlaySe(1);
                 if (D_80100BD8 == 0) {
                     switch (D_800F874D & 1) {
                     case 0:
@@ -205,16 +205,16 @@ void func_800C3144(void) {
                     if (D_80084350.unk224 > 99999999) {
                         D_80084350.unk224 = 99999999;
                     }
-                    func_8001A6DC(9);
+                    Snd_PlaySe(9);
                     D_8010D31C = 0x80000002;
                 } else {
                     D_8010D31C = 0x80000009;
                 }
-            } else if (D_8008A938 & SM_PAD_BACK) {
-                func_8001A6DC(4);
+            } else if (gPadPressed & SM_PAD_BACK) {
+                Snd_PlaySe(4);
                 D_8010D31C = 0x80000009;
-            } else if (D_8008A940 & 0x5000) {
-                func_8001A6DC(0);
+            } else if (gPadRepeat & 0x5000) {
+                Snd_PlaySe(0);
                 D_80100BD8 ^= 1;
             }
         }

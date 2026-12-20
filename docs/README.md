@@ -7,6 +7,7 @@
 | [`PLAN.md`](PLAN.md) | What we intend, and why. |
 | [`discs.md`](discs.md) | The retail discs: hashes, layout, US/JP differences. |
 | [`exe-files.md`](exe-files.md) | The source-file edges in the US exe, and how they were found. |
+| [`names.md`](names.md) | How to name a function or an object, and the evidence for each name. |
 | [`overlays.md`](overlays.md) | The seven `JOB/*.X` code overlays: load base, loader, layout. |
 | [`text.md`](text.md) | The glyph-code text tables, the US code map, and the functions that use each table. |
 | [`toolchain.md`](toolchain.md) | The compiler, flags and SDK that built the game, and how that was measured. |

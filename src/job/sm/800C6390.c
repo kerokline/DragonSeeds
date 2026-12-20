@@ -18,7 +18,7 @@ extern u8 D_8010D322;
 extern s16 D_8008A750[];
 extern u8 D_80100CDD;
 extern s16 D_80092270;
-extern u8 *D_8010DAF0;
+extern u8 *gDlgText;
 extern u8 D_800FD8E8[];
 extern u8 D_800FDBBC[];
 extern u8 D_800FDC54[];
@@ -48,23 +48,23 @@ void func_800C6390(void) {
         if (D_80100CDD != 0) {
             if (D_80092270 == 0) {
 #ifdef VERSION_JP
-                if (D_8010DAF0 == D_800F2714_jp || D_8010DAF0 == D_800F2A4C_jp) {
-                    func_800BC434(D_8010DAF0, 8, 0xB0, 0, -1);
-                } else if (D_8010DAF0 == D_800F28AC_jp) {
-                    func_800BC434(D_8010DAF0, 8, 0xB0, 3, -1);
-                } else if (D_8010DAF0 == D_800F2AB4_jp) {
-                    func_800BC434(D_8010DAF0, 8, 0xB0, 2, -1);
+                if (gDlgText == D_800F2714_jp || gDlgText == D_800F2A4C_jp) {
+                    func_800BC434(gDlgText, 8, 0xB0, 0, -1);
+                } else if (gDlgText == D_800F28AC_jp) {
+                    func_800BC434(gDlgText, 8, 0xB0, 3, -1);
+                } else if (gDlgText == D_800F2AB4_jp) {
+                    func_800BC434(gDlgText, 8, 0xB0, 2, -1);
                 } else {
-                    func_800BC434(D_8010DAF0, 8, 0xB0, -1, -1);
+                    func_800BC434(gDlgText, 8, 0xB0, -1, -1);
                 }
 #else
-                if (D_8010DAF0 == D_800FD8E8 || D_8010DAF0 == D_800FDBBC ||
-                    D_8010DAF0 == D_800FDC54) {
-                    func_800BC434(D_8010DAF0, 8, 0xB0, 0, -1);
-                } else if (D_8010DAF0 == D_800FD628) {
-                    func_800BC434(D_8010DAF0, 8, 0xB0, 0x13, -1);
+                if (gDlgText == D_800FD8E8 || gDlgText == D_800FDBBC ||
+                    gDlgText == D_800FDC54) {
+                    func_800BC434(gDlgText, 8, 0xB0, 0, -1);
+                } else if (gDlgText == D_800FD628) {
+                    func_800BC434(gDlgText, 8, 0xB0, 0x13, -1);
                 } else {
-                    func_800BC434(D_8010DAF0, 8, 0xB0, -1, -1);
+                    func_800BC434(gDlgText, 8, 0xB0, -1, -1);
                 }
 #endif
             }

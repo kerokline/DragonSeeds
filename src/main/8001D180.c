@@ -37,7 +37,7 @@ typedef struct {
 
 void func_8001E1E8(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
 void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
-void func_8001A6DC(s32 se);
+void Snd_PlaySe(s32 se);
 extern MenuState D_80093880;
 extern s32 D_800938B0;
 extern const SpriteRect D_80011A9C[];
@@ -74,7 +74,7 @@ void func_8001D180(void) {
     D_80092170[D_80093880.cursor + 2].cy += 1;
     func_80035E30(&D_80092170[D_80093880.cursor + 2], &D_8005AC58[D_800972FC], 1);
     if (D_800938A8 & 0x400040) {
-        func_8001A6DC(1);
+        Snd_PlaySe(1);
         switch (D_80093880.cursor) {
         case 0:
         case 1:
@@ -88,20 +88,20 @@ void func_8001D180(void) {
     }
     if (D_800938A8 & 0x10001000) {
         D_80093880.cursor--;
-        func_8001A6DC(0);
+        Snd_PlaySe(0);
         if (D_80093880.cursor < 0) {
             D_80093880.cursor = 2;
         }
     }
     if (D_800938A8 & 0x40004000) {
         D_80093880.cursor++;
-        func_8001A6DC(0);
+        Snd_PlaySe(0);
         if (D_80093880.cursor >= 3) {
             D_80093880.cursor = 0;
         }
     }
     if (D_800938A8 & 0x100010) {
         D_80093880.flags = 0x80000000;
-        func_8001A6DC(4);
+        Snd_PlaySe(4);
     }
 }

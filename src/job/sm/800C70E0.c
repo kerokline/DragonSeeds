@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_8001A6DC(s32 arg0);
+void Snd_PlaySe(s32 arg0);
 
 void func_800CA994(void);
 void func_800CAC94(void);
@@ -22,7 +22,7 @@ typedef struct {
 } Unk84350;
 
 extern s32 D_8010D384;
-extern void *D_8010DAF0;
+extern void *gDlgText;
 extern u8 D_800FE978[];
 extern u8 D_800FCFB4[];
 extern u8 D_80100CDD;
@@ -36,8 +36,8 @@ extern s16 D_80092270;
 extern Unk24 D_80092170[];
 extern s32 D_8010D140;
 extern s32 D_8005ACA8;
-extern s32 D_8008A938;
-extern s32 D_8008A940;
+extern s32 gPadPressed;
+extern s32 gPadRepeat;
 extern Unk84350 D_80084350;
 
 /* US 0x800C70E0 */
@@ -47,7 +47,7 @@ void func_800C70E0(void) {
 
     if (D_8010D384 < 0) {
         D_8010D384 &= 0x7FFFFFFF;
-        D_8010DAF0 = D_800FE978;
+        gDlgText = D_800FE978;
         D_80100CDD = 0;
         D_8010DAF4 = 0;
         D_80100BD2 = 0;
@@ -85,12 +85,12 @@ void func_800C70E0(void) {
         }
     }
     if (D_8010D140 != 0 && D_80100BD1 != 0) {
-        if (D_8008A938 & SM_PAD_OK) {
+        if (gPadPressed & SM_PAD_OK) {
             if (D_80092270 == 0) {
                 for (i = 0; i < 3; i++) {
                     sel = D_80100BD2;
                     if (sel == i) {
-                        func_8001A6DC(1);
+                        Snd_PlaySe(1);
                         D_8010D384 = sel + 0x80000003;
                         if (D_80084350.unk238 != 0 && D_80100BD2 == 0) {
                             D_8010D384 = 0x80000007;
@@ -98,18 +98,18 @@ void func_800C70E0(void) {
                     }
                 }
             }
-        } else if (D_8008A938 & SM_PAD_BACK) {
-            func_8001A6DC(4);
+        } else if (gPadPressed & SM_PAD_BACK) {
+            Snd_PlaySe(4);
             D_8010D384 = 0x80000004;
-        } else if (D_8008A940 & 0x1000) {
-            func_8001A6DC(0);
+        } else if (gPadRepeat & 0x1000) {
+            Snd_PlaySe(0);
             if (D_80100BD2 != 0) {
                 D_80100BD2--;
             } else {
                 D_80100BD2 = 2;
             }
-        } else if (D_8008A940 & 0x4000) {
-            func_8001A6DC(0);
+        } else if (gPadRepeat & 0x4000) {
+            Snd_PlaySe(0);
             if (D_80100BD2 < 2) {
                 D_80100BD2++;
             } else {

@@ -45,11 +45,11 @@ typedef struct {
 } Unk12;
 
 /* Functions in the US exe that are not named yet. */
-void func_8001A6DC(s32 arg0);
+void Snd_PlaySe(s32 arg0);
 void func_80035360(void *arg0, void *arg1, s32 arg2);
 void func_80035E30(void *arg0, void *arg1, s32 arg2);
 
-void func_800D6E60(void);
+void Dlg_DrawNextIcon(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
 extern s32 D_8010D384;
@@ -64,7 +64,7 @@ extern u8 D_80084698;
 extern Unk84350 D_80084350;
 extern Unk12 D_800FC634[];
 extern Unk12 D_800FCAF0[];
-extern void *D_8010DAF0;
+extern void *gDlgText;
 extern u8 D_800FF60C[];
 extern u8 D_800FFC5C[];
 extern u8 D_800FCEA4;
@@ -76,7 +76,7 @@ extern s16 D_80092270;
 extern u8 D_80100BD0;
 extern s32 D_8010D128[];
 extern s32 D_8010D140;
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 
 /* US 0x800CA080 */
 void func_800CA080(void) {
@@ -87,28 +87,28 @@ void func_800CA080(void) {
             switch (D_800F874D & 1) {
             case 0:
                 if (D_80084350.unk239[D_8010D323] >= 200) {
-                    D_8010DAF0 = D_800FF60C;
+                    gDlgText = D_800FF60C;
                     D_80084350.unk224 += D_800FC634[D_8010D323].unk0;
                     if (D_80084350.unk224 > 99999999) {
                         D_80084350.unk224 = 99999999;
                     }
-                    func_8001A6DC(9);
+                    Snd_PlaySe(9);
                 } else {
                     D_80084350.unk239[D_8010D323]++;
-                    D_8010DAF0 = D_800FFC5C;
+                    gDlgText = D_800FFC5C;
                 }
                 break;
             case 1:
                 if (D_80084350.unk29D[D_8010D323] >= 200) {
-                    D_8010DAF0 = D_800FF60C;
+                    gDlgText = D_800FF60C;
                     D_80084350.unk224 += D_800FCAF0[D_8010D323].unk0;
                     if (D_80084350.unk224 > 99999999) {
                         D_80084350.unk224 = 99999999;
                     }
-                    func_8001A6DC(9);
+                    Snd_PlaySe(9);
                 } else {
                     D_80084350.unk29D[D_8010D323]++;
-                    D_8010DAF0 = D_800FFC5C;
+                    gDlgText = D_800FFC5C;
                 }
                 break;
             }
@@ -118,20 +118,20 @@ void func_800CA080(void) {
             case 0:
                 if (D_80084350.unk239[D_80084350.unk38F] < 200) {
                     D_80084350.unk239[D_80084350.unk38F]++;
-                    D_8010DAF0 = D_800FFC5C;
+                    gDlgText = D_800FFC5C;
                     if (D_80084350.unk348 > D_8010D34C) {
                         D_80084350.unk38F = D_8010D323;
                     }
                 } else {
-                    D_8010DAF0 = D_800FF60C;
+                    gDlgText = D_800FF60C;
                 }
                 break;
             case 1:
                 if (D_80084350.unk29D[D_80084350.unk395] >= 200) {
-                    D_8010DAF0 = D_800FF60C;
+                    gDlgText = D_800FF60C;
                 } else {
                     D_80084350.unk29D[D_80084350.unk395]++;
-                    D_8010DAF0 = D_800FFC5C;
+                    gDlgText = D_800FFC5C;
                     if (D_80084350.unk348 > D_8010D34C) {
                         D_80084350.unk395 = D_8010D323;
                     }
@@ -167,17 +167,17 @@ void func_800CA080(void) {
     }
 #ifdef VERSION_JP
     if (D_80100CDD != 0 && D_80092270 == 0 && D_8010D140 != 0) {
-        func_800D6E60();
+        Dlg_DrawNextIcon();
     }
 #else
     if (D_80100CDD != 0 && D_80092270 == 0) {
-        if (D_8010D128[6] != 0 || (D_8010D128[7] != 0 && D_8010DAF0 == D_800FF60C)) {
-            func_800D6E60();
+        if (D_8010D128[6] != 0 || (D_8010D128[7] != 0 && gDlgText == D_800FF60C)) {
+            Dlg_DrawNextIcon();
         }
     }
 #endif
-    if (D_8010D140 != 0 && D_80092270 == 0 && (D_8008A938 & SM_PAD_CLOSE)) {
-        func_8001A6DC(3);
+    if (D_8010D140 != 0 && D_80092270 == 0 && (gPadPressed & SM_PAD_CLOSE)) {
+        Snd_PlaySe(3);
         D_800FCEA4 = 0;
         D_8010D384 = 0x80000004;
     }

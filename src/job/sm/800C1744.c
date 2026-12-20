@@ -1,13 +1,13 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-s32 func_800149F4(s32 arg0);
+s32 Rng_Range(s32 arg0);
 void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void func_800BE048(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6);
-void func_800D6E60(void);
+void Dlg_DrawNextIcon(void);
 
 /* The field names are the US offsets. The JP offsets are lower: the
  * records from 0x320 (US) on are 0x82 bytes on US and 0x72 on JP. */
@@ -44,7 +44,7 @@ typedef struct {
 extern s32 D_8010D31C;
 extern s16 D_8008A750[];
 extern Unk84350 D_80084350;
-extern void *D_8010DAF0;
+extern void *gDlgText;
 extern u8 D_800FB42C[];
 extern void *D_800FB538[];
 extern s16 D_8010D298;
@@ -52,7 +52,7 @@ extern u8 D_80100CDD;
 extern s16 D_80092270;
 extern s32 D_8010D144;
 extern s32 D_8010D140;
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern s32 D_8008A778;
 
 /* US 0x800C1744 */
@@ -67,10 +67,10 @@ void func_800C1744(void) {
                  D_80084350.unk395 == 78) ||
                 (D_80084350.unk224 < 10 && D_80084350.unk38F == 100) ||
                 (D_80084350.unk224 < 30 && D_80084350.unk395 == 78)) {
-                D_8010DAF0 = D_800FB42C;
+                gDlgText = D_800FB42C;
             } else {
-                D_8010D298 = func_800149F4((D_80084350.unkC48 >> 15) | 4);
-                D_8010DAF0 = D_800FB538[D_8010D298];
+                D_8010D298 = Rng_Range((D_80084350.unkC48 >> 15) | 4);
+                gDlgText = D_800FB538[D_8010D298];
                 if (D_8010D298 == 4 && D_80084350.unk238 < 2) {
                     D_80084350.unk238 |= 1;
                 } else {
@@ -78,7 +78,7 @@ void func_800C1744(void) {
                 }
             }
         } else {
-            D_8010DAF0 = D_800FB538[0];
+            gDlgText = D_800FB538[0];
         }
         D_80100CDD = 0;
     }
@@ -92,9 +92,9 @@ check:
         if (D_8008A750[0] == 0) {
             if (D_80092270 == 0 && D_8010D144 != 0) {
 #endif
-                func_800D6E60();
+                Dlg_DrawNextIcon();
             }
-            if ((D_8008A938 & SM_PAD_CLOSE) && D_8010D140 != 0) {
+            if ((gPadPressed & SM_PAD_CLOSE) && D_8010D140 != 0) {
                 func_80014A68(0x10001, 0x20, 0x50000000, 0);
                 func_8001A840(1, 0, 0x10E, 0x1E);
             }

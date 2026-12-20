@@ -71,7 +71,7 @@ extern s32 D_800AB198;
 extern Pair D_800AB140;
 extern D_800AB290_t D_800AB290;
 extern s16 D_8008A756;
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern s32 D_8008A93C;
 extern s32 D_8009385C;
 extern s8 D_800884C0;
@@ -90,15 +90,15 @@ extern s16 D_800AA8B0[][ROW_LEN];
 void func_800A85F4(s32 arg0);
 s32 func_8009E290(s32 arg0, s32 arg1);
 void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A6DC(s32 arg0);
+void Snd_PlaySe(s32 arg0);
 void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800A82BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
 void func_80035610(void *arg0, void *arg1, s32 arg2);
-void func_8001B834(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7,
+void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7,
                    s32 arg8);
-void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
 /* US 0x8009DB30 (JOB/VM.X) */
 void func_8009DB30(void) {
@@ -143,15 +143,15 @@ void func_8009DB30(void) {
         if (res[0] != 0 && res[1] != 0) {
             D_800AB140.unk4++;
         } else {
-            if (D_800AB1A0.unk0 != 0 && (D_8008A938 & PAD_BUTTON)) {
+            if (D_800AB1A0.unk0 != 0 && (gPadPressed & PAD_BUTTON)) {
                 if ((D_800AB1A0.unk0 & 1) || ((D_800AB1A0.unk0 & 2) && (D_800AB1A0.unk4 & 4))) {
-                    func_8001A6DC(4);
+                    Snd_PlaySe(4);
                     D_800AB140.unk4 = 8;
                 }
             }
             if (D_800AB1A0.unk4 != 0 && (D_8008A93C & PAD_BUTTON)) {
                 if ((D_800AB1A0.unk4 & 1) || ((D_800AB1A0.unk4 & 2) && (D_800AB1A0.unk0 & 4))) {
-                    func_8001A6DC(4);
+                    Snd_PlaySe(4);
                     D_800AB140.unk4 = 8;
                 }
             }
@@ -203,12 +203,12 @@ void func_8009DB30(void) {
     func_800A82BC(1, 0x20, 0x10, 1);
     func_8001AE4C(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0x38, 0x3A0, 0x1E0);
     func_80035610(D_80092248, &D_8008A7B0[D_800972FC], 0);
-    func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            func_8001B490(D_800AA940[j], (s16)(i * 0xA0 + LABEL_X) + j * LABEL_GLYPH_W, 0x50, 3);
+            Text_DrawGlyph(D_800AA940[j], (s16)(i * 0xA0 + LABEL_X) + j * LABEL_GLYPH_W, 0x50, 3);
         }
-        func_8001B490(i + MARK_GLYPH, i * 0xA0 + MARK_X, 0x50, 3);
+        Text_DrawGlyph(i + MARK_GLYPH, i * 0xA0 + MARK_X, 0x50, 3);
     }
     i = 6; /* The index in a variable: a constant D_800AA748[6] folds the 0x60 into every load. */
     func_8001AE4C(6, 0, 0x280, 0, 0x50000000, D_800AA748[i].unk0, D_800AA748[i].unk2, D_800AA748[i].unk4,
@@ -217,13 +217,13 @@ void func_8009DB30(void) {
     if (D_800AB168 == 0) {
         for (i = 0; i < 3; i++) {
             for (j = 0; j < ROW_LEN; j++) {
-                func_8001B490(D_800AA820[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
+                Text_DrawGlyph(D_800AA820[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
             }
         }
     } else {
         for (i = 0; i < 3; i++) {
             for (j = 0; j < ROW_LEN; j++) {
-                func_8001B490(D_800AA8B0[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
+                Text_DrawGlyph(D_800AA8B0[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
             }
         }
     }

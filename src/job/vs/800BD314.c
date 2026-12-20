@@ -68,14 +68,14 @@ extern Struct_8005AC58 D_8005AC58[];
 extern s16 D_80084340[];
 extern s16 D_80084344;
 extern s16 D_8008A756;
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern s32 D_8008A89C;
 
 /* The buttons that skip the screen. */
 #ifdef VERSION_JP
 #define BD314_SKIP_PAD (D_8008A89C & 0x800)
 #else
-#define BD314_SKIP_PAD (D_8008A938 & 0x840)
+#define BD314_SKIP_PAD (gPadPressed & 0x840)
 #endif
 
 /*

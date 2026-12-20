@@ -2,8 +2,8 @@
 
 /* Functions in the US exe that are not named yet. */
 void func_8001B324(s32 *arg0, s32 *arg1);
-void func_8001B490(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001B834(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Text_DrawGlyph(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11,
@@ -59,7 +59,7 @@ void func_800AACB0(s32 arg0) {
     s32 v;
 
     for (v = 0; v < 4; v++) {
-        func_8001B490(D_800E0318_jp[v], (s16)(v * 32 + 0xA0), 0x80, 3);
+        Text_DrawGlyph(D_800E0318_jp[v], (s16)(v * 32 + 0xA0), 0x80, 3);
     }
     func_8001AE4C(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
     v = D_800922F0[arg0][D_8010D278[0] + D_8010D278[1]].unk28;
@@ -78,7 +78,7 @@ void func_800AACB0(s32 arg0) {
     v = D_800922F0[arg0][D_8010D278[0] + D_8010D278[1]].unk34;
     func_800BF5CC(v, 0xF0, 0x80, 2);
     for (v = 0; v < 6; v++) {
-        func_8001B490(D_800922F0[arg0][D_8010D278[0] + D_8010D278[1]].unk0[v],
+        Text_DrawGlyph(D_800922F0[arg0][D_8010D278[0] + D_8010D278[1]].unk0[v],
                       (s16)(v * 16 + 0x80), 0x90, 3);
     }
 }
@@ -88,14 +88,14 @@ void func_800AACB0(s32 arg0) {
     s32 v;
     s32 i;
 
-    func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     v = D_800922F0[arg0][D_8010D278[0] + D_8010D278[1]].unk2C - 1;
     for (i = 0; i < 9; i++) {
-        func_8001B490(D_800E4CD8[v][i], (s16)(i * 8 + 0x80), 0x81, 3);
+        Text_DrawGlyph(D_800E4CD8[v][i], (s16)(i * 8 + 0x80), 0x81, 3);
     }
     v = D_800922F0[arg0][D_8010D278[0] + D_8010D278[1]].unk30;
     func_800BF5CC(v, 0xC8, 0x80, 2);
-    func_8001B490(0x5AF, 0xD8, 0x7F, 3);
+    Text_DrawGlyph(0x5AF, 0xD8, 0x7F, 3);
     func_8001AE4C(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
     v = D_800922F0[arg0][D_8010D278[0] + D_8010D278[1]].unk28;
     func_8001B324(&v, buf);
@@ -107,7 +107,7 @@ void func_800AACB0(s32 arg0) {
         func_80035610(&D_80092170[0], D_8005AC58[D_800972FC], 3);
     }
     for (v = 0; v < 10; v++) {
-        func_8001B490(D_800922F0[arg0][D_8010D278[0] + D_8010D278[1]].unk0[v],
+        Text_DrawGlyph(D_800922F0[arg0][D_8010D278[0] + D_8010D278[1]].unk0[v],
                       (s16)(v * 8 + 0x80), 0x90, 3);
     }
 }

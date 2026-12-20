@@ -6,11 +6,11 @@ void func_8001AF50(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
 void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11,
                    s32 arg12);
-void func_8001A6DC(s32 arg0);
-void func_8001B834(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Snd_PlaySe(s32 arg0);
+void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void func_8001B324(s32 *arg0, s32 *arg1);
-void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
 void func_80035360(void *arg0, void *arg1, s32 arg2);
 /* Functions in this overlay. */
@@ -31,8 +31,8 @@ typedef struct {
 
 extern s16 D_8008A77A;
 extern s32 D_8010D230[];
-extern s32 D_8008A938;
-extern s32 D_8008A940;
+extern s32 gPadPressed;
+extern s32 gPadRepeat;
 extern s32 D_80084584;
 extern s32 D_80084578;
 extern s32 D_8008457C;
@@ -72,27 +72,27 @@ void func_800A7800(void) {
     if (D_8010D230[1] > 0) {
         D_8010D230[1]--;
     }
-    if ((D_8008A938 & SM_PAD_OK) && D_8010D230[1] == 0) {
+    if ((gPadPressed & SM_PAD_OK) && D_8010D230[1] == 0) {
         D_8010D230[1] = 12;
         switch (D_8010D230[0]) {
         case 0:
             if (D_80084584 < 19) {
-                func_8001A6DC(0x48);
+                Snd_PlaySe(0x48);
                 func_800BE048(0, 0, 0, 1, 10, 10, 10);
             } else {
-                func_8001A6DC(4);
+                Snd_PlaySe(4);
             }
             break;
         case 1:
             if (D_80084584 < 16) {
-                func_8001A6DC(0x48);
+                Snd_PlaySe(0x48);
                 func_800BE048(0, 0, 0, 2, 0, 0, 0);
             } else {
-                func_8001A6DC(4);
+                Snd_PlaySe(4);
             }
             break;
         default:
-            func_8001A6DC(0x48);
+            Snd_PlaySe(0x48);
             switch (D_80084584) {
             case 6:
                 j = 6;
@@ -119,23 +119,23 @@ void func_800A7800(void) {
             func_800BE048(0, 0, 0, j, 0, 0, 0);
             break;
         }
-    } else if (D_8008A940 & 0x1000) {
-        func_8001A6DC(0);
+    } else if (gPadRepeat & 0x1000) {
+        Snd_PlaySe(0);
         if (--D_8010D230[0] < 0) {
             D_8010D230[0] = 2;
         }
-    } else if (D_8008A940 & 0x4000) {
-        func_8001A6DC(0);
+    } else if (gPadRepeat & 0x4000) {
+        Snd_PlaySe(0);
         if (++D_8010D230[0] >= 3) {
             D_8010D230[0] = 0;
         }
     }
-    func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 #ifdef VERSION_JP
     /* JP shows the date as numbers: year, month, and the two fields of
      * D_80084350, with no leading zero. */
     for (i = 0; i < 4; i++) {
-        func_8001B490(D_800E0318_jp[i], i * 32 + 0xB8, 0x10, 3);
+        Text_DrawGlyph(D_800E0318_jp[i], i * 32 + 0xB8, 0x10, 3);
     }
     i = D_80084578;
     func_8001B324(&i, buf);
@@ -191,7 +191,7 @@ void func_800A7800(void) {
     }
     i = D_8008457C - 1;
     for (j = 0; j < 9; j++) {
-        func_8001B490(D_800E4CD8[i][j], 0x70 + j * 8, 0x11, 3);
+        Text_DrawGlyph(D_800E4CD8[i][j], 0x70 + j * 8, 0x11, 3);
     }
     i = D_80084350.unk230;
     func_800BF5CC(i, 0xB8, 0x10, 2);
@@ -204,8 +204,8 @@ void func_800A7800(void) {
         D_80092170[0].unkF = D_800E4B44[0][2];
         func_80035610(&D_80092170[0], D_8005AC58[D_800972FC], 3);
     }
-    func_8001B490(0x5AF, 0xC8, 0xF, 3);
-    func_8001B490(0x5AD, 0x110, 0xF, 3);
+    Text_DrawGlyph(0x5AF, 0xC8, 0xF, 3);
+    Text_DrawGlyph(0x5AD, 0x110, 0xF, 3);
 #endif
     func_80035360(D_80093208, D_8005AC58[D_800972FC], 4);
     func_8001AE4C(4, 0, 0x380, 0x138, 0, 0x70, 0x48, 0x60, 0x18, 0, 0x50, 0x390, 0x1E6);
@@ -241,8 +241,8 @@ void func_800A7800(void) {
     for (i = 0; i < 2; i++) {
         func_80035610(&D_80092290[i], D_8008A7D8[D_800972FC], 1);
     }
-    if (D_8008A938 & SM_PAD_BACK) {
-        func_8001A6DC(4);
+    if (gPadPressed & SM_PAD_BACK) {
+        Snd_PlaySe(4);
         D_8008A778 = 0x10002;
     }
 }

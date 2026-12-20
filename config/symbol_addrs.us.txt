@@ -1,0 +1,12 @@
+Text_DrawGlyph = 0x8001B490; // type:func
+Text_DrawGlyphOt2 = 0x8001B7A4; // type:func
+Text_SetGlyphSprite = 0x8001B5A4; // type:func
+Text_SetGlyphStyle = 0x8001B834; // type:func
+gTextSprite = 0x800937F8;
+gTextSpriteOt2 = 0x800937C8;
+Snd_PlaySe = 0x8001A6DC; // type:func
+Rng_Range = 0x800149F4; // type:func
+Rng_Step = 0x80014B58; // type:func
+gRngSeed = 0x8008A74C;
+gPadPressed = 0x8008A938;
+gPadRepeat = 0x8008A940;

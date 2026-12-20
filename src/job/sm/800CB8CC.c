@@ -25,7 +25,7 @@ extern u8 D_80100BD0;
 extern s32 D_8010DB44;
 extern u8 D_80100BD1;
 extern u8 D_80100BD2;
-extern s16 D_80100BE6;
+extern s16 gBreedPhrase;
 extern s16 D_80100BE8;
 extern u8 D_80100BDA;
 extern u8 D_80100BE5;
@@ -93,7 +93,7 @@ void func_800CB8CC(void) {
     D_8010DB44 = 0;
     D_80100BD1 = 1;
     D_80100BD2 = 0;
-    D_80100BE6 = 0;
+    gBreedPhrase = 0;
     D_80100BE8 = 0;
     func_800BF980();
     D_80100BDA = 0;

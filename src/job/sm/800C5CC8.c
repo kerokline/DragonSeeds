@@ -57,8 +57,8 @@ typedef struct {
 #endif
 
 /* Functions in the US exe that are not named yet. */
-void func_8001B490(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001B834(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Text_DrawGlyph(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void func_80035440(void *arg0, void *arg1, s32 arg2);
 u16 func_80049900(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -113,15 +113,15 @@ void func_800C5CC8(s32 arg0) {
     while (D_80084350.unk324[n] == 0) {
         n--;
     }
-    func_8001B834(0, 0x1E, 0x60, 0x1E, 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, 0x1E, 0x60, 0x1E, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < NAME_LEN; i++) {
         if (i >= (s32)((u32)(arg0 & 0xFF) >> 3)) {
             break;
         }
-        func_8001B490(D_80084350.unk324[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
+        Text_DrawGlyph(D_80084350.unk324[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
                       (s16)(p.y0 + 0x90), 1);
     }
-    func_8001B834(0, D_8010D300, D_8010D300, D_8010D300, 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, D_8010D300, D_8010D300, D_8010D300, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         if (i >= ((s32)((u32)(arg0 & 0xFF) >> 3)) - (NAME_LEN + 2)) {
             break;
@@ -137,12 +137,12 @@ void func_800C5CC8(s32 arg0) {
     }
     for (n = NAME_LEN; D_80084350.unk200[n] == 0; n--) {
     }
-    func_8001B834(0, 0x60, 0x1E, 0x1E, 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, 0x60, 0x1E, 0x1E, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < NAME_LEN; i++) {
         if (i >= ((s32)((u32)(arg0 & 0xFF) >> 3)) - (NAME_LEN + 6)) {
             break;
         }
-        func_8001B490(D_80084350.unk200[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
+        Text_DrawGlyph(D_80084350.unk200[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
                       (s16)(p.y0 + 0xE0), 1);
     }
 }

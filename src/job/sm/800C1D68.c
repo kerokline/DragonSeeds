@@ -7,7 +7,7 @@
  */
 
 /* Functions in the US exe that are not named yet. */
-void func_8001A6DC(s32 arg0);
+void Snd_PlaySe(s32 arg0);
 void func_8001AD7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_80035360(void *arg0, void *arg1, s32 arg2);
 void func_80035440(void *arg0, void *arg1, s32 arg2);
@@ -17,8 +17,8 @@ void func_800BC434(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_800BF980(void);
 void func_800C4228(s32 arg0);
 void func_800C490C(u8 arg0);
-s32 func_800D39C8(s32 sel, s32 row, s32 count);
-void func_800D6E60(void);
+s32 Menu_DrawChoices(s32 sel, s32 row, s32 count);
+void Dlg_DrawNextIcon(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
 typedef struct {
@@ -47,8 +47,8 @@ extern u8 D_80084698;
 extern s32 D_8008A774;
 extern u8 D_8008A7B0[][20];
 extern u8 D_8008A7D8[][20];
-extern s32 D_8008A938;
-extern s32 D_8008A940;
+extern s32 gPadPressed;
+extern s32 gPadRepeat;
 extern Unk24 D_80092170[];
 extern s16 D_800972FC;
 extern const u8 D_8009E0DC[];
@@ -81,7 +81,7 @@ extern u8 D_8010D323;
 extern s16 D_8010D32C;
 extern u8 D_8010D34C;
 extern Sprite D_8010DAB8;
-extern void *D_8010DAF0;
+extern void *gDlgText;
 extern u8 D_8010DAF4;
 extern Sprite D_8010DB20;
 extern s32 D_8010DB44;
@@ -219,7 +219,7 @@ void func_800C1D68(void) {
     }
     if (D_80100CDD != 0) {
         if (D_8010D29C != 0) {
-            func_800BC434(D_8010DAF0, 8, 0xB0, -1, -1);
+            func_800BC434(gDlgText, 8, 0xB0, -1, -1);
         }
     } else {
         D_80100CDD = 1;
@@ -227,28 +227,28 @@ void func_800C1D68(void) {
     }
     if (D_8010D29C != 0) {
         if (D_8010D128[7] != 0) {
-            func_800D6E60();
+            Dlg_DrawNextIcon();
         } else if (D_8010D128[6] != 0) {
-            sel = func_800D39C8(D_80100BD8, 0, 2);
+            sel = Menu_DrawChoices(D_80100BD8, 0, 2);
         }
     }
     if (D_8010D29C == 0 && D_8010D32C == 0x28) {
-        if (D_8008A938 & 0x40) {
-            func_8001A6DC(1);
+        if (gPadPressed & 0x40) {
+            Snd_PlaySe(1);
             if (D_80084350.unk348 <= D_8010D34C && D_80084350.unk320 != 0) {
-                D_8010DAF0 = D_800FA4F8;
+                gDlgText = D_800FA4F8;
             } else {
-                D_8010DAF0 = D_800FA034;
+                gDlgText = D_800FA034;
             }
             D_80100CDD = 0;
             D_8010D29C = 1;
-        } else if (D_8008A938 & 0x10) {
-            func_8001A6DC(4);
+        } else if (gPadPressed & 0x10) {
+            Snd_PlaySe(4);
             D_8010D31C = 0x80000003;
             D_8010DAF4 = 0;
             D_80100BD0 = 0;
-        } else if (D_8008A940 & 0x1000) {
-            func_8001A6DC(0);
+        } else if (gPadRepeat & 0x1000) {
+            Snd_PlaySe(0);
             switch (D_800F874D & 1) {
             case 0:
                 if (D_8010D323 != 0) {
@@ -275,8 +275,8 @@ void func_800C1D68(void) {
                               0x280, 0, 0x2C0, 0x1F8);
                 break;
             }
-        } else if (D_8008A940 & 0x4000) {
-            func_8001A6DC(0);
+        } else if (gPadRepeat & 0x4000) {
+            Snd_PlaySe(0);
             switch (D_800F874D & 1) {
             case 0:
                 if (D_8010D323 < D_8010D2C8[D_8010D34C] + 1) {
@@ -303,8 +303,8 @@ void func_800C1D68(void) {
                               0x280, 0, 0x2C0, 0x1F8);
                 break;
             }
-        } else if (D_8008A940 & 0x8000) {
-            func_8001A6DC(0);
+        } else if (gPadRepeat & 0x8000) {
+            Snd_PlaySe(0);
             if (D_8010D34C != 0) {
                 D_8010D34C--;
             } else {
@@ -321,8 +321,8 @@ void func_800C1D68(void) {
                               0x280, 0, 0x2C0, 0x1F8);
                 break;
             }
-        } else if (D_8008A940 & 0x2000) {
-            func_8001A6DC(0);
+        } else if (gPadRepeat & 0x2000) {
+            Snd_PlaySe(0);
             if (D_8010D34C < 2) {
                 D_8010D34C++;
             } else if (D_8010D34C == 2) {
@@ -341,8 +341,8 @@ void func_800C1D68(void) {
             }
         }
     } else if (D_8010D29C != 0 && D_8010D140 != 0 && sel != 0) {
-        if (D_8008A938 & 0x40) {
-            func_8001A6DC(1);
+        if (gPadPressed & 0x40) {
+            Snd_PlaySe(1);
             if (D_80100BD8 == 0) {
                 D_80100BD0 = 0;
                 D_8010D322 = 0;
@@ -357,9 +357,9 @@ void func_800C1D68(void) {
                                                D_800F8920[0][D_8010D34C]) * 2][0];
                         if (have >= tv * D_8010D2B0) {
                             D_80084350.unk224 = have - tv * D_8010D2B0;
-                            func_8001A6DC(9);
+                            Snd_PlaySe(9);
                         } else {
-                            D_8010DAF0 = D_800F9F04;
+                            gDlgText = D_800F9F04;
                             D_8010D31C = 9;
                         }
                         break;
@@ -369,9 +369,9 @@ void func_800C1D68(void) {
                                                D_800F8920[1][D_8010D34C]) * 2][0];
                         if (have >= tv * D_8010D2B0) {
                             D_80084350.unk224 = have - tv * D_8010D2B0;
-                            func_8001A6DC(9);
+                            Snd_PlaySe(9);
                         } else {
-                            D_8010DAF0 = D_800F9F04;
+                            gDlgText = D_800F9F04;
                             D_8010D31C = 9;
                         }
                         break;
@@ -382,13 +382,13 @@ void func_800C1D68(void) {
                 D_80100BD8 = 0;
                 D_80100BD4 = 0;
             }
-        } else if (D_8008A938 & 0x10) {
-            func_8001A6DC(4);
+        } else if (gPadPressed & 0x10) {
+            Snd_PlaySe(4);
             D_8010D29C = 0;
             D_80100BD8 = 0;
             D_80100BD4 = 0;
-        } else if (D_8008A940 & 0x5000) {
-            func_8001A6DC(0);
+        } else if (gPadRepeat & 0x5000) {
+            Snd_PlaySe(0);
             D_80100BD8 ^= 1;
         }
     }

@@ -6,7 +6,7 @@
  * The region map gives their US exe addresses.
  */
 
-void func_8001A6DC(s32 arg0);
+void Snd_PlaySe(s32 arg0);
 
 /* JP keeps the text at offset 0 of each record. */
 typedef struct {
@@ -53,7 +53,7 @@ void func_800C8AEC(s16 *p, s16 a, s16 b) {
         p[1] = 99;
     }
     if (f >= 1.0f) {
-        func_8001A6DC(11);
+        Snd_PlaySe(11);
     }
     t = f;
     q = t / 10;

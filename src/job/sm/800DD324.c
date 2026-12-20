@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-s32 func_800149F4(s32 arg0);
+s32 Rng_Range(s32 arg0);
 
 typedef struct {
     u16 unk0;
@@ -14,9 +14,9 @@ extern Unk24 D_8010DBC0[];
 
 /* US 0x800DD324 */
 void func_800DD324(void) {
-    s16 a = func_800149F4(11);
-    s16 b = func_800149F4(11);
-    s16 c = func_800149F4(11);
+    s16 a = Rng_Range(11);
+    s16 b = Rng_Range(11);
+    s16 c = Rng_Range(11);
 
     if (a == b) {
         a = 11;

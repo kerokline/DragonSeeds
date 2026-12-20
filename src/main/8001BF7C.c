@@ -41,7 +41,7 @@ typedef struct {
 
 void func_8001E1E8(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
 void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
-void func_8001A6DC(s32 se);
+void Snd_PlaySe(s32 se);
 void func_8001AF50(s32 ot, s32 code, s32 x, s32 y, s32 w, s32 h, s32 r, s32 g, s32 b);
 void func_80035360(Obj16 *obj, GsOT *ot, s32 pri);
 extern MenuState D_80093880;
@@ -53,7 +53,7 @@ extern u32 D_800938A4;
 extern u32 D_800938A8;
 extern s32 D_800938B0;
 extern s32 D_800938B4;
-extern u32 D_8008A938;
+extern u32 gPadPressed;
 extern u32 D_8008A89C;
 extern void (*D_80052388[])(void);
 extern Obj16 D_800931F8[];
@@ -80,9 +80,9 @@ void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
             D_80093880.unk0 = 1;
         }
         D_80093880.flags = 0x80000000;
-        func_8001A6DC(2);
+        Snd_PlaySe(2);
     }
-    D_800938A8 = D_8008A938;
+    D_800938A8 = gPadPressed;
     D_800938A4 = D_8008A89C;
     if (D_80093870 == 0) {
         D_800938A8 = 0;
@@ -132,7 +132,7 @@ void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
         D_80093874 = 0;
         D_80093880.unk0 = 0;
         D_80093880.flags = 0x80000000;
-        func_8001A6DC(2);
+        Snd_PlaySe(2);
         if (D_80093878 == 3) {
             D_80093880.sel = 0;
             D_80093880.flags = 0x80000001;
@@ -142,7 +142,7 @@ void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
             D_80093880.flags = 0x80000001;
         }
     }
-    D_800938A8 = D_8008A938;
+    D_800938A8 = gPadPressed;
     D_800938A4 = D_8008A89C;
     if (D_80093870 == 0) {
         D_800938A8 = 0;
@@ -176,7 +176,7 @@ void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
     D_800938A0 = D_80052388[D_80093880.flags & 0xF];
     D_800938A0();
     if (D_800938A8 & 0x08000800) {
-        func_8001A6DC(4);
+        Snd_PlaySe(4);
         D_80093874 = 1;
     }
 }

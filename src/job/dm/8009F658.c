@@ -48,8 +48,8 @@ extern s32 D_800C25A0[];
 extern s32 D_800C25A4;
 extern s32 D_800C25A8;
 extern s32 D_800C2588;
-extern s32 D_8008A938;
-extern s32 D_8008A940;
+extern s32 gPadPressed;
+extern s32 gPadRepeat;
 extern s16 D_8008A756;
 extern u8 D_800884C0;
 extern s32 D_8008A780;
@@ -74,7 +74,7 @@ void func_80037CF0(s32, void *);
 void func_80018BBC(s32);
 void func_800187F4(s32);
 void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A6DC(s32);
+void Snd_PlaySe(s32);
 void func_8001BF7C(s32, s32, s32);
 void func_8001AE4C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_80035610(Sprite *, S20 *, s32);
@@ -120,21 +120,21 @@ void func_8009F658(void) {
     case 2:
         D_800C25A0[1]++;
     case 3:
-        if (D_8008A938 & 0x20) {
+        if (gPadPressed & 0x20) {
             if (D_800C25A0[2] == 2) {
-                func_8001A6DC(1);
+                Snd_PlaySe(1);
             }
             D_800C25A0[1] = D_800C25A0[2] * 2 + 10;
-        } else if (D_8008A938 & 0x40) {
-            func_8001A6DC(4);
+        } else if (gPadPressed & 0x40) {
+            Snd_PlaySe(4);
             D_800C25A4 = 14;
-        } else if (D_8008A940 & 0x1000) {
-            func_8001A6DC(0);
+        } else if (gPadRepeat & 0x1000) {
+            Snd_PlaySe(0);
             if (--D_800C25A0[2] < 0) {
                 D_800C25A0[2] = 2;
             }
-        } else if (D_8008A940 & 0x4000) {
-            func_8001A6DC(0);
+        } else if (gPadRepeat & 0x4000) {
+            Snd_PlaySe(0);
             if (++D_800C25A0[2] >= 3) {
                 D_800C25A0[2] = 0;
             }
@@ -235,21 +235,21 @@ void func_8009F658(void) {
         D_8008A948 = 6;
         D_800C25A0[1]++;
     case 3:
-        if (D_8008A938 & 0x40) {
+        if (gPadPressed & 0x40) {
             if (D_800C25A0[2] == 2) {
-                func_8001A6DC(1);
+                Snd_PlaySe(1);
             }
             D_800C25A0[1] = D_800C25A0[2] * 2 + 10;
-        } else if (D_8008A938 & 0x10) {
-            func_8001A6DC(4);
+        } else if (gPadPressed & 0x10) {
+            Snd_PlaySe(4);
             D_800C25A4 = 14;
-        } else if (D_8008A940 & 0x1000) {
-            func_8001A6DC(0);
+        } else if (gPadRepeat & 0x1000) {
+            Snd_PlaySe(0);
             if (--D_800C25A0[2] < 0) {
                 D_800C25A0[2] = 2;
             }
-        } else if (D_8008A940 & 0x4000) {
-            func_8001A6DC(0);
+        } else if (gPadRepeat & 0x4000) {
+            Snd_PlaySe(0);
             if (++D_800C25A0[2] >= 3) {
                 D_800C25A0[2] = 0;
             }

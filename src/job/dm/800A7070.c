@@ -23,7 +23,7 @@ extern D_800C2658_t D_800C2658;
 extern D_800C2708_t D_800C2708;
 extern s32 D_8008A774;
 
-s32 func_800149F4(s32 arg0);
+s32 Rng_Range(s32 arg0);
 
 /* US 0x800A7070 (JOB/DM.X). The same code as JOB/O1.X 0x8009E39C. */
 void func_800A7070(void) {
@@ -52,7 +52,7 @@ void func_800A7070(void) {
             if (t == 0) {
                 q = &D_800C2708;
                 q->unk8 = 0;
-                if (func_800149F4(0x14) == 0) {
+                if (Rng_Range(0x14) == 0) {
                     q->unk8 = 0x10;
                 }
             }

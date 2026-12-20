@@ -1,17 +1,17 @@
 #include "common.h"
 
-extern u32 D_8008A74C;
+extern u32 gRngSeed;
 extern u32 D_8008A774;
 extern u32 D_8008A89C;
-extern u32 D_8008A938;
+extern u32 gPadPressed;
 
 /* US 0x80014B58 */
-void func_80014B58(void) {
+void Rng_Step(void) {
     u32 x, y;
 
-    D_8008A74C += D_8008A89C;
-    D_8008A74C = D_8008A74C + D_8008A938 + 0x33333333;
-    x = D_8008A74C + D_8008A774;
+    gRngSeed += D_8008A89C;
+    gRngSeed = gRngSeed + gPadPressed + 0x33333333;
+    x = gRngSeed + D_8008A774;
     y = x << 16;
-    D_8008A74C = (x >> 16) | y;
+    gRngSeed = (x >> 16) | y;
 }

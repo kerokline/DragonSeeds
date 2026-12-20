@@ -38,7 +38,7 @@ typedef struct {
 
 void func_8001E1E8(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
 void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
-void func_8001A6DC(s32 se);
+void Snd_PlaySe(s32 se);
 extern MenuState D_80093880;
 extern s32 D_800938B0;
 extern const SpriteRect D_80011AFC[];
@@ -104,7 +104,7 @@ void func_8001D454(void) {
     D_80092170[0].v = 0xE0;
     func_80035E30(&D_80092170[0], &D_8005AC58[D_800972FC], 2);
     if (D_800938A8 & 0x50005000) {
-        func_8001A6DC(0);
+        Snd_PlaySe(0);
         D_80093880.mode ^= 1;
     }
     m = D_80093880.mode;
@@ -119,11 +119,11 @@ void func_8001D454(void) {
         func_80035E30(&D_80092170[3], &D_8005AC58[D_800972FC], 1);
         func_80035E30(&D_80092170[4], &D_8005AC58[D_800972FC], 1);
         if (D_800938A8 & 0x80008000) {
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
             D_80088690.tex[sel] = (D_80088690.tex[sel] - 1) & 3;
         }
         if (D_800938A8 & 0x20002000) {
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
             D_80088690.tex[sel] = (D_80088690.tex[sel] + 1) & 3;
         }
         break;
@@ -131,7 +131,7 @@ void func_8001D454(void) {
         D_80092170[5].cy += 1;
         func_80035E30(&D_80092170[5], &D_8005AC58[D_800972FC], 1);
         if (D_800938A8 & 0x400040) {
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
             D_80093874 = m;
         }
         break;
@@ -147,7 +147,7 @@ void func_8001D454(void) {
     D_80092170[0].v += D_80011B80[v].v;
     func_80035E30(&D_80092170[0], &D_8005AC58[D_800972FC], 2);
     if (D_800938A8 & 0x100010) {
-        func_8001A6DC(4);
+        Snd_PlaySe(4);
         if (D_80093878 == 1) {
             D_80093880.flags = 3;
         } else {

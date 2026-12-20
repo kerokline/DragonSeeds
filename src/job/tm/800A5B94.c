@@ -42,8 +42,8 @@ extern s16 D_800A8A84[][7];
 extern s16 D_800A624C[][12];
 extern s16 D_800A6BAC[][12];
 
-void func_8001B834(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_SetGlyphStyle(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void func_800A4E98(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* US 0x800A5B94 (JOB/TM.X) */
@@ -54,9 +54,9 @@ void func_800A5B94(s32 arg0, s32 arg1) {
     s32 v;
     s32 w;
 
-    func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 10; i++) {
-        func_8001B490(D_80084350[arg0].unk320[arg1].unk4[i], i * 8 + 0x28 + arg0 * 160, 0x60, 3);
+        Text_DrawGlyph(D_80084350[arg0].unk320[arg1].unk4[i], i * 8 + 0x28 + arg0 * 160, 0x60, 3);
     }
     n = D_80084350[arg0].unk320[arg1].unk1;
     if (n >= 10) {
@@ -64,45 +64,45 @@ void func_800A5B94(s32 arg0, s32 arg1) {
     }
     n *= 3;
     for (i = 0; i < D_800A81C4[n].unk2; i++) {
-        func_8001B490(D_800A7B6C[n][i], D_800A81C4[n].unk0 + 0x10 + i * 8 + arg0 * 160, 0x70, 3);
+        Text_DrawGlyph(D_800A7B6C[n][i], D_800A81C4[n].unk0 + 0x10 + i * 8 + arg0 * 160, 0x70, 3);
     }
-    func_8001B490(0x5A7, D_800A81C4[n].unk0 + (s16)(D_800A81C4[n].unk2 * 8 + 0x10) + arg0 * 160, 0x70, 3);
+    Text_DrawGlyph(0x5A7, D_800A81C4[n].unk0 + (s16)(D_800A81C4[n].unk2 * 8 + 0x10) + arg0 * 160, 0x70, 3);
     w = D_80084350[arg0].unk320[arg1].unk2;
     for (i = 0; i < 4; i++) {
-        func_8001B490(D_800A6214[w][i], D_800A81C4[n].unk0 + (s16)(D_800A81C4[n].unk2 * 8 + 0x10) + (s16)(i * 8 + 8) + arg0 * 160, 0x70, 3);
+        Text_DrawGlyph(D_800A6214[w][i], D_800A81C4[n].unk0 + (s16)(D_800A81C4[n].unk2 * 8 + 0x10) + (s16)(i * 8 + 8) + arg0 * 160, 0x70, 3);
     }
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 7; i++) {
-            func_8001B490(D_800A8A84[j][i], arg0 * 160 + (s16)(i * 8 + 0x10), j * 16 + 0x80, 3);
+            Text_DrawGlyph(D_800A8A84[j][i], arg0 * 160 + (s16)(i * 8 + 0x10), j * 16 + 0x80, 3);
         }
     }
     func_800A4E98(D_80084350[arg0].unk320[arg1].unk3A, arg0 * 160 + 0x58, 0x80, 3);
     func_800A4E98(D_80084350[arg0].unk320[arg1].unk42, arg0 * 160 + 0x58, 0x90, 3);
     func_800A4E98(D_80084350[arg0].unk320[arg1].unk46, arg0 * 160 + 0x58, 0xA0, 3);
-    func_8001B490(0x5A7, arg0 * 160 + 0x74, 0xA0, 3);
+    Text_DrawGlyph(0x5A7, arg0 * 160 + 0x74, 0xA0, 3);
     func_800A4E98(D_80084350[arg0].unk320[arg1].unk60, arg0 * 160 + 0x80, 0xA0, 2);
     func_800A4E98(D_80084350[arg0].unk320[arg1].unk3E, arg0 * 160 + 0x58, 0xB0, 3);
     v = D_80084350[arg0].unk320[arg1].unk6F;
     if (v < 100) {
         if (v & 1) {
-            func_8001B834(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
+            Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
         } else {
-            func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+            Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         }
         for (i = 0; i < 12; i++) {
-            func_8001B490(D_800A624C[v][i], i * 8 + 0x20 + arg0 * 160, 0xC0, 3);
+            Text_DrawGlyph(D_800A624C[v][i], i * 8 + 0x20 + arg0 * 160, 0xC0, 3);
         }
     }
     v = D_80084350[arg0].unk320[arg1].unk75;
     if (v < 78) {
         if (v & 1) {
-            func_8001B834(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
+            Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
         } else {
-            func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+            Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         }
         for (i = 0; i < 12; i++) {
-            func_8001B490(D_800A6BAC[v][i], i * 8 + 0x20 + arg0 * 160, 0xD0, 3);
+            Text_DrawGlyph(D_800A6BAC[v][i], i * 8 + 0x20 + arg0 * 160, 0xD0, 3);
         }
     }
-    func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 }

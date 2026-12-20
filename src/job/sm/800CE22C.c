@@ -1,10 +1,10 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-s32 func_800149F4(s32 arg0);
+s32 Rng_Range(s32 arg0);
 void func_80018CC4(s32 arg0);
 void func_80018E8C(void);
-void func_8001A6DC(s32 arg0);
+void Snd_PlaySe(s32 arg0);
 void func_8001A938(void);
 
 void func_800D49EC(s32 arg0);
@@ -16,7 +16,7 @@ extern u8 D_80100BD0;
 extern u8 D_80100BDA;
 extern u8 D_8010D38F;
 extern u16 D_8010D390;
-extern u16 D_80100BE6;
+extern u16 gBreedPhrase;
 extern u8 D_8009225C;
 extern s32 D_800937C0;
 extern s32 D_8005ACA8;
@@ -40,16 +40,16 @@ void func_800CE22C(void) {
         D_80100BDA = 0;
         func_8001A938();
         D_8010D38F = 0;
-        D_8010D390 = D_80100BE6;
-        v = (D_80100BE6 >> 4) & 0xF0;
-        D_80100BE6 = (D_80100BE6 & 0xF) | v;
-        if (func_800149F4(4) > 0) {
-            t = (s16)(D_80100BE6 - 2) + func_800149F4(5);
-            D_80100BE6 = t;
+        D_8010D390 = gBreedPhrase;
+        v = (gBreedPhrase >> 4) & 0xF0;
+        gBreedPhrase = (gBreedPhrase & 0xF) | v;
+        if (Rng_Range(4) > 0) {
+            t = (s16)(gBreedPhrase - 2) + Rng_Range(5);
+            gBreedPhrase = t;
             if (t < 0) {
-                D_80100BE6 = t + 0x100;
+                gBreedPhrase = t + 0x100;
             } else if (t >= 0x100) {
-                D_80100BE6 = t - 0x100;
+                gBreedPhrase = t - 0x100;
             }
         }
     }
@@ -67,7 +67,7 @@ void func_800CE22C(void) {
             if (D_8010D38F < 90) {
                 if (D_8010D38F == 61) {
                     func_8001A938();
-                    func_8001A6DC(((u8)D_8010D390 >> 4) + 20);
+                    Snd_PlaySe(((u8)D_8010D390 >> 4) + 20);
                 }
                 if (STEP_ON) {
                     D_8010D38F++;
@@ -102,8 +102,8 @@ void func_800CE22C(void) {
             }
             D_80092170[6].unk15 = D_80092170[6].unk16 = D_80092170[6].unk14;
             if (D_80092170[6].unk14 == 0x10) {
-                func_8001A6DC(5);
-                func_8001A6DC(6);
+                Snd_PlaySe(5);
+                Snd_PlaySe(6);
             }
         }
     }

@@ -59,7 +59,7 @@ typedef struct {
 } POLY_FT4;
 
 /* Functions in the US exe that are not named yet. */
-s32 func_800149F4(s32 arg0);
+s32 Rng_Range(s32 arg0);
 void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800168F4(void *arg0, void *arg1);
 void func_800199AC(s32 arg0, s32 arg1, s32 arg2);
@@ -77,7 +77,7 @@ void func_80049A20(void *arg0);
 void func_80049A40(void *arg0);
 void func_800D6870(Unk24 a, Unk24 b);
 void func_800D6D34(void);
-void func_800D6E60(void);
+void Dlg_DrawNextIcon(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
 typedef struct {
@@ -125,7 +125,7 @@ extern Unk5AC58 D_8005AC58[];
 extern u8 D_8005AC80[][20];
 extern Unk84350 D_80084350;
 extern s16 D_8008A750[];
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern Unk91DF8 D_80091DF8;
 /* The same address as D_80091DF8.unk1C. The game writes it through its own
  * symbol (a lui of its own), so it is declared apart. */
@@ -151,7 +151,7 @@ extern s32 D_8010DAA4;
 extern s32 D_8010DAA8;
 extern s32 D_8010DAB4;
 extern POLY_G4 D_8010DAB8;
-extern void *D_8010DAF0;
+extern void *gDlgText;
 
 /* US 0x800D189C */
 void func_800D189C(void) {
@@ -166,14 +166,14 @@ void func_800D189C(void) {
             switch ((D_80084350.unkC44 >> 11) & 1) {
             case 0:
                 D_80084350.unkC44 |= 0x800;
-                D_8010DAF0 = D_8010877C;
+                gDlgText = D_8010877C;
                 break;
             case 1:
-                D_8010DAF0 = D_80109648[func_800149F4(4)];
+                gDlgText = D_80109648[Rng_Range(4)];
                 break;
             }
         } else {
-            D_8010DAF0 = D_80109764;
+            gDlgText = D_80109764;
             if (!((D_80084350.unkC44 >> 11) & 1)) {
                 D_80084350.unkC44 |= 0x800;
             }
@@ -268,10 +268,10 @@ void func_800D189C(void) {
         if (D_8008A750[0] == 0) {
             if (D_8010D410 == 0) {
                 if (D_8010D144 != 0) {
-                    func_800D6E60();
+                    Dlg_DrawNextIcon();
                 }
                 func_800D6870(D_80092170[8], D_80092170[9]);
-                if ((D_8008A938 & SM_PAD_CLOSE) && D_8010D140 != 0 && D_8010D410 == 0) {
+                if ((gPadPressed & SM_PAD_CLOSE) && D_8010D140 != 0 && D_8010D410 == 0) {
                     func_80014A68(0x10001, 0x30, 0x60000000, 0);
                     D_8010D410 = 1;
                 }

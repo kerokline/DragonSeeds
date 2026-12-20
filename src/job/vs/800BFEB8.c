@@ -27,7 +27,7 @@ void func_8001A938(void);
 extern Struct_80092170 D_80092170;
 extern s16 D_800972FC;
 extern Struct_8005AC58 D_8005AC58[];
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern s32 D_800EDBA0;
 extern s32 D_800EDB1C;
 extern s16 D_80084344;
@@ -49,9 +49,9 @@ void func_800BFEB8(void) {
     D_80092170.unkA = 0x10;
     func_80035E30(&D_80092170, &D_8005AC58[D_800972FC], 1);
 #ifdef VERSION_JP
-    if (D_8008A938 & 0x08000800) {
+    if (gPadPressed & 0x08000800) {
 #else
-    if (D_8008A938 != 0) {
+    if (gPadPressed != 0) {
 #endif
         D_800EDBA0 = 0x708;
     }

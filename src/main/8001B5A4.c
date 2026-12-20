@@ -14,7 +14,7 @@ typedef struct {
 } GsSPRITE;
 
 /* US 0x8001B5A4 */
-void func_8001B5A4(s16 ch, s32 x, s32 y, GsSPRITE *sp) {
+void Text_SetGlyphSprite(s16 ch, s32 x, s32 y, GsSPRITE *sp) {
     u8 tpage[3] = { 0x0F, 0x1F, 0x0E };
     s16 k;
     s32 low;

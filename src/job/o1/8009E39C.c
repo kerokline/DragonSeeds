@@ -23,7 +23,7 @@ extern D_8009E708_t D_8009E708;
 extern D_8009E738_t D_8009E738;
 extern s32 D_8008A774;
 
-s32 func_800149F4(s32 arg0);
+s32 Rng_Range(s32 arg0);
 
 /* US 0x8009E39C (JOB/O1.X) */
 void func_8009E39C(void) {
@@ -52,7 +52,7 @@ void func_8009E39C(void) {
             if (t == 0) {
                 q = &D_8009E738;
                 q->unk8 = 0;
-                if (func_800149F4(0x14) == 0) {
+                if (Rng_Range(0x14) == 0) {
                     q->unk8 = 0x10;
                 }
             }

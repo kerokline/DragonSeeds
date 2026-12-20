@@ -1,9 +1,9 @@
 #include "common.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_8001B834(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
-void func_8001B490(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_DrawGlyph(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
 
 /* The width of one glyph in pixels. JP glyphs are wider. */
 #ifdef VERSION_JP
@@ -38,8 +38,8 @@ void func_800BF9AC(u16 *arg0, s16 arg1, s16 arg2) {
             break;
         default:
             c = arg0[i] & 0xFFF;
-            func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-            func_8001B490(c, arg1 + x, arg2 + y, 3);
+            Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+            Text_DrawGlyph(c, arg1 + x, arg2 + y, 3);
             x += GLYPH_W;
             break;
         }

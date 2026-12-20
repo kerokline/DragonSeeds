@@ -27,7 +27,7 @@ extern s16 D_800972FC;
 extern u8 D_8008A7D8[][20];
 extern u8 D_80100CDD;
 extern s32 D_8010D140;
-extern void *D_8010DAF0;
+extern void *gDlgText;
 extern u8 D_80102B6C[];
 extern s32 D_8005ACA8;
 
@@ -62,7 +62,7 @@ void func_800D5E0C(void) {
         D_8010DB48.unk6 = -0x58;
         func_80035610(&D_8010DB48, D_8008A7D8[D_800972FC], 0);
         if (D_80100CDD != 0 &&
-            (D_8010D140 != 0 || D_8010DAF0 != D_80102B6C) &&
+            (D_8010D140 != 0 || gDlgText != D_80102B6C) &&
             D_8010DAA4 == 2 && D_8010DAAC == 2) {
             D_8010DAE0.unk0 = 0x40000000;
             D_8010DAE0.unk4 = -0x5E;

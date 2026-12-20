@@ -17,7 +17,7 @@ typedef struct {
 } Unk84350;
 
 /* Functions in the US exe that are not named yet. */
-s32 func_800149F4(s32 arg0);
+s32 Rng_Range(s32 arg0);
 void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80019130(s32 arg0);
 void func_8001ACC4(s32 arg0);
@@ -122,16 +122,16 @@ void func_800C6540(void) {
     }
     if (D_80084588 == 0) {
         D_8010D380 = 0;
-        D_8010D378[0] = func_800149F4(10);
-        D_8010D378[1] = func_800149F4(10);
+        D_8010D378[0] = Rng_Range(10);
+        D_8010D378[1] = Rng_Range(10);
         while (D_8010D378[0] == D_8010D378[1]) {
-            D_8010D378[1] = func_800149F4(10);
+            D_8010D378[1] = Rng_Range(10);
         }
         func_8001AD7C(D_8010D378[0] + 6, 0x280, 0, 0x2C0, 0x1F9);
         func_8001AD7C(D_8010D378[1] + 6, 0x280, 0x68, 0x2C0, 0x1FA);
     } else {
-        D_800F874D = func_800149F4(2);
-        n = func_800149F4(9);
+        D_800F874D = Rng_Range(2);
+        n = Rng_Range(9);
         D_8010D323 = (n + 0x29 - D_800F874D * 11) * 2;
         func_8001AD7C((s16)n + (0x60 - D_800F874D * 50), 0x280, 0, 0x2C0, 0x1F9);
         D_8010D34C = 2;
