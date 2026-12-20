@@ -94,3 +94,58 @@ addresses are JP unless the text says US.
   not from a register made by loop optimization.
 - `loop.c`, `strength_reduce`: a giv is ignored when lifetime, threshold
   and benefit are small against the insn count of the loop.
+
+## Second run
+
+### WeaponStorage_Run, JP `0x800A1CC8`: ported
+
+- `twins.py --c` gave `0x800A1CC8` (0.942). The US source gave 271 there.
+- Save struct: JP fields before `unk239` are 0x10 shorter, and `unk324`
+  is 0x10 shorter too. Two `#ifdef`s in the struct fix 20 rows.
+- JP has no confirm dialog for the swap and no "cannot swap" dialog.
+  The switch has four cases (0, 1, 2 and sell as 3), so cc1 uses a chain
+  of compares, not a jump table. The JP object has no `.rodata` at all:
+  the file name string stays in `sm_rodata_43C`. A `.rodata` split there
+  breaks the link (undefined string symbol).
+- Names are 8 glyphs, 12 pixels apart. The stats panel has other loop
+  counts, x positions and label rows (rows of 25 `s16`, not 45). One
+  label glyph is a load (`D_800E0352_jp`), not the constant 0x54.
+- The empty `do { } while (0);` after `func_80035360` is needed on JP
+  too. Without it: 3.
+- Last 16 rows: the refusal store used a fresh `%hi`/`%lo` where retail
+  stores through the switch's address register `s2`. Then jump2 joined
+  our refusal with the swap's last store, and one instruction was gone.
+- Prediction from `cse_end_of_basic_block` (cse.c): a block is on a cse
+  path from the switch only through a fall-through, or a label with one
+  use after a barrier. One shared refusal has three jumps into it, so
+  cse starts it fresh. A refusal copy for each failed test is a
+  fall-through of its test, so each copy knows the switch register.
+  After reload the four copies are the same, and cross-jumping makes one
+  of them. Result: 16 to 0.
+
+### Records_Run, JP `0x800A4CF4`: still 1
+
+Bounded try on the giv start. Counts of the forms:
+
+- A pointer local for the row (`base = (u8 *)&gSave + j * 5;` before
+  the inner loop, then `->unkFD4[n]`, `base[n + 0xD64]`,
+  `(base + 0xD64)[n]`, or the field address in `base`): 25 to 30. The
+  0xD64 goes into the load offset, and the new local moves registers.
+- `base += 5` as the outer step: 26.
+- An assignment inside the test that holds `&gSave + j * 5`
+  (`v = ...`, `t = ...`): 13 to 17. The giv is then only `j * 5`, and
+  `gSave` is added in the loop.
+- Two nested assignments (`(t = (v = ...) + 0xD64) + n`): 15. The
+  retail add of 0xD64 is there, but the giv is wrong as above.
+- The best form stays the first-run form (1).
+- The rule: the outer giv must be `gSave + 5 * j` with no user variable
+  in it. The 0xD64 must come from an insn that loop.c makes in the inner
+  loop (a moved invariant), so that the outer loop cannot fold it into
+  the giv. Every C form that I found either folds the 0xD64 at expand
+  time or puts a user variable in the chain.
+
+### Tournament_DrawPanel: not changed
+
+- No new try. The zero store must get a priority equal to or higher than
+  the load of `D_8010D230[8]`. In our sched1 nothing after the store
+  depends on it except the call.
