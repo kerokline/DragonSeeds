@@ -231,7 +231,8 @@ names, and all the other forms have the first name.
 A step also adds to Wisdom. Columns 7 and 8 of the starting values are
 the Wisdom gains of the first two steps.
 
-When a dragon at stage 5 gets one more step, the game removes it. The
+When a dragon at stage 5 gets one more step, the game removes it from
+your dragons and shows a scene of the forest keeper. The
 second special form does not get more steps.
 
 ## Compared with community research
