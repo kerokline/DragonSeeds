@@ -426,12 +426,12 @@ Common to all five:
 
 - 1369 instructions. Frame `0x88`. Saves `$ra`, `$fp`, `$s0`-`$s7`. One
   stack local at `sp + 0x58` is the loop counter in all loops (it is not
-  kept in a register). Expect an `s32 i` that the compiler spills, or a
-  `volatile`-like form.
+  kept in a register). It is the `s32 i` whose address the function
+  passes to `func_8001B324(&i, buf)` (matched in round 8).
 - Jump table `0x8009D8C0` (5 cases) on `gTownMapStep`. Cases 1 and 4 share
-  one label (`0x800A09AC`), and cases 0 and 3 fall into it. Write it as
-  `case 0: ...; state++; case 1: case 4: if (D_8008A756 == 0) state++;
-  break;` and check the order.
+  one label (`0x800A09AC`), and cases 0 and 3 fall into it. The matched
+  C has the plain form: state 0 falls into state 1, state 3 falls into
+  state 4, and cross-jumping shares the wait block.
 - The panel word `D_8010D228` has a nested `switch` (values 0, 1, 2).
 - Callees: `func_80018BBC`, `func_800189FC`, `func_800187F4`,
   `func_8001AF50`, `func_8001AE4C`, `func_800168F4`, `func_8001ACC4`,
@@ -515,3 +515,30 @@ Common to all five:
   `func_8001B324`, `func_800BF5CC`.
 - Start from: `Rest_Run` for the year and month code, and `Home_Run` for
   the layout.
+
+## Corrections and additions of round 8 (US)
+
+`TownMap_Run`, `Records_Run` and `WeaponStorage_Run` matched in round 8
+(`src/job/sm/800A0040.c`, `800A6804.c`, `800A32D4.c`). The lanes found
+these facts.
+
+- The detail panel of the reflector scene is not the weapon body with
+  changed constants. It has three rows of its own: record `unk4` at y
+  `0xB0` (the difference has 2 digits, label row 3), record `unk2` at y
+  `0xC0` (label row 4), and `unk6`/`unk8` at y `0xD0` as in the weapon
+  scene. Three loops and one glyph of the weapon scene are not in it.
+- The label table at `0x800E47B8` is rows of 9 `s16`. The weapon scene
+  uses rows 0 and 5. The reflector scene uses rows 3, 4 and 5.
+- One more difference between the two scenes: one panel call has y
+  `0x80` in the reflector scene and `0x60` in the weapon scene.
+- The file name string of the reflector scene is `D_8009D950`. The
+  weapon scene has `D_8009D928`.
+- In `TownMap_Run`, the panel draw after the `switch` is a second
+  `switch` on `D_8010D228` (0, then 1 and 2 together). The
+  light-of-the-day block stores 2 to `i` and then indexes
+  `D_800931F8[i]`.
+- `D_8005AC80` and `D_8008A7B0` are records of 20 bytes for each draw
+  buffer. Word 1 is the pointer to the ordering table. `D_8010D0C0` and
+  `D_8010D0E0` are draw primitives of 12 bytes, two for each buffer.
+  `D_8010D190` is an `s32[2]`, the offset of the label. These have no
+  name yet.
