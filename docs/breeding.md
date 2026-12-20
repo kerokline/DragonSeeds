@@ -68,7 +68,7 @@ of the record.
 | Offset | Size | Value | Meaning |
 |---|---|---|---|
 | `0x01` | 1 | from the species (`Breed_NameDragon`) | not known |
-| `0x02` | 1 | `gBreedNameSum / 2` or `/ 3`, by species | The index of the TYPE label on the status panel. So the name selects the type |
+| `0x02` | 1 | from `gBreedNameSum`, by species (see "The type") | The index of the TYPE label on the status panel: 0 Fire, 1 Aqua, 2 Storm. So the name selects the type |
 | `0x04` | 20 | the name | |
 | `0x36`, `0x38` | 2, 2 | whole part of `v[0]`, and its fraction times 100 | **inferred**: weight. It is the only main value left, WEIGHT is the only label left, and the panel shows it with one decimal |
 | `0x3A`, `0x3C` | 2, 2 | the same for `v[1]` | HP |
@@ -78,7 +78,7 @@ of the record.
 | `0x4A`-`0x5C` | 2 each | five pairs: `g[i] / 100`, then `g[i]`, less 100 when it is 100 or more. The order is `g[0]`, `g[1]`, `g[3]`, `g[2]`, `g[4]` | The growth rate of each of the five values above, in the same order: `0x4A` for `0x36`, `0x4E` for HP, `0x52` for SPEED, `0x56` for MUSCLE, `0x5A` for SPECIAL. A rate of 1.00 is stored as 1 and 0 (see "Growth rates") |
 | `0x5F` | 1 | `v[3]` | WISDOM |
 | `0x60` | 1 | `v[6]` | ATTACKS: the count of special attacks |
-| `0x66` | 1 | 0 or 1 when a boost is value 3 or 6, and 2 when not | not known |
+| `0x66` | 1 | 0 when a boost is value 3 (Muscle), 1 when a boost is value 6 (Special), and 2 when not | not known. **guess**: the form of the species. The species name table has three names for each species |
 | `0x67` | 1 | 1 for some phrase numbers from `0x20` to `0x2B` (a jump table), 0 for all others | not known |
 | `0x68` | 1 | 0 | not known |
 | `0x69`, `0x6A` | 1, 1 | `v[7]`, `v[8]` | not known |
@@ -88,6 +88,34 @@ the status panel `0x800A1E58` draws each of these labels beside the
 record field at that offset. HP is measured from `JunkShop_UseItem`:
 the item that shows the HP line of the table `0x8010036C` changes the
 field at `0x3A`.
+
+## The type
+
+`Nursery_MakeDragon` has a jump table on the species (`0x8009FC1C`, 8
+cases, code at `0x800D2430`-`0x800D2714`). `n` is `gBreedNameSum`, from 0
+to 5. The species order is the order of the species name table.
+
+| Species | Rule | Types |
+|---|---|---|
+| 0 Saurian, 1 Winged | `n / 2` | Fire, Aqua, Storm |
+| 2 Beetle, 7 Evil | `(n / 3) * 2` | Fire, Storm |
+| 3 Wasp | `n / 3 + 1` | Aqua, Storm |
+| 4 Crustacean | 1 | Aqua |
+| 5 Natura | 2 | Storm |
+| 6 Spirit | `n / 3` | Fire, Aqua |
+
+## The small tables
+
+- `gBreedSpeciesStats`: the Saurian row is all 0. Wisdom and the count of
+  special attacks are 0 in all rows. Columns 7 and 8 are from -2 to 2.
+- `0x8009FBC0` (species rates, in the order weight, HP, Muscle, Speed,
+  Special): each species replaces one or two rates. Winged and Wasp
+  replace the weight rate with 0.85, and Natura with 1.40. The other five
+  species keep the weight rate of the phrase.
+- `0x8009ED48` (phrase rates): the weight rate is from 0.70 to 2.00.
+- `0x8009FBE8` (name categories): category 1 makes all five rates 0.10.
+  Category 2 adds 0.20 to all five. Categories 3 to 8 add or subtract
+  0.20 on one or two rates.
 
 ## Growth rates
 
@@ -125,13 +153,43 @@ Other facts from `JunkShop_UseItem` (matched C):
   rates. A name from the other seven lists changes them by a fixed row.
 - The two boosts give 1.2 times in place of 1.1 times on two values.
 
+## Compared with the fan research
+
+Status: **measured** 2026-12-20. The sources are the GameFAQs breeding
+thread and the spreadsheet "Dragonseeds Phrase Stats" by Kieroni, which
+are linked from the wiki page "Community research". The fan numbers come
+from play.
+
+| Fan finding | Result |
+|---|---|
+| A list of base values for each of the 256 phrases (Saurian) | 251 of 256 rows are the same as `gBreedPhraseStats`, when fan row `f` is table row `f - 2`. Two rows differ by 1 in one value (fan rows 82 and 114, counted from 0). Three rows in fan rows 140 to 143 are not the table rows: one row is in the list two times there |
+| The game selects one of five sets, "five down" from the phrase in the list | The same thing: table rows `phrase - 2` to `phrase + 2`. The fan list starts 2 rows early, so the five rows start at the phrase. The chances are not equal: 40% for the middle row and 15% for each other row |
+| The species differences (weight, HP, Muscle, Speed, Special) | All 8 species are the same as `gBreedSpeciesStats`. The table also has two more columns that the panel does not show |
+| Wisdom and the attack count do not change with the species | Confirmed |
+| The types that each species can have | All 8 species are the same as the jump table |
+| The name selects the type, and the phrase does not | Confirmed. The rule is the sum of the first 6 glyph codes, modulo 6. It gives the type that the fan tests report for each name that they give |
+| The form of a dragon looks random | Not confirmed. Record offset `0x66` is a lead |
+| The phrase and the species change the growth rates | Confirmed: `0x8009ED48` and `0x8009FBC0` |
+| Weight has a digit that the game does not show | Confirmed for the record: it keeps hundredths, and the panel shows tenths. The phrase table has tenths only. The second decimal comes from the multiplication by 1.1 or 1.2 |
+| To select weight in the Nursery raises the weight, not its rate | Confirmed |
+| The weight growth is fixed for each species (0.30, 0.25, 0.90) | Not confirmed. The stored weight rate comes from the phrase for five species. The fan numbers are gains for each step of time, and `Dragon_ApplyGrowth` makes those. It is not read in full |
+| Names can change what a dragon becomes when it grows | Partly: a name from a word list changes the growth rates. No other effect of the name is found yet |
+
+Not checked: the effect of sleep on weight, the trade trick, the calendar
+notes, the item count that goes around at 256, and the list of 16
+champions.
+
+The fan row numbers were compared by a hash of each row, in the browser
+and on the table, so no fan data and no game data was copied.
+
 ## Not done
 
 - Weight is inferred. Read the code that draws the WEIGHT label to
   measure it.
 - `Dragon_ApplyGrowth` and `Training_Run` are not matched. Read them in
   full to get the factors and the limits of the growth.
-- The jump tables at `0x8009FC1C` (type by species) and `0x8009FC3C`
-  (offset `0x67`) are not read case by case.
+- The jump table at `0x8009FC3C` (offset `0x67`) is not read case by
+  case.
+- Check the guess for offset `0x66`: find the code that reads it.
 - `Nursery_MakeDragon` is not matched. This doc is from its disassembly.
 - JP is not checked. JP names are 6 glyphs, so the name sum can differ.
