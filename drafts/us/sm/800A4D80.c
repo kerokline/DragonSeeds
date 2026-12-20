@@ -1,4 +1,4 @@
-// 7 differences, first: the tail keeps the full address of D_8010D230 in s1 across func_80035360 (same as 0x800A32D4); then the 0xB0-row difference m is in s0, retail s2
+// 4 differences, first: the 0xB0-row difference m is in s0, retail s2 (aligned 1074, 1075, 1077, 1083); see drafts/notes/r8-storage.md
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
@@ -373,6 +373,9 @@ void ReflectorStorage_Run(void) {
         D_800931F8[i].unkD = k;
         D_800931F8[i].unkE = k;
         func_80035360(&D_800931F8[1], D_8005AC58[D_800972FC], 4);
+        /* REFACTOR(weight): an empty loop; see src/job/sm/800A32D4.c. */
+        do {
+        } while (0);
         if (D_8010D1F8[3] != 5) {
             lim = 78;
             if (gSave.unk395 < 78) {
