@@ -8,6 +8,7 @@
 | [`discs.md`](discs.md) | The retail discs: hashes, layout, US/JP differences. |
 | [`exe-files.md`](exe-files.md) | The source-file edges in the US exe, and how they were found. |
 | [`overlays.md`](overlays.md) | The seven `JOB/*.X` code overlays: load base, loader, layout. |
+| [`text.md`](text.md) | The glyph-code text tables, the US code map, and the functions that use each table. |
 | [`toolchain.md`](toolchain.md) | The compiler, flags and SDK that built the game, and how that was measured. |
 | [`matching.md`](matching.md) | How to match a function, our lessons and traps, and where Frost's BoF3 lessons apply. |
 | [`refactor-targets.md`](refactor-targets.md) | Places where the matching C has a form that only steers the compiler. Each one is a place to look again. |
