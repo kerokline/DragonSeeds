@@ -432,7 +432,9 @@ town reads them.
   tested in the game: the lower ranks of a division are not required.
 - A better rank is kept. A win at a lower rank does not lower the record.
 - The prize rises with the rank and the division. It goes from 60 (Baby E)
-  to 5000 (WDC A). A loss still pays: one fifth after the first match, one
+  to 5000 (WDC A). The 20 values of `gTournamentPrizes` were read from the
+  US data on 2026-12-20, and the wiki page of the tournament lists them
+  as facts. A loss still pays: one fifth after the first match, one
   quarter after the second, and one half after the final. In the WDC a
   loss pays one quarter. The champion match of the second event pays
   nothing for a loss.
