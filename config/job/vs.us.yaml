@@ -144,7 +144,7 @@ segments:
       - [0x26DF0, c, 800C4508]
       - [0x26E68, c, 800C4580]
       - [0x26EF8, c, 800C4610]
-      - [0x26F68, asm, vs_text_26F68]
+      - [0x26F68, c, 800C4680]
       - [0x26FDC, c, 800C46F4]
       - [0x27034, data, vs_data]
   - [0x5E31C]
