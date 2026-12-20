@@ -171,7 +171,9 @@ the table `0x800DFA00`, which has three names for each species. A table
 of 3 rows of 6 bytes (`0x800E46DC`) gives a class from `path % 3` (the
 value `c`) and the stage. Class 5 draws the second name and class 6 the
 third. Classes 5 and 6 are only at stages 4 and 5, in the rows of `c` 1
-and 2. `Dragon_ApplyGrowth` does nothing to a record of class 6.
+and 2. `Dragon_ApplyGrowth` makes no time step and no growth for a
+record of class 6. It sets only the two derived values (see "What
+Dragon_ApplyGrowth does").
 
 Other facts from the stage steps (read from the disassembly):
 
@@ -181,6 +183,9 @@ Other facts from the stage steps (read from the disassembly):
   steps write the others: the step of stage 1 writes 2 to the last four,
   the step of stage 2 writes 8 to 12, the step of stage 3 writes 4 to 6
   when `c` is 0 or 1, and the step of stage 4 writes 3.
+- The same bytes are the length of each stage in days (see "What
+  Dragon_ApplyGrowth does"). So a stage that lasts longer also gives more
+  WISDOM.
 - The 8 to 12 of stage 2 comes from `record 0x2E * 100 / record 0x2C`:
   8 below 50, 9 below 75, 10 below 90, 11 below 95, and 12 from 95.
   **inferred**: `0x2C` is the count of fights and `0x2E` the count of
@@ -210,10 +215,105 @@ by the rate. The active dragon is slot 0 of the records (`0x80084670`).
 |---|---|---|
 | `JunkShop_UseItem`, `Item_RaiseStat` | `0x800C7BFC`, `0x800C8AEC` | An item adds `value * 0.04 * rate` to SPECIAL, MUSCLE, HP or SPEED. The matched C shows this |
 | `Training_Run` | `0x800BB8B4` in `0x800B8EF0` | Multiplies the three training results by the rates of MUSCLE, SPEED and SPECIAL. Read from the disassembly |
-| `Dragon_ApplyGrowth` | `0x800BEC60`-`0x800BF000` in `0x800BE048` | For each dragon slot, multiplies a factor by each of the five rates and changes the five values. The `_Leave` steps of the shops and the Clone Lab call it. Read from the disassembly, and only in part |
+| `Dragon_ApplyGrowth` | `0x800BE048` | For slot `arg2` and slot 17, multiplies a gain by each rate and adds the result to the value. The matched C shows this (see the next section) |
 
 So the phrase, the species and the name category set how fast a dragon
 grows, and not only where it starts.
+
+## What Dragon_ApplyGrowth does
+
+Status: **measured** 2026-12-20 on the US disc, from the matched C
+(`src/job/sm/800BE048.c`). The function does integer arithmetic only. It
+calls no soft-float helper.
+
+`Dragon_ApplyGrowth(mode, save, slot, steps, g1, g2, g3)`:
+
+| Argument | Meaning | Values that the callers give |
+|---|---|---|
+| `arg0` (mode) | 0: time passes. 1: time passes and the training gains apply | 0 or 1 |
+| `arg1` | The save block index. The block is `0x1000` bytes (`D_80084350[arg1]`) | 0 in each caller that was read |
+| `arg2` | The first record slot. The second pass always uses slot 17 | 0 in each caller that was read |
+| `arg3` (steps) | The count of 3-hour steps | 1, 2, or the steps to 06:00 of the next day (`Rest_Run`) |
+| `arg4`-`arg6` | The gains for SPEED, MUSCLE and SPECIAL | 0, or three words from `D_8008A998 + 0x28`-`0x30` (`Training_Run`, `0x800BB6F0`) |
+
+The callers were read from the disassembly: `0x800AB91C`, `0x800B972C`,
+`0x800B9DA4` and `0x800BB760` in `0x800B8EF0`, `0x800D8704` and
+`0x800DCA74`, and the matched C of `Rest_Run` and three `_Leave` steps.
+Only `0x800BB760` and the two at `0x800D8704` and `0x800DCA74` give mode
+1. The two give zero gains, after they add to MUSCLE or SPECIAL of slot 0.
+`Rest_Run` gives 10, 10 and 10 with mode 0, so those gains have no effect.
+
+### The calendar
+
+For each step, the function adds 3 to the hour (save offset `0x234`). At
+24, the hour becomes 6 and the day (`0x230`) goes up by 1. The two bytes
+`D_8008A766[0]` and `[1]` also go up by 1. Their use is not known. When
+the day is more than the length of the month, the day becomes 1 and the
+month (`0x22C`) goes up by 1. After month 12 comes month 1 of the next
+year (`0x228`). After year 9999 comes year 0.
+
+The month lengths are 12 halfwords at `0x800E486C`. Their sum is 365, and
+the second is 28. So the year has no leap day.
+
+### Each record
+
+The function does the steps below for slot `arg2`, and then for slot 17.
+It does them only when record offset `0x00` is 1 and the class from
+`0x800E46DC` is not 6 (see "The form").
+
+1. It adds `steps` to record offset `0x26`. At 6 or more, it subtracts 6
+   one time and adds 1 to the age (`0x24`), 999 at most. So a call adds 1
+   day at most, and a remainder of 6 or more stays for the next call.
+2. On that day step, when `0x03` is 0, it makes a stage step (see "The
+   form").
+3. It sets `0x03` to 0 when the age is the sum of the first 1, 2, 3, 4 or
+   5 bytes at `0x69`. So these bytes are the length of each stage in days.
+   The next day step then makes the next stage step. The same bytes go to
+   WISDOM.
+4. At the sums of 4 and 5 bytes, when the class from `0x800E46F0` is 4,
+   it also clears the record (`0x00` = 0). For a slot that is not 17 it
+   sets `D_8009386C`, as the stage step of stage 5 does.
+5. On a day step, when the class from `0x800E46F0` is 4, MUSCLE, HP and
+   SPECIAL each lose 10%: `v = v - v / 10`, in hundredths. **inferred**:
+   this is the decline of an old dragon.
+
+### Growth
+
+A value and its rate are each read as `whole * 100 + fraction`, so both
+are in hundredths. A rate of 1.00 is 100. Each division drops the
+remainder.
+
+| Value | When | Gain, in hundredths | Limit |
+|---|---|---|---|
+| `0x36` (weight, **inferred**) | Mode 0 and a slot that is not 17, or slot 17 at stage 1 or more | `rate * steps * 3 / 10` | 99.90 (from 99.90 and more) |
+| HP (`0x3A`) | The same | `rate * steps * 3` | 999.90 (above 999.89) |
+| SPEED (`0x3E`) | Mode 1 and a slot that is not 17 | `rate * arg4 * 15 / 10` | 999.90 |
+| MUSCLE (`0x42`) | The same | `rate * arg5` | 999.90 |
+| SPECIAL (`0x46`) | The same | `rate * arg6` | 999.90 |
+
+So with a rate of 1.00, a 3-hour step adds 0.30 to the weight and 3.00 to
+HP. With a rate of 0.85, the weight gain is 0.25 (the remainder is
+dropped). A training gain of `n` adds `1.5 * n * rate` to SPEED, and
+`n * rate` to MUSCLE or SPECIAL.
+
+### The two derived values
+
+At the end of each pass, for both slots and with no test of `0x00`, the
+function sets two halfwords:
+
+- `0x64` = `(MUSCLE + 3 * T1[a].f2 * 100) / 2000`, with MUSCLE in
+  hundredths, and 999 at most. `a` is
+  record `0x6F`, 100 at most, and `T1` is the table of 12-byte rows at
+  `0x800DEC90` (101 rows). When `0x6F` is less than 100 and the type
+  (`0x02`) is the same as `T1[a].fA`, the value goes up by 10%, 999 at
+  most, and a debug print follows.
+- `0x62` = `SPEED * 25 / ((weight + T1[a].w + T2[b].w) * 10)`, from 0 to
+  99. `b` is record `0x75`, 78 at most. `T2` is the table of 12-byte rows
+  at `0x800DF14C`. `.w` is the pair at row offsets 6 and 8, in hundredths.
+
+**guess**: `0x6F` and `0x75` select two items that the dragon has, and
+`.w` is their weight. Then `0x64` is a power from MUSCLE, and `0x62` is a
+speed rating that a heavy load lowers.
 
 Other facts from `JunkShop_UseItem` (matched C):
 
@@ -258,7 +358,7 @@ from play.
 | The phrase and the species change the growth rates | Confirmed: `0x8009ED48` and `0x8009FBC0` |
 | Weight has a digit that the game does not show | Confirmed for the record: it keeps hundredths, and the panel shows tenths. The phrase table has tenths only. The second decimal comes from the multiplication by 1.1 or 1.2 |
 | To select weight in the Nursery raises the weight, not its rate | Confirmed |
-| The weight growth is fixed for each species (0.30, 0.25, 0.90) | Not confirmed. The stored weight rate comes from the phrase for five species. The fan numbers are gains for each step of time, and `Dragon_ApplyGrowth` makes those. It is not read in full |
+| The weight growth is fixed for each species (0.30, 0.25, 0.90) | Partly. A 3-hour step adds `0.3 * rate` to the weight (see "Growth"). A rate of 1.00 gives 0.30, and 0.85 (Winged, Wasp) gives 0.25. Natura (1.40) gives 0.42, not 0.90. The stored weight rate comes from the phrase for five species, so it is not fixed for each species |
 | Names can change what a dragon becomes when it grows | Partly: a name from a word list changes the growth rates. No other effect of the name is found yet |
 
 Not checked: the effect of sleep on weight, the trade trick, the calendar
@@ -272,11 +372,14 @@ and on the table, so no fan data and no game data was copied.
 
 - Weight is inferred. Read the code that draws the WEIGHT label to
   measure it.
-- `Dragon_ApplyGrowth` and `Training_Run` are not matched. Read them in
-  full to get the factors and the limits of the growth.
+- `Training_Run` is not matched. Read it to find how it makes the three
+  gains that it gives to `Dragon_ApplyGrowth`.
+- The two tables of 12-byte rows at `0x800DEC90` and `0x800DF14C`, and
+  record offsets `0x62`, `0x64`, `0x6F` and `0x75`, are not identified.
+- The classes of `0x800E46F0` (class 4: decline and clearing) are not
+  read row by row.
 - The jump table at `0x8009FC3C` (offset `0x67`) is not read case by
   case.
-- `Dragon_ApplyGrowth` is read to `0x800BE7E0` only. The code after it, and the code that clears record offset `0x03`, are not read.
 - The meaning of record offsets `0x2C`, `0x2E` and `0x30` is inferred or not known.
 - `JOB/VS.X` and the other overlays are not checked for a second table of forms.
 - `Nursery_MakeDragon` is not matched. This doc is from its disassembly.
