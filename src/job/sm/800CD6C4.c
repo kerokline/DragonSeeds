@@ -39,7 +39,7 @@ extern u8 D_80100BD1;
 extern s32 D_80100BD4;
 extern u8 D_80100BD8;
 extern u8 gBreedPhraseCursor;
-extern s32 D_80100BE0;
+extern s32 gBreedSpecies;
 extern s16 gBreedPhrase;
 extern s16 D_80100BE8;
 extern u8 gDlgLineDone;
@@ -187,7 +187,7 @@ void Breed_PhraseSelect(void) {
             }
             if ((D_80100BE8 >> 10) & 1) {
                 /* Retail keeps this loop, but nothing reads its result. */
-                t = D_80100BE0 & 7;
+                t = gBreedSpecies & 7;
                 while (t >= 2) {
                     t -= 2;
                 }

@@ -14,7 +14,7 @@ typedef struct {
 } Unk9;
 
 extern s16 gBreedPhrase;
-extern Unk9 D_8009E400[];
+extern Unk9 gBreedPhraseStats[];
 extern s16 D_800972FC;
 extern u8 D_8008A7B0[][20];
 
@@ -22,7 +22,7 @@ extern u8 D_8008A7B0[][20];
 void func_800D6EE4(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4) {
     Unk24 sp;
 
-    func_800D6BA4(D_8009E400[gBreedPhrase].unk6, arg0, arg1, arg4);
+    func_800D6BA4(gBreedPhraseStats[gBreedPhrase].unk6, arg0, arg1, arg4);
     func_800D6FCC(&sp, 0, 0x1C, 0xE0, 0xE0, 0x380, 0x1E4);
     sp.unkA = sp.unk8 = 0x10;
     sp.unk4 = arg2;

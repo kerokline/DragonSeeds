@@ -114,12 +114,25 @@ Other names of this pass:
 `Breed_Combine` shows that the phrase a player picks is not always the
 phrase that makes the dragon.
 
+## JOB/SM.X: breeding data
+
+The evidence for these names is in [`breeding.md`](breeding.md).
+
+| Name | US address |
+|---|---|
+| `gBreedPhraseStats` | `0x8009E400` |
+| `gBreedSpeciesStats` | `0x8009ED00` |
+| `gBreedSpecies` | `0x80100BE0` |
+| `gBreedNameSum` | `0x80100BE4` |
+| `gBreedNameCategory` | `0x80100CDC` |
+| `gNurseryBoosts` | `0x8010DAA2` |
+| `Breed_DrawStats` | `0x800D3F18` |
+| `Nursery_MakeDragon` | `0x800D1F18` (not matched) |
+
 ## Seen but not named yet
 
 - `0x80084350` + `0xBC6` is the dragon name in the save record
   (`Breed_NameDragon` writes it).
-- `0x80100BE4` gets the sum of the name's codes modulo 6. What reads it is
-  not known.
 - `0x8008A774` is probably a frame counter (the next icon and the random
   numbers use it).
 - `0x8009FB58` is the table of the eight word lists of the name check.

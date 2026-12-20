@@ -10,7 +10,7 @@ void func_800BCD6C(void);
 u8 NameEntry_Update(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_800BF980(void);
 u8 Menu_DrawChoices(s32 arg0, s32 arg1, s32 arg2);
-void func_800D3F18(void);
+void Breed_DrawStats(void);
 void func_800D49EC(s32 arg0);
 void Dlg_DrawNextIcon(void);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
@@ -68,9 +68,9 @@ extern u8 D_80100BD1;
 extern s32 D_80100BD4;
 extern u8 D_80100BD8;
 extern s16 D_80100BDC;
-extern s32 D_80100BE0;
-extern s8 D_80100BE4;
-extern s8 D_80100CDC;
+extern s32 gBreedSpecies;
+extern s8 gBreedNameSum;
+extern s8 gBreedNameCategory;
 extern u8 gDlgLineDone;
 extern u8 D_80104050[];
 extern Unk32 D_80106378;
@@ -133,8 +133,8 @@ void Breed_NameDragon(void) {
         D_8010D3CC = 0;
         func_800BCD6C();
         D_8010D398 = 0;
-        D_80100CDC = 0;
-        D_80084F13 = off.v[D_80100BE0 & 7] + (D_80100BE0 & 7);
+        gBreedNameCategory = 0;
+        D_80084F13 = off.v[gBreedSpecies & 7] + (gBreedSpecies & 7);
         func_800D6FCC(&D_8010D3A8, 0, 0x19, 0, 0xC8, 0x3A0, 0x1E2);
         D_8010D3A8.unk8 = 0x70;
         D_8010D3A8.unkA = 0x20;
@@ -173,7 +173,7 @@ void Breed_NameDragon(void) {
         D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
             func_800D701C(0, 1, D_80100BD0, 0);
     }
-    func_800D3F18();
+    Breed_DrawStats();
     if (D_8010D398 != 0) {
 #ifdef VERSION_JP
         for (i = 0; i < 5; i++) {
@@ -227,7 +227,7 @@ void Breed_NameDragon(void) {
     } else {
         NameEntry_Update(0, D_80100BDC - 0xA0, 0x18, D_8010D3A8.unk4 + 0xAE, 0x88);
         if (D_8010D398 != 0 && D_8010D3CC == 1) {
-            D_80100CDC = 0;
+            gBreedNameCategory = 0;
             for (j = 0; j < 8; j++) {
                 for (i = 0; tbl.v[j][i][0] != 0; i++) {
                     if (gNameEntryText[0] != tbl.v[j][i][0]) {
@@ -273,7 +273,7 @@ void Breed_NameDragon(void) {
                         break;
                     }
                     D_8010D3CC = 2;
-                    D_80100CDC = j + 1;
+                    gBreedNameCategory = j + 1;
                     goto found;
                 next:;
                 }
@@ -321,7 +321,7 @@ void Breed_NameDragon(void) {
                         D_80084350.unkBC6[i] = gNameEntryText[i];
                         n += gNameEntryText[i];
                     }
-                    D_80100BE4 = n % 6;
+                    gBreedNameSum = n % 6;
                 } else {
                     func_800BCD6C();
                     D_8010D398 = 0;
@@ -375,7 +375,7 @@ void Breed_NameDragon(void) {
                     D_80084350.unkBC6[i] = gNameEntryText[i];
                     n += gNameEntryText[i];
                 }
-                D_80100BE4 = n % 6;
+                gBreedNameSum = n % 6;
             } else {
                 func_800BCD6C();
                 D_8010D398 = 0;

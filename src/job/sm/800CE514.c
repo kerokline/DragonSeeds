@@ -7,7 +7,7 @@ void func_8001A760(s32 arg0);
 
 void func_800BF980(void);
 u8 Menu_DrawChoices(s32 arg0, s32 arg1, s32 arg2);
-void func_800D3F18(void);
+void Breed_DrawStats(void);
 void func_800D49EC(s32 arg0);
 void Dlg_DrawNextIcon(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
@@ -96,7 +96,7 @@ void Breed_PhraseConfirm(void) {
                 n = D_8010DAA0;
                 D_8010DAF8.unk4 = -n * n + n * 28 - 0x154;
             }
-            func_800D3F18();
+            Breed_DrawStats();
         }
         func_800D49EC(0);
     }
