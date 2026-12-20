@@ -104,6 +104,7 @@ only.
 | `JOB/SM.X` | `0x800CD6C4` | `0x800CAE80` | 3 | [`jp/sm/800CD6C4.c`](jp/sm/800CD6C4.c) | round 4, lane `jp-sm` |
 | `JOB/SM.X` | `0x800BCF50` | `0x800BAE08` | 2 | [`jp/sm/800BCF50.c`](jp/sm/800BCF50.c) | round 5, lane `jp` |
 | `JOB/SM.X` | `0x800B4E2C` | `0x800B2E78` | 2 | [`jp/sm/800B4E2C.c`](jp/sm/800B4E2C.c) | round 7, lane `jp` |
+| `JOB/SM.X` | `0x800A6804` | `0x800A4CF4` | 1 | [`jp/sm/800A6804.c`](jp/sm/800A6804.c) | round 8, lane `jp` |
 
 ## Notes
 
