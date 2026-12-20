@@ -63,7 +63,6 @@ lane that made the draft.
 | `JOB/SM.X` | `0x800A15A4` | 2 | [`us/sm/800A15A4.c`](us/sm/800A15A4.c) | round 5, lane `sm-a` |
 | `JOB/SM.X` | `0x800A32D4` | 180 | [`us/sm/800A32D4.c`](us/sm/800A32D4.c) | round 5, lane `sm-a` |
 | `JOB/SM.X` | `0x800A6804` | 201 | [`us/sm/800A6804.c`](us/sm/800A6804.c) | round 5, lane `sm-a` |
-| `JOB/SM.X` | `0x800B4E2C` | 12 | [`us/sm/800B4E2C.c`](us/sm/800B4E2C.c) | round 5, lane `sm-a` |
 | `JOB/SM.X` | `0x800BC434` | 159 | [`us/sm/800BC434.c`](us/sm/800BC434.c) | round 3, lane `sm-a` |
 | `JOB/SM.X` | `0x800C4228` | 79 | [`us/sm/800C4228.c`](us/sm/800C4228.c) | round 5, lane `sm-b` |
 | `JOB/SM.X` | `0x800CAC94` | 175 | [`us/sm/800CAC94.c`](us/sm/800CAC94.c) | round 5, lane `sm-b` |

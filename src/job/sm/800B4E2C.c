@@ -1,4 +1,3 @@
-/* 12 diffs: first at 0xce8, yy gets s2 (retail s1) because loop hoists arg1+24 into s1; retail hoists nothing in the digit loop. Stmt form x=n*16+0x18 fixes the x shape (45) but then loop hoists D_8005AC58 instead. */
 #include "sm.h"
 
 void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
@@ -53,7 +52,7 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
             func_8001AE4C(5, 0, 0x340, 0x100, 0, arg1 + 0x38, y + 0x18, D_800F0B54[9][0], D_800F0B54[9][1], D_800F0B54[9][2], D_800F0B54[9][3], 0x380, 0x1E5);
             func_80035610(&D_80092224, D_8005AC58[D_800972FC], 4);
         } else {
-            do {
+            {
                 s32 y;
 
                 y = arg2 + arg8 * 0x30;
@@ -61,7 +60,7 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
                 func_80035610(&D_80092224, D_8005AC58[D_800972FC], 3);
                 func_8001AE4C(5, 0, 0x340, 0x100, 0, arg1 + 8, y + 0x18, D_800F0B54[9][0], D_800F0B54[9][1], D_800F0B54[9][2], D_800F0B54[9][3], 0x380, 0x1E5);
                 func_80035610(&D_80092224, D_8005AC58[D_800972FC], 4);
-            } while (0);
+            }
         }
     }
     if (arg9 < 3) {
@@ -100,7 +99,11 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
         s32 k;
         s32 k1;
 
+        /* REFACTOR(count): k keeps D_8010D230[7] + 16 as its own add, which
+           fold() and cse otherwise join with D_8010D230[8] * 3. */
         k = 16;
+        /* REFACTOR(count): k1 keeps the + 1 on the row offset, not on the
+           byte address. */
         k1 = 1;
         func_8001AE4C(5, 0, 0x340, 0x100, 0, arg1 + 8, arg2 + arg5 * 0x30 + 4, D_800F0B54[10][0], D_800F0B54[10][1], D_800F0B54[10][2], D_800F0B54[10][3], 0x380, 0x1E5);
         func_80035610(&D_80092224, D_8005AC58[D_800972FC], 4);
@@ -121,19 +124,24 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
     if (arg3 < 3) {
         s32 y;
         s32 yy;
+        s32 x;
 
         y = arg2 + arg3 * 0x30;
         func_8001AE4C(5, 0, 0x340, 0x100, 0, arg1 + 8, y + 4, D_800F0B54[6][0], D_800F0B54[6][1], D_800F0B54[6][2], D_800F0B54[6][3], 0x380, 0x1E5);
-        yy = y + 0x18;
         func_80035610(&D_80092224, D_8005AC58[D_800972FC], 3);
         n = arg4;
         func_8001B324(&n, buf);
         for (n = 0; n < 5; n++) {
+            /* loop.c moves this set out of the loop. That move lowers its
+               threshold, so the D_8005AC58 address stays in the loop. */
+            yy = y + 0x18;
             if (n == 0 && buf[3] == 0) continue;
             if (n == 1 && buf[4] == 0 && buf[3] == 0) continue;
             if (n == 2 && buf[5] == 0 && buf[4] == 0 && buf[3] == 0) continue;
             if (n == 3 && buf[6] == 0 && buf[5] == 0 && buf[4] == 0 && buf[3] == 0) continue;
-            func_8001AE4C(5, 0, 0x340, 0x100, 0, arg1 + (n * 16 + 0x18), yy, 0x10, 0x18, D_800F0B54[7][2] + buf[n + 3] * 16, D_800F0B54[7][3], 0x380, 0x1E5);
+            /* REFACTOR(count): the assignment stops fold() from making
+               arg1 + 0x18, which loop.c then moves out of the loop. */
+            func_8001AE4C(5, 0, 0x340, 0x100, 0, arg1 + (x = n * 16 + 0x18), yy, 0x10, 0x18, D_800F0B54[7][2] + buf[n + 3] * 16, D_800F0B54[7][3], 0x380, 0x1E5);
             func_80035610(&D_80092224, D_8005AC58[D_800972FC], 3);
         }
         func_8001AE4C(5, 0, 0x340, 0x100, 0, arg1 + 0x68, arg2 + arg3 * 0x30 + 0x18, D_800F0B54[8][0], D_800F0B54[8][1], D_800F0B54[8][2], D_800F0B54[8][3], 0x380, 0x1E5);
