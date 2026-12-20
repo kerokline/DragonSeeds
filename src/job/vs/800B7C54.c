@@ -126,6 +126,13 @@ extern s32 D_800EDAD0;
 extern GsDOBJ2 D_800EEF90;
 extern s32 D_800F0518;
 
+/* JP reads the low half of the state word and has no pause test. */
+#ifdef VERSION_JP
+#define B7C54_RUNNING ((*(u16 *)&D_800F0518 & 0xF) != 7)
+#else
+#define B7C54_RUNNING ((D_800F0518 & 0xF) != 7 && D_800EDAD0 == 0)
+#endif
+
 /* US 0x800B7C54 */
 void func_800B7C54(void) {
     POLY_FT4 ft4[1];
@@ -176,7 +183,7 @@ void func_800B7C54(void) {
     func_800385E0(D_800EEF90.coord2, &m);
     func_800388A0(D_800EEF90.coord2, &m);
     func_8003682C(&m);
-    if ((D_800F0518 & 0xF) != 7 && D_800EDAD0 == 0) {
+    if (B7C54_RUNNING) {
         D_800C9330++;
     }
     r = 600;
@@ -216,7 +223,7 @@ void func_800B7C54(void) {
         if (ok) {
             func_80035440(&gt4, &D_8005AC80[D_800972FC], z);
         }
-        if ((D_800F0518 & 0xF) != 7 && D_800EDAD0 == 0) {
+        if (B7C54_RUNNING) {
             D_800C78FC[i]++;
         }
     }
