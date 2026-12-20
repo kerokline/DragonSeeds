@@ -44,11 +44,16 @@ A comment on the line above the form gives its kind. Find all of them with
 |---|---|---|---|
 | Exe | `0x80012F08` | `src/main/80012F08.c:193`, `:200` | Uses the counter `i` again for two archive header words. The longer life puts the clear-loop pointer first. |
 | `JOB/DM.X` | `0x8009E908` | `src/job/dm/8009E908.c:209`, `:390` | `p += 4; p += 4;` for `p += 8;`. It replaced a weight block. |
+| Exe | `0x800187F4` | `src/main/800187F4.c:42` | `base` is set at the top, and that value is never read. It is set again before the third load, so cse keeps it as the head of its constant. Round 7. |
+| Exe | `0x800187F4` | `src/main/800187F4.c:58` | One variable `off` for the three archive header words. It dies three times, so it gets no `a0` hint in local allocation. Round 7. |
+| `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:102`, `:105` | `k = 16` and `k1 = 1` in locals keep two adds apart that `fold()` and cse join. Round 7. |
+| `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:138` | `yy = y + 0x18;` at the top of the digit loop. `loop.c` moves it, and that lowers the threshold by 3 for the next address. Round 7. |
+| `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:145` | `arg1 + (x = n * 16 + 0x18)`. The assignment stops `fold()` from making `arg1 + 0x18`. Round 7. |
 | `JOB/SM.X` | `0x800BCA04` | `src/job/sm/800BCA04.c:16` | Copies of `arg3` and `arg1` to locals |
 | `JOB/SM.X` | `0x800BF310` | `src/job/sm/800BF310.c:83` | A copy of `arg1` to a local |
 | `JOB/SM.X` | `0x800BE048` | `src/job/sm/800BE048.c:133` | A copy of `arg1` to a local. It goes to `t2`. Round 6. |
 | `JOB/SM.X` | `0x800BE048` | `src/job/sm/800BE048.c:183` | The loop counter `k` used again for record offset `0x2C`, which is then passed in `a1`. So `k` takes `a1` before `arg1`. Round 6. |
-| `JOB/SM.X` | `0x800C1D68` | `src/job/sm/800C1D68.c:172` | Three pointers to one record |
+| `JOB/SM.X` | `0x800C1D68` | `src/job/sm/800C1D68.c:189` | Three pointers to one record |
 | `JOB/SM.X` | `0x800C490C` | `src/job/sm/800C490C.c:75` | A copy of `arg0` to a local, after `i = 0` |
 | `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:558` (JP arm `:176`) | A call passes `ok`, which is always 0 there. Retail passes the register of `ok`, not `$zero`. Round 6. |
 | `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:659` (JP arm `:265`) | The name length `len` used again as the inner glyph counter. Round 6. |
@@ -80,6 +85,7 @@ function does not. Measured in JP round 4, JP disc.
 | `JOB/SM.X` | `0x800BF310` (JP `0x800BD32C`) | `src/job/sm/800BF310.c:80` | count | A copy of `arg0` to a local puts it in `s2` |
 | `JOB/VS.X` | `0x800AC548` (JP `0x800AA3A8`) | `src/job/vs/800AC548.c:61` | count | A shifted copy of `arg0` before the loop keeps the `sll` out of the loop |
 | `JOB/SM.X` | `0x800D1F18` (JP `0x800CF88C`) | `src/job/sm/800D1F18.c:366` | volatile | A volatile read of `gBreedNameCategory` in the first category loop. Seven plain forms did not match. Round 6. |
+| `JOB/SM.X` | `0x800C1D68` (JP `0x800BF694`) | `src/job/sm/800C1D68.c:241` | count | A block local `s16 on = D_8010D29C;` stops the jump threading past the second test. A `volatile` read gave `lhu`. Round 7. |
 | Exe | `0x8001D990` (JP `0x8001BCA8`) | `src/main/8001D990.c:157` | layout | `v << 1`, not `v * 2`, keeps two shifts apart in a multiply by 72 |
 
 On JP, `JOB/VS.X` `0x800BEA9C` does not need its US weight block or its two

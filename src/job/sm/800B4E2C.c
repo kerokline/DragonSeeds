@@ -132,8 +132,9 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
         n = arg4;
         func_8001B324(&n, buf);
         for (n = 0; n < 5; n++) {
-            /* loop.c moves this set out of the loop. That move lowers its
-               threshold, so the D_8005AC58 address stays in the loop. */
+            /* REFACTOR(count): loop.c moves this set out of the loop. That
+               move lowers its threshold, so the D_8005AC58 address stays in
+               the loop. */
             yy = y + 0x18;
             if (n == 0 && buf[3] == 0) continue;
             if (n == 1 && buf[4] == 0 && buf[3] == 0) continue;
