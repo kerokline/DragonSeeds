@@ -76,6 +76,7 @@ void func_800BF9E8(void) {
         tmd = D_800C7970[i];
         tmd++;
         func_80037280(tmd);
+        /* REFACTOR(count): tmd is stepped in its own statement here and in the next two blocks. Each step is one more reference, and tmd then gets s1. */
         tmd += 2;
         func_80038E90(tmd, &D_8008BB58[i][0], 0);
         tmd = D_800C7970[i + 2];
