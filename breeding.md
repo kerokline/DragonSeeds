@@ -70,6 +70,10 @@ The game has two tables for the base values.
 - The **species table** has 8 rows. Each row has 9 numbers that can be
   negative.
 
+The Saurian row is all zeros, so a Saurian has the values of the phrase
+row. The other species add or subtract 10 to 20 points on one to four
+values. No species changes Wisdom or the count of special attacks.
+
 The game adds the species row to the phrase row:
 
 ```
@@ -109,7 +113,10 @@ has a **growth rate**. The rate says how fast that value grows later.
 
 1. A second phrase table gives five rates for the phrase number. A rate of
    100 in the table is 1.00.
-2. A species can replace a rate with its own rate.
+2. Each species replaces one or two of the rates with its own rates. For
+   example, a Winged and a Wasp always have a weight rate of 0.85, and a
+   Natura always has 1.40. The weight rate of the other species comes
+   from the phrase, from 0.70 to 2.00.
 3. The name can change the rates (see "The name").
 
 The game uses the rates in three places:
@@ -145,14 +152,24 @@ To do this by hand, give each character a number and add them:
 Add the numbers of the first 6 characters. Divide by 6 and keep the
 remainder. An empty position adds 0. Punctuation is not in this table.
 
-Then the species selects one of two rules:
+Then the species selects the type from the remainder:
 
-- For some species, the type is the remainder divided by 2, without the
-  fraction. This gives one of three types.
-- For other species, the type is the remainder divided by 3, without the
-  fraction. This gives one of two types.
+| Species | Remainder 0, 1 | Remainder 2 | Remainder 3 | Remainder 4, 5 |
+|---|---|---|---|---|
+| Saurian, Winged | Fire | Aqua | Aqua | Storm |
+| Beetle, Evil | Fire | Fire | Storm | Storm |
+| Wasp | Aqua | Aqua | Storm | Storm |
+| Spirit | Fire | Fire | Aqua | Aqua |
+| Crustacean | Aqua | Aqua | Aqua | Aqua |
+| Natura | Storm | Storm | Storm | Storm |
 
-Which species use which rule is not read from the code yet.
+Example: a Saurian with the name `Fire`. The numbers are F = 1, i = 0,
+r = 3 and e = 2. The sum is 6, and the remainder is 0. The type is Fire.
+
+Example: a Saurian with the name `Storm`. The numbers are 2, 5, 0, 3 and
+4. The sum is 14, and the remainder is 2. The type is Aqua, not Storm.
+
+The name of a Crustacean or a Natura does not change the type.
 
 Characters 7 to 10 of the name do not change the type.
 
@@ -162,23 +179,48 @@ The game has eight lists of special words. When the name is the same as a
 word in a list, the host says a special line. The list also changes the
 five growth rates:
 
-- A name from the first list **replaces** all five growth rates with the
-  rates of that list.
-- A name from one of the other seven lists **adds** a fixed number to each
-  growth rate. The number can be negative.
+- A name from the first list makes all five growth rates 0.10. This is a
+  large penalty: a usual rate is near 1.00.
+- A name from the second list adds 0.20 to all five growth rates.
+- A name from one of the other six lists adds 0.20 to one rate, or
+  subtracts 0.20 from one or two rates.
 
 This wiki does not print the lists, because they are game data.
 
 ## Compared with community research
 
 Players measured breeding from play before this project started
-([Community research](community.html)). The rules on this page come from
-the code. A comparison of the two, point by point, is not written yet.
+([Community research](community.html)). This section compares their
+results with the code. The sources are the GameFAQs breeding thread and
+the spreadsheet "Dragonseeds Phrase Stats" by Kieroni.
+
+The player research is very accurate.
+
+| Player finding | What the code shows |
+|---|---|
+| A list of the base values of all 256 phrases | 251 of the 256 rows are the same as the game's table. Two rows differ by 1 in one value. Three rows near each other are not in the correct position |
+| A phrase gives one of five rows, "five down" from its position in the list | Correct. In the game's table, the five rows are 2 before the phrase to 2 after it. The player list starts 2 rows early, so the two descriptions are the same |
+| The five rows look equally likely | Not correct. The middle row has a chance of 40%, and each of the other four has 15% |
+| The species differences for weight, HP, Muscle, Speed and Special | Correct for all 8 species |
+| The species does not change Wisdom or the count of special attacks | Correct |
+| The types that each species can have | Correct for all 8 species |
+| The name selects the type, and the phrase does not | Correct. The rule is in "The name" above. It gives the result of each name test in the player notes |
+| A guess: the type comes from the sum of the letters of the name | Almost correct. The game adds its own character codes, not ASCII codes. It uses the first 6 characters only, and the remainder of a division by 6 |
+| The phrase and the species change how fast a dragon grows | Correct. See "Step 5" |
+| Weight has a second decimal that the game does not show | Correct. The game keeps two decimals and shows one. The table has one decimal. The second decimal comes from the multiplication in the Nursery |
+| To select weight in the Nursery raises the weight, not its growth | Correct. It multiplies the weight by 1.2 in place of 1.1 |
+| Each species has a fixed weight growth | Not confirmed. Only Winged, Wasp and Natura have a fixed weight rate. The player numbers are gains for each step of time, and the code for those is not read yet |
+| The form of a dragon is random | Not confirmed. The code that selects the form is not found. One value in the new dragon depends on the Nursery selection, and it is a possible cause |
+| Some names change what a dragon becomes when it grows | Partly. A name from a word list changes the growth rates. No other effect of the name is found yet |
+
+These player notes are not checked against the code yet: the effect of
+sleep on weight, the trade trick for a new dragon, the calendar notes, the
+item count that goes back to 0 at 256, and the list of 16 champions.
 
 ## What is not known
 
 - The meaning of columns 7 and 8.
-- Which species use which rule for the type.
+- What selects the form of a dragon.
 - The growth that the game applies when you leave a place.
 - The function that writes the new dragon is not matched yet. This page
   is from its disassembly.
