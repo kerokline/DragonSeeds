@@ -634,15 +634,17 @@ seam for this file ([`refactor-targets.md`](refactor-targets.md)).
   loop and used after it. A `do`, `for` or `while` loop hoists each
   constant with a life of 1. A `goto` loop hoists none. Retail hoists
   some, so neither form matches (`JOB/SM.X` `0x800D9680`, near miss).
-- Each invariant that `loop.c` moves seems to lower the threshold for the
-  next one. So the number of movables before a value decides if it is
-  hoisted. Status: **inferred** from the `-dL` dumps of `JOB/SM.X`
-  `0x800B4E2C` (near miss).
+- Each invariant that `loop.c` moves lowers the threshold for the next
+  one. So the number of movables before a value decides if it is
+  hoisted. Round 7 measured the rule: the step is exactly 3 (see
+  "Round 7").
 - `fold()` changes `a + (b + C)` into `(a + C) + b` at expand time, and
   then `loop.c` hoists `a + C` (`JOB/SM.X` `0x800B4E2C`, near miss).
 - cse changes `(plus base word)` into `(plus word base)` when `base` has
-  a constant value. A pointer local does not stop it. This is the cause
-  of the archive-header loader blocker (exe `0x800187F4`, near miss).
+  a constant value. A pointer local does not stop it. Round 5 named this
+  as the cause of the archive-header loader blocker. That was wrong:
+  retail has the same operand order. The cause is a register hint in
+  local allocation (see "Round 7").
 - A weight block inside a real loop stops `loop.c` from seeing a simple
   loop, and the counter decrement moves. Put a weight block outside the
   loops (exe `0x8001B06C`, near miss).
@@ -775,6 +777,79 @@ show them: remove them at the next full round.
 - The lane scripts and notes are in WSL `~/ds-r6/` on the owner's
   machine: `growth`, `nursery`, `growth-jp` and `nursery-jp`.
 
+**Round 7** (2026-12-20, US, then JP). Status: **measured**. A short
+round that tested one method: give a lane one blocker and the source of
+the compiler pass, not a list of functions. The GNU GCC 2.8.1 and 2.7.2
+sources are in WSL on the owner's machine, at `~/gcc-src/`. They are GPL:
+read them and cite function names, and copy nothing. Two US lanes gave
+two matches: exe `0x800187F4` (8 before) and `JOB/SM.X` `0x800B4E2C`
+(`Tournament_DrawPanel`, 12 before). The lane notes are in
+[`drafts/notes/`](../drafts/notes/): `r7-cse.md`, `r7-loop.md` and
+`r7-jp.md`. The near-miss tables above still show the two functions.
+
+The rule of `loop.c` (`scan_loop`, `move_movables`, `force_movables`),
+checked on about 35 `-dL` dumps:
+
+- `n` is the number of real insns in the loop, counted after cse1.
+- The start threshold `T` is 29 for a loop with a call, and 58 for a
+  loop with no call. (It is 1 or 2 times 1 plus the 28 non-fixed
+  registers of this target.)
+- `move_movables` reads the movables in insn order. It moves one when
+  `T` x savings x life is `n` or more. Each move lowers `T` by 3. A
+  movable that does not move leaves `T` unchanged.
+- The life is the distance from the first reference of the register to
+  its last one, in the whole function. An address is two movables, and
+  both count. An address used next to its set has a life of 2 and a
+  savings of 2.
+- A local set at the top of the loop body, and used later in the loop,
+  has a long life. It always moves, and it lowers `T` by 3.
+- A local set after a conditional jump inside the loop does not move.
+
+The rule of the loader blocker (`local-alloc.c`: `block_alloc`,
+`combine_regs`, `local_alloc`; `cse.c`: `make_regs_eqv`):
+
+- For a sum that goes to `a0`, the word operand gets `a0` as a hint,
+  because the output is a hard register. Retail has the word in `v0`.
+- Local allocation takes a pseudo only when it is in one basic block and
+  dies one time. A variable that is set three times dies three times. It
+  then gets no hint, and global allocation gives it `v0`.
+- In cse, a pseudo becomes the head of its class when it lives outside
+  the block and its last use is later. A local set at the top, and set
+  again in a later block, meets this. cse then keeps its constant set.
+
+| Asm shows | Write | Where |
+|---|---|---|
+| An archive header word in `v0` (the register of its `%hi`), and the sum in `a0` | One variable for all the header words, set again before each call | Exe `0x800187F4` |
+| `move a0,s0` before `addu a0,v0,a0`, where `s0` holds a constant | A local set to the constant at the top, and set again just before the use | Exe `0x800187F4` |
+| A loop-invariant address hoisted where retail keeps it in the loop | Add a move before it: at the top of the loop body, set a local to a value that the code already has before the loop (`yy = y + 0x18;`). `T` falls by 3, and cse2 deletes the copy. | `JOB/SM.X` `0x800B4E2C` |
+| A value that retail does not have (`arg1 + C`) hoisted out of a loop | Assign the variable part inside the expression: `arg1 + (x = n * 16 + C)` | `JOB/SM.X` `0x800B4E2C` |
+| `ori 0x40`, then `or` with two hoisted `lui` constants | Flags in locals, and `v = x \| 0x40; x = v \| f1 \| f2;`. Literal flags fold into one constant. | `JOB/SM.X` `0x800D9680` (near miss) |
+
+Not matched in round 7, US, with counts from `tools/match/try.py`:
+
+- Exe `0x8001B06C` (5). The plain form, with no weight block, gives the
+  retail order in the `if` block and leaves only the `p`/`n` register
+  swap (14). `p` needs about 6 more references, with no loop notes.
+- Exe `0x80019130` (35). Retail keeps two copies of the base and of the
+  entry pointer, and computes the address of the header again for each
+  load. Our cse follows the path around each `if` and uses the pseudo
+  again. No form made the copies appear.
+- Exe `0x800199AC` (39). Retail keeps `p = arc + 4; p += 4` as two
+  instructions. Ours folds them.
+- So the four loaders do not share one cause, which round 5 assumed.
+- `JOB/SM.X` `0x800D9680` (`MuscleGame_Init`, 420, was 453). The loop
+  has no call, so `T` is 58, and every plain form gives `n` = 42. Retail
+  moves 5 values and keeps 4 constants in the loop. That needs `n` of 44
+  to 46, or a sixth move that leaves no trace. What gives it is not
+  found. `0x800DAE4C` shares the loop: do the `n` and `T` arithmetic
+  there first, because it can have a call or another `n`.
+- Not reached: `JOB/SM.X` `0x800DAE4C`, `0x800D9EA4`, `0x800D9344`.
+
+What the test showed: each lane found the exact rule in the source in
+one run, and each prediction from the rule agreed with the measurement.
+Each rule closed one function. It also showed where a blocker was named
+wrongly, which three rounds of form searches did not.
+
 ## Porting to JP
 
 A US match is ported to JP with the same C file. Status: **measured**, JP
@@ -891,6 +966,47 @@ Not solved, JP round 5:
 | `JOB/SM.X` `0x800C1D68` | `0x800BF694` | 1 | A `volatile` read of `D_8010D29C` at the first test stops the jump threading. The load is then `lhu`, and retail has `lh`. | `~/ds-r4/jp-sm/open/800C1D68.c` |
 
 The other four open ports of JP round 4 had no try in round 5.
+
+JP round 7 (2026-12-20, JP disc) ported exe US `0x800187F4` (JP
+`0x80017990`) and `JOB/SM.X` US `0x800C1D68` (`WeaponShop_Buy`, JP
+`0x800BF694`), which was open since JP round 4. The JP loader lacks the
+statement that updates `D_800884DC`. The rules below are from the GNU GCC
+2.7.2 source, which is near the Cygnus compiler and not the same.
+
+- `jump.c`, `thread_jumps`: threading stops at a code label between the
+  target and the second branch, at a volatile memory read, and at a user
+  variable. So a block local for the first test keeps the second test.
+- `sched.c`, `rank_for_schedule`: priority first, then the dependence
+  class, then the original insn order. That last tie decides the open
+  ports `0x8009E290` and `0x800BCF50`.
+- `calls.c`, `expand_call`: only an argument that contains a call is
+  computed early. An assignment in an argument does not change the order.
+- The `loop.c` threshold rule of round 7 holds in 2.7.2 too.
+
+| JP shows | Write | Where (US) |
+|---|---|---|
+| A global tested again at an if/else join, where our build threads the jump past the test | A block local for the first test: `s16 on = global;` | `JOB/SM.X` `0x800C1D68` |
+| A missing statement that updates `D_800884DC` | `#ifndef VERSION_JP` around it | Exe `0x800187F4` |
+| A row address, then the column offset added first, where `fold` joins the two | One row local for each use, set inside an integer sum | `JOB/SM.X` `0x800B4E2C` (draft) |
+
+Open JP ports after round 7. Each draft is in
+[`drafts/jp/`](../drafts/jp/), and [`drafts/README.md`](../drafts/README.md)
+has the counts. They replace the file paths in the tables above.
+
+| US | JP | Left | First difference |
+|---|---|---|---|
+| `JOB/SM.X` `0x800B4E2C` | `0x800B2E78` | 2 | Retail stores the zero fifth argument before it loads `D_8010D230[8]`. Ours loads first. JP has another layout in two blocks. |
+| `JOB/VM.X` `0x8009E290` | `0x8009C718` | 2 | The scheduler tie above |
+| `JOB/SM.X` `0x800BCF50` | `0x800BAE08` | 2 | The scheduler tie above |
+| `JOB/SM.X` `0x800CD6C4` | `0x800CAE80` | 3 | Not changed |
+| `JOB/TM.X` `0x800A5B94` | `0x800A3D88` | 12 | No try in round 7 |
+| `JOB/TM.X` `0x800A35E8` | `0x800A190C` | 157 rows | Retail keeps `player` in `s4`, and ours in `s5`. 137 of 145 changed rows differ only in a register or an offset. The older count of 12 was of structure only. |
+| `JOB/VM.X` `0x800A5FB4` | `0x800A4584` | 171 rows | The same: 158 of 164 changed rows are register-only |
+
+Traps of JP round 7: a `volatile` `s16` read gives `lhu`, also inside a
+statement expression. `tools/match/jpport.py syms` gave a wrong JP address
+for `D_800F0C88` while the body did not match: check each address that it
+proposes against the retail code.
 
 No JP twin: exe `0x8001D454`. The JP text and rodata have no space for it
 between the twins of `0x8001C954` and `0x8001D990`. Exe `0x8001D180` is

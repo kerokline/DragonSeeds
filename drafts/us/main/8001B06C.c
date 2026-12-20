@@ -1,4 +1,4 @@
-// 9 masked (6 are symbol-vs-constant only, same bytes); real: 3 insns in the if block (lw a0,0(s1) placed before lui v0/D_80051EFC; retail move a2 first). 6-deep weight on n0=*p raises p above n (s1/s2). Without the weight: 18 (p/n swap).
+// 5 differences (try.py --aligned, round 7), first: the if block (lw a0,0(s1) before move a2,zero and the lui of D_80051EFC). The 6-level weight fixes the p/n swap (s1/s2) but its loop notes move that load. Plain *p in the if gives the retail if order, and 14 (p/n swap only). See drafts/notes/r7-cse.md.
 #include "common.h"
 
 void func_800168F4(s32 file, u8 *dst);

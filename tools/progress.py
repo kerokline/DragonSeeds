@@ -10,6 +10,11 @@ Run it after `make` prints OK. It reads two kinds of file from build/<version>/:
 - the objects built from C (build/<version>/src/**/*.o): the functions in
   them are matched, because `make` checks the whole image against its SHA-1.
 
+A symbol of size 0 is a label, not a function, and it is not counted.
+A function in HANDWRITTEN is assembly source in the original game. It can
+not match as C, so it is counted apart (`functions_asm`, `bytes_asm`) and
+not in `functions`.
+
 The output has counts, sizes and the source commit, and no game data. The
 wiki status page reads the YAML form (`_data/status.yml` on the wiki branch).
 """
@@ -30,6 +35,13 @@ SDK = {
     "jp": (0x8001C4B8, 0x8004F598),  # JP disc
 }
 EXE = {"us": "SLUS_007.34", "jp": "SLPS_015.14"}
+# Functions that were written in assembly, by image and address. They use
+# `add` and `addi` forms and the `$at` register, which GCC does not write
+# (docs/toolchain.md, section 6). The JP addresses are the twins.
+HANDWRITTEN = {
+    "us": {"JOB/DM.X": (0x800A91AC, 0x800A91DC)},  # US disc
+    "jp": {"JOB/DM.X": (0x800A730C, 0x800A733C)},  # JP disc
+}
 JOBS = ("CM", "DM", "O1", "SM", "TM", "VM", "VS")
 
 
@@ -42,6 +54,7 @@ def images(version):
             "elf": f"build/{version}/{exe.lower()}.elf",
             "src": f"build/{version}/src",
             "sdk": SDK[version],
+            "asm": HANDWRITTEN[version].get(exe, ()),
             # C for the overlays is under src/job/ and counts for them.
             "skip": ("job",),
         },
@@ -52,6 +65,7 @@ def images(version):
             "elf": f"build/{version}/job_{job.lower()}.elf",
             "src": f"build/{version}/src/job/{job.lower()}",
             "sdk": None,
+            "asm": HANDWRITTEN[version].get(f"JOB/{job}.X", ()),
         }
         for job in JOBS
     ]
@@ -111,19 +125,28 @@ def count(image):
     if unknown:
         raise ValueError(f"C functions not in {image['elf']}: {sorted(unknown)}")
     lo, hi = image["sdk"] or (0, 0)
-    parts = {"game": [0, 0, 0, 0]}
+    parts = {"game": [0, 0, 0, 0, 0, 0]}
     if image["sdk"]:
-        parts["sdk"] = [0, 0, 0, 0]
+        parts["sdk"] = [0, 0, 0, 0, 0, 0]
     for name, (addr, size) in funcs.items():
+        if size == 0:
+            continue  # a label that splat made a function symbol
         part = parts["sdk" if lo <= addr < hi else "game"]
+        if addr in image["asm"]:
+            if name in matched:
+                raise ValueError(f"{name} is in HANDWRITTEN and is built from C")
+            part[4] += 1
+            part[5] += size
+            continue
         part[0] += 1
         part[2] += size
         if name in matched:
             part[1] += 1
             part[3] += size
     return {
-        key: {"functions": f, "functions_matched": fm, "bytes": b, "bytes_matched": bm}
-        for key, (f, fm, b, bm) in parts.items()
+        key: {"functions": f, "functions_matched": fm, "bytes": b, "bytes_matched": bm,
+              "functions_asm": fa, "bytes_asm": ba}
+        for key, (f, fm, b, bm, fa, ba) in parts.items()
     }
 
 
@@ -151,8 +174,10 @@ def main():
     if args.format == "text":
         for name, parts in results:
             for key, p in parts.items():
+                asm = (f", and {p['functions_asm']} hand-written asm functions "
+                       f"({p['bytes_asm']} bytes)" if p["functions_asm"] else "")
                 print(f"{name} {key}: {p['functions_matched']}/{p['functions']} functions, "
-                      f"{p['bytes_matched']}/{p['bytes']} bytes")
+                      f"{p['bytes_matched']}/{p['bytes']} bytes{asm}")
         return 0
 
     sys.stdout.reconfigure(newline="\n")  # LF on Windows too: the wiki stores LF

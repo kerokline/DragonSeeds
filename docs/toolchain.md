@@ -326,7 +326,9 @@ Not solved:
   volatile read, and our `cc1` sets it at the end
   ([`matching.md`](matching.md), round 4).
 - `JOB/DM.X` `0x800A91AC` and `0x800A91DC` (US) use `addi` forms that GCC
-  does not write. They are probably hand-written asm.
+  does not write, and `$at` as a plain register. They are hand-written
+  asm, and `tools/progress.py` counts them apart (JP `0x800A730C` and
+  `0x800A733C`).
 
 Why these files differ is a guess: they were compiled once, earlier, and
 linked in again without a rebuild. The JP disc has the same kind of mix

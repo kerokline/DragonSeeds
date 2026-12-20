@@ -52,7 +52,6 @@ lane that made the draft.
 | Exe | `0x80015388` | 21 | [`us/main/80015388.c`](us/main/80015388.c) | round 5, lane `exe` |
 | Exe | `0x80017104` | 367 | [`us/main/80017104.c`](us/main/80017104.c) | round 4, lane `exe-a` |
 | Exe | `0x80018218` | 6 | [`us/main/80018218.c`](us/main/80018218.c) | round 5, lane `exe` |
-| Exe | `0x800187F4` | 8 | [`us/main/800187F4.c`](us/main/800187F4.c) | round 5, lane `exe` |
 | Exe | `0x80019130` | 35 | [`us/main/80019130.c`](us/main/80019130.c) | round 4, lane `exe-b` |
 | Exe | `0x800199AC` | 39 | [`us/main/800199AC.c`](us/main/800199AC.c) | round 4, lane `exe-b` |
 | Exe | `0x8001A1E4` | 207 | [`us/main/8001A1E4.c`](us/main/8001A1E4.c) | round 4, lane `exe-b` |
@@ -64,7 +63,6 @@ lane that made the draft.
 | `JOB/SM.X` | `0x800A15A4` | 2 | [`us/sm/800A15A4.c`](us/sm/800A15A4.c) | round 5, lane `sm-a` |
 | `JOB/SM.X` | `0x800A32D4` | 180 | [`us/sm/800A32D4.c`](us/sm/800A32D4.c) | round 5, lane `sm-a` |
 | `JOB/SM.X` | `0x800A6804` | 201 | [`us/sm/800A6804.c`](us/sm/800A6804.c) | round 5, lane `sm-a` |
-| `JOB/SM.X` | `0x800B4E2C` | 12 | [`us/sm/800B4E2C.c`](us/sm/800B4E2C.c) | round 5, lane `sm-a` |
 | `JOB/SM.X` | `0x800BC434` | 159 | [`us/sm/800BC434.c`](us/sm/800BC434.c) | round 3, lane `sm-a` |
 | `JOB/SM.X` | `0x800C4228` | 79 | [`us/sm/800C4228.c`](us/sm/800C4228.c) | round 5, lane `sm-b` |
 | `JOB/SM.X` | `0x800CAC94` | 175 | [`us/sm/800CAC94.c`](us/sm/800CAC94.c) | round 5, lane `sm-b` |
@@ -92,8 +90,10 @@ python3 tools/match/try.py drafts/jp/sm/800BCF50.c --version jp --aligned -q --f
 ```
 
 The counts of TM `0x800A35E8` and VM `0x800A5FB4` are much higher than
-the counts in `docs/matching.md` (12 differences and 11 groups). The cause
-is not examined.
+the counts in `docs/matching.md` (12 differences and 11 groups). The
+cause is one swap of two saved registers, which changes almost every row
+([`notes/r7-jp.md`](notes/r7-jp.md)). The earlier lanes counted structure
+only.
 
 | Image | Function (US) | JP address | Differences | File | From |
 |---|---|---|---|---|---|
@@ -101,13 +101,13 @@ is not examined.
 | `JOB/TM.X` | `0x800A35E8` | `0x800A190C` | 157 | [`jp/tm/800A35E8.c`](jp/tm/800A35E8.c) | round 4, lane `jp-dmtmvm` |
 | `JOB/VM.X` | `0x8009E290` | `0x8009C718` | 2 | [`jp/vm/8009E290.c`](jp/vm/8009E290.c) | round 4, lane `jp-dmtmvm` |
 | `JOB/VM.X` | `0x800A5FB4` | `0x800A4584` | 171 | [`jp/vm/800A5FB4.c`](jp/vm/800A5FB4.c) | round 4, lane `jp-dmtmvm` |
-| `JOB/SM.X` | `0x800C1D68` | `0x800BF694` | 1 | [`jp/sm/800C1D68.c`](jp/sm/800C1D68.c) | round 5, lane `jp` |
 | `JOB/SM.X` | `0x800CD6C4` | `0x800CAE80` | 3 | [`jp/sm/800CD6C4.c`](jp/sm/800CD6C4.c) | round 4, lane `jp-sm` |
 | `JOB/SM.X` | `0x800BCF50` | `0x800BAE08` | 2 | [`jp/sm/800BCF50.c`](jp/sm/800BCF50.c) | round 5, lane `jp` |
+| `JOB/SM.X` | `0x800B4E2C` | `0x800B2E78` | 2 | [`jp/sm/800B4E2C.c`](jp/sm/800B4E2C.c) | round 7, lane `jp` |
 
 ## Notes
 
-[`notes/`](notes/) has the notes of each lane of rounds 5 and 6, as the
+[`notes/`](notes/) has the notes of each lane of rounds 5 to 7, as the
 lane wrote them. A note can name a script or a file in a scratch folder
 that is not in the repo. The tools in `tools/match/` replace those
 scripts.

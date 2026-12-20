@@ -1,4 +1,4 @@
-// 501 position diffs (521 vs 505 insns), first: frame 0x20 vs 0x28 and loop constants. Draft from m2c in retail store order; see NOTES.md (loop hoisting blocker).
+/* 420 differences (try.py --aligned, r7): first at index 7, one more saved register (s4), because loop.c moves 0x1F0 too. No call in the loop: threshold 58, n = 42 insns, -3 for each move. Retail moves the base (2), 0x2C0 and the two flags (5 moves); 0x1F0 then needs threshold < 42, which needs 6 moves before it, or n >= 44. See drafts/notes/r7-loop.md. */
 #include "sm.h"
 
 typedef struct {
@@ -47,6 +47,7 @@ extern u16 D_8010CDFC[];
 /* US 0x800D9680 */
 void MuscleGame_Init(void) {
     s16 i = 0;
+    s32 f1, f2, v;
 
     func_80049A40(&D_8010DEF0);
     func_800499C0(&D_8010DEF0, 1);
@@ -72,16 +73,19 @@ void MuscleGame_Init(void) {
     D_8010DEF0.g3 = 0;
     D_8010DEF0.b3 = 0;
     for (; i < 2; i++) {
+        f1 = 0x1000000;
+        f2 = 0x8000000;
+        D_8010DF60[i].unk10 = 0x2C0;
         D_8010DF60[i].unkC = i * 2 + 7;
         D_8010DF60[i].unk12 = 0x1F0;
-        D_8010DF60[i].unk10 = 0x2C0;
         D_8010DF60[i].unkF = 0;
         D_8010DF60[i].unkE = 0;
         D_8010DF60[i].unk8 = 0x100 - i * 0xC0;
         D_8010DF60[i].unkA = 0xF0;
-        D_8010DF60[i].unk4 = (i << 8) - 0xA0;
+        D_8010DF60[i].unk4 = i * 256 - 0xA0;
         D_8010DF60[i].unk6 = -0x78;
-        D_8010DF60[i].unk0 = D_8010DF60[i].unk0 | 0x40 | 0x1000000 | 0x8000000;
+        v = D_8010DF60[i].unk0 | 0x40;
+        D_8010DF60[i].unk0 = v | f1 | f2;
     }
     D_8010DDF0.unk12 = 0x1E8;
     D_8010DDF0.unkC = 0xA;
