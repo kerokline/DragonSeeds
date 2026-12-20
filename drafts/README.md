@@ -102,6 +102,7 @@ is not examined.
 | `JOB/SM.X` | `0x800C1D68` | `0x800BF694` | 1 | [`jp/sm/800C1D68.c`](jp/sm/800C1D68.c) | round 5, lane `jp` |
 | `JOB/SM.X` | `0x800CD6C4` | `0x800CAE80` | 3 | [`jp/sm/800CD6C4.c`](jp/sm/800CD6C4.c) | round 4, lane `jp-sm` |
 | `JOB/SM.X` | `0x800BCF50` | `0x800BAE08` | 2 | [`jp/sm/800BCF50.c`](jp/sm/800BCF50.c) | round 5, lane `jp` |
+| `JOB/SM.X` | `0x800B4E2C` | `0x800B2E78` | 2 | [`jp/sm/800B4E2C.c`](jp/sm/800B4E2C.c) | round 7, lane `jp` |
 
 ## Notes
 
