@@ -102,7 +102,7 @@ functions.
 | Reception | `Lab_Reception` `0x800CBCDC` | `gReceptionSteps` `0x80100C88` (4) | `gReceptionStep` `0x8010DAA8` | `Reception_Greet` `0x800CBDB8`, `_Talk` `0x800CC11C`, `_Menu` `0x800CC338`, `_Leave` `0x800CC870` |
 | Breeding | `Lab_BreedRoom` `0x800CC99C` | `gBreedSteps` `0x80100C98` (8) | `gBreedStep` `0x8010DAAC` | `Breed_Intro` `0x800CCA68`, `0x800CCD78` (not matched, no name), `Breed_PickSpecies` `0x800CD150`, `Breed_PhraseSelect`, `Breed_Combine` `0x800CE22C`, `Breed_PhraseConfirm`, `Breed_NameDragon`, `Breed_Explain` `0x800D6CEC` |
 | Biobank | `Lab_Biobank` `0x800CF554` | `gBiobankSteps` `0x80100CB8` (4) | `gBiobankStep` `0x8010DAB0` | `Biobank_Greet` `0x800CF620`, `_Menu` `0x800CF904`, `0x800CFCA4` (not matched, no name), `Biobank_Explain` `0x800D6D10` |
-| Nursery | `Lab_Nursery` `0x800D116C` | `gNurserySteps` `0x80100CC8` (5) | `gNurseryStep` `0x8010DAB4` | `Nursery_Greet` `0x800D1228`, `_Menu` `0x800D1584`, `_Explain` `0x800D6E3C`, `_ShowDragon` `0x800D189C`, `0x800D1F18` (not matched, no name) |
+| Nursery | `Lab_Nursery` `0x800D116C` | `gNurserySteps` `0x80100CC8` (5) | `gNurseryStep` `0x8010DAB4` | `Nursery_Greet` `0x800D1228`, `_Menu` `0x800D1584`, `_Explain` `0x800D6E3C`, `_ShowDragon` `0x800D189C`, `Nursery_MakeDragon` `0x800D1F18` |
 
 Other names of this pass:
 
@@ -175,9 +175,9 @@ The evidence for these names is in [`breeding.md`](breeding.md).
 | `gBreedNameCategory` | `0x80100CDC` |
 | `gNurseryBoosts` | `0x8010DAA2` |
 | `Breed_DrawStats` | `0x800D3F18` |
-| `Nursery_MakeDragon` | `0x800D1F18` (not matched) |
+| `Nursery_MakeDragon` | `0x800D1F18` |
 | `Item_RaiseStat` | `0x800C8AEC` |
-| `Dragon_ApplyGrowth` | `0x800BE048` (not matched, read in part) |
+| `Dragon_ApplyGrowth` | `0x800BE048` |
 | `gJunkItemPrices` | `0x800FCF70` |
 
 ## Seen but not named yet

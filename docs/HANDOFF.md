@@ -8,7 +8,7 @@ the result in the doc it belongs to.
    tools and docs. A disc job needs a runner that holds a disc, such as a
    self-hosted runner. The owner decides where that runner is.
 2. **Port each new US match to JP.** JP round 5 ported 7 of the 8
-   round-5 US matches. Seven US matches are open on JP: TM `0x800A5B94`
+   round-5 US matches, and round 6 ported both of its matches. Seven US matches are open on JP: TM `0x800A5B94`
    and `0x800A35E8`, VM `0x8009E290` and `0x800A5FB4`, SM `0x800C1D68`,
    `0x800CD6C4` and `0x800BCF50`. Each has a written JP body and 1 to 12
    differences ([`matching.md`](matching.md), "Porting to JP"). Keep the
@@ -19,8 +19,11 @@ the result in the doc it belongs to.
    3 and 4 found "JP-only" names that are twins of US names.
 3. **Match more functions.** Read [`matching.md`](matching.md) first,
    including the round-5 lessons, the open blockers and the near misses
-   after round 5. Only the tail is left: 66 US functions. Round 5 had 7
-   lanes and matched 8. Three lanes matched none. Leads, all US:
+   after round 5, and the round-6 notes. Only the tail is left: 64 US
+   functions. Round 5 had 7 lanes and matched 8. Three lanes matched
+   none. Round 6 had 2 lanes on the two breeding functions that had a
+   name and a traced logic, and both matched. So trace and name a
+   function before a matching try. Leads, all US:
    - The near-miss table in `matching.md`. Exe `0x8001365C` and
      `0x80018218` are 2 differences off, and exe `0x8001B06C` is 3. SM
      `0x800A15A4` and `0x800CCD78` are 4. SM `0x800B4E2C` and VS
@@ -80,10 +83,10 @@ the result in the doc it belongs to.
      `0x80051090`-`0x800517A0` is a camera and model module (`GsRVIEW2`,
      `GsDOBJ2`). CM, DM, O1, TM and VM share one archive load loop, and
      TM and VM share draw and state-machine code.
-   - Breeding is traced in [`breeding.md`](breeding.md). Its "Not done"
-     list has the next steps: match `Nursery_MakeDragon` (SM
-     `0x800D1F18`), and read `Dragon_ApplyGrowth` (SM `0x800BE048`) after
-     `0x800BE7E0`. The form of a dragon is traced there.
+   - Breeding is traced in [`breeding.md`](breeding.md), and
+     `Nursery_MakeDragon` and `Dragon_ApplyGrowth` are matched. Its "Not
+     done" list has the next steps: `Training_Run` (SM `0x800B8EF0`) makes
+     the three gains, and the two item tables are not identified.
 7. **Put the JP porting tools in `tools/`.** The scripts that find a JP
    twin, map the symbols and add the segment are in a scratch folder
    only. The pairing of US and JP functions is not in the repo either.

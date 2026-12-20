@@ -1,6 +1,6 @@
 # Refactor targets
 
-Status: **measured**, US rounds 4 and 5 (2026-12-19, 2026-12-20). Each row is a place where
+Status: **measured**, US rounds 4 to 6 (2026-12-19, 2026-12-20). Each row is a place where
 the matching C has a form that exists only to make the compiler choose the
 retail registers or the retail order. The form is correct C, and the
 function matches. But the original source probably had something else
@@ -19,6 +19,7 @@ A comment on the line above the form gives its kind. Find all of them with
 |---|---|---|
 | `REFACTOR(weight)` | A weight block, `do { x = ...; } while (0);` | It adds about one weighted reference to `x` for each level, so `x` gets a higher priority in register allocation ([`matching.md`](matching.md), round 4). Its loop notes also stop the scheduler from moving an insn across it. |
 | `REFACTOR(count)` | A plain form that changes a reference count or a life: a statement split in two, a copy of a parameter, a variable used again, two equal `case` bodies | The same priority, with no loop notes |
+| `REFACTOR(volatile)` | A read through `*(volatile T *)&` of a plain global | cse cannot keep the address or the value, so the code loads it again |
 | `REFACTOR(layout)` | A `do { ... } while (0);` around code that is not a loop | It stops a pass from moving a block. It is not about register priority. |
 
 ## Weight blocks
@@ -45,8 +46,12 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/DM.X` | `0x8009E908` | `src/job/dm/8009E908.c:209`, `:390` | `p += 4; p += 4;` for `p += 8;`. It replaced a weight block. |
 | `JOB/SM.X` | `0x800BCA04` | `src/job/sm/800BCA04.c:16` | Copies of `arg3` and `arg1` to locals |
 | `JOB/SM.X` | `0x800BF310` | `src/job/sm/800BF310.c:83` | A copy of `arg1` to a local |
+| `JOB/SM.X` | `0x800BE048` | `src/job/sm/800BE048.c:133` | A copy of `arg1` to a local. It goes to `t2`. Round 6. |
+| `JOB/SM.X` | `0x800BE048` | `src/job/sm/800BE048.c:183` | The loop counter `k` used again for record offset `0x2C`, which is then passed in `a1`. So `k` takes `a1` before `arg1`. Round 6. |
 | `JOB/SM.X` | `0x800C1D68` | `src/job/sm/800C1D68.c:172` | Three pointers to one record |
 | `JOB/SM.X` | `0x800C490C` | `src/job/sm/800C490C.c:75` | A copy of `arg0` to a local, after `i = 0` |
+| `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:558` (JP arm `:176`) | A call passes `ok`, which is always 0 there. Retail passes the register of `ok`, not `$zero`. Round 6. |
+| `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:659` (JP arm `:265`) | The name length `len` used again as the inner glyph counter. Round 6. |
 | `JOB/TM.X` | `0x8009E1E8` | `src/job/tm/8009E1E8.c:263` | One sum, byte and pointer for both checksum blocks |
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:106` | A copy of `arg1` to a local |
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:215` | `case 7` as a separate copy of the `case 1` body. Not measured as necessary on TM. |
@@ -74,6 +79,7 @@ function does not. Measured in JP round 4, JP disc.
 | `JOB/DM.X` | `0x800A5D00` | `src/job/dm/800A5D00.c:249` | weight, count | Two empty loops and a split statement for the same `i` |
 | `JOB/SM.X` | `0x800BF310` (JP `0x800BD32C`) | `src/job/sm/800BF310.c:80` | count | A copy of `arg0` to a local puts it in `s2` |
 | `JOB/VS.X` | `0x800AC548` (JP `0x800AA3A8`) | `src/job/vs/800AC548.c:61` | count | A shifted copy of `arg0` before the loop keeps the `sll` out of the loop |
+| `JOB/SM.X` | `0x800D1F18` (JP `0x800CF88C`) | `src/job/sm/800D1F18.c:366` | volatile | A volatile read of `gBreedNameCategory` in the first category loop. Seven plain forms did not match. Round 6. |
 | Exe | `0x8001D990` (JP `0x8001BCA8`) | `src/main/8001D990.c:157` | layout | `v << 1`, not `v * 2`, keeps two shifts apart in a multiply by 72 |
 
 On JP, `JOB/VS.X` `0x800BEA9C` does not need its US weight block or its two
@@ -95,6 +101,11 @@ compiler's choices.
   result. The native build needs a seam here, or the real source form
   (round 5). The JP arm writes the constant at the add and has no such
   read.
+- `src/job/sm/800D1F18.c`: the array of the nine values is `float v[8]`,
+  as the retail frame proves. `v[8]` is written over the saved `$s0`. The
+  native build needs a seam and a `DIVERGENCE.md` entry (round 6).
+- `src/job/sm/800D1F18.c`: the boost loop reads `gNurseryBoosts[2]`, the
+  byte after the array, when both boosts are set.
 - `func_800C490C` (`JOB/SM.X`) is declared with a `u8` parameter in
   `800C1D68.c` and defined with `s32` in `800C490C.c`. Both match. Put one
   prototype in `src/job/sm/sm.h`.
