@@ -61,7 +61,8 @@ lane that made the draft.
 | `JOB/DM.X` | `0x800A1624` | 384 | [`us/dm/800A1624.c`](us/dm/800A1624.c) | round 4, lane `dm` |
 | `JOB/DM.X` | `0x800A9128` | 22 | [`us/dm/800A9128.c`](us/dm/800A9128.c) | round 5, lane `small` |
 | `JOB/SM.X` | `0x800A15A4` | 2 | [`us/sm/800A15A4.c`](us/sm/800A15A4.c) | round 5, lane `sm-a` |
-| `JOB/SM.X` | `0x800A32D4` | 180 | [`us/sm/800A32D4.c`](us/sm/800A32D4.c) | round 5, lane `sm-a` |
+| `JOB/SM.X` | `0x800A32D4` | 3 | [`us/sm/800A32D4.c`](us/sm/800A32D4.c) | round 5, lane `sm-a` |
+| `JOB/SM.X` | `0x800A4D80` | 7 | [`us/sm/800A4D80.c`](us/sm/800A4D80.c) | round 8, lane `storage` |
 | `JOB/SM.X` | `0x800A6804` | 201 | [`us/sm/800A6804.c`](us/sm/800A6804.c) | round 5, lane `sm-a` |
 | `JOB/SM.X` | `0x800BC434` | 159 | [`us/sm/800BC434.c`](us/sm/800BC434.c) | round 3, lane `sm-a` |
 | `JOB/SM.X` | `0x800C4228` | 79 | [`us/sm/800C4228.c`](us/sm/800C4228.c) | round 5, lane `sm-b` |
