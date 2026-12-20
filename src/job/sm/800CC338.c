@@ -14,8 +14,13 @@ void func_800D6FCC(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
 s16 func_800D7080(s32 arg0, s32 arg1);
 void func_800D70C4(s32 arg0);
 
+/* The field name is the US offset. The JP field is at 0xB14. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0xB14];
+#else
     /* 0x000 */ u8 unk0[0xC44];
+#endif
     /* 0xC44 */ u16 unkC44;
 } Unk84350;
 
@@ -88,7 +93,12 @@ void func_800CC338(void) {
     }
     if (D_8010D38B != 0) {
         if (D_8008A750[3] == 0 && D_8008A750[0] != 0) {
+#ifdef VERSION_JP
+            /* Cygnus gives the subu of the constant that retail has. */
+            D_8010DAA4 = D_8010D38B + 0x80000000;
+#else
             D_8010DAA4 = D_8010D38B + k;
+#endif
             D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
                 func_800D7080(0, 0);
             D_8010D38B = 0;
@@ -110,14 +120,20 @@ void func_800CC338(void) {
     }
     if (D_8010D140 != 0) {
         D_80100BD1 = func_800D360C(D_80100BEC, 4, D_80100BD2, D_8010DAF4);
+#ifdef VERSION_JP
+        if (D_8010DAF4 < 12) {
+            D_8010DAF4++;
+        }
+#else
         if (D_8010DAF4 < 12 && D_8005ACA8 == 0) {
             D_8010DAF4++;
         }
         if (D_80100BD1 != 0) {
             func_800D70C4(3);
         }
+#endif
     }
-    if (D_8008A938 & 0x40) {
+    if (D_8008A938 & SM_PAD_OK) {
         if (D_8010D140 != 0 && D_80100BD1 != 0 && D_80092270 == 0) {
             if (D_80100BD2 == 3) {
                 sel = 1;
@@ -131,7 +147,7 @@ void func_800CC338(void) {
                 }
             }
         }
-    } else if (D_8008A938 & 0x10) {
+    } else if (D_8008A938 & SM_PAD_BACK) {
         if (D_8010D140 != 0 && D_80100BD1 != 0) {
             sel = 4;
         accept:
