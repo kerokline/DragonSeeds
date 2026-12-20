@@ -40,10 +40,15 @@ the result in the doc it belongs to.
    into PsyQ objects.
 5. **Fix the counts in `tools/progress.py`.** Skip symbols of size 0, and
    count the 8 false splits and the missed stub as STATUS says.
-6. **Name the overlays, and make a catalog of the game systems.** Find
-   out which game mode loads each `JOB/*.X`, and then which functions
-   belong to which system. Read the loader (`0x8001501C`-`0x80015348` on
-   the US disc) and its callers.
+6. **Name the functions that [`text.md`](text.md) lists.** The text
+   tables tell what each overlay is and which SM functions belong to
+   which place in the town. Give each function and table a name in the
+   US symbol file and the JP region map, and run `make` for both discs.
+   Start with breeding (SM `0x800CD6C4`, `0x800CE514`) and the name check
+   (SM `0x800CE924`), because they lead to the layout of the dragon
+   record. Then measure which mode loads each `JOB/*.X`: read the loader
+   (`0x8001501C`-`0x80015348` on the US disc) and its callers, or put a
+   breakpoint on it in an emulator.
    - The owner's account of the game (not measured): three large systems
      and some small ones. Combat is a 3D arena with rock-paper-scissors
      rules. Breeding makes dragons from words and phrases. Training is a
@@ -51,14 +56,13 @@ the result in the doc it belongs to.
      storage, and the "memory forest", which makes random dragons or reads
      the memory card and makes specific dragons for the saves of some
      other games.
-   - Evidence to use: the loader's callers, the strings in each overlay's
-     rodata (cite the address, do not quote the text), the SDK functions
-     that an overlay calls (memory card, GTE, sound), the `DT/*.DAT` files
-     that it loads, and a breakpoint on the loader in an emulator.
-   - Leads from round 3 (US, not confirmed): DM `0x800A5D00` reads as a
-     name-entry screen. Exe `0x80051090`-`0x800517A0` is a camera and
-     model module (`GsRVIEW2`, `GsDOBJ2`). CM, DM, O1, TM and VM share one
-     archive load loop, and TM and VM share draw and state-machine code.
+   - More evidence to use: the SDK functions that an overlay calls
+     (memory card, GTE, sound) and the `DT/*.DAT` files that it loads.
+   - `JOB/VS.X` has no text. Find its systems from the SDK calls.
+   - Leads from round 3 (US, not confirmed): exe
+     `0x80051090`-`0x800517A0` is a camera and model module (`GsRVIEW2`,
+     `GsDOBJ2`). CM, DM, O1, TM and VM share one archive load loop, and
+     TM and VM share draw and state-machine code.
 7. **Put the JP porting tools in `tools/`.** The scripts that find a JP
    twin, map the symbols and add the segment are in a scratch folder
    only. The pairing of US and JP functions is not in the repo either.
