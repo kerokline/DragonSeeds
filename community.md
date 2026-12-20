@@ -1,6 +1,6 @@
 ---
 title: Community research
-nav_order: 6
+nav_order: 7
 ---
 
 # Community research
@@ -16,3 +16,6 @@ long before this project began. These are the best sources found so far.
 Both are hosted on GameFAQs. The authors' findings come from play, not
 from the code. Where the decompilation confirms or corrects one of them,
 the page about that part of the code will say so and link back here.
+
+[Breeding](breeding.html) gives the breeding rules as the code has them.
+The comparison with the breeding thread is not written yet.

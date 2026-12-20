@@ -33,9 +33,11 @@ The project makes two things:
   each phase of the project is.
 - [The retail discs](discs.html): the North American and Japanese
   releases, and how closely they match.
-- [The JOB overlays](overlays.html): the seven code overlays and where
-  they load.
+- [The JOB overlays](overlays.html): the seven code overlays, where
+  they load, and what each one does.
 - [Toolchain](toolchain.html): the compiler and SDK that built the game.
+- [Breeding](breeding.html): the arithmetic that makes a new dragon from
+  a species, a phrase and a name.
 - [Community research](community.html): the GameFAQs guide and breeding
   research by players.
 - [Editing this wiki](editing.html)

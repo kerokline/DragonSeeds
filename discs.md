@@ -6,7 +6,7 @@ nav_order: 3
 # The retail discs
 
 *Summary of [`docs/discs.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/discs.md),
-measured 2026-12-18 and 2026-12-19. That file has the method and the full numbers.*
+measured 2026-12-18 to 2026-12-20. That file has the method and the full numbers.*
 
 | | North America | Japan |
 |---|---|---|
@@ -33,7 +33,7 @@ different dump or revision, and the project's numbers may not apply to it.
   [The JOB overlays](overlays.html).
 
 The two discs are one code base, and one decomp builds both. After
-three rounds of matching, 418 Japanese functions build from the same C
+five rounds of matching, 464 Japanese functions build from the same C
 files as their North American twins.
 
 ## How the code differs
