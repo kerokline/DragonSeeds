@@ -10,7 +10,7 @@
 void Snd_PlaySe(s32 arg0);
 void func_80035610(void *arg0, void *arg1, s32 arg2);
 
-void func_800C8AEC(s16 *p, s16 a, s16 b);
+void Item_RaiseStat(s16 *p, s16 a, s16 b);
 void func_800CAC94(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
@@ -70,7 +70,7 @@ extern s16 D_800972FC;
 extern Unk12 D_800FC634[];
 extern Unk12 D_800FCAF0[];
 extern u8 D_800FCEA4;
-extern s16 D_800FCF70[];
+extern s16 gJunkItemPrices[];
 extern u8 D_800FEA10[];
 extern Unk95C D_8010082C;
 extern Unk95C D_801008C4;
@@ -122,7 +122,7 @@ void JunkShop_UseItem(void) {
 
     if (gJunkShopStep < 0) {
         gJunkShopStep &= 0x7FFFFFFF;
-        if (D_80084350.unk224 >= D_800FCF70[D_8010D378[D_8010D380]]) {
+        if (D_80084350.unk224 >= gJunkItemPrices[D_8010D378[D_8010D380]]) {
             if ((D_8010D378[D_8010D380] == 8 &&
                  (D_80084350.unk38F == 100 || D_80084350.unk38F % 2)) ||
                 (D_8010D378[D_8010D380] == 9 &&
@@ -199,7 +199,7 @@ void JunkShop_UseItem(void) {
                 }
 #endif
                 gDlgText = D_8010095C[D_8010D378[D_8010D380]];
-                D_80084350.unk224 -= D_800FCF70[D_8010D378[D_8010D380]];
+                D_80084350.unk224 -= gJunkItemPrices[D_8010D378[D_8010D380]];
                 Snd_PlaySe(9);
                 break;
             case 3:
@@ -207,20 +207,20 @@ void JunkShop_UseItem(void) {
             case 5:
                 switch (D_8010D378[D_8010D380]) {
                 case 3:
-                    func_800C8AEC(D_80084350.unk35A[2], D_80084350.unk36E[2][0],
+                    Item_RaiseStat(D_80084350.unk35A[2], D_80084350.unk36E[2][0],
                                   D_80084350.unk36E[2][1]);
                     break;
                 case 4:
-                    func_800C8AEC(D_80084350.unk35A[0], D_80084350.unk36E[0][0],
+                    Item_RaiseStat(D_80084350.unk35A[0], D_80084350.unk36E[0][0],
                                   D_80084350.unk36E[0][1]);
                     break;
                 case 5:
-                    func_800C8AEC(D_80084350.unk35A[1], D_80084350.unk36E[1][0],
+                    Item_RaiseStat(D_80084350.unk35A[1], D_80084350.unk36E[1][0],
                                   D_80084350.unk36E[1][1]);
                     break;
                 }
                 gDlgText = D_8010095C[D_8010D378[D_8010D380]];
-                D_80084350.unk224 -= D_800FCF70[D_8010D378[D_8010D380]];
+                D_80084350.unk224 -= gJunkItemPrices[D_8010D378[D_8010D380]];
                 Snd_PlaySe(9);
                 break;
             case 6:
@@ -232,7 +232,7 @@ void JunkShop_UseItem(void) {
                     D_8010095C[D_8010D378[D_8010D380]]->unk4C[3] = DIGIT_0 + 1;
                 }
                 gDlgText = D_8010095C[D_8010D378[D_8010D380]];
-                D_80084350.unk224 -= D_800FCF70[D_8010D378[D_8010D380]];
+                D_80084350.unk224 -= gJunkItemPrices[D_8010D378[D_8010D380]];
                 Snd_PlaySe(9);
                 break;
             case 7:
@@ -261,7 +261,7 @@ void JunkShop_UseItem(void) {
                 D_8010095C[D_8010D378[D_8010D380]]->unk4C[1] = 0x5B0;
 #endif
                 gDlgText = D_8010095C[D_8010D378[D_8010D380]];
-                D_80084350.unk224 -= D_800FCF70[D_8010D378[D_8010D380]];
+                D_80084350.unk224 -= gJunkItemPrices[D_8010D378[D_8010D380]];
                 Snd_PlaySe(9);
                 break;
             case 8:
@@ -273,7 +273,7 @@ void JunkShop_UseItem(void) {
                 case 0:
                     Snd_PlaySe(11);
                     D_80084350.unk38F++;
-                    D_80084350.unk224 -= D_800FCF70[D_8010D378[D_8010D380]];
+                    D_80084350.unk224 -= gJunkItemPrices[D_8010D378[D_8010D380]];
                     Snd_PlaySe(9);
                     f = D_800FC634[D_80084350.unk38F].unk2 -
                         D_800FC634[D_80084350.unk38F - 1].unk2;
@@ -324,7 +324,7 @@ void JunkShop_UseItem(void) {
                 case 0:
                     Snd_PlaySe(11);
                     D_80084350.unk395++;
-                    D_80084350.unk224 -= D_800FCF70[D_8010D378[D_8010D380]];
+                    D_80084350.unk224 -= gJunkItemPrices[D_8010D378[D_8010D380]];
                     Snd_PlaySe(9);
                     f = D_800FCAF0[D_80084350.unk395].unk2 -
                         D_800FCAF0[D_80084350.unk395 - 1].unk2;

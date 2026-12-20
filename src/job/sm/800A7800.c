@@ -14,7 +14,7 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
 void func_80035360(void *arg0, void *arg1, s32 arg2);
 /* Functions in this overlay. */
-void func_800BE048(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6);
 void func_800BF5CC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
@@ -78,7 +78,7 @@ void func_800A7800(void) {
         case 0:
             if (D_80084584 < 19) {
                 Snd_PlaySe(0x48);
-                func_800BE048(0, 0, 0, 1, 10, 10, 10);
+                Dragon_ApplyGrowth(0, 0, 0, 1, 10, 10, 10);
             } else {
                 Snd_PlaySe(4);
             }
@@ -86,7 +86,7 @@ void func_800A7800(void) {
         case 1:
             if (D_80084584 < 16) {
                 Snd_PlaySe(0x48);
-                func_800BE048(0, 0, 0, 2, 0, 0, 0);
+                Dragon_ApplyGrowth(0, 0, 0, 2, 0, 0, 0);
             } else {
                 Snd_PlaySe(4);
             }
@@ -116,7 +116,7 @@ void func_800A7800(void) {
                 j = 0;
                 break;
             }
-            func_800BE048(0, 0, 0, j, 0, 0, 0);
+            Dragon_ApplyGrowth(0, 0, 0, j, 0, 0, 0);
             break;
         }
     } else if (gPadRepeat & 0x1000) {

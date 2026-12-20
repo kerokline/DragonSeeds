@@ -131,3 +131,6 @@ gBreedNameCategory = 0x80100CDC;
 gNurseryBoosts = 0x8010DAA2;
 Breed_DrawStats = 0x800D3F18; // type:func
 Nursery_MakeDragon = 0x800D1F18; // type:func
+Item_RaiseStat = 0x800C8AEC; // type:func
+Dragon_ApplyGrowth = 0x800BE048; // type:func
+gJunkItemPrices = 0x800FCF70;

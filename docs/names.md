@@ -128,6 +128,9 @@ The evidence for these names is in [`breeding.md`](breeding.md).
 | `gNurseryBoosts` | `0x8010DAA2` |
 | `Breed_DrawStats` | `0x800D3F18` |
 | `Nursery_MakeDragon` | `0x800D1F18` (not matched) |
+| `Item_RaiseStat` | `0x800C8AEC` |
+| `Dragon_ApplyGrowth` | `0x800BE048` (not matched, read in part) |
+| `gJunkItemPrices` | `0x800FCF70` |
 
 ## Seen but not named yet
 

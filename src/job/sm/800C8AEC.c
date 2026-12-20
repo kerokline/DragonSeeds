@@ -31,7 +31,7 @@ extern s32 D_8010D378[];
 extern s16 D_8010D380;
 
 /* US 0x800C8AEC */
-void func_800C8AEC(s16 *p, s16 a, s16 b) {
+void Item_RaiseStat(s16 *p, s16 a, s16 b) {
     float f;
     s16 n;
     s16 t;

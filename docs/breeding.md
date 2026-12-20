@@ -70,12 +70,12 @@ of the record.
 | `0x01` | 1 | from the species (`Breed_NameDragon`) | not known |
 | `0x02` | 1 | `gBreedNameSum / 2` or `/ 3`, by species | The index of the TYPE label on the status panel. So the name selects the type |
 | `0x04` | 20 | the name | |
-| `0x36`, `0x38` | 2, 2 | whole part of `v[0]`, and its fraction times 100 | **guess**: weight. The panel shows it with one decimal |
-| `0x3A`, `0x3C` | 2, 2 | the same for `v[1]` | **guess**: HP |
+| `0x36`, `0x38` | 2, 2 | whole part of `v[0]`, and its fraction times 100 | **inferred**: weight. It is the only main value left, WEIGHT is the only label left, and the panel shows it with one decimal |
+| `0x3A`, `0x3C` | 2, 2 | the same for `v[1]` | HP |
 | `0x3E`, `0x40` | 2, 2 | the same for `v[4]` | SPEED |
 | `0x42`, `0x44` | 2, 2 | the same for `v[2]` | MUSCLE |
 | `0x46`, `0x48` | 2, 2 | the same for `v[5]` | SPECIAL |
-| `0x4A`-`0x5C` | 2 each | five pairs: `g[i] / 100`, then `g[i]`, less 100 when it is 100 or more. The order is `g[0]`, `g[1]`, `g[3]`, `g[2]`, `g[4]` | not known. **guess**: growth or limits of the five values above |
+| `0x4A`-`0x5C` | 2 each | five pairs: `g[i] / 100`, then `g[i]`, less 100 when it is 100 or more. The order is `g[0]`, `g[1]`, `g[3]`, `g[2]`, `g[4]` | The growth rate of each of the five values above, in the same order: `0x4A` for `0x36`, `0x4E` for HP, `0x52` for SPEED, `0x56` for MUSCLE, `0x5A` for SPECIAL. A rate of 1.00 is stored as 1 and 0 (see "Growth rates") |
 | `0x5F` | 1 | `v[3]` | WISDOM |
 | `0x60` | 1 | `v[6]` | ATTACKS: the count of special attacks |
 | `0x66` | 1 | 0 or 1 when a boost is value 3 or 6, and 2 when not | not known |
@@ -85,7 +85,34 @@ of the record.
 
 The meaning of SPEED, MUSCLE, SPECIAL, WISDOM and ATTACKS is measured:
 the status panel `0x800A1E58` draws each of these labels beside the
-record field at that offset.
+record field at that offset. HP is measured from `JunkShop_UseItem`:
+the item that shows the HP line of the table `0x8010036C` changes the
+field at `0x3A`.
+
+## Growth rates
+
+Three places read the pairs at `0x4A`-`0x5C`. Each one multiplies a gain
+by the rate. The active dragon is slot 0 of the records (`0x80084670`).
+
+| Reader | US address | What it does |
+|---|---|---|
+| `JunkShop_UseItem`, `Item_RaiseStat` | `0x800C7BFC`, `0x800C8AEC` | An item adds `value * 0.04 * rate` to SPECIAL, MUSCLE, HP or SPEED. The matched C shows this |
+| `Training_Run` | `0x800BB8B4` in `0x800B8EF0` | Multiplies the three training results by the rates of MUSCLE, SPEED and SPECIAL. Read from the disassembly |
+| `Dragon_ApplyGrowth` | `0x800BEC60`-`0x800BF000` in `0x800BE048` | For each dragon slot, multiplies a factor by each of the five rates and changes the five values. The `_Leave` steps of the shops and the Clone Lab call it. Read from the disassembly, and only in part |
+
+So the phrase, the species and the name category set how fast a dragon
+grows, and not only where it starts.
+
+Other facts from `JunkShop_UseItem` (matched C):
+
+- Items 0 to 2 raise SPECIAL only when the item number is the same as
+  the type of the dragon (record offset `0x02`).
+- One item adds 1 to ATTACKS, up to 99. One adds 5 to WISDOM, up to 99.
+- The money is at save offset `0x224` (`0x80084574`). The step compares
+  it with `gJunkItemPrices` (`0x800FCF70`) and subtracts the price.
+- `Item_RaiseStat` adds the whole part of the gain only. The fraction is
+  changed to an integer before it is multiplied by 100, so the result is
+  always 0. A value stops at 999.99.
 
 ## What this means for a player
 
@@ -94,17 +121,16 @@ record field at that offset.
 - The game changes the phrase by a small random step three times of
   four. The same phrase can give different dragons.
 - The name selects the type through the sum of its codes.
-- A name from the first word list (category 1) replaces the second set of
-  values. A name from the other seven lists changes it by a fixed row.
+- A name from the first word list (category 1) replaces the five growth
+  rates. A name from the other seven lists changes them by a fixed row.
 - The two boosts give 1.2 times in place of 1.1 times on two values.
 
 ## Not done
 
-- Which columns of the table are weight and HP: read the code that draws
-  the NAME, AGE, WEIGHT and HP labels.
-- What the second set of five values is: find the code that reads record
-  offsets `0x4A`-`0x5C`. Training or the level-up code is the first place
-  to look.
+- Weight is inferred. Read the code that draws the WEIGHT label to
+  measure it.
+- `Dragon_ApplyGrowth` and `Training_Run` are not matched. Read them in
+  full to get the factors and the limits of the growth.
 - The jump tables at `0x8009FC1C` (type by species) and `0x8009FC3C`
   (offset `0x67`) are not read case by case.
 - `Nursery_MakeDragon` is not matched. This doc is from its disassembly.

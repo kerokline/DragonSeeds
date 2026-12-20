@@ -5,7 +5,7 @@ s32 Rng_Range(s32 arg0);
 void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-void func_800BE048(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6);
 void Dlg_DrawNextIcon(void);
 
@@ -81,7 +81,7 @@ check:
                     func_8001A840(1, 0, 0x10E, 0x1E);
                 }
             } else if (D_8010D140 != 0) {
-                func_800BE048(0, 0, 0, 1, 0, 0, 0);
+                Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);
                 D_8008A778 = 0x10001;
             }
             break;
@@ -93,7 +93,7 @@ check:
                 func_80014A68(0x10001, 0x20, 0x50000000, 0);
                 func_8001A840(1, 0, 0x10E, 0x1E);
             } else {
-                func_800BE048(0, 0, 0, 1, 0, 0, 0);
+                Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);
                 D_8008A778 = 0x10001;
             }
             break;
