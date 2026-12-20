@@ -24,6 +24,8 @@ the result in the doc it belongs to.
    none. Round 6 had 2 lanes on the two breeding functions that had a
    name and a traced logic, and both matched. So trace and name a
    function before a matching try. Leads, all US:
+   - [`drafts/README.md`](../drafts/README.md) lists each draft with a
+     count from one script. Start there.
    - The near-miss table in `matching.md`. Exe `0x8001365C` and
      `0x80018218` are 2 differences off, and exe `0x8001B06C` is 3. SM
      `0x800A15A4` and `0x800CCD78` are 4. SM `0x800B4E2C` and VS
@@ -116,16 +118,23 @@ the result in the doc it belongs to.
      - Each trace doc has a "Not done" list. No trace doc compares JP.
      - The trace docs give the PS1 names of some SDK calls from the
        argument shape only. Confirm each one when the library is split.
-7. **Put the JP porting tools in `tools/`.** The scripts that find a JP
-   twin, map the symbols and add the segment are in a scratch folder
-   only. The pairing of US and JP functions is not in the repo either.
-   Round 2 also used a script that compares the opcodes of unmatched
-   functions with all built objects to find copies. It is in a scratch
-   folder only.
-   Round 4 added a priority reader, a statement-order permuter and a
-   source-variant runner (`matching.md`, "Notes for the next try"). They
-   are in scratch folders only too. Round 5 added more (`~/ds-r5/`).
-   Three pairs that were "paired by position only" were wrong.
+7. **Use and extend the matching tools.** `tools/match/` has the tools of
+   the lanes as one set: compile and compare (`try.py`), RTL dumps,
+   register priorities, a line permuter, a source-variant runner, a twin
+   search, the JP port helpers and an m2c wrapper
+   ([`tools/match/README.md`](../tools/match/README.md)). [`drafts/`](../drafts/README.md)
+   has the newest draft of 31 open US functions and 7 open JP ports, with
+   one comparable difference count for each, and the notes of the lanes of
+   rounds 5 and 6. Tell each lane to use these tools, to start from the
+   draft, and to save its best draft there when it stops. Still open:
+   - The pairing of US and JP functions is not in the repo. The JP region
+     maps hold the pairs that are ported. `twins.py --other` finds a twin.
+   - `try.py` gives 157 and 171 differences for the JP drafts of TM
+     `0x800A35E8` and VM `0x800A5FB4`. The lanes counted 12 differences
+     and 11 groups. Find the cause before a try on these two.
+   - The drafts of rounds 3 and 4 for functions that have a newer draft,
+     and the variant files of a lane (`_n4`, `_i1`, `_h1`), are in the WSL
+     scratch folders of the owner's machine only.
 8. **Find out what `D_800884DC` (US) is.** The US code updates and tests
    it, and the JP code does not. `D_8005ACA8` is now `gPadPaused`: the
    result of the US-only `Pad_DisconnectPause` ([`modes.md`](modes.md)).
@@ -156,8 +165,8 @@ the result in the doc it belongs to.
   long try on a function of that block.
 - Frost's guide has the sections that `matching.md` names only at commit
   `73f88f8b`. Read it with `git show 73f88f8b:docs/matching.md`.
-- A lane's compare script can count `s8` against `fp`, or hide an offset.
-  Only `make` proves a match.
+- A compare script can hide an offset: `tools/match/try.py` masks the
+  relocated fields. Only `make` proves a match.
 - A `wsl -e bash -lc '...'` command with C text in an inline heredoc can
   break the quotes. Bash then expands `/*` as a file pattern. Write the C
   to a file first, and run a script on it.
