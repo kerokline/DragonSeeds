@@ -23,7 +23,10 @@ Status is not restated here. `STATUS.md` is authoritative.
    go to `build/` or a scratch folder. splat output (`asm/`, `assets/`) is
    made from the retail exe, so it is game data too: the build regenerates
    it, and git never holds it. Names, sizes, addresses and hashes are fine.
-   Contents are not. `tools/check-game-data.sh` enforces this in CI and in
+   Contents are not. On the wiki, a fact about the game is not game data:
+   a page can give a full list or a full rule that states facts about the
+   game, in our own words (wiki `editing.md`). The disc's code and tables
+   stay out. `tools/check-game-data.sh` enforces this in CI and in
    the pre-commit hook (`git config core.hooksPath .githooks`).
 2. **The matching C is the record.** A change that makes a function stop
    matching is a bug, whatever it improves. Changes for the native build go

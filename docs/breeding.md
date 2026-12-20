@@ -67,7 +67,7 @@ of the record.
 
 | Offset | Size | Value | Meaning |
 |---|---|---|---|
-| `0x01` | 1 | from the species (`Breed_NameDragon`) | not known |
+| `0x01` | 1 | from the species (`Breed_NameDragon`) | The species number. `func_800A18AC` uses it, less 10 when it is 10 or more, times 3, as the row of the species name table `0x800DFA00` |
 | `0x02` | 1 | from `gBreedNameSum`, by species (see "The type") | The index of the TYPE label on the status panel: 0 Fire, 1 Aqua, 2 Storm. So the name selects the type |
 | `0x04` | 20 | the name | |
 | `0x36`, `0x38` | 2, 2 | whole part of `v[0]`, and its fraction times 100 | **inferred**: weight. It is the only main value left, WEIGHT is the only label left, and the panel shows it with one decimal |
@@ -78,10 +78,10 @@ of the record.
 | `0x4A`-`0x5C` | 2 each | five pairs: `g[i] / 100`, then `g[i]`, less 100 when it is 100 or more. The order is `g[0]`, `g[1]`, `g[3]`, `g[2]`, `g[4]` | The growth rate of each of the five values above, in the same order: `0x4A` for `0x36`, `0x4E` for HP, `0x52` for SPEED, `0x56` for MUSCLE, `0x5A` for SPECIAL. A rate of 1.00 is stored as 1 and 0 (see "Growth rates") |
 | `0x5F` | 1 | `v[3]` | WISDOM |
 | `0x60` | 1 | `v[6]` | ATTACKS: the count of special attacks |
-| `0x66` | 1 | 0 when a boost is value 3 (Muscle), 1 when a boost is value 6 (Special), and 2 when not | not known. **guess**: the form of the species. The species name table has three names for each species |
-| `0x67` | 1 | 1 for some phrase numbers from `0x20` to `0x2B` (a jump table), 0 for all others | not known |
+| `0x66` | 1 | 0 when a boost is value 3 (Muscle), 1 when a boost is value 6 (Special), and 2 when not | The branch of the form tree: 0 and 1 select a branch, and 2 lets the game select one at random (see "The form") |
+| `0x67` | 1 | 1 for some phrase numbers from `0x20` to `0x2B` (a jump table), 0 for all others | When it is 1, the fourth stage step always gives the third last form (see "The form") |
 | `0x68` | 1 | 0 | not known |
-| `0x69`, `0x6A` | 1, 1 | `v[7]`, `v[8]` | not known |
+| `0x69`, `0x6A` | 1, 1 | `v[7]`, `v[8]` | The first two of six bytes, one for each stage step. A stage step adds the byte of the step before it to WISDOM (see "The form") |
 
 The meaning of SPEED, MUSCLE, SPECIAL, WISDOM and ATTACKS is measured:
 the status panel `0x800A1E58` draws each of these labels beside the
@@ -103,6 +103,90 @@ to 5. The species order is the order of the species name table.
 | 4 Crustacean | 1 | Aqua |
 | 5 Natura | 2 | Storm |
 | 6 Spirit | `n / 3` | Fire, Aqua |
+
+## The form
+
+Status: **measured** 2026-12-20 on the US disc, from the disassembly of
+`Dragon_ApplyGrowth` (`0x800BE048`-`0x800BE7E0`) and the matched C of
+`func_800A18AC` (`JOB/SM.X`) and `func_800A0D88` (`JOB/VM.X`).
+
+The form of a dragon is not stored. Two record bytes give it:
+
+| Offset | Meaning |
+|---|---|
+| `0x28` | The stage, from 0 to 5. A stage step adds 1 |
+| `0x29` | The path, from 0 to 11. It is `6 * a + 3 * b + c` (below) |
+
+`func_800A0D88` of `JOB/VM.X` reads the form number from a table of 12
+rows of 6 bytes (`0x800AA664`): the row is the path and the column is the
+stage. The table has 11 form numbers, 0 to 10, and it is a tree:
+
+| Stage | Form number |
+|---|---|
+| 0 | 0 |
+| 1 | 1 when `a` is 0, 2 when `a` is 1 |
+| 2 | 3 when `a` is 0, 4 when `a` is 1 |
+| 3 | 5, 6, 7 or 8, from `a` and `b` |
+| 4 and 5 | The form of stage 3 when `c` is 0. 9 when `c` is 1. 10 when `c` is 2 |
+
+So each species has 11 forms. The record offset `0x01` is the species.
+
+Only one function in the eight US images reads record offset `0x66`:
+`Dragon_ApplyGrowth`, at `0x800BE2C0`. A scan of each image for a load
+of a byte at that offset, from a record pointer, from the save block or
+from an absolute address, found no other reader.
+
+`Dragon_ApplyGrowth` adds its time argument to the record offset `0x26`.
+The argument is a count of 3-hour steps, and a game day from 06:00 to
+24:00 has 6 of them (`func_800A7800`, matched C). Each 6 steps add 1 to
+the age at `0x24` (999 at most), so the age is in days. Then, when the
+record offset `0x03` is 0, the function sets it to 1 and makes a stage
+step. A jump table on the stage (`0x8009E0C8`, 5 cases) sets the path:
+
+| Stage before the step | What the step does |
+|---|---|
+| 0 | `a` is the byte at `0x66` when that byte is 0 or 1. If not, `a` is `Rng_Range(2)`. The path becomes `6 * a` |
+| 1 | No change to the path |
+| 2 | `b`: with `n` = record `0x2C` and `age` = record `0x24`, `b` is 1 when `n * 100 / (age * 6)` is more than 40, and 0 when not, or when `n` is 0. A debug print calls the two results "A TYPE" and "B TYPE". The path grows by `3 * b` |
+| 3 | `c`: see below. The path grows by `c` |
+| 4 | No change to the path |
+| 5 or more | The step sets the record offset `0x00` to 0, but not for slot 17. **inferred**: the dragon dies. A debug string says so |
+
+The value `c` of the fourth step:
+
+1. When the record offset `0x67` is 1, `c` is 2.
+2. If not, `p` is 10 when the record offset `0x30` is 0. In all other
+   cases `p` is WISDOM divided by 4, and 25 at most.
+3. The game makes up to 10 rounds. In each round it takes three random
+   numbers from 0 to 100. When the first is 10 or less, `c` is 1. If not,
+   when the second is `p` or less, `c` is 2. If not, when the third is
+   `90 - p` or less, `c` is 0. If not, the next round starts.
+4. After 10 rounds with no result, `c` is 0.
+
+So a high WISDOM makes form 10 more probable, and some phrases give form
+10 always.
+
+The names agree with this. `func_800A18AC` draws the species name from
+the table `0x800DFA00`, which has three names for each species. A table
+of 3 rows of 6 bytes (`0x800E46DC`) gives a class from `path % 3` (the
+value `c`) and the stage. Class 5 draws the second name and class 6 the
+third. Classes 5 and 6 are only at stages 4 and 5, in the rows of `c` 1
+and 2. `Dragon_ApplyGrowth` does nothing to a record of class 6.
+
+Other facts from the stage steps (read from the disassembly):
+
+- A step adds a byte to WISDOM, 99 at most. The bytes are at record
+  offsets `0x69` to `0x6E`, one for each stage, and a step uses the byte
+  of the stage before it. `Nursery_MakeDragon` writes the first two. The
+  steps write the others: the step of stage 1 writes 2 to the last four,
+  the step of stage 2 writes 8 to 12, the step of stage 3 writes 4 to 6
+  when `c` is 0 or 1, and the step of stage 4 writes 3.
+- The 8 to 12 of stage 2 comes from `record 0x2E * 100 / record 0x2C`:
+  8 below 50, 9 below 75, 10 below 90, 11 below 95, and 12 from 95.
+  **inferred**: `0x2C` is the count of fights and `0x2E` the count of
+  wins, because the quotient is used as a percentage.
+- A step with a stage above 0 also adds `(100 - that percentage) / 20`
+  to ATTACKS, 99 at most, when `0x2C` is more than 0.
 
 ## The small tables
 
@@ -152,6 +236,8 @@ Other facts from `JunkShop_UseItem` (matched C):
 - A name from the first word list (category 1) replaces the five growth
   rates. A name from the other seven lists changes them by a fixed row.
 - The two boosts give 1.2 times in place of 1.1 times on two values.
+- A Muscle boost or a Special boost also selects the first branch of the
+  form tree. With no such boost, the game selects the branch at random.
 
 ## Compared with the fan research
 
@@ -168,7 +254,7 @@ from play.
 | Wisdom and the attack count do not change with the species | Confirmed |
 | The types that each species can have | All 8 species are the same as the jump table |
 | The name selects the type, and the phrase does not | Confirmed. The rule is the sum of the first 6 glyph codes, modulo 6. It gives the type that the fan tests report for each name that they give |
-| The form of a dragon looks random | Not confirmed. Record offset `0x66` is a lead |
+| The form of a dragon looks random | Partly. The form comes from the stage and the path (see "The form"). The first branch is random only when the player selects neither Muscle nor Special in the Nursery. The last branch is random, and WISDOM changes its chances |
 | The phrase and the species change the growth rates | Confirmed: `0x8009ED48` and `0x8009FBC0` |
 | Weight has a digit that the game does not show | Confirmed for the record: it keeps hundredths, and the panel shows tenths. The phrase table has tenths only. The second decimal comes from the multiplication by 1.1 or 1.2 |
 | To select weight in the Nursery raises the weight, not its rate | Confirmed |
@@ -190,6 +276,8 @@ and on the table, so no fan data and no game data was copied.
   full to get the factors and the limits of the growth.
 - The jump table at `0x8009FC3C` (offset `0x67`) is not read case by
   case.
-- Check the guess for offset `0x66`: find the code that reads it.
+- `Dragon_ApplyGrowth` is read to `0x800BE7E0` only. The code after it, and the code that clears record offset `0x03`, are not read.
+- The meaning of record offsets `0x2C`, `0x2E` and `0x30` is inferred or not known.
+- `JOB/VS.X` and the other overlays are not checked for a second table of forms.
 - `Nursery_MakeDragon` is not matched. This doc is from its disassembly.
 - JP is not checked. JP names are 6 glyphs, so the name sum can differ.
