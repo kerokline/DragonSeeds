@@ -1,4 +1,4 @@
-/* JP 0x800CAE80 (US 0x800CD6C4): about 30 ideas, 3 diffs left. First difference at JP 0x800CB4FC: retail adds (i % 2) * 16 and i * 64 into v0 (tied to the i % 2 term, i * 64 computed first) and stores unk4 at once; ours puts the sum in a1 and stores it after unk8. Everything else matches. Twin checked by its writes to D_8010DAAC, D_80100BE8, D_80100BE6, D_80100BD9 and its calls to func_800D39C8 and func_800D5E0C. JP-only names used here: D_8009C878_jp, D_8009C924_jp, D_800F9EE0_jp, D_800F6094_jp, D_800F9F62_jp. */
+/* JP 0x800CAE80 (US 0x800CD6C4): about 30 ideas, 3 diffs left. First difference at JP 0x800CB4FC: retail adds (i % 2) * 16 and i * 64 into v0 (tied to the i % 2 term, i * 64 computed first) and stores unk4 at once; ours puts the sum in a1 and stores it after unk8. Everything else matches. Twin checked by its writes to D_8010DAAC, D_80100BE8, D_80100BE6, D_80100BD9 and its calls to func_800D39C8 and func_800D5E0C. JP-only names used here: D_8009C878_jp, D_8009C924_jp, D_800F9EE0_jp, D_800F6094_jp, D_800F9F62_jp. Round 7: seven more orders of the unk4 sum, none better. */
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */

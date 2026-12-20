@@ -33,6 +33,20 @@ typedef struct {
     /* 0x0F */ u8 unkF;
 } Sprite;
 
+#ifdef VERSION_JP
+/* The JP save block is shorter (data) */
+typedef struct {
+    /* 0x000 */ u8 unk0[0x214];
+    /* 0x214 */ s32 unk224;
+    /* 0x218 */ u8 unk228[0xF8];
+    /* 0x310 */ u8 unk320;
+    /* 0x311 */ u8 unk321[0x17];
+    /* 0x328 */ u8 unk348;
+} Unk84350;
+
+/* JP adds the row before the index (text) */
+#define PRICE_ADJ(n) (*(D_800F8920[1] + (n)))
+#else
 typedef struct {
     /* 0x000 */ u8 unk0[0x224];
     /* 0x224 */ s32 unk224;
@@ -41,6 +55,9 @@ typedef struct {
     /* 0x321 */ u8 unk321[0x27];
     /* 0x348 */ u8 unk348;
 } Unk84350;
+
+#define PRICE_ADJ(n) (D_800F8920[1][(n)])
+#endif
 
 extern Unk84350 gSave;
 extern u8 D_80084698;
@@ -198,7 +215,7 @@ void WeaponShop_Buy(void) {
                 break;
             case 1:
                 func_800C490C((D_800F8768[D_8010D34C][D_8010D323] +
-                               D_800F8920[1][D_8010D34C]) * 2);
+                               PRICE_ADJ(D_8010D34C)) * 2);
                 break;
             }
             if (D_8010DB44 & 8) {
@@ -217,6 +234,31 @@ void WeaponShop_Buy(void) {
         }
         func_80035440(&D_8010DAB8, D_8008A7D8[D_800972FC], 0);
     }
+#ifdef VERSION_JP
+    /* JP: the last argument depends on the text, and no next-line icon
+       (logic) */
+    if (gDlgLineDone != 0) {
+        /* REFACTOR(count): a local stops thread_jumps from joining this
+           test with the next test of D_8010D29C. */
+        s16 on = D_8010D29C;
+
+        if (on != 0) {
+            if (gDlgText == D_800FA4F8) {
+                Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0);
+            } else {
+                Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
+            }
+        }
+    } else {
+        gDlgLineDone = 1;
+        func_800BF980();
+    }
+    if (D_8010D29C != 0) {
+        if (gDlgTextDone != 0) {
+            sel = Menu_DrawChoices(D_80100BD8, 0, 2);
+        }
+    }
+#else
     if (gDlgLineDone != 0) {
         if (D_8010D29C != 0) {
             Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
@@ -232,8 +274,9 @@ void WeaponShop_Buy(void) {
             sel = Menu_DrawChoices(D_80100BD8, 0, 2);
         }
     }
+#endif
     if (D_8010D29C == 0 && D_8010D32C == 0x28) {
-        if (gPadPressed & 0x40) {
+        if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
             if (gSave.unk348 <= D_8010D34C && gSave.unk320 != 0) {
                 gDlgText = D_800FA4F8;
@@ -242,7 +285,7 @@ void WeaponShop_Buy(void) {
             }
             gDlgLineDone = 0;
             D_8010D29C = 1;
-        } else if (gPadPressed & 0x10) {
+        } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
             gWeaponShopStep = 0x80000003;
             D_8010DAF4 = 0;
@@ -341,7 +384,7 @@ void WeaponShop_Buy(void) {
             }
         }
     } else if (D_8010D29C != 0 && gDlgTextDone != 0 && sel != 0) {
-        if (gPadPressed & 0x40) {
+        if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
             if (D_80100BD8 == 0) {
                 D_80100BD0 = 0;
@@ -366,7 +409,7 @@ void WeaponShop_Buy(void) {
                     case 1:
                         have = gSave.unk224;
                         tv = D_800F8398[idx = (D_800F8768[D_8010D34C][D_8010D323] +
-                                               D_800F8920[1][D_8010D34C]) * 2][0];
+                                               PRICE_ADJ(D_8010D34C)) * 2][0];
                         if (have >= tv * D_8010D2B0) {
                             gSave.unk224 = have - tv * D_8010D2B0;
                             Snd_PlaySe(9);
@@ -382,7 +425,7 @@ void WeaponShop_Buy(void) {
                 D_80100BD8 = 0;
                 D_80100BD4 = 0;
             }
-        } else if (gPadPressed & 0x10) {
+        } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
             D_8010D29C = 0;
             D_80100BD8 = 0;

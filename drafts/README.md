@@ -90,8 +90,10 @@ python3 tools/match/try.py drafts/jp/sm/800BCF50.c --version jp --aligned -q --f
 ```
 
 The counts of TM `0x800A35E8` and VM `0x800A5FB4` are much higher than
-the counts in `docs/matching.md` (12 differences and 11 groups). The cause
-is not examined.
+the counts in `docs/matching.md` (12 differences and 11 groups). The
+cause is one swap of two saved registers, which changes almost every row
+([`notes/r7-jp.md`](notes/r7-jp.md)). The earlier lanes counted structure
+only.
 
 | Image | Function (US) | JP address | Differences | File | From |
 |---|---|---|---|---|---|
@@ -99,9 +101,9 @@ is not examined.
 | `JOB/TM.X` | `0x800A35E8` | `0x800A190C` | 157 | [`jp/tm/800A35E8.c`](jp/tm/800A35E8.c) | round 4, lane `jp-dmtmvm` |
 | `JOB/VM.X` | `0x8009E290` | `0x8009C718` | 2 | [`jp/vm/8009E290.c`](jp/vm/8009E290.c) | round 4, lane `jp-dmtmvm` |
 | `JOB/VM.X` | `0x800A5FB4` | `0x800A4584` | 171 | [`jp/vm/800A5FB4.c`](jp/vm/800A5FB4.c) | round 4, lane `jp-dmtmvm` |
-| `JOB/SM.X` | `0x800C1D68` | `0x800BF694` | 1 | [`jp/sm/800C1D68.c`](jp/sm/800C1D68.c) | round 5, lane `jp` |
 | `JOB/SM.X` | `0x800CD6C4` | `0x800CAE80` | 3 | [`jp/sm/800CD6C4.c`](jp/sm/800CD6C4.c) | round 4, lane `jp-sm` |
 | `JOB/SM.X` | `0x800BCF50` | `0x800BAE08` | 2 | [`jp/sm/800BCF50.c`](jp/sm/800BCF50.c) | round 5, lane `jp` |
+| `JOB/SM.X` | `0x800B4E2C` | `0x800B2E78` | 2 | [`jp/sm/800B4E2C.c`](jp/sm/800B4E2C.c) | round 7, lane `jp` |
 
 ## Notes
 

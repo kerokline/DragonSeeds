@@ -136,7 +136,7 @@ segments:
       - [0x8070, c, main/8001A9A0]
       - [0x812C, c, main/8001AA58]
       - [0x8168, c, main/8001A6B4]
-      - [0x8190, asm]
+      - [0x8190, c, main/800187F4]
       - [0x838C, c, main/800189FC]
       - [0x8550, c, main/80018BBC]
       - [0x8650, c, main/80018CC4]

@@ -1,4 +1,4 @@
-/* OPEN (JP 0x8009C718, VM): about 30 ideas. 3 instructions differ, in the schedule after the func_8001AE4C call of the flags & 1 block: retail computes arg1 * 4 before it loads %hi/%lo(D_800AB290); ours loads the base first. All else matches (relocations not yet checked). */
+/* OPEN (JP 0x8009C718, VM): 2 differences (try.py, round 7). After the func_8001AE4C call of the flags & 1 block, retail computes arg1 * 4 before it loads %hi/%lo(D_800AB290); our RTL loads the base first, and sched keeps that order on a tie. Pointer and integer forms of the address change nothing (drafts/notes/r7-jp.md). */
 #include "common.h"
 
 typedef struct {

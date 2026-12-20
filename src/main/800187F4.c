@@ -83,5 +83,8 @@ void func_800187F4(s32 idx) {
     D_8009216C[3] = 1;
     D_80092118[3].a = 1;
     D_80092118[3].b = idx;
+#ifndef VERSION_JP
+    /* JP does not have this statement (logic) */
     D_800884DC &= 1;
+#endif
 }
