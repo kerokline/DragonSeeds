@@ -19,7 +19,18 @@ typedef struct {
 } D_800A8440_t;
 
 extern D_8008D770_t D_8008D770[];
+#ifdef VERSION_JP
+/* JP adds the row and the record before the symbol only with a real
+ * array of 40-byte records. */
+typedef struct {
+    u8 unk0[40];
+} D_80093250_t;
+extern D_80093250_t D_80093250[][15];
+#define F43C_CHAR(i, n) D_80093250[arg0][i].unk0[(n) + 7]
+#else
 extern u8 D_80093250[][600];
+#define F43C_CHAR(i, n) D_80093250[arg0][(n) + 7 + (i) * 40]
+#endif
 extern s32 D_800A3728[];
 extern D_800A8440_t D_800A8440[];
 
@@ -54,7 +65,7 @@ void func_8009F43C(s32 arg0, s32 arg1) {
                 s32 v;
 
                 for (n = j = 0; n < 5; n++) {
-                    buf[j] = D_80093250[arg0][n + 7 + i * 40];
+                    buf[j] = F43C_CHAR(i, n);
                     if (j != 0 || buf[0] != 0x30 || n >= 4) {
                         j++;
                     }
