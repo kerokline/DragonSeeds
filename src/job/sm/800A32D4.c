@@ -1,4 +1,3 @@
-// 3 differences, first: the tail keeps the full address of D_8010D230 (from the D_800931F8 y store) in s1 across func_80035360; retail keeps only the %hi in s0 and adds %lo after the call
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
@@ -60,6 +59,7 @@ typedef struct {
     /* 0xF */ u8 unkF;
 } Unk931F8;
 
+extern char D_8009D928[];
 extern s16 D_8008A77A;
 extern s32 D_8010D230[];
 extern s32 D_8010D1F8[];
@@ -99,7 +99,7 @@ void WeaponStorage_Run(void) {
     s16 g;
 
     if (D_8008A77A != 0) {
-        func_800168F4("DT\\S1000.DAT", 0x80160000);
+        func_800168F4(D_8009D928, 0x80160000);
         for (i = 14; i >= 0; i--) {
             D_8010D230[i] = 0;
         }
@@ -373,6 +373,12 @@ void WeaponStorage_Run(void) {
         D_800931F8[i].unkD = k;
         D_800931F8[i].unkE = k;
         func_80035360(&D_800931F8[1], D_8005AC58[D_800972FC], 4);
+        /* REFACTOR(weight): an empty loop. Its end note stops the first cse
+         * pass here, so the full address of D_8010D230 is not kept across the
+         * call above. The second cse pass then shares only the %hi. It may be
+         * a debug macro that expands to nothing in the release build. */
+        do {
+        } while (0);
         if (D_8010D1F8[3] != 5) {
             lim = 100;
             if (gSave.unk38F < 100) {
