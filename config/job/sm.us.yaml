@@ -146,7 +146,7 @@ segments:
       - [0x2E5C4, c, 800CBCDC]
       - [0x2E6A0, c, 800CBDB8]
       - [0x2EA04, c, 800CC11C]
-      - [0x2EC20, asm, sm_text_2EC20]
+      - [0x2EC20, c, 800CC338]
       - [0x2F158, c, 800CC870]
       - [0x2F284, c, 800CC99C]
       - [0x2F350, c, 800CCA68]
