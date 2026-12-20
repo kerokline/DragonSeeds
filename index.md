@@ -38,6 +38,17 @@ The project makes two things:
 - [Toolchain](toolchain.html): the compiler and SDK that built the game.
 - [Breeding](breeding.html): the arithmetic that makes a new dragon from
   a species, a phrase and a name.
+- [Battle](battle.html): the turns, the commands, the damage rules and
+  the type rule.
+- [Training Center](training.html): the fee, the two minigames and the
+  virtual battle.
+- [Tournament and wager battles](tournament.html): the divisions, the
+  prizes and the opponents.
+- [The forest and the Biobank](forest.html): where wild dragons come
+  from, and the storage of dragons.
+- [The town](town.html): the map, the home, the shops and the save file.
+- [Two-player modes](two-player.html): the team battle, the trade and
+  the wager battle.
 - [Community research](community.html): the GameFAQs guide and breeding
   research by players.
 - [Editing this wiki](editing.html)

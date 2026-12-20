@@ -7,6 +7,7 @@ nav_order: 4
 
 *Summary of [`docs/overlays.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/overlays.md),
 measured 2026-12-18, and of [`docs/text.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/text.md),
+and of [`docs/modes.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/modes.md),
 measured 2026-12-20. Those files have the method and the evidence.*
 
 The game's main executable is not all of its code. Seven more files in the
@@ -41,17 +42,34 @@ measured on the North American disc.
 | `CM.X` | 6 | The setup of a two-player team battle |
 | `TM.X` | 8 | A trade between two memory cards |
 | `VM.X` | 8 | The setup of a two-player battle with a wager |
-| `VS.X` | 0 | Probably the 3D battle. It has no text |
+| `VS.X` | 0 | The 3D battle. It has no text |
 
-The code that loads the overlays is not read yet, so the game mode that
-loads each file is not measured.
+## Which mode loads each overlay
+
+The main program has a mode number. Each mode loads its own overlays. This
+is measured on the North American disc, from the code that loads the
+files.
+
+| Mode | Overlays | What it is |
+|---|---|---|
+| 2 | `DM.X` | The title menu, the load screen and the start of a new game |
+| 3 | `DM.X`, `VS.X`, `O1.X`, `SM.X` | The single-player game: the first scenes, the first battle, one story scene, then the town. The town loads `VS.X` for each battle |
+| 4 | `VM.X`, `VS.X` | The two-player battle with a wager |
+| 5 | `CM.X`, `VS.X` | The two-player team battle |
+| 6 | `TM.X` | The trade |
+
+The title menu selects modes 4, 5 and 6. A loaded game or a new game
+selects mode 3. [Battle](battle.html) shows what `VS.X` does, and
+[Two-player modes](two-player.html) shows modes 4 to 6.
 
 ## The town overlay
 
 `SM.X` holds most of the game. It runs one **scene** at a time from a
-table of 20 scenes. Eight scenes have a name now: the save screen, the
-wager battles, the tournament, the forest, the Training Center, the
-weapon shop, the junk shop and the Clone Lab.
+table of 20 scenes. All 20 have a name now. [The town](town.html) shows
+the map, the home and the shops. These places have their own page: the
+[Training Center](training.html), the
+[tournament and the wager battles](tournament.html), and
+[the forest and the Biobank](forest.html).
 
 A scene has **steps**, for example a greeting, a menu and a purchase. A
 state number selects the step. The Clone Lab has four rooms, and each room
