@@ -43,7 +43,7 @@ extern char D_8009D958[];
 extern char D_8009D964[];
 extern char D_8009D974[];
 extern char D_8009D97C[];
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern s16 D_8008A756;
 extern u8 D_800884C0;
 extern s32 D_8008A780;
@@ -76,12 +76,12 @@ s32 func_8001A654(s32 count, Entry28 *p);
 void func_8004A140(char *, ...);
 s32 func_80049FE0(void *, char *, s32);
 void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A6DC(s32);
+void Snd_PlaySe(s32);
 void func_8009F30C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001AE4C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_80035610(Sprite *, S20 *, s32);
-void func_8001B834(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
-void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
 /* US 0x800A0F84 (JOB/DM.X) */
 void func_800A0F84(void) {
@@ -179,13 +179,13 @@ void func_800A0F84(void) {
     case 6:
         D_800C25A0[1]++;
     case 7:
-        if (D_8008A938 & BTN_A) {
+        if (gPadPressed & BTN_A) {
             D_800C2714 = 0;
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
             D_800C25A0[1]++;
-        } else if (D_8008A938 & BTN_B) {
+        } else if (gPadPressed & BTN_B) {
             D_800C2714 = 1;
-            func_8001A6DC(4);
+            Snd_PlaySe(4);
             D_800C25A0[1]++;
         }
         break;
@@ -213,25 +213,25 @@ void func_800A0F84(void) {
     func_8001AE4C(6, 0, 0x340, 0, 0x50000000, 0x20, 0x28, p[0xA], p[0xB], p[0xC], p[0xD], 0x3A0, 0x1E0);
     func_80035610(&D_80092248[0], &D_8008A7B0[D_800972FC], 0);
     func_80035610(&D_80092248[3], &D_8008A7D8[D_800972FC], 1);
-    func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 #ifdef VERSION_JP
     /* JP draws 19 wider glyphs in each row from one of two texts, and 8
        glyphs in the last line. */
     if (D_800C26F0 == 0) {
         for (j = 0; j < 4; j++) {
             for (i = 0; i < 19; i++) {
-                func_8001B490(D_800ACFC0_jp[j][i], i * 14 + 0x18, j * 16 + 0x70, 0x20001);
+                Text_DrawGlyph(D_800ACFC0_jp[j][i], i * 14 + 0x18, j * 16 + 0x70, 0x20001);
             }
         }
     } else {
         for (j = 0; j < 4; j++) {
             for (i = 0; i < 19; i++) {
-                func_8001B490(D_800AD060_jp[j][i], i * 14 + 0x18, j * 16 + 0x70, 0x20001);
+                Text_DrawGlyph(D_800AD060_jp[j][i], i * 14 + 0x18, j * 16 + 0x70, 0x20001);
             }
         }
     }
     for (i = 0; i < 8; i++) {
-        func_8001B490(D_800B0498[i], i * 14 + 0xB0, 0xC0, 0x20001);
+        Text_DrawGlyph(D_800B0498[i], i * 14 + 0xB0, 0xC0, 0x20001);
     }
 #else
     text = D_800B0488[D_800C26F0];
@@ -239,11 +239,11 @@ void func_800A0F84(void) {
         y = j * 16 + 0x70;
         k = j * 0x24;
         for (i = 0; i < 0x24; i++) {
-            func_8001B490((&text[i])[k], i * 8 + 0x10, y, 0x20001);
+            Text_DrawGlyph((&text[i])[k], i * 8 + 0x10, y, 0x20001);
         }
     }
     for (i = 0; i < 10; i++) {
-        func_8001B490(D_800B0498[i], i * 8 + 0xB0, 0xC0, 0x20001);
+        Text_DrawGlyph(D_800B0498[i], i * 8 + 0xB0, 0xC0, 0x20001);
     }
 #endif
 }

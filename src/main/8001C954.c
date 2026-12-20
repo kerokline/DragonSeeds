@@ -34,7 +34,7 @@ typedef struct {
 
 void func_8001E1E8(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
 void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
-void func_8001A6DC(s32 se);
+void Snd_PlaySe(s32 se);
 extern MenuState D_80093880;
 extern s32 D_800938B0;
 extern const SpriteRect D_8001188C[];
@@ -110,7 +110,7 @@ void func_8001C954(void) {
 #endif
     if (D_800938A8 & 0x10001000) {
         D_80093880.v[2]--;
-        func_8001A6DC(0);
+        Snd_PlaySe(0);
 #ifdef VERSION_JP
         if (D_80093878 == 2 && D_80093880.v[2] == 2) {
 #else
@@ -124,7 +124,7 @@ void func_8001C954(void) {
     }
     if (D_800938A8 & 0x40004000) {
         D_80093880.v[2]++;
-        func_8001A6DC(0);
+        Snd_PlaySe(0);
 #ifdef VERSION_JP
         if (D_80093878 == 2 && D_80093880.v[2] == 2) {
 #else
@@ -144,14 +144,14 @@ void func_8001C954(void) {
         func_80035E30(&D_80092170[C954_ROW - 1], &D_8005AC58[D_800972FC], 1);
         if (D_800938A8 & 0xA000) {
             D_80093880.v[3] ^= 1;
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
         }
         if (D_80093878 == 1 || D_80093878 == 4) {
             D_80092170[C954_ROW].cy++;
             func_80035E30(&D_80092170[C954_ROW], &D_8005AC58[D_800972FC], 1);
             if (D_800938A8 & 0xA0000000) {
                 D_80093880.v[4] ^= 1;
-                func_8001A6DC(1);
+                Snd_PlaySe(1);
             }
         }
         break;
@@ -162,12 +162,12 @@ void func_8001C954(void) {
         if (D_800938A8 & 0x80008000) {
             C954_V4(D_80093880.v[2])--;
             C954_V4(D_80093880.v[2]) &= 3;
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
         }
         if (D_800938A8 & 0x20002000) {
             C954_V4(D_80093880.v[2])++;
             C954_V4(D_80093880.v[2]) &= 3;
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
         }
         break;
     case 3:
@@ -175,7 +175,7 @@ void func_8001C954(void) {
         func_80035E30(&D_80092170[7], &D_8005AC58[D_800972FC], 1);
         if (D_800938A8 & 0xA000A000) {
             D_80093880.v[7] ^= 1;
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
         }
         break;
 #ifndef VERSION_JP
@@ -183,7 +183,7 @@ void func_8001C954(void) {
         D_80092170[8].cy++;
         func_80035E30(&D_80092170[8], &D_8005AC58[D_800972FC], 1);
         if (D_800938A8 & 0x400040) {
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
             D_80093874 = 1;
         }
         break;
@@ -208,7 +208,7 @@ void func_8001C954(void) {
     D_80088690[3] = D_80093880.v[7];
 #ifdef VERSION_JP
     if (D_800938A8 & 0x08000800) {
-        func_8001A6DC(4);
+        Snd_PlaySe(4);
         D_80093874 = 1;
     }
     if (D_800938A8 & 0x400040) {
@@ -216,6 +216,6 @@ void func_8001C954(void) {
     if (D_800938A8 & 0x100010) {
 #endif
         D_80093880.v[1] = 0x80000000;
-        func_8001A6DC(4);
+        Snd_PlaySe(4);
     }
 }

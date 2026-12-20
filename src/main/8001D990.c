@@ -34,7 +34,7 @@ typedef struct {
 
 void func_8001E1E8(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
 void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
-void func_8001A6DC(s32 se);
+void Snd_PlaySe(s32 se);
 void func_8001A7B8(s32 arg);
 void func_80019060(void);
 void func_8001AA58(void);
@@ -121,7 +121,7 @@ void func_8001D990(void) {
 #endif
     if (D_800938A8 & 0x10001000) {
         D_80093880.v[2]--;
-        func_8001A6DC(0);
+        Snd_PlaySe(0);
 #ifdef VERSION_JP
         if (D_80093880.v[2] < 0) {
             D_80093880.v[2] = 2;
@@ -132,7 +132,7 @@ void func_8001D990(void) {
     }
     if (D_800938A8 & 0x40004000) {
         D_80093880.v[2]++;
-        func_8001A6DC(0);
+        Snd_PlaySe(0);
 #ifdef VERSION_JP
         if (D_80093880.v[2] >= 3) {
             D_80093880.v[2] = 0;
@@ -148,7 +148,7 @@ void func_8001D990(void) {
         if (D_800938A8 & 0xA000A000) {
             D_8008A718[3] ^= 1;
             func_8001AA58();
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
         }
         break;
     case 1:
@@ -194,7 +194,7 @@ void func_8001D990(void) {
         D_80092170[7].cy++;
         func_80035E30(&D_80092170[7], &D_8005AC58[D_800972FC], 1);
         if (D_800938A8 & 0x400040) {
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
             D_80093874 = 1;
             if (D_80093878 > 0) {
                 if (D_80093878 < 3) {
@@ -230,11 +230,11 @@ void func_8001D990(void) {
         func_80035E30(&D_80092170[j], &D_8005AC58[D_800972FC], 1);
     }
     if (D_800938A8 & 0x200020) {
-        func_8001A6DC(1);
+        Snd_PlaySe(1);
     }
 #ifdef VERSION_JP
     if (D_800938A8 & 0x08000800) {
-        func_8001A6DC(4);
+        Snd_PlaySe(4);
         D_80093874 = 4;
     }
     if (D_800938A8 & 0x400040) {
@@ -242,7 +242,7 @@ void func_8001D990(void) {
     if (D_800938A8 & 0x100010) {
 #endif
         D_80093880.v[1] = 0x80000000;
-        func_8001A6DC(4);
+        Snd_PlaySe(4);
         if (D_80093878 > 0) {
             if (D_80093878 < 3) {
                 func_8001A7F0(0);

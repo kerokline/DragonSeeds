@@ -32,8 +32,8 @@ extern s32 D_800C25A4;
 extern s32 D_800C2548;
 extern s32 D_800C2650;
 extern s32 D_80092138[];
-extern s32 D_8008A938;
-extern s32 D_8008A940;
+extern s32 gPadPressed;
+extern s32 gPadRepeat;
 extern s16 D_8008A756;
 #ifdef VERSION_JP
 extern u8 D_800AFE08[][3];
@@ -59,7 +59,7 @@ void func_8001A840(s32 mode, s16 id, s32 unused, s32 arg3);
 void func_8001A938(void);
 void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A7F0(s32);
-void func_8001A6DC(s32);
+void Snd_PlaySe(s32);
 void func_8009F30C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80035610(Sprite *, S20 *, s32);
 
@@ -101,35 +101,35 @@ void func_8009E908(void) {
     case 2:
         D_800C25A0[1]++;
     case 3:
-        if (D_8008A938 & 0x820) {
+        if (gPadPressed & 0x820) {
             func_8001A7F0(0);
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
             func_80014A68(0x10001, 0x20, 0x60000000, 0);
             D_800C25A0[1]++;
-        } else if ((D_8008A940 & 0x8000) && D_800C2708[0] > 0) {
-            func_8001A6DC(0);
+        } else if ((gPadRepeat & 0x8000) && D_800C2708[0] > 0) {
+            Snd_PlaySe(0);
             D_800C2708[0]--;
-        } else if ((D_8008A940 & 0x2000) && D_800C2708[0] < 2) {
-            func_8001A6DC(0);
+        } else if ((gPadRepeat & 0x2000) && D_800C2708[0] < 2) {
+            Snd_PlaySe(0);
             D_800C2708[0]++;
-        } else if (D_8008A940 & 0x1000) {
+        } else if (gPadRepeat & 0x1000) {
             sel = D_800AFE08[D_800C2708[1]][D_800C2708[0]];
             if (sel == 2 || sel == 3) {
-                func_8001A6DC(0);
+                Snd_PlaySe(0);
                 D_800C2708[0] = 1;
                 D_800C2708[1] = 1;
             } else if (D_800C2708[1] > 0) {
-                func_8001A6DC(0);
+                Snd_PlaySe(0);
                 D_800C2708[1]--;
             }
-        } else if (D_8008A940 & 0x4000) {
+        } else if (gPadRepeat & 0x4000) {
             sel = D_800AFE08[D_800C2708[1]][D_800C2708[0]];
             if (sel == 2 || sel == 3) {
-                func_8001A6DC(0);
+                Snd_PlaySe(0);
                 D_800C2708[0] = 1;
                 D_800C2708[1] = 2;
             } else if (D_800C2708[1] < 3) {
-                func_8001A6DC(0);
+                Snd_PlaySe(0);
                 D_800C2708[1]++;
             }
         }
@@ -262,39 +262,39 @@ void func_8009E908(void) {
     case 2:
         D_800C25A0[1]++;
     case 3:
-        if (D_8008A938 & 0x840) {
+        if (gPadPressed & 0x840) {
             func_8001A7F0(0);
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
             func_80014A68(0x10001, 0x20, 0x60000000, 0);
             D_800C2650 = 0;
             D_800C25A0[1]++;
-        } else if (D_8008A938 & 0x10) {
+        } else if (gPadPressed & 0x10) {
             D_800C2650 = 1;
             D_800C25A0[1]++;
-        } else if ((D_8008A940 & 0x8000) && D_800C2708[0] > 0) {
-            func_8001A6DC(0);
+        } else if ((gPadRepeat & 0x8000) && D_800C2708[0] > 0) {
+            Snd_PlaySe(0);
             D_800C2708[0]--;
-        } else if ((D_8008A940 & 0x2000) && D_800C2708[0] < 2) {
-            func_8001A6DC(0);
+        } else if ((gPadRepeat & 0x2000) && D_800C2708[0] < 2) {
+            Snd_PlaySe(0);
             D_800C2708[0]++;
-        } else if (D_8008A940 & 0x1000) {
+        } else if (gPadRepeat & 0x1000) {
             sel = D_800AFE08[D_800C2708[0] + D_800C2708[1] * 3];
             if (sel == 2 || sel == 3) {
-                func_8001A6DC(0);
+                Snd_PlaySe(0);
                 D_800C2708[0] = 1;
                 D_800C2708[1] = 1;
             } else if (D_800C2708[1] > 0) {
-                func_8001A6DC(0);
+                Snd_PlaySe(0);
                 D_800C2708[1]--;
             }
-        } else if (D_8008A940 & 0x4000) {
+        } else if (gPadRepeat & 0x4000) {
             sel = D_800AFE08[D_800C2708[0] + D_800C2708[1] * 3];
             if (sel == 2 || sel == 3) {
-                func_8001A6DC(0);
+                Snd_PlaySe(0);
                 D_800C2708[0] = 1;
                 D_800C2708[1] = 2;
             } else if (D_800C2708[1] < 3) {
-                func_8001A6DC(0);
+                Snd_PlaySe(0);
                 D_800C2708[1]++;
             }
         }

@@ -53,7 +53,10 @@ the result in the doc it belongs to.
    into PsyQ objects.
 5. **Fix the counts in `tools/progress.py`.** Skip symbols of size 0, and
    count the 8 false splits and the missed stub as STATUS says.
-6. **Name the functions that [`text.md`](text.md) lists.** The text
+6. **Name more of the functions that [`text.md`](text.md) lists.**
+   The first 103 names and the rules are in [`names.md`](names.md).
+   The scene table of SM (`gSmSceneFuncs`) has 20 entries, and only 8
+   have a name. The text
    tables tell what each overlay is and which SM functions belong to
    which place in the town. Give each function and table a name in the
    US symbol file and the JP region map, and run `make` for both discs.
@@ -76,6 +79,9 @@ the result in the doc it belongs to.
      `0x80051090`-`0x800517A0` is a camera and model module (`GsRVIEW2`,
      `GsDOBJ2`). CM, DM, O1, TM and VM share one archive load loop, and
      TM and VM share draw and state-machine code.
+   - Breeding is traced in [`breeding.md`](breeding.md). Its "Not done"
+     list has the next steps: match `Nursery_MakeDragon` (SM
+     `0x800D1F18`), and read `Dragon_ApplyGrowth` (SM `0x800BE048`) in full.
 7. **Put the JP porting tools in `tools/`.** The scripts that find a JP
    twin, map the symbols and add the segment are in a scratch folder
    only. The pairing of US and JP functions is not in the repo either.

@@ -27,7 +27,7 @@ typedef struct {
 #endif
 
 extern s32 D_8010D160[4];
-extern s16 D_8010D1C0[BUF_LEN];
+extern s16 gNameEntryText[BUF_LEN];
 extern Unk1F D_8010D1A0;
 extern Unk1F D_8009E050;
 
@@ -46,7 +46,7 @@ void func_800BCD6C(void) {
         D_8010D160[i] = 0;
     }
     for (i = BUF_LEN - 1; i >= 0; i--) {
-        D_8010D1C0[i] = 0;
+        gNameEntryText[i] = 0;
     }
     D_8010D1A0 = D_8009E050;
 }

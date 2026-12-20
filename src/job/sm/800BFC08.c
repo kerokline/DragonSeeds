@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Functions in the US exe that are not named yet. */
-s32 func_800149F4(s32 arg0);
+s32 Rng_Range(s32 arg0);
 
 typedef struct {
     s32 unk0;
@@ -42,7 +42,7 @@ void func_800BFC08(void) {
             t = D_8008A774 & 3;
             if (t == 0) {
                 D_8010D230.unk8 = 0;
-                if (func_800149F4(20) == 0) {
+                if (Rng_Range(20) == 0) {
                     D_8010D230.unk8 = 16;
                 }
             }

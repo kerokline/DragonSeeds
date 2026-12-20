@@ -47,7 +47,7 @@ extern s16 D_8008A756;
 extern u16 D_80084F9A;
 extern s32 D_800F37B4[];
 extern s32 D_8010D140;
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern u8 D_80092078[];
 extern s16 D_800972FC;
 extern u8 D_8005AC58[][20];
@@ -107,7 +107,7 @@ void func_800B88F8(void) {
         arg = D_800F37B4[D_8010D234];
         func_800BC434(arg, 8, 0xB0, -1, -1);
         func_800BFAE4(4);
-        if (D_8010D140 != 0 && (D_8008A938 & SM_PAD_CLOSE)) {
+        if (D_8010D140 != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             D_8010D1F8[1]++;
         }
         func_80035440(D_80092078, D_8005AC58[D_800972FC], 4);

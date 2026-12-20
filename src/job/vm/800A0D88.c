@@ -183,9 +183,9 @@ void func_800A82BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
 void func_80035610(void *arg0, void *arg1, s32 arg2);
-void func_8001B834(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7,
+void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7,
                    s32 arg8);
-void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
 #define E(p) D_80084350[p].unk320[D_800AB238[p].unk18]
 
@@ -293,15 +293,15 @@ void func_800A0D88(void) {
     func_800A82BC(1, 0x20, 0x10, 1);
     func_8001AE4C(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0x38, 0x3A0, 0x1E0);
     func_80035610(D_80092248, &D_8008A7B0[D_800972FC], 0);
-    func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < ROW_LEN; j++) {
-            func_8001B490(D_800AAD98[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x28, 3);
+            Text_DrawGlyph(D_800AAD98[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x28, 3);
         }
     }
     for (i = 0; i < 2; i++) {
-        func_8001B490(i + 0x22, i * 0xA0 + 0x40, 0x50, 3);
-        func_8001B490(0x3A, i * 0xA0 + 0x50, 0x50, 3);
+        Text_DrawGlyph(i + 0x22, i * 0xA0 + 0x40, 0x50, 3);
+        Text_DrawGlyph(0x3A, i * 0xA0 + 0x50, 0x50, 3);
     }
     i = 6;
     func_8001AE4C(6, 0, 0x280, 0, 0x50000000, D_800AA748[i].unk0, D_800AA748[i].unk2, D_800AA748[i].unk4,

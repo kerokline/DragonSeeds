@@ -9,7 +9,7 @@ extern s16 D_800972FC;
 extern u8 D_8005AC80[][20];
 
 /* US 0x800D6E60 */
-void func_800D6E60(void) {
+void Dlg_DrawNextIcon(void) {
     Unk24 *p = &D_8010DB20;
 
     p->unkA = p->unk8 = 0x10;

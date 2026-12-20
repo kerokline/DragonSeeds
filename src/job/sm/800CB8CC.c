@@ -25,21 +25,21 @@ extern u8 D_80100BD0;
 extern s32 D_8010DB44;
 extern u8 D_80100BD1;
 extern u8 D_80100BD2;
-extern s16 D_80100BE6;
+extern s16 gBreedPhrase;
 extern s16 D_80100BE8;
 extern u8 D_80100BDA;
 extern u8 D_80100BE5;
-extern u8 D_8010DAA2[];
+extern u8 gNurseryBoosts[];
 extern u8 D_80100BDE;
 extern s16 D_80100BDC;
-extern u8 D_80100BE4;
-extern s32 D_80100BE0;
+extern u8 gBreedNameSum;
+extern s32 gBreedSpecies;
 extern u8 D_80100BD8;
-extern s32 D_8010DAA4;
-extern s32 D_8010DAA8;
+extern s32 gLabRoom;
+extern s32 gReceptionStep;
 
 /* US 0x800CB8CC */
-void func_800CB8CC(void) {
+void Lab_Init(void) {
     func_800D6FCC(&D_80092170[6], 0x1000000, 0, 0, 0, 0x2C0, 0x1F0);
     func_800D6FCC(&D_80092170[7], 0x1000000, 0x17, 0, 0, 0x2C0, 0x1F2);
     D_80092170[7].unk8 = 0xB0;
@@ -93,19 +93,19 @@ void func_800CB8CC(void) {
     D_8010DB44 = 0;
     D_80100BD1 = 1;
     D_80100BD2 = 0;
-    D_80100BE6 = 0;
+    gBreedPhrase = 0;
     D_80100BE8 = 0;
     func_800BF980();
     D_80100BDA = 0;
     D_80100BE5 = 0;
-    D_8010DAA2[1] = 0;
-    D_8010DAA2[0] = 0;
+    gNurseryBoosts[1] = 0;
+    gNurseryBoosts[0] = 0;
     D_80100BDE = 0;
     D_80100BDC = 0x240;
-    D_80100BE4 = 0;
-    D_80100BE0 = 0;
+    gBreedNameSum = 0;
+    gBreedSpecies = 0;
     D_80100BD8 = 0;
-    D_8010DAA4 = 0x80000001;
-    D_8010DAA8 = 0x80000000;
+    gLabRoom = 0x80000001;
+    gReceptionStep = 0x80000000;
     func_80014A68(0x10000, 0x20, 0x50000000, 0);
 }

@@ -19,7 +19,7 @@ extern s32 D_8005ACA8;
 extern s16 D_80084340[];
 extern s32 D_800884A4;
 extern s16 D_8008A782;
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern void (*D_800C793C[])(void);
 extern s32 D_800EDB18;
 extern s32 D_800EDC00;
@@ -49,7 +49,7 @@ void func_800B9644(void) {
         D_800F0518 = 0x80000000;
     }
 #ifndef VERSION_JP
-    c = D_8008A938;
+    c = gPadPressed;
     D_800F0570 = c;
     switch (D_80084340[1]) {
     case 0:

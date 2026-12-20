@@ -51,9 +51,9 @@ typedef struct {
 } Unk84350;
 #endif
 
-void func_8001B834(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
-void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void func_800BF5CC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001AF50(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
@@ -86,9 +86,9 @@ void func_800A18AC(s32 arg0, s32 arg1, s32 arg2) {
     /* JP glyphs are 16 pixels wide, and JP reads more glyph codes from
      * D_800E4680. */
     if (D_80084350.unk320[arg0].unk0 != 0) {
-        func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+        Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 6; i++) {
-            func_8001B490(D_80084350.unk320[arg0].unk4[i], arg1 + 0x10 + i * 16, arg2 + 8, 3);
+            Text_DrawGlyph(D_80084350.unk320[arg0].unk4[i], arg1 + 0x10 + i * 16, arg2 + 8, 3);
         }
         k = D_80084350.unk320[arg0].unk1;
         if (k >= 10) {
@@ -103,7 +103,7 @@ void func_800A18AC(s32 arg0, s32 arg1, s32 arg2) {
             k += 2;
         }
         for (i = 0; i < 8; i++) {
-            func_8001B490(D_800DFA00[k][i], arg1 + 0x80 + i * 16, arg2 + 8, 3);
+            Text_DrawGlyph(D_800DFA00[k][i], arg1 + 0x80 + i * 16, arg2 + 8, 3);
         }
         if (D_80084350.unk320[arg0].unk0 != 2) {
             k = D_800E46F0[(u8)(D_80084350.unk320[arg0].unk29 % 3)][D_80084350.unk320[arg0].unk28];
@@ -111,19 +111,19 @@ void func_800A18AC(s32 arg0, s32 arg1, s32 arg2) {
             k = 7;
         }
         for (i = 0; i < 3; i++) {
-            func_8001B490(D_800E45D0[k][i], arg1 + 0x100 + i * 16, arg2 + 8, 3);
+            Text_DrawGlyph(D_800E45D0[k][i], arg1 + 0x100 + i * 16, arg2 + 8, 3);
         }
         if (D_80084350.unk320[arg0].unk0 != 2) {
             i = D_80084350.unk320[arg0].unk24;
             if (i < 100) {
                 func_800BF5CC(i, arg1 + 0x10, arg2 + 0x18, 3);
             } else {
-                func_8001B490(0x470, arg1 + 0x18, arg2 + 0x18, 3);
+                Text_DrawGlyph(0x470, arg1 + 0x18, arg2 + 0x18, 3);
             }
         } else {
-            func_8001B490(8, arg1 + 0x18, arg2 + 0x18, 3);
+            Text_DrawGlyph(8, arg1 + 0x18, arg2 + 0x18, 3);
         }
-        func_8001B490(D_800E4680[0], arg1 + 0x28, arg2 + 0x18, 3);
+        Text_DrawGlyph(D_800E4680[0], arg1 + 0x28, arg2 + 0x18, 3);
         d = &D_80084350;
         r = (Unk84350 *)((Rec *)d + arg0);
         i = r->unk320[0].unk36;
@@ -131,37 +131,37 @@ void func_800A18AC(s32 arg0, s32 arg1, s32 arg2) {
             i = 99;
         }
         func_800BF5CC(i, arg1 + 0x70, arg2 + 0x18, 2);
-        func_8001B490(0x5A8, arg1 + 0x80, arg2 + 0x18, 3);
+        Text_DrawGlyph(0x5A8, arg1 + 0x80, arg2 + 0x18, 3);
         i = r->unk320[0].unk38;
         i /= 10;
         if (i >= 10) {
             i = 9;
         }
         func_800BF5CC(i, arg1 + 0x88, arg2 + 0x18, 1);
-        func_8001B490(D_800E4680[5], arg1 + 0x48, arg2 + 0x18, 3);
-        func_8001B490(D_800E4680[6], arg1 + 0x58, arg2 + 0x18, 3);
-        func_8001B490(D_800E4680[1], arg1 + 0x90, arg2 + 0x18, 3);
+        Text_DrawGlyph(D_800E4680[5], arg1 + 0x48, arg2 + 0x18, 3);
+        Text_DrawGlyph(D_800E4680[6], arg1 + 0x58, arg2 + 0x18, 3);
+        Text_DrawGlyph(D_800E4680[1], arg1 + 0x90, arg2 + 0x18, 3);
         i = r->unk320[0].unk3A;
         if (i >= 1000) {
             i = 999;
         }
         func_800BF5CC(i, arg1 + 0xD0, arg2 + 0x18, 3);
-        func_8001B490(D_800E4680[2], arg1 + 0xA8, arg2 + 0x18, 3);
-        func_8001B490(D_800E4680[3], arg1 + 0xB8, arg2 + 0x18, 3);
+        Text_DrawGlyph(D_800E4680[2], arg1 + 0xA8, arg2 + 0x18, 3);
+        Text_DrawGlyph(D_800E4680[3], arg1 + 0xB8, arg2 + 0x18, 3);
         i = d->unk224;
         if (i > 999999) {
             i = 999999;
         }
         func_800BF5CC(i, arg1 + 0xF8, arg2 + 0x18, 6);
-        func_8001B490(D_800E4680[4], arg1 + 0x128, arg2 + 0x18, 3);
+        Text_DrawGlyph(D_800E4680[4], arg1 + 0x128, arg2 + 0x18, 3);
         func_8001AF50(0, 0x60000000, arg1 - 0xA0, arg2 - 0x74, 0x140, 0x34, 0x96, 0x32, 0);
         func_80035360(D_800931F8, D_8005AC58[D_800972FC], 4);
     }
 #else
     if (D_80084350.unk320[arg0].unk0 != 0) {
-        func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+        Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 10; i++) {
-            func_8001B490(D_80084350.unk320[arg0].unk4[i], arg1 + 0x10 + i * 8, arg2 + 8, 3);
+            Text_DrawGlyph(D_80084350.unk320[arg0].unk4[i], arg1 + 0x10 + i * 8, arg2 + 8, 3);
         }
         k = D_80084350.unk320[arg0].unk1;
         if (k >= 10) {
@@ -176,7 +176,7 @@ void func_800A18AC(s32 arg0, s32 arg1, s32 arg2) {
             k += 2;
         }
         for (i = 0; i < 12; i++) {
-            func_8001B490(D_800DFA00[k][i], arg1 + 0x70 + i * 8, arg2 + 8, 3);
+            Text_DrawGlyph(D_800DFA00[k][i], arg1 + 0x70 + i * 8, arg2 + 8, 3);
         }
         if (D_80084350.unk320[arg0].unk0 != 2) {
             k = D_800E46F0[(u8)(D_80084350.unk320[arg0].unk29 % 3)][D_80084350.unk320[arg0].unk28];
@@ -184,21 +184,21 @@ void func_800A18AC(s32 arg0, s32 arg1, s32 arg2) {
             k = 7;
         }
         for (i = 0; i < 11; i++) {
-            func_8001B490(D_800E45D0[k][i], arg1 + 0xE0 + i * 8, arg2 + 8, 3);
+            Text_DrawGlyph(D_800E45D0[k][i], arg1 + 0xE0 + i * 8, arg2 + 8, 3);
         }
         if (D_80084350.unk320[arg0].unk0 != 2) {
             i = D_80084350.unk320[arg0].unk24;
             if (i < 100) {
                 func_800BF5CC(i, arg1 + 0x38, arg2 + 0x18, 3);
             } else {
-                func_8001B490(0x470, arg1 + 0x40, arg2 + 0x18, 3);
+                Text_DrawGlyph(0x470, arg1 + 0x40, arg2 + 0x18, 3);
             }
         } else {
-            func_8001B490(8, arg1 + 0x40, arg2 + 0x18, 3);
+            Text_DrawGlyph(8, arg1 + 0x40, arg2 + 0x18, 3);
         }
-        func_8001B490(0x5C0, arg1 + 0x20, arg2 + 0x18, 3);
-        func_8001B490(0x5C6, arg1 + 0x28, arg2 + 0x18, 3);
-        func_8001B490(0x5C4, arg1 + 0x30, arg2 + 0x18, 3);
+        Text_DrawGlyph(0x5C0, arg1 + 0x20, arg2 + 0x18, 3);
+        Text_DrawGlyph(0x5C6, arg1 + 0x28, arg2 + 0x18, 3);
+        Text_DrawGlyph(0x5C4, arg1 + 0x30, arg2 + 0x18, 3);
         d = &D_80084350;
         r = (Unk84350 *)((Rec *)d + arg0);
         i = r->unk320[0].unk36;
@@ -206,27 +206,27 @@ void func_800A18AC(s32 arg0, s32 arg1, s32 arg2) {
             i = 99;
         }
         func_800BF5CC(i, arg1 + 0x70, arg2 + 0x18, 2);
-        func_8001B490(0x5A8, arg1 + 0x80, arg2 + 0x18, 3);
+        Text_DrawGlyph(0x5A8, arg1 + 0x80, arg2 + 0x18, 3);
         i = r->unk320[0].unk38;
         i /= 10;
         if (i >= 10) {
             i = 9;
         }
         func_800BF5CC(i, arg1 + 0x88, arg2 + 0x18, 1);
-        func_8001B490(D_800E4680[1], arg1 + 0x90, arg2 + 0x18, 3);
+        Text_DrawGlyph(D_800E4680[1], arg1 + 0x90, arg2 + 0x18, 3);
         i = r->unk320[0].unk3A;
         if (i >= 1000) {
             i = 999;
         }
         func_800BF5CC(i, arg1 + 0xD0, arg2 + 0x18, 3);
-        func_8001B490(0x5C7, arg1 + 0xB8, arg2 + 0x18, 3);
-        func_8001B490(0x5CF, arg1 + 0xC0, arg2 + 0x18, 3);
+        Text_DrawGlyph(0x5C7, arg1 + 0xB8, arg2 + 0x18, 3);
+        Text_DrawGlyph(0x5CF, arg1 + 0xC0, arg2 + 0x18, 3);
         i = d->unk224;
         if (i > 999999) {
             i = 999999;
         }
         func_800BF5CC(i, arg1 + 0xF8, arg2 + 0x18, 6);
-        func_8001B490(D_800E4680[4], arg1 + 0x128, arg2 + 0x18, 3);
+        Text_DrawGlyph(D_800E4680[4], arg1 + 0x128, arg2 + 0x18, 3);
         func_8001AF50(0, 0x60000000, arg1 - 0xA0, arg2 - 0x74, 0x140, 0x34, 0x96, 0x32, 0);
         func_80035360(D_800931F8, D_8005AC58[D_800972FC], 4);
     }

@@ -29,8 +29,8 @@ extern s32 D_800C2690[];
 extern u8 D_800C2698[];
 extern s16 D_800C26B8[];
 extern s32 D_800AAF64[];
-extern s32 D_8008A938;
-extern s32 D_8008A940;
+extern s32 gPadPressed;
+extern s32 gPadRepeat;
 extern s32 D_8008A774;
 extern u8 D_8009D7E8[];
 extern Sprite D_80092170[];
@@ -39,14 +39,14 @@ extern S20 D_8008A7B0[];
 extern s16 D_800AB39C[][4];
 extern Sprite D_80093228;
 
-void func_8001A6DC(s32);
+void Snd_PlaySe(s32);
 void func_8004A060(void *, void *, s32);
 s32 func_800340D0(s32);
 void func_80035610(Sprite *, S20 *, s32);
 void func_80035360(Sprite *, S20 *, s32);
-void func_8001B834(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
-void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_8001B7A4(s16, s16, s16);
+void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_DrawGlyphOt2(s16, s16, s16);
 void func_8001AE4C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_8001AF50(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
@@ -72,8 +72,8 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     tbl = D_800AAF58[D_800C2680.page];
     ret = 0;
     if (active != 0) {
-        if ((D_8008A940 & 0x8000) && D_800C2680.row < 9) {
-            func_8001A6DC(0);
+        if ((gPadRepeat & 0x8000) && D_800C2680.row < 9) {
+            Snd_PlaySe(0);
             for (i = 0; i < 10; i++) {
                 if (--D_800C2680.col < 0) {
                     D_800C2680.col = 9;
@@ -83,8 +83,8 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 }
             }
         }
-        if ((D_8008A940 & 0x2000) && D_800C2680.row < 9) {
-            func_8001A6DC(0);
+        if ((gPadRepeat & 0x2000) && D_800C2680.row < 9) {
+            Snd_PlaySe(0);
             for (i = 0; i < 10; i++) {
                 if (++D_800C2680.col >= 10) {
                     D_800C2680.col = 0;
@@ -94,8 +94,8 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 }
             }
         }
-        if (D_8008A940 & 0x1000) {
-            func_8001A6DC(0);
+        if (gPadRepeat & 0x1000) {
+            Snd_PlaySe(0);
             i = 0;
             if (D_800C2680.col < 6) {
                 for (; i < 9; i++) {
@@ -120,8 +120,8 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 }
             }
         }
-        if (D_8008A940 & 0x4000) {
-            func_8001A6DC(0);
+        if (gPadRepeat & 0x4000) {
+            Snd_PlaySe(0);
             i = 0;
             if (D_800C2680.col < 6) {
                 for (; i < 13; i++) {
@@ -158,19 +158,19 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 } while (0);
             } while (0);
             if (i == 0x4D5 || i == 0x4D6) {
-                if ((D_8008A938 & 0x20) && i == 0x4D6 && D_800C2680.len < 6) {
-                    func_8001A6DC(0);
+                if ((gPadPressed & 0x20) && i == 0x4D6 && D_800C2680.len < 6) {
+                    Snd_PlaySe(0);
                     if (++D_800C2680.len >= 6) {
                         D_800C2680.col = 6;
                         D_800C2680.row = 12;
                     }
                 }
-                if ((D_8008A938 & 0x20) && i == 0x4D5 && D_800C2680.len > 0) {
-                    func_8001A6DC(0);
+                if ((gPadPressed & 0x20) && i == 0x4D5 && D_800C2680.len > 0) {
+                    Snd_PlaySe(0);
                     D_800C2680.len--;
                 }
-            } else if ((D_8008A938 & 0x20) && D_800C2680.len < 6) {
-                func_8001A6DC(0);
+            } else if ((gPadPressed & 0x20) && D_800C2680.len < 6) {
+                Snd_PlaySe(0);
                 D_800C26B8[D_800C2680.len] = tbl[D_800C2680.row][D_800C2680.col];
                 func_8004A060(&D_800C2698[D_800C2680.len * 2], (void *)D_800AAF64[D_800C2680.page * 90 + D_800C2680.row * 10 + D_800C2680.col], 2);
                 if (++D_800C2680.len >= 6) {
@@ -180,25 +180,25 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             }
             break;
         case 9:
-            if (D_8008A938 & 0x20) {
-                func_8001A6DC(0);
+            if (gPadPressed & 0x20) {
+                Snd_PlaySe(0);
                 D_800C2680.page = 0;
             }
             break;
         case 10:
-            if (D_8008A938 & 0x20) {
-                func_8001A6DC(0);
+            if (gPadPressed & 0x20) {
+                Snd_PlaySe(0);
                 D_800C2680.page = 1;
             }
             break;
         case 11:
-            if (D_8008A938 & 0x20) {
-                func_8001A6DC(0);
+            if (gPadPressed & 0x20) {
+                Snd_PlaySe(0);
                 D_800C2680.page = 2;
             }
             break;
         case 12:
-            if (D_8008A938 & 0x820) {
+            if (gPadPressed & 0x820) {
                 j = 0;
                 for (i = 0; i < 6; i++) {
                     if (D_800C26B8[i] != 0) {
@@ -206,33 +206,33 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                     }
                 }
                 if (j == 0) {
-                    func_8001A6DC(4);
+                    Snd_PlaySe(4);
                 } else {
-                    func_8001A6DC(1);
+                    Snd_PlaySe(1);
                     ret = 1;
                 }
             }
             break;
         }
-        if ((D_8008A938 & 0x40) && D_800C2680.len > 0) {
-            func_8001A6DC(4);
+        if ((gPadPressed & 0x40) && D_800C2680.len > 0) {
+            Snd_PlaySe(4);
             D_800C26B8[--D_800C2680.len] = 0;
             func_8004A060(&D_800C2698[D_800C2680.len * 2], D_8009D7E8, 2);
         }
-        if ((D_8008A938 & 0xA) && D_800C2680.len < 6) {
-            func_8001A6DC(0);
+        if ((gPadPressed & 0xA) && D_800C2680.len < 6) {
+            Snd_PlaySe(0);
             if (++D_800C2680.len >= 6) {
                 D_800C2680.col = 6;
                 D_800C2680.row = 12;
             }
         }
-        if ((D_8008A938 & 0x5) && D_800C2680.len > 0) {
-            func_8001A6DC(0);
+        if ((gPadPressed & 0x5) && D_800C2680.len > 0) {
+            Snd_PlaySe(0);
             D_800C2680.len--;
         }
-        if (D_8008A938 & 0x800) {
+        if (gPadPressed & 0x800) {
             if (D_800C2680.col != 6 && D_800C2680.row != 12) {
-                func_8001A6DC(0);
+                Snd_PlaySe(0);
             }
             D_800C2680.col = 6;
             D_800C2680.row = 12;
@@ -265,28 +265,28 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     for (j = 0; j < 4; j++) {
         if (j == D_800C2680.page) {
-            func_8001B834(0, 0x80, 0x28, 0x28, 0, 0, 0x1000, 0x1000, 0);
+            Text_SetGlyphStyle(0, 0x80, 0x28, 0x28, 0, 0, 0x1000, 0x1000, 0);
         } else {
-            func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+            Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         }
         for (i = 0; i < 4; i++) {
-            func_8001B490(D_800AB39C[j][i], x + 0x54 + i * 14, y + 0x7E + j * 14, 0x20000);
+            Text_DrawGlyph(D_800AB39C[j][i], x + 0x54 + i * 14, y + 0x7E + j * 14, 0x20000);
         }
     }
     for (j = 0; j < 9; j++) {
         for (i = 0; i < 10; i++) {
             if (j == 8 && i >= 8) {
-                func_8001B834(0, 0x80, 0x80, 0x80, 7, 7, 0x1000, 0x1000, 1);
+                Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 7, 7, 0x1000, 0x1000, 1);
             } else if (j == D_800C2680.row && i == D_800C2680.col) {
-                func_8001B834(0, 0x80, 0x80, 0x80, 7, 7, 0x1000, 0x1000, 0);
+                Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 7, 7, 0x1000, 0x1000, 0);
             } else {
-                func_8001B834(0, 0x50, 0x50, 0x50, 7, 7, 0x1000, 0x1000, 1);
+                Text_SetGlyphStyle(0, 0x50, 0x50, 0x50, 7, 7, 0x1000, 0x1000, 1);
             }
-            func_8001B490(tbl[j][i], x + i * 14 + 7, y + j * 14 + 7, 0x20000);
+            Text_DrawGlyph(tbl[j][i], x + i * 14 + 7, y + j * 14 + 7, 0x20000);
         }
     }
     for (i = 0; i < 6; i++) {
-        func_8001B7A4(D_800C26B8[i], bx + i * 14, by);
+        Text_DrawGlyphOt2(D_800C26B8[i], bx + i * 14, by);
     }
     for (i = 0; i < 6; i++) {
         if (D_800C2680.len == i) {
@@ -350,8 +350,8 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     tbl = D_800AAF58;
     ret = 0;
     if (active != 0) {
-        if ((D_8008A940 & 0x8000) && D_800C2680.row < 9) {
-            func_8001A6DC(0);
+        if ((gPadRepeat & 0x8000) && D_800C2680.row < 9) {
+            Snd_PlaySe(0);
             for (i = 0; i < 10; i++) {
                 if (--D_800C2680.col < 0) {
                     D_800C2680.col = 9;
@@ -361,8 +361,8 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 }
             }
         }
-        if ((D_8008A940 & 0x2000) && D_800C2680.row < 9) {
-            func_8001A6DC(0);
+        if ((gPadRepeat & 0x2000) && D_800C2680.row < 9) {
+            Snd_PlaySe(0);
             for (i = 0; i < 10; i++) {
                 if (++D_800C2680.col >= 10) {
                     D_800C2680.col = 0;
@@ -372,8 +372,8 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 }
             }
         }
-        if (D_8008A940 & 0x1000) {
-            func_8001A6DC(0);
+        if (gPadRepeat & 0x1000) {
+            Snd_PlaySe(0);
             i = 0;
             if (D_800C2680.col < 6) {
                 for (; i < 9; i++) {
@@ -398,8 +398,8 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 }
             }
         }
-        if (D_8008A940 & 0x4000) {
-            func_8001A6DC(0);
+        if (gPadRepeat & 0x4000) {
+            Snd_PlaySe(0);
             i = 0;
             if (D_800C2680.col < 6) {
                 for (; i < 13; i++) {
@@ -428,19 +428,19 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         {
             i = tbl[D_800C2680.row][D_800C2680.col];
             if (i == 0x4D5 || i == 0x4D6) {
-                if ((D_8008A938 & 0x40) && i == 0x4D6 && D_800C2680.len < 10) {
-                    func_8001A6DC(0);
+                if ((gPadPressed & 0x40) && i == 0x4D6 && D_800C2680.len < 10) {
+                    Snd_PlaySe(0);
                     if (++D_800C2680.len >= 10) {
                         D_800C2680.col = 6;
                         D_800C2680.row = 9;
                     }
                 }
-                if ((D_8008A938 & 0x40) && i == 0x4D5 && D_800C2680.len > 0) {
-                    func_8001A6DC(0);
+                if ((gPadPressed & 0x40) && i == 0x4D5 && D_800C2680.len > 0) {
+                    Snd_PlaySe(0);
                     D_800C2680.len--;
                 }
-            } else if ((D_8008A938 & 0x40) && D_800C2680.len < 10) {
-                func_8001A6DC(0);
+            } else if ((gPadPressed & 0x40) && D_800C2680.len < 10) {
+                Snd_PlaySe(0);
                 D_800C26B8[D_800C2680.len] = tbl[D_800C2680.row][D_800C2680.col];
                 func_8004A060(&D_800C2698[D_800C2680.len * 2], (void *)D_800AAF64[D_800C2680.page * 90 + D_800C2680.row * 10 + D_800C2680.col], 2);
                 if (++D_800C2680.len >= 10) {
@@ -452,40 +452,40 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
         other: {
             j = 0;
-            if (D_8008A938 & 0x840) {
+            if (gPadPressed & 0x840) {
                 for (i = 0; i < 10; i++) {
                     if (D_800C26B8[i] != 0) {
                         j++;
                     }
                 }
                 if (j == 0) {
-                    func_8001A6DC(4);
+                    Snd_PlaySe(4);
                 } else {
-                    func_8001A6DC(1);
+                    Snd_PlaySe(1);
                     ret = 1;
                 }
             }
         }
         after:
-        if ((D_8008A938 & 0x10) && D_800C2680.len > 0) {
-            func_8001A6DC(4);
+        if ((gPadPressed & 0x10) && D_800C2680.len > 0) {
+            Snd_PlaySe(4);
             D_800C26B8[--D_800C2680.len] = 0;
             func_8004A060(&D_800C2698[D_800C2680.len * 2], D_8009D7E8, 2);
         }
-        if ((D_8008A938 & 0xA) && D_800C2680.len < 10) {
-            func_8001A6DC(0);
+        if ((gPadPressed & 0xA) && D_800C2680.len < 10) {
+            Snd_PlaySe(0);
             if (++D_800C2680.len >= 10) {
                 D_800C2680.col = 6;
                 D_800C2680.row = 9;
             }
         }
-        if ((D_8008A938 & 0x5) && D_800C2680.len > 0) {
-            func_8001A6DC(0);
+        if ((gPadPressed & 0x5) && D_800C2680.len > 0) {
+            Snd_PlaySe(0);
             D_800C2680.len--;
         }
-        if (D_8008A938 & 0x800) {
+        if (gPadPressed & 0x800) {
             if (D_800C2680.col != 6 && D_800C2680.row != 9) {
-                func_8001A6DC(0);
+                Snd_PlaySe(0);
             }
             D_800C2680.col = 6;
             D_800C2680.row = 9;
@@ -511,25 +511,25 @@ s32 func_800A5D00(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     for (j = 0; j < 1; j++) {
         w = j * 16 - j * 2 + 0x86;
-        func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+        Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
-            func_8001B490(D_800AB39C[j][i], x + 0x64 + i * 14, y + w, 0x20000);
+            Text_DrawGlyph(D_800AB39C[j][i], x + 0x64 + i * 14, y + w, 0x20000);
         }
     }
     for (j = 0; j < 9; j++) {
         for (i = 0; i < 10; i++) {
             if (j == 8 && i >= 8) {
-                func_8001B834(0, 0x80, 0x80, 0x80, 7, 7, 0x1000, 0x1000, 1);
+                Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 7, 7, 0x1000, 0x1000, 1);
             } else if (j == D_800C2680.row && i == D_800C2680.col) {
-                func_8001B834(0, 0x80, 0x80, 0x80, 7, 7, 0x1000, 0x1000, 0);
+                Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 7, 7, 0x1000, 0x1000, 0);
             } else {
-                func_8001B834(0, 0x50, 0x50, 0x50, 7, 7, 0x1000, 0x1000, 1);
+                Text_SetGlyphStyle(0, 0x50, 0x50, 0x50, 7, 7, 0x1000, 0x1000, 1);
             }
-            func_8001B490(tbl[j][i], x + 4 + i * 14 + 7, y + j * 14 + 7, 0x20000);
+            Text_DrawGlyph(tbl[j][i], x + 4 + i * 14 + 7, y + j * 14 + 7, 0x20000);
         }
     }
     for (i = 0; i < 10; i++) {
-        func_8001B7A4(D_800C26B8[i], bx + i * 8, by);
+        Text_DrawGlyphOt2(D_800C26B8[i], bx + i * 8, by);
     }
     for (i = 0; i < 10; i++) {
         if (D_800C2680.len == i) {

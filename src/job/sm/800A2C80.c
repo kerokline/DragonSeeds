@@ -6,7 +6,7 @@ void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg12);
 void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A6DC(s32 arg0);
+void Snd_PlaySe(s32 arg0);
 void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
 /* Functions in this overlay. */
 s32 func_800BFCCC(s32 arg0, s32 arg1);
@@ -24,8 +24,8 @@ extern s32 D_8010D1FC;
 extern s32 D_8010D200;
 extern s32 D_8010D230[];
 extern s32 D_8005ACA8;
-extern s32 D_8008A940;
-extern s32 D_8008A938;
+extern s32 gPadRepeat;
+extern s32 gPadPressed;
 extern s16 D_8008A756;
 extern s16 D_800972FC;
 extern u8 D_8005AC58[][20];
@@ -87,31 +87,31 @@ void func_800A2C80(void) {
             func_8001AE4C(1, 0, 0x300, 0x100, 0, 0xF0, 0xB0, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
             func_80035610(&D_80092170[1], D_8005AC58[D_800972FC], 2);
 #endif
-            if (D_8008A940 & 0x1000) {
+            if (gPadRepeat & 0x1000) {
                 if (D_8010D1F8[2] > 0) {
                     D_8010D1F8[2]--;
                 } else {
                     D_8010D1F8[2] = 6;
                 }
-                func_8001A6DC(0);
-            } else if (D_8008A940 & 0x4000) {
+                Snd_PlaySe(0);
+            } else if (gPadRepeat & 0x4000) {
                 if (D_8010D1F8[2] >= 6) {
                     D_8010D1F8[2] = 0;
                 } else {
                     D_8010D1F8[2]++;
                 }
-                func_8001A6DC(0);
+                Snd_PlaySe(0);
             }
-            if (D_8008A938 & SM_PAD_OK) {
+            if (gPadPressed & SM_PAD_OK) {
                 if (D_8010D1F8[2] != 6) {
-                    func_8001A6DC(1);
+                    Snd_PlaySe(1);
                     *(s32 *)&D_8008A778 = D_8010D1F8[2] + 0x10003;
                 } else {
-                    func_8001A6DC(1);
+                    Snd_PlaySe(1);
                     D_8010D1F8[1] = 2;
                 }
-            } else if (D_8008A938 & SM_PAD_BACK) {
-                func_8001A6DC(4);
+            } else if (gPadPressed & SM_PAD_BACK) {
+                Snd_PlaySe(4);
                 D_8010D1FC = 2;
             }
             break;

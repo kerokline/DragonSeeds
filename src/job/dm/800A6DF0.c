@@ -18,7 +18,7 @@ typedef struct {
 
 extern S8A950 D_8008A950;
 extern u8 D_8008AA10[];
-extern u32 D_8008A938;
+extern u32 gPadPressed;
 extern s32 D_800C28B8;
 extern s32 D_8005ACB0;
 extern S5AC58 D_8005AC58[];
@@ -58,7 +58,7 @@ void func_800A6DF0(void) {
         func_80015758(0, D_8008AA10);
         func_80015758(0x10, D_8008AA10 + 0x22);
         func_80015388(D_8008AA10, D_8008AA10 + 0x22);
-        if ((D_8008A938 & 0x840) || D_800C28B8 == 1) {
+        if ((gPadPressed & 0x840) || D_800C28B8 == 1) {
 #endif
             func_80046C6C(0);
             func_800A8744();

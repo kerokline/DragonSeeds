@@ -13,6 +13,7 @@
 | `publish-status.sh` | Runs `make`, and if the build matches, writes the progress to the wiki worktree and commits and pushes it when the counts changed. The `post-merge` hook runs it after you pull `main`. |
 | `glyphtext.py FILE`, or `--all DIR --out DIR` | Finds the glyph-code text tables of a US overlay and decodes them (`docs/text.md`). The output is game text: write it to `build/` only. |
 | `textxref.py OVERLAY [--by-func]` | Lists the functions that use each text table of a US overlay. Run it from the repo root after `make`. The output holds addresses only. |
+| `rename.py LIST` | Gives names to functions and objects: it changes the US symbol file, the JP region map and the C (`docs/names.md`). Run `make` for both discs after it. |
 | `pad_exe.py EXE` | Pads a built PS-X EXE with zeros to the size in its header. The build uses it. |
 
 `DISC` is a `.cue` (the first data track is read) or a cooked `.iso`. Python

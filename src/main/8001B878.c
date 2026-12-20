@@ -10,7 +10,7 @@ extern SPair D_8008A950;
 extern u8 D_80093854;
 extern void (*D_80093844)(void);
 extern void (*D_800522F4[])(void);
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern s32 D_80093858;
 
 /* The button mask: JP tests one button less. */
@@ -29,7 +29,7 @@ void func_8001B878(void) {
     }
     D_80093844 = D_800522F4[D_8008A950.unk0];
     D_80093844();
-    if (D_8008A950.unk0 >= 2 && D_8008A950.unk0 < 6 && (D_8008A938 & BUTTONS)) {
+    if (D_8008A950.unk0 >= 2 && D_8008A950.unk0 < 6 && (gPadPressed & BUTTONS)) {
         D_80093858 = 1;
     }
     if (D_80093858 != 0 && D_8008A950.unk0 == 2) {

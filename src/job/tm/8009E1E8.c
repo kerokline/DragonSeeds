@@ -119,9 +119,9 @@ typedef struct {
     u8 unkF;
 } Sprite10;
 
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern s32 D_8008A93C;
-extern s32 D_8008A940;
+extern s32 gPadRepeat;
 extern s32 D_8008A944;
 extern State D_800A8B98[];
 extern D_8008D770_t D_8008D770[];
@@ -232,18 +232,18 @@ extern s16 D_800A8800[][16];
 
 s32 func_8001A624(void);
 void func_80018218(D_8008D800_t arg0);
-void func_8001A6DC(s32);
+void Snd_PlaySe(s32);
 s32 func_80049FE0(void *, void *, s32);
 void func_80049ED0(char *, char *);
 void func_8004A140(char *, ...);
 void func_8001AE4C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_8001AF50(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_8001B834(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void Text_SetGlyphStyle(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_80019540(s32, s32, s32, s32 *, s32 *);
 void func_8001B324(s32 *, s32 *);
 void func_80035610(void *, S20 *, s32);
 void func_80035360(void *, S20 *, s32);
-void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void func_800A4E98(s32, s32, s32, s32);
 void func_800A55A0(s32);
 void *memcpy(void *dst, const void *src, u32 n);
@@ -275,8 +275,8 @@ s32 func_8009E1E8(s32 arg0, s32 arg1) {
         pad = 0;
         pad2 = 0;
     } else if (arg1 == 0) {
-        pad = D_8008A938;
-        pad2 = D_8008A940;
+        pad = gPadPressed;
+        pad2 = gPadRepeat;
     } else {
         pad = D_8008A93C;
         pad2 = D_8008A944;
@@ -471,10 +471,10 @@ s32 func_8009E1E8(s32 arg0, s32 arg1) {
     case 15:
         D_800A8B40[arg1] = 6;
         D_800A8B98[arg1].unk0 = 0;
-        func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+        Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         func_80019540(4, pad2, D_800A8AF0[arg1].unkC, &D_800A8AF0[arg1].unk0, &D_800A8AF0[arg1].unk4);
         if (pad & TM_PAD_A) {
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
             D_800A8B98[arg1].unk8++;
         }
         t = D_800A8AF0[arg1].unkC - D_800A8AF0[arg1].unk4;
@@ -485,12 +485,12 @@ s32 func_8009E1E8(s32 arg0, s32 arg1) {
         for (i = D_800A8AF0[arg1].unk4; i < D_800A8AF0[arg1].unk4 + rows; i++) {
 #ifdef VERSION_JP
             for (j = 0; j < 6; j++) {
-                func_8001B490(D_800922F0[arg1][i].name[j], j * 16 + 0x20 + arg1 * 160,
+                Text_DrawGlyph(D_800922F0[arg1][i].name[j], j * 16 + 0x20 + arg1 * 160,
                               (i - D_800A8AF0[arg1].unk4) * 16 + 0x68, 3);
             }
 #else
             for (j = 0; j < 10; j++) {
-                func_8001B490(D_800922F0[arg1][i].name[j], j * 8 + 0x28 + arg1 * 160,
+                Text_DrawGlyph(D_800922F0[arg1][i].name[j], j * 8 + 0x28 + arg1 * 160,
                               (i - D_800A8AF0[arg1].unk4) * 16 + 0x68, 3);
             }
 #endif
@@ -507,7 +507,7 @@ s32 func_8009E1E8(s32 arg0, s32 arg1) {
         }
 #ifdef VERSION_JP
         for (j = 0; j < 3; j++) {
-            func_8001B490(D_800A807C[j], j * 32 + 0x38 + arg1 * 160, 0xB0, 3);
+            Text_DrawGlyph(D_800A807C[j], j * 32 + 0x38 + arg1 * 160, 0xB0, 3);
         }
         func_8001AE4C(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
         j = D_800922F0[arg1][D_800A8AF0[arg1].unk0 + D_800A8AF0[arg1].unk4].unk18;
@@ -525,14 +525,14 @@ s32 func_8009E1E8(s32 arg0, s32 arg1) {
         j = D_800922F0[arg1][D_800A8AF0[arg1].unk0 + D_800A8AF0[arg1].unk4].unk20;
         func_800A4E98(j, arg1 * 160 + 0x68, 0xB0, 2);
 #else
-        func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+        Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         j = D_800922F0[arg1][D_800A8AF0[arg1].unk0 + D_800A8AF0[arg1].unk4].unk2C - 1;
         for (i = 0; i < 9; i++) {
-            func_8001B490(D_800A807C[j][i], i * 8 + 0x10 + arg1 * 160, 0xB1, 3);
+            Text_DrawGlyph(D_800A807C[j][i], i * 8 + 0x10 + arg1 * 160, 0xB1, 3);
         }
         j = D_800922F0[arg1][D_800A8AF0[arg1].unk0 + D_800A8AF0[arg1].unk4].unk30;
         func_800A4E98(j, arg1 * 160 + 0x58, 0xB0, 2);
-        func_8001B490(0x5AF, arg1 * 160 + 0x68, 0xAF, 3);
+        Text_DrawGlyph(0x5AF, arg1 * 160 + 0x68, 0xAF, 3);
         func_8001AE4C(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
         j = D_800922F0[arg1][D_800A8AF0[arg1].unk0 + D_800A8AF0[arg1].unk4].unk28;
         func_8001B324(&j, buf);
@@ -573,10 +573,10 @@ s32 func_8009E1E8(s32 arg0, s32 arg1) {
         func_800A55A0(arg1);
         flags |= 0x10;
         if (pad & TM_PAD_A) {
-            func_8001A6DC(1);
+            Snd_PlaySe(1);
             D_800A8B98[arg1].unk8++;
         } else if (pad & TM_PAD_B) {
-            func_8001A6DC(4);
+            Snd_PlaySe(4);
             D_800A8B98[arg1].unk8 = 15;
         }
         break;
@@ -737,7 +737,7 @@ s32 func_8009E1E8(s32 arg0, s32 arg1) {
         D_800A8B98[arg1].unk0 = 0;
         flags |= 4;
         if (pad & TM_PAD_OK) {
-            func_8001A6DC(4);
+            Snd_PlaySe(4);
             D_800A8B98[arg1].unk8 = 5;
         }
         break;
@@ -746,7 +746,7 @@ s32 func_8009E1E8(s32 arg0, s32 arg1) {
         D_800A8B40[arg1] = 4;
         D_800A8B98[arg1].unk0 = 0;
         if (pad & TM_PAD_OK) {
-            func_8001A6DC(4);
+            Snd_PlaySe(4);
             D_800A8B98[arg1].unk8 = 5;
         }
         break;
@@ -773,7 +773,7 @@ s32 func_8009E1E8(s32 arg0, s32 arg1) {
         flags |= 0x40;
         D_800A8B98[arg1].unk0 = 0;
         if (pad & TM_PAD_OK) {
-            func_8001A6DC(4);
+            Snd_PlaySe(4);
             D_800A8B98[arg1].unk8 = 5;
         }
         break;
@@ -781,7 +781,7 @@ s32 func_8009E1E8(s32 arg0, s32 arg1) {
         D_800A8B98[arg1].unk0 = 0;
         flags |= 0x400;
         if (pad & TM_PAD_OK) {
-            func_8001A6DC(4);
+            Snd_PlaySe(4);
             D_800A8B98[arg1].unk8 = 5;
         }
         break;
@@ -824,14 +824,14 @@ s32 func_8009E1E8(s32 arg0, s32 arg1) {
         case 2:
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < TM_N8; j++) {
-                    func_8001B490(D_800A8640[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
+                    Text_DrawGlyph(D_800A8640[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
                 }
             }
             break;
         case 1:
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < TM_N8; j++) {
-                    func_8001B490(D_800A8680[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
+                    Text_DrawGlyph(D_800A8680[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
                 }
             }
             break;
@@ -839,13 +839,13 @@ s32 func_8009E1E8(s32 arg0, s32 arg1) {
             if (D_800A8B98[arg1].unk8 >= 5) {
                 for (i = 0; i < 2; i++) {
                     for (j = 0; j < TM_N8; j++) {
-                        func_8001B490(D_800A8680[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
+                        Text_DrawGlyph(D_800A8680[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
                     }
                 }
             } else {
                 for (i = 0; i < 2; i++) {
                     for (j = 0; j < TM_N8; j++) {
-                        func_8001B490(D_800A8740[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
+                        Text_DrawGlyph(D_800A8740[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
                     }
                 }
             }
@@ -853,7 +853,7 @@ s32 func_8009E1E8(s32 arg0, s32 arg1) {
         default:
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < TM_N11; j++) {
-                    func_8001B490(D_800A84C0[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
+                    Text_DrawGlyph(D_800A84C0[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
                 }
             }
             break;
@@ -862,56 +862,56 @@ s32 func_8009E1E8(s32 arg0, s32 arg1) {
     if (flags & 0x80) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < TM_N11; j++) {
-                func_8001B490(D_800A8700[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(D_800A8700[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 0x10) {
         for (i = 0; i < 4; i++) {
             for (j = 0; j < TM_N11; j++) {
-                func_8001B490(D_800A85C0[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xA0, 3);
+                Text_DrawGlyph(D_800A85C0[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xA0, 3);
             }
         }
     }
     if (flags & 8) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < TM_N11; j++) {
-                func_8001B490(D_800A8580[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(D_800A8580[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 0x40) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < TM_N11; j++) {
-                func_8001B490(D_800A8500[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(D_800A8500[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 0x20) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < TM_N8; j++) {
-                func_8001B490(D_800A86C0[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(D_800A86C0[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 4) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < TM_N11; j++) {
-                func_8001B490(D_800A8540[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(D_800A8540[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 0x200) {
         for (i = 0; i < 4; i++) {
             for (j = 0; j < TM_N11; j++) {
-                func_8001B490(D_800A8780[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xA0, 3);
+                Text_DrawGlyph(D_800A8780[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xA0, 3);
             }
         }
     }
     if (flags & 0x400) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < TM_N11; j++) {
-                func_8001B490(D_800A8800[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(D_800A8800[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
             }
         }
     }

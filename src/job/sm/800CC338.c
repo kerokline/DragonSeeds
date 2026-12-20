@@ -2,7 +2,7 @@
 
 /* Functions in the US exe that are not named yet. */
 void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A6DC(s32 arg0);
+void Snd_PlaySe(s32 arg0);
 void func_8001ACC4(s32 arg0);
 void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10,
@@ -24,18 +24,18 @@ typedef struct {
     /* 0xC44 */ u16 unkC44;
 } Unk84350;
 
-extern s32 D_8010DAA8;
-extern s32 D_8010DAA4;
-extern s32 D_8010DAAC;
-extern s32 D_8010DAB0;
-extern s32 D_8010DAB4;
+extern s32 gReceptionStep;
+extern s32 gLabRoom;
+extern s32 gBreedStep;
+extern s32 gBiobankStep;
+extern s32 gNurseryStep;
 extern s16 D_8008A750[];
 extern Unk84350 D_80084350;
 extern Unk24 D_80092170[];
 extern Unk24 D_80092248[];
-extern void *D_8010DAF0;
+extern void *gDlgText;
 extern u8 D_80101A50[];
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern u8 D_8010DAF4;
 extern u8 D_80100BD0;
 extern u8 D_80100BD1;
@@ -45,12 +45,12 @@ extern u8 D_80100BEC[];
 extern u8 D_8010D38B;
 extern s32 D_8010D140;
 extern s32 D_8005ACA8;
-extern s32 D_8008A938;
-extern s32 D_8008A940;
+extern s32 gPadPressed;
+extern s32 gPadRepeat;
 extern s16 D_80092270;
 
 /* US 0x800CC338 */
-void func_800CC338(void) {
+void Reception_Menu(void) {
     s32 flag = 0x80000000;
     /* Set only in the first block, but read in a later one. GCC 2.8.1
        keeps the constant as a REG_EQUIV of `k` and loads it again at the
@@ -63,8 +63,8 @@ void func_800CC338(void) {
     Unk24 *p;
     Unk24 *q;
 
-    if (D_8010DAA8 < 0 && D_8008A750[3] == 0) {
-        D_8010DAA8 &= 0x7FFFFFFF;
+    if (gReceptionStep < 0 && D_8008A750[3] == 0) {
+        gReceptionStep &= 0x7FFFFFFF;
         if (D_8008A750[0] != 0) {
             func_80014A68(0x10000, 0x30, 0x60000000, 0);
         }
@@ -74,11 +74,11 @@ void func_800CC338(void) {
         if (!(D_80084350.unkC44 >> 15)) {
             D_80084350.unkC44 |= 0x8000;
         }
-        D_8010DAF0 = D_80101A50;
-        D_80100CDD = 0;
-        D_8010DAAC = flag;
-        D_8010DAB0 = flag;
-        D_8010DAB4 = flag;
+        gDlgText = D_80101A50;
+        gDlgLineDone = 0;
+        gBreedStep = flag;
+        gBiobankStep = flag;
+        gNurseryStep = flag;
         D_8010DAF4 = 0;
         D_80100BD1 = 0;
         func_8001AE4C(2, 0, 0x300, 0x100, 0, 0, 0, 0x48, 0x10, 0, 0, 0x380, 0x1E4);
@@ -95,9 +95,9 @@ void func_800CC338(void) {
         if (D_8008A750[3] == 0 && D_8008A750[0] != 0) {
 #ifdef VERSION_JP
             /* Cygnus gives the subu of the constant that retail has. */
-            D_8010DAA4 = D_8010D38B + 0x80000000;
+            gLabRoom = D_8010D38B + 0x80000000;
 #else
-            D_8010DAA4 = D_8010D38B + k;
+            gLabRoom = D_8010D38B + k;
 #endif
             D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
                 func_800D7080(0, 0);
@@ -133,7 +133,7 @@ void func_800CC338(void) {
         }
 #endif
     }
-    if (D_8008A938 & SM_PAD_OK) {
+    if (gPadPressed & SM_PAD_OK) {
         if (D_8010D140 != 0 && D_80100BD1 != 0 && D_80092270 == 0) {
             if (D_80100BD2 == 3) {
                 sel = 1;
@@ -141,31 +141,31 @@ void func_800CC338(void) {
             }
             for (i = 0; i < 3; i++) {
                 if (D_80100BD2 == i) {
-                    func_8001A6DC(1);
+                    Snd_PlaySe(1);
                     func_80014A68(0x10001, 0x30, 0x60000000, 0);
                     D_8010D38B = i + 2;
                 }
             }
         }
-    } else if (D_8008A938 & SM_PAD_BACK) {
+    } else if (gPadPressed & SM_PAD_BACK) {
         if (D_8010D140 != 0 && D_80100BD1 != 0) {
             sel = 4;
         accept:
-            func_8001A6DC(sel);
-            D_8010DAA8 = 0x80000003;
+            Snd_PlaySe(sel);
+            gReceptionStep = 0x80000003;
         }
-    } else if (D_8008A940 & 0x1000) {
+    } else if (gPadRepeat & 0x1000) {
         if (D_8010D140 != 0 && D_80100BD1 != 0) {
-            func_8001A6DC(0);
+            Snd_PlaySe(0);
             if (D_80100BD2 != 0) {
                 D_80100BD2--;
             } else {
                 D_80100BD2 = 3;
             }
         }
-    } else if (D_8008A940 & 0x4000) {
+    } else if (gPadRepeat & 0x4000) {
         if (D_8010D140 != 0 && D_80100BD1 != 0) {
-            func_8001A6DC(0);
+            Snd_PlaySe(0);
             if (D_80100BD2 < 3) {
                 D_80100BD2++;
             } else {

@@ -7,10 +7,10 @@
  */
 
 /* Functions in the US exe that are not named yet. */
-void func_8001A6DC(s32 arg0);
+void Snd_PlaySe(s32 arg0);
 void func_80035610(void *arg0, void *arg1, s32 arg2);
 
-void func_800C8AEC(s16 *p, s16 a, s16 b);
+void Item_RaiseStat(s16 *p, s16 a, s16 b);
 void func_800CAC94(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
@@ -63,14 +63,14 @@ typedef struct {
 extern Unk84350 D_80084350;
 extern s32 D_8008A774;
 extern u8 D_8008A7B0[][20];
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern Unk24 D_80092170[];
 extern s16 D_80092270;
 extern s16 D_800972FC;
 extern Unk12 D_800FC634[];
 extern Unk12 D_800FCAF0[];
 extern u8 D_800FCEA4;
-extern s16 D_800FCF70[];
+extern s16 gJunkItemPrices[];
 extern u8 D_800FEA10[];
 extern Unk95C D_8010082C;
 extern Unk95C D_801008C4;
@@ -78,14 +78,14 @@ extern Unk95C *D_8010095C[];
 extern u8 D_80100984[];
 extern u8 D_80100A1C[];
 extern u8 D_80100BD0;
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern s32 D_8010D140;
 extern u8 D_8010D322;
 extern s32 D_8010D378[];
 extern s16 D_8010D380;
-extern s32 D_8010D384;
+extern s32 gJunkShopStep;
 extern s16 D_8010DAE4;
-extern void *D_8010DAF0;
+extern void *gDlgText;
 extern Unk24 D_8010DB20;
 
 #ifdef VERSION_JP
@@ -110,7 +110,7 @@ const Tail5 D_8009C784_jp = {{0x042C, 0x006A, 0x0081, 0x007D, 0x007A}};
 #endif
 
 /* US 0x800C7BFC */
-void func_800C7BFC(void) {
+void JunkShop_UseItem(void) {
     float f;
     s16 t;
     s16 q;
@@ -120,9 +120,9 @@ void func_800C7BFC(void) {
     s16 b2[4] = {0x00B3, 0x00D4, 0x00E8, 0x007E};
 #endif
 
-    if (D_8010D384 < 0) {
-        D_8010D384 &= 0x7FFFFFFF;
-        if (D_80084350.unk224 >= D_800FCF70[D_8010D378[D_8010D380]]) {
+    if (gJunkShopStep < 0) {
+        gJunkShopStep &= 0x7FFFFFFF;
+        if (D_80084350.unk224 >= gJunkItemPrices[D_8010D378[D_8010D380]]) {
             if ((D_8010D378[D_8010D380] == 8 &&
                  (D_80084350.unk38F == 100 || D_80084350.unk38F % 2)) ||
                 (D_8010D378[D_8010D380] == 9 &&
@@ -148,7 +148,7 @@ void func_800C7BFC(void) {
                         D_80084350.unk35A[3][1] = 99;
                     }
                     if (f >= 1.0f) {
-                        func_8001A6DC(11);
+                        Snd_PlaySe(11);
                     }
                     t = f;
                     q = t / 10;
@@ -198,42 +198,42 @@ void func_800C7BFC(void) {
                     }
                 }
 #endif
-                D_8010DAF0 = D_8010095C[D_8010D378[D_8010D380]];
-                D_80084350.unk224 -= D_800FCF70[D_8010D378[D_8010D380]];
-                func_8001A6DC(9);
+                gDlgText = D_8010095C[D_8010D378[D_8010D380]];
+                D_80084350.unk224 -= gJunkItemPrices[D_8010D378[D_8010D380]];
+                Snd_PlaySe(9);
                 break;
             case 3:
             case 4:
             case 5:
                 switch (D_8010D378[D_8010D380]) {
                 case 3:
-                    func_800C8AEC(D_80084350.unk35A[2], D_80084350.unk36E[2][0],
+                    Item_RaiseStat(D_80084350.unk35A[2], D_80084350.unk36E[2][0],
                                   D_80084350.unk36E[2][1]);
                     break;
                 case 4:
-                    func_800C8AEC(D_80084350.unk35A[0], D_80084350.unk36E[0][0],
+                    Item_RaiseStat(D_80084350.unk35A[0], D_80084350.unk36E[0][0],
                                   D_80084350.unk36E[0][1]);
                     break;
                 case 5:
-                    func_800C8AEC(D_80084350.unk35A[1], D_80084350.unk36E[1][0],
+                    Item_RaiseStat(D_80084350.unk35A[1], D_80084350.unk36E[1][0],
                                   D_80084350.unk36E[1][1]);
                     break;
                 }
-                D_8010DAF0 = D_8010095C[D_8010D378[D_8010D380]];
-                D_80084350.unk224 -= D_800FCF70[D_8010D378[D_8010D380]];
-                func_8001A6DC(9);
+                gDlgText = D_8010095C[D_8010D378[D_8010D380]];
+                D_80084350.unk224 -= gJunkItemPrices[D_8010D378[D_8010D380]];
+                Snd_PlaySe(9);
                 break;
             case 6:
                 if (D_80084350.unk380 >= 99 || D_80084350.unk320 == 2) {
                     D_8010095C[D_8010D378[D_8010D380]]->unk4C[3] = DIGIT_0;
                 } else {
-                    func_8001A6DC(11);
+                    Snd_PlaySe(11);
                     D_80084350.unk380++;
                     D_8010095C[D_8010D378[D_8010D380]]->unk4C[3] = DIGIT_0 + 1;
                 }
-                D_8010DAF0 = D_8010095C[D_8010D378[D_8010D380]];
-                D_80084350.unk224 -= D_800FCF70[D_8010D378[D_8010D380]];
-                func_8001A6DC(9);
+                gDlgText = D_8010095C[D_8010D378[D_8010D380]];
+                D_80084350.unk224 -= gJunkItemPrices[D_8010D378[D_8010D380]];
+                Snd_PlaySe(9);
                 break;
             case 7:
 
@@ -247,10 +247,10 @@ void func_800C7BFC(void) {
                             D_8010095C[D_8010D378[D_8010D380]]->unk4C[C7] = DIGIT_0;
                         }
                         if (f != 0.0f) {
-                            func_8001A6DC(11);
+                            Snd_PlaySe(11);
                         }
                     } else {
-                        func_8001A6DC(11);
+                        Snd_PlaySe(11);
                         D_80084350.unk37F += 5;
                         D_8010095C[D_8010D378[D_8010D380]]->unk4C[C7] = DIGIT_0 + 5;
                     }
@@ -260,21 +260,21 @@ void func_800C7BFC(void) {
 #ifndef VERSION_JP
                 D_8010095C[D_8010D378[D_8010D380]]->unk4C[1] = 0x5B0;
 #endif
-                D_8010DAF0 = D_8010095C[D_8010D378[D_8010D380]];
-                D_80084350.unk224 -= D_800FCF70[D_8010D378[D_8010D380]];
-                func_8001A6DC(9);
+                gDlgText = D_8010095C[D_8010D378[D_8010D380]];
+                D_80084350.unk224 -= gJunkItemPrices[D_8010D378[D_8010D380]];
+                Snd_PlaySe(9);
                 break;
             case 8:
                 if (D_80084350.unk38F == 100) {
-                    D_8010DAF0 = D_80100984;
+                    gDlgText = D_80100984;
                     break;
                 }
                 switch (D_80084350.unk38F & 1) {
                 case 0:
-                    func_8001A6DC(11);
+                    Snd_PlaySe(11);
                     D_80084350.unk38F++;
-                    D_80084350.unk224 -= D_800FCF70[D_8010D378[D_8010D380]];
-                    func_8001A6DC(9);
+                    D_80084350.unk224 -= gJunkItemPrices[D_8010D378[D_8010D380]];
+                    Snd_PlaySe(9);
                     f = D_800FC634[D_80084350.unk38F].unk2 -
                         D_800FC634[D_80084350.unk38F - 1].unk2;
                     q = f / 10.0f;
@@ -308,24 +308,24 @@ void func_800C7BFC(void) {
                         }
                     }
 #endif
-                    D_8010DAF0 = D_8010095C[D_8010D378[D_8010D380]];
+                    gDlgText = D_8010095C[D_8010D378[D_8010D380]];
                     break;
                 case 1:
-                    D_8010DAF0 = D_80100A1C;
+                    gDlgText = D_80100A1C;
                     break;
                 }
                 break;
             case 9:
                 if (D_80084350.unk395 == 0x4E) {
-                    D_8010DAF0 = D_80100984;
+                    gDlgText = D_80100984;
                     break;
                 }
                 switch (D_80084350.unk395 & 1) {
                 case 0:
-                    func_8001A6DC(11);
+                    Snd_PlaySe(11);
                     D_80084350.unk395++;
-                    D_80084350.unk224 -= D_800FCF70[D_8010D378[D_8010D380]];
-                    func_8001A6DC(9);
+                    D_80084350.unk224 -= gJunkItemPrices[D_8010D378[D_8010D380]];
+                    Snd_PlaySe(9);
                     f = D_800FCAF0[D_80084350.unk395].unk2 -
                         D_800FCAF0[D_80084350.unk395 - 1].unk2;
                     q = f / 10.0f;
@@ -359,18 +359,18 @@ void func_800C7BFC(void) {
                         }
                     }
 #endif
-                    D_8010DAF0 = D_8010095C[D_8010D378[D_8010D380]];
+                    gDlgText = D_8010095C[D_8010D378[D_8010D380]];
                     break;
                 case 1:
-                    D_8010DAF0 = D_80100A1C;
+                    gDlgText = D_80100A1C;
                     break;
                 }
                 break;
             }
         } else {
-            D_8010DAF0 = D_800FEA10;
+            gDlgText = D_800FEA10;
         }
-        D_80100CDD = 0;
+        gDlgLineDone = 0;
         D_80100BD0 = 0;
         D_8010D322 = 14;
         D_8010DB20.unk8 = 0x10;
@@ -395,15 +395,15 @@ void func_800C7BFC(void) {
         return;
     }
 #ifdef VERSION_JP
-    if (D_8010D140 != 0 && (D_8008A938 & SM_PAD_CLOSE)) {
+    if (D_8010D140 != 0 && (gPadPressed & SM_PAD_CLOSE)) {
 #else
-    if (D_8010D140 != 0 && D_80092270 == 0 && (D_8008A938 & SM_PAD_CLOSE)) {
+    if (D_8010D140 != 0 && D_80092270 == 0 && (gPadPressed & SM_PAD_CLOSE)) {
 #endif
-        func_8001A6DC(3);
+        Snd_PlaySe(3);
         if (D_800FCEA4 == 0) {
-            D_8010D384 = 0x80000004;
+            gJunkShopStep = 0x80000004;
         } else {
-            D_8010D384 = 0x80000002;
+            gJunkShopStep = 0x80000002;
         }
     }
 }

@@ -13,13 +13,13 @@ typedef struct {
 } D_8009E708_t;
 
 extern D_8009E708_t D_8009E708;
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern s32 D_8008A774;
 extern s32 D_8005ACA8;
 
-void func_8001B834(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
-void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_8001A6DC(s32 arg0);
+void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Snd_PlaySe(s32 arg0);
 
 /* JP scans fewer codes for a page, reads other buttons, and draws wider
    glyphs (JP disc). */
@@ -43,7 +43,7 @@ void func_8009DF04(u16 *text, s16 x, s16 y) {
     s32 dy;
     s32 i;
 
-    func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     switch (D_8009E708.unk0) {
     case 0:
         found = 0;
@@ -69,7 +69,7 @@ void func_8009DF04(u16 *text, s16 x, s16 y) {
         D_8009E708.unk0 = 1;
         break;
     case 1:
-        if (D_8008A938 & BUTTONS) {
+        if (gPadPressed & BUTTONS) {
             D_8009E708.unk14 = 0;
             D_8009E708.unk0 = 2;
             D_8009E708.unk8 = D_8009E708.unkC;
@@ -106,11 +106,11 @@ void func_8009DF04(u16 *text, s16 x, s16 y) {
         }
         if (code == 7) {
             D_8009E708.unk0 = 3;
-        } else if (D_8008A938 & BUTTONS) {
+        } else if (gPadPressed & BUTTONS) {
             if (code == 1) {
                 D_8009E708.unk0 = 3;
             } else {
-                func_8001A6DC(3);
+                Snd_PlaySe(3);
                 D_8009E708.unk0 = 0;
                 D_8009E708.unkC++;
             }
@@ -137,13 +137,13 @@ void func_8009DF04(u16 *text, s16 x, s16 y) {
         default:
         case 0:
 #ifdef VERSION_JP
-            func_8001B490(text[i] % 4096, x + dx, y + dy, 1);
+            Text_DrawGlyph(text[i] % 4096, x + dx, y + dy, 1);
 #else
             code = text[i] % 4096;
             if (code == 0xFA0) {
                 code = 0;
             }
-            func_8001B490(code, x + dx, y + dy, 1);
+            Text_DrawGlyph(code, x + dx, y + dy, 1);
 #endif
             dx += GLYPH_W;
             break;

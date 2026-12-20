@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-s32 func_800149F4(s32 arg0);
+s32 Rng_Range(s32 arg0);
 void func_80019130(s32 arg0);
 void func_8001ACC4(s32 arg0);
 void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
@@ -38,10 +38,10 @@ extern u8 D_800F8768[][8];
 extern u8 D_80100BD8;
 extern u8 D_800F874D;
 extern u8 D_800F874C;
-extern s32 D_8010D31C;
+extern s32 gWeaponShopStep;
 
 /* US 0x800C010C */
-void func_800C010C(void) {
+void WeaponShop_Init(void) {
     s16 i = 0;
     s16 j;
     s16 k;
@@ -126,7 +126,7 @@ void func_800C010C(void) {
     } else {
         D_8008A766[0] = 0;
         for (i = 0; i < 3;) {
-            v = func_800149F4(0x15);
+            v = Rng_Range(0x15);
             if (v < 7) {
                 for (j = 0; j < D_8010D2C8[0] + 2; j++) {
                     ok = 0;
@@ -163,7 +163,7 @@ void func_800C010C(void) {
             }
         }
         for (i = 0; i < 3;) {
-            v = func_800149F4(0x14);
+            v = Rng_Range(0x14);
             if (v < 6) {
                 for (j = 0; j < D_8010D2C8[0] + 2; j++) {
                     ok = 0;
@@ -223,7 +223,7 @@ void func_800C010C(void) {
     } else {
         D_8008A766[1] = 0;
         for (i = 0; i < 7;) {
-            v = func_800149F4(0x1E);
+            v = Rng_Range(0x1E);
             if (v < 8) {
                 for (j = 0; j < D_8010D2D0[0] + 1; j++) {
                     ok = 0;
@@ -280,6 +280,6 @@ void func_800C010C(void) {
     D_80100BD8 = 0;
     D_800F874D = 0;
     D_800F874C = 0;
-    D_8010D31C = 0x80000001;
+    gWeaponShopStep = 0x80000001;
     func_80014A68(0x10000, 0x20, 0x50000000, 0);
 }

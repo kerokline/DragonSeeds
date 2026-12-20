@@ -64,7 +64,7 @@ void func_80037A10(s32 offset, u16 point, GsOT *ot);
 void func_80037A70(GsOT *a, GsOT *b);
 void func_80015758(s32 a, u8 *b);
 void func_80015388(u8 *pad0, u8 *pad1);
-void func_80014B58(void);
+void Rng_Step(void);
 s32 func_80013B54(void);
 void func_80014A8C(void);
 void func_80014790(void);
@@ -256,7 +256,7 @@ void func_80012F08(void) {
         func_80015388(D_8008AA10, D_8008AA10 + 0x22);
         D_8005AC50[0] = D_8008AA10[1] >> 4;
         D_8005AC50[1] = D_8008AA10[0x23] >> 4;
-        func_80014B58();
+        Rng_Step();
 #ifndef VERSION_JP
         D_8005ACA8 = func_80013B54();
 #endif

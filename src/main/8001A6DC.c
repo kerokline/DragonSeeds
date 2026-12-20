@@ -11,7 +11,7 @@ extern Pair D_80051954[];
 extern u8 D_8008A71A;
 
 /* US 0x8001A6DC */
-void func_8001A6DC(s32 arg0) {
+void Snd_PlaySe(s32 arg0) {
     u16 vol;
 
     vol = D_8008A71A * 36 / 127;

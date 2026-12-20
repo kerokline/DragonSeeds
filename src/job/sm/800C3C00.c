@@ -23,7 +23,7 @@ typedef struct {
 } UnkPolyG4;
 
 extern Unk24 D_80092170[];
-extern void *D_8010DAF0;
+extern void *gDlgText;
 extern u8 D_8009FAB8[];
 extern UnkPolyG4 D_8010DAB8;
 extern s16 D_800972FC;
@@ -33,7 +33,7 @@ extern u8 D_8008A7D8[][20];
 void func_800C3C00(void) {
     UnkPolyG4 *p;
 
-    if (D_80092170[7].unk4 == 0 && D_8010DAF0 != D_8009FAB8) {
+    if (D_80092170[7].unk4 == 0 && gDlgText != D_8009FAB8) {
         func_800D6870(D_80092170[8], D_80092170[9]);
     }
     if (D_80092170[7].unk4 != 0x100) {

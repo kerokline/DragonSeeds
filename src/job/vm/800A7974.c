@@ -3,7 +3,7 @@
 void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
 void func_8001B324(s32 *arg0, s32 *arg1);
-void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
 /* US 0x800A7974 (JOB/VM.X) */
 void func_800A7974(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -45,6 +45,6 @@ void func_800A7974(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             buf[1] == 0 && buf[0] == 0) {
             continue;
         }
-        func_8001B490(buf[n] + 0x21, arg1 + i * 16, arg2, 3);
+        Text_DrawGlyph(buf[n] + 0x21, arg1 + i * 16, arg2, 3);
     }
 }

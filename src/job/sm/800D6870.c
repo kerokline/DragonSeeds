@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-s32 func_800149F4(s32 arg0);
+s32 Rng_Range(s32 arg0);
 void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
 
 extern s32 D_8005ACA8;
@@ -9,7 +9,7 @@ extern u8 D_8005AC58[][20];
 extern s16 D_800972FC;
 extern Unk24 D_800922B4;
 extern u8 D_8009FAB8[];
-extern void *D_8010DAF0;
+extern void *gDlgText;
 extern s32 D_8010D128[];
 extern s32 D_8010DA90;
 extern s32 D_8010DA94;
@@ -28,7 +28,7 @@ void func_800D6870(Unk24 a, Unk24 b) {
     {
         D_8010DA90++;
     }
-    r = func_800149F4(100);
+    r = Rng_Range(100);
 #ifndef VERSION_JP
     if (D_8005ACA8 != 0 && r == 0) {
         r = 1;
@@ -43,12 +43,12 @@ void func_800D6870(Unk24 a, Unk24 b) {
 #ifdef VERSION_JP
     if ((D_8010D128[6] != 0 || D_8010D128[7] != 0) && D_8010DA90 - D_8010DA98 >= 5) {
         D_8010DA9E = 1;
-    } else if (D_8010D128[6] == 0 && D_8010D128[7] == 0 && D_8010DAF0 != D_8009FAB8) {
+    } else if (D_8010D128[6] == 0 && D_8010D128[7] == 0 && gDlgText != D_8009FAB8) {
         D_8010DA9E = 0;
     }
 #else
     if (((D_8010D128[6] != 0 || D_8010D128[7] != 0) && D_8010DA90 - D_8010DA98 >= 5) ||
-        D_8010DAF0 == D_8009FAB8) {
+        gDlgText == D_8009FAB8) {
         D_8010DA9E = 1;
     } else if (D_8010D128[6] == 0 && D_8010D128[7] == 0) {
         D_8010DA9E = 0;

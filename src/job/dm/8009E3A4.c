@@ -24,7 +24,7 @@ extern u8 D_80084350[];
 extern s32 D_80093858[];
 extern u8 D_80093854;
 extern s32 D_8008A948;
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern s16 D_8008A756;
 extern s32 D_8008A774;
 extern Sprite D_80092170[];
@@ -37,7 +37,7 @@ void func_8001AF98(void *, s32);
 void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A840(s32 mode, s16 id, s32 unused, s32 arg3);
 void func_8001A938(void);
-void func_8001A6DC(s32);
+void Snd_PlaySe(s32);
 void func_8001A6A8(void);
 s32 func_80017F34(s32);
 void func_8001A9A0(void);
@@ -104,8 +104,8 @@ void func_8009E3A4(void) {
         D_800C25A0[1]++;
     case 1:
         D_800C2708[0]++;
-        if (D_8008A938 & 0x800) {
-            func_8001A6DC(1);
+        if (gPadPressed & 0x800) {
+            Snd_PlaySe(1);
             D_800C25A0[1]++;
         } else if (D_800C2708[0] >= TITLE_WAIT) {
             D_800C25A4 = 6;

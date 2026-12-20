@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
 void func_800C3EE0(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
@@ -79,36 +79,36 @@ void func_800C490C(s32 arg0) {
     case 0:
         for (; i < 3; i++) {
             for (j = 0; j < 34; j++) {
-                func_8001B490(D_800F8780[i][j], j * 8 + ROW_X, i * 16 + 0xB0, 0x30000);
+                Text_DrawGlyph(D_800F8780[i][j], j * 8 + ROW_X, i * 16 + 0xB0, 0x30000);
             }
         }
         func_800C3EE0(D_800F7EDC[(u8)id][1], 0x60, 0xB0, 0x80);
         if (D_80084350.unk320 == 0) {
-            func_8001B490(SIGN_PLUS, 0x80, 0xB0, 0x30000);
+            Text_DrawGlyph(SIGN_PLUS, 0x80, 0xB0, 0x30000);
             func_800C3EE0(D_800F7EDC[(u8)id][1], DIFF_X0, 0xB0, 0x80);
         } else if (D_800F7EDC[(u8)id][1] >= D_800F7EDC[D_80084350.unk38F][1]) {
-            func_8001B490(SIGN_PLUS, 0x80, 0xB0, 0x30000);
+            Text_DrawGlyph(SIGN_PLUS, 0x80, 0xB0, 0x30000);
             func_800C3EE0(D_800F7EDC[(u8)id][1] - D_800F7EDC[D_80084350.unk38F][1],
                           DIFF_X0, 0xB0, 0x80);
         } else {
-            func_8001B490(SIGN_MINUS, 0x80, 0xB0, 0x30000);
+            Text_DrawGlyph(SIGN_MINUS, 0x80, 0xB0, 0x30000);
             func_800C3EE0(D_800F7EDC[D_80084350.unk38F][1] - D_800F7EDC[(u8)id][1],
                           DIFF_X0, 0xB0, 0x80);
         }
 #ifdef VERSION_JP
         for (i = 0; i < D_800F7EDC[(u8)id][5] / 3 + 1; i++) {
-            func_8001B490(D_800F6DF4[D_800F7EDC[(u8)id][5]][i], i * 16 + 0x100, 0xB0, 0x30000);
+            Text_DrawGlyph(D_800F6DF4[D_800F7EDC[(u8)id][5]][i], i * 16 + 0x100, 0xB0, 0x30000);
         }
 #else
         for (i = 0; D_800F6DF4[D_800F7EDC[(u8)id][5]][i] != 0 && i < 7; i++) {
-            func_8001B490(D_800F6DF4[D_800F7EDC[(u8)id][5]][i], i * 8 + 0xF8, 0xB0, 0x30000);
+            Text_DrawGlyph(D_800F6DF4[D_800F7EDC[(u8)id][5]][i], i * 8 + 0xF8, 0xB0, 0x30000);
         }
 #endif
-        func_8001B490(0x2F - (D_800F7EDC[(u8)id][2] - 1) / 2, 0x68, 0xC0, 0x30000);
+        Text_DrawGlyph(0x2F - (D_800F7EDC[(u8)id][2] - 1) / 2, 0x68, 0xC0, 0x30000);
         if (D_80084350.unk320 == 0 || D_80084350.unk38F == 100) {
-            func_8001B490(0x5AC, 0x80, 0xC0, 0x30000);
+            Text_DrawGlyph(0x5AC, 0x80, 0xC0, 0x30000);
         } else {
-            func_8001B490(0x2F - (D_800F7EDC[D_80084350.unk38F][2] - 1) / 2, 0x7C, 0xC0, 0x30000);
+            Text_DrawGlyph(0x2F - (D_800F7EDC[D_80084350.unk38F][2] - 1) / 2, 0x7C, 0xC0, 0x30000);
         }
         func_800C3EE0(D_800F7EDC[(u8)id][3], 0x50, 0xD0, 0x80);
         func_800C3EE0((s16)(D_800F7EDC[(u8)id][4] / 10), 0x60, 0xD0, 0x80);
@@ -119,7 +119,7 @@ void func_800C490C(s32 arg0) {
             cur = D_800F7EDC[(u8)id][3];
         }
         if (D_80084670 == 0) {
-            func_8001B490(SIGN_PLUS, 0x80, 0xD0, 0x30000);
+            Text_DrawGlyph(SIGN_PLUS, 0x80, 0xD0, 0x30000);
             func_800C3EE0((s16)cur, INT_X, 0xD0, 0x80);
             i = cur * 10.0f;
             while (i >= 10) {
@@ -127,7 +127,7 @@ void func_800C490C(s32 arg0) {
             }
             func_800C3EE0(i, FRAC_X, 0xD0, 0x80);
         } else if (cur >= base) {
-            func_8001B490(SIGN_PLUS, 0x80, 0xD0, 0x30000);
+            Text_DrawGlyph(SIGN_PLUS, 0x80, 0xD0, 0x30000);
             func_800C3EE0((s16)(cur - base), INT_X, 0xD0, 0x80);
             i = (s32)(cur * 10.0f) - (s32)(base * 10.0f);
             while (i >= 10) {
@@ -135,7 +135,7 @@ void func_800C490C(s32 arg0) {
             }
             func_800C3EE0(i, FRAC_X, 0xD0, 0x80);
         } else {
-            func_8001B490(SIGN_MINUS, 0x80, 0xD0, 0x30000);
+            Text_DrawGlyph(SIGN_MINUS, 0x80, 0xD0, 0x30000);
             func_800C3EE0((s16)(base - cur), INT_X, 0xD0, 0x80);
             i = (s32)(base * 10.0f) - (s32)(cur * 10.0f);
             while (i >= 10) {
@@ -148,32 +148,32 @@ void func_800C490C(s32 arg0) {
     case 1:
         for (; i < 3; i++) {
             for (j = 0; j < COLS_1; j++) {
-                func_8001B490(D_800F884C[i][j], j * 8 + ROW_X, i * 16 + 0xB0, 0x30000);
+                Text_DrawGlyph(D_800F884C[i][j], j * 8 + ROW_X, i * 16 + 0xB0, 0x30000);
             }
         }
         func_800C3EE0(D_800F8398[(u8)id][2], 0x60, 0xB0, 0x80);
         if (D_80084350.unk320 == 0) {
-            func_8001B490(SIGN_PLUS, 0x80, 0xB0, 0x30000);
+            Text_DrawGlyph(SIGN_PLUS, 0x80, 0xB0, 0x30000);
             func_800C3EE0(D_800F8398[(u8)id][2], DIFF_X1, 0xB0, 0x80);
         } else if (D_800F8398[(u8)id][2] >= D_800F8398[D_80084350.unk395][2]) {
-            func_8001B490(SIGN_PLUS, 0x80, 0xB0, 0x30000);
+            Text_DrawGlyph(SIGN_PLUS, 0x80, 0xB0, 0x30000);
             func_800C3EE0(D_800F8398[(u8)id][2] - D_800F8398[D_80084350.unk395][2],
                           DIFF_X1, 0xB0, 0x80);
         } else {
-            func_8001B490(SIGN_MINUS, 0x80, 0xB0, 0x30000);
+            Text_DrawGlyph(SIGN_MINUS, 0x80, 0xB0, 0x30000);
             func_800C3EE0(D_800F8398[D_80084350.unk395][2] - D_800F8398[(u8)id][2],
                           DIFF_X1, 0xB0, 0x80);
         }
         func_800C3EE0(D_800F8398[(u8)id][1], 0x60, 0xC0, 0x80);
         if (D_80084350.unk320 == 0) {
-            func_8001B490(SIGN_PLUS, 0x80, 0xC0, 0x30000);
+            Text_DrawGlyph(SIGN_PLUS, 0x80, 0xC0, 0x30000);
             func_800C3EE0(D_800F8398[(u8)id][1], DIFF_X2, 0xC0, 0x80);
         } else if (D_800F8398[(u8)id][1] >= D_800F8398[D_80084350.unk395][1]) {
-            func_8001B490(SIGN_PLUS, 0x80, 0xC0, 0x30000);
+            Text_DrawGlyph(SIGN_PLUS, 0x80, 0xC0, 0x30000);
             func_800C3EE0(D_800F8398[(u8)id][1] - D_800F8398[D_80084350.unk395][1],
                           DIFF_X2, 0xC0, 0x80);
         } else {
-            func_8001B490(SIGN_MINUS, 0x80, 0xC0, 0x30000);
+            Text_DrawGlyph(SIGN_MINUS, 0x80, 0xC0, 0x30000);
             func_800C3EE0(D_800F8398[D_80084350.unk395][1] - D_800F8398[(u8)id][1],
                           DIFF_X2, 0xC0, 0x80);
         }
@@ -186,7 +186,7 @@ void func_800C490C(s32 arg0) {
             cur = D_800F8398[(u8)id][3];
         }
         if (D_80084670 == 0) {
-            func_8001B490(SIGN_PLUS, 0x80, 0xD0, 0x30000);
+            Text_DrawGlyph(SIGN_PLUS, 0x80, 0xD0, 0x30000);
             func_800C3EE0((s16)cur, INT_X, 0xD0, 0x80);
             i = cur * 10.0f;
             while (i >= 10) {
@@ -194,7 +194,7 @@ void func_800C490C(s32 arg0) {
             }
             func_800C3EE0(i, FRAC_X, 0xD0, 0x80);
         } else if (cur >= base) {
-            func_8001B490(SIGN_PLUS, 0x80, 0xD0, 0x30000);
+            Text_DrawGlyph(SIGN_PLUS, 0x80, 0xD0, 0x30000);
             func_800C3EE0((s16)(cur - base), INT_X, 0xD0, 0x80);
             i = (s32)(cur * 10.0f) - (s32)(base * 10.0f);
             while (i >= 10) {
@@ -202,7 +202,7 @@ void func_800C490C(s32 arg0) {
             }
             func_800C3EE0(i, FRAC_X, 0xD0, 0x80);
         } else {
-            func_8001B490(SIGN_MINUS, 0x80, 0xD0, 0x30000);
+            Text_DrawGlyph(SIGN_MINUS, 0x80, 0xD0, 0x30000);
             func_800C3EE0((s16)(base - cur), INT_X, 0xD0, 0x80);
             i = (s32)(base * 10.0f) - (s32)(cur * 10.0f);
             while (i >= 10) {

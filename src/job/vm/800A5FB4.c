@@ -53,7 +53,7 @@ typedef struct {
     u8 unk0[0x14];
 } S20;
 
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern s32 D_8008A93C;
 extern State D_800AB290[];
 extern D_8008D770_t D_8008D770[];
@@ -92,7 +92,7 @@ extern s16 D_800AB0EC[][16];
 
 s32 func_8001A624(void);
 void func_80018218(D_8008D800_t arg0);
-void func_8001A6DC(s32);
+void Snd_PlaySe(s32);
 s32 func_80049FE0(void *, void *, s32);
 void func_80049DB0(char *, char *);
 void func_80049C60(void *, s32);
@@ -100,7 +100,7 @@ void func_80049ED0(char *, char *);
 void func_8004A140(char *, ...);
 void func_8001AE4C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_80035610(void *, S20 *, s32);
-void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void *memcpy(void *dst, const void *src, u32 n);
 
 /* US 0x800A5FB4 (JOB/VM.X) */
@@ -125,7 +125,7 @@ s32 func_800A5FB4(s32 arg0, s32 arg1) {
     if (arg0 != 0) {
         pad = 0;
     } else if (player == 0) {
-        pad = D_8008A938;
+        pad = gPadPressed;
     } else {
         pad = D_8008A93C;
     }
@@ -356,7 +356,7 @@ s32 func_800A5FB4(s32 arg0, s32 arg1) {
         D_800AB1A0[player] = 4;
         D_800AB290[player].unk0 = 0;
         if (pad & 0x50) {
-            func_8001A6DC(4);
+            Snd_PlaySe(4);
             D_800AB1A0[player] = 0;
             D_800AB290[player].unk8 = 5;
         }
@@ -393,7 +393,7 @@ s32 func_800A5FB4(s32 arg0, s32 arg1) {
             case 2:
                 for (i = 0; i < 2; i++) {
                     for (j = 0; j < 16; j++) {
-                        func_8001B490(D_800AAB58[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+                        Text_DrawGlyph(D_800AAB58[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
                     }
                 }
                 break;
@@ -401,7 +401,7 @@ s32 func_800A5FB4(s32 arg0, s32 arg1) {
             case 1:
                 for (i = 0; i < 2; i++) {
                     for (j = 0; j < 16; j++) {
-                        func_8001B490(D_800AAB98[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+                        Text_DrawGlyph(D_800AAB98[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
                     }
                 }
                 break;
@@ -409,13 +409,13 @@ s32 func_800A5FB4(s32 arg0, s32 arg1) {
                 if (D_800AB290[player].unk8 >= 5) {
                     for (i = 0; i < 2; i++) {
                         for (j = 0; j < 16; j++) {
-                            func_8001B490(D_800AAB98[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+                            Text_DrawGlyph(D_800AAB98[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
                         }
                     }
                 } else {
                     for (i = 0; i < 2; i++) {
                         for (j = 0; j < 16; j++) {
-                            func_8001B490(D_800AAC98[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+                            Text_DrawGlyph(D_800AAC98[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
                         }
                     }
                 }
@@ -423,7 +423,7 @@ s32 func_800A5FB4(s32 arg0, s32 arg1) {
             default:
                 for (i = 0; i < 2; i++) {
                     for (j = 0; j < 16; j++) {
-                        func_8001B490(D_800AA9D8[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+                        Text_DrawGlyph(D_800AA9D8[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
                     }
                 }
                 break;
@@ -433,21 +433,21 @@ s32 func_800A5FB4(s32 arg0, s32 arg1) {
     if (flags & 4) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 16; j++) {
-                func_8001B490(D_800AB06C[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(D_800AB06C[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 8) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 16; j++) {
-                func_8001B490(D_800AB0AC[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(D_800AB0AC[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 0x10) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 16; j++) {
-                func_8001B490(D_800AB0EC[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(D_800AB0EC[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
             }
         }
     }

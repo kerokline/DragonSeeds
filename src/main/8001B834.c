@@ -14,17 +14,17 @@ typedef struct {
     s32 unk20;
 } S800937F8;
 
-extern S800937F8 D_800937F8;
+extern S800937F8 gTextSprite;
 
 /* US 0x8001B834 */
-void func_8001B834(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8) {
-    D_800937F8.unk0 = arg0;
-    D_800937F8.unk14 = arg1;
-    D_800937F8.unk15 = arg2;
-    D_800937F8.unk16 = arg3;
-    D_800937F8.unk18 = arg4;
-    D_800937F8.unk1A = arg5;
-    D_800937F8.unk1C = arg6;
-    D_800937F8.unk1E = arg7;
-    D_800937F8.unk20 = arg8;
+void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8) {
+    gTextSprite.unk0 = arg0;
+    gTextSprite.unk14 = arg1;
+    gTextSprite.unk15 = arg2;
+    gTextSprite.unk16 = arg3;
+    gTextSprite.unk18 = arg4;
+    gTextSprite.unk1A = arg5;
+    gTextSprite.unk1C = arg6;
+    gTextSprite.unk1E = arg7;
+    gTextSprite.unk20 = arg8;
 }

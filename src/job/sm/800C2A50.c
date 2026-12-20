@@ -7,12 +7,12 @@
  */
 
 /* Functions in the US exe that are not named yet. */
-void func_8001A6DC(s32 arg0);
+void Snd_PlaySe(s32 arg0);
 void func_8001AD7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_800C4228(s32 arg0);
-s32 func_800D39C8(s32 sel, s32 row, s32 count);
-void func_800D6E60(void);
+s32 Menu_DrawChoices(s32 sel, s32 row, s32 count);
+void Dlg_DrawNextIcon(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
 
 typedef struct {
@@ -56,8 +56,8 @@ typedef struct {
 } Unk84350;
 
 extern Unk84350 D_80084350;
-extern s32 D_8008A938;
-extern s32 D_8008A940;
+extern s32 gPadPressed;
+extern s32 gPadRepeat;
 extern Unk24 D_80092170[];
 extern const u8 D_8009E0DC[];
 extern const u8 D_8009E0E0[];
@@ -75,28 +75,28 @@ extern u8 D_800FA3EC[];
 extern u8 D_80100BD0;
 extern s32 D_80100BD4;
 extern u8 D_80100BD8;
-extern u8 D_80100CDD;
+extern u8 gDlgLineDone;
 extern s32 D_8010D128[];
 extern s32 D_8010D140;
 extern u8 D_8010D2B4;
 extern float D_8010D2B8;
-extern s32 D_8010D31C;
+extern s32 gWeaponShopStep;
 extern u8 D_8010D322;
 extern u8 D_8010D323;
 extern u8 D_8010D34C;
 extern s16 D_8010DAE4;
-extern void *D_8010DAF0;
+extern void *gDlgText;
 
 /* US 0x800C2A50 */
-void func_800C2A50(void) {
+void WeaponShop_AskEquip(void) {
     float have;
     s16 v;
     s32 ok;
     s32 idx;
     s32 tv;
 
-    if (D_8010D31C < 0) {
-        D_8010D31C &= 0x7FFFFFFF;
+    if (gWeaponShopStep < 0) {
+        gWeaponShopStep &= 0x7FFFFFFF;
         if (D_800F874C != 0) {
             D_8010D2B8 = 0.8f;
         } else {
@@ -109,18 +109,18 @@ void func_800C2A50(void) {
                                    D_800F8920[0][D_8010D34C]) * 2][0];
             if (have >= tv * D_8010D2B8) {
                 D_80084350.unk224 = have - tv * D_8010D2B8;
-                func_8001A6DC(9);
+                Snd_PlaySe(9);
                 D_8010D2B4 = 1;
                 if (D_80084350.unk320 != 0) {
-                    D_8010DAF0 = D_800FA0CC;
+                    gDlgText = D_800FA0CC;
                 }
             } else {
                 D_8010D2B4 = 0;
-                D_8010DAF0 = D_800F9F04;
+                gDlgText = D_800F9F04;
             }
             func_8001AD7C(D_8009E0DC[D_8010D34C] + D_800F8750[D_8010D34C][D_8010D323], 0x280,
                           0, 0x2C0, 0x1F8);
-            D_80100CDD = 0;
+            gDlgLineDone = 0;
             break;
         case 1:
             have = D_80084350.unk224;
@@ -134,21 +134,21 @@ void func_800C2A50(void) {
 #endif
             if (have >= tv * D_8010D2B8) {
                 D_80084350.unk224 = have - tv * D_8010D2B8;
-                func_8001A6DC(9);
+                Snd_PlaySe(9);
                 D_8010D2B4 = 1;
                 if (D_80084350.unk320 != 0) {
-                    D_8010DAF0 = D_800FA0CC;
+                    gDlgText = D_800FA0CC;
                 }
             } else {
                 D_8010D2B4 = 0;
-                D_8010DAF0 = D_800F9F04;
+                gDlgText = D_800F9F04;
             }
             func_8001AD7C(D_8009E0E0[D_8010D34C] + D_800F8768[D_8010D34C][D_8010D323], 0x280,
                           0, 0x2C0, 0x1F8);
-            D_80100CDD = 0;
+            gDlgLineDone = 0;
             break;
         default:
-            D_80100CDD = 0;
+            gDlgLineDone = 0;
             break;
         }
         D_80100BD8 = 0;
@@ -169,8 +169,8 @@ void func_800C2A50(void) {
             if ((D_80084350.unk320 == 0 ||
                  (D_80084350.unk323 == 0 && D_80084350.unk344 != 0)) &&
                 D_8010D2B4 == 1) {
-                D_8010DAF0 = D_8009FAB8;
-                D_8010D31C = 0x80000009;
+                gDlgText = D_8009FAB8;
+                gWeaponShopStep = 0x80000009;
             }
             switch (D_800F874D & 1) {
             case 0:
@@ -182,9 +182,9 @@ void func_800C2A50(void) {
                 if (D_80084350.unk239[(D_8009E0DC[D_8010D34C] +
                                        D_800F8750[D_8010D34C][D_8010D323] - 0x2C) * 2] >= 200) {
 #endif
-                    D_8010DAF0 = D_800FA3EC;
-                    D_80100CDD = 0;
-                    D_8010D31C = 0x80000009;
+                    gDlgText = D_800FA3EC;
+                    gDlgLineDone = 0;
+                    gWeaponShopStep = 0x80000009;
                 }
                 break;
             case 1:
@@ -195,23 +195,23 @@ void func_800C2A50(void) {
                 if (D_80084350.unk29D[(D_8009E0E0[D_8010D34C] +
                                        D_800F8768[D_8010D34C][D_8010D323] - 5) * 2] >= 200) {
 #endif
-                    D_8010DAF0 = D_800FA3EC;
-                    D_80100CDD = 0;
-                    D_8010D31C = 0x80000009;
+                    gDlgText = D_800FA3EC;
+                    gDlgLineDone = 0;
+                    gWeaponShopStep = 0x80000009;
                 }
                 break;
             }
         }
     } else if (D_8010D2B4 == 0 && D_8010D140 != 0) {
-        func_800D6E60();
+        Dlg_DrawNextIcon();
     }
     if (D_8010D2B4 != 0 && D_8010D128[6] != 0) {
-        ok = func_800D39C8(D_80100BD8, 0, 2);
-        if (D_8008A938 & SM_PAD_OK) {
+        ok = Menu_DrawChoices(D_80100BD8, 0, 2);
+        if (gPadPressed & SM_PAD_OK) {
             if (ok != 0) {
-                func_8001A6DC(1);
+                Snd_PlaySe(1);
                 if (D_80100BD8 == 0) {
-                    func_8001A6DC(10);
+                    Snd_PlaySe(10);
                     switch (D_800F874D & 1) {
                     case 0:
                         if (D_80084350.unk38F != 100) {
@@ -224,22 +224,22 @@ void func_800C2A50(void) {
                         }
                         break;
                     }
-                    D_8010D31C = 0x80000008;
+                    gWeaponShopStep = 0x80000008;
                 } else {
-                    D_8010D31C = 0x80000009;
+                    gWeaponShopStep = 0x80000009;
                 }
             }
-        } else if (D_8008A938 & SM_PAD_BACK) {
+        } else if (gPadPressed & SM_PAD_BACK) {
             if (ok != 0) {
-                func_8001A6DC(4);
-                D_8010D31C = 0x80000009;
+                Snd_PlaySe(4);
+                gWeaponShopStep = 0x80000009;
             }
-        } else if ((D_8008A940 & 0x5000) && D_8010D128[6] != 0 && ok != 0) {
-            func_8001A6DC(0);
+        } else if ((gPadRepeat & 0x5000) && D_8010D128[6] != 0 && ok != 0) {
+            Snd_PlaySe(0);
             D_80100BD8 ^= 1;
         }
-    } else if (D_8010D2B4 == 0 && D_8010D140 != 0 && (D_8008A938 & SM_PAD_CLOSE)) {
-        func_8001A6DC(3);
-        D_8010D31C = 0x80000002;
+    } else if (D_8010D2B4 == 0 && D_8010D140 != 0 && (gPadPressed & SM_PAD_CLOSE)) {
+        Snd_PlaySe(3);
+        gWeaponShopStep = 0x80000002;
     }
 }
