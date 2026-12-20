@@ -63,9 +63,9 @@ void func_80037F40(void *a);
 void func_80037A10(s32 offset, u16 point, GsOT *ot);
 void func_80037A70(GsOT *a, GsOT *b);
 void func_80015758(s32 a, u8 *b);
-void func_80015388(u8 *pad0, u8 *pad1);
+void Pad_Update(u8 *pad0, u8 *pad1);
 void Rng_Step(void);
-s32 func_80013B54(void);
+s32 Pad_DisconnectPause(void);
 void func_80014A8C(void);
 void func_80014790(void);
 void func_80014D7C(void);
@@ -82,20 +82,20 @@ void func_80015520(s32 a);
 
 extern u8 D_80010000[];
 extern Func D_8005186C[];
-extern u8 D_8005188C;
+extern u8 gBiobankLastCell;
 extern Func D_8005AC3C;
 extern s32 D_8005AC50[2];
 extern GsOT D_8005AC58[2];
 extern GsOT D_8005AC80[2];
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern u16 D_8005ACAC;
 extern u16 D_8005ACAE;
 extern s32 D_8005ACB0;
 extern u8 D_8005B2F8[];
-extern s32 D_80084350[0x800];
+extern s32 gSave[0x800];
 extern u8 D_80086350[3];
 extern s32 D_80086440;
-extern s32 D_8008648C;
+extern s32 gSoftReset;
 extern u8 D_80086490[16];
 extern s32 D_800884A4;
 extern Box D_800884B0;
@@ -108,14 +108,14 @@ extern s32 D_8008A738;
 extern S8A750 D_8008A750;
 extern u8 D_8008A766[2];
 extern s32 D_8008A774;
-extern s16 D_8008A780[2];
-extern u8 D_8008A790[];
+extern s16 gMode[2];
+extern u8 gCamView[];
 extern GsOT D_8008A7B0[2];
 extern GsOT D_8008A7D8[2];
 extern u16 D_8008A848;
 extern u16 D_8008A84A;
-extern s32 D_8008A948;
-extern s32 D_8008A950;
+extern s32 gPadCheckMode;
+extern s32 gDmModeState;
 extern u16 D_8008A95C;
 extern u8 D_8008AA10[];
 extern s16 D_800972FC;
@@ -152,8 +152,8 @@ void func_80012F08(void) {
     func_800139F8();
     func_80014BAC();
     func_800170BC();
-    *(s32 *)D_8008A780 = 0x10000;
-    D_8008A950 = 0;
+    *(s32 *)gMode = 0x10000;
+    gDmModeState = 0;
     D_8008A774 = 0;
     D_800884C0 = 0;
     D_8008A750.unk0 = 0;
@@ -184,7 +184,7 @@ void func_80012F08(void) {
 #ifdef VERSION_JP
     n = 0x6C0;
 #endif
-    p = D_80084350;
+    p = gSave;
     for (i = 0; i < n; i++) {
         *p++ = 0;
     }
@@ -209,7 +209,7 @@ void func_80012F08(void) {
     D_800884D8 = 0;
     D_8008A766[0] = 3;
     D_8008A766[1] = 3;
-    D_8005188C = 0;
+    gBiobankLastCell = 0;
 #ifdef VERSION_JP
     D_80086490[0] = 1;
     D_80086490[1] = 2;
@@ -237,11 +237,11 @@ void func_80012F08(void) {
     D_80086490[14] = 0;
     D_80086490[15] = 0;
     D_8008A738 = 0;
-    D_8008648C = 0;
-    D_8008A948 = 0;
+    gSoftReset = 0;
+    gPadCheckMode = 0;
 #endif
     while (1) {
-        func_80037F40(D_8008A790);
+        func_80037F40(gCamView);
         D_8008A95C = D_800972FC;
         func_80037A10(0, D_8008A84A, &D_8008A7D8[D_800972FC]);
         func_80037A10(0, D_8008A848, &D_8008A7B0[D_800972FC]);
@@ -253,26 +253,26 @@ void func_80012F08(void) {
         D_80097480 = D_8005B2F8 + D_800972FC * 0x14820;
         func_80015758(0, D_8008AA10);
         func_80015758(0x10, D_8008AA10 + 0x22);
-        func_80015388(D_8008AA10, D_8008AA10 + 0x22);
+        Pad_Update(D_8008AA10, D_8008AA10 + 0x22);
         D_8005AC50[0] = D_8008AA10[1] >> 4;
         D_8005AC50[1] = D_8008AA10[0x23] >> 4;
         Rng_Step();
 #ifndef VERSION_JP
-        D_8005ACA8 = func_80013B54();
+        gPadPaused = Pad_DisconnectPause();
 #endif
-        D_8005AC3C = D_8005186C[D_8008A780[0]];
+        D_8005AC3C = D_8005186C[gMode[0]];
         D_8005AC3C();
         func_80014A8C();
         func_80014790();
 #ifndef VERSION_JP
         func_80014D7C();
-        if (D_8008648C != 0) {
+        if (gSoftReset != 0) {
             func_80015810(0, 0, 0);
             func_80015810(0, 1, 0);
             func_80015810(1, 0, 0);
             func_80015810(1, 1, 0);
-            *(s32 *)D_8008A780 = 0x10000;
-            D_8008A950 = 0;
+            *(s32 *)gMode = 0x10000;
+            gDmModeState = 0;
             D_8008A774 = 0;
             D_800884C0 = 1;
             func_8001A7F0(0);
@@ -281,7 +281,7 @@ void func_80012F08(void) {
             func_8001A938();
             D_8008A766[0] = 3;
             D_8008A766[1] = 3;
-            D_8005188C = 0;
+            gBiobankLastCell = 0;
             D_80086490[0] = 1;
             D_80086490[1] = 2;
             D_80086490[2] = 1;
@@ -302,9 +302,9 @@ void func_80012F08(void) {
             D_8008A718[1] = 0x7F;
             D_8008A718[2] = 0x7F;
             D_8008A718[3] = 0;
-            D_8008A948 = 0;
+            gPadCheckMode = 0;
             D_8008A738 = 0;
-            D_8008648C = 0;
+            gSoftReset = 0;
         }
 #endif
         func_80046208(-1);
@@ -313,7 +313,7 @@ void func_80012F08(void) {
 #ifdef VERSION_JP
         D_8008A774++;
 #else
-        if (D_8005ACA8 == 0) {
+        if (gPadPaused == 0) {
             D_8008A774++;
         }
 #endif

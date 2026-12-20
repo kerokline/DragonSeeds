@@ -9,14 +9,14 @@ void func_8004A140(u8 *arg0);
 extern u8 D_800100A0[];
 extern u8 D_800100B0[];
 extern s32 D_8005AC48;
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern s32 D_800884DC;
 extern s32 D_8008A84C;
 
 /* US 0x80014D7C */
 void func_80014D7C(void) {
-    if (D_8005ACA8 != D_8008A84C) {
-        if (D_8005ACA8 == 0) {
+    if (gPadPaused != D_8008A84C) {
+        if (gPadPaused == 0) {
             func_8004A140(D_800100A0);
             D_8005AC48 &= 3;
             if (D_8005AC48 & 1) {
@@ -34,5 +34,5 @@ void func_80014D7C(void) {
             func_8001A798();
         }
     }
-    D_8008A84C = D_8005ACA8;
+    D_8008A84C = gPadPaused;
 }

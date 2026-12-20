@@ -52,7 +52,7 @@ void func_8001E1E8(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
 void func_8001A938();
 void func_80018CC4(s32 arg0);
 void func_80035E30(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 extern Struct_8008D610 D_8008D610;
 extern s16 D_800EDB7C;
@@ -77,11 +77,11 @@ extern s32 D_800C8E6C;
 extern s16 D_800972FC;
 extern Struct_8005AC58 D_8005AC58[];
 extern s32 gPadPressed;
-extern s32 D_8008A89C;
+extern s32 gPadHeld;
 
 /* The buttons that skip the screen. */
 #ifdef VERSION_JP
-#define BD9CC_SKIP_PAD (D_8008A89C & 0x800)
+#define BD9CC_SKIP_PAD (gPadHeld & 0x800)
 #else
 #define BD9CC_SKIP_PAD (gPadPressed & 0x840)
 #endif
@@ -145,7 +145,7 @@ void func_800BD9CC(void) {
         if (BD9CC_SKIP_PAD || n >= 0x1CC) {
             D_800EE5B8[0].unk34 = -1;
             D_800EE5B8[1].unk34 = -1;
-            func_80014A68(0x10001, 0x20, 0x60000000, 0);
+            Fade_Start(0x10001, 0x20, 0x60000000, 0);
             D_800EDC00 |= 0x80000;
         }
         if (((D_800EDC00 & 0x80000) && D_8008A756 == 0) || D_8008D660 >= 0x1D6) {

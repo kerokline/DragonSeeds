@@ -84,7 +84,7 @@ typedef struct {
     u8 pad0[0x14];
 } Struct_8005AC58;
 
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80018CC4(s32 arg0);
 void func_8001A938();
 void func_8001E1E8(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
@@ -92,7 +92,7 @@ void func_80035E30(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
 void func_800C4680(s32 arg0, s32 arg1);
 
 extern s32 D_8008D610[];
-extern Struct_8008A998 D_8008A998;
+extern Struct_8008A998 gBattleCtx;
 extern Struct_800EEDF8 D_800EEDF8[];
 extern s32 D_800EF0E8;
 extern s32 D_800EDB40;
@@ -105,11 +105,11 @@ extern Struct_80091DF8 D_80091DF8;
 extern Struct_8005AC58 D_8005AC58[];
 extern s16 D_800972FC;
 extern s32 gPadPressed;
-extern s32 D_8008A89C;
+extern s32 gPadHeld;
 
 /* The buttons that skip the screen. */
 #ifdef VERSION_JP
-#define BDCD0_SKIP_PAD (D_8008A89C & 0x08000800)
+#define BDCD0_SKIP_PAD (gPadHeld & 0x08000800)
 #else
 #define BDCD0_SKIP_PAD (gPadPressed & 0x08400840)
 #endif
@@ -145,10 +145,10 @@ void func_800BDCD0(void) {
         D_8008D610[21] &= 0x7FFFFFFF;
         D_8008D610[22] = 0;
         D_8008D610[20] = 0;
-        D_8008A998.unk18 = 2;
-        D_8008A998.unk1C = 2;
-        D_8008A998.unk34 = D_800EEDF8[0].unk0;
-        D_8008A998.unk38 = D_800EEDF8[1].unk0;
+        gBattleCtx.unk18 = 2;
+        gBattleCtx.unk1C = 2;
+        gBattleCtx.unk34 = D_800EEDF8[0].unk0;
+        gBattleCtx.unk38 = D_800EEDF8[1].unk0;
     }
     j = D_8008D610[22] & 0xFFFF;
     switch (j) {
@@ -230,7 +230,7 @@ void func_800BDCD0(void) {
         }
         func_80035E30(&D_80092170[9], &D_8005AC58[D_800972FC], 1);
         if ((D_8008D610[20] >= 5 && BDCD0_SKIP_PAD) || D_8008D610[20] >= 301) {
-            func_80014A68(0x10001, 0x20, 0x60000000, 0);
+            Fade_Start(0x10001, 0x20, 0x60000000, 0);
             D_800EDC00 |= 0x80000;
         }
         if (((D_800EDC00 & 0x80000) && D_8008A756 == 0) || D_8008D660 >= 0x137) {

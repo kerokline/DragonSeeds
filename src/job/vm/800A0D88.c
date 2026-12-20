@@ -10,7 +10,7 @@
 #endif
 
 #ifdef VERSION_JP
-/* JP (JP disc) has another layout of D_80084350 (as in JOB/TM.X JP
+/* JP (JP disc) has another layout of gSave (as in JOB/TM.X JP
    0x800A3B4C): 0xD80 bytes for each element, 0x72 for each entry, and the
    fields after the name 0x10 bytes lower. The fields keep their US names.
    The entry count is a guess. */
@@ -156,16 +156,16 @@ extern D_8008A784_t D_8008A784;
 extern Pair D_800AB140;
 extern s16 D_8008A756;
 extern s8 D_800884C0;
-extern D_80084350_t D_80084350[];
+extern D_80084350_t gSave[];
 extern Tbl D_800A97E4[];
 extern Tbl D_800A9CA0[];
 extern u8 D_800AA664[][6];
 extern D_800AB238_t D_800AB238[];
-extern D_80084340_t D_80084340;
-extern D_8008A998_t D_8008A998;
-extern s32 D_8008A988;
-extern D_80093820_t D_80093820[];
-extern s32 D_8005ACA8;
+extern D_80084340_t gBattleSetup;
+extern D_8008A998_t gBattleCtx;
+extern s32 gVmModeState;
+extern D_80093820_t gVmWager[];
+extern s32 gPadPaused;
 extern s32 D_800AB198;
 extern u8 D_80092248[];
 extern s16 D_800972FC;
@@ -176,7 +176,7 @@ extern Rect6 D_800AA748[];
 
 void func_800A8634(s32 arg0);
 s32 func_800A195C(s32 arg0, s32 arg1);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800A16EC(s32 arg0, s32 arg1);
 void func_800A82BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -187,7 +187,7 @@ void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5,
                    s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
-#define E(p) D_80084350[p].unk320[D_800AB238[p].unk18]
+#define E(p) gSave[p].unk320[D_800AB238[p].unk18]
 
 /* US 0x800A0D88 (JOB/VM.X) */
 void func_800A0D88(void) {
@@ -203,7 +203,7 @@ void func_800A0D88(void) {
     }
     switch (D_800AB140.unk4) {
     case 0:
-        func_80014A68(0x10000, 0x20, 0x60000000, 0);
+        Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800AB140.unk4++;
     case 1:
         if (D_8008A756 == 0) {
@@ -222,7 +222,7 @@ void func_800A0D88(void) {
         }
         break;
     case 4:
-        func_80014A68(0x10001, 0x20, 0x60000000, 0);
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
         func_8001A840(1, 0, 0x10E, 0x1E);
         D_800AB140.unk4++;
     case 5:
@@ -252,38 +252,38 @@ void func_800A0D88(void) {
         E(1).unk7A = D_800A9CA0[E(1).unk75].unkA;
         func_800A16EC(0, D_800AB238[0].unk18);
         func_800A16EC(1, D_800AB238[1].unk18);
-        D_80084340.unk0 = 1;
-        D_80084340.unk2 = 2;
-        D_80084340.unk6 = 2;
-        D_80084340.unk4 = 0;
-        D_8008A998.unk0 = 0x10003;
-        D_8008A998.unk4 = 0;
-        D_8008A998.unk14 = 0;
-        D_8008A998.unk8 = 4;
-        D_8008A998.unkC = 4;
-        D_8008A998.unk18 = 0;
-        D_8008A998.unk20 = 0;
-        D_8008A998.unk1C = 0;
-        D_8008A998.unk24 = 0;
-        D_8008A998.unk28 = 0;
-        D_8008A998.unk2C = 0;
-        D_8008A998.unk30 = 0;
-        D_8008A988 = 0x10003;
-        D_80084340.unk8 = D_800AB238[0].unk18;
-        D_80084340.unkA = D_800AB238[1].unk18;
-        D_80093820[0].unk0 = D_800AB238[0].unk20;
-        D_80093820[0].unk4 = D_800AB238[0].unk24;
-        D_80093820[0].unk8 = D_800AB238[0].unk18;
-        D_80093820[1].unk0 = D_800AB238[1].unk20;
-        D_80093820[1].unk4 = D_800AB238[1].unk24;
-        D_80093820[1].unk8 = D_800AB238[1].unk18;
+        gBattleSetup.unk0 = 1;
+        gBattleSetup.unk2 = 2;
+        gBattleSetup.unk6 = 2;
+        gBattleSetup.unk4 = 0;
+        gBattleCtx.unk0 = 0x10003;
+        gBattleCtx.unk4 = 0;
+        gBattleCtx.unk14 = 0;
+        gBattleCtx.unk8 = 4;
+        gBattleCtx.unkC = 4;
+        gBattleCtx.unk18 = 0;
+        gBattleCtx.unk20 = 0;
+        gBattleCtx.unk1C = 0;
+        gBattleCtx.unk24 = 0;
+        gBattleCtx.unk28 = 0;
+        gBattleCtx.unk2C = 0;
+        gBattleCtx.unk30 = 0;
+        gVmModeState = 0x10003;
+        gBattleSetup.unk8 = D_800AB238[0].unk18;
+        gBattleSetup.unkA = D_800AB238[1].unk18;
+        gVmWager[0].unk0 = D_800AB238[0].unk20;
+        gVmWager[0].unk4 = D_800AB238[0].unk24;
+        gVmWager[0].unk8 = D_800AB238[0].unk18;
+        gVmWager[1].unk0 = D_800AB238[1].unk20;
+        gVmWager[1].unk4 = D_800AB238[1].unk24;
+        gVmWager[1].unk8 = D_800AB238[1].unk18;
         *(s32 *)&D_8008A784 = 0x10003;
         break;
     }
 #ifdef VERSION_JP
     D_800AB198++;
 #else
-    if (D_8005ACA8 == 0) {
+    if (gPadPaused == 0) {
         D_800AB198++;
     }
 #endif

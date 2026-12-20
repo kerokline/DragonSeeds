@@ -18,7 +18,7 @@ typedef struct {
     s32 unk8;
 } D_800C2708_t;
 
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern D_800C2658_t D_800C2658;
 extern D_800C2708_t D_800C2708;
 extern s32 D_8008A774;
@@ -30,8 +30,8 @@ void func_800A7070(void) {
     s32 t;
 
 #ifndef VERSION_JP
-    /* JP has no test of D_8005ACA8. */
-    if (D_8005ACA8 == 0) {
+    /* JP has no test of gPadPaused. */
+    if (gPadPaused == 0) {
 #endif
         if (D_800C2658.unk8 != D_800C2658.unkC && D_800C2658.unk14 == 0) {
             D_800C2708_t *p;

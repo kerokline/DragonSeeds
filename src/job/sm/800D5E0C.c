@@ -26,10 +26,10 @@ extern s32 gBreedSpecies;
 extern s16 D_800972FC;
 extern u8 D_8008A7D8[][20];
 extern u8 gDlgLineDone;
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 extern void *gDlgText;
 extern u8 D_80102B6C[];
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 
 /* US 0x800D5E0C */
 void func_800D5E0C(void) {
@@ -62,7 +62,7 @@ void func_800D5E0C(void) {
         D_8010DB48.unk6 = -0x58;
         func_80035610(&D_8010DB48, D_8008A7D8[D_800972FC], 0);
         if (gDlgLineDone != 0 &&
-            (D_8010D140 != 0 || gDlgText != D_80102B6C) &&
+            (gDlgTextDone != 0 || gDlgText != D_80102B6C) &&
             gLabRoom == 2 && gBreedStep == 2) {
             D_8010DAE0.unk0 = 0x40000000;
             D_8010DAE0.unk4 = -0x5E;
@@ -83,13 +83,13 @@ void func_800D5E0C(void) {
             }
 #else
             if (!((gBreedSpecies >> 3) & 1)) {
-                if (D_8005ACA8 == 0) {
+                if (gPadPaused == 0) {
                     gBreedSpecies += 0x100;
                 }
                 if (((gBreedSpecies >> 4) & 0xFF) == 0xF0) {
                     gBreedSpecies += 8;
                 }
-            } else if (D_8005ACA8 == 0) {
+            } else if (gPadPaused == 0) {
                 gBreedSpecies -= 0x100;
             }
 #endif

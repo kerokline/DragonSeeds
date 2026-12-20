@@ -5,7 +5,7 @@ typedef struct {
     s16 unk2;
 } D_8008A970_t;
 
-extern D_8008A970_t D_8008A970;
+extern D_8008A970_t gTmModeState;
 extern s32 D_8008A77C;
 extern void (*D_800A82BC[])(void);
 extern void (*D_800A8B48)(void);
@@ -14,9 +14,9 @@ extern void (*D_800A8B48)(void);
 void func_800A61B0(void) {
     void (*fn)(void);
 
-    if (D_8008A970.unk2 != 0) {
+    if (gTmModeState.unk2 != 0) {
         D_8008A77C = 0x10000;
-        D_8008A970.unk2 = 0;
+        gTmModeState.unk2 = 0;
     }
     fn = D_800A82BC[(s16)D_8008A77C];
     D_800A8B48 = fn;

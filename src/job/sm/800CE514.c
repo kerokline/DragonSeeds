@@ -28,9 +28,9 @@ extern u8 D_8010DAA0;
 extern s16 D_8010DAFC;
 extern Unk24 D_8010DAF8;
 extern Unk24 D_80092170[];
-extern s32 D_8010D128[];
-extern s32 D_8005ACA8;
-extern s32 D_8010D140;
+extern s32 gDlgTextState[];
+extern s32 gPadPaused;
+extern s32 gDlgTextDone;
 extern u8 D_8009225C;
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
@@ -58,13 +58,13 @@ void Breed_PhraseConfirm(void) {
     if (D_8008A750[0] == 0) {
         if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 &&
             D_80092170[6].unk14 == 0x80) {
-            if (D_8010D128[6] != 0) {
+            if (gDlgTextState[6] != 0) {
                 if (D_8010D394 == 1) {
                     ok = Menu_DrawChoices(D_80100BD8, 0, 2);
                 } else {
                     Dlg_DrawNextIcon();
                 }
-            } else if (D_8010D128[7] != 0) {
+            } else if (gDlgTextState[7] != 0) {
                 Dlg_DrawNextIcon();
             }
         }
@@ -76,7 +76,7 @@ void Breed_PhraseConfirm(void) {
         } else if (D_80092170[6].unk14 == 0x80) {
 #else
         if ((s8)D_80092170[6].unk14 >= 0) {
-            if (D_8005ACA8 == 0) {
+            if (gPadPaused == 0) {
                 D_80092170[6].unk14 += 8;
             }
             D_8010DAA0 = 0;
@@ -103,7 +103,7 @@ void Breed_PhraseConfirm(void) {
     if (D_8008A750[3] != 0 || D_8008A750[0] != 0) {
         return;
     }
-    if (D_8010D140 == 0 || D_8009225C != 0x80) {
+    if (gDlgTextDone == 0 || D_8009225C != 0x80) {
         return;
     }
 #ifdef VERSION_JP

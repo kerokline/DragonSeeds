@@ -7,17 +7,17 @@ typedef struct {
 
 void func_800B9644(void);
 void func_800139F8(void);
-extern SPair D_8008A960;
+extern SPair gStoryState;
 extern s16 D_80084344;
 
 /* US 0x8001BA70 */
 void func_8001BA70(void) {
-    if (D_8008A960.unk2 != 0) {
-        D_8008A960.unk2 = 0;
+    if (gStoryState.unk2 != 0) {
+        gStoryState.unk2 = 0;
     }
     func_800B9644();
     if (D_80084344 != 0) {
-        *(s32 *)&D_8008A960 = 0x10004;
+        *(s32 *)&gStoryState = 0x10004;
         func_800139F8();
     }
 }

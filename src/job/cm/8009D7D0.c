@@ -21,7 +21,7 @@ extern s32 D_80086438;
 extern s32 D_8008643C;
 extern s32 D_8008A76C;
 extern s16 D_8008A76E;
-extern s32 D_8008A998;
+extern s32 gBattleCtx;
 extern u8 D_8009D718[];
 extern Rect16 D_800A82CC[];
 
@@ -59,5 +59,5 @@ void func_8009D7D0(void) {
         D_8008A76E = 0;
     }
     func_8001A7B8(0);
-    D_8008A76C = D_8008A998;
+    D_8008A76C = gBattleCtx;
 }

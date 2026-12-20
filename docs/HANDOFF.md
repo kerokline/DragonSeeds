@@ -32,14 +32,25 @@ the result in the doc it belongs to.
      the next try"). Each has 570 to 2,850 instructions. Give one lane
      one or two of them, not ten. SM `0x800B4E2C` went from 666 to 12
      differences in one lane-run.
-   - Check the split of `JOB/VS.X` `0x8009FCE0` first. It is probably
-     more than one function.
+   - Read the trace of a function before a matching try. The trace pass
+     (2026-12-20, US) wrote one doc for each system
+     ([`README.md`](README.md) lists them). Each doc has a section "For a
+     matching try": the size, the frame, the jump tables, the callees, the
+     types and the matched siblings of each function.
+   - `JOB/VS.X` `0x8009FCE0` is one function of 27 effect blocks
+     ([`vs-split.md`](vs-split.md)). Match it one block at a time.
+   - `WeaponStorage_Run` and `ReflectorStorage_Run` (SM `0x800A32D4`,
+     `0x800A4D80`) differ in 10 listed places ([`town.md`](town.md)).
+     Write one body with macros.
+   - `JOB/VS.X` `0x800C3608` is the nearest of the battle functions. Start
+     from `src/job/vs/800C32E8.c` ([`battle-systems.md`](battle-systems.md)).
    - Decide if `-fno-delayed-branch` is a real setting of `JOB/DM.X`
      `0x800A9128` (8 left with it).
    - For a saved-register swap, read the two priorities in the `.greg`
      dump first (`matching.md`, round 4). Then change a count or a life.
    - SM `0x800A32D4` and `0x800A4D80` are nearly the same code. SM
-     `0x800D9680`, `0x800D9EA4` and `0x800DAE4C` share one loop.
+     `0x800D9680` and `0x800DAE4C` share one loop
+     ([`training.md`](training.md)).
    - The four archive-header loaders of the exe. The cause is known: cse
      swaps the operands of the add when the base is a constant. The C
      form that hides the constant from cse is not found.
@@ -87,6 +98,24 @@ the result in the doc it belongs to.
      `Nursery_MakeDragon` and `Dragon_ApplyGrowth` are matched. Its "Not
      done" list has the next steps: `Training_Run` (SM `0x800B8EF0`) makes
      the three gains, and the two item tables are not identified.
+   - The trace pass (2026-12-20) answered the mode question
+     ([`modes.md`](modes.md)) and added 86 names for the exe and SM
+     ([`names.md`](names.md)). Next steps from it:
+     - Names for CM, DM, TM, VM and VS are proposed in the trace docs and
+       not applied. Make `config/job/<name>.symbol_addrs.us.txt` for each
+       overlay, add it to the overlay's config, and apply the names with
+       `tools/rename.py`.
+     - Two lanes did not agree on the names of the battle phases 7 and 8.
+       [`battle.md`](battle.md) and
+       [`battle-systems.md`](battle-systems.md) now say the same thing.
+       Read `func_800C46F4` to confirm it.
+     - Check these findings in an emulator: the result screen of the
+       virtual battle shows SPEED and SPECIAL in the row of the other
+       ([`training.md`](training.md)), and a wild dragon does not grow
+       ([`forest.md`](forest.md)).
+     - Each trace doc has a "Not done" list. No trace doc compares JP.
+     - The trace docs give the PS1 names of some SDK calls from the
+       argument shape only. Confirm each one when the library is split.
 7. **Put the JP porting tools in `tools/`.** The scripts that find a JP
    twin, map the symbols and add the segment are in a scratch folder
    only. The pairing of US and JP functions is not in the repo either.
@@ -97,9 +126,9 @@ the result in the doc it belongs to.
    source-variant runner (`matching.md`, "Notes for the next try"). They
    are in scratch folders only too. Round 5 added more (`~/ds-r5/`).
    Three pairs that were "paired by position only" were wrong.
-8. **Find out what `D_800884DC` and `D_8005ACA8` (US) are.** The US code
-   updates and tests them, and the JP code does not. They are probably
-   US-only.
+8. **Find out what `D_800884DC` (US) is.** The US code updates and tests
+   it, and the JP code does not. `D_8005ACA8` is now `gPadPaused`: the
+   result of the US-only `Pad_DisconnectPause` ([`modes.md`](modes.md)).
 9. **Decompress the `DT/*.DAT` files.** 13 of them differ between the
     discs, and they can hold text. The decompressor is probably the LZSS
     file at US `0x80016AE0` ([`exe-files.md`](exe-files.md)).

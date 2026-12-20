@@ -4,7 +4,7 @@
 void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11,
                    s32 arg12);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
 void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
@@ -23,7 +23,7 @@ extern s32 D_8010D1F8[];
 extern s32 D_8010D1FC;
 extern s32 D_8010D200;
 extern s32 D_8010D230[];
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern s32 gPadRepeat;
 extern s32 gPadPressed;
 extern s16 D_8008A756;
@@ -47,7 +47,7 @@ void Home_Run(void) {
         D_80092170[8].unk16 = 0x80;
         D_80092170[8].unk15 = 0x80;
         D_80092170[8].unk14 = 0x80;
-        func_80014A68(0x10000, 0x20, 0x50000000, 0);
+        Fade_Start(0x10000, 0x20, 0x50000000, 0);
         D_8008A778.unk2 = 0;
         D_8010D1F8[1] = 0;
         D_8010D1F8[3] = 0;
@@ -69,7 +69,7 @@ void Home_Run(void) {
             D_8010D1F8[3] = 1;
         case 1:
 #ifndef VERSION_JP
-            if (D_8005ACA8 == 0)
+            if (gPadPaused == 0)
 #endif
             {
                 D_8010D230[0]++;
@@ -120,7 +120,7 @@ void Home_Run(void) {
     case 2:
         D_8010D230[0] = 0x14;
         D_8010D230[1] = 1;
-        func_80014A68(0x10001, 0x20, 0x50000000, 0);
+        Fade_Start(0x10001, 0x20, 0x50000000, 0);
         func_8001A840(1, 0, 0x10E, 0x1E);
         D_8010D1F8[1]++;
     case 3:

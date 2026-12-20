@@ -19,7 +19,7 @@ typedef struct {
 } Unk84350;
 
 extern s32 gWeaponShopStep;
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern void *gDlgText;
 extern u8 D_800F9E6C[];
 extern u8 D_800F89B4[];
@@ -31,8 +31,8 @@ extern u8 D_8010D34C;
 extern u8 D_800F874D;
 extern u8 D_80100BD2;
 extern u8 D_80100BD1;
-extern s32 D_8010D140;
-extern s32 D_8005ACA8;
+extern s32 gDlgTextDone;
+extern s32 gPadPaused;
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
 extern s16 D_80092270;
@@ -44,8 +44,8 @@ void WeaponShop_Menu(void) {
 
     if (gWeaponShopStep < 0) {
         gWeaponShopStep &= 0x7FFFFFFF;
-        if (!(D_80084350.unkC46 >> 15)) {
-            D_80084350.unkC46 |= 0x8000;
+        if (!(gSave.unkC46 >> 15)) {
+            gSave.unkC46 |= 0x8000;
         }
         gDlgText = D_800F9E6C;
         gDlgLineDone = 0;
@@ -57,14 +57,14 @@ void WeaponShop_Menu(void) {
         D_80100BD2 = 0;
         D_80100BD1 = 0;
     }
-    if (D_8010D140 != 0) {
+    if (gDlgTextDone != 0) {
         D_80100BD1 = func_800D360C(D_800F89B4, 3, D_80100BD2, D_8010DAF4);
 #ifdef VERSION_JP
         if (D_8010DAF4 < 12) {
             D_8010DAF4++;
         }
 #else
-        if (D_8010DAF4 < 12 && D_8005ACA8 == 0) {
+        if (D_8010DAF4 < 12 && gPadPaused == 0) {
             D_8010DAF4++;
         }
         if (D_80100BD1 != 0) {
@@ -73,7 +73,7 @@ void WeaponShop_Menu(void) {
 #endif
     }
     if (gPadPressed & SM_PAD_OK) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0 && D_80092270 == 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0 && D_80092270 == 0) {
             for (i = 0; i < 3; i++) {
                 sel = D_80100BD2;
                 if (sel == i) {
@@ -83,12 +83,12 @@ void WeaponShop_Menu(void) {
             }
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             Snd_PlaySe(4);
             gWeaponShopStep = 0x80000004;
         }
     } else if (gPadRepeat & 0x1000) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             Snd_PlaySe(0);
             if (D_80100BD2 != 0) {
                 D_80100BD2--;
@@ -97,7 +97,7 @@ void WeaponShop_Menu(void) {
             }
         }
     } else if (gPadRepeat & 0x4000) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             Snd_PlaySe(0);
             if (D_80100BD2 < 2) {
                 D_80100BD2++;

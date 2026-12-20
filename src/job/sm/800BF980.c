@@ -1,15 +1,15 @@
 #include "common.h"
 
-extern s32 D_8010D128[9];
+extern s32 gDlgTextState[9];
 
 /* US 0x800BF980 */
 void func_800BF980(void) {
-    D_8010D128[0] = 0;
-    D_8010D128[4] = 0;
-    D_8010D128[1] = 0;
-    D_8010D128[2] = 0;
-    D_8010D128[3] = 0;
-    D_8010D128[6] = 0;
-    D_8010D128[7] = 0;
-    D_8010D128[8] = 0;
+    gDlgTextState[0] = 0;
+    gDlgTextState[4] = 0;
+    gDlgTextState[1] = 0;
+    gDlgTextState[2] = 0;
+    gDlgTextState[3] = 0;
+    gDlgTextState[6] = 0;
+    gDlgTextState[7] = 0;
+    gDlgTextState[8] = 0;
 }

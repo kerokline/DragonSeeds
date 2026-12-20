@@ -4,13 +4,13 @@
 void func_80046C6C(s32 arg0);
 void func_800468F0(s32 arg0);
 
-void func_800BC434(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_800BF980(void);
 void func_800C3C00(void);
 void func_800C4070(void);
 void func_800C3DDC(void);
 
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern u8 D_80100BD0;
 extern u8 D_8010D350;
 extern u8 D_8010D351;
@@ -36,7 +36,7 @@ extern u8 D_800F2AB4_jp[];
 /* US 0x800C6390 */
 void func_800C6390(void) {
 #ifndef VERSION_JP
-    if (D_8005ACA8 == 0) {
+    if (gPadPaused == 0) {
         D_8010D350 = D_80100BD0;
         D_8010D351 = D_8010D322;
     } else {
@@ -49,22 +49,22 @@ void func_800C6390(void) {
             if (D_80092270 == 0) {
 #ifdef VERSION_JP
                 if (gDlgText == D_800F2714_jp || gDlgText == D_800F2A4C_jp) {
-                    func_800BC434(gDlgText, 8, 0xB0, 0, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 0, -1);
                 } else if (gDlgText == D_800F28AC_jp) {
-                    func_800BC434(gDlgText, 8, 0xB0, 3, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 3, -1);
                 } else if (gDlgText == D_800F2AB4_jp) {
-                    func_800BC434(gDlgText, 8, 0xB0, 2, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 2, -1);
                 } else {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
                 }
 #else
                 if (gDlgText == D_800FD8E8 || gDlgText == D_800FDBBC ||
                     gDlgText == D_800FDC54) {
-                    func_800BC434(gDlgText, 8, 0xB0, 0, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 0, -1);
                 } else if (gDlgText == D_800FD628) {
-                    func_800BC434(gDlgText, 8, 0xB0, 0x13, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, 0x13, -1);
                 } else {
-                    func_800BC434(gDlgText, 8, 0xB0, -1, -1);
+                    Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
                 }
 #endif
             }

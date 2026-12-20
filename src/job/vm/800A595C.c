@@ -59,17 +59,17 @@ typedef struct {
 extern D_8008A784_t D_8008A784;
 extern s32 D_800AB168;
 extern Pair D_800AB1A0;
-extern D_8008D770_t D_8008D770[];
+extern D_8008D770_t gCardPort[];
 extern s32 D_800AB198;
 extern Pair D_800AB140;
 extern s16 D_8008A756;
 extern s32 gPadPressed;
-extern s32 D_8008A93C;
+extern s32 gPad2Pressed;
 extern s32 D_8009385C;
 extern s8 D_800884C0;
-extern s32 D_8008A780;
-extern s32 D_8008A950;
-extern s32 D_8005ACA8;
+extern s32 gMode;
+extern s32 gDmModeState;
+extern s32 gPadPaused;
 extern u8 D_80092248[];
 extern s16 D_800972FC;
 extern D_8008A7B0_t D_8008A7B0[];
@@ -80,7 +80,7 @@ extern s16 D_800AA8B0[][ROW_LEN];
 
 void func_800A8658(s32 arg0);
 s32 func_800A5FB4(s32 arg0, s32 arg1);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
 void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800A82BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -103,15 +103,15 @@ void func_800A595C(void) {
         D_800AB168 = 0;
         D_800AB1A0.unk0 = 0;
         D_800AB1A0.unk4 = 0;
-        D_8008D770[0].unk1C = 8;
-        D_8008D770[1].unk1C = 8;
+        gCardPort[0].unk1C = 8;
+        gCardPort[1].unk1C = 8;
         D_800AB198 = 0;
         D_800AB140.unk4 = 0;
         D_8008A784.unk2 = 0;
     }
     switch (D_800AB140.unk4) {
     case 0:
-        func_80014A68(0x10000, 0x20, 0x60000000, 0);
+        Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800AB140.unk4++;
         goto common;
     case 2:
@@ -122,7 +122,7 @@ void func_800A595C(void) {
         if (res[0] != 0 && res[1] != 0) {
             if (gPadPressed & (PAD_OK | PAD_BACK)) {
                 D_800AB140.unk4++;
-            } else if (D_8008A93C & (PAD_OK | PAD_BACK)) {
+            } else if (gPad2Pressed & (PAD_OK | PAD_BACK)) {
                 D_800AB140.unk4++;
             }
         } else {
@@ -132,7 +132,7 @@ void func_800A595C(void) {
                     D_800AB140.unk4 = 8;
                 }
             }
-            if (D_800AB1A0.unk4 != 0 && (D_8008A93C & PAD_BACK)) {
+            if (D_800AB1A0.unk4 != 0 && (gPad2Pressed & PAD_BACK)) {
                 if ((D_800AB1A0.unk4 & 1) || ((D_800AB1A0.unk4 & 2) && (D_800AB1A0.unk0 & 4))) {
                     Snd_PlaySe(4);
                     D_800AB140.unk4 = 8;
@@ -141,7 +141,7 @@ void func_800A595C(void) {
         }
         break;
     case 4:
-        func_80014A68(0x10001, 0x20, 0x60000000, 0);
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
         func_8001A840(1, 0, 0x10E, 0x1E);
         D_800AB140.unk4++;
     case 5:
@@ -152,7 +152,7 @@ void func_800A595C(void) {
         }
         break;
     case 8:
-        func_80014A68(0x10001, 0x20, 0x60000000, 0);
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
         func_8001A840(1, 0, 0x10E, 0x1E);
         D_800AB140.unk4++;
     case 1:
@@ -168,8 +168,8 @@ void func_800A595C(void) {
     default:
         D_8009385C = 1;
         D_800884C0 = 1;
-        D_8008A780 = 0x10002;
-        D_8008A950 = 0;
+        gMode = 0x10002;
+        gDmModeState = 0;
         break;
     }
     for (i = 0; i < 2; i++) {
@@ -194,7 +194,7 @@ void func_800A595C(void) {
 #ifdef VERSION_JP
     D_800AB198++;
 #else
-    if (D_8005ACA8 == 0) {
+    if (gPadPaused == 0) {
         D_800AB198++;
     }
 #endif

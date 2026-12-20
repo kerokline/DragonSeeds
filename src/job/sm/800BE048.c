@@ -89,14 +89,14 @@ typedef struct {
     s16 unkA;
 } Tbl;
 
-extern Unk84350 D_80084350[];
-extern Tbl D_800DEC90[];
-extern Tbl D_800DF14C[];
+extern Unk84350 gSave[];
+extern Tbl gWeaponStats[];
+extern Tbl gReflectorStats[];
 extern u8 D_800E46DC[][6];
 extern u8 D_800E46F0[][6];
 extern s16 D_800E486C[];
 extern u8 D_8008A766[2];
-extern s8 D_8005188C;
+extern s8 gBiobankLastCell;
 extern u8 D_8009386C;
 extern char D_8009E070[];
 extern char D_8009E078[];
@@ -134,18 +134,18 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
     save = arg1;
     if (arg3 != 0) {
         for (k = 0; k < arg3; k++) {
-            D_80084350[save].unk234 += 3;
-            if (D_80084350[save].unk234 >= 24) {
-                D_80084350[save].unk234 = 6;
-                D_80084350[save].unk230++;
+            gSave[save].unk234 += 3;
+            if (gSave[save].unk234 >= 24) {
+                gSave[save].unk234 = 6;
+                gSave[save].unk230++;
                 D_8008A766[0]++;
                 D_8008A766[1]++;
-                if (D_80084350[save].unk230 >= D_800E486C[D_80084350[save].unk22C - 1] + 1) {
-                    D_80084350[save].unk230 = 1;
-                    if (++D_80084350[save].unk22C >= 13) {
-                        D_80084350[save].unk22C = 1;
-                        if (++D_80084350[save].unk228 >= 10000) {
-                            D_80084350[save].unk228 = 0;
+                if (gSave[save].unk230 >= D_800E486C[gSave[save].unk22C - 1] + 1) {
+                    gSave[save].unk230 = 1;
+                    if (++gSave[save].unk22C >= 13) {
+                        gSave[save].unk22C = 1;
+                        if (++gSave[save].unk228 >= 10000) {
+                            gSave[save].unk228 = 0;
                         }
                     }
                 }
@@ -154,72 +154,72 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
     }
     slot = arg2;
     for (n = 0; n < 2; n++) {
-        if (D_80084350[save].unk320[slot].unk0 == 1 &&
-            D_800E46DC[(u8)(D_80084350[save].unk320[slot].unk29 % 3)][D_80084350[save].unk320[slot].unk28] != 6) {
-            D_80084350[save].unk320[slot].unk26 += arg3;
-            if (D_80084350[save].unk320[slot].unk26 >= 6) {
-                D_80084350[save].unk320[slot].unk26 -= 6;
-                if (++D_80084350[save].unk320[slot].unk24 >= 1000) {
-                    D_80084350[save].unk320[slot].unk24 = 999;
+        if (gSave[save].unk320[slot].unk0 == 1 &&
+            D_800E46DC[(u8)(gSave[save].unk320[slot].unk29 % 3)][gSave[save].unk320[slot].unk28] != 6) {
+            gSave[save].unk320[slot].unk26 += arg3;
+            if (gSave[save].unk320[slot].unk26 >= 6) {
+                gSave[save].unk320[slot].unk26 -= 6;
+                if (++gSave[save].unk320[slot].unk24 >= 1000) {
+                    gSave[save].unk320[slot].unk24 = 999;
                 }
-                if (D_80084350[save].unk320[slot].unk3 == 0) {
-                    st = D_80084350[save].unk320[slot].unk28;
-                    D_80084350[save].unk320[slot].unk3 = 1;
+                if (gSave[save].unk320[slot].unk3 == 0) {
+                    st = gSave[save].unk320[slot].unk28;
+                    gSave[save].unk320[slot].unk3 = 1;
                     switch (st) {
                     case 0:
-                        x = D_80084350[save].unk320[slot].unk66;
+                        x = gSave[save].unk320[slot].unk66;
                         if (x >= 2) {
-                            D_80084350[save].unk320[slot].unk29 = Rng_Range(2) * 6;
+                            gSave[save].unk320[slot].unk29 = Rng_Range(2) * 6;
                         } else {
-                            D_80084350[save].unk320[slot].unk29 = x * 6;
+                            gSave[save].unk320[slot].unk29 = x * 6;
                         }
                         break;
                     case 1:
                         for (k = 2; k < 6; k++) {
-                            D_80084350[save].unk320[slot].unk69[k] = 2;
+                            gSave[save].unk320[slot].unk69[k] = 2;
                         }
                         break;
                     case 2:
                         /* REFACTOR(count): k used again. It is then passed in a1, so it takes a1 before arg1. */
-                        k = D_80084350[save].unk320[slot].unk2C;
+                        k = gSave[save].unk320[slot].unk2C;
                         if (k == 0) {
-                            D_80084350[save].unk320[slot].unk29 += 0;
-                            D_80084350[save].unk320[slot].unk69[st] = 8;
+                            gSave[save].unk320[slot].unk29 += 0;
+                            gSave[save].unk320[slot].unk69[st] = 8;
                         } else {
-                            func_8004A140(D_8009E070, k, D_80084350[save].unk320[slot].unk24);
-                            if (D_80084350[save].unk320[slot].unk2C * 100 / (D_80084350[save].unk320[slot].unk24 * 6) < 41) {
+                            func_8004A140(D_8009E070, k, gSave[save].unk320[slot].unk24);
+                            if (gSave[save].unk320[slot].unk2C * 100 / (gSave[save].unk320[slot].unk24 * 6) < 41) {
                                 func_8004A140(D_8009E078);
-                                D_80084350[save].unk320[slot].unk29 += 0;
+                                gSave[save].unk320[slot].unk29 += 0;
                             } else {
                                 func_8004A140(D_8009E080);
-                                D_80084350[save].unk320[slot].unk29 += 3;
+                                gSave[save].unk320[slot].unk29 += 3;
                             }
-                            q = D_80084350[save].unk320[slot].unk2E * 100 / D_80084350[save].unk320[slot].unk2C;
+                            q = gSave[save].unk320[slot].unk2E * 100 / gSave[save].unk320[slot].unk2C;
                             if (q < 50) {
-                                D_80084350[save].unk320[slot].unk69[st] = 8;
+                                gSave[save].unk320[slot].unk69[st] = 8;
                             } else if (q < 75) {
-                                D_80084350[save].unk320[slot].unk69[st] = 9;
+                                gSave[save].unk320[slot].unk69[st] = 9;
                             } else if (q < 90) {
-                                D_80084350[save].unk320[slot].unk69[st] = 10;
+                                gSave[save].unk320[slot].unk69[st] = 10;
                             } else if (q < 95) {
-                                D_80084350[save].unk320[slot].unk69[st] = 11;
+                                gSave[save].unk320[slot].unk69[st] = 11;
                             } else {
-                                D_80084350[save].unk320[slot].unk69[st] = 12;
+                                gSave[save].unk320[slot].unk69[st] = 12;
                             }
                         }
-                        D_80084350[save].unk220 |= 1;
+                        gSave[save].unk220 |= 1;
                         break;
                     case 3:
                         r = 0;
-                        if (D_80084350[save].unk320[slot].unk67 == 1) {
+                        if (gSave[save].unk320[slot].unk67 == 1) {
                             pr[0] = 0;
                             pr[1] = 0;
                             pr[2] = 100;
                         } else {
-                            if (D_80084350[save].unk320[slot].unk30 == 0) {
+                            if (gSave[save].unk320[slot].unk30 == 0) {
                                 pr[2] = 10;
                             } else {
-                                pr[2] = D_80084350[save].unk320[slot].unk5F >> 2;
+                                pr[2] = gSave[save].unk320[slot].unk5F >> 2;
                                 if (pr[2] > 25) {
                                     pr[2] = 25;
                                 }
@@ -244,185 +244,185 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         func_8004A140(D_8009E088, pr[0], pr[1], pr[2], r);
                         switch (r) {
                         case 0:
-                            D_80084350[save].unk320[slot].unk29 += 2;
+                            gSave[save].unk320[slot].unk29 += 2;
                             break;
                         case 1:
-                            D_80084350[save].unk320[slot].unk29 += 1;
-                            D_80084350[save].unk320[slot].unk69[st] = Rng_Range(3) + 4;
+                            gSave[save].unk320[slot].unk29 += 1;
+                            gSave[save].unk320[slot].unk69[st] = Rng_Range(3) + 4;
                             break;
                         default:
-                            D_80084350[save].unk320[slot].unk69[st] = Rng_Range(3) + 4;
+                            gSave[save].unk320[slot].unk69[st] = Rng_Range(3) + 4;
                             break;
                         }
                         break;
                     case 4:
-                        D_80084350[save].unk320[slot].unk69[st] = 3;
+                        gSave[save].unk320[slot].unk69[st] = 3;
                         break;
                     default:
-                        D_80084350[save].unk320[slot].unk0 = 0;
+                        gSave[save].unk320[slot].unk0 = 0;
                         if (slot != 0x11) {
-                            D_8005188C = 0;
+                            gBiobankLastCell = 0;
                             D_8009386C = 1;
                             func_8004A140(D_8009E09C);
                         }
                         break;
                     }
                     if (st != 0) {
-                        D_80084350[save].unk320[slot].unk5F += D_80084350[save].unk320[slot].unk69[st - 1];
-                        if (D_80084350[save].unk320[slot].unk5F >= 100) {
-                            D_80084350[save].unk320[slot].unk5F = 99;
+                        gSave[save].unk320[slot].unk5F += gSave[save].unk320[slot].unk69[st - 1];
+                        if (gSave[save].unk320[slot].unk5F >= 100) {
+                            gSave[save].unk320[slot].unk5F = 99;
                         }
-                        if (D_80084350[save].unk320[slot].unk2C > 0) {
-                            D_80084350[save].unk320[slot].unk60 += (100 - D_80084350[save].unk320[slot].unk2E * 100 / D_80084350[save].unk320[slot].unk2C) / 20;
+                        if (gSave[save].unk320[slot].unk2C > 0) {
+                            gSave[save].unk320[slot].unk60 += (100 - gSave[save].unk320[slot].unk2E * 100 / gSave[save].unk320[slot].unk2C) / 20;
                         }
-                        if (D_80084350[save].unk320[slot].unk60 >= 100) {
-                            D_80084350[save].unk320[slot].unk60 = 99;
+                        if (gSave[save].unk320[slot].unk60 >= 100) {
+                            gSave[save].unk320[slot].unk60 = 99;
                         }
                     }
-                    D_80084350[save].unk320[slot].unk28++;
+                    gSave[save].unk320[slot].unk28++;
                 }
-                if (D_80084350[save].unk320[slot].unk69[0] == D_80084350[save].unk320[slot].unk24) {
-                    D_80084350[save].unk320[slot].unk3 = 0;
+                if (gSave[save].unk320[slot].unk69[0] == gSave[save].unk320[slot].unk24) {
+                    gSave[save].unk320[slot].unk3 = 0;
                 }
-                if (D_80084350[save].unk320[slot].unk69[0] + D_80084350[save].unk320[slot].unk69[1] == D_80084350[save].unk320[slot].unk24) {
-                    D_80084350[save].unk320[slot].unk3 = 0;
+                if (gSave[save].unk320[slot].unk69[0] + gSave[save].unk320[slot].unk69[1] == gSave[save].unk320[slot].unk24) {
+                    gSave[save].unk320[slot].unk3 = 0;
                 }
-                if (D_80084350[save].unk320[slot].unk69[0] + D_80084350[save].unk320[slot].unk69[1] + D_80084350[save].unk320[slot].unk69[2] == D_80084350[save].unk320[slot].unk24) {
-                    D_80084350[save].unk320[slot].unk3 = 0;
+                if (gSave[save].unk320[slot].unk69[0] + gSave[save].unk320[slot].unk69[1] + gSave[save].unk320[slot].unk69[2] == gSave[save].unk320[slot].unk24) {
+                    gSave[save].unk320[slot].unk3 = 0;
                 }
-                if (D_80084350[save].unk320[slot].unk69[0] + D_80084350[save].unk320[slot].unk69[1] + D_80084350[save].unk320[slot].unk69[2] + D_80084350[save].unk320[slot].unk69[3] == D_80084350[save].unk320[slot].unk24) {
-                    D_80084350[save].unk320[slot].unk3 = 0;
-                    if (D_800E46F0[(u8)(D_80084350[save].unk320[slot].unk29 % 3)][D_80084350[save].unk320[slot].unk28] == 4) {
-                        D_80084350[save].unk320[slot].unk0 = 0;
+                if (gSave[save].unk320[slot].unk69[0] + gSave[save].unk320[slot].unk69[1] + gSave[save].unk320[slot].unk69[2] + gSave[save].unk320[slot].unk69[3] == gSave[save].unk320[slot].unk24) {
+                    gSave[save].unk320[slot].unk3 = 0;
+                    if (D_800E46F0[(u8)(gSave[save].unk320[slot].unk29 % 3)][gSave[save].unk320[slot].unk28] == 4) {
+                        gSave[save].unk320[slot].unk0 = 0;
                         if (slot != 0x11) {
-                            D_8005188C = 0;
+                            gBiobankLastCell = 0;
                             D_8009386C = 1;
                             func_8004A140(D_8009E0B0);
                         }
                     }
                 }
-                if (D_80084350[save].unk320[slot].unk69[0] + D_80084350[save].unk320[slot].unk69[1] + D_80084350[save].unk320[slot].unk69[2] + D_80084350[save].unk320[slot].unk69[3] + D_80084350[save].unk320[slot].unk69[4] == D_80084350[save].unk320[slot].unk24) {
-                    D_80084350[save].unk320[slot].unk3 = 0;
-                    if (D_800E46F0[(u8)(D_80084350[save].unk320[slot].unk29 % 3)][D_80084350[save].unk320[slot].unk28] == 4) {
-                        D_80084350[save].unk320[slot].unk0 = 0;
+                if (gSave[save].unk320[slot].unk69[0] + gSave[save].unk320[slot].unk69[1] + gSave[save].unk320[slot].unk69[2] + gSave[save].unk320[slot].unk69[3] + gSave[save].unk320[slot].unk69[4] == gSave[save].unk320[slot].unk24) {
+                    gSave[save].unk320[slot].unk3 = 0;
+                    if (D_800E46F0[(u8)(gSave[save].unk320[slot].unk29 % 3)][gSave[save].unk320[slot].unk28] == 4) {
+                        gSave[save].unk320[slot].unk0 = 0;
                         if (slot != 0x11) {
-                            D_8005188C = 0;
+                            gBiobankLastCell = 0;
                             D_8009386C = 1;
                             func_8004A140(D_8009E0B0);
                         }
                     }
                 }
-                if (D_800E46F0[(u8)(D_80084350[save].unk320[slot].unk29 % 3)][D_80084350[save].unk320[slot].unk28] == 4) {
-                    v = D_80084350[save].unk320[slot].unk42 * 100 + D_80084350[save].unk320[slot].unk44;
+                if (D_800E46F0[(u8)(gSave[save].unk320[slot].unk29 % 3)][gSave[save].unk320[slot].unk28] == 4) {
+                    v = gSave[save].unk320[slot].unk42 * 100 + gSave[save].unk320[slot].unk44;
                     v -= v / 10;
                     if (v > 99989) {
-                        D_80084350[save].unk320[slot].unk42 = 999;
-                        D_80084350[save].unk320[slot].unk44 = 90;
+                        gSave[save].unk320[slot].unk42 = 999;
+                        gSave[save].unk320[slot].unk44 = 90;
                     } else {
-                        D_80084350[save].unk320[slot].unk42 = v / 100;
-                        D_80084350[save].unk320[slot].unk44 = v % 100;
+                        gSave[save].unk320[slot].unk42 = v / 100;
+                        gSave[save].unk320[slot].unk44 = v % 100;
                     }
-                    v = D_80084350[save].unk320[slot].unk3A * 100 + D_80084350[save].unk320[slot].unk3C;
+                    v = gSave[save].unk320[slot].unk3A * 100 + gSave[save].unk320[slot].unk3C;
                     v -= v / 10;
                     if (v > 99989) {
-                        D_80084350[save].unk320[slot].unk3A = 999;
-                        D_80084350[save].unk320[slot].unk3C = 90;
+                        gSave[save].unk320[slot].unk3A = 999;
+                        gSave[save].unk320[slot].unk3C = 90;
                     } else {
-                        D_80084350[save].unk320[slot].unk3A = v / 100;
-                        D_80084350[save].unk320[slot].unk3C = v % 100;
+                        gSave[save].unk320[slot].unk3A = v / 100;
+                        gSave[save].unk320[slot].unk3C = v % 100;
                     }
-                    v = D_80084350[save].unk320[slot].unk46 * 100 + D_80084350[save].unk320[slot].unk48;
+                    v = gSave[save].unk320[slot].unk46 * 100 + gSave[save].unk320[slot].unk48;
                     v -= v / 10;
                     if (v > 99989) {
-                        D_80084350[save].unk320[slot].unk46 = 999;
-                        D_80084350[save].unk320[slot].unk48 = 90;
+                        gSave[save].unk320[slot].unk46 = 999;
+                        gSave[save].unk320[slot].unk48 = 90;
                     } else {
-                        D_80084350[save].unk320[slot].unk46 = v / 100;
-                        D_80084350[save].unk320[slot].unk48 = v % 100;
+                        gSave[save].unk320[slot].unk46 = v / 100;
+                        gSave[save].unk320[slot].unk48 = v % 100;
                     }
                 }
             }
-            if ((slot != 0x11 && arg0 == 0) || (slot == 0x11 && D_80084350[save].unk320[slot].unk28 != 0)) {
-                v = D_80084350[save].unk320[slot].unk36 * 100 + D_80084350[save].unk320[slot].unk38;
-                v += (D_80084350[save].unk320[slot].unk4A * 100 + D_80084350[save].unk320[slot].unk4C) * arg3 * 3 / 10;
+            if ((slot != 0x11 && arg0 == 0) || (slot == 0x11 && gSave[save].unk320[slot].unk28 != 0)) {
+                v = gSave[save].unk320[slot].unk36 * 100 + gSave[save].unk320[slot].unk38;
+                v += (gSave[save].unk320[slot].unk4A * 100 + gSave[save].unk320[slot].unk4C) * arg3 * 3 / 10;
                 if (v >= 9990) {
-                    D_80084350[save].unk320[slot].unk36 = 99;
-                    D_80084350[save].unk320[slot].unk38 = 90;
+                    gSave[save].unk320[slot].unk36 = 99;
+                    gSave[save].unk320[slot].unk38 = 90;
                 } else {
-                    D_80084350[save].unk320[slot].unk36 = v / 100;
-                    D_80084350[save].unk320[slot].unk38 = v % 100;
+                    gSave[save].unk320[slot].unk36 = v / 100;
+                    gSave[save].unk320[slot].unk38 = v % 100;
                 }
-                v = D_80084350[save].unk320[slot].unk3A * 100 + D_80084350[save].unk320[slot].unk3C;
-                v += (D_80084350[save].unk320[slot].unk4E * 100 + D_80084350[save].unk320[slot].unk50) * arg3 * 3;
+                v = gSave[save].unk320[slot].unk3A * 100 + gSave[save].unk320[slot].unk3C;
+                v += (gSave[save].unk320[slot].unk4E * 100 + gSave[save].unk320[slot].unk50) * arg3 * 3;
                 if (v > 99989) {
-                    D_80084350[save].unk320[slot].unk3A = 999;
-                    D_80084350[save].unk320[slot].unk3C = 90;
+                    gSave[save].unk320[slot].unk3A = 999;
+                    gSave[save].unk320[slot].unk3C = 90;
                 } else {
-                    D_80084350[save].unk320[slot].unk3A = v / 100;
-                    D_80084350[save].unk320[slot].unk3C = v % 100;
+                    gSave[save].unk320[slot].unk3A = v / 100;
+                    gSave[save].unk320[slot].unk3C = v % 100;
                 }
             }
             if (arg0 == 1 && slot != 0x11) {
-                v = D_80084350[save].unk320[slot].unk3E * 100 + D_80084350[save].unk320[slot].unk40;
-                v += (D_80084350[save].unk320[slot].unk52 * 100 + D_80084350[save].unk320[slot].unk54) * arg4 * 15 / 10;
+                v = gSave[save].unk320[slot].unk3E * 100 + gSave[save].unk320[slot].unk40;
+                v += (gSave[save].unk320[slot].unk52 * 100 + gSave[save].unk320[slot].unk54) * arg4 * 15 / 10;
                 if (v > 99989) {
-                    D_80084350[save].unk320[slot].unk3E = 999;
-                    D_80084350[save].unk320[slot].unk40 = 90;
+                    gSave[save].unk320[slot].unk3E = 999;
+                    gSave[save].unk320[slot].unk40 = 90;
                 } else {
-                    D_80084350[save].unk320[slot].unk3E = v / 100;
-                    D_80084350[save].unk320[slot].unk40 = v % 100;
+                    gSave[save].unk320[slot].unk3E = v / 100;
+                    gSave[save].unk320[slot].unk40 = v % 100;
                 }
-                v = D_80084350[save].unk320[slot].unk42 * 100 + D_80084350[save].unk320[slot].unk44;
-                v += (D_80084350[save].unk320[slot].unk56 * 100 + D_80084350[save].unk320[slot].unk58) * arg5;
+                v = gSave[save].unk320[slot].unk42 * 100 + gSave[save].unk320[slot].unk44;
+                v += (gSave[save].unk320[slot].unk56 * 100 + gSave[save].unk320[slot].unk58) * arg5;
                 if (v > 99989) {
-                    D_80084350[save].unk320[slot].unk42 = 999;
-                    D_80084350[save].unk320[slot].unk44 = 90;
+                    gSave[save].unk320[slot].unk42 = 999;
+                    gSave[save].unk320[slot].unk44 = 90;
                 } else {
-                    D_80084350[save].unk320[slot].unk42 = v / 100;
-                    D_80084350[save].unk320[slot].unk44 = v % 100;
+                    gSave[save].unk320[slot].unk42 = v / 100;
+                    gSave[save].unk320[slot].unk44 = v % 100;
                 }
-                v = D_80084350[save].unk320[slot].unk46 * 100 + D_80084350[save].unk320[slot].unk48;
-                v += (D_80084350[save].unk320[slot].unk5A * 100 + D_80084350[save].unk320[slot].unk5C) * arg6;
+                v = gSave[save].unk320[slot].unk46 * 100 + gSave[save].unk320[slot].unk48;
+                v += (gSave[save].unk320[slot].unk5A * 100 + gSave[save].unk320[slot].unk5C) * arg6;
                 if (v > 99989) {
-                    D_80084350[save].unk320[slot].unk46 = 999;
-                    D_80084350[save].unk320[slot].unk48 = 90;
+                    gSave[save].unk320[slot].unk46 = 999;
+                    gSave[save].unk320[slot].unk48 = 90;
                 } else {
-                    D_80084350[save].unk320[slot].unk46 = v / 100;
-                    D_80084350[save].unk320[slot].unk48 = v % 100;
+                    gSave[save].unk320[slot].unk46 = v / 100;
+                    gSave[save].unk320[slot].unk48 = v % 100;
                 }
             }
         }
-        a = D_80084350[save].unk320[slot].unk42 * 100 + D_80084350[save].unk320[slot].unk44;
-        r = D_80084350[save].unk320[slot].unk6F;
+        a = gSave[save].unk320[slot].unk42 * 100 + gSave[save].unk320[slot].unk44;
+        r = gSave[save].unk320[slot].unk6F;
         if (r > 100) {
             r = 100;
         }
-        b = D_800DEC90[r].unk2 * 100;
-        c = D_80084350[save].unk320[slot].unk3E * 100 + D_80084350[save].unk320[slot].unk40;
-        d = D_80084350[save].unk320[slot].unk36 * 100 + D_80084350[save].unk320[slot].unk38;
-        r = D_80084350[save].unk320[slot].unk6F;
+        b = gWeaponStats[r].unk2 * 100;
+        c = gSave[save].unk320[slot].unk3E * 100 + gSave[save].unk320[slot].unk40;
+        d = gSave[save].unk320[slot].unk36 * 100 + gSave[save].unk320[slot].unk38;
+        r = gSave[save].unk320[slot].unk6F;
         if (r > 100) {
             r = 100;
         }
-        e = D_800DEC90[r].unk6 * 100 + D_800DEC90[r].unk8;
-        r = D_80084350[save].unk320[slot].unk75;
+        e = gWeaponStats[r].unk6 * 100 + gWeaponStats[r].unk8;
+        r = gSave[save].unk320[slot].unk75;
         if (r > 78) {
             r = 78;
         }
-        f = D_800DF14C[r].unk6 * 100 + D_800DF14C[r].unk8;
+        f = gReflectorStats[r].unk6 * 100 + gReflectorStats[r].unk8;
         w = (a + b * 3) / 2000;
         if (w >= 1000) {
             w = 999;
         }
-        D_80084350[save].unk320[slot].unk64 = w;
-        r = D_80084350[save].unk320[slot].unk6F;
-        if (r < 100 && D_80084350[save].unk320[slot].unk2 == D_800DEC90[r].unkA) {
+        gSave[save].unk320[slot].unk64 = w;
+        r = gSave[save].unk320[slot].unk6F;
+        if (r < 100 && gSave[save].unk320[slot].unk2 == gWeaponStats[r].unkA) {
             w = (s16)w;
             w += w / 10;
             if (w >= 1000) {
                 w = 999;
             }
-            D_80084350[save].unk320[slot].unk64 = w;
+            gSave[save].unk320[slot].unk64 = w;
             func_8004A140(D_8009E0BC);
         }
         w = c * 25 / ((d + e + f) * 10);
@@ -432,7 +432,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
         if (w >= 100) {
             w = 99;
         }
-        D_80084350[save].unk320[slot].unk62 = w;
+        gSave[save].unk320[slot].unk62 = w;
         slot = 0x11;
     }
 }

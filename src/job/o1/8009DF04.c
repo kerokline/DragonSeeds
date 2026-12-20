@@ -15,7 +15,7 @@ typedef struct {
 extern D_8009E708_t D_8009E708;
 extern s32 gPadPressed;
 extern s32 D_8008A774;
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
@@ -81,7 +81,7 @@ void func_8009DF04(u16 *text, s16 x, s16 y) {
 #ifdef VERSION_JP
             if (D_8008A774 & 1) {
 #else
-            if ((D_8008A774 & 1) && D_8005ACA8 == 0) {
+            if ((D_8008A774 & 1) && gPadPaused == 0) {
 #endif
                 D_8009E708.unk8++;
             }

@@ -24,7 +24,7 @@ typedef struct {
     /* 0x0E */ u8 unkE;
 } UnkDAE0;
 
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern s16 D_8008A750[];
 extern s16 D_8008A756;
 extern u8 D_8008A7D8[][20];
@@ -48,7 +48,7 @@ extern u8 D_80103600[];
 extern u16 D_8010ADF4[];
 extern u16 D_8010ADFC[];
 extern s16 D_8010AE08[];
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 extern s32 D_8010D144;
 extern s32 gBreedStep;
 extern UnkDAE0 D_8010DAE0;
@@ -79,7 +79,7 @@ void Breed_PhraseSelect(void) {
     if (D_8008A750[3] != 0 || D_8008A750[0] != 0) {
         return;
     }
-    if (gDlgLineDone != 0 && D_8010D140 != 0) {
+    if (gDlgLineDone != 0 && gDlgTextDone != 0) {
         if (D_8010DB44 & 8) {
             D_8010DB20.unk8 = 8;
             D_8010DB20.unkA = 8;
@@ -144,8 +144,8 @@ void Breed_PhraseSelect(void) {
         }
         func_80035360(&D_8010DAE0, D_8008A7D8[D_800972FC], 0);
     }
-    if (gDlgLineDone != 0 && D_8010D140 != 0 && !((D_80100BE8 >> 9) & 1)) {
-        if (D_8005ACA8 == 0) {
+    if (gDlgLineDone != 0 && gDlgTextDone != 0 && !((D_80100BE8 >> 9) & 1)) {
+        if (gPadPaused == 0) {
             if (!((D_80100BE8 >> 8) & 1)) {
                 D_80100BE8 += 0x10;
                 if ((D_80100BE8 & 0xFF) == 0xF0) {
@@ -163,7 +163,7 @@ void Breed_PhraseSelect(void) {
     }
     func_800D5E0C();
     if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 &&
-        D_80092170[6].unk14 == 0x80 && D_8010D140 != 0 &&
+        D_80092170[6].unk14 == 0x80 && gDlgTextDone != 0 &&
         ((D_80100BE8 >> 9) & 1)) {
         ok = Menu_DrawChoices(D_80100BD8, 0, 2);
     }
@@ -171,7 +171,7 @@ void Breed_PhraseSelect(void) {
         Dlg_DrawNextIcon();
     }
     if (gPadPressed & SM_PAD_OK) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             if (!((D_80100BE8 >> 9) & 1)) {
                 Snd_PlaySe(1);
                 gDlgText = D_80103600;
@@ -195,7 +195,7 @@ void Breed_PhraseSelect(void) {
             }
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             if (!((D_80100BE8 >> 9) & 1)) {
                 Snd_PlaySe(4);
                 gBreedPhrase = 0;
@@ -206,7 +206,7 @@ void Breed_PhraseSelect(void) {
             }
         }
     } else if (gPadRepeat & 0x1000) {
-        if (D_8010D140 != 0) {
+        if (gDlgTextDone != 0) {
             if (!((D_80100BE8 >> 9) & 1)) {
                 if ((gBreedPhrase >> (8 - gBreedPhraseCursor * 4)) & 0xF) {
                     if (!((D_80100BE8 >> (11 - gBreedPhraseCursor)) & 1)) {
@@ -224,7 +224,7 @@ void Breed_PhraseSelect(void) {
             }
         }
     } else if (gPadRepeat & 0x4000) {
-        if (D_8010D140 != 0) {
+        if (gDlgTextDone != 0) {
             if (!((D_80100BE8 >> 9) & 1)) {
                 if (((gBreedPhrase >> (8 - gBreedPhraseCursor * 4)) & 0xF) !=
                     D_8010AE08[gBreedPhraseCursor]) {
@@ -242,7 +242,7 @@ void Breed_PhraseSelect(void) {
             }
         }
     } else if (gPadRepeat & 0x8000) {
-        if (!((D_80100BE8 >> 9) & 1) && D_8010D140 != 0) {
+        if (!((D_80100BE8 >> 9) & 1) && gDlgTextDone != 0) {
             Snd_PlaySe(0);
             if (gBreedPhraseCursor != 0) {
                 gBreedPhraseCursor = 0;
@@ -251,7 +251,7 @@ void Breed_PhraseSelect(void) {
             }
         }
     } else if (gPadRepeat & 0x2000) {
-        if (!((D_80100BE8 >> 9) & 1) && D_8010D140 != 0) {
+        if (!((D_80100BE8 >> 9) & 1) && gDlgTextDone != 0) {
             Snd_PlaySe(0);
             if (gBreedPhraseCursor < 2) {
                 gBreedPhraseCursor = 2;

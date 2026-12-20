@@ -6,7 +6,7 @@ void func_800CB2AC(void);
 extern s16 D_8008A778[];
 extern s32 gLabRoom;
 extern s32 D_8010DB44;
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 
 /* US 0x800D7184 */
 void Lab_Run(void) {
@@ -18,7 +18,7 @@ void Lab_Run(void) {
 #ifdef VERSION_JP
     D_8010DB44++;
 #else
-    if (D_8005ACA8 == 0) {
+    if (gPadPaused == 0) {
         D_8010DB44++;
     }
 #endif

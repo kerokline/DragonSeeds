@@ -2,7 +2,7 @@
 
 extern u32 gRngSeed;
 extern u32 D_8008A774;
-extern u32 D_8008A89C;
+extern u32 gPadHeld;
 extern u32 gPadPressed;
 
 /* US 0x800149F4 */
@@ -14,7 +14,7 @@ s32 Rng_Range(s32 arg0) {
         return 0;
     }
     r = gRngSeed % arg0;
-    gRngSeed += D_8008A89C;
+    gRngSeed += gPadHeld;
     gRngSeed = gRngSeed + gPadPressed + 0x33333333;
     x = gRngSeed + D_8008A774 * 3;
     y = x << 16;

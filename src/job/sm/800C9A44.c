@@ -54,7 +54,7 @@ typedef struct {
 
 extern s32 gJunkShopStep;
 extern u8 D_800F874D;
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern s16 D_800FC634[][6];
 extern s16 D_800FCAF0[][6];
 extern u8 D_8010D34C;
@@ -76,8 +76,8 @@ extern UnkDAE0 D_8010DAE0;
 extern Unk24 D_8010D328;
 extern s16 D_800972FC;
 extern u8 D_8008A7B0[][20];
-extern s32 D_8010D128[];
-extern s32 D_8010D140;
+extern s32 gDlgTextState[];
+extern s32 gDlgTextDone;
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
 
@@ -97,7 +97,7 @@ void JunkShop_OldGear(void) {
     ok = 0;
     if (gJunkShopStep < 0) {
         gJunkShopStep &= 0x7FFFFFFF;
-        if (D_80084350.unk348 <= D_8010D34C) {
+        if (gSave.unk348 <= D_8010D34C) {
             D_8010D36A = 0;
             D_8010D36C = 1;
             gDlgText = D_800FFBC4;
@@ -108,10 +108,10 @@ void JunkShop_OldGear(void) {
             if (D_8010D36C != 0) {
                 switch (D_800F874D & 1) {
                 case 0:
-                    D_8010D364 = D_800FC634[D_80084350.unk38F[0]][0] / 4;
+                    D_8010D364 = D_800FC634[gSave.unk38F[0]][0] / 4;
                     break;
                 case 1:
-                    D_8010D364 = D_800FCAF0[D_80084350.unk38F[6]][0] / 4;
+                    D_8010D364 = D_800FCAF0[gSave.unk38F[6]][0] / 4;
                     break;
                 }
                 D_8010D366 = 0;
@@ -158,11 +158,11 @@ void JunkShop_OldGear(void) {
                 D_80100BD8 = 0;
                 D_80100BD4 = 0;
                 D_8010D322 = 0;
-                func_8001AD7C((D_80084350.unk38F[(D_800F874D & 1) * 6] >> 1) -
+                func_8001AD7C((gSave.unk38F[(D_800F874D & 1) * 6] >> 1) -
                                   (t = (D_800F874D & 1) * 39 - 0x37),
                               0x280, 0, 0x2C0, 0x1F9);
             } else {
-                D_80084350.unk38F[(D_800F874D & 1) * 6] = D_8010D323;
+                gSave.unk38F[(D_800F874D & 1) * 6] = D_8010D323;
                 gJunkShopStep = 0x80000004;
                 D_800FCEA4 = 0;
             }
@@ -182,32 +182,32 @@ void JunkShop_OldGear(void) {
         func_80035E30(&D_8010D328, D_8008A7B0[D_800972FC], 1);
         func_80035360(&D_8010DAE0, D_8008A7B0[D_800972FC], 1);
         if (D_8010D36A != 0) {
-            if (D_8010D140 != 0) {
+            if (gDlgTextDone != 0) {
                 ok = Menu_DrawChoices(D_80100BD8, 0, 2);
             }
-        } else if (D_8010D140 != 0 && gDlgLineDone != 0) {
+        } else if (gDlgTextDone != 0 && gDlgLineDone != 0) {
             Dlg_DrawNextIcon();
         }
         if (D_8010D36A != 0) {
 #ifdef VERSION_JP
-            if (D_8010D140 != 0 && ok != 0) {
+            if (gDlgTextDone != 0 && ok != 0) {
 #else
-            if (D_8010D128[7] != 0) {
+            if (gDlgTextState[7] != 0) {
                 Dlg_DrawNextIcon();
                 if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
                 }
                 return;
             }
-            if (D_8010D128[6] != 0 && ok != 0) {
+            if (gDlgTextState[6] != 0 && ok != 0) {
 #endif
                 if (gPadPressed & SM_PAD_OK) {
                     Snd_PlaySe(1);
                     if (D_80100BD8 == 0) {
-                        D_80084350.unk38F[(D_800F874D & 1) * 6] = D_8010D323;
-                        D_80084350.unk224 += D_8010D364;
-                        if (D_80084350.unk224 > 99999999) {
-                            D_80084350.unk224 = 99999999;
+                        gSave.unk38F[(D_800F874D & 1) * 6] = D_8010D323;
+                        gSave.unk224 += D_8010D364;
+                        if (gSave.unk224 > 99999999) {
+                            gSave.unk224 = 99999999;
                         }
                         Snd_PlaySe(9);
                         gJunkShopStep = 0x80000004;
@@ -225,7 +225,7 @@ void JunkShop_OldGear(void) {
                 return;
             }
         }
-        if (D_8010D36A == 0 && D_8010D140 != 0 && (gPadPressed & SM_PAD_CLOSE)) {
+        if (D_8010D36A == 0 && gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             Snd_PlaySe(3);
             gJunkShopStep = 0x8000000A;
         }

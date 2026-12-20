@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_8001AF98(void *arg0, s32 arg1);
+void Mem_Clear(void *arg0, s32 arg1);
 
 /* A 0x82-byte record. */
 /* The field names are the US offsets. The record is 0x82 bytes on US and
@@ -35,14 +35,14 @@ typedef struct {
 #endif
 } Unk84350;
 
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 
 /* US 0x800D6D34 */
 void func_800D6D34(void) {
-    D_80084350.unk320[0] = D_80084350.unk320[17];
-    D_80084350.unk320[0].unk6F = 100;
-    D_80084350.unk320[0].unk75 = 78;
-    func_8001AF98(&D_80084350.unk320[17], sizeof(Unk82));
-    D_80084350.unk320[17].unk6F = 100;
-    D_80084350.unk320[17].unk75 = 78;
+    gSave.unk320[0] = gSave.unk320[17];
+    gSave.unk320[0].unk6F = 100;
+    gSave.unk320[0].unk75 = 78;
+    Mem_Clear(&gSave.unk320[17], sizeof(Unk82));
+    gSave.unk320[17].unk6F = 100;
+    gSave.unk320[17].unk75 = 78;
 }

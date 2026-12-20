@@ -54,7 +54,7 @@ extern u32 D_800938A8;
 extern s32 D_800938B0;
 extern s32 D_800938B4;
 extern u32 gPadPressed;
-extern u32 D_8008A89C;
+extern u32 gPadHeld;
 extern void (*D_80052388[])(void);
 extern Obj16 D_800931F8[];
 extern const SpriteRect D_800116D0[];
@@ -83,7 +83,7 @@ void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
         Snd_PlaySe(2);
     }
     D_800938A8 = gPadPressed;
-    D_800938A4 = D_8008A89C;
+    D_800938A4 = gPadHeld;
     if (D_80093870 == 0) {
         D_800938A8 = 0;
         D_800938A4 = 0;
@@ -143,7 +143,7 @@ void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
         }
     }
     D_800938A8 = gPadPressed;
-    D_800938A4 = D_8008A89C;
+    D_800938A4 = gPadHeld;
     if (D_80093870 == 0) {
         D_800938A8 = 0;
         D_800938A4 = 0;

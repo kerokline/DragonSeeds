@@ -103,23 +103,23 @@ typedef struct {
 } Sprite10;
 
 extern s32 gPadPressed;
-extern s32 D_8008A93C;
+extern s32 gPad2Pressed;
 extern s32 gPadRepeat;
-extern s32 D_8008A944;
+extern s32 gPad2Repeat;
 extern State D_800AB290[];
-extern D_8008D770_t D_8008D770[];
-extern D_8008D800_t D_8008D800;
-extern s32 D_8005ACA8;
+extern D_8008D770_t gCardPort[];
+extern D_8008D800_t gCardRequest;
+extern s32 gPadPaused;
 extern s32 D_800AB160[];
 extern s32 D_800AB1A0[];
 extern s32 D_800AB168[];
 extern s32 D_800AB190[];
 extern Cursor D_800AB170[];
 extern s32 D_800920A0[][15];
-extern Entry28 D_80093250[][15];
+extern Entry28 gCardDir[][15];
 extern Entry80 D_800922F0[][15];
 extern char D_800863AC[][0x68];
-extern SaveHeader D_80084350[];
+extern SaveHeader gSave[];
 extern char D_8008A858[][0x20];
 /* The strings stay in asm rodata, as in TM func_8009E1E8. C rodata holds
    only the jump table. */
@@ -213,8 +213,8 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
         pad = gPadPressed;
         pad2 = gPadRepeat;
     } else {
-        pad = D_8008A93C;
-        pad2 = D_8008A944;
+        pad = gPad2Pressed;
+        pad2 = gPad2Repeat;
     }
     switch (D_800AB290[arg1].unk8) {
     case 0:
@@ -227,30 +227,30 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
     case 1:
         flags |= 1;
         if (func_8001A624() == -1) {
-            D_8008D770[arg1].unk20 = 0;
-            D_8008D800.unk0 = arg1;
+            gCardPort[arg1].unk20 = 0;
+            gCardRequest.unk0 = arg1;
             D_800AB290[arg1].unk8++;
         }
         break;
     case 2:
         flags |= 1;
-        func_80018218(D_8008D800);
-        if (D_8008D770[arg1].unk20 != 0) {
+        func_80018218(gCardRequest);
+        if (gCardPort[arg1].unk20 != 0) {
             D_800AB290[arg1].unk8++;
         }
         break;
     case 3:
         D_800AB290[arg1].unk8++;
     case 4:
-        func_80018218(D_8008D800);
-        if (D_8005ACA8 == 0) {
+        func_80018218(gCardRequest);
+        if (gPadPaused == 0) {
             flags |= 1;
-            if (D_8008D770[arg1].unk0 != 3 && D_8008D770[arg1].unk28 == 0) {
+            if (gCardPort[arg1].unk0 != 3 && gCardPort[arg1].unk28 == 0) {
                 D_800AB290[arg1].unk10 = 1;
                 if (D_800AB168[0] != 0) {
                     D_800AB290[arg1].unk0 = 0;
                     D_800AB290[arg1].unk8++;
-                } else if (D_8008D770[arg1].unk0 == 1 && D_8008D770[arg1].unk18 == 0) {
+                } else if (gCardPort[arg1].unk0 == 1 && gCardPort[arg1].unk18 == 0) {
                     D_800AB1A0[arg1] = 6;
                     D_800AB290[arg1].unk0 = 0;
                     D_800AB290[arg1].unk8 = 0;
@@ -285,36 +285,36 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
     case 7:
         flags |= 1;
         if (func_8001A624() == -1) {
-            D_8008D770[arg1].unk20 = 0;
-            D_8008D800.unk0 = arg1;
+            gCardPort[arg1].unk20 = 0;
+            gCardRequest.unk0 = arg1;
             D_800AB290[arg1].unk8++;
         }
         break;
     case 8:
         flags |= 1;
-        func_80018218(D_8008D800);
-        if (D_8008D770[arg1].unk20 != 0) {
+        func_80018218(gCardRequest);
+        if (gCardPort[arg1].unk20 != 0) {
             D_800AB290[arg1].unk8++;
         }
         break;
     case 9: {
         s32 w;
         flags |= 1;
-        func_80018218(D_8008D800);
-        if (D_8008D770[arg1].unk0 != 3 && D_8008D770[arg1].unk28 == 0) {
-            if (D_8008D770[arg1].unk0 == 1 && D_8008D770[arg1].unk18 == 0) {
+        func_80018218(gCardRequest);
+        if (gCardPort[arg1].unk0 != 3 && gCardPort[arg1].unk28 == 0) {
+            if (gCardPort[arg1].unk0 == 1 && gCardPort[arg1].unk18 == 0) {
                 D_800AB1A0[arg1] = 6;
                 D_800AB290[arg1].unk8 = 5;
                 D_800AB290[arg1].unk0 = 0;
                 D_800AB290[arg1].unk18 = 2;
                 D_800AB290[arg1].unk1C = 2;
-            } else if (D_8008D770[arg1].unk0 == 2) {
+            } else if (gCardPort[arg1].unk0 == 2) {
                 D_800AB1A0[arg1] = 6;
                 D_800AB290[arg1].unk8 = 5;
                 D_800AB290[arg1].unk0 = 0;
                 D_800AB290[arg1].unk18 = 3;
                 D_800AB290[arg1].unk1C = 3;
-            } else if ((w = D_8008D770[arg1].unk4) == 4) {
+            } else if ((w = gCardPort[arg1].unk4) == 4) {
                 D_800AB1A0[arg1] = 6;
                 D_800AB290[arg1].unk0 = 0;
                 D_800AB290[arg1].unk8 = 5;
@@ -329,10 +329,10 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
     }
     case 10:
         D_800AB1A0[arg1] = 0;
-        D_8008D800.unk0 = arg1;
+        gCardRequest.unk0 = arg1;
         n = 0;
-        for (j = 0; j < D_8008D770[arg1].unk18; j++) {
-            if (func_80049FE0(&D_80093250[arg1][j], D_8009D754, 0xC) == 0) {
+        for (j = 0; j < gCardPort[arg1].unk18; j++) {
+            if (func_80049FE0(&gCardDir[arg1][j], D_8009D754, 0xC) == 0) {
                 D_800920A0[arg1][n++] = j;
             }
         }
@@ -354,19 +354,19 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
         D_800AB170[arg1].unk4 = 0;
         D_800AB290[arg1].unk8++;
     case 12:
-        D_8008D800.unk0 = arg1;
-        func_80049ED0(D_8008D800.unk4,
-                      (char *)&D_80093250[arg1][D_800920A0[arg1][D_800AB170[arg1].unk4]]);
-        D_8008D800.unk20 = (u8 *)&D_800922F0[arg1][D_800AB170[arg1].unk4];
-        D_8008D800.unk24 = 0x200;
-        D_8008D800.unk28 = 0x80;
-        D_8008D770[arg1].unk1C = 3;
-        D_8008D770[arg1].unk8 = 8;
+        gCardRequest.unk0 = arg1;
+        func_80049ED0(gCardRequest.unk4,
+                      (char *)&gCardDir[arg1][D_800920A0[arg1][D_800AB170[arg1].unk4]]);
+        gCardRequest.unk20 = (u8 *)&D_800922F0[arg1][D_800AB170[arg1].unk4];
+        gCardRequest.unk24 = 0x200;
+        gCardRequest.unk28 = 0x80;
+        gCardPort[arg1].unk1C = 3;
+        gCardPort[arg1].unk8 = 8;
         D_800AB290[arg1].unk8++;
     case 13:
         flags |= 1;
-        func_80018218(D_8008D800);
-        switch (D_8008D770[arg1].unk8) {
+        func_80018218(gCardRequest);
+        switch (gCardPort[arg1].unk8) {
         case 0:
             if (++D_800AB170[arg1].unk4 >= D_800AB170[arg1].unkC) {
                 D_800AB290[arg1].unk8++;
@@ -387,16 +387,16 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
             }
             break;
         }
-        if (D_8008D770[arg1].unk0 == 3 || D_8008D770[arg1].unk0 == 1) {
+        if (gCardPort[arg1].unk0 == 3 || gCardPort[arg1].unk0 == 1) {
             D_800AB290[arg1].unk0 = 0;
             D_800AB290[arg1].unk8 = 5;
         }
         break;
     case 14:
-        if (D_8005ACA8 != 0) {
+        if (gPadPaused != 0) {
             break;
         }
-        D_8008D770[arg1].unk2C = 0;
+        gCardPort[arg1].unk2C = 0;
         D_800AB170[arg1].unk0 = 0;
         D_800AB170[arg1].unk4 = 0;
         D_800AB170[arg1].unk8 = D_800AB170[arg1].unkC;
@@ -497,16 +497,16 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
         flags |= 0x20;
         func_800A7CC8(arg1);
         if (func_8001A624() == -1) {
-            D_8008D770[arg1].unk20 = 0;
-            D_8008D800.unk0 = arg1;
+            gCardPort[arg1].unk20 = 0;
+            gCardRequest.unk0 = arg1;
             D_800AB290[arg1].unk8++;
         }
         break;
     case 20:
         func_800A7CC8(arg1);
         flags |= 0x20;
-        func_80018218(D_8008D800);
-        if (D_8008D770[arg1].unk20 != 0) {
+        func_80018218(gCardRequest);
+        if (gCardPort[arg1].unk20 != 0) {
             D_800AB290[arg1].unk8++;
         }
         break;
@@ -516,24 +516,24 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
         s32 w;
         func_800A7CC8(arg1);
         flags |= 0x20;
-        func_80018218(D_8008D800);
-        if (D_8008D770[arg1].unk0 != 3 && D_8008D770[arg1].unk28 == 0) {
-            if (D_8008D770[arg1].unk0 == 1 && D_8008D770[arg1].unk18 == 0) {
+        func_80018218(gCardRequest);
+        if (gCardPort[arg1].unk0 != 3 && gCardPort[arg1].unk28 == 0) {
+            if (gCardPort[arg1].unk0 == 1 && gCardPort[arg1].unk18 == 0) {
                 D_800AB290[arg1].unk8 = 0x1C;
                 D_800AB290[arg1].unk0 = 0;
                 D_800AB290[arg1].unk18 = 2;
                 D_800AB290[arg1].unk1C = 2;
-            } else if (D_8008D770[arg1].unk0 == 2) {
+            } else if (gCardPort[arg1].unk0 == 2) {
                 D_800AB290[arg1].unk8 = 0x1B;
                 D_800AB290[arg1].unk0 = 0;
                 D_800AB290[arg1].unk18 = 3;
                 D_800AB290[arg1].unk1C = 3;
-            } else if ((w = D_8008D770[arg1].unk4) == 4) {
+            } else if ((w = gCardPort[arg1].unk4) == 4) {
                 D_800AB290[arg1].unk0 = 0;
                 D_800AB290[arg1].unk8 = 0x1B;
                 D_800AB290[arg1].unk18 = w;
                 D_800AB290[arg1].unk1C = w;
-            } else if (D_8008D770[arg1].unk2C != 0) {
+            } else if (gCardPort[arg1].unk2C != 0) {
                 D_800AB290[arg1].unk0 = 0;
                 D_800AB290[arg1].unk8 = 0x20;
             } else {
@@ -545,32 +545,32 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
         break;
     }
     case 23:
-        D_8008D800.unk0 = arg1;
-        func_80049ED0(D_8008D800.unk4,
-                      (char *)&D_80093250[arg1][D_800920A0[arg1][D_800AB170[arg1].unk0 + D_800AB170[arg1].unk4]]);
-        D_8008D800.unk20 = (u8 *)&D_80084350[arg1];
-        D_8008D800.unk24 = 0x1000;
-        D_8008D800.unk28 = 0x1000;
-        D_8008D770[arg1].unk1C = 3;
-        D_8008D770[arg1].unk8 = 8;
+        gCardRequest.unk0 = arg1;
+        func_80049ED0(gCardRequest.unk4,
+                      (char *)&gCardDir[arg1][D_800920A0[arg1][D_800AB170[arg1].unk0 + D_800AB170[arg1].unk4]]);
+        gCardRequest.unk20 = (u8 *)&gSave[arg1];
+        gCardRequest.unk24 = 0x1000;
+        gCardRequest.unk28 = 0x1000;
+        gCardPort[arg1].unk1C = 3;
+        gCardPort[arg1].unk8 = 8;
         D_800AB290[arg1].unk8++;
     case 24:
         func_800A7CC8(arg1);
         flags |= 0x20;
-        func_80018218(D_8008D800);
-        switch (D_8008D770[arg1].unk8) {
+        func_80018218(gCardRequest);
+        switch (gCardPort[arg1].unk8) {
         case 0:
             func_80049ED0(D_800863AC[arg1],
-                          (char *)&D_80093250[arg1][D_800920A0[arg1][D_800AB170[arg1].unk0 + D_800AB170[arg1].unk4]]);
+                          (char *)&gCardDir[arg1][D_800920A0[arg1][D_800AB170[arg1].unk0 + D_800AB170[arg1].unk4]]);
             memcpy(D_8008A858[arg1], D_8009D764, 23);
             for (j = 0; j < 20; j++) {
-                D_8008A858[arg1][j] = D_80084350[arg1].title[0x1A + j];
+                D_8008A858[arg1][j] = gSave[arg1].title[0x1A + j];
             }
             func_8004A140(D_8009D77C, D_800863AC[arg1]);
             func_8004A140(D_8009D78C, D_8008A858[arg1]);
             sum = 0;
-            p = (u8 *)&D_80084350[arg1];
-            for (j = 0; j < D_8008D800.unk28 - 1; j++) {
+            p = (u8 *)&gSave[arg1];
+            for (j = 0; j < gCardRequest.unk28 - 1; j++) {
                 sum += *p++;
             }
             c = *p;
@@ -590,32 +590,32 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
         }
         break;
     case 25:
-        D_8008D800.unk0 = arg1;
-        func_80049ED0(D_8008D800.unk4,
-                      (char *)&D_80093250[arg1][D_800920A0[arg1][D_800AB170[arg1].unk0 + D_800AB170[arg1].unk4]]);
-        D_8008D800.unk20 = (u8 *)&D_80084350[arg1];
-        D_8008D800.unk28 = 0x1000;
-        D_8008D800.unk24 = 0;
-        D_8008D770[arg1].unk1C = 3;
-        D_8008D770[arg1].unk8 = 8;
+        gCardRequest.unk0 = arg1;
+        func_80049ED0(gCardRequest.unk4,
+                      (char *)&gCardDir[arg1][D_800920A0[arg1][D_800AB170[arg1].unk0 + D_800AB170[arg1].unk4]]);
+        gCardRequest.unk20 = (u8 *)&gSave[arg1];
+        gCardRequest.unk28 = 0x1000;
+        gCardRequest.unk24 = 0;
+        gCardPort[arg1].unk1C = 3;
+        gCardPort[arg1].unk8 = 8;
         D_800AB290[arg1].unk8++;
     case 26:
         func_800A7CC8(arg1);
         flags |= 0x20;
-        func_80018218(D_8008D800);
-        switch (D_8008D770[arg1].unk8) {
+        func_80018218(gCardRequest);
+        switch (gCardPort[arg1].unk8) {
         case 0:
             func_80049ED0(D_800863AC[arg1],
-                          (char *)&D_80093250[arg1][D_800920A0[arg1][D_800AB170[arg1].unk0 + D_800AB170[arg1].unk4]]);
+                          (char *)&gCardDir[arg1][D_800920A0[arg1][D_800AB170[arg1].unk0 + D_800AB170[arg1].unk4]]);
             memcpy(D_8008A858[arg1], D_8009D764, 23);
             for (j = 0; j < 20; j++) {
-                D_8008A858[arg1][j] = D_80084350[arg1].title[0x1A + j];
+                D_8008A858[arg1][j] = gSave[arg1].title[0x1A + j];
             }
             func_8004A140(D_8009D7BC, D_800863AC[arg1]);
             func_8004A140(D_8009D7CC, D_8008A858[arg1]);
             sum = 0;
-            p = (u8 *)&D_80084350[arg1];
-            for (j = 0; j < D_8008D800.unk28 - 1; j++) {
+            p = (u8 *)&gSave[arg1];
+            for (j = 0; j < gCardRequest.unk28 - 1; j++) {
                 sum += *p++;
             }
             c = *p;
@@ -656,8 +656,8 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
         n = 0;
         D_800AB290[arg1].unk0 = 0;
         for (j = 0; j < 17; j++) {
-            if (D_80084350[arg1].slot[j].unk0 != 0 && D_80084350[arg1].slot[j].unk3 != 0 &&
-                D_80084350[arg1].slot[j].unk6F < 100 && D_80084350[arg1].slot[j].unk75 < 78) {
+            if (gSave[arg1].slot[j].unk0 != 0 && gSave[arg1].slot[j].unk3 != 0 &&
+                gSave[arg1].slot[j].unk6F < 100 && gSave[arg1].slot[j].unk75 < 78) {
                 n++;
             }
         }
@@ -666,11 +666,11 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
             D_800AB290[arg1].unk8 = 0x1F;
         } else {
             n = 0;
-            if (D_80084350[arg1].unk224 >= 100) {
+            if (gSave[arg1].unk224 >= 100) {
                 D_800AB290[arg1].unk8 = 100;
             } else {
                 for (j = 0; j < 78; j++) {
-                    if (D_80084350[arg1].flagsB[j] != 0) {
+                    if (gSave[arg1].flagsB[j] != 0) {
                         n = 1;
                         break;
                     }
@@ -679,7 +679,7 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
                     D_800AB290[arg1].unk8 = 100;
                 } else {
                     for (j = 0; j < 100; j++) {
-                        if (D_80084350[arg1].flagsA[j] != 0) {
+                        if (gSave[arg1].flagsA[j] != 0) {
                             n = 1;
                             break;
                         }
@@ -730,7 +730,7 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
         D_800AB290[arg1].unk0 = 0;
         break;
     }
-    if (D_8005ACA8 != 0) {
+    if (gPadPaused != 0) {
         flags = D_800AB160[arg1];
     }
     if (flags & 1) {
@@ -852,7 +852,7 @@ s32 func_8009E290(s32 arg0, s32 arg1) {
             }
         }
     }
-    if (D_8005ACA8 == 0) {
+    if (gPadPaused == 0) {
         D_800AB160[arg1] = flags;
     }
     return ret;

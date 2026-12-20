@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
 
 s16 func_800D7080(s32 arg0, s32 arg1);
@@ -39,7 +39,7 @@ typedef struct {
 
 extern s32 gBiobankStep;
 extern s16 D_8008A750[];
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern void *gDlgText;
 extern u8 D_80109B40[];
 extern u8 D_801098E0[];
@@ -54,9 +54,9 @@ extern u8 D_8010D3D0;
 extern u8 D_80100BD0;
 extern s16 D_80100BDC;
 extern Unk24 D_80092170[];
-extern UnkD128 D_8010D128;
+extern UnkD128 gDlgTextState;
 extern s32 gPadPressed;
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 
 /* US 0x800CF620 */
 void Biobank_Greet(void) {
@@ -66,9 +66,9 @@ void Biobank_Greet(void) {
         }
         gBiobankStep &= 0x7FFFFFFF;
         if (D_8008A750[0] != 0) {
-            func_80014A68(0x10000, 0x30, 0x60000000, 0);
+            Fade_Start(0x10000, 0x30, 0x60000000, 0);
         }
-        if ((D_80084350.unkC44 >> 13) & 1) {
+        if ((gSave.unkC44 >> 13) & 1) {
             gDlgText = D_80109B40;
             gDlgLineDone = 0;
             D_8010D3D0 = 0;
@@ -76,7 +76,7 @@ void Biobank_Greet(void) {
             gDlgText = D_801098E0;
             gDlgLineDone = 0;
             D_8010D3D0 = 1;
-            D_80084350.unkC44 |= 0x2000;
+            gSave.unkC44 |= 0x2000;
         }
         D_80100BD0 = 0;
     }
@@ -93,23 +93,23 @@ void Biobank_Greet(void) {
     }
     if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 &&
         D_80092170[6].unk14 == 0x80) {
-        if (D_8010D128.unk18 != 0 || D_8010D128.unk1C != 0) {
+        if (gDlgTextState.unk18 != 0 || gDlgTextState.unk1C != 0) {
             Dlg_DrawNextIcon();
         }
-        if ((gPadPressed & SM_PAD_CLOSE) && D_8010D140 != 0) {
+        if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0) {
             if (D_8010D3D0 == 0) {
                 Snd_PlaySe(3);
-                if (D_80084350.unk320 == 0) {
-                    if (D_80084350.unkBC2 == 0) {
+                if (gSave.unk320 == 0) {
+                    if (gSave.unkBC2 == 0) {
                         gDlgText = D_8010A028;
-                    } else if (D_80084350.unkBE6 == 0) {
+                    } else if (gSave.unkBE6 == 0) {
                         gDlgText = D_80109F1C;
                     } else {
                         gDlgText = D_80109DA0;
                     }
-                } else if (D_80084350.unkBC2 == 0) {
+                } else if (gSave.unkBC2 == 0) {
                     gDlgText = D_80109D08;
-                } else if (D_80084350.unkBE6 == 0) {
+                } else if (gSave.unkBE6 == 0) {
                     gDlgText = D_80109C70;
                 } else {
                     gDlgText = D_80109BD8;

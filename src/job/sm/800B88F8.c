@@ -12,7 +12,7 @@ void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
 void func_8001ACC4(s32 arg0);
 void func_80019130(s32 arg0);
 void func_8001A7B8(s16 arg0);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800193DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80035440(void *arg0, void *arg1, s32 arg2);
@@ -21,7 +21,7 @@ void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
 void func_800BF980(void);
 void func_800BFAE4(s32 arg0);
 void func_800BFC08(s32 arg0);
-void func_800BC434(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Dlg_DrawText(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* The field name is the US offset. JP has shorter name fields before it. */
 typedef struct {
@@ -42,11 +42,11 @@ extern s32 D_800E48F4;
 extern u8 D_8009386C;
 extern s32 D_8010D1F8[];
 extern s32 D_8010D1FC;
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern s16 D_8008A756;
 extern u16 D_80084F9A;
 extern s32 D_800F37B4[];
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 extern s32 gPadPressed;
 extern u8 D_80092078[];
 extern s16 D_800972FC;
@@ -56,7 +56,7 @@ extern s32 D_8008A778;
 extern Unk24 D_80092290[];
 extern u8 D_8008A7D8[][20];
 
-/* US 0x800B88F8. The first argument of func_800BC434 goes through a local:
+/* US 0x800B88F8. The first argument of Dlg_DrawText goes through a local:
    then the -1 stack argument is stored from $a3, as in retail. */
 void ForestFarewell_Run(void) {
     s32 i;
@@ -83,11 +83,11 @@ void ForestFarewell_Run(void) {
         D_8009386C = 0;
         D_8010D1FC = 0;
         D_8008A77A = 0;
-        D_80084350.unkC4A |= 1;
+        gSave.unkC4A |= 1;
     }
     switch (D_8010D1F8[1]) {
     case 0:
-        func_80014A68(0x10000, 0x20, 0x50000000, 0);
+        Fade_Start(0x10000, 0x20, 0x50000000, 0);
         D_8010D1F8[1]++;
     case 1:
         if (D_8008A756 == 0) {
@@ -101,19 +101,19 @@ void ForestFarewell_Run(void) {
         } else {
             D_8010D234 = 1;
         }
-        D_80084350.unkC4A |= 0x10;
+        gSave.unkC4A |= 0x10;
         D_8010D1F8[1]++;
     case 3:
         arg = D_800F37B4[D_8010D234];
-        func_800BC434(arg, 8, 0xB0, -1, -1);
+        Dlg_DrawText(arg, 8, 0xB0, -1, -1);
         func_800BFAE4(4);
-        if (D_8010D140 != 0 && (gPadPressed & SM_PAD_CLOSE)) {
+        if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             D_8010D1F8[1]++;
         }
         func_80035440(D_80092078, D_8005AC58[D_800972FC], 4);
         break;
     case 4:
-        func_80014A68(0x10001, 0x20, 0x50000000, 0);
+        Fade_Start(0x10001, 0x20, 0x50000000, 0);
         func_8001A840(1, 0, 0x10E, 0x1E);
         D_8010D1F8[1]++;
     case 5:
@@ -121,7 +121,7 @@ void ForestFarewell_Run(void) {
             D_8010D1F8[1]++;
         }
         arg = D_800F37B4[D_8010D234];
-        func_800BC434(arg, 8, 0xB0, -1, -1);
+        Dlg_DrawText(arg, 8, 0xB0, -1, -1);
         func_800BFAE4(4);
         break;
     default:

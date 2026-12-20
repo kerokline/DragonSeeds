@@ -2,7 +2,7 @@
 
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
@@ -28,10 +28,10 @@ extern u8 D_800FEAA8[];
 extern void *D_80100358[];
 extern u8 gDlgLineDone;
 extern u8 D_8010D35C;
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern s16 D_80092270;
 extern s32 D_8010D144;
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 extern s32 gPadPressed;
 extern s32 D_8008A778;
 
@@ -55,8 +55,8 @@ void JunkShop_Leave(void) {
         } else {
             D_8010D35C = 1;
         }
-        if (D_80084350.unk238 & 1) {
-            D_80084350.unk238 &= 0xFE;
+        if (gSave.unk238 & 1) {
+            gSave.unk238 &= 0xFE;
         }
     }
 check:
@@ -76,11 +76,11 @@ check:
 #endif
                     Dlg_DrawNextIcon();
                 }
-                if (D_8010D140 != 0 && (gPadPressed & SM_PAD_CLOSE)) {
-                    func_80014A68(0x10001, 0x20, 0x50000000, 0);
+                if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
+                    Fade_Start(0x10001, 0x20, 0x50000000, 0);
                     func_8001A840(1, 0, 0x10E, 0x1E);
                 }
-            } else if (D_8010D140 != 0) {
+            } else if (gDlgTextDone != 0) {
                 Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);
                 D_8008A778 = 0x10001;
             }
@@ -90,7 +90,7 @@ check:
                 break;
             }
             if (D_8008A750[0] == 0) {
-                func_80014A68(0x10001, 0x20, 0x50000000, 0);
+                Fade_Start(0x10001, 0x20, 0x50000000, 0);
                 func_8001A840(1, 0, 0x10E, 0x1E);
             } else {
                 Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);

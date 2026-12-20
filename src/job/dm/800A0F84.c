@@ -29,16 +29,16 @@ typedef struct {
 } S20;
 
 extern s16 D_8008A952;
-extern s32 D_8008A950;
+extern s32 gDmModeState;
 extern s32 D_800C25A0[];
 extern s32 D_800C25A4;
 extern s32 D_800C26F0;
 extern s32 D_800C2710;
 extern s32 D_800C2714;
 extern s32 D_800C2548;
-extern D_8008D770_t D_8008D770[];
-extern D_8008D800_t D_8008D800;
-extern Entry28 D_80093250[];
+extern D_8008D770_t gCardPort[];
+extern D_8008D800_t gCardRequest;
+extern Entry28 gCardDir[];
 extern char D_8009D958[];
 extern char D_8009D964[];
 extern char D_8009D974[];
@@ -46,7 +46,7 @@ extern char D_8009D97C[];
 extern s32 gPadPressed;
 extern s16 D_8008A756;
 extern u8 D_800884C0;
-extern s32 D_8008A780;
+extern s32 gMode;
 extern s32 D_800AFCA4;
 extern u8 D_800AFDD0[];
 extern Sprite D_80092248[];
@@ -75,7 +75,7 @@ void func_80018218(D_8008D800_t arg0);
 s32 func_8001A654(s32 count, Entry28 *p);
 void func_8004A140(char *, ...);
 s32 func_80049FE0(void *, char *, s32);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32);
 void func_8009F30C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001AE4C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -98,8 +98,8 @@ void func_800A0F84(void) {
         for (i = 3; i >= 0; i--) {
             D_800C25A0[i] = 0;
         }
-        D_8008D770[0].unk1C = 8;
-        D_8008D770[1].unk1C = 8;
+        gCardPort[0].unk1C = 8;
+        gCardPort[1].unk1C = 8;
         D_8008A952 = 0;
     }
     D_800C2548++;
@@ -111,34 +111,34 @@ void func_800A0F84(void) {
         D_800C25A0[1]++;
     case 1:
         if (func_8001A624() == -1) {
-            D_8008D770[0].unk20 = 0;
-            D_8008D800.unk0[0] = 0;
+            gCardPort[0].unk20 = 0;
+            gCardRequest.unk0[0] = 0;
             D_800C25A0[1]++;
         }
         break;
     case 2:
-        func_80018218(D_8008D800);
-        if (D_8008D770[0].unk20 != 0) {
+        func_80018218(gCardRequest);
+        if (gCardPort[0].unk20 != 0) {
             D_800C25A0[1]++;
         }
         break;
     case 3:
-        func_80018218(D_8008D800);
-        if (D_8008D770[0].unk0 != 3 && D_8008D770[0].unk28 == 0) {
-            if (D_8008D770[0].unk0 == 1 && D_8008D770[0].unk18 == 0) {
-                D_800C2710 = D_8008D770[0].unk0;
+        func_80018218(gCardRequest);
+        if (gCardPort[0].unk0 != 3 && gCardPort[0].unk28 == 0) {
+            if (gCardPort[0].unk0 == 1 && gCardPort[0].unk18 == 0) {
+                D_800C2710 = gCardPort[0].unk0;
                 D_800C25A0[1]++;
-            } else if (D_8008D770[0].unk0 == 2) {
+            } else if (gCardPort[0].unk0 == 2) {
                 D_800C2710 = 1;
                 D_800C25A0[1]++;
-            } else if (D_8008D770[0].unk4 != 4) {
-                k = func_8001A654(D_8008D770[0].unk18, D_80093250);
+            } else if (gCardPort[0].unk4 != 4) {
+                k = func_8001A654(gCardPort[0].unk18, gCardDir);
                 func_8004A140(D_8009D958, k);
                 if (k >= 15) {
                     j = 0;
                     D_800C2710 = 1;
-                    for (i = 0; i < D_8008D770[0].unk18; i++) {
-                        if (func_80049FE0(&D_80093250[i], D_8009D964, 12) == 0) {
+                    for (i = 0; i < gCardPort[0].unk18; i++) {
+                        if (func_80049FE0(&gCardDir[i], D_8009D964, 12) == 0) {
                             j++;
                         }
                     }
@@ -170,10 +170,10 @@ void func_800A0F84(void) {
     case 4:
         if (D_800C2710 == 0) {
             D_800884C0 = 1;
-            D_8008A780 = D_800AFCA4;
+            gMode = D_800AFCA4;
             break;
         }
-        func_80014A68(0x10000, 0x20, 0x60000000, 0);
+        Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800C25A0[1]++;
         goto wait;
     case 6:
@@ -190,7 +190,7 @@ void func_800A0F84(void) {
         }
         break;
     case 8:
-        func_80014A68(0x10001, 0x20, 0x60000000, 0);
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
         D_800C25A0[1]++;
     case 5:
     case 9:
@@ -202,9 +202,9 @@ void func_800A0F84(void) {
     default:
         if (D_800C2714 == 0) {
             D_800884C0 = 1;
-            D_8008A780 = D_800AFCA4;
+            gMode = D_800AFCA4;
         } else {
-            D_8008A950 = 0x10007;
+            gDmModeState = 0x10007;
         }
         break;
     }

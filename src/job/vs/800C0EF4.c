@@ -53,7 +53,7 @@ extern s32 D_800C9188[];
 extern s32 D_800EF0E8;
 extern GsCOORDINATE2 D_80091DF8[];
 extern Struct_8008C8A0 D_8008C8A0[];
-extern Struct_8008A790 D_8008A790;
+extern Struct_8008A790 gCamView;
 
 /* US 0x800C0EF4. One local, m, holds the state and then the random index.
    With a new local for the index, its register is v0, not v1. */
@@ -79,19 +79,19 @@ void func_800C0EF4(void) {
         D_800EDBE0.unk2 = (D_800EDBE0.unk2 + D_800C9188[D_800EF0E8 & 1]) & 0xFFF;
         D_800EDBE0.unk0 = 0xC0;
         s = D_800EF0E8 & 1;
-        D_8008A790.unkC = D_80091DF8[D_800EF0E8 - 8].t[0];
-        D_8008A790.unk10 = -D_8008C8A0[s].unk2;
+        gCamView.unkC = D_80091DF8[D_800EF0E8 - 8].t[0];
+        gCamView.unk10 = -D_8008C8A0[s].unk2;
         if (s != 0) {
-            D_8008A790.unk14 = D_80091DF8[1].t[2] - D_80091DF8[5].t[2];
+            gCamView.unk14 = D_80091DF8[1].t[2] - D_80091DF8[5].t[2];
         } else {
-            D_8008A790.unk14 = D_80091DF8[0].t[2] + D_80091DF8[4].t[2];
+            gCamView.unk14 = D_80091DF8[0].t[2] + D_80091DF8[4].t[2];
         }
         break;
     case 5:
-        D_8008A790.unkC = D_80091DF8[D_800EF0E8 & 1].t[0];
-        D_8008A790.unk10 = -D_800EDBB8[D_800EF0E8 & 1].unk10;
+        gCamView.unkC = D_80091DF8[D_800EF0E8 & 1].t[0];
+        gCamView.unk10 = -D_800EDBB8[D_800EF0E8 & 1].unk10;
         D_800EDB40 = 6;
-        D_8008A790.unk14 = D_80091DF8[D_800EF0E8 & 1].t[2];
+        gCamView.unk14 = D_80091DF8[D_800EF0E8 & 1].t[2];
         /* fallthrough */
     case 6:
         D_800EDBE0.unk2 = (D_800EDBE0.unk2 + D_800C9188[D_800EF0E8 & 1]) & 0xFFF;

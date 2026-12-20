@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* JP (JP disc) has another layout of D_80084350: 0xD80 bytes for each
+/* JP (JP disc) has another layout of gSave: 0xD80 bytes for each
    element, and entries of 0x72 bytes from offset 0x36E (the entry count
    is a guess). The member keeps its US name. */
 #ifdef VERSION_JP
@@ -49,8 +49,8 @@ extern s32 D_800EDC00;
 extern s32 D_800C8D54[];
 extern s32 D_800EF890[];
 extern s32 D_800C91B0[][2];
-extern Struct_80084340 D_80084340;
-extern Struct_80084350 D_80084350[];
+extern Struct_80084340 gBattleSetup;
+extern Struct_80084350 gSave[];
 extern s32 D_800C7968[];
 extern s32 D_800EDB1C;
 extern s32 D_800EDB18;
@@ -73,7 +73,7 @@ void func_800C32E8(void) {
             D_800EF890[D_800EDBFC] = D_800C91B0[3][D_800EDBFC];
             D_800EC0C8.unkC[D_800EDBFC] = 3;
         } else {
-            lv = D_80084350[D_800EDBFC].unk38E[D_80084340.unk8[D_800EDBFC]].unk1 >> 1;
+            lv = gSave[D_800EDBFC].unk38E[gBattleSetup.unk8[D_800EDBFC]].unk1 >> 1;
             if (lv < 13) {
                 D_800EF890[D_800EDBFC] = D_800C91B0[0][D_800EDBFC];
             } else if (lv < 26) {
@@ -92,7 +92,7 @@ void func_800C32E8(void) {
             D_800EC0C8.unk0[i][0] = 0;
             D_800EC0C8.unk0[i][1] = 0;
         }
-        lv = D_80084350[D_800EDBFC].unk38E[D_80084340.unk8[D_800EDBFC]].unk1 >> 1;
+        lv = gSave[D_800EDBFC].unk38E[gBattleSetup.unk8[D_800EDBFC]].unk1 >> 1;
         if (lv < 13) {
             D_800EF890[D_800EDBFC] = D_800C91B0[4][D_800EDBFC];
         } else if (lv < 26) {

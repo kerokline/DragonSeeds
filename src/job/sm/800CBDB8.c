@@ -22,10 +22,10 @@ extern u8 D_8010D388[];
 extern void *D_801014E8[];
 extern void *gDlgText;
 extern Unk24 D_80092170[];
-extern s32 D_8010D128[];
+extern s32 gDlgTextState[];
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 
 /* US 0x800CBDB8 */
 void Reception_Greet(void) {
@@ -57,19 +57,19 @@ void Reception_Greet(void) {
     }
     if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 &&
         D_80092170[6].unk14 == 0x80) {
-        if (D_8010D128[6] != 0) {
+        if (gDlgTextState[6] != 0) {
             if (!(D_80084F94 >> 15)) {
                 ok = Menu_DrawChoices(D_80100BD8, 0, 2);
             } else {
                 Dlg_DrawNextIcon();
             }
-        } else if (D_8010D128[7] != 0) {
+        } else if (gDlgTextState[7] != 0) {
             Dlg_DrawNextIcon();
         }
     }
 #ifdef VERSION_JP
     if (gPadPressed & SM_PAD_OK) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             if (D_8010D388[2] == 0) {
                 if (ok) {
                     gReceptionStep = D_80100BD8 + 0x80000001;
@@ -83,7 +83,7 @@ void Reception_Greet(void) {
             }
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             if (D_8010D388[2] == 0) {
                 if (ok) {
                     Snd_PlaySe(4);
@@ -97,26 +97,26 @@ void Reception_Greet(void) {
         }
 #else
     if (gPadPressed & 0x40) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0 && D_8010D388[2] == 0 && ok) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0 && D_8010D388[2] == 0 && ok) {
             gReceptionStep = D_80100BD8 + 0x80000001;
             Snd_PlaySe(1);
             D_80100BD8 = 0;
             func_800BF980();
         }
     } else if (gPadPressed & 0x10) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0 && D_8010D388[2] == 0 && ok) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0 && D_8010D388[2] == 0 && ok) {
             Snd_PlaySe(4);
             gReceptionStep = 0x80000002;
             func_800BF980();
         }
     } else if (gPadPressed & 0x80) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0 && D_8010D388[2] != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0 && D_8010D388[2] != 0) {
             Snd_PlaySe(3);
             gReceptionStep = 0x80000001;
         }
 #endif
     } else if (gPadRepeat & 0x5000) {
-        if (D_8010D388[2] == 0 && ok && D_8010D140 != 0) {
+        if (D_8010D388[2] == 0 && ok && gDlgTextDone != 0) {
             Snd_PlaySe(0);
             D_80100BD8 ^= 1;
         }

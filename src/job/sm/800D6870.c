@@ -4,13 +4,13 @@
 s32 Rng_Range(s32 arg0);
 void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
 
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern u8 D_8005AC58[][20];
 extern s16 D_800972FC;
 extern Unk24 D_800922B4;
 extern u8 D_8009FAB8[];
 extern void *gDlgText;
-extern s32 D_8010D128[];
+extern s32 gDlgTextState[];
 extern s32 D_8010DA90;
 extern s32 D_8010DA94;
 extern s32 D_8010DA98;
@@ -23,14 +23,14 @@ void func_800D6870(Unk24 a, Unk24 b) {
     u16 r;
 
 #ifndef VERSION_JP
-    if (D_8005ACA8 == 0)
+    if (gPadPaused == 0)
 #endif
     {
         D_8010DA90++;
     }
     r = Rng_Range(100);
 #ifndef VERSION_JP
-    if (D_8005ACA8 != 0 && r == 0) {
+    if (gPadPaused != 0 && r == 0) {
         r = 1;
     }
 #endif
@@ -41,16 +41,16 @@ void func_800D6870(Unk24 a, Unk24 b) {
         }
     }
 #ifdef VERSION_JP
-    if ((D_8010D128[6] != 0 || D_8010D128[7] != 0) && D_8010DA90 - D_8010DA98 >= 5) {
+    if ((gDlgTextState[6] != 0 || gDlgTextState[7] != 0) && D_8010DA90 - D_8010DA98 >= 5) {
         D_8010DA9E = 1;
-    } else if (D_8010D128[6] == 0 && D_8010D128[7] == 0 && gDlgText != D_8009FAB8) {
+    } else if (gDlgTextState[6] == 0 && gDlgTextState[7] == 0 && gDlgText != D_8009FAB8) {
         D_8010DA9E = 0;
     }
 #else
-    if (((D_8010D128[6] != 0 || D_8010D128[7] != 0) && D_8010DA90 - D_8010DA98 >= 5) ||
+    if (((gDlgTextState[6] != 0 || gDlgTextState[7] != 0) && D_8010DA90 - D_8010DA98 >= 5) ||
         gDlgText == D_8009FAB8) {
         D_8010DA9E = 1;
-    } else if (D_8010D128[6] == 0 && D_8010D128[7] == 0) {
+    } else if (gDlgTextState[6] == 0 && gDlgTextState[7] == 0) {
         D_8010DA9E = 0;
     }
 #endif
@@ -72,10 +72,10 @@ void func_800D6870(Unk24 a, Unk24 b) {
         func_80035E30(&b, D_8005AC58[D_800972FC], 1);
     }
 #ifndef VERSION_JP
-    if (D_8005ACA8 == 0)
+    if (gPadPaused == 0)
 #endif
     {
-        if (D_8010D128[6] == 0 && D_8010D128[7] == 0) {
+        if (gDlgTextState[6] == 0 && gDlgTextState[7] == 0) {
             if (D_8010DA90 - D_8010DA98 == 4) {
                 if (r < 0x46 - D_8010DA9C * 20) {
                     D_8010DA9C = next[D_8010DA9C * 2];

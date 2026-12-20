@@ -43,8 +43,8 @@ The JP codes (`0x0001`-`0x04FF`) are not decoded.
 ## What each overlay is
 
 Status: **inferred** from the subject of each overlay's text tables. The
-loader's callers are not read yet, so the game mode that loads each file
-is not measured.
+mode that loads each file is now measured on US ([`modes.md`](modes.md)),
+and it agrees with this table.
 
 | File | Text tables | Subject of the text | So the overlay is probably |
 |---|---|---|---|
@@ -64,7 +64,7 @@ Each overlay has its own copy. The same data is at these addresses:
 |---|---|---|---|---|---|---|
 | Attribute names, then weapon and reflector names | 2159 | `0x800A1B00` | `0x800A954C` | `0x800DDBA8`, `0x800F6DF4`, `0x800FB54C` | `0x800A6214` | `0x800A86FC` |
 | Species names, each with an A form and a B form | 354 | `0x800A3458` | | `0x800DF9F8` | `0x800A7B6C` | `0x800AA054` |
-| Names of the ranked opponent dragons | 4635 | `0x800A37A8` | `0x800AB424` | `0x800DFD50` | | |
+| Names of the 464 dragons of the fixed list: the wild dragons of the forest in SM ([`forest.md`](forest.md)) and the team roster in CM ([`two-player.md`](two-player.md)). The DM copy is not read | 4635 | `0x800A37A8` | `0x800AB424` | `0x800DFD50` | | |
 | Month names | 107 | | `0x800B0A14` | `0x800E4CD8` | `0x800A807C` | `0x800AA58C` |
 
 SM has three copies of the gear names. This fits three source files that

@@ -13,17 +13,17 @@ typedef struct {
 } S20;
 
 extern s16 D_8008A952;
-extern s32 D_8008A950;
+extern s32 gDmModeState;
 extern s32 D_800C2708[];
 extern s32 D_800C25A0[];
 extern s32 D_800C25A4;
 extern u8 D_800884C0;
 extern s32 D_80092138[];
 extern s32 D_80092140;
-extern u8 D_80084350[];
+extern u8 gSave[];
 extern s32 D_80093858[];
 extern u8 D_80093854;
-extern s32 D_8008A948;
+extern s32 gPadCheckMode;
 extern s32 gPadPressed;
 extern s16 D_8008A756;
 extern s32 D_8008A774;
@@ -33,8 +33,8 @@ extern S20 D_8008A7B0[];
 extern S20 D_8008A7D8[];
 
 void func_8001AE4C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_8001AF98(void *, s32);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Mem_Clear(void *, s32);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A840(s32 mode, s16 id, s32 unused, s32 arg3);
 void func_8001A938(void);
 void Snd_PlaySe(s32);
@@ -45,7 +45,7 @@ void func_8001A8E4(s32);
 void func_80035610(Sprite *, S20 *, s32);
 
 /* JP (JP disc) draws the title in two parts, places some parts at other
-   points, waits 960 frames, not 900, and has a D_80084350 element of 0xD80
+   points, waits 960 frames, not 900, and has a gSave element of 0xD80
    bytes, not 0x1000. */
 #ifdef VERSION_JP
 #define FIGHTER_SIZE 0xD80
@@ -85,16 +85,16 @@ void func_8009E3A4(void) {
         D_80092138[0] = 0;
         D_80092138[1] = 1;
         D_80092138[2] = 1;
-        func_8001AF98(D_80084350, FIGHTER_SIZE);
-        func_8001AF98(D_80084350 + FIGHTER_SIZE, FIGHTER_SIZE);
-        func_80014A68(0x10000, 0x20, 0x60000000, 3);
+        Mem_Clear(gSave, FIGHTER_SIZE);
+        Mem_Clear(gSave + FIGHTER_SIZE, FIGHTER_SIZE);
+        Fade_Start(0x10000, 0x20, 0x60000000, 3);
         func_8001A840(1, 0, 0x10E, 0x1E);
         func_8001A938();
         D_80093858[0] = 0;
         D_80093858[1] = 0;
 #ifndef VERSION_JP
-        /* JP does not clear D_8008A948. */
-        D_8008A948 = 0;
+        /* JP does not clear gPadCheckMode. */
+        gPadCheckMode = 0;
 #endif
         D_8008A952 = 0;
     }
@@ -112,7 +112,7 @@ void func_8009E3A4(void) {
         }
         break;
     case 2:
-        func_80014A68(0x10001, 0x20, 0x60000000, 0);
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
         func_8001A6A8();
         D_800C25A0[1]++;
     case 3:
@@ -127,24 +127,24 @@ void func_8009E3A4(void) {
         }
         break;
     case 6:
-        func_80014A68(0x10001, 0x20, 0x60000000, 0);
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
         D_800C25A0[1]++;
     case 7:
         if (D_8008A756 == 0) {
             D_80093854 = (D_80093854 + 1) & 1;
             if (D_80093854 == 0) {
                 D_800884C0 = 1;
-                D_8008A950 = 0x10002;
+                gDmModeState = 0x10002;
                 func_8001A9A0();
                 func_8001A8E4(0);
             } else {
                 D_800884C0 = 1;
-                D_8008A950 = 0x10003;
+                gDmModeState = 0x10003;
             }
         }
         break;
     default:
-        D_8008A950 = 0x10007;
+        gDmModeState = 0x10007;
         break;
     }
     func_8001AE4C(6, 0, 0x340, 0, 0x50000000, 0x74, TITLE_Y0, 0x58, 0x18, 0, 0x80, 0x3A0, TITLE_V0);

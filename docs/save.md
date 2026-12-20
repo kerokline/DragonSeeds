@@ -1,0 +1,213 @@
+# Saving: the save file and its checksum
+
+Status: **measured** 2026-12-20 on the US disc, from the disassembly of
+`Save_Run` (`JOB/SM.X`, scene 8, US `0x800A82FC`-`0x800AACAF`,
+`asm/us/job/sm/sm_text_ABE4.s`) and the matched C of the TM trade load
+(`src/job/tm/8009E1E8.c`). Lines marked **inferred** or **guess** are not
+measured. All addresses are US. The state-by-state flow is traced only in
+part (see "Not done").
+
+## Summary
+
+- The save block `gSave` (`0x1000` bytes on US) is the memory card
+  file itself. `Save_Run` fills its first `0x200` bytes with the card
+  header and the icon, puts a checksum in the last byte, and writes all
+  `0x1000` bytes from file offset 0.
+- The checksum is the 8-bit sum of bytes `0x000` to `0xFFE`. It is in byte
+  `0xFFF`. The TM and VM load code tests the same sum.
+- A new file name is `BASLUS-00734` and five more characters. Four come
+  from two bytes of a session record. The last is the first free one of
+  `0` to `E`.
+
+## The save block as a file
+
+`0x800A8F4C`-`0x800A90D8` write the first `0x200` bytes:
+
+| Offset | Size | Value | Source |
+|---|---|---|---|
+| `0x000` | 4 | the bytes `0x53`, `0x43`, `0x13`, `0x01` | constants |
+| `0x004` | 27 | a Shift-JIS title prefix (the bytes are `0x82xx` pairs) | `0x8009D9F8` |
+| after the prefix | | a title string, added with `func_80049DB0` (**inferred**: `strcat`) | `D_8008A858` |
+| `0x044` | `0x1C` | zero (`func_80049C60`, **inferred**: `bzero`) | |
+| `0x060` | `0x20` | 32 bytes | `0x800DD97C` |
+| `0x080` | `0x80` | 128 bytes | `0x800DD9A8` (`0x800DD97C + 0x2C`) |
+| `0x100` | `0x80` | 128 bytes | `0x800DDA68` |
+| `0x180` | `0x80` | 128 bytes | `0x800DDB28` |
+| `0x200`-`0xFFE` | | the game data | |
+| `0xFFF` | 1 | the checksum | |
+
+**inferred** from the standard PS1 memory card file format, which this
+project has not measured: `0x53 0x43` is the "SC" magic, `0x13` says that
+the icon has 3 frames, and `0x01` is the size in blocks. Then `0x060` is
+the icon palette (16 colours of 2 bytes) and `0x080`, `0x100` and `0x180`
+are the three icon frames (16 by 16 pixels, 4 bits each). The sizes agree
+with this.
+
+TM reads the title back from the save block for its debug print
+(`src/job/tm/8009E1E8.c`, `D_8008A858` and `TM_TITLE_OFF`).
+
+The setup of `Save_Run` (`0x800A84C0`-`0x800A8508`) also copies 8 bytes
+from `0x80088690` to save offset `0xFE7` and 4 bytes from `0x8008A718` to
+offset `0xFE3`. The meaning of these 12 bytes is not known.
+
+## The checksum
+
+The code at `0x800A9418`-`0x800A9470` (and the same code at
+`0x800A96BC`):
+
+1. `D_8010D0F8` (one byte) = 0.
+2. For each byte from offset 0 to `size - 2`, add it to `D_8010D0F8`. The
+   size is the request size at `D_8008D828` (`gCardRequest + 0x28`), which is
+   `0x1000`.
+3. Store the sum at offset `size - 1`.
+4. A debug print shows the sum two times (`"SUM:%d:%d\n"`, `0x8009DA3C`).
+
+The sum is computed after the header is written, so it covers the header
+too. The TM load (`src/job/tm/8009E1E8.c`, case 24) makes the same sum over
+the first `size - 1` bytes and compares it with the last byte. JP uses a
+block of `0xD80` bytes (the comment in that file), so the JP checksum is
+at `0xD7F`. **inferred**: not read on the JP disc.
+
+## The card request
+
+`Save_Run` does not call the SDK card functions. It fills the request
+struct `gCardRequest` and calls the exe card code `func_80018218` each frame,
+as TM does:
+
+| Field | Offset | Value for a save |
+|---|---|---|
+| port | `0x00` | `D_8010D170` |
+| file name | `0x04` | 28 bytes |
+| buffer | `0x20` | `0x80084350` |
+| file offset | `0x24` | 0 |
+| size | `0x28` | `0x1000` |
+
+Then it sets the command in `gCardPort[port].unk1C` (the port record is
+`0x48` bytes). TM uses command 3 to read. `Save_Run` uses:
+
+| Case | Name | Command | `unk24` | Debug print |
+|---|---|---|---|---|
+| The session record `0x80086360 + 0x40` is 0 | the name at `0x80086360 + 0x4C` | 2 | 0 | |
+| `D_8010D1F0` is 0 | the name at `0x80086360 + 0x4C` | 1 | 8 | `"NEW CONT\n"` |
+| other | a new name (below) | 1 | 8 | `"NEW NEW\n"` |
+
+**inferred**: command 2 writes an existing file, and command 1 makes a new
+file and writes it. The save messages (`0x800E4F44`-`0x800E5B64`) have
+lines for both: overwrite the data, or save new data, and a line for a
+missing load file. `0x80086360 + 0x4C` is the name of the file that was
+loaded (TM reads it as `D_800863AC`, 0x68 bytes for each port).
+
+## The new file name
+
+`0x800A91DC`-`0x800A9408`:
+
+1. Copy `"BASLUS-00734"` (`0x8009D9E8`) to a stack buffer.
+2. Add four 1-character strings from `0x800E4884`, a table of 16 pointers
+   to `"0"`-`"F"`: the high and low half of the byte at session offset
+   `0x44`, then of the byte at offset `0x48`. So the name has the two bytes
+   in hexadecimal.
+3. For `k` from 0 to 14, add the character `k` (`"0"` to `"E"`). Compare the
+   17 characters with the name of each file in the card directory
+   (`gCardDir`, `func_80049FE0` with 17, **inferred**: `strncmp`). Use the
+   first name that no file has.
+
+The meaning of session offsets `0x44` and `0x48` is not known. The same
+session record is used by `func_8009FDD4` (`D_800863A0`).
+
+## The state machine
+
+The state word is `D_8010D180`. The jump table `jtbl_8009DA58` has 101
+entries. 30 of them are states: 0-13, 20, 21, 30-42 and 100. The others go
+to `0x800AA360`. A second word `D_8010D184` holds the result of a card
+step. `D_8010D170` is the port.
+
+Read so far:
+
+| State | Address | What it does |
+|---|---|---|
+| setup | `0x800A8334` | Clear `D_8010D230[0..14]`, set the sprites, copy the 12 bytes to `0xFE3`, set both `gCardPort[n].unk1C` to 8, copy `D_800863A0` to `D_8010D1F0` |
+| 0 | `0x800A856C` | Put `D_8010D1F0` back in `D_800863A0`, clear the request port |
+| 5, 7, 9, 11, 13, 21, 35, 37, 39, 41 | | Call `func_80018218` and wait for the card |
+| 7 | `0x800A8794` | Compare the names in the directory with the loaded file name (`D_800863AC`) and with `"BASLUS-00734"`. It has nine stores to the state word, and five of them store 0 |
+| 10 | `0x800A8F4C` | Build the header, select the name and command, compute the checksum, and start the write |
+| 12 | `0x800A964C` | The same write with the name `D_800863AC` and the same checksum code. **inferred**: the retry or overwrite path |
+| 30-34 | `0x800A9AA4`-`0x800A9C10` | List the files of this game (`D_800920A0`) by name, for the "select a file to overwrite" choice. **inferred** from the message table |
+| 100 | `0x800AA32C` | Leave |
+
+## What this means for a player
+
+- One save is one card block.
+- The game data starts at file offset `0x200`. Any tool that edits a save
+  must also fix the byte at `0xFFF`: the sum of all other bytes, modulo
+  256.
+- A new save gets a new file. The game does not reuse a name that the card
+  already has.
+
+## The save block layout
+
+This table collects what other docs and this trace have measured about the
+`0x1000`-byte block at `0x80084350`. Offsets are US.
+
+| Offset | Size | Meaning | Source |
+|---|---|---|---|
+| `0x000`-`0x1FF` | `0x200` | card header and icon | this doc |
+| `0x224` | 4 | money | [`breeding.md`](breeding.md) |
+| `0x228`, `0x22C`, `0x230`, `0x234` | | year, month, day, hour | [`breeding.md`](breeding.md) |
+| `0x239` | 100 | weapon counts | [`names.md`](names.md), scene 3 |
+| `0x29D` | 78 | reflector counts | [`names.md`](names.md), scene 4 |
+| `0x320` | 18 × `0x82` | dragon records: slot 0 current, 1-16 the Biobank cells, 17 the Nursery | [`biobank.md`](biobank.md), [`breeding.md`](breeding.md) |
+| `0xC4A` | 2 | flags: bit 0 the forest was visited, bit 4 the forest farewell was seen | [`forest.md`](forest.md), `src/job/sm/800B88F8.c` |
+| `0xC4E` | 2 | flags: bits 0, 2, 4, 5 and 6 set by `Tournament_Run`, bit 3 opens the forest catch | [`forest.md`](forest.md) |
+| `0xC54` | | the list of 16 champions | [`names.md`](names.md), scene 5 |
+| `0xFD4` | 15 | trophy flags | [`names.md`](names.md), scene 5 |
+| `0xFE3`-`0xFEE` | 12 | copied in by `Save_Run` | this doc |
+| `0xFFF` | 1 | checksum | this doc |
+
+## Not done
+
+- The per-state flow of `Save_Run`: which message each state shows, the
+  yes/no choices, the format path and the error paths. The message tables
+  are `0x800E4F44`-`0x800E5B64` ([`text.md`](text.md)).
+- The meaning of card commands 1 and 2 in `func_80018218`. Read its jump
+  table `jtbl_80010174`.
+- Session offsets `0x40`, `0x44` and `0x48` of `0x80086360`, and the 12
+  bytes at `0xFE3`.
+- The DM load path, and whether it tests the checksum.
+- The JP header and title.
+
+## For a matching try
+
+| Item | Value |
+|---|---|
+| Size | `0x29B4` bytes, 2669 instructions (`nonmatching Save_Run, 0x29B4`) |
+| Frame | `0xA0` bytes. Saves `$ra`, `$fp`, `$s7`-`$s0` at `0x9C` down to `0x78`. A 0x20-byte name buffer at `0x38` and a second at `0x58` |
+| Jump table | `jtbl_8009DA58`, 101 entries, `sm_rodata_2D0.rodata.s` |
+| Strings | `0x8009D9E8` `"BASLUS-00734"`, `0x8009D9F8` the title prefix (7 words), `0x8009DA1C`, `0x8009DA28`, `0x8009DA2C`, `0x8009DA30`, `0x8009DA3C`, `0x8009DA48` (debug formats) |
+
+Callees: `func_80018218` (10), `func_8004A140` (11, the debug print),
+`func_80049ED0` (8, **inferred** `strcpy`), `func_80049FE0` (5,
+**inferred** `strncmp`), `func_80049DB0` (5, **inferred** `strcat`),
+`func_80049F60` (**inferred** `strncat`), `func_80049C60` (**inferred**
+`bzero`), `func_8001A624`, `func_8001A654`, `func_8001AE4C`,
+`Menu_ResetChoiceBox`, `func_8001AF50`, `Menu_DrawChoiceBox`, `func_80035610`,
+`func_80035360`, `Text_DrawGlyph`, `Text_SetGlyphStyle`, `Snd_PlaySe`,
+`func_800BF980`, `func_800AACB0`, `func_80019540`.
+
+Globals, with proposed C types: `D_8010D180` and `D_8010D184` (`s32`),
+`D_8010D170` (`s32`, port), `D_8010D100` (`s32[4]`), `D_8010D0F8` (`u8`,
+the sum), `gCardRequest` (the request struct `D_8008D800_t` of
+`src/job/tm/8009E1E8.c`), `gCardPort` (`D_8008D770_t[2]` of the same file),
+`gCardDir` (`Entry28[2][15]`), `D_800920A0` (a list of file indexes for
+each port), `gSave` (the save block).
+
+Siblings to start from: the TM load `src/job/tm/8009E1E8.c` has the same
+request struct, the same command idiom and the same checksum loop. Its
+comment explains why one `sum` variable serves both blocks. The VM twin is
+`src/job/vm/8009E290.c`.
+
+Odd things:
+
+- The checksum is kept in a global byte (`D_8010D0F8`), not in a register.
+  The loop loads and stores it on each byte. The C must add to the global.
+- The header copies use `lwl`/`lwr` for the 4- and 8-byte copies to
+  `0xFE3` and `0xFE7`: struct copies to unaligned offsets.

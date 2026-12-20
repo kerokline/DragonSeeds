@@ -19,22 +19,22 @@ typedef struct {
 void func_800372F0(s32 arg0);
 void func_80037F40(Struct_8008A790 *arg0);
 
-extern Struct_8008A790 D_8008A790;
+extern Struct_8008A790 gCamView;
 extern s32 D_800EDB40;
 extern Struct_800EDB80 D_800EDB80;
 
 /* US 0x800C4610 */
 void func_800C4610(void) {
     func_800372F0(500);
-    D_8008A790.unk0 = 0;
-    D_8008A790.unk4 = -2000;
-    D_8008A790.unk8 = 0;
-    D_8008A790.unkC = 0;
-    D_8008A790.unk10 = -430;
-    D_8008A790.unk14 = 0;
-    D_8008A790.unk18 = 0;
-    D_8008A790.unk1C = 0;
-    func_80037F40(&D_8008A790);
+    gCamView.unk0 = 0;
+    gCamView.unk4 = -2000;
+    gCamView.unk8 = 0;
+    gCamView.unkC = 0;
+    gCamView.unk10 = -430;
+    gCamView.unk14 = 0;
+    gCamView.unk18 = 0;
+    gCamView.unk1C = 0;
+    func_80037F40(&gCamView);
     D_800EDB40 = 0;
     D_800EDB80.unk0 = 0;
     D_800EDB80.unk4 = 0x80;

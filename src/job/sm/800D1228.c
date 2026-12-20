@@ -3,7 +3,7 @@
 /* Functions in the US exe that are not named yet. */
 void func_800139F8(void);
 s32 Rng_Range(s32 arg0);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
 void func_8001B034(void);
 void func_8001B06C(s32 arg0, s32 arg1, s32 arg2);
@@ -46,7 +46,7 @@ typedef struct {
 
 extern s32 gNurseryStep;
 extern s16 D_8008A750[];
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern s16 D_8010D3DC;
 extern void *gDlgText;
 extern u8 D_801085D8[];
@@ -62,9 +62,9 @@ extern u8 gDlgLineDone;
 extern u8 D_80100BD0;
 extern s16 D_80100BDC;
 extern Unk24 D_80092170[];
-extern s32 D_8010D128[];
+extern s32 gDlgTextState[];
 extern s32 gPadPressed;
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 
 /* US 0x800D1228 */
 void Nursery_Greet(void) {
@@ -74,17 +74,17 @@ void Nursery_Greet(void) {
         }
         gNurseryStep &= 0x7FFFFFFF;
         if (D_8008A750[0] != 0) {
-            func_80014A68(0x10000, 0x30, 0x60000000, 0);
+            Fade_Start(0x10000, 0x30, 0x60000000, 0);
         }
         D_8010D3DC = 0;
-        if (D_80084350.unk320 == 0) {
-            if (D_80084350.unkBC2 == 0) {
+        if (gSave.unk320 == 0) {
+            if (gSave.unkBC2 == 0) {
                 gDlgText = D_801085D8;
-            } else if (D_80084350.unkBE6 == 0) {
+            } else if (gSave.unkBE6 == 0) {
                 gDlgText = D_80108540;
             } else {
-                if (D_80084350.unkBE6 < 4) {
-                    switch ((D_80084350.unkC44 >> 11) & 1) {
+                if (gSave.unkBE6 < 4) {
+                    switch ((gSave.unkC44 >> 11) & 1) {
                     case 0:
                         gDlgText = D_80108670;
                         break;
@@ -98,14 +98,14 @@ void Nursery_Greet(void) {
                     D_8010D3DC = 1;
                 }
                 func_800139F8();
-                func_8001B06C(0, D_80084350.unkBC3,
-                              D_80100C2C[D_80084350.unkBEB][D_80084350.unkBEA]);
+                func_8001B06C(0, gSave.unkBC3,
+                              D_80100C2C[gSave.unkBEB][gSave.unkBEA]);
                 func_8001B034();
             }
         } else {
-            if (D_80084350.unkBC2 == 0) {
+            if (gSave.unkBC2 == 0) {
                 gDlgText = D_80108434;
-            } else if (D_80084350.unkBE6 == 0) {
+            } else if (gSave.unkBE6 == 0) {
                 gDlgText = D_80108244;
             } else {
                 gDlgText = D_80108054;
@@ -127,11 +127,11 @@ void Nursery_Greet(void) {
     }
     if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 &&
         D_80092170[6].unk14 == 0x80) {
-        if (D_8010D128[6] != 0 || D_8010D128[7] != 0) {
+        if (gDlgTextState[6] != 0 || gDlgTextState[7] != 0) {
             Dlg_DrawNextIcon();
         }
     }
-    if ((gPadPressed & SM_PAD_CLOSE) && D_8010D140 != 0) {
+    if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0) {
         Snd_PlaySe(3);
         switch (D_8010D3DC) {
         case 0:

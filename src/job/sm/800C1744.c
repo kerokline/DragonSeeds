@@ -2,7 +2,7 @@
 
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
@@ -43,7 +43,7 @@ typedef struct {
 
 extern s32 gWeaponShopStep;
 extern s16 D_8008A750[];
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern void *gDlgText;
 extern u8 D_800FB42C[];
 extern void *D_800FB538[];
@@ -51,7 +51,7 @@ extern s16 D_8010D298;
 extern u8 gDlgLineDone;
 extern s16 D_80092270;
 extern s32 D_8010D144;
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 extern s32 gPadPressed;
 extern s32 D_8008A778;
 
@@ -62,19 +62,19 @@ void WeaponShop_Leave(void) {
             goto check;
         }
         gWeaponShopStep &= 0x7FFFFFFF;
-        if (D_80084350.unk320 != 0) {
-            if ((D_80084350.unk224 < 40 && D_80084350.unk38F == 100 &&
-                 D_80084350.unk395 == 78) ||
-                (D_80084350.unk224 < 10 && D_80084350.unk38F == 100) ||
-                (D_80084350.unk224 < 30 && D_80084350.unk395 == 78)) {
+        if (gSave.unk320 != 0) {
+            if ((gSave.unk224 < 40 && gSave.unk38F == 100 &&
+                 gSave.unk395 == 78) ||
+                (gSave.unk224 < 10 && gSave.unk38F == 100) ||
+                (gSave.unk224 < 30 && gSave.unk395 == 78)) {
                 gDlgText = D_800FB42C;
             } else {
-                D_8010D298 = Rng_Range((D_80084350.unkC48 >> 15) | 4);
+                D_8010D298 = Rng_Range((gSave.unkC48 >> 15) | 4);
                 gDlgText = D_800FB538[D_8010D298];
-                if (D_8010D298 == 4 && D_80084350.unk238 < 2) {
-                    D_80084350.unk238 |= 1;
+                if (D_8010D298 == 4 && gSave.unk238 < 2) {
+                    gSave.unk238 |= 1;
                 } else {
-                    D_80084350.unk238 &= 0xFE;
+                    gSave.unk238 &= 0xFE;
                 }
             }
         } else {
@@ -94,11 +94,11 @@ check:
 #endif
                 Dlg_DrawNextIcon();
             }
-            if ((gPadPressed & SM_PAD_CLOSE) && D_8010D140 != 0) {
-                func_80014A68(0x10001, 0x20, 0x50000000, 0);
+            if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0) {
+                Fade_Start(0x10001, 0x20, 0x50000000, 0);
                 func_8001A840(1, 0, 0x10E, 0x1E);
             }
-        } else if (D_8010D140 != 0) {
+        } else if (gDlgTextDone != 0) {
             Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);
             D_8008A778 = 0x10001;
         }

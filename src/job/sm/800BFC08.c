@@ -12,16 +12,16 @@ typedef struct {
     s32 unk14;
 } UnkD128;
 
-extern s32 D_8005ACA8;
+extern s32 gPadPaused;
 extern s32 D_8008A774;
-extern UnkD128 D_8010D128;
+extern UnkD128 gDlgTextState;
 extern UnkD128 D_8010D230;
 
-/* US steps the counters only when D_8005ACA8 is 0. JP always steps them. */
+/* US steps the counters only when gPadPaused is 0. JP always steps them. */
 #ifdef VERSION_JP
 #define STEP_ON 1
 #else
-#define STEP_ON (D_8005ACA8 == 0)
+#define STEP_ON (gPadPaused == 0)
 #endif
 
 /* US 0x800BFC08 */
@@ -29,7 +29,7 @@ void func_800BFC08(void) {
     s32 t;
 
     if (STEP_ON) {
-        if (D_8010D128.unk8 != D_8010D128.unkC && D_8010D128.unk14 == 0) {
+        if (gDlgTextState.unk8 != gDlgTextState.unkC && gDlgTextState.unk14 == 0) {
             t = D_8008A774 & 3;
             if (t == 0) {
                 D_8010D230.unk8++;

@@ -8,7 +8,7 @@ void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB,
                    s32 argC);
 void func_8001B3FC(void);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800BF980(void);
 
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s16 arg5,
@@ -37,7 +37,7 @@ extern u8 D_800F8750[][8];
 extern u8 D_800F8768[][8];
 extern u8 D_80100BD8;
 extern u8 D_800F874D;
-extern u8 D_800F874C;
+extern u8 gWeaponShopSale;
 extern s32 gWeaponShopStep;
 
 /* US 0x800C010C */
@@ -279,7 +279,7 @@ void WeaponShop_Init(void) {
     func_800BF980();
     D_80100BD8 = 0;
     D_800F874D = 0;
-    D_800F874C = 0;
+    gWeaponShopSale = 0;
     gWeaponShopStep = 0x80000001;
-    func_80014A68(0x10000, 0x20, 0x50000000, 0);
+    Fade_Start(0x10000, 0x20, 0x50000000, 0);
 }

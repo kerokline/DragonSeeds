@@ -21,9 +21,9 @@ typedef struct {
 } Unk8008D800;
 
 void func_80049ED0(void *arg0, s32 arg1);
-extern Unk48 D_8008D770[2];
-extern Unk8008D800 D_8008D800;
-extern u8 D_80084350[];
+extern Unk48 gCardPort[2];
+extern Unk8008D800 gCardRequest;
+extern u8 gSave[];
 
 /* US 0x80018170 */
 void func_80018170(void) {
@@ -31,18 +31,18 @@ void func_80018170(void) {
     s32 j;
 
     for (i = 0; i < 2; i++) {
-        D_8008D770[i].unk0 = 2;
-        D_8008D770[i].unk4 = 1;
-        D_8008D770[i].unk18 = 0;
-        D_8008D770[i].unk10 = 0;
+        gCardPort[i].unk0 = 2;
+        gCardPort[i].unk4 = 1;
+        gCardPort[i].unk18 = 0;
+        gCardPort[i].unk10 = 0;
         for (j = 0; j < 10; j++) {
-            D_8008D770[i].unk20[j] = 0;
+            gCardPort[i].unk20[j] = 0;
         }
-        D_8008D770[i].unk1C = 0;
+        gCardPort[i].unk1C = 0;
     }
-    D_8008D800.unk0 = 0;
-    func_80049ED0(D_8008D800.unk4, 0);
-    D_8008D800.unk20 = D_80084350;
-    D_8008D800.unk24 = 0;
-    D_8008D800.unk28 = 0;
+    gCardRequest.unk0 = 0;
+    func_80049ED0(gCardRequest.unk4, 0);
+    gCardRequest.unk20 = gSave;
+    gCardRequest.unk24 = 0;
+    gCardRequest.unk28 = 0;
 }

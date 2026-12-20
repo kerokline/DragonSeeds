@@ -1,7 +1,7 @@
 #include "common.h"
 
 /*
- * One record of D_80084350, 0x82 bytes, at 0x320 + idx * 0x82 + pl * 0x1000.
+ * One record of gSave, 0x82 bytes, at 0x320 + idx * 0x82 + pl * 0x1000.
  * JP: 0x72 bytes, at 0x310 + idx * 0x72 + pl * 0xD80. The JP name field
  * is 0x10 bytes shorter, so each field after unk2 is 0x10 lower.
  */
@@ -39,9 +39,9 @@ typedef struct {
 } Rec;
 
 #ifdef VERSION_JP
-#define RECI(pl, idx) ((Rec *)((u8 *)&D_80084350 + (idx) * 0x72 + (pl) * 0xD80))
+#define RECI(pl, idx) ((Rec *)((u8 *)&gSave + (idx) * 0x72 + (pl) * 0xD80))
 #else
-#define RECI(pl, idx) ((Rec *)((u8 *)&D_80084350 + (idx) * 0x82 + (pl) * 0x1000))
+#define RECI(pl, idx) ((Rec *)((u8 *)&gSave + (idx) * 0x82 + (pl) * 0x1000))
 #endif
 
 typedef struct {
@@ -115,19 +115,19 @@ s32 func_80045F50(s32 x, s32 y, s32 w, s32 h, s32 a, s32 b);
 void func_80045E70(s32 arg0);
 void func_800BF9E8(void);
 
-extern s16 D_80084340[];
+extern s16 gBattleSetup[];
 extern s16 D_80084342;
 
-/* JP reads the mode at the end as D_80084340[1], from the array base. */
+/* JP reads the mode at the end as gBattleSetup[1], from the array base. */
 #ifdef VERSION_JP
-#define VS_MODE D_80084340[1]
+#define VS_MODE gBattleSetup[1]
 #else
 #define VS_MODE D_80084342
 #endif
-extern u8 D_80084350[];
+extern u8 gSave[];
 extern u8 D_80088690[];
-extern s32 D_8008A790[];
-extern Struct_8008A998 D_8008A998;
+extern s32 gCamView[];
+extern Struct_8008A998 gBattleCtx;
 extern s32 D_8008D610[];
 extern Coord2 D_80091DF8[];
 extern SVec D_80092028[];
@@ -179,7 +179,7 @@ void func_800BEA9C(void) {
         break;
 #ifdef VERSION_JP
     case 1:
-        x = D_800C9018[D_8008A998.unk8][D_8008A998.unkC];
+        x = D_800C9018[gBattleCtx.unk8][gBattleCtx.unkC];
         goto set;
     case 2:
     case 3:
@@ -191,7 +191,7 @@ void func_800BEA9C(void) {
     case 1:
         /* REFACTOR(count): a local for the table base, local to this case, gives the base its own register. */
         u = D_800C9018;
-        t = &u[D_8008A998.unk8 * 5 + D_8008A998.unkC];
+        t = &u[gBattleCtx.unk8 * 5 + gBattleCtx.unkC];
         goto set;
     case 2:
     case 3:
@@ -230,7 +230,7 @@ void func_800BEA9C(void) {
     D_800EDB58 = 0;
     D_800EDBA0 = 0;
     D_800EDBF0 = 1;
-    D_800EE0C0[0] = D_800C908C[D_8008A998.unk8][D_8008A998.unkC];
+    D_800EE0C0[0] = D_800C908C[gBattleCtx.unk8][gBattleCtx.unkC];
     i = func_80049D70() & 0xFF;
     i = i * 5 >> 8;
     D_800EE0C0[1] = i;
@@ -243,7 +243,7 @@ void func_800BEA9C(void) {
     D_800EE0E8[3] = D_80088690[2];
     D_800EE0E8[4] = D_80088690[3];
     for (i = 0; i < 2; i++) {
-        q = &D_80084340[i];
+        q = &gBattleSetup[i];
         D_800EE5B8[i].unk0 = RECI(i, q[4])->unk2;
         D_800EE5B8[i].unkC = RECI(i, q[4])->unk3A;
         D_800EE5B8[i].unk1C = (s16)((s16)RECI(i, q[4])->unk62 / 5);
@@ -275,7 +275,7 @@ void func_800BEA9C(void) {
         D_800EEDF8[i].unk1C = 0;
     }
     D_800EC05E = 0;
-    if (D_8008A998.unk8 == 4 && D_8008A998.unkC == 3) {
+    if (gBattleCtx.unk8 == 4 && gBattleCtx.unkC == 3) {
         D_800EC05E = 1;
     }
     func_800BF9E8();
@@ -309,8 +309,8 @@ void func_800BEA9C(void) {
 #endif
     D_800EDBF8 = 0;
     D_800EDC00 = 0x02000003;
-    D_8008D610[8] = D_8008A790[3];
-    D_8008D610[9] = D_8008A790[5];
+    D_8008D610[8] = gCamView[3];
+    D_8008D610[9] = gCamView[5];
     if (VS_MODE == 3) {
         D_800EDC00 = 0x03000003;
         D_800EE0E8[0] = 0;

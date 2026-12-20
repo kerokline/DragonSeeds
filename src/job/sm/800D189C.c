@@ -60,7 +60,7 @@ typedef struct {
 
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800168F4(void *arg0, void *arg1);
 void func_800199AC(s32 arg0, s32 arg1, s32 arg2);
 void func_80019B74(s32 arg0, s32 arg1, s32 arg2);
@@ -123,7 +123,7 @@ typedef struct {
 
 extern Unk5AC58 D_8005AC58[];
 extern u8 D_8005AC80[][20];
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern s16 D_8008A750[];
 extern s32 gPadPressed;
 extern Unk91DF8 D_80091DF8;
@@ -142,7 +142,7 @@ extern u8 gDlgLineDone;
 extern u8 D_8010877C[];
 extern void *D_80109648[];
 extern u8 D_80109764[];
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 extern s32 D_8010D144;
 extern POLY_FT4 D_8010D3E8;
 extern u8 D_8010D410;
@@ -162,10 +162,10 @@ void Nursery_ShowDragon(void) {
 
     if (gNurseryStep < 0 && D_8008A750[3] == 0) {
         gNurseryStep &= 0x7FFFFFFF;
-        if (D_80084350.unkBE6 < 4) {
-            switch ((D_80084350.unkC44 >> 11) & 1) {
+        if (gSave.unkBE6 < 4) {
+            switch ((gSave.unkC44 >> 11) & 1) {
             case 0:
-                D_80084350.unkC44 |= 0x800;
+                gSave.unkC44 |= 0x800;
                 gDlgText = D_8010877C;
                 break;
             case 1:
@@ -174,8 +174,8 @@ void Nursery_ShowDragon(void) {
             }
         } else {
             gDlgText = D_80109764;
-            if (!((D_80084350.unkC44 >> 11) & 1)) {
-                D_80084350.unkC44 |= 0x800;
+            if (!((gSave.unkC44 >> 11) & 1)) {
+                gSave.unkC44 |= 0x800;
             }
         }
         gDlgLineDone = 0;
@@ -191,41 +191,41 @@ void Nursery_ShowDragon(void) {
         rec->unk18 = -0xF0;
         rec->unk1C = 0x1A0;
         rec->unk20 = 0x1500;
-        if (D_80084350.unk348 == 1) {
-            if (D_80084350.unk321 == 8) {
+        if (gSave.unk348 == 1) {
+            if (gSave.unk321 == 8) {
                 rec->unk1C = 0x300;
             }
-        } else if (D_80084350.unk348 == 2) {
-            if (D_80084350.unk321 == 3) {
+        } else if (gSave.unk348 == 2) {
+            if (gSave.unk321 == 3) {
                 rec->unk1C = 0x300;
             }
-        } else if (D_80084350.unk348 == 3) {
-            if (D_80084350.unk321 == 3) {
+        } else if (gSave.unk348 == 3) {
+            if (gSave.unk321 == 3) {
                 rec->unk1C = 0x300;
             }
-        } else if (D_80084350.unk348 == 4) {
-            if (D_80084350.unk349 == 0) {
-                if (D_80084350.unk321 == 3) {
+        } else if (gSave.unk348 == 4) {
+            if (gSave.unk349 == 0) {
+                if (gSave.unk321 == 3) {
                     rec->unk1C = 0x300;
                 }
-            } else if (D_80084350.unk349 == 1) {
-                if (D_80084350.unk321 == 1 || D_80084350.unk321 == 5 ||
-                    D_80084350.unk321 == 8) {
+            } else if (gSave.unk349 == 1) {
+                if (gSave.unk321 == 1 || gSave.unk321 == 5 ||
+                    gSave.unk321 == 8) {
                     D_80091E14 = 0x300;
                 }
-            } else if (D_80084350.unk349 == 2) {
-                if (D_80084350.unk321 == 8) {
+            } else if (gSave.unk349 == 2) {
+                if (gSave.unk321 == 8) {
                     rec->unk1C = 0x300;
                 }
             }
-        } else if (D_80084350.unk348 == 5) {
-            if (D_80084350.unk349 < 2) {
-                if (D_80084350.unk321 == 1 || D_80084350.unk321 == 5 ||
-                    D_80084350.unk321 == 8) {
+        } else if (gSave.unk348 == 5) {
+            if (gSave.unk349 < 2) {
+                if (gSave.unk321 == 1 || gSave.unk321 == 5 ||
+                    gSave.unk321 == 8) {
                     D_80091E14 = 0x300;
                 }
-            } else if (D_80084350.unk349 == 2) {
-                if (D_80084350.unk321 == 8) {
+            } else if (gSave.unk349 == 2) {
+                if (gSave.unk321 == 8) {
                     rec->unk1C = 0x300;
                 }
             }
@@ -271,8 +271,8 @@ void Nursery_ShowDragon(void) {
                     Dlg_DrawNextIcon();
                 }
                 func_800D6870(D_80092170[8], D_80092170[9]);
-                if ((gPadPressed & SM_PAD_CLOSE) && D_8010D140 != 0 && D_8010D410 == 0) {
-                    func_80014A68(0x10001, 0x30, 0x60000000, 0);
+                if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && D_8010D410 == 0) {
+                    Fade_Start(0x10001, 0x30, 0x60000000, 0);
                     D_8010D410 = 1;
                 }
             }

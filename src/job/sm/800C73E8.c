@@ -4,9 +4,9 @@
 void Snd_PlaySe(s32 arg0);
 void func_80035440(void *arg0, void *arg1, s32 arg2);
 
-void func_800BC434(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_800BF980(void);
-void func_800CAC94(void);
+void JunkShop_DrawItems(void);
 s32 Menu_DrawChoices(s32 arg0, s32 arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
 s16 func_800D7080(s32 arg0, s32 arg1);
@@ -22,14 +22,14 @@ extern s16 D_8010D35A;
 extern u8 D_80100BD8;
 extern s32 D_80100BD4;
 extern void *D_800FF374[];
-extern s32 D_8010D378[];
+extern s32 gJunkDayItems[];
 extern s16 D_80092270;
 extern void *gDlgText;
 extern Unk24 D_80092170[];
 extern u8 D_8010DAB8[];
 extern s16 D_800972FC;
 extern u8 D_8008A7D8[][20];
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 extern s32 D_8010D144;
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
@@ -60,7 +60,7 @@ void JunkShop_BuyItem(void) {
         D_8010D35A = 0;
         D_80100BD8 = 0;
         D_80100BD4 = 0;
-        gDlgText = D_800FF374[D_8010D378[D_8010D380]];
+        gDlgText = D_800FF374[gJunkDayItems[D_8010D380]];
         D_80092170[7].unk4 = 0;
     }
     if (D_80092170[7].unk4 < 0x100) {
@@ -75,24 +75,24 @@ void JunkShop_BuyItem(void) {
         } else {
             D_8010D35A = 1;
         }
-        func_800CAC94();
+        JunkShop_DrawItems();
     }
     if (D_8010D35A != 0) {
         func_80035440(D_8010DAB8, D_8008A7D8[D_800972FC], 0);
         if (gDlgLineDone != 0) {
-            func_800BC434(gDlgText, 8, 0xB0, -1, -1);
+            Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
         } else {
             gDlgLineDone = 1;
             func_800BF980();
         }
     }
 #ifdef VERSION_JP
-    if (D_8010D358 != 0 && D_8010D140 != 0) {
+    if (D_8010D358 != 0 && gDlgTextDone != 0) {
         ok = Menu_DrawChoices(D_80100BD8, 0, 2);
     }
     if (D_8010D358 == 0 && D_8010D35A != 0) {
 #else
-    if (D_8010D358 != 0 && D_8010D140 != 0) {
+    if (D_8010D358 != 0 && gDlgTextDone != 0) {
         ok = Menu_DrawChoices(D_80100BD8, 0, 2);
     } else if (D_8010D144 != 0 && D_80092270 == 0x100) {
         Dlg_DrawNextIcon();
@@ -102,16 +102,16 @@ void JunkShop_BuyItem(void) {
             return;
         }
 #endif
-        if ((gPadPressed & SM_PAD_OK) && D_8010D140 != 0) {
+        if ((gPadPressed & SM_PAD_OK) && gDlgTextDone != 0) {
             Snd_PlaySe(1);
-            if (D_8010D378[D_8010D380] == D_80084672 || D_8010D378[D_8010D380] >= 3) {
+            if (gJunkDayItems[D_8010D380] == D_80084672 || gJunkDayItems[D_8010D380] >= 3) {
                 gDlgText = D_800FF988;
             } else {
                 gDlgText = D_80100AB4;
             }
             gDlgLineDone = 0;
             D_8010D358 = 1;
-        } else if ((gPadPressed & SM_PAD_BACK) && D_8010D140 != 0) {
+        } else if ((gPadPressed & SM_PAD_BACK) && gDlgTextDone != 0) {
             Snd_PlaySe(4);
             gJunkShopStep = 0x80000002;
             D_8010DAF4 = 0;
@@ -128,12 +128,12 @@ void JunkShop_BuyItem(void) {
                 break;
             }
             gDlgLineDone = 0;
-            gDlgText = D_800FF374[D_8010D378[D_8010D380]];
+            gDlgText = D_800FF374[gJunkDayItems[D_8010D380]];
         }
 #ifdef VERSION_JP
-    } else if (D_8010D358 != 0 && D_8010D140 != 0 && ok) {
+    } else if (D_8010D358 != 0 && gDlgTextDone != 0 && ok) {
 #else
-    } else if (D_8010D140 != 0 && ok) {
+    } else if (gDlgTextDone != 0 && ok) {
 #endif
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);

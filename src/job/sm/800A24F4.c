@@ -64,14 +64,14 @@ void func_8001AF50(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void func_80035360(void *arg0, void *arg1, s32 arg2);
 
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern s16 D_800E47B8[][HEAD_COLS];
 extern s16 D_800E4848[];
-extern s16 D_800DDBE0[][NAME_COLS];
-extern s16 D_800DE540[][NAME_COLS];
+extern s16 gWeaponNames[][NAME_COLS];
+extern s16 gReflectorNames[][NAME_COLS];
 extern s16 D_800E4E78[];
-extern Stat D_800DEC90[];
-extern Stat D_800DF14C[];
+extern Stat gWeaponStats[];
+extern Stat gReflectorStats[];
 extern u8 D_800931F8[];
 extern s16 D_800972FC;
 extern u8 D_8005AC58[][20];
@@ -85,7 +85,7 @@ void func_800A24F4(s32 arg0, s32 arg1, s32 arg2) {
     Unk84350 *d;
     Unk84350 *r;
 
-    if (D_80084350.unk320[arg0].unk0 != 0) {
+    if (gSave.unk320[arg0].unk0 != 0) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 8; i++) {
             if (i >= 6) {
@@ -103,7 +103,7 @@ void func_800A24F4(s32 arg0, s32 arg1, s32 arg2) {
             Text_DrawGlyph(D_800E4848[i], arg1 + 0x88, arg2 + 0x18 + i * 16, 3);
         }
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-        i = D_80084350.unk320[arg0].unk6F;
+        i = gSave.unk320[arg0].unk6F;
         if (i < 100) {
             if (i & 1) {
                 Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
@@ -111,7 +111,7 @@ void func_800A24F4(s32 arg0, s32 arg1, s32 arg2) {
                 Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
             }
             for (j = 0; j < NAME_COLS; j++) {
-                Text_DrawGlyph(D_800DDBE0[i][j], arg1 + 8 + j * NAME_W, arg2 + 8, 3);
+                Text_DrawGlyph(gWeaponNames[i][j], arg1 + 8 + j * NAME_W, arg2 + 8, 3);
             }
         } else {
             for (j = 0; j < NONE_COLS; j++) {
@@ -120,18 +120,18 @@ void func_800A24F4(s32 arg0, s32 arg1, s32 arg2) {
             i = 100;
         }
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-        func_800BF5CC(D_800DEC90[i].unk2, arg1 + 0x70, arg2 + 0x18, 3);
-        j = D_800DEC90[i].unk6;
+        func_800BF5CC(gWeaponStats[i].unk2, arg1 + 0x70, arg2 + 0x18, 3);
+        j = gWeaponStats[i].unk6;
         if (j < 0) {
             j = -j;
             Text_DrawGlyph(0x4DA, arg1 + 0x60, arg2 + 0x28, 3);
         }
         func_800BF5CC(j, arg1 + 0x68, arg2 + 0x28, 2);
         Text_DrawGlyph(0x5A8, arg1 + 0x78, arg2 + 0x28, 3);
-        j = D_800DEC90[i].unk8;
+        j = gWeaponStats[i].unk8;
         j /= 10;
         func_800BF5CC(j, arg1 + 0x80, arg2 + 0x28, 1);
-        i = D_80084350.unk320[arg0].unk75;
+        i = gSave.unk320[arg0].unk75;
         if (i < 78) {
             if (i & 1) {
                 Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
@@ -139,7 +139,7 @@ void func_800A24F4(s32 arg0, s32 arg1, s32 arg2) {
                 Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
             }
             for (j = 0; j < NAME_COLS; j++) {
-                Text_DrawGlyph(D_800DE540[i][j], arg1 + 8 + j * NAME_W, arg2 + 0x38, 3);
+                Text_DrawGlyph(gReflectorNames[i][j], arg1 + 8 + j * NAME_W, arg2 + 0x38, 3);
             }
         } else {
             for (j = 0; j < NONE_COLS; j++) {
@@ -149,20 +149,20 @@ void func_800A24F4(s32 arg0, s32 arg1, s32 arg2) {
         }
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         a78 = arg1 + 0x78;
-        func_800BF5CC(D_800DF14C[i].unk4, a78, arg2 + 0x48, 2);
+        func_800BF5CC(gReflectorStats[i].unk4, a78, arg2 + 0x48, 2);
         a70 = arg1 + 0x70;
-        func_800BF5CC(D_800DF14C[i].unk2, a70, arg2 + 0x58, 3);
-        j = D_800DF14C[i].unk6;
+        func_800BF5CC(gReflectorStats[i].unk2, a70, arg2 + 0x58, 3);
+        j = gReflectorStats[i].unk6;
         if (j < 0) {
             j = -j;
             Text_DrawGlyph(0x4DA, arg1 + 0x60, arg2 + 0x68, 3);
         }
         func_800BF5CC(j, arg1 + 0x68, arg2 + 0x68, 2);
         Text_DrawGlyph(0x5A8, a78, arg2 + 0x68, 3);
-        j = D_800DF14C[i].unk8;
+        j = gReflectorStats[i].unk8;
         j /= 10;
         func_800BF5CC(j, arg1 + 0x80, arg2 + 0x68, 1);
-        d = &D_80084350;
+        d = &gSave;
         r = (Unk84350 *)((Rec *)d + arg0);
         j = r->unk320[0].unk64;
         if (j >= 1000) {

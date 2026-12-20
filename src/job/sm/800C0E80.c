@@ -38,7 +38,7 @@ typedef struct {
 extern s32 gWeaponShopStep;
 extern s16 D_8008A750[];
 extern s16 D_8008A756;
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern u8 D_80084670;
 extern void *gDlgText;
 extern u8 D_800F97FC[];
@@ -47,42 +47,42 @@ extern u8 D_800F8B50[];
 extern u8 D_800F8D40[];
 extern void *D_800F9E60[];
 extern void *D_800F97D4[];
-extern u8 D_800F874C;
+extern u8 gWeaponShopSale;
 extern u8 gDlgLineDone;
 extern u8 D_8010D292;
 extern u8 D_80100BD0;
 extern Unk24 D_80092170[];
-extern s32 D_8010D128[];
+extern s32 gDlgTextState[];
 extern s32 gPadPressed;
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 
 /* US 0x800C0E80 */
 void WeaponShop_Greet(void) {
     if (gWeaponShopStep < 0 && D_8008A756 == 0) {
         gWeaponShopStep &= 0x7FFFFFFF;
-        if (D_80084350.unkC46 >> 15) {
-            if (D_80084350.unk320 == 0) {
+        if (gSave.unkC46 >> 15) {
+            if (gSave.unk320 == 0) {
                 gDlgText = D_800F97FC;
-            } else if (D_80084350.unk34B == 0 && D_80084350.unk34A != 0 &&
-                       (D_80084350.unk37E & 0x20)) {
-                D_80084350.unk37E &= ~0x20;
-                gDlgText = D_800F9E60[D_80084350.unk34A - 1];
+            } else if (gSave.unk34B == 0 && gSave.unk34A != 0 &&
+                       (gSave.unk37E & 0x20)) {
+                gSave.unk37E &= ~0x20;
+                gDlgText = D_800F9E60[gSave.unk34A - 1];
                 {
-                    u8 t = D_80084350.unk34A;
+                    u8 t = gSave.unk34A;
                     if (t == 1) {
-                        D_800F874C = t;
+                        gWeaponShopSale = t;
                     } else {
-                        D_800F874C = 0;
+                        gWeaponShopSale = 0;
                     }
                 }
             } else {
 #ifdef VERSION_JP
                 gDlgText = D_800F97D4[Rng_Range(10)];
-                D_800F874C = 0;
+                gWeaponShopSale = 0;
 #else
                 void **tbl = D_800F97D4;
                 void **t = &tbl[Rng_Range(10)];
-                D_800F874C = 0;
+                gWeaponShopSale = 0;
                 gDlgText = *t;
 #endif
             }
@@ -101,20 +101,20 @@ void WeaponShop_Greet(void) {
                 func_800D7080(0, D_80100BD0);
         }
     } else if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0) {
-        if (D_8010D128[6] != 0 || D_8010D128[7] != 0) {
+        if (gDlgTextState[6] != 0 || gDlgTextState[7] != 0) {
             Dlg_DrawNextIcon();
         }
-        if ((gPadPressed & SM_PAD_CLOSE) && D_8010D140 != 0) {
+        if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0) {
             Snd_PlaySe(3);
-            if (!(D_80084350.unkC46 >> 15)) {
+            if (!(gSave.unkC46 >> 15)) {
                 switch (D_8010D292) {
                 case 0:
 #ifdef VERSION_JP
                     /* JP tests only unk323, and reads unk320 through the struct. */
-                    if (D_80084350.unk323 != 0) {
-                        if (D_80084350.unk320 == 0) {
+                    if (gSave.unk323 != 0) {
+                        if (gSave.unk320 == 0) {
 #else
-                    if (D_80084350.unk320 == 0 || D_80084350.unk323 != 0) {
+                    if (gSave.unk320 == 0 || gSave.unk323 != 0) {
                         if (D_80084670 == 0) {
 #endif
                             gDlgText = D_800F8B50;

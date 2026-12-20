@@ -11,7 +11,7 @@ typedef struct {
 extern Unk8008A750 D_8008A750;
 
 /* US 0x80014A68 */
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_8008A750.unk0 = arg0;
     D_8008A750.unk4 = arg1;
     D_8008A750.unk8 = arg2;

@@ -5,17 +5,17 @@ typedef struct {
     s16 unk2;
 } SPair;
 
-s32 func_80015314(void);
-extern SPair D_8008A988;
+s32 Load_Vs(void);
+extern SPair gVmModeState;
 extern s32 D_8008A748;
 
 /* US 0x8001BBF0 */
 void func_8001BBF0(void) {
-    if (D_8008A988.unk2 != 0) {
+    if (gVmModeState.unk2 != 0) {
         D_8008A748 = 1;
-        D_8008A988.unk2 = 0;
+        gVmModeState.unk2 = 0;
     }
-    if (func_80015314() != 0) {
-        *(s32 *)&D_8008A988 = 0x10004;
+    if (Load_Vs() != 0) {
+        *(s32 *)&gVmModeState = 0x10004;
     }
 }

@@ -8,12 +8,12 @@ typedef struct {
     u16 unk2;
 } UnkD05C;
 
-extern s16 D_8010D0B0[3];
-extern UnkD05C D_8010D05C[];
+extern s16 gTileCells[3];
+extern UnkD05C gTileCellPos[];
 extern Unk24 D_8010DBC0[];
 
 /* US 0x800DD324 */
-void func_800DD324(void) {
+void SpecialGame_ShuffleTiles(void) {
     s16 a = Rng_Range(11);
     s16 b = Rng_Range(11);
     s16 c = Rng_Range(11);
@@ -25,13 +25,13 @@ void func_800DD324(void) {
     } else if (a == c) {
         c = 11;
     }
-    D_8010D0B0[0] = a;
-    D_8010D0B0[1] = b;
-    D_8010D0B0[2] = c;
-    D_8010DBC0[0].unk4 = D_8010D05C[a].unk0;
-    D_8010DBC0[0].unk6 = D_8010D05C[a].unk2;
-    D_8010DBC0[1].unk4 = D_8010D05C[b].unk0;
-    D_8010DBC0[1].unk6 = D_8010D05C[b].unk2;
-    D_8010DBC0[2].unk4 = D_8010D05C[c].unk0;
-    D_8010DBC0[2].unk6 = D_8010D05C[c].unk2;
+    gTileCells[0] = a;
+    gTileCells[1] = b;
+    gTileCells[2] = c;
+    D_8010DBC0[0].unk4 = gTileCellPos[a].unk0;
+    D_8010DBC0[0].unk6 = gTileCellPos[a].unk2;
+    D_8010DBC0[1].unk4 = gTileCellPos[b].unk0;
+    D_8010DBC0[1].unk6 = gTileCellPos[b].unk2;
+    D_8010DBC0[2].unk4 = gTileCellPos[c].unk0;
+    D_8010DBC0[2].unk6 = gTileCellPos[c].unk2;
 }

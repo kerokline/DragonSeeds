@@ -7,7 +7,7 @@ extern u8 D_800F1360[][4];
 extern u8 D_800F1380[][2];
 
 /* US 0x800BFD3C */
-s32 func_800BFD3C(s32 arg0, s32 arg1) {
+s32 Tournament_PickGear(s32 arg0, s32 arg1) {
     s32 r;
     s32 v;
     s32 i = arg1 & 7;

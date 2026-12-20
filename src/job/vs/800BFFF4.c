@@ -28,7 +28,7 @@ typedef struct {
 } Struct_8008D610;
 
 void func_8001B25C(Struct_80092028 *arg0, Struct_80091DF8 *arg1);
-void func_80017104(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Model_PoseAndDraw(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_8009E698(s32 arg0);
 void func_8009FCE0(s16 arg0);
 
@@ -57,7 +57,7 @@ void func_800BFFF4(void) {
         if (D_8008D610.unk48 != D_800C790C[i] && D_8008D610.unk48 != D_800C790C[i + 2] &&
             (s16)D_8008D610.unk48 != D_800C790C[i + 4] && (s16)D_8008D610.unk48 != D_800C790C[i + 6] &&
             (s16)D_8008D610.unk48 != D_800C790C[i + 8] && (s16)D_8008D610.unk48 != D_800C790C[i + 10]) {
-            func_80017104(D_800EDBB8[i].unk0, D_800EDBB8[i].unk4, D_800C7960[i], 0x801A2000, i);
+            Model_PoseAndDraw(D_800EDBB8[i].unk0, D_800EDBB8[i].unk4, D_800C7960[i], 0x801A2000, i);
             if (D_800EE5B8[i].unk3C == 10 && D_800EDBB8[i].unk0 >= 0 &&
                 (D_800EDBB8[i].unk0 < 3 || D_800EDBB8[i].unk0 == 6)) {
                 D_800C474C[i] = D_800EE5B8[i].unk0 + 1;

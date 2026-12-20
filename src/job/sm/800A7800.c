@@ -36,7 +36,7 @@ extern s32 gPadRepeat;
 extern s32 D_80084584;
 extern s32 D_80084578;
 extern s32 D_8008457C;
-extern Unk84350 D_80084350;
+extern Unk84350 gSave;
 extern Unk24 D_80092170[];
 extern Unk24 D_80092290[];
 extern u8 D_800E4B44[][4];
@@ -133,7 +133,7 @@ void Rest_Run(void) {
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 #ifdef VERSION_JP
     /* JP shows the date as numbers: year, month, and the two fields of
-     * D_80084350, with no leading zero. */
+     * gSave, with no leading zero. */
     for (i = 0; i < 4; i++) {
         Text_DrawGlyph(D_800E0318_jp[i], i * 32 + 0xB8, 0x10, 3);
     }
@@ -157,7 +157,7 @@ void Rest_Run(void) {
             func_80035610(&D_80092170[0], D_8005AC58[D_800972FC], 3);
         }
     }
-    i = D_80084350.unk230;
+    i = gSave.unk230;
     func_8001B324(&i, buf);
     for (i = 0; i < 2; i++) {
         if (i != 0 || buf[6] != 0) {
@@ -168,7 +168,7 @@ void Rest_Run(void) {
             func_80035610(&D_80092170[0], D_8005AC58[D_800972FC], 3);
         }
     }
-    i = D_80084350.unk234;
+    i = gSave.unk234;
     func_8001B324(&i, buf);
     for (i = 0; i < 2; i++) {
         if (i != 0 || buf[6] != 0) {
@@ -193,9 +193,9 @@ void Rest_Run(void) {
     for (j = 0; j < 9; j++) {
         Text_DrawGlyph(D_800E4CD8[i][j], 0x70 + j * 8, 0x11, 3);
     }
-    i = D_80084350.unk230;
+    i = gSave.unk230;
     func_800BF5CC(i, 0xB8, 0x10, 2);
-    i = D_80084350.unk234;
+    i = gSave.unk234;
     func_800BF5CC(i, 0x100, 0x10, 2);
     for (i = 0; i < 2; i++) {
         D_80092170[0].unk6 = -0x68;

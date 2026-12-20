@@ -27,8 +27,8 @@ load at the same address, one at a time:
 | `VM.X` | 56,324 | `0x800AB31C` | 53,404 | `0x800A8BD4` | a `DT\V0.DAT` name and an 11-entry table |
 | `VS.X` | 385,820 | `0x800FBA34` | 384,952 | `0x800F9AF0` | 16-bit value pairs (data) |
 
-What the overlays *do* (which game mode each one is) is not measured. The
-names (`CM`, `DM`, `SM`, `VS`...) suggest modes, but that is a guess.
+What the overlays *do* is measured on US: [`modes.md`](modes.md) gives the
+game mode that loads each one, and who sets the mode.
 
 ## How it was measured
 

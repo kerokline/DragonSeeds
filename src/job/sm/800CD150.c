@@ -22,7 +22,7 @@ extern u8 D_80102B6C[];
 extern u8 D_8009FAB8[];
 extern u8 gDlgLineDone;
 extern u8 D_8010D38E;
-extern s32 D_8010D140;
+extern s32 gDlgTextDone;
 extern s32 D_8010DB44;
 extern Unk24 D_8010DB20;
 extern s16 D_800972FC;
@@ -30,8 +30,8 @@ extern u8 D_8008A7D8[][20];
 extern u8 D_80100BD1;
 #ifdef VERSION_JP
 extern s16 (*D_80103464[])[13];
-/* D_8010D128[6] is D_8010D140 and D_8010D128[7] is D_8010D144. */
-extern s32 D_8010D128[9];
+/* gDlgTextState[6] is gDlgTextDone and gDlgTextState[7] is D_8010D144. */
+extern s32 gDlgTextState[9];
 extern u8 D_8008A7B0[][20];
 #else
 extern s16 (*D_80103464[])[19];
@@ -64,7 +64,7 @@ void Breed_PickSpecies(void) {
         return;
     }
     func_800D5E0C();
-    if (gDlgLineDone != 0 && (D_8010D140 != 0 || gDlgText != D_80102B6C)) {
+    if (gDlgLineDone != 0 && (gDlgTextDone != 0 || gDlgText != D_80102B6C)) {
         if (D_8010DB44 & 8) {
             D_8010DB20.unk8 = 8;
             D_8010DB20.unkA = 8;
@@ -78,7 +78,7 @@ void Breed_PickSpecies(void) {
         }
     }
     if (gDlgText == D_80102B6C) {
-        if (D_8010D38E == 47 || (D_8010D140 != 0 && D_8010D38E != 0)) {
+        if (D_8010D38E == 47 || (gDlgTextDone != 0 && D_8010D38E != 0)) {
             func_800D6FCC(&box, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
             box.unk8 = 16;
             box.unkA = 16;
@@ -99,7 +99,7 @@ void Breed_PickSpecies(void) {
         }
     }
     if (gPadPressed & SM_PAD_OK) {
-        if ((D_8010D128[7] != 0 || D_8010D128[6] != 0) && D_80100BD1 != 0) {
+        if ((gDlgTextState[7] != 0 || gDlgTextState[6] != 0) && D_80100BD1 != 0) {
             if (gDlgText == D_80102B6C) {
                 Snd_PlaySe(3);
                 gDlgText = D_8009FAB8;
@@ -110,7 +110,7 @@ void Breed_PickSpecies(void) {
             }
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             Snd_PlaySe(4);
             gBreedSpecies = 0;
             gBreedStep = 0x80000001;
@@ -182,7 +182,7 @@ void Breed_PickSpecies(void) {
         return;
     }
     func_800D5E0C();
-    if (gDlgLineDone != 0 && (D_8010D140 != 0 || gDlgText != D_80102B6C)) {
+    if (gDlgLineDone != 0 && (gDlgTextDone != 0 || gDlgText != D_80102B6C)) {
         if (D_8010DB44 & 8) {
             D_8010DB20.unk8 = 8;
             D_8010DB20.unkA = 8;
@@ -208,7 +208,7 @@ void Breed_PickSpecies(void) {
         }
     }
     if ((D_8010D38E == 0 && gDlgText != D_80102B6C) ||
-        (D_8010D140 != 0 && gDlgText == D_80102B6C && gDlgLineDone == 1)) {
+        (gDlgTextDone != 0 && gDlgText == D_80102B6C && gDlgLineDone == 1)) {
         Dlg_DrawNextIcon();
     }
     if (gPadPressed & SM_PAD_OK) {
@@ -223,7 +223,7 @@ void Breed_PickSpecies(void) {
             gBreedStep = 0x80000001;
         }
     } else if (gPadPressed & SM_PAD_CLOSE) {
-        if (D_8010D140 != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
             if (gDlgText == D_80102B6C) {
                 Snd_PlaySe(3);
                 gDlgText = D_8009FAB8;

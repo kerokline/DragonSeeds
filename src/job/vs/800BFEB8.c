@@ -21,7 +21,7 @@ typedef struct {
 
 void func_8001E1E8(s32 arg0, Struct_80092170 *arg1, s32 arg2, s32 arg3);
 void func_80035E30(Struct_80092170 *arg0, Struct_8005AC58 *arg1, s32 arg2);
-void func_80014A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A938(void);
 
 extern Struct_80092170 D_80092170;
@@ -56,7 +56,7 @@ void func_800BFEB8(void) {
         D_800EDBA0 = 0x708;
     }
     if (D_800EDBA0 == 0x708) {
-        func_80014A68(0x10001, 0x20, 0x60000000, 0);
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
         D_800EDB1C = -1;
     }
 #ifdef VERSION_JP
