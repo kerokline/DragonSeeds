@@ -575,6 +575,171 @@ Notes for the next try:
   (`~/ds-r4/exe-b/perm.py`), a source-variant runner
   (`~/ds-r4/sm-a/forms.py`) and compare scripts that mask relocations.
 
+### Round 5 (US, 2026-12-20)
+
+Round 5 added 8 functions and the rows below. Seven lanes ran one time
+each. Only the tail was left: each open function is a near miss with a
+known blocker, or it has more than 500 instructions. Each row comes from a
+matched function, unless it says "near miss". All addresses are US.
+
+**Register allocation**
+
+| Asm shows | Write | Where |
+|---|---|---|
+| A pointer one saved register off, 55 references where 64 are needed | Step the pointer in its own statement before each call: `tmd += 2; f(tmd, ...);`, not `f(tmd + 2, ...)`. `floor_log2(refs)` goes from 5 to 6. This replaced six weight levels of the round-4 near miss. | `JOB/VS.X` `0x800BF9E8` |
+| `v0` and `v1` swapped for a parameter copy and a table load | One more reference on the pointer: `a = *e++; b = *e;`, not `e[0]` and `e[1]` (local allocation) | `JOB/VS.X` `0x800C4680` |
+| The loop entry test compares the wrong one of two variables that hold 0 | cse2 puts both in one quantity. The one whose last use is later becomes its head. Give the right one a later last use. Here only a dead `n = i;` did it. Then combine folds `i = 0` into the test (`blez`). | `JOB/CM.X` `0x8009F43C` |
+| A constant placed after another constant, where both go to temp registers | A weight block around the first constant: `do { c = K; } while (0); z = ...;`. The loop notes hold the sched1 order. This use is a schedule barrier, not a count change. | `JOB/VS.X` `0x800B7C54` |
+
+**Loops**
+
+| Asm shows | Write | Where |
+|---|---|---|
+| Only the `sll 16` of a parameter hoisted out of the outer loop | The outer loop with a label and `goto`, and the inner `for` in a weight block. Before the label: `tbl = D; t = arg0 << 16;`. Index with `tbl[(t >> 15) + i][j]`. | `JOB/VS.X` `0x800AC724` (sibling of `0x800AC548`) |
+| A row counter set after the hoisted loop values | Make it a reduced giv, set in the outer body: `ky = j * 16 - j * 2 + 0x86;`. A plain `j * 14` makes a `j * 8` part, and `loop.c` joins that with a `j * 8` index giv. | `JOB/SM.X` `0x800BCF50` (the row of `JOB/DM.X` `0x800A5D00`, measured again) |
+
+**Constants and arithmetic**
+
+| Asm shows | Write | Where |
+|---|---|---|
+| `lui v1, 0x8000; addu` for `x + 0x80000000`, where our build has `subu` | Set a local `k = 0x80000000` in an earlier block, and read it in a later block. cse does not know `k` there, so it cannot fold the add. `k` gets a `REG_EQUIV` note, and reload loads the constant again. See the warning below. | `JOB/SM.X` `0x800CC338` |
+| Constants in an index moved to another place by `fold()` | Assign the subterm inside the expression: `tail[(t = i - 4) - D]`, `(x >> 1) - (t = k * 39 - 0x37)` | `JOB/SM.X` `0x800C9A44` |
+| A field with its own `%hi` | A separate `extern` for the field (the round-3 row, measured again) | `JOB/SM.X` `0x800C9A44` |
+
+`JOB/SM.X` `0x800C9A44` is a sibling of `0x800C3144`. The lane started
+from that C file. Round 4 had it in the blocker list with no try.
+
+**Warning: `JOB/SM.X` `0x800CC338` reads a local with no value on one
+path.** The compiled code is correct, because reload loads the constant at
+the use. The C is not correct for another compiler. A native build needs a
+seam for this file ([`refactor-targets.md`](refactor-targets.md)).
+
+**Measured, and different from what we thought**
+
+- sched2 runs after reload. There, a load depends on each earlier store,
+  also a store to another symbol. sched1 decides where a load goes among
+  the stores, and sched2 keeps that order. Read the `.sched` dump, not
+  `.sched2` (`JOB/SM.X` `0x800D9344`, near miss).
+- Before reload, a `%hi` insn gets priority `0x7f000001` when its
+  consumers are scheduled. It then goes just before its first consumer,
+  and a tie goes by insn order (exe `0x8001365C`, near miss).
+- A temp that lives in one block and a temp that lives in several blocks
+  give different sched1 orders. A sum in a function-wide variable that
+  another `case` also uses kept the loads below an earlier store
+  (`JOB/VS.X` `0x800B9F70`, near miss, case 0).
+- A pseudo with one set to a constant and one use gets the constant at
+  its use in local allocation. A pseudo with more uses keeps its
+  `REG_EQUIV` note (`JOB/CM.X` `0x800A0D18`, near miss).
+- `loop.c` hoists a constant into a local that is set one time in the
+  loop and used after it. A `do`, `for` or `while` loop hoists each
+  constant with a life of 1. A `goto` loop hoists none. Retail hoists
+  some, so neither form matches (`JOB/SM.X` `0x800D9680`, near miss).
+- Each invariant that `loop.c` moves seems to lower the threshold for the
+  next one. So the number of movables before a value decides if it is
+  hoisted. Status: **inferred** from the `-dL` dumps of `JOB/SM.X`
+  `0x800B4E2C` (near miss).
+- `fold()` changes `a + (b + C)` into `(a + C) + b` at expand time, and
+  then `loop.c` hoists `a + C` (`JOB/SM.X` `0x800B4E2C`, near miss).
+- cse changes `(plus base word)` into `(plus word base)` when `base` has
+  a constant value. A pointer local does not stop it. This is the cause
+  of the archive-header loader blocker (exe `0x800187F4`, near miss).
+- A weight block inside a real loop stops `loop.c` from seeing a simple
+  loop, and the counter decrement moves. Put a weight block outside the
+  loops (exe `0x8001B06C`, near miss).
+- `volatile` on a scalar store does not stop sched1 from moving later
+  loads over it (`JOB/VS.X` `0x800B9F70`).
+- `register asm("$N")` on a local has no effect (`JOB/SM.X` `0x800A15A4`).
+- `-fno-delayed-branch` with `-mno-split-addresses` gives the retail
+  epilogue of `JOB/DM.X` `0x800A9128` (8 left). No `Makefile` setting has
+  that flag yet.
+- Exe `0x800168F4` takes a second argument, `(u8 *)0x80160000`, in `a1`.
+  The loader at `0x8001B06C` gets its pointer from that value.
+
+**Frost's BoF3 lessons and our BoF3 notes in round 5.** Status:
+**measured**.
+
+- The priority formula predicted each saved-register swap again, in five
+  lanes. It closed `JOB/VS.X` `0x800BF9E8` with plain source.
+- "Write the loop with a label and `goto` to stop hoisting" closed
+  `JOB/VS.X` `0x800AC724`. It is too strong for `JOB/SM.X` `0x800D9680`.
+- "Loop notes stop the scheduler" closed `JOB/VS.X` `0x800B7C54`.
+- "Copy the C of a matched sibling" closed `JOB/SM.X` `0x800C9A44`.
+- The statement-order permuter closed no function in this round
+  (`0x800D9344`, `0x800B9F70`, `0x8001365C`, `0x8009F43C`).
+- "Copy a parameter to a local" failed on `JOB/SM.X` `0x800BE048`: cse
+  joins the copy with the parameter.
+
+**Open blockers after round 5.** The round-4 list is still correct, with
+these changes. All addresses are US.
+
+- Closed: `JOB/CM.X` `0x8009F43C`; `JOB/VS.X` `0x800AC724`, `0x800B7C54`,
+  `0x800C4680`, `0x800BF9E8`; `JOB/SM.X` `0x800CC338`, `0x800C9A44`.
+- The archive-header loaders have a cause now (the cse operand swap
+  above). The C form that hides the constant from cse is not found.
+- Exe `0x80018218`: `jump2` cross-jumping joins equal `func_8004BAA8`
+  bodies. A `default` with its own call and a `case 0x31` give four
+  bodies again. One `state = 0` store is still joined.
+- New: a dead address load that retail keeps. `JOB/SM.X` `0x800CCD78`
+  (4): flow must keep the set, and a later pass must remove its use.
+- New: a parameter that prefers its own argument register pushes a
+  counter out of it (`prune_preferences`). `JOB/SM.X` `0x800BE048` (56).
+
+**Near misses after round 5** (US; the count is from the lane's compare
+script, so compare a count only with counts of the same lane). This table
+replaces the round-4 table.
+
+| Image | Function (differences) |
+|---|---|
+| Exe | `0x8001365C` (2), `0x8001B06C` (3 real), `0x80018218` (2 real), `0x800187F4` (12), `0x80015388` (23), `0x80019130` (37), `0x800199AC` (37), `0x8001A1E4` (179), `0x80017104` (367) |
+| `JOB/CM.X` | `0x800A0D18` (75), `0x800A03D8` (209) |
+| `JOB/DM.X` | `0x800A9128` (8, with a flag that no setting has), `0x800A1624` (about 173 groups) |
+| `JOB/SM.X` | `0x800A15A4` (4, the same two instructions as before), `0x800CCD78` (4), `0x800D9344` (7), `0x800B4E2C` (12), `0x800D6158` (25), `0x800BE048` (56), `0x800C4228` (77), `0x800A32D4` (174), `0x800BC434` (202), `0x800A6804` (about 325), `0x800CAC94` (337), `0x800D9680` (501, first draft) |
+| `JOB/VS.X` | `0x800B9F70` (12), `0x800C3608` (49), `0x800B98B4` (139), `0x800C0508` (140), `0x800B278C` (163), `0x800B7264` (256), `0x800BAF20` (256) |
+
+The near-miss C files of round 5 are in WSL on the owner's machine, at
+`~/ds-r5/<lane>/nearmiss/<ADDR>.c`, with the notes of each lane in
+`~/ds-r5/<lane>/NOTES.md`. The lanes are `exe`, `small` (CM, DM, TM, VM),
+`sm-a`, `sm-b`, `sm-c`, `vs-a` and `vs-b`. A function that round 5 did not
+work on has its file in `~/ds-r4/` or `~/ds-r3/` only.
+
+Notes for the next try:
+
+- `JOB/SM.X` `0x800B4E2C` went from 666 to 12 in one lane-run. One value
+  too many is hoisted out of the digit loop, and it takes `s1`. The file
+  has three weight or count forms that need a tag if it lands. The split
+  is `[0x17714, c, 800B4E2C]`, then `[0x187C4, asm]`. `D_80092224` is an
+  exe symbol, so check the link when its last asm user becomes C.
+- `JOB/SM.X` `0x800D9680`, `0x800D9EA4` and `0x800DAE4C` share one loop
+  over `D_8010DF60[0..1]`. Retail hoists the base, `0x2C0` and two flag
+  constants, and keeps four other constants in the loop. Find that loop
+  form one time for all three.
+- `JOB/SM.X` `0x800D9344`: the retail store order of the `D_8010DDF0`
+  block is `0xC`, 4, 6, `0x10`, `0x12`, `0x1E`, `0x1C`.
+- `JOB/VS.X` `0x800B278C` has `s0`-`s4` correct. Loop 2 is left.
+- `JOB/VS.X` `0x8009FCE0` covers 12,386 instructions up to `0x800ABE68`
+  in one asm block. It is probably more than one function. Check the
+  split before a try. The function counts can change.
+- A twin search by opcode found no built twin for DM `0x800A1624`,
+  `0x800A35B4`; TM `0x800A0E18`, `0x800A20F8`; VM `0x800A195C`,
+  `0x800A45D0`; CM `0x8009DF18`, `0x8009F830`.
+- Not tried in round 5: exe `0x80013B54`, `0x80019130`, `0x800199AC`,
+  `0x8001A1E4`, `0x80017104`; the eight functions of the line above; SM
+  `0x800A0040`, `0x800A32D4`, `0x800A4D80`, `0x800A6804`, `0x800A82FC`,
+  `0x800AAFC0`, `0x800ADF18`, `0x800B5EDC`, `0x800B8EF0`, `0x800BC434`,
+  `0x800CAC94`, `0x800CFCA4`, `0x800D1F18`, `0x800D49EC`, `0x800D71EC`,
+  `0x800D9EA4`, `0x800DAE4C`, `0x800DB6F4`; VS `0x8009E698`, `0x8009FCE0`,
+  `0x800B1B58`, `0x800B31A0`, `0x800B4364`, `0x800B82C0`, `0x800BA3B4`,
+  `0x800BAF20`, `0x800BC248`, `0x800C0508`, `0x800C1594`, `0x800C276C`.
+  Each of the not-tried SM and VS functions has 570 to 2,850
+  instructions.
+- `include/gte.h` does not include `common.h`. Include `common.h` first.
+- Scripts in scratch folders only: `~/ds-r5/vs-b/rgn.sh` (differences in
+  one range of a switch function), `~/ds-r5/sm-a/who.py` (pseudos of an
+  insn range with priority and register), `~/ds-r5/sm-b/pria.py` and
+  `~/ds-r5/vs-b/priall.py` (priority of each pseudo),
+  `~/ds-r5/exe/perm2.py` (permutes several line blocks),
+  `~/ds-r5/small/sigs.py` (twin search).
+
 ## Porting to JP
 
 A US match is ported to JP with the same C file. Status: **measured**, JP
@@ -650,6 +815,10 @@ table below.
 | An `lwl`/`lwr` copy from a rodata object that another function also reads | A file-scope `const` struct, copied by struct assignment. The C file must define the object. | `JOB/SM.X` `0x800C7BFC` |
 | An `lwl`/`lwr` copy of a rodata object that only this function reads | A local array initializer | `JOB/SM.X` `0x800C7BFC` |
 | A button branch that US has and JP does not | Write the button tests again under `#ifdef VERSION_JP` | `JOB/SM.X` `0x800CE924` |
+| A shifted row index computed before a `goto` loop, and the table address loaded in each pass, where US hoists the table | A JP-only copy of the index, set before the label. Use the global directly in the loop. | `JOB/VS.X` `0x800AC724` |
+| `addiu D, -1; subu ..., i` where our build has `addiu i, 1; subu D, ...` | `D - (i + 1)` | `JOB/SM.X` `0x800C9A44` |
+| `subu` of `0x80000000`, where the US C needs a local that holds the constant | Write the constant at the add under JP. Cygnus gives the `subu`. | `JOB/SM.X` `0x800CC338` |
+| A record address as `(i*40 + row) + base`, then `+ n` with an offset of 7. A 2D or 3D `extern` does not give it. | An `extern` array of 40-byte record structs: `D[arg0][i].unk0[n + 7]` | `JOB/CM.X` `0x8009F43C` |
 
 Not solved, JP round 3: `JOB/TM.X` `0x800A5B94` (JP `0x800A3D88`). The JP
 body is written. 12 differences are left, all in register choice: retail
@@ -668,6 +837,21 @@ machine, under `~/ds-r4/`:
 | `JOB/VM.X` `0x8009E290` | `0x8009C718` | 3 | Retail computes `arg1*4` before it loads the address of `D_800AB290`. When it lands, name JP `0x800A8734` as `D_800AAD58`. | `jp-dmtmvm/open/8009E290.c` |
 | `JOB/TM.X` `0x800A35E8` | `0x800A190C` | 12 | Retail keeps `player<<2` and adds `player` in each row. Ours keeps `player*5`. | `jp-dmtmvm/open/800A35E8.c` |
 | `JOB/VM.X` `0x800A5FB4` | `0x800A4584` | 11 hunks | The two blockers above together | `jp-dmtmvm/open/800A5FB4.c` |
+
+JP round 5 (2026-12-20, JP disc) ported 7 of the 8 round-5 US matches.
+`JOB/VS.X` US `0x800BF9E8` and `0x800C4680` needed no change. The JP port
+of `JOB/SM.X` US `0x800C9A44` has a rodata split,
+`[0xC8C, .rodata, 800C9A44]`, and `JOB/CM.X` US `0x8009F43C` has
+`[0x58, .rodata, 8009F43C]`. No JP port needed a weight block.
+
+Not solved, JP round 5:
+
+| US | JP | Left | First difference | File |
+|---|---|---|---|---|
+| `JOB/SM.X` `0x800BCF50` | `0x800BAE08` | 2 | At JP `0x800BB824`, retail loads `arg2` from the stack before it sets the `kx` start. Ours has them the other way. JP has an older screen, so the file holds a whole JP body. Its `w` local is a register-order form: tag it when it lands. | `~/ds-r5/jp/open/800BCF50.c` |
+| `JOB/SM.X` `0x800C1D68` | `0x800BF694` | 1 | A `volatile` read of `D_8010D29C` at the first test stops the jump threading. The load is then `lhu`, and retail has `lh`. | `~/ds-r4/jp-sm/open/800C1D68.c` |
+
+The other four open ports of JP round 4 had no try in round 5.
 
 No JP twin: exe `0x8001D454`. The JP text and rodata have no space for it
 between the twins of `0x8001C954` and `0x8001D990`. Exe `0x8001D180` is

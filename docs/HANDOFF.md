@@ -7,34 +7,47 @@ the result in the doc it belongs to.
    `make` checks all eight US images. CI has no disc, so it checks only
    tools and docs. A disc job needs a runner that holds a disc, such as a
    self-hosted runner. The owner decides where that runner is.
-2. **Port each new US match to JP.** JP round 4 ported 39 of the 45
-   round-4 US matches. One has no JP twin (exe `0x8001D454`). Six US
-   matches are open on JP: TM `0x800A5B94` and `0x800A35E8`, VM
-   `0x8009E290` and `0x800A5FB4`, SM `0x800C1D68` and `0x800CD6C4`. Each
-   has a written JP body and 1 to 12 differences
-   ([`matching.md`](matching.md), "Porting to JP"). Keep the rule: a US
+2. **Port each new US match to JP.** JP round 5 ported 7 of the 8
+   round-5 US matches. Seven US matches are open on JP: TM `0x800A5B94`
+   and `0x800A35E8`, VM `0x8009E290` and `0x800A5FB4`, SM `0x800C1D68`,
+   `0x800CD6C4` and `0x800BCF50`. Each has a written JP body and 1 to 12
+   differences ([`matching.md`](matching.md), "Porting to JP"). Keep the
+   rule: a US
    match is done when its JP twin builds too, or when it has no JP twin.
    Check each twin by what it calls and what it writes. Six pairs in the
    round-1 pairing table were wrong ([`discs.md`](discs.md)), and rounds
    3 and 4 found "JP-only" names that are twins of US names.
 3. **Match more functions.** Read [`matching.md`](matching.md) first,
-   including the round-4 lessons, the open blockers and the near misses
-   after round 4. Leads, all US:
-   - The near-miss table in `matching.md`. Exe `0x8001365C`, CM
-     `0x8009F43C`, SM `0x800A15A4` and VS `0x800B7C54` are 2 differences
-     off. SM `0x800CC338` is 1 off.
+   including the round-5 lessons, the open blockers and the near misses
+   after round 5. Only the tail is left: 66 US functions. Round 5 had 7
+   lanes and matched 8. Three lanes matched none. Leads, all US:
+   - The near-miss table in `matching.md`. Exe `0x8001365C` and
+     `0x80018218` are 2 differences off, and exe `0x8001B06C` is 3. SM
+     `0x800A15A4` and `0x800CCD78` are 4. SM `0x800B4E2C` and VS
+     `0x800B9F70` are 12.
+   - The large functions that have no draft (`matching.md`, "Notes for
+     the next try"). Each has 570 to 2,850 instructions. Give one lane
+     one or two of them, not ten. SM `0x800B4E2C` went from 666 to 12
+     differences in one lane-run.
+   - Check the split of `JOB/VS.X` `0x8009FCE0` first. It is probably
+     more than one function.
+   - Decide if `-fno-delayed-branch` is a real setting of `JOB/DM.X`
+     `0x800A9128` (8 left with it).
    - For a saved-register swap, read the two priorities in the `.greg`
      dump first (`matching.md`, round 4). Then change a count or a life.
-   - The functions that round 4 did not try (`matching.md`, "Notes for
-     the next try"). Most are above 500 instructions. SM `0x800A32D4`
-     and `0x800A4D80` are nearly the same code.
-   - The four archive-header loaders of the exe. No compiler or flag
-     helped. The C form is not found.
+   - SM `0x800A32D4` and `0x800A4D80` are nearly the same code. SM
+     `0x800D9680`, `0x800D9EA4` and `0x800DAE4C` share one loop.
+   - The four archive-header loaders of the exe. The cause is known: cse
+     swaps the operands of the add when the base is a constant. The C
+     form that hides the constant from cse is not found.
+   - `JOB/SM.X` `0x800CC338` reads a local with no value in its US arm
+     ([`refactor-targets.md`](refactor-targets.md)). Find the real form,
+     or plan a seam for the native build.
    - Remove rows from [`refactor-targets.md`](refactor-targets.md): find
      the real source form for a weight block.
    - A round of about 8 Opus lane-runs fits one usage window of the
-     owner. Round 4 had 9 lanes and some second runs, and the limit
-     stopped five lanes. Tell each lane to commit each match at once.
+     owner. Round 5 had 7 US lanes and 1 JP lane, and no lane was
+     stopped. Tell each lane to commit each match at once.
 4. **Prove the file edges in `0x80018218`-`0x8001BF7C`** (US,
    [`exe-files.md`](exe-files.md)). Then split the library at `0x8001E2E0`
    into PsyQ objects.
@@ -71,7 +84,7 @@ the result in the doc it belongs to.
    folder only.
    Round 4 added a priority reader, a statement-order permuter and a
    source-variant runner (`matching.md`, "Notes for the next try"). They
-   are in scratch folders only too.
+   are in scratch folders only too. Round 5 added more (`~/ds-r5/`).
    Three pairs that were "paired by position only" were wrong.
 8. **Find out what `D_800884DC` and `D_8005ACA8` (US) are.** The US code
    updates and tests them, and the JP code does not. They are probably
@@ -105,6 +118,14 @@ the result in the doc it belongs to.
   `73f88f8b`. Read it with `git show 73f88f8b:docs/matching.md`.
 - A lane's compare script can count `s8` against `fp`, or hide an offset.
   Only `make` proves a match.
+- A `wsl -e bash -lc '...'` command with C text in an inline heredoc can
+  break the quotes. Bash then expands `/*` as a file pattern. Write the C
+  to a file first, and run a script on it.
+- A `sed` that adds a local declaration can also change a struct member
+  with the same text (`u32 *tmd;`). The offsets then move with no
+  message.
+- The JP split prints "Unable to determine a segment" for `func_80017054`
+  and `D_8008AA99`. The build still prints `OK`.
 - A stale object can hide a broken file list in the `Makefile`. JP round
   4 had this: a port commit cut the US `REORDER_FILES` list, and `make`
   printed OK until the objects were removed. After a change to a file

@@ -1,6 +1,6 @@
 # Refactor targets
 
-Status: **measured**, US round 4 (2026-12-19). Each row is a place where
+Status: **measured**, US rounds 4 and 5 (2026-12-19, 2026-12-20). Each row is a place where
 the matching C has a form that exists only to make the compiler choose the
 retail registers or the retail order. The form is correct C, and the
 function matches. But the original source probably had something else
@@ -32,6 +32,10 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/VS.X` | `0x800AC548` | `src/job/vs/800AC548.c:56` | `do { i = 0; } while (0);` raises `i` above `n` |
 | `JOB/VS.X` | `0x800AC548` | `src/job/vs/800AC548.c:67` | Around the inner loop. It adds loop depth with no invariant motion. |
 | `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:201` | `do { k = i << 2; } while (0);` raises the scaled index above `w` in local allocation |
+| `JOB/CM.X` | `0x8009F43C` | `src/job/cm/8009F43C.c:61` | `do { total = 0; } while (0);` gives `total` one more reference. It then ranks between `i` and `arg0`, and gets `s2`. Round 5. |
+| `JOB/CM.X` | `0x8009F43C` | `src/job/cm/8009F43C.c:87` | A dead `n = i;`. It is not a block, but it has the weight tag. It makes the last use of `i` later than that of `total`, so cse2 keeps `i` in the loop entry test. 24 statement orders without it did not match. Round 5. |
+| `JOB/VS.X` | `0x800AC724` | `src/job/vs/800AC724.c:57` | Around the inner loop, as in `0x800AC548`. It adds loop depth with no invariant motion. About 24 plain forms did not match. Round 5. |
+| `JOB/VS.X` | `0x800B7C54` | `src/job/vs/800B7C54.c:247` | `do { c = 0x26808080; } while (0);`. The loop notes keep the colour constant before `z` in sched1. It is a schedule barrier, not a count change. Round 5. |
 
 ## Count forms
 
@@ -50,6 +54,8 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/VM.X` | `0x8009E290` | `src/job/vm/8009E290.c:198` | The same as TM `0x8009E1E8`. Not measured as necessary on VM. |
 | `JOB/VM.X` | `0x800A5FB4` | `src/job/vm/800A5FB4.c:108`, `:217`, `:302`, `:338`, `:352`, `:365` | The same forms as TM `0x800A35E8` |
 | `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:192`, `:199` | A table-base local for each case |
+| `JOB/VS.X` | `0x800BF9E8` | `src/job/vs/800BF9E8.c:79`, `:85`, `:90` | `tmd += 2; f(tmd, ...);` for `f(tmd + 2, ...)`. `tmd` goes from 55 to 64 references and gets `s1`. This can be the original form. Round 5. |
+| `JOB/VS.X` | `0x800C4680` | `src/job/vs/800C4680.c:20` | `*e++`, then `*e`, for `e[0]` and `e[1]`. One more reference decides a `v0`/`v1` tie. This can be the original form. Round 5. |
 
 ## Layout forms
 
@@ -82,6 +88,13 @@ compiler's choices.
   rodata holds only the jump table (alignment, [`matching.md`](matching.md)
   round 4).
 - `src/job/sm/800C7BFC.c`: an `if` with an empty first arm.
+- `src/job/sm/800CC338.c` (US arm): the local `k` is set to `0x80000000`
+  in one block and read in a block that runs only when the first one did
+  not. So the C reads `k` with no value. GCC 2.8.1 loads the constant at
+  the use, and the function matches. Another compiler can give a wrong
+  result. The native build needs a seam here, or the real source form
+  (round 5). The JP arm writes the constant at the add and has no such
+  read.
 - `func_800C490C` (`JOB/SM.X`) is declared with a `u8` parameter in
   `800C1D68.c` and defined with `s32` in `800C490C.c`. Both match. Put one
   prototype in `src/job/sm/sm.h`.

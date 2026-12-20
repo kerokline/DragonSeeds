@@ -10,6 +10,10 @@ D_8010D351 = 0x8010D351;
 D_8010D291 = 0x8010D291;
 // func_800CE22C reads this byte with its own %hi/%lo pair.
 D_8010D38F = 0x8010D38F;
+// func_800CC338 reads and writes this byte with its own %hi/%lo pair.
+D_8010D38B = 0x8010D38B;
+// func_800C9A44 reads this halfword with its own %hi/%lo pair.
+D_8010D366 = 0x8010D366;
 // func_800CB2AC reads and writes this byte with its own %hi/%lo pair.
 D_8010D389 = 0x8010D389;
 // libgcc soft-float helpers in the US exe. func_800C8AEC and func_800C7BFC

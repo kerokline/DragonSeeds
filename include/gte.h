@@ -50,6 +50,12 @@
                      "nop\n\t"                                                \
                      "cop2 0x0280030")
 
+/* AVSZ3: average of SZ1, SZ2 and SZ3. */
+#define gte_avsz3()                                                           \
+    __asm__ volatile("nop\n\t"                                                \
+                     "nop\n\t"                                                \
+                     "cop2 0x158002D")
+
 /* Store SXY2 (one screen XY, 4 bytes). */
 #define gte_stsxy(r0)                                                         \
     __asm__ volatile("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
