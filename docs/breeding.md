@@ -1,8 +1,8 @@
 # Breeding: from the phrase to the dragon record
 
 Status: **measured** 2026-12-20 on the US disc, from the matched C of
-`JOB/SM.X` and from the disassembly of `Nursery_MakeDragon`
-(`0x800D1F18`, not matched). Lines marked **inferred** or **guess** are
+`JOB/SM.X`, which includes `Nursery_MakeDragon` (`0x800D1F18`,
+`src/job/sm/800D1F18.c`). Lines marked **inferred** or **guess** are
 not measured. Names are in [`names.md`](names.md).
 
 ## The inputs
@@ -78,10 +78,10 @@ of the record.
 | `0x4A`-`0x5C` | 2 each | five pairs: `g[i] / 100`, then `g[i]`, less 100 when it is 100 or more. The order is `g[0]`, `g[1]`, `g[3]`, `g[2]`, `g[4]` | The growth rate of each of the five values above, in the same order: `0x4A` for `0x36`, `0x4E` for HP, `0x52` for SPEED, `0x56` for MUSCLE, `0x5A` for SPECIAL. A rate of 1.00 is stored as 1 and 0 (see "Growth rates") |
 | `0x5F` | 1 | `v[3]` | WISDOM |
 | `0x60` | 1 | `v[6]` | ATTACKS: the count of special attacks |
-| `0x66` | 1 | 0 when a boost is value 3 (Muscle), 1 when a boost is value 6 (Special), and 2 when not | The branch of the form tree: 0 and 1 select a branch, and 2 lets the game select one at random (see "The form") |
-| `0x67` | 1 | 1 for some phrase numbers from `0x20` to `0x2B` (a jump table), 0 for all others | When it is 1, the fourth stage step always gives the third last form (see "The form") |
+| `0x66` | 1 | 0 when a boost is value 3 (Muscle), 1 when a boost is value 6 (Special), and 2 when not. The first boost is tested first, so with both values the first boost decides | The branch of the form tree: 0 and 1 select a branch, and 2 lets the game select one at random (see "The form") |
+| `0x67` | 1 | 1 for the phrase numbers `0x20`, `0x23`, `0x24`, `0x25`, `0x2A` and `0x2B` (a `switch` with the jump table `0x8009FC3C`), 0 for all others | When it is 1, the fourth stage step always gives the third last form (see "The form") |
 | `0x68` | 1 | 0 | not known |
-| `0x69`, `0x6A` | 1, 1 | `v[7]`, `v[8]` | The first two of six bytes, one for each stage step. A stage step adds the byte of the step before it to WISDOM (see "The form") |
+| `0x69`, `0x6A` | 1, 1 | `v[7]`, `v[8]`. The array of the nine values has eight slots in the stack frame, so `v[8]` is written to the slot where the function saved `$s0` | The first two of six bytes, one for each stage step. A stage step adds the byte of the step before it to WISDOM (see "The form") |
 
 The meaning of SPEED, MUSCLE, SPECIAL, WISDOM and ATTACKS is measured:
 the status panel `0x800A1E58` draws each of these labels beside the
@@ -378,9 +378,6 @@ and on the table, so no fan data and no game data was copied.
   record offsets `0x62`, `0x64`, `0x6F` and `0x75`, are not identified.
 - The classes of `0x800E46F0` (class 4: decline and clearing) are not
   read row by row.
-- The jump table at `0x8009FC3C` (offset `0x67`) is not read case by
-  case.
 - The meaning of record offsets `0x2C`, `0x2E` and `0x30` is inferred or not known.
 - `JOB/VS.X` and the other overlays are not checked for a second table of forms.
-- `Nursery_MakeDragon` is not matched. This doc is from its disassembly.
 - JP is not checked. JP names are 6 glyphs, so the name sum can differ.
