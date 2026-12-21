@@ -49,7 +49,7 @@ unless the text says US.
   for the first row only: 0 too. `tb` set before the `w` test: 53.
 - JP symbols, from the relocations: as round 7 listed them.
 
-## Records_Run, US `0x800A6804`, JP `0x800A4CF4`
+## Records_Run, US `0x800A6804`, JP `0x800A4CF4`: ported
 
 - Start: 1. Retail keeps the outer giv `&gSave + j * 5` in `s1` and adds
   0xD64 in each outer pass. Ours started the giv at `gSave + 0xD64`.
