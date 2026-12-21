@@ -181,10 +181,8 @@ void func_800B31A0(s32 arg0) {
     s32 *scr;
     s16 fout;
     s16 fin;
-    s16 total;
     s16 peak;
     s16 tail;
-    s16 n;
 
     idx = D_800972FC + arg0 * 2;
     obj = &D_800EEE50[arg0];
@@ -198,6 +196,14 @@ void func_800B31A0(s32 arg0) {
             D_800C9300[arg0][i] = -1;
         }
     }
+#ifdef VERSION_JP
+    /* JP moves the age at the start, and it has no pause and no last-frame
+       array. */
+    if (++D_800ECF78[arg0] >= 0x25) {
+        D_800ED6A0.unk34[arg0] = 0;
+        D_800EB878.unk34[arg0] = 1;
+    }
+#endif
     for (j = 0; j < 8; j++) {
         if (D_800C92E0[arg0][j] != -1) {
             if ((s16)(D_800ECF78[arg0] - D_800C705C[D_800C92E0[arg0][j]].unk0) >
@@ -206,7 +212,10 @@ void func_800B31A0(s32 arg0) {
             }
         }
     }
-    if (D_800C70EC[arg0] != D_800ECF78[arg0]) {
+#ifndef VERSION_JP
+    if (D_800C70EC[arg0] != D_800ECF78[arg0])
+#endif
+    {
         for (j = 0; j < 8; j++) {
             if (D_800ECF78[arg0] == D_800C705C[j].unk0) {
                 for (i = 0; i < 8; i++) {
@@ -312,7 +321,10 @@ void func_800B31A0(s32 arg0) {
             }
         }
     }
-    if (D_800C70EC[arg0] != D_800ECF78[arg0]) {
+#ifndef VERSION_JP
+    if (D_800C70EC[arg0] != D_800ECF78[arg0])
+#endif
+    {
         for (j = 0; j < 0x20; j++) {
             if (D_800ECF78[arg0] == D_800C6E5C[j].unk0) {
                 for (i = 0; i < 8; i++) {
@@ -374,22 +386,22 @@ void func_800B31A0(s32 arg0) {
         }
     }
     for (i = 0; i < 2; i++) {
-        n = total = 0x13;
+        len = 0x13;
         d = D_800ECF78[arg0] - D_800C70F0[i];
-        if (d >= 0 && d < n) {
+        if (d >= 0 && d < len) {
             peak = 10;
             if (d < peak) {
                 sc2 = (d << 12) / peak;
             } else {
                 tail = 9;
-                sc2 = ((n - d) << 12) / tail;
+                sc2 = ((len - d) << 12) / tail;
             }
-            fade = ((total - d) * 100) / total;
+            fade = ((len - d) * 100) / len;
             col = 0x2E000000 | (fade << 16) | (fade << 8) | fade;
             D_800ED028.vx = 0;
             D_800ED028.vy = d * 32;
             D_800ED028.vz = 0;
-            sc3 = (d << 12) / total;
+            sc3 = (d << 12) / len;
             func_80034DD0(&D_800ED028, &m);
             obj->coord2->coord = m;
             obj->coord2->flg = 0;
@@ -406,6 +418,7 @@ void func_800B31A0(s32 arg0) {
             func_800B06F4(&D_800C9410, D_800C93E0[idx][i], col);
         }
     }
+#ifndef VERSION_JP
     D_800C70EC[arg0] = D_800ECF78[arg0];
     if (D_800EDAD0 == 0) {
         D_800ECF78[arg0]++;
@@ -415,4 +428,5 @@ void func_800B31A0(s32 arg0) {
         D_800ED6A0.unk34[arg0] = 0;
         D_800EB878.unk34[arg0] = 1;
     }
+#endif
 }

@@ -1,5 +1,27 @@
 #include "common.h"
 
+/* JP (JP disc) draws other text: names of 6 glyphs, 16 pixels wide, and a
+   strip 0x80 wide. The pad mask is the one of 8009DF18.c. */
+#ifdef VERSION_JP
+#define PAD_OK 0x20
+#define GLYPH_W 16
+#define NAME_LEN 6
+#define NAME_X 8
+#define BAR_W 0x80
+#define BAR_X 0xA0
+#define END_LEN 6
+#define END_X 0x20
+#else
+#define PAD_OK 0x40
+#define GLYPH_W 8
+#define NAME_LEN 10
+#define NAME_X 0x18
+#define BAR_W 0x60
+#define BAR_X 0x90
+#define END_LEN 16
+#define END_X 0x10
+#endif
+
 typedef struct {
     s32 unk0;
     s32 unk4;
@@ -67,7 +89,7 @@ extern Sprite D_80092170[];
 extern s16 D_800972FC;
 extern Ot D_8005AC58[];
 extern Ot D_8008A7B0[];
-extern s16 D_800A37A8[][10];
+extern s16 D_800A37A8[][NAME_LEN];
 extern s16 D_800A815C[][8];
 extern s16 D_800A83BC[];
 
@@ -108,7 +130,7 @@ s32 func_800A03D8(s32 p, s32 noInput) {
         if (pad & 0x5000) {
             Snd_PlaySe(0);
             D_800A84A8[p].unk10 = (D_800A84A8[p].unk10 + 1) & 1;
-        } else if (pad & 0x40) {
+        } else if (pad & PAD_OK) {
             Snd_PlaySe(1);
             D_800A84A8[p].unk0++;
         }
@@ -143,12 +165,12 @@ s32 func_800A03D8(s32 p, s32 noInput) {
             func_800351E0(&D_800A8460[0], &D_8005AC58[D_800972FC], 3);
             func_800351E0(&D_800A8460[1], &D_8005AC58[D_800972FC], 3);
         }
-        for (j = 0; j < 10; j++) {
-            Text_DrawGlyph(D_800A37A8[gTeam[p].unk0[i].unk0][j], x + (s16)(j * 8 + 0x18), y + (s16)(i * 16 + 8), 3);
+        for (j = 0; j < NAME_LEN; j++) {
+            Text_DrawGlyph(D_800A37A8[gTeam[p].unk0[i].unk0][j], x + (s16)(j * GLYPH_W + NAME_X), y + (s16)(i * 16 + 8), 3);
         }
     }
-    func_8001AF50(1, 0x50000000, -0xA0, -0x78, 0x60, 0x10, 0x80, 0x80, 0x80);
-    D_800931F8[1].x = x - 0x90;
+    func_8001AF50(1, 0x50000000, -0xA0, -0x78, BAR_W, 0x10, 0x80, 0x80, 0x80);
+    D_800931F8[1].x = x - BAR_X;
     D_800931F8[1].y = y + (s16)(D_800A84A8[p].unk14 * 16 - 0x70);
     func_80035360(&D_800931F8[1], &D_8005AC58[D_800972FC], 4);
     if (flags & 8) {
@@ -175,8 +197,8 @@ s32 func_800A03D8(s32 p, s32 noInput) {
         }
     }
     if (flags & 0x20) {
-        for (j = 0; j < 16; j++) {
-            Text_DrawGlyph(D_800A83BC[j], j * 8 + 0x10 + p * 0xA0, 0xC0, 3);
+        for (j = 0; j < END_LEN; j++) {
+            Text_DrawGlyph(D_800A83BC[j], j * GLYPH_W + END_X + p * 0xA0, 0xC0, 3);
         }
     }
     return ret;

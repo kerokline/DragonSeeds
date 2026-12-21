@@ -743,7 +743,11 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         }
     }
 
-    if (D_800EDAD0 == 0) {
+#ifndef VERSION_JP
+    /* JP does not test the pause. */
+    if (D_800EDAD0 == 0)
+#endif
+    {
         D_800ED67C[i]++;
     }
     if (D_800ED67C[i] >= D_800C70F4[D_800ED6A0[k][i]]) {

@@ -34,7 +34,6 @@ extern u8 D_800C8D18[];
 extern u8 D_800C8D20[];
 extern s32 D_800EDB90[2][2];
 extern s32 D_800EDC00;
-extern s32 D_8008D64C;
 extern s16 D_800EE0C0[];
 extern Struct_800EE5B8 D_800EE5B8[];
 extern Struct_800EEDF8 D_800EEDF8[];
@@ -52,7 +51,7 @@ void func_800BAF20(s32 arg0, s32 arg1, s32 arg2) {
     if (D_800EDB90[arg0][arg1] == -1) {
         if (!(func_80049D70() & 0x1F) || D_800EDB90[arg0 ^ 1][1] != -1) {
             r = func_80049D70() & 0x3FF;
-            level = (D_8008D64C >> (arg0 * 16)) & 0xFFFF;
+            level = (D_8008D610.unk3C >> (arg0 * 16)) & 0xFFFF;
             j = 0;
             if ((s16)level < 0) {
                 level = 0;

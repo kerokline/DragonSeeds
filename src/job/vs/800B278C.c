@@ -150,7 +150,6 @@ void func_800B278C(s32 arg0) {
     s16 found;
     s32 t;
     s16 tu;
-    s32 tt;
     s16 a;
     s16 b;
     s16 j;
@@ -178,6 +177,14 @@ void func_800B278C(s32 arg0) {
         }
         D_800C92D0 = -1;
     }
+#ifdef VERSION_JP
+    /* JP moves the age at the start, and it has no pause and no last-frame
+       array. */
+    if (++D_800ECF78[arg0] >= 0x25) {
+        D_800ED6A0.unk30[arg0] = 0;
+        D_800EB878.unk30[arg0] = 1;
+    }
+#endif
     t = D_800ECF78[arg0];
     tu = D_800ECF78[arg0];
     if (t < 16) {
@@ -214,10 +221,12 @@ void func_800B278C(s32 arg0) {
         func_800B06F4(D_800C9490, D_800C9630[idx], col);
     }
     found = 0;
-    if (D_800C6E50[arg0] != D_800ECF78[arg0]) {
-        tt = D_800ECF78[arg0];
+#ifndef VERSION_JP
+    if (D_800C6E50[arg0] != D_800ECF78[arg0])
+#endif
+    {
         for (i = 0; i < 3; i++) {
-            if (tt == D_800C6E54[i]) {
+            if (D_800ECF78[arg0] == D_800C6E54[i]) {
                 found = 1;
                 break;
             }
@@ -238,11 +247,14 @@ void func_800B278C(s32 arg0) {
             found = 0;
             D_800EBCE0[arg0][i] = D_800ECF78[arg0];
         }
-        if (D_800EDAD0 == 0) {
+#ifndef VERSION_JP
+        if (D_800EDAD0 == 0)
+#endif
+        {
             D_800C92C8[arg0][i]++;
         }
-        kk = D_800C92C8[arg0][i];
         ku = D_800C92C8[arg0][i];
+        kk = D_800C92C8[arg0][i];
         if (kk < 6) {
             fade = kk * 8;
         } else {
@@ -331,6 +343,7 @@ void func_800B278C(s32 arg0) {
             }
         }
     }
+#ifndef VERSION_JP
     D_800C6E50[arg0] = D_800ECF78[arg0];
     if (D_800EDAD0 == 0) {
         D_800ECF78[arg0]++;
@@ -340,4 +353,5 @@ void func_800B278C(s32 arg0) {
         D_800ED6A0.unk30[arg0] = 0;
         D_800EB878.unk30[arg0] = 1;
     }
+#endif
 }

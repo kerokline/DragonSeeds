@@ -80,9 +80,10 @@ else ifeq ($(VERSION),jp)
   # checks as on US.
   EXPANDDIV_FILES := src/main/80051090.c
   # The JP twins of the US REORDER_FILES (JP 0x800A6F3C, 0x800A7148,
-  # 0x800A71DC) match with the same settings as on US: -fpic, GNU as in
+  # 0x800A71DC, 0x800A7288) match with the same settings as on US: -fpic, GNU as in
   # reorder mode, and include/reorder.inc.
-  REORDER_FILES := $(addprefix src/job/dm/,800A8DDC.c 800A8FE8.c 800A907C.c)
+  REORDER_FILES := $(addprefix src/job/dm/,800A8DDC.c 800A8FE8.c 800A907C.c \
+                   800A9128.c)
 else
   $(error VERSION=$(VERSION) is not supported yet)
 endif

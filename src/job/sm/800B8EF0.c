@@ -47,7 +47,12 @@ typedef struct {
     /* 0x01 */ u8 unk1;
     /* 0x02 */ u8 unk2;
     /* 0x03 */ u8 unk3;
+#ifdef VERSION_JP
+    /* 0x04 */ u8 pad4[0x14]; /* JP names are shorter: the fields after
+                                 this are 0x10 lower */
+#else
     /* 0x04 */ u8 pad4[0x24];
+#endif
     /* 0x28 */ u8 unk28;
     /* 0x29 */ u8 unk29;
     /* 0x2A */ u8 unk2A;
@@ -79,6 +84,18 @@ typedef struct {
     /* 0x80 */ s16 unk80;
 } Rec;
 
+#ifdef VERSION_JP
+/* The JP save block, 0xD80 bytes. */
+typedef struct {
+    /* 0x000 */ u8 pad0[0x214];
+    /* 0x214 */ s32 unk224;
+    /* 0x218 */ u8 pad228[0x310 - 0x218];
+    /* 0x310 */ Rec rec;
+    /* 0x382 */ u8 pad3A2[0xB20 - 0x382];
+    /* 0xB20 */ u16 unkC50;
+    /* 0xB22 */ u8 padC52[0xD80 - 0xB22];
+} SaveBlk;
+#else
 typedef struct {
     /* 0x000 */ u8 pad0[0x224];
     /* 0x224 */ s32 unk224;
@@ -88,6 +105,7 @@ typedef struct {
     /* 0xC50 */ u16 unkC50;
     /* 0xC52 */ u8 padC52[0x1000 - 0xC52];
 } SaveBlk;
+#endif
 
 extern UnkA778 D_8008A778;
 extern s16 D_8008A756;
@@ -151,14 +169,50 @@ extern u8 D_800F6D64[][4];
 extern u8 D_800F6D70[][4];
 extern u8 D_800F6D7C[][4];
 extern s16 D_800F6DA4[][4];
+#ifdef VERSION_JP
+extern u16 D_800F66DC[4][13];
+#else
 extern u16 D_800F66DC[4][19];
+#endif
 extern s32 gTrainingFees[];
 
 #define S D_8010D1F8
 #define W D_8010D230
 #define TAIL() func_80035440(&D_80092078, D_8005AC58[D_800972FC], 4)
 
-/* US 0x800B8EF0 */
+#ifdef VERSION_JP
+#define TR_UNPAUSED 1
+#define TR_COUNT W[3]
+/* JP gives text 2 of some tables another colour. */
+#define TR_TEXT2(n, c) \
+    if ((n) == 2) { ta = -1; col = (c); } else { ta = -1; col = ta; } \
+    Dlg_DrawText(tx, 8, 0xB0, ta, col)
+/* The result lines: JP rows are 13 glyphs, the number is at glyph 6,
+   and the digit glyphs start at 0x21. */
+#define TR_ROW 13
+#define TR_NUM 6
+#define TR_BLANK 0x2710
+#define TR_DIGIT 0x21
+/* The colour of the closing line: JP has one for line 5 and one for 7. */
+#define TR_LAST_COLOR(c) \
+    c = -1; \
+    if (D_8010D234 == 5) { \
+        c = 0; \
+    } \
+    if (D_8010D234 == 7) { \
+        c = 15; \
+    }
+#else
+#define TR_LAST_COLOR(c) c = D_8010D234 == 7 ? 0x26 : -1
+#define TR_UNPAUSED (gPadPaused == 0)
+#define TR_COUNT D_8010D23C
+#define TR_ROW 19
+#define TR_NUM 9
+#define TR_BLANK 0xFA0
+#define TR_DIGIT 0x5B6
+#endif
+
+/* US 0x800B8EF0, JP 0x800B6C74 */
 void Training_Run(void) {
     s32 it;
     s32 i;
@@ -170,7 +224,7 @@ void Training_Run(void) {
     s32 j;
     s32 k;
     s32 col;
-    u16 buf[4][19];
+    u16 buf[4][TR_ROW];
     s32 digits[8];
 
     if (D_8008A778.unk2 != 0) {
@@ -261,7 +315,7 @@ void Training_Run(void) {
             func_800BFAE4(4);
             if (gDlgTextDone) {
                 func_800BFB7C(4);
-                if (gPadPressed & 0x80) {
+                if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
                     S[2]++;
                 }
@@ -281,7 +335,7 @@ void Training_Run(void) {
                 if (W[4] == 0) {
                     func_800BFB7C(4);
                 }
-                if (gPadPressed & 0x80) {
+                if (gPadPressed & SM_PAD_CLOSE) {
                     if (W[4] == 0) {
                         Snd_PlaySe(3);
                         D_8010D1FC = 4;
@@ -302,7 +356,7 @@ void Training_Run(void) {
             Dlg_DrawText(tx, 8, 0xB0, ta, col);
             func_800BFAE4(4);
             if (gDlgTextDone) {
-                if (gPadPressed & 0x80) {
+                if (gPadPressed & SM_PAD_CLOSE) {
                     D_8010D1FC = 4;
                 }
             }
@@ -353,10 +407,10 @@ void Training_Run(void) {
                 D_80092170[3].unk6 = it * 0x18 - 0x54;
                 func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
             }
-            if (gPadPaused == 0) {
+            if (TR_UNPAUSED) {
                 W[3]++;
             }
-            if (D_8010D23C >= 10) {
+            if (TR_COUNT >= 10) {
                 S[1]++;
             }
         }
@@ -372,8 +426,10 @@ void Training_Run(void) {
         D_80092170[3].unk1E = 0x1000;
         S[1]++;
     case 7:
+#ifndef VERSION_JP
         func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
         func_80035610(&D_80092170[1], D_8005AC58[D_800972FC], 2);
+#endif
         Dlg_DrawText(D_800F4C88, 8, 0xB0, -1, -1);
         if (gPadRepeat & 0x1000) {
             Snd_PlaySe(0);
@@ -403,7 +459,7 @@ void Training_Run(void) {
             D_80092170[3].unk6 = it * 0x18 - 0x60;
             func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
         }
-        if (gPadPressed & 0x40) {
+        if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
             switch (D_8010D234) {
             case 0:
@@ -417,7 +473,7 @@ void Training_Run(void) {
                 D_8010D1FC = 10;
                 break;
             }
-        } else if (gPadPressed & 0x10) {
+        } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
             D_8010D1FC = 8;
         }
@@ -433,7 +489,7 @@ void Training_Run(void) {
         switch (S[2]) {
         case 0:
             if (gDlgTextDone) {
-                if (gPadPressed & 0x80) {
+                if (gPadPressed & SM_PAD_CLOSE) {
                     S[2] = 1;
                 }
             }
@@ -463,7 +519,7 @@ void Training_Run(void) {
         if (gDlgTextDone) {
             func_800BFB7C(4);
             Snd_PlaySe(3);
-            if (gPadPressed & 0x80) {
+            if (gPadPressed & SM_PAD_CLOSE) {
                 D_8010D1FC = 4;
             }
         }
@@ -496,7 +552,7 @@ void Training_Run(void) {
                         if (gPadPressed & 0x5000) {
                             Snd_PlaySe(0);
                             W[5]++;
-                        } else if (gPadPressed & 0x40) {
+                        } else if (gPadPressed & SM_PAD_OK) {
                             Snd_PlaySe(1);
                             if (W[5] == 0) {
                                 S[2]++;
@@ -505,7 +561,7 @@ void Training_Run(void) {
                             } else {
                                 D_8010D1FC = 4;
                             }
-                        } else if (gPadPressed & 0x10) {
+                        } else if (gPadPressed & SM_PAD_BACK) {
                             Snd_PlaySe(4);
                             D_8010D1FC = 4;
                         }
@@ -513,7 +569,7 @@ void Training_Run(void) {
                     W[5] &= 1;
                     Menu_DrawChoiceBox(W[5], 0, 2);
                 } else {
-                    if (gPadPressed & 0x50) {
+                    if (gPadPressed & (SM_PAD_OK | SM_PAD_BACK)) {
                         Snd_PlaySe(4);
                         D_8010D1FC = 4;
                     }
@@ -562,9 +618,14 @@ void Training_Run(void) {
             func_800BF980();
             S[2]++;
         case 3:
+#ifdef VERSION_JP
+            tx = D_800F55B8[D_8010D204];
+            TR_TEXT2(D_8010D204, 0x10);
+#else
             col = -1;
             tx = D_800F55B8[S[3]];
             Dlg_DrawText(tx, 8, 0xB0, col, col);
+#endif
             func_800BFAE4(4);
             if (gDlgTextDone) {
                 S[2]++;
@@ -586,16 +647,23 @@ void Training_Run(void) {
                 D_80092170[3].unk6 = it * 0x18 - 0x54;
                 func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
             }
-            if (gPadPaused == 0) {
+            if (TR_UNPAUSED) {
                 W[3]++;
             }
-            if (D_8010D23C >= 10) {
+            if (TR_COUNT >= 10) {
                 S[1]++;
             }
+#ifdef VERSION_JP
+            tx = D_800F55B8[D_8010D204];
+            TR_TEXT2(D_8010D204, 0x10);
+#else
             col = -1;
             tx = D_800F55B8[D_8010D204];
             Dlg_DrawText(tx, 8, 0xB0, col, col);
+#endif
+#ifndef VERSION_JP
             func_800BFAE4(4);
+#endif
             break;
         default:
             S[1] = 0x10;
@@ -614,8 +682,10 @@ void Training_Run(void) {
         W[1] = S[3];
         S[1]++;
     case 17:
+#ifndef VERSION_JP
         func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x10, 0x8A, 0x38, 0x10, 0xB8, 0xA0, 0x380, 0x1E4);
         func_80035610(&D_80092170[1], D_8005AC58[D_800972FC], 2);
+#endif
         if (gPadRepeat & 0x1000) {
             func_800BF980();
             Snd_PlaySe(0);
@@ -646,14 +716,23 @@ void Training_Run(void) {
             D_80092170[3].unk6 = it * 0x18 - 0x60;
             func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
         }
+#ifdef VERSION_JP
+        tx = D_800F55B8[D_8010D234];
+        TR_TEXT2(D_8010D234, 0x10);
+#else
         col = -1;
         tx = D_800F55B8[W[1]];
         Dlg_DrawText(tx, 8, 0xB0, col, col);
+#endif
+#ifndef VERSION_JP
         func_800BFAE4(4);
+#endif
         if (gDlgTextDone) {
+#ifndef VERSION_JP
             func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x10, 0x9A, 0x38, 0x10, 0xB8, 0xB0, 0x380, 0x1E4);
             func_80035610(&D_80092170[1], D_8005AC58[D_800972FC], 2);
-            if (gPadPressed & 0x40) {
+#endif
+            if (gPadPressed & SM_PAD_OK) {
                 Snd_PlaySe(1);
                 switch (W[1]) {
                 case 0:
@@ -717,7 +796,7 @@ void Training_Run(void) {
                 D_80092170[3].unk6 = it * 0x18 - 0x54;
                 func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
             }
-            if (gPadPaused == 0) {
+            if (TR_UNPAUSED) {
                 W[3]++;
             }
             if (W[4] >= 0x400) {
@@ -743,8 +822,10 @@ void Training_Run(void) {
         D_80092170[3].unk1E = 0x1000;
         S[1]++;
     case 21:
+#ifndef VERSION_JP
         func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
         func_80035610(&D_80092170[1], D_8005AC58[D_800972FC], 2);
+#endif
         tx = D_800F6644[D_8010D204];
         Dlg_DrawText(tx, 8, 0xB0, -1, -1);
         if (gPadRepeat & 0x1000) {
@@ -775,7 +856,7 @@ void Training_Run(void) {
             D_80092170[3].unk6 = it * 0x18 - 0x60;
             func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
         }
-        if (gPadPressed & 0x40) {
+        if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
             switch (D_8010D234) {
             case 0:
@@ -789,7 +870,7 @@ void Training_Run(void) {
                 D_8010D1FC = 0x18;
                 break;
             }
-        } else if (gPadPressed & 0x10) {
+        } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
             D_8010D1FC = 0x16;
         }
@@ -811,7 +892,7 @@ void Training_Run(void) {
                 if (D_8010D240 > 0) {
                     goto dec;
                 }
-                if (gPadPressed & 0x80) {
+                if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
                     S[2]++;
                 }
@@ -833,13 +914,18 @@ void Training_Run(void) {
         func_800BF980();
         S[1]++;
     case 25:
+#ifdef VERSION_JP
+        tx = D_800F6644[D_8010D204 + 6];
+        TR_TEXT2(D_8010D204, 0);
+#else
         col = -1;
         tx = D_800F6644[S[3] + 6];
         Dlg_DrawText(tx, 8, 0xB0, col, col);
+#endif
         func_800BFAE4(4);
         if (gDlgTextDone) {
             func_800BFB7C(4);
-            if (gPadPressed & 0x80) {
+            if (gPadPressed & SM_PAD_CLOSE) {
                 Snd_PlaySe(3);
                 S[1] = 0x12;
             }
@@ -965,7 +1051,7 @@ void Training_Run(void) {
             Dlg_DrawText(D_800F6668, 8, 0xB0, -1, -1);
             if (gDlgTextDone) {
                 func_800BFB7C(4);
-                if (gPadPressed & 0x80) {
+                if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
                     S[2]++;
                 }
@@ -980,7 +1066,7 @@ void Training_Run(void) {
             S[2]++;
         case 5:
             for (i = 0; i < 4; i++) {
-                for (it = 0; it < 19; it++) {
+                for (it = 0; it < TR_ROW; it++) {
                     buf[i][it] = D_800F66DC[i][it];
                 }
             }
@@ -992,35 +1078,35 @@ void Training_Run(void) {
                 it = w[10];
                 func_8001B324(pi, pd);
                 i = digits[6];
-                x = 0xFA0;
+                x = TR_BLANK;
                 if (i != 0) {
-                    x = i + 0x5B6;
+                    x = i + TR_DIGIT;
                 }
-                buf[0][9] = x;
-                buf[0][10] = (u16)digits[7] + 0x5B6;
+                buf[0][TR_NUM] = x;
+                buf[0][TR_NUM + 1] = (u16)digits[7] + TR_DIGIT;
                 it = w[11];
                 func_8001B324(pi, pd);
                 i = digits[6];
-                x = 0xFA0;
+                x = TR_BLANK;
                 if (i != 0) {
-                    x = i + 0x5B6;
+                    x = i + TR_DIGIT;
                 }
-                buf[1][9] = x;
-                buf[1][10] = (u16)digits[7] + 0x5B6;
+                buf[1][TR_NUM] = x;
+                buf[1][TR_NUM + 1] = (u16)digits[7] + TR_DIGIT;
                 it = w[12];
                 func_8001B324(pi, pd);
                 i = digits[6];
-                x = 0xFA0;
+                x = TR_BLANK;
                 if (i != 0) {
-                    x = i + 0x5B6;
+                    x = i + TR_DIGIT;
                 }
-                buf[2][9] = x;
-                buf[2][10] = (u16)digits[7] + 0x5B6;
+                buf[2][TR_NUM] = x;
+                buf[2][TR_NUM + 1] = (u16)digits[7] + TR_DIGIT;
             }
             Dlg_DrawText(buf, 8, 0xB0, -1, -1);
             if (gDlgTextDone) {
                 func_800BFB7C(4);
-                if (gPadPressed & 0x80) {
+                if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
                     S[2]++;
                 }
@@ -1031,14 +1117,12 @@ void Training_Run(void) {
             D_8010D234 = Rng_Range(8);
             S[2]++;
         case 7:
-            {
-                s32 c = D_8010D234 == 7 ? 0x26 : -1;
-                tx = D_800F6D44[D_8010D234];
-                Dlg_DrawText(tx, 8, 0xB0, -1, c);
-            }
+            TR_LAST_COLOR(col);
+            tx = D_800F6D44[D_8010D234];
+            Dlg_DrawText(tx, 8, 0xB0, -1, col);
             func_800BFAE4(4);
             if (gDlgTextDone) {
-                if (gPadPressed & 0x80) {
+                if (gPadPressed & SM_PAD_CLOSE) {
                     S[2]++;
                 }
             }
@@ -1051,11 +1135,9 @@ void Training_Run(void) {
             if (D_8008A756 == 0) {
                 S[2]++;
             }
-            {
-                s32 c = D_8010D234 == 7 ? 0x26 : -1;
-                tx = D_800F6D44[D_8010D234];
-                Dlg_DrawText(tx, 8, 0xB0, -1, c);
-            }
+            TR_LAST_COLOR(col);
+            tx = D_800F6D44[D_8010D234];
+            Dlg_DrawText(tx, 8, 0xB0, -1, col);
             break;
         default:
             S[1] = 100;

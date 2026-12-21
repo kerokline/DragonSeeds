@@ -104,6 +104,11 @@ extern s32 *D_8008D710;
 extern s16 D_8008D768[2];
 extern s32 D_8008D76C;
 extern s16 D_800972FC;
+#ifdef VERSION_JP
+/* An object of JOB/VS.X. The VS map holds its name, so the exe uses the name
+ * that splat gives to the JP address. */
+#define D_800EE5B8 D_800EC130
+#endif
 extern S800EE5B8 D_800EE5B8[2];
 
 static inline void Model_ResetCoord(GsDOBJ2 *obj) {

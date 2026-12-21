@@ -1,5 +1,34 @@
 #include "common.h"
 
+/* JP (JP disc) draws other text: 7 glyphs in each row, 16 pixels wide, with
+   other codes. The save block is 0xD80 bytes, with shorter name fields. JP
+   does not test the pause. */
+#ifdef VERSION_JP
+#define GLYPH_W 16
+#define ROUND_GLYPH 0x21
+#define ROUND_X 0x80
+#define TITLE_LEN 7
+#define TITLE_X 0xB0
+#define PLAYER_GLYPH 0x22
+#define HEAD_LEN 7
+#define HEAD_X 0x10
+#define NAME_CUT 0x10
+#define KIND_CUT 0x20
+#define SAVE_SIZE 0xD80
+#else
+#define GLYPH_W 8
+#define ROUND_GLYPH 0x5B6
+#define ROUND_X 0xB0
+#define TITLE_LEN 22
+#define TITLE_X 0x78
+#define PLAYER_GLYPH 0x5B7
+#define HEAD_LEN 15
+#define HEAD_X 8
+#define NAME_CUT 0
+#define KIND_CUT 0
+#define SAVE_SIZE 0x1000
+#endif
+
 typedef struct {
     s32 unk0;
     s32 unk4;
@@ -30,10 +59,10 @@ typedef struct {
 } D_80091DB8_t;
 
 typedef struct {
-    u8 pad0[0x321];
+    u8 pad0[0x321 - NAME_CUT];
     u8 unk321;
     u8 unk322;
-    u8 pad323[0x348 - 0x323];
+    u8 pad323[0x348 - KIND_CUT - (0x323 - NAME_CUT)];
     u8 unk348;
     u8 unk349;
     u8 pad34A[0x356 - 0x34A];
@@ -68,7 +97,7 @@ typedef struct {
     u8 pad39B;
     u16 unk39C;
     u16 unk39E;
-    u8 pad3A0[0x1000 - 0x3A0];
+    u8 pad3A0[SAVE_SIZE - (0x3A0 - KIND_CUT)];
 } Fighter;
 
 typedef struct {
@@ -120,7 +149,6 @@ extern D_800A84A8_t D_800A84A8;
 extern Pair D_800A8498[];
 extern s32 gBattleCtx[];
 extern D_80091DB8_t gTeam[];
-extern s32 D_8008A9B8;
 extern s32 D_800A8430;
 extern s16 D_8008A756;
 extern s8 D_800884C0;
@@ -129,7 +157,7 @@ extern D_800A66C8_t D_800A66C8[];
 extern Item D_800A2BE8[];
 extern Item D_800A30A4[];
 extern Fighter gSave[];
-extern u8 D_800A81FC[];
+extern u8 D_800A81FC[][6];
 extern D_80084340_t gBattleSetup;
 extern u8 D_800A83DC[];
 extern s32 gCmModeState;
@@ -199,7 +227,7 @@ void func_8009F830(void) {
                 gTeam[0].unk18 += 1;
                 break;
             default:
-                if (D_8008A9B8 != 0) {
+                if (gBattleCtx[8] != 0) {
                     gTeam[0].unk18++;
                     gTeam[1].unk18++;
                 }
@@ -321,7 +349,7 @@ void func_8009F830(void) {
             n = D_800A5BE8[id].unk0[5];
             gSave[p].unk395 = n;
             gSave[p].unk39C = gSave[p].unk321;
-            gSave[p].unk39E = D_800A81FC[gSave[p].unk348 + gSave[p].unk349 * 6];
+            gSave[p].unk39E = D_800A81FC[gSave[p].unk349][gSave[p].unk348];
             gSave[p].unk390 = D_800A2BE8[gSave[p].unk38F].unk0[2];
             gSave[p].unk392 = D_800A2BE8[gSave[p].unk38F].unk0[4];
             gSave[p].unk393 = func_800A19E0(0, gSave[p].unk38F);
@@ -353,7 +381,10 @@ void func_8009F830(void) {
         gBattleCtx[5]++;
         break;
     }
-    if (gPadPaused == 0) {
+#ifndef VERSION_JP
+    if (gPadPaused == 0)
+#endif
+    {
         D_800A8458++;
     }
     if (D_800A8458 >= 14) {
@@ -372,18 +403,18 @@ void func_8009F830(void) {
         if (n == 1 && buf[6] == 0 && buf[5] == 0) {
             continue;
         }
-        Text_DrawGlyph(buf[n + 5] + 0x5B6, n * 8 + 0xB0, 0x28, 3);
+        Text_DrawGlyph(buf[n + 5] + ROUND_GLYPH, n * GLYPH_W + ROUND_X, 0x28, 3);
     }
-    for (n = 0; n < 22; n++) {
-        Text_DrawGlyph(D_800A80D0[n], n * 8 + 0x78, 0x28, 3);
+    for (n = 0; n < TITLE_LEN; n++) {
+        Text_DrawGlyph(D_800A80D0[n], n * GLYPH_W + TITLE_X, 0x28, 3);
     }
     id = 0x50;
     for (p = 0; p < 2; p++) {
         x = p * 0xA0 + 0x10;
-        Text_DrawGlyph(0x5B7 + p, x, 0x50, 3);
+        Text_DrawGlyph(PLAYER_GLYPH + p, x, 0x50, 3);
         y = id << 16;
-        for (n = 0; n < 15; n++) {
-            Text_DrawGlyph(D_800A80B0[n], x + (s16)(n * 8 + 8), y >> 16, 3);
+        for (n = 0; n < HEAD_LEN; n++) {
+            Text_DrawGlyph(D_800A80B0[n], x + (s16)(n * GLYPH_W + HEAD_X), y >> 16, 3);
         }
     }
     n = 6;

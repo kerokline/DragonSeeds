@@ -1,5 +1,21 @@
 #include "common.h"
 
+/* JP (JP disc) draws 7 glyphs, 16 pixels wide, with other codes, and it does
+   not test the pause. The pad mask is the one of 8009DF18.c. */
+#ifdef VERSION_JP
+#define PAD_OK 0x20
+#define GLYPH_W 16
+#define DIGIT_GLYPH 0x22
+#define HEAD_LEN 7
+#define HEAD_X 0x10
+#else
+#define PAD_OK 0x40
+#define GLYPH_W 8
+#define DIGIT_GLYPH 0x5B7
+#define HEAD_LEN 15
+#define HEAD_X 8
+#endif
+
 typedef struct {
     s32 unk0;
     s32 unk4;
@@ -78,7 +94,7 @@ void func_800A0D18(void) {
         if ((gPadPressed & 0x5000) || (gPad2Pressed & 0x5000)) {
             Snd_PlaySe(0);
             D_800A8518 = (D_800A8518 + 1) & 1;
-        } else if ((gPadPressed & 0x40) || (gPad2Pressed & 0x40)) {
+        } else if ((gPadPressed & PAD_OK) || (gPad2Pressed & PAD_OK)) {
             Snd_PlaySe(1);
             D_800A8480.unk0++;
         }
@@ -135,7 +151,10 @@ void func_800A0D18(void) {
         func_80035610(&D_80092170[6], &D_8008A7B0[D_800972FC], 0);
         break;
     }
-    if (gPadPaused == 0) {
+#ifndef VERSION_JP
+    if (gPadPaused == 0)
+#endif
+    {
         D_800A8458++;
     }
     if (D_800A8458 >= 14) {
@@ -167,10 +186,10 @@ void func_800A0D18(void) {
         x = j * 0xA0 + 0x10;
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         yy = 0x50;
-        Text_DrawGlyph(j + 0x5B7, x, yy, 3);
+        Text_DrawGlyph(j + DIGIT_GLYPH, x, yy, 3);
         yy = y - 0x10;
-        for (i = 0; i < 15; i++) {
-            Text_DrawGlyph(D_800A80B0[i], x + (s16)(i * 8 + 8), yy, 3);
+        for (i = 0; i < HEAD_LEN; i++) {
+            Text_DrawGlyph(D_800A80B0[i], x + (s16)(i * GLYPH_W + HEAD_X), yy, 3);
         }
     }
     func_800A09E0(1, 0x20, 0x10, 1);

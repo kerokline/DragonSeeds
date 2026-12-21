@@ -1,5 +1,17 @@
 #include "sm.h"
 
+/* JP names have 8 glyphs, 12 pixels apart (US 12, 8 apart), and JP stops at
+ * the first zero glyph. */
+#ifdef VERSION_JP
+#define WS_NAME 8
+#define WS_STEP 12
+#define WS_STOP(glyph) if ((glyph) == 0) { break; }
+#else
+#define WS_NAME 12
+#define WS_STEP 8
+#define WS_STOP(glyph)
+#endif
+
 void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
 void func_80035360(void *arg0, void *arg1, s32 arg2);
 void Text_DrawGlyph(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
@@ -37,12 +49,12 @@ extern s16 D_8010D2D0[];
 extern u8 D_800F8750[][8];
 extern u8 D_800F8768[][8];
 extern u8 D_800F8920[];
-extern s16 D_800F6E2C[][12];
-extern s16 D_800F778C[][12];
+extern s16 D_800F6E2C[][WS_NAME];
+extern s16 D_800F778C[][WS_NAME];
 extern s16 D_800F7EDC[][6];
 extern s16 D_800F8398[][6];
 
-/* US 0x800C4228 */
+/* US 0x800C4228, JP 0x800C1B20 */
 void WeaponShop_DrawStock(s32 arg0) {
     Unk24 p;
     float scale;
@@ -87,9 +99,10 @@ void WeaponShop_DrawStock(s32 arg0) {
     switch (D_800F874D & 1) {
         case 0:
             for (i = 0; i < D_8010D2C8[D_8010D34C] + 2; i++) {
-                for (j = 0; j < 12; j++) {
+                for (j = 0; j < WS_NAME; j++) {
+                    WS_STOP(D_800F6E2C[(D_800F8750[D_8010D34C][i] + D_800F8920[D_8010D34C]) * 2][j])
                     Text_DrawGlyph(D_800F6E2C[name = (D_800F8750[D_8010D34C][i] + D_800F8920[D_8010D34C]) * 2][j],
-                                  D_8010DAE0.unk4 + (s16)(j * 8 + 0xA4), i * 16 + 0x28, 0x20001);
+                                  D_8010DAE0.unk4 + (s16)(j * WS_STEP + 0xA4), i * 16 + 0x28, 0x20001);
                 }
                 func_800C3EE0(D_800F7EDC[price = (D_800F8750[D_8010D34C][i] + D_800F8920[D_8010D34C]) * 2][0] * scale,
                               (s16)(D_8010DAE0.unk4 + 0x134), (s16)(i * 16 + 0x28), 0x80);
@@ -97,9 +110,10 @@ void WeaponShop_DrawStock(s32 arg0) {
             break;
         case 1:
             for (i = 0; i < D_8010D2D0[D_8010D34C] + 1; i++) {
-                for (j = 0; j < 12; j++) {
+                for (j = 0; j < WS_NAME; j++) {
+                    WS_STOP(D_800F778C[(D_800F8768[D_8010D34C][i] + D_800F8920[D_8010D34C + 3]) * 2][j])
                     Text_DrawGlyph(D_800F778C[name = (D_800F8768[D_8010D34C][i] + D_800F8920[D_8010D34C + 3]) * 2][j],
-                                  D_8010DAE0.unk4 + (s16)(j * 8 + 0xA4), i * 16 + 0x28, 0x20001);
+                                  D_8010DAE0.unk4 + (s16)(j * WS_STEP + 0xA4), i * 16 + 0x28, 0x20001);
                 }
                 func_800C3EE0(D_800F8398[price = (D_800F8768[D_8010D34C][i] + D_800F8920[D_8010D34C + 3]) * 2][0] * scale,
                               (s16)(D_8010DAE0.unk4 + 0x134), (s16)(i * 16 + 0x28), 0x80);

@@ -1,8 +1,22 @@
 #include "common.h"
 
+#ifdef VERSION_JP
+/* A dragon record: 0x72 bytes on JP (names of 6 glyphs). The JP save block
+   has 0xD80 bytes. */
+#define REC_CUT 0x10
+#define REC_FIRST 0x310
+#define SAVE_SIZE 0xD80
+#define SAVE_RECS 23
+#else
 /* A dragon record: 0x82 bytes. */
+#define REC_CUT 0
+#define REC_FIRST 0x320
+#define SAVE_SIZE 0x1000
+#define SAVE_RECS 25
+#endif
+
 typedef struct {
-    u8 pad0[0x6F];
+    u8 pad0[0x6F - REC_CUT];
     u8 unk6F;
     u8 pad70[5];
     u8 unk75;
@@ -10,14 +24,14 @@ typedef struct {
     s16 unk7C;
     s16 unk7E;
     u8 pad80[2];
-} Rec82;
+} Rec;
 
-/* The save block of a player: 0x1000 bytes. The number of records is not
-   known. 25 is the most that fits. */
+/* The save block of a player. The number of records is not known.
+   SAVE_RECS is the most that fits. */
 typedef struct {
-    u8 pad0[0x320];
-    Rec82 unk320[25];
-    u8 padFD2[0x1000 - 0x320 - 25 * 0x82];
+    u8 pad0[REC_FIRST];
+    Rec unk320[SAVE_RECS];
+    u8 padFD2[SAVE_SIZE - REC_FIRST - SAVE_RECS * sizeof(Rec)];
 } Save;
 
 typedef struct {
@@ -141,7 +155,9 @@ void func_800B98B4(void) {
 
     func_800168F4(D_8009E2CC, BUF);
     for (i = 0; i < 2; i++) {
-        p = BUF + 1;
+        p = BUF;
+        n = *p; /* the count, not used; JP needs the read */
+        p++;
         p += gSave[i].unk320[gBattleSetup.unk8[i]].unk6F >> 1;
         q = BUF + (*p >> 2);
         p = q;

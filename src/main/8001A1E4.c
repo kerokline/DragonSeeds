@@ -104,10 +104,13 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
         D_80092148.idx = 0;
         D_80092148.state = 1;
     case 1:
-        h = D_800522AC[D_80092148.idx].h;
         scale = D_800522AC[D_80092148.idx].scale;
+        h = D_800522AC[D_80092148.idx].h;
         yoff = 10 - (h - 4) / 2;
-        if (gPadPaused == 0) {
+#ifndef VERSION_JP /* JP does not test gPadPaused. */
+        if (gPadPaused == 0)
+#endif
+        {
             D_80092148.idx++;
         }
         if (D_80092148.idx >= 9) {

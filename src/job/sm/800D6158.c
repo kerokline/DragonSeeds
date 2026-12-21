@@ -53,12 +53,12 @@ typedef struct {
 } Ot;
 extern Ot D_8008A7B0[];
 
-/* US 0x800D6158 */
+/* US 0x800D6158, JP 0x800D3840 */
 s32 func_800D6158(void) {
     POLY_FT4 p;
-    u8 col[12] = {0x40, 0, 0, 0, 0x40, 0, 0, 0, 0x40, 0x40, 0x30, 0};
     s16 j = 0;
     s16 side = 0;
+    u8 col[12] = {0x40, 0, 0, 0, 0x40, 0, 0, 0, 0x40, 0x40, 0x30, 0};
     s16 i;
     s16 x;
     s16 y;
@@ -80,6 +80,11 @@ s32 func_800D6158(void) {
                 D_8010D978[i] = 0;
             }
         }
+        /* REFACTOR(weight): this test leaves no code. It keeps the first
+         * `j = 0` alive, as in retail. */
+        if (j != 0) {
+            j = 0;
+        }
         D_8010DA78[0] = 0;
         for (i = 1; i < 10; i++) {
             D_8010DA78[i] = D_8010DA78[i - 1] + Rng_Range(6) + 10;
@@ -92,11 +97,7 @@ s32 func_800D6158(void) {
         D_80092170[6].unk15 -= 8;
         D_80092170[6].unk16 -= 8;
     }
-    /* REFACTOR(weight): this test leaves no code. It keeps the first `j = 0`
-     * alive, as in retail. */
-    if (j != 0) {
-        j = 0;
-    }
+
     D_8010DA8C++;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 24; j++) {

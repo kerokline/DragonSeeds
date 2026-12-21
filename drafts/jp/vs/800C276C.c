@@ -1,4 +1,4 @@
-/* JP draft for JP 0x800C0BA8 (twin of US func_800C276C): try.py --version jp count 289 (loose 131), retail 651 ours 645. First difference: frame 0x110 vs 0x118 and j in s8 (ours t1); strip loop keeps r0/r1/joff in stack slots 0xD0/0xD4/0xD8. */
+/* JP draft for JP 0x800C0BA8 (twin of US func_800C276C): try.py --version jp --aligned count 33, retail 651 ours 655. Only the set-up of r0 in the strip loop is open: retail has one stack slot for the row sum of r0 (+0x58 in each pass), ours has j * 22 there. */
 #include "common.h"
 #include "gte.h"
 
@@ -172,24 +172,24 @@ void func_800C276C(void) {
     c = 0;
     p = D_800F06B8[D_800972FC];
     for (k = 0; k < 2; k++) {
-        r1 = D_800EE660[1];
-        r0 = D_800EE660[0];
-        for (j = 0; j < 21; r1 += 22, j++, r0 += 22) {
+        for (j = 0; j < 21; j++) {
             for (i = c; i < 21; p += 2, i += 2) {
-                if (r0[i].vx < -0xA0 && r1[i].vx < -0xA0 &&
-                    r0[i + 1].vx < -0xA0 && r1[i + 1].vx < -0xA0) {
+                r1 = &(*(D_800EE660 + j + 1))[i];
+                r0 = &((DVECTOR *)D_800EE660)[(j) * 22 + i];
+                if (r0[0].vx < -0xA0 && r1[0].vx < -0xA0 &&
+                    r0[1].vx < -0xA0 && r1[1].vx < -0xA0) {
                     continue;
                 }
-                if (r0[i].vy < D_8008D62C && r1[i].vy < D_8008D62C &&
-                    r0[i + 1].vy < D_8008D62C && r1[i + 1].vy < D_8008D62C) {
+                if (r0[0].vy < D_8008D62C && r1[0].vy < D_8008D62C &&
+                    r0[1].vy < D_8008D62C && r1[1].vy < D_8008D62C) {
                     continue;
                 }
-                if (r0[i].vx > 0xA0 && r1[i].vx > 0xA0 &&
-                    r0[i + 1].vx > 0xA0 && r1[i + 1].vx > 0xA0) {
+                if (r0[0].vx > 0xA0 && r1[0].vx > 0xA0 &&
+                    r0[1].vx > 0xA0 && r1[1].vx > 0xA0) {
                     continue;
                 }
-                if (r0[i].vy > 0x78 && r1[i].vy > 0x78 &&
-                    r0[i + 1].vy > 0x78 && r1[i + 1].vy > 0x78) {
+                if (r0[0].vy > 0x78 && r1[0].vy > 0x78 &&
+                    r0[1].vy > 0x78 && r1[1].vy > 0x78) {
                     continue;
                 }
                 func_80034744(&col, D_800EF0F8[j][i], &out);
@@ -208,17 +208,17 @@ void func_800C276C(void) {
                 p->r3 = out.r;
                 p->g3 = out.g;
                 p->b3 = out.b;
-                x = r0[i].vy;
-                p->x0 = r0[i].vx;
+                x = r0[0].vy;
+                p->x0 = r0[0].vx;
                 p->y0 = x;
-                x = r1[i].vy;
-                p->x1 = r1[i].vx;
+                x = r1[0].vy;
+                p->x1 = r1[0].vx;
                 p->y1 = x;
-                x = r0[i + 1].vy;
-                p->x2 = r0[i + 1].vx;
+                x = r0[1].vy;
+                p->x2 = r0[1].vx;
                 p->y2 = x;
-                x = r1[i + 1].vy;
-                p->x3 = r1[i + 1].vx;
+                x = r1[1].vy;
+                p->x3 = r1[1].vx;
                 p->y3 = x;
                 func_80035440(p, &D_8008A7B0[D_800972FC], 0);
             }

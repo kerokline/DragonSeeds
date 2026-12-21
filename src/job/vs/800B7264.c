@@ -234,7 +234,11 @@ void func_800B7264(s32 arg0) {
             }
         }
     }
-    if (D_800EDAD0 == 0) {
+#ifndef VERSION_JP
+    /* JP does not test the pause. */
+    if (D_800EDAD0 == 0)
+#endif
+    {
         D_800C9328[arg0]++;
     }
     if (D_800C9328[arg0] >= 25) {

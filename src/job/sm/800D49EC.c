@@ -47,6 +47,13 @@ extern u32 D_8010DB44;
 extern s16 D_800972FC;
 extern u8 D_8008A7D8[][20];
 
+/* JP has no pause test. */
+#ifdef VERSION_JP
+#define BF_UNPAUSED 1
+#else
+#define BF_UNPAUSED (gPadPaused == 0)
+#endif
+
 #define SPRITE_COLOR(spr, save)                                                \
     for (m = 0; m < 4; m++) {                                                  \
         (spr).unk4 = (save) + m * 0x82;                                        \
@@ -67,7 +74,7 @@ extern u8 D_8008A7D8[][20];
         func_80035610(&(spr), D_8008A7D8[D_800972FC], 1);                      \
     }
 
-/* US 0x800D49EC */
+/* US 0x800D49EC, JP 0x800D21EC */
 void func_800D49EC(u8 mode) {
     s16 i;
     s16 m;
@@ -147,14 +154,14 @@ void func_800D49EC(u8 mode) {
 
     if (D_8010D8D8[0].unk14 < 0x40) {
         for (i = 0; i < 4; i++) {
-            if (gPadPaused == 0) {
+            if (BF_UNPAUSED) {
                 D_8010D8D8[i].unk14++;
             }
             D_8010D8D8[i].unk15 = D_8010D8D8[i].unk16 = D_8010D8D8[i].unk14;
         }
     }
-    if ((s8)D_8010D878.unk14 >= 0) {
-        if (gPadPaused == 0) {
+    if (D_8010D878.unk14 < 0x80) {
+        if (BF_UNPAUSED) {
             D_8010D878.unk14++;
         }
         D_8010D8A8.unk14 = D_8010D8A8.unk15 = D_8010D8A8.unk16 = D_8010D878.unk14;
@@ -168,7 +175,7 @@ void func_800D49EC(u8 mode) {
             Snd_PlaySe(7);
         }
         if (D_8010AE30 == 0 && D_8010AE31 != 0) {
-            if (gPadPaused == 0) {
+            if (BF_UNPAUSED) {
                 D_8010D8D8[(D_8010AE32 + 1) % 4].unk14 -= 0x10;
             }
             if (D_8010D8D8[(D_8010AE32 + 1) % 4].unk14 == 0) {
@@ -176,7 +183,7 @@ void func_800D49EC(u8 mode) {
                 D_8010AE30 = 1;
             }
         } else if (D_8010AE30 == 1 && D_8010AE31 != 0) {
-            if (gPadPaused == 0) {
+            if (BF_UNPAUSED) {
                 D_8010D8D8[(D_8010AE32 + 1) % 4].unk14 += 0x10;
             }
             if (D_8010D8D8[(D_8010AE32 + 1) % 4].unk14 == 0xF0) {
@@ -186,7 +193,7 @@ void func_800D49EC(u8 mode) {
             }
         } else {
             if (D_8010D8D8[(D_8010AE32 + 1) % 4].unk14 > 0x40) {
-                if (gPadPaused == 0) {
+                if (BF_UNPAUSED) {
                     D_8010D8D8[(D_8010AE32 + 1) % 4].unk14 -= 0x10;
                 }
             }
@@ -205,12 +212,12 @@ void func_800D49EC(u8 mode) {
     }
 
     if (mode != 0) {
-        if (gPadPaused == 0) {
+        if (BF_UNPAUSED) {
             D_8010D878.unk4 -= D_8010D417;
             D_8010D8AC = D_8010D878.unk4 - 0x10;
         }
     }
-    if (gPadPaused == 0) {
+    if (BF_UNPAUSED) {
         for (i = 0; i < 4; i++) {
             D_8010D8D8[i].unk4 -= D_8010D417;
         }
@@ -247,7 +254,7 @@ void func_800D49EC(u8 mode) {
 
     for (m = 0; m < 4; m++) {
         D_8010D8D8[0].unk4 = sp38 + m * 0x82;
-        if (gPadPaused == 0) {
+        if (BF_UNPAUSED) {
             if (!(D_8010DB44 & 1) && D_8010D868[m] == 0) {
                 D_8010D860[m]--;
             }
@@ -270,7 +277,7 @@ void func_800D49EC(u8 mode) {
         for (i = 0; i < 3; i++) {
             r0 = Rng_Range(3);
             r1 = Rng_Range(0x20);
-            if (gPadPaused == 0) {
+            if (BF_UNPAUSED) {
                 if (r0 == 0) {
                     D_8010D418[i + k * 3]++;
                 } else if (r0 == 1) {
