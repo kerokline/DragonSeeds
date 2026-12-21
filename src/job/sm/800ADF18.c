@@ -48,11 +48,18 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
 void Ending_Load(void);
 s32 Ending_Run(s32 arg0);
 
-/* A dragon record, 0x80 bytes. */
+/* A dragon record, 0x80 bytes on US and 0x70 on JP. JP names are 6 glyphs:
+ * the fields after the name are 0x10 lower. The field names are the US
+ * offsets. */
 typedef struct {
     /* 0x00 */ union { u32 w; struct { u8 unk0, unk1, unk2, unk3; } b; } u0;
+#ifdef VERSION_JP
+    /* 0x04 */ u16 name[6];
+    /* 0x10 */ u8 pad18[4];
+#else
     /* 0x04 */ u16 name[10];
     /* 0x18 */ u8 pad18[0xC];
+#endif
     /* 0x24 */ u16 age;
     /* 0x26 */ u8 pad26[2];
     /* 0x28 */ union { u32 w; struct { u8 a, b, c, d; } b; } u28;
@@ -96,10 +103,14 @@ typedef struct {
     /* 0x7E */ s16 unk7E;
 } Rec;
 
-/* An entry of the champion list, 0x38 bytes. */
+/* An entry of the champion list, 0x38 bytes on US and 0x24 on JP. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x00 */ u16 name[6];
+#else
     /* 0x00 */ u16 name[10];
     /* 0x14 */ u8 pad14[0xC];
+#endif
     /* 0x20 */ u16 age;
     /* 0x22 */ s16 species;
     /* 0x24 */ s32 date[4];
@@ -107,6 +118,23 @@ typedef struct {
     /* 0x35 */ u8 pad35[3];
 } Champ;
 
+#ifdef VERSION_JP
+/* A JP save block, 0xD80 bytes. The dragon record 0 is at 0x310. */
+typedef struct {
+    /* 0x000 */ u8 unk0[0x214];
+    /* 0x214 */ s32 money;
+    /* 0x218 */ s32 date[4]; /* year, month, day, hour */
+    /* 0x228 */ u8 unk238;
+    /* 0x229 */ u8 unk239[0x310 - 0x229];
+    /* 0x310 */ Rec rec;
+    /* 0x380 */ u8 unk3A0[0xB1E - 0x380];
+    /* 0xB1E */ u16 flags;
+    /* 0xB20 */ u8 unkC50[4];
+    /* 0xB24 */ Champ champ[16];
+    /* 0xD64 */ u8 trophy[3][5];
+    /* 0xD73 */ u8 unkFE3[0xD80 - 0xD73];
+} Save;
+#else
 /* A save block, 0x1000 bytes. The dragon record 0 is at 0x320. */
 typedef struct {
     /* 0x000 */ u8 unk0[0x224];
@@ -122,6 +150,7 @@ typedef struct {
     /* 0xFD4 */ u8 trophy[3][5];
     /* 0xFE3 */ u8 unkFE3[0x1000 - 0xFE3];
 } Save;
+#endif
 
 /* A weapon or reflector row, 12 bytes. */
 typedef struct {
@@ -195,7 +224,6 @@ extern s32 D_8008A748;
 extern s32 D_8008A774;
 extern s32 D_8008A778;
 extern s32 D_80092150;
-extern u8 D_80084346;
 extern u8 D_800884C0;
 extern Unk24 D_80092170[];
 extern Unk24 D_80092224[];
@@ -235,6 +263,9 @@ typedef struct {
     s8 y;
 } Msg2;
 extern Msg2 D_800EF040[];
+#ifdef VERSION_JP
+extern Msg2 D_800E9CD8_jp[]; /* JP-only: the marks of the D_800F0AFC texts */
+#endif
 extern u16 D_800EF0B0[];
 extern u16 D_800EFC78[];
 extern u16 D_800EFF70[];
@@ -258,6 +289,26 @@ extern BSetup gBattleSetup;
 extern s32 gBattleCtx[];
 extern StoryState gStoryState;
 
+#ifdef VERSION_JP
+#define TN_UNPAUSED 1
+#define TN_NAME_LEN 6
+#define TN_TALK_X (-8)
+/* A place in a text where the glyph colour changes: an argument of
+ * Dlg_DrawText. */
+#define TN_MARK_5 13
+#define TN_MARK_17 1
+#define TN_CLASS_X 0x20
+#define TN_RANK_X 0x30
+#else
+#define TN_UNPAUSED (gPadPaused == 0)
+#define TN_NAME_LEN 10
+#define TN_TALK_X 4
+#define TN_MARK_5 0x13
+#define TN_MARK_17 0x26
+#define TN_CLASS_X 0x18
+#define TN_RANK_X 0x18
+#endif
+
 #define PANEL_DLG() \
     func_8001AE4C(4, 0, 0x300, 0x100, 0, 0xC0, 0xD0, 0x10, 0x10, 0, 0, 0x380, 0x1E4)
 
@@ -269,7 +320,7 @@ extern StoryState gStoryState;
 
 #define TAIL_TALK() \
     func_800BFC08(0); \
-    func_800193DC(4, D_8010D230[0] - 0x68, D_8010D230[2], 0x48); \
+    func_800193DC(TN_TALK_X, D_8010D230[0] - 0x68, D_8010D230[2], 0x48); \
     func_80035440(D_80092078, D_8005AC58[D_800972FC], 4)
 
 /* Count the opponent with the same model. */
@@ -285,11 +336,11 @@ extern StoryState gStoryState;
 
 /* Put the opponent in the dragon record of save block 1. */
 #define LOAD_OPPONENT(tbl, stats, row, spr) \
-    species = tbl[row][D_8010D270 * 4]; \
+    foeSpecies = tbl[row][D_8010D270 * 4]; \
     type = tbl[row][D_8010D270 * 4 + 1]; \
     stage = tbl[row][D_8010D270 * 4 + 2]; \
     path = tbl[row][D_8010D270 * 4 + 3]; \
-    gSave[1].rec.u0.b.unk1 = species; \
+    gSave[1].rec.u0.b.unk1 = foeSpecies; \
     gSave[1].rec.u0.b.unk2 = type; \
     gSave[1].rec.u28.b.a = stage; \
     gSave[1].rec.u28.b.b = path; \
@@ -392,7 +443,7 @@ extern StoryState gStoryState;
         if (gPadPressed & 0x5000) { \
             Snd_PlaySe(0); \
             D_8010D230[4]++; \
-        } else if (gPadPressed & 0x40) { \
+        } else if (gPadPressed & SM_PAD_OK) { \
             Snd_PlaySe(1); \
             if (D_8010D230[4] == 0) { \
                 D_8010D230[3] = 0; \
@@ -401,7 +452,7 @@ extern StoryState gStoryState;
                 D_8010D230[3] = 1; \
                 D_8010D1F8[2]++; \
             } \
-        } else if (gPadPressed & 0x10) { \
+        } else if (gPadPressed & SM_PAD_BACK) { \
             Snd_PlaySe(4); \
             D_8010D230[3] = 1; \
             D_8010D1F8[2]++; \
@@ -434,6 +485,7 @@ void Tournament_Run(void) {
     s32 slot;
     s32 row;
     s32 species;
+    s32 foeSpecies;
     s32 type;
     s32 stage;
     s32 path;
@@ -478,16 +530,16 @@ void Tournament_Run(void) {
         D_8010D230[0] = 0x110;
         D_8010D1F8[1]++;
     case 1:
-        if (gPadPressed & 0x40) {
+        if (gPadPressed & SM_PAD_OK) {
             D_8010D230[0] = 0;
         }
         if (D_8010D230[0] >= 2) {
-            if (gPadPaused == 0) {
+            if (TN_UNPAUSED) {
                 D_8010D230[0] -= 2;
             }
         } else {
             D_8010D230[0] = 0;
-            if (gPadPaused == 0) {
+            if (TN_UNPAUSED) {
                 D_8010D230[4]++;
             }
         }
@@ -499,7 +551,7 @@ void Tournament_Run(void) {
             }
         }
         func_800BFC08(0);
-        func_800193DC(4, D_8010D230[0] - 0x68, D_8010D230[2], 0x48);
+        func_800193DC(TN_TALK_X, D_8010D230[0] - 0x68, D_8010D230[2], 0x48);
         PANEL_DLG();
         for (i = 0; i < 2; i++) {
             func_8001AE4C(8, 1, D_800F0B44[i].x, D_800F0B44[i].y, 0x1000000, 0,
@@ -534,14 +586,14 @@ void Tournament_Run(void) {
                     if (gPadPressed & 0x5000) {
                         Snd_PlaySe(0);
                         D_8010D230[5]++;
-                    } else if (gPadPressed & 0x40) {
+                    } else if (gPadPressed & SM_PAD_OK) {
                         Snd_PlaySe(1);
                         if (D_8010D230[5] == 0) {
                             D_8010D1E0[0] = 2;
                         } else {
                             D_8010D1E0[0] = 0xA;
                         }
-                    } else if (gPadPressed & 0x10) {
+                    } else if (gPadPressed & SM_PAD_BACK) {
                         Snd_PlaySe(4);
                         D_8010D1E0[0] = 0xA;
                     }
@@ -558,7 +610,7 @@ void Tournament_Run(void) {
             func_800BFAE4(4);
             if (gDlgTextDone != 0) {
                 func_800BFB7C(4);
-                if (gPadPressed & 0x80) {
+                if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
                     D_8010D1E0[0]++;
                 }
@@ -583,7 +635,7 @@ void Tournament_Run(void) {
         case 1:
             mx = -1;
             if (D_8010D1E0[1] == 0) {
-                mx = 0x13;
+                mx = TN_MARK_5;
             }
             if (D_8010D1E0[1] == 2) {
                 mx = 0;
@@ -593,7 +645,7 @@ void Tournament_Run(void) {
             func_800BFAE4(4);
             if (gDlgTextDone != 0) {
                 func_800BFB7C(4);
-                if (gPadPressed & 0x80) {
+                if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
                     D_8010D1E0[0]++;
                 }
@@ -618,11 +670,11 @@ void Tournament_Run(void) {
             if (gDlgTextDone != 0) {
                 if (D_8010D230[6] == 0) {
                     func_800BFB7C(4);
-                    if (gPadPressed & 0x80) {
+                    if (gPadPressed & SM_PAD_CLOSE) {
                         Snd_PlaySe(3);
                         D_8010D1E0[0]++;
                     }
-                } else if (gPadPressed & 0x50) {
+                } else if (gPadPressed & (SM_PAD_OK | SM_PAD_BACK)) {
                     D_8010D1E0[0]++;
                 }
             }
@@ -675,7 +727,7 @@ void Tournament_Run(void) {
                 D_80092170[3].unk6 = i * 0x18 - 0x54;
                 func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
             }
-            if (gPadPaused == 0) {
+            if (TN_UNPAUSED) {
                 D_8010D230[3]++;
             }
             if (D_8010D230[3] >= 0xA) {
@@ -705,7 +757,7 @@ void Tournament_Run(void) {
             if (++D_8010D230[1] >= 3) {
                 D_8010D230[1] = 0;
             }
-        } else if (gPadPressed & 0x40) {
+        } else if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
             switch (D_8010D230[1]) {
             case 0:
@@ -753,7 +805,7 @@ void Tournament_Run(void) {
                 D_8010D1F8[1] = 0xC;
                 break;
             }
-        } else if (gPadPressed & 0x10) {
+        } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
             Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);
             D_8010D1F8[1] = 0xA;
@@ -773,8 +825,10 @@ void Tournament_Run(void) {
             D_80092170[3].unk6 = i * 0x18 - 0x60;
             func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
         }
+#ifndef VERSION_JP
         func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
         func_80035610(&D_80092170[1], D_8005AC58[D_800972FC], 2);
+#endif
         TAIL_TALK();
         break;
     case 10:
@@ -786,7 +840,7 @@ void Tournament_Run(void) {
         Dlg_DrawText((s32)D_800EB49C, 8, 0xB0, -1, -1);
         switch (D_8010D1F8[2]) {
         case 0:
-            if (gDlgTextDone != 0 && (gPadPressed & 0x80)) {
+            if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 Fade_Start(0x10001, 0x20, 0x50000000, 0);
                 func_8001A840(1, 0, 0x10E, 0x1E);
                 D_8010D1F8[2]++;
@@ -811,7 +865,7 @@ void Tournament_Run(void) {
         func_800BFAE4(4);
         if (gDlgTextDone != 0) {
             func_800BFB7C(4);
-            if (gPadPressed & 0x80) {
+            if (gPadPressed & SM_PAD_CLOSE) {
                 Snd_PlaySe(3);
                 D_8010D1F8[1] = 6;
             }
@@ -823,12 +877,20 @@ void Tournament_Run(void) {
         D_8010D1F8[1]++;
     case 15:
         my = -1;
+#ifdef VERSION_JP
+        if (D_8010D230[6] == 3) {
+            my = 0;
+        }
+        tx = D_800EC084[D_8010D230[6]];
+        Dlg_DrawText(tx, 8, 0xB0, -1, my);
+#else
         tx = D_800EC084[D_8010D230[6]];
         Dlg_DrawText(tx, 8, 0xB0, my, my);
+#endif
         func_800BFAE4(4);
         if (gDlgTextDone != 0) {
             func_800BFB7C(4);
-            if (gPadPressed & 0x80) {
+            if (gPadPressed & SM_PAD_CLOSE) {
                 Snd_PlaySe(3);
                 D_8010D1F8[1] = 6;
             }
@@ -855,10 +917,10 @@ void Tournament_Run(void) {
             Dlg_DrawText((s32)D_800EC414, 8, 0xB0, -1, -1);
             func_800BFAE4(4);
             if (gDlgTextDone != 0) {
-                if (gPadPressed & 0x40) {
+                if (gPadPressed & SM_PAD_OK) {
                     Snd_PlaySe(1);
                     D_8010D1F8[2]++;
-                } else if (gPadPressed & 0x10) {
+                } else if (gPadPressed & SM_PAD_BACK) {
                     Snd_PlaySe(4);
                     D_8010D1F8[1] = 6;
                 } else if (gPadRepeat & 0x2000) {
@@ -900,7 +962,7 @@ void Tournament_Run(void) {
         case 3:
             my = -1;
             if (D_8010D230[8] == 1) {
-                my = 0x26;
+                my = TN_MARK_17;
             }
             tx = D_800ECB60[D_8010D230[8]];
             Dlg_DrawText(tx, 8, 0xB0, -1, my);
@@ -910,14 +972,14 @@ void Tournament_Run(void) {
                     if (gPadPressed & 0x5000) {
                         Snd_PlaySe(0);
                         D_8010D230[5]++;
-                    } else if (gPadPressed & 0x40) {
+                    } else if (gPadPressed & SM_PAD_OK) {
                         Snd_PlaySe(1);
                         if (D_8010D230[5] == 0) {
                             D_8010D1F8[2]++;
                         } else {
                             D_8010D1F8[2] = 0;
                         }
-                    } else if (gPadPressed & 0x10) {
+                    } else if (gPadPressed & SM_PAD_BACK) {
                         Snd_PlaySe(4);
                         D_8010D1F8[2] = 0;
                     }
@@ -955,14 +1017,16 @@ void Tournament_Run(void) {
             D_8010D1F8[1]++;
             break;
         }
-        func_8001AE4C(5, 0, 0x340, 0x100, 0, 0x18, 0x20, D_800F0B54[D_8010D230[7]].unk0,
+        func_8001AE4C(5, 0, 0x340, 0x100, 0, TN_CLASS_X, 0x20, D_800F0B54[D_8010D230[7]].unk0,
                       D_800F0B54[D_8010D230[7]].unk1, D_800F0B54[D_8010D230[7]].unk2,
                       D_800F0B54[D_8010D230[7]].unk3, 0x380, 0x1E5);
         func_80035610(D_80092224, D_8005AC58[D_800972FC], 3);
+#ifndef VERSION_JP
         func_8001AE4C(5, 0, 0x340, 0x100, 0, D_800F0B54[D_8010D230[7]].unk0 + 0x18, 0x20, 0x30,
                       0x18, 0x30, 0, 0x380, 0x1E5);
         func_80035610(D_80092224, D_8005AC58[D_800972FC], 3);
-        func_8001AE4C(5, 0, 0x340, 0x100, 0, 0x18, 0x4C, D_800F0B54[4].unk0, D_800F0B54[4].unk1,
+#endif
+        func_8001AE4C(5, 0, 0x340, 0x100, 0, TN_RANK_X, 0x4C, D_800F0B54[4].unk0, D_800F0B54[4].unk1,
                       D_800F0B54[4].unk2, D_800F0B54[4].unk3, 0x380, 0x1E5);
         func_80035610(D_80092224, D_8005AC58[D_800972FC], 3);
         for (i = 0; i < 5; i++) {
@@ -970,7 +1034,7 @@ void Tournament_Run(void) {
                           D_800F0B54[5].unk2 + i * 16, D_800F0B54[5].unk3, 0x380, 0x1E5);
             func_80035610(D_80092224, D_8005AC58[D_800972FC], 3);
         }
-        func_8001AE4C(5, 0, 0x340, 0x100, 0, 0x18, 0x7C, D_800F0B54[6].unk0, D_800F0B54[6].unk1,
+        func_8001AE4C(5, 0, 0x340, 0x100, 0, TN_CLASS_X, 0x7C, D_800F0B54[6].unk0, D_800F0B54[6].unk1,
                       D_800F0B54[6].unk2, D_800F0B54[6].unk3, 0x380, 0x1E5);
         func_80035610(D_80092224, D_8005AC58[D_800972FC], 3);
         i = gTournamentPrizes[D_8010D230[7]][D_8010D230[6]];
@@ -994,8 +1058,13 @@ void Tournament_Run(void) {
                       D_800F0B54[8].unk2, D_800F0B54[8].unk3, 0x380, 0x1E5);
         func_80035610(D_80092224, D_8005AC58[D_800972FC], 3);
         for (i = 0; i < 3; i++) {
+#ifdef VERSION_JP
+            func_8001AE4C(5, 0, 0x380, 0x1B0, 0, 0x10, i * 0x30 + 0x18, 0xA0, 0x30, 0, 0x1B0,
+                          0x390, 0x1E4);
+#else
             func_8001AE4C(5, 0, 0x390, 0x170, 0, 0x10, i * 0x30 + 0x18, 0xA8, 0x30, 0x40, 0x70,
                           0x390, 0x1E4);
+#endif
             func_80035610(D_80092224, D_8005AC58[D_800972FC], 4);
         }
         TAIL_TALK();
@@ -1094,7 +1163,7 @@ void Tournament_Run(void) {
             tx = D_800EEF60[D_8010D230[1]];
             Dlg_DrawText(tx, 8, 0xB0, mx, my);
             func_800BFAE4(4);
-            if (gDlgTextDone != 0 && (gPadPressed & 0x80)) {
+            if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 D_8010D1F8[2]++;
             }
             break;
@@ -1237,21 +1306,21 @@ void Tournament_Run(void) {
                         if (gPadPressed & 0x5000) {
                             Snd_PlaySe(0);
                             D_8010D230[4]++;
-                        } else if (gPadPressed & 0x40) {
+                        } else if (gPadPressed & SM_PAD_OK) {
                             Snd_PlaySe(1);
                             if (D_8010D230[4] == 0) {
                                 D_8010D1F8[2]++;
                             } else {
                                 D_8010D1F8[1] = 6;
                             }
-                        } else if (gPadPressed & 0x10) {
+                        } else if (gPadPressed & SM_PAD_BACK) {
                             Snd_PlaySe(4);
                             D_8010D1F8[1] = 6;
                         }
                     }
                     D_8010D230[4] &= 1;
                     Menu_DrawChoiceBox(D_8010D230[4], 0, 2);
-                } else if (gPadPressed & 0x50) {
+                } else if (gPadPressed & (SM_PAD_OK | SM_PAD_BACK)) {
                     Snd_PlaySe(1);
                     Fade_Start(0x10001, 0x20, 0x60000000, 0);
                     func_8001A840(1, 0, 0x10E, 0x1E);
@@ -1265,7 +1334,7 @@ void Tournament_Run(void) {
         case 4:
             Dlg_DrawText((s32)D_800EF0B0, 8, 0xB0, -1, -1);
             func_800BFAE4(4);
-            if (gDlgTextDone != 0 && (gPadPressed & 0x80)) {
+            if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 Fade_Start(0x10001, 0x20, 0x60000000, 0);
                 func_8001A840(1, 0, 0x10E, 0x1E);
                 D_8010D1F8[2]++;
@@ -1296,7 +1365,7 @@ void Tournament_Run(void) {
             if (gBattleCtx[2] == 0 && gBattleCtx[3] == 0) {
                 gBattleSetup.unk6 = 2;
             } else {
-                D_80084346 = 2;
+                gBattleSetup.unk6 = 2;
             }
             gBattleSetup.unk4 = 0;
             gBattleSetup.unk8 = 0;
@@ -1316,12 +1385,18 @@ void Tournament_Run(void) {
             D_8010D1F8[1] = 0x16;
             break;
         }
+#ifndef VERSION_JP
         my = 8;
         if (D_8010D230[5] == 1) {
             my = 4;
         }
+#endif
         Tournament_DrawPanel(3, 0x10, 0x18, 2, gTournamentPrizes[gBattleCtx[2]][gBattleCtx[3]], 1,
+#ifdef VERSION_JP
+                             0, 8, 3, 3, 3);
+#else
                              0, my, 3, 3, 3);
+#endif
         TAIL_TALK();
         break;
     case 22:
@@ -1374,7 +1449,7 @@ void Tournament_Run(void) {
                     }
                     slot = 15;
                 }
-                for (i = 0; i < 10; i++) {
+                for (i = 0; i < TN_NAME_LEN; i++) {
                     gSave[0].champ[slot].name[i] = gSave[0].rec.name[i];
                 }
                 gSave[0].champ[slot].age = gSave[0].rec.age;
@@ -1402,7 +1477,11 @@ void Tournament_Run(void) {
                 }
             } else {
                 if (D_8010D230[5] != 0) {
+#ifdef VERSION_JP
+                    D_8010D230[1] = 0x35;
+#else
                     D_8010D230[1] = Rng_Range(3) + 0x35;
+#endif
                 } else if (D_8010D230[6] == 0) {
                     D_8010D230[1] = 0x2F;
                 } else if (D_8010D230[6] == 1) {
@@ -1440,7 +1519,7 @@ void Tournament_Run(void) {
             tx = D_800EEF60[D_8010D230[1]];
             Dlg_DrawText(tx, 8, 0xB0, mx, my);
             func_800BFAE4(4);
-            if (gDlgTextDone != 0 && (gPadPressed & 0x80)) {
+            if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 Fade_Start(0x10001, 0x20, 0x50000000, 0);
                 func_8001A840(1, 0, 0x10E, 0x1E);
                 D_8010D1F8[2]++;
@@ -1501,7 +1580,7 @@ void Tournament_Run(void) {
             D_80092170[3].unk6 = i * 0x18 - 0x60;
             func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
         }
-        func_800193DC(4, -0x68, D_8010D230[2], 0x48);
+        func_800193DC(TN_TALK_X, -0x68, D_8010D230[2], 0x48);
         func_80035440(D_80092078, D_8005AC58[D_800972FC], 4);
         break;
     case 26:
@@ -1532,7 +1611,7 @@ void Tournament_Run(void) {
             func_800BFAE4(4);
             if (gDlgTextDone != 0) {
                 func_800BFB7C(4);
-                if (gPadPressed & 0x80) {
+                if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
                     D_8010D1F8[2]++;
                 }
@@ -1571,7 +1650,7 @@ void Tournament_Run(void) {
             tx = D_800F0008[D_8010D230[1]];
             Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             func_800BFAE4(4);
-            if (gDlgTextDone != 0 && (gPadPressed & 0x80)) {
+            if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 D_8010D1F8[2]++;
             }
             func_80035440(D_80092078, D_8005AC58[D_800972FC], 4);
@@ -1608,7 +1687,7 @@ void Tournament_Run(void) {
         Tournament_DrawPanel(3, 0x10, 0x18, 2, gTournamentPrizes[gBattleCtx[2]][gBattleCtx[3]], 1,
                              0, 8, 3, 3, 3);
         func_800BFC08(0);
-        func_800193DC(4, -0x68, D_8010D230[2], 0x30);
+        func_800193DC(TN_TALK_X, -0x68, D_8010D230[2], 0x30);
         break;
     case 28:
         func_80019130(4);
@@ -1664,7 +1743,7 @@ void Tournament_Run(void) {
             tx = D_800F0008[D_8010D230[1]];
             Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             func_800BFAE4(4);
-            if (gDlgTextDone != 0 && (gPadPressed & 0x80)) {
+            if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 Fade_Start(0x10001, 0x20, 0x60000000, 0);
                 D_8010D1F8[2]++;
             }
@@ -1691,10 +1770,14 @@ void Tournament_Run(void) {
             if (D_8010D230[3] != 2) {
                 Dlg_DrawText((s32)D_800EFC78, 8, 0xB0, -1, -1);
             } else {
+#ifdef VERSION_JP
+                Dlg_DrawText((s32)D_800EFF70, 8, 0xB0, 13, -1);
+#else
                 Dlg_DrawText((s32)D_800EFF70, 8, 0xB0, -1, -1);
+#endif
             }
             func_800BFAE4(4);
-            if (gDlgTextDone != 0 && (gPadPressed & 0x80)) {
+            if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 D_8010D1F8[2]++;
             }
             break;
@@ -1716,7 +1799,7 @@ void Tournament_Run(void) {
             RESULT_PANEL()
         }
         func_800BFC08(0);
-        func_800193DC(4, D_8010D230[0] - 0x68, D_8010D230[2], D_8010D230[4]);
+        func_800193DC(TN_TALK_X, D_8010D230[0] - 0x68, D_8010D230[2], D_8010D230[4]);
         func_80035440(D_80092078, D_8005AC58[D_800972FC], 4);
         break;
     case 30:
@@ -1752,13 +1835,20 @@ void Tournament_Run(void) {
             D_8010D230[6] = 0x48;
             D_8010D1F8[2]++;
         case 1:
+#ifdef VERSION_JP
+            mx = D_800E9CD8_jp[D_8010D230[1]].x;
+            my = D_800E9CD8_jp[D_8010D230[1]].y;
+            tx = D_800F0AFC[D_8010D230[1]];
+            Dlg_DrawText(tx, 8, 0xB0, mx, my);
+#else
             mx = -1;
             tx = D_800F0AFC[D_8010D230[1]];
             Dlg_DrawText(tx, 8, 0xB0, mx, mx);
+#endif
             func_800BFAE4(4);
             if (gDlgTextDone != 0) {
                 func_800BFB7C(4);
-                if (gPadPressed & 0x80) {
+                if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
                     D_8010D1F8[2]++;
                 }
@@ -1770,9 +1860,16 @@ void Tournament_Run(void) {
             func_8001A840(1, 0, 0x10E, 0x1E);
             D_8010D1F8[2]++;
         case 3:
+#ifdef VERSION_JP
+            mx = D_800E9CD8_jp[D_8010D230[1]].x;
+            my = D_800E9CD8_jp[D_8010D230[1]].y;
+            tx = D_800F0AFC[D_8010D230[1]];
+            Dlg_DrawText(tx, 8, 0xB0, mx, my);
+#else
             mx = -1;
             tx = D_800F0AFC[D_8010D230[1]];
             Dlg_DrawText(tx, 8, 0xB0, mx, mx);
+#endif
             func_80035440(D_80092078, D_8005AC58[D_800972FC], 4);
             if (D_8008A756 == 0) {
                 D_8010D1F8[2]++;
@@ -1823,7 +1920,7 @@ void Tournament_Run(void) {
             tx = D_800F0AFC[D_8010D230[1]];
             Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             func_800BFAE4(4);
-            if (gDlgTextDone != 0 && (gPadPressed & 0x80)) {
+            if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 D_8010D1F8[2]++;
             }
             func_80035440(D_80092078, D_8005AC58[D_800972FC], 4);
@@ -1856,6 +1953,9 @@ void Tournament_Run(void) {
                 SETUP_FIGHTER(0)
                 SETUP_FIGHTER(1)
                 SETUP_FINAL(0x22, 0, gTournamentPrizes[0][0])
+#ifdef VERSION_JP
+                D_8010D1F8[1] = 0x22;
+#endif
             }
             break;
         }
@@ -1863,7 +1963,7 @@ void Tournament_Run(void) {
             Tournament_DrawPanel(1, 0x10, 0x40, 0, gBattleCtx[4], 3, 3, 0, 3, 3, 3);
         }
         func_800BFC08(0);
-        func_800193DC(4, -0x68, D_8010D230[2], D_8010D230[6]);
+        func_800193DC(TN_TALK_X, -0x68, D_8010D230[2], D_8010D230[6]);
         break;
     case 34:
         func_80019130(8);
@@ -1899,7 +1999,7 @@ void Tournament_Run(void) {
                     }
                     slot = 15;
                 }
-                for (i = 0; i < 10; i++) {
+                for (i = 0; i < TN_NAME_LEN; i++) {
                     gSave[0].champ[slot].name[i] = gSave[0].rec.name[i];
                 }
                 gSave[0].champ[slot].age = gSave[0].rec.age;
@@ -1940,7 +2040,7 @@ void Tournament_Run(void) {
             tx = D_800F0AFC[D_8010D230[1]];
             Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             func_800BFAE4(4);
-            if (gDlgTextDone != 0 && (gPadPressed & 0x80)) {
+            if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 Fade_Start(0x10001, 0x20, 0x50000000, 0);
                 func_8001A840(1, 0, 0x10E, 0x1E);
                 D_8010D1F8[2]++;
@@ -1961,7 +2061,7 @@ void Tournament_Run(void) {
             break;
         }
         func_800BFC08(0);
-        func_800193DC(4, D_8010D230[0] - 0x68, D_8010D230[2], 0x38);
+        func_800193DC(TN_TALK_X, D_8010D230[0] - 0x68, D_8010D230[2], 0x38);
         func_80035440(D_80092078, D_8005AC58[D_800972FC], 4);
         break;
     case 36:

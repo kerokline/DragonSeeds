@@ -43,6 +43,19 @@ extern u16 D_8010CEF8[];
 extern u16 D_8010CF28[];
 extern u16 D_8010CDFC[];
 
+/* The two marker sprites have other places and another texture row on JP. */
+#ifdef VERSION_JP
+#define MG_X0 -0x68
+#define MG_Y0 0x44
+#define MG_V1 0xB0
+#define MG_Y1 0x34
+#else
+#define MG_X0 -0x48
+#define MG_Y0 0x36
+#define MG_V1 0xD0
+#define MG_Y1 0x36
+#endif
+
 /* US 0x800D9680 */
 void MuscleGame_Init(void) {
     s16 i = 0;
@@ -192,13 +205,13 @@ void MuscleGame_Init(void) {
     D_8010DE18[1].unk0 |= 0x8000000;
     D_8010DE18[1].unkC = 0x1C;
     D_8010DE18[1].unkE = 0xF0;
-    D_8010DE18[1].unkF = 0xD0;
+    D_8010DE18[1].unkF = MG_V1;
     D_8010DE18[1].unk10 = 0x380;
     D_8010DE18[1].unk12 = 0x1E4;
     D_8010DE18[1].unk8 = 0x10;
     D_8010DE18[1].unkA = 0x10;
     D_8010DE18[1].unk4 = -0x98;
-    D_8010DE18[1].unk6 = 0x36;
+    D_8010DE18[1].unk6 = MG_Y1;
     D_8010DE18[0].unk0 |= 0x40;
     D_8010DE18[0].unk0 |= 0x8000000;
     D_8010DE18[0].unkC = 0x1C;
@@ -208,8 +221,8 @@ void MuscleGame_Init(void) {
     D_8010DE18[0].unk12 = 0x1E4;
     D_8010DE18[0].unk8 = 0x10;
     D_8010DE18[0].unkA = 0x10;
-    D_8010DE18[0].unk4 = -0x48;
-    D_8010DE18[0].unk6 = 0x36;
+    D_8010DE18[0].unk4 = MG_X0;
+    D_8010DE18[0].unk6 = MG_Y0;
     D_8010DB78[0].unk0 = 0x50000000;
     D_8010DB78[0].unkC = 0xC;
     D_8010DB78[0].unk8 = 0x100;

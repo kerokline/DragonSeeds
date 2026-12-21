@@ -48,14 +48,21 @@ void func_800BCA04(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 void Forest_DrawWildStatus(s32 arg0, s32 arg1);
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-/* One save record, 0x82 bytes. The field name is the offset in the US build. */
+/* One save record, 0x82 bytes on US. The field name is the offset in the US
+ * build. JP names are 6 glyphs, not 10: the fields after the name are 0x10
+ * lower, and the record is 0x72 bytes. */
 typedef struct {
     /* 0x00 */ u8 unk0;
     /* 0x01 */ u8 unk1;
     /* 0x02 */ u8 unk2;
     /* 0x03 */ u8 unk3;
+#ifdef VERSION_JP
+    /* 0x04 */ u16 unk4[6];
+    /* 0x10 */ u8 pad18[8];
+#else
     /* 0x04 */ u16 unk4[10];
     /* 0x18 */ u8 pad18[0x10];
+#endif
     /* 0x28 */ u8 unk28;
     /* 0x29 */ u8 unk29;
     /* 0x2A */ u8 unk2A;
@@ -79,6 +86,16 @@ typedef struct {
     /* 0x76 */ u8 pad76[0xC];
 } Rec82;
 
+#ifdef VERSION_JP
+typedef struct {
+    /* 0x000 */ u8 unk0[0x310];
+    /* 0x310 */ Rec82 rec[17];
+    /* 0xAA2 */ u8 padBC2[0x78];
+    /* 0xB1A */ u16 unkC4A;
+    /* 0xB1C */ u16 padC4C;
+    /* 0xB1E */ u16 unkC4E;
+} Unk84350;
+#else
 typedef struct {
     /* 0x000 */ u8 unk0[0x320];
     /* 0x320 */ Rec82 rec[17];
@@ -87,6 +104,7 @@ typedef struct {
     /* 0xC4C */ u16 padC4C;
     /* 0xC4E */ u16 unkC4E;
 } Unk84350;
+#endif
 
 typedef struct {
     /* 0x00 */ u8 unk0[0x18];
@@ -160,7 +178,6 @@ extern s32 D_800E48F4;
 extern u8 D_800884C0;
 extern Unk8D770 gCardPort[];
 extern Unk84350 gSave;
-extern u16 D_80084F9E;
 extern s32 gPadPaused;
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
@@ -180,9 +197,19 @@ extern Unk931F8 D_800931F8[];
 extern s32 gForestWildIds[];
 extern WildForm gWildDragonForms[];
 extern s16 gWildDragonStats[][7];
+#ifdef VERSION_JP
+extern u16 D_800DFD50[][6];
+extern s16 D_800DFA00[][8];
+extern s16 D_800DDBA8[][2];
+#define FR_UNPAUSED 1
+#define FR_NAME_LEN 6
+#else
 extern u16 D_800DFD50[][10];
 extern s16 D_800DFA00[][12];
 extern s16 D_800DDBA8[][7];
+#define FR_UNPAUSED (gPadPaused == 0)
+#define FR_NAME_LEN 10
+#endif
 extern u8 D_800E4694[][6];
 extern void *D_800F1938[];
 extern void *D_800F321C[];
@@ -250,7 +277,7 @@ void Forest_Run(void) {
             break;
         }
         if (D_8010D230[0] > 0) {
-            if (gPadPaused == 0) {
+            if (FR_UNPAUSED) {
                 D_8010D230[0] -= 0x10;
             }
         } else {
@@ -265,9 +292,11 @@ void Forest_Run(void) {
         if (D_8010D230[10] == 0) {
             break;
         }
+#ifndef VERSION_JP
         if (D_8010D230[0] != 0) {
             break;
         }
+#endif
         D_8010D1F8[1]++;
         D_8010D228 = 0;
         if (gSave.rec[0].unk0 == 0 || gSave.rec[0].unk3 == 0) {
@@ -320,7 +349,7 @@ void Forest_Run(void) {
     case 5:
         if (D_8008A756 == 0) {
             func_800BCA04(D_800F3530[D_8010D228], D_800F3540[D_8010D228], -1, D_8010D230[3]);
-            if (gPadPaused == 0) {
+            if (FR_UNPAUSED) {
                 D_8010D230[3]++;
             }
             if (D_8010D230[3] >= 10) {
@@ -355,8 +384,10 @@ void Forest_Run(void) {
             Snd_PlaySe(4);
             D_8010D1F8[1] = 8;
         }
+#ifndef VERSION_JP
         func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
         func_80035610(&D_80092170[1], &D_8005AC58[D_800972FC], 2);
+#endif
         func_800BFC08(0);
         func_800193DC(-8, -0x68, D_8010D230[2], 0x40);
         break;
@@ -401,7 +432,7 @@ void Forest_Run(void) {
         Dlg_DrawText(text, 8, 0xB0, -1, -1);
         if (gDlgTextDone != 0) {
             func_800BCA04(D_800F3590, 4, -1, D_8010D230[3]);
-            if (gPadPaused == 0) {
+            if (FR_UNPAUSED) {
                 D_8010D230[3]++;
             }
             if (D_8010D230[3] >= 10) {
@@ -438,8 +469,10 @@ void Forest_Run(void) {
             Snd_PlaySe(4);
             D_8010D1F8[1] = 4;
         }
+#ifndef VERSION_JP
         func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
         func_80035610(&D_80092170[1], &D_8005AC58[D_800972FC], 2);
+#endif
         func_800BFC08(0);
         func_800193DC(-8, -0x68, D_8010D230[2], 0x40);
         func_80035440(D_80092078, &D_8005AC58[D_800972FC], 4);
@@ -511,7 +544,7 @@ void Forest_Run(void) {
             D_8010D1F8[1] = 4;
             Dragon_ClearRecord(0);
             D_8010D228 |= 1;
-            if (!(D_80084F9E & 8)) {
+            if (!(gSave.unkC4E & 8)) {
                 D_8010D228 |= 2;
             }
         }
@@ -602,22 +635,33 @@ void Forest_Run(void) {
                     c -= 10;
                 }
                 c *= 3;
+#ifdef VERSION_JP
+                for (i = 0; i < 5; i++) {
+                    Text_DrawGlyph(D_800DFA00[c][i], x + i * 16, y + n * 0x10, 3);
+                }
+#else
                 c *= 24;
                 for (i = 0; i < 10; i++) {
                     Text_DrawGlyph(*(s16 *)((u8 *)D_800DFA00 + c + i * 2), x + i * 8, y + n * 0x10, 3);
                 }
+#endif
                 Text_DrawGlyph(0x5A7, x + 0x50, y + n * 0x10, 3);
                 c = gWildDragonForms[gForestWildIds[n]].type;
+#ifdef VERSION_JP
+                Text_DrawGlyph(D_800DDBA8[c][0], x + 0x58, y + n * 0x10, 3);
+                Text_DrawGlyph(0x4AB, x + 0x68, y + n * 0x10, 3);
+#else
                 for (j = 0; j < 4; j++) {
                     Text_DrawGlyph(D_800DDBA8[c][j], x + 0x58 + j * 8, y + n * 0x10, 3);
                 }
+#endif
             }
             func_8001AF50(1, 0x50000000, -0xA0, -0x78, 0x78, 0x10, 0x96, 0x32, 0);
             n = (D_8008A774 << 3) & 0xFF;
             if (n & 0x80) {
-                c = 0x11F - n;
+                c = n = 0x11F - n;
             } else {
-                c = n + 0x20;
+                c = n = n + 0x20;
             }
             D_800931F8[1].unk4 = x - 0xA0;
             D_800931F8[1].unkE = c;
@@ -645,15 +689,26 @@ void Forest_Run(void) {
                     c -= 10;
                 }
                 c *= 3;
+#ifdef VERSION_JP
+                for (i = 0; i < 5; i++) {
+                    Text_DrawGlyph(D_800DFA00[c][i], x + i * 16, y + n * 0x10, 3);
+                }
+#else
                 c *= 24;
                 for (i = 0; i < 5; i++) {
                     Text_DrawGlyph(*(s16 *)((u8 *)D_800DFA00 + c + i * 2), x + i * 8, y + n * 0x10, 3);
                 }
+#endif
                 Text_DrawGlyph(0x5A7, x + 0x50, y + n * 0x10, 3);
                 c = gWildDragonForms[gForestWildIds[n]].type;
+#ifdef VERSION_JP
+                Text_DrawGlyph(D_800DDBA8[c][0], x + 0x58, y + n * 0x10, 3);
+                Text_DrawGlyph(0x4AB, x + 0x68, y + n * 0x10, 3);
+#else
                 for (j = 0; j < 4; j++) {
                     Text_DrawGlyph(D_800DDBA8[c][j], x + 0x58 + j * 8, y + n * 0x10, 3);
                 }
+#endif
             }
             break;
         case 6:
@@ -763,10 +818,10 @@ void Forest_Run(void) {
                             break;
                         }
                     }
-                    Mem_Clear(&gSave.rec[j], 0x82);
+                    Mem_Clear(&gSave.rec[j], sizeof(Rec82));
                     n = D_8010D1E0;
                     gSave.rec[j].unk0 = 2;
-                    for (i = 0; i < 10; i++) {
+                    for (i = 0; i < FR_NAME_LEN; i++) {
                         gSave.rec[j].unk4[i] = D_800DFD50[gForestWildIds[n]][i];
                     }
                     gSave.rec[j].unk1 = gWildDragonForms[gForestWildIds[n]].species;
@@ -775,8 +830,12 @@ void Forest_Run(void) {
                     gSave.rec[j].unk29 = gWildDragonForms[gForestWildIds[n]].path;
                     gSave.rec[j].unk6F = gWildDragonForms[gForestWildIds[n]].gear0;
                     gSave.rec[j].unk75 = gWildDragonForms[gForestWildIds[n]].gear1;
+#ifdef VERSION_JP
+                    gSave.rec[j].unk2A = 5;
+#else
                     gSave.rec[j].unk2A = 3;
                     gSave.rec[j].unk2B = 5;
+#endif
                     gSave.rec[j].unk3 = 1;
                     gSave.rec[j].unk36 = D_8010D230[3];
                     gSave.rec[j].unk38 = gWildDragonStats[gForestWildIds[D_8010D1E0]][1];
