@@ -469,6 +469,7 @@ line shows when SPECIAL is 999.
 
 ### MuscleTraining_Run (`0x800D71EC`)
 
+- Matched in round 10: `src/job/sm/800D71EC.c`.
 - 1401 instructions. Frame `0x38`. Saves `$ra` at `0x34`, `$s4` to `$s0`
   at `0x30` to `0x20`.
 - Jump tables: `0x8009FC98` (11, the state), `0x8009FCC8` (5, the setting
@@ -493,6 +494,7 @@ line shows when SPECIAL is 999.
 
 ### SpecialTraining_Run (`0x800DB6F4`)
 
+- Matched in round 10: `src/job/sm/800DB6F4.c`.
 - 1287 instructions. Frame `0x30`. Saves `$ra` at `0x2C`, `$s2` to `$s0`
   at `0x28` to `0x20`.
 - Jump tables: `0x8009FD7C` (10, the state), `0x8009FDA4` (12, the cursor

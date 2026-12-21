@@ -11,9 +11,11 @@ the result in the doc it belongs to.
    round-5 US matches, and round 6 ported both of its matches. Round 7
    ported one of its two matches, and SM `0x800C1D68`. Round 8 ported
    two of its three matches, and VM `0x8009E290`. Round 9 ported both
-   of its matches, and three open SM ports. Four US matches
+   of its matches, and three open SM ports. Round 10 ported three
+   of its four matches. Five US matches
    are open on JP: TM `0x800A5B94`
-   and `0x800A35E8`, VM `0x800A5FB4` and SM `0x800CD6C4`. Each has a
+   and `0x800A35E8`, VM `0x800A5FB4`, SM `0x800CD6C4` and VS
+   `0x800C276C` (289 differences, `drafts/notes/r10-jp.md`). Each has a
    written JP body in
    `drafts/jp/` ([`matching.md`](matching.md), "Open JP ports after
    round 9"). SM `0x800CD6C4` is 3 differences off. Keep the
@@ -25,7 +27,7 @@ the result in the doc it belongs to.
 3. **Match more functions.** Read [`matching.md`](matching.md) first,
    including the round-5 lessons, the open blockers and the near misses
    after round 5, and the notes of rounds 6 to 9. Only the tail is left:
-   54 US functions. Round 5 had 7 lanes and matched 8. Three lanes matched
+   50 US functions. Round 5 had 7 lanes and matched 8. Three lanes matched
    none. Round 6 had 2 lanes on the two breeding functions that had a
    name and a traced logic, and both matched. So trace and name a
    function before a matching try. Round 7 had 2 US lanes that each got
@@ -57,9 +59,23 @@ the result in the doc it belongs to.
      drafts of a large function from the lighter model, and give the
      best one and the notes of all three to an Opus lane
      (`drafts/notes/pilot-sonnet.md`).
-   - SM `Biobank_Cells` `0x800CFCA4` is 50 differences off. All of them
-     come from two record copies of the exchange case
-     (`drafts/notes/pilot-sonnet.md`).
+   - Round 10 (2026-12-21) used that shape on six functions and matched
+     four: SM `MuscleTraining_Run` and `SpecialTraining_Run` in the draft
+     stage, and VS `0x800BA3B4` and `0x800C276C` after one Opus lane
+     each. So use this shape for each large function that has a trace
+     and no draft. `drafts/notes/r10-round.md` has the counts, the cost
+     and the rules for the briefs.
+   - One open problem holds three drafts. SM `Biobank_Cells`
+     `0x800CFCA4` is 27 differences off, and TM `0x800A20F8` is 35 off
+     with 27 of them the same thing: in a copy of a `0x82`-byte record,
+     retail has the alignment temp in `v1` and the base in `v0`. Two
+     lanes found the same cause in local-alloc and global-alloc
+     (`drafts/notes/r10-bio.md`, `r10-tm.md`). The lead is a C form that
+     makes the temp live in two blocks. TM `0x800A2708` and VS
+     `0x8009FDC8` have the same retail pattern. Give one lane this
+     problem only.
+   - CM `0x8009F830` is 22 differences off, with a lead for the draw
+     tail (`drafts/notes/r10-cm.md`).
    - For a block of VS `0x8009FCE0`, check the symbols against the asm:
      the loose count does not show a wrong symbol. Effects 7, 8 and 9
      are written in the skeleton. A block count moves by about 7 when

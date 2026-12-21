@@ -976,6 +976,50 @@ What the pilot showed:
 - `try.py` does not show a wrong symbol. Check the symbols of a draft
   against the asm.
 
+**Round 10** (2026-12-21, US). Status: **measured**. The round used the
+shape of the pilot on six functions that had a trace and no draft: three
+first drafts each from a lighter model, then one Opus lane on the best
+draft. Four matches:
+
+- `JOB/SM.X` `MuscleTraining_Run` `0x800D71EC` (1,401 instructions). All
+  three first drafts matched.
+- `JOB/SM.X` `SpecialTraining_Run` `0x800DB6F4` (1,287 instructions). Two
+  of three first drafts matched.
+- `JOB/VS.X` `0x800BA3B4`, battle phase 3 (731 instructions). The best
+  draft had 126 differences, and one Opus lane closed it.
+- `JOB/VS.X` `0x800C276C`, the arena draw (683 instructions). The best
+  draft had 369 differences, and one Opus lane closed it. It has one
+  tagged form (`refactor-targets.md`).
+
+Three drafts are closer: `JOB/TM.X` `0x800A20F8` (199 to 35), `JOB/CM.X`
+`0x8009F830` (42 to 22) and `JOB/SM.X` `Biobank_Cells` (50 to 27). The
+counts and the cost are in
+[`drafts/notes/r10-round.md`](../drafts/notes/r10-round.md), and each
+Opus lane has a note beside it.
+
+What round 10 showed:
+
+- A first draft of a state machine with jump tables can match with no
+  tail work, if its trace gives the states and the tables.
+- The draft count does not tell how hard the tail is. The function that
+  started at 369 matched. The one that started at 42 did not.
+- Retail uses one C variable for many jobs (`i`, `j`, `k`, `x`). GCC
+  2.8.1 makes one pseudo for one variable, so the register and the
+  caller-save choice come from the sum of the uses. Try this form first
+  when a draft has the right code in the wrong registers
+  (`r10-va.md`, `r10-tm.md`, `r10-vc.md`).
+- `extern const` on a table lets its loads move above stores: a read of
+  a const object does not conflict with a store in `true_dependence`
+  (`sched.c`). An array-element read at a fixed address does conflict
+  (`r10-vc.md`).
+- A ternary that selects a value keeps one cse path, so a constant is
+  shared and `loop.c` hoists it into a saved register. An if/else with
+  the stores in each arm ends the path (`r10-tm.md`).
+- A record copy of `0x82` bytes is open in two drafts with the same
+  cause: local-alloc gives the alignment temp the lowest free register
+  (`v0`), and retail has it in `v1` (`r10-bio.md`, `r10-tm.md`). A
+  weight block cannot move a local-alloc choice.
+
 ## Porting to JP
 
 A US match is ported to JP with the same C file. Status: **measured**, JP
@@ -1210,6 +1254,19 @@ Open JP ports after round 9. This table replaces the one above.
 | `JOB/TM.X` `0x800A5B94` | `0x800A3D88` | 12 | No try in round 9 |
 | `JOB/TM.X` `0x800A35E8` | `0x800A190C` | 157 rows | One saved-register swap |
 | `JOB/VM.X` `0x800A5FB4` | `0x800A4584` | 171 rows | The same |
+
+JP round 10 (2026-12-21) ported three of the four round-10 matches:
+`MuscleTraining_Run` (JP `0x800D448C`), `SpecialTraining_Run` (JP
+`0x800D876C`) and VS `0x800BA3B4` (JP `0x800B84B0`). The JP code of the
+first and the third differs so much that each file has a full JP body in
+a `VERSION_JP` conditional. `SpecialTraining_Run` uses macros for the
+masks and one constant. No port needed a weight form. The open ports are
+the four rows above and this one
+([`drafts/notes/r10-jp.md`](../drafts/notes/r10-jp.md)):
+
+| US | JP | Left | First difference |
+|---|---|---|---|
+| `JOB/VS.X` `0x800C276C` | `0x800C0BA8` | 289 rows | The frame is `0x118` in retail and `0x110` in ours. Retail keeps two row pointers of the strip loop on the stack. |
 
 Trap of JP round 9: `tools/match/jpport.py rodata` refuses after `seg`
 has added the name of the file. Run `rodata` first, or add the rodata
