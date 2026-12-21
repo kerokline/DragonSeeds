@@ -100,7 +100,7 @@ segments:
       - [0x19BD4, asm]
       - [0x1A440, c, 800B7AFC]
       - [0x1A598, c, 800B7C54]
-      - [0x1ABE4, asm]
+      - [0x1ABE4, c, 800B82C0]
       - [0x1BBF0, c, 800B9308]
       - [0x1BCD8, c, 800B9644]
       - [0x1BE20, asm]
