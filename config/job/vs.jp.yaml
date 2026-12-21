@@ -104,6 +104,8 @@ segments:
       - [0x1BBF0, c, 800B9308]
       - [0x1BCD8, c, 800B9644]
       - [0x1BE20, asm]
+      - [0x1C978, c, 800BA3B4]
+      - [0x1D5DC, asm]
       - [0x1DC58, c, 800BB5A0]
       - [0x1DE44, c, 800BB788]
       - [0x1DF10, c, 800BB850]
