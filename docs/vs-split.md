@@ -33,8 +33,9 @@ It is not an interpreter and it has no `switch`. It is a chain of 27
 GCC 2.8.1 makes no tail calls, so a second function would end with its
 own `jr $ra`. There is only one.
 
-spimdisasm marks the function "Handwritten function". The cause is not
-found. The code has the normal GCC shape: a frame, saved `$s0`-`$s7`,
+spimdisasm marks the function "Handwritten function". The cause is the
+22 `mfc2` words, which it marks as handwritten instructions (round 8).
+The code has the normal GCC shape: a frame, saved `$s0`-`$s7`,
 `$fp` and `$ra`, and `lwl`/`lwr` struct copies.
 
 ## The top-level parts
@@ -53,8 +54,8 @@ one delay slot).
 | Effect 4 | `0x800A3B50`-`0x800A536C` | 1,544 | `0x10` (4) | Same shape as effect 1 (scaled model and triangles) |
 | Effect 5 | `0x800A5370`-`0x800A7464` | 2,110 | `0x14` (5) | Same shape as effect 1. Uses the two local tables at `0x800A716C` |
 | Effect 6 | `0x800A7468`-`0x800A7C0C` | 490 | `0x18` (6) | Triangles. Timer `D_800EC1F8[i]` |
-| Effect 7 | `0x800A7C10`-`0x800A8050` | 272 | `0x1C` (7) | Triangles |
-| Effect 8 | `0x800A8050`-`0x800A843C` | 251 | `0x20` (8) | Triangles |
+| Effect 7 | `0x800A7C10`-`0x800A8050` | 272 | `0x1C` (7) | Quads (`POLY_FT4`): four projected points and `addPrim` |
+| Effect 8 | `0x800A8050`-`0x800A843C` | 251 | `0x20` (8) | Quads (`POLY_FT4`): four projected points and `addPrim` |
 | Effect 9 | `0x800A843C`-`0x800A8A18` | 376 | `0x24` (9) | Triangles. Tables `0x800C4DDC`-`0x800C5034` |
 | Effect 10 | `0x800A8A1C`-`0x800A9F0C` | 1,340 | `0x28` (10) | Triangles. Timer `D_800ECB48[i]`, length in `D_800ECBD0` |
 | Effects 11-13 | `0x800A9F0C`-`0x800A9F70` | 25 | `0x2C`, `0x30`, `0x34` | Calls `func_800B1B58(i)`, `func_800B278C(i)`, `func_800B31A0(i)` |
@@ -134,5 +135,37 @@ read.
 - What each effect looks like on screen. The table above gives the
   shape of the code only. A screen capture at each flag would name them.
 - The two local tables at `sp+0x58` and `sp+0x88` are not decoded.
-- The cause of the spimdisasm "Handwritten function" mark is not found.
 - No JP compare. The JP symbol map has `func_8009FCE0 = 0x8009E11C`.
+
+## Corrections and additions of round 8 (US)
+
+The VS lane of round 8 wrote a skeleton draft of the function
+([`drafts/us/vs/8009FCE0.c`](../drafts/us/vs/8009FCE0.c)) and measured
+these facts. Its notes are in
+[`drafts/notes/r8-vs.md`](../drafts/notes/r8-vs.md).
+
+- `sp+0x1F0` is the first reload spill slot. It is not a home of the
+  argument whose address the C takes. The argument is a pseudo that the
+  compiler spills, with 129 reloads. The locals end at `sp+0x1EC`, and
+  the spill slots are `sp+0x1F0` to `sp+0x2E4`.
+- No `$s` register carries a value from one block into the next, with
+  two exceptions: the flag base that effects 11 to 14 share, and effects
+  18 to 26 with the tail. Values that cross blocks are in spill slots.
+- So a block can not match alone. Registers and spill offsets are right
+  only when all blocks are written. Compare the shape of one block with
+  `tools/match/try.py --block A:B --loose`.
+- The setup sets ten `s16` locals to 0.
+- All 22 `mfc2` reads have one form: the PsyQ `gte_stszotz(&otz)`, then
+  `otz >>= 4` and a range test. `otz` is an `s32` at `sp+0x1E8`.
+- Six GTE macros that the function needs are not in `include/gte.h`:
+  `gte_ldv1`, `gte_ldv2`, `gte_ldv3`, `gte_stsxy0`, `gte_stsxy3_ft4` and
+  `gte_stszotz`. The draft defines them for now.
+- In the table of parts, some ranges give an inclusive end and some an
+  exclusive end. Effect 1 ends at `0x800A195C` (inclusive), and effect 7
+  at `0x800A8050` (exclusive).
+- Near copies, by shape: effects 1, 4 and 5 (5,333 instructions),
+  effects 7 and 8 (523), and effects 15, 16 and 17 in part (1,343).
+  Effects 2, 3, 6, 9, 10 and 14 have no copy (4,911 instructions).
+- The lane's estimate for the whole function is 13 to 16 lane-runs:
+  about 10 for the shape of each block, then 3 to 6 for registers and
+  spill slots. The second number is a guess.

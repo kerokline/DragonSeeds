@@ -3,6 +3,7 @@
 
     python3 tools/match/try.py FILE.c [--func NAME] [--addr ADDR] [-q]
                                [--aligned] [--range LO:HI] [--all]
+                               [--block LO:HI] [--loose]
                                [--version us|jp] [--image NAME]
                                [--cc1-flags="..."] [--as-file src/...]
 
@@ -22,6 +23,11 @@ retail index and address, the retail instruction and ours.
   --range A:B  count only rows at retail index A to B-1 (0 is the first
                instruction); 0x8... values are addresses
   --all        print all rows, not only the rows that differ
+  --block A:B  compare one part of a large function: align only retail
+               index A to B-1 with all of our code, and drop our rows
+               before and after the part (aligned; values as in --range)
+  --loose      mask the register fields (not a base $sp), so the count
+               shows the shape only: opcodes, constants, frame offsets
 
 A file outside src/ (a draft) gets the settings of the src file with the
 same name in its image. --as-file names another one.
@@ -49,6 +55,8 @@ def main():
     ap.add_argument('--aligned', action='store_true')
     ap.add_argument('--range')
     ap.add_argument('--all', action='store_true')
+    ap.add_argument('--block')
+    ap.add_argument('--loose', action='store_true')
     c.add_common_args(ap)
     args = ap.parse_args()
 
@@ -58,8 +66,12 @@ def main():
     for name, im, addr, size in c.target_funcs(of, args, image):
         ours = of[name]
         retail = im.words(addr, size)
-        rows = c.compare(ours, retail, args.aligned)
         lo = hi = None
+        if args.block:
+            lo, hi = parse_range(args.block, addr)
+            rows = c.compare_block(ours, retail, lo, hi, args.loose)
+        else:
+            rows = c.compare(ours, retail, args.aligned, args.loose)
         if args.range:
             lo, hi = parse_range(args.range, addr)
         n = c.count(rows, lo, hi)
@@ -77,7 +89,7 @@ def main():
             print('%s %s | %s' % (mark, r, o))
         print('%s %s %s 0x%08X: retail %d ours %d differences %d%s' % (
             args.version, im.name, name, addr, len(retail), len(ours), n,
-            ' in %d:%d' % (lo, hi) if args.range else ''))
+            ' in %d:%d' % (lo, hi) if args.range or args.block else ''))
     if args.q:
         print(total)
 

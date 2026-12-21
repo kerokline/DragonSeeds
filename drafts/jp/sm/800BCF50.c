@@ -1,4 +1,4 @@
-/* JP 0x800BAE08 (US 0x800BCF50): 2 differences left. At JP 0x800BB824, retail loads arg2 from the stack before it sets the kx start. Round 7: with i * 14 + 0x54 + arg1 and no kx the load is in the retail place, but the induction variable starts at 0 (5). See drafts/notes/r7-jp.md. */
+/* JP 0x800BAE08 (US 0x800BCF50): 2 differences left. At JP 0x800BB824, retail loads arg2 from the stack before it sets the kx start. Round 7: with i * 14 + 0x54 + arg1 and no kx the load is in the retail place, but the induction variable starts at 0 (5). Round 8: sched2 gives the three insns equal priority, so the insn order before sched2 decides. The arg2 reload must come before the kx start in that order; see drafts/notes/r8-jp.md. */
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */

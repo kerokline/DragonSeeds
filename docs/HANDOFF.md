@@ -9,12 +9,13 @@ the result in the doc it belongs to.
    self-hosted runner. The owner decides where that runner is.
 2. **Port each new US match to JP.** JP round 5 ported 7 of the 8
    round-5 US matches, and round 6 ported both of its matches. Round 7
-   ported one of its two matches, and SM `0x800C1D68`. Seven US matches
+   ported one of its two matches, and SM `0x800C1D68`. Round 8 ported
+   two of its three matches, and VM `0x8009E290`. Seven US matches
    are open on JP: TM `0x800A5B94`
-   and `0x800A35E8`, VM `0x8009E290` and `0x800A5FB4`, SM `0x800B4E2C`,
+   and `0x800A35E8`, VM `0x800A5FB4`, SM `0x800A6804`, `0x800B4E2C`,
    `0x800CD6C4` and `0x800BCF50`. Each has a written JP body in
    `drafts/jp/` ([`matching.md`](matching.md), "Open JP ports after
-   round 7"). Three are 2 differences off. Keep the
+   round 8"). One is 1 difference off, and two are 2 off. Keep the
    rule: a US
    match is done when its JP twin builds too, or when it has no JP twin.
    Check each twin by what it calls and what it writes. Six pairs in the
@@ -22,20 +23,23 @@ the result in the doc it belongs to.
    3 and 4 found "JP-only" names that are twins of US names.
 3. **Match more functions.** Read [`matching.md`](matching.md) first,
    including the round-5 lessons, the open blockers and the near misses
-   after round 5, and the notes of rounds 6 and 7. Only the tail is left:
-   60 US functions. Round 5 had 7 lanes and matched 8. Three lanes matched
+   after round 5, and the notes of rounds 6 to 8. Only the tail is left:
+   57 US functions. Round 5 had 7 lanes and matched 8. Three lanes matched
    none. Round 6 had 2 lanes on the two breeding functions that had a
    name and a traced logic, and both matched. So trace and name a
    function before a matching try. Round 7 had 2 US lanes that each got
    one blocker and the source of the compiler pass. Each found the exact
    rule and matched one function. So for a blocker that a form search did
    not close, read the pass in the GCC source (WSL `~/gcc-src/` on the
-   owner's machine) and predict the form from the rule. Leads, all US:
+   owner's machine) and predict the form from the rule. Round 8 had 3
+   US lanes and matched 3 scenes of `JOB/SM.X`. Two came from the trace
+   and a careful first draft. The third needed the pass research for its
+   last 3 differences. Leads, all US:
    - [`drafts/README.md`](../drafts/README.md) lists each draft with a
      count from one script. Start there.
    - The near-miss table in `matching.md`. Exe `0x8001365C` and
-     `0x80018218` are 2 differences off, and exe `0x8001B06C` is 5. SM
-     `0x800A15A4` and `0x800CCD78` are 4. VS `0x800B9F70` is 12.
+     `0x80018218` are 2 and 6 differences off, and exe `0x8001B06C` is 5. SM
+     `0x800A15A4` is 2, `0x800A4D80` is 4 and `0x800CCD78` is 7. VS `0x800B9F70` is 14.
    - The large functions that have no draft (`matching.md`, "Notes for
      the next try"). Each has 570 to 2,850 instructions. Give one lane
      one or two of them, not ten. SM `0x800B4E2C` went from 666 to 12
@@ -46,17 +50,25 @@ the result in the doc it belongs to.
      matching try": the size, the frame, the jump tables, the callees, the
      types and the matched siblings of each function.
    - `JOB/VS.X` `0x8009FCE0` is one function of 27 effect blocks
-     ([`vs-split.md`](vs-split.md)). Match it one block at a time.
-   - `WeaponStorage_Run` and `ReflectorStorage_Run` (SM `0x800A32D4`,
-     `0x800A4D80`) differ in 10 listed places ([`town.md`](town.md)).
-     Write one body with macros.
+     ([`vs-split.md`](vs-split.md)). It is about 17 % of the unmatched
+     code. A block can not match alone, because registers and spill
+     slots come from the whole function. Write each block in the
+     skeleton draft (`drafts/us/vs/8009FCE0.c`) and compare its shape
+     with `try.py --block A:B --loose`. Lanes can work in parallel if
+     each owns one region of the draft. The suggested order of blocks is
+     in `drafts/notes/r8-vs.md`. When the first block lands in `src/`,
+     move the six new GTE macros of the draft into `include/gte.h`.
+   - `ReflectorStorage_Run` (SM `0x800A4D80`) is 4 differences off. Its
+     twin `WeaponStorage_Run` matches. `matching.md`, round 8, gives the
+     priority that retail must have had for the variable `k`.
+   - `TownMap_Enter` (SM `0x800A15A4`) is 2 off, a sched1 order.
    - `JOB/VS.X` `0x800C3608` is the nearest of the battle functions. Start
      from `src/job/vs/800C32E8.c` ([`battle-systems.md`](battle-systems.md)).
    - Decide if `-fno-delayed-branch` is a real setting of `JOB/DM.X`
      `0x800A9128` (8 left with it). Round 7 did not change this.
    - For a saved-register swap, read the two priorities in the `.greg`
      dump first (`matching.md`, round 4). Then change a count or a life.
-   - SM `0x800A32D4` and `0x800A4D80` are nearly the same code. SM
+   - SM
      `0x800D9680` and `0x800DAE4C` share one loop
      ([`training.md`](training.md)). The `loop.c` arithmetic says that
      the loop of `0x800D9680` needs 44 to 46 insns, and each plain form
@@ -136,7 +148,7 @@ the result in the doc it belongs to.
    ([`tools/match/README.md`](../tools/match/README.md)). [`drafts/`](../drafts/README.md)
    has the newest draft of each open US function and each open JP port,
    with one comparable difference count for each, and the notes of the
-   lanes of rounds 5 to 7. Tell each lane to use these tools, to start from the
+   lanes of rounds 5 to 8. Tell each lane to use these tools, to start from the
    draft, and to save its best draft there when it stops. Still open:
    - The pairing of US and JP functions is not in the repo. The JP region
      maps hold the pairs that are ported. `twins.py --other` finds a twin.
