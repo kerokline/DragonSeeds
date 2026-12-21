@@ -1,6 +1,6 @@
 # Refactor targets
 
-Status: **measured**, US and JP rounds 4 to 10 (2026-12-19 to 2026-12-21). Each row is a place where
+Status: **measured**, US and JP rounds 4 to 12 (2026-12-19 to 2026-12-21). Each row is a place where
 the matching C has a form that exists only to make the compiler choose the
 retail registers or the retail order. The form is correct C, and the
 function matches. But the original source probably had something else
@@ -56,6 +56,7 @@ A comment on the line above the form gives its kind. Find all of them with
 | Exe | `0x800187F4` | `src/main/800187F4.c:58` | One variable `off` for the three archive header words. It dies three times, so it gets no `a0` hint in local allocation. Round 7. |
 | `JOB/SM.X` | `0x800A6804` | `src/job/sm/800A6804.c:127`, `:252` | `k = 0xF0` in a local, so that `fold()` does not join it with the row term. Round 8. |
 | `JOB/SM.X` | `0x800A6804` | `src/job/sm/800A6804.c:242`, `:353`, `:370`, `:395` | Assignments to the temporaries `t`, `u`, `v` and `w` inside an argument. They stop `fold()` or `loop.c` from moving a constant. Round 8. |
+| `JOB/SM.X` | `Save_Run` `0x800A82FC` | `src/job/sm/800A82FC.c:508` | In the name loop of state 10, the pointers `cpo` and `cp` always hold `gCardPort`. `cpo` is set before the outer loop, `cp = cpo` before the inner loop, and `cp = gCardPort` again in the inner loop. They give the first test of the inner loop a register of its own, and they keep the address of the card directory in the preheader of the inner loop. Round 12. |
 | `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:231`, `:234` | `k = 16` and `k1 = 1` in locals keep two adds apart that `fold()` and cse join. Round 7. |
 | `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:264` | `yy = y + 0x18;` at the top of the digit loop. `loop.c` moves it, and that lowers the threshold by 3 for the next address. Round 7. |
 | `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:272` | `arg1 + (x = n * 16 + 0x18)`. The assignment stops `fold()` from making `arg1 + 0x18`. Round 7. |
@@ -83,6 +84,7 @@ A comment on the line above the form gives its kind. Find all of them with
 | Image (US) | Function | File and line | What it does |
 |---|---|---|---|
 | Exe | `0x80016780` | `src/main/80016780.c:25` | A `do { } while (0);` around the entry tests. `loop.c` then does not move the read-error return, and the reload pass keeps `move a2, zero`. |
+| `JOB/SM.X` | `Training_Run` `0x800B8EF0` | `src/job/sm/800B8EF0.c:898` | In step 29, a `do { } while (0);` around the store to record offset `0x78` and `cls = 0`. Without it, sched1 moves them, `k = 1` and a table base above the stores to the record. Round 12. |
 
 ## JP-only forms
 

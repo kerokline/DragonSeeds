@@ -505,7 +505,7 @@ void Save_Run(void) {
                 j = D_80086360[0x12];
                 j &= 0xF;
                 func_80049DB0(name, D_800E4884[j]);
-                /* REFACTOR(weight): cpo, the copy cp = cpo and the reassignment
+                /* REFACTOR(count): cpo, the copy cp = cpo and the reassignment
                    cp = gCardPort in the inner loop all hold gCardPort. They give
                    retail's registers (initial test in fp, inner test in s5) and
                    keep the gCardDir base out of the outer preheader. */

@@ -895,7 +895,7 @@ void Training_Run(void) {
             gSave[0].rec.unk73 = cls;
             gSave[0].rec.unk74 = gWeaponStats[gSave[0].rec.unk6F][10];
             gSave[0].rec.unk76 = gReflectorStats[gSave[0].rec.unk75][2];
-            do { /* REFACTOR(weight) */
+            do { /* REFACTOR(layout) */
                 gSave[0].rec.unk78 = gReflectorStats[gSave[0].rec.unk75][4];
                 cls = 0;
             } while (0);

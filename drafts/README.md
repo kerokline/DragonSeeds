@@ -42,7 +42,7 @@ the trace pass of 2026-12-20 are applied.
 
 All addresses are US. "Differences" is the count from
 `tools/match/try.py --aligned -q` on 2026-12-20, so these counts can be
-compared. The rows of the pilot and of rounds 10 and 11 are from 2026-12-21. The count in the first line of a file is from the script of its
+compared. The rows of the pilot and of rounds 10 to 12 are from 2026-12-21. The count in the first line of a file is from the script of its
 lane, and it can be different. The last column gives the round and the
 lane that made the draft.
 
@@ -73,13 +73,15 @@ lane that made the draft.
 | `JOB/SM.X` | `0x800D9680` | 453 | [`us/sm/800D9680.c`](us/sm/800D9680.c) | round 5, lane `sm-c` |
 | `JOB/TM.X` | `0x800A20F8` | 35 | [`us/tm/800A20F8.c`](us/tm/800A20F8.c) | round 10, lanes `tm-3` and `opus-tm` |
 | `JOB/VS.X` | `0x8009FCE0` | skeleton, effects 7, 8 and 9 written (the first line of the file has the block counts) | [`us/vs/8009FCE0.c`](us/vs/8009FCE0.c) | round 8, lane `vs`; pilot of 2026-12-21, lanes `vs-3` and `opus-vs` |
+| `JOB/VS.X` | `0x800B1B58` | 49 | [`us/vs/800B1B58.c`](us/vs/800B1B58.c) | round 12, lanes `vb-3` and `opus-vb` |
 | `JOB/VS.X` | `0x800B278C` | 177 | [`us/vs/800B278C.c`](us/vs/800B278C.c) | round 5, lane `vs-a` |
 | `JOB/VS.X` | `0x800B31A0` | 377 | [`us/vs/800B31A0.c`](us/vs/800B31A0.c) | round 11, lanes `vr-2` and `opus-vr` |
+| `JOB/VS.X` | `0x800B4364` | 93 | [`us/vs/800B4364.c`](us/vs/800B4364.c) | round 12, lanes `vf-1` and `opus-vf` |
 | `JOB/VS.X` | `0x800B7264` | 293 | [`us/vs/800B7264.c`](us/vs/800B7264.c) | round 5, lane `vs-a` |
 | `JOB/VS.X` | `0x800B98B4` | 173 | [`us/vs/800B98B4.c`](us/vs/800B98B4.c) | round 5, lane `vs-b` |
 | `JOB/VS.X` | `0x800B9F70` | 14 | [`us/vs/800B9F70.c`](us/vs/800B9F70.c) | round 5, lane `vs-b` |
 | `JOB/VS.X` | `0x800BAF20` | 315 | [`us/vs/800BAF20.c`](us/vs/800BAF20.c) | round 5, lane `vs-b` |
-| `JOB/VS.X` | `0x800BC248` | 16 | [`us/vs/800BC248.c`](us/vs/800BC248.c) | round 11, lanes `vd-3` and `opus-vd` |
+| `JOB/VS.X` | `0x800BC248` | 10 | [`us/vs/800BC248.c`](us/vs/800BC248.c) | round 11, lanes `vd-3` and `opus-vd`; round 12, lane `cause-vd` |
 | `JOB/VS.X` | `0x800C0508` | 175 | [`us/vs/800C0508.c`](us/vs/800C0508.c) | round 5, lane `vs-b` |
 | `JOB/VS.X` | `0x800C1594` | 4 | [`us/vs/800C1594.c`](us/vs/800C1594.c) | round 11, lanes `vh-2` and `opus-vh` |
 | `JOB/VS.X` | `0x800C3608` | 50 | [`us/vs/800C3608.c`](us/vs/800C3608.c) | round 5, lane `vs-b` |
@@ -107,6 +109,7 @@ only.
 | `JOB/TM.X` | `0x800A35E8` | `0x800A190C` | 157 | [`jp/tm/800A35E8.c`](jp/tm/800A35E8.c) | round 4, lane `jp-dmtmvm` |
 | `JOB/VM.X` | `0x800A5FB4` | `0x800A4584` | 171 | [`jp/vm/800A5FB4.c`](jp/vm/800A5FB4.c) | round 4, lane `jp-dmtmvm` |
 | `JOB/SM.X` | `0x800CD6C4` | `0x800CAE80` | 3 | [`jp/sm/800CD6C4.c`](jp/sm/800CD6C4.c) | round 4, lane `jp-sm` |
+| `JOB/SM.X` | `0x800B8EF0` (`Training_Run`) | `0x800B6C74` | 4 (from the wrapper script that the note names) | [`jp/sm/800B8EF0.c`](jp/sm/800B8EF0.c) | round 12, the JP lane (2026-12-21, [`notes/r12-jp.md`](notes/r12-jp.md)) |
 | `JOB/VS.X` | `0x800C276C` | `0x800C0BA8` | 289 | [`jp/vs/800C276C.c`](jp/vs/800C276C.c) | round 10, the JP lane (2026-12-21, [`notes/r10-jp.md`](notes/r10-jp.md)) |
 
 ## Notes
@@ -116,6 +119,7 @@ lane wrote them. [`notes/pilot-sonnet.md`](notes/pilot-sonnet.md) has the
 results of the first-draft pilot of 2026-12-21.
 [`notes/r10-round.md`](notes/r10-round.md) has the results of round 10,
 and the `r10-` notes have the steps of each Opus lane of that round.
-[`notes/r11-round.md`](notes/r11-round.md) and the `r11-` notes do the same for round 11. A note can name a script or a file in a scratch folder
+[`notes/r11-round.md`](notes/r11-round.md) and the `r11-` notes do the same for round 11, and
+[`notes/r12-round.md`](notes/r12-round.md) and the `r12-` notes for round 12. A note can name a script or a file in a scratch folder
 that is not in the repo. The tools in `tools/match/` replace those
 scripts.
