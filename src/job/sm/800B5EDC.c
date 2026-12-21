@@ -1,4 +1,3 @@
-/* opus-fr: 4 differences. First difference: sub-state 3 of the catch, before the panel loop: retail sets y (li s5,56) after the hoisted gWildDragonForms base and loads gForestWildIds into s4 with no temp; ours sets y first. */
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
@@ -207,10 +206,7 @@ void Forest_Run(void) {
     s32 j;
     s32 n;
     s32 x;
-    s16 y;
-    s16 y2;
-    s32 py;
-    s32 k;
+    s32 y;
     s32 sp;
     s32 idx;
     s32 row;
@@ -563,7 +559,6 @@ void Forest_Run(void) {
             Fade_Start(0x10000, 0x20, 0x60000000, 0);
             D_8010D1F8[3]++;
         case 3:
-            py = 0x38;
             if (D_8008A756 == 0) {
                 text = D_800F32C4;
                 Dlg_DrawText(text, 8, 0xB0, -1, -1);
@@ -595,13 +590,12 @@ void Forest_Run(void) {
                 }
             }
             x = 0x10;
-            y = py;
-            /* REFACTOR(weight): the name tables are read through a byte
-             * offset (c = row * 24, c = type * 14) set before each inner
-             * loop, not as D_800DFA00[row][i] and D_800DDBA8[type][j]. The
-             * same address, but loop.c then has no row-multiply movables in
-             * the inner loops, so it hoists the y << 16 of the glyph call as
-             * retail does. Same form in sub-state 5. */
+            y = 0x38;
+            /* REFACTOR(weight): the form names are read through a byte offset
+             * (c = row * 24) set before the inner loop, not as
+             * D_800DFA00[row][i]. The address is the same, but loop.c then
+             * has no row-multiply movables in the inner loop, so it keeps
+             * the hoists of retail. Same form in sub-state 5. */
             for (n = 0; n < 3; n++) {
                 c = gWildDragonForms[gForestWildIds[n]].species;
                 if (c >= 10) {
@@ -610,15 +604,13 @@ void Forest_Run(void) {
                 c *= 3;
                 c *= 24;
                 for (i = 0; i < 10; i++) {
-                    Text_DrawGlyph(*(s16 *)((u8 *)D_800DFA00 + c + i * 2), x + i * 8, y, 3);
+                    Text_DrawGlyph(*(s16 *)((u8 *)D_800DFA00 + c + i * 2), x + i * 8, y + n * 0x10, 3);
                 }
-                Text_DrawGlyph(0x5A7, x + 0x50, y, 3);
+                Text_DrawGlyph(0x5A7, x + 0x50, y + n * 0x10, 3);
                 c = gWildDragonForms[gForestWildIds[n]].type;
-                c *= 14;
                 for (j = 0; j < 4; j++) {
-                    Text_DrawGlyph(*(s16 *)((u8 *)D_800DDBA8 + c + j * 2), x + 0x58 + j * 8, y, 3);
+                    Text_DrawGlyph(D_800DDBA8[c][j], x + 0x58 + j * 8, y + n * 0x10, 3);
                 }
-                y += 0x10;
             }
             func_8001AF50(1, 0x50000000, -0xA0, -0x78, 0x78, 0x10, 0x96, 0x32, 0);
             n = (D_8008A774 << 3) & 0xFF;
@@ -631,14 +623,9 @@ void Forest_Run(void) {
             D_800931F8[1].unkE = c;
             D_800931F8[1].unkD = c;
             D_800931F8[1].unkC = c;
-            /* REFACTOR(weight): py is 0x38, set at the top of the case so
-             * that reload loads it again (t1) at each use. The sum is
-             * assigned to k so that fold keeps py + (D * 16 - 0x78). The
-             * sixth argument below is the literal 0x38: post-reload cse
-             * then copies it from t1, as retail does. */
-            D_800931F8[1].unk6 = py + (k = D_8010D1E0 * 16 - 0x78);
+            D_800931F8[1].unk6 = y - 0x78 + D_8010D1E0 * 16;
             func_80035360(&D_800931F8[1], &D_8005AC58[D_800972FC], 4);
-            func_8001AF50(1, 0x60000000, x - 0xA4, py - 0x7C, 0x80, 0x38, 0x96, 0x32, 0);
+            func_8001AF50(1, 0x60000000, x - 0xA4, y - 0x7C, 0x80, 0x38, 0x96, 0x32, 0);
             func_80035360(&D_800931F8[1], &D_8005AC58[D_800972FC], 4);
             break;
         case 4:
@@ -651,7 +638,8 @@ void Forest_Run(void) {
             }
             Dlg_DrawText(D_800F32C4, 8, 0xB0, arg, arg);
             x = 0x10;
-            for (n = 0, y2 = 0x38; n < 3; n++) {
+            y = 0x38;
+            for (n = 0; n < 3; n++) {
                 c = gWildDragonForms[gForestWildIds[n]].species;
                 if (c >= 10) {
                     c -= 10;
@@ -659,15 +647,13 @@ void Forest_Run(void) {
                 c *= 3;
                 c *= 24;
                 for (i = 0; i < 5; i++) {
-                    Text_DrawGlyph(*(s16 *)((u8 *)D_800DFA00 + c + i * 2), x + i * 8, y2, 3);
+                    Text_DrawGlyph(*(s16 *)((u8 *)D_800DFA00 + c + i * 2), x + i * 8, y + n * 0x10, 3);
                 }
-                Text_DrawGlyph(0x5A7, x + 0x50, y2, 3);
+                Text_DrawGlyph(0x5A7, x + 0x50, y + n * 0x10, 3);
                 c = gWildDragonForms[gForestWildIds[n]].type;
-                c *= 14;
                 for (j = 0; j < 4; j++) {
-                    Text_DrawGlyph(*(s16 *)((u8 *)D_800DDBA8 + c + j * 2), x + 0x58 + j * 8, y2, 3);
+                    Text_DrawGlyph(D_800DDBA8[c][j], x + 0x58 + j * 8, y + n * 0x10, 3);
                 }
-                y2 += 0x10;
             }
             break;
         case 6:

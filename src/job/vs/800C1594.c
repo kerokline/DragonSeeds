@@ -1,4 +1,3 @@
-/* count 4. First difference: before each of the two 4-argument calls (0x800C1E78, 0x800C2098), retail loads the D_800972FC index (lh a1) before the 4th argument (lbu a3); ours loads them in the other order. All other rows match; 990 instructions. */
 #include "common.h"
 
 typedef struct {
@@ -35,10 +34,8 @@ typedef struct {
 } Struct_8005AC58;
 
 void func_8001E1E8(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
-/* No prototype: the last draw of each HP bar passes a 4th argument (the
-   sprite u, `lbu a3, 0xE(a0)` in retail), and the other calls pass 3. */
-void func_80035E30();
-void func_80035610();
+void func_80035E30(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
+void func_80035610(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
 s32 func_800340D0(s32 arg0);
 s32 func_800341A0(s32 arg0);
 void func_800C250C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
@@ -228,8 +225,9 @@ void func_800C1594(void) {
         D_80092170[0].y = -0x5C;
         D_80092170[0].w = 0x70;
         D_80092170[0].h = 8;
+        D_80092170[0].u += 0;
         D_80092170[0].v += 0x10;
-        func_80035E30(&D_80092170[0], &D_8005AC58[D_800972FC], 1, D_80092170[0].u);
+        func_80035E30(&D_80092170[0], &D_8005AC58[D_800972FC], 1);
     }
     if (D_800EDC00 & 8) {
         func_800C250C(0, D_800EEDF8[1].unk0, 0x90, -0x64, 1);
@@ -262,8 +260,9 @@ void func_800C1594(void) {
         D_80092170[0].y = -0x5C;
         D_80092170[0].w = 0x70;
         D_80092170[0].h = 8;
+        D_80092170[0].u += 0;
         D_80092170[0].v += 0x10;
-        func_80035610(&D_80092170[0], &D_8005AC58[D_800972FC], 1, D_80092170[0].u);
+        func_80035610(&D_80092170[0], &D_8005AC58[D_800972FC], 1);
     }
     if (!(D_800EDC00 & 0x100000)) {
         for (s2 = 0; s2 < 2; s2++) {

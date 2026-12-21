@@ -200,3 +200,7 @@ gTournamentStatSpread = 0x800F12F4;
 gWdcOpponents = 0x800F0F64;
 gWdcOpponentStats = 0x800F1294;
 gTournamentLossDivisors = 0x800F0C90;
+// Biobank_Cells writes these two bytes with their own names. The asm gave
+// them as D_8010D3D6 + 1 and D_8010D3DA + 1.
+D_8010D3D7 = 0x8010D3D7;
+D_8010D3DB = 0x8010D3DB;

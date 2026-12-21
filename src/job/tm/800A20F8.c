@@ -1,4 +1,3 @@
-/* 35 differences (--aligned), same size as retail. First difference: case 3 (and case 9), the D_80091E10 store: retail does sll/sra into v1 before the func_80019E44 args and keeps the %hi in v0; then the first record copy of case 12 has base/src in a0/v1 where retail has v0/a0. Notes: drafts/notes/r10-tm.md. */
 #include "common.h"
 
 typedef struct {
@@ -145,6 +144,7 @@ void func_800A20F8(void) {
     u8 *p;
     D_80092028_t *q;
     D_80091DF8_t *d;
+    s32 t;
     s32 i;
 
     if (D_8008A77E != 0) {
@@ -157,7 +157,7 @@ void func_800A20F8(void) {
             if ((u32)j >= 100) {
                 j = 0;
             }
-            /* REFACTOR(weight): raises the refs of k so it gets s0 (see NOTES.md). */
+            /* REFACTOR(weight): raises the refs of k so it gets s0. */
             do {
                 k = p[0x320 + 0x75];
                 if ((u32)k >= 0x4E) {
@@ -186,7 +186,7 @@ void func_800A20F8(void) {
         for (i = 0; i < 2; i++) {
             r = (u8 *)gSave + (D_800A8B50[i].unk1C * 0x82 + i * 0x1000);
             if (r[0x320 + 0x1] == 8 || r[0x320 + 0x1] == 0x12) {
-                /* REFACTOR(weight): second half of the k weight (see NOTES.md). */
+                /* REFACTOR(weight): second half of the k weight. */
                 do {
                     k = D_800A817C[r[0x320 + 0x28] + r[0x320 + 0x29] * 6];
                     if (k != 0) {
@@ -237,7 +237,7 @@ void func_800A20F8(void) {
         } else {
             D_800A8B10.unk4++;
         }
-        D_80091E10 = (func_800340D0(D_800A8AC0[0].unk0) << 10) >> 12;
+        t = (func_800340D0(D_800A8AC0[0].unk0) << 10) >> 12; D_80091E10 = t;
         func_80019E44(0, 0);
         break;
     case 4:
@@ -279,7 +279,7 @@ void func_800A20F8(void) {
         } else {
             D_800A8B10.unk4++;
         }
-        D_80091E60 = (func_800340D0(D_800A8AC0[1].unk0) << 10) >> 12;
+        t = (func_800340D0(D_800A8AC0[1].unk0) << 10) >> 12; D_80091E60 = t;
         func_80019E44(1, 0);
         break;
     case 10:

@@ -1,4 +1,3 @@
-/* count 10; first difference: hit loop top loads D_800EDC00 after D_800C7968[i] (retail before); rest is registers in the KO block: the two KO test values share `a` (a2), retail has v1 and v0 */
 #include "common.h"
 
 typedef struct {
@@ -96,6 +95,7 @@ void func_800BC248(void) {
     s32 b;
     s32 hp;
     s32 dmg;
+    s32 h;
 
     if (D_800F0518 < 0) {
         D_800EDC00 |= 3;
@@ -128,10 +128,10 @@ void func_800BC248(void) {
         }
     }
     for (i = 0; i < 2; i++) {
-        if (!(D_800EDC00 & (a = D_800C7968[i])) && D_800EDB38[i] != -1
+        if (!(D_800EDC00 & D_800C7968[i]) && D_800EDB38[i] != -1
             && D_8008D610[20] == D_800C8D78[D_800EDB68[i ^ 1][D_800EDB78]]) {
+            D_800EDC00 &= ~D_800C7968[i];
             D_80091DF8[i].unk20 += D_8008D610[D_800C8D44[i]];
-            D_800EDC00 &= ~a;
             D_8008D610[D_800C8D44[i]] = 0;
             s0 = func_80049D70() & 1;
             func_800C4680(i, D_800C8DDC[s0]);
@@ -150,16 +150,19 @@ void func_800BC248(void) {
                 dmg = D_800EDB38[i] * 100;
             }
             D_800EDC00 |= D_800C8DCC[i];
-            D_800EDB38[i] = dmg / s0;
-            a = D_800EEDF8[0].unk0;
-            if (a <= 0) {
+            a = dmg / s0;
+            D_800EDB38[i] = a;
+            h = D_800EEDF8[0].unk0;
+            if (h <= 0) {
                 D_800EDBA8[0][0] = 3;
                 D_800F0518 = 0x80000006;
                 D_800EDC00 &= ~0x4000;
                 D_8008A9B8 = 1;
+                /* REFACTOR(weight): dead store. It ends the life of the value
+                   in cse2, so that the player-1 block loads unk0 again. */
+                h = 0;
             }
-            a = D_800EEDF8[1].unk0;
-            if (a <= 0) {
+            if (D_800EEDF8[1].unk0 <= 0) {
                 D_800EDBB0 = 3;
                 D_800F0518 = 0x80000006;
                 D_8008A9BC = 1;

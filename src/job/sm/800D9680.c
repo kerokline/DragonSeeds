@@ -1,4 +1,3 @@
-/* 64 differences (try.py --aligned; 24 with --loose), 521 = 521: first at retail index 352, in the D_8010DE18 / D_8010DB78 block, where retail stores D_8010DE18[0].unkF = 0xB0 before the [1] size fields. All rows before 352 and after 418 are equal. MuscleGame_Init, US JOB/SM.X 0x800D9680. */
 #include "sm.h"
 
 typedef struct {
@@ -221,18 +220,18 @@ void MuscleGame_Init(void) {
     D_8010DB78[0].unk12 = 0x1FF;
     D_8010DB78[0].unk4 = -0xA0;
     D_8010DB78[0].unk6 = 0x78;
-    D_8010DB78[1].unkC = 0x1A;
-    D_8010DB78[1].unk6 = 0x78;
-    D_8010DB78[1].unk8 = 0x40;
-    D_8010DB78[1].unk14 = D_8010DB78[1].unk15 = D_8010DB78[1].unk16 = 0x40;
-    D_8010DB78[0].unk14 = D_8010DB78[0].unk15 = D_8010DB78[0].unk16 = 0x40;
-    D_8010DB78[1].unk10 = 0x2C0;
-    D_8010DB78[1].unk4 = 0x60;
     D_8010DB78[1].unk0 = 0x50000000;
+    D_8010DB78[1].unkC = 0x1A;
+    D_8010DB78[1].unk8 = 0x40;
     D_8010DB78[1].unkA = 0x90;
     D_8010DB78[1].unkE = 0;
     D_8010DB78[1].unkF = 0;
+    D_8010DB78[1].unk10 = 0x2C0;
     D_8010DB78[1].unk12 = 0x1FF;
+    D_8010DB78[1].unk4 = 0x60;
+    D_8010DB78[1].unk6 = 0x78;
+    D_8010DB78[1].unk14 = D_8010DB78[1].unk15 = D_8010DB78[1].unk16 = 0x40;
+    D_8010DB78[0].unk14 = D_8010DB78[0].unk15 = D_8010DB78[0].unk16 = 0x40;
     D_8010DDC8.unkC = 0xB;
     D_8010DDC8.unk4 = -0x78;
     D_8010DDC8.unk6 = -0x60;

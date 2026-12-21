@@ -1,4 +1,3 @@
-// 49 differences (aligned). US func_800B1B58. First: ring-loop n (age*75+200) is in t2, retail a3 (n is shared with 8000/tz in the 30-loop); then the 30-loop z copy/Dptr/i*40 registers rotate and z>>6 is scheduled early.
 #include "common.h"
 #include "gte.h"
 
@@ -26,7 +25,7 @@ typedef struct GsCOORDINATE2 {
 
 typedef struct {
     u32 tag;
-    u32 code;
+    u8 r0, g0, b0, code;
     s16 x0, y0;
     s16 uv0, w0;
     s16 x1, y1;
@@ -210,7 +209,7 @@ void func_800B1B58(s32 arg0) {
             gte_stsz(&z);
             scr[i] += z;
             scr[i == 0 ? 7 : i - 1] += z;
-            D_800C9340[idx][base + i].code = col;
+            *(u32 *)&D_800C9340[idx][base + i].r0 = col;
         }
         for (i = 0; i < 8; i++) {
             z = scr[i] >> 8;
@@ -243,15 +242,18 @@ void func_800B1B58(s32 arg0) {
             gte_stsz(&z);
             a = z;
             tz = a / 4 + 500;
-            n = 8000 / tz;
-            D_800C9350[idx][i].x1 = D_800C9350[idx][i].x0 + n;
+            k = 8000 / tz;
+            /* REFACTOR(weight): a dead statement, sc is set again below. Its branch
+               splits the basic block after the first divide. */
+            sc = age / 8;
+            D_800C9350[idx][i].x1 = D_800C9350[idx][i].x0 + k;
             D_800C9350[idx][i].y1 = D_800C9350[idx][i].y0;
             D_800C9350[idx][i].x2 = D_800C9350[idx][i].x0;
             D_800C9350[idx][i].y2 = D_800C9350[idx][i].y0 + 32000 / tz;
-            D_800C9350[idx][i].x3 = D_800C9350[idx][i].x0 + n;
+            D_800C9350[idx][i].x3 = D_800C9350[idx][i].x0 + k;
             D_800C9350[idx][i].y3 = D_800C9350[idx][i].y0 + 32000 / tz;
             sc = (len - age) * 100 / len;
-            D_800C9350[idx][i].code = 0x2E000000 | (sc << 16) | (sc << 8) | sc;
+            *(u32 *)&D_800C9350[idx][i].r0 = 0x2E000000 | (sc << 16) | (sc << 8) | sc;
             z = a >> 6;
             if ((u32)z < 0x400) {
                 setaddr(&D_800C9350[idx][i], getaddr(&D_8005AC80[D_800972FC].unk4[z]));

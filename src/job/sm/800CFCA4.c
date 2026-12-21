@@ -1,4 +1,3 @@
-/* 27 differences (--aligned), ours 1330 = retail 1330. First difference: exchange case (D_8010D3D5 == 3), copy 1 (buf = slot 0): retail has the gSave base in v0 and the alignment temp in v1, ours the reverse; copy 3 (cell = buf) has the same swap. Only register fields differ. Notes: drafts/notes/r10-bio.md. */
 #include "sm.h"
 
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -395,13 +394,12 @@ void Biobank_Cells(void) {
                             Mem_Clear(D_80084670, 0x82);
                             ((Save *)(D_80084670 - 0x320))->unk320[0].unk6F = 0x64;
                             ((Save *)(D_80084670 - 0x320))->unk320[0].unk75 = 0x4E;
-                            /* REFACTOR(goto): retail shares this tail with case 3 (cross-jump); drop the goto once copies 1 and 3 get v0/v1 right */
-                            goto clear;
+                            gBiobankLastCell = 0;
+                            break;
                         case 3:
                             *(Rec *)buf = gSave.unk320[0];
                             gSave.unk320[0] = gSave.unk320[D_8010D3D4 + 1];
                             gSave.unk320[D_8010D3D4 + 1] = *(Rec *)buf;
-                        clear:
                             gBiobankLastCell = 0;
                             break;
                         }

@@ -1,4 +1,3 @@
-/* 31 differences (--aligned), 1073 instructions against 1078. First difference: the branch offsets after the D_800A8440 block; the first code difference is the func_800A09E0 argument in the flags & 8 loop (retail branches, this draft makes xor/sltiu). Also: the flags & 4 row loop folds y into its start value (112, not 32). Notes: drafts/notes/r13-cd.md. */
 #include "common.h"
 
 typedef struct {
@@ -130,9 +129,6 @@ s32 func_8009DF18(s32 p, s32 noInput) {
     s32 x;
     s32 n;
     s32 id;
-    s32 k;
-    s32 m;
-    s32 m4;
     s32 type;
 
     if (noInput != 0) {
@@ -280,15 +276,14 @@ s32 func_8009DF18(s32 p, s32 noInput) {
             Text_DrawGlyph(p + 0x5B7, x, 0x50, 3);
             j = 0x50;
             for (i = 0; i < 15; i++) {
-                Text_DrawGlyph(D_800A80B0[i], x + (k = i * 8 + 8), j, 3);
+                Text_DrawGlyph(D_800A80B0[i], x + (s16)(i * 8 + 8), j, 3);
             }
-            m = 8;
             for (j = 0; j < 3; j++) {
                 n = D_800A8440[p][j];
                 for (i = 0; i < 10; i++) {
-                    Text_DrawGlyph(D_800A37A8[n][i], x + (k = i * 8 + 0x18), y + m, 3);
+                    Text_DrawGlyph(D_800A37A8[n][i], x + (s16)(i * 8 + 0x18),
+                                   y + (s16)(j * 16 + 8), 3);
                 }
-                m += 16;
             }
         }
     }
@@ -305,18 +300,27 @@ s32 func_8009DF18(s32 p, s32 noInput) {
         D_800931F8[1].y = y + (s16)(D_800A84A8[p].unk14 * 16 - 0x70);
         D_800931F8[1].r = D_800931F8[1].g = D_800931F8[1].b = id;
         func_80035360(&D_800931F8[1], &D_8005AC58[D_800972FC], 4);
-        for (j = 0, m = 0x50; j < 3; j++) {
+        for (j = 0; j < 3; j++) {
             for (i = 0; i < 16; i++) {
-                Text_DrawGlyph(D_800A80FC[j][i], x + i * 8, y + m, 3);
+                Text_DrawGlyph(D_800A80FC[j][i], x + i * 8, y + (s16)(j * 16 + 0x50), 3);
             }
-            m += 16;
         }
     }
 
     if (flags & 8) {
         for (i = 0; i < 2; i++) {
-            func_800A09E0(i != D_800A84A8[p].unk10 ? 0 : 1, D_800A815C[i][0] + p * 0xA0,
-                          D_800A815C[i][1], D_800A815C[i][6]);
+            s32 on;
+
+            /* REFACTOR(weight): the colour set in these arms is dead (the test below selects it
+             * again). It keeps the branch: with only `on` in the arms, jump.c makes xor/sltiu. */
+            if (i == D_800A84A8[p].unk10) {
+                on = 1;
+                id = 0xA0;
+            } else {
+                on = 0;
+                id = 0x30;
+            }
+            func_800A09E0(on, D_800A815C[i][0] + p * 0xA0, D_800A815C[i][1], D_800A815C[i][6]);
             func_8001AE4C(6, 0, 0x280, 0, 0x50000000, D_800A815C[i][0] + p * 0xA0,
                           D_800A815C[i][1], D_800A815C[i][2], D_800A815C[i][3], D_800A815C[i][4],
                           D_800A815C[i][5], 0x3B0, 0x1E0);
@@ -340,17 +344,16 @@ s32 func_8009DF18(s32 p, s32 noInput) {
         y = 0x50;
         for (j = 0; j < 7; j++) {
             for (i = 0; i < 8; i++) {
-                Text_DrawGlyph(D_800A8038[j][i], x + i * 8, y + (j * 16 + 0x20), 3);
+                Text_DrawGlyph(D_800A8038[j][i], x + i * 8, y + (s16)(j * 16 + 0x20), 3);
             }
         }
-        for (j = 0, m4 = 0x60; j < 3; j++) {
-            Text_DrawGlyph(D_800A80A8[j], x + 0x68, y + m4, 3);
-            m4 += 16;
+        for (j = 0; j < 3; j++) {
+            Text_DrawGlyph(D_800A80A8[j], x + 0x68, y + (s16)(j * 16 + 0x60), 3);
         }
         j = D_800A84A8[p].unk14;
         n = D_800A8440[p][j];
         for (i = 0; i < 10; i++) {
-            Text_DrawGlyph(D_800A37A8[n][i], x + (k = i * 8 + 0x18), y, 3);
+            Text_DrawGlyph(D_800A37A8[n][i], x + (s16)(i * 8 + 0x18), y, 3);
         }
         id = D_800A5BE8[n].unk0[0];
         if (id >= 10) {
@@ -364,7 +367,8 @@ s32 func_8009DF18(s32 p, s32 noInput) {
         type = D_800A5BE8[n].unk0[1];
         for (j = 0; j < 4; j++) {
             Text_DrawGlyph(D_800A1B00[type][j],
-                           D_800A8244[id].x + x + D_800A8244[id].n * 8 + (k = j * 8 + 8), y + 0x10, 3);
+                           D_800A8244[id].x + x + D_800A8244[id].n * 8 + (s16)(j * 8 + 8),
+                           y + 0x10, 3);
         }
         func_800A15D8(D_800A66C8[n].unk0[2], x + 0x60, y + 0x20, 3);
         func_800A15D8(func_8009EFF0(0, n), x + 0x60, y + 0x30, 3);
