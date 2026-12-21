@@ -1,4 +1,3 @@
-/* 58 differences (--aligned). The structure is complete. First difference: the colour value of the draw loops is in a1, and retail keeps it in v0. Notes: drafts/notes/pilot-sonnet.md. */
 #include "common.h"
 
 typedef struct {
@@ -64,13 +63,10 @@ s32 Pad_DisconnectPause(void) {
     u32 p1;
     s32 i;
     s32 j;
-    s32 c;
     s32 t;
     s32 low;
-    PanelRect *r;
 
     ret = 0;
-    x0 = 0x18;
     bad[0] = 0;
     bad[1] = 0;
     anyBad = 0;
@@ -90,8 +86,9 @@ s32 Pad_DisconnectPause(void) {
         y0 = 0x50;
         count = 1;
     } else {
-        count = 2;
+        x0 = 0x18;
         y0 = 0x50;
+        count = 2;
         if (D_8005AC50[1] != 2 && D_8005AC50[1] != 4 && D_8005AC50[1] != 5 &&
             D_8005AC50[1] != 7) {
             bad[1] = 1;
@@ -198,19 +195,15 @@ s32 Pad_DisconnectPause(void) {
     switch (D_8008A738.state) {
     case 2:
     case 3:
-        {
-            s32 xx = x0;
-            for (i = 0; i < count; i++) {
-                if (bad[i] == 1) {
-                    func_80014C84(0, 0x380, 0x1A0, 0x40000000, xx + 0x48,
-                                  y0 + 0x30, 0x10, 0xC, i * 16 + 0xD0, 0xCC,
-                                  0x390, 0x1EA);
-                    func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
-                    func_80014C84(0, 0x380, 0x1A0, 0x40000000, xx, y0, 0x80,
-                                  0x40, 0, 0xA0, 0x390, 0x1EA);
-                    func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
-                }
-                xx += 0x90;
+        for (i = 0; i < count; i++) {
+            if (bad[i] == 1) {
+                func_80014C84(0, 0x380, 0x1A0, 0x40000000,
+                              x0 + i * 0x90 + 0x48, y0 + 0x30, 0x10, 0xC,
+                              i * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
+                func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
+                func_80014C84(0, 0x380, 0x1A0, 0x40000000, x0 + i * 0x90,
+                              y0, 0x80, 0x40, 0, 0xA0, 0x390, 0x1EA);
+                func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
             }
         }
         break;
@@ -230,29 +223,34 @@ s32 Pad_DisconnectPause(void) {
         func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
-                r = &D_80051890[i * 2 + j];
-                func_80014C84(0, 0x380, 0x1A0, 0x40000000, r->x, r->y, r->w,
-                              r->h, r->u, r->v, 0x390, 0x1EA);
-                c = 0x40;
+                func_80014C84(0, 0x380, 0x1A0, 0x40000000,
+                              D_80051890[i * 2 + j].x, D_80051890[i * 2 + j].y,
+                              D_80051890[i * 2 + j].w, D_80051890[i * 2 + j].h,
+                              D_80051890[i * 2 + j].u, D_80051890[i * 2 + j].v,
+                              0x390, 0x1EA);
                 if (i == D_8008A738.cursor) {
+                    s32 d;
                     t = D_8008A954 << 3;
                     low = t & 0xFF;
                     if (t & 0x80) {
-                        c = 0x11F - low;
+                        d = 0x11F - low;
                     } else {
-                        c = low + 0x20;
-                        }
+                        d = low + 0x20;
+                    }
+                    D_8008A800.b = d;
+                    D_8008A800.g = d;
+                    D_8008A800.r = d;
+                } else {
+                    D_8008A800.b = 0x40;
+                    D_8008A800.g = 0x40;
+                    D_8008A800.r = 0x40;
                 }
-                D_8008A800.b = c;
-                D_8008A800.g = c;
-                D_8008A800.r = c;
                 func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
             }
         }
         break;
     case 6:
     case 7:
-        y0 = 0x50;
         func_80014C84(0, 0x380, 0x1A0, 0x40000000, 0x70, 0x54, 0x10, 0xC,
                       D_8008A738.padIndex * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
         func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
@@ -262,33 +260,39 @@ s32 Pad_DisconnectPause(void) {
         func_80014C84(0, 0x380, 0x1A0, 0x40000000, 0x90, 0x54, 0x30, 0xC,
                       0x80, 0xB4, 0x390, 0x1EA);
         func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
-        func_80014C84(0, 0x380, 0x1A0, 0x40000000, 0x78, 0x68, y0, 0xC, 0x80,
+        func_80014C84(0, 0x380, 0x1A0, 0x40000000, 0x78, 0x68, 0x50, 0xC, 0x80,
                       0xCC, 0x390, 0x1EA);
         func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
-        for (i = 0; i < 2; i++) {
+        for (i = 0, y0 = 0x50; i < 2; i++) {
             func_80014C84(0, 0x380, 0x1A0, 0x40000000, 0x60, y0, 0x80, 0x14,
                           0x80, 0xA0, 0x390, 0x1EA);
-            y0 += 0x14;
             func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
+            y0 += 0x14;
         }
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 3; j++) {
-                r = &D_800518C0[i * 3 + j];
-                func_80014C84(0, 0x380, 0x1A0, 0x40000000, r->x, r->y, r->w,
-                              r->h, r->u, r->v, 0x390, 0x1EA);
-                c = 0x40;
+                func_80014C84(0, 0x380, 0x1A0, 0x40000000,
+                              D_800518C0[i * 3 + j].x, D_800518C0[i * 3 + j].y,
+                              D_800518C0[i * 3 + j].w, D_800518C0[i * 3 + j].h,
+                              D_800518C0[i * 3 + j].u, D_800518C0[i * 3 + j].v,
+                              0x390, 0x1EA);
                 if (i == D_8008A738.confirm) {
+                    s32 d;
                     t = D_8008A954 << 3;
                     low = t & 0xFF;
                     if (t & 0x80) {
-                        c = 0x11F - low;
+                        d = 0x11F - low;
                     } else {
-                        c = low + 0x20;
-                        }
+                        d = low + 0x20;
+                    }
+                    D_8008A800.b = d;
+                    D_8008A800.g = d;
+                    D_8008A800.r = d;
+                } else {
+                    D_8008A800.b = 0x40;
+                    D_8008A800.g = 0x40;
+                    D_8008A800.r = 0x40;
                 }
-                D_8008A800.b = c;
-                D_8008A800.g = c;
-                D_8008A800.r = c;
                 func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
             }
         }
