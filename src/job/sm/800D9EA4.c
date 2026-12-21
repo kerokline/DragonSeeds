@@ -117,6 +117,16 @@ void func_800D9EA4(void) {
     D_8010DE60[1].unk16 = 0x80;
     D_8010DE60[1].unk15 = 0x80;
     D_8010DE60[1].unk14 = 0x80;
+#ifdef VERSION_JP
+    D_8010DF18[1].unkC = 0xB;
+    D_8010DF18[1].unk4 = 0x78;
+    D_8010DF18[1].unk6 = -0x30;
+    D_8010DF18[1].unk10 = 0x3A0;
+    D_8010DF18[1].unk12 = 0x1E3;
+    D_8010DF18[1].unk16 = 0x80;
+    D_8010DF18[1].unk15 = 0x80;
+    D_8010DF18[1].unk14 = 0x80;
+#else
     D_8010DF18[1].unk16 = 0x80;
     D_8010DF18[1].unk15 = 0x80;
     D_8010DF18[1].unk14 = 0x80;
@@ -125,6 +135,7 @@ void func_800D9EA4(void) {
     D_8010DF18[1].unk6 = -0x30;
     D_8010DF18[1].unk10 = 0x3A0;
     D_8010DF18[1].unk12 = 0x1E3;
+#endif
     D_8010DE60[1].unkA = D_8010CC18[36].unk6;
     D_8010DF18[1].unk0 |= 0x8000000;
     D_8010DF18[1].unkE = D_8010CC18[37].unk0;
