@@ -65,3 +65,26 @@ order is right again. Count 0.
   0 of `find_reg` (global.c). The locals in `s0` and `s1` in that row
   die before the set of `m`, and nothing that conflicts with `m`
   prefers them. So the retail form is one `k`.
+
+## Exe `0x8001365C`: bounded try after the match, still 2
+
+The two `lui` of `D_8008A828` and `D_8008A830` are in the wrong order.
+In the sched1 dump, the `%hi` of `D_8008A830` is just before its first
+store, and the `%hi` of `D_8008A828` is later, before its first store.
+sched2 then keeps that order for the tie.
+
+Tries, all with `--aligned`:
+
+- `perm.py --move` over the 25 store lines (577 variants): 2 at best.
+- Chained `D_8008A828[0] = D_8008A828[1] = w;`: 4. Both arrays
+  chained: 10.
+- `D_8008A828[1] = w;` first: 27. The `D_8008A830[1]` store first: 8.
+- The `D_8008A828[0]` store before `D_8008A830[0]` (flips the `lui`
+  pair), in 16 combinations with the `h`/`w` load order, the
+  `D_8008A978[1]`/`D_8008A990[1]` order, the two `>> 1` stores and
+  `D_8008A830[0] / 480` in place of `h / 480`: 23 at best. Local-alloc
+  changes with the new sched1 order.
+
+Next idea: find a form where the first consumer of the `D_8008A828`
+`%hi` in sched1 is the `%lo` address of `D_8008A828[1]`, not a store.
+Retail has that address early. Then the local-alloc order can stay.
