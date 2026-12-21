@@ -33,6 +33,282 @@ extern s16 D_800972FC;
 extern u8 D_8008A7B0[][20];
 
 /* US 0x800BCF50 */
+#ifdef VERSION_JP
+/* An older JP screen: names of 6 characters, rows 9-11 pick the table and
+ * row 12 is the end row. */
+s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
+    s32 ret = 0;
+    s32 arg1 = x;
+    s32 arg2 = y;
+    s32 arg3 = x2;
+    s32 arg4 = y2;
+    s16 (*tbl)[10];
+    s32 i;
+    s32 j;
+    s32 n;
+    s32 kx;
+    s32 ky;
+    s32 c;
+    s32 w;
+
+    tbl = D_800DF5B4[D_8010D160[3]];
+    if (arg0 != 0) {
+        if ((gPadRepeat & 0x8000) && D_8010D160[1] < 9) {
+            Snd_PlaySe(0);
+            for (i = 0; i < 10; i++) {
+                if (--D_8010D160[0] < 0) {
+                    D_8010D160[0] = 9;
+                }
+                if (tbl[D_8010D160[1]][D_8010D160[0]] != 0) {
+                    break;
+                }
+            }
+        }
+        if ((gPadRepeat & 0x2000) && D_8010D160[1] < 9) {
+            Snd_PlaySe(0);
+            for (i = 0; i < 10; i++) {
+                if (++D_8010D160[0] >= 10) {
+                    D_8010D160[0] = 0;
+                }
+                if (tbl[D_8010D160[1]][D_8010D160[0]] != 0) {
+                    break;
+                }
+            }
+        }
+        if (gPadRepeat & 0x1000) {
+            Snd_PlaySe(0);
+            /* REFACTOR(weight): two levels give i the references that put it
+               in s1 before the kx giv of the panel loop. */
+            do { do { i = 0; } while (0); } while (0);
+            if (D_8010D160[0] < 6) {
+                for (; i < 9; i++) {
+                    if (--D_8010D160[1] < 0) {
+                        D_8010D160[1] = 8;
+                    }
+                    if (tbl[D_8010D160[1]][D_8010D160[0]] != 0) {
+                        break;
+                    }
+                }
+            } else {
+                for (; i < 13; i++) {
+                    if (--D_8010D160[1] < 0) {
+                        D_8010D160[1] = 12;
+                    }
+                    if (D_8010D160[1] >= 10) {
+                        break;
+                    }
+                    if (tbl[D_8010D160[1]][D_8010D160[0]] != 0) {
+                        break;
+                    }
+                }
+            }
+        }
+        if (gPadRepeat & 0x4000) {
+            Snd_PlaySe(0);
+            i = 0;
+            if (D_8010D160[0] < 6) {
+                for (; i < 13; i++) {
+                    if (++D_8010D160[1] >= 9) {
+                        D_8010D160[1] = 0;
+                    }
+                    if (tbl[D_8010D160[1]][D_8010D160[0]] != 0) {
+                        break;
+                    }
+                }
+            } else {
+                for (; i < 9; i++) {
+                    if (++D_8010D160[1] >= 13) {
+                        D_8010D160[1] = 0;
+                    }
+                    if (D_8010D160[1] >= 9) {
+                        break;
+                    }
+                    if (tbl[D_8010D160[1]][D_8010D160[0]] != 0) {
+                        break;
+                    }
+                }
+            }
+        }
+        switch (D_8010D160[1]) {
+        default:
+                c = tbl[D_8010D160[1]][D_8010D160[0]];
+                if (c == 0x4D5 || c == 0x4D6) {
+                    if (gPadPressed & SM_PAD_OK) {
+                        if (c == 0x4D6 && D_8010D160[2] < 6) {
+                            Snd_PlaySe(0);
+                            if (++D_8010D160[2] >= 6) {
+                                D_8010D160[0] = 6;
+                                D_8010D160[1] = 12;
+                            }
+                        }
+                        if (gPadPressed & SM_PAD_OK) {
+                            if (c == 0x4D5 && D_8010D160[2] > 0) {
+                                Snd_PlaySe(0);
+                                D_8010D160[2]--;
+                            }
+                        }
+                    }
+                } else if ((gPadPressed & SM_PAD_OK) && D_8010D160[2] < 6) {
+                    Snd_PlaySe(0);
+                    gNameEntryText[D_8010D160[2]] = tbl[D_8010D160[1]][D_8010D160[0]];
+                    func_8004A060(&D_8010D1A0[D_8010D160[2] * 2],
+                                  D_800DF5C0[((n = D_8010D160[1] * 5) + D_8010D160[3] * 45) * 2 + D_8010D160[0]], 2);
+                    if (++D_8010D160[2] >= 6) {
+                        D_8010D160[0] = 6;
+                        D_8010D160[1] = 12;
+                    }
+                }
+            break;
+        case 9:
+            if (gPadPressed & SM_PAD_OK) {
+                Snd_PlaySe(0);
+                D_8010D160[3] = 0;
+            }
+            break;
+        case 10:
+            if (gPadPressed & SM_PAD_OK) {
+                Snd_PlaySe(0);
+                D_8010D160[3] = 1;
+            }
+            break;
+        case 11:
+            if (gPadPressed & SM_PAD_OK) {
+                Snd_PlaySe(0);
+                D_8010D160[3] = 2;
+            }
+            break;
+        case 12:
+                j = 0;
+                if (gPadPressed & (SM_PAD_OK | 0x800)) {
+                    for (i = 0; i < 6; i++) {
+                        if (gNameEntryText[i] != 0) {
+                            j++;
+                        }
+                    }
+                    if (j == 0) {
+                        Snd_PlaySe(4);
+                    } else {
+                        Snd_PlaySe(1);
+                        ret = 1;
+                    }
+                }
+            break;
+        }
+        if ((gPadPressed & SM_PAD_BACK) && D_8010D160[2] > 0) {
+            Snd_PlaySe(4);
+            gNameEntryText[--D_8010D160[2]] = 0;
+            func_8004A060(&D_8010D1A0[D_8010D160[2] * 2], D_8009D7E8, 2);
+        }
+        if ((gPadPressed & 0xA) && D_8010D160[2] < 6) {
+            Snd_PlaySe(0);
+            if (++D_8010D160[2] >= 6) {
+                D_8010D160[0] = 6;
+                D_8010D160[1] = 12;
+            }
+        }
+        if ((gPadPressed & 5) && D_8010D160[2] > 0) {
+            Snd_PlaySe(0);
+            D_8010D160[2]--;
+        }
+        if (gPadPressed & 0x800) {
+            if (D_8010D160[0] != 6 && D_8010D160[1] != 12) {
+                Snd_PlaySe(0);
+            }
+            D_8010D160[0] = 6;
+            D_8010D160[1] = 12;
+        }
+        D_8010D198[0] = 0;
+        D_8010D198[1] = 0;
+        for (i = 0; i < 6; i++) {
+            j = i % 2;
+            D_8010D198[j] += gNameEntryText[i];
+        }
+        D_8010D198[0] = (u8)D_8010D198[0];
+        D_8010D198[1] = (u8)D_8010D198[1];
+    }
+    i = (func_800340D0((D_8008A774 << 7) & 0xF80) * 2) >> 12;
+    if (D_8010D160[1] < 9) {
+        D_80092170[0].unk6 = D_8010D160[1] * 14 + (s16)(arg2 - 0x78);
+        D_80092170[0].unk4 = D_8010D160[0] * 14 + (s16)(arg1 - 0xA0) + (s16)(i + 0x10);
+        func_80035610(&D_80092170[0], D_8008A7B0[D_800972FC], 0);
+    } else {
+        D_80092170[0].unk4 = arg1 + (s16)(i - 0x14);
+        D_80092170[0].unk6 = arg2 + (s16)(D_8010D160[1] * 14 - 0x78);
+        func_80035610(&D_80092170[0], D_8008A7B0[D_800972FC], 0);
+    }
+    /* REFACTOR(count): 0x1000 in the local w keeps it in one saved
+       register (s7) for the loop, as retail does. */
+    for (j = 0, w = 0x1000, ky = 0x7E; j < 4; ky += 14, j++) {
+        if (j == D_8010D160[3]) {
+            Text_SetGlyphStyle(0, 0x80, 0x28, 0x28, 0, 0, w, w, 0);
+        } else {
+            Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, w, w, 0);
+        }
+        /* kx as a giv of i, not a counter of its own: loop.c then sets
+           its start after the hoisted arg2 + ky, as retail does. */
+        for (i = 0; i < 4; i++) {
+            Text_DrawGlyph(D_800DF9F8[j][i], arg1 + (kx = i * 14 + 0x54), arg2 + ky, 0x20000);
+        }
+    }
+    for (j = 0; j < 9; j++) {
+        for (i = 0; i < 10; i++) {
+            if (j == 8 && i >= 8) {
+                Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 7, 7, 0x1000, 0x1000, 1);
+            } else if (j == D_8010D160[1] && i == D_8010D160[0]) {
+                Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 7, 7, 0x1000, 0x1000, 0);
+            } else {
+                Text_SetGlyphStyle(0, 0x50, 0x50, 0x50, 7, 7, 0x1000, 0x1000, 1);
+            }
+            Text_DrawGlyph(tbl[j][i], arg1 + i * 14 + 7, arg2 + j * 14 + 7, 0x20000);
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        Text_DrawGlyphOt2(gNameEntryText[i], arg3 + i * 14, arg4);
+    }
+    for (i = 0; i < 6; i++) {
+        if (D_8010D160[2] == i) {
+            D_80092170[3].unk4 = arg3 + (s16)(i * 14 - 0xA0);
+            D_80092170[3].unk6 = arg4 - 0x76;
+            func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
+        } else {
+            D_80092170[2].unk4 = arg3 + (s16)(i * 14 - 0xA0);
+            D_80092170[2].unk6 = arg4 - 0x76;
+            func_80035610(&D_80092170[2], D_8008A7B0[D_800972FC], 0);
+        }
+    }
+    func_8001AE4C(4, 0, 0x300, 0x100, 0, arg1, arg2 - 4, 0x10, 8, 0xF0, 0x60, 0x380, 0x1E4);
+    for (i = 0; i < 10; i++) {
+        D_80092170[4].unk4 = arg1 + (s16)(i * 14 - 0xA0);
+        func_80035610(&D_80092170[4], D_8008A7B0[D_800972FC], 0);
+    }
+    func_8001AE4C(4, 0, 0x300, 0x100, 0, arg1 - 4, arg2 + 0xB0, 0x10, 8, 0xF0, 0x68, 0x380, 0x1E4);
+    for (i = 0; i < 10; i++) {
+        D_80092170[4].unk4 = arg1 + (s16)(i * 14 - 0xA0);
+        func_80035610(&D_80092170[4], D_8008A7B0[D_800972FC], 0);
+    }
+    func_8001AE4C(4, 0, 0x300, 0x100, 0, arg1 - 4, arg2, 8, 0x10, 0xE0, 0x60, 0x380, 0x1E4);
+    for (i = 0; i < 11; i++) {
+        D_80092170[4].unk6 = arg2 + (s16)(i * 16 - 0x78);
+        func_80035610(&D_80092170[4], D_8008A7B0[D_800972FC], 0);
+    }
+    func_8001AE4C(4, 0, 0x300, 0x100, 0, arg1 + 0x8C, arg2, 8, 0x10, 0xE8, 0x60, 0x380, 0x1E4);
+    for (i = 0; i < 11; i++) {
+        D_80092170[4].unk6 = arg2 + (s16)(i * 16 - 0x78);
+        func_80035610(&D_80092170[4], D_8008A7B0[D_800972FC], 0);
+    }
+    func_8001AE4C(4, 0, 0x300, 0x100, 0, arg1 - 4, arg2 - 4, 8, 8, 0xE0, 0x40, 0x380, 0x1E4);
+    func_80035610(&D_80092170[4], D_8008A7B0[D_800972FC], 0);
+    func_8001AE4C(4, 0, 0x300, 0x100, 0, arg1 + 0x8C, arg2 - 4, 8, 8, 0xE8, 0x40, 0x380, 0x1E4);
+    func_80035610(&D_80092170[4], D_8008A7B0[D_800972FC], 0);
+    func_8001AE4C(4, 0, 0x300, 0x100, 0, arg1 - 4, arg2 + 0xB0, 8, 8, 0xE0, 0x48, 0x380, 0x1E4);
+    func_80035610(&D_80092170[4], D_8008A7B0[D_800972FC], 0);
+    func_8001AE4C(4, 0, 0x300, 0x100, 0, arg1 + 0x8C, arg2 + 0xB0, 8, 8, 0xE8, 0x48, 0x380, 0x1E4);
+    func_80035610(&D_80092170[4], D_8008A7B0[D_800972FC], 0);
+    func_8001AF50(3, 0x60000000, arg1 - 0xA2, arg2 - 0x7A, 0x92, 0xB8, 0x96, 0x32, 0);
+    func_80035360(&D_80093228, D_8008A7B0[D_800972FC], 0);
+    return ret;
+}
+#else
 s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
     s32 ret = 0;
     s32 arg1 = x;
@@ -282,3 +558,4 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
     func_80035360(&D_80093228, D_8008A7B0[D_800972FC], 0);
     return ret;
 }
+#endif

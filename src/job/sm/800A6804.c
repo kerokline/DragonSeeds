@@ -22,10 +22,15 @@ s32 func_800340D0(s32 arg0);
 /* Functions in this overlay. */
 void func_800BF5CC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-/* A champion entry (docs/town.md). */
+/* A champion entry (docs/town.md). The field names are the US offsets.
+ * JP has a 6-glyph name and no 12-byte block after it. */
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x00 */ s16 unk0[6];
+#else
     /* 0x00 */ s16 unk0[10];
     /* 0x14 */ u8 unk14[0xC];
+#endif
     /* 0x20 */ s16 unk20;
     /* 0x22 */ s16 unk22;
     /* 0x24 */ s32 unk24;
@@ -37,10 +42,25 @@ typedef struct {
 } Rec38;
 
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0xB24];
+#else
     /* 0x000 */ u8 unk0[0xC54];
+#endif
     /* 0xC54 */ Rec38 unkC54[16];
     /* 0xFD4 */ u8 unkFD4[15];
 } Unk84350;
+
+/* The title rows: glyphs in a row and the step between glyphs. */
+#ifdef VERSION_JP
+#define RR_TITLE_LEN 9
+#define RR_TITLE_W 12
+#define RR_PAGE_X 0x3C
+#else
+#define RR_TITLE_LEN 12
+#define RR_TITLE_W 8
+#define RR_PAGE_X 0x60
+#endif
 
 typedef struct {
     /* 0x00 */ u8 unk0[6];
@@ -64,9 +84,16 @@ extern Unk84350 gSave;
 extern Unk24 D_80092170[];
 extern Unk24 D_80092290[];
 extern Unk10 D_800931F8[];
-extern s16 D_800E4DC8[][12];
+extern s16 D_800E4DC8[][RR_TITLE_LEN];
+#ifdef VERSION_JP
+extern s16 D_800DFA00[][8];
+/* JP-only: the four glyphs of the date label, and one glyph of the level. */
+extern s16 D_800E0318_jp[];
+extern s16 D_800E4680;
+#else
 extern s16 D_800DFA00[][12];
 extern s16 D_800E4780[][6];
+#endif
 extern u8 D_800E4B44[][4];
 extern s16 D_800E4CD8[][9];
 extern s16 D_800972FC;
@@ -91,6 +118,9 @@ void Records_Run(void) {
     s32 v;
     s32 w;
     u8 *base;
+#ifdef VERSION_JP
+    u8 *p;
+#endif
 
     if (D_8008A77A != 0) {
         func_800168F4(D_8009D978, 0x80160000);
@@ -205,21 +235,34 @@ void Records_Run(void) {
         func_80035610(&D_80092170[3], D_8005AC58[D_800972FC], 4);
     }
     if (x >= -0x127) {
-        for (n = 0; n < 12; n++) {
-            Text_DrawGlyph(D_800E4DC8[D_8010D230[7] + 1][n], x + n * 8, y + 0xB0, 3);
+        for (n = 0; n < RR_TITLE_LEN; n++) {
+            Text_DrawGlyph(D_800E4DC8[D_8010D230[7] + 1][n], x + n * RR_TITLE_W, y + 0xB0, 3);
         }
-        Text_DrawGlyph(D_8010D230[6] + 0x2B, x + 0x60, y + 0xB0, 3);
+        Text_DrawGlyph(D_8010D230[6] + 0x2B, x + RR_PAGE_X, y + 0xB0, 3);
         /* REFACTOR(count): the assignments to t stop fold() from adding the
            constant to y and x first. */
         j = y + (t = D_8010D230[7] * 0x38 + 8);
         n = x + (t = D_8010D230[6] * 0x38 + 0x20);
+#ifdef VERSION_JP
+        func_8001AE4C(1, 0, 0x380, 0x188, 0, n, j, 0x20, 0x20, 0, 0x88, 0x380, 0x1EC);
+#else
         func_8001AE4C(1, 0, 0x3B0, 0x188, 0, n, j, 0x20, 0x20, 0xC0, 0, 0x380, 0x1EC);
+#endif
         func_80035610(&D_80092170[1], D_8005AC58[D_800972FC], 4);
         /* REFACTOR(count): as in the setup loop. */
         k = 0xF0;
         for (j = 0; j < 3; j++) {
             for (n = 0; n < 5; n++) {
+#ifdef VERSION_JP
+                /* REFACTOR(count): p set here is a movable of the inner
+                   loop, so loop.c moves its two insns, and the higher move
+                   count keeps the y + j * 0x38 sum in the inner loop. The
+                   outer giv is then &gSave + j * 5, and v (set in other
+                   places too, so not a giv) adds the 0xD64 in each pass. */
+                if (*(u8 *)((v = (s32)((p = (u8 *)&gSave) + j * 5) + 0xD64) + n) != 0) {
+#else
                 if (gSave.unkFD4[n + j * 5] != 0) {
+#endif
                     i = j & 1;
                     func_8001AE4C(3, 1, j * 32 + 0x1C0, 0x100, 0x1000000, x + n * 0x38, y + j * 0x38, 0x30, 0x30,
                                   i << 6, n * 0x30, 0x1C0, n + (j * 5 + k));
@@ -231,9 +274,65 @@ void Records_Run(void) {
     if (x < 0x19) {
         func_8001AE4C(3, 1, 0x240, 0x100, 0x1000000, x + 0x140, y + 0x20, 0x70, 0x70, 0, 0, 0x1C0, 0xFF);
         func_80035610(&D_80092170[3], D_8008A7D8[D_800972FC], 1);
-        for (n = 0; n < 12; n++) {
-            Text_DrawGlyph(D_800E4DC8[4][n], x + n * 8 + 0x140, y + 0x18, 3);
+        for (n = 0; n < RR_TITLE_LEN; n++) {
+            Text_DrawGlyph(D_800E4DC8[4][n], x + n * RR_TITLE_W + 0x140, y + 0x18, 3);
         }
+#ifdef VERSION_JP
+        m = 8;
+        if (D_8010D230[8] - D_8010D230[1] < 9) {
+            m = D_8010D230[8] - D_8010D230[1];
+        }
+        for (j = D_8010D230[1]; j < D_8010D230[1] + m; j++) {
+            for (n = 0; n < 6; n++) {
+                Text_DrawGlyph(gSave.unkC54[j].unk0[n], n * 16 + x + 0x1D0, y + 8 + j * 16 - D_8010D230[1] * 16, 3);
+            }
+        }
+        func_8001AF50(1, 0x50000000, x + 0x130, y - 0x78, 0x60, 0x10, 0x96, 0x32, 0);
+        j = D_8008A774 * 8 & 0xFF;
+        n = 1;
+        if (j & 0x80) {
+            i = 0x11F - j;
+        } else {
+            i = j + 0x20;
+        }
+        D_800931F8[n].unk6 = y + (u = D_8010D230[0] * 16 - 0x70);
+        D_800931F8[n].unkC = i;
+        D_800931F8[n].unkD = i;
+        D_800931F8[n].unkE = i;
+        func_80035360(&D_800931F8[1], D_8005AC58[D_800972FC], 4);
+        idx = D_8010D230[0] + D_8010D230[1];
+        for (n = 0; n < 3; n++) {
+            Text_DrawGlyph(D_800E0318_jp[n], n * 32 + x + 0x1A8, y + 0x98, 3);
+        }
+        func_8001AE4C(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
+        n = gSave.unkC54[idx].unk24;
+        func_8001B324(&n, buf);
+        for (n = 0; n < 4; n++) {
+            D_80092170[0].unk6 = y + 0x20;
+            D_80092170[0].unk4 = n * 8 + x + 0xE8;
+            D_80092170[0].unkE = D_800E4B44[buf[n + 4]][0];
+            D_80092170[0].unkF = D_800E4B44[buf[n + 4]][2];
+            func_80035610(&D_80092170[0], D_8005AC58[D_800972FC], 3);
+        }
+        n = gSave.unkC54[idx].unk28;
+        func_800BF5CC(n, x + 0x1B8, y + 0x98, 2);
+        n = gSave.unkC54[idx].unk2C;
+        func_800BF5CC(n, x + 0x1D8, y + 0x98, 2);
+        j = gSave.unkC54[idx].unk22;
+        if (j >= 10) {
+            j -= 10;
+        }
+        j *= 3;
+        for (n = 0; n < 8; n++) {
+            Text_DrawGlyph(D_800DFA00[j][n], n * 16 + x + 0x188, y + 0xA8, 3);
+        }
+        for (n = 0; n < 6; n++) {
+            Text_DrawGlyph(gSave.unkC54[idx].unk0[n], n * 16 + x + 0x188, y + 0xB8, 3);
+        }
+        n = gSave.unkC54[idx].unk20;
+        func_800BF5CC(n, x + 0x1F8, y + 0xB8, 2);
+        Text_DrawGlyph(D_800E4680, x + 0x208, y + 0xB8, 3);
+#else
         m = 8;
         if (D_8010D230[8] - D_8010D230[1] < 9) {
             m = D_8010D230[8] - D_8010D230[1];
@@ -297,11 +396,12 @@ void Records_Run(void) {
         for (n = 0; n < 6; n++) {
             Text_DrawGlyph(D_800E4780[1][n], x + (w = n * 8 + 0x1F8), y + 0xB8, 3);
         }
+#endif
     }
     for (n = 0; n < 2; n++) {
         func_80035610(&D_80092290[n], D_8008A7D8[D_800972FC], 1);
     }
-    if (gPadPressed & 0x10) {
+    if (gPadPressed & SM_PAD_BACK) {
         Snd_PlaySe(4);
         D_8008A778 = 0x10002;
     }
