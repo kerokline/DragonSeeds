@@ -169,3 +169,32 @@ these facts. Its notes are in
 - The lane's estimate for the whole function is 13 to 16 lane-runs:
   about 10 for the shape of each block, then 3 to 6 for registers and
   spill slots. The second number is a guess.
+
+## Corrections of round 13 (US)
+
+The block lanes of round 13 wrote each effect block from the asm
+([`drafts/notes/r13-round.md`](../drafts/notes/r13-round.md)). They
+measured these differences from the table of parts above. The table is
+not changed.
+
+- Effects 6 and 10 draw `POLY_FT4` quads, not triangles. Effect 2 also
+  draws a sprite quad and two loops of 16 quads.
+- Effect 15 has no second drawing branch. A positive flag value runs the
+  start code and sets the flag to -1. A negative value only skips the
+  start code.
+- Effect 3 also reads the exe word `0x8008D68C`.
+- Effects 16 and 17 are like effect 15 only in part. Effect 16 places
+  the model again for each of its 20 parts. Effect 17 has 8 slots that
+  it fills from a table of 24 parts.
+- Effect 4 passes to effects 22, 19 and 25 for size classes 2, 3 and 4,
+  and effect 5 passes to effects 23, 20 and 26. Those paths clear
+  `D_800ED67C`, the counter of effect 1, not the counter of the effect
+  itself.
+- Effects 4 and 5 have no `POLY_GT4`. Effect 5 has one more part: a
+  counter `D_800ECA38`, 10 quads, and 4 quads from the two local tables.
+- In the class-0 loop of effect 4, retail tests a value that only the
+  class-1 loop sets. Two lanes measured this. **guess**: it is an error
+  in the original source.
+- The two locals of effect 14 at `sp+0xB8` and `sp+0x140` are `0x88`
+  bytes each. The first holds the screen x and y of each ring point (4
+  bytes for each point), and the second holds the depth values.

@@ -13,7 +13,10 @@ the result in the doc it belongs to.
    two of its three matches, and VM `0x8009E290`. Round 9 ported both
    of its matches, and three open SM ports. Round 10 ported three
    of its four matches, and round 11 ported both of its matches. Round 12
-   ported two of its four matches. Seven US matches
+   ported two of its four matches. Round 13 ported none of its five
+   matches: DM `0x800A35B4`, SM `SpecialGame_Init`, TM `0x800A0E18`,
+   VM `0x800A195C` and `0x800A45D0`. Find the JP twin of each one first.
+   Seven older US matches
    are open on JP: TM `0x800A5B94`
    and `0x800A35E8`, VM `0x800A5FB4`, SM `0x800CD6C4`, `Training_Run`
    and `Save_Run`, and VS
@@ -34,8 +37,9 @@ the result in the doc it belongs to.
    3 and 4 found "JP-only" names that are twins of US names.
 3. **Match more functions.** Read [`matching.md`](matching.md) first,
    including the round-5 lessons, the open blockers and the near misses
-   after round 5, and the notes of rounds 6 to 12. Only the tail is left:
-   44 US functions. Round 5 had 7 lanes and matched 8. Three lanes matched
+   after round 5, and the notes of rounds 6 to 13. Only the tail is left:
+   39 US functions. Each one has a whole draft after round 13, so the
+   next rounds are Opus lanes on the tails only. Round 5 had 7 lanes and matched 8. Three lanes matched
    none. Round 6 had 2 lanes on the two breeding functions that had a
    name and a traced logic, and both matched. So trace and name a
    function before a matching try. Round 7 had 2 US lanes that each got
@@ -55,10 +59,18 @@ the result in the doc it belongs to.
      `0x800CCD78` is 7 and `0x800D9344` is 8. VS `0x800B9F70` is 14.
      Round 9 gives a next idea for exe `0x8001365C` and for SM
      `0x800CCD78` (`matching.md`, round 9).
-   - The large functions that have no draft (`matching.md`, "Notes for
-     the next try"). Each has 570 to 2,850 instructions. Give one lane
-     one or two of them, not ten. SM `0x800B4E2C` went from 666 to 12
-     differences in one lane-run.
+   - Round 13 (2026-12-21) gave each function with no draft to a newer
+     lighter model. Five of seven matched in the draft stage, in all
+     three drafts. The new drafts are CM `0x8009DF18` (31),
+     `Tournament_Run` (374) and `MuscleGame_Init` `0x800D9680` (64, with
+     the loop blocker closed). Give each one an Opus lane.
+     `drafts/notes/r13-round.md` has the counts, the cost and the lead
+     for each.
+   - Many drafts of rounds 3 to 5 have a high count and never had a
+     first draft of the lighter model (exe `0x80017104` at 367, DM
+     `0x800A1624` at 384, VS `0x800B7264` at 293). Three new first
+     drafts can be a better start than the old draft: decide for each
+     function before its Opus lane.
    - A pilot on 2026-12-21 gave three targets to a lighter model, three
      attempts each, and then gave each best draft to one Opus lane. Exe
      `Pad_DisconnectPause` `0x80013B54` (783 instructions) went from no
@@ -84,8 +96,8 @@ the result in the doc it belongs to.
      four, each after one Opus lane: `Save_Run`, `Wager_Run`,
      `Training_Run` and SM `0x800D9EA4`. So the shape works on a scene
      of nearly 3,000 instructions. `Tournament_Run` (7,109 instructions)
-     is the one large scene that is left, and it is the next test of the
-     size. `drafts/notes/r12-round.md` has the counts and the cost.
+     is the one large scene that is left. Round 13 wrote its first
+     drafts. `drafts/notes/r12-round.md` has the counts and the cost.
    - Two drafts of round 12 are new: VS `0x800B1B58` (49) and VS
      `0x800B4364` (93). Each note gives the rows that are left and a
      lead (`r12-vb.md`, `r12-vf.md`). Give each one more Opus lane.
@@ -128,25 +140,27 @@ the result in the doc it belongs to.
      types and the matched siblings of each function.
    - `JOB/VS.X` `0x8009FCE0` is one function of 27 effect blocks
      ([`vs-split.md`](vs-split.md)). It is about 17 % of the unmatched
-     code. A block can not match alone, because registers and spill
-     slots come from the whole function. Write each block in the
-     skeleton draft (`drafts/us/vs/8009FCE0.c`) and compare its shape
-     with `try.py --block A:B --loose`. Lanes can work in parallel if
-     each owns one region of the draft. The suggested order of blocks is
-     in `drafts/notes/r8-vs.md`. When the first block lands in `src/`,
-     move the six new GTE macros of the draft into `include/gte.h`.
+     code. Round 13 wrote all blocks: the draft
+     (`drafts/us/vs/8009FCE0.c`) compiles and is at 6,260 differences,
+     2,660 with the registers ignored. Its frame is `0x318` and retail
+     has `0x310`: correct the frame first, because each spill offset
+     depends on it. Then make the shape of each block correct, and the
+     registers last. `try.py --block` selects a wrong window for
+     effects 4, 5 and 10: add a fixed-window option to the tool first
+     (`drafts/notes/r13-round.md`, `r13-vs-merge.md`). Check the symbols
+     of the merged file against the asm again. When the function lands
+     in `src/`, move the six new GTE macros of the draft into
+     `include/gte.h`.
    - `JOB/VS.X` `0x800C3608` is the nearest of the battle functions. Start
      from `src/job/vs/800C32E8.c` ([`battle-systems.md`](battle-systems.md)).
    - Decide if `-fno-delayed-branch` is a real setting of `JOB/DM.X`
      `0x800A9128` (8 left with it). Round 7 did not change this.
    - For a saved-register swap, read the two priorities in the `.greg`
      dump first (`matching.md`, round 4). Then change a count or a life.
-   - SM
-     `0x800D9680` and `0x800DAE4C` share one loop
-     ([`training.md`](training.md)). The `loop.c` arithmetic says that
-     the loop of `0x800D9680` needs 44 to 46 insns, and each plain form
-     gives 42 (`matching.md`, round 7). Do that arithmetic on
-     `0x800DAE4C` first.
+   - SM `0x800D9680` has the loop form of `SpecialGame_Init` now, and
+     its loop matches. The 64 rows that are left are the store order of
+     two sprite blocks (`drafts/notes/r13-mg.md`). Run `perm.py` on
+     those stores.
    - Three archive-header loaders of the exe are open: `0x8001B06C` (5),
      `0x80019130` (35) and `0x800199AC` (39). Round 7 matched the fourth
      and found that each has its own cause (`matching.md`, round 7).
