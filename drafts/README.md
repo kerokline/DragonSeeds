@@ -60,8 +60,6 @@ lane that made the draft.
 | `JOB/CM.X` | `0x800A0D18` | 76 | [`us/cm/800A0D18.c`](us/cm/800A0D18.c) | round 5, lane `small` |
 | `JOB/DM.X` | `0x800A1624` | 384 | [`us/dm/800A1624.c`](us/dm/800A1624.c) | round 4, lane `dm` |
 | `JOB/DM.X` | `0x800A9128` | 22 | [`us/dm/800A9128.c`](us/dm/800A9128.c) | round 5, lane `small` |
-| `JOB/SM.X` | `0x800A15A4` | 2 | [`us/sm/800A15A4.c`](us/sm/800A15A4.c) | round 5, lane `sm-a` |
-| `JOB/SM.X` | `0x800A4D80` | 4 | [`us/sm/800A4D80.c`](us/sm/800A4D80.c) | round 8, lane `storage` |
 | `JOB/SM.X` | `0x800BC434` | 159 | [`us/sm/800BC434.c`](us/sm/800BC434.c) | round 3, lane `sm-a` |
 | `JOB/SM.X` | `0x800C4228` | 79 | [`us/sm/800C4228.c`](us/sm/800C4228.c) | round 5, lane `sm-b` |
 | `JOB/SM.X` | `0x800CAC94` | 175 | [`us/sm/800CAC94.c`](us/sm/800CAC94.c) | round 5, lane `sm-b` |
@@ -86,7 +84,7 @@ JP"). "Differences" is the count from this command on 2026-12-20, with
 the JP address of the row:
 
 ```
-python3 tools/match/try.py drafts/jp/sm/800BCF50.c --version jp --aligned -q --func func_800BCF50 --addr 800BAE08
+python3 tools/match/try.py drafts/jp/sm/800CD6C4.c --version jp --aligned -q --func func_800CD6C4 --addr 800CAE80
 ```
 
 The counts of TM `0x800A35E8` and VM `0x800A5FB4` are much higher than
@@ -101,13 +99,10 @@ only.
 | `JOB/TM.X` | `0x800A35E8` | `0x800A190C` | 157 | [`jp/tm/800A35E8.c`](jp/tm/800A35E8.c) | round 4, lane `jp-dmtmvm` |
 | `JOB/VM.X` | `0x800A5FB4` | `0x800A4584` | 171 | [`jp/vm/800A5FB4.c`](jp/vm/800A5FB4.c) | round 4, lane `jp-dmtmvm` |
 | `JOB/SM.X` | `0x800CD6C4` | `0x800CAE80` | 3 | [`jp/sm/800CD6C4.c`](jp/sm/800CD6C4.c) | round 4, lane `jp-sm` |
-| `JOB/SM.X` | `0x800BCF50` | `0x800BAE08` | 2 | [`jp/sm/800BCF50.c`](jp/sm/800BCF50.c) | round 5, lane `jp` |
-| `JOB/SM.X` | `0x800B4E2C` | `0x800B2E78` | 2 | [`jp/sm/800B4E2C.c`](jp/sm/800B4E2C.c) | round 7, lane `jp` |
-| `JOB/SM.X` | `0x800A6804` | `0x800A4CF4` | 1 | [`jp/sm/800A6804.c`](jp/sm/800A6804.c) | round 8, lane `jp` |
 
 ## Notes
 
-[`notes/`](notes/) has the notes of each lane of rounds 5 to 8, as the
+[`notes/`](notes/) has the notes of each lane of rounds 5 to 9, as the
 lane wrote them. A note can name a script or a file in a scratch folder
 that is not in the repo. The tools in `tools/match/` replace those
 scripts.
