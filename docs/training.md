@@ -237,8 +237,8 @@ Sub-step 4 at `0x800BB89C` computes the three numbers:
 | Word | Formula | It is |
 |---|---|---|
 | `D_8010D230 + 0x28` | MUSCLE rate (record `0x56`, `0x58`) × `[11]` / 100 | The MUSCLE gain, whole part |
-| `D_8010D230 + 0x2C` | SPEED rate (record `0x52`, `0x54`) × `[10]` × 15 / 10 / 100 | The SPEED gain, whole part |
-| `D_8010D230 + 0x30` | SPECIAL rate (record `0x5A`, `0x5C`) × `[12]` / 100 | The SPECIAL gain, whole part |
+| `D_8010D230 + 0x2C` | SPECIAL rate (record `0x5A`, `0x5C`) × `[12]` / 100 | The SPECIAL gain, whole part |
+| `D_8010D230 + 0x30` | SPEED rate (record `0x52`, `0x54`) × `[10]` × 15 / 10 / 100 | The SPEED gain, whole part |
 
 These are the same formulas as in `Dragon_ApplyGrowth`, so the numbers
 show the real gains, less the fraction.
@@ -249,11 +249,11 @@ stack. It writes two digits (`func_8001B324`) at codes 9 and 10 of rows 0,
 shows only its last two digits.
 
 The template rows are labeled Muscle, Special and Speed, in that order. The
-code writes the MUSCLE number to row 0, the SPEED number to row 1 and the
-SPECIAL number to row 2. So the row labeled Special shows the SPEED gain,
-and the row labeled Speed shows the SPECIAL gain. **inferred**: this is a
-bug in the game. Check it in an emulator with a battle that gives different
-values.
+code writes word `+0x28` to row 0, word `+0x2C` to row 1 and word `+0x30`
+to row 2. So each row shows the gain of its label. **read**: the matched C
+of `Training_Run` (`src/job/sm/800B8EF0.c`, US, round 12) has this order.
+The trace of 2026-12-20 had the words `+0x2C` and `+0x30` in the other
+order, and it reported a bug in the game. That was an error of the trace.
 
 Sub-step 6 selects a comment with `Rng_Range(8)` from the 8 blocks at
 `0x800F6D44`. The comment does not depend on the result. Block 7 has the
@@ -417,8 +417,8 @@ line shows when SPECIAL is 999.
 - The virtual battle gives MUSCLE and SPECIAL for each attack that hits,
   and SPEED for each attack that the dragon evades (**inferred**). SPEED
   gets 1.5 times the count.
-- The result screen of the virtual battle shows the SPEED and SPECIAL
-  numbers in the wrong rows (**inferred** from the template order).
+- The result screen of the virtual battle shows each gain in the row of
+  its label (**read** from the matched C of `Training_Run`, US).
 - The host's comment after a battle is random.
 - After a division win, the host congratulates you one time.
 

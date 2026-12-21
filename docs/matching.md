@@ -1063,6 +1063,63 @@ What round 11 showed:
   scheduling, and no plain C form is known for them. A second run of the
   same lane found the cause and no form.
 
+**Round 12** (2026-12-21, US, then JP). Status: **measured**. The round
+used the shape of rounds 10 and 11 on six functions that had no draft,
+and gave two near misses of round 11 a lane with one cause each. Four
+matches, all in `JOB/SM.X`:
+
+- `Save_Run` `0x800A82FC` (2,669 instructions). The best draft had 146
+  differences.
+- `Wager_Run` `0x800AAFC0` (2,947 instructions). The best draft had 162.
+- `Training_Run` `0x800B8EF0` (2,974 instructions). The best draft had
+  180.
+- `0x800D9EA4`, the sprites of the muscle game (675 instructions). The
+  best draft had 126.
+
+One Opus lane closed each of them. Two drafts are new: `JOB/VS.X`
+`0x800B1B58` (312 to 49) and `0x800B4364` (357 to 93). The lanes with
+one cause took `JOB/VS.X` `0x800BC248` from 16 to 10 and left
+`JOB/SM.X` `0x800D49EC` at 6. The counts, the cost and the cause of each
+open difference are in
+[`drafts/notes/r12-round.md`](../drafts/notes/r12-round.md), and each
+Opus lane has a note beside it.
+
+What round 12 showed:
+
+- The draft stage and one Opus lane-run can match a scene function of
+  nearly 3,000 instructions.
+- `x % 24` written at each use gives other registers than `r = x % 24`.
+  With the variable, the quotient and the remainder share its register.
+  With the expression, local-alloc ties the remainder to the register of
+  `x` (`r12-ms.md`, read in the sched1 dump).
+- In a function that is one basic block, the order of the stores to the
+  fields of one record decides the last rows. `perm.py` finds it
+  (`r12-ms.md`).
+- `base + (i - 1)` is its own induction variable, and `base + i - 1` is
+  not. One more pseudo that lives across a call can move another
+  variable out of the saved registers and change the frame size
+  (`r12-vb.md`).
+- The loop pass reduces `i * 0x50 + 0x18` when the `i * 4` step combines
+  with an address step of the same loop. A counter that adds `0x50` is
+  not the same code (`r12-wg.md`, read in the loop dump).
+- A variable with one set gets `REG_EQUIV`, and reload loads its
+  constant at each use. A variable with more than one set keeps a
+  register (`r12-tr.md`).
+- A store to an `s32[]` or to a union member is a store "in a
+  structure" for the alias test of sched1. A store to a plain `s32` is
+  not, and sched1 can then move it above other stores (`r12-tr.md`,
+  `r12-wg.md`).
+- A `break` at the end of a case that could fall through gives the next
+  case its own jump-table entry (`r12-sv.md`).
+- The second CSE pass merges two loads that the first pass keeps, when
+  the first pass has made the address of a store between them a fixed
+  `lo_sum`: `invalidate_skipped_block` then drops nothing (`r12-vd.md`,
+  `cse.c`).
+- A match can correct a trace. `Training_Run` stores the SPECIAL gain to
+  `D_8010D230 + 0x2C` and the SPEED gain to `+0x30`. The trace had the
+  other order and reported a bug in the game
+  ([`training.md`](training.md)).
+
 ## Porting to JP
 
 A US match is ported to JP with the same C file. Status: **measured**, JP
@@ -1314,6 +1371,25 @@ the four rows above and this one
 JP round 11 (2026-12-21) ported both round-11 matches: VS `0x8009E698`
 (JP `0x8009CAA0`) and VS `0x800B82C0` (JP `0x800B671C`). The C of each
 is the same for US and JP.
+
+JP round 12 (2026-12-21) ported two of the four round-12 matches, both
+in `JOB/SM.X`: `0x800D9EA4` (JP `0x800D6F38`) and `Wager_Run` (JP
+`0x800A945C`). `Wager_Run` has small `VERSION_JP` conditionals: no
+`gPadPaused` test, other offsets in the save block, names of 6 glyphs
+and no panel calls in two states. Two are open:
+
+- `Training_Run` (JP `0x800B6C74`) is 4 rows off: one order of three
+  loads before a `Dlg_DrawText` call. About 120 forms did not move it.
+  The draft is `drafts/jp/sm/800B8EF0.c`.
+- `Save_Run` (JP `0x800A68EC`) is an older screen. The US C has 1,009
+  differences at the JP address, so it needs a JP body of its own. It
+  has no draft.
+
+Trap of JP round 12: the exe name `func_800B9644 = 0x800B7810` in
+`config/symbol_addrs.jp.txt` is an address inside the JP `Training_Run`.
+`try.py` then compares only the first 743 instructions of that function.
+Find what the name must point at before `Training_Run` lands on JP
+([`drafts/notes/r12-jp.md`](../drafts/notes/r12-jp.md)).
 
 Trap of JP round 9: `tools/match/jpport.py rodata` refuses after `seg`
 has added the name of the file. Run `rodata` first, or add the rodata

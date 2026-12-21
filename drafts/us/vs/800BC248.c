@@ -1,4 +1,4 @@
-/* count 16; first difference: hit loop top loads D_800EDC00 after D_800C7968[i] (retail before); rest is the KO block, where retail reloads D_800EEDF8[0].unk0 for the inner test and ours reuses the first load (cse2) */
+/* count 10; first difference: hit loop top loads D_800EDC00 after D_800C7968[i] (retail before); rest is registers in the KO block: the two KO test values share `a` (a2), retail has v1 and v0 */
 #include "common.h"
 
 typedef struct {
@@ -151,13 +151,15 @@ void func_800BC248(void) {
             }
             D_800EDC00 |= D_800C8DCC[i];
             D_800EDB38[i] = dmg / s0;
-            if (D_800EEDF8[0].unk0 <= 0) {
+            a = D_800EEDF8[0].unk0;
+            if (a <= 0) {
                 D_800EDBA8[0][0] = 3;
                 D_800F0518 = 0x80000006;
                 D_800EDC00 &= ~0x4000;
                 D_8008A9B8 = 1;
             }
-            if (D_800EEDF8[1].unk0 <= 0) {
+            a = D_800EEDF8[1].unk0;
+            if (a <= 0) {
                 D_800EDBB0 = 3;
                 D_800F0518 = 0x80000006;
                 D_8008A9BC = 1;

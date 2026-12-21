@@ -12,13 +12,21 @@ the result in the doc it belongs to.
    ported one of its two matches, and SM `0x800C1D68`. Round 8 ported
    two of its three matches, and VM `0x8009E290`. Round 9 ported both
    of its matches, and three open SM ports. Round 10 ported three
-   of its four matches, and round 11 ported both of its matches. Five US matches
+   of its four matches, and round 11 ported both of its matches. Round 12
+   ported two of its four matches. Seven US matches
    are open on JP: TM `0x800A5B94`
-   and `0x800A35E8`, VM `0x800A5FB4`, SM `0x800CD6C4` and VS
-   `0x800C276C` (289 differences, `drafts/notes/r10-jp.md`). Each has a
+   and `0x800A35E8`, VM `0x800A5FB4`, SM `0x800CD6C4`, `Training_Run`
+   and `Save_Run`, and VS
+   `0x800C276C` (289 differences, `drafts/notes/r10-jp.md`). Each but
+   `Save_Run` has a
    written JP body in
    `drafts/jp/` ([`matching.md`](matching.md), "Open JP ports after
-   round 9"). SM `0x800CD6C4` is 3 differences off. Keep the
+   round 9"). SM `0x800CD6C4` is 3 differences off. `Training_Run` is 4
+   rows off: first find what the exe name `func_800B9644` of
+   `config/symbol_addrs.jp.txt` must point at, because its address is
+   inside the JP `Training_Run` (`drafts/notes/r12-jp.md`). `Save_Run`
+   is an older screen on JP and needs a JP body of its own: give it a
+   draft stage, as for a new function. Keep the
    rule: a US
    match is done when its JP twin builds too, or when it has no JP twin.
    Check each twin by what it calls and what it writes. Six pairs in the
@@ -26,8 +34,8 @@ the result in the doc it belongs to.
    3 and 4 found "JP-only" names that are twins of US names.
 3. **Match more functions.** Read [`matching.md`](matching.md) first,
    including the round-5 lessons, the open blockers and the near misses
-   after round 5, and the notes of rounds 6 to 11. Only the tail is left:
-   48 US functions. Round 5 had 7 lanes and matched 8. Three lanes matched
+   after round 5, and the notes of rounds 6 to 12. Only the tail is left:
+   44 US functions. Round 5 had 7 lanes and matched 8. Three lanes matched
    none. Round 6 had 2 lanes on the two breeding functions that had a
    name and a traced logic, and both matched. So trace and name a
    function before a matching try. Round 7 had 2 US lanes that each got
@@ -69,19 +77,34 @@ the result in the doc it belongs to.
      matched two: VS `0x8009E698` in the draft stage, and VS
      `0x800B82C0` after one Opus lane. `Forest_Run` (2,212 instructions)
      went from no draft to 4, so the shape works on the large scene
-     functions. Use it next on `Save_Run`, `Wager_Run`, `Training_Run`
-     and `Tournament_Run` of `JOB/SM.X`, and on VS `0x800B1B58`,
-     `0x800B4364` and SM `0x800D9EA4`. `drafts/notes/r11-round.md` has
-     the counts and the cost.
-   - Four drafts of round 11 are near, each with one measured cause and
+     functions. Round 12 used it on six of the targets that this
+     round named. `drafts/notes/r11-round.md` has the counts and the
+     cost.
+   - Round 12 (2026-12-21) used the shape on six functions and matched
+     four, each after one Opus lane: `Save_Run`, `Wager_Run`,
+     `Training_Run` and SM `0x800D9EA4`. So the shape works on a scene
+     of nearly 3,000 instructions. `Tournament_Run` (7,109 instructions)
+     is the one large scene that is left, and it is the next test of the
+     size. `drafts/notes/r12-round.md` has the counts and the cost.
+   - Two drafts of round 12 are new: VS `0x800B1B58` (49) and VS
+     `0x800B4364` (93). Each note gives the rows that are left and a
+     lead (`r12-vb.md`, `r12-vf.md`). Give each one more Opus lane.
+   - Four drafts are near, each with one measured cause and
      no plain C form yet: SM `Forest_Run` (4), VS `0x800C1594` (4), SM
-     `0x800D49EC` (6) and VS `0x800BC248` (16). The table "What is open"
-     in `drafts/notes/r11-round.md` gives the cause and the lead for
+     `0x800D49EC` (6) and VS `0x800BC248` (10). The tables "What is open"
+     in `drafts/notes/r11-round.md` and `r12-round.md` give the cause
+     and the lead for
      each. Give each one a lane with one job: that cause and the pass
-     source. `Forest_Run` needs the rodata split
+     source. Round 12 did this for two of them: `0x800BC248` went from
+     16 to 10, and `0x800D49EC` did not move. `Forest_Run` and
+     `0x800C1594` had no such lane yet. `Forest_Run` needs the rodata
+     split
      `[0x768, .rodata, 800B5EDC]` for its two jump tables when it lands.
    - VS `0x800B31A0` is at 377. The frame is `0xB8` and retail has
-     `0xC0` (`drafts/notes/r11-vr.md`).
+     `0xC0` (`drafts/notes/r11-vr.md`). Round 12 closed the same frame
+     problem in VS `0x800B1B58` with one more induction variable that
+     lives across a call: `base + (i - 1)` in place of `base + i - 1`
+     (`r12-vb.md`). Try that kind of form here first.
    - One open problem holds three drafts. SM `Biobank_Cells`
      `0x800CFCA4` is 27 differences off, and TM `0x800A20F8` is 35 off
      with 27 of them the same thing: in a copy of a `0x82`-byte record,
@@ -184,10 +207,11 @@ the result in the doc it belongs to.
        [`battle.md`](battle.md) and
        [`battle-systems.md`](battle-systems.md) now say the same thing.
        Read `func_800C46F4` to confirm it.
-     - Check these findings in an emulator: the result screen of the
-       virtual battle shows SPEED and SPECIAL in the row of the other
-       ([`training.md`](training.md)), and a wild dragon does not grow
-       ([`forest.md`](forest.md)).
+     - Check this finding in an emulator: a wild dragon does not grow
+       ([`forest.md`](forest.md)). The other finding, SPEED and SPECIAL
+       in the row of the other on the result screen, was an error of the
+       trace: the matched C of `Training_Run` shows the correct rows
+       ([`training.md`](training.md)).
      - Each trace doc has a "Not done" list. No trace doc compares JP.
      - The trace docs give the PS1 names of some SDK calls from the
        argument shape only. Confirm each one when the library is split.
