@@ -1,4 +1,4 @@
-/* SKELETON: 12,386 differences (whole, --aligned), most from blocks that are comments with their US range. Effect 7 --block --loose 68 (60 before effect 9 was written). Effect 9 --block --loose 74 (first: reload of i, spill of obj). Notes: drafts/notes/r8-vs.md, drafts/notes/pilot-sonnet.md. */
+/* SKELETON: effects 7, 8 and 9 are written, and the other blocks are comments with their US range. Counts with --block: effect 7 --loose 66; effect 8 --loose 60, exact 138; effect 9 --loose 50, exact 133. No known shape difference is left in effect 9: its first difference is the reload of i from 0x1F0 (whole function). Notes: drafts/notes/r8-vs.md, drafts/notes/pilot-sonnet.md. */
 #include "common.h"
 #include "gte.h"
 
@@ -192,6 +192,13 @@ extern s32 D_800EDAD0;
 extern s32 D_800EDC00;
 extern GsDOBJ2 D_800EEE50;
 extern GsDOBJ2 D_800EEF90;
+/* Effect 8 */
+extern s16 D_800EBEA8[];
+extern s16 D_800ED770;
+extern SVECTOR D_800EC440[];
+extern s16 *D_800EC1E4;
+extern s16 D_800EDAF8;
+extern POLY_FT4 *D_800ECA00[];
 /* Effect 9 */
 typedef struct {
     u16 x, y, z, pad;
@@ -264,6 +271,9 @@ void func_8009FCE0(s16 i) {
     s16 px;
     s16 py;
     s16 z;
+    s16 r;
+    s32 tm;
+    s32 sc;
 
     /* Setup: 0x8009FCE0-0x8009FF24 */
     func_80049D40(big, 0, 4);
@@ -370,7 +380,59 @@ void func_8009FCE0(s16 i) {
             D_800EB8F4 += 26;
         }
     }
-    /* Effect 8: 0x800A8050-0x800A8438 (not written) */
+    /* Effect 8: 0x800A8050-0x800A8438 */
+    if (D_800ED6A0[8][i] != 0) {
+        func_80017E1C(obj, D_8008BAC8[other].vx, D_8008BAC8[other].vy,
+                      depth - 0x28 - D_8008BAC8[other].vz);
+        t = D_800EBEA8[i];
+        if (D_800EDAD0 == 0) {
+            t++;
+        }
+        if (t >= 24) {
+            t = 0;
+            D_800ED6A0[8][i] = 0;
+            D_800EB878[8][i] = 1;
+        }
+        D_800EBEA8[i] = t;
+        /* Not retail: retail computes t * 3 after the loop-count test (a
+         * hoist out of the loop). Written in the loop as vx * (t * 3),
+         * fold makes (vx * 3) * t. */
+        f = t * 3;
+        for (k = 0; k < D_800ED770; k++) {
+            D_800EB8F8[k].vx = D_800EC440[k].vx * f >> 4;
+            D_800EB8F8[k].vy = D_800EC440[k].vy * f >> 4;
+            D_800EB8F8[k].vz = D_800EC440[k].vz * f >> 4;
+        }
+        D_800EB8F4 = D_800EC1E4;
+        for (k = 0; k < D_800EDAF8; k++) {
+            gte_ldv0(&D_800EB8F8[D_800EB8F4[0]]);
+            gte_ldv1(&D_800EB8F8[D_800EB8F4[1]]);
+            gte_ldv2(&D_800EB8F8[D_800EB8F4[2]]);
+            gte_rtpt();
+            gte_stsxy3_ft4(&D_800ECA00[D_800EC322][k]);
+            gte_ldv0(&D_800EB8F8[D_800EB8F4[3]]);
+            gte_rtpt();
+            gte_stsxy0(&D_800ECA00[D_800EC322][k].x3);
+            gte_avsz3();
+            gte_stszotz(&otz);
+            otz >>= 4;
+            if ((u32)otz < 0x400) {
+                a = D_800EBEA8[i];
+                if (a >= 8) {
+                    c = 0x80 - (a - 8) * 8;
+                    x = c + (c << 8) + (c << 16) + 0x2E000000;
+                } else {
+                    x = 0x2E808080;
+                }
+                p = &D_800ECA00[D_800EC322][k];
+                *(u32 *)&p->r0 = x;
+                setaddr(&D_800ECA00[D_800EC322][k], getaddr(&D_8005AC80[D_800972FC].unk4[otz]));
+                D_800EC6F0 = p;
+                setaddr(&D_8005AC80[D_800972FC].unk4[otz], &D_800ECA00[D_800EC322][k]);
+            }
+            D_800EB8F4 += 26;
+        }
+    }
     /* Effect 9: 0x800A843C-0x800A8A1C */
     if (D_800ED6A0[9][i] != 0) {
         if (i == 0) {
@@ -380,10 +442,13 @@ void func_8009FCE0(s16 i) {
         }
         func_80017E1C(obj, 0, 0, 0);
         w = 7;
-        t = D_800EDAD4[i];
-        b = t << 8;
+        tm = D_800EDAD4[i];
         for (k = 1; k < 0x30; k++) {
-            if (t == 0) {
+            /* In the loop: loop.c then hoists tm << 8 and its sign (the
+             * sra 31 of the divide by 30), as retail does. Set before the
+             * loop, the sra stays in the loop. */
+            sc = tm << 8;
+            if (tm == 0) {
                 if (D_800ED3B0[i] == 0) {
                     D_800ED030[i][k].vy = D_800C4E40[k];
                     D_800ED030[i][k].vx = D_800C4DDC[k];
@@ -394,8 +459,7 @@ void func_8009FCE0(s16 i) {
                     D_800ED030[i][k].vz = -D_800C4FD0[k];
                 }
                 D_800ED7B0[i][k].vx = -D_8008C8A0[other].x;
-                f = k * 10 + (D_8008C8A0[other].y - 0x78);
-                D_800ED7B0[i][k].vy = f;
+                D_800ED7B0[i][k].vy = (s16)(D_8008C8A0[other].y - 0x78) + k * 10;
                 D_800ED7B0[i][k].vz = depth - (D_8008C8A0[other].z - 6);
             }
             if (D_800EDAD0 == 0) {
@@ -414,27 +478,27 @@ void func_8009FCE0(s16 i) {
             gte_avsz3();
             gte_stszotz(&otz);
             z = otz;
-            otz = z >> 4;
             px = D_800ED720[D_800EC322][1][k].x0;
             py = D_800ED720[D_800EC322][1][k].y0;
+            otz = z >> 4;
             if ((u32)otz < 0x400) {
                 if (D_800ED3B0[i] != 0) {
                     w = D_800C5034[k];
                 }
-                c = (w << 10) / (z + 0x400);
+                r = (w << 10) / (z + 0x400);
                 p = &D_800ED720[D_800EC322][1][k];
                 D_800EC6F0 = p;
-                a = 0x100 - b / 30;
-                ((u32 *)p)[2] = (px + c) + ((py + c) << 16);
-                ((u32 *)p)[4] = (px + c) + ((py - c) << 16);
-                ((u32 *)p)[6] = (px - c) + ((py + c) << 16);
-                ((u32 *)p)[8] = (px - c) + ((py - c) << 16);
-                if (t < k / 2 && D_800ED3B0[i] != 0) {
+                a = 0x100 - sc / 30;
+                ((u32 *)p)[2] = (px + r) + ((py + r) << 16);
+                ((u32 *)p)[4] = (px + r) + ((py - r) << 16);
+                ((u32 *)p)[6] = (px - r) + ((py + r) << 16);
+                ((u32 *)p)[8] = (px - r) + ((py - r) << 16);
+                if (D_800EDAD4[i] < k / 2 && D_800ED3B0[i] != 0) {
                     g = a + (a << 8) + (a << 16) + 0x2C000000;
                 } else {
                     g = a + (a << 8) + (a << 16) + 0x2E000000;
                 }
-                *(u32 *)&D_800EC6F0->r0 = g;
+                ((u32 *)D_800EC6F0)[1] = g;
                 setaddr(&D_800ED720[D_800EC322][1][k], getaddr(&D_8005AC80[D_800972FC].unk4[otz]));
                 setaddr(&D_8005AC80[D_800972FC].unk4[otz], &D_800ED720[D_800EC322][1][k]);
             }

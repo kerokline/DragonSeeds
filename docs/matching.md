@@ -955,6 +955,27 @@ Each lane read one pass and measured the priorities before it changed
 the C. Each match also needed a weight form, so `refactor-targets.md`
 has six more rows.
 
+**First-draft pilot** (2026-12-21, US). Status: **measured**. A lighter
+model wrote three first drafts of each of three targets, and one Opus
+lane took the best draft of each. One match: exe `Pad_DisconnectPause`
+`0x80013B54` (no draft before, 58 after the first stage). It has no JP
+twin. `JOB/SM.X` `Biobank_Cells` `0x800CFCA4` went from no draft to 143,
+and then to 50. Effects 8 and 9 of `JOB/VS.X` `0x8009FCE0` are written in
+the skeleton. The counts, the steps and the rules are in
+[`drafts/notes/pilot-sonnet.md`](../drafts/notes/pilot-sonnet.md).
+
+What the pilot showed:
+
+- Three first drafts differ a lot (58 to 92, and 143 to 321). Take the
+  best of three.
+- A first draft gives the structure. The Opus lane then uses all of its
+  run on the tail.
+- A difference that looks like a register swap came from the shape of
+  the C in each case of `Pad_DisconnectPause`: where a variable is set,
+  how long it lives, and which branch holds a statement.
+- `try.py` does not show a wrong symbol. Check the symbols of a draft
+  against the asm.
+
 ## Porting to JP
 
 A US match is ported to JP with the same C file. Status: **measured**, JP

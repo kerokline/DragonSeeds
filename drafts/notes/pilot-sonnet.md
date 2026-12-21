@@ -114,3 +114,130 @@ The best draft of each target is now in `drafts/us/`:
 - Give each attempt a file name of its own (`<ADDR>_<lane>.c`) with
   `--func` and `--image`. `try.py` writes to a folder that has the name
   of the file, so two attempts on one file name would collide.
+
+## Second stage: one Opus lane on each best draft (US, 2026-12-21)
+
+Question: does an Opus lane get further when it starts from a first draft
+of the lighter model? One lane for each target, one run each. Each lane
+had the best draft and the notes and drafts of all three attempts. No
+lane wrote a first draft of the same function without them, so there is
+no direct control.
+
+| Target | Start | End | Lane time | Tokens |
+|---|---|---|---|---|
+| Exe `Pad_DisconnectPause` `0x80013B54` | 58 | 0, and `make` prints `OK` for all eight US images | 10 minutes | 179,000 |
+| `JOB/SM.X` `Biobank_Cells` `0x800CFCA4` | 143 | 50 | 10 minutes | 224,000 |
+| `JOB/VS.X` `0x8009FCE0`, effect 9 | loose 74 | loose 43 alone, 50 with effect 8 in the file | 12 minutes | 226,000 |
+
+The VS lane also wrote effect 8 (loose 60, exact 138), with each symbol
+checked against the asm.
+
+What the lanes say:
+
+- Each lane used all of its run on the tail. No lane wrote structure.
+  Each lane says that the draft replaced the first half of a run or more.
+- The first-stage notes called the open differences "registers and
+  scheduling". For `Pad_DisconnectPause` each one came from the shape of
+  the C: where a variable is set, how long it lives, and which branch
+  holds a statement. No weight block was needed.
+- The notes of the attempts that were not picked helped in two lanes.
+  For `Biobank_Cells` they gave the `switch` for a two-case test and the
+  `u32` local for the cursor wrap. For `Pad_DisconnectPause` they showed
+  which forms make the count worse.
+- The list of open differences in a first-stage report can be wrong. The
+  `Biobank_Cells` draft already had three of the forms that its report
+  listed as open. Read the rows, not the report.
+
+### Pad_DisconnectPause: the steps from 58 to 0
+
+1. Set `x0 = 0x18` in the else branch of the port-mode test, and put
+   `y0 = 0x50` before `count = 2` there (58 to 55).
+2. Pass `x0 + i * 0x90` with no copy of it in a local (55 to 53).
+3. Write the three colour stores in each branch, not one time after the
+   `if`. CSE then does not join the call argument with the store base,
+   and the jump pass merges the equal tails (53 to 49).
+4. Make the colour value a local of its branch. A store of `0x11F - low`
+   to a `u8` field folds the constant, so that branch needs an `s32`
+   local (49 to 40).
+5. Remove the pointer to the table entry, and index the table in each
+   field access. This gave the stepped pointer and the hoisted base of
+   the retail loops (40 to 12).
+6. In states 6 and 7: put `y0 += 0x14` after the call, pass the literal
+   `0x50` as the width, and start the loop with
+   `for (i = 0, y0 = 0x50; ...)` (12 to 0).
+
+The match needs one rodata split for its two jump tables
+(`[0x868, .rodata, main/80013B54]`). The function has no JP twin.
+
+### Biobank_Cells: 143 to 50
+
+- `Rec.unk4` is `s16 [10]`, and the first glyph is
+  `row + col * 8 + 0x5C0` (143 to 132).
+- The cancel path is one `if` with three tests and an `else if` on the
+  last one (132 to 120).
+- A `switch` with cases 0 and 1 and no default for offset 3 of slot 0,
+  and the two clears one time after the if/else (120 to 103).
+- The help-counter test as `if (a != 0 && (pad & 0x80)) ...; else ...`.
+  This puts a label with two uses before the confirm chain, and CSE stops
+  there (`cse_end_of_basic_block`). Then `s1` holds the constant 2, as
+  in retail (103 to 76).
+- A block-local `u32` copy of the cursor for the wraps (76 to 61).
+- Read the remake result before the store of 3 (61 to 58), and write
+  `D_8010D3D4 + 1` with no local in both places (58 to 50).
+- `col * 0x60 + 0x14 + j * 8` for the glyph x. With brackets around the
+  last two terms the count is 313, because `loop.c` hoists a value.
+
+All 50 differences that are left come from the exchange case. In two of
+its record copies `v0` and `v1` are swapped, so one tail is not shared
+with the store case, and the code is one instruction longer. The lead:
+local-alloc gives the temp `v0` first. Find a form that changes the
+addresses that `expand_block_move` gets. Two forms give a lower count
+and are wrong: a copy through `*gSave.unk320` (32, one retail row is
+missing) and an index form that is off by one (48).
+
+### VS effect 9: loose 74 to 43
+
+- Read the timer from memory in the `timer < k / 2` test, and use a new
+  `s16` local for the radius (74 to 70).
+- A new `s32` local for the timer, and the colour store as
+  `((u32 *)D_800EC6F0)[1] = g` (70 to 49). The store form alone gave 9.
+  `expr.c` sets `MEM_IN_STRUCT_P` only for an address made with a plus,
+  and then `sched.c` can move a scalar load above the store.
+- Read the projected x and y before `otz = z >> 4`. A store to a fixed
+  address removes the memory entries with a varying address in `cse.c`
+  (49 to 46).
+- Put `sc = tm << 8` at the top of the loop body. `loop.c` then hoists
+  the shift and the sign of the divide (46 to 45).
+- `vy = (s16)(y - 0x78) + k * 10`. The cast stops `fold` (45 to 43).
+
+The 50 rows that are left with effect 8 in the file: 32 that only the
+whole function can fix (spills, reloads, the window start), 18 of
+alignment and schedule order, and no known shape difference.
+
+Effect 7 moved from 60 to 68 because of register allocation and loop
+motion in the whole function. Measured: with the effect 9 block removed
+and its declarations kept, effect 7 reads 60, and the window is the same
+retail rows in both cases. During the lane, effect 7 read 61 to 73 with
+no change to its text. So a block count moves by about 7 when other
+blocks change. Compare block counts only at one state of the other
+blocks.
+
+Open in effect 8: retail hoists `t * 3` after the loop-count test. The
+draft sets it before the loop and marks it "Not retail". The
+`depth - 0x28 - vz` order is open, as in effect 7.
+
+### For the brief of a block lane of 0x8009FCE0
+
+1. Give the retail range of the block and the path of the asm.
+2. Tell the lane to check each symbol against the asm and to list the
+   result.
+3. Ask for the loose count and the exact count, and for the rows that
+   are left in three kinds: whole function, shape, order noise.
+4. Give the state of the other blocks with each count.
+5. Give the forms above as known: the `((u32 *)p)[n]` store, the order
+   of a fixed-address store and varying-address loads, a loop invariant
+   set inside the loop, a cast that stops `fold`, and a new local where
+   the width of retail differs.
+6. Tell an Opus lane to write a near-copy block in the same run.
+7. A lead for effect 7: the `((u32 *)p)[n]` colour store can correct its
+   tail too.

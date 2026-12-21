@@ -199,7 +199,7 @@ store of 0. So that path still makes edges against the old value.
 
 ### 0x80013B54: the controller-disconnect pause (US only)
 
-`Pad_DisconnectPause`, proposed. 783 instructions. The US main loop
+`Pad_DisconnectPause`, matched (`src/main/80013B54.c`). 783 instructions. The US main loop
 stores its return value in `0x8005ACA8`. The JP main loop does not call
 it, and JP has no twin. When the value is 1, the frame counter
 `0x8008A774` does not advance, and many timers in DM, CM, TM and VM

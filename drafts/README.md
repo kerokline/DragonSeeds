@@ -49,7 +49,6 @@ lane that made the draft.
 | Image | Function | Differences | File | From |
 |---|---|---|---|---|
 | Exe | `0x8001365C` | 2 | [`us/main/8001365C.c`](us/main/8001365C.c) | round 5, lane `exe` |
-| Exe | `0x80013B54` | 58 | [`us/main/80013B54.c`](us/main/80013B54.c) | pilot of 2026-12-21, lane `pad-2` |
 | Exe | `0x80015388` | 21 | [`us/main/80015388.c`](us/main/80015388.c) | round 5, lane `exe` |
 | Exe | `0x80017104` | 367 | [`us/main/80017104.c`](us/main/80017104.c) | round 4, lane `exe-a` |
 | Exe | `0x80018218` | 6 | [`us/main/80018218.c`](us/main/80018218.c) | round 5, lane `exe` |
@@ -65,11 +64,11 @@ lane that made the draft.
 | `JOB/SM.X` | `0x800C4228` | 79 | [`us/sm/800C4228.c`](us/sm/800C4228.c) | round 5, lane `sm-b` |
 | `JOB/SM.X` | `0x800CAC94` | 175 | [`us/sm/800CAC94.c`](us/sm/800CAC94.c) | round 5, lane `sm-b` |
 | `JOB/SM.X` | `0x800CCD78` | 7 | [`us/sm/800CCD78.c`](us/sm/800CCD78.c) | round 5, lane `sm-b` |
-| `JOB/SM.X` | `0x800CFCA4` | 143 | [`us/sm/800CFCA4.c`](us/sm/800CFCA4.c) | pilot of 2026-12-21, lane `bio-3` |
+| `JOB/SM.X` | `0x800CFCA4` | 50 | [`us/sm/800CFCA4.c`](us/sm/800CFCA4.c) | pilot of 2026-12-21, lanes `bio-3` and `opus-bio` |
 | `JOB/SM.X` | `0x800D6158` | 150 | [`us/sm/800D6158.c`](us/sm/800D6158.c) | round 5, lane `sm-c` |
 | `JOB/SM.X` | `0x800D9344` | 8 | [`us/sm/800D9344.c`](us/sm/800D9344.c) | round 5, lane `sm-c` |
 | `JOB/SM.X` | `0x800D9680` | 453 | [`us/sm/800D9680.c`](us/sm/800D9680.c) | round 5, lane `sm-c` |
-| `JOB/VS.X` | `0x8009FCE0` | 12,386 (skeleton, effects 7 and 9 written) | [`us/vs/8009FCE0.c`](us/vs/8009FCE0.c) | round 8, lane `vs`; pilot of 2026-12-21, lane `vs-3` |
+| `JOB/VS.X` | `0x8009FCE0` | skeleton, effects 7, 8 and 9 written (the first line of the file has the block counts) | [`us/vs/8009FCE0.c`](us/vs/8009FCE0.c) | round 8, lane `vs`; pilot of 2026-12-21, lanes `vs-3` and `opus-vs` |
 | `JOB/VS.X` | `0x800B278C` | 177 | [`us/vs/800B278C.c`](us/vs/800B278C.c) | round 5, lane `vs-a` |
 | `JOB/VS.X` | `0x800B7264` | 293 | [`us/vs/800B7264.c`](us/vs/800B7264.c) | round 5, lane `vs-a` |
 | `JOB/VS.X` | `0x800B98B4` | 173 | [`us/vs/800B98B4.c`](us/vs/800B98B4.c) | round 5, lane `vs-b` |

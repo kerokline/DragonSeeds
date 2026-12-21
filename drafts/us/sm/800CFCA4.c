@@ -1,4 +1,4 @@
-/* 143 differences (--aligned), same size as retail. First difference: the branch targets of the early exit to the idle tail. The rest is registers of the draw loops and the exchange copy. Notes: drafts/notes/pilot-sonnet.md. */
+/* 50 differences (--aligned), ours 1331 vs retail 1330. First difference: the early-exit branch targets (shifted by one extra instruction in the exchange case). All real differences are in the exchange case (D_8010D3D5 == 3): v0/v1 swapped in copies 1 and 3, so the shared gBiobankLastCell = 0 tail is not cross-jumped with the store case. Notes: drafts/notes/pilot-sonnet.md. */
 #include "sm.h"
 
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -26,7 +26,7 @@ typedef struct {
     /* 0x00 */ u8 unk0;
     /* 0x01 */ u8 unk1[2];
     /* 0x03 */ u8 unk3;
-    /* 0x04 */ u16 unk4[10];
+    /* 0x04 */ s16 unk4[10];
     /* 0x18 */ u8 unk18[0x57];
     /* 0x6F */ u8 unk6F;
     /* 0x70 */ u8 unk70[5];
@@ -121,7 +121,6 @@ void Biobank_Cells(void) {
     s16 col;
     s16 row;
     s16 j;
-    s32 cur;
     s32 k;
 
     if (gBiobankStep < 0) {
@@ -181,12 +180,12 @@ void Biobank_Cells(void) {
                     D_8010DAB8.unk1A = row * 0x12 - 0x50;
                     D_8010DAB8.unk20 = col * 0x60 - 0x3C;
                     D_8010DAB8.unk22 = row * 0x12 - 0x50;
-                    Text_DrawGlyphOt2(col * 8 + 0x5C0, col * 0x60 + 8, row * 0x12 + 0x18);
+                    Text_DrawGlyphOt2(row + col * 8 + 0x5C0, col * 0x60 + 8, row * 0x12 + 0x18);
                     if (gSave.unk320[col * 8 + row + 1].unk0 != 0) {
                         for (j = 0; j < 10; j++) {
                             if (gSave.unk320[col * 8 + row + 1].unk4[j] != 0) {
                                 Text_DrawGlyphOt2(gSave.unk320[col * 8 + row + 1].unk4[j],
-                                                  col * 0x60 + j * 8 + 0x14,
+                                                  col * 0x60 + 0x14 + j * 8,
                                                   row * 0x12 + 0x18);
                             }
                         }
@@ -264,12 +263,13 @@ void Biobank_Cells(void) {
     }
     if (D_8010D3D5 == 0) {
         if (gPadPressed & 0x40) {
-            if (D_8010D144 == 0 || !(gPadPressed & 0x80)) {
+            if (D_8010D144 != 0 && (gPadPressed & 0x80)) {
+                D_8010D3DA++;
+            } else {
                 if (gDlgTextDone != 0 && D_80100BD1 != 0 && gDlgLineDone != 2) {
                     if (gSave.unk320[0].unk0 == 0) {
-                        cur = D_8010D3D4 + 1;
-                        if (gSave.unk320[cur].unk0 == 0) {
-                            if (gBiobankLastCell == cur) {
+                        if (gSave.unk320[D_8010D3D4 + 1].unk0 == 0) {
+                            if (gBiobankLastCell == D_8010D3D4 + 1) {
                                 Snd_PlaySe(1);
                                 gDlgText = D_8010AADC;
                                 D_8010D3D5 = 4;
@@ -282,46 +282,38 @@ void Biobank_Cells(void) {
                             gDlgText = D_8010A9AC;
                             D_8010D3D5 = 1;
                         }
-                        gDlgLineDone = 0;
-                    } else if (gSave.unk320[0].unk3 == 0) {
-                        Snd_PlaySe(4);
-                        gDlgText = D_8010AD20;
-                        gDlgLineDone = 0;
-                    } else if (gSave.unk320[0].unk3 == 1) {
-                        Snd_PlaySe(1);
-                        if (gSave.unk320[D_8010D3D4 + 1].unk0 == 0) {
-                            gDlgText = D_8010A8A0;
-                            D_8010D3D5 = 2;
-                        } else {
-                            gDlgText = D_8010A794;
-                            D_8010D3D5 = 3;
-                        }
-                        gDlgLineDone = 0;
                     } else {
-                        gDlgLineDone = 0;
+                        switch (gSave.unk320[0].unk3) {
+                        case 0:
+                            Snd_PlaySe(4);
+                            gDlgText = D_8010AD20;
+                            break;
+                        case 1:
+                            Snd_PlaySe(1);
+                            if (gSave.unk320[D_8010D3D4 + 1].unk0 == 0) {
+                                gDlgText = D_8010A8A0;
+                                D_8010D3D5 = 2;
+                            } else {
+                                gDlgText = D_8010A794;
+                                D_8010D3D5 = 3;
+                            }
+                            break;
+                        }
                     }
+                    gDlgLineDone = 0;
                     D_80100BD8 = 0;
                 }
-            } else {
-                D_8010D3DA++;
             }
         } else if (gPadPressed & 0x10) {
-            if (D_8010D144 == 0 || !(gPadPressed & 0x80)) {
-                if (gDlgTextDone != 0 && D_80100BD1 != 0) {
-                    if (gDlgLineDone != 2) {
-                        Snd_PlaySe(4);
-                        D_8010D3D4 = 0;
-                        gBiobankStep = 0x80000001;
-                    } else {
-                        gDlgText = D_8009FAB8;
-                        gDlgLineDone = 0;
-                    }
-                } else if (gDlgLineDone == 2) {
-                    gDlgText = D_8009FAB8;
-                    gDlgLineDone = 0;
-                }
-            } else {
+            if (D_8010D144 != 0 && (gPadPressed & 0x80)) {
                 D_8010D3DA++;
+            } else if (gDlgTextDone != 0 && D_80100BD1 != 0 && gDlgLineDone != 2) {
+                Snd_PlaySe(4);
+                D_8010D3D4 = 0;
+                gBiobankStep = 0x80000001;
+            } else if (gDlgLineDone == 2) {
+                gDlgText = D_8009FAB8;
+                gDlgLineDone = 0;
             }
         } else {
             if (gPadPressed & 0x20) {
@@ -345,22 +337,26 @@ void Biobank_Cells(void) {
                 }
             } else if (gPadRepeat & 0x1000) {
                 if (gDlgLineDone != 2) {
+                    u32 v;
                     Snd_PlaySe(0);
-                    if (D_8010D3D4 == 0 || D_8010D3D4 == 8) {
-                        D_8010D3D4 = D_8010D3D4 + 7;
+                    v = D_8010D3D4;
+                    if (v == 0 || v == 8) {
+                        D_8010D3D4 = v + 7;
                     } else {
-                        D_8010D3D4 = D_8010D3D4 - 1;
+                        D_8010D3D4 = v - 1;
                     }
                     gDlgText = D_8009FAB8;
                     gDlgLineDone = 0;
                 }
             } else if (gPadRepeat & 0x4000) {
                 if (gDlgLineDone != 2) {
+                    u32 v;
                     Snd_PlaySe(0);
-                    if (D_8010D3D4 == 7 || D_8010D3D4 == 0xF) {
-                        D_8010D3D4 = D_8010D3D4 - 7;
+                    v = D_8010D3D4;
+                    if (v == 7 || v == 0xF) {
+                        D_8010D3D4 = v - 7;
                     } else {
-                        D_8010D3D4 = D_8010D3D4 + 1;
+                        D_8010D3D4 = v + 1;
                     }
                     gDlgText = D_8009FAB8;
                     gDlgLineDone = 0;
@@ -384,9 +380,8 @@ void Biobank_Cells(void) {
                     if (D_80100BD8 == 0) {
                         switch (D_8010D3D5) {
                         case 1:
-                            cur = D_8010D3D4 + 1;
-                            if (gSave.unk320[cur].unk0 == D_8010D3D5) {
-                                gBiobankLastCell = cur;
+                            if (gSave.unk320[D_8010D3D4 + 1].unk0 == D_8010D3D5) {
+                                gBiobankLastCell = D_8010D3D4 + 1;
                             } else {
                                 gBiobankLastCell = 0;
                             }
@@ -466,8 +461,8 @@ void Biobank_Cells(void) {
             D_80092170[6].unk15 = 0x80;
             D_80092170[6].unk14 = 0x80;
             gDlgLineDone = 0;
-            D_8010D3D6 = 3;
             k = D_8010D3D8;
+            D_8010D3D6 = 3;
             D_8010D3D8 = 0;
             gDlgText = D_8010AD18[k];
         }

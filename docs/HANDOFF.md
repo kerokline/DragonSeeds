@@ -25,7 +25,7 @@ the result in the doc it belongs to.
 3. **Match more functions.** Read [`matching.md`](matching.md) first,
    including the round-5 lessons, the open blockers and the near misses
    after round 5, and the notes of rounds 6 to 9. Only the tail is left:
-   55 US functions. Round 5 had 7 lanes and matched 8. Three lanes matched
+   54 US functions. Round 5 had 7 lanes and matched 8. Three lanes matched
    none. Round 6 had 2 lanes on the two breeding functions that had a
    name and a traced logic, and both matched. So trace and name a
    function before a matching try. Round 7 had 2 US lanes that each got
@@ -50,13 +50,21 @@ the result in the doc it belongs to.
      one or two of them, not ten. SM `0x800B4E2C` went from 666 to 12
      differences in one lane-run.
    - A pilot on 2026-12-21 gave three targets to a lighter model, three
-     attempts each. The best first drafts are at 58 (exe `0x80013B54`,
-     783 instructions) and 143 (SM `0x800CFCA4`, 1,330 instructions).
-     So get three first drafts of a large function from the lighter
-     model, and give the best one to an Opus lane
-     (`drafts/notes/pilot-sonnet.md`). For a block of VS `0x8009FCE0`,
-     check the symbols against the asm: the loose count does not show a
-     wrong symbol.
+     attempts each, and then gave each best draft to one Opus lane. Exe
+     `Pad_DisconnectPause` `0x80013B54` (783 instructions) went from no
+     draft to 58, and then to a match. SM `0x800CFCA4` (1,330
+     instructions) went to 143, and then to 50. So get three first
+     drafts of a large function from the lighter model, and give the
+     best one and the notes of all three to an Opus lane
+     (`drafts/notes/pilot-sonnet.md`).
+   - SM `Biobank_Cells` `0x800CFCA4` is 50 differences off. All of them
+     come from two record copies of the exchange case
+     (`drafts/notes/pilot-sonnet.md`).
+   - For a block of VS `0x8009FCE0`, check the symbols against the asm:
+     the loose count does not show a wrong symbol. Effects 7, 8 and 9
+     are written in the skeleton. A block count moves by about 7 when
+     other blocks change. The note of the pilot has a list for the brief
+     of a block lane.
    - Read the trace of a function before a matching try. The trace pass
      (2026-12-20, US) wrote one doc for each system
      ([`README.md`](README.md) lists them). Each doc has a section "For a
