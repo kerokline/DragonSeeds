@@ -1,4 +1,3 @@
-// 4 differences, first: the 0xB0-row difference m is in s0, retail s2 (aligned 1074, 1075, 1077, 1083); see drafts/notes/r8-storage.md
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
@@ -60,6 +59,7 @@ typedef struct {
     /* 0xF */ u8 unkF;
 } Unk931F8;
 
+extern char D_8009D950[];
 extern s16 D_8008A77A;
 extern s32 D_8010D230[];
 extern s32 D_8010D1F8[];
@@ -96,10 +96,9 @@ void ReflectorStorage_Run(void) {
     s32 lim;
     s32 w;
     s16 g;
-    s32 m;
 
     if (D_8008A77A != 0) {
-        func_800168F4("DT\\S1001.DAT", 0x80160000);
+        func_800168F4(D_8009D950, 0x80160000);
         for (i = 14; i >= 0; i--) {
             D_8010D230[i] = 0;
         }
@@ -349,10 +348,17 @@ void ReflectorStorage_Run(void) {
             } else {
                 Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
             }
-            k = buf[j];
-            for (i = 0; i < 12; i++) {
-                Text_DrawGlyph(gReflectorNames[k][i], i * 8 + 0x18, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
-            }
+            /* REFACTOR(weight): a loop that runs once. Its notes raise the
+             * loop depth of the name loop and its preheader by one, so the
+             * two givs of the name loop go before k in global-alloc and take
+             * s0 and s1. k then takes s2 in all its rows. The k = buf[j] in
+             * it keeps the buf pointer giv before the j * 16 giv. */
+            do {
+                k = buf[j];
+                for (i = 0; i < 12; i++) {
+                    Text_DrawGlyph(gReflectorNames[k][i], i * 8 + 0x18, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
+                }
+            } while (0);
             func_800BF5CC(gSave.unk29D[k], 0x90, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
         }
         func_80035610(&D_80092170[1], D_8005AC58[D_800972FC], 3);
@@ -387,14 +393,14 @@ void ReflectorStorage_Run(void) {
                 Text_DrawGlyph(D_800E47B8[3][i + 1], i * 8 + 8, 0xB0, 3);
             }
             func_800BF5CC(gReflectorStats[w].unk4, 0x50, 0xB0, 3);
-            m = gReflectorStats[w].unk4 - gReflectorStats[lim].unk4;
+            k = gReflectorStats[w].unk4 - gReflectorStats[lim].unk4;
             g = 0x4D7;
-            if (m < 0) {
-                m = -m;
+            if (k < 0) {
+                k = -k;
                 g = 0x4DA;
             }
             Text_DrawGlyph(g, 0x80, 0xB0, 3);
-            func_800BF5CC(m, 0x90, 0xB0, 2);
+            func_800BF5CC(k, 0x90, 0xB0, 2);
             Text_DrawGlyph(0x54, 0x68, 0xB0, 3);
             Text_DrawGlyph(D_800E4F08[0], 0x70, 0xB0, 3);
             Text_DrawGlyph(D_800E4F08[1], 0xA0, 0xB0, 3);
