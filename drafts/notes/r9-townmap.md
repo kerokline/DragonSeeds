@@ -88,3 +88,19 @@ the cause is the launch-priority boost, not the luid tie. Give the pseudo
 a second set that a later pass deletes (post-reload cse deletes a load of
 a value that the hard register already holds). Then the set keeps
 priority 1 and the luid tie places it.
+
+## Breed_Menu, US `JOB/SM.X` `0x800CCD78`: not matched (bounded try)
+
+`try.py --aligned` gives 7 for the draft (the draft line says 4 in sdiff).
+Retail keeps a dead `lui v0` / `addiu v1,v0,%lo(D_80092170)` in the
+`else if (D_80100CDD)` block and has no loop there. Forms tried for that
+block, with the count: `for (i = 0, p = D_80092170; i < 3; i++) p++;` 7;
+`p = D_80092170;` before the empty loop 7; `for (p = .., i = 0; ..;
+i++, p++) {}` 7; `for (p = D_80092170; p < &D_80092170[3]; p++) {}` 12;
+`while (--i >= 0) p++;` 7; `p = &D_80092170[i]` in the loop 7;
+`p = D_80092170` in the loop 7. Each one keeps a loop.
+
+Next idea, from the TownMap_Enter rule: a dead set in retail can be a set
+that flow saw as live, whose only use a later pass deleted. Look for a use
+of `p` that post-reload cse or reload removes (for example a copy into a
+register that already holds the same value), instead of a loop form.
