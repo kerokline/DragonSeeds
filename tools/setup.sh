@@ -19,6 +19,11 @@ TOOLS=${DS_TOOLS:-$HOME/.local/share/dragonseeds/tools}
 GCC_URL=https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.8.1-psx.tar.gz
 GCC_SHA256=f6f6e883942d4d3289d048236c672e71ed410e546aaae8ff655952f1567e1be0
 
+# GCC 2.8.0 for PS1, from decompals/old-gcc, for the US game code. Hash from
+# the release metadata.
+GCC280_URL=https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.8.0-psx.tar.gz
+GCC280_SHA256=1a3c956fe8aea5ebdb251749d95de2c84f023530584d7bd663744b5ec24050b7
+
 # Cygnus GCC cygnus-2.7.2-970404 (SN build for PS1) from decompals/old-gcc,
 # for the JP disc (docs/toolchain.md, "JP compiler"). Hash from the release
 # metadata.
@@ -109,6 +114,14 @@ if [ ! -x "$TOOLS/gcc-2.8.1/cc1" ]; then
 	fetch "$GCC_URL" "$GCC_SHA256" "$DL/gcc-2.8.1-psx.tar.gz"
 	mkdir -p "$TOOLS/gcc-2.8.1"
 	tar -xzf "$DL/gcc-2.8.1-psx.tar.gz" -C "$TOOLS/gcc-2.8.1"
+fi
+
+# --- GCC 2.8.0 (US) -----------------------------------------------------------
+if [ ! -x "$TOOLS/gcc-2.8.0/cc1" ]; then
+	step "GCC 2.8.0 (US)"
+	fetch "$GCC280_URL" "$GCC280_SHA256" "$DL/gcc-2.8.0-psx.tar.gz"
+	mkdir -p "$TOOLS/gcc-2.8.0"
+	tar -xzf "$DL/gcc-2.8.0-psx.tar.gz" -C "$TOOLS/gcc-2.8.0"
 fi
 
 # --- GCC cygnus-2.7.2-970404 (JP) ----------------------------------------------

@@ -18,8 +18,10 @@ ifeq ($(VERSION),us)
   BASENAME := slus_007.34
   DISC     ?= inputs/discs/Dragon Seeds (USA).cue
   VERSION_DEFINE := -DVERSION_US
-  # GCC 2.8.1 built the US game code (docs/toolchain.md).
-  CC1 ?= $(TOOLS)/gcc-2.8.1/cc1
+  # GCC 2.8.0 built the US game code (docs/toolchain.md). GCC 2.8.1 gives the
+  # same objects for all files but two: the record copies of JOB/SM.X
+  # 0x800CFCA4 and JOB/TM.X 0x800A20F8 match only with 2.8.0.
+  CC1 ?= $(TOOLS)/gcc-2.8.0/cc1
   # These US functions match only with the Cygnus compiler that built the JP
   # game code: the SDK-like block of JOB/DM.X, 0x800A8C74-0x800A91DC, with
   # nop in its jal and jr ra delay slots (docs/toolchain.md).
