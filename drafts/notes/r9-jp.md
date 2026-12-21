@@ -93,3 +93,29 @@ unless the text says US.
 - `sched.c`: sched1 schedules backwards and fills a load delay with a
   ready insn. sched2 then keeps the order of a store and a load that
   sched1 made (anti dependence after reload).
+
+## Second run: ReflectorStorage_Run, US `0x800A4D80`, JP `0x800A34F0`: ported
+
+- Twin: `twins.py --c src/job/sm/800A4D80.c --version jp` gave
+  `0x800A34F0` (0.943, 1537 insns). It calls the same functions in the
+  same order, and it writes `gSave.unk29D` and `unk395` at the JP
+  offsets (0x10 lower, as in the weapon scene).
+- The US C at JP: 258. The `VERSION_JP` forms of `WeaponStorage_Run`
+  (`src/job/sm/800A32D4.c`) brought it to 32. These forms are: the
+  shorter save struct, no confirm and no "cannot swap" dialog (`RS_SELL`
+  is 3), one refusal copy for each test, 8-glyph names 12 pixels apart,
+  and the sell price at (0x48, 0xB0).
+- The last 32 were the stats panel, read from the diff:
+  - `D_800E47B8` has rows of 5 on JP (rows 3, 4 and 5 give offsets 32,
+    42 and 52). The label loops have 4, 3 and 2 glyphs at
+    `i * 16 + 0x10`.
+  - JP draws a glyph from `0x800E0354` (`D_800E0354_jp`) where US
+    draws the constant 0x54.
+  - The price label: 3 glyphs at `i * 16 + 0xC0`, the number at 0xF8,
+    and the unit glyph at 0x118, as in the JP weapon scene.
+  - Count 0.
+- Weight blocks, measured on JP: without the name-loop block, JP is
+  still 0. Without the empty block after `func_80035360`, JP is 3. Both
+  stay, because US needs both. No new weight block for JP.
+- JP has no jump table, so there is no `.rodata` split. The string
+  `D_8009D950` is at JP `0x8009BFD8`, in `sm_rodata_43C`.

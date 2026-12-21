@@ -22,8 +22,20 @@ void func_800BF5CC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800BF980(void);
 void func_800BF9AC(s16 *arg0, s16 arg1, s16 arg2);
 
+/* RS_SELL is the state of the sell dialog. JP has no confirm dialog
+ * for the swap and no "cannot swap" dialog, so it has two states less. */
+#ifdef VERSION_JP
+#define RS_SELL 3
+#else
+#define RS_SELL 5
+#endif
+
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x214];
+#else
     /* 0x000 */ u8 unk0[0x224];
+#endif
     /* 0x224 */ s32 unk224;
     /* 0x228 */ u8 unk228[0x11];
     /* 0x239 */ u8 unk239[100];
@@ -32,7 +44,11 @@ typedef struct {
     /* 0x320 */ u8 unk320;
     /* 0x321 */ u8 unk321[2];
     /* 0x323 */ u8 unk323;
+#ifdef VERSION_JP
+    /* 0x314 */ u8 unk324[0x14];
+#else
     /* 0x324 */ u8 unk324[0x24];
+#endif
     /* 0x348 */ u8 unk348;
     /* 0x349 */ u8 unk349[0x46];
     /* 0x38F */ u8 unk38F;
@@ -78,13 +94,22 @@ extern s32 D_800E4F38[];
 extern s32 D_800E4F2C[];
 extern u8 D_800E4F00[][2];
 extern s16 D_800E4F08[];
+#ifdef VERSION_JP
+extern s16 D_800E47B8[][5];
+extern s16 D_800E0354_jp;
+#else
 extern s16 D_800E47B8[][9];
+#endif
 extern s16 D_800E4682;
 extern s16 D_800E4850;
 extern s16 D_800E4688;
 extern s16 D_800E4EA4[];
 extern UnkDEC90 gReflectorStats[];
+#ifdef VERSION_JP
+extern s16 gReflectorNames[][8];
+#else
 extern s16 gReflectorNames[][12];
+#endif
 
 /* US 0x800A4D80 */
 void ReflectorStorage_Run(void) {
@@ -190,7 +215,7 @@ void ReflectorStorage_Run(void) {
                 func_800BF980();
                 Menu_ResetChoiceBox(0);
                 D_8010D230[5] = 1;
-                D_8010D1F8[3] = 5;
+                D_8010D1F8[3] = RS_SELL;
                 i = buf[D_8010D230[0] + D_8010D230[1]];
                 D_8010D230[14] = gReflectorStats[i].unk0 / 4;
             }
@@ -200,6 +225,37 @@ void ReflectorStorage_Run(void) {
         }
         break;
     case 2:
+#ifdef VERSION_JP
+        /* JP swaps at once, with no confirm dialog. One copy of the refusal
+         * for each failed test, as in src/job/sm/800A32D4.c. */
+        if (gSave.unk320 == 0) {
+            Snd_PlaySe(4);
+            D_8010D1F8[3] = 100;
+            break;
+        }
+        if (gSave.unk323 == 0) {
+            Snd_PlaySe(4);
+            D_8010D1F8[3] = 100;
+            break;
+        }
+        if (gSave.unk348 < 3) {
+            i = buf[D_8010D230[0] + D_8010D230[1]];
+            if (gSave.unk348 < 2) {
+                if (i >= D_800E4F38[1]) {
+                    Snd_PlaySe(4);
+                    D_8010D1F8[3] = 100;
+                    break;
+                }
+            } else {
+                if (i >= D_800E4F38[2]) {
+                    Snd_PlaySe(4);
+                    D_8010D1F8[3] = 100;
+                    break;
+                }
+            }
+        }
+        Snd_PlaySe(10);
+#else
         if (gSave.unk320 != 0 && gSave.unk323 != 0) {
             s32 c;
 
@@ -228,7 +284,9 @@ void ReflectorStorage_Run(void) {
         func_80035610(&D_80092170[4], D_8005AC58[D_800972FC], 2);
         func_8001AE4C(4, 0, 0x380, 0x138, 0, 0x70, 0x68, 0x60, 0x18, 0, 0x38, 0x390, 0x1E5);
         func_80035610(&D_80092170[4], D_8005AC58[D_800972FC], 2);
-        if (gPadPressed & 0xF0F0) {
+        if (gPadPressed & 0xF0F0)
+#endif
+        {
             s32 m;
             s32 c;
 
@@ -273,6 +331,7 @@ void ReflectorStorage_Run(void) {
             D_8010D1F8[3] = 100;
         }
         break;
+#ifndef VERSION_JP
     case 4:
         func_8001AE4C(4, 0, 0x2C0, 0x100, 0, 0x74, 0x6C, 0x58, 0x10, 0xA8, 0xE0, 0x380, 0x1E9);
         func_80035610(&D_80092170[4], D_8005AC58[D_800972FC], 2);
@@ -282,7 +341,8 @@ void ReflectorStorage_Run(void) {
             D_8010D1F8[3] = 100;
         }
         break;
-    case 5:
+#endif
+    case RS_SELL:
         if (gPadPressed & 0x5000) {
             Snd_PlaySe(0);
             D_8010D230[5]++;
@@ -330,7 +390,11 @@ void ReflectorStorage_Run(void) {
             D_8010D230[5] &= 1;
         }
         Menu_DrawChoiceBox(D_8010D230[5], 0, 2);
+#ifdef VERSION_JP
+        func_800BF5CC(D_8010D230[14], 0x48, 0xB0, 4);
+#else
         func_800BF5CC(D_8010D230[14], 0x18, 0xD0, 4);
+#endif
         func_800BF9AC(D_800E4EA4, 8, 0xB0);
         break;
     default:
@@ -355,9 +419,15 @@ void ReflectorStorage_Run(void) {
              * it keeps the buf pointer giv before the j * 16 giv. */
             do {
                 k = buf[j];
+#ifdef VERSION_JP
+                for (i = 0; i < 8; i++) {
+                    Text_DrawGlyph(gReflectorNames[k][i], i * 12 + 0x18, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
+                }
+#else
                 for (i = 0; i < 12; i++) {
                     Text_DrawGlyph(gReflectorNames[k][i], i * 8 + 0x18, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
                 }
+#endif
             } while (0);
             func_800BF5CC(gSave.unk29D[k], 0x90, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
         }
@@ -382,16 +452,22 @@ void ReflectorStorage_Run(void) {
         /* REFACTOR(weight): an empty loop; see src/job/sm/800A32D4.c. */
         do {
         } while (0);
-        if (D_8010D1F8[3] != 5) {
+        if (D_8010D1F8[3] != RS_SELL) {
             lim = 78;
             if (gSave.unk395 < 78) {
                 lim = gSave.unk395;
             }
             w = buf[D_8010D230[0] + D_8010D230[1]];
             Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+#ifdef VERSION_JP
+            for (i = 0; i < 4; i++) {
+                Text_DrawGlyph(D_800E47B8[3][i + 1], i * 16 + 0x10, 0xB0, 3);
+            }
+#else
             for (i = 0; i < 8; i++) {
                 Text_DrawGlyph(D_800E47B8[3][i + 1], i * 8 + 8, 0xB0, 3);
             }
+#endif
             func_800BF5CC(gReflectorStats[w].unk4, 0x50, 0xB0, 3);
             k = gReflectorStats[w].unk4 - gReflectorStats[lim].unk4;
             g = 0x4D7;
@@ -401,12 +477,22 @@ void ReflectorStorage_Run(void) {
             }
             Text_DrawGlyph(g, 0x80, 0xB0, 3);
             func_800BF5CC(k, 0x90, 0xB0, 2);
+#ifdef VERSION_JP
+            Text_DrawGlyph(D_800E0354_jp, 0x68, 0xB0, 3);
+#else
             Text_DrawGlyph(0x54, 0x68, 0xB0, 3);
+#endif
             Text_DrawGlyph(D_800E4F08[0], 0x70, 0xB0, 3);
             Text_DrawGlyph(D_800E4F08[1], 0xA0, 0xB0, 3);
+#ifdef VERSION_JP
+            for (i = 0; i < 3; i++) {
+                Text_DrawGlyph(D_800E47B8[4][i + 1], i * 16 + 0x10, 0xC0, 3);
+            }
+#else
             for (i = 0; i < 8; i++) {
                 Text_DrawGlyph(D_800E47B8[4][i + 1], i * 8 + 8, 0xC0, 3);
             }
+#endif
             func_800BF5CC(gReflectorStats[w].unk2, 0x50, 0xC0, 3);
             k = gReflectorStats[w].unk2 - gReflectorStats[lim].unk2;
             g = 0x4D7;
@@ -419,9 +505,15 @@ void ReflectorStorage_Run(void) {
             Text_DrawGlyph(D_800E4850, 0x68, 0xC0, 3);
             Text_DrawGlyph(D_800E4F08[0], 0x70, 0xC0, 3);
             Text_DrawGlyph(D_800E4F08[1], 0xA8, 0xC0, 3);
+#ifdef VERSION_JP
+            for (i = 0; i < 2; i++) {
+                Text_DrawGlyph(D_800E47B8[5][i + 1], i * 16 + 0x10, 0xD0, 3);
+            }
+#else
             for (i = 0; i < 8; i++) {
                 Text_DrawGlyph(D_800E47B8[5][i + 1], i * 8 + 8, 0xD0, 3);
             }
+#endif
             k = gReflectorStats[w].unk6;
             if (k < 0) {
                 k = -k;
@@ -444,11 +536,19 @@ void ReflectorStorage_Run(void) {
             Text_DrawGlyph(D_800E4F08[1], 0xB0, 0xD0, 3);
             Text_DrawGlyph(0x5A8, 0x58, 0xD0, 3);
             Text_DrawGlyph(0x5A8, 0xA0, 0xD0, 3);
+#ifdef VERSION_JP
+            for (i = 0; i < 3; i++) {
+                Text_DrawGlyph(D_800E4F08[i + 2], i * 16 + 0xC0, 0xD0, 3);
+            }
+            func_800BF5CC(gReflectorStats[w].unk0 / 4, 0xF8, 0xD0, 4);
+            Text_DrawGlyph(D_800E4688, 0x118, 0xD0, 3);
+#else
             for (i = 0; i < 5; i++) {
                 Text_DrawGlyph(D_800E4F08[i + 2], i * 8 + 0xB8, 0xD0, 3);
             }
             func_800BF5CC(gReflectorStats[w].unk0 / 4, 0xF0, 0xD0, 4);
             Text_DrawGlyph(D_800E4688, 0x110, 0xD0, 3);
+#endif
         }
     }
     func_8001AE4C(4, 0, 0x2C0, 0x100, 0, 0xE4, 0x10, 0x40, 0x18, 0x40, 0x70, 0x380, 0x1E9);
