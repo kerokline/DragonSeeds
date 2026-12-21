@@ -119,3 +119,34 @@ unless the text says US.
   stay, because US needs both. No new weight block for JP.
 - JP has no jump table, so there is no `.rodata` split. The string
   `D_8009D950` is at JP `0x8009BFD8`, in `sm_rodata_43C`.
+
+## Third run: TownMap_Enter
+
+`TownMap_Enter`, US `0x800A15A4`, JP `0x800A0090` (`JOB/SM.X`). Ported.
+`try.py --version jp --aligned` gives 0. `make VERSION=jp` and `make`
+print OK for all eight images of each disc.
+
+- Twin: `twins.py --c src/job/sm/800A15A4.c --version jp` gave JP
+  `0x800A0090` (score 0.846). The JP symbol was already in the region
+  map. The calls and the jump table of 8 words confirm it.
+- The US C at JP gave 70 differences. Two causes:
+  - The save flag is at 0x228 on JP, not 0x238. This agrees with the
+    TownMap_Run notes (`r8-jp.md`): the save struct is 0x10 shorter
+    before 0x228.
+  - JP case 0 has no loop. It loads one more picture with a fixed
+    rectangle (x 0x280, y 0x100, w 0x280, h 0x1C0), fills only entry 0
+    of `D_8008D830`, sets `D_8008A778` to 0x10002 and returns. It does
+    not read `D_800E4DB0`.
+- A plain JP case 0 under `VERSION_JP` gave 0 at the first try. So JP
+  does not need the US forms of case 0: the second set of `base` and
+  the one-pass loop. The question of `reload_cse_regs` in Cygnus 2.7.2
+  did not come up, because the JP case 0 has no `base` problem.
+- JP needs the `do { func_800168F4(...); } while (0);` blocks of cases 1
+  and 7, the same as US. Without them, JP gives 10.
+- Config: `[0x4558, c, 800A15A4]` and the rodata split
+  `[0x470, .rodata, 800A15A4]`, then `[0x490, rodata, sm_rodata_490]`.
+  `jpport.py rodata` refuses after `seg` has added the name, so add the
+  rodata lines by hand, or run `rodata` first.
+- JP symbols added: the four file names `D_8009D8D4` (0x8009BF74),
+  `D_8009D8E0` (0x8009BF80), `D_8009D8EC` (0x8009BF8C), `D_8009D8F8`
+  (0x8009BF98), and `D_800E48C4` (0x800E0440).
