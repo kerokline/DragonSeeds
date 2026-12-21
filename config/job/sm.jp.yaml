@@ -95,6 +95,7 @@ segments:
       - [0x10540, c, 800ADDCC]
       - [0x10684, c, 800BFDD4]
       - [0x1074C, asm]
+      - [0x17340, c, 800B4E2C]
       - [0x18244, c, 800BFD3C]
       - [0x182BC, c, 800BFE94]
       - [0x18374, asm]
