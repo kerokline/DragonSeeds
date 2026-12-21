@@ -1,4 +1,4 @@
-/* SKELETON: 12,169 differences (whole, --aligned), most from blocks that are comments with their US range. Effect 7 --block --loose 60 (first: reload of i). Notes: drafts/notes/r8-vs.md. */
+/* SKELETON: 12,386 differences (whole, --aligned), most from blocks that are comments with their US range. Effect 7 --block --loose 68 (60 before effect 9 was written). Effect 9 --block --loose 74 (first: reload of i, spill of obj). Notes: drafts/notes/r8-vs.md, drafts/notes/pilot-sonnet.md. */
 #include "common.h"
 #include "gte.h"
 
@@ -192,6 +192,23 @@ extern s32 D_800EDAD0;
 extern s32 D_800EDC00;
 extern GsDOBJ2 D_800EEE50;
 extern GsDOBJ2 D_800EEF90;
+/* Effect 9 */
+typedef struct {
+    u16 x, y, z, pad;
+} UVEC;
+extern UVEC D_8008C8A0[];
+extern s16 D_800ED3B0[];
+extern s16 D_800EDAD4[];
+extern SVECTOR D_800ED030[][50];
+extern SVECTOR D_800ED7B0[][50];
+extern POLY_FT4 *D_800ED720[][2];
+extern u16 D_800C4DDC[];
+extern u16 D_800C4E40[];
+extern u16 D_800C4EA4[];
+extern u16 D_800C4F08[];
+extern u16 D_800C4F6C[];
+extern u16 D_800C4FD0[];
+extern u16 D_800C5034[];
 
 /*
  * DRAFT AID, not original code. A stand-in for a block that is not written
@@ -243,6 +260,10 @@ void func_8009FCE0(s16 i) {
     s32 f;
     s32 g;
     POLY_FT4 *p;
+    s16 w;
+    s16 px;
+    s16 py;
+    s16 z;
 
     /* Setup: 0x8009FCE0-0x8009FF24 */
     func_80049D40(big, 0, 4);
@@ -350,7 +371,83 @@ void func_8009FCE0(s16 i) {
         }
     }
     /* Effect 8: 0x800A8050-0x800A8438 (not written) */
-    /* Effect 9: 0x800A843C-0x800A8A18 (not written) */
+    /* Effect 9: 0x800A843C-0x800A8A1C */
+    if (D_800ED6A0[9][i] != 0) {
+        if (i == 0) {
+            obj = &D_800EEE50;
+        } else {
+            obj = &D_800EEF90;
+        }
+        func_80017E1C(obj, 0, 0, 0);
+        w = 7;
+        t = D_800EDAD4[i];
+        b = t << 8;
+        for (k = 1; k < 0x30; k++) {
+            if (t == 0) {
+                if (D_800ED3B0[i] == 0) {
+                    D_800ED030[i][k].vy = D_800C4E40[k];
+                    D_800ED030[i][k].vx = D_800C4DDC[k];
+                    D_800ED030[i][k].vz = -D_800C4EA4[k];
+                } else {
+                    D_800ED030[i][k].vy = D_800C4F6C[k];
+                    D_800ED030[i][k].vx = D_800C4F08[k];
+                    D_800ED030[i][k].vz = -D_800C4FD0[k];
+                }
+                D_800ED7B0[i][k].vx = -D_8008C8A0[other].x;
+                f = k * 10 + (D_8008C8A0[other].y - 0x78);
+                D_800ED7B0[i][k].vy = f;
+                D_800ED7B0[i][k].vz = depth - (D_8008C8A0[other].z - 6);
+            }
+            if (D_800EDAD0 == 0) {
+                D_800ED030[i][k].vy -= 2;
+                D_800ED7B0[i][k].vx += D_800ED030[i][k].vx;
+                D_800ED7B0[i][k].vy += D_800ED030[i][k].vy;
+                D_800ED7B0[i][k].vz += D_800ED030[i][k].vz;
+            }
+            if (D_800ED7B0[i][k].vy < 0) {
+                D_800ED7B0[i][k].vy = 0;
+                D_800ED030[i][k].vz >>= 1;
+            }
+            gte_ldv3(&D_800ED7B0[i][k], &D_800ED7B0[i][k], &D_800ED7B0[i][k]);
+            gte_rtpt();
+            gte_stsxy3_ft4(&D_800ED720[D_800EC322][1][k]);
+            gte_avsz3();
+            gte_stszotz(&otz);
+            z = otz;
+            otz = z >> 4;
+            px = D_800ED720[D_800EC322][1][k].x0;
+            py = D_800ED720[D_800EC322][1][k].y0;
+            if ((u32)otz < 0x400) {
+                if (D_800ED3B0[i] != 0) {
+                    w = D_800C5034[k];
+                }
+                c = (w << 10) / (z + 0x400);
+                p = &D_800ED720[D_800EC322][1][k];
+                D_800EC6F0 = p;
+                a = 0x100 - b / 30;
+                ((u32 *)p)[2] = (px + c) + ((py + c) << 16);
+                ((u32 *)p)[4] = (px + c) + ((py - c) << 16);
+                ((u32 *)p)[6] = (px - c) + ((py + c) << 16);
+                ((u32 *)p)[8] = (px - c) + ((py - c) << 16);
+                if (t < k / 2 && D_800ED3B0[i] != 0) {
+                    g = a + (a << 8) + (a << 16) + 0x2C000000;
+                } else {
+                    g = a + (a << 8) + (a << 16) + 0x2E000000;
+                }
+                *(u32 *)&D_800EC6F0->r0 = g;
+                setaddr(&D_800ED720[D_800EC322][1][k], getaddr(&D_8005AC80[D_800972FC].unk4[otz]));
+                setaddr(&D_8005AC80[D_800972FC].unk4[otz], &D_800ED720[D_800EC322][1][k]);
+            }
+        }
+        if (D_800EDAD0 == 0) {
+            D_800EDAD4[i]++;
+        }
+        if (D_800EDAD4[i] >= 0x1E) {
+            D_800EDAD4[i] = 0;
+            D_800ED6A0[9][i] = 0;
+            D_800EB878[9][i] = 1;
+        }
+    }
     /* Effect 10: 0x800A8A1C-0x800A9F08 (not written) */
 
     /* Effects 11-13: 0x800A9F0C-0x800A9F70 */

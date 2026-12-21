@@ -49,6 +49,14 @@ the result in the doc it belongs to.
      the next try"). Each has 570 to 2,850 instructions. Give one lane
      one or two of them, not ten. SM `0x800B4E2C` went from 666 to 12
      differences in one lane-run.
+   - A pilot on 2026-12-21 gave three targets to a lighter model, three
+     attempts each. The best first drafts are at 58 (exe `0x80013B54`,
+     783 instructions) and 143 (SM `0x800CFCA4`, 1,330 instructions).
+     So get three first drafts of a large function from the lighter
+     model, and give the best one to an Opus lane
+     (`drafts/notes/pilot-sonnet.md`). For a block of VS `0x8009FCE0`,
+     check the symbols against the asm: the loose count does not show a
+     wrong symbol.
    - Read the trace of a function before a matching try. The trace pass
      (2026-12-20, US) wrote one doc for each system
      ([`README.md`](README.md) lists them). Each doc has a section "For a
