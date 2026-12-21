@@ -42,7 +42,7 @@ the trace pass of 2026-12-20 are applied.
 
 All addresses are US. "Differences" is the count from
 `tools/match/try.py --aligned -q` on 2026-12-20, so these counts can be
-compared. The rows of the pilot and of rounds 10 to 12 are from 2026-12-21. The count in the first line of a file is from the script of its
+compared. The rows of the pilot and of rounds 10 to 13 are from 2026-12-21. The count in the first line of a file is from the script of its
 lane, and it can be different. The last column gives the round and the
 lane that made the draft.
 
@@ -56,11 +56,13 @@ lane that made the draft.
 | Exe | `0x800199AC` | 39 | [`us/main/800199AC.c`](us/main/800199AC.c) | round 4, lane `exe-b` |
 | Exe | `0x8001A1E4` | 207 | [`us/main/8001A1E4.c`](us/main/8001A1E4.c) | round 4, lane `exe-b` |
 | Exe | `0x8001B06C` | 5 | [`us/main/8001B06C.c`](us/main/8001B06C.c) | round 5, lane `exe` |
+| `JOB/CM.X` | `0x8009DF18` | 31 | [`us/cm/8009DF18.c`](us/cm/8009DF18.c) | round 13, lane `cd-2` |
 | `JOB/CM.X` | `0x8009F830` | 22 | [`us/cm/8009F830.c`](us/cm/8009F830.c) | round 10, lanes `cm-1` and `opus-cm` |
 | `JOB/CM.X` | `0x800A03D8` | 199 | [`us/cm/800A03D8.c`](us/cm/800A03D8.c) | round 5, lane `small` |
 | `JOB/CM.X` | `0x800A0D18` | 76 | [`us/cm/800A0D18.c`](us/cm/800A0D18.c) | round 5, lane `small` |
 | `JOB/DM.X` | `0x800A1624` | 384 | [`us/dm/800A1624.c`](us/dm/800A1624.c) | round 4, lane `dm` |
 | `JOB/DM.X` | `0x800A9128` | 22 | [`us/dm/800A9128.c`](us/dm/800A9128.c) | round 5, lane `small` |
+| `JOB/SM.X` | `0x800ADF18` (`Tournament_Run`) | 374 | [`us/sm/800ADF18.c`](us/sm/800ADF18.c) | round 13, lane `tn-3` |
 | `JOB/SM.X` | `0x800B5EDC` (`Forest_Run`) | 4 | [`us/sm/800B5EDC.c`](us/sm/800B5EDC.c) | round 11, lanes `fr-1` and `opus-fr` |
 | `JOB/SM.X` | `0x800BC434` | 159 | [`us/sm/800BC434.c`](us/sm/800BC434.c) | round 3, lane `sm-a` |
 | `JOB/SM.X` | `0x800C4228` | 79 | [`us/sm/800C4228.c`](us/sm/800C4228.c) | round 5, lane `sm-b` |
@@ -70,9 +72,9 @@ lane that made the draft.
 | `JOB/SM.X` | `0x800D49EC` | 6 | [`us/sm/800D49EC.c`](us/sm/800D49EC.c) | round 11, lanes `d4-1` and `opus-d4` |
 | `JOB/SM.X` | `0x800D6158` | 150 | [`us/sm/800D6158.c`](us/sm/800D6158.c) | round 5, lane `sm-c` |
 | `JOB/SM.X` | `0x800D9344` | 8 | [`us/sm/800D9344.c`](us/sm/800D9344.c) | round 5, lane `sm-c` |
-| `JOB/SM.X` | `0x800D9680` | 453 | [`us/sm/800D9680.c`](us/sm/800D9680.c) | round 5, lane `sm-c` |
+| `JOB/SM.X` | `0x800D9680` (`MuscleGame_Init`) | 64 | [`us/sm/800D9680.c`](us/sm/800D9680.c) | round 5, lane `sm-c`; round 13, lane `mg-1` |
 | `JOB/TM.X` | `0x800A20F8` | 35 | [`us/tm/800A20F8.c`](us/tm/800A20F8.c) | round 10, lanes `tm-3` and `opus-tm` |
-| `JOB/VS.X` | `0x8009FCE0` | skeleton, effects 7, 8 and 9 written (the first line of the file has the block counts) | [`us/vs/8009FCE0.c`](us/vs/8009FCE0.c) | round 8, lane `vs`; pilot of 2026-12-21, lanes `vs-3` and `opus-vs` |
+| `JOB/VS.X` | `0x8009FCE0` | 6,260, with all 27 effect blocks written (2,660 with `--loose`) | [`us/vs/8009FCE0.c`](us/vs/8009FCE0.c) | round 8, lane `vs`; pilot of 2026-12-21; round 13, 22 block lanes and a merge lane |
 | `JOB/VS.X` | `0x800B1B58` | 49 | [`us/vs/800B1B58.c`](us/vs/800B1B58.c) | round 12, lanes `vb-3` and `opus-vb` |
 | `JOB/VS.X` | `0x800B278C` | 177 | [`us/vs/800B278C.c`](us/vs/800B278C.c) | round 5, lane `vs-a` |
 | `JOB/VS.X` | `0x800B31A0` | 377 | [`us/vs/800B31A0.c`](us/vs/800B31A0.c) | round 11, lanes `vr-2` and `opus-vr` |
@@ -120,6 +122,7 @@ results of the first-draft pilot of 2026-12-21.
 [`notes/r10-round.md`](notes/r10-round.md) has the results of round 10,
 and the `r10-` notes have the steps of each Opus lane of that round.
 [`notes/r11-round.md`](notes/r11-round.md) and the `r11-` notes do the same for round 11, and
-[`notes/r12-round.md`](notes/r12-round.md) and the `r12-` notes for round 12. A note can name a script or a file in a scratch folder
+[`notes/r12-round.md`](notes/r12-round.md) and the `r12-` notes for round 12.
+[`notes/r13-round.md`](notes/r13-round.md) has the results of round 13. Its `r13-` notes are the notes of the draft lanes, and `r13-vs-` are the notes of the block lanes of `JOB/VS.X` `0x8009FCE0`. A note can name a script or a file in a scratch folder
 that is not in the repo. The tools in `tools/match/` replace those
 scripts.
