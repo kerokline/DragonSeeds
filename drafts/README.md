@@ -42,7 +42,7 @@ the trace pass of 2026-12-20 are applied.
 
 All addresses are US. "Differences" is the count from
 `tools/match/try.py --aligned -q` on 2026-12-20, so these counts can be
-compared. The rows of the pilot and of round 10 are from 2026-12-21. The count in the first line of a file is from the script of its
+compared. The rows of the pilot and of rounds 10 and 11 are from 2026-12-21. The count in the first line of a file is from the script of its
 lane, and it can be different. The last column gives the round and the
 lane that made the draft.
 
@@ -61,22 +61,27 @@ lane that made the draft.
 | `JOB/CM.X` | `0x800A0D18` | 76 | [`us/cm/800A0D18.c`](us/cm/800A0D18.c) | round 5, lane `small` |
 | `JOB/DM.X` | `0x800A1624` | 384 | [`us/dm/800A1624.c`](us/dm/800A1624.c) | round 4, lane `dm` |
 | `JOB/DM.X` | `0x800A9128` | 22 | [`us/dm/800A9128.c`](us/dm/800A9128.c) | round 5, lane `small` |
+| `JOB/SM.X` | `0x800B5EDC` (`Forest_Run`) | 4 | [`us/sm/800B5EDC.c`](us/sm/800B5EDC.c) | round 11, lanes `fr-1` and `opus-fr` |
 | `JOB/SM.X` | `0x800BC434` | 159 | [`us/sm/800BC434.c`](us/sm/800BC434.c) | round 3, lane `sm-a` |
 | `JOB/SM.X` | `0x800C4228` | 79 | [`us/sm/800C4228.c`](us/sm/800C4228.c) | round 5, lane `sm-b` |
 | `JOB/SM.X` | `0x800CAC94` | 175 | [`us/sm/800CAC94.c`](us/sm/800CAC94.c) | round 5, lane `sm-b` |
 | `JOB/SM.X` | `0x800CCD78` | 7 | [`us/sm/800CCD78.c`](us/sm/800CCD78.c) | round 5, lane `sm-b` |
 | `JOB/SM.X` | `0x800CFCA4` | 27 | [`us/sm/800CFCA4.c`](us/sm/800CFCA4.c) | pilot of 2026-12-21, then round 10, lane `opus-bio` |
+| `JOB/SM.X` | `0x800D49EC` | 6 | [`us/sm/800D49EC.c`](us/sm/800D49EC.c) | round 11, lanes `d4-1` and `opus-d4` |
 | `JOB/SM.X` | `0x800D6158` | 150 | [`us/sm/800D6158.c`](us/sm/800D6158.c) | round 5, lane `sm-c` |
 | `JOB/SM.X` | `0x800D9344` | 8 | [`us/sm/800D9344.c`](us/sm/800D9344.c) | round 5, lane `sm-c` |
 | `JOB/SM.X` | `0x800D9680` | 453 | [`us/sm/800D9680.c`](us/sm/800D9680.c) | round 5, lane `sm-c` |
 | `JOB/TM.X` | `0x800A20F8` | 35 | [`us/tm/800A20F8.c`](us/tm/800A20F8.c) | round 10, lanes `tm-3` and `opus-tm` |
 | `JOB/VS.X` | `0x8009FCE0` | skeleton, effects 7, 8 and 9 written (the first line of the file has the block counts) | [`us/vs/8009FCE0.c`](us/vs/8009FCE0.c) | round 8, lane `vs`; pilot of 2026-12-21, lanes `vs-3` and `opus-vs` |
 | `JOB/VS.X` | `0x800B278C` | 177 | [`us/vs/800B278C.c`](us/vs/800B278C.c) | round 5, lane `vs-a` |
+| `JOB/VS.X` | `0x800B31A0` | 377 | [`us/vs/800B31A0.c`](us/vs/800B31A0.c) | round 11, lanes `vr-2` and `opus-vr` |
 | `JOB/VS.X` | `0x800B7264` | 293 | [`us/vs/800B7264.c`](us/vs/800B7264.c) | round 5, lane `vs-a` |
 | `JOB/VS.X` | `0x800B98B4` | 173 | [`us/vs/800B98B4.c`](us/vs/800B98B4.c) | round 5, lane `vs-b` |
 | `JOB/VS.X` | `0x800B9F70` | 14 | [`us/vs/800B9F70.c`](us/vs/800B9F70.c) | round 5, lane `vs-b` |
 | `JOB/VS.X` | `0x800BAF20` | 315 | [`us/vs/800BAF20.c`](us/vs/800BAF20.c) | round 5, lane `vs-b` |
+| `JOB/VS.X` | `0x800BC248` | 16 | [`us/vs/800BC248.c`](us/vs/800BC248.c) | round 11, lanes `vd-3` and `opus-vd` |
 | `JOB/VS.X` | `0x800C0508` | 175 | [`us/vs/800C0508.c`](us/vs/800C0508.c) | round 5, lane `vs-b` |
+| `JOB/VS.X` | `0x800C1594` | 4 | [`us/vs/800C1594.c`](us/vs/800C1594.c) | round 11, lanes `vh-2` and `opus-vh` |
 | `JOB/VS.X` | `0x800C3608` | 50 | [`us/vs/800C3608.c`](us/vs/800C3608.c) | round 5, lane `vs-b` |
 
 ## JP drafts
@@ -110,6 +115,7 @@ only.
 lane wrote them. [`notes/pilot-sonnet.md`](notes/pilot-sonnet.md) has the
 results of the first-draft pilot of 2026-12-21.
 [`notes/r10-round.md`](notes/r10-round.md) has the results of round 10,
-and the `r10-` notes have the steps of each Opus lane of that round. A note can name a script or a file in a scratch folder
+and the `r10-` notes have the steps of each Opus lane of that round.
+[`notes/r11-round.md`](notes/r11-round.md) and the `r11-` notes do the same for round 11. A note can name a script or a file in a scratch folder
 that is not in the repo. The tools in `tools/match/` replace those
 scripts.

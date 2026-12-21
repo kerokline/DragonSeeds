@@ -291,6 +291,8 @@ are in [`vs-split.md`](vs-split.md).
 
 ### func_8009E698: starts the effects
 
+Matched in round 11: `src/job/vs/8009E698.c`.
+
 Status: **measured** for the code shape, **inferred** for the meaning.
 
 - `void func_8009E698(s32 bits)`, 1,290 instructions, frame `0x18`,

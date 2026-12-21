@@ -1020,6 +1020,49 @@ What round 10 showed:
   (`v0`), and retail has it in `v1` (`r10-bio.md`, `r10-tm.md`). A
   weight block cannot move a local-alloc choice.
 
+**Round 11** (2026-12-21, US, then JP). Status: **measured**. The round
+used the shape of round 10 on seven functions that had no draft. Two
+matches:
+
+- `JOB/VS.X` `0x8009E698`, which starts the battle effects (1,290
+  instructions). All three first drafts matched.
+- `JOB/VS.X` `0x800B82C0`, the set-up of the battle effects (1,042
+  instructions). The best draft had 96 differences, and one Opus lane
+  closed it.
+
+Five drafts are new: `JOB/SM.X` `Forest_Run` (105 to 4), `JOB/VS.X`
+`0x800C1594` (192 to 4), `JOB/SM.X` `0x800D49EC` (44 to 6), `JOB/VS.X`
+`0x800BC248` (66 to 16) and `JOB/VS.X` `0x800B31A0` (534 to 377). The
+counts, the cost and the cause of each open difference are in
+[`drafts/notes/r11-round.md`](../drafts/notes/r11-round.md), and each
+Opus lane has a note beside it.
+
+What round 11 showed:
+
+- The draft stage works on a function of 2,212 instructions
+  (`Forest_Run`). So it can do the other large scene functions of
+  `JOB/SM.X`.
+- A best draft can have a wrong symbol after the draft lane reports a
+  clean check (`0x800B31A0`). The Opus lane must check each symbol again.
+- A shared loop counter has a high priority and takes the register of
+  an induction variable. A block-scope counter for each loop gives the
+  retail registers (`r11-vu.md`, measured with `pri.py`).
+- `move_movables` (`loop.c`) doubles its count for each candidate that
+  moved before, so only the first candidates of an outer loop move. An
+  `s32` copy of an `s16` index uses fewer candidates, and a constant
+  that is next in the list then moves (`r11-vu.md`). The same count
+  decides a hoist in `Forest_Run` (`r11-fr.md`).
+- `a + (s16)(b + 0x10)` keeps the add of the constant first. Without the
+  cast, GCC makes `(a + b) + 16` (`r11-d4.md`).
+- A call that passes more arguments than the other calls of the same
+  function needs a K&R declaration (`r11-vh.md`).
+- A local that holds a constant address or a constant value gets no hard
+  register, and reload loads it at each use (`r11-vr.md`, `r11-fr.md`).
+  This is the row for `0x800CC338` again.
+- The last rows of four drafts come from the order of CSE and
+  scheduling, and no plain C form is known for them. A second run of the
+  same lane found the cause and no form.
+
 ## Porting to JP
 
 A US match is ported to JP with the same C file. Status: **measured**, JP
@@ -1267,6 +1310,10 @@ the four rows above and this one
 | US | JP | Left | First difference |
 |---|---|---|---|
 | `JOB/VS.X` `0x800C276C` | `0x800C0BA8` | 289 rows | The frame is `0x118` in retail and `0x110` in ours. Retail keeps two row pointers of the strip loop on the stack. |
+
+JP round 11 (2026-12-21) ported both round-11 matches: VS `0x8009E698`
+(JP `0x8009CAA0`) and VS `0x800B82C0` (JP `0x800B671C`). The C of each
+is the same for US and JP.
 
 Trap of JP round 9: `tools/match/jpport.py rodata` refuses after `seg`
 has added the name of the file. Run `rodata` first, or add the rodata
