@@ -52,7 +52,7 @@ segments:
       - [0x0, rodata, vs_rodata]
       - [0xD98, .rodata, 800C1184]
       - [0xDB0, rodata, vs_rodata_DB0]
-      - [0xF68, asm, vs_text]
+      - [0xF68, c, 8009E698]
       - [0x2394, c, 8009FAC0]
       - [0x25E4, asm]
       - [0xE190, c, 800ABE68]
