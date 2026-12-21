@@ -46,7 +46,12 @@ typedef struct {
     /* 0x01 */ u8 unk1;
     /* 0x02 */ u8 unk2;
     /* 0x03 */ u8 unk3;
+#ifdef VERSION_JP
+    /* 0x04 */ u8 pad4[0x14]; /* JP names are shorter: the fields after
+                                 this are 0x10 lower, and the record is 0x70 */
+#else
     /* 0x04 */ u8 pad4[0x24];
+#endif
     /* 0x28 */ union { u32 w; struct { u8 a, b, c, d; } b; } u28;
     /* 0x2C */ u16 unk2C;
     /* 0x2E */ u16 unk2E;
@@ -81,6 +86,18 @@ typedef struct {
     /* 0x7E */ s16 unk7E;
 } Rec;
 
+#ifdef VERSION_JP
+/* The JP save block, 0xD80 bytes. The dragon record 0 is at 0x310. */
+typedef struct {
+    /* 0x000 */ u8 unk0[0x214];
+    /* 0x214 */ s32 unk224;
+    /* 0x218 */ u8 unk228[0x310 - 0x218];
+    /* 0x310 */ Rec rec;
+    /* 0x380 */ u8 unk3A0[0xB1C - 0x380];
+    /* 0xB1C */ union { u32 w; struct { u16 lo, hi; } h; } c4c;
+    /* 0xB20 */ u8 unkC50[0xD80 - 0xB20];
+} Save;
+#else
 /* A save block, 0x1000 bytes. The dragon record 0 is at 0x320. */
 typedef struct {
     /* 0x000 */ u8 unk0[0x224];
@@ -91,6 +108,7 @@ typedef struct {
     /* 0xC4C */ union { u32 w; struct { u16 lo, hi; } h; } c4c;
     /* 0xC50 */ u8 unkC50[0x1000 - 0xC50];
 } Save;
+#endif
 
 /* A weapon or reflector row, 12 bytes. */
 typedef struct {
@@ -160,17 +178,38 @@ extern u16 D_800E6BCC[];
 extern u8 D_800EA890[];
 extern s32 D_800EA89C[][2];
 extern u8 D_800EA8B4[];
+#ifdef VERSION_JP
+extern s16 D_800EA8C0[][4];
+#else
 extern s16 D_800EA8C0[][7];
+#endif
 extern s32 D_800E7844[];
 extern s32 D_800E84E8[];
 extern s32 D_800E918C[];
 extern s32 D_800E9DE4[];
 extern s32 D_800EA2D0[];
+#ifdef VERSION_JP
+/* JP names are 6 glyphs, and JP reads the money glyphs from a table. */
+extern s16 D_800E494C[][6];
+extern u16 D_800E49EC[][2];
+extern s16 D_800DFA00[][8];
+extern s16 D_800DDBA8[][2];
+extern s16 D_800E4680[];
+#define WG_UNPAUSED 1
+/* JP reads the frame count as an array element, and the third bet
+   through the index that the code before it tested to be 2. */
+#define WG_FRAMES D_8010D230[4]
+#define WG_BET2(n) D_8010D230[(n) + 11]
+#else
+#define WG_FRAMES D_8010D240
+#define WG_BET2(n) D_8010D230[13]
 extern s16 D_800E494C[][8];
 extern u16 D_800E49EC[][2];
 extern s16 D_800DFA00[][12];
 extern s16 D_800DDBA8[][7];
 extern s16 D_800E4688;
+#define WG_UNPAUSED (gPadPaused == 0)
+#endif
 extern u8 D_800E46DC[][6];
 extern u8 D_800E4694[][6];
 extern Save gSave[];
@@ -247,7 +286,7 @@ void Wager_Run(void) {
         D_8010D1F8[1]++;
     case 1:
         if (D_8010D230[6] > 0) {
-            if (gPadPaused == 0) {
+            if (WG_UNPAUSED) {
                 D_8010D230[6] -= 0x10;
             }
         } else {
@@ -255,7 +294,7 @@ void Wager_Run(void) {
         }
         func_800BFC08(0);
         func_800193DC(D_8010D230[6] - 8, -0x68, D_8010D230[2], 0x38);
-        if (gPadPaused == 0) {
+        if (WG_UNPAUSED) {
             D_8010D230[4]++;
         }
         if (D_8010D230[4] >= 0x1E) {
@@ -376,7 +415,7 @@ void Wager_Run(void) {
         D_8010D1F8[1]++;
     case 5:
         func_800BCA04(D_800EA890, 3, -1, D_8010D230[3]);
-        if (gPadPaused == 0) {
+        if (WG_UNPAUSED) {
             D_8010D230[3]++;
         }
         if (D_8010D230[3] >= 10) {
@@ -422,8 +461,10 @@ void Wager_Run(void) {
             Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);
             D_8010D1F8[1] = 8;
         }
+#ifndef VERSION_JP
         func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
         func_80035610(D_80092194, D_8005AC58[D_800972FC], 2);
+#endif
         func_800BFC08(0);
         func_800193DC(-8, -0x68, D_8010D238, 0x38);
         break;
@@ -507,11 +548,11 @@ void Wager_Run(void) {
             D_80092170[4].unk1C = func_800BFCCC(D_8010D230[3], 0);
             func_80035610(&D_80092170[4], D_8008A7B0[D_800972FC], 0);
         }
-        if (gPadPaused == 0) {
+        if (WG_UNPAUSED) {
             D_8010D230[3]++;
             D_8010D230[4]++;
         }
-        if (D_8010D240 >= 0x18) {
+        if (WG_FRAMES >=0x18) {
             D_8010D1F8[1]++;
         }
         break;
@@ -529,8 +570,8 @@ void Wager_Run(void) {
             D_8010D1F8[3]++;
         }
         if (D_8010D204 == 2) {
-            if ((gPadRepeat & 0x4000) && D_8010D230[13] > 1000) {
-                D_8010D230[13] -= 1000;
+            if ((gPadRepeat & 0x4000) && WG_BET2(D_8010D204) > 1000) {
+                WG_BET2(D_8010D204) -= 1000;
                 Snd_PlaySe(0x13);
             } else if ((gPadRepeat & 0x1000) && D_8010D230[D_8010D204 + 11] < 9000) {
                 D_8010D230[D_8010D204 + 11] += 1000;
@@ -552,18 +593,24 @@ void Wager_Run(void) {
         }
         func_800BF5CC(D_8010D230[D_8010D1F8[3] + 11], 0xF0, 0xC8, 4);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+#ifdef VERSION_JP
+        Text_DrawGlyph(D_800E4680[4], 0x110, 0xC8, 3);
+        Text_DrawGlyph(D_800E4680[7], 0xF8, 0xB8, 3);
+        Text_DrawGlyph(D_800E4680[8], 0x108, 0xB8, 3);
+#else
         Text_DrawGlyph(D_800E4688, 0x110, 0xC8, 3);
         Text_DrawGlyph(0x5C1, 0xF8, 0xB8, 3);
         Text_DrawGlyph(0x5C4, 0x100, 0xB8, 3);
         Text_DrawGlyph(0x5D3, 0x108, 0xB8, 3);
+#endif
         i = D_8008A774 & 8;
         if (i == 0) {
             if (D_8010D1F8[3] == 2) {
-                if (D_8010D230[13] < 9000) {
+                if (WG_BET2(D_8010D1F8[3]) < 9000) {
                     func_8001AE4C(1, 0, 0x300, 0x100, 0, 0xF0, 0xC0, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
                     func_80035610(D_80092194, D_8005AC58[D_800972FC], 3);
                 }
-                if (D_8010D1F8[3] == 2 && D_8010D230[13] > 1000) {
+                if (D_8010D1F8[3] == 2 && WG_BET2(D_8010D1F8[3]) > 1000) {
                     func_8001AE4C(1, 0, 0x300, 0x100, 0, 0xF0, 0xD8, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
                     func_80035610(D_80092194, D_8005AC58[D_800972FC], 3);
                 }
@@ -586,11 +633,19 @@ void Wager_Run(void) {
                 D_80092170[4].unk15 = 0x40;
                 D_80092170[4].unk14 = 0x40;
             }
+#ifdef VERSION_JP
+            for (k = 0; k < 6; k++) {
+                Text_DrawGlyph(D_800E494C[gWagerOpponents[i].b0][k],
+                               D_800E49EC[gWagerOpponents[i].b0][0] + (arg = i * 0x50 + 0x18) + i * 16 + k * 16,
+                               0x28, 3);
+            }
+#else
             k = 0;
             p = &gWagerOpponents[i];
             for (; k < 8; k++) {
                 Text_DrawGlyph(D_800E494C[p->b0][k], D_800E49EC[p->b0][0] + (arg = i * 0x50 + 0x18) + i * 16 + k * 8, 0x28, 3);
             }
+#endif
             func_80035610(D_80092200, D_8005AC58[D_800972FC], 4);
         }
         MONEY_TAIL();
@@ -617,13 +672,13 @@ void Wager_Run(void) {
             D_80092170[4].unk1C = func_800BFCCC(D_8010D230[3], 0);
             func_80035610(&D_80092170[4], D_8008A7B0[D_800972FC], 0);
         }
-        if (gPadPaused == 0) {
+        if (WG_UNPAUSED) {
             if (D_8010D230[3] > 0) {
                 D_8010D230[3]--;
             }
             D_8010D230[4]++;
         }
-        if (D_8010D240 >= 0x1E) {
+        if (WG_FRAMES >=0x1E) {
             D_8010D1FC = 4;
         }
         break;
@@ -727,8 +782,10 @@ void Wager_Run(void) {
         i = gWagerOpponents[D_8010D1F8[3]].b3;
         arg = D_800E84E8[gWagerOpponents[D_8010D1F8[3]].b0 * 2 + i];
         Dlg_DrawText(arg, 8, 0xB0, -1, -1);
+#ifndef VERSION_JP
         PANEL_DLG();
         func_800BFAE4(4);
+#endif
         if (gDlgTextDone != 0) {
             switch (D_8010D230[0]) {
             case 0:
@@ -790,15 +847,28 @@ void Wager_Run(void) {
         func_8001AE4C(4, 1, i * 0x40 + 0x280, 0, 0x1000000, 0x18, 0x18, 0x50, 0x80, 0, 0, 0x2C0, i + 0x1F3);
         func_80035610(D_80092200, D_8005AC58[D_800972FC], 4);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+#ifdef VERSION_JP
+        for (k = 0; k < 6; k++) {
+            Text_DrawGlyph(D_800E494C[gWagerOpponents[i].b0][k], 0xB0 + k * 12, 0x28, 3);
+        }
+#else
         for (k = 0; k < 8; k++) {
             Text_DrawGlyph(D_800E494C[gWagerOpponents[i].b0][k], 0xB0 + k * 8, 0x28, 3);
         }
+#endif
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         k = D_800EA8B4[gWagerOpponents[D_8010D204].b0];
         if (k >= 10) {
             k -= 10;
         }
         k *= 3;
+#ifdef VERSION_JP
+        for (i = 0; i < 8; i++) {
+            Text_DrawGlyph(D_800DFA00[k][i], 0xB0 + i * 12, 0x40, 3);
+        }
+        Text_DrawGlyph(D_800DDBA8[gWagerOpponents[D_8010D204].b2][0], 0xB0, 0x50, 3);
+        Text_DrawGlyph(0x4AB, 0xC0, 0x50, 3);
+#else
         for (i = 0; i < 8; i++) {
             Text_DrawGlyph(D_800DFA00[k][i], 0xB0 + i * 8, 0x40, 3);
         }
@@ -806,9 +876,20 @@ void Wager_Run(void) {
         for (k = 0; k < 4; k++) {
             Text_DrawGlyph(D_800DDBA8[i][k], 0xB0 + k * 8, 0x50, 3);
         }
+#endif
         func_800BF5CC(gSave[1].rec.unk64, 0x100, 0x60, 3);
         func_800BF5CC(gSave[1].rec.unk46, 0x100, 0x70, 3);
         func_800BF5CC(gSave[1].rec.unk3A, 0x100, 0x80, 3);
+#ifdef VERSION_JP
+        for (k = 0; k < 3; k++) {
+            for (i = 0; i < 4; i++) {
+                Text_DrawGlyph(D_800EA8C0[k][i], 0xB0 + i * 16, 0x60 + k * 0x10, 3);
+            }
+        }
+        Text_DrawGlyph(D_800E4680[7], 0x18, 0x98, 3);
+        Text_DrawGlyph(D_800E4680[8], 0x28, 0x98, 3);
+        Text_DrawGlyph(D_800E4680[4], 0x58, 0x98, 3);
+#else
         for (k = 0; k < 3; k++) {
             for (i = 0; i < 7; i++) {
                 Text_DrawGlyph(D_800EA8C0[k][i], 0xB0 + i * 8, 0x60 + k * 0x10, 3);
@@ -818,6 +899,7 @@ void Wager_Run(void) {
         Text_DrawGlyph(0x5C4, 0x20, 0x98, 3);
         Text_DrawGlyph(0x5D3, 0x28, 0x98, 3);
         Text_DrawGlyph(D_800E4688, 0x58, 0x98, 3);
+#endif
         func_800BF5CC(D_8010D230[D_8010D204 + 11], 0x38, 0x98, 4);
         MONEY_TAIL();
         break;
@@ -855,7 +937,7 @@ void Wager_Run(void) {
         D_8010D230[6] = 0xB0;
     case 25:
         if (D_8010D230[6] > 0) {
-            if (gPadPaused == 0) {
+            if (WG_UNPAUSED) {
                 D_8010D230[6] -= 0x10;
             }
         } else {
@@ -868,13 +950,13 @@ void Wager_Run(void) {
                       0x2C0, k + 0x1F3);
         D_80092170[4].unk1C = func_800BFCCC(D_8010D230[3], 0);
         func_80035610(&D_80092170[4], D_8008A7B0[D_800972FC], 0);
-        if (gPadPaused == 0) {
+        if (WG_UNPAUSED) {
             if (D_8010D230[3] > 0) {
                 D_8010D230[3]--;
             }
             D_8010D230[4]++;
         }
-        if (D_8010D240 >= 0x1E) {
+        if (WG_FRAMES >=0x1E) {
             D_8010D1F8[1]++;
         }
         break;
