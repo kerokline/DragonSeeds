@@ -1,5 +1,24 @@
 #include "common.h"
 
+/* JP (JP disc) has shorter names, so the save block and its records are
+   smaller, and the fields after the name are 0x10 bytes lower. The text rows
+   have 13 glyphs, 12 pixels wide. */
+#ifdef VERSION_JP
+#define NAME_CUT 0x10
+#define SAVE_SIZE 0xD80
+#define PAD_OK 0x20
+#define ROW_LEN 13
+#define ROW_GLYPH_W 12
+#else
+#define NAME_CUT 0
+#define SAVE_SIZE 0x1000
+#define PAD_OK 0x40
+#define ROW_LEN 24
+#define ROW_GLYPH_W 8
+#endif
+#define REC_SIZE (0x82 - NAME_CUT)
+#define REC_OFS (0x320 - NAME_CUT)
+
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -14,7 +33,7 @@ typedef struct {
     u8 unk0;
     u8 unk1;
     u8 unk2;
-    u8 pad3[0x28 - 3];
+    u8 pad3[0x28 - NAME_CUT - 3];
     u8 unk28;
     u8 unk29;
     u8 unk2A;
@@ -30,11 +49,16 @@ typedef struct {
 } Rec;
 
 typedef struct {
-    u8 pad0[0x224];
+    u8 pad0[0x224 - NAME_CUT];
     s32 money;
     u8 pad228[0x320 - 0x228];
+#ifdef VERSION_JP
+    Rec rec[18];
+    u8 padB14[0xD80 - 0xB14];
+#else
     Rec rec[25];
     u8 padFD2[0x2E];
+#endif
 } Save;
 
 typedef struct {
@@ -91,7 +115,7 @@ typedef struct {
 extern D_8008A77C_t D_8008A77C;
 extern s16 D_8008A77E;
 extern Save gSave[];
-extern u8 D_800A817C[];
+extern u8 D_800A817C[][6];
 extern D_800A8B50_t D_800A8B50[];
 extern D_80092028_t D_80092028[];
 extern D_80091DF8_t D_80091DF8[];
@@ -99,8 +123,6 @@ extern s32 D_800A8B14;
 extern Pair D_800A8B10;
 extern Anim D_800A8AC0[];
 extern s32 gPadPaused;
-extern s32 D_80091E10;
-extern s32 D_80091E60;
 extern s16 D_8008A756;
 extern s32 D_800A8BD8;
 extern s32 gPadPressed;
@@ -112,7 +134,7 @@ extern D_8008A7B0_t D_8008A7B0[];
 extern D_8008A7B0_t D_8008A7D8[];
 extern u8 D_800922B4[];
 extern s32 D_800A8B38;
-extern s16 D_800A8924[][24];
+extern s16 D_800A8924[][ROW_LEN];
 
 void func_800139F8(void);
 void func_8001B06C(s32 arg0, s32 arg1, s32 arg2);
@@ -150,23 +172,23 @@ void func_800A20F8(void) {
     if (D_8008A77E != 0) {
         func_800139F8();
         for (i = 0; i < 2; i++) {
-            p = (u8 *)gSave + (D_800A8B50[i].unk1C * 0x82 + i * 0x1000);
-            func_8001B06C(i, p[0x320 + 0x1], D_800A817C[p[0x320 + 0x28] + p[0x320 + 0x29] * 6]);
+            p = (u8 *)gSave + (D_800A8B50[i].unk1C * REC_SIZE + i * SAVE_SIZE);
+            func_8001B06C(i, p[REC_OFS + 0x1], D_800A817C[p[REC_OFS + 0x29 - NAME_CUT]][p[REC_OFS + 0x28 - NAME_CUT]]);
             func_8001B034();
-            j = p[0x320 + 0x6F];
+            j = p[REC_OFS + 0x6F - NAME_CUT];
             if ((u32)j >= 100) {
                 j = 0;
             }
             /* REFACTOR(weight): raises the refs of k so it gets s0. */
             do {
-                k = p[0x320 + 0x75];
+                k = p[REC_OFS + 0x75 - NAME_CUT];
                 if ((u32)k >= 0x4E) {
                     k = 0;
                 }
             } while (0);
             func_800199AC(i, j, k);
             func_80019F28();
-            func_80019B74(i, p[0x320 + 0x6F] >= 100, p[0x320 + 0x75] >= 0x4E);
+            func_80019B74(i, p[REC_OFS + 0x6F - NAME_CUT] >= 100, p[REC_OFS + 0x75 - NAME_CUT] >= 0x4E);
             func_8001AFEC(i, 0);
         }
         D_80092028[0].unk0 = -0x20;
@@ -184,11 +206,12 @@ void func_800A20F8(void) {
         d->unk1C = 0x240;
         d->unk20 = 0x2800;
         for (i = 0; i < 2; i++) {
-            r = (u8 *)gSave + (D_800A8B50[i].unk1C * 0x82 + i * 0x1000);
-            if (r[0x320 + 0x1] == 8 || r[0x320 + 0x1] == 0x12) {
+            t = D_800A8B50[i].unk1C;
+            r = (u8 *)gSave + (t * REC_SIZE + i * SAVE_SIZE);
+            if (r[REC_OFS + 0x1] == 8 || r[REC_OFS + 0x1] == 0x12) {
                 /* REFACTOR(weight): second half of the k weight. */
                 do {
-                    k = D_800A817C[r[0x320 + 0x28] + r[0x320 + 0x29] * 6];
+                    k = D_800A817C[r[REC_OFS + 0x29 - NAME_CUT]][r[REC_OFS + 0x28 - NAME_CUT]];
                     if (k != 0) {
                         if (k < 3) {
                             goto hit;
@@ -226,18 +249,24 @@ void func_800A20F8(void) {
         if (D_800A8AC0[0].unk8 < 0x11) {
             D_800A8AC0[0].unk8++;
         } else if (D_800A8AC0[0].unk4 < 0x7C1) {
-            if (gPadPaused == 0) {
+#ifndef VERSION_JP
+            if (gPadPaused == 0)
+#endif
+            {
                 D_800A8AC0[0].unk4 += 0x40;
                 D_800A8AC0[0].unk0 = (D_800A8AC0[0].unk0 + 0x40) & 0xFFF;
             }
         } else if (D_800A8AC0[0].unkC < 0x11) {
-            if (gPadPaused == 0) {
+#ifndef VERSION_JP
+            if (gPadPaused == 0)
+#endif
+            {
                 D_800A8AC0[0].unkC++;
             }
         } else {
             D_800A8B10.unk4++;
         }
-        t = (func_800340D0(D_800A8AC0[0].unk0) << 10) >> 12; D_80091E10 = t;
+        t = (func_800340D0(D_800A8AC0[0].unk0) << 10) >> 12; D_80091DF8[0].unk18 = t;
         func_80019E44(0, 0);
         break;
     case 4:
@@ -268,18 +297,24 @@ void func_800A20F8(void) {
         if (D_800A8AC0[1].unk8 < 0x11) {
             D_800A8AC0[1].unk8++;
         } else if (D_800A8AC0[1].unk4 < 0x7C1) {
-            if (gPadPaused == 0) {
+#ifndef VERSION_JP
+            if (gPadPaused == 0)
+#endif
+            {
                 D_800A8AC0[1].unk4 += 0x40;
                 D_800A8AC0[1].unk0 = (D_800A8AC0[1].unk0 + 0x40) & 0xFFF;
             }
         } else if (D_800A8AC0[1].unkC < 0x11) {
-            if (gPadPaused == 0) {
+#ifndef VERSION_JP
+            if (gPadPaused == 0)
+#endif
+            {
                 D_800A8AC0[1].unkC++;
             }
         } else {
             D_800A8B10.unk4++;
         }
-        t = (func_800340D0(D_800A8AC0[1].unk0) << 10) >> 12; D_80091E60 = t;
+        t = (func_800340D0(D_800A8AC0[1].unk0) << 10) >> 12; D_80091DF8[1].unk18 = t;
         func_80019E44(1, 0);
         break;
     case 10:
@@ -294,11 +329,11 @@ void func_800A20F8(void) {
     case 12:
         i = D_800A8B50[0].unk1C;
         j = D_800A8B50[1].unk1C;
-        Mem_Clear(&tmp, 0x82);
+        Mem_Clear(&tmp, REC_SIZE);
         tmp = gSave[0].rec[i];
-        Mem_Clear(&gSave[0].rec[i], 0x82);
+        Mem_Clear(&gSave[0].rec[i], REC_SIZE);
         gSave[0].rec[i] = gSave[1].rec[j];
-        Mem_Clear(&gSave[1].rec[j], 0x82);
+        Mem_Clear(&gSave[1].rec[j], REC_SIZE);
         gSave[1].rec[j] = tmp;
         if (gSave[0].rec[i].unk2A == 0) {
             gSave[0].rec[i].unk2A = 1;
@@ -337,7 +372,7 @@ void func_800A20F8(void) {
         if ((gPadPressed & 0x5000) || (gPad2Pressed & 0x5000)) {
             Snd_PlaySe(0);
             D_800A8BD8++;
-        } else if ((gPadPressed & 0x40) || (gPad2Pressed & 0x40)) {
+        } else if ((gPadPressed & PAD_OK) || (gPad2Pressed & PAD_OK)) {
             Snd_PlaySe(1);
             D_800A8B10.unk4++;
         }
@@ -387,7 +422,10 @@ void func_800A20F8(void) {
             D_80092170[6].unk14 = 0x40;
             func_80035610(&D_80092170[6], &D_8008A7B0[D_800972FC], 0);
         }
-        if (gPadPaused == 0) {
+#ifndef VERSION_JP
+        if (gPadPaused == 0)
+#endif
+        {
             D_800A8B38++;
         }
         if (D_800A8B38 >= 14) {
@@ -398,8 +436,8 @@ void func_800A20F8(void) {
         func_80035610(&D_80092170[6], &D_8008A7B0[D_800972FC], 0);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (k = 0; k < 3; k++) {
-            for (j = 0; j < 24; j++) {
-                Text_DrawGlyph(D_800A8924[k][j], j * 8 + 0x78, k * 16 + 0x18, 3);
+            for (j = 0; j < ROW_LEN; j++) {
+                Text_DrawGlyph(D_800A8924[k][j], j * ROW_GLYPH_W + 0x78, k * 16 + 0x18, 3);
             }
         }
         func_8001AE4C(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);

@@ -73,9 +73,7 @@ extern s32 D_800EDBA8[][2];
 extern s32 D_800C8D94[];
 extern Struct_800EE5B8 D_800EE5B8[];
 extern s32 D_800C8DCC[];
-extern s32 D_800EDBB0;
-extern s32 D_8008A9B8;
-extern s32 D_8008A9BC;
+extern s32 gBattleCtx[];
 extern s32 D_800EDBB8[][5];
 extern s32 D_800C8DE4[];
 extern s32 D_800EF890[];
@@ -87,13 +85,19 @@ extern s16 D_80092028[];
 extern s32 D_800C8DD4[];
 extern s32 D_800EDB58;
 
+#ifdef VERSION_JP
+#define NAME_X2 0x64
+#else
+#define NAME_X2 0x94
+#endif
+
 /* US 0x800BC248 */
 void func_800BC248(void) {
     s32 i;
     s32 s0;
     s32 a;
     s32 b;
-    s32 hp;
+    s32 n;
     s32 dmg;
     s32 h;
 
@@ -115,16 +119,18 @@ void func_800BC248(void) {
         for (i = 0; i < 2; i++) {
             func_8001E1E8(0, &D_80092170[0], 0, 0);
             D_80092170[0].x = s0;
+#ifndef VERSION_JP
             if (i == 1) {
                 D_80092170[0].x = s0 - D_8009E3BC[D_800EDB90[1][D_800EDB78] - 1].w;
             }
+#endif
             D_80092170[0].y = -0x46;
             D_80092170[0].w = D_8009E3BC[D_800EDB90[i][D_800EDB78] - 1].w;
             D_80092170[0].h = D_8009E3BC[D_800EDB90[i][D_800EDB78] - 1].h;
             D_80092170[0].u += D_8009E3BC[D_800EDB90[i][D_800EDB78] - 1].u;
             D_80092170[0].v += D_8009E3BC[D_800EDB90[i][D_800EDB78] - 1].v;
             func_80035E30(&D_80092170[0], &D_8005AC58[D_800972FC], 1);
-            s0 = 0x94;
+            s0 = NAME_X2;
         }
     }
     for (i = 0; i < 2; i++) {
@@ -136,7 +142,7 @@ void func_800BC248(void) {
             s0 = func_80049D70() & 1;
             func_800C4680(i, D_800C8DDC[s0]);
             D_800EDBA8[i][0] = D_800C8D94[D_800EDB68[i ^ 1][D_800EDB78]];
-            hp = D_800EEDF8[i].unk0;
+            b = D_800EEDF8[i].unk0;
             D_800EE5B8[i].unk34 = D_800EDB38[i];
             D_800EEDF8[i].unk0 -= D_800EDB38[i];
             s0 = D_800EE5B8[0].unkC;
@@ -145,7 +151,7 @@ void func_800BC248(void) {
             }
             if (D_800EEDF8[i].unk0 <= 0) {
                 D_800EEDF8[i].unk0 = 0;
-                dmg = hp * 100;
+                dmg = b * 100;
             } else {
                 dmg = D_800EDB38[i] * 100;
             }
@@ -157,15 +163,15 @@ void func_800BC248(void) {
                 D_800EDBA8[0][0] = 3;
                 D_800F0518 = 0x80000006;
                 D_800EDC00 &= ~0x4000;
-                D_8008A9B8 = 1;
+                gBattleCtx[8] = 1;
                 /* REFACTOR(weight): dead store. It ends the life of the value
                    in cse2, so that the player-1 block loads unk0 again. */
                 h = 0;
             }
             if (D_800EEDF8[1].unk0 <= 0) {
-                D_800EDBB0 = 3;
+                D_800EDBA8[1][0] = 3;
                 D_800F0518 = 0x80000006;
-                D_8008A9BC = 1;
+                gBattleCtx[9] = 1;
                 if (D_800EEDF8[0].unk0 <= 0) {
                     D_800EDC00 |= 0x8000;
                 } else {
@@ -191,8 +197,8 @@ void func_800BC248(void) {
         }
     }
     for (i = 0; i < 2; i++) {
-        if (D_8008D610[20] == D_800C8DB0[b = D_800EDB68[i][D_800EDB78]] && D_800EDB7C[i] == -1) {
-            D_800EDB7C[i] = D_800C8DF4[b];
+        if (D_8008D610[20] == D_800C8DB0[n = D_800EDB68[i][D_800EDB78]] && D_800EDB7C[i] == -1) {
+            D_800EDB7C[i] = D_800C8DF4[n];
         }
     }
     a = D_800C8D5C[D_800EDB68[0][D_800EDB78]];

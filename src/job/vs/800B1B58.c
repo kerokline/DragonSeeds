@@ -134,7 +134,10 @@ void func_800B1B58(s32 arg0) {
     }
     for (i = 0; i < 5; i++) {
         if (D_800C9290[arg0][i] != -1) {
-            if (D_800EDAD0 == 0) {
+#ifndef VERSION_JP
+            if (D_800EDAD0 == 0)
+#endif
+            {
                 D_800C9290[arg0][i]++;
             }
             if (D_800C9290[arg0][i] >= 16) {
@@ -142,7 +145,10 @@ void func_800B1B58(s32 arg0) {
             }
         }
     }
-    if (D_800C6DEC[arg0] != D_800ECF78[arg0]) {
+#ifndef VERSION_JP
+    if (D_800C6DEC[arg0] != D_800ECF78[arg0])
+#endif
+    {
         for (i = 0; i < 7; i++) {
             if (D_800ECF78[arg0] == D_800C6DF0[i]) {
                 for (s = 0; s < 5; s++) {
@@ -261,12 +267,17 @@ void func_800B1B58(s32 arg0) {
             }
         }
     }
+#ifndef VERSION_JP
     D_800C6DEC[arg0] = D_800ECF78[arg0];
-    if (D_800EDAD0 == 0) {
+    if (D_800EDAD0 == 0)
+#endif
+    {
         D_800ECF78[arg0]++;
     }
     if (D_800ECF78[arg0] >= 0x25) {
+#ifndef VERSION_JP
         D_800C6DEC[arg0] = -1;
+#endif
         D_800ED6A0.unk2C[arg0] = 0;
         D_800EB878.unk2C[arg0] = 1;
     }

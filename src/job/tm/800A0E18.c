@@ -1,15 +1,62 @@
 /* func_800A0E18, JOB/TM.X US 0x800A0E18. */
 #include "common.h"
 
+/* JP (JP disc) draws other text: names of 6 glyphs 16 pixels wide, and lines
+   of glyphs 12 pixels wide. The pad masks are the ones of 800A2F60.c. */
+#ifdef VERSION_JP
+#define PAD_OK 0x20
+#define PAD_BACK 0x40
+#define NAME_LEN 6
+#define NAME_GLYPH_W 16
+#define NAME_X 0x20
+#define EMPTY_LEN 10
+#define EMPTY_X 0x1C
+#define END_LEN 7
+#define END_X 0x20
+#define LINE_GLYPH_W 12
+#define LABEL_LEN 6
+#define LABEL_GLYPH_W 16
+#define KIND_LEN 8
+#define COLOR_LEN 2
+#else
+#define PAD_OK 0x40
+#define PAD_BACK 0x10
+#define NAME_LEN 10
+#define NAME_GLYPH_W 8
+#define NAME_X 0x28
+#define EMPTY_LEN 16
+#define EMPTY_X 0x10
+#define END_LEN 16
+#define END_X 0x10
+#define LINE_GLYPH_W 8
+#define LABEL_LEN 16
+#define LABEL_GLYPH_W 8
+#define KIND_LEN 12
+#define COLOR_LEN 7
+#endif
+
 typedef struct {
     u8 unk0;
     u8 unk1;
     u8 unk2;
     u8 unk3;
-    s16 unk4[10];
+    s16 unk4[NAME_LEN];
+#ifdef VERSION_JP
+    u8 unk10[0x62];
+#else
     u8 unk18[0x6A];
+#endif
 } Rec;
 
+#ifdef VERSION_JP
+typedef struct {
+    u8 pad0[0x214];
+    s32 money;
+    u8 pad218[0x310 - 0x218];
+    Rec rec[18];
+    u8 padB14[0xD80 - 0xB14];
+} Save;
+#else
 typedef struct {
     u8 pad0[0x224];
     s32 money;
@@ -17,6 +64,7 @@ typedef struct {
     Rec rec[25];
     u8 padFD2[0x2E];
 } Save;
+#endif
 
 typedef struct {
     s32 state;
@@ -79,10 +127,10 @@ extern Save gSave[];
 extern D_800A8B50_t D_800A8B50[];
 extern D_800A8AC0_t D_800A8AC0[];
 extern D_800A81C4_t D_800A81C4[];
-extern s16 D_800A7B6C[][12];
-extern s16 D_800A6214[][7];
+extern s16 D_800A7B6C[][KIND_LEN];
+extern s16 D_800A6214[][COLOR_LEN];
 extern s16 D_800A88A0[];
-extern s16 D_800A88C0[][16];
+extern s16 D_800A88C0[][LABEL_LEN];
 extern s16 D_800A8900[];
 extern s16 D_800A8904[];
 extern Win D_800A824C[];
@@ -145,7 +193,7 @@ s32 func_800A0E18(s32 arg0, s32 arg1) {
         func_80019540(4, rep, 17, &D_800A8B50[arg1].cursor[0], &D_800A8B50[arg1].cursor[1]);
         slot = D_800A8B50[arg1].cursor[0] + D_800A8B50[arg1].cursor[1];
         empty = gSave[arg1].rec[slot].unk0 == 0;
-        if (pressed & 0x40) {
+        if (pressed & PAD_OK) {
             if (empty == 0) {
                 Snd_PlaySe(1);
                 D_800A8B50[arg1].state++;
@@ -153,21 +201,18 @@ s32 func_800A0E18(s32 arg0, s32 arg1) {
                 Snd_PlaySe(4);
             }
         }
-        rows = 4;
-        if (17 - D_800A8B50[arg1].cursor[1] < 5) {
-            rows = 17 - D_800A8B50[arg1].cursor[1];
-        }
+        if (17 - D_800A8B50[arg1].cursor[1] < 5) { rows = 17 - D_800A8B50[arg1].cursor[1]; } else { rows = 4; }
         for (k = D_800A8B50[arg1].cursor[1]; k < D_800A8B50[arg1].cursor[1] + rows; k++) {
             if (gSave[arg1].rec[k].unk0 != 0) {
-                for (i = 0; i < 10; i++) {
-                    Text_DrawGlyph(gSave[arg1].rec[k].unk4[i], i * 8 + 0x28 + arg1 * 160,
+                for (i = 0; i < NAME_LEN; i++) {
+                    Text_DrawGlyph(gSave[arg1].rec[k].unk4[i], i * NAME_GLYPH_W + NAME_X + arg1 * 160,
                                    (k - D_800A8B50[arg1].cursor[1]) * 16 + 0x68, 3);
                 }
             }
         }
         if (empty != 0) {
-            for (i = 0; i < 16; i++) {
-                Text_DrawGlyph(D_800A88A0[i], i * 8 + 0x10 + arg1 * 160, 0xC0, 3);
+            for (i = 0; i < EMPTY_LEN; i++) {
+                Text_DrawGlyph(D_800A88A0[i], i * LINE_GLYPH_W + EMPTY_X + arg1 * 160, 0xC0, 3);
             }
         } else {
             n = gSave[arg1].rec[slot].unk1;
@@ -175,6 +220,15 @@ s32 func_800A0E18(s32 arg0, s32 arg1) {
                 n -= 10;
             }
             n *= 3;
+#ifdef VERSION_JP
+            for (i = 0; i < 5; i++) {
+                Text_DrawGlyph(D_800A7B6C[n][i], i * 16 + 0x10 + arg1 * 160, 0xC0, 3);
+            }
+            Text_DrawGlyph(0x5A7, arg1 * 160 + 0x60, 0xC0, 3);
+            n = gSave[arg1].rec[slot].unk2;
+            Text_DrawGlyph(D_800A6214[n][0], arg1 * 160 + 0x70, 0xC0, 3);
+            Text_DrawGlyph(0x4AB, arg1 * 160 + 0x80, 0xC0, 3);
+#else
             for (i = 0; i < D_800A81C4[n].unk2; i++) {
                 Text_DrawGlyph(D_800A7B6C[n][i], D_800A81C4[n].unk0 + 0x10 + i * 8 + arg1 * 160, 0xC0, 3);
             }
@@ -183,6 +237,7 @@ s32 func_800A0E18(s32 arg0, s32 arg1) {
             for (i = 0; i < 4; i++) {
                 Text_DrawGlyph(D_800A6214[rows][i], D_800A81C4[n].unk0 + (s16)(D_800A81C4[n].unk2 * 8 + 0x10) + (s16)(i * 8 + 8) + arg1 * 160, 0xC0, 3);
             }
+#endif
         }
         i = D_8008A774 & 8;
         if (i == 0) {
@@ -214,10 +269,10 @@ s32 func_800A0E18(s32 arg0, s32 arg1) {
         D_800A8B50[arg1].state++;
     case 4:
         func_800A5B94(arg1, D_800A8B50[arg1].slot);
-        if (pressed & 0x40) {
+        if (pressed & PAD_OK) {
             Snd_PlaySe(1);
             D_800A8B50[arg1].state++;
-        } else if (pressed & 0x10) {
+        } else if (pressed & PAD_BACK) {
             Snd_PlaySe(4);
             D_800A8B50[arg1].state = 1;
         }
@@ -231,7 +286,7 @@ s32 func_800A0E18(s32 arg0, s32 arg1) {
         D_800A8AC0[arg1].unk0 = 2;
         D_800A8B50[arg1].state++;
     case 7:
-        if (pressed & 0x40) {
+        if (pressed & PAD_OK) {
             D_800A8AC0[arg1].unk4 = 0;
             D_800A8AC0[arg1].unk4 += D_800A8B50[arg1].digit[0] * 10000;
             D_800A8AC0[arg1].unk4 += D_800A8B50[arg1].digit[1] * 1000;
@@ -243,7 +298,7 @@ s32 func_800A0E18(s32 arg0, s32 arg1) {
             } else {
                 Snd_PlaySe(4);
             }
-        } else if (pressed & 0x10) {
+        } else if (pressed & PAD_BACK) {
             Snd_PlaySe(4);
             D_800A8B50[arg1].state = 1;
         } else if (rep & 0x2000) {
@@ -271,11 +326,11 @@ s32 func_800A0E18(s32 arg0, s32 arg1) {
                 D_800A8B50[arg1].digit[D_800A8AC0[arg1].unk0] = 9;
             }
         }
-        for (i = 0; i < 16; i++) {
-            Text_DrawGlyph(D_800A88C0[0][i], D_800A8900[0] + (s16)(i * 8 - 8) + arg1 * 160, 0x88, 3);
+        for (i = 0; i < LABEL_LEN; i++) {
+            Text_DrawGlyph(D_800A88C0[0][i], D_800A8900[0] + (s16)(i * LABEL_GLYPH_W - 8) + arg1 * 160, 0x88, 3);
         }
-        for (i = 0; i < 16; i++) {
-            Text_DrawGlyph(D_800A88C0[1][i], D_800A8900[1] + (s16)(i * 8 - 8) + arg1 * 160, 0xB8, 3);
+        for (i = 0; i < LABEL_LEN; i++) {
+            Text_DrawGlyph(D_800A88C0[1][i], D_800A8900[1] + (s16)(i * LABEL_GLYPH_W - 8) + arg1 * 160, 0xB8, 3);
         }
         i = D_8008A774 & 8;
         if (i == 0) {
@@ -305,14 +360,14 @@ s32 func_800A0E18(s32 arg0, s32 arg1) {
         if (pressed & 0x5000) {
             Snd_PlaySe(0);
             D_800A8AC0[arg1].unk0++;
-        } else if (pressed & 0x40) {
+        } else if (pressed & PAD_OK) {
             Snd_PlaySe(1);
             if (D_800A8AC0[arg1].unk0 == 0) {
                 D_800A8B50[arg1].state++;
             } else {
                 D_800A8B50[arg1].state = 6;
             }
-        } else if (pressed & 0x10) {
+        } else if (pressed & PAD_BACK) {
             Snd_PlaySe(4);
             D_800A8B50[arg1].state = 6;
         }
@@ -346,8 +401,8 @@ s32 func_800A0E18(s32 arg0, s32 arg1) {
         break;
     default:
         func_800A58EC(arg1, D_800A8B50[arg1].slot);
-        for (i = 0; i < 16; i++) {
-            Text_DrawGlyph(D_800A8904[i], i * 8 + 0x10 + arg1 * 160, 0xC0, 3);
+        for (i = 0; i < END_LEN; i++) {
+            Text_DrawGlyph(D_800A8904[i], i * LINE_GLYPH_W + END_X + arg1 * 160, 0xC0, 3);
         }
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         func_800A524C(D_800A8B50[arg1].money, arg1 * 160 + 0x20, 0x88, 5);
