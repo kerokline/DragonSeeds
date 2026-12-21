@@ -1,4 +1,3 @@
-// 6 aligned differences, all one cause: retail stores sp48 = 0 to its spill slot 0x48 in the first bnez delay slot and reloads it (lhu s2) as the first loop i; ours folds it to move s2,zero (cse2 propagates the 0).
 #include "sm.h"
 
 typedef struct {
@@ -82,7 +81,10 @@ void func_800D49EC(u8 mode) {
     s32 r1;
     s16 c;
 
-    sp48 = 0;
+    /* REFACTOR(weight): always 0, because mode is a u8. cse does not know the
+       value, so loop 1 reads sp48 from its spill slot; combine makes the 0.
+       With a plain `sp48 = 0`, cse makes the loop start a constant. */
+    sp48 = (u8)(mode >> 8);
     if (D_80100BDA == 0) {
         D_80100BDA = 1;
         func_800D6FCC(&D_8010D878, 0x51000000, 9, 0x40, 0x60, 0x2C0, 0x1F8);
@@ -94,10 +96,11 @@ void func_800D49EC(u8 mode) {
         func_800D6FCC(&D_8010D8A8, 0x1000000, 0xB, 0, 0, 0x2C0, 0x1F9);
         D_8010D8A8.unkA = 0x50;
         D_8010D8A8.unk4 = -0xA0;
-        D_8010D8A8.unk6 = 0x28;
         D_8010D8A8.unk14 = D_8010D8A8.unk15 = D_8010D8A8.unk16 = 0;
         D_8010D8A8.unk8 = 0x60;
-        for (i = sp48; i < 4; i++) {
+        D_8010D8A8.unk6 = 0x28;
+        i = sp48;
+        do {
             if (i < 2) {
                 func_800D6FCC(&D_8010D8D8[i], 0x1000000, 0xC, (i & 1) << 6, 0, 0x2C0, 0x1FA + i);
             } else {
@@ -108,7 +111,7 @@ void func_800D49EC(u8 mode) {
             D_8010D8D8[i].unk4 = i * 0x82 - 0x90;
             D_8010D8D8[i].unkA = 0x70;
             D_8010D8D8[i].unk6 = -0x58;
-        }
+        } while (++i < 4);
         D_8010D968.unk0 = 0x51000000;
         for (i = 0; i < 0xB4; i++) {
             D_8010D418[i] = D_8010D878.unk4 + (s16)(Rng_Range(0x20) + 0x10);

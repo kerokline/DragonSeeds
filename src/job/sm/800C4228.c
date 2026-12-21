@@ -1,10 +1,9 @@
-// 77 aligned (sdiff) with q = &D_8010DAE0 set at the outer body top and again before func_800C3EE0 (base form: 84). First: +0x2A0 retail sets s6 = &D_8010DAE0 at the outer-loop top (inner preheader), and keeps %hi(D_8010D34C)/&D_800F8920 inside the inner loop (loop.c: not desirable). In base, &DAE0 is also not desirable (life 2, savings 2, 52 insns); a pointer local q is hoisted out of the outer loop unless set twice. Variants in c42/ (g* goto inner loop: worse; h* pointer local; basee/h2e D_8010DAE4 symbol: worse).
 #include "sm.h"
 
 void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
 void func_80035360(void *arg0, void *arg1, s32 arg2);
-void func_8001B490(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_8001B834(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Text_DrawGlyph(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void func_800C3EE0(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
@@ -30,7 +29,6 @@ extern s16 D_800972FC;
 extern u8 D_8008A7B0[][20];
 extern u8 D_8008A7D8[][20];
 extern UnkDAE0 D_8010DAE0;
-extern s16 D_8010DAE4;
 extern s16 D_8010DAFC;
 extern Unk24 D_8010DAF8;
 extern Unk24 D_8010D328;
@@ -49,10 +47,10 @@ void WeaponShop_DrawStock(s32 arg0) {
     Unk24 p;
     float scale;
     UnkDAE0 *r;
-    UnkDAE0 *q;
     s16 i;
     s16 j;
-    s32 idx;
+    s32 name;
+    s32 price;
 
     scale = 1.0f;
     if (gWeaponShopSale != 0) {
@@ -85,29 +83,25 @@ void WeaponShop_DrawStock(s32 arg0) {
     D_8010DAF8.unkA = 0x10;
     D_8010DAF8.unk6 = -0x60;
     func_80035E30(&D_8010DAF8, D_8008A7B0[D_800972FC], 1);
-    func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     switch (D_800F874D & 1) {
         case 0:
             for (i = 0; i < D_8010D2C8[D_8010D34C] + 2; i++) {
-                q = &D_8010DAE0;
                 for (j = 0; j < 12; j++) {
-                    func_8001B490(D_800F6E2C[idx = (D_800F8750[D_8010D34C][i] + D_800F8920[D_8010D34C]) * 2][j],
-                                  q->unk4 + (j * 8 + 0xA4), i * 16 + 0x28, 0x20001);
+                    Text_DrawGlyph(D_800F6E2C[name = (D_800F8750[D_8010D34C][i] + D_800F8920[D_8010D34C]) * 2][j],
+                                  D_8010DAE0.unk4 + (s16)(j * 8 + 0xA4), i * 16 + 0x28, 0x20001);
                 }
-                q = &D_8010DAE0;
-                func_800C3EE0(D_800F7EDC[idx = (D_800F8750[D_8010D34C][i] + D_800F8920[D_8010D34C]) * 2][0] * scale,
+                func_800C3EE0(D_800F7EDC[price = (D_800F8750[D_8010D34C][i] + D_800F8920[D_8010D34C]) * 2][0] * scale,
                               (s16)(D_8010DAE0.unk4 + 0x134), (s16)(i * 16 + 0x28), 0x80);
             }
             break;
         case 1:
             for (i = 0; i < D_8010D2D0[D_8010D34C] + 1; i++) {
-                q = &D_8010DAE0;
                 for (j = 0; j < 12; j++) {
-                    func_8001B490(D_800F778C[idx = (D_800F8768[D_8010D34C][i] + D_800F8920[D_8010D34C + 3]) * 2][j],
-                                  q->unk4 + (j * 8 + 0xA4), i * 16 + 0x28, 0x20001);
+                    Text_DrawGlyph(D_800F778C[name = (D_800F8768[D_8010D34C][i] + D_800F8920[D_8010D34C + 3]) * 2][j],
+                                  D_8010DAE0.unk4 + (s16)(j * 8 + 0xA4), i * 16 + 0x28, 0x20001);
                 }
-                q = &D_8010DAE0;
-                func_800C3EE0(D_800F8398[idx = (D_800F8768[D_8010D34C][i] + D_800F8920[D_8010D34C + 3]) * 2][0] * scale,
+                func_800C3EE0(D_800F8398[price = (D_800F8768[D_8010D34C][i] + D_800F8920[D_8010D34C + 3]) * 2][0] * scale,
                               (s16)(D_8010DAE0.unk4 + 0x134), (s16)(i * 16 + 0x28), 0x80);
             }
             break;
@@ -117,7 +111,7 @@ void WeaponShop_DrawStock(s32 arg0) {
     r->unk8 = 0xA0;
     r->unkA = 0x88;
     func_80035360(r, D_8008A7D8[D_800972FC], 0);
-    r->unk4 = D_8010D328.unk4 = func_800D701C(arg0, 1, D_8010D322, 0x28);
+    D_8010D328.unk4 = r->unk4 = func_800D701C(arg0, 1, D_8010D322, 0x28);
     func_80035E30(&D_8010D328, D_8008A7B0[D_800972FC], 1);
     r->unk6 = -0x48;
     r->unkA = 0x68;

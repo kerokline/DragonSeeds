@@ -1,4 +1,3 @@
-// 93 differences (US func_800B4364, 2552 retail vs 2551 ours). First difference: row 485, the branch over block A goes one instruction short (0x800B4EE0, retail 0x800B4EE4); then rows 513-514, retail sign-extends the state with sll 16/sra 9 where ours uses sll 7.
 #include "common.h"
 #include "gte.h"
 
@@ -38,21 +37,21 @@ typedef struct {
     s32 unk10;
 } Struct_8005AC80;
 
-/* A PsyQ POLY_FT4 (libgpu.h layout), uv as halfwords. */
+/* A PsyQ POLY_FT4 (libgpu.h layout). */
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
     s16 x0, y0;
-    u16 uv0;
+    u8 u0, v0;
     u16 clut;
     s16 x1, y1;
-    u16 uv1;
+    u8 u1, v1;
     u16 tpage;
     s16 x2, y2;
-    u16 uv2;
+    u8 u2, v2;
     u16 pad1;
     s16 x3, y3;
-    u16 uv3;
+    u8 u3, v3;
     u16 pad2;
 } FT4;
 
@@ -91,6 +90,15 @@ typedef struct {
     u8 b8;
     s8 b9;
 } Rec10;
+
+typedef struct {
+    u32 addr : 24;
+    u32 len : 8;
+    u8 r0, g0, b0, code;
+} P_TAG;
+#define setaddr(p, _addr) (((P_TAG *)(p))->addr = (u32)(_addr))
+#define getaddr(p) ((u32)(((P_TAG *)(p))->addr))
+#define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
 
 #define gte_stsxy3_ft4(r0)                                                    \
     __asm__ volatile("swc2 $12, 8(%0)\n\t"                                    \
@@ -222,9 +230,8 @@ void func_800B4364(s32 i, s32 k, s32 n) {
     s16 o;
     s32 r;
     s16 len;
-    u16 stt;
     u16 s2;
-    s32 u;
+    s16 u;
     s32 w;
     u16 s3;
     u16 s4;
@@ -232,11 +239,11 @@ void func_800B4364(s32 i, s32 k, s32 n) {
     s16 j;
     s32 fp;
     s16 t3;
-    s32 d1, d2, d3, dz, t1, t2, c1, c2, c3, c4, c5;
+    s32 d1, d2, d3, dz, t1, t2, c1, c4;
     s16 ix;
     s32 sc;
-    s32 sx;
-    s16 dur;
+    s16 sx;
+    s32 col;
     s32 stv;
     u16 tval;
     u16 st;
@@ -353,7 +360,7 @@ void func_800B4364(s32 i, s32 k, s32 n) {
 
     /* The main part: n < 6. */
     if (n < 6) {
-        sx = (u16)D_800ED67C[i];
+        sx = D_800ED67C[i];
         func_800345A0(&mF8);
         func_800345D0(&D_800C4750);
         sv.vx = sv.vy = 0;
@@ -361,15 +368,14 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         func_80034B10(&sv, &tr0, &flag);
         D_800ED028.vy = ang + 0x800;
         D_800ED028.vx = -fp;
-        az = (s16)sx << 7;
+        az = sx << 7;
         D_800ED028.vz = az;
         func_80034B40(&D_800ED028, &m118);
         m118.t[0] = D_800EDB08[i].x + tr0.vx;
         m118.t[1] = D_800EDB08[i].y + tr0.vy;
         m118.t[2] = D_800EDB08[i].z + tr0.vz;
         scale.vx = scale.vy = D_800C711C[n];
-        sx = sc170;
-        scale.vz = D_800C711C[n] * sx / 4096;
+        scale.vz = D_800C711C[n] * sc170 / 4096;
         func_80034460(&m118, &scale);
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
@@ -384,7 +390,7 @@ void func_800B4364(s32 i, s32 k, s32 n) {
             gte_rtps();
             gte_stsxy(xy);
             gte_stsz(&z);
-            d1 = (sx * 50000 / 4096) / (z / 4 + 500);
+            d1 = (sc170 * 50000 / 4096) / (z / 4 + 500);
             p = D_800C9910[idx];
             p->x0 = xy[0] - d1;
             p->y0 = xy[1] - d1;
@@ -401,17 +407,17 @@ void func_800B4364(s32 i, s32 k, s32 n) {
             p->r0 = p->g0 = p->b0 = c1;
             z = z >> 6;
             if ((u32)z < 0x400) {
-                p->tag = (p->tag & 0xFF000000) | (D_8005AC80[D_800972FC].unk4[z] & 0xFFFFFF);
-                D_8005AC80[D_800972FC].unk4[z] =
-                    (D_8005AC80[D_800972FC].unk4[z] & 0xFF000000) | ((u32)p & 0xFFFFFF);
+                addPrim(&D_8005AC80[D_800972FC].unk4[z], p);
+                
             }
         }
     }
     if (n < 3) {
-        az = D_800ED67C[i] << 7;
+        s32 rz = D_800ED67C[i] << 7;
+
         D_800ED028.vy = ang + 0x800;
         D_800ED028.vx = -fp;
-        D_800ED028.vz = az;
+        D_800ED028.vz = rz;
         func_80034B40(&D_800ED028, &m118);
         m118.t[0] = D_800EDB08[i].x;
         m118.t[1] = D_800EDB08[i].y;
@@ -431,6 +437,8 @@ void func_800B4364(s32 i, s32 k, s32 n) {
     }
     if (n == 5) {
         m118 = mF8;
+        /* REFACTOR(weight): a dead load; its i * 2 is computed before the calls. */
+        sx = D_800ED67C[i];
         func_800345A0(&m118);
         func_800345D0(&D_800C4750);
         if (D_800ED6A0[k][i] == 2 && D_800EDB00[i] == 0) {
@@ -466,8 +474,8 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         func_800385E0(obj->coord2, &lw);
         func_800388A0(obj->coord2, &lw);
         func_8003682C(&lw);
-        c2 = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
-        func_800B06F4(D_800CA690, D_800CA380[idx], c2);
+        col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
+        func_800B06F4(D_800CA690, D_800CA380[idx], col);
     }
     if (n >= 3 && n < 5) {
         func_800345A0(&mD8);
@@ -494,8 +502,8 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         func_800388A0(obj->coord2, &lw);
         func_8003682C(&lw);
         if (n == 3) {
-            c3 = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
-            func_800B0918(D_800CA390, D_800CA350[idx], c3);
+            col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
+            func_800B0918(D_800CA390, D_800CA350[idx], col);
             m118.t[0] = pos->x + trB.vx;
             m118.t[1] = pos->y + trB.vy;
             m118.t[2] = pos->z + trB.vz;
@@ -504,7 +512,7 @@ void func_800B4364(s32 i, s32 k, s32 n) {
             func_800385E0(obj->coord2, &lw);
             func_800388A0(obj->coord2, &lw);
             func_8003682C(&lw);
-            func_800B06F4(D_800CA490, D_800CA360[idx], c3);
+            func_800B06F4(D_800CA490, D_800CA360[idx], col);
             m118.t[0] = pos->x + trC.vx;
             m118.t[1] = pos->y + trC.vy;
             m118.t[2] = pos->z + trC.vz;
@@ -513,17 +521,17 @@ void func_800B4364(s32 i, s32 k, s32 n) {
             func_800385E0(obj->coord2, &lw);
             func_800388A0(obj->coord2, &lw);
             func_8003682C(&lw);
-            func_800B06F4(D_800CA590, D_800CA370[idx], c3);
+            func_800B06F4(D_800CA590, D_800CA370[idx], col);
         } else {
-            c3 = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
-            func_800B06F4(D_800CAB10, D_800CA350[idx], c3);
-            func_800B06F4(D_800CAC10, D_800CA360[idx], c3);
+            col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
+            func_800B06F4(D_800CAB10, D_800CA350[idx], col);
+            func_800B06F4(D_800CAC10, D_800CA360[idx], col);
         }
     }
 
     /* Ring parts (loop 1). */
-    cnt = D_800C7134[n];
     if (D_800C7134[n] != 0) {
+        cnt = D_800C7134[n];
         if (n == 2) {
             tab = D_800C7148;
         } else if (n == 5) {
@@ -541,21 +549,24 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         func_800388A0(obj->coord2, &lw);
         func_8003682C(&lw);
         for (j = 0; j < cnt; j++) {
-            u = D_800ED67C[i];
-            if (D_800ED67C[i] >= 27) {
-                u = D_800ED67C[i] - 26;
+            s16 st1;
+
+            st1 = D_800ED67C[i];
+            u = st1;
+            if (st1 >= 27) {
+                u -= 26;
             }
-            rc = &tab[j];
-            t1 = (s16)(u - rc->b0 * D_800ECA40[i] / 13);
-            if (t1 >= 0 && t1 < rc->b1) {
-                s3 = ((rc->b1 - t1) << 7) / rc->b1;
+            t3 = tab[j].b1;
+            t1 = (s16)(u - tab[j].b0 * D_800ECA40[i] / 13);
+            if (t1 >= 0 && t1 < t3) {
+                s3 = ((t3 - t1) << 7) / t3;
                 p = &D_800CB800[idx][j];
-                q[0].vx = q[1].vx = (rc->e8 + rc->eC) * func_800341A0(rc->eA) / 4096;
-                q[2].vx = q[3].vx = rc->e8 * func_800341A0(rc->eA) / 4096;
-                q[0].vy = q[1].vy = (rc->e8 + rc->eC) * func_800340D0(rc->eA) / 4096;
-                q[2].vy = q[3].vy = rc->e8 * func_800340D0(rc->eA) / 4096;
-                q[0].vz = q[2].vz = (dist * rc->e4) / 4096 - rc->e6;
-                q[1].vz = q[3].vz = (dist * rc->e4) / 4096;
+                q[0].vx = q[1].vx = (tab[j].e8 + tab[j].eC) * func_800341A0(tab[j].eA) / 4096;
+                q[2].vx = q[3].vx = tab[j].e8 * func_800341A0(tab[j].eA) / 4096;
+                q[0].vy = q[1].vy = (tab[j].e8 + tab[j].eC) * func_800340D0(tab[j].eA) / 4096;
+                q[2].vy = q[3].vy = tab[j].e8 * func_800340D0(tab[j].eA) / 4096;
+                q[0].vz = q[2].vz = (dist * tab[j].e4) / 4096 - tab[j].e6;
+                q[1].vz = q[3].vz = (dist * tab[j].e4) / 4096;
                 gte_ldv3c(q);
                 gte_rtpt();
                 gte_stsxy3_ft4(p);
@@ -565,18 +576,17 @@ void func_800B4364(s32 i, s32 k, s32 n) {
                 gte_rtps();
                 gte_stsxy(&p->x3);
                 gte_stsz(&sz1);
-                ix = (t1 + rc->b3) % 5;
-                p->uv0 = D_800C4790[ix][0];
-                p->uv1 = D_800C4790[ix][1];
-                p->uv2 = D_800C4790[ix][2];
-                p->uv3 = D_800C4790[ix][3];
+                ix = (t1 + tab[j].b3) % 5;
+                *(u16 *)&p->u0 = D_800C4790[ix][0];
+                *(u16 *)&p->u1 = D_800C4790[ix][1];
+                *(u16 *)&p->u2 = D_800C4790[ix][2];
+                *(u16 *)&p->u3 = D_800C4790[ix][3];
                 c4 = (s16)s3;
                 *(u32 *)&p->r0 = 0x2E000000 | (c4 << 16) | (c4 << 8) | c4;
                 z = (sz0 * 3 + sz1) / 256;
                 if ((u32)z < 0x400) {
-                    p->tag = (p->tag & 0xFF000000) | (D_8005AC80[D_800972FC].unk4[z] & 0xFFFFFF);
-                    D_8005AC80[D_800972FC].unk4[z] = (D_8005AC80[D_800972FC].unk4[z] & 0xFF000000) |
-                                                     ((u32)p & 0xFFFFFF);
+                    addPrim(&D_8005AC80[D_800972FC].unk4[z], p);
+                    
                 }
             }
         }
@@ -584,11 +594,14 @@ void func_800B4364(s32 i, s32 k, s32 n) {
 
     /* Parts (loop 2). */
     if (n - 6 < 2U || (n == 8 && D_800ED67C[i] < 36)) {
+        s16 st2;
+
         D_800C9320 = D_800C78D4[n - 6];
-        u = D_800ED67C[i];
+        st2 = D_800ED67C[i];
+        u = st2;
         cnt = D_800C78E0[n - 6];
-        if (D_800ED67C[i] >= 27) {
-            u = D_800ED67C[i] - 26;
+        if (st2 >= 27) {
+            u -= 26;
         }
         m118 = mD8;
         m118.t[0] = D_800EDB08[i].x;
@@ -600,19 +613,17 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         func_800388A0(obj->coord2, &lw);
         func_8003682C(&lw);
         for (j = 0; j < cnt; j++) {
-            s16 a3;
             s16 t0;
             s32 a2;
-            rd = &D_800C9320[j];
-            sx = u - (rd->b0 * D_800ECA40[i]) / 128;
+            sx = u - (D_800C9320[j].b0 * D_800ECA40[i]) / 128;
             if (D_800EDB00[i] != 0) {
-                a3 = (s16)rd->b2 / 8;
-                t0 = rd->b1 * 10 / 128;
+                t3 = (s16)D_800C9320[j].b2 / 8;
+                t0 = D_800C9320[j].b1 * 10 / 128;
             } else {
-                a3 = D_800C78E8[D_800ED6A0[k][i] - 1] * rd->b2 / 128;
-                t0 = D_800C78E4[D_800ED6A0[k][i] - 1] * rd->b1 / 128;
+                t3 = D_800C78E8[D_800ED6A0[k][i] - 1] * D_800C9320[j].b2 / 128;
+                t0 = D_800C78E4[D_800ED6A0[k][i] - 1] * D_800C9320[j].b1 / 128;
             }
-            if ((s16)sx >= 0 && (s16)sx <= a3) {
+            if (sx >= 0 && sx <= t3) {
                 p = &D_800CB810[idx][j];
                 sv.vx = D_800C9320[j].b6;
                 if (D_800ED6A0[k][i] == 1 || D_800EDB00[i] == 1) {
@@ -620,15 +631,15 @@ void func_800B4364(s32 i, s32 k, s32 n) {
                 } else {
                     sv.vz = ((dist - D_800C9320[j].b8 * 2) * D_800C9320[j].e4) / 4096;
                 }
-                if ((s16)sx < t0) {
+                if (sx < t0) {
                     sv.vy = D_800C9320[j].b7;
                     sc = 0x1000;
                     p->r0 = p->g0 = p->b0 = 0x80;
                 } else {
                     s32 q;
-                    q = ((a3 - (s16)sx) << 7) / (a3 - t0);
-                    sv.vy = D_800C9320[j].b7 + D_800C9320[j].b9 * ((s16)sx - t0);
-                    sc = 0x1000 - (((s16)sx - t0) << 7);
+                    q = ((t3 - sx) << 7) / (t3 - t0);
+                    sv.vy = D_800C9320[j].b7 + D_800C9320[j].b9 * (sx - t0);
+                    sc = 0x1000 - ((sx - t0) << 7);
                     p->r0 = p->g0 = p->b0 = q;
                 }
                 gte_ldv0(&sv);
@@ -646,13 +657,13 @@ void func_800B4364(s32 i, s32 k, s32 n) {
                     p->y2 = xy[1] + d2;
                     p->x3 = xy[0] + d2;
                     p->y3 = xy[1] + d2;
-                    ix = ((s16)sx + D_800C9320[j].b3) % 8;
+                    ix = (sx + D_800C9320[j].b3) % 8;
                     p->clut = 0x3C1C;
                     p->tpage = 0x27;
-                    p->uv0 = D_800C47F8[ix][0];
-                    p->uv1 = D_800C47F8[ix][1];
-                    p->uv2 = D_800C47F8[ix][2];
-                    p->uv3 = D_800C47F8[ix][3];
+                    *(u16 *)&p->u0 = D_800C47F8[ix][0];
+                    *(u16 *)&p->u1 = D_800C47F8[ix][1];
+                    *(u16 *)&p->u2 = D_800C47F8[ix][2];
+                    *(u16 *)&p->u3 = D_800C47F8[ix][3];
                 } else if (n == 7) {
                     p->x0 = xy[0] - a2;
                     p->x1 = xy[0] + a2;
@@ -662,11 +673,11 @@ void func_800B4364(s32 i, s32 k, s32 n) {
                     p->y2 = xy[1] + a2;
                     p->x3 = xy[0] + a2;
                     p->y3 = xy[1] + a2;
-                    ix = ((s16)sx + D_800C9320[j].b3) % 8;
-                    p->uv0 = D_800C47B8[ix][2];
-                    p->uv1 = D_800C47B8[ix][3];
-                    p->uv2 = D_800C47B8[ix][0];
-                    p->uv3 = D_800C47B8[ix][1];
+                    ix = (sx + D_800C9320[j].b3) % 8;
+                    *(u16 *)&p->u0 = D_800C47B8[ix][2];
+                    *(u16 *)&p->u1 = D_800C47B8[ix][3];
+                    *(u16 *)&p->u2 = D_800C47B8[ix][0];
+                    *(u16 *)&p->u3 = D_800C47B8[ix][1];
                 } else {
                     p->x0 = xy[0] - a2;
                     p->x1 = xy[0] + a2;
@@ -676,11 +687,11 @@ void func_800B4364(s32 i, s32 k, s32 n) {
                     p->y2 = xy[1] + a2;
                     p->x3 = xy[0] + a2;
                     p->y3 = xy[1] + a2;
-                    ix = ((s16)sx * 7 + D_800C9320[j].b3) % 5;
-                    p->uv0 = D_800C4790[ix][1];
-                    p->uv1 = D_800C4790[ix][3];
-                    p->uv2 = D_800C4790[ix][0];
-                    p->uv3 = D_800C4790[ix][2];
+                    ix = (sx * 7 + D_800C9320[j].b3) % 5;
+                    *(u16 *)&p->u0 = D_800C4790[ix][1];
+                    *(u16 *)&p->u1 = D_800C4790[ix][3];
+                    *(u16 *)&p->u2 = D_800C4790[ix][0];
+                    *(u16 *)&p->u3 = D_800C4790[ix][2];
                 }
                 z = z >> 6;
                 if (D_800ED6A0[k][i] == 1 || (D_800ED6A0[k][i] == 2 && D_800ED67C[i] >= 27)) {
@@ -689,9 +700,8 @@ void func_800B4364(s32 i, s32 k, s32 n) {
                     }
                 }
                 if ((u32)z < 0x400) {
-                    p->tag = (p->tag & 0xFF000000) | (D_8005AC80[D_800972FC].unk4[z] & 0xFFFFFF);
-                    D_8005AC80[D_800972FC].unk4[z] = (D_8005AC80[D_800972FC].unk4[z] & 0xFF000000) |
-                                                     ((u32)p & 0xFFFFFF);
+                    addPrim(&D_8005AC80[D_800972FC].unk4[z], p);
+                    
                 }
             }
         }
@@ -702,7 +712,7 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         for (j = 0; j < 3; j++) {
             sx = (u16)D_800ED67C[i] - (D_800ED67C[i] < 26 ? D_800C7100[j][0] : (s16)(D_800C7100[j][0] + 26));
             t3 = D_800C7100[j][1];
-            w = (s16)sx;
+            w = sx;
             if (w >= 0 && w < t3) {
                 func_800345A0(&mD8);
                 func_800345D0(&D_800C4750);
@@ -726,10 +736,9 @@ void func_800B4364(s32 i, s32 k, s32 n) {
                     s32 w1 = D_800C4A84[n][1] * (t3 - w) / t3;
                     s32 w2 = D_800C4A84[n][2] * (t3 - w) / t3;
                     s32 w0 = D_800C4A84[n][0] * (t3 - w) / t3;
-                    c5 = ((w1 << 8) | 0x2E000000);
-                    c5 = (w2 << 16) | c5 | w0;
+                    col = 0x2E000000 | (w2 << 16) | (w1 << 8) | w0;
                 }
-                func_800B0918(D_800C9800, D_800C9900[idx] + j * 640, c5);
+                func_800B0918(D_800C9800, D_800C9900[idx] + j * 640, col);
             }
         }
     }

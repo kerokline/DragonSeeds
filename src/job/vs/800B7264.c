@@ -1,14 +1,5 @@
-// 256 differences (register cascade), first: frame 0x118 vs 0x120. r5: (s16) u2/u3 stores fixed (2). See 800B7264_i1.c: goto k loop and goto inner 4-loops (retail does not hoist step*2 nor strength-reduce; k and br spilled at 0xE0/0xD8), xy = sxy pointer kept in s7 by retail; that file is 311 by count but structurally closer: frame 0x110, retail has caller-save slots 0xE8-0xF0 for a3=br, t0=0x3E000000, t1=7 across the 7-loop call.
 #include "common.h"
 #include "gte.h"
-
-#ifndef gte_avsz3
-/* AVSZ3 is not in include/gte.h yet: add it there when this matches. */
-#define gte_avsz3()                                                           \
-    __asm__ volatile("nop\n\t"                                                \
-                     "nop\n\t"                                                \
-                     "cop2 0x158002D")
-#endif
 
 /* PsyQ libgte/libgs/libgpu layouts. */
 typedef struct {
@@ -88,8 +79,8 @@ extern Struct_8005AC80 D_8005AC80[];
 extern s16 D_800972FC;
 extern s32 D_800EDAD0;
 
-s16 func_800340D0(s32 arg0);
-s16 func_800341A0(s32 arg0);
+s32 func_800340D0(s32 arg0);
+s32 func_800341A0(s32 arg0);
 void func_800385E0(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void func_800388A0(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void func_8003682C(MATRIX *arg0);
@@ -107,8 +98,6 @@ void func_800B7264(s32 arg0) {
     s16 br;
     s32 r1;
     s32 r2;
-    s32 rr;
-    s32 v;
     s32 k;
     s32 i;
     s32 step;
@@ -117,10 +106,9 @@ void func_800B7264(s32 arg0) {
     s16 c;
     s16 s;
     s32 a;
-    s32 b;
+    s16 t;
     s32 col;
     s32 sz;
-    s16 e;
 
     if (D_800ED6A0.unk6C[arg0] > 0) {
         D_800C9328[arg0] = 0;
@@ -150,36 +138,32 @@ void func_800B7264(s32 arg0) {
         r1 = r2 + 900;
         r2 = r2 + 700;
     }
-    v = 0x3F5F0000;
-    if (n >= 12) {
-        v = 0x3F9F0000;
-        if (n >= 18) {
-            v = 0x3FDF0000;
-        }
+    if (n < 12) {
+        *(u32 *)&p.u0 = 0x3F5F8082;
+    } else if (n < 18) {
+        *(u32 *)&p.u0 = 0x3F9F8082;
+    } else {
+        *(u32 *)&p.u0 = 0x3FDF8082;
     }
-    *(u32 *)&p.u0 = v | 0x8082;
-    rr = r1 + r2;
     for (k = 0; k < 2; k++) {
+        i = 0;
         if (k == 0) {
             step = 0x100;
             start = -0x200;
-            sv[3].vx = 0;
-            sv[2].vx = 0;
-            sv[1].vx = 0;
-            sv[0].vx = 0;
-            for (i = 0; i < 4; i++) {
-                ang = step * 2 * i + start;
+            sv[0].vx = sv[1].vx = sv[2].vx = sv[3].vx = 0;
+            for (; i < 4; i++) {
+                ang = (step << 1) * i + start;
                 c = func_800341A0(ang);
                 s = func_800340D0(ang);
-                sv[0].vz = rr * c / 4096;
-                sv[0].vy = rr * s / 4096;
+                sv[0].vz = (r1 + r2) * c / 4096;
+                sv[0].vy = (r1 + r2) * s / 4096;
                 sv[1].vz = r1 * c / 4096;
                 sv[1].vy = r1 * s / 4096;
                 ang = step * (i * 2 + 1) + start;
                 c = func_800341A0(ang);
                 s = func_800340D0(ang);
-                sv[2].vz = rr * c / 4096;
-                sv[2].vy = rr * s / 4096;
+                sv[2].vz = (r1 + r2) * c / 4096;
+                sv[2].vy = (r1 + r2) * s / 4096;
                 sv[3].vz = r1 * c / 4096;
                 sv[3].vy = r1 * s / 4096;
                 gte_ldv3c(sv);
@@ -194,23 +178,20 @@ void func_800B7264(s32 arg0) {
         } else {
             step = 0x100;
             start = 0x480;
-            sv[3].vy = 0;
-            sv[2].vy = 0;
-            sv[1].vy = 0;
-            sv[0].vy = 0;
-            for (i = 0; i < 4; i++) {
-                ang = step * 2 * i + start;
+            sv[0].vy = sv[1].vy = sv[2].vy = sv[3].vy = 0;
+            for (; i < 4; i++) {
+                ang = (step << 1) * i + start;
                 c = func_800341A0(ang);
                 s = func_800340D0(ang);
-                sv[0].vz = rr * c / 4096;
-                sv[0].vx = rr * s / 4096;
+                sv[0].vz = (r1 + r2) * c / 4096;
+                sv[0].vx = (r1 + r2) * s / 4096;
                 sv[1].vz = r1 * c / 4096;
                 sv[1].vx = r1 * s / 4096;
                 ang = step * (i * 2 + 1) + start;
                 c = func_800341A0(ang);
                 s = func_800340D0(ang);
-                sv[2].vz = rr * c / 4096;
-                sv[2].vx = rr * s / 4096;
+                sv[2].vz = (r1 + r2) * c / 4096;
+                sv[2].vx = (r1 + r2) * s / 4096;
                 sv[3].vz = r1 * c / 4096;
                 sv[3].vx = r1 * s / 4096;
                 gte_ldv3c(sv);
@@ -223,7 +204,6 @@ void func_800B7264(s32 arg0) {
                 gte_stsxy(&sxy[i * 4 + 3]);
             }
         }
-        e = 7;
         for (i = 0; i < 7; i++) {
             p.x0 = sxy[i * 2].vx;
             p.y0 = sxy[i * 2].vy;
@@ -235,18 +215,17 @@ void func_800B7264(s32 arg0) {
             p.y3 = sxy[i * 2 + 3].vy;
             a = i;
             if (i >= 4) {
-                a = e - i;
+                a = 7 - i;
             }
-            b = i + 1;
-            col = (s16)(br * a / 3);
-            col = 0x3E000000 | (col << 16) | (col << 8) | col;
-            *(u32 *)&p.r0 = col;
-            *(u32 *)&p.r2 = col;
-            if (b >= 4) {
-                b = e - b;
+            t = br * a / 3;
+            col = 0x3E000000 | (t << 16) | (t << 8) | t;
+            *(u32 *)&p.r2 = *(u32 *)&p.r0 = col;
+            a = i + 1;
+            if (a >= 4) {
+                a = 7 - a;
             }
-            col = (s16)(br * b / 3);
-            col = 0x3E000000 | (col << 16) | (col << 8) | col;
+            t = br * a / 3;
+            col = 0x3E000000 | (t << 16) | (t << 8) | t;
             *(u32 *)&p.r1 = col;
             *(u32 *)&p.r3 = col;
             sz = z[i >> 1] >> 6;

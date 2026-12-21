@@ -1,4 +1,3 @@
-/* 12 differences (vs-b r5 cmp.py), all in case 1 sched: retail loads gCamView[0] before the sum addu and puts sw/sra after lw 8(a1); ours does sw unk60 and sra right after the addu. Case 0 fixed (sum in function-wide t shared with case 4); case 1 uses a block-local u: u = unk60; u += unk5C; unk60 = u; A790[0] += 0x1C; u >>= 6; t1 = u. Statement perm of those 5 lines: no valid order below 12. */
 #include "common.h"
 
 /* A PsyQ GsSPRITE (libgs.h layout). */
@@ -103,20 +102,12 @@ void func_800B9F70(void) {
         }
         break;
     }
-    case 1: {
-        s32 t1;
-
-        {
-            s32 u = D_8008D610.unk60;
-            u += D_8008D610.unk5C;
-            D_8008D610.unk60 = u;
-            gCamView[0] += 0x1C;
-            u >>= 6;
-            t1 = u;
-        }
-        gCamView[1] = t1;
-        gCamView[4] = t1;
+    case 1:
+        D_8008D610.unk60 += D_8008D610.unk5C;
+        gCamView[0] += 0x1C;
+        gCamView[1] = D_8008D610.unk60 >> 6;
         gCamView[2] -= 0x3D;
+        gCamView[4] = D_8008D610.unk60 >> 6;
         gCamView[5] -= 0x2F;
         if (++D_8008D610.unk50 >= 0x40) {
             gCamView[0] = 0x715;
@@ -125,12 +116,9 @@ void func_800B9F70(void) {
             gCamView[5] = 0;
             D_8008D610.unk54 = 2;
             D_8008D610.unk50 = 0;
-            t1 = -(D_800EDBB8[0].unk10 + D_800EDBB8[1].unk10) >> 1;
-            gCamView[1] = t1;
-            gCamView[4] = t1;
+            gCamView[4] = gCamView[1] = -(D_800EDBB8[0].unk10 + D_800EDBB8[1].unk10) >> 1;
         }
         break;
-    }
     case 2:
         D_800EF0E8 = 0;
         s = D_8008D610.unk50 >= 0x1E;

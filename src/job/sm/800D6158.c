@@ -1,4 +1,3 @@
-// 25 aligned (331 raw, 6-insn length gap) differences, first: retail sets j (s2) = 0 at entry and copies it to side (s4) and i (s1); ours drops the j init. Then w layout, col[i] addressing, store order.
 #include "sm.h"
 
 /* A PsyQ POLY_FT4 (libgpu.h layout). */
@@ -31,11 +30,11 @@ typedef struct {
 } POLY_FT4;
 
 
-/* Functions in the US exe that are not named yet. */
-s32 func_800149F4(s32 arg0);
+/* Functions in the US exe. */
+s32 Rng_Range(s32 arg0);
 void func_8001AD7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_8001B490(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_8001B834(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Text_DrawGlyph(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void func_80035440(void *arg0, void *arg1, s32 arg2);
 u16 func_80049940(s32 arg0, s32 arg1);
@@ -49,12 +48,15 @@ extern s16 D_8010DA68;
 extern s16 D_8010DA8C;
 extern Unk24 D_80092170[];
 extern s16 D_800972FC;
-extern u8 D_8008A7B0[][20];
+typedef struct {
+    u8 b[20];
+} Ot;
+extern Ot D_8008A7B0[];
 
 /* US 0x800D6158 */
 s32 func_800D6158(void) {
     POLY_FT4 p;
-    u8 col[4][3] = {{0x40, 0, 0}, {0, 0x40, 0}, {0, 0, 0x40}, {0x40, 0x40, 0x30}};
+    u8 col[12] = {0x40, 0, 0, 0, 0x40, 0, 0, 0, 0x40, 0x40, 0x30, 0};
     s16 j = 0;
     s16 side = 0;
     s16 i;
@@ -62,7 +64,7 @@ s32 func_800D6158(void) {
     s16 y;
     s16 w;
     s32 r;
-    s32 t;
+    s16 t;
 
     if (D_80100BE5 == 0) {
         D_80100BE5 = 1;
@@ -70,7 +72,7 @@ s32 func_800D6158(void) {
         func_80049A20(&p);
         func_800499C0(&p, 0);
         for (i = 0; i < 120; i++) {
-            r = func_800149F4(0x29);
+            r = Rng_Range(0x29);
             D_8010D978[i] = r + 0x45;
             if (D_8010D978[i] >= 100) {
                 D_8010D978[i] = r + 2;
@@ -80,7 +82,7 @@ s32 func_800D6158(void) {
         }
         D_8010DA78[0] = 0;
         for (i = 1; i < 10; i++) {
-            D_8010DA78[i] = D_8010DA78[i - 1] + func_800149F4(6) + 10;
+            D_8010DA78[i] = D_8010DA78[i - 1] + Rng_Range(6) + 10;
         }
         D_8010DA68 = 0;
         D_8010DA8C = 0;
@@ -90,12 +92,17 @@ s32 func_800D6158(void) {
         D_80092170[6].unk15 -= 8;
         D_80092170[6].unk16 -= 8;
     }
+    /* REFACTOR(weight): this test leaves no code. It keeps the first `j = 0`
+     * alive, as in retail. */
+    if (j != 0) {
+        j = 0;
+    }
     D_8010DA8C++;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 24; j++) {
-            p.r0 = col[i][0];
-            p.g0 = col[i][1];
-            p.b0 = col[i][2];
+            p.r0 = col[i * 3];
+            p.g0 = col[i * 3 + 1];
+            p.b0 = col[i * 3 + 2];
             p.u1 = 0x10;
             p.v2 = 0x10;
             p.u3 = 0x10;
@@ -107,7 +114,7 @@ s32 func_800D6158(void) {
             p.tpage = 0x1A;
             p.clut = func_80049940(0, 0x1F4);
             x = i * 16 + (s16)(j * 24 + 0x60) + (s16)(D_8010DA8C - 0xA0);
-            y = D_8010DA8C + (s16)(j * 24 + 0x10 - i * 16) - 0xF8;
+            y = D_8010DA8C + ((s16)(j * 24 + 0x10) - i * 16) - 0xF8;
             for (;;) {
                 if (x < -0x20) {
                     t = x + 0xA0;
@@ -134,24 +141,28 @@ s32 func_800D6158(void) {
                     w = (-0x20 - x) / 8;
                 }
             }
-            p.y0 = p.y1 = y;
-            p.x1 = p.x3 = x + 0x10 + w;
-            p.x0 = p.x2 = x;
-            p.y2 = p.y3 = y + 0x10 + w;
-            func_80035440(&p, D_8008A7B0[D_800972FC], side);
+            p.x0 = x;
+            p.y0 = y;
+            p.x1 = w + (s16)(x + 0x10);
+            p.y1 = y;
+            p.x2 = x;
+            p.y2 = w + (s16)(y + 0x10);
+            p.x3 = w + (s16)(x + 0x10);
+            p.y3 = w + (s16)(y + 0x10);
+            func_80035440(&p, &D_8008A7B0[D_800972FC], side);
         }
     }
-    func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < D_8010DA68; i++) {
         for (j = 0; j < 6; j++) {
             if (i >= D_8010DA78[j] && i < D_8010DA78[j + 1]) {
-                func_8001B490(D_8010D978[i], (i - D_8010DA78[j]) * 10 + 0x50, j * 32 + 0x20, 2);
+                Text_DrawGlyph(D_8010D978[i], (i - D_8010DA78[j]) * 10 + 0x50, j * 32 + 0x20, 2);
             }
         }
     }
-    if (j >= 120) {
-        return 1;
+    if (j < 120) {
+        D_8010DA68++;
+        return 0;
     }
-    D_8010DA68++;
-    return 0;
+    return 1;
 }

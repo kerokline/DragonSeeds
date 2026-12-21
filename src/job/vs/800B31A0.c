@@ -1,4 +1,3 @@
-// 377 differences (aligned; loose 219). US func_800B31A0. First: frame 0xB8 not 0xC0, because loop.c does not hoist arg0*2 (timer index) in the two main loops (retail spill slots 0x88 and 0x90); then e2/d-ext swap s1/s2 in loop 1 and the fade value a is in a1, not v0.
 #include "common.h"
 #include "gte.h"
 
@@ -28,15 +27,19 @@ typedef struct GsCOORDINATE2 {
 /* The 10-word primitive of func_800B06F4: tag, code, then 4 vertices of xy and uv. */
 typedef struct {
     u32 tag;
-    u32 code;
+    u8 r0, g0, b0, code;
     s16 x0, y0;
-    s16 uv0, w0;
+    u8 u0, v0;
+    s16 w0;
     s16 x1, y1;
-    s16 uv1, w1;
+    u8 u1, v1;
+    s16 w1;
     s16 x2, y2;
-    s16 uv2, w2;
+    u8 u2, v2;
+    s16 w2;
     s16 x3, y3;
-    s16 uv3, w3;
+    u8 u3, v3;
+    s16 w3;
 } Poly10;
 
 typedef struct {
@@ -57,6 +60,14 @@ typedef struct {
     s32 unk10;
 } Struct_8005AC80;
 
+typedef struct {
+    unsigned addr : 24;
+    unsigned len : 8;
+} P_TAG;
+
+#define setaddr(_p0, _p1) (((P_TAG *)(_p0))->addr = (u32)(_p1))
+#define getaddr(_p) (((P_TAG *)(_p))->addr)
+
 /* 18 bytes. */
 typedef struct {
     u8 unk0;
@@ -66,9 +77,9 @@ typedef struct {
     s16 unk4;
     s16 unk6;
     u16 unk8;
-    u16 unkA;
+    s16 unkA;
     s16 unkC;
-    u16 unkE;
+    s16 unkE;
     s16 unk10;
 } Struct_800C705C;
 
@@ -150,44 +161,35 @@ void func_800B31A0(s32 arg0) {
     s32 z;
     s32 sz0;
     s32 sz1;
-    u16 len;
+    s16 len;
     s16 idx;
     s16 base;
     SVECTOR *q;
-    SVECTOR *q3;
     Struct_800EEE50 *obj;
     s16 i;
     s16 j;
     s16 k;
-    u16 kk;
     s16 w;
     s16 d;
-    s16 a;
+    s16 fade;
     s32 t;
     s32 col;
     s32 ang;
-    s32 w8;
-    s32 sc;
     s16 sc2;
     s16 sc3;
-    Struct_800C705C *e;
-    Struct_800C705C *e2;
-    Struct_800C6E5C *f;
-    Struct_800C4790 *uv;
     Poly10 *p;
-    Struct_8005AC80 *ot;
-    s32 *sp;
     s32 *scr;
-    s32 tz;
-    s32 u3;
-    s32 n19;
-    s32 n10;
-    s32 n9;
+    s16 fout;
+    s16 fin;
+    s16 total;
+    s16 peak;
+    s16 tail;
+    s16 n;
 
-    q = (SVECTOR *)0x1F800020;
-    scr = (s32 *)0x1F800000;
     idx = D_800972FC + arg0 * 2;
     obj = &D_800EEE50[arg0];
+    q = (SVECTOR *)0x1F800020;
+    scr = (s32 *)0x1F800000;
     if (D_800ECF78[arg0] == 0) {
         for (i = 0; i < 8; i++) {
             D_800C92E0[arg0][i] = -1;
@@ -197,10 +199,10 @@ void func_800B31A0(s32 arg0) {
         }
     }
     for (j = 0; j < 8; j++) {
-        s16 *pk = &D_800C92E0[arg0][j];
-        if (*pk != -1) {
-            if (D_800C705C[*pk].unk1 < (s16)(D_800ECF78[arg0] - D_800C705C[*pk].unk0)) {
-                *pk = -1;
+        if (D_800C92E0[arg0][j] != -1) {
+            if ((s16)(D_800ECF78[arg0] - D_800C705C[D_800C92E0[arg0][j]].unk0) >
+                D_800C705C[D_800C92E0[arg0][j]].unk1) {
+                D_800C92E0[arg0][j] = -1;
             }
         }
     }
@@ -219,44 +221,40 @@ void func_800B31A0(s32 arg0) {
         }
     }
     for (j = 0; j < 8; j++) {
-        k = D_800C92E0[arg0][j];
-        if (k == -1) {
+        if (D_800C92E0[arg0][j] == -1) {
             continue;
         }
-        kk = D_800C92E0[arg0][j];
-        e = &D_800C705C[k];
+        k = D_800C92E0[arg0][j];
         base = j * 8;
-        t = (u16)D_800ECF78[arg0] - e->unk0;
-        u3 = e->unk3;
-        len = e->unk1;
-        w = e->unk4;
-        if ((s16)t < e->unk2) {
-            a = ((s16)t << 7) / e->unk2;
-        } else if (u3 < (s16)t) {
-            a = ((len - (s16)t) << 7) / (len - u3);
+        d = D_800ECF78[arg0] - D_800C705C[k].unk0;
+        fout = D_800C705C[k].unk3;
+        len = D_800C705C[k].unk1;
+        fin = D_800C705C[k].unk2;
+        w = D_800C705C[k].unk4;
+        if (d < fin) {
+            fade = (d << 7) / fin;
+        } else if (fout < d) {
+            fade = ((len - d) << 7) / (len - fout);
         } else {
-            a = 0x80;
+            fade = 0x80;
         }
-        e2 = &D_800C705C[(s16)kk];
-        col = 0x2E000000 | (a << 16) | (a << 8) | a;
-        D_800ED028.vz = 0;
-        D_800ED028.vx = 0;
-        D_800ED028.vy = (e2->unkE + t * e2->unkA) & 0xFFF;
+        col = 0x2E000000 | (fade << 16) | (fade << 8) | fade;
+        D_800ED028.vy = (D_800C705C[k].unkE + d * D_800C705C[k].unkA) & 0xFFF;
+        D_800ED028.vx = D_800ED028.vz = 0;
         func_80034DD0(&D_800ED028, &m);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
         obj->coord2->coord.t[0] = D_8008D6A0[arg0].x;
         obj->coord2->coord.t[1] = D_8008D6A0[arg0].y;
         obj->coord2->coord.t[2] = D_8008D6A0[arg0].z;
-        d = t;
-        ang = d * e2->unkC + e2->unk10;
+        ang = d * D_800C705C[k].unkC + D_800C705C[k].unk10;
         vec.vx = (w / 8 * func_800341A0(ang)) / 4096;
-        vec.vy = e2->unk6 + (e2->unk4 * (d * 50)) / 4096;
+        t = d * 50;
+        vec.vy = D_800C705C[k].unk6 + (D_800C705C[k].unk4 * t) / 4096;
         vec.vz = (w / 8 * func_800340D0(ang)) / 4096;
         func_80034430(&obj->coord2->coord, &vec);
-        sc = e2->unk4 + (e2->unk4 * d) / len;
-        D_8008C880.vy = D_8008C880.vx = D_8008C880.vz = sc;
-        i = 0;
+        D_8008C880.vy = D_8008C880.vx = D_8008C880.vz =
+            D_800C705C[k].unk4 + (D_800C705C[k].unk4 * d) / len;
         func_80034460(&obj->coord2->coord, &D_8008C880);
         func_800385E0(obj->coord2, &lw);
         func_800388A0(obj->coord2, &lw);
@@ -269,11 +267,9 @@ void func_800B31A0(s32 arg0) {
             gte_rtps();
             gte_stsxy(&D_800C9400[idx][i + base].x0);
             gte_stsz(&z);
-            sp = &scr[i];
-            tz = z;
-            *sp += tz;
+            scr[i] += z;
             if (i != 0) {
-                sp[-1] += tz;
+                scr[i - 1] += z;
                 D_800C9400[idx][i + base - 1].x1 = D_800C9400[idx][i + base].x0;
                 D_800C9400[idx][i + base - 1].y1 = D_800C9400[idx][i + base].y0;
             }
@@ -281,14 +277,13 @@ void func_800B31A0(s32 arg0) {
             gte_rtps();
             gte_stsxy(&D_800C9400[idx][i + base].x2);
             gte_stsz(&z);
-            tz = z;
-            *sp += tz;
+            scr[i] += z;
             if (i != 0) {
-                sp[-1] += tz;
+                scr[i - 1] += z;
                 D_800C9400[idx][i + base - 1].x3 = D_800C9400[idx][i + base].x2;
                 D_800C9400[idx][i + base - 1].y3 = D_800C9400[idx][i + base].y2;
             }
-            D_800C9400[idx][i + base].code = col;
+            *(u32 *)&D_800C9400[idx][i + base].r0 = col;
         }
         gte_ldv0(&D_800C93D8);
         gte_rtps();
@@ -300,23 +295,20 @@ void func_800B31A0(s32 arg0) {
         gte_stsxy(&D_800C9400[idx][base + 6].x3);
         gte_stsz(&z);
         scr[6] += z;
-        D_800C9400[idx][base + 6].code = col;
-        ot = &D_8005AC80[D_800972FC];
+        *(u32 *)&D_800C9400[idx][base + 6].r0 = col;
         for (i = 0; i < 7; i++) {
             z = scr[i] >> 8;
             if ((u32)z < 0x400) {
-                D_800C9400[idx][i + base].tag =
-                    (D_800C9400[idx][i + base].tag & 0xFF000000) | (ot->unk4[z] & 0xFFFFFF);
-                ot->unk4[z] =
-                    (ot->unk4[z] & 0xFF000000) | ((u32)&D_800C9400[idx][i + base] & 0xFFFFFF);
+                setaddr(&D_800C9400[idx][i + base], getaddr(&D_8005AC80[D_800972FC].unk4[z]));
+                setaddr(&D_8005AC80[D_800972FC].unk4[z], &D_800C9400[idx][i + base]);
             }
         }
     }
     for (j = 0; j < 8; j++) {
-        s16 *pk = &D_800C9300[arg0][j];
-        if (*pk != -1) {
-            if (!((s16)(D_800ECF78[arg0] - D_800C6E5C[*pk].unk0) < D_800C6E5C[*pk].unk1)) {
-                *pk = -1;
+        if (D_800C9300[arg0][j] != -1) {
+            if ((s16)(D_800ECF78[arg0] - D_800C6E5C[D_800C9300[arg0][j]].unk0) >=
+                D_800C6E5C[D_800C9300[arg0][j]].unk1) {
+                D_800C9300[arg0][j] = -1;
             }
         }
     }
@@ -334,18 +326,16 @@ void func_800B31A0(s32 arg0) {
             }
         }
     }
-    q3 = q + 3;
     for (j = 0; j < 8; j++) {
         k = D_800C9300[arg0][j];
         if (k == -1) {
             continue;
         }
-        f = &D_800C6E5C[k];
+        i = D_800ECF78[arg0] - D_800C6E5C[k].unk0;
+        sc3 = ((D_800C6E5C[k].unk1 - i) << 7) / D_800C6E5C[k].unk1;
         D_800ED028.vx = 0;
+        D_800ED028.vy = D_800C6E5C[k].unkE;
         D_800ED028.vz = 0;
-        i = (u16)D_800ECF78[arg0] - f->unk0;
-        sc = ((f->unk1 - i) << 7) / f->unk1;
-        D_800ED028.vy = f->unkE;
         func_80034DD0(&D_800ED028, &m);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
@@ -355,54 +345,51 @@ void func_800B31A0(s32 arg0) {
         func_800385E0(obj->coord2, &lw);
         func_800388A0(obj->coord2, &lw);
         func_8003682C(&lw);
-        q[0].vx = q[2].vx = f->unk4 / 2;
-        q[1].vx = q[3].vx = -f->unk4 / 2;
-        q[0].vy = q[1].vy = f->unk8 + f->unk6;
-        q[2].vy = q3->vy = f->unk8;
-        q[0].vz = q[1].vz = f->unkA;
-        q[2].vz = q3->vz = f->unkC;
+        q[0].vx = q[2].vx = D_800C6E5C[k].unk4 / 2;
+        q[1].vx = q[3].vx = -D_800C6E5C[k].unk4 / 2;
+        q[0].vy = q[1].vy = D_800C6E5C[k].unk8 + D_800C6E5C[k].unk6;
+        q[2].vy = q[3].vy = D_800C6E5C[k].unk8;
+        q[0].vz = q[1].vz = D_800C6E5C[k].unkA;
+        q[2].vz = q[3].vz = D_800C6E5C[k].unkC;
         gte_ldv3c(q);
         gte_rtpt();
         gte_stsxy3_p10(&D_800C93F0[idx][j]);
         gte_avsz3();
         gte_stsz(&sz0);
-        gte_ldv0(q3);
+        gte_ldv0(&q[3]);
         gte_rtps();
         gte_stsxy(&D_800C93F0[idx][j].x3);
         gte_stsz(&sz1);
-        i = (i + f->unk3) % 5;
-        uv = &D_800C4790[i];
+        i = (i + D_800C6E5C[k].unk3) % 5;
         p = &D_800C93F0[idx][j];
-        p->uv0 = uv->f3;
-        p->uv1 = uv->f1;
-        p->uv2 = uv->f2;
-        p->uv3 = uv->f0;
-        sc3 = sc;
-        p->code = 0x2E000000 | (sc3 << 16) | (sc3 << 8) | sc3;
+        *(u16 *)&p->u0 = D_800C4790[i].f3;
+        *(u16 *)&p->u1 = D_800C4790[i].f1;
+        *(u16 *)&p->u2 = D_800C4790[i].f2;
+        *(u16 *)&p->u3 = D_800C4790[i].f0;
+        *(u32 *)&p->r0 = 0x2E000000 | (sc3 << 16) | (sc3 << 8) | sc3;
         z = (sz0 * 3 + sz1) / 256;
         if ((u32)z < 0x400) {
-            p->tag = (p->tag & 0xFF000000) | (D_8005AC80[D_800972FC].unk4[z] & 0xFFFFFF);
-            D_8005AC80[D_800972FC].unk4[z] =
-                (D_8005AC80[D_800972FC].unk4[z] & 0xFF000000) | ((u32)p & 0xFFFFFF);
+            setaddr(p, getaddr(&D_8005AC80[D_800972FC].unk4[z]));
+            setaddr(&D_8005AC80[D_800972FC].unk4[z], p);
         }
     }
-    n19 = 0x13;
     for (i = 0; i < 2; i++) {
+        n = total = 0x13;
         d = D_800ECF78[arg0] - D_800C70F0[i];
-        if (d >= 0) {
-          if (d < 0x13) {
-            if (d < (n10 = 10)) {
-                sc2 = (d << 12) / n10;
+        if (d >= 0 && d < n) {
+            peak = 10;
+            if (d < peak) {
+                sc2 = (d << 12) / peak;
             } else {
-                n9 = 9;
-                sc2 = ((0x13 - d) << 12) / n9;
+                tail = 9;
+                sc2 = ((n - d) << 12) / tail;
             }
-            a = ((n19 - d) * 100) / n19;
-            col = 0x2E000000 | (a << 16) | (a << 8) | a;
+            fade = ((total - d) * 100) / total;
+            col = 0x2E000000 | (fade << 16) | (fade << 8) | fade;
             D_800ED028.vx = 0;
-            D_800ED028.vy = d << 5;
+            D_800ED028.vy = d * 32;
             D_800ED028.vz = 0;
-            sc3 = (d << 12) / n19;
+            sc3 = (d << 12) / total;
             func_80034DD0(&D_800ED028, &m);
             obj->coord2->coord = m;
             obj->coord2->flg = 0;
@@ -417,7 +404,6 @@ void func_800B31A0(s32 arg0) {
             func_800388A0(obj->coord2, &lw);
             func_8003682C(&lw);
             func_800B06F4(&D_800C9410, D_800C93E0[idx][i], col);
-        }
         }
     }
     D_800C70EC[arg0] = D_800ECF78[arg0];

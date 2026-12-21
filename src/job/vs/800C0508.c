@@ -1,4 +1,3 @@
-/* 140 differences (script), first: loop register allocation (0x140 offset giv in t0, retail a3; all t-regs shift by one). Needs jtbl split [0xD50, .rodata, 800C0508]. Weight block on hi = 0x80000000 (case 13/14) gives the s7 frame. Tail, cases 7/17, 10, 13 regions mostly match. */
 #include "common.h"
 
 /* PsyQ libgte/libgs layouts. */
@@ -44,10 +43,13 @@ typedef struct {
 } Rec12;
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-} Rec6;
+    s16 vx, vy, vz, pad;
+} SVECTOR;
+
+typedef struct {
+    SVECTOR rot;
+    SVECTOR pos;
+} Struct_800EDBE0;
 
 s32 func_800340D0(s32 arg0);
 s32 func_800341A0(s32 arg0);
@@ -57,11 +59,11 @@ void func_800C4580(void);
 
 extern GsCOORDINATE2 D_80091DF8[];
 extern Struct_800EDBB8 D_800EDBB8[];
-extern u8 *D_800C7960[];
+extern s32 D_800C7960[];
 extern s32 D_800EF0E8;
 extern GsRVIEW2 gCamView;
 extern s32 D_8008D610[];
-extern s16 D_800EDBE0[];
+extern Struct_800EDBE0 D_800EDBE0;
 extern s32 D_800EDB88;
 extern s32 D_800C9120[];
 extern s32 D_800C9134[];
@@ -77,26 +79,31 @@ void func_800C0508(void) {
     MATRIX m;
     MATRIX m2;
     s32 i;
-    s32 v;
+    s32 anim;
     s32 d;
     s32 a;
     s32 b;
-    s32 k;
-    s32 x;
-    s32 c;
-    s32 hi;
-    u8 *p;
     Rec12 *q;
 
     for (i = 0; i < 2; i++) {
         D_80091DF8[i + 4].coord.t[2] = 0;
-        v = D_800EDBB8[i].unk0;
-        if ((u32)(v - 1) < 2 || v == 7 || v == 10 || v == 8) {
+        if ((u32)(D_800EDBB8[i].unk0 - 1) < 2 || D_800EDBB8[i].unk0 == 7 || D_800EDBB8[i].unk0 == 10 || D_800EDBB8[i].unk0 == 8) {
+            s32 p;
+            s32 x;
+
             p = D_800C7960[i];
-            v = D_800EDBB8[i].unk0;
-            q = (Rec12 *)(p + *(s32 *)(p + *(s32 *)(p + 0x90) + v * 4));
+            anim = D_800EDBB8[i].unk0;
+            /* REFACTOR(weight): the loop notes of this block keep the copy of
+               p to q after the load in sched1. */
+            do {
+                x = *(s32 *)(p + 0x90);
+            } while (0);
+            q = (Rec12 *)p;
+            p = x + D_800C7960[i];
+            p += anim * 4;
+            q = (Rec12 *)(*(s32 *)p + D_800C7960[i]);
             d = q[0].unkA - q[D_800EDBB8[i].unk4].unkA;
-            if (v == 7 || v == 10) {
+            if (D_800EDBB8[i].unk0 == 7 || D_800EDBB8[i].unk0 == 10) {
                 if (d < 0) {
                     d = 0;
                 }
@@ -126,7 +133,7 @@ void func_800C0508(void) {
     tail:
         a = b - a;
         b = D_800EDB88 - (0xAF0 - a);
-        D_8008D610[6] = b + (func_800340D0(D_800EDBE0[1] & 0x7FF) >> 1);
+        D_8008D610[6] = b + (func_800340D0(D_800EDBE0.rot.vy & 0x7FF) >> 1);
         func_800385E0(&D_80091DF8[4], &m);
         D_80091DF8[4].flg = 0;
         func_800385E0(&D_80091DF8[5], &m2);
@@ -134,27 +141,25 @@ void func_800C0508(void) {
         a = D_80091DF8[0].coord.t[0] + D_80091DF8[4].coord.t[0];
         b = D_80091DF8[1].coord.t[0] - D_80091DF8[5].coord.t[0];
         gCamView.vrx = (a + b) >> 1;
-        D_800EDBE0[6] = D_8008D610[6];
+        D_800EDBE0.pos.vz = D_8008D610[6];
         func_800C0D84();
         break;
     case 1:
     case 2:
     case 3:
     case 4:
-        k = (D_800EF0E8 & 1) ^ 1;
-        gCamView.vrx = D_80091DF8[k].coord.t[0];
-        gCamView.vry = -D_800EDBB8[k].unk10 - D_800C9148[D_800EF0E8 & 0xF];
-        gCamView.vrz = D_80091DF8[k].coord.t[2];
-        D_800EDBE0[0] = D_800C9120[D_800EF0E8 & 0xF];
-        D_800EDBE0[6] = 0xDAC;
-        D_800EDBE0[1] = D_800C9134[D_800EF0E8 & 0xF];
+        gCamView.vrx = D_80091DF8[(D_800EF0E8 & 1) ^ 1].coord.t[0];
+        gCamView.vry = -D_800EDBB8[(D_800EF0E8 & 1) ^ 1].unk10 - D_800C9148[D_800EF0E8 & 0xF];
+        gCamView.vrz = D_80091DF8[(D_800EF0E8 & 1) ^ 1].coord.t[2];
+        D_800EDBE0.rot.vx = D_800C9120[D_800EF0E8 & 0xF];
+        D_800EDBE0.rot.vy = D_800C9134[D_800EF0E8 & 0xF];
+        D_800EDBE0.pos.vz = 0xDAC;
         func_800C0D84();
         break;
     case 22:
     case 23:
-        k = D_800EF0E8 & 1;
-        if (D_800EDBB8[k].unk4 == 2) {
-            gCamView.vry = -D_800EDBB8[k].unk10;
+        if (D_800EDBB8[D_800EF0E8 & 1].unk4 == 2) {
+            gCamView.vry = -D_800EDBB8[D_800EF0E8 & 1].unk10;
         }
         if ((u32)(D_800EDBB8[D_800EF0E8 & 1].unk4 - 0x23) < 0x1A) {
             gCamView.vry += 0x16;
@@ -162,9 +167,9 @@ void func_800C0508(void) {
         goto case20;
     case 18:
     case 19:
-        k = D_800EF0E8 & 1;
-        p = D_800C7960[k];
-        gCamView.vry = -*(s16 *)((u8 *)&((s16 *)p)[D_800EDBB8[k].unk4 * 3 + 1] + *(s32 *)(p + 0x80));
+        q = (Rec12 *)((s32)((s16 *)D_800C7960[D_800EF0E8 & 1] + (D_800EDBB8[D_800EF0E8 & 1].unk4 * 3 + 1)) +
+                      *(s32 *)(D_800C7960[D_800EF0E8 & 1] + 0x80));
+        gCamView.vry = -*(s16 *)q;
     case 20:
     case 21:
     case20:
@@ -175,13 +180,12 @@ void func_800C0508(void) {
         }
     case 8:
     case 9:
-        k = D_800EF0E8 & 1;
-        gCamView.vrx = D_80091DF8[k].coord.t[0];
+        gCamView.vrx = D_80091DF8[D_800EF0E8 & 1].coord.t[0];
         if (D_800EF0E8 >= 0) {
             D_8008D610[6] = 0xDAC;
-            D_800EDBE0[6] = D_8008D610[6];
-            gCamView.vry = -D_8008C8A0[k].unk2;
-            if (k) {
+            D_800EDBE0.pos.vz = D_8008D610[6];
+            gCamView.vry = -D_8008C8A0[D_800EF0E8 & 1].unk2;
+            if (D_800EF0E8 & 1) {
                 gCamView.vrz = D_80091DF8[1].coord.t[2] - D_80091DF8[5].coord.t[2];
             } else {
                 gCamView.vrz = D_80091DF8[0].coord.t[2] + D_80091DF8[4].coord.t[2];
@@ -194,12 +198,11 @@ void func_800C0508(void) {
         D_8008D610[22] = (D_8008D610[22] + 8) & 0xFFF;
         a = func_800340D0(D_8008D610[22]);
         b = func_800341A0(D_8008D610[22]);
-        c = -2000;
         gCamView.vpx = 0;
-        gCamView.vrx = a * 3000 >> 12;
-        gCamView.vpy = c;
+        gCamView.vpy = -2000;
         gCamView.vpz = 0;
-        gCamView.vry = c;
+        gCamView.vrx = a * 3000 >> 12;
+        gCamView.vry = -2000;
         gCamView.vrz = b * 3000 >> 12;
     case 11:
         func_800C4580();
@@ -208,42 +211,34 @@ void func_800C0508(void) {
         break;
     case 13:
     case 14:
-        do {
-            hi = 0x80000000;
-        } while (0);
-        if (D_800EF0E8 >= 0) {
-            x = D_800EF0E8;
-            a = D_80091DF8[x - 9].coord.t[0];
-            d = D_80091DF8[x - 9].coord.t[2];
-            D_80091DF8[x - 9].coord.t[0] = a + D_800C9164[x - 12];
-            c = d;
-            c -= 3000;
-            D_80091DF8[x - 9].coord.t[2] = c;
-            func_800385E0(&D_80091DF8[x] - 9, &m);
-            x = D_800EF0E8;
+        if (!(D_800EF0E8 & 0x80000000)) {
+            a = D_80091DF8[D_800EF0E8 - 9].coord.t[0];
+            d = D_80091DF8[D_800EF0E8 - 9].coord.t[2];
+            D_80091DF8[D_800EF0E8 - 9].coord.t[0] += D_800C9164[D_800EF0E8 - 12];
+            D_80091DF8[D_800EF0E8 - 9].coord.t[2] -= 3000;
+            func_800385E0(&D_80091DF8[D_800EF0E8] - 9, &m);
             gCamView.vpx = m.t[0];
+            gCamView.vpy = -0x2E4 - D_800EDBB8[(D_800EF0E8 & 1) ^ 1].unk10;
             gCamView.vpz = m.t[2];
-            gCamView.vpy = -0x2E4 - D_800EDBB8[(x & 1) ^ 1].unk10;
-            D_80091DF8[x - 9].coord.t[2] = d;
-            D_80091DF8[x - 9].coord.t[0] = a;
-            D_80091DF8[x - 9].flg = 0;
-            a = D_80091DF8[D_800C915C[x - 13]].coord.t[0];
-            D_80091DF8[D_800C915C[x - 13]].coord.t[0] = a + D_800C9164[x - 10];
-            func_800385E0(&D_80091DF8[D_800C915C[x - 13]], &m2);
-            x = D_800EF0E8;
+            D_80091DF8[D_800EF0E8 - 9].coord.t[2] = d;
+            D_80091DF8[D_800EF0E8 - 9].coord.t[0] = a;
+            D_80091DF8[D_800EF0E8 - 9].flg = 0;
+            a = D_80091DF8[D_800C915C[D_800EF0E8 - 13]].coord.t[0];
+            D_80091DF8[D_800C915C[D_800EF0E8 - 13]].coord.t[0] += D_800C9164[D_800EF0E8 - 10];
+            func_800385E0(&D_80091DF8[D_800C915C[D_800EF0E8 - 13]], &m2);
             gCamView.vrx = m2.t[0];
-            gCamView.vry = 0x104 - D_800EDBB8[x & 1].unk10;
+            gCamView.vry = 0x104 - D_800EDBB8[D_800EF0E8 & 1].unk10;
             gCamView.vrz = m2.t[2];
-            D_80091DF8[D_800C915C[x - 13]].coord.t[0] = a;
-            D_800EF0E8 = x | hi;
-            D_80091DF8[D_800C915C[x - 13]].flg = 0;
+            D_80091DF8[D_800C915C[D_800EF0E8 - 13]].coord.t[0] = a;
+            D_80091DF8[D_800C915C[D_800EF0E8 - 13]].flg = 0;
+            D_800EF0E8 |= 0x80000000;
             func_800C4580();
         }
         break;
     case 15:
     case 16:
         D_8008D610[6] = 0xDAC;
-        D_800EDBE0[6] = D_8008D610[6];
+        D_800EDBE0.pos.vz = D_8008D610[6];
         func_800C0D84();
         break;
     default:

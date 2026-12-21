@@ -1,5 +1,3 @@
-// 2 differences, first: lui t2 D_8008A830 before lui t1 D_8008A828 (sched2 LUID tie; see NOTES.md)
-/* near miss: 38 differences; first difference: register allocation (lui t3/t2 for the 0x88888889 constant) and schedule of the size stores */
 #include "common.h"
 
 typedef struct {
@@ -32,10 +30,11 @@ extern u8 D_8009728E;
 extern u8 D_80086350[3];
 extern s32 D_800884A8;
 
+/* US 0x8001365C: set the draw and display offsets of the two buffers and the
+ * screen size from entry 1 of the table at D_80051910, then set up the
+ * display. Each store reads the table: an s32 local for the width gives
+ * another schedule. */
 void func_8001365C(void) {
-    s32 w;
-    s32 h;
-
     D_8008A768 = 2;
     D_800884D4 = 0;
     D_80086440 = 1;
@@ -44,24 +43,22 @@ void func_8001365C(void) {
     D_8008A968[0] = 0;
     D_8008A978[0] = 0;
     D_8008A968[1] = 0;
+    D_8008A978[1] = D_80051910[1].h;
     D_8008A980[0] = 0;
     D_8008A990[0] = 0;
     D_8008A980[1] = 0;
-    h = D_80051910[1].h;
-    w = D_80051910[1].w;
-    D_8008A978[1] = h;
-    D_8008A990[1] = h;
-    D_8008A830[0] = h;
-    D_8008A828[0] = w;
-    D_8008A828[1] = w;
-    D_8008A830[1] = h;
-    D_8008A838[0] = w;
-    D_8008A840[0] = h;
-    D_8008A838[1] = w;
-    D_8008A840[1] = h;
-    D_80086438 = w >> 1;
-    D_8008643C = h >> 1;
-    D_8005AC38 = h / 480;
+    D_8008A990[1] = D_80051910[1].h;
+    D_8008A828[0] = D_80051910[1].w;
+    D_8008A830[0] = D_80051910[1].h;
+    D_8008A828[1] = D_80051910[1].w;
+    D_8008A830[1] = D_80051910[1].h;
+    D_8008A838[0] = D_80051910[1].w;
+    D_8008A840[0] = D_80051910[1].h;
+    D_8008A838[1] = D_80051910[1].w;
+    D_8008A840[1] = D_80051910[1].h;
+    D_80086438 = D_8008A828[0] >> 1;
+    D_8008643C = D_8008A830[0] >> 1;
+    D_8005AC38 = D_8008A830[0] / 480;
     func_80035FB0(D_8008A828[0], D_8008A830[0], D_8005AC38 + 4, 0, 0);
     if (D_8005AC38 == 0) {
         func_80037160(D_8008A980[1], D_8008A980[1], D_8008A980[0], D_8008A990[0]);

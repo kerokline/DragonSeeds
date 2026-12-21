@@ -1,4 +1,3 @@
-// 163 differences (plain C). First: block 1 li 16 for the divides comes before sll t<<12 (retail: after; sched1/reload). Variant 800B278C_n4.c (volatile reread of *p for ku) is 152. Open: loop 2 shares the (s16)i extension from the loop top (retail recomputes it into s1 after the join: sll s1,s4,16), loop 2 hoists arg0*8 and spills it (retail recomputes sll v1,s7,3 in the body, hoists arg0*4 to fp and arg0*20 to 0x80(sp)), loop 3 schedule. Allocation of s0-s4 already matches retail (sc s0, a s1, b s2, obj s3, i s4).
 #include "common.h"
 #include "gte.h"
 
@@ -91,6 +90,14 @@ typedef struct {
     s16 unk30[2];
 } Struct_800ED6A0;
 
+typedef struct {
+    unsigned addr : 24;
+    unsigned len : 8;
+} P_TAG;
+
+#define setaddr(_p0, _p1) (((P_TAG *)(_p0))->addr = (u32)(_p1))
+#define getaddr(_p) (((P_TAG *)(_p))->addr)
+
 /* Store SXY0, SXY1, SXY2 to the xy fields of a POLY_GT3 or POLY_GT4. */
 #define gte_stsxy3_gt3(r0)                                                    \
     __asm__ volatile("swc2 $12, 8(%0)\n\t"                                    \
@@ -147,19 +154,21 @@ void func_800B278C(s32 arg0) {
     s16 a;
     s16 b;
     s16 j;
-    s32 d16;
-    s32 d5;
-    s32 one;
+    s16 d16;
+    s16 d5;
     s16 sc = 0x1000;
     s32 col;
     s16 c;
     s16 d;
+    s16 len;
+    s16 mid;
+    s32 n;
     s32 h;
     s32 w;
     s32 q;
     s32 r;
     s32 z;
-    s32 a3;
+    s32 sum;
 
     idx = D_800972FC + arg0 * 2;
     obj = &D_800EEE50[arg0];
@@ -185,8 +194,8 @@ void func_800B278C(s32 arg0) {
     }
     if (sc > 0) {
         D_800ED028.vx = 0;
-        D_800ED028.vz = 0;
         D_800ED028.vy = D_800ECF78[arg0] * 32 & 0xFFF;
+        D_800ED028.vz = 0;
         func_80034DD0(&D_800ED028, &m);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
@@ -201,7 +210,8 @@ void func_800B278C(s32 arg0) {
         func_800388A0(obj->coord2, &lw);
         func_8003682C(&lw);
         c = b;
-        func_800B06F4(D_800C9490, D_800C9630[idx], 0x2E000000 | (c << 16) | (c << 8) | c);
+        col = 0x2E000000 | (c << 16) | (c << 8) | c;
+        func_800B06F4(D_800C9490, D_800C9630[idx], col);
     }
     found = 0;
     if (D_800C6E50[arg0] != D_800ECF78[arg0]) {
@@ -214,17 +224,14 @@ void func_800B278C(s32 arg0) {
         }
     }
     for (i = 0; i < 2; i++) {
-        s16 *p = &D_800C92C8[arg0][i];
         s32 kk;
         s16 ku;
-        s32 w2;
-        s32 col2;
-        s16 c2;
+        s16 fade;
 
-        if (*p >= 16) {
-            *p = 0;
+        if (D_800C92C8[arg0][i] >= 16) {
+            D_800C92C8[arg0][i] = 0;
         }
-        if (*p == 0) {
+        if (D_800C92C8[arg0][i] == 0) {
             if (found == 0) {
                 continue;
             }
@@ -232,19 +239,19 @@ void func_800B278C(s32 arg0) {
             D_800EBCE0[arg0][i] = D_800ECF78[arg0];
         }
         if (D_800EDAD0 == 0) {
-            (*p)++;
+            D_800C92C8[arg0][i]++;
         }
-        kk = *p;
-        ku = *p;
-        w2 = kk * 8;
-        if (kk >= 6) {
-            w2 = ((16 - kk) << 7) / 10;
+        kk = D_800C92C8[arg0][i];
+        ku = D_800C92C8[arg0][i];
+        if (kk < 6) {
+            fade = kk * 8;
+        } else {
+            fade = ((16 - kk) << 7) / 10;
         }
-        c2 = w2;
-        col2 = 0x2E000000 | (c2 << 16) | (c2 << 8) | c2;
+        col = 0x2E000000 | (fade << 16) | (fade << 8) | fade;
         D_800ED028.vx = 0;
+        D_800ED028.vy = (i * 256 + D_800ECF78[arg0] * 8) & 0xFFF;
         D_800ED028.vz = 0;
-        D_800ED028.vy = ((i << 8) + (D_800ECF78[arg0] << 3)) & 0xFFF;
         func_80034DD0(&D_800ED028, &m);
         D_8008C880.vy = 0x1000;
         D_8008C880.vz = (ku << 9) + 0x1000;
@@ -258,22 +265,25 @@ void func_800B278C(s32 arg0) {
         func_800385E0(obj->coord2, &lw);
         func_800388A0(obj->coord2, &lw);
         func_8003682C(&lw);
-        func_800B0918(D_800C9510, &D_800C9620[idx][i * 16], col2);
+        func_800B0918(D_800C9510, &D_800C9620[idx][i * 16], col);
     }
     for (i = 0; i < 10; i++) {
+        n = i;
         d = D_800ECF78[arg0] - D_800C6E00[i].unk0;
-        if (d > 0 && d < D_800C6E00[i].unk1) {
+        len = D_800C6E00[i].unk1;
+        mid = D_800C6E00[i].unk2;
+        if (d > 0 && d < len) {
             h = d * 200;
             if (h > 3000) {
                 h = 3000;
             }
-            if (d < D_800C6E00[i].unk2) {
+            if (d < mid) {
                 w = 200;
-                a3 = (d << 7) / D_800C6E00[i].unk1;
+                c = (d << 7) / len;
             } else {
-                r = D_800C6E00[i].unk1 - d;
-                q = D_800C6E00[i].unk1 - D_800C6E00[i].unk2;
-                a3 = (r << 7) / q;
+                r = len - d;
+                q = len - mid;
+                c = (r << 7) / q;
                 w = r * 200 / q;
             }
             sv[0].vx = -w;
@@ -288,11 +298,10 @@ void func_800B278C(s32 arg0) {
             sv[3].vx = w;
             sv[3].vy = 0;
             sv[3].vz = D_800C6E00[i].unk4;
-            c = a3;
             col = 0x3E000000 | (c << 16) | (c << 8) | c;
             D_800ED028.vx = 0;
+            D_800ED028.vy = (D_800C6E00[i].unk6 + D_800ECF78[arg0] * 64) & 0xFFF;
             D_800ED028.vz = 0;
-            D_800ED028.vy = (D_800C6E00[i].unk6 + (D_800ECF78[arg0] << 6)) & 0xFFF;
             func_80034DD0(&D_800ED028, &m);
             obj->coord2->coord = m;
             obj->coord2->flg = 0;
@@ -304,22 +313,21 @@ void func_800B278C(s32 arg0) {
             func_8003682C(&lw);
             gte_ldv3c(sv);
             gte_rtpt();
-            gte_stsxy3_gt3(&D_800C9610[idx][i]);
+            gte_stsxy3_gt3(&D_800C9610[idx][n]);
             gte_avsz3();
             gte_stsz(&sz[0]);
             gte_ldv0(&sv[3]);
             gte_rtps();
-            gte_stsxy(&D_800C9610[idx][i].x3);
+            gte_stsxy(&D_800C9610[idx][n].x3);
             gte_stsz(&sz[1]);
-            z = (sz[0] * 3 + sz[1]) / 256;
-            D_800EC6F0 = &D_800C9610[idx][i];
+            sum = sz[0] * 3 + sz[1];
+            D_800EC6F0 = &D_800C9610[idx][n];
             *(u32 *)&D_800EC6F0->r0 = *(u32 *)&D_800EC6F0->r1 = *(u32 *)&D_800EC6F0->r2 =
                 *(u32 *)&D_800EC6F0->r3 = col;
+            z = sum / 256;
             if ((u32)z < 0x400) {
-                D_800C9610[idx][i].tag = (D_800C9610[idx][i].tag & 0xFF000000) |
-                                         (D_8005AC80[D_800972FC].unk4[z] & 0xFFFFFF);
-                D_8005AC80[D_800972FC].unk4[z] = (D_8005AC80[D_800972FC].unk4[z] & 0xFF000000) |
-                                                 ((u32)&D_800C9610[idx][i] & 0xFFFFFF);
+                setaddr(&D_800C9610[idx][n], getaddr(&D_8005AC80[D_800972FC].unk4[z]));
+                setaddr(&D_8005AC80[D_800972FC].unk4[z], &D_800C9610[idx][n]);
             }
         }
     }

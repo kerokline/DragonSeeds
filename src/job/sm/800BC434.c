@@ -1,4 +1,3 @@
-/* 800BC434: 202 diffs, first difference regalloc (retail spills arg1, arg4 parts, n1, n2 and keeps arg3 in fp; ours keeps n1 in s8). Outer loop not strength-reduced in retail (y<<16, (arg1+x)<<16 recomputed); 0x1000 hoisted to s7. */
 #include "common.h"
 
 typedef struct {
@@ -27,51 +26,55 @@ typedef struct {
     /* 0x1C */ s32 unk1C;
 } UnkD128;
 
-void func_8001B834(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
-void func_8001B490(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_8001A6DC(s32 arg0);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Snd_PlaySe(s32 arg0);
 
 extern Unk84350 gSave;
 extern UnkD128 gDlgTextState;
 extern s32 D_8008A774;
 extern s32 gPadPaused;
-extern s32 D_8008A938;
+extern s32 gPadPressed;
 extern s32 gDlgTextDone;
 
 /* US 0x800BC434 */
-void Dlg_DrawText(s16 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    s32 b;
-    s32 bLo;
-    s32 bHi;
-    s32 n1;
-    s32 n2;
+void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    s32 x0;
+    s32 playerAt;
+    s32 dragonAt;
+    s32 dragonCol;
+    s32 dragonRec;
+    s32 playerPad;
+    s32 dragonPad;
     s32 i;
     s32 j;
     s32 col;
     s32 x;
     s32 y;
-    s16 v;
+    s32 v;
 
-    b = arg4;
-    bLo = arg4 & 0xFFFF;
-    n1 = 0;
-    n2 = 0;
-    bHi = (arg4 >> 16) & 0xFF;
-    if (arg3 != -1) {
+    x0 = arg1;
+    playerAt = arg3;
+    dragonAt = arg4;
+    dragonCol = arg4 & 0xFFFF;
+    playerPad = 0;
+    dragonPad = 0;
+    dragonRec = (arg4 >> 16) & 0xFF;
+    if (playerAt != -1) {
         for (j = 0; j < 10; j++) {
             if (gSave.unk200[9 - j] != 0) {
                 break;
             }
-            n1++;
+            playerPad++;
         }
     }
-    if (b != -1) {
+    if (dragonAt != -1) {
         for (j = 0; j < 10; j++) {
-            if (gSave.unk320[bHi].unk4[9 - j] != 0) {
+            if (gSave.unk320[dragonRec].unk4[9 - j] != 0) {
                 break;
             }
-            n2++;
+            dragonPad++;
         }
     }
     switch (gDlgTextState.unk0) {
@@ -83,7 +86,7 @@ void Dlg_DrawText(s16 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         gDlgTextState.unk1C = 0;
         gDlgTextState.unk0 = 1;
     case 1:
-        v = (arg0 + gDlgTextState.unk4)[gDlgTextState.unk8];
+        v = (text + gDlgTextState.unk4)[gDlgTextState.unk8];
         if (v == 0) {
             gDlgTextState.unk10++;
             gDlgTextState.unk8 = gDlgTextState.unk10 * 19;
@@ -91,14 +94,14 @@ void Dlg_DrawText(s16 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             if ((D_8008A774 & 1) && gPadPaused == 0) {
                 gDlgTextState.unk8++;
             }
-            if (gDlgTextState.unk8 == arg3 + 9 - n1) {
-                gDlgTextState.unk8 += n1;
+            if (gDlgTextState.unk8 == playerAt + 9 - playerPad) {
+                gDlgTextState.unk8 += playerPad;
             }
-            if (gDlgTextState.unk8 == bLo + 9 - n2) {
-                gDlgTextState.unk8 += n2;
+            if (gDlgTextState.unk8 == dragonCol + 9 - dragonPad) {
+                gDlgTextState.unk8 += dragonPad;
             }
         }
-        if (D_8008A938 & 0x80) {
+        if (gPadPressed & 0x80) {
             gDlgTextState.unk0 = 2;
         }
         if (gDlgTextState.unk10 >= 3) {
@@ -108,15 +111,15 @@ void Dlg_DrawText(s16 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     case 2:
         gDlgTextState.unk8 = 0x39;
         gDlgTextState.unkC = 0x39;
-        if (arg0[gDlgTextState.unk4 + 0x39] == 0) {
+        if (text[gDlgTextState.unk4 + 0x39] == 0) {
             gDlgTextState.unk0 = 10;
             break;
         }
         gDlgTextState.unk0 = 3;
         gDlgTextState.unk1C = 1;
     case 3:
-        if (D_8008A938 & 0x80) {
-            func_8001A6DC(3);
+        if (gPadPressed & 0x80) {
+            Snd_PlaySe(3);
             gDlgTextState.unk0 = 0;
         }
         break;
@@ -126,48 +129,48 @@ void Dlg_DrawText(s16 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     x = 0;
     col = x;
-    y = arg2;
+    y = 0;
     for (i = gDlgTextState.unk4; i < gDlgTextState.unk4 + gDlgTextState.unk8; i++) {
         j = 0;
-        if (arg3 != -1) {
-            if (i >= arg3 && arg3 + 9 >= i) {
+        if (playerAt != -1) {
+            if (i >= playerAt && playerAt + 9 >= i) {
                 for (j = 0; j < 10; j++) {
-                    if (arg3 + j == i) {
-                        func_8001B834(0, 0x80, 0x28, 0x28, 0, 0, 0x1000, 0x1000, 0);
-                        func_8001B490(gSave.unk200[j], arg1 + x, y, 3);
+                    if (playerAt + j == i) {
+                        Text_SetGlyphStyle(0, 0x80, 0x28, 0x28, 0, 0, 0x1000, 0x1000, 0);
+                        Text_DrawGlyph(gSave.unk200[j], x0 + x, arg2 + y, 3);
                         break;
                     }
                 }
                 j = 1;
             }
-            if (i == arg3 + 9 - n1) {
-                col += n1;
-                i += n1;
+            if (i == playerAt + 9 - playerPad) {
+                col += playerPad;
+                i += playerPad;
             }
         }
-        if (b != -1) {
-            if (i >= bLo && bLo + 9 >= i) {
+        if (dragonAt != -1) {
+            if (i >= dragonCol && dragonCol + 9 >= i) {
                 for (j = 0; j < 10; j++) {
-                    if (bLo + j == i) {
-                        func_8001B834(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
-                        func_8001B490(gSave.unk320[bHi].unk4[j], arg1 + x, y, 3);
+                    if (dragonCol + j == i) {
+                        Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
+                        Text_DrawGlyph(gSave.unk320[dragonRec].unk4[j], x0 + x, arg2 + y, 3);
                         break;
                     }
                 }
                 j = 1;
             }
-            if (i == bLo + 9 - n2) {
-                col += n2;
-                i += n2;
+            if (i == dragonCol + 9 - dragonPad) {
+                col += dragonPad;
+                i += dragonPad;
             }
         }
         if (j == 0) {
-            v = arg0[i];
+            v = text[i];
             if (v == 4000) {
                 v = 0;
             }
-            func_8001B834(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-            func_8001B490(v, arg1 + x, y, 3);
+            Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+            Text_DrawGlyph(v, x0 + x, arg2 + y, 3);
         }
         col++;
         x += 8;

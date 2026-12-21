@@ -1,4 +1,3 @@
-/* 22 differences (--aligned). First difference: retail clears the start flag (sh zero,2(v1)) one row before the D_800A8480 store; the rest is the 38F/395 load copies and the 0x50 y register in the draw tail. Notes: drafts/notes/r10-cm.md. */
 #include "common.h"
 
 typedef struct {
@@ -116,7 +115,7 @@ typedef union {
     } h;
 } Step_t;
 extern Step_t D_8008A76C;
-extern s32 D_800A8480;
+extern Pair D_800A8480;
 extern D_800A84A8_t D_800A84A8;
 extern Pair D_800A8498[];
 extern s32 gBattleCtx[];
@@ -147,7 +146,7 @@ extern D_8008A7B0_t D_8008A7D8[];
 
 s32 func_800A03D8(s32 arg0, s32 arg1);
 s32 func_8009EFF0(s32 arg0, s32 arg1);
-s32 func_800A19E0(s32 arg0);
+s32 func_800A19E0(s32 arg0, s32 arg1);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001A840(s32 mode, s16 id, s32 unused, s32 arg3);
 s32 Rng_Range(s32);
@@ -169,12 +168,11 @@ void func_8009F830(void) {
     s32 id;
     Pair *c;
     s32 x;
-    s32 k;
     s32 y;
 
     if (D_8008A76C.h.b != 0) {
         D_8008A76C.h.b = 0;
-        D_800A8480 = 0;
+        D_800A8480.unk0 = 0;
         D_800A84A8.unk0 = 0;
         D_800A84A8.unk20 = 0;
         D_800A8498[0].unk0 = 0;
@@ -228,41 +226,41 @@ void func_8009F830(void) {
         D_800A84A8.unk14 = gTeam[0].unk18;
         D_800A84A8.unk34 = gTeam[1].unk18;
     }
-    switch (D_800A8480) {
+    switch (D_800A8480.unk0) {
     case 1:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
-        D_800A8480++;
+        D_800A8480.unk0++;
         goto common;
     case 3:
-        D_800A8480++;
+        D_800A8480.unk0++;
     case 4:
         res[0] = func_800A03D8(0, 0);
         res[1] = func_800A03D8(1, 0);
         if (res[0] == 1 && res[1] == res[0]) {
-            D_800A8480++;
+            D_800A8480.unk0++;
         } else if (res[0] == 2) {
             D_800A8430 = 1;
-            D_800A8480 = 7;
+            D_800A8480.unk0 = 7;
         } else if (res[1] == 2) {
             D_800A8430 = 0;
-            D_800A8480 = 7;
+            D_800A8480.unk0 = 7;
         }
         break;
     case 5:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
         func_8001A840(1, 0, 0x10E, 0x1E);
-        D_800A8480++;
+        D_800A8480.unk0++;
     case 6:
         res[0] = func_800A03D8(0, 1);
         res[1] = func_800A03D8(1, 1);
         if (D_8008A756 == 0) {
             D_800884C0 = 1;
-            D_800A8480 = 100;
+            D_800A8480.unk0 = 100;
         }
         break;
     case 7:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
-        D_800A8480++;
+        D_800A8480.unk0++;
     case 2:
     case 8:
     common:
@@ -270,7 +268,7 @@ void func_8009F830(void) {
         res[1] = func_800A03D8(1, 1);
         if (D_8008A756 == 0) {
     case 0:
-            D_800A8480++;
+            D_800A8480.unk0++;
         }
         break;
     case 9:
@@ -326,11 +324,11 @@ void func_8009F830(void) {
             gSave[p].unk39E = D_800A81FC[gSave[p].unk348 + gSave[p].unk349 * 6];
             gSave[p].unk390 = D_800A2BE8[gSave[p].unk38F].unk0[2];
             gSave[p].unk392 = D_800A2BE8[gSave[p].unk38F].unk0[4];
-            gSave[p].unk393 = func_800A19E0(0);
+            gSave[p].unk393 = func_800A19E0(0, gSave[p].unk38F);
             gSave[p].unk394 = D_800A2BE8[gSave[p].unk38F].unk0[10];
             gSave[p].unk396 = D_800A30A4[gSave[p].unk395].unk0[2];
             gSave[p].unk398 = D_800A30A4[gSave[p].unk395].unk0[4];
-            gSave[p].unk399 = func_800A19E0(1);
+            gSave[p].unk399 = func_800A19E0(1, gSave[p].unk395);
             gSave[p].unk39A = D_800A30A4[gSave[p].unk395].unk0[10];
         }
         gBattleSetup.unk0 = 1;
@@ -383,8 +381,9 @@ void func_8009F830(void) {
     for (p = 0; p < 2; p++) {
         x = p * 0xA0 + 0x10;
         Text_DrawGlyph(0x5B7 + p, x, 0x50, 3);
+        y = id << 16;
         for (n = 0; n < 15; n++) {
-            Text_DrawGlyph(D_800A80B0[n], x + (k = n * 8 + 8), id, 3);
+            Text_DrawGlyph(D_800A80B0[n], x + (s16)(n * 8 + 8), y >> 16, 3);
         }
     }
     n = 6;

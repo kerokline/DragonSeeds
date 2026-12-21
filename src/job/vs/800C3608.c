@@ -1,4 +1,3 @@
-/* about 25 insns (script 50), all register choice: D_800EDBFC reload lands in a1 (retail a0) in the 0x2F, 0x3F and 0x49 blocks; (D_800C91E8 + 15)[D] does not keep the 0x3C offset in lw. */
 #include "common.h"
 
 typedef struct {
@@ -25,7 +24,7 @@ extern s32 D_800EDB68[][2];
 extern s32 D_800EDB78;
 extern s16 D_800EB870[];
 extern s32 D_800EF890[];
-extern s32 D_800C91E8[];
+extern s32 D_800C91E8[][3];
 extern s32 D_800EDB1C;
 extern s32 D_800EDB18;
 extern s32 D_800EDB5C;
@@ -36,8 +35,6 @@ extern Struct_800EDBA8 D_800EDBA8[];
 /* US 0x800C3608 */
 void func_800C3608(void) {
     s32 m;
-    s32 o;
-    s16 v;
 
     if (D_800EDB7C[D_800EDBFC] & 0x8000) {
         D_800EDB7C[D_800EDBFC] &= 0x7FFF;
@@ -55,7 +52,7 @@ void func_800C3608(void) {
             D_800EC0C8[m][D_800EDBFC] = 3;
         }
         D_800EB870[D_800EDBFC] = 0;
-        D_800EF890[D_800EDBFC] = D_800C91E8[D_800EDBFC];
+        D_800EF890[D_800EDBFC] = D_800C91E8[0][D_800EDBFC];
     }
     if (D_800EC0FC[D_800EDBFC] == 0xD) {
         D_800EDB1C = 0;
@@ -67,7 +64,7 @@ void func_800C3608(void) {
     if (D_800EC0FC[D_800EDBFC] == 0x23) {
         if (D_800EE5B8[D_800EDBFC].unk4 > 0) {
             D_800EE5B8[D_800EDBFC].unk4--;
-            D_800EF890[D_800EDBFC] = D_800C91E8[(D_800EDBFC + 1) * 3 + D_800EE5B8[D_800EDBFC].unk0];
+            D_800EF890[D_800EDBFC] = D_800C91E8[D_800EDBFC + 1][D_800EE5B8[D_800EDBFC].unk0];
         }
         D_800EDB1C = 3;
         D_800EDB18 = 0x80;
@@ -87,9 +84,9 @@ void func_800C3608(void) {
                 D_800EE5B8[D_800EDBFC ^ 1].unk2C--;
                 D_800EDC00 |= 0x40000;
             }
-            D_800EF890[D_800EDBFC] = (&D_800C91E8[D_800EDBFC])[15];
+            D_800EF890[D_800EDBFC] = D_800C91E8[5][D_800EDBFC];
         } else {
-            D_800EF890[D_800EDBFC] = D_800C91E8[D_800EE5B8[D_800EDBFC].unk0 + (D_800EDBFC + 3) * 3];
+            D_800EF890[D_800EDBFC] = D_800C91E8[D_800EDBFC + 3][D_800EE5B8[D_800EDBFC].unk0];
         }
     }
     if (D_800EC0FC[D_800EDBFC] == 0x39) {
@@ -103,7 +100,7 @@ void func_800C3608(void) {
         func_800C1184(5);
         if (D_800EDC00 & 0x40000) {
             D_800EDC00 &= ~0x40000;
-            D_800EF890[D_800EDBFC] = D_800C91E8[(D_800EDBFC + 1) * 3 + D_800EE5B8[D_800EDBFC].unk0];
+            D_800EF890[D_800EDBFC] = D_800C91E8[D_800EDBFC + 1][D_800EE5B8[D_800EDBFC].unk0];
         }
     }
     if (D_800EC0FC[D_800EDBFC] == 0x49) {
@@ -111,7 +108,7 @@ void func_800C3608(void) {
             D_800EDB1C = 3;
             D_800EDB18 = 0x80;
             D_800EDB5C = 0;
-            D_800EF890[D_800EDBFC] = D_800C91E8[D_800EE5B8[D_800EDBFC].unk0 + (D_800EDBFC + 3) * 3];
+            D_800EF890[D_800EDBFC] = D_800C91E8[D_800EDBFC + 3][D_800EE5B8[D_800EDBFC].unk0];
         }
     }
     if (D_800EC0FC[D_800EDBFC] == 0x51) {

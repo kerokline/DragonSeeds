@@ -1,4 +1,3 @@
-// 7 diffs (unchanged from r4), first: sched2 places li t4,0x1E7 at +0xE4, retail at +0xFC after lw D_8010DDF0. Variant with scalar flag word: w/c.c (also 7).
 #include "sm.h"
 
 typedef struct {
@@ -20,8 +19,6 @@ extern Unk8 D_8010CD90[];
 
 /* US 0x800D9344 */
 void MuscleGame_ResetRound(void) {
-    s32 flag = 0x8000000;
-
     D_8010DB78[0].unk6 = 0x78;
     D_8010DB78[1].unk6 = 0x78;
     D_8010DEA8[1].unk4 = -8;
@@ -39,13 +36,14 @@ void MuscleGame_ResetRound(void) {
     gMiniGame.unk18 = 0;
     gMiniGame.unk1C = 0;
     D_8010DDF0[0].unkC = 0xA;
-    D_8010DDF0[0].unk6 = 0;
     D_8010DDF0[0].unk4 = -0x28;
+    D_8010DDF0[0].unk6 = 0;
     D_8010DDF0[0].unk10 = 0x3A0;
     D_8010DDF0[0].unk12 = 0x1E8;
-    D_8010DDF0[0].unk1C = 0x1000;
     D_8010DDF0[0].unk1E = 0x1000;
-    D_8010DDF0[0].unk0 = D_8010DDF0[0].unk0 | (flag | 0x40);
+    D_8010DDF0[0].unk1C = 0x1000;
+    D_8010DDF0[0].unk0 |= 0x40;
+    D_8010DDF0[0].unk0 |= 0x8000000;
     D_8010DDF0[0].unkE = D_8010CD90[11].unk0;
     D_8010DDF0[0].unkF = D_8010CD90[11].unk2 + 0xA0;
     D_8010DDF0[0].unk8 = D_8010CD90[11].unk4;
@@ -64,12 +62,14 @@ void MuscleGame_ResetRound(void) {
     D_8010DE60[0].unk6 = -0x38;
     D_8010DE60[0].unk10 = 0x3A0;
     D_8010DE60[0].unk12 = 0x1E7;
-    D_8010DEA8[0].unk0 = D_8010DEA8[0].unk0 | (flag | 0x40);
+    D_8010DEA8[0].unk0 |= 0x40;
+    D_8010DEA8[0].unk0 |= 0x8000000;
     D_8010DEA8[0].unkE = D_8010CD90[8].unk0;
     D_8010DEA8[0].unkF = D_8010CD90[8].unk2 + 0xA0;
     D_8010DEA8[0].unk8 = D_8010CD90[8].unk4;
     D_8010DEA8[0].unkA = D_8010CD90[8].unk6;
-    D_8010DE60[0].unk0 = D_8010DE60[0].unk0 | (flag | 0x40);
+    D_8010DE60[0].unk0 |= 0x40;
+    D_8010DE60[0].unk0 |= 0x8000000;
     D_8010DE60[0].unkE = D_8010CD90[9].unk0;
     D_8010DE60[0].unkF = D_8010CD90[9].unk2 + 0xA0;
     D_8010DE60[0].unk8 = D_8010CD90[9].unk4;
@@ -98,7 +98,8 @@ void MuscleGame_ResetRound(void) {
     D_8010DC50[1].unk4 = -8;
     D_8010DC50[1].unk6 = -0x50;
     D_8010DC50[0].unk4 = -0x28;
-    D_8010DF18[0].unk0 = D_8010DF18[0].unk0 | (flag | 0x40);
+    D_8010DF18[0].unk0 |= 0x40;
+    D_8010DF18[0].unk0 |= 0x8000000;
     D_8010DF18[0].unkE = D_8010CD90[10].unk0;
     D_8010DF18[0].unkF = D_8010CD90[10].unk2 + 0xA0;
     D_8010DF18[0].unk8 = D_8010CD90[10].unk4;

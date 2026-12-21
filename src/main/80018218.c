@@ -1,4 +1,3 @@
-// 2 real differences (21 masked incl. rodata/string relocs), first: case 0x70 else (state = 0) is cross-jumped into the case 0x10 copy; retail keeps its own j/sw zero at +0x2C0. Needs rodata split for jtbl_80010174/jtbl_8001037C and extern strings.
 #include "common.h"
 
 typedef struct {
@@ -121,6 +120,10 @@ s32 func_80018218(CardName name) {
                 gCardPort[slot].unk28 = 1;
                 gCardPort[slot].state = 0x71;
             } else {
+                /* REFACTOR(weight): a second store of the same value. It keeps
+                   this block out of the cross-jump of jump2, and reorg
+                   deletes it. The source statement is not known. */
+                gCardPort[slot].unk24 = r;
                 gCardPort[slot].state = 0;
             }
             break;
