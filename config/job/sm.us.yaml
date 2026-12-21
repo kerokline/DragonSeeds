@@ -228,7 +228,7 @@ segments:
       - [0x3C78C, c, 800D9EA4]
       - [0x3D218, c, 800DA930]
       - [0x3D4F8, c, 800DAC10]
-      - [0x3D734, asm, sm_text_3D734]
+      - [0x3D734, c, 800DAE4C]
       - [0x3DF0C, c, 800DB624]
       - [0x3DF44, c, 800DB65C]
       - [0x3DFDC, c, 800DB6F4]
