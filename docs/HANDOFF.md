@@ -12,7 +12,7 @@ the result in the doc it belongs to.
    ported one of its two matches, and SM `0x800C1D68`. Round 8 ported
    two of its three matches, and VM `0x8009E290`. Round 9 ported both
    of its matches, and three open SM ports. Round 10 ported three
-   of its four matches. Five US matches
+   of its four matches, and round 11 ported both of its matches. Five US matches
    are open on JP: TM `0x800A5B94`
    and `0x800A35E8`, VM `0x800A5FB4`, SM `0x800CD6C4` and VS
    `0x800C276C` (289 differences, `drafts/notes/r10-jp.md`). Each has a
@@ -26,8 +26,8 @@ the result in the doc it belongs to.
    3 and 4 found "JP-only" names that are twins of US names.
 3. **Match more functions.** Read [`matching.md`](matching.md) first,
    including the round-5 lessons, the open blockers and the near misses
-   after round 5, and the notes of rounds 6 to 9. Only the tail is left:
-   50 US functions. Round 5 had 7 lanes and matched 8. Three lanes matched
+   after round 5, and the notes of rounds 6 to 11. Only the tail is left:
+   48 US functions. Round 5 had 7 lanes and matched 8. Three lanes matched
    none. Round 6 had 2 lanes on the two breeding functions that had a
    name and a traced logic, and both matched. So trace and name a
    function before a matching try. Round 7 had 2 US lanes that each got
@@ -65,6 +65,23 @@ the result in the doc it belongs to.
      each. So use this shape for each large function that has a trace
      and no draft. `drafts/notes/r10-round.md` has the counts, the cost
      and the rules for the briefs.
+   - Round 11 (2026-12-21) used the shape on seven functions and
+     matched two: VS `0x8009E698` in the draft stage, and VS
+     `0x800B82C0` after one Opus lane. `Forest_Run` (2,212 instructions)
+     went from no draft to 4, so the shape works on the large scene
+     functions. Use it next on `Save_Run`, `Wager_Run`, `Training_Run`
+     and `Tournament_Run` of `JOB/SM.X`, and on VS `0x800B1B58`,
+     `0x800B4364` and SM `0x800D9EA4`. `drafts/notes/r11-round.md` has
+     the counts and the cost.
+   - Four drafts of round 11 are near, each with one measured cause and
+     no plain C form yet: SM `Forest_Run` (4), VS `0x800C1594` (4), SM
+     `0x800D49EC` (6) and VS `0x800BC248` (16). The table "What is open"
+     in `drafts/notes/r11-round.md` gives the cause and the lead for
+     each. Give each one a lane with one job: that cause and the pass
+     source. `Forest_Run` needs the rodata split
+     `[0x768, .rodata, 800B5EDC]` for its two jump tables when it lands.
+   - VS `0x800B31A0` is at 377. The frame is `0xB8` and retail has
+     `0xC0` (`drafts/notes/r11-vr.md`).
    - One open problem holds three drafts. SM `Biobank_Cells`
      `0x800CFCA4` is 27 differences off, and TM `0x800A20F8` is 35 off
      with 27 of them the same thing: in a copy of a `0x82`-byte record,

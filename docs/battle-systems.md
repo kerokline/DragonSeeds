@@ -635,6 +635,7 @@ All are US. Counts are from the splat function size divided by 4.
 
 ### `func_800BC248` (phase 5)
 
+- Draft of round 11: `drafts/us/vs/800BC248.c` (16 differences).
 - 574 instructions. Frame `0x38`. Saves `ra`, `fp`, `s0`-`s7`.
 - Callees: `func_8001E1E8`, `func_80035E30`, `rand` (`func_80049D70`, 2),
   `func_800C1184`, `func_800C4508`, `func_800C4680` (2).
@@ -644,6 +645,7 @@ All are US. Counts are from the splat function size divided by 4.
 
 ### `func_800C1594` (HUD)
 
+- Draft of round 11: `drafts/us/vs/800C1594.c` (4 differences).
 - 990 instructions. Frame `0x40`. Saves `ra`, `s0`-`s7`. `sw s6,
   0x10(sp)` is the fifth argument of `func_800C250C`.
 - Callees: `func_8001E1E8` (13), `func_80035E30` (19), `func_80035610`
@@ -672,6 +674,7 @@ All are US. Counts are from the splat function size divided by 4.
 
 ### `func_800B82C0` (effect set-up)
 
+- Matched in round 11: `src/job/vs/800B82C0.c`.
 - 1042 instructions. Frame `0x38`. Saves `ra`, `fp`, `s0`-`s7`.
 - Calls 30 matched set-up functions once or twice each, in address
   order. The pointer `D_800C9334` goes up after each one.
