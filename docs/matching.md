@@ -903,6 +903,58 @@ careful first draft, with no compiler research. The third needed the
 pass-research method for its last 3 differences, after a search of 72
 forms did not move them.
 
+**Round 9** (2026-12-20, US, then JP). Status: **measured**. Two US lanes
+and one JP lane, five lane-runs. Two matches, both `JOB/SM.X`:
+`ReflectorStorage_Run` `0x800A4D80` (4 before) and `TownMap_Enter`
+`0x800A15A4` (2 before, open since round 4). The lane notes are in
+[`drafts/notes/`](../drafts/notes/): `r9-reflector.md`, `r9-townmap.md`
+and `r9-jp.md`.
+
+The rule that closed `ReflectorStorage_Run` (`flow.c`, then `global.c`):
+flow adds the loop depth of an insn to the reference count of each
+register in it. The depth comes from the loop notes, and a
+`do { } while (0);` gives notes. So a block around an inner loop adds
+one reference for each use in the loop and in its preheader, where
+`loop.c` puts the giv starts. The two givs of the name loop went from
+11 to 15 references and above `k` in global allocation.
+
+The rules that closed `TownMap_Enter` (`sched.c`, then `reload1.c`):
+
+- In `schedule_insn`, `adjust_priority` gives the launch priority to a
+  predecessor that sets a live register with one set only. So the
+  constant set of a pointer that is set once goes down to its first use
+  in sched1. A hard register has many sets, so an argument load is not
+  raised.
+- A loop note makes the next insn a barrier. Each later insn depends on
+  it. So a weight block can not put an insn below one that must go
+  above it.
+- A second set of the pointer stops the raise. The two insns then tie,
+  and the insn order decides.
+- Post-reload cse (`reload_cse_regs`) deletes a copy into a hard
+  register that already holds the value. So `p = (s32 *)base;
+  base = (u8 *)p;` is a second set that makes no code.
+
+| Asm shows | Write | Where |
+|---|---|---|
+| One variable a saved register off from two givs of an inner loop, and the givs have fewer references | A `do { } while (0);` around the inner loop and the load before it (`REFACTOR(weight)`) | `JOB/SM.X` `0x800A4D80` |
+| The constant set of a pointer just above its first use, where retail has it earlier in the block | A second set of the pointer after its uses, as a copy back from another local (`REFACTOR(weight)`) | `JOB/SM.X` `0x800A15A4` |
+| A row of a scene that uses a new variable, where the twin scene uses one variable for all rows | One variable, as in the twin. `find_reg` could not give the new variable the retail register. | `JOB/SM.X` `0x800A4D80` |
+
+Not matched in round 9, US (each a bounded try after a match):
+
+- Exe `0x8001365C` (2, not changed). 577 single-line moves and 16
+  combinations of store orders did not close it. Next idea: a form where
+  the first user of the `%hi` of `D_8008A828` in sched1 is the address
+  of `D_8008A828[1]`, not a store.
+- `Breed_Menu` `0x800CCD78` (7, not changed). Seven loop forms for the
+  dead address load. Next idea: the dead set can be one whose only use a
+  later pass deleted, as post-reload cse does in `TownMap_Enter`.
+
+What the round showed: both matches came from the method of round 7.
+Each lane read one pass and measured the priorities before it changed
+the C. Each match also needed a weight form, so `refactor-targets.md`
+has six more rows.
+
 ## Porting to JP
 
 A US match is ported to JP with the same C file. Status: **measured**, JP
@@ -1091,6 +1143,56 @@ Open JP ports after round 8. This table replaces the one above.
 | `JOB/TM.X` `0x800A5B94` | `0x800A3D88` | 12 | No try in round 8 |
 | `JOB/TM.X` `0x800A35E8` | `0x800A190C` | 157 rows | One saved-register swap |
 | `JOB/VM.X` `0x800A5FB4` | `0x800A4584` | 171 rows | The same |
+
+JP round 9 (2026-12-20, JP disc) ported five functions of `JOB/SM.X` in
+three lane-runs. Three were open: `Records_Run` (US `0x800A6804`, JP
+`0x800A4CF4`), `Tournament_DrawPanel` (US `0x800B4E2C`, JP `0x800B2E78`)
+and `NameEntry_Update` (US `0x800BCF50`, JP `0x800BAE08`). Two are the
+new US matches of round 9: `ReflectorStorage_Run` (US `0x800A4D80`, JP
+`0x800A34F0`) and `TownMap_Enter` (US `0x800A15A4`, JP `0x800A0090`).
+The notes are in `drafts/notes/r9-jp.md`.
+
+- `loop.c`, `move_movables` (GCC 2.7.2): the threshold falls by 3 for
+  each moved insn. A set that is added to an inner loop can keep a later
+  sum in that loop.
+- `loop.c`, `strength_reduce`: the start of a reduced giv is emitted
+  after the moved insns. A counter that is written as a giv of the loop
+  index gets its start after the hoisted values.
+- `loop.c`: a user variable that is set in more than one place is never
+  a giv. An add into such a variable stays out of the giv start.
+- `sched.c`, `init_alias_analysis` and `memrefs_conflict_p`: a base
+  pseudo that is set once from a symbol is a known constant. A load
+  through it does not conflict with a store of a stack argument.
+- `sched.c`: sched1 schedules backwards and fills a load delay with a
+  ready insn. sched2 keeps the order of a store and a load that sched1
+  made.
+
+| JP shows | Write | Where (US) |
+|---|---|---|
+| A counter start after a hoisted sum, where ours puts it before | The counter as a giv in the argument: `arg1 + (kx = i * 14 + 0x54)` | `JOB/SM.X` `0x800BCF50` |
+| A store of a zero argument before a load, where ours loads first | The table address in a local, set before the index chain: `tb = TABLE;`, then `row = tb + INDEX` | `JOB/SM.X` `0x800B4E2C` |
+| An outer giv that starts at a symbol, and a constant added in each pass, where ours starts the giv at symbol plus constant | A pointer local set in the inner loop test, and the sum in a variable that has other sets: `(v = (s32)((p = (u8 *)&gSave) + j * 5) + 0xD64) + n` | `JOB/SM.X` `0x800A6804` |
+| A case with no loop, where the US case has one | A JP arm for the case. The US weight forms of that case are then not in the JP body. | `JOB/SM.X` `0x800A15A4` |
+| Rows of 5 in a label table that has rows of 9 on US | The table type in a `VERSION_JP` conditional | `JOB/SM.X` `0x800A4D80` |
+
+The JP twin of `ReflectorStorage_Run` does not need the weight block
+around the name loop: JP gives 0 with it and without it. It does need
+the empty block after the call (3 without it). The JP twin of
+`TownMap_Enter` needs the weight blocks of cases 1 and 7 (10 without
+them).
+
+Open JP ports after round 9. This table replaces the one above.
+
+| US | JP | Left | First difference |
+|---|---|---|---|
+| `JOB/SM.X` `0x800CD6C4` | `0x800CAE80` | 3 | No try in round 9 |
+| `JOB/TM.X` `0x800A5B94` | `0x800A3D88` | 12 | No try in round 9 |
+| `JOB/TM.X` `0x800A35E8` | `0x800A190C` | 157 rows | One saved-register swap |
+| `JOB/VM.X` `0x800A5FB4` | `0x800A4584` | 171 rows | The same |
+
+Trap of JP round 9: `tools/match/jpport.py rodata` refuses after `seg`
+has added the name of the file. Run `rodata` first, or add the rodata
+lines by hand.
 
 Traps of JP round 7: a `volatile` `s16` read gives `lhu`, also inside a
 statement expression. `tools/match/jpport.py syms` gave a wrong JP address
