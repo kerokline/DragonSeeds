@@ -27,6 +27,7 @@ A comment on the line above the form gives its kind. Find all of them with
 | Image (US) | Function | File and line | What it does |
 |---|---|---|---|
 | Exe | `0x8001B1A4` | `src/main/8001B1A4.c:22` | Four levels around `len += 1;`. They raise `len` above `p` in global allocation. Levels 1 to 3 did not change the order. |
+| `JOB/SM.X` | `0x800A32D4` | `src/job/sm/800A32D4.c:450` | An empty `do { } while (0);` after a call. Its loop-end note stops the cse1 path, so the full address of `D_8010D230` does not live across the call. It changes no count. The JP twin needs it too. Round 8. |
 | `JOB/SM.X` | `0x800B8558` | `src/job/sm/800B8558.c:51` | `do { i = 0; } while (0);` raises `i` above `total`. `i` has 7 references and needs 8. About 35 plain forms did not match. |
 | `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:29` | Raises `mask` above `j` |
 | `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:64` | Around `k++;` after a call. The loop notes keep the increment after the `jal`. |
@@ -46,6 +47,8 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/DM.X` | `0x8009E908` | `src/job/dm/8009E908.c:209`, `:390` | `p += 4; p += 4;` for `p += 8;`. It replaced a weight block. |
 | Exe | `0x800187F4` | `src/main/800187F4.c:42` | `base` is set at the top, and that value is never read. It is set again before the third load, so cse keeps it as the head of its constant. Round 7. |
 | Exe | `0x800187F4` | `src/main/800187F4.c:58` | One variable `off` for the three archive header words. It dies three times, so it gets no `a0` hint in local allocation. Round 7. |
+| `JOB/SM.X` | `0x800A6804` | `src/job/sm/800A6804.c:97` | `k = 0xF0` in a local, so that `fold()` does not join it with the row term. Round 8. |
+| `JOB/SM.X` | `0x800A6804` | `src/job/sm/800A6804.c:212`, `:218`, `:254`, `:271`, `:296` | Assignments to the temporaries `t`, `u`, `v` and `w` inside an argument. They stop `fold()` or `loop.c` from moving a constant. Round 8. |
 | `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:102`, `:105` | `k = 16` and `k1 = 1` in locals keep two adds apart that `fold()` and cse join. Round 7. |
 | `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:138` | `yy = y + 0x18;` at the top of the digit loop. `loop.c` moves it, and that lowers the threshold by 3 for the next address. Round 7. |
 | `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:145` | `arg1 + (x = n * 16 + 0x18)`. The assignment stops `fold()` from making `arg1 + 0x18`. Round 7. |
@@ -61,7 +64,7 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:106` | A copy of `arg1` to a local |
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:215` | `case 7` as a separate copy of the `case 1` body. Not measured as necessary on TM. |
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:298`, `:334`, `:348`, `:360` | `flags \|= 1; flags \|= N;` as two statements |
-| `JOB/VM.X` | `0x8009E290` | `src/job/vm/8009E290.c:198` | The same as TM `0x8009E1E8`. Not measured as necessary on VM. |
+| `JOB/VM.X` | `0x8009E290` | `src/job/vm/8009E290.c:291` | The same as TM `0x8009E1E8`. Not measured as necessary on VM. |
 | `JOB/VM.X` | `0x800A5FB4` | `src/job/vm/800A5FB4.c:108`, `:217`, `:302`, `:338`, `:352`, `:365` | The same forms as TM `0x800A35E8` |
 | `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:192`, `:199` | A table-base local for each case |
 | `JOB/VS.X` | `0x800BF9E8` | `src/job/vs/800BF9E8.c:79`, `:85`, `:90` | `tmd += 2; f(tmd, ...);` for `f(tmd + 2, ...)`. `tmd` goes from 55 to 64 references and gets `s1`. This can be the original form. Round 5. |
@@ -86,6 +89,8 @@ function does not. Measured in JP round 4, JP disc.
 | `JOB/VS.X` | `0x800AC548` (JP `0x800AA3A8`) | `src/job/vs/800AC548.c:61` | count | A shifted copy of `arg0` before the loop keeps the `sll` out of the loop |
 | `JOB/SM.X` | `0x800D1F18` (JP `0x800CF88C`) | `src/job/sm/800D1F18.c:366` | volatile | A volatile read of `gBreedNameCategory` in the first category loop. Seven plain forms did not match. Round 6. |
 | `JOB/SM.X` | `0x800C1D68` (JP `0x800BF694`) | `src/job/sm/800C1D68.c:241` | count | A block local `s16 on = D_8010D29C;` stops the jump threading past the second test. A `volatile` read gave `lhu`. Round 7. |
+| `JOB/VM.X` | `0x8009E290` (JP `0x8009C718`) | `src/job/vm/8009E290.c:918` | count | `(o = arg1 * 4, p = D_800AB290, ...)` sets the order of expand: the index shift comes before the base address. Round 8. |
+| `JOB/SM.X` | `0x800A32D4` (JP `0x800A1CC8`) | `src/job/sm/800A32D4.c:231` | no tag | Four copies of the refusal in case 2, one for each failed test. One shared refusal gives one instruction less. This can be the original form, so it has a comment and no tag. Round 8. |
 | Exe | `0x8001D990` (JP `0x8001BCA8`) | `src/main/8001D990.c:157` | layout | `v << 1`, not `v * 2`, keeps two shifts apart in a multiply by 72 |
 
 On JP, `JOB/VS.X` `0x800BEA9C` does not need its US weight block or its two

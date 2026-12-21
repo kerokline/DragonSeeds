@@ -107,7 +107,7 @@ only.
 
 ## Notes
 
-[`notes/`](notes/) has the notes of each lane of rounds 5 to 7, as the
+[`notes/`](notes/) has the notes of each lane of rounds 5 to 8, as the
 lane wrote them. A note can name a script or a file in a scratch folder
 that is not in the repo. The tools in `tools/match/` replace those
 scripts.

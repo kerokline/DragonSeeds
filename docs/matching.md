@@ -850,6 +850,59 @@ one run, and each prediction from the rule agreed with the measurement.
 Each rule closed one function. It also showed where a blocker was named
 wrongly, which three rounds of form searches did not.
 
+**Round 8** (2026-12-20, US, then JP). Status: **measured**. Three US lanes
+and one JP lane, six lane-runs. Three matches, all `JOB/SM.X`:
+`Records_Run` `0x800A6804` (201 before), `TownMap_Run` `0x800A0040` (no
+draft before, written from the trace in [`town.md`](town.md)) and
+`WeaponStorage_Run` `0x800A32D4` (180 before). The lane notes are in
+[`drafts/notes/`](../drafts/notes/): `r8-storage.md`, `r8-scenes.md`,
+`r8-vs.md` and `r8-jp.md`.
+
+The rule that closed `WeaponStorage_Run` (`cse.c`,
+`cse_end_of_basic_block`): cse1 ends a path at a loop-end note, and cse2
+does not. Without the note, cse1 joins the two uses of a global address
+on both sides of a call, and the full address lives across the call in a
+saved register. With a loop end between them, cse1 does not join them,
+and cse2 shares only the `high` part. A loop that holds references also
+changes priorities, so the loop must be empty. No plain C form gives a
+loop-end note with no loop. The original is probably a macro that is
+empty in the release build: this is a guess.
+
+| Asm shows | Write | Where |
+|---|---|---|
+| The `%hi` of a global in a saved register across a call, and the `%lo` added again before a load after the call. Ours keeps the full address. | An empty `do { } while (0);` after the call (`REFACTOR(weight)`) | `JOB/SM.X` `0x800A32D4` |
+| Two calls to one function that differ only in constants, cross-jumped | A call in each arm of the `if`, not a variable for the constant | `JOB/SM.X` `0x800A32D4`, `0x800A0040` |
+| A loop store with a stepped value, made as a giv | Write the product in the store (`i * 0x20 - 0x10`), with no step variable | `JOB/SM.X` `0x800A32D4` |
+| A saved register that spreads from an index temporary to other blocks | A new index variable for that block. Do not use a variable again that has copies to other pseudos. | `JOB/SM.X` `0x800A32D4` |
+| An outer giv `C + 5i` with a copy, where ours puts the constant in the inner loop | The constant in a local: `k = 0xF0;` and `l + (i * 5 + k)` | `JOB/SM.X` `0x800A6804` |
+| `a * K + C` made before the add to x or y | Assign the term in the argument: `x + (t = a * 0x38 + 0x20)` | `JOB/SM.X` `0x800A6804` |
+| A byte store that shares an address with a halfword store, and a memory variable loaded again | The halfword store first. A byte store invalidates the memory variable, and a halfword store does not. | `JOB/SM.X` `0x800A6804` |
+| A clamp with `li` in the delay slot | `m = 8; if (a - b < 9) m = a - b;` | `JOB/SM.X` `0x800A6804` |
+| A compare tree `== 0`, `< 3`, `< 11`, `< 9` for four values | A `switch` with four cases. An `if` with two range tests folds into one. | `JOB/SM.X` `0x800A0040` |
+| Two key tests that each have their own store of 0 | Two `if`/`else if` statements. An `\|\|` joins them into one mask. | `JOB/SM.X` `0x800A0040` |
+| An ordering-table link with the masks `0xFF000000` and `0xFFFFFF` | The PsyQ `addPrim(ot, p)` macro on a `P_TAG` bit field | `JOB/SM.X` `0x800A0040` |
+| A loop counter in memory in each loop | One counter for all loops, whose address a call takes | `JOB/SM.X` `0x800A0040` |
+
+Not matched in round 8, US:
+
+- `ReflectorStorage_Run` `0x800A4D80` (4, new draft). The empty loop
+  removes the 3 differences that it shares with the weapon scene. The 4
+  left are one variable in `s0` where retail has `s2`. Retail probably
+  has one variable `k` with a priority below 1.5714: 33 references or
+  fewer at a life of 107, or a life of 115 or more at 36 references. Ours
+  has 36 and 107.
+- `TownMap_Enter` `0x800A15A4` (2, not changed). It is a sched1 order.
+- `JOB/VS.X` `0x8009FCE0` has a skeleton draft and a plan
+  ([`vs-split.md`](vs-split.md), "Corrections and additions of round
+  8"). A block of it can not match alone. `tools/match/try.py` has the
+  new options `--block A:B` and `--loose` to compare the shape of one
+  block.
+
+What the round showed: two of the three matches came from a trace and a
+careful first draft, with no compiler research. The third needed the
+pass-research method for its last 3 differences, after a search of 72
+forms did not move them.
+
 ## Porting to JP
 
 A US match is ported to JP with the same C file. Status: **measured**, JP
@@ -1002,6 +1055,42 @@ has the counts. They replace the file paths in the tables above.
 | `JOB/TM.X` `0x800A5B94` | `0x800A3D88` | 12 | No try in round 7 |
 | `JOB/TM.X` `0x800A35E8` | `0x800A190C` | 157 rows | Retail keeps `player` in `s4`, and ours in `s5`. 137 of 145 changed rows differ only in a register or an offset. The older count of 12 was of structure only. |
 | `JOB/VM.X` `0x800A5FB4` | `0x800A4584` | 171 rows | The same: 158 of 164 changed rows are register-only |
+
+JP round 8 (2026-12-20, JP disc) ported `TownMap_Run` (US `0x800A0040`, JP
+`0x8009EE30`), `WeaponStorage_Run` (US `0x800A32D4`, JP `0x800A1CC8`) and
+`JOB/VM.X` US `0x8009E290` (JP `0x8009C718`), which was open since JP
+round 4. JP `0x800A8734` of `JOB/VM.X` now has the name of its US twin,
+`D_800AAD58`. The JP weapon scene has no confirm dialog and no jump
+table, so its segment has no `.rodata` split.
+
+- `cse.c`, `cse_end_of_basic_block` and `cse_basic_block` (GCC 2.7.2): a
+  block that several jumps reach starts with an empty table. A copy of
+  the block for each test, each a fall-through of its own test, keeps the
+  values that cse knows from the `switch`. jump2 then joins the copies.
+- `expr.c`, `expand_expr`: for a global, the base goes into a register
+  before the variable offset, in each pointer and integer form. A comma
+  expression that sets the offset first changes the order.
+- `loop.c`, `simplify_giv_expr`: a giv can not start from a register that
+  loop optimization made. This keeps the JP `Records_Run` 1 off.
+
+| JP shows | Write | Where (US) |
+|---|---|---|
+| After a call, the index shift before the base address, where ours loads the base first | `(o = arg1 * 4, p = BASE, p[arg1].f ...)` | `JOB/VM.X` `0x8009E290` |
+| A refusal that stores through the address register of the `switch`, where ours makes a new address | One copy of the refusal for each failed test, each with its own `break` | `JOB/SM.X` `0x800A32D4` |
+| A `switch` with no jump table, and an object with no `.rodata` | No `.rodata` split for the JP segment | `JOB/SM.X` `0x800A32D4` |
+| A screen with a date that `Rest_Run` also draws | The JP date block of `Rest_Run` | `JOB/SM.X` `0x800A0040` |
+
+Open JP ports after round 8. This table replaces the one above.
+
+| US | JP | Left | First difference |
+|---|---|---|---|
+| `JOB/SM.X` `0x800A6804` | `0x800A4CF4` | 1 | Retail starts the giv of the grid loop at `gSave` and adds `0xD64` in each outer pass. Ours starts it at `gSave + 0xD64`. About 30 forms did not close it. |
+| `JOB/SM.X` `0x800B4E2C` | `0x800B2E78` | 2 | Not changed. `sched.c` `true_dependence` lets the load move before the zero store. |
+| `JOB/SM.X` `0x800BCF50` | `0x800BAE08` | 2 | The order can be fixed, but then a shift stays in the loop (5) |
+| `JOB/SM.X` `0x800CD6C4` | `0x800CAE80` | 3 | No try in round 8 |
+| `JOB/TM.X` `0x800A5B94` | `0x800A3D88` | 12 | No try in round 8 |
+| `JOB/TM.X` `0x800A35E8` | `0x800A190C` | 157 rows | One saved-register swap |
+| `JOB/VM.X` `0x800A5FB4` | `0x800A4584` | 171 rows | The same |
 
 Traps of JP round 7: a `volatile` `s16` read gives `lhu`, also inside a
 statement expression. `tools/match/jpport.py syms` gave a wrong JP address
