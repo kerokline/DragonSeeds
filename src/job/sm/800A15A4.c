@@ -14,8 +14,12 @@ typedef struct {
 } GsIMAGE;
 
 typedef struct {
+#ifdef VERSION_JP
+    /* 0x000 */ u8 unk0[0x228];
+#else
     /* 0x000 */ u8 unk0[0x238];
-    /* 0x238 */ u8 unk238;
+#endif
+    /* 0x238 */ u8 unk238; /* JP 0x228 */
 } Unk84350;
 
 typedef struct {
@@ -107,6 +111,29 @@ void TownMap_Enter(s32 place) {
         next = 0x1000A;
         break;
     case 0:
+#ifdef VERSION_JP
+        /* JP draws one panel with a fixed rectangle and has no loop. */
+        gSave.unk238 &= ~1;
+        func_800187F4(7);
+        func_8001A7B8(0);
+        func_800168F4(D_8009D8EC, (u8 *)0x80160000);
+        func_8001ACC4(D_800E48C4);
+        base = (u8 *)0x80160000;
+        func_80016AE0((u8 *)(((s32 *)base)[2] + (s32)base), (u8 *)0x80120000, 0);
+        func_8001AC08((u32 *)0x80120000, 0x280, 0, 0x2C0, 0x1F1);
+        func_80046C6C(0);
+        func_80016AE0((u8 *)(((s32 *)base)[3] + (s32)base), (u8 *)0x80120000, 0);
+        func_8001AC08((u32 *)0x80120000, 0x280, 0x100, 0x280, 0x1C0);
+        func_80046C6C(0);
+        func_80037CF0((u32 *)0x80120004, &image);
+        D_8008D830[0].unk0 = image.pmode;
+        D_8008D830[0].unk2 = 0x280;
+        D_8008D830[0].unk4 = 0x100;
+        D_8008D830[0].unk6 = 0x280;
+        D_8008D830[0].unk8 = 0x1C0;
+        D_8008A778 = 0x10002;
+        return;
+#else
         gSave.unk238 &= ~1;
         func_800187F4(7);
         base = (u8 *)0x80160000;
@@ -148,6 +175,7 @@ void TownMap_Enter(s32 place) {
         } while (0);
         next = 0x10002;
         break;
+#endif
     case 7:
         gSave.unk238 &= ~1;
         func_800187F4(3);
