@@ -611,6 +611,7 @@ All are US. Counts are from the splat function size divided by 4.
 
 ### `func_800BA3B4` (phase 3)
 
+- Matched in round 10: `src/job/vs/800BA3B4.c`.
 - 731 instructions. Frame `0x40`. Saves `ra`, `fp`, `s0`-`s7`. Two
   locals at `sp+0x10` and `sp+0x14`: the next slot of each player.
 - No jump table. Callees: `func_8001E1E8` (4), `func_80035E30` (6),
@@ -652,6 +653,7 @@ All are US. Counts are from the splat function size divided by 4.
 
 ### `func_800C276C` (arena)
 
+- Matched in round 10: `src/job/vs/800C276C.c`.
 - 683 instructions. Frame `0x110`. Saves `ra`, `fp`, `s0`-`s7`.
 - It copies 4 bytes of `.rodata` `D_8009E670` to `sp+0x60` with
   `lwl`/`lwr`: a local array or struct with an initializer.

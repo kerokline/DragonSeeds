@@ -1,0 +1,400 @@
+/* 22 differences (--aligned). First difference: retail clears the start flag (sh zero,2(v1)) one row before the D_800A8480 store; the rest is the 38F/395 load copies and the 0x50 y register in the draw tail. Notes: drafts/notes/r10-cm.md. */
+#include "common.h"
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} Pair;
+
+typedef struct {
+    s32 unk0;
+    s32 pad4[4];
+    s32 unk14;
+    s32 pad18[2];
+    s32 unk20;
+    s32 pad24[3];
+    s32 pad30;
+    s32 unk34;
+} D_800A84A8_t;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+} Slot;
+
+typedef struct {
+    Slot e[3];
+    u8 unk18;
+    u8 pad19;
+} D_80091DB8_t;
+
+typedef struct {
+    u8 pad0[0x321];
+    u8 unk321;
+    u8 unk322;
+    u8 pad323[0x348 - 0x323];
+    u8 unk348;
+    u8 unk349;
+    u8 pad34A[0x356 - 0x34A];
+    u16 unk356;
+    u16 unk358;
+    u16 unk35A;
+    u16 unk35C;
+    u16 unk35E;
+    u16 unk360;
+    u16 unk362;
+    u16 unk364;
+    u16 unk366;
+    u16 unk368;
+    u8 pad36A[0x380 - 0x36A];
+    u8 unk380;
+    u8 pad381;
+    u16 unk382;
+    u16 unk384;
+    u8 pad386[0x38F - 0x386];
+    u8 unk38F;
+    u8 unk390;
+    u8 pad391;
+    u8 unk392;
+    u8 unk393;
+    u8 unk394;
+    u8 unk395;
+    u8 unk396;
+    u8 pad397;
+    u8 unk398;
+    u8 unk399;
+    u8 unk39A;
+    u8 pad39B;
+    u16 unk39C;
+    u16 unk39E;
+    u8 pad3A0[0x1000 - 0x3A0];
+} Fighter;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    u8 unk6;
+    u8 pad7;
+    s16 unk8;
+    s16 unkA;
+} D_80084340_t;
+
+typedef struct {
+    u8 unk0[6];
+} D_800A5BE8_t;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+} D_800A66C8_t;
+
+typedef struct {
+    u8 unk0[12];
+} Item;
+
+typedef struct {
+    u8 unk0[20];
+} D_8008A7B0_t;
+
+typedef struct {
+    u8 unk0[0x6C];
+} D_80092248_t;
+
+typedef union {
+    s32 word;
+    struct {
+        s16 a;
+        s16 b;
+    } h;
+} Step_t;
+extern Step_t D_8008A76C;
+extern s32 D_800A8480;
+extern D_800A84A8_t D_800A84A8;
+extern Pair D_800A8498[];
+extern s32 gBattleCtx[];
+extern D_80091DB8_t gTeam[];
+extern s32 D_8008A9B8;
+extern s32 D_800A8430;
+extern s16 D_8008A756;
+extern s8 D_800884C0;
+extern D_800A5BE8_t D_800A5BE8[];
+extern D_800A66C8_t D_800A66C8[];
+extern Item D_800A2BE8[];
+extern Item D_800A30A4[];
+extern Fighter gSave[];
+extern u8 D_800A81FC[];
+extern D_80084340_t gBattleSetup;
+extern u8 D_800A83DC[];
+extern s32 gCmModeState;
+extern s32 gPadPaused;
+extern s32 D_800A8458;
+extern s32 D_8008A9AC;
+extern s16 D_800A80D0[];
+extern s16 D_800A80B0[];
+extern s16 D_800A815C[][8];
+extern D_80092248_t D_80092248[];
+extern s16 D_800972FC;
+extern D_8008A7B0_t D_8008A7B0[];
+extern D_8008A7B0_t D_8008A7D8[];
+
+s32 func_800A03D8(s32 arg0, s32 arg1);
+s32 func_8009EFF0(s32 arg0, s32 arg1);
+s32 func_800A19E0(s32 arg0);
+void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_8001A840(s32 mode, s16 id, s32 unused, s32 arg3);
+s32 Rng_Range(s32);
+void func_800A09E0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+                   s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
+void func_8001B324(s32 *arg0, s32 *arg1);
+void func_80035610(void *arg0, void *arg1, s32 arg2);
+void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7,
+                        s32 arg8);
+void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+
+/* US 0x8009F830 (JOB/CM.X) */
+void func_8009F830(void) {
+    s32 res[2];
+    s32 buf[8];
+    s32 p;
+    s32 n;
+    s32 id;
+    Pair *c;
+    s32 x;
+    s32 k;
+    s32 y;
+
+    if (D_8008A76C.h.b != 0) {
+        D_8008A76C.h.b = 0;
+        D_800A8480 = 0;
+        D_800A84A8.unk0 = 0;
+        D_800A84A8.unk20 = 0;
+        D_800A8498[0].unk0 = 0;
+        D_800A8498[0].unk4 = 0;
+        D_800A8498[1].unk0 = 0;
+        D_800A8498[1].unk4 = 0;
+        if (gBattleCtx[5] == 0) {
+            gTeam[0].unk18 = 0;
+            gTeam[1].unk18 = 0;
+        } else {
+            switch (gBattleCtx[6]) {
+            case 0:
+                D_800A8498[0].unk0 = 1;
+                D_800A8498[1].unk0 = 0;
+                D_800A8498[1].unk4 = 0;
+                D_800A8498[0].unk4 = gBattleCtx[13];
+                gTeam[1].unk18 += 1;
+                break;
+            case 1:
+                D_800A8498[0].unk0 = 0;
+                D_800A8498[0].unk4 = 0;
+                D_800A8498[1].unk0 = gBattleCtx[6];
+                D_800A8498[1].unk4 = gBattleCtx[14];
+                gTeam[0].unk18 += 1;
+                break;
+            default:
+                if (D_8008A9B8 != 0) {
+                    gTeam[0].unk18++;
+                    gTeam[1].unk18++;
+                }
+                break;
+            }
+            if (gTeam[0].unk18 < 3) {
+                if (gTeam[1].unk18 < 3) {
+                    goto skip;
+                }
+                goto zero;
+            }
+            if (gTeam[1].unk18 >= 3) {
+                D_800A8430 = 2;
+            } else {
+                D_800A8430 = 1;
+            }
+            goto setstep;
+        zero:
+            D_800A8430 = 0;
+        setstep:
+            D_8008A76C.word = 0x10003;
+        }
+    skip:
+        D_800A84A8.unk14 = gTeam[0].unk18;
+        D_800A84A8.unk34 = gTeam[1].unk18;
+    }
+    switch (D_800A8480) {
+    case 1:
+        Fade_Start(0x10000, 0x20, 0x60000000, 0);
+        D_800A8480++;
+        goto common;
+    case 3:
+        D_800A8480++;
+    case 4:
+        res[0] = func_800A03D8(0, 0);
+        res[1] = func_800A03D8(1, 0);
+        if (res[0] == 1 && res[1] == res[0]) {
+            D_800A8480++;
+        } else if (res[0] == 2) {
+            D_800A8430 = 1;
+            D_800A8480 = 7;
+        } else if (res[1] == 2) {
+            D_800A8430 = 0;
+            D_800A8480 = 7;
+        }
+        break;
+    case 5:
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
+        func_8001A840(1, 0, 0x10E, 0x1E);
+        D_800A8480++;
+    case 6:
+        res[0] = func_800A03D8(0, 1);
+        res[1] = func_800A03D8(1, 1);
+        if (D_8008A756 == 0) {
+            D_800884C0 = 1;
+            D_800A8480 = 100;
+        }
+        break;
+    case 7:
+        Fade_Start(0x10001, 0x20, 0x60000000, 0);
+        D_800A8480++;
+    case 2:
+    case 8:
+    common:
+        res[0] = func_800A03D8(0, 1);
+        res[1] = func_800A03D8(1, 1);
+        if (D_8008A756 == 0) {
+    case 0:
+            D_800A8480++;
+        }
+        break;
+    case 9:
+        D_8008A76C.word = 0x10003;
+        break;
+    default:
+        for (p = 0; p < 2; p++) {
+            n = gTeam[p].unk18;
+            id = gTeam[p].e[n].unk0;
+            n = D_800A5BE8[id].unk0[0];
+            gSave[p].unk321 = n;
+            n = D_800A5BE8[id].unk0[1];
+            gSave[p].unk322 = n;
+            n = D_800A5BE8[id].unk0[2];
+            gSave[p].unk348 = n;
+            n = D_800A5BE8[id].unk0[3];
+            gSave[p].unk349 = n;
+            n = D_800A66C8[id].unk0;
+            gSave[p].unk356 = n;
+            n = D_800A66C8[id].unk2;
+            gSave[p].unk358 = n;
+            n = D_800A66C8[id].unk4;
+            c = &D_800A8498[p];
+            if (c->unk0 == 0) {
+                gSave[p].unk35A = n;
+            } else {
+                gSave[p].unk35A = (u16)c->unk4 + n / 2;
+                if ((s16)gSave[p].unk35A >= n) {
+                    gSave[p].unk35A = n;
+                }
+                gSave[p].unk35C = 0;
+            }
+            n = D_800A66C8[id].unkC;
+            gSave[p].unk360 = 0;
+            gSave[p].unk35E = n;
+            n = D_800A66C8[id].unkA;
+            gSave[p].unk364 = 0;
+            gSave[p].unk362 = n;
+            n = D_800A66C8[id].unk6;
+            gSave[p].unk368 = 0;
+            gSave[p].unk366 = n;
+            n = D_800A66C8[id].unk8;
+            gSave[p].unk380 = n;
+            n = func_8009EFF0(0, id);
+            gSave[p].unk384 = n;
+            n = func_8009EFF0(1, id);
+            gSave[p].unk382 = n;
+            n = D_800A5BE8[id].unk0[4];
+            gSave[p].unk38F = n;
+            n = D_800A5BE8[id].unk0[5];
+            gSave[p].unk395 = n;
+            gSave[p].unk39C = gSave[p].unk321;
+            gSave[p].unk39E = D_800A81FC[gSave[p].unk348 + gSave[p].unk349 * 6];
+            gSave[p].unk390 = D_800A2BE8[gSave[p].unk38F].unk0[2];
+            gSave[p].unk392 = D_800A2BE8[gSave[p].unk38F].unk0[4];
+            gSave[p].unk393 = func_800A19E0(0);
+            gSave[p].unk394 = D_800A2BE8[gSave[p].unk38F].unk0[10];
+            gSave[p].unk396 = D_800A30A4[gSave[p].unk395].unk0[2];
+            gSave[p].unk398 = D_800A30A4[gSave[p].unk395].unk0[4];
+            gSave[p].unk399 = func_800A19E0(1);
+            gSave[p].unk39A = D_800A30A4[gSave[p].unk395].unk0[10];
+        }
+        gBattleSetup.unk0 = 1;
+        gBattleSetup.unk2 = 2;
+        gBattleSetup.unk4 = 0;
+        id = Rng_Range(2);
+        gBattleSetup.unk6 = D_800A83DC[id];
+        gBattleSetup.unk8 = 0;
+        gBattleSetup.unkA = 0;
+        gBattleCtx[0] = 0x10002;
+        gBattleCtx[2] = 4;
+        gBattleCtx[3] = 4;
+        gBattleCtx[1] = 0;
+        gBattleCtx[6] = 0;
+        gBattleCtx[8] = 0;
+        gBattleCtx[7] = 0;
+        gBattleCtx[9] = 0;
+        gBattleCtx[10] = 0;
+        gBattleCtx[11] = 0;
+        gBattleCtx[12] = 0;
+        gCmModeState = 0x10003;
+        gBattleCtx[5]++;
+        break;
+    }
+    if (gPadPaused == 0) {
+        D_800A8458++;
+    }
+    if (D_800A8458 >= 14) {
+        D_800A8458 = 0;
+    }
+    Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+    n = D_8008A9AC + 1;
+    if (n >= 1000) {
+        n = 999;
+    }
+    func_8001B324(&n, buf);
+    for (n = 0; n < 3; n++) {
+        if (n == 0 && buf[5] == 0) {
+            continue;
+        }
+        if (n == 1 && buf[6] == 0 && buf[5] == 0) {
+            continue;
+        }
+        Text_DrawGlyph(buf[n + 5] + 0x5B6, n * 8 + 0xB0, 0x28, 3);
+    }
+    for (n = 0; n < 22; n++) {
+        Text_DrawGlyph(D_800A80D0[n], n * 8 + 0x78, 0x28, 3);
+    }
+    id = 0x50;
+    for (p = 0; p < 2; p++) {
+        x = p * 0xA0 + 0x10;
+        Text_DrawGlyph(0x5B7 + p, x, 0x50, 3);
+        for (n = 0; n < 15; n++) {
+            Text_DrawGlyph(D_800A80B0[n], x + (k = n * 8 + 8), id, 3);
+        }
+    }
+    n = 6;
+    func_8001AE4C(n, 0, 0x280, 0, 0x50000000, D_800A815C[n][0], D_800A815C[n][1],
+                  D_800A815C[n][2], D_800A815C[n][3], D_800A815C[n][4], D_800A815C[n][5], 0x3B0,
+                  0x1E4);
+    func_80035610(&D_80092248[0], &D_8008A7B0[D_800972FC], 0);
+    func_800A09E0(1, 0x20, 0x10, 1);
+    func_8001AE4C(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0, 0x3A0, 0x1E0);
+    func_80035610(&D_80092248[0], &D_8008A7B0[D_800972FC], 0);
+    func_8001AE4C(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
+    func_80035610(&D_80092248[1], &D_8008A7D8[D_800972FC], 1);
+}

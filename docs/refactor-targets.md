@@ -1,6 +1,6 @@
 # Refactor targets
 
-Status: **measured**, US and JP rounds 4 to 9 (2026-12-19, 2026-12-20). Each row is a place where
+Status: **measured**, US and JP rounds 4 to 10 (2026-12-19 to 2026-12-21). Each row is a place where
 the matching C has a form that exists only to make the compiler choose the
 retail registers or the retail order. The form is correct C, and the
 function matches. But the original source probably had something else
@@ -43,6 +43,7 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/CM.X` | `0x8009F43C` | `src/job/cm/8009F43C.c:61` | `do { total = 0; } while (0);` gives `total` one more reference. It then ranks between `i` and `arg0`, and gets `s2`. Round 5. |
 | `JOB/CM.X` | `0x8009F43C` | `src/job/cm/8009F43C.c:87` | A dead `n = i;`. It is not a block, but it has the weight tag. It makes the last use of `i` later than that of `total`, so cse2 keeps `i` in the loop entry test. 24 statement orders without it did not match. Round 5. |
 | `JOB/VS.X` | `0x800AC724` | `src/job/vs/800AC724.c:57` | Around the inner loop, as in `0x800AC548`. It adds loop depth with no invariant motion. About 24 plain forms did not match. Round 5. |
+| `JOB/VS.X` | `0x800C276C` | `src/job/vs/800C276C.c:122` | A union `y` of an `s32` and a `POLY_FT4 *`. It is not a block, but it has the weight tag. Retail keeps the strip x offset and the sprite pointer of the last loop in one register (`s4`), so one object must hold both. Two plain locals give 10 differences. Round 10. |
 | `JOB/VS.X` | `0x800B7C54` | `src/job/vs/800B7C54.c:247` | `do { c = 0x26808080; } while (0);`. The loop notes keep the colour constant before `z` in sched1. It is a schedule barrier, not a count change. Round 5. |
 
 ## Count forms
