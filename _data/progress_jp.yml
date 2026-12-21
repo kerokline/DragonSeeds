@@ -1,6 +1,6 @@
 # Written by tools/progress.py on the main branch. Do not edit by hand.
 updated: 2026-12-21
-commit: 3d05677797f0
+commit: 8a2f3170a7c8
 version: jp
 images:
   - name: SLPS_015.14
@@ -45,9 +45,9 @@ images:
   - name: JOB/SM.X
     game:
       functions: 165
-      functions_matched: 147
+      functions_matched: 149
       bytes: 245172
-      bytes_matched: 148332
+      bytes_matched: 162324
       functions_asm: 0
       bytes_asm: 0
   - name: JOB/TM.X
@@ -69,8 +69,8 @@ images:
   - name: JOB/VS.X
     game:
       functions: 104
-      functions_matched: 88
+      functions_matched: 90
       bytes: 155092
-      bytes_matched: 58108
+      bytes_matched: 67380
       functions_asm: 0
       bytes_asm: 0
