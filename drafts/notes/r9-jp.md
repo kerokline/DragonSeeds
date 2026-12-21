@@ -50,3 +50,46 @@ unless the text says US.
 - JP symbols, from the relocations: as round 7 listed them.
 
 ## Records_Run, US `0x800A6804`, JP `0x800A4CF4`
+
+- Start: 1. Retail keeps the outer giv `&gSave + j * 5` in `s1` and adds
+  0xD64 in each outer pass. Ours started the giv at `gSave + 0xD64`.
+- Rule 1 (loop.c, `strength_reduce` and `simplify_giv_expr`): the add of
+  0xD64 must set a register that is not a giv. A user variable that is
+  set in other places too (`n_times_set` > 1) is never a giv. A fresh
+  local is a giv, and as a user variable it pays `copy_cost`, so it is
+  "not worth while" (17).
+- Rule 2 (fold and `plus_constant`): with `&gSave` in the sum, fold or
+  `plus_constant` joins 0xD64 with the symbol, in every spelling tried
+  (13 to 16). A pointer local `p = (u8 *)&gSave` stops this.
+- `p` set before the loops, `v = (s32)(p + j * 5) + 0xD64`: the giv part
+  matched, 18 left. The inner loop then had 4 moved insns, not 5.
+  `move_movables` lowers the threshold by 3 for each move. The y sum
+  `y + j * 0x38` then met `threshold * savings * lifetime >= insn_count`
+  (64 insns in the inner loop) and moved out, so it got a copy in each
+  outer pass. In the 1-left form it was "not desirable" after 5 moves.
+- Fix: set `p` in the inner loop test itself,
+  `(v = (s32)((p = (u8 *)&gSave) + j * 5) + 0xD64) + n`. Its two insns
+  are movables of the inner loop: 6 moves before the y sum, which the
+  loop dump then calls "not desirable". 0.
+  The same with `w`: 0. With `t`: 13. `(j * 5 + (p = ...))`: 0.
+- Other tries: a biv pointer `p += 5` (25, the 0xD64 goes into the load
+  offset); `c = 0xD64` in a local (14 to 27); `(t = (s32)(p + j * 5) +
+  0xD64)` with `p` set before the loop (25).
+- JP rodata: the jump table is at file offset 0x4C0 to 0x4E0 (searched
+  by its words). `D_800E4680_jp` is the JP address that the map already
+  names `D_800E4680` (from `0x800A18AC`), so the file uses that name.
+
+## Rules found this round (GCC 2.7.2 source, held on Cygnus 2.7.2)
+
+- `loop.c`, `move_movables`: the threshold falls by 3 for each moved
+  insn. A set added to the inner loop (a user pointer set inside the
+  loop test) can keep a later sum in the loop.
+- `loop.c`, `strength_reduce`: the start of a reduced giv is emitted
+  after the moved insns. A counter written as a giv of the loop index
+  gets its start after the hoisted values.
+- `sched.c`, `init_alias_analysis` and `memrefs_conflict_p`: a base
+  pseudo set once with a `REG_EQUAL` symbol is a known constant, so a
+  load through it does not conflict with a stack argument store.
+- `sched.c`: sched1 schedules backwards and fills a load delay with a
+  ready insn. sched2 then keeps the order of a store and a load that
+  sched1 made (anti dependence after reload).
