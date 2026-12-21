@@ -207,10 +207,13 @@ The screen shows only two digits of each number. So a gain of 100 or
 more shows only its last two digits.
 
 The rows of the screen have the labels Muscle, Special and Speed, in this
-order. The code writes MUSCLE to the first row, SPEED to the second row
-and SPECIAL to the third row. So the row with the label Special shows the
-SPEED gain. The row with the label Speed shows the SPECIAL gain. This
-looks like a mistake in the game, and it is not checked in play.
+order. The code writes MUSCLE to the first row, SPECIAL to the second row
+and SPEED to the third row. So each row shows the gain of its label.
+
+An earlier version of this page said that the SPEED and SPECIAL numbers
+were in the rows of the other. That was an error. The decompiled code of
+the training scene now matches the North American disc, and it shows the
+correct order.
 
 After the numbers, the host says a comment. The game selects it at random
 from 8 lines. It does not depend on the result.

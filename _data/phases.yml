@@ -14,10 +14,10 @@ phases:
     note: Both exes and all fourteen overlays rebuild to their retail SHA-1. The US exe game code is split into 8 source files. One part and the SDK are not split into files yet.
   - name: "3. Matching"
     state: active
-    note: 493 of 543 US game functions are matched after ten rounds. The US game text is decoded, and 202 functions and objects have names. The work goes on in rounds of parallel units.
+    note: 499 of 543 US game functions are matched after twelve rounds. The US game text is decoded, and 202 functions and objects have names. The work goes on in rounds of parallel units.
   - name: "4. Japanese disc"
     state: active
-    note: "The Japanese disc builds from the same C. 479 Japanese functions match. 5 US matches are not ported yet, and 6 have no Japanese twin. 179 C files need a VERSION_JP conditional."
+    note: "The Japanese disc builds from the same C. 483 Japanese functions match. 7 US matches are not ported yet, and 6 have no Japanese twin. 181 C files need a VERSION_JP conditional."
   - name: "5. Native build"
     state: not started
     note: The same C, built as a 64-bit program for Windows first.
