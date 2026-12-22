@@ -75,11 +75,31 @@ the result in the doc it belongs to.
      json-c, one file for each group of objects, decoded text as the
      record, one program for the two discs, a refill at each overlay
      load, a seam macro for `const`, and one shared exe header first.
-     - These come before the data lanes of the images: the shared exe
-       header, the group name in each definition and the `const` macro
-       in `gendata.py`, and the text codec with its round-trip test
-       (US, then the JP code map). The objects that are not text and
-       not exe objects do not wait for the text codec.
+     - The things that the data lanes of the images need are done
+       (2026-12-22): `include/exe.h`, the purpose tags, `DISC_CONST`,
+       the text codec, and the pointer cases in `gendata.py`. The next
+       work is step 2 of "The order of work": the data lanes of the
+       images. [`native-data.md`](native-data.md), "How to do the next
+       image", is the procedure.
+     - For each lane: include `exe.h` in the overlay header, and do not
+       repeat its type names. Mark a fixed address with `PS1_FIXED`,
+       because the value alone does not tell a fixed address from a
+       place in an overlay. Leave an object with a float or a bit field
+       as asm, and report it: `gendata.py` stops on them (4 objects of
+       SM). The name of an overlay object must not go in the exe map
+       `config/symbol_addrs.<version>.txt`: another overlay can have
+       data at that address. The exe data lane needs a symbol map that
+       only the exe config lists.
+     - json-c: do not pin 0.18. With `JSON_TOKENER_STRICT` it refuses
+       each byte above `0x7F`, so all JP text fails. Its change log says
+       that 0.19 corrects this. 0.19 is not tested here: test it with
+       JP text before the pin. The O1 proof ran with the 0.18 library
+       of the system and the strict flag off.
+     - Second names stay for 8 places inside exe objects, where the
+       member access does not match or an overlay link has no symbol
+       for the parent (`include/exe.h`, "overlaps"). 16 functions read
+       a shared object through a local view, tagged `REFACTOR(view)`
+       ([`refactor-targets.md`](refactor-targets.md)).
      - Order from the inventory ([`data-map.md`](data-map.md), section
        9): TM, VM and CM in one lane, then DM, VS and SM (2 or 3 lanes)
        at the same time, then the exe last. Make the shared header of
@@ -116,10 +136,10 @@ the result in the doc it belongs to.
    - Defects that the spike saw in the matched C. Each needs a seam or a
      `DIVERGENCE.md` entry, not a change of the matching form:
      `src/main/80016A44.c:12` (`Mem_Move` counts down with an unsigned
-     `i >= 0`; no caller found), `src/job/sm/800D1F18.c:710` (9 values
-     into an array of 8), `src/job/sm/800CC338.c:100` (US arm, a local
-     read with no value), `src/job/sm/800B4E2C.c:122` (JP, no defined
-     order), and `src/job/sm/800C2A50.c:170` and `800C6A84.c` (a compare
+     `i >= 0`; no caller found), `src/job/sm/800D1F18.c:641` (9 values
+     into an array of 8), `src/job/sm/800CC338.c:82` (US arm, a local
+     read with no value), `src/job/sm/800B4E2C.c:109` (JP, no defined
+     order), and `src/job/sm/800C2A50.c:141` and `800C6A84.c` (a compare
      of an array address: the type of `gSave.unk344` is possibly wrong).
    - Open from the library split ([`sdk.md`](sdk.md)): decide how to
      count the library code in `JOB/DM.X` (the `Mdec_` functions are
@@ -127,7 +147,7 @@ the result in the doc it belongs to.
      object). `tools/progress.py` counts the `Mdec_` functions as game
      code. `tools/match/pairs.py` can pair 19 more library functions by
      name. The library rodata, data and BSS are not split by object.
-     Three comments are out of date: `src/job/vs/8009FCE0.c:14`
+     Three comments are out of date: `src/job/vs/8009FCE0.c:15`
      (`RotMatrix`, the calls are `RotMatrixZYX`), and "not named yet" in
      `src/main/8001A938.c` and `src/job/sm/800A15A4.c`.
    - `Snd_StopBgm` (US `0x8001A7F0`) calls `SsSeqPause`, and
@@ -219,7 +239,14 @@ the result in the doc it belongs to.
    the music sequence plays. The JP code does not have it.
 9. **Decompress the `DT/*.DAT` files.** 13 of them differ between the
     discs, and they can hold text. The decompressor is probably the LZSS
-    file at US `0x80016AE0` ([`exe-files.md`](exe-files.md)).
+    file at US `0x80016AE0` ([`exe-files.md`](exe-files.md)). Entries 0
+    to 2 of `DT/D0.DAT` are LZSS-packed TIM pictures of the font
+    (unpacked in a scratch folder, 2026-12-22, [`text-codec.md`](text-codec.md)).
+    To raise the JP text that people can read, write the kanji of the
+    font picture into the JP map of `tools/native/textcodec.py`. By
+    eye, they are in the order of the Japanese school grades (not
+    confirmed). Two marks, JP `0x001` and `0x015`, are 481 of the 5,245
+    escapes.
 10. **When C files get more than one function, compile with `-O3`.**
    One-function files are the same at `-O2` and `-O3`. A file with several
    functions is not ([`toolchain.md`](toolchain.md)).
@@ -232,6 +259,13 @@ the result in the doc it belongs to.
 
 ## Traps
 
+- **`try.py` and `reloc.py` can give 0 when the link fails.** An overlay
+  link has only the symbols that its retail code refers to. A C file that
+  names the parent of such a symbol (`D_80092148` for `D_80092150` in DM,
+  US) compiles and compares, but the overlay does not link. Only `make`
+  shows this.
+- **A change to a header in `include/` builds all of `src/` again.** Each
+  C object depends on the shared headers since the exe header.
 - **A lane must delete only its own scratch files.** In round 14 a lane
   ran `rm` with a wide pattern in `build/match/` and deleted a script of
   another lane. Give each lane a folder of its own. Tell it to keep work

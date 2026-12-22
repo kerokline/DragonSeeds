@@ -507,7 +507,10 @@ def read_types(side, out):
             o = addr is not None and side.find(image, addr)
             if not o:
                 continue
-            m = re.search(r"([A-Za-z_]\w*)\s*[\s*(]\s*\**" + re.escape(name) + r"\b", lines[(line or 1) - 1])
+            # A declaration in a shared header has a line of that header, not of
+            # this file. Then the line has no such name, and there is no tag.
+            text = lines[line - 1] if line and line <= len(lines) else ""
+            m = re.search(r"([A-Za-z_]\w*)\s*[\s*(]\s*\**" + re.escape(name) + r"\b", text)
             tag = m.group(1) if m and m.group(1) not in ("struct", "extern", "volatile", "const") else None
             if addr == o.addr:
                 o.decls.append((kind, path, line, name, tag))
