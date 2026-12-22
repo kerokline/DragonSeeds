@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 #include "gte.h"
 
 typedef struct {
@@ -19,7 +18,7 @@ typedef struct {
     u32 rgb2;
     s32 xy2;
     s32 uv2;
-} POLY_GT3;
+} BeamGt3;
 
 /* A PsyQ POLY_GT4 (libgpu.h layout), with the colors as words. */
 typedef struct {
@@ -36,7 +35,7 @@ typedef struct {
     u32 rgb3;
     s32 xy3;
     s32 uv3;
-} POLY_GT4;
+} BeamGt4;
 
 /* REFACTOR(view): the number of the active buffer, read as a member of a
    struct. The compiler then reads it again in each pass of the loop. */
@@ -46,8 +45,8 @@ typedef struct {
 #define BUFFER_NO (((BufferNo *)&D_800972FC)->unk0)
 
 /* US 0x800B15B4 */
-void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], POLY_GT3 *tp, s16 nquad,
-                   s16 (*quad)[4], POLY_GT4 *qp, u8 r, u8 g, u8 b, s32 h, s32 h2) {
+void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], BeamGt3 *tp, s16 nquad,
+                   s16 (*quad)[4], BeamGt4 *qp, u8 r, u8 g, u8 b, s32 h, s32 h2) {
     SVECTOR off;
     SVECTOR v0;
     SVECTOR buf[3];
@@ -58,8 +57,8 @@ void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], POLY_GT3 *t
     u32 black;
     GsOT *ot;
     GsOT *ot2;
-    POLY_GT3 *p;
-    POLY_GT4 *q;
+    BeamGt3 *p;
+    BeamGt4 *q;
     s16 (*t)[3];
     s16 (*u)[4];
     s32 *SZ;

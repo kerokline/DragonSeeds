@@ -1,39 +1,4 @@
-#include "common.h"
-
-/* A PsyQ POLY_FT4 (libgpu.h layout). */
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} POLY_FT4;
-
-extern u8 *gFxPrimAlloc;
-extern POLY_FT4 *D_800CB800[];
-extern POLY_FT4 *D_800CB810[];
-
-typedef struct {
-    u32 unk0;
-    u32 unk4;
-    u16 unk8;
-    u16 unkA;
-} Struct_800C4A24;
-
-extern u8 *gFxPrimAlloc;
-extern POLY_FT4 *D_800C9340[];
-extern POLY_FT4 *D_800C9350[];
-extern Struct_800C4A24 D_800C4A24;
-extern Struct_800C4A24 D_800C4A30;
+#include "vs.h"
 
 /* US 0x800AE240 */
 void Fx_InitChargeFire10(s32 arg0) {
@@ -41,8 +6,8 @@ void Fx_InitChargeFire10(s32 arg0) {
     s32 i;
     s32 j;
     s16 k;
-    Struct_800C4A24 *src;
-    Struct_800C4A24 *src2;
+    PrimUv *src;
+    PrimUv *src2;
     POLY_FT4 *base;
 
     base = (POLY_FT4 *)gFxPrimAlloc;

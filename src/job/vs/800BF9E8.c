@@ -1,13 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_800EDBB8;
+#include "vs.h"
 
 void Model_MoveTexRows(s32 arg0);
 void GsMapModelingData(u32 *arg0);
@@ -15,17 +6,6 @@ void GsLinkObject4(u32 *arg0, GsDOBJ2 *arg1, s32 arg2);
 void Fx_Init(s32 arg0, s32 arg1);
 
 extern s32 D_801B0008;
-
-extern u32 *D_800C9100[];
-extern u32 *D_800C7970[];
-extern u32 *D_800C7980[];
-extern s32 D_800EDBF4;
-extern s32 D_800EDB20[];
-extern s16 gVirtualBattle;
-extern Struct_800EDBB8 gFighterAnim[];
-extern s32 D_800EDB30;
-extern GsDOBJ2 D_800EEE50[2][20];
-extern GsCOORDINATE2 D_800EF898[2][20];
 
 /* US 0x800BF9E8 */
 void Fighter_InitModels(void) {

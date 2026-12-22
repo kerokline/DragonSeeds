@@ -1,38 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
-    u8 unk8;
-    u8 pad9;
-    u8 unkA;
-    u8 padB;
-} Struct_8009E404;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} Struct_800EDBE0;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} Struct_800EC0C8;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} Struct_800EDBA8;
-
-typedef struct {
-    u8 pad0[0x34];
-    s32 unk34;
-    s32 unk38;
-    s32 unk3C;
-} Struct_800EE5B8;
+#include "vs.h"
 
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlayXa(s32 arg0);
@@ -61,34 +27,6 @@ void Fighter_SetAnim(s32 arg0, s32 arg1);
 #define BD314_X9 -8
 #endif
 
-extern const Struct_8009E404 D_8009E404[];
-extern s32 D_800C8E5C;
-extern s32 D_800C8E60;
-extern u8 D_800C8F14[][11];
-extern Struct_800EC0C8 gFxAction[];
-extern s32 gFlashMode;
-extern s32 gCamOrbitMotion;
-typedef struct {
-    s32 unk0[2];
-    s32 unk8[2];
-} Struct_800EDB68;
-
-extern s32 gCommands[][2];
-extern s32 gBattleRound;
-extern s16 gFxSeq[];
-extern Struct_800EDBA8 gVibration[];
-extern s32 gFighterAnim[];
-extern s32 D_800EDBC0;
-extern s32 D_800EDBD4;
-extern Struct_800EDBE0 gCamOrbit;
-extern s32 gBattleFlags;
-extern Struct_800EE5B8 D_800EE5B8[];
-extern s32 gFighterStatus[];
-extern s32 D_800EEE1C;
-extern s32 gCamMode;
-extern s32 gSeRequest;
-extern s32 D_800EF894;
-
 /* US 0x800BD314 */
 void Battle_EndOnePlayer(void) {
     RECT rect;
@@ -104,7 +42,7 @@ void Battle_EndOnePlayer(void) {
         D_8008D610[20] = 0;
         D_8008D610[24] = 0x14A;
         if (gBattleFlags & 0x4000) {
-            if (D_800EEE1C > 0) {
+            if (gFighterStatus[1].unk0 > 0) {
                 D_8008D610[21] = hi;
 #ifndef VERSION_JP
                 gSprites[8].attribute = hi;
@@ -113,18 +51,18 @@ void Battle_EndOnePlayer(void) {
             } else {
                 Fighter_SetAnim(1, 8);
                 gCamMode = D_800C8F14[D_800EE5B8[1].unk38][D_800EE5B8[1].unk3C] + 1;
-                gCamOrbit.unk0 = 0xC0;
-                gCamOrbit.unk2 = 0x780;
+                gCamOrbit.rot.vx = 0xC0;
+                gCamOrbit.rot.vy = 0x780;
                 Tex_SetSprite(3, &gSprites[9], 0, 0);
 #ifndef VERSION_JP
                 gSprites[8].attribute = hi;
 #endif
                 gSprites[9].attribute = hi;
                 gBattleCtx[7] = 1;
-                D_800EF894 = D_800C8E60;
+                gSeRequest[1] = D_800C8E5C[1];
                 if (gCommands[0][gBattleRound] != 5) {
                     for (n = 3; n >= 0; n--) {
-                        gFxAction[n].unk2 = 0;
+                        gFxAction[n][1] = 0;
                     }
                 }
             }
@@ -136,7 +74,7 @@ void Battle_EndOnePlayer(void) {
             n = BD314_ROW;
             mode = 0x20001;
             gSprites[9].x = BD314_X9;
-            if (gFighterStatus[0] > 0) {
+            if (gFighterStatus[0].unk0 > 0) {
                 gCamMode = 8;
                 D_8008D610[24] = 0x14A;
                 if (gBattleFlags & 0x8000) {
@@ -153,10 +91,10 @@ void Battle_EndOnePlayer(void) {
             } else {
                 Fighter_SetAnim(0, 8);
                 gCamMode = D_800C8F14[D_800EE5B8[0].unk38][D_800EE5B8[0].unk3C];
-                gSeRequest = D_800C8E5C;
+                gSeRequest[0] = D_800C8E5C[0];
             }
-            gCamOrbit.unk0 = 0xC0;
-            gCamOrbit.unk2 = 0x80;
+            gCamOrbit.rot.vx = 0xC0;
+            gCamOrbit.rot.vy = 0x80;
 #ifndef VERSION_JP
             if (n == 5) {
                 gSprites[8].x = -0x68;
@@ -177,14 +115,14 @@ void Battle_EndOnePlayer(void) {
             gBattleCtx[6] = 1;
             if (gCommands[1][gBattleRound] != 5) {
                 for (n = 3; n >= 0; n--) {
-                    gFxAction[n].unk0 = 0;
+                    gFxAction[n][0] = 0;
                 }
             }
         }
         gCamOrbitMotion = 0;
-        gBattleCtx[10] = gFighterStatus[6];
-        gBattleCtx[11] = gFighterStatus[3];
-        gBattleCtx[12] = gFighterStatus[4];
+        gBattleCtx[10] = gFighterStatus[0].unk18;
+        gBattleCtx[11] = gFighterStatus[0].unkC;
+        gBattleCtx[12] = gFighterStatus[0].unk10;
     }
     if (gBattleSetup.unk2 == 1) {
 #ifndef VERSION_JP
@@ -195,7 +133,7 @@ void Battle_EndOnePlayer(void) {
     i = ++D_8008D610[20];
     flags = gBattleFlags;
     if (flags & 0x4000) {
-        if (i >= D_800EDBD4 + 40) {
+        if (i >= gFighterAnim[1].unk8 + 40) {
             D_8008D610[21] = 0x80000000;
         }
         if (i >= 10 && BD314_SKIP_PAD) {
@@ -204,11 +142,11 @@ void Battle_EndOnePlayer(void) {
             gFxSeq[0] = -1;
             gFxSeq[1] = -1;
             for (n = 0; n < 6; n++) {
-                gFxAction[n].unk0 = 0;
-                gFxAction[n].unk2 = 0;
+                gFxAction[n][0] = 0;
+                gFxAction[n][1] = 0;
             }
             D_8008D610[21] = 0x80000000;
-            gFighterAnim[6] = gFighterAnim[7] - 1;
+            gFighterAnim[1].unk4 = gFighterAnim[1].unk8 - 1;
         }
     } else if (gBattleSetup.unk2 == 1) {
         if (i >= 10) {
@@ -224,11 +162,11 @@ void Battle_EndOnePlayer(void) {
                 goto end;
             }
         }
-    } else if (i >= D_800EDBC0 + 10) {
+    } else if (i >= gFighterAnim[0].unk8 + 10) {
         gCamOrbitMotion = 0;
         gCamMode = 0x11;
-        gCamOrbit.unk0 = 0x20;
-        gCamOrbit.unk2 = 0x780;
+        gCamOrbit.rot.vx = 0x20;
+        gCamOrbit.rot.vy = 0x780;
         gBattleFlags = flags & ~0x80;
         gBattleFlags &= ~2;
         if (i == 0x14A) {

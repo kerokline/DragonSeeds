@@ -1,43 +1,6 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-} Struct_800EEDF8;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC[4];
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C[5];
-} Struct_800EE5B8;
+#include "vs.h"
 
 s32 rand(void);
-
-extern s16 gAiMood[];
-extern s32 gCommandUser;
-extern s32 gCommandTarget;
-extern Struct_800EE5B8 D_800EE5B8[];
-extern s32 gBattleRound;
-extern s32 gCommands[][2];
-extern s32 gEvadeState;
-extern s32 gBattleFlags;
-extern s32 D_800C7968[];
-extern Struct_800EEDF8 gFighterStatus[];
-extern s32 gPendingDamage[];
 
 /* US 0x800BBC78 */
 void Battle_CmdSpecial(void) {

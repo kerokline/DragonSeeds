@@ -1,73 +1,12 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    u16 x, y, w, h;
-    u8 u, pad9, v, padB;
-} Row12;
-
-typedef struct {
-    Row12 a;
-    Row12 b;
-} Row24;
-
-typedef struct {
-    s32 unk0;
-    u8 pad4[0x18];
-    s32 unk1C;
-    u8 pad20[4];
-} Struct_800EEDF8;
-
-typedef struct {
-    u8 pad0[4];
-    s32 unk4;
-    u8 pad8[4];
-    s32 unkC;
-    u8 pad10[0x24];
-    s32 unk34;
-    u8 pad38[8];
-} Struct_800EE5B8;
-
-typedef struct {
-    u16 a, b, c;
-    u8 d, e, f, g, h;
-    u8 pad[1];
-} LogRow;
+#include "vs.h"
 
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
 void GsSortFastSprite(GsSPRITE *arg0, void *arg1, s32 arg2);
 void Ai_PickCommands(s32 p, s32 slot, s32 mood);
 
-extern s32 gBattlePhase;
-extern s32 gCommandInput[2][2];
-extern s32 gCommands[2][2];
-extern Struct_800EE5B8 D_800EE5B8[];
-extern s32 gCamOrbitMotion;
-extern s32 D_8009E3AC[];
-extern s32 D_800EE0F0[];
-extern s32 gBattleFlags;
-extern s32 gBattlePadPressed;
-extern s32 D_800C7EC0[][8];
-extern s32 D_800C7F40[];
-extern s32 gSeRequest[];
-extern s32 D_800C7F5C[];
-extern Struct_800EEDF8 gFighterStatus[];
-extern s16 gAiMood[];
-extern s16 D_800EE0C0[];
-extern u8 D_800C7F64[];
-extern u8 D_800C7F6C[];
-extern u8 D_800C7F74[];
-extern s32 D_8009E39C[][2];
-extern const Row24 D_8009E33C[][2];
-extern s32 gBattleTurn;
-extern LogRow D_800EDC08[];
-extern s32 D_800EE0CC;
-
 #ifdef VERSION_JP
 /* JP draws a help panel when bit 4 of gBattleFlags is set. Its rectangle
  * table has no known US twin. */
-extern Row12 D_8009C744_jp[];
-extern s32 D_800EDBF0;
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
@@ -91,7 +30,7 @@ void Battle_EnterCommands(void) {
         D_800EE5B8[1].unk34 = -1;
         gBattlePhase &= 0x7FFFFFFF;
         gCamOrbitMotion = 0;
-        D_8008D610[1] = D_8009E3AC[D_800EE0F0[0]] * 30;
+        D_8008D610[1] = D_8009E3AC[D_800EE0E8[2]] * 30;
         D_8008D610[26] = 30;
         D_8008D610[17] = 0;
         D_8008D610[27] = 0;
@@ -254,12 +193,12 @@ void Battle_EnterCommands(void) {
         GsSortBoxFill(&gBoxes[D_800972FC], &gOt0[D_800972FC], 2);
         Tex_SetSprite(6, &gSprites[0], 0, 0);
         {
-            u16 x = D_8009C744_jp[D_800EDBF0].x;
-            u16 y = D_8009C744_jp[D_800EDBF0].y;
-            u16 w = D_8009C744_jp[D_800EDBF0].w;
-            u16 h = D_8009C744_jp[D_800EDBF0].h;
-            u8 u = D_8009C744_jp[D_800EDBF0].u;
-            u8 v = D_8009C744_jp[D_800EDBF0].v;
+            u16 x = D_8009E324[D_800EDBF0].x;
+            u16 y = D_8009E324[D_800EDBF0].y;
+            u16 w = D_8009E324[D_800EDBF0].w;
+            u16 h = D_8009E324[D_800EDBF0].h;
+            u8 u = D_8009E324[D_800EDBF0].u;
+            u8 v = D_8009E324[D_800EDBF0].v;
 
             gSprites[0].x = x;
             gSprites[0].y = y;
@@ -327,7 +266,7 @@ void Battle_EnterCommands(void) {
         D_8008D610[26] = 30;
         D_8008D610[17] = 0;
         D_8008D610[27] = 0;
-        D_8008D610[1] = D_8009E3AC[D_800EE0F0[0]] * 30;
+        D_8008D610[1] = D_8009E3AC[D_800EE0E8[2]] * 30;
         D_8008D610[15] = D_8008D610[2] + (D_8008D610[2] << 16);
     }
     n[1] = 0;

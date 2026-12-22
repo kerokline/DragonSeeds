@@ -1,57 +1,6 @@
-#include "common.h"
+#include "vs.h"
 
 /* A PsyQ POLY_FT4 (libgpu.h layout). */
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} POLY_FT4;
-
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
-    u16 unk8;
-    u16 unkA;
-    u16 unkC;
-    u16 unkE;
-    u16 unk10;
-    u16 unk12;
-    u16 unk14;
-    u16 unk16;
-    u16 unk18;
-    u16 unk1A;
-    u16 unk1C;
-    u16 unk1E;
-    u16 unk20;
-    u16 unk22;
-    u16 unk24;
-    u16 unk26;
-    u16 unk28;
-    u16 unk2A;
-    u16 unk2C;
-    u16 unk2E;
-    u16 unk30;
-    u16 unk32;
-    u16 unk34;
-    u16 unk36;
-    u16 unk38;
-    u16 unk3A;
-    s32 unk3C;
-} Struct_800EE5B8;
-
 void Fx_ResetState(void);
 /* Fx_InitDefeatDome, Fx_InitShotStorm9, Fx_InitChargeFire10, Fx_InitChargeAqua10 and Fx_InitChargeStorm10
    take one argument in src/job/vs, but retail passes arg0 in a1 to each: the
@@ -105,32 +54,6 @@ void Fx_InitShotStorm10(s32 arg0, u8 *arg1);
             }                                        \
         }                                            \
     }
-
-extern Struct_800EE5B8 D_800EE5B8[];
-extern s16 gFxSizeClass[];
-extern s16 gFxType[];
-extern u8 *gFxPrimAlloc;
-extern u8 D_800CB870[];
-extern POLY_FT4 *D_800C97F0[];
-extern POLY_FT4 *D_800EC808[][8];
-extern POLY_FT4 *D_800ECB90[][4];
-extern u8 *D_800EC0E8[];
-extern u8 *D_800ECA00[];
-extern u8 *D_800ED7A0[];
-extern POLY_FT4 *D_800ED720[][2];
-extern u8 *D_800EC7F8[];
-extern u8 *D_800ECA18[];
-extern u8 *D_800ECA28[];
-extern u8 *D_800ED740[];
-extern u8 *D_800ED588[];
-extern POLY_FT4 *D_800ED778[][2];
-extern POLY_FT4 *D_800ED750[][2];
-extern POLY_FT4 *D_800ECF98[][5];
-extern u8 *D_800ED690[];
-extern u8 *D_800ED010[];
-extern u8 *D_800ED638[];
-extern u8 *D_800ECFF8[];
-extern POLY_FT4 *D_800CB810[];
 
 /* US 0x800B82C0 */
 void Fx_BuildPrims(u8 *arg0) {
@@ -190,21 +113,21 @@ void Fx_BuildPrims(u8 *arg0) {
         }
         Fx_InitStrikeSparks(i, arg0);
 
-        D_800EC0E8[i * 2] = gFxPrimAlloc;
+        D_800EC0E8[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x500;
-        D_800EC0E8[i * 2 + 1] = gFxPrimAlloc;
+        D_800EC0E8[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x500;
         Fx_InitReflectBurst(i, arg0);
 
-        D_800ECA00[i * 2] = gFxPrimAlloc;
+        D_800ECA00[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x500;
-        D_800ECA00[i * 2 + 1] = gFxPrimAlloc;
+        D_800ECA00[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x500;
         Fx_InitReflectBurstStorm(i, arg0);
 
-        D_800ED7A0[i * 2] = gFxPrimAlloc;
+        D_800ED7A0[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x28;
-        D_800ED7A0[i * 2 + 1] = gFxPrimAlloc;
+        D_800ED7A0[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x28;
         Fx_InitChargeGlow(i, arg0);
 
@@ -216,35 +139,35 @@ void Fx_BuildPrims(u8 *arg0) {
         }
         Fx_InitFireShotParts(i, arg0);
 
-        D_800EC7F8[i * 2] = gFxPrimAlloc;
+        D_800EC7F8[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x7D0;
-        D_800EC7F8[i * 2 + 1] = gFxPrimAlloc;
+        D_800EC7F8[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x7D0;
         Fx_InitWaitParts(i, arg0);
 
         if (gFxSizeClass[i] < 2) {
-            D_800ECA18[i * 2] = gFxPrimAlloc;
+            D_800ECA18[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
-            D_800ECA18[i * 2 + 1] = gFxPrimAlloc;
+            D_800ECA18[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
             Fx_InitChargeRings(i, arg0);
 
-            D_800ECA28[i * 2] = gFxPrimAlloc;
+            D_800ECA28[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
-            D_800ECA28[i * 2 + 1] = gFxPrimAlloc;
+            D_800ECA28[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
             Fx_InitChargeRays(i, arg0);
 
-            D_800ED740[i * 2] = gFxPrimAlloc;
+            D_800ED740[i * 2] = (POLY_GT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x1A0;
-            D_800ED740[i * 2 + 1] = gFxPrimAlloc;
+            D_800ED740[i * 2 + 1] = (POLY_GT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x1A0;
             Fx_InitFireShotCore(i, arg0);
 
             if (gFxSizeClass[i] == 0) {
-                D_800ED588[i * 2] = gFxPrimAlloc;
+                D_800ED588[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0xC8;
-                D_800ED588[i * 2 + 1] = gFxPrimAlloc;
+                D_800ED588[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0xC8;
                 Fx_InitStrikeTrailSmall(i, arg0);
 
@@ -273,21 +196,21 @@ void Fx_BuildPrims(u8 *arg0) {
                     Fx_InitStormShotArcs(i, arg0);
                 }
             } else {
-                D_800ED690[i * 2] = gFxPrimAlloc;
+                D_800ED690[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0xC8;
-                D_800ED690[i * 2 + 1] = gFxPrimAlloc;
+                D_800ED690[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0xC8;
                 Fx_InitStrikeTrailLarge(i, arg0);
 
-                D_800ED010[i * 2] = gFxPrimAlloc;
+                D_800ED010[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0x320;
-                D_800ED010[i * 2 + 1] = gFxPrimAlloc;
+                D_800ED010[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0x320;
                 Fx_InitShotPartsMedium(i, arg0);
 
-                D_800ED638[i * 2] = gFxPrimAlloc;
+                D_800ED638[i * 2] = (POLY_GT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0x410;
-                D_800ED638[i * 2 + 1] = gFxPrimAlloc;
+                D_800ED638[i * 2 + 1] = (POLY_GT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0x410;
                 Fx_InitChargeMeshMedium(i, arg0);
 
@@ -317,27 +240,27 @@ void Fx_BuildPrims(u8 *arg0) {
                 }
             }
         } else if (gFxSizeClass[i] == 2 || gFxSizeClass[i] == 4) {
-            D_800ECFF8[i * 2] = gFxPrimAlloc;
+            D_800ECFF8[i * 2] = (POLY_GT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x410;
-            D_800ECFF8[i * 2 + 1] = gFxPrimAlloc;
+            D_800ECFF8[i * 2 + 1] = (POLY_GT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x410;
             Fx_InitChargeMeshLarge(i, arg0);
 
-            D_800ECA18[i * 2] = gFxPrimAlloc;
+            D_800ECA18[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
-            D_800ECA18[i * 2 + 1] = gFxPrimAlloc;
+            D_800ECA18[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
             Fx_InitChargeRings(i, arg0);
 
-            D_800ECA28[i * 2] = gFxPrimAlloc;
+            D_800ECA28[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
-            D_800ECA28[i * 2 + 1] = gFxPrimAlloc;
+            D_800ECA28[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
             Fx_InitChargeRays(i, arg0);
 
-            D_800ED690[i * 2] = gFxPrimAlloc;
+            D_800ED690[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0xC8;
-            D_800ED690[i * 2 + 1] = gFxPrimAlloc;
+            D_800ED690[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0xC8;
             Fx_InitStrikeTrailLarge(i, arg0);
 
@@ -383,9 +306,9 @@ void Fx_BuildPrims(u8 *arg0) {
                 }
             }
         } else {
-            D_800ED690[i * 2] = gFxPrimAlloc;
+            D_800ED690[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0xC8;
-            D_800ED690[i * 2 + 1] = gFxPrimAlloc;
+            D_800ED690[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0xC8;
             Fx_InitStrikeTrailLarge(i, arg0);
 

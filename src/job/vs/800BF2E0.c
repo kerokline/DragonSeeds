@@ -1,54 +1,11 @@
-#include "common.h"
-
-/* A PsyQ POLY_FT4 (libgpu.h layout). */
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} POLY_FT4;
+#include "vs.h"
 
 /* A PsyQ POLY_GT4 (libgpu.h layout). */
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad2;
-    u8 r3, g3, b3, p3;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad3;
-} POLY_GT4;
-
 u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 u16 GetClut(s32 x, s32 y);
 void SetSemiTrans(void *p, s32 abe);
 void SetPolyFT4(POLY_FT4 *p);
 void SetPolyGT4(POLY_GT4 *p);
-
-extern POLY_GT4 D_800F06B8[2][441];
-extern POLY_FT4 D_800EE100[2][5];
-extern POLY_FT4 D_800EE290[2][10];
-extern s32 gArenaId;
 
 /* US 0x800BF2E0 */
 void Battle_InitArenaPolys(void) {

@@ -1,22 +1,6 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} Struct_800EDBA8;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-} Struct_8009E674;
+#include "vs.h"
 
 void Pad_SetVibration(s32 arg0, s32 arg1, s32 arg2);
-
-extern Struct_800EDBA8 gVibration[];
-extern s32 gBattleFlags;
-extern Struct_8009E674 D_8009E674[];
 
 /* US 0x800C409C */
 void Battle_UpdateVibration(void) {

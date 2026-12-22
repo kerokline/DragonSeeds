@@ -1,24 +1,10 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 vx;
-    s32 vy;
-    s32 vz;
-    s32 r;
-    s32 g;
-    s32 b;
-} Struct_800C90A8;
+#include "vs.h"
 
 void GsSetFlatLight(s32 arg0, GsF_LIGHT *arg1);
 void GsSetAmbient(s32 arg0, s32 arg1, s32 arg2);
 void GsSetLightMode(s32 arg0);
 void SetFogNearFar(s32 arg0, s32 arg1, s32 arg2);
 void SetFarColor(s32 arg0, s32 arg1, s32 arg2);
-
-extern Struct_800C90A8 D_800C90A8[];
-extern s32 gArenaId;
-extern s32 D_800C90F0[];
 
 /* US 0x800BF1F4 */
 void Battle_InitLights(void) {

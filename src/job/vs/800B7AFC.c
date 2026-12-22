@@ -1,4 +1,4 @@
-#include "common.h"
+#include "vs.h"
 
 /* US 0x800B7AFC */
 s32 Fx_CycleColor(s32 arg0) {

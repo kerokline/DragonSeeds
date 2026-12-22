@@ -1,20 +1,7 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    u16 unk4;
-    u16 unk6;
-    u16 unk8;
-    u16 unkA;
-} Struct_8009E4F8;
+#include "vs.h"
 
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
 void GsSortFastSprite(GsSPRITE *arg0, GsOT *arg1, s32 arg2);
-
-extern const Struct_8009E4F8 D_8009E4F8[][10];
-extern const s32 D_8009E660[];
 
 /* US 0x800C250C */
 void Hud_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {

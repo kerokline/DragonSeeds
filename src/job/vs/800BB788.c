@@ -1,12 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-extern s32 gBattleRound;
-extern s32 gCommandTarget;
-extern s32 gCommandUser;
-extern s32 gCommands[][2];
-extern s32 D_800C8D44[];
-extern s32 D_800C8D4C[];
+#include "vs.h"
 
 /* US 0x800BB788 */
 void Battle_CmdAdvance(void) {

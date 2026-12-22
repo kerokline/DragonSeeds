@@ -1,7 +1,4 @@
-#include "common.h"
-
-extern u16 *gFxReadPtr;
-extern u16 D_800EC040[10];
+#include "vs.h"
 
 /* US 0x800ABE68 */
 void Fx_ReadUvSingle(void) {

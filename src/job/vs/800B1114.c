@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 #include "gte.h"
 
 typedef struct {

@@ -1,63 +1,7 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 #include "gte.h"
 
-typedef struct {
-    u32 unk0;
-    GsCOORDINATE2 *coord2;
-    u8 pad[0x138];
-} Struct_800EEE50;
-
-/* A PsyQ POLY_FT4 (libgpu.h layout). */
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} FT4;
-
-/* 0x20 bytes: a mesh for Fx_DrawMeshFlat. */
-typedef struct {
-    s16 *pn;
-    SVECTOR *v;
-    s16 *pt;
-    void *tri;
-    void **tp;
-    s16 *pq;
-    void *quad;
-    void **qp;
-} Mesh;
-
-/* 14 bytes: a ring part (effects 2 and 5 and the others). */
-typedef struct {
-    u8 b0, b1, b2, b3;
-    s16 e4;
-    u16 e6;
-    s16 e8;
-    s16 eA;
-    s16 eC;
-} Rec14;
-
 /* 10 bytes. */
-typedef struct {
-    u8 b0, b1, b2, b3;
-    s16 e4;
-    s8 b6;
-    s8 b7;
-    u8 b8;
-    s8 b9;
-} Rec10;
-
 typedef struct {
     u32 addr : 24;
     u32 len : 8;
@@ -94,74 +38,6 @@ void Fx_DrawMeshFlat(s16 n, SVECTOR *v, s16 ntri, void *tri, void *tp, s16 nquad
                    void *qp, u8 r, u8 g, u8 b);
 void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, void *tri, void *tp, s16 nquad, void *quad,
                    void *qp, u8 r, u8 g, u8 b, s32 h, s32 h2);
-
-extern s16 D_800C7110[];
-extern s16 D_800ED67C[];
-extern s16 D_800ED660[];
-extern s16 D_800ED678[];
-extern s16 D_800EDB00[];
-extern s16 D_800EC6F4[];
-extern s16 D_800ECA40[];
-extern s16 gFxOn[][2];
-extern s16 gFxDone[][2];
-extern SVECTOR D_800EDB08[];
-extern u16 D_800C483C[];
-extern u16 D_800C4A6C[];
-extern u16 D_800C4A78[];
-extern SVECTOR D_800ED028;
-extern Struct_800EEE50 D_800EEE50[];
-extern VECTOR D_800C4750;
-extern Mesh D_800C7564[];
-extern s32 D_800C711C[];
-extern SVECTOR D_800C7108;
-extern FT4 *D_800C9910[];
-extern s16 D_800C9D20;
-extern SVECTOR D_800C9D30[];
-extern s16 D_800CA038;
-extern s16 D_800CA040[][3];
-extern void *D_800CA0A0[];
-extern s16 D_800CA0B0;
-extern s16 D_800CA0C0[][4];
-extern void *D_800CA340[];
-extern s16 D_800CB3D0;
-extern SVECTOR D_800CB3E0[];
-extern s16 D_800CB5E8;
-extern s16 D_800CB5F0[][3];
-extern void *D_800CB650[];
-extern s16 D_800CB660;
-extern s16 D_800CB670[][4];
-extern void *D_800CB7F0[];
-extern s16 D_800C7624[];
-extern SVECTOR D_800CA690[];
-extern void *D_800CA380[];
-extern SVECTOR D_800CA390[];
-extern void *D_800CA350[];
-extern SVECTOR D_800CA490[];
-extern void *D_800CA360[];
-extern SVECTOR D_800CA590[];
-extern void *D_800CA370[];
-extern SVECTOR D_800CAB10[];
-extern SVECTOR D_800CAC10[];
-extern s16 D_800C7134[];
-extern Rec14 D_800C7148[];
-extern Rec14 D_800C72C4[];
-extern Rec14 D_800C73A4[];
-extern FT4 *D_800CB800[];
-extern u16 D_800C4790[][4];
-extern u16 D_800C47B8[][4];
-extern u16 D_800C47F8[][4];
-extern Rec10 *D_800C9320;
-extern Rec10 *D_800C78D4[];
-extern u8 D_800C78E0[];
-extern u8 D_800C78E4[];
-extern u8 D_800C78E8[];
-extern FT4 *D_800CB810[];
-extern u8 D_800C7100[][2];
-extern s32 D_800C4A84[][3];
-extern SVECTOR D_800C9800[];
-extern u8 *D_800C9900[];
-extern s32 gFxPaused;
-extern s16 D_800C70F4[];
 
 /* US 0x800B4364 */
 void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
@@ -209,10 +85,10 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
     u16 tval;
     u16 st;
     s32 az;
-    Struct_800EEE50 *obj;
+    GsDOBJ2 *obj;
     SVECTOR *pos;
     Mesh *e;
-    FT4 *p;
+    POLY_FT4 *p;
     Rec14 *tab;
     Rec14 *rc;
     Rec10 *rd;
@@ -237,17 +113,17 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
     tval = D_800C483C[D_8008D610[2]];
     if (gFxOn[k][i] == 1) {
         vec[0] = -gModelHitPos[o].vx - D_800EDB08[i].vx;
-        obj = &D_800EEE50[i];
+        obj = D_800EEE50[i];
         vec[1] = gModelHitPos[o].vy - D_800EDB08[i].vy;
         dz = (s16)tval - gModelHitPos[o].vz - D_800EDB08[i].vz;
     } else if (D_800EDB00[i] == 0) {
         vec[0] = gModelReflectorPos[o].vx - D_800EDB08[i].vx;
-        obj = &D_800EEE50[i];
+        obj = D_800EEE50[i];
         vec[1] = gModelReflectorPos[o].vy - D_800EDB08[i].vy;
         dz = (s16)tval - gModelReflectorPos[o].vz - D_800EDB08[i].vz;
     } else {
         vec[0] = -gModelHitPos[i].vx - D_800EDB08[i].vx;
-        obj = &D_800EEE50[o];
+        obj = D_800EEE50[o];
         vec[1] = gModelHitPos[i].vy - D_800EDB08[i].vy;
         dz = (s16)tval - D_800EDB08[i].vz - gModelHitPos[i].vz;
     }
@@ -699,7 +575,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
                     s32 w0 = D_800C4A84[n][0] * (t3 - w) / t3;
                     col = 0x2E000000 | (w2 << 16) | (w1 << 8) | w0;
                 }
-                Fx_DrawRing16(D_800C9800, D_800C9900[idx] + j * 640, col);
+                Fx_DrawRing16(D_800C9800, (u8 *)D_800C9900[idx] + j * 640, col);
             }
         }
     }

@@ -1,26 +1,5 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 #include "gte.h"
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad2;
-    u8 r3, g3, b3, p3;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad3;
-} POLY_GT4;
 
 /* The 10-word primitive of Fx_DrawRing8 and Fx_DrawRing16. */
 typedef struct {
@@ -35,26 +14,6 @@ typedef struct {
     s32 xy3;
     s32 uv3;
 } Prim10;
-
-typedef struct {
-    u32 unk0;
-    GsCOORDINATE2 *coord2;
-    u8 pad[0x138];
-} Struct_800EEE50;
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    u16 unk4;
-    u16 unk6;
-} Struct_800C6E00;
-
-typedef struct {
-    u8 pad[0x30];
-    s16 unk30[2];
-} Struct_800ED6A0;
 
 typedef struct {
     unsigned addr : 24;
@@ -81,25 +40,6 @@ void GsSetLsMatrix(MATRIX *arg0);
 void Fx_DrawRing8(SVECTOR *arg0, Prim10 *arg1, s32 arg2);
 void Fx_DrawRing16(SVECTOR *arg0, Prim10 *arg1, s32 arg2);
 
-extern SVECTOR D_800ED028;
-extern Struct_800EEE50 D_800EEE50[];
-extern s16 gFxChargeTimer[];
-extern s16 D_800C92C8[][2];
-extern s16 D_800C92D0;
-extern s16 D_800C6E50[];
-extern s16 D_800C6E54[];
-extern s16 D_800EBCE0[][10];
-extern Struct_800C6E00 D_800C6E00[];
-extern SVECTOR D_800C9490[];
-extern SVECTOR D_800C9510[];
-extern POLY_GT4 *D_800C9610[];
-extern Prim10 *D_800C9620[];
-extern Prim10 *D_800C9630[];
-extern POLY_GT4 *D_800EC6F0;
-extern s32 gFxPaused;
-extern Struct_800ED6A0 gFxOn;
-extern Struct_800ED6A0 gFxDone;
-
 /* US 0x800B278C */
 void Fx_DrawChargeAqua10(s32 arg0) {
     SVECTOR sv[4];
@@ -107,7 +47,7 @@ void Fx_DrawChargeAqua10(s32 arg0) {
     MATRIX lw;
     s32 sz[2];
     s16 idx;
-    Struct_800EEE50 *obj;
+    GsDOBJ2 *obj;
     s16 i;
     s16 found;
     s32 t;
@@ -132,7 +72,7 @@ void Fx_DrawChargeAqua10(s32 arg0) {
     s32 sum;
 
     idx = D_800972FC + arg0 * 2;
-    obj = &D_800EEE50[arg0];
+    obj = D_800EEE50[arg0];
     if (gFxChargeTimer[arg0] == 0) {
         for (j = 0; j < 2; j++) {
             D_800C92C8[arg0][j] = 0;
@@ -143,8 +83,8 @@ void Fx_DrawChargeAqua10(s32 arg0) {
     /* JP moves the age at the start, and it has no pause and no last-frame
        array. */
     if (++gFxChargeTimer[arg0] >= 0x25) {
-        gFxOn.unk30[arg0] = 0;
-        gFxDone.unk30[arg0] = 1;
+        gFxOn[12][arg0] = 0;
+        gFxDone[12][arg0] = 1;
     }
 #endif
     t = gFxChargeTimer[arg0];
@@ -180,7 +120,7 @@ void Fx_DrawChargeAqua10(s32 arg0) {
         GsSetLsMatrix(&lw);
         c = b;
         col = 0x2E000000 | (c << 16) | (c << 8) | c;
-        Fx_DrawRing8(D_800C9490, D_800C9630[idx], col);
+        Fx_DrawRing8(D_800C9490, (Prim10 *)D_800C9630[idx], col);
     }
     found = 0;
 #ifndef VERSION_JP
@@ -239,7 +179,7 @@ void Fx_DrawChargeAqua10(s32 arg0) {
         GsGetLw(obj->coord2, &lw);
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
-        Fx_DrawRing16(D_800C9510, &D_800C9620[idx][i * 16], col);
+        Fx_DrawRing16(D_800C9510, (Prim10 *)&D_800C9620[idx][i * 16], col);
     }
     for (i = 0; i < 10; i++) {
         n = i;
@@ -296,8 +236,8 @@ void Fx_DrawChargeAqua10(s32 arg0) {
             gte_stsz(&sz[1]);
             sum = sz[0] * 3 + sz[1];
             D_800EC6F0 = &D_800C9610[idx][n];
-            *(u32 *)&D_800EC6F0->r0 = *(u32 *)&D_800EC6F0->r1 = *(u32 *)&D_800EC6F0->r2 =
-                *(u32 *)&D_800EC6F0->r3 = col;
+            *(u32 *)&((POLY_GT4 *)D_800EC6F0)->r0 = *(u32 *)&((POLY_GT4 *)D_800EC6F0)->r1 = *(u32 *)&((POLY_GT4 *)D_800EC6F0)->r2 =
+                *(u32 *)&((POLY_GT4 *)D_800EC6F0)->r3 = col;
             z = sum / 256;
             if ((u32)z < 0x400) {
                 setaddr(&D_800C9610[idx][n], getaddr(&gOt1[D_800972FC].org[z]));
@@ -312,8 +252,8 @@ void Fx_DrawChargeAqua10(s32 arg0) {
     }
     if (gFxChargeTimer[arg0] >= 37) {
         D_800C6E50[arg0] = -1;
-        gFxOn.unk30[arg0] = 0;
-        gFxDone.unk30[arg0] = 1;
+        gFxOn[12][arg0] = 0;
+        gFxDone[12][arg0] = 1;
     }
 #endif
 }

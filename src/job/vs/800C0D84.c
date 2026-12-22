@@ -1,24 +1,10 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    SVECTOR rot;
-    VECTOR pos;
-} Struct_800EDBE0;
-
-typedef struct {
-    s32 unk0[6];
-} Struct_800FBA10;
+#include "vs.h"
 
 void RotMatrixZYX(SVECTOR *arg0, MATRIX *arg1);
-void ApplyMatrix(MATRIX *arg0, VECTOR *arg1, VECTOR *arg2);
+void ApplyMatrix(MATRIX *arg0, SVECTOR *arg1, VECTOR *arg2);
 void GsInitCoordinate2(GsCOORDINATE2 *arg0, GsCOORDINATE2 *arg1);
 void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
 s32 ratan2(s32 arg0, s32 arg1);
-
-extern Struct_800EDBE0 gCamOrbit;
-extern VECTOR D_800EDB48;
-extern Struct_800FBA10 D_800FBA10;
 
 /* US 0x800C0D84 */
 void Cam_ApplyOrbit(void) {
@@ -49,10 +35,10 @@ void Cam_ApplyOrbit(void) {
     a = ratan2(dz, dx);
     D_8008D610[5] = a & 0xFFF;
     gCamView.super = &gModelCoords[2];
-    D_800FBA10.unk0[0] = m.t[0];
-    D_800FBA10.unk0[1] = m.t[1];
-    D_800FBA10.unk0[2] = m.t[2];
-    D_800FBA10.unk0[3] = m2.t[0];
-    D_800FBA10.unk0[4] = m2.t[1];
-    D_800FBA10.unk0[5] = m2.t[2];
+    D_800FBA10.unk0 = m.t[0];
+    D_800FBA10.unk4 = m.t[1];
+    D_800FBA10.unk8 = m.t[2];
+    D_800FBA10.unkC = m2.t[0];
+    D_800FBA10.unk10 = m2.t[1];
+    D_800FBA10.unk14 = m2.t[2];
 }

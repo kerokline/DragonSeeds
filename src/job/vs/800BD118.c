@@ -1,40 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_800EDBB8;
-
-typedef struct {
-    u8 pad0[0x38];
-    s32 unk38;
-    s32 unk3C;
-} Struct_800EE5B8;
-
-typedef struct {
-    s16 unk0[4][2];
-} Struct_800EC0C8;
-
-extern s32 gBattlePhase;
-extern s32 gBattleFlags;
-extern s32 D_800EDBA0;
-extern s32 gEvadeState;
-extern void (*gBattleEndFuncs[])(void);
-extern void (*D_800EE0D0)(void);
-extern Struct_800EDBB8 gFighterAnim[];
-extern Struct_800EE5B8 D_800EE5B8[];
-extern u8 D_800C8E74[][16];
-extern s32 gSeRequest[];
-extern s32 D_800C8E64[];
-extern s16 gFxSeq[];
-extern Struct_800EC0C8 gFxAction;
-extern s32 gFlashMode;
-extern s32 gFlashStep;
-extern s32 gFlashLevel;
+#include "vs.h"
 
 /* US 0x800BD118 */
 void Battle_End(void) {
@@ -68,7 +32,7 @@ void Battle_End(void) {
             gSeRequest[i] = D_800C8E64[i];
             gFxSeq[i] = 0x8002;
             for (j = 0; j < 4; j++) {
-                gFxAction.unk0[j][i] = 0;
+                gFxAction[j][i] = 0;
             }
             if (!(gBattleFlags & 0x2000000)) {
                 gBattleFlags |= 0x2000000;

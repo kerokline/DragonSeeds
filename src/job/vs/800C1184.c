@@ -1,11 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-extern s32 gBattlePhase;
-extern s32 gCamMode;
-extern s32 gCommands[][2];
-extern s32 gBattleRound;
-extern s32 gCamOrbitMotion;
+#include "vs.h"
 
 /* US 0x800C1184 */
 void Cam_SelectMode(s32 arg0) {

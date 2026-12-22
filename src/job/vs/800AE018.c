@@ -1,4 +1,4 @@
-#include "common.h"
+#include "vs.h"
 
 /* A POLY_FT4-sized primitive, written as 32-bit words. */
 typedef struct {
@@ -14,19 +14,7 @@ typedef struct {
     u32 uv3;
 } PrimFT4;
 
-typedef struct {
-    s16 unk[10];
-} Struct_800EBEB0;
-
 void Fx_ReadUv(s16 arg0);
-
-extern u16 *gFxReadPtr;
-extern s16 D_800ECBD4;
-extern PrimFT4 *D_800EC808[][8];
-extern PrimFT4 *D_800EC6F0;
-extern Struct_800EBEB0 D_800EBEB0[];
-extern s16 D_800EBCE0[][10];
-extern s16 D_800EC328[][20];
 
 /* US 0x800AE018 */
 void Fx_InitHitBurst(s32 arg0, u8 *arg1) {
@@ -50,7 +38,7 @@ void Fx_InitHitBurst(s32 arg0, u8 *arg1) {
                 if (j < 4) {
                     c = 0x2C808080;
                 }
-                p = &D_800EC808[arg0 * 2 + i][j][k];
+                p = (PrimFT4 *)&D_800EC808[arg0 * 2 + i][j][k];
                 p->rgbc0 = c;
                 D_800EC6F0 = p;
                 p->uv0 = D_800EBEB0[j].unk[2] + (D_800EBEB0[j].unk[3] << 8) + (D_800EBEB0[j].unk[0] << 16);

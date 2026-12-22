@@ -1,30 +1,5 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 #include "gte.h"
-
-/* The 10-word primitive of Fx_DrawRing8: tag, code, then 4 vertices of xy and uv. */
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    s16 w0;
-    s16 x1, y1;
-    u8 u1, v1;
-    s16 w1;
-    s16 x2, y2;
-    u8 u2, v2;
-    s16 w2;
-    s16 x3, y3;
-    u8 u3, v3;
-    s16 w3;
-} Poly10;
-
-typedef struct {
-    u32 unk0;
-    GsCOORDINATE2 *coord2;
-    u8 pad[0x138];
-} Struct_800EEE50;
 
 typedef struct {
     unsigned addr : 24;
@@ -33,44 +8,6 @@ typedef struct {
 
 #define setaddr(_p0, _p1) (((P_TAG *)(_p0))->addr = (u32)(_p1))
 #define getaddr(_p) (((P_TAG *)(_p))->addr)
-
-/* 18 bytes. */
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    s16 unk4;
-    s16 unk6;
-    u16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-} Struct_800C705C;
-
-/* 16 bytes. */
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    s16 unk4;
-    u16 unk6;
-    u16 unk8;
-    u16 unkA;
-    u16 unkC;
-    u16 unkE;
-} Struct_800C6E5C;
-
-typedef struct {
-    u16 f0, f1, f2, f3;
-} Struct_800C4790;
-
-typedef struct {
-    u8 pad[0x34];
-    s16 unk34[2];
-} Struct_800ED6A0;
 
 /* Store SXY0, SXY1, SXY2 to the xy fields of a 10-word primitive. */
 #define gte_stsxy3_p10(r0)                                                    \
@@ -91,29 +28,7 @@ s32 rcos(s32 arg0);
 void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void GsSetLsMatrix(MATRIX *arg0);
-void Fx_DrawRing8(SVECTOR *arg0, Poly10 *arg1, s32 arg2);
-
-extern SVECTOR D_800ED028;
-extern Struct_800EEE50 D_800EEE50[];
-extern s16 gFxChargeTimer[];
-extern s16 D_800C92E0[][8];
-extern s16 D_800C9300[][8];
-extern s16 D_800C70EC[];
-extern u16 D_800C70F0[];
-extern Struct_800C705C D_800C705C[];
-extern Struct_800C6E5C D_800C6E5C[];
-extern Struct_800C4790 D_800C4790[];
-extern SVECTOR D_800C9368[];
-extern SVECTOR D_800C9410;
-extern Poly10 *D_800C9400[];
-extern Poly10 *D_800C93F0[];
-extern Poly10 (*D_800C93E0[])[8];
-extern s32 gFxPaused;
-extern Struct_800ED6A0 gFxOn;
-extern Struct_800ED6A0 gFxDone;
-
-extern SVECTOR D_800C93D8;
-extern SVECTOR D_800C93D0;
+void Fx_DrawRing8(SVECTOR *arg0, POLY_FT4 *arg1, s32 arg2);
 
 /* US 0x800B31A0 */
 void Fx_DrawChargeStorm10(s32 arg0) {
@@ -127,7 +42,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
     s16 idx;
     s16 base;
     SVECTOR *q;
-    Struct_800EEE50 *obj;
+    GsDOBJ2 *obj;
     s16 i;
     s16 j;
     s16 k;
@@ -139,7 +54,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
     s32 ang;
     s16 sc2;
     s16 sc3;
-    Poly10 *p;
+    POLY_FT4 *p;
     s32 *scr;
     s16 fout;
     s16 fin;
@@ -147,7 +62,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
     s16 tail;
 
     idx = D_800972FC + arg0 * 2;
-    obj = &D_800EEE50[arg0];
+    obj = D_800EEE50[arg0];
     q = (SVECTOR *)0x1F800020;
     scr = (s32 *)0x1F800000;
     if (gFxChargeTimer[arg0] == 0) {
@@ -162,8 +77,8 @@ void Fx_DrawChargeStorm10(s32 arg0) {
     /* JP moves the age at the start, and it has no pause and no last-frame
        array. */
     if (++gFxChargeTimer[arg0] >= 0x25) {
-        gFxOn.unk34[arg0] = 0;
-        gFxDone.unk34[arg0] = 1;
+        gFxOn[13][arg0] = 0;
+        gFxDone[13][arg0] = 1;
     }
 #endif
     for (j = 0; j < 8; j++) {
@@ -234,7 +149,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
             scr[i] = 0;
         }
         for (i = 0; i < 7; i++) {
-            gte_ldv0(&D_800C9368[2 * i]);
+            gte_ldv0(&D_800C9360[2 * i + 1]);
             gte_rtps();
             gte_stsxy(&D_800C9400[idx][i + base].x0);
             gte_stsz(&z);
@@ -244,7 +159,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
                 D_800C9400[idx][i + base - 1].x1 = D_800C9400[idx][i + base].x0;
                 D_800C9400[idx][i + base - 1].y1 = D_800C9400[idx][i + base].y0;
             }
-            gte_ldv0(&D_800C9368[2 * i - 1]);
+            gte_ldv0(&D_800C9360[2 * i]);
             gte_rtps();
             gte_stsxy(&D_800C9400[idx][i + base].x2);
             gte_stsz(&z);
@@ -256,12 +171,12 @@ void Fx_DrawChargeStorm10(s32 arg0) {
             }
             *(u32 *)&D_800C9400[idx][i + base].r0 = col;
         }
-        gte_ldv0(&D_800C93D8);
+        gte_ldv0(&D_800C9360[15]);
         gte_rtps();
         gte_stsxy(&D_800C9400[idx][base + 6].x1);
         gte_stsz(&z);
         scr[6] += z;
-        gte_ldv0(&D_800C93D0);
+        gte_ldv0(&D_800C9360[14]);
         gte_rtps();
         gte_stsxy(&D_800C9400[idx][base + 6].x3);
         gte_stsz(&z);
@@ -336,10 +251,10 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         gte_stsz(&sz1);
         i = (i + D_800C6E5C[k].unk3) % 5;
         p = &D_800C93F0[idx][j];
-        *(u16 *)&p->u0 = D_800C4790[i].f3;
-        *(u16 *)&p->u1 = D_800C4790[i].f1;
-        *(u16 *)&p->u2 = D_800C4790[i].f2;
-        *(u16 *)&p->u3 = D_800C4790[i].f0;
+        *(u16 *)&p->u0 = D_800C4790[i][3];
+        *(u16 *)&p->u1 = D_800C4790[i][1];
+        *(u16 *)&p->u2 = D_800C4790[i][2];
+        *(u16 *)&p->u3 = D_800C4790[i][0];
         *(u32 *)&p->r0 = 0x2E000000 | (sc3 << 16) | (sc3 << 8) | sc3;
         z = (sz0 * 3 + sz1) / 256;
         if ((u32)z < 0x400) {
@@ -377,7 +292,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
             GsGetLw(obj->coord2, &lw);
             GsGetLs(obj->coord2, &lw);
             GsSetLsMatrix(&lw);
-            Fx_DrawRing8(&D_800C9410, D_800C93E0[idx][i], col);
+            Fx_DrawRing8(D_800C9410, &D_800C93E0[idx][i * 8], col);
         }
     }
 #ifndef VERSION_JP
@@ -387,8 +302,8 @@ void Fx_DrawChargeStorm10(s32 arg0) {
     }
     if (gFxChargeTimer[arg0] >= 0x25) {
         D_800C70EC[arg0] = -1;
-        gFxOn.unk34[arg0] = 0;
-        gFxDone.unk34[arg0] = 1;
+        gFxOn[13][arg0] = 0;
+        gFxDone[13][arg0] = 1;
     }
 #endif
 }

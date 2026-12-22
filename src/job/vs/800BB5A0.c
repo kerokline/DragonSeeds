@@ -1,29 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    u8 pad0[0x14];
-    s32 unk14;
-    u8 pad18[0xC];
-} Struct_800EEDF8;
-
-typedef struct {
-    u8 pad0[0x34];
-    s32 unk34;
-    u8 pad38[0x8];
-} Struct_800EE5B8;
-
-extern s32 gBattlePhase;
-extern s32 gPendingDamage[];
-extern Struct_800EE5B8 D_800EE5B8[];
-extern s32 gBattleRound;
-extern s32 gCommands[][2];
-extern s32 gCommandUser;
-extern s32 gCommandTarget;
-extern s32 gBattleFlags;
-extern void (*gCommandFuncs[])(void);
-extern void (*D_800EE0B8)(void);
-extern Struct_800EEDF8 gFighterStatus[];
+#include "vs.h"
 
 /* US 0x800BB5A0 */
 void Battle_ResolveRound(void) {

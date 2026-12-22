@@ -1,4 +1,4 @@
-#include "common.h"
+#include "vs.h"
 
 /* A POLY_GT4-sized primitive, written as 32-bit words. */
 typedef struct {
@@ -17,27 +17,7 @@ typedef struct {
     u32 uv3;
 } PrimGT4;
 
-typedef struct {
-    s16 unk[10];
-} Struct_800EBEB0;
-
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
-} Struct_800ECA48;
-
 void Fx_ReadUvFace(s16 arg0);
-
-extern u16 *gFxReadPtr;
-extern u16 D_800EC05C;
-extern Struct_800ECA48 D_800ECA48[];
-extern u16 D_800EC058;
-extern u16 *D_800EC998;
-extern PrimGT4 *D_800ECFF8[];
-extern PrimGT4 *D_800EC6F0;
-extern Struct_800EBEB0 D_800EBEB0[];
 
 /* US 0x800ACD94 */
 void Fx_InitChargeMeshLarge(s16 arg0, u8 *arg1) {
@@ -49,9 +29,9 @@ void Fx_InitChargeMeshLarge(s16 arg0, u8 *arg1) {
     gFxReadPtr = (u16 *)(arg1 + 0x142E);
     D_800EC05C = *gFxReadPtr++;
     for (j = 0; j < (s16)D_800EC05C; j++) {
-        D_800ECA48[j].unk0 = *gFxReadPtr++;
-        D_800ECA48[j].unk2 = *gFxReadPtr++;
-        D_800ECA48[j].unk4 = *gFxReadPtr++;
+        D_800ECA48[j].vx = *gFxReadPtr++;
+        D_800ECA48[j].vy = *gFxReadPtr++;
+        D_800ECA48[j].vz = *gFxReadPtr++;
     }
     p16 = gFxReadPtr;
     p16++;
@@ -64,7 +44,7 @@ void Fx_InitChargeMeshLarge(s16 arg0, u8 *arg1) {
     for (i = 0; i < 2; i++) {
         for (j = 0; j < (s16)D_800EC058; j++) {
             D_800ECFF8[arg0 * 2 + i][j].tag = 0x0C000000;
-            p = &D_800ECFF8[arg0 * 2 + i][j];
+            p = (PrimGT4 *)&D_800ECFF8[arg0 * 2 + i][j];
             p->rgbc0 = 0x3E808080;
             p->rgb1 = 0x3E808080;
             p->rgb2 = 0x3E808080;

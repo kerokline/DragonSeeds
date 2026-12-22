@@ -1,32 +1,8 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_800EDBB8;
-
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
-    u16 unk8;
-    u16 unkA;
-} Struct_8009E2F4;
+#include "vs.h"
 
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
 void GsSortFastSprite(GsSPRITE *arg0, GsOT *arg1, s32 arg2);
-
-extern s32 gBattlePhase;
-extern s32 gBattleFlags;
-extern Struct_800EDBB8 gFighterAnim[];
-extern s32 gCamMode;
-extern const Struct_8009E2F4 D_8009E2F4[];
 
 /* US 0x800B9F70 */
 void Battle_Intro(void) {

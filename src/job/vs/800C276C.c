@@ -1,51 +1,9 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 #include "gte.h"
-
-typedef struct {
-    s16 vx, vy;
-} DVECTOR;
 
 typedef struct {
     u8 r, g, b, cd;
 } CVECTOR;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} POLY_FT4;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad2;
-    u8 r3, g3, b3, p3;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad3;
-} POLY_GT4;
 
 /* Store IR0 (4 bytes). Not in include/gte.h yet; a landing adds it there.
    PsyQ name gte_stdp (from memory: a guess, check it). */
@@ -61,20 +19,6 @@ void GsInitCoordinate2(GsCOORDINATE2 *arg0, GsCOORDINATE2 *arg1);
 void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
 s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);
-
-extern s32 D_800FBA10[];
-extern SVECTOR D_800FBA00;
-extern GsCOORDINATE2 D_800F0520;
-extern SVECTOR D_800EE640;
-extern DVECTOR D_800EE660[22][22];
-extern s32 D_800EF0F8[22][22];
-extern POLY_GT4 D_800F06B8[2][441];
-extern POLY_FT4 D_800EE100[2][5];
-extern POLY_FT4 D_800EE290[2][10];
-extern s32 gArenaId;
-extern u8 gBattlePhase;
-extern s32 gBattleFlags;
-extern u8 D_800C9198[][4];
 
 /* One row of the projected floor points. On JP the row address must be a value
    of its own before the column is added (US: a plain index). */
@@ -106,8 +50,8 @@ void Battle_DrawArena(void) {
     union { s32 n; POLY_FT4 *q; } y;
     POLY_GT4 *p;
 
-    i = D_800FBA10[3];
-    x = D_800FBA10[5];
+    i = D_800FBA10.unkC;
+    x = D_800FBA10.unk14;
     j = 0x4B0;
     if (i < 0) {
         j = -0x4B0;
@@ -234,15 +178,15 @@ void Battle_DrawArena(void) {
         D_8008D610[13] += s << 13;
 #else
         D_8008D610[13] += s << 13;
-        if (gBattlePhase != 7 && !(gBattleFlags & 0x100000)) {
+        if ((u8)gBattlePhase != 7 && !(gBattleFlags & 0x100000)) {
             D_8008D610[13] += 0x8000;
         }
 #endif
         j = (D_8008D610[13] >> 17) & 0x1FF;
         GsInitCoordinate2(0, &coord);
-        coord.coord.t[0] = ((rcos(D_8008D610[5] + 0x800) * 0x7D0) >> 12) + D_800FBA10[3];
+        coord.coord.t[0] = ((rcos(D_8008D610[5] + 0x800) * 0x7D0) >> 12) + D_800FBA10.unkC;
         coord.coord.t[1] = 0x104;
-        coord.coord.t[2] = ((rsin(D_8008D610[5] + 0x800) * 0x7D0) >> 12) + D_800FBA10[5];
+        coord.coord.t[2] = ((rsin(D_8008D610[5] + 0x800) * 0x7D0) >> 12) + D_800FBA10.unk14;
         GsGetLs(&coord, &m0);
         y.n = j - 0x2A0;
         if (m0.t[2] != 0) {

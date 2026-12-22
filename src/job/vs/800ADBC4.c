@@ -1,4 +1,4 @@
-#include "common.h"
+#include "vs.h"
 
 /* A POLY_FT4-sized primitive, written as 32-bit words. */
 typedef struct {
@@ -15,11 +15,6 @@ typedef struct {
 } Prim;
 
 void Fx_ReadUvSingle(void);
-
-extern u16 *gFxReadPtr;
-extern Prim *D_800ED750[][2];
-extern Prim *D_800EC6F0;
-extern s16 D_800EC040[];
 
 /* US 0x800ADBC4 */
 void Fx_InitStormShotParts(s16 arg0, u8 *arg1, s16 arg2) {
@@ -39,7 +34,7 @@ void Fx_InitStormShotParts(s16 arg0, u8 *arg1, s16 arg2) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < arg2; j++) {
                 D_800ED750[arg0 * 2 + i][k][j].tag = 0x09000000;
-                p = &D_800ED750[arg0 * 2 + i][k][j];
+                p = (Prim *)&D_800ED750[arg0 * 2 + i][k][j];
                 p->rgbc = 0x2E808080;
                 D_800EC6F0 = p;
                 p->uv0 = D_800EC040[2] + (D_800EC040[3] << 8) + (D_800EC040[0] << 16);

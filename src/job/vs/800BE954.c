@@ -1,17 +1,11 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 
 void Snd_StopXa();
 void Pad_OpenPauseMenu(s32 arg0);
 void OptMenu_Run(s32 arg0, s32 arg1, s32 arg2);
 void Snd_ResumeXa();
 
-extern s32 gBattlePhase;
-extern s32 gBattleFlags;
-extern s32 gBattlePausedPhase;
-
 #ifdef VERSION_JP
-extern s32 D_800EE0E8[];
 
 /* JP 0x800BCB08 (US 0x800BE954). The JP body is mostly different: JP
    copies four bytes of gOptions into D_800EE0E8, sets flags of

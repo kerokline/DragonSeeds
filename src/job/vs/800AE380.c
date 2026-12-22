@@ -1,66 +1,7 @@
-#include "common.h"
-
-/* A PsyQ POLY_FT4 (libgpu.h layout). */
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} POLY_FT4;
-
+#include "vs.h"
 
 /* A PsyQ POLY_GT4 (libgpu.h layout). */
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad2;
-    u8 r3, g3, b3, p3;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad3;
-} POLY_GT4;
-
-typedef struct {
-    u32 unk0;
-    u32 unk4;
-    u16 unk8;
-    u16 unkA;
-} Struct_800C4A00;
-
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-
 void Fx_MakeRingLevel(SVECTOR *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-
-extern u8 *gFxPrimAlloc;
-extern SVECTOR D_800C9490[];
-extern SVECTOR D_800C9510[];
-extern POLY_GT4 *D_800C9610[];
-extern POLY_FT4 *D_800C9620[];
-extern POLY_FT4 *D_800C9630[];
-extern Struct_800C4A00 D_800C4A00;
-extern Struct_800C4A00 D_800C49F4;
 
 /* US 0x800AE380 */
 void Fx_InitChargeAqua10(s32 arg0) {
@@ -73,8 +14,8 @@ void Fx_InitChargeAqua10(s32 arg0) {
     POLY_FT4 *p;
     POLY_FT4 *p2;
     POLY_GT4 *g;
-    Struct_800C4A00 *src;
-    Struct_800C4A00 *src2;
+    PrimUv *src;
+    PrimUv *src2;
 
     base = gFxPrimAlloc;
     gFxPrimAlloc = base + 0x2120;

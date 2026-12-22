@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 
 void Snd_UpdateXa(void);
 s32 rand(void);
@@ -15,16 +14,6 @@ void Battle_DrawArena(void);
 void Fx_RunSequences(void);
 void Fx_UpdateScreenFlash(void);
 void Battle_UpdateVibration(void);
-
-extern void (*gBattlePhaseFuncs[])(void);
-extern s32 gFlashStep;
-extern s32 gBattleFlags;
-extern void (*D_800EF0EC)(void);
-extern s32 gSeRequest[];
-extern s32 gBattlePhase;
-extern s32 gBattlePadPressed;
-extern s32 gBattlePausedPhase;
-extern s32 D_800FBA30;
 
 /* US 0x800B9644. The volatile store keeps a store that retail has and that
    GCC deletes as dead. `*(T + i)`, not `T[i]`: the `T[i]` form loads the

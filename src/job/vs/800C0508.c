@@ -1,41 +1,15 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_800EDBB8;
+#include "vs.h"
 
 typedef struct {
     u8 pad0[0xA];
     s16 unkA;
 } Rec12;
 
-typedef struct {
-    SVECTOR rot;
-    SVECTOR pos;
-} Struct_800EDBE0;
-
 s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);
 void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void Cam_ApplyOrbit(void);
 void Cam_StoreView(void);
-
-extern Struct_800EDBB8 gFighterAnim[];
-extern s32 gFighterMotionData[];
-extern s32 gCamMode;
-extern Struct_800EDBE0 gCamOrbit;
-extern s32 D_800EDB88;
-extern s32 D_800C9120[];
-extern s32 D_800C9134[];
-extern s32 D_800C9148[];
-extern s32 D_800C915C[];
-extern s32 D_800C9164[];
-extern s32 D_800EEE4C;
 
 /* US 0x800C0508 */
 void Cam_Update(void) {
@@ -54,7 +28,7 @@ void Cam_Update(void) {
             s32 p;
             s32 x;
 
-            p = gFighterMotionData[i];
+            p = (s32)gFighterMotionData[i];
             anim = gFighterAnim[i].unk0;
             /* REFACTOR(weight): the loop notes of this block keep the copy of
                p to q after the load in sched1. */
@@ -62,9 +36,9 @@ void Cam_Update(void) {
                 x = *(s32 *)(p + 0x90);
             } while (0);
             q = (Rec12 *)p;
-            p = x + gFighterMotionData[i];
+            p = x + (s32)gFighterMotionData[i];
             p += anim * 4;
-            q = (Rec12 *)(*(s32 *)p + gFighterMotionData[i]);
+            q = (Rec12 *)(*(s32 *)p + (s32)gFighterMotionData[i]);
             d = q[0].unkA - q[gFighterAnim[i].unk4].unkA;
             if (gFighterAnim[i].unk0 == 7 || gFighterAnim[i].unk0 == 10) {
                 if (d < 0) {
@@ -95,7 +69,7 @@ void Cam_Update(void) {
         gCamView.vrz = (a + b) >> 1;
     tail:
         a = b - a;
-        b = D_800EDB88 - (0xAF0 - a);
+        b = D_800EDB80.unk8 - (0xAF0 - a);
         D_8008D610[6] = b + (rsin(gCamOrbit.rot.vy & 0x7FF) >> 1);
         GsGetLw(&gModelCoords[4], &m);
         gModelCoords[4].flg = 0;
@@ -130,8 +104,8 @@ void Cam_Update(void) {
         goto case20;
     case 18:
     case 19:
-        q = (Rec12 *)((s32)((s16 *)gFighterMotionData[gCamMode & 1] + (gFighterAnim[gCamMode & 1].unk4 * 3 + 1)) +
-                      *(s32 *)(gFighterMotionData[gCamMode & 1] + 0x80));
+        q = (Rec12 *)((s32)((s16 *)(s32)gFighterMotionData[gCamMode & 1] + (gFighterAnim[gCamMode & 1].unk4 * 3 + 1)) +
+                      *(s32 *)((s32)gFighterMotionData[gCamMode & 1] + 0x80));
         gCamView.vry = -*(s16 *)q;
     case 20:
     case 21:

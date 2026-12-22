@@ -1,24 +1,4 @@
-#include "common.h"
-
-extern s16 gFxSizeClass[];
-extern u16 gFxHitScale[];
-extern s16 gFxAction[][2];
-extern s16 gFxActionPrev[][2];
-extern s16 gFxOn[][2];
-extern s16 gFxChargeTimer[];
-extern s16 D_800EC1F8[];
-extern s16 D_800EC6F8[][2];
-extern s16 D_800EB870[];
-extern s16 gFxFrame[];
-extern s16 gFxDone[][2];
-extern s16 D_800ED67C[];
-extern s16 D_800ED774[];
-extern s16 D_800ED00C[];
-extern s16 D_800ED580[];
-extern s16 D_800EBEA8[];
-extern s16 D_800EDAD4[];
-extern s16 D_800ECB48[];
-extern s16 gFxCritical[];
+#include "vs.h"
 
 /* US 0x8009E698 */
 void Fx_StartEffects(s32 arg0) {

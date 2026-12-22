@@ -1,18 +1,6 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-} Struct_800FBA10;
+#include "vs.h"
 
 s32 ratan2(s32 arg0, s32 arg1);
-
-extern Struct_800FBA10 D_800FBA10;
 
 /* US 0x800C4580 */
 void Cam_StoreView(void) {

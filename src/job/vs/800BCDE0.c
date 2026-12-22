@@ -1,43 +1,7 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_800EDBB8;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-} Struct_800EEDF8;
+#include "vs.h"
 
 s32 rcos(s32 a);
 s32 rsin(s32 a);
-
-extern s32 gEvadeState;
-extern Struct_800EDBB8 gFighterAnim[];
-extern u8 D_800C8E1C[];
-extern Struct_800EEDF8 gFighterStatus[];
-extern s32 gBattleRound;
-extern s32 gCommands[][2];
-extern s32 gPendingDamage[];
-extern s32 gCamMode;
-extern s32 gBattleFlags;
-extern s32 gSeRequest[];
-extern s32 D_800C8E14[];
-extern s32 D_800C8E3C[];
-extern s32 gCamOrbitMotion;
-extern s32 gFlashMode;
 
 /* US 0x800BCDE0 */
 void Battle_EvadeCircle(void) {

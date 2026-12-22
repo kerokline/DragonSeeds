@@ -1,10 +1,6 @@
-#include "common.h"
+#include "vs.h"
 
 /* A PsyQ SVECTOR (libgte.h layout). */
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-
 s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);
 

@@ -1,46 +1,4 @@
-#include "common.h"
-
-/* PsyQ libgte/libgpu layouts. */
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-} POLY_FT3;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} POLY_FT4;
-
-extern u8 *gFxPrimAlloc;
-extern POLY_FT3 *D_800C9640[];
-extern POLY_FT4 *D_800C9650[];
-extern SVECTOR D_800C9660[];
-extern SVECTOR D_800C9770[];
+#include "vs.h"
 
 s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);

@@ -1,13 +1,7 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8);
 void GsSortBoxFill(GsBOXF *arg0, GsOT *arg1, u16 arg2);
-
-extern s32 gFlashLevel;
-extern s32 gFlashMode;
-extern s32 gFlashStep;
-extern u32 gBattleFlags;
 
 /* US 0x800C3E58 */
 void Fx_UpdateScreenFlash(void) {

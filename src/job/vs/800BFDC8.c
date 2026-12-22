@@ -1,16 +1,6 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad0[0x38];
-    s32 unk38;
-    s32 unk3C;
-} Struct_800EE5B8;
+#include "vs.h"
 
 void Snd_PlaySe(s32 arg0);
-
-extern s32 gSeRequest[];
-extern Struct_800EE5B8 D_800EE5B8[];
-extern s16 D_800C9108[];
 
 /* US 0x800BFDC8 */
 void Battle_PlaySeRequests(void) {

@@ -1,12 +1,7 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 
 s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);
-
-extern s16 gFxSeq[];
-extern s32 gEvadeState;
-extern s32 gBattleFlags;
 
 /* US 0x800BCB40 */
 void Battle_EvadeRealign(void) {
