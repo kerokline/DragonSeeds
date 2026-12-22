@@ -92,7 +92,10 @@ player's disc as JSON files, one for each group of objects, with text as
 decoded text. The program reads them with json-c and fills its objects,
 again at each load of an overlay. One native program serves the two
 discs. [`native-data.md`](native-data.md) has the method and the work
-that these decisions add.
+that these decisions add, and the order of the work. The order keeps a
+check against the retail game at each step. One program for each disc
+comes first, and a compare with the emulator comes before the two
+programs become one.
 
 The platform layer will probably use SDL3 for windows, input and audio,
 and our own GPU emulation or a renderer that does the same job. That

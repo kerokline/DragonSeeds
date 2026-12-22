@@ -296,3 +296,29 @@ Work that the decisions add:
 6. **Exe header.** 250 objects that two or more files share have
    declarations that disagree ([`data-map.md`](data-map.md)). Each function
    must still match after it takes the shared declaration.
+
+## The order of work
+
+**Decided (owner, 2026-12-22).** The decisions above are the end state. The
+work goes in this order, so that each step has a check against the retail
+game before the next step starts.
+
+1. **The shared exe header.** The check is `make` on both discs.
+2. **The data lanes of the images.** The check is the round trip:
+   `gendata.py check --data` changes the JSON back to PS1 bytes.
+   - Each definition gets a tag that names its assumed purpose. The files stay
+     one for each image for now. The groups are made from the tags later.
+   - Text is decoded text, with an escape form for each code that the map
+     does not know, for example `{1A2F}`. So the text codec is reversible
+     from the start, and the JP text becomes more readable as the JP map
+     grows. No text object waits for a complete map.
+3. **One native program for each disc that runs.** The two programs become
+   one later. The method for that is to compile the game C one time for each
+   disc and select a set at start. The matching C does not get run-time
+   conditionals for the disc.
+4. **A compare with the emulator.** The retail game in the emulator and the
+   native program get the same inputs, and a tool compares the game objects
+   one by one. The names, addresses and types of the data definitions are
+   the schema of this compare. Until this step, nothing checks that the
+   native program does what the retail game does.
+5. **The groups and the one program for the two discs.**
