@@ -53,5 +53,12 @@ These differences come from the functions that match on both discs.
 - **A few functions exist on one disc only.** In some places the Japanese
   code holds the body of a function that is separate on the North
   American disc.
-- About one third of the matched C files need a `VERSION_JP` conditional.
-  The other files are the same for both discs.
+- 217 of the 543 matched C files need a `VERSION_JP` conditional. The
+  other files are the same for both discs.
+- **Text codes:** the two discs use different codes for their glyphs. On
+  the Japanese disc, the digits, the capital letters and the small letters
+  are three runs of codes in order. Hiragana is one run in the order of
+  Unicode, and katakana is two runs with one unknown code between them.
+  The other Japanese codes are not decoded: most are probably kanji and
+  symbols. [`docs/text.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/text.md)
+  has the code map.

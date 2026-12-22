@@ -6,15 +6,15 @@ nav_order: 5
 # Toolchain
 
 *Summary of [`docs/toolchain.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/toolchain.md),
-measured 2026-12-18 and 2026-12-19 on both discs. That file has the method and the full
+measured from 2026-12-18 to 2026-12-21 on both discs. That file has the method and the full
 numbers.*
 
 | | Finding |
 |---|---|
-| Compiler, North American disc | **GCC 2.8.x**. The build uses 2.8.1. No function tells 2.8.0 and 2.8.1 apart yet. |
+| Compiler, North American disc | **GCC 2.8.0**. Two functions match only with 2.8.0. All other files compile the same with 2.8.0 and 2.8.1. |
 | Compiler, Japanese disc | **Cygnus GCC `cygnus-2.7.2-970404`**, the SN Systems build for PS1 |
 | Flags | `-O3 -G0`. A file with one function compiles the same at `-O2`, and the build uses `-O2` until files hold more than one function. |
-| Assembler | Sony's ASPSX, version 2.56 or later. The build emulates it with maspsx. |
+| Assembler | Sony's ASPSX, version 2.56 or later. The build emulates it with maspsx, with one patch of the project (see below). |
 | Division | No divide-by-zero checks, except in one file (see below) |
 | SDK libraries | PsyQ **4.3** on the North American disc, **4.2** on the Japanese disc |
 
@@ -33,6 +33,10 @@ numbers.*
   closest to the retail code, and two functions matched it exactly apart
   from addresses.
 
+- **2.8.0, not 2.8.1:** the first sample did not tell the two versions
+  apart, and the build used 2.8.1 until round 14. Two functions copy a
+  record through a temporary register. GCC 2.8.1 always selects the same
+  register for it, and GCC 2.8.0 selects the registers of the retail code.
 - **The Japanese compiler:** the Japanese game code puts the stack restore
   before `jr ra`, and GCC 2.8.1 never does. Cygnus GCC 2.7.2-970404 writes
   that form. With the same C files, it gives 143 of 167 Japanese functions,
@@ -55,14 +59,32 @@ again without a new build. That cause is a guess.
 
 | Code | Settings |
 |---|---|
-| The LZSS decompressor in the exe, three large functions | GCC 2.7.2, with ASPSX 2.34 |
-| The LZSS decompressor, four small functions | GCC 2.8.1 with `-mno-split-addresses`, with ASPSX 2.34. GCC 2.7.2 gives the same code. |
+| The LZSS decompressor in the exe, seven functions | GCC 2.7.2, with ASPSX 2.34 |
 | One camera function after the library in the exe | Division with divide-by-zero checks |
-| The video decode block in `JOB/DM.X` | Cygnus GCC 2.7.2 for one part, and GCC 2.8.1 with `-mno-split-addresses` for the other part |
+| The video decode block in `JOB/DM.X` | Three parts: Cygnus GCC 2.7.2, GCC 2.8.1 with `-mno-split-addresses`, and Cygnus GCC 2.7.2 with `-fpic` and a different assembler mode |
+| A small number of functions on the Japanese disc | GCC 2.8.1. Their code is the same as on the North American disc. |
 
 Some game code is floating-point code. The compiler turns it into calls
 to nine soft-float helper functions of libgcc in the exe. These helpers
 now have names on both discs.
+
+## The maspsx patch
+
+ASPSX keeps two instructions between a read of a multiply result and the
+next multiply or divide. When only one instruction is between them, it
+adds a `nop`. maspsx has this rule, but it left out the `nop` when the
+one instruction was a `lui`. It took the `lui` for a load that becomes
+two instructions.
+
+The game has this case one time on each disc, in the largest function of
+`JOB/VS.X`. The project corrects it with a patch of one line, and
+`tools/setup.sh` applies the patch. With the patch, no other object file
+of the two discs changes, and the 165 unit tests of maspsx pass.
+
+After you pull this change, run `make setup` again. The setup needs the
+host tool `patch`.
+
+## Pinned tools
 
 The build gets each tool at a fixed version and checks its hash. The
 versions are in `docs/toolchain.md` on `main`.

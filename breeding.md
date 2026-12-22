@@ -6,8 +6,9 @@ nav_order: 6
 # Breeding
 
 *Summary of [`docs/breeding.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/breeding.md),
-measured 2026-12-20 on the North American disc. That file has the
-addresses and the evidence.*
+measured 2026-12-20 on the North American disc. The name lists were
+measured 2026-12-21 on both discs. That file has the addresses and the
+evidence.*
 
 This page shows the arithmetic that makes a new dragon. It comes from the
 game's code, not from play. It gives the rules and not the game's tables:
@@ -16,7 +17,9 @@ the table contents are game data.
 The two functions that this page depends on most are matched on both
 discs: the one that writes a new dragon, and the one that makes a dragon
 grow. The Japanese disc has the same rules for the Nursery and for
-growth. Its tables and its name arithmetic are not compared yet.
+growth. It also has the same eight name lists, with other names (see
+"The name"). Its other tables and its name arithmetic are not compared
+yet.
 
 ## The inputs
 
@@ -250,7 +253,43 @@ five growth rates:
 
 The game compares the character codes of the full name. So the capital
 letters and the spaces must be the same as in the table. These are the
-lists of the US disc.
+lists of the North American disc. They have 100 names.
+
+The game stops at the first list that has the name.
+
+### The lists of the Japanese disc
+
+The Japanese disc has the same eight lists with the same changes to the
+growth rates. It has 226 entries. Many words are there two times, one
+time in hiragana and one time in katakana, so about 190 entries are
+different names. The game compares the first 6 characters of a name on
+this disc.
+
+This table gives the subject of each list. The subject is inferred from
+the decoded names. The names are not listed here yet.
+
+| List | Change to the growth rates | Entries | Subject on the Japanese disc |
+|---|---|---|---|
+| 1 | All five rates become 0.10 | 41 | Rude words and body words. Most come in both kana sets |
+| 2 | Adds 0.20 to all five rates | 59 | Japanese given names, names of the game's own dragons, and Sony and its console |
+| 3 | Adds 0.20 to the weight rate | 14 | Game companies and two game magazines |
+| 4 | Adds 0.20 to the Muscle rate | 22 | Film monsters, giant heroes and robots of Japanese film and TV, and three game shops |
+| 5 | Adds 0.20 to the Special rate | 29 | Heroes and mascots of console games, and Jaleco and one of its heroes |
+| 6 | Subtracts 0.20 from the weight rate and from the Muscle rate | 30 | Monsters of a rival monster-raising game, Sega, fighters of one fighting game, the cast of one anime, and women of games |
+| 7 | Adds 0.20 to the HP rate | 15 | Warlords of old Japan, forms of address, and company ranks |
+| 8 | Subtracts 0.20 from the HP rate | 16 | Monsters of one monster-collecting game only |
+
+What the two discs show together:
+
+- Each North American list keeps the idea of its Japanese list, with
+  names that a North American player knows. Four company names are in
+  list 3 on both discs.
+- On the Japanese disc, Sony is in list 2 and Sega is in list 6. On the
+  North American disc, the two are in list 3.
+- The given names of list 2 are probably names of the staff, on both
+  discs. This is a guess: the credits can confirm it.
+- Two Japanese names are in list 2 and also in list 6. The game stops at
+  the first list, so their entries in list 6 are never used.
 
 ## The form
 
@@ -331,5 +370,7 @@ item count that goes back to 0 at 256, and the list of 16 champions.
 - Which forms get weaker with age.
 - Two more values that the game calculates for each dragon, from Muscle,
   Speed, weight and two tables. Their use is not known.
-- The tables and the name arithmetic of the Japanese disc. Its names are
-  6 characters, and its text codes are different.
+- The stat tables and the name arithmetic of the Japanese disc. Its
+  names are 6 characters, and its text codes are different.
+- The full Japanese name lists as text. The kana, letters and digits of
+  the Japanese disc are decoded, but no tool prints the lists yet.
