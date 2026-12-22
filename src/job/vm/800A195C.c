@@ -1,5 +1,6 @@
 /* Duel_RunWagerPanel, JOB/VM.X US 0x800A195C. */
 #include "common.h"
+#include "exe.h"
 
 /* JP (JP disc) draws other text: names of 6 glyphs 16 pixels wide, and lines
    of glyphs 12 pixels wide. The pad masks are the ones of 800A2F60.c in
@@ -55,43 +56,6 @@
 #endif
 
 typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    s16 unk4[NAME_LEN];
-#ifdef VERSION_JP
-    u8 unk10[0x5F - 0x10];
-#else
-    u8 unk18[0x6F - 0x18];
-#endif
-    u8 unk6F;
-    u8 unk70[5];
-    u8 unk75;
-    u8 unk76[0x82 - 0x76];
-} Rec;
-
-typedef struct {
-#ifdef VERSION_JP
-    u8 unk0[0x214];
-#else
-    u8 unk0[0x224];
-#endif
-    s32 money;
-    u8 unk228[0x239 - 0x228];
-    u8 unk239[100];
-    u8 unk29D[78];
-    u8 unk2EB[0x320 - 0x2EB];
-#ifdef VERSION_JP
-    Rec rec[18];
-    u8 padB14[0xD80 - 0xB14];
-#else
-    Rec rec[25];
-    u8 padFD2[0x2E];
-#endif
-} Save;
-
-typedef struct {
     s32 unk0;
     s32 unk4;
     s32 unk8;
@@ -120,36 +84,8 @@ typedef struct {
     s16 unkE;
 } Rect6;
 
-typedef struct {
-    u8 pad0[0x14];
-    u8 unk14;
-    u8 unk15;
-    u8 unk16;
-    u8 pad17[0x24 - 0x17];
-} Sprite;
-
-typedef struct {
-    u8 pad0[4];
-    s16 unk4;
-    s16 unk6;
-    u8 pad8[4];
-    u8 unkC;
-    u8 unkD;
-    u8 unkE;
-    u8 unkF;
-} Sprite10;
-
-typedef struct {
-    u8 unk0[20];
-} S20;
-
-extern s32 gPadPressed;
-extern s32 gPad2Pressed;
-extern s32 gPadRepeat;
-extern s32 gPad2Repeat;
 extern State gDuelWagers[];
 extern s32 gDuelCursors[][16];
-extern Save gSave[];
 extern D_800AA6AC_t D_800AA6AC[];
 extern s16 gSpeciesNames[][KIND_LEN];
 extern s16 gTypeNames[][COLOR_LEN];
@@ -175,13 +111,6 @@ extern s32 D_800AAF40[];
 extern s16 gWeaponNames[][ITEM_LEN];
 extern s16 gReflectorNames[][ITEM_LEN];
 extern Rect6 gMenuButtons[];
-extern s32 gFrameCount;
-extern u8 D_80092194[];
-extern S20 gOt0[];
-extern S20 gOt2[];
-extern s16 D_800972FC;
-extern Sprite gSprites[];
-extern Sprite10 gBoxes[];
 
 void Snd_PlaySe(s32 arg0);
 void Text_SetGlyphStyle(s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -189,8 +118,8 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Menu_MoveListCursor(s32, s32, s32, s32 *, s32 *);
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Box_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void GsSortSprite(void *, S20 *, s32);
-void GsSortBoxFill(void *, S20 *, s32);
+void GsSortSprite(void *, GsOT *, s32);
+void GsSortBoxFill(void *, GsOT *, s32);
 void Text_DrawNumberWide(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Dragon_DrawName(s32 arg0, s32 arg1);
 void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -207,16 +136,16 @@ void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
         } else {                                    \
             n = i + 0x20;                           \
         }                                           \
-        gBoxes[j].unk6 = gDuelCursors[arg1][0] * 16 + (off); \
-        gBoxes[j].unkC = n;                     \
-        gBoxes[j].unkD = n;                     \
-        gBoxes[j].unkE = n;                     \
+        gBoxes[j].y = gDuelCursors[arg1][0] * 16 + (off); \
+        gBoxes[j].r = n;                     \
+        gBoxes[j].g = n;                     \
+        gBoxes[j].b = n;                     \
     }                                               \
     GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4)
 
 #define ARROW(x, y, v)                                                               \
     Sprite_Set(1, 0, 0x300, 0x100, 0, x, y, 8, 8, 0xD8, v, 0x380, 0x1E4);         \
-    GsSortSprite(D_80092194, &gOt0[D_800972FC], 3)
+    GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3)
 
 /* US 0x800A195C (JOB/VM.X) */
 s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
@@ -254,11 +183,11 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         Menu_MoveListCursor(4, pad2, 0x11, &gDuelCursors[arg1][0], &gDuelCursors[arg1][0] + 1);
         sel = gDuelCursors[arg1][0] + gDuelCursors[arg1][1];
-        if (gSave[arg1].rec[sel].unk0 == 0) {
+        if (gSave[arg1].unk320[sel].unk0 == 0) {
             empty = 1;
-        } else if (gSave[arg1].rec[sel].unk6F >= 100 || gSave[arg1].rec[sel].unk75 >= 78) {
+        } else if (gSave[arg1].unk320[sel].unk6F[0].unk0 >= 100 || gSave[arg1].unk320[sel].unk6F[1].unk0 >= 78) {
             empty = 2;
-        } else if (gSave[arg1].rec[sel].unk3 == 0) {
+        } else if (gSave[arg1].unk320[sel].unk3 == 0) {
             empty = 3;
         } else {
             empty = 0;
@@ -281,9 +210,9 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             }
         }
         for (i = gDuelCursors[arg1][1]; i < gDuelCursors[arg1][1] + rows; i++) {
-            if (gSave[arg1].rec[i].unk0 != 0) {
+            if (gSave[arg1].unk320[i].unk0 != 0) {
                 for (j = 0; j < NAME_LEN; j++) {
-                    Text_DrawGlyph(gSave[arg1].rec[i].unk4[j], j * NAME_GLYPH_W + NAME_X + arg1 * 160,
+                    Text_DrawGlyph(gSave[arg1].unk320[i].unk4[j], j * NAME_GLYPH_W + NAME_X + arg1 * 160,
                                    (i - gDuelCursors[arg1][1]) * 16 + 0x68, 3);
                 }
             }
@@ -306,7 +235,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             break;
         case 0:
         default:
-            n = gSave[arg1].rec[sel].unk1;
+            n = gSave[arg1].unk320[sel].unk1;
             if (n >= 10) {
                 n -= 10;
             }
@@ -316,7 +245,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 Text_DrawGlyph(gSpeciesNames[n][j], j * 16 + 0x10 + arg1 * 160, 0xC0, 3);
             }
             Text_DrawGlyph(0x5A7, arg1 * 160 + 0x60, 0xC0, 3);
-            n = gSave[arg1].rec[sel].unk2;
+            n = gSave[arg1].unk320[sel].unk2;
             Text_DrawGlyph(gTypeNames[n][0], arg1 * 160 + 0x70, 0xC0, 3);
             Text_DrawGlyph(0x4AB, arg1 * 160 + 0x80, 0xC0, 3);
 #else
@@ -324,7 +253,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 Text_DrawGlyph(gSpeciesNames[n][j], D_800AA6AC[n].unk0 + 0x10 + j * 8 + arg1 * 160, 0xC0, 3);
             }
             Text_DrawGlyph(0x5A7, D_800AA6AC[n].unk0 + (s16)(D_800AA6AC[n].unk2 * 8 + 0x10) + arg1 * 160, 0xC0, 3);
-            rows = gSave[arg1].rec[sel].unk2;
+            rows = gSave[arg1].unk320[sel].unk2;
             for (j = 0; j < 4; j++) {
                 Text_DrawGlyph(gTypeNames[rows][j], D_800AA6AC[n].unk0 + (s16)(D_800AA6AC[n].unk2 * 8 + 0x10) + (s16)(j * 8 + 8) + arg1 * 160, 0xC0, 3);
             }
@@ -494,7 +423,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 }
                 if (gDuelCursors[arg1][1] + 4 <= gDuelCursors[arg1][3] - 1) {
                     Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + 0x48, 0xD8, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-                    GsSortSprite(D_80092194, &gOt0[D_800972FC], 3);
+                    GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
                 }
             }
             if (gDuelCursors[arg1][3] > 0) {
@@ -616,7 +545,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 }
                 if (gDuelCursors[arg1][1] + 4 <= gDuelCursors[arg1][3] - 1) {
                     Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + 0x48, 0xD8, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-                    GsSortSprite(D_80092194, &gOt0[D_800972FC], 3);
+                    GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
                 }
             }
             if (gDuelCursors[arg1][3] > 0) {
@@ -627,7 +556,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
         Dragon_DrawName(arg1, gDuelWagers[arg1].unk18);
         break;
     case 10:
-        if (gSave[arg1].money >= 100) {
+        if (gSave[arg1].unk224 >= 100) {
             gDuelWagers[arg1].unk24 = 0;
         } else {
             gDuelWagers[arg1].unk24 = -1;
@@ -655,7 +584,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 gDuelCursors[arg1][4] = gDuelCursors[arg1][0] * 10000;
                 gDuelCursors[arg1][4] += gDuelCursors[arg1][1] * 1000;
                 gDuelCursors[arg1][4] += gDuelCursors[arg1][2] * 100;
-                if (gDuelCursors[arg1][4] >= 100 && gSave[arg1].money >= gDuelCursors[arg1][4]) {
+                if (gDuelCursors[arg1][4] >= 100 && gSave[arg1].unk224 >= gDuelCursors[arg1][4]) {
                     Snd_PlaySe(1);
                     gDuelWagers[arg1].unk24 = gDuelCursors[arg1][4];
                     gDuelWagers[arg1].unk8 = 12;
@@ -716,7 +645,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 Text_DrawGlyph(0x21, j * 16 + 0x50 + arg1 * 160, 0xA0, 3);
             }
             Text_DrawGlyph(0x31, arg1 * 160 + 0x70, 0xA0, 3);
-            Text_DrawNumberWide(gSave[arg1].money, arg1 * 160 + 0x18, 0xC8, 6);
+            Text_DrawNumberWide(gSave[arg1].unk224, arg1 * 160 + 0x18, 0xC8, 6);
             Text_DrawGlyph(0x31, arg1 * 160 + 0x78, 0xC8, 3);
         }
         Dragon_DrawName(arg1, gDuelWagers[arg1].unk18);
@@ -750,21 +679,21 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                           gMenuButtons[j + 2].unk4, gMenuButtons[j + 2].unk6, gMenuButtons[j + 2].unk8,
                           gMenuButtons[j + 2].unkA, 0x3B0, 0x1E0);
             if (j == gDuelWagers[arg1].unk10) {
-                gSprites[6].unk16 = 0xA0;
-                gSprites[6].unk15 = 0xA0;
-                gSprites[6].unk14 = 0xA0;
+                gSprites[6].b = 0xA0;
+                gSprites[6].g = 0xA0;
+                gSprites[6].r = 0xA0;
             } else {
-                gSprites[6].unk16 = 0x30;
-                gSprites[6].unk15 = 0x30;
-                gSprites[6].unk14 = 0x30;
+                gSprites[6].b = 0x30;
+                gSprites[6].g = 0x30;
+                gSprites[6].r = 0x30;
             }
             GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
             Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 2].unk0 + arg1 * 160, gMenuButtons[j + 2].unk2,
                           gMenuButtons[j + 2].unk4, gMenuButtons[j + 2].unk6, gMenuButtons[j + 2].unk8,
                           gMenuButtons[j + 2].unkA, 0x3B0, 0x1E0);
-            gSprites[6].unk16 = 0x40;
-            gSprites[6].unk15 = 0x40;
-            gSprites[6].unk14 = 0x40;
+            gSprites[6].b = 0x40;
+            gSprites[6].g = 0x40;
+            gSprites[6].r = 0x40;
             GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         }
         Dragon_DrawName(arg1, gDuelWagers[arg1].unk18);

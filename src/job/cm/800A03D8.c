@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /* JP (JP disc) draws other text: names of 6 glyphs, 16 pixels wide, and a
    strip 0x80 wide. The pad mask is the one of 8009DF18.c. */
@@ -32,17 +33,6 @@ typedef struct {
 } D_800A84A8_t;
 
 typedef struct {
-    u32 attribute;
-    s16 x;
-    s16 y;
-    u16 w;
-    u16 h;
-    u8 r;
-    u8 g;
-    u8 b;
-} Box;
-
-typedef struct {
     s32 unk0;
     s16 x0;
     s16 y0;
@@ -53,50 +43,16 @@ typedef struct {
     u8 b;
 } Line;
 
-typedef struct {
-    u8 pad0[4];
-    s16 x;
-    s16 y;
-    u8 pad8[0x14 - 0x8];
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 pad17[0x24 - 0x17];
-} Sprite;
-
-typedef struct {
-    u8 unk0[20];
-} Ot;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2[3];
-} TeamSlot;
-
-typedef struct {
-    TeamSlot unk0[3];
-    u8 unk18;
-    u8 unk19;
-} Team;
-
 extern D_800A84A8_t gTeamPanels[];
-extern s32 gPadPressed;
-extern s32 gPad2Pressed;
-extern Team gTeam[];
 extern Line D_800A8460[];
-extern Box gBoxes[];
-extern Sprite gSprites[];
-extern s16 D_800972FC;
-extern Ot gOt0[];
-extern Ot gOt2[];
 extern s16 gRosterNames[][NAME_LEN];
 extern s16 gMenuButtons[][8];
 extern s16 D_800A83BC[];
 
 void Snd_PlaySe(s32 arg0);
-void GsSortLine(Line *, Ot *, s32);
-void GsSortBoxFill(Box *, Ot *, s32);
-void GsSortSprite(Sprite *, Ot *, s32);
+void GsSortLine(Line *, GsOT *, s32);
+void GsSortBoxFill(GsBOXF *, GsOT *, s32);
+void GsSortSprite(GsSPRITE *, GsOT *, s32);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Box_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,

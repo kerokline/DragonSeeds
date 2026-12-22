@@ -1,10 +1,6 @@
 /* Duel_Result, JOB/VM.X US 0x800A45D0. */
 #include "common.h"
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} D_8008A784_t;
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -25,63 +21,6 @@ typedef struct {
 #endif
 
 typedef struct {
-#ifdef VERSION_JP
-    u8 unk0[0x1C];
-#else
-    u8 unk0[0x2C];
-#endif
-    s16 unk2C;
-    s16 unk2E;
-    s16 unk30;
-    s16 unk32;
-    s16 unk34;
-    u8 unk36[0x4C];
-} Entry;
-
-typedef struct {
-#ifdef VERSION_JP
-    u8 unk0[0x214];
-#else
-    u8 unk0[0x224];
-#endif
-    s32 unk224;
-    u8 unk228[0x11];
-    u8 unk239[100];
-    u8 unk29D[78];
-    u8 unk2EB[0x35];
-#ifdef VERSION_JP
-    Entry unk320[18];
-    u8 unkB14[0xD80 - 0xB14];
-#else
-    Entry unk320[25];
-    u8 unkFD2[0x2E];
-#endif
-} D_80084350_t;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} D_80093820_t;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C;
-    s32 unk30;
-} D_8008A998_t;
-
-typedef struct {
     s16 unk0;
     s16 unk2;
     s16 unk4;
@@ -92,37 +31,12 @@ typedef struct {
     s16 unkE;
 } Rect6;
 
-typedef struct {
-    u8 pad0[0x14];
-    u8 unk14;
-    u8 unk15;
-    u8 unk16;
-    u8 pad17[0x24 - 0x17];
-} Sprite;
-
-typedef struct {
-    u8 unk0[20];
-} D_8008A7B0_t;
-
-extern D_8008A784_t gVmStep;
 extern Triple D_800AB140;
 extern Triple D_800AB2E0;
 extern s32 gDuelWinner;
 extern s32 gDuelLoserBroke;
 extern s32 gMenuFrameTimer;
-extern D_80084350_t gSave[];
-extern D_80093820_t gVmWager[];
-extern D_8008A998_t gBattleCtx;
-extern s16 D_8008A756;
-extern s32 gPadPressed;
-extern s32 gPad2Pressed;
-extern s32 gPadPaused;
 extern Rect6 gMenuButtons[];
-extern Sprite gSprites[];
-extern u8 D_80092248[];
-extern s16 D_800972FC;
-extern D_8008A7B0_t gOt2[];
-extern D_8008A7B0_t gOt3[];
 extern s16 D_800AAF4C[][ROW_LEN];
 extern s16 D_800AAFDC[][ROW_LEN];
 
@@ -164,35 +78,35 @@ void Duel_Result(void) {
     s32 show;
     s32 k;
 
-    if (gVmStep.unk2 != 0) {
-        BUMP(0, unk2C);
-        BUMP(1, unk2C);
-        switch (gBattleCtx.unk18) {
+    if (gVmStep.s.unk2 != 0) {
+        BUMP(0, unk2C[0]);
+        BUMP(1, unk2C[0]);
+        switch (gBattleCtx[6]) {
         case 0:
-            BUMP(0, unk2E);
-            BUMP(1, unk30);
-            if (gBattleCtx.unk24 == 1) {
-                BUMP(0, unk32);
+            BUMP(0, unk2C[1]);
+            BUMP(1, unk2C[2]);
+            if (gBattleCtx[9] == 1) {
+                BUMP(0, unk2C[3]);
             }
             D_800AB2E0.unk4 = 0x400;
             gDuelWinner = 0;
             break;
         case 1:
-            BUMP(0, unk30);
-            BUMP(1, unk2E);
-            if (gBattleCtx.unk20 == 1) {
-                BUMP(1, unk32);
+            BUMP(0, unk2C[2]);
+            BUMP(1, unk2C[1]);
+            if (gBattleCtx[8] == 1) {
+                BUMP(1, unk2C[3]);
             }
             D_800AB2E0.unk4 = 0xC00;
             gDuelWinner = 1;
             break;
         default:
-            R(0).unk34++;
+            R(0).unk2C[4]++;
             gDuelWinner = 2;
-            if (R(0).unk34 >= 10000) {
-                R(0).unk34 = 9999;
+            if (R(0).unk2C[4] >= 10000) {
+                R(0).unk2C[4] = 9999;
             }
-            BUMP(1, unk34);
+            BUMP(1, unk2C[4]);
             break;
         }
         gDuelLoserBroke = 0;
@@ -242,7 +156,7 @@ void Duel_Result(void) {
             }
         }
         D_800AB140.unk4 = 0;
-        gVmStep.unk2 = 0;
+        gVmStep.s.unk2 = 0;
     }
     show = 0;
     switch (D_800AB140.unk4) {
@@ -255,7 +169,7 @@ void Duel_Result(void) {
         } else {
             show |= 1;
         }
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             if (gDuelWinner == 2) {
                 D_800AB140.unk4 = 4;
             } else {
@@ -326,15 +240,15 @@ void Duel_Result(void) {
         D_800AB140.unk4++;
     case 7:
         show |= 1;
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             D_800AB140.unk4++;
         }
         break;
     default:
         if (D_800AB2E0.unk0 == 0) {
-            *(s32 *)&gVmStep = 0x10002;
+            gVmStep.w = 0x10002;
         } else {
-            *(s32 *)&gVmStep = 0x10004;
+            gVmStep.w = 0x10004;
         }
         break;
     }
@@ -342,23 +256,23 @@ void Duel_Result(void) {
     case 0:
         i = 7;
         BOX(i, 0, 0x1E1);
-        GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         i = 8;
         BOX(i, 0xA0, 0x1E2);
-        GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         break;
     case 1:
         i = 8;
         BOX(i, 0, 0x1E2);
-        GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         i = 7;
         BOX(i, 0xA0, 0x1E1);
-        GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         break;
     default:
         i = 9;
         BOX(i, 0, 0x1E3);
-        GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         break;
     }
     Dragon_DrawName(0, gVmWager[0].unk8);
@@ -384,15 +298,15 @@ void Duel_Result(void) {
                 }
                 BOX(j + 4, 0, 0x1E0);
                 if (j == D_800AB2E0.unk0) {
-                    gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0xA0;
+                    gSprites[6].r = gSprites[6].g = gSprites[6].b = 0xA0;
                 } else {
-                    gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0x30;
+                    gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x30;
                 }
                 GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
                 Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 4].unk0, gMenuButtons[j + 4].unk2,
                               gMenuButtons[j + 4].unk4, gMenuButtons[j + 4].unk6,
                               gMenuButtons[j + 4].unk8, gMenuButtons[j + 4].unkA, 0x3B0, 0x1E0);
-                gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0x40;
+                gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x40;
                 GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
             }
         }
@@ -412,7 +326,7 @@ void Duel_Result(void) {
     }
     Menu_DrawFrame(1, 0x20, 0x10, 1);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0x38, 0x3A0, 0x1E0);
-    GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    GsSortSprite(D_80092248 + 0x6C, &gOt3[D_800972FC], 1);
+    GsSortSprite((u8 *)&gSprites[6] + 0x6C, &gOt3[D_800972FC], 1);
 }

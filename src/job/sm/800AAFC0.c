@@ -38,78 +38,6 @@ void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Menu_DrawList(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 void Dlg_DrawText(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-typedef struct { u8 b0, b1, b2, b3; } S4;
-
-/* A dragon record, 0x80 bytes. */
-typedef struct {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ u8 unk2;
-    /* 0x03 */ u8 unk3;
-#ifdef VERSION_JP
-    /* 0x04 */ u8 pad4[0x14]; /* JP names are shorter: the fields after
-                                 this are 0x10 lower, and the record is 0x70 */
-#else
-    /* 0x04 */ u8 pad4[0x24];
-#endif
-    /* 0x28 */ union { u32 w; struct { u8 a, b, c, d; } b; } u28;
-    /* 0x2C */ u16 unk2C;
-    /* 0x2E */ u16 unk2E;
-    /* 0x30 */ u16 unk30;
-    /* 0x32 */ u16 unk32;
-    /* 0x34 */ u8 pad34[6];
-    /* 0x3A */ s16 unk3A;
-    /* 0x3C */ s16 unk3C;
-    /* 0x3E */ u8 pad3E[8];
-    /* 0x46 */ s16 unk46;
-    /* 0x48 */ s16 unk48;
-    /* 0x4A */ u8 pad4A[0x16];
-    /* 0x60 */ u8 unk60;
-    /* 0x61 */ u8 pad61;
-    /* 0x62 */ s16 unk62;
-    /* 0x64 */ s16 unk64;
-    /* 0x66 */ u8 pad66[9];
-    /* 0x6F */ u8 unk6F;
-    /* 0x70 */ u8 unk70;
-    /* 0x71 */ u8 unk71;
-    /* 0x72 */ u8 unk72;
-    /* 0x73 */ u8 unk73;
-    /* 0x74 */ u8 unk74;
-    /* 0x75 */ u8 unk75;
-    /* 0x76 */ u8 unk76;
-    /* 0x77 */ u8 unk77;
-    /* 0x78 */ u8 unk78;
-    /* 0x79 */ u8 unk79;
-    /* 0x7A */ u8 unk7A;
-    /* 0x7B */ u8 unk7B;
-    /* 0x7C */ s16 unk7C;
-    /* 0x7E */ s16 unk7E;
-} Rec;
-
-#ifdef VERSION_JP
-/* The JP save block, 0xD80 bytes. The dragon record 0 is at 0x310. */
-typedef struct {
-    /* 0x000 */ u8 unk0[0x214];
-    /* 0x214 */ s32 unk224;
-    /* 0x218 */ u8 unk228[0x310 - 0x218];
-    /* 0x310 */ Rec rec;
-    /* 0x380 */ u8 unk3A0[0xB1C - 0x380];
-    /* 0xB1C */ union { u32 w; struct { u16 lo, hi; } h; } c4c;
-    /* 0xB20 */ u8 unkC50[0xD80 - 0xB20];
-} Save;
-#else
-/* A save block, 0x1000 bytes. The dragon record 0 is at 0x320. */
-typedef struct {
-    /* 0x000 */ u8 unk0[0x224];
-    /* 0x224 */ s32 unk224;
-    /* 0x228 */ u8 unk228[0x320 - 0x228];
-    /* 0x320 */ Rec rec;
-    /* 0x3A0 */ u8 unk3A0[0xC4C - 0x3A0];
-    /* 0xC4C */ union { u32 w; struct { u16 lo, hi; } h; } c4c;
-    /* 0xC50 */ u8 unkC50[0x1000 - 0xC50];
-} Save;
-#endif
-
 /* A weapon or reflector row, 12 bytes. */
 typedef struct {
     u8 unk0[2];
@@ -121,17 +49,6 @@ typedef struct {
     u8 unkB;
 } Gear;
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    u8 unk6;
-    u8 unk7;
-    s16 unk8;
-    s16 unkA;
-} BSetup;
-
-extern s16 D_8008A77A;
 extern char D_8009DBEC[];
 extern s32 D_8010D230[];
 extern s32 D_8010D234;
@@ -146,31 +63,8 @@ extern s32 D_8010D204;
 extern s32 D_800E48CC;
 extern s32 D_800E48EC;
 extern s32 D_800E4924[];
-extern S4 gWagerOpponents[];
-extern s32 gPadPaused;
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
 extern s32 gDlgTextDone;
-extern s16 D_8008A756;
-extern s32 gFrameCount;
-extern s32 D_8008A778;
-extern s32 D_8008A9A4;
-extern s32 D_8008A9A8;
-extern s32 D_8008A9B0;
-extern s32 D_80092150;
 
-extern u8 D_80084698;
-extern s16 D_800856D2;
-extern u8 gNowLoading;
-extern Unk24 gSprites[];
-extern Unk24 D_80092194[];
-extern Unk24 D_80092200[];
-extern Unk24 D_80092290[];
-extern u8 D_80092078[];
-extern s16 D_800972FC;
-extern u8 gOt0[][20];
-extern u8 gOt2[][20];
-extern u8 gOt3[][20];
 extern s32 D_800E6B90[];
 extern u16 D_800EA2EC[];
 extern u16 D_800EA384[];
@@ -212,37 +106,28 @@ extern s16 D_800E4688;
 #endif
 extern u8 gDragonClassTable[][6];
 extern u8 D_800E4694[][6];
-extern Save gSave[];
 extern Gear gWeaponStats[];
 extern Gear gReflectorStats[];
-extern BSetup gBattleSetup;
-extern s32 gBattleCtx[];
-/* The story state: a word, or two halves. */
-typedef union {
-    s32 w;
-    struct { s16 unk0; s16 unk2; } s;
-} StoryState;
-extern StoryState gStoryState;
 
 #define PANEL_DLG() \
     Sprite_Set(4, 0, 0x300, 0x100, 0, 0xC0, 0xD0, 0x10, 0x10, 0, 0, 0x380, 0x1E4)
 
 #define MONEY_TAIL() \
     Sprite_Set(4, 0, 0x2C0, 0x100, 0, 0xE4, 0x10, 0x40, 0x18, 0x40, 0x70, 0x380, 0x1E9); \
-    GsSortSprite(D_80092200, gOt0[D_800972FC], 3); \
+    GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 3); \
     i = gSave[0].unk224; \
     if (i > 999999) { \
         i = 999999; \
     } \
     Text_DrawNumber(i, 0xE8, 0x10, 6); \
     Sprite_Set(4, 0, 0x312, 0x100, 0, 0x118, 0x10, 8, 0x10, 0xF8, 0xA0, 0x380, 0x1E4); \
-    GsSortSprite(D_80092200, gOt0[D_800972FC], 3); \
-    GsSortPoly(D_80092078, gOt0[D_800972FC], 4)
+    GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 3); \
+    GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4)
 
 #define COUNT_UP(f) \
-    gSave[0].rec.f++; \
-    if ((s16)gSave[0].rec.f >= 10000) { \
-        gSave[0].rec.f = 9999; \
+    gSave[0].unk320[0].f++; \
+    if ((s16)gSave[0].unk320[0].f >= 10000) { \
+        gSave[0].unk320[0].f = 9999; \
     }
 
 /* US 0x800AAFC0 */
@@ -250,12 +135,12 @@ void Wager_Run(void) {
     s32 i;
     s32 k;
     s32 arg;
-    Save *sv;
-    S4 *w;
-    S4 *p;
+    SaveData *sv;
+    WagerOpponent *w;
+    WagerOpponent *p;
     s32 *q;
 
-    if (D_8008A77A != 0) {
+    if (D_8008A778.s.unk2 != 0) {
         Snd_LoadBgm(9);
         File_Load(D_8009DBEC, 0x80160000);
         for (i = 14; i >= 0; i--) {
@@ -276,7 +161,7 @@ void Wager_Run(void) {
             Tim_LoadEntryAt(D_800E4924[gWagerOpponents[i].b0], 0x280 + i * 0x40, 0, 0x2C0, i + 0x1F3);
         }
         Snd_PlayBgm(0);
-        D_8008A77A = 0;
+        D_8008A778.s.unk2 = 0;
     }
     switch (gSceneState[1]) {
     case 0:
@@ -303,35 +188,35 @@ void Wager_Run(void) {
         break;
     case 2:
         D_8010D230[4] = 0;
-        if (!(gSave[0].c4c.w & 0x40002) &&
-            (gSave[0].rec.u28.w & 0xFFFF0000) == 0x01000000) {
+        if (!(gSave[0].unkC4C & 2) && !(gSave[0].unkC4E & 4) &&
+            gSave[0].unk320[0].unk2A[0] == 0 && gSave[0].unk320[0].unk2A[1] == 1) {
             D_8010D230[1] = 0xD;
             D_8010D230[4] = 1;
-            gSave[0].c4c.h.lo |= 2;
-        } else if (gDragonClassTable[gSave[0].rec.u28.b.b % 3][gSave[0].rec.u28.b.a] == 6) {
+            gSave[0].unkC4C |= 2;
+        } else if (gDragonClassTable[gSave[0].unk320[0].unk28[1] % 3][gSave[0].unk320[0].unk28[0]] == 6) {
             D_8010D230[1] = 0xE;
             D_8010D230[4] = 1;
-        } else if (!(gSave[0].c4c.h.lo & 1)) {
-            if (gSave[0].rec.unk0 == 0) {
+        } else if (!(gSave[0].unkC4C & 1)) {
+            if (gSave[0].unk320[0].unk0 == 0) {
                 D_8010D230[1] = 2;
                 D_8010D230[4] = 1;
-            } else if (gSave[0].rec.unk3 == 0) {
+            } else if (gSave[0].unk320[0].unk3 == 0) {
                 D_8010D230[1] = 3;
                 D_8010D230[4] = 1;
-            } else if (gSave[0].rec.unk6F < 100 && gSave[0].rec.unk75 < 0x4E) {
+            } else if (gSave[0].unk320[0].unk6F[0].unk0 < 100 && gSave[0].unk320[0].unk6F[1].unk0 < 0x4E) {
                 D_8010D234 = 0;
             } else {
                 D_8010D230[1] = 1;
                 D_8010D230[4] = 1;
             }
         } else {
-            if (gSave[0].rec.unk0 == 0) {
+            if (gSave[0].unk320[0].unk0 == 0) {
                 D_8010D230[1] = 6;
                 D_8010D230[4] = 1;
-            } else if (gSave[0].rec.unk3 == 0) {
+            } else if (gSave[0].unk320[0].unk3 == 0) {
                 D_8010D230[1] = 7;
                 D_8010D230[4] = 1;
-            } else if (gSave[0].rec.unk6F < 100 && gSave[0].rec.unk75 < 0x4E) {
+            } else if (gSave[0].unk320[0].unk6F[0].unk0 < 100 && gSave[0].unk320[0].unk6F[1].unk0 < 0x4E) {
                 D_8010D234 = Rng_Range(5) + 8;
             } else {
                 D_8010D230[1] = 5;
@@ -339,7 +224,7 @@ void Wager_Run(void) {
             }
         }
         gSceneState[2] = 0;
-        gSave[0].c4c.h.lo |= 1;
+        gSave[0].unkC4C |= 1;
         gSceneState[1]++;
     case 3:
         switch (gSceneState[2]) {
@@ -391,7 +276,7 @@ void Wager_Run(void) {
         case 5:
             arg = D_800E6B90[D_8010D234];
             Dlg_DrawText(arg, 8, 0xB0, -1, -1);
-            if (D_8008A756 == 0) {
+            if (gFade.unk6 == 0) {
                 Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);
                 gSceneStep = 0x64;
             }
@@ -404,13 +289,13 @@ void Wager_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D238, 0x38);
-        GsSortPoly(D_80092078, gOt0[D_800972FC], 4);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         break;
     case 4:
-        gSprites[2].unk1A = 8;
-        gSprites[2].unk1E = 0;
-        gSprites[3].unk1A = 0xC;
-        gSprites[3].unk1E = 0;
+        gSprites[2].my = 8;
+        gSprites[2].scaley = 0;
+        gSprites[3].my = 0xC;
+        gSprites[3].scaley = 0;
         D_8010D23C = 0;
         gSceneState[1]++;
     case 5:
@@ -426,8 +311,8 @@ void Wager_Run(void) {
         break;
     case 6:
         gSceneState[2] = 0;
-        gSprites[2].unk1E = 0x1000;
-        gSprites[3].unk1E = 0x1000;
+        gSprites[2].scaley = 0x1000;
+        gSprites[3].scaley = 0x1000;
         gSceneState[1]++;
     case 7:
         if (gPadRepeat & 0x1000) {
@@ -463,7 +348,7 @@ void Wager_Run(void) {
         }
 #ifndef VERSION_JP
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
-        GsSortSprite(D_80092194, gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 2);
 #endif
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D238, 0x38);
@@ -483,7 +368,7 @@ void Wager_Run(void) {
             }
             break;
         case 1:
-            if (D_8008A756 == 0) {
+            if (gFade.unk6 == 0) {
                 D_8010D230[0] = 2;
             }
             break;
@@ -493,7 +378,7 @@ void Wager_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D238, 0x38);
-        GsSortPoly(D_80092078, gOt0[D_800972FC], 4);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         break;
     case 10:
         Dlg_ResetText();
@@ -507,7 +392,7 @@ void Wager_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D238, 0x38);
-        GsSortPoly(D_80092078, gOt0[D_800972FC], 4);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         break;
     case 12:
         Dlg_ResetText();
@@ -519,7 +404,7 @@ void Wager_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D238, 0x38);
-        GsSortPoly(D_80092078, gOt0[D_800972FC], 4);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         break;
     case 14:
         D_8010D230[3] = 0;
@@ -542,11 +427,11 @@ void Wager_Run(void) {
         for (i = 0; i < 3; i++) {
             Sprite_Set(4, 1, 0x280 + i * 0x40, 0, 0x1000000, i * 0x50 + 0x18 + i * 16, 0x28, 0x50, 0x80, 0, 0,
                           0x2C0, i + 0x1F3);
-            gSprites[4].unk16 = 0x80;
-            gSprites[4].unk15 = 0x80;
-            gSprites[4].unk14 = 0x80;
-            gSprites[4].unk1C = Menu_OpenScale(D_8010D230[3], 0);
-            GsSortSprite(&gSprites[4], gOt2[D_800972FC], 0);
+            gSprites[4].b = 0x80;
+            gSprites[4].g = 0x80;
+            gSprites[4].r = 0x80;
+            gSprites[4].scalex = Menu_OpenScale(D_8010D230[3], 0);
+            GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
         }
         if (WG_UNPAUSED) {
             D_8010D230[3]++;
@@ -608,11 +493,11 @@ void Wager_Run(void) {
             if (gSceneState[3] == 2) {
                 if (WG_BET2(gSceneState[3]) < 9000) {
                     Sprite_Set(1, 0, 0x300, 0x100, 0, 0xF0, 0xC0, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
-                    GsSortSprite(D_80092194, gOt0[D_800972FC], 3);
+                    GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
                 }
                 if (gSceneState[3] == 2 && WG_BET2(gSceneState[3]) > 1000) {
                     Sprite_Set(1, 0, 0x300, 0x100, 0, 0xF0, 0xD8, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-                    GsSortSprite(D_80092194, gOt0[D_800972FC], 3);
+                    GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
                 }
             }
         }
@@ -624,14 +509,14 @@ void Wager_Run(void) {
                           0x2C0, i + 0x1F3);
             if (i == D_8010D204) {
                 Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-                gSprites[4].unk16 = 0x80;
-                gSprites[4].unk15 = 0x80;
-                gSprites[4].unk14 = 0x80;
+                gSprites[4].b = 0x80;
+                gSprites[4].g = 0x80;
+                gSprites[4].r = 0x80;
             } else {
                 Text_SetGlyphStyle(0, 0x40, 0x40, 0x40, 0, 0, 0x1000, 0x1000, 0);
-                gSprites[4].unk16 = 0x40;
-                gSprites[4].unk15 = 0x40;
-                gSprites[4].unk14 = 0x40;
+                gSprites[4].b = 0x40;
+                gSprites[4].g = 0x40;
+                gSprites[4].r = 0x40;
             }
 #ifdef VERSION_JP
             for (k = 0; k < 6; k++) {
@@ -646,7 +531,7 @@ void Wager_Run(void) {
                 Text_DrawGlyph(D_800E494C[p->b0][k], D_800E49EC[p->b0][0] + (arg = i * 0x50 + 0x18) + i * 16 + k * 8, 0x28, 3);
             }
 #endif
-            GsSortSprite(D_80092200, gOt0[D_800972FC], 4);
+            GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 4);
         }
         MONEY_TAIL();
         break;
@@ -666,11 +551,11 @@ void Wager_Run(void) {
         for (i = 0; i < 3; i++) {
             Sprite_Set(4, 1, 0x280 + i * 0x40, 0, 0x1000000, 0x18 + i * 0x60, 0x28, 0x50, 0x80, 0, 0,
                           0x2C0, i + 0x1F3);
-            gSprites[13 + i].unk16 = 0x80;
-            gSprites[13 + i].unk15 = 0x80;
-            gSprites[4].unk14 = 0x80;
-            gSprites[4].unk1C = Menu_OpenScale(D_8010D230[3], 0);
-            GsSortSprite(&gSprites[4], gOt2[D_800972FC], 0);
+            gSprites[13 + i].b = 0x80;
+            gSprites[13 + i].g = 0x80;
+            gSprites[4].r = 0x80;
+            gSprites[4].scalex = Menu_OpenScale(D_8010D230[3], 0);
+            GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
         }
         if (WG_UNPAUSED) {
             if (D_8010D230[3] > 0) {
@@ -683,24 +568,24 @@ void Wager_Run(void) {
         }
         break;
     case 20:
-        gSave[0].rec.unk7C = gSave[0].rec.unk1;
-        gSave[0].rec.unk7E = D_800E4694[gSave[0].rec.u28.b.b][gSave[0].rec.u28.b.a];
-        gSave[0].rec.unk70 = gWeaponStats[gSave[0].rec.unk6F].unk2;
-        gSave[0].rec.unk72 = gWeaponStats[gSave[0].rec.unk6F].unk4;
-        gSave[0].rec.unk73 = Gear_Level(0, gSave[0].rec.unk6F);
-        gSave[0].rec.unk74 = gWeaponStats[gSave[0].rec.unk6F].unkA;
-        gSave[0].rec.unk76 = gReflectorStats[gSave[0].rec.unk75].unk2;
-        gSave[0].rec.unk78 = gReflectorStats[gSave[0].rec.unk75].unk4;
-        gSave[0].rec.unk79 = Gear_Level(1, gSave[0].rec.unk75);
-        gSave[0].rec.unk7A = gReflectorStats[gSave[0].rec.unk75].unkA;
-        gSave[1].rec.unk7C = D_800EA8B4[gWagerOpponents[D_8010D204].b0];
-        i = gSave[0].rec.u28.b.b;
+        gSave[0].unk320[0].unk7C = gSave[0].unk320[0].unk1;
+        gSave[0].unk320[0].unk7E = D_800E4694[gSave[0].unk320[0].unk28[1]][gSave[0].unk320[0].unk28[0]];
+        gSave[0].unk320[0].unk6F[0].unk1 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk2;
+        gSave[0].unk320[0].unk6F[0].unk3 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk4;
+        gSave[0].unk320[0].unk6F[0].unk4 = Gear_Level(0, gSave[0].unk320[0].unk6F[0].unk0);
+        gSave[0].unk320[0].unk6F[0].unk5 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unkA;
+        gSave[0].unk320[0].unk6F[1].unk1 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk2;
+        gSave[0].unk320[0].unk6F[1].unk3 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk4;
+        gSave[0].unk320[0].unk6F[1].unk4 = Gear_Level(1, gSave[0].unk320[0].unk6F[1].unk0);
+        gSave[0].unk320[0].unk6F[1].unk5 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unkA;
+        gSave[1].unk320[0].unk7C = D_800EA8B4[gWagerOpponents[D_8010D204].b0];
+        i = gSave[0].unk320[0].unk28[1];
         if (i < 6) {
             i += 6;
         } else {
             i -= 6;
         }
-        if (D_80084698 >= 4) {
+        if (gSave[0].unk320[0].unk28[0] >= 4) {
             switch (i) {
             case 0:
             case 1:
@@ -728,51 +613,51 @@ void Wager_Run(void) {
         sv = gSave;
         w = gWagerOpponents;
         q = gSceneState;
-        sv[1].rec.unk7E = D_800E4694[i][sv[0].rec.u28.b.a];
-        sv[1].rec.unk2 = w[q[3]].b2;
-        sv[1].rec.unk6F = Wager_PickGear(0, sv[0].rec.u28.b.a);
-        sv[1].rec.unk75 = Wager_PickGear(1, sv[0].rec.u28.b.a);
-        sv[1].rec.unk70 = gWeaponStats[sv[1].rec.unk6F].unk2;
-        sv[1].rec.unk72 = gWeaponStats[sv[1].rec.unk6F].unk4;
-        sv[1].rec.unk73 = Gear_Level(0, sv[1].rec.unk6F);
-        sv[1].rec.unk74 = gWeaponStats[sv[1].rec.unk6F].unkA;
-        sv[1].rec.unk76 = gReflectorStats[sv[1].rec.unk75].unk2;
-        sv[1].rec.unk78 = gReflectorStats[sv[1].rec.unk75].unk4;
-        sv[1].rec.unk79 = Gear_Level(1, sv[1].rec.unk75);
-        sv[1].rec.unk7A = gReflectorStats[sv[1].rec.unk75].unkA;
-        i = sv[0].rec.unk3A * 100 + sv[0].rec.unk3C;
+        sv[1].unk320[0].unk7E = D_800E4694[i][sv[0].unk320[0].unk28[0]];
+        sv[1].unk320[0].unk2 = w[q[3]].b2;
+        sv[1].unk320[0].unk6F[0].unk0 = Wager_PickGear(0, sv[0].unk320[0].unk28[0]);
+        sv[1].unk320[0].unk6F[1].unk0 = Wager_PickGear(1, sv[0].unk320[0].unk28[0]);
+        sv[1].unk320[0].unk6F[0].unk1 = gWeaponStats[sv[1].unk320[0].unk6F[0].unk0].unk2;
+        sv[1].unk320[0].unk6F[0].unk3 = gWeaponStats[sv[1].unk320[0].unk6F[0].unk0].unk4;
+        sv[1].unk320[0].unk6F[0].unk4 = Gear_Level(0, sv[1].unk320[0].unk6F[0].unk0);
+        sv[1].unk320[0].unk6F[0].unk5 = gWeaponStats[sv[1].unk320[0].unk6F[0].unk0].unkA;
+        sv[1].unk320[0].unk6F[1].unk1 = gReflectorStats[sv[1].unk320[0].unk6F[1].unk0].unk2;
+        sv[1].unk320[0].unk6F[1].unk3 = gReflectorStats[sv[1].unk320[0].unk6F[1].unk0].unk4;
+        sv[1].unk320[0].unk6F[1].unk4 = Gear_Level(1, sv[1].unk320[0].unk6F[1].unk0);
+        sv[1].unk320[0].unk6F[1].unk5 = gReflectorStats[sv[1].unk320[0].unk6F[1].unk0].unkA;
+        i = sv[0].unk320[0].unk3A * 100 + sv[0].unk320[0].unk3C;
         i = i * w[q[3]].b1 / 100;
         if (i > 99989) {
-            sv[1].rec.unk3A = 999;
-            sv[1].rec.unk3C = 90;
+            sv[1].unk320[0].unk3A = 999;
+            sv[1].unk320[0].unk3C = 90;
         } else {
-            sv[1].rec.unk3A = i / 100;
-            sv[1].rec.unk3C = i % 100;
+            sv[1].unk320[0].unk3A = i / 100;
+            sv[1].unk320[0].unk3C = i % 100;
         }
-        i = gSave[0].rec.unk46 * 100 + gSave[0].rec.unk48;
+        i = gSave[0].unk320[0].unk46 * 100 + gSave[0].unk320[0].unk48;
         i = i * gWagerOpponents[D_8010D204].b1 / 100;
         if (i > 99989) {
-            gSave[1].rec.unk46 = 999;
-            gSave[1].rec.unk48 = 90;
+            gSave[1].unk320[0].unk46 = 999;
+            gSave[1].unk320[0].unk48 = 90;
         } else {
-            gSave[1].rec.unk46 = i / 100;
-            gSave[1].rec.unk48 = i % 100;
+            gSave[1].unk320[0].unk46 = i / 100;
+            gSave[1].unk320[0].unk48 = i % 100;
         }
-        i = gSave[0].rec.unk60;
+        i = gSave[0].unk320[0].unk60;
         i = i * gWagerOpponents[D_8010D204].b1 / 100;
         if (i >= 99) {
-            gSave[1].rec.unk60 = 99;
+            gSave[1].unk320[0].unk60 = 99;
         } else {
-            gSave[1].rec.unk60 = i;
+            gSave[1].unk320[0].unk60 = i;
         }
-        i = gSave[0].rec.unk64;
+        i = gSave[0].unk320[0].unk64;
         i = i * gWagerOpponents[D_8010D204].b1 / 100;
         if (i >= 999) {
-            gSave[1].rec.unk64 = 999;
+            gSave[1].unk320[0].unk64 = 999;
         } else {
-            gSave[1].rec.unk64 = i;
+            gSave[1].unk320[0].unk64 = i;
         }
-        D_800856D2 = 0x28;
+        gSave[1].unk320[0].unk62 = 0x28;
         Dlg_ResetText();
         D_8010D230[0] = 0;
         D_8010D230[5] = 0;
@@ -813,7 +698,7 @@ void Wager_Run(void) {
                 gSceneState[1] = 0x10;
                 break;
             case 2:
-                if (D_8008A756 == 0) {
+                if (gFade.unk6 == 0) {
                     gNowLoading = 1;
                     D_8010D230[0] = 3;
                 }
@@ -823,8 +708,8 @@ void Wager_Run(void) {
                 gBattleSetup.unk2 = 1;
                 gBattleSetup.unk4 = 0;
                 gBattleSetup.unk6 = 1;
-                gBattleSetup.unk8 = 0;
-                gBattleSetup.unkA = 0;
+                gBattleSetup.unk8[0] = 0;
+                gBattleSetup.unk8[1] = 0;
                 gBattleCtx[0] = 0x1000C;
                 gBattleCtx[1] = 0x16;
                 gBattleCtx[2] = 4;
@@ -845,7 +730,7 @@ void Wager_Run(void) {
         }
         i = D_8010D204;
         Sprite_Set(4, 1, i * 0x40 + 0x280, 0, 0x1000000, 0x18, 0x18, 0x50, 0x80, 0, 0, 0x2C0, i + 0x1F3);
-        GsSortSprite(D_80092200, gOt0[D_800972FC], 4);
+        GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 4);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 #ifdef VERSION_JP
         for (k = 0; k < 6; k++) {
@@ -877,9 +762,9 @@ void Wager_Run(void) {
             Text_DrawGlyph(gTypeNames[i][k], 0xB0 + k * 8, 0x50, 3);
         }
 #endif
-        Text_DrawNumber(gSave[1].rec.unk64, 0x100, 0x60, 3);
-        Text_DrawNumber(gSave[1].rec.unk46, 0x100, 0x70, 3);
-        Text_DrawNumber(gSave[1].rec.unk3A, 0x100, 0x80, 3);
+        Text_DrawNumber(gSave[1].unk320[0].unk64, 0x100, 0x60, 3);
+        Text_DrawNumber(gSave[1].unk320[0].unk46, 0x100, 0x70, 3);
+        Text_DrawNumber(gSave[1].unk320[0].unk3A, 0x100, 0x80, 3);
 #ifdef VERSION_JP
         for (k = 0; k < 3; k++) {
             for (i = 0; i < 4; i++) {
@@ -910,8 +795,8 @@ void Wager_Run(void) {
         D_8010D244 = gWagerOpponents[gBattleCtx[3]].b0 * 2 + Rng_Range(2);
         gSceneState[1]++;
     case 23:
-        if (D_8008A756 == 0) {
-            if (D_8008A9B0 == 0) {
+        if (gFade.unk6 == 0) {
+            if (gBattleCtx[6] == 0) {
                 arg = D_800E918C[D_8010D244];
             } else {
                 arg = D_800E9DE4[D_8010D244];
@@ -923,12 +808,12 @@ void Wager_Run(void) {
                 gSceneState[1]++;
             }
         }
-        k = D_8008A9A4;
+        k = gBattleCtx[3];
         Sprite_Set(4, 1, k * 0x40 + 0x280, 0, 0x1000000, 0x78, 0x28, 0x50, 0x80, 0, 0,
                       0x2C0, k + 0x1F3);
-        gSprites[4].unk1C = 0x1000;
-        GsSortSprite(&gSprites[4], gOt2[D_800972FC], 0);
-        GsSortPoly(D_80092078, gOt0[D_800972FC], 4);
+        gSprites[4].scalex = 0x1000;
+        GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         break;
     case 24:
         D_8010D230[3] = 10;
@@ -945,11 +830,11 @@ void Wager_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(D_8010D230[6] - 8, -0x68, D_8010D230[2], 0x38);
-        k = D_8008A9A4;
+        k = gBattleCtx[3];
         Sprite_Set(4, 1, k * 0x40 + 0x280, 0, 0x1000000, 0x78, 0x28, 0x50, 0x80, 0, 0,
                       0x2C0, k + 0x1F3);
-        gSprites[4].unk1C = Menu_OpenScale(D_8010D230[3], 0);
-        GsSortSprite(&gSprites[4], gOt2[D_800972FC], 0);
+        gSprites[4].scalex = Menu_OpenScale(D_8010D230[3], 0);
+        GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
         if (WG_UNPAUSED) {
             if (D_8010D230[3] > 0) {
                 D_8010D230[3]--;
@@ -962,24 +847,24 @@ void Wager_Run(void) {
         break;
     case 26:
         Dlg_ResetText();
-        COUNT_UP(unk2C)
+        COUNT_UP(unk2C[0])
         if (gBattleCtx[6] == 0) {
-            COUNT_UP(unk2E)
+            COUNT_UP(unk2C[1])
             if (gBattleCtx[9] == 1) {
-                COUNT_UP(unk32)
+                COUNT_UP(unk2C[3])
             }
             D_8010D244 = Rng_Range(5);
-            gSave[0].unk224 += D_8008A9A8;
+            gSave[0].unk224 += gBattleCtx[4];
             if (gSave[0].unk224 > 99999999) {
                 gSave[0].unk224 = 99999999;
             }
         } else {
             gSave[0].unk224 -= gBattleCtx[4];
-            COUNT_UP(unk30)
+            COUNT_UP(unk2C[2])
             if (gBattleCtx[8] == 0) {
                 D_8010D244 = 5;
             } else {
-                gSave[0].rec.unk0 = 0;
+                gSave[0].unk320[0].unk0 = 0;
                 D_8010D244 = 6;
             }
         }
@@ -998,14 +883,14 @@ void Wager_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D238, 0x38);
-        GsSortPoly(D_80092078, gOt0[D_800972FC], 4);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         break;
     default:
         gSceneState[0] = 2;
-        D_8008A778 = 0x10001;
+        D_8008A778.w = 0x10001;
         break;
     }
     for (i = 0; i < 2; i++) {
-        GsSortSprite(&D_80092290[i], gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[i + 8], &gOt3[D_800972FC], 1);
     }
 }

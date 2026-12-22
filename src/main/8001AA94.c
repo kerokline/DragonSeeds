@@ -1,17 +1,11 @@
 #include "common.h"
-
-typedef struct {
-    s16 x, y;
-    s16 w, h;
-} RECT;
+#include "exe.h"
 
 typedef struct {
     u8 unk0[0xC];
 } Unk0C;
 
 void SetDrawArea(Unk0C *arg0, RECT *rect);
-extern s16 D_80097260[2];
-extern s16 D_80097264[2];
 
 /* US 0x8001AA94 */
 void Gfx_SetClipAreas(Unk0C *arg0, s16 x0, s16 y0, s16 x1, s16 y1) {

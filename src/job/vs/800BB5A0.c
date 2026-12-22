@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     u8 pad0[0x14];
@@ -13,7 +14,6 @@ typedef struct {
 } Struct_800EE5B8;
 
 extern s32 gBattlePhase;
-extern s32 D_8008D660;
 extern s32 gPendingDamage[];
 extern Struct_800EE5B8 D_800EE5B8[];
 extern s32 gBattleRound;
@@ -31,7 +31,7 @@ void Battle_ResolveRound(void) {
     s32 i;
 
     if (gBattlePhase < 0) {
-        D_8008D660 = 0;
+        D_8008D610[20] = 0;
         gBattlePhase &= 0x7FFFFFFF;
         gPendingDamage[0] = -1;
         gPendingDamage[1] = -1;

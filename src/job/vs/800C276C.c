@@ -1,14 +1,6 @@
 #include "common.h"
+#include "exe.h"
 #include "gte.h"
-
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
 
 typedef struct {
     s16 vx, vy;
@@ -17,15 +9,6 @@ typedef struct {
 typedef struct {
     u8 r, g, b, cd;
 } CVECTOR;
-
-typedef struct GsCOORDINATE2 {
-    u32 flg;
-    MATRIX coord;
-    MATRIX workm;
-    void *param;
-    struct GsCOORDINATE2 *super;
-    struct GsCOORDINATE2 *sub;
-} GsCOORDINATE2;
 
 typedef struct {
     u32 tag;
@@ -64,10 +47,6 @@ typedef struct {
     u16 pad3;
 } POLY_GT4;
 
-typedef struct {
-    u8 unk0[20];
-} Struct_8008A7B0;
-
 /* Store IR0 (4 bytes). Not in include/gte.h yet; a landing adds it there.
    PsyQ name gte_stdp (from memory: a guess, check it). */
 #define gte_stdp(r0) __asm__ volatile("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
@@ -76,7 +55,7 @@ void Coord_SetRotation(SVECTOR *arg0, GsCOORDINATE2 *arg1);
 void GsGetLws(GsCOORDINATE2 *arg0, MATRIX *arg1, MATRIX *arg2);
 void GsSetLsMatrix(MATRIX *arg0);
 void DpqColor(CVECTOR *arg0, s32 arg1, CVECTOR *arg2);
-void GsSortPoly(void *arg0, Struct_8008A7B0 *arg1, u16 arg2);
+void GsSortPoly(void *arg0, GsOT *arg1, u16 arg2);
 void Battle_DrawArenaStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_FT4 *arg4, s32 arg5, s32 arg6);
 void GsInitCoordinate2(GsCOORDINATE2 *arg0, GsCOORDINATE2 *arg1);
 void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
@@ -84,20 +63,14 @@ s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);
 
 extern s32 D_800FBA10[];
-extern s32 D_8008D610[];
 extern SVECTOR D_800FBA00;
 extern GsCOORDINATE2 D_800F0520;
 extern SVECTOR D_800EE640;
 extern DVECTOR D_800EE660[22][22];
 extern s32 D_800EF0F8[22][22];
-extern s16 D_800972FC;
 extern POLY_GT4 D_800F06B8[2][441];
 extern POLY_FT4 D_800EE100[2][5];
 extern POLY_FT4 D_800EE290[2][10];
-extern Struct_8008A7B0 gOt2[];
-extern Struct_8008A7B0 gOt3[];
-extern s32 D_8008D62C;
-extern u16 gModelRots[];
 extern s32 gArenaId;
 extern u8 gBattlePhase;
 extern s32 gBattleFlags;
@@ -183,8 +156,8 @@ void Battle_DrawArena(void) {
                     ARENA_ROW(j)[i + 1].vx < -0xA0 && ARENA_ROW(j + 1)[i + 1].vx < -0xA0) {
                     continue;
                 }
-                if (ARENA_ROW(j)[i].vy < D_8008D62C && ARENA_ROW(j + 1)[i].vy < D_8008D62C &&
-                    ARENA_ROW(j)[i + 1].vy < D_8008D62C && ARENA_ROW(j + 1)[i + 1].vy < D_8008D62C) {
+                if (ARENA_ROW(j)[i].vy < D_8008D610[7] && ARENA_ROW(j + 1)[i].vy < D_8008D610[7] &&
+                    ARENA_ROW(j)[i + 1].vy < D_8008D610[7] && ARENA_ROW(j + 1)[i + 1].vy < D_8008D610[7]) {
                     continue;
                 }
                 if (ARENA_ROW(j)[i].vx > 0xA0 && ARENA_ROW(j + 1)[i].vx > 0xA0 &&
@@ -243,7 +216,7 @@ void Battle_DrawArena(void) {
     }
     x = -0x78 - h;
     Battle_DrawArenaStrip(x, 0xEF, -0x78, 0x78 - x, &D_800EE100[D_800972FC][0], c, y.n);
-    gModelRots[13] &= 0xFFF;
+    gModelRots[3].vy &= 0xFFF;
     switch (gArenaId) {
     case 1:
         D_8008D610[13] += s * 0x2800;

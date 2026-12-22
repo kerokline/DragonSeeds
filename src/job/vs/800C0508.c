@@ -1,26 +1,5 @@
 #include "common.h"
-
-/* PsyQ libgte/libgs layouts. */
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-
-typedef struct {
-    u32 flg;
-    MATRIX coord;
-    MATRIX workm;
-    void *param;
-    void *super;
-    void *sub;
-} GsCOORDINATE2;
-
-typedef struct {
-    s32 vpx, vpy, vpz;
-    s32 vrx, vry, vrz;
-    s32 rz;
-    GsCOORDINATE2 *super;
-} GsRVIEW2;
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -31,20 +10,9 @@ typedef struct {
 } Struct_800EDBB8;
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-} Struct_8008C8A0;
-
-typedef struct {
     u8 pad0[0xA];
     s16 unkA;
 } Rec12;
-
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
 
 typedef struct {
     SVECTOR rot;
@@ -57,12 +25,9 @@ void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void Cam_ApplyOrbit(void);
 void Cam_StoreView(void);
 
-extern GsCOORDINATE2 gModelCoords[];
 extern Struct_800EDBB8 gFighterAnim[];
 extern s32 gFighterMotionData[];
 extern s32 gCamMode;
-extern GsRVIEW2 gCamView;
-extern s32 D_8008D610[];
 extern Struct_800EDBE0 gCamOrbit;
 extern s32 D_800EDB88;
 extern s32 D_800C9120[];
@@ -70,8 +35,6 @@ extern s32 D_800C9134[];
 extern s32 D_800C9148[];
 extern s32 D_800C915C[];
 extern s32 D_800C9164[];
-extern Struct_8008C8A0 gModelHitPos[];
-extern s16 D_8009203A;
 extern s32 D_800EEE4C;
 
 /* US 0x800C0508 */
@@ -184,7 +147,7 @@ void Cam_Update(void) {
         if (gCamMode >= 0) {
             D_8008D610[6] = 0xDAC;
             gCamOrbit.pos.vz = D_8008D610[6];
-            gCamView.vry = -gModelHitPos[gCamMode & 1].unk2;
+            gCamView.vry = -gModelHitPos[gCamMode & 1].vy;
             if (gCamMode & 1) {
                 gCamView.vrz = gModelCoords[1].coord.t[2] - gModelCoords[5].coord.t[2];
             } else {
@@ -242,10 +205,10 @@ void Cam_Update(void) {
         Cam_ApplyOrbit();
         break;
     default:
-        a = D_8009203A - D_800EEE4C;
+        a = gModelRots[2].vy - D_800EEE4C;
         D_8008D610[5] -= a;
         a = D_8008D610[6];
-        D_800EEE4C = D_8009203A;
+        D_800EEE4C = gModelRots[2].vy;
         gCamView.vpx = (rcos(D_8008D610[5]) * a >> 12) + gCamView.vrx;
         gCamView.vpz = (rsin(D_8008D610[5]) * a >> 12) + gCamView.vrz;
         break;

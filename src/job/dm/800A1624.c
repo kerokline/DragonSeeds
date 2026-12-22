@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /* JP (JP disc): the save is smaller (0xD80 bytes), the text rows have other
    lengths and glyphs 12 pixels wide, the pad masks are other, and there is no
@@ -10,7 +11,7 @@
 #define SAVE_TAG 0xD73
 #define TEXT_SIZE 0x11
 #define TAG_SIZE 4
-#define NAME_OFFSET 0x28
+#define NAME_OFFSET 0x24
 #define NAME_SIZE 0x10
 #define PAD_OK 0x20
 #define PAD_BACK 0x40
@@ -28,7 +29,7 @@
 #define SAVE_TAG 0xFE3
 #define TEXT_SIZE 0x17
 #define TAG_SIZE 8
-#define NAME_OFFSET 0x1E
+#define NAME_OFFSET 0x1A
 #define NAME_SIZE 20
 #define PAD_OK 0x40
 #define PAD_BACK 0x10
@@ -44,75 +45,9 @@
 #endif
 
 typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8[4];
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C[7];
-} D_8008D770_t;
-
-typedef struct {
-    s32 unk0;
-    char unk4[0x1C];
-    void *unk20;
-    s32 unk24;
-    s32 unk28;
-} D_8008D800_t;
-
-typedef struct {
-    u8 unk0[0x28];
-} Entry28;
-
-typedef struct {
-    u8 unk0[0x24];
-} Sprite;
-
-typedef struct {
-    u8 pad0[0xE];
-    u8 unkE;
-    u8 unkF;
-    u8 pad10[0x24 - 0x10];
-} Sprite2;
-
-typedef struct {
-    u8 pad0[0x6];
-    s16 unk6;
-    u8 pad8[0x4];
-    u8 unkC;
-    u8 unkD;
-    u8 unkE;
-    u8 padF;
-} Poly;
-
-typedef struct {
-    s32 unk0[5];
-} S20;
-
-typedef struct {
     char s[TEXT_SIZE];
 } Str17;
 
-typedef struct {
-    char s[TAG_SIZE];
-} Str8;
-
-typedef struct {
-    char s[4];
-} Str4;
-
-typedef struct {
-    u8 unk0[SAVE_TAG];
-    Str4 unkFE3;
-    Str8 unkFE7;
-    u8 padFEF[SAVE_SIZE - (SAVE_TAG + 4 + TAG_SIZE)];
-} Save;
-
-extern s16 D_8008A952;
-extern s32 gDmModeState;
 extern s32 gDmSteps[];
 extern s32 gTitleGlowFrame;
 extern s32 gLoadGameMessage[4];
@@ -123,17 +58,6 @@ extern s32 D_800C2568;
 extern s32 D_800C256C;
 extern s32 D_800C2570;
 extern s32 gDmVars[15];
-extern D_8008D770_t gCardPort[];
-extern D_8008D800_t gCardRequest;
-extern Entry28 gCardDir[][15];
-extern s32 D_800920A0[][15];
-extern s16 D_800922F0[][15][64];
-extern Save gSave[];
-extern s32 D_800863A0;
-extern char D_800863AC[];
-extern Str17 D_8008A858;
-extern Str8 gOptions;
-extern Str4 gSoundOptions;
 extern char D_8009D964[];
 extern char D_8009D9B0[];
 extern Str17 BLANK_TEXT;
@@ -145,23 +69,8 @@ extern char D_8009DA10[];
 extern char D_8009DA20[];
 extern char D_8009DA30[];
 extern char D_8009DA40[];
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
-extern s16 D_8008A756;
-extern u8 gNowLoading;
-extern s32 gFrameCount;
-extern s32 gMode;
 extern s32 D_800AFCA4;
-extern s32 gPadPaused;
 extern u8 gTitleItemRects[];
-extern Sprite D_80092248[];
-extern Sprite D_800922B4[];
-extern Sprite2 gSprites[];
-extern Poly gBoxes[];
-extern s16 D_800972FC;
-extern S20 gOt2[];
-extern S20 gOt3[];
-extern S20 gOt0[];
 extern s16 *D_800B09F4[];
 extern s16 D_800B092C[][HELP_LEN];
 extern s16 D_800B098C[][ASK_LEN];
@@ -169,7 +78,7 @@ extern s16 D_800B0AEC[];
 extern u8 D_800B0AF4[];
 
 s32 Card_Sync(void);
-void Card_Update(D_8008D800_t arg0);
+void Card_Update(CardRequest arg0);
 void printf(char *, ...);
 s32 strncmp(void *, char *, s32);
 void strcpy(char *, void *);
@@ -181,8 +90,8 @@ void Title_DrawItemFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void LoadGame_DrawSaveInfo(s32);
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Box_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void GsSortSprite(void *, S20 *, s32);
-void GsSortBoxFill(void *, S20 *, s32);
+void GsSortSprite(void *, GsOT *, s32);
+void GsSortBoxFill(void *, GsOT *, s32);
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
@@ -200,7 +109,7 @@ void LoadGame_Run(void) {
     s16 *tbl;
     u8 *p;
 
-    if (D_8008A952 != 0) {
+    if (gDmModeState.s.unk2 != 0) {
         for (i = 14; i >= 0; i--) {
             gDmVars[i] = 0;
         }
@@ -210,8 +119,8 @@ void LoadGame_Run(void) {
         Mem_Clear(&gSave[1], SAVE_SIZE);
         gCardPort[0].unk1C = 8;
         gCardPort[1].unk1C = 8;
-        D_800863A0 = 0;
-        D_8008A952 = 0;
+        D_80086360[0].unk40 = 0;
+        gDmModeState.s.unk2 = 0;
     }
     port = 0;
     switch (gDmSteps[0]) {
@@ -226,7 +135,7 @@ void LoadGame_Run(void) {
         gDmSteps[0]++;
     case 1:
         if (Card_Sync() == -1) {
-            gCardPort[port].unk20 = 0;
+            gCardPort[port].unk20[0] = 0;
             gCardRequest.unk0 = port;
             gDmSteps[0]++;
         }
@@ -237,7 +146,7 @@ void LoadGame_Run(void) {
         Card_Update(gCardRequest);
         gLoadGameMessage[0] = 0;
         gLoadGameMessage[1] = 0;
-        if (gCardPort[port].unk20 != 0) {
+        if (gCardPort[port].unk20[0] != 0) {
             gDmSteps[0]++;
         }
         break;
@@ -252,7 +161,7 @@ void LoadGame_Run(void) {
             break;
         }
 #endif
-        if (gCardPort[port].unk0 == 3 || gCardPort[port].unk28 != 0) {
+        if (gCardPort[port].unk0 == 3 || gCardPort[port].unk20[2] != 0) {
             gLoadGameMessage[0] = 0;
             gLoadGameMessage[1] = 0;
 #ifndef VERSION_JP
@@ -341,13 +250,13 @@ void LoadGame_Run(void) {
         strcpy(gCardRequest.unk4, &gCardDir[port][D_800920A0[port][gDmVars[1]]]);
         gCardRequest.unk24 = 0x200;
         gCardRequest.unk28 = 0x80;
-        gCardRequest.unk20 = D_800922F0[port][gDmVars[1]];
+        gCardRequest.unk20 = (u8 *)&D_800922F0[port][gDmVars[1]];
         gCardPort[port].unk1C = 3;
-        gCardPort[port].unk8[0] = 8;
+        gCardPort[port].unk8 = 8;
         gDmSteps[0]++;
     case 8:
         Card_Update(gCardRequest);
-        switch (gCardPort[port].unk8[0]) {
+        switch (gCardPort[port].unk8) {
         case 0:
             if (++gDmVars[1] >= gDmVars[3]) {
                 gDmSteps[0]++;
@@ -400,15 +309,15 @@ void LoadGame_Run(void) {
         }
         for (j = gDmVars[1]; j < gDmVars[1] + n; j++) {
             for (i = 0; i < 6; i++) {
-                Text_DrawGlyph(D_800922F0[0][port * 15 + j][i], i * 12 + 0x20, (j - gDmVars[1]) * 16 + 0x70, 3);
+                Text_DrawGlyph(D_800922F0[0][port * 15 + j].unk0[i], i * 12 + 0x20, (j - gDmVars[1]) * 16 + 0x70, 3);
             }
         }
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(D_800B0AEC[i], i * 8 + 0x30, 0x58, 3);
         }
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        gSprites[0].unkE = D_800B0AF4[4];
-        gSprites[0].unkF = D_800B0AF4[6];
+        gSprites[0].u = D_800B0AF4[4];
+        gSprites[0].v = D_800B0AF4[6];
         GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
         if (gDmVars[1] > 0) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x40, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
@@ -427,10 +336,10 @@ void LoadGame_Run(void) {
         } else {
             c = j + 0x20;
         }
-        gBoxes[i].unk6 = gDmVars[0] * 16 - 8;
-        gBoxes[i].unkC = c;
-        gBoxes[i].unkD = c;
-        gBoxes[i].unkE = c;
+        gBoxes[i].y = gDmVars[0] * 16 - 8;
+        gBoxes[i].r = c;
+        gBoxes[i].g = c;
+        gBoxes[i].b = c;
         GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
 #endif
         if (gCardPort[port].unk0 == 3 || gCardPort[port].unk0 == 1) {
@@ -466,9 +375,9 @@ void LoadGame_Run(void) {
         } else {
             c = j + 0x20;
         }
-        gBoxes[i].unkC = c;
-        gBoxes[i].unkD = c;
-        gBoxes[i].unkE = c;
+        gBoxes[i].r = c;
+        gBoxes[i].g = c;
+        gBoxes[i].b = c;
         GsSortBoxFill(&gBoxes[i], &gOt0[D_800972FC], 4);
 #endif
         if (gCardPort[port].unk0 == 3 || gCardPort[port].unk0 == 1) {
@@ -485,25 +394,26 @@ void LoadGame_Run(void) {
     case 13:
         gCardRequest.unk0 = port;
         strcpy(gCardRequest.unk4, &gCardDir[port][D_800920A0[port][gDmVars[0] + gDmVars[1]]]);
-        gCardRequest.unk20 = gSave;
+        gCardRequest.unk20 = (u8 *)gSave;
         gCardRequest.unk24 = 0x1000;
         gCardRequest.unk28 = SAVE_SIZE;
         gCardPort[port].unk1C = 3;
-        gCardPort[port].unk8[0] = 8;
+        gCardPort[port].unk8 = 8;
         gDmSteps[0]++;
     case 14:
         Card_Update(gCardRequest);
-        switch (gCardPort[port].unk8[0]) {
+        switch (gCardPort[port].unk8) {
         case 0:
-            strcpy(D_800863AC, &gCardDir[port][D_800920A0[port][gDmVars[0] + gDmVars[1]]]);
-            D_8008A858 = BLANK_TEXT;
+            strcpy(D_80086360[0].unk4C, &gCardDir[port][D_800920A0[port][gDmVars[0] + gDmVars[1]]]);
+            /* REFACTOR(view): a struct copy into the text. */
+            *(Str17 *)&D_8008A858 = BLANK_TEXT;
             for (i = 0; i < NAME_SIZE; i++) {
-                D_8008A858.s[i] = gSave[0].unk0[i + NAME_OFFSET];
+                D_8008A858[0][i] = gSave[0].title[i + NAME_OFFSET];
             }
-            printf(D_8009D9D4, D_800863AC);
-            printf(D_8009D9E4, &D_8008A858);
+            printf(D_8009D9D4, D_80086360[0].unk4C);
+            printf(D_8009D9E4, D_8008A858);
             sum = 0;
-            p = gSave[0].unk0;
+            p = gSave[0].magic;
             for (i = 0; i < gCardRequest.unk28 - 1; i++) {
                 sum += *p++;
             }
@@ -536,25 +446,26 @@ void LoadGame_Run(void) {
     case 15:
         gCardRequest.unk0 = port;
         strcpy(gCardRequest.unk4, &gCardDir[port][D_800920A0[port][gDmVars[0] + gDmVars[1]]]);
-        gCardRequest.unk20 = gSave;
+        gCardRequest.unk20 = (u8 *)gSave;
         gCardRequest.unk28 = SAVE_SIZE;
         gCardRequest.unk24 = 0;
         gCardPort[port].unk1C = 3;
-        gCardPort[port].unk8[0] = 8;
+        gCardPort[port].unk8 = 8;
         gDmSteps[0]++;
     case 16:
         Card_Update(gCardRequest);
-        switch (gCardPort[port].unk8[0]) {
+        switch (gCardPort[port].unk8) {
         case 0:
-            strcpy(D_800863AC, &gCardDir[port][D_800920A0[port][gDmVars[0] + gDmVars[1]]]);
-            D_8008A858 = BLANK_TEXT;
+            strcpy(D_80086360[0].unk4C, &gCardDir[port][D_800920A0[port][gDmVars[0] + gDmVars[1]]]);
+            /* REFACTOR(view): a struct copy into the text. */
+            *(Str17 *)&D_8008A858 = BLANK_TEXT;
             for (i = 0; i < NAME_SIZE; i++) {
-                D_8008A858.s[i] = gSave[0].unk0[i + NAME_OFFSET];
+                D_8008A858[0][i] = gSave[0].title[i + NAME_OFFSET];
             }
-            printf(D_8009DA10, D_800863AC);
-            printf(D_8009DA20, &D_8008A858);
+            printf(D_8009DA10, D_80086360[0].unk4C);
+            printf(D_8009DA20, D_8008A858);
             sum = 0;
-            p = gSave[0].unk0;
+            p = gSave[0].magic;
             for (i = 0; i < gCardRequest.unk28 - 1; i++) {
                 sum += *p++;
             }
@@ -605,16 +516,16 @@ void LoadGame_Run(void) {
         gDmSteps[0]++;
     case 21:
 #ifndef VERSION_JP
-        if (D_8008A756 != 0 || gPadPaused != 0) {
+        if (gFade.unk6 != 0 || gPadPaused != 0) {
 #else
-        if (D_8008A756 != 0) {
+        if (gFade.unk6 != 0) {
 #endif
             break;
         }
         gDmSteps[0]++;
         break;
     case 22:
-        gDmModeState = 0x10007;
+        gDmModeState.w = 0x10007;
         break;
     case 100:
 #ifndef VERSION_JP
@@ -627,7 +538,7 @@ void LoadGame_Run(void) {
         Fade_Start(0x10001, 0x20, 0x50000000, 0);
         gDmSteps[0]++;
     case 101:
-        if (D_8008A756 != 0) {
+        if (gFade.unk6 != 0) {
             break;
         }
         gNowLoading = 1;
@@ -636,7 +547,7 @@ void LoadGame_Run(void) {
     default:
         gOptions = gSave[0].unkFE7;
         gSoundOptions = gSave[0].unkFE3;
-        gMode = D_800AFCA4;
+        gMode.w = D_800AFCA4;
         break;
     }
     gTitleGlowFrame++;
@@ -645,7 +556,7 @@ void LoadGame_Run(void) {
     }
     Title_DrawItemFrame(1, 0x20, 0x28, gTitleItemRects[6]);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x28, gTitleItemRects[2], gTitleItemRects[3], gTitleItemRects[4], gTitleItemRects[5], 0x3A0, 0x1E0);
-    GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     tbl = D_800B09F4[gLoadGameMessage[0]];
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (j = 0; j < 3; j++) {
@@ -685,9 +596,9 @@ void LoadGame_Run(void) {
             } else {
                 c = j + 0x20;
             }
-            gBoxes[i].unkC = c;
-            gBoxes[i].unkD = c;
-            gBoxes[i].unkE = c;
+            gBoxes[i].r = c;
+            gBoxes[i].g = c;
+            gBoxes[i].b = c;
         }
         GsSortBoxFill(&gBoxes[i], &gOt0[D_800972FC], 4);
     }
@@ -699,15 +610,15 @@ void LoadGame_Run(void) {
         }
         for (j = gDmVars[1]; j < gDmVars[1] + n; j++) {
             for (i = 0; i < 10; i++) {
-                Text_DrawGlyph(D_800922F0[port][j][i], i * 8 + 0x18, (j - gDmVars[1]) * 16 + 0x70, 3);
+                Text_DrawGlyph(D_800922F0[port][j].unk0[i], i * 8 + 0x18, (j - gDmVars[1]) * 16 + 0x70, 3);
             }
         }
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(D_800B0AEC[i], i * 8 + 0x28, 0x58, 3);
         }
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        gSprites[0].unkE = D_800B0AF4[4];
-        gSprites[0].unkF = D_800B0AF4[6];
+        gSprites[0].u = D_800B0AF4[4];
+        gSprites[0].v = D_800B0AF4[6];
         GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
         if (gDmVars[1] > 0) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x3C, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
@@ -726,12 +637,12 @@ void LoadGame_Run(void) {
         } else {
             c = j + 0x20;
         }
-        gBoxes[i].unk6 = gDmVars[0] * 16 - 8;
-        gBoxes[i].unkC = c;
-        gBoxes[i].unkD = c;
-        gBoxes[i].unkE = c;
+        gBoxes[i].y = gDmVars[0] * 16 - 8;
+        gBoxes[i].r = c;
+        gBoxes[i].g = c;
+        gBoxes[i].b = c;
         GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
     }
 #endif
-    GsSortSprite(D_800922B4, &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
 }

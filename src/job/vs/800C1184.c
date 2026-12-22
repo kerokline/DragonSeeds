@@ -1,10 +1,10 @@
 #include "common.h"
+#include "exe.h"
 
 extern s32 gBattlePhase;
 extern s32 gCamMode;
 extern s32 gCommands[][2];
 extern s32 gBattleRound;
-extern s32 D_8008D610[];
 extern s32 gCamOrbitMotion;
 
 /* US 0x800C1184 */

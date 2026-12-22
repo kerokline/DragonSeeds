@@ -1,28 +1,6 @@
 #include "common.h"
+#include "exe.h"
 #include "gte.h"
-
-/* PsyQ libgte/libgs/libgpu layouts. */
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-
-typedef struct {
-    s32 vx, vy, vz, pad;
-} VECTOR;
-
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-
-typedef struct GsCOORDINATE2 {
-    u32 flg;
-    MATRIX coord;
-    MATRIX workm;
-    void *param;
-    struct GsCOORDINATE2 *super;
-    struct GsCOORDINATE2 *sub;
-} GsCOORDINATE2;
 
 typedef struct {
     u32 tag;
@@ -65,18 +43,6 @@ typedef struct {
 } Struct_800EEE50;
 
 typedef struct {
-    s16 x, y, z, pad;
-} Struct_8008D6A0;
-
-typedef struct {
-    s32 unk0;
-    u32 *unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_8005AC80;
-
-typedef struct {
     u8 unk0;
     u8 unk1;
     u8 unk2;
@@ -115,10 +81,6 @@ void GsSetLsMatrix(MATRIX *arg0);
 void Fx_DrawRing8(SVECTOR *arg0, Prim10 *arg1, s32 arg2);
 void Fx_DrawRing16(SVECTOR *arg0, Prim10 *arg1, s32 arg2);
 
-extern s16 D_800972FC;
-extern Struct_8005AC80 gOt1[];
-extern Struct_8008D6A0 gModelGroundPos[];
-extern VECTOR D_8008C880;
 extern SVECTOR D_800ED028;
 extern Struct_800EEE50 D_800EEE50[];
 extern s16 gFxChargeTimer[];
@@ -206,9 +168,9 @@ void Fx_DrawChargeAqua10(s32 arg0) {
         RotMatrixZYX(&D_800ED028, &m);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
-        obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
-        obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
-        obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
+        obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
+        obj->coord2->coord.t[1] = gModelGroundPos[arg0].vy;
+        obj->coord2->coord.t[2] = gModelGroundPos[arg0].vz;
         D_8008C880.vy = a;
         D_8008C880.vz = sc;
         D_8008C880.vx = sc;
@@ -271,9 +233,9 @@ void Fx_DrawChargeAqua10(s32 arg0) {
         ScaleMatrix(&m, &D_8008C880);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
-        obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
-        obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
-        obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
+        obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
+        obj->coord2->coord.t[1] = gModelGroundPos[arg0].vy;
+        obj->coord2->coord.t[2] = gModelGroundPos[arg0].vz;
         GsGetLw(obj->coord2, &lw);
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
@@ -317,9 +279,9 @@ void Fx_DrawChargeAqua10(s32 arg0) {
             RotMatrixZYX(&D_800ED028, &m);
             obj->coord2->coord = m;
             obj->coord2->flg = 0;
-            obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
-            obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
-            obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
+            obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
+            obj->coord2->coord.t[1] = gModelGroundPos[arg0].vy;
+            obj->coord2->coord.t[2] = gModelGroundPos[arg0].vz;
             GsGetLw(obj->coord2, &lw);
             GsGetLs(obj->coord2, &lw);
             GsSetLsMatrix(&lw);
@@ -338,8 +300,8 @@ void Fx_DrawChargeAqua10(s32 arg0) {
                 *(u32 *)&D_800EC6F0->r3 = col;
             z = sum / 256;
             if ((u32)z < 0x400) {
-                setaddr(&D_800C9610[idx][n], getaddr(&gOt1[D_800972FC].unk4[z]));
-                setaddr(&gOt1[D_800972FC].unk4[z], &D_800C9610[idx][n]);
+                setaddr(&D_800C9610[idx][n], getaddr(&gOt1[D_800972FC].org[z]));
+                setaddr(&gOt1[D_800972FC].org[z], &D_800C9610[idx][n]);
             }
         }
     }

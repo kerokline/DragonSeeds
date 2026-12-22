@@ -1,7 +1,7 @@
 #include "common.h"
+#include "exe.h"
 
 void printf(u8 *arg0);
-extern u8 D_80010BB4[];
 
 /* US 0x8001AF98 */
 void Mem_Clear(u8 *buf, s32 size) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /* A PsyQ POLY_FT4 (libgpu.h layout). */
 typedef struct {
@@ -18,14 +19,7 @@ typedef struct {
     u16 pad2;
 } POLY_FT4;
 
-typedef struct {
-    u8 unk0[20];
-} Struct_8008A7D8;
-
-void GsSortPoly(POLY_FT4 *arg0, Struct_8008A7D8 *arg1, u16 arg2);
-
-extern s16 D_800972FC;
-extern Struct_8008A7D8 gOt3[];
+void GsSortPoly(POLY_FT4 *arg0, GsOT *arg1, u16 arg2);
 
 /* US 0x800C4318 */
 void Battle_DrawArenaStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_FT4 *arg4, s32 arg5, s32 arg6) {

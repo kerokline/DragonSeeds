@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 void DsInit(void);
 void DsSetDebug(s32 arg0);
@@ -10,17 +11,6 @@ s32 DsGetToc(u8 *arg0);
 void printf(u8 *arg0);
 void DsControlB(s32 arg0, s32 arg1, s32 arg2);
 void DsFlush(void);
-
-extern s32 D_8005193C;
-extern u8 *D_80051938;
-extern u8 D_80010018[];
-extern u8 D_8001002C[];
-extern u8 D_80010038[];
-extern u8 D_800864A0[];
-extern u8 *D_8008AA78;
-extern u8 D_80086358[];
-extern u8 D_80088500[];
-extern s32 D_8008A850;
 
 /* US 0x80014BAC */
 void Cd_Init(void) {

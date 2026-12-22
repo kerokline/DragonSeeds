@@ -1,48 +1,14 @@
 #include "common.h"
-
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-
-typedef struct {
-    u32 flg;
-    MATRIX coord;
-    MATRIX workm;
-    void *param;
-    void *super;
-    void *sub;
-} GsCOORDINATE2;
-
-typedef struct {
-    s16 vx, vy, vz;
-    s16 pad;
-} SVECTOR;
-
-typedef struct {
-    s32 vpx, vpy, vpz;
-    s32 vrx, vry, vrz;
-    s32 rz;
-    void *super;
-} GsRVIEW2;
+#include "exe.h"
 
 void Shot_SetRotation(SVECTOR *rot, GsCOORDINATE2 *c);
 
-extern u8 D_8009D650[2];
 #ifdef VERSION_JP
 /* JP keeps the second mode byte apart from the first. */
-extern u8 D_80060200_jp;
 #define MODE_Y D_80060200_jp
 #else
 #define MODE_Y D_8009D650[1]
 #endif
-extern GsRVIEW2 D_8009D658;
-extern s16 D_8009D678[3];
-extern GsCOORDINATE2 D_8009D680;
-extern SVECTOR D_8009D6D0;
-extern u16 D_8009D6D8;
-extern s16 D_8009D708[3];
-extern s16 D_8009D710[3];
 
 /* US 0x800512F0 */
 s32 Shot_Step(s32 hold) {

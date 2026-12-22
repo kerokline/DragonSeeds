@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     u8 minute;
@@ -21,8 +22,6 @@ s32 CdSearchFile(CdlFILE *fp, char *name);
 s32 CdControl(s32 com, u8 *param, u8 *result);
 s32 CdRead(s32 sectors, u8 *buf, s32 mode);
 s32 CdReadSync(s32 mode, u8 *result);
-extern char D_8001012C[];
-extern u8 D_80051948[];
 
 /* US 0x800165FC */
 s32 Cd_ReadFileNoToc(char *name, u8 *dest) {
@@ -32,7 +31,7 @@ s32 Cd_ReadFileNoToc(char *name, u8 *dest) {
 
     path[0] = '\\';
     strcpy(path + 1, name);
-    strcat(path, D_8001012C);
+    strcat(path, (char *)D_8001012C);
 retry:
     if (CdControlB(0xE, D_80051948, 0) == 0) {
         goto retry;

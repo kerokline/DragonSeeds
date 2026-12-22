@@ -1,8 +1,8 @@
 #include "common.h"
+#include "exe.h"
 
 s32 File_StartLoadSectors(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 CdReadSync(s32 arg0, s32 arg1);
-extern s32 gCdReadPending;
 
 /* US 0x80016998 */
 s32 File_LoadSectors(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {

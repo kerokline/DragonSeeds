@@ -1,16 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8[4];
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C[7];
-} D_8008D770_t;
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -18,18 +7,10 @@ typedef struct {
     s32 unk8;
 } D_800A8440_t;
 
-extern D_8008D770_t gCardPort[];
 #ifdef VERSION_JP
-/* JP adds the row and the record before the symbol only with a real
- * array of 40-byte records. */
-typedef struct {
-    u8 unk0[40];
-} D_80093250_t;
-extern D_80093250_t gCardDir[][15];
 #define F43C_CHAR(i, n) gCardDir[arg0][i].unk0[(n) + 7]
 #else
-extern u8 gCardDir[][600];
-#define F43C_CHAR(i, n) gCardDir[arg0][(n) + 7 + (i) * 40]
+#define F43C_CHAR(i, n) gCardDir[arg0][0].unk0[(n) + 7 + (i) * 40]
 #endif
 extern s32 gRosterProductIds[];
 extern D_800A8440_t gTeamIds[];

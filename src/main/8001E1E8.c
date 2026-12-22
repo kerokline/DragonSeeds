@@ -1,28 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
-
-/* One texture: color mode, VRAM position and CLUT position. */
-typedef struct {
-    u16 mode;
-    s16 x;
-    s16 y;
-    u16 cx;
-    u16 cy;
-} TexInfo;
-
-extern TexInfo gTextures[];
+#include "exe.h"
 
 /* US 0x8001E1E8 */
 void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate) {

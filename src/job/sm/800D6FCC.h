@@ -14,16 +14,16 @@
 
 SM_800D6FCC_LINKAGE void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3,
                                        u8 arg4, s16 arg5, s16 arg6) {
-    arg0->unk0 = arg1;
-    arg0->unkC = arg2;
-    arg0->unkE = arg3;
-    arg0->unkF = arg4;
-    arg0->unk10 = arg5;
-    arg0->unk12 = arg6;
-    arg0->unk14 = arg0->unk15 = arg0->unk16 = 0x80;
-    arg0->unk18 = arg0->unk1A = 0;
-    arg0->unk1C = arg0->unk1E = 0x1000;
-    arg0->unk20 = 0;
+    arg0->attribute = arg1;
+    arg0->tpage = arg2;
+    arg0->u = arg3;
+    arg0->v = arg4;
+    arg0->cx = arg5;
+    arg0->cy = arg6;
+    arg0->r = arg0->g = arg0->b = 0x80;
+    arg0->mx = arg0->my = 0;
+    arg0->scalex = arg0->scaley = 0x1000;
+    arg0->rotate = 0;
 }
 
 #endif

@@ -10,8 +10,6 @@ void Shop_DrawButtonHelp(s32 arg0);
 extern s32 gNurseryStep;
 extern s32 gLabRoom;
 extern s32 gReceptionStep;
-extern s16 D_8008A756;
-extern s16 gFade[];
 extern void *gDlgText;
 extern u8 D_80107FBC[];
 extern u8 D_801075C4[];
@@ -20,17 +18,13 @@ extern u8 gDlgLineDone;
 extern u8 gShopMenuFrames;
 extern u8 gShopMenuCursor;
 extern u8 gShopMenuOpen;
-extern Unk24 gSprites[];
 extern s16 D_8010D3DE;
 extern s32 gDlgTextDone;
-extern s32 gPadPaused;
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
 
 /* US 0x800D1584 */
 void Nursery_Menu(void) {
     if (gNurseryStep < 0) {
-        if (D_8008A756 != 0) {
+        if (gFade.unk6 != 0) {
             return;
         }
         gNurseryStep &= 0x7FFFFFFF;
@@ -39,10 +33,10 @@ void Nursery_Menu(void) {
         gShopMenuFrames = 0;
         gShopMenuCursor = 0;
         gShopMenuOpen = 0;
-        gSprites[2].unk1E = gSprites[3].unk1E = 0;
+        gSprites[2].scaley = gSprites[3].scaley = 0;
         D_8010D3DE = 0;
     }
-    if (gFade[3] != 0 || gFade[0] != 0) {
+    if (gFade.unk6 != 0 || gFade.unk0 != 0) {
         return;
     }
     if (D_8010D3DE == 0 && gDlgTextDone != 0) {

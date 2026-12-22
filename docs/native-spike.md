@@ -4,6 +4,11 @@ Status: **measured** 2026-12-22 on both discs (US `SLUS_007.34`, JP
 `SLPS_015.14`), at commit `07f39d345f0e`. A line that says **inferred**
 follows from the numbers and is not a measurement.
 
+The file and line references in this doc are for that commit. The shared
+exe header (`include/exe.h`, 2026-12-22) moved lines in 400 C files and
+removed some of the declarations that this doc names. Run the tool again
+for the current tree.
+
 The question: how far is the matching C from a 64-bit host program (PLAN,
 phase 5)? The spike compiles each C file for x86-64 and counts what goes
 wrong. It does not link, and no program runs.

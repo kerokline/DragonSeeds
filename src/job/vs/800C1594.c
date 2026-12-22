@@ -1,17 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -29,28 +17,18 @@ typedef struct {
     u8 pad38[8];
 } Struct_800EE5B8;
 
-typedef struct {
-    u8 pad0[0x14];
-} Struct_8005AC58;
-
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
-void GsSortFastSprite(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
-void GsSortSprite(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
+void GsSortFastSprite(GsSPRITE *arg0, GsOT *arg1, s32 arg2);
+void GsSortSprite(GsSPRITE *arg0, GsOT *arg1, s32 arg2);
 s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);
 void Hud_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 extern s32 gBattleFlags;
-extern GsSPRITE gSprites[];
-extern s16 D_800972FC;
-extern Struct_8005AC58 gOt0[];
-extern Struct_8005AC58 gOt1[];
-extern s32 D_8008D610[];
 extern s32 D_8009E4E0[][2];
 extern u16 gBattlePhase;
 extern u16 gBattlePausedPhase;
 extern s32 gCommandInput[2][2];
-extern s16 D_80084342;
 extern Struct_800EEDF8 gFighterStatus[];
 extern Struct_800EE5B8 D_800EE5B8[];
 extern s32 gPendingDamage[];
@@ -203,7 +181,7 @@ void Hud_Draw(void) {
     gSprites[0].v = 0x70;
     gSprites[0].cy += 5;
     GsSortFastSprite(&gSprites[0], &gOt1[D_800972FC], 1);
-    if ((gBattleFlags & 8) || D_80084342 != 2) {
+    if ((gBattleFlags & 8) || gBattleSetup.unk2 != 2) {
         Hud_DrawNumber(0, gFighterStatus[0].unk0, -0x90, -0x64, 0);
         s2 = D_800EE5B8[0].unkC;
         if (s2 < D_800EE5B8[1].unkC) {
@@ -287,7 +265,7 @@ void Hud_Draw(void) {
             }
         }
     }
-    if ((gBattleFlags & 0x10) || D_80084342 != 2) {
+    if ((gBattleFlags & 0x10) || gBattleSetup.unk2 != 2) {
         Tex_SetSprite(SPR_GAUGE, &gSprites[2], 0, 0);
         gSprites[2].x = -0x98;
         gSprites[2].y = -0x54;
@@ -315,7 +293,7 @@ void Hud_Draw(void) {
         GsSortFastSprite(&gSprites[3], &gOt0[D_800972FC], 1);
         Hud_DrawNumber(0, p[1].unk4, 0x60, -0x50, 0);
     }
-    if ((gBattleFlags & 0x2000) || D_80084342 != 2) {
+    if ((gBattleFlags & 0x2000) || gBattleSetup.unk2 != 2) {
         Tex_SetSprite(SPR_GAUGE, &gSprites[2], 0, 0);
         gSprites[2].x = -0x70;
         gSprites[2].y = -0x54;

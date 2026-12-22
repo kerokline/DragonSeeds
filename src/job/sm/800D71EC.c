@@ -52,41 +52,11 @@ typedef struct {
     /* 0x20 */ u32 unk20;
 } MG;
 
-#ifdef VERSION_JP
-/* The JP save block is shorter (6-character names). */
-typedef struct {
-    /* 0x000 */ u8 pad0[0x310];
-    /* 0x310 */ u8 unk320;
-    /* 0x311 */ u8 pad1[0x17];
-    /* 0x328 */ u8 unk348;
-    /* 0x329 */ u8 unk349;
-    /* 0x32A */ u8 pad2[0x18];
-    /* 0x342 */ s16 unk362;
-} SaveMG;
-#else
-typedef struct {
-    /* 0x000 */ u8 pad0[0x320];
-    /* 0x320 */ u8 unk320;
-    /* 0x321 */ u8 pad1[0x27];
-    /* 0x348 */ u8 unk348;
-    /* 0x349 */ u8 unk349;
-    /* 0x34A */ u8 pad2[0x18];
-    /* 0x362 */ s16 unk362;
-} SaveMG;
-#endif
-
-extern s16 D_8008A778[];
-extern s16 D_8008A756;
-extern s16 D_800972FC;
-extern u8 gOt3[][20];
-extern s32 gPadPaused;
-extern s32 gPadPressed;
 extern s32 gDlgTextDone;
 extern s32 gDlgTextHasMore;
 extern s32 gDlgTextState[9];
 extern s32 gMuscleGameState;
 extern MG gMiniGame;
-extern SaveMG gSave;
 extern Unk24 D_8010DB20;
 extern Unk24 D_8010DB78[];
 extern Unk24 D_8010DDF0;
@@ -122,7 +92,6 @@ extern u16 D_8010BEB0[];
 extern u16 D_8010BFBC[];
 
 #ifdef VERSION_JP
-extern s16 D_8008A77A;
 void Dlg_DrawPageIconIfMore(s32 arg0);
 
 #define MT_DLG_CASE(N, TEXT)                                                \
@@ -134,16 +103,16 @@ void Dlg_DrawPageIconIfMore(s32 arg0);
 /* JP 0x800D448C. An older screen: no pause tests, no skip button, no
  * cursor glyphs, and other tests for the dialog states. */
 void MuscleTraining_Run(void) {
-    if (D_8008A778[1] != 0) {
+    if (D_8008A778.s.unk2 != 0) {
         Fade_Start(0x10000, 0x1E, 0x60000000, 0);
         MuscleGame_Reset();
         MuscleGame_Init();
         Dlg_ResetText();
-        if (D_8008A756 != 0) {
-            D_8008A778[1] = 0;
+        if (gFade.unk6 != 0) {
+            D_8008A778.s.unk2 = 0;
         }
     }
-    if (D_8008A77A != 0) {
+    if (D_8008A778.s.unk2 != 0) {
         goto done;
     }
     switch (gMuscleGameState) {
@@ -156,14 +125,14 @@ void MuscleTraining_Run(void) {
         if (gMiniGame.unk16 < 0xA0) {
             gMiniGame.unk16 += 5;
         }
-        if (D_8010DDF0.unk4 < 0x46) {
-            D_8010DDF0.unk4 += 2;
-            D_8010DEA8[0].unk4 += 2;
-            D_8010DE60[0].unk4 += 2;
-            D_8010DF18[0].unk4 += 2;
-            D_8010DC50[2].unk4 += 2;
-            D_8010DC50[1].unk4 += 2;
-            D_8010DC50[0].unk4 += 2;
+        if (D_8010DDF0.x < 0x46) {
+            D_8010DDF0.x += 2;
+            D_8010DEA8[0].x += 2;
+            D_8010DE60[0].x += 2;
+            D_8010DF18[0].x += 2;
+            D_8010DC50[2].x += 2;
+            D_8010DC50[1].x += 2;
+            D_8010DC50[0].x += 2;
         } else if (gDlgTextDone != 0) {
             switch (gMiniGame.unkE) {
             case 5:
@@ -270,9 +239,9 @@ void MuscleTraining_Run(void) {
     case 4:
         gMiniGame.unk20++;
         Dlg_DrawText(D_8010C0C8, 8, 0xAC, -1, -1);
-        if (D_8010DB78[0].unk6 >= -0x5E) {
-            D_8010DB78[0].unk6 -= 0xC;
-            D_8010DB78[1].unk6 -= 0xC;
+        if (D_8010DB78[0].y >= -0x5E) {
+            D_8010DB78[0].y -= 0xC;
+            D_8010DB78[1].y -= 0xC;
         } else if (gDlgTextDone != 0) {
             if (gPadPressed & 0x20) {
                 Snd_PlaySe(0xE);
@@ -462,8 +431,8 @@ void MuscleTraining_Run(void) {
         if (gMiniGame.unk16 >= -7) {
             gMiniGame.unk16 -= 10;
         }
-        if (gTrainingClassTable[gSave.unk349 % 3][gSave.unk348] == 6 ||
-            gSave.unk320 == 2 || gSave.unk362 == 0x3E7) {
+        if (gTrainingClassTable[gSave[0].unk320[0].unk28[1] % 3][gSave[0].unk320[0].unk28[0]] == 6 ||
+            gSave[0].unk320[0].unk0 == 2 || gSave[0].unk320[0].unk42 == 0x3E7) {
             Dlg_DrawText(D_8010CB0C, 8, 0xAC, -1, -1);
         } else if (gMiniGame.unk16 == -8) {
             switch (gMiniGame.unk14) {
@@ -502,16 +471,16 @@ void MuscleTraining_Run(void) {
         MuscleGame_DrawBackground();
         break;
     case 10:
-        if (D_8008A756 == 0) {
-            if (gTrainingClassTable[gSave.unk349 % 3][gSave.unk348] != 6 &&
-                gSave.unk320 != 2) {
-                gSave.unk362 += gMiniGame.unk14;
-                if (gSave.unk362 >= 0x3E8) {
-                    gSave.unk362 = 0x3E7;
+        if (gFade.unk6 == 0) {
+            if (gTrainingClassTable[gSave[0].unk320[0].unk28[1] % 3][gSave[0].unk320[0].unk28[0]] != 6 &&
+                gSave[0].unk320[0].unk0 != 2) {
+                gSave[0].unk320[0].unk42 += gMiniGame.unk14;
+                if (gSave[0].unk320[0].unk42 >= 0x3E8) {
+                    gSave[0].unk320[0].unk42 = 0x3E7;
                 }
             }
             Dragon_ApplyGrowth(1, 0, 0, 1, 0, 0, 0);
-            *(s32 *)D_8008A778 = 0x10001;
+            D_8008A778.w = 0x10001;
         }
         Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[gMiniGame.unk8 % 30],
                       0x38);
@@ -528,21 +497,21 @@ done:
 void MuscleTraining_Run(void) {
     s32 i;
 
-    if (D_8008A778[1] != 0) {
+    if (D_8008A778.s.unk2 != 0) {
         Fade_Start(0x10000, 0x1E, 0x60000000, 0);
         MuscleGame_Reset();
         MuscleGame_Init();
         Dlg_ResetText();
-        if (D_8008A756 != 0) {
-            D_8008A778[1] = 0;
+        if (gFade.unk6 != 0) {
+            D_8008A778.s.unk2 = 0;
         }
         D_8010DB70 = 0;
         func_800D6FCC(&D_8010DB20, 0, 0x1C, 0, 0, 0x380, 0x1E4);
-        D_8010DB20.unk8 = 8;
-        D_8010DB20.unkA = 8;
-        D_8010DB20.unkE = 0xD8;
-        D_8010DB20.unk4 = -0x5C;
-        if (D_8008A778[1] != 0) {
+        D_8010DB20.w = 8;
+        D_8010DB20.h = 8;
+        D_8010DB20.u = 0xD8;
+        D_8010DB20.x = -0x5C;
+        if (D_8008A778.s.unk2 != 0) {
             goto done;
         }
     }
@@ -561,15 +530,15 @@ void MuscleTraining_Run(void) {
         if (gMiniGame.unk16 < 0xA0 && gPadPaused == 0) {
             gMiniGame.unk16 += 5;
         }
-        if (D_8010DDF0.unk4 < 0x46) {
+        if (D_8010DDF0.x < 0x46) {
             if (gPadPaused == 0) {
-                D_8010DDF0.unk4 += 2;
-                D_8010DEA8[0].unk4 += 2;
-                D_8010DE60[0].unk4 += 2;
-                D_8010DF18[0].unk4 += 2;
-                D_8010DC50[2].unk4 += 2;
-                D_8010DC50[1].unk4 += 2;
-                D_8010DC50[0].unk4 += 2;
+                D_8010DDF0.x += 2;
+                D_8010DEA8[0].x += 2;
+                D_8010DE60[0].x += 2;
+                D_8010DF18[0].x += 2;
+                D_8010DC50[2].x += 2;
+                D_8010DC50[1].x += 2;
+                D_8010DC50[0].x += 2;
             }
         } else if (gDlgTextDone != 0) {
             switch (gMiniGame.unkE) {
@@ -641,9 +610,9 @@ void MuscleTraining_Run(void) {
             }
             if (gMiniGame.unk18 & 8) {
                 for (i = 0; i < 2; i++) {
-                    D_8010DB20.unkF = -0x70 + i * 8;
-                    D_8010DB20.unk6 = -0x26 + i * 0x30;
-                    GsSortSprite(&D_8010DB20, gOt3[D_800972FC], 1);
+                    D_8010DB20.v = -0x70 + i * 8;
+                    D_8010DB20.y = -0x26 + i * 0x30;
+                    GsSortSprite(&D_8010DB20, &gOt3[D_800972FC], 1);
                 }
             }
         }
@@ -697,10 +666,10 @@ void MuscleTraining_Run(void) {
         if (gDlgTextState[7] != 0) {
             Dlg_DrawPageIcon(4);
         }
-        if (D_8010DB78[0].unk6 >= -0x5E) {
+        if (D_8010DB78[0].y >= -0x5E) {
             if (gPadPaused == 0) {
-                D_8010DB78[0].unk6 -= 0xC;
-                D_8010DB78[1].unk6 -= 0xC;
+                D_8010DB78[0].y -= 0xC;
+                D_8010DB78[1].y -= 0xC;
             }
         } else if (gDlgTextState[6] != 0) {
             if (gPadPressed & 0x20) {
@@ -711,14 +680,14 @@ void MuscleTraining_Run(void) {
         }
         if (D_8010DB70 == 0) {
             if (gMiniGame.unk20 >= 0x16 || gDlgTextHasMore != 0) {
-                D_8010DE18[0].unk4 = -0x48;
-                D_8010DE18[0].unk6 = 0x36;
+                D_8010DE18[0].x = -0x48;
+                D_8010DE18[0].y = 0x36;
                 MuscleGame_DrawSlashIcon();
             }
         } else {
             if (gMiniGame.unk20 >= 0x38 || gDlgTextDone != 0) {
-                D_8010DE18[0].unk4 = -0x78;
-                D_8010DE18[0].unk6 = 0x56;
+                D_8010DE18[0].x = -0x78;
+                D_8010DE18[0].y = 0x56;
                 MuscleGame_DrawSlashIcon();
             }
         }
@@ -904,8 +873,8 @@ void MuscleTraining_Run(void) {
         if (gMiniGame.unk16 >= -7 && gPadPaused == 0) {
             gMiniGame.unk16 -= 10;
         }
-        if (gTrainingClassTable[gSave.unk349 % 3][gSave.unk348] == 6 ||
-            gSave.unk320 == 2 || gSave.unk362 == 0x3E7) {
+        if (gTrainingClassTable[gSave[0].unk320[0].unk28[1] % 3][gSave[0].unk320[0].unk28[0]] == 6 ||
+            gSave[0].unk320[0].unk0 == 2 || gSave[0].unk320[0].unk42 == 0x3E7) {
             Dlg_DrawText(D_8010CB0C, 8, 0xAC, -1, -1);
         } else if (gMiniGame.unk16 == -8) {
             switch (gMiniGame.unk14) {
@@ -979,16 +948,16 @@ void MuscleTraining_Run(void) {
         MuscleGame_DrawBackground();
         break;
     case 10:
-        if (D_8008A756 == 0) {
-            if (gTrainingClassTable[gSave.unk349 % 3][gSave.unk348] != 6 &&
-                gSave.unk320 != 2) {
-                gSave.unk362 += gMiniGame.unk14;
-                if (gSave.unk362 >= 0x3E8) {
-                    gSave.unk362 = 0x3E7;
+        if (gFade.unk6 == 0) {
+            if (gTrainingClassTable[gSave[0].unk320[0].unk28[1] % 3][gSave[0].unk320[0].unk28[0]] != 6 &&
+                gSave[0].unk320[0].unk0 != 2) {
+                gSave[0].unk320[0].unk42 += gMiniGame.unk14;
+                if (gSave[0].unk320[0].unk42 >= 0x3E8) {
+                    gSave[0].unk320[0].unk42 = 0x3E7;
                 }
             }
             Dragon_ApplyGrowth(1, 0, 0, 1, 0, 0, 0);
-            *(s32 *)D_8008A778 = 0x10001;
+            D_8008A778.w = 0x10001;
         }
         Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[gMiniGame.unk8 % 30],
                       0x38);

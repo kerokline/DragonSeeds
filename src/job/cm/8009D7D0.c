@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s16 x, y, w, h;
@@ -17,11 +18,6 @@ void FntLoad(s32 arg0, s32 arg1);
 s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 a, s32 b);
 void DrawSync(s32 arg0);
 
-extern s32 D_80086438;
-extern s32 D_8008643C;
-extern s32 gCmStep;
-extern s16 D_8008A76E;
-extern s32 gBattleCtx;
 extern u8 D_8009D718[];
 extern Rect16 gPictureRects[];
 
@@ -32,7 +28,7 @@ void Team_Load(void) {
     s32 dst;
     s32 src;
 
-    if (D_8008A76E != 0) {
+    if (gCmStep.s.unk2 != 0) {
         Snd_Unload(4);
         Snd_LoadBgm(0xB);
         File_Load(D_8009D718, (void *)0x80160000);
@@ -56,8 +52,8 @@ void Team_Load(void) {
         }
         FntLoad(0x380, 0x100);
         SetDumpFnt(FntOpen(0x10 - D_80086438, 0x10 - D_8008643C, 0x100, 0xC8, 0, 0x200));
-        D_8008A76E = 0;
+        gCmStep.s.unk2 = 0;
     }
     Snd_PlayBgm(0);
-    gCmStep = gBattleCtx;
+    gCmStep.w = gBattleCtx[0];
 }

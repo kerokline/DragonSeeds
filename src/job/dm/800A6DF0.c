@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s16 x;
@@ -7,24 +8,7 @@ typedef struct {
     s16 h;
 } Rect;
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} S8A950;
-
-typedef struct {
-    u8 data[0x14];
-} S5AC58;
-
-extern S8A950 gDmModeState;
-extern u8 D_8008AA10[];
-extern u32 gPadPressed;
 extern s32 gMovieDone;
-extern s32 gMoviePlaying;
-extern S5AC58 gOt0[];
-extern u16 D_8008A95C;
-extern s32 gMode;
-extern u8 gNowLoading;
 extern char D_8009DCCC[];
 s32 Movie_Start(char *, s32);
 void VSync(s32);
@@ -34,7 +18,7 @@ void DrawSync(s32);
 void Movie_Stop(void);
 void Movie_DecodeFrame(void);
 void Movie_ShowFrame(void);
-void GsDrawOt(S5AC58 *);
+void GsDrawOt(GsOT *);
 void SsSetMVol(s32, s32);
 void SsSetSerialVol(s32, s32, s32);
 void ClearImage(Rect *, s32, s32, s32);
@@ -45,10 +29,10 @@ void Movie_PlayLogo(void) {
     Rect rect;
 #endif
 
-    if (gDmModeState.unk2 != 0) {
+    if (gDmModeState.s.unk2 != 0) {
         Movie_Start(D_8009DCCC, 0x3C);
         VSync(1);
-        gDmModeState.unk2 = 0;
+        gDmModeState.s.unk2 = 0;
     }
     while (1) {
 #ifdef VERSION_JP
@@ -85,7 +69,7 @@ void Movie_PlayLogo(void) {
     rect.h = 0x1E0;
     ClearImage(&rect, 0, 0, 0);
 #endif
-    gMode = 0x10002;
+    gMode.w = 0x10002;
     gNowLoading = 1;
-    *(s32 *)&gDmModeState = 0;
+    gDmModeState.w = 0;
 }

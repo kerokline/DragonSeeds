@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s16 x;
@@ -19,7 +20,6 @@ typedef struct {
 } S2880;
 
 extern S2880 gMovie;
-extern s32 D_80094BE4;
 void StCdInterrupt(void);
 void Mdec_ReceiveImage(s32, s32);
 void LoadImage(Rect *, s32);

@@ -1,22 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    s32 vpx, vpy, vpz;
-    s32 vrx, vry, vrz;
-    s32 rz;
-    void *super;
-} GsRVIEW2;
-
-typedef struct {
-    s32 vx, vy, vz;
-    u8 r, g, b;
-} GsF_LIGHT;
-
-typedef struct {
-    s16 dqa;
-    s32 dqb;
-    u8 rfc, gfc, bfc;
-} GsFOGPARAM;
+#include "exe.h"
 
 void GsSetProjection(s32 h);
 void GsSetRefView2(GsRVIEW2 *v);
@@ -24,10 +7,6 @@ void GsSetFlatLight(s32 id, GsF_LIGHT *lt);
 void GsSetAmbient(s32 r, s32 g, s32 b);
 void GsSetLightMode(s32 mode);
 void GsSetFogParam(GsFOGPARAM *fog);
-extern s32 D_8008A788;
-extern GsRVIEW2 gCamView;
-extern GsF_LIGHT D_8008A9D8[3];
-extern GsFOGPARAM D_800884C8;
 
 /* US 0x800139F8 */
 void Gfx_InitView(void) {

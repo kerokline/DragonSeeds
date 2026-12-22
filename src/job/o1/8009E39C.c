@@ -1,7 +1,5 @@
 #include "o1.h"
-
-extern s32 gPadPaused;
-extern s32 gFrameCount;
+#include "exe.h"
 
 s32 Rng_Range(s32 arg0);
 

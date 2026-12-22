@@ -1,9 +1,5 @@
 #include "common.h"
-extern u8 D_8008AA98;
-extern u8 D_8008AA99;
-extern s32 D_8008AA94;
-extern u8 D_8008BAAD;
-extern s16 D_8008BAAE;
+#include "exe.h"
 void Lzss_Init(void) {
     D_8008AA98 = 0xFF;
     D_8008AA99 = 0;

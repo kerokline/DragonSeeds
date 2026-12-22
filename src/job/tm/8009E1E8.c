@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -18,88 +19,12 @@ typedef struct {
     s32 unkC;
 } Cursor;
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C;
-    s32 unk30[6];
-} D_8008D770_t;
-
-typedef struct {
-    s32 unk0;
-    char unk4[0x1C];
-    u8 *unk20;
-    s32 unk24;
-    s32 unk28;
-} D_8008D800_t;
-
-typedef struct {
-    u8 unk0[0x28];
-} Entry28;
-
-#ifdef VERSION_JP
-typedef struct {
-    s16 name[0xC];
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    u8 pad24[0x5C];
-} Entry80;
-#else
-typedef struct {
-    s16 name[0x14];
-    s32 unk28;
-    s32 unk2C;
-    s32 unk30;
-    u8 pad34[0x4C];
-} Entry80;
-#endif
-
-#ifdef VERSION_JP
-typedef struct {
-    u8 unk0;
-    u8 pad1[0x71];
-} Slot82;
-#else
-typedef struct {
-    u8 unk0;
-    u8 pad1[0x81];
-} Slot82;
-#endif
-
 /* The JP save block is 0xD80 bytes, the US one 0x1000. */
 #ifdef VERSION_JP
 #define TM_SAVE_SIZE 0xD80
-typedef struct {
-    u8 magic[4];
-    char title[0x40];
-    u8 pad44[0x2CC];
-    Slot82 slot[17];
-    u8 rest[0x2DE];
-} SaveHeader;
 #else
 #define TM_SAVE_SIZE 0x1000
-typedef struct {
-    u8 magic[4];
-    char title[0x40];
-    u8 pad44[0x2DC];
-    Slot82 slot[17];
-    u8 rest[0x43E];
-} SaveHeader;
 #endif
-
-typedef struct {
-    u8 unk0[0x14];
-} S20;
 
 typedef struct {
     u8 unk0;
@@ -108,41 +33,16 @@ typedef struct {
     u8 unk3;
 } Rgb4;
 
-typedef struct {
-    u8 pad0[4];
-    s16 unk4;
-    s16 unk6;
-    u8 pad8[4];
-    u8 unkC;
-    u8 unkD;
-    u8 unkE;
-    u8 unkF;
-} Sprite10;
-
-extern s32 gPadPressed;
-extern s32 gPad2Pressed;
-extern s32 gPadRepeat;
-extern s32 gPad2Repeat;
 extern State gCardPanels[];
-extern D_8008D770_t gCardPort[];
-extern D_8008D800_t gCardRequest;
-extern s32 gPadPaused;
 extern s32 gCardPanelFlags[];
 extern s32 gPanelQuitFlags[];
 extern s32 gCardBothReady[];
 extern Cursor gCardListCursors[];
-extern s32 D_800920A0[][15];
-extern Entry28 gCardDir[][15];
-extern Entry80 D_800922F0[][15];
-extern char D_800863AC[][0x68];
-extern SaveHeader gSave[];
 #ifdef VERSION_JP
-extern char D_8008A858[][0x12];
 #define TM_TITLE_LEN 17
 #define TM_TITLE_OFF 0x24
 #define TM_TITLE_N 16
 #else
-extern char D_8008A858[][0x20];
 #define TM_TITLE_LEN 23
 #define TM_TITLE_OFF 0x1A
 #define TM_TITLE_N 20
@@ -164,27 +64,12 @@ extern s16 D_800A823C[][4];
 #else
 extern s16 D_800A823C[];
 #endif
-extern s32 gFrameCount;
-extern struct {
-    u8 pad0[4];
-    s16 unk4;
-    s16 unk6;
-    u8 pad8[6];
-    u8 unkE;
-    u8 unkF;
-    u8 pad10[0x1A];
-    u16 unk2A;
-} gSprites;
-extern u8 D_80092194[];
-extern S20 gOt0[];
-extern s16 D_800972FC;
 #ifdef VERSION_JP
 extern s16 gMonthNames[];
 #else
 extern s16 gMonthNames[][9];
 #endif
 extern Rgb4 gDigitUv[];
-extern Sprite10 gBoxes[];
 #ifdef VERSION_JP
 /* JP draws 8 or 11 wide glyphs in a row, 12 pixels apart. */
 #define TM_PAD_A 0x20
@@ -231,7 +116,7 @@ extern s16 D_800A8800[][16];
 #endif
 
 s32 Card_Sync(void);
-void Card_Update(D_8008D800_t arg0);
+void Card_Update(CardRequest arg0);
 void Snd_PlaySe(s32);
 s32 strncmp(void *, void *, s32);
 void strcpy(char *, char *);
@@ -241,8 +126,8 @@ void Box_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Text_SetGlyphStyle(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Menu_MoveListCursor(s32, s32, s32, s32 *, s32 *);
 void Num_SplitDigits(s32 *, s32 *);
-void GsSortSprite(void *, S20 *, s32);
-void GsSortBoxFill(void *, S20 *, s32);
+void GsSortSprite(void *, GsOT *, s32);
+void GsSortBoxFill(void *, GsOT *, s32);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_DrawNumber(s32, s32, s32, s32);
 void Card_DrawSaveInfo(s32);
@@ -292,7 +177,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
     case 1:
         flags |= 1;
         if (Card_Sync() == -1) {
-            gCardPort[arg1].unk20 = 0;
+            gCardPort[arg1].unk20[0] = 0;
             gCardRequest.unk0 = arg1;
             gCardPanels[arg1].unk8++;
         }
@@ -300,7 +185,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
     case 2:
         flags |= 1;
         Card_Update(gCardRequest);
-        if (gCardPort[arg1].unk20 != 0) {
+        if (gCardPort[arg1].unk20[0] != 0) {
             gCardPanels[arg1].unk8++;
         }
         break;
@@ -316,7 +201,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         if (gPadPaused == 0) {
             flags |= 1;
 #endif
-            if (gCardPort[arg1].unk0 != 3 && gCardPort[arg1].unk28 == 0) {
+            if (gCardPort[arg1].unk0 != 3 && gCardPort[arg1].unk20[2] == 0) {
                 gCardPanels[arg1].unk10 = 1;
                 if (gCardBothReady[0] != 0) {
                     gCardPanels[arg1].unk0 = 0;
@@ -354,7 +239,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
     case 7:
         flags |= 1;
         if (Card_Sync() == -1) {
-            gCardPort[arg1].unk20 = 0;
+            gCardPort[arg1].unk20[0] = 0;
             gCardRequest.unk0 = arg1;
             gCardPanels[arg1].unk8++;
         }
@@ -362,7 +247,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
     case 8:
         flags |= 1;
         Card_Update(gCardRequest);
-        if (gCardPort[arg1].unk20 != 0) {
+        if (gCardPort[arg1].unk20[0] != 0) {
             gCardPanels[arg1].unk8++;
         }
         break;
@@ -370,7 +255,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         s32 w;
         flags |= 1;
         Card_Update(gCardRequest);
-        if (gCardPort[arg1].unk0 != 3 && gCardPort[arg1].unk28 == 0) {
+        if (gCardPort[arg1].unk0 != 3 && gCardPort[arg1].unk20[2] == 0) {
             if (gCardPort[arg1].unk0 == 1 && gCardPort[arg1].unk18 == 0) {
                 gPanelQuitFlags[arg1] = 6;
                 gCardPanels[arg1].unk8 = 5;
@@ -463,7 +348,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
             break;
         }
 #endif
-        gCardPort[arg1].unk2C = 0;
+        gCardPort[arg1].unk20[3] = 0;
         gCardListCursors[arg1].unk0 = 0;
         gCardListCursors[arg1].unk4 = 0;
         gCardListCursors[arg1].unk8 = gCardListCursors[arg1].unkC;
@@ -485,12 +370,12 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         for (i = gCardListCursors[arg1].unk4; i < gCardListCursors[arg1].unk4 + rows; i++) {
 #ifdef VERSION_JP
             for (j = 0; j < 6; j++) {
-                Text_DrawGlyph(D_800922F0[arg1][i].name[j], j * 16 + 0x20 + arg1 * 160,
+                Text_DrawGlyph(D_800922F0[arg1][i].unk0[j], j * 16 + 0x20 + arg1 * 160,
                               (i - gCardListCursors[arg1].unk4) * 16 + 0x68, 3);
             }
 #else
             for (j = 0; j < 10; j++) {
-                Text_DrawGlyph(D_800922F0[arg1][i].name[j], j * 8 + 0x28 + arg1 * 160,
+                Text_DrawGlyph(D_800922F0[arg1][i].unk0[j], j * 8 + 0x28 + arg1 * 160,
                               (i - gCardListCursors[arg1].unk4) * 16 + 0x68, 3);
             }
 #endif
@@ -498,11 +383,11 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         if ((j = gFrameCount & 8) == 0) {
             if (gCardListCursors[arg1].unk4 > 0) {
                 Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + 0x48, 0x60, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
-                GsSortSprite(D_80092194, &gOt0[D_800972FC], 3);
+                GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
             }
             if (gCardListCursors[arg1].unk4 + 4 <= gCardListCursors[arg1].unkC - 1) {
                 Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + 0x48, 0xA8, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-                GsSortSprite(D_80092194, &gOt0[D_800972FC], 3);
+                GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
             }
         }
 #ifdef VERSION_JP
@@ -510,19 +395,19 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
             Text_DrawGlyph(gMonthNames[j], j * 32 + 0x38 + arg1 * 160, 0xB0, 3);
         }
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        j = D_800922F0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk18;
+        j = D_800922F0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk28;
         Num_SplitDigits(&j, buf);
         for (j = 0; j < 4; j++) {
-            gSprites.unk6 = 0x38;
-            gSprites.unk4 = j * 8 - 0x88 + arg1 * 160;
-            gSprites.unkE = gDigitUv[buf[j + 4]].unk0;
-            gSprites.unkF = gDigitUv[buf[j + 4]].unk2;
-            GsSortSprite(&gSprites, &gOt0[D_800972FC], 3);
+            gSprites[0].y = 0x38;
+            gSprites[0].x = j * 8 - 0x88 + arg1 * 160;
+            gSprites[0].u = gDigitUv[buf[j + 4]].unk0;
+            gSprites[0].v = gDigitUv[buf[j + 4]].unk2;
+            GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
         }
-        j = D_800922F0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk1C;
+        j = D_800922F0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk2C;
         Text_DrawNumber(j, arg1 * 160 + 0x48, 0xB0, 2);
         flags |= 0x80;
-        j = D_800922F0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk20;
+        j = D_800922F0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk30;
         Text_DrawNumber(j, arg1 * 160 + 0x68, 0xB0, 2);
 #else
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -537,11 +422,11 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         j = D_800922F0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk28;
         Num_SplitDigits(&j, buf);
         for (j = 0; j < 4; j++) {
-            gSprites.unk6 = 0x38;
-            gSprites.unk4 = j * 8 - 0x30 + arg1 * 160;
-            gSprites.unkE = gDigitUv[buf[j + 4]].unk0;
-            gSprites.unkF = gDigitUv[buf[j + 4]].unk2;
-            GsSortSprite(&gSprites, &gOt0[D_800972FC], 3);
+            gSprites[0].y = 0x38;
+            gSprites[0].x = j * 8 - 0x30 + arg1 * 160;
+            gSprites[0].u = gDigitUv[buf[j + 4]].unk0;
+            gSprites[0].v = gDigitUv[buf[j + 4]].unk2;
+            GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
         }
         flags |= 0x80;
 #endif
@@ -558,10 +443,10 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
             } else {
                 c = i + 0x20;
             }
-            gBoxes[j].unk6 = gCardListCursors[arg1].unk0 * 16 - 0x10;
-            gBoxes[j].unkC = c;
-            gBoxes[j].unkD = c;
-            gBoxes[j].unkE = c;
+            gBoxes[j].y = gCardListCursors[arg1].unk0 * 16 - 0x10;
+            gBoxes[j].r = c;
+            gBoxes[j].g = c;
+            gBoxes[j].b = c;
         }
         GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
         break;
@@ -592,7 +477,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         flags |= 0x20;
         Card_DrawSaveInfo(arg1);
         if (Card_Sync() == -1) {
-            gCardPort[arg1].unk20 = 0;
+            gCardPort[arg1].unk20[0] = 0;
             gCardRequest.unk0 = arg1;
             gCardPanels[arg1].unk8++;
         }
@@ -601,7 +486,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         Card_DrawSaveInfo(arg1);
         flags |= 0x20;
         Card_Update(gCardRequest);
-        if (gCardPort[arg1].unk20 != 0) {
+        if (gCardPort[arg1].unk20[0] != 0) {
             gCardPanels[arg1].unk8++;
         }
         break;
@@ -617,7 +502,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         flags |= 0x20;
 #endif
         Card_Update(gCardRequest);
-        if (gCardPort[arg1].unk0 != 3 && gCardPort[arg1].unk28 == 0) {
+        if (gCardPort[arg1].unk0 != 3 && gCardPort[arg1].unk20[2] == 0) {
             if (gCardPort[arg1].unk0 == 1 && gCardPort[arg1].unk18 == 0) {
                 gCardPanels[arg1].unk8 = 0x1C;
                 gCardPanels[arg1].unk0 = 0;
@@ -633,7 +518,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
                 gCardPanels[arg1].unk8 = 0x1B;
                 gCardPanels[arg1].unk18 = w;
                 gCardPanels[arg1].unk1C = w;
-            } else if (gCardPort[arg1].unk2C != 0) {
+            } else if (gCardPort[arg1].unk20[3] != 0) {
                 gCardPanels[arg1].unk0 = 0;
                 gCardPanels[arg1].unk8 = 0x20;
             } else {
@@ -755,7 +640,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         n = 0;
         gCardPanels[arg1].unk0 = 0;
         for (j = 0; j < 17; j++) {
-            if (gSave[arg1].slot[j].unk0 != 0) {
+            if (gSave[arg1].unk320[j].unk0 != 0) {
                 n++;
             }
         }
@@ -817,9 +702,9 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
             } else {
                 c = i;
             }
-            gSprites.unk2A += c;
+            gSprites[1].y += c;
         }
-        GsSortSprite(D_80092194, &gOt0[D_800972FC], 5);
+        GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 5);
         switch (gCardPanels[arg1].unk1C) {
         case 2:
             for (i = 0; i < 2; i++) {

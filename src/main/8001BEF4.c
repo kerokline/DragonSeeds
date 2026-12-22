@@ -1,21 +1,12 @@
 #include "common.h"
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} SPair;
-
-extern SPair gMode;
-extern SPair gTmModeState;
-extern void (*D_80052380[])(void);
-extern void (*D_8009384C)(void);
+#include "exe.h"
 
 /* US 0x8001BEF4 */
 void TmMode_Run(void) {
-    if (gMode.unk2 != 0) {
-        *(s32 *)&gTmModeState = 0x10000;
-        gMode.unk2 = 0;
+    if (gMode.s.unk2 != 0) {
+        gTmModeState.w = 0x10000;
+        gMode.s.unk2 = 0;
     }
-    D_8009384C = D_80052380[gTmModeState.unk0];
+    D_8009384C = D_80052380[gTmModeState.s.unk0];
     D_8009384C();
 }

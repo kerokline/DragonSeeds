@@ -11,13 +11,10 @@ typedef struct {
     u16 unk2;
 } Unk4;
 
-extern s32 gPadPaused;
 extern s32 gEndingScroll;
 extern Unk24 D_8010DB48;
 extern s16 D_8010D2E0[];
 extern s16 D_8010D300[];
-extern s16 D_800972FC;
-extern u8 gOt2[][20];
 
 /* US steps the scroll only when gPadPaused is 0. JP always steps it. */
 #ifdef VERSION_JP
@@ -36,10 +33,10 @@ s32 Ending_ScrollText(Unk4 *arg0) {
     for (; arg0[i].unk0 + arg0[i].unk2 != 0; i++) {
         func_800D6FCC(&D_8010DB48, 0x50000000, arg0[i].unk0, 0, arg0[i].unk2 * 24,
                       0x3A0, 0x1E0);
-        D_8010DB48.unk8 = 0x100;
-        D_8010DB48.unkA = 0x18;
-        D_8010DB48.unk4 = -0x80;
-        D_8010DB48.unk6 = D_8010D2E0[i] - (gEndingScroll >> 4);
+        D_8010DB48.w = 0x100;
+        D_8010DB48.h = 0x18;
+        D_8010DB48.x = -0x80;
+        D_8010DB48.y = D_8010D2E0[i] - (gEndingScroll >> 4);
         if (STEP_ON) {
             if (D_8010D2E0[i] - (gEndingScroll >> 4) < -0x18 && D_8010D300[i] != 0) {
                 D_8010D300[i]--;
@@ -48,10 +45,10 @@ s32 Ending_ScrollText(Unk4 *arg0) {
                 D_8010D300[i]++;
             }
         }
-        D_8010DB48.unk14 = D_8010DB48.unk15 = D_8010DB48.unk16 = D_8010D300[i];
-        if (D_8010DB48.unk6 >= -0x77 && D_8010DB48.unk6 < 0x78 && arg0[i].unk0 != 0) {
-            GsSortFastSprite(&D_8010DB48, gOt2[D_800972FC], 1);
+        D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = D_8010D300[i];
+        if (D_8010DB48.y >= -0x77 && D_8010DB48.y < 0x78 && arg0[i].unk0 != 0) {
+            GsSortFastSprite(&D_8010DB48, &gOt2[D_800972FC], 1);
         }
     }
-    return D_8010DB48.unk6 < -0x87;
+    return D_8010DB48.y < -0x87;
 }

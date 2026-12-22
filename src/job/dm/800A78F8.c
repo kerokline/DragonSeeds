@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -22,20 +23,14 @@ typedef struct {
     s32 unk20;
 } Sprite;
 
-typedef struct {
-    s32 unk0[5];
-} S20;
-
 extern Sprite gPrologueSprites[];
-extern S20 gOt3[];
-extern s16 D_800972FC;
 void Prologue_InitSprite(Sprite *, s32, u16, u8, u8, s16, s16);
-void GsSortFastSprite(Sprite *, S20 *, s32);
+void GsSortFastSprite(Sprite *, GsOT *, s32);
 
 extern s16 D_800C280C;
 extern s16 D_800C280E;
 extern s32 D_800C2870;
-void GsSortSprite(Sprite *, S20 *, s32);
+void GsSortSprite(Sprite *, GsOT *, s32);
 
 /* US 0x800A78F8 (JOB/DM.X) */
 s32 Prologue_DrawPicture1(s32 arg0) {

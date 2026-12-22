@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /* JP (JP disc) has shorter names, so the save block and its records are
    smaller, and the fields after the name are 0x10 bytes lower. The text rows
@@ -20,67 +21,15 @@
 #define REC_OFS (0x320 - NAME_CUT)
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-} D_8008A77C_t;
-
-typedef struct {
     s32 unk0;
     s32 unk4;
 } Pair;
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 pad3[0x28 - NAME_CUT - 3];
-    u8 unk28;
-    u8 unk29;
-    u8 unk2A;
-    u8 unk2B;
-    u8 pad2C[0x5E - 0x2C];
-    u8 unk5E;
-    u8 pad5F[0x6F - 0x5F];
-    u8 unk6F;
-    u8 pad70[0x75 - 0x70];
-    u8 unk75;
-    u8 pad76[0x80 - 0x76];
-    s16 unk80;
-} Rec;
-
-typedef struct {
-    u8 pad0[0x224 - NAME_CUT];
-    s32 money;
-    u8 pad228[0x320 - 0x228];
-#ifdef VERSION_JP
-    Rec rec[18];
-    u8 padB14[0xD80 - 0xB14];
-#else
-    Rec rec[25];
-    u8 padFD2[0x2E];
-#endif
-} Save;
 
 typedef struct {
     u8 pad0[0x1C];
     s32 unk1C;
     s32 unk20;
 } D_800A8B50_t;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-} D_80092028_t;
-
-typedef struct {
-    u8 pad0[0x18];
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    u8 pad24[0x50 - 0x24];
-} D_80091DF8_t;
 
 typedef struct {
     s32 unk0;
@@ -100,39 +49,13 @@ typedef struct {
     s16 unkE;
 } D_800A824C_t;
 
-typedef struct {
-    u8 pad0[0x14];
-    u8 unk14;
-    u8 unk15;
-    u8 unk16;
-    u8 pad17[0x24 - 0x17];
-} Sprite;
-
-typedef struct {
-    u8 unk0[20];
-} D_8008A7B0_t;
-
-extern D_8008A77C_t gTmStep;
-extern s16 D_8008A77E;
-extern Save gSave[];
 extern u8 gModelForms[][6];
 extern D_800A8B50_t gTradeOffers[];
-extern D_80092028_t gModelRots[];
-extern D_80091DF8_t gModelCoords[];
 extern s32 D_800A8B14;
 extern Pair D_800A8B10;
 extern Anim D_800A8AC0[];
-extern s32 gPadPaused;
-extern s16 D_8008A756;
 extern s32 D_800A8BD8;
-extern s32 gPadPressed;
-extern s32 gPad2Pressed;
 extern D_800A824C_t gMenuButtons[];
-extern Sprite gSprites[];
-extern s16 D_800972FC;
-extern D_8008A7B0_t gOt2[];
-extern D_8008A7B0_t gOt3[];
-extern u8 D_800922B4[];
 extern s32 gMenuFrameTimer;
 extern s16 D_800A8924[][ROW_LEN];
 
@@ -159,17 +82,17 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
 /* US 0x800A20F8 (JOB/TM.X) */
 void Trade_Exchange(void) {
-    Rec tmp;
+    DragonRec tmp;
     s32 j;
     s32 k;
     u8 *r;
     u8 *p;
-    D_80092028_t *q;
-    D_80091DF8_t *d;
+    SVECTOR *q;
+    GsCOORDINATE2 *d;
     s32 t;
     s32 i;
 
-    if (D_8008A77E != 0) {
+    if (gTmStep.s.unk2 != 0) {
         Gfx_InitView();
         for (i = 0; i < 2; i++) {
             p = (u8 *)gSave + (gTradeOffers[i].unk1C * REC_SIZE + i * SAVE_SIZE);
@@ -191,20 +114,20 @@ void Trade_Exchange(void) {
             Model_LinkObjects(i, p[REC_OFS + 0x6F - NAME_CUT] >= 100, p[REC_OFS + 0x75 - NAME_CUT] >= 0x4E);
             Model_SetAnim(i, 0);
         }
-        gModelRots[0].unk0 = -0x20;
-        gModelRots[0].unk2 = 0x850;
-        gModelRots[0].unk4 = 0x800;
-        gModelCoords[0].unk18 = -0x400;
-        gModelCoords[0].unk1C = 0x240;
-        gModelCoords[0].unk20 = 0x2800;
+        gModelRots[0].vx = -0x20;
+        gModelRots[0].vy = 0x850;
+        gModelRots[0].vz = 0x800;
+        gModelCoords[0].coord.t[0] = -0x400;
+        gModelCoords[0].coord.t[1] = 0x240;
+        gModelCoords[0].coord.t[2] = 0x2800;
         q = &gModelRots[1];
-        q->unk0 = -0x20;
-        q->unk2 = 0x850;
-        q->unk4 = 0x800;
+        q->vx = -0x20;
+        q->vy = 0x850;
+        q->vz = 0x800;
         d = &gModelCoords[1];
-        d->unk18 = 0x400;
-        d->unk1C = 0x240;
-        d->unk20 = 0x2800;
+        d->coord.t[0] = 0x400;
+        d->coord.t[1] = 0x240;
+        d->coord.t[2] = 0x2800;
         for (i = 0; i < 2; i++) {
             t = gTradeOffers[i].unk1C;
             r = (u8 *)gSave + (t * REC_SIZE + i * SAVE_SIZE);
@@ -219,7 +142,7 @@ void Trade_Exchange(void) {
                         if (k < 11) {
                             if (k >= 9) {
                             hit:
-                                gModelCoords[i].unk1C = 0x340;
+                                gModelCoords[i].coord.t[1] = 0x340;
                             }
                         }
                     }
@@ -227,14 +150,14 @@ void Trade_Exchange(void) {
             }
         }
         D_800A8B14 = 0;
-        D_8008A77E = 0;
+        gTmStep.s.unk2 = 0;
     }
     switch (D_800A8B14) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800A8B10.unk4++;
     case 1:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             D_800A8B10.unk4++;
         }
         Model_Draw(0, 0);
@@ -266,14 +189,14 @@ void Trade_Exchange(void) {
         } else {
             D_800A8B10.unk4++;
         }
-        t = (rsin(D_800A8AC0[0].unk0) << 10) >> 12; gModelCoords[0].unk18 = t;
+        t = (rsin(D_800A8AC0[0].unk0) << 10) >> 12; gModelCoords[0].coord.t[0] = t;
         Model_Draw(0, 0);
         break;
     case 4:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
         D_800A8B10.unk4++;
     case 5:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             D_800A8B10.unk4++;
         }
         Model_Draw(0, 0);
@@ -282,7 +205,7 @@ void Trade_Exchange(void) {
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800A8B10.unk4++;
     case 7:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             D_800A8B10.unk4++;
         }
         Model_Draw(1, 0);
@@ -314,14 +237,14 @@ void Trade_Exchange(void) {
         } else {
             D_800A8B10.unk4++;
         }
-        t = (rsin(D_800A8AC0[1].unk0) << 10) >> 12; gModelCoords[1].unk18 = t;
+        t = (rsin(D_800A8AC0[1].unk0) << 10) >> 12; gModelCoords[1].coord.t[0] = t;
         Model_Draw(1, 0);
         break;
     case 10:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
         D_800A8B10.unk4++;
     case 11:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             D_800A8B10.unk4++;
         }
         Model_Draw(1, 0);
@@ -330,30 +253,30 @@ void Trade_Exchange(void) {
         i = gTradeOffers[0].unk1C;
         j = gTradeOffers[1].unk1C;
         Mem_Clear(&tmp, REC_SIZE);
-        tmp = gSave[0].rec[i];
-        Mem_Clear(&gSave[0].rec[i], REC_SIZE);
-        gSave[0].rec[i] = gSave[1].rec[j];
-        Mem_Clear(&gSave[1].rec[j], REC_SIZE);
-        gSave[1].rec[j] = tmp;
-        if (gSave[0].rec[i].unk2A == 0) {
-            gSave[0].rec[i].unk2A = 1;
-            gSave[0].rec[i].unk2B = 0;
-            gSave[0].rec[i].unk5E = 0;
+        tmp = gSave[0].unk320[i];
+        Mem_Clear(&gSave[0].unk320[i], REC_SIZE);
+        gSave[0].unk320[i] = gSave[1].unk320[j];
+        Mem_Clear(&gSave[1].unk320[j], REC_SIZE);
+        gSave[1].unk320[j] = tmp;
+        if (gSave[0].unk320[i].unk2A[0] == 0) {
+            gSave[0].unk320[i].unk2A[0] = 1;
+            gSave[0].unk320[i].unk2A[1] = 0;
+            gSave[0].unk320[i].unk5E = 0;
         }
-        if (gSave[1].rec[j].unk2A == 0) {
-            gSave[1].rec[j].unk2A = 1;
-            gSave[1].rec[j].unk2B = 0;
-            gSave[1].rec[j].unk5E = 0;
+        if (gSave[1].unk320[j].unk2A[0] == 0) {
+            gSave[1].unk320[j].unk2A[0] = 1;
+            gSave[1].unk320[j].unk2A[1] = 0;
+            gSave[1].unk320[j].unk5E = 0;
         }
-        gSave[0].money += gTradeOffers[1].unk20;
-        gSave[1].money += gTradeOffers[0].unk20;
-        gSave[0].money -= gTradeOffers[0].unk20;
-        gSave[1].money -= gTradeOffers[1].unk20;
-        if (gSave[0].money > 99999999) {
-            gSave[0].money = 99999999;
+        gSave[0].unk224 += gTradeOffers[1].unk20;
+        gSave[1].unk224 += gTradeOffers[0].unk20;
+        gSave[0].unk224 -= gTradeOffers[0].unk20;
+        gSave[1].unk224 -= gTradeOffers[1].unk20;
+        if (gSave[0].unk224 > 99999999) {
+            gSave[0].unk224 = 99999999;
         }
-        if (gSave[1].money > 99999999) {
-            gSave[1].money = 99999999;
+        if (gSave[1].unk224 > 99999999) {
+            gSave[1].unk224 = 99999999;
         }
         D_800A8B10.unk4++;
     case 13:
@@ -361,7 +284,7 @@ void Trade_Exchange(void) {
         Snd_FadeBgm(0, 0, 0x10E, 0x1E);
         D_800A8B10.unk4++;
     case 14:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             D_800A8B10.unk4++;
         }
         break;
@@ -382,15 +305,15 @@ void Trade_Exchange(void) {
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
         D_800A8B10.unk4++;
     case 18:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             D_800A8B10.unk4++;
         }
         break;
     default:
         if (D_800A8BD8 == 0) {
-            *(s32 *)&gTmStep = 0x10002;
+            gTmStep.w = 0x10002;
         } else {
-            *(s32 *)&gTmStep = 0x10004;
+            gTmStep.w = 0x10004;
         }
         break;
     }
@@ -405,21 +328,21 @@ void Trade_Exchange(void) {
                           gMenuButtons[j + 5].unk4, gMenuButtons[j + 5].unk6, gMenuButtons[j + 5].unk8,
                           gMenuButtons[j + 5].unkA, 0x3B0, 0x1E0);
             if (j == D_800A8BD8) {
-                gSprites[6].unk16 = 0xA0;
-                gSprites[6].unk15 = 0xA0;
-                gSprites[6].unk14 = 0xA0;
+                gSprites[6].b = 0xA0;
+                gSprites[6].g = 0xA0;
+                gSprites[6].r = 0xA0;
             } else {
-                gSprites[6].unk16 = 0x30;
-                gSprites[6].unk15 = 0x30;
-                gSprites[6].unk14 = 0x30;
+                gSprites[6].b = 0x30;
+                gSprites[6].g = 0x30;
+                gSprites[6].r = 0x30;
             }
             GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
             Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 5].unk0, gMenuButtons[j + 5].unk2,
                           gMenuButtons[j + 5].unk4, gMenuButtons[j + 5].unk6, gMenuButtons[j + 5].unk8,
                           gMenuButtons[j + 5].unkA, 0x3B0, 0x1E0);
-            gSprites[6].unk16 = 0x40;
-            gSprites[6].unk15 = 0x40;
-            gSprites[6].unk14 = 0x40;
+            gSprites[6].b = 0x40;
+            gSprites[6].g = 0x40;
+            gSprites[6].r = 0x40;
             GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         }
 #ifndef VERSION_JP
@@ -441,6 +364,6 @@ void Trade_Exchange(void) {
             }
         }
         Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-        GsSortSprite(D_800922B4, &gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
     }
 }

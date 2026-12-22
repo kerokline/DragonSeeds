@@ -1,5 +1,11 @@
 # Text tables and what they tell us
 
+The code maps that the tools use are in `tools/native/textcodec.py`
+([`text-codec.md`](text-codec.md), 2026-12-22). The name-entry grid of the
+game has a Shift-JIS table beside it, and the maps agree with it for all 78
+US codes and 238 JP codes. Where this doc and the codec disagree, the codec
+is newer.
+
 Status: **measured** 2026-12-20, US disc, unless a line says otherwise.
 Commands, after `make` has made `build/us/`:
 
@@ -33,7 +39,8 @@ gives addresses and says what a table is about. It does not quote a table.
 | `0x5AD` `0x5AE` `0x5AF` `0x5B0` `0x5B1` `0x5B2` | `:` `'` `,` `.` `!` `?` | inferred from the words around each code |
 | `0x5B4` `0x5DF` `0x5FE` `0x5FF` | `"` `-` `%` and a space | inferred from the words around each code |
 | `0x5B3` `0x5B5` `0x5DB`-`0x5DE` `0x5FA`-`0x5FD` | not known | in the name-entry grid only, or in a few places |
-| `0x5A8`-`0x5AA`, `0x564`, `0x568` | not known, probably icons | in stat panels only |
+| `0x5A8`-`0x5AA` | `.` `(` `)`, second glyphs of these characters | read from the font picture (2026-12-22, [`text-codec.md`](text-codec.md)). The codec keeps them as escapes, because one character has one code |
+| `0x564`, `0x568` | not known | in stat panels only |
 
 To check the inferred rows, find the font picture that the game loads to
 texture page `0x0E`, and look at the glyphs.
@@ -54,7 +61,7 @@ to `z` and `0` to `9`. No tool in `tools/` decodes JP text yet:
 | `0x045`-`0x05E` | `a` to `z` | In order |
 | `0x05F`-`0x0B1` | Hiragana, 83 codes | The order of Unicode from `U+3041`: `code - 0x05F + 0x3041` |
 | `0x0B2`-`0x0F0` | Katakana, first part | `code - 0x0B2 + 0x30A1` |
-| `0x0F1` | not known | The grid does not have it. It is between the codes of MI and MU |
+| `0x0F1` | an empty box glyph | read from the font picture (2026-12-22, [`text-codec.md`](text-codec.md)). The grid does not have it. It is between the codes of MI and MU |
 | `0x0F2`-`0x105` | Katakana, second part | `code - 0x0B3 + 0x30A1`. So `0x105` is the N kana |
 
 The check: the words of the first name list of the name check

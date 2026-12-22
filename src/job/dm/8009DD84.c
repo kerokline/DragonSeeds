@@ -1,14 +1,10 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s32 x, y;
     s32 w, h;
 } Rect32;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} S3858;
 
 void Snd_Unload(s32);
 void Snd_LoadBgm(s32);
@@ -22,11 +18,6 @@ void DrawSync(s32);
 void FntLoad(s32, s32);
 s32 FntOpen(s32, s32, s32, s32, s32, s32);
 void SetDumpFnt(s32);
-extern s32 gLogoShown;
-extern s32 gDmModeState;
-extern s32 D_80086438;
-extern s32 D_8008643C;
-extern S3858 gAttractSkip;
 extern char D_8009D854[];
 extern Rect32 D_800AFCCC[];
 
@@ -39,7 +30,7 @@ void Title_Load(void) {
 
     if (gLogoShown == 0) {
         gLogoShown = 1;
-        gDmModeState = 0x1000D;
+        gDmModeState.w = 0x1000D;
         return;
     }
     Snd_Unload(4);
@@ -66,11 +57,11 @@ void Title_Load(void) {
     Tim_LoadEntryAt(0x13, 0x340, 0xC0, 0x3B0, 0x1EF);
     FntLoad(0x380, 0x100);
     SetDumpFnt(FntOpen(0x10 - D_80086438, 0x10 - D_8008643C, 0x100, 0xC8, 0, 0x200));
-    if (gAttractSkip.unk4 != 0) {
-        gAttractSkip.unk0 = 0;
-        gAttractSkip.unk4 = 0;
-        gDmModeState = 0x10007;
+    if (gAttractSkip.returnToTitleMenu != 0) {
+        gAttractSkip.attractSkip = 0;
+        gAttractSkip.returnToTitleMenu = 0;
+        gDmModeState.w = 0x10007;
     } else {
-        gDmModeState = 0x10002;
+        gDmModeState.w = 0x10002;
     }
 }

@@ -1,31 +1,11 @@
 #include "common.h"
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} Mode;
+#include "exe.h"
 
 typedef struct {
     s16 unk0;
     s16 unk2;
 } Pair;
 
-typedef struct {
-    u8 pad0[0x18];
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-} Voice;
-
-typedef struct {
-    u8 pad0[0x24];
-} Sprite;
-
-typedef struct {
-    s32 unk0[5];
-} S20;
-
-extern Mode gDmModeState;
 extern s32 gDmVars[];
 extern s32 gDmSteps[];
 extern s32 gDmStep;
@@ -33,29 +13,14 @@ extern s32 gDmSubStep;
 extern s32 D_800C2588;
 extern s16 D_800AFF64[];
 extern Pair D_800AFF14[];
-extern s16 gModelRots[];
-extern Voice gModelCoords;
-extern s32 gPad2Held;
-extern s32 gPadRepeat;
-extern s32 gPadPressed;
-extern s16 D_8008A756;
 extern s16 D_800AFF74[][5];
 extern s16 D_800AFFC4[][5];
-extern s32 gReturnToTitleMenu;
-extern s32 gMode;
 extern s32 D_800AFE30[];
 extern char D_8009D900[];
 extern char D_8009D908[];
 extern char D_8009D910[];
 extern char D_8009D918[];
 extern char D_8009D920[];
-extern s32 D_800922E0;
-extern s32 D_80092060;
-extern s32 D_80091DF0;
-extern s32 gXaDone;
-extern Sprite D_800922B4;
-extern s16 D_800972FC;
-extern S20 gOt3[];
 
 void Gfx_InitView(void);
 void Model_LoadDragon(s32 arg0, s32 arg1, s32 arg2);
@@ -71,18 +36,18 @@ void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlayXa(s32);
 void FntPrint(char *, ...);
 void Snd_UpdateXa(void);
-void GsSortSprite(Sprite *, S20 *, s32);
+void GsSortSprite(GsSPRITE *, GsOT *, s32);
 
 /* US 0x8009FE88 (JOB/DM.X) */
 void Debug_ViewModels(void) {
     s32 i;
 
-    if (gDmModeState.unk2 != 0) {
+    if (gDmModeState.s.unk2 != 0) {
         gDmVars[0] = 0;
         gDmVars[1] = 0;
         gDmSteps[1] = 0;
         gDmSteps[2] = 0;
-        gDmModeState.unk2 = 0;
+        gDmModeState.s.unk2 = 0;
     }
     switch (gDmStep) {
     case 0:
@@ -103,49 +68,49 @@ void Debug_ViewModels(void) {
             Model_LinkObjects(0, 0, 0);
             Model_SetAnim(0, 0);
             gDmVars[2] = 0;
-            gModelRots[0] = -0x20;
-            gModelRots[1] = 0x850;
-            gModelRots[2] = 0x800;
-            gModelCoords.unk18 = 0;
-            gModelCoords.unk1C = 0x240;
-            gModelCoords.unk20 = 0x1800;
+            gModelRots[0].vx = -0x20;
+            gModelRots[0].vy = 0x850;
+            gModelRots[0].vz = 0x800;
+            gModelCoords[0].coord.t[0] = 0;
+            gModelCoords[0].coord.t[1] = 0x240;
+            gModelCoords[0].coord.t[2] = 0x1800;
             gDmSteps[2]++;
         case 1:
             if (gPad2Held & 0x20) {
-                gModelRots[1] += 0x10;
+                gModelRots[0].vy += 0x10;
             }
             if (gPad2Held & 0x80) {
-                gModelRots[1] -= 0x10;
+                gModelRots[0].vy -= 0x10;
             }
             if (gPad2Held & 0x40) {
-                gModelRots[0] += 8;
+                gModelRots[0].vx += 8;
             }
             if (gPad2Held & 0x10) {
-                gModelRots[0] -= 8;
+                gModelRots[0].vx -= 8;
             }
             if (gPad2Held & 0x8) {
-                gModelRots[2] += 8;
+                gModelRots[0].vz += 8;
             }
             if (gPad2Held & 0x2) {
-                gModelRots[2] -= 8;
+                gModelRots[0].vz -= 8;
             }
             if (gPad2Held & 0x2000) {
-                gModelCoords.unk18 += 0x10;
+                gModelCoords[0].coord.t[0] += 0x10;
             }
             if (gPad2Held & 0x8000) {
-                gModelCoords.unk18 -= 0x10;
+                gModelCoords[0].coord.t[0] -= 0x10;
             }
             if (gPad2Held & 0x4000) {
-                gModelCoords.unk1C += 0x10;
+                gModelCoords[0].coord.t[1] += 0x10;
             }
             if (gPad2Held & 0x1000) {
-                gModelCoords.unk1C -= 0x10;
+                gModelCoords[0].coord.t[1] -= 0x10;
             }
             if (gPad2Held & 0x4) {
-                gModelCoords.unk20 += 0x40;
+                gModelCoords[0].coord.t[2] += 0x40;
             }
             if (gPad2Held & 0x1) {
-                gModelCoords.unk20 -= 0x40;
+                gModelCoords[0].coord.t[2] -= 0x40;
             }
             if (gPadRepeat & 0x1000) {
                 if (--gDmVars[0] < 0) {
@@ -203,14 +168,14 @@ void Debug_ViewModels(void) {
     case 1:
     case 5:
     wait:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             gDmSteps[1]++;
         }
         break;
     default:
-        gReturnToTitleMenu = 1;
-        gMode = 0x10002;
-        *(s32 *)&gDmModeState = 0;
+        gAttractSkip.returnToTitleMenu = 1;
+        gMode.w = 0x10002;
+        gDmModeState.w = 0;
         break;
     }
     if (gPadPressed & 8) {
@@ -234,5 +199,5 @@ void Debug_ViewModels(void) {
     FntPrint(D_8009D910, D_80092060);
     FntPrint(D_8009D918, D_80091DF0);
     FntPrint(D_8009D920, gXaDone);
-    GsSortSprite(&D_800922B4, &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
 }

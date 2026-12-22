@@ -1,8 +1,7 @@
 #include "common.h"
+#include "exe.h"
 
 void File_Load(u8 *name, u8 *dest);
-extern u8 D_800116B4[];
-extern u8 D_800116C0[];
 
 /* US 0x8001B034 */
 void Model_LoadGearFiles(void) {

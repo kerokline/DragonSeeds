@@ -1,15 +1,8 @@
 #include "common.h"
-
-typedef struct {
-    /* 0x00 */ u8 unk0[0x18];
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ u8 unk1C[0x2C];
-} Unk8D770;
+#include "exe.h"
 
 s32 atoi(u8 *str);
 
-extern Unk8D770 gCardPort[];
-extern u8 gCardDir[][600];
 extern s32 gForestProductIds[];
 extern s32 gForestWildIds[];
 extern s32 D_8010D118;
@@ -61,7 +54,7 @@ void Forest_PickWildDragons(s32 arg0, s32 arg1) {
                          * as the load offset. */
                         buf[n] = ((Unk93250Rec *)gCardDir + i + arg0 * 15)->unk7[k];
 #else
-                        buf[n] = gCardDir[arg0][(k + 7) + i * 40];
+                        buf[n] = gCardDir[arg0][0].unk0[(k + 7) + i * 40];
 #endif
                         if (n != 0 || buf[0] != '0' || k >= 4) {
                             n++;

@@ -1,9 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    s16 x, y;
-    s16 w, h;
-} RECT;
+#include "exe.h"
 
 /* Retail reads x and y again and drops the value (a dead load in the
    page == 1 arm). Only volatile x and y reproduce that. */
@@ -33,18 +29,10 @@ typedef struct {
     u32 *clut;
 } GsIMAGE;
 
-typedef struct {
-    u16 mode;
-    s16 x;
-    s16 y;
-    u16 cx;
-    u16 cy;
-} TexInfo;
-
 void GsGetTimInfo(u32 *tim, GsIMAGE *im);
 void LoadImage(RECT *rect, u32 *p);
-/* Volatile for the same dead load of .x. */
-extern volatile TexInfo gTextures[];
+/* REFACTOR(volatile): the same dead load of .x. */
+#define TEX(i) (((volatile TexInfo *)gTextures)[i])
 
 /* US 0x8001A098 */
 void Tex_Load(u32 *tim, s32 page, s32 idx) {
@@ -52,32 +40,32 @@ void Tex_Load(u32 *tim, s32 page, s32 idx) {
     GsIMAGE im;
 
     GsGetTimInfo(tim + 1, &im);
-    gTextures[idx].mode = im.pmode;
+    TEX(idx).mode = im.pmode;
     RV(x) = im.px;
-    gTextures[idx].x = im.px;
+    TEX(idx).x = im.px;
     RV(y) = im.py;
-    gTextures[idx].y = im.py;
+    TEX(idx).y = im.py;
     rect.w = im.pw;
     rect.h = im.ph;
     if (page == 1) {
         RV(x);
-        gTextures[idx].x;
+        TEX(idx).x;
         RV(y) += 0x100;
-        gTextures[idx].y += 0x100;
+        TEX(idx).y += 0x100;
     }
     LoadImage((RECT *)&rect, im.pixel);
     if ((im.pmode >> 3) & 1) {
         RV(x) = im.cx;
-        gTextures[idx].cx = im.cx;
+        TEX(idx).cx = im.cx;
         RV(y) = im.cy;
-        gTextures[idx].cy = im.cy;
+        TEX(idx).cy = im.cy;
         rect.w = im.cw;
         rect.h = im.ch;
         if (page == 1) {
             RV(x);
-            gTextures[idx].cx;
+            TEX(idx).cx;
             RV(y) += 0x100;
-            gTextures[idx].cy += 0x100;
+            TEX(idx).cy += 0x100;
         }
         LoadImage((RECT *)&rect, im.clut);
     }

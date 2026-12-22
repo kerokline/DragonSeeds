@@ -1,50 +1,21 @@
 #include "common.h"
+#include "exe.h"
 
 /* JP (JP disc) has another layout of gSave: 0xD80 bytes for each
    element, 0x72 for each entry (the entry count is a guess). JP also
    draws other text: 6 glyphs 16 pixels wide, 5 glyphs from the first
    table, and one glyph from the second, with no length table. */
 #ifdef VERSION_JP
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    s16 unk4[6];
-    u8 unk10[0x62];
-} D_80084350_entry_t;
 
-typedef struct {
-    u8 unk0[0x310];
-    D_80084350_entry_t unk310[23];
-    u8 unkD4E[0x32];
-} D_80084350_t;
-
-extern D_80084350_t gSave[];
 extern s16 gSpeciesNames[][8];
 extern s16 gTypeNames[][2];
 #else
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    s16 unk4[10];
-    u8 unk18[0x6A];
-} D_80084350_entry_t;
-
-typedef struct {
-    u8 unk0[0x320];
-    D_80084350_entry_t unk320[25];
-    u8 unkFD2[0x2E];
-} D_80084350_t;
 
 typedef struct {
     s16 unk0;
     s16 unk2;
 } D_800AA6AC_t;
 
-extern D_80084350_t gSave[];
 extern D_800AA6AC_t D_800AA6AC[];
 extern s16 gSpeciesNames[][12];
 extern s16 gTypeNames[][7];
@@ -61,9 +32,9 @@ void Dragon_DrawName(s32 arg0, s32 arg1) {
 
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 6; i++) {
-        Text_DrawGlyph(gSave[arg0].unk310[arg1].unk4[i], i * 16 + 0x20 + arg0 * 160, 0x60, 3);
+        Text_DrawGlyph(gSave[arg0].unk320[arg1].unk4[i], i * 16 + 0x20 + arg0 * 160, 0x60, 3);
     }
-    n = gSave[arg0].unk310[arg1].unk1;
+    n = gSave[arg0].unk320[arg1].unk1;
     if (n >= 10) {
         n -= 10;
     }
@@ -72,7 +43,7 @@ void Dragon_DrawName(s32 arg0, s32 arg1) {
         Text_DrawGlyph(gSpeciesNames[n][i], 0x10 + i * 16 + arg0 * 160, 0x70, 3);
     }
     Text_DrawGlyph(0x5A7, arg0 * 160 + 0x60, 0x70, 3);
-    n = gSave[arg0].unk310[arg1].unk2;
+    n = gSave[arg0].unk320[arg1].unk2;
     Text_DrawGlyph(gTypeNames[n][0], arg0 * 160 + 0x70, 0x70, 3);
     Text_DrawGlyph(0x4AB, arg0 * 160 + 0x80, 0x70, 3);
 }

@@ -1,12 +1,6 @@
 #include "common.h"
+#include "exe.h"
 #include "gte.h"
-
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} SVECTOR;
 
 typedef struct {
     u32 addr : 24;
@@ -37,17 +31,12 @@ typedef struct {
     s32 pad3;
 } Prim4;
 
+/* REFACTOR(view): the number of the active buffer, read as a member of a
+   struct. The compiler then reads it again in each pass of the loop. */
 typedef struct {
-    s32 unk0;
-    P_TAG *unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_8005AC80;
-
-extern Struct_8005AC80 gOt1[];
-extern s16 D_800972FC[];
-
+    s16 unk0;
+} BufferNo;
+#define BUFFER_NO (((BufferNo *)&D_800972FC)->unk0)
 
 /* US 0x800B1114 */
 void Fx_DrawMeshFlat(s16 n, SVECTOR *v, s16 ntri, s16 (*tri)[3], Prim3 *tp, s16 nquad,
@@ -57,8 +46,8 @@ void Fx_DrawMeshFlat(s16 n, SVECTOR *v, s16 ntri, s16 (*tri)[3], Prim3 *tp, s16 
     u32 c;
     s32 z;
     Prim4 *q;
-    Struct_8005AC80 *ot;
-    Struct_8005AC80 *ot2;
+    GsOT *ot;
+    GsOT *ot2;
     s32 *SZ = (s32 *)0x1F800104;
     s32 *SXY;
 
@@ -88,9 +77,9 @@ void Fx_DrawMeshFlat(s16 n, SVECTOR *v, s16 ntri, s16 (*tri)[3], Prim3 *tp, s16 
         q = (Prim4 *)&tp[i];
         q->code = c;
         if ((u32)z < 0x400) {
-            ot = &gOt1[D_800972FC[0]];
-            q->tag.addr = ot->unk4[z].addr;
-            ot->unk4[z].addr = (u32)q;
+            ot = &gOt1[BUFFER_NO];
+            q->tag.addr = ot->org[z].p;
+            ot->org[z].p = (u32)q;
         }
     }
     c &= 0xFFFFFF;
@@ -105,9 +94,9 @@ void Fx_DrawMeshFlat(s16 n, SVECTOR *v, s16 ntri, s16 (*tri)[3], Prim3 *tp, s16 
         qp[i].code = c;
         q = &qp[i];
         if ((u32)z < 0x400) {
-            ot2 = &gOt1[D_800972FC[0]];
-            q->tag.addr = ot2->unk4[z].addr;
-            ot2->unk4[z].addr = (u32)q;
+            ot2 = &gOt1[BUFFER_NO];
+            q->tag.addr = ot2->org[z].p;
+            ot2->org[z].p = (u32)q;
         }
     }
 }

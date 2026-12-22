@@ -23,17 +23,10 @@ extern u8 gChoiceCursor;
 extern s32 gChoiceFrames;
 extern void *D_800FF374[];
 extern s32 gJunkDayItems[];
-extern s16 D_80092270;
 extern void *gDlgText;
-extern Unk24 gSprites[];
 extern u8 D_8010DAB8[];
-extern s16 D_800972FC;
-extern u8 gOt3[][20];
 extern s32 gDlgTextDone;
 extern s32 gDlgTextHasMore;
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
-extern u8 D_80084672;
 extern u8 D_800FF988[];
 extern u8 D_80100AB4[];
 extern u8 gShopMenuFrames;
@@ -61,15 +54,15 @@ void JunkShop_BuyItem(void) {
         gChoiceCursor = 0;
         gChoiceFrames = 0;
         gDlgText = D_800FF374[gJunkDayItems[D_8010D380]];
-        gSprites[7].unk4 = 0;
+        gSprites[7].x = 0;
     }
-    if (gSprites[7].unk4 < 0x100) {
+    if (gSprites[7].x < 0x100) {
         if (gShopSlideStep < 16) {
             gShopSlideStep++;
         }
-        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+        gSprites[7].x = gSprites[8].x = gSprites[9].x =
             Shop_SlideDistance(1, gShopSlideStep);
-    } else if (gSprites[7].unk4 == 0x100) {
+    } else if (gSprites[7].x == 0x100) {
         if (D_8010D322 < 14) {
             D_8010D322++;
         } else {
@@ -78,7 +71,7 @@ void JunkShop_BuyItem(void) {
         JunkShop_DrawItems();
     }
     if (D_8010D35A != 0) {
-        GsSortPoly(D_8010DAB8, gOt3[D_800972FC], 0);
+        GsSortPoly(D_8010DAB8, &gOt3[D_800972FC], 0);
         if (gDlgLineDone != 0) {
             Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
         } else {
@@ -94,7 +87,7 @@ void JunkShop_BuyItem(void) {
 #else
     if (D_8010D358 != 0 && gDlgTextDone != 0) {
         ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
-    } else if (gDlgTextHasMore != 0 && D_80092270 == 0x100) {
+    } else if (gDlgTextHasMore != 0 && gSprites[7].x == 0x100) {
         Dlg_DrawNextIcon();
     }
     if (D_8010D358 == 0) {
@@ -104,7 +97,7 @@ void JunkShop_BuyItem(void) {
 #endif
         if ((gPadPressed & SM_PAD_OK) && gDlgTextDone != 0) {
             Snd_PlaySe(1);
-            if (gJunkDayItems[D_8010D380] == D_80084672 || gJunkDayItems[D_8010D380] >= 3) {
+            if (gJunkDayItems[D_8010D380] == gSave[0].unk320[0].unk2 || gJunkDayItems[D_8010D380] >= 3) {
                 gDlgText = D_800FF988;
             } else {
                 gDlgText = D_80100AB4;

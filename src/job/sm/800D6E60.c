@@ -4,18 +4,15 @@
 void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 extern Unk24 D_8010DB20;
-extern s32 gFrameCount;
-extern s16 D_800972FC;
-extern u8 gOt1[][20];
 
 /* US 0x800D6E60 */
 void Dlg_DrawNextIcon(void) {
     Unk24 *p = &D_8010DB20;
 
-    p->unkA = p->unk8 = 0x10;
-    p->unkF = 0x90;
-    p->unk4 = 8;
-    p->unk6 = 0x58;
-    p->unkE = (gFrameCount * 2 & 0x10) - 0x20;
-    GsSortSprite(p, gOt1[D_800972FC], 1);
+    p->h = p->w = 0x10;
+    p->v = 0x90;
+    p->x = 8;
+    p->y = 0x58;
+    p->u = (gFrameCount * 2 & 0x10) - 0x20;
+    GsSortSprite(p, &gOt1[D_800972FC], 1);
 }

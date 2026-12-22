@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -11,33 +12,6 @@ typedef struct {
     s32 unk1C;
 } State;
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C[7];
-} D_8008D770_t;
-
-typedef struct {
-    s32 unk0;
-    char unk4[0x1C];
-    u8 *unk20;
-    s32 unk24;
-    s32 unk28;
-} D_8008D800_t;
-
-typedef struct {
-    u8 unk0[0x28];
-} Entry28;
-
 /* The JP save block is 0xD80 bytes, the US one 0x1000. */
 #ifdef VERSION_JP
 #define TM_SAVE_SIZE 0xD80
@@ -45,36 +19,12 @@ typedef struct {
 #define TM_SAVE_SIZE 0x1000
 #endif
 
-typedef struct {
-    u8 magic[4];
-    char title[0x40];
-    u8 pad44[0x1C];
-    u8 clut[0x20];
-    u8 icon[3][0x80];
-    u8 rest[TM_SAVE_SIZE - 0x200];
-} SaveHeader;
-
-typedef struct {
-    u8 unk0[0x14];
-} S20;
-
-extern s32 gPadPressed;
-extern s32 gPad2Pressed;
 extern State gCardPanels[];
-extern D_8008D770_t gCardPort[];
-extern D_8008D800_t gCardRequest;
-extern s32 gPadPaused;
 extern s32 gCardPanelFlags[];
 extern s32 gPanelQuitFlags[];
 extern s32 gCardBothReady[];
-extern Entry28 gCardDir[][15];
-extern char D_800863AC[][0x68];
-extern SaveHeader gSave[];
 #ifdef VERSION_JP
-extern char D_8008A858[][0x12];
 extern char D_8009BD68_jp[];
-#else
-extern char D_8008A858[][0x20];
 #endif
 extern u8 D_800A7E50[];
 extern u8 D_800A7F3C[];
@@ -91,11 +41,6 @@ extern s16 D_800A823C[][4];
 #else
 extern s16 D_800A823C[];
 #endif
-extern s32 gFrameCount;
-extern struct { u8 pad[0x2A]; u16 unk2A; } gSprites;
-extern u8 D_80092194[];
-extern S20 gOt0[];
-extern s16 D_800972FC;
 #ifdef VERSION_JP
 #define TM_PAD_OK 0x60
 #define TM_STEP 12
@@ -135,7 +80,7 @@ extern s16 D_800A8A34[][16];
 #endif
 
 s32 Card_Sync(void);
-void Card_Update(D_8008D800_t arg0);
+void Card_Update(CardRequest arg0);
 void Snd_PlaySe(s32);
 s32 strncmp(void *, void *, s32);
 void strcat(char *, char *);
@@ -143,7 +88,7 @@ void bzero(void *, s32);
 void strcpy(char *, char *);
 void printf(char *, ...);
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void GsSortSprite(void *, S20 *, s32);
+void GsSortSprite(void *, GsOT *, s32);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void *memcpy(void *dst, const void *src, u32 n);
 
@@ -180,7 +125,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
     case 1:
         flags |= 1;
         if (Card_Sync() == -1) {
-            gCardPort[player].unk20 = 0;
+            gCardPort[player].unk20[0] = 0;
             gCardRequest.unk0 = player;
             gCardPanels[player].unk8++;
         }
@@ -188,7 +133,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
     case 2:
         flags |= 1;
         Card_Update(gCardRequest);
-        if (gCardPort[player].unk20 != 0) {
+        if (gCardPort[player].unk20[0] != 0) {
             gCardPanels[player].unk8++;
         }
         break;
@@ -204,7 +149,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
         if (gPadPaused == 0) {
             flags |= 1;
 #endif
-            if (gCardPort[player].unk0 != 3 && gCardPort[player].unk28 == 0) {
+            if (gCardPort[player].unk0 != 3 && gCardPort[player].unk20[2] == 0) {
                 gCardPanels[player].unk10 = 1;
                 if (gCardBothReady[0] != 0) {
                     gPanelQuitFlags[player] = 0;
@@ -273,7 +218,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
     case 7:
         flags |= 1;
         if (Card_Sync() == -1) {
-            gCardPort[player].unk20 = 0;
+            gCardPort[player].unk20[0] = 0;
             gCardRequest.unk0 = player;
             gCardPanels[player].unk8++;
         }
@@ -281,7 +226,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
     case 8:
         flags |= 1;
         Card_Update(gCardRequest);
-        if (gCardPort[player].unk20 != 0) {
+        if (gCardPort[player].unk20[0] != 0) {
             gCardPanels[player].unk8++;
         }
         break;
@@ -289,7 +234,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
         s32 w;
         flags |= 1;
         Card_Update(gCardRequest);
-        if (gCardPort[player].unk0 != 3 && gCardPort[player].unk28 == 0) {
+        if (gCardPort[player].unk0 != 3 && gCardPort[player].unk20[2] == 0) {
             if (gCardPort[player].unk0 == 1 && gCardPort[player].unk18 == 0) {
                 gPanelQuitFlags[player] = 6;
                 gCardPanels[player].unk8 = 5;
@@ -332,7 +277,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
         memcpy(gSave[player].title, D_8009D93C, 27);
 #endif
         strcat(gSave[player].title, D_8008A858[player]);
-        bzero(gSave[player].pad44, 0x1C);
+        bzero(gSave[player].unk44, 0x1C);
         memcpy(gSave[player].clut, D_800A7E50, 0x20);
         memcpy(gSave[player].icon[0], D_800A7E50 + 0x2C, 0x80);
         memcpy(gSave[player].icon[1], D_800A7F3C, 0x80);
@@ -346,13 +291,13 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
         p = (u8 *)&gSave[player];
         gCardRequest.unk24 = 0;
         gCardPort[player].unk1C = 2;
-        gCardPort[player].unk24 = 0;
+        gCardPort[player].unk20[1] = 0;
 #else
         gCardRequest.unk28 = TM_SAVE_SIZE;
         gCardRequest.unk20 = (u8 *)&gSave[player];
         gCardRequest.unk24 = 0;
         gCardPort[player].unk1C = 2;
-        gCardPort[player].unk24 = 0;
+        gCardPort[player].unk20[1] = 0;
         p = (u8 *)&gSave[player];
 #endif
         for (j = 0; j < gCardRequest.unk28 - 1; j++) {
@@ -372,7 +317,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
         flags |= 4;
         Card_Update(gCardRequest);
         if (gCardPort[player].unkC == 0) {
-            if (gCardPort[player].unk28 == 0) {
+            if (gCardPort[player].unk20[2] == 0) {
                 gCardPanels[player].unk8++;
             }
         } else if (gCardPort[player].unkC != 8) {
@@ -393,13 +338,13 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
         gCardRequest.unk20 = (u8 *)&gSave[player];
         p = (u8 *)&gSave[player];
         gCardPort[player].unk1C = 2;
-        gCardPort[player].unk24 = 0;
+        gCardPort[player].unk20[1] = 0;
 #else
         gCardRequest.unk24 = 0x1000;
         gCardRequest.unk28 = TM_SAVE_SIZE;
         gCardRequest.unk20 = (u8 *)&gSave[player];
         gCardPort[player].unk1C = 2;
-        gCardPort[player].unk24 = 0;
+        gCardPort[player].unk20[1] = 0;
         p = (u8 *)&gSave[player];
 #endif
         for (j = 0; j < gCardRequest.unk28 - 1; j++) {
@@ -419,7 +364,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
         flags |= 4;
         Card_Update(gCardRequest);
         if (gCardPort[player].unkC == 0) {
-            if (gCardPort[player].unk28 == 0) {
+            if (gCardPort[player].unk20[2] == 0) {
                 gCardPanels[player].unk8 = 100;
             }
         } else if (gCardPort[player].unkC != 8) {
@@ -469,9 +414,9 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
             } else {
                 n = i;
             }
-            gSprites.unk2A += n;
+            gSprites[1].y += n;
         }
-        GsSortSprite(D_80092194, &gOt0[D_800972FC], 5);
+        GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 5);
         if (gCardPanels[player].unk8 < 10) {
             switch (gCardPanels[player].unk1C) {
             case 2:

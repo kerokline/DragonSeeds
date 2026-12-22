@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -23,7 +24,6 @@ typedef struct {
 
 s32 rand(void);
 
-extern s32 D_8008D618;
 extern s16 gAiMood[];
 extern s32 gCommandUser;
 extern s32 gCommandTarget;
@@ -43,7 +43,7 @@ void Battle_CmdAttack(void) {
     s32 t;
     s32 v;
 
-    if (D_8008D618 == 0) {
+    if (D_8008D610[2] == 0) {
         if (gAiMood[gCommandUser] != 1 && gAiMood[gCommandTarget] != 2) {
             r = (rand() & 0xFF) * 100;
             t = r >> 8;

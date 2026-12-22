@@ -1,34 +1,5 @@
 #include "sm.h"
 
-/* A PsyQ POLY_G4 (libgpu.h layout). */
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u8 r0;
-    /* 0x05 */ u8 g0;
-    /* 0x06 */ u8 b0;
-    /* 0x07 */ u8 code;
-    /* 0x08 */ s16 x0;
-    /* 0x0A */ s16 y0;
-    /* 0x0C */ u8 r1;
-    /* 0x0D */ u8 g1;
-    /* 0x0E */ u8 b1;
-    /* 0x0F */ u8 pad1;
-    /* 0x10 */ s16 x1;
-    /* 0x12 */ s16 y1;
-    /* 0x14 */ u8 r2;
-    /* 0x15 */ u8 g2;
-    /* 0x16 */ u8 b2;
-    /* 0x17 */ u8 pad2;
-    /* 0x18 */ s16 x2;
-    /* 0x1A */ s16 y2;
-    /* 0x1C */ u8 r3;
-    /* 0x1D */ u8 g3;
-    /* 0x1E */ u8 b3;
-    /* 0x1F */ u8 pad3;
-    /* 0x20 */ s16 x3;
-    /* 0x22 */ s16 y3;
-} POLY_G4;
-
 /* A PsyQ POLY_FT4 (libgpu.h layout). */
 typedef struct {
     /* 0x00 */ u32 tag;
@@ -80,61 +51,6 @@ void Nursery_TakeDragon(void);
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-typedef struct {
-#ifdef VERSION_JP
-    /* The field names are the US offsets. JP has shorter name fields. */
-    /* 0x000 */ u8 unk0[0x311];
-    /* 0x311 */ u8 unk321;
-    /* 0x312 */ u8 unk322[0x16];
-    /* 0x328 */ u8 unk348;
-    /* 0x329 */ u8 unk349;
-    /* 0x32A */ u8 unk34A[0x78C];
-#else
-    /* 0x000 */ u8 unk0[0x321];
-    /* 0x321 */ u8 unk321;
-    /* 0x322 */ u8 unk322[0x26];
-    /* 0x348 */ u8 unk348;
-    /* 0x349 */ u8 unk349;
-    /* 0x34A */ u8 unk34A[0x89C];
-#endif
-    /* 0xBE6 */ s16 unkBE6;
-    /* 0xBE8 */ u8 unkBE8[0x5C];
-    /* 0xC44 */ u16 unkC44;
-} Unk84350;
-
-typedef struct {
-    /* 0x00 */ u8 unk0[0x18];
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-} Unk91DF8;
-
-typedef struct {
-    /* 0x0 */ u8 unk0[3];
-    /* 0x3 */ u8 unk3;
-    /* 0x4 */ s32 unk4;
-} Unk92158;
-
-typedef struct {
-    /* 0x0 */ u8 unk0[4];
-    /* 0x4 */ s32 unk4;
-    /* 0x8 */ u8 unk8[0xC];
-} Unk5AC58;
-
-extern Unk5AC58 gOt0[];
-extern u8 gOt1[][20];
-extern Unk84350 gSave;
-extern s16 gFade[];
-extern s32 gPadPressed;
-extern Unk91DF8 gModelCoords;
-/* The same address as gModelCoords.unk1C. The game writes it through its own
- * symbol (a lui of its own), so it is declared apart. */
-extern s32 D_80091E14;
-extern s16 gModelRots[3];
-extern Unk92158 D_80092158[];
-extern Unk24 gSprites[];
-extern Unk24 D_8009226C;
-extern s16 D_800972FC;
 extern u8 D_8009FB9C[];
 extern u8 gShopSlideStep;
 extern u8 gShopMenuCursor;
@@ -158,14 +74,14 @@ void Nursery_ShowDragon(void) {
     s16 v;
     /* A pointer to gModelCoords. It keeps the address in one register up to
      * the call to AddPrim, as in retail. */
-    Unk91DF8 *rec;
+    GsCOORDINATE2 *rec;
 
-    if (gNurseryStep < 0 && gFade[3] == 0) {
+    if (gNurseryStep < 0 && gFade.unk6 == 0) {
         gNurseryStep &= 0x7FFFFFFF;
-        if (gSave.unkBE6 < 4) {
-            switch ((gSave.unkC44 >> 11) & 1) {
+        if (gSave[0].unk320[17].unk24[0] < 4) {
+            switch ((gSave[0].unkC44 >> 11) & 1) {
             case 0:
-                gSave.unkC44 |= 0x800;
+                gSave[0].unkC44 |= 0x800;
                 gDlgText = D_8010877C;
                 break;
             case 1:
@@ -174,8 +90,8 @@ void Nursery_ShowDragon(void) {
             }
         } else {
             gDlgText = D_80109764;
-            if (!((gSave.unkC44 >> 11) & 1)) {
-                gSave.unkC44 |= 0x800;
+            if (!((gSave[0].unkC44 >> 11) & 1)) {
+                gSave[0].unkC44 |= 0x800;
             }
         }
         gDlgLineDone = 0;
@@ -184,57 +100,57 @@ void Nursery_ShowDragon(void) {
         Model_InitCoords();
         Model_LinkObjects(0, 1, 1);
         Model_SetAnim(0, 0);
-        rec = &gModelCoords;
-        gModelRots[0] = -0x20;
-        gModelRots[1] = 0x850;
-        gModelRots[2] = 0x800;
-        rec->unk18 = -0xF0;
-        rec->unk1C = 0x1A0;
-        rec->unk20 = 0x1500;
-        if (gSave.unk348 == 1) {
-            if (gSave.unk321 == 8) {
-                rec->unk1C = 0x300;
+        rec = &gModelCoords[0];
+        gModelRots[0].vx = -0x20;
+        gModelRots[0].vy = 0x850;
+        gModelRots[0].vz = 0x800;
+        rec->coord.t[0] = -0xF0;
+        rec->coord.t[1] = 0x1A0;
+        rec->coord.t[2] = 0x1500;
+        if (gSave[0].unk320[0].unk28[0] == 1) {
+            if (gSave[0].unk320[0].unk1 == 8) {
+                rec->coord.t[1] = 0x300;
             }
-        } else if (gSave.unk348 == 2) {
-            if (gSave.unk321 == 3) {
-                rec->unk1C = 0x300;
+        } else if (gSave[0].unk320[0].unk28[0] == 2) {
+            if (gSave[0].unk320[0].unk1 == 3) {
+                rec->coord.t[1] = 0x300;
             }
-        } else if (gSave.unk348 == 3) {
-            if (gSave.unk321 == 3) {
-                rec->unk1C = 0x300;
+        } else if (gSave[0].unk320[0].unk28[0] == 3) {
+            if (gSave[0].unk320[0].unk1 == 3) {
+                rec->coord.t[1] = 0x300;
             }
-        } else if (gSave.unk348 == 4) {
-            if (gSave.unk349 == 0) {
-                if (gSave.unk321 == 3) {
-                    rec->unk1C = 0x300;
+        } else if (gSave[0].unk320[0].unk28[0] == 4) {
+            if (gSave[0].unk320[0].unk28[1] == 0) {
+                if (gSave[0].unk320[0].unk1 == 3) {
+                    rec->coord.t[1] = 0x300;
                 }
-            } else if (gSave.unk349 == 1) {
-                if (gSave.unk321 == 1 || gSave.unk321 == 5 ||
-                    gSave.unk321 == 8) {
-                    D_80091E14 = 0x300;
+            } else if (gSave[0].unk320[0].unk28[1] == 1) {
+                if (gSave[0].unk320[0].unk1 == 1 || gSave[0].unk320[0].unk1 == 5 ||
+                    gSave[0].unk320[0].unk1 == 8) {
+                    gModelCoords[0].coord.t[1] = 0x300;
                 }
-            } else if (gSave.unk349 == 2) {
-                if (gSave.unk321 == 8) {
-                    rec->unk1C = 0x300;
+            } else if (gSave[0].unk320[0].unk28[1] == 2) {
+                if (gSave[0].unk320[0].unk1 == 8) {
+                    rec->coord.t[1] = 0x300;
                 }
             }
-        } else if (gSave.unk348 == 5) {
-            if (gSave.unk349 < 2) {
-                if (gSave.unk321 == 1 || gSave.unk321 == 5 ||
-                    gSave.unk321 == 8) {
-                    D_80091E14 = 0x300;
+        } else if (gSave[0].unk320[0].unk28[0] == 5) {
+            if (gSave[0].unk320[0].unk28[1] < 2) {
+                if (gSave[0].unk320[0].unk1 == 1 || gSave[0].unk320[0].unk1 == 5 ||
+                    gSave[0].unk320[0].unk1 == 8) {
+                    gModelCoords[0].coord.t[1] = 0x300;
                 }
-            } else if (gSave.unk349 == 2) {
-                if (gSave.unk321 == 8) {
-                    rec->unk1C = 0x300;
+            } else if (gSave[0].unk320[0].unk28[1] == 2) {
+                if (gSave[0].unk320[0].unk1 == 8) {
+                    rec->coord.t[1] = 0x300;
                 }
             }
         }
-        D_80092158[0].unk3 = 1;
-        D_80092158[0].unk4 = 0xE1000000;
-        D_80092158[1].unk3 = 1;
-        D_80092158[1].unk4 = 0xE1000000;
-        AddPrim(gOt0[D_800972FC].unk4 + 0x10, &D_80092158[D_800972FC],
+        D_80092158[0].len = 1;
+        D_80092158[0].code = 0xE1000000;
+        D_80092158[1].len = 1;
+        D_80092158[1].code = 0xE1000000;
+        AddPrim((s32)gOt0[D_800972FC].org + 0x10, &D_80092158[D_800972FC],
                       rec);
         SetPolyFT4(&D_8010D3E8);
         SetSemiTrans(&D_8010D3E8, 0);
@@ -264,8 +180,8 @@ void Nursery_ShowDragon(void) {
         D_8010D411 = 0;
     }
     Model_Draw(0, 0);
-    if (gFade[3] == 0) {
-        if (gFade[0] == 0) {
+    if (gFade.unk6 == 0) {
+        if (gFade.unk0 == 0) {
             if (D_8010D410 == 0) {
                 if (gDlgTextHasMore != 0) {
                     Dlg_DrawNextIcon();
@@ -279,16 +195,16 @@ void Nursery_ShowDragon(void) {
         } else if (D_8010D410 != 0) {
             gShopSlideStep = 0;
             v = Shop_SlideDistance(0, 0);
-            gSprites[9].unk4 = v;
-            gSprites[8].unk4 = v;
-            gSprites[7].unk4 = v;
+            gSprites[9].x = v;
+            gSprites[8].x = v;
+            gSprites[7].x = v;
             gShopMenuCursor = 2;
             gLabRoom = 0x80000001;
             gReceptionStep = 0x80000002;
             File_Load(D_8009FB9C, (void *)0x80160000);
         }
     }
-    GsSortFastSprite(&D_8009226C, gOt0[D_800972FC].unk0, 1);
+    GsSortFastSprite(&gSprites[7], &gOt0[D_800972FC], 1);
     if (D_8010D411 != 0) {
         SetPolyG4(&D_8010DAB8);
         SetSemiTrans(&D_8010DAB8, 1);
@@ -313,8 +229,8 @@ void Nursery_ShowDragon(void) {
         D_8010DAB8.r3 = 0;
         D_8010DAB8.g3 = 0;
         D_8010DAB8.b3 = 0;
-        GsSortPoly(&D_8010DAB8, gOt1[D_800972FC], 1);
+        GsSortPoly(&D_8010DAB8, &gOt1[D_800972FC], 1);
     }
-    GsSortPoly(&D_8010D3E8, gOt1[D_800972FC], 1);
+    GsSortPoly(&D_8010D3E8, &gOt1[D_800972FC], 1);
     D_8010D411 = 1;
 }

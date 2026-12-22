@@ -15,8 +15,6 @@ typedef struct {
 
 extern s16 gBreedPhrase;
 extern Unk9 gBreedPhraseStats[];
-extern s16 D_800972FC;
-extern u8 gOt2[][20];
 
 /* US 0x800D6EE4 */
 void Breed_DrawSpecialCount(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4) {
@@ -24,9 +22,9 @@ void Breed_DrawSpecialCount(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4) {
 
     Breed_DrawNumber(gBreedPhraseStats[gBreedPhrase].unk6, arg0, arg1, arg4);
     func_800D6FCC(&sp, 0, 0x1C, 0xE0, 0xE0, 0x380, 0x1E4);
-    sp.unkA = sp.unk8 = 0x10;
-    sp.unk4 = arg2;
-    sp.unk6 = arg3;
-    sp.unk14 = sp.unk15 = sp.unk16 = arg4;
-    GsSortFastSprite(&sp, gOt2[D_800972FC], 0);
+    sp.h = sp.w = 0x10;
+    sp.x = arg2;
+    sp.y = arg3;
+    sp.r = sp.g = sp.b = arg4;
+    GsSortFastSprite(&sp, &gOt2[D_800972FC], 0);
 }

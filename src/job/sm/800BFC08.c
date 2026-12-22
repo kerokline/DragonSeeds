@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
@@ -12,8 +13,6 @@ typedef struct {
     s32 unk14;
 } UnkD128;
 
-extern s32 gPadPaused;
-extern s32 gFrameCount;
 extern UnkD128 gDlgTextState;
 extern UnkD128 D_8010D230;
 

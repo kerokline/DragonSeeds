@@ -38,14 +38,6 @@ typedef struct {
     /* 0x0E */ u8 unkE;
 } UnkDAE0;
 
-extern s32 gPadPaused;
-extern s16 gFade[];
-extern s16 D_8008A756;
-extern u8 gOt3[][20];
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
-extern Unk24 gSprites[];
-extern s16 D_800972FC;
 extern s16 gBreedWordsFirst[][BP_WORD_1];
 extern s16 gBreedWordLink[];
 extern s16 gBreedWordsSecond[][BP_WORD_2];
@@ -89,7 +81,7 @@ void Breed_PhraseSelect(void) {
 #endif
 
     if (gBreedStep < 0) {
-        if (D_8008A756 != 0) {
+        if (gFade.unk6 != 0) {
             return;
         }
         gBreedStep &= 0x7FFFFFFF;
@@ -103,24 +95,24 @@ void Breed_PhraseSelect(void) {
         gChoiceCursor = 0;
         gChoiceFrames = 0;
     }
-    if (gFade[3] != 0 || gFade[0] != 0) {
+    if (gFade.unk6 != 0 || gFade.unk0 != 0) {
         return;
     }
     if (gDlgLineDone != 0 && gDlgTextDone != 0) {
         if (gShopFrameCount & 8) {
-            D_8010DB20.unk8 = 8;
-            D_8010DB20.unkA = 8;
-            D_8010DB20.unkE = 0xD8;
+            D_8010DB20.w = 8;
+            D_8010DB20.h = 8;
+            D_8010DB20.u = 0xD8;
             for (; i < 2; i++) {
-                D_8010DB20.unkF = i * 8 - 0x70;
-                D_8010DB20.unk6 = i * 40 - 0x38;
+                D_8010DB20.v = i * 8 - 0x70;
+                D_8010DB20.y = i * 40 - 0x38;
 #ifdef VERSION_JP
-                D_8010DB20.unk4 = gBreedPhraseCursor * 64 - 0x74;
+                D_8010DB20.x = gBreedPhraseCursor * 64 - 0x74;
 #else
-                D_8010DB20.unk4 = gBreedPhraseCursor * 60 - 0x70;
+                D_8010DB20.x = gBreedPhraseCursor * 60 - 0x70;
 #endif
                 if (!((D_80100BE8 >> 9) & 1)) {
-                    GsSortSprite(&D_8010DB20, gOt3[D_800972FC], 1);
+                    GsSortSprite(&D_8010DB20, &gOt3[D_800972FC], 1);
                 }
             }
         }
@@ -139,10 +131,10 @@ void Breed_PhraseSelect(void) {
             }
         }
         func_800D6FCC(&spr, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
-        spr.unkA = spr.unk8 = 0x10;
-        spr.unk4 = -0x68;
-        spr.unk6 = 0x20;
-        GsSortSprite(&spr, gOt3[D_800972FC], 1);
+        spr.h = spr.w = 0x10;
+        spr.x = -0x68;
+        spr.y = 0x20;
+        GsSortSprite(&spr, &gOt3[D_800972FC], 1);
     }
 #endif
     x = 0;
@@ -229,7 +221,7 @@ void Breed_PhraseSelect(void) {
             break;
         }
 #endif
-        GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 0);
+        GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
     }
     if (gDlgLineDone != 0 && gDlgTextDone != 0 && !((D_80100BE8 >> 9) & 1)) {
         if (BP_UNPAUSED) {
@@ -249,8 +241,8 @@ void Breed_PhraseSelect(void) {
         D_80100BE8 &= 0xF00;
     }
     Breed_DrawSpecies();
-    if (gDlgLineDone != 0 && gSprites[7].unk4 == 0 &&
-        gSprites[6].unk14 == 0x80 && gDlgTextDone != 0 &&
+    if (gDlgLineDone != 0 && gSprites[7].x == 0 &&
+        gSprites[6].r == 0x80 && gDlgTextDone != 0 &&
         ((D_80100BE8 >> 9) & 1)) {
         ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
     }

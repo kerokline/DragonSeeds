@@ -1,28 +1,10 @@
 #include "common.h"
+#include "exe.h"
 #include "gte.h"
-
-/* PsyQ libgte/libgs/libgpu layouts. */
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
 
 typedef struct {
     s16 vx, vy;
 } DVECTOR;
-
-typedef struct GsCOORDINATE2 {
-    u32 flg;
-    MATRIX coord;
-    MATRIX workm;
-    void *param;
-    struct GsCOORDINATE2 *super;
-    struct GsCOORDINATE2 *sub;
-} GsCOORDINATE2;
 
 typedef struct {
     u32 tag;
@@ -51,21 +33,6 @@ typedef struct {
 } Struct_800EEE50;
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-} Struct_8008C8A0;
-
-typedef struct {
-    s32 unk0;
-    void *unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_8005AC80;
-
-typedef struct {
     u8 pad[0x6C];
     s16 unk6C[2];
 } Struct_800ED6A0;
@@ -74,9 +41,6 @@ extern Struct_800ED6A0 gFxOn;
 extern s32 D_800C9328[];
 extern Struct_800EEE50 D_800EEE50[];
 extern MATRIX D_800C4770;
-extern Struct_8008C8A0 gModelHitPos[];
-extern Struct_8005AC80 gOt1[];
-extern s16 D_800972FC;
 extern s32 gFxPaused;
 
 s32 rsin(s32 arg0);
@@ -116,9 +80,9 @@ void Fx_DrawCriticalArcs(s32 arg0) {
     }
     obj = &D_800EEE50[arg0];
     obj->coord2->coord = D_800C4770;
-    obj->coord2->coord.t[0] = gModelHitPos[arg0].unk0;
-    obj->coord2->coord.t[1] = gModelHitPos[arg0].unk2;
-    obj->coord2->coord.t[2] = gModelHitPos[arg0].unk4;
+    obj->coord2->coord.t[0] = gModelHitPos[arg0].vx;
+    obj->coord2->coord.t[1] = gModelHitPos[arg0].vy;
+    obj->coord2->coord.t[2] = gModelHitPos[arg0].vz;
     obj->coord2->flg = 0;
     GsGetLw(obj->coord2, &m);
     GsGetLs(obj->coord2, &m);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     u8 pad0[0x24];
@@ -9,15 +10,9 @@ typedef struct {
     s16 unk2E;
 } S2758;
 
-typedef struct {
-    s32 unk0[5];
-} S20;
-
 extern S2758 gPrologueSprites;
-extern S20 gOt3[];
-extern s16 D_800972FC;
 void Prologue_InitSprite(void *, s32, u16, u8, u8, s16, s16);
-void GsSortFastSprite(void *, S20 *, s32);
+void GsSortFastSprite(void *, GsOT *, s32);
 
 /* US 0x800A7E44 (JOB/DM.X) */
 void Prologue_DrawPicture3(void) {

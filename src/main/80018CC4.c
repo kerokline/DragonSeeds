@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     u8 minute, second, sector, track;
@@ -16,18 +17,6 @@ s32 DsControl(s32 com, u8 *param, u8 *result);
 s32 DsPosToInt(CdlLOC *loc);
 void DsMix(u8 *vol);
 s32 DsPacket(s32 mode, CdlFILE *file, s32 a2, s32 a3, s32 a4);
-extern u8 D_8005AC40[];
-extern s32 D_800931F0;
-extern s32 D_80091DEC;
-extern s32 gXaDone;
-extern char *D_80051D64[];
-extern s32 D_800922E0;
-extern s32 D_80092060;
-extern s32 D_80091DF0;
-extern s32 D_80051D74[][16];
-extern u8 gSoundOptions[];
-extern u8 D_800937C4[4];
-extern s32 gSndActive;
 
 /* US 0x80018CC4 */
 s32 Snd_PlayXa(s32 arg) {
@@ -53,11 +42,11 @@ s32 Snd_PlayXa(s32 arg) {
         D_800922E0 = pos;
         D_80091DF0 = pos + D_80051D74[track][D_800931F0];
         D_80092060 = pos;
-        D_800937C4[1] = 0;
-        D_800937C4[3] = 0;
-        D_800937C4[0] = gSoundOptions[1] * 90 / 127;
-        D_800937C4[2] = gSoundOptions[1] * 90 / 127;
-        DsMix(D_800937C4);
+        D_800937C4.val1 = 0;
+        D_800937C4.val3 = 0;
+        D_800937C4.val0 = gSoundOptions.unk0[1] * 90 / 127;
+        D_800937C4.val2 = gSoundOptions.unk0[1] * 90 / 127;
+        DsMix(&D_800937C4.val0);
         DsPacket(0xC8, &file, 0x1B, 0, -1);
 #ifndef VERSION_JP
         gSndActive |= 1;

@@ -1,23 +1,8 @@
 #include "common.h"
-
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
+#include "exe.h"
 
 u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 void GsSortSprite(GsSPRITE *sp, u8 *ot, s32 pri);
-extern u8 gNowLoading;
-extern s16 D_800972FC;
-extern u8 gOt0[][20];
 
 /* The VRAM row of the texture page and the v of the sprite. */
 #ifdef VERSION_JP
@@ -53,6 +38,6 @@ void Load_DrawNowLoading(void) {
         sp.scalex = 0x1000;
         sp.scaley = 0x1000;
         sp.rotate = 0;
-        GsSortSprite(&sp, gOt0[D_800972FC], 0);
+        GsSortSprite(&sp, (u8 *)&gOt0[D_800972FC], 0);
     }
 }

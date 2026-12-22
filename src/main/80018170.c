@@ -1,29 +1,7 @@
 #include "common.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20[10];
-} Unk48;
-
-typedef struct {
-    s32 unk0;
-    u8 unk4[0x1C];
-    void *unk20;
-    s32 unk24;
-    s32 unk28;
-} Unk8008D800;
+#include "exe.h"
 
 void strcpy(void *arg0, s32 arg1);
-extern Unk48 gCardPort[2];
-extern Unk8008D800 gCardRequest;
-extern u8 gSave[];
 
 /* US 0x80018170 */
 void Card_Init(void) {
@@ -42,7 +20,7 @@ void Card_Init(void) {
     }
     gCardRequest.unk0 = 0;
     strcpy(gCardRequest.unk4, 0);
-    gCardRequest.unk20 = gSave;
+    gCardRequest.unk20 = gSave[0].magic;
     gCardRequest.unk24 = 0;
     gCardRequest.unk28 = 0;
 }

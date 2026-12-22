@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s32 col;
@@ -6,17 +7,6 @@ typedef struct {
     s32 len;
     s32 page;
 } Cursor;
-
-typedef struct {
-    u8 pad0[0x4];
-    s16 x;
-    s16 y;
-    u8 pad8[0x24 - 0x8];
-} Sprite;
-
-typedef struct {
-    s32 unk0[5];
-} S20;
 
 #ifdef VERSION_JP
 /* One table pointer for each JP kana page. */
@@ -29,21 +19,14 @@ extern s32 gPlayerNameSums[];
 extern u8 gPlayerNameString[];
 extern s16 gPlayerNameCodes[];
 extern s32 D_800AAF64[];
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
-extern s32 gFrameCount;
 extern u8 D_8009D7E8[];
-extern Sprite gSprites[];
-extern s16 D_800972FC;
-extern S20 gOt2[];
 extern s16 D_800AB39C[][4];
-extern Sprite D_80093228;
 
 void Snd_PlaySe(s32);
 void strncpy(void *, void *, s32);
 s32 rsin(s32);
-void GsSortSprite(Sprite *, S20 *, s32);
-void GsSortBoxFill(Sprite *, S20 *, s32);
+void GsSortSprite(GsSPRITE *, GsOT *, s32);
+void GsSortBoxFill(GsSPRITE *, GsOT *, s32);
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_DrawGlyphOt2(s16, s16, s16);
@@ -328,7 +311,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     Sprite_Set(4, 0, 0x300, 0x100, 0, x + 0x8C, y + 0xB0, 8, 8, 0xE8, 0x48, 0x380, 0x1E4);
     GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
     Box_Set(3, 0x60000000, x - 0xA2, y - 0x7A, 0x92, 0xB8, 0x96, 0x32, 0);
-    GsSortBoxFill(&D_80093228, &gOt2[D_800972FC], 0);
+    GsSortBoxFill((GsSPRITE *)&gBoxes[3], &gOt2[D_800972FC], 0);
     return ret;
 }
 #else
@@ -571,7 +554,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     Sprite_Set(4, 0, 0x300, 0x100, 0, x + 0x8C, y + 0x90, 8, 8, 0xE8, 0x48, 0x380, 0x1E4);
     GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
     Box_Set(3, 0x60000000, x - 0xA2, y - 0x7A, 0x92, 0x98, 0x96, 0x32, 0);
-    GsSortBoxFill(&D_80093228, &gOt2[D_800972FC], 0);
+    GsSortBoxFill((GsSPRITE *)&gBoxes[3], &gOt2[D_800972FC], 0);
     return ret;
 }
 #endif

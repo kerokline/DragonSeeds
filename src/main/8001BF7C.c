@@ -1,66 +1,11 @@
 #include "common.h"
-
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
-
-typedef struct {
-    u32 length;
-    void *org;
-    u32 offset;
-    u32 point;
-    void *tag;
-} GsOT;
-
-typedef struct {
-    s16 x, y;
-    u16 w, h;
-    u8 u, pad9;
-    u8 v, padB;
-} SpriteRect;
-
-typedef struct {
-    s32 unk0;
-    s32 flags;
-    s32 cursor;
-    s32 sel;
-} MenuState;
-
-typedef struct {
-    u8 data[16];
-} Obj16;
+#include "exe.h"
 
 void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
 void GsSortFastSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
 void Snd_PlaySe(s32 se);
 void Box_Set(s32 ot, s32 code, s32 x, s32 y, s32 w, s32 h, s32 r, s32 g, s32 b);
-void GsSortBoxFill(Obj16 *obj, GsOT *ot, s32 pri);
-extern MenuState gOptMenu;
-extern s32 D_80093870;
-extern s32 gOptMenuResult;
-extern s32 gOptMenuKind;
-extern void (*D_800938A0)(void);
-extern u32 D_800938A4;
-extern u32 D_800938A8;
-extern s32 D_800938B0;
-extern s32 D_800938B4;
-extern u32 gPadPressed;
-extern u32 gPadHeld;
-extern void (*D_80052388[])(void);
-extern Obj16 gBoxes[];
-extern const SpriteRect D_800116D0[];
-extern GsSPRITE gSprites[];
-extern s16 D_800972FC;
-extern GsOT gOt0[];
+void GsSortBoxFill(GsBOXF *obj, GsOT *ot, s32 pri);
 
 #ifdef VERSION_JP
 /* JP 0x8001ACAC: a different menu. It keeps no second texture index, and
@@ -75,11 +20,11 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
     if (mode & 0x80000000) {
         D_80093870 = mode & 0xFF;
         gOptMenuResult = 0;
-        gOptMenu.unk0 = 0;
+        gOptMenu.s.unk0 = 0;
         if (gOptMenuKind < 3) {
-            gOptMenu.unk0 = 1;
+            gOptMenu.s.unk0 = 1;
         }
-        gOptMenu.flags = 0x80000000;
+        gOptMenu.s.flags = 0x80000000;
         Snd_PlaySe(2);
     }
     D_800938A8 = gPadPressed;
@@ -115,7 +60,7 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
         gSprites[0].v = D_800116D0[i].v;
         GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
     }
-    D_800938A0 = D_80052388[gOptMenu.flags & 0xF];
+    D_800938A0 = D_80052388[gOptMenu.s.flags & 0xF];
     D_800938A0();
 }
 #else
@@ -130,16 +75,16 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
     if (mode & 0x80000000) {
         D_80093870 = mode & 0xFF;
         gOptMenuResult = 0;
-        gOptMenu.unk0 = 0;
-        gOptMenu.flags = 0x80000000;
+        gOptMenu.s.unk0 = 0;
+        gOptMenu.s.flags = 0x80000000;
         Snd_PlaySe(2);
         if (gOptMenuKind == 3) {
-            gOptMenu.sel = 0;
-            gOptMenu.flags = 0x80000001;
+            gOptMenu.s.sel = 0;
+            gOptMenu.s.flags = 0x80000001;
         }
         if (gOptMenuKind == 4) {
-            gOptMenu.sel = 0x10;
-            gOptMenu.flags = 0x80000001;
+            gOptMenu.s.sel = 0x10;
+            gOptMenu.s.flags = 0x80000001;
         }
     }
     D_800938A8 = gPadPressed;
@@ -173,7 +118,7 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
         gSprites[0].v = D_800116D0[i].v;
         GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
     }
-    D_800938A0 = D_80052388[gOptMenu.flags & 0xF];
+    D_800938A0 = D_80052388[gOptMenu.s.flags & 0xF];
     D_800938A0();
     if (D_800938A8 & 0x08000800) {
         Snd_PlaySe(4);

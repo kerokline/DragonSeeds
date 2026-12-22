@@ -20,7 +20,6 @@ typedef struct {
 
 extern UnkDAE0 D_8010DAE0;
 extern UnkDAE0 D_8010D328;
-extern u8 D_80084588;
 extern u8 D_8010D322;
 extern u8 D_8010D323;
 extern u8 gShopGearKind;
@@ -37,8 +36,6 @@ extern s16 gJunkWeaponNames[][ITEM_LEN];
 extern s16 gJunkReflectorNames[][ITEM_LEN];
 extern s16 gJunkWeaponStats[][6];
 extern s16 gJunkReflectorStats[][6];
-extern s16 D_800972FC;
-extern u8 gOt3[][20];
 
 /* US 0x800CA994 */
 void JunkShop_DrawGearOffer(void) {
@@ -51,7 +48,7 @@ void JunkShop_DrawGearOffer(void) {
     D_8010DAE0.unkD = 0x32;
     D_8010DAE0.unkC = 0;
     D_8010DAE0.unkE = 0x96;
-    off = ((D_80084588 >> 2) != 0) << 6;
+    off = ((gSave[0].unk238 >> 2) != 0) << 6;
     for (i = 0; i < 2; i++) {
         D_8010DAE0.unk8 = i * 32 + 0x68;
         t = (16 - D_8010D322) * (D_8010D322 - 16);
@@ -91,8 +88,8 @@ void JunkShop_DrawGearOffer(void) {
             }
         } else {
             D_8010D328.unk4 = D_8010DAE0.unk4;
-            GsSortSprite(&D_8010D328, gOt3[D_800972FC], 1);
+            GsSortSprite(&D_8010D328, &gOt3[D_800972FC], 1);
         }
-        GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 1);
+        GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 1);
     }
 }

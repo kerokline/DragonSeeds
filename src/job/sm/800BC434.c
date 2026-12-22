@@ -21,21 +21,6 @@
 #endif
 
 typedef struct {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ u8 unk2[2];
-    /* 0x04 */ s16 unk4[DT_NAME];
-    /* 0x18 */ u8 unk18[DT_REC_REST];
-} Rec; /* JP: the last field is at 0x10, and the size is 0x72. */
-
-typedef struct {
-    /* 0x000 */ u8 unk0[0x200];
-    /* 0x200 */ s16 unk200[DT_NAME];
-    /* 0x214 */ u8 unk214[DT_HEAD_REST];
-    /* 0x320 */ Rec unk320[1];
-} Unk84350; /* JP: 0x20C and 0x310 */
-
-typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -51,11 +36,7 @@ void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
 
-extern Unk84350 gSave;
 extern UnkD128 gDlgTextState;
-extern s32 gFrameCount;
-extern s32 gPadPaused;
-extern s32 gPadPressed;
 extern s32 gDlgTextDone;
 
 /* US 0x800BC434, JP 0x800BA0D4 */
@@ -84,7 +65,7 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     dragonRec = (arg4 >> 16) & 0xFF;
     if (playerAt != -1) {
         for (j = 0; j < DT_NAME; j++) {
-            if (gSave.unk200[DT_NAME - 1 - j] != 0) {
+            if (gSave[0].unk200[DT_NAME - 1 - j] != 0) {
                 break;
             }
             playerPad++;
@@ -92,7 +73,7 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     if (dragonAt != -1) {
         for (j = 0; j < DT_NAME; j++) {
-            if (gSave.unk320[dragonRec].unk4[DT_NAME - 1 - j] != 0) {
+            if (gSave[0].unk320[dragonRec].unk4[DT_NAME - 1 - j] != 0) {
                 break;
             }
             dragonPad++;
@@ -158,7 +139,7 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 for (j = 0; j < DT_NAME; j++) {
                     if (playerAt + j == i) {
                         Text_SetGlyphStyle(0, 0x80, 0x28, 0x28, 0, 0, 0x1000, 0x1000, 0);
-                        Text_DrawGlyph(gSave.unk200[j], x0 + x, arg2 + y, 3);
+                        Text_DrawGlyph(gSave[0].unk200[j], x0 + x, arg2 + y, 3);
                         break;
                     }
                 }
@@ -174,7 +155,7 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 for (j = 0; j < DT_NAME; j++) {
                     if (dragonCol + j == i) {
                         Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
-                        Text_DrawGlyph(gSave.unk320[dragonRec].unk4[j], x0 + x, arg2 + y, 3);
+                        Text_DrawGlyph(gSave[0].unk320[dragonRec].unk4[j], x0 + x, arg2 + y, 3);
                         break;
                     }
                 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s16 x;
@@ -6,14 +7,6 @@ typedef struct {
     s16 w;
     s16 h;
 } Rect;
-
-typedef struct {
-    u32 length;
-    u32 *org;
-    u32 offset;
-    u32 point;
-    u32 *tag;
-} OrderingTable;
 
 typedef struct {
     u8 pad0[0x18];
@@ -38,16 +31,11 @@ void GsGetLs(Struct_Mat *arg0, Struct_Vec *arg1);
 void SetDrawArea(Struct_DrArea *arg0, Rect *arg1);
 void AddPrim(u32 *arg0, Struct_DrArea *arg1);
 
-extern s32 D_8008D610[];
 extern s32 D_800FBA10[];
-extern s32 D_8008D62C;
 extern Rect D_800EF0F0;
 extern u16 D_8009D778[][2];
-extern s16 D_800972FC;
 extern Struct_DrArea D_800EF0D0[];
 extern Struct_DrArea D_800FB9E8[];
-extern OrderingTable gOt0[];
-extern u16 D_8008A848;
 
 /* US 0x800C0264. JP (JP disc) sets the rect fields in field order: x, y,
    w, h. The effect is the same. */
@@ -74,7 +62,7 @@ void Battle_ClipFloorToHorizon(void) {
     if (a > 120) {
         a = 120;
     }
-    D_8008D62C = a;
+    D_8008D610[7] = a;
     D_800EF0F0.x = 0;
 #ifdef VERSION_JP
     D_800EF0F0.y = D_8009D778[D_800972FC][0] + a + 120;
@@ -85,7 +73,7 @@ void Battle_ClipFloorToHorizon(void) {
     D_800EF0F0.y = D_8009D778[D_800972FC][0] + a + 120;
 #endif
     SetDrawArea(&D_800EF0D0[D_800972FC], &D_800EF0F0);
-    AddPrim(gOt0[D_800972FC].org + D_8008A848 + 1, &D_800EF0D0[D_800972FC]);
+    AddPrim((u32 *)gOt0[D_800972FC].org + D_8008A848 + 1, &D_800EF0D0[D_800972FC]);
     D_800EF0F0.x = 0;
 #ifdef VERSION_JP
     D_800EF0F0.y = D_8009D778[D_800972FC][0];
@@ -96,5 +84,5 @@ void Battle_ClipFloorToHorizon(void) {
     D_800EF0F0.y = D_8009D778[D_800972FC][0];
 #endif
     SetDrawArea(&D_800FB9E8[D_800972FC], &D_800EF0F0);
-    AddPrim(gOt0[D_800972FC].org + D_8008A848 - 1, &D_800FB9E8[D_800972FC]);
+    AddPrim((u32 *)gOt0[D_800972FC].org + D_8008A848 - 1, &D_800FB9E8[D_800972FC]);
 }

@@ -1,52 +1,18 @@
 #include "common.h"
+#include "exe.h"
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Fade;
-
-typedef struct {
-    s32 unk0;
-    u8 pad4[8];
-    u8 unkC;
-    u8 unkD;
-    u8 unkE;
-} FadePrim;
-
-typedef struct {
-    u8 data[20];
-} Unk20;
-
-void GsSortBoxFill(FadePrim *p, Unk20 *t, s32 arg2);
-extern Fade gFade;
-extern s32 D_8008A75C;
-extern s16 D_8008A756;
-extern s32 D_8008A760;
-extern FadePrim D_800884F0;
-extern s32 D_800884E4;
-extern u8 gNowLoading;
-extern s32 gPadPaused;
-extern u16 D_8008A95C;
-extern Unk20 gOt0[];
-extern Unk20 gOt1[];
-extern Unk20 gOt2[];
-extern Unk20 gOt3[];
+void GsSortBoxFill(GsBOXF *p, GsOT *t, s32 arg2);
 
 /* US 0x80014790: step the screen fade. The case 1 test of unk6 jumps past
  * the D_8008A756 test after the switch: retail does this jump, and GCC
  * does not find it from an if/else. */
 void Fade_Update(void) {
-    FadePrim *p = &D_800884F0;
-    Fade *f = &gFade;
+    GsBOXF *p = &D_800884F0;
+    FadeState *f = &gFade;
 
     if (f->unk2 != 0) {
         D_800884E4 = (u8)D_800884E4;
-        D_800884F0.unk0 = f->unk8;
+        D_800884F0.attribute = f->unk8;
         f->unk6 = 1;
         f->unk2 = 0;
         f->unk10 = 1;
@@ -98,9 +64,9 @@ void Fade_Update(void) {
             return;
         }
     }
-    p->unkC = D_800884E4;
-    p->unkD = D_800884E4;
-    p->unkE = D_800884E4;
+    p->r = D_800884E4;
+    p->g = D_800884E4;
+    p->b = D_800884E4;
     switch (D_8008A75C) {
     case 0:
         GsSortBoxFill(p, &gOt0[D_8008A95C], 0);

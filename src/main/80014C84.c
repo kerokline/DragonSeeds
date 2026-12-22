@@ -1,20 +1,7 @@
 #include "common.h"
-
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
+#include "exe.h"
 
 u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
-extern GsSPRITE D_8008A800;
 
 /* US 0x80014C84 */
 void Pad_SetPauseSprite(s32 tp, s32 tx, s32 ty, s32 attribute, s32 x, s32 y,

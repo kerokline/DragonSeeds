@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 #ifdef VERSION_JP
 /* A dragon record: 0x72 bytes on JP (names of 6 glyphs). The JP save block
@@ -15,32 +16,6 @@
 #define SAVE_RECS 25
 #endif
 
-typedef struct {
-    u8 pad0[0x6F - REC_CUT];
-    u8 unk6F;
-    u8 pad70[5];
-    u8 unk75;
-    u8 pad76[6];
-    s16 unk7C;
-    s16 unk7E;
-    u8 pad80[2];
-} Rec;
-
-/* The save block of a player. The number of records is not known.
-   SAVE_RECS is the most that fits. */
-typedef struct {
-    u8 pad0[REC_FIRST];
-    Rec unk320[SAVE_RECS];
-    u8 padFD2[SAVE_SIZE - REC_FIRST - SAVE_RECS * sizeof(Rec)];
-} Save;
-
-typedef struct {
-    s16 unk0[3];
-    u8 unk6;
-    u8 unk7;
-    s16 unk8[2];
-} Setup;
-
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void File_Load(void *arg0, void *arg1);
 void Lzss_Decode(void *arg0, void *arg1, s32 arg2);
@@ -48,8 +23,6 @@ void Snd_LoadSeBank(s32 arg0, s32 arg1);
 void Snd_Unload(s32 arg0);
 void Tex_Load(void *arg0, s32 arg1, s32 arg2);
 
-extern Setup gBattleSetup;
-extern Save gSave[];
 extern u8 D_8009E2B0[];
 extern u8 D_8009E2BC[];
 extern u8 D_8009E2CC[];
@@ -158,7 +131,7 @@ void Battle_Load(void) {
         p = BUF;
         n = *p; /* the count, not used; JP needs the read */
         p++;
-        p += gSave[i].unk320[gBattleSetup.unk8[i]].unk6F >> 1;
+        p += gSave[i].unk320[gBattleSetup.unk8[i]].unk6F[0].unk0 >> 1;
         q = BUF + (*p >> 2);
         p = q;
         q++;
@@ -170,7 +143,7 @@ void Battle_Load(void) {
     File_Load(D_8009E2D8, BUF);
     for (i = 0; i < 2; i++) {
         p = BUF + 1;
-        p += gSave[i].unk320[gBattleSetup.unk8[i]].unk75 >> 1;
+        p += gSave[i].unk320[gBattleSetup.unk8[i]].unk6F[1].unk0 >> 1;
         block = BUF + (*p >> 2);
         n = *block;
         q = block + 1;

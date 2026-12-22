@@ -1,17 +1,5 @@
 #include "common.h"
-
-extern s32 D_8008AA80;
-extern u32 D_8008AA84;
-extern u8 *D_8008AA88;
-extern u8 *D_8008AA8C;
-extern u8 *D_8008AA90;
-extern void (*D_8008AA94)(void);
-extern u8 D_8008AA98;
-extern u8 D_8008AA99;
-extern s16 D_8008AA9A;
-extern u8 D_8008AA9C[];
-extern u8 D_8008BAAD;
-extern u16 D_8008BAAE;
+#include "exe.h"
 
 /* US 0x80016B78: decode the LZSS stream that 0x80016AE0 started, one
  * chunk at a time. It stops after each chunk when *D_8008AA90 is set, and

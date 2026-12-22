@@ -1,31 +1,6 @@
 #include "common.h"
+#include "exe.h"
 #include "gte.h"
-
-/* PsyQ libgte/libgs/libgpu layouts. */
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-
-typedef struct GsCOORDINATE2 {
-    u32 flg;
-    MATRIX coord;
-    MATRIX workm;
-    void *param;
-    struct GsCOORDINATE2 *super;
-    struct GsCOORDINATE2 *sub;
-} GsCOORDINATE2;
-
-typedef struct {
-    u32 attribute;
-    GsCOORDINATE2 *coord2;
-    u32 *tmd;
-    u32 id;
-} GsDOBJ2;
 
 typedef struct {
     u32 tag;
@@ -85,19 +60,6 @@ typedef struct {
     u16 unkA;
 } Struct_800C49E8;
 
-typedef struct {
-    s16 unk0[4];
-    s16 x, y, z;
-} Struct_8008D6A0;
-
-typedef struct {
-    s32 unk0;
-    void *unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_8005AC80;
-
 /* Store SXY0, SXY1, SXY2 to the xy fields of a POLY_GT3 or POLY_GT4. */
 #define gte_stsxy3_gt3(r0)                                                    \
     __asm__ volatile("swc2 $12, 8(%0)\n\t"                                    \
@@ -115,9 +77,6 @@ void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
 s32 Fx_CycleColor(s32 arg0);
 
-extern Struct_8005AC80 gOt1[];
-extern Struct_8008D6A0 gModelGroundPos;
-extern s16 D_800972FC;
 extern MATRIX D_800C4770;
 extern Struct_800C49E8 D_800C49E8;
 extern s16 D_800C78FC[];
@@ -172,11 +131,11 @@ void Fx_DrawVirtualRing(void) {
     }
     gt4.tag = 0x0C000000;
     D_800EEF90.coord2->coord = D_800C4770;
-    D_800EEF90.coord2->coord.t[0] = gModelGroundPos.x;
-    D_800EEF90.coord2->coord.t[1] = gModelGroundPos.y;
+    D_800EEF90.coord2->coord.t[0] = gModelGroundPos[1].vx;
+    D_800EEF90.coord2->coord.t[1] = gModelGroundPos[1].vy;
     *(u32 *)&gt4.u0 = 0x3F9CE140;
     *(u32 *)&gt4.u1 = 0x27EF40;
-    D_800EEF90.coord2->coord.t[2] = gModelGroundPos.z;
+    D_800EEF90.coord2->coord.t[2] = gModelGroundPos[1].vz;
     *(s16 *)&gt4.u2 = 0xE100;
     D_800EEF90.coord2->flg = 0;
     *(s16 *)&gt4.u3 = 0xEF00;

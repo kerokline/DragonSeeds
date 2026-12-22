@@ -1,36 +1,9 @@
 #include "common.h"
+#include "exe.h"
 
-typedef struct {
-    u8 pad0[0x14];
-    u8 unk14;
-    u8 unk15;
-    u8 unk16;
-    u8 pad17[0x24 - 0x17];
-} Sprite;
-
-typedef struct {
-    s32 unk0[5];
-} S20;
-
-extern s16 D_8008A952;
-extern s32 gDmModeState;
 extern s32 gDmVars[];
 extern s32 gDmSteps[];
 extern s32 gDmStep;
-extern u8 gNowLoading;
-extern s32 gTitleItem[];
-extern s32 D_80092140;
-extern u8 gSave[];
-extern s32 gAttractSkip[];
-extern u8 gAttractToggle;
-extern s32 gPadCheckMode;
-extern s32 gPadPressed;
-extern s16 D_8008A756;
-extern s32 gFrameCount;
-extern Sprite gSprites[];
-extern s16 D_800972FC;
-extern S20 gOt2[];
-extern S20 gOt3[];
 
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Mem_Clear(void *, s32);
@@ -42,7 +15,7 @@ void Card_ResetProbe(void);
 s32 Card_Probe(s32);
 void Snd_ApplyBgmVolume(void);
 void Snd_ResumeBgm(s32);
-void GsSortSprite(Sprite *, S20 *, s32);
+void GsSortSprite(GsSPRITE *, GsOT *, s32);
 
 /* JP (JP disc) draws the title in two parts, places some parts at other
    points, waits 960 frames, not 900, and has a gSave element of 0xD80
@@ -67,7 +40,7 @@ void Title_Run(void) {
     s32 t;
     s32 c;
 
-    if (D_8008A952 != 0) {
+    if (gDmModeState.s.unk2 != 0) {
         for (r = 9; r >= 0; r--) {
             gDmVars[r] = 0;
         }
@@ -85,18 +58,18 @@ void Title_Run(void) {
         gTitleItem[0] = 0;
         gTitleItem[1] = 1;
         gTitleItem[2] = 1;
-        Mem_Clear(gSave, FIGHTER_SIZE);
-        Mem_Clear(gSave + FIGHTER_SIZE, FIGHTER_SIZE);
+        Mem_Clear(gSave[0].magic, FIGHTER_SIZE);
+        Mem_Clear(gSave[0].magic + FIGHTER_SIZE, FIGHTER_SIZE);
         Fade_Start(0x10000, 0x20, 0x60000000, 3);
         Snd_FadeBgm(1, 0, 0x10E, 0x1E);
         Snd_StopXa();
-        gAttractSkip[0] = 0;
-        gAttractSkip[1] = 0;
+        gAttractSkip.attractSkip = 0;
+        gAttractSkip.returnToTitleMenu = 0;
 #ifndef VERSION_JP
         /* JP does not clear gPadCheckMode. */
         gPadCheckMode = 0;
 #endif
-        D_8008A952 = 0;
+        gDmModeState.s.unk2 = 0;
     }
     switch (gDmStep) {
     case 0:
@@ -117,11 +90,11 @@ void Title_Run(void) {
         gDmSteps[1]++;
     case 3:
         r = Card_Probe(0);
-        if (D_8008A756 == 0 && r != 0) {
+        if (gFade.unk6 == 0 && r != 0) {
             if (r == 4) {
-                D_80092140 = 0;
+                gTitleItem[2] = 0;
             } else {
-                D_80092140 = 1;
+                gTitleItem[2] = 1;
             }
             gDmStep = 100;
         }
@@ -130,21 +103,21 @@ void Title_Run(void) {
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
         gDmSteps[1]++;
     case 7:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             gAttractToggle = (gAttractToggle + 1) & 1;
             if (gAttractToggle == 0) {
                 gNowLoading = 1;
-                gDmModeState = 0x10002;
+                gDmModeState.w = 0x10002;
                 Snd_ApplyBgmVolume();
                 Snd_ResumeBgm(0);
             } else {
                 gNowLoading = 1;
-                gDmModeState = 0x10003;
+                gDmModeState.w = 0x10003;
             }
         }
         break;
     default:
-        gDmModeState = 0x10007;
+        gDmModeState.w = 0x10007;
         break;
     }
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x74, TITLE_Y0, 0x58, 0x18, 0, 0x80, 0x3A0, TITLE_V0);
@@ -154,9 +127,9 @@ void Title_Run(void) {
     } else {
         c = t + 0x20;
     }
-    gSprites[6].unk14 = c;
-    gSprites[6].unk15 = c;
-    gSprites[6].unk16 = c;
+    gSprites[6].r = c;
+    gSprites[6].g = c;
+    gSprites[6].b = c;
     GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     Sprite_Set(6, 0, 0x340, 0xC0, 0, 0x50, TITLE_Y1, 0xA0, 0x18, 0, 0xC0, 0x3B0, 0x1EF);
     GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
@@ -169,9 +142,9 @@ void Title_Run(void) {
     } else {
         c = t + 0x20;
     }
-    gSprites[8].unk14 = c;
-    gSprites[8].unk15 = c;
-    gSprites[8].unk16 = c;
+    gSprites[8].r = c;
+    gSprites[8].g = c;
+    gSprites[8].b = c;
     GsSortSprite(&gSprites[8], &gOt3[D_800972FC], 1);
     GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
 }

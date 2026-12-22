@@ -5,6 +5,7 @@
    functions of the exe are declared in the C files that use them. */
 
 #include "common.h"
+#include "disc_types.h"
 #include "layout.h"
 
 typedef struct {
@@ -35,7 +36,7 @@ LAYOUT_OFFSET(DlgWork, unk1C, 0x1C);
 #define STORY_TEXT_LEN 293
 #endif
 
-extern u16 gStoryText[STORY_TEXT_LEN];
+extern Glyph gStoryText[STORY_TEXT_LEN];
 extern Rect16 D_8009E6AC[11];
 extern u8 D_8009E704[4];
 extern DlgWork gDlgWork;

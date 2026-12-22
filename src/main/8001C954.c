@@ -1,51 +1,9 @@
 #include "common.h"
-
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
-
-typedef struct {
-    u32 length;
-    void *org;
-    u32 offset;
-    u32 point;
-    void *tag;
-} GsOT;
-
-typedef struct {
-    s16 x, y;
-    u16 w, h;
-    u8 u, pad9;
-    u8 v, padB;
-} SpriteRect;
-
-typedef struct {
-    s32 v[8];
-} MenuState;
+#include "exe.h"
 
 void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
 void GsSortFastSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
 void Snd_PlaySe(s32 se);
-extern MenuState gOptMenu;
-extern s32 D_800938B0;
-extern const SpriteRect D_8001188C[];
-extern const SpriteRect D_8001191C[][6];
-extern GsSPRITE gSprites[];
-extern s16 D_800972FC;
-extern GsOT gOt0[];
-extern u32 D_800938A8;
-extern s32 gOptMenuResult;
-extern s32 gOptMenuKind;
-extern u8 gOptions[];
 
 /* JP 0x8001B5B8 draws eight sprites in the first loop, not twelve, has
  * four menu lines, not five, and reads other buttons. */
@@ -72,11 +30,11 @@ void OptMenu_BattleConfig(void) {
     if (gOptMenu.v[1] < 0) {
         gOptMenu.v[1] &= 0x7FFFFFFF;
         gOptMenu.v[2] = 0;
-        gOptMenu.v[3] = gOptions[0] & 1;
-        gOptMenu.v[4] = (gOptions[0] >> 4) & 1;
-        gOptMenu.v[5] = gOptions[1];
-        gOptMenu.v[6] = gOptions[2];
-        gOptMenu.v[7] = gOptions[3];
+        gOptMenu.v[3] = gOptions.unk0[0] & 1;
+        gOptMenu.v[4] = (gOptions.unk0[0] >> 4) & 1;
+        gOptMenu.v[5] = gOptions.unk0[1];
+        gOptMenu.v[6] = gOptions.unk0[2];
+        gOptMenu.v[7] = gOptions.unk0[3];
     }
     for (i = 0; i < C954_FIRST; i++) {
         Tex_SetSprite(D_800938B0, &gSprites[i], 0, 0);
@@ -201,11 +159,11 @@ void OptMenu_BattleConfig(void) {
     }
     {
     u8 t = gOptMenu.v[3] | (gOptMenu.v[4] << 4);
-    gOptions[0] = t;
+    gOptions.unk0[0] = t;
     }
-    gOptions[1] = gOptMenu.v[5];
-    gOptions[2] = gOptMenu.v[6];
-    gOptions[3] = gOptMenu.v[7];
+    gOptions.unk0[1] = gOptMenu.v[5];
+    gOptions.unk0[2] = gOptMenu.v[6];
+    gOptions.unk0[3] = gOptMenu.v[7];
 #ifdef VERSION_JP
     if (D_800938A8 & 0x08000800) {
         Snd_PlaySe(4);

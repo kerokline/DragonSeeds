@@ -1,13 +1,5 @@
 #include "common.h"
-
-/* A PsyQ GsCOORDINATE2 (libgs.h layout), only coord.t used here. */
-typedef struct {
-    u32 flg;
-    s16 m[3][3];
-    s16 pad;
-    s32 t[3];
-    u8 rest[0x50 - 0x24];
-} GsCOORDINATE2;
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -27,20 +19,6 @@ typedef struct {
     s16 unk2;
 } Struct_800EDBE0;
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-} Struct_8008C8A0;
-
-typedef struct {
-    u8 pad0[0xC];
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-} Struct_8008A790;
-
 s32 rcos(s32 a);
 s32 rand(void);
 
@@ -51,9 +29,6 @@ extern Struct_800EDBB8 gFighterAnim[];
 extern s32 D_800C9178[];
 extern s32 D_800C9188[];
 extern s32 gCamMode;
-extern GsCOORDINATE2 gModelCoords[];
-extern Struct_8008C8A0 gModelHitPos[];
-extern Struct_8008A790 gCamView;
 
 /* US 0x800C0EF4. One local, m, holds the state and then the random index.
    With a new local for the index, its register is v0, not v1. */
@@ -79,19 +54,19 @@ void Cam_StepOrbit(void) {
         gCamOrbit.unk2 = (gCamOrbit.unk2 + D_800C9188[gCamMode & 1]) & 0xFFF;
         gCamOrbit.unk0 = 0xC0;
         s = gCamMode & 1;
-        gCamView.unkC = gModelCoords[gCamMode - 8].t[0];
-        gCamView.unk10 = -gModelHitPos[s].unk2;
+        gCamView.vrx = gModelCoords[gCamMode - 8].coord.t[0];
+        gCamView.vry = -gModelHitPos[s].vy;
         if (s != 0) {
-            gCamView.unk14 = gModelCoords[1].t[2] - gModelCoords[5].t[2];
+            gCamView.vrz = gModelCoords[1].coord.t[2] - gModelCoords[5].coord.t[2];
         } else {
-            gCamView.unk14 = gModelCoords[0].t[2] + gModelCoords[4].t[2];
+            gCamView.vrz = gModelCoords[0].coord.t[2] + gModelCoords[4].coord.t[2];
         }
         break;
     case 5:
-        gCamView.unkC = gModelCoords[gCamMode & 1].t[0];
-        gCamView.unk10 = -gFighterAnim[gCamMode & 1].unk10;
+        gCamView.vrx = gModelCoords[gCamMode & 1].coord.t[0];
+        gCamView.vry = -gFighterAnim[gCamMode & 1].unk10;
         gCamOrbitMotion = 6;
-        gCamView.unk14 = gModelCoords[gCamMode & 1].t[2];
+        gCamView.vrz = gModelCoords[gCamMode & 1].coord.t[2];
         /* fallthrough */
     case 6:
         gCamOrbit.unk2 = (gCamOrbit.unk2 + D_800C9188[gCamMode & 1]) & 0xFFF;

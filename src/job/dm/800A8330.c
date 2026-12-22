@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -24,7 +25,6 @@ extern S2920 gMovieDispEnv;
 extern S2880 gMovie;
 extern u32 gMovieLastFrame;
 extern s32 gMovieDone;
-extern s32 gMoviePlaying;
 extern char D_8009DD0C[];
 void bzero(s32, s32);
 void SsSetSerialVol(s32, s32, s32);

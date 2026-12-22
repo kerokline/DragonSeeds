@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 void Snd_ResumeXa(void);
 void Snd_StopAllVoices(void);
@@ -6,12 +7,6 @@ void Snd_StopBgm(s32 arg0);
 void Snd_ResumeBgm(s32 arg0);
 void Snd_StopXa(void);
 void printf(u8 *arg0);
-extern u8 D_800100A0[];
-extern u8 D_800100B0[];
-extern s32 D_8005AC48;
-extern s32 gPadPaused;
-extern s32 gSndActive;
-extern s32 D_8008A84C;
 
 /* US 0x80014D7C */
 void Snd_UpdatePause(void) {

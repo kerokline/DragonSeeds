@@ -1,19 +1,5 @@
 #include "common.h"
-
-/* A PsyQ GsSPRITE (libgs.h layout). */
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    u8 pad;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
+#include "exe.h"
 
 typedef struct {
     s16 unk0;
@@ -48,28 +34,13 @@ typedef struct {
     s32 unk3C;
 } Struct_800EE5B8;
 
-typedef struct {
-    u8 unk0[0x14];
-} Struct_8005AC58;
-
-typedef struct {
-    s16 x, y, w, h;
-} RECT;
-
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlayXa(s32 arg0);
 void Snd_StopXa(void);
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
-void GsSortFastSprite(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
+void GsSortFastSprite(GsSPRITE *arg0, GsOT *arg1, s32 arg2);
 void MoveImage(RECT *arg0, s32 arg1, s32 arg2);
 void Fighter_SetAnim(s32 arg0, s32 arg1);
-
-extern Struct_8005AC58 gOt0[];
-extern s16 gBattleSetup[];
-extern s16 D_80084344;
-extern s16 D_8008A756;
-extern s32 gPadPressed;
-extern s32 gPadHeld;
 
 /* The buttons that skip the screen. */
 #ifdef VERSION_JP
@@ -89,22 +60,7 @@ extern s32 gPadHeld;
 #define BD314_ROW 5
 #define BD314_X9 -8
 #endif
-typedef struct {
-    s32 unk0[6];
-    s32 unk18[2];
-    s32 unk20[2];
-    s32 unk28;
-    s32 unk2C;
-    s32 unk30;
-    s32 unk34;
-    s32 unk38;
-} Struct_8008A998;
 
-extern Struct_8008A998 gBattleCtx;
-extern s32 D_8008D610[];
-extern s32 D_8008D664;
-extern GsSPRITE gSprites[];
-extern s16 D_800972FC;
 extern const Struct_8009E404 D_8009E404[];
 extern s32 D_800C8E5C;
 extern s32 D_800C8E60;
@@ -164,7 +120,7 @@ void Battle_EndOnePlayer(void) {
                 gSprites[8].attribute = hi;
 #endif
                 gSprites[9].attribute = hi;
-                gBattleCtx.unk18[1] = 1;
+                gBattleCtx[7] = 1;
                 D_800EF894 = D_800C8E60;
                 if (gCommands[0][gBattleRound] != 5) {
                     for (n = 3; n >= 0; n--) {
@@ -218,7 +174,7 @@ void Battle_EndOnePlayer(void) {
             gSprites[9].v += D_8009E404[n].unkA;
             Snd_StopXa();
             Snd_PlayXa(mode);
-            gBattleCtx.unk18[0] = 1;
+            gBattleCtx[6] = 1;
             if (gCommands[1][gBattleRound] != 5) {
                 for (n = 3; n >= 0; n--) {
                     gFxAction[n].unk0 = 0;
@@ -226,11 +182,11 @@ void Battle_EndOnePlayer(void) {
             }
         }
         gCamOrbitMotion = 0;
-        gBattleCtx.unk28 = gFighterStatus[6];
-        gBattleCtx.unk2C = gFighterStatus[3];
-        gBattleCtx.unk30 = gFighterStatus[4];
+        gBattleCtx[10] = gFighterStatus[6];
+        gBattleCtx[11] = gFighterStatus[3];
+        gBattleCtx[12] = gFighterStatus[4];
     }
-    if (gBattleSetup[1] == 1) {
+    if (gBattleSetup.unk2 == 1) {
 #ifndef VERSION_JP
         GsSortFastSprite(&gSprites[8], &gOt0[D_800972FC], 1);
 #endif
@@ -251,10 +207,10 @@ void Battle_EndOnePlayer(void) {
                 gFxAction[n].unk0 = 0;
                 gFxAction[n].unk2 = 0;
             }
-            D_8008D664 = 0x80000000;
+            D_8008D610[21] = 0x80000000;
             gFighterAnim[6] = gFighterAnim[7] - 1;
         }
-    } else if (gBattleSetup[1] == 1) {
+    } else if (gBattleSetup.unk2 == 1) {
         if (i >= 10) {
             if (BD314_SKIP_PAD || i >= D_8008D610[24]) {
                 D_800EE5B8[0].unk34 = -1;
@@ -262,9 +218,9 @@ void Battle_EndOnePlayer(void) {
                 Fade_Start(0x10001, 0x20, 0x60000000, 0);
                 gBattleFlags |= 0x80000;
             }
-            if (((gBattleFlags & 0x80000) && D_8008A756 == 0) || D_8008D610[20] >= D_8008D610[24] + 10) {
+            if (((gBattleFlags & 0x80000) && gFade.unk6 == 0) || D_8008D610[20] >= D_8008D610[24] + 10) {
                 gBattleFlags &= ~0x80000;
-                D_80084344 = -1;
+                gBattleSetup.unk4 = -1;
                 goto end;
             }
         }
@@ -281,7 +237,7 @@ void Battle_EndOnePlayer(void) {
             rect.w = 0x140;
             rect.h = 0xF0;
             MoveImage(&rect, 0x1C0, 0);
-            gBattleSetup[2] = -1;
+            gBattleSetup.unk4 = -1;
         end:
             Snd_StopXa();
             gVibration[0].unk0 = -1;

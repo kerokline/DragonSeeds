@@ -19,15 +19,6 @@ s16 Shop_SlidePos(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 typedef struct {
 #ifdef VERSION_JP
-    /* 0x000 */ u8 unk0[0xAA6];
-#else
-    /* 0x000 */ u8 unk0[0xBC6];
-#endif
-    /* 0xBC6 */ s16 unkBC6[10];
-} Unk84350;
-
-typedef struct {
-#ifdef VERSION_JP
     /* 0x00 */ u8 unk0[0x2];
 #else
     /* 0x00 */ u8 unk0[0x32];
@@ -35,18 +26,6 @@ typedef struct {
     /* 0x32 */ s16 unk32;
 } Unk32;
 
-extern Unk84350 gSave;
-extern s8 D_80084F13;
-extern s16 gFade[];
-extern s16 D_8008A756;
-extern u8 gOt2[][20];
-extern u8 gOt3[][20];
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
-extern Unk24 gSprites[];
-extern u8 D_8009225C;
-extern s16 D_80092270;
-extern s16 D_800972FC;
 extern u8 gDlgEmptyLine[];
 /* The initial values of two local tables. The function copies them to the
  * stack. They stay in asm rodata: retail has a pad word between them and the
@@ -126,7 +105,7 @@ void Breed_NameDragon(void) {
     s16 j;
     u8 r;
 
-    if (gBreedStep < 0 && D_8008A756 == 0) {
+    if (gBreedStep < 0 && gFade.unk6 == 0) {
         gBreedStep &= 0x7FFFFFFF;
         gDlgText = D_80104050;
         gDlgLineDone = 0;
@@ -134,16 +113,16 @@ void Breed_NameDragon(void) {
         NameEntry_Reset();
         D_8010D398 = 0;
         gBreedNameCategory = 0;
-        D_80084F13 = off.v[gBreedSpecies & 7] + (gBreedSpecies & 7);
+        gSave[0].unk320[17].unk1 = off.v[gBreedSpecies & 7] + (gBreedSpecies & 7);
         func_800D6FCC(&D_8010D3A8, 0, 0x19, 0, 0xC8, 0x3A0, 0x1E2);
-        D_8010D3A8.unk8 = 0x70;
-        D_8010D3A8.unkA = 0x20;
-        D_8010D3A8.unk4 = -0x14C;
-        D_8010D3A8.unk6 = 8;
+        D_8010D3A8.w = 0x70;
+        D_8010D3A8.h = 0x20;
+        D_8010D3A8.x = -0x14C;
+        D_8010D3A8.y = 8;
         gChoiceFrames = 0;
         gShopSlideStep = 0;
     }
-    if (gDlgLineDone != 0 && gSprites[7].unk4 == 0 && gSprites[6].unk14 == 0x80) {
+    if (gDlgLineDone != 0 && gSprites[7].x == 0 && gSprites[6].r == 0x80) {
         if (gDlgTextState[6] != 0) {
             if (D_8010D3CC == 3) {
                 ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
@@ -167,10 +146,10 @@ void Breed_NameDragon(void) {
         gShopSlideStep++;
     }
     if (D_8010D3CC == 1) {
-        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+        gSprites[7].x = gSprites[8].x = gSprites[9].x =
             Shop_SlidePos(1, 1, gShopSlideStep, 0);
     } else if (D_8010D3CC == 2) {
-        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+        gSprites[7].x = gSprites[8].x = gSprites[9].x =
             Shop_SlidePos(0, 1, gShopSlideStep, 0);
     }
     Breed_DrawStats();
@@ -178,21 +157,21 @@ void Breed_NameDragon(void) {
 #ifdef VERSION_JP
         for (i = 0; i < 5; i++) {
             func_800D6FCC(&spr, 0, 0x1C, 0xE0, 0x80, 0x380, 0x1E4);
-            spr.unkA = 0x10;
-            spr.unk8 = 0x10;
-            spr.unk4 = i * 14 - 0x6C;
+            spr.h = 0x10;
+            spr.w = 0x10;
+            spr.x = i * 14 - 0x6C;
 #else
         for (i = 0; i < 10; i++) {
             func_800D6FCC(&spr, 0, 0x1C, 0xE0, 0x80, 0x380, 0x1E4);
-            spr.unk8 = 7;
-            spr.unkA = 0x10;
-            spr.unk4 = i * 8 - 0x7B;
+            spr.w = 7;
+            spr.h = 0x10;
+            spr.x = i * 8 - 0x7B;
 #endif
-            spr.unk6 = 0x12;
-            GsSortSprite(&spr, gOt2[D_800972FC], 0);
+            spr.y = 0x12;
+            GsSortSprite(&spr, &gOt2[D_800972FC], 0);
         }
     }
-    if (D_80092270 == 0x100) {
+    if (gSprites[7].x == 0x100) {
         if (D_8010D398 == 0) {
             if (D_80100BDC == 0x240) {
                 D_8010DAA0 = 0;
@@ -200,22 +179,22 @@ void Breed_NameDragon(void) {
         } else if (D_8010D3AC == -0x88 && D_80100BDC == 0x140) {
             D_8010DAA0 = 0;
         }
-        if (D_8009225C == 0x80 && D_8010DAA0 < 16) {
+        if (gSprites[6].r == 0x80 && D_8010DAA0 < 16) {
             D_8010DAA0++;
         }
-        if (D_8010D3A8.unk4 < -0x88) {
-            D_8010D3A8.unk4 = Shop_SlidePos(0, 0, D_8010DAA0, -0x88);
+        if (D_8010D3A8.x < -0x88) {
+            D_8010D3A8.x = Shop_SlidePos(0, 0, D_8010DAA0, -0x88);
         }
         D_80100BDC = Shop_SlidePos(D_8010D398, 1, D_8010DAA0, 0x140);
     }
-    GsSortSprite(&D_8010D3A8, gOt3[D_800972FC], 0);
+    GsSortSprite(&D_8010D3A8, &gOt3[D_800972FC], 0);
     if (D_80100BDC == 0x140) {
-        r = NameEntry_Update(1, 0xA0, 0x18, D_8010D3A8.unk4 + 0xAE, 0x88);
+        r = NameEntry_Update(1, 0xA0, 0x18, D_8010D3A8.x + 0xAE, 0x88);
         D_8010D398 = r;
         if (r != 0) {
             D_80106378.unk32 = 0;
             for (i = 0; i < CODE_LEN; i++) {
-                gSave.unkBC6[i] = gNameEntryText[i];
+                gSave[0].unk320[17].unk4[i] = gNameEntryText[i];
                 if (gNameEntryText[i] != 0) {
                     D_80106410.unk32 = gNameEntryText[i];
                 }
@@ -225,7 +204,7 @@ void Breed_NameDragon(void) {
             }
         }
     } else {
-        NameEntry_Update(0, D_80100BDC - 0xA0, 0x18, D_8010D3A8.unk4 + 0xAE, 0x88);
+        NameEntry_Update(0, D_80100BDC - 0xA0, 0x18, D_8010D3A8.x + 0xAE, 0x88);
         if (D_8010D398 != 0 && D_8010D3CC == 1) {
             gBreedNameCategory = 0;
             for (j = 0; j < 8; j++) {
@@ -284,16 +263,16 @@ void Breed_NameDragon(void) {
             }
             gDlgLineDone = 0;
             D_8010D3CC = 2;
-            if (D_80100BDC == 0x240 && D_80092270 == 0xC4) {
+            if (D_80100BDC == 0x240 && gSprites[7].x == 0xC4) {
                 gShopSlideStep = 0;
             }
         }
     }
     Breed_DrawTanks(0);
-    if (gFade[3] != 0) {
+    if (gFade.unk6 != 0) {
         return;
     }
-    if (gFade[0] != 0) {
+    if (gFade.unk0 != 0) {
         gLabRoom = 0x80000004;
         gNurseryStep = 0x80000004;
         return;
@@ -318,7 +297,7 @@ void Breed_NameDragon(void) {
                     gDlgLineDone = 0;
                     D_8010D3CC = 4;
                     for (i = 0; i < 6; i++) {
-                        gSave.unkBC6[i] = gNameEntryText[i];
+                        gSave[0].unk320[17].unk4[i] = gNameEntryText[i];
                         n += gNameEntryText[i];
                     }
                     gBreedNameSum = n % 6;
@@ -372,7 +351,7 @@ void Breed_NameDragon(void) {
                 gDlgLineDone = 0;
                 D_8010D3CC = 4;
                 for (i = 0; i < 6; i++) {
-                    gSave.unkBC6[i] = gNameEntryText[i];
+                    gSave[0].unk320[17].unk4[i] = gNameEntryText[i];
                     n += gNameEntryText[i];
                 }
                 gBreedNameSum = n % 6;

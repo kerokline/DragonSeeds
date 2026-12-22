@@ -1,8 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    u8 val0, val1, val2, val3;
-} CdlATV;
+#include "exe.h"
 
 typedef struct {
     u8 minute, second, sector, track;
@@ -14,15 +11,6 @@ s32 DsCommand(s32 com, u8 *param, void (*cb)(void), s32 arg3);
 s32 DsPacket(s32 arg0, CdlLOC *loc, s32 arg2, s32 arg3, s32 arg4);
 s32 DsMix(CdlATV *vol);
 CdlLOC *DsIntToPos(s32 i, CdlLOC *p);
-extern u32 gSndActive;
-extern u8 gSoundOptions[];
-extern u32 gFrameCount;
-extern s32 D_80091DEC;
-extern s32 D_80091DF0;
-extern s32 D_80092060;
-extern s32 D_800922E0;
-extern s32 gXaDone;
-extern CdlATV D_800937C4;
 
 /* US 0x80018E8C */
 s32 Snd_UpdateXa(void) {
@@ -38,9 +26,9 @@ s32 Snd_UpdateXa(void) {
                 DsMix(&D_800937C4);
                 D_80092060 = D_800922E0;
                 DsIntToPos(D_800922E0, &loc);
-                D_800937C4.val0 = gSoundOptions[1] * 90 / 127;
+                D_800937C4.val0 = gSoundOptions.unk0[1] * 90 / 127;
                 D_800937C4.val1 = 0;
-                D_800937C4.val2 = gSoundOptions[1] * 90 / 127;
+                D_800937C4.val2 = gSoundOptions.unk0[1] * 90 / 127;
                 D_800937C4.val3 = 0;
                 DsMix(&D_800937C4);
                 DsPacket(200, &loc, 0x1B, 0, -1);

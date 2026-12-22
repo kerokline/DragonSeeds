@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /* Functions in the US exe that are not named yet. */
 void Snd_PlaySe(s32 arg0);
@@ -15,9 +16,7 @@ extern s32 gJunkShopStep;
 extern void *gDlgText;
 extern u8 D_800FFD8C[];
 extern u8 gDlgLineDone;
-extern s16 D_80092270;
 extern UnkD128 gDlgTextState;
-extern s32 gPadPressed;
 extern s32 gDlgTextDone;
 extern u8 gShopMenuOpen;
 
@@ -28,7 +27,7 @@ void JunkShop_Intro(void) {
         gDlgText = D_800FFD8C;
         gDlgLineDone = 0;
     }
-    if (gDlgLineDone != 0 && D_80092270 == 0 &&
+    if (gDlgLineDone != 0 && gSprites[7].x == 0 &&
         (gDlgTextState.unk1C != 0 || gDlgTextState.unk18 != 0)) {
         Dlg_DrawNextIcon();
     }

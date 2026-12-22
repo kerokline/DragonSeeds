@@ -1,41 +1,12 @@
 #include "common.h"
+#include "exe.h"
 #include "gte.h"
-
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-
-typedef struct {
-    s32 vx, vy, vz, pad;
-} VECTOR;
-
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-
-typedef struct GsCOORDINATE2 {
-    u32 flg;
-    MATRIX coord;
-    MATRIX workm;
-    void *param;
-    struct GsCOORDINATE2 *super;
-    struct GsCOORDINATE2 *sub;
-} GsCOORDINATE2;
 
 typedef struct {
     u32 unk0;
     GsCOORDINATE2 *coord2;
     u8 pad[0x138];
 } Struct_800EEE50;
-
-typedef struct {
-    s32 unk0;
-    u32 *unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_8005AC80;
 
 /* A PsyQ POLY_FT4 (libgpu.h layout). */
 typedef struct {
@@ -54,10 +25,6 @@ typedef struct {
     u8 u3, v3;
     u16 pad2;
 } FT4;
-
-typedef struct {
-    s16 x, y, z, pad;
-} Vec4S;
 
 /* 0x20 bytes: a mesh for Fx_DrawMeshFlat. */
 typedef struct {
@@ -128,8 +95,6 @@ void Fx_DrawMeshFlat(s16 n, SVECTOR *v, s16 ntri, void *tri, void *tp, s16 nquad
 void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, void *tri, void *tp, s16 nquad, void *quad,
                    void *qp, u8 r, u8 g, u8 b, s32 h, s32 h2);
 
-extern s16 D_800972FC;
-extern Struct_8005AC80 gOt1[];
 extern s16 D_800C7110[];
 extern s16 D_800ED67C[];
 extern s16 D_800ED660[];
@@ -139,11 +104,7 @@ extern s16 D_800EC6F4[];
 extern s16 D_800ECA40[];
 extern s16 gFxOn[][2];
 extern s16 gFxDone[][2];
-extern Vec4S D_800EDB08[];
-extern Vec4S gModelShotPos[];
-extern Vec4S gModelReflectorPos[];
-extern Vec4S gModelHitPos[];
-extern s32 D_8008D618;
+extern SVECTOR D_800EDB08[];
 extern u16 D_800C483C[];
 extern u16 D_800C4A6C[];
 extern u16 D_800C4A78[];
@@ -249,7 +210,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
     u16 st;
     s32 az;
     Struct_800EEE50 *obj;
-    Vec4S *pos;
+    SVECTOR *pos;
     Mesh *e;
     FT4 *p;
     Rec14 *tab;
@@ -265,30 +226,30 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         D_800EDB00[i] = 0;
         D_800EC6F4[i] = 0;
         D_800ECA40[i] = (gFxOn[k][i] == 1) ? 13 : 10;
-        D_800EDB08[i].x = gModelShotPos[i].x;
-        D_800EDB08[i].y = gModelShotPos[i].y;
-        D_800EDB08[i].z = gModelShotPos[i].z;
+        D_800EDB08[i].vx = gModelShotPos[i].vx;
+        D_800EDB08[i].vy = gModelShotPos[i].vy;
+        D_800EDB08[i].vz = gModelShotPos[i].vz;
     } else if (D_800ED67C[i] == 26) {
-        D_800EDB08[i].x = -gModelReflectorPos[o].x;
-        D_800EDB08[i].y = gModelReflectorPos[o].y;
-        D_800EDB08[i].z = gModelReflectorPos[o].z;
+        D_800EDB08[i].vx = -gModelReflectorPos[o].vx;
+        D_800EDB08[i].vy = gModelReflectorPos[o].vy;
+        D_800EDB08[i].vz = gModelReflectorPos[o].vz;
     }
-    tval = D_800C483C[D_8008D618];
+    tval = D_800C483C[D_8008D610[2]];
     if (gFxOn[k][i] == 1) {
-        vec[0] = -gModelHitPos[o].x - D_800EDB08[i].x;
+        vec[0] = -gModelHitPos[o].vx - D_800EDB08[i].vx;
         obj = &D_800EEE50[i];
-        vec[1] = gModelHitPos[o].y - D_800EDB08[i].y;
-        dz = (s16)tval - gModelHitPos[o].z - D_800EDB08[i].z;
+        vec[1] = gModelHitPos[o].vy - D_800EDB08[i].vy;
+        dz = (s16)tval - gModelHitPos[o].vz - D_800EDB08[i].vz;
     } else if (D_800EDB00[i] == 0) {
-        vec[0] = gModelReflectorPos[o].x - D_800EDB08[i].x;
+        vec[0] = gModelReflectorPos[o].vx - D_800EDB08[i].vx;
         obj = &D_800EEE50[i];
-        vec[1] = gModelReflectorPos[o].y - D_800EDB08[i].y;
-        dz = (s16)tval - gModelReflectorPos[o].z - D_800EDB08[i].z;
+        vec[1] = gModelReflectorPos[o].vy - D_800EDB08[i].vy;
+        dz = (s16)tval - gModelReflectorPos[o].vz - D_800EDB08[i].vz;
     } else {
-        vec[0] = -gModelHitPos[i].x - D_800EDB08[i].x;
+        vec[0] = -gModelHitPos[i].vx - D_800EDB08[i].vx;
         obj = &D_800EEE50[o];
-        vec[1] = gModelHitPos[i].y - D_800EDB08[i].y;
-        dz = (s16)tval - D_800EDB08[i].z - gModelHitPos[i].z;
+        vec[1] = gModelHitPos[i].vy - D_800EDB08[i].vy;
+        dz = (s16)tval - D_800EDB08[i].vz - gModelHitPos[i].vz;
     }
     if (dz < 0) {
         vec[2] = -dz;
@@ -371,9 +332,9 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         az = sx << 7;
         D_800ED028.vz = az;
         RotMatrixYXZ(&D_800ED028, &m118);
-        m118.t[0] = D_800EDB08[i].x + tr0.vx;
-        m118.t[1] = D_800EDB08[i].y + tr0.vy;
-        m118.t[2] = D_800EDB08[i].z + tr0.vz;
+        m118.t[0] = D_800EDB08[i].vx + tr0.vx;
+        m118.t[1] = D_800EDB08[i].vy + tr0.vy;
+        m118.t[2] = D_800EDB08[i].vz + tr0.vz;
         scale.vx = scale.vy = D_800C711C[n];
         scale.vz = D_800C711C[n] * sc170 / 4096;
         ScaleMatrix(&m118, &scale);
@@ -407,7 +368,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
             p->r0 = p->g0 = p->b0 = c1;
             z = z >> 6;
             if ((u32)z < 0x400) {
-                addPrim(&gOt1[D_800972FC].unk4[z], p);
+                addPrim(&gOt1[D_800972FC].org[z], p);
                 
             }
         }
@@ -419,9 +380,9 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         D_800ED028.vx = -fp;
         D_800ED028.vz = rz;
         RotMatrixYXZ(&D_800ED028, &m118);
-        m118.t[0] = D_800EDB08[i].x;
-        m118.t[1] = D_800EDB08[i].y;
-        m118.t[2] = D_800EDB08[i].z;
+        m118.t[0] = D_800EDB08[i].vx;
+        m118.t[1] = D_800EDB08[i].vy;
+        m118.t[2] = D_800EDB08[i].vz;
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
         GsGetLw(obj->coord2, &lw);
@@ -448,9 +409,9 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         }
         sv.vx = sv.vy = 0;
         RotTrans(&sv, &tr0, &flag);
-        m118.t[0] = D_800EDB08[i].x + tr0.vx;
-        m118.t[1] = D_800EDB08[i].y + tr0.vy;
-        m118.t[2] = D_800EDB08[i].z + tr0.vz;
+        m118.t[0] = D_800EDB08[i].vx + tr0.vx;
+        m118.t[1] = D_800EDB08[i].vy + tr0.vy;
+        m118.t[2] = D_800EDB08[i].vz + tr0.vz;
         scale.vx = scale.vy = scale.vz = 0x2000;
         ScaleMatrix(&m118, &scale);
         obj->coord2->coord = m118;
@@ -466,9 +427,9 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         scale.vx = scale.vy = 0x1000;
         scale.vz = (s16)len - D_800C7624[n - 3] * sc170 / 4096;
         ScaleMatrix(&m118, &scale);
-        m118.t[0] = D_800EDB08[i].x;
-        m118.t[1] = D_800EDB08[i].y;
-        m118.t[2] = D_800EDB08[i].z;
+        m118.t[0] = D_800EDB08[i].vx;
+        m118.t[1] = D_800EDB08[i].vy;
+        m118.t[2] = D_800EDB08[i].vz;
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
         GsGetLw(obj->coord2, &lw);
@@ -493,9 +454,9 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         }
         m118 = mF8;
         pos = &D_800EDB08[i];
-        m118.t[0] = pos->x + trA.vx;
-        m118.t[1] = pos->y + trA.vy;
-        m118.t[2] = pos->z + trA.vz;
+        m118.t[0] = pos->vx + trA.vx;
+        m118.t[1] = pos->vy + trA.vy;
+        m118.t[2] = pos->vz + trA.vz;
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
         GsGetLw(obj->coord2, &lw);
@@ -504,18 +465,18 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         if (n == 3) {
             col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
             Fx_DrawRing16(D_800CA390, D_800CA350[idx], col);
-            m118.t[0] = pos->x + trB.vx;
-            m118.t[1] = pos->y + trB.vy;
-            m118.t[2] = pos->z + trB.vz;
+            m118.t[0] = pos->vx + trB.vx;
+            m118.t[1] = pos->vy + trB.vy;
+            m118.t[2] = pos->vz + trB.vz;
             obj->coord2->coord = m118;
             obj->coord2->flg = 0;
             GsGetLw(obj->coord2, &lw);
             GsGetLs(obj->coord2, &lw);
             GsSetLsMatrix(&lw);
             Fx_DrawRing8(D_800CA490, D_800CA360[idx], col);
-            m118.t[0] = pos->x + trC.vx;
-            m118.t[1] = pos->y + trC.vy;
-            m118.t[2] = pos->z + trC.vz;
+            m118.t[0] = pos->vx + trC.vx;
+            m118.t[1] = pos->vy + trC.vy;
+            m118.t[2] = pos->vz + trC.vz;
             obj->coord2->coord = m118;
             obj->coord2->flg = 0;
             GsGetLw(obj->coord2, &lw);
@@ -540,9 +501,9 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
             tab = D_800C73A4;
         }
         m118 = mD8;
-        m118.t[0] = D_800EDB08[i].x;
-        m118.t[1] = D_800EDB08[i].y;
-        m118.t[2] = D_800EDB08[i].z;
+        m118.t[0] = D_800EDB08[i].vx;
+        m118.t[1] = D_800EDB08[i].vy;
+        m118.t[2] = D_800EDB08[i].vz;
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
         GsGetLw(obj->coord2, &lw);
@@ -585,7 +546,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
                 *(u32 *)&p->r0 = 0x2E000000 | (c4 << 16) | (c4 << 8) | c4;
                 z = (sz0 * 3 + sz1) / 256;
                 if ((u32)z < 0x400) {
-                    addPrim(&gOt1[D_800972FC].unk4[z], p);
+                    addPrim(&gOt1[D_800972FC].org[z], p);
                     
                 }
             }
@@ -604,9 +565,9 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
             u -= 26;
         }
         m118 = mD8;
-        m118.t[0] = D_800EDB08[i].x;
-        m118.t[1] = D_800EDB08[i].y;
-        m118.t[2] = D_800EDB08[i].z;
+        m118.t[0] = D_800EDB08[i].vx;
+        m118.t[1] = D_800EDB08[i].vy;
+        m118.t[2] = D_800EDB08[i].vz;
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
         GsGetLw(obj->coord2, &lw);
@@ -700,7 +661,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
                     }
                 }
                 if ((u32)z < 0x400) {
-                    addPrim(&gOt1[D_800972FC].unk4[z], p);
+                    addPrim(&gOt1[D_800972FC].org[z], p);
                     
                 }
             }
@@ -724,9 +685,9 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
                 scale.vz = 0x1000;
                 scale.vx = scale.vy = d3 + 0x1000;
                 ScaleMatrix(&m118, &scale);
-                m118.t[0] = D_800EDB08[i].x + tr0.vx;
-                m118.t[1] = D_800EDB08[i].y + tr0.vy;
-                m118.t[2] = D_800EDB08[i].z + tr0.vz;
+                m118.t[0] = D_800EDB08[i].vx + tr0.vx;
+                m118.t[1] = D_800EDB08[i].vy + tr0.vy;
+                m118.t[2] = D_800EDB08[i].vz + tr0.vz;
                 obj->coord2->coord = m118;
                 obj->coord2->flg = 0;
                 GsGetLw(obj->coord2, &lw);

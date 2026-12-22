@@ -1,34 +1,8 @@
 #include "common.h"
-
-typedef struct {
-    u32 p : 24;
-    u8 num : 8;
-} GsOT_TAG;
-
-typedef struct {
-    u32 length;
-    GsOT_TAG *org;
-    u32 offset;
-    u32 point;
-    GsOT_TAG *tag;
-} GsOT;
+#include "exe.h"
 
 void GsSetWorkBase(void *base);
 void GsClearOt(s32 offset, u16 point, GsOT *ot);
-extern GsOT gOt0[2];
-extern GsOT gOt1[2];
-extern GsOT gOt2[2];
-extern GsOT gOt3[2];
-extern GsOT_TAG D_80088698[2][1 << 4];
-extern GsOT_TAG D_80088718[2][1 << 10];
-extern GsOT_TAG D_80086448[2][1 << 2];
-extern GsOT_TAG D_80086468[2][1 << 2];
-extern u16 D_8005ACAC;
-extern u16 D_8005ACAE;
-extern u16 D_8008A848;
-extern u16 D_8008A84A;
-extern u8 D_8005B2F8[];
-extern u8 D_8006FB18[];
 
 /* US 0x80013844 */
 void Gfx_InitOts(void) {

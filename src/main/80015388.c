@@ -1,13 +1,5 @@
 #include "common.h"
-
-extern u32 gPadHeld;
-extern u32 gPad2Held;
-extern u32 gPadPressed;
-extern u32 gPad2Pressed;
-extern u32 gPadRepeat;
-extern u32 gPad2Repeat;
-extern s32 D_8008AA08;
-extern s32 D_8008AA0C;
+#include "exe.h"
 
 void Pad_Update(u8 *pad0, u8 *pad1) {
     u32 old2;

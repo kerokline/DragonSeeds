@@ -1,12 +1,6 @@
 #include "common.h"
+#include "exe.h"
 #include "gte.h"
-
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} SVECTOR;
 
 typedef struct {
     s16 vx;
@@ -35,16 +29,12 @@ typedef struct {
     s32 uv3;
 } Prim_800B0918;
 
+/* REFACTOR(view): the number of the active buffer, read as a member of a
+   struct. The compiler then reads it again in each pass of the loop. */
 typedef struct {
-    s32 unk0;
-    P_TAG *unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_8005AC80;
-
-extern Struct_8005AC80 gOt1[];
-extern s16 D_800972FC[];
+    s16 unk0;
+} BufferNo;
+#define BUFFER_NO (((BufferNo *)&D_800972FC)->unk0)
 
 /* US 0x800B0918 */
 void Fx_DrawRing16(SVECTOR *arg0, Prim_800B0918 *arg1, s32 arg2) {
@@ -54,7 +44,7 @@ void Fx_DrawRing16(SVECTOR *arg0, Prim_800B0918 *arg1, s32 arg2) {
     s32 z;
     s32 n;
     Prim_800B0918 *p;
-    Struct_8005AC80 *ot;
+    GsOT *ot;
 
     for (i = 0; i < 29; i += 3) {
         gte_ldv3c(&arg0[i]);
@@ -92,9 +82,9 @@ void Fx_DrawRing16(SVECTOR *arg0, Prim_800B0918 *arg1, s32 arg2) {
         p->code = arg2;
         n = z >> 8;
         if ((u32)n < 0x400) {
-            ot = &gOt1[D_800972FC[0]];
-            p->tag.addr = ot->unk4[n].addr;
-            ot->unk4[n].addr = (u32)p;
+            ot = &gOt1[BUFFER_NO];
+            p->tag.addr = ot->org[n].p;
+            ot->org[n].p = (u32)p;
         }
     }
 }

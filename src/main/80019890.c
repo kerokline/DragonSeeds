@@ -1,9 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    s16 x, y;
-    s16 w, h;
-} RECT;
+#include "exe.h"
 
 void StoreImage(RECT *rect, u32 *p);
 s32 DrawSync(s32 mode);
@@ -12,12 +8,6 @@ s32 sprintf(u8 *buf, u8 *fmt, ...);
 s32 open(u8 *name, s32 mode);
 s32 write(s32 fd, void *buf, s32 n);
 s32 close(s32 fd);
-extern u8 D_80010B78[];
-extern u8 D_80010B90[];
-extern u8 D_80010BA4[];
-extern u8 D_80051ED4[];
-extern s32 D_80051EE8;
-extern s16 D_800972FC;
 
 /* US 0x80019890 */
 void Debug_SaveScreenshot(void) {

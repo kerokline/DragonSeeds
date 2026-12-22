@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s16 x, y, w, h;
@@ -17,12 +18,7 @@ void DrawSync(s32);
 
 extern char D_8009D894[];
 extern char D_8009D898[];
-extern s16 D_8008A77A;
-extern s32 D_80086438;
-extern s32 D_8008643C;
 extern Rect8 D_800E4A8C[];
-extern s32 gBattleCtx[];
-extern s32 D_8008A778;
 extern s32 gSceneStep;
 
 /* US 0x8009FEB8 */
@@ -33,7 +29,7 @@ void Town_Load(void) {
     s32 src;
 
     printf(D_8009D894);
-    if (D_8008A77A != 0) {
+    if (D_8008A778.s.unk2 != 0) {
         FntLoad(0x380, 0x100);
         SetDumpFnt(FntOpen(0x10 - D_80086438, 0x10 - D_8008643C, 0x100, 0xC8, 0, 0x200));
         i = 0;
@@ -55,8 +51,8 @@ void Town_Load(void) {
             Tim_LoadAt(0x80120000, D_800E4A8C[i].x, D_800E4A8C[i].y, D_800E4A8C[i].w, D_800E4A8C[i].h);
             DrawSync(0);
         }
-        D_8008A77A = 0;
+        D_8008A778.s.unk2 = 0;
     }
-    D_8008A778 = gBattleCtx[0];
+    D_8008A778.w = gBattleCtx[0];
     gSceneStep = gBattleCtx[1];
 }

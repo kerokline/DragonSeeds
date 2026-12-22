@@ -22,35 +22,6 @@ s32 rsin(s32 arg0);
 /* Functions in this overlay. */
 void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-/* A champion entry (docs/town.md). The field names are the US offsets.
- * JP has a 6-glyph name and no 12-byte block after it. */
-typedef struct {
-#ifdef VERSION_JP
-    /* 0x00 */ s16 unk0[6];
-#else
-    /* 0x00 */ s16 unk0[10];
-    /* 0x14 */ u8 unk14[0xC];
-#endif
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ s16 unk22;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ u8 unk30[4];
-    /* 0x34 */ u8 unk34;
-    /* 0x35 */ u8 unk35[3];
-} Rec38;
-
-typedef struct {
-#ifdef VERSION_JP
-    /* 0x000 */ u8 unk0[0xB24];
-#else
-    /* 0x000 */ u8 unk0[0xC54];
-#endif
-    /* 0xC54 */ Rec38 unkC54[16];
-    /* 0xFD4 */ u8 unkFD4[15];
-} Unk84350;
-
 /* The title rows: glyphs in a row and the step between glyphs. */
 #ifdef VERSION_JP
 #define RR_TITLE_LEN 9
@@ -62,28 +33,10 @@ typedef struct {
 #define RR_PAGE_X 0x60
 #endif
 
-typedef struct {
-    /* 0x00 */ u8 unk0[6];
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ u8 unk8[4];
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 unkD;
-    /* 0x0E */ u8 unkE;
-    /* 0x0F */ u8 unkF;
-} Unk10;
-
-extern s16 D_8008A77A;
 extern char D_8009D978[];
 extern s32 D_8010D230[];
 extern s32 gSceneState[];
 extern s32 gSceneStep;
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
-extern s32 gFrameCount;
-extern Unk84350 gSave;
-extern Unk24 gSprites[];
-extern Unk24 D_80092290[];
-extern Unk10 gBoxes[];
 extern s16 D_800E4DC8[][RR_TITLE_LEN];
 #ifdef VERSION_JP
 extern s16 gSpeciesNames[][8];
@@ -96,10 +49,6 @@ extern s16 D_800E4780[][6];
 #endif
 extern u8 gDigitRects[][4];
 extern s16 gMonthNames[][9];
-extern s16 D_800972FC;
-extern u8 gOt0[][20];
-extern u8 gOt3[][20];
-extern s32 D_8008A778;
 
 /* US 0x800A6804 */
 void Records_Run(void) {
@@ -122,7 +71,7 @@ void Records_Run(void) {
     u8 *p;
 #endif
 
-    if (D_8008A77A != 0) {
+    if (D_8008A778.s.unk2 != 0) {
         File_Load(D_8009D978, 0x80160000);
         /* REFACTOR(count): 0xF0 in a local. fold() cannot then join it with
            the loop index, and loop.c reduces i * 5 + 0xF0 as one giv. */
@@ -146,14 +95,14 @@ void Records_Run(void) {
         Sprite_Set(9, 1, 0x300, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F1);
         D_8010D230[8] = 0;
         for (n = 0; n < 16; n++) {
-            if (gSave.unkC54[n].unk34 != 0) {
+            if (gSave[0].unkC54[n].unk34 != 0) {
                 D_8010D230[8]++;
             }
         }
         D_8010D230[0] = 0;
         D_8010D230[1] = 0;
         gSceneStep = 0;
-        D_8008A77A = 0;
+        D_8008A778.s.unk2 = 0;
     }
     switch ((u32)gSceneState[1]) {
     case 0:
@@ -230,9 +179,9 @@ void Records_Run(void) {
     n = gFrameCount & 8;
     if (D_8010D230[8] > 0 && n == 0) {
         Sprite_Set(3, 0, 0x300, 0x100, 0, x + 0x138, 0x74, 8, 8, 0xD8, 0x80, 0x380, 0x1E4);
-        GsSortSprite(&gSprites[3], gOt0[D_800972FC], 4);
+        GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
         Sprite_Set(3, 0, 0x300, 0x100, 0, x + 0x118, 0x74, 8, 8, 0xD8, 0x88, 0x380, 0x1E4);
-        GsSortSprite(&gSprites[3], gOt0[D_800972FC], 4);
+        GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
     }
     if (x >= -0x127) {
         for (n = 0; n < RR_TITLE_LEN; n++) {
@@ -248,7 +197,7 @@ void Records_Run(void) {
 #else
         Sprite_Set(1, 0, 0x3B0, 0x188, 0, n, j, 0x20, 0x20, 0xC0, 0, 0x380, 0x1EC);
 #endif
-        GsSortSprite(&gSprites[1], gOt0[D_800972FC], 4);
+        GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 4);
         /* REFACTOR(count): as in the setup loop. */
         k = 0xF0;
         for (j = 0; j < 3; j++) {
@@ -259,21 +208,21 @@ void Records_Run(void) {
                    count keeps the y + j * 0x38 sum in the inner loop. The
                    outer giv is then &gSave + j * 5, and v (set in other
                    places too, so not a giv) adds the 0xD64 in each pass. */
-                if (*(u8 *)((v = (s32)((p = (u8 *)&gSave) + j * 5) + 0xD64) + n) != 0) {
+                if (*(u8 *)((v = (s32)((p = (u8 *)&gSave[0]) + j * 5) + 0xD64) + n) != 0) {
 #else
-                if (gSave.unkFD4[n + j * 5] != 0) {
+                if (gSave[0].unkFD4[0][n + j * 5] != 0) {
 #endif
                     i = j & 1;
                     Sprite_Set(3, 1, j * 32 + 0x1C0, 0x100, 0x1000000, x + n * 0x38, y + j * 0x38, 0x30, 0x30,
                                   i << 6, n * 0x30, 0x1C0, n + (j * 5 + k));
-                    GsSortSprite(&gSprites[3], gOt3[D_800972FC], 1);
+                    GsSortSprite(&gSprites[3], &gOt3[D_800972FC], 1);
                 }
             }
         }
     }
     if (x < 0x19) {
         Sprite_Set(3, 1, 0x240, 0x100, 0x1000000, x + 0x140, y + 0x20, 0x70, 0x70, 0, 0, 0x1C0, 0xFF);
-        GsSortSprite(&gSprites[3], gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[3], &gOt3[D_800972FC], 1);
         for (n = 0; n < RR_TITLE_LEN; n++) {
             Text_DrawGlyph(D_800E4DC8[4][n], x + n * RR_TITLE_W + 0x140, y + 0x18, 3);
         }
@@ -284,7 +233,7 @@ void Records_Run(void) {
         }
         for (j = D_8010D230[1]; j < D_8010D230[1] + m; j++) {
             for (n = 0; n < 6; n++) {
-                Text_DrawGlyph(gSave.unkC54[j].unk0[n], n * 16 + x + 0x1D0, y + 8 + j * 16 - D_8010D230[1] * 16, 3);
+                Text_DrawGlyph(gSave[0].unkC54[j].unk0[n], n * 16 + x + 0x1D0, y + 8 + j * 16 - D_8010D230[1] * 16, 3);
             }
         }
         Box_Set(1, 0x50000000, x + 0x130, y - 0x78, 0x60, 0x10, 0x96, 0x32, 0);
@@ -295,30 +244,30 @@ void Records_Run(void) {
         } else {
             i = j + 0x20;
         }
-        gBoxes[n].unk6 = y + (u = D_8010D230[0] * 16 - 0x70);
-        gBoxes[n].unkC = i;
-        gBoxes[n].unkD = i;
-        gBoxes[n].unkE = i;
-        GsSortBoxFill(&gBoxes[1], gOt0[D_800972FC], 4);
+        gBoxes[n].y = y + (u = D_8010D230[0] * 16 - 0x70);
+        gBoxes[n].r = i;
+        gBoxes[n].g = i;
+        gBoxes[n].b = i;
+        GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
         idx = D_8010D230[0] + D_8010D230[1];
         for (n = 0; n < 3; n++) {
             Text_DrawGlyph(D_800E0318_jp[n], n * 32 + x + 0x1A8, y + 0x98, 3);
         }
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        n = gSave.unkC54[idx].unk24;
+        n = gSave[0].unkC54[idx].unk24[0];
         Num_SplitDigits(&n, buf);
         for (n = 0; n < 4; n++) {
-            gSprites[0].unk6 = y + 0x20;
-            gSprites[0].unk4 = n * 8 + x + 0xE8;
-            gSprites[0].unkE = gDigitRects[buf[n + 4]][0];
-            gSprites[0].unkF = gDigitRects[buf[n + 4]][2];
-            GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
+            gSprites[0].y = y + 0x20;
+            gSprites[0].x = n * 8 + x + 0xE8;
+            gSprites[0].u = gDigitRects[buf[n + 4]][0];
+            gSprites[0].v = gDigitRects[buf[n + 4]][2];
+            GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
         }
-        n = gSave.unkC54[idx].unk28;
+        n = gSave[0].unkC54[idx].unk24[1];
         Text_DrawNumber(n, x + 0x1B8, y + 0x98, 2);
-        n = gSave.unkC54[idx].unk2C;
+        n = gSave[0].unkC54[idx].unk24[2];
         Text_DrawNumber(n, x + 0x1D8, y + 0x98, 2);
-        j = gSave.unkC54[idx].unk22;
+        j = gSave[0].unkC54[idx].unk22;
         if (j >= 10) {
             j -= 10;
         }
@@ -327,9 +276,9 @@ void Records_Run(void) {
             Text_DrawGlyph(gSpeciesNames[j][n], n * 16 + x + 0x188, y + 0xA8, 3);
         }
         for (n = 0; n < 6; n++) {
-            Text_DrawGlyph(gSave.unkC54[idx].unk0[n], n * 16 + x + 0x188, y + 0xB8, 3);
+            Text_DrawGlyph(gSave[0].unkC54[idx].unk0[n], n * 16 + x + 0x188, y + 0xB8, 3);
         }
-        n = gSave.unkC54[idx].unk20;
+        n = gSave[0].unkC54[idx].unk20;
         Text_DrawNumber(n, x + 0x1F8, y + 0xB8, 2);
         Text_DrawGlyph(D_800E4680, x + 0x208, y + 0xB8, 3);
 #else
@@ -339,7 +288,7 @@ void Records_Run(void) {
         }
         for (j = D_8010D230[1]; j < D_8010D230[1] + m; j++) {
             for (n = 0; n < 10; n++) {
-                Text_DrawGlyph(gSave.unkC54[j].unk0[n], n * 8 + x + 0x1D0, y + 8 + j * 16 - D_8010D230[1] * 16, 3);
+                Text_DrawGlyph(gSave[0].unkC54[j].unk0[n], n * 8 + x + 0x1D0, y + 8 + j * 16 - D_8010D230[1] * 16, 3);
             }
         }
         Box_Set(1, 0x50000000, x + 0x12C, y - 0x78, 0x58, 0x10, 0x96, 0x32, 0);
@@ -351,31 +300,31 @@ void Records_Run(void) {
             i = j + 0x20;
         }
         /* REFACTOR(count): the assignment to u stops fold() from making y - 0x70. */
-        gBoxes[n].unk6 = y + (u = D_8010D230[0] * 16 - 0x70);
-        gBoxes[n].unkC = i;
-        gBoxes[n].unkD = i;
-        gBoxes[n].unkE = i;
-        GsSortBoxFill(&gBoxes[1], gOt0[D_800972FC], 4);
+        gBoxes[n].y = y + (u = D_8010D230[0] * 16 - 0x70);
+        gBoxes[n].r = i;
+        gBoxes[n].g = i;
+        gBoxes[n].b = i;
+        GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
         idx = D_8010D230[0] + D_8010D230[1];
-        n = gSave.unkC54[idx].unk24;
+        n = gSave[0].unkC54[idx].unk24[0];
         Num_SplitDigits(&n, buf);
         for (n = 0; n < 4; n++) {
-            gSprites[0].unk6 = y + 0x20;
-            gSprites[0].unk4 = n * 8 + x + 0x158;
-            gSprites[0].unkE = gDigitRects[buf[n + 4]][0];
-            gSprites[0].unkF = gDigitRects[buf[n + 4]][2];
-            GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
+            gSprites[0].y = y + 0x20;
+            gSprites[0].x = n * 8 + x + 0x158;
+            gSprites[0].u = gDigitRects[buf[n + 4]][0];
+            gSprites[0].v = gDigitRects[buf[n + 4]][2];
+            GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
         }
-        n = gSave.unkC54[idx].unk28 - 1;
+        n = gSave[0].unkC54[idx].unk24[1] - 1;
         /* REFACTOR(count): the assignment to v keeps 0x48 in the giv and 0x140
            outside it. */
         for (j = 0; j < 9; j++) {
             Text_DrawGlyph(gMonthNames[n][j], x + (v = j * 8 + 0x48) + 0x140, y + 0x99, 3);
         }
-        n = gSave.unkC54[idx].unk2C;
+        n = gSave[0].unkC54[idx].unk24[2];
         Text_DrawNumber(n, x + 0x1D8, y + 0x98, 2);
         Text_DrawGlyph(0x5AF, x + 0x1E8, y + 0x97, 3);
-        j = gSave.unkC54[idx].unk22;
+        j = gSave[0].unkC54[idx].unk22;
         if (j >= 10) {
             j -= 10;
         }
@@ -384,9 +333,9 @@ void Records_Run(void) {
             Text_DrawGlyph(gSpeciesNames[j][n], n * 8 + x + 0x188, y + 0xA8, 3);
         }
         for (n = 0; n < 10; n++) {
-            Text_DrawGlyph(gSave.unkC54[idx].unk0[n], n * 8 + x + 0x188, y + 0xB8, 3);
+            Text_DrawGlyph(gSave[0].unkC54[idx].unk0[n], n * 8 + x + 0x188, y + 0xB8, 3);
         }
-        n = gSave.unkC54[idx].unk20;
+        n = gSave[0].unkC54[idx].unk20;
         if (n < 100) {
             Text_DrawNumber(n, x + 0x210, y + 0xB8, 3);
         } else {
@@ -399,10 +348,10 @@ void Records_Run(void) {
 #endif
     }
     for (n = 0; n < 2; n++) {
-        GsSortSprite(&D_80092290[n], gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[n + 8], &gOt3[D_800972FC], 1);
     }
     if (gPadPressed & SM_PAD_BACK) {
         Snd_PlaySe(4);
-        D_8008A778 = 0x10002;
+        D_8008A778.w = 0x10002;
     }
 }

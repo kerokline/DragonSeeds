@@ -31,32 +31,6 @@ void Text_DrawLines(s16 *arg0, s16 arg1, s16 arg2);
 #endif
 
 typedef struct {
-#ifdef VERSION_JP
-    /* 0x000 */ u8 unk0[0x214];
-#else
-    /* 0x000 */ u8 unk0[0x224];
-#endif
-    /* 0x224 */ s32 unk224;
-    /* 0x228 */ u8 unk228[0x11];
-    /* 0x239 */ u8 unk239[100];
-    /* 0x29D */ u8 unk29D[78];
-    /* 0x2EB */ u8 unk2EB[0x35];
-    /* 0x320 */ u8 unk320;
-    /* 0x321 */ u8 unk321[2];
-    /* 0x323 */ u8 unk323;
-#ifdef VERSION_JP
-    /* 0x314 */ u8 unk324[0x14];
-#else
-    /* 0x324 */ u8 unk324[0x24];
-#endif
-    /* 0x348 */ u8 unk348;
-    /* 0x349 */ u8 unk349[0x46];
-    /* 0x38F */ u8 unk38F;
-    /* 0x390 */ u8 unk390[5];
-    /* 0x395 */ u8 unk395;
-} Unk84350;
-
-typedef struct {
     /* 0x0 */ s16 unk0;
     /* 0x2 */ s16 unk2;
     /* 0x4 */ s16 unk4;
@@ -65,31 +39,9 @@ typedef struct {
     /* 0xA */ s16 unkA;
 } UnkDEC90;
 
-typedef struct {
-    /* 0x0 */ u8 unk0[6];
-    /* 0x6 */ s16 unk6;
-    /* 0x8 */ u8 unk8[4];
-    /* 0xC */ u8 unkC;
-    /* 0xD */ u8 unkD;
-    /* 0xE */ u8 unkE;
-    /* 0xF */ u8 unkF;
-} Unk931F8;
-
 extern char D_8009D928[];
-extern s16 D_8008A77A;
 extern s32 D_8010D230[];
 extern s32 gSceneState[];
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
-extern s32 gFrameCount;
-extern s32 D_8008A778;
-extern s32 D_80092150;
-extern Unk84350 gSave;
-extern Unk24 gSprites[];
-extern Unk931F8 gBoxes[];
-extern s16 D_800972FC;
-extern u8 gOt0[][20];
-extern u8 gOt3[][20];
 extern s32 D_800E4F20[];
 extern s32 D_800E4EF4[];
 extern u8 D_800E4F00[][2];
@@ -124,7 +76,7 @@ void WeaponStorage_Run(void) {
     s32 w;
     s16 g;
 
-    if (D_8008A77A != 0) {
+    if (D_8008A778.s.unk2 != 0) {
         File_Load(D_8009D928, 0x80160000);
         for (i = 14; i >= 0; i--) {
             D_8010D230[i] = 0;
@@ -132,7 +84,7 @@ void WeaponStorage_Run(void) {
         Sprite_Set(1, 1, 0x240, 0x100, 0x1000000, 0xC8, 0x30, 0x68, 0x68, 0, 0x80, 0x2C0, 0x1F4);
         D_8010D230[2] = 1;
         gSceneState[3] = 0;
-        D_8008A77A = 0;
+        D_8008A778.s.unk2 = 0;
     }
     if (gSceneState[3] == 0) {
         if (gPadRepeat & 0x2000) {
@@ -153,7 +105,7 @@ void WeaponStorage_Run(void) {
     D_8010D230[1] = D_8010D230[D_8010D230[4] * 2 + 9];
     D_8010D230[3] = 0;
     for (i = D_800E4F20[D_8010D230[4]]; i < D_800E4F20[D_8010D230[4]] + D_800E4EF4[D_8010D230[4]]; i++) {
-        if (gSave.unk239[i] != 0) {
+        if (gSave[0].unk239[i] != 0) {
             buf[D_8010D230[3]] = i;
             D_8010D230[3]++;
         }
@@ -162,7 +114,7 @@ void WeaponStorage_Run(void) {
     case 0:
         if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
-            D_8008A778 = 0x10002;
+            D_8008A778.w = 0x10002;
             break;
         }
         if (D_8010D230[3] != 0) {
@@ -196,18 +148,18 @@ void WeaponStorage_Run(void) {
         }
         D_8010D230[7] &= 1;
         Sprite_Set(4, 0, 0x2C0, 0x100, 0, 0x80, 0x68, 0x40, 0x18, 0x80, 0x70, 0x380, 0x1E9);
-        GsSortSprite(&gSprites[4], gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 2);
         Sprite_Set(4, 0, 0x2C0, 0x100, 0, 0x80, 0x89, 0x40, 0x18, 0xC0, 0x70, 0x380, 0x1E9);
-        GsSortSprite(&gSprites[4], gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 2);
         Sprite_Set(4, 0, 0x380, 0x138, 0, 0x78, 0x48, 0x50, 0x18, 0x60, 0x38, 0x390, 0x1E5);
         for (i = 0; i < 2; i++) {
             if (i == D_8010D230[7]) {
-                gSprites[4].unk12 = 0x1E5;
+                gSprites[4].cy = 0x1E5;
             } else {
-                gSprites[4].unk12 = 0x1E6;
+                gSprites[4].cy = 0x1E6;
             }
-            gSprites[4].unk6 = i * 0x20 - 0x10;
-            GsSortSprite(&gSprites[4], gOt0[D_800972FC], 2);
+            gSprites[4].y = i * 0x20 - 0x10;
+            GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 2);
         }
         if (gPadPressed & SM_PAD_OK) {
             if (D_8010D230[7] == 0) {
@@ -233,19 +185,19 @@ void WeaponStorage_Run(void) {
          * switch and stores through the switch's address register. Jump2
          * then cross-jumps the four copies into one. One shared refusal
          * (the US form) gives a fresh %hi/%lo and one instruction less. */
-        if (gSave.unk320 == 0) {
+        if (gSave[0].unk320[0].unk0 == 0) {
             Snd_PlaySe(4);
             gSceneState[3] = 100;
             break;
         }
-        if (gSave.unk323 == 0) {
+        if (gSave[0].unk320[0].unk3 == 0) {
             Snd_PlaySe(4);
             gSceneState[3] = 100;
             break;
         }
-        if (gSave.unk348 < 3) {
+        if (gSave[0].unk320[0].unk28[0] < 3) {
             i = buf[D_8010D230[0] + D_8010D230[1]];
-            if (gSave.unk348 < 2) {
+            if (gSave[0].unk320[0].unk28[0] < 2) {
                 if (i >= D_800E4F20[1]) {
                     Snd_PlaySe(4);
                     gSceneState[3] = 100;
@@ -261,14 +213,14 @@ void WeaponStorage_Run(void) {
         }
         Snd_PlaySe(10);
 #else
-        if (gSave.unk320 != 0 && gSave.unk323 != 0) {
+        if (gSave[0].unk320[0].unk0 != 0 && gSave[0].unk320[0].unk3 != 0) {
             s32 c;
 
-            if (gSave.unk348 >= 3) {
+            if (gSave[0].unk320[0].unk28[0] >= 3) {
                 goto ok;
             }
             i = buf[D_8010D230[0] + D_8010D230[1]];
-            if (gSave.unk348 < 2) {
+            if (gSave[0].unk320[0].unk28[0] < 2) {
                 c = i < D_800E4F20[1];
             } else {
                 c = i < D_800E4F20[2];
@@ -286,9 +238,9 @@ void WeaponStorage_Run(void) {
         break;
     case 3:
         Sprite_Set(4, 0, 0x2C0, 0x100, 0, 0x70, 0x6C, 0x60, 0x10, 0x48, 0xE0, 0x380, 0x1E9);
-        GsSortSprite(&gSprites[4], gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 2);
         Sprite_Set(4, 0, 0x380, 0x138, 0, 0x70, 0x68, 0x60, 0x18, 0, 0x38, 0x390, 0x1E5);
-        GsSortSprite(&gSprites[4], gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 2);
         if (gPadPressed & 0xF0F0)
 #endif
         {
@@ -296,9 +248,9 @@ void WeaponStorage_Run(void) {
             s32 c;
 
             m = D_8010D230[3];
-            if (gSave.unk38F < 100) {
-                i = gSave.unk38F;
-                if (gSave.unk239[i] == 0) {
+            if (gSave[0].unk320[0].unk6F[0].unk0 < 100) {
+                i = gSave[0].unk320[0].unk6F[0].unk0;
+                if (gSave[0].unk239[i] == 0) {
                     c = 0;
                     for (j = 0; j < 2; j++) {
                         if (i >= D_800E4F20[j + 1]) {
@@ -309,11 +261,11 @@ void WeaponStorage_Run(void) {
                         m++;
                     }
                 }
-                gSave.unk239[i]++;
+                gSave[0].unk239[i]++;
             }
             i = buf[D_8010D230[0] + D_8010D230[1]];
-            gSave.unk38F = i;
-            if (--gSave.unk239[i] < 2) {
+            gSave[0].unk320[0].unk6F[0].unk0 = i;
+            if (--gSave[0].unk239[i] < 2) {
                 m--;
             }
             if (m < D_8010D230[3] && m > 0) {
@@ -339,9 +291,9 @@ void WeaponStorage_Run(void) {
 #ifndef VERSION_JP
     case 4:
         Sprite_Set(4, 0, 0x2C0, 0x100, 0, 0x74, 0x6C, 0x58, 0x10, 0xA8, 0xE0, 0x380, 0x1E9);
-        GsSortSprite(&gSprites[4], gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 2);
         Sprite_Set(4, 0, 0x380, 0x138, 0, 0x70, 0x68, 0x60, 0x18, 0, 0x38, 0x390, 0x1E5);
-        GsSortSprite(&gSprites[4], gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 2);
         if (gPadPressed & 0xF0F0) {
             gSceneState[3] = 100;
         }
@@ -357,7 +309,7 @@ void WeaponStorage_Run(void) {
                     if (D_8010D230[5] == 0) {
                         Snd_PlaySe(9);
                         i = buf[D_8010D230[0] + D_8010D230[1]];
-                        if (--gSave.unk239[i] == 0) {
+                        if (--gSave[0].unk239[i] == 0) {
                             s32 c;
 
                             c = D_8010D230[3] - 1;
@@ -378,9 +330,9 @@ void WeaponStorage_Run(void) {
                         D_8010D230[2] = 1;
                         D_8010D230[D_8010D230[4] * 2 + 8] = D_8010D230[0];
                         D_8010D230[D_8010D230[4] * 2 + 9] = D_8010D230[1];
-                        gSave.unk224 += D_8010D230[14];
-                        if (gSave.unk224 > 99999999) {
-                            gSave.unk224 = 99999999;
+                        gSave[0].unk224 += D_8010D230[14];
+                        if (gSave[0].unk224 > 99999999) {
+                            gSave[0].unk224 = 99999999;
                         }
                         gSceneState[3] = 100;
                     } else {
@@ -427,9 +379,9 @@ void WeaponStorage_Run(void) {
 #endif
                                j * 16 + 0x28 - D_8010D230[1] * 16, 3);
             }
-            Text_DrawNumber(gSave.unk239[k], 0x90, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
+            Text_DrawNumber(gSave[0].unk239[k], 0x90, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
         }
-        GsSortSprite(&gSprites[1], gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
         Box_Set(1, 0x50000000, -0x88, -0x50, 0x90, 0x10, 0x96, 0x32, 0);
         i = 1;
         if (gSceneState[3] == 0) {
@@ -442,11 +394,11 @@ void WeaponStorage_Run(void) {
         } else {
             k = 0x80;
         }
-        gBoxes[i].unk6 = D_8010D230[0] * 16 - 0x50;
-        gBoxes[i].unkC = k;
-        gBoxes[i].unkD = k;
-        gBoxes[i].unkE = k;
-        GsSortBoxFill(&gBoxes[1], gOt0[D_800972FC], 4);
+        gBoxes[i].y = D_8010D230[0] * 16 - 0x50;
+        gBoxes[i].r = k;
+        gBoxes[i].g = k;
+        gBoxes[i].b = k;
+        GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
         /* REFACTOR(weight): an empty loop. Its end note stops the first cse
          * pass here, so the full address of D_8010D230 is not kept across the
          * call above. The second cse pass then shares only the %hi. It may be
@@ -455,8 +407,8 @@ void WeaponStorage_Run(void) {
         } while (0);
         if (gSceneState[3] != WS_SELL) {
             lim = 100;
-            if (gSave.unk38F < 100) {
-                lim = gSave.unk38F;
+            if (gSave[0].unk320[0].unk6F[0].unk0 < 100) {
+                lim = gSave[0].unk320[0].unk6F[0].unk0;
             }
             w = buf[D_8010D230[0] + D_8010D230[1]];
             Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -555,37 +507,37 @@ void WeaponStorage_Run(void) {
         }
     }
     Sprite_Set(4, 0, 0x2C0, 0x100, 0, 0xE4, 0x10, 0x40, 0x18, 0x40, 0x70, 0x380, 0x1E9);
-    GsSortSprite(&gSprites[4], gOt0[D_800972FC], 3);
-    i = gSave.unk224;
+    GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 3);
+    i = gSave[0].unk224;
     if (i > 999999) {
         i = 999999;
     }
     Text_DrawNumber(i, 0xE8, 0x10, 6);
     Sprite_Set(4, 0, 0x312, 0x100, 0, 0x118, 0x10, 8, 0x10, 0xF8, 0xA0, 0x380, 0x1E4);
-    GsSortSprite(&gSprites[4], gOt0[D_800972FC], 3);
+    GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 3);
     Sprite_Set(3, 0, 0x300, 0x100, 0, 0x38, 0x18, 0x48, 0x10, 0x90, 0x60, 0x380, 0x1E4);
-    GsSortSprite(&gSprites[3], gOt0[D_800972FC], 4);
+    GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
     Sprite_Set(3, 0, 0x300, 0x100, 0, 0x78, 0x18, 0x10, 0x10, D_800E4F00[D_8010D230[4]][0],
                   D_800E4F00[D_8010D230[4]][1], 0x380, 0x1E4);
-    GsSortSprite(&gSprites[3], gOt0[D_800972FC], 4);
+    GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
     Sprite_Set(4, 0, 0x380, 0x138, 0, 0x38, 0x18, 0x50, 0x10, 0xB0, 0x38, 0x390, 0x1E5);
-    GsSortSprite(&gSprites[4], gOt0[D_800972FC], 4);
+    GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 4);
     i = gFrameCount & 8;
     if (i == 0) {
         Sprite_Set(3, 0, 0x300, 0x100, 0, 0x28, 0x1C, 8, 8, 0xD8, 0x80, 0x380, 0x1E4);
-        GsSortSprite(&gSprites[3], gOt0[D_800972FC], 4);
+        GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
         Sprite_Set(3, 0, 0x300, 0x100, 0, 0x90, 0x1C, 8, 8, 0xD8, 0x88, 0x380, 0x1E4);
-        GsSortSprite(&gSprites[3], gOt0[D_800972FC], 4);
+        GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
     }
     Box_Set(0, 0x60000000, -0xA0, 0x34, 0x140, 0x44, 0x96, 0x32, 0);
-    GsSortBoxFill(&gBoxes[0], gOt0[D_800972FC], 4);
+    GsSortBoxFill(&gBoxes[0], &gOt0[D_800972FC], 4);
     Box_Set(2, 0x60000000, 0x28, -0x48, 0x68, 0x68, 0x96, 0x32, 0);
-    GsSortBoxFill(&gBoxes[2], gOt0[D_800972FC], 4);
+    GsSortBoxFill(&gBoxes[2], &gOt0[D_800972FC], 4);
     Box_Set(3, 0x60000000, -0x90, -0x58, 0xA0, 0x88, 0x96, 0x32, 0);
-    GsSortBoxFill(&gBoxes[3], gOt0[D_800972FC], 4);
+    GsSortBoxFill(&gBoxes[3], &gOt0[D_800972FC], 4);
     Box_Set(3, 0x60000000, 0x45, -0x67, 0x3E, 0xE, 0x96, 0x32, 0);
-    GsSortBoxFill(&gBoxes[3], gOt0[D_800972FC], 4);
+    GsSortBoxFill(&gBoxes[3], &gOt0[D_800972FC], 4);
     for (i = 0; i < 2; i++) {
-        GsSortSprite(&gSprites[8 + i], gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[8 + i], &gOt3[D_800972FC], 1);
     }
 }

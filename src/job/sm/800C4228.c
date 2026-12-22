@@ -37,9 +37,6 @@ extern u8 gWeaponShopSale;
 extern u8 gShopGearKind;
 extern u8 D_8010D322;
 extern u8 D_8010D34C;
-extern s16 D_800972FC;
-extern u8 gOt2[][20];
-extern u8 gOt3[][20];
 extern UnkDAE0 D_8010DAE0;
 extern s16 D_8010DAFC;
 extern Unk24 D_8010DAF8;
@@ -73,28 +70,28 @@ void WeaponShop_DrawStock(s32 arg0) {
     D_8010DAE0.unkE = 0x96;
     D_8010DAE0.unk4 = Shop_SlidePos(arg0, 0, D_8010D322, -0x90);
     func_800D6FCC(&p, 0, 0x1C, 0, 0, 0x380, 0x1E4);
-    p.unkE = 0x90;
-    p.unk8 = 0x48;
-    p.unkA = 0x10;
-    p.unk6 = -0x60;
-    D_8010DAFC = p.unk4 = D_8010DAE0.unk4 + 0x28;
-    p.unkF = (gShopGearKind & 1) * 32 + 0x60;
-    GsSortFastSprite(&p, gOt2[D_800972FC], 1);
-    p.unkE = -0x10 - (D_8010D34C & 1) * 16;
+    p.u = 0x90;
+    p.w = 0x48;
+    p.h = 0x10;
+    p.y = -0x60;
+    D_8010DAFC = p.x = D_8010DAE0.unk4 + 0x28;
+    p.v = (gShopGearKind & 1) * 32 + 0x60;
+    GsSortFastSprite(&p, &gOt2[D_800972FC], 1);
+    p.u = -0x10 - (D_8010D34C & 1) * 16;
     if (D_8010D34C == 0) {
-        p.unkF = 0x40;
+        p.v = 0x40;
     } else {
-        p.unkF = 0x50;
+        p.v = 0x50;
     }
-    p.unk8 = 0x10;
-    p.unkA = 0x10;
-    p.unk4 = D_8010DAE0.unk4 + 0x68;
-    GsSortFastSprite(&p, gOt2[D_800972FC], 1);
+    p.w = 0x10;
+    p.h = 0x10;
+    p.x = D_8010DAE0.unk4 + 0x68;
+    GsSortFastSprite(&p, &gOt2[D_800972FC], 1);
     func_800D6FCC(&D_8010DAF8, 0, 0x1E, 0xB0, 0x38, 0x390, 0x1E5);
-    D_8010DAF8.unk8 = 0x50;
-    D_8010DAF8.unkA = 0x10;
-    D_8010DAF8.unk6 = -0x60;
-    GsSortFastSprite(&D_8010DAF8, gOt2[D_800972FC], 1);
+    D_8010DAF8.w = 0x50;
+    D_8010DAF8.h = 0x10;
+    D_8010DAF8.y = -0x60;
+    GsSortFastSprite(&D_8010DAF8, &gOt2[D_800972FC], 1);
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     switch (gShopGearKind & 1) {
         case 0:
@@ -124,11 +121,11 @@ void WeaponShop_DrawStock(s32 arg0) {
     r->unk6 = -0x58;
     r->unk8 = 0xA0;
     r->unkA = 0x88;
-    GsSortBoxFill(r, gOt3[D_800972FC], 0);
-    D_8010D328.unk4 = r->unk4 = Shop_SlidePos(arg0, 1, D_8010D322, 0x28);
-    GsSortFastSprite(&D_8010D328, gOt2[D_800972FC], 1);
+    GsSortBoxFill(r, &gOt3[D_800972FC], 0);
+    D_8010D328.x = r->unk4 = Shop_SlidePos(arg0, 1, D_8010D322, 0x28);
+    GsSortFastSprite(&D_8010D328, &gOt2[D_800972FC], 1);
     r->unk6 = -0x48;
     r->unkA = 0x68;
     r->unk8 = 0x68;
-    GsSortBoxFill(r, gOt3[D_800972FC], 0);
+    GsSortBoxFill(r, &gOt3[D_800972FC], 0);
 }

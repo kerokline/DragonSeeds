@@ -48,90 +48,6 @@ void Menu_DrawList(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 void Forest_DrawWildStatus(s32 arg0, s32 arg1);
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-/* One save record, 0x82 bytes on US. The field name is the offset in the US
- * build. JP names are 6 glyphs, not 10: the fields after the name are 0x10
- * lower, and the record is 0x72 bytes. */
-typedef struct {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ u8 unk2;
-    /* 0x03 */ u8 unk3;
-#ifdef VERSION_JP
-    /* 0x04 */ u16 unk4[6];
-    /* 0x10 */ u8 pad18[8];
-#else
-    /* 0x04 */ u16 unk4[10];
-    /* 0x18 */ u8 pad18[0x10];
-#endif
-    /* 0x28 */ u8 unk28;
-    /* 0x29 */ u8 unk29;
-    /* 0x2A */ u8 unk2A;
-    /* 0x2B */ u8 unk2B;
-    /* 0x2C */ u8 pad2C[0xA];
-    /* 0x36 */ u16 unk36;
-    /* 0x38 */ u16 unk38;
-    /* 0x3A */ u16 unk3A;
-    /* 0x3C */ u16 pad3C;
-    /* 0x3E */ u16 unk3E;
-    /* 0x40 */ u16 pad40;
-    /* 0x42 */ u16 unk42;
-    /* 0x44 */ u16 pad44;
-    /* 0x46 */ u16 unk46;
-    /* 0x48 */ u8 pad48[0x18];
-    /* 0x60 */ u8 unk60;
-    /* 0x61 */ u8 pad61[0xE];
-    /* 0x6F */ u8 unk6F;
-    /* 0x70 */ u8 pad70[5];
-    /* 0x75 */ u8 unk75;
-    /* 0x76 */ u8 pad76[0xC];
-} Rec82;
-
-#ifdef VERSION_JP
-typedef struct {
-    /* 0x000 */ u8 unk0[0x310];
-    /* 0x310 */ Rec82 rec[17];
-    /* 0xAA2 */ u8 padBC2[0x78];
-    /* 0xB1A */ u16 unkC4A;
-    /* 0xB1C */ u16 padC4C;
-    /* 0xB1E */ u16 unkC4E;
-} Unk84350;
-#else
-typedef struct {
-    /* 0x000 */ u8 unk0[0x320];
-    /* 0x320 */ Rec82 rec[17];
-    /* 0xBC2 */ u8 padBC2[0x88];
-    /* 0xC4A */ u16 unkC4A;
-    /* 0xC4C */ u16 padC4C;
-    /* 0xC4E */ u16 unkC4E;
-} Unk84350;
-#endif
-
-typedef struct {
-    /* 0x00 */ u8 unk0[0x18];
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-} Unk91DF8;
-
-typedef struct {
-    /* 0x0 */ u8 unk0[3];
-    /* 0x3 */ u8 unk3;
-    /* 0x4 */ s32 unk4;
-} Unk92158;
-
-typedef struct {
-    /* 0x0 */ u8 unk0[4];
-    /* 0x4 */ s32 unk4;
-    /* 0x8 */ u8 unk8[0xC];
-} Unk5AC58;
-
-typedef struct {
-    /* 0x00 */ u8 unk0[0x18];
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ u8 unk20[0x28];
-} Unk8D770;
-
 typedef struct {
     /* 0x0 */ u8 species;
     /* 0x1 */ u8 type;
@@ -149,21 +65,6 @@ typedef struct {
     /* 0x0F */ u8 unkF;
 } Unk931F8Pad;
 
-typedef struct {
-    /* 0x00 */ u8 unk0[4];
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ u8 unk8[4];
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 unkD;
-    /* 0x0E */ u8 unkE;
-    /* 0x0F */ u8 unkF;
-} Unk931F8;
-
-extern s16 D_8008A77A;
-extern s16 D_8008A756;
-extern s32 gFrameCount;
-extern s32 D_8008A778;
 extern char D_8009DE74[];
 extern s32 D_8010D230[];
 extern s32 gSceneState[];
@@ -175,25 +76,7 @@ extern s32 D_8010D258;
 extern s32 D_8010D25C;
 extern s32 D_800E48D4;
 extern s32 D_800E48F4;
-extern u8 gNowLoading;
-extern Unk8D770 gCardPort[];
-extern Unk84350 gSave;
-extern s32 gPadPaused;
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
 extern s32 gDlgTextDone;
-extern s32 D_80092150;
-extern Unk92158 D_80092158[];
-extern Unk24 gSprites[];
-extern Unk24 D_80092290[];
-extern u8 D_80092078[];
-extern Unk5AC58 gOt0[];
-extern u8 gOt3[][20];
-extern s16 D_800972FC;
-extern s8 gBiobankLastCell;
-extern s16 gModelRots[3];
-extern Unk91DF8 gModelCoords;
-extern Unk931F8 gBoxes[];
 extern s32 gForestWildIds[];
 extern WildForm gWildDragonForms[];
 extern s16 gWildDragonStats[][7];
@@ -242,7 +125,7 @@ void Forest_Run(void) {
     void *text;
     s32 arg;
 
-    if (D_8008A77A != 0) {
+    if (D_8008A778.s.unk2 != 0) {
         File_Load(D_8009DE74, 0x80160000);
         for (i = 14; i >= 0; i--) {
             D_8010D230[i] = 0;
@@ -262,7 +145,7 @@ void Forest_Run(void) {
         gCardPort[0].unk1C = 8;
         gCardPort[1].unk1C = 8;
         gNowLoading = 0;
-        D_8008A77A = 0;
+        D_8008A778.s.unk2 = 0;
     }
     switch (gSceneState[1]) {
     case 0:
@@ -273,7 +156,7 @@ void Forest_Run(void) {
         gSceneState[1]++;
     case 1:
         D_8010D230[10] = Card_Probe(1);
-        if (D_8008A756 != 0) {
+        if (gFade.unk6 != 0) {
             break;
         }
         if (D_8010D230[0] > 0) {
@@ -299,26 +182,26 @@ void Forest_Run(void) {
 #endif
         gSceneState[1]++;
         D_8010D228 = 0;
-        if (gSave.rec[0].unk0 == 0 || gSave.rec[0].unk3 == 0) {
+        if (gSave[0].unk320[0].unk0 == 0 || gSave[0].unk320[0].unk3 == 0) {
             D_8010D228 = 1;
         }
         j = 0;
         for (i = 1; i < 0x11; i++) {
-            if (gSave.rec[i].unk0 == 0) {
+            if (gSave[0].unk320[i].unk0 == 0) {
                 j = 1;
                 break;
             }
         }
         if (D_8010D258 == 1 && j != 0 &&
-            ((gSave.unkC4E & 8) || (gSave.rec[0].unk3 != 0 && gSave.rec[0].unk28 == 3))) {
+            ((gSave[0].unkC4E & 8) || (gSave[0].unk320[0].unk3 != 0 && gSave[0].unk320[0].unk28[0] == 3))) {
         } else {
             D_8010D228 |= 2;
         }
         break;
     case 2:
         Dlg_ResetText();
-        if (!(gSave.unkC4A & 1)) {
-            gSave.unkC4A |= 1;
+        if (!(gSave[0].unkC4A & 1)) {
+            gSave[0].unkC4A |= 1;
             D_8010D234 = 3;
         } else if (!((D_8010D228 >> 1) & 1)) {
             D_8010D234 = 4;
@@ -333,21 +216,21 @@ void Forest_Run(void) {
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             gSceneState[1]++;
         }
         break;
     case 4:
-        gSprites[2].unk1A = 8;
-        gSprites[2].unk1E = 0;
-        gSprites[3].unk1A = 0xC;
-        gSprites[3].unk1E = 0;
+        gSprites[2].my = 8;
+        gSprites[2].scaley = 0;
+        gSprites[3].my = 0xC;
+        gSprites[3].scaley = 0;
         D_8010D230[3] = 0;
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
         gSceneState[1]++;
     case 5:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             Menu_DrawList(D_800F3530[D_8010D228], D_800F3540[D_8010D228], -1, D_8010D230[3]);
             if (FR_UNPAUSED) {
                 D_8010D230[3]++;
@@ -360,8 +243,8 @@ void Forest_Run(void) {
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
         break;
     case 6:
-        gSprites[2].unk1E = 0x1000;
-        gSprites[3].unk1E = 0x1000;
+        gSprites[2].scaley = 0x1000;
+        gSprites[3].scaley = 0x1000;
         gSceneState[1]++;
     case 7:
         if (gPadRepeat & 0x1000) {
@@ -407,7 +290,7 @@ void Forest_Run(void) {
             }
             break;
         case 1:
-            if (D_8008A756 == 0) {
+            if (gFade.unk6 == 0) {
                 gSceneState[3] = 2;
             }
             break;
@@ -417,14 +300,14 @@ void Forest_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         break;
     case 10:
         Dlg_ResetText();
-        gSprites[2].unk1A = 8;
-        gSprites[2].unk1E = 0;
-        gSprites[3].unk1A = 0xC;
-        gSprites[3].unk1E = 0;
+        gSprites[2].my = 8;
+        gSprites[2].scaley = 0;
+        gSprites[3].my = 0xC;
+        gSprites[3].scaley = 0;
         D_8010D230[3] = 0;
         gSceneState[1]++;
     case 11:
@@ -441,11 +324,11 @@ void Forest_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         break;
     case 12:
-        gSprites[2].unk1E = 0x1000;
-        gSprites[3].unk1E = 0x1000;
+        gSprites[2].scaley = 0x1000;
+        gSprites[3].scaley = 0x1000;
         gSceneState[1]++;
     case 13:
         text = D_800F1D74;
@@ -475,7 +358,7 @@ void Forest_Run(void) {
 #endif
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         break;
     case 14:
         Dlg_ResetText();
@@ -487,7 +370,7 @@ void Forest_Run(void) {
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         if (gDlgTextDone != 0) {
             Dlg_DrawPageIcon(4);
             if (gPadPressed & SM_PAD_CLOSE) {
@@ -507,7 +390,7 @@ void Forest_Run(void) {
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         if (gDlgTextDone != 0) {
             if (D_80092150 != 0) {
                 if (gPadPressed & 0x5000) {
@@ -539,12 +422,12 @@ void Forest_Run(void) {
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             gSceneState[1] = 4;
             Dragon_ClearRecord(0);
             D_8010D228 |= 1;
-            if (!(gSave.unkC4E & 8)) {
+            if (!(gSave[0].unkC4E & 8)) {
                 D_8010D228 |= 2;
             }
         }
@@ -558,7 +441,7 @@ void Forest_Run(void) {
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             gSceneState[1] = 4;
         }
@@ -592,7 +475,7 @@ void Forest_Run(void) {
             Fade_Start(0x10000, 0x20, 0x60000000, 0);
             gSceneState[3]++;
         case 3:
-            if (D_8008A756 == 0) {
+            if (gFade.unk6 == 0) {
                 text = D_800F32C4;
                 Dlg_DrawText(text, 8, 0xB0, -1, -1);
                 if (gDlgTextDone != 0) {
@@ -663,11 +546,11 @@ void Forest_Run(void) {
             } else {
                 c = n = n + 0x20;
             }
-            gBoxes[1].unk4 = x - 0xA0;
-            gBoxes[1].unkE = c;
-            gBoxes[1].unkD = c;
-            gBoxes[1].unkC = c;
-            gBoxes[1].unk6 = y - 0x78 + D_8010D1E0 * 16;
+            gBoxes[1].x = x - 0xA0;
+            gBoxes[1].b = c;
+            gBoxes[1].g = c;
+            gBoxes[1].r = c;
+            gBoxes[1].y = y - 0x78 + D_8010D1E0 * 16;
             GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
             Box_Set(1, 0x60000000, x - 0xA4, y - 0x7C, 0x80, 0x38, 0x96, 0x32, 0);
             GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
@@ -677,7 +560,7 @@ void Forest_Run(void) {
             gSceneState[3]++;
         case 5:
             arg = -1;
-            if (D_8008A756 == 0) {
+            if (gFade.unk6 == 0) {
                 gSceneState[3]++;
             }
             Dlg_DrawText(D_800F32C4, 8, 0xB0, arg, arg);
@@ -728,22 +611,22 @@ void Forest_Run(void) {
             Model_InitCoords();
             Model_LinkObjects(0, 0, 0);
             Model_SetAnim(0, 0);
-            gModelRots[0] = -0x20;
-            gModelRots[1] = 0x850;
-            gModelRots[2] = 0x800;
-            gModelCoords.unk18 = -0xA0;
-            gModelCoords.unk1C = 0x200;
-            gModelCoords.unk20 = 0x1400;
+            gModelRots[0].vx = -0x20;
+            gModelRots[0].vy = 0x850;
+            gModelRots[0].vz = 0x800;
+            gModelCoords[0].coord.t[0] = -0xA0;
+            gModelCoords[0].coord.t[1] = 0x200;
+            gModelCoords[0].coord.t[2] = 0x1400;
             form = gWildDragonForms[gForestWildIds[D_8010D1E0]].species;
             if (form == 8 || form == 0x12) {
                 n = D_800E4694[gWildDragonForms[gForestWildIds[D_8010D1E0]].path]
                               [gWildDragonForms[gForestWildIds[D_8010D1E0]].stage];
                 if (n != 0) {
                     if (n < 3) {
-                        gModelCoords.unk1C = 0x300;
+                        gModelCoords[0].coord.t[1] = 0x300;
                     } else if (n < 0xB) {
                         if (n > 8) {
-                            gModelCoords.unk1C = 0x300;
+                            gModelCoords[0].coord.t[1] = 0x300;
                         }
                     }
                 }
@@ -753,7 +636,7 @@ void Forest_Run(void) {
             gSceneState[3]++;
             break;
         case 7:
-            if (D_8008A756 == 0) {
+            if (gFade.unk6 == 0) {
                 gSceneState[3]++;
             }
             Forest_DrawWildStatus(0xA0, 0x18);
@@ -761,10 +644,10 @@ void Forest_Run(void) {
             break;
         case 8:
             Dlg_ResetText();
-            D_80092158[0].unk3 = 1;
-            D_80092158[0].unk4 = 0xE1000000;
-            D_80092158[1].unk3 = 1;
-            D_80092158[1].unk4 = 0xE1000000;
+            D_80092158[0].len = 1;
+            D_80092158[0].code = 0xE1000000;
+            D_80092158[1].len = 1;
+            D_80092158[1].code = 0xE1000000;
             D_8010D234 = 0;
             Menu_ResetChoiceBox(0);
             gSceneState[3]++;
@@ -813,40 +696,40 @@ void Forest_Run(void) {
                 if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                     j = 0;
                     for (i = 1; i < 0x11; i++) {
-                        if (gSave.rec[i].unk0 == 0) {
+                        if (gSave[0].unk320[i].unk0 == 0) {
                             j = i;
                             break;
                         }
                     }
-                    Mem_Clear(&gSave.rec[j], sizeof(Rec82));
+                    Mem_Clear(&gSave[0].unk320[j], sizeof(DragonRec));
                     n = D_8010D1E0;
-                    gSave.rec[j].unk0 = 2;
+                    gSave[0].unk320[j].unk0 = 2;
                     for (i = 0; i < FR_NAME_LEN; i++) {
-                        gSave.rec[j].unk4[i] = D_800DFD50[gForestWildIds[n]][i];
+                        gSave[0].unk320[j].unk4[i] = D_800DFD50[gForestWildIds[n]][i];
                     }
-                    gSave.rec[j].unk1 = gWildDragonForms[gForestWildIds[n]].species;
-                    gSave.rec[j].unk2 = gWildDragonForms[gForestWildIds[n]].type;
-                    gSave.rec[j].unk28 = gWildDragonForms[gForestWildIds[n]].stage;
-                    gSave.rec[j].unk29 = gWildDragonForms[gForestWildIds[n]].path;
-                    gSave.rec[j].unk6F = gWildDragonForms[gForestWildIds[n]].gear0;
-                    gSave.rec[j].unk75 = gWildDragonForms[gForestWildIds[n]].gear1;
+                    gSave[0].unk320[j].unk1 = gWildDragonForms[gForestWildIds[n]].species;
+                    gSave[0].unk320[j].unk2 = gWildDragonForms[gForestWildIds[n]].type;
+                    gSave[0].unk320[j].unk28[0] = gWildDragonForms[gForestWildIds[n]].stage;
+                    gSave[0].unk320[j].unk28[1] = gWildDragonForms[gForestWildIds[n]].path;
+                    gSave[0].unk320[j].unk6F[0].unk0 = gWildDragonForms[gForestWildIds[n]].gear0;
+                    gSave[0].unk320[j].unk6F[1].unk0 = gWildDragonForms[gForestWildIds[n]].gear1;
 #ifdef VERSION_JP
-                    gSave.rec[j].unk2A = 5;
+                    gSave[0].unk320[j].unk2A[0] = 5;
 #else
-                    gSave.rec[j].unk2A = 3;
-                    gSave.rec[j].unk2B = 5;
+                    gSave[0].unk320[j].unk2A[0] = 3;
+                    gSave[0].unk320[j].unk2A[1] = 5;
 #endif
-                    gSave.rec[j].unk3 = 1;
-                    gSave.rec[j].unk36 = D_8010D230[3];
-                    gSave.rec[j].unk38 = gWildDragonStats[gForestWildIds[D_8010D1E0]][1];
-                    gSave.rec[j].unk3A = D_8010D230[4];
-                    gSave.rec[j].unk46 = D_8010D230[5];
-                    gSave.rec[j].unk60 = D_8010D230[6];
-                    gSave.rec[j].unk42 = D_8010D230[7];
-                    gSave.rec[j].unk3E = D_8010D230[8];
+                    gSave[0].unk320[j].unk3 = 1;
+                    gSave[0].unk320[j].unk36 = D_8010D230[3];
+                    gSave[0].unk320[j].unk38 = gWildDragonStats[gForestWildIds[D_8010D1E0]][1];
+                    gSave[0].unk320[j].unk3A = D_8010D230[4];
+                    gSave[0].unk320[j].unk46 = D_8010D230[5];
+                    gSave[0].unk320[j].unk60 = D_8010D230[6];
+                    gSave[0].unk320[j].unk42 = D_8010D230[7];
+                    gSave[0].unk320[j].unk3E = D_8010D230[8];
                     j = 0;
                     for (i = 1; i < 0x11; i++) {
-                        if (gSave.rec[i].unk0 == 0) {
+                        if (gSave[0].unk320[i].unk0 == 0) {
                             j = 1;
                             break;
                         }
@@ -863,7 +746,7 @@ void Forest_Run(void) {
             Fade_Start(0x10001, 0x20, 0x60000000, 0);
             gSceneState[3]++;
         case 13:
-            if (D_8008A756 == 0) {
+            if (gFade.unk6 == 0) {
                 gSceneState[3] = 0x64;
             }
             text = D_800F33F4;
@@ -877,7 +760,7 @@ void Forest_Run(void) {
             Fade_Start(0x10001, 0x20, 0x60000000, 0);
             gSceneState[3]++;
         case 15:
-            if (D_8008A756 == 0) {
+            if (gFade.unk6 == 0) {
                 gSceneState[3] = 2;
             }
             if (D_8010D25C != 0) {
@@ -892,15 +775,15 @@ void Forest_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(D_8010D230[0] - 8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
-        AddPrim(gOt0[D_800972FC].unk4 + 0x10, &D_80092158[D_800972FC]);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
+        AddPrim((s32)gOt0[D_800972FC].org + 0x10, &D_80092158[D_800972FC]);
         break;
     default:
         Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);
-        D_8008A778 = 0x10001;
+        D_8008A778.w = 0x10001;
         break;
     }
     for (i = 0; i < 2; i++) {
-        GsSortSprite(&D_80092290[i], gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[i + 8], &gOt3[D_800972FC], 1);
     }
 }

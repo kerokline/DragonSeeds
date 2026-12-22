@@ -7,35 +7,9 @@ void Snd_PlaySe(s32 arg0);
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-/* The field names are the US offsets. The JP offsets are lower: the
- * records from 0x320 (US) on are 0x82 bytes on US and 0x72 on JP. */
-typedef struct {
-#ifdef VERSION_JP
-    /* 0x000 */ u8 unk0[0x310];
-    /* 0x310 */ u8 unk320;
-    /* 0x311 */ u8 unk321[0x791];
-    /* 0xAA2 */ u8 unkBC2;
-    /* 0xAA3 */ u8 unkBC3[0x13];
-    /* 0xAB6 */ s16 unkBE6;
-    /* 0xAB8 */ u8 unkBE8[0x5C];
-    /* 0xB14 */ u16 unkC44;
-#else
-    /* 0x000 */ u8 unk0[0x320];
-    /* 0x320 */ u8 unk320;
-    /* 0x321 */ u8 unk321[0x8A1];
-    /* 0xBC2 */ u8 unkBC2;
-    /* 0xBC3 */ u8 unkBC3[0x23];
-    /* 0xBE6 */ s16 unkBE6;
-    /* 0xBE8 */ u8 unkBE8[0x5C];
-    /* 0xC44 */ u16 unkC44;
-#endif
-} Unk84350;
-
 extern s32 gBreedStep;
 extern s32 gLabRoom;
 extern s32 gReceptionStep;
-extern s16 gFade[];
-extern Unk84350 gSave;
 extern void *gDlgText;
 extern u8 D_80101C8C[];
 extern u8 D_80102494[];
@@ -48,41 +22,37 @@ extern u8 gDlgLineDone;
 extern u8 gShopSlideStep;
 extern u8 gShopMenuCursor;
 extern s16 D_80100BDC;
-extern Unk24 gSprites[];
 extern s32 gDlgTextState[];
-extern u8 D_80084F12;
-extern s32 gPadPressed;
 extern s32 gDlgTextDone;
-extern s16 D_80092270;
 
 /* US 0x800CCA68 */
 void Breed_Intro(void) {
     if (gBreedStep < 0) {
-        if (gFade[3] != 0) {
+        if (gFade.unk6 != 0) {
             return;
         }
         gBreedStep &= 0x7FFFFFFF;
-        if (gFade[0] != 0) {
+        if (gFade.unk0 != 0) {
             Fade_Start(0x10000, 0x30, 0x60000000, 0);
         }
-        switch ((gSave.unkC44 >> 14) & 1) {
+        switch ((gSave[0].unkC44 >> 14) & 1) {
         case 0:
             gDlgText = D_80101C8C;
-            gSave.unkC44 |= 0x4000;
+            gSave[0].unkC44 |= 0x4000;
             break;
         case 1:
-            if (gSave.unk320 == 0) {
-                if (gSave.unkBC2 == 0) {
+            if (gSave[0].unk320[0].unk0 == 0) {
+                if (gSave[0].unk320[17].unk0 == 0) {
                     gDlgText = D_80102494;
-                } else if (gSave.unkBE6 == 0) {
+                } else if (gSave[0].unk320[17].unk24[0] == 0) {
                     gDlgText = D_801023FC;
                 } else {
                     gDlgText = D_801022F0;
                 }
             } else {
-                if (gSave.unkBC2 == 0) {
+                if (gSave[0].unk320[17].unk0 == 0) {
                     gDlgText = D_80102258;
-                } else if (gSave.unkBE6 == 0) {
+                } else if (gSave[0].unk320[17].unk24[0] == 0) {
                     gDlgText = D_801020DC;
                 } else {
                     gDlgText = D_80101FD0;
@@ -93,25 +63,25 @@ void Breed_Intro(void) {
         gDlgLineDone = 0;
         gShopSlideStep = 0;
     }
-    if (gFade[3] != 0 || gFade[0] != 0) {
+    if (gFade.unk6 != 0 || gFade.unk0 != 0) {
         return;
     }
     if (gShopSlideStep < 16) {
         gShopSlideStep++;
     }
-    if (gSprites[7].unk4 > 0 && gSprites[6].unk14 == 0x80 &&
+    if (gSprites[7].x > 0 && gSprites[6].r == 0x80 &&
         D_80100BDC == 0x240) {
-        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+        gSprites[7].x = gSprites[8].x = gSprites[9].x =
             Shop_SlideDistance(0, gShopSlideStep);
     }
-    if (gDlgLineDone != 0 && gSprites[7].unk4 == 0 &&
-        gSprites[6].unk14 == 0x80) {
-        if ((gDlgTextState[6] != 0 && D_80084F12 == 0) || gDlgTextState[7] != 0) {
+    if (gDlgLineDone != 0 && gSprites[7].x == 0 &&
+        gSprites[6].r == 0x80) {
+        if ((gDlgTextState[6] != 0 && gSave[0].unk320[17].unk0 == 0) || gDlgTextState[7] != 0) {
             Dlg_DrawNextIcon();
         }
     }
-    if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && D_80092270 == 0) {
-        if (D_80084F12 != 0) {
+    if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && gSprites[7].x == 0) {
+        if (gSave[0].unk320[17].unk0 != 0) {
 #ifdef VERSION_JP
             Snd_PlaySe(3);
 #endif

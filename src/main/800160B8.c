@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     u8 minute, second, sector, track;
@@ -18,10 +19,6 @@ s32 CdPosToInt(CdlLOC *p);
 s32 CdRead(s32 sectors, u32 *buf, s32 mode);
 u8 *strcat(u8 *dst, u8 *src);
 u8 *strcpy(u8 *dst, u8 *src);
-extern u8 D_80010124[];
-extern u8 D_8001012C[];
-extern s32 gCdReadPending;
-extern u8 D_80051948[];
 
 static inline s32 find(u8 *str, u8 *pat) {
     u8 *p;

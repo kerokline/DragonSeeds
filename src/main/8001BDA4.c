@@ -1,11 +1,9 @@
 #include "common.h"
-
-extern s32 gAttractSkip[2];
-extern s32 gMode;
+#include "exe.h"
 
 /* US 0x8001BDA4 */
 void Mode_Start(void) {
-    gAttractSkip[0] = 0;
-    gAttractSkip[1] = 0;
-    gMode = 0x10001;
+    gAttractSkip.attractSkip = 0;
+    gAttractSkip.returnToTitleMenu = 0;
+    gMode.w = 0x10001;
 }

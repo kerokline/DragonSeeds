@@ -1,7 +1,7 @@
 #include "common.h"
+#include "exe.h"
 
 s32 DsPosToInt(s32 arg0);
-extern s32 D_80092060;
 
 /* US 0x8001B2E8 */
 void Snd_XaPositionCallback(u8 arg0, s32 arg1) {

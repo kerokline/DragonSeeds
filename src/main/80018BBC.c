@@ -1,12 +1,8 @@
 #include "common.h"
+#include "exe.h"
 
 void SsSeqClose(s16 arg0);
 void SsVabClose(s16 arg0);
-extern u8 D_8009216C[];
-extern u8 D_80092168[];
-extern s16 D_800922E8[];
-extern s16 D_800922D8[];
-extern s32 D_80092118[][2];
 
 /* US 0x80018BBC */
 void Snd_Unload(s32 mask) {
@@ -22,8 +18,8 @@ void Snd_Unload(s32 mask) {
                 D_80092168[i + 1] = 0;
                 SsVabClose(D_800922D8[i + 1]);
             }
-            D_80092118[i + 1][0] = -1;
-            D_80092118[i + 1][1] = -1;
+            D_80092118[i + 1].a = -1;
+            D_80092118[i + 1].b = -1;
         }
     }
 }

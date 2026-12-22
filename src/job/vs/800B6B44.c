@@ -1,28 +1,10 @@
 #include "common.h"
+#include "exe.h"
 #include "gte.h"
-
-/* PsyQ libgte/libgs/libgpu layouts. */
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
 
 typedef struct {
     s16 vx, vy;
 } DVECTOR;
-
-typedef struct GsCOORDINATE2 {
-    u32 flg;
-    MATRIX coord;
-    MATRIX workm;
-    void *param;
-    struct GsCOORDINATE2 *super;
-    struct GsCOORDINATE2 *sub;
-} GsCOORDINATE2;
 
 typedef struct {
     u32 tag;
@@ -63,21 +45,6 @@ typedef struct {
     s16 unkA;
 } Struct_800C4844;
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-} Struct_8008D6A0;
-
-typedef struct {
-    s32 unk0;
-    void *unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_8005AC80;
-
 s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);
 void GsSortPoly(void *arg0, void *arg1, u16 arg2);
@@ -86,9 +53,6 @@ void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
 s32 rand(void);
 
-extern Struct_8005AC80 gOt1[];
-extern Struct_8008D6A0 gModelGroundPos[];
-extern s16 D_800972FC;
 extern u16 gFxAuraType[];
 extern MATRIX D_800C4770;
 extern Struct_800C4844 D_800C4844[][16];
@@ -152,8 +116,8 @@ void Fx_DrawAuraMotes(s16 arg0) {
             D_800C4844[arg0][i].unk0 = rand();
             D_800C4844[arg0][i].unk8 = (rand() % 48 + 24) << 8;
             D_800C4844[arg0][i].unk4 = 0;
-            D_800C4844[arg0][i].unk2 = gModelGroundPos[arg0].unk0 + (rand() & 0x3FF) - 0x200;
-            D_800C4844[arg0][i].unk6 = gModelGroundPos[arg0].unk4 + (rand() & 0x3FF) - 0x200;
+            D_800C4844[arg0][i].unk2 = gModelGroundPos[arg0].vx + (rand() & 0x3FF) - 0x200;
+            D_800C4844[arg0][i].unk6 = gModelGroundPos[arg0].vz + (rand() & 0x3FF) - 0x200;
             D_800C4844[arg0][i].unkA = rand() % 4 + 1;
         }
         a = D_800C4844[arg0][i].unk0;

@@ -9,26 +9,6 @@ void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 s32 Menu_DrawChoices(s32 sel, s32 row, s32 count);
 void Dlg_DrawNextIcon(void);
 
-/* The field names are the US offsets. JP has shorter name fields, so the
- * JP fields are lower (as in 800C3144.c). */
-typedef struct {
-#ifdef VERSION_JP
-    /* 0x000 */ u8 unk0[0x214];
-    /* 0x214 */ s32 unk224;
-    /* 0x218 */ u8 unk228[0x110];
-    /* 0x328 */ u8 unk348;
-    /* 0x329 */ u8 unk349[0x46];
-    /* 0x36F */ u8 unk38F[7];
-#else
-    /* 0x000 */ u8 unk0[0x224];
-    /* 0x224 */ s32 unk224;
-    /* 0x228 */ u8 unk228[0x120];
-    /* 0x348 */ u8 unk348;
-    /* 0x349 */ u8 unk349[0x46];
-    /* 0x38F */ u8 unk38F[7];
-#endif
-} Unk84350;
-
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s16 unk4;
@@ -54,7 +34,6 @@ typedef struct {
 
 extern s32 gJunkShopStep;
 extern u8 gShopGearKind;
-extern Unk84350 gSave;
 extern s16 gJunkWeaponStats[][6];
 extern s16 gJunkReflectorStats[][6];
 extern u8 D_8010D34C;
@@ -74,12 +53,8 @@ extern s16 D_8010D368;
 extern s8 D_800FCEA4;
 extern UnkDAE0 D_8010DAE0;
 extern Unk24 D_8010D328;
-extern s16 D_800972FC;
-extern u8 gOt2[][20];
 extern s32 gDlgTextState[];
 extern s32 gDlgTextDone;
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
 
 /* US 0x800C9A44 */
 void JunkShop_OldGear(void) {
@@ -97,7 +72,7 @@ void JunkShop_OldGear(void) {
     ok = 0;
     if (gJunkShopStep < 0) {
         gJunkShopStep &= 0x7FFFFFFF;
-        if (gSave.unk348 <= D_8010D34C) {
+        if (gSave[0].unk320[0].unk28[0] <= D_8010D34C) {
             D_8010D36A = 0;
             D_8010D36C = 1;
             gDlgText = D_800FFBC4;
@@ -108,10 +83,10 @@ void JunkShop_OldGear(void) {
             if (D_8010D36C != 0) {
                 switch (gShopGearKind & 1) {
                 case 0:
-                    D_8010D364 = gJunkWeaponStats[gSave.unk38F[0]][0] / 4;
+                    D_8010D364 = gJunkWeaponStats[gSave[0].unk320[0].unk6F[0].unk0][0] / 4;
                     break;
                 case 1:
-                    D_8010D364 = gJunkReflectorStats[gSave.unk38F[6]][0] / 4;
+                    D_8010D364 = gJunkReflectorStats[gSave[0].unk320[0].unk6F[1].unk0][0] / 4;
                     break;
                 }
                 D_8010D366 = 0;
@@ -158,11 +133,11 @@ void JunkShop_OldGear(void) {
                 gChoiceCursor = 0;
                 gChoiceFrames = 0;
                 D_8010D322 = 0;
-                Tim_LoadEntryAt((gSave.unk38F[(gShopGearKind & 1) * 6] >> 1) -
+                Tim_LoadEntryAt((gSave[0].unk320[0].unk6F[gShopGearKind & 1].unk0 >> 1) -
                                   (t = (gShopGearKind & 1) * 39 - 0x37),
                               0x280, 0, 0x2C0, 0x1F9);
             } else {
-                gSave.unk38F[(gShopGearKind & 1) * 6] = D_8010D323;
+                gSave[0].unk320[0].unk6F[gShopGearKind & 1].unk0 = D_8010D323;
                 gJunkShopStep = 0x80000004;
                 D_800FCEA4 = 0;
             }
@@ -178,9 +153,9 @@ void JunkShop_OldGear(void) {
         D_8010DAE0.unkC = 0;
         D_8010DAE0.unkA = 0x68;
         D_8010DAE0.unk8 = 0x68;
-        D_8010D328.unk4 = D_8010DAE0.unk4 = (14 - D_8010D322) * (D_8010D322 - 14) - 0x70;
-        GsSortFastSprite(&D_8010D328, gOt2[D_800972FC], 1);
-        GsSortBoxFill(&D_8010DAE0, gOt2[D_800972FC], 1);
+        D_8010D328.x = D_8010DAE0.unk4 = (14 - D_8010D322) * (D_8010D322 - 14) - 0x70;
+        GsSortFastSprite(&D_8010D328, &gOt2[D_800972FC], 1);
+        GsSortBoxFill(&D_8010DAE0, &gOt2[D_800972FC], 1);
         if (D_8010D36A != 0) {
             if (gDlgTextDone != 0) {
                 ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
@@ -204,10 +179,10 @@ void JunkShop_OldGear(void) {
                 if (gPadPressed & SM_PAD_OK) {
                     Snd_PlaySe(1);
                     if (gChoiceCursor == 0) {
-                        gSave.unk38F[(gShopGearKind & 1) * 6] = D_8010D323;
-                        gSave.unk224 += D_8010D364;
-                        if (gSave.unk224 > 99999999) {
-                            gSave.unk224 = 99999999;
+                        gSave[0].unk320[0].unk6F[gShopGearKind & 1].unk0 = D_8010D323;
+                        gSave[0].unk224 += D_8010D364;
+                        if (gSave[0].unk224 > 99999999) {
+                            gSave[0].unk224 = 99999999;
                         }
                         Snd_PlaySe(9);
                         gJunkShopStep = 0x80000004;

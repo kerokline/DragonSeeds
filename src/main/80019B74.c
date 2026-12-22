@@ -1,35 +1,9 @@
 #include "common.h"
-
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-
-typedef struct {
-    u32 flg;
-    MATRIX coord;
-    MATRIX workm;
-    void *param;
-    void *super;
-    void *sub;
-} GsCOORDINATE2;
-
-typedef struct {
-    u32 attribute;
-    GsCOORDINATE2 *coord2;
-    void *tmd;
-    u32 id;
-} GsDOBJ2;
+#include "exe.h"
 
 void Model_MoveTexRows(s32 *p);
 void GsMapModelingData(u32 *p);
 void GsLinkObject4(u32 *tmd, GsDOBJ2 *obj, s32 n);
-extern u32 *D_80051EF4[];
-extern u32 *D_80051F04[];
-extern u32 *D_80051F14[];
-extern GsDOBJ2 D_8008BB58[][100];
-extern GsCOORDINATE2 D_8008D8F8[][100];
-extern s32 D_80092068[];
 
 /* US 0x80019B74 */
 void Model_LinkObjects(s32 pl, s32 hide0, s32 hide2) {

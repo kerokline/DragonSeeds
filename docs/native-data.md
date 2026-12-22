@@ -2,8 +2,8 @@
 
 Status: **measured** 2026-12-22 on `JOB/O1.X`, US (`SLUS_007.34`) and JP
 (`SLPS_015.14`). Only O1 uses this method in the tree. The pointer tests used
-`JOB/SM.X` (US) in a scratch copy. A line that says **inferred** or
-**estimate** is not a measurement.
+the exe (US and JP) and `JOB/SM.X` (US) in a scratch copy. A line that says
+**inferred** or **estimate** is not a measurement.
 
 ## The design
 
@@ -13,7 +13,7 @@ take the values from the disc in two forms.
 
 | | PS1 matching build | Native build |
 |---|---|---|
-| `DISC_INIT(name)` becomes | An initializer | Nothing: the object has memory only |
+| `DISC_INIT(name, TAG)` becomes | An initializer | Nothing: the object has memory only |
 | The values come from | C macros in `build/<version>/gen/` | A JSON file that a loader reads at start |
 | Written by | `gendata.py values`, from `make` | `gendata.py json`, at install |
 | Game data in the program | Yes: it is the retail image | **No** |
@@ -23,7 +23,7 @@ take the values from the disc in two forms.
 #define DISC_DATA "job/o1/data.h"
 #include "disc_data.h"
 
-Rect16 D_8009E6AC[11] DISC_INIT(D_8009E6AC);
+Rect16 D_8009E6AC[11] DISC_INIT(D_8009E6AC, SPRITE);
 ```
 
 | File | Holds |
@@ -31,9 +31,13 @@ Rect16 D_8009E6AC[11] DISC_INIT(D_8009E6AC);
 | `src/job/o1/data.c` | The definitions, in the order of the image |
 | `src/job/o1/o1.h` | The types, the layout checks, and one declaration for each object and function of O1 |
 | `include/disc_data.h` | The seam: the two forms of `DISC_INIT` |
+| `include/disc_tags.h` | The list of the purpose tags |
+| `include/disc_types.h` | The marks: `DISC_CONST`, `Glyph`, `GlyphS`, `PS1_FIXED` and `IN_IMAGE` |
+| `include/ps1_addr.h` | The seam for a fixed PS1 address: `PS1_ADDR` |
 | `include/layout.h` | The seam: size and offset checks at compile time |
 | `tools/native/gendata.py` | The generator |
 | `tools/native/gendata_table.h` | The C types of the loader table |
+| `tools/native/textcodec.py` | The change between glyph codes and text ([`text-codec.md`](text-codec.md)) |
 
 ### The C is the only description
 
@@ -55,6 +59,109 @@ A schema that writes the C header was not selected. The game C needs the types
 in C, and the PS1 build proves only the C. A schema adds a second language and
 one more place for an error.
 
+### Tags
+
+Each `DISC_INIT(name, TAG)` has one tag: the assumed purpose of the object.
+The JSON file and the loader table have it. The PS1 build does not see it.
+
+- The list is in `include/disc_tags.h`, one line for each tag. A tag that is
+  not in the list is an error, and an object with no tag is an error.
+- `UNKNOWN` is a correct tag. Use it when no evidence gives the purpose.
+- A lane can add a tag. Add it for a group of objects, not for one object.
+- The tags at the start: `UNKNOWN`, `TEXT`, `NAMES`, `STRING`, `FILES`,
+  `SPRITE`, `LAYOUT`, `ANIMATION`, `COLOR`, `MODEL`, `STATS`, `AI`, `SOUND`,
+  `INPUT`, `FUNCTIONS`, `MEMORY` and `STATE`. They come from the kinds in
+  [`data-map.md`](data-map.md) and the trace docs (**inferred**).
+- `gendata.py json --by-tag --out FOLDER` writes one file for each tag, for
+  example `job_o1_data.sprite.json`. The C does not change. `check --data`
+  takes all these files together, and each object must be in one of them.
+
+### Marks
+
+A mark is one word in a declaration. It changes no byte of the PS1 build. Put
+the same mark in the header and in the data file.
+
+| Mark | Use it for | PS1 | Host |
+|---|---|---|---|
+| `DISC_CONST u8 gTable[12]` | An object of `.rodata` | `const` | Nothing |
+| `s16 *DISC_CONST gLines[4]` | The same, for a table of pointers | `const` | Nothing |
+| `Glyph gText[293]`, `GlyphS gLine[72]` | Glyph text | `u16`, `s16` | The same |
+| `u8 *PS1_FIXED gBuffers[4]` | A pointer that holds a fixed address | Nothing | Nothing |
+| `void Title_Run(void) IN_IMAGE(dm);` | A target in another image | Nothing | Nothing |
+
+An object with `DISC_INIT` and a bare `const` is an error in each command. A
+`const` target of a pointer (`const u8 *gFiles[3]`) is correct.
+
+### Pointers
+
+The C type decides. A pointer member becomes a reference, and never a number.
+
+| The word goes to | JSON | C for PS1 |
+|---|---|---|
+| An object | `"gLines[0]"` | `&gLines[0]` |
+| A part of an object with no label | `"gList[1624]"`, `"gBox[2].w"` | `&gList[1624]` |
+| A function | `"Load_Dm"` | `Load_Dm` |
+| Another image | `"dm:Title_Run"`, `"exe:gMode"` | `Title_Run`, `&gMode` |
+| A fixed PS1 address | `"PS1_ADDR(0x80193000)"` | `PS1_ADDR(0x80193000)` |
+| Nothing | `null` | `0` |
+
+- **A part with no label.** The type of the target gives the path. The place
+  must be the start of an element or a member of the pointer's type. If not,
+  the tool stops and gives the nearest part. It does not round.
+- **A pointer to a number** can go to a number of the same size with the other
+  sign. The PS1 form then has a cast. A pointer to a byte or to `void` can go
+  to the start of any part.
+- **A fixed address** must have the mark `PS1_FIXED`. The value alone does not
+  prove it: `0x8010B000` in the exe is a file buffer, and `JOB/SM.X` also has
+  that address. The tool stops at a mark on an address in the exe or in the
+  image of the file.
+- **An exe pointer to an overlay** must have a target with `IN_IMAGE`. All
+  overlays load at one address, so an address does not tell the image. If two
+  declared functions are at one address, the tool stops. The name must be in
+  the symbol map of that overlay.
+- **An overlay pointer to the exe** needs only the usual declaration. An
+  overlay cannot point to a different overlay.
+
+**Numbers that look like addresses.** `check` and `json` print a warning, and
+they do not stop. The other disc is the evidence, if its image is there:
+
+| The other disc | The warning says | What to do |
+|---|---|---|
+| Has the same place at its own address | "It is an address" | Give the word a pointer type |
+| Has the same value | "a number or a fixed address" | Look at the C that uses it |
+| Has its overlay load address, as this disc has | "the load address of the overlays" | Keep the number, and report it |
+| Has a different value, or is not there | "It looks like an address" | Look at the C that uses it |
+
+The tool looks at each aligned word of the object, so it also finds an address
+in a `u8` array. For `u8` and `u16` it needs the proof of the first row.
+
+### Fixed addresses
+
+`PS1_ADDR(0x80160000)` is the one macro for a PS1 address (PLAN, section 4).
+On PS1 it is the constant, as a `void *`. On a host it is the call
+`Ps1_MapAddress(0x80160000)`, and the platform layer defines that function. It
+must stop for an address that it does not map. No game code uses the macro
+yet.
+
+### Glyph text
+
+The mark is the element type, `Glyph` or `GlyphS`. The tag alone is not
+sufficient, because a structure can hold text and numbers. An object with the
+tag `TEXT` must have a glyph element, or a pointer to one.
+
+- An array of glyphs is one string in the JSON file. An array of rows is an
+  array of strings.
+- `textcodec.py` makes the string. The tool changes it back and compares the
+  codes each time. `check --data` compares them with the disc.
+- If the codec is missing, or it does not give the codes again, the tool stops
+  and names the module.
+- `--text raw` writes the codes as numbers. The file then has `"text": "raw"`,
+  and `check` accepts it only with the same option.
+- An index in a reference counts codes in the memory of the game. It does not
+  count characters of the string.
+- A length does not include the padding. `docs/text-codec.md` counts from label
+  to label, so it gives one code more for `gStoryText`: 294 on US, 236 on JP.
+
 ### What the native loader needs
 
 `gendata.py table` writes a C file with the name, address and type of each
@@ -69,6 +176,44 @@ both targets. Use `LAYOUT_SIZE` and `LAYOUT_OFFSET` for it. A raw struct with a
 pointer needs a change of the reader, and this method does not solve it. O1 has
 only linked data. Its archive `DT\S2.DAT` is read with casts, not a struct.
 
+### The contract of the loader
+
+**What the table has.** `gendata_table.h` has the C types.
+
+- For the file: the format version, the disc, the image, the SHA-1 of the
+  image, and the C file.
+- For each object: the image, the name, the tag, the hash of the type, the host
+  address, the type, and `fill`.
+- An object with `fill` 0 is only the target of a reference. Another table
+  fills it, or it has no value from the disc.
+- For each function that a reference can go to: the image, the name and the
+  address.
+
+**What the loader must do.**
+
+1. Read all files of the image, and check them before it writes to an object.
+2. Compare `format`, `format_version`, `disc`, `image`, `image_sha1` and
+   `source` with the table.
+3. Find each object with `fill` 1 one time. Compare its `layout` and its `tag`.
+4. Check the range of each number, the length of each array, and the names of
+   the members. Do not use the order of the members.
+5. Fill the objects.
+
+**When it must stop** (CLAUDE.md, rule 4). Any check that is not true stops the
+program with a message. An object with no value stops it. So does an object
+that the program does not have, a reference that goes to nothing, and a fixed
+address with no map. The loader never leaves zeros in place of a value.
+
+**When it fills.** It fills the exe tables at start and at a reset. It fills the
+tables of one overlay at each load of that overlay. The `image` member selects
+the tables. A fill writes all members, so the first values come back.
+
+**References to another image.** The host address of each object and function
+is fixed when the program is linked. So the loader resolves `dm:Title_Run` when
+it fills the exe table, also when DM is not loaded. The name must be in the
+table with that image. If it is not there, the loader stops. The contents of an
+overlay object are correct only after the fill of that overlay, as on PS1.
+
 ## O1
 
 | | US | JP |
@@ -80,6 +225,9 @@ only linked data. Its archive `DT\S2.DAT` is read with casts, not a struct.
 | Objects with a pointer | 0 | 0 |
 | Objects with a type that is not known | 3 | 3 |
 
+- The tags: `gStoryText` is `TEXT`, and `D_8009E6AC` is `SPRITE`. `gDlgWork`,
+  `gStorySceneStep` and `D_8009E738` are `STATE`. The three objects that no C
+  reads are `UNKNOWN`.
 - The three unknown objects are 4 bytes each, and no C reads them: US
   `0x8009E704`, `0x8009E72C` and `0x8009E734`. They are `u8 [4]`.
 - `gDlgTextDone` and `gDlgPageWait` are not objects. They are the members
@@ -97,37 +245,78 @@ only linked data. Its archive `DT\S2.DAT` is read with casts, not a struct.
    address words. Find how each C file declares each object. The end of an
    object is not always at the next label.
 2. **Write the header.** Make `src/job/<name>/<name>.h` with the types and one
-   declaration for each object. Remove the `extern` lines from the C files.
-   Make inner objects into members.
+   declaration for each object. Include `common.h`, `disc_types.h` and
+   `layout.h`. Remove the `extern` lines from the C files. Make inner objects
+   into members.
 3. **Write `data.c`** (or `data_<part>.c`). Put the objects in address order.
    Give each length. Where the discs differ, use `VERSION_JP`. Define bytes
    that no C reads as `u8 name[N]`, with a comment.
-4. **Describe a pointer with its C type.** Declare the target in the header.
+4. **Give each object a tag.** Use the evidence: the C that reads it, the trace
+   docs, and the kind in the data map. With no evidence, use `UNKNOWN`.
+5. **Mark the text.** Use `Glyph` where the C has `u16`, and `GlyphS` where it
+   has `s16`. A `u8` or `s32` object is not glyph text.
+6. **Mark `.rodata`.** Use `DISC_CONST` in the header and in the data file.
+7. **Describe a pointer with its C type.** Declare the target in the header.
    `s16 *gTable[18]` gives `&gText[0]`, and `void (*gFuncs[20])(void)` gives
-   function names. Null gives `0`. The tool stops if an address goes to no
-   declared name, or to a part with another type.
-5. **Change the config.** `[0xD48, data, o1_data]` becomes
-   `[0xD48, .data, data]`. A `const` object needs a `.rodata` line. The objects
-   between two asm parts can have a data file of their own.
-6. **Add the JP address of each object** to the JP map of the image.
-7. **Check the functions:** `try.py -q` and `reloc.py -q` must print 0 on both
-   discs.
-8. **Check the data,** then build:
+   function names. Use `IN_IMAGE` and `PS1_FIXED` where "Pointers" says so.
+   Change an `s32` that holds an address to a pointer, and check that each
+   function still matches.
+8. **Change the config.** `[0xD48, data, o1_data]` becomes
+   `[0xD48, .data, data]`. A `DISC_CONST` object needs a `.rodata` line. The
+   objects between two asm parts can have a data file of their own.
+9. **Add the JP address of each object** to the JP map of the image.
+10. **Check the functions:** `try.py -q` and `reloc.py -q` must print 0 on both
+    discs.
+11. **Check the data** on both discs, then build:
 
-   ```sh
-   python3 tools/native/gendata.py check src/job/o1/data.c --version us
-   make
-   make VERSION=jp
-   ```
+    ```sh
+    python3 tools/native/gendata.py check src/job/o1/data.c --version us
+    python3 tools/native/gendata.py check src/job/o1/data.c --version jp
+    make
+    make VERSION=jp
+    ```
 
-9. **Write the native files** and check them:
+    Read each warning. Correct the type, or write in the report why the word is
+    a number.
+12. **Write the native files** and check them, on both discs:
 
-   ```sh
-   python3 tools/native/gendata.py json  src/job/o1/data.c --version us --out build/us/native/o1.json
-   python3 tools/native/gendata.py table src/job/o1/data.c --version us --out build/us/native/o1_table.c
-   python3 tools/native/gendata.py check src/job/o1/data.c --version us --data build/us/native/o1.json
-   gcc -std=gnu89 -DVERSION_US -Iinclude -Itools/native -I. -c build/us/native/o1_table.c -o build/us/native/o1_table.o
-   ```
+    ```sh
+    python3 tools/native/gendata.py json  src/job/o1/data.c --version us --out build/us/native/o1.json
+    python3 tools/native/gendata.py table src/job/o1/data.c --version us --out build/us/native/o1_table.c
+    python3 tools/native/gendata.py check src/job/o1/data.c --version us --data build/us/native/o1.json
+    gcc -std=gnu89 -DVERSION_US -Iinclude -Itools/native -I. -c build/us/native/o1_table.c -o build/us/native/o1_table.o
+    ```
+
+### When the tool stops
+
+| Message | What to do |
+|---|---|
+| "no object that the file declares is there" | Declare the target with its length. The message gives the nearest name. |
+| "no part of the type ... starts there" | The type of the target or of the pointer is wrong. Do not change the pointer to a number. |
+| The first bad word is in the middle of a table | The table ends there. Define the bytes after it as another object. |
+| "... is not supported yet" | See the next list. Leave that object and its part of the section as asm, and report it. |
+
+**Types that are not supported.** A header can have a union, an enum, a bit
+field or a `float`. An object with `DISC_INIT` cannot. In the declarations of
+the C (US), the objects that are still asm need these:
+
+| Construct | Objects with a value from the disc |
+|---|---|
+| `float` | 2 in SM: `D_8010D2B0` and `D_8010D2B8` |
+| Bit field | 2 in SM: `D_8010D0C0` and `D_8010D0E0` |
+| Union | None. `gSave`, `gStoryState` and `gCmStep` have one, and they are BSS |
+| Enum, `double`, `long long` | None |
+
+This count reads the type names in `src/`. An object with no declaration is not
+in it. BSS objects need no value, and `DISC_INIT` is not for them.
+
+### An exe table that points to an overlay
+
+The linker of the exe needs the address of each overlay function. Do not add
+these names to `config/symbol_addrs.<version>.txt`: each overlay reads that
+file too. In a scratch copy, `Demo_SetupBattle` (DM, US `0x8009DF50`) in that
+file made the link of SM fail, because SM has data at that address. Put the
+names in a map of their own, and give that map only to the exe config.
 
 `make` finds each file named `data*.c`, so the `Makefile` needs no new line.
 
@@ -152,13 +341,45 @@ only linked data. Its archive `DT\S2.DAT` is read with casts, not a struct.
 | O1 loaded on x86-64, JP | 316 of 316 numbers equal the disc |
 | 25 objects of SM, with a table of 18 data pointers (US, scratch) | SM has the retail SHA-1. 1,568 numbers and 18 pointers are correct on the host. |
 | `gSmSceneFuncs`, 20 function pointers (US, scratch) | The same. 20 pointers are correct. |
-| One `const` object of SM (US, scratch) | SM has the retail SHA-1. No native form (see "Open") |
+| One `DISC_CONST` object of SM (US, scratch) | SM has the retail SHA-1. 12 numbers are correct on the host. |
+| 24 text objects of the same SM test, as decoded text | Each code equals the disc after the change to text and back |
 
-The host test was a program in `build/native-data-pilot/` with a small JSON
-reader. It is not in the tree and it is not the loader of the game. It filled
-each object with `0xA5` first, loaded the file two times, and compared each
-field with the image. It took the PS1 addresses from the linked ELF, not from
-`gendata.py`. GCC used `-fsanitize=address,undefined`.
+**The second test (2026-12-22, scratch, US and JP).** All game `.data` of the
+exe before the library (US `0x8005186C`-`0x800523A8`) and two pieces of its
+`.rodata` moved to three data files.
+
+| | US | JP |
+|---|---|---|
+| Objects | 55 | 53 |
+| `DISC_CONST` objects in `.rodata` | 19 (4,968 bytes) | 19 (4,968 bytes) |
+| Pointers that are correct on the host | 391 | 389 |
+| Of these, to a part with no label | 339 | 339 |
+| Of these, in a struct | 104 | 104 |
+| Of these, to a function of an overlay | 18 | 18 |
+| Fixed addresses | 20 | 20 |
+| Numbers that are correct on the host | 5,369 | 5,309 |
+| `make` | OK for all 8 images | OK for all 8 images |
+
+The pointers go from one data file to objects in another, and the test linked
+the three tables. Each load ran two times, for one file and for one file for
+each tag. GCC 15 used `-fsanitize=address,undefined`. Clang 21 gave the same
+result.
+
+- With `s32` in place of the pointers of `D_80051F1C`, the tool gave the warning
+  "It is an address" for all 220 words, on both discs. It also found the two
+  addresses in the `u8` array `D_80051948`.
+- A pointer from an overlay to the exe has no real example. A test with a
+  declaration that the game does not have gave the correct names on both discs.
+- The tool reads `include/exe.h` and `include/psyq.h` of the exe lane. The sizes
+  that it calculated for 232 objects (US) and 221 (JP) are the sizes of the PS1
+  compilers.
+
+The first host test was a program in `build/native-data-pilot/` with a small
+JSON reader. The second is in `build/native-data-gen/` and uses json-c 0.18.
+This text describes the first. It is not in the tree and it is not the loader
+of the game. It filled each object with `0xA5` first, loaded the file two
+times, and compared each field with the image. It took the PS1 addresses from
+the linked ELF, not from `gendata.py`. GCC used `-fsanitize=address,undefined`.
 
 The test program stopped with a message for each of these files: an object is
 missing, a type hash is different, and a number is too large for its type.
@@ -186,13 +407,15 @@ objects. Time is the best of 10 runs, with the file in memory cache: WSL, GCC
 - **Speed and size** do not decide: 10 ms at start and less than 4 MB.
 - **Reading and diffs** are for JSON. An array of structs has one element on
   each line, and each member has its name. A binary file needs a tool.
-- **Pointers.** JSON has a name: `"D_800E4F44[0]"`, `"nodes[1].next"`,
-  `"Town_Load"` or `null`. The test of the binary form had no pointers. It needs
-  a table of names.
-- **Dependency.** The test reader is about 60 lines of C. It reads only the JSON
-  that `gendata.py` writes: numbers, names with no escapes, and members in the
-  order of the type. A reader for files that people edit must accept more.
-  A permissive library is the other choice.
+- **Pointers.** JSON has a name (see "Pointers"). The test of the binary form
+  had no pointers. It needs a table of names.
+- **Dependency.** json-c (see "Decisions").
+- **Standard JSON.** The file is UTF-8 with no byte order mark. All numbers are
+  integers from -2,147,483,648 to 4,294,967,295. No meaning is in the order of
+  the members or in the white space. A file with sorted members and other white
+  space passed `check` and the loader.
+- **A name that is there two times.** json-c keeps the last one with no message.
+  `gendata.py check` stops at it.
 - **US and JP** have the same object names. Lengths and values differ, so each
   disc has its own file. The file has the disc and the SHA-1 of its image.
 
@@ -224,25 +447,24 @@ and the Cygnus compiler gave the same 200,000 bytes for both, in less than
   header. `Dlg_AnimateFace` had an argument at the call and none at the
   definition. The unused argument changes no code.
 - After a change to a config, delete the `.split-job_<name>` stamp only.
-- The tool prints a note for a 32-bit number in the RAM range. The type can be
-  a pointer that no one found. It does not look at 16-bit numbers.
+- json-c 0.18 with the flag `JSON_TOKENER_STRICT` refuses each byte above
+  `0x7F`, so it refuses all JP text (measured). The
+  [change log](https://github.com/json-c/json-c/blob/master/ChangeLog) of 0.19
+  has the correction, issue 875. Without the flag, 0.18 reads the text, and it
+  also accepts a comma after the last member.
 - `LAYOUT_OFFSET` cannot use the same form on all compilers. The old compilers
   have no `offsetof`. The null-pointer form gives a warning on a modern one.
 
-## What the pilot does not prove
+## What the tests do not prove
 
 - **An image with thousands of objects.** O1 has 8. The label list of SM (US)
   has 1,041. The time to find types and ends is the large part (**inferred**).
-- **Pointers inside structs on real data.** A synthetic struct passed, with both
-  PS1 compilers and the change to JSON names and back. It was not loaded on the
-  host.
-- **Pointers in the JP build.** The pointer tests used US only.
 - **Data that overlays share with the exe.** The exe reads one object of an
   overlay (`native-spike.md`, section 4).
-- **A pointer from one data file to an object in another.** The table has the
-  external objects, but no test linked two tables.
 - **Layouts that differ between the discs.** O1 differs in one length only.
-- **Unions, bit fields, enums, `float` and `double`.** The tool stops at them.
+- **Unions, bit fields, enums, `float` and `double`.** The tool stops at an
+  object that has one.
+- **json-c 0.19.** The tests used 0.18, the version of Ubuntu.
 - **A pointer to the end of an array.** The tool stops.
 - **String literals.** Text that a function uses as a literal is compiled into
   its object, so it is also in a native program. O1 has one: a file name.
@@ -277,13 +499,13 @@ Work that the decisions add:
    one JSON file for each group. The list of groups is not designed yet. At
    each load of an overlay, the loader must find the objects of that overlay
    in the group files.
-3. **Text.** A text object can move only when its code map is complete and
-   reversible on its disc: text to codes must give the bytes of the disc. The
-   US codes for letters and digits are decoded. The JP codes are decoded only
-   in part ([`text.md`](text.md)). So the JP code map and a round-trip test on
-   each text table of both discs come before the text objects. `gendata.py
-   check --data` must do that test. 431 US objects with no C declaration are
-   reached only through other data, and most are text lines of SM
+3. **Text.** Done for the codec (2026-12-22, [`text-codec.md`](text-codec.md)):
+   `tools/native/textcodec.py` writes each known code as its character and
+   each other code as an escape, so text to codes gives the bytes of the
+   disc for each object. No text object waits for a complete map. 99.93 % of
+   the US text units and 92.64 % of the JP units decode to a character or a
+   named control code. 431 US objects with no C declaration are reached only
+   through other data, and most are text lines of SM
    ([`data-map.md`](data-map.md)).
 4. **One program.** 219 C files have a `VERSION_JP` conditional, and array
    lengths differ between the discs. The matching C does not change for this
@@ -296,6 +518,12 @@ Work that the decisions add:
 6. **Exe header.** 250 objects that two or more files share have
    declarations that disagree ([`data-map.md`](data-map.md)). Each function
    must still match after it takes the shared declaration.
+
+**What the tool does now (2026-12-22).** The purpose tag of item 2, and one file
+for each tag of one data file. The text of item 3, with the test in
+`check --data`. The macro of item 5, `DISC_CONST`. The table and the file have
+what a refill at each overlay load needs. Not done: the pin of item 1, the
+groups over all images, item 4, and the loader of the game.
 
 ## The order of work
 

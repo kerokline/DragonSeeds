@@ -1,75 +1,11 @@
 #include "common.h"
-
-#ifdef VERSION_JP
-/* JP (JP disc) has another layout of gSave (as in JP 0x800A3B4C):
-   0xD80 bytes for each element, 0x72 for each entry, and the fields after
-   the name 0x10 bytes lower. The fields keep their US names. The entry
-   count is a guess. */
-typedef struct {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ u8 unk2;
-    /* 0x03 */ u8 unk3;
-    /* 0x04 */ s16 unk4[6];
-    /* 0x10 */ u8 unk10[0x1A];
-    /* 0x2A */ s16 unk3A;
-    /* 0x2C */ s16 unk3C;
-    /* 0x2E */ s16 unk3E;
-    /* 0x30 */ s16 unk40;
-    /* 0x32 */ s16 unk42;
-    /* 0x34 */ s16 unk44;
-    /* 0x36 */ s16 unk46;
-    /* 0x38 */ u8 unk48[0x18];
-    /* 0x50 */ u8 unk60;
-    /* 0x51 */ u8 unk61[0xE];
-    /* 0x5F */ u8 unk6F;
-    /* 0x60 */ u8 unk70[5];
-    /* 0x65 */ u8 unk75;
-    /* 0x66 */ u8 unk76[0xC];
-} D_80084350_entry_t;
-
-typedef struct {
-    u8 unk0[0x310];
-    D_80084350_entry_t unk320[23];
-    u8 unkD4E[0x32];
-} D_80084350_t;
-#else
-typedef struct {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ u8 unk2;
-    /* 0x03 */ u8 unk3;
-    /* 0x04 */ s16 unk4[10];
-    /* 0x18 */ u8 unk18[0x22];
-    /* 0x3A */ s16 unk3A;
-    /* 0x3C */ s16 unk3C;
-    /* 0x3E */ s16 unk3E;
-    /* 0x40 */ s16 unk40;
-    /* 0x42 */ s16 unk42;
-    /* 0x44 */ s16 unk44;
-    /* 0x46 */ s16 unk46;
-    /* 0x48 */ u8 unk48[0x18];
-    /* 0x60 */ u8 unk60;
-    /* 0x61 */ u8 unk61[0xE];
-    /* 0x6F */ u8 unk6F;
-    /* 0x70 */ u8 unk70[5];
-    /* 0x75 */ u8 unk75;
-    /* 0x76 */ u8 unk76[0xC];
-} D_80084350_entry_t;
-
-typedef struct {
-    u8 unk0[0x320];
-    D_80084350_entry_t unk320[25];
-    u8 unkFD2[0x2E];
-} D_80084350_t;
-#endif
+#include "exe.h"
 
 typedef struct {
     s16 unk0;
     s16 unk2;
 } D_800A81C4_t;
 
-extern D_80084350_t gSave[];
 extern D_800A81C4_t D_800A81C4[];
 #ifdef VERSION_JP
 extern s16 gSpeciesNames[][8];
@@ -134,7 +70,7 @@ void Dragon_DrawStats(s32 arg0, s32 arg1) {
     Text_DrawGlyph(0x5A7, arg0 * 160 + 0x74, 0xA0, 3);
     Text_DrawNumber(gSave[arg0].unk320[arg1].unk60, arg0 * 160 + 0x80, 0xA0, 2);
     Text_DrawNumber(gSave[arg0].unk320[arg1].unk3E, arg0 * 160 + 0x58, 0xB0, 3);
-    v = gSave[arg0].unk320[arg1].unk6F;
+    v = gSave[arg0].unk320[arg1].unk6F[0].unk0;
     if (v < 100) {
         if (v & 1) {
             Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
@@ -145,7 +81,7 @@ void Dragon_DrawStats(s32 arg0, s32 arg1) {
             Text_DrawGlyph(gWeaponNames[v][d], d * 12 + 0x20 + arg0 * 160, 0xC0, 3);
         }
     }
-    v = gSave[arg0].unk320[arg1].unk75;
+    v = gSave[arg0].unk320[arg1].unk6F[1].unk0;
     if (v < 78) {
         if (v & 1) {
             Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
@@ -194,7 +130,7 @@ void Dragon_DrawStats(s32 arg0, s32 arg1) {
     Text_DrawGlyph(0x5A7, arg0 * 160 + 0x74, 0xA0, 3);
     Text_DrawNumber(gSave[arg0].unk320[arg1].unk60, arg0 * 160 + 0x80, 0xA0, 2);
     Text_DrawNumber(gSave[arg0].unk320[arg1].unk3E, arg0 * 160 + 0x58, 0xB0, 3);
-    v = gSave[arg0].unk320[arg1].unk6F;
+    v = gSave[arg0].unk320[arg1].unk6F[0].unk0;
     if (v < 100) {
         if (v & 1) {
             Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
@@ -205,7 +141,7 @@ void Dragon_DrawStats(s32 arg0, s32 arg1) {
             Text_DrawGlyph(gWeaponNames[v][i], i * 8 + 0x20 + arg0 * 160, 0xC0, 3);
         }
     }
-    v = gSave[arg0].unk320[arg1].unk75;
+    v = gSave[arg0].unk320[arg1].unk6F[1].unk0;
     if (v < 78) {
         if (v & 1) {
             Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);

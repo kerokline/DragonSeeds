@@ -1,13 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    s32 vx;
-    s32 vy;
-    s32 vz;
-    u8 r;
-    u8 g;
-    u8 b;
-} Struct_8008A9D8;
+#include "exe.h"
 
 typedef struct {
     s32 vx;
@@ -18,13 +10,12 @@ typedef struct {
     s32 b;
 } Struct_800C90A8;
 
-void GsSetFlatLight(s32 arg0, Struct_8008A9D8 *arg1);
+void GsSetFlatLight(s32 arg0, GsF_LIGHT *arg1);
 void GsSetAmbient(s32 arg0, s32 arg1, s32 arg2);
 void GsSetLightMode(s32 arg0);
 void SetFogNearFar(s32 arg0, s32 arg1, s32 arg2);
 void SetFarColor(s32 arg0, s32 arg1, s32 arg2);
 
-extern Struct_8008A9D8 D_8008A9D8[];
 extern Struct_800C90A8 D_800C90A8[];
 extern s32 gArenaId;
 extern s32 D_800C90F0[];

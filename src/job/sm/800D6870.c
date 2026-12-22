@@ -4,10 +4,6 @@
 s32 Rng_Range(s32 arg0);
 void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
-extern s32 gPadPaused;
-extern u8 gOt0[][20];
-extern s16 D_800972FC;
-extern Unk24 D_800922B4;
 extern u8 gDlgEmptyLine[];
 extern void *gDlgText;
 extern s32 gDlgTextState[];
@@ -35,7 +31,7 @@ void Shop_DrawFace(Unk24 a, Unk24 b) {
     }
 #endif
     if (r == 0 || D_8010DA90 - D_8010DA94 < 7) {
-        GsSortFastSprite(&a, gOt0[D_800972FC], 1);
+        GsSortFastSprite(&a, &gOt0[D_800972FC], 1);
         if (r == 0) {
             D_8010DA94 = D_8010DA90;
         }
@@ -57,19 +53,19 @@ void Shop_DrawFace(Unk24 a, Unk24 b) {
     if (D_8010DA9E != 0) {
         D_8010DA9C = 2;
     } else if (D_8010DA9C != 2) {
-        D_800922B4.unk0 = 0x01000000;
-        D_800922B4.unkC = 0x19;
-        D_800922B4.unk10 = 0x2C0;
-        D_800922B4.unk12 = 0x1F2;
-        D_800922B4.unk14 = D_800922B4.unk15 = D_800922B4.unk16 = 0x80;
-        D_800922B4.unkE = 0;
-        D_800922B4.unk1A = 0;
-        D_800922B4.unk18 = 0;
-        D_800922B4.unk1E = 0x1000;
-        D_800922B4.unk1C = 0x1000;
-        D_800922B4.unk20 = 0;
-        D_800922B4.unkF = D_8010DA9C * 40 + 0x20;
-        GsSortFastSprite(&b, gOt0[D_800972FC], 1);
+        D_800922B4.attribute = 0x01000000;
+        D_800922B4.tpage = 0x19;
+        D_800922B4.cx = 0x2C0;
+        D_800922B4.cy = 0x1F2;
+        D_800922B4.r = D_800922B4.g = D_800922B4.b = 0x80;
+        D_800922B4.u = 0;
+        D_800922B4.my = 0;
+        D_800922B4.mx = 0;
+        D_800922B4.scaley = 0x1000;
+        D_800922B4.scalex = 0x1000;
+        D_800922B4.rotate = 0;
+        D_800922B4.v = D_8010DA9C * 40 + 0x20;
+        GsSortFastSprite(&b, &gOt0[D_800972FC], 1);
     }
 #ifndef VERSION_JP
     if (gPadPaused == 0)

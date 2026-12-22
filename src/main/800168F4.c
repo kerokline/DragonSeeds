@@ -1,9 +1,9 @@
 #include "common.h"
+#include "exe.h"
 
 s32 CdSync(s32 arg0, s32 arg1);
 s32 File_StartLoad(u8 *arg0, s32 arg1);
 s32 CdReadSync(s32 arg0, s32 arg1);
-extern s32 gCdReadPending;
 
 /* US 0x800168F4 */
 s32 File_Load(u8 *name, s32 dest) {

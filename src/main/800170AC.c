@@ -1,5 +1,5 @@
 #include "common.h"
-extern u8 D_8008AA98;
+#include "exe.h"
 u8 Lzss_SetChunkSize(u8 arg0) {
     D_8008AA98 = arg0;
     return arg0;
