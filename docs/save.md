@@ -12,11 +12,12 @@ part (see "Not done").
 - The save block `gSave` (`0x1000` bytes on US) is the memory card
   file itself. `Save_Run` fills its first `0x200` bytes with the card
   header and the icon, puts a checksum in the last byte, and writes all
-  `0x1000` bytes from file offset 0.
+  `0x1000` bytes from file offset 0. Then it writes the same block a second
+  time, from file offset `0x1000`. So the file holds two copies.
 - The checksum is the 8-bit sum of bytes `0x000` to `0xFFE`. It is in byte
   `0xFFF`. The TM and VM load code tests the same sum.
 - A new file name is `BASLUS-00734` and five more characters. Four come
-  from two bytes of a session record. The last is the first free one of
+  from two sums of the player's name. The last is the first free one of
   `0` to `E`.
 
 ## The save block as a file
@@ -48,7 +49,13 @@ TM reads the title back from the save block for its debug print
 
 The setup of `Save_Run` (`0x800A84C0`-`0x800A8508`) also copies 8 bytes
 from `0x80088690` to save offset `0xFE7` and 4 bytes from `0x8008A718` to
-offset `0xFE3`. The meaning of these 12 bytes is not known.
+offset `0xFE3`. These 12 bytes are the options (read in the matched C,
+2026-12-21). `LoadGame_Run` (DM `0x800A1624`) copies them back:
+
+| Offset | Exe | Meaning |
+|---|---|---|
+| `0xFE3` | `gSoundOptions` `0x8008A718` | 4 bytes. Byte 1 is the music volume, byte 2 the sound volume and byte 3 the mono switch. No code that reads byte 0 was found |
+| `0xFE7` | `gOptions` `0x80088690` | 8 bytes. Bytes 0 to 3 are the battle page of the option menu, and bytes 4 and 5 the button layout |
 
 ## The checksum
 
@@ -79,7 +86,7 @@ as TM does:
 | port | `0x00` | `D_8010D170` |
 | file name | `0x04` | 28 bytes |
 | buffer | `0x20` | `0x80084350` |
-| file offset | `0x24` | 0 |
+| file offset | `0x24` | 0, then `0x1000` for the second copy |
 | size | `0x28` | `0x1000` |
 
 Then it sets the command in `gCardPort[port].unk1C` (the port record is
@@ -91,8 +98,23 @@ Then it sets the command in `gCardPort[port].unk1C` (the port record is
 | `D_8010D1F0` is 0 | the name at `0x80086360 + 0x4C` | 1 | 8 | `"NEW CONT\n"` |
 | other | a new name (below) | 1 | 8 | `"NEW NEW\n"` |
 
-**inferred**: command 2 writes an existing file, and command 1 makes a new
-file and writes it. The save messages (`0x800E4F44`-`0x800E5B64`) have
+The last-but-one column, `unk24`, is the start value of the result word of
+the create and delete steps (8 is busy, 0 is done).
+`Card_Update` (`0x80018218`) runs the commands (read in the matched C,
+2026-12-21). It tests the card first. Then its state is the command times 16.
+What each library call does is **inferred**:
+
+| Command | What it does |
+|---|---|
+| 1 | Make a new file, then write it (it goes on into command 2) |
+| 2 | Write an existing file |
+| 3 | Read |
+| 4 | Format the card |
+| 5 | Accept the card |
+| 7 | Delete a file |
+| 8 | Test the card |
+
+The save messages (`0x800E4F44`-`0x800E5B64`) have
 lines for both: overwrite the data, or save new data, and a line for a
 missing load file. `0x80086360 + 0x4C` is the name of the file that was
 loaded (TM reads it as `D_800863AC`, 0x68 bytes for each port).
@@ -111,8 +133,15 @@ loaded (TM reads it as `D_800863AC`, 0x68 bytes for each port).
    (`gCardDir`, `func_80049FE0` with 17, **inferred**: `strncmp`). Use the
    first name that no file has.
 
-The meaning of session offsets `0x44` and `0x48` is not known. The same
-session record is used by `func_8009FDD4` (`D_800863A0`).
+Session offsets `0x44` and `0x48` come from the player's name
+(`gPlayerNameSums` `0x800C2690`). `NameEntry_Run` (DM `0x800A5D00`) adds the
+name codes at the even places and at the odd places, and keeps the low byte
+of each sum. DM `0x800A35B4` copies the sums in its state 21. Session offset
+`0x40` (`D_800863A0`) is 1 while the game has no file. A new game sets it to
+1. A load and a good save set it to 0.
+
+The title suffix `D_8008A858` is the player's name as two-byte characters
+(`gPlayerNameString` `0x800C2698`).
 
 ## The state machine
 
@@ -130,8 +159,13 @@ Read so far:
 | 5, 7, 9, 11, 13, 21, 35, 37, 39, 41 | | Call `func_80018218` and wait for the card |
 | 7 | `0x800A8794` | Compare the names in the directory with the loaded file name (`D_800863AC`) and with `"BASLUS-00734"`. It has nine stores to the state word, and five of them store 0 |
 | 10 | `0x800A8F4C` | Build the header, select the name and command, compute the checksum, and start the write |
-| 12 | `0x800A964C` | The same write with the name `D_800863AC` and the same checksum code. **inferred**: the retry or overwrite path |
-| 30-34 | `0x800A9AA4`-`0x800A9C10` | List the files of this game (`D_800920A0`) by name, for the "select a file to overwrite" choice. **inferred** from the message table |
+| 11 | | Wait for the first write. No error goes to state 12. An error goes to state 30 |
+| 12, 13 | `0x800A964C` | Write the same block again, with command 2 and file offset `0x1000`, and wait. No error goes to state 100. An error goes to state 30 |
+| 20, 21 | | Format the card (command 4) and wait |
+| 30 | `0x800A9AA4` | Show an error message |
+| 31-39 | | List the files of this game (`D_800920A0`) by name, and select one |
+| 40, 41 | | Delete the selected file (command 7). Then state 8 writes a new file |
+| 42 | | Show a message after a file list that could not be read |
 | 100 | `0x800AA32C` | Leave |
 
 ## What this means for a player
@@ -139,7 +173,8 @@ Read so far:
 - One save is one card block.
 - The game data starts at file offset `0x200`. Any tool that edits a save
   must also fix the byte at `0xFFF`: the sum of all other bytes, modulo
-  256.
+  256. The second copy at file offset `0x1000` needs the same edit, and its
+  sum is at `0x1FFF`.
 - A new save gets a new file. The game does not reuse a name that the card
   already has.
 
@@ -160,19 +195,14 @@ This table collects what other docs and this trace have measured about the
 | `0xC4E` | 2 | flags: bits 0, 2, 4, 5 and 6 set by `Tournament_Run`, bit 3 opens the forest catch | [`forest.md`](forest.md) |
 | `0xC54` | | the list of 16 champions | [`names.md`](names.md), scene 5 |
 | `0xFD4` | 15 | trophy flags | [`names.md`](names.md), scene 5 |
-| `0xFE3`-`0xFEE` | 12 | copied in by `Save_Run` | this doc |
+| `0xFE3`-`0xFEE` | 12 | the options, copied in by `Save_Run` | this doc |
 | `0xFFF` | 1 | checksum | this doc |
 
 ## Not done
 
 - The per-state flow of `Save_Run`: which message each state shows, the
-  yes/no choices, the format path and the error paths. The message tables
+  and the yes/no choices. The message tables
   are `0x800E4F44`-`0x800E5B64` ([`text.md`](text.md)).
-- The meaning of card commands 1 and 2 in `func_80018218`. Read its jump
-  table `jtbl_80010174`.
-- Session offsets `0x40`, `0x44` and `0x48` of `0x80086360`, and the 12
-  bytes at `0xFE3`.
-- The DM load path, and whether it tests the checksum.
 - The JP header and title.
 
 ## For a matching try

@@ -188,8 +188,9 @@ Other facts from the stage steps (read from the disassembly):
   WISDOM.
 - The 8 to 12 of stage 2 comes from `record 0x2E * 100 / record 0x2C`:
   8 below 50, 9 below 75, 10 below 90, 11 below 95, and 12 from 95.
-  **inferred**: `0x2C` is the count of fights and `0x2E` the count of
-  wins, because the quotient is used as a percentage.
+  `0x2E` is the count of wins (**measured** 2026-12-21, US: the ending
+  poster, [`two-player.md`](two-player.md)). **inferred**: `0x2C` is the
+  count of fights, because the quotient is used as a percentage.
 - A step with a stage above 0 also adds `(100 - that percentage) / 20`
   to ATTACKS, 99 at most, when `0x2C` is more than 0.
 

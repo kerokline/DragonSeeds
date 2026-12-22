@@ -188,9 +188,12 @@ it is not 0, the step reads the result of the battle:
 4. On no win: record `0x30` gets 1. When `+0x20` is 1, record `0x00`
    becomes 0: the dragon is dead. Then the tournament ends.
 
-**inferred**: `0x2C` counts fights, `0x2E` wins, `0x30` the other results
-(losses, and ties if the battle has them) and `0x32` kills. This agrees
-with the win percentage of [`breeding.md`](breeding.md).
+`0x2E` counts wins, `0x30` losses and `0x32` kills (**measured**
+2026-12-21, US: the labels of the ending poster,
+[`two-player.md`](two-player.md)). **inferred**: `0x2C` counts fights. This
+agrees with the win percentage of [`breeding.md`](breeding.md). A
+one-player draw stores 1 to `+0x18` (VS `Battle_EndOnePlayer`
+`0x800BD314`), so step 4 counts it as a loss.
 
 After three wins (round count 3), the dragon is champion of the rank:
 
@@ -379,8 +382,8 @@ here.
 
 `gBattleCtx` is in the exe (`.bss`). Both `Tournament_Run` and `Wager_Run`
 fill it. The values below are measured from the code that writes or reads
-them. What VS writes to the result words is **inferred** from how the
-town reads them.
+them. [`battle-systems.md`](battle-systems.md) ("How the result goes back")
+has what VS writes to the result words.
 
 | Word | Offset | Meaning |
 |---|---|---|
@@ -469,8 +472,8 @@ town reads them.
   only at the top level. It draws a panel of sprites from `0x800F0B54` and
   one number with `func_8001B324`. Its eleven arguments place the rows.
 - What `VS.X` does with the battle parameters at `0x80084340` and with the
-  derived values. What writes the result words.
-- The meaning of save `+0x238` bit 1 and `D_800884C0`.
+  derived values, as seen from the town. The battle docs have the VS side.
+- The meaning of save `+0x238` bit 1.
 - The values of the opponent tables are not compared with play.
 - JP (`0x800AC284`) is not compared.
 

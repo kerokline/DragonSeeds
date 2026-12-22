@@ -118,13 +118,15 @@ window (as in `WeaponShop_OldGear`, `src/job/sm/800C3144.c`).
 3. `D_8010D34C` is the stock list, 0 to 2. `WeaponShop_Buy` sets it from
    the stage of the active dragon (see [`town.md`](town.md)).
 4. The row count is `D_8010D2C8[list] + 2` for weapons and
-   `D_8010D2D0[list] + 2` for reflectors.
-5. Row `r` is the item `D_800F8750[list][r] + D_800F8920[list]` (weapons)
-   or `D_800F8768[list][r] + D_800F8920[list + 3]` (reflectors). The row
+   `D_8010D2D0[list] + 1` for reflectors.
+5. Row `r` is the item `(D_800F8750[list][r] + D_800F8920[list]) * 2`
+   (weapons) or `(D_800F8768[list][r] + D_800F8920[list + 3]) * 2`
+   (reflectors). The row
    tables have 8 bytes for each list.
 6. For each row it draws 12 glyphs of the name (`0x800F6E2C` or
    `0x800F778C`, rows of 12 glyphs) and the price: the halfword of
-   `0x800F7EDC` or `0x800F8398` (rows of 20 bytes) times the factor,
+   `gShopWeaponStats` (`0x800F7EDC`) or `gShopReflectorStats`
+   (`0x800F8398`) (rows of 12 bytes, six `s16`) times the factor,
    changed to an integer, drawn by `func_800C3EE0`.
 
 The price uses `__floatsisf`, `__mulsf3` and `__fixsfsi`. So the price

@@ -28,7 +28,7 @@ Addresses are US. After the renames, `make` and
 | `Text_SetGlyphSprite` | `0x8001B5A4` | read: sets position, texture page and size from a glyph code |
 | `Text_SetGlyphStyle` | `0x8001B834` | read: stores colour, scale and rotation in `gTextSprite` |
 | `gTextSprite`, `gTextSpriteOt2` | `0x800937F8`, `0x800937C8` | read: the sprites of the two draw functions |
-| `Snd_PlaySe` | `0x8001A6DC` | read: takes an index into a table of pairs and calls two library functions with a volume. Menus call it with 0 on a move, 1 on confirm and 4 on cancel. The two library functions are not identified, so "sound effect" is inferred |
+| `Snd_PlaySe` | `0x8001A6DC` | read: takes an index into a table of pairs and calls two library functions with a volume. Menus call it with 0 on a move, 1 on confirm and 4 on cancel. The volume is byte 2 of `gSoundOptions` (`0x8008A71A`), which is the sound volume of `OptMenu_SoundConfig` (`0x8001D990`). So it is a sound effect. The two library functions are not identified |
 | `Rng_Range` | `0x800149F4` | read: returns the seed modulo the argument, then changes the seed |
 | `Rng_Step` | `0x80014B58` | read: changes the seed only |
 | `gRngSeed` | `0x8008A74C` | read: the two functions above |
@@ -163,9 +163,11 @@ of the eleven have their name in the JP region map
 `Wager_Run` stores `0x1000C` to `gBattleCtx` at `0x800AD164`: scene 12
 with the start flag, the scene to go back to ([`wager.md`](wager.md)).
 
-Not done: the items of the exe menu of scene 7, and the two other
-places where `Dragon_ApplyGrowth` sets `D_8009386C` (`0x800BE8F8`,
-`0x800BE9C4`).
+The exe menu of scene 7 has four items: keys, battle, sound and exit
+(`OptMenu_Main` `0x8001C25C`, read 2026-12-21).
+
+Not done: the two other places where `Dragon_ApplyGrowth` sets
+`D_8009386C` (`0x800BE8F8`, `0x800BE9C4`).
 
 ## JOB/SM.X: breeding data
 

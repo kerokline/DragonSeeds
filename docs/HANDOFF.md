@@ -119,8 +119,8 @@ the result in the doc it belongs to.
      - The second naming pass (2026-12-21) applied names for the exe
        and all seven overlays ([`names.md`](names.md)). The notes of
        its lanes are `drafts/notes/names2-*.md`. Each has a "Notes"
-       list of errors in the trace docs, which are not corrected yet,
-       and an "Unclear" list of questions for the owner.
+       list of errors in the trace docs, which are corrected
+       (2026-12-21), and an "Unclear" list of questions for the owner.
      - The battle phases are settled: phase 7 is the START menu
        (`Battle_PauseMenu`) and phase 8 is the pause when a pad is
        disconnected (`Battle_PadPause`).

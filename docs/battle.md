@@ -32,14 +32,19 @@ question for `0x8009FCE0` is in [`vs-split.md`](vs-split.md).
 ## The frame
 
 `func_800B9644` (matched) is the VS frame function. No VS code calls it.
-**inferred**: the exe calls it once each frame.
+The five exe battle states call it once each frame: `0x8001B9A0`,
+`0x8001BA70`, `0x8001BB54`, `0x8001BC48` and `0x8001BD38`
+([`modes.md`](modes.md), read 2026-12-21).
 
-1. It stores `gPadPressed` in `D_800F0570` (US only), masked by the mode.
+1. It stores `gPadPressed` in `D_800F0570` (US only), masked by the battle
+   mode `0x80084342`. Modes 0 and 1 keep player 1 only (the low 16 bits),
+   mode 2 keeps both players, and mode 3 gives 0.
 2. When `gPadPaused` is not 0, it saves the phase and sets phase 8. It
    sets bit 20 (`0x100000`) of `D_800EDC00`. When `gPadPaused` is 0
-   again, it puts the phase back. What `gPadPaused` is, is not read.
-   `battle-systems.md` names phase 7 the pause menu, so this second
-   path is probably not the pause.
+   again, it puts the phase back. `gPadPaused` (`0x8005ACA8`) is the
+   return value of `Pad_DisconnectPause` ([`modes.md`](modes.md)). So phase
+   8 is the hold while a controller is disconnected. Phase 7 is the menu
+   that START opens (read 2026-12-21).
 3. It calls the phase function `D_800C793C[D_800F0518]`.
 4. When bit 16 (`0x10000`) of `D_800EDC00` is set, it calls the draw
    functions. `func_800BFFF4` draws the two fighters (see "The draw of
@@ -60,12 +65,12 @@ Bits of `D_800EDC00` that this pass read:
 | Bit | Set by | Used by |
 |---|---|---|
 | `0x1`, `0x2` | `func_800BEA9C` (start value `0x02000003`) | Cleared at the start of each turn (`func_800BB5A0`) |
-| `0x600` (bits 9, 10) | not read | Cleared each turn (`func_800BB5A0`). `func_800BFFF4` gives `(D_800EDC00 >> 9) & 3` to `func_8009E698` |
-| `0x10000` | not read | `func_800B9644` draws the battle only when it is set |
+| `0x600` (bits 9, 10) | The evade bits of fighter 0 and 1: `D_800C7968[i]` (below) | Cleared by `func_800BB5A0`, `Battle_EvadeRealign` (`0x800BCB40`), `Battle_EvadeBoth` (`0x800C4478`) and `func_800BD118`. `func_800BFFF4` gives `(D_800EDC00 >> 9) & 3` to `func_8009E698` |
+| `0x10000` | `func_800B9F70` (phase 2) | `func_800B9644` draws the battle only when it is set |
 | `0x100000` | `func_800B9644`, while `gPadPaused` is not 0 | Effect timers stop (`D_800EDAD0`) |
 | `0x1000000`, `0x2000000` | `func_800BEA9C`, `func_800BD118` | Extra draw calls in `func_800B9644` |
-| `D_800C7968[i]` | A command handler, when fighter `i` evades | `func_800BC248` does not apply damage to `i` (**inferred**, read at `0x800BC4D8`) |
-| `D_800C8D54[i]` | `func_800BB920`, on a critical hit by fighter `i` | not read |
+| `D_800C7968[i]` | A command handler, when fighter `i` evades | `func_800BC248` does not apply damage to `i` (read) |
+| `D_800C8D54[i]` (`0x200000`, `0x400000`) | `func_800BB920`, on a critical hit by fighter `i` | `Fx_SeqAttack` (`0x800C32E8`) |
 
 ### The phases
 
@@ -78,8 +83,8 @@ Bits of `D_800EDC00` that this pass read:
 | 4 | `func_800BB5A0` | yes | Resolves the turn (see "The turn"). Then phase 5 |
 | 5 | `func_800BC248` | yes | Reads `D_800EDB38` at `0x800BC4E4` and `0x800BC984`. See `battle-systems.md` (the round, where the damage is subtracted from the HP) |
 | 6 | `func_800BD118` | yes | Runs one of 4 steps from `D_800C8E4C[D_8008D664]` |
-| 7 | `func_800BE954` | yes | Opens the exe menu `func_8001BF7C`, the menu that SM scene 7 opens |
-| 8 | `func_800C46F4` | yes | Calls `func_80015810` four times. `func_800B9644` sets this phase while `gPadPaused` is not 0 |
+| 7 | `func_800BE954` | yes | The START menu (`Battle_PauseMenu`). Opens the exe menu `func_8001BF7C`, the menu that SM scene 7 opens. In battle mode 0 it opens the menu of the disconnect pause (`0x80014E48(0)`) and starts phase 8, with phase 3 as the phase to go back to |
+| 8 | `func_800C46F4` | yes | The disconnect pause (`Battle_PadPause`). Calls `Pad_SetVibration` (`0x80015810`) four times, to stop both motors of both pads. `func_800B9644` sets this phase while `gPadPaused` is not 0 |
 
 The step `func_800BDCD0` of phase 6 copies the HP of the two fighters
 (`D_800EEDF8[0].unk0`, `[1].unk0`) to `gBattleCtx + 0x34` and `+ 0x38`.
@@ -122,9 +127,11 @@ battle values: `0x64` is the attack power, and `0x62` gives the evasion.
 This agrees with the guess there that `0x64` is a power from MUSCLE and
 that `0x62` is a speed rating.
 
-**guess**: `0x72`, `0x76` and `0x78` come from the weapon and the
-reflector of the dragon (record `0x6F` and `0x75`, and the two gear lists
-of the town). Check it with the code that writes these record offsets.
+`0x72`, `0x76` and `0x78` come from the gear of the dragon. `0x72` is word 4
+of the weapon row (`gWeaponStats`, by record `0x6F`). `0x76` and `0x78` are
+words 2 and 4 of the reflector row (`gReflectorStats`, by record `0x75`).
+Read in CM `0x8009F830` (2026-12-21), which also writes `0x7C` (the species)
+and `0x7E` (the form).
 
 `D_800EEDF8`: the values that change in the battle, `0x24` bytes each.
 
@@ -136,8 +143,9 @@ of the town). Check it with the code that writes these record offsets.
 | `0x0C` | 0 | Count of physical attacks made |
 | `0x10` | 0 | Count of special attacks made |
 | `0x14` | 0 | The bonus, from -50 to 50 (see "Damage") |
-| `0x18` | 0 | Count of physical attacks that the other fighter made out of range |
-| `0x1C`, `0x20` | 0 | not known |
+| `0x18` | 0 | Count of attacks that the fighter avoided: physical attacks of the other fighter out of range, and attacks that it evaded. `Battle_EvadeCircle` (`0x800BCDE0`) adds 1 for the evade, and takes 1 from `0x0C` or `0x10` of the attacker |
+| `0x1C` | 0 | not known |
+| `0x20` | 0 | HP at the start of the round (`func_800BC248`) |
 
 Other per-fighter values:
 
@@ -146,7 +154,7 @@ Other per-fighter values:
 | `D_800EDB68` | `s32 [2][2]` | The command of each fighter, in two slots. `D_800EDB78` selects the slot: 1 when slot 0 of fighter 0 is -1. `battle-systems.md` reads a turn as two rounds, one for each slot | `func_800BB5A0` |
 | `D_800EDB38` | `s32 [2]` | The damage to fighter `i` this turn, -1 for none | The command handlers |
 | `D_800EE5B0`, `D_800EF888` | `s32` | The fighter that acts now, and the other fighter | `func_800BB5A0` |
-| `D_800EEE48` | `s16 [2]` | A state of 1 or 2 that changes the evasion test. Set to -1 at the start | `func_800BB920`, `func_800BEA9C` |
+| `D_800EEE48` (`gAiMood`) | `s16 [2]` | The mood of a CPU fighter (`battle-systems.md`, "The CPU"). Values 1 and 2 change the evasion test. Set to -1 at the start | `func_800BB920`, `func_800BEA9C` |
 | `D_800EEE50` | `0x140` bytes each | The model of the fighter. **inferred**: 20 `GsDOBJ2` of 16 bytes, because `+0x04` is a `GsCOORDINATE2 *` and the effects use `+0x20`, `+0x30` and `+0x50` as more objects | `func_800B6B44`, `func_8009FCE0` |
 | `D_800ECF30` | `s16 [2]` | Size class from the form: 0 for forms 0-2, 1 for 3-4, 2 for 5-8, 4 for 9, 3 for 10 | `func_800B82C0`, `0x800B8310` |
 | `D_800EC0F8` | `s16 [2]` | A copy of the type | `func_800B82C0` |
@@ -212,6 +220,11 @@ At distance 0:
    target. The attack count goes up by 1.
 
 So two attacks at the same time cannot be evaded.
+
+When both evade bits are set, `Battle_EvadeBoth` (`0x800C4478`) adds 5 to
+the bonus of each fighter whose command is not 4. But both tests read the
+command of fighter 0. **guess**: this is an error in the original code, and
+the second test was for fighter 1.
 
 ### Special attack (command 4)
 
@@ -286,7 +299,8 @@ costs 5. A wait with no damage gives 10. The limit is 50 either way.
 
 `D_800ED6A0` and `D_800EB878` are `s16 [30][2]`, by effect and fighter.
 `func_800B9308` (matched) clears all of `D_800ED6A0` and sets all of
-`D_800EB878` to 1. An effect is drawn while its flag in `D_800ED6A0` is
+`D_800EB878` to 1. It also clears rows 0 to 4 of the action rows
+`D_800EC0C8`, but not row 5. An effect is drawn while its flag in `D_800ED6A0` is
 not 0. At its end it sets the flag to 0 and `D_800EB878` to 1. Details
 are in [`vs-split.md`](vs-split.md).
 
@@ -309,7 +323,14 @@ Status: **measured** for the code shape, **inferred** for the meaning.
   `D_800EB878`, `D_800ED67C`, `D_800EC1F8` and `D_800EC6F8`.
 
 **inferred**: this is the place where an action starts its effects at a
-fixed point of the action. What `D_800EC0FC` counts is not read.
+fixed point of the action. `D_800EC0FC` (`gFxFrame`) is the frame of the
+running sequence: `Fx_RunSequences` (`0x800C3218`) adds 1 each frame, and
+the start of a sequence sets it to 0 (read 2026-12-21).
+
+A special that a reflect sends back is action value 2. At its end, the code
+stores 0 to the action of Fire and Storm, but 1 to the action of Aqua.
+**guess**: this is an error in the original code. By reading, the Aqua
+action then ends one frame later.
 
 ### func_8009FCE0: draws the effects of one fighter
 
@@ -343,9 +364,16 @@ share the timer `D_800ECF78[i]` and stop after 37 frames.
   and `func_800B0918` (rings).
 - It uses many tables in `.data` (`0x800C9800`-`0x800CB810`).
 
-Effect 1 hands its work to this function for the size classes 2, 3 and
-4 (effects 21, 18 and 24). **inferred**: effects 18 to 26 are three
-sizes of three effects.
+Effects 1, 4 and 5 (the special of Fire, Aqua and Storm) hand their work
+to this function for the size classes 2, 3 and 4. So effects 18 to 26 are
+the special of three types in three size classes
+([`vs-split.md`](vs-split.md), read 2026-12-21):
+
+| Size class | Forms | Fire | Aqua | Storm |
+|---|---|---|---|---|
+| 3 | 10 | 18 | 19 | 20 |
+| 2 | 5 to 8 | 21 | 22 | 23 |
+| 4 | 9 | 24 | 25 | 26 |
 
 ## For a matching try
 
@@ -393,9 +421,5 @@ Notes for each:
 - Phases 0, 2, 3 and 5 are not traced here. `battle-systems.md` has
   them, with the CPU and the subtraction of the specials left.
 - The difference between commands 0 and 1.
-- What `D_800EEE48` states 1 and 2 are.
-- What `D_800EC0FC` counts, so the exact points where effects start.
 - What each effect looks like. A capture at each flag would name them.
-- The record offsets `0x72`, `0x76`, `0x78`, `0x7C` and `0x7E` are read
-  here, but the code that writes them is not found.
 - No JP compare of the battle rules.

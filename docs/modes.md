@@ -50,9 +50,11 @@ writes mode 0 when `0x8008648C` is not 0 (a soft reset, see
 
 ## The loaders
 
-Each loader is a state of a mode table. It waits until the CD is free
-(`0x80016A98(1) == 0`), starts the read of one file to the overlay base
-(`0x800168F4(name, D_80010140)`), and then sets the next state. On US
+Each loader is a state of a mode table. It reads one file to the overlay
+base (`File_Load` `0x800168F4`, with the name and `D_80010140`). `File_Load`
+returns only when the read is done. Then the loader tests
+`File_ReadSync(1) == 0` (`0x80016A98`), which is true at once, and sets the
+next state (read in the matched C, 2026-12-21). On US
 only, each loader also writes a number to `0x8008A948`. Only
 `0x80013B54` reads that number.
 
@@ -66,7 +68,7 @@ only, each loader also writes a number to `0x8008A948`. Only
 | `0x80015290` | `JOB\TM.X` | `0x8001010C` | TM state 1 | 4 |
 | `0x80015314` | `JOB\VS.X` | `0x80010118` | (returns 1 when done) | not written |
 
-`0x80014E6C` also draws two full-screen sprites while it waits. The
+`0x80014E6C` also draws two full-screen sprites, after the read. The
 `0x800150E8` loader prints a debug line (`0x800100E4`) when the read is
 done.
 
@@ -87,25 +89,34 @@ State word `0x8008A950`. Table `D_800522F4`, 14 entries:
 | State | Function | What it is |
 |---|---|---|
 | 0 | `0x80014FE8` (exe) | Load `DM.X` |
-| 1 | DM `0x8009DD84` | Sets state 13, 7 or 2. Not traced |
-| 2 | DM `0x800A718C` | First part of the demo loop. **inferred**: an intro |
-| 3 | DM `0x8009DF50` | Fills `0x8008A998` for a battle, then state 4 |
+| 1 | DM `0x8009DD84` (`Title_Load`) | The first call after power-on sets state 13. A later call loads the pictures and the music. Then it sets state 7 when `0x8009385C` is not 0, else state 2 |
+| 2 | DM `0x800A718C` (`Prologue_Run`) | The prologue: a CD audio track, and four pictures with text that scrolls. Its end sets state 6 |
+| 3 | DM `0x8009DF50` (`Demo_SetupBattle`) | Sets up the demo battle (below), then state 4 |
 | 4 | `0x8001B948` (exe) | Load `VS.X` |
 | 5 | `0x8001B9A0` (exe) | Run the battle. Then state 0 (reload DM) and `0x80093858 = 1` |
-| 6 | DM `0x8009E3A4` | Sets state 2, 3 or 7. Not traced |
+| 6 | DM `0x8009E3A4` (`Title_Run`) | The title screen. Start (`0x800`) runs a test of the memory cards, then state 7. After 900 frames with no press it sets state 2 or 3, in turn |
 | 7 | DM `0x8009E908` | The title menu (below) |
 | 8 | DM `0x800A1624` | Load a game ([`game-start.md`](game-start.md)) |
 | 9 | DM `0x800A0F84` | Memory-card check before a new game |
-| 10 | DM `0x8009F658` | A title-menu item. Not traced |
-| 11 | DM `0x8009FE88` | A title-menu item. Not traced |
-| 12 | DM `0x800A06CC` | A title-menu item. It uses the gear and ranked-opponent name tables. Not traced |
-| 13 | DM `0x800A6DF0` | A title-menu item. Not traced |
+| 10 | DM `0x8009F658` (`Title_Options`) | Three rows. Rows 0 and 1 open the exe option menu (`OptMenu_Run` `0x8001BF7C`) on option set 0 or 1. Row 2 and the cancel button go back |
+| 11 | DM `0x8009FE88` (`Debug_ViewModels`) | A model viewer. "Debug" is **inferred**: no US menu item reaches it (below) |
+| 12 | DM `0x800A06CC` (`Debug_ViewDragons`) | A viewer for dragons and gear. It uses the gear and ranked-opponent name tables. "Debug" is **inferred**, as for state 11 |
+| 13 | DM `0x800A6DF0` (`Movie_PlayLogo`) | Plays a movie until it ends or a button in `0x840` is pressed. Then mode 2, state 0 |
 
 States 2 to 5 are a loop with a battle in it. `0x8001B878` sets
 `0x80093858 = 1` when a button in mask `0x840` is pressed in states 2 to
 5 (US; JP tests `0x800` only). When that word is 1 and the state is 2,
 it sets state 6. **inferred**: states 2 to 5 are an attract demo with a
 demo battle, and a button press goes to the title.
+
+`Demo_SetupBattle` (`0x8009DF50`) sets up the demo battle (read in the
+matched C, 2026-12-21). It picks two different entries from a list of 12
+dragons and gives them random stats. It picks one of three stage values,
+and writes 3 to the battle mode `0x80084342`.
+
+Odd, a probable error in the original code: `Demo_SetupBattle` looks up the
+gear values of the second dragon with the gear numbers of the first dragon.
+So the second dragon can fight with values that are not from its own gear.
 
 The title menu `0x8009E908` (matched) stores the chosen item in
 `D_80092138[0]` and acts on it:
@@ -120,9 +131,13 @@ The title menu `0x8009E908` (matched) stores the chosen item in
 | 5 | DM state 10 |
 | 6 | DM state 13 |
 | 7 | DM state 11 |
-| other | DM state 12 |
+| 8 | DM state 12 |
+| 100 (the cancel button) | DM state 6 (the title screen). US only. On JP, each other value sets state 12 |
 
-The names of items 5 to 8 are not measured.
+Item 5 is the options. The items come from the grid `gTitleItemGrid`
+(`0x800AFE08`). Items 6, 7 and 8 are in rows 4 to 6, and the US cursor stops
+at row 3. So no US menu item reaches states 11 and 12, and state 13 runs
+only at the first start (read in `0x8009E908`, 2026-12-21).
 
 ## Mode 3: the story table
 
@@ -209,7 +224,9 @@ Gate: it returns 0 when `0x8008A948 == 0` or when the byte `0x800884C0`
 is not 0. `0x8008A948` is written by the loaders (table above), by DM
 `0x8009E908` (5 on menu setup, and 0, 1, 2, 3, 4 or 6 for each item) and
 by DM `0x8009F658` (6 and 7). `0x800884C0` is set to 1 when a mode change
-starts.
+starts. It is `gNowLoading`: while it is 1, `Load_DrawNowLoading`
+(`0x80014A8C`) shows the loading sign. `Fade_Update` (`0x80014790`) sets it
+to 0 when a fade-in runs.
 
 Which ports it checks: port 1 only when `0x8008A948` is 1, 5 or 6. Both
 ports when it is 2, 3, 4 or 7. So VM, CM and TM need two controllers.
@@ -249,7 +266,8 @@ Rules for a player (measured):
 - The menu has no cancel button.
 
 VS `0x800BE954` opens this menu directly for pad 1 (`0x80014E48(0)`)
-when `0x80084342 == 0`. What that case is in play is not known.
+when `0x80084342 == 0`. That value is the first battle of a new game: DM
+`0x800A35B4` writes it in its state 40.
 
 ### 0x80017104: pose and draw one model
 
@@ -295,8 +313,6 @@ Callers: DM `0x800A35B4` (at `0x800A5190`) and 15 places in SM.
 
 ## Not done
 
-- DM states 1, 6, 10 to 13 and the title-menu items 5 to 8.
-- What the demo battle of DM state 3 sets up.
 - JP: the mode table and the loaders are not compared. JP loaders do not
   write `0x8008A948`, and JP has no `0x80013B54`.
 - The images of the disconnect panels.

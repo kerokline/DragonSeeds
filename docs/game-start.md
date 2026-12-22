@@ -16,10 +16,10 @@ title item 0 runs DM state 8 (`0x800A1624`). Title item 1 runs DM state
 
 | Address | Proposed name | Use |
 |---|---|---|
-| `0x800C25A0` | `gDmState` | The state of the running DM function (s32). `0x800C25A4` is a second word that `0x800A0F84` uses as its state |
+| `0x800C25A0` | `gDmSteps` | An array of s32 (applied name). Word 0 is the state of the running DM function. Word 1 (`0x800C25A4`, `gDmStep`) and word 2 (`0x800C25A8`, `gDmSubStep`) are the state words of other functions, for example `0x800A0F84` |
 | `0x800C2708` | `gDmVars` | 15 words, cleared when a function starts. Their meaning changes for each function |
 | `0x800C2548` | | A counter from 0 to 13, advanced each frame (a blink) |
-| `0x800C2558` | `gDmMessage` | 4 words: message number, show flag, two more flags |
+| `0x800C2558` | `gLoadGameMessage` | 4 words: message number, show flag, two more flags |
 | `0x8008A952` | | The start flag of DM states (`0x8008A950 + 2`) |
 | `0x8008A962` | | The start flag of story states (`0x8008A960 + 2`) |
 
@@ -91,14 +91,15 @@ last, modulo 256, must equal the last byte. The size is the request
 length (`0x8008D828`, `0x1000`). If the first copy fails, the code reads
 the second copy. If both fail, it shows the message of a failed load.
 
-Before the check, the code makes a file name in `0x8008A858`: the
-template at `0x8009D9BC` (23 bytes), with 20 bytes from save block
-`+0x1E` over its start. **inferred**: the name of the save file, kept for
-the next save.
+Before the check, the code makes a string in `0x8008A858`: the template at
+`0x8009D9BC` (23 bytes), with 20 bytes from save block `+0x1E` over its
+start. This is the player's name as two-byte characters. It is the second
+part of the save title, which the next save uses again ([`save.md`](save.md)).
+It is not a file name (read in the matched C, 2026-12-21).
 
 ### Messages
 
-`gDmMessage` word 0 selects a message from the load tables
+`gLoadGameMessage` word 0 selects a message from the load tables
 (`0x800B04A8`, `0x800B088E`). The subject of each is from the decoded
 text.
 
@@ -157,22 +158,22 @@ for it.
 | 1 | Draws the first picture. Goes on when a timer in `gDmVars` ends |
 | 2 to 5 | A second picture fades in and moves (exe `0x800340D0`, a sine table) |
 | 6, 7 | Shows the first line table (`0x800B0B1C`, about the town). Waits for the line |
-| 8 to 11 | Fade out, music change (exe `0x80019130(0)`), fade in to white |
+| 8 to 11 | Fade out, load portrait 0 (exe `Portrait_Load` `0x80019130`, in state 10), fade in to white. `Portrait_Load` unpacks four picture parts to VRAM. It does not change the music |
 | 12 to 16 | A new picture moves in |
 | 17 | Shows the greeting lines (`0x800B0B7C`) |
 | 18 to 20 | Loads the picture of the name entry |
 | 21 | The name entry, DM `0x800A5D00(1, 0x98, 0x18, 0x26, 0xA8)` (see below) |
 | 22 to 24 | The picture moves out, a new one moves in |
 | 25 | Shows the lines at `0x800B0CD8` |
-| 26 | Fade out and exe `0x8001A840(1, ...)` |
+| 26 | Fade out, also of the music (exe `Snd_FadeBgm` `0x8001A840`) |
 | 27 | Waits for the fade |
-| 28 | Music (exe `0x80019130(4)`), loads the model of a dragon in slot 0 (below) |
+| 28 | Loads portrait 4 (`Portrait_Load`) and starts new music (exe `Snd_LoadBgm` `0x800187F4(1)`, `Snd_PlayBgm` `0x8001A7B8(0)`). Loads the model of a dragon in slot 0 (below) |
 | 29 to 31 | Shows the dragon (exe `0x80019E44`) |
 | 32, 33 | Shows the lines at `0x800B0E20` |
 | 34, 35 | A picture moves in |
 | 36, 37 | The question before the battle (below) |
 | 38 | Writes the two dragons of the first battle (below). Fade out |
-| 39 | Last line. Waits for the fade, calls exe `0x8001A7F0` |
+| 39 | Last line. Waits for the fade, calls exe `Snd_StopBgm` (`0x8001A7F0`) |
 | 40 | Sets up the battle (below) |
 
 ### The name entry (state 21)
@@ -183,14 +184,17 @@ for it.
    name (`0x800C26B8`) there. **inferred**: the player's name. The
    dragon name of a record is at record `+0x04` ([`breeding.md`](breeding.md)),
    so `+0x200` is not a dragon record.
-2. Copies the file-name template `0x8009D9BC` to `0x8008A858`, then
-   copies the string `0x800C2698` into it (exe `0x80049ED0`, a string
-   copy).
-3. Copies the two words at `0x800C2690` to `0x80086360 + 0x44` and
-   `+0x48`.
+2. Copies the template `0x8009D9BC` to `0x8008A858`, then copies the
+   string `gPlayerNameString` (`0x800C2698`) into it (exe `0x80049ED0`, a
+   string copy).
+3. Copies the two words at `gPlayerNameSums` (`0x800C2690`) to
+   `0x80086360 + 0x44` and `+0x48`.
 
-**inferred**: steps 2 and 3 make the name of the save file of this game.
-The source of `0x800C2690` and `0x800C2698` is not traced.
+Step 2 makes the second part of the save title: the player's name as
+two-byte characters. Step 3 gives the four hexadecimal characters of the
+save file name ([`save.md`](save.md)). `NameEntry_Run` (`0x800A5D00`) writes
+both. The two sums are of the name codes at the even and at the odd places,
+and each keeps its low byte (read in the matched C, 2026-12-21).
 
 ### The dragon of the scene (state 28)
 
@@ -222,7 +226,8 @@ there is no choice.
 
 ### The first battle (states 38 and 40)
 
-State 38 copies 8 bytes from `0x80086490` to `0x80088690`. It then
+State 38 copies 8 bytes from `0x80086490` (`gOptionSets`, option set 0) to
+`0x80088690` (`gOptions`). It then
 writes fixed values into dragon record slot 0 of save block 0
 (`0x80084350 + 0x320`, the player) and of save block 1 (`+0x1320`, the
 opponent). The record offsets written are `0x02`, `0x3A`, `0x46`,
@@ -249,7 +254,8 @@ State 40 writes the battle block:
 
 - `0x80084340`: `+0x00 = 1`, `+0x02 = 0`, `+0x04 = 0`, byte `+0x06 = 1`,
   `+0x08 = 0`, `+0x0A = 0`. CM writes a random stage number to `+0x06`,
-  so **inferred**: stage 1.
+  so **inferred**: stage 1. The 0 at `+0x02` is the battle mode: 0 is this
+  first battle only ([`battle-systems.md`](battle-systems.md)).
 - `0x8008A998`: words `+0x00`, `+0x04`, `+0x14` and `+0x18` to `+0x30`
   are 0. Words `+0x08` and `+0x0C` are 4.
 - `0x800884C0 = 1`.
@@ -271,13 +277,10 @@ Then the default case sets story state 2, and the battle starts.
   player is asked whether to go on without one.
 - The meaning of card statuses 1, 2, 3 and `+0x04 == 4`. The messages
   give the subjects only.
-- `0x800A55F8`, `0x800A574C`, `0x800A6FA8`, `0x800A6FD8`, `0x800A7070`,
-  `0x800A5B1C` (the DM dialogue and picture helpers).
-- Where `0x800C2690` and `0x800C2698` (the save-file name parts) come
-  from.
-- What the save block holds at `+0xFE3` and `+0xFE7`, which a load copies
-  to `0x8008A718` and `0x80088690`. `0x80088690` also gets a copy of
-  `0x80086490` (the options, **guess**) in state 38.
+- The DM dialogue and picture helpers are named, but not described here:
+  `NewGame_LoadPictures` `0x800A55F8`, `Dlg_DrawPages` `0x800A574C`,
+  `NameEntry_Reset` `0x800A5B1C`, `Dlg_Reset` `0x800A6FA8`,
+  `Dlg_DrawPageIcon` `0x800A6FD8` and `Dlg_AnimateFace` `0x800A7070`.
 - The pictures and the timers of states 0 to 35, in detail.
 - JP. The JP twins of these two functions are not in the JP map.
 
@@ -287,7 +290,7 @@ Then the default case sets story state 2, and the battle starts.
 
 - 1587 instructions. Frame `0x68`. Saves `ra`, `fp`, `s7`-`s0`.
 - Jump table `0x8009DA50` (DM `.rodata`), 102 entries. The switch is on
-  `gDmState` with `sltiu 0x66`.
+  `gDmSteps[0]` with `sltiu 0x66`.
 - Callees: exe `0x80014A68` (fade) ×4, `0x8001AF98` (clear) ×2,
   `0x8001A624`, `0x80018218` ×8, `Snd_PlaySe` ×7, `0x80049FE0`,
   `0x8004A140` (debug print) ×9, `0x80049ED0` (string copy) ×5,

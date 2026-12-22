@@ -24,8 +24,9 @@ The step word is s16 step plus s16 start flag, written as
 | TM | `0x800A61B0` | `0x8008A77C` | `0x800A82BC` | 0 `0x8009D9AC`, 1 `0x8009DB38`, 2 `0x800A09C8`, 3 `0x800A20F8`, 4 `0x800A2F60` |
 | VM | `0x800A8698` | `0x8008A784` | `0x800AA724` | 0 `0x8009D9A4`, 1 `0x8009DB30`, 2 `0x800A0D88`, 3 `0x800A45D0`, 4 `0x800A595C` |
 
-- Step 0 loads pictures, then copies the step from `0x8008A998[0]`. The
-  exe sets that word to `0x10001` before it loads the overlay the first
+- Step 0 loads pictures, then copies the step from `0x8008A998[0]`. TM has
+  no battle, so its step 0 (`0x8009D9AC`) always sets step 1. The exe
+  sets that word to `0x10001` before it loads the overlay the first
   time. Before a battle, the overlay sets it to the step that must run
   after the battle. So after the exe loads the overlay again, the
   overlay goes on where it stopped.
@@ -47,7 +48,7 @@ The step word is s16 step plus s16 start flag, written as
 | `+0x00` | The step to run after the battle |
 | `+0x08`, `+0x0C` | 4 and 4. VS uses them as two table indexes |
 | `+0x14` | CM: the round counter |
-| `+0x18`, `+0x1C` | Lost flags of side 0 and side 1. VS `0x800BE254` writes 1 and 0, VS `0x800BDCD0` writes 2 and 2. **inferred**: 1 means "this side lost", and 2 is a draw |
+| `+0x18`, `+0x1C` | Lost flags of side 0 and side 1. 1: this side lost, 0: it won, 2: a draw. VS `Battle_EndTwoPlayerWin` (`0x800BE254`) writes 1 for the loser and 0 for the winner. VS `Battle_EndTwoPlayerDraw` (`0x800BDCD0`) writes 2 and 2 (read 2026-12-21) |
 | `+0x20`, `+0x24` | HP of side 0 and side 1 reached 0 (VS `0x800BC248`) |
 | `+0x34`, `+0x38` | HP left of side 0 and side 1 |
 
@@ -124,6 +125,8 @@ When the card becomes class 4 in state 3, the panel goes back to state 0.
 The stat page shows: HP, damage, speed, special, attacks, and two values
 of the reflector. Damage is CM `0x8009EFF0(0, id)`: (muscle × 100 +
 weapon value × 300) / 2000, at most 999.
+There is no 10% bonus here for a weapon of the same type as the dragon. VM
+`Dragon_CalcBattleStats` (`0x800A16EC`) has that bonus (read 2026-12-21).
 
 Step 1 lets a player go back to the title with the cancel button (`0x10`
 on US, `0x40` on JP), but only while both players are at the card stage
@@ -263,7 +266,10 @@ The exchange (`0x800A26D0`-`0x800A2A04`):
 2. Player 2's slot is cleared, and the saved record is copied into it.
    Each dragon goes to the slot number that the other player chose.
 3. For each new record with byte `+0x2A` 0, the code sets `+0x2A = 1`,
-   `+0x2B = 0` and `+0x5E = 0`. The meaning is not known.
+   `+0x2B = 0` and `+0x5E = 0`. `+0x2A` is the division (0 is WDC),
+   `+0x2B` the best rank and `+0x5E` the event bits
+   ([`tournament.md`](tournament.md)). So a WDC dragon that is traded goes to
+   the Fighter division with rank 0, and loses its event bits.
 4. Money: player 1 gets player 2's amount and loses their own. Player 2
    gets player 1's amount and loses their own. Each total stops at
    99,999,999.
@@ -346,10 +352,15 @@ fields of the dragon record. Each stops at 9,999.
 | Record offset | Proposed name | Status |
 |---|---|---|
 | `+0x2C` | battles | inferred: both dragons, each battle |
-| `+0x2E` | wins | inferred: the winner |
-| `+0x30` | losses | inferred: the loser |
-| `+0x32` | KO wins | inferred: the winner, when the other HP reached 0 |
-| `+0x34` | draws | inferred: both dragons, on a draw |
+| `+0x2E` | wins | measured (below) |
+| `+0x30` | losses | measured (below) |
+| `+0x32` | kills (KO wins) | measured (below): the winner, when the other HP reached 0 |
+| `+0x34` | draws | measured (below): both dragons, on a draw |
+
+The measurement (2026-12-21, US): the picture of the ending poster
+(`DT\END.DAT`, entry 5) has a label for win, loss, kill and tie.
+`Ending_DrawPoster` (SM `0x800C5CC8`) draws `+0x2E`, `+0x30`, `+0x32` and
+`+0x34` at these labels, in this order.
 
 Then the loser's wager moves to the winner (`0x800A4A18`-`0x800A4B74`):
 
@@ -420,6 +431,21 @@ is the same as the VM menu.
 The species and type drawing in the dragon list is the inlined body of
 TM `0x800A58EC` and VM `0x800A8014`.
 
+## TM and VM: load and save
+
+Read in the matched C (2026-12-21). In each step, one panel runs for each
+player.
+
+- Step 1, the load panel (TM `0x8009E1E8`, VM `0x8009E290`): the player
+  selects a save of their own card. The code reads the copy at file offset
+  `0x1000` first. When that copy has a wrong sum or a read error, it reads
+  the copy at offset 0 ([`save.md`](save.md)).
+- VM only: a save is refused when none of its 17 dragon slots has a dragon
+  that can fight (the tests of step 2). It is also refused when the player
+  has less than 100 money and no weapon and no reflector.
+- Step 4, the save panel (TM `0x800A35E8`, VM `0x800A5FB4`): it writes the
+  save block at file offset 0, then the same block at `0x1000`.
+
 ## New record facts
 
 These add to [`breeding.md`](breeding.md). Each is from the code above.
@@ -428,7 +454,7 @@ These add to [`breeding.md`](breeding.md). Each is from the code above.
 |---|---|---|
 | `+0x00` | Not 0 when the slot holds a dragon | measured (TM and VM lists) |
 | `+0x03` | VM refuses a dragon when it is 0. The message says the dragon is a cocoon | inferred |
-| `+0x2C`-`+0x34` | Battle counters (table above) | inferred names, measured rules |
+| `+0x2C`-`+0x34` | Battle counters (table above) | measured, but the name of `+0x2C` is inferred |
 | `+0x6F` | The equipped weapon. 100 or more means none | inferred: VM refuses at 100, and the weapon names are 100 rows |
 | `+0x75` | The equipped reflector. 78 or more means none | inferred: VM refuses at 78, and the reflector names are 78 rows |
 
@@ -441,12 +467,11 @@ removes 1, with a cap of 200 when it adds.
 - CM: the meaning of the card statuses, of `+0x2C` of the card record, of
   `0x800A81FC` and of record `+0x28` and `+0x29` as the roster sets them.
   The 32 numbers of `0x800A3728` are data and are not listed.
-- CM: what VS does with `0x80084340`.
 - TM: the exe model functions of the exchange (`0x8001B06C`,
   `0x8001B034`, `0x800199AC`, `0x80019F28`, `0x80019B74`, `0x8001AFEC`,
   `0x80019E44`).
-- TM and VM step 4 (the save) and step 1 are matched and not described
-  here.
+- TM and VM step 1 (the load) and step 4 (the save) are described only in
+  short, in "TM and VM: load and save".
 - VM: the colour of odd item numbers in the item lists. The decoded
   names come in pairs (**guess**: a base item and a better one).
 - JP is not checked. The JP twins in the region maps: CM `0x8009DF18` is
