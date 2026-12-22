@@ -1,7 +1,3 @@
-/* 4 differences (try.py --aligned -q, GCC 2.8.0), all from one nop that
- * maspsx does not write at retail index 7207 (effect 5). 0 differences with the
- * lane cc maspsx patch. Merged file of lanes ba to bd and ca to cc.
- * See drafts/notes/r14-ca.md. */
 #include "common.h"
 #include "gte.h"
 

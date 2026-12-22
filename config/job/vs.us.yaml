@@ -54,7 +54,7 @@ segments:
       - [0xF5C, rodata, vs_rodata_F5C]
       - [0xF80, c, 8009E698]
       - [0x23A8, c, 8009FAC0]
-      - [0x25C8, asm, vs_text_25C8]
+      - [0x25C8, c, 8009FCE0]
       - [0xE750, c, 800ABE68]
       - [0xE7DC, c, 800ABEF4]
       - [0xE880, c, 800ABF98]
