@@ -1,6 +1,6 @@
 # Written by tools/progress.py on the main branch. Do not edit by hand.
-updated: 2026-12-21
-commit: 4f749fff7ece
+updated: 2026-12-22
+commit: a1dfa6d996ad
 version: us
 images:
   - name: SLUS_007.34
@@ -12,9 +12,9 @@ images:
       functions_asm: 0
       bytes_asm: 0
     sdk:
-      functions: 934
+      functions: 926
       functions_matched: 0
-      bytes: 205804
+      bytes: 205728
       bytes_matched: 0
       functions_asm: 0
       bytes_asm: 0
