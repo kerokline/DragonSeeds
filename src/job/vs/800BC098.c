@@ -9,7 +9,7 @@ typedef struct {
     u8 pad34[0xC];
 } Struct_800EE5B8;
 
-s32 func_80049D70(void);
+s32 rand(void);
 
 extern s32 gBattleRound;
 extern s32 gCommandTarget;
@@ -26,7 +26,7 @@ void Battle_CmdReflect(void) {
         t = gPendingDamage[gCommandUser];
         gPendingDamage[gCommandUser] = -1;
         if (D_800EE5B8[gCommandUser].unk2C > 0) {
-            t = t * ((((func_80049D70() & 0xFF) * 11) >> 8) - D_800EE5B8[gCommandUser].unk30 + 0x5F) / 100;
+            t = t * ((((rand() & 0xFF) * 11) >> 8) - D_800EE5B8[gCommandUser].unk30 + 0x5F) / 100;
             gPendingDamage[gCommandTarget] = t;
         }
     }

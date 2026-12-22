@@ -26,7 +26,7 @@ typedef struct {
     void *super;
 } GsRVIEW2;
 
-s32 func_80037F40(GsRVIEW2 *view);
+s32 GsSetRefView2(GsRVIEW2 *view);
 
 extern GsRVIEW2 D_8009D658;
 extern u16 D_8009D6D8;
@@ -39,11 +39,11 @@ typedef struct {
 } GsDOBJ2;
 
 s32 Shot_Step(s32 hold);
-void func_800385E0(GsCOORDINATE2 *c, MATRIX *m);
-void func_80036858(MATRIX *m);
-void func_800388A0(GsCOORDINATE2 *c, MATRIX *m);
-void func_8003682C(MATRIX *m);
-void func_80039020(GsDOBJ2 *obj, void *ot, s32 shift, void *scratch);
+void GsGetLw(GsCOORDINATE2 *c, MATRIX *m);
+void GsSetLightMatrix(MATRIX *m);
+void GsGetLs(GsCOORDINATE2 *c, MATRIX *m);
+void GsSetLsMatrix(MATRIX *m);
+void GsSortObject4(GsDOBJ2 *obj, void *ot, s32 shift, void *scratch);
 #ifdef VERSION_JP
 /* JP counts the objects in a u32, and keeps its own frame counter in
    place of hold. */
@@ -65,16 +65,16 @@ s32 Shot_Update(void *ot, u16 shift, s32 hold) {
     if (D_8009D6D8 == 0 || Shot_Step(HOLD) == 0) {
         return 0;
     }
-    func_80037F40(&D_8009D658);
+    GsSetRefView2(&D_8009D658);
     obj = D_8009D6E0;
     for (i = 0; i < D_8009D700; obj++, i++) {
         if (D_8009D6D8 == 0) {
-            func_800385E0(obj->coord2, &m);
+            GsGetLw(obj->coord2, &m);
         }
-        func_80036858(&m);
-        func_800388A0(obj->coord2, &m);
-        func_8003682C(&m);
-        func_80039020(obj, ot, 14 - shift, (void *)0x1F800000);
+        GsSetLightMatrix(&m);
+        GsGetLs(obj->coord2, &m);
+        GsSetLsMatrix(&m);
+        GsSortObject4(obj, ot, 14 - shift, (void *)0x1F800000);
     }
 #ifdef VERSION_JP
     D_80097DF8_jp++;

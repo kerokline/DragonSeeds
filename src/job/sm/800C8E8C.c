@@ -24,7 +24,7 @@ typedef struct {
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
 void Snd_PlaySe(s32 arg0);
-void func_80035440(void *arg0, void *arg1, s32 arg2);
+void GsSortPoly(void *arg0, void *arg1, s32 arg2);
 
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void Dlg_ResetText(void);
@@ -99,7 +99,7 @@ void JunkShop_BuyGear(void) {
             gDlgLineDone = 1;
             Dlg_ResetText();
         }
-        func_80035440(D_8010DAB8, gOt3[D_800972FC], 0);
+        GsSortPoly(D_8010DAB8, gOt3[D_800972FC], 0);
     }
     if (gDlgTextDone != 0) {
         switch (D_8010D35E) {

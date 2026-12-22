@@ -4,7 +4,7 @@
 s32 Rng_Range(s32 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
-void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 void NameEntry_Reset(void);
 u8 NameEntry_Update(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
@@ -189,7 +189,7 @@ void Breed_NameDragon(void) {
             spr.unk4 = i * 8 - 0x7B;
 #endif
             spr.unk6 = 0x12;
-            func_80035610(&spr, gOt2[D_800972FC], 0);
+            GsSortSprite(&spr, gOt2[D_800972FC], 0);
         }
     }
     if (D_80092270 == 0x100) {
@@ -208,7 +208,7 @@ void Breed_NameDragon(void) {
         }
         D_80100BDC = Shop_SlidePos(D_8010D398, 1, D_8010DAA0, 0x140);
     }
-    func_80035610(&D_8010D3A8, gOt3[D_800972FC], 0);
+    GsSortSprite(&D_8010D3A8, gOt3[D_800972FC], 0);
     if (D_80100BDC == 0x140) {
         r = NameEntry_Update(1, 0xA0, 0x18, D_8010D3A8.unk4 + 0xAE, 0x88);
         D_8010D398 = r;

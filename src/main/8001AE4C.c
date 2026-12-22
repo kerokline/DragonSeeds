@@ -13,13 +13,13 @@ typedef struct {
     s32 rotate;
 } GsSPRITE;
 
-u16 func_80049900(s32 tp, s32 abr, s32 x, s32 y);
+u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 extern GsSPRITE gSprites[];
 
 /* US 0x8001AE4C */
 void Sprite_Set(s32 i, s32 tp, s32 tx, s32 ty, s32 attribute, s32 x, s32 y,
                    s32 w, s32 h, s32 u, s32 v, s32 cx, s32 cy) {
-    gSprites[i].tpage = func_80049900(tp, 0, tx, ty);
+    gSprites[i].tpage = GetTPage(tp, 0, tx, ty);
     gSprites[i].r = 0x80;
     gSprites[i].g = 0x80;
     gSprites[i].b = 0x80;

@@ -1,15 +1,15 @@
 #include "common.h"
 
-void func_80025360(s32 a, s32 b);
-void func_800253A0(s32 a, s32 b, u16 l, u16 r);
+void SsVoKeyOff(s32 a, s32 b);
+void SsVoKeyOn(s32 a, s32 b, u16 l, u16 r);
 extern u8 gSoundOptions[];
 extern s32 D_80051954[2];
 
 static inline void PlayCursor(void) {
     u16 vol = gSoundOptions[2] * 36 / 127;
 
-    func_80025360(D_80051954[0], D_80051954[1]);
-    func_800253A0(D_80051954[0], D_80051954[1], vol, vol);
+    SsVoKeyOff(D_80051954[0], D_80051954[1]);
+    SsVoKeyOn(D_80051954[0], D_80051954[1], vol, vol);
 }
 
 /* US 0x80019540 */

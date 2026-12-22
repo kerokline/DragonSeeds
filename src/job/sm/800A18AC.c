@@ -57,7 +57,7 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 
 extern Unk84350 gSave;
 extern u8 gDragonClassTable[][6];
@@ -155,7 +155,7 @@ void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2) {
         Text_DrawNumber(i, arg1 + 0xF8, arg2 + 0x18, 6);
         Text_DrawGlyph(D_800E4680[4], arg1 + 0x128, arg2 + 0x18, 3);
         Box_Set(0, 0x60000000, arg1 - 0xA0, arg2 - 0x74, 0x140, 0x34, 0x96, 0x32, 0);
-        func_80035360(gBoxes, gOt0[D_800972FC], 4);
+        GsSortBoxFill(gBoxes, gOt0[D_800972FC], 4);
     }
 #else
     if (gSave.unk320[arg0].unk0 != 0) {
@@ -228,7 +228,7 @@ void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2) {
         Text_DrawNumber(i, arg1 + 0xF8, arg2 + 0x18, 6);
         Text_DrawGlyph(D_800E4680[4], arg1 + 0x128, arg2 + 0x18, 3);
         Box_Set(0, 0x60000000, arg1 - 0xA0, arg2 - 0x74, 0x140, 0x34, 0x96, 0x32, 0);
-        func_80035360(gBoxes, gOt0[D_800972FC], 4);
+        GsSortBoxFill(gBoxes, gOt0[D_800972FC], 4);
     }
 #endif
 }

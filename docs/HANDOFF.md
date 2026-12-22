@@ -62,32 +62,47 @@ the result in the doc it belongs to.
    source statement is not known (the dead statements), and with
    `JOB/SM.X` `0x800CC338`, which reads a local with no value in its US
    arm: find the real form, or plan a seam for the native build.
-4. **Split and name the SDK.** The US exe has 0 of 926 SDK functions
-   as C, and the JP exe has 0 of 918. They are PsyQ 4.3 library
-   code (US) and 4.2 (JP). Decided (owner, 2026-12-22): they stay asm
-   on PS1, and the native build replaces them with the platform layer
-   ([`PLAN.md`](PLAN.md)). Split the library at `0x8001E2E0` into PsyQ
-   objects and give each function its PsyQ name. The names tell what
-   the platform layer must supply, and they confirm the SDK calls in
-   the trace docs.
-   - Correct the split first. `SPLIT_FIXES` in `tools/progress.py` lists
-     each place where the splat output is wrong, on each disc
-     ([`discs.md`](discs.md), "The SDK count"). Give each listed
-     function a `type:func size:` line in the symbol file of its disc,
-     and remove the three `_jp` names that cut JP functions
-     (`func_80035610_jp`, `func_8004B5B0_jp`, `func_8004B5F0_jp`). A
-     scratch test of these lines gave the retail bytes for the library
-     range on both discs. The full `make` is not tested. Then remove
-     the rows from `SPLIT_FIXES`, except the two template rows of each
-     disc: `progress.py` stops until you do. Then run
-     `tools/match/pairs.py --write`.
-   - `config/pairs.txt` pairs 891 of the library functions of the two
-     discs. 35 US and 27 JP functions have no pair, in eight groups
-     where the 4.2 and 4.3 code differs. Three `call` pairs have very
-     different bodies (US `0x8001FB50`, `0x8001FD14`, `0x80025F80`):
-     check them when you name the library. PsyQ object signatures cover
-     the library range fully on both discs (416 objects on US, 415 on
-     JP), so they give the object edges and the public names.
+4. **Start the native build (phase 5).** The compile spike
+   ([`native-spike.md`](native-spike.md), 2026-12-22) gives the kinds of
+   work and their size. Its order is an estimate. No decision is made
+   yet: the owner decides the order and the first step.
+   - Move the game data from asm to C: 1,612 objects on US, about 640 KB.
+     It is game data, so the native build must read it from the
+     player's disc.
+   - Give each symbol one declaration in shared headers. 134 of 440
+     shared functions and 269 of 695 shared objects have declarations
+     that disagree between files. Start with the 34 that mix a pointer
+     and an integer. Each change must keep the PS1 match.
+   - Write the platform layer. [`sdk.md`](sdk.md), "What the game code
+     calls (US)", is the list: 185 functions, or 171 without the 14
+     float helpers. The game also reads 8 library data symbols.
+   - Put the 245 PS1 address constants (50 files) behind one macro, and
+     correct the 101 casts that cut a pointer to 32 bits (PLAN,
+     section 4).
+   - Replace the GTE assembly: 249 macro uses and 11 asm statements, in
+     13 files.
+   - Separate the 56 names that two or more overlays use.
+   - Defects that the spike saw in the matched C. Each needs a seam or a
+     `DIVERGENCE.md` entry, not a change of the matching form:
+     `src/main/80016A44.c:12` (`Mem_Move` counts down with an unsigned
+     `i >= 0`; no caller found), `src/job/sm/800D1F18.c:710` (9 values
+     into an array of 8), `src/job/sm/800CC338.c:100` (US arm, a local
+     read with no value), `src/job/sm/800B4E2C.c:122` (JP, no defined
+     order), and `src/job/sm/800C2A50.c:170` and `800C6A84.c` (a compare
+     of an array address: the type of `gSave.unk344` is possibly wrong).
+   - Open from the library split ([`sdk.md`](sdk.md)): decide how to
+     count the library code in `JOB/DM.X` (the `Mdec_` functions are
+     LIBPRESS, and the two hand-written functions are the 4.2 `VLC`
+     object). `tools/progress.py` counts the `Mdec_` functions as game
+     code. `tools/match/pairs.py` can pair 19 more library functions by
+     name. The library rodata, data and BSS are not split by object.
+     Three comments are out of date: `src/job/vs/8009FCE0.c:14`
+     (`RotMatrix`, the calls are `RotMatrixZYX`), and "not named yet" in
+     `src/main/8001A938.c` and `src/job/sm/800A15A4.c`.
+   - `Snd_StopBgm` (US `0x8001A7F0`) calls `SsSeqPause`, and
+     `Snd_ResumeBgm` calls `SsSeqReplay`. The name `Snd_StopBgm` does
+     not agree with this. `WeaponShop_RunStep`, `JunkShop_RunStep` and
+     `Lab_RunRoom` call `ResetGraph(1)`: no doc says why.
 5. **Prove the file edges in `0x80018218`-`0x8001BF7C`** (US,
    [`exe-files.md`](exe-files.md)). All 75 functions of that range are C
    now, so the edges can be tested with `-O3` builds of joined files.
@@ -140,8 +155,6 @@ the result in the doc it belongs to.
        trace: the matched C of `Training_Run` shows the correct rows
        ([`training.md`](training.md)).
      - Each trace doc has a "Not done" list. No trace doc compares JP.
-     - The trace docs give the PS1 names of some SDK calls from the
-       argument shape only. Confirm each one when the library is split.
 7. **Use and extend the matching tools.** `tools/match/` has the tools of
    the lanes as one set: compile and compare (`try.py`), a relocation
    check (`reloc.py`), the pair table (`pairs.py`), RTL dumps,

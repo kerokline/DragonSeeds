@@ -5,7 +5,7 @@ void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_StopSe(s32 arg0);
 void Portrait_Draw(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 void Snd_PlaySe(s32 arg0);
 void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                         s32 arg6);
@@ -643,7 +643,7 @@ void MuscleTraining_Run(void) {
                 for (i = 0; i < 2; i++) {
                     D_8010DB20.unkF = -0x70 + i * 8;
                     D_8010DB20.unk6 = -0x26 + i * 0x30;
-                    func_80035610(&D_8010DB20, gOt3[D_800972FC], 1);
+                    GsSortSprite(&D_8010DB20, gOt3[D_800972FC], 1);
                 }
             }
         }

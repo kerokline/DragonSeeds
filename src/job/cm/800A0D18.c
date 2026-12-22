@@ -64,7 +64,7 @@ void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
-void func_80035610(Sprite *arg0, Ot *arg1, s32 arg2);
+void GsSortSprite(Sprite *arg0, Ot *arg1, s32 arg2);
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7,
                    s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
@@ -128,27 +128,27 @@ void Team_Result(void) {
         k = 7;
         Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[k][0], gMenuButtons[k][1], gMenuButtons[k][2],
                       gMenuButtons[k][3], gMenuButtons[k][4], gMenuButtons[k][5], 0x3B0, 0x1E1);
-        func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[k + 1][0] + 0xA0, gMenuButtons[k + 1][1],
                       gMenuButtons[k + 1][2], gMenuButtons[k + 1][3], gMenuButtons[k + 1][4],
                       gMenuButtons[k + 1][5], 0x3B0, 0x1E2);
-        func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         break;
     case 1:
         k = 7;
         Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[k + 1][0], gMenuButtons[k + 1][1],
                       gMenuButtons[k + 1][2], gMenuButtons[k + 1][3], gMenuButtons[k + 1][4],
                       gMenuButtons[k + 1][5], 0x3B0, 0x1E2);
-        func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[k][0] + 0xA0, gMenuButtons[k][1], gMenuButtons[k][2],
                       gMenuButtons[k][3], gMenuButtons[k][4], gMenuButtons[k][5], 0x3B0, 0x1E1);
-        func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         break;
     default:
         k = 9;
         Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[k][0], gMenuButtons[k][1], gMenuButtons[k][2],
                       gMenuButtons[k][3], gMenuButtons[k][4], gMenuButtons[k][5], 0x3B0, 0x1E3);
-        func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         break;
     }
 #ifndef VERSION_JP
@@ -174,12 +174,12 @@ void Team_Result(void) {
         } else {
             gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0x30;
         }
-        func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[i + 4][0], gMenuButtons[i + 4][1],
                       gMenuButtons[i + 4][2], gMenuButtons[i + 4][3], gMenuButtons[i + 4][4],
                       gMenuButtons[i + 4][5], 0x3B0, 0x1E0);
         gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0x40;
-        func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     }
     y = 0x60;
     for (j = 0; j < 2; j++) {
@@ -194,7 +194,7 @@ void Team_Result(void) {
     }
     Menu_DrawFrame(1, 0x20, 0x10, 1);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0, 0x3A0, 0x1E0);
-    func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    func_80035610(&gSprites[9], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
 }

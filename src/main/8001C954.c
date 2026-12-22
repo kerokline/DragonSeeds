@@ -33,7 +33,7 @@ typedef struct {
 } MenuState;
 
 void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
-void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
+void GsSortFastSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
 void Snd_PlaySe(s32 se);
 extern MenuState gOptMenu;
 extern s32 D_800938B0;
@@ -93,7 +93,7 @@ void OptMenu_BattleConfig(void) {
 #endif
             gSprites[i].cy++;
         }
-        func_80035E30(&gSprites[i], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[i], &gOt0[D_800972FC], 2);
     }
 #ifndef VERSION_JP
     for (i = 9; i < 12; i++) {
@@ -105,7 +105,7 @@ void OptMenu_BattleConfig(void) {
         gSprites[9].u = D_8001188C[i].u;
         gSprites[9].v = D_8001188C[i].v;
         gSprites[9].cy += 2;
-        func_80035E30(&gSprites[9], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[9], &gOt0[D_800972FC], 2);
     }
 #endif
     if (D_800938A8 & 0x10001000) {
@@ -139,16 +139,16 @@ void OptMenu_BattleConfig(void) {
     switch (gOptMenu.v[2]) {
     case 0:
         gSprites[C954_ROW - 2].cy++;
-        func_80035E30(&gSprites[C954_ROW - 2], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[C954_ROW - 2], &gOt0[D_800972FC], 1);
         gSprites[C954_ROW - 1].cy++;
-        func_80035E30(&gSprites[C954_ROW - 1], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[C954_ROW - 1], &gOt0[D_800972FC], 1);
         if (D_800938A8 & 0xA000) {
             gOptMenu.v[3] ^= 1;
             Snd_PlaySe(1);
         }
         if (gOptMenuKind == 1 || gOptMenuKind == 4) {
             gSprites[C954_ROW].cy++;
-            func_80035E30(&gSprites[C954_ROW], &gOt0[D_800972FC], 1);
+            GsSortFastSprite(&gSprites[C954_ROW], &gOt0[D_800972FC], 1);
             if (D_800938A8 & 0xA0000000) {
                 gOptMenu.v[4] ^= 1;
                 Snd_PlaySe(1);
@@ -158,7 +158,7 @@ void OptMenu_BattleConfig(void) {
     case 1:
     case 2:
         gSprites[gOptMenu.v[2] + C954_ROW].cy++;
-        func_80035E30(&gSprites[gOptMenu.v[2] + C954_ROW], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[gOptMenu.v[2] + C954_ROW], &gOt0[D_800972FC], 1);
         if (D_800938A8 & 0x80008000) {
             C954_V4(gOptMenu.v[2])--;
             C954_V4(gOptMenu.v[2]) &= 3;
@@ -172,7 +172,7 @@ void OptMenu_BattleConfig(void) {
         break;
     case 3:
         gSprites[7].cy++;
-        func_80035E30(&gSprites[7], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[7], &gOt0[D_800972FC], 1);
         if (D_800938A8 & 0xA000A000) {
             gOptMenu.v[7] ^= 1;
             Snd_PlaySe(1);
@@ -181,7 +181,7 @@ void OptMenu_BattleConfig(void) {
 #ifndef VERSION_JP
     case 4:
         gSprites[8].cy++;
-        func_80035E30(&gSprites[8], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[8], &gOt0[D_800972FC], 1);
         if (D_800938A8 & 0x400040) {
             Snd_PlaySe(1);
             gOptMenuResult = 1;
@@ -197,7 +197,7 @@ void OptMenu_BattleConfig(void) {
         gSprites[C954_SP].h = D_8001191C[i][0].h;
         gSprites[C954_SP].u = D_8001191C[i][C954_V3(i)].u;
         gSprites[C954_SP].v = D_8001191C[i][C954_V3(i)].v;
-        func_80035E30(&gSprites[C954_SP], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[C954_SP], &gOt0[D_800972FC], 1);
     }
     {
     u8 t = gOptMenu.v[3] | (gOptMenu.v[4] << 4);

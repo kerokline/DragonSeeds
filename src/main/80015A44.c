@@ -11,8 +11,8 @@ typedef struct {
 } CdlFILE;
 
 void Cd_FindTocEntry(CdlFILE *fp, u8 *name, s32 level, s32 *arg3);
-s32 func_8002D04C(s32 i, CdlLOC *p);
-s32 func_8002D150(CdlLOC *p);
+s32 CdIntToPos(s32 i, CdlLOC *p);
+s32 CdPosToInt(CdlLOC *p);
 extern s32 D_8008AA78;
 
 /* US 0x80015A44 */
@@ -65,6 +65,6 @@ s32 Cd_FindFile(CdlFILE *fp, u8 *path) {
             return 0;
         }
     }
-    func_8002D04C(func_8002D150(&fp->pos) + 150, &fp->pos);
+    CdIntToPos(CdPosToInt(&fp->pos) + 150, &fp->pos);
     return 1;
 }

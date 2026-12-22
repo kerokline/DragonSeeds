@@ -19,7 +19,7 @@ typedef struct {
     s16 pad;
 } SVECTOR;
 
-void func_80036790(s32 super, GsCOORDINATE2 *c);
+void GsInitCoordinate2(s32 super, GsCOORDINATE2 *c);
 
 extern u8 D_8009D650[2];
 #ifdef VERSION_JP
@@ -45,7 +45,7 @@ void Shot_SetPath(s16 x0, s16 y0, s16 z0, s16 x1, s16 y1, s16 z1, u16 frames) {
     D_8009D708[1] = -y1;
     D_8009D708[2] = z1;
     D_8009D6D8 = frames;
-    func_80036790(0, &D_8009D680);
+    GsInitCoordinate2(0, &D_8009D680);
     D_8009D6D0.vx = D_8009D6D0.vy = D_8009D6D0.vz = 0;
     D_8009D680.coord.t[2] = D_8009D710[2];
     if (D_8009D708[0] < D_8009D710[0]) {

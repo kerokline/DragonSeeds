@@ -447,14 +447,14 @@ line shows when SPECIAL is 999.
   That address use keeps the counter in memory. Declare one local, use it
   for the loops, and pass `&it`.
 - Callees: `Dlg_DrawText` (20), `Snd_PlaySe` (19), `func_8001AE4C` (18),
-  `func_80035610` (17), `func_800BF980` (16), `func_800BFAE4` (13),
-  `Fade_Start` (8), `func_800BFB7C` (5), `func_800BBD68` (5),
-  `func_8004A140` (4, debug print), `func_8001A840` (4),
-  `Dragon_ApplyGrowth` (3), `func_800BFCCC` (3), `func_80046C6C` (3),
-  `func_8001B324` (3), `func_8001ACC4` (3), `func_8001AC08` (3),
-  `func_80016AE0` (3), `func_800340D0` (2), `Menu_DrawChoiceBox` (2),
-  `func_800168F4` (2), `Rng_Range` (2), and one each of `func_800BFC08`,
-  `func_80035440`, `Menu_ResetChoiceBox`, `func_8001A7B8`, `func_800197AC`,
+  `GsSortSprite` (`0x80035610`, 17), `func_800BF980` (16), `func_800BFAE4`
+  (13), `Fade_Start` (8), `func_800BFB7C` (5), `func_800BBD68` (5), `printf`
+  (`0x8004A140`, 4, debug print), `func_8001A840` (4), `Dragon_ApplyGrowth`
+  (3), `func_800BFCCC` (3), `DrawSync` (`0x80046C6C`, 3), `func_8001B324` (3),
+  `func_8001ACC4` (3), `func_8001AC08` (3), `func_80016AE0` (3), `rsin`
+  (`0x800340D0`, 2), `Menu_DrawChoiceBox` (2), `func_800168F4` (2),
+  `Rng_Range` (2), and one each of `func_800BFC08`, `GsSortPoly`
+  (`0x80035440`), `Menu_ResetChoiceBox`, `func_8001A7B8`, `func_800197AC`,
   `func_800193DC`, `func_80019130`, `func_800187F4`.
 - Globals and proposed types: `s32 D_8010D1F8[8]` (the matched C of
   `Home_Run` uses this form and a separate `D_8010D1FC`); the work record
@@ -489,11 +489,11 @@ line shows when SPECIAL is 999.
   `func_800DA930` (4), `MuscleGame_ResetRound` (4), `func_800BFB7C` (4),
   `Dlg_DrawText` (4), `func_800D8C38` (3), `func_800193DC` (3),
   `func_800D9EA4` (2), `func_800D9064` (2), `func_800D8F40` (2),
-  `func_800D87D0` (2), `func_8001A760` (2), `Fade_Start` (2), and one
-  each of `func_800DD8E4`, `func_800DD790`, `func_800DD6A4`,
-  `func_800DAC10`, `MuscleGame_Init`, `func_800D95F4`, `MuscleGame_Reset`,
-  `func_800D9168`, `func_800D90E4`, `func_800D8924`, `func_800D6FCC`,
-  `func_80035610`, `func_8001A840`, `Dragon_ApplyGrowth`.
+  `func_800D87D0` (2), `func_8001A760` (2), `Fade_Start` (2), and one each of
+  `func_800DD8E4`, `func_800DD790`, `func_800DD6A4`, `func_800DAC10`,
+  `MuscleGame_Init`, `func_800D95F4`, `MuscleGame_Reset`, `func_800D9168`,
+  `func_800D90E4`, `func_800D8924`, `func_800D6FCC`, `GsSortSprite`,
+  `func_8001A840`, `Dragon_ApplyGrowth`.
 - Globals: `UnkAE40 gMiniGame` (`sm.h`), but the code also uses the
   fields as the separate symbols `D_8010AE44`, `D_8010AE4E`, `D_8010AE54`,
   `D_8010AE58`, `D_8010AE60`. `s32 gMuscleGameState`. `u8 D_8010DB70` (help
@@ -534,7 +534,7 @@ b, mx, my, scalex, scaley, rotate). They have no loops of game logic.
 | Function | Instructions | Frame and saves | Called from | What it sets up |
 |---|---|---|---|---|
 | `MuscleGame_ResetRound` | 172 | `0x20`, `$s0`-`$s6`, leaf | The muscle game, after each round (`0x800D8004`, `0x800D80DC`, `0x800D81B8`, `0x800D8294`) | Puts the sprites of the round back: positions, `0x1000` scale, u, v, w and h from the 8-byte rows of `D_8010CD90`. Clears `+0x18` and `+0x1C` of `gMiniGame` |
-| `MuscleGame_Init` | 521 | `0x28`, `$ra`, `$s0`-`$s3` | The muscle game, at the start (`0x800D7238`) | A shaded background polygon (`D_8010DEF0`, three exe calls `func_80049A40`, `func_800499C0`, `func_800499F0`), the two background sprites `D_8010DF60[0..1]` (`x = i * 256 - 160`, tpage `2 * i + 7`), and the other sprites of the scene |
+| `MuscleGame_Init` | 521 | `0x28`, `$ra`, `$s0`-`$s3` | The muscle game, at the start (`0x800D7238`) | A shaded background polygon (`D_8010DEF0`, three library calls `SetPolyG4` `0x80049A40`, `SetSemiTrans` `0x800499C0` and `SetShadeTex` `0x800499F0`), the two background sprites `D_8010DF60[0..1]` (`x = i * 256 - 160`, tpage `2 * i + 7`), and the other sprites of the scene |
 | `func_800D9EA4` | 675 | `0x28`, `$s0`-`$s7`, `$fp`, leaf | The muscle game, at the slash or the time-out (`0x800D7AA8`, `0x800D7ADC`) | The sprites of the slash and the result |
 | `SpecialGame_Init` | 502 | `0x28`, `$ra`, `$s0`-`$s4` | The special game, at the start (`0x800DB738`) | The background polygon and `D_8010DF60[0..1]`, as `MuscleGame_Init`, then the tile sprites |
 

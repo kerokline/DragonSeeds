@@ -20,7 +20,7 @@ typedef struct {
     s32 unk28;
 } Unk8008D800;
 
-void func_80049ED0(void *arg0, s32 arg1);
+void strcpy(void *arg0, s32 arg1);
 extern Unk48 gCardPort[2];
 extern Unk8008D800 gCardRequest;
 extern u8 gSave[];
@@ -41,7 +41,7 @@ void Card_Init(void) {
         gCardPort[i].unk1C = 0;
     }
     gCardRequest.unk0 = 0;
-    func_80049ED0(gCardRequest.unk4, 0);
+    strcpy(gCardRequest.unk4, 0);
     gCardRequest.unk20 = gSave;
     gCardRequest.unk24 = 0;
     gCardRequest.unk28 = 0;

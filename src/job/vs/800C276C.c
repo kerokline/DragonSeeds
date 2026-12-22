@@ -73,15 +73,15 @@ typedef struct {
 #define gte_stdp(r0) __asm__ volatile("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 
 void Coord_SetRotation(SVECTOR *arg0, GsCOORDINATE2 *arg1);
-void func_80038B70(GsCOORDINATE2 *arg0, MATRIX *arg1, MATRIX *arg2);
-void func_8003682C(MATRIX *arg0);
-void func_80034744(CVECTOR *arg0, s32 arg1, CVECTOR *arg2);
-void func_80035440(void *arg0, Struct_8008A7B0 *arg1, u16 arg2);
+void GsGetLws(GsCOORDINATE2 *arg0, MATRIX *arg1, MATRIX *arg2);
+void GsSetLsMatrix(MATRIX *arg0);
+void DpqColor(CVECTOR *arg0, s32 arg1, CVECTOR *arg2);
+void GsSortPoly(void *arg0, Struct_8008A7B0 *arg1, u16 arg2);
 void Battle_DrawArenaStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_FT4 *arg4, s32 arg5, s32 arg6);
-void func_80036790(GsCOORDINATE2 *arg0, GsCOORDINATE2 *arg1);
-void func_800388A0(GsCOORDINATE2 *arg0, MATRIX *arg1);
-s32 func_800340D0(s32 arg0);
-s32 func_800341A0(s32 arg0);
+void GsInitCoordinate2(GsCOORDINATE2 *arg0, GsCOORDINATE2 *arg1);
+void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
+s32 rsin(s32 arg0);
+s32 rcos(s32 arg0);
 
 extern s32 D_800FBA10[];
 extern s32 D_8008D610[];
@@ -155,8 +155,8 @@ void Battle_DrawArena(void) {
     D_800F0520.coord.t[1] = 0;
     D_800F0520.coord.t[2] = x;
     Coord_SetRotation(&D_800FBA00, &D_800F0520);
-    func_80038B70(&D_800F0520, &m1, &m0);
-    func_8003682C(&m0);
+    GsGetLws(&D_800F0520, &m1, &m0);
+    GsSetLsMatrix(&m0);
 
     c = 0x189C;
     x = -0x189C;
@@ -195,19 +195,19 @@ void Battle_DrawArena(void) {
                     ARENA_ROW(j)[i + 1].vy > 0x78 && ARENA_ROW(j + 1)[i + 1].vy > 0x78) {
                     continue;
                 }
-                func_80034744(&col, D_800EF0F8[j][i], &out);
+                DpqColor(&col, D_800EF0F8[j][i], &out);
                 p->r0 = out.r;
                 p->g0 = out.g;
                 p->b0 = out.b;
-                func_80034744(&col, D_800EF0F8[j + 1][i], &out);
+                DpqColor(&col, D_800EF0F8[j + 1][i], &out);
                 p->r1 = out.r;
                 p->g1 = out.g;
                 p->b1 = out.b;
-                func_80034744(&col, D_800EF0F8[j][i + 1], &out);
+                DpqColor(&col, D_800EF0F8[j][i + 1], &out);
                 p->r2 = out.r;
                 p->g2 = out.g;
                 p->b2 = out.b;
-                func_80034744(&col, D_800EF0F8[j + 1][i + 1], &out);
+                DpqColor(&col, D_800EF0F8[j + 1][i + 1], &out);
                 p->r3 = out.r;
                 p->g3 = out.g;
                 p->b3 = out.b;
@@ -223,7 +223,7 @@ void Battle_DrawArena(void) {
                 x = ARENA_ROW(j + 1)[i + 1].vy;
                 p->x3 = ARENA_ROW(j + 1)[i + 1].vx;
                 p->y3 = x;
-                func_80035440(p, &gOt2[D_800972FC], 0);
+                GsSortPoly(p, &gOt2[D_800972FC], 0);
             }
             c ^= 1;
         }
@@ -232,7 +232,7 @@ void Battle_DrawArena(void) {
         p++;
     }
 
-    s = func_800340D0(D_8008D610[5] - D_8008D610[10]);
+    s = rsin(D_8008D610[5] - D_8008D610[10]);
     D_8008D610[10] = D_8008D610[5];
     D_8008D610[11] += s * 0x3000;
     j = (D_8008D610[11] >> 17) & 0x1FF;
@@ -266,11 +266,11 @@ void Battle_DrawArena(void) {
         }
 #endif
         j = (D_8008D610[13] >> 17) & 0x1FF;
-        func_80036790(0, &coord);
-        coord.coord.t[0] = ((func_800341A0(D_8008D610[5] + 0x800) * 0x7D0) >> 12) + D_800FBA10[3];
+        GsInitCoordinate2(0, &coord);
+        coord.coord.t[0] = ((rcos(D_8008D610[5] + 0x800) * 0x7D0) >> 12) + D_800FBA10[3];
         coord.coord.t[1] = 0x104;
-        coord.coord.t[2] = ((func_800340D0(D_8008D610[5] + 0x800) * 0x7D0) >> 12) + D_800FBA10[5];
-        func_800388A0(&coord, &m0);
+        coord.coord.t[2] = ((rsin(D_8008D610[5] + 0x800) * 0x7D0) >> 12) + D_800FBA10[5];
+        GsGetLs(&coord, &m0);
         y.n = j - 0x2A0;
         if (m0.t[2] != 0) {
             j = m0.t[1] * 500 / m0.t[2];
@@ -314,7 +314,7 @@ void Battle_DrawArena(void) {
                 i = 0;
                 y.q->y2 = h;
                 y.q->y3 = h;
-                func_80035440(y.q, &gOt3[D_800972FC], 1);
+                GsSortPoly(y.q, &gOt3[D_800972FC], 1);
             }
         }
     }

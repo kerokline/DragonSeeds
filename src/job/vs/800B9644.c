@@ -1,7 +1,7 @@
 #include "common.h"
 
 void Snd_UpdateXa(void);
-s32 func_80049D70(void);
+s32 rand(void);
 void Battle_PlaySeRequests(void);
 void Battle_UpdateDemo(void);
 void Fighter_DrawBoth(void);
@@ -114,6 +114,6 @@ void func_800B9644(void) {
             Battle_UpdateDemo();
         }
     }
-    func_80049D70();
+    rand();
     Snd_UpdateXa();
 }

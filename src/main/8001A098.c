@@ -41,8 +41,8 @@ typedef struct {
     u16 cy;
 } TexInfo;
 
-void func_80037CF0(u32 *tim, GsIMAGE *im);
-void func_80046F18(RECT *rect, u32 *p);
+void GsGetTimInfo(u32 *tim, GsIMAGE *im);
+void LoadImage(RECT *rect, u32 *p);
 /* Volatile for the same dead load of .x. */
 extern volatile TexInfo gTextures[];
 
@@ -51,7 +51,7 @@ void Tex_Load(u32 *tim, s32 page, s32 idx) {
     VRECT rect;
     GsIMAGE im;
 
-    func_80037CF0(tim + 1, &im);
+    GsGetTimInfo(tim + 1, &im);
     gTextures[idx].mode = im.pmode;
     RV(x) = im.px;
     gTextures[idx].x = im.px;
@@ -65,7 +65,7 @@ void Tex_Load(u32 *tim, s32 page, s32 idx) {
         RV(y) += 0x100;
         gTextures[idx].y += 0x100;
     }
-    func_80046F18((RECT *)&rect, im.pixel);
+    LoadImage((RECT *)&rect, im.pixel);
     if ((im.pmode >> 3) & 1) {
         RV(x) = im.cx;
         gTextures[idx].cx = im.cx;
@@ -79,6 +79,6 @@ void Tex_Load(u32 *tim, s32 page, s32 idx) {
             RV(y) += 0x100;
             gTextures[idx].cy += 0x100;
         }
-        func_80046F18((RECT *)&rect, im.clut);
+        LoadImage((RECT *)&rect, im.clut);
     }
 }

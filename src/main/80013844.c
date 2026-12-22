@@ -13,8 +13,8 @@ typedef struct {
     GsOT_TAG *tag;
 } GsOT;
 
-void func_80037EB0(void *base);
-void func_80037A10(s32 offset, u16 point, GsOT *ot);
+void GsSetWorkBase(void *base);
+void GsClearOt(s32 offset, u16 point, GsOT *ot);
 extern GsOT gOt0[2];
 extern GsOT gOt1[2];
 extern GsOT gOt2[2];
@@ -52,14 +52,14 @@ void Gfx_InitOts(void) {
     D_8005ACAE = 5;
     D_8008A848 = 11;
     D_8008A84A = 13;
-    func_80037EB0(D_8005B2F8);
-    func_80037A10(0, D_8005ACAC, &gOt0[0]);
-    func_80037A10(0, D_8005ACAE, &gOt1[0]);
-    func_80037A10(0, D_8008A848, &gOt2[0]);
-    func_80037A10(0, D_8008A84A, &gOt3[0]);
-    func_80037EB0(D_8006FB18);
-    func_80037A10(0, D_8005ACAC, &gOt0[1]);
-    func_80037A10(0, D_8005ACAE, &gOt1[1]);
-    func_80037A10(0, D_8008A848, &gOt2[1]);
-    func_80037A10(0, D_8008A84A, &gOt3[1]);
+    GsSetWorkBase(D_8005B2F8);
+    GsClearOt(0, D_8005ACAC, &gOt0[0]);
+    GsClearOt(0, D_8005ACAE, &gOt1[0]);
+    GsClearOt(0, D_8008A848, &gOt2[0]);
+    GsClearOt(0, D_8008A84A, &gOt3[0]);
+    GsSetWorkBase(D_8006FB18);
+    GsClearOt(0, D_8005ACAC, &gOt0[1]);
+    GsClearOt(0, D_8005ACAE, &gOt1[1]);
+    GsClearOt(0, D_8008A848, &gOt2[1]);
+    GsClearOt(0, D_8008A84A, &gOt3[1]);
 }

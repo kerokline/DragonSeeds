@@ -12,7 +12,7 @@
  * US frame (measured from the retail offsets, see drafts/notes/r8-vs.md):
  *   0x010 MATRIX  ls      (GsGetLw / GsGetLs output)
  *   0x030 MATRIX  rot     (RotMatrix / ScaleMatrix output, copied to coord)
- *   0x050 s16     big[2]  (func_80049D40(big, 0, 4), indexed by i)
+ *   0x050 s16     big[2]  (memset(big, 0, 4), indexed by i)
  *   0x058 Tbl30   tblA    (copy of a 0x30-byte .rodata table)
  *   0x088 Tbl30   tblB    (copy of a 0x30-byte .rodata table)
  *   0x0B8 DVECTOR ring[34]    (effect 14) screen xy from gte_stsxy3c,
@@ -159,7 +159,7 @@ typedef struct {
                      : "$12", "memory")
 
 void Model_SetObjPos(GsDOBJ2 *obj, s32 x, s32 y, s32 z);
-void *func_80049D40(void *arg0, s32 arg1, s32 arg2);
+void *memset(void *arg0, s32 arg1, s32 arg2);
 void Fx_DrawChargeFire10(s16 arg0);
 void Fx_DrawChargeAqua10(s16 arg0);
 void Fx_DrawChargeStorm10(s16 arg0);
@@ -265,13 +265,13 @@ typedef struct {
     s16 s, c;
 } SinCos;
 
-MATRIX *func_80034DD0(SVECTOR *r, MATRIX *m);
-MATRIX *func_80034460(MATRIX *m, VECTOR *v);
-void func_800385E0(GsCOORDINATE2 *c, MATRIX *m);
-void func_80036858(MATRIX *m);
-void func_800388A0(GsCOORDINATE2 *c, MATRIX *m);
-void func_8003682C(MATRIX *m);
-void func_80039020(GsDOBJ2 *obj, void *ot, s32 shift, s32 *work);
+MATRIX *RotMatrixZYX(SVECTOR *r, MATRIX *m);
+MATRIX *ScaleMatrix(MATRIX *m, VECTOR *v);
+void GsGetLw(GsCOORDINATE2 *c, MATRIX *m);
+void GsSetLightMatrix(MATRIX *m);
+void GsGetLs(GsCOORDINATE2 *c, MATRIX *m);
+void GsSetLsMatrix(MATRIX *m);
+void GsSortObject4(GsDOBJ2 *obj, void *ot, s32 shift, s32 *work);
 
 extern s16 gFxSizeClass[];
 extern s16 D_800ED67C[];
@@ -452,7 +452,7 @@ typedef struct {
     u8 u2, v2;
     u16 pad1;
 } POLY_FT3;
-void func_80035440(void *arg0, void *arg1, u16 arg2);
+void GsSortPoly(void *arg0, void *arg1, u16 arg2);
 void Fx_DrawRing8(SVECTOR *arg0, POLY_FT4 *arg1, s32 arg2);
 
 extern s16 D_800C9230[];
@@ -667,7 +667,7 @@ void Fx_DrawFighterEffects(s16 i) {
     s16 W;
 
     /* Setup: 0x8009FCE0-0x8009FF24 */
-    func_80049D40(big, 0, 4);
+    memset(big, 0, 4);
     tblA = D_8009D718;
     tblB = D_8009D748;
     SZ = 0;
@@ -877,22 +877,22 @@ void Fx_DrawFighterEffects(s16 i) {
                         D_800ED020.vz += 0xB4;
                     }
                 }
-                func_80034DD0(&D_800ED020, &rot);
+                RotMatrixZYX(&D_800ED020, &rot);
                 D_8008C880.vx = D_800C4C20[big[i]][D_800ED678[i]];
                 D_8008C880.vz = D_800C4BDC[big[i]][D_800ED678[i]];
                 D_8008C880.vy = D_800C4C20[big[i]][D_800ED678[i]];
-                func_80034460(&rot, &D_8008C880);
+                ScaleMatrix(&rot, &D_8008C880);
                 obj->coord2->coord = rot;
                 obj->coord2->flg = 0;
                 obj->coord2->coord.t[0] = D_800ECF80[i].vx;
                 obj->coord2->coord.t[1] = D_800ECF80[i].vy;
                 a_1b = D_800C4C64[D_800ED678[i]] + 0x96;
                 obj->coord2->coord.t[2] = D_800ECF80[i].vz + a_1b;
-                func_800385E0(obj->coord2, &ls);
-                func_80036858(&ls);
-                func_800388A0(obj->coord2, &ls);
-                func_8003682C(&ls);
-                func_80039020(obj, &gOt1[D_800972FC], 4, (s32 *)0x1F800000);
+                GsGetLw(obj->coord2, &ls);
+                GsSetLightMatrix(&ls);
+                GsGetLs(obj->coord2, &ls);
+                GsSetLsMatrix(&ls);
+                GsSortObject4(obj, &gOt1[D_800972FC], 4, (s32 *)0x1F800000);
             }
             Model_SetObjPos(obj, D_800ECF80[i].vx, D_800ECF80[i].vy, D_800ECF80[i].vz);
 #ifndef VERSION_JP
@@ -1764,22 +1764,22 @@ e2_end:;
                         D_800ED020.vz += 0x118;
                     }
                 }
-                func_80034DD0(&D_800ED020, &rot);
+                RotMatrixZYX(&D_800ED020, &rot);
                 D_8008C880.vx = D_800C4C20[big[i]][D_800EDAF0[i]];
                 D_8008C880.vz = D_800C4BDC[big[i]][D_800EDAF0[i]];
                 D_8008C880.vy = D_800C4C20[big[i]][D_800EDAF0[i]];
-                func_80034460(&rot, &D_8008C880);
+                ScaleMatrix(&rot, &D_8008C880);
                 obj->coord2->coord = rot;
                 obj->coord2->flg = 0;
                 obj->coord2->coord.t[0] = D_800EC1E8[i].vx;
                 obj->coord2->coord.t[1] = D_800EC1E8[i].vy;
                 a_4b = D_800C4C64[D_800EDAF0[i]] + 0x96;
                 obj->coord2->coord.t[2] = D_800EC1E8[i].vz + a_4b;
-                func_800385E0(obj->coord2, &ls);
-                func_80036858(&ls);
-                func_800388A0(obj->coord2, &ls);
-                func_8003682C(&ls);
-                func_80039020(obj, &gOt1[D_800972FC], 4, (s32 *)0x1F800000);
+                GsGetLw(obj->coord2, &ls);
+                GsSetLightMatrix(&ls);
+                GsGetLs(obj->coord2, &ls);
+                GsSetLsMatrix(&ls);
+                GsSortObject4(obj, &gOt1[D_800972FC], 4, (s32 *)0x1F800000);
             }
             Model_SetObjPos(obj, D_800EC1E8[i].vx, D_800EC1E8[i].vy, D_800EC1E8[i].vz);
             if (gFxSizeClass[i] == 0) {
@@ -2171,22 +2171,22 @@ e2_end:;
                         D_800ED020.vz += 0x118;
                     }
                 }
-                func_80034DD0(&D_800ED020, &rot);
+                RotMatrixZYX(&D_800ED020, &rot);
                 D_8008C880.vx = D_800C4C20[big[i]][D_800EDAF4[i]];
                 D_8008C880.vz = D_800C4BDC[big[i]][D_800EDAF4[i]];
                 D_8008C880.vy = D_800C4C20[big[i]][D_800EDAF4[i]];
-                func_80034460(&rot, &D_8008C880);
+                ScaleMatrix(&rot, &D_8008C880);
                 obj->coord2->coord = rot;
                 obj->coord2->flg = 0;
                 obj->coord2->coord.t[0] = D_800EC248[i].vx;
                 obj->coord2->coord.t[1] = D_800EC248[i].vy;
                 a_5b = D_800C4C64[D_800EDAF4[i]] + 0x96;
                 obj->coord2->coord.t[2] = D_800EC248[i].vz + a_5b;
-                func_800385E0(obj->coord2, &ls);
-                func_80036858(&ls);
-                func_800388A0(obj->coord2, &ls);
-                func_8003682C(&ls);
-                func_80039020(obj, &gOt1[D_800972FC], 4, (s32 *)0x1F800000);
+                GsGetLw(obj->coord2, &ls);
+                GsSetLightMatrix(&ls);
+                GsGetLs(obj->coord2, &ls);
+                GsSetLsMatrix(&ls);
+                GsSortObject4(obj, &gOt1[D_800972FC], 4, (s32 *)0x1F800000);
             }
             Model_SetObjPos(obj, D_800EC248[i].vx, D_800EC248[i].vy, D_800EC248[i].vz);
             C = 6;
@@ -3259,17 +3259,17 @@ e6_end:
                 }
                 D_800ED028.vz = 0;
                 D_800ED028.vx = 0;
-                func_80034DD0(&D_800ED028, &rot);
+                RotMatrixZYX(&D_800ED028, &rot);
                 D_8008C880.vx = D_8008C880.vy = D_8008C880.vz = sc_14a;
-                func_80034460(&rot, &D_8008C880);
+                ScaleMatrix(&rot, &D_8008C880);
                 obj->coord2->coord = rot;
                 obj->coord2->flg = 0;
                 obj->coord2->coord.t[0] = gModelGroundPos[i].vx;
                 obj->coord2->coord.t[1] = gModelGroundPos[i].vy;
                 obj->coord2->coord.t[2] = gModelGroundPos[i].vz;
-                func_800385E0(obj->coord2, &ls);
-                func_800388A0(obj->coord2, &ls);
-                func_8003682C(&ls);
+                GsGetLw(obj->coord2, &ls);
+                GsGetLs(obj->coord2, &ls);
+                GsSetLsMatrix(&ls);
                 for (K = 0; K < 0x1F; K += 3) {
                     gte_ldv3c(&D_800C9660[K]);
                     gte_rtpt();
@@ -3301,7 +3301,7 @@ e6_end:
                         ((u32 *)p_14a)[1] = A;
                         otz = e14z_14a >> 8;
                         if ((u32)otz < 0x400) {
-                            func_80035440(p_14a, &gOt1[D_800972FC], otz);
+                            GsSortPoly(p_14a, &gOt1[D_800972FC], otz);
                         }
                     }
                 }
@@ -3325,7 +3325,7 @@ e6_end:
                     ((u32 *)e14p3_14a)[1] = A;
                     otz = (e14z_14a >> 6) / 3;
                     if ((u32)otz < 0x400) {
-                        func_80035440(e14p3_14a, &gOt1[D_800972FC], otz);
+                        GsSortPoly(e14p3_14a, &gOt1[D_800972FC], otz);
                     }
                 }
             }
@@ -3338,17 +3338,17 @@ e6_end:
             D_800ED028.vx = 0;
             D_800ED028.vy = a_14a << 6;
             D_800ED028.vz = 0;
-            func_80034DD0(&D_800ED028, &rot);
+            RotMatrixZYX(&D_800ED028, &rot);
             D_8008C880.vy = D_8008C880.vx = D_8008C880.vz = sc_14a;
-            func_80034460(&rot, &D_8008C880);
+            ScaleMatrix(&rot, &D_8008C880);
             obj->coord2->coord = rot;
             obj->coord2->flg = 0;
             obj->coord2->coord.t[0] = gModelGroundPos[i].vx;
             obj->coord2->coord.t[1] = gModelGroundPos[i].vy;
             obj->coord2->coord.t[2] = gModelGroundPos[i].vz;
-            func_800385E0(obj->coord2, &ls);
-            func_800388A0(obj->coord2, &ls);
-            func_8003682C(&ls);
+            GsGetLw(obj->coord2, &ls);
+            GsGetLs(obj->coord2, &ls);
+            GsSetLsMatrix(&ls);
             e14col_14c = 0x2E000000 | (e14c2_14a << 16) | (e14c2_14a << 8) | e14c2_14a;
             Fx_DrawRing8(D_800C9770, D_800C9650[e14idx_14a] + 24, e14col_14c);
         }
@@ -3397,9 +3397,9 @@ e6_end:
         mdl_15a->coord2->coord.t[0] = (s16)gModelHitPos[D_800C9238[i]].x;
         mdl_15a->coord2->coord.t[1] = (s16)gModelHitPos[D_800C9238[i]].y;
         mdl_15a->coord2->coord.t[2] = (s16)gModelHitPos[D_800C9238[i]].z;
-        func_800385E0(mdl_15a->coord2, &ls);
-        func_800388A0(mdl_15a->coord2, &ls);
-        func_8003682C(&ls);
+        GsGetLw(mdl_15a->coord2, &ls);
+        GsGetLs(mdl_15a->coord2, &ls);
+        GsSetLsMatrix(&ls);
         for (k_15a = 0; k_15a < 30; k_15a++) {
             t_15a = D_800C9234[i] - D_800C697C[k_15a].start;
             if (t_15a >= 0 && t_15a < D_800C697C[k_15a].end) {
@@ -3494,7 +3494,7 @@ e6_end:
                 D_800ED028.vx = 0;
                 D_800ED028.vy = D_800C6AE4[N_16A].ang;
                 D_800ED028.vz = 0;
-                func_80034DD0(&D_800ED028, &rot);
+                RotMatrixZYX(&D_800ED028, &rot);
                 y_16a = (s16)gModelHitPos[D_800C9244[i]].y + D_800C6AE4[N_16A].oy * D_800C9248[i] / 4
                     - D_800C6AE4[N_16A].rise * D_800C9248[i] * t_16a / 4;
                 if (y_16a < 0) {
@@ -3521,9 +3521,9 @@ e6_end:
                 mdl_16a->coord2->coord.t[0] = (s16)gModelHitPos[D_800C9244[i]].x;
                 mdl_16a->coord2->coord.t[1] = y_16a;
                 mdl_16a->coord2->coord.t[2] = (s16)gModelHitPos[D_800C9244[i]].z;
-                func_800385E0(mdl_16a->coord2, &ls);
-                func_800388A0(mdl_16a->coord2, &ls);
-                func_8003682C(&ls);
+                GsGetLw(mdl_16a->coord2, &ls);
+                GsGetLs(mdl_16a->coord2, &ls);
+                GsSetLsMatrix(&ls);
                 gte_ldv0(&D_800C9250);
                 gte_rtps();
                 gte_stsxy(&v16);
@@ -3618,9 +3618,9 @@ e6_end:
         mdl_17a->coord2->coord.t[0] = (s16)gModelHitPos[D_800C925C[i]].x;
         mdl_17a->coord2->coord.t[1] = (s16)gModelHitPos[D_800C925C[i]].y;
         mdl_17a->coord2->coord.t[2] = (s16)gModelHitPos[D_800C925C[i]].z;
-        func_800385E0(mdl_17a->coord2, &ls);
-        func_800388A0(mdl_17a->coord2, &ls);
-        func_8003682C(&ls);
+        GsGetLw(mdl_17a->coord2, &ls);
+        GsGetLs(mdl_17a->coord2, &ls);
+        GsSetLsMatrix(&ls);
         gte_ldv0(&D_800C6D20);
         gte_rtps();
         gte_stsxy(&v17);

@@ -11,6 +11,8 @@
 | [`names.md`](names.md) | How to name a function or an object, and the evidence for each name. |
 | [`overlays.md`](overlays.md) | The seven `JOB/*.X` code overlays: load base, loader, layout. |
 | [`text.md`](text.md) | The glyph-code text tables, the US and JP code maps, and the functions that use each table. |
+| [`sdk.md`](sdk.md) | The PsyQ library in the boot exe: objects, names, and the functions that the game calls. |
+| [`native-spike.md`](native-spike.md) | The compile spike for the native build: what fails for x86-64 and what a link needs. |
 | [`toolchain.md`](toolchain.md) | The compiler, flags and SDK that built the game, and how that was measured. |
 | [`matching.md`](matching.md) | How to match a function, our lessons and traps, and where Frost's BoF3 lessons apply. |
 | [`refactor-targets.md`](refactor-targets.md) | Places where the matching C has a form that only steers the compiler. Each one is a place to look again. |

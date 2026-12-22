@@ -1,11 +1,11 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
-void func_80035440(void *arg0, void *arg1, s32 arg2);
-void func_80049A40(void *arg0);
-void func_800499C0(void *arg0, s32 arg1);
-void func_800499F0(void *arg0, s32 arg1);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortPoly(void *arg0, void *arg1, s32 arg2);
+void SetPolyG4(void *arg0);
+void SetSemiTrans(void *arg0, s32 arg1);
+void SetShadeTex(void *arg0, s32 arg1);
 
 void Shop_DrawFace(Unk24 arg0, Unk24 arg1);
 
@@ -37,13 +37,13 @@ void Shop_DrawHost(void) {
         Shop_DrawFace(gSprites[8], gSprites[9]);
     }
     if (gSprites[7].unk4 != 0x100) {
-        func_80035E30(&gSprites[7], gOt3[D_800972FC], 0);
+        GsSortFastSprite(&gSprites[7], gOt3[D_800972FC], 0);
     }
     if (gSprites[7].unk4 == 0) {
         p = &D_8010DAB8;
-        func_80049A40(p);
-        func_800499C0(p, 1);
-        func_800499F0(p, 1);
+        SetPolyG4(p);
+        SetSemiTrans(p, 1);
+        SetShadeTex(p, 1);
         p->x0 = -0xA0;
         p->y0 = 0x34;
         p->x1 = 0xA0;
@@ -64,6 +64,6 @@ void Shop_DrawHost(void) {
         p->r3 = 0;
         p->g3 = 0;
         p->b3 = 0;
-        func_80035440(p, gOt3[D_800972FC], 0);
+        GsSortPoly(p, gOt3[D_800972FC], 0);
     }
 }

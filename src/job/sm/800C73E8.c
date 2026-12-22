@@ -2,7 +2,7 @@
 
 /* Functions in the US exe that are not named yet. */
 void Snd_PlaySe(s32 arg0);
-void func_80035440(void *arg0, void *arg1, s32 arg2);
+void GsSortPoly(void *arg0, void *arg1, s32 arg2);
 
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void Dlg_ResetText(void);
@@ -78,7 +78,7 @@ void JunkShop_BuyItem(void) {
         JunkShop_DrawItems();
     }
     if (D_8010D35A != 0) {
-        func_80035440(D_8010DAB8, gOt3[D_800972FC], 0);
+        GsSortPoly(D_8010DAB8, gOt3[D_800972FC], 0);
         if (gDlgLineDone != 0) {
             Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
         } else {

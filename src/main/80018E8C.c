@@ -10,10 +10,10 @@ typedef struct {
 
 void Snd_StopXa(void);
 void Snd_XaPositionCallback(void);
-s32 func_80031460(s32 com, u8 *param, void (*cb)(void), s32 arg3);
-s32 func_800316A4(s32 arg0, CdlLOC *loc, s32 arg2, s32 arg3, s32 arg4);
-s32 func_800330D0(CdlATV *vol);
-CdlLOC *func_80033150(s32 i, CdlLOC *p);
+s32 DsCommand(s32 com, u8 *param, void (*cb)(void), s32 arg3);
+s32 DsPacket(s32 arg0, CdlLOC *loc, s32 arg2, s32 arg3, s32 arg4);
+s32 DsMix(CdlATV *vol);
+CdlLOC *DsIntToPos(s32 i, CdlLOC *p);
 extern u32 gSndActive;
 extern u8 gSoundOptions[];
 extern u32 gFrameCount;
@@ -35,15 +35,15 @@ s32 Snd_UpdateXa(void) {
                 D_800937C4.val1 = 0;
                 D_800937C4.val2 = 0;
                 D_800937C4.val3 = 0;
-                func_800330D0(&D_800937C4);
+                DsMix(&D_800937C4);
                 D_80092060 = D_800922E0;
-                func_80033150(D_800922E0, &loc);
+                DsIntToPos(D_800922E0, &loc);
                 D_800937C4.val0 = gSoundOptions[1] * 90 / 127;
                 D_800937C4.val1 = 0;
                 D_800937C4.val2 = gSoundOptions[1] * 90 / 127;
                 D_800937C4.val3 = 0;
-                func_800330D0(&D_800937C4);
-                func_800316A4(200, &loc, 0x1B, 0, -1);
+                DsMix(&D_800937C4);
+                DsPacket(200, &loc, 0x1B, 0, -1);
             } else {
                 Snd_StopXa();
                 gXaDone = 1;
@@ -51,7 +51,7 @@ s32 Snd_UpdateXa(void) {
                 gSndActive &= 2; /* JP does not clear these flags. */
 #endif
             }
-        } else if (func_80031460(0x11, 0, Snd_XaPositionCallback, 0) == 0) {
+        } else if (DsCommand(0x11, 0, Snd_XaPositionCallback, 0) == 0) {
             Snd_StopXa();
             gXaDone = 1;
         }

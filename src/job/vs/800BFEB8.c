@@ -20,7 +20,7 @@ typedef struct {
 } Struct_800EDBA8;
 
 void Tex_SetSprite(s32 arg0, Struct_80092170 *arg1, s32 arg2, s32 arg3);
-void func_80035E30(Struct_80092170 *arg0, Struct_8005AC58 *arg1, s32 arg2);
+void GsSortFastSprite(Struct_80092170 *arg0, Struct_8005AC58 *arg1, s32 arg2);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_StopXa(void);
 
@@ -47,7 +47,7 @@ void Battle_UpdateDemo(void) {
     gSprites.unk6 = 0x54;
     gSprites.unk8 = 0x70;
     gSprites.unkA = 0x10;
-    func_80035E30(&gSprites, &gOt0[D_800972FC], 1);
+    GsSortFastSprite(&gSprites, &gOt0[D_800972FC], 1);
 #ifdef VERSION_JP
     if (gPadPressed & 0x08000800) {
 #else

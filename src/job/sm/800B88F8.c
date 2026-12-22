@@ -15,8 +15,8 @@ void Snd_PlayBgm(s16 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Portrait_Draw(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80035440(void *arg0, void *arg1, s32 arg2);
-void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortPoly(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 /* Functions in this overlay. */
 void Dlg_ResetText(void);
 void Dlg_DrawPageIconIfMore(s32 arg0);
@@ -110,7 +110,7 @@ void ForestFarewell_Run(void) {
         if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             gSceneState[1]++;
         }
-        func_80035440(D_80092078, gOt0[D_800972FC], 4);
+        GsSortPoly(D_80092078, gOt0[D_800972FC], 4);
         break;
     case 4:
         Fade_Start(0x10001, 0x20, 0x50000000, 0);
@@ -136,6 +136,6 @@ void ForestFarewell_Run(void) {
     Dlg_AnimateFace(0);
     Portrait_Draw(D_8010D230[0] - 8, -0x68, D_8010D230[2], 0x40);
     for (i = 0; i < 2; i++) {
-        func_80035610(&D_80092290[i], gOt3[D_800972FC], 1);
+        GsSortSprite(&D_80092290[i], gOt3[D_800972FC], 1);
     }
 }

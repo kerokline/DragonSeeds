@@ -5,10 +5,10 @@ typedef struct {
     s32 b;
 } Pair;
 
-void func_8001FFE0(void);
-void func_80024FF0(void *p, s32 a, s32 b);
-void func_80025210(s32 a);
-void func_80023EA0(void);
+void SsInit(void);
+void SsSetTableSize(void *p, s32 a, s32 b);
+void SsSetTickMode(s32 a);
+void SsStart2(void);
 extern u8 D_80093708[];
 extern u8 gSoundOptions[4];
 extern u8 D_80092168[4];
@@ -21,10 +21,10 @@ void Snd_Init(void) {
     u8 *p;
     u8 *q;
 
-    func_8001FFE0();
-    func_80024FF0(D_80093708, 1, 1);
-    func_80025210(1);
-    func_80023EA0();
+    SsInit();
+    SsSetTableSize(D_80093708, 1, 1);
+    SsSetTickMode(1);
+    SsStart2();
     gSoundOptions[0] = 0;
     gSoundOptions[1] = 0x7F;
     gSoundOptions[2] = 0x7F;

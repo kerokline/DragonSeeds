@@ -189,8 +189,8 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Menu_MoveListCursor(s32, s32, s32, s32 *, s32 *);
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Box_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_80035610(void *, S20 *, s32);
-void func_80035360(void *, S20 *, s32);
+void GsSortSprite(void *, S20 *, s32);
+void GsSortBoxFill(void *, S20 *, s32);
 void Text_DrawNumberWide(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Dragon_DrawName(s32 arg0, s32 arg1);
 void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -212,11 +212,11 @@ void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
         gBoxes[j].unkD = n;                     \
         gBoxes[j].unkE = n;                     \
     }                                               \
-    func_80035360(&gBoxes[1], &gOt0[D_800972FC], 4)
+    GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4)
 
 #define ARROW(x, y, v)                                                               \
     Sprite_Set(1, 0, 0x300, 0x100, 0, x, y, 8, 8, 0xD8, v, 0x380, 0x1E4);         \
-    func_80035610(D_80092194, &gOt0[D_800972FC], 3)
+    GsSortSprite(D_80092194, &gOt0[D_800972FC], 3)
 
 /* US 0x800A195C (JOB/VM.X) */
 s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
@@ -462,9 +462,9 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             Text_DrawGlyph(D_800AAEA0[gDuelCursors[arg1][4]], D_800AAE96[0] + arg1 * 160 + PARTS_MARK_X, 0x80, 3);
             if ((j = gFrameCount & 8) == 0) {
                 Sprite_Set(3, 0, 0x300, 0x100, 0, arg1 * 160 + 0x20, 0x84, 8, 8, 0xD8, 0x80, 0x380, 0x1E4);
-                func_80035610(&gSprites[3], &gOt0[D_800972FC], 4);
+                GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
                 Sprite_Set(3, 0, 0x300, 0x100, 0, arg1 * 160 + 0x78, 0x84, 8, 8, 0xD8, 0x88, 0x380, 0x1E4);
-                func_80035610(&gSprites[3], &gOt0[D_800972FC], 4);
+                GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
             }
             {
                 s32 t;
@@ -494,7 +494,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 }
                 if (gDuelCursors[arg1][1] + 4 <= gDuelCursors[arg1][3] - 1) {
                     Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + 0x48, 0xD8, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-                    func_80035610(D_80092194, &gOt0[D_800972FC], 3);
+                    GsSortSprite(D_80092194, &gOt0[D_800972FC], 3);
                 }
             }
             if (gDuelCursors[arg1][3] > 0) {
@@ -584,9 +584,9 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             Text_DrawGlyph(D_800AAEA0[gDuelCursors[arg1][4]], D_800AAE96[0] + arg1 * 160 + SKILL_MARK_X, 0x80, 3);
             if ((j = gFrameCount & 8) == 0) {
                 Sprite_Set(3, 0, 0x300, 0x100, 0, arg1 * 160 + SKILL_LEFT_X, 0x84, 8, 8, 0xD8, 0x80, 0x380, 0x1E4);
-                func_80035610(&gSprites[3], &gOt0[D_800972FC], 4);
+                GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
                 Sprite_Set(3, 0, 0x300, 0x100, 0, arg1 * 160 + SKILL_RIGHT_X, 0x84, 8, 8, 0xD8, 0x88, 0x380, 0x1E4);
-                func_80035610(&gSprites[3], &gOt0[D_800972FC], 4);
+                GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
             }
             {
                 s32 t;
@@ -616,7 +616,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 }
                 if (gDuelCursors[arg1][1] + 4 <= gDuelCursors[arg1][3] - 1) {
                     Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + 0x48, 0xD8, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-                    func_80035610(D_80092194, &gOt0[D_800972FC], 3);
+                    GsSortSprite(D_80092194, &gOt0[D_800972FC], 3);
                 }
             }
             if (gDuelCursors[arg1][3] > 0) {
@@ -758,14 +758,14 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 gSprites[6].unk15 = 0x30;
                 gSprites[6].unk14 = 0x30;
             }
-            func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
             Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 2].unk0 + arg1 * 160, gMenuButtons[j + 2].unk2,
                           gMenuButtons[j + 2].unk4, gMenuButtons[j + 2].unk6, gMenuButtons[j + 2].unk8,
                           gMenuButtons[j + 2].unkA, 0x3B0, 0x1E0);
             gSprites[6].unk16 = 0x40;
             gSprites[6].unk15 = 0x40;
             gSprites[6].unk14 = 0x40;
-            func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         }
         Dragon_DrawName(arg1, gDuelWagers[arg1].unk18);
         if (gDuelWagers[arg1].unk24 & 1) {

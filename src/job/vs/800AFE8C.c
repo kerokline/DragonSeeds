@@ -42,9 +42,9 @@ extern POLY_FT4 *D_800C9650[];
 extern SVECTOR D_800C9660[];
 extern SVECTOR D_800C9770[];
 
-s32 func_800340D0(s32 arg0);
-s32 func_800341A0(s32 arg0);
-u16 func_80049940(s32 x, s32 y);
+s32 rsin(s32 arg0);
+s32 rcos(s32 arg0);
+u16 GetClut(s32 x, s32 y);
 void Fx_MakeRingLevel(SVECTOR *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
 
 /* US 0x800AFE8C */
@@ -76,18 +76,18 @@ void Fx_InitDefeatDome(s32 arg0) {
     D_800C9660[0].vx = 0;
     D_800C9660[0].vy = a;
     for (i = 0; i < 8; i++) {
-        D_800C9660[i * 4 + 1].vy = a * func_800341A0(0x100) / 4096;
-        r = a * func_800340D0(0x100) / 4096;
-        s = func_800340D0(i << 9);
-        c = func_800341A0(i << 9);
+        D_800C9660[i * 4 + 1].vy = a * rcos(0x100) / 4096;
+        r = a * rsin(0x100) / 4096;
+        s = rsin(i << 9);
+        c = rcos(i << 9);
         D_800C9660[i * 4 + 1].vx = r * s / 4096;
         D_800C9660[i * 4 + 1].vz = r * c / 4096;
-        D_800C9660[i * 4 + 2].vy = a * func_800341A0(0x200) / 4096;
-        r = a * func_800340D0(0x200) / 4096;
+        D_800C9660[i * 4 + 2].vy = a * rcos(0x200) / 4096;
+        r = a * rsin(0x200) / 4096;
         D_800C9660[i * 4 + 2].vx = r * s / 4096;
         D_800C9660[i * 4 + 2].vz = r * c / 4096;
-        D_800C9660[i * 4 + 3].vy = a * func_800341A0(0x300) / 4096;
-        r = a * func_800340D0(0x300) / 4096;
+        D_800C9660[i * 4 + 3].vy = a * rcos(0x300) / 4096;
+        r = a * rsin(0x300) / 4096;
         D_800C9660[i * 4 + 3].vx = r * s / 4096;
         D_800C9660[i * 4 + 3].vz = r * c / 4096;
         D_800C9660[i * 4 + 4].vy = 0;
@@ -100,17 +100,17 @@ void Fx_InitDefeatDome(s32 arg0) {
         for (j = 0; j < 8; j++) {
             p3 = &D_800C9640[idx][j];
             p3->tag = 0x07000000;
-            p3->clut = func_80049940(0x1C0, 0xFC);
+            p3->clut = GetClut(0x1C0, 0xFC);
             p3->code = 0x26;
             p3->tpage = 0x28;
             p3->u0 = 0x20;
             p3->v0 = 0xA0;
-            s = func_800340D0(j << 9);
-            c = func_800341A0(j << 9);
+            s = rsin(j << 9);
+            c = rcos(j << 9);
             p3->u1 = a + c / 512;
             p3->v1 = a + s / 512 - 0x80;
-            s = func_800340D0((j + 1) << 9);
-            c = func_800341A0((j + 1) << 9);
+            s = rsin((j + 1) << 9);
+            c = rcos((j + 1) << 9);
             p3->u2 = a + c / 512;
             p3->v2 = a + s / 512 - 0x80;
         }
@@ -118,19 +118,19 @@ void Fx_InitDefeatDome(s32 arg0) {
             for (j = 0; j < 3; j++) {
                 p4 = &D_800C9650[idx][k * 3 + j];
                 p4->tag = 0x09000000;
-                p4->clut = func_80049940(0x1C0, 0xFC);
+                p4->clut = GetClut(0x1C0, 0xFC);
                 p4->code = 0x2E;
                 p4->tpage = 0x28;
-                s = func_800340D0(k << 9);
-                c = func_800341A0(k << 9);
+                s = rsin(k << 9);
+                c = rcos(k << 9);
                 m = a * (j + 1);
                 p4->u0 = m * c / 16384 + 0x20;
                 p4->v0 = m * s / 16384 - 0x60;
                 n = a * (j + 2);
                 p4->u2 = n * c / 16384 + 0x20;
                 p4->v2 = n * s / 16384 - 0x60;
-                s = func_800340D0((k + 1) << 9);
-                c = func_800341A0((k + 1) << 9);
+                s = rsin((k + 1) << 9);
+                c = rcos((k + 1) << 9);
                 p4->u1 = m * c / 16384 + 0x20;
                 p4->v1 = m * s / 16384 - 0x60;
                 p4->u3 = n * c / 16384 + 0x20;

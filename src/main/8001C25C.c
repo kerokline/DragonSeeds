@@ -36,7 +36,7 @@ typedef struct {
 } MenuState;
 
 void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
-void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
+void GsSortFastSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
 void Snd_PlaySe(s32 se);
 extern MenuState gOptMenu;
 extern s32 D_800938B0;
@@ -73,7 +73,7 @@ void OptMenu_Main(void) {
         gSprites[i].h = D_800117C0[row][i].h;
         gSprites[i].u = D_800117C0[row][i].u;
         gSprites[i].v = D_800117C0[row][i].v;
-        func_80035E30(&gSprites[i], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[i], &gOt0[D_800972FC], 2);
     }
     if (D_800938A8 & 0x10001000) {
         gOptMenu.unk0--;
@@ -96,7 +96,7 @@ void OptMenu_Main(void) {
         }
     }
     gSprites[gOptMenu.unk0 + 1].cy += 1;
-    func_80035E30(&gSprites[gOptMenu.unk0 + 1], &gOt0[D_800972FC], 1);
+    GsSortFastSprite(&gSprites[gOptMenu.unk0 + 1], &gOt0[D_800972FC], 1);
     if (D_800938A8 & 0x200020) {
         Snd_PlaySe(1);
         switch (gOptMenu.unk0) {
@@ -136,7 +136,7 @@ void OptMenu_Main(void) {
         if (i >= 7) {
             gSprites[i].cy += 2;
         }
-        func_80035E30(&gSprites[i], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[i], &gOt0[D_800972FC], 2);
     }
     if (D_800938A8 & 0x10001000) {
         gOptMenu.unk0--;
@@ -152,10 +152,10 @@ void OptMenu_Main(void) {
     switch (i) {
     case 0:
         gSprites[1].cy += 1;
-        func_80035E30(&gSprites[1], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[1], &gOt0[D_800972FC], 1);
         if (gOptMenuKind < 3) {
             gSprites[0].cy += 1;
-            func_80035E30(&gSprites[0], &gOt0[D_800972FC], 1);
+            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
         }
         break;
     case 1:
@@ -163,12 +163,12 @@ void OptMenu_Main(void) {
         i *= 2;
         gSprites[i].cy += 1;
         gSprites[i + 1].cy += 1;
-        func_80035E30(&gSprites[i], &gOt0[D_800972FC], 1);
-        func_80035E30(&gSprites[i + 1], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[i], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[i + 1], &gOt0[D_800972FC], 1);
         break;
     case 3:
         gSprites[6].cy += 1;
-        func_80035E30(&gSprites[6], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[6], &gOt0[D_800972FC], 1);
         break;
     }
     if (D_800938A8 & 0x400040) {

@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
@@ -23,7 +23,7 @@ void Shop_DrawNumber(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     if (arg0 == 0) {
         sp.unkE = 0xD8;
         sp.unkF = 0x20;
-        func_80035E30(&sp, gOt2[D_800972FC], 1);
+        GsSortFastSprite(&sp, gOt2[D_800972FC], 1);
     } else {
         while (arg0 != 0) {
             d = arg0 % 10;
@@ -34,7 +34,7 @@ void Shop_DrawNumber(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
                 sp.unkE = d * 8 - 0x50;
                 sp.unkF = 0x30;
             }
-            func_80035E30(&sp, gOt2[D_800972FC], 1);
+            GsSortFastSprite(&sp, gOt2[D_800972FC], 1);
             sp.unk4 -= 8;
             arg0 /= 10;
         }

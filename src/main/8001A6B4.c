@@ -1,10 +1,10 @@
 #include "common.h"
 
-void func_8001FE40(void);
-void func_800235D0(void);
+void SsEnd(void);
+void SsQuit(void);
 
 /* US 0x8001A6B4 */
 void Snd_Shutdown(void) {
-    func_8001FE40();
-    func_800235D0();
+    SsEnd();
+    SsQuit();
 }

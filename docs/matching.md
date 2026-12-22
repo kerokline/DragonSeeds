@@ -298,7 +298,7 @@ matched function, unless it says "near miss". All addresses are US.
 | A jump table | The C rodata segment holds only the table. The next rodata segment starts at the table end, which can be before the next label. | `JOB/CM.X` `0x8009D950` (9 words, next segment at `0x34`) and 17 other functions |
 | A local array copied from rodata (`lwl`/`lwr`, or 3 `lb`/`sb`) | A local array with an initializer, and a `.rodata` split for it | `JOB/SM.X` `0x800D6870`; exe `0x8001B5A4` |
 | The link stops with "jump to a non-instruction-aligned address" after a string is used in C | A string literal makes rodata in the C object, and the text moves. Keep the string in asm rodata and declare it `extern`. | `JOB/CM.X` `0x8009D7D0` |
-| `jal` to exe `0x8001E2E0`, `0x8001F150` and others, with `double` constants | Plain `float`/`double` C. With `-msoft-float`, GCC calls the libgcc helpers. Their US addresses are in `config/job/sm.symbol_addrs.us.txt`. This removes the round-1 soft-float blocker. | `JOB/SM.X` `0x800C8AEC` |
+| `jal` to exe `0x8001E2E0`, `0x8001F150` and others, with `double` constants | Plain `float`/`double` C. With `-msoft-float`, GCC calls the libgcc helpers. They are PsyQ LIBMATH, and their US addresses are in `config/symbol_addrs.us.txt`. This removes the round-1 soft-float blocker. | `JOB/SM.X` `0x800C8AEC` |
 | `break 7`/`break 6` after a `div` | maspsx `--expand-div` for that file ([`toolchain.md`](toolchain.md), section 6) | Exe `0x80051090` |
 | A `nop` in the epilogue before `jr ra`, in the LZSS file | GCC 2.7.2 and ASPSX 2.34 for that file | Exe `0x80016AE0`, `0x80016B78`, `0x80016E48` |
 | Three copies of one search loop in a function | One `static inline` function, called three times | Exe `0x80015DB8`, `0x80016234` |
@@ -1219,13 +1219,13 @@ differences after lane `v0` of the second pass (from 6,247).
 
 What the second pass showed:
 
-- **Check each callee declaration before a register search.** A `void`
-  callee that returns `s32` moved the set of `v0` for the return in DM
-  `0x800A9128`. When retail sets `v0` early and our code sets it at the
-  end, look at the calls before it (`r14-d2.md`). A missing second
-  argument looked like a shared load in CM `0x8009F830` (`r14-c1.md`).
-  `rsin` and `rcos` (`func_800340D0`, `func_800341A0`) return `s32`: the
-  `s16` declaration cost 188 rows in VS `0x800B7264` (`r14-v4.md`).
+- **Check each callee declaration before a register search.** A `void` callee
+  that returns `s32` moved the set of `v0` for the return in DM `0x800A9128`.
+  When retail sets `v0` early and our code sets it at the end, look at the
+  calls before it (`r14-d2.md`). A missing second argument looked like a
+  shared load in CM `0x8009F830` (`r14-c1.md`). `rsin` and `rcos` (US
+  `0x800340D0`, `0x800341A0`) return `s32`: the `s16` declaration cost 188
+  rows in VS `0x800B7264` (`r14-v4.md`).
 - **Check the type of each table.** `s32 D_800C91E8[][3]` in place of one
   dimension and a hand-made index closed all 50 rows of VS `0x800C3608`.
   A constant load offset in retail is the sign (`r14-v9.md`).
@@ -1379,7 +1379,7 @@ table below.
 | "jump to a non-instruction-aligned address" after a C rodata of 6 or 10 bytes | A 2-byte `[off, pad]` subsegment before the next rodata split | `JOB/SM.X` `0x800C3144` |
 | A rodata object that two functions read, and one is still asm | No local initializer and no rodata split. Use an `extern` struct and copy it. | `JOB/SM.X` `0x800C8AEC` |
 | "symbol already defined": a JP-only object is at the address of a US name | Map the US name to its real JP address, and give the JP object a `_jp` name | `JOB/SM.X` `0x800A18AC`, `0x800B816C` |
-| `jal` to exe functions with no name in soft-float code | The libgcc names in the overlay's JP map. Confirm each helper by its first words against US. | `JOB/SM.X` `0x800C8AEC` |
+| `jal` to exe functions with no name in soft-float code | The libgcc names. Since 2026-12-22 they are in `config/symbol_addrs.jp.txt`, measured from PsyQ signatures ([`sdk.md`](sdk.md)). | `JOB/SM.X` `0x800C8AEC` |
 | A new `c` segment in the middle of an `asm` range hides the asm after it | Add an `[end, asm]` segment after the new `c` segment | Exe JP `0x8004F818`, `0x80014C98` |
 | Two lanes map one exe name | Keep one line. A repeated line stops splat. Check also that no JP address has two names: a "JP-only" name can be the twin of a US name that another lane mapped. | `D_80088690` (JP `0x80095D28`), round 3 merge |
 | `(&S.v[k])[i]`: the base is offset before the index, where US has `S.v[i + k]` | A macro for each region. JP writes `(&S.v[k])[i]` | Exe `0x8001C954`, `0x8001D990` |

@@ -28,16 +28,16 @@ typedef struct {
     u8 data[600];
 } CardDir;
 
-s32 func_8004C9AC(s32 mode, s32 *cmd, s32 *result);
-void func_8004B86C(s32 chan);
-s32 func_8004CAC8(s32 chan, s32 *name, s32 mode);
-void func_8004C518(s32 chan, s32 *name, s32 a, s32 b, s32 c);
-void func_8004BAA8(s32 chan);
-void func_8004C2F8(s32 chan, s32 *name, s32 a, s32 b, s32 c);
-s32 func_8004CE8C(s32 chan);
-s32 func_8004CCD0(s32 chan, s32 *name);
-void func_8004C738(s32 chan, char *pat, CardDir *dir, s32 *count, s32 start, s32 max);
-void func_8004A140(char *fmt, ...);
+s32 MemCardSync(s32 mode, s32 *cmd, s32 *result);
+void MemCardExist(s32 chan);
+s32 MemCardCreateFile(s32 chan, s32 *name, s32 mode);
+void MemCardWriteFile(s32 chan, s32 *name, s32 a, s32 b, s32 c);
+void MemCardAccept(s32 chan);
+void MemCardReadFile(s32 chan, s32 *name, s32 a, s32 b, s32 c);
+s32 MemCardFormat(s32 chan);
+s32 MemCardDeleteFile(s32 chan, s32 *name);
+void MemCardGetDirentry(s32 chan, char *pat, CardDir *dir, s32 *count, s32 start, s32 max);
+void printf(char *fmt, ...);
 extern s32 D_80093700;
 extern s32 D_800937BC;
 extern CardSlot gCardPort[];
@@ -53,7 +53,7 @@ s32 Card_Update(CardName name) {
     slot = name.slot;
     ret = 0;
     chan = slot << 4;
-    switch (func_8004C9AC(1, &D_80093700, &D_800937BC)) {
+    switch (MemCardSync(1, &D_80093700, &D_800937BC)) {
     case 0:
         break;
     case -1:
@@ -67,11 +67,11 @@ s32 Card_Update(CardName name) {
         case 3:
         case 6:
         case 7:
-            func_8004B86C(chan);
+            MemCardExist(chan);
             gCardPort[slot].state <<= 4;
             break;
         case 0x10:
-            r = func_8004CAC8(chan, &name.w, 1);
+            r = MemCardCreateFile(chan, &name.w, 1);
             gCardPort[slot].unk24 = r;
             if (r != 0) {
                 gCardPort[slot].state = 0;
@@ -79,26 +79,26 @@ s32 Card_Update(CardName name) {
             }
             gCardPort[slot].state = 0x20;
         case 0x20:
-            func_8004C518(chan, &name.w, name.a, name.b, name.c);
+            MemCardWriteFile(chan, &name.w, name.a, name.b, name.c);
             gCardPort[slot].state = 0x21;
             break;
         case 0x21:
             if (gCardPort[slot].unkC != 0) {
                 gCardPort[slot].state = 0;
             } else {
-                func_8004BAA8(chan);
+                MemCardAccept(chan);
                 gCardPort[slot].state = 0;
             }
             break;
         case 0x30:
-            func_8004C2F8(chan, &name.w, name.a, name.b, name.c);
+            MemCardReadFile(chan, &name.w, name.a, name.b, name.c);
             gCardPort[slot].state = 0x31;
             break;
         case 0x31:
             gCardPort[slot].state = 0;
             break;
         case 0x40:
-            if ((gCardPort[slot].unk10 = func_8004CE8C(chan)) == 0) {
+            if ((gCardPort[slot].unk10 = MemCardFormat(chan)) == 0) {
                 gCardPort[slot].unk28 = 1;
                 gCardPort[slot].state = 0x41;
             } else {
@@ -106,15 +106,15 @@ s32 Card_Update(CardName name) {
             }
             break;
         case 0x41:
-            func_8004BAA8(chan);
+            MemCardAccept(chan);
             gCardPort[slot].state = 0;
             break;
         case 0x50:
-            func_8004BAA8(chan);
+            MemCardAccept(chan);
             gCardPort[slot].state = 0;
             break;
         case 0x70:
-            r = func_8004CCD0(chan, &name.w);
+            r = MemCardDeleteFile(chan, &name.w);
             gCardPort[slot].unk24 = r;
             if (r == 0) {
                 gCardPort[slot].unk28 = 1;
@@ -128,7 +128,7 @@ s32 Card_Update(CardName name) {
             }
             break;
         case 0x71:
-            func_8004BAA8(chan);
+            MemCardAccept(chan);
             gCardPort[slot].state = 0;
             break;
         case 0x80:
@@ -136,12 +136,12 @@ s32 Card_Update(CardName name) {
             gCardPort[slot].state = 0x81;
             break;
         case 0x81:
-            func_8004BAA8(chan);
+            MemCardAccept(chan);
             gCardPort[slot].state = 0;
             break;
         case 0:
         default:
-            func_8004B86C(chan);
+            MemCardExist(chan);
             gCardPort[slot].state = 0;
             break;
         }
@@ -158,7 +158,7 @@ s32 Card_Update(CardName name) {
                 break;
             case 3:
                 gCardPort[slot].unk2C = 1;
-                func_8004BAA8(chan);
+                MemCardAccept(chan);
                 return ret;
             default:
                 gCardPort[slot].unk18 = 0;
@@ -172,11 +172,11 @@ s32 Card_Update(CardName name) {
             gCardPort[slot].unk4 = D_800937BC;
             if (D_800937BC == 0 || D_800937BC == 3) {
                 gCardPort[slot].unk18 = 0;
-                func_8004C738(chan, "*", &gCardDir[slot], &gCardPort[slot].unk18, 0, 15);
+                MemCardGetDirentry(chan, "*", &gCardDir[slot], &gCardPort[slot].unk18, 0, 15);
                 gCardPort[slot].unk28 = 0;
-                func_8004A140("CARD DATA RESET\n");
+                printf("CARD DATA RESET\n");
             } else {
-                func_8004A140("OUT\n");
+                printf("OUT\n");
                 gCardPort[slot].unk28 = 0;
             }
             break;

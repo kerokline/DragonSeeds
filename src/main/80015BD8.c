@@ -11,11 +11,11 @@ typedef struct {
 } CdlFILE;
 
 s32 Cd_FindFile(CdlFILE *fp, u8 *name);
-s32 func_8002CBEC(s32 com, CdlFILE *param, u8 *result);
-s32 func_8002CE5C(s32 com, u8 *param, u8 *result);
-s32 func_8002F860(s32 sectors, u32 *buf, s32 mode);
-u8 *func_80049DB0(u8 *dst, u8 *src);
-u8 *func_80049ED0(u8 *dst, u8 *src);
+s32 CdControl(s32 com, CdlFILE *param, u8 *result);
+s32 CdControlB(s32 com, u8 *param, u8 *result);
+s32 CdRead(s32 sectors, u32 *buf, s32 mode);
+u8 *strcat(u8 *dst, u8 *src);
+u8 *strcpy(u8 *dst, u8 *src);
 extern u8 D_80010124[];
 extern u8 D_80010128[];
 extern u8 D_8001012C[];
@@ -61,12 +61,12 @@ s32 Cd_StartReadFile(u8 *name, u32 *dst) {
     s32 sectors;
 
     path[0] = '\\';
-    func_80049ED0(&path[1], name + find(name, D_80010124));
+    strcpy(&path[1], name + find(name, D_80010124));
     if (find(path, D_80010128) == 0) {
-        func_80049DB0(path, D_8001012C);
+        strcat(path, D_8001012C);
     }
 retry1:
-    if (func_8002CE5C(0xE, D_80051948, 0) == 0) {
+    if (CdControlB(0xE, D_80051948, 0) == 0) {
         goto retry1;
     }
     if (Cd_FindFile(&fp, path) == 0) {
@@ -74,10 +74,10 @@ retry1:
     }
     sectors = (fp.size + 0x7FF) >> 11;
 retry2:
-    if (func_8002CBEC(0x15, &fp, 0) == 0) {
+    if (CdControl(0x15, &fp, 0) == 0) {
         goto retry2;
     }
-    if (func_8002F860(sectors, dst, 0x80) == 0) {
+    if (CdRead(sectors, dst, 0x80) == 0) {
         return -4;
     }
     gCdReadPending = 1;

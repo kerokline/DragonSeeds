@@ -62,7 +62,7 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 
 extern Unk84350 gSave;
 extern s16 D_800E47B8[][HEAD_COLS];
@@ -175,6 +175,6 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
         }
         Text_DrawNumber(j, a78, arg2 + 0x88, 2);
         Box_Set(0, 0x60000000, arg1 - 0x9C, arg2 - 0x74, 0x98, 0x98, 0x96, 0x32, 0);
-        func_80035360(gBoxes, gOt0[D_800972FC], 4);
+        GsSortBoxFill(gBoxes, gOt0[D_800972FC], 4);
     }
 }

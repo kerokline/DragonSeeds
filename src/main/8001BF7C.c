@@ -40,10 +40,10 @@ typedef struct {
 } Obj16;
 
 void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
-void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
+void GsSortFastSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
 void Snd_PlaySe(s32 se);
 void Box_Set(s32 ot, s32 code, s32 x, s32 y, s32 w, s32 h, s32 r, s32 g, s32 b);
-void func_80035360(Obj16 *obj, GsOT *ot, s32 pri);
+void GsSortBoxFill(Obj16 *obj, GsOT *ot, s32 pri);
 extern MenuState gOptMenu;
 extern s32 D_80093870;
 extern s32 gOptMenuResult;
@@ -104,7 +104,7 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
         break;
     }
     Box_Set(D_800972FC, 0x60000000, -0x6F, -0x41, 0xDE, 0x8A, 0x96, 0x32, 0);
-    func_80035360(&gBoxes[D_800972FC], &gOt0[D_800972FC], 3);
+    GsSortBoxFill(&gBoxes[D_800972FC], &gOt0[D_800972FC], 3);
     for (i = 0; i < 16; i++) {
         Tex_SetSprite(D_800938B0, &gSprites[0], 0, 0);
         gSprites[0].x = D_800116D0[i].x;
@@ -113,7 +113,7 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
         gSprites[0].h = D_800116D0[i].h;
         gSprites[0].u = D_800116D0[i].u;
         gSprites[0].v = D_800116D0[i].v;
-        func_80035E30(&gSprites[0], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
     }
     D_800938A0 = D_80052388[gOptMenu.flags & 0xF];
     D_800938A0();
@@ -162,7 +162,7 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
         break;
     }
     Box_Set(D_800972FC, 0x60000000, -0x6F, -0x41, 0xDE, 0x92, 0x96, 0x32, 0);
-    func_80035360(&gBoxes[D_800972FC], &gOt0[D_800972FC], 3);
+    GsSortBoxFill(&gBoxes[D_800972FC], &gOt0[D_800972FC], 3);
     for (i = 0; i < 18; i++) {
         Tex_SetSprite(D_800938B0, &gSprites[0], 0, 0);
         gSprites[0].x = D_800116D0[i].x;
@@ -171,7 +171,7 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
         gSprites[0].h = D_800116D0[i].h;
         gSprites[0].u = D_800116D0[i].u;
         gSprites[0].v = D_800116D0[i].v;
-        func_80035E30(&gSprites[0], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
     }
     D_800938A0 = D_80052388[gOptMenu.flags & 0xF];
     D_800938A0();

@@ -28,7 +28,7 @@ typedef struct {
 } Struct_8005AC58;
 
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
-void func_80035E30(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
+void GsSortFastSprite(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
 
 extern GsSPRITE gSprites;
 extern const Struct_8009E4F8 D_8009E4F8[][10];
@@ -71,7 +71,7 @@ void Hud_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         gSprites.u = D_8009E4F8[arg0][t].unk8;
         gSprites.v = D_8009E4F8[arg0][t].unkA;
         gSprites.cy += D_8009E660[arg0];
-        func_80035E30(&gSprites, &gOt0[D_800972FC], 3);
+        GsSortFastSprite(&gSprites, &gOt0[D_800972FC], 3);
         arg1 /= 10;
         n--;
         arg2 -= D_8009E4F8[arg0][t].unk4;

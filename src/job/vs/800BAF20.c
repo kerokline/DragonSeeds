@@ -21,7 +21,7 @@ typedef struct {
     s32 unk3C;
 } Struct_8008D610;
 
-s32 func_80049D70(void);
+s32 rand(void);
 
 extern s16 D_80084342;
 extern Struct_8008D610 D_8008D610;
@@ -49,8 +49,8 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
     s16 r;
 
     if (gCommandInput[arg0][arg1] == -1) {
-        if (!(func_80049D70() & 0x1F) || gCommandInput[arg0 ^ 1][1] != -1) {
-            r = func_80049D70() & 0x3FF;
+        if (!(rand() & 0x1F) || gCommandInput[arg0 ^ 1][1] != -1) {
+            r = rand() & 0x3FF;
             level = (D_8008D610.unk3C >> (arg0 * 16)) & 0xFFFF;
             j = 0;
             if ((s16)level < 0) {
@@ -100,7 +100,7 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
             Struct_800EE5B8 *stats = D_800EE5B8;
 
             level = hp[arg0 ^ 1].unk0 * 100 / stats[arg0 ^ 1].unkC;
-            if (D_800C8D20[D_800EE0C0[0]] < level && (func_80049D70() & 0xFF) < D_800C8D18[D_800EE0C0[0]]) {
+            if (D_800C8D20[D_800EE0C0[0]] < level && (rand() & 0xFF) < D_800C8D18[D_800EE0C0[0]]) {
                 arg2 = 1;
                 gAiMood[arg0] = 1;
             }
@@ -124,7 +124,7 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
             if ((s16)level >= 3) {
                 level = 2;
             }
-            r = func_80049D70() & 0x3FF;
+            r = rand() & 0x3FF;
             v = gCommandInput[arg0 ^ 1][k] - 1;
             for (j = 0; r >= 0; j++) {
                 r -= D_800C82DC[arg2 - 1][idx][level][v][j];

@@ -36,7 +36,7 @@ extern S2758 gPrologueSprites;
 extern S20 gOt3[];
 extern s16 D_800972FC;
 void Prologue_InitSprite(Sprite *, s32, u16, u8, u8, s16, s16);
-void func_80035E30(Sprite *, S20 *, s32);
+void GsSortFastSprite(Sprite *, S20 *, s32);
 
 /* US 0x800A7F48 (JOB/DM.X) */
 s32 Prologue_DrawPicture4(s32 arg0) {
@@ -58,7 +58,7 @@ s32 Prologue_DrawPicture4(s32 arg0) {
         } else if (gPrologueSprites.a.unkA == 16) {
             gPrologueSprites.a.unkF = 0xF0;
         }
-        func_80035E30(&gPrologueSprites.a, &gOt3[D_800972FC], 1);
+        GsSortFastSprite(&gPrologueSprites.a, &gOt3[D_800972FC], 1);
         Prologue_InitSprite(&gPrologueSprites.b, 0x1000000, i * 2 + 0x18, 0, 0, 0x2C0, 0x1F1);
         gPrologueSprites.b.unk8 = 0x100 - i * 192;
         gPrologueSprites.b.unk4 = i * 256 - 0xA0;
@@ -68,7 +68,7 @@ s32 Prologue_DrawPicture4(s32 arg0) {
                 gPrologueSprites.b.unk6--;
             }
         }
-        func_80035E30(&gPrologueSprites.b, &gOt3[D_800972FC], 1);
+        GsSortFastSprite(&gPrologueSprites.b, &gOt3[D_800972FC], 1);
     }
     return gPrologueSprites.b.unkA == 0xF0;
 }

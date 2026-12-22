@@ -22,7 +22,7 @@ typedef struct {
     u8 data[20];
 } Unk20;
 
-void func_80035360(FadePrim *p, Unk20 *t, s32 arg2);
+void GsSortBoxFill(FadePrim *p, Unk20 *t, s32 arg2);
 extern Fade gFade;
 extern s32 D_8008A75C;
 extern s16 D_8008A756;
@@ -103,16 +103,16 @@ void Fade_Update(void) {
     p->unkE = D_800884E4;
     switch (D_8008A75C) {
     case 0:
-        func_80035360(p, &gOt0[D_8008A95C], 0);
+        GsSortBoxFill(p, &gOt0[D_8008A95C], 0);
         break;
     case 1:
-        func_80035360(p, &gOt1[D_8008A95C], 0);
+        GsSortBoxFill(p, &gOt1[D_8008A95C], 0);
         break;
     case 2:
-        func_80035360(p, &gOt2[D_8008A95C], 0);
+        GsSortBoxFill(p, &gOt2[D_8008A95C], 0);
         break;
     case 3:
-        func_80035360(p, &gOt3[D_8008A95C], 0);
+        GsSortBoxFill(p, &gOt3[D_8008A95C], 0);
         break;
     }
 }

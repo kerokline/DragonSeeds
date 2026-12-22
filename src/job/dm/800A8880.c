@@ -7,7 +7,7 @@ typedef struct {
 
 s32 Movie_NextFrame(S8880 *);
 void Mdec_DecodeVlc(s32, s32);
-void func_8002FEB0(s32);
+void StFreeRing(s32);
 
 /* US 0x800A8880 (JOB/DM.X) */
 void Movie_UnpackFrame(S8880 *arg0) {
@@ -26,5 +26,5 @@ void Movie_UnpackFrame(S8880 *arg0) {
     }
     arg0->unk8 = arg0->unk8 == 0;
     Mdec_DecodeVlc(r, arg0->unk0[arg0->unk8]);
-    func_8002FEB0(r);
+    StFreeRing(r);
 }

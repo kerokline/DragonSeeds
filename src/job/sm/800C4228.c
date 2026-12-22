@@ -12,8 +12,8 @@
 #define WS_STOP(glyph)
 #endif
 
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 void Text_DrawGlyph(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
@@ -79,7 +79,7 @@ void WeaponShop_DrawStock(s32 arg0) {
     p.unk6 = -0x60;
     D_8010DAFC = p.unk4 = D_8010DAE0.unk4 + 0x28;
     p.unkF = (gShopGearKind & 1) * 32 + 0x60;
-    func_80035E30(&p, gOt2[D_800972FC], 1);
+    GsSortFastSprite(&p, gOt2[D_800972FC], 1);
     p.unkE = -0x10 - (D_8010D34C & 1) * 16;
     if (D_8010D34C == 0) {
         p.unkF = 0x40;
@@ -89,12 +89,12 @@ void WeaponShop_DrawStock(s32 arg0) {
     p.unk8 = 0x10;
     p.unkA = 0x10;
     p.unk4 = D_8010DAE0.unk4 + 0x68;
-    func_80035E30(&p, gOt2[D_800972FC], 1);
+    GsSortFastSprite(&p, gOt2[D_800972FC], 1);
     func_800D6FCC(&D_8010DAF8, 0, 0x1E, 0xB0, 0x38, 0x390, 0x1E5);
     D_8010DAF8.unk8 = 0x50;
     D_8010DAF8.unkA = 0x10;
     D_8010DAF8.unk6 = -0x60;
-    func_80035E30(&D_8010DAF8, gOt2[D_800972FC], 1);
+    GsSortFastSprite(&D_8010DAF8, gOt2[D_800972FC], 1);
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     switch (gShopGearKind & 1) {
         case 0:
@@ -124,11 +124,11 @@ void WeaponShop_DrawStock(s32 arg0) {
     r->unk6 = -0x58;
     r->unk8 = 0xA0;
     r->unkA = 0x88;
-    func_80035360(r, gOt3[D_800972FC], 0);
+    GsSortBoxFill(r, gOt3[D_800972FC], 0);
     D_8010D328.unk4 = r->unk4 = Shop_SlidePos(arg0, 1, D_8010D322, 0x28);
-    func_80035E30(&D_8010D328, gOt2[D_800972FC], 1);
+    GsSortFastSprite(&D_8010D328, gOt2[D_800972FC], 1);
     r->unk6 = -0x48;
     r->unkA = 0x68;
     r->unk8 = 0x68;
-    func_80035360(r, gOt3[D_800972FC], 0);
+    GsSortBoxFill(r, gOt3[D_800972FC], 0);
 }

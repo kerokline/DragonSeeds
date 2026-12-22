@@ -60,12 +60,12 @@ typedef struct {
 void Text_DrawGlyph(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
-void func_80035440(void *arg0, void *arg1, s32 arg2);
-u16 func_80049900(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-u16 func_80049940(s32 arg0, s32 arg1);
-void func_800499C0(POLY_FT4 *arg0, s32 arg1);
-void func_800499F0(POLY_FT4 *arg0, s32 arg1);
-void func_80049A20(POLY_FT4 *arg0);
+void GsSortPoly(void *arg0, void *arg1, s32 arg2);
+u16 GetTPage(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u16 GetClut(s32 arg0, s32 arg1);
+void SetSemiTrans(POLY_FT4 *arg0, s32 arg1);
+void SetShadeTex(POLY_FT4 *arg0, s32 arg1);
+void SetPolyFT4(POLY_FT4 *arg0);
 
 void Ending_DrawNumber(s32 arg0, s32 arg1, s32 arg2);
 
@@ -82,9 +82,9 @@ void Ending_DrawPoster(s32 arg0) {
     s16 j;
     s16 n = NAME_LEN;
 
-    func_80049A20(&p);
-    func_800499C0(&p, 0);
-    func_800499F0(&p, 0);
+    SetPolyFT4(&p);
+    SetSemiTrans(&p, 0);
+    SetShadeTex(&p, 0);
     p.r0 = 0x80;
     p.g0 = 0x80;
     p.b0 = 0x80;
@@ -96,8 +96,8 @@ void Ending_DrawPoster(s32 arg0) {
     p.v2 = 0x80;
     p.u3 = 0x90;
     p.v3 = 0x80;
-    p.tpage = func_80049900(1, 0, 0x240, 0x100);
-    p.clut = func_80049940(0x2C0, 0x1F8);
+    p.tpage = GetTPage(1, 0, 0x240, 0x100);
+    p.clut = GetClut(0x2C0, 0x1F8);
     p.x0 = -0x48 - gEndingPosterZoom / 2;
     p.y0 = -0x40 - gEndingPosterZoom / 2;
     p.x1 = (s16)((gEndingPosterZoom + 0x80) * 0x90 / 128 - 0x48) - gEndingPosterZoom / 2;
@@ -106,7 +106,7 @@ void Ending_DrawPoster(s32 arg0) {
     p.y2 = (s16)(gEndingPosterZoom + 0x40) - gEndingPosterZoom / 2;
     p.x3 = (s16)((gEndingPosterZoom + 0x80) * 0x90 / 128 - 0x48) - gEndingPosterZoom / 2;
     p.y3 = (s16)(gEndingPosterZoom + 0x40) - gEndingPosterZoom / 2;
-    func_80035440(&p, gOt3[D_800972FC], 0);
+    GsSortPoly(&p, gOt3[D_800972FC], 0);
     if (gEndingPosterZoom != 0) {
         return;
     }

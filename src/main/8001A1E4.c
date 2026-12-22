@@ -38,9 +38,9 @@ typedef struct {
     s32 h;
 } AnimFrame;
 
-u16 func_80049900(s32 tp, s32 abr, s32 x, s32 y);
-void func_80035610(GsSPRITE *sp, GsOT *ot, s32 pri);
-void func_80035360(GsBOXF *box, GsOT *ot, s32 pri);
+u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
+void GsSortSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
+void GsSortBoxFill(GsBOXF *box, GsOT *ot, s32 pri);
 extern AnimState D_80092148;
 extern s32 D_80092150;
 extern AnimFrame D_800522AC[];
@@ -54,7 +54,7 @@ extern GsOT gOt0[];
 /* The body of Sprite_Set, with the stores in the order of the struct. */
 static inline void SetSprite(s32 i, s32 tp, s32 tx, s32 ty, s32 attribute, s32 x, s32 y,
                              s32 w, s32 h, s32 u, s32 v, s32 cx, s32 cy) {
-    u16 tpage = func_80049900(tp, 0, tx, ty);
+    u16 tpage = GetTPage(tp, 0, tx, ty);
 
     gSprites[i].attribute = attribute;
     gSprites[i].x = x - 0xA0;
@@ -130,13 +130,13 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
         gSprites[5].scaley = scale;
         gSprites[5].my = 12;
         gSprites[5].y += 12;
-        func_80035610(&gSprites[5], &gOt0[D_800972FC], 1);
+        GsSortSprite(&gSprites[5], &gOt0[D_800972FC], 1);
         SetSprite(5, 0, 0x300, 0x100, 0, 0xD0, i * 24 + 0xB4, 0x30, 0x10,
                   D_8005228C[set][i * 2], D_8005228C[set][i * 2 + 1], 0x380, 0x1E4);
         gSprites[5].scaley = scale;
         gSprites[5].my = 8;
         gSprites[5].y += 8;
-        func_80035610(&gSprites[5], &gOt0[D_800972FC], 1);
+        GsSortSprite(&gSprites[5], &gOt0[D_800972FC], 1);
         if (cur == i) {
             SetBox(2, 0x40000000, -0xA0, -0x78, 0x3C, h - 4, 0xFF, 0, 0);
         } else {
@@ -144,7 +144,7 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
         }
         gBoxes[2].x = 0x2A;
         gBoxes[2].y = i * 24 + 0x3A + yoff;
-        func_80035360(&gBoxes[2], &gOt0[D_800972FC], 1);
+        GsSortBoxFill(&gBoxes[2], &gOt0[D_800972FC], 1);
     }
     D_80092150 = ret;
     return ret;

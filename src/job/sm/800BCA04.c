@@ -1,6 +1,6 @@
 #include "sm.h"
 
-void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 extern Unk24 gSprites[];
 extern s16 D_800972FC;
@@ -33,7 +33,7 @@ void Menu_DrawList(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         gSprites[2].unkF = arg0[2];
         gSprites[2].unk4 = -0x8C;
         gSprites[2].unk6 = i * 0x18 - 0x54;
-        func_80035610(&gSprites[2], gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[2], gOt2[D_800972FC], 0);
         if (arg2 == i) {
             gSprites[3].unk12 = 0x1E7;
         } else {
@@ -41,7 +41,7 @@ void Menu_DrawList(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
         gSprites[3].unk6 = i * 0x18 - 0x54;
         gSprites[3].unk4 = -0x90;
-        func_80035610(&gSprites[3], gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[3], gOt2[D_800972FC], 0);
         arg0 += 4;
     }
 }

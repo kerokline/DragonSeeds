@@ -6,7 +6,7 @@ extern volatile u32 *gMdecOutCtrlReg;
 extern char D_8009DD34[];
 extern s32 D_800B13C8[];
 extern s32 D_800B144C[];
-void func_8004A140(char *, ...);
+void printf(char *, ...);
 void Mdec_StartDmaIn(s32 *, s32);
 
 /* US 0x800A8DDC (JOB/DM.X) */
@@ -28,7 +28,7 @@ void Mdec_Reset(s32 mode) {
         *gMdecStatusReg = 0x60000000;
         break;
     default:
-        func_8004A140(D_8009DD34, mode);
+        printf(D_8009DD34, mode);
         break;
     }
 }

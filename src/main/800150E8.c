@@ -7,7 +7,7 @@ typedef struct {
 
 s32 File_ReadSync(s32 arg0);
 void File_Load(u8 *arg0, s32 arg1);
-void func_8004A140(u8 *fmt, ...);
+void printf(u8 *fmt, ...);
 extern u8 D_800100D8[];
 extern u8 D_800100E4[];
 extern s32 D_80010140;
@@ -29,6 +29,6 @@ void Load_Sm(void) {
     }
     if (File_ReadSync(1) == 0) {
         *(s32 *)&gStoryState = 0x10008;
-        func_8004A140(D_800100E4, gMode, 0x10008);
+        printf(D_800100E4, gMode, 0x10008);
     }
 }

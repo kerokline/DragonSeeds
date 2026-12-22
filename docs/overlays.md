@@ -42,15 +42,15 @@ game mode that loads each one, and who sets the mode.
    14 files (7 on each disc) one base won clearly: 2 to 74 votes, against
    at most 9 for any other value. All seven files on a disc gave the same
    base.
-3. **Why that base.** The US entry point (`0x8002BBD0`) is the standard
-   PsyQ start-up. It zeroes memory from `0x8005AC30` up to `0x8009D718`
-   (`lui v1, 0x800A; addiu v1, v1, -0x28E8`), then passes the same
-   address to the heap setup. So `0x8009D718` is the main program's end
-   of BSS, and the overlays are linked to load there. The JP entry
-   (`0x8002A4B8`) zeroes memory from `0x80058F88` up to `0x8009BB38`
-   (`lui v1, 0x800A; addiu v1, v1, -0x44C8`). It then passes the same
-   address to the heap setup at `0x8002A4F4`. So `0x8009BB38` is the JP
-   end of BSS.
+3. **Why that base.** The US entry point (`0x8002BBD0`) is the standard PsyQ
+   start-up, `__SN_ENTRY_POINT` of LIBSN ([`sdk.md`](sdk.md)). It zeroes
+   memory from `0x8005AC30` up to `0x8009D718` (`lui v1, 0x800A; addiu v1, v1,
+   -0x28E8`), then passes the same address to the heap setup, `InitHeap`. So
+   `0x8009D718` is the main program's end of BSS, and the overlays are linked
+   to load there. The JP entry (`0x8002A4B8`) zeroes memory from `0x80058F88`
+   up to `0x8009BB38` (`lui v1, 0x800A; addiu v1, v1, -0x44C8`). It then
+   passes the same address to the heap setup at `0x8002A4F4`. So `0x8009BB38`
+   is the JP end of BSS.
 4. **Pointer tables.** In `CM`, `O1`, `TM` and `VM`, the words after the
    `DT\...` name point back into the file with the base above (offsets
    such as `+0x328`). These are **switch jump tables** in `.rodata`, not

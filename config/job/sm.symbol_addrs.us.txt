@@ -24,23 +24,9 @@ D_8010D389 = 0x8010D389;
 // segment of this overlay. That warning is expected. Do not add
 // absolute:True: then splat leaves them out of the undefined-symbols file,
 // and the link fails.
-__adddf3 = 0x8001E2E0;
-__addsf3 = 0x8001E710;
-__divsf3 = 0x8001E980;
 // Nursery_MakeDragon calls these two. Each is confirmed by its body in the
 // exe: the first widens a float to a double, and the second reports an error
 // for a negative float before it converts it.
-__extendsfdf2 = 0x8001EAD0;
-__fixunssfsi = 0x8001ECF0;
-__fixsfsi = 0x8001EC30;
-__floatsidf = 0x8001EDC0;
-__floatsisf = 0x8001EF80;
-__gesf2 = 0x8001F040;
-__muldf3 = 0x8001F150;
-__mulsf3 = 0x8001F550;
-__nesf2 = 0x8001F690;
-__subsf3 = 0x8001F6C0;
-__truncdfsf2 = 0x8001F740;
 // func_800C3144 reads and writes this halfword with its own %hi/%lo pair,
 // not as an offset from D_8010D2BC.
 D_8010D2BE = 0x8010D2BE;

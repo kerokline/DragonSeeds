@@ -51,7 +51,7 @@ void Fighter_SetAnim(s32 arg0, s32 arg1);
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
 void Snd_StopXa();
 void Snd_PlayXa(s32 arg0);
-void func_80035E30(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
+void GsSortFastSprite(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 extern Struct_8008D610 D_8008D610;
@@ -137,9 +137,9 @@ void Battle_EndOnePlayerWin(void) {
         gSeRequest[0] = D_800C8E6C;
     }
 #ifndef VERSION_JP
-    func_80035E30(&D_80092290[0], &gOt0[D_800972FC], 1);
+    GsSortFastSprite(&D_80092290[0], &gOt0[D_800972FC], 1);
 #endif
-    func_80035E30(&D_80092290[1], &gOt0[D_800972FC], 1);
+    GsSortFastSprite(&D_80092290[1], &gOt0[D_800972FC], 1);
     n = ++D_8008D610.unk50;
     if (n >= 10) {
         if (BD9CC_SKIP_PAD || n >= 0x1CC) {

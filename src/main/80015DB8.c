@@ -1,11 +1,11 @@
 #include "common.h"
 
 s32 Cd_StartReadFile(u8 *name, u8 *dst);
-s32 func_8004B5B0(u8 *name, s32 mode);
-s32 func_8004B5D0(s32 fd, u8 *buf, s32 n);
-void func_80049C20(u8 *src, u8 *dst, s32 n);
-s32 func_8004B5F0(s32 fd);
-u8 *func_80049DB0(u8 *dst, u8 *src);
+s32 open(u8 *name, s32 mode);
+s32 read(s32 fd, u8 *buf, s32 n);
+void bcopy(u8 *src, u8 *dst, s32 n);
+s32 close(s32 fd);
+u8 *strcat(u8 *dst, u8 *src);
 /* GCC expands this memcpy inline, as lw/lh/lb when the source is aligned. */
 void *memcpy(void *dst, const void *src, u32 n);
 extern u8 D_80010124[];
@@ -52,25 +52,25 @@ static inline s32 readfile(u8 *name, u8 *dst) {
     s32 total;
     s32 n;
 
-    fd = func_8004B5B0(name, 1);
+    fd = open(name, 1);
     total = 0;
     if (fd < 0) {
     err:
         return -1;
     }
     do {
-        n = func_8004B5D0(fd, (u8 *)0x80700000, 0x8000);
+        n = read(fd, (u8 *)0x80700000, 0x8000);
         total += n;
         if (n < 0) {
             goto err;
         }
-        func_80049C20((u8 *)0x80700000, dst, n);
+        bcopy((u8 *)0x80700000, dst, n);
         if (n < 0x8000) {
             break;
         }
         dst += 0x8000;
     } while (1);
-    func_8004B5F0(fd);
+    close(fd);
     return total;
 }
 
@@ -90,11 +90,11 @@ s32 File_StartLoad(u8 *name, u8 *dst) {
     }
     if (cd) {
         memcpy(path, D_80010130, 7);
-        func_80049DB0(path, name + find(name, D_80010124));
-        func_80049DB0(path, D_8001012C);
+        strcat(path, name + find(name, D_80010124));
+        strcat(path, D_8001012C);
         return Cd_StartReadFile(path, dst);
     }
     memcpy(path, D_80010138, 5);
-    func_80049DB0(path, name + find(name, D_80010124));
+    strcat(path, name + find(name, D_80010124));
     return readfile(path, dst);
 }

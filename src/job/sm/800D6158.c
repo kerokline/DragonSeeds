@@ -36,10 +36,10 @@ void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void Text_DrawGlyph(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
-void func_80035440(void *arg0, void *arg1, s32 arg2);
-u16 func_80049940(s32 arg0, s32 arg1);
-void func_800499C0(POLY_FT4 *arg0, s32 arg1);
-void func_80049A20(POLY_FT4 *arg0);
+void GsSortPoly(void *arg0, void *arg1, s32 arg2);
+u16 GetClut(s32 arg0, s32 arg1);
+void SetSemiTrans(POLY_FT4 *arg0, s32 arg1);
+void SetPolyFT4(POLY_FT4 *arg0);
 
 extern u8 D_80100BE5;
 extern s16 D_8010D978[];
@@ -69,8 +69,8 @@ s32 Biobank_DrawRemake(void) {
     if (D_80100BE5 == 0) {
         D_80100BE5 = 1;
         Tim_LoadEntryAt(0x21, 0x280, 0x100, 0, 0x1F4);
-        func_80049A20(&p);
-        func_800499C0(&p, 0);
+        SetPolyFT4(&p);
+        SetSemiTrans(&p, 0);
         for (i = 0; i < 120; i++) {
             r = Rng_Range(0x29);
             D_8010D978[i] = r + 0x45;
@@ -113,7 +113,7 @@ s32 Biobank_DrawRemake(void) {
             p.v1 = 0;
             p.u2 = 0;
             p.tpage = 0x1A;
-            p.clut = func_80049940(0, 0x1F4);
+            p.clut = GetClut(0, 0x1F4);
             x = i * 16 + (s16)(j * 24 + 0x60) + (s16)(D_8010DA8C - 0xA0);
             y = D_8010DA8C + ((s16)(j * 24 + 0x10) - i * 16) - 0xF8;
             for (;;) {
@@ -150,7 +150,7 @@ s32 Biobank_DrawRemake(void) {
             p.y2 = w + (s16)(y + 0x10);
             p.x3 = w + (s16)(x + 0x10);
             p.y3 = w + (s16)(y + 0x10);
-            func_80035440(&p, &gOt2[D_800972FC], side);
+            GsSortPoly(&p, &gOt2[D_800972FC], side);
         }
     }
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);

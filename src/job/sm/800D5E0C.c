@@ -1,8 +1,8 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80035360(void *arg0, void *arg1, s32 arg2);
-void func_80035610(void *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
@@ -45,7 +45,7 @@ void Breed_DrawSpecies(void) {
     m = gBreedSpecies & 7;
     D_8010DB48.unkE = (m % 3) * 80;
     D_8010DB48.unkF = (m / 3) * 24 - 0x78;
-    func_80035610(&D_8010DB48, gOt3[D_800972FC], 0);
+    GsSortSprite(&D_8010DB48, gOt3[D_800972FC], 0);
     if (gLabRoom == 4) {
         D_8010DAE0.unk0 = 0x40000000;
         D_8010DAE0.unkC = D_8010DAE0.unkD = D_8010DAE0.unkE = 0;
@@ -53,14 +53,14 @@ void Breed_DrawSpecies(void) {
         D_8010DAE0.unk6 = -0x60;
         D_8010DAE0.unk8 = 0x68;
         D_8010DAE0.unkA = 0x18;
-        func_80035360(&D_8010DAE0, gOt3[D_800972FC], 0);
+        GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 0);
     } else {
         func_800D6FCC(&D_8010DB48, 0x40000000, 0x1B, 0xA0, 0xB8, 0x380, 0x1E9);
         D_8010DB48.unk8 = 0x60;
         D_8010DB48.unkA = 0x18;
         D_8010DB48.unk4 = -0x60;
         D_8010DB48.unk6 = -0x58;
-        func_80035610(&D_8010DB48, gOt3[D_800972FC], 0);
+        GsSortSprite(&D_8010DB48, gOt3[D_800972FC], 0);
         if (gDlgLineDone != 0 &&
             (gDlgTextDone != 0 || gDlgText != D_80102B6C) &&
             gLabRoom == 2 && gBreedStep == 2) {
@@ -71,7 +71,7 @@ void Breed_DrawSpecies(void) {
             D_8010DAE0.unkA = 0x14;
             D_8010DAE0.unkC = D_8010DAE0.unkD = D_8010DAE0.unkE =
                 gBreedSpecies >> 4;
-            func_80035360(&D_8010DAE0, gOt3[D_800972FC], 0);
+            GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 0);
 #ifdef VERSION_JP
             if (!((gBreedSpecies >> 3) & 1)) {
                 gBreedSpecies += 0x100;

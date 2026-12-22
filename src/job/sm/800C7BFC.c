@@ -8,7 +8,7 @@
 
 /* Functions in the US exe that are not named yet. */
 void Snd_PlaySe(s32 arg0);
-void func_80035610(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 
 void Item_RaiseStat(s16 *p, s16 a, s16 b);
 void JunkShop_DrawItems(void);
@@ -390,7 +390,7 @@ void JunkShop_UseItem(void) {
             Shop_SlideDistance(0, gShopSlideStep);
     } else if (gDlgTextDone != 0) {
         D_8010DB20.unkE = (gFrameCount * 2 & 0x10) - 0x20;
-        func_80035610(&D_8010DB20, gOt2[D_800972FC], 1);
+        GsSortSprite(&D_8010DB20, gOt2[D_800972FC], 1);
     } else {
         return;
     }

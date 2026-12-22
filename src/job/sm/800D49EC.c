@@ -15,8 +15,8 @@ void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 void Snd_StopSe(s32 arg0);
 void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
-void func_80035610(void *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 s32 Rng_Range(s32 arg0);
 void Snd_PlaySe(s32 arg0);
 
@@ -71,7 +71,7 @@ extern u8 gOt3[][20];
         } else if (D_8009225C > 0x40) {                                        \
             (spr).unk14 = (spr).unk15 = (spr).unk16 = D_8009225C;              \
         }                                                                      \
-        func_80035610(&(spr), gOt3[D_800972FC], 1);                      \
+        GsSortSprite(&(spr), gOt3[D_800972FC], 1);                      \
     }
 
 /* US 0x800D49EC, JP 0x800D21EC */
@@ -269,7 +269,7 @@ void Breed_DrawTanks(u8 mode) {
         } else if (D_8010D860[m] < -3) {
             D_8010D868[m] = 1;
         }
-        func_80035610(&D_8010D8D8[m], gOt3[D_800972FC], 1);
+        GsSortSprite(&D_8010D8D8[m], gOt3[D_800972FC], 1);
     }
     D_8010D8DC = sp38;
 
@@ -320,7 +320,7 @@ void Breed_DrawTanks(u8 mode) {
                 D_8010D968.unk4 = D_8010D418[i + k * 3] + m * 0x82;
                 if (D_8010D968.unk6 > D_8010D878.unk6 + 8 &&
                     D_8010D968.unk6 < D_8010D878.unk6 + 0x90) {
-                    func_80035360(&D_8010D968, gOt3[D_800972FC],
+                    GsSortBoxFill(&D_8010D968, gOt3[D_800972FC],
                                   (u16)(((i + 1) * (k + 1)) % 2));
                 }
             }

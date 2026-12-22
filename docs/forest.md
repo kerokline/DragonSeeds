@@ -141,12 +141,14 @@ says so.
    port 1. It returns 0 while it works. Then it returns 1, 2, 3 or 4.
 2. The result is 4 when the card state is 1 and the file count is 0. So a
    result of 1 needs a card with one or more save files, of any game.
-3. The card code reads the directory of the card with `func_8004C738` (SDK,
-   at `0x80018690` in `func_80018218`). The arguments are the channel, the
-   pattern `"*"` (`0x80010154`), the address `gCardDir + port * 600`, the
-   address of the count `gCardPort[port].unk18`, 0 and 15. **inferred**:
-   this is the libmcrd call `MemCardGetDirentry`, which fills up to 15
-   40-byte directory entries. The first 20 bytes of an entry are the file
+3. The card code reads the directory of the card with `MemCardGetDirentry`
+   (`0x8004C738`, called at `0x80018690` in `func_80018218`). The arguments
+   are the channel, the pattern `"*"` (`0x80010154`), the address `gCardDir +
+   port * 600`, the address of the count `gCardPort[port].unk18`, 0 and 15.
+   The channel is `port << 4`, so it is `0x10` for port 1
+   (`src/main/80018218.c`). The name is measured (2026-12-22, PsyQ object
+   signatures, [`sdk.md`](sdk.md)). **inferred**: the call fills up to 15
+   40-byte directory entries, and the first 20 bytes of an entry are the file
    name.
 4. **inferred**: port 1 is memory card slot 2. A forest topic line says that
    the catch needs a card in slot 2. The save messages name slot 1.
@@ -156,12 +158,12 @@ says so.
 `Forest_PickWildDragons` (matched C, `src/job/sm/800B8558.c`) writes three indexes
 to `gForestWildIds[0..2]`. With `arg1` 1 and one or more files:
 
-1. For each file `i`, it reads the 5 characters at offset 7 of the file
-   name. It drops the leading zeros and converts the rest with
-   `func_80049AD0` (SDK). **inferred**: this is the number part of a PS1
-   product code. A save name starts with a 2-letter region, then a 4-letter
-   prefix and a hyphen ("BASLUS-" for example), so offset 7 is the first
-   digit. The code does not check the prefix.
+1. For each file `i`, it reads the 5 characters at offset 7 of the file name.
+   It drops the leading zeros and converts the rest with `atoi` (`0x80049AD0`,
+   [`sdk.md`](sdk.md)). **inferred**: this is the number part of a PS1 product
+   code. A save name starts with a 2-letter region, then a 4-letter prefix and
+   a hyphen ("BASLUS-" for example), so offset 7 is the first digit. The code
+   does not check the prefix.
 2. It adds `v / 2`, `v / 3` and `v / 5` to three sums, and `v` to a total.
 3. `m = total % 429`. Each index is `sum % (m + 3)`, so it is from 0 to
    `m + 2`.
@@ -346,8 +348,6 @@ conditions of the catch. It does not name the `0xC4E` flag.
 - The meaning of the species codes plus 10.
 - Whether other overlays (VS, CM) refuse a record with `0x00` equal to 2.
   The text says that wild dragons cannot enter official bouts.
-- The card channel number for port 1, and the identity of `func_8004C738`
-  and `func_80049AD0` (SDK). Compare them with the libmcrd and libc code.
 - The sprites of the menu items (`0x800F3500`-`0x800F3528`).
 - A run in an emulator to confirm the three dragons for a known card.
 
@@ -358,19 +358,19 @@ conditions of the catch. It does not name the `0xC4E` flag.
 | Size | `0x2290` bytes, 2212 instructions (`nonmatching Forest_Run, 0x2290`) |
 | Frame | `0x60` bytes. Saves `$ra`, `$fp`, `$s7`-`$s0` at `0x5C` down to `0x38`. Stack arguments at `0x10`-`0x30` |
 | Jump tables | `jtbl_8009DE80` (24 cases, states 0-23), `jtbl_8009DEE0` (16 cases, catch sub-states), both in `sm_rodata_2D0.rodata.s` |
-| Shared exit | All states end at `.L800B80F0`-`.L800B813C`, a loop that calls `func_80035610(&D_80092290[i], D_8008A7D8[D_800972FC], 1)` for `i` 0 and 1, as in `ForestFarewell_Run` |
+| Shared exit | All states end at `.L800B80F0`-`.L800B813C`, a loop that calls `GsSortSprite(&D_80092290[i], D_8008A7D8[D_800972FC], 1)` (`0x80035610`) for `i` 0 and 1, as in `ForestFarewell_Run` |
 
-Callees: `func_800168F4`, `func_8001AF50`, `func_800197AC`, `func_8001AE4C`
-(9 calls), `func_8001ACC4`, `func_80019130`, `Fade_Start`,
-`func_8001A6A8`, `func_80017F34`, `func_800BFC08`, `func_800193DC`,
-`func_800BF980`, `Dlg_DrawText` (14), `func_800BFAE4`, `func_800BFB7C`,
-`func_80035440`, `func_80035610`, `func_80035360`, `func_800BCA04`,
-`Snd_PlaySe` (20), `Rng_Range` (2), `func_8001A840`, `Menu_ResetChoiceBox`,
-`Menu_DrawChoiceBox`, `Dragon_ClearRecord`, `Forest_PickWildDragons`, `Text_SetGlyphStyle`,
-`Text_DrawGlyph`, `Mem_Clear`, `func_800139F8`, `func_8001B06C`,
-`func_8001B034`, `func_800199AC`, `func_80019F28`, `func_80019B74`,
-`func_8001AFEC`, `Forest_DrawWildStatus`, `func_80019E44`, `func_80049960`,
-`Dragon_ApplyGrowth`.
+Callees: `func_800168F4`, `func_8001AF50`, `func_800197AC`, `func_8001AE4C` (9
+calls), `func_8001ACC4`, `func_80019130`, `Fade_Start`, `func_8001A6A8`,
+`func_80017F34`, `func_800BFC08`, `func_800193DC`, `func_800BF980`,
+`Dlg_DrawText` (14), `func_800BFAE4`, `func_800BFB7C`, `GsSortPoly`
+(`0x80035440`), `GsSortSprite`, `GsSortBoxFill` (`0x80035360`),
+`func_800BCA04`, `Snd_PlaySe` (20), `Rng_Range` (2), `func_8001A840`,
+`Menu_ResetChoiceBox`, `Menu_DrawChoiceBox`, `Dragon_ClearRecord`,
+`Forest_PickWildDragons`, `Text_SetGlyphStyle`, `Text_DrawGlyph`, `Mem_Clear`,
+`func_800139F8`, `func_8001B06C`, `func_8001B034`, `func_800199AC`,
+`func_80019F28`, `func_80019B74`, `func_8001AFEC`, `Forest_DrawWildStatus`,
+`func_80019E44`, `AddPrim` (`0x80049960`), `Dragon_ApplyGrowth`.
 
 Globals, with proposed C types:
 

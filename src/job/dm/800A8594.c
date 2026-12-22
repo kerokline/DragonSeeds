@@ -27,8 +27,8 @@ typedef struct {
     s16 unk32;
 } S8594;
 
-s32 func_8002FFA0(s32 *, S8594Src **);
-void func_80046DF0(Rect *, s32, s32, s32);
+s32 StGetNext(s32 *, S8594Src **);
+void ClearImage(Rect *, s32, s32, s32);
 extern u32 gMovieLastFrame;
 extern s32 gMovieDone;
 extern s32 gMovieWidth;
@@ -42,7 +42,7 @@ s32 Movie_NextFrame(S8594 *arg0) {
     s16 v;
 
     i = 0x800000;
-    while (func_8002FFA0(&ret, &src) != 0) {
+    while (StGetNext(&ret, &src) != 0) {
         if (--i == 0) {
             return 0;
         }
@@ -57,7 +57,7 @@ s32 Movie_NextFrame(S8594 *arg0) {
         rect.y = 0;
         rect.w = 0x1E0;
         rect.h = 0x1E0;
-        func_80046DF0(&rect, 0, 0, 0);
+        ClearImage(&rect, 0, 0, 0);
         gMovieWidth = src->unk10;
         gMovieHeight = src->unk12;
     }

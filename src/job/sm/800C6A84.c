@@ -4,7 +4,7 @@
 s32 Rng_Range(s32 arg0);
 void Snd_PlaySe(s32 arg0);
 void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
@@ -176,7 +176,7 @@ void JunkShop_Greet(void) {
             gSprites[6].unk8 = 0x90;
             gSprites[6].unk4 = -0x90;
             gSprites[6].unk6 = -0x68;
-            func_80035E30(&gSprites[6], gOt3[D_800972FC], 1);
+            GsSortFastSprite(&gSprites[6], gOt3[D_800972FC], 1);
         }
 #ifdef VERSION_JP
         /* JP has no test of unk323 and unk344 here. It reads gDlgTextDone and

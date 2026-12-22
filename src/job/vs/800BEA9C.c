@@ -104,15 +104,15 @@ typedef struct {
 } Struct_8008A998;
 
 void Snd_PlayXa(s32 arg0);
-s32 func_80049D70(void);
+s32 rand(void);
 void Battle_InitCoords(void);
 void Cam_Init(void);
 void Battle_InitLights(void);
 void Battle_InitArenaPolys(void);
 void Fighter_SetAnim(s32 arg0, s32 arg1);
-void func_80045EB0(s32 arg0, s32 arg1);
-s32 func_80045F50(s32 x, s32 y, s32 w, s32 h, s32 a, s32 b);
-void func_80045E70(s32 arg0);
+void FntLoad(s32 arg0, s32 arg1);
+s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 a, s32 b);
+void SetDumpFnt(s32 arg0);
 void Fighter_InitModels(void);
 
 extern s16 gBattleSetup[];
@@ -183,7 +183,7 @@ void Battle_Init(void) {
         goto set;
     case 2:
     case 3:
-        i = func_80049D70() & 3;
+        i = rand() & 3;
         x = D_800C907C[i];
     set:
         D_800938AC = x;
@@ -195,7 +195,7 @@ void Battle_Init(void) {
         goto set;
     case 2:
     case 3:
-        i = func_80049D70() & 3;
+        i = rand() & 3;
         /* REFACTOR(count): a second base local, as in case 1. */
         w = D_800C907C;
         /* REFACTOR(weight): raises the scaled index above w in local allocation */
@@ -216,8 +216,8 @@ void Battle_Init(void) {
     Battle_InitArenaPolys();
     Fighter_SetAnim(0, 0);
     Fighter_SetAnim(1, 0);
-    func_80045EB0(0x380, 0x100);
-    func_80045E70(func_80045F50(-0x96, -0x44, 0x100, 0xB0, 0, 0x200));
+    FntLoad(0x380, 0x100);
+    SetDumpFnt(FntOpen(-0x96, -0x44, 0x100, 0xB0, 0, 0x200));
     for (i = 0; i < 5; i++) {
         gModelCoords[i].t[0] = D_800C8F88[i].t[0];
         gModelCoords[i].t[1] = D_800C8F88[i].t[1];
@@ -231,10 +231,10 @@ void Battle_Init(void) {
     D_800EDBA0 = 0;
     D_800EDBF0 = 1;
     D_800EE0C0[0] = D_800C908C[gBattleCtx.unk8][gBattleCtx.unkC];
-    i = func_80049D70() & 0xFF;
+    i = rand() & 0xFF;
     i = i * 5 >> 8;
     D_800EE0C0[1] = i;
-    i = func_80049D70() & 0xFF;
+    i = rand() & 0xFF;
     i = i * 5 >> 8;
     D_800EE0C0[2] = i;
     D_800EE0E8[0] = gOptions[0] & 1;

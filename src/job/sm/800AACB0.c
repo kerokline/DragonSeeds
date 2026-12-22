@@ -8,7 +8,7 @@ void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11,
                    s32 arg12);
-void func_80035610(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 
 void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
@@ -69,7 +69,7 @@ void Save_DrawFileInfo(s32 arg0) {
         gSprites[0].unk4 = v * 8 - 0x20;
         gSprites[0].unkE = gDigitRects[buf[v + 4]].unk0;
         gSprites[0].unkF = gDigitRects[buf[v + 4]].unk2;
-        func_80035610(&gSprites[0], gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
     }
     v = D_800922F0[arg0][gSaveListCursor[0] + gSaveListCursor[1]].unk2C;
     Text_DrawNumber(v, 0xB0, 0x80, 2);
@@ -104,7 +104,7 @@ void Save_DrawFileInfo(s32 arg0) {
         gSprites[0].unk4 = v * 8 + 0x48;
         gSprites[0].unkE = gDigitRects[buf[v + 4]].unk0;
         gSprites[0].unkF = gDigitRects[buf[v + 4]].unk2;
-        func_80035610(&gSprites[0], gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
     }
     for (v = 0; v < 10; v++) {
         Text_DrawGlyph(D_800922F0[arg0][gSaveListCursor[0] + gSaveListCursor[1]].unk0[v],

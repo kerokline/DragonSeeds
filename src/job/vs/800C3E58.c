@@ -10,7 +10,7 @@ typedef struct {
 } Struct_8005AC58;
 
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8);
-void func_80035360(Struct_800931F8 *arg0, Struct_8005AC58 *arg1, u16 arg2);
+void GsSortBoxFill(Struct_800931F8 *arg0, Struct_8005AC58 *arg1, u16 arg2);
 
 extern s16 D_800972FC;
 extern s32 gFlashLevel;
@@ -34,7 +34,7 @@ void Fx_UpdateScreenFlash(void) {
             gBattleFlags &= ~0x2000000;
         }
         gBoxes[D_800972FC].unk0 = 0x60000000;
-        func_80035360(&gBoxes[D_800972FC], &gOt0[D_800972FC], D_8008A848 - 2);
+        GsSortBoxFill(&gBoxes[D_800972FC], &gOt0[D_800972FC], D_8008A848 - 2);
         break;
     case 1:
         gBattleFlags |= 0x2000000;
@@ -45,7 +45,7 @@ void Fx_UpdateScreenFlash(void) {
             gFlashMode = -1;
         }
         gBoxes[D_800972FC].unk0 = 0x60000000;
-        func_80035360(&gBoxes[D_800972FC], &gOt0[D_800972FC], D_8008A848 - 2);
+        GsSortBoxFill(&gBoxes[D_800972FC], &gOt0[D_800972FC], D_8008A848 - 2);
         break;
     case 2:
     case 3:
@@ -62,7 +62,7 @@ void Fx_UpdateScreenFlash(void) {
             gFlashStep = 0;
             gFlashMode = -1;
         }
-        func_80035360(&gBoxes[D_800972FC], &gOt0[D_800972FC], 0);
+        GsSortBoxFill(&gBoxes[D_800972FC], &gOt0[D_800972FC], 0);
         gBoxes[D_800972FC].unk0 = 0x50000000;
         break;
     }

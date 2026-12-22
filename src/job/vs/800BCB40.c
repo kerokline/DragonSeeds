@@ -21,8 +21,8 @@ typedef struct {
     u8 pad24[0x2C];
 } Struct_80091DF8;
 
-s32 func_800340D0(s32 arg0);
-s32 func_800341A0(s32 arg0);
+s32 rsin(s32 arg0);
+s32 rcos(s32 arg0);
 
 extern s16 gFxSeq[];
 extern s32 gEvadeState;
@@ -47,16 +47,16 @@ void Battle_EvadeRealign(void) {
             D_8008D610[22] = 5;
             r = D_8008D610[2] * 500 + 0x8FC;
             if (gModelCoords[1].unk20 == 0) {
-                t = ((r * func_800340D0(gModelRots.unk12 + 0x800)) >> 12) + x;
-                u = ((r * func_800341A0(gModelRots.unk12 + 0x800)) >> 12) + z;
+                t = ((r * rsin(gModelRots.unk12 + 0x800)) >> 12) + x;
+                u = ((r * rcos(gModelRots.unk12 + 0x800)) >> 12) + z;
                 x += (t - x) / 2;
                 gModelCoords[0].unk20 >>= 1;
                 gModelCoords[1].unk20 = -gModelCoords[0].unk20;
                 z += (u - z) / 2;
             }
             if (gModelCoords[0].unk20 == 0) {
-                t = ((r * func_800340D0(gModelRots.unk12)) >> 12) + x;
-                u = ((r * func_800341A0(gModelRots.unk12)) >> 12) + z;
+                t = ((r * rsin(gModelRots.unk12)) >> 12) + x;
+                u = ((r * rcos(gModelRots.unk12)) >> 12) + z;
                 x += (t - x) / 2;
                 gModelCoords[1].unk20 >>= 1;
                 gModelCoords[0].unk20 = -gModelCoords[1].unk20;

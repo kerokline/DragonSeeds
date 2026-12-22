@@ -20,7 +20,7 @@ extern S36 gSprites[];
 extern s32 gFrameCount;
 extern s16 D_800972FC;
 extern S20 gOt0[];
-void func_80035610(S36 *, S20 *, s32);
+void GsSortSprite(S36 *, S20 *, s32);
 
 /* US 0x800A6FD8 (JOB/DM.X) */
 void Dlg_DrawPageIcon(s32 arg0) {
@@ -29,6 +29,6 @@ void Dlg_DrawPageIcon(s32 arg0) {
         gSprites[arg0].unkF = 0x90;
         gSprites[arg0].unk4 = 8;
         gSprites[arg0].unk6 = 0x58;
-        func_80035610(&gSprites[arg0], &gOt0[D_800972FC], 1);
+        GsSortSprite(&gSprites[arg0], &gOt0[D_800972FC], 1);
     }
 }

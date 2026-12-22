@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 void Breed_DrawNumber(u8 arg0, s16 arg1, s16 arg2, u8 arg3);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
@@ -28,5 +28,5 @@ void Breed_DrawSpecialCount(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4) {
     sp.unk4 = arg2;
     sp.unk6 = arg3;
     sp.unk14 = sp.unk15 = sp.unk16 = arg4;
-    func_80035E30(&sp, gOt2[D_800972FC], 0);
+    GsSortFastSprite(&sp, gOt2[D_800972FC], 0);
 }

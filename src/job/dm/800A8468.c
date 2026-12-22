@@ -20,9 +20,9 @@ typedef struct {
 
 extern S2880 gMovie;
 extern s32 D_80094BE4;
-void func_80030080(void);
+void StCdInterrupt(void);
 void Mdec_ReceiveImage(s32, s32);
-void func_80046F18(Rect *, s32);
+void LoadImage(Rect *, s32);
 
 /* US 0x800A8468 (JOB/DM.X) */
 void Movie_OnSliceDone(void) {
@@ -30,7 +30,7 @@ void Movie_OnSliceDone(void) {
     s32 id;
 
     if (D_80094BE4 != 0) {
-        func_80030080();
+        StCdInterrupt();
         D_80094BE4 = 0;
     }
     id = gMovie.unk14;
@@ -45,5 +45,5 @@ void Movie_OnSliceDone(void) {
         gMovie.unk2C.x = gMovie.unk18[gMovie.unk28].x;
         gMovie.unk2C.y = gMovie.unk18[gMovie.unk28].y;
     }
-    func_80046F18(&rect, gMovie.unkC[id]);
+    LoadImage(&rect, gMovie.unkC[id]);
 }

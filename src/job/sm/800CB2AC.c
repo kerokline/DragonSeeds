@@ -30,13 +30,13 @@ typedef struct {
 } POLY_G4;
 
 /* Functions in the US exe that are not named yet. */
-void func_80035440(void *arg0, void *arg1, s32 arg2);
-void func_80035E30(void *arg0, void *arg1, s32 arg2);
-void func_800468F0(s32 arg0);
-void func_80046C6C(s32 arg0);
-void func_800499C0(void *arg0, s32 arg1);
-void func_800499F0(void *arg0, s32 arg1);
-void func_80049A40(void *arg0);
+void GsSortPoly(void *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(void *arg0, void *arg1, s32 arg2);
+void ResetGraph(s32 arg0);
+void DrawSync(s32 arg0);
+void SetSemiTrans(void *arg0, s32 arg1);
+void SetShadeTex(void *arg0, s32 arg1);
+void SetPolyG4(void *arg0);
 
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void Dlg_ResetText(void);
@@ -176,13 +176,13 @@ void Lab_RunRoom(void) {
     }
     if (gSprites[7].unk4 != 0xC4 && gSprites[6].unk14 == 0x80 && gDlgLineDone != 2 &&
         (gLabRoom != 4 || gNurseryStep != 3)) {
-        func_80035E30(&gSprites[7], gOt3[D_800972FC], 0);
+        GsSortFastSprite(&gSprites[7], gOt3[D_800972FC], 0);
     }
     if (gSprites[7].unk4 == 0 && gSprites[6].unk14 == 0x80 && gDlgLineDone != 2 &&
         gNurseryStep != 3) {
-        func_80049A40(&D_8010DAB8);
-        func_800499C0(&D_8010DAB8, 1);
-        func_800499F0(&D_8010DAB8, 1);
+        SetPolyG4(&D_8010DAB8);
+        SetSemiTrans(&D_8010DAB8, 1);
+        SetShadeTex(&D_8010DAB8, 1);
         D_8010DAB8.x0 = -0xA0;
         D_8010DAB8.y0 = 0x34;
         D_8010DAB8.x1 = 0xA0;
@@ -203,7 +203,7 @@ void Lab_RunRoom(void) {
         D_8010DAB8.r3 = 0;
         D_8010DAB8.g3 = 0;
         D_8010DAB8.b3 = 0;
-        func_80035440(&D_8010DAB8, gOt3[D_800972FC], 0);
+        GsSortPoly(&D_8010DAB8, gOt3[D_800972FC], 0);
     }
     gLabRoomFuncs[gLabRoom]();
     for (i = 0; i < 2; i++) {
@@ -212,8 +212,8 @@ void Lab_RunRoom(void) {
         gSprites[6].unkA = 0xF0;
         gSprites[6].unk4 = i * 256 - 0xA0;
         gSprites[6].unk6 = -0x78;
-        func_80035E30(&gSprites[6], gOt3[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[6], gOt3[D_800972FC], 1);
     }
-    func_80046C6C(0);
-    func_800468F0(1);
+    DrawSync(0);
+    ResetGraph(1);
 }

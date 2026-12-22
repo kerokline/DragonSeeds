@@ -2,7 +2,7 @@
 
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 extern s32 gPadPaused;
 extern u8 gOt0[][20];
@@ -35,7 +35,7 @@ void Shop_DrawFace(Unk24 a, Unk24 b) {
     }
 #endif
     if (r == 0 || D_8010DA90 - D_8010DA94 < 7) {
-        func_80035E30(&a, gOt0[D_800972FC], 1);
+        GsSortFastSprite(&a, gOt0[D_800972FC], 1);
         if (r == 0) {
             D_8010DA94 = D_8010DA90;
         }
@@ -69,7 +69,7 @@ void Shop_DrawFace(Unk24 a, Unk24 b) {
         D_800922B4.unk1C = 0x1000;
         D_800922B4.unk20 = 0;
         D_800922B4.unkF = D_8010DA9C * 40 + 0x20;
-        func_80035E30(&b, gOt0[D_800972FC], 1);
+        GsSortFastSprite(&b, gOt0[D_800972FC], 1);
     }
 #ifndef VERSION_JP
     if (gPadPaused == 0)

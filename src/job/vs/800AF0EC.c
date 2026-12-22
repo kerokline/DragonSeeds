@@ -45,8 +45,8 @@ typedef struct {
     u16 unkA;
 } Struct_800C4A18;
 
-s32 func_800340D0(s32 arg0);
-s32 func_800341A0(s32 arg0);
+s32 rsin(s32 arg0);
+s32 rcos(s32 arg0);
 void Fx_MakeRingUpright(SVECTOR *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
 void Fx_LoadMeshFlat(u8 *arg0, void *arg1, void *arg2, void *arg3, void *arg4, void *arg5, void *arg6, void *arg7, void *arg8);
 
@@ -150,11 +150,11 @@ void Fx_InitShotStormLarge(s32 arg0, u8 *arg1) {
     vt->vz = 0x6C;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 16; j++) {
-            t = D_800C6D30[i] * func_800340D0(j << 8);
+            t = D_800C6D30[i] * rsin(j << 8);
             n = i * 16 + j + 1;
             v = &D_800CB3E0[n];
             v->vx = t / 4096;
-            v->vy = D_800C6D30[i] * func_800341A0(j << 8) / 4096;
+            v->vy = D_800C6D30[i] * rcos(j << 8) / 4096;
             v->vz = D_800C6D28[i];
         }
     }

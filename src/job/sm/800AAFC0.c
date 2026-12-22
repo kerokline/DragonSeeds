@@ -16,8 +16,8 @@ void Snd_PlayBgm(s16 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Portrait_Draw(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80035440(void *arg0, void *arg1, s32 arg2);
-void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortPoly(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 void Snd_PlaySe(s32 arg0);
 s32 Rng_Range(s32 arg0);
 s32 Gear_Level(s32 arg0, s32 arg1);
@@ -229,15 +229,15 @@ extern StoryState gStoryState;
 
 #define MONEY_TAIL() \
     Sprite_Set(4, 0, 0x2C0, 0x100, 0, 0xE4, 0x10, 0x40, 0x18, 0x40, 0x70, 0x380, 0x1E9); \
-    func_80035610(D_80092200, gOt0[D_800972FC], 3); \
+    GsSortSprite(D_80092200, gOt0[D_800972FC], 3); \
     i = gSave[0].unk224; \
     if (i > 999999) { \
         i = 999999; \
     } \
     Text_DrawNumber(i, 0xE8, 0x10, 6); \
     Sprite_Set(4, 0, 0x312, 0x100, 0, 0x118, 0x10, 8, 0x10, 0xF8, 0xA0, 0x380, 0x1E4); \
-    func_80035610(D_80092200, gOt0[D_800972FC], 3); \
-    func_80035440(D_80092078, gOt0[D_800972FC], 4)
+    GsSortSprite(D_80092200, gOt0[D_800972FC], 3); \
+    GsSortPoly(D_80092078, gOt0[D_800972FC], 4)
 
 #define COUNT_UP(f) \
     gSave[0].rec.f++; \
@@ -404,7 +404,7 @@ void Wager_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D238, 0x38);
-        func_80035440(D_80092078, gOt0[D_800972FC], 4);
+        GsSortPoly(D_80092078, gOt0[D_800972FC], 4);
         break;
     case 4:
         gSprites[2].unk1A = 8;
@@ -463,7 +463,7 @@ void Wager_Run(void) {
         }
 #ifndef VERSION_JP
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
-        func_80035610(D_80092194, gOt0[D_800972FC], 2);
+        GsSortSprite(D_80092194, gOt0[D_800972FC], 2);
 #endif
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D238, 0x38);
@@ -493,7 +493,7 @@ void Wager_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D238, 0x38);
-        func_80035440(D_80092078, gOt0[D_800972FC], 4);
+        GsSortPoly(D_80092078, gOt0[D_800972FC], 4);
         break;
     case 10:
         Dlg_ResetText();
@@ -507,7 +507,7 @@ void Wager_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D238, 0x38);
-        func_80035440(D_80092078, gOt0[D_800972FC], 4);
+        GsSortPoly(D_80092078, gOt0[D_800972FC], 4);
         break;
     case 12:
         Dlg_ResetText();
@@ -519,7 +519,7 @@ void Wager_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D238, 0x38);
-        func_80035440(D_80092078, gOt0[D_800972FC], 4);
+        GsSortPoly(D_80092078, gOt0[D_800972FC], 4);
         break;
     case 14:
         D_8010D230[3] = 0;
@@ -546,7 +546,7 @@ void Wager_Run(void) {
             gSprites[4].unk15 = 0x80;
             gSprites[4].unk14 = 0x80;
             gSprites[4].unk1C = Menu_OpenScale(D_8010D230[3], 0);
-            func_80035610(&gSprites[4], gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[4], gOt2[D_800972FC], 0);
         }
         if (WG_UNPAUSED) {
             D_8010D230[3]++;
@@ -608,11 +608,11 @@ void Wager_Run(void) {
             if (gSceneState[3] == 2) {
                 if (WG_BET2(gSceneState[3]) < 9000) {
                     Sprite_Set(1, 0, 0x300, 0x100, 0, 0xF0, 0xC0, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
-                    func_80035610(D_80092194, gOt0[D_800972FC], 3);
+                    GsSortSprite(D_80092194, gOt0[D_800972FC], 3);
                 }
                 if (gSceneState[3] == 2 && WG_BET2(gSceneState[3]) > 1000) {
                     Sprite_Set(1, 0, 0x300, 0x100, 0, 0xF0, 0xD8, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-                    func_80035610(D_80092194, gOt0[D_800972FC], 3);
+                    GsSortSprite(D_80092194, gOt0[D_800972FC], 3);
                 }
             }
         }
@@ -646,7 +646,7 @@ void Wager_Run(void) {
                 Text_DrawGlyph(D_800E494C[p->b0][k], D_800E49EC[p->b0][0] + (arg = i * 0x50 + 0x18) + i * 16 + k * 8, 0x28, 3);
             }
 #endif
-            func_80035610(D_80092200, gOt0[D_800972FC], 4);
+            GsSortSprite(D_80092200, gOt0[D_800972FC], 4);
         }
         MONEY_TAIL();
         break;
@@ -670,7 +670,7 @@ void Wager_Run(void) {
             gSprites[13 + i].unk15 = 0x80;
             gSprites[4].unk14 = 0x80;
             gSprites[4].unk1C = Menu_OpenScale(D_8010D230[3], 0);
-            func_80035610(&gSprites[4], gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[4], gOt2[D_800972FC], 0);
         }
         if (WG_UNPAUSED) {
             if (D_8010D230[3] > 0) {
@@ -845,7 +845,7 @@ void Wager_Run(void) {
         }
         i = D_8010D204;
         Sprite_Set(4, 1, i * 0x40 + 0x280, 0, 0x1000000, 0x18, 0x18, 0x50, 0x80, 0, 0, 0x2C0, i + 0x1F3);
-        func_80035610(D_80092200, gOt0[D_800972FC], 4);
+        GsSortSprite(D_80092200, gOt0[D_800972FC], 4);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 #ifdef VERSION_JP
         for (k = 0; k < 6; k++) {
@@ -927,8 +927,8 @@ void Wager_Run(void) {
         Sprite_Set(4, 1, k * 0x40 + 0x280, 0, 0x1000000, 0x78, 0x28, 0x50, 0x80, 0, 0,
                       0x2C0, k + 0x1F3);
         gSprites[4].unk1C = 0x1000;
-        func_80035610(&gSprites[4], gOt2[D_800972FC], 0);
-        func_80035440(D_80092078, gOt0[D_800972FC], 4);
+        GsSortSprite(&gSprites[4], gOt2[D_800972FC], 0);
+        GsSortPoly(D_80092078, gOt0[D_800972FC], 4);
         break;
     case 24:
         D_8010D230[3] = 10;
@@ -949,7 +949,7 @@ void Wager_Run(void) {
         Sprite_Set(4, 1, k * 0x40 + 0x280, 0, 0x1000000, 0x78, 0x28, 0x50, 0x80, 0, 0,
                       0x2C0, k + 0x1F3);
         gSprites[4].unk1C = Menu_OpenScale(D_8010D230[3], 0);
-        func_80035610(&gSprites[4], gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[4], gOt2[D_800972FC], 0);
         if (WG_UNPAUSED) {
             if (D_8010D230[3] > 0) {
                 D_8010D230[3]--;
@@ -998,7 +998,7 @@ void Wager_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D238, 0x38);
-        func_80035440(D_80092078, gOt0[D_800972FC], 4);
+        GsSortPoly(D_80092078, gOt0[D_800972FC], 4);
         break;
     default:
         gSceneState[0] = 2;
@@ -1006,6 +1006,6 @@ void Wager_Run(void) {
         break;
     }
     for (i = 0; i < 2; i++) {
-        func_80035610(&D_80092290[i], gOt3[D_800972FC], 1);
+        GsSortSprite(&D_80092290[i], gOt3[D_800972FC], 1);
     }
 }

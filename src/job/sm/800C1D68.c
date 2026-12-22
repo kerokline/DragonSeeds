@@ -9,9 +9,9 @@
 /* Functions in the US exe that are not named yet. */
 void Snd_PlaySe(s32 arg0);
 void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
-void func_80035440(void *arg0, void *arg1, s32 arg2);
-void func_80035E30(void *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
+void GsSortPoly(void *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(void *arg0, void *arg1, s32 arg2);
 
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void Dlg_ResetText(void);
@@ -202,7 +202,7 @@ void WeaponShop_Buy(void) {
                 D_8010D2A0.unkD = 0x80;
                 D_8010D2A0.unkE = 0x80;
             }
-            func_80035360(&D_8010D2A0, gOt3[D_800972FC], 0);
+            GsSortBoxFill(&D_8010D2A0, gOt3[D_800972FC], 0);
         }
         WeaponShop_DrawStock(0);
     }
@@ -228,11 +228,11 @@ void WeaponShop_Buy(void) {
                 for (; i < 2; i++) {
                     q->unkF = i * 8 - 0x80;
                     q->unk4 = i * 0x66 - 0x78;
-                    func_80035E30(q, gOt2[D_800972FC], 1);
+                    GsSortFastSprite(q, gOt2[D_800972FC], 1);
                 }
             }
         }
-        func_80035440(&D_8010DAB8, gOt3[D_800972FC], 0);
+        GsSortPoly(&D_8010DAB8, gOt3[D_800972FC], 0);
     }
 #ifdef VERSION_JP
     /* JP: the last argument depends on the text, and no next-line icon

@@ -82,7 +82,7 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Model_Draw(s32 i, s32 hold);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80035610(Sprite *, S20 *, s32);
+void GsSortSprite(Sprite *, S20 *, s32);
 
 /* US 0x800A06CC (JOB/DM.X) */
 void Debug_ViewDragons(void) {
@@ -228,5 +228,5 @@ void Debug_ViewDragons(void) {
         *(s32 *)&gDmModeState = 0;
         break;
     }
-    func_80035610(&D_800922B4, &gOt3[D_800972FC], 1);
+    GsSortSprite(&D_800922B4, &gOt3[D_800972FC], 1);
 }

@@ -80,7 +80,7 @@ void Snd_PlayBgm(s32 arg0);
 void Tim_LoadAt(void *arg0, s32 x, s32 y, s32 w, s32 h);
 void Text_Init(void);
 void Text_LoadFont(void);
-void func_80046C6C(s32 arg0);
+void DrawSync(s32 arg0);
 void Mem_Clear(void *arg0, s32 arg1);
 void Portrait_Load(s32 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -89,10 +89,10 @@ void Portrait_Draw(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Dlg_Reset(void);
 void Dlg_DrawPages(void *arg0, s32 arg1, s32 arg2);
 void Dlg_DrawPageIcon(s32 arg0);
-void func_80035440(D_80092170_t *arg0, D_8005AC58_t *arg1, s32 arg2);
+void GsSortPoly(D_80092170_t *arg0, D_8005AC58_t *arg1, s32 arg2);
 void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_StopBgm(s32 arg0);
-void func_80035610(D_80092170_t *arg0, D_8005AC58_t *arg1, s32 arg2);
+void GsSortSprite(D_80092170_t *arg0, D_8005AC58_t *arg1, s32 arg2);
 
 /* US 0x8009D748 (JOB/O1.X) */
 void Story_RunAfterBattle(void) {
@@ -138,7 +138,7 @@ void Story_RunAfterBattle(void) {
             src += (s32)base;
             Lzss_Decode((void *)src, (void *)0x80120000, 0);
             Tim_LoadAt((void *)0x80120000, D_8009E6AC[i].x, D_8009E6AC[i].y, D_8009E6AC[i].w, D_8009E6AC[i].h);
-            func_80046C6C(0);
+            DrawSync(0);
         }
         Mem_Clear(gSave[0].unk320, O1_TEXT_ARG);
         Mem_Clear(gSave[1].unk320, O1_TEXT_ARG);
@@ -203,7 +203,7 @@ void Story_RunAfterBattle(void) {
         Dlg_DrawPageIcon(4);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8009E738[2], 0x38);
-        func_80035440(D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
         if (gDlgTextDone == -1) {
             gStorySceneStep++;
         }
@@ -226,6 +226,6 @@ void Story_RunAfterBattle(void) {
         break;
     }
     for (src = 0; src < 2; src++) {
-        func_80035610(&D_80092290[src], &gOt3[D_800972FC], 1);
+        GsSortSprite(&D_80092290[src], &gOt3[D_800972FC], 1);
     }
 }

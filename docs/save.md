@@ -4,8 +4,9 @@ Status: **measured** 2026-12-20 on the US disc, from the disassembly of
 `Save_Run` (`JOB/SM.X`, scene 8, US `0x800A82FC`-`0x800AACAF`,
 `asm/us/job/sm/sm_text_ABE4.s`) and the matched C of the TM trade load
 (`src/job/tm/8009E1E8.c`). Lines marked **inferred** or **guess** are not
-measured. All addresses are US. The state-by-state flow is traced only in
-part (see "Not done").
+measured. All addresses are US. The state-by-state flow is traced only in part
+(see "Not done"). The names of the library functions are measured (2026-12-22,
+PsyQ object signatures, [`sdk.md`](sdk.md)).
 
 ## Summary
 
@@ -28,8 +29,8 @@ part (see "Not done").
 |---|---|---|---|
 | `0x000` | 4 | the bytes `0x53`, `0x43`, `0x13`, `0x01` | constants |
 | `0x004` | 27 | a Shift-JIS title prefix (the bytes are `0x82xx` pairs) | `0x8009D9F8` |
-| after the prefix | | a title string, added with `func_80049DB0` (**inferred**: `strcat`) | `D_8008A858` |
-| `0x044` | `0x1C` | zero (`func_80049C60`, **inferred**: `bzero`) | |
+| after the prefix | | a title string, added with `strcat` (`0x80049DB0`) | `D_8008A858` |
+| `0x044` | `0x1C` | zero (`bzero`, `0x80049C60`) | |
 | `0x060` | `0x20` | 32 bytes | `0x800DD97C` |
 | `0x080` | `0x80` | 128 bytes | `0x800DD9A8` (`0x800DD97C + 0x2C`) |
 | `0x100` | `0x80` | 128 bytes | `0x800DDA68` |
@@ -77,9 +78,9 @@ JP: the matched C of `Save_Run` (JP `0x800A68EC`, round 15).
 
 ## The card request
 
-`Save_Run` does not call the SDK card functions. It fills the request
-struct `gCardRequest` and calls the exe card code `func_80018218` each frame,
-as TM does:
+`Save_Run` does not call the SDK card functions (`MemCard...`). It fills the
+request struct `gCardRequest` and calls the exe card code `func_80018218` each
+frame, as TM does:
 
 | Field | Offset | Value for a save |
 |---|---|---|
@@ -98,21 +99,22 @@ Then it sets the command in `gCardPort[port].unk1C` (the port record is
 | `D_8010D1F0` is 0 | the name at `0x80086360 + 0x4C` | 1 | 8 | `"NEW CONT\n"` |
 | other | a new name (below) | 1 | 8 | `"NEW NEW\n"` |
 
-The last-but-one column, `unk24`, is the start value of the result word of
-the create and delete steps (8 is busy, 0 is done).
-`Card_Update` (`0x80018218`) runs the commands (read in the matched C,
-2026-12-21). It tests the card first. Then its state is the command times 16.
-What each library call does is **inferred**:
+The last-but-one column, `unk24`, is the start value of the result word of the
+create and delete steps (8 is busy, 0 is done). `Card_Update` (`0x80018218`)
+runs the commands (read in the matched C, 2026-12-21). It tests the card
+first. Then its state is the command times 16. The test is `MemCardExist`
+(`0x8004B86C`) for each command. The names of the calls are measured. What
+each call does is **inferred** from its name:
 
-| Command | What it does |
-|---|---|
-| 1 | Make a new file, then write it (it goes on into command 2) |
-| 2 | Write an existing file |
-| 3 | Read |
-| 4 | Format the card |
-| 5 | Accept the card |
-| 7 | Delete a file |
-| 8 | Test the card |
+| Command | What it does | Library call after the test |
+|---|---|---|
+| 1 | Make a new file, then write it (it goes on into command 2) | `MemCardCreateFile` |
+| 2 | Write an existing file | `MemCardWriteFile`, then `MemCardAccept` if there was no error |
+| 3 | Read | `MemCardReadFile` |
+| 4 | Format the card | `MemCardFormat`, then `MemCardAccept` if the result is 0 |
+| 5 | Accept the card | `MemCardAccept` |
+| 7 | Delete a file | `MemCardDeleteFile`, then `MemCardAccept` if the result is 0 |
+| 8 | Test the card | `MemCardAccept` |
 
 The save messages (`0x800E4F44`-`0x800E5B64`) have
 lines for both: overwrite the data, or save new data, and a line for a
@@ -129,9 +131,8 @@ loaded (TM reads it as `D_800863AC`, 0x68 bytes for each port).
    `0x44`, then of the byte at offset `0x48`. So the name has the two bytes
    in hexadecimal.
 3. For `k` from 0 to 14, add the character `k` (`"0"` to `"E"`). Compare the
-   17 characters with the name of each file in the card directory
-   (`gCardDir`, `func_80049FE0` with 17, **inferred**: `strncmp`). Use the
-   first name that no file has.
+   17 characters with the name of each file in the card directory (`gCardDir`,
+   `strncmp` `0x80049FE0` with 17). Use the first name that no file has.
 
 Session offsets `0x44` and `0x48` come from the player's name
 (`gPlayerNameSums` `0x800C2690`). `NameEntry_Run` (DM `0x800A5D00`) adds the
@@ -217,14 +218,13 @@ This table collects what other docs and this trace have measured about the
 | Jump table | `jtbl_8009DA58`, 101 entries, `sm_rodata_2D0.rodata.s` |
 | Strings | `0x8009D9E8` `"BASLUS-00734"`, `0x8009D9F8` the title prefix (7 words), `0x8009DA1C`, `0x8009DA28`, `0x8009DA2C`, `0x8009DA30`, `0x8009DA3C`, `0x8009DA48` (debug formats) |
 
-Callees: `func_80018218` (10), `func_8004A140` (11, the debug print),
-`func_80049ED0` (8, **inferred** `strcpy`), `func_80049FE0` (5,
-**inferred** `strncmp`), `func_80049DB0` (5, **inferred** `strcat`),
-`func_80049F60` (**inferred** `strncat`), `func_80049C60` (**inferred**
-`bzero`), `func_8001A624`, `func_8001A654`, `func_8001AE4C`,
-`Menu_ResetChoiceBox`, `func_8001AF50`, `Menu_DrawChoiceBox`, `func_80035610`,
-`func_80035360`, `Text_DrawGlyph`, `Text_SetGlyphStyle`, `Snd_PlaySe`,
-`func_800BF980`, `func_800AACB0`, `func_80019540`.
+Callees: `func_80018218` (10), `printf` (`0x8004A140`, 11, the debug print),
+`strcpy` (`0x80049ED0`, 8), `strncmp` (5), `strcat` (5), `strncat`
+(`0x80049F60`), `bzero`, `func_8001A624`, `func_8001A654`, `func_8001AE4C`,
+`Menu_ResetChoiceBox`, `func_8001AF50`, `Menu_DrawChoiceBox`, `GsSortSprite`
+(`0x80035610`), `GsSortBoxFill` (`0x80035360`), `Text_DrawGlyph`,
+`Text_SetGlyphStyle`, `Snd_PlaySe`, `func_800BF980`, `func_800AACB0`,
+`func_80019540`.
 
 Globals, with proposed C types: `D_8010D180` and `D_8010D184` (`s32`),
 `D_8010D170` (`s32`, port), `D_8010D100` (`s32[4]`), `D_8010D0F8` (`u8`,

@@ -42,7 +42,7 @@ void Card_ResetProbe(void);
 s32 Card_Probe(s32);
 void Snd_ApplyBgmVolume(void);
 void Snd_ResumeBgm(s32);
-void func_80035610(Sprite *, S20 *, s32);
+void GsSortSprite(Sprite *, S20 *, s32);
 
 /* JP (JP disc) draws the title in two parts, places some parts at other
    points, waits 960 frames, not 900, and has a gSave element of 0xD80
@@ -157,11 +157,11 @@ void Title_Run(void) {
     gSprites[6].unk14 = c;
     gSprites[6].unk15 = c;
     gSprites[6].unk16 = c;
-    func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     Sprite_Set(6, 0, 0x340, 0xC0, 0, 0x50, TITLE_Y1, 0xA0, 0x18, 0, 0xC0, 0x3B0, 0x1EF);
-    func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
 #ifdef VERSION_JP
-    func_80035610(&gSprites[7], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[7], &gOt3[D_800972FC], 1);
 #endif
     t = (gFrameCount * 4) & 0xFF;
     if (t & 0x80) {
@@ -172,6 +172,6 @@ void Title_Run(void) {
     gSprites[8].unk14 = c;
     gSprites[8].unk15 = c;
     gSprites[8].unk16 = c;
-    func_80035610(&gSprites[8], &gOt3[D_800972FC], 1);
-    func_80035610(&gSprites[9], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[8], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
 }

@@ -73,13 +73,13 @@ extern s16 D_800AD060_jp[][20];
 s32 Card_Sync(void);
 void Card_Update(D_8008D800_t arg0);
 s32 Card_CountBlocks(s32 count, Entry28 *p);
-void func_8004A140(char *, ...);
-s32 func_80049FE0(void *, char *, s32);
+void printf(char *, ...);
+s32 strncmp(void *, char *, s32);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32);
 void Title_DrawItemFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_80035610(Sprite *, S20 *, s32);
+void GsSortSprite(Sprite *, S20 *, s32);
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
@@ -133,12 +133,12 @@ void NewGame_CheckCard(void) {
                 gDmSteps[1]++;
             } else if (gCardPort[0].unk4 != 4) {
                 k = Card_CountBlocks(gCardPort[0].unk18, gCardDir);
-                func_8004A140(D_8009D958, k);
+                printf(D_8009D958, k);
                 if (k >= 15) {
                     j = 0;
                     D_800C2710 = 1;
                     for (i = 0; i < gCardPort[0].unk18; i++) {
-                        if (func_80049FE0(&gCardDir[i], D_8009D964, 12) == 0) {
+                        if (strncmp(&gCardDir[i], D_8009D964, 12) == 0) {
                             j++;
                         }
                     }
@@ -150,10 +150,10 @@ void NewGame_CheckCard(void) {
 #else
                     if (j > 0) {
                         D_800C26F0 = 2;
-                        func_8004A140(D_8009D974);
+                        printf(D_8009D974);
                     } else {
                         D_800C26F0 = 1;
-                        func_8004A140(D_8009D97C);
+                        printf(D_8009D97C);
                     }
 #endif
                     gDmSteps[1]++;
@@ -211,8 +211,8 @@ void NewGame_CheckCard(void) {
     p = gTitleItemRects;
     Title_DrawItemFrame(1, 0x20, 0x28, p[0xE]);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x28, p[0xA], p[0xB], p[0xC], p[0xD], 0x3A0, 0x1E0);
-    func_80035610(&D_80092248[0], &gOt2[D_800972FC], 0);
-    func_80035610(&D_80092248[3], &gOt3[D_800972FC], 1);
+    GsSortSprite(&D_80092248[0], &gOt2[D_800972FC], 0);
+    GsSortSprite(&D_80092248[3], &gOt3[D_800972FC], 1);
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 #ifdef VERSION_JP
     /* JP draws 19 wider glyphs in each row from one of two texts, and 8

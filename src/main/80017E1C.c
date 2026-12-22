@@ -29,12 +29,12 @@ typedef struct {
     u32 id;
 } GsDOBJ2;
 
-void func_80034DD0(SVECTOR *r, MATRIX *m);
-void func_80034460(MATRIX *m, VECTOR *v);
-void func_800385E0(GsCOORDINATE2 *c, MATRIX *m);
-void func_80036858(MATRIX *m);
-void func_800388A0(GsCOORDINATE2 *c, MATRIX *m);
-void func_8003682C(MATRIX *m);
+void RotMatrixZYX(SVECTOR *r, MATRIX *m);
+void ScaleMatrix(MATRIX *m, VECTOR *v);
+void GsGetLw(GsCOORDINATE2 *c, MATRIX *m);
+void GsSetLightMatrix(MATRIX *m);
+void GsGetLs(GsCOORDINATE2 *c, MATRIX *m);
+void GsSetLsMatrix(MATRIX *m);
 extern VECTOR D_8008C880;
 
 /* US 0x80017E1C */
@@ -46,18 +46,18 @@ void Model_SetObjPos(GsDOBJ2 *obj, s32 x, s32 y, s32 z) {
     r.vx = 0;
     r.vy = 0;
     r.vz = 0;
-    func_80034DD0(&r, &m);
+    RotMatrixZYX(&r, &m);
     D_8008C880.vx = 0x1000;
     D_8008C880.vy = 0x1000;
     D_8008C880.vz = 0x1000;
-    func_80034460(&m, &D_8008C880);
+    ScaleMatrix(&m, &D_8008C880);
     obj->coord2->coord = m;
     obj->coord2->flg = 0;
     obj->coord2->coord.t[0] = x;
     obj->coord2->coord.t[1] = y;
     obj->coord2->coord.t[2] = z;
-    func_800385E0(obj->coord2, &lm);
-    func_80036858(&lm);
-    func_800388A0(obj->coord2, &lm);
-    func_8003682C(&lm);
+    GsGetLw(obj->coord2, &lm);
+    GsSetLightMatrix(&lm);
+    GsGetLs(obj->coord2, &lm);
+    GsSetLsMatrix(&lm);
 }

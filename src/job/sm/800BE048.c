@@ -106,7 +106,7 @@ extern char D_8009E09C[];
 extern char D_8009E0B0[];
 extern char D_8009E0BC[];
 s32 Rng_Range(s32 arg0);
-void func_8004A140(char *, ...);
+void printf(char *, ...);
 
 /* US 0x800BE048. The copy of arg1 in save, k used again for record 0x2C in
    case 2, and w (not v) in the last block give the retail registers. */
@@ -186,12 +186,12 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                             gSave[save].unk320[slot].unk29 += 0;
                             gSave[save].unk320[slot].unk69[st] = 8;
                         } else {
-                            func_8004A140(D_8009E070, k, gSave[save].unk320[slot].unk24);
+                            printf(D_8009E070, k, gSave[save].unk320[slot].unk24);
                             if (gSave[save].unk320[slot].unk2C * 100 / (gSave[save].unk320[slot].unk24 * 6) < 41) {
-                                func_8004A140(D_8009E078);
+                                printf(D_8009E078);
                                 gSave[save].unk320[slot].unk29 += 0;
                             } else {
-                                func_8004A140(D_8009E080);
+                                printf(D_8009E080);
                                 gSave[save].unk320[slot].unk29 += 3;
                             }
                             q = gSave[save].unk320[slot].unk2E * 100 / gSave[save].unk320[slot].unk2C;
@@ -241,7 +241,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                                 }
                             }
                         }
-                        func_8004A140(D_8009E088, pr[0], pr[1], pr[2], r);
+                        printf(D_8009E088, pr[0], pr[1], pr[2], r);
                         switch (r) {
                         case 0:
                             gSave[save].unk320[slot].unk29 += 2;
@@ -263,7 +263,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         if (slot != 0x11) {
                             gBiobankLastCell = 0;
                             D_8009386C = 1;
-                            func_8004A140(D_8009E09C);
+                            printf(D_8009E09C);
                         }
                         break;
                     }
@@ -297,7 +297,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         if (slot != 0x11) {
                             gBiobankLastCell = 0;
                             D_8009386C = 1;
-                            func_8004A140(D_8009E0B0);
+                            printf(D_8009E0B0);
                         }
                     }
                 }
@@ -308,7 +308,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         if (slot != 0x11) {
                             gBiobankLastCell = 0;
                             D_8009386C = 1;
-                            func_8004A140(D_8009E0B0);
+                            printf(D_8009E0B0);
                         }
                     }
                 }
@@ -423,7 +423,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                 w = 999;
             }
             gSave[save].unk320[slot].unk64 = w;
-            func_8004A140(D_8009E0BC);
+            printf(D_8009E0BC);
         }
         w = c * 25 / ((d + e + f) * 10);
         if (w < 0) {

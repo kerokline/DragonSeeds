@@ -53,7 +53,7 @@ extern Unk84350 gSave[];
 extern Tbl gWeaponStats[];
 extern Tbl gReflectorStats[];
 extern char D_8009E0BC[];
-void func_8004A140(char *);
+void printf(char *);
 
 #ifdef VERSION_JP
 #define OWNER who
@@ -114,7 +114,7 @@ void Dragon_CalcDamageEvasion(s32 arg0, s32 arg1) {
             v = 999;
         }
         gSave[OWNER].unk320[slot].unk64 = v;
-        func_8004A140(D_8009E0BC);
+        printf(D_8009E0BC);
     }
     v = c * 25 / ((d + e + f) * 10);
     if (v < 0) {

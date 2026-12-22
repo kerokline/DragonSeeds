@@ -82,14 +82,19 @@ The useful objects are those whose code changed between versions:
 | US `SLUS_007.34` | 446 | 16 match **only 4.3** (for example `LIBCD:CDREAD`, `LIBSND:VS_VH`, `LIBAPI:C114`) |
 | JP `SLPS_015.14` | 445 | 8 match **only 4.2** (for example `LIBDS:DSSYS_1`, `LIBMCRD:LIBMCRD`, `LIBAPI:C114`) |
 
+These counts are of signatures that were found. The split of 2026-12-22 has
+416 library objects on US and 415 on JP, with one object for each place
+([`sdk.md`](sdk.md)).
+
 So the two releases were linked against different SDK releases. This
 explains part of the 25% of exe functions that differ between the discs
 ([`discs.md`](discs.md)): some of them are library code.
 
-On the US disc the library is one block, `0x8001E2E0`-`0x80051090`. The
-game's own code in the exe is `0x80010000`-`0x8001E2E0` (about 57 KB)
-and seven functions after the library, `0x80051090`-`0x8005186C`.
-Most of the game is in the overlays ([`overlays.md`](overlays.md)).
+On the US disc the library is one block, `0x8001E2E0`-`0x80051090` (JP
+`0x8001C4B8`-`0x8004F598`). [`sdk.md`](sdk.md) has its objects and names. The
+US game's own code in the exe is `0x80010000`-`0x8001E2E0` (about 57 KB) and
+seven functions after the library, `0x80051090`-`0x8005186C`. Most of the game
+is in the overlays ([`overlays.md`](overlays.md)).
 
 An SDK version does not fix the compiler: a developer could use a newer
 library with an older compiler. Steps 2 and 3 decide the compiler.
@@ -114,10 +119,12 @@ with each version: 2.6.3 and 2.7.2 emit 4 macro accesses, and 2.8.0,
 | Dragon Seeds US overlays, all seven | **0** of 11,328 | **0** of 217 |
 | Dragon Seeds JP overlays, all seven | **0** of 10,780 | not counted |
 
-Not one global access in the overlays goes through `$at`. That rules out
-GCC 2.6.3 and 2.7.2 with any assembler. The 29 in the exe are probably
-library or start-up code that the signatures did not cover. That was not
-checked.
+Not one global access in the overlays goes through `$at`. That rules out GCC
+2.6.3 and 2.7.2 with any assembler. The 29 in the exe are all in the LZSS
+code, `0x80016AE0`-`0x80017104` (measured 2026-12-22 with the same tool on
+each part of the range). They are not library code: the library and the
+start-up code are in `0x8001E2E0`-`0x80051090`, outside this range
+([`sdk.md`](sdk.md)). Section 6 has the compiler of that file.
 
 ## 3. Rebuilding sample functions
 
@@ -321,12 +328,12 @@ it to `as` before the source (`AS_PRELUDE`). No pinned tool is changed. A
 maspsx option that does the same is a possible later change. The rule
 above is its specification.
 
-Solved in round 14 (2026-12-21): `JOB/DM.X` `0x800A9128` (US, JP
-`0x800A7288`) is in the same block and uses the same settings. It is the
-fourth file of `REORDER_FILES` on both discs. It needs no other flag. The
-12 differences of round 4 had one cause in the C: the draft declared the
-callee `func_8004A140` as `void`, and it returns `s32`. With the correct
-type, `cc1` sets `v0 = 0` before the volatile read, as retail does
+Solved in round 14 (2026-12-21): `JOB/DM.X` `0x800A9128` (US, JP `0x800A7288`)
+is in the same block and uses the same settings. It is the fourth file of
+`REORDER_FILES` on both discs. It needs no other flag. The 12 differences of
+round 4 had one cause in the C: the draft declared the callee `printf` (US
+`0x8004A140`) as `void`, and it returns `s32`. With the correct type, `cc1`
+sets `v0 = 0` before the volatile read, as retail does
 (`drafts/notes/r14-d2.md`). The `-fno-delayed-branch` idea of round 5 is
 closed: it is not a setting of this file.
 

@@ -226,15 +226,15 @@ The battle parameters at `0x80084340` are halfwords 1, 1, 0, and byte
 | Jump tables | `0x8009DBF8` (28), `0x8009DC68` (6, step 3), `0x8009DC80` (12, the path groups of step 20) |
 | Strings | `0x8009DBEC` (`DT\S102.DAT`) |
 
-Callees, by count: `func_8001AE4C` 26, `Snd_PlaySe` 17, `func_80035610`
-14, `Text_DrawGlyph` 13, `func_800BF980` 11, `Dlg_DrawText` 11,
-`func_800BFC08` 7, `func_800BF5CC` 7, `func_800BFAE4` 6, `func_800193DC`
-6, `Fade_Start` 5, `Text_SetGlyphStyle` 5, `Gear_Level` 4,
-`Dragon_ApplyGrowth` 4, `func_800BFCCC` 3, `func_80035440` 3,
-`func_8001A840` 3, `Rng_Range` 3, `Wager_PickGear` 2, `func_800BFB7C` 2,
-`func_800BCA04` 2, and one call each of `func_8001AF50`, `func_8001AD7C`,
-`func_8001ACC4`, `Menu_ResetChoiceBox`, `func_8001A7B8`, `Menu_DrawChoiceBox`,
-`func_800197AC`, `func_80019130`, `func_800187F4`, `func_800168F4`.
+Callees, by count: `func_8001AE4C` 26, `Snd_PlaySe` 17, `GsSortSprite`
+(`0x80035610`) 14, `Text_DrawGlyph` 13, `func_800BF980` 11, `Dlg_DrawText` 11,
+`func_800BFC08` 7, `func_800BF5CC` 7, `func_800BFAE4` 6, `func_800193DC` 6,
+`Fade_Start` 5, `Text_SetGlyphStyle` 5, `Gear_Level` 4, `Dragon_ApplyGrowth`
+4, `func_800BFCCC` 3, `GsSortPoly` (`0x80035440`) 3, `func_8001A840` 3,
+`Rng_Range` 3, `Wager_PickGear` 2, `func_800BFB7C` 2, `func_800BCA04` 2, and
+one call each of `func_8001AF50`, `func_8001AD7C`, `func_8001ACC4`,
+`Menu_ResetChoiceBox`, `func_8001A7B8`, `Menu_DrawChoiceBox`, `func_800197AC`,
+`func_80019130`, `func_800187F4`, `func_800168F4`.
 
 Globals and proposed C types:
 

@@ -3,8 +3,8 @@
 /* Functions in the US exe that are not named yet. */
 void Snd_PlaySe(s32 arg0);
 void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 
 s32 Menu_DrawChoices(s32 sel, s32 row, s32 count);
 void Dlg_DrawNextIcon(void);
@@ -179,8 +179,8 @@ void JunkShop_OldGear(void) {
         D_8010DAE0.unkA = 0x68;
         D_8010DAE0.unk8 = 0x68;
         D_8010D328.unk4 = D_8010DAE0.unk4 = (14 - D_8010D322) * (D_8010D322 - 14) - 0x70;
-        func_80035E30(&D_8010D328, gOt2[D_800972FC], 1);
-        func_80035360(&D_8010DAE0, gOt2[D_800972FC], 1);
+        GsSortFastSprite(&D_8010D328, gOt2[D_800972FC], 1);
+        GsSortBoxFill(&D_8010DAE0, gOt2[D_800972FC], 1);
         if (D_8010D36A != 0) {
             if (gDlgTextDone != 0) {
                 ok = Menu_DrawChoices(gChoiceCursor, 0, 2);

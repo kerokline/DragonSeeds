@@ -24,7 +24,7 @@ typedef struct {
     s16 pad;
 } SVECTOR;
 
-MATRIX *func_80035BA0(SVECTOR *r, MATRIX *m);
+MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);
 
 /* US 0x80051714 */
 void Shot_SetRotation(SVECTOR *rot, GsCOORDINATE2 *c) {
@@ -33,7 +33,7 @@ void Shot_SetRotation(SVECTOR *rot, GsCOORDINATE2 *c) {
     m.t[0] = c->coord.t[0];
     m.t[1] = c->coord.t[1];
     m.t[2] = c->coord.t[2];
-    func_80035BA0(rot, &m);
+    RotMatrix(rot, &m);
     c->coord = m;
     c->flg = 0;
 }

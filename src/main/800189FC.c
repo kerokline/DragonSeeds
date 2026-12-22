@@ -2,10 +2,10 @@
 
 void File_Load(u8 *name, u8 *dst);
 void Snd_Unload(s32 mask);
-s16 func_8002B180(u8 *data, s16 arg1);
-s16 func_8002B940(u8 *data);
-void func_8002BAF0(s32 arg0);
-s32 func_8004A140(u8 *fmt, ...);
+s16 SsVabOpenHead(u8 *data, s16 arg1);
+s16 SsVabTransBody(u8 *data);
+void SsVabTransCompleted(s32 arg0);
+s32 printf(u8 *fmt, ...);
 extern u8 D_80010B60[];
 extern u8 D_80010B6C[];
 extern u8 *D_80051B9C[][2];
@@ -30,18 +30,18 @@ void Snd_LoadSeBank(s32 id, s32 ch) {
     }
     File_Load(D_80051B9C[id][0], D_80051E74[ch]);
     File_Load(D_80051B9C[id][1], D_80051E84[ch]);
-    r = D_800922D8[ch] = func_8002B180(D_80051E74[ch], D_80051E94[ch]);
+    r = D_800922D8[ch] = SsVabOpenHead(D_80051E74[ch], D_80051E94[ch]);
     if (r < 0) {
         D_80092154 = 1;
-        func_8004A140(D_80010B60, r);
+        printf(D_80010B60, r);
         return;
     }
-    if (func_8002B940(D_80051E84[ch]) != D_800922D8[ch]) {
+    if (SsVabTransBody(D_80051E84[ch]) != D_800922D8[ch]) {
         D_80092154 = 2;
-        func_8004A140(D_80010B6C);
+        printf(D_80010B6C);
         return;
     }
-    func_8002BAF0(1);
+    SsVabTransCompleted(1);
     D_80092168[ch] = 1;
     D_8009216C[ch] = 0;
     D_80092118[ch][0] = 0;

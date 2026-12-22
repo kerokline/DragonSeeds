@@ -69,9 +69,9 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Model_Draw(s32 i, s32 hold);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlayXa(s32);
-void func_80046524(char *, ...);
+void FntPrint(char *, ...);
 void Snd_UpdateXa(void);
-void func_80035610(Sprite *, S20 *, s32);
+void GsSortSprite(Sprite *, S20 *, s32);
 
 /* US 0x8009FE88 (JOB/DM.X) */
 void Debug_ViewModels(void) {
@@ -228,11 +228,11 @@ void Debug_ViewModels(void) {
     if (gPadPressed & 2) {
         Snd_PlayXa(D_800AFE30[D_800C2588]);
     }
-    func_80046524(D_8009D900, D_800C2588);
+    FntPrint(D_8009D900, D_800C2588);
     Snd_UpdateXa();
-    func_80046524(D_8009D908, D_800922E0);
-    func_80046524(D_8009D910, D_80092060);
-    func_80046524(D_8009D918, D_80091DF0);
-    func_80046524(D_8009D920, gXaDone);
-    func_80035610(&D_800922B4, &gOt3[D_800972FC], 1);
+    FntPrint(D_8009D908, D_800922E0);
+    FntPrint(D_8009D910, D_80092060);
+    FntPrint(D_8009D918, D_80091DF0);
+    FntPrint(D_8009D920, gXaDone);
+    GsSortSprite(&D_800922B4, &gOt3[D_800972FC], 1);
 }

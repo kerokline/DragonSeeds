@@ -34,8 +34,8 @@ typedef struct {
     s32 unk20;
 } Struct_800EEDF8;
 
-s32 func_800341A0(s32 a);
-s32 func_800340D0(s32 a);
+s32 rcos(s32 a);
+s32 rsin(s32 a);
 
 extern s32 gEvadeState;
 extern Struct_800EDBB8 gFighterAnim[];
@@ -80,8 +80,8 @@ void Battle_EvadeCircle(void) {
         o = s ^ 1;
         gModelCoords[o].t[2] -= r;
         gModelCoords[s].t[2] = 0;
-        v = (r * func_800341A0(a)) >> 12;
-        w = (r * func_800340D0(a)) >> 12;
+        v = (r * rcos(a)) >> 12;
+        w = (r * rsin(a)) >> 12;
         gModelCoords[2].t[2] += v;
         gModelCoords[2].t[0] += w;
         gFighterStatus[o].unk18++;

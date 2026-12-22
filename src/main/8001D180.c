@@ -36,7 +36,7 @@ typedef struct {
 } MenuState;
 
 void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
-void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
+void GsSortFastSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
 void Snd_PlaySe(s32 se);
 extern MenuState gOptMenu;
 extern s32 D_800938B0;
@@ -69,10 +69,10 @@ void OptMenu_KeyPickPlayer(void) {
         if (i >= 5) {
             gSprites[i].cy += 2;
         }
-        func_80035E30(&gSprites[i], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[i], &gOt0[D_800972FC], 2);
     }
     gSprites[gOptMenu.cursor + 2].cy += 1;
-    func_80035E30(&gSprites[gOptMenu.cursor + 2], &gOt0[D_800972FC], 1);
+    GsSortFastSprite(&gSprites[gOptMenu.cursor + 2], &gOt0[D_800972FC], 1);
     if (D_800938A8 & 0x400040) {
         Snd_PlaySe(1);
         switch (gOptMenu.cursor) {

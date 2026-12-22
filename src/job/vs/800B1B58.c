@@ -74,10 +74,10 @@ typedef struct {
     s16 unk2C[2];
 } Struct_800ED6A0;
 
-void func_80034DD0(SVECTOR *arg0, MATRIX *arg1);
-void func_800385E0(GsCOORDINATE2 *arg0, MATRIX *arg1);
-void func_800388A0(GsCOORDINATE2 *arg0, MATRIX *arg1);
-void func_8003682C(MATRIX *arg0);
+void RotMatrixZYX(SVECTOR *arg0, MATRIX *arg1);
+void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
+void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
+void GsSetLsMatrix(MATRIX *arg0);
 
 extern s16 D_800972FC;
 extern Struct_8005AC80 gOt1[];
@@ -190,15 +190,15 @@ void Fx_DrawChargeFire10(s32 arg0) {
             D_800ED028.vx = 0;
             D_800ED028.vy = (i * 512 + age * 64 + gFxChargeTimer[arg0] * 32) & 0xFFF;
             D_800ED028.vz = 0;
-            func_80034DD0(&D_800ED028, &m);
+            RotMatrixZYX(&D_800ED028, &m);
             obj->coord2->coord = m;
             obj->coord2->flg = 0;
             obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
             obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
             obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
-            func_800385E0(obj->coord2, &lw);
-            func_800388A0(obj->coord2, &lw);
-            func_8003682C(&lw);
+            GsGetLw(obj->coord2, &lw);
+            GsGetLs(obj->coord2, &lw);
+            GsSetLsMatrix(&lw);
             gte_ldv0(&sv);
             gte_rtps();
             gte_stsxy(&D_800C9340[idx][base + i].x0);
@@ -231,9 +231,9 @@ void Fx_DrawChargeFire10(s32 arg0) {
     obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
     obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
     obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
-    func_800385E0(obj->coord2, &lw);
-    func_800388A0(obj->coord2, &lw);
-    func_8003682C(&lw);
+    GsGetLw(obj->coord2, &lw);
+    GsGetLs(obj->coord2, &lw);
+    GsSetLsMatrix(&lw);
     for (i = 0; i < 30; i++) {
         e = &D_800C6D38[i];
         age = gFxChargeTimer[arg0] - e->unk0;

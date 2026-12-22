@@ -26,7 +26,7 @@ extern S5AC58 gOt0[];
 extern s16 D_800972FC;
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Num_SplitDigits(s32 *, s32 *);
-void func_80035610(S2170 *, S5AC58 *, s32);
+void GsSortSprite(S2170 *, S5AC58 *, s32);
 
 /* US 0x800A2EF0 (JOB/DM.X) */
 void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -70,6 +70,6 @@ void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         gSprites.unk6 = arg2 - 0x78;
         gSprites.unkE = D_800B0AF4[digits[n]].unk0;
         gSprites.unkF = D_800B0AF4[digits[n]].unk2;
-        func_80035610(&gSprites, &gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites, &gOt0[D_800972FC], 3);
     }
 }

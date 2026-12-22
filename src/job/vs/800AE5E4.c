@@ -30,8 +30,8 @@ typedef struct {
 } Struct_800C4A0C;
 
 void Fx_MakeRingLevel(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-s32 func_800341A0(s32 arg0);
-s32 func_800340D0(s32 arg0);
+s32 rcos(s32 arg0);
+s32 rsin(s32 arg0);
 
 extern u8 *gFxPrimAlloc;
 extern u8 D_800C9410[];
@@ -67,12 +67,12 @@ void Fx_InitChargeStorm10(s32 arg0) {
     j = 0;
     h = 600;
     for (; j < 8; j++) {
-        D_800C9360[j * 2].x = r0 * func_800341A0(j << 8) / 4096;
-        D_800C9360[j * 2].z = r0 * func_800340D0(j << 8) / 4096;
+        D_800C9360[j * 2].x = r0 * rcos(j << 8) / 4096;
+        D_800C9360[j * 2].z = r0 * rsin(j << 8) / 4096;
         y = (9 - j) * h / 9;
         D_800C9360[j * 2].y = y;
-        D_800C9360[j * 2 | 1].x = r1 * func_800341A0(j << 8) / 4096;
-        D_800C9360[j * 2 | 1].z = r1 * func_800340D0(j << 8) / 4096;
+        D_800C9360[j * 2 | 1].x = r1 * rcos(j << 8) / 4096;
+        D_800C9360[j * 2 | 1].z = r1 * rsin(j << 8) / 4096;
         D_800C9360[j * 2 | 1].y = j * h / 9 + h / 4 + y;
     }
     for (i = 0; i < 2; i++) {

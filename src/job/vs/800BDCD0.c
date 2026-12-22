@@ -88,7 +88,7 @@ void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlayXa(s32 arg0);
 void Snd_StopXa();
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
-void func_80035E30(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
+void GsSortFastSprite(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
 void Fighter_SetAnim(s32 arg0, s32 arg1);
 
 extern s32 D_8008D610[];
@@ -228,7 +228,7 @@ void Battle_EndTwoPlayerDraw(void) {
             Snd_StopXa();
             Snd_PlayXa(0x40001);
         }
-        func_80035E30(&gSprites[9], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[9], &gOt0[D_800972FC], 1);
         if ((D_8008D610[20] >= 5 && BDCD0_SKIP_PAD) || D_8008D610[20] >= 301) {
             Fade_Start(0x10001, 0x20, 0x60000000, 0);
             gBattleFlags |= 0x80000;

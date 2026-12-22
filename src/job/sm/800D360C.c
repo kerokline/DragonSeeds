@@ -35,11 +35,11 @@ typedef struct {
 } Pos;
 
 /* Functions in the US exe that are not named yet. */
-void func_80035440(void *arg0, void *arg1, s32 arg2);
-u16 func_80049940(s32 arg0, s32 arg1);
-void func_800499C0(POLY_FT4 *arg0, s32 arg1);
-void func_800499F0(POLY_FT4 *arg0, s32 arg1);
-void func_80049A20(POLY_FT4 *arg0);
+void GsSortPoly(void *arg0, void *arg1, s32 arg2);
+u16 GetClut(s32 arg0, s32 arg1);
+void SetSemiTrans(POLY_FT4 *arg0, s32 arg1);
+void SetShadeTex(POLY_FT4 *arg0, s32 arg1);
+void SetPolyFT4(POLY_FT4 *arg0);
 
 /* JP draws the list 8 pixels lower. */
 #ifdef VERSION_JP
@@ -61,9 +61,9 @@ s32 Shop_DrawMenu(Pos *arg0, s32 count, s32 sel, s32 lim) {
     s16 y;
 
     for (i = 0; i < count; i++) {
-        func_80049A20(&p);
-        func_800499C0(&p, 0);
-        func_800499F0(&p, 1);
+        SetPolyFT4(&p);
+        SetSemiTrans(&p, 0);
+        SetShadeTex(&p, 1);
         p.r0 = 0x80;
         p.g0 = 0x80;
         p.b0 = 0x80;
@@ -76,7 +76,7 @@ s32 Shop_DrawMenu(Pos *arg0, s32 count, s32 sel, s32 lim) {
         p.u3 = arg0[i].x + 0x48;
         p.v3 = arg0[i].y + 0x10;
         p.tpage = 0x1C;
-        p.clut = func_80049940(0x380, 0x1E4);
+        p.clut = GetClut(0x380, 0x1E4);
         if (lim < i + 8) {
             if (i < lim) {
                 p.x0 = -0x8C;
@@ -108,7 +108,7 @@ s32 Shop_DrawMenu(Pos *arg0, s32 count, s32 sel, s32 lim) {
             p.x3 = -0x44;
             p.y3 = i * 24 - (0x4C - LIST_DY);
         }
-        func_80035440(&p, gOt3[D_800972FC], 0);
+        GsSortPoly(&p, gOt3[D_800972FC], 0);
         p.u0 = 0;
         p.v0 = 0x20;
         p.u1 = 0x50;
@@ -151,11 +151,11 @@ s32 Shop_DrawMenu(Pos *arg0, s32 count, s32 sel, s32 lim) {
             p.y3 = i * 24 - (0x48 - LIST_DY);
         }
         if (sel == i && p.y0 == p.y3 - 0x18) {
-            p.clut = func_80049940(0x380, 0x1E7);
+            p.clut = GetClut(0x380, 0x1E7);
         } else {
-            p.clut = func_80049940(0x380, 0x1E6);
+            p.clut = GetClut(0x380, 0x1E6);
         }
-        func_80035440(&p, gOt3[D_800972FC], 0);
+        GsSortPoly(&p, gOt3[D_800972FC], 0);
     }
     return p.y3 - p.y0 == 0x18;
 }

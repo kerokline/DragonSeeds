@@ -13,7 +13,7 @@ typedef struct {
     s32 rotate;
 } GsSPRITE;
 
-u16 func_80049900(s32 tp, s32 abr, s32 x, s32 y);
+u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 extern GsSPRITE D_8008A800;
 
 /* US 0x80014C84 */
@@ -21,7 +21,7 @@ void Pad_SetPauseSprite(s32 tp, s32 tx, s32 ty, s32 attribute, s32 x, s32 y,
                    s32 w, s32 h, s32 u, s32 v, s32 cx, s32 cy) {
     u16 t;
 
-    t = func_80049900(tp, 0, tx, ty);
+    t = GetTPage(tp, 0, tx, ty);
     D_8008A800.attribute = attribute;
     D_8008A800.tpage = t;
     D_8008A800.r = 0x80;

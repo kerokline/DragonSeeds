@@ -9,7 +9,7 @@ typedef struct {
 } GsOT;
 
 void Text_SetGlyphSprite(s16 id, s16 x, s16 y, GsSPRITE *sp);
-void func_80035610(GsSPRITE *sp, GsOT *ot, s32 pri);
+void GsSortSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
 extern GsSPRITE gTextSprite;
 extern GsOT gOt0[];
 extern GsOT gOt1[];
@@ -39,16 +39,16 @@ void Text_DrawGlyph(s16 id, s16 x, s16 y, u32 mode) {
     pri = mode & 0xF;
     switch (sel) {
     case 0:
-        func_80035610(&gTextSprite, &gOt0[D_800972FC], pri);
+        GsSortSprite(&gTextSprite, &gOt0[D_800972FC], pri);
         break;
     case 1:
-        func_80035610(&gTextSprite, &gOt1[D_800972FC], pri);
+        GsSortSprite(&gTextSprite, &gOt1[D_800972FC], pri);
         break;
     case 2:
-        func_80035610(&gTextSprite, &gOt2[D_800972FC], pri);
+        GsSortSprite(&gTextSprite, &gOt2[D_800972FC], pri);
         break;
     case 3:
-        func_80035610(&gTextSprite, &gOt3[D_800972FC], pri);
+        GsSortSprite(&gTextSprite, &gOt3[D_800972FC], pri);
         break;
     }
 }

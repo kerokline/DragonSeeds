@@ -14,8 +14,8 @@ A symbol of size 0 is a label, not a function, and it is not counted.
 A function in HANDWRITTEN is assembly source in the original game. It can
 not match as C, so it is counted apart (`functions_asm`, `bytes_asm`) and
 not in `functions`.
-splat splits some places of the PsyQ library wrongly. SPLIT_FIXES lists them,
-and the tool stops when a listed place is not as the list says.
+If splat splits a place of the PsyQ library wrongly, SPLIT_FIXES lists it, and
+the tool stops when a listed place is not as the list says. It lists none now.
 
 The output has counts, sizes and the source commit, and no game data. The
 wiki status page reads the YAML form (`_data/status.yml` on the wiki branch).
@@ -46,57 +46,12 @@ HANDWRITTEN = {
 }
 # Places in the PsyQ library where the function symbols of splat are wrong, by
 # version. Each row has the function symbols that splat writes there, and the
-# functions that are really there, as (address, size) pairs. The evidence: the
-# PsyQ object signatures (4.3 for US, 4.2 for JP) cover the full SDK range, and
-# each row was read in the asm. When a config change corrects the split, the
-# tool stops: remove the row then.
+# functions that are really there, as (address, size) pairs. The lists are
+# empty: the symbol files correct each place that was wrong (docs/sdk.md).
+# When a config change corrects a place, the tool stops: remove the row then.
 SPLIT_FIXES = {
-    "us": [  # US disc, SLUS_007.34
-        # RCpolyF3 to RCpolyGT4 (LIBGTE, DIVF3A.OBJ to DIVGT4A.OBJ). Each has
-        # two instructions, no return, and goes on into its second entry
-        # point, RCpolyF3A to RCpolyGT4A. splat starts a function there,
-        # because there are calls to it. The two are one function.
-        ([(0x80041DC0, 0x8), (0x80041DC8, 0x318)], [(0x80041DC0, 0x320)]),
-        ([(0x80042130, 0x8), (0x80042138, 0x374)], [(0x80042130, 0x37C)]),
-        ([(0x80042530, 0x8), (0x80042538, 0x3A4)], [(0x80042530, 0x3AC)]),
-        ([(0x80042940, 0x8), (0x80042948, 0x404)], [(0x80042940, 0x40C)]),
-        ([(0x80042DE0, 0x8), (0x80042DE8, 0x420)], [(0x80042DE0, 0x428)]),
-        ([(0x80043260, 0x8), (0x80043268, 0x488)], [(0x80043260, 0x490)]),
-        ([(0x80043780, 0x8), (0x80043788, 0x4D4)], [(0x80043780, 0x4DC)]),
-        ([(0x80043CD0, 0x8), (0x80043CD8, 0x564)], [(0x80043CD0, 0x56C)]),
-        # GPU_cw (LIBAPI, C73.OBJ), a BIOS stub. splat makes it data, because
-        # the padding after it has a word that is not an instruction.
-        ([], [(0x8004B4C0, 0xC)]),
-        # A BIOS stub, then the first routine of PATCH.OBJ (LIBCARD), which
-        # the library copies to the kernel. splat joins the two.
-        ([(0x8004DD10, 0x3C)], [(0x8004DD10, 0xC), (0x8004DD20, 0x2C)]),
-        # Instruction templates of PATCHGTE.OBJ and PATCH.OBJ. The library
-        # reads them as data and writes them into the kernel. They have no
-        # entry and no return, so they are not functions.
-        ([(0x80037CBC, 0x30)], []),
-        ([(0x8004DD90, 0x24)], []),
-    ],
-    "jp": [  # JP disc, SLPS_015.14. The same places as on the US disc first.
-        ([(0x800403B8, 0x8), (0x800403C0, 0x318)], [(0x800403B8, 0x320)]),
-        ([(0x80040728, 0x8), (0x80040730, 0x374)], [(0x80040728, 0x37C)]),
-        ([(0x80040B28, 0x8), (0x80040B30, 0x3A4)], [(0x80040B28, 0x3AC)]),
-        ([(0x80040F38, 0x8), (0x80040F40, 0x404)], [(0x80040F38, 0x40C)]),
-        ([(0x800413D8, 0x8), (0x800413E0, 0x420)], [(0x800413D8, 0x428)]),
-        ([(0x80041858, 0x8), (0x80041860, 0x488)], [(0x80041858, 0x490)]),
-        ([(0x80041D78, 0x8), (0x80041D80, 0x4D4)], [(0x80041D78, 0x4DC)]),
-        ([(0x800422C8, 0x8), (0x800422D0, 0x564)], [(0x800422C8, 0x56C)]),
-        ([], [(0x80049AB8, 0xC)]),
-        ([(0x8004C388, 0x3C)], [(0x8004C388, 0xC), (0x8004C398, 0x2C)]),
-        ([(0x800362B4, 0x30)], []),
-        ([(0x8004C408, 0x24)], []),
-        # Three "_jp" names in config/symbol_addrs.jp.txt cut two functions.
-        # The first is the delay slot of the `jr ra` of MulMatrix (LIBGTE).
-        ([(0x80035508, 0x108), (0x80035610, 0x4)], [(0x80035508, 0x10C)]),
-        # The next two are in the body of one LIBMCRD function. Branches go
-        # across both edges.
-        ([(0x8004B588, 0x28), (0x8004B5B0, 0x40), (0x8004B5F0, 0x4C)],
-         [(0x8004B588, 0xB4)]),
-    ],
+    "us": [],
+    "jp": [],
 }
 JOBS = ("CM", "DM", "O1", "SM", "TM", "VM", "VS")
 
@@ -116,7 +71,8 @@ def images(version):
             "skip": ("job",),
         },
     ] + [
-        # The overlays link no SDK code.
+        # The overlays have no SDK range. JOB/DM.X holds PsyQ LIBPRESS code
+        # (docs/sdk.md), and it is counted as game code.
         {
             "name": f"JOB/{job}.X",
             "elf": f"build/{version}/job_{job.lower()}.elf",

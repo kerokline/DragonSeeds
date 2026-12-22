@@ -1,8 +1,8 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 
 void Shop_DrawNumber(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
@@ -40,13 +40,13 @@ void Shop_DrawMoney(void) {
     gSprites[6].unk6 = -0x60;
     gSprites[6].unk8 = 8;
     gSprites[6].unkA = 0x10;
-    func_80035E30(&gSprites[6], gOt2[D_800972FC], 1);
+    GsSortFastSprite(&gSprites[6], gOt2[D_800972FC], 1);
     func_800D6FCC(&gSprites[6], 0, 0x1B, 0x40, 0x70, 0x380, 0x1E9);
     gSprites[6].unk8 = 0x40;
     gSprites[6].unkA = 0x10;
     gSprites[6].unk4 = 0x50;
     gSprites[6].unk6 = -0x60;
-    func_80035E30(&gSprites[6], gOt3[D_800972FC], 1);
+    GsSortFastSprite(&gSprites[6], gOt3[D_800972FC], 1);
     D_8010DAE0.unkD = 0x32;
     D_8010DAE0.unkC = 0;
     D_8010DAE0.unkE = 0x96;
@@ -54,5 +54,5 @@ void Shop_DrawMoney(void) {
     D_8010DAE0.unk6 = -0x5E;
     D_8010DAE0.unk8 = 0x3C;
     D_8010DAE0.unkA = 0xC;
-    func_80035360(&D_8010DAE0, gOt3[D_800972FC], 1);
+    GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 1);
 }

@@ -34,7 +34,7 @@ extern u8 gCardDir[][600];
 extern s32 gRosterProductIds[];
 extern D_800A8440_t gTeamIds[];
 
-s32 func_80049AD0(u8 *s);
+s32 atoi(u8 *s);
 
 /* US 0x8009F43C (JOB/CM.X) */
 void Team_MakeFromCard(s32 arg0, s32 arg1) {
@@ -71,7 +71,7 @@ void Team_MakeFromCard(s32 arg0, s32 arg1) {
                     }
                 }
                 buf[j] = 0;
-                v = func_80049AD0(buf);
+                v = atoi(buf);
                 vals[i] = v;
                 sums[0] += vals[i] / 2;
                 sums[1] += vals[i] / 3;
