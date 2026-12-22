@@ -1,16 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-extern s32 gPrologueTimer;
-extern s16 gPrologueStep;
-extern s32 D_800C2870;
-extern s32 gPrologueScroll;
-extern u16 D_800B1314[][2];
-extern u16 D_800B1358[][2];
-extern u16 D_800B1364[][2];
-extern u16 D_800B1380[][2];
-extern u16 D_800B13A0[][2];
-extern u16 D_800B13B0[][2];
+#include "dm.h"
 
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_StopXa(void);

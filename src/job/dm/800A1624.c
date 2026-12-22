@@ -1,16 +1,13 @@
-#include "common.h"
-#include "exe.h"
+#include "dm.h"
 
 /* JP (JP disc): the save is smaller (0xD80 bytes), the text rows have other
    lengths and glyphs 12 pixels wide, the pad masks are other, and there is no
    pause flag. States 10, 12, 14 and 16 draw the panels in the state. On US the
-   panels are drawn after the switch, and gLoadGameMessage[2] and D_800C2564 select
-   them. */
+   panels are drawn after the switch, and gLoadGameMessage[2] and
+   gLoadGameMessage[3] select them. */
 #ifdef VERSION_JP
 #define SAVE_SIZE 0xD80
 #define SAVE_TAG 0xD73
-#define TEXT_SIZE 0x11
-#define TAG_SIZE 4
 #define NAME_OFFSET 0x24
 #define NAME_SIZE 0x10
 #define PAD_OK 0x20
@@ -18,17 +15,11 @@
 #define BLANK_TEXT D_8009DCAC /* JP has one copy of this text, US has two */
 #define GLYPH_W 12
 #define ROW_X 0x80
-#define MSG_LEN 15
-#define HELP_LEN 15
-#define ASK_LEN 18
 #define ASK_X 0x34
-#define MSG_KIND gLoadGameMessage[1]
 #define DRAW_STATE gDmSteps[0]
 #else
 #define SAVE_SIZE 0x1000
 #define SAVE_TAG 0xFE3
-#define TEXT_SIZE 0x17
-#define TAG_SIZE 8
 #define NAME_OFFSET 0x1A
 #define NAME_SIZE 20
 #define PAD_OK 0x40
@@ -36,46 +27,9 @@
 #define BLANK_TEXT D_8009D9BC
 #define GLYPH_W 8
 #define ROW_X 0x78
-#define MSG_LEN 24
-#define HELP_LEN 24
-#define ASK_LEN 26
 #define ASK_X 0x38
-#define MSG_KIND D_800C255C
 #define DRAW_STATE D_800C2568
 #endif
-
-typedef struct {
-    char s[TEXT_SIZE];
-} Str17;
-
-extern s32 gDmSteps[];
-extern s32 gTitleGlowFrame;
-extern s32 gLoadGameMessage[4];
-extern s32 D_800C255C;
-extern s32 D_800C2560;
-extern s32 D_800C2564;
-extern s32 D_800C2568;
-extern s32 D_800C256C;
-extern s32 D_800C2570;
-extern s32 gDmVars[15];
-extern char D_8009D964[];
-extern char D_8009D9B0[];
-extern Str17 BLANK_TEXT;
-extern char D_8009D9D4[];
-extern char D_8009D9E4[];
-extern char D_8009D9F4[];
-extern char D_8009DA04[];
-extern char D_8009DA10[];
-extern char D_8009DA20[];
-extern char D_8009DA30[];
-extern char D_8009DA40[];
-extern s32 D_800AFCA4;
-extern u8 gTitleItemRects[];
-extern s16 *D_800B09F4[];
-extern s16 D_800B092C[][HELP_LEN];
-extern s16 D_800B098C[][ASK_LEN];
-extern s16 D_800B0AEC[];
-extern u8 D_800B0AF4[];
 
 s32 Card_Sync(void);
 void Card_Update(CardRequest arg0);
@@ -316,8 +270,8 @@ void LoadGame_Run(void) {
             Text_DrawGlyph(D_800B0AEC[i], i * 8 + 0x30, 0x58, 3);
         }
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        gSprites[0].u = D_800B0AF4[4];
-        gSprites[0].v = D_800B0AF4[6];
+        gSprites[0].u = D_800B0AF4[1].unk0;
+        gSprites[0].v = D_800B0AF4[1].unk2;
         GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
         if (gDmVars[1] > 0) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x40, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
@@ -355,7 +309,7 @@ void LoadGame_Run(void) {
         break;
     case 11:
 #ifndef VERSION_JP
-        D_800C2564 = 0;
+        gLoadGameMessage[3] = 0;
 #endif
         gDmSteps[0]++;
     case 12:
@@ -406,7 +360,7 @@ void LoadGame_Run(void) {
         case 0:
             strcpy(D_80086360[0].unk4C, &gCardDir[port][D_800920A0[port][gDmVars[0] + gDmVars[1]]]);
             /* REFACTOR(view): a struct copy into the text. */
-            *(Str17 *)&D_8008A858 = BLANK_TEXT;
+            *(BlankTitle *)&D_8008A858 = BLANK_TEXT;
             for (i = 0; i < NAME_SIZE; i++) {
                 D_8008A858[0][i] = gSave[0].title[i + NAME_OFFSET];
             }
@@ -458,7 +412,7 @@ void LoadGame_Run(void) {
         case 0:
             strcpy(D_80086360[0].unk4C, &gCardDir[port][D_800920A0[port][gDmVars[0] + gDmVars[1]]]);
             /* REFACTOR(view): a struct copy into the text. */
-            *(Str17 *)&D_8008A858 = BLANK_TEXT;
+            *(BlankTitle *)&D_8008A858 = BLANK_TEXT;
             for (i = 0; i < NAME_SIZE; i++) {
                 D_8008A858[0][i] = gSave[0].title[i + NAME_OFFSET];
             }
@@ -487,7 +441,7 @@ void LoadGame_Run(void) {
             break;
         }
 #ifndef VERSION_JP
-        D_800C2560 = 1;
+        gLoadGameMessage[2] = 1;
 #else
         LoadGame_DrawSaveInfo(port);
         Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x80, 0x80, 0x80);
@@ -564,7 +518,7 @@ void LoadGame_Run(void) {
             Text_DrawGlyph((&tbl[i])[j * MSG_LEN], i * GLYPH_W + ROW_X, j * 16 + 0x20, 0x20001);
         }
     }
-    if (MSG_KIND == 0) {
+    if (gLoadGameMessage[1] == 0) {
         for (j = 0; j < 2; j++) {
             for (i = 0; i < HELP_LEN; i++) {
                 Text_DrawGlyph(D_800B092C[j][i], i * GLYPH_W + ROW_X, j * 16 + 0x58, 0x20001);
@@ -602,7 +556,7 @@ void LoadGame_Run(void) {
         }
         GsSortBoxFill(&gBoxes[i], &gOt0[D_800972FC], 4);
     }
-    if (D_800C2564 != 0) {
+    if (gLoadGameMessage[3] != 0) {
         m = gDmVars[3] - gDmVars[1];
         n = 6;
         if (m < 7) {
@@ -617,8 +571,8 @@ void LoadGame_Run(void) {
             Text_DrawGlyph(D_800B0AEC[i], i * 8 + 0x28, 0x58, 3);
         }
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        gSprites[0].u = D_800B0AF4[4];
-        gSprites[0].v = D_800B0AF4[6];
+        gSprites[0].u = D_800B0AF4[1].unk0;
+        gSprites[0].v = D_800B0AF4[1].unk2;
         GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
         if (gDmVars[1] > 0) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x3C, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);

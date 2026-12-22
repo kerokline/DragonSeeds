@@ -1,36 +1,9 @@
-#include "common.h"
-#include "exe.h"
+#include "dm.h"
 
-typedef struct {
-    s32 unk0;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    u16 unkA;
-    s16 unkC;
-    u8 unkE;
-    u8 unkF;
-    s16 unk10;
-    s16 unk12;
-    u8 unk14;
-    u8 unk15;
-    u8 unk16;
-    u8 unk17;
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
-    s16 unk1E;
-    s32 unk20;
-} Sprite;
+void Prologue_InitSprite(PrologueSprite *, s32, u16, u8, u8, s16, s16);
+void GsSortFastSprite(PrologueSprite *, GsOT *, s32);
 
-extern Sprite gPrologueSprites[];
-void Prologue_InitSprite(Sprite *, s32, u16, u8, u8, s16, s16);
-void GsSortFastSprite(Sprite *, GsOT *, s32);
-
-extern s16 D_800C280C;
-extern s16 D_800C280E;
-extern s32 D_800C2870;
-void GsSortSprite(Sprite *, GsOT *, s32);
+void GsSortSprite(PrologueSprite *, GsOT *, s32);
 
 /* US 0x800A78F8 (JOB/DM.X) */
 s32 Prologue_DrawPicture1(s32 arg0) {

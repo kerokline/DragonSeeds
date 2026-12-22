@@ -49,22 +49,30 @@ segments:
     start: 0x0
     vram: 0x8009BB38
     subsegments:
-      - [0x0, rodata, dm_rodata]
+      - [0x0, .rodata, data]
+      # A pad line fills each gap between the last string of a data file and the
+      # next jump table: the linker aligns each file to 2 bytes only.
+      - [0x3C6, pad]
       - [0x3C8, .rodata, 8009E3A4]
       - [0x3E8, .rodata, 8009E908]
       - [0x420, .rodata, 8009F658]
-      - [0x460, rodata, dm_rodata_460]
+      - [0x460, .rodata, data_models]
+      - [0x486, pad]
       - [0x488, .rodata, 8009FE88]
       - [0x4A0, .rodata, 800A06CC]
-      - [0x4B8, rodata, dm_rodata_4B8]
+      - [0x4B8, .rodata, data_newgame]
+      - [0x4D1, pad]
       - [0x4D8, .rodata, 800A0F84]
-      - [0x500, rodata, dm_rodata_500]
+      - [0x500, .rodata, data_loadgame]
+      - [0x595, pad]
       - [0x598, .rodata, 800A1624]
-      - [0x730, rodata, dm_rodata_730]
+      - [0x730, .rodata, data_scenes]
       - [0x738, .rodata, 800A35B4]
-      - [0x7DC, rodata, dm_rodata_7DC]
+      - [0x7DC, .rodata, data_entry]
       - [0x804, .rodata, 800A718C]
-      - [0x834, rodata, dm_rodata_834]
+      - [0x834, .rodata, data_movie]
+      # The strings of the MDEC library (LIBPRESS) stay asm.
+      - [0x85C, rodata, dm_libpress_rodata]
       - [0x8AC, c, 8009DD84]
       - [0xA7C, c, 800A8A74]
       - [0xA84, c, 8009DF50]
@@ -136,5 +144,11 @@ segments:
       # Two zero words fill the gap before the hand-written functions.
       - [0xB7CC, pad]
       - [0xB7D4, asm]
-      - [0xBB68, data, dm_data]
+      # The last 12 zero bytes of the library object VLC (docs/sdk.md): it is
+      # 0x3A0 bytes long and starts at Mdec_SetVlcSize.
+      - [0xBB68, pad]
+      - [0xBB74, .data, data]
+      # The data of the MDEC library (LIBPRESS and VLC) stays asm.
+      - [0x120A4, data, dm_libpress]
+      - [0x23224, .data, data_work]
   - [0x23554]

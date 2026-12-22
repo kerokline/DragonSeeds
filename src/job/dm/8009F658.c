@@ -1,19 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} Rect16;
-
-extern s32 gDmSteps[];
-extern s32 gDmStep;
-extern s32 gDmSubStep;
-extern s32 D_800C2588;
-extern Rect16 D_800AFEFC[];
-extern Rect16 D_800AFEE4[];
+#include "dm.h"
 
 void Lzss_Decode(s32 src, s32 dst, s32 arg2);
 void Tim_LoadAt(s32 dst, s16 x, s16 y, s16 w, s16 h);
@@ -56,7 +41,7 @@ void Title_Options(void) {
         Snd_LoadBgm(0xB);
         gDmModeState.s.unk2 = 0;
     }
-    switch (gDmStep) {
+    switch (gDmSteps[1]) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
         gDmSteps[1]++;
@@ -75,7 +60,7 @@ void Title_Options(void) {
             gDmSteps[1] = gDmSteps[2] * 2 + 10;
         } else if (gPadPressed & 0x40) {
             Snd_PlaySe(4);
-            gDmStep = 14;
+            gDmSteps[1] = 14;
         } else if (gPadRepeat & 0x1000) {
             Snd_PlaySe(0);
             if (--gDmSteps[2] < 0) {
@@ -96,7 +81,7 @@ void Title_Options(void) {
         OptMenu_Run(1, 2, 0);
         if (gOptMenuResult == 1) {
             gOptionSets[0] = gOptions;
-            gDmStep = 2;
+            gDmSteps[1] = 2;
         }
         break;
     case 12:
@@ -107,7 +92,7 @@ void Title_Options(void) {
         OptMenu_Run(1, 1, 0);
         if (gOptMenuResult == 1) {
             gOptionSets[1] = gOptions;
-            gDmStep = 2;
+            gDmSteps[1] = 2;
         }
         break;
     case 14:
@@ -170,7 +155,7 @@ void Title_Options(void) {
         Snd_LoadBgm(0xB);
         gDmModeState.s.unk2 = 0;
     }
-    switch (gDmStep) {
+    switch (gDmSteps[1]) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
         gDmSteps[1]++;
@@ -190,7 +175,7 @@ void Title_Options(void) {
             gDmSteps[1] = gDmSteps[2] * 2 + 10;
         } else if (gPadPressed & 0x10) {
             Snd_PlaySe(4);
-            gDmStep = 14;
+            gDmSteps[1] = 14;
         } else if (gPadRepeat & 0x1000) {
             Snd_PlaySe(0);
             if (--gDmSteps[2] < 0) {
@@ -212,7 +197,7 @@ void Title_Options(void) {
         OptMenu_Run(1, 2, 0);
         if (gOptMenuResult == 1) {
             gOptionSets[0] = gOptions;
-            gDmStep = 2;
+            gDmSteps[1] = 2;
         }
         break;
     case 12:
@@ -224,7 +209,7 @@ void Title_Options(void) {
         OptMenu_Run(1, 1, 0);
         if (gOptMenuResult == 1) {
             gOptionSets[1] = gOptions;
-            gDmStep = 2;
+            gDmSteps[1] = 2;
         }
         break;
     case 14:
@@ -242,9 +227,9 @@ void Title_Options(void) {
         gDmModeState.w = 0;
         break;
     }
-    if (gDmStep < 4 || gDmStep >= 14) {
+    if (gDmSteps[1] < 4 || gDmSteps[1] >= 14) {
         for (i = 0; i < 3; i++) {
-            sel = i == gDmSubStep;
+            sel = i == gDmSteps[2];
             if (i != 2) {
                 Sprite_Set(2, 0, 0x280, 0x100, 0, 0x7C, i * 0x30 + 0x30, 0x48, 0x10, D_800AFEE4[i].x, D_800AFEE4[i].y, 0x280, sel + 0x1FA);
                 GsSortSprite(&gSprites[2], &gOt2[D_800972FC], 0);

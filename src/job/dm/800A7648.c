@@ -1,35 +1,7 @@
-#include "common.h"
-#include "exe.h"
+#include "dm.h"
 
-typedef struct {
-    s32 unk0;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    u16 unkA;
-    s16 unkC;
-    u8 unkE;
-    u8 unkF;
-    s16 unk10;
-    s16 unk12;
-    u8 unk14;
-    u8 unk15;
-    u8 unk16;
-    u8 unk17;
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
-    s16 unk1E;
-    s32 unk20;
-} Sprite;
-
-extern Sprite gPrologueSprites[];
-extern s32 D_800C274C;
-extern s16 gPrologueRowY[];
-extern s16 gPrologueRowLight[];
-extern s32 gPrologueScroll;
-void Prologue_InitSprite(Sprite *, s32, u16, u8, u8, s16, s16);
-void GsSortFastSprite(Sprite *, GsOT *, s32);
+void Prologue_InitSprite(PrologueSprite *, s32, u16, u8, u8, s16, s16);
+void GsSortFastSprite(PrologueSprite *, GsOT *, s32);
 
 #ifdef VERSION_JP
 #define TOP_Y 0x19

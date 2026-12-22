@@ -1,6 +1,5 @@
 /* NewGame_RunScenes, JOB/DM.X US 0x800A35B4: the first scenes of a new game. */
-#include "common.h"
-#include "exe.h"
+#include "dm.h"
 
 /* JP (JP disc): the save is smaller (0xD80 bytes, the fields after the name are
    0x10 or 0x20 lower), names have 8 glyphs, the pad masks are other, and there
@@ -9,8 +8,6 @@
 #define SAVE_SIZE 0xD80
 #define SAVE_CUT 0x20
 #define NAME_LEN 8
-#define TEXT_SIZE 0x11
-#define TAG_SIZE 4
 #define PAD_OK 0x20
 #define PAD_BACK 0x40
 #define BLANK_TEXT D_8009DCAC /* JP has one copy of this text, US has two */
@@ -21,8 +18,6 @@
 #define SAVE_SIZE 0x1000
 #define SAVE_CUT 0
 #define NAME_LEN 10
-#define TEXT_SIZE 0x17
-#define TAG_SIZE 8
 #define PAD_OK 0x40
 #define PAD_BACK 0x10
 #define BLANK_TEXT D_8009D9BC
@@ -30,37 +25,6 @@
 #define SLIDE_DONE (gDmVars[6] == 0)
 #define FADE_LOW(c) ((s8)(c) >= 0)
 #endif
-
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 h;
-    s32 v;
-} Band;
-
-typedef struct {
-    char s[TEXT_SIZE];
-} Str17;
-
-extern s32 gDmSteps[];
-extern s32 D_800C254C;
-extern s32 gDlgCurCode;
-extern s32 gPlayerNameSums[];
-extern char gPlayerNameString[];
-extern s16 gPlayerNameCodes[];
-extern s32 D_800C26D8[];
-extern s32 gDmVars[];
-extern Str17 BLANK_TEXT;
-extern char D_8009DBE8[];
-extern char D_8009DBEC[];
-extern Band D_800B12D8[];
-extern u16 D_800B0B1C[];
-extern u16 D_800B0B7C[];
-extern u16 D_800B0CD8[];
-extern u16 D_800B0E20[];
-extern u16 *D_800B12B0[];
-extern u16 *D_800B12C4[];
-extern s16 D_800B1308[];
 
 void Snd_Unload(s32);
 void Snd_LoadBgm(s32);
@@ -104,8 +68,8 @@ void Menu_ResetChoiceBox(s32);
 void Menu_DrawChoiceBox(s32, s32, s32);
 void Snd_PlaySe(s32);
 
-static __inline__ void DrawBand(Band *tbl, s32 k) {
-    Band *b = &tbl[k];
+static __inline__ void DrawBand(SceneBand *tbl, s32 k) {
+    SceneBand *b = &tbl[k];
 
     Sprite_Set(8, 1, b->x, b->y, 0x1000000, 0, b->v + gDmVars[5], 0x100, b->h, 0, (u8)b->y,
                   0x2C0, 0x1F0);
@@ -234,7 +198,7 @@ void NewGame_RunScenes(void) {
         GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
         GsSortSprite(&gSprites[2], &gOt3[D_800972FC], 0);
         GsSortSprite(&gSprites[3], &gOt3[D_800972FC], 0);
-        if (gDlgCurCode == -1) {
+        if (gDlgWork.unk18 == -1) {
             gDmSteps[0]++;
         }
         break;
@@ -298,7 +262,7 @@ void NewGame_RunScenes(void) {
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, gDmVars[2], 0x30);
         GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
-        if (gDlgCurCode == -1) {
+        if (gDlgWork.unk18 == -1) {
             gDmSteps[0]++;
         }
         break;
@@ -363,8 +327,8 @@ void NewGame_RunScenes(void) {
                 gSave[0].unk200[i] = gPlayerNameCodes[i];
             }
             /* REFACTOR(view): a struct copy into the text. */
-            *(Str17 *)&D_8008A858 = BLANK_TEXT;
-            strcpy(D_8008A858, gPlayerNameString);
+            *(BlankTitle *)&D_8008A858 = BLANK_TEXT;
+            strcpy(D_8008A858, gPlayerNameString.s);
             printf(D_8009DBE8, D_8008A858);
             {
                 s32 *q = &D_80086360[0].unk40 - 0x10; /* US 0x80086360 */
@@ -424,7 +388,7 @@ void NewGame_RunScenes(void) {
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, gDmVars[2], 0x30);
         GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
-        if (gDlgCurCode == -1) {
+        if (gDlgWork.unk18 == -1) {
             gDmSteps[0]++;
         }
         break;
@@ -489,7 +453,7 @@ void NewGame_RunScenes(void) {
         Dlg_DrawPageIcon(4);
         GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
         AddPrim((s32)gOt0[D_800972FC].org + 0x10, &D_80092158[D_800972FC]);
-        if (gDlgCurCode == -1) {
+        if (gDlgWork.unk18 == -1) {
             gDmSteps[0]++;
         }
         break;
@@ -533,7 +497,7 @@ void NewGame_RunScenes(void) {
         case 1:
             Dlg_DrawPages(D_800B12C4[D_800C26D8[1]], 8, 0xB0);
             Dlg_DrawPageIcon(4);
-            if (gDlgCurCode == -1) {
+            if (gDlgWork.unk18 == -1) {
                 if (D_80092150 != 0) {
                     if (D_800C26D8[1] < 4 && (gPadRepeat & 0x5000)) {
                         Snd_PlaySe(0);
@@ -572,7 +536,7 @@ void NewGame_RunScenes(void) {
         case 3:
             Dlg_DrawPages(D_800B12B0[D_800C26D8[1]], 8, 0xB0);
             Dlg_DrawPageIcon(4);
-            if (gDlgCurCode == -1) {
+            if (gDlgWork.unk18 == -1) {
                 gDmSteps[0]++;
             }
             break;

@@ -1,8 +1,6 @@
-#include "common.h"
+#include "dm.h"
 
 void Tim_LoadEntryAt(s32, s32, s32, s32, s32);
-extern s16 D_800C280C;
-extern s16 D_800C280E;
 
 /* US 0x800A8154 (JOB/DM.X) */
 void Prologue_LoadPicture1(void) {

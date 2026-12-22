@@ -1,26 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 col;
-    s32 row;
-    s32 len;
-    s32 page;
-} Cursor;
-
-#ifdef VERSION_JP
-/* One table pointer for each JP kana page. */
-extern s16 (*D_800AAF58[])[10];
-#else
-extern s16 (*D_800AAF58)[10];
-#endif
-extern Cursor gNameEntryCursor;
-extern s32 gPlayerNameSums[];
-extern u8 gPlayerNameString[];
-extern s16 gPlayerNameCodes[];
-extern s32 D_800AAF64[];
-extern u8 D_8009D7E8[];
-extern s16 D_800AB39C[][4];
+#include "dm.h"
 
 void Snd_PlaySe(s32);
 void strncpy(void *, void *, s32);
@@ -155,7 +133,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             } else if ((gPadPressed & 0x20) && gNameEntryCursor.len < 6) {
                 Snd_PlaySe(0);
                 gPlayerNameCodes[gNameEntryCursor.len] = tbl[gNameEntryCursor.row][gNameEntryCursor.col];
-                strncpy(&gPlayerNameString[gNameEntryCursor.len * 2], (void *)D_800AAF64[gNameEntryCursor.page * 90 + gNameEntryCursor.row * 10 + gNameEntryCursor.col], 2);
+                strncpy(&gPlayerNameString.s[gNameEntryCursor.len * 2], (void *)D_800AAF64[gNameEntryCursor.page * 90 + gNameEntryCursor.row * 10 + gNameEntryCursor.col], 2);
                 if (++gNameEntryCursor.len >= 6) {
                     gNameEntryCursor.col = 6;
                     gNameEntryCursor.row = 12;
@@ -200,7 +178,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if ((gPadPressed & 0x40) && gNameEntryCursor.len > 0) {
             Snd_PlaySe(4);
             gPlayerNameCodes[--gNameEntryCursor.len] = 0;
-            strncpy(&gPlayerNameString[gNameEntryCursor.len * 2], D_8009D7E8, 2);
+            strncpy(&gPlayerNameString.s[gNameEntryCursor.len * 2], (void *)D_8009D7E8, 2);
         }
         if ((gPadPressed & 0xA) && gNameEntryCursor.len < 6) {
             Snd_PlaySe(0);
@@ -330,7 +308,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     y = arg2;
     bx = arg3;
     by = arg4;
-    tbl = D_800AAF58;
+    tbl = D_800AAF58[0];
     ret = 0;
     if (active != 0) {
         if ((gPadRepeat & 0x8000) && gNameEntryCursor.row < 9) {
@@ -425,7 +403,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             } else if ((gPadPressed & 0x40) && gNameEntryCursor.len < 10) {
                 Snd_PlaySe(0);
                 gPlayerNameCodes[gNameEntryCursor.len] = tbl[gNameEntryCursor.row][gNameEntryCursor.col];
-                strncpy(&gPlayerNameString[gNameEntryCursor.len * 2], (void *)D_800AAF64[gNameEntryCursor.page * 90 + gNameEntryCursor.row * 10 + gNameEntryCursor.col], 2);
+                strncpy(&gPlayerNameString.s[gNameEntryCursor.len * 2], (void *)D_800AAF64[gNameEntryCursor.page * 90 + gNameEntryCursor.row * 10 + gNameEntryCursor.col], 2);
                 if (++gNameEntryCursor.len >= 10) {
                     gNameEntryCursor.col = 6;
                     gNameEntryCursor.row = 9;
@@ -453,7 +431,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if ((gPadPressed & 0x10) && gNameEntryCursor.len > 0) {
             Snd_PlaySe(4);
             gPlayerNameCodes[--gNameEntryCursor.len] = 0;
-            strncpy(&gPlayerNameString[gNameEntryCursor.len * 2], D_8009D7E8, 2);
+            strncpy(&gPlayerNameString.s[gNameEntryCursor.len * 2], (void *)D_8009D7E8, 2);
         }
         if ((gPadPressed & 0xA) && gNameEntryCursor.len < 10) {
             Snd_PlaySe(0);

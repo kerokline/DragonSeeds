@@ -1,26 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} Pair;
-
-extern s32 gDmVars[];
-extern s32 gDmSteps[];
-extern s32 gDmStep;
-extern s32 gDmSubStep;
-extern s32 D_800C2588;
-extern s16 D_800AFF64[];
-extern Pair D_800AFF14[];
-extern s16 D_800AFF74[][5];
-extern s16 D_800AFFC4[][5];
-extern s32 D_800AFE30[];
-extern char D_8009D900[];
-extern char D_8009D908[];
-extern char D_8009D910[];
-extern char D_8009D918[];
-extern char D_8009D920[];
+#include "dm.h"
 
 void Gfx_InitView(void);
 void Model_LoadDragon(s32 arg0, s32 arg1, s32 arg2);
@@ -49,7 +27,7 @@ void Debug_ViewModels(void) {
         gDmSteps[2] = 0;
         gDmModeState.s.unk2 = 0;
     }
-    switch (gDmStep) {
+    switch (gDmSteps[1]) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
         gDmSteps[1]++;
@@ -152,7 +130,7 @@ void Debug_ViewModels(void) {
             }
             Model_Draw(0, 0);
             if (gPadPressed & 0x20) {
-                gDmSubStep = 0;
+                gDmSteps[2] = 0;
             } else if (gPadPressed & 0x40) {
                 gDmSteps[2]++;
             }

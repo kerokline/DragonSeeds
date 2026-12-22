@@ -1,4 +1,4 @@
-#include "common.h"
+#include "dm.h"
 
 typedef struct {
     s16 x;
@@ -29,10 +29,6 @@ typedef struct {
 
 s32 StGetNext(s32 *, S8594Src **);
 void ClearImage(Rect *, s32, s32, s32);
-extern u32 gMovieLastFrame;
-extern s32 gMovieDone;
-extern s32 gMovieWidth;
-extern s32 gMovieHeight;
 
 /* US 0x800A8594 (JOB/DM.X) */
 s32 Movie_NextFrame(S8594 *arg0) {

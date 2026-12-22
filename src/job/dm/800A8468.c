@@ -1,32 +1,12 @@
-#include "common.h"
-#include "exe.h"
+#include "dm.h"
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} Rect;
-
-typedef struct {
-    s32 unk0[2];
-    s32 unk8;
-    s32 unkC[2];
-    s32 unk14;
-    Rect unk18[2];
-    s32 unk28;
-    Rect unk2C;
-    s32 unk34;
-} S2880;
-
-extern S2880 gMovie;
 void StCdInterrupt(void);
 void Mdec_ReceiveImage(s32, s32);
-void LoadImage(Rect *, s32);
+void LoadImage(RECT *, s32);
 
 /* US 0x800A8468 (JOB/DM.X) */
 void Movie_OnSliceDone(void) {
-    Rect rect;
+    RECT rect;
     s32 id;
 
     if (D_80094BE4 != 0) {

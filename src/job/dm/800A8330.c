@@ -1,40 +1,19 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s16 unk4;
-    s16 unk6;
-    s32 unk8;
-    s32 unkC;
-    u8 unk10;
-    u8 unk11;
-} S2920;
-
-typedef struct {
-    u8 pad0[0x28];
-    s32 unk28;
-} S2880;
+#include "dm.h"
 
 /* The 0x18-byte file record that Cd_FindFile fills. */
 typedef struct {
     u8 data[0x18];
 } FileRec;
 
-extern S2920 gMovieDispEnv;
-extern S2880 gMovie;
-extern u32 gMovieLastFrame;
-extern s32 gMovieDone;
-extern char D_8009DD0C[];
 void bzero(s32, s32);
 void SsSetSerialVol(s32, s32, s32);
 s32 Cd_FindFile(FileRec *, char *);
-void Movie_InitBuffers(S2880 *, s16, s16, s16, s16);
+void Movie_InitBuffers(MovieWork *, s16, s16, s16, s16);
 void Movie_InitStream(FileRec *, void (*)(void));
-void Movie_UnpackFrame(S2880 *);
+void Movie_UnpackFrame(MovieWork *);
 void Movie_OnSliceDone(void);
-void SetDefDispEnv(S2920 *, s32, s32, s32, s32);
-void PutDispEnv(S2920 *);
+void SetDefDispEnv(MovieDispEnv *, s32, s32, s32, s32);
+void PutDispEnv(MovieDispEnv *);
 void SetDispMask(s32);
 s32 DrawSync(s32);
 

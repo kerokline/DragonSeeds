@@ -1,13 +1,12 @@
-#include "common.h"
-extern s32 gDlgWork[];
+#include "dm.h"
 /* US 0x800A6FA8 (JOB/DM.X) */
 void Dlg_Reset(void) {
-    gDlgWork[0] = 0;
-    gDlgWork[4] = 0;
-    gDlgWork[1] = 0;
-    gDlgWork[2] = 0;
-    gDlgWork[3] = 0;
-    gDlgWork[6] = 0;
-    gDlgWork[7] = 0;
-    gDlgWork[8] = 0x40;
+    gDlgWork.unk0 = 0;
+    gDlgWork.unk10 = 0;
+    gDlgWork.unk4 = 0;
+    gDlgWork.unk8 = 0;
+    gDlgWork.unkC = 0;
+    gDlgWork.unk18 = 0;
+    gDlgWork.unk1C = 0;
+    gDlgWork.unk20 = 0x40;
 }

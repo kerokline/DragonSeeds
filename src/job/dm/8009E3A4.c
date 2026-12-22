@@ -1,9 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-extern s32 gDmVars[];
-extern s32 gDmSteps[];
-extern s32 gDmStep;
+#include "dm.h"
 
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Mem_Clear(void *, s32);
@@ -71,7 +66,7 @@ void Title_Run(void) {
 #endif
         gDmModeState.s.unk2 = 0;
     }
-    switch (gDmStep) {
+    switch (gDmSteps[1]) {
     case 0:
         gDmVars[0] = 0;
         gDmSteps[1]++;
@@ -81,7 +76,7 @@ void Title_Run(void) {
             Snd_PlaySe(1);
             gDmSteps[1]++;
         } else if (gDmVars[0] >= TITLE_WAIT) {
-            gDmStep = 6;
+            gDmSteps[1] = 6;
         }
         break;
     case 2:
@@ -96,7 +91,7 @@ void Title_Run(void) {
             } else {
                 gTitleItem[2] = 1;
             }
-            gDmStep = 100;
+            gDmSteps[1] = 100;
         }
         break;
     case 6:

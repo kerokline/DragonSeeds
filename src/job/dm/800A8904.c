@@ -1,4 +1,4 @@
-#include "common.h"
+#include "dm.h"
 
 typedef struct {
     s16 x;
@@ -18,7 +18,6 @@ typedef struct {
     s32 unk34;
 } S8904;
 
-extern char D_8009DD1C[];
 void printf(char *, ...);
 
 /* US 0x800A8904 (JOB/DM.X) */

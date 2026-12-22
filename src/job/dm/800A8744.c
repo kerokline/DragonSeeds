@@ -1,7 +1,5 @@
-#include "common.h"
-#include "exe.h"
+#include "dm.h"
 
-extern s32 gMovieDone;
 void SsSetSerialVol(s32, s32, s32);
 void Mdec_SetOutCallback(s32);
 void StUnSetRing(void);
