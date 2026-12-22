@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* US 0x8001B1A4 */
-void func_8001B1A4(s32 *p) {
+void Model_MoveTexRows(s32 *p) {
     s32 n;
     s32 i;
     s32 total;

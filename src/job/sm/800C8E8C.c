@@ -27,27 +27,27 @@ void Snd_PlaySe(s32 arg0);
 void func_80035440(void *arg0, void *arg1, s32 arg2);
 
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_800BF980(void);
-void func_800C490C(s32 arg0);
-void func_800CA994(void);
+void Dlg_ResetText(void);
+void Shop_DrawGearStats(s32 arg0);
+void JunkShop_DrawGearOffer(void);
 s32 Menu_DrawChoices(s32 arg0, s32 arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
-s16 func_800D7080(s32 arg0, s32 arg1);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 extern s32 gJunkShopStep;
 extern u8 D_8010D322;
 extern u8 D_8010D323;
 extern s16 D_8010D35E;
 extern s16 D_8010D360;
-extern u8 D_80100BD8;
-extern s32 D_80100BD4;
-extern u8 D_80100BD0;
+extern u8 gChoiceCursor;
+extern s32 gChoiceFrames;
+extern u8 gShopSlideStep;
 extern u8 gDlgLineDone;
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern void *gDlgText;
 extern u8 D_8010DAB8[];
 extern s16 D_800972FC;
-extern u8 D_8008A7D8[][20];
+extern u8 gOt3[][20];
 extern s32 gDlgTextDone;
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
@@ -57,11 +57,11 @@ extern u8 D_800FF988[];
 extern u8 D_800FFCF4[];
 extern u8 D_800FEA10[];
 extern void *D_800FF978[];
-extern u8 D_8010DAF4;
+extern u8 gShopMenuFrames;
 extern Unk84350 gSave;
-extern u8 D_800F874D;
-extern Unk12 D_800FC634[];
-extern Unk12 D_800FCAF0[];
+extern u8 gShopGearKind;
+extern Unk12 gJunkWeaponStats[];
+extern Unk12 gJunkReflectorStats[];
 
 /* US 0x800C8E8C */
 void JunkShop_BuyGear(void) {
@@ -72,39 +72,39 @@ void JunkShop_BuyGear(void) {
         D_8010D322 = 0;
         D_8010D35E = 0;
         D_8010D360 = 0;
-        D_80100BD8 = 0;
-        D_80100BD4 = 0;
-        D_80100BD0 = 0;
+        gChoiceCursor = 0;
+        gChoiceFrames = 0;
+        gShopSlideStep = 0;
     }
-    if (D_80092170[7].unk4 < 0x100) {
-        if (D_80100BD0 < 16) {
-            D_80100BD0++;
+    if (gSprites[7].unk4 < 0x100) {
+        if (gShopSlideStep < 16) {
+            gShopSlideStep++;
         }
-        D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-            func_800D7080(1, D_80100BD0);
-    } else if (D_80092170[7].unk4 == 0x100) {
+        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+            Shop_SlideDistance(1, gShopSlideStep);
+    } else if (gSprites[7].unk4 == 0x100) {
         if (D_8010D322 < 16) {
             D_8010D322++;
         } else {
             D_8010D360 = 1;
         }
-        func_800CA994();
+        JunkShop_DrawGearOffer();
     }
     if (D_8010D360 != 0) {
         if (D_8010D35E == 0) {
-            func_800C490C(D_8010D323);
+            Shop_DrawGearStats(D_8010D323);
         } else if (gDlgLineDone != 0) {
             Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
         } else {
             gDlgLineDone = 1;
-            func_800BF980();
+            Dlg_ResetText();
         }
-        func_80035440(D_8010DAB8, D_8008A7D8[D_800972FC], 0);
+        func_80035440(D_8010DAB8, gOt3[D_800972FC], 0);
     }
     if (gDlgTextDone != 0) {
         switch (D_8010D35E) {
         case 1:
-            ok = Menu_DrawChoices(D_80100BD8, 0, 2);
+            ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
             break;
         case 2:
             Dlg_DrawNextIcon();
@@ -124,22 +124,22 @@ void JunkShop_BuyGear(void) {
         } else if ((gPadPressed & SM_PAD_BACK) && gDlgTextDone != 0) {
             Snd_PlaySe(4);
             gJunkShopStep = 0x80000002;
-            D_8010DAF4 = 0;
-            D_80100BD0 = 0;
+            gShopMenuFrames = 0;
+            gShopSlideStep = 0;
             D_8010D322 = 15;
         }
     } else if (D_8010D35E == 1 && gDlgTextDone != 0 && ok) {
         if (gPadPressed & SM_PAD_OK) {
-            if (D_80100BD8 == 0) {
+            if (gChoiceCursor == 0) {
                 Snd_PlaySe(1);
                 if (gSave.unk348 > D_8010D34C) {
                     gJunkShopStep = 0x80000008;
                 } else {
                     gJunkShopStep = 0x8000000A;
-                    switch (D_800F874D & 1) {
+                    switch (gShopGearKind & 1) {
                     case 0:
-                        if (gSave.unk224 >= D_800FC634[D_8010D323].unk0) {
-                            gSave.unk224 -= D_800FC634[D_8010D323].unk0;
+                        if (gSave.unk224 >= gJunkWeaponStats[D_8010D323].unk0) {
+                            gSave.unk224 -= gJunkWeaponStats[D_8010D323].unk0;
                             Snd_PlaySe(9);
                         } else {
                             gDlgText = D_800FEA10;
@@ -148,8 +148,8 @@ void JunkShop_BuyGear(void) {
                         }
                         break;
                     case 1:
-                        if (gSave.unk224 >= D_800FCAF0[D_8010D323].unk0) {
-                            gSave.unk224 -= D_800FCAF0[D_8010D323].unk0;
+                        if (gSave.unk224 >= gJunkReflectorStats[D_8010D323].unk0) {
+                            gSave.unk224 -= gJunkReflectorStats[D_8010D323].unk0;
                             Snd_PlaySe(9);
                         } else {
                             gDlgText = D_800FEA10;
@@ -158,32 +158,32 @@ void JunkShop_BuyGear(void) {
                         }
                         break;
                     }
-                    D_80100BD0 = 0;
+                    gShopSlideStep = 0;
                     D_8010D322 = 16;
                 }
             } else {
                 Snd_PlaySe(1);
-                D_80100BD4 = 0;
-                D_80100BD8 = 0;
+                gChoiceFrames = 0;
+                gChoiceCursor = 0;
                 D_8010D35E = 2;
                 gDlgText = D_800FF978[Rng_Range(4)];
                 gDlgLineDone = 0;
             }
         } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
-            D_80100BD8 = 0;
-            D_80100BD4 = 0;
+            gChoiceCursor = 0;
+            gChoiceFrames = 0;
             D_8010D35E = 2;
             gDlgText = D_800FF978[Rng_Range(4)];
             gDlgLineDone = 0;
         } else if (gPadRepeat & 0x5000) {
             Snd_PlaySe(0);
-            D_80100BD8 ^= 1;
+            gChoiceCursor ^= 1;
         }
     } else if (D_8010D35E == 2 && gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
         Snd_PlaySe(3);
-        D_8010DAF4 = 0;
-        D_80100BD0 = 0;
+        gShopMenuFrames = 0;
+        gShopSlideStep = 0;
         D_8010D322 = 15;
         gJunkShopStep = 0x80000002;
     }

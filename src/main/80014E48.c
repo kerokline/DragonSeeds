@@ -10,7 +10,7 @@ typedef struct {
 extern Unk8008A738 D_8008A738;
 
 /* US 0x80014E48 */
-void func_80014E48(s32 arg0) {
+void Pad_OpenPauseMenu(s32 arg0) {
     D_8008A738.unk8 = 1;
     D_8008A738.unk4 = 0;
     D_8008A738.unk0 = 4;

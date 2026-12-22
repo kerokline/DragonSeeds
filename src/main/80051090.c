@@ -37,7 +37,7 @@ extern s16 D_8009D708[3];
 extern s16 D_8009D710[3];
 
 /* US 0x80051090 */
-void func_80051090(s16 x0, s16 y0, s16 z0, s16 x1, s16 y1, s16 z1, u16 frames) {
+void Shot_SetPath(s16 x0, s16 y0, s16 z0, s16 x1, s16 y1, s16 z1, u16 frames) {
     D_8009D710[0] = x0;
     D_8009D710[1] = -y0;
     D_8009D710[2] = z0;

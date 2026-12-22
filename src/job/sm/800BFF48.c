@@ -5,17 +5,17 @@ void func_80046C6C(s32 arg0);
 void func_800468F0(s32 arg0);
 
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_800BF980(void);
-void func_800C3C00(void);
-void func_800C4070(void);
-void func_800C3DDC(void);
+void Dlg_ResetText(void);
+void Shop_DrawHost(void);
+void Shop_DrawMoney(void);
+void Shop_DrawBackground(void);
 
 extern s32 gPadPaused;
-extern u8 D_80100BD0;
+extern u8 gShopSlideStep;
 extern u8 D_8010D290;
 extern u8 D_8010D291;
 extern u8 D_8010D322;
-extern s16 D_8008A750[];
+extern s16 gFade[];
 extern u8 gDlgLineDone;
 extern s16 D_80092270;
 extern u8 *gDlgText;
@@ -37,17 +37,17 @@ extern u8 D_800F0D08_jp[];
 #endif
 
 /* US 0x800BFF48 */
-void func_800BFF48(void) {
+void WeaponShop_RunStep(void) {
 #ifndef VERSION_JP
     if (gPadPaused == 0) {
-        D_8010D290 = D_80100BD0;
+        D_8010D290 = gShopSlideStep;
         D_8010D291 = D_8010D322;
     } else {
-        D_80100BD0 = D_8010D290;
+        gShopSlideStep = D_8010D290;
         D_8010D322 = D_8010D291;
     }
 #endif
-    if (D_8008A750[3] == 0 && D_8008A750[0] == 0) {
+    if (gFade[3] == 0 && gFade[0] == 0) {
         if (gDlgLineDone != 0) {
             if (D_80092270 == 0) {
 #ifdef VERSION_JP
@@ -84,13 +84,13 @@ void func_800BFF48(void) {
             }
         }
         gDlgLineDone = 1;
-        func_800BF980();
+        Dlg_ResetText();
     }
 end:
-    func_800C3C00();
+    Shop_DrawHost();
     gWeaponShopSteps[gWeaponShopStep]();
-    func_800C4070();
-    func_800C3DDC();
+    Shop_DrawMoney();
+    Shop_DrawBackground();
     func_80046C6C(0);
     func_800468F0(1);
 }

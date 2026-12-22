@@ -1,11 +1,11 @@
 #include "common.h"
 
 /* Functions in the US JOB/SM.X overlay that are not named yet. */
-void func_800C6390(void);
+void JunkShop_RunStep(void);
 
 extern s16 D_8008A778[];
 extern s32 gJunkShopStep;
-extern s32 D_8010DB44;
+extern s32 gShopFrameCount;
 
 /* US 0x800CB25C */
 void JunkShop_Run(void) {
@@ -13,6 +13,6 @@ void JunkShop_Run(void) {
         gJunkShopStep = 0x80000000;
         D_8008A778[1] = 0;
     }
-    func_800C6390();
-    D_8010DB44++;
+    JunkShop_RunStep();
+    gShopFrameCount++;
 }

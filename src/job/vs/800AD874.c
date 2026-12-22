@@ -14,15 +14,15 @@ typedef struct {
     u32 uv3;
 } Prim;
 
-void func_800ABE68(void);
+void Fx_ReadUvSingle(void);
 
-extern u16 *D_800EB8F4;
+extern u16 *gFxReadPtr;
 extern Prim *D_800ED720[][2];
 extern Prim *D_800EC6F0;
 extern s16 D_800EC040[];
 
 /* US 0x800AD874 */
-void func_800AD874(s16 arg0, u8 *arg1) {
+void Fx_InitFireShotParts(s16 arg0, u8 *arg1) {
     s16 k;
     s16 i;
     s16 j;
@@ -30,12 +30,12 @@ void func_800AD874(s16 arg0, u8 *arg1) {
 
     for (k = 0; k < 2; k++) {
         if (k == 0) {
-            D_800EB8F4 = (u16 *)(arg1 + 0x1850);
+            gFxReadPtr = (u16 *)(arg1 + 0x1850);
         } else {
-            D_800EB8F4 = (u16 *)(arg1 + 0x1868);
+            gFxReadPtr = (u16 *)(arg1 + 0x1868);
         }
-        D_800EB8F4++;
-        func_800ABE68();
+        gFxReadPtr++;
+        Fx_ReadUvSingle();
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 50; j++) {
                 D_800ED720[arg0 * 2 + i][k][j].tag = 0x09000000;

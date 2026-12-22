@@ -18,7 +18,7 @@ extern u16 D_8008BAAE;
  * returns 1. At the end it calls D_8008AA94 and returns D_8008AA99. The
  * ring store is written as an integer add: with ring[r], GCC puts the
  * operands of the addu the other way. */
-u8 func_80016B78(void) {
+u8 Lzss_DecodeChunk(void) {
     u32 i;
     s32 *p;
     u8 stop;

@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 func_800160B8(u8 *name, u8 *dst, s32 sector, s32 count);
+s32 Cd_StartReadSectors(u8 *name, u8 *dst, s32 sector, s32 count);
 s32 func_8004B5B0(u8 *name, s32 mode);
 s32 func_8004B5D0(s32 fd, u8 *buf, s32 n);
 void func_80049C20(u8 *src, u8 *dst, s32 n);
@@ -87,7 +87,7 @@ done:
 /* US 0x80016234: read count sectors from sector on, from the CD
  * (0x800160B8) or through the file functions (the body of 0x80016780,
  * inlined). It tries again until the read does not fail. */
-s32 func_80016234(u8 *name, u8 *dst, s32 sector, s32 count) {
+s32 File_StartLoadSectors(u8 *name, u8 *dst, s32 sector, s32 count) {
     u8 path[128];
     s32 cd;
     s32 ret;
@@ -104,7 +104,7 @@ retry:
         memcpy(path, D_80010130, 7);
         func_80049DB0(path, name + find(name, D_80010124));
         func_80049DB0(path, D_8001012C);
-        ret = func_800160B8(path, dst, sector, count);
+        ret = Cd_StartReadSectors(path, dst, sector, count);
     } else {
         memcpy(path, D_80010138, 5);
         func_80049DB0(path, name + find(name, D_80010124));

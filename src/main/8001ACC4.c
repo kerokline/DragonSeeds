@@ -15,18 +15,18 @@ typedef struct {
     s16 w, h;
 } RECT;
 
-u8 func_80016AE0(u8 *src, u8 *dst, s32 arg2);
+u8 Lzss_Decode(u8 *src, u8 *dst, s32 arg2);
 void func_80037CF0(u32 *tim, GsIMAGE *image);
 void func_80046F18(RECT *rect, u32 *data);
 void func_80046C6C(s32 arg0);
 
 /* US 0x8001ACC4 */
-void func_8001ACC4(s32 i) {
+void Tim_LoadBackground(s32 i) {
     RECT rect;
     GsIMAGE image;
     u8 *base = (u8 *)0x80160000;
 
-    func_80016AE0(base + ((s32 *)(base + 4))[i], (u8 *)0x80120000, 0);
+    Lzss_Decode(base + ((s32 *)(base + 4))[i], (u8 *)0x80120000, 0);
     func_80037CF0((u32 *)0x80120004, &image);
     rect.x = 0x1C0;
     rect.y = 0;

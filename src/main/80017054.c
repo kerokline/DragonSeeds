@@ -3,6 +3,6 @@
 extern u8 D_8008AA99;
 
 /* US 0x80017054 */
-u8 func_80017054(void) {
+u8 Lzss_IsActive(void) {
     return D_8008AA99;
 }

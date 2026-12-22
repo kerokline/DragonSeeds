@@ -59,7 +59,7 @@ typedef struct {
     s16 x, y, z, pad;
 } Vec4S;
 
-/* 0x20 bytes: a mesh for func_800B1114. */
+/* 0x20 bytes: a mesh for Fx_DrawMeshFlat. */
 typedef struct {
     s16 *pn;
     SVECTOR *v;
@@ -121,15 +121,15 @@ s32 func_800341A0(s32 arg0);
 void func_800385E0(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void func_800388A0(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void func_8003682C(MATRIX *arg0);
-void func_800B06F4(SVECTOR *arg0, void *arg1, s32 arg2);
-void func_800B0918(SVECTOR *arg0, void *arg1, s32 arg2);
-void func_800B1114(s16 n, SVECTOR *v, s16 ntri, void *tri, void *tp, s16 nquad, void *quad,
+void Fx_DrawRing8(SVECTOR *arg0, void *arg1, s32 arg2);
+void Fx_DrawRing16(SVECTOR *arg0, void *arg1, s32 arg2);
+void Fx_DrawMeshFlat(s16 n, SVECTOR *v, s16 ntri, void *tri, void *tp, s16 nquad, void *quad,
                    void *qp, u8 r, u8 g, u8 b);
-void func_800B15B4(s16 n, SVECTOR *verts, s16 ntri, void *tri, void *tp, s16 nquad, void *quad,
+void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, void *tri, void *tp, s16 nquad, void *quad,
                    void *qp, u8 r, u8 g, u8 b, s32 h, s32 h2);
 
 extern s16 D_800972FC;
-extern Struct_8005AC80 D_8005AC80[];
+extern Struct_8005AC80 gOt1[];
 extern s16 D_800C7110[];
 extern s16 D_800ED67C[];
 extern s16 D_800ED660[];
@@ -137,12 +137,12 @@ extern s16 D_800ED678[];
 extern s16 D_800EDB00[];
 extern s16 D_800EC6F4[];
 extern s16 D_800ECA40[];
-extern s16 D_800ED6A0[][2];
-extern s16 D_800EB878[][2];
+extern s16 gFxOn[][2];
+extern s16 gFxDone[][2];
 extern Vec4S D_800EDB08[];
-extern Vec4S D_8008BB00[];
-extern Vec4S D_8008BAC8[];
-extern Vec4S D_8008C8A0[];
+extern Vec4S gModelShotPos[];
+extern Vec4S gModelReflectorPos[];
+extern Vec4S gModelHitPos[];
 extern s32 D_8008D618;
 extern u16 D_800C483C[];
 extern u16 D_800C4A6C[];
@@ -199,11 +199,11 @@ extern u8 D_800C7100[][2];
 extern s32 D_800C4A84[][3];
 extern SVECTOR D_800C9800[];
 extern u8 *D_800C9900[];
-extern s32 D_800EDAD0;
+extern s32 gFxPaused;
 extern s16 D_800C70F4[];
 
 /* US 0x800B4364 */
-void func_800B4364(s32 i, s32 k, s32 n) {
+void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
     s16 xy[2];
     SVECTOR q[4];
     SVECTOR sv;
@@ -264,31 +264,31 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         D_800ED678[i] = 0;
         D_800EDB00[i] = 0;
         D_800EC6F4[i] = 0;
-        D_800ECA40[i] = (D_800ED6A0[k][i] == 1) ? 13 : 10;
-        D_800EDB08[i].x = D_8008BB00[i].x;
-        D_800EDB08[i].y = D_8008BB00[i].y;
-        D_800EDB08[i].z = D_8008BB00[i].z;
+        D_800ECA40[i] = (gFxOn[k][i] == 1) ? 13 : 10;
+        D_800EDB08[i].x = gModelShotPos[i].x;
+        D_800EDB08[i].y = gModelShotPos[i].y;
+        D_800EDB08[i].z = gModelShotPos[i].z;
     } else if (D_800ED67C[i] == 26) {
-        D_800EDB08[i].x = -D_8008BAC8[o].x;
-        D_800EDB08[i].y = D_8008BAC8[o].y;
-        D_800EDB08[i].z = D_8008BAC8[o].z;
+        D_800EDB08[i].x = -gModelReflectorPos[o].x;
+        D_800EDB08[i].y = gModelReflectorPos[o].y;
+        D_800EDB08[i].z = gModelReflectorPos[o].z;
     }
     tval = D_800C483C[D_8008D618];
-    if (D_800ED6A0[k][i] == 1) {
-        vec[0] = -D_8008C8A0[o].x - D_800EDB08[i].x;
+    if (gFxOn[k][i] == 1) {
+        vec[0] = -gModelHitPos[o].x - D_800EDB08[i].x;
         obj = &D_800EEE50[i];
-        vec[1] = D_8008C8A0[o].y - D_800EDB08[i].y;
-        dz = (s16)tval - D_8008C8A0[o].z - D_800EDB08[i].z;
+        vec[1] = gModelHitPos[o].y - D_800EDB08[i].y;
+        dz = (s16)tval - gModelHitPos[o].z - D_800EDB08[i].z;
     } else if (D_800EDB00[i] == 0) {
-        vec[0] = D_8008BAC8[o].x - D_800EDB08[i].x;
+        vec[0] = gModelReflectorPos[o].x - D_800EDB08[i].x;
         obj = &D_800EEE50[i];
-        vec[1] = D_8008BAC8[o].y - D_800EDB08[i].y;
-        dz = (s16)tval - D_8008BAC8[o].z - D_800EDB08[i].z;
+        vec[1] = gModelReflectorPos[o].y - D_800EDB08[i].y;
+        dz = (s16)tval - gModelReflectorPos[o].z - D_800EDB08[i].z;
     } else {
-        vec[0] = -D_8008C8A0[i].x - D_800EDB08[i].x;
+        vec[0] = -gModelHitPos[i].x - D_800EDB08[i].x;
         obj = &D_800EEE50[o];
-        vec[1] = D_8008C8A0[i].y - D_800EDB08[i].y;
-        dz = (s16)tval - D_800EDB08[i].z - D_8008C8A0[i].z;
+        vec[1] = gModelHitPos[i].y - D_800EDB08[i].y;
+        dz = (s16)tval - D_800EDB08[i].z - gModelHitPos[i].z;
     }
     if (dz < 0) {
         vec[2] = -dz;
@@ -311,7 +311,7 @@ void func_800B4364(s32 i, s32 k, s32 n) {
     func_80034B40(&D_800ED028, &mF8);
     s3 = D_800C4A6C[n];
     s4 = D_800C4A78[n];
-    if (D_800ED6A0[k][i] == 2) {
+    if (gFxOn[k][i] == 2) {
         stv = D_800ED67C[i];
         st = D_800ED67C[i];
         if (stv >= 10) {
@@ -329,7 +329,7 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         } else {
             s2 = st;
         }
-    } else if (D_800ED6A0[k][i] == 4) {
+    } else if (gFxOn[k][i] == 4) {
         stv = D_800ED67C[i];
         st = D_800ED67C[i];
         if (stv >= 10) {
@@ -350,9 +350,9 @@ void func_800B4364(s32 i, s32 k, s32 n) {
             s2 = st;
         }
     }
-    if (D_800ED6A0[k][i] == 4) {
+    if (gFxOn[k][i] == 4) {
         len = ((dist - r - r * sc170 / 4096) * (s16)s2) / D_800ECA40[i] + r;
-    } else if (D_800ED6A0[k][i] == 2 && D_800EDB00[i] == 0) {
+    } else if (gFxOn[k][i] == 2 && D_800EDB00[i] == 0) {
         len = ((dist - r - r * sc170 / 4096) * (s16)s2) / D_800ECA40[i] + r;
     } else {
         len = ((dist - r) * (s16)s2) / D_800ECA40[i] + r;
@@ -383,7 +383,7 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         func_800388A0(obj->coord2, &lw);
         func_8003682C(&lw);
         e = &D_800C7564[n];
-        func_800B1114(*e->pn, e->v, *e->pt, e->tri, e->tp[idx], *e->pq, e->quad, e->qp[idx], s3,
+        Fx_DrawMeshFlat(*e->pn, e->v, *e->pt, e->tri, e->tp[idx], *e->pq, e->quad, e->qp[idx], s3,
                       s3, s3);
         if (n < 3) {
             gte_ldv0(&D_800C7108);
@@ -407,7 +407,7 @@ void func_800B4364(s32 i, s32 k, s32 n) {
             p->r0 = p->g0 = p->b0 = c1;
             z = z >> 6;
             if ((u32)z < 0x400) {
-                addPrim(&D_8005AC80[D_800972FC].unk4[z], p);
+                addPrim(&gOt1[D_800972FC].unk4[z], p);
                 
             }
         }
@@ -427,12 +427,12 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         func_800385E0(obj->coord2, &lw);
         func_800388A0(obj->coord2, &lw);
         func_8003682C(&lw);
-        if (D_800ED6A0[k][i] == 2 && D_800EDB00[i] == 0) {
+        if (gFxOn[k][i] == 2 && D_800EDB00[i] == 0) {
             hh = ((dist - r * 2) * (s16)s2) / D_800ECA40[i] - 600;
         } else {
             hh = len - r - 600;
         }
-        func_800B15B4(D_800C9D20, D_800C9D30, D_800CA038, D_800CA040, D_800CA0A0[idx], D_800CA0B0,
+        Fx_DrawBeamMesh(D_800C9D20, D_800C9D30, D_800CA038, D_800CA040, D_800CA0A0[idx], D_800CA0B0,
                       D_800CA0C0, D_800CA340[idx], s4, s4, s4, hh, 0);
     }
     if (n == 5) {
@@ -441,7 +441,7 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         sx = D_800ED67C[i];
         func_800345A0(&m118);
         func_800345D0(&D_800C4750);
-        if (D_800ED6A0[k][i] == 2 && D_800EDB00[i] == 0) {
+        if (gFxOn[k][i] == 2 && D_800EDB00[i] == 0) {
             sv.vz = ((dist - r * 2) * (s16)s2) / D_800ECA40[i] + r;
         } else {
             sv.vz = len;
@@ -458,7 +458,7 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         func_800385E0(obj->coord2, &lw);
         func_800388A0(obj->coord2, &lw);
         func_8003682C(&lw);
-        func_800B1114(D_800CB3D0, D_800CB3E0, D_800CB5E8, D_800CB5F0, D_800CB650[idx], D_800CB660,
+        Fx_DrawMeshFlat(D_800CB3D0, D_800CB3E0, D_800CB5E8, D_800CB5F0, D_800CB650[idx], D_800CB660,
                       D_800CB670, D_800CB7F0[idx], s4, s4, s4);
     }
     if (n >= 3 && n < 6) {
@@ -475,7 +475,7 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         func_800388A0(obj->coord2, &lw);
         func_8003682C(&lw);
         col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
-        func_800B06F4(D_800CA690, D_800CA380[idx], col);
+        Fx_DrawRing8(D_800CA690, D_800CA380[idx], col);
     }
     if (n >= 3 && n < 5) {
         func_800345A0(&mD8);
@@ -503,7 +503,7 @@ void func_800B4364(s32 i, s32 k, s32 n) {
         func_8003682C(&lw);
         if (n == 3) {
             col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
-            func_800B0918(D_800CA390, D_800CA350[idx], col);
+            Fx_DrawRing16(D_800CA390, D_800CA350[idx], col);
             m118.t[0] = pos->x + trB.vx;
             m118.t[1] = pos->y + trB.vy;
             m118.t[2] = pos->z + trB.vz;
@@ -512,7 +512,7 @@ void func_800B4364(s32 i, s32 k, s32 n) {
             func_800385E0(obj->coord2, &lw);
             func_800388A0(obj->coord2, &lw);
             func_8003682C(&lw);
-            func_800B06F4(D_800CA490, D_800CA360[idx], col);
+            Fx_DrawRing8(D_800CA490, D_800CA360[idx], col);
             m118.t[0] = pos->x + trC.vx;
             m118.t[1] = pos->y + trC.vy;
             m118.t[2] = pos->z + trC.vz;
@@ -521,11 +521,11 @@ void func_800B4364(s32 i, s32 k, s32 n) {
             func_800385E0(obj->coord2, &lw);
             func_800388A0(obj->coord2, &lw);
             func_8003682C(&lw);
-            func_800B06F4(D_800CA590, D_800CA370[idx], col);
+            Fx_DrawRing8(D_800CA590, D_800CA370[idx], col);
         } else {
             col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
-            func_800B06F4(D_800CAB10, D_800CA350[idx], col);
-            func_800B06F4(D_800CAC10, D_800CA360[idx], col);
+            Fx_DrawRing8(D_800CAB10, D_800CA350[idx], col);
+            Fx_DrawRing8(D_800CAC10, D_800CA360[idx], col);
         }
     }
 
@@ -585,7 +585,7 @@ void func_800B4364(s32 i, s32 k, s32 n) {
                 *(u32 *)&p->r0 = 0x2E000000 | (c4 << 16) | (c4 << 8) | c4;
                 z = (sz0 * 3 + sz1) / 256;
                 if ((u32)z < 0x400) {
-                    addPrim(&D_8005AC80[D_800972FC].unk4[z], p);
+                    addPrim(&gOt1[D_800972FC].unk4[z], p);
                     
                 }
             }
@@ -620,13 +620,13 @@ void func_800B4364(s32 i, s32 k, s32 n) {
                 t3 = (s16)D_800C9320[j].b2 / 8;
                 t0 = D_800C9320[j].b1 * 10 / 128;
             } else {
-                t3 = D_800C78E8[D_800ED6A0[k][i] - 1] * D_800C9320[j].b2 / 128;
-                t0 = D_800C78E4[D_800ED6A0[k][i] - 1] * D_800C9320[j].b1 / 128;
+                t3 = D_800C78E8[gFxOn[k][i] - 1] * D_800C9320[j].b2 / 128;
+                t0 = D_800C78E4[gFxOn[k][i] - 1] * D_800C9320[j].b1 / 128;
             }
             if (sx >= 0 && sx <= t3) {
                 p = &D_800CB810[idx][j];
                 sv.vx = D_800C9320[j].b6;
-                if (D_800ED6A0[k][i] == 1 || D_800EDB00[i] == 1) {
+                if (gFxOn[k][i] == 1 || D_800EDB00[i] == 1) {
                     sv.vz = (dist * D_800C9320[j].e4) / 4096;
                 } else {
                     sv.vz = ((dist - D_800C9320[j].b8 * 2) * D_800C9320[j].e4) / 4096;
@@ -694,13 +694,13 @@ void func_800B4364(s32 i, s32 k, s32 n) {
                     *(u16 *)&p->u3 = D_800C4790[ix][2];
                 }
                 z = z >> 6;
-                if (D_800ED6A0[k][i] == 1 || (D_800ED6A0[k][i] == 2 && D_800ED67C[i] >= 27)) {
+                if (gFxOn[k][i] == 1 || (gFxOn[k][i] == 2 && D_800ED67C[i] >= 27)) {
                     if (z > 10) {
                         z -= 10;
                     }
                 }
                 if ((u32)z < 0x400) {
-                    addPrim(&D_8005AC80[D_800972FC].unk4[z], p);
+                    addPrim(&gOt1[D_800972FC].unk4[z], p);
                     
                 }
             }
@@ -738,21 +738,21 @@ void func_800B4364(s32 i, s32 k, s32 n) {
                     s32 w0 = D_800C4A84[n][0] * (t3 - w) / t3;
                     col = 0x2E000000 | (w2 << 16) | (w1 << 8) | w0;
                 }
-                func_800B0918(D_800C9800, D_800C9900[idx] + j * 640, col);
+                Fx_DrawRing16(D_800C9800, D_800C9900[idx] + j * 640, col);
             }
         }
     }
 
 #ifndef VERSION_JP
     /* JP does not test the pause. */
-    if (D_800EDAD0 == 0)
+    if (gFxPaused == 0)
 #endif
     {
         D_800ED67C[i]++;
     }
-    if (D_800ED67C[i] >= D_800C70F4[D_800ED6A0[k][i]]) {
-        D_800ED6A0[k][i] = 0;
-        D_800EB878[k][i] = 1;
+    if (D_800ED67C[i] >= D_800C70F4[gFxOn[k][i]]) {
+        gFxOn[k][i] = 0;
+        gFxDone[k][i] = 1;
     }
     if (D_800ED67C[i] >= 26) {
         D_800EDB00[i] = 1;

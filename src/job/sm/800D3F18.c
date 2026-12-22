@@ -4,11 +4,11 @@
 void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
 void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
 
-void func_800D6BA4(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_800D6EE4(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
+void Breed_DrawNumber(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Breed_DrawSpecialCount(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5, s16 arg6);
 
-extern u8 D_8008A7D8[][20];
+extern u8 gOt3[][20];
 extern s16 D_800972FC;
 extern const u8 gBreedPhraseStats[][9];
 extern const s8 gBreedSpeciesStats[][9];
@@ -66,7 +66,7 @@ void Breed_DrawStats(void) {
             D_8010DB48.unk14 = D_8010DB48.unk15 = D_8010DB48.unk16 = 0x80;
             D_8010DB48.unk6 = (s16)(i % 3) * 0x18 - 0x50;
         }
-        func_80035610(&D_8010DB48, D_8008A7D8[D_800972FC], 0);
+        func_80035610(&D_8010DB48, gOt3[D_800972FC], 0);
     }
     D_8010DB48.unkE = 0xE0;
     D_8010DB48.unk8 = 0x10;
@@ -85,7 +85,7 @@ void Breed_DrawStats(void) {
     D_8010DB48.unk18 = 0;
     D_8010DB48.unk1A = 0;
     D_8010DB48.unk4 = D_8010DAFC + 0x26;
-    func_80035610(&D_8010DB48, D_8008A7D8[D_800972FC], 0);
+    func_80035610(&D_8010DB48, gOt3[D_800972FC], 0);
     func_800D6FCC(&D_8010DB48, 0x40000000, 0x1C, 0, 0x70, 0x380, 0x1E4);
     D_8010DB48.unk8 = 8;
     D_8010DB48.unkA = 0x10;
@@ -115,7 +115,7 @@ void Breed_DrawStats(void) {
         } else {
             D_8010DB48.unk4 = D_8010DAF8.unk4 - (s16)(i * 8 - 0x2C);
         }
-        func_80035E30(&D_8010DB48, D_8008A7D8[D_800972FC], 0);
+        func_80035E30(&D_8010DB48, gOt3[D_800972FC], 0);
         n /= 10;
     }
     D_8010DB48.unkE = 0xD8;
@@ -133,29 +133,29 @@ void Breed_DrawStats(void) {
         D_8010DB48.unk14 = D_8010DB48.unk15 = D_8010DB48.unk16 = 0x80;
         D_8010DB48.unk6 = -0x48;
     }
-    func_80035610(&D_8010DB48, D_8008A7D8[D_800972FC], 0);
+    func_80035610(&D_8010DB48, gOt3[D_800972FC], 0);
     for (i = 1; i < 6; i++) {
         n = gBreedPhraseStats[gBreedPhrase][i] + gBreedSpeciesStats[gBreedSpecies & 7][i];
         if (gLabRoom == 4) {
             if ((D_80100BDE == i + 1 && gDlgText != D_80107150) ||
                 gNurseryBoosts[0] == i + 1 || gNurseryBoosts[1] == i + 1) {
-                func_800D6BA4(n, D_8010DAF8.unk4 + ((s16)(i / 3) + 1) * 0x38 - (s16)(i / 5) * 0x14,
+                Breed_DrawNumber(n, D_8010DAF8.unk4 + ((s16)(i / 3) + 1) * 0x38 - (s16)(i / 5) * 0x14,
                               (s16)(i % 3) * 0x18 - 0x28, 0x80);
                 if (i == 5) {
-                    func_800D6EE4(-0x20, 8, -0x2E, 8, 0x80);
+                    Breed_DrawSpecialCount(-0x20, 8, -0x2E, 8, 0x80);
                 }
             } else {
-                func_800D6BA4(n, D_8010DAF8.unk4 + ((s16)(i / 3) + 1) * 0x38 - (s16)(i / 5) * 0x14,
+                Breed_DrawNumber(n, D_8010DAF8.unk4 + ((s16)(i / 3) + 1) * 0x38 - (s16)(i / 5) * 0x14,
                               (s16)(i % 3) * 0x18 - 0x28, 0x40);
                 if (i == 5) {
-                    func_800D6EE4(-0x20, 8, -0x2E, 8, 0x40);
+                    Breed_DrawSpecialCount(-0x20, 8, -0x2E, 8, 0x40);
                 }
             }
         } else {
-            func_800D6BA4(n, D_8010DAF8.unk4 + ((s16)(i / 3) + 1) * 0x38 - (s16)(i / 5) * 0x14,
+            Breed_DrawNumber(n, D_8010DAF8.unk4 + ((s16)(i / 3) + 1) * 0x38 - (s16)(i / 5) * 0x14,
                           (s16)(i % 3) * 0x18 - 0x48, 0x80);
             if (i == 5) {
-                func_800D6EE4(D_8010DAF8.unk4 + 0x70, -0x18, D_8010DAF8.unk4 + 0x62, -0x18, 0x80);
+                Breed_DrawSpecialCount(D_8010DAF8.unk4 + 0x70, -0x18, D_8010DAF8.unk4 + 0x62, -0x18, 0x80);
             }
         }
     }
@@ -164,5 +164,5 @@ void Breed_DrawStats(void) {
     } else {
         D_8010DAFE = -0x58;
     }
-    func_80035610(&D_8010DAF8, D_8008A7D8[D_800972FC], 0);
+    func_80035610(&D_8010DAF8, gOt3[D_800972FC], 0);
 }

@@ -17,7 +17,7 @@ extern GsSPRITE gTextSpriteOt2;
 extern GsSPRITE gTextSprite;
 
 /* US 0x8001B3FC */
-void func_8001B3FC(void) {
+void Text_Init(void) {
     gTextSprite.attribute = 0;
     gTextSpriteOt2.attribute = 0;
     gTextSprite.x = 0xA0;

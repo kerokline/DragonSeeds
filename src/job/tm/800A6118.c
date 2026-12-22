@@ -11,17 +11,17 @@ typedef struct {
     s32 unk1C;
 } D_800A8B98_t;
 
-extern s32 D_800A8B30[];
-extern D_800A8B98_t D_800A8B98[];
+extern s32 gCardPanelFlags[];
+extern D_800A8B98_t gCardPanels[];
 
 /* US 0x800A6118 (JOB/TM.X) */
-void func_800A6118(s32 arg0) {
+void Card_ResetLoadPanel(s32 arg0) {
 #ifndef VERSION_JP
-    D_800A8B30[arg0] = 0;
+    gCardPanelFlags[arg0] = 0;
 #endif
-    D_800A8B98[arg0].unk8 = 0;
-    D_800A8B98[arg0].unk0 = 0;
-    D_800A8B98[arg0].unk10 = 0;
-    D_800A8B98[arg0].unk18 = 0;
-    D_800A8B98[arg0].unk1C = 0;
+    gCardPanels[arg0].unk8 = 0;
+    gCardPanels[arg0].unk0 = 0;
+    gCardPanels[arg0].unk10 = 0;
+    gCardPanels[arg0].unk18 = 0;
+    gCardPanels[arg0].unk1C = 0;
 }

@@ -13,7 +13,7 @@ typedef struct {
 void func_80034DD0(void *r, MATRIX *m);
 
 /* US 0x8001B25C */
-void func_8001B25C(void *r, GsCOORDINATE2 *c) {
+void Coord_SetRotation(void *r, GsCOORDINATE2 *c) {
     MATRIX m;
 
     m.t[0] = c->coord.t[0];

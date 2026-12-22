@@ -62,7 +62,7 @@ void func_8004A140(char *);
 #endif
 
 /* US 0x800BF310 */
-void func_800BF310(s32 arg0, s32 arg1) {
+void Dragon_CalcDamageEvasion(s32 arg0, s32 arg1) {
     s32 a;
     s32 b;
     s32 c;

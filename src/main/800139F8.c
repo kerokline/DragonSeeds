@@ -30,7 +30,7 @@ extern GsF_LIGHT D_8008A9D8[3];
 extern GsFOGPARAM D_800884C8;
 
 /* US 0x800139F8 */
-void func_800139F8(void) {
+void Gfx_InitView(void) {
     D_8008A788 = 1000;
     func_800372F0(1000);
     gCamView.vpx = 0;

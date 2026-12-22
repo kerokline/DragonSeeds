@@ -86,22 +86,22 @@ void func_800385E0(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void func_800388A0(GsCOORDINATE2 *arg0, MATRIX *arg1);
 s32 func_80049D70(void);
 
-extern Struct_8005AC80 D_8005AC80[];
-extern Struct_8008D6A0 D_8008D6A0[];
+extern Struct_8005AC80 gOt1[];
+extern Struct_8008D6A0 gModelGroundPos[];
 extern s16 D_800972FC;
-extern u16 D_800C474C[];
+extern u16 gFxAuraType[];
 extern MATRIX D_800C4770;
 extern Struct_800C4844 D_800C4844[][16];
 extern Struct_800C49C4 D_800C49C4[];
 extern s16 D_800C78EC[];
 extern s32 D_800C78F4[];
 extern POLY_FT4 D_800CB820[];
-extern s32 D_800EDAD0;
+extern s32 gFxPaused;
 extern Struct_800EEE50 D_800EEE50[];
-extern s32 D_800F0518;
+extern s32 gBattlePhase;
 
 /* US 0x800B6B44 */
-void func_800B6B44(s16 arg0) {
+void Fx_DrawAuraMotes(s16 arg0) {
     DVECTOR sxy;
     MATRIX tmp;
     MATRIX m;
@@ -133,7 +133,7 @@ void func_800B6B44(s16 arg0) {
     p = &D_800CB820[arg0];
     p->tag = 0x09000000;
     p->code = 0x2E;
-    w = D_800C474C[arg0] - 1;
+    w = gFxAuraType[arg0] - 1;
     if (w >= 3) {
         w = 0;
     }
@@ -152,8 +152,8 @@ void func_800B6B44(s16 arg0) {
             D_800C4844[arg0][i].unk0 = func_80049D70();
             D_800C4844[arg0][i].unk8 = (func_80049D70() % 48 + 24) << 8;
             D_800C4844[arg0][i].unk4 = 0;
-            D_800C4844[arg0][i].unk2 = D_8008D6A0[arg0].unk0 + (func_80049D70() & 0x3FF) - 0x200;
-            D_800C4844[arg0][i].unk6 = D_8008D6A0[arg0].unk4 + (func_80049D70() & 0x3FF) - 0x200;
+            D_800C4844[arg0][i].unk2 = gModelGroundPos[arg0].unk0 + (func_80049D70() & 0x3FF) - 0x200;
+            D_800C4844[arg0][i].unk6 = gModelGroundPos[arg0].unk4 + (func_80049D70() & 0x3FF) - 0x200;
             D_800C4844[arg0][i].unkA = func_80049D70() % 4 + 1;
         }
         a = D_800C4844[arg0][i].unk0;
@@ -185,7 +185,7 @@ void func_800B6B44(s16 arg0) {
         *(u32 *)&p->r0 = 0x2E000000 | (c << 16) | (c << 8) | c;
         sz >>= 6;
         if ((u32)sz < 0x400) {
-            func_80035440(p, &D_8005AC80[D_800972FC], sz);
+            func_80035440(p, &gOt1[D_800972FC], sz);
         }
         for (j = 0; j < 4; j++) {
             r = func_800340D0((ang << 6) - j * 8);
@@ -209,13 +209,13 @@ void func_800B6B44(s16 arg0) {
             *(u32 *)&p->r0 = 0x2E000000 | (t << 16) | (t << 8) | t;
             sz >>= 6;
             if ((u32)sz < 0x400) {
-                func_80035440(p, &D_8005AC80[D_800972FC], sz);
+                func_80035440(p, &gOt1[D_800972FC], sz);
             }
         }
 #ifdef VERSION_JP
-        if ((*(u16 *)&D_800F0518 & 0xF) != 7) {
+        if ((*(u16 *)&gBattlePhase & 0xF) != 7) {
 #else
-        if ((D_800F0518 & 0xF) != 7 && D_800EDAD0 == 0) {
+        if ((gBattlePhase & 0xF) != 7 && gFxPaused == 0) {
 #endif
             D_800C4844[arg0][i].unk8 += 0x180;
             D_800C4844[arg0][i].unk4 += D_800C4844[arg0][i].unk8 >> 8;

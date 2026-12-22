@@ -5,10 +5,10 @@ s32 Rng_Range(s32 arg0);
 void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
 
 extern s32 gPadPaused;
-extern u8 D_8005AC58[][20];
+extern u8 gOt0[][20];
 extern s16 D_800972FC;
 extern Unk24 D_800922B4;
-extern u8 D_8009FAB8[];
+extern u8 gDlgEmptyLine[];
 extern void *gDlgText;
 extern s32 gDlgTextState[];
 extern s32 D_8010DA90;
@@ -18,7 +18,7 @@ extern u16 D_8010DA9C;
 extern u16 D_8010DA9E;
 
 /* US 0x800D6870 */
-void func_800D6870(Unk24 a, Unk24 b) {
+void Shop_DrawFace(Unk24 a, Unk24 b) {
     u16 next[6] = {1, 2, 0, 2, 0, 1};
     u16 r;
 
@@ -35,7 +35,7 @@ void func_800D6870(Unk24 a, Unk24 b) {
     }
 #endif
     if (r == 0 || D_8010DA90 - D_8010DA94 < 7) {
-        func_80035E30(&a, D_8005AC58[D_800972FC], 1);
+        func_80035E30(&a, gOt0[D_800972FC], 1);
         if (r == 0) {
             D_8010DA94 = D_8010DA90;
         }
@@ -43,12 +43,12 @@ void func_800D6870(Unk24 a, Unk24 b) {
 #ifdef VERSION_JP
     if ((gDlgTextState[6] != 0 || gDlgTextState[7] != 0) && D_8010DA90 - D_8010DA98 >= 5) {
         D_8010DA9E = 1;
-    } else if (gDlgTextState[6] == 0 && gDlgTextState[7] == 0 && gDlgText != D_8009FAB8) {
+    } else if (gDlgTextState[6] == 0 && gDlgTextState[7] == 0 && gDlgText != gDlgEmptyLine) {
         D_8010DA9E = 0;
     }
 #else
     if (((gDlgTextState[6] != 0 || gDlgTextState[7] != 0) && D_8010DA90 - D_8010DA98 >= 5) ||
-        gDlgText == D_8009FAB8) {
+        gDlgText == gDlgEmptyLine) {
         D_8010DA9E = 1;
     } else if (gDlgTextState[6] == 0 && gDlgTextState[7] == 0) {
         D_8010DA9E = 0;
@@ -69,7 +69,7 @@ void func_800D6870(Unk24 a, Unk24 b) {
         D_800922B4.unk1C = 0x1000;
         D_800922B4.unk20 = 0;
         D_800922B4.unkF = D_8010DA9C * 40 + 0x20;
-        func_80035E30(&b, D_8005AC58[D_800972FC], 1);
+        func_80035E30(&b, gOt0[D_800972FC], 1);
     }
 #ifndef VERSION_JP
     if (gPadPaused == 0)

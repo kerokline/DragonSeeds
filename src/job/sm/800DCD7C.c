@@ -7,13 +7,13 @@ extern s16 D_800972FC;
 extern Unk24 D_8010DC50[];
 extern Unk24 D_8010DEA8;
 extern Unk24 D_8010DDF0;
-extern u8 D_8008A7D8[][20];
+extern u8 gOt3[][20];
 
 /* US 0x800DCD7C */
-void func_800DCD7C(void) {
-    func_80035E30(&D_8010DC50[0], D_8008A7D8[D_800972FC], 0);
-    func_80035E30(&D_8010DC50[1], D_8008A7D8[D_800972FC], 0);
-    func_80035E30(&D_8010DC50[2], D_8008A7D8[D_800972FC], 0);
-    func_80035E30(&D_8010DEA8, D_8008A7D8[D_800972FC], 0);
-    func_80035E30(&D_8010DDF0, D_8008A7D8[D_800972FC], 0);
+void SpecialGame_DrawBoard(void) {
+    func_80035E30(&D_8010DC50[0], gOt3[D_800972FC], 0);
+    func_80035E30(&D_8010DC50[1], gOt3[D_800972FC], 0);
+    func_80035E30(&D_8010DC50[2], gOt3[D_800972FC], 0);
+    func_80035E30(&D_8010DEA8, gOt3[D_800972FC], 0);
+    func_80035E30(&D_8010DDF0, gOt3[D_800972FC], 0);
 }

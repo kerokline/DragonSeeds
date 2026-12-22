@@ -74,8 +74,8 @@ typedef struct {
 } Tbl;
 
 extern D_80084350_t gSave[];
-extern Tbl D_800A97E4[];
-extern Tbl D_800A9CA0[];
+extern Tbl gWeaponStats[];
+extern Tbl gReflectorStats[];
 
 /* The entry is indexed again in each access. A pointer local folds 0x320
    into the symbol, and retail does not. */
@@ -86,7 +86,7 @@ extern Tbl D_800A9CA0[];
 #endif
 
 /* US 0x800A16EC (JOB/VM.X) */
-void func_800A16EC(s32 arg0, s32 arg1) {
+void Dragon_CalcBattleStats(s32 arg0, s32 arg1) {
 #ifdef VERSION_JP
     s32 p = arg0; /* JP: this copy also decides the temp registers. */
 #endif
@@ -106,26 +106,26 @@ void func_800A16EC(s32 arg0, s32 arg1) {
     if (lv > 100) {
         lv = 100;
     }
-    b = D_800A97E4[lv].unk2 * 100;
+    b = gWeaponStats[lv].unk2 * 100;
     lv = E.unk6F;
     c = E.unk3E * 100 + E.unk40;
     d = E.unk36 * 100 + E.unk38;
     if (lv > 100) {
         lv = 100;
     }
-    f = D_800A97E4[lv].unk6 * 100 + D_800A97E4[lv].unk8;
+    f = gWeaponStats[lv].unk6 * 100 + gWeaponStats[lv].unk8;
     lv = E.unk75;
     if (lv > 78) {
         lv = 78;
     }
-    g = D_800A9CA0[lv].unk6 * 100 + D_800A9CA0[lv].unk8;
+    g = gReflectorStats[lv].unk6 * 100 + gReflectorStats[lv].unk8;
     v = (a + b * 3) / 2000;
     if (v >= 1000) {
         v = 999;
     }
     E.unk64 = v;
     lv = E.unk6F;
-    if (lv < 100 && E.unk2 == D_800A97E4[lv].unkA) {
+    if (lv < 100 && E.unk2 == gWeaponStats[lv].unkA) {
         v = E.unk64;
         v += v / 10;
         if (v >= 1000) {

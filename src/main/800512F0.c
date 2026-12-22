@@ -26,7 +26,7 @@ typedef struct {
     void *super;
 } GsRVIEW2;
 
-void func_80051714(SVECTOR *rot, GsCOORDINATE2 *c);
+void Shot_SetRotation(SVECTOR *rot, GsCOORDINATE2 *c);
 
 extern u8 D_8009D650[2];
 #ifdef VERSION_JP
@@ -45,7 +45,7 @@ extern s16 D_8009D708[3];
 extern s16 D_8009D710[3];
 
 /* US 0x800512F0 */
-s32 func_800512F0(s32 hold) {
+s32 Shot_Step(s32 hold) {
 #ifndef VERSION_JP /* JP does not test hold. */
     if (hold == 0)
 #endif
@@ -88,6 +88,6 @@ s32 func_800512F0(s32 hold) {
             }
         }
     }
-    func_80051714(&D_8009D6D0, &D_8009D680);
+    Shot_SetRotation(&D_8009D6D0, &D_8009D680);
     return 1;
 }

@@ -38,7 +38,7 @@ void func_8003682C(MATRIX *m);
 extern VECTOR D_8008C880;
 
 /* US 0x80017E1C */
-void func_80017E1C(GsDOBJ2 *obj, s32 x, s32 y, s32 z) {
+void Model_SetObjPos(GsDOBJ2 *obj, s32 x, s32 y, s32 z) {
     MATRIX m;
     MATRIX lm;
     SVECTOR r;

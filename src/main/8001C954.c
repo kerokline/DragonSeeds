@@ -32,20 +32,20 @@ typedef struct {
     s32 v[8];
 } MenuState;
 
-void func_8001E1E8(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
+void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
 void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
 void Snd_PlaySe(s32 se);
-extern MenuState D_80093880;
+extern MenuState gOptMenu;
 extern s32 D_800938B0;
 extern const SpriteRect D_8001188C[];
 extern const SpriteRect D_8001191C[][6];
-extern GsSPRITE D_80092170[];
+extern GsSPRITE gSprites[];
 extern s16 D_800972FC;
-extern GsOT D_8005AC58[];
+extern GsOT gOt0[];
 extern u32 D_800938A8;
-extern s32 D_80093874;
-extern s32 D_80093878;
-extern u8 D_80088690[];
+extern s32 gOptMenuResult;
+extern s32 gOptMenuKind;
+extern u8 gOptions[];
 
 /* JP 0x8001B5B8 draws eight sprites in the first loop, not twelve, has
  * four menu lines, not five, and reads other buttons. */
@@ -55,167 +55,167 @@ extern u8 D_80088690[];
 #define C954_ROW 3
 /* The Cygnus compiler adds the offset of v[3] and v[4] to the base before
  * the index only when the C does it first. */
-#define C954_V3(i) (&D_80093880.v[3])[i]
-#define C954_V4(i) (&D_80093880.v[4])[i]
+#define C954_V3(i) (&gOptMenu.v[3])[i]
+#define C954_V4(i) (&gOptMenu.v[4])[i]
 #else
 #define C954_FIRST 9
 #define C954_SP 9
 #define C954_ROW 4
-#define C954_V3(i) D_80093880.v[(i) + 3]
-#define C954_V4(i) D_80093880.v[(i) + 4]
+#define C954_V3(i) gOptMenu.v[(i) + 3]
+#define C954_V4(i) gOptMenu.v[(i) + 4]
 #endif
 
 /* US 0x8001C954 */
-void func_8001C954(void) {
+void OptMenu_BattleConfig(void) {
     s32 i;
 
-    if (D_80093880.v[1] < 0) {
-        D_80093880.v[1] &= 0x7FFFFFFF;
-        D_80093880.v[2] = 0;
-        D_80093880.v[3] = D_80088690[0] & 1;
-        D_80093880.v[4] = (D_80088690[0] >> 4) & 1;
-        D_80093880.v[5] = D_80088690[1];
-        D_80093880.v[6] = D_80088690[2];
-        D_80093880.v[7] = D_80088690[3];
+    if (gOptMenu.v[1] < 0) {
+        gOptMenu.v[1] &= 0x7FFFFFFF;
+        gOptMenu.v[2] = 0;
+        gOptMenu.v[3] = gOptions[0] & 1;
+        gOptMenu.v[4] = (gOptions[0] >> 4) & 1;
+        gOptMenu.v[5] = gOptions[1];
+        gOptMenu.v[6] = gOptions[2];
+        gOptMenu.v[7] = gOptions[3];
     }
     for (i = 0; i < C954_FIRST; i++) {
-        func_8001E1E8(D_800938B0, &D_80092170[i], 0, 0);
-        D_80092170[i].x = D_8001188C[i].x;
-        D_80092170[i].y = D_8001188C[i].y;
-        D_80092170[i].w = D_8001188C[i].w;
-        D_80092170[i].h = D_8001188C[i].h;
-        D_80092170[i].u = D_8001188C[i].u;
-        D_80092170[i].v = D_8001188C[i].v;
+        Tex_SetSprite(D_800938B0, &gSprites[i], 0, 0);
+        gSprites[i].x = D_8001188C[i].x;
+        gSprites[i].y = D_8001188C[i].y;
+        gSprites[i].w = D_8001188C[i].w;
+        gSprites[i].h = D_8001188C[i].h;
+        gSprites[i].u = D_8001188C[i].u;
+        gSprites[i].v = D_8001188C[i].v;
 #ifdef VERSION_JP
         if (i == 0) {
 #else
         if (i < 2) {
 #endif
-            D_80092170[i].cy++;
+            gSprites[i].cy++;
         }
-        func_80035E30(&D_80092170[i], &D_8005AC58[D_800972FC], 2);
+        func_80035E30(&gSprites[i], &gOt0[D_800972FC], 2);
     }
 #ifndef VERSION_JP
     for (i = 9; i < 12; i++) {
-        func_8001E1E8(D_800938B0, &D_80092170[9], 0, 0);
-        D_80092170[9].x = D_8001188C[i].x;
-        D_80092170[9].y = D_8001188C[i].y;
-        D_80092170[9].w = D_8001188C[i].w;
-        D_80092170[9].h = D_8001188C[i].h;
-        D_80092170[9].u = D_8001188C[i].u;
-        D_80092170[9].v = D_8001188C[i].v;
-        D_80092170[9].cy += 2;
-        func_80035E30(&D_80092170[9], &D_8005AC58[D_800972FC], 2);
+        Tex_SetSprite(D_800938B0, &gSprites[9], 0, 0);
+        gSprites[9].x = D_8001188C[i].x;
+        gSprites[9].y = D_8001188C[i].y;
+        gSprites[9].w = D_8001188C[i].w;
+        gSprites[9].h = D_8001188C[i].h;
+        gSprites[9].u = D_8001188C[i].u;
+        gSprites[9].v = D_8001188C[i].v;
+        gSprites[9].cy += 2;
+        func_80035E30(&gSprites[9], &gOt0[D_800972FC], 2);
     }
 #endif
     if (D_800938A8 & 0x10001000) {
-        D_80093880.v[2]--;
+        gOptMenu.v[2]--;
         Snd_PlaySe(0);
 #ifdef VERSION_JP
-        if (D_80093878 == 2 && D_80093880.v[2] == 2) {
+        if (gOptMenuKind == 2 && gOptMenu.v[2] == 2) {
 #else
-        if ((D_80093878 == 2 || D_80093878 == 5) && D_80093880.v[2] == 2) {
+        if ((gOptMenuKind == 2 || gOptMenuKind == 5) && gOptMenu.v[2] == 2) {
 #endif
-            D_80093880.v[2] = 1;
+            gOptMenu.v[2] = 1;
         }
-        if (D_80093880.v[2] < 0) {
-            D_80093880.v[2] = C954_ROW;
+        if (gOptMenu.v[2] < 0) {
+            gOptMenu.v[2] = C954_ROW;
         }
     }
     if (D_800938A8 & 0x40004000) {
-        D_80093880.v[2]++;
+        gOptMenu.v[2]++;
         Snd_PlaySe(0);
 #ifdef VERSION_JP
-        if (D_80093878 == 2 && D_80093880.v[2] == 2) {
+        if (gOptMenuKind == 2 && gOptMenu.v[2] == 2) {
 #else
-        if ((D_80093878 == 2 || D_80093878 == 5) && D_80093880.v[2] == 2) {
+        if ((gOptMenuKind == 2 || gOptMenuKind == 5) && gOptMenu.v[2] == 2) {
 #endif
-            D_80093880.v[2] = 3;
+            gOptMenu.v[2] = 3;
         }
-        if (D_80093880.v[2] > C954_ROW) {
-            D_80093880.v[2] = 0;
+        if (gOptMenu.v[2] > C954_ROW) {
+            gOptMenu.v[2] = 0;
         }
     }
-    switch (D_80093880.v[2]) {
+    switch (gOptMenu.v[2]) {
     case 0:
-        D_80092170[C954_ROW - 2].cy++;
-        func_80035E30(&D_80092170[C954_ROW - 2], &D_8005AC58[D_800972FC], 1);
-        D_80092170[C954_ROW - 1].cy++;
-        func_80035E30(&D_80092170[C954_ROW - 1], &D_8005AC58[D_800972FC], 1);
+        gSprites[C954_ROW - 2].cy++;
+        func_80035E30(&gSprites[C954_ROW - 2], &gOt0[D_800972FC], 1);
+        gSprites[C954_ROW - 1].cy++;
+        func_80035E30(&gSprites[C954_ROW - 1], &gOt0[D_800972FC], 1);
         if (D_800938A8 & 0xA000) {
-            D_80093880.v[3] ^= 1;
+            gOptMenu.v[3] ^= 1;
             Snd_PlaySe(1);
         }
-        if (D_80093878 == 1 || D_80093878 == 4) {
-            D_80092170[C954_ROW].cy++;
-            func_80035E30(&D_80092170[C954_ROW], &D_8005AC58[D_800972FC], 1);
+        if (gOptMenuKind == 1 || gOptMenuKind == 4) {
+            gSprites[C954_ROW].cy++;
+            func_80035E30(&gSprites[C954_ROW], &gOt0[D_800972FC], 1);
             if (D_800938A8 & 0xA0000000) {
-                D_80093880.v[4] ^= 1;
+                gOptMenu.v[4] ^= 1;
                 Snd_PlaySe(1);
             }
         }
         break;
     case 1:
     case 2:
-        D_80092170[D_80093880.v[2] + C954_ROW].cy++;
-        func_80035E30(&D_80092170[D_80093880.v[2] + C954_ROW], &D_8005AC58[D_800972FC], 1);
+        gSprites[gOptMenu.v[2] + C954_ROW].cy++;
+        func_80035E30(&gSprites[gOptMenu.v[2] + C954_ROW], &gOt0[D_800972FC], 1);
         if (D_800938A8 & 0x80008000) {
-            C954_V4(D_80093880.v[2])--;
-            C954_V4(D_80093880.v[2]) &= 3;
+            C954_V4(gOptMenu.v[2])--;
+            C954_V4(gOptMenu.v[2]) &= 3;
             Snd_PlaySe(1);
         }
         if (D_800938A8 & 0x20002000) {
-            C954_V4(D_80093880.v[2])++;
-            C954_V4(D_80093880.v[2]) &= 3;
+            C954_V4(gOptMenu.v[2])++;
+            C954_V4(gOptMenu.v[2]) &= 3;
             Snd_PlaySe(1);
         }
         break;
     case 3:
-        D_80092170[7].cy++;
-        func_80035E30(&D_80092170[7], &D_8005AC58[D_800972FC], 1);
+        gSprites[7].cy++;
+        func_80035E30(&gSprites[7], &gOt0[D_800972FC], 1);
         if (D_800938A8 & 0xA000A000) {
-            D_80093880.v[7] ^= 1;
+            gOptMenu.v[7] ^= 1;
             Snd_PlaySe(1);
         }
         break;
 #ifndef VERSION_JP
     case 4:
-        D_80092170[8].cy++;
-        func_80035E30(&D_80092170[8], &D_8005AC58[D_800972FC], 1);
+        gSprites[8].cy++;
+        func_80035E30(&gSprites[8], &gOt0[D_800972FC], 1);
         if (D_800938A8 & 0x400040) {
             Snd_PlaySe(1);
-            D_80093874 = 1;
+            gOptMenuResult = 1;
         }
         break;
 #endif
     }
     for (i = 0; i < 5; i++) {
-        func_8001E1E8(D_800938B0, &D_80092170[C954_SP], 0, 0);
-        D_80092170[C954_SP].x = D_8001191C[i][C954_V3(i)].x;
-        D_80092170[C954_SP].y = D_8001191C[i][0].y;
-        D_80092170[C954_SP].w = D_8001191C[i][C954_V3(i)].w;
-        D_80092170[C954_SP].h = D_8001191C[i][0].h;
-        D_80092170[C954_SP].u = D_8001191C[i][C954_V3(i)].u;
-        D_80092170[C954_SP].v = D_8001191C[i][C954_V3(i)].v;
-        func_80035E30(&D_80092170[C954_SP], &D_8005AC58[D_800972FC], 1);
+        Tex_SetSprite(D_800938B0, &gSprites[C954_SP], 0, 0);
+        gSprites[C954_SP].x = D_8001191C[i][C954_V3(i)].x;
+        gSprites[C954_SP].y = D_8001191C[i][0].y;
+        gSprites[C954_SP].w = D_8001191C[i][C954_V3(i)].w;
+        gSprites[C954_SP].h = D_8001191C[i][0].h;
+        gSprites[C954_SP].u = D_8001191C[i][C954_V3(i)].u;
+        gSprites[C954_SP].v = D_8001191C[i][C954_V3(i)].v;
+        func_80035E30(&gSprites[C954_SP], &gOt0[D_800972FC], 1);
     }
     {
-    u8 t = D_80093880.v[3] | (D_80093880.v[4] << 4);
-    D_80088690[0] = t;
+    u8 t = gOptMenu.v[3] | (gOptMenu.v[4] << 4);
+    gOptions[0] = t;
     }
-    D_80088690[1] = D_80093880.v[5];
-    D_80088690[2] = D_80093880.v[6];
-    D_80088690[3] = D_80093880.v[7];
+    gOptions[1] = gOptMenu.v[5];
+    gOptions[2] = gOptMenu.v[6];
+    gOptions[3] = gOptMenu.v[7];
 #ifdef VERSION_JP
     if (D_800938A8 & 0x08000800) {
         Snd_PlaySe(4);
-        D_80093874 = 1;
+        gOptMenuResult = 1;
     }
     if (D_800938A8 & 0x400040) {
 #else
     if (D_800938A8 & 0x100010) {
 #endif
-        D_80093880.v[1] = 0x80000000;
+        gOptMenu.v[1] = 0x80000000;
         Snd_PlaySe(4);
     }
 }

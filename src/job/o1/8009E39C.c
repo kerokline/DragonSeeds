@@ -19,23 +19,23 @@ typedef struct {
 } D_8009E738_t;
 
 extern s32 gPadPaused;
-extern D_8009E708_t D_8009E708;
+extern D_8009E708_t gDlgWork;
 extern D_8009E738_t D_8009E738;
-extern s32 D_8008A774;
+extern s32 gFrameCount;
 
 s32 Rng_Range(s32 arg0);
 
 /* US 0x8009E39C (JOB/O1.X) */
-void func_8009E39C(void) {
+void Dlg_AnimateFace(void) {
     s32 t;
 
 #ifndef VERSION_JP
     /* JP has no test of gPadPaused. */
     if (gPadPaused == 0) {
 #endif
-        if (D_8009E708.unk8 != D_8009E708.unkC && D_8009E708.unk14 == 0) {
+        if (gDlgWork.unk8 != gDlgWork.unkC && gDlgWork.unk14 == 0) {
             D_8009E738_t *p;
-            t = D_8008A774 & 3;
+            t = gFrameCount & 3;
             if (t == 0) {
                 s32 v;
                 p = &D_8009E738;
@@ -48,7 +48,7 @@ void func_8009E39C(void) {
             }
         } else {
             D_8009E738_t *q;
-            t = D_8008A774 & 3;
+            t = gFrameCount & 3;
             if (t == 0) {
                 q = &D_8009E738;
                 q->unk8 = 0;

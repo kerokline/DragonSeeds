@@ -7,10 +7,10 @@ void func_80031C78(void);
 
 extern u8 D_800937C4[4];
 extern u8 D_8005AC40[];
-extern s32 D_800884DC;
+extern s32 gSndActive;
 
 /* US 0x8001A938 */
-void func_8001A938(void) {
+void Snd_StopXa(void) {
     D_800937C4[0] = 0;
     D_800937C4[1] = 0;
     D_800937C4[2] = 0;
@@ -20,6 +20,6 @@ void func_8001A938(void) {
     func_80031460(9, D_8005AC40, 0, -1);
     func_80031C78();
 #ifndef VERSION_JP
-    D_800884DC &= 2;
+    gSndActive &= 2;
 #endif
 }

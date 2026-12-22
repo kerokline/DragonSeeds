@@ -11,7 +11,7 @@ s32 func_8004E54C(s32 arg0, s32 arg1, s32 arg2);
 extern Ch16 D_8008AA58[];
 
 /* US 0x80015810 */
-void func_80015810(s32 ch, s32 mode, s32 val) {
+void Pad_SetVibration(s32 ch, s32 mode, s32 val) {
     if (func_8004E54C(ch * 16, 2, 0) != 0) {
         if (mode == 0) {
             D_8008AA58[ch].unk1 = val;

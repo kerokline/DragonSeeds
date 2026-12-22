@@ -7,10 +7,10 @@ void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
 extern s16 D_800972FC;
-extern u8 D_8008A7B0[][20];
+extern u8 gOt2[][20];
 
 /* US 0x800C6134 */
-void func_800C6134(s32 arg0, s32 arg1, s32 arg2) {
+void Ending_DrawNumber(s32 arg0, s32 arg1, s32 arg2) {
     s32 n = arg0;
     Unk24 sp;
     s32 d;
@@ -26,13 +26,13 @@ void func_800C6134(s32 arg0, s32 arg1, s32 arg2) {
     if (n == 0) {
         sp.unkE = 0x60;
         sp.unkF = 0x60;
-        func_80035E30(&sp, D_8008A7B0[D_800972FC], 1);
+        func_80035E30(&sp, gOt2[D_800972FC], 1);
     } else {
         while (n != 0) {
             d = n % 10;
             sp.unkF = 0x60;
             sp.unkE = d * 16 + 0x60;
-            func_80035E30(&sp, D_8008A7B0[D_800972FC], 1);
+            func_80035E30(&sp, gOt2[D_800972FC], 1);
             sp.unk4 -= 12;
             n /= 10;
         }

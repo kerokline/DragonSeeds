@@ -22,20 +22,20 @@ typedef struct {
     u16 cy;
 } TexInfo;
 
-extern TexInfo D_8008D830[];
+extern TexInfo gTextures[];
 
 /* US 0x8001E1E8 */
-void func_8001E1E8(s32 idx, GsSPRITE *sp, s32 trans, s32 rate) {
-    sp->attribute = ((D_8008D830[idx].mode & 3) << 24) | (trans << 30) | (rate << 28);
+void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate) {
+    sp->attribute = ((gTextures[idx].mode & 3) << 24) | (trans << 30) | (rate << 28);
     sp->x = 0;
     sp->y = 0;
     sp->w = 0x100;
     sp->h = 0x100;
-    sp->tpage = (D_8008D830[idx].x >> 6) + ((D_8008D830[idx].y >> 8) << 4);
-    sp->u = D_8008D830[idx].x % 64;
-    sp->v = D_8008D830[idx].y % 256;
-    sp->cx = D_8008D830[idx].cx;
-    sp->cy = D_8008D830[idx].cy;
+    sp->tpage = (gTextures[idx].x >> 6) + ((gTextures[idx].y >> 8) << 4);
+    sp->u = gTextures[idx].x % 64;
+    sp->v = gTextures[idx].y % 256;
+    sp->cx = gTextures[idx].cx;
+    sp->cy = gTextures[idx].cy;
     sp->r = 0x80;
     sp->g = 0x80;
     sp->b = 0x80;

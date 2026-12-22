@@ -3,7 +3,7 @@
 /* Functions in the US exe that are not named yet. */
 void Snd_PlaySe(s32 arg0);
 
-void func_800BF980(void);
+void Dlg_ResetText(void);
 void Dlg_DrawNextIcon(void);
 
 typedef struct {
@@ -41,7 +41,7 @@ typedef struct {
 } Unk84350;
 
 extern s32 gReceptionStep;
-extern s16 D_8008A750[];
+extern s16 gFade[];
 extern Unk84350 gSave;
 extern u8 gDlgLineDone;
 extern void *gDlgText;
@@ -53,16 +53,16 @@ extern u8 D_80101B80[];
 extern u8 D_80101708[];
 extern u8 D_801015FC[];
 extern u8 D_801014F0[];
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern UnkD128 gDlgTextState;
 extern s32 gPadPressed;
 extern s32 gDlgTextDone;
-extern u8 D_80100BD1;
+extern u8 gShopMenuOpen;
 
 /* US 0x800CC11C */
 void Reception_Talk(void) {
     if (gReceptionStep < 0) {
-        if (D_8008A750[3] != 0) {
+        if (gFade[3] != 0) {
             return;
         }
         gReceptionStep &= 0x7FFFFFFF;
@@ -94,16 +94,16 @@ void Reception_Talk(void) {
         }
         gDlgLineDone = 0;
     }
-    if (D_8008A750[3] == 0 && D_8008A750[0] == 0) {
-        if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 &&
-            D_80092170[6].unk14 == 0x80 &&
+    if (gFade[3] == 0 && gFade[0] == 0) {
+        if (gDlgLineDone != 0 && gSprites[7].unk4 == 0 &&
+            gSprites[6].unk14 == 0x80 &&
             (gDlgTextState.unk18 != 0 || gDlgTextState.unk1C != 0)) {
             Dlg_DrawNextIcon();
         }
-        if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && D_80100BD1 != 0) {
+        if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && gShopMenuOpen != 0) {
             Snd_PlaySe(3);
             gReceptionStep = 0x80000002;
-            func_800BF980();
+            Dlg_ResetText();
         }
     }
 }

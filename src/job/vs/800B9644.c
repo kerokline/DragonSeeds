@@ -1,33 +1,33 @@
 #include "common.h"
 
-void func_80018E8C(void);
+void Snd_UpdateXa(void);
 s32 func_80049D70(void);
-void func_800BFDC8(void);
-void func_800BFEB8(void);
-void func_800BFFF4(void);
-void func_800C0264(void);
-void func_800C0508(void);
-void func_800C0EF4(void);
-void func_800C1464(void);
-void func_800C1594(void);
-void func_800C276C(void);
-void func_800C3218(void);
-void func_800C3E58(void);
-void func_800C409C(void);
+void Battle_PlaySeRequests(void);
+void Battle_UpdateDemo(void);
+void Fighter_DrawBoth(void);
+void Battle_ClipFloorToHorizon(void);
+void Cam_Update(void);
+void Cam_StepOrbit(void);
+void Fighter_StepAnims(void);
+void Hud_Draw(void);
+void Battle_DrawArena(void);
+void Fx_RunSequences(void);
+void Fx_UpdateScreenFlash(void);
+void Battle_UpdateVibration(void);
 
 extern s32 gPadPaused;
 extern s16 gBattleSetup[];
 extern s32 D_800884A4;
 extern s16 D_8008A782;
 extern s32 gPadPressed;
-extern void (*D_800C793C[])(void);
-extern s32 D_800EDB18;
-extern s32 D_800EDC00;
+extern void (*gBattlePhaseFuncs[])(void);
+extern s32 gFlashStep;
+extern s32 gBattleFlags;
 extern void (*D_800EF0EC)(void);
-extern s32 D_800EF890[];
-extern s32 D_800F0518;
-extern s32 D_800F0570;
-extern s32 D_800FBA08;
+extern s32 gSeRequest[];
+extern s32 gBattlePhase;
+extern s32 gBattlePadPressed;
+extern s32 gBattlePausedPhase;
 extern s32 D_800FBA30;
 
 /* US 0x800B9644. The volatile store keeps a store that retail has and that
@@ -41,79 +41,79 @@ void func_800B9644(void) {
     s32 c;
 #endif
 
-    D_800EF890[0] = -1;
-    D_800EF890[1] = -1;
+    gSeRequest[0] = -1;
+    gSeRequest[1] = -1;
     if (gBattleSetup[0] != 0) {
         gBattleSetup[0] = 0;
         D_8008A782 = 0;
-        D_800F0518 = 0x80000000;
+        gBattlePhase = 0x80000000;
     }
 #ifndef VERSION_JP
     c = gPadPressed;
-    D_800F0570 = c;
+    gBattlePadPressed = c;
     switch (gBattleSetup[1]) {
     case 0:
     case 1:
-        D_800F0570 = c & 0xFFFF;
+        gBattlePadPressed = c & 0xFFFF;
         break;
     case 3:
-        D_800F0570 = 0;
+        gBattlePadPressed = 0;
         break;
     }
     if (gPadPaused != 0) {
-        if (D_800FBA08 == -1) {
-            a = D_800F0518;
-            D_800F0518 = 0x80000008;
-            b = D_800EDB18;
-            D_800EDB18 = 0;
-            t = D_800EDC00 | 0x100000;
-            *(volatile s32 *)&D_800EDC00 = t;
+        if (gBattlePausedPhase == -1) {
+            a = gBattlePhase;
+            gBattlePhase = 0x80000008;
+            b = gFlashStep;
+            gFlashStep = 0;
+            t = gBattleFlags | 0x100000;
+            *(volatile s32 *)&gBattleFlags = t;
             t &= ~1;
             t &= ~2;
-            D_800EDC00 = t;
-            D_800FBA08 = a;
+            gBattleFlags = t;
+            gBattlePausedPhase = a;
             D_800FBA30 = b;
         }
     } else {
-        c = D_800FBA08;
+        c = gBattlePausedPhase;
         if (c != -1) {
-            D_800F0518 = c;
-            D_800FBA08 = -1;
-            D_800EDC00 &= ~0x100000;
+            gBattlePhase = c;
+            gBattlePausedPhase = -1;
+            gBattleFlags &= ~0x100000;
             if ((u16)c != 7) {
-                D_800EDC00 |= 3;
-                D_800EDB18 = D_800FBA30;
+                gBattleFlags |= 3;
+                gFlashStep = D_800FBA30;
             }
         }
     }
 #endif
-    D_800EF0EC = *(D_800C793C + D_800F0518);
+    D_800EF0EC = *(gBattlePhaseFuncs + gBattlePhase);
     D_800EF0EC();
-    if (D_800EDC00 & 0x10000) {
-        func_800C1594();
-        func_800C1464();
-        func_800C0264();
+    if (gBattleFlags & 0x10000) {
+        Hud_Draw();
+        Fighter_StepAnims();
+        Battle_ClipFloorToHorizon();
         if (D_800884A4 != 0) {
-            if (D_800EDC00 & 0x02000000) {
-                func_800C276C();
+            if (gBattleFlags & 0x02000000) {
+                Battle_DrawArena();
             }
-            func_800C3E58();
+            Fx_UpdateScreenFlash();
         }
 #ifndef VERSION_JP
-        if (!(D_800EDC00 & 0x100000))
+        if (!(gBattleFlags & 0x100000))
 #endif
         {
-            func_800C3218();
-            func_800C0EF4();
-            func_800C0508();
-            func_800C409C();
+            Fx_RunSequences();
+            Cam_StepOrbit();
+            Cam_Update();
+            Battle_UpdateVibration();
         }
-        func_800BFFF4();
-        func_800BFDC8();
-        if (D_800EDC00 & 0x01000000) {
-            func_800BFEB8();
+        Fighter_DrawBoth();
+        Battle_PlaySeRequests();
+        if (gBattleFlags & 0x01000000) {
+            Battle_UpdateDemo();
         }
     }
     func_80049D70();
-    func_80018E8C();
+    Snd_UpdateXa();
 }

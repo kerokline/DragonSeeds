@@ -3,7 +3,7 @@
 /* JP (JP disc): the save is smaller (0xD80 bytes), the text rows have other
    lengths and glyphs 12 pixels wide, the pad masks are other, and there is no
    pause flag. States 10, 12, 14 and 16 draw the panels in the state. On US the
-   panels are drawn after the switch, and D_800C2558[2] and D_800C2564 select
+   panels are drawn after the switch, and gLoadGameMessage[2] and D_800C2564 select
    them. */
 #ifdef VERSION_JP
 #define SAVE_SIZE 0xD80
@@ -21,8 +21,8 @@
 #define HELP_LEN 15
 #define ASK_LEN 18
 #define ASK_X 0x34
-#define MSG_KIND D_800C2558[1]
-#define DRAW_STATE D_800C25A0[0]
+#define MSG_KIND gLoadGameMessage[1]
+#define DRAW_STATE gDmSteps[0]
 #else
 #define SAVE_SIZE 0x1000
 #define SAVE_TAG 0xFE3
@@ -113,16 +113,16 @@ typedef struct {
 
 extern s16 D_8008A952;
 extern s32 gDmModeState;
-extern s32 D_800C25A0[];
-extern s32 D_800C2548;
-extern s32 D_800C2558[4];
+extern s32 gDmSteps[];
+extern s32 gTitleGlowFrame;
+extern s32 gLoadGameMessage[4];
 extern s32 D_800C255C;
 extern s32 D_800C2560;
 extern s32 D_800C2564;
 extern s32 D_800C2568;
 extern s32 D_800C256C;
 extern s32 D_800C2570;
-extern s32 D_800C2708[15];
+extern s32 gDmVars[15];
 extern D_8008D770_t gCardPort[];
 extern D_8008D800_t gCardRequest;
 extern Entry28 gCardDir[][15];
@@ -132,8 +132,8 @@ extern Save gSave[];
 extern s32 D_800863A0;
 extern char D_800863AC[];
 extern Str17 D_8008A858;
-extern Str8 D_80088690;
-extern Str4 D_8008A718;
+extern Str8 gOptions;
+extern Str4 gSoundOptions;
 extern char D_8009D964[];
 extern char D_8009D9B0[];
 extern Str17 BLANK_TEXT;
@@ -148,46 +148,46 @@ extern char D_8009DA40[];
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
 extern s16 D_8008A756;
-extern u8 D_800884C0;
-extern s32 D_8008A774;
+extern u8 gNowLoading;
+extern s32 gFrameCount;
 extern s32 gMode;
 extern s32 D_800AFCA4;
 extern s32 gPadPaused;
-extern u8 D_800AFDD0[];
+extern u8 gTitleItemRects[];
 extern Sprite D_80092248[];
 extern Sprite D_800922B4[];
-extern Sprite2 D_80092170[];
-extern Poly D_800931F8[];
+extern Sprite2 gSprites[];
+extern Poly gBoxes[];
 extern s16 D_800972FC;
-extern S20 D_8008A7B0[];
-extern S20 D_8008A7D8[];
-extern S20 D_8005AC58[];
+extern S20 gOt2[];
+extern S20 gOt3[];
+extern S20 gOt0[];
 extern s16 *D_800B09F4[];
 extern s16 D_800B092C[][HELP_LEN];
 extern s16 D_800B098C[][ASK_LEN];
 extern s16 D_800B0AEC[];
 extern u8 D_800B0AF4[];
 
-s32 func_8001A624(void);
-void func_80018218(D_8008D800_t arg0);
+s32 Card_Sync(void);
+void Card_Update(D_8008D800_t arg0);
 void func_8004A140(char *, ...);
 s32 func_80049FE0(void *, char *, s32);
 void func_80049ED0(char *, void *);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Mem_Clear(void *, s32);
 void Snd_PlaySe(s32);
-void func_80019540(s32, s32, s32, s32 *, s32 *);
-void func_8009F30C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_800A32A4(s32);
-void func_8001AE4C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_8001AF50(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void Menu_MoveListCursor(s32, s32, s32, s32 *, s32 *);
+void Title_DrawItemFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void LoadGame_DrawSaveInfo(s32);
+void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void Box_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_80035610(void *, S20 *, s32);
 void func_80035360(void *, S20 *, s32);
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
 /* US 0x800A1624 (JOB/DM.X) */
-void func_800A1624(void) {
+void LoadGame_Run(void) {
     s32 i;
     s32 j;
     s32 port;
@@ -202,9 +202,9 @@ void func_800A1624(void) {
 
     if (D_8008A952 != 0) {
         for (i = 14; i >= 0; i--) {
-            D_800C2708[i] = 0;
+            gDmVars[i] = 0;
         }
-        D_800C25A0[0] = 0;
+        gDmSteps[0] = 0;
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
         Mem_Clear(&gSave[0], SAVE_SIZE);
         Mem_Clear(&gSave[1], SAVE_SIZE);
@@ -214,89 +214,89 @@ void func_800A1624(void) {
         D_8008A952 = 0;
     }
     port = 0;
-    switch (D_800C25A0[0]) {
+    switch (gDmSteps[0]) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
-        D_800C2558[0] = 0;
-        D_800C2558[1] = 0;
+        gLoadGameMessage[0] = 0;
+        gLoadGameMessage[1] = 0;
 #ifndef VERSION_JP
-        D_800C2558[2] = 0;
-        D_800C2558[3] = 0;
+        gLoadGameMessage[2] = 0;
+        gLoadGameMessage[3] = 0;
 #endif
-        D_800C25A0[0]++;
+        gDmSteps[0]++;
     case 1:
-        if (func_8001A624() == -1) {
+        if (Card_Sync() == -1) {
             gCardPort[port].unk20 = 0;
             gCardRequest.unk0 = port;
-            D_800C25A0[0]++;
+            gDmSteps[0]++;
         }
-        D_800C2558[0] = 0;
-        D_800C2558[1] = 0;
+        gLoadGameMessage[0] = 0;
+        gLoadGameMessage[1] = 0;
         break;
     case 2:
-        func_80018218(gCardRequest);
-        D_800C2558[0] = 0;
-        D_800C2558[1] = 0;
+        Card_Update(gCardRequest);
+        gLoadGameMessage[0] = 0;
+        gLoadGameMessage[1] = 0;
         if (gCardPort[port].unk20 != 0) {
-            D_800C25A0[0]++;
+            gDmSteps[0]++;
         }
         break;
     case 3:
         D_800C2570 = 0;
         D_800C256C = 0;
-        D_800C25A0[0]++;
+        gDmSteps[0]++;
     case 4:
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
 #ifndef VERSION_JP
         if (gPadPaused != 0) {
             break;
         }
 #endif
         if (gCardPort[port].unk0 == 3 || gCardPort[port].unk28 != 0) {
-            D_800C2558[0] = 0;
-            D_800C2558[1] = 0;
+            gLoadGameMessage[0] = 0;
+            gLoadGameMessage[1] = 0;
 #ifndef VERSION_JP
-            D_800C2558[2] = 0;
-            D_800C2558[3] = 0;
+            gLoadGameMessage[2] = 0;
+            gLoadGameMessage[3] = 0;
 #endif
         } else if (gCardPort[port].unk0 == 1 && gCardPort[port].unk18 == 0) {
-            D_800C2558[0] = 1;
-            D_800C2558[1] = 1;
+            gLoadGameMessage[0] = 1;
+            gLoadGameMessage[1] = 1;
 #ifndef VERSION_JP
-            D_800C2558[2] = 0;
-            D_800C2558[3] = 0;
+            gLoadGameMessage[2] = 0;
+            gLoadGameMessage[3] = 0;
 #endif
             if (gPadPressed & (PAD_OK | PAD_BACK)) {
                 Snd_PlaySe(4);
-                D_800C25A0[0] = 0x14;
+                gDmSteps[0] = 0x14;
             }
         } else if (gCardPort[port].unk0 == 2) {
-            D_800C2558[0] = 2;
-            D_800C2558[1] = 1;
+            gLoadGameMessage[0] = 2;
+            gLoadGameMessage[1] = 1;
 #ifndef VERSION_JP
-            D_800C2558[2] = 0;
-            D_800C2558[3] = 0;
+            gLoadGameMessage[2] = 0;
+            gLoadGameMessage[3] = 0;
 #endif
             if (gPadPressed & (PAD_OK | PAD_BACK)) {
                 Snd_PlaySe(4);
-                D_800C25A0[0] = 0x14;
+                gDmSteps[0] = 0x14;
             }
         } else if (gCardPort[port].unk4 == 4) {
-            D_800C2558[0] = 3;
-            D_800C2558[1] = 1;
+            gLoadGameMessage[0] = 3;
+            gLoadGameMessage[1] = 1;
 #ifndef VERSION_JP
-            D_800C2558[2] = 0;
-            D_800C2558[3] = 0;
+            gLoadGameMessage[2] = 0;
+            gLoadGameMessage[3] = 0;
 #endif
             if (gPadPressed & (PAD_OK | PAD_BACK)) {
                 Snd_PlaySe(4);
-                D_800C25A0[0] = 0x14;
+                gDmSteps[0] = 0x14;
             }
         } else {
-            D_800C25A0[0]++;
+            gDmSteps[0]++;
 #ifndef VERSION_JP
-            D_800C2558[2] = 0;
-            D_800C2558[3] = 0;
+            gLoadGameMessage[2] = 0;
+            gLoadGameMessage[3] = 0;
 #endif
         }
         break;
@@ -309,50 +309,50 @@ void func_800A1624(void) {
                 j++;
             }
         }
-        D_800C2708[3] = j;
-        D_800C2708[1] = 0;
-        D_800C2708[2] = 0;
-        D_800C25A0[0]++;
+        gDmVars[3] = j;
+        gDmVars[1] = 0;
+        gDmVars[2] = 0;
+        gDmSteps[0]++;
     case 6:
-        if (D_800C2708[3] == 0) {
-            func_80018218(gCardRequest);
+        if (gDmVars[3] == 0) {
+            Card_Update(gCardRequest);
             if (D_800C2570 < 4) {
                 func_8004A140(D_8009D9B0, D_800C2570);
                 gCardPort[port].unk1C = 5;
-                D_800C25A0[0] = 4;
-                D_800C2558[0] = 0;
-                D_800C2558[1] = 0;
+                gDmSteps[0] = 4;
+                gLoadGameMessage[0] = 0;
+                gLoadGameMessage[1] = 0;
                 D_800C2570++;
             } else {
-                D_800C2558[0] = 3;
-                D_800C2558[1] = 1;
+                gLoadGameMessage[0] = 3;
+                gLoadGameMessage[1] = 1;
             }
             if (gCardPort[port].unk0 == 3 || gCardPort[port].unk0 == 1) {
-                D_800C25A0[0] = 3;
+                gDmSteps[0] = 3;
             }
             if (gPadPressed & (PAD_OK | PAD_BACK)) {
-                D_800C25A0[0] = 0x14;
+                gDmSteps[0] = 0x14;
             }
             break;
         }
-        D_800C25A0[0]++;
+        gDmSteps[0]++;
     case 7:
         gCardRequest.unk0 = port;
-        func_80049ED0(gCardRequest.unk4, &gCardDir[port][D_800920A0[port][D_800C2708[1]]]);
+        func_80049ED0(gCardRequest.unk4, &gCardDir[port][D_800920A0[port][gDmVars[1]]]);
         gCardRequest.unk24 = 0x200;
         gCardRequest.unk28 = 0x80;
-        gCardRequest.unk20 = D_800922F0[port][D_800C2708[1]];
+        gCardRequest.unk20 = D_800922F0[port][gDmVars[1]];
         gCardPort[port].unk1C = 3;
         gCardPort[port].unk8[0] = 8;
-        D_800C25A0[0]++;
+        gDmSteps[0]++;
     case 8:
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         switch (gCardPort[port].unk8[0]) {
         case 0:
-            if (++D_800C2708[1] >= D_800C2708[3]) {
-                D_800C25A0[0]++;
+            if (++gDmVars[1] >= gDmVars[3]) {
+                gDmSteps[0]++;
             } else {
-                D_800C25A0[0] = 7;
+                gDmSteps[0] = 7;
             }
             break;
         case 8:
@@ -360,142 +360,142 @@ void func_800A1624(void) {
         default:
             if (D_800C256C == 0) {
                 D_800C256C = 1;
-                D_800C25A0[0] = 4;
+                gDmSteps[0] = 4;
             } else {
-                D_800C25A0[0] = 0x11;
+                gDmSteps[0] = 0x11;
             }
             break;
         }
         if (gCardPort[port].unk0 == 3 || gCardPort[port].unk0 == 1) {
-            D_800C25A0[0] = 3;
+            gDmSteps[0] = 3;
         }
         break;
     case 9:
-        D_800C2708[0] = 0;
-        D_800C2708[1] = 0;
+        gDmVars[0] = 0;
+        gDmVars[1] = 0;
 #ifndef VERSION_JP
         if (gPadPaused != 0) {
             break;
         }
 #endif
-        D_800C25A0[0]++;
+        gDmSteps[0]++;
     case 10:
-        func_80018218(gCardRequest);
-        func_80019540(6, gPadRepeat, D_800C2708[3], &D_800C2708[0], &D_800C2708[1]);
-        D_800C2558[0] = 5;
-        D_800C2558[1] = 0;
+        Card_Update(gCardRequest);
+        Menu_MoveListCursor(6, gPadRepeat, gDmVars[3], &gDmVars[0], &gDmVars[1]);
+        gLoadGameMessage[0] = 5;
+        gLoadGameMessage[1] = 0;
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 #ifndef VERSION_JP
-        D_800C2558[2] = 1;
-        D_800C2558[3] = 1;
+        gLoadGameMessage[2] = 1;
+        gLoadGameMessage[3] = 1;
 #else
-        func_800A32A4(port);
-        func_8001AF50(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x40, 0x40, 0x40);
+        LoadGame_DrawSaveInfo(port);
+        Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x40, 0x40, 0x40);
         i = 2;
-        func_80035360(&D_800931F8[i], &D_8005AC58[D_800972FC], 4);
-        m = D_800C2708[3] - D_800C2708[1];
+        func_80035360(&gBoxes[i], &gOt0[D_800972FC], 4);
+        m = gDmVars[3] - gDmVars[1];
         n = 6;
         if (m < 7) {
             n = m;
         }
-        for (j = D_800C2708[1]; j < D_800C2708[1] + n; j++) {
+        for (j = gDmVars[1]; j < gDmVars[1] + n; j++) {
             for (i = 0; i < 6; i++) {
-                Text_DrawGlyph(D_800922F0[0][port * 15 + j][i], i * 12 + 0x20, (j - D_800C2708[1]) * 16 + 0x70, 3);
+                Text_DrawGlyph(D_800922F0[0][port * 15 + j][i], i * 12 + 0x20, (j - gDmVars[1]) * 16 + 0x70, 3);
             }
         }
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(D_800B0AEC[i], i * 8 + 0x30, 0x58, 3);
         }
-        func_8001AE4C(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        D_80092170[0].unkE = D_800B0AF4[4];
-        D_80092170[0].unkF = D_800B0AF4[6];
-        func_80035610(&D_80092170[0], &D_8005AC58[D_800972FC], 3);
-        if (D_800C2708[1] > 0) {
-            func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x40, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
-            func_80035610(&D_80092170[1], &D_8005AC58[D_800972FC], 3);
+        Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
+        gSprites[0].unkE = D_800B0AF4[4];
+        gSprites[0].unkF = D_800B0AF4[6];
+        func_80035610(&gSprites[0], &gOt0[D_800972FC], 3);
+        if (gDmVars[1] > 0) {
+            Sprite_Set(1, 0, 0x300, 0x100, 0, 0x40, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
+            func_80035610(&gSprites[1], &gOt0[D_800972FC], 3);
         }
-        if (D_800C2708[1] + 6 <= D_800C2708[3] - 1) {
-            func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x40, 0xD0, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-            func_80035610(&D_80092170[1], &D_8005AC58[D_800972FC], 3);
+        if (gDmVars[1] + 6 <= gDmVars[3] - 1) {
+            Sprite_Set(1, 0, 0x300, 0x100, 0, 0x40, 0xD0, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
+            func_80035610(&gSprites[1], &gOt0[D_800972FC], 3);
         }
-        func_8001AF50(1, 0x50000000, -0x80, -0x78, 0x48, 0x10, 0x96, 0x32, 0);
+        Box_Set(1, 0x50000000, -0x80, -0x78, 0x48, 0x10, 0x96, 0x32, 0);
         i = 1;
-        x = D_8008A774 * 8;
+        x = gFrameCount * 8;
         j = x & 0xFF;
         if (x & 0x80) {
             c = 0x11F - j;
         } else {
             c = j + 0x20;
         }
-        D_800931F8[i].unk6 = D_800C2708[0] * 16 - 8;
-        D_800931F8[i].unkC = c;
-        D_800931F8[i].unkD = c;
-        D_800931F8[i].unkE = c;
-        func_80035360(&D_800931F8[1], &D_8005AC58[D_800972FC], 4);
+        gBoxes[i].unk6 = gDmVars[0] * 16 - 8;
+        gBoxes[i].unkC = c;
+        gBoxes[i].unkD = c;
+        gBoxes[i].unkE = c;
+        func_80035360(&gBoxes[1], &gOt0[D_800972FC], 4);
 #endif
         if (gCardPort[port].unk0 == 3 || gCardPort[port].unk0 == 1) {
-            D_800C25A0[0] = 3;
+            gDmSteps[0] = 3;
         }
         if (gPadPressed & PAD_OK) {
             Snd_PlaySe(1);
-            D_800C25A0[0]++;
+            gDmSteps[0]++;
         } else if (gPadPressed & PAD_BACK) {
             Snd_PlaySe(4);
-            D_800C25A0[0] = 0x14;
+            gDmSteps[0] = 0x14;
         }
         break;
     case 11:
 #ifndef VERSION_JP
         D_800C2564 = 0;
 #endif
-        D_800C25A0[0]++;
+        gDmSteps[0]++;
     case 12:
-        func_80018218(gCardRequest);
-        D_800C2558[0] = 6;
-        D_800C2558[1] = 0;
+        Card_Update(gCardRequest);
+        gLoadGameMessage[0] = 6;
+        gLoadGameMessage[1] = 0;
 #ifndef VERSION_JP
-        D_800C2558[2] = 2;
+        gLoadGameMessage[2] = 2;
 #else
-        func_800A32A4(port);
-        func_8001AF50(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x96, 0x32, 0);
+        LoadGame_DrawSaveInfo(port);
+        Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x96, 0x32, 0);
         i = 2;
-        x = D_8008A774 * 8;
+        x = gFrameCount * 8;
         j = x & 0xFF;
         if (x & 0x80) {
             c = 0x11F - j;
         } else {
             c = j + 0x20;
         }
-        D_800931F8[i].unkC = c;
-        D_800931F8[i].unkD = c;
-        D_800931F8[i].unkE = c;
-        func_80035360(&D_800931F8[i], &D_8005AC58[D_800972FC], 4);
+        gBoxes[i].unkC = c;
+        gBoxes[i].unkD = c;
+        gBoxes[i].unkE = c;
+        func_80035360(&gBoxes[i], &gOt0[D_800972FC], 4);
 #endif
         if (gCardPort[port].unk0 == 3 || gCardPort[port].unk0 == 1) {
-            D_800C25A0[0] = 3;
+            gDmSteps[0] = 3;
         }
         if (gPadPressed & PAD_OK) {
             Snd_PlaySe(1);
-            D_800C25A0[0]++;
+            gDmSteps[0]++;
         } else if (gPadPressed & PAD_BACK) {
             Snd_PlaySe(4);
-            D_800C25A0[0] = 10;
+            gDmSteps[0] = 10;
         }
         break;
     case 13:
         gCardRequest.unk0 = port;
-        func_80049ED0(gCardRequest.unk4, &gCardDir[port][D_800920A0[port][D_800C2708[0] + D_800C2708[1]]]);
+        func_80049ED0(gCardRequest.unk4, &gCardDir[port][D_800920A0[port][gDmVars[0] + gDmVars[1]]]);
         gCardRequest.unk20 = gSave;
         gCardRequest.unk24 = 0x1000;
         gCardRequest.unk28 = SAVE_SIZE;
         gCardPort[port].unk1C = 3;
         gCardPort[port].unk8[0] = 8;
-        D_800C25A0[0]++;
+        gDmSteps[0]++;
     case 14:
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         switch (gCardPort[port].unk8[0]) {
         case 0:
-            func_80049ED0(D_800863AC, &gCardDir[port][D_800920A0[port][D_800C2708[0] + D_800C2708[1]]]);
+            func_80049ED0(D_800863AC, &gCardDir[port][D_800920A0[port][gDmVars[0] + gDmVars[1]]]);
             D_8008A858 = BLANK_TEXT;
             for (i = 0; i < NAME_SIZE; i++) {
                 D_8008A858.s[i] = gSave[0].unk0[i + NAME_OFFSET];
@@ -510,43 +510,43 @@ void func_800A1624(void) {
             b = *p;
             func_8004A140(D_8009D9F4, sum, b);
             if (sum == b) {
-                D_800C25A0[0] = 0x64;
+                gDmSteps[0] = 0x64;
             } else {
-                D_800C25A0[0] = 0xF;
+                gDmSteps[0] = 0xF;
             }
             break;
         case 8:
             break;
         default:
             func_8004A140(D_8009DA04);
-            D_800C25A0[0] = 0xF;
+            gDmSteps[0] = 0xF;
             break;
         }
-        D_800C2558[0] = 7;
-        D_800C2558[1] = 0;
+        gLoadGameMessage[0] = 7;
+        gLoadGameMessage[1] = 0;
 #ifndef VERSION_JP
-        D_800C2558[2] = 1;
+        gLoadGameMessage[2] = 1;
 #else
-        func_800A32A4(port);
-        func_8001AF50(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x80, 0x80, 0x80);
+        LoadGame_DrawSaveInfo(port);
+        Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x80, 0x80, 0x80);
         i = 2;
-        func_80035360(&D_800931F8[i], &D_8005AC58[D_800972FC], 4);
+        func_80035360(&gBoxes[i], &gOt0[D_800972FC], 4);
 #endif
         break;
     case 15:
         gCardRequest.unk0 = port;
-        func_80049ED0(gCardRequest.unk4, &gCardDir[port][D_800920A0[port][D_800C2708[0] + D_800C2708[1]]]);
+        func_80049ED0(gCardRequest.unk4, &gCardDir[port][D_800920A0[port][gDmVars[0] + gDmVars[1]]]);
         gCardRequest.unk20 = gSave;
         gCardRequest.unk28 = SAVE_SIZE;
         gCardRequest.unk24 = 0;
         gCardPort[port].unk1C = 3;
         gCardPort[port].unk8[0] = 8;
-        D_800C25A0[0]++;
+        gDmSteps[0]++;
     case 16:
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         switch (gCardPort[port].unk8[0]) {
         case 0:
-            func_80049ED0(D_800863AC, &gCardDir[port][D_800920A0[port][D_800C2708[0] + D_800C2708[1]]]);
+            func_80049ED0(D_800863AC, &gCardDir[port][D_800920A0[port][gDmVars[0] + gDmVars[1]]]);
             D_8008A858 = BLANK_TEXT;
             for (i = 0; i < NAME_SIZE; i++) {
                 D_8008A858.s[i] = gSave[0].unk0[i + NAME_OFFSET];
@@ -561,27 +561,27 @@ void func_800A1624(void) {
             b = *p;
             func_8004A140(D_8009DA30, sum, b);
             if (sum == b) {
-                D_800C25A0[0] = 0x64;
+                gDmSteps[0] = 0x64;
             } else {
-                D_800C25A0[0] = 0x11;
+                gDmSteps[0] = 0x11;
             }
             break;
         case 8:
-            D_800C2558[0] = 7;
-            D_800C2558[1] = 0;
+            gLoadGameMessage[0] = 7;
+            gLoadGameMessage[1] = 0;
             break;
         default:
             func_8004A140(D_8009DA40);
-            D_800C25A0[0] = 0x11;
+            gDmSteps[0] = 0x11;
             break;
         }
 #ifndef VERSION_JP
         D_800C2560 = 1;
 #else
-        func_800A32A4(port);
-        func_8001AF50(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x80, 0x80, 0x80);
+        LoadGame_DrawSaveInfo(port);
+        Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x80, 0x80, 0x80);
         i = 2;
-        func_80035360(&D_800931F8[i], &D_8005AC58[D_800972FC], 4);
+        func_80035360(&gBoxes[i], &gOt0[D_800972FC], 4);
 #endif
         break;
     case 17:
@@ -590,19 +590,19 @@ void func_800A1624(void) {
             break;
         }
 #endif
-        D_800C2558[0] = 4;
-        D_800C2558[1] = 1;
+        gLoadGameMessage[0] = 4;
+        gLoadGameMessage[1] = 1;
 #ifndef VERSION_JP
-        D_800C2558[2] = 0;
-        D_800C2558[3] = 0;
+        gLoadGameMessage[2] = 0;
+        gLoadGameMessage[3] = 0;
 #endif
         if (gPadPressed & (PAD_OK | PAD_BACK)) {
-            D_800C25A0[0] = 0x14;
+            gDmSteps[0] = 0x14;
         }
         break;
     case 20:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
-        D_800C25A0[0]++;
+        gDmSteps[0]++;
     case 21:
 #ifndef VERSION_JP
         if (D_8008A756 != 0 || gPadPaused != 0) {
@@ -611,7 +611,7 @@ void func_800A1624(void) {
 #endif
             break;
         }
-        D_800C25A0[0]++;
+        gDmSteps[0]++;
         break;
     case 22:
         gDmModeState = 0x10007;
@@ -621,32 +621,32 @@ void func_800A1624(void) {
         if (gPadPaused != 0) {
             break;
         }
-        D_800C2558[2] = 0;
-        D_800C2558[3] = 0;
+        gLoadGameMessage[2] = 0;
+        gLoadGameMessage[3] = 0;
 #endif
         Fade_Start(0x10001, 0x20, 0x50000000, 0);
-        D_800C25A0[0]++;
+        gDmSteps[0]++;
     case 101:
         if (D_8008A756 != 0) {
             break;
         }
-        D_800884C0 = 1;
-        D_800C25A0[0]++;
+        gNowLoading = 1;
+        gDmSteps[0]++;
         break;
     default:
-        D_80088690 = gSave[0].unkFE7;
-        D_8008A718 = gSave[0].unkFE3;
+        gOptions = gSave[0].unkFE7;
+        gSoundOptions = gSave[0].unkFE3;
         gMode = D_800AFCA4;
         break;
     }
-    D_800C2548++;
-    if (D_800C2548 >= 14) {
-        D_800C2548 = 0;
+    gTitleGlowFrame++;
+    if (gTitleGlowFrame >= 14) {
+        gTitleGlowFrame = 0;
     }
-    func_8009F30C(1, 0x20, 0x28, D_800AFDD0[6]);
-    func_8001AE4C(6, 0, 0x340, 0, 0x50000000, 0x20, 0x28, D_800AFDD0[2], D_800AFDD0[3], D_800AFDD0[4], D_800AFDD0[5], 0x3A0, 0x1E0);
-    func_80035610(D_80092248, &D_8008A7B0[D_800972FC], 0);
-    tbl = D_800B09F4[D_800C2558[0]];
+    Title_DrawItemFrame(1, 0x20, 0x28, gTitleItemRects[6]);
+    Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x28, gTitleItemRects[2], gTitleItemRects[3], gTitleItemRects[4], gTitleItemRects[5], 0x3A0, 0x1E0);
+    func_80035610(D_80092248, &gOt2[D_800972FC], 0);
+    tbl = D_800B09F4[gLoadGameMessage[0]];
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (j = 0; j < 3; j++) {
         for (i = 0; i < MSG_LEN; i++) {
@@ -662,7 +662,7 @@ void func_800A1624(void) {
     }
 #ifndef VERSION_JP
     if (gPadPaused == 0) {
-        D_800C2568 = D_800C25A0[0];
+        D_800C2568 = gDmSteps[0];
     }
 #endif
     if (DRAW_STATE >= 11 && DRAW_STATE != 0x11 && DRAW_STATE != 0x14 && DRAW_STATE != 0x15 && DRAW_STATE != 0x16) {
@@ -673,65 +673,65 @@ void func_800A1624(void) {
         }
     }
 #ifndef VERSION_JP
-    if (D_800C2558[2] != 0) {
-        func_800A32A4(port);
-        func_8001AF50(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x80, 0x80, 0x80);
+    if (gLoadGameMessage[2] != 0) {
+        LoadGame_DrawSaveInfo(port);
+        Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x80, 0x80, 0x80);
         i = 2;
-        if (D_800C2558[2] == i) {
-            x = D_8008A774 * 8;
+        if (gLoadGameMessage[2] == i) {
+            x = gFrameCount * 8;
             j = x & 0xFF;
             if (x & 0x80) {
                 c = 0x11F - j;
             } else {
                 c = j + 0x20;
             }
-            D_800931F8[i].unkC = c;
-            D_800931F8[i].unkD = c;
-            D_800931F8[i].unkE = c;
+            gBoxes[i].unkC = c;
+            gBoxes[i].unkD = c;
+            gBoxes[i].unkE = c;
         }
-        func_80035360(&D_800931F8[i], &D_8005AC58[D_800972FC], 4);
+        func_80035360(&gBoxes[i], &gOt0[D_800972FC], 4);
     }
     if (D_800C2564 != 0) {
-        m = D_800C2708[3] - D_800C2708[1];
+        m = gDmVars[3] - gDmVars[1];
         n = 6;
         if (m < 7) {
             n = m;
         }
-        for (j = D_800C2708[1]; j < D_800C2708[1] + n; j++) {
+        for (j = gDmVars[1]; j < gDmVars[1] + n; j++) {
             for (i = 0; i < 10; i++) {
-                Text_DrawGlyph(D_800922F0[port][j][i], i * 8 + 0x18, (j - D_800C2708[1]) * 16 + 0x70, 3);
+                Text_DrawGlyph(D_800922F0[port][j][i], i * 8 + 0x18, (j - gDmVars[1]) * 16 + 0x70, 3);
             }
         }
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(D_800B0AEC[i], i * 8 + 0x28, 0x58, 3);
         }
-        func_8001AE4C(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        D_80092170[0].unkE = D_800B0AF4[4];
-        D_80092170[0].unkF = D_800B0AF4[6];
-        func_80035610(&D_80092170[0], &D_8005AC58[D_800972FC], 3);
-        if (D_800C2708[1] > 0) {
-            func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x3C, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
-            func_80035610(&D_80092170[1], &D_8005AC58[D_800972FC], 3);
+        Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
+        gSprites[0].unkE = D_800B0AF4[4];
+        gSprites[0].unkF = D_800B0AF4[6];
+        func_80035610(&gSprites[0], &gOt0[D_800972FC], 3);
+        if (gDmVars[1] > 0) {
+            Sprite_Set(1, 0, 0x300, 0x100, 0, 0x3C, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
+            func_80035610(&gSprites[1], &gOt0[D_800972FC], 3);
         }
-        if (D_800C2708[1] + 6 <= D_800C2708[3] - 1) {
-            func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x3C, 0xD0, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-            func_80035610(&D_80092170[1], &D_8005AC58[D_800972FC], 3);
+        if (gDmVars[1] + 6 <= gDmVars[3] - 1) {
+            Sprite_Set(1, 0, 0x300, 0x100, 0, 0x3C, 0xD0, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
+            func_80035610(&gSprites[1], &gOt0[D_800972FC], 3);
         }
-        func_8001AF50(1, 0x50000000, -0x8C, -0x78, 0x58, 0x10, 0x96, 0x32, 0);
+        Box_Set(1, 0x50000000, -0x8C, -0x78, 0x58, 0x10, 0x96, 0x32, 0);
         i = 1;
-        x = D_8008A774 * 8;
+        x = gFrameCount * 8;
         j = x & 0xFF;
         if (x & 0x80) {
             c = 0x11F - j;
         } else {
             c = j + 0x20;
         }
-        D_800931F8[i].unk6 = D_800C2708[0] * 16 - 8;
-        D_800931F8[i].unkC = c;
-        D_800931F8[i].unkD = c;
-        D_800931F8[i].unkE = c;
-        func_80035360(&D_800931F8[1], &D_8005AC58[D_800972FC], 4);
+        gBoxes[i].unk6 = gDmVars[0] * 16 - 8;
+        gBoxes[i].unkC = c;
+        gBoxes[i].unkD = c;
+        gBoxes[i].unkE = c;
+        func_80035360(&gBoxes[1], &gOt0[D_800972FC], 4);
     }
 #endif
-    func_80035610(D_800922B4, &D_8008A7D8[D_800972FC], 1);
+    func_80035610(D_800922B4, &gOt3[D_800972FC], 1);
 }

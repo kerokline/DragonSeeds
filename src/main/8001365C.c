@@ -34,7 +34,7 @@ extern s32 D_800884A8;
  * screen size from entry 1 of the table at D_80051910, then set up the
  * display. Each store reads the table: an s32 local for the width gives
  * another schedule. */
-void func_8001365C(void) {
+void Gfx_InitDisplay(void) {
     D_8008A768 = 2;
     D_800884D4 = 0;
     D_80086440 = 1;

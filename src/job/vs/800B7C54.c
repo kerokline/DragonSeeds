@@ -113,28 +113,28 @@ void func_80035440(void *arg0, void *arg1, u16 arg2);
 void func_8003682C(MATRIX *arg0);
 void func_800385E0(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void func_800388A0(GsCOORDINATE2 *arg0, MATRIX *arg1);
-s32 func_800B7AFC(s32 arg0);
+s32 Fx_CycleColor(s32 arg0);
 
-extern Struct_8005AC80 D_8005AC80[];
-extern Struct_8008D6A0 D_8008D6A0;
+extern Struct_8005AC80 gOt1[];
+extern Struct_8008D6A0 gModelGroundPos;
 extern s16 D_800972FC;
 extern MATRIX D_800C4770;
 extern Struct_800C49E8 D_800C49E8;
 extern s16 D_800C78FC[];
 extern s16 D_800C9330;
-extern s32 D_800EDAD0;
+extern s32 gFxPaused;
 extern GsDOBJ2 D_800EEF90;
-extern s32 D_800F0518;
+extern s32 gBattlePhase;
 
 /* JP reads the low half of the state word and has no pause test. */
 #ifdef VERSION_JP
-#define B7C54_RUNNING ((*(u16 *)&D_800F0518 & 0xF) != 7)
+#define B7C54_RUNNING ((*(u16 *)&gBattlePhase & 0xF) != 7)
 #else
-#define B7C54_RUNNING ((D_800F0518 & 0xF) != 7 && D_800EDAD0 == 0)
+#define B7C54_RUNNING ((gBattlePhase & 0xF) != 7 && gFxPaused == 0)
 #endif
 
 /* US 0x800B7C54 */
-void func_800B7C54(void) {
+void Fx_DrawVirtualRing(void) {
     POLY_FT4 ft4[1];
     POLY_GT4 gt4;
     SVECTOR sv[4];
@@ -172,11 +172,11 @@ void func_800B7C54(void) {
     }
     gt4.tag = 0x0C000000;
     D_800EEF90.coord2->coord = D_800C4770;
-    D_800EEF90.coord2->coord.t[0] = D_8008D6A0.x;
-    D_800EEF90.coord2->coord.t[1] = D_8008D6A0.y;
+    D_800EEF90.coord2->coord.t[0] = gModelGroundPos.x;
+    D_800EEF90.coord2->coord.t[1] = gModelGroundPos.y;
     *(u32 *)&gt4.u0 = 0x3F9CE140;
     *(u32 *)&gt4.u1 = 0x27EF40;
-    D_800EEF90.coord2->coord.t[2] = D_8008D6A0.z;
+    D_800EEF90.coord2->coord.t[2] = gModelGroundPos.z;
     *(s16 *)&gt4.u2 = 0xE100;
     D_800EEF90.coord2->flg = 0;
     *(s16 *)&gt4.u3 = 0xEF00;
@@ -206,12 +206,12 @@ void func_800B7C54(void) {
         gte_rtps();
         gte_stsxy(&gt4.x3);
         gte_stsz(&sz[1]);
-        *(u32 *)&gt4.r0 = *(u32 *)&gt4.r1 = func_800B7AFC((D_800C78FC[i] * 4) & 0xFFFC) | 0x3E000000;
-        *(u32 *)&gt4.r2 = *(u32 *)&gt4.r3 = func_800B7AFC((D_800C78FC[i] * 4 + 0x800) & 0xFFFC) | 0x3E000000;
+        *(u32 *)&gt4.r0 = *(u32 *)&gt4.r1 = Fx_CycleColor((D_800C78FC[i] * 4) & 0xFFFC) | 0x3E000000;
+        *(u32 *)&gt4.r2 = *(u32 *)&gt4.r3 = Fx_CycleColor((D_800C78FC[i] * 4 + 0x800) & 0xFFFC) | 0x3E000000;
         z = (sz[0] * 3 + sz[1]) >> 8;
         ok = (u32)z < 0x400;
         if (ok) {
-            func_80035440(&gt4, &D_8005AC80[D_800972FC], z);
+            func_80035440(&gt4, &gOt1[D_800972FC], z);
         }
         sv[0].vy = sv[1].vy = 0;
         gte_ldv0(&sv[0]);
@@ -221,7 +221,7 @@ void func_800B7C54(void) {
         gte_rtps();
         gte_stsxy(&gt4.x1);
         if (ok) {
-            func_80035440(&gt4, &D_8005AC80[D_800972FC], z);
+            func_80035440(&gt4, &gOt1[D_800972FC], z);
         }
         if (B7C54_RUNNING) {
             D_800C78FC[i]++;
@@ -263,6 +263,6 @@ void func_800B7C54(void) {
             *(s32 *)&ft3.x1 = *(s32 *)((u8 *)sxy + i * 4 + 8);
         }
         *(s32 *)&ft3.x2 = sxy[0];
-        func_80035440(&ft3, &D_8005AC80[D_800972FC], z);
+        func_80035440(&ft3, &gOt1[D_800972FC], z);
     }
 }

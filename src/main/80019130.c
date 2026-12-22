@@ -15,7 +15,7 @@ typedef struct {
     u32 *clut;
 } GsIMAGE;
 
-void func_80016AE0(u8 *src, u8 *dst, s32 arg2);
+void Lzss_Decode(u8 *src, u8 *dst, s32 arg2);
 void func_80037CF0(u32 *tim, GsIMAGE *im);
 void func_80046F18(RECT *rect, u32 *p);
 s32 func_80046C6C(s32 mode);
@@ -47,7 +47,7 @@ static inline void LoadTim(s16 x, s16 y, s16 cx, s16 cy) {
 }
 
 /* US 0x80019130 */
-void func_80019130(s32 idx) {
+void Portrait_Load(s32 idx) {
     /* REFACTOR(count): two names for the archive base and two for the
      * entry pointer. Retail keeps a register for each. */
     s32 *arc = (s32 *)0x80160000;
@@ -55,13 +55,13 @@ void func_80019130(s32 idx) {
     u8 *base = (u8 *)arc;
     s32 *entry;
 
-    func_80016AE0(base + first[1], (u8 *)0x80120000, 0);
+    Lzss_Decode(base + first[1], (u8 *)0x80120000, 0);
     LoadTim(0x1C0, 0x100, 0x2C0, 0x1F2);
     entry = first;
-    func_80016AE0(base + entry[4], (u8 *)0x80120000, 0);
+    Lzss_Decode(base + entry[4], (u8 *)0x80120000, 0);
     LoadTim(0x240, 0x100, 0x2C0, 0x1F2);
-    func_80016AE0(base + entry[2], (u8 *)0x80120000, 0);
+    Lzss_Decode(base + entry[2], (u8 *)0x80120000, 0);
     LoadTim(0x240, 0x120, 0x2C0, 0x1F2);
-    func_80016AE0(base + entry[3], (u8 *)0x80120000, 0);
+    Lzss_Decode(base + entry[3], (u8 *)0x80120000, 0);
     LoadTim(0x240, 0x148, 0x2C0, 0x1F2);
 }

@@ -21,7 +21,7 @@ typedef struct {
     u32 id;
 } GsDOBJ2;
 
-void func_8001B1A4(s32 *p);
+void Model_MoveTexRows(s32 *p);
 void func_80037280(u32 *p);
 void func_80038E90(u32 *tmd, GsDOBJ2 *obj, s32 n);
 extern u32 *D_80051EF4[];
@@ -32,7 +32,7 @@ extern GsCOORDINATE2 D_8008D8F8[][100];
 extern s32 D_80092068[];
 
 /* US 0x80019B74 */
-void func_80019B74(s32 pl, s32 hide0, s32 hide2) {
+void Model_LinkObjects(s32 pl, s32 hide0, s32 hide2) {
     u32 *p;
     s32 i;
     s32 n;
@@ -40,10 +40,10 @@ void func_80019B74(s32 pl, s32 hide0, s32 hide2) {
     s32 cnt;
 
     if (pl == 1) {
-        func_8001B1A4((s32 *)0x8010B008);
-        func_8001B1A4((s32 *)0x80119008);
-        func_8001B1A4((s32 *)0x80119A88);
-        func_8001B1A4((s32 *)0x8011A008);
+        Model_MoveTexRows((s32 *)0x8010B008);
+        Model_MoveTexRows((s32 *)0x80119008);
+        Model_MoveTexRows((s32 *)0x80119A88);
+        Model_MoveTexRows((s32 *)0x8011A008);
     }
     p = D_80051EF4[pl];
     i = 0;

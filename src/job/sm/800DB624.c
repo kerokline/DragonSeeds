@@ -4,7 +4,7 @@ extern s16 gTileCells[8];
 extern s16 gMiniGame[];
 
 /* US 0x800DB624 */
-void func_800DB624(void) {
+void SpecialGame_ClearRound(void) {
     gTileCells[0] = 0;
     gTileCells[1] = 0;
     gTileCells[2] = 0;

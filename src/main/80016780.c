@@ -16,7 +16,7 @@ s32 func_8004B5F0(s32 fd);
  * pass after reload then merges the first "return -1" into that one. The
  * open test keeps a label before the seek until that pass, so the seek's
  * 0 is not replaced with the register that holds n. */
-s32 func_80016780(u8 *name, u8 *dst, s32 sector, s32 count) {
+s32 Host_ReadSectors(u8 *name, u8 *dst, s32 sector, s32 count) {
     s32 fd;
     s32 n;
     s32 off;

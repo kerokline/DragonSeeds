@@ -77,16 +77,16 @@ typedef struct {
 extern D_8008A950_t gDmModeState;
 extern Fighter gSave[];
 extern D_80084340_t gBattleSetup;
-extern Pick D_800AFD90[];
-extern Stats D_800AFDC0[];
+extern Pick gDemoDragons[];
+extern Stats gDemoStats[];
 extern Move D_800AA634[];
 extern Move D_800AAAF0[];
-extern u8 D_800AFD8C[];
+extern u8 gDemoStages[];
 extern s32 gBattleCtx[];
 s32 Rng_Range(s32);
 
 /* US 0x8009DF50 (JOB/DM.X) */
-void func_8009DF50(void) {
+void Demo_SetupBattle(void) {
     s32 res[2];
     s32 k;
 
@@ -102,17 +102,17 @@ void func_8009DF50(void) {
         }
     }
 
-    gSave[0].unk39C = D_800AFD90[res[0]].unk0;
-    gSave[0].unk39E = D_800AFD90[res[0]].unk1;
-    gSave[0].unk322 = D_800AFD90[res[0]].unk2;
-    k = D_800AFD90[res[0]].unk3;
-    gSave[0].unk35A = D_800AFDC0[k].unk0[0] + Rng_Range(0xB);
-    gSave[0].unk366 = D_800AFDC0[k].unk0[1] + Rng_Range(0xB);
-    gSave[0].unk380 = D_800AFDC0[k].unk0[2];
-    gSave[0].unk384 = D_800AFDC0[k].unk0[3] + Rng_Range(9);
-    gSave[0].unk382 = D_800AFDC0[k].unk0[4] + Rng_Range(9);
-    gSave[0].unk38F = (D_800AFDC0[k].unk0[5] + Rng_Range(D_800AFDC0[k].unk0[6])) * 2;
-    gSave[0].unk395 = (D_800AFDC0[k].unk0[5] + Rng_Range(D_800AFDC0[k].unk0[6])) * 2;
+    gSave[0].unk39C = gDemoDragons[res[0]].unk0;
+    gSave[0].unk39E = gDemoDragons[res[0]].unk1;
+    gSave[0].unk322 = gDemoDragons[res[0]].unk2;
+    k = gDemoDragons[res[0]].unk3;
+    gSave[0].unk35A = gDemoStats[k].unk0[0] + Rng_Range(0xB);
+    gSave[0].unk366 = gDemoStats[k].unk0[1] + Rng_Range(0xB);
+    gSave[0].unk380 = gDemoStats[k].unk0[2];
+    gSave[0].unk384 = gDemoStats[k].unk0[3] + Rng_Range(9);
+    gSave[0].unk382 = gDemoStats[k].unk0[4] + Rng_Range(9);
+    gSave[0].unk38F = (gDemoStats[k].unk0[5] + Rng_Range(gDemoStats[k].unk0[6])) * 2;
+    gSave[0].unk395 = (gDemoStats[k].unk0[5] + Rng_Range(gDemoStats[k].unk0[6])) * 2;
     gSave[0].unk390 = D_800AA634[gSave[0].unk38F].unk0[2];
     gSave[0].unk392 = D_800AA634[gSave[0].unk38F].unk0[4];
     gSave[0].unk393 = k;
@@ -122,17 +122,17 @@ void func_8009DF50(void) {
     gSave[0].unk399 = k;
     gSave[0].unk39A = D_800AAAF0[gSave[0].unk395].unk0[10];
 
-    gSave[1].unk39C = D_800AFD90[res[1]].unk0;
-    gSave[1].unk39E = D_800AFD90[res[1]].unk1;
-    gSave[1].unk322 = D_800AFD90[res[1]].unk2;
-    k = D_800AFD90[res[1]].unk3;
-    gSave[1].unk35A = D_800AFDC0[k].unk0[0] + Rng_Range(0xB);
-    gSave[1].unk366 = D_800AFDC0[k].unk0[1] + Rng_Range(0xB);
-    gSave[1].unk380 = D_800AFDC0[k].unk0[2];
-    gSave[1].unk384 = D_800AFDC0[k].unk0[3] + Rng_Range(9);
-    gSave[1].unk382 = D_800AFDC0[k].unk0[4] + Rng_Range(9);
-    gSave[1].unk38F = (D_800AFDC0[k].unk0[5] + Rng_Range(D_800AFDC0[k].unk0[6])) * 2;
-    gSave[1].unk395 = (D_800AFDC0[k].unk0[5] + Rng_Range(D_800AFDC0[k].unk0[6])) * 2;
+    gSave[1].unk39C = gDemoDragons[res[1]].unk0;
+    gSave[1].unk39E = gDemoDragons[res[1]].unk1;
+    gSave[1].unk322 = gDemoDragons[res[1]].unk2;
+    k = gDemoDragons[res[1]].unk3;
+    gSave[1].unk35A = gDemoStats[k].unk0[0] + Rng_Range(0xB);
+    gSave[1].unk366 = gDemoStats[k].unk0[1] + Rng_Range(0xB);
+    gSave[1].unk380 = gDemoStats[k].unk0[2];
+    gSave[1].unk384 = gDemoStats[k].unk0[3] + Rng_Range(9);
+    gSave[1].unk382 = gDemoStats[k].unk0[4] + Rng_Range(9);
+    gSave[1].unk38F = (gDemoStats[k].unk0[5] + Rng_Range(gDemoStats[k].unk0[6])) * 2;
+    gSave[1].unk395 = (gDemoStats[k].unk0[5] + Rng_Range(gDemoStats[k].unk0[6])) * 2;
     gSave[1].unk390 = D_800AA634[gSave[0].unk38F].unk0[2];
     gSave[1].unk392 = D_800AA634[gSave[0].unk38F].unk0[4];
     gSave[1].unk393 = k;
@@ -144,7 +144,7 @@ void func_8009DF50(void) {
 
     gBattleSetup.unk0 = 1;
     gBattleSetup.unk2 = 3;
-    gBattleSetup.unk6 = D_800AFD8C[Rng_Range(3)];
+    gBattleSetup.unk6 = gDemoStages[Rng_Range(3)];
     gBattleSetup.unk4 = 0;
     gBattleSetup.unk8 = 0;
     gBattleSetup.unkA = 0;

@@ -12,9 +12,9 @@ typedef struct {
     s32 unk20;
 } D_8009E708_t;
 
-extern D_8009E708_t D_8009E708;
+extern D_8009E708_t gDlgWork;
 extern s32 gPadPressed;
-extern s32 D_8008A774;
+extern s32 gFrameCount;
 extern s32 gPadPaused;
 
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
@@ -34,7 +34,7 @@ void Snd_PlaySe(s32 arg0);
 #endif
 
 /* US 0x8009DF04 (JOB/O1.X) */
-void func_8009DF04(u16 *text, s16 x, s16 y) {
+void Dlg_DrawPages(u16 *text, s16 x, s16 y) {
     s32 found;
     s32 n;
     s32 code;
@@ -44,15 +44,15 @@ void func_8009DF04(u16 *text, s16 x, s16 y) {
     s32 i;
 
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-    switch (D_8009E708.unk0) {
+    switch (gDlgWork.unk0) {
     case 0:
         found = 0;
         n = 0;
-        D_8009E708.unk1C = 0;
-        D_8009E708.unk4 = D_8009E708.unkC;
-        D_8009E708.unk8 = D_8009E708.unkC;
+        gDlgWork.unk1C = 0;
+        gDlgWork.unk4 = gDlgWork.unkC;
+        gDlgWork.unk8 = gDlgWork.unkC;
         do {
-            code = text[D_8009E708.unkC] >> 12;
+            code = text[gDlgWork.unkC] >> 12;
             switch (code) {
             case 1:
             case 4:
@@ -61,67 +61,67 @@ void func_8009DF04(u16 *text, s16 x, s16 y) {
                 found = 1;
                 break;
             default:
-                D_8009E708.unkC++;
+                gDlgWork.unkC++;
                 break;
             }
             n++;
         } while (found == 0 && n < SCAN_MAX);
-        D_8009E708.unk0 = 1;
+        gDlgWork.unk0 = 1;
         break;
     case 1:
         if (gPadPressed & BUTTONS) {
-            D_8009E708.unk14 = 0;
-            D_8009E708.unk0 = 2;
-            D_8009E708.unk8 = D_8009E708.unkC;
-        } else if (D_8009E708.unk14 > 0) {
-            D_8009E708.unk14--;
-        } else if (D_8009E708.unk8 == D_8009E708.unkC) {
-            D_8009E708.unk0 = 2;
+            gDlgWork.unk14 = 0;
+            gDlgWork.unk0 = 2;
+            gDlgWork.unk8 = gDlgWork.unkC;
+        } else if (gDlgWork.unk14 > 0) {
+            gDlgWork.unk14--;
+        } else if (gDlgWork.unk8 == gDlgWork.unkC) {
+            gDlgWork.unk0 = 2;
         } else {
 #ifdef VERSION_JP
-            if (D_8008A774 & 1) {
+            if (gFrameCount & 1) {
 #else
-            if ((D_8008A774 & 1) && gPadPaused == 0) {
+            if ((gFrameCount & 1) && gPadPaused == 0) {
 #endif
-                D_8009E708.unk8++;
+                gDlgWork.unk8++;
             }
-            c = text[D_8009E708.unk8];
+            c = text[gDlgWork.unk8];
             code = c >> 12;
             switch (code) {
             case 5:
             case 6:
-                D_8009E708.unk14 = c & 0xFFF;
+                gDlgWork.unk14 = c & 0xFFF;
                 break;
             default:
-                D_8009E708.unk14 = 0;
+                gDlgWork.unk14 = 0;
                 break;
             }
         }
-        D_8009E708.unk18 = text[D_8009E708.unk8] & 0xFFF;
+        gDlgWork.unk18 = text[gDlgWork.unk8] & 0xFFF;
         break;
     case 2:
-        code = text[D_8009E708.unkC] >> 12;
+        code = text[gDlgWork.unkC] >> 12;
         if (code != 1 && code != 7) {
-            D_8009E708.unk1C = 1;
+            gDlgWork.unk1C = 1;
         }
         if (code == 7) {
-            D_8009E708.unk0 = 3;
+            gDlgWork.unk0 = 3;
         } else if (gPadPressed & BUTTONS) {
             if (code == 1) {
-                D_8009E708.unk0 = 3;
+                gDlgWork.unk0 = 3;
             } else {
                 Snd_PlaySe(3);
-                D_8009E708.unk0 = 0;
-                D_8009E708.unkC++;
+                gDlgWork.unk0 = 0;
+                gDlgWork.unkC++;
             }
         }
         break;
     case 3:
-        D_8009E708.unk18 = -1;
+        gDlgWork.unk18 = -1;
         break;
     }
     dy = dx = 0;
-    for (i = D_8009E708.unk4; i < D_8009E708.unk8 + 1; i++) {
+    for (i = gDlgWork.unk4; i < gDlgWork.unk8 + 1; i++) {
         code = text[i] >> 12;
         switch (code) {
         case 1:

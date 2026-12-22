@@ -7,7 +7,7 @@ extern Unk24 D_8010DE60[];
 extern Unk24 D_8010DEA8[];
 
 /* US 0x800D95F4 */
-void func_800D95F4(void) {
+void MuscleGame_ClearRound(void) {
     gMiniGame[1] = 0;
     gMiniGame[8] = 0;
     gMiniGame[6] = 0;

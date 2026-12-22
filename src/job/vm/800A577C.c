@@ -9,15 +9,15 @@
 #define GLYPH_W 8
 #endif
 
-extern s16 D_800A8734[][NAME_LEN];
-extern s16 D_800A9094[][NAME_LEN];
+extern s16 gWeaponNames[][NAME_LEN];
+extern s16 gReflectorNames[][NAME_LEN];
 
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_800A7974(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Text_DrawNumberWide(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* US 0x800A577C (JOB/VM.X) */
-void func_800A577C(s32 arg0, s32 arg1, s32 arg2) {
+void Duel_DrawPrize(s32 arg0, s32 arg1, s32 arg2) {
     s32 i;
 
     switch (arg0) {
@@ -28,7 +28,7 @@ void func_800A577C(s32 arg0, s32 arg1, s32 arg2) {
             Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         }
         for (i = 0; i < NAME_LEN; i++) {
-            Text_DrawGlyph(D_800A8734[arg1][i], arg2 + 0x20 + i * GLYPH_W, 0xB0, 3);
+            Text_DrawGlyph(gWeaponNames[arg1][i], arg2 + 0x20 + i * GLYPH_W, 0xB0, 3);
         }
         break;
     case 1:
@@ -38,11 +38,11 @@ void func_800A577C(s32 arg0, s32 arg1, s32 arg2) {
             Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         }
         for (i = 0; i < NAME_LEN; i++) {
-            Text_DrawGlyph(D_800A9094[arg1][i], arg2 + 0x20 + i * GLYPH_W, 0xB0, 3);
+            Text_DrawGlyph(gReflectorNames[arg1][i], arg2 + 0x20 + i * GLYPH_W, 0xB0, 3);
         }
         break;
     default:
-        func_800A7974(arg1, arg2 + 0x20, 0xB0, 5);
+        Text_DrawNumberWide(arg1, arg2 + 0x20, 0xB0, 5);
         Text_DrawGlyph(0x31, arg2 + 0x70, 0xB0, 3);
         break;
     }

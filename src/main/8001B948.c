@@ -10,7 +10,7 @@ extern SPair gDmModeState;
 extern s32 D_8008A748;
 
 /* US 0x8001B948 */
-void func_8001B948(void) {
+void DmMode_LoadBattle(void) {
     if (gDmModeState.unk2 != 0) {
         D_8008A748 = 1;
         gDmModeState.unk2 = 0;

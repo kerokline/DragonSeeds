@@ -14,34 +14,34 @@ typedef struct {
 
 extern s16 D_8008A952;
 extern s32 gDmModeState;
-extern s32 D_800C2708[];
-extern s32 D_800C25A0[];
-extern s32 D_800C25A4;
-extern u8 D_800884C0;
-extern s32 D_80092138[];
+extern s32 gDmVars[];
+extern s32 gDmSteps[];
+extern s32 gDmStep;
+extern u8 gNowLoading;
+extern s32 gTitleItem[];
 extern s32 D_80092140;
 extern u8 gSave[];
-extern s32 D_80093858[];
-extern u8 D_80093854;
+extern s32 gAttractSkip[];
+extern u8 gAttractToggle;
 extern s32 gPadCheckMode;
 extern s32 gPadPressed;
 extern s16 D_8008A756;
-extern s32 D_8008A774;
-extern Sprite D_80092170[];
+extern s32 gFrameCount;
+extern Sprite gSprites[];
 extern s16 D_800972FC;
-extern S20 D_8008A7B0[];
-extern S20 D_8008A7D8[];
+extern S20 gOt2[];
+extern S20 gOt3[];
 
-void func_8001AE4C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Mem_Clear(void *, s32);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A840(s32 mode, s16 id, s32 unused, s32 arg3);
-void func_8001A938(void);
+void Snd_FadeBgm(s32 mode, s16 id, s32 unused, s32 arg3);
+void Snd_StopXa(void);
 void Snd_PlaySe(s32);
-void func_8001A6A8(void);
-s32 func_80017F34(s32);
-void func_8001A9A0(void);
-void func_8001A8E4(s32);
+void Card_ResetProbe(void);
+s32 Card_Probe(s32);
+void Snd_ApplyBgmVolume(void);
+void Snd_ResumeBgm(s32);
 void func_80035610(Sprite *, S20 *, s32);
 
 /* JP (JP disc) draws the title in two parts, places some parts at other
@@ -62,83 +62,83 @@ void func_80035610(Sprite *, S20 *, s32);
 #endif
 
 /* US 0x8009E3A4 (JOB/DM.X) */
-void func_8009E3A4(void) {
+void Title_Run(void) {
     s32 r;
     s32 t;
     s32 c;
 
     if (D_8008A952 != 0) {
         for (r = 9; r >= 0; r--) {
-            D_800C2708[r] = 0;
+            gDmVars[r] = 0;
         }
         for (r = 3; r >= 0; r--) {
-            D_800C25A0[r] = 0;
+            gDmSteps[r] = 0;
         }
-        D_800884C0 = 0;
+        gNowLoading = 0;
 #ifdef VERSION_JP
-        func_8001AE4C(7, 1, 0x240, 0, 0x51000000, 0x20, 0x6C, 0x100, 0x1C, 0, 0x34, 0x2C0, 0x1F7);
-        func_8001AE4C(8, 1, 0x240, 0, 0x51000000, 0x20, 0x38, 0x100, 0x34, 0, 0, 0x2C0, 0x1F7);
+        Sprite_Set(7, 1, 0x240, 0, 0x51000000, 0x20, 0x6C, 0x100, 0x1C, 0, 0x34, 0x2C0, 0x1F7);
+        Sprite_Set(8, 1, 0x240, 0, 0x51000000, 0x20, 0x38, 0x100, 0x34, 0, 0, 0x2C0, 0x1F7);
 #else
-        func_8001AE4C(8, 1, 0x240, 0, 0x51000000, 0x20, 0x50, 0x100, 0x28, 0, 0, 0x2C0, 0x1F7);
+        Sprite_Set(8, 1, 0x240, 0, 0x51000000, 0x20, 0x50, 0x100, 0x28, 0, 0, 0x2C0, 0x1F7);
 #endif
-        func_8001AE4C(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-        D_80092138[0] = 0;
-        D_80092138[1] = 1;
-        D_80092138[2] = 1;
+        Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
+        gTitleItem[0] = 0;
+        gTitleItem[1] = 1;
+        gTitleItem[2] = 1;
         Mem_Clear(gSave, FIGHTER_SIZE);
         Mem_Clear(gSave + FIGHTER_SIZE, FIGHTER_SIZE);
         Fade_Start(0x10000, 0x20, 0x60000000, 3);
-        func_8001A840(1, 0, 0x10E, 0x1E);
-        func_8001A938();
-        D_80093858[0] = 0;
-        D_80093858[1] = 0;
+        Snd_FadeBgm(1, 0, 0x10E, 0x1E);
+        Snd_StopXa();
+        gAttractSkip[0] = 0;
+        gAttractSkip[1] = 0;
 #ifndef VERSION_JP
         /* JP does not clear gPadCheckMode. */
         gPadCheckMode = 0;
 #endif
         D_8008A952 = 0;
     }
-    switch (D_800C25A4) {
+    switch (gDmStep) {
     case 0:
-        D_800C2708[0] = 0;
-        D_800C25A0[1]++;
+        gDmVars[0] = 0;
+        gDmSteps[1]++;
     case 1:
-        D_800C2708[0]++;
+        gDmVars[0]++;
         if (gPadPressed & 0x800) {
             Snd_PlaySe(1);
-            D_800C25A0[1]++;
-        } else if (D_800C2708[0] >= TITLE_WAIT) {
-            D_800C25A4 = 6;
+            gDmSteps[1]++;
+        } else if (gDmVars[0] >= TITLE_WAIT) {
+            gDmStep = 6;
         }
         break;
     case 2:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
-        func_8001A6A8();
-        D_800C25A0[1]++;
+        Card_ResetProbe();
+        gDmSteps[1]++;
     case 3:
-        r = func_80017F34(0);
+        r = Card_Probe(0);
         if (D_8008A756 == 0 && r != 0) {
             if (r == 4) {
                 D_80092140 = 0;
             } else {
                 D_80092140 = 1;
             }
-            D_800C25A4 = 100;
+            gDmStep = 100;
         }
         break;
     case 6:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
-        D_800C25A0[1]++;
+        gDmSteps[1]++;
     case 7:
         if (D_8008A756 == 0) {
-            D_80093854 = (D_80093854 + 1) & 1;
-            if (D_80093854 == 0) {
-                D_800884C0 = 1;
+            gAttractToggle = (gAttractToggle + 1) & 1;
+            if (gAttractToggle == 0) {
+                gNowLoading = 1;
                 gDmModeState = 0x10002;
-                func_8001A9A0();
-                func_8001A8E4(0);
+                Snd_ApplyBgmVolume();
+                Snd_ResumeBgm(0);
             } else {
-                D_800884C0 = 1;
+                gNowLoading = 1;
                 gDmModeState = 0x10003;
             }
         }
@@ -147,31 +147,31 @@ void func_8009E3A4(void) {
         gDmModeState = 0x10007;
         break;
     }
-    func_8001AE4C(6, 0, 0x340, 0, 0x50000000, 0x74, TITLE_Y0, 0x58, 0x18, 0, 0x80, 0x3A0, TITLE_V0);
-    t = (D_8008A774 * 8) & 0xFF;
+    Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x74, TITLE_Y0, 0x58, 0x18, 0, 0x80, 0x3A0, TITLE_V0);
+    t = (gFrameCount * 8) & 0xFF;
     if (t & 0x80) {
         c = 0x11F - t;
     } else {
         c = t + 0x20;
     }
-    D_80092170[6].unk14 = c;
-    D_80092170[6].unk15 = c;
-    D_80092170[6].unk16 = c;
-    func_80035610(&D_80092170[6], &D_8008A7B0[D_800972FC], 0);
-    func_8001AE4C(6, 0, 0x340, 0xC0, 0, 0x50, TITLE_Y1, 0xA0, 0x18, 0, 0xC0, 0x3B0, 0x1EF);
-    func_80035610(&D_80092170[6], &D_8008A7B0[D_800972FC], 0);
+    gSprites[6].unk14 = c;
+    gSprites[6].unk15 = c;
+    gSprites[6].unk16 = c;
+    func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+    Sprite_Set(6, 0, 0x340, 0xC0, 0, 0x50, TITLE_Y1, 0xA0, 0x18, 0, 0xC0, 0x3B0, 0x1EF);
+    func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
 #ifdef VERSION_JP
-    func_80035610(&D_80092170[7], &D_8008A7D8[D_800972FC], 1);
+    func_80035610(&gSprites[7], &gOt3[D_800972FC], 1);
 #endif
-    t = (D_8008A774 * 4) & 0xFF;
+    t = (gFrameCount * 4) & 0xFF;
     if (t & 0x80) {
         c = 0x11F - t;
     } else {
         c = t + 0x20;
     }
-    D_80092170[8].unk14 = c;
-    D_80092170[8].unk15 = c;
-    D_80092170[8].unk16 = c;
-    func_80035610(&D_80092170[8], &D_8008A7D8[D_800972FC], 1);
-    func_80035610(&D_80092170[9], &D_8008A7D8[D_800972FC], 1);
+    gSprites[8].unk14 = c;
+    gSprites[8].unk15 = c;
+    gSprites[8].unk16 = c;
+    func_80035610(&gSprites[8], &gOt3[D_800972FC], 1);
+    func_80035610(&gSprites[9], &gOt3[D_800972FC], 1);
 }

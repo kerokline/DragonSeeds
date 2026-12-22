@@ -6,20 +6,20 @@ typedef struct {
     u8 pad18[0xC];
 } Struct_800EEDF8;
 
-extern s32 D_800EDB78;
-extern s32 D_800EDB68[];
-extern Struct_800EEDF8 D_800EEDF8[];
-extern s32 D_800EDB58;
-extern s32 D_800EDC00;
+extern s32 gBattleRound;
+extern s32 gCommands[];
+extern Struct_800EEDF8 gFighterStatus[];
+extern s32 gEvadeState;
+extern s32 gBattleFlags;
 
 /* US 0x800C4478 */
-void func_800C4478(void) {
-    if (D_800EDB68[D_800EDB78] != 4) {
-        D_800EEDF8[0].unk14 += 5;
+void Battle_EvadeBoth(void) {
+    if (gCommands[gBattleRound] != 4) {
+        gFighterStatus[0].unk14 += 5;
     }
-    if (D_800EDB68[D_800EDB78] != 4) {
-        D_800EEDF8[1].unk14 += 5;
+    if (gCommands[gBattleRound] != 4) {
+        gFighterStatus[1].unk14 += 5;
     }
-    D_800EDB58 = 0;
-    D_800EDC00 &= ~0x600;
+    gEvadeState = 0;
+    gBattleFlags &= ~0x600;
 }

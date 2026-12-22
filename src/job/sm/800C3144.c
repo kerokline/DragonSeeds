@@ -2,13 +2,13 @@
 
 /* Functions in the US exe that are not named yet. */
 void Snd_PlaySe(s32 arg0);
-void func_8001AD7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
 void func_80035360(void *arg0, void *arg1, s32 arg2);
 
 s32 Menu_DrawChoices(s32 sel, s32 row, s32 count);
 void Dlg_DrawNextIcon(void);
-s16 func_800D701C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s16 Shop_SlidePos(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* The field names are the US offsets. JP has shorter name fields, so the
  * JP fields are lower. */
@@ -52,22 +52,22 @@ typedef struct {
 } UnkFA164;
 
 extern s32 gWeaponShopStep;
-extern u8 D_800F874D;
+extern u8 gShopGearKind;
 extern Unk84350 gSave;
 extern const u8 D_8009E0DC[];
 extern const u8 D_8009E0E0[];
 extern u8 D_800F8750[][8];
 extern u8 D_800F8768[][8];
-extern s16 D_800F7EDC[][6];
-extern s16 D_800F8398[][6];
+extern s16 gShopWeaponStats[][6];
+extern s16 gShopReflectorStats[][6];
 extern u8 D_8010D34C;
 extern u8 D_8010D323;
 extern u8 D_8010D322;
 extern void *gDlgText;
 extern UnkFA164 D_800FA164;
 extern u8 gDlgLineDone;
-extern u8 D_80100BD8;
-extern s32 D_80100BD4;
+extern u8 gChoiceCursor;
+extern s32 gChoiceFrames;
 extern s16 D_8010D2C2;
 extern s16 D_8010D2BC;
 extern s16 D_8010D2BE;
@@ -75,7 +75,7 @@ extern s16 D_8010D2C0;
 extern UnkDAE0 D_8010DAE0;
 extern Unk24 D_8010D328;
 extern s16 D_800972FC;
-extern u8 D_8008A7B0[][20];
+extern u8 gOt2[][20];
 extern s32 gDlgTextState[];
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
@@ -93,14 +93,14 @@ void WeaponShop_OldGear(void) {
     ok = 0;
     if (gWeaponShopStep < 0) {
         gWeaponShopStep &= 0x7FFFFFFF;
-        D_8010D2C2 = (D_800F874D >> 1) & 1;
+        D_8010D2C2 = (gShopGearKind >> 1) & 1;
         if (D_8010D2C2 != 0) {
-            switch (D_800F874D & 1) {
+            switch (gShopGearKind & 1) {
             case 0:
-                D_8010D2BC = D_800F7EDC[gSave.unk38F][0] / 4;
+                D_8010D2BC = gShopWeaponStats[gSave.unk38F][0] / 4;
                 break;
             case 1:
-                D_8010D2BC = D_800F8398[gSave.unk395][0] / 4;
+                D_8010D2BC = gShopReflectorStats[gSave.unk395][0] / 4;
                 break;
             }
             D_8010D2BE = 0;
@@ -140,19 +140,19 @@ void WeaponShop_OldGear(void) {
 #endif
             gDlgText = &D_800FA164;
             gDlgLineDone = 0;
-            D_80100BD8 = 0;
-            D_80100BD4 = 0;
+            gChoiceCursor = 0;
+            gChoiceFrames = 0;
             D_8010D322 = 0;
-            switch (D_800F874D & 1) {
+            switch (gShopGearKind & 1) {
             case 0:
-                func_8001AD7C((gSave.unk38F >> 1) + 0x2C, 0x280, 0, 0x2C0, 0x1F8);
+                Tim_LoadEntryAt((gSave.unk38F >> 1) + 0x2C, 0x280, 0, 0x2C0, 0x1F8);
                 break;
             case 1:
-                func_8001AD7C((gSave.unk395 >> 1) + 5, 0x280, 0, 0x2C0, 0x1F8);
+                Tim_LoadEntryAt((gSave.unk395 >> 1) + 5, 0x280, 0, 0x2C0, 0x1F8);
                 break;
             }
         } else {
-            switch (D_800F874D & 1) {
+            switch (gShopGearKind & 1) {
             case 0:
                 gSave.unk38F = (D_8009E0DC[D_8010D34C] +
                                      D_800F8750[D_8010D34C][D_8010D323] - 0x2C) * 2;
@@ -172,14 +172,14 @@ void WeaponShop_OldGear(void) {
         D_8010DAE0.unkD = 0x32;
         D_8010DAE0.unkC = 0;
         D_8010DAE0.unkE = 0x96;
-        D_8010D328.unk4 = D_8010DAE0.unk4 = func_800D701C(0, 0, D_8010D322, -0x70);
+        D_8010D328.unk4 = D_8010DAE0.unk4 = Shop_SlidePos(0, 0, D_8010D322, -0x70);
         D_8010DAE0.unk6 = -0x48;
         D_8010DAE0.unkA = 0x68;
         D_8010DAE0.unk8 = 0x68;
-        func_80035E30(&D_8010D328, D_8008A7B0[D_800972FC], 1);
-        func_80035360(&D_8010DAE0, D_8008A7B0[D_800972FC], 1);
+        func_80035E30(&D_8010D328, gOt2[D_800972FC], 1);
+        func_80035360(&D_8010DAE0, gOt2[D_800972FC], 1);
         if (gDlgTextState[6] != 0) {
-            ok = Menu_DrawChoices(D_80100BD8, 0, 2);
+            ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
         }
 #ifndef VERSION_JP
         if (gDlgTextState[7] != 0) {
@@ -190,8 +190,8 @@ void WeaponShop_OldGear(void) {
         if (gDlgTextState[6] != 0 && ok != 0 && D_8010D328.unk4 == -0x70) {
             if (gPadPressed & SM_PAD_OK) {
                 Snd_PlaySe(1);
-                if (D_80100BD8 == 0) {
-                    switch (D_800F874D & 1) {
+                if (gChoiceCursor == 0) {
+                    switch (gShopGearKind & 1) {
                     case 0:
                         gSave.unk38F = (D_8009E0DC[D_8010D34C] +
                                              D_800F8750[D_8010D34C][D_8010D323] - 0x2C) * 2;
@@ -215,7 +215,7 @@ void WeaponShop_OldGear(void) {
                 gWeaponShopStep = 0x80000009;
             } else if (gPadRepeat & 0x5000) {
                 Snd_PlaySe(0);
-                D_80100BD8 ^= 1;
+                gChoiceCursor ^= 1;
             }
         }
     }

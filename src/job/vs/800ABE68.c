@@ -1,15 +1,15 @@
 #include "common.h"
 
-extern u16 *D_800EB8F4;
+extern u16 *gFxReadPtr;
 extern u16 D_800EC040[10];
 
 /* US 0x800ABE68 */
-void func_800ABE68(void) {
+void Fx_ReadUvSingle(void) {
     u16 *p;
 
-    p = D_800EB8F4;
+    p = gFxReadPtr;
     p++;
-    D_800EB8F4 = p;
+    gFxReadPtr = p;
     D_800EC040[0] = p[0];
     D_800EC040[1] = p[1];
     D_800EC040[2] = p[2];

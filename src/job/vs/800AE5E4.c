@@ -29,11 +29,11 @@ typedef struct {
     u16 uv3;
 } Struct_800C4A0C;
 
-void func_800B93EC(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Fx_MakeRingLevel(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 s32 func_800341A0(s32 arg0);
 s32 func_800340D0(s32 arg0);
 
-extern u8 *D_800C9334;
+extern u8 *gFxPrimAlloc;
 extern u8 D_800C9410[];
 extern Vec16 D_800C9360[];
 extern POLY_FT4 *D_800C93E0[];
@@ -42,7 +42,7 @@ extern POLY_FT4 *D_800C9400[];
 extern Struct_800C4A0C D_800C4A0C;
 
 /* US 0x800AE5E4 */
-void func_800AE5E4(s32 arg0) {
+void Fx_InitChargeStorm10(s32 arg0) {
     s16 i;
     s16 j;
     s16 k;
@@ -57,9 +57,9 @@ void func_800AE5E4(s32 arg0) {
     Struct_800C4A0C *q;
     POLY_FT4 *r;
 
-    base = D_800C9334;
-    D_800C9334 = base + 0x3700;
-    func_800B93EC(D_800C9410, 0x960, 0x7D0, 0x190, 8);
+    base = gFxPrimAlloc;
+    gFxPrimAlloc = base + 0x3700;
+    Fx_MakeRingLevel(D_800C9410, 0x960, 0x7D0, 0x190, 8);
     /* The scales live in variables: retail multiplies by a register and
        does not fold h / 4. */
     r0 = 1000;

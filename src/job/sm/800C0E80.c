@@ -5,7 +5,7 @@ s32 Rng_Range(s32 arg0);
 void Snd_PlaySe(s32 arg0);
 
 void Dlg_DrawNextIcon(void);
-s16 func_800D7080(s32 arg0, s32 arg1);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 typedef struct {
 #ifdef VERSION_JP
@@ -36,7 +36,7 @@ typedef struct {
 } Unk84350;
 
 extern s32 gWeaponShopStep;
-extern s16 D_8008A750[];
+extern s16 gFade[];
 extern s16 D_8008A756;
 extern Unk84350 gSave;
 extern u8 D_80084670;
@@ -50,8 +50,8 @@ extern void *D_800F97D4[];
 extern u8 gWeaponShopSale;
 extern u8 gDlgLineDone;
 extern u8 D_8010D292;
-extern u8 D_80100BD0;
-extern Unk24 D_80092170[];
+extern u8 gShopSlideStep;
+extern Unk24 gSprites[];
 extern s32 gDlgTextState[];
 extern s32 gPadPressed;
 extern s32 gDlgTextDone;
@@ -92,15 +92,15 @@ void WeaponShop_Greet(void) {
         gDlgLineDone = 0;
         D_8010D292 = 0;
     }
-    if (D_80092170[7].unk4 > 0) {
-        if (D_8008A750[3] == 0 && D_8008A750[0] == 0) {
-            if (D_80100BD0 < 16) {
-                D_80100BD0++;
+    if (gSprites[7].unk4 > 0) {
+        if (gFade[3] == 0 && gFade[0] == 0) {
+            if (gShopSlideStep < 16) {
+                gShopSlideStep++;
             }
-            D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-                func_800D7080(0, D_80100BD0);
+            gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+                Shop_SlideDistance(0, gShopSlideStep);
         }
-    } else if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0) {
+    } else if (gDlgLineDone != 0 && gSprites[7].unk4 == 0) {
         if (gDlgTextState[6] != 0 || gDlgTextState[7] != 0) {
             Dlg_DrawNextIcon();
         }

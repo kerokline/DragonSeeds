@@ -27,67 +27,67 @@ typedef struct {
     s16 unk0[4][2];
 } Struct_800EC0C8;
 
-extern s32 D_800F0518;
-extern s32 D_800EDC00;
+extern s32 gBattlePhase;
+extern s32 gBattleFlags;
 extern s32 D_800EDBA0;
-extern Struct_80092028 D_80092028;
+extern Struct_80092028 gModelRots;
 extern s32 D_800884A4;
-extern s32 D_800EDB58;
+extern s32 gEvadeState;
 extern s32 D_8008D610[];
 extern s16 D_80084342[];
 extern s32 D_8008D664;
-extern void (*D_800C8E4C[])(void);
+extern void (*gBattleEndFuncs[])(void);
 extern void (*D_800EE0D0)(void);
-extern Struct_800EDBB8 D_800EDBB8[];
+extern Struct_800EDBB8 gFighterAnim[];
 extern Struct_800EE5B8 D_800EE5B8[];
 extern u8 D_800C8E74[][16];
-extern s32 D_800EF890[];
+extern s32 gSeRequest[];
 extern s32 D_800C8E64[];
-extern s16 D_800EDB7C[];
-extern Struct_800EC0C8 D_800EC0C8;
-extern s32 D_800EDB1C;
-extern s32 D_800EDB18;
-extern s32 D_800EDB5C;
+extern s16 gFxSeq[];
+extern Struct_800EC0C8 gFxAction;
+extern s32 gFlashMode;
+extern s32 gFlashStep;
+extern s32 gFlashLevel;
 
 /* US 0x800BD118 */
-void func_800BD118(void) {
+void Battle_End(void) {
     s32 i;
     s32 j;
 
-    if (D_800F0518 < 0) {
-        if (D_800EDC00 & 0x1000000) {
+    if (gBattlePhase < 0) {
+        if (gBattleFlags & 0x1000000) {
             D_800EDBA0 = 0x708;
         }
-        D_80092028.unk2 = 0x800;
-        D_80092028.unkA = 0;
-        D_800F0518 &= 0x7FFFFFFF;
+        gModelRots.unk2 = 0x800;
+        gModelRots.unkA = 0;
+        gBattlePhase &= 0x7FFFFFFF;
         D_8008D610[21] = 0x80000001;
         D_800884A4 = -1;
-        D_800EDC00 &= ~0x600;
-        D_800EDB58 = 0;
+        gBattleFlags &= ~0x600;
+        gEvadeState = 0;
         if (D_80084342[0] == 2) {
-            if (D_800EDC00 & 0x8000) {
+            if (gBattleFlags & 0x8000) {
                 D_8008D610[21] = 0x80000002;
             } else {
                 D_8008D610[21] = 0x80000003;
             }
         }
     }
-    D_800EE0D0 = D_800C8E4C[D_8008D664];
+    D_800EE0D0 = gBattleEndFuncs[D_8008D664];
     D_800EE0D0();
     for (i = 0; i < 2; i++) {
-        if (D_800EDBB8[i].unk0 == 8 &&
-            D_800EDBB8[i].unk4 == D_800C8E74[D_800EE5B8[i].unk38][D_800EE5B8[i].unk3C]) {
-            D_800EF890[i] = D_800C8E64[i];
-            D_800EDB7C[i] = 0x8002;
+        if (gFighterAnim[i].unk0 == 8 &&
+            gFighterAnim[i].unk4 == D_800C8E74[D_800EE5B8[i].unk38][D_800EE5B8[i].unk3C]) {
+            gSeRequest[i] = D_800C8E64[i];
+            gFxSeq[i] = 0x8002;
             for (j = 0; j < 4; j++) {
-                D_800EC0C8.unk0[j][i] = 0;
+                gFxAction.unk0[j][i] = 0;
             }
-            if (!(D_800EDC00 & 0x2000000)) {
-                D_800EDC00 |= 0x2000000;
-                D_800EDB1C = 1;
-                D_800EDB18 = 0x18;
-                D_800EDB5C = 0xFF;
+            if (!(gBattleFlags & 0x2000000)) {
+                gBattleFlags |= 0x2000000;
+                gFlashMode = 1;
+                gFlashStep = 0x18;
+                gFlashLevel = 0xFF;
             }
         }
     }

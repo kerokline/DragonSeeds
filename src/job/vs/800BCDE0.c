@@ -37,29 +37,29 @@ typedef struct {
 s32 func_800341A0(s32 a);
 s32 func_800340D0(s32 a);
 
-extern s32 D_800EDB58;
-extern Struct_800EDBB8 D_800EDBB8[];
+extern s32 gEvadeState;
+extern Struct_800EDBB8 gFighterAnim[];
 extern u8 D_800C8E1C[];
 extern s32 D_8008D610[];
 extern s16 D_8009203A;
-extern GsCOORDINATE2 D_80091DF8[];
-extern Struct_800EEDF8 D_800EEDF8[];
-extern s32 D_800EDB78;
-extern s32 D_800EDB68[][2];
-extern s32 D_800EDB38[];
-extern s32 D_800EF0E8;
+extern GsCOORDINATE2 gModelCoords[];
+extern Struct_800EEDF8 gFighterStatus[];
+extern s32 gBattleRound;
+extern s32 gCommands[][2];
+extern s32 gPendingDamage[];
+extern s32 gCamMode;
 extern s32 D_800884A4;
-extern s32 D_800EDC00;
-extern s32 D_800EF890[];
+extern s32 gBattleFlags;
+extern s32 gSeRequest[];
 extern s32 D_800C8E14[];
-extern SVECTOR D_80092028[];
+extern SVECTOR gModelRots[];
 extern s32 D_800C8E3C[];
-extern s32 D_800EDB40;
-extern s32 D_800EDB1C;
+extern s32 gCamOrbitMotion;
+extern s32 gFlashMode;
 extern u16 D_8008D664;
 
 /* US 0x800BCDE0 */
-void func_800BCDE0(void) {
+void Battle_EvadeCircle(void) {
     s32 s;
     s32 o;
     s32 r;
@@ -67,54 +67,54 @@ void func_800BCDE0(void) {
     s32 v;
     s32 w;
 
-    s = D_800EDB58 & 1;
-    if (D_800EDBB8[s].unk4 < D_800C8E1C[D_800EDBB8[s].unk0]) {
+    s = gEvadeState & 1;
+    if (gFighterAnim[s].unk4 < D_800C8E1C[gFighterAnim[s].unk0]) {
         return;
     }
-    if (D_800EDB58 < 0) {
-        D_800EDB58 &= 0x7FFFFFFF;
+    if (gEvadeState < 0) {
+        gEvadeState &= 0x7FFFFFFF;
         D_8008D610[22] = 20;
         a = D_8009203A;
         D_8008D610[21] = a;
-        r = D_80091DF8[s].t[2];
+        r = gModelCoords[s].t[2];
         o = s ^ 1;
-        D_80091DF8[o].t[2] -= r;
-        D_80091DF8[s].t[2] = 0;
+        gModelCoords[o].t[2] -= r;
+        gModelCoords[s].t[2] = 0;
         v = (r * func_800341A0(a)) >> 12;
         w = (r * func_800340D0(a)) >> 12;
-        D_80091DF8[2].t[2] += v;
-        D_80091DF8[2].t[0] += w;
-        D_800EEDF8[o].unk18++;
-        if (D_800EDB68[s][D_800EDB78] == 3) {
-            D_800EEDF8[s].unkC--;
+        gModelCoords[2].t[2] += v;
+        gModelCoords[2].t[0] += w;
+        gFighterStatus[o].unk18++;
+        if (gCommands[s][gBattleRound] == 3) {
+            gFighterStatus[s].unkC--;
         } else {
-            D_800EEDF8[s].unk10--;
+            gFighterStatus[s].unk10--;
         }
-        D_800EDB38[s ^ 1] = -1;
-        D_800EF0E8 = s + 13;
+        gPendingDamage[s ^ 1] = -1;
+        gCamMode = s + 13;
         D_800884A4 = 0;
 #ifdef VERSION_JP
-        D_800EDC00 |= 0x00100000;
+        gBattleFlags |= 0x00100000;
 #endif
-        if (D_800EDB68[0][D_800EDB78] == 4 || D_800EDB68[1][D_800EDB78] == 4) {
-            D_800EDC00 &= ~0x02000000;
+        if (gCommands[0][gBattleRound] == 4 || gCommands[1][gBattleRound] == 4) {
+            gBattleFlags &= ~0x02000000;
         }
-        D_800EF890[s] = D_800C8E14[s];
+        gSeRequest[s] = D_800C8E14[s];
     }
     if (D_8008D610[22] >= 0) {
         D_8008D610[22]--;
-        D_80092028[2].vy += D_800C8E3C[s];
+        gModelRots[2].vy += D_800C8E3C[s];
     } else {
-        D_800EF0E8 = 0;
-        D_800EDB40 = 1;
+        gCamMode = 0;
+        gCamOrbitMotion = 1;
         D_800884A4 = -1;
 #ifdef VERSION_JP
-        D_800EDC00 &= ~0x00100000;
+        gBattleFlags &= ~0x00100000;
 #endif
-        D_800EDB58 = 0x80000004;
-        if (D_800EDB1C == 3) {
-            D_800EDB1C = -1;
+        gEvadeState = 0x80000004;
+        if (gFlashMode == 3) {
+            gFlashMode = -1;
         }
     }
-    D_80092028[s].vy = D_8008D664 - D_80092028[2].vy + D_800C8E3C[s + 2];
+    gModelRots[s].vy = D_8008D664 - gModelRots[2].vy + D_800C8E3C[s + 2];
 }

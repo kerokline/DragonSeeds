@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern u32 gRngSeed;
-extern u32 D_8008A774;
+extern u32 gFrameCount;
 extern u32 gPadHeld;
 extern u32 gPadPressed;
 
@@ -16,7 +16,7 @@ s32 Rng_Range(s32 arg0) {
     r = gRngSeed % arg0;
     gRngSeed += gPadHeld;
     gRngSeed = gRngSeed + gPadPressed + 0x33333333;
-    x = gRngSeed + D_8008A774 * 3;
+    x = gRngSeed + gFrameCount * 3;
     y = x << 16;
     gRngSeed = (x >> 16) | y;
     return r;

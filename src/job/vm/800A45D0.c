@@ -1,4 +1,4 @@
-/* func_800A45D0, JOB/VM.X US 0x800A45D0. */
+/* Duel_Result, JOB/VM.X US 0x800A45D0. */
 #include "common.h"
 
 typedef struct {
@@ -104,12 +104,12 @@ typedef struct {
     u8 unk0[20];
 } D_8008A7B0_t;
 
-extern D_8008A784_t D_8008A784;
+extern D_8008A784_t gVmStep;
 extern Triple D_800AB140;
 extern Triple D_800AB2E0;
-extern s32 D_800AB230;
-extern s32 D_800AB288;
-extern s32 D_800AB198;
+extern s32 gDuelWinner;
+extern s32 gDuelLoserBroke;
+extern s32 gMenuFrameTimer;
 extern D_80084350_t gSave[];
 extern D_80093820_t gVmWager[];
 extern D_8008A998_t gBattleCtx;
@@ -117,22 +117,22 @@ extern s16 D_8008A756;
 extern s32 gPadPressed;
 extern s32 gPad2Pressed;
 extern s32 gPadPaused;
-extern Rect6 D_800AA748[];
-extern Sprite D_80092170[];
+extern Rect6 gMenuButtons[];
+extern Sprite gSprites[];
 extern u8 D_80092248[];
 extern s16 D_800972FC;
-extern D_8008A7B0_t D_8008A7B0[];
-extern D_8008A7B0_t D_8008A7D8[];
+extern D_8008A7B0_t gOt2[];
+extern D_8008A7B0_t gOt3[];
 extern s16 D_800AAF4C[][ROW_LEN];
 extern s16 D_800AAFDC[][ROW_LEN];
 
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
 s32 func_800340D0(s32 arg0);
-void func_800A577C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_800A8014(s32 arg0, s32 arg1);
-void func_800A82BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+void Duel_DrawPrize(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Dragon_DrawName(s32 arg0, s32 arg1);
+void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
 void func_80035610(void *arg0, void *arg1, s32 arg2);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
@@ -148,23 +148,23 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 #define DRAW_PRIZE()                                                                       \
     {                                                                                      \
         s32 x = ((func_800340D0(D_800AB2E0.unk4) * 0x50) >> 12) + 0x50;                    \
-        j = (D_800AB230 + 1) & 1;                                                          \
-        func_800A577C(gVmWager[j].unk0, gVmWager[j].unk4, x, 0);                           \
+        j = (gDuelWinner + 1) & 1;                                                          \
+        Duel_DrawPrize(gVmWager[j].unk0, gVmWager[j].unk4, x, 0);                           \
     }
 
 #define BOX(n, dx, y)                                                                      \
-    func_8001AE4C(6, 0, 0x280, 0, 0x50000000, D_800AA748[n].unk0 + (dx), D_800AA748[n].unk2, \
-                  D_800AA748[n].unk4, D_800AA748[n].unk6, D_800AA748[n].unk8,              \
-                  D_800AA748[n].unkA, 0x3B0, y)
+    Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[n].unk0 + (dx), gMenuButtons[n].unk2, \
+                  gMenuButtons[n].unk4, gMenuButtons[n].unk6, gMenuButtons[n].unk8,              \
+                  gMenuButtons[n].unkA, 0x3B0, y)
 
 /* US 0x800A45D0 (JOB/VM.X) */
-void func_800A45D0(void) {
+void Duel_Result(void) {
     s32 i;
     s32 j;
     s32 show;
     s32 k;
 
-    if (D_8008A784.unk2 != 0) {
+    if (gVmStep.unk2 != 0) {
         BUMP(0, unk2C);
         BUMP(1, unk2C);
         switch (gBattleCtx.unk18) {
@@ -175,7 +175,7 @@ void func_800A45D0(void) {
                 BUMP(0, unk32);
             }
             D_800AB2E0.unk4 = 0x400;
-            D_800AB230 = 0;
+            gDuelWinner = 0;
             break;
         case 1:
             BUMP(0, unk30);
@@ -184,42 +184,42 @@ void func_800A45D0(void) {
                 BUMP(1, unk32);
             }
             D_800AB2E0.unk4 = 0xC00;
-            D_800AB230 = 1;
+            gDuelWinner = 1;
             break;
         default:
             R(0).unk34++;
-            D_800AB230 = 2;
+            gDuelWinner = 2;
             if (R(0).unk34 >= 10000) {
                 R(0).unk34 = 9999;
             }
             BUMP(1, unk34);
             break;
         }
-        D_800AB288 = 0;
-        if (D_800AB230 != 2) {
-            k = (D_800AB230 + 1) & 1;
+        gDuelLoserBroke = 0;
+        if (gDuelWinner != 2) {
+            k = (gDuelWinner + 1) & 1;
             switch (gVmWager[k].unk0) {
             case 0:
-                if (gSave[D_800AB230].unk239[gVmWager[k].unk4] < 200) {
-                    gSave[D_800AB230].unk239[gVmWager[k].unk4]++;
+                if (gSave[gDuelWinner].unk239[gVmWager[k].unk4] < 200) {
+                    gSave[gDuelWinner].unk239[gVmWager[k].unk4]++;
                 }
                 gSave[k].unk239[gVmWager[k].unk4]--;
                 break;
             case 1:
-                if (gSave[D_800AB230].unk29D[gVmWager[k].unk4] < 200) {
-                    gSave[D_800AB230].unk29D[gVmWager[k].unk4]++;
+                if (gSave[gDuelWinner].unk29D[gVmWager[k].unk4] < 200) {
+                    gSave[gDuelWinner].unk29D[gVmWager[k].unk4]++;
                 }
                 gSave[k].unk29D[gVmWager[k].unk4]--;
                 break;
             default:
-                gSave[D_800AB230].unk224 += gVmWager[k].unk4;
-                if (gSave[D_800AB230].unk224 > 99999999) {
-                    gSave[D_800AB230].unk224 = 99999999;
+                gSave[gDuelWinner].unk224 += gVmWager[k].unk4;
+                if (gSave[gDuelWinner].unk224 > 99999999) {
+                    gSave[gDuelWinner].unk224 = 99999999;
                 }
                 gSave[k].unk224 -= gVmWager[k].unk4;
                 break;
             }
-            k = (D_800AB230 + 1) & 1;
+            k = (gDuelWinner + 1) & 1;
             if (gSave[k].unk224 < 100) {
                 i = 0;
                 for (j = 0; j < 78; j++) {
@@ -237,12 +237,12 @@ void func_800A45D0(void) {
                     }
                 }
                 if (i == 0) {
-                    D_800AB288 = 1;
+                    gDuelLoserBroke = 1;
                 }
             }
         }
         D_800AB140.unk4 = 0;
-        D_8008A784.unk2 = 0;
+        gVmStep.unk2 = 0;
     }
     show = 0;
     switch (D_800AB140.unk4) {
@@ -250,13 +250,13 @@ void func_800A45D0(void) {
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800AB140.unk4++;
     case 1:
-        if (D_800AB230 != 2) {
+        if (gDuelWinner != 2) {
             DRAW_PRIZE();
         } else {
             show |= 1;
         }
         if (D_8008A756 == 0) {
-            if (D_800AB230 == 2) {
+            if (gDuelWinner == 2) {
                 D_800AB140.unk4 = 4;
             } else {
                 D_800AB140.unk4++;
@@ -284,7 +284,7 @@ void func_800A45D0(void) {
             }
             break;
         case 4:
-            j = (D_800AB230 + 1) & 1;
+            j = (gDuelWinner + 1) & 1;
             Snd_PlaySe(gVmWager[j].unk0 != 2 ? 10 : 9);
         case 0:
             D_800AB2E0.unk8 = 0;
@@ -303,7 +303,7 @@ void func_800A45D0(void) {
         DRAW_PRIZE();
         break;
     case 4:
-        if (D_800AB288 != 0) {
+        if (gDuelLoserBroke != 0) {
             D_800AB2E0.unk0 = 1;
         } else {
             D_800AB2E0.unk0 = 0;
@@ -312,7 +312,7 @@ void func_800A45D0(void) {
     case 5:
         show |= 1;
         if ((gPadPressed & 0x5000) || (gPad2Pressed & 0x5000)) {
-            if (D_800AB288 == 0) {
+            if (gDuelLoserBroke == 0) {
                 Snd_PlaySe(0);
                 D_800AB2E0.unk0 = (D_800AB2E0.unk0 + 1) & 1;
             }
@@ -332,71 +332,71 @@ void func_800A45D0(void) {
         break;
     default:
         if (D_800AB2E0.unk0 == 0) {
-            *(s32 *)&D_8008A784 = 0x10002;
+            *(s32 *)&gVmStep = 0x10002;
         } else {
-            *(s32 *)&D_8008A784 = 0x10004;
+            *(s32 *)&gVmStep = 0x10004;
         }
         break;
     }
-    switch (D_800AB230) {
+    switch (gDuelWinner) {
     case 0:
         i = 7;
         BOX(i, 0, 0x1E1);
-        func_80035610(D_80092248, &D_8008A7B0[D_800972FC], 0);
+        func_80035610(D_80092248, &gOt2[D_800972FC], 0);
         i = 8;
         BOX(i, 0xA0, 0x1E2);
-        func_80035610(D_80092248, &D_8008A7B0[D_800972FC], 0);
+        func_80035610(D_80092248, &gOt2[D_800972FC], 0);
         break;
     case 1:
         i = 8;
         BOX(i, 0, 0x1E2);
-        func_80035610(D_80092248, &D_8008A7B0[D_800972FC], 0);
+        func_80035610(D_80092248, &gOt2[D_800972FC], 0);
         i = 7;
         BOX(i, 0xA0, 0x1E1);
-        func_80035610(D_80092248, &D_8008A7B0[D_800972FC], 0);
+        func_80035610(D_80092248, &gOt2[D_800972FC], 0);
         break;
     default:
         i = 9;
         BOX(i, 0, 0x1E3);
-        func_80035610(D_80092248, &D_8008A7B0[D_800972FC], 0);
+        func_80035610(D_80092248, &gOt2[D_800972FC], 0);
         break;
     }
-    func_800A8014(0, gVmWager[0].unk8);
-    func_800A8014(1, gVmWager[1].unk8);
+    Dragon_DrawName(0, gVmWager[0].unk8);
+    Dragon_DrawName(1, gVmWager[1].unk8);
 #ifndef VERSION_JP
     if (gPadPaused == 0)
 #endif
     {
-        D_800AB198++;
+        gMenuFrameTimer++;
     }
-    if (D_800AB198 >= 14) {
-        D_800AB198 = 0;
+    if (gMenuFrameTimer >= 14) {
+        gMenuFrameTimer = 0;
     }
     if (show & 1) {
         for (j = 0; j < 2; j++) {
-            if (D_800AB288 == 0 || j == 1) {
+            if (gDuelLoserBroke == 0 || j == 1) {
                 if (j == D_800AB2E0.unk0) {
-                    func_800A82BC(1, D_800AA748[j + 4].unk0, D_800AA748[j + 4].unk2,
-                                  D_800AA748[j + 4].unkC);
+                    Menu_DrawFrame(1, gMenuButtons[j + 4].unk0, gMenuButtons[j + 4].unk2,
+                                  gMenuButtons[j + 4].unkC);
                 } else {
-                    func_800A82BC(0, D_800AA748[j + 4].unk0, D_800AA748[j + 4].unk2,
-                                  D_800AA748[j + 4].unkC);
+                    Menu_DrawFrame(0, gMenuButtons[j + 4].unk0, gMenuButtons[j + 4].unk2,
+                                  gMenuButtons[j + 4].unkC);
                 }
                 BOX(j + 4, 0, 0x1E0);
                 if (j == D_800AB2E0.unk0) {
-                    D_80092170[6].unk14 = D_80092170[6].unk15 = D_80092170[6].unk16 = 0xA0;
+                    gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0xA0;
                 } else {
-                    D_80092170[6].unk14 = D_80092170[6].unk15 = D_80092170[6].unk16 = 0x30;
+                    gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0x30;
                 }
-                func_80035610(&D_80092170[6], &D_8008A7B0[D_800972FC], 0);
-                func_8001AE4C(6, 0, 0x280, 0, 0, D_800AA748[j + 4].unk0, D_800AA748[j + 4].unk2,
-                              D_800AA748[j + 4].unk4, D_800AA748[j + 4].unk6,
-                              D_800AA748[j + 4].unk8, D_800AA748[j + 4].unkA, 0x3B0, 0x1E0);
-                D_80092170[6].unk14 = D_80092170[6].unk15 = D_80092170[6].unk16 = 0x40;
-                func_80035610(&D_80092170[6], &D_8008A7B0[D_800972FC], 0);
+                func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+                Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 4].unk0, gMenuButtons[j + 4].unk2,
+                              gMenuButtons[j + 4].unk4, gMenuButtons[j + 4].unk6,
+                              gMenuButtons[j + 4].unk8, gMenuButtons[j + 4].unkA, 0x3B0, 0x1E0);
+                gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0x40;
+                func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
             }
         }
-        if (D_800AB288 == 0) {
+        if (gDuelLoserBroke == 0) {
             for (i = 0; i < 3; i++) {
                 for (j = 0; j < ROW_LEN; j++) {
                     Text_DrawGlyph(D_800AAF4C[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
@@ -410,9 +410,9 @@ void func_800A45D0(void) {
             }
         }
     }
-    func_800A82BC(1, 0x20, 0x10, 1);
-    func_8001AE4C(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0x38, 0x3A0, 0x1E0);
-    func_80035610(D_80092248, &D_8008A7B0[D_800972FC], 0);
-    func_8001AE4C(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    func_80035610(D_80092248 + 0x6C, &D_8008A7D8[D_800972FC], 1);
+    Menu_DrawFrame(1, 0x20, 0x10, 1);
+    Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0x38, 0x3A0, 0x1E0);
+    func_80035610(D_80092248, &gOt2[D_800972FC], 0);
+    Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
+    func_80035610(D_80092248 + 0x6C, &gOt3[D_800972FC], 1);
 }

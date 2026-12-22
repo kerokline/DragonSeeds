@@ -24,7 +24,7 @@ typedef struct GsCOORDINATE2 {
     struct GsCOORDINATE2 *sub;
 } GsCOORDINATE2;
 
-/* The 10-word primitive of func_800B06F4: tag, code, then 4 vertices of xy and uv. */
+/* The 10-word primitive of Fx_DrawRing8: tag, code, then 4 vertices of xy and uv. */
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -125,15 +125,15 @@ s32 func_800341A0(s32 arg0);
 void func_800385E0(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void func_800388A0(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void func_8003682C(MATRIX *arg0);
-void func_800B06F4(SVECTOR *arg0, Poly10 *arg1, s32 arg2);
+void Fx_DrawRing8(SVECTOR *arg0, Poly10 *arg1, s32 arg2);
 
 extern s16 D_800972FC;
-extern Struct_8005AC80 D_8005AC80[];
-extern Struct_8008D6A0 D_8008D6A0[];
+extern Struct_8005AC80 gOt1[];
+extern Struct_8008D6A0 gModelGroundPos[];
 extern VECTOR D_8008C880;
 extern SVECTOR D_800ED028;
 extern Struct_800EEE50 D_800EEE50[];
-extern s16 D_800ECF78[];
+extern s16 gFxChargeTimer[];
 extern s16 D_800C92E0[][8];
 extern s16 D_800C9300[][8];
 extern s16 D_800C70EC[];
@@ -146,15 +146,15 @@ extern SVECTOR D_800C9410;
 extern Poly10 *D_800C9400[];
 extern Poly10 *D_800C93F0[];
 extern Poly10 (*D_800C93E0[])[8];
-extern s32 D_800EDAD0;
-extern Struct_800ED6A0 D_800ED6A0;
-extern Struct_800ED6A0 D_800EB878;
+extern s32 gFxPaused;
+extern Struct_800ED6A0 gFxOn;
+extern Struct_800ED6A0 gFxDone;
 
 extern SVECTOR D_800C93D8;
 extern SVECTOR D_800C93D0;
 
 /* US 0x800B31A0 */
-void func_800B31A0(s32 arg0) {
+void Fx_DrawChargeStorm10(s32 arg0) {
     VECTOR vec;
     MATRIX m;
     MATRIX lw;
@@ -188,7 +188,7 @@ void func_800B31A0(s32 arg0) {
     obj = &D_800EEE50[arg0];
     q = (SVECTOR *)0x1F800020;
     scr = (s32 *)0x1F800000;
-    if (D_800ECF78[arg0] == 0) {
+    if (gFxChargeTimer[arg0] == 0) {
         for (i = 0; i < 8; i++) {
             D_800C92E0[arg0][i] = -1;
         }
@@ -199,32 +199,32 @@ void func_800B31A0(s32 arg0) {
 #ifdef VERSION_JP
     /* JP moves the age at the start, and it has no pause and no last-frame
        array. */
-    if (++D_800ECF78[arg0] >= 0x25) {
-        D_800ED6A0.unk34[arg0] = 0;
-        D_800EB878.unk34[arg0] = 1;
+    if (++gFxChargeTimer[arg0] >= 0x25) {
+        gFxOn.unk34[arg0] = 0;
+        gFxDone.unk34[arg0] = 1;
     }
 #endif
     for (j = 0; j < 8; j++) {
         if (D_800C92E0[arg0][j] != -1) {
-            if ((s16)(D_800ECF78[arg0] - D_800C705C[D_800C92E0[arg0][j]].unk0) >
+            if ((s16)(gFxChargeTimer[arg0] - D_800C705C[D_800C92E0[arg0][j]].unk0) >
                 D_800C705C[D_800C92E0[arg0][j]].unk1) {
                 D_800C92E0[arg0][j] = -1;
             }
         }
     }
 #ifndef VERSION_JP
-    if (D_800C70EC[arg0] != D_800ECF78[arg0])
+    if (D_800C70EC[arg0] != gFxChargeTimer[arg0])
 #endif
     {
         for (j = 0; j < 8; j++) {
-            if (D_800ECF78[arg0] == D_800C705C[j].unk0) {
+            if (gFxChargeTimer[arg0] == D_800C705C[j].unk0) {
                 for (i = 0; i < 8; i++) {
                     if (D_800C92E0[arg0][i] == -1) {
                         D_800C92E0[arg0][i] = j;
                         break;
                     }
                 }
-            } else if (D_800ECF78[arg0] < D_800C705C[j].unk0) {
+            } else if (gFxChargeTimer[arg0] < D_800C705C[j].unk0) {
                 break;
             }
         }
@@ -235,7 +235,7 @@ void func_800B31A0(s32 arg0) {
         }
         k = D_800C92E0[arg0][j];
         base = j * 8;
-        d = D_800ECF78[arg0] - D_800C705C[k].unk0;
+        d = gFxChargeTimer[arg0] - D_800C705C[k].unk0;
         fout = D_800C705C[k].unk3;
         len = D_800C705C[k].unk1;
         fin = D_800C705C[k].unk2;
@@ -253,9 +253,9 @@ void func_800B31A0(s32 arg0) {
         func_80034DD0(&D_800ED028, &m);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
-        obj->coord2->coord.t[0] = D_8008D6A0[arg0].x;
-        obj->coord2->coord.t[1] = D_8008D6A0[arg0].y;
-        obj->coord2->coord.t[2] = D_8008D6A0[arg0].z;
+        obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
+        obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
+        obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
         ang = d * D_800C705C[k].unkC + D_800C705C[k].unk10;
         vec.vx = (w / 8 * func_800341A0(ang)) / 4096;
         t = d * 50;
@@ -308,32 +308,32 @@ void func_800B31A0(s32 arg0) {
         for (i = 0; i < 7; i++) {
             z = scr[i] >> 8;
             if ((u32)z < 0x400) {
-                setaddr(&D_800C9400[idx][i + base], getaddr(&D_8005AC80[D_800972FC].unk4[z]));
-                setaddr(&D_8005AC80[D_800972FC].unk4[z], &D_800C9400[idx][i + base]);
+                setaddr(&D_800C9400[idx][i + base], getaddr(&gOt1[D_800972FC].unk4[z]));
+                setaddr(&gOt1[D_800972FC].unk4[z], &D_800C9400[idx][i + base]);
             }
         }
     }
     for (j = 0; j < 8; j++) {
         if (D_800C9300[arg0][j] != -1) {
-            if ((s16)(D_800ECF78[arg0] - D_800C6E5C[D_800C9300[arg0][j]].unk0) >=
+            if ((s16)(gFxChargeTimer[arg0] - D_800C6E5C[D_800C9300[arg0][j]].unk0) >=
                 D_800C6E5C[D_800C9300[arg0][j]].unk1) {
                 D_800C9300[arg0][j] = -1;
             }
         }
     }
 #ifndef VERSION_JP
-    if (D_800C70EC[arg0] != D_800ECF78[arg0])
+    if (D_800C70EC[arg0] != gFxChargeTimer[arg0])
 #endif
     {
         for (j = 0; j < 0x20; j++) {
-            if (D_800ECF78[arg0] == D_800C6E5C[j].unk0) {
+            if (gFxChargeTimer[arg0] == D_800C6E5C[j].unk0) {
                 for (i = 0; i < 8; i++) {
                     if (D_800C9300[arg0][i] == -1) {
                         D_800C9300[arg0][i] = j;
                         break;
                     }
                 }
-            } else if (D_800ECF78[arg0] < D_800C6E5C[j].unk0) {
+            } else if (gFxChargeTimer[arg0] < D_800C6E5C[j].unk0) {
                 break;
             }
         }
@@ -343,7 +343,7 @@ void func_800B31A0(s32 arg0) {
         if (k == -1) {
             continue;
         }
-        i = D_800ECF78[arg0] - D_800C6E5C[k].unk0;
+        i = gFxChargeTimer[arg0] - D_800C6E5C[k].unk0;
         sc3 = ((D_800C6E5C[k].unk1 - i) << 7) / D_800C6E5C[k].unk1;
         D_800ED028.vx = 0;
         D_800ED028.vy = D_800C6E5C[k].unkE;
@@ -351,9 +351,9 @@ void func_800B31A0(s32 arg0) {
         func_80034DD0(&D_800ED028, &m);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
-        obj->coord2->coord.t[0] = D_8008D6A0[arg0].x;
-        obj->coord2->coord.t[1] = D_8008D6A0[arg0].y;
-        obj->coord2->coord.t[2] = D_8008D6A0[arg0].z;
+        obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
+        obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
+        obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
         func_800385E0(obj->coord2, &lw);
         func_800388A0(obj->coord2, &lw);
         func_8003682C(&lw);
@@ -381,13 +381,13 @@ void func_800B31A0(s32 arg0) {
         *(u32 *)&p->r0 = 0x2E000000 | (sc3 << 16) | (sc3 << 8) | sc3;
         z = (sz0 * 3 + sz1) / 256;
         if ((u32)z < 0x400) {
-            setaddr(p, getaddr(&D_8005AC80[D_800972FC].unk4[z]));
-            setaddr(&D_8005AC80[D_800972FC].unk4[z], p);
+            setaddr(p, getaddr(&gOt1[D_800972FC].unk4[z]));
+            setaddr(&gOt1[D_800972FC].unk4[z], p);
         }
     }
     for (i = 0; i < 2; i++) {
         len = 0x13;
-        d = D_800ECF78[arg0] - D_800C70F0[i];
+        d = gFxChargeTimer[arg0] - D_800C70F0[i];
         if (d >= 0 && d < len) {
             peak = 10;
             if (d < peak) {
@@ -405,9 +405,9 @@ void func_800B31A0(s32 arg0) {
             func_80034DD0(&D_800ED028, &m);
             obj->coord2->coord = m;
             obj->coord2->flg = 0;
-            obj->coord2->coord.t[0] = D_8008D6A0[arg0].x;
-            obj->coord2->coord.t[1] = D_8008D6A0[arg0].y;
-            obj->coord2->coord.t[2] = D_8008D6A0[arg0].z;
+            obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
+            obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
+            obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
             D_8008C880.vy = sc2;
             D_8008C880.vz = sc3;
             D_8008C880.vx = sc3;
@@ -415,18 +415,18 @@ void func_800B31A0(s32 arg0) {
             func_800385E0(obj->coord2, &lw);
             func_800388A0(obj->coord2, &lw);
             func_8003682C(&lw);
-            func_800B06F4(&D_800C9410, D_800C93E0[idx][i], col);
+            Fx_DrawRing8(&D_800C9410, D_800C93E0[idx][i], col);
         }
     }
 #ifndef VERSION_JP
-    D_800C70EC[arg0] = D_800ECF78[arg0];
-    if (D_800EDAD0 == 0) {
-        D_800ECF78[arg0]++;
+    D_800C70EC[arg0] = gFxChargeTimer[arg0];
+    if (gFxPaused == 0) {
+        gFxChargeTimer[arg0]++;
     }
-    if (D_800ECF78[arg0] >= 0x25) {
+    if (gFxChargeTimer[arg0] >= 0x25) {
         D_800C70EC[arg0] = -1;
-        D_800ED6A0.unk34[arg0] = 0;
-        D_800EB878.unk34[arg0] = 1;
+        gFxOn.unk34[arg0] = 0;
+        gFxDone.unk34[arg0] = 1;
     }
 #endif
 }

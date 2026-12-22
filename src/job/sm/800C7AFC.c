@@ -19,7 +19,7 @@ extern s16 D_80092270;
 extern UnkD128 gDlgTextState;
 extern s32 gPadPressed;
 extern s32 gDlgTextDone;
-extern u8 D_80100BD1;
+extern u8 gShopMenuOpen;
 
 /* US 0x800C7AFC */
 void JunkShop_Intro(void) {
@@ -33,9 +33,9 @@ void JunkShop_Intro(void) {
         Dlg_DrawNextIcon();
     }
 #ifdef VERSION_JP
-    if ((gPadPressed & 0x60) && gDlgTextDone != 0 && D_80100BD1 != 0) {
+    if ((gPadPressed & 0x60) && gDlgTextDone != 0 && gShopMenuOpen != 0) {
 #else
-    if ((gPadPressed & 0x80) && gDlgTextDone != 0 && D_80100BD1 != 0 && gDlgLineDone != 0) {
+    if ((gPadPressed & 0x80) && gDlgTextDone != 0 && gShopMenuOpen != 0 && gDlgLineDone != 0) {
 #endif
         Snd_PlaySe(3);
         gJunkShopStep = 0x80000002;

@@ -12,62 +12,62 @@ typedef struct {
     u8 pad38[0x8];
 } Struct_800EE5B8;
 
-extern s32 D_800F0518;
+extern s32 gBattlePhase;
 extern s32 D_8008D660;
-extern s32 D_800EDB38[];
+extern s32 gPendingDamage[];
 extern Struct_800EE5B8 D_800EE5B8[];
-extern s32 D_800EDB78;
-extern s32 D_800EDB68[][2];
-extern s32 D_800EE5B0;
-extern s32 D_800EF888;
-extern s32 D_800EDC00;
-extern void (*D_800C8D28[])(void);
+extern s32 gBattleRound;
+extern s32 gCommands[][2];
+extern s32 gCommandUser;
+extern s32 gCommandTarget;
+extern s32 gBattleFlags;
+extern void (*gCommandFuncs[])(void);
 extern void (*D_800EE0B8)(void);
-extern Struct_800EEDF8 D_800EEDF8[];
+extern Struct_800EEDF8 gFighterStatus[];
 
 /* US 0x800BB5A0 */
-void func_800BB5A0(void) {
+void Battle_ResolveRound(void) {
     s32 n;
     s32 i;
 
-    if (D_800F0518 < 0) {
+    if (gBattlePhase < 0) {
         D_8008D660 = 0;
-        D_800F0518 &= 0x7FFFFFFF;
-        D_800EDB38[0] = -1;
-        D_800EDB38[1] = -1;
+        gBattlePhase &= 0x7FFFFFFF;
+        gPendingDamage[0] = -1;
+        gPendingDamage[1] = -1;
         D_800EE5B8[0].unk34 = -1;
         D_800EE5B8[1].unk34 = -1;
     }
-    D_800EDB78 = 0;
-    if (D_800EDB68[0][0] == -1) {
-        D_800EDB78 = 1;
+    gBattleRound = 0;
+    if (gCommands[0][0] == -1) {
+        gBattleRound = 1;
     }
-    D_800EE5B0 = 0;
-    D_800EF888 = 1;
-    D_800EDC00 &= ~1;
-    D_800EDC00 &= ~2;
-    n = D_800EDB68[D_800EE5B0][D_800EDB78];
-    if (D_800EDB68[D_800EF888][D_800EDB78] < n) {
-        n = D_800EDB68[D_800EF888][D_800EDB78];
-        D_800EE5B0 = 1;
-        D_800EF888 = 0;
+    gCommandUser = 0;
+    gCommandTarget = 1;
+    gBattleFlags &= ~1;
+    gBattleFlags &= ~2;
+    n = gCommands[gCommandUser][gBattleRound];
+    if (gCommands[gCommandTarget][gBattleRound] < n) {
+        n = gCommands[gCommandTarget][gBattleRound];
+        gCommandUser = 1;
+        gCommandTarget = 0;
     }
-    D_800EDC00 &= ~0x600;
-    D_800EDC00 &= ~0x600000;
-    D_800EE0B8 = D_800C8D28[n];
+    gBattleFlags &= ~0x600;
+    gBattleFlags &= ~0x600000;
+    D_800EE0B8 = gCommandFuncs[n];
     D_800EE0B8();
-    n = D_800EDB68[D_800EF888][D_800EDB78];
-    D_800EE5B0 = D_800EF888;
-    D_800EF888 ^= 1;
-    D_800EE0B8 = D_800C8D28[n];
+    n = gCommands[gCommandTarget][gBattleRound];
+    gCommandUser = gCommandTarget;
+    gCommandTarget ^= 1;
+    D_800EE0B8 = gCommandFuncs[n];
     D_800EE0B8();
-    D_800F0518 = 0x80000005;
+    gBattlePhase = 0x80000005;
     for (i = 0; i < 2; i++) {
-        if (D_800EEDF8[i].unk14 > 50) {
-            D_800EEDF8[i].unk14 = 50;
+        if (gFighterStatus[i].unk14 > 50) {
+            gFighterStatus[i].unk14 = 50;
         }
-        if (D_800EEDF8[i].unk14 < -50) {
-            D_800EEDF8[i].unk14 = -50;
+        if (gFighterStatus[i].unk14 < -50) {
+            gFighterStatus[i].unk14 = -50;
         }
     }
 }

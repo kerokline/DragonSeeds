@@ -241,21 +241,695 @@ Exe:
 | `gMiniGame` | `0x8010AE40` | read: the work record of both minigames | [`training.md`](training.md) |
 | `gTrainingFees` | `0x800F6D88` | read: the fee for each stage | [`training.md`](training.md) |
 
-Names for `JOB/CM.X`, `JOB/DM.X`, `JOB/TM.X`, `JOB/VM.X` and `JOB/VS.X`
-are proposed in [`two-player.md`](two-player.md),
-[`game-start.md`](game-start.md), [`battle.md`](battle.md) and
-[`battle-systems.md`](battle-systems.md). They are not applied. These
-overlays have no US symbol file yet: make
-`config/job/<name>.symbol_addrs.us.txt` and add it to the overlay's
-config first.
-
 `D_8010D228` and `D_8010D230` (`JOB/SM.X`) stay without a name. The town
 map, the forest and the tournament each use them for their own purpose.
+
+## Names of the second pass
+
+Status: **measured** 2026-12-21 on the US disc where a row says "read",
+from the matched C. A row that says "inferred" gives its reason. No name
+is checked in the game. After the renames, `make` and `make VERSION=jp`
+rebuild all 16 images to their retail SHA-1.
+
+This pass gave a name to each function that was C and had none, except
+the ones in "Not named" below. `JOB/CM.X`, `JOB/DM.X`, `JOB/O1.X`,
+`JOB/TM.X`, `JOB/VM.X` and `JOB/VS.X` now have a US symbol file
+(`config/job/<name>.symbol_addrs.us.txt`).
+
+Rules that this pass added:
+
+- Two overlays can use one name for the same code (`Text_DrawNumber`,
+  `Menu_DrawFrame`, `Card_RunLoadPanel`, `Dlg_AnimateFace`).
+- The module of each overlay: `Title_`, `NewGame_`, `LoadGame_`,
+  `Prologue_` and `Movie_` in DM, `Team_` in CM, `Trade_` in TM, `Duel_`
+  in VM, `Story_` in O1. In VS: `Battle_` for the flow and the rules,
+  `Fx_` for effects, `Hud_` for the 2D panels, `Cam_` for the camera,
+  `Fighter_` for the record and the motion of one dragon, `Ai_` for the
+  decisions of the computer player.
+- `Host_` in the exe is the development host (the `sim:` device), not a
+  person. The speaker of a dialogue is `Portrait_` in the exe.
+- `Mdec_` in DM is probably PsyQ library code. The names say what the
+  code does. They are not the library names.
+
+Not named:
+
+- VS `func_800B9644` (the function that the exe calls each frame of a
+  battle) and VS `D_800EE5B8` (the values of the two fighters). The C of
+  the exe uses these two names, and an overlay name is not valid in the
+  exe. The JP exe map has `func_800B9644 = 0x800B7810`, which is the JP
+  address of the same VS function.
+- `D_800972FC` (exe): the index of the active draw buffer. It is a
+  library object.
+- Empty functions with no caller: DM `0x800A7134`, `0x800A717C`,
+  `0x800A7184`, `0x800A8A74`, `0x800A8A7C`, CM `0x800A198C`,
+  `0x800A1AF8`. DM `0x800A8A34` has no caller either.
+
+Exe:
+
+| Name | US address | Evidence |
+|---|---|---|
+| `Game_Main` | `0x80012F08` | read: the first game function. It sets up the hardware, then runs the frame loop: pads, mode table (`gMode`), fade, vertical sync, swap of buffers. |
+| `Gfx_InitDisplay` | `0x8001365C` | read: sets the draw and display offsets of the two buffers and the screen size from entry 1 of the size table `0x80051910`. The main function calls it one time. |
+| `Gfx_SetScreenMode` | `0x80015520` | read: takes an index below 10 into the same size table and sets the screen size again. The frame loop calls it, and it returns at once when nothing changed. |
+| `Gfx_InitOts` | `0x80013844` | read: sets the length and memory of the four ordering tables for both buffers, then clears them. |
+| `Gfx_InitView` | `0x800139F8` | read: sets the projection distance, `gCamView`, three lights, the ambient colour and the fog. Each battle state of the exe calls it after the battle. |
+| `Gfx_SetClipAreas` | `0x8001AA94` | read: fills two 12-byte draw-area packets, one for each screen buffer, from a rectangle (x0, y0, x1, y1). `TownMap_Run` uses it to clip the 3D dragon to a window. That the library call is `SetDrawArea` is inferred. |
+| `Fade_Update` | `0x80014790` | read: steps the block that `Fade_Start` writes, and draws a full-screen box with the new level. |
+| `Load_DrawNowLoading` | `0x80014A8C` | read: draws one 128 by 16 sprite while `0x800884C0` is not 0. The picture is entry 0 of `DT\L0.DAT`, which the main function loads. I decoded it: it is the loading sign. |
+| `Debug_SaveScreenshot` | `0x80019890` | read: copies the shown buffer from VRAM and writes it as a TIM file with a counter in the name, through the `sim:` file device. No caller was found. |
+| `Pad_SetupVibration` | `0x80015758` | read: for one port, tests the pad state and, when the pad is stable, gives the library the two motor bytes. The names of the library calls are inferred. |
+| `Pad_SetVibration` | `0x80015810` | read: `(port, motor, value)`. Stores one of the two motor bytes that `0x80015758` gave to the library. VS uses it for timed patterns, and only when the vibration option is on. |
+| `Pad_OpenPauseMenu` | `0x80014E48` | read: puts the state of `Pad_DisconnectPause` at 4, the menu with "go on" and "quit", for one pad. VS calls it on START in battle mode 0. |
+| `Pad_SetPauseSprite` | `0x80014C84` | read: fills the sprite `0x8008A800`. Only `Pad_DisconnectPause` calls it. |
+| `Cd_Init` | `0x80014BAC` | read: sets up the CD, tests for the `sim:` device, loads `DRATOC.TBL`, and reads the disc's table of contents. |
+| `Cd_FindTocEntry` | `0x800158AC` | read: walks the records of the file table (level, position, size, name) and returns the entry with a given name and level. |
+| `Cd_FindFile` | `0x80015A44` | read: splits a path at each backslash and finds each part in the file table with `0x800158AC`. It gives the position and size of the file. |
+| `Cd_StartReadFile` | `0x80015BD8` | read: finds a file, seeks, and starts the read of all its sectors. It sets `gCdReadPending` and does not wait. |
+| `Cd_StartReadSectors` | `0x800160B8` | read: the same for a count of sectors from a sector offset in the file. |
+| `Cd_ReadFileNoToc` | `0x800165FC` | read: finds a file with the library search, not with the file table, reads it and waits. `Cd_Init` uses it to load the file table. |
+| `Host_IsPresent` | `0x800165A0` | read: tries one time to open a file on the `sim:` device and keeps the answer. The retail disc then uses the CD path. |
+| `Host_ReadFile` | `0x800166D0` | read: reads a whole file through the file functions and a buffer at `0x80700000`. That address is outside the 2 MB of a retail console, so this is a development path (inferred). |
+| `Host_ReadSectors` | `0x80016780` | read: the same for a count of sectors from a sector offset. |
+| `File_StartLoad` | `0x80015DB8` | read: selects the CD or the host device for a file name, makes the full path, and calls the read of that device. |
+| `File_StartLoadSectors` | `0x80016234` | read: the same selection for a sector range. It tries again until the read does not fail. |
+| `File_Load` | `0x800168F4` | read: loads a file to an address. It waits for the end of the read and tries again after an error. The overlays and all `Load_` functions use it. |
+| `File_LoadSectors` | `0x80016998` | read: the same for a sector range. No caller was found. |
+| `File_ReadSync` | `0x80016A98` | read: returns the state of the read, and clears `gCdReadPending` when it is 0. The `Load_` functions wait for 0. |
+| `Str_Find` | `0x80016874` | read: returns the position of one string in another, counted from 1, or 0. |
+| `Mem_Move` | `0x80016A44` | read: copies bytes forward or backward, by the order of the two addresses. No caller was found. |
+| `Lzss_Decode` | `0x80016AE0` | read: starts a decode of packed data. With no stop flag it decodes all of it now. All callers do that. |
+| `Lzss_DecodeChunk` | `0x80016B78` | read: continues the decode, and stops after a chunk when the stop flag is set. No caller was found. |
+| `Lzss_DecodeAll` | `0x80016E48` | read: decodes the rest of the stream with no stop. |
+| `Lzss_IsActive` | `0x80017054` | read: returns the flag that is 1 from the start to the end of a decode. |
+| `Lzss_GetRemaining` | `0x80017064` | read: returns the count of packed bytes that are left, or 0 when no decode is active. |
+| `Lzss_SetCallback` | `0x80017088` | read: sets the function that `Lzss_DecodeChunk` calls at the end, and returns the old one. |
+| `Lzss_GetChunkSize` | `0x8001709C` | read: returns the chunk size byte. |
+| `Lzss_SetChunkSize` | `0x800170AC` | read: sets the chunk size byte. |
+| `Lzss_Init` | `0x800170BC` | read: sets the start values of the decoder. The main function calls it one time. |
+| `Lzss_GetDest` | `0x800170F4` | read: returns the output pointer. |
+| `Card_Init` | `0x80018170` | read: sets the start values of `gCardPort` and `gCardRequest`. |
+| `Card_Update` | `0x80018218` | read: takes a request by value and runs one step of the card state machine: file commands, results, and the read of the directory. |
+| `Card_Sync` | `0x8001A624` | read: returns the result of the library's card sync call. Callers wait for -1, "no command runs", before they start. |
+| `Card_Probe` | `0x80017F34` | read: a sequence of three steps for one port. It returns 0 while it works, then 1 to 4 for the card state. The title and the forest use it. |
+| `Card_ResetProbe` | `0x8001A6A8` | read: clears the step word of `Card_Probe`. Both callers call it directly before the probe. |
+| `Card_CountBlocks` | `0x8001A654` | read: adds the size of each directory entry in blocks of `0x2000` bytes, rounded up. The save code uses it to find free space. |
+| `Snd_Init` | `0x8001872C` | read: starts the sound library, sets the default sound options and marks all four sound banks as empty. |
+| `Snd_Shutdown` | `0x8001A6B4` | inferred: calls two library functions that end the sound library (one removes its timer, one closes the sound chip). No caller was found. |
+| `Snd_LoadBgm` | `0x800187F4` | read: loads one `SND\BGM` file: bank head, bank body and sequence. Then it opens the sequence. It does nothing when that music is loaded already. |
+| `Snd_LoadSeBank` | `0x800189FC` | read: `(bank, channel)`. Loads the two files of one `SND\SE` bank into a channel. |
+| `Snd_Unload` | `0x80018BBC` | read: takes a mask of channels 1 to 3. It closes the sequence and the bank of each one. Channel 3 is the music. |
+| `Snd_StopSe` | `0x8001A760` | read: makes the key-off call that `Snd_PlaySe` makes first, with no key-on. Callers use it to end a sound. |
+| `Snd_StopAllVoices` | `0x8001A798` | read: one library call that writes a key-off to all 24 voices (seen in its loop). The pause and the reset use it. |
+| `Snd_PlayBgm` | `0x8001A7B8` | read: starts the loaded sequence with endless repeat, and sets bit 1 of `gSndActive`. |
+| `Snd_StopBgm` | `0x8001A7F0` | read: sets the volume of the sequence to 0 (US), stops it, and clears bit 1. Used for the pause and also at the end of a scene. |
+| `Snd_ResumeBgm` | `0x8001A8E4` | read: sets the volume back and continues the sequence. The end of the pause and the title use it. |
+| `Snd_FadeBgm` | `0x8001A840` | read: mode 1 fades the music out and mode 0 fades it in, over a time. The library adds the volume with a minus sign for mode 1. |
+| `Snd_PlayXa` | `0x80018CC4` | read: bits 0-15 select one of the four `\XA\ALL` files, bits 16-19 the channel, bit 20 repeat. It starts the stream from the CD. |
+| `Snd_UpdateXa` | `0x80018E8C` | read: each 32 frames, tests the CD position against the end. It starts the stream again or stops it and sets `gXaDone`. |
+| `Snd_StopXa` | `0x8001A938` | read: sets the CD volume to 0 and gives the CD the pause command. |
+| `Snd_ResumeXa` | `0x80019060` | read: sets the CD volume and gives the CD the read command again, from the place where it stopped. |
+| `Snd_XaPositionCallback` | `0x8001B2E8` | read: `Snd_UpdateXa` gives it to the CD call. It stores the position in the track word that the end test reads. |
+| `Snd_UpdatePause` | `0x80014D7C` | read: when `gPadPaused` changes, stops all sound, or starts the parts that played before (bits of `0x8005AC48`). |
+| `Snd_ApplyBgmVolume` | `0x8001A9A0` | read: sets the sequence volume and the CD volume from the music volume option. |
+| `Snd_ApplyOutputMode` | `0x8001AA58` | read: sets stereo (0) or mono (1) from the sound option. The options menu draws the word for each value. |
+| `Model_LoadDragon` | `0x8001B06C` | read: `(slot, species, form)`. Loads the file of a dragon and unpacks its model, its animations and its textures. |
+| `Model_LoadGearFiles` | `0x8001B034` | read: loads `CD\WP.DAT` and `CD\RF.DAT`, the weapon and reflector files. |
+| `Model_UnpackGear` | `0x800199AC` | read: `(slot, weapon, reflector)`. Unpacks one weapon and one reflector from the two loaded files, and their textures. |
+| `Model_LinkObjects` | `0x80019B74` | read: `(slot, hideWeapon, hideReflector)`. Connects the model parts to the draw objects. Objects 0 and 1 are the weapon and object 2 is the reflector. |
+| `Model_InitCoords` | `0x80019F28` | read: sets up the tree of coordinates for two dragons, and clears the rotations. |
+| `Model_SetAnim` | `0x8001AFEC` | read: stores the animation number, frame 0 and the length for one slot. |
+| `Model_Draw` | `0x80019E44` | read: applies the rotation of a slot, calls `Model_PoseAndDraw`, and steps the animation frame unless the hold argument is set. |
+| `Model_SetObjPos` | `0x80017E1C` | read: gives one draw object no rotation and a position, then sets its light and screen matrices. VS effects use it. |
+| `Model_MoveTexRows` | `0x8001B1A4` | read: changes each textured polygon of a TMD so that its texture and palette are 256 rows lower in VRAM. The second fighter uses it. It agrees with the `+0x100` of `Tex_Load`. |
+| `Coord_SetRotation` | `0x8001B25C` | read: puts a rotation in a coordinate and keeps its position. The dragons and the arena use it. |
+| `Tex_Load` | `0x8001A098` | read: sends a TIM to VRAM and stores its place in row `idx` of `gTextures`. Page 1 adds 256 rows. |
+| `Tex_SetSprite` | `0x8001E1E8` | read: fills a sprite with the full texture of one row of `gTextures`. |
+| `Tim_Load` | `0x8001AB78` | read: sends a TIM to VRAM at its own position. No caller was found. |
+| `Tim_LoadAt` | `0x8001AC08` | read: sends a TIM to VRAM at the given picture and palette positions. |
+| `Tim_LoadEntryAt` | `0x8001AD7C` | read: unpacks entry `i` of the archive at `0x80160000`, then does the same as `Tim_LoadAt`. |
+| `Tim_LoadBackground` | `0x8001ACC4` | read: the same with one fixed place, `(0x1C0, 0)`. The scenes draw that place as a full-screen picture behind all others. |
+| `Sprite_Set` | `0x8001AE4C` | read: fills entry `i` of `gSprites` from 12 values. x and y are screen positions from the top left corner. |
+| `Box_Set` | `0x8001AF50` | read: fills entry `i` of `gBoxes`: attribute, rectangle and colour. |
+| `Portrait_Load` | `0x80019130` | read: loads four pictures of a character: the body and three rows of small face parts. All dialogue scenes call it with a character offset. |
+| `Portrait_Draw` | `0x800193DC` | read: draws the body, one of two mouth pictures (flags 1 and 2) and an upper-face picture (flag 16). SM `0x800BFC08` moves the mouth while text appears and sets flag 16 at random when it does not. So flag 16 is a blink (inferred). |
+| `Dlg_InitWindow` | `0x800197AC` | read: sets up the four-corner coloured box `0x80092078`. All dialogue scenes make it at the bottom of the screen and draw it behind the text. |
+| `Menu_MoveListCursor` | `0x80019540` | read: moves a cursor and a scroll position in a list with up and down, with the cursor sound. `win` is the count of visible rows. |
+| `Num_SplitDigits` | `0x8001B324` | read: splits a number into eight decimal digits, with a limit of 99,999,999. |
+| `Text_Init` | `0x8001B3FC` | read: sets the start values of `gTextSprite` and `gTextSpriteOt2`. |
+| `Text_LoadFontPage` | `0x8001B6AC` | read: sends one unpacked font picture to VRAM. |
+| `Text_LoadFont` | `0x8001B710` | read: calls it for three pages and loads the font palettes. The places agree with the pages in `Text_SetGlyphSprite`. |
+| `Mode_Start` | `0x8001BDA4` | read: mode 0. Clears two words and sets mode 1. |
+| `Mode_InitSound` | `0x80015068` | read: mode 1. Sets reverb and volumes, loads the system sound bank, then sets mode 2. |
+| `DmMode_Run` | `0x8001B878` | read: mode 2. Calls the function of `gDmModeState`. A button in states 2 to 5 ends the demo loop. |
+| `StoryMode_Run` | `0x8001BDC8` | read: mode 3. Calls the function of `gStoryState`. |
+| `VmMode_Run` | `0x8001BE2C` | read: mode 4. Calls the function of `gVmModeState`. |
+| `CmMode_Run` | `0x8001BE90` | read: mode 5. Calls the function of `gCmModeState`. |
+| `TmMode_Run` | `0x8001BEF4` | read: mode 6. Calls the function of `gTmModeState`. |
+| `Mode_Unused` | `0x8001BF58` | read: mode 7. Clears its start flag only. No store of 7 was found (`modes.md`). |
+| `DmMode_LoadBattle` | `0x8001B948` | read: state 4: loads `VS.X`, then state 5. |
+| `DmMode_RunBattle` | `0x8001B9A0` | read: state 5: runs the battle each frame until its end word is set, then loads DM again. |
+| `StoryMode_LoadFirstBattle` | `0x8001BA18` | read: state 2: loads `VS.X` for the battle of a new game, then state 3. |
+| `StoryMode_RunFirstBattle` | `0x8001BA70` | read: state 3: runs that battle, then state 4 (load `O1.X`). |
+| `StoryMode_EnterTown` | `0x8001BAD0` | read: state 6: sets SM scene 1 and state 7 (load `SM.X`). |
+| `StoryMode_LoadBattle` | `0x8001BAFC` | read: state 9: loads `VS.X` for a battle from the town, then state 10. |
+| `StoryMode_RunBattle` | `0x8001BB54` | read: state 10: runs that battle, then loads SM again. |
+| `VmMode_Start` | `0x8001BBC0` | read: state 0: sets step 1 in `gBattleCtx`, then state 1. |
+| `VmMode_LoadBattle` | `0x8001BBF0` | read: state 3: loads `VS.X`, then state 4. |
+| `VmMode_RunBattle` | `0x8001BC48` | read: state 4: runs the battle, then loads VM again. |
+| `CmMode_Start` | `0x8001BCBC` | read: state 0: sets step 1 in `gBattleCtx`, then state 1. |
+| `CmMode_LoadBattle` | `0x8001BCE0` | read: state 3: loads `VS.X`, then state 4. |
+| `CmMode_RunBattle` | `0x8001BD38` | read: state 4: runs the battle, then loads CM again. |
+| `OptMenu_Run` | `0x8001BF7C` | read: opens or runs the menu that `Options_Run`, DM and the VS pause share. It draws the frame and calls one of six pages (`0x80052388`). |
+| `OptMenu_Main` | `0x8001C25C` | read: page 0. Four items: keys, battle, sound, exit. The labels were read from the decoded picture (`DT\D0.DAT`, entry 20). |
+| `OptMenu_Surrender` | `0x8001C654` | read: page 1. The VS pause opens it. It asks one player to give up, and the cursor starts on "no". "Yes" gives result 2 or 3, and VS then ends the battle. |
+| `OptMenu_BattleConfig` | `0x8001C954` | read: page 2. Changes bytes 0 to 3 of `gOptions`: pad or automatic for each player, input time limit, how much data the screen shows, vibration. |
+| `OptMenu_KeyPickPlayer` | `0x8001D180` | read: page 3. Selects player 1 or 2, then opens page 4. Used for two players only. |
+| `OptMenu_KeyConfig` | `0x8001D454` | read: page 4. Selects one of four button layouts for one player (`gOptions[4 + player]`) and draws a picture of it. |
+| `OptMenu_SoundConfig` | `0x8001D990` | read: page 5. Changes stereo or mono, music volume and sound volume, and plays the music as a test. |
+| `Shot_Start` | `0x800514A4` | read: starts an object that flies from one point to another in N frames: path, model and camera. `SpecialTraining_Run` calls it at the chosen tile, with a model for the type of the dragon. |
+| `Shot_SetPath` | `0x80051090` | read: stores both points and computes the step of each axis. |
+| `Shot_Step` | `0x800512F0` | read: moves the object one step to its target and turns it. |
+| `Shot_Update` | `0x80051548` | read: steps the object and draws all its parts. It returns 0 when the flight is over. |
+| `Shot_InitView` | `0x80051688` | read: sets the camera of the flight. |
+| `Shot_SetRotation` | `0x80051714` | read: puts a rotation in the coordinate of the object. Only `Shot_Step` calls it. |
+| `Shot_LinkModel` | `0x800517A0` | read: connects the parts of a TMD to the draw objects of the flight. |
+| `gNowLoading` | `0x800884C0` | read: `Load_DrawNowLoading` draws its sign while it is not 0. Each change of mode or scene sets it, and a fade-in clears it. |
+| `gFrameCount` | `0x8008A774` | read: the frame loop adds 1 each frame, but not while `gPadPaused` is set (US). |
+| `gOt0` | `0x8005AC58` | read: ordering table 0, the front one. `Text_DrawGlyph` and `Fade_Update` use the numbers 0 to 3 for the four tables. |
+| `gOt1` | `0x8005AC80` | read: ordering table 1, the long one for the 3D models. |
+| `gOt2` | `0x8008A7B0` | read: ordering table 2. `Text_DrawGlyphOt2` uses it. |
+| `gOt3` | `0x8008A7D8` | read: ordering table 3, the back one. The backgrounds go here. |
+| `gSprites` | `0x80092170` | read: the sprites that `Sprite_Set` fills. |
+| `gBoxes` | `0x800931F8` | read: the filled boxes that `Box_Set` fills. |
+| `gTextures` | `0x8008D830` | read: the table that `Tex_Load` writes and `Tex_SetSprite` reads: mode, place and palette place. |
+| `gFade` | `0x8008A750` | read: the block of `Fade_Start` and `Fade_Update`. |
+| `gOptions` | `0x80088690` | read: the 8 option bytes in use. Bytes 0-3 are the battle page, 4 and 5 the button layouts. The save keeps them at `+0xFE7`. |
+| `gOptionSets` | `0x80086490` | read: two sets of 8 option bytes. DM copies set 0 or 1 to `gOptions` for one or two players. |
+| `gSoundOptions` | `0x8008A718` | read: byte 1 music volume, 2 sound volume, 3 mono. Byte 0 has no known use. The save keeps them at `+0xFE3`. |
+| `gOptMenuResult` | `0x80093874` | read: 0 while the options menu is open, 1 closed, 2 or 3 when player 1 or 2 gave up. |
+| `gOptMenuKind` | `0x80093878` | read: second argument of `OptMenu_Run`: 0 to 2 options, 3 and 4 the pause of player 1 and 2, 5 other. |
+| `gOptMenu` | `0x80093880` | read: the state of the options menu: page, cursors and values. |
+| `gModelCoords` | `0x80091DF8` | read: the coordinates: 0 and 1 the two dragons, 2 the parent of both. |
+| `gModelRots` | `0x80092028` | read: the rotation of each slot that `Model_Draw` applies. |
+| `gModelAnims` | `0x80093238` | read: animation, frame and length for each slot. |
+| `gCdReadPending` | `0x80051944` | read: set when a CD read starts, cleared when it is complete. |
+| `gSndActive` | `0x800884DC` | read: bit 0: the CD stream plays. Bit 1: the music sequence plays. US only. |
+| `gXaDone` | `0x800937C0` | read: 1 when the CD stream reached its end. The breeding effect and the first demo scene wait for it. |
+| `gCmStep` | `0x8008A76C` | read: The step word of CM (s16 step, s16 start flag). Only CM uses it. |
+| `gTmStep` | `0x8008A77C` | read: The step word of TM. |
+| `gVmStep` | `0x8008A784` | read: The step word of VM. |
+| `gModelShotPos` | `0x8008BB00` | read: `Model_PoseAndDraw` reads one point for each fighter and frame from the model file. All charges and shots start there |
+| `gModelHitPos` | `0x8008C8A0` | read: a second point of the same kind. Shots, weapon attacks and hit bursts end there |
+| `gModelGroundPos` | `0x8008D6A0` | read: x and z from the model file, with y always 0. Effects at the feet use it |
+| `gModelWeaponPos` | `0x8008D6B0` | read: the position of model part 0. `func_800BF9E8` puts the weapon model there, and the strike trail starts there |
+| `gModelReflectorPos` | `0x8008BAC8` | read: the position of model part 2 (x negated). `func_800BF9E8` puts the reflector model there, and a reflected shot turns there |
+
+`JOB/SM.X`:
+
+| Name | US address | Evidence |
+|---|---|---|
+| `Sm_Main` | `0x8009FDD4` | read: resets the scene words when `D_8008A962` is set, picks scene 18 when `D_8009386C` is set, and calls `gSmSceneFuncs[scene]` each frame |
+| `Dragon_DrawSummary` | `0x800A18AC` | read: for one record slot it draws the name, species, stage name, age, weight, HP and the money in a box 320 pixels wide |
+| `Dragon_DrawStatusPanel` | `0x800A1E58` | read: draws four counts (record `0x2E` to `0x34`), the type, SPECIAL, the count at record `0x60`, MUSCLE, SPEED and WISDOM of one slot. `town.md` calls it the status panel |
+| `Dragon_DrawGearPanel` | `0x800A24F4` | read: draws the equipped weapon and reflector of one slot with their stats, then damage and evasion |
+| `Save_DrawFileInfo` | `0x800AACB0` | read: draws the date and the name of the save under the list cursor. `Save_Run` is the only caller |
+| `Training_DrawProgramPicture` | `0x800BBD68` | read: argument 0 selects one of two sprite sets, muscle (three candles with flames) or special (the tile board with three tiles). `Training_Run` slides it in with x. The pictures were seen in `DT/AK.DAT` |
+| `Menu_DrawList` | `0x800BCA04` | read: draws `count` menu buttons in a column from a table of texture places, with an opening scale and another palette for the selected row. Wager and forest menus use it |
+| `Menu_DrawYesNo` | `0x800BCB48` | read: draws two buttons and fills the box of the selected one. Their texture places hold the words yes and no in `DT/G0.DAT`. No C function calls it |
+| `NameEntry_Reset` | `0x800BCD6C` | read: sets up three sprites, clears the four state words and the name codes. `Breed_NameDragon` calls it before each entry |
+| `Dragon_CalcDamageEvasion` | `0x800BF310` | read: for one save and slot it computes record `0x64` (damage) and `0x62` (evasion) from MUSCLE, SPEED, weight and gear, plus 10% for a weapon of the same type |
+| `Text_DrawNumber` | `0x800BF5CC` | read: splits a value into digits and draws the last `digits` of them at x, y, without leading zeros |
+| `Dlg_ResetText` | `0x800BF980` | read: clears eight words of `gDlgTextState`, so `Dlg_DrawText` starts at the first page |
+| `Text_DrawLines` | `0x800BF9AC` | read: draws a code string. A code with high nibble 2 to 6 starts a new line, and 1 or 7 ends the text |
+| `Dlg_DrawPageIconIfMore` | `0x800BFAE4` | read: draws the same blinking arrow as `Dlg_DrawPageIcon`, only when the text has another page (`gDlgTextState[7]`) |
+| `Dlg_DrawPageIcon` | `0x800BFB7C` | read: draws one of two arrow pictures at the bottom centre. The frame counter selects the picture |
+| `Dlg_AnimateFace` | `0x800BFC08` | read: while text is typed it steps a mouth frame 0 to 2 each 4 frames. When not, it sets the blink bit with a chance of 1 in 20. `func_800193DC` draws the result |
+| `Menu_OpenScale` | `0x800BFCCC` | read: returns `(count - row) * 0x200`, from 0 to `0x1000`. Callers store it as the vertical sprite scale of a menu row that opens |
+| `WeaponShop_RunStep` | `0x800BFF48` | read: draws the dialogue line, the host, the money and the background, and calls `gWeaponShopSteps[gWeaponShopStep]` |
+| `Shop_DrawHost` | `0x800C3C00` | read: draws the host sprite, its eyes and mouth, and the shaded box behind the dialogue. Both shops call it |
+| `Shop_DrawBackground` | `0x800C3DDC` | read: draws two sprites, 256 and 64 pixels wide, that fill the screen. Both shops call it last |
+| `Shop_DrawNumber` | `0x800C3EE0` | read: draws a number from right to left with a brightness argument. It draws one 0 for zero |
+| `Shop_DrawMoney` | `0x800C4070` | read: draws save `+0x224`, 999999 at most, with the money unit and a frame at the top right |
+| `Shop_DrawGearStats` | `0x800C490C` | read: draws the stats of one weapon or reflector, and the plus or minus difference from the equipped one. The Buy steps of both shops call it |
+| `Ending_ScrollText` | `0x800C5A7C` | read: moves a list of 24-pixel text strips up, fades each strip in and out, and returns 1 when the last one is gone |
+| `Ending_DrawPoster` | `0x800C5CC8` | read: draws one picture that shrinks to its place, then types the dragon name, four counts and the player name on it. The picture is a champion poster (entry 5 of `DT/END.DAT`) |
+| `Ending_DrawNumber` | `0x800C6134` | read: draws a number, 999 at most, with 16 by 24 pixel digits. Only `Ending_DrawPoster` calls it |
+| `Ending_ResetScroll` | `0x800C6288` | read: sets the start height and brightness of 12 text strips and clears the scroll count |
+| `JunkShop_RunStep` | `0x800C6390` | read: the same frame as `WeaponShop_RunStep` for `gJunkShopSteps` |
+| `JunkShop_DrawGearOffer` | `0x800CA994` | read: slides in two boxes: the picture of one gear item, and its name and price |
+| `Lab_RunRoom` | `0x800CB2AC` | read: draws the dialogue, the host and the background, and calls `gLabRoomFuncs[gLabRoom]`. `Lab_Run` calls it each frame |
+| `Shop_DrawMenu` | `0x800D360C` | read: draws `count` menu buttons that open one after the other, and returns 1 when the last one is open. The menus of both shops and of the Clone Lab use it |
+| `Breed_DrawTanks` | `0x800D49EC` | read: draws four tanks with a creature and rising bubbles in each. The row moves left, the wanted species gets tank 3, and with mode 1 it flashes three times and starts step 5. The pictures were seen in `DT/S107.DAT` |
+| `Breed_DrawSpecies` | `0x800D5E0C` | read: draws the name picture of `gBreedSpecies`, and in the species step a box that pulses over it |
+| `Biobank_DrawRemake` | `0x800D6158` | read: draws four strands of 24 balls that turn at two edges, like a helix, and lines of random glyphs that grow. `Biobank_Cells` calls it only in the remake phases |
+| `Shop_DrawFace` | `0x800D6870` | read: draws an eyes sprite at random for 7 frames (inferred: a blink), and one of three mouth pictures while text is typed. The two shops and the Clone Lab use it |
+| `Breed_DrawNumber` | `0x800D6BA4` | read: draws a number from right to left with a brightness. Only the breeding stat panel uses it |
+| `Nursery_TakeDragon` | `0x800D6D34` | read: copies record slot 17 to slot 0, sets the gear of both to none and clears slot 17 |
+| `Breed_DrawSpecialCount` | `0x800D6EE4` | read: draws column 6 of the phrase row and a slash, next to SPECIAL. `breeding.md` has column 6 as the count of special attacks |
+| `Shop_SlidePos` | `0x800D701C` | read: returns plus or minus the square of a step that goes to 0 or 16, plus an offset. Callers store it as an x position |
+| `Shop_SlideDistance` | `0x800D7080` | read: returns the square of the same step. Callers store it as the x of the host sprites |
+| `Shop_DrawButtonHelp` | `0x800D70C4` | read: draws the first `rows` rows of a picture with the pad buttons and what they do (select, decide, return) |
+| `MuscleGame_DrawCandles` | `0x800D87D0` | read: draws the shaded text box, the candle stand, three candles and three flames. The pictures were seen in `DT/AK.DAT` |
+| `MuscleGame_DrawResult` | `0x800D8924` | read: draws the result panel, the stand, the three cut candles with their tops, the time and the points |
+| `MuscleGame_StepFlames` | `0x800D8C38` | read: sets the picture of the six flame sprites from the frame count modulo 24 |
+| `MuscleGame_DrawBackground` | `0x800D8F40` | read: draws the two sprites that fill the screen |
+| `MuscleGame_DrawTarget` | `0x800D8FC0` | read: draws the round label, the target time and its unit |
+| `MuscleGame_DrawCover` | `0x800D9064` | read: draws two sprites 320 by 144 that rise before the run. In the run the candles are not drawn. See question 1 |
+| `MuscleGame_DrawConfirmIcon` | `0x800D90E4` | read: draws the picture of the confirm button in the instruction text. US has cross and JP has circle |
+| `MuscleGame_DrawSlashIcon` | `0x800D9168` | read: draws the picture of the circle button in the start line. Circle is the slash |
+| `MuscleGame_ClearRound` | `0x800D95F4` | read: clears the run count, the time and the points, and makes the candle tops and flames full bright again |
+| `MuscleGame_InitResult` | `0x800D9EA4` | read: sets up all sprites that `MuscleGame_DrawResult` draws. It runs at the slash and at the time-out |
+| `MuscleGame_SetDigits` | `0x800DA930` | read: sets the digit pictures of the round, points, target time and slash time |
+| `MuscleGame_SetTimeDigits` | `0x800DAC10` | read: the same as `MuscleGame_SetDigits` without the points. Only the 10-point state uses it, because it has two digits |
+| `SpecialGame_ClearRound` | `0x800DB624` | read: clears the tile cells, the counters and a frame count when a round starts |
+| `SpecialGame_LoadEffect` | `0x800DB65C` | read: unpacks one of three data blocks, by the dragon type, to `0x80120000`. State 3 gives that address to the effect start `func_800514A4` |
+| `SpecialGame_DrawTiles` | `0x800DCB10` | read: draws the board and the three tiles |
+| `SpecialGame_DrawCursor` | `0x800DCC68` | read: draws the board and the cursor, not the tiles |
+| `SpecialGame_DrawBoard` | `0x800DCD7C` | read: draws the board and its frame only |
+| `SpecialGame_DrawRound` | `0x800DCE64` | read: draws the text box and the round label |
+| `SpecialGame_DrawTotal` | `0x800DCF14` | read: draws the text box, the last round label and the total points (0, 5, 10 or 20) |
+| `SpecialGame_DrawHitTile` | `0x800DD1B8` | read: draws the board and only the tile that the host asked for. The hit state uses it |
+| `SpecialGame_DrawTextBox` | `0x800DD54C` | read: draws the shaded box behind the text |
+| `SpecialGame_DrawBackground` | `0x800DD594` | read: draws the two sprites that fill the screen |
+| `SpecialGame_DrawPickIcon` | `0x800DD614` | read: draws the picture of the button that picks a cell. US has cross and JP has triangle |
+| `SpecialGame_DrawStartIcon` | `0x800DD65C` | read: draws the picture of the start button in the instruction text. US has cross and JP has circle |
+| `MuscleGame_CutTwoCandles` | `0x800DD6A4` | read: moves the tops and flames of two candles to the right and darkens them. The 5-point state uses it |
+| `MuscleGame_CutThreeCandles` | `0x800DD790` | read: the same for three candles. The 10-point state uses it |
+| `MuscleGame_CutOneCandle` | `0x800DD8E4` | read: the same for one candle. The 3-point state uses it |
+| `gDlgTextHasMore` | `0x8010D144` | read: it is `gDlgTextState[7]`. `Dlg_DrawText` sets it to 1 when a page is full and another page follows |
+| `gDlgEmptyLine` | `0x8009FAB8` | read: a line of zero codes. Steps set `gDlgText` to it to show no text |
+| `gSceneState` | `0x8010D1F8` | read: the scenes with no step table keep their state words here. Word 0 is the map cursor |
+| `gSceneStep` | `0x8010D1FC` | read: word 1 of `gSceneState`. `Town_Load` sets it from `gBattleCtx[1]`, and most of these scenes switch on it |
+| `gNameEntryState` | `0x8010D160` | read: four words of `NameEntry_Update`: column, row, name length and character page |
+| `gSaveListCursor` | `0x8010D278` | read: the cursor row and the top row of the save list. The code adds them to get the entry |
+| `gDragonClassTable` | `0x800E46DC` | read: 3 rows of 6 bytes, by `path % 3` and stage. Class 5 and 6 select the other two species names |
+| `gTrainingClassTable` | `0x8010D098` | read: an equal copy of `gDragonClassTable` (compared) that the two minigames use |
+| `gStageNameIndex` | `0x800E46F0` | read: 3 rows of 6 bytes, by `path % 3` and stage. It gives the row of `gStageNames` |
+| `gStageNames` | `0x800E45D0` | read: the third text of `Dragon_DrawSummary`, after the name and the species |
+| `gSpeciesNames` | `0x800DFA00` | read: 3 names for each species. Five drawing functions use it |
+| `gTypeNames` | `0x800DDBA8` | read: drawn for record `0x02` and for the weapon attribute |
+| `gMonthNames` | `0x800E4CD8` | read: four functions draw row `month - 1` |
+| `gDigitRects` | `0x800E4B44` | read: the texture place of the digits 0 to 9. `Text_DrawNumber` uses bytes 0 and 2 |
+| `gShopSlideStep` | `0x80100BD0` | read: 0 to 16, the step argument of `Shop_SlideDistance` for the host |
+| `gShopMenuOpen` | `0x80100BD1` | read: the result of `Shop_DrawMenu`. The steps test it before they read a button |
+| `gShopMenuCursor` | `0x80100BD2` | read: the selected row that goes to `Shop_DrawMenu` |
+| `gShopMenuFrames` | `0x8010DAF4` | read: the opening count that goes to `Shop_DrawMenu` |
+| `gChoiceCursor` | `0x80100BD8` | read: the selected row that goes to `Menu_DrawChoices` |
+| `gChoiceFrames` | `0x80100BD4` | read: the opening count that `Menu_DrawChoices` reads |
+| `gShopFrameCount` | `0x8010DB44` | read: `WeaponShop_Run`, `JunkShop_Run` and `Lab_Run` add 1 each frame when the game is not paused |
+| `gShopGearKind` | `0x800F874D` | read: bit 0 is 0 for weapons and 1 for reflectors in both shops |
+| `gShopWeaponNames` | `0x800F6E2C` | read: equal copy of `gWeaponNames` (compared) |
+| `gShopReflectorNames` | `0x800F778C` | read: equal copy of `gReflectorNames` (compared) |
+| `gShopWeaponStats` | `0x800F7EDC` | read: equal copy of `gWeaponStats` (compared) |
+| `gShopReflectorStats` | `0x800F8398` | read: equal copy of `gReflectorStats` (compared) |
+| `gJunkWeaponNames` | `0x800FB584` | read: equal copy of `gWeaponNames` (compared), for the junk shop |
+| `gJunkReflectorNames` | `0x800FBEE4` | read: equal copy of `gReflectorNames` (compared) |
+| `gJunkWeaponStats` | `0x800FC634` | read: equal copy of `gWeaponStats` (compared) |
+| `gJunkReflectorStats` | `0x800FCAF0` | read: equal copy of `gReflectorStats` (compared) |
+| `gEndingStep` | `0x800F8926` | read: the state of `Ending_Run`. `Ending_Load` clears it |
+| `gEndingScroll` | `0x8010D318` | read: `Ending_ScrollText` adds 6 each frame and uses it, divided by 16, as the height |
+| `gEndingPosterZoom` | `0x8010D320` | read: goes from `0x100` to 0. It makes the poster larger while it is not 0 |
+| `gBiobankCursor` | `0x8010D3D4` | read: the selected cell, 0 to 15 |
+| `gBiobankAction` | `0x8010D3D5` | read: the action, 0 to 4 (`biobank.md`) |
+| `gRemakePhase` | `0x8010D3D6` | read: the phase of the remake of a lost dragon |
+| `gRemakeFrames` | `0x8010D3D7` | read: the frame count of phase 1. Phase 1 ends at 65 |
+| `gRemakeResult` | `0x8010D3D8` | read: `Rng_Range(2)`. 0 makes the dragon again |
+| `gMiniGameRects` | `0x8010CC18` | read: texture rectangles of the digits, labels and candle parts, 8 bytes each |
+| `gCandleRects` | `0x8010CD90` | read: texture rectangles of the flames, whole candles and the stand, 8 bytes each |
+| `gTileGameRects` | `0x8010D00C` | read: texture rectangles of the board, the tiles and the cursor, 8 bytes each |
+| `gMiniGameTextBox` | `0x8010DEF0` | read: the shaded polygon behind the text in both minigames |
+| `gMiniGameBackSprites` | `0x8010DF60` | read: the two background sprites of both minigames |
+| `gMiniGameRoundSprite` | `0x8010DDC8` | read: the sprite of the round label (1st to 3rd) in both minigames |
+
+`JOB/DM.X`:
+
+| Name | US address | Evidence |
+|---|---|---|
+| `Title_Load` | `0x8009DD84` | read: loads `DT\D0.DAT`, sends the font and the title pictures to VRAM, then sets state 7 or 2. On its first call it sets state 13 (the logo movie) and does nothing else |
+| `Demo_SetupBattle` | `0x8009DF50` | read: picks two different entries of a table of 12, writes two dragon records with random stats, fills `gBattleSetup` and sets state 4, which loads `VS.X` |
+| `Title_Run` | `0x8009E3A4` | read: draws a pulsing sprite and waits for Start (`0x800`). Start runs a card check and goes to the menu. After 900 frames it goes to state 2 or 3, in turn |
+| `Title_Menu` | `0x8009E908` | read: moves a cursor on a grid of items. Each item sets a mode or a DM state |
+| `Title_DrawItemFrame` | `0x8009F30C` | read: draws the edges of one menu item. The palette row changes with a counter of 14 frames when the item is selected. The load and card-check screens call it for their heading |
+| `Title_Options` | `0x8009F658` | read: a list of three rows. Two rows open the exe menu `0x8001BF7C` on option set 0 or 1. The third row goes back to the title |
+| `Debug_ViewModels` | `0x8009FE88` | read: pad 1 selects one of 8 kinds, 20 forms and 12 animations. Pad 2 moves and turns the model. Pad 1 also plays 45 XA tracks. "Debug" is inferred: the US menu grid has no reachable cell for it |
+| `Debug_ViewDragons` | `0x800A06CC` | read: steps through 464 records. For each one it loads the model and gear and draws the name and stats. Pad 2 moves the model. "Debug" is inferred, as above |
+| `NewGame_CheckCard` | `0x800A0F84` | read: checks card slot 1. With 15 blocks in use or no usable card it shows a warning. Confirm starts mode 3, and cancel goes back to the menu |
+| `LoadGame_Run` | `0x800A1624` | read: lists the saves on card 1, reads the selected one, tests the checksum, copies the options and starts mode 3 |
+| `Text_DrawNumber` | `0x800A2EF0` | read: splits a number into digits and draws the last N digits without leading zeros |
+| `LoadGame_DrawSaveInfo` | `0x800A32A4` | read: draws the month name, two numbers (day and year, inferred from the save layout) and the 10-code name of the selected save |
+| `NewGame_RunScenes` | `0x800A35B4` | read: 41 steps: dialogue, the name entry, the first dragon, the question, and the setup of the first battle |
+| `NewGame_LoadPictures` | `0x800A55F8` | read: loads `DT\G0.DAT`, sends the font and seven pictures to VRAM, then loads `DT\S0.DAT` for the scenes |
+| `Story_SelectStart` | `0x800A713C` | read: story state 0. It sets the next story state from bit 0 of the title item: the town for a load, the first scenes for a new game |
+| `Dlg_DrawPages` | `0x800A574C` | read: types a text code by code, waits for a button at the end of each page, and draws the page. `JOB/O1.X` `0x8009DF04` is the same code |
+| `Dlg_Reset` | `0x800A6FA8` | read: clears the work record of `Dlg_DrawPages`. Callers use it before each new text |
+| `Dlg_DrawPageIcon` | `0x800A6FD8` | read: draws a sprite with two frames when a page is complete and more text follows |
+| `Dlg_AnimateFace` | `0x800A7070` | read: while text types, it cycles a frame from 0 to 2. When text stops, it sets bit 4 at random, 1 time in 20. The exe draws small parts over a picture from this value. Mouth and eyes are inferred |
+| `NameEntry_Reset` | `0x800A5B1C` | read: sets up the sprites of the name entry and clears its cursor, codes and string |
+| `NameEntry_Run` | `0x800A5D00` | read: moves a cursor on a grid of 10 columns and 9 rows, adds or removes codes (10 at most), draws all, and returns 1 at the end |
+| `Prologue_Run` | `0x800A718C` | read: starts XA track 1 and runs four pictures with scrolling text, then sets state 6. I read parts of the text pictures: they tell the history of the world and of the cloning, so "prologue" is inferred from them |
+| `Prologue_LoadText` | `0x800A7564` | read: sends four text pictures to VRAM, and resets the row positions, row brightness and scroll |
+| `Prologue_ScrollText` | `0x800A7648` | read: draws the text rows of a list, moves them up and fades them. With `arg1` set it stops at row 3, holds, and returns 1 |
+| `Prologue_DrawPicture1` | `0x800A78F8` | read: draws the first scene: a picture that grows to full scale, and two sprites, one of which moves up |
+| `Prologue_DrawPicture2` | `0x800A7C4C` | read: draws the second scene. With `arg0` set, the first picture moves up and out until 16 lines are left, and the other follows it from below to 240 lines |
+| `Prologue_DrawPicture3` | `0x800A7E44` | read: draws the third scene, one still full-screen picture |
+| `Prologue_DrawPicture4` | `0x800A7F48` | read: draws the fourth scene. It has the same movement as the second |
+| `Prologue_LoadPicture1` to `4` | `0x800A8154`, `0x800A81D4`, `0x800A8240`, `0x800A8274` | read: `Prologue_Run` calls each before the draw function with the same number. Each sends one to three pictures to VRAM and sets the start values |
+| `Prologue_InitSprite` | `0x800A82E0` | read: sets all fields of a sprite. Only the prologue draw functions call it |
+| `Movie_PlayLogo` | `0x800A6DF0` | read: state 13. Plays one movie to its end or to a press of `0x840`, clears the screen and goes back to state 0. "Logo" is inferred from the file name in its argument |
+| `Movie_Start` | `0x800A8330` | read: finds the movie file, sets the buffers, the stream and the last frame number, and unpacks the first frame |
+| `Movie_OnSliceDone` | `0x800A8468` | read: the callback of the MDEC output. Sends one strip of 24 to VRAM, and asks for the next strip or marks the frame complete |
+| `Movie_NextFrame` | `0x800A8594` | read: waits for the next frame of the stream, tests the last frame number, and clears the screen when the size changes |
+| `Movie_DecodeFrame` | `0x800A86B8` | read: starts the decode of the unpacked frame, unpacks the next one, and waits for the end of the decode |
+| `Movie_Stop` | `0x800A8744` | read: clears the "playing" flag and the callback, and stops the stream and the CD |
+| `Movie_InitBuffers` | `0x800A87AC` | read: writes the addresses of the two code buffers and two picture buffers, and the two screen positions |
+| `Movie_InitStream` | `0x800A8814` | read: resets the MDEC, sets the callback, sets the ring buffer of the stream, and starts the read |
+| `Movie_UnpackFrame` | `0x800A8880` | read: gets a frame, changes to the other code buffer, unpacks the frame into it, and frees the frame |
+| `Movie_WaitFrame` | `0x800A8904` | read: waits for the "frame complete" flag, prints a timeout message if it does not come, and clears the flag |
+| `Movie_StartRead` | `0x800A89C4` | read: seeks to the file, sets the CD speed and starts the stream read. It tries again until this works |
+| `Movie_ShowFrame` | `0x800A8A84` | read: sets the display to the complete half of the buffer in 24-bit colour, turns the display on and waits for the GPU. `Movie_Start` has an inline copy |
+| `Mdec_Init` | `0x800A8B1C` | read: calls `0x8002BF60` for mode 0, then `Mdec_Reset` |
+| `Mdec_GetTables`, `Mdec_SetTables` | `0x800A8B50`, `0x800A8BDC` | read: copy the two quantization tables and the scale table out, or copy the two quantization tables in and send the tables to the MDEC |
+| `Mdec_GetCodeSize` | `0x800A8C74` | read: returns the first halfword of a code buffer. `Mdec_StartDecode` uses it as the length |
+| `Mdec_StartDecode` | `0x800A8C80` | read: sets two mode bits in the command word and starts the input DMA |
+| `Mdec_ReceiveImage` | `0x800A8CFC` | read: starts the output DMA |
+| `Mdec_SyncIn`, `Mdec_SyncOut` | `0x800A8D1C`, `0x800A8D58` | read: wait for the input or output when the argument is 0. If not, return one status bit |
+| `Mdec_SetInCallback`, `Mdec_SetOutCallback` | `0x800A8D94`, `0x800A8DB8` | read: call `0x8002BFC0` with DMA channel 0 (input) or 1 (output) and the callback |
+| `Mdec_Reset` | `0x800A8DDC` | read: writes the reset bit, stops both DMA channels, and for mode 0 sends the tables. Its error string has the name of a reset function |
+| `Mdec_StartDmaIn`, `Mdec_StartDmaOut` | `0x800A8ECC`, `0x800A8F5C` | read: wait for the last transfer, then write the address, count and control registers of DMA channel 0 or 1 |
+| `Mdec_WaitIn`, `Mdec_WaitOut` | `0x800A8FE8`, `0x800A907C` | read: wait on a busy bit with a limit. The strings that they pass on a timeout name the input sync and the output sync |
+| `Mdec_GetStatus` | `0x800A9110` | read: returns the MDEC status register |
+| `Mdec_HandleTimeout` | `0x800A9128` | read: prints a timeout message and resets the MDEC and both DMA channels |
+| `Mdec_SetVlcSize` | `0x800A91AC` | read (assembly): stores two times its argument as the output limit of `Mdec_DecodeVlc`, or a very large limit for an argument of 1 or less. Returns the old value. Nothing calls it |
+| `Mdec_DecodeVlc` | `0x800A91DC` | read (assembly, first half, and its caller): expands the variable-length codes of a frame into MDEC codes. With source 0 it goes on from its saved state |
+| `gDmSteps`, `gDmStep`, `gDmSubStep` | `0x800C25A0`, `0x800C25A4`, `0x800C25A8` | read: words 0, 1 and 2 of one array. `LoadGame_Run` and `NewGame_RunScenes` use word 0 as the step. The title functions and `NewGame_CheckCard` use word 1, and word 2 is an inner step or a cursor |
+| `gDmVars` | `0x800C2708` | read: 15 work words. Each function gives them its own meaning. The name is from `game-start.md` |
+| `gTitleGlowFrame`, `gTitleCancelled` | `0x800C2548`, `0x800C2650` | read: the 14-frame counter of `Title_DrawItemFrame`, and the flag that cancel sets in `Title_Menu` |
+| `gTitleItemRects`, `gTitleItemGrid` | `0x800AFDD0`, `0x800AFE08` | read: 8 bytes for each item (place, size, picture place, tall flag), and the item number of each grid cell, 3 for each row |
+| `gDemoDragons`, `gDemoStats`, `gDemoStages` | `0x800AFD90`, `0x800AFDC0`, `0x800AFD8C` | read: `Demo_SetupBattle` picks from 12 dragons, takes base stats by a level, and picks 1 of 3 values for `gBattleSetup+6`. "Stage" is inferred |
+| `gLoadGameMessage` | `0x800C2558` | read: word 0 selects the message text. The other words select the panels |
+| `gDlgWork`, `gDlgCurCode`, `gDlgPageDone` | `0x800C2658`, `0x800C2670`, `0x800C2674` | read: the work record of `Dlg_DrawPages`, its current code (-1 at the end), and its page flag |
+| `gNameEntryCursor`, `gPlayerNameCodes`, `gPlayerNameString`, `gPlayerNameSums` | `0x800C2680`, `0x800C26B8`, `0x800C2698`, `0x800C2690` | read: column, row, length and page. Then the glyph codes, the same name as two-byte characters, and two sums of the codes |
+| `gPrologueStep`, `gPrologueTimer`, `gPrologueScroll`, `gPrologueRowY`, `gPrologueRowLight`, `gPrologueSprites` | `0x800C2748`, `0x800C286C`, `0x800C2874`, `0x800C2818`, `0x800C2848`, `0x800C2758` | read: the state of `Prologue_Run` and of its text |
+| `gMovie`, `gMovieLastFrame`, `gMovieDone`, `gMovieWidth`, `gMovieHeight`, `gMovieDispEnv` | `0x800C2880`, `0x800C2878`, `0x800C28B8`, `0x800B13B8`, `0x800B13BC`, `0x800C2920` | read: the decode record, the frame that ends the movie, the end flag, the frame size, and the display record |
+| `gMdecInAddrReg`, `gMdecInCountReg`, `gMdecInCtrlReg`, `gMdecOutAddrReg`, `gMdecOutCountReg`, `gMdecOutCtrlReg`, `gMdecCommandReg`, `gMdecStatusReg`, `gDmaEnableReg` | `0x800B14D8`, `0x800B14DC`, `0x800B14E0`, `0x800B14E4`, `0x800B14E8`, `0x800B14EC`, `0x800B1508`, `0x800B150C`, `0x800B1510` | read: pointers. Their values are `0x1F801080`-`0x1F801088`, `0x1F801090`-`0x1F801098`, `0x1F801820`, `0x1F801824` and `0x1F8010F0` |
+
+`JOB/CM.X`:
+
+| Name | US address | Evidence |
+|---|---|---|
+| `Team_Run` | `0x800A1A94` | read: Runs `gTeamSteps[step]` each frame. It sets step 0 when the mode starts. It is the same code as `Trade_Run` and `Duel_Run`. |
+| `Team_Load` | `0x8009D7D0` | read: Step 0. Reads the picture archive of the mode, unpacks it to VRAM, then takes the next step from `gBattleCtx`. `Town_Load` in SM has the same shape. |
+| `Team_Setup` | `0x8009D950` | read: Step 1. Polls both cards and runs one setup panel for each player. When both are ready, it copies three dragon ids for each player to `gTeam` and sets step 2. A cancel goes to the title. |
+| `Team_Round` | `0x8009F830` | read: Step 2. Applies the result of the last battle (loss counts, HP that the winner keeps), runs both prompts, writes the two fighters to the save blocks and starts the battle mode state. It also prints the round number. |
+| `Team_Result` | `0x800A0D18` | read: Step 3. Draws one of three result pictures by `gTeamWinner` and a menu of 2 items: go to step 1, or go to the title. |
+| `Team_RunSetupPanel` | `0x8009DF18` | read: Column of one player in step 1: waits for the card, makes the team, shows the 3 names, a 2-item menu and the stat page. Returns 1 when the player is ready. |
+| `Team_RunRoundPanel` | `0x800A03D8` | read: Column of one player in step 2: draws the 3 names, a cross over each dragon that lost, and a 2-item menu. Returns 1 or 2 for the chosen item. |
+| `Team_MakeFromCard` | `0x8009F43C` | read: Makes three roster ids from the digits in the file names on the card, and stores them in `gTeamIds`. A card that it cannot use gives ids 0, 1 and 2. |
+| `Team_CalcStat` | `0x8009EFF0` | read: Kind 0 gives the attack power (muscle and weapon, 999 at most). Kind 1 gives speed divided by total weight, 99 at most. The caller stores them at record `0x64` and `0x62`. |
+| `Card_PollBoth` | `0x8009F1DC` | read: Runs the card request for one port, stores the status and a class of 1 to 4 in `gCardPoll`, then changes to the other port. |
+| `Card_ResetPoll` | `0x800A1994` | read: Clears the step and the results that `Card_PollBoth` writes. `Team_Setup` calls it at its start. |
+| `Menu_DrawFrame` | `0x800A09E0` | read: Draws the top, bottom, left and right edge sprites of a button or title box. A selected box cycles its palette with `gMenuFrameTimer`. The same code is in TM and VM. |
+| `Text_DrawNumber` | `0x800A15D8` | read: Splits a number into digits and draws the last N as sprites 8 pixels wide, with no leading zeros. The same code is in TM and VM. |
+| `Gear_Level` | `0x800A19E0` | read: The same code as `Gear_Level` in SM: a level of 0 to 2 from a weapon or reflector row. The two limit tables hold the same data as in SM. |
+| `gTeamSteps` | `0x800A82BC` | read: The table of step functions that `Team_Run` calls through. |
+| `gTeamPanels` | `0x800A84A8` | read: One record for each player: state, sub-state, menu cursor, dragon cursor. Both panel functions use it. |
+| `gTeamIds` | `0x800A8440` | read: Three roster ids for each player. `Team_MakeFromCard` writes them. |
+| `gTeamWinner` | `0x800A8430` | read: 0 or 1 for the winner, 2 for a draw. `Team_Round` writes it and `Team_Result` selects the pictures with it. |
+| `gTeamCarryHp` | `0x800A8498` | read: For each player, a flag and the HP left from the last battle. `Team_Round` uses it to set the HP of the next battle. |
+| `gCardPoll` | `0x800A84E8` | read: The port that is polled now, then a done flag and 4 status words for each port. `Card_PollBoth` writes it. |
+| `gCardPollStep` | `0x800A8490` | read: The state word of `Card_PollBoth`. |
+| `gRosterNames` | `0x800A37A8` | read: 10 codes for each id. The panels draw a team name from it. |
+| `gRosterForms` | `0x800A5BE8` | read: 6 bytes for each id: species, type, form bytes, weapon, reflector. The bytes equal `gWildDragonForms` in SM (compared). |
+| `gRosterStats` | `0x800A66C8` | read: 7 halfwords for each id: weight, HP, special, attacks, muscle, speed. The bytes equal `gWildDragonStats` in SM (compared). |
+| `gRosterProductIds` | `0x800A3728` | read: 32 numbers that `Team_MakeFromCard` compares with each file number. A match gives roster id `0x1B0 + k`. The bytes equal `gForestProductIds` in SM (compared). |
+| `gMenuFrameTimer` | `0x800A8458` | read: Counts 0 to 13 each frame when the game is not paused. `Menu_DrawFrame` uses it. |
+| `gMenuFramePalettes` | `0x800A83E0` | read: The palette row for each value of `gMenuFrameTimer`. |
+| `gDigitUv` | `0x800A83F0` | read: The texture position of each digit sprite of `Text_DrawNumber`. |
+| `gMenuButtons` | `0x800A815C` | read: Position, size and texture position of each button and result picture. The menus index it. |
+| `gModelForms` | `0x800A81FC` | read: The model form from record `0x29` (row) and `0x28` (column). The battle setup stores it at record `0x7E`, and TM loads the model with it. The three copies hold the same bytes (compared). |
+| `gPictureRects` | `0x800A82CC` | read: The VRAM place of each picture that step 0 loads. |
+| `gPanelQuitFlags` | `0x800A8438` | read: One word for each player. It tells the step when a cancel can go back to the title. |
+| `gWeaponStats` | `0x800A2BE8` | read: 12-byte rows, indexed with the weapon number. The bytes equal `gWeaponStats` in SM (compared). |
+| `gReflectorStats` | `0x800A30A4` | read: 12-byte rows, indexed with the reflector number. The bytes equal `gReflectorStats` in SM (compared). |
+| `gSpeciesNames` | `0x800A3458` | read: The stat page indexes it with species * 3. |
+| `gTypeNames` | `0x800A1B00` | read: The stat page indexes it with the type byte. |
+
+`JOB/TM.X`:
+
+| Name | US address | Evidence |
+|---|---|---|
+| `Trade_Run` | `0x800A61B0` | read: Runs `gTradeSteps[step]` each frame. It is the same code as `Team_Run` and `Duel_Run`. |
+| `Trade_Load` | `0x8009D9AC` | read: Step 0. Reads and unpacks the picture archive, then always sets step 1. |
+| `Trade_Offer` | `0x800A09C8` | read: Step 2. Runs one offer panel for each player and sets step 3 when both are done. |
+| `Trade_Exchange` | `0x800A20F8` | read: Step 3. Shows the two dragon models in turn, swaps the two records, moves the two amounts of money, then shows a menu: trade again or save. |
+| `Trade_RunOfferPanel` | `0x800A0E18` | read: Column of one player in step 2: a list of 17 dragons, the stats, an amount of 3 digits and yes or no. Returns 1 when done. |
+| `Trade_ResetOffer` | `0x800A6154` | read: Clears the state word of one offer panel. `Trade_Offer` calls it for both players. |
+| `Dragon_DrawStats` | `0x800A5B94` | read: Draws the name, species, type, HP, MUSCLE, SPECIAL with the attack count, SPEED, weapon and reflector of one saved dragon. |
+| `gTradeSteps` | `0x800A82BC` | read: The table of step functions that `Trade_Run` calls through. |
+| `gTradeOffers` | `0x800A8B50` | read: One record for each player: state, cursors, amount digits, chosen slot (`+0x1C`) and money (`+0x20`). `Trade_Exchange` reads the last two. |
+| `Card_LoadBoth` | `0x8009DB38` | read: Step 1. Runs one load panel for each player, and sets step 2 when both saves are loaded. A cancel goes to the title. |
+| `Card_SaveBoth` | `0x800A2F60` | read: Step 4. Runs one save panel for each player. When both are done, a button goes to the title. |
+| `Card_RunLoadPanel` | `0x8009E1E8` | read: Column of one player in step 1: checks the card, lists the saves of the game, loads one with its checksum, and tests that it has a dragon. The VM copy also tests that the dragon can fight and that the player can bet. |
+| `Card_RunSavePanel` | `0x800A35E8` | read: Column of one player in step 4: checks that the card holds the loaded file, makes the header, icon and checksum, and writes the two copies of the save. |
+| `Card_ResetLoadPanel` | `0x800A6118` | read: Clears the panel record of one player. Only step 1 calls it. |
+| `Card_ResetSavePanel` | `0x800A6174` | read: The same body as `Card_ResetLoadPanel`. Only step 4 calls it. |
+| `Card_DrawSaveInfo` | `0x800A55A0` | read: Draws the player name and the date (month, day, year) of the selected save. |
+| `Dragon_DrawName` | `0x800A58EC` | read: Draws the name of one saved dragon, and its species and type on the next line. |
+| `Menu_DrawFrame` | `0x800A4B60` | read: The same code as in CM: the four edges of a button or title box, with a palette cycle when it is selected. |
+| `Text_DrawNumber` | `0x800A4E98` | read: The same code as in CM: a number as sprites 8 pixels wide. |
+| `Text_DrawNumberWide` | `0x800A524C` | read: The same digit logic, drawn with `Text_DrawGlyph` at 16 pixels for each digit. The panels draw money with it. |
+| `gCardPanels` | `0x800A8B98` | read: One record for each player: card busy flag, poll flag, state (`+8`) and card status. The load and save panels use it. |
+| `gCardPanelFlags` | `0x800A8B30` | read: US only. The draw flags of the last frame, used while the pause menu is open. |
+| `gCardBothReady` | `0x800A8AE0` | read: Set to 1 when both cards pass the first check. It then changes the message at the top. |
+| `gCardListCursors` | `0x800A8AF0` | read: For each player: cursor, scroll, and the count of saves on the card. |
+| `gSpeciesNames` | `0x800A7B6C` | read: `Dragon_DrawName` indexes it with species * 3. |
+| `gTypeNames` | `0x800A6214` | read: `Dragon_DrawName` indexes it with the type byte (record `0x02`). |
+| `gMonthNames` | `0x800A807C` | read: US: 9 codes for each month, indexed with month - 1. The JP twin holds only the date marks. |
+| `gWeaponNames` | `0x800A624C` | read: Indexed with record `0x6F` or a weapon number. The bytes equal `gWeaponNames` in SM (compared). |
+| `gReflectorNames` | `0x800A6BAC` | read: Indexed with record `0x75` or a reflector number. The bytes equal `gReflectorNames` in SM (compared). |
+| `gMenuFrameTimer` | `0x800A8B38` | read: Counts 0 to 13 each frame when the game is not paused. `Menu_DrawFrame` uses it. |
+| `gMenuFramePalettes` | `0x800A8A74` | read: The palette row for each value of `gMenuFrameTimer`. |
+| `gDigitUv` | `0x800A8154` | read: The texture position of each digit sprite of `Text_DrawNumber`. |
+| `gMenuButtons` | `0x800A824C` | read: Position, size and texture position of each button and result picture. The menus index it. |
+| `gModelForms` | `0x800A817C` | read: The model form from record `0x29` (row) and `0x28` (column). The battle setup stores it at record `0x7E`, and TM loads the model with it. The three copies hold the same bytes (compared). |
+| `gPictureRects` | `0x800A82D0` | read: The VRAM place of each picture that step 0 loads. |
+| `gPanelQuitFlags` | `0x800A8B40` | read: One word for each player. It tells the step when a cancel can go back to the title. |
+
+`JOB/VM.X`:
+
+| Name | US address | Evidence |
+|---|---|---|
+| `Duel_Run` | `0x800A8698` | read: Runs `gDuelSteps[step]` each frame. It is the same code as `Team_Run` and `Trade_Run`. |
+| `Duel_Load` | `0x8009D9A4` | read: Step 0. Reads and unpacks the picture archive, then takes the next step from `gBattleCtx`. |
+| `Duel_PlaceWagers` | `0x800A0D88` | read: Step 2. Runs one wager panel for each player. When both are done, it prepares both dragons, copies the wagers to `gVmWager` and starts the battle. |
+| `Duel_Result` | `0x800A45D0` | read: Step 3. Counts wins, losses, KO wins and draws, moves the wager of the loser to the winner, shows it, then shows a menu: fight again or save. |
+| `Duel_RunWagerPanel` | `0x800A195C` | read: Column of one player in step 2: a list of 17 dragons, a menu of weapon, reflector or money, the pick or amount, and yes or no. Returns 1 when done. |
+| `Duel_ResetWager` | `0x800A8634` | read: Clears the state word of one wager panel. `Duel_PlaceWagers` calls it for both players. |
+| `Duel_DrawPrize` | `0x800A577C` | read: Draws the wager that moves: a weapon name, a reflector name or an amount of money, at a given x. Only `Duel_Result` calls it. |
+| `Dragon_CalcBattleStats` | `0x800A16EC` | read: Writes record `0x64` (attack power, 10% more when the weapon type is the dragon type) and `0x62` (speed divided by total weight). The rule is the one in `breeding.md`. |
+| `gDuelSteps` | `0x800AA724` | read: The table of step functions that `Duel_Run` calls through. |
+| `gDuelWagers` | `0x800AB238` | read: One record for each player: state, dragon slot (`+0x18`), wager kind (`+0x20`) and value (`+0x24`). `Duel_PlaceWagers` copies the last three to `gVmWager`. |
+| `gDuelCursors` | `0x800AB1B0` | read: 16 words for each player: the list cursors, tabs and amount digits of `Duel_RunWagerPanel`. |
+| `gDuelWinner` | `0x800AB230` | read: 0 or 1 for the winner, 2 for a draw. It selects the result pictures. |
+| `gDuelLoserBroke` | `0x800AB288` | read: 1 when the loser has less than 100 money and no weapon and no reflector. The menu then has only the end item. |
+| `Card_LoadBoth` | `0x8009DB30` | read: Step 1. Runs one load panel for each player, and sets step 2 when both saves are loaded. A cancel goes to the title. |
+| `Card_SaveBoth` | `0x800A595C` | read: Step 4. Runs one save panel for each player. When both are done, a button goes to the title. |
+| `Card_RunLoadPanel` | `0x8009E290` | read: Column of one player in step 1: checks the card, lists the saves of the game, loads one with its checksum, and tests that it has a dragon. The VM copy also tests that the dragon can fight and that the player can bet. |
+| `Card_RunSavePanel` | `0x800A5FB4` | read: Column of one player in step 4: checks that the card holds the loaded file, makes the header, icon and checksum, and writes the two copies of the save. |
+| `Card_ResetLoadPanel` | `0x800A85F4` | read: Clears the panel record of one player. Only step 1 calls it. |
+| `Card_ResetSavePanel` | `0x800A8658` | read: The same body as `Card_ResetLoadPanel`. Only step 4 calls it. |
+| `Card_DrawSaveInfo` | `0x800A7CC8` | read: Draws the player name and the date (month, day, year) of the selected save. |
+| `Dragon_DrawName` | `0x800A8014` | read: Draws the name of one saved dragon, and its species and type on the next line. |
+| `Menu_DrawFrame` | `0x800A82BC` | read: The same code as in CM: the four edges of a button or title box, with a palette cycle when it is selected. |
+| `Text_DrawNumber` | `0x800A75C0` | read: The same code as in CM: a number as sprites 8 pixels wide. |
+| `Text_DrawNumberWide` | `0x800A7974` | read: The same digit logic, drawn with `Text_DrawGlyph` at 16 pixels for each digit. The panels draw money with it. |
+| `gCardPanels` | `0x800AB290` | read: One record for each player: card busy flag, poll flag, state (`+8`) and card status. The load and save panels use it. |
+| `gCardPanelFlags` | `0x800AB160` | read: US only. The draw flags of the last frame, used while the pause menu is open. |
+| `gCardBothReady` | `0x800AB168` | read: Set to 1 when both cards pass the first check. It then changes the message at the top. |
+| `gCardListCursors` | `0x800AB170` | read: For each player: cursor, scroll, and the count of saves on the card. |
+| `gSpeciesNames` | `0x800AA054` | read: `Dragon_DrawName` indexes it with species * 3. |
+| `gTypeNames` | `0x800A86FC` | read: `Dragon_DrawName` indexes it with the type byte (record `0x02`). |
+| `gMonthNames` | `0x800AA58C` | read: US: 9 codes for each month, indexed with month - 1. The JP twin holds only the date marks. |
+| `gWeaponNames` | `0x800A8734` | read: Indexed with record `0x6F` or a weapon number. The bytes equal `gWeaponNames` in SM (compared). |
+| `gReflectorNames` | `0x800A9094` | read: Indexed with record `0x75` or a reflector number. The bytes equal `gReflectorNames` in SM (compared). |
+| `gMenuFrameTimer` | `0x800AB198` | read: Counts 0 to 13 each frame when the game is not paused. `Menu_DrawFrame` uses it. |
+| `gMenuFramePalettes` | `0x800AB12C` | read: The palette row for each value of `gMenuFrameTimer`. |
+| `gDigitUv` | `0x800AA564` | read: The texture position of each digit sprite of `Text_DrawNumber`. |
+| `gMenuButtons` | `0x800AA748` | read: Position, size and texture position of each button and result picture. The menus index it. |
+| `gModelForms` | `0x800AA664` | read: The model form from record `0x29` (row) and `0x28` (column). The battle setup stores it at record `0x7E`, and TM loads the model with it. The three copies hold the same bytes (compared). |
+| `gPictureRects` | `0x800AA7E8` | read: The VRAM place of each picture that step 0 loads. |
+| `gPanelQuitFlags` | `0x800AB1A0` | read: One word for each player. It tells the step when a cancel can go back to the title. |
+| `gWeaponStats` | `0x800A97E4` | read: As in CM. The bytes equal the SM table (compared). |
+| `gReflectorStats` | `0x800A9CA0` | read: As in CM. The bytes equal the SM table (compared). |
+
+`JOB/O1.X`:
+
+| Name | US address | Evidence |
+|---|---|---|
+| `Story_RunAfterBattle` | `0x8009D748` | read: The only state function of O1. Story state 5 calls it after the first battle of a new game. It sets the start date and money, shows one dialogue with a character picture, then sets story state 6. The table and the loader are in `modes.md`. |
+| `Dlg_DrawPages` | `0x8009DF04` | read: Shows the text one code at a time, waits for a button at a page end and draws the lines. The top 4 bits of a code are a control number. DM `0x800A574C` is the same code with another draw order. |
+| `Dlg_Reset` | `0x8009E2D4` | read: Clears the state that `Dlg_DrawPages` uses. DM `0x800A6FA8` does the same. |
+| `Dlg_DrawPageIcon` | `0x8009E304` | read: Draws a small sprite that moves with the frame counter, only when a page waits for a button. DM `0x800A6FD8` is the same. |
+| `Dlg_AnimateFace` | `0x8009E39C` | read: While text appears, it steps a frame number 0 to 2. Else it sets bit 4 at random for a short time. Exe `0x800193DC` draws one part of the character for each. Mouth and blink are inferred. DM `0x800A7070` is the same code. |
+| `gDlgWork` | `0x8009E708` | read: State, start, shown and end index, delay and flags of `Dlg_DrawPages`. The DM lane uses the same name for the same record in DM. |
+| `gDlgTextDone` | `0x8009E720` | read: Word `+0x18` of the record above. `Dlg_DrawPages` sets it to -1 at the end of the text, and the scene waits for that. |
+| `gDlgPageWait` | `0x8009E724` | read: Word `+0x1C` of the record above. It is 1 when a page waits for a button. |
+| `gStorySceneStep` | `0x8009E730` | read: The state word of the `switch` in `Story_RunAfterBattle`. |
+| `gStoryText` | `0x8009E460` | read: The dialogue codes that `Story_RunAfterBattle` gives to `Dlg_DrawPages`. |
+
+`JOB/VS.X`, effects:
+
+| Name | US address | Evidence |
+|---|---|---|
+| `Fx_StartEffects` | `0x8009E698` | read: reads one action value for each fighter from 6 rows (rows 0-2: special of each type, 3: weapon attack, 4: defeat, 5: wait) and the frame count of the action. At fixed frames (0, 10, 37, 47, 50, 74) it sets the 'on' flag of the drawing effects. It clears them when an action stops early. It draws nothing |
+| `Fx_ResetState` | `0x8009FAC0` | read: sets the start phases of the particle arrays (`j`, `j * 128`, `j * 1024`) and clears the timers of the effects for both fighters |
+| `Fx_DrawFighterEffects` | `0x8009FCE0` | read (structure and most blocks): a chain of 27 `if` blocks. Block `k` draws effect `k` of fighter `i` while its flag is on. `func_800BFFF4` calls it once for each fighter |
+| `Fx_ReadUvSingle` | `0x800ABE68` | read: skips one halfword, then copies one texture record (page, clut, four u/v pairs) from the read pointer to one global record. It does not move the pointer past the record |
+| `Fx_ReadUvFace` | `0x800ABEF4` | read: copies the texture part of one mesh face (halfwords 4-13 of 26) to entry `n` of the texture record array, and moves the read pointer to the next face |
+| `Fx_ReadUv` | `0x800ABF98` | read: copies one texture record of 10 halfwords to entry `n` of the array and moves the read pointer by 10 |
+| `Fx_InitReflectBurst` | `0x800AC03C` | read: loads a small mesh and its quads. Only effect 7 draws them. `Fx_StartEffects` starts effect 7 at frame 47 of a Fire or Aqua special against a reflect. Effect 7 grows the mesh at the reflector of the target |
+| `Fx_InitReflectBurstStorm` | `0x800AC2C0` | read: the same for the mesh of effect 8, which starts at frame 47 of a Storm special against a reflect |
+| `Fx_InitShotPartsMedium` | `0x800AC548` | read: fills 20 quads. Effects 1, 4 and 5 (the shot of each type) draw them only for size class 1 (forms 3 and 4) |
+| `Fx_InitWaitParts` | `0x800AC724` | read: fills 50 quads. Only effect 3 draws them. Sequence 3 starts effect 3, and `func_800BC248` starts that sequence with animation 6, which is command 6 (wait) |
+| `Fx_InitStrikeSparks` | `0x800AC8FC` | read: fills 4 groups of 16 quads. Only effect 10 (the weapon attack) draws them, from a table of positions for each frame. 'Sparks' is inferred |
+| `Fx_InitChargeMeshMedium` | `0x800ACB0C` | read: loads a mesh with shaded quads. Effect 2 (the charge of a special) shrinks it to the origin of the shot for size class 1 |
+| `Fx_InitChargeMeshLarge` | `0x800ACD94` | read: the same for size classes 2 and 4 (forms 5 to 9) |
+| `Fx_InitChargeRings` | `0x800AD01C` | read: fills 16 quads. Effect 2 draws them as short pieces of a circle that move in to the center |
+| `Fx_InitChargeRays` | `0x800AD190` | read: fills 16 quads. Effect 2 draws each one as a thin wedge that starts at the center and turns |
+| `Fx_InitFireShotCore` | `0x800AD2E8` | read: fills 8 shaded quads. Only effect 1 (the Fire shot of size classes 0 and 1) draws them, one each frame, as an 8-step picture |
+| `Fx_InitStormShotArcs` | `0x800AD4AC` | read: fills 5 pictures of 15 quads and their start angles. Only effect 5 (the Storm shot) draws them, with a different picture each frame. 'Arcs' is inferred |
+| `Fx_InitChargeGlow` | `0x800AD738` | read: fills one quad. Effect 2 draws it for a Fire charge. It grows and gets brighter for 37 frames. Aqua and Storm use a quad of their shot parts |
+| `Fx_InitFireShotParts` | `0x800AD874` | read: fills 2 pictures of 50 quads. The Fire shot (effect 1) draws them for size class 0. The impact of a weapon attack (effect 9) uses them too |
+| `Fx_InitAquaShotParts` | `0x800ADA1C` | read: fills 2 pictures of 50 quads, only for a dragon of type Aqua. Effect 4 (the Aqua shot) and the charge draw them |
+| `Fx_InitStormShotParts` | `0x800ADBC4` | read: fills 2 pictures of `n` quads, only for a dragon of type Storm. Effect 5 (the Storm shot) and the charge draw them |
+| `Fx_InitStrikeTrailSmall` | `0x800ADD90` | read: fills 5 quads. Effect 10 (the weapon attack) draws them for size class 0, from the weapon of the attacker toward the target |
+| `Fx_InitStrikeTrailLarge` | `0x800ADED4` | read: the same 5 quads for all other size classes |
+| `Fx_InitHitBurst` | `0x800AE018` | read: fills 8 pictures of 6 quads. Only effect 6 draws them. It starts at frame 50 of a special that is not evaded, or at frame 74 when the special comes back from a reflect |
+| `Fx_InitChargeFire10` | `0x800AE240` | read: gives memory to the 40 and 30 quads that `Fx_DrawChargeFire10` draws. `Fx_BuildPrims` calls it only for form 10 and type Fire |
+| `Fx_InitChargeAqua10` | `0x800AE380` | read: makes the two rings and the quads that `Fx_DrawChargeAqua10` draws. Only for form 10 and type Aqua |
+| `Fx_InitChargeStorm10` | `0x800AE5E4` | read: makes the spiral strip, the ring and the quads that `Fx_DrawChargeStorm10` draws. Only for form 10 and type Storm |
+| `Fx_InitShotRings` | `0x800AE9E0` | read: makes a ring of 16 points and 3 sets of 16 quads. `Fx_DrawShotLarge` draws them as rings that open along the path of the shot |
+| `Fx_InitShotFireLarge` | `0x800AEB04` | read: loads the mesh, rings and quads of effect 21. Only for size class 2 (forms 5 to 8) and type Fire |
+| `Fx_InitShotAquaLarge` | `0x800AEE30` | read: the same for effect 22, type Aqua |
+| `Fx_InitShotStormLarge` | `0x800AF0EC` | read: the same for effect 23, type Storm. It also makes a round mesh of 65 points in code |
+| `Fx_InitShotFire10` | `0x800AF640` | read: loads the head mesh and the beam mesh of effect 18. Only for form 10 and type Fire |
+| `Fx_InitShotAqua10` | `0x800AF8DC` | read: the same for effect 19, type Aqua |
+| `Fx_InitShotStorm10` | `0x800AFB78` | read: the same for effect 20, type Storm, with 27 more quads |
+| `Fx_InitDefeatDome` | `0x800AFE8C` | read: makes a half sphere of 33 points with radius 3000, and a ring. Only effect 14 draws them. Effect 14 runs when the fall animation (8) of a fighter reaches the frame of its form |
+| `Fx_InitShotStorm9` | `0x800B05DC` | read: fills the 32 and 4 quads of effect 26. Only for form 9 and type Storm |
+| `Fx_DrawRing8` | `0x800B06F4` | read: projects 16 points and draws a closed strip of 8 quads in one colour |
+| `Fx_DrawRing16` | `0x800B0918` | read: the same with 32 points and 16 quads |
+| `Fx_LoadMeshShaded` | `0x800B0B68` | read: reads points, triangles and quads from file data and makes `POLY_GT3` and `POLY_GT4` (a colour for each corner) |
+| `Fx_LoadMeshFlat` | `0x800B0E98` | read: the same with `POLY_FT3` and `POLY_FT4` (one colour) |
+| `Fx_DrawMeshFlat` | `0x800B1114` | read: projects the points and draws the triangles and quads of `Fx_LoadMeshFlat` in one colour |
+| `Fx_DrawBeamMesh` | `0x800B15B4` | read: draws a shaded mesh. It moves 5 of each 6 points back by a length, so the mesh becomes as long as the shot. The last quad of each 5 fades to black |
+| `Fx_DrawChargeFire10` | `0x800B1B58` | read: effect 11. Effect 2 (the charge) hands over to it for form 10 and type Fire. For 37 frames, at the ground point of the fighter: up to 5 rings that open, and 30 thin quads that go up |
+| `Fx_DrawChargeAqua10` | `0x800B278C` | read: effect 12, the same for type Aqua: one ring that turns, two rings that open, and 10 upright quads that turn around the fighter |
+| `Fx_DrawChargeStorm10` | `0x800B31A0` | read: effect 13, the same for type Storm: spiral strips, upright quads with a 5-step picture, and two rings |
+| `Fx_DrawShotLarge` | `0x800B4364` | read: effects 18 to 26, the shot of a special for forms 5 to 10. `n` is a row of type: 0-2 form 10, 3-5 forms 5 to 8, 6-8 form 9. It turns the shot to the target, and value 2 sends it back to the attacker |
+| `Fx_DrawAuraMotes` | `0x800B6B44` | read: effect of a form 10 dragon in a calm animation. 16 small squares start at a random place near the fighter and rise, with 4 fading copies each. The texture is from the type |
+| `Fx_DrawCriticalArcs` | `0x800B7264` | read: effect 27, two arcs of almost half a circle (one upright, one level) that open for 25 frames at the hit point. `Fx_StartEffects` starts it at frame 10 of a weapon attack, on the target, only when the hit is critical |
+| `Fx_CycleColor` | `0x800B7AFC` | read: makes a colour from an angle. The colour goes around three basic colours, each between 40 and about 82 |
+| `Fx_DrawVirtualRing` | `0x800B7C54` | read: draws a wall of 8 quads in changing colours and a disc of 15 triangles around the feet of fighter 1. It runs only when `gVirtualBattle` is set |
+| `Fx_BuildPrims` | `0x800B82C0` | read: sorts the form of each dragon into a size class, keeps its type, and calls the `Fx_Init...` functions that the class and the type need. Each one takes memory from `gFxPrimAlloc` |
+| `Fx_Init` | `0x800B9308` | read: clears the 30 'on' flags and sets the 30 'done' flags of both fighters, clears five of the six action rows, then calls `Fx_BuildPrims`. The battle setup calls it |
+| `Fx_MakeRingLevel` | `0x800B93EC` | read: makes the points of a closed strip around the y axis: radius 1 at height `y`, radius 2 at height 0, `n` steps |
+| `gFxOn` | `0x800ED6A0` | read: `s16 [30][2]`, by effect and fighter. A drawing block runs while its value is not 0. The value also gives a kind that depends on the effect (for a shot: 1 normal, 2 comes back from a reflect, 4 stops at the reflector) |
+| `gFxDone` | `0x800EB878` | read: `s16 [30][2]`. Each effect writes 1 at its end, and `Fx_StartEffects` waits for it |
+| `gFxAction` | `0x800EC0C8` | read: `s16 [6][2]`. The sequence functions (`func_800C32E8` and the next three) write the action, and `Fx_StartEffects` clears it when the effects are done |
+| `gFxActionPrev` | `0x800EC100` | read: the copy that `Fx_StartEffects` keeps, to see that an action was stopped |
+| `gFxFrame` | `0x800EC0FC` | read: `func_800C3218` adds 1 each frame for each fighter with a sequence, and a sequence sets it to 0 at its start |
+| `gFxSizeClass` | `0x800ECF30` | read: 0 forms 0-2, 1 forms 3-4, 2 forms 5-8, 3 form 10, 4 form 9 |
+| `gFxType` | `0x800EC0F8` | read: copy of the dragon type (0 Fire, 1 Aqua, 2 Storm) |
+| `gFxHitScale` | `0x800EC888` | read: 0, `0x100` or `0x200` from the size class. `Fx_StartEffects` adds it to the value of the hit burst, and the burst uses it as a size |
+| `gFxPaused` | `0x800EDAD0` | read: bit 20 of the battle flags. No effect timer moves while it is not 0 (US only) |
+| `gFxPrimAlloc` | `0x800C9334` | read: the next free byte of the primitive memory. It starts at `0x800CB870` |
+| `gFxReadPtr` | `0x800EB8F4` | read: the read pointer into the effect file for the `Fx_Init...` functions and the mesh effects |
+| `gFxCritical` | `0x800ED3B0` | read: 1 while the action is a critical weapon attack (action value 3) |
+| `gFxChargeTimer` | `0x800ECF78` | read: the frame count of the charge, effects 2, 11, 12 and 13 |
+| `gFxAuraType` | `0x800C474C` | read: 0 for no aura, else type + 1. `func_800BFFF4` sets it |
+| `gVirtualBattle` | `0x800EC05E` | inferred: 1 when `gBattleCtx[2]` is 4 and `[3]` is 3. `Training_Run` stores these two values, and `docs/training.md` infers that they mark the virtual battle. The code hides one model part of fighter 1 and draws a ring |
+
+`JOB/VS.X`, battle:
+
+| Name | US address | Evidence |
+|---|---|---|
+| `Fx_MakeRingUpright` | `0x800B9518` | read: makes `n` point pairs around the z axis with sine and cosine: radius 1 at depth `z`, radius 2 at depth 0. Seven `Fx_Init...` functions call it. It is the pair of `Fx_MakeRingLevel` |
+| `Battle_Load` | `0x800B98B4` | read: phase 0. Loads sound banks, effects, arena, the two dragon files, weapon and reflector, then starts phase 1 |
+| `Battle_Intro` | `0x800B9F70` | read: phase 2. Moves the camera through sub-steps, draws a banner for 60 frames, then starts phase 3 and turns the HUD on |
+| `Battle_EnterCommands` | `0x800BA3B4` | read: phase 3. Fills two command slots for each player from the pad or from `Ai_PickCommands`. Runs the turn timer. START opens phase 7 |
+| `Ai_PickCommands` | `0x800BAF20` | read: picks a command from weighted random tables. With mood 1 to 3 it picks again after the other player has entered both commands |
+| `Battle_ResolveRound` | `0x800BB5A0` | read: phase 4. Runs the handler of the lower command number first, then the other. Limits the bonus to -50 to 50. Starts phase 5 |
+| `Battle_CmdAdvance` | `0x800BB788` | read: commands 0 and 1. Lowers the distance by 1, or becomes command 6 at distance 0 |
+| `Battle_CmdRetreat` | `0x800BB850` | read: command 2. Raises the distance by 1, or becomes command 6 at distance 2 |
+| `Battle_CmdAttack` | `0x800BB920` | read: command 3. Works at distance 0 only. Evasion test, critical test, damage from record `0x64` |
+| `Battle_CmdSpecial` | `0x800BBC78` | read: command 4. Needs ATTACKS above 0. Damage from SPECIAL, with the type rule |
+| `Battle_CmdReflect` | `0x800BC098` | read: command 5. Cancels the damage of a special. Gives a part of it to the attacker when charges are left |
+| `Battle_CmdWait` | `0x800BC1CC` | read: command 6. Adds 10 to the bonus when the fighter takes no damage or evades |
+| `Battle_PlayRound` | `0x800BC248` | read: phase 5. Starts animations and effect sequences at fixed frames, subtracts the damage from the HP, tests for no HP and time out, and counts the clock down |
+| `Battle_EvadeRealign` | `0x800BCB40` | read: entries 0 and 4 of `gEvadeFuncs`. Waits until both sequences end, moves the arena center to the middle of the fighters, then turns the fighters back to face each other |
+| `Battle_EvadeCircle` | `0x800BCDE0` | read: entries 1 and 2. For 21 frames it turns the arena around the attacker, so the other fighter goes about 60 degrees around it. It cancels the damage, adds 1 to the evade count and takes 1 from the attack count |
+| `Battle_EvadeBoth` | `0x800C4478` | read: entry 3, used when both evade bits are set. Adds 5 to both bonuses (see Notes) and clears the evade state |
+| `Battle_UpdateEvade` | `0x800C4508` | read: selects the entry from the two evade bits and calls it. `Battle_PlayRound` calls it while `gEvadeState` is not 0 |
+| `Battle_End` | `0x800BD118` | read: phase 6. Selects one of four end functions from the mode and the draw bit. Starts sequence 2 at a fixed frame of the fall |
+| `Battle_EndOnePlayer` | `0x800BD314` | read: entry 1, the start for all modes other than 2. Plays the fall, writes the loss word and three counters to `gBattleCtx`. A win goes on to entry 0. A loss or a draw shows a banner and ends |
+| `Battle_EndOnePlayerWin` | `0x800BD9CC` | read: entry 0. Only `Battle_EndOnePlayer` starts it, when the player 1 win bit is set. Animation 9, a banner, music, fade out |
+| `Battle_EndTwoPlayerDraw` | `0x800BDCD0` | read: entry 2, mode 2 with the draw bit. Writes result 2 for both players, shows both falls when both have no HP, then a banner |
+| `Battle_EndTwoPlayerWin` | `0x800BE254` | read: entry 3, mode 2 without the draw bit. The fall of the loser, then animation 9 of the winner with a banner. Writes 1 for the loser and 0 for the winner |
+| `Battle_PauseMenu` | `0x800BE954` | read: phase 7. Opens the exe menu `0x8001BF7C`. The menu result goes back to phase 3, or ends the battle. In a two-player battle, pad 1 gives a loss and pad 2 a win for player 1 |
+| `Battle_PadPause` | `0x800C46F4` | read: phase 8. Sets both motors of both pads to 0 and does nothing else. `func_800B9644` holds this phase while `gPadPaused` is not 0 |
+| `Battle_Init` | `0x800BEA9C` | read: phase 1. Music, fighter values from the two save records, options, flags, the clock (3600 frames) |
+| `Battle_InitLights` | `0x800BF1F4` | read: sets three lights, then ambient, light mode, fog and a colour from the arena number. The SDK names are inferred from the arguments |
+| `Battle_InitArenaPolys` | `0x800BF2E0` | read: sets the texture page and clut of the floor quads and of the background strips for the arena |
+| `Battle_InitCoords` | `0x800BF71C` | read: links the coordinates of arena, fighters and model parts, and clears their rotations |
+| `Fighter_InitModels` | `0x800BF9E8` | read: links the model objects of both dragons, their two weapon parts and reflector, starts `Fx_Init`, and links the shared effect models |
+| `Fighter_DrawBoth` | `0x800BFFF4` | read: poses and draws both dragons, then starts and draws their effects. Some camera modes hide a fighter |
+| `Fighter_StepAnims` | `0x800C1464` | read: steps the frame of both animations. At the end it goes back to animation 0, but animation 8 (the fall) stays at its last frame |
+| `Fighter_SetAnim` | `0x800C4680` | read: sets the animation, frame 0, and the length from the motion data |
+| `Battle_PlaySeRequests` | `0x800BFDC8` | read: calls `Snd_PlaySe` for each of the two requests, and drops the second when it is the same sound |
+| `Battle_UpdateDemo` | `0x800BFEB8` | read: runs only in mode 3. Draws one sprite and ends the battle on a button or after 1800 frames. DM sets mode 3 with random dragons, so "demo" follows from that code |
+| `Battle_ClipFloorToHorizon` | `0x800C0264` | read: projects a far floor point to get the horizon line, then puts a draw area below that line in the ordering table and restores the full area |
+| `Battle_DrawArena` | `0x800C276C` | read: projects a grid of 22 by 22 floor points, draws the visible quads, then the background strips |
+| `Battle_DrawArenaStrip` | `0x800C4318` | read: draws one strip of 4 quads, 256 pixels wide each, cut at the screen edges |
+| `Battle_UpdateVibration` | `0x800C409C` | read: runs one of four motor patterns for each pad through exe `0x80015810`. Needs the option bit `0x800000`. Player 2 has it only in mode 2 |
+| `Cam_Init` | `0x800C4610` | read: sets the projection distance to 500 and the first view |
+| `Cam_Update` | `0x800C0508` | read: a switch on `gCamMode` (24 cases) that writes `gCamView` |
+| `Cam_ApplyOrbit` | `0x800C0D84` | read: view = reference + offset turned by the angles of `gCamOrbit` |
+| `Cam_StepOrbit` | `0x800C0EF4` | read: changes the angles of `gCamOrbit` each frame: a slow swing (1) or a constant turn around one fighter (4 to 6) |
+| `Cam_SelectMode` | `0x800C1184` | read: sets `gCamMode` from the two commands and the distance. The argument is the moment of the round |
+| `Cam_StoreView` | `0x800C4580` | read: stores the yaw of the view and a copy of view and reference for the arena code |
+| `Hud_Draw` | `0x800C1594` | read: draws the distance marker, command slots, clock, HP, damage, ATTACKS and reflector charges |
+| `Hud_DrawNumber` | `0x800C250C` | read: draws a number, one sprite for each digit, with three alignments |
+| `Fx_RunSequences` | `0x800C3218` | read: for each fighter with a sequence, adds 1 to its frame and calls `gFxSeqFuncs[n]` |
+| `Fx_SeqAttack` | `0x800C32E8` | read: sequence 0, which `Battle_PlayRound` starts for command 3. Starts the strike effect, sounds by weapon group, and a flash at frame 10 of a hit |
+| `Fx_SeqSpecial` | `0x800C3608` | read: sequence 1, for command 4. Sound, dim, flash and camera changes at fixed frames. Subtracts one ATTACKS and one reflector charge |
+| `Fx_SeqDefeat` | `0x800C3D28` | read: sequence 2. `Battle_End` starts it at a fixed frame of animation 8. It starts action row 4 |
+| `Fx_SeqWait` | `0x800C3DC0` | read: sequence 3. `Battle_PlayRound` starts it with animation 6 (command 6). It starts action row 5. The two win functions start it too |
+| `Fx_UpdateScreenFlash` | `0x800C3E58` | read: draws a full-screen box: dim (0), back from dim (1), white flash (2, 3) |
+| `gBattlePhase`, `gBattlePhaseFuncs` | `0x800F0518`, `0x800C793C` | read: the phase (bit 31 = start) and the table of 9 functions |
+| `gBattlePausedPhase` | `0x800FBA08` | read: the phase to go back to after phase 8, -1 for none |
+| `gBattleFlags` | `0x800EDC00` | read: the flag word (table in `battle-systems.md`) |
+| `gBattlePadPressed` | `0x800F0570` | read: `gPadPressed` with a mask from the mode. US only |
+| `gBattleEndFuncs` | `0x800C8E4C` | read: the four end functions of phase 6 |
+| `gBattleTurn`, `gBattleRound` | `0x800EEDF0`, `0x800EDB78` | read: the turn count, and 0 or 1 for the round of the turn |
+| `gCommandInput`, `gCommands` | `0x800EDB90`, `0x800EDB68` | read: the slots that phase 3 fills, and their copy that the rounds use |
+| `gCommandFuncs` | `0x800C8D28` | read: the handler of each command number |
+| `gCommandUser`, `gCommandTarget` | `0x800EE5B0`, `0x800EF888` | read: the fighter whose handler runs, and the other fighter |
+| `gPendingDamage` | `0x800EDB38` | read: damage to each fighter, -1 for none. After the hit it is the width of the red part of the HP bar |
+| `gEvadeState`, `gEvadeFuncs` | `0x800EDB58`, `0x800C8E28` | read: the evade sequence word, and its functions (5 entries) |
+| `gFighterStatus` | `0x800EEDF8` | read: `0x24` bytes each, HP, bonus and counters |
+| `gFighterAnim` | `0x800EDBB8` | read: `0x14` bytes each: animation, frame, length |
+| `gFighterMotionData` | `0x800C7960` | read: the address of the motion block of each fighter |
+| `gAiMood` | `0x800EEE48` | read: phase 3 writes it for a CPU fighter only. The evasion test reads it |
+| `gCamMode`, `gCamOrbit`, `gCamOrbitMotion` | `0x800EF0E8`, `0x800EDBE0`, `0x800EDB40` | read: the switch values of `Cam_Update` and `Cam_StepOrbit`, and the angles and offset |
+| `gFxSeq`, `gFxSeqFuncs`, `gFxSeqFighter` | `0x800EDB7C`, `0x800C91A0`, `0x800EDBFC` | read: the sequence of each fighter, the table of four, and the loop index that the four functions read |
+| `gFlashMode`, `gFlashStep`, `gFlashLevel` | `0x800EDB1C`, `0x800EDB18`, `0x800EDB5C` | read: the three values of `Fx_UpdateScreenFlash` |
+| `gSeRequest` | `0x800EF890` | read: one sound for each fighter and frame, -1 for none |
+| `gVibration` | `0x800EDBA8` | read: pattern and counter for each pad |
+| `gArenaId` | `0x800FB9E0` | read: a copy of byte 6 of `gBattleSetup`. Selects the arena file and strips |
 
 ## Seen but not named yet
 
 - `0x80084350` + `0xBC6` is the dragon name in the save record
   (`Breed_NameDragon` writes it).
-- `0x8008A774` is probably a frame counter (the next icon and the random
-  numbers use it).
 - `0x8009FB58` is the table of the eight word lists of the name check.

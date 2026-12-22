@@ -7,7 +7,7 @@ s32 func_8004B5F0(s32 fd);
 
 /* US 0x800166D0: read a whole file into dst, 0x8000 bytes at a time,
  * through the buffer at 0x80700000. Returns the byte count, or -1. */
-s32 func_800166D0(u8 *name, u8 *dst) {
+s32 Host_ReadFile(u8 *name, u8 *dst) {
     s32 fd;
     s32 total;
     s32 n;

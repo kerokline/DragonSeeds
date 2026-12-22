@@ -92,8 +92,8 @@ typedef struct {
 extern Unk84350 gSave[];
 extern Tbl gWeaponStats[];
 extern Tbl gReflectorStats[];
-extern u8 D_800E46DC[][6];
-extern u8 D_800E46F0[][6];
+extern u8 gDragonClassTable[][6];
+extern u8 gStageNameIndex[][6];
 extern s16 D_800E486C[];
 extern u8 D_8008A766[2];
 extern s8 gBiobankLastCell;
@@ -155,7 +155,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
     slot = arg2;
     for (n = 0; n < 2; n++) {
         if (gSave[save].unk320[slot].unk0 == 1 &&
-            D_800E46DC[(u8)(gSave[save].unk320[slot].unk29 % 3)][gSave[save].unk320[slot].unk28] != 6) {
+            gDragonClassTable[(u8)(gSave[save].unk320[slot].unk29 % 3)][gSave[save].unk320[slot].unk28] != 6) {
             gSave[save].unk320[slot].unk26 += arg3;
             if (gSave[save].unk320[slot].unk26 >= 6) {
                 gSave[save].unk320[slot].unk26 -= 6;
@@ -292,7 +292,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                 }
                 if (gSave[save].unk320[slot].unk69[0] + gSave[save].unk320[slot].unk69[1] + gSave[save].unk320[slot].unk69[2] + gSave[save].unk320[slot].unk69[3] == gSave[save].unk320[slot].unk24) {
                     gSave[save].unk320[slot].unk3 = 0;
-                    if (D_800E46F0[(u8)(gSave[save].unk320[slot].unk29 % 3)][gSave[save].unk320[slot].unk28] == 4) {
+                    if (gStageNameIndex[(u8)(gSave[save].unk320[slot].unk29 % 3)][gSave[save].unk320[slot].unk28] == 4) {
                         gSave[save].unk320[slot].unk0 = 0;
                         if (slot != 0x11) {
                             gBiobankLastCell = 0;
@@ -303,7 +303,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                 }
                 if (gSave[save].unk320[slot].unk69[0] + gSave[save].unk320[slot].unk69[1] + gSave[save].unk320[slot].unk69[2] + gSave[save].unk320[slot].unk69[3] + gSave[save].unk320[slot].unk69[4] == gSave[save].unk320[slot].unk24) {
                     gSave[save].unk320[slot].unk3 = 0;
-                    if (D_800E46F0[(u8)(gSave[save].unk320[slot].unk29 % 3)][gSave[save].unk320[slot].unk28] == 4) {
+                    if (gStageNameIndex[(u8)(gSave[save].unk320[slot].unk29 % 3)][gSave[save].unk320[slot].unk28] == 4) {
                         gSave[save].unk320[slot].unk0 = 0;
                         if (slot != 0x11) {
                             gBiobankLastCell = 0;
@@ -312,7 +312,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         }
                     }
                 }
-                if (D_800E46F0[(u8)(gSave[save].unk320[slot].unk29 % 3)][gSave[save].unk320[slot].unk28] == 4) {
+                if (gStageNameIndex[(u8)(gSave[save].unk320[slot].unk29 % 3)][gSave[save].unk320[slot].unk28] == 4) {
                     v = gSave[save].unk320[slot].unk42 * 100 + gSave[save].unk320[slot].unk44;
                     v -= v / 10;
                     if (v > 99989) {

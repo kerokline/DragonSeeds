@@ -17,7 +17,7 @@ extern s16 D_800EC1F8[];
 extern s16 D_800ED67C[];
 extern s16 D_800EDAD4[];
 extern s16 D_800ECB48[];
-extern s16 D_800ECF78[];
+extern s16 gFxChargeTimer[];
 extern s16 D_800ED00C[];
 extern s16 D_800ED580[];
 extern s16 D_800EBEA8[];
@@ -26,7 +26,7 @@ extern s16 D_8008D688[];
 extern s16 D_800ECA10[];
 
 /* US 0x8009FAC0 */
-void func_8009FAC0(void) {
+void Fx_ResetState(void) {
     s16 i;
     s16 j;
 
@@ -50,7 +50,7 @@ void func_8009FAC0(void) {
         D_800ED67C[i] = 0;
         D_800EDAD4[i] = 0;
         D_800ECB48[i] = 0;
-        D_800ECF78[i] = 0;
+        gFxChargeTimer[i] = 0;
         D_800ED00C[i] = 0;
         D_800ED580[i] = 0;
         D_800EBEA8[i] = 0;

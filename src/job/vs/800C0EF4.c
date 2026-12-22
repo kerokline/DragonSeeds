@@ -44,25 +44,25 @@ typedef struct {
 s32 func_800341A0(s32 a);
 s32 func_80049D70(void);
 
-extern s32 D_800EDB40;
+extern s32 gCamOrbitMotion;
 extern Struct_800EDB80 D_800EDB80;
-extern Struct_800EDBE0 D_800EDBE0;
-extern Struct_800EDBB8 D_800EDBB8[];
+extern Struct_800EDBE0 gCamOrbit;
+extern Struct_800EDBB8 gFighterAnim[];
 extern s32 D_800C9178[];
 extern s32 D_800C9188[];
-extern s32 D_800EF0E8;
-extern GsCOORDINATE2 D_80091DF8[];
-extern Struct_8008C8A0 D_8008C8A0[];
+extern s32 gCamMode;
+extern GsCOORDINATE2 gModelCoords[];
+extern Struct_8008C8A0 gModelHitPos[];
 extern Struct_8008A790 gCamView;
 
 /* US 0x800C0EF4. One local, m, holds the state and then the random index.
    With a new local for the index, its register is v0, not v1. */
-void func_800C0EF4(void) {
+void Cam_StepOrbit(void) {
     s32 a;
     s32 s;
     s32 m;
 
-    m = D_800EDB40;
+    m = gCamOrbitMotion;
     switch (m) {
     case 1:
         a = (D_800EDB80.unk0 + 8) & 0xFFF;
@@ -71,31 +71,31 @@ void func_800C0EF4(void) {
             m = func_80049D70() & 3;
             D_800EDB80.unk4 = D_800C9178[m];
         }
-        D_800EDBE0.unk2 = ((func_800341A0(D_800EDB80.unk0) * 0x2E8 >> 12) + 0x400) & 0xFFF;
-        D_800EDBE0.unk0 = D_800EDB80.unk4 +
+        gCamOrbit.unk2 = ((func_800341A0(D_800EDB80.unk0) * 0x2E8 >> 12) + 0x400) & 0xFFF;
+        gCamOrbit.unk0 = D_800EDB80.unk4 +
                           (D_800EDB80.unk4 * func_800341A0((D_800EDB80.unk0 * 2 + 0x800) & 0xFFE) >> 12);
         break;
     case 4:
-        D_800EDBE0.unk2 = (D_800EDBE0.unk2 + D_800C9188[D_800EF0E8 & 1]) & 0xFFF;
-        D_800EDBE0.unk0 = 0xC0;
-        s = D_800EF0E8 & 1;
-        gCamView.unkC = D_80091DF8[D_800EF0E8 - 8].t[0];
-        gCamView.unk10 = -D_8008C8A0[s].unk2;
+        gCamOrbit.unk2 = (gCamOrbit.unk2 + D_800C9188[gCamMode & 1]) & 0xFFF;
+        gCamOrbit.unk0 = 0xC0;
+        s = gCamMode & 1;
+        gCamView.unkC = gModelCoords[gCamMode - 8].t[0];
+        gCamView.unk10 = -gModelHitPos[s].unk2;
         if (s != 0) {
-            gCamView.unk14 = D_80091DF8[1].t[2] - D_80091DF8[5].t[2];
+            gCamView.unk14 = gModelCoords[1].t[2] - gModelCoords[5].t[2];
         } else {
-            gCamView.unk14 = D_80091DF8[0].t[2] + D_80091DF8[4].t[2];
+            gCamView.unk14 = gModelCoords[0].t[2] + gModelCoords[4].t[2];
         }
         break;
     case 5:
-        gCamView.unkC = D_80091DF8[D_800EF0E8 & 1].t[0];
-        gCamView.unk10 = -D_800EDBB8[D_800EF0E8 & 1].unk10;
-        D_800EDB40 = 6;
-        gCamView.unk14 = D_80091DF8[D_800EF0E8 & 1].t[2];
+        gCamView.unkC = gModelCoords[gCamMode & 1].t[0];
+        gCamView.unk10 = -gFighterAnim[gCamMode & 1].unk10;
+        gCamOrbitMotion = 6;
+        gCamView.unk14 = gModelCoords[gCamMode & 1].t[2];
         /* fallthrough */
     case 6:
-        D_800EDBE0.unk2 = (D_800EDBE0.unk2 + D_800C9188[D_800EF0E8 & 1]) & 0xFFF;
-        D_800EDBE0.unk0 = 0xC0;
+        gCamOrbit.unk2 = (gCamOrbit.unk2 + D_800C9188[gCamMode & 1]) & 0xFFF;
+        gCamOrbit.unk0 = 0xC0;
         break;
     }
 }

@@ -4,7 +4,7 @@
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
 
-s16 func_800D7080(s32 arg0, s32 arg1);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 void Dlg_DrawNextIcon(void);
 
 typedef struct {
@@ -38,7 +38,7 @@ typedef struct {
 } Unk84350;
 
 extern s32 gBiobankStep;
-extern s16 D_8008A750[];
+extern s16 gFade[];
 extern Unk84350 gSave;
 extern void *gDlgText;
 extern u8 D_80109B40[];
@@ -51,9 +51,9 @@ extern u8 D_80109C70[];
 extern u8 D_80109BD8[];
 extern u8 gDlgLineDone;
 extern u8 D_8010D3D0;
-extern u8 D_80100BD0;
+extern u8 gShopSlideStep;
 extern s16 D_80100BDC;
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern UnkD128 gDlgTextState;
 extern s32 gPadPressed;
 extern s32 gDlgTextDone;
@@ -61,11 +61,11 @@ extern s32 gDlgTextDone;
 /* US 0x800CF620 */
 void Biobank_Greet(void) {
     if (gBiobankStep < 0) {
-        if (D_8008A750[3] != 0) {
+        if (gFade[3] != 0) {
             return;
         }
         gBiobankStep &= 0x7FFFFFFF;
-        if (D_8008A750[0] != 0) {
+        if (gFade[0] != 0) {
             Fade_Start(0x10000, 0x30, 0x60000000, 0);
         }
         if ((gSave.unkC44 >> 13) & 1) {
@@ -78,21 +78,21 @@ void Biobank_Greet(void) {
             D_8010D3D0 = 1;
             gSave.unkC44 |= 0x2000;
         }
-        D_80100BD0 = 0;
+        gShopSlideStep = 0;
     }
-    if (D_8008A750[3] != 0 || D_8008A750[0] != 0) {
+    if (gFade[3] != 0 || gFade[0] != 0) {
         return;
     }
-    if (D_80100BD0 < 16) {
-        D_80100BD0++;
+    if (gShopSlideStep < 16) {
+        gShopSlideStep++;
     }
-    if (D_80092170[7].unk4 > 0 && D_80092170[6].unk14 == 0x80 &&
+    if (gSprites[7].unk4 > 0 && gSprites[6].unk14 == 0x80 &&
         D_80100BDC == 0x240) {
-        D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-            func_800D7080(0, D_80100BD0);
+        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+            Shop_SlideDistance(0, gShopSlideStep);
     }
-    if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 &&
-        D_80092170[6].unk14 == 0x80) {
+    if (gDlgLineDone != 0 && gSprites[7].unk4 == 0 &&
+        gSprites[6].unk14 == 0x80) {
         if (gDlgTextState.unk18 != 0 || gDlgTextState.unk1C != 0) {
             Dlg_DrawNextIcon();
         }

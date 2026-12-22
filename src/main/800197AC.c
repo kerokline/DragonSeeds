@@ -18,7 +18,7 @@ void func_800499F0(void *p, s32 tge);
 extern POLY_G4 D_80092078;
 
 /* US 0x800197AC */
-void func_800197AC(s32 x, s32 y, s32 w, s32 h) {
+void Dlg_InitWindow(s32 x, s32 y, s32 w, s32 h) {
     func_80049A40(&D_80092078);
     func_800499C0(&D_80092078, 1);
     func_800499F0(&D_80092078, 1);

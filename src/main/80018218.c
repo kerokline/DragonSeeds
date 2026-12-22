@@ -44,7 +44,7 @@ extern CardSlot gCardPort[];
 extern CardDir gCardDir[];
 
 /* US 0x80018218 */
-s32 func_80018218(CardName name) {
+s32 Card_Update(CardName name) {
     s32 slot;
     s32 ret;
     s32 chan;

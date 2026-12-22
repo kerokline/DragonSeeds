@@ -39,18 +39,18 @@ void func_800499F0(void *arg0, s32 arg1);
 void func_80049A40(void *arg0);
 
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_800BF980(void);
-void func_800D6870(Unk24 arg0, Unk24 arg1);
-s16 func_800D7080(s32 arg0, s32 arg1);
+void Dlg_ResetText(void);
+void Shop_DrawFace(Unk24 arg0, Unk24 arg1);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 extern s32 gPadPaused;
-extern u8 D_80100BD0;
+extern u8 gShopSlideStep;
 extern u8 D_8010DAA0;
 extern u8 D_8010D388;
 extern u8 D_8010D389;
-extern s16 D_8008A750[];
+extern s16 gFade[];
 extern u8 gDlgLineDone;
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern void *gDlgText;
 extern u8 D_80101450[];
 extern u8 D_80107DA4[];
@@ -87,26 +87,26 @@ extern s32 gLabRoom;
 extern s32 gNurseryStep;
 extern POLY_G4 D_8010DAB8;
 extern s16 D_800972FC;
-extern u8 D_8008A7D8[][20];
+extern u8 gOt3[][20];
 extern void (*gLabRoomFuncs[])(void);
 
 /* US 0x800CB2AC */
-void func_800CB2AC(void) {
+void Lab_RunRoom(void) {
     s16 i;
 
 #ifndef VERSION_JP
     if (gPadPaused == 0) {
-        D_8010D388 = D_80100BD0;
+        D_8010D388 = gShopSlideStep;
         D_8010D389 = D_8010DAA0;
     } else {
-        D_80100BD0 = D_8010D388;
+        gShopSlideStep = D_8010D388;
         D_8010DAA0 = D_8010D389;
     }
 #endif
-    if (D_8008A750[3] == 0) {
-        if (D_8008A750[0] == 0) {
-            if (gDlgLineDone == 1 && D_80092170[7].unk4 == 0 &&
-                D_80092170[6].unk14 == 0x80) {
+    if (gFade[3] == 0) {
+        if (gFade[0] == 0) {
+            if (gDlgLineDone == 1 && gSprites[7].unk4 == 0 &&
+                gSprites[6].unk14 == 0x80) {
 #ifdef VERSION_JP
                 if (gDlgText == D_80107DA4 || gDlgText == D_80109DA0) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0, -1);
@@ -162,23 +162,23 @@ void func_800CB2AC(void) {
 #endif
             } else if (gDlgLineDone == 0) {
                 gDlgLineDone = 1;
-                func_800BF980();
+                Dlg_ResetText();
             }
         }
-        if (D_8008A750[3] == 0 && D_8008A750[0] != 0) {
-            D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-                func_800D7080(0, 0);
+        if (gFade[3] == 0 && gFade[0] != 0) {
+            gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+                Shop_SlideDistance(0, 0);
         }
     }
-    if (D_80092170[7].unk4 == 0 && D_80092170[6].unk14 == 0x80 && gDlgLineDone != 2 &&
+    if (gSprites[7].unk4 == 0 && gSprites[6].unk14 == 0x80 && gDlgLineDone != 2 &&
         (gLabRoom != 4 || gNurseryStep != 3)) {
-        func_800D6870(D_80092170[8], D_80092170[9]);
+        Shop_DrawFace(gSprites[8], gSprites[9]);
     }
-    if (D_80092170[7].unk4 != 0xC4 && D_80092170[6].unk14 == 0x80 && gDlgLineDone != 2 &&
+    if (gSprites[7].unk4 != 0xC4 && gSprites[6].unk14 == 0x80 && gDlgLineDone != 2 &&
         (gLabRoom != 4 || gNurseryStep != 3)) {
-        func_80035E30(&D_80092170[7], D_8008A7D8[D_800972FC], 0);
+        func_80035E30(&gSprites[7], gOt3[D_800972FC], 0);
     }
-    if (D_80092170[7].unk4 == 0 && D_80092170[6].unk14 == 0x80 && gDlgLineDone != 2 &&
+    if (gSprites[7].unk4 == 0 && gSprites[6].unk14 == 0x80 && gDlgLineDone != 2 &&
         gNurseryStep != 3) {
         func_80049A40(&D_8010DAB8);
         func_800499C0(&D_8010DAB8, 1);
@@ -203,16 +203,16 @@ void func_800CB2AC(void) {
         D_8010DAB8.r3 = 0;
         D_8010DAB8.g3 = 0;
         D_8010DAB8.b3 = 0;
-        func_80035440(&D_8010DAB8, D_8008A7D8[D_800972FC], 0);
+        func_80035440(&D_8010DAB8, gOt3[D_800972FC], 0);
     }
     gLabRoomFuncs[gLabRoom]();
     for (i = 0; i < 2; i++) {
-        D_80092170[6].unkC = i * 2 + 7;
-        D_80092170[6].unk8 = 0x100 - i * 192;
-        D_80092170[6].unkA = 0xF0;
-        D_80092170[6].unk4 = i * 256 - 0xA0;
-        D_80092170[6].unk6 = -0x78;
-        func_80035E30(&D_80092170[6], D_8008A7D8[D_800972FC], 1);
+        gSprites[6].unkC = i * 2 + 7;
+        gSprites[6].unk8 = 0x100 - i * 192;
+        gSprites[6].unkA = 0xF0;
+        gSprites[6].unk4 = i * 256 - 0xA0;
+        gSprites[6].unk6 = -0x78;
+        func_80035E30(&gSprites[6], gOt3[D_800972FC], 1);
     }
     func_80046C6C(0);
     func_800468F0(1);

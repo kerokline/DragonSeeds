@@ -20,7 +20,7 @@ void func_80046F18(Rect *arg0, void *arg1);
 void func_80046C6C(s32 arg0);
 
 /* US 0x8001B6AC */
-void func_8001B6AC(u8 *arg0, s16 arg1, s16 arg2) {
+void Text_LoadFontPage(u8 *arg0, s16 arg1, s16 arg2) {
     Info info;
     Rect rect;
 

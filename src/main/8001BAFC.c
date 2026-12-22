@@ -10,7 +10,7 @@ extern SPair gStoryState;
 extern s32 D_8008A748;
 
 /* US 0x8001BAFC */
-void func_8001BAFC(void) {
+void StoryMode_LoadBattle(void) {
     if (gStoryState.unk2 != 0) {
         D_8008A748 = 1;
         gStoryState.unk2 = 0;

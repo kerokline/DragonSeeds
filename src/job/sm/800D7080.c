@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* US 0x800D7080 */
-s16 func_800D7080(s32 arg0, s32 arg1) {
+s16 Shop_SlideDistance(s32 arg0, s32 arg1) {
     s16 sp[2];
     s32 ret;
 

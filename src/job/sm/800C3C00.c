@@ -7,7 +7,7 @@ void func_80049A40(void *arg0);
 void func_800499C0(void *arg0, s32 arg1);
 void func_800499F0(void *arg0, s32 arg1);
 
-void func_800D6870(Unk24 arg0, Unk24 arg1);
+void Shop_DrawFace(Unk24 arg0, Unk24 arg1);
 
 /* A Gouraud-shaded quad primitive (the layout of the PsyQ POLY_G4). */
 typedef struct {
@@ -22,24 +22,24 @@ typedef struct {
     /* 0x20 */ s16 x3, y3;
 } UnkPolyG4;
 
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern void *gDlgText;
-extern u8 D_8009FAB8[];
+extern u8 gDlgEmptyLine[];
 extern UnkPolyG4 D_8010DAB8;
 extern s16 D_800972FC;
-extern u8 D_8008A7D8[][20];
+extern u8 gOt3[][20];
 
 /* US 0x800C3C00 */
-void func_800C3C00(void) {
+void Shop_DrawHost(void) {
     UnkPolyG4 *p;
 
-    if (D_80092170[7].unk4 == 0 && gDlgText != D_8009FAB8) {
-        func_800D6870(D_80092170[8], D_80092170[9]);
+    if (gSprites[7].unk4 == 0 && gDlgText != gDlgEmptyLine) {
+        Shop_DrawFace(gSprites[8], gSprites[9]);
     }
-    if (D_80092170[7].unk4 != 0x100) {
-        func_80035E30(&D_80092170[7], D_8008A7D8[D_800972FC], 0);
+    if (gSprites[7].unk4 != 0x100) {
+        func_80035E30(&gSprites[7], gOt3[D_800972FC], 0);
     }
-    if (D_80092170[7].unk4 == 0) {
+    if (gSprites[7].unk4 == 0) {
         p = &D_8010DAB8;
         func_80049A40(p);
         func_800499C0(p, 1);
@@ -64,6 +64,6 @@ void func_800C3C00(void) {
         p->r3 = 0;
         p->g3 = 0;
         p->b3 = 0;
-        func_80035440(p, D_8008A7D8[D_800972FC], 0);
+        func_80035440(p, gOt3[D_800972FC], 0);
     }
 }

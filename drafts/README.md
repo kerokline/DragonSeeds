@@ -80,3 +80,8 @@ and the `r10-` notes have the steps of each Opus lane of that round.
 [`notes/r13-round.md`](notes/r13-round.md) has the results of round 13. Its `r13-` notes are the notes of the draft lanes, and `r13-vs-` are the notes of the block lanes of `JOB/VS.X` `0x8009FCE0`. A note can name a script or a file in a scratch folder
 that is not in the repo. The tools in `tools/match/` replace those
 scripts.
+
+The `names2-` notes are from the second naming pass (2026-12-21): the
+evidence for each name, the points that are not clear from the code, and
+the errors that each lane found in the trace docs. The names are in
+[`docs/names.md`](../docs/names.md).

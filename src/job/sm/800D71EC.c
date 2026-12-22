@@ -2,37 +2,37 @@
 
 /* Functions in the US exe that are not named yet. */
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A760(s32 arg0);
-void func_800193DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Snd_StopSe(s32 arg0);
+void Portrait_Draw(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
 void Snd_PlaySe(s32 arg0);
 void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                         s32 arg6);
 /* Functions in this overlay. */
-void func_800BF980(void);
-void func_800BFB7C(s32 arg0);
+void Dlg_ResetText(void);
+void Dlg_DrawPageIcon(s32 arg0);
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 void MuscleGame_Reset(void);
 void MuscleGame_Init(void);
 void MuscleGame_ResetRound(void);
-void func_800D95F4(void);
-void func_800D90E4(void);
-void func_800D8FC0(void);
-void func_800DA930(void);
-void func_800DAC10(void);
-void func_800D8C38(void);
-void func_800D87D0(void);
-void func_800D8F40(void);
-void func_800D9064(void);
-void func_800D9168(void);
-void func_800D9EA4(void);
-void func_800D8924(void);
-void func_800DD8E4(void);
-void func_800DD6A4(void);
-void func_800DD790(void);
+void MuscleGame_ClearRound(void);
+void MuscleGame_DrawConfirmIcon(void);
+void MuscleGame_DrawTarget(void);
+void MuscleGame_SetDigits(void);
+void MuscleGame_SetTimeDigits(void);
+void MuscleGame_StepFlames(void);
+void MuscleGame_DrawCandles(void);
+void MuscleGame_DrawBackground(void);
+void MuscleGame_DrawCover(void);
+void MuscleGame_DrawSlashIcon(void);
+void MuscleGame_InitResult(void);
+void MuscleGame_DrawResult(void);
+void MuscleGame_CutOneCandle(void);
+void MuscleGame_CutTwoCandles(void);
+void MuscleGame_CutThreeCandles(void);
 
 typedef struct {
     /* 0x00 */ u16 unk0;
@@ -78,11 +78,11 @@ typedef struct {
 extern s16 D_8008A778[];
 extern s16 D_8008A756;
 extern s16 D_800972FC;
-extern u8 D_8008A7D8[][20];
+extern u8 gOt3[][20];
 extern s32 gPadPaused;
 extern s32 gPadPressed;
 extern s32 gDlgTextDone;
-extern s32 D_8010D144;
+extern s32 gDlgTextHasMore;
 extern s32 gDlgTextState[9];
 extern s32 gMuscleGameState;
 extern MG gMiniGame;
@@ -99,7 +99,7 @@ extern u8 D_8010DB70;
 extern u8 D_8010DD1C;
 extern u16 D_8010CFD0[];
 extern u16 D_8010CF58[];
-extern u8 D_8010D098[][6];
+extern u8 gTrainingClassTable[][6];
 extern u16 D_8010AE68[];
 extern u16 D_8010AFE4[];
 extern u16 D_8010C0C8[];
@@ -123,12 +123,12 @@ extern u16 D_8010BFBC[];
 
 #ifdef VERSION_JP
 extern s16 D_8008A77A;
-void func_800BFAE4(s32 arg0);
+void Dlg_DrawPageIconIfMore(s32 arg0);
 
 #define MT_DLG_CASE(N, TEXT)                                                \
     case N:                                                                 \
         Dlg_DrawText(TEXT, 8, 0xAC, -1, -1);                                \
-        func_800BFAE4(0);                                                   \
+        Dlg_DrawPageIconIfMore(0);                                                   \
         break;
 
 /* JP 0x800D448C. An older screen: no pause tests, no skip button, no
@@ -138,7 +138,7 @@ void MuscleTraining_Run(void) {
         Fade_Start(0x10000, 0x1E, 0x60000000, 0);
         MuscleGame_Reset();
         MuscleGame_Init();
-        func_800BF980();
+        Dlg_ResetText();
         if (D_8008A756 != 0) {
             D_8008A778[1] = 0;
         }
@@ -149,7 +149,7 @@ void MuscleTraining_Run(void) {
     switch (gMuscleGameState) {
     case 0:
         if (gMiniGame.unk0 != 0) {
-            func_800D95F4();
+            MuscleGame_ClearRound();
         }
         gMiniGame.unk18++;
         Dlg_DrawText(D_8010AE68, 8, 0xAC, -1, -1);
@@ -175,7 +175,7 @@ void MuscleTraining_Run(void) {
                     gMiniGame.unkE = 9;
                 } else if (gPadPressed & 0x20) {
                     Snd_PlaySe(1);
-                    func_800BF980();
+                    Dlg_ResetText();
                     gMuscleGameState = 3;
                 }
                 break;
@@ -188,7 +188,7 @@ void MuscleTraining_Run(void) {
                     gMiniGame.unkE = 5;
                 } else if (gPadPressed & 0x20) {
                     Snd_PlaySe(1);
-                    func_800BF980();
+                    Dlg_ResetText();
                     gMuscleGameState = 3;
                 }
                 break;
@@ -201,7 +201,7 @@ void MuscleTraining_Run(void) {
                     gMiniGame.unkE = 6;
                 } else if (gPadPressed & 0x20) {
                     Snd_PlaySe(1);
-                    func_800BF980();
+                    Dlg_ResetText();
                     gMuscleGameState = 3;
                 }
                 break;
@@ -214,7 +214,7 @@ void MuscleTraining_Run(void) {
                     gMiniGame.unkE = 7;
                 } else if (gPadPressed & 0x20) {
                     Snd_PlaySe(1);
-                    func_800BF980();
+                    Dlg_ResetText();
                     gMuscleGameState = 3;
                 }
                 break;
@@ -227,45 +227,45 @@ void MuscleTraining_Run(void) {
                     gMiniGame.unkE = 8;
                 } else if (gPadPressed & 0x20) {
                     Snd_PlaySe(1);
-                    func_800BF980();
+                    Dlg_ResetText();
                     gMuscleGameState = 3;
                 }
                 break;
             }
         }
-        if (gDlgTextDone != 0 || D_8010D144 != 0) {
-            func_800193DC(gMiniGame.unk16, -0x68,
+        if (gDlgTextDone != 0 || gDlgTextHasMore != 0) {
+            Portrait_Draw(gMiniGame.unk16, -0x68,
                           D_8010CFD0[gMiniGame.unk8 % 30], 0x38);
         } else {
-            func_800193DC(gMiniGame.unk16, -0x68,
+            Portrait_Draw(gMiniGame.unk16, -0x68,
                           D_8010CF58[gMiniGame.unk8 % 60], 0x38);
         }
         if ((gDlgTextState[4] >= 2 && gMiniGame.unk18 >= 0x2C) ||
             gDlgTextState[6] != 0) {
-            func_800D90E4();
+            MuscleGame_DrawConfirmIcon();
         }
-        func_800D8FC0();
-        func_800DA930();
-        func_800D8C38();
-        func_800D87D0();
-        func_800D8F40();
+        MuscleGame_DrawTarget();
+        MuscleGame_SetDigits();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawCandles();
+        MuscleGame_DrawBackground();
         break;
     case 3:
         Dlg_DrawText(D_8010AFE4, 8, 0xAC, -1, -1);
         if ((gPadPressed & 0x40) && gDlgTextDone != 0) {
             Snd_PlaySe(4);
-            func_800BF980();
+            Dlg_ResetText();
             gMuscleGameState = 0;
             gMiniGame.unk18 = 0;
         } else if ((gPadPressed & 0x20) && gDlgTextDone != 0) {
             Snd_PlaySe(0xD);
-            func_800BF980();
+            Dlg_ResetText();
             gMuscleGameState = 4;
         }
-        func_800D8FC0();
-        func_800D8C38();
-        func_800D87D0();
-        func_800D8F40();
+        MuscleGame_DrawTarget();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawCandles();
+        MuscleGame_DrawBackground();
         break;
     case 4:
         gMiniGame.unk20++;
@@ -276,33 +276,33 @@ void MuscleTraining_Run(void) {
         } else if (gDlgTextDone != 0) {
             if (gPadPressed & 0x20) {
                 Snd_PlaySe(0xE);
-                func_800BF980();
+                Dlg_ResetText();
                 gMuscleGameState = 1;
             }
         }
-        func_800D90E4();
+        MuscleGame_DrawConfirmIcon();
         if ((gDlgTextState[4] > 0 && gMiniGame.unk20 >= 0x1C) ||
             gDlgTextState[6] != 0) {
-            func_800D9168();
+            MuscleGame_DrawSlashIcon();
         }
-        func_800D8C38();
-        func_800D87D0();
-        func_800D9064();
-        func_800D8FC0();
-        func_800D8F40();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawCandles();
+        MuscleGame_DrawCover();
+        MuscleGame_DrawTarget();
+        MuscleGame_DrawBackground();
         break;
     case 1:
-        func_800D9064();
-        func_800D8FC0();
-        func_800D8F40();
+        MuscleGame_DrawCover();
+        MuscleGame_DrawTarget();
+        MuscleGame_DrawBackground();
         gMiniGame.unk10++;
         if (gMiniGame.unk10 >= 0x129) {
-            func_800D9EA4();
-            func_8001A760(0xE);
+            MuscleGame_InitResult();
+            Snd_StopSe(0xE);
             gMuscleGameState = 2;
         } else if (gPadPressed & 0x20) {
-            func_800D9EA4();
-            func_8001A760(0xE);
+            MuscleGame_InitResult();
+            Snd_StopSe(0xE);
             Snd_PlaySe(0x11);
             gMuscleGameState = 2;
             gMiniGame.unk12 = gMiniGame.unk10;
@@ -372,19 +372,19 @@ void MuscleTraining_Run(void) {
                 gMiniGame.unk14 += gMiniGame.unk4;
                 MuscleGame_ResetRound();
             } else if (gMiniGame.unk0 == 2) {
-                func_800BF980();
+                Dlg_ResetText();
                 gMuscleGameState = 9;
                 MuscleGame_ResetRound();
             }
         }
         gMiniGame.unk4 = 0;
-        func_800DA930();
-        func_800D8C38();
-        func_800D8FC0();
-        func_800D8924();
+        MuscleGame_SetDigits();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawTarget();
+        MuscleGame_DrawResult();
         break;
     case 6:
-        func_800DD8E4();
+        MuscleGame_CutOneCandle();
         if (D_8010DD1C == 0x20) {
             Snd_PlaySe(0xF);
         }
@@ -396,20 +396,20 @@ void MuscleTraining_Run(void) {
                 gMiniGame.unk14 += gMiniGame.unk4;
                 MuscleGame_ResetRound();
             } else if (gMiniGame.unk0 == 2) {
-                func_800BF980();
+                Dlg_ResetText();
                 gMuscleGameState = 9;
                 gMiniGame.unk14 += gMiniGame.unk4;
                 MuscleGame_ResetRound();
             }
         }
         gMiniGame.unk4 = 3;
-        func_800DA930();
-        func_800D8C38();
-        func_800D8FC0();
-        func_800D8924();
+        MuscleGame_SetDigits();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawTarget();
+        MuscleGame_DrawResult();
         break;
     case 7:
-        func_800DD6A4();
+        MuscleGame_CutTwoCandles();
         if (D_8010DD1C == 0x20) {
             Snd_PlaySe(0xF);
         }
@@ -421,20 +421,20 @@ void MuscleTraining_Run(void) {
                 gMiniGame.unk14 += gMiniGame.unk4;
                 MuscleGame_ResetRound();
             } else if (gMiniGame.unk0 == 2) {
-                func_800BF980();
+                Dlg_ResetText();
                 gMuscleGameState = 9;
                 gMiniGame.unk14 += gMiniGame.unk4;
                 MuscleGame_ResetRound();
             }
         }
         gMiniGame.unk4 = 5;
-        func_800DA930();
-        func_800D8C38();
-        func_800D8FC0();
-        func_800D8924();
+        MuscleGame_SetDigits();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawTarget();
+        MuscleGame_DrawResult();
         break;
     case 8:
-        func_800DD790();
+        MuscleGame_CutThreeCandles();
         if (D_8010DD1C == 0x20) {
             Snd_PlaySe(0xF);
         }
@@ -446,23 +446,23 @@ void MuscleTraining_Run(void) {
                 gMiniGame.unk14 += gMiniGame.unk4;
                 MuscleGame_ResetRound();
             } else if (gMiniGame.unk0 == 2) {
-                func_800BF980();
+                Dlg_ResetText();
                 gMuscleGameState = 9;
                 gMiniGame.unk14 += gMiniGame.unk4;
                 MuscleGame_ResetRound();
             }
         }
         gMiniGame.unk4 = 10;
-        func_800DAC10();
-        func_800D8C38();
-        func_800D8FC0();
-        func_800D8924();
+        MuscleGame_SetTimeDigits();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawTarget();
+        MuscleGame_DrawResult();
         break;
     case 9:
         if (gMiniGame.unk16 >= -7) {
             gMiniGame.unk16 -= 10;
         }
-        if (D_8010D098[gSave.unk349 % 3][gSave.unk348] == 6 ||
+        if (gTrainingClassTable[gSave.unk349 % 3][gSave.unk348] == 6 ||
             gSave.unk320 == 2 || gSave.unk362 == 0x3E7) {
             Dlg_DrawText(D_8010CB0C, 8, 0xAC, -1, -1);
         } else if (gMiniGame.unk16 == -8) {
@@ -486,24 +486,24 @@ void MuscleTraining_Run(void) {
             }
         }
         if (gDlgTextState[6] != 0 || gDlgTextState[7] != 0) {
-            func_800193DC(gMiniGame.unk16, -0x68,
+            Portrait_Draw(gMiniGame.unk16, -0x68,
                           D_8010CFD0[gMiniGame.unk8 % 30], 0x38);
         } else {
-            func_800193DC(gMiniGame.unk16, -0x68,
+            Portrait_Draw(gMiniGame.unk16, -0x68,
                           D_8010CF58[gMiniGame.unk8 % 30], 0x38);
         }
         if (gDlgTextDone != 0 && (gPadPressed & 0x60)) {
             Fade_Start(0x10001, 0x20, 0x50000000, 0);
-            func_8001A840(1, 0, 0x10E, 0x1E);
+            Snd_FadeBgm(1, 0, 0x10E, 0x1E);
             gMuscleGameState = 10;
         }
-        func_800D8C38();
-        func_800D87D0();
-        func_800D8F40();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawCandles();
+        MuscleGame_DrawBackground();
         break;
     case 10:
         if (D_8008A756 == 0) {
-            if (D_8010D098[gSave.unk349 % 3][gSave.unk348] != 6 &&
+            if (gTrainingClassTable[gSave.unk349 % 3][gSave.unk348] != 6 &&
                 gSave.unk320 != 2) {
                 gSave.unk362 += gMiniGame.unk14;
                 if (gSave.unk362 >= 0x3E8) {
@@ -513,11 +513,11 @@ void MuscleTraining_Run(void) {
             Dragon_ApplyGrowth(1, 0, 0, 1, 0, 0, 0);
             *(s32 *)D_8008A778 = 0x10001;
         }
-        func_800193DC(gMiniGame.unk16, -0x68, D_8010CFD0[gMiniGame.unk8 % 30],
+        Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[gMiniGame.unk8 % 30],
                       0x38);
-        func_800D8C38();
-        func_800D87D0();
-        func_800D8F40();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawCandles();
+        MuscleGame_DrawBackground();
         break;
     }
 done:
@@ -532,7 +532,7 @@ void MuscleTraining_Run(void) {
         Fade_Start(0x10000, 0x1E, 0x60000000, 0);
         MuscleGame_Reset();
         MuscleGame_Init();
-        func_800BF980();
+        Dlg_ResetText();
         if (D_8008A756 != 0) {
             D_8008A778[1] = 0;
         }
@@ -549,14 +549,14 @@ void MuscleTraining_Run(void) {
     switch (gMuscleGameState) {
     case 0:
         if (gMiniGame.unk0 != 0) {
-            func_800D95F4();
+            MuscleGame_ClearRound();
         }
         if (gPadPaused == 0) {
             gMiniGame.unk18++;
         }
         Dlg_DrawText(D_8010AE68, 8, 0xAC, -1, -1);
-        if (D_8010D144 != 0) {
-            func_800BFB7C(4);
+        if (gDlgTextHasMore != 0) {
+            Dlg_DrawPageIcon(4);
         }
         if (gMiniGame.unk16 < 0xA0 && gPadPaused == 0) {
             gMiniGame.unk16 += 5;
@@ -582,7 +582,7 @@ void MuscleTraining_Run(void) {
                     gMiniGame.unkE = 9;
                 } else if (gPadPressed & 0x40) {
                     Snd_PlaySe(1);
-                    func_800BF980();
+                    Dlg_ResetText();
                     gMuscleGameState = 3;
                 }
                 break;
@@ -595,7 +595,7 @@ void MuscleTraining_Run(void) {
                     gMiniGame.unkE = 5;
                 } else if (gPadPressed & 0x40) {
                     Snd_PlaySe(1);
-                    func_800BF980();
+                    Dlg_ResetText();
                     gMuscleGameState = 3;
                 }
                 break;
@@ -608,7 +608,7 @@ void MuscleTraining_Run(void) {
                     gMiniGame.unkE = 6;
                 } else if (gPadPressed & 0x40) {
                     Snd_PlaySe(1);
-                    func_800BF980();
+                    Dlg_ResetText();
                     gMuscleGameState = 3;
                 }
                 break;
@@ -621,7 +621,7 @@ void MuscleTraining_Run(void) {
                     gMiniGame.unkE = 7;
                 } else if (gPadPressed & 0x40) {
                     Snd_PlaySe(1);
-                    func_800BF980();
+                    Dlg_ResetText();
                     gMuscleGameState = 3;
                 }
                 break;
@@ -634,7 +634,7 @@ void MuscleTraining_Run(void) {
                     gMiniGame.unkE = 8;
                 } else if (gPadPressed & 0x40) {
                     Snd_PlaySe(1);
-                    func_800BF980();
+                    Dlg_ResetText();
                     gMuscleGameState = 3;
                 }
                 break;
@@ -643,51 +643,51 @@ void MuscleTraining_Run(void) {
                 for (i = 0; i < 2; i++) {
                     D_8010DB20.unkF = -0x70 + i * 8;
                     D_8010DB20.unk6 = -0x26 + i * 0x30;
-                    func_80035610(&D_8010DB20, D_8008A7D8[D_800972FC], 1);
+                    func_80035610(&D_8010DB20, gOt3[D_800972FC], 1);
                 }
             }
         }
-        if (gDlgTextDone != 0 || D_8010D144 != 0) {
-            func_800193DC(gMiniGame.unk16, -0x68,
+        if (gDlgTextDone != 0 || gDlgTextHasMore != 0) {
+            Portrait_Draw(gMiniGame.unk16, -0x68,
                           D_8010CFD0[gMiniGame.unk8 % 30], 0x38);
         } else {
-            func_800193DC(gMiniGame.unk16, -0x68,
+            Portrait_Draw(gMiniGame.unk16, -0x68,
                           D_8010CF58[gMiniGame.unk8 % 60], 0x38);
         }
         if (D_8010DB70 == 2 && (gMiniGame.unk18 >= 0x10 || gDlgTextDone != 0)) {
-            func_800D90E4();
+            MuscleGame_DrawConfirmIcon();
         }
-        if ((gPadPressed & 0x80) && D_8010D144 != 0) {
+        if ((gPadPressed & 0x80) && gDlgTextHasMore != 0) {
             gMiniGame.unk18 = 0;
             D_8010DB70++;
         }
-        func_800D8FC0();
-        func_800DA930();
-        func_800D8C38();
-        func_800D87D0();
-        func_800D8F40();
+        MuscleGame_DrawTarget();
+        MuscleGame_SetDigits();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawCandles();
+        MuscleGame_DrawBackground();
         break;
     case 3:
         D_8010DB70 = 0;
         gMiniGame.unk18 = 0;
         Dlg_DrawText(D_8010AFE4, 8, 0xAC, -1, -1);
         if (gDlgTextState[6] != 0 || gDlgTextState[7] != 0) {
-            func_800BFB7C(4);
+            Dlg_DrawPageIcon(4);
         }
         if ((gPadPressed & 0x10) && gDlgTextDone != 0) {
             Snd_PlaySe(4);
-            func_800BF980();
+            Dlg_ResetText();
             gMuscleGameState = 0;
             gMiniGame.unk18 = 0;
         } else if ((gPadPressed & 0x80) && gDlgTextDone != 0) {
             Snd_PlaySe(0xD);
-            func_800BF980();
+            Dlg_ResetText();
             gMuscleGameState = 4;
         }
-        func_800D8FC0();
-        func_800D8C38();
-        func_800D87D0();
-        func_800D8F40();
+        MuscleGame_DrawTarget();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawCandles();
+        MuscleGame_DrawBackground();
         break;
     case 4:
         if (gPadPaused == 0) {
@@ -695,7 +695,7 @@ void MuscleTraining_Run(void) {
         }
         Dlg_DrawText(D_8010C0C8, 8, 0xAC, -1, -1);
         if (gDlgTextState[7] != 0) {
-            func_800BFB7C(4);
+            Dlg_DrawPageIcon(4);
         }
         if (D_8010DB78[0].unk6 >= -0x5E) {
             if (gPadPaused == 0) {
@@ -705,46 +705,46 @@ void MuscleTraining_Run(void) {
         } else if (gDlgTextState[6] != 0) {
             if (gPadPressed & 0x20) {
                 Snd_PlaySe(0xE);
-                func_800BF980();
+                Dlg_ResetText();
                 gMuscleGameState = 1;
             }
         }
         if (D_8010DB70 == 0) {
-            if (gMiniGame.unk20 >= 0x16 || D_8010D144 != 0) {
+            if (gMiniGame.unk20 >= 0x16 || gDlgTextHasMore != 0) {
                 D_8010DE18[0].unk4 = -0x48;
                 D_8010DE18[0].unk6 = 0x36;
-                func_800D9168();
+                MuscleGame_DrawSlashIcon();
             }
         } else {
             if (gMiniGame.unk20 >= 0x38 || gDlgTextDone != 0) {
                 D_8010DE18[0].unk4 = -0x78;
                 D_8010DE18[0].unk6 = 0x56;
-                func_800D9168();
+                MuscleGame_DrawSlashIcon();
             }
         }
-        if (D_8010D144 != 0 && (gPadPressed & 0x80)) {
+        if (gDlgTextHasMore != 0 && (gPadPressed & 0x80)) {
             gMiniGame.unk20 = 0;
             D_8010DB70++;
         }
-        func_800D8C38();
-        func_800D87D0();
-        func_800D9064();
-        func_800D8FC0();
-        func_800D8F40();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawCandles();
+        MuscleGame_DrawCover();
+        MuscleGame_DrawTarget();
+        MuscleGame_DrawBackground();
         break;
     case 1:
         D_8010DB70 = 0;
-        func_800D9064();
-        func_800D8FC0();
-        func_800D8F40();
+        MuscleGame_DrawCover();
+        MuscleGame_DrawTarget();
+        MuscleGame_DrawBackground();
         gMiniGame.unk10++;
         if (gMiniGame.unk10 >= 0x129) {
-            func_800D9EA4();
-            func_8001A760(0xE);
+            MuscleGame_InitResult();
+            Snd_StopSe(0xE);
             gMuscleGameState = 2;
         } else if (gPadPressed & 0x20) {
-            func_800D9EA4();
-            func_8001A760(0xE);
+            MuscleGame_InitResult();
+            Snd_StopSe(0xE);
             Snd_PlaySe(0x11);
             gMuscleGameState = 2;
             gMiniGame.unk12 = gMiniGame.unk10;
@@ -814,19 +814,19 @@ void MuscleTraining_Run(void) {
                 gMiniGame.unk14 += gMiniGame.unk4;
                 MuscleGame_ResetRound();
             } else if (gMiniGame.unk0 == 2) {
-                func_800BF980();
+                Dlg_ResetText();
                 gMuscleGameState = 9;
                 MuscleGame_ResetRound();
             }
         }
         gMiniGame.unk4 = 0;
-        func_800DA930();
-        func_800D8C38();
-        func_800D8FC0();
-        func_800D8924();
+        MuscleGame_SetDigits();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawTarget();
+        MuscleGame_DrawResult();
         break;
     case 6:
-        func_800DD8E4();
+        MuscleGame_CutOneCandle();
         if (D_8010DD1C == 0x20) {
             Snd_PlaySe(0xF);
         }
@@ -838,20 +838,20 @@ void MuscleTraining_Run(void) {
                 gMiniGame.unk14 += gMiniGame.unk4;
                 MuscleGame_ResetRound();
             } else if (gMiniGame.unk0 == 2) {
-                func_800BF980();
+                Dlg_ResetText();
                 gMuscleGameState = 9;
                 gMiniGame.unk14 += gMiniGame.unk4;
                 MuscleGame_ResetRound();
             }
         }
         gMiniGame.unk4 = 3;
-        func_800DA930();
-        func_800D8C38();
-        func_800D8FC0();
-        func_800D8924();
+        MuscleGame_SetDigits();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawTarget();
+        MuscleGame_DrawResult();
         break;
     case 7:
-        func_800DD6A4();
+        MuscleGame_CutTwoCandles();
         if (D_8010DD1C == 0x20) {
             Snd_PlaySe(0xF);
         }
@@ -863,20 +863,20 @@ void MuscleTraining_Run(void) {
                 gMiniGame.unk14 += gMiniGame.unk4;
                 MuscleGame_ResetRound();
             } else if (gMiniGame.unk0 == 2) {
-                func_800BF980();
+                Dlg_ResetText();
                 gMuscleGameState = 9;
                 gMiniGame.unk14 += gMiniGame.unk4;
                 MuscleGame_ResetRound();
             }
         }
         gMiniGame.unk4 = 5;
-        func_800DA930();
-        func_800D8C38();
-        func_800D8FC0();
-        func_800D8924();
+        MuscleGame_SetDigits();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawTarget();
+        MuscleGame_DrawResult();
         break;
     case 8:
-        func_800DD790();
+        MuscleGame_CutThreeCandles();
         if (D_8010DD1C == 0x20) {
             Snd_PlaySe(0xF);
         }
@@ -888,23 +888,23 @@ void MuscleTraining_Run(void) {
                 gMiniGame.unk14 += gMiniGame.unk4;
                 MuscleGame_ResetRound();
             } else if (gMiniGame.unk0 == 2) {
-                func_800BF980();
+                Dlg_ResetText();
                 gMuscleGameState = 9;
                 gMiniGame.unk14 += gMiniGame.unk4;
                 MuscleGame_ResetRound();
             }
         }
         gMiniGame.unk4 = 10;
-        func_800DAC10();
-        func_800D8C38();
-        func_800D8FC0();
-        func_800D8924();
+        MuscleGame_SetTimeDigits();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawTarget();
+        MuscleGame_DrawResult();
         break;
     case 9:
         if (gMiniGame.unk16 >= -7 && gPadPaused == 0) {
             gMiniGame.unk16 -= 10;
         }
-        if (D_8010D098[gSave.unk349 % 3][gSave.unk348] == 6 ||
+        if (gTrainingClassTable[gSave.unk349 % 3][gSave.unk348] == 6 ||
             gSave.unk320 == 2 || gSave.unk362 == 0x3E7) {
             Dlg_DrawText(D_8010CB0C, 8, 0xAC, -1, -1);
         } else if (gMiniGame.unk16 == -8) {
@@ -960,27 +960,27 @@ void MuscleTraining_Run(void) {
             }
         }
         if (gDlgTextState[7] != 0) {
-            func_800BFB7C(4);
+            Dlg_DrawPageIcon(4);
         }
         if (gDlgTextState[6] != 0 || gDlgTextState[7] != 0) {
-            func_800193DC(gMiniGame.unk16, -0x68,
+            Portrait_Draw(gMiniGame.unk16, -0x68,
                           D_8010CFD0[gMiniGame.unk8 % 30], 0x38);
         } else {
-            func_800193DC(gMiniGame.unk16, -0x68,
+            Portrait_Draw(gMiniGame.unk16, -0x68,
                           D_8010CF58[gMiniGame.unk8 % 30], 0x38);
         }
         if (gDlgTextDone != 0 && (gPadPressed & 0x80)) {
             Fade_Start(0x10001, 0x20, 0x50000000, 0);
-            func_8001A840(1, 0, 0x10E, 0x1E);
+            Snd_FadeBgm(1, 0, 0x10E, 0x1E);
             gMuscleGameState = 10;
         }
-        func_800D8C38();
-        func_800D87D0();
-        func_800D8F40();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawCandles();
+        MuscleGame_DrawBackground();
         break;
     case 10:
         if (D_8008A756 == 0) {
-            if (D_8010D098[gSave.unk349 % 3][gSave.unk348] != 6 &&
+            if (gTrainingClassTable[gSave.unk349 % 3][gSave.unk348] != 6 &&
                 gSave.unk320 != 2) {
                 gSave.unk362 += gMiniGame.unk14;
                 if (gSave.unk362 >= 0x3E8) {
@@ -990,11 +990,11 @@ void MuscleTraining_Run(void) {
             Dragon_ApplyGrowth(1, 0, 0, 1, 0, 0, 0);
             *(s32 *)D_8008A778 = 0x10001;
         }
-        func_800193DC(gMiniGame.unk16, -0x68, D_8010CFD0[gMiniGame.unk8 % 30],
+        Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[gMiniGame.unk8 % 30],
                       0x38);
-        func_800D8C38();
-        func_800D87D0();
-        func_800D8F40();
+        MuscleGame_StepFlames();
+        MuscleGame_DrawCandles();
+        MuscleGame_DrawBackground();
         break;
     }
 done:

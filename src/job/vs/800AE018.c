@@ -18,9 +18,9 @@ typedef struct {
     s16 unk[10];
 } Struct_800EBEB0;
 
-void func_800ABF98(s16 arg0);
+void Fx_ReadUv(s16 arg0);
 
-extern u16 *D_800EB8F4;
+extern u16 *gFxReadPtr;
 extern s16 D_800ECBD4;
 extern PrimFT4 *D_800EC808[][8];
 extern PrimFT4 *D_800EC6F0;
@@ -29,18 +29,18 @@ extern s16 D_800EBCE0[][10];
 extern s16 D_800EC328[][20];
 
 /* US 0x800AE018 */
-void func_800AE018(s32 arg0, u8 *arg1) {
+void Fx_InitHitBurst(s32 arg0, u8 *arg1) {
     s16 i;
     s16 j;
     s16 k;
     u32 c;
     PrimFT4 *p;
 
-    D_800EB8F4 = (u16 *)(arg1 + 0xA);
-    D_800ECBD4 = *D_800EB8F4++;
-    D_800EB8F4++;
+    gFxReadPtr = (u16 *)(arg1 + 0xA);
+    D_800ECBD4 = *gFxReadPtr++;
+    gFxReadPtr++;
     for (j = 0; j < D_800ECBD4; j++) {
-        func_800ABF98(j);
+        Fx_ReadUv(j);
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 8; j++) {

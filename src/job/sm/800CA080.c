@@ -50,10 +50,10 @@ void func_80035360(void *arg0, void *arg1, s32 arg2);
 void func_80035E30(void *arg0, void *arg1, s32 arg2);
 
 void Dlg_DrawNextIcon(void);
-s16 func_800D7080(s32 arg0, s32 arg1);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 extern s32 gJunkShopStep;
-extern u8 D_800F874D;
+extern u8 gShopGearKind;
 extern u8 gDlgLineDone;
 extern u8 D_8010D323;
 extern u8 D_8010D322;
@@ -62,18 +62,18 @@ extern s16 D_8010D32C;
 extern u8 D_8010D328[];
 extern u8 D_80084698;
 extern Unk84350 gSave;
-extern Unk12 D_800FC634[];
-extern Unk12 D_800FCAF0[];
+extern Unk12 gJunkWeaponStats[];
+extern Unk12 gJunkReflectorStats[];
 extern void *gDlgText;
 extern u8 D_800FF60C[];
 extern u8 D_800FFC5C[];
 extern u8 D_800FCEA4;
 extern UnkDAE0 D_8010DAE0;
 extern s16 D_800972FC;
-extern u8 D_8008A7B0[][20];
-extern Unk24 D_80092170[];
+extern u8 gOt2[][20];
+extern Unk24 gSprites[];
 extern s16 D_80092270;
-extern u8 D_80100BD0;
+extern u8 gShopSlideStep;
 extern s32 gDlgTextState[];
 extern s32 gDlgTextDone;
 extern s32 gPadPressed;
@@ -82,13 +82,13 @@ extern s32 gPadPressed;
 void JunkShop_SendHome(void) {
     if (gJunkShopStep < 0) {
         gJunkShopStep &= 0x7FFFFFFF;
-        switch ((D_800F874D >> 1) & 1) {
+        switch ((gShopGearKind >> 1) & 1) {
         case 0:
-            switch (D_800F874D & 1) {
+            switch (gShopGearKind & 1) {
             case 0:
                 if (gSave.unk239[D_8010D323] >= 200) {
                     gDlgText = D_800FF60C;
-                    gSave.unk224 += D_800FC634[D_8010D323].unk0;
+                    gSave.unk224 += gJunkWeaponStats[D_8010D323].unk0;
                     if (gSave.unk224 > 99999999) {
                         gSave.unk224 = 99999999;
                     }
@@ -101,7 +101,7 @@ void JunkShop_SendHome(void) {
             case 1:
                 if (gSave.unk29D[D_8010D323] >= 200) {
                     gDlgText = D_800FF60C;
-                    gSave.unk224 += D_800FCAF0[D_8010D323].unk0;
+                    gSave.unk224 += gJunkReflectorStats[D_8010D323].unk0;
                     if (gSave.unk224 > 99999999) {
                         gSave.unk224 = 99999999;
                     }
@@ -114,7 +114,7 @@ void JunkShop_SendHome(void) {
             }
             break;
         case 1:
-            switch (D_800F874D & 1) {
+            switch (gShopGearKind & 1) {
             case 0:
                 if (gSave.unk239[gSave.unk38F] < 200) {
                     gSave.unk239[gSave.unk38F]++;
@@ -156,14 +156,14 @@ void JunkShop_SendHome(void) {
         }
         D_8010DAE0.unk6 = -0x48;
         D_8010DAE0.unk8 = D_8010DAE0.unkA = 0x68;
-        func_80035E30(D_8010D328, D_8008A7B0[D_800972FC], 1);
-        func_80035360(&D_8010DAE0, D_8008A7B0[D_800972FC], 1);
-    } else if (D_80092170[7].unk4 > 0) {
-        if (D_80100BD0 < 16) {
-            D_80100BD0++;
+        func_80035E30(D_8010D328, gOt2[D_800972FC], 1);
+        func_80035360(&D_8010DAE0, gOt2[D_800972FC], 1);
+    } else if (gSprites[7].unk4 > 0) {
+        if (gShopSlideStep < 16) {
+            gShopSlideStep++;
         }
-        D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-            func_800D7080(0, D_80100BD0);
+        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+            Shop_SlideDistance(0, gShopSlideStep);
     }
 #ifdef VERSION_JP
     if (gDlgLineDone != 0 && D_80092270 == 0 && gDlgTextDone != 0) {

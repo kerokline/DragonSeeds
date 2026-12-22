@@ -3,12 +3,12 @@
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
 void Snd_PlaySe(s32 arg0);
-void func_8001AD7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
-s16 func_800D7080(s32 arg0, s32 arg1);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 typedef struct {
 /* VERSION_JP: the fields from unk224 on are at 0x10 less, and from
@@ -49,10 +49,10 @@ typedef struct {
 
 extern Unk84350 gSave;
 extern u8 D_80084588;
-extern s16 D_8008A750[];
-extern u8 D_8008A7D8[][20];
+extern s16 gFade[];
+extern u8 gOt3[][20];
 extern s32 gPadPressed;
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern s16 D_80092270;
 extern s16 D_800972FC;
 extern u8 D_800FCFC4[];
@@ -62,13 +62,13 @@ extern void *D_800FDE38[];
 extern u8 D_800FDE48[];
 extern u8 D_800FDEE0[];
 extern void *D_800FE18C[];
-extern u8 D_80100BD0;
+extern u8 gShopSlideStep;
 extern u8 gDlgLineDone;
 #ifdef VERSION_JP
 extern s32 gDlgTextState[];
 #endif
 extern s32 gDlgTextDone;
-extern s32 D_8010D144;
+extern s32 gDlgTextHasMore;
 extern u8 D_8010D352;
 extern u8 D_8010D353;
 extern u8 D_8010D354;
@@ -84,7 +84,7 @@ void JunkShop_Greet(void) {
     s32 n;
     void *p;
 
-    if (gJunkShopStep < 0 && D_8008A750[3] == 0) {
+    if (gJunkShopStep < 0 && gFade[3] == 0) {
         gJunkShopStep &= 0x7FFFFFFF;
         D_8010D352 = Rng_Range(2);
         D_8010D353 = 0;
@@ -126,7 +126,7 @@ void JunkShop_Greet(void) {
                        (gSave.unk37E & 0x40)) {
                 if (gSave.unk34A == 2) {
                     D_8010D355 = 1;
-                    func_8001AD7C(5, 0x2C0, 0, 0x2C0, 0x1F8);
+                    Tim_LoadEntryAt(5, 0x2C0, 0, 0x2C0, 0x1F8);
                 }
                 gSave.unk37E &= 0xBF;
                 gDlgText = D_800FE18C[gSave.unk34A - 1];
@@ -156,31 +156,31 @@ void JunkShop_Greet(void) {
         }
         gDlgLineDone = 0;
     }
-    if (D_80092170[7].unk4 > 0) {
-        if (D_8008A750[3] == 0 && D_8008A750[0] == 0) {
-            if (D_80100BD0 < 16) {
-                D_80100BD0++;
+    if (gSprites[7].unk4 > 0) {
+        if (gFade[3] == 0 && gFade[0] == 0) {
+            if (gShopSlideStep < 16) {
+                gShopSlideStep++;
             }
-            v = func_800D7080(0, D_80100BD0);
-            D_80092170[9].unk4 = v;
-            D_80092170[8].unk4 = v;
-            D_80092170[7].unk4 = v;
+            v = Shop_SlideDistance(0, gShopSlideStep);
+            gSprites[9].unk4 = v;
+            gSprites[8].unk4 = v;
+            gSprites[7].unk4 = v;
         }
         if (D_80092270 == 0) {
             D_8010D354 = 1;
         }
     } else if (gDlgLineDone != 0 && D_8010D354 != 0) {
         if (D_8010D355 != 0) {
-            func_800D6FCC(&D_80092170[6], 0x01000000, 11, 0, 0, 0x2C0, 0x1F8);
-            D_80092170[6].unkA = 0x90;
-            D_80092170[6].unk8 = 0x90;
-            D_80092170[6].unk4 = -0x90;
-            D_80092170[6].unk6 = -0x68;
-            func_80035E30(&D_80092170[6], D_8008A7D8[D_800972FC], 1);
+            func_800D6FCC(&gSprites[6], 0x01000000, 11, 0, 0, 0x2C0, 0x1F8);
+            gSprites[6].unkA = 0x90;
+            gSprites[6].unk8 = 0x90;
+            gSprites[6].unk4 = -0x90;
+            gSprites[6].unk6 = -0x68;
+            func_80035E30(&gSprites[6], gOt3[D_800972FC], 1);
         }
 #ifdef VERSION_JP
         /* JP has no test of unk323 and unk344 here. It reads gDlgTextDone and
-         * D_8010D144 as gDlgTextState[6] and [7], and unk238 as D_80084588. */
+         * gDlgTextHasMore as gDlgTextState[6] and [7], and unk238 as D_80084588. */
         if ((gDlgTextState[6] != 0 &&
              (D_8010D353 != 0 || D_8010D352 != 0 || D_80084588 != 0 ||
               D_8010D356 != 0)) ||
@@ -190,7 +190,7 @@ void JunkShop_Greet(void) {
              !(gSave.unk323 == 0 && gSave.unk344 != 0) &&
              (D_8010D353 != 0 || D_8010D352 != 0 || gSave.unk238 != 0 ||
               D_8010D356 != 0)) ||
-            D_8010D144 != 0) {
+            gDlgTextHasMore != 0) {
 #endif
             Dlg_DrawNextIcon();
         }

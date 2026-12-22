@@ -7,10 +7,10 @@ extern s32 gMuscleGameState;
 extern Unk24 D_8010DE18[];
 extern Unk24 D_8010DE3C;
 extern s16 D_800972FC;
-extern u8 D_8008A7B0[][20];
+extern u8 gOt2[][20];
 
 /* US 0x800D90E4 */
-void func_800D90E4(void) {
+void MuscleGame_DrawConfirmIcon(void) {
     if (gMuscleGameState == 0) {
 #ifdef VERSION_JP
         D_8010DE18[1].unk4 = -0x50;
@@ -23,5 +23,5 @@ void func_800D90E4(void) {
         D_8010DE18[1].unk4 = -0x98;
         D_8010DE18[1].unk6 = 0x34;
     }
-    func_80035E30(&D_8010DE3C, D_8008A7B0[D_800972FC], 1);
+    func_80035E30(&D_8010DE3C, gOt2[D_800972FC], 1);
 }

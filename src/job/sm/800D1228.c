@@ -1,15 +1,15 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_800139F8(void);
+void Gfx_InitView(void);
 s32 Rng_Range(s32 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
-void func_8001B034(void);
-void func_8001B06C(s32 arg0, s32 arg1, s32 arg2);
+void Model_LoadGearFiles(void);
+void Model_LoadDragon(s32 arg0, s32 arg1, s32 arg2);
 
 void Dlg_DrawNextIcon(void);
-s16 func_800D7080(s32 arg0, s32 arg1);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 /* The field names are the US offsets. The JP offsets are lower: the record
  * at 0x320 (US) is 0x10 shorter on JP, and the fields before it are 0x10
@@ -45,7 +45,7 @@ typedef struct {
 } Unk84350;
 
 extern s32 gNurseryStep;
-extern s16 D_8008A750[];
+extern s16 gFade[];
 extern Unk84350 gSave;
 extern s16 D_8010D3DC;
 extern void *gDlgText;
@@ -59,9 +59,9 @@ extern u8 D_80108244[];
 extern u8 D_80108054[];
 extern u8 D_80100C2C[][6];
 extern u8 gDlgLineDone;
-extern u8 D_80100BD0;
+extern u8 gShopSlideStep;
 extern s16 D_80100BDC;
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern s32 gDlgTextState[];
 extern s32 gPadPressed;
 extern s32 gDlgTextDone;
@@ -69,11 +69,11 @@ extern s32 gDlgTextDone;
 /* US 0x800D1228 */
 void Nursery_Greet(void) {
     if (gNurseryStep < 0) {
-        if (D_8008A750[3] != 0) {
+        if (gFade[3] != 0) {
             return;
         }
         gNurseryStep &= 0x7FFFFFFF;
-        if (D_8008A750[0] != 0) {
+        if (gFade[0] != 0) {
             Fade_Start(0x10000, 0x30, 0x60000000, 0);
         }
         D_8010D3DC = 0;
@@ -97,10 +97,10 @@ void Nursery_Greet(void) {
                     gDlgText = D_80109658;
                     D_8010D3DC = 1;
                 }
-                func_800139F8();
-                func_8001B06C(0, gSave.unkBC3,
+                Gfx_InitView();
+                Model_LoadDragon(0, gSave.unkBC3,
                               D_80100C2C[gSave.unkBEB][gSave.unkBEA]);
-                func_8001B034();
+                Model_LoadGearFiles();
             }
         } else {
             if (gSave.unkBC2 == 0) {
@@ -112,21 +112,21 @@ void Nursery_Greet(void) {
             }
         }
         gDlgLineDone = 0;
-        D_80100BD0 = 0;
+        gShopSlideStep = 0;
     }
-    if (D_8008A750[3] != 0 || D_8008A750[0] != 0) {
+    if (gFade[3] != 0 || gFade[0] != 0) {
         return;
     }
-    if (D_80100BD0 < 16) {
-        D_80100BD0++;
+    if (gShopSlideStep < 16) {
+        gShopSlideStep++;
     }
-    if (D_80092170[7].unk4 > 0 && D_80092170[6].unk14 == 0x80 &&
+    if (gSprites[7].unk4 > 0 && gSprites[6].unk14 == 0x80 &&
         D_80100BDC == 0x240) {
-        D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-            func_800D7080(0, D_80100BD0);
+        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+            Shop_SlideDistance(0, gShopSlideStep);
     }
-    if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 &&
-        D_80092170[6].unk14 == 0x80) {
+    if (gDlgLineDone != 0 && gSprites[7].unk4 == 0 &&
+        gSprites[6].unk14 == 0x80) {
         if (gDlgTextState[6] != 0 || gDlgTextState[7] != 0) {
             Dlg_DrawNextIcon();
         }

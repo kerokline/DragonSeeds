@@ -2,25 +2,25 @@
 
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
-void func_80018CC4(s32 arg0);
-void func_80018E8C(void);
+void Snd_PlayXa(s32 arg0);
+void Snd_UpdateXa(void);
 void Snd_PlaySe(s32 arg0);
-void func_8001A938(void);
+void Snd_StopXa(void);
 
-void func_800D49EC(s32 arg0);
-s16 func_800D7080(s32 arg0, s32 arg1);
+void Breed_DrawTanks(s32 arg0);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 extern s32 gBreedStep;
-extern s16 D_8008A750[];
-extern u8 D_80100BD0;
+extern s16 gFade[];
+extern u8 gShopSlideStep;
 extern u8 D_80100BDA;
 extern u8 D_8010D38F;
 extern u16 D_8010D390;
 extern u16 gBreedPhrase;
 extern u8 D_8009225C;
-extern s32 D_800937C0;
+extern s32 gXaDone;
 extern s32 gPadPaused;
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 
 /* US steps the counters only when gPadPaused is 0. JP always steps them. */
 #ifdef VERSION_JP
@@ -34,11 +34,11 @@ void Breed_Combine(void) {
     u32 v;
     s16 t;
 
-    if (gBreedStep < 0 && D_8008A750[3] == 0) {
+    if (gBreedStep < 0 && gFade[3] == 0) {
         gBreedStep &= 0x7FFFFFFF;
-        D_80100BD0 = 0;
+        gShopSlideStep = 0;
         D_80100BDA = 0;
-        func_8001A938();
+        Snd_StopXa();
         D_8010D38F = 0;
         D_8010D390 = gBreedPhrase;
         v = (gBreedPhrase >> 4) & 0xF0;
@@ -53,55 +53,55 @@ void Breed_Combine(void) {
             }
         }
     }
-    func_80018E8C();
+    Snd_UpdateXa();
     if (D_8009225C == 0x10) {
         if (D_8010D38F <= 60) {
             if (D_8010D38F == 60) {
-                func_8001A938();
-                func_80018CC4(((D_8010D390 & 0xF00) << 8) | 2);
+                Snd_StopXa();
+                Snd_PlayXa(((D_8010D390 & 0xF00) << 8) | 2);
             }
             if (STEP_ON) {
                 D_8010D38F++;
             }
-        } else if (D_800937C0 == 1) {
+        } else if (gXaDone == 1) {
             if (D_8010D38F < 90) {
                 if (D_8010D38F == 61) {
-                    func_8001A938();
+                    Snd_StopXa();
                     Snd_PlaySe(((u8)D_8010D390 >> 4) + 20);
                 }
                 if (STEP_ON) {
                     D_8010D38F++;
                 }
             } else if (D_8010D38F == 90) {
-                func_8001A938();
-                func_80018CC4(((D_8010D390 & 0xF) << 16) | 3);
+                Snd_StopXa();
+                Snd_PlayXa(((D_8010D390 & 0xF) << 16) | 3);
                 if (STEP_ON) {
                     D_8010D38F++;
                 }
             } else if (D_8010D38F == 91) {
-                func_8001A938();
+                Snd_StopXa();
                 if (STEP_ON) {
                     D_8010D38F++;
                 }
             }
         }
     }
-    if (D_8008A750[3] == 0 && D_8008A750[0] == 0) {
-        if (D_80092170[6].unk14 == 0x10) {
-            func_800D49EC(1);
+    if (gFade[3] == 0 && gFade[0] == 0) {
+        if (gSprites[6].unk14 == 0x10) {
+            Breed_DrawTanks(1);
         }
-        if (D_80100BD0 < 16) {
-            D_80100BD0++;
+        if (gShopSlideStep < 16) {
+            gShopSlideStep++;
         }
-        if (D_80092170[7].unk4 < 0x100) {
-            D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-                func_800D7080(1, D_80100BD0);
-        } else if (D_80092170[7].unk4 == 0x100 && D_80092170[6].unk14 > 0x10) {
+        if (gSprites[7].unk4 < 0x100) {
+            gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+                Shop_SlideDistance(1, gShopSlideStep);
+        } else if (gSprites[7].unk4 == 0x100 && gSprites[6].unk14 > 0x10) {
             if (STEP_ON) {
-                D_80092170[6].unk14 -= 8;
+                gSprites[6].unk14 -= 8;
             }
-            D_80092170[6].unk15 = D_80092170[6].unk16 = D_80092170[6].unk14;
-            if (D_80092170[6].unk14 == 0x10) {
+            gSprites[6].unk15 = gSprites[6].unk16 = gSprites[6].unk14;
+            if (gSprites[6].unk14 == 0x10) {
                 Snd_PlaySe(5);
                 Snd_PlaySe(6);
             }

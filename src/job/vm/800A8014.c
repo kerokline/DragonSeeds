@@ -21,8 +21,8 @@ typedef struct {
 } D_80084350_t;
 
 extern D_80084350_t gSave[];
-extern s16 D_800AA054[][8];
-extern s16 D_800A86FC[][2];
+extern s16 gSpeciesNames[][8];
+extern s16 gTypeNames[][2];
 #else
 typedef struct {
     u8 unk0;
@@ -46,8 +46,8 @@ typedef struct {
 
 extern D_80084350_t gSave[];
 extern D_800AA6AC_t D_800AA6AC[];
-extern s16 D_800AA054[][12];
-extern s16 D_800A86FC[][7];
+extern s16 gSpeciesNames[][12];
+extern s16 gTypeNames[][7];
 #endif
 
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
@@ -55,7 +55,7 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
 #ifdef VERSION_JP
 /* US 0x800A8014 (JOB/VM.X) */
-void func_800A8014(s32 arg0, s32 arg1) {
+void Dragon_DrawName(s32 arg0, s32 arg1) {
     s32 i;
     s32 n;
 
@@ -69,16 +69,16 @@ void func_800A8014(s32 arg0, s32 arg1) {
     }
     n *= 3;
     for (i = 0; i < 5; i++) {
-        Text_DrawGlyph(D_800AA054[n][i], 0x10 + i * 16 + arg0 * 160, 0x70, 3);
+        Text_DrawGlyph(gSpeciesNames[n][i], 0x10 + i * 16 + arg0 * 160, 0x70, 3);
     }
     Text_DrawGlyph(0x5A7, arg0 * 160 + 0x60, 0x70, 3);
     n = gSave[arg0].unk310[arg1].unk2;
-    Text_DrawGlyph(D_800A86FC[n][0], arg0 * 160 + 0x70, 0x70, 3);
+    Text_DrawGlyph(gTypeNames[n][0], arg0 * 160 + 0x70, 0x70, 3);
     Text_DrawGlyph(0x4AB, arg0 * 160 + 0x80, 0x70, 3);
 }
 #else
 /* US 0x800A8014 (JOB/VM.X) */
-void func_800A8014(s32 arg0, s32 arg1) {
+void Dragon_DrawName(s32 arg0, s32 arg1) {
     s32 i;
     s32 n;
     s32 v;
@@ -93,12 +93,12 @@ void func_800A8014(s32 arg0, s32 arg1) {
     }
     n *= 3;
     for (i = 0; i < D_800AA6AC[n].unk2; i++) {
-        Text_DrawGlyph(D_800AA054[n][i], D_800AA6AC[n].unk0 + 0x10 + i * 8 + arg0 * 160, 0x70, 3);
+        Text_DrawGlyph(gSpeciesNames[n][i], D_800AA6AC[n].unk0 + 0x10 + i * 8 + arg0 * 160, 0x70, 3);
     }
     Text_DrawGlyph(0x5A7, D_800AA6AC[n].unk0 + (s16)(D_800AA6AC[n].unk2 * 8 + 0x10) + arg0 * 160, 0x70, 3);
     v = gSave[arg0].unk320[arg1].unk2;
     for (i = 0; i < 4; i++) {
-        Text_DrawGlyph(D_800A86FC[v][i], D_800AA6AC[n].unk0 + (s16)(D_800AA6AC[n].unk2 * 8 + 0x10) + (s16)(i * 8 + 8) + arg0 * 160, 0x70, 3);
+        Text_DrawGlyph(gTypeNames[v][i], D_800AA6AC[n].unk0 + (s16)(D_800AA6AC[n].unk2 * 8 + 0x10) + (s16)(i * 8 + 8) + arg0 * 160, 0x70, 3);
     }
 }
 #endif

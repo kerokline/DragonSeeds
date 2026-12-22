@@ -15,7 +15,7 @@ extern Unk24 D_8010DE60[];
 extern Unk24 D_8010DEA8[];
 extern Unk24 D_8010DF18[];
 extern UnkAE40 gMiniGame;
-extern Unk8 D_8010CD90[];
+extern Unk8 gCandleRects[];
 
 /* US 0x800D9344 */
 void MuscleGame_ResetRound(void) {
@@ -44,10 +44,10 @@ void MuscleGame_ResetRound(void) {
     D_8010DDF0[0].unk1C = 0x1000;
     D_8010DDF0[0].unk0 |= 0x40;
     D_8010DDF0[0].unk0 |= 0x8000000;
-    D_8010DDF0[0].unkE = D_8010CD90[11].unk0;
-    D_8010DDF0[0].unkF = D_8010CD90[11].unk2 + 0xA0;
-    D_8010DDF0[0].unk8 = D_8010CD90[11].unk4;
-    D_8010DDF0[0].unkA = D_8010CD90[11].unk6;
+    D_8010DDF0[0].unkE = gCandleRects[11].unk0;
+    D_8010DDF0[0].unkF = gCandleRects[11].unk2 + 0xA0;
+    D_8010DDF0[0].unk8 = gCandleRects[11].unk4;
+    D_8010DDF0[0].unkA = gCandleRects[11].unk6;
     D_8010DDF0[0].unk20 = 0;
     D_8010DEA8[0].unkC = 0xA;
     D_8010DEA8[0].unk4 = -0x20;
@@ -64,16 +64,16 @@ void MuscleGame_ResetRound(void) {
     D_8010DE60[0].unk12 = 0x1E7;
     D_8010DEA8[0].unk0 |= 0x40;
     D_8010DEA8[0].unk0 |= 0x8000000;
-    D_8010DEA8[0].unkE = D_8010CD90[8].unk0;
-    D_8010DEA8[0].unkF = D_8010CD90[8].unk2 + 0xA0;
-    D_8010DEA8[0].unk8 = D_8010CD90[8].unk4;
-    D_8010DEA8[0].unkA = D_8010CD90[8].unk6;
+    D_8010DEA8[0].unkE = gCandleRects[8].unk0;
+    D_8010DEA8[0].unkF = gCandleRects[8].unk2 + 0xA0;
+    D_8010DEA8[0].unk8 = gCandleRects[8].unk4;
+    D_8010DEA8[0].unkA = gCandleRects[8].unk6;
     D_8010DE60[0].unk0 |= 0x40;
     D_8010DE60[0].unk0 |= 0x8000000;
-    D_8010DE60[0].unkE = D_8010CD90[9].unk0;
-    D_8010DE60[0].unkF = D_8010CD90[9].unk2 + 0xA0;
-    D_8010DE60[0].unk8 = D_8010CD90[9].unk4;
-    D_8010DE60[0].unkA = D_8010CD90[9].unk6;
+    D_8010DE60[0].unkE = gCandleRects[9].unk0;
+    D_8010DE60[0].unkF = gCandleRects[9].unk2 + 0xA0;
+    D_8010DE60[0].unk8 = gCandleRects[9].unk4;
+    D_8010DE60[0].unkA = gCandleRects[9].unk6;
     D_8010DE60[0].unk1E = 0x1000;
     D_8010DE60[0].unk1C = 0x1000;
     D_8010DE60[0].unk20 = 0;
@@ -100,9 +100,9 @@ void MuscleGame_ResetRound(void) {
     D_8010DC50[0].unk4 = -0x28;
     D_8010DF18[0].unk0 |= 0x40;
     D_8010DF18[0].unk0 |= 0x8000000;
-    D_8010DF18[0].unkE = D_8010CD90[10].unk0;
-    D_8010DF18[0].unkF = D_8010CD90[10].unk2 + 0xA0;
-    D_8010DF18[0].unk8 = D_8010CD90[10].unk4;
-    D_8010DF18[0].unkA = D_8010CD90[10].unk6;
+    D_8010DF18[0].unkE = gCandleRects[10].unk0;
+    D_8010DF18[0].unkF = gCandleRects[10].unk2 + 0xA0;
+    D_8010DF18[0].unk8 = gCandleRects[10].unk4;
+    D_8010DF18[0].unkA = gCandleRects[10].unk6;
     D_8010DC50[0].unk6 = -0x48;
 }

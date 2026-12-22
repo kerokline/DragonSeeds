@@ -15,12 +15,12 @@ typedef struct {
     Pair e[1];
 } PairTable;
 
-extern Slot D_80093238[];
+extern Slot gModelAnims[];
 extern PairTable *D_80051EEC[];
 
 /* US 0x8001AFEC */
-void func_8001AFEC(s32 i, s32 j) {
-    D_80093238[i].unk0 = j;
-    D_80093238[i].unk4 = 0;
-    D_80093238[i].unk8 = D_80051EEC[i]->e[j].unk4;
+void Model_SetAnim(s32 i, s32 j) {
+    gModelAnims[i].unk0 = j;
+    gModelAnims[i].unk4 = 0;
+    gModelAnims[i].unk8 = D_80051EEC[i]->e[j].unk4;
 }

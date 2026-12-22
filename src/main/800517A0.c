@@ -18,7 +18,7 @@ extern GsDOBJ2 D_8009D6E0[];
 extern u8 D_8009D680[];
 
 /* US 0x800517A0 */
-void func_800517A0(u32 *data) {
+void Shot_LinkModel(u32 *data) {
     s32 i;
     GsDOBJ2 *obj;
 

@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 func_80015BD8(u8 *name, u8 *dst);
+s32 Cd_StartReadFile(u8 *name, u8 *dst);
 s32 func_8004B5B0(u8 *name, s32 mode);
 s32 func_8004B5D0(s32 fd, u8 *buf, s32 n);
 void func_80049C20(u8 *src, u8 *dst, s32 n);
@@ -77,7 +77,7 @@ static inline s32 readfile(u8 *name, u8 *dst) {
 /* US 0x80015DB8: load a file to dst, from the CD (0x80015BD8) or through
  * the file functions (the body of 0x800166D0, inlined). Both copies of
  * find() and the read loop are the inlined sibling functions. */
-s32 func_80015DB8(u8 *name, u8 *dst) {
+s32 File_StartLoad(u8 *name, u8 *dst) {
     u8 path[128];
     s32 cd;
 
@@ -92,7 +92,7 @@ s32 func_80015DB8(u8 *name, u8 *dst) {
         memcpy(path, D_80010130, 7);
         func_80049DB0(path, name + find(name, D_80010124));
         func_80049DB0(path, D_8001012C);
-        return func_80015BD8(path, dst);
+        return Cd_StartReadFile(path, dst);
     }
     memcpy(path, D_80010138, 5);
     func_80049DB0(path, name + find(name, D_80010124));

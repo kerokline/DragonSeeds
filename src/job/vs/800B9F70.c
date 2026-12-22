@@ -45,30 +45,30 @@ typedef struct {
 } Struct_8005AC58;
 
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001E1E8(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
+void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
 void func_80035E30(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
 
-extern s32 D_800F0518;
-extern s32 D_800EDC00;
+extern s32 gBattlePhase;
+extern s32 gBattleFlags;
 extern Struct_8008D610 D_8008D610;
 extern s32 gCamView[];
-extern Struct_800EDBB8 D_800EDBB8[];
+extern Struct_800EDBB8 gFighterAnim[];
 extern s16 D_80084342;
 extern u16 D_8008D664;
-extern s32 D_800EF0E8;
-extern GsSPRITE D_80092170;
+extern s32 gCamMode;
+extern GsSPRITE gSprites;
 extern const Struct_8009E2F4 D_8009E2F4[];
 extern s16 D_800972FC;
-extern Struct_8005AC58 D_8005AC58[];
+extern Struct_8005AC58 gOt0[];
 
 /* US 0x800B9F70 */
-void func_800B9F70(void) {
+void Battle_Intro(void) {
     s32 s;
     s32 t;
 
-    if (D_800F0518 < 0) {
-        D_800F0518 &= 0x7FFFFFFF;
-        D_800EDC00 |= 0x10000;
+    if (gBattlePhase < 0) {
+        gBattlePhase &= 0x7FFFFFFF;
+        gBattleFlags |= 0x10000;
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_8008D610.unk50 = 0;
         D_8008D610.unk54 = 0;
@@ -79,17 +79,17 @@ void func_800B9F70(void) {
         gCamView[3] = 0;
         gCamView[5] = 0xBB8;
         D_8008D610.unk60 = 0xFFFE0C00;
-        D_8008D610.unk5C = 0x8D4 - D_800EDBB8[1].unk10;
+        D_8008D610.unk5C = 0x8D4 - gFighterAnim[1].unk10;
         if (D_80084342 == 2) {
             D_8008D610.unk54 = 3;
-            D_8008D610.unk60 = (0x104 - D_800EDBB8[1].unk10) << 6;
+            D_8008D610.unk60 = (0x104 - gFighterAnim[1].unk10) << 6;
         }
     }
     switch (D_8008D664) {
     case 0: {
         s32 t0;
 
-        D_800EF0E8 = 0xB;
+        gCamMode = 0xB;
         t = D_8008D610.unk60 + D_8008D610.unk5C;
         D_8008D610.unk60 = t;
         t0 = t >> 6;
@@ -98,7 +98,7 @@ void func_800B9F70(void) {
         if (++D_8008D610.unk50 >= 0x40) {
             D_8008D610.unk54 = 1;
             D_8008D610.unk50 = 0;
-            D_8008D610.unk5C = -t0 - ((D_800EDBB8[0].unk10 + D_800EDBB8[1].unk10) >> 1);
+            D_8008D610.unk5C = -t0 - ((gFighterAnim[0].unk10 + gFighterAnim[1].unk10) >> 1);
         }
         break;
     }
@@ -116,34 +116,34 @@ void func_800B9F70(void) {
             gCamView[5] = 0;
             D_8008D610.unk54 = 2;
             D_8008D610.unk50 = 0;
-            gCamView[4] = gCamView[1] = -(D_800EDBB8[0].unk10 + D_800EDBB8[1].unk10) >> 1;
+            gCamView[4] = gCamView[1] = -(gFighterAnim[0].unk10 + gFighterAnim[1].unk10) >> 1;
         }
         break;
     case 2:
-        D_800EF0E8 = 0;
+        gCamMode = 0;
         s = D_8008D610.unk50 >= 0x1E;
-        func_8001E1E8(3, &D_80092170, 0, 0);
-        D_80092170.x = D_8009E2F4[s].unk0;
-        D_80092170.y = D_8009E2F4[s].unk2;
-        D_80092170.w = D_8009E2F4[s].unk4;
-        D_80092170.h = D_8009E2F4[s].unk6;
-        D_80092170.u += D_8009E2F4[s].unk8;
-        D_80092170.v += D_8009E2F4[s].unkA;
-        func_80035E30(&D_80092170, &D_8005AC58[D_800972FC], 2);
+        Tex_SetSprite(3, &gSprites, 0, 0);
+        gSprites.x = D_8009E2F4[s].unk0;
+        gSprites.y = D_8009E2F4[s].unk2;
+        gSprites.w = D_8009E2F4[s].unk4;
+        gSprites.h = D_8009E2F4[s].unk6;
+        gSprites.u += D_8009E2F4[s].unk8;
+        gSprites.v += D_8009E2F4[s].unkA;
+        func_80035E30(&gSprites, &gOt0[D_800972FC], 2);
         if (++D_8008D610.unk50 >= 0x3C) {
-            D_800F0518 = 0x80000003;
-            D_800EDC00 |= 0x80;
+            gBattlePhase = 0x80000003;
+            gBattleFlags |= 0x80;
         }
         break;
     case 3: {
         s32 t3;
 
-        D_800EF0E8 = 0xB;
+        gCamMode = 0xB;
         gCamView[0] = 0;
         gCamView[2] = 0x1F4;
         gCamView[5] = -0xBB8;
         gCamView[3] = 0;
-        t3 = 0x104 - D_800EDBB8[0].unk10;
+        t3 = 0x104 - gFighterAnim[0].unk10;
         gCamView[1] = t3;
         gCamView[4] = t3;
         if (++D_8008D610.unk50 >= 0x2E) {
@@ -153,18 +153,18 @@ void func_800B9F70(void) {
         break;
     }
     case 4: {
-        D_800EF0E8 = 0xB;
+        gCamMode = 0xB;
         gCamView[0] = 0;
         gCamView[5] = 0xBB8;
         gCamView[2] = 0;
         gCamView[3] = 0;
-        t = 0x104 - D_800EDBB8[1].unk10;
+        t = 0x104 - gFighterAnim[1].unk10;
         gCamView[1] = t;
         gCamView[4] = t;
         if (++D_8008D610.unk50 >= 0x10) {
             D_8008D610.unk54 = 1;
             D_8008D610.unk50 = 0;
-            D_8008D610.unk5C = -t - ((D_800EDBB8[0].unk10 + D_800EDBB8[1].unk10) >> 1);
+            D_8008D610.unk5C = -t - ((gFighterAnim[0].unk10 + gFighterAnim[1].unk10) >> 1);
         }
         break;
     }

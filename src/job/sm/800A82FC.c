@@ -91,9 +91,9 @@ extern Entry80 D_800922F0[][15];
 extern s32 D_80086360[];
 extern s32 D_800863A0;
 extern char D_800863AC[];
-extern B8 D_80088690;
-extern B4 D_8008A718;
-extern s32 D_8008A774;
+extern B8 gOptions;
+extern B4 gSoundOptions;
+extern s32 gFrameCount;
 extern s32 D_8008A778;
 extern s16 D_8008A77A;
 extern char D_8008A858[];
@@ -124,7 +124,7 @@ extern W32 D_800DD97C;
 extern W128 D_800DDA68;
 extern W128 D_800DDB28;
 extern char *D_800E4884[];
-extern Rgb4 D_800E4B44[];
+extern Rgb4 gDigitRects[];
 extern s16 D_800E5964[][0x16];
 extern s16 D_800E59E8[][0x16];
 extern s16 D_800E5A40[][0x16];
@@ -145,23 +145,23 @@ extern s32 D_8010D184;
 extern s32 D_8010D188;
 extern s32 D_8010D1F0;
 extern s32 D_8010D230[];
-extern s32 D_8010D278[2];
+extern s32 gSaveListCursor[2];
 extern s32 D_8010D280;
 extern s32 D_8010D284;
 extern s32 D_8008D790;
 extern s32 D_80092150;
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern Unk24 D_80092290[];
-extern Sprite10 D_800931F8[];
+extern Sprite10 gBoxes[];
 extern Sprite10 D_80093228;
 extern s16 D_800972FC;
-extern S20 D_8005AC58[];
-extern S20 D_8008A7B0[];
-extern S20 D_8008A7D8[];
+extern S20 gOt0[];
+extern S20 gOt2[];
+extern S20 gOt3[];
 
-s32 func_8001A624(void);
-s32 func_8001A654(s32, void *);
-void func_80018218(CardReq arg0);
+s32 Card_Sync(void);
+s32 Card_CountBlocks(s32, void *);
+void Card_Update(CardReq arg0);
 void Snd_PlaySe(s32);
 s32 func_80049FE0(void *, void *, s32);
 void func_80049ED0(char *, char *);
@@ -169,17 +169,17 @@ void func_80049DB0(char *, char *);
 void func_80049F60(char *, char *, s32);
 void func_80049C60(void *, s32);
 void func_8004A140(char *, ...);
-void func_8001AE4C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_8001AF50(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void Box_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Text_SetGlyphStyle(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_80019540(s32, s32, s32, s32 *, s32 *);
+void Menu_MoveListCursor(s32, s32, s32, s32 *, s32 *);
 void func_80035610(Unk24 *, void *, s32);
 void func_80035360(void *, void *, s32);
 void Menu_DrawChoiceBox(s32, s32, s32);
 void Menu_ResetChoiceBox(s32);
-void func_800BF980(void);
-void func_800AACB0(s32);
+void Dlg_ResetText(void);
+void Save_DrawFileInfo(s32);
 void *memcpy(void *dst, const void *src, u32 n);
 
 /* US 0x800A82FC (JOB/SM.X) */
@@ -203,17 +203,17 @@ void Save_Run(void) {
         for (j = 14; j >= 0; j--) {
             D_8010D230[j] = 0;
         }
-        func_800BF980();
-        func_8001AF50(0, 0x60000000, -0xA0, 0x14, 0x140, 0x64, 0x96, 0x32, 0);
-        func_8001AE4C(4, 0, 0x340, 0, 0, 0x24, 0x24, 0x30, 0x10, 0, 0, 0x370, 0xF0);
-        func_8001AE4C(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
-        func_8001AE4C(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
-        D_80092170[9].unk16 = 0x40;
-        D_80092170[9].unk15 = 0x40;
-        D_80092170[9].unk14 = 0x40;
-        D_80092170[8].unk16 = 0x40;
-        D_80092170[8].unk15 = 0x40;
-        D_80092170[8].unk14 = 0x40;
+        Dlg_ResetText();
+        Box_Set(0, 0x60000000, -0xA0, 0x14, 0x140, 0x64, 0x96, 0x32, 0);
+        Sprite_Set(4, 0, 0x340, 0, 0, 0x24, 0x24, 0x30, 0x10, 0, 0, 0x370, 0xF0);
+        Sprite_Set(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
+        Sprite_Set(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
+        gSprites[9].unk16 = 0x40;
+        gSprites[9].unk15 = 0x40;
+        gSprites[9].unk14 = 0x40;
+        gSprites[8].unk16 = 0x40;
+        gSprites[8].unk15 = 0x40;
+        gSprites[8].unk14 = 0x40;
         D_8010D180 = 0;
         D_8010D184 = 0;
         D_8010D188 = 0;
@@ -223,8 +223,8 @@ void Save_Run(void) {
         D_8010D100[1] = 0;
         D_8010D100[2] = 0;
         D_8010D100[3] = 0;
-        gSave.unkFE7 = D_80088690;
-        gSave.unkFE3 = D_8008A718;
+        gSave.unkFE7 = gOptions;
+        gSave.unkFE3 = gSoundOptions;
         gCardPort[0].unk1C = 8;
         gCardPort[1].unk1C = 8;
         D_8008A77A = 0;
@@ -268,7 +268,7 @@ void Save_Run(void) {
         D_8010D180++;
     case 3:
         D_8010D100[0] = 4;
-        if (func_8001A624() == -1) {
+        if (Card_Sync() == -1) {
             gCardPort[D_8010D170].unk20 = 0;
             gCardRequest.unk0 = D_8010D170;
             D_8010D180++;
@@ -279,7 +279,7 @@ void Save_Run(void) {
         D_8010D180++;
     case 5:
         D_8010D100[0] = 4;
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         if (gCardPort[D_8010D170].unk20 != 0) {
             D_8010D180++;
         }
@@ -289,7 +289,7 @@ void Save_Run(void) {
         Menu_ResetChoiceBox(0);
         D_8010D180++;
     case 7:
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         if (gPadPaused != 0) {
             break;
         }
@@ -356,7 +356,7 @@ void Save_Run(void) {
                 }
             }
             if (i == 0) {
-            D_8010D230[0] = func_8001A654(gCardPort[D_8010D170].unk18, gCardDir[D_8010D170]);
+            D_8010D230[0] = Card_CountBlocks(gCardPort[D_8010D170].unk18, gCardDir[D_8010D170]);
             if (D_8010D230[0] >= 0xF) {
                 for (j = 0; j < gCardPort[D_8010D170].unk18; j++) {
                     if (func_80049FE0(&gCardDir[D_8010D170][j], D_8009D9E8, 0xC) == 0) {
@@ -404,7 +404,7 @@ void Save_Run(void) {
                 D_8010D100[1] = 0;
             }
         } else {
-            D_8010D230[0] = func_8001A654(gCardPort[D_8010D170].unk18, gCardDir[D_8010D170]);
+            D_8010D230[0] = Card_CountBlocks(gCardPort[D_8010D170].unk18, gCardDir[D_8010D170]);
             if (D_8010D230[0] >= 0xF) {
                 i = 0;
                 for (j = 0; j < gCardPort[D_8010D170].unk18; j++) {
@@ -456,7 +456,7 @@ void Save_Run(void) {
         D_8010D230[2] = 0;
         D_8010D180++;
     case 9:
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         if (++D_8010D230[2] < 2) {
             break;
         }
@@ -551,7 +551,7 @@ void Save_Run(void) {
         gCardPort[D_8010D170].unkC = 8;
         D_8010D180++;
     case 11:
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         switch (gCardPort[D_8010D170].unk24) {
         case 0:
             switch (gCardPort[D_8010D170].unkC) {
@@ -609,7 +609,7 @@ void Save_Run(void) {
         gCardPort[D_8010D170].unkC = 8;
         D_8010D180++;
     case 13:
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         switch (gCardPort[D_8010D170].unk24) {
         case 0:
             switch (gCardPort[D_8010D170].unkC) {
@@ -649,7 +649,7 @@ void Save_Run(void) {
         gCardPort[D_8010D170].unk10 = 8;
         D_8010D180++;
     case 21:
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         if (gPadPaused != 0) {
             break;
         }
@@ -731,7 +731,7 @@ void Save_Run(void) {
         gCardPort[D_8010D170].unk8 = 8;
         D_8010D180++;
     case 35:
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         switch (gCardPort[D_8010D170].unk8) {
         case 0:
             if (++D_8010D280 >= D_8010D284) {
@@ -758,11 +758,11 @@ void Save_Run(void) {
     case 36:
         D_8010D100[0] = -1;
         D_8010D100[1] = -1;
-        D_8010D278[0] = 0;
-        D_8010D278[1] = 0;
+        gSaveListCursor[0] = 0;
+        gSaveListCursor[1] = 0;
         D_8010D180++;
     case 37:
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         if (gCardPort[D_8010D170].unk0 == 1 && gCardPort[D_8010D170].unk18 == 0) {
             D_8010D180 = 6;
         } else if (gPadPressed & 0x40) {
@@ -772,7 +772,7 @@ void Save_Run(void) {
             Snd_PlaySe(4);
             D_8010D180 = 0;
         } else {
-            func_80019540(6, gPadRepeat, D_8010D284, &D_8010D278[0], &D_8010D278[1]);
+            Menu_MoveListCursor(6, gPadRepeat, D_8010D284, &gSaveListCursor[0], &gSaveListCursor[1]);
         }
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         D_8010D100[2] = 1;
@@ -782,7 +782,7 @@ void Save_Run(void) {
         D_8010D10C = 0;
         D_8010D180++;
     case 39:
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         if (gCardPort[D_8010D170].unk0 == 3 || gCardPort[D_8010D170].unk0 == 1) {
             D_8010D180 = 6;
         } else if (gPadPressed & 0x40) {
@@ -797,7 +797,7 @@ void Save_Run(void) {
     case 40:
         gCardRequest.unk0 = D_8010D170;
         func_80049ED0(gCardRequest.unk4,
-                      (char *)&gCardDir[D_8010D170][D_800920A0[D_8010D170][D_8010D278[0] + D_8010D278[1]]]);
+                      (char *)&gCardDir[D_8010D170][D_800920A0[D_8010D170][gSaveListCursor[0] + gSaveListCursor[1]]]);
         gCardRequest.unk20 = (u8 *)&gSave;
         gCardRequest.unk24 = 0;
         gCardRequest.unk28 = 0x1000;
@@ -805,7 +805,7 @@ void Save_Run(void) {
         gCardPort[D_8010D170].unk24 = 8;
         D_8010D180++;
     case 41:
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         if (gPadPaused != 0) {
             break;
         }
@@ -872,22 +872,22 @@ void Save_Run(void) {
         }
     }
     if (D_8010D100[2] != 0) {
-        func_800AACB0(D_8010D170);
+        Save_DrawFileInfo(D_8010D170);
         j = 2;
-        func_8001AF50(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x80, 0x80, 0x80);
+        Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x80, 0x80, 0x80);
         if (D_8010D100[2] == j) {
-            t1 = D_8008A774 * 8;
+            t1 = gFrameCount * 8;
             i = t1 & 0xFF;
             if (t1 & 0x80) {
                 n = 0x11F - i;
             } else {
                 n = i + 0x20;
             }
-            D_800931F8[j].unkC = n;
-            D_800931F8[j].unkD = n;
-            D_800931F8[j].unkE = n;
+            gBoxes[j].unkC = n;
+            gBoxes[j].unkD = n;
+            gBoxes[j].unkE = n;
         }
-        func_80035360(&D_800931F8[j], &D_8005AC58[D_800972FC], 4);
+        func_80035360(&gBoxes[j], &gOt0[D_800972FC], 4);
     }
     if (D_8010D108 == 2) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -903,34 +903,34 @@ void Save_Run(void) {
         }
     }
     if (D_8010D10C != 0) {
-        t2 = D_8010D284 - D_8010D278[1];
+        t2 = D_8010D284 - gSaveListCursor[1];
         rows = 6;
         if (t2 < 7) {
             rows = t2;
         }
-        for (i = D_8010D278[1]; i < D_8010D278[1] + rows; i++) {
+        for (i = gSaveListCursor[1]; i < gSaveListCursor[1] + rows; i++) {
             for (j = 0; j < 10; j++) {
                 Text_DrawGlyph(D_800922F0[D_8010D170][i].name[j], j * 8 + 0x18,
-                               (i - D_8010D278[1]) * 16 + 0x70, 3);
+                               (i - gSaveListCursor[1]) * 16 + 0x70, 3);
             }
         }
         for (j = 0; j < 4; j++) {
             Text_DrawGlyph(D_800E5BBC[j], j * 8 + 0x28, 0x58, 3);
         }
-        func_8001AE4C(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        D_80092170[0].unkE = D_800E4B44[1].unk0;
-        D_80092170[0].unkF = D_800E4B44[1].unk2;
-        func_80035610(&D_80092170[0], &D_8005AC58[D_800972FC], 3);
-        if (D_8010D278[1] > 0) {
-            func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x3C, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
-            func_80035610(&D_80092170[1], &D_8005AC58[D_800972FC], 3);
+        Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
+        gSprites[0].unkE = gDigitRects[1].unk0;
+        gSprites[0].unkF = gDigitRects[1].unk2;
+        func_80035610(&gSprites[0], &gOt0[D_800972FC], 3);
+        if (gSaveListCursor[1] > 0) {
+            Sprite_Set(1, 0, 0x300, 0x100, 0, 0x3C, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
+            func_80035610(&gSprites[1], &gOt0[D_800972FC], 3);
         }
-        if (D_8010D278[1] + 6 <= D_8010D284 - 1) {
-            func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x3C, 0xD0, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-            func_80035610(&D_80092170[1], &D_8005AC58[D_800972FC], 3);
+        if (gSaveListCursor[1] + 6 <= D_8010D284 - 1) {
+            Sprite_Set(1, 0, 0x300, 0x100, 0, 0x3C, 0xD0, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
+            func_80035610(&gSprites[1], &gOt0[D_800972FC], 3);
         }
-        func_8001AF50(1, 0x50000000, -0x8C, -0x78, 0x58, 0x10, 0x96, 0x32, 0);
-        t3 = D_8008A774 * 8;
+        Box_Set(1, 0x50000000, -0x8C, -0x78, 0x58, 0x10, 0x96, 0x32, 0);
+        t3 = gFrameCount * 8;
         i = t3 & 0xFF;
         j = 1;
         if (t3 & 0x80) {
@@ -938,11 +938,11 @@ void Save_Run(void) {
         } else {
             n = i + 0x20;
         }
-        D_800931F8[j].unk6 = D_8010D278[0] * 16 - 8;
-        D_800931F8[j].unkC = n;
-        D_800931F8[j].unkD = n;
-        D_800931F8[j].unkE = n;
-        func_80035360(&D_800931F8[1], &D_8005AC58[D_800972FC], 4);
+        gBoxes[j].unk6 = gSaveListCursor[0] * 16 - 8;
+        gBoxes[j].unkC = n;
+        gBoxes[j].unkD = n;
+        gBoxes[j].unkE = n;
+        func_80035360(&gBoxes[1], &gOt0[D_800972FC], 4);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 0x16; j++) {
@@ -956,11 +956,11 @@ void Save_Run(void) {
         }
     }
     if (D_8010D100[2] != 0 || D_8010D100[3] != 0) {
-        func_8001AF50(3, 0x60000000, -0xA0, -0x78, 0x140, 0x8C, 0x96, 0x32, 0);
-        func_80035360(&D_80093228, &D_8008A7D8[D_800972FC], 0);
+        Box_Set(3, 0x60000000, -0xA0, -0x78, 0x140, 0x8C, 0x96, 0x32, 0);
+        func_80035360(&D_80093228, &gOt3[D_800972FC], 0);
     }
-    func_80035360(D_800931F8, &D_8008A7B0[D_800972FC], 0);
+    func_80035360(gBoxes, &gOt2[D_800972FC], 0);
     for (j = 0; j < 2; j++) {
-        func_80035610(&D_80092290[j], &D_8008A7D8[D_800972FC], 0);
+        func_80035610(&D_80092290[j], &gOt3[D_800972FC], 0);
     }
 }

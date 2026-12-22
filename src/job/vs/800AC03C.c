@@ -25,9 +25,9 @@ typedef struct {
     u16 unk6;
 } Struct_800EBD08;
 
-void func_800ABEF4(s16 arg0);
+void Fx_ReadUvFace(s16 arg0);
 
-extern u16 *D_800EB8F4;
+extern u16 *gFxReadPtr;
 extern u16 D_800ECF90;
 extern Struct_800EBD08 D_800EBD08[];
 extern u16 D_800ED664;
@@ -38,26 +38,26 @@ extern Struct_800EBEB0 D_800EBEB0[];
 extern s16 D_800ED774[];
 
 /* US 0x800AC03C */
-void func_800AC03C(s16 arg0, u8 *arg1) {
+void Fx_InitReflectBurst(s16 arg0, u8 *arg1) {
     s16 i;
     s16 j;
     PrimFT4 *p;
     u16 *p16;
 
-    D_800EB8F4 = (u16 *)(arg1 + 0x9F8);
-    D_800ECF90 = *D_800EB8F4++;
+    gFxReadPtr = (u16 *)(arg1 + 0x9F8);
+    D_800ECF90 = *gFxReadPtr++;
     for (j = 0; j < (s16)D_800ECF90; j++) {
-        D_800EBD08[j].unk0 = *D_800EB8F4++;
-        D_800EBD08[j].unk2 = *D_800EB8F4++;
-        D_800EBD08[j].unk4 = *D_800EB8F4++;
+        D_800EBD08[j].unk0 = *gFxReadPtr++;
+        D_800EBD08[j].unk2 = *gFxReadPtr++;
+        D_800EBD08[j].unk4 = *gFxReadPtr++;
     }
-    p16 = D_800EB8F4;
+    p16 = gFxReadPtr;
     p16++;
-    D_800EB8F4 = p16 + 1;
-    D_800ED664 = *D_800EB8F4++;
-    D_800EB8F0 = D_800EB8F4;
+    gFxReadPtr = p16 + 1;
+    D_800ED664 = *gFxReadPtr++;
+    D_800EB8F0 = gFxReadPtr;
     for (j = 0; j < (s16)D_800ED664; j++) {
-        func_800ABEF4(j);
+        Fx_ReadUvFace(j);
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < (s16)D_800ED664; j++) {

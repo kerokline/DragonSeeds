@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* US 0x800B7AFC */
-s32 func_800B7AFC(s32 arg0) {
+s32 Fx_CycleColor(s32 arg0) {
     s16 r;
     s16 b;
     s16 g;

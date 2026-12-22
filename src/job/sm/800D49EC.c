@@ -13,8 +13,8 @@ typedef struct {
 
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
-void func_8001A760(s32 arg0);
-void func_8001AD7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Snd_StopSe(s32 arg0);
+void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_80035360(void *arg0, void *arg1, s32 arg2);
 void func_80035610(void *arg0, void *arg1, s32 arg2);
 s32 Rng_Range(s32 arg0);
@@ -43,9 +43,9 @@ extern u8 D_8009225C;
 extern s32 gBreedSpecies;
 extern s32 gBreedStep;
 extern s32 gPadPaused;
-extern u32 D_8010DB44;
+extern u32 gShopFrameCount;
 extern s16 D_800972FC;
-extern u8 D_8008A7D8[][20];
+extern u8 gOt3[][20];
 
 /* JP has no pause test. */
 #ifdef VERSION_JP
@@ -71,11 +71,11 @@ extern u8 D_8008A7D8[][20];
         } else if (D_8009225C > 0x40) {                                        \
             (spr).unk14 = (spr).unk15 = (spr).unk16 = D_8009225C;              \
         }                                                                      \
-        func_80035610(&(spr), D_8008A7D8[D_800972FC], 1);                      \
+        func_80035610(&(spr), gOt3[D_800972FC], 1);                      \
     }
 
 /* US 0x800D49EC, JP 0x800D21EC */
-void func_800D49EC(u8 mode) {
+void Breed_DrawTanks(u8 mode) {
     s16 i;
     s16 m;
     s16 k;
@@ -135,11 +135,11 @@ void func_800D49EC(u8 mode) {
             r = Rng_Range(9);
             D_8010D870[i] = r;
             if (i == 3) {
-                func_8001AD7C((gBreedSpecies & 7) + 0x16, 0x320, 0x70, 0x2C0, 0x1FD);
+                Tim_LoadEntryAt((gBreedSpecies & 7) + 0x16, 0x320, 0x70, 0x2C0, 0x1FD);
             } else if (i < 2) {
-                func_8001AD7C(r + 0x16, (i % 2) * 32 + 0x300, 0, 0x2C0, 0x1FA + i);
+                Tim_LoadEntryAt(r + 0x16, (i % 2) * 32 + 0x300, 0, 0x2C0, 0x1FA + i);
             } else {
-                func_8001AD7C(r + 0x16, (i % 2) * 32 + 0x300, 0x70, 0x2C0, 0x1FA + i);
+                Tim_LoadEntryAt(r + 0x16, (i % 2) * 32 + 0x300, 0x70, 0x2C0, 0x1FA + i);
             }
         }
         for (i = 0; i < 4; i++) {
@@ -171,7 +171,7 @@ void func_800D49EC(u8 mode) {
     if (D_8010AE32 == 2 && D_8010D8D8[3].unk4 == -(u16)D_8010D878.unk8 / 2) {
         if (D_8010D417 != 0) {
             D_8010D417 = 0;
-            func_8001A760(6);
+            Snd_StopSe(6);
             Snd_PlaySe(7);
         }
         if (D_8010AE30 == 0 && D_8010AE31 != 0) {
@@ -187,7 +187,7 @@ void func_800D49EC(u8 mode) {
                 D_8010D8D8[(D_8010AE32 + 1) % 4].unk14 += 0x10;
             }
             if (D_8010D8D8[(D_8010AE32 + 1) % 4].unk14 == 0xF0) {
-                func_8001A760(8);
+                Snd_StopSe(8);
                 D_8010AE30 = 0;
                 D_8010AE31--;
             }
@@ -234,7 +234,7 @@ void func_800D49EC(u8 mode) {
                 D_8010D8D8[i].unk4 += 0x208;
                 r = Rng_Range(9);
                 D_8010D870[i] = r;
-                func_8001AD7C(r + 0x16, (i % 2) * 32 + 0x300, (i / 2) * 0x70, 0x2C0,
+                Tim_LoadEntryAt(r + 0x16, (i % 2) * 32 + 0x300, (i / 2) * 0x70, 0x2C0,
                               0x1FA + i);
             }
         }
@@ -255,10 +255,10 @@ void func_800D49EC(u8 mode) {
     for (m = 0; m < 4; m++) {
         D_8010D8D8[0].unk4 = sp38 + m * 0x82;
         if (BF_UNPAUSED) {
-            if (!(D_8010DB44 & 1) && D_8010D868[m] == 0) {
+            if (!(gShopFrameCount & 1) && D_8010D868[m] == 0) {
                 D_8010D860[m]--;
             }
-            if (D_8010DB44 % 5 == 0 && D_8010D868[m] == 1) {
+            if (gShopFrameCount % 5 == 0 && D_8010D868[m] == 1) {
                 D_8010D860[m]++;
             }
         }
@@ -269,7 +269,7 @@ void func_800D49EC(u8 mode) {
         } else if (D_8010D860[m] < -3) {
             D_8010D868[m] = 1;
         }
-        func_80035610(&D_8010D8D8[m], D_8008A7D8[D_800972FC], 1);
+        func_80035610(&D_8010D8D8[m], gOt3[D_800972FC], 1);
     }
     D_8010D8DC = sp38;
 
@@ -320,7 +320,7 @@ void func_800D49EC(u8 mode) {
                 D_8010D968.unk4 = D_8010D418[i + k * 3] + m * 0x82;
                 if (D_8010D968.unk6 > D_8010D878.unk6 + 8 &&
                     D_8010D968.unk6 < D_8010D878.unk6 + 0x90) {
-                    func_80035360(&D_8010D968, D_8008A7D8[D_800972FC],
+                    func_80035360(&D_8010D968, gOt3[D_800972FC],
                                   (u16)(((i + 1) * (k + 1)) % 2));
                 }
             }

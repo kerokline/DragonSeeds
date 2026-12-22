@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* US 0x80016874: the 1-based position of pat in str, or 0. */
-s32 func_80016874(u8 *str, u8 *pat) {
+s32 Str_Find(u8 *str, u8 *pat) {
     u8 *p;
     u8 *a;
     u8 *b;

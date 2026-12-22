@@ -11,9 +11,9 @@ typedef struct {
 } SoundState;
 
 s32 func_8004A140(char *fmt, ...);
-void func_80018BBC(s32 arg);
-void func_800168F4(s32 file, u8 *dst);
-void func_80016AE0(u8 *src, u8 *dst, s32 arg2);
+void Snd_Unload(s32 arg);
+void File_Load(s32 file, u8 *dst);
+void Lzss_Decode(u8 *src, u8 *dst, s32 arg2);
 s16 func_8002B180(u8 *head, s32 id);
 s16 func_8002B940(u8 *body);
 void func_8002BAF0(s32 arg);
@@ -33,11 +33,11 @@ extern s32 D_8016000C;
 extern SoundState D_800922D8;
 extern s16 D_800922EE;
 extern s32 D_80092154;
-extern u8 D_8008A718[];
-extern s32 D_800884DC;
+extern u8 gSoundOptions[];
+extern s32 gSndActive;
 
 /* US 0x800187F4 */
-void func_800187F4(s32 idx) {
+void Snd_LoadBgm(s32 idx) {
     s32 n = idx;
     /* REFACTOR(count): this first value is never read. The set before
      * the third load makes base live from the top, so cse keeps base as
@@ -52,19 +52,19 @@ void func_800187F4(s32 idx) {
     }
     func_8004A140(D_80010B38);
     if (D_80092168[3] == 1) {
-        func_80018BBC(4);
+        Snd_Unload(4);
     }
-    func_800168F4(D_80051D34[n], (u8 *)0x80160000);
+    File_Load(D_80051D34[n], (u8 *)0x80160000);
     /* REFACTOR(count): one variable for the three header words. It is
      * set three times, so it is not local, and it does not get the a0
      * hint of the sum (retail word in v0) */
     off = D_80160004;
-    func_80016AE0((u8 *)0x80160000 + off, (u8 *)0x801F8000, 0);
+    Lzss_Decode((u8 *)0x80160000 + off, (u8 *)0x801F8000, 0);
     off = D_80160008;
-    func_80016AE0((u8 *)0x80160000 + off, (u8 *)0x80120000, 0);
+    Lzss_Decode((u8 *)0x80160000 + off, (u8 *)0x80120000, 0);
     base = (u8 *)0x80160000;
     off = D_8016000C;
-    func_80016AE0((u8 *)(off + (s32)base), (u8 *)0x801FC000, 0);
+    Lzss_Decode((u8 *)(off + (s32)base), (u8 *)0x801FC000, 0);
     D_800922D8.vab = func_8002B180((u8 *)0x801F8000, 3);
     if (D_800922D8.vab < 0) {
         D_80092154 = 1;
@@ -78,13 +78,13 @@ void func_800187F4(s32 idx) {
     }
     func_8002BAF0(1);
     D_800922EE = func_80020FC0((u8 *)0x801FC000, D_800922D8.vab);
-    func_80025480(D_800922EE, D_8008A718[1], D_8008A718[1]);
+    func_80025480(D_800922EE, gSoundOptions[1], gSoundOptions[1]);
     D_80092168[3] = 1;
     D_8009216C[3] = 1;
     D_80092118[3].a = 1;
     D_80092118[3].b = idx;
 #ifndef VERSION_JP
     /* JP does not have this statement (logic) */
-    D_800884DC &= 1;
+    gSndActive &= 1;
 #endif
 }

@@ -5,7 +5,7 @@ void func_8002BD50(s32);
 s32 func_8002FBA0(s32);
 
 /* US 0x800A89C4 (JOB/DM.X) */
-void func_800A89C4(void *arg0) {
+void Movie_StartRead(void *arg0) {
     u8 buf[8];
 
     buf[0] = 0x80;

@@ -38,7 +38,7 @@ typedef struct {
     u32 id;
 } GsDOBJ2;
 
-s32 func_800512F0(s32 hold);
+s32 Shot_Step(s32 hold);
 void func_800385E0(GsCOORDINATE2 *c, MATRIX *m);
 void func_80036858(MATRIX *m);
 void func_800388A0(GsCOORDINATE2 *c, MATRIX *m);
@@ -57,12 +57,12 @@ extern u8 D_8009D700;
 extern GsDOBJ2 D_8009D6E0[];
 
 /* US 0x80051548 */
-s32 func_80051548(void *ot, u16 shift, s32 hold) {
+s32 Shot_Update(void *ot, u16 shift, s32 hold) {
     MATRIX m;
     s32 i;
     GsDOBJ2 *obj;
 
-    if (D_8009D6D8 == 0 || func_800512F0(HOLD) == 0) {
+    if (D_8009D6D8 == 0 || Shot_Step(HOLD) == 0) {
         return 0;
     }
     func_80037F40(&D_8009D658);

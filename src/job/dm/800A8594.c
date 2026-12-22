@@ -29,13 +29,13 @@ typedef struct {
 
 s32 func_8002FFA0(s32 *, S8594Src **);
 void func_80046DF0(Rect *, s32, s32, s32);
-extern u32 D_800C2878;
-extern s32 D_800C28B8;
-extern s32 D_800B13B8;
-extern s32 D_800B13BC;
+extern u32 gMovieLastFrame;
+extern s32 gMovieDone;
+extern s32 gMovieWidth;
+extern s32 gMovieHeight;
 
 /* US 0x800A8594 (JOB/DM.X) */
-s32 func_800A8594(S8594 *arg0) {
+s32 Movie_NextFrame(S8594 *arg0) {
     s32 ret;
     S8594Src *src;
     s32 i;
@@ -47,10 +47,10 @@ s32 func_800A8594(S8594 *arg0) {
             return 0;
         }
     }
-    if (src->unk8 >= D_800C2878) {
-        D_800C28B8 = 1;
+    if (src->unk8 >= gMovieLastFrame) {
+        gMovieDone = 1;
     }
-    if (D_800B13B8 != src->unk10 || D_800B13BC != src->unk12) {
+    if (gMovieWidth != src->unk10 || gMovieHeight != src->unk12) {
         Rect rect;
 
         rect.x = 0;
@@ -58,12 +58,12 @@ s32 func_800A8594(S8594 *arg0) {
         rect.w = 0x1E0;
         rect.h = 0x1E0;
         func_80046DF0(&rect, 0, 0, 0);
-        D_800B13B8 = src->unk10;
-        D_800B13BC = src->unk12;
+        gMovieWidth = src->unk10;
+        gMovieHeight = src->unk12;
     }
-    v = D_800B13B8 * 3 / 2;
+    v = gMovieWidth * 3 / 2;
     arg0->unk24 = v;
     arg0->unk1C = v;
-    arg0->unk32 = arg0->unk1E = arg0->unk26 = D_800B13BC;
+    arg0->unk32 = arg0->unk1E = arg0->unk26 = gMovieHeight;
     return ret;
 }

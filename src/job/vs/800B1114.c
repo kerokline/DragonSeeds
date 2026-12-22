@@ -45,12 +45,12 @@ typedef struct {
     s32 unk10;
 } Struct_8005AC80;
 
-extern Struct_8005AC80 D_8005AC80[];
+extern Struct_8005AC80 gOt1[];
 extern s16 D_800972FC[];
 
 
 /* US 0x800B1114 */
-void func_800B1114(s16 n, SVECTOR *v, s16 ntri, s16 (*tri)[3], Prim3 *tp, s16 nquad,
+void Fx_DrawMeshFlat(s16 n, SVECTOR *v, s16 ntri, s16 (*tri)[3], Prim3 *tp, s16 nquad,
                    s16 (*quad)[4], Prim4 *qp, u8 r, u8 g, u8 b) {
     s16 i;
     s16 m;
@@ -88,7 +88,7 @@ void func_800B1114(s16 n, SVECTOR *v, s16 ntri, s16 (*tri)[3], Prim3 *tp, s16 nq
         q = (Prim4 *)&tp[i];
         q->code = c;
         if ((u32)z < 0x400) {
-            ot = &D_8005AC80[D_800972FC[0]];
+            ot = &gOt1[D_800972FC[0]];
             q->tag.addr = ot->unk4[z].addr;
             ot->unk4[z].addr = (u32)q;
         }
@@ -105,7 +105,7 @@ void func_800B1114(s16 n, SVECTOR *v, s16 ntri, s16 (*tri)[3], Prim3 *tp, s16 nq
         qp[i].code = c;
         q = &qp[i];
         if ((u32)z < 0x400) {
-            ot2 = &D_8005AC80[D_800972FC[0]];
+            ot2 = &gOt1[D_800972FC[0]];
             q->tag.addr = ot2->unk4[z].addr;
             ot2->unk4[z].addr = (u32)q;
         }

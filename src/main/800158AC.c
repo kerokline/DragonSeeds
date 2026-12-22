@@ -18,7 +18,7 @@ u8 *func_80049ED0(u8 *dst, u8 *src);
  * position bytes in reverse order, the size and the name. Two return
  * statements put a label before the move to v0, so the move stays after
  * the struct copy. */
-CdlFILE func_800158AC(u8 *name, s32 level, u8 **cursor) {
+CdlFILE Cd_FindTocEntry(u8 *name, s32 level, u8 **cursor) {
     u8 buf[16];
     CdlFILE f;
     u8 *p;

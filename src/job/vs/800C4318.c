@@ -25,10 +25,10 @@ typedef struct {
 void func_80035440(POLY_FT4 *arg0, Struct_8008A7D8 *arg1, u16 arg2);
 
 extern s16 D_800972FC;
-extern Struct_8008A7D8 D_8008A7D8[];
+extern Struct_8008A7D8 gOt3[];
 
 /* US 0x800C4318 */
-void func_800C4318(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_FT4 *arg4, s32 arg5, s32 arg6) {
+void Battle_DrawArenaStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_FT4 *arg4, s32 arg5, s32 arg6) {
     s32 i;
     s32 x;
     s32 w;
@@ -67,7 +67,7 @@ void func_800C4318(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_FT4 *arg4, s32 a
             arg4->y2 = arg3;
             arg4->x3 = x + w;
             arg4->y3 = arg3;
-            func_80035440(arg4, &D_8008A7D8[D_800972FC], arg5);
+            func_80035440(arg4, &gOt3[D_800972FC], arg5);
         }
     }
 }

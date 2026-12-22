@@ -18,7 +18,7 @@ typedef struct {
     u16 pad2;
 } POLY_FT4;
 
-extern u8 *D_800C9334;
+extern u8 *gFxPrimAlloc;
 extern POLY_FT4 *D_800CB800[];
 extern POLY_FT4 *D_800CB810[];
 
@@ -29,14 +29,14 @@ typedef struct {
     u16 unkA;
 } Struct_800C4A24;
 
-extern u8 *D_800C9334;
+extern u8 *gFxPrimAlloc;
 extern POLY_FT4 *D_800C9340[];
 extern POLY_FT4 *D_800C9350[];
 extern Struct_800C4A24 D_800C4A24;
 extern Struct_800C4A24 D_800C4A30;
 
 /* US 0x800AE240 */
-void func_800AE240(s32 arg0) {
+void Fx_InitChargeFire10(s32 arg0) {
     POLY_FT4 *p;
     s32 i;
     s32 j;
@@ -45,7 +45,7 @@ void func_800AE240(s32 arg0) {
     Struct_800C4A24 *src2;
     POLY_FT4 *base;
 
-    base = (POLY_FT4 *)D_800C9334;
+    base = (POLY_FT4 *)gFxPrimAlloc;
     for (i = 0; i < 2; i++) {
         k = arg0 * 2 + i;
         D_800C9340[k] = base + i * 40;
@@ -70,5 +70,5 @@ void func_800AE240(s32 arg0) {
             *(u16 *)&p->u3 = src2->unkA;
         }
     }
-    D_800C9334 += 280 * sizeof(POLY_FT4);
+    gFxPrimAlloc += 280 * sizeof(POLY_FT4);
 }

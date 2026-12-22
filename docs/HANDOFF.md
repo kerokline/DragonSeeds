@@ -22,10 +22,12 @@ the result in the doc it belongs to.
    when it has no JP twin. Check each twin by what it calls and what it
    writes. Six pairs in the round-1 pairing table were wrong
    ([`discs.md`](discs.md)).
-   - Also open on JP: the exe name `func_800B9644 = 0x800B7810` in
-     `config/symbol_addrs.jp.txt` is an address inside the JP
-     `Training_Run`. Find what the name must point at
-     (`drafts/notes/r12-jp.md`).
+   - The exe name `func_800B9644 = 0x800B7810` in
+     `config/symbol_addrs.jp.txt` is correct: it is the JP address of
+     the VS function that the exe calls each frame of a battle. The
+     same address is inside `Training_Run` when SM is loaded. The name
+     is in the exe map because the exe C uses it, so it has no overlay
+     name yet ([`names.md`](names.md), "Not named").
    - How round 14 ran its matching lanes, for the next matching work
      (`drafts/notes/r14-round.md`, and [`matching.md`](matching.md),
      round 14):
@@ -114,14 +116,14 @@ the result in the doc it belongs to.
    - The trace pass (2026-12-20) answered the mode question
      ([`modes.md`](modes.md)) and added 86 names for the exe and SM
      ([`names.md`](names.md)). Next steps from it:
-     - Names for CM, DM, TM, VM and VS are proposed in the trace docs and
-       not applied. Make `config/job/<name>.symbol_addrs.us.txt` for each
-       overlay, add it to the overlay's config, and apply the names with
-       `tools/rename.py`.
-     - Two lanes did not agree on the names of the battle phases 7 and 8.
-       [`battle.md`](battle.md) and
-       [`battle-systems.md`](battle-systems.md) now say the same thing.
-       Read `func_800C46F4` to confirm it.
+     - The second naming pass (2026-12-21) applied names for the exe
+       and all seven overlays ([`names.md`](names.md)). The notes of
+       its lanes are `drafts/notes/names2-*.md`. Each has a "Notes"
+       list of errors in the trace docs, which are not corrected yet,
+       and an "Unclear" list of questions for the owner.
+     - The battle phases are settled: phase 7 is the START menu
+       (`Battle_PauseMenu`) and phase 8 is the pause when a pad is
+       disconnected (`Battle_PadPause`).
      - Check this finding in an emulator: a wild dragon does not grow
        ([`forest.md`](forest.md)). The other finding, SPEED and SPECIAL
        in the row of the other on the result screen, was an error of the
@@ -152,9 +154,9 @@ the result in the doc it belongs to.
    - The drafts of rounds 3 and 4 for functions that have a newer draft,
      and the variant files of a lane (`_n4`, `_i1`, `_h1`), are in the WSL
      scratch folders of the owner's machine only.
-9. **Find out what `D_800884DC` (US) is.** The US code updates and tests
-   it, and the JP code does not. `D_8005ACA8` is now `gPadPaused`: the
-   result of the US-only `Pad_DisconnectPause` ([`modes.md`](modes.md)).
+9. **Check `gSndActive` (`D_800884DC`, US) in an emulator.** From the
+   matched C, bit 0 is set while the CD stream plays and bit 1 while
+   the music sequence plays. The JP code does not have it.
 10. **Decompress the `DT/*.DAT` files.** 13 of them differ between the
     discs, and they can hold text. The decompressor is probably the LZSS
     file at US `0x80016AE0` ([`exe-files.md`](exe-files.md)).

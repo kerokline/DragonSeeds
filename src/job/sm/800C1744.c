@@ -3,7 +3,7 @@
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6);
@@ -42,7 +42,7 @@ typedef struct {
 } Unk84350;
 
 extern s32 gWeaponShopStep;
-extern s16 D_8008A750[];
+extern s16 gFade[];
 extern Unk84350 gSave;
 extern void *gDlgText;
 extern u8 D_800FB42C[];
@@ -50,7 +50,7 @@ extern void *D_800FB538[];
 extern s16 D_8010D298;
 extern u8 gDlgLineDone;
 extern s16 D_80092270;
-extern s32 D_8010D144;
+extern s32 gDlgTextHasMore;
 extern s32 gDlgTextDone;
 extern s32 gPadPressed;
 extern s32 D_8008A778;
@@ -58,7 +58,7 @@ extern s32 D_8008A778;
 /* US 0x800C1744 */
 void WeaponShop_Leave(void) {
     if (gWeaponShopStep < 0) {
-        if (D_8008A750[3] != 0) {
+        if (gFade[3] != 0) {
             goto check;
         }
         gWeaponShopStep &= 0x7FFFFFFF;
@@ -84,19 +84,19 @@ void WeaponShop_Leave(void) {
     }
 check:
 #ifdef VERSION_JP
-    if (D_8008A750[3] == 0) {
-        if (D_8008A750[0] == 0) {
-            if (gDlgLineDone != 0 && D_80092270 == 0 && D_8010D144 != 0) {
+    if (gFade[3] == 0) {
+        if (gFade[0] == 0) {
+            if (gDlgLineDone != 0 && D_80092270 == 0 && gDlgTextHasMore != 0) {
 #else
-    if (gDlgLineDone != 0 && D_8008A750[3] == 0) {
-        if (D_8008A750[0] == 0) {
-            if (D_80092270 == 0 && D_8010D144 != 0) {
+    if (gDlgLineDone != 0 && gFade[3] == 0) {
+        if (gFade[0] == 0) {
+            if (D_80092270 == 0 && gDlgTextHasMore != 0) {
 #endif
                 Dlg_DrawNextIcon();
             }
             if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0) {
                 Fade_Start(0x10001, 0x20, 0x50000000, 0);
-                func_8001A840(1, 0, 0x10E, 0x1E);
+                Snd_FadeBgm(1, 0, 0x10E, 0x1E);
             }
         } else if (gDlgTextDone != 0) {
             Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);

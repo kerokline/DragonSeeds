@@ -15,7 +15,7 @@ typedef struct {
 } Unk12;
 
 extern Unk12 D_8009FC80;
-extern s16 D_8008A750[];
+extern s16 gFade[];
 extern u8 gDlgLineDone;
 extern void *gDlgText;
 extern void *D_8010AE34[];
@@ -23,19 +23,19 @@ extern s32 gLabRoom;
 extern u8 D_8009225C;
 extern UnkD128 gDlgTextState;
 extern Unk24 D_8010DB20;
-extern s32 D_8008A774;
+extern s32 gFrameCount;
 extern s16 D_800972FC;
-extern u8 D_8005AC80[][20];
+extern u8 gOt1[][20];
 extern s32 gPadPressed;
 extern s32 gDlgTextDone;
-extern u8 D_80100BD1;
+extern u8 gShopMenuOpen;
 
 /* US 0x800D6690 */
 void Lab_Explain(s32 *arg0) {
     Unk12 tbl = D_8009FC80;
 
     if (*arg0 < 0) {
-        if (D_8008A750[3] != 0) {
+        if (gFade[3] != 0) {
             return;
         }
         *arg0 &= 0x7FFFFFFF;
@@ -43,21 +43,21 @@ void Lab_Explain(s32 *arg0) {
         gDlgText = D_8010AE34[(gLabRoom & 0xF) - 2];
     }
 #ifdef VERSION_JP
-    if (D_8008A750[3] == 0 && D_8008A750[0] == 0) {
+    if (gFade[3] == 0 && gFade[0] == 0) {
         if (gDlgLineDone != 0 && D_8009225C == 0x80 &&
             (gDlgTextState.unk18 != 0 || gDlgTextState.unk1C != 0)) {
 #else
-    if (D_8008A750[3] == 0 && D_8008A750[0] == 0 && gDlgLineDone != 0) {
+    if (gFade[3] == 0 && gFade[0] == 0 && gDlgLineDone != 0) {
         if (D_8009225C == 0x80 && (gDlgTextState.unk18 != 0 || gDlgTextState.unk1C != 0)) {
 #endif
             D_8010DB20.unkA = D_8010DB20.unk8 = 0x10;
             D_8010DB20.unkF = 0x90;
             D_8010DB20.unk4 = 8;
             D_8010DB20.unk6 = 0x58;
-            D_8010DB20.unkE = (D_8008A774 * 2 & 0x10) - 0x20;
-            func_80035610(&D_8010DB20, D_8005AC80[D_800972FC], 1);
+            D_8010DB20.unkE = (gFrameCount * 2 & 0x10) - 0x20;
+            func_80035610(&D_8010DB20, gOt1[D_800972FC], 1);
         }
-        if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && D_80100BD1 != 0) {
+        if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && gShopMenuOpen != 0) {
             Snd_PlaySe(3);
             *arg0 = tbl.unk0[(gLabRoom & 0xF) - 2];
         }

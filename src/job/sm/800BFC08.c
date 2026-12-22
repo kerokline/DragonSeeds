@@ -13,7 +13,7 @@ typedef struct {
 } UnkD128;
 
 extern s32 gPadPaused;
-extern s32 D_8008A774;
+extern s32 gFrameCount;
 extern UnkD128 gDlgTextState;
 extern UnkD128 D_8010D230;
 
@@ -25,12 +25,12 @@ extern UnkD128 D_8010D230;
 #endif
 
 /* US 0x800BFC08 */
-void func_800BFC08(void) {
+void Dlg_AnimateFace(void) {
     s32 t;
 
     if (STEP_ON) {
         if (gDlgTextState.unk8 != gDlgTextState.unkC && gDlgTextState.unk14 == 0) {
-            t = D_8008A774 & 3;
+            t = gFrameCount & 3;
             if (t == 0) {
                 D_8010D230.unk8++;
                 t = D_8010D230.unk8 & 0xF;
@@ -39,7 +39,7 @@ void func_800BFC08(void) {
                 }
             }
         } else {
-            t = D_8008A774 & 3;
+            t = gFrameCount & 3;
             if (t == 0) {
                 D_8010D230.unk8 = 0;
                 if (Rng_Range(20) == 0) {

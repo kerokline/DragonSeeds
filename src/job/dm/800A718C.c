@@ -6,12 +6,12 @@ typedef struct {
 } D_8008A950_t;
 
 extern D_8008A950_t gDmModeState;
-extern s32 D_800C286C;
-extern s16 D_800C2748;
+extern s32 gPrologueTimer;
+extern s16 gPrologueStep;
 extern s32 D_800C2870;
-extern s32 D_800C2874;
+extern s32 gPrologueScroll;
 extern s16 D_8008A756;
-extern s32 D_800937C0;
+extern s32 gXaDone;
 extern u16 D_800B1314[][2];
 extern u16 D_800B1358[][2];
 extern u16 D_800B1364[][2];
@@ -20,119 +20,119 @@ extern u16 D_800B13A0[][2];
 extern u16 D_800B13B0[][2];
 
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A938(void);
-void func_80018CC4(s32);
-void func_80018E8C(void);
-void func_8001A840(s32 mode, s16 id, s32 unused, s32 arg3);
-void func_800A8154(void);
-void func_800A81D4(void);
-void func_800A8240(void);
-void func_800A8274(void);
-void func_800A7564(void);
-s32 func_800A7648(u16 (*arg0)[2], s32 arg1);
-s32 func_800A78F8(s32 arg0);
-s32 func_800A7C4C(s32 arg0);
-void func_800A7E44(void);
-s32 func_800A7F48(s32 arg0);
+void Snd_StopXa(void);
+void Snd_PlayXa(s32);
+void Snd_UpdateXa(void);
+void Snd_FadeBgm(s32 mode, s16 id, s32 unused, s32 arg3);
+void Prologue_LoadPicture1(void);
+void Prologue_LoadPicture2(void);
+void Prologue_LoadPicture3(void);
+void Prologue_LoadPicture4(void);
+void Prologue_LoadText(void);
+s32 Prologue_ScrollText(u16 (*arg0)[2], s32 arg1);
+s32 Prologue_DrawPicture1(s32 arg0);
+s32 Prologue_DrawPicture2(s32 arg0);
+void Prologue_DrawPicture3(void);
+s32 Prologue_DrawPicture4(s32 arg0);
 
 /* US 0x800A718C (JOB/DM.X) */
-void func_800A718C(void) {
+void Prologue_Run(void) {
     if (gDmModeState.unk2 != 0) {
         Fade_Start(0x10000, 0x20, 0x60000000, 1);
-        D_800C286C = 0;
-        D_800C2748 = 0;
+        gPrologueTimer = 0;
+        gPrologueStep = 0;
         D_800C2870 = 0;
-        D_800C2874 = 0;
+        gPrologueScroll = 0;
         gDmModeState.unk2 = 0;
-        func_8001A938();
-        func_80018CC4(1);
+        Snd_StopXa();
+        Snd_PlayXa(1);
     }
-    func_80018E8C();
-    D_800C286C++;
-    switch (D_800C2748) {
+    Snd_UpdateXa();
+    gPrologueTimer++;
+    switch (gPrologueStep) {
     case 0:
-        func_800A8154();
-        func_800A7564();
-        D_800C2748++;
+        Prologue_LoadPicture1();
+        Prologue_LoadText();
+        gPrologueStep++;
         break;
     case 1:
-        if (func_800A78F8(1) != 0) {
-            D_800C2748++;
+        if (Prologue_DrawPicture1(1) != 0) {
+            gPrologueStep++;
         }
         break;
     case 2:
-        func_800A78F8(0);
-        if (func_800A7648(D_800B1314, 0) != 0) {
+        Prologue_DrawPicture1(0);
+        if (Prologue_ScrollText(D_800B1314, 0) != 0) {
             Fade_Start(0x10001, 0x20, 0x60000000, 1);
-            D_800C2748++;
+            gPrologueStep++;
         }
         break;
     case 3:
-        func_800A78F8(0);
+        Prologue_DrawPicture1(0);
         if (D_8008A756 == 0) {
-            func_800A81D4();
-            func_800A7564();
+            Prologue_LoadPicture2();
+            Prologue_LoadText();
             Fade_Start(0x10000, 0x20, 0x60000000, 1);
-            D_800C2748++;
+            gPrologueStep++;
         }
         break;
     case 4:
-        func_800A7C4C(0);
-        if (D_8008A756 == 0 && func_800A7648(D_800B1358, 0) != 0) {
-            func_800A7564();
-            D_800C2748++;
+        Prologue_DrawPicture2(0);
+        if (D_8008A756 == 0 && Prologue_ScrollText(D_800B1358, 0) != 0) {
+            Prologue_LoadText();
+            gPrologueStep++;
         }
         break;
     case 5:
-        if (func_800A7C4C(1) != 0 && func_800A7648(D_800B1364, 0) != 0) {
+        if (Prologue_DrawPicture2(1) != 0 && Prologue_ScrollText(D_800B1364, 0) != 0) {
             Fade_Start(0x10001, 0x20, 0x60000000, 1);
-            D_800C2748++;
+            gPrologueStep++;
         }
         break;
     case 6:
-        func_800A7C4C(1);
+        Prologue_DrawPicture2(1);
         if (D_8008A756 == 0) {
-            func_800A8240();
-            func_800A7564();
+            Prologue_LoadPicture3();
+            Prologue_LoadText();
             Fade_Start(0x10000, 0x20, 0x60000000, 1);
-            D_800C2748++;
+            gPrologueStep++;
         }
         break;
     case 7:
-        func_800A7E44();
-        if (D_8008A756 == 0 && func_800A7648(D_800B1380, 0) != 0) {
+        Prologue_DrawPicture3();
+        if (D_8008A756 == 0 && Prologue_ScrollText(D_800B1380, 0) != 0) {
             Fade_Start(0x10001, 0x20, 0x60000000, 1);
-            D_800C2748++;
+            gPrologueStep++;
         }
         break;
     case 8:
-        func_800A7E44();
+        Prologue_DrawPicture3();
         if (D_8008A756 == 0) {
-            func_800A8274();
-            func_800A7564();
+            Prologue_LoadPicture4();
+            Prologue_LoadText();
             Fade_Start(0x10000, 0x20, 0x60000000, 1);
-            D_800C2748++;
+            gPrologueStep++;
         }
         break;
     case 9:
-        func_800A7F48(0);
-        if (D_8008A756 == 0 && func_800A7648(D_800B13A0, 0) != 0) {
-            func_800A7564();
-            D_800C2748++;
+        Prologue_DrawPicture4(0);
+        if (D_8008A756 == 0 && Prologue_ScrollText(D_800B13A0, 0) != 0) {
+            Prologue_LoadText();
+            gPrologueStep++;
         }
         break;
     case 10:
-        if (func_800A7F48(1) != 0 && func_800A7648(D_800B13B0, 1) != 0) {
+        if (Prologue_DrawPicture4(1) != 0 && Prologue_ScrollText(D_800B13B0, 1) != 0) {
             Fade_Start(0x10001, 8, 0x50000000, 1);
-            func_8001A840(1, 0, 0x10E, 0x1E);
-            D_800C2748++;
+            Snd_FadeBgm(1, 0, 0x10E, 0x1E);
+            gPrologueStep++;
         }
         break;
     case 11:
-        func_800A7648(D_800B13B0, 1);
-        func_800A7F48(0);
-        if (D_8008A756 == 0 && (D_800937C0 != 0 || D_800C286C >= 0xD49)) {
-            func_8001A938();
+        Prologue_ScrollText(D_800B13B0, 1);
+        Prologue_DrawPicture4(0);
+        if (D_8008A756 == 0 && (gXaDone != 0 || gPrologueTimer >= 0xD49)) {
+            Snd_StopXa();
             *(s32 *)&gDmModeState = 0x10006;
         }
         break;

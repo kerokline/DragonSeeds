@@ -44,40 +44,40 @@ typedef struct {
 void func_80037CF0(u32 *tim, GsIMAGE *im);
 void func_80046F18(RECT *rect, u32 *p);
 /* Volatile for the same dead load of .x. */
-extern volatile TexInfo D_8008D830[];
+extern volatile TexInfo gTextures[];
 
 /* US 0x8001A098 */
-void func_8001A098(u32 *tim, s32 page, s32 idx) {
+void Tex_Load(u32 *tim, s32 page, s32 idx) {
     VRECT rect;
     GsIMAGE im;
 
     func_80037CF0(tim + 1, &im);
-    D_8008D830[idx].mode = im.pmode;
+    gTextures[idx].mode = im.pmode;
     RV(x) = im.px;
-    D_8008D830[idx].x = im.px;
+    gTextures[idx].x = im.px;
     RV(y) = im.py;
-    D_8008D830[idx].y = im.py;
+    gTextures[idx].y = im.py;
     rect.w = im.pw;
     rect.h = im.ph;
     if (page == 1) {
         RV(x);
-        D_8008D830[idx].x;
+        gTextures[idx].x;
         RV(y) += 0x100;
-        D_8008D830[idx].y += 0x100;
+        gTextures[idx].y += 0x100;
     }
     func_80046F18((RECT *)&rect, im.pixel);
     if ((im.pmode >> 3) & 1) {
         RV(x) = im.cx;
-        D_8008D830[idx].cx = im.cx;
+        gTextures[idx].cx = im.cx;
         RV(y) = im.cy;
-        D_8008D830[idx].cy = im.cy;
+        gTextures[idx].cy = im.cy;
         rect.w = im.cw;
         rect.h = im.ch;
         if (page == 1) {
             RV(x);
-            D_8008D830[idx].cx;
+            gTextures[idx].cx;
             RV(y) += 0x100;
-            D_8008D830[idx].cy += 0x100;
+            gTextures[idx].cy += 0x100;
         }
         func_80046F18((RECT *)&rect, im.clut);
     }

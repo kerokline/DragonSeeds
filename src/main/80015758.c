@@ -15,7 +15,7 @@ extern Port16 D_8008AA58[];
 extern u8 D_80051908[];
 
 /* US 0x80015758 */
-void func_80015758(s32 port) {
+void Pad_SetupVibration(s32 port) {
     Slot4 *p;
     s32 r;
 

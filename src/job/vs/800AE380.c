@@ -51,9 +51,9 @@ typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR;
 
-void func_800B93EC(SVECTOR *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+void Fx_MakeRingLevel(SVECTOR *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
 
-extern u8 *D_800C9334;
+extern u8 *gFxPrimAlloc;
 extern SVECTOR D_800C9490[];
 extern SVECTOR D_800C9510[];
 extern POLY_GT4 *D_800C9610[];
@@ -63,7 +63,7 @@ extern Struct_800C4A00 D_800C4A00;
 extern Struct_800C4A00 D_800C49F4;
 
 /* US 0x800AE380 */
-void func_800AE380(s32 arg0) {
+void Fx_InitChargeAqua10(s32 arg0) {
     u8 *base;
     s16 i;
     s16 k;
@@ -76,10 +76,10 @@ void func_800AE380(s32 arg0) {
     Struct_800C4A00 *src;
     Struct_800C4A00 *src2;
 
-    base = D_800C9334;
-    D_800C9334 = base + 0x2120;
-    func_800B93EC(D_800C9490, 600, 500, 400, 8);
-    func_800B93EC(D_800C9510, 600, 300, 0, 16);
+    base = gFxPrimAlloc;
+    gFxPrimAlloc = base + 0x2120;
+    Fx_MakeRingLevel(D_800C9490, 600, 500, 400, 8);
+    Fx_MakeRingLevel(D_800C9510, 600, 300, 0, 16);
     for (i = 0; i < 2; i++) {
         k = i + arg0 * 2;
         D_800C9610[k] = (POLY_GT4 *)(base + i * 0x208);

@@ -13,7 +13,7 @@ void Text_DrawGlyph(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
 #endif
 
 /* US 0x800BF9AC */
-void func_800BF9AC(u16 *arg0, s16 arg1, s16 arg2) {
+void Text_DrawLines(u16 *arg0, s16 arg1, s16 arg2) {
     s32 i;
     s32 c;
     s32 x = 0;
