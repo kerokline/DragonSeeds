@@ -1,8 +1,8 @@
 # Game data in C, with the values from the disc
 
 Status: **measured** 2026-12-22 on `JOB/O1.X`, US (`SLUS_007.34`) and JP
-(`SLPS_015.14`). O1, TM, VM, CM, DM and the exe use this method in the tree.
-`JOB/VS.X`, `JOB/SM.X` and the BSS of the exe do not yet. The first pointer
+(`SLPS_015.14`). O1, TM, VM, CM, DM, VS and the exe use this method in the
+tree. `JOB/SM.X` and the BSS of the exe do not yet. The first pointer
 tests used the exe (US and JP) and `JOB/SM.X` (US) in a scratch copy. A line that says
 **inferred** or **estimate** is not a measurement.
 
@@ -71,7 +71,8 @@ The JSON file and the loader table have it. The PS1 build does not see it.
 - A lane can add a tag. Add it for a group of objects, not for one object.
 - The tags at the start: `UNKNOWN`, `TEXT`, `NAMES`, `STRING`, `FILES`,
   `SPRITE`, `LAYOUT`, `ANIMATION`, `COLOR`, `MODEL`, `STATS`, `AI`, `SOUND`,
-  `INPUT`, `FUNCTIONS`, `MEMORY` and `STATE`. They come from the kinds in
+  `INPUT`, `FUNCTIONS`, `MEMORY` and `STATE`. The VS lane added `MODE` and
+  `FLAGS`. They come from the kinds in
   [`data-map.md`](data-map.md) and the trace docs (**inferred**).
 - `gendata.py json --by-tag --out FOLDER` writes one file for each tag, for
   example `job_o1_data.sprite.json`. The C does not change. `check --data`
@@ -275,6 +276,39 @@ overlay object are correct only after the fill of that overlay, as on PS1.
   warning for DM.
 - One form is new: `NameEntry_Reset` clears `gNameEntryCursor` as an array
   (`REFACTOR(view)`).
+
+## VS
+
+| | US | JP |
+|---|---|---|
+| Files, menus, digits, vibration (`.rodata`) | `0x8009D718`-`0x8009E698`, 4 pieces | `0x8009BB38`-`0x8009CAA0`, 4 pieces |
+| Tables of the effects (`data.c`) | `0x800C474C`-`0x800C790C` | `0x800C2874`-`0x800C5A24` |
+| Tables of the battle (`data_battle.c`) | `0x800C790C`-`0x800C9230` | `0x800C5A24`-`0x800C72E8` |
+| Meshes and primitives (`data_effects.c`) | `0x800C9230`-`0x800EB870` | `0x800C72E8`-`0x800E9928` |
+| Work variables (`data_work.c`) | `0x800EB870`-`0x800FBA34` | `0x800E9928`-`0x800F9AF0` |
+| Bytes | 229,753 | 229,622 |
+| Objects | 544 | 543 |
+| Objects that are all zero | 372 | 374 |
+| Data files | 8 | 8 |
+| Objects with a pointer | 13 | 13 |
+| Pointers, with 10 fixed addresses | 312 | 311 |
+| Objects with the tag `UNKNOWN` | 67 | 74 |
+
+- All data of VS is in C. No float, bit field or union stopped an object.
+  `gendata.py` gives no warning for VS.
+- VS has no glyph text and no library data.
+- `D_800C7B40` has 220 pointers: 20 rows of 11. `D_800C7EB0` has 4. Each one
+  goes to the start of a string in `D_8009D780`. The strings are the names of
+  model files, and the exe has the same list in `D_80010BC4`.
+- `D_800C7564` has 6 meshes. Their pointers go to the points, the faces and the
+  counts. A mesh with no faces of one type has a null pointer.
+- 10 words are fixed PS1 addresses: `gFighterMotionData`, `D_800C7970`,
+  `D_800C7980` and `D_800C9100`.
+- US has one more phase in `gBattlePhaseFuncs`: `Battle_PadPause`.
+- `D_800EEE50` is `GsDOBJ2 [2][20]`: the model parts of the two fighters. Seven
+  labels were in the middle of it.
+- The order of the work variables is different on the two discs. `data_work.c`
+  has one full list for each disc.
 
 ## The exe
 
@@ -591,8 +625,9 @@ and the Cygnus compiler gave the same 200,000 bytes for both, in less than
   matched `Debug_ViewDragons` on both discs.
 - `gendata.py` refuses the tag `TEXT` for a pointer to a row of glyphs
   (`GlyphS (*name[3])[10]`). DM gives this object the tag `LAYOUT`.
-- No tag describes a word that selects the next mode. DM uses `FUNCTIONS` for
-  5 such words. Decide on a tag before the VS and SM lanes start.
+- The tag `MODE` is for a word that selects a mode or its first step. DM has
+  5 such words. The tag `FLAGS` is for masks that select bits (5 objects of
+  VS).
 - The order of the work variables can be different on the two discs. Then the
   data file needs one full list for each disc (DM `data_work.c`).
 - A work area can have words that are not zero and that no C reads. JP DM has
@@ -612,6 +647,22 @@ and the Cygnus compiler gave the same 200,000 bytes for both, in less than
   `config/overlay_funcs.symbol_addrs.<version>.txt` (read from its code, not
   run). After you rename a function that an exe table points to, change that
   file too.
+- A pointer table of rows can be flat in the C. In VS, a cast of the table to
+  `Prim ***` changed JP code. `p = (Prim *)&table[row][k][j]` did not.
+- `const` can change the order of a load and a store. In VS JP `0x800C0264`,
+  the plain read of a `const` table moved the load. A cast without `const`
+  keeps it (`REFACTOR(view)`). US does not need the cast.
+- A local for a member address can keep the base register. VS `0x800B7C54`
+  needs `obj = D_800EEE50[1]` when the label in the middle is removed.
+- `reloc.py` compares with the names of the last link. After a label becomes
+  a member, it can give a difference until `make` links the image again.
+- An object can be on one disc only. Four count tables of the US pause code
+  of VS are not on JP. Put the definition and the declaration in
+  `#ifndef VERSION_JP`.
+- `gendata.py` reports a function that the header does not declare. Declare
+  in the image header each function that a table points to.
+- No C reads a count table when only a mesh pointer goes to it. Look at the
+  pointer targets before you give the tag `UNKNOWN`.
 - json-c 0.18 with the flag `JSON_TOKENER_STRICT` refuses each byte above
   `0x7F`, so it refuses all JP text (measured). The
   [change log](https://github.com/json-c/json-c/blob/master/ChangeLog) of 0.19

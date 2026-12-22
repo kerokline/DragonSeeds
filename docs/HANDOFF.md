@@ -81,11 +81,16 @@ the result in the doc it belongs to.
        "The order of work" is the data lanes of the images.
        [`native-data.md`](native-data.md), "How to do the next image",
        is the procedure.
-     - Done in step 2: O1, TM, VM, CM, DM and the exe (2026-12-22).
-       Next: VS, then SM. Estimate, not measured: VS is 2 to 3 lanes of
-       the size of DM, and SM is 3 or 4 lanes by address range. The SM
-       lanes share one config file, so one person merges. DM and the exe
-       took one Opus lane-run each (20 and 13 minutes). Compare the
+     - Done in step 2: O1, TM, VM, CM, DM, VS and the exe (2026-12-22).
+       Next: SM, the last image. SM has 1,020 definitions on US, and 102
+       of them need a person ([`data-map.md`](data-map.md), section 9).
+       Measured sizes of the lanes: DM (159 definitions) took one Opus
+       lane-run of 20 minutes, the exe 13 minutes, and VS (544
+       definitions, 372 all zero) one lane-run of 30 minutes. The VS
+       lane moved all ranges in one step. Estimate, not measured: SM is
+       2 or 3 lane-runs, because of its 401 text objects with no
+       declaration, its 4 objects with a float or a bit field, and the
+       tables whose files declare different types. Compare the
        bytes of a new image with the images that are done first: that
        finds tables with no label. DM has the tables of VM and the
        roster of CM.
@@ -96,11 +101,17 @@ the result in the doc it belongs to.
        applied the patch, deleted all objects and stamps, and built both
        discs. Do the same for SM: one lane for each address range, each
        in its own copy, and one merge of the config.
-     - Before the VS and SM lanes: decide on a tag for a word that
-       selects the next mode (DM uses `FUNCTIONS` for 5 of them), and
-       give each lane the new traps of [`native-data.md`](native-data.md)
+     - Give each SM lane the traps of [`native-data.md`](native-data.md)
        (a `pad` line for a gap of 2 bytes or more, the member before
-       the second name, `*table[i]`).
+       the second name, `*table[i]`, the cast without `const`). The
+       tags `MODE` and `FLAGS` are in the list since the VS lane. The
+       file-name list of VS (`D_8009D780`) is the list of the exe
+       (`D_80010BC4`): look for it in SM too.
+     - To check by a person in VS: 67 objects on US and 74 on JP have
+       the tag `UNKNOWN`, most of them bytes that no C reads between
+       work variables. The ends of `D_800EB8F8`, `D_800C689C`,
+       `D_800C4ACC`, `D_800C8E1C` and `D_800C9108` have weak evidence.
+       The purpose tags come from the C, not from a run of the game.
      - The BSS of the exe is still one asm segment
        ([`native-data.md`](native-data.md), "The BSS of the exe"). The
        native link needs a definition for each BSS object, so do this
