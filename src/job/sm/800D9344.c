@@ -1,22 +1,5 @@
 #include "sm.h"
 
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
-} Unk8;
-
-extern Unk24 D_8010DB78[];
-extern Unk24 D_8010DC50[];
-extern Unk24 D_8010DCC0[];
-extern Unk24 D_8010DDF0[];
-extern Unk24 D_8010DE60[];
-extern Unk24 D_8010DEA8[];
-extern Unk24 D_8010DF18[];
-extern UnkAE40 gMiniGame;
-extern Unk8 gCandleRects[];
-
 /* US 0x800D9344 */
 void MuscleGame_ResetRound(void) {
     D_8010DB78[0].y = 0x78;
@@ -35,20 +18,20 @@ void MuscleGame_ResetRound(void) {
     D_8010DCC0[2].y = -0x5C;
     gMiniGame.unk18 = 0;
     gMiniGame.unk1C = 0;
-    D_8010DDF0[0].tpage = 0xA;
-    D_8010DDF0[0].x = -0x28;
-    D_8010DDF0[0].y = 0;
-    D_8010DDF0[0].cx = 0x3A0;
-    D_8010DDF0[0].cy = 0x1E8;
-    D_8010DDF0[0].scaley = 0x1000;
-    D_8010DDF0[0].scalex = 0x1000;
-    D_8010DDF0[0].attribute |= 0x40;
-    D_8010DDF0[0].attribute |= 0x8000000;
-    D_8010DDF0[0].u = gCandleRects[11].unk0;
-    D_8010DDF0[0].v = gCandleRects[11].unk2 + 0xA0;
-    D_8010DDF0[0].w = gCandleRects[11].unk4;
-    D_8010DDF0[0].h = gCandleRects[11].unk6;
-    D_8010DDF0[0].rotate = 0;
+    D_8010DDF0.tpage = 0xA;
+    D_8010DDF0.x = -0x28;
+    D_8010DDF0.y = 0;
+    D_8010DDF0.cx = 0x3A0;
+    D_8010DDF0.cy = 0x1E8;
+    D_8010DDF0.scaley = 0x1000;
+    D_8010DDF0.scalex = 0x1000;
+    D_8010DDF0.attribute |= 0x40;
+    D_8010DDF0.attribute |= 0x8000000;
+    D_8010DDF0.u = gCandleRects[11].x;
+    D_8010DDF0.v = gCandleRects[11].y + 0xA0;
+    D_8010DDF0.w = gCandleRects[11].w;
+    D_8010DDF0.h = gCandleRects[11].h;
+    D_8010DDF0.rotate = 0;
     D_8010DEA8[0].tpage = 0xA;
     D_8010DEA8[0].x = -0x20;
     D_8010DEA8[0].y = -0x30;
@@ -64,16 +47,16 @@ void MuscleGame_ResetRound(void) {
     D_8010DE60[0].cy = 0x1E7;
     D_8010DEA8[0].attribute |= 0x40;
     D_8010DEA8[0].attribute |= 0x8000000;
-    D_8010DEA8[0].u = gCandleRects[8].unk0;
-    D_8010DEA8[0].v = gCandleRects[8].unk2 + 0xA0;
-    D_8010DEA8[0].w = gCandleRects[8].unk4;
-    D_8010DEA8[0].h = gCandleRects[8].unk6;
+    D_8010DEA8[0].u = gCandleRects[8].x;
+    D_8010DEA8[0].v = gCandleRects[8].y + 0xA0;
+    D_8010DEA8[0].w = gCandleRects[8].w;
+    D_8010DEA8[0].h = gCandleRects[8].h;
     D_8010DE60[0].attribute |= 0x40;
     D_8010DE60[0].attribute |= 0x8000000;
-    D_8010DE60[0].u = gCandleRects[9].unk0;
-    D_8010DE60[0].v = gCandleRects[9].unk2 + 0xA0;
-    D_8010DE60[0].w = gCandleRects[9].unk4;
-    D_8010DE60[0].h = gCandleRects[9].unk6;
+    D_8010DE60[0].u = gCandleRects[9].x;
+    D_8010DE60[0].v = gCandleRects[9].y + 0xA0;
+    D_8010DE60[0].w = gCandleRects[9].w;
+    D_8010DE60[0].h = gCandleRects[9].h;
     D_8010DE60[0].scaley = 0x1000;
     D_8010DE60[0].scalex = 0x1000;
     D_8010DE60[0].rotate = 0;
@@ -85,8 +68,8 @@ void MuscleGame_ResetRound(void) {
     D_8010DF18[0].scaley = 0x1000;
     D_8010DF18[0].scalex = 0x1000;
     D_8010DF18[0].rotate = 0;
-    D_8010DDF0[0].x = -0x28;
-    D_8010DDF0[0].y = 0;
+    D_8010DDF0.x = -0x28;
+    D_8010DDF0.y = 0;
     D_8010DEA8[0].x = -0x20;
     D_8010DEA8[0].y = -0x30;
     D_8010DE60[0].x = 0;
@@ -100,9 +83,9 @@ void MuscleGame_ResetRound(void) {
     D_8010DC50[0].x = -0x28;
     D_8010DF18[0].attribute |= 0x40;
     D_8010DF18[0].attribute |= 0x8000000;
-    D_8010DF18[0].u = gCandleRects[10].unk0;
-    D_8010DF18[0].v = gCandleRects[10].unk2 + 0xA0;
-    D_8010DF18[0].w = gCandleRects[10].unk4;
-    D_8010DF18[0].h = gCandleRects[10].unk6;
+    D_8010DF18[0].u = gCandleRects[10].x;
+    D_8010DF18[0].v = gCandleRects[10].y + 0xA0;
+    D_8010DF18[0].w = gCandleRects[10].w;
+    D_8010DF18[0].h = gCandleRects[10].h;
     D_8010DC50[0].y = -0x48;
 }

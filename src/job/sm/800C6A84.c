@@ -10,32 +10,10 @@ void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-extern u8 D_800FCFC4[];
-extern void *D_800FD8D8[];
-extern void *D_800FDD84[];
-extern void *D_800FDE38[];
-extern u8 D_800FDE48[];
-extern u8 D_800FDEE0[];
-extern void *D_800FE18C[];
-extern u8 gShopSlideStep;
-extern u8 gDlgLineDone;
-#ifdef VERSION_JP
-extern s32 gDlgTextState[];
-#endif
-extern s32 gDlgTextDone;
-extern s32 gDlgTextHasMore;
-extern u8 D_8010D352;
-extern u8 D_8010D353;
-extern u8 D_8010D354;
-extern u8 D_8010D355;
-extern u8 D_8010D356;
-extern s32 gJunkShopStep;
-extern void *gDlgText;
-
 /* US 0x800C6A84 */
 void JunkShop_Greet(void) {
     s16 v;
-    void **t;
+    GlyphS **t;
     s32 n;
     void *p;
 
@@ -134,12 +112,12 @@ void JunkShop_Greet(void) {
             GsSortFastSprite(&gSprites[6], &gOt3[D_800972FC], 1);
         }
 #ifdef VERSION_JP
-        /* JP has no test of unk323 and unk344 here. It reads gDlgTextDone and
-         * gDlgTextHasMore as gDlgTextState[6] and [7], and unk238 as D_80084588. */
-        if ((gDlgTextState[6] != 0 &&
+        /* JP has no test of unk323 and unk344 here. It reads unk238 as
+         * D_80084588. */
+        if ((gDlgTextDone != 0 &&
              (D_8010D353 != 0 || D_8010D352 != 0 || gSave[0].unk238 != 0 ||
               D_8010D356 != 0)) ||
-            gDlgTextState[7] != 0) {
+            gDlgTextHasMore != 0) {
 #else
         if ((gDlgTextDone != 0 &&
              !(gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0) &&

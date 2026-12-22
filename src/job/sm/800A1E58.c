@@ -1,10 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s16 x;
-    s16 y;
-} Pos;
+#include "sm.h"
 
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
@@ -13,21 +7,6 @@ void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
-
-extern s16 D_800E4E58[][4];
-#ifdef VERSION_JP
-extern s16 D_800E472C[][4];
-extern s16 D_800E4DC8[][9];
-extern Pos D_800E4858[];
-extern s16 gTypeNames[][2];
-/* JP-only: one glyph code for each row of the second list. */
-extern s16 D_800E0350_jp[];
-#else
-extern s16 D_800E472C[][7];
-extern s16 D_800E4DC8[][12];
-extern Pos D_800E4858[];
-extern s16 gTypeNames[][7];
-#endif
 
 /* US 0x800A1E58 */
 void Dragon_DrawStatusPanel(s32 arg0, s32 arg1, s32 arg2) {

@@ -14,29 +14,6 @@ void Dlg_ResetText(void);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
-extern Unk24 D_8010DB20;
-extern Unk24 D_8010DAF8;
-extern Unk24 D_8010DB48;
-extern s32 D_8010DAE0;
-extern u8 D_8010DAA0;
-extern u8 gShopMenuFrames;
-extern u8 gShopSlideStep;
-extern s32 gShopFrameCount;
-extern u8 gShopMenuOpen;
-extern u8 gShopMenuCursor;
-extern s16 gBreedPhrase;
-extern s16 D_80100BE8;
-extern u8 D_80100BDA;
-extern u8 D_80100BE5;
-extern u8 gNurseryBoosts[];
-extern u8 D_80100BDE;
-extern s16 D_80100BDC;
-extern u8 gBreedNameSum;
-extern s32 gBreedSpecies;
-extern u8 gChoiceCursor;
-extern s32 gLabRoom;
-extern s32 gReceptionStep;
-
 /* US 0x800CB8CC */
 void Lab_Init(void) {
     func_800D6FCC(&gSprites[6], 0x1000000, 0, 0, 0, 0x2C0, 0x1F0);
@@ -72,7 +49,7 @@ void Lab_Init(void) {
     D_8010DAF8.w = 0x80;
     D_8010DAF8.h = 0x58;
     func_800D6FCC(&D_8010DB48, 0, 0x1B, 0, 0, 0x380, 0x1E9);
-    D_8010DAE0 = 0x40000000;
+    D_8010DAE0.attribute = 0x40000000;
     Tim_LoadBackground(0x10);
     Portrait_Load(0);
     gSprites[7].x = 0xC4;

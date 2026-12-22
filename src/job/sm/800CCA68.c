@@ -7,24 +7,6 @@ void Snd_PlaySe(s32 arg0);
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-extern s32 gBreedStep;
-extern s32 gLabRoom;
-extern s32 gReceptionStep;
-extern void *gDlgText;
-extern u8 D_80101C8C[];
-extern u8 D_80102494[];
-extern u8 D_801023FC[];
-extern u8 D_801022F0[];
-extern u8 D_80102258[];
-extern u8 D_801020DC[];
-extern u8 D_80101FD0[];
-extern u8 gDlgLineDone;
-extern u8 gShopSlideStep;
-extern u8 gShopMenuCursor;
-extern s16 D_80100BDC;
-extern s32 gDlgTextState[];
-extern s32 gDlgTextDone;
-
 /* US 0x800CCA68 */
 void Breed_Intro(void) {
     if (gBreedStep < 0) {
@@ -76,7 +58,7 @@ void Breed_Intro(void) {
     }
     if (gDlgLineDone != 0 && gSprites[7].x == 0 &&
         gSprites[6].r == 0x80) {
-        if ((gDlgTextState[6] != 0 && gSave[0].unk320[17].unk0 == 0) || gDlgTextState[7] != 0) {
+        if ((gDlgTextDone != 0 && gSave[0].unk320[17].unk0 == 0) || gDlgTextHasMore != 0) {
             Dlg_DrawNextIcon();
         }
     }

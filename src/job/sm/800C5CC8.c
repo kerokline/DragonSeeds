@@ -1,34 +1,5 @@
 #include "sm.h"
 
-/* A PsyQ POLY_FT4 (libgpu.h layout). */
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u8 r0;
-    /* 0x05 */ u8 g0;
-    /* 0x06 */ u8 b0;
-    /* 0x07 */ u8 code;
-    /* 0x08 */ s16 x0;
-    /* 0x0A */ s16 y0;
-    /* 0x0C */ u8 u0;
-    /* 0x0D */ u8 v0;
-    /* 0x0E */ u16 clut;
-    /* 0x10 */ s16 x1;
-    /* 0x12 */ s16 y1;
-    /* 0x14 */ u8 u1;
-    /* 0x15 */ u8 v1;
-    /* 0x16 */ u16 tpage;
-    /* 0x18 */ s16 x2;
-    /* 0x1A */ s16 y2;
-    /* 0x1C */ u8 u2;
-    /* 0x1D */ u8 v2;
-    /* 0x1E */ u16 pad1;
-    /* 0x20 */ s16 x3;
-    /* 0x22 */ s16 y3;
-    /* 0x24 */ u8 u3;
-    /* 0x25 */ u8 v3;
-    /* 0x26 */ u16 pad2;
-} POLY_FT4;
-
 /* A name has NAME_LEN glyphs of GLYPH_W pixels. */
 #ifdef VERSION_JP
 #define NAME_LEN 6
@@ -52,9 +23,6 @@ void SetShadeTex(POLY_FT4 *arg0, s32 arg1);
 void SetPolyFT4(POLY_FT4 *arg0);
 
 void Ending_DrawNumber(s32 arg0, s32 arg1, s32 arg2);
-
-extern s16 gEndingPosterZoom;
-extern u8 D_8010D300;
 
 /* US 0x800C5CC8 */
 void Ending_DrawPoster(s32 arg0) {
@@ -102,7 +70,8 @@ void Ending_DrawPoster(s32 arg0) {
         Text_DrawGlyph(gSave[0].unk320[0].unk4[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
                       (s16)(p.y0 + 0x90), 1);
     }
-    Text_SetGlyphStyle(0, D_8010D300, D_8010D300, D_8010D300, 0, 0, 0x1000, 0x1000, 0);
+    /* REFACTOR(view): the fade of the poster, read as a byte. */
+    Text_SetGlyphStyle(0, (u8)D_8010D300[0], (u8)D_8010D300[0], (u8)D_8010D300[0], 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         if (i >= ((s32)((u32)(arg0 & 0xFF) >> 3)) - (NAME_LEN + 2)) {
             break;

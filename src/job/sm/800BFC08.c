@@ -1,20 +1,7 @@
-#include "common.h"
-#include "exe.h"
+#include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-} UnkD128;
-
-extern UnkD128 gDlgTextState;
-extern UnkD128 D_8010D230;
 
 /* US steps the counters only when gPadPaused is 0. JP always steps them. */
 #ifdef VERSION_JP
@@ -31,18 +18,18 @@ void Dlg_AnimateFace(void) {
         if (gDlgTextState.unk8 != gDlgTextState.unkC && gDlgTextState.unk14 == 0) {
             t = gFrameCount & 3;
             if (t == 0) {
-                D_8010D230.unk8++;
-                t = D_8010D230.unk8 & 0xF;
+                D_8010D230[2]++;
+                t = D_8010D230[2] & 0xF;
                 if (t >= 3) {
-                    D_8010D230.unk8 = 0;
+                    D_8010D230[2] = 0;
                 }
             }
         } else {
             t = gFrameCount & 3;
             if (t == 0) {
-                D_8010D230.unk8 = 0;
+                D_8010D230[2] = 0;
                 if (Rng_Range(20) == 0) {
-                    D_8010D230.unk8 = 16;
+                    D_8010D230[2] = 16;
                 }
             }
         }

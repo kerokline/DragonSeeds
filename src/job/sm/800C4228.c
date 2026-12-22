@@ -22,40 +22,20 @@ void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 s16 Shop_SlidePos(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 unkD;
-    /* 0x0E */ u8 unkE;
-} UnkDAE0;
-
-extern u8 gWeaponShopSale;
 extern u8 gShopGearKind;
-extern u8 D_8010D322;
-extern u8 D_8010D34C;
-extern UnkDAE0 D_8010DAE0;
-extern s16 D_8010DAFC;
-extern Unk24 D_8010DAF8;
-extern Unk24 D_8010D328;
-extern s16 D_8010D2C8[];
-extern s16 D_8010D2D0[];
-extern u8 D_800F8750[][8];
-extern u8 D_800F8768[][8];
-extern u8 D_800F8920[];
-extern s16 gShopWeaponNames[][WS_NAME];
-extern s16 gShopReflectorNames[][WS_NAME];
-extern s16 gShopWeaponStats[][6];
-extern s16 gShopReflectorStats[][6];
+
+/* The first reflector of a class. The two forms give the two address codes. */
+#ifdef VERSION_JP
+#define REFLECTOR_ROW(n) (*(D_800F8920[1] + (n)))
+#else
+#define REFLECTOR_ROW(n) (D_800F8920[0][(n) + 3])
+#endif
 
 /* US 0x800C4228, JP 0x800C1B20 */
 void WeaponShop_DrawStock(s32 arg0) {
     Unk24 p;
     float scale;
-    UnkDAE0 *r;
+    GsBOXF *r;
     s16 i;
     s16 j;
     s32 name;
@@ -65,16 +45,16 @@ void WeaponShop_DrawStock(s32 arg0) {
     if (gWeaponShopSale != 0) {
         scale = 0.8f;
     }
-    D_8010DAE0.unkD = 0x32;
-    D_8010DAE0.unkC = 0;
-    D_8010DAE0.unkE = 0x96;
-    D_8010DAE0.unk4 = Shop_SlidePos(arg0, 0, D_8010D322, -0x90);
+    D_8010DAE0.g = 0x32;
+    D_8010DAE0.r = 0;
+    D_8010DAE0.b = 0x96;
+    D_8010DAE0.x = Shop_SlidePos(arg0, 0, D_8010D322, -0x90);
     func_800D6FCC(&p, 0, 0x1C, 0, 0, 0x380, 0x1E4);
     p.u = 0x90;
     p.w = 0x48;
     p.h = 0x10;
     p.y = -0x60;
-    D_8010DAFC = p.x = D_8010DAE0.unk4 + 0x28;
+    D_8010DAF8.x = p.x = D_8010DAE0.x + 0x28;
     p.v = (gShopGearKind & 1) * 32 + 0x60;
     GsSortFastSprite(&p, &gOt2[D_800972FC], 1);
     p.u = -0x10 - (D_8010D34C & 1) * 16;
@@ -85,7 +65,7 @@ void WeaponShop_DrawStock(s32 arg0) {
     }
     p.w = 0x10;
     p.h = 0x10;
-    p.x = D_8010DAE0.unk4 + 0x68;
+    p.x = D_8010DAE0.x + 0x68;
     GsSortFastSprite(&p, &gOt2[D_800972FC], 1);
     func_800D6FCC(&D_8010DAF8, 0, 0x1E, 0xB0, 0x38, 0x390, 0x1E5);
     D_8010DAF8.w = 0x50;
@@ -97,35 +77,35 @@ void WeaponShop_DrawStock(s32 arg0) {
         case 0:
             for (i = 0; i < D_8010D2C8[D_8010D34C] + 2; i++) {
                 for (j = 0; j < WS_NAME; j++) {
-                    WS_STOP(gShopWeaponNames[(D_800F8750[D_8010D34C][i] + D_800F8920[D_8010D34C]) * 2][j])
-                    Text_DrawGlyph(gShopWeaponNames[name = (D_800F8750[D_8010D34C][i] + D_800F8920[D_8010D34C]) * 2][j],
-                                  D_8010DAE0.unk4 + (s16)(j * WS_STEP + 0xA4), i * 16 + 0x28, 0x20001);
+                    WS_STOP(gShopWeaponNames[(D_800F8750[D_8010D34C][i] + D_800F8920[0][D_8010D34C]) * 2][j])
+                    Text_DrawGlyph(gShopWeaponNames[name = (D_800F8750[D_8010D34C][i] + D_800F8920[0][D_8010D34C]) * 2][j],
+                                  D_8010DAE0.x + (s16)(j * WS_STEP + 0xA4), i * 16 + 0x28, 0x20001);
                 }
-                Shop_DrawNumber(gShopWeaponStats[price = (D_800F8750[D_8010D34C][i] + D_800F8920[D_8010D34C]) * 2][0] * scale,
-                              (s16)(D_8010DAE0.unk4 + 0x134), (s16)(i * 16 + 0x28), 0x80);
+                Shop_DrawNumber(gShopWeaponStats[price = (D_800F8750[D_8010D34C][i] + D_800F8920[0][D_8010D34C]) * 2].unk0 * scale,
+                              (s16)(D_8010DAE0.x + 0x134), (s16)(i * 16 + 0x28), 0x80);
             }
             break;
         case 1:
             for (i = 0; i < D_8010D2D0[D_8010D34C] + 1; i++) {
                 for (j = 0; j < WS_NAME; j++) {
-                    WS_STOP(gShopReflectorNames[(D_800F8768[D_8010D34C][i] + D_800F8920[D_8010D34C + 3]) * 2][j])
-                    Text_DrawGlyph(gShopReflectorNames[name = (D_800F8768[D_8010D34C][i] + D_800F8920[D_8010D34C + 3]) * 2][j],
-                                  D_8010DAE0.unk4 + (s16)(j * WS_STEP + 0xA4), i * 16 + 0x28, 0x20001);
+                    WS_STOP(gShopReflectorNames[(D_800F8768[D_8010D34C][i] + REFLECTOR_ROW(D_8010D34C)) * 2][j])
+                    Text_DrawGlyph(gShopReflectorNames[name = (D_800F8768[D_8010D34C][i] + REFLECTOR_ROW(D_8010D34C)) * 2][j],
+                                  D_8010DAE0.x + (s16)(j * WS_STEP + 0xA4), i * 16 + 0x28, 0x20001);
                 }
-                Shop_DrawNumber(gShopReflectorStats[price = (D_800F8768[D_8010D34C][i] + D_800F8920[D_8010D34C + 3]) * 2][0] * scale,
-                              (s16)(D_8010DAE0.unk4 + 0x134), (s16)(i * 16 + 0x28), 0x80);
+                Shop_DrawNumber(gShopReflectorStats[price = (D_800F8768[D_8010D34C][i] + REFLECTOR_ROW(D_8010D34C)) * 2].unk0 * scale,
+                              (s16)(D_8010DAE0.x + 0x134), (s16)(i * 16 + 0x28), 0x80);
             }
             break;
     }
     r = &D_8010DAE0;
-    r->unk6 = -0x58;
-    r->unk8 = 0xA0;
-    r->unkA = 0x88;
+    r->y = -0x58;
+    r->w = 0xA0;
+    r->h = 0x88;
     GsSortBoxFill(r, &gOt3[D_800972FC], 0);
-    D_8010D328.x = r->unk4 = Shop_SlidePos(arg0, 1, D_8010D322, 0x28);
+    D_8010D328.x = r->x = Shop_SlidePos(arg0, 1, D_8010D322, 0x28);
     GsSortFastSprite(&D_8010D328, &gOt2[D_800972FC], 1);
-    r->unk6 = -0x48;
-    r->unkA = 0x68;
-    r->unk8 = 0x68;
+    r->y = -0x48;
+    r->h = 0x68;
+    r->w = 0x68;
     GsSortBoxFill(r, &gOt3[D_800972FC], 0);
 }

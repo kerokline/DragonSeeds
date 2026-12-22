@@ -14,16 +14,7 @@ void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
 s32 rsin(s32 arg0);
 void GsSortBoxFill(Unk24 *arg0, void *arg1, s32 arg2);
 void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
-void strncpy(char *arg0, char *arg1, s32 arg2);
-
-extern s16 (*D_800DF5B4[])[10];
-extern char *D_800DF5C0[];
-extern s16 D_800DF9F8[][4];
-extern s32 gNameEntryState[4];
-extern s32 D_8010D198[2];
-extern char D_8010D1A0[];
-extern s16 gNameEntryText[];
-extern char D_8009D7E8[];
+void strncpy(char *arg0, const char *arg1, s32 arg2);
 
 /* US 0x800BCF50 */
 #ifdef VERSION_JP
@@ -144,7 +135,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
                 } else if ((gPadPressed & SM_PAD_OK) && gNameEntryState[2] < 6) {
                     Snd_PlaySe(0);
                     gNameEntryText[gNameEntryState[2]] = tbl[gNameEntryState[1]][gNameEntryState[0]];
-                    strncpy(&D_8010D1A0[gNameEntryState[2] * 2],
+                    strncpy((char *)&D_8010D1A0.s[gNameEntryState[2] * 2],
                                   D_800DF5C0[((n = gNameEntryState[1] * 5) + gNameEntryState[3] * 45) * 2 + gNameEntryState[0]], 2);
                     if (++gNameEntryState[2] >= 6) {
                         gNameEntryState[0] = 6;
@@ -190,7 +181,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
         if ((gPadPressed & SM_PAD_BACK) && gNameEntryState[2] > 0) {
             Snd_PlaySe(4);
             gNameEntryText[--gNameEntryState[2]] = 0;
-            strncpy(&D_8010D1A0[gNameEntryState[2] * 2], D_8009D7E8, 2);
+            strncpy((char *)&D_8010D1A0.s[gNameEntryState[2] * 2], D_8009D7E8[0], 2);
         }
         if ((gPadPressed & 0xA) && gNameEntryState[2] < 6) {
             Snd_PlaySe(0);
@@ -414,7 +405,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
                 } else if ((gPadPressed & 0x40) && gNameEntryState[2] < 10) {
                     Snd_PlaySe(0);
                     gNameEntryText[gNameEntryState[2]] = tbl[gNameEntryState[1]][gNameEntryState[0]];
-                    strncpy(&D_8010D1A0[gNameEntryState[2] * 2],
+                    strncpy((char *)&D_8010D1A0.s[gNameEntryState[2] * 2],
                                   D_800DF5C0[((n = gNameEntryState[3] * 45), gNameEntryState[1] * 5 + n) * 2 + gNameEntryState[0]], 2);
                     if (++gNameEntryState[2] >= 10) {
                         gNameEntryState[0] = 6;
@@ -445,7 +436,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
         if ((gPadPressed & 0x10) && gNameEntryState[2] > 0) {
             Snd_PlaySe(4);
             gNameEntryText[--gNameEntryState[2]] = 0;
-            strncpy(&D_8010D1A0[gNameEntryState[2] * 2], D_8009D7E8, 2);
+            strncpy((char *)&D_8010D1A0.s[gNameEntryState[2] * 2], D_8009D7E8[0], 2);
         }
         if ((gPadPressed & 0xA) && gNameEntryState[2] < 10) {
             Snd_PlaySe(0);

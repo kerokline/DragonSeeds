@@ -13,10 +13,6 @@ typedef struct {
     u32 *clut;
 } GsIMAGE;
 
-typedef struct {
-    s16 x, y, w, h;
-} Rect8;
-
 /* Functions in the US exe that are not named yet. */
 void Snd_Unload(s32 mask);
 void Snd_LoadBgm(s32 arg0);
@@ -30,15 +26,6 @@ void GsGetTimInfo(u32 *tim, GsIMAGE *image);
 /* Functions in this overlay. */
 void Wager_PickOpponents(void);
 
-extern s32 gSceneState[8];
-/* File names in the rodata block before the jump table. */
-extern char D_8009D8D4[];
-extern char D_8009D8E0[];
-extern char D_8009D8EC[];
-extern char D_8009D8F8[];
-extern s32 D_800E48C4;
-extern Rect8 D_800E4DB0[];
-
 void TownMap_Enter(s32 place) {
     GsIMAGE image;
     s32 i;
@@ -46,7 +33,7 @@ void TownMap_Enter(s32 place) {
     s32 next;
     u8 *base;
     s32 *p;
-    Rect8 *r;
+    RECT *r;
     TexInfo *out;
 
     for (j = 1; j < 8; j++) {
@@ -97,7 +84,7 @@ void TownMap_Enter(s32 place) {
         Snd_LoadBgm(7);
         Snd_PlayBgm(0);
         File_Load(D_8009D8EC, (u8 *)0x80160000);
-        Tim_LoadBackground(D_800E48C4);
+        Tim_LoadBackground(D_800E48C4[0]);
         base = (u8 *)0x80160000;
         Lzss_Decode((u8 *)(((s32 *)base)[2] + (s32)base), (u8 *)0x80120000, 0);
         Tim_LoadAt((u32 *)0x80120000, 0x280, 0, 0x2C0, 0x1F1);
@@ -120,7 +107,7 @@ void TownMap_Enter(s32 place) {
         i = 0;
         Snd_PlayBgm(i);
         File_Load(D_8009D8EC, base);
-        Tim_LoadBackground(D_800E48C4);
+        Tim_LoadBackground(D_800E48C4[0]);
         Lzss_Decode((u8 *)(((s32 *)base)[2] + (s32)base), (u8 *)0x80120000, i);
         p = (s32 *)base;
         /* REFACTOR(weight): a copy back that changes nothing. It gives base

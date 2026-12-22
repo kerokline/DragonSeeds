@@ -33,23 +33,6 @@ void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 #define RR_PAGE_X 0x60
 #endif
 
-extern char D_8009D978[];
-extern s32 D_8010D230[];
-extern s32 gSceneState[];
-extern s32 gSceneStep;
-extern s16 D_800E4DC8[][RR_TITLE_LEN];
-#ifdef VERSION_JP
-extern s16 gSpeciesNames[][8];
-/* JP-only: the four glyphs of the date label, and one glyph of the level. */
-extern s16 D_800E0318_jp[];
-extern s16 D_800E4680;
-#else
-extern s16 gSpeciesNames[][12];
-extern s16 D_800E4780[][6];
-#endif
-extern u8 gDigitRects[][4];
-extern s16 gMonthNames[][9];
-
 /* US 0x800A6804 */
 void Records_Run(void) {
     s32 buf[8];
@@ -280,7 +263,7 @@ void Records_Run(void) {
         }
         n = gSave[0].unkC54[idx].unk20;
         Text_DrawNumber(n, x + 0x1F8, y + 0xB8, 2);
-        Text_DrawGlyph(D_800E4680, x + 0x208, y + 0xB8, 3);
+        Text_DrawGlyph(D_800E4680[0], x + 0x208, y + 0xB8, 3);
 #else
         m = 8;
         if (D_8010D230[8] - D_8010D230[1] < 9) {

@@ -7,20 +7,6 @@ void Snd_PlaySe(s32 arg0);
 u8 Shop_DrawMenu(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void Shop_DrawButtonHelp(s32 arg0);
 
-extern s32 gNurseryStep;
-extern s32 gLabRoom;
-extern s32 gReceptionStep;
-extern void *gDlgText;
-extern u8 D_80107FBC[];
-extern u8 D_801075C4[];
-extern u8 D_80100C1C[];
-extern u8 gDlgLineDone;
-extern u8 gShopMenuFrames;
-extern u8 gShopMenuCursor;
-extern u8 gShopMenuOpen;
-extern s16 D_8010D3DE;
-extern s32 gDlgTextDone;
-
 /* US 0x800D1584 */
 void Nursery_Menu(void) {
     if (gNurseryStep < 0) {
@@ -40,7 +26,7 @@ void Nursery_Menu(void) {
         return;
     }
     if (D_8010D3DE == 0 && gDlgTextDone != 0) {
-        gShopMenuOpen = Shop_DrawMenu(D_80100C1C, 2, gShopMenuCursor, gShopMenuFrames);
+        gShopMenuOpen = Shop_DrawMenu(D_80100C1C[0], 2, gShopMenuCursor, gShopMenuFrames);
 #ifdef VERSION_JP
         if (gShopMenuFrames < 10) {
             gShopMenuFrames++;

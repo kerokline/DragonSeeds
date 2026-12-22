@@ -9,16 +9,6 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                    s32 arg6);
 void Dlg_DrawNextIcon(void);
 
-extern s32 gJunkShopStep;
-extern u8 D_800FCEA4;
-extern void *gDlgText;
-extern u8 D_800FEAA8[];
-extern void *D_80100358[];
-extern u8 gDlgLineDone;
-extern u8 D_8010D35C;
-extern s32 gDlgTextHasMore;
-extern s32 gDlgTextDone;
-
 /* US 0x800C78C8 */
 void JunkShop_Leave(void) {
     s32 t = gJunkShopStep;

@@ -1,21 +1,5 @@
 #include "sm.h"
 
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 unkD;
-    /* 0x0E */ u8 unkE;
-} UnkDAE0;
-
-typedef struct {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ u8 unk2[10];
-} Unk12;
-
 /* Functions in the US exe that are not named yet. */
 void Snd_PlaySe(s32 arg0);
 void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
@@ -24,24 +8,7 @@ void GsSortFastSprite(void *arg0, void *arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-extern s32 gJunkShopStep;
 extern u8 gShopGearKind;
-extern u8 gDlgLineDone;
-extern u8 D_8010D323;
-extern u8 D_8010D322;
-extern u8 D_8010D34C;
-extern s16 D_8010D32C;
-extern u8 D_8010D328[];
-extern Unk12 gJunkWeaponStats[];
-extern Unk12 gJunkReflectorStats[];
-extern void *gDlgText;
-extern u8 D_800FF60C[];
-extern u8 D_800FFC5C[];
-extern u8 D_800FCEA4;
-extern UnkDAE0 D_8010DAE0;
-extern u8 gShopSlideStep;
-extern s32 gDlgTextState[];
-extern s32 gDlgTextDone;
 
 /* US 0x800CA080 */
 void JunkShop_SendHome(void) {
@@ -109,19 +76,19 @@ void JunkShop_SendHome(void) {
     }
     if (D_8010D322 < 32) {
         D_8010D322++;
-        D_8010DAE0.unkD = 0x32;
-        D_8010DAE0.unkC = 0;
-        D_8010DAE0.unkE = 0x96;
+        D_8010DAE0.g = 0x32;
+        D_8010DAE0.r = 0;
+        D_8010DAE0.b = 0x96;
         if (gSave[0].unk320[0].unk28[0] > D_8010D34C) {
-            D_8010D32C = D_8010DAE0.unk4 =
+            D_8010D328.x = D_8010DAE0.x =
                 (14 - D_8010D322) * (D_8010D322 - 14) - 0x70;
         } else {
-            D_8010D32C = D_8010DAE0.unk4 =
+            D_8010D328.x = D_8010DAE0.x =
                 (16 - D_8010D322) * (D_8010D322 - 16) - 0x34;
         }
-        D_8010DAE0.unk6 = -0x48;
-        D_8010DAE0.unk8 = D_8010DAE0.unkA = 0x68;
-        GsSortFastSprite(D_8010D328, &gOt2[D_800972FC], 1);
+        D_8010DAE0.y = -0x48;
+        D_8010DAE0.w = D_8010DAE0.h = 0x68;
+        GsSortFastSprite(&D_8010D328, &gOt2[D_800972FC], 1);
         GsSortBoxFill(&D_8010DAE0, &gOt2[D_800972FC], 1);
     } else if (gSprites[7].x > 0) {
         if (gShopSlideStep < 16) {
@@ -136,7 +103,7 @@ void JunkShop_SendHome(void) {
     }
 #else
     if (gDlgLineDone != 0 && gSprites[7].x == 0) {
-        if (gDlgTextState[6] != 0 || (gDlgTextState[7] != 0 && gDlgText == D_800FF60C)) {
+        if (gDlgTextDone != 0 || (gDlgTextHasMore != 0 && gDlgText == D_800FF60C)) {
             Dlg_DrawNextIcon();
         }
     }

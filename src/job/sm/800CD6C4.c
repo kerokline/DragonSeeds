@@ -27,47 +27,6 @@ void func_800D6FCC(Unk24 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
 #define BP_UNPAUSED (gPadPaused == 0)
 #endif
 
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 unkD;
-    /* 0x0E */ u8 unkE;
-} UnkDAE0;
-
-extern s16 gBreedWordsFirst[][BP_WORD_1];
-extern s16 gBreedWordLink[];
-extern s16 gBreedWordsSecond[][BP_WORD_2];
-extern u8 gShopMenuOpen;
-extern s32 gChoiceFrames;
-extern u8 gChoiceCursor;
-extern u8 gBreedPhraseCursor;
-extern s32 gBreedSpecies;
-extern s16 gBreedPhrase;
-extern s16 D_80100BE8;
-extern u8 gDlgLineDone;
-extern u8 D_80103484[];
-extern u8 D_80103600[];
-extern u16 D_8010ADF4[];
-extern u16 D_8010ADFC[];
-extern s16 D_8010AE08[];
-extern s32 gDlgTextDone;
-extern s32 gDlgTextHasMore;
-extern s32 gBreedStep;
-extern UnkDAE0 D_8010DAE0;
-extern void *gDlgText;
-extern Unk24 D_8010DB20;
-extern s32 gShopFrameCount;
-#ifdef VERSION_JP
-extern s16 D_8009C924_jp[]; /* 0x16D phrases that JP refuses */
-extern s16 D_800F9EE0_jp[][13];
-extern u8 D_800F6094_jp[];
-extern u8 D_800F9F62_jp; /* 0: the phrase is in that list */
-#endif
-
 /* US 0x800CD6C4, JP 0x800CAE80 */
 void Breed_PhraseSelect(void) {
     s16 i = 0;
@@ -186,38 +145,38 @@ void Breed_PhraseSelect(void) {
         x += 8;
 #endif
     }
-    D_8010DAE0.unk0 = 0x40000000;
+    D_8010DAE0.attribute = 0x40000000;
     for (i = 0; i < 3; i++) {
         if (gBreedPhraseCursor == i) {
-            D_8010DAE0.unkC = D_8010DAE0.unkD = D_8010DAE0.unkE = D_80100BE8;
+            D_8010DAE0.r = D_8010DAE0.g = D_8010DAE0.b = D_80100BE8;
         } else {
-            D_8010DAE0.unkC = D_8010DAE0.unkD = D_8010DAE0.unkE = 0;
+            D_8010DAE0.r = D_8010DAE0.g = D_8010DAE0.b = 0;
         }
 #ifdef VERSION_JP
         v = i * 64;
-        D_8010DAE0.unk4 = (s16)(i % 2) * 16 + v - 0x90;
-        D_8010DAE0.unk6 = -0x28;
-        D_8010DAE0.unk8 = 0x40 - (s16)(i % 2) * 32;
-        D_8010DAE0.unkA = 0x10;
+        D_8010DAE0.x = (s16)(i % 2) * 16 + v - 0x90;
+        D_8010DAE0.y = -0x28;
+        D_8010DAE0.w = 0x40 - (s16)(i % 2) * 32;
+        D_8010DAE0.h = 0x10;
 #else
         switch (i) {
         case 0:
-            D_8010DAE0.unk4 = -0x98;
-            D_8010DAE0.unk6 = -0x28;
-            D_8010DAE0.unk8 = 0x58;
-            D_8010DAE0.unkA = 0x10;
+            D_8010DAE0.x = -0x98;
+            D_8010DAE0.y = -0x28;
+            D_8010DAE0.w = 0x58;
+            D_8010DAE0.h = 0x10;
             break;
         case 1:
-            D_8010DAE0.unk4 = -0x34;
-            D_8010DAE0.unk6 = -0x28;
-            D_8010DAE0.unk8 = 0x10;
-            D_8010DAE0.unkA = 0x10;
+            D_8010DAE0.x = -0x34;
+            D_8010DAE0.y = -0x28;
+            D_8010DAE0.w = 0x10;
+            D_8010DAE0.h = 0x10;
             break;
         case 2:
-            D_8010DAE0.unk4 = -0x18;
-            D_8010DAE0.unk6 = -0x28;
-            D_8010DAE0.unk8 = 0x48;
-            D_8010DAE0.unkA = 0x10;
+            D_8010DAE0.x = -0x18;
+            D_8010DAE0.y = -0x28;
+            D_8010DAE0.w = 0x48;
+            D_8010DAE0.h = 0x10;
             break;
         }
 #endif

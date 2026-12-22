@@ -4,12 +4,6 @@
 void Tim_LoadBackground(s32 arg0);
 void Portrait_Load(s32 arg0);
 
-extern s32 gLabRoom;
-extern u8 gShopSlideStep;
-extern u8 gShopMenuCursor;
-extern s32 gBreedStep;
-extern void (*gBreedSteps[])(void);
-
 /* US 0x800CC99C */
 void Lab_BreedRoom(void) {
     s32 flag = 0x80000000;

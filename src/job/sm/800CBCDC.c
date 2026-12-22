@@ -4,15 +4,6 @@
 void Tim_LoadBackground(s32 arg0);
 void Portrait_Load(s32 arg0);
 
-extern s32 gLabRoom;
-extern u8 gShopMenuFrames;
-extern u8 gShopSlideStep;
-extern s32 gReceptionStep;
-extern s32 gBreedStep;
-extern s32 gBiobankStep;
-extern s32 gNurseryStep;
-extern void (*gReceptionSteps[])(void);
-
 /* US 0x800CBCDC */
 void Lab_Reception(void) {
     s32 flag = 0x80000000;

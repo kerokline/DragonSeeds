@@ -1,10 +1,7 @@
-#include "common.h"
-#include "exe.h"
+#include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
 void GsSortFastSprite(void *arg0, void *arg1, s32 arg2);
-
-extern u8 D_8010DE18[];
 
 /* US 0x800DD614 */
 void SpecialGame_DrawPickIcon(void) {

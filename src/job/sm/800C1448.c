@@ -8,18 +8,6 @@ u8 Shop_DrawMenu(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void Shop_DrawButtonHelp(s32 arg0);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-extern s32 gWeaponShopStep;
-extern void *gDlgText;
-extern u8 D_800F9F9C[];
-extern u8 D_800F89C4[];
-extern u8 gDlgLineDone;
-extern u8 gShopMenuCursor;
-extern u8 gShopMenuOpen;
-extern u8 gShopSlideStep;
-extern u8 gShopMenuFrames;
-extern u8 D_8010D322;
-extern s32 D_8010D294;
-extern s32 gDlgTextDone;
 extern u8 gShopGearKind;
 
 /* US also tests gDlgLineDone before it reads the pad. JP does not. */
@@ -58,7 +46,7 @@ void WeaponShop_Browse(void) {
         }
     }
     if (gSprites[7].x != 0x100 && gDlgTextDone != 0) {
-        gShopMenuOpen = Shop_DrawMenu(D_800F89C4, 2, gShopMenuCursor, gShopMenuFrames);
+        gShopMenuOpen = Shop_DrawMenu(D_800F89C4[0], 2, gShopMenuCursor, gShopMenuFrames);
 #ifdef VERSION_JP
         if (gShopMenuFrames < 12) {
             gShopMenuFrames++;

@@ -9,15 +9,6 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                    s32 arg6);
 void Dlg_DrawNextIcon(void);
 
-extern s32 gWeaponShopStep;
-extern void *gDlgText;
-extern u8 D_800FB42C[];
-extern void *D_800FB538[];
-extern s16 D_8010D298;
-extern u8 gDlgLineDone;
-extern s32 gDlgTextHasMore;
-extern s32 gDlgTextDone;
-
 /* US 0x800C1744 */
 void WeaponShop_Leave(void) {
     if (gWeaponShopStep < 0) {

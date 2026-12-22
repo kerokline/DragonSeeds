@@ -1,10 +1,5 @@
 #include "sm.h"
 
-typedef struct {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ u8 unk2[10];
-} Unk12;
-
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
 void Snd_PlaySe(s32 arg0);
@@ -14,26 +9,7 @@ s32 Menu_DrawChoices(s32 arg0, s32 arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-extern s32 gJunkShopStep;
-extern u8 D_8010D362;
-extern u8 D_8010D363;
 extern u8 gShopGearKind;
-extern u8 D_8010D323;
-extern u8 D_8010D322;
-extern u8 D_8010D34C;
-extern Unk12 gJunkWeaponStats[];
-extern Unk12 gJunkReflectorStats[];
-extern void *gDlgText;
-extern u8 gDlgEmptyLine[];
-extern u8 D_800FEA10[];
-extern u8 D_800FFA20[];
-extern void *D_800FF5FC[];
-extern u8 gDlgLineDone;
-extern u8 gShopSlideStep;
-extern u8 gChoiceCursor;
-extern s32 gChoiceFrames;
-extern s32 gDlgTextDone;
-extern s32 gDlgTextState[];
 
 /* US 0x800C9444 */
 void JunkShop_AskEquip(void) {
@@ -122,7 +98,7 @@ void JunkShop_AskEquip(void) {
     }
 check:
     if (D_8010D362 != 0) {
-        if (gDlgTextState[6] != 0) {
+        if (gDlgTextDone != 0) {
             if (D_8010D363 == 1) {
                 if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
@@ -166,7 +142,7 @@ check:
                 } else if (gPadPressed & SM_PAD_BACK) {
                     Snd_PlaySe(4);
                     gJunkShopStep = 0x8000000A;
-                } else if ((gPadRepeat & 0x5000) && gDlgTextState[6] != 0) {
+                } else if ((gPadRepeat & 0x5000) && gDlgTextDone != 0) {
                     Snd_PlaySe(0);
                     gChoiceCursor ^= 1;
                 }

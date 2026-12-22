@@ -5,16 +5,6 @@ void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB,
                    s32 argC);
 
-/* A block with no alignment (it is copied with lwl/lwr). It is 0x1F bytes on
- * US and 0x11 bytes on JP. */
-typedef struct {
-#ifdef VERSION_JP
-    u8 unk0[0x11];
-#else
-    u8 unk0[0x1F];
-#endif
-} Unk1F;
-
 /* Screen positions and buffer sizes that differ between the regions. */
 #ifdef VERSION_JP
 #define DIGIT_X 0xE0
@@ -25,11 +15,6 @@ typedef struct {
 #define BUF_LEN 16
 #define DIGIT_W 8
 #endif
-
-extern s32 gNameEntryState[4];
-extern s16 gNameEntryText[BUF_LEN];
-extern Unk1F D_8010D1A0;
-extern Unk1F D_8009E050;
 
 /* US 0x800BCD6C */
 void NameEntry_Reset(void) {

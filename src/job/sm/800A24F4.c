@@ -1,14 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ s16 unk2;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-} Stat;
+#include "sm.h"
 
 /* JP draws fewer, wider glyphs (measured against the JP twin). The
  * VERSION_JP Rec fields are at 0x10 less from unk62 on. */
@@ -39,14 +29,6 @@ void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
-
-extern s16 D_800E47B8[][HEAD_COLS];
-extern s16 D_800E4848[];
-extern s16 gWeaponNames[][NAME_COLS];
-extern s16 gReflectorNames[][NAME_COLS];
-extern s16 D_800E4E78[];
-extern Stat gWeaponStats[];
-extern Stat gReflectorStats[];
 
 /* US 0x800A24F4 */
 void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {

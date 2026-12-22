@@ -33,25 +33,7 @@ typedef struct {
 #define UNK29D_AT(i) gSave[0].unk29D[i]
 #endif
 
-extern s32 gWeaponShopStep;
 extern u8 gShopGearKind;
-extern const u8 D_8009E0DC[];
-extern const u8 D_8009E0E0[];
-extern u8 D_800F8750[][8];
-extern u8 D_800F8768[][8];
-extern s16 gShopWeaponStats[][6];
-extern s16 gShopReflectorStats[][6];
-extern u8 D_8010D34C;
-extern u8 D_8010D323;
-extern u8 D_8010D322;
-extern void *gDlgText;
-extern u8 D_800FA2E0[];
-extern u8 D_800FA3EC[];
-extern u8 gDlgLineDone;
-extern s16 D_8010DAE4;
-extern u8 gShopSlideStep;
-extern s32 gDlgTextState[];
-extern s32 gDlgTextDone;
 
 /* US 0x800C37BC */
 void WeaponShop_SendHome(void) {
@@ -68,7 +50,7 @@ void WeaponShop_SendHome(void) {
                     gDlgText = D_800FA3EC;
                     gSave[0].unk224 +=
                         gShopWeaponStats[idx = (D_8009E0DC[D_8010D34C] +
-                                          D_800F8750[D_8010D34C][D_8010D323] - 0x2C) * 2][0];
+                                          D_800F8750[D_8010D34C][D_8010D323] - 0x2C) * 2].unk0;
                     if (gSave[0].unk224 > 99999999) {
                         gSave[0].unk224 = 99999999;
                     }
@@ -85,7 +67,7 @@ void WeaponShop_SendHome(void) {
                     gDlgText = D_800FA3EC;
                     gSave[0].unk224 +=
                         gShopReflectorStats[idx = (D_8009E0E0[D_8010D34C] +
-                                          D_800F8768[D_8010D34C][D_8010D323] - 5) * 2][0];
+                                          D_800F8768[D_8010D34C][D_8010D323] - 5) * 2].unk0;
                     if (gSave[0].unk224 > 99999999) {
                         gSave[0].unk224 = 99999999;
                     }
@@ -117,7 +99,7 @@ void WeaponShop_SendHome(void) {
         }
         gDlgLineDone = 0;
     }
-    if (D_8010DAE4 < 0x128 && D_8010D322 < 16) {
+    if (D_8010DAE0.x < 0x128 && D_8010D322 < 16) {
         D_8010D322++;
         WeaponShop_DrawStock(1);
     } else if (gSprites[7].x > 0) {
@@ -131,7 +113,7 @@ void WeaponShop_SendHome(void) {
 #ifdef VERSION_JP
     if (gDlgLineDone != 0 && gSprites[7].x == 0 && gDlgTextDone != 0) {
 #else
-    if (gDlgLineDone != 0 && gSprites[7].x == 0 && (gDlgTextState[6] != 0 || gDlgTextState[7] != 0)) {
+    if (gDlgLineDone != 0 && gSprites[7].x == 0 && (gDlgTextDone != 0 || gDlgTextHasMore != 0)) {
 #endif
         Dlg_DrawNextIcon();
     }

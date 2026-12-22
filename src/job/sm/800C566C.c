@@ -10,11 +10,6 @@ void Ending_DrawPoster(s32 arg0);
 void Ending_ResetScroll(void);
 
 extern u8 gEndingStep;
-extern u8 D_800F8928[];
-extern u8 D_800F8958[];
-extern u8 D_8010D2C4;
-extern u8 D_8010D2C5;
-extern s16 gEndingPosterZoom;
 
 /* US 0x800C566C */
 s32 Ending_Run(s32 arg0) {

@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
 void DrawSync(s32 arg0);
@@ -10,26 +9,6 @@ void Dlg_ResetText(void);
 void Shop_DrawHost(void);
 void Shop_DrawMoney(void);
 void Shop_DrawBackground(void);
-
-extern u8 gShopSlideStep;
-extern u8 D_8010D350;
-extern u8 D_8010D351;
-extern u8 D_8010D322;
-extern u8 gDlgLineDone;
-extern u8 *gDlgText;
-extern u8 D_800FD8E8[];
-extern u8 D_800FDBBC[];
-extern u8 D_800FDC54[];
-extern u8 D_800FD628[];
-extern s32 gJunkShopStep;
-extern void (*gJunkShopSteps[])(void);
-#ifdef VERSION_JP
-/* JP-only text objects (JP addresses). */
-extern u8 D_800F2714_jp[];
-extern u8 D_800F2A4C_jp[];
-extern u8 D_800F28AC_jp[];
-extern u8 D_800F2AB4_jp[];
-#endif
 
 /* US 0x800C6390 */
 void JunkShop_RunStep(void) {
@@ -46,11 +25,11 @@ void JunkShop_RunStep(void) {
         if (gDlgLineDone != 0) {
             if (gSprites[7].x == 0) {
 #ifdef VERSION_JP
-                if (gDlgText == D_800F2714_jp || gDlgText == D_800F2A4C_jp) {
+                if (gDlgText == D_800FD628 || gDlgText == D_800FDBBC) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0, -1);
-                } else if (gDlgText == D_800F28AC_jp) {
+                } else if (gDlgText == D_800FD8E8) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 3, -1);
-                } else if (gDlgText == D_800F2AB4_jp) {
+                } else if (gDlgText == D_800FDC54) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 2, -1);
                 } else {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);

@@ -23,21 +23,11 @@ void Dlg_DrawPageIconIfMore(s32 arg0);
 void Dlg_AnimateFace(s32 arg0);
 void Dlg_DrawText(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-extern char D_8009DE74[];
-extern s32 D_8010D230[];
-extern s32 D_8010D234;
-extern s32 D_800E48D4;
-extern s32 D_800E48F4;
-extern s32 gSceneState[];
-extern s32 gSceneStep;
-extern s32 D_800F37B4[];
-extern s32 gDlgTextDone;
-
 /* US 0x800B88F8. The first argument of Dlg_DrawText goes through a local:
    then the -1 stack argument is stored from $a3, as in retail. */
 void ForestFarewell_Run(void) {
     s32 i;
-    s32 arg;
+    GlyphS *arg;
 
     if (D_8008A778.s.unk2 != 0) {
         Snd_LoadBgm(6);
@@ -54,8 +44,8 @@ void ForestFarewell_Run(void) {
         Sprite_Set(7, 1, 0x1C0, 0x100, 0x1000000, 0x90, 0x10, 0xB0, 0xE0, 0, 0, 0x2C0, 0x1F2);
         Sprite_Set(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
         Sprite_Set(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
-        Tim_LoadBackground(D_800E48D4);
-        Portrait_Load(D_800E48F4);
+        Tim_LoadBackground(D_800E48C4[4]);
+        Portrait_Load(D_800E48E4[4]);
         Snd_PlayBgm(0);
         D_8009386C = 0;
         gSceneStep = 0;
@@ -74,15 +64,15 @@ void ForestFarewell_Run(void) {
     case 2:
         Dlg_ResetText();
         if (!(gSave[0].unkC4A & 0x10)) {
-            D_8010D234 = 0;
+            D_8010D230[1] = 0;
         } else {
-            D_8010D234 = 1;
+            D_8010D230[1] = 1;
         }
         gSave[0].unkC4A |= 0x10;
         gSceneState[1]++;
     case 3:
-        arg = D_800F37B4[D_8010D234];
-        Dlg_DrawText(arg, 8, 0xB0, -1, -1);
+        arg = D_800F37B4[D_8010D230[1]];
+        Dlg_DrawText((s32)arg, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             gSceneState[1]++;
@@ -97,8 +87,8 @@ void ForestFarewell_Run(void) {
         if (gFade.unk6 == 0) {
             gSceneState[1]++;
         }
-        arg = D_800F37B4[D_8010D234];
-        Dlg_DrawText(arg, 8, 0xB0, -1, -1);
+        arg = D_800F37B4[D_8010D230[1]];
+        Dlg_DrawText((s32)arg, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         break;
     default:

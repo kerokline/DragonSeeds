@@ -9,52 +9,7 @@ void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 s32 Menu_DrawChoices(s32 sel, s32 row, s32 count);
 void Dlg_DrawNextIcon(void);
 
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 unkD;
-    /* 0x0E */ u8 unkE;
-} UnkDAE0;
-
-/* A text line of 2-byte glyphs. On JP it starts at 0x34 and has 13
- * glyphs. */
-typedef struct {
-#ifdef VERSION_JP
-    /* 0x00 */ u8 unk0[0x34];
-    /* 0x34 */ s16 unk98[13];
-#else
-    /* 0x00 */ u8 unk0[0x98];
-    /* 0x98 */ s16 unk98[19];
-#endif
-} UnkFFAB8;
-
-extern s32 gJunkShopStep;
 extern u8 gShopGearKind;
-extern s16 gJunkWeaponStats[][6];
-extern s16 gJunkReflectorStats[][6];
-extern u8 D_8010D34C;
-extern u8 D_8010D323;
-extern u8 D_8010D322;
-extern void *gDlgText;
-extern UnkFFAB8 D_800FFAB8;
-extern u8 D_800FFBC4[];
-extern u8 gDlgLineDone;
-extern u8 gChoiceCursor;
-extern s32 gChoiceFrames;
-extern s16 D_8010D36A;
-extern s16 D_8010D36C;
-extern s16 D_8010D364;
-extern s16 D_8010D366;
-extern s16 D_8010D368;
-extern s8 D_800FCEA4;
-extern UnkDAE0 D_8010DAE0;
-extern Unk24 D_8010D328;
-extern s32 gDlgTextState[];
-extern s32 gDlgTextDone;
 
 /* US 0x800C9A44 */
 void JunkShop_OldGear(void) {
@@ -83,10 +38,10 @@ void JunkShop_OldGear(void) {
             if (D_8010D36C != 0) {
                 switch (gShopGearKind & 1) {
                 case 0:
-                    D_8010D364 = gJunkWeaponStats[gSave[0].unk320[0].unk6F[0].unk0][0] / 4;
+                    D_8010D364 = gJunkWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk0 / 4;
                     break;
                 case 1:
-                    D_8010D364 = gJunkReflectorStats[gSave[0].unk320[0].unk6F[1].unk0][0] / 4;
+                    D_8010D364 = gJunkReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk0 / 4;
                     break;
                 }
                 D_8010D366 = 0;
@@ -104,12 +59,12 @@ void JunkShop_OldGear(void) {
 #ifdef VERSION_JP
                 for (i = 0; i < 13; i++) {
                     if (i < D_8010D366) {
-                        D_800FFAB8.unk98[D_8010D366 - (i + 1)] = D_8010D368 % 10 + 0x21;
+                        D_800FFAB8[JUNK_TOTAL_ROW][D_8010D366 - (i + 1)] = D_8010D368 % 10 + 0x21;
                         D_8010D368 /= 10;
                     } else if (i < D_8010D366 + 6) {
-                        D_800FFAB8.unk98[i] = tail[i - D_8010D366];
+                        D_800FFAB8[JUNK_TOTAL_ROW][i] = tail[i - D_8010D366];
                     } else {
-                        D_800FFAB8.unk98[i] = 0;
+                        D_800FFAB8[JUNK_TOTAL_ROW][i] = 0;
                     }
                 }
 #else
@@ -117,18 +72,18 @@ void JunkShop_OldGear(void) {
                     if (i <= D_8010D366 + 3) {
                         s32 t = i - 7;
 
-                        D_800FFAB8.unk98[D_8010D366 - t] = D_8010D368 % 10 + 0x5B6;
+                        D_800FFAB8[JUNK_TOTAL_ROW][D_8010D366 - t] = D_8010D368 % 10 + 0x5B6;
                         D_8010D368 /= 10;
                     } else if (D_8010D366 + 5 >= i) {
                         s32 t;
 
-                        D_800FFAB8.unk98[i] = tail[(t = i - 4) - D_8010D366];
+                        D_800FFAB8[JUNK_TOTAL_ROW][i] = tail[(t = i - 4) - D_8010D366];
                     } else {
-                        D_800FFAB8.unk98[i] = 0;
+                        D_800FFAB8[JUNK_TOTAL_ROW][i] = 0;
                     }
                 }
 #endif
-                gDlgText = &D_800FFAB8;
+                gDlgText = D_800FFAB8;
                 gDlgLineDone = 0;
                 gChoiceCursor = 0;
                 gChoiceFrames = 0;
@@ -147,13 +102,13 @@ void JunkShop_OldGear(void) {
         if (D_8010D36A != 0 && D_8010D322 < 14) {
             D_8010D322++;
         }
-        D_8010DAE0.unkD = 0x32;
-        D_8010DAE0.unkE = 0x96;
-        D_8010DAE0.unk6 = -0x48;
-        D_8010DAE0.unkC = 0;
-        D_8010DAE0.unkA = 0x68;
-        D_8010DAE0.unk8 = 0x68;
-        D_8010D328.x = D_8010DAE0.unk4 = (14 - D_8010D322) * (D_8010D322 - 14) - 0x70;
+        D_8010DAE0.g = 0x32;
+        D_8010DAE0.b = 0x96;
+        D_8010DAE0.y = -0x48;
+        D_8010DAE0.r = 0;
+        D_8010DAE0.h = 0x68;
+        D_8010DAE0.w = 0x68;
+        D_8010D328.x = D_8010DAE0.x = (14 - D_8010D322) * (D_8010D322 - 14) - 0x70;
         GsSortFastSprite(&D_8010D328, &gOt2[D_800972FC], 1);
         GsSortBoxFill(&D_8010DAE0, &gOt2[D_800972FC], 1);
         if (D_8010D36A != 0) {
@@ -167,14 +122,14 @@ void JunkShop_OldGear(void) {
 #ifdef VERSION_JP
             if (gDlgTextDone != 0 && ok != 0) {
 #else
-            if (gDlgTextState[7] != 0) {
+            if (gDlgTextHasMore != 0) {
                 Dlg_DrawNextIcon();
                 if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
                 }
                 return;
             }
-            if (gDlgTextState[6] != 0 && ok != 0) {
+            if (gDlgTextDone != 0 && ok != 0) {
 #endif
                 if (gPadPressed & SM_PAD_OK) {
                     Snd_PlaySe(1);

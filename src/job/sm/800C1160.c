@@ -6,19 +6,7 @@ void Snd_PlaySe(s32 arg0);
 u8 Shop_DrawMenu(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void Shop_DrawButtonHelp(s32 arg0);
 
-extern s32 gWeaponShopStep;
-extern void *gDlgText;
-extern u8 D_800F9E6C[];
-extern u8 D_800F89B4[];
-extern u8 gDlgLineDone;
-extern u8 D_8010D322;
-extern u8 gShopMenuFrames;
-extern u8 D_8010D323;
-extern u8 D_8010D34C;
 extern u8 gShopGearKind;
-extern u8 gShopMenuCursor;
-extern u8 gShopMenuOpen;
-extern s32 gDlgTextDone;
 
 /* US 0x800C1160 */
 void WeaponShop_Menu(void) {
@@ -41,7 +29,7 @@ void WeaponShop_Menu(void) {
         gShopMenuOpen = 0;
     }
     if (gDlgTextDone != 0) {
-        gShopMenuOpen = Shop_DrawMenu(D_800F89B4, 3, gShopMenuCursor, gShopMenuFrames);
+        gShopMenuOpen = Shop_DrawMenu(D_800F89B4[0], 3, gShopMenuCursor, gShopMenuFrames);
 #ifdef VERSION_JP
         if (gShopMenuFrames < 12) {
             gShopMenuFrames++;

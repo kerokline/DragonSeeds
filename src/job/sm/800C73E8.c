@@ -11,26 +11,6 @@ s32 Menu_DrawChoices(s32 arg0, s32 arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-extern s32 gJunkShopStep;
-extern u8 D_800FCEA4;
-extern s16 D_8010D380;
-extern u8 gDlgLineDone;
-extern u8 D_8010D322;
-extern u8 gShopSlideStep;
-extern s16 D_8010D358;
-extern s16 D_8010D35A;
-extern u8 gChoiceCursor;
-extern s32 gChoiceFrames;
-extern void *D_800FF374[];
-extern s32 gJunkDayItems[];
-extern void *gDlgText;
-extern u8 D_8010DAB8[];
-extern s32 gDlgTextDone;
-extern s32 gDlgTextHasMore;
-extern u8 D_800FF988[];
-extern u8 D_80100AB4[];
-extern u8 gShopMenuFrames;
-
 /* US 0x800C73E8 */
 void JunkShop_BuyItem(void) {
     s32 ok = 0;
@@ -71,7 +51,7 @@ void JunkShop_BuyItem(void) {
         JunkShop_DrawItems();
     }
     if (D_8010D35A != 0) {
-        GsSortPoly(D_8010DAB8, &gOt3[D_800972FC], 0);
+        GsSortPoly(&D_8010DAB8, &gOt3[D_800972FC], 0);
         if (gDlgLineDone != 0) {
             Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
         } else {

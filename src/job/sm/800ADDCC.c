@@ -1,10 +1,5 @@
-#include "common.h"
-#include "exe.h"
+#include "sm.h"
 
-extern u8 D_800EA8B4[];
-extern u8 D_800E4A64[];
-extern u8 D_800EA8EC[];
-extern char D_8009DCB0[];
 s32 Rng_Range(s32);
 void printf(char *);
 
@@ -18,7 +13,7 @@ void Wager_PickOpponents(void) {
 #endif
     s32 t2 = (s32)D_800E4A64;
     WagerOpponent *p = gWagerOpponents;
-    u8 *q = D_800EA8EC;
+    u8 *q = D_800EA8EC[0];
     s32 r;
 
 top:

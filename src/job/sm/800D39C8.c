@@ -1,45 +1,5 @@
 #include "sm.h"
 
-/* A PsyQ POLY_FT4 (libgpu.h layout). */
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u8 r0;
-    /* 0x05 */ u8 g0;
-    /* 0x06 */ u8 b0;
-    /* 0x07 */ u8 code;
-    /* 0x08 */ s16 x0;
-    /* 0x0A */ s16 y0;
-    /* 0x0C */ u8 u0;
-    /* 0x0D */ u8 v0;
-    /* 0x0E */ u16 clut;
-    /* 0x10 */ s16 x1;
-    /* 0x12 */ s16 y1;
-    /* 0x14 */ u8 u1;
-    /* 0x15 */ u8 v1;
-    /* 0x16 */ u16 tpage;
-    /* 0x18 */ s16 x2;
-    /* 0x1A */ s16 y2;
-    /* 0x1C */ u8 u2;
-    /* 0x1D */ u8 v2;
-    /* 0x1E */ u16 pad1;
-    /* 0x20 */ s16 x3;
-    /* 0x22 */ s16 y3;
-    /* 0x24 */ u8 u3;
-    /* 0x25 */ u8 v3;
-    /* 0x26 */ u16 pad2;
-} POLY_FT4;
-
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 unkD;
-    /* 0x0E */ u8 unkE;
-} UnkDAE0;
-
 /* Functions in the US exe that are not named yet. */
 void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 void GsSortPoly(void *arg0, void *arg1, s32 arg2);
@@ -47,10 +7,6 @@ u16 GetClut(s32 arg0, s32 arg1);
 void SetSemiTrans(POLY_FT4 *arg0, s32 arg1);
 void SetShadeTex(POLY_FT4 *arg0, s32 arg1);
 void SetPolyFT4(POLY_FT4 *arg0);
-
-extern u16 D_8010AE10[][4];
-extern s32 gChoiceFrames;
-extern UnkDAE0 D_8010DAE0;
 
 /* US 0x800D39C8 */
 s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
@@ -155,32 +111,32 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
         GsSortPoly(&p, &gOt0[D_800972FC], 0);
     }
     for (i = 0; i < count; i++) {
-        D_8010DAE0.unk0 = 0x40000000;
+        D_8010DAE0.attribute = 0x40000000;
         if (gChoiceFrames < i + 8) {
             if (i < gChoiceFrames) {
-                D_8010DAE0.unk4 = 0x2C;
-                D_8010DAE0.unk6 = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
-                D_8010DAE0.unk8 = 0x38;
-                D_8010DAE0.unkA = (gChoiceFrames - i) * 2;
+                D_8010DAE0.x = 0x2C;
+                D_8010DAE0.y = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
+                D_8010DAE0.w = 0x38;
+                D_8010DAE0.h = (gChoiceFrames - i) * 2;
             } else {
-                D_8010DAE0.unk4 = 0x2C;
-                D_8010DAE0.unk6 = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
-                D_8010DAE0.unk8 = 0x38;
-                D_8010DAE0.unkA = 0;
+                D_8010DAE0.x = 0x2C;
+                D_8010DAE0.y = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
+                D_8010DAE0.w = 0x38;
+                D_8010DAE0.h = 0;
             }
         } else {
-            D_8010DAE0.unk6 = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
-            D_8010DAE0.unk4 = 0x2C;
-            D_8010DAE0.unk8 = 0x38;
-            D_8010DAE0.unkA = 0x12;
+            D_8010DAE0.y = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
+            D_8010DAE0.x = 0x2C;
+            D_8010DAE0.w = 0x38;
+            D_8010DAE0.h = 0x12;
         }
         if (sel == i && p.y0 == p.y3 - 0x18) {
-            D_8010DAE0.unkC = 0xFF;
+            D_8010DAE0.r = 0xFF;
         } else {
-            D_8010DAE0.unkC = 0;
+            D_8010DAE0.r = 0;
         }
-        D_8010DAE0.unkD = 0;
-        D_8010DAE0.unkE = 0;
+        D_8010DAE0.g = 0;
+        D_8010DAE0.b = 0;
         GsSortBoxFill(&D_8010DAE0, &gOt2[D_800972FC], 1);
     }
 #ifdef VERSION_JP

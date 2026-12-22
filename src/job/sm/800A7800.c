@@ -18,14 +18,6 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                    s32 arg6);
 void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-extern s32 D_8010D230[];
-extern u8 gDigitRects[][4];
-extern s16 gMonthNames[][9];
-#ifdef VERSION_JP
-/* JP-only: the four glyphs of the date label. */
-extern s16 D_800E0318_jp[];
-#endif
-
 /* US 0x800A7800 */
 void Rest_Run(void) {
     s32 buf[8];

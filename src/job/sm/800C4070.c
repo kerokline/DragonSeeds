@@ -8,19 +8,6 @@ void Shop_DrawNumber(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 unkD;
-    /* 0x0E */ u8 unkE;
-} UnkDAE0;
-
-extern UnkDAE0 D_8010DAE0;
-
 /* US 0x800C4070 */
 void Shop_DrawMoney(void) {
     s32 n = gSave[0].unk224;
@@ -42,12 +29,12 @@ void Shop_DrawMoney(void) {
     gSprites[6].x = 0x50;
     gSprites[6].y = -0x60;
     GsSortFastSprite(&gSprites[6], &gOt3[D_800972FC], 1);
-    D_8010DAE0.unkD = 0x32;
-    D_8010DAE0.unkC = 0;
-    D_8010DAE0.unkE = 0x96;
-    D_8010DAE0.unk4 = 0x52;
-    D_8010DAE0.unk6 = -0x5E;
-    D_8010DAE0.unk8 = 0x3C;
-    D_8010DAE0.unkA = 0xC;
+    D_8010DAE0.g = 0x32;
+    D_8010DAE0.r = 0;
+    D_8010DAE0.b = 0x96;
+    D_8010DAE0.x = 0x52;
+    D_8010DAE0.y = -0x5E;
+    D_8010DAE0.w = 0x3C;
+    D_8010DAE0.h = 0xC;
     GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 1);
 }
