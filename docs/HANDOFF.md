@@ -81,32 +81,34 @@ the result in the doc it belongs to.
        "The order of work" is the data lanes of the images.
        [`native-data.md`](native-data.md), "How to do the next image",
        is the procedure.
-     - Done in step 2: O1, TM, VM, CM, DM, VS and the exe (2026-12-22).
-       Next: SM, the last image. SM has 1,020 definitions on US, and 102
-       of them need a person ([`data-map.md`](data-map.md), section 9).
-       Measured sizes of the lanes: DM (159 definitions) took one Opus
-       lane-run of 20 minutes, the exe 13 minutes, and VS (544
-       definitions, 372 all zero) one lane-run of 30 minutes. The VS
-       lane moved all ranges in one step. Estimate, not measured: SM is
-       2 or 3 lane-runs, because of its 401 text objects with no
-       declaration, its 4 objects with a float or a bit field, and the
-       tables whose files declare different types. Compare the
-       bytes of a new image with the images that are done first: that
-       finds tables with no label. DM has the tables of VM and the
-       roster of CM.
+     - Step 2 is done for the initialized game data (2026-12-22): all
+       eight images have their data in C on both discs. Measured sizes
+       of the lanes, one Opus lane-run each: DM 20 minutes, the exe 13,
+       VS 30, and SM 55 (1,065 definitions). The SM lane wrote a
+       generator for its header, data files and configs.
+     - Left from step 2, in this order:
+       1. The BSS of the exe (see below). The native link needs it.
+       2. Four objects of SM with a `float` or a bit field: US
+          `D_8010D0C0`, `D_8010D0E0`, `D_8010D2B0` and `D_8010D2B8`.
+          `gendata.py` must learn these types first. They are three asm
+          segments in the SM configs.
+       3. The pin of json-c, and the groups of objects over all images
+          ([`native-data.md`](native-data.md), "Decisions").
+     - Then step 3 of "The order of work": one native program for each
+       disc that runs. It needs the platform layer, the address macro
+       and the GTE work of the list below.
+     - To check by a person in SM: the JP text objects have the names
+       of the US objects by their place in the pointer tables, which
+       shows the same role and not the same content. 32 objects have
+       the tag `UNKNOWN`. The lengths of `D_8010D230` and `gSceneState`
+       come from gaps of equal size on both discs. `Shop_DrawGearStats`
+       has a `u8` prototype in one file and `s32` in the others.
      - How the DM and exe lanes ran at the same time: the DM lane
        worked in the checkout and ran `make` there. The exe lane worked
        in a copy on the WSL file system and gave a patch, because it
        changed `include/exe.h` and the exe config. The orchestrator
        applied the patch, deleted all objects and stamps, and built both
-       discs. Do the same for SM: one lane for each address range, each
-       in its own copy, and one merge of the config.
-     - Give each SM lane the traps of [`native-data.md`](native-data.md)
-       (a `pad` line for a gap of 2 bytes or more, the member before
-       the second name, `*table[i]`, the cast without `const`). The
-       tags `MODE` and `FLAGS` are in the list since the VS lane. The
-       file-name list of VS (`D_8009D780`) is the list of the exe
-       (`D_80010BC4`): look for it in SM too.
+       discs. VS and SM each ran as one lane in the checkout.
      - To check by a person in VS: 67 objects on US and 74 on JP have
        the tag `UNKNOWN`, most of them bytes that no C reads between
        work variables. The ends of `D_800EB8F8`, `D_800C689C`,
@@ -185,10 +187,11 @@ the result in the doc it belongs to.
    - Defects that the spike saw in the matched C. Each needs a seam or a
      `DIVERGENCE.md` entry, not a change of the matching form:
      `src/main/80016A44.c:12` (`Mem_Move` counts down with an unsigned
-     `i >= 0`; no caller found), `src/job/sm/800D1F18.c:641` (9 values
-     into an array of 8), `src/job/sm/800CC338.c:82` (US arm, a local
-     read with no value), `src/job/sm/800B4E2C.c:109` (JP, no defined
-     order), and `src/job/sm/800C2A50.c:141` and `800C6A84.c` (a compare
+     `i >= 0`; no caller found), `src/job/sm/800D1F18.c:577` (9 values
+     into an array of 8), `src/job/sm/800CC338.c:65` (US arm, a local
+     read with no value), `src/job/sm/800B4E2C.c:101` (JP, no defined
+     order), `src/job/sm/800ADF18.c` (a read of row 5 of a table of 4
+     rows), and `src/job/sm/800C2A50.c:116` and `800C6A84.c` (a compare
      of an array address: the type of `gSave.unk344` is possibly wrong).
    - Open from the library split ([`sdk.md`](sdk.md)): decide how to
      count the library code in `JOB/DM.X` (the `Mdec_` functions are

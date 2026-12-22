@@ -1,8 +1,8 @@
 # Game data in C, with the values from the disc
 
 Status: **measured** 2026-12-22 on `JOB/O1.X`, US (`SLUS_007.34`) and JP
-(`SLPS_015.14`). O1, TM, VM, CM, DM, VS and the exe use this method in the
-tree. `JOB/SM.X` and the BSS of the exe do not yet. The first pointer
+(`SLPS_015.14`). All eight images use this method in the tree. Four objects
+of `JOB/SM.X`, the library data and the BSS of the exe are still asm. The first pointer
 tests used the exe (US and JP) and `JOB/SM.X` (US) in a scratch copy. A line that says
 **inferred** or **estimate** is not a measurement.
 
@@ -310,6 +310,58 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 - The order of the work variables is different on the two discs. `data_work.c`
   has one full list for each disc.
 
+## SM
+
+| | US | JP |
+|---|---|---|
+| Names, scenes, growth, breeding words (`.rodata`) | `0x8009D718`-`0x8009FD7C`, 17 pieces | `0x8009BB38`-`0x8009EB68`, 17 pieces |
+| Names, gear, town (`data.c`) | `0x800DD968`-`0x800E4F44` | `0x800DA974`-`0x800E093C` |
+| Save (`data_save.c`) | `0x800E4F44`-`0x800E5BCC` | `0x800E093C`-`0x800E1250` |
+| Wager (`data_wager.c`) | `0x800E5BCC`-`0x800EA8EC` | `0x800E1250`-`0x800E49E0` |
+| Tournament (`data_tournament.c`) | `0x800EA8EC`-`0x800F1390` | `0x800E49E0`-`0x800EA604` |
+| Forest (`data_forest.c`) | `0x800F1390`-`0x800F37BC` | `0x800EA604`-`0x800EC0F4` |
+| Training (`data_training.c`) | `0x800F37BC`-`0x800F6DF4` | `0x800EC0F4`-`0x800EE1AC` |
+| Weapon shop (`data_shop.c`) | `0x800F6DF4`-`0x800FB584` | `0x800EE1AC`-`0x800F0EB4` |
+| Junk shop (`data_junk.c`) | `0x800FB584`-`0x80100BD0` | `0x800F0EB4`-`0x800F4A50` |
+| Lab (`data_lab.c`) | `0x80100BD0`-`0x80101FD0` | `0x800F4A50`-`0x800F5544` |
+| Breeding (`data_breed.c`) | `0x80101FD0`-`0x801067A8` | `0x800F5544`-`0x800F7A38` |
+| Nursery (`data_nursery.c`) | `0x801067A8`-`0x801098E0` | `0x800F7A38`-`0x800F9234` |
+| Bio bank (`data_biobank.c`) | `0x801098E0`-`0x8010AE40` | `0x800F9234`-`0x800F9FB0` |
+| Training games (`data_training_games.c`) | `0x8010AE40`-`0x8010D0C0` | `0x800F9FB0`-`0x800FB8A8` |
+| Work variables (`data_work*.c`, 3 files) | `0x8010D0F8`-`0x8010DFF0` | `0x800FB8E0`-`0x800FC7B0` |
+| Bytes in objects | 205,483 | 148,560 |
+| Objects | 1,065 | 1,062 |
+| Objects that are all zero | 213 | 201 |
+| Data files | 22 | 22 |
+| Objects of glyph text | 621 | 626 |
+| Objects with a pointer | 65 | 65 |
+| Pointers, with no fixed address | 798 | 798 |
+| Objects with the tag `UNKNOWN` | 32 | 32 |
+
+- Four objects stay in asm, because `gendata.py` does not support a bit field
+  or a float. US: `D_8010D0C0` and `D_8010D0E0` (`0x8010D0C0`-`0x8010D0F8`),
+  `D_8010D2B0` (4 bytes) and `D_8010D2B8` (4 bytes). JP: `0x800FB8A8`-
+  `0x800FB8E0`, `0x800FB928` (4 bytes) and `0x800FB930` (4 bytes).
+- A dialogue text is `GlyphS name[rows][DLG_COLS]`. `DLG_COLS` is 19 on US and
+  13 on JP. Each text is one object, because the C or a pointer table reads
+  each one from its start.
+- A pointer table of texts is `GlyphS *name[N]` with the tag `TEXT`. Three
+  tables have pointers to rows, and their tag is `LAYOUT`.
+- The JP text objects have the names of the US objects. The place in the
+  pointer table gives the pair.
+- The order of `.data` is the same on the two discs. The order of the work
+  variables is not: `data_work_games.c` has one list for each disc.
+- `gDlgTextState` is the state of the text box: 10 words. `gSceneState`
+  has 12 words, and its second word is the step of the scene.
+- `gNurseryBoosts` is two `u8` objects, `gNurseryBoost1` and `gNurseryBoost2`.
+  A macro in `sm.h` reads them as one array (`REFACTOR(view)`).
+- `gSceneStep`, `gDlgTextDone` and `gDlgTextHasMore` are macros in `sm.h` for
+  members. Many other labels became members.
+- `gendata.py` gives no warning for SM.
+- A generator in the ignored `build/lane-sm/` wrote `sm.h`, the data files and
+  the configs of this lane. The tracked files are the record. Do not run the
+  generator again: it writes over a later edit.
+
 ## The exe
 
 | | US | JP |
@@ -444,8 +496,8 @@ the C (US), the objects that are still asm need these:
 
 | Construct | Objects with a value from the disc |
 |---|---|
-| `float` | 2 in SM: `D_8010D2B0` and `D_8010D2B8` |
-| Bit field | 2 in SM: `D_8010D0C0` and `D_8010D0E0` |
+| `float` | 2 in SM: `D_8010D2B0` and `D_8010D2B8`. They are asm segments of 4 bytes |
+| Bit field | 2 in SM: `D_8010D0C0` and `D_8010D0E0`. They are one asm segment of `0x38` bytes |
 | Union | None. `gSave`, `gStoryState` and `gCmStep` have one, and they are BSS |
 | Enum, `double`, `long long` | None |
 
@@ -663,6 +715,19 @@ and the Cygnus compiler gave the same 200,000 bytes for both, in less than
   in the image header each function that a table points to.
 - No C reads a count table when only a mesh pointer goes to it. Look at the
   pointer targets before you give the tag `UNKNOWN`.
+- GCC aligns each array and struct of `.data` to 4 bytes. An array of two
+  `u8` that starts at `4n + 2` must be two `u8` objects. In SM the two boosts
+  of the Nursery have a macro that reads them as one array. A cast to a
+  struct of two `u8` gives the same code as an array.
+- One text can have two JP labels: one from the code and one from a pointer
+  table. The link stops with a duplicate symbol. Remove one label from the
+  map.
+- A gap between two work variables can be part of the first one. If the gap
+  has the same size on both discs, make the object longer. If not, use a
+  filler with the tag `UNKNOWN`.
+- A function can read past the end of a table. `Tournament_Run` of SM reads
+  row 5 of `gTournamentStatSpread`, which has 4 rows. Do not make the table
+  longer.
 - json-c 0.18 with the flag `JSON_TOKENER_STRICT` refuses each byte above
   `0x7F`, so it refuses all JP text (measured). The
   [change log](https://github.com/json-c/json-c/blob/master/ChangeLog) of 0.19
