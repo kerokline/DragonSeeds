@@ -661,6 +661,40 @@ objects. Time is the best of 10 runs, with the file in memory cache: WSL, GCC
 - **US and JP** have the same object names. Lengths and values differ, so each
   disc has its own file. The file has the disc and the SHA-1 of its image.
 
+## json-c
+
+The pin is the release tag `json-c-0.19-20260627`, with one patch of ours
+(2026-12-22). `tools/setup.sh` has the URL and the SHA-256. It builds a static
+library for the host in `$DS_TOOLS/json-c`. The setup needs the host tools
+`cmake` and `cc` for this.
+
+- **Not 0.18.** In strict mode, 0.18 refuses each byte above `0x7F`. Measured:
+  it refuses 26 of the 206 JP data files and 3 of the 205 US files.
+- **0.19 reads all of them.** Measured on both discs, with the flags
+  `JSON_TOKENER_STRICT` and `JSON_TOKENER_VALIDATE_UTF8`: 0 files refused. For
+  each file, the tree that json-c writes again is equal to the tree that Python
+  reads from the input. The JP files have 94,353 strings, and 5,934 of them
+  have a character above U+007F. The US files have 95,112 and 3.
+- **The patch.** In 0.19, `json_object_put` has its call to free a child inside
+  `assert()`. A release build defines `NDEBUG`, so it frees no array and no
+  object that has a member. The loader fills the objects at each overlay load,
+  so this leak grows. Measured with the leak check of GCC and clang: a release
+  build of 0.19 leaks about 14 MB for the files of one disc, a debug build
+  leaks nothing, and a release build with the patch leaks nothing.
+  `tools/patches/json-c-put.patch` moves the call out of `assert()`. Upstream
+  knows the error (issue 1041) and has a fix on its main branch, after 0.19.
+  Remove the patch when a release has the fix.
+- **Windows.** The patched 0.19 builds as a static library with CMake, Ninja
+  and clang 22.1.8 (target `x86_64-w64-windows-gnu`) on the owner's machine,
+  and the test below passes there on both discs. MSVC is not tested.
+- **The test.** `tools/native/jsonc_check.py --version jp --prefix <folder of
+  json-c>` writes the JSON file of each data file to `build/`, reads each one
+  with `tools/native/jsonc_check.c` in strict mode, and compares the result.
+  `--sanitize` adds the leak check. The test needs a disc, so CI does not run
+  it.
+- Not tested: a file that json-c must refuse (wrong UTF-8, a control
+  character), and the loader of the pilot with 0.19.
+
 ## Alternatives for the PS1 build
 
 | Form | Result |
@@ -796,7 +830,8 @@ and the Cygnus compiler gave the same 200,000 bytes for both, in less than
   are zero on both discs.
 - **A host with big-endian numbers or 32-bit pointers.** The tests ran on
   x86-64, with two bit-field layouts (`-mms-bitfields`).
-- **json-c 0.19.** The tests used 0.18, the version of Ubuntu.
+- **The loader with json-c 0.19.** The loader tests used 0.18, the version of
+  Ubuntu. 0.19 is tested only as a reader ("json-c").
 - **A pointer to the end of an array.** The tool stops.
 - **String literals.** Text that a function uses as a literal is compiled into
   its object, so it is also in a native program. O1 has one: a file name.
@@ -821,7 +856,8 @@ list after the table gives the work that each decision adds.
 
 Work that the decisions add:
 
-1. **json-c.** Pin a release and its hash, as `tools/setup.sh` does for the
+1. **json-c.** Done (2026-12-22, "json-c"): release 0.19 and one patch. The
+   first text of this item was: pin a release and its hash, as `tools/setup.sh` does for the
    other tools. Check that it builds for Windows x64 with the compiler of the
    native build: its README gives CMake and vcpkg for Windows and does not
    name MSVC. The test reader of the pilot stays a test tool.
@@ -854,7 +890,7 @@ Work that the decisions add:
 **What the tool does now (2026-12-22).** The purpose tag of item 2, and one file
 for each tag of one data file. The text of item 3, with the test in
 `check --data`. The macro of item 5, `DISC_CONST`. The table and the file have
-what a refill at each overlay load needs. Not done: the pin of item 1, the
+what a refill at each overlay load needs. Not done: the
 groups over all images, item 4, and the loader of the game.
 
 ## The order of work
