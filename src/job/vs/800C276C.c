@@ -103,7 +103,15 @@ extern u8 gBattlePhase;
 extern s32 gBattleFlags;
 extern u8 D_800C9198[][4];
 
-/* US 0x800C276C */
+/* One row of the projected floor points. On JP the row address must be a value
+   of its own before the column is added (US: a plain index). */
+#ifdef VERSION_JP
+#define ARENA_ROW(n) ({ DVECTOR *row = D_800EE660[n]; row; })
+#else
+#define ARENA_ROW(n) D_800EE660[n]
+#endif
+
+/* US 0x800C276C, JP 0x800C0BA8 */
 void Battle_DrawArena(void) {
     MATRIX m0;
     MATRIX m1;
@@ -171,20 +179,20 @@ void Battle_DrawArena(void) {
     for (k = 0; k < 2; k++) {
         for (j = 0; j < 21; j++) {
             for (i = c; i < 21; p += 2, i += 2) {
-                if (D_800EE660[j][i].vx < -0xA0 && D_800EE660[j + 1][i].vx < -0xA0 &&
-                    D_800EE660[j][i + 1].vx < -0xA0 && D_800EE660[j + 1][i + 1].vx < -0xA0) {
+                if (ARENA_ROW(j)[i].vx < -0xA0 && ARENA_ROW(j + 1)[i].vx < -0xA0 &&
+                    ARENA_ROW(j)[i + 1].vx < -0xA0 && ARENA_ROW(j + 1)[i + 1].vx < -0xA0) {
                     continue;
                 }
-                if (D_800EE660[j][i].vy < D_8008D62C && D_800EE660[j + 1][i].vy < D_8008D62C &&
-                    D_800EE660[j][i + 1].vy < D_8008D62C && D_800EE660[j + 1][i + 1].vy < D_8008D62C) {
+                if (ARENA_ROW(j)[i].vy < D_8008D62C && ARENA_ROW(j + 1)[i].vy < D_8008D62C &&
+                    ARENA_ROW(j)[i + 1].vy < D_8008D62C && ARENA_ROW(j + 1)[i + 1].vy < D_8008D62C) {
                     continue;
                 }
-                if (D_800EE660[j][i].vx > 0xA0 && D_800EE660[j + 1][i].vx > 0xA0 &&
-                    D_800EE660[j][i + 1].vx > 0xA0 && D_800EE660[j + 1][i + 1].vx > 0xA0) {
+                if (ARENA_ROW(j)[i].vx > 0xA0 && ARENA_ROW(j + 1)[i].vx > 0xA0 &&
+                    ARENA_ROW(j)[i + 1].vx > 0xA0 && ARENA_ROW(j + 1)[i + 1].vx > 0xA0) {
                     continue;
                 }
-                if (D_800EE660[j][i].vy > 0x78 && D_800EE660[j + 1][i].vy > 0x78 &&
-                    D_800EE660[j][i + 1].vy > 0x78 && D_800EE660[j + 1][i + 1].vy > 0x78) {
+                if (ARENA_ROW(j)[i].vy > 0x78 && ARENA_ROW(j + 1)[i].vy > 0x78 &&
+                    ARENA_ROW(j)[i + 1].vy > 0x78 && ARENA_ROW(j + 1)[i + 1].vy > 0x78) {
                     continue;
                 }
                 func_80034744(&col, D_800EF0F8[j][i], &out);
@@ -203,17 +211,17 @@ void Battle_DrawArena(void) {
                 p->r3 = out.r;
                 p->g3 = out.g;
                 p->b3 = out.b;
-                x = D_800EE660[j][i].vy;
-                p->x0 = D_800EE660[j][i].vx;
+                x = ARENA_ROW(j)[i].vy;
+                p->x0 = ARENA_ROW(j)[i].vx;
                 p->y0 = x;
-                x = D_800EE660[j + 1][i].vy;
-                p->x1 = D_800EE660[j + 1][i].vx;
+                x = ARENA_ROW(j + 1)[i].vy;
+                p->x1 = ARENA_ROW(j + 1)[i].vx;
                 p->y1 = x;
-                x = D_800EE660[j][i + 1].vy;
-                p->x2 = D_800EE660[j][i + 1].vx;
+                x = ARENA_ROW(j)[i + 1].vy;
+                p->x2 = ARENA_ROW(j)[i + 1].vx;
                 p->y2 = x;
-                x = D_800EE660[j + 1][i + 1].vy;
-                p->x3 = D_800EE660[j + 1][i + 1].vx;
+                x = ARENA_ROW(j + 1)[i + 1].vy;
+                p->x3 = ARENA_ROW(j + 1)[i + 1].vx;
                 p->y3 = x;
                 func_80035440(p, &gOt2[D_800972FC], 0);
             }
@@ -248,10 +256,15 @@ void Battle_DrawArena(void) {
         Battle_DrawArenaStrip(0x40, 0x8F, h, h + 0x50, &D_800EE290[D_800972FC][0], 0, y.n);
         break;
     case 2:
+#ifdef VERSION_JP
+        D_8008D610[13] += 0x8000;
+        D_8008D610[13] += s << 13;
+#else
         D_8008D610[13] += s << 13;
         if (gBattlePhase != 7 && !(gBattleFlags & 0x100000)) {
             D_8008D610[13] += 0x8000;
         }
+#endif
         j = (D_8008D610[13] >> 17) & 0x1FF;
         func_80036790(0, &coord);
         coord.coord.t[0] = ((func_800341A0(D_8008D610[5] + 0x800) * 0x7D0) >> 12) + D_800FBA10[3];

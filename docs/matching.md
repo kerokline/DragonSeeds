@@ -1604,12 +1604,31 @@ table of the JP addresses.
   closed five rows of the tables above: TM `0x800A5B94`, TM `0x800A35E8`,
   VM `0x800A5FB4`, SM `0x800CD6C4` and `Training_Run`.
 
-Open JP ports after round 14. This list replaces the tables above.
+JP round 15 (2026-12-22). Status: **measured**. No JP port is open. One
+Opus lane for each of the last two functions, and both matched. A full
+`make` and `make VERSION=jp` print `OK` for all eight images.
 
-| US | JP | Left | State |
+| US | JP | Start | What closed it |
 |---|---|---|---|
-| `JOB/VS.X` `0x800C276C` | `0x800C0BA8` | 33 (289 before) | All code outside the strip loop matches, and the frame is correct. The rows left are the set-up of one pointer in that loop. Draft `drafts/jp/vs/800C276C.c`, note `drafts/notes/r14-jp-vs.md`. |
-| `JOB/SM.X` `Save_Run` `0x800A82FC` | `0x800A68EC` | no draft | An older screen. It needs a JP body of its own. |
+| `JOB/VS.X` `Battle_DrawArena` `0x800C276C` | `0x800C0BA8` | 33 | The macro `ARENA_ROW(n)`: on JP a statement expression puts the row address in a local before the column is added. Note `drafts/notes/r15-jp-vs.md`. |
+| `JOB/SM.X` `Save_Run` `0x800A82FC` | `0x800A68EC` | no draft | JP has the same 30 states as US, so one body with `SV_*` macros and small `VERSION_JP` blocks is sufficient. The first JP body gave 118. Note `drafts/notes/r15-jp-save.md`. |
+
+What JP round 15 showed:
+
+- The place in the round-14 note on `0x800C276C` was correct, and its
+  order was wrong. `loop.c` makes the reduced values in the opposite
+  order to the source. The retail slots are row j + 1, row j, `j * 88`,
+  so the source uses row j first.
+- A count that stays high across all loops of one function can be one
+  shared variable. In `Save_Run`, `rows` shared with `n` swapped `s3`
+  and `s4` in each draw loop (113 to 16 with a variable of its own).
+- Read the structure before you write a new body. The note said that
+  `Save_Run` needs a JP body of its own. It does not.
+- `jpport.py seg` refuses after `rodata` has added the name of the
+  file. The round-9 trap below gives the other order, which fails too.
+  Add the `c` line by hand.
+
+Open JP ports after round 14 (closed by round 15):
 
 What JP round 14 showed:
 
