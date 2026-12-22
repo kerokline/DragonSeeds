@@ -1,7 +1,10 @@
 # The data map
 
 Status: **measured** 2026-12-22 on both discs (US `SLUS_007.34`, JP
-`SLPS_015.14`), at commit `727709d`, before any data moved to C. A line that
+`SLPS_015.14`), at commit `727709d`, before any data moved to C. The numbers
+are those of that commit. The data of O1, TM, VM, CM, DM and the exe is in C
+now ([`native-data.md`](native-data.md)), and the tracked table has only the
+objects that are still asm. A line that
 says **inferred** follows from the numbers and is not a measurement.
 
 The question: what is in the asm data, and how much work is the move from asm
@@ -93,6 +96,10 @@ disc. No game object is in it.
 | Exe `.data` | `0x800523A8`-`0x8005AC30` | `0x80050844`-`0x80058F88` |
 | Exe BSS | `0x800938B8`-`0x8009D650`, and `0x8005AC30` (8 bytes) | Mixed with the game: 130 runs |
 
+- Correction (2026-12-22, the exe data lane, **inferred** from the form of
+  the bytes): the library `.data` starts 8 bytes earlier, at US `0x800523A0`
+  and JP `0x8005083C`. These 8 bytes are a stamp of the library, and no C
+  reads them. The `.data` of each exe has 12 blocks of this form.
 - The start of the US `.rodata` block is the start of the segment
   `psyq/rodata` in the splat config. The two were found in different ways.
 - The JP BSS has no library block. A JP object takes the owner of its US
