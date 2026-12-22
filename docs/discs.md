@@ -76,9 +76,68 @@ similarity. For "same code", `jal` and `j` targets and the address halves of
 | Only in this exe | 27 | 13 |
 
 About 72 % of the exe functions are unchanged, but nearly all of them are
-SDK. The SDK (US `0x8001E2E0`-`0x80051090`) has 927 US functions, and 744
-of them are unchanged. The game code has 146 US functions, and only 21 of
-them are unchanged. JP has 137 game functions.
+SDK. In that count, the SDK (US `0x8001E2E0`-`0x80051090`) has 927 US
+functions, and 744 of them are unchanged. The game code has 146 US
+functions, and only 21 of them are unchanged. That count gave JP 137 game
+functions: it put three of the JP functions after the library in the SDK.
+The measured counts are in the next section. The table above is not
+measured again.
+
+### The SDK count
+
+Measured 2026-12-22 on both discs, from the builds and from PsyQ object
+signatures (4.3 for US, 4.2 for JP). The signatures cover each library
+range fully: 416 objects and 208,304 bytes on US, 415 objects and 209,120
+bytes on JP.
+
+| | US | JP |
+|---|---|---|
+| SDK functions | 926 | 918 |
+| SDK function bytes | 205,728 | 206,520 |
+| Zero bytes between functions | 2,460 | 2,484 |
+| Other bytes that are not functions | 116 | 116 |
+| Game functions in the exe | 146 | 140 |
+
+The game functions are 139 before the library and 7 after it on US
+(`0x80051090`-`0x8005186C`), and 133 and 7 on JP (the 7 start at
+`0x8004F598`).
+
+The splat output is wrong in these places. `SPLIT_FIXES` in
+`tools/progress.py` holds the same list, and the tool stops if the split
+does not agree with it.
+
+- **8 false splits on each disc**, in LIBGTE (`DIVF3A.OBJ` to
+  `DIVGT4A.OBJ`). Each function has two entries, 8 bytes apart. The first
+  entry has two instructions and no return, and no `jal` goes to it. All
+  calls go to the second entry, so splat starts a function there.
+
+  | Function | US | JP | Size |
+  |---|---|---|---|
+  | `RCpolyF3` | `0x80041DC0` | `0x800403B8` | `0x320` |
+  | `RCpolyFT3` | `0x80042130` | `0x80040728` | `0x37C` |
+  | `RCpolyG3` | `0x80042530` | `0x80040B28` | `0x3AC` |
+  | `RCpolyGT3` | `0x80042940` | `0x80040F38` | `0x40C` |
+  | `RCpolyF4` | `0x80042DE0` | `0x800413D8` | `0x428` |
+  | `RCpolyFT4` | `0x80043260` | `0x80041858` | `0x490` |
+  | `RCpolyG4` | `0x80043780` | `0x80041D78` | `0x4DC` |
+  | `RCpolyGT4` | `0x80043CD0` | `0x800422C8` | `0x56C` |
+
+- **3 more false splits on JP only.** Three `_jp` names in
+  `config/symbol_addrs.jp.txt` make them. `0x80035610` is the delay slot
+  of the return of `MulMatrix` (JP `0x80035508`). `0x8004B5B0` and
+  `0x8004B5F0` are inside the LIBMCRD function at JP `0x8004B588`:
+  branches cross both edges.
+- **2 functions with no symbol of their own on each disc.** `GPU_cw` (US
+  `0x8004B4C0`, JP `0x80049AB8`, `0xC` bytes) is a BIOS stub that splat
+  writes as data. The first routine of `LIBCARD` `PATCH.OBJ` (US
+  `0x8004DD20`, JP `0x8004C398`, `0x2C` bytes) is joined to the BIOS stub
+  before it (US `0x8004DD10`, JP `0x8004C388`).
+- **2 blocks on each disc that are not functions.** The library reads
+  them as data and writes them into the kernel. They have no entry and no
+  return: US `0x80037CBC` (JP `0x800362B4`, `0x30` bytes) and US
+  `0x8004DD90` (JP `0x8004C408`, `0x24` bytes). The count of 927 in older
+  notes joined the 8 false splits and added `GPU_cw`. It did not have the
+  `PATCH.OBJ` routine, and it counted these two blocks.
 
 The overlays (`JOB/*.X`) are not near twins. 51 of the 399 US overlay
 functions are unchanged. 292 of the changed ones have a different length.

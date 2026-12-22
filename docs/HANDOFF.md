@@ -62,22 +62,36 @@ the result in the doc it belongs to.
    source statement is not known (the dead statements), and with
    `JOB/SM.X` `0x800CC338`, which reads a local with no value in its US
    arm: find the real form, or plan a seam for the native build.
-4. **Split and name the SDK.** The US exe has 0 of 934 SDK functions
-   as C (927 after the count fix of item 6). They are PsyQ 4.3 library
+4. **Split and name the SDK.** The US exe has 0 of 926 SDK functions
+   as C, and the JP exe has 0 of 918. They are PsyQ 4.3 library
    code (US) and 4.2 (JP). Decided (owner, 2026-12-22): they stay asm
    on PS1, and the native build replaces them with the platform layer
    ([`PLAN.md`](PLAN.md)). Split the library at `0x8001E2E0` into PsyQ
    objects and give each function its PsyQ name. The names tell what
    the platform layer must supply, and they confirm the SDK calls in
    the trace docs.
+   - Correct the split first. `SPLIT_FIXES` in `tools/progress.py` lists
+     each place where the splat output is wrong, on each disc
+     ([`discs.md`](discs.md), "The SDK count"). Give each listed
+     function a `type:func size:` line in the symbol file of its disc,
+     and remove the three `_jp` names that cut JP functions
+     (`func_80035610_jp`, `func_8004B5B0_jp`, `func_8004B5F0_jp`). A
+     scratch test of these lines gave the retail bytes for the library
+     range on both discs. The full `make` is not tested. Then remove
+     the rows from `SPLIT_FIXES`, except the two template rows of each
+     disc: `progress.py` stops until you do. Then run
+     `tools/match/pairs.py --write`.
+   - `config/pairs.txt` pairs 891 of the library functions of the two
+     discs. 35 US and 27 JP functions have no pair, in eight groups
+     where the 4.2 and 4.3 code differs. Three `call` pairs have very
+     different bodies (US `0x8001FB50`, `0x8001FD14`, `0x80025F80`):
+     check them when you name the library. PsyQ object signatures cover
+     the library range fully on both discs (416 objects on US, 415 on
+     JP), so they give the object edges and the public names.
 5. **Prove the file edges in `0x80018218`-`0x8001BF7C`** (US,
    [`exe-files.md`](exe-files.md)). All 75 functions of that range are C
    now, so the edges can be tested with `-O3` builds of joined files.
-6. **Fix the SDK count in `tools/progress.py`.** It now skips symbols of
-   size 0, and counts the two hand-written functions of `JOB/DM.X` apart.
-   It still counts the 8 false splits and misses the BIOS stub, as STATUS
-   says. List the 8 addresses first: no doc has them.
-7. **Name more of the functions that [`text.md`](text.md) lists.**
+6. **Name more of the functions that [`text.md`](text.md) lists.**
    The first 116 names and the rules are in [`names.md`](names.md).
    All 20 entries of the scene table of SM (`gSmSceneFuncs`) have a
    name. Ten of the 11 JP twins that `names.md` lists have their name
@@ -100,10 +114,11 @@ the result in the doc it belongs to.
    - More evidence to use: the SDK functions that an overlay calls
      (memory card, GTE, sound) and the `DT/*.DAT` files that it loads.
    - `JOB/VS.X` has no text. Find its systems from the SDK calls.
-   - Leads from round 3 (US, not confirmed): exe
-     `0x80051090`-`0x800517A0` is a camera and model module (`GsRVIEW2`,
-     `GsDOBJ2`). CM, DM, O1, TM and VM share one archive load loop, and
-     TM and VM share draw and state-machine code.
+   - Leads from round 3 (US, not confirmed): CM, DM, O1, TM and VM share
+     one archive load loop, and TM and VM share draw and state-machine
+     code. The round-3 lead for exe `0x80051090`-`0x8005186C` (a camera
+     and model module) was wrong: the matched C shows the seven `Shot_`
+     functions ([`exe-files.md`](exe-files.md)).
    - Breeding is traced in [`breeding.md`](breeding.md), and
      `Nursery_MakeDragon` and `Dragon_ApplyGrowth` are matched. Its "Not
      done" list has the next steps: `Training_Run` (SM `0x800B8EF0`) makes
@@ -127,37 +142,44 @@ the result in the doc it belongs to.
      - Each trace doc has a "Not done" list. No trace doc compares JP.
      - The trace docs give the PS1 names of some SDK calls from the
        argument shape only. Confirm each one when the library is split.
-8. **Use and extend the matching tools.** `tools/match/` has the tools of
-   the lanes as one set: compile and compare (`try.py`), RTL dumps,
+7. **Use and extend the matching tools.** `tools/match/` has the tools of
+   the lanes as one set: compile and compare (`try.py`), a relocation
+   check (`reloc.py`), the pair table (`pairs.py`), RTL dumps,
    register priorities, a line permuter, a source-variant runner, a twin
    search, the JP port helpers and an m2c wrapper
    ([`tools/match/README.md`](../tools/match/README.md)). [`drafts/`](../drafts/README.md)
    holds no draft now. It has the notes of the lanes of rounds 5 to 15. Tell each lane to use these tools, to start from the
    draft, and to save its best draft there when it stops. Still open:
-   - The pairing of US and JP functions is not in the repo. The JP region
-     maps hold the pairs that are ported. `twins.py --other` finds a twin.
-   - `try.py` counts each changed row, so one saved-register swap gives
-     a high count. A count of structure only is not in the tools. A
-     fixed-window count for one block of a large function is not in the
-     tools either (`drafts/notes/r14-v0.md` describes one).
-   - `try.py` does not compare `.rodata` and masks relocations. A script
-     that resolves the relocations of an object against the retail words
-     was written again by many lanes of round 14. Add it to the tools.
+   - Tell each lane to run `reloc.py` when `try.py` prints 0, and to use
+     `try.py --blocks` for a very large function.
+   - `reloc.py` stops when a function does not have the retail length.
+     It has no aligned mode.
+   - `loosekey()` in `tools/match/common.py` does not mask the stored or
+     loaded register of a word with base `$sp`. So `try.py --loose` is a
+     little high (686 against 602 rows on one old draft of VS US
+     `0x8009FCE0`). The `loose` count of `--counts`, `--window` and
+     `--blocks` is correct. A fix changes the numbers of `--loose`.
+   - `compile_c` in `common.py` writes to `build/match/<version>/<file>/`
+     with no image name. Two lanes that compile files with the same name
+     at the same time can overwrite each other's object (read from the
+     code, not seen in a run).
+   - `reloc.py` has its own ELF reader, symbol maps and link-map reader.
+     Move them to `common.py` when a second tool needs them.
    - `jpport.py syms` can propose a wrong JP address while the body does
      not match (`matching.md`, traps of JP round 7).
    - The drafts of rounds 3 and 4 for functions that have a newer draft,
      and the variant files of a lane (`_n4`, `_i1`, `_h1`), are in the WSL
      scratch folders of the owner's machine only.
-9. **Check `gSndActive` (`D_800884DC`, US) in an emulator.** From the
+8. **Check `gSndActive` (`D_800884DC`, US) in an emulator.** From the
    matched C, bit 0 is set while the CD stream plays and bit 1 while
    the music sequence plays. The JP code does not have it.
-10. **Decompress the `DT/*.DAT` files.** 13 of them differ between the
+9. **Decompress the `DT/*.DAT` files.** 13 of them differ between the
     discs, and they can hold text. The decompressor is probably the LZSS
     file at US `0x80016AE0` ([`exe-files.md`](exe-files.md)).
-11. **When C files get more than one function, compile with `-O3`.**
+10. **When C files get more than one function, compile with `-O3`.**
    One-function files are the same at `-O2` and `-O3`. A file with several
    functions is not ([`toolchain.md`](toolchain.md)).
-12. **Decide whether to report the maspsx error to its project.** Our
+11. **Decide whether to report the maspsx error to its project.** Our
     patch makes maspsx keep a `nop` after a `lui` between `mflo`/`mfhi`
     and `mult`/`div` ([`toolchain.md`](toolchain.md), section 8).
     Upstream has no fix. The owner decides whether to send the patch

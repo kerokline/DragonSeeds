@@ -7,7 +7,7 @@ All addresses are US. An overlay address is valid in its own overlay
 only. JP is not checked, except where a line says so.
 
 This doc answers the open question of [`text.md`](text.md) ("which game
-mode loads each `JOB/*.X`") and HANDOFF item 7.
+mode loads each `JOB/*.X`") and HANDOFF item 6.
 
 ## The answer
 
