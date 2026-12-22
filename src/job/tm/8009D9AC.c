@@ -1,9 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s16 x, y, w, h;
-} Rect16;
+#include "tm.h"
 
 void File_Load(void *arg0, void *arg1);
 void Lzss_Decode(void *src, void *dst, s32 arg2);
@@ -18,9 +13,6 @@ void SetDumpFnt(s32 arg0);
 void FntLoad(s32 arg0, s32 arg1);
 s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 a, s32 b);
 void DrawSync(s32 arg0);
-
-extern u8 D_8009D718[];
-extern Rect16 gPictureRects[];
 
 /* US 0x8009D9AC (JOB/TM.X) */
 void Trade_Load(void) {

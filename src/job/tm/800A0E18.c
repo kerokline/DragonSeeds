@@ -1,6 +1,5 @@
 /* Trade_RunOfferPanel, JOB/TM.X US 0x800A0E18. */
-#include "common.h"
-#include "exe.h"
+#include "tm.h"
 
 /* JP (JP disc) draws other text: names of 6 glyphs 16 pixels wide, and lines
    of glyphs 12 pixels wide. The pad masks are the ones of 800A2F60.c. */
@@ -35,49 +34,6 @@
 #define KIND_LEN 12
 #define COLOR_LEN 7
 #endif
-
-typedef struct {
-    s32 state;
-    s32 unk4;
-    s32 cursor[2];
-    s32 digit[3];
-    s32 slot;
-    s32 money;
-} D_800A8B50_t;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} D_800A8AC0_t;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} D_800A81C4_t;
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-    s16 u;
-    s16 v;
-    s16 unkC;
-    s16 unkE;
-} Win;
-
-extern D_800A8B50_t gTradeOffers[];
-extern D_800A8AC0_t D_800A8AC0[];
-extern D_800A81C4_t D_800A81C4[];
-extern s16 gSpeciesNames[][KIND_LEN];
-extern s16 gTypeNames[][COLOR_LEN];
-extern s16 D_800A88A0[];
-extern s16 D_800A88C0[][LABEL_LEN];
-extern s16 D_800A8900[];
-extern s16 D_800A8904[];
-extern Win gMenuButtons[];
 
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);

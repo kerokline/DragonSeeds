@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "cm.h"
 
 /* JP (JP disc) draws other text: 7 glyphs in each row, 16 pixels wide, with
    other codes. The save block is 0xD80 bytes, with shorter name fields. JP
@@ -30,55 +29,6 @@
 #define SAVE_SIZE 0x1000
 #endif
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} Pair;
-
-typedef struct {
-    s32 unk0;
-    s32 pad4[4];
-    s32 unk14;
-    s32 pad18[2];
-    s32 unk20;
-    s32 pad24[3];
-    s32 pad30;
-    s32 unk34;
-} D_800A84A8_t;
-
-typedef struct {
-    u8 unk0[6];
-} D_800A5BE8_t;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-} D_800A66C8_t;
-
-typedef struct {
-    u8 unk0[12];
-} Item;
-
-extern Pair D_800A8480;
-extern D_800A84A8_t gTeamPanels;
-extern Pair gTeamCarryHp[];
-extern s32 gTeamWinner;
-extern D_800A5BE8_t gRosterForms[];
-extern D_800A66C8_t gRosterStats[];
-extern Item gWeaponStats[];
-extern Item gReflectorStats[];
-extern u8 gModelForms[][6];
-extern u8 D_800A83DC[];
-extern s32 gMenuFrameTimer;
-extern s16 D_800A80D0[];
-extern s16 D_800A80B0[];
-extern s16 gMenuButtons[][8];
-
 s32 Team_RunRoundPanel(s32 arg0, s32 arg1);
 s32 Team_CalcStat(s32 arg0, s32 arg1);
 s32 Gear_Level(s32 arg0, s32 arg1);
@@ -101,15 +51,15 @@ void Team_Round(void) {
     s32 p;
     s32 n;
     s32 id;
-    Pair *c;
+    CarryHp *c;
     s32 x;
     s32 y;
 
     if (gCmStep.s.unk2 != 0) {
         gCmStep.s.unk2 = 0;
         D_800A8480.unk0 = 0;
-        gTeamPanels.unk0 = 0;
-        gTeamPanels.unk20 = 0;
+        gTeamPanels[0].unk0 = 0;
+        gTeamPanels[1].unk0 = 0;
         gTeamCarryHp[0].unk0 = 0;
         gTeamCarryHp[0].unk4 = 0;
         gTeamCarryHp[1].unk0 = 0;
@@ -158,8 +108,8 @@ void Team_Round(void) {
             gCmStep.w = 0x10003;
         }
     skip:
-        gTeamPanels.unk14 = gTeam[0].unk18;
-        gTeamPanels.unk34 = gTeam[1].unk18;
+        gTeamPanels[0].unk14 = gTeam[0].unk18;
+        gTeamPanels[1].unk14 = gTeam[1].unk18;
     }
     switch (D_800A8480.unk0) {
     case 1:
@@ -257,14 +207,14 @@ void Team_Round(void) {
             gSave[p].unk320[0].unk6F[1].unk0 = n;
             gSave[p].unk320[0].unk7C = gSave[p].unk320[0].unk1;
             gSave[p].unk320[0].unk7E = gModelForms[gSave[p].unk320[0].unk28[1]][gSave[p].unk320[0].unk28[0]];
-            gSave[p].unk320[0].unk6F[0].unk1 = gWeaponStats[gSave[p].unk320[0].unk6F[0].unk0].unk0[2];
-            gSave[p].unk320[0].unk6F[0].unk3 = gWeaponStats[gSave[p].unk320[0].unk6F[0].unk0].unk0[4];
+            gSave[p].unk320[0].unk6F[0].unk1 = gWeaponStats[gSave[p].unk320[0].unk6F[0].unk0].unk2;
+            gSave[p].unk320[0].unk6F[0].unk3 = gWeaponStats[gSave[p].unk320[0].unk6F[0].unk0].unk4;
             gSave[p].unk320[0].unk6F[0].unk4 = Gear_Level(0, gSave[p].unk320[0].unk6F[0].unk0);
-            gSave[p].unk320[0].unk6F[0].unk5 = gWeaponStats[gSave[p].unk320[0].unk6F[0].unk0].unk0[10];
-            gSave[p].unk320[0].unk6F[1].unk1 = gReflectorStats[gSave[p].unk320[0].unk6F[1].unk0].unk0[2];
-            gSave[p].unk320[0].unk6F[1].unk3 = gReflectorStats[gSave[p].unk320[0].unk6F[1].unk0].unk0[4];
+            gSave[p].unk320[0].unk6F[0].unk5 = gWeaponStats[gSave[p].unk320[0].unk6F[0].unk0].unkA;
+            gSave[p].unk320[0].unk6F[1].unk1 = gReflectorStats[gSave[p].unk320[0].unk6F[1].unk0].unk2;
+            gSave[p].unk320[0].unk6F[1].unk3 = gReflectorStats[gSave[p].unk320[0].unk6F[1].unk0].unk4;
             gSave[p].unk320[0].unk6F[1].unk4 = Gear_Level(1, gSave[p].unk320[0].unk6F[1].unk0);
-            gSave[p].unk320[0].unk6F[1].unk5 = gReflectorStats[gSave[p].unk320[0].unk6F[1].unk0].unk0[10];
+            gSave[p].unk320[0].unk6F[1].unk5 = gReflectorStats[gSave[p].unk320[0].unk6F[1].unk0].unkA;
         }
         gBattleSetup.unk0 = 1;
         gBattleSetup.unk2 = 2;
@@ -325,8 +275,8 @@ void Team_Round(void) {
         }
     }
     n = 6;
-    Sprite_Set(n, 0, 0x280, 0, 0x50000000, gMenuButtons[n][0], gMenuButtons[n][1],
-                  gMenuButtons[n][2], gMenuButtons[n][3], gMenuButtons[n][4], gMenuButtons[n][5], 0x3B0,
+    Sprite_Set(n, 0, 0x280, 0, 0x50000000, gMenuButtons[n].x, gMenuButtons[n].y,
+                  gMenuButtons[n].w, gMenuButtons[n].h, gMenuButtons[n].u, gMenuButtons[n].v, 0x3B0,
                   0x1E4);
     GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     Menu_DrawFrame(1, 0x20, 0x10, 1);

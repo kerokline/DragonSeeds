@@ -243,14 +243,18 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 
 1. **Measure.** List the labels in `asm/<version>/job/<name>/data/` and the
    address words. Find how each C file declares each object. The end of an
-   object is not always at the next label.
+   object is not always at the next label. Compare the bytes with the images
+   that are done: an equal table shows an object that has no label.
 2. **Write the header.** Make `src/job/<name>/<name>.h` with the types and one
-   declaration for each object. Include `common.h`, `disc_types.h` and
+   declaration for each object. Include `exe.h`, `disc_types.h` and
    `layout.h`. Remove the `extern` lines from the C files. Make inner objects
    into members.
 3. **Write `data.c`** (or `data_<part>.c`). Put the objects in address order.
    Give each length. Where the discs differ, use `VERSION_JP`. Define bytes
-   that no C reads as `u8 name[N]`, with a comment.
+   that no C reads as `u8 name[N]`, with a comment. A data file has one
+   `.data` line and one `.rodata` line at most. If a C jump table is between
+   two parts of the `.rodata`, each part needs its own data file. TM has three
+   files: `data.c`, `data_load.c` and `data_save.c`.
 4. **Give each object a tag.** Use the evidence: the C that reads it, the trace
    docs, and the kind in the data map. With no evidence, use `UNKNOWN`.
 5. **Mark the text.** Use `Glyph` where the C has `u16`, and `GlyphS` where it
@@ -263,8 +267,14 @@ overlay object are correct only after the fill of that overlay, as on PS1.
    function still matches.
 8. **Change the config.** `[0xD48, data, o1_data]` becomes
    `[0xD48, .data, data]`. A `DISC_CONST` object needs a `.rodata` line. The
-   objects between two asm parts can have a data file of their own.
-9. **Add the JP address of each object** to the JP map of the image.
+   objects between two asm parts can have a data file of their own. A C jump
+   table has an 8-byte alignment. If 4 or more zero bytes are between the last
+   string and the table, add a line for them at the exact end of the string:
+   `- [0xA, pad]`. The offset can be odd. An asm part that holds only zero
+   bytes becomes a `pad` line too.
+9. **Add the JP address of each object** to the JP map of the image. A new
+   object with a US name `D_XXXXXXXX` needs no line in the US map, but it needs
+   one in the JP map. Remove the names that are now members.
 10. **Check the functions:** `try.py -q` and `reloc.py -q` must print 0 on both
     discs.
 11. **Check the data** on both discs, then build:
@@ -441,6 +451,19 @@ and the Cygnus compiler gave the same 200,000 bytes for both, in less than
   that is not an address.
 - Each name that a C file uses must be an object or become a member. A name in
   the middle of an array makes the link fail.
+- A flag of one word that the C reads as `gFlag[0]` must stay an array of one.
+  With `s32 gFlag`, two functions of TM did not match (`gCardBothReady`).
+- With a `[2][4]` table, a US function can need a flat index from row 0. See
+  the five rows of TM, VM and CM in [`refactor-targets.md`](refactor-targets.md).
+- A label can be in the middle of a picture. The three icons of TM and VM have
+  labels at the CLUT and the pixels only. The first icon starts before the first
+  label, in the bytes that looked like the end of the table before it.
+- Bytes after the end of a string are not always zero. The last string of CM
+  has two such bytes on both discs, so its array is 2 longer than the string.
+  Zero bytes of 4 or more after an object are an object or a `pad` line.
+- Two images can have the same table at different places and with different
+  names. CM and VM have the same weapon and reflector names. No C of CM reads
+  them.
 - The symbol maps can still have a name that is no longer an object. Remove it,
   or a reader can think that the object exists.
 - An unmatched prototype in one file is an error after the change to one

@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "tm.h"
 
 /* JP (JP disc) draws other text: rows of 15 glyphs 12 pixels wide, and
    labels with glyphs 16 pixels wide and other positions and glyph codes.
@@ -21,27 +20,6 @@
 #define MARK_X 0x60
 #define PAD_BUTTON 0x10
 #endif
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} Pair;
-
-typedef struct {
-    s32 unk0[4];
-    s32 unk10;
-    s32 unk14[7];
-    s32 unk30;
-} D_800A8B98_t;
-
-extern s32 gCardBothReady;
-extern Pair gPanelQuitFlags;
-extern s32 gMenuFrameTimer;
-extern Pair D_800A8B10;
-extern D_800A8B98_t gCardPanels;
-extern s16 D_800A8428[];
-extern s16 D_800A8308[][ROW_LEN];
-extern s16 D_800A8398[][ROW_LEN];
 
 void Card_ResetLoadPanel(s32 arg0);
 s32 Card_RunLoadPanel(s32 arg0, s32 arg1);
@@ -65,9 +43,9 @@ void Card_LoadBoth(void) {
     if (gTmStep.s.unk2 != 0) {
         Card_ResetLoadPanel(0);
         Card_ResetLoadPanel(1);
-        gCardBothReady = 0;
-        gPanelQuitFlags.unk0 = 0;
-        gPanelQuitFlags.unk4 = 0;
+        gCardBothReady[0] = 0;
+        gPanelQuitFlags[0] = 0;
+        gPanelQuitFlags[1] = 0;
         gCardPort[0].unk1C = 8;
         gCardPort[1].unk1C = 8;
         gMenuFrameTimer = 0;
@@ -80,7 +58,7 @@ void Card_LoadBoth(void) {
     case 1:
         Card_RunLoadPanel(1, 0);
         Card_RunLoadPanel(1, 1);
-        if (gCardPanels.unk10 != 0 && gCardPanels.unk30 != 0) {
+        if (gCardPanels[0].unk10 != 0 && gCardPanels[1].unk10 != 0) {
             D_800A8B10.unk4++;
         }
         break;
@@ -96,14 +74,14 @@ void Card_LoadBoth(void) {
         if (res[0] != 0 && res[1] != 0) {
             D_800A8B10.unk4++;
         } else {
-            if (gPanelQuitFlags.unk0 != 0 && (gPadPressed & PAD_BUTTON)) {
-                if ((gPanelQuitFlags.unk0 & 1) || ((gPanelQuitFlags.unk0 & 2) && (gPanelQuitFlags.unk4 & 4))) {
+            if (gPanelQuitFlags[0] != 0 && (gPadPressed & PAD_BUTTON)) {
+                if ((gPanelQuitFlags[0] & 1) || ((gPanelQuitFlags[0] & 2) && (gPanelQuitFlags[1] & 4))) {
                     Snd_PlaySe(4);
                     D_800A8B10.unk4 = 8;
                 }
             }
-            if (gPanelQuitFlags.unk4 != 0 && (gPad2Pressed & PAD_BUTTON)) {
-                if ((gPanelQuitFlags.unk4 & 1) || ((gPanelQuitFlags.unk4 & 2) && (gPanelQuitFlags.unk0 & 4))) {
+            if (gPanelQuitFlags[1] != 0 && (gPad2Pressed & PAD_BUTTON)) {
+                if ((gPanelQuitFlags[1] & 1) || ((gPanelQuitFlags[1] & 2) && (gPanelQuitFlags[0] & 4))) {
                     Snd_PlaySe(4);
                     D_800A8B10.unk4 = 8;
                 }
@@ -163,7 +141,7 @@ void Card_LoadBoth(void) {
         }
         Text_DrawGlyph(i + MARK_GLYPH, i * 0xA0 + MARK_X, 0x50, 3);
     }
-    if (gCardBothReady == 0) {
+    if (gCardBothReady[0] == 0) {
         for (i = 0; i < 3; i++) {
             for (j = 0; j < ROW_LEN; j++) {
                 Text_DrawGlyph(D_800A8308[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);

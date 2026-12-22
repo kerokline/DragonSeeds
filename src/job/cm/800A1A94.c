@@ -1,8 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-extern void (*gTeamSteps[])(void);
-extern void (*D_800A8540)(void);
+#include "cm.h"
 
 /* US 0x800A1A94 (JOB/CM.X) */
 void Team_Run(void) {

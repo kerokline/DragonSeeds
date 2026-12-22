@@ -1,25 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-} State;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} Cursor;
+#include "vm.h"
 
 /* The JP save block is 0xD80 bytes, the US one 0x1000. */
 #ifdef VERSION_JP
@@ -28,19 +7,6 @@ typedef struct {
 #define TM_SAVE_SIZE 0x1000
 #endif
 
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-} Rgb4;
-
-extern State gCardPanels[];
-extern s32 gCardPanelFlags[];
-extern s32 gPanelQuitFlags[];
-extern s32 gCardBothReady[];
-extern s32 D_800AB190[];
-extern Cursor gCardListCursors[];
 #ifdef VERSION_JP
 #define TM_TITLE_LEN 17
 #define TM_TITLE_OFF 0x24
@@ -50,29 +16,8 @@ extern Cursor gCardListCursors[];
 #define TM_TITLE_OFF 0x1A
 #define TM_TITLE_N 20
 #endif
-/* The strings stay in asm rodata, as in TM func_8009E1E8. C rodata holds
-   only the jump table. */
-extern char D_8009D754[];
-extern char D_8009D764[];
-extern char D_8009D77C[];
-extern char D_8009D78C[];
-extern char D_8009D79C[];
-extern char D_8009D7B0[];
-extern char D_8009D7BC[];
-extern char D_8009D7CC[];
-extern char D_8009D7DC[];
-extern char D_8009D7EC[];
-#ifdef VERSION_JP
-extern s16 D_800AA738[][4];
-#else
-extern s16 D_800AA738[];
-#endif
-#ifdef VERSION_JP
-extern s16 gMonthNames[];
-#else
-extern s16 gMonthNames[][9];
-#endif
-extern Rgb4 gDigitUv[];
+/* The strings are in data_load.c. The rodata of this file holds only the
+   jump table. */
 #ifdef VERSION_JP
 /* JP draws 8 or 11 wide glyphs in a row, 12 pixels apart. */
 #define TM_PAD_A 0x20
@@ -83,19 +28,6 @@ extern Rgb4 gDigitUv[];
 #define TM_X8 0x20
 #define TM_N11 11
 #define TM_X11 0xC
-extern s16 D_800AA9D8[][11];
-extern s16 D_800AAC58[][11];
-extern s16 D_800AAC18[][11];
-extern s16 D_800AAAD8[][11];
-extern s16 D_800AAA98[][11];
-extern s16 D_800AAA18[][11];
-extern s16 D_800AABD8[][8];
-extern s16 D_800AAA58[][11];
-extern s16 D_800AACD8[][11];
-extern s16 D_800AAD58[][11];
-extern s16 D_800AAB58[][8];
-extern s16 D_800AAB98[][8];
-extern s16 D_800AAC98[][8];
 #else
 #define TM_PAD_A 0x40
 #define TM_PAD_B 0x10
@@ -105,19 +37,6 @@ extern s16 D_800AAC98[][8];
 #define TM_X8 0x10
 #define TM_N11 16
 #define TM_X11 0x10
-extern s16 D_800AA9D8[][16];
-extern s16 D_800AAC58[][16];
-extern s16 D_800AAC18[][16];
-extern s16 D_800AAAD8[][16];
-extern s16 D_800AAA98[][16];
-extern s16 D_800AAA18[][16];
-extern s16 D_800AABD8[][16];
-extern s16 D_800AAA58[][16];
-extern s16 D_800AACD8[][16];
-extern s16 D_800AAD58[][16];
-extern s16 D_800AAB58[][16];
-extern s16 D_800AAB98[][16];
-extern s16 D_800AAC98[][16];
 #endif
 
 s32 Card_Sync(void);
@@ -768,13 +687,15 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
     if (flags & 1) {
 #ifdef VERSION_JP
         s32 o;
-        State *p;
+        CardPanel *p;
 
         Sprite_Set(1, 0, 0x280, 0, 0, D_800AA738[arg1][0], D_800AA738[arg1][1], 0x30, 0x40,
                       D_800AA738[arg1][2], D_800AA738[arg1][3], 0x3B0, 0x1E0);
 #else
-        Sprite_Set(1, 0, 0x280, 0, 0, D_800AA738[arg1 * 4], D_800AA738[arg1 * 4 + 1], 0x30, 0x40,
-                      D_800AA738[arg1 * 4 + 2], D_800AA738[arg1 * 4 + 3], 0x3B0, 0x1E0);
+        /* REFACTOR(view): a flat index from row 0. With [arg1][n], t0 is not
+           used for the address and each block copy changes. */
+        Sprite_Set(1, 0, 0x280, 0, 0, D_800AA738[0][arg1 * 4], D_800AA738[0][arg1 * 4 + 1], 0x30, 0x40,
+                      D_800AA738[0][arg1 * 4 + 2], D_800AA738[0][arg1 * 4 + 3], 0x3B0, 0x1E0);
 #endif
 #ifdef VERSION_JP
         /* REFACTOR(count): o and p set the order of expand. o = arg1 * 4 is

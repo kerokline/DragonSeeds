@@ -1,19 +1,10 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-} D_800A8440_t;
+#include "cm.h"
 
 #ifdef VERSION_JP
 #define F43C_CHAR(i, n) gCardDir[arg0][i].unk0[(n) + 7]
 #else
 #define F43C_CHAR(i, n) gCardDir[arg0][0].unk0[(n) + 7 + (i) * 40]
 #endif
-extern s32 gRosterProductIds[];
-extern D_800A8440_t gTeamIds[];
 
 s32 atoi(u8 *s);
 
@@ -69,59 +60,59 @@ void Team_MakeFromCard(s32 arg0, s32 arg1) {
              * cse2 then keeps i, not total, in the loop entry test, and combine
              * folds it to blez. */
             n = i;
-            gTeamIds[arg0].unk0 = sums[0] % mod;
-            gTeamIds[arg0].unk4 = sums[1] % mod;
-            gTeamIds[arg0].unk8 = sums[2] % mod;
-            if (gTeamIds[arg0].unk0 == gTeamIds[arg0].unk4) {
-                gTeamIds[arg0].unk4++;
+            gTeamIds[arg0][0] = sums[0] % mod;
+            gTeamIds[arg0][1] = sums[1] % mod;
+            gTeamIds[arg0][2] = sums[2] % mod;
+            if (gTeamIds[arg0][0] == gTeamIds[arg0][1]) {
+                gTeamIds[arg0][1]++;
             }
-            if (gTeamIds[arg0].unk4 >= mod + 1) {
-                gTeamIds[arg0].unk4 = 0;
+            if (gTeamIds[arg0][1] >= mod + 1) {
+                gTeamIds[arg0][1] = 0;
             }
-            if (gTeamIds[arg0].unk0 == gTeamIds[arg0].unk8) {
-                gTeamIds[arg0].unk8++;
+            if (gTeamIds[arg0][0] == gTeamIds[arg0][2]) {
+                gTeamIds[arg0][2]++;
             }
-            if (gTeamIds[arg0].unk8 >= mod + 1) {
-                gTeamIds[arg0].unk8 = 0;
+            if (gTeamIds[arg0][2] >= mod + 1) {
+                gTeamIds[arg0][2] = 0;
             }
-            if (gTeamIds[arg0].unk4 == gTeamIds[arg0].unk8) {
-                gTeamIds[arg0].unk8++;
+            if (gTeamIds[arg0][1] == gTeamIds[arg0][2]) {
+                gTeamIds[arg0][2]++;
             }
-            if (gTeamIds[arg0].unk8 >= mod + 1) {
-                gTeamIds[arg0].unk8 = 0;
+            if (gTeamIds[arg0][2] >= mod + 1) {
+                gTeamIds[arg0][2] = 0;
             }
             for (k = 0; k < 32; k++) {
                 if (counts[k] != 0) {
-                    gTeamIds[arg0].unk8 = k + 0x1B0;
+                    gTeamIds[arg0][2] = k + 0x1B0;
                     break;
                 }
             }
             break;
         }
     case 0:
-        gTeamIds[arg0].unk4 = 1;
-        gTeamIds[arg0].unk0 = 0;
-        gTeamIds[arg0].unk8 = 2;
+        gTeamIds[arg0][1] = 1;
+        gTeamIds[arg0][0] = 0;
+        gTeamIds[arg0][2] = 2;
         break;
     case 2:
-        gTeamIds[arg0].unk4 = 1;
-        gTeamIds[arg0].unk0 = 0;
-        gTeamIds[arg0].unk8 = 2;
+        gTeamIds[arg0][1] = 1;
+        gTeamIds[arg0][0] = 0;
+        gTeamIds[arg0][2] = 2;
         break;
     case 3:
-        gTeamIds[arg0].unk4 = 1;
-        gTeamIds[arg0].unk0 = 0;
-        gTeamIds[arg0].unk8 = 2;
+        gTeamIds[arg0][1] = 1;
+        gTeamIds[arg0][0] = 0;
+        gTeamIds[arg0][2] = 2;
         break;
     case 4:
-        gTeamIds[arg0].unk4 = 1;
-        gTeamIds[arg0].unk0 = 0;
-        gTeamIds[arg0].unk8 = 2;
+        gTeamIds[arg0][1] = 1;
+        gTeamIds[arg0][0] = 0;
+        gTeamIds[arg0][2] = 2;
         break;
     default:
-        gTeamIds[arg0].unk4 = 1;
-        gTeamIds[arg0].unk0 = 0;
-        gTeamIds[arg0].unk8 = 2;
+        gTeamIds[arg0][1] = 1;
+        gTeamIds[arg0][0] = 0;
+        gTeamIds[arg0][2] = 2;
         break;
     }
 }

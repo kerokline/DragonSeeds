@@ -21,7 +21,7 @@ A comment on the line above the form gives its kind. Find all of them with
 | `REFACTOR(count)` | A plain form that changes a reference count or a life: a statement split in two, a copy of a parameter, a variable used again, two equal `case` bodies | The same priority, with no loop notes |
 | `REFACTOR(volatile)` | A read through `*(volatile T *)&` of a plain global | cse cannot keep the address or the value, so the code loads it again |
 | `REFACTOR(layout)` | A `do { ... } while (0);` around code that is not a loop | It stops a pass from moving a block. It is not about register priority. |
-| `REFACTOR(view)` | A cast at the use of an object of `include/exe.h`, to read it with another type | The access keeps the width or the address form of retail. The shared declaration stays the only one. |
+| `REFACTOR(view)` | A cast at the use of an object of `include/exe.h` or of an overlay header, to read it with another type | The access keeps the width or the address form of retail. The shared declaration stays the only one. |
 
 ## Weight blocks
 
@@ -133,6 +133,11 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 | `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:218` | Reads `gBattleSetup` as an array of `s16` |
 | `JOB/DM.X`, `JOB/SM.X` (US) | 8 functions | `src/job/dm/800A35B4.c`; `src/job/sm/800A32D4.c`, `800A4D80.c`, `800A82FC.c`, `800AAFC0.c`, `800ADF18.c`, `800B5EDC.c`, `800B8EF0.c` | `D_80092150` is a second name for `D_80092148.unk8`. The code matches with the member, but the US link of these overlays has no symbol for `D_80092148`. |
 | `JOB/TM.X`, `JOB/VM.X` (US) | 4 functions | The files that use `D_800863AC` | The same condition: a second name for `D_80086360[].unk4C` |
+| `JOB/TM.X` (US) | `0x8009E1E8` | `src/job/tm/8009E1E8.c:615` | Reads `D_800A823C[2][4]` of `tm.h` as a flat array from row 0. With `[arg1][n]`, US uses other registers for the address and each block copy changes. JP matches with `[arg1][n]`. |
+| `JOB/TM.X` (US) | `0x800A35E8` | `src/job/tm/800A35E8.c:361` | The same view of `D_800A823C` |
+| `JOB/VM.X` (US) | `0x8009E290` | `src/job/vm/8009E290.c:695` | The same view, of `D_800AA738[2][4]` of `vm.h` |
+| `JOB/VM.X` (US) | `0x800A5FB4` | `src/job/vm/800A5FB4.c:383` | The same view of `D_800AA738` |
+| `JOB/CM.X` (US) | `0x8009DF18` | `src/job/cm/8009DF18.c:38` | The same view, of `D_800A8028[2][4]` of `cm.h`, in the macro `WAIT_UV` |
 
 ## JP-only forms
 

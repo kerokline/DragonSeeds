@@ -1,23 +1,5 @@
-#include "common.h"
-#include "exe.h"
+#include "vm.h"
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} SB170;
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-} SA564;
-
-extern SB170 gCardListCursors[];
-extern s16 gMonthNames[];
-extern SA564 gDigitUv[];
 void Text_SetGlyphStyle(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Text_DrawGlyph(s16, s16, s32, s32);
 void Text_DrawNumber(s32, s32, s32, s32);
@@ -60,7 +42,7 @@ void Card_DrawSaveInfo(s32 arg0) {
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     n = D_800922F0[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk2C - 1;
     for (i = 0; i < 9; i++) {
-        Text_DrawGlyph(gMonthNames[n * 9 + i], i * 8 + 0x10 + arg0 * 160, 0x79, 3);
+        Text_DrawGlyph(gMonthNames[n][i], i * 8 + 0x10 + arg0 * 160, 0x79, 3);
     }
     Text_DrawNumber(n = D_800922F0[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk30, arg0 * 160 + 0x58, 0x78, 2);
     Text_DrawGlyph(0x5AF, arg0 * 160 + 0x68, 0x77, 3);

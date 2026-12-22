@@ -77,10 +77,25 @@ the result in the doc it belongs to.
      load, a seam macro for `const`, and one shared exe header first.
      - The things that the data lanes of the images need are done
        (2026-12-22): `include/exe.h`, the purpose tags, `DISC_CONST`,
-       the text codec, and the pointer cases in `gendata.py`. The next
-       work is step 2 of "The order of work": the data lanes of the
-       images. [`native-data.md`](native-data.md), "How to do the next
-       image", is the procedure.
+       the text codec, and the pointer cases in `gendata.py`. Step 2 of
+       "The order of work" is the data lanes of the images.
+       [`native-data.md`](native-data.md), "How to do the next image",
+       is the procedure.
+     - Done in step 2: O1, TM, VM and CM (2026-12-22). Next: DM, VS,
+       SM and the exe. Estimate of the first lane, not measured: DM is
+       one lane of the size of TM, VM and CM together, VS is 2 to 3 of
+       them, SM is 3 or 4 lanes, and the exe is one lane. Compare the
+       bytes of a new image with the images that are done first: that
+       finds tables with no label (the names, stats and menu tables of
+       VM are in TM and CM too).
+     - From the first lane: on US, 5 functions read a `[2][4]` table
+       with a flat index from row 0, tagged `REFACTOR(view)`. A host
+       must use `[p][n]` there. `gendata.py` exits 1 for a data file
+       that has no object on one disc (CM `data_slot.c` is JP only).
+       `make` does not run it for that disc. `D_800A8B98_jp` in the TM
+       JP map has no user, and its address is not in the JP image. Some
+       older rows of [`refactor-targets.md`](refactor-targets.md) for
+       TM, VM and CM have line numbers that moved.
      - For each lane: include `exe.h` in the overlay header, and do not
        repeat its type names. Mark a fixed address with `PS1_FIXED`,
        because the value alone does not tell a fixed address from a

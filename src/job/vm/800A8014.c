@@ -1,25 +1,9 @@
-#include "common.h"
-#include "exe.h"
+#include "vm.h"
 
 /* JP (JP disc) has another layout of gSave: 0xD80 bytes for each
    element, 0x72 for each entry (the entry count is a guess). JP also
    draws other text: 6 glyphs 16 pixels wide, 5 glyphs from the first
    table, and one glyph from the second, with no length table. */
-#ifdef VERSION_JP
-
-extern s16 gSpeciesNames[][8];
-extern s16 gTypeNames[][2];
-#else
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} D_800AA6AC_t;
-
-extern D_800AA6AC_t D_800AA6AC[];
-extern s16 gSpeciesNames[][12];
-extern s16 gTypeNames[][7];
-#endif
 
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);

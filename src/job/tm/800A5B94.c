@@ -1,25 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} D_800A81C4_t;
-
-extern D_800A81C4_t D_800A81C4[];
-#ifdef VERSION_JP
-extern s16 gSpeciesNames[][8];
-extern s16 gTypeNames[][2];
-extern s16 D_800A8A84[][4];
-extern s16 gWeaponNames[][8];
-extern s16 gReflectorNames[][8];
-#else
-extern s16 gSpeciesNames[][12];
-extern s16 gTypeNames[][7];
-extern s16 D_800A8A84[][7];
-extern s16 gWeaponNames[][12];
-extern s16 gReflectorNames[][12];
-#endif
+#include "tm.h"
 
 void Text_SetGlyphStyle(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);

@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "vm.h"
 
 /* JP (JP disc) draws other text: rows of 15 glyphs 12 pixels wide, and
    labels with glyphs 16 pixels wide and other positions and glyph codes.
@@ -24,26 +23,6 @@
 #define PAD_BACK 0x10
 #endif
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} Pair;
-
-typedef struct {
-    s32 unk0[4];
-    s32 unk10;
-    s32 unk14[7];
-    s32 unk30;
-} D_800A8B98_t;
-
-extern s32 gCardBothReady;
-extern Pair gPanelQuitFlags;
-extern s32 gMenuFrameTimer;
-extern Pair D_800AB140;
-extern s16 D_800AA940[];
-extern s16 D_800AA948[][ROW_LEN];
-extern s16 D_800AA8B0[][ROW_LEN];
-
 void Card_ResetSavePanel(s32 arg0);
 s32 Card_RunSavePanel(s32 arg0, s32 arg1);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -66,9 +45,9 @@ void Card_SaveBoth(void) {
     if (gVmStep.s.unk2 != 0) {
         Card_ResetSavePanel(0);
         Card_ResetSavePanel(1);
-        gCardBothReady = 0;
-        gPanelQuitFlags.unk0 = 0;
-        gPanelQuitFlags.unk4 = 0;
+        gCardBothReady[0] = 0;
+        gPanelQuitFlags[0] = 0;
+        gPanelQuitFlags[1] = 0;
         gCardPort[0].unk1C = 8;
         gCardPort[1].unk1C = 8;
         gMenuFrameTimer = 0;
@@ -92,14 +71,14 @@ void Card_SaveBoth(void) {
                 D_800AB140.unk4++;
             }
         } else {
-            if (gPanelQuitFlags.unk0 != 0 && (gPadPressed & PAD_BACK)) {
-                if ((gPanelQuitFlags.unk0 & 1) || ((gPanelQuitFlags.unk0 & 2) && (gPanelQuitFlags.unk4 & 4))) {
+            if (gPanelQuitFlags[0] != 0 && (gPadPressed & PAD_BACK)) {
+                if ((gPanelQuitFlags[0] & 1) || ((gPanelQuitFlags[0] & 2) && (gPanelQuitFlags[1] & 4))) {
                     Snd_PlaySe(4);
                     D_800AB140.unk4 = 8;
                 }
             }
-            if (gPanelQuitFlags.unk4 != 0 && (gPad2Pressed & PAD_BACK)) {
-                if ((gPanelQuitFlags.unk4 & 1) || ((gPanelQuitFlags.unk4 & 2) && (gPanelQuitFlags.unk0 & 4))) {
+            if (gPanelQuitFlags[1] != 0 && (gPad2Pressed & PAD_BACK)) {
+                if ((gPanelQuitFlags[1] & 1) || ((gPanelQuitFlags[1] & 2) && (gPanelQuitFlags[0] & 4))) {
                     Snd_PlaySe(4);
                     D_800AB140.unk4 = 8;
                 }
@@ -144,7 +123,7 @@ void Card_SaveBoth(void) {
         }
         Text_DrawGlyph(i + MARK_GLYPH, i * 0xA0 + MARK_X, 0x50, 3);
     }
-    if (gCardBothReady == 0) {
+    if (gCardBothReady[0] == 0) {
         for (i = 0; i < 3; i++) {
             for (j = 0; j < ROW_LEN; j++) {
                 Text_DrawGlyph(D_800AA948[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);

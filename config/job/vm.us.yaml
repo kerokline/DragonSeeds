@@ -45,9 +45,13 @@ segments:
     start: 0x0
     vram: 0x8009D718
     subsegments:
-      - [0x0, rodata, vm_rodata]
+      - [0x0, .rodata, data]
+      # The jump table of 8009DB30 has an 8-byte alignment: zero bytes fill
+      # the gap after the string. The other pads after a string are the same.
+      - [0xA, pad]
       - [0x10, .rodata, 8009DB30]
-      - [0x3C, rodata, vm_rodata_3C]
+      - [0x3C, .rodata, data_load]
+      - [0xDB, pad]
       - [0xE0, .rodata, 8009E290]
       # The jump table of 8009E290 is 0x84 bytes. With subalign 2, the next
       # file would start at 0x164, so four zero bytes fill the gap.
@@ -56,7 +60,8 @@ segments:
       - [0x180, .rodata, 800A195C]
       - [0x1B8, .rodata, 800A45D0]
       - [0x1F0, .rodata, 800A595C]
-      - [0x21C, rodata, vm_rodata_21C]
+      - [0x21C, .rodata, data_save]
+      - [0x24C, pad]
       - [0x250, .rodata, 800A5FB4]
       - [0x28C, c, 8009D9A4]
       - [0x418, c, 8009DB30]
@@ -77,5 +82,5 @@ segments:
       - [0xAF1C, c, 800A8634]
       - [0xAF40, c, 800A8658]
       - [0xAF80, c, 800A8698]
-      - [0xAFE4, data, vm_data]
+      - [0xAFE4, .data, data]
   - [0xDC04]

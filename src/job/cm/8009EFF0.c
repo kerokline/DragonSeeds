@@ -1,26 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    s16 unk0[7];
-} D_800A66C8_t;
-
-typedef struct {
-    u8 unk0[6];
-} D_800A5BE8_t;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} D_800A2BE8_t;
-
-extern D_800A66C8_t gRosterStats[];
-extern D_800A5BE8_t gRosterForms[];
-extern D_800A2BE8_t gWeaponStats[];
-extern D_800A2BE8_t gReflectorStats[];
+#include "cm.h"
 
 /* US 0x8009EFF0 (JOB/CM.X) */
 s32 Team_CalcStat(s32 arg0, s32 arg1) {
@@ -33,14 +11,14 @@ s32 Team_CalcStat(s32 arg0, s32 arg1) {
     s32 lvl;
     s32 r;
 
-    a = gRosterStats[arg1].unk0[5] * 100;
+    a = gRosterStats[arg1].unkA * 100;
     lvl = gRosterForms[arg1].unk0[4];
     if (lvl > 100) {
         lvl = 100;
     }
     b = gWeaponStats[lvl].unk2 * 100;
-    c = gRosterStats[arg1].unk0[6] * 100;
-    d = gRosterStats[arg1].unk0[0] * 100 + gRosterStats[arg1].unk0[1];
+    c = gRosterStats[arg1].unkC * 100;
+    d = gRosterStats[arg1].unk0 * 100 + gRosterStats[arg1].unk2;
     lvl = gRosterForms[arg1].unk0[4];
     if (lvl > 100) {
         lvl = 100;

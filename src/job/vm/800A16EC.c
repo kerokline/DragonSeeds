@@ -1,17 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} Tbl;
-
-extern Tbl gWeaponStats[];
-extern Tbl gReflectorStats[];
+#include "vm.h"
 
 /* The entry is indexed again in each access. A pointer local folds 0x320
    into the symbol, and retail does not. */

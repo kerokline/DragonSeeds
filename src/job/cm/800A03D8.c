@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "cm.h"
 
 /* JP (JP disc) draws other text: names of 6 glyphs, 16 pixels wide, and a
    strip 0x80 wide. The pad mask is the one of 8009DF18.c. */
@@ -22,32 +21,6 @@
 #define END_LEN 16
 #define END_X 0x10
 #endif
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8[2];
-    s32 unk10;
-    s32 unk14;
-    s32 unk18[2];
-} D_800A84A8_t;
-
-typedef struct {
-    s32 unk0;
-    s16 x0;
-    s16 y0;
-    s16 x1;
-    s16 y1;
-    u8 r;
-    u8 g;
-    u8 b;
-} Line;
-
-extern D_800A84A8_t gTeamPanels[];
-extern Line D_800A8460[];
-extern s16 gRosterNames[][NAME_LEN];
-extern s16 gMenuButtons[][8];
-extern s16 D_800A83BC[];
 
 void Snd_PlaySe(s32 arg0);
 void GsSortLine(Line *, GsOT *, s32);
@@ -132,22 +105,22 @@ s32 Team_RunRoundPanel(s32 p, s32 noInput) {
     if (flags & 8) {
         for (j = 0; j < 2; j++) {
             if (j == gTeamPanels[p].unk10) {
-                Menu_DrawFrame(1, gMenuButtons[j + 2][0] + p * 0xA0, gMenuButtons[j + 2][1],
-                              gMenuButtons[j + 2][6]);
+                Menu_DrawFrame(1, gMenuButtons[j + 2].x + p * 0xA0, gMenuButtons[j + 2].y,
+                              gMenuButtons[j + 2].unkC);
             } else {
-                Menu_DrawFrame(0, gMenuButtons[j + 2][0] + p * 0xA0, gMenuButtons[j + 2][1],
-                              gMenuButtons[j + 2][6]);
+                Menu_DrawFrame(0, gMenuButtons[j + 2].x + p * 0xA0, gMenuButtons[j + 2].y,
+                              gMenuButtons[j + 2].unkC);
             }
-            Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[j + 2][0] + p * 0xA0, gMenuButtons[j + 2][1],
-                          gMenuButtons[j + 2][2], gMenuButtons[j + 2][3], gMenuButtons[j + 2][4], gMenuButtons[j + 2][5], 0x3B0, 0x1E0);
+            Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[j + 2].x + p * 0xA0, gMenuButtons[j + 2].y,
+                          gMenuButtons[j + 2].w, gMenuButtons[j + 2].h, gMenuButtons[j + 2].u, gMenuButtons[j + 2].v, 0x3B0, 0x1E0);
             if (j == gTeamPanels[p].unk10) {
                 gSprites[6].r = gSprites[6].g = gSprites[6].b = 0xA0;
             } else {
                 gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x30;
             }
             GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
-            Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 2][0] + p * 0xA0, gMenuButtons[j + 2][1],
-                          gMenuButtons[j + 2][2], gMenuButtons[j + 2][3], gMenuButtons[j + 2][4], gMenuButtons[j + 2][5], 0x3B0, 0x1E0);
+            Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 2].x + p * 0xA0, gMenuButtons[j + 2].y,
+                          gMenuButtons[j + 2].w, gMenuButtons[j + 2].h, gMenuButtons[j + 2].u, gMenuButtons[j + 2].v, 0x3B0, 0x1E0);
             gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x40;
             GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         }

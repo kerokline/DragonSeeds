@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "tm.h"
 
 /* JP (JP disc) has shorter names, so the save block and its records are
    smaller, and the fields after the name are 0x10 bytes lower. The text rows
@@ -19,45 +18,6 @@
 #endif
 #define REC_SIZE (0x82 - NAME_CUT)
 #define REC_OFS (0x320 - NAME_CUT)
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} Pair;
-
-typedef struct {
-    u8 pad0[0x1C];
-    s32 unk1C;
-    s32 unk20;
-} D_800A8B50_t;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} Anim;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-} D_800A824C_t;
-
-extern u8 gModelForms[][6];
-extern D_800A8B50_t gTradeOffers[];
-extern s32 D_800A8B14;
-extern Pair D_800A8B10;
-extern Anim D_800A8AC0[];
-extern s32 D_800A8BD8;
-extern D_800A824C_t gMenuButtons[];
-extern s32 gMenuFrameTimer;
-extern s16 D_800A8924[][ROW_LEN];
 
 void Gfx_InitView(void);
 void Model_LoadDragon(s32 arg0, s32 arg1, s32 arg2);
@@ -95,7 +55,7 @@ void Trade_Exchange(void) {
     if (gTmStep.s.unk2 != 0) {
         Gfx_InitView();
         for (i = 0; i < 2; i++) {
-            p = (u8 *)gSave + (gTradeOffers[i].unk1C * REC_SIZE + i * SAVE_SIZE);
+            p = (u8 *)gSave + (gTradeOffers[i].slot * REC_SIZE + i * SAVE_SIZE);
             Model_LoadDragon(i, p[REC_OFS + 0x1], gModelForms[p[REC_OFS + 0x29 - NAME_CUT]][p[REC_OFS + 0x28 - NAME_CUT]]);
             Model_LoadGearFiles();
             j = p[REC_OFS + 0x6F - NAME_CUT];
@@ -129,7 +89,7 @@ void Trade_Exchange(void) {
         d->coord.t[1] = 0x240;
         d->coord.t[2] = 0x2800;
         for (i = 0; i < 2; i++) {
-            t = gTradeOffers[i].unk1C;
+            t = gTradeOffers[i].slot;
             r = (u8 *)gSave + (t * REC_SIZE + i * SAVE_SIZE);
             if (r[REC_OFS + 0x1] == 8 || r[REC_OFS + 0x1] == 0x12) {
                 /* REFACTOR(weight): second half of the k weight. */
@@ -149,10 +109,10 @@ void Trade_Exchange(void) {
                 } while (0);
             }
         }
-        D_800A8B14 = 0;
+        D_800A8B10.unk4 = 0;
         gTmStep.s.unk2 = 0;
     }
-    switch (D_800A8B14) {
+    switch (D_800A8B10.unk4) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800A8B10.unk4++;
@@ -250,8 +210,8 @@ void Trade_Exchange(void) {
         Model_Draw(1, 0);
         break;
     case 12:
-        i = gTradeOffers[0].unk1C;
-        j = gTradeOffers[1].unk1C;
+        i = gTradeOffers[0].slot;
+        j = gTradeOffers[1].slot;
         Mem_Clear(&tmp, REC_SIZE);
         tmp = gSave[0].unk320[i];
         Mem_Clear(&gSave[0].unk320[i], REC_SIZE);
@@ -268,10 +228,10 @@ void Trade_Exchange(void) {
             gSave[1].unk320[j].unk2A[1] = 0;
             gSave[1].unk320[j].unk5E = 0;
         }
-        gSave[0].unk224 += gTradeOffers[1].unk20;
-        gSave[1].unk224 += gTradeOffers[0].unk20;
-        gSave[0].unk224 -= gTradeOffers[0].unk20;
-        gSave[1].unk224 -= gTradeOffers[1].unk20;
+        gSave[0].unk224 += gTradeOffers[1].money;
+        gSave[1].unk224 += gTradeOffers[0].money;
+        gSave[0].unk224 -= gTradeOffers[0].money;
+        gSave[1].unk224 -= gTradeOffers[1].money;
         if (gSave[0].unk224 > 99999999) {
             gSave[0].unk224 = 99999999;
         }
@@ -317,16 +277,16 @@ void Trade_Exchange(void) {
         }
         break;
     }
-    if (D_800A8B14 >= 12) {
+    if (D_800A8B10.unk4 >= 12) {
         for (j = 0; j < 2; j++) {
             if (j == D_800A8BD8) {
-                Menu_DrawFrame(1, gMenuButtons[j + 5].unk0, gMenuButtons[j + 5].unk2, gMenuButtons[j + 5].unkC);
+                Menu_DrawFrame(1, gMenuButtons[j + 5].x, gMenuButtons[j + 5].y, gMenuButtons[j + 5].unkC);
             } else {
-                Menu_DrawFrame(0, gMenuButtons[j + 5].unk0, gMenuButtons[j + 5].unk2, gMenuButtons[j + 5].unkC);
+                Menu_DrawFrame(0, gMenuButtons[j + 5].x, gMenuButtons[j + 5].y, gMenuButtons[j + 5].unkC);
             }
-            Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[j + 5].unk0, gMenuButtons[j + 5].unk2,
-                          gMenuButtons[j + 5].unk4, gMenuButtons[j + 5].unk6, gMenuButtons[j + 5].unk8,
-                          gMenuButtons[j + 5].unkA, 0x3B0, 0x1E0);
+            Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[j + 5].x, gMenuButtons[j + 5].y,
+                          gMenuButtons[j + 5].w, gMenuButtons[j + 5].h, gMenuButtons[j + 5].u,
+                          gMenuButtons[j + 5].v, 0x3B0, 0x1E0);
             if (j == D_800A8BD8) {
                 gSprites[6].b = 0xA0;
                 gSprites[6].g = 0xA0;
@@ -337,9 +297,9 @@ void Trade_Exchange(void) {
                 gSprites[6].r = 0x30;
             }
             GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
-            Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 5].unk0, gMenuButtons[j + 5].unk2,
-                          gMenuButtons[j + 5].unk4, gMenuButtons[j + 5].unk6, gMenuButtons[j + 5].unk8,
-                          gMenuButtons[j + 5].unkA, 0x3B0, 0x1E0);
+            Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 5].x, gMenuButtons[j + 5].y,
+                          gMenuButtons[j + 5].w, gMenuButtons[j + 5].h, gMenuButtons[j + 5].u,
+                          gMenuButtons[j + 5].v, 0x3B0, 0x1E0);
             gSprites[6].b = 0x40;
             gSprites[6].g = 0x40;
             gSprites[6].r = 0x40;

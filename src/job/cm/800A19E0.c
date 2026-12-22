@@ -1,9 +1,4 @@
-#include "common.h"
-
-extern s32 D_800A8418[];
-extern s32 D_800A8424[];
-extern char D_8009D7C0[];
-extern char D_8009D7C8[];
+#include "cm.h"
 
 void printf(char *fmt, s32 arg1);
 
