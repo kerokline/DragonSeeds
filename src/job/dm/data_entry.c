@@ -1,0 +1,15 @@
+/* The strings of NewGame_LoadPictures, NameEntry_Reset and Movie_PlayLogo
+   (JOB/DM.X): US 0x8009DC94-0x8009DCDC, JP 0x8009C314-0x8009C33C. The values
+   come from the disc (docs/native-data.md). */
+#include "dm.h"
+
+#define DISC_DATA "job/dm/data_entry.h"
+#include "disc_data.h"
+
+DISC_CONST char D_8009DC94[10] DISC_INIT(D_8009DC94, FILES);
+DISC_CONST char D_8009DCA0[10] DISC_INIT(D_8009DCA0, FILES);
+#ifndef VERSION_JP
+/* The blank name. On JP it is in data_loadgame.c. */
+DISC_CONST NameString D_8009DCAC DISC_INIT(D_8009DCAC, STRING);
+#endif
+DISC_CONST char D_8009DCCC[16] DISC_INIT(D_8009DCCC, FILES);

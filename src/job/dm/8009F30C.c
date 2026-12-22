@@ -1,8 +1,5 @@
-#include "common.h"
-#include "exe.h"
+#include "dm.h"
 
-extern s32 gTitleGlowFrame;
-extern u8 D_800AFE20[];
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void GsSortSprite(u8 *, GsOT *, s32);
 

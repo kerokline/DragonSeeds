@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "dm.h"
 
 typedef struct {
     s16 x;
@@ -8,8 +7,6 @@ typedef struct {
     s16 h;
 } Rect;
 
-extern s32 gMovieDone;
-extern char D_8009DCCC[];
 s32 Movie_Start(char *, s32);
 void VSync(s32);
 void Pad_SetupVibration(s32, u8 *);

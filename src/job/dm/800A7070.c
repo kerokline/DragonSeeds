@@ -1,26 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-} D_800C2658_t;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-} D_800C2708_t;
-
-extern D_800C2658_t gDlgWork;
-extern D_800C2708_t gDmVars;
+#include "dm.h"
 
 s32 Rng_Range(s32 arg0);
 
@@ -33,26 +11,26 @@ void Dlg_AnimateFace(void) {
     if (gPadPaused == 0) {
 #endif
         if (gDlgWork.unk8 != gDlgWork.unkC && gDlgWork.unk14 == 0) {
-            D_800C2708_t *p;
+            s32 *p;
             t = gFrameCount & 3;
             if (t == 0) {
                 s32 v;
-                p = &gDmVars;
-                v = p->unk8 + 1;
+                p = gDmVars;
+                v = p[2] + 1;
                 t = v & 0xF;
-                p->unk8 = v;
+                p[2] = v;
                 if (t >= 3) {
-                    p->unk8 = 0;
+                    p[2] = 0;
                 }
             }
         } else {
-            D_800C2708_t *q;
+            s32 *q;
             t = gFrameCount & 3;
             if (t == 0) {
-                q = &gDmVars;
-                q->unk8 = 0;
+                q = gDmVars;
+                q[2] = 0;
                 if (Rng_Range(0x14) == 0) {
-                    q->unk8 = 0x10;
+                    q[2] = 0x10;
                 }
             }
         }

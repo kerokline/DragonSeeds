@@ -1716,3 +1716,10 @@ chkRC2wait = 0x8004F4F4; // type:func
 // library copies them to the kernel. They are data and not functions.
 D_80037CBC = 0x800362B4; // type:u32 size:0x30
 D_8004DD90 = 0x8004C408; // type:u32 size:0x24
+D_80010394 = 0x8001032C;
+D_800109FC = 0x80010994;
+D_80010AEC = 0x80010A84;
+D_80010BC4 = 0x80010B5C;
+D_80010144 = 0x800100DC;
+D_8001014C = 0x800100E4;
+D_8005194C = 0x8004FDF0;

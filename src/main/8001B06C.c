@@ -1,7 +1,7 @@
 #include "common.h"
 #include "exe.h"
 
-void File_Load(s32 file, u8 *dst);
+void File_Load(u8 *name, u8 *dst);
 void Lzss_Decode(u8 *src, u8 *dst, s32 arg2);
 void Tex_Load(u8 *data, s32 arg1, s32 arg2);
 

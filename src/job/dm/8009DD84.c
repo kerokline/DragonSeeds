@@ -1,10 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 x, y;
-    s32 w, h;
-} Rect32;
+#include "dm.h"
 
 void Snd_Unload(s32);
 void Snd_LoadBgm(s32);
@@ -18,8 +12,6 @@ void DrawSync(s32);
 void FntLoad(s32, s32);
 s32 FntOpen(s32, s32, s32, s32, s32, s32);
 void SetDumpFnt(s32);
-extern char D_8009D854[];
-extern Rect32 D_800AFCCC[];
 
 /* US 0x8009DD84 (JOB/DM.X) */
 void Title_Load(void) {

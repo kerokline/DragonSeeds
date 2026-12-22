@@ -65,7 +65,7 @@ A comment on the line above the form gives its kind. Find all of them with
 | Image (US) | Function | File and line | What it does |
 |---|---|---|---|
 | Exe | `0x80012F08` | `src/main/80012F08.c:121`, `:128` | Uses the counter `i` again for two archive header words. The longer life puts the clear-loop pointer first. |
-| `JOB/DM.X` | `0x8009E908` | `src/job/dm/8009E908.c:173`, `:354` | `p += 4; p += 4;` for `p += 8;`. It replaced a weight block. |
+| `JOB/DM.X` | `0x8009E908` | `src/job/dm/8009E908.c:157`, `:338` | `p += 4; p += 4;` for `p += 8;`. It replaced a weight block. |
 | Exe | `0x800187F4` | `src/main/800187F4.c:20` | `base` is set at the top, and that value is never read. It is set again before the third load, so cse keeps it as the head of its constant. Round 7. |
 | Exe | `0x800187F4` | `src/main/800187F4.c:36` | One variable `off` for the three archive header words. It dies three times, so it gets no `a0` hint in local allocation. Round 7. |
 | `JOB/SM.X` | `0x800A6804` | `src/job/sm/800A6804.c:76`, `:201` | `k = 0xF0` in a local, so that `fold()` does not join it with the row term. Round 8. |
@@ -118,9 +118,10 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 | Exe | `Fade_Start` `0x80014A68` | `src/main/80014A68.c:6` | The same word store, with the argument |
 | Exe | `Fade_Update` `0x80014790` | `src/main/80014790.c` | `D_8008A756`, `D_8008A75C` and `D_8008A760` are second names for `gFade.unk6`, `.unkC` and `.unk10`. With the members, cse joins the address with the pointer `f`, and the code is one instruction shorter. |
 | Exe | `Tex_Load` `0x8001A098` | `src/main/8001A098.c:34` | `TEX(i)` reads `gTextures` as volatile, for the dead loads of retail. The tag is `volatile`. |
-| `JOB/DM.X` | `0x800A1624` | `src/job/dm/800A1624.c:408`, `:460` | A struct copy of the blank text into `D_8008A858` |
-| `JOB/DM.X` | `0x800A35B4` | `src/job/dm/800A35B4.c:365` | The same struct copy |
+| `JOB/DM.X` | `0x800A1624` | `src/job/dm/800A1624.c:362`, `:414` | A struct copy of the blank text into `D_8008A858` |
+| `JOB/DM.X` | `0x800A35B4` | `src/job/dm/800A35B4.c:329` | The same struct copy |
 | `JOB/DM.X` | `Title_Menu` `0x8009E908` | `src/job/dm/8009E908.c` | `D_80092248` is a second name for `gSprites[6]`. With the member, the registers and one instruction differ. |
+| `JOB/DM.X` | `NameEntry_Reset` `0x800A5B1C` | `src/job/dm/800A5B1C.c:20` | A loop clears the four members of `gNameEntryCursor` as an array of `s32` |
 | `JOB/SM.X` | `Save_Run` `0x800A82FC` | `src/job/sm/800A82FC.c:399` | Struct copies into the CLUT and the icons of `gSave` |
 | `JOB/SM.X` | `WeaponShop_Greet` `0x800C0E80` | `src/job/sm/800C0E80.c:37` | A volatile read of `gSave[0].unk320[0].unk2A[0]`. The tag is `volatile`. The US arm also uses the second name `D_80084670`. |
 | `JOB/SM.X` | `WeaponShop_AskEquip` `0x800C2A50` (JP) | `src/job/sm/800C2A50.c:19` | JP reads the stock table as byte pairs from `SavePairs`. The shared type gives 172 differences or more on JP. |
@@ -146,8 +147,8 @@ function does not. Measured in JP rounds 4 to 14, JP disc.
 
 | Image (JP) | Function (US address) | File and line | Tag | What it does |
 |---|---|---|---|---|
-| `JOB/DM.X` | `0x800A5D00` (JP `0x800A3FD0`) | `src/job/dm/800A5D00.c:134` | weight | Three empty loops raise the count of `i`, so that it gets `s1` |
-| `JOB/DM.X` | `0x800A5D00` | `src/job/dm/800A5D00.c:232` | weight, count | Two empty loops and a split statement for the same `i` |
+| `JOB/DM.X` | `0x800A5D00` (JP `0x800A3FD0`) | `src/job/dm/800A5D00.c:112` | weight | Three empty loops raise the count of `i`, so that it gets `s1` |
+| `JOB/DM.X` | `0x800A5D00` | `src/job/dm/800A5D00.c:210` | weight, count | Two empty loops and a split statement for the same `i` |
 | `JOB/SM.X` | `0x800BF310` (JP `0x800BD32C`) | `src/job/sm/800BF310.c:39` | count | A copy of `arg0` to a local puts it in `s2` |
 | `JOB/VS.X` | `0x800AC548` (JP `0x800AA3A8`) | `src/job/vs/800AC548.c:61` | count | A shifted copy of `arg0` before the loop keeps the `sll` out of the loop |
 | `JOB/SM.X` | `0x800D1F18` (JP `0x800CF88C`) | `src/job/sm/800D1F18.c:297` | volatile | A volatile read of `gBreedNameCategory` in the first category loop. Seven plain forms did not match. Round 6. |

@@ -81,13 +81,42 @@ the result in the doc it belongs to.
        "The order of work" is the data lanes of the images.
        [`native-data.md`](native-data.md), "How to do the next image",
        is the procedure.
-     - Done in step 2: O1, TM, VM and CM (2026-12-22). Next: DM, VS,
-       SM and the exe. Estimate of the first lane, not measured: DM is
-       one lane of the size of TM, VM and CM together, VS is 2 to 3 of
-       them, SM is 3 or 4 lanes, and the exe is one lane. Compare the
+     - Done in step 2: O1, TM, VM, CM, DM and the exe (2026-12-22).
+       Next: VS, then SM. Estimate, not measured: VS is 2 to 3 lanes of
+       the size of DM, and SM is 3 or 4 lanes by address range. The SM
+       lanes share one config file, so one person merges. DM and the exe
+       took one Opus lane-run each (20 and 13 minutes). Compare the
        bytes of a new image with the images that are done first: that
-       finds tables with no label (the names, stats and menu tables of
-       VM are in TM and CM too).
+       finds tables with no label. DM has the tables of VM and the
+       roster of CM.
+     - How the DM and exe lanes ran at the same time: the DM lane
+       worked in the checkout and ran `make` there. The exe lane worked
+       in a copy on the WSL file system and gave a patch, because it
+       changed `include/exe.h` and the exe config. The orchestrator
+       applied the patch, deleted all objects and stamps, and built both
+       discs. Do the same for SM: one lane for each address range, each
+       in its own copy, and one merge of the config.
+     - Before the VS and SM lanes: decide on a tag for a word that
+       selects the next mode (DM uses `FUNCTIONS` for 5 of them), and
+       give each lane the new traps of [`native-data.md`](native-data.md)
+       (a `pad` line for a gap of 2 bytes or more, the member before
+       the second name, `*table[i]`).
+     - The BSS of the exe is still one asm segment
+       ([`native-data.md`](native-data.md), "The BSS of the exe"). The
+       native link needs a definition for each BSS object, so do this
+       before step 3. Settle the types and ends on US first: 20 objects
+       run over the next label, 13 have no length, and 29 labels have
+       no declaration. JP has game and library objects mixed.
+     - To check by a person: the 8 bytes at US `0x800523A0` (JP
+       `0x8005083C`) are counted as library data from their form only.
+       The tags of `D_80051948` and `D_8005228C`, and the ends of
+       `D_80051910`, `D_80051954` and `D_80051E94` (exe) and of
+       `D_800B00EC` and `D_800B011C` (DM) have weak evidence. 16 DM
+       objects on US and 17 on JP have the tag `UNKNOWN`. Some DM C
+       files keep a local struct type that `dm.h` does not have.
+     - `tools/rename.py` does not know
+       `config/overlay_funcs.symbol_addrs.<version>.txt`. Teach it, or
+       change that file by hand after a rename.
      - From the first lane: on US, 5 functions read a `[2][4]` table
        with a flat index from row 0, tagged `REFACTOR(view)`. A host
        must use `[p][n]` there. `gendata.py` exits 1 for a data file
@@ -103,8 +132,7 @@ the result in the doc it belongs to.
        as asm, and report it: `gendata.py` stops on them (4 objects of
        SM). The name of an overlay object must not go in the exe map
        `config/symbol_addrs.<version>.txt`: another overlay can have
-       data at that address. The exe data lane needs a symbol map that
-       only the exe config lists.
+       data at that address.
      - json-c: do not pin 0.18. With `JSON_TOKENER_STRICT` it refuses
        each byte above `0x7F`, so all JP text fails. Its change log says
        that 0.19 corrects this. 0.19 is not tested here: test it with
@@ -115,11 +143,6 @@ the result in the doc it belongs to.
        for the parent (`include/exe.h`, "overlaps"). 16 functions read
        a shared object through a local view, tagged `REFACTOR(view)`
        ([`refactor-targets.md`](refactor-targets.md)).
-     - Order from the inventory ([`data-map.md`](data-map.md), section
-       9): TM, VM and CM in one lane, then DM, VS and SM (2 or 3 lanes)
-       at the same time, then the exe last. Make the shared header of
-       the exe objects before the overlay lanes start. Estimate of the
-       pilot lane, not measured: 10 to 15 lane-runs.
      - Do not trust the symbols of splat for pointers. On US, splat
        marks 770 of 1,811 address words. The JP twin shows the others.
        20 objects hold addresses with no pointer in a C declaration, and

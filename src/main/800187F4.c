@@ -3,7 +3,7 @@
 
 s32 printf(char *fmt, ...);
 void Snd_Unload(s32 arg);
-void File_Load(s32 file, u8 *dst);
+void File_Load(u8 *name, u8 *dst);
 void Lzss_Decode(u8 *src, u8 *dst, s32 arg2);
 s16 SsVabOpenHead(u8 *head, s32 id);
 s16 SsVabTransBody(u8 *body);

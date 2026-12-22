@@ -1,8 +1,9 @@
 # Game data in C, with the values from the disc
 
 Status: **measured** 2026-12-22 on `JOB/O1.X`, US (`SLUS_007.34`) and JP
-(`SLPS_015.14`). Only O1 uses this method in the tree. The pointer tests used
-the exe (US and JP) and `JOB/SM.X` (US) in a scratch copy. A line that says
+(`SLPS_015.14`). O1, TM, VM, CM, DM and the exe use this method in the tree.
+`JOB/VS.X`, `JOB/SM.X` and the BSS of the exe do not yet. The first pointer
+tests used the exe (US and JP) and `JOB/SM.X` (US) in a scratch copy. A line that says
 **inferred** or **estimate** is not a measurement.
 
 ## The design
@@ -239,6 +240,103 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 - O1 has no BSS. Its work variables are in `.data` with stored values. The BSS
   objects that O1 uses belong to the exe, and `o1.h` does not declare them.
 
+## DM
+
+| | US | JP |
+|---|---|---|
+| Strings (`.rodata`) | `0x8009D718`-`0x8009DD34` | `0x8009BB38`-`0x8009C394` |
+| Tables (`data.c`) | `0x800A954C`-`0x800B13C8` | `0x800A76AC`-`0x800ADBDC` |
+| Work variables (`data_work.c`) | `0x800C2548`-`0x800C2934` | `0x800BED5C`-`0x800BF08C` |
+| Bytes | 34,000 | 27,905 |
+| Objects | 159 | 152 |
+| Data files | 8 | 8 |
+| Objects with a pointer | 7 | 6 |
+| Pointers | 297 | 293 |
+| Objects with the tag `UNKNOWN` | 16 | 17 |
+
+- **The library data stays asm.** LIBPRESS has its strings at US
+  `0x8009DD34`-`0x8009DD84` and JP `0x8009C394`-`0x8009C3E4`. The data of
+  LIBPRESS and VLC is at US `0x800B13C8`-`0x800C2548` and JP
+  `0x800ADBDC`-`0x800BED5C`. Only the `Mdec_` functions read these objects. The
+  two ranges have the same length and the same bytes on both discs.
+- The `Mdec_` files declare the library data themselves. `dm.h` does not.
+- The tables from `D_800A954C` to `D_800AAAF0` are those of VM, and the tables
+  from `D_800AB3A4` to `D_800AE344` are the roster of CM. Three of the VM and CM
+  tables had no label in DM, because no C of DM reads them.
+- `D_800AAF64` has 270 pointers, one for each cell of the name entry: 3 pages of
+  9 rows of 10. Each one goes to the start of a string in `D_8009D718` or
+  `D_8009D7E8`. The strings are Shift-JIS: 2 bytes, in cells of 4. The grids of
+  `D_800AAEA4` have the glyph codes for the same cells.
+- US has one grid, and its three page pointers go to it. JP has three.
+- `gDmStep`, `gDmSubStep`, `gDlgCurCode`, `gDlgPageDone`, `D_800C255C`,
+  `D_800C2560`, `D_800C2564`, `D_800C2710`, `D_800C2714` and `D_800C28A8` are
+  not objects. They are members now.
+- No float, bit field or union stopped an object. `gendata.py` gives no
+  warning for DM.
+- One form is new: `NameEntry_Reset` clears `gNameEntryCursor` as an array
+  (`REFACTOR(view)`).
+
+## The exe
+
+| | US | JP |
+|---|---|---|
+| Game `.rodata` in C | 51 objects, 6,478 bytes | 44 objects, 6,070 bytes |
+| Game `.data` in C | `0x8005186C`-`0x800523A0`, 36 objects, 2,863 bytes | `0x8004FD88`-`0x8005083C`, 34 objects, 2,735 bytes |
+| Objects | 87 | 78 |
+| Bytes, without the padding | 9,341 | 8,805 |
+| Objects with a pointer | 20 | 20 |
+| Pointers to a place in a name list | 340 | 340 |
+| Pointers to a function of the exe | 33 | 31 |
+| Pointers to a function of an overlay | 18 | 18 |
+| Fixed addresses | 20 | 20 |
+| Null pointers | 1 | 1 |
+| Objects with the tag `UNKNOWN` | 0 | 0 |
+
+- The data files are `data.c`, `data_load.c`, `data_files.c`, `data_menu.c`,
+  `data_pages.c` and `data_config.c` in `src/main/`. The declarations are in
+  `include/exe.h`.
+- On US, C jump tables are between the `.rodata` parts. On JP, some of the parts
+  are together, and the same six files are correct.
+- The compiler wrote the strings of each name table together. So each table has
+  one object for all its names: `D_80010394`, `D_800109FC`, `D_80010AEC` and
+  `D_80010BC4`. Each of their 298 strings is the target of a pointer.
+- `D_80051F1C` is a table of 20 by 11 pointers to file names. `Model_LoadDragon`
+  gives a word of it to `File_Load`.
+- `D_80010140` is the load address of the overlays. It stays an `s32`, and
+  `gendata.py` prints its warning.
+- `D_80051948` is a parameter of 4 bytes. The two pointers after it are another
+  object, `D_8005194C`. No C reads that object.
+- The names of the overlay functions are in
+  `config/overlay_funcs.symbol_addrs.<version>.txt`. Only the exe config lists
+  that file. `src/main/overlay_funcs.h` declares them, and only `data.c`
+  includes it.
+- The 8 bytes at US `0x800523A0` (JP `0x8005083C`) are a stamp of the PsyQ
+  library (**inferred** from the form). The library data starts there, and not 8 bytes later. The `.data` of
+  each exe has 12 blocks of this form.
+- The BSS stays asm. See "The BSS of the exe".
+
+## The BSS of the exe
+
+The game BSS stays one asm segment. These measurements are the reason:
+
+- GCC writes `.comm` for an object with no value. maspsx puts these objects in
+  the order of the C file and aligns each one to 4 bytes.
+- The retail linker put 94 of 97 US objects at a multiple of 8. These objects have 8
+  bytes or more, or no length. `__attribute__((aligned(8)))` has no effect here: `.comm` does not hold
+  the alignment. So a C file needs an object for each gap.
+- The sizes are not sure. On US, 20 objects run over the next label, 13 have no
+  length, 22 have bytes after them that no object has, and 29 labels have no
+  declaration.
+- On JP, game and library objects are mixed. The owner changes 135 times from
+  one object to the next. Each part needs its own C file or asm segment, in an
+  order that is not the US order.
+- Estimate, not measured: the US BSS in C is about one lane, and most of it is
+  type work. JP is more: a second ordered list and more than 100 config
+  pieces.
+- BSS has no value, so the native build needs only definitions. The loader table
+  of an exe data file refers to each object of `exe.h`. So a native link needs
+  the BSS definitions before it can use a table.
+
 ## How to do the next image
 
 1. **Measure.** List the labels in `asm/<version>/job/<name>/data/` and the
@@ -268,7 +366,7 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 8. **Change the config.** `[0xD48, data, o1_data]` becomes
    `[0xD48, .data, data]`. A `DISC_CONST` object needs a `.rodata` line. The
    objects between two asm parts can have a data file of their own. A C jump
-   table has an 8-byte alignment. If 4 or more zero bytes are between the last
+   table has an 8-byte alignment. If 2 or more zero bytes are between the last
    string and the table, add a line for them at the exact end of the string:
    `- [0xA, pad]`. The offset can be odd. An asm part that holds only zero
    bytes becomes a `pad` line too.
@@ -327,6 +425,11 @@ these names to `config/symbol_addrs.<version>.txt`: each overlay reads that
 file too. In a scratch copy, `Demo_SetupBattle` (DM, US `0x8009DF50`) in that
 file made the link of SM fail, because SM has data at that address. Put the
 names in a map of their own, and give that map only to the exe config.
+
+The tree has this map since the exe lane:
+`config/overlay_funcs.symbol_addrs.<version>.txt`, with 18 functions of DM,
+O1, SM, VM, CM and TM. Each line repeats a line of the map of its overlay.
+No two of the 18 functions have the same address on a disc.
 
 `make` finds each file named `data*.c`, so the `Makefile` needs no new line.
 
@@ -470,6 +573,45 @@ and the Cygnus compiler gave the same 200,000 bytes for both, in less than
   header. `Dlg_AnimateFace` had an argument at the call and none at the
   definition. The unused argument changes no code.
 - After a change to a config, delete the `.split-job_<name>` stamp only.
+- A gap of 2 bytes or more after the last object of a data file needs a `pad`
+  line. The linker aligns each file to 2 bytes only (`subalign: 2`), and the
+  assembler adds no bytes at the end of a section. DM has pads of 2, 3, 4, 6
+  and 7 bytes. A gap of 1 byte needs none. A pad can be necessary before a
+  file with no jump table: the exe has one after `data_load.c`.
+- Zero bytes at the start of `.data` can be the end of a library object in
+  `.text`. In DM the 12 bytes before the first table are the end of `VLC`:
+  its start plus its size in [`sdk.md`](sdk.md) gives the exact address. Use
+  a `pad` line. Do not make an object.
+- A second name for a member can often become the member with no difference.
+  In DM, 10 names became members, and all functions match on both discs. Try
+  the member before you keep the name.
+- Try the shared type before you write a view. A `u8` that reads one byte of
+  an `s16` member needs no cast, because the result goes to a `u8`.
+- If `table[i][0]` changes the code of a table of rows, try `*table[i]`. It
+  matched `Debug_ViewDragons` on both discs.
+- `gendata.py` refuses the tag `TEXT` for a pointer to a row of glyphs
+  (`GlyphS (*name[3])[10]`). DM gives this object the tag `LAYOUT`.
+- No tag describes a word that selects the next mode. DM uses `FUNCTIONS` for
+  5 such words. Decide on a tag before the VS and SM lanes start.
+- The order of the work variables can be different on the two discs. Then the
+  data file needs one full list for each disc (DM `data_work.c`).
+- A work area can have words that are not zero and that no C reads. JP DM has
+  two, and US does not have these objects.
+- A structure copy from a string needs an object with a struct type
+  (`NameString` in DM). A `char` array needs a cast.
+- An `extern` array with rows of a fixed length can be wrong on one disc.
+  `D_800117C0` of the exe has 1 row of 10 on US and 2 rows of 6 on JP.
+- A `.rodata` object of the map can hold two strings. `D_80010000` was one
+  object of `0x18` bytes, and on US it is two strings.
+- `gendata.py` reads the address of an `IN_IMAGE` function from the map of
+  its overlay. The function must be in that map on both discs.
+- Do not declare a function with `IN_IMAGE` in `exe.h`. A data file of an
+  overlay includes `exe.h`, and `gendata.py` stops there. The exe has
+  `src/main/overlay_funcs.h` for this, and only its `data.c` includes it.
+- `tools/rename.py` does not change
+  `config/overlay_funcs.symbol_addrs.<version>.txt` (read from its code, not
+  run). After you rename a function that an exe table points to, change that
+  file too.
 - json-c 0.18 with the flag `JSON_TOKENER_STRICT` refuses each byte above
   `0x7F`, so it refuses all JP text (measured). The
   [change log](https://github.com/json-c/json-c/blob/master/ChangeLog) of 0.19

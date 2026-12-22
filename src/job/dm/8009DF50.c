@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "dm.h"
 
 /* The field names are the US offsets. JP (JP disc) has another layout of
    gSave: the fields from 0x322 are 0x10 lower, the fields from 0x35A
@@ -14,26 +13,6 @@
 #define FIGHTER_SIZE 0x1000
 #endif
 
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-} Pick;
-
-typedef struct {
-    u8 unk0[8];
-} Stats;
-
-typedef struct {
-    u8 unk0[12];
-} Move;
-
-extern Pick gDemoDragons[];
-extern Stats gDemoStats[];
-extern Move D_800AA634[];
-extern Move D_800AAAF0[];
-extern u8 gDemoStages[];
 s32 Rng_Range(s32);
 
 /* US 0x8009DF50 (JOB/DM.X) */
@@ -64,14 +43,14 @@ void Demo_SetupBattle(void) {
     gSave[0].unk320[0].unk62 = gDemoStats[k].unk0[4] + Rng_Range(9);
     gSave[0].unk320[0].unk6F[0].unk0 = (gDemoStats[k].unk0[5] + Rng_Range(gDemoStats[k].unk0[6])) * 2;
     gSave[0].unk320[0].unk6F[1].unk0 = (gDemoStats[k].unk0[5] + Rng_Range(gDemoStats[k].unk0[6])) * 2;
-    gSave[0].unk320[0].unk6F[0].unk1 = D_800AA634[gSave[0].unk320[0].unk6F[0].unk0].unk0[2];
-    gSave[0].unk320[0].unk6F[0].unk3 = D_800AA634[gSave[0].unk320[0].unk6F[0].unk0].unk0[4];
+    gSave[0].unk320[0].unk6F[0].unk1 = D_800AA634[gSave[0].unk320[0].unk6F[0].unk0].unk2;
+    gSave[0].unk320[0].unk6F[0].unk3 = D_800AA634[gSave[0].unk320[0].unk6F[0].unk0].unk4;
     gSave[0].unk320[0].unk6F[0].unk4 = k;
-    gSave[0].unk320[0].unk6F[0].unk5 = D_800AA634[gSave[0].unk320[0].unk6F[0].unk0].unk0[10];
-    gSave[0].unk320[0].unk6F[1].unk1 = D_800AAAF0[gSave[0].unk320[0].unk6F[1].unk0].unk0[2];
-    gSave[0].unk320[0].unk6F[1].unk3 = D_800AAAF0[gSave[0].unk320[0].unk6F[1].unk0].unk0[4];
+    gSave[0].unk320[0].unk6F[0].unk5 = D_800AA634[gSave[0].unk320[0].unk6F[0].unk0].unkA;
+    gSave[0].unk320[0].unk6F[1].unk1 = D_800AAAF0[gSave[0].unk320[0].unk6F[1].unk0].unk2;
+    gSave[0].unk320[0].unk6F[1].unk3 = D_800AAAF0[gSave[0].unk320[0].unk6F[1].unk0].unk4;
     gSave[0].unk320[0].unk6F[1].unk4 = k;
-    gSave[0].unk320[0].unk6F[1].unk5 = D_800AAAF0[gSave[0].unk320[0].unk6F[1].unk0].unk0[10];
+    gSave[0].unk320[0].unk6F[1].unk5 = D_800AAAF0[gSave[0].unk320[0].unk6F[1].unk0].unkA;
 
     gSave[1].unk320[0].unk7C = gDemoDragons[res[1]].unk0;
     gSave[1].unk320[0].unk7E = gDemoDragons[res[1]].unk1;
@@ -84,14 +63,14 @@ void Demo_SetupBattle(void) {
     gSave[1].unk320[0].unk62 = gDemoStats[k].unk0[4] + Rng_Range(9);
     gSave[1].unk320[0].unk6F[0].unk0 = (gDemoStats[k].unk0[5] + Rng_Range(gDemoStats[k].unk0[6])) * 2;
     gSave[1].unk320[0].unk6F[1].unk0 = (gDemoStats[k].unk0[5] + Rng_Range(gDemoStats[k].unk0[6])) * 2;
-    gSave[1].unk320[0].unk6F[0].unk1 = D_800AA634[gSave[0].unk320[0].unk6F[0].unk0].unk0[2];
-    gSave[1].unk320[0].unk6F[0].unk3 = D_800AA634[gSave[0].unk320[0].unk6F[0].unk0].unk0[4];
+    gSave[1].unk320[0].unk6F[0].unk1 = D_800AA634[gSave[0].unk320[0].unk6F[0].unk0].unk2;
+    gSave[1].unk320[0].unk6F[0].unk3 = D_800AA634[gSave[0].unk320[0].unk6F[0].unk0].unk4;
     gSave[1].unk320[0].unk6F[0].unk4 = k;
-    gSave[1].unk320[0].unk6F[0].unk5 = D_800AA634[gSave[0].unk320[0].unk6F[0].unk0].unk0[10];
-    gSave[1].unk320[0].unk6F[1].unk1 = D_800AAAF0[gSave[0].unk320[0].unk6F[1].unk0].unk0[2];
-    gSave[1].unk320[0].unk6F[1].unk3 = D_800AAAF0[gSave[0].unk320[0].unk6F[1].unk0].unk0[4];
+    gSave[1].unk320[0].unk6F[0].unk5 = D_800AA634[gSave[0].unk320[0].unk6F[0].unk0].unkA;
+    gSave[1].unk320[0].unk6F[1].unk1 = D_800AAAF0[gSave[0].unk320[0].unk6F[1].unk0].unk2;
+    gSave[1].unk320[0].unk6F[1].unk3 = D_800AAAF0[gSave[0].unk320[0].unk6F[1].unk0].unk4;
     gSave[1].unk320[0].unk6F[1].unk4 = k;
-    gSave[1].unk320[0].unk6F[1].unk5 = D_800AAAF0[gSave[0].unk320[0].unk6F[1].unk0].unk0[10];
+    gSave[1].unk320[0].unk6F[1].unk5 = D_800AAAF0[gSave[0].unk320[0].unk6F[1].unk0].unkA;
 
     gBattleSetup.unk0 = 1;
     gBattleSetup.unk2 = 3;

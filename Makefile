@@ -147,7 +147,9 @@ extract: $(BASEROM) $(foreach j,$(JOBS),$(BUILD)/baserom/JOB/$(j).X)
 
 # splat reads the exe at options.target_path, so the split copies it there
 # first. The build later puts the built exe at the same path.
-$(SPLIT_STAMP): $(CONFIG) config/symbol_addrs.$(VERSION).txt $(BASEROM)
+# overlay_funcs has the overlay functions that the exe tables point to. Only the
+# exe config lists it.
+$(SPLIT_STAMP): $(CONFIG) config/symbol_addrs.$(VERSION).txt config/overlay_funcs.symbol_addrs.$(VERSION).txt $(BASEROM)
 	@mkdir -p $(BUILD)
 	cp $(BASEROM) $(TARGET)
 	rm -rf -- $(ASM)

@@ -45,23 +45,33 @@ segments:
     start: 0x0
     vram: 0x8009D718
     subsegments:
-      - [0x0, rodata, dm_rodata]
+      - [0x0, .rodata, data]
+      # A pad line fills each gap between the last string of a data file and the
+      # next jump table: the linker aligns each file to 2 bytes only.
+      - [0x146, pad]
       - [0x148, .rodata, 8009E3A4]
       - [0x168, .rodata, 8009E908]
-      - [0x1A4, rodata, dm_rodata_1A4]
+      # The jump table of 8009E908 is 0x3C bytes. Four zero bytes fill the gap to
+      # the next one.
+      - [0x1A4, pad]
       - [0x1A8, .rodata, 8009F658]
-      - [0x1E8, rodata, dm_rodata_1E8]
+      - [0x1E8, .rodata, data_models]
+      - [0x20E, pad]
       - [0x210, .rodata, 8009FE88]
       - [0x228, .rodata, 800A06CC]
-      - [0x240, rodata, dm_rodata_240]
+      - [0x240, .rodata, data_newgame]
+      - [0x26A, pad]
       - [0x270, .rodata, 800A0F84]
-      - [0x298, rodata, dm_rodata_298]
+      - [0x298, .rodata, data_loadgame]
+      - [0x331, pad]
       - [0x338, .rodata, 800A1624]
-      - [0x4D0, rodata, dm_rodata_4D0]
+      - [0x4D0, .rodata, data_scenes]
       - [0x4D8, .rodata, 800A35B4]
-      - [0x57C, rodata, dm_rodata_57C]
+      - [0x57C, .rodata, data_entry]
       - [0x5C4, .rodata, 800A718C]
-      - [0x5F4, rodata, dm_rodata_5F4]
+      - [0x5F4, .rodata, data_movie]
+      # The strings of the MDEC library (LIBPRESS) stay asm.
+      - [0x61C, rodata, dm_libpress_rodata]
       - [0x66C, c, 8009DD84]
       - [0x838, c, 8009DF50]
       - [0xC8C, c, 8009E3A4]
@@ -133,5 +143,11 @@ segments:
       # Two zero words fill the gap before the hand-written functions.
       - [0xBA8C, pad]
       - [0xBA94, asm, dm_text_BA94]
-      - [0xBE28, data, dm_data]
+      # The last 12 zero bytes of the library object VLC (docs/sdk.md): it is
+      # 0x3A0 bytes long and starts at Mdec_SetVlcSize.
+      - [0xBE28, pad]
+      - [0xBE34, .data, data]
+      # The data of the MDEC library (LIBPRESS and VLC) stays asm.
+      - [0x13CB0, data, dm_libpress]
+      - [0x24E30, .data, data_work]
   - [0x2521C]

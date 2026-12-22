@@ -1,9 +1,6 @@
-#include "common.h"
+#include "dm.h"
 
 void Tim_LoadEntryAt(s32, s32, s32, s32, s32);
-extern s16 gPrologueRowY[];
-extern s16 gPrologueRowLight[];
-extern s32 gPrologueScroll;
 
 #ifdef VERSION_JP
 #define ROWS 12

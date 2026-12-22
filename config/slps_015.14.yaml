@@ -44,6 +44,9 @@ options:
   section_order: [".rodata", ".text", ".data", ".bss"]
 
   symbol_addrs_path:
+    # The overlay functions that the tables of the exe point to. No overlay
+    # config lists this map (docs/native-data.md).
+    - config/overlay_funcs.symbol_addrs.jp.txt
     - config/symbol_addrs.jp.txt
   undefined_funcs_auto_path: build/jp/undefined_funcs_auto.txt
   undefined_syms_auto_path: build/jp/undefined_syms_auto.txt
@@ -67,11 +70,21 @@ segments:
     # BSS: 0x80058F88 to 0x8009BB38 (JP disc).
     bss_size: 0x42BB0
     subsegments:
-      - [0x800, rodata, main_rodata]
+      - [0x800, .rodata, main/data]
+      # The linker aligns a file to 2 bytes only. So a gap of 2 bytes or more
+      # after the last string of a file needs a pad line.
+      - [0x855, pad]
+      - [0x858, .rodata, main/data_load]
+      - [0x8EA, pad]
       - [0x8EC, .rodata, main/80018218]
-      - [0xB2C, rodata, main_rodata_B2C]
+      - [0xB2C, .rodata, main/data_files]
+      - [0x1E62, pad]
       - [0x1E64, .rodata, main/8001B5A4]
-      - [0x1E68, rodata, main_rodata_1E68]
+      - [0x1E68, .rodata, main/data_menu]
+      - [0x1F28, .rodata, main/data_pages]
+      - [0x21BC, .rodata, main/data_config]
+      # The PsyQ library.
+      - [0x224C, rodata, psyq/rodata]
       - [0x34CC, c, main/80012F08]
       - [0x3A84, c, main/8001365C]
       - [0x3C70, c, main/80013844]
@@ -629,6 +642,8 @@ segments:
       - [0x4027C, c, main/800512F0]
       - [0x4042C, c, main/80051714]
       - [0x404BC, c, main/800517A0]
-      - [0x40588, data, main_data]
+      - [0x40588, .data, main/data]
+      # The PsyQ library data starts here: the first object is a library stamp.
+      - [0x4103C, data, main_data]
       - { start: 0x49788, type: bss, vram: 0x80058F88, name: main_bss }
   - [0x51000]

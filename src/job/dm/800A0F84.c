@@ -1,25 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-extern s32 gDmSteps[];
-extern s32 gDmStep;
-extern s32 D_800C26F0;
-extern s32 D_800C2710;
-extern s32 D_800C2714;
-extern s32 gTitleGlowFrame;
-extern char D_8009D958[];
-extern char D_8009D964[];
-extern char D_8009D974[];
-extern char D_8009D97C[];
-extern s32 D_800AFCA4;
-extern u8 gTitleItemRects[];
-extern s16 *D_800B0488[];
-extern s16 D_800B0498[];
-#ifdef VERSION_JP
-/* JP-only texts (JP disc): 4 rows of 19 glyphs. */
-extern s16 D_800ACFC0_jp[][20];
-extern s16 D_800AD060_jp[][20];
-#endif
+#include "dm.h"
 
 /* JP (JP disc) reads other button bits. */
 #ifdef VERSION_JP
@@ -54,7 +33,7 @@ void NewGame_CheckCard(void) {
 
     if (gDmModeState.s.unk2 != 0) {
         D_800C26F0 = 0;
-        D_800C2710 = 0;
+        gDmVars[2] = 0;
         for (i = 3; i >= 0; i--) {
             gDmSteps[i] = 0;
         }
@@ -66,7 +45,7 @@ void NewGame_CheckCard(void) {
     if (gTitleGlowFrame >= 14) {
         gTitleGlowFrame = 0;
     }
-    switch (gDmStep) {
+    switch (gDmSteps[1]) {
     case 0:
         gDmSteps[1]++;
     case 1:
@@ -86,17 +65,17 @@ void NewGame_CheckCard(void) {
         Card_Update(gCardRequest);
         if (gCardPort[0].unk0 != 3 && gCardPort[0].unk20[2] == 0) {
             if (gCardPort[0].unk0 == 1 && gCardPort[0].unk18 == 0) {
-                D_800C2710 = gCardPort[0].unk0;
+                gDmVars[2] = gCardPort[0].unk0;
                 gDmSteps[1]++;
             } else if (gCardPort[0].unk0 == 2) {
-                D_800C2710 = 1;
+                gDmVars[2] = 1;
                 gDmSteps[1]++;
             } else if (gCardPort[0].unk4 != 4) {
                 k = Card_CountBlocks(gCardPort[0].unk18, gCardDir[0]);
                 printf(D_8009D958, k);
                 if (k >= 15) {
                     j = 0;
-                    D_800C2710 = 1;
+                    gDmVars[2] = 1;
                     for (i = 0; i < gCardPort[0].unk18; i++) {
                         if (strncmp(&gCardDir[0][i], D_8009D964, 12) == 0) {
                             j++;
@@ -118,17 +97,17 @@ void NewGame_CheckCard(void) {
 #endif
                     gDmSteps[1]++;
                 } else {
-                    D_800C2710 = 0;
+                    gDmVars[2] = 0;
                     gDmSteps[1]++;
                 }
             } else {
-                D_800C2710 = 0;
+                gDmVars[2] = 0;
                 gDmSteps[1]++;
             }
         }
         break;
     case 4:
-        if (D_800C2710 == 0) {
+        if (gDmVars[2] == 0) {
             gNowLoading = 1;
             gMode.w = D_800AFCA4;
             break;
@@ -140,11 +119,11 @@ void NewGame_CheckCard(void) {
         gDmSteps[1]++;
     case 7:
         if (gPadPressed & BTN_A) {
-            D_800C2714 = 0;
+            gDmVars[3] = 0;
             Snd_PlaySe(1);
             gDmSteps[1]++;
         } else if (gPadPressed & BTN_B) {
-            D_800C2714 = 1;
+            gDmVars[3] = 1;
             Snd_PlaySe(4);
             gDmSteps[1]++;
         }
@@ -160,7 +139,7 @@ void NewGame_CheckCard(void) {
         }
         break;
     default:
-        if (D_800C2714 == 0) {
+        if (gDmVars[3] == 0) {
             gNowLoading = 1;
             gMode.w = D_800AFCA4;
         } else {

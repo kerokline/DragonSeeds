@@ -1,22 +1,6 @@
-#include "common.h"
-#include "exe.h"
+#include "dm.h"
 
 /* The JP entries of gOptionSets are 4 bytes. */
-
-extern s32 gDmVars[];
-extern s32 gDmSteps[];
-extern s32 gDmStep;
-extern s32 gTitleGlowFrame;
-extern s32 gTitleCancelled;
-#ifdef VERSION_JP
-extern u8 gTitleItemGrid[][3];
-#else
-extern u8 gTitleItemGrid[];
-#endif
-extern u8 gTitleItemRects[];
-extern s32 D_800AFCAC;
-extern s32 D_800AFCB0;
-extern s32 D_800AFCB4;
 
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Snd_FadeBgm(s32 mode, s16 id, s32 unused, s32 arg3);
@@ -55,7 +39,7 @@ void Title_Menu(void) {
     if (gTitleGlowFrame >= 14) {
         gTitleGlowFrame = 0;
     }
-    switch (gDmStep) {
+    switch (gDmSteps[1]) {
     case 0:
         gDmVars[0] = gTitleItem[1];
         gDmVars[1] = gTitleItem[2];
@@ -216,7 +200,7 @@ void Title_Menu(void) {
     if (gTitleGlowFrame >= 14) {
         gTitleGlowFrame = 0;
     }
-    switch (gDmStep) {
+    switch (gDmSteps[1]) {
     case 0:
         gDmVars[0] = gTitleItem[1];
         gDmVars[1] = gTitleItem[2];
@@ -242,7 +226,7 @@ void Title_Menu(void) {
             Snd_PlaySe(0);
             gDmVars[0]++;
         } else if (gPadRepeat & 0x1000) {
-            sel = gTitleItemGrid[gDmVars[0] + gDmVars[1] * 3];
+            sel = gTitleItemGrid[gDmVars[1]][gDmVars[0]];
             if (sel == 2 || sel == 3) {
                 Snd_PlaySe(0);
                 gDmVars[0] = 1;
@@ -252,7 +236,7 @@ void Title_Menu(void) {
                 gDmVars[1]--;
             }
         } else if (gPadRepeat & 0x4000) {
-            sel = gTitleItemGrid[gDmVars[0] + gDmVars[1] * 3];
+            sel = gTitleItemGrid[gDmVars[1]][gDmVars[0]];
             if (sel == 2 || sel == 3) {
                 Snd_PlaySe(0);
                 gDmVars[0] = 1;
@@ -276,7 +260,7 @@ void Title_Menu(void) {
     default:
         sel = 100;
         if (gTitleCancelled == 0) {
-            sel = gTitleItemGrid[gDmVars[0] + gDmVars[1] * 3];
+            sel = gTitleItemGrid[gDmVars[1]][gDmVars[0]];
             gTitleItem[1] = gDmVars[0];
             gTitleItem[2] = gDmVars[1];
             gTitleItem[0] = sel;
@@ -333,7 +317,7 @@ void Title_Menu(void) {
     i = 0;
     spr = gSprites;
     p = gTitleItemRects;
-    sel = gTitleItemGrid[gDmVars[0] + gDmVars[1] * 3];
+    sel = gTitleItemGrid[gDmVars[1]][gDmVars[0]];
 loop:
     if (i == sel) {
         Title_DrawItemFrame(1, p[0], p[1], p[6]);

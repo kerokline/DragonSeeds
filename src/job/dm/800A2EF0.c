@@ -1,14 +1,5 @@
-#include "common.h"
-#include "exe.h"
+#include "dm.h"
 
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-} S0AF4;
-
-extern S0AF4 D_800B0AF4[];
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Num_SplitDigits(s32 *, s32 *);
 void GsSortSprite(GsSPRITE *, GsOT *, s32);

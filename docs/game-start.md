@@ -16,7 +16,7 @@ title item 0 runs DM state 8 (`0x800A1624`). Title item 1 runs DM state
 
 | Address | Proposed name | Use |
 |---|---|---|
-| `0x800C25A0` | `gDmSteps` | An array of s32 (applied name). Word 0 is the state of the running DM function. Word 1 (`0x800C25A4`, `gDmStep`) and word 2 (`0x800C25A8`, `gDmSubStep`) are the state words of other functions, for example `0x800A0F84` |
+| `0x800C25A0` | `gDmSteps` | An array of s32 (applied name). Word 0 is the state of the running DM function. Word 1 (`0x800C25A4`) and word 2 (`0x800C25A8`) are the state words of other functions, for example `0x800A0F84` |
 | `0x800C2708` | `gDmVars` | 15 words, cleared when a function starts. Their meaning changes for each function |
 | `0x800C2548` | | A counter from 0 to 13, advanced each frame (a blink) |
 | `0x800C2558` | `gLoadGameMessage` | 4 words: message number, show flag, two more flags |
