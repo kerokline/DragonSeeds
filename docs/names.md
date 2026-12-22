@@ -959,7 +959,7 @@ Town (`JOB/SM.X`):
 | Memory game | `SpecialTraining_Run` | One training game is a game of pairs of cards. This agrees with the tiles. |
 | Tanks | `Breed_DrawTanks` | After the name and the phrase, the view goes past some tanks and stops at the tank of the new dragon. The tank glows. The creature in it does not change. |
 | Wild dragon | `Forest_Run` | A player needs a free cell, a memory card, and a dragon that died of old age or was released. The owner supposes that this is stage 3. |
-| Voice | `Breed_Combine`, `Snd_PlayXa` | The owner does not remember a voice that says the two words of the phrase. The code plays two CD streams there, one after the other, so check in the game what they are. |
+| Voice | `Breed_Combine`, `Snd_PlayXa` | After the player selects the words, a synthesized voice plays while the view goes to the tanks. The owner took it for a sound effect. It can be the two words of the phrase: the code plays two CD streams there, one after the other, and selects each channel from one word. Check in the game that the sound changes with the phrase. |
 | Speakers | `Portrait_Load` | The Clone Lab has four people: one at the entrance, one for cloning, one for the Biobank and one for the nursery. This agrees with the four character offsets. |
 
 Not answered yet: the Biobank remake effect, the forest line for an empty
