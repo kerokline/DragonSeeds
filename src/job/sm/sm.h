@@ -258,6 +258,20 @@ typedef struct {
 } POLY_FT4;
 LAYOUT_SIZE(POLY_FT4, 0x28);
 
+/* The tag word of a PsyQ primitive (libgpu.h P_TAG). */
+typedef struct {
+    u32 addr : 24;
+    u32 len : 8;
+} PTag;
+LAYOUT_SIZE(PTag, 4);
+
+/* A 12-byte draw primitive. */
+typedef struct {
+    /* 0x0 */ PTag tag;
+    /* 0x4 */ u32 code[2];
+} Prim0C;
+LAYOUT_SIZE(Prim0C, 0xC);
+
 /* The form of one wild dragon. */
 typedef struct {
     u8 species;
@@ -1375,6 +1389,9 @@ extern GlyphS *D_8010AE34[3];
 
 /* ------------------------------------------------------- data_work.c */
 
+extern Prim0C D_8010D0C0[2];
+extern u8 D_8010D0D8[8];
+extern Prim0C D_8010D0E0[2];
 extern u8 D_8010D0F8;
 extern s32 D_8010D100[4];
 extern s32 gForestWildIds[3];
@@ -1428,12 +1445,9 @@ extern u8 D_8010D290;
 extern u8 D_8010D291;
 #endif
 
-/* -------------------------------------------------- data_work_sale.c */
-
+extern float D_8010D2B0;
 extern u8 D_8010D2B4;
-
-/* ------------------------------------------------- data_work_games.c */
-
+extern float D_8010D2B8;
 extern s16 D_8010D2BC;
 extern s16 D_8010D2BE;
 extern s16 D_8010D2C0;

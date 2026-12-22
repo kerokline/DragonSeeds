@@ -31,7 +31,6 @@ typedef struct {
 #endif
 
 extern u8 gShopGearKind;
-extern float D_8010D2B8;
 
 /* US 0x800C2A50 */
 void WeaponShop_AskEquip(void) {
