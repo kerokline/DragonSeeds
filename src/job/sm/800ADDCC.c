@@ -7,7 +7,7 @@ extern u8 D_800E4A64[];
 extern u8 D_800EA8EC[];
 extern char D_8009DCB0[];
 s32 Rng_Range(s32);
-void func_8004A140(char *);
+void printf(char *);
 
 /* US 0x800ADDCC */
 void Wager_PickOpponents(void) {
@@ -70,5 +70,5 @@ done:
     p->b3 = Rng_Range(2);
     p++;
     if (j < 3) goto top;
-    func_8004A140(D_8009DCB0);
+    printf(D_8009DCB0);
 }

@@ -5,7 +5,7 @@ void Snd_StopAllVoices(void);
 void Snd_StopBgm(s32 arg0);
 void Snd_ResumeBgm(s32 arg0);
 void Snd_StopXa(void);
-void func_8004A140(u8 *arg0);
+void printf(u8 *arg0);
 extern u8 D_800100A0[];
 extern u8 D_800100B0[];
 extern s32 D_8005AC48;
@@ -17,7 +17,7 @@ extern s32 D_8008A84C;
 void Snd_UpdatePause(void) {
     if (gPadPaused != D_8008A84C) {
         if (gPadPaused == 0) {
-            func_8004A140(D_800100A0);
+            printf(D_800100A0);
             D_8005AC48 &= 3;
             if (D_8005AC48 & 1) {
                 Snd_ResumeXa();
@@ -28,7 +28,7 @@ void Snd_UpdatePause(void) {
             D_8005AC48 = 0;
         } else {
             D_8005AC48 = gSndActive;
-            func_8004A140(D_800100B0);
+            printf(D_800100B0);
             Snd_StopXa();
             Snd_StopBgm(0);
             Snd_StopAllVoices();

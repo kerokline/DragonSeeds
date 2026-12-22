@@ -34,7 +34,7 @@ extern s32 gPrologueScroll;
 extern S20 gOt3[];
 extern s16 D_800972FC;
 void Prologue_InitSprite(Sprite *, s32, u16, u8, u8, s16, s16);
-void func_80035E30(Sprite *, S20 *, s32);
+void GsSortFastSprite(Sprite *, S20 *, s32);
 
 #ifdef VERSION_JP
 #define TOP_Y 0x19
@@ -67,7 +67,7 @@ s32 Prologue_ScrollText(u16 (*arg0)[2], s32 arg1) {
         }
         gPrologueSprites[0].unk14 = gPrologueSprites[0].unk15 = gPrologueSprites[0].unk16 = gPrologueRowLight[i];
         if ((u16)(gPrologueSprites[0].unk6 + 0x77) < 0xEF && arg0[i][0] != 0) {
-            func_80035E30(gPrologueSprites, &gOt3[D_800972FC], 0);
+            GsSortFastSprite(gPrologueSprites, &gOt3[D_800972FC], 0);
         }
     }
     if (gPrologueSprites[0].unk6 < -0x57 || D_800C274C > HOLD_FRAMES) {

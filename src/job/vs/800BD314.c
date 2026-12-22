@@ -60,8 +60,8 @@ void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlayXa(s32 arg0);
 void Snd_StopXa(void);
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
-void func_80035E30(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
-void func_80046FD8(RECT *arg0, s32 arg1, s32 arg2);
+void GsSortFastSprite(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
+void MoveImage(RECT *arg0, s32 arg1, s32 arg2);
 void Fighter_SetAnim(s32 arg0, s32 arg1);
 
 extern Struct_8005AC58 gOt0[];
@@ -232,9 +232,9 @@ void Battle_EndOnePlayer(void) {
     }
     if (gBattleSetup[1] == 1) {
 #ifndef VERSION_JP
-        func_80035E30(&gSprites[8], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[8], &gOt0[D_800972FC], 1);
 #endif
-        func_80035E30(&gSprites[9], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[9], &gOt0[D_800972FC], 1);
     }
     i = ++D_8008D610[20];
     flags = gBattleFlags;
@@ -280,7 +280,7 @@ void Battle_EndOnePlayer(void) {
             rect.y = 0;
             rect.w = 0x140;
             rect.h = 0xF0;
-            func_80046FD8(&rect, 0x1C0, 0);
+            MoveImage(&rect, 0x1C0, 0);
             gBattleSetup[2] = -1;
         end:
             Snd_StopXa();

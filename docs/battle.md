@@ -196,8 +196,8 @@ not found. The move-away handler tests for 1 only, not 0.
 
 ## Damage
 
-`r(n)` below is a random number from the exe function `func_80049D70`,
-`(rand & 0xFF) * n >> 8`, so from 0 to `n - 1`.
+`r(n)` below is a random number from the library function `rand`
+(`0x80049D70`), `(rand & 0xFF) * n >> 8`, so from 0 to `n - 1`.
 
 ### Physical attack (command 3)
 
@@ -346,8 +346,8 @@ share the timer `D_800ECF78[i]` and stop after 37 frames.
 | Function | Instr. | Frame | Draws (**inferred** from the helpers) |
 |---|---|---|---|
 | `func_800B1B58` | 781 | `0xD8` | Up to 5 parts in the slots `D_800C9290[i][5]` (-1 is a free slot). Three `rtps` each. Uses the object `D_800EEE50[i]` |
-| `func_800B278C` | 645 | `0xB0` | A ring of 8 quads (`func_800B06F4`) and a ring of 16 quads (`func_800B0918`), with a scale (`func_80034460`) |
-| `func_800B31A0` | 1,137 | `0xC0` | A ring of 8 quads, with `func_800340D0` and `func_800341A0` (the sine pair of `func_800B6B44`) |
+| `func_800B278C` | 645 | `0xB0` | A ring of 8 quads (`func_800B06F4`) and a ring of 16 quads (`func_800B0918`), with a scale (`ScaleMatrix`) |
+| `func_800B31A0` | 1,137 | `0xC0` | A ring of 8 quads, with `rsin` and `rcos` (`func_800B6B44` uses the same pair) |
 
 ### func_800B4364: effects 18 to 26
 
@@ -381,14 +381,13 @@ the special of three types in three size classes
 |---|---|---|---|---|---|
 | `func_8009E698` | 1,290 | `0x18` | `$s0`-`$s3` | none | none |
 | `func_8009FCE0` | 12,386 | `0x310` | `$s0`-`$s7`, `$fp`, `$ra` | none | see [`vs-split.md`](vs-split.md) |
-| `func_800B1B58` | 781 | `0xD8` | `$s0`-`$s7`, `$fp`, `$ra` | none | `func_80034DD0`, `func_800385E0` (2), `func_800388A0` (2), `func_8003682C` (2) |
-| `func_800B278C` | 645 | `0xB0` | `$s0`-`$s7`, `$fp`, `$ra` | none | `func_80034DD0` (3), `func_80034460` (2), matrix calls (3 each), `func_800B06F4`, `func_800B0918` |
-| `func_800B31A0` | 1,137 | `0xC0` | `$s0`-`$s7`, `$fp`, `$ra` | none | `func_80034DD0` (3), `func_80034460` (2), matrix calls (3 each), `func_800340D0`, `func_800341A0`, `func_80034430`, `func_800B06F4` |
-| `func_800B4364` | 2,552 | `0x1B8` | `$s0`-`$s7`, `$fp`, `$ra` | none | matrix calls (10 each), `func_80034B10` (6), `func_80034B40` (4), `func_800345A0` (4), `func_800345D0` (4), `func_80034460` (4), `func_800B06F4` (4), `func_80035060` (2), `func_800B1114` (2), `func_800B0918` (2), `func_800340D0` (2), `func_800341A0` (2), `func_800349D8`, `func_80034350`, `func_800B15B4` |
+| `func_800B1B58` | 781 | `0xD8` | `$s0`-`$s7`, `$fp`, `$ra` | none | `RotMatrixZYX` (`0x80034DD0`), `GsGetLw` (`0x800385E0`, 2), `GsGetLs` (`0x800388A0`, 2), `GsSetLsMatrix` (`0x8003682C`, 2) |
+| `func_800B278C` | 645 | `0xB0` | `$s0`-`$s7`, `$fp`, `$ra` | none | `RotMatrixZYX` (3), `ScaleMatrix` (`0x80034460`, 2), matrix calls (3 each), `func_800B06F4`, `func_800B0918` |
+| `func_800B31A0` | 1,137 | `0xC0` | `$s0`-`$s7`, `$fp`, `$ra` | none | `RotMatrixZYX` (3), `ScaleMatrix` (2), matrix calls (3 each), `rsin` (`0x800340D0`), `rcos` (`0x800341A0`), `TransMatrix` (`0x80034430`), `func_800B06F4` |
+| `func_800B4364` | 2,552 | `0x1B8` | `$s0`-`$s7`, `$fp`, `$ra` | none | matrix calls (10 each), `RotTrans` (`0x80034B10`, 6), `RotMatrixYXZ` (`0x80034B40`, 4), `SetRotMatrix` (`0x800345A0`, 4), `SetTransMatrix` (`0x800345D0`, 4), `ScaleMatrix` (4), `func_800B06F4` (4), `ratan2` (`0x80035060`, 2), `func_800B1114` (2), `func_800B0918` (2), `rsin` (2), `rcos` (2), `Square0` (`0x800349D8`), `SquareRoot0` (`0x80034350`), `func_800B15B4` |
 
-"Matrix calls" is the sequence `func_800385E0`, `func_800388A0`,
-`func_8003682C` with `(GsCOORDINATE2 *, MATRIX *)`, as in the matched
-`func_800B6B44`.
+"Matrix calls" is the sequence `GsGetLw`, `GsGetLs`, `GsSetLsMatrix` with
+`(GsCOORDINATE2 *, MATRIX *)`, as in the matched `func_800B6B44`.
 
 Notes for each:
 
@@ -410,11 +409,12 @@ Notes for each:
   part and from the matched mesh helpers for the calls.
 - `D_800EEE50` is indexed `i * 0x140` (`(i * 5) << 6`).
 - The exe calls are prototyped in `src/main/80017E1C.c` and
-  `src/job/vs/800B6B44.c`. **inferred** from their arguments:
-  `func_80034DD0` is `RotMatrix`, `func_80034460` is `ScaleMatrix`,
-  `func_800385E0` and `func_800388A0` are `GsGetLw` and `GsGetLs`, and
-  `func_8003682C` is `GsSetLsMatrix`. These SDK names are not checked
-  against a library signature.
+  `src/job/vs/800B6B44.c`. Their names are measured (2026-12-22, PsyQ object
+  signatures, [`sdk.md`](sdk.md)): `RotMatrixZYX` (`0x80034DD0`),
+  `ScaleMatrix` (`0x80034460`), `GsGetLw` (`0x800385E0`), `GsGetLs`
+  (`0x800388A0`) and `GsSetLsMatrix` (`0x8003682C`). An earlier version of
+  this file called `0x80034DD0` `RotMatrix`. That is a different function, at
+  `0x80035BA0`.
 
 ## Not done
 

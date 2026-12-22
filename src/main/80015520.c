@@ -17,11 +17,11 @@ typedef struct {
     u8 unk18;
 } Unk97278;
 
-void func_80036140(u16 w, u16 h, u16 n, s32 a, s32 b);
-void func_80037EC0(u16 a, u16 b, u16 c, u16 d);
-void func_80037320(s32 i, u8 *p);
-void func_80036770(s32 a, s32 b);
-void func_8004749C(RECT *r);
+void GsInitGraph2(u16 w, u16 h, u16 n, s32 a, s32 b);
+void GsDefDispBuff2(u16 a, u16 b, u16 c, u16 d);
+void GsSetFlatLight(s32 i, u8 *p);
+void GsSetOrign(s32 a, s32 b);
+void PutDispEnv(RECT *r);
 extern s32 D_800884A8;
 extern s32 D_80086488;
 extern ScreenSize D_80051910[];
@@ -66,16 +66,16 @@ void Gfx_SetScreenMode(u32 mode) {
     }
     if (D_80086488 == 0) {
         D_8005AC38 = D_8008A840[0] / 480;
-        func_80036140(D_8008A838[0], D_8008A840[0], D_8005AC38 + 4, 0, 0);
+        GsInitGraph2(D_8008A838[0], D_8008A840[0], D_8005AC38 + 4, 0, 0);
         if (D_8005AC38 == 0) {
-            func_80037EC0(D_8008A980[1], D_8008A990[1], D_8008A980[0], D_8008A990[0]);
+            GsDefDispBuff2(D_8008A980[1], D_8008A990[1], D_8008A980[0], D_8008A990[0]);
         } else {
-            func_80037EC0(D_8008A980[0], D_8008A990[0], D_8008A980[0], D_8008A990[0]);
+            GsDefDispBuff2(D_8008A980[0], D_8008A990[0], D_8008A980[0], D_8008A990[0]);
         }
-        func_80037320(0, D_8008A9D8);
-        func_80037320(1, D_8008A9D8 + 0x10);
-        func_80037320(2, D_8008A9D8 + 0x20);
-        func_80036770(D_80086438, D_8008643C);
+        GsSetFlatLight(0, D_8008A9D8);
+        GsSetFlatLight(1, D_8008A9D8 + 0x10);
+        GsSetFlatLight(2, D_8008A9D8 + 0x20);
+        GsSetOrign(D_80086438, D_8008643C);
     } else {
         D_80097278.unk18 = 1;
         D_80097278.unkA = 0;
@@ -84,7 +84,7 @@ void Gfx_SetScreenMode(u32 mode) {
         D_800972D8.y = D_8008A990[0];
         D_800972D8.w = D_8008A838[0];
         D_800972D8.h = D_8008A840[0];
-        func_8004749C(&D_800972D8);
+        PutDispEnv(&D_800972D8);
     }
     D_800884A8 = 0;
 }

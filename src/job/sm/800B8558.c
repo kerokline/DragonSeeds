@@ -6,7 +6,7 @@ typedef struct {
     /* 0x1C */ u8 unk1C[0x2C];
 } Unk8D770;
 
-s32 func_80049AD0(u8 *str);
+s32 atoi(u8 *str);
 
 extern Unk8D770 gCardPort[];
 extern u8 gCardDir[][600];
@@ -68,7 +68,7 @@ void Forest_PickWildDragons(s32 arg0, s32 arg1) {
                         }
                     }
                     buf[n] = 0;
-                    v = func_80049AD0(buf);
+                    v = atoi(buf);
                     vals[i] = v;
                     sums[0] += v / 2;
                     sums[1] += vals[i] / 3;

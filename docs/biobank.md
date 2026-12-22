@@ -133,15 +133,16 @@ The remake:
 | Item | Value |
 |---|---|
 | Size | `0x14C8` bytes, 1330 instructions (`nonmatching Biobank_Cells, 0x14C8`) |
-| Frame | `0x108` bytes. Saves `$ra`, `$fp`, `$s7`-`$s0` at `0x104` down to `0xE0`. A sprite struct on the stack at `0xB0` (passed to `func_800D6FCC` and `func_80035610`), a `0x82`-byte record buffer at `0x28` for the exchange |
+| Frame | `0x108` bytes. Saves `$ra`, `$fp`, `$s7`-`$s0` at `0x104` down to `0xE0`. A sprite struct on the stack at `0xB0` (passed to `func_800D6FCC` and `GsSortSprite` (`0x80035610`)), a `0x82`-byte record buffer at `0x28` for the exchange |
 | Jump tables | None. The step is an `if` chain on the pad bits and `D_8010D3D5` |
 | Start | `gBiobankStep < 0` and `D_8008A756 == 0`: clear bit 31, set `gDlgText` = `D_8010A618`, clear `gDlgLineDone` and the step bytes, as in the matched `Biobank_Menu` |
 
 Callees: `func_800D6FCC` (3), `Fade_Start` (3), `func_800D6158` (2),
-`func_80035610` (2), `Text_DrawGlyphOt2` (2), `Dlg_DrawNextIcon` (2),
+`GsSortSprite` (2), `Text_DrawGlyphOt2` (2), `Dlg_DrawNextIcon` (2),
 `func_800D7080`, `func_800BF310`, `func_800A24F4`, `func_800A1E58`,
-`func_800A18AC`, `func_80035440`, `Mem_Clear`, `Text_SetGlyphStyle`,
-`Text_DrawGlyph`, `Rng_Range`, `Menu_DrawChoices`, `Snd_PlaySe` (15).
+`func_800A18AC`, `GsSortPoly` (`0x80035440`), `Mem_Clear`,
+`Text_SetGlyphStyle`, `Text_DrawGlyph`, `Rng_Range`, `Menu_DrawChoices`,
+`Snd_PlaySe` (15).
 
 Globals, with proposed C types:
 

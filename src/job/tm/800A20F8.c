@@ -144,7 +144,7 @@ void Model_InitCoords(void);
 void Model_LinkObjects(s32, s32, s32);
 void Model_SetAnim(s32 i, s32 j);
 void Model_Draw(s32 i, s32 hold);
-s32 func_800340D0(s32);
+s32 rsin(s32);
 void Mem_Clear(void *, s32);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -152,7 +152,7 @@ void Snd_PlaySe(s32 arg0);
 void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
-void func_80035610(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7,
                         s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
@@ -266,7 +266,7 @@ void Trade_Exchange(void) {
         } else {
             D_800A8B10.unk4++;
         }
-        t = (func_800340D0(D_800A8AC0[0].unk0) << 10) >> 12; gModelCoords[0].unk18 = t;
+        t = (rsin(D_800A8AC0[0].unk0) << 10) >> 12; gModelCoords[0].unk18 = t;
         Model_Draw(0, 0);
         break;
     case 4:
@@ -314,7 +314,7 @@ void Trade_Exchange(void) {
         } else {
             D_800A8B10.unk4++;
         }
-        t = (func_800340D0(D_800A8AC0[1].unk0) << 10) >> 12; gModelCoords[1].unk18 = t;
+        t = (rsin(D_800A8AC0[1].unk0) << 10) >> 12; gModelCoords[1].unk18 = t;
         Model_Draw(1, 0);
         break;
     case 10:
@@ -413,14 +413,14 @@ void Trade_Exchange(void) {
                 gSprites[6].unk15 = 0x30;
                 gSprites[6].unk14 = 0x30;
             }
-            func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
             Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 5].unk0, gMenuButtons[j + 5].unk2,
                           gMenuButtons[j + 5].unk4, gMenuButtons[j + 5].unk6, gMenuButtons[j + 5].unk8,
                           gMenuButtons[j + 5].unkA, 0x3B0, 0x1E0);
             gSprites[6].unk16 = 0x40;
             gSprites[6].unk15 = 0x40;
             gSprites[6].unk14 = 0x40;
-            func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         }
 #ifndef VERSION_JP
         if (gPadPaused == 0)
@@ -433,7 +433,7 @@ void Trade_Exchange(void) {
         }
         Menu_DrawFrame(1, 0x20, 0x28, 0);
         Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x28, 0x50, 0x18, 0x50, 0x30, 0x3A0, 0x1E0);
-        func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (k = 0; k < 3; k++) {
             for (j = 0; j < ROW_LEN; j++) {
@@ -441,6 +441,6 @@ void Trade_Exchange(void) {
             }
         }
         Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-        func_80035610(D_800922B4, &gOt3[D_800972FC], 1);
+        GsSortSprite(D_800922B4, &gOt3[D_800972FC], 1);
     }
 }

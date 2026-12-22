@@ -13,10 +13,10 @@ void Snd_PlayBgm(s32 arg0);
 void Tim_LoadAt(void *arg0, s32 x, s32 y, s32 w, s32 h);
 void Text_Init(void);
 void Text_LoadFont(void);
-void func_80045E70(s32 arg0);
-void func_80045EB0(s32 arg0, s32 arg1);
-s32 func_80045F50(s32 x, s32 y, s32 w, s32 h, s32 a, s32 b);
-void func_80046C6C(s32 arg0);
+void SetDumpFnt(s32 arg0);
+void FntLoad(s32 arg0, s32 arg1);
+s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 a, s32 b);
+void DrawSync(s32 arg0);
 
 extern s32 D_80086438;
 extern s32 D_8008643C;
@@ -54,10 +54,10 @@ void Duel_Load(void) {
         for (; i < 7; i++) {
             Lzss_Decode((void *)(((s32 *)(base + 4))[i] + (s32)base), (void *)0x80120000, 0);
             Tim_LoadAt((void *)0x80120000, gPictureRects[i].x, gPictureRects[i].y, gPictureRects[i].w, gPictureRects[i].h);
-            func_80046C6C(0);
+            DrawSync(0);
         }
-        func_80045EB0(0x380, 0x100);
-        func_80045E70(func_80045F50(0x10 - D_80086438, 0x10 - D_8008643C, 0x100, 0xC8, 0, 0x200));
+        FntLoad(0x380, 0x100);
+        SetDumpFnt(FntOpen(0x10 - D_80086438, 0x10 - D_8008643C, 0x100, 0xC8, 0, 0x200));
         D_8008A786 = 0;
     }
     Snd_PlayBgm(0);

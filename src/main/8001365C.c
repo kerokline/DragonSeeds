@@ -5,10 +5,10 @@ typedef struct {
     s16 h;
 } ScreenSize;
 
-void func_80035FB0(u16 w, u16 h, u16 n, s32 a, s32 b);
-void func_80037160(u16 a, u16 b, u16 c, u16 d);
-void func_80037200(void);
-void func_80036770(s32 a, s32 b);
+void GsInitGraph(u16 w, u16 h, u16 n, s32 a, s32 b);
+void GsDefDispBuff(u16 a, u16 b, u16 c, u16 d);
+void GsInit3D(void);
+void GsSetOrign(s32 a, s32 b);
 extern s32 D_8008A768;
 extern s16 D_800884D4;
 extern s32 D_80086440;
@@ -59,14 +59,14 @@ void Gfx_InitDisplay(void) {
     D_80086438 = D_8008A828[0] >> 1;
     D_8008643C = D_8008A830[0] >> 1;
     D_8005AC38 = D_8008A830[0] / 480;
-    func_80035FB0(D_8008A828[0], D_8008A830[0], D_8005AC38 + 4, 0, 0);
+    GsInitGraph(D_8008A828[0], D_8008A830[0], D_8005AC38 + 4, 0, 0);
     if (D_8005AC38 == 0) {
-        func_80037160(D_8008A980[1], D_8008A980[1], D_8008A980[0], D_8008A990[0]);
+        GsDefDispBuff(D_8008A980[1], D_8008A980[1], D_8008A980[0], D_8008A990[0]);
     } else {
-        func_80037160(D_8008A980[0], D_8008A980[0], D_8008A980[0], D_8008A990[0]);
+        GsDefDispBuff(D_8008A980[0], D_8008A980[0], D_8008A980[0], D_8008A990[0]);
     }
-    func_80037200();
-    func_80036770(D_80086438, D_8008643C);
+    GsInit3D();
+    GsSetOrign(D_80086438, D_8008643C);
     D_8009728E = 0;
     D_80086350[0] = 0;
     D_80086350[1] = 0;

@@ -36,7 +36,7 @@ typedef struct {
 } MenuState;
 
 void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
-void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
+void GsSortFastSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
 void Snd_PlaySe(s32 se);
 extern MenuState gOptMenu;
 extern s32 D_800938B0;
@@ -79,7 +79,7 @@ void OptMenu_Surrender(void) {
     if (gOptMenu.sel != 0) {
         gSprites[0].u = 0xE8;
     }
-    func_80035E30(&gSprites[0], &gOt0[D_800972FC], 1);
+    GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
     for (i = 0, j = 1; i < C654_ITEMS; i++, j++) {
         Tex_SetSprite(D_800938B0, &gSprites[j], 0, 0);
         gSprites[j].x = D_80011838[i].x;
@@ -93,10 +93,10 @@ void OptMenu_Surrender(void) {
             gSprites[j].cy += 2;
         }
 #endif
-        func_80035E30(&gSprites[j], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[j], &gOt0[D_800972FC], 2);
     }
     gSprites[gOptMenu.cursor + C654_CURSOR].cy += 1;
-    func_80035E30(&gSprites[gOptMenu.cursor + C654_CURSOR], &gOt0[D_800972FC], 1);
+    GsSortFastSprite(&gSprites[gOptMenu.cursor + C654_CURSOR], &gOt0[D_800972FC], 1);
     if (D_800938A8 & ((0x1000 << gOptMenu.sel) | (0x4000 << gOptMenu.sel))) {
         Snd_PlaySe(0);
         gOptMenu.cursor ^= 1;

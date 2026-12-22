@@ -5,8 +5,8 @@ void Snd_PlaySe(s32 arg0);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
-void func_80035610(void *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 
 u8 Menu_DrawChoices(s32 arg0, s32 arg1, s32 arg2);
 void Breed_DrawSpecies(void);
@@ -120,7 +120,7 @@ void Breed_PhraseSelect(void) {
                 D_8010DB20.unk4 = gBreedPhraseCursor * 60 - 0x70;
 #endif
                 if (!((D_80100BE8 >> 9) & 1)) {
-                    func_80035610(&D_8010DB20, gOt3[D_800972FC], 1);
+                    GsSortSprite(&D_8010DB20, gOt3[D_800972FC], 1);
                 }
             }
         }
@@ -142,7 +142,7 @@ void Breed_PhraseSelect(void) {
         spr.unkA = spr.unk8 = 0x10;
         spr.unk4 = -0x68;
         spr.unk6 = 0x20;
-        func_80035610(&spr, gOt3[D_800972FC], 1);
+        GsSortSprite(&spr, gOt3[D_800972FC], 1);
     }
 #endif
     x = 0;
@@ -229,7 +229,7 @@ void Breed_PhraseSelect(void) {
             break;
         }
 #endif
-        func_80035360(&D_8010DAE0, gOt3[D_800972FC], 0);
+        GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 0);
     }
     if (gDlgLineDone != 0 && gDlgTextDone != 0 && !((D_80100BE8 >> 9) & 1)) {
         if (BP_UNPAUSED) {

@@ -336,7 +336,7 @@ The state word is `D_8010D1F8[1]` (`D_8010D1FC`). The jump table is
 | 0 | Sets the page position (`[2]`, `[3]` = `0x18`) | 1 |
 | 1 | The trophy page. LEFT and RIGHT move the column `[6]` (0 to 4, with a wrap). UP and DOWN move the row `[7]` (0 to 2, with a wrap). RIGHT on column 4 goes to state 2 when there is at least one champion entry | 2 |
 | 2 | Starts the slide to the champion page (`[4]` = `0x400`, `[5]` = 0) | 3 |
-| 3 | The slide: each frame `[4]` goes down by `0x80`, `[5]` goes up by `0x80`, and the x position is `sin([4]) * 160 / 4096 - 0x88` (`func_800340D0`). It ends when `[5]` reaches `0x800` | 4 (or 8 after state 7) |
+| 3 | The slide: each frame `[4]` goes down by `0x80`, `[5]` goes up by `0x80`, and the x position is `rsin([4]) * 160 / 4096 - 0x88` (`rsin` is `0x800340D0`). It ends when `[5]` reaches `0x800` | 4 (or 8 after state 7) |
 | 4 | Sets the champion page position (`[2]` = `-0x128`) | 5 |
 | 5 | The champion page: a list of 8 rows (`func_80019540`) over the champion count. LEFT goes to 6 | 6 |
 | 6 | Starts the slide back (`[4]` = `0xC00`) | 7 |
@@ -412,11 +412,11 @@ Common to all five:
   "scene starts" flag. Clear it at the end of the setup.
 - `D_8010D1F8[8]` (`s32`) and `D_8010D230[15]` (`s32`) are the shared
   scene words. The matched C of `Home_Run` and `Rest_Run` uses them.
-- Sprites: `func_8001AE4C` (13 arguments) sets up a sprite of
-  `D_80092170[]` (`Unk24`, 0x24 bytes), and `func_80035610(&sprite,
-  D_8005AC58[D_800972FC], ot)` draws it. `func_8001AF50` (9 arguments)
-  draws a window frame. `func_80035360(&D_800931F8[n], ...)` draws a
-  tint sprite.
+- Sprites: `func_8001AE4C` (13 arguments) sets up a sprite of `D_80092170[]`
+  (`Unk24`, 0x24 bytes), and `GsSortSprite(&sprite, D_8005AC58[D_800972FC],
+  ot)` (`0x80035610`) draws it. `func_8001AF50` (9 arguments) draws a window
+  frame. `GsSortBoxFill(&D_800931F8[n], ...)` (`0x80035360`) draws a
+  filled box, the tint.
 - Text: `Text_SetGlyphStyle` (9 arguments), `Text_DrawGlyph(code, x, y,
   3)`, and `func_800BF5CC(value, x, y, digits)` for numbers.
 - The save block is `gSave`. The matched C uses a struct with US
@@ -433,16 +433,15 @@ Common to all five:
   C has the plain form: state 0 falls into state 1, state 3 falls into
   state 4, and cross-jumping shares the wait block.
 - The panel word `D_8010D228` has a nested `switch` (values 0, 1, 2).
-- Callees: `func_80018BBC`, `func_800189FC`, `func_800187F4`,
-  `func_8001AF50`, `func_8001AE4C`, `func_800168F4`, `func_8001ACC4`,
-  `func_8001AD7C`, `func_800139F8`, `func_8001B06C`, `func_8001B034`,
-  `func_8004A140` (a debug print, **inferred** from its string),
-  `func_800199AC`, `func_80019F28`, `func_80019B74`, `func_8001AFEC`,
-  `func_8001A7B8`, `func_8001AA94`, `Dragon_ApplyGrowth`,
+- Callees: `func_80018BBC`, `func_800189FC`, `func_800187F4`, `func_8001AF50`,
+  `func_8001AE4C`, `func_800168F4`, `func_8001ACC4`, `func_8001AD7C`,
+  `func_800139F8`, `func_8001B06C`, `func_8001B034`, `printf` (`0x8004A140`, a
+  debug print), `func_800199AC`, `func_80019F28`, `func_80019B74`,
+  `func_8001AFEC`, `func_8001A7B8`, `func_8001AA94`, `Dragon_ApplyGrowth`,
   `Fade_Start`, `func_8001A840`, `Snd_PlaySe`, `func_800A1E58`,
-  `func_800A24F4`, `TownMap_Enter`, `func_80035610`, `func_80019E44`,
-  `Text_SetGlyphStyle`, `func_8001B324`, `Text_DrawGlyph`,
-  `func_800BF5CC`, `func_80035360`, `func_800A18AC`.
+  `func_800A24F4`, `TownMap_Enter`, `GsSortSprite`, `func_80019E44`,
+  `Text_SetGlyphStyle`, `func_8001B324`, `Text_DrawGlyph`, `func_800BF5CC`,
+  `GsSortBoxFill`, `func_800A18AC`.
 - Data: `D_800E4C6C` (`s32 [9][3]`), `D_800E4694` (`u8 [12][6]`),
   `D_800E4BEC` and `D_800E4C2C` (`s32 [8][2]`), `D_800E4BCC`
   (`s16 [8][2]`), `D_800E4B6C` (`s16 [8][6]`), `D_800E4AE4` (16-byte
@@ -463,10 +462,10 @@ Common to all five:
   (the other cases clear the bit first). The default and case 0 share
   `0x800A1880`.
 - The clear loop starts at `D_8010D1F8[1]` with `i = 1` (`0x800A15B0`).
-- Case 0 copies 3 rows of `D_800E4DB0` (`s16 [3][4]`) to `D_8008D830`
-  (10-byte rows), with `func_80016AE0`, `func_8001AC08`,
-  `func_80046C6C` and `func_80037CF0`. The O1 matched C
-  (`src/job/o1/8009D748.c`) has the same upload loop.
+- Case 0 copies 3 rows of `D_800E4DB0` (`s16 [3][4]`) to `D_8008D830` (10-byte
+  rows), with `func_80016AE0`, `func_8001AC08`, `DrawSync` (`0x80046C6C`) and
+  `GsGetTimInfo` (`0x80037CF0`). The O1 matched C (`src/job/o1/8009D748.c`)
+  has the same upload loop.
 - The save byte `0x238` is `u8`.
 
 ### WeaponStorage_Run `0x800A32D4` and ReflectorStorage_Run `0x800A4D80`
@@ -480,12 +479,11 @@ Common to all five:
   picture flag, `[3]` list count, `[4]` group, `[5]` sale choice, `[6]`
   last index, `[7]` equip or sell choice, `[8..13]` the saved top and
   cursor of each group, `[14]` the sale price.
-- Callees: `func_800168F4`, `func_8001AE4C`, `Snd_PlaySe`,
-  `func_80019540` (the list helper; matched in
-  `src/job/tm/8009E1E8.c`), `func_8001AD7C`, `func_80035610`,
-  `func_800BF980`, `Menu_ResetChoiceBox`, `Menu_DrawChoiceBox`, `func_800BF5CC`,
-  `func_800BF9AC`, `Text_SetGlyphStyle`, `Text_DrawGlyph`,
-  `func_8001AF50`, `func_80035360`.
+- Callees: `func_800168F4`, `func_8001AE4C`, `Snd_PlaySe`, `func_80019540`
+  (the list helper; matched in `src/job/tm/8009E1E8.c`), `func_8001AD7C`,
+  `GsSortSprite`, `func_800BF980`, `Menu_ResetChoiceBox`,
+  `Menu_DrawChoiceBox`, `func_800BF5CC`, `func_800BF9AC`,
+  `Text_SetGlyphStyle`, `Text_DrawGlyph`, `func_8001AF50`, `GsSortBoxFill`.
 - Gear row type: `{ s16 price; s16 v2; s16 v4; s16 weight; s16
   weightFrac; s16 attr; }`, 12 bytes. The matched C has it as `Stat` in
   `src/job/sm/800A24F4.c`.
@@ -508,11 +506,10 @@ Common to all five:
   species; s32 year; s32 month; s32 day; s32 unk30; u8 used; u8
   pad2[3]; }`, `0x38` bytes, 16 entries at save `0xC54`. Trophies: `u8
   [3][5]` at save `0xFD4`.
-- Callees: `func_800168F4`, `func_80016AE0`, `func_8001AC08`,
-  `func_80046C6C`, `func_8001AE4C`, `Snd_PlaySe`, `func_80019540`,
-  `func_800340D0` (sine, **inferred** from its use), `Text_SetGlyphStyle`,
-  `Text_DrawGlyph`, `func_80035610`, `func_8001AF50`, `func_80035360`,
-  `func_8001B324`, `func_800BF5CC`.
+- Callees: `func_800168F4`, `func_80016AE0`, `func_8001AC08`, `DrawSync`,
+  `func_8001AE4C`, `Snd_PlaySe`, `func_80019540`, `rsin`,
+  `Text_SetGlyphStyle`, `Text_DrawGlyph`, `GsSortSprite`, `func_8001AF50`,
+  `GsSortBoxFill`, `func_8001B324`, `func_800BF5CC`.
 - Start from: `Rest_Run` for the year and month code, and `Home_Run` for
   the layout.
 
@@ -537,8 +534,8 @@ these facts.
   `switch` on `D_8010D228` (0, then 1 and 2 together). The
   light-of-the-day block stores 2 to `i` and then indexes
   `D_800931F8[i]`.
-- `D_8005AC80` and `D_8008A7B0` are records of 20 bytes for each draw
-  buffer. Word 1 is the pointer to the ordering table. `D_8010D0C0` and
-  `D_8010D0E0` are draw primitives of 12 bytes, two for each buffer.
-  `D_8010D190` is an `s32[2]`, the offset of the label. These have no
-  name yet.
+- `D_8005AC80` and `D_8008A7B0` are records of 20 bytes for each draw buffer.
+  Word 1 is the pointer to the ordering table. `D_8010D0C0` and `D_8010D0E0`
+  are draw-area packets of 12 bytes, one for each buffer. `Gfx_SetClipAreas`
+  (`0x8001AA94`) fills them with `SetDrawArea`. `D_8010D190` is an `s32[2]`,
+  the offset of the label. These have no name yet.

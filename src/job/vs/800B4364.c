@@ -108,19 +108,19 @@ typedef struct {
                      : "r"(r0)                                                \
                      : "memory")
 
-void func_800345A0(MATRIX *arg0);
-void func_800345D0(VECTOR *arg0);
-void func_80034B10(SVECTOR *v, VECTOR *out, s32 *flag);
-void func_80034B40(SVECTOR *arg0, MATRIX *arg1);
-void func_80034460(MATRIX *arg0, VECTOR *arg1);
-s32 func_80035060(s32 arg0, s32 arg1);
-void func_800349D8(s32 *arg0, s32 *arg1);
-s32 func_80034350(s32 arg0);
-s32 func_800340D0(s32 arg0);
-s32 func_800341A0(s32 arg0);
-void func_800385E0(GsCOORDINATE2 *arg0, MATRIX *arg1);
-void func_800388A0(GsCOORDINATE2 *arg0, MATRIX *arg1);
-void func_8003682C(MATRIX *arg0);
+void SetRotMatrix(MATRIX *arg0);
+void SetTransMatrix(VECTOR *arg0);
+void RotTrans(SVECTOR *v, VECTOR *out, s32 *flag);
+void RotMatrixYXZ(SVECTOR *arg0, MATRIX *arg1);
+void ScaleMatrix(MATRIX *arg0, VECTOR *arg1);
+s32 ratan2(s32 arg0, s32 arg1);
+void Square0(s32 *arg0, s32 *arg1);
+s32 SquareRoot0(s32 arg0);
+s32 rsin(s32 arg0);
+s32 rcos(s32 arg0);
+void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
+void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
+void GsSetLsMatrix(MATRIX *arg0);
 void Fx_DrawRing8(SVECTOR *arg0, void *arg1, s32 arg2);
 void Fx_DrawRing16(SVECTOR *arg0, void *arg1, s32 arg2);
 void Fx_DrawMeshFlat(s16 n, SVECTOR *v, s16 ntri, void *tri, void *tp, s16 nquad, void *quad,
@@ -296,19 +296,19 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         vec[2] = dz;
     }
     sc170 = 0x1000;
-    ang = func_80035060(vec[0], vec[2]);
-    fp = -func_80035060(vec[1], vec[2]);
-    func_800349D8(vec, sq);
-    dist = func_80034350(sq[0] + sq[1] + sq[2]);
+    ang = ratan2(vec[0], vec[2]);
+    fp = -ratan2(vec[1], vec[2]);
+    Square0(vec, sq);
+    dist = SquareRoot0(sq[0] + sq[1] + sq[2]);
     D_800ED028.vz = 0;
     D_800ED028.vy = ang;
     D_800ED028.vx = fp;
-    func_80034B40(&D_800ED028, &mD8);
+    RotMatrixYXZ(&D_800ED028, &mD8);
     az = D_800ED67C[i] << 7;
     D_800ED028.vy = ang;
     D_800ED028.vx = fp;
     D_800ED028.vz = az;
-    func_80034B40(&D_800ED028, &mF8);
+    RotMatrixYXZ(&D_800ED028, &mF8);
     s3 = D_800C4A6C[n];
     s4 = D_800C4A78[n];
     if (gFxOn[k][i] == 2) {
@@ -361,27 +361,27 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
     /* The main part: n < 6. */
     if (n < 6) {
         sx = D_800ED67C[i];
-        func_800345A0(&mF8);
-        func_800345D0(&D_800C4750);
+        SetRotMatrix(&mF8);
+        SetTransMatrix(&D_800C4750);
         sv.vx = sv.vy = 0;
         sv.vz = len;
-        func_80034B10(&sv, &tr0, &flag);
+        RotTrans(&sv, &tr0, &flag);
         D_800ED028.vy = ang + 0x800;
         D_800ED028.vx = -fp;
         az = sx << 7;
         D_800ED028.vz = az;
-        func_80034B40(&D_800ED028, &m118);
+        RotMatrixYXZ(&D_800ED028, &m118);
         m118.t[0] = D_800EDB08[i].x + tr0.vx;
         m118.t[1] = D_800EDB08[i].y + tr0.vy;
         m118.t[2] = D_800EDB08[i].z + tr0.vz;
         scale.vx = scale.vy = D_800C711C[n];
         scale.vz = D_800C711C[n] * sc170 / 4096;
-        func_80034460(&m118, &scale);
+        ScaleMatrix(&m118, &scale);
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
-        func_800385E0(obj->coord2, &lw);
-        func_800388A0(obj->coord2, &lw);
-        func_8003682C(&lw);
+        GsGetLw(obj->coord2, &lw);
+        GsGetLs(obj->coord2, &lw);
+        GsSetLsMatrix(&lw);
         e = &D_800C7564[n];
         Fx_DrawMeshFlat(*e->pn, e->v, *e->pt, e->tri, e->tp[idx], *e->pq, e->quad, e->qp[idx], s3,
                       s3, s3);
@@ -418,15 +418,15 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         D_800ED028.vy = ang + 0x800;
         D_800ED028.vx = -fp;
         D_800ED028.vz = rz;
-        func_80034B40(&D_800ED028, &m118);
+        RotMatrixYXZ(&D_800ED028, &m118);
         m118.t[0] = D_800EDB08[i].x;
         m118.t[1] = D_800EDB08[i].y;
         m118.t[2] = D_800EDB08[i].z;
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
-        func_800385E0(obj->coord2, &lw);
-        func_800388A0(obj->coord2, &lw);
-        func_8003682C(&lw);
+        GsGetLw(obj->coord2, &lw);
+        GsGetLs(obj->coord2, &lw);
+        GsSetLsMatrix(&lw);
         if (gFxOn[k][i] == 2 && D_800EDB00[i] == 0) {
             hh = ((dist - r * 2) * (s16)s2) / D_800ECA40[i] - 600;
         } else {
@@ -439,25 +439,25 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         m118 = mF8;
         /* REFACTOR(weight): a dead load; its i * 2 is computed before the calls. */
         sx = D_800ED67C[i];
-        func_800345A0(&m118);
-        func_800345D0(&D_800C4750);
+        SetRotMatrix(&m118);
+        SetTransMatrix(&D_800C4750);
         if (gFxOn[k][i] == 2 && D_800EDB00[i] == 0) {
             sv.vz = ((dist - r * 2) * (s16)s2) / D_800ECA40[i] + r;
         } else {
             sv.vz = len;
         }
         sv.vx = sv.vy = 0;
-        func_80034B10(&sv, &tr0, &flag);
+        RotTrans(&sv, &tr0, &flag);
         m118.t[0] = D_800EDB08[i].x + tr0.vx;
         m118.t[1] = D_800EDB08[i].y + tr0.vy;
         m118.t[2] = D_800EDB08[i].z + tr0.vz;
         scale.vx = scale.vy = scale.vz = 0x2000;
-        func_80034460(&m118, &scale);
+        ScaleMatrix(&m118, &scale);
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
-        func_800385E0(obj->coord2, &lw);
-        func_800388A0(obj->coord2, &lw);
-        func_8003682C(&lw);
+        GsGetLw(obj->coord2, &lw);
+        GsGetLs(obj->coord2, &lw);
+        GsSetLsMatrix(&lw);
         Fx_DrawMeshFlat(D_800CB3D0, D_800CB3E0, D_800CB5E8, D_800CB5F0, D_800CB650[idx], D_800CB660,
                       D_800CB670, D_800CB7F0[idx], s4, s4, s4);
     }
@@ -465,31 +465,31 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         m118 = mF8;
         scale.vx = scale.vy = 0x1000;
         scale.vz = (s16)len - D_800C7624[n - 3] * sc170 / 4096;
-        func_80034460(&m118, &scale);
+        ScaleMatrix(&m118, &scale);
         m118.t[0] = D_800EDB08[i].x;
         m118.t[1] = D_800EDB08[i].y;
         m118.t[2] = D_800EDB08[i].z;
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
-        func_800385E0(obj->coord2, &lw);
-        func_800388A0(obj->coord2, &lw);
-        func_8003682C(&lw);
+        GsGetLw(obj->coord2, &lw);
+        GsGetLs(obj->coord2, &lw);
+        GsSetLsMatrix(&lw);
         col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
         Fx_DrawRing8(D_800CA690, D_800CA380[idx], col);
     }
     if (n >= 3 && n < 5) {
-        func_800345A0(&mD8);
-        func_800345D0(&D_800C4750);
+        SetRotMatrix(&mD8);
+        SetTransMatrix(&D_800C4750);
         sv.vx = sv.vy = 0;
         sv.vz = len;
-        func_80034B10(&sv, &trA, &flag);
+        RotTrans(&sv, &trA, &flag);
         if (n == 3) {
             sv.vx = sv.vy = 0;
             sv.vz = len - 0x5C;
-            func_80034B10(&sv, &trB, &flag);
+            RotTrans(&sv, &trB, &flag);
             sv.vx = sv.vy = 0;
             sv.vz = len - 0xAC;
-            func_80034B10(&sv, &trC, &flag);
+            RotTrans(&sv, &trC, &flag);
         }
         m118 = mF8;
         pos = &D_800EDB08[i];
@@ -498,9 +498,9 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         m118.t[2] = pos->z + trA.vz;
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
-        func_800385E0(obj->coord2, &lw);
-        func_800388A0(obj->coord2, &lw);
-        func_8003682C(&lw);
+        GsGetLw(obj->coord2, &lw);
+        GsGetLs(obj->coord2, &lw);
+        GsSetLsMatrix(&lw);
         if (n == 3) {
             col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
             Fx_DrawRing16(D_800CA390, D_800CA350[idx], col);
@@ -509,18 +509,18 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
             m118.t[2] = pos->z + trB.vz;
             obj->coord2->coord = m118;
             obj->coord2->flg = 0;
-            func_800385E0(obj->coord2, &lw);
-            func_800388A0(obj->coord2, &lw);
-            func_8003682C(&lw);
+            GsGetLw(obj->coord2, &lw);
+            GsGetLs(obj->coord2, &lw);
+            GsSetLsMatrix(&lw);
             Fx_DrawRing8(D_800CA490, D_800CA360[idx], col);
             m118.t[0] = pos->x + trC.vx;
             m118.t[1] = pos->y + trC.vy;
             m118.t[2] = pos->z + trC.vz;
             obj->coord2->coord = m118;
             obj->coord2->flg = 0;
-            func_800385E0(obj->coord2, &lw);
-            func_800388A0(obj->coord2, &lw);
-            func_8003682C(&lw);
+            GsGetLw(obj->coord2, &lw);
+            GsGetLs(obj->coord2, &lw);
+            GsSetLsMatrix(&lw);
             Fx_DrawRing8(D_800CA590, D_800CA370[idx], col);
         } else {
             col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
@@ -545,9 +545,9 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         m118.t[2] = D_800EDB08[i].z;
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
-        func_800385E0(obj->coord2, &lw);
-        func_800388A0(obj->coord2, &lw);
-        func_8003682C(&lw);
+        GsGetLw(obj->coord2, &lw);
+        GsGetLs(obj->coord2, &lw);
+        GsSetLsMatrix(&lw);
         for (j = 0; j < cnt; j++) {
             s16 st1;
 
@@ -561,10 +561,10 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
             if (t1 >= 0 && t1 < t3) {
                 s3 = ((t3 - t1) << 7) / t3;
                 p = &D_800CB800[idx][j];
-                q[0].vx = q[1].vx = (tab[j].e8 + tab[j].eC) * func_800341A0(tab[j].eA) / 4096;
-                q[2].vx = q[3].vx = tab[j].e8 * func_800341A0(tab[j].eA) / 4096;
-                q[0].vy = q[1].vy = (tab[j].e8 + tab[j].eC) * func_800340D0(tab[j].eA) / 4096;
-                q[2].vy = q[3].vy = tab[j].e8 * func_800340D0(tab[j].eA) / 4096;
+                q[0].vx = q[1].vx = (tab[j].e8 + tab[j].eC) * rcos(tab[j].eA) / 4096;
+                q[2].vx = q[3].vx = tab[j].e8 * rcos(tab[j].eA) / 4096;
+                q[0].vy = q[1].vy = (tab[j].e8 + tab[j].eC) * rsin(tab[j].eA) / 4096;
+                q[2].vy = q[3].vy = tab[j].e8 * rsin(tab[j].eA) / 4096;
                 q[0].vz = q[2].vz = (dist * tab[j].e4) / 4096 - tab[j].e6;
                 q[1].vz = q[3].vz = (dist * tab[j].e4) / 4096;
                 gte_ldv3c(q);
@@ -609,9 +609,9 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         m118.t[2] = D_800EDB08[i].z;
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
-        func_800385E0(obj->coord2, &lw);
-        func_800388A0(obj->coord2, &lw);
-        func_8003682C(&lw);
+        GsGetLw(obj->coord2, &lw);
+        GsGetLs(obj->coord2, &lw);
+        GsSetLsMatrix(&lw);
         for (j = 0; j < cnt; j++) {
             s16 t0;
             s32 a2;
@@ -714,24 +714,24 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
             t3 = D_800C7100[j][1];
             w = sx;
             if (w >= 0 && w < t3) {
-                func_800345A0(&mD8);
-                func_800345D0(&D_800C4750);
+                SetRotMatrix(&mD8);
+                SetTransMatrix(&D_800C4750);
                 sv.vx = sv.vy = 0;
                 sv.vz = (dist * D_800C7100[j][0]) / D_800ECA40[i];
-                func_80034B10(&sv, &tr0, &flag);
+                RotTrans(&sv, &tr0, &flag);
                 d3 = (w * 3 * 2048) / t3;
                 m118 = mD8;
                 scale.vz = 0x1000;
                 scale.vx = scale.vy = d3 + 0x1000;
-                func_80034460(&m118, &scale);
+                ScaleMatrix(&m118, &scale);
                 m118.t[0] = D_800EDB08[i].x + tr0.vx;
                 m118.t[1] = D_800EDB08[i].y + tr0.vy;
                 m118.t[2] = D_800EDB08[i].z + tr0.vz;
                 obj->coord2->coord = m118;
                 obj->coord2->flg = 0;
-                func_800385E0(obj->coord2, &lw);
-                func_800388A0(obj->coord2, &lw);
-                func_8003682C(&lw);
+                GsGetLw(obj->coord2, &lw);
+                GsGetLs(obj->coord2, &lw);
+                GsSetLsMatrix(&lw);
                 {
                     s32 w1 = D_800C4A84[n][1] * (t3 - w) / t3;
                     s32 w2 = D_800C4A84[n][2] * (t3 - w) / t3;

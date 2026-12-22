@@ -73,13 +73,12 @@ some states), the code goes back to state 3 and polls again.
 
 ### The save list
 
-State 5 compares the first 12 characters of each file name on card 1
-with the string at `0x8009D964` (exe `0x80049FE0`, a compare of n
-characters). The string is the product code of the US disc with the
-standard prefix of a US memory-card file name. The index of each match
-goes into `0x800920A0[card * 15 + n]`, and the count into
-`0x800C2714`. So the list shows only the saves of this game on the US
-disc.
+State 5 compares the first 12 characters of each file name on card 1 with the
+string at `0x8009D964` (`strncmp`, exe `0x80049FE0`). The string is the
+product code of the US disc with the standard prefix of a US memory-card file
+name. The index of each match goes into `0x800920A0[card * 15 + n]`, and the
+count into `0x800C2714`. So the list shows only the saves of this game on the
+US disc.
 
 ### The checksum
 
@@ -156,7 +155,7 @@ for it.
 |---|---|
 | 0 | Unpacks three pictures from the file at `0x80160000` (exe `0x80016AE0` to `0x80120000`, then exe `0x8001AC08` to VRAM). Fade in |
 | 1 | Draws the first picture. Goes on when a timer in `gDmVars` ends |
-| 2 to 5 | A second picture fades in and moves (exe `0x800340D0`, a sine table) |
+| 2 to 5 | A second picture fades in and moves (`rsin`, exe `0x800340D0`) |
 | 6, 7 | Shows the first line table (`0x800B0B1C`, about the town). Waits for the line |
 | 8 to 11 | Fade out, load portrait 0 (exe `Portrait_Load` `0x80019130`, in state 10), fade in to white. `Portrait_Load` unpacks four picture parts to VRAM. It does not change the music |
 | 12 to 16 | A new picture moves in |
@@ -184,9 +183,8 @@ for it.
    name (`0x800C26B8`) there. **inferred**: the player's name. The
    dragon name of a record is at record `+0x04` ([`breeding.md`](breeding.md)),
    so `+0x200` is not a dragon record.
-2. Copies the template `0x8009D9BC` to `0x8008A858`, then copies the
-   string `gPlayerNameString` (`0x800C2698`) into it (exe `0x80049ED0`, a
-   string copy).
+2. Copies the template `0x8009D9BC` to `0x8008A858`, then copies the string
+   `gPlayerNameString` (`0x800C2698`) into it (`strcpy`, exe `0x80049ED0`).
 3. Copies the two words at `gPlayerNameSums` (`0x800C2690`) to
    `0x80086360 + 0x44` and `+0x48`.
 
@@ -275,8 +273,11 @@ Then the default case sets story state 2, and the battle starts.
 - `0x800A0F84` (the card check before a new game) is matched and is not
   described here. Its rules: when the card has no room for a save, the
   player is asked whether to go on without one.
-- The meaning of card statuses 1, 2, 3 and `+0x04 == 4`. The messages
-  give the subjects only.
+- The meaning of card statuses 1, 2, 3 and `+0x04 == 4`. The messages give the
+  subjects only. The first word is the result of `MemCardExist`, and `+0x04`
+  is the result of `MemCardAccept` (**inferred** from the order of the calls
+  in `src/main/80018218.c`). The result codes of the library would give the
+  meaning.
 - The DM dialogue and picture helpers are named, but not described here:
   `NewGame_LoadPictures` `0x800A55F8`, `Dlg_DrawPages` `0x800A574C`,
   `NameEntry_Reset` `0x800A5B1C`, `Dlg_Reset` `0x800A6FA8`,
@@ -291,12 +292,12 @@ Then the default case sets story state 2, and the battle starts.
 - 1587 instructions. Frame `0x68`. Saves `ra`, `fp`, `s7`-`s0`.
 - Jump table `0x8009DA50` (DM `.rodata`), 102 entries. The switch is on
   `gDmSteps[0]` with `sltiu 0x66`.
-- Callees: exe `0x80014A68` (fade) ×4, `0x8001AF98` (clear) ×2,
-  `0x8001A624`, `0x80018218` ×8, `Snd_PlaySe` ×7, `0x80049FE0`,
-  `0x8004A140` (debug print) ×9, `0x80049ED0` (string copy) ×5,
-  `0x80019540` (list cursor), `Text_SetGlyphStyle` ×2,
-  `Text_DrawGlyph` ×5, `0x8001AE4C` ×4, `0x80035610` ×5,
-  `0x8001AF50` ×2, `0x80035360` ×2; DM `0x8009F30C`, `0x800A32A4`.
+- Callees: exe `0x80014A68` (fade) ×4, `0x8001AF98` (clear) ×2, `0x8001A624`,
+  `0x80018218` ×8, `Snd_PlaySe` ×7, `strncmp`, `printf` (`0x8004A140`, debug
+  print) ×9, `strcpy` ×5, `0x80019540` (list cursor), `Text_SetGlyphStyle` ×2,
+  `Text_DrawGlyph` ×5, `0x8001AE4C` ×4, `GsSortSprite` (`0x80035610`) ×5,
+  `0x8001AF50` ×2, `GsSortBoxFill` (`0x80035360`) ×2; DM `0x8009F30C`,
+  `0x800A32A4`.
 - The request block `0x8008D800` (11 words) is passed by value 8 times.
   Each call copies words 4 to 10 to the stack. Declare it as a struct of
   11 `s32` and pass it by value, as `src/job/dm/800A0F84.c` does.
@@ -312,13 +313,13 @@ Then the default case sets story state 2, and the battle starts.
 
 - 2065 instructions. Frame `0x60`. Saves `ra`, `fp`, `s7`-`s0`.
 - Jump table `0x8009DBF0` (DM `.rodata`), 41 entries.
-- Callees: DM `0x800A55F8`, `0x800A574C` ×7, `0x800A5B1C` ×2,
-  `0x800A5D00` ×3, `0x800A6FA8` ×8, `0x800A6FD8` ×6, `0x800A7070` ×9;
-  exe `0x80016AE0` (unpack) ×4, `0x8001AC08` ×4, `0x80046C6C` ×4,
-  `0x800340D0` ×6, `0x800193DC` ×9, `0x80019E44` ×6, `0x8001A1E4`,
-  `0x80014A68` ×6, `0x8001AE4C` ×17, `0x80035610` ×18, and the model
-  set-up calls of state 28 (`0x800139F8`, `0x8001B06C`, `0x8001B034`,
-  `0x800199AC`, `0x80019F28`, `0x80019B74`, `0x8001AFEC`).
+- Callees: DM `0x800A55F8`, `0x800A574C` ×7, `0x800A5B1C` ×2, `0x800A5D00` ×3,
+  `0x800A6FA8` ×8, `0x800A6FD8` ×6, `0x800A7070` ×9; exe `0x80016AE0` (unpack)
+  ×4, `0x8001AC08` ×4, `DrawSync` (`0x80046C6C`) ×4, `rsin` ×6, `0x800193DC`
+  ×9, `0x80019E44` ×6, `0x8001A1E4`, `0x80014A68` ×6, `0x8001AE4C` ×17,
+  `GsSortSprite` ×18, and the model set-up calls of state 28 (`0x800139F8`,
+  `0x8001B06C`, `0x8001B034`, `0x800199AC`, `0x80019F28`, `0x80019B74`,
+  `0x8001AFEC`).
 - The record writes of state 38 use offsets from `0x80084350` directly
   (`0x35A`, `0x1366` and so on). Write them as fields of
   `gSave[p].rec[0]`, as `src/job/dm/8009DF50.c` does.

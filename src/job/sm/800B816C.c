@@ -10,7 +10,7 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 
 #ifdef VERSION_JP
 extern s16 D_800E4780[][2];
@@ -100,5 +100,5 @@ void Forest_DrawWildStatus(s32 arg0, s32 arg1) {
     Text_DrawNumber(D_8010D230[7], arg0 + 0x60, arg1 + 0x70, 3);
     Text_DrawNumber(D_8010D230[8], arg0 + 0x60, arg1 + 0x80, 3);
     Box_Set(1, 0x60000000, arg0 - 0xA4, arg1 - 0x7C, 0x90, 0x98, 0x96, 0x32, 0);
-    func_80035360(D_80093208, gOt0[D_800972FC], 4);
+    GsSortBoxFill(D_80093208, gOt0[D_800972FC], 4);
 }

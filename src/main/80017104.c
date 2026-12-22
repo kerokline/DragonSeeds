@@ -56,17 +56,17 @@ typedef struct {
     s32 unk3C;
 } S800EE5B8;
 
-void func_80034DD0(SVECTOR *r, MATRIX *m);
-void func_80034430(MATRIX *m, VECTOR *v);
-void func_80034460(MATRIX *m, VECTOR *v);
-void func_800345A0(MATRIX *m);
-void func_800345D0(MATRIX *m);
-void func_80034B10(SVECTOR *v0, VECTOR *v1, s32 *flag);
-void func_800385E0(GsCOORDINATE2 *c, MATRIX *m);
-void func_80036858(MATRIX *m);
-void func_800388A0(GsCOORDINATE2 *c, MATRIX *m);
-void func_8003682C(MATRIX *m);
-void func_80039020(GsDOBJ2 *obj, GsOT *ot, s32 shift, u32 *scratch);
+void RotMatrixZYX(SVECTOR *r, MATRIX *m);
+void TransMatrix(MATRIX *m, VECTOR *v);
+void ScaleMatrix(MATRIX *m, VECTOR *v);
+void SetRotMatrix(MATRIX *m);
+void SetTransMatrix(MATRIX *m);
+void RotTrans(SVECTOR *v0, VECTOR *v1, s32 *flag);
+void GsGetLw(GsCOORDINATE2 *c, MATRIX *m);
+void GsSetLightMatrix(MATRIX *m);
+void GsGetLs(GsCOORDINATE2 *c, MATRIX *m);
+void GsSetLsMatrix(MATRIX *m);
+void GsSortObject4(GsDOBJ2 *obj, GsOT *ot, s32 shift, u32 *scratch);
 
 extern GsOT gOt1[2];
 extern u8 *D_8008BAB0;
@@ -119,20 +119,20 @@ static inline void Model_ResetCoord(GsDOBJ2 *obj) {
     rot.vx = 0;
     rot.vy = 0;
     rot.vz = 0;
-    func_80034DD0(&rot, &m);
+    RotMatrixZYX(&rot, &m);
     D_8008C880.vx = 0x1000;
     D_8008C880.vy = 0x1000;
     D_8008C880.vz = 0x1000;
-    func_80034460(&m, &D_8008C880);
+    ScaleMatrix(&m, &D_8008C880);
     obj->coord2->coord = m;
     obj->coord2->flg = 0;
     obj->coord2->coord.t[0] = 0;
     obj->coord2->coord.t[1] = 0;
     obj->coord2->coord.t[2] = 0;
-    func_800385E0(obj->coord2, &ls);
-    func_80036858(&ls);
-    func_800388A0(obj->coord2, &ls);
-    func_8003682C(&ls);
+    GsGetLw(obj->coord2, &ls);
+    GsSetLightMatrix(&ls);
+    GsGetLs(obj->coord2, &ls);
+    GsSetLsMatrix(&ls);
 }
 
 void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
@@ -176,8 +176,8 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
     D_8008D210[arg4][D_8008C89C] = tr.vy;
     D_8008D3F0[arg4][D_8008C89C] = tr.vz;
     D_8008BB50 = ((RootPose *)D_8008D608)->t.z - tr.vz;
-    func_80034DD0(&rot, &D_8008C8B0[D_8008C89C]);
-    func_80034430(&D_8008C8B0[D_8008C89C], &tr);
+    RotMatrixZYX(&rot, &D_8008C8B0[D_8008C89C]);
+    TransMatrix(&D_8008C8B0[D_8008C89C], &tr);
 
     for (j = 0; j < D_8008D76C; j++) {
         D_8008BAB4 = D_8008D710[j * 2 + 0x26];
@@ -187,7 +187,7 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
         rot.vx = ((S16V3 *)D_8008D608)[arg1].x;
         rot.vy = ((S16V3 *)D_8008D608)[arg1].y;
         rot.vz = ((S16V3 *)D_8008D608)[arg1].z;
-        func_80034DD0(&rot, &(D_8008C8B0 + 1)[j + D_8008C89C]);
+        RotMatrixZYX(&rot, &(D_8008C8B0 + 1)[j + D_8008C89C]);
     }
 
     D_8008D6C0 = 0;
@@ -203,21 +203,21 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
             tr.vx = D_8008D030[arg4][c];
             tr.vy = D_8008D210[arg4][c];
             tr.vz = D_8008D3F0[arg4][c];
-            func_80034430(&D_8008C8B0[a], &tr);
+            TransMatrix(&D_8008C8B0[a], &tr);
         } else if (a != D_8008C89C) {
             D_8008BAB0 = (u8 *)(D_8008D694 + (s32)hdr + a * D_8008C898 * 6);
             rot.vx = ((S16V3 *)D_8008BAB0)[arg1].x;
             rot.vy = ((S16V3 *)D_8008BAB0)[arg1].y;
             rot.vz = ((S16V3 *)D_8008BAB0)[arg1].z;
-            func_80034DD0(&rot, &D_8008C8B0[a]);
+            RotMatrixZYX(&rot, &D_8008C8B0[a]);
             tr.vx = D_8008D030[arg4][c];
             tr.vy = D_8008D210[arg4][c];
             tr.vz = D_8008D3F0[arg4][c];
-            func_80034430(&D_8008C8B0[a], &tr);
+            TransMatrix(&D_8008C8B0[a], &tr);
         }
-        func_800345A0(&D_8008C8B0[a]);
-        func_800345D0(&D_8008C8B0[a]);
-        func_80034B10(&v50, &v70, &flag);
+        SetRotMatrix(&D_8008C8B0[a]);
+        SetTransMatrix(&D_8008C8B0[a]);
+        RotTrans(&v50, &v70, &flag);
         D_8008D030[arg4][b] = v70.vx;
         D_8008D210[arg4][b] = v70.vy;
         D_8008D3F0[arg4][b] = v70.vz;
@@ -273,7 +273,7 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
             rot.vx = 0;
             rot.vy = 0;
             rot.vz = 0;
-            func_80034DD0(&rot, &m10);
+            RotMatrixZYX(&rot, &m10);
             if (D_8008D688[arg4] == 0) {
                 D_8008D688[arg4] = 1;
                 D_8008D768[arg4] = D_8008D210[arg4][D_8008C89C];
@@ -282,7 +282,7 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
             D_8008C880.vy = 0x1000;
             D_8008C880.vx = (s16)s;
             D_8008C880.vz = (s16)s;
-            func_80034460(&m10, &D_8008C880);
+            ScaleMatrix(&m10, &D_8008C880);
             obj->coord2->coord = m10;
             obj->coord2->flg = 0;
             D_8008BAB8 = (&D_8008D710[D_8008D76C * 2])[arg0 + 0x28];
@@ -293,27 +293,27 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
             obj->coord2->coord.t[0] = D_8008D698[0];
             obj->coord2->coord.t[1] = 0;
             obj->coord2->coord.t[2] = D_8008D698[1];
-            func_800385E0(obj->coord2, &m30);
-            func_80036858(&m30);
-            func_800388A0(obj->coord2, &m30);
-            func_8003682C(&m30);
-            func_80039020(obj, &gOt1[D_800972FC], 3, (u32 *)0x1F800000);
+            GsGetLw(obj->coord2, &m30);
+            GsSetLightMatrix(&m30);
+            GsGetLs(obj->coord2, &m30);
+            GsSetLsMatrix(&m30);
+            GsSortObject4(obj, &gOt1[D_800972FC], 3, (u32 *)0x1F800000);
         } else {
             D_8008BAB0 = (u8 *)(D_8008D694 + (s32)hdr + i * D_8008C898 * 6);
             rot.vx = ((S16V3 *)D_8008BAB0)[arg1].x;
             rot.vy = ((S16V3 *)D_8008BAB0)[arg1].y;
             rot.vz = ((S16V3 *)D_8008BAB0)[arg1].z;
-            func_80034DD0(&rot, &m10);
+            RotMatrixZYX(&rot, &m10);
             obj->coord2->coord = m10;
             obj->coord2->flg = 0;
             obj->coord2->coord.t[0] = D_8008D030[arg4][i];
             obj->coord2->coord.t[1] = D_8008D210[arg4][i];
             obj->coord2->coord.t[2] = D_8008D3F0[arg4][i];
-            func_800385E0(obj->coord2, &m30);
-            func_80036858(&m30);
-            func_800388A0(obj->coord2, &m30);
-            func_8003682C(&m30);
-            func_80039020(obj, &gOt1[D_800972FC], 4, (u32 *)0x1F800000);
+            GsGetLw(obj->coord2, &m30);
+            GsSetLightMatrix(&m30);
+            GsGetLs(obj->coord2, &m30);
+            GsSetLsMatrix(&m30);
+            GsSortObject4(obj, &gOt1[D_800972FC], 4, (u32 *)0x1F800000);
         }
     }
 

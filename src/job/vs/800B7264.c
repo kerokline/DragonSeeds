@@ -79,12 +79,12 @@ extern Struct_8005AC80 gOt1[];
 extern s16 D_800972FC;
 extern s32 gFxPaused;
 
-s32 func_800340D0(s32 arg0);
-s32 func_800341A0(s32 arg0);
-void func_800385E0(GsCOORDINATE2 *arg0, MATRIX *arg1);
-void func_800388A0(GsCOORDINATE2 *arg0, MATRIX *arg1);
-void func_8003682C(MATRIX *arg0);
-void func_80035440(void *arg0, void *arg1, u16 arg2);
+s32 rsin(s32 arg0);
+s32 rcos(s32 arg0);
+void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
+void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
+void GsSetLsMatrix(MATRIX *arg0);
+void GsSortPoly(void *arg0, void *arg1, u16 arg2);
 
 /* US 0x800B7264 */
 void Fx_DrawCriticalArcs(s32 arg0) {
@@ -120,9 +120,9 @@ void Fx_DrawCriticalArcs(s32 arg0) {
     obj->coord2->coord.t[1] = gModelHitPos[arg0].unk2;
     obj->coord2->coord.t[2] = gModelHitPos[arg0].unk4;
     obj->coord2->flg = 0;
-    func_800385E0(obj->coord2, &m);
-    func_800388A0(obj->coord2, &m);
-    func_8003682C(&m);
+    GsGetLw(obj->coord2, &m);
+    GsGetLs(obj->coord2, &m);
+    GsSetLsMatrix(&m);
     p.tag = 0x0C000000;
     *(u32 *)&p.u1 = 0x2880BE;
     *(s16 *)&p.u2 = -0x4077;
@@ -153,15 +153,15 @@ void Fx_DrawCriticalArcs(s32 arg0) {
             sv[0].vx = sv[1].vx = sv[2].vx = sv[3].vx = 0;
             for (; i < 4; i++) {
                 ang = (step << 1) * i + start;
-                c = func_800341A0(ang);
-                s = func_800340D0(ang);
+                c = rcos(ang);
+                s = rsin(ang);
                 sv[0].vz = (r1 + r2) * c / 4096;
                 sv[0].vy = (r1 + r2) * s / 4096;
                 sv[1].vz = r1 * c / 4096;
                 sv[1].vy = r1 * s / 4096;
                 ang = step * (i * 2 + 1) + start;
-                c = func_800341A0(ang);
-                s = func_800340D0(ang);
+                c = rcos(ang);
+                s = rsin(ang);
                 sv[2].vz = (r1 + r2) * c / 4096;
                 sv[2].vy = (r1 + r2) * s / 4096;
                 sv[3].vz = r1 * c / 4096;
@@ -181,15 +181,15 @@ void Fx_DrawCriticalArcs(s32 arg0) {
             sv[0].vy = sv[1].vy = sv[2].vy = sv[3].vy = 0;
             for (; i < 4; i++) {
                 ang = (step << 1) * i + start;
-                c = func_800341A0(ang);
-                s = func_800340D0(ang);
+                c = rcos(ang);
+                s = rsin(ang);
                 sv[0].vz = (r1 + r2) * c / 4096;
                 sv[0].vx = (r1 + r2) * s / 4096;
                 sv[1].vz = r1 * c / 4096;
                 sv[1].vx = r1 * s / 4096;
                 ang = step * (i * 2 + 1) + start;
-                c = func_800341A0(ang);
-                s = func_800340D0(ang);
+                c = rcos(ang);
+                s = rsin(ang);
                 sv[2].vz = (r1 + r2) * c / 4096;
                 sv[2].vx = (r1 + r2) * s / 4096;
                 sv[3].vz = r1 * c / 4096;
@@ -230,7 +230,7 @@ void Fx_DrawCriticalArcs(s32 arg0) {
             *(u32 *)&p.r3 = col;
             sz = z[i >> 1] >> 6;
             if ((u32)sz < 0x400) {
-                func_80035440(&p, &gOt1[D_800972FC], sz);
+                GsSortPoly(&p, &gOt1[D_800972FC], sz);
             }
         }
     }

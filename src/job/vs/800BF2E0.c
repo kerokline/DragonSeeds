@@ -39,11 +39,11 @@ typedef struct {
     u16 pad3;
 } POLY_GT4;
 
-u16 func_80049900(s32 tp, s32 abr, s32 x, s32 y);
-u16 func_80049940(s32 x, s32 y);
-void func_800499C0(void *p, s32 abe);
-void func_80049A20(POLY_FT4 *p);
-void func_80049A60(POLY_GT4 *p);
+u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
+u16 GetClut(s32 x, s32 y);
+void SetSemiTrans(void *p, s32 abe);
+void SetPolyFT4(POLY_FT4 *p);
+void SetPolyGT4(POLY_GT4 *p);
 
 extern POLY_GT4 D_800F06B8[2][441];
 extern POLY_FT4 D_800EE100[2][5];
@@ -61,13 +61,13 @@ void Battle_InitArenaPolys(void) {
     POLY_GT4 *g;
     POLY_FT4 *p;
 
-    tpage = func_80049900(0, 0, 0x1C0, 0x100);
-    clut = func_80049940(0x1C0, 0x1F1);
-    clut2 = func_80049940(0x1C0, 0x1F2);
+    tpage = GetTPage(0, 0, 0x1C0, 0x100);
+    clut = GetClut(0x1C0, 0x1F1);
+    clut2 = GetClut(0x1C0, 0x1F2);
     for (j = 0; j < 2; j++) {
         g = D_800F06B8[j];
         for (k = 0; k < 220; k++) {
-            func_80049A60(g);
+            SetPolyGT4(g);
             g->clut = clut;
             g->tpage = tpage;
             g->u0 = 0;
@@ -78,9 +78,9 @@ void Battle_InitArenaPolys(void) {
             g->v2 = 0x3F;
             g->u3 = 0x3F;
             g->v3 = 0x3F;
-            func_800499C0(g, 0);
+            SetSemiTrans(g, 0);
             g++;
-            func_80049A60(g);
+            SetPolyGT4(g);
             g->u0 = 0x40;
             g->u1 = 0x7F;
             g->u2 = 0x40;
@@ -91,23 +91,23 @@ void Battle_InitArenaPolys(void) {
             g->v2 = 0x3F;
             g->u3 = 0x7F;
             g->v3 = 0x3F;
-            func_800499C0(g, 0);
+            SetSemiTrans(g, 0);
             g++;
         }
     }
-    clut = func_80049940(0x300, 0xF1);
+    clut = GetClut(0x300, 0xF1);
     for (i = 0; i < 2; i++) {
-        tpage = func_80049900(1, 0, 0x300, 0);
+        tpage = GetTPage(1, 0, 0x300, 0);
         p = D_800EE100[i];
         for (k = 0; k < 2; k++) {
             for (j = 0; j < 2; j++) {
-                func_80049A20(p);
+                SetPolyFT4(p);
                 p->clut = clut;
                 p->tpage = tpage;
-                func_800499C0(p, 0);
+                SetSemiTrans(p, 0);
                 p += 2;
             }
-            tpage = func_80049900(1, 0, 0x380, 0);
+            tpage = GetTPage(1, 0, 0x380, 0);
             p = D_800EE100[i];
             p++;
         }
@@ -116,17 +116,17 @@ void Battle_InitArenaPolys(void) {
     case 1:
         for (i = 0; i < 2; i++) {
             p = D_800EE290[i];
-            tpage = func_80049900(0, 0, 0x1C0, 0x100);
-            clut = func_80049940(0x1C0, 0x1F5);
+            tpage = GetTPage(0, 0, 0x1C0, 0x100);
+            clut = GetClut(0x1C0, 0x1F5);
             for (k = 0; k < 2; k++) {
                 for (j = 0; j < 2; j++) {
-                    func_80049A20(p);
+                    SetPolyFT4(p);
                     p->clut = clut;
                     p->tpage = tpage;
-                    func_800499C0(p, 0);
+                    SetSemiTrans(p, 0);
                     p += 2;
                 }
-                tpage = func_80049900(0, 0, 0x200, 0x100);
+                tpage = GetTPage(0, 0, 0x200, 0x100);
                 p = D_800EE290[i];
                 p++;
             }
@@ -134,32 +134,32 @@ void Battle_InitArenaPolys(void) {
         break;
     case 2:
         for (i = 0; i < 2; i++) {
-            tpage = func_80049900(0, 0, 0x240, 0x100);
+            tpage = GetTPage(0, 0, 0x240, 0x100);
             p = D_800EE290[i];
-            clut = func_80049940(0x1C0, 0x1F9);
+            clut = GetClut(0x1C0, 0x1F9);
             for (k = 0; k < 2; k++) {
                 for (j = 0; j < 2; j++) {
-                    func_80049A20(p);
+                    SetPolyFT4(p);
                     p->clut = clut;
                     p->tpage = tpage;
-                    func_800499C0(p, 0);
+                    SetSemiTrans(p, 0);
                     p += 2;
                 }
-                tpage = func_80049900(0, 0, 0x280, 0x100);
+                tpage = GetTPage(0, 0, 0x280, 0x100);
                 p = D_800EE290[i];
                 p++;
             }
             p = D_800EE290[i];
             p += 4;
-            tpage = func_80049900(0, 0, 0x240, 0x100);
-            clut = func_80049940(0x1C0, 0x1F8);
+            tpage = GetTPage(0, 0, 0x240, 0x100);
+            clut = GetClut(0x1C0, 0x1F8);
             for (j = 0; j < 2; j++) {
-                func_80049A20(p);
+                SetPolyFT4(p);
                 p->clut = clut;
                 p->tpage = tpage;
-                func_800499C0(p, 0);
+                SetSemiTrans(p, 0);
                 p++;
-                tpage = func_80049900(0, 0, 0x280, 0x100);
+                tpage = GetTPage(0, 0, 0x280, 0x100);
             }
         }
         break;

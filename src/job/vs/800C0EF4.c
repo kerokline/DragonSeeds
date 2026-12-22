@@ -41,8 +41,8 @@ typedef struct {
     s32 unk14;
 } Struct_8008A790;
 
-s32 func_800341A0(s32 a);
-s32 func_80049D70(void);
+s32 rcos(s32 a);
+s32 rand(void);
 
 extern s32 gCamOrbitMotion;
 extern Struct_800EDB80 D_800EDB80;
@@ -68,12 +68,12 @@ void Cam_StepOrbit(void) {
         a = (D_800EDB80.unk0 + 8) & 0xFFF;
         D_800EDB80.unk0 = a;
         if (a == 0 || a == 0x800) {
-            m = func_80049D70() & 3;
+            m = rand() & 3;
             D_800EDB80.unk4 = D_800C9178[m];
         }
-        gCamOrbit.unk2 = ((func_800341A0(D_800EDB80.unk0) * 0x2E8 >> 12) + 0x400) & 0xFFF;
+        gCamOrbit.unk2 = ((rcos(D_800EDB80.unk0) * 0x2E8 >> 12) + 0x400) & 0xFFF;
         gCamOrbit.unk0 = D_800EDB80.unk4 +
-                          (D_800EDB80.unk4 * func_800341A0((D_800EDB80.unk0 * 2 + 0x800) & 0xFFE) >> 12);
+                          (D_800EDB80.unk4 * rcos((D_800EDB80.unk0 * 2 + 0x800) & 0xFFE) >> 12);
         break;
     case 4:
         gCamOrbit.unk2 = (gCamOrbit.unk2 + D_800C9188[gCamMode & 1]) & 0xFFF;

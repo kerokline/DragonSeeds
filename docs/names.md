@@ -28,7 +28,7 @@ Addresses are US. After the renames, `make` and
 | `Text_SetGlyphSprite` | `0x8001B5A4` | read: sets position, texture page and size from a glyph code |
 | `Text_SetGlyphStyle` | `0x8001B834` | read: stores colour, scale and rotation in `gTextSprite` |
 | `gTextSprite`, `gTextSpriteOt2` | `0x800937F8`, `0x800937C8` | read: the sprites of the two draw functions |
-| `Snd_PlaySe` | `0x8001A6DC` | read: takes an index into a table of pairs and calls two library functions with a volume. Menus call it with 0 on a move, 1 on confirm and 4 on cancel. The volume is byte 2 of `gSoundOptions` (`0x8008A71A`), which is the sound volume of `OptMenu_SoundConfig` (`0x8001D990`). So it is a sound effect. The two library functions are not identified |
+| `Snd_PlaySe` | `0x8001A6DC` | read: takes an index into a table of pairs and calls `SsVoKeyOff`, then `SsVoKeyOn` with a volume (`0x80025360`, `0x800253A0`, [`sdk.md`](sdk.md)). Menus call it with 0 on a move, 1 on confirm and 4 on cancel. The volume is byte 2 of `gSoundOptions` (`0x8008A71A`), which is the sound volume of `OptMenu_SoundConfig` (`0x8001D990`). So it is a sound effect |
 | `Rng_Range` | `0x800149F4` | read: returns the seed modulo the argument, then changes the seed |
 | `Rng_Step` | `0x80014B58` | read: changes the seed only |
 | `gRngSeed` | `0x8008A74C` | read: the two functions above |
@@ -269,8 +269,12 @@ Rules that this pass added:
   decisions of the computer player.
 - `Host_` in the exe is the development host (the `sim:` device), not a
   person. The speaker of a dialogue is `Portrait_` in the exe.
-- `Mdec_` in DM is probably PsyQ library code. The names say what the
-  code does. They are not the library names.
+- `Mdec_` in DM is PsyQ library code, LIBPRESS (measured 2026-12-22 from
+  object signatures, [`sdk.md`](sdk.md)). The C functions match the object
+  `LIBPRESS`. The two hand-written functions, `0x800A91AC` and `0x800A91DC`
+  (JP `0x800A730C` and `0x800A733C`), match the PsyQ 4.2 object `VLC` on both
+  discs. The `Mdec_` names say what the code does. They are not the library
+  names, and `sdk.md` has the PsyQ name of each public function.
 
 Not named:
 
@@ -294,11 +298,11 @@ Exe:
 | `Gfx_SetScreenMode` | `0x80015520` | read: takes an index below 10 into the same size table and sets the screen size again. The frame loop calls it, and it returns at once when nothing changed. |
 | `Gfx_InitOts` | `0x80013844` | read: sets the length and memory of the four ordering tables for both buffers, then clears them. |
 | `Gfx_InitView` | `0x800139F8` | read: sets the projection distance, `gCamView`, three lights, the ambient colour and the fog. Each battle state of the exe calls it after the battle. |
-| `Gfx_SetClipAreas` | `0x8001AA94` | read: fills two 12-byte draw-area packets, one for each screen buffer, from a rectangle (x0, y0, x1, y1). `TownMap_Run` uses it to clip the 3D dragon to a window. That the library call is `SetDrawArea` is inferred. |
+| `Gfx_SetClipAreas` | `0x8001AA94` | read: fills two 12-byte draw-area packets, one for each screen buffer, from a rectangle (x0, y0, x1, y1). `TownMap_Run` uses it to clip the 3D dragon to a window. The library call is `SetDrawArea` (`0x80047A30`, [`sdk.md`](sdk.md)). |
 | `Fade_Update` | `0x80014790` | read: steps the block that `Fade_Start` writes, and draws a full-screen box with the new level. |
 | `Load_DrawNowLoading` | `0x80014A8C` | read: draws one 128 by 16 sprite while `0x800884C0` is not 0. The picture is entry 0 of `DT\L0.DAT`, which the main function loads. I decoded it: it is the loading sign. |
 | `Debug_SaveScreenshot` | `0x80019890` | read: copies the shown buffer from VRAM and writes it as a TIM file with a counter in the name, through the `sim:` file device. No caller was found. |
-| `Pad_SetupVibration` | `0x80015758` | read: for one port, tests the pad state and, when the pad is stable, gives the library the two motor bytes. The names of the library calls are inferred. |
+| `Pad_SetupVibration` | `0x80015758` | read: for one port, tests the pad state and, when the pad is stable, gives the library the two motor bytes. The calls are `PadGetState`, `PadSetAct` and `PadSetActAlign` ([`sdk.md`](sdk.md)). |
 | `Pad_SetVibration` | `0x80015810` | read: `(port, motor, value)`. Stores one of the two motor bytes that `0x80015758` gave to the library. VS uses it for timed patterns, and only when the vibration option is on. |
 | `Pad_OpenPauseMenu` | `0x80014E48` | read: puts the state of `Pad_DisconnectPause` at 4, the menu with "go on" and "quit", for one pad. VS calls it on START in battle mode 0. |
 | `Pad_SetPauseSprite` | `0x80014C84` | read: fills the sprite `0x8008A800`. Only `Pad_DisconnectPause` calls it. |
@@ -307,7 +311,7 @@ Exe:
 | `Cd_FindFile` | `0x80015A44` | read: splits a path at each backslash and finds each part in the file table with `0x800158AC`. It gives the position and size of the file. |
 | `Cd_StartReadFile` | `0x80015BD8` | read: finds a file, seeks, and starts the read of all its sectors. It sets `gCdReadPending` and does not wait. |
 | `Cd_StartReadSectors` | `0x800160B8` | read: the same for a count of sectors from a sector offset in the file. |
-| `Cd_ReadFileNoToc` | `0x800165FC` | read: finds a file with the library search, not with the file table, reads it and waits. `Cd_Init` uses it to load the file table. |
+| `Cd_ReadFileNoToc` | `0x800165FC` | read: finds a file with the library search (`CdSearchFile`), not with the file table, reads it and waits. `Cd_Init` uses it to load the file table. |
 | `Host_IsPresent` | `0x800165A0` | read: tries one time to open a file on the `sim:` device and keeps the answer. The retail disc then uses the CD path. |
 | `Host_ReadFile` | `0x800166D0` | read: reads a whole file through the file functions and a buffer at `0x80700000`. That address is outside the 2 MB of a retail console, so this is a development path (inferred). |
 | `Host_ReadSectors` | `0x80016780` | read: the same for a count of sectors from a sector offset. |
@@ -330,21 +334,21 @@ Exe:
 | `Lzss_GetDest` | `0x800170F4` | read: returns the output pointer. |
 | `Card_Init` | `0x80018170` | read: sets the start values of `gCardPort` and `gCardRequest`. |
 | `Card_Update` | `0x80018218` | read: takes a request by value and runs one step of the card state machine: file commands, results, and the read of the directory. |
-| `Card_Sync` | `0x8001A624` | read: returns the result of the library's card sync call. Callers wait for -1, "no command runs", before they start. |
+| `Card_Sync` | `0x8001A624` | read: returns the result of the library's card sync call, `MemCardSync`. Callers wait for -1, "no command runs", before they start. |
 | `Card_Probe` | `0x80017F34` | read: a sequence of three steps for one port. It returns 0 while it works, then 1 to 4 for the card state. The title and the forest use it. |
 | `Card_ResetProbe` | `0x8001A6A8` | read: clears the step word of `Card_Probe`. Both callers call it directly before the probe. |
 | `Card_CountBlocks` | `0x8001A654` | read: adds the size of each directory entry in blocks of `0x2000` bytes, rounded up. The save code uses it to find free space. |
 | `Snd_Init` | `0x8001872C` | read: starts the sound library, sets the default sound options and marks all four sound banks as empty. |
-| `Snd_Shutdown` | `0x8001A6B4` | inferred: calls two library functions that end the sound library (one removes its timer, one closes the sound chip). No caller was found. |
+| `Snd_Shutdown` | `0x8001A6B4` | read: calls `SsEnd`, which removes the timer of the sound library, then `SsQuit`, which calls `SpuQuit` to close the sound chip ([`sdk.md`](sdk.md)). No caller was found. |
 | `Snd_LoadBgm` | `0x800187F4` | read: loads one `SND\BGM` file: bank head, bank body and sequence. Then it opens the sequence. It does nothing when that music is loaded already. |
 | `Snd_LoadSeBank` | `0x800189FC` | read: `(bank, channel)`. Loads the two files of one `SND\SE` bank into a channel. |
 | `Snd_Unload` | `0x80018BBC` | read: takes a mask of channels 1 to 3. It closes the sequence and the bank of each one. Channel 3 is the music. |
 | `Snd_StopSe` | `0x8001A760` | read: makes the key-off call that `Snd_PlaySe` makes first, with no key-on. Callers use it to end a sound. |
-| `Snd_StopAllVoices` | `0x8001A798` | read: one library call that writes a key-off to all 24 voices (seen in its loop). The pause and the reset use it. |
+| `Snd_StopAllVoices` | `0x8001A798` | read: one library call, `SsUtAllKeyOff`, that writes a key-off to all 24 voices (seen in its loop). The pause and the reset use it. |
 | `Snd_PlayBgm` | `0x8001A7B8` | read: starts the loaded sequence with endless repeat, and sets bit 1 of `gSndActive`. |
-| `Snd_StopBgm` | `0x8001A7F0` | read: sets the volume of the sequence to 0 (US), stops it, and clears bit 1. Used for the pause and also at the end of a scene. |
+| `Snd_StopBgm` | `0x8001A7F0` | read: sets the volume of the sequence to 0 (US), pauses it with `SsSeqPause`, and clears bit 1. `Snd_ResumeBgm` can continue it (`SsSeqReplay`). Used for the pause and also at the end of a scene. |
 | `Snd_ResumeBgm` | `0x8001A8E4` | read: sets the volume back and continues the sequence. The end of the pause and the title use it. |
-| `Snd_FadeBgm` | `0x8001A840` | read: mode 1 fades the music out and mode 0 fades it in, over a time. The library adds the volume with a minus sign for mode 1. |
+| `Snd_FadeBgm` | `0x8001A840` | read: mode 1 fades the music out and mode 0 fades it in, over a time. The calls are `SsSeqSetDecrescendo` for mode 1 and `SsSeqSetCrescendo` for mode 0. The library adds the volume with a minus sign for mode 1. |
 | `Snd_PlayXa` | `0x80018CC4` | read: bits 0-15 select one of the four `\XA\ALL` files, bits 16-19 the channel, bit 20 repeat. It starts the stream from the CD. |
 | `Snd_UpdateXa` | `0x80018E8C` | read: each 32 frames, tests the CD position against the end. It starts the stream again or stops it and sets `gXaDone`. |
 | `Snd_StopXa` | `0x8001A938` | read: sets the CD volume to 0 and gives the CD the pause command. |
@@ -608,13 +612,13 @@ Exe:
 | `Movie_WaitFrame` | `0x800A8904` | read: waits for the "frame complete" flag, prints a timeout message if it does not come, and clears the flag |
 | `Movie_StartRead` | `0x800A89C4` | read: seeks to the file, sets the CD speed and starts the stream read. It tries again until this works |
 | `Movie_ShowFrame` | `0x800A8A84` | read: sets the display to the complete half of the buffer in 24-bit colour, turns the display on and waits for the GPU. `Movie_Start` has an inline copy |
-| `Mdec_Init` | `0x800A8B1C` | read: calls `0x8002BF60` for mode 0, then `Mdec_Reset` |
+| `Mdec_Init` | `0x800A8B1C` | read: calls `ResetCallback` (`0x8002BF60`) for mode 0, then `Mdec_Reset` |
 | `Mdec_GetTables`, `Mdec_SetTables` | `0x800A8B50`, `0x800A8BDC` | read: copy the two quantization tables and the scale table out, or copy the two quantization tables in and send the tables to the MDEC |
 | `Mdec_GetCodeSize` | `0x800A8C74` | read: returns the first halfword of a code buffer. `Mdec_StartDecode` uses it as the length |
 | `Mdec_StartDecode` | `0x800A8C80` | read: sets two mode bits in the command word and starts the input DMA |
 | `Mdec_ReceiveImage` | `0x800A8CFC` | read: starts the output DMA |
 | `Mdec_SyncIn`, `Mdec_SyncOut` | `0x800A8D1C`, `0x800A8D58` | read: wait for the input or output when the argument is 0. If not, return one status bit |
-| `Mdec_SetInCallback`, `Mdec_SetOutCallback` | `0x800A8D94`, `0x800A8DB8` | read: call `0x8002BFC0` with DMA channel 0 (input) or 1 (output) and the callback |
+| `Mdec_SetInCallback`, `Mdec_SetOutCallback` | `0x800A8D94`, `0x800A8DB8` | read: call `DMACallback` (`0x8002BFC0`) with DMA channel 0 (input) or 1 (output) and the callback |
 | `Mdec_Reset` | `0x800A8DDC` | read: writes the reset bit, stops both DMA channels, and for mode 0 sends the tables. Its error string has the name of a reset function |
 | `Mdec_StartDmaIn`, `Mdec_StartDmaOut` | `0x800A8ECC`, `0x800A8F5C` | read: wait for the last transfer, then write the address, count and control registers of DMA channel 0 or 1 |
 | `Mdec_WaitIn`, `Mdec_WaitOut` | `0x800A8FE8`, `0x800A907C` | read: wait on a busy bit with a limit. The strings that they pass on a timeout name the input sync and the output sync |
@@ -880,7 +884,7 @@ Exe:
 | `Battle_PauseMenu` | `0x800BE954` | read: phase 7. Opens the exe menu `0x8001BF7C`. The menu result goes back to phase 3, or ends the battle. In a two-player battle, pad 1 gives a loss and pad 2 a win for player 1 |
 | `Battle_PadPause` | `0x800C46F4` | read: phase 8. Sets both motors of both pads to 0 and does nothing else. `func_800B9644` holds this phase while `gPadPaused` is not 0 |
 | `Battle_Init` | `0x800BEA9C` | read: phase 1. Music, fighter values from the two save records, options, flags, the clock (3600 frames) |
-| `Battle_InitLights` | `0x800BF1F4` | read: sets three lights, then ambient, light mode, fog and a colour from the arena number. The SDK names are inferred from the arguments |
+| `Battle_InitLights` | `0x800BF1F4` | read: sets three lights, then ambient, light mode, fog and the far colour from the arena number. The calls are `GsSetFlatLight`, `GsSetAmbient`, `GsSetLightMode`, `SetFogNearFar` and `SetFarColor` ([`sdk.md`](sdk.md)) |
 | `Battle_InitArenaPolys` | `0x800BF2E0` | read: sets the texture page and clut of the floor quads and of the background strips for the arena |
 | `Battle_InitCoords` | `0x800BF71C` | read: links the coordinates of arena, fighters and model parts, and clears their rotations |
 | `Fighter_InitModels` | `0x800BF9E8` | read: links the model objects of both dragons, their two weapon parts and reflector, starts `Fx_Init`, and links the shared effect models |

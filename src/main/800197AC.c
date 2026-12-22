@@ -12,16 +12,16 @@ typedef struct {
     s16 x3, y3;
 } POLY_G4;
 
-void func_80049A40(POLY_G4 *p);
-void func_800499C0(void *p, s32 abe);
-void func_800499F0(void *p, s32 tge);
+void SetPolyG4(POLY_G4 *p);
+void SetSemiTrans(void *p, s32 abe);
+void SetShadeTex(void *p, s32 tge);
 extern POLY_G4 D_80092078;
 
 /* US 0x800197AC */
 void Dlg_InitWindow(s32 x, s32 y, s32 w, s32 h) {
-    func_80049A40(&D_80092078);
-    func_800499C0(&D_80092078, 1);
-    func_800499F0(&D_80092078, 1);
+    SetPolyG4(&D_80092078);
+    SetSemiTrans(&D_80092078, 1);
+    SetShadeTex(&D_80092078, 1);
     D_80092078.x0 = x - 160;
     D_80092078.y0 = y - 120;
     D_80092078.x1 = x - 160 + w;

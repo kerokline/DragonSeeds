@@ -27,17 +27,17 @@ extern s32 gMode;
 extern u8 gNowLoading;
 extern char D_8009DCCC[];
 s32 Movie_Start(char *, s32);
-void func_8002BD50(s32);
+void VSync(s32);
 void Pad_SetupVibration(s32, u8 *);
 void Pad_Update(u8 *, u8 *);
-void func_80046C6C(s32);
+void DrawSync(s32);
 void Movie_Stop(void);
 void Movie_DecodeFrame(void);
 void Movie_ShowFrame(void);
-void func_800379E0(S5AC58 *);
-void func_80023880(s32, s32);
-void func_80024EE0(s32, s32, s32);
-void func_80046DF0(Rect *, s32, s32, s32);
+void GsDrawOt(S5AC58 *);
+void SsSetMVol(s32, s32);
+void SsSetSerialVol(s32, s32, s32);
+void ClearImage(Rect *, s32, s32, s32);
 
 /* US 0x800A6DF0 (JOB/DM.X) */
 void Movie_PlayLogo(void) {
@@ -47,7 +47,7 @@ void Movie_PlayLogo(void) {
 
     if (gDmModeState.unk2 != 0) {
         Movie_Start(D_8009DCCC, 0x3C);
-        func_8002BD50(1);
+        VSync(1);
         gDmModeState.unk2 = 0;
     }
     while (1) {
@@ -60,30 +60,30 @@ void Movie_PlayLogo(void) {
         Pad_Update(D_8008AA10, D_8008AA10 + 0x22);
         if ((gPadPressed & 0x840) || gMovieDone == 1) {
 #endif
-            func_80046C6C(0);
+            DrawSync(0);
             Movie_Stop();
             break;
         }
         if (gMoviePlaying != 0) {
             Movie_DecodeFrame();
         }
-        func_8002BD50(1);
-        func_80046C6C(0);
+        VSync(1);
+        DrawSync(0);
         if (gMoviePlaying != 0) {
             Movie_ShowFrame();
         }
-        func_80046C6C(0);
-        func_800379E0(&gOt0[D_8008A95C]);
+        DrawSync(0);
+        GsDrawOt(&gOt0[D_8008A95C]);
     }
-    func_80023880(0x7F, 0x7F);
-    func_80024EE0(0, 0x7F, 0x7F);
+    SsSetMVol(0x7F, 0x7F);
+    SsSetSerialVol(0, 0x7F, 0x7F);
 #ifndef VERSION_JP
     /* JP does not clear the screen here. */
     rect.x = 0;
     rect.y = 0;
     rect.w = 0x140;
     rect.h = 0x1E0;
-    func_80046DF0(&rect, 0, 0, 0);
+    ClearImage(&rect, 0, 0, 0);
 #endif
     gMode = 0x10002;
     gNowLoading = 1;

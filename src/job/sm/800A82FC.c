@@ -214,19 +214,19 @@ s32 Card_CountBlocks(s32, void *);
 void Card_Update(CardReq arg0);
 void Snd_PlaySe(s32);
 void Fade_Start(s32, s32, s32, s32);
-s32 func_80049FE0(void *, void *, s32);
-void func_80049ED0(char *, char *);
-void func_80049DB0(char *, char *);
-void func_80049F60(char *, char *, s32);
-void func_80049C60(void *, s32);
-void func_8004A140(char *, ...);
+s32 strncmp(void *, void *, s32);
+void strcpy(char *, char *);
+void strcat(char *, char *);
+void strncat(char *, char *, s32);
+void bzero(void *, s32);
+void printf(char *, ...);
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Box_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Text_SetGlyphStyle(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Menu_MoveListCursor(s32, s32, s32, s32 *, s32 *);
-void func_80035610(Unk24 *, void *, s32);
-void func_80035360(void *, void *, s32);
+void GsSortSprite(Unk24 *, void *, s32);
+void GsSortBoxFill(void *, void *, s32);
 void Menu_DrawChoiceBox(s32, s32, s32);
 void Menu_ResetChoiceBox(s32);
 void Dlg_ResetText(void);
@@ -396,7 +396,7 @@ void Save_Run(void) {
         if (D_800863A0 == 0) {
             i = 0;
             for (j = 0; j < gCardPort[D_8010D170].unk18; j++) {
-                if (func_80049FE0(&gCardDir[D_8010D170][j], D_800863AC, 0x11) == 0) {
+                if (strncmp(&gCardDir[D_8010D170][j], D_800863AC, 0x11) == 0) {
                     i++;
                 }
             }
@@ -404,7 +404,7 @@ void Save_Run(void) {
             D_8010D230[0] = Card_CountBlocks(gCardPort[D_8010D170].unk18, gCardDir[D_8010D170]);
             if (D_8010D230[0] >= 0xF) {
                 for (j = 0; j < gCardPort[D_8010D170].unk18; j++) {
-                    if (func_80049FE0(&gCardDir[D_8010D170][j], D_8009D9E8, 0xC) == 0) {
+                    if (strncmp(&gCardDir[D_8010D170][j], D_8009D9E8, 0xC) == 0) {
                         i++;
                     }
                 }
@@ -453,7 +453,7 @@ void Save_Run(void) {
             if (D_8010D230[0] >= 0xF) {
                 i = 0;
                 for (j = 0; j < gCardPort[D_8010D170].unk18; j++) {
-                    if (func_80049FE0(&gCardDir[D_8010D170][j], D_8009D9E8, 0xC) == 0) {
+                    if (strncmp(&gCardDir[D_8010D170][j], D_8009D9E8, 0xC) == 0) {
                         i++;
                     }
                 }
@@ -514,76 +514,76 @@ void Save_Run(void) {
         gSave.magic[3] = 1;
         memcpy(gSave.title, D_8009D9F8, SV_TITLE_LEN);
 #ifdef VERSION_JP
-        func_80049DB0(gSave.title, D_8009C07C_jp);
+        strcat(gSave.title, D_8009C07C_jp);
 #endif
-        func_80049DB0(gSave.title, D_8008A858);
-        func_80049C60(gSave.pad44, 0x1C);
+        strcat(gSave.title, D_8008A858);
+        bzero(gSave.pad44, 0x1C);
         gSave.pal = D_800DD97C;
         gSave.icon0 = *(W128 *)((u8 *)&D_800DD97C + 0x2C);
         *(W128 *)D_80084450 = D_800DDA68;
         *(W128 *)D_800844D0 = D_800DDB28;
         if (D_80086360[0x10] == 0) {
             gCardRequest.unk0 = D_8010D170;
-            func_80049ED0(gCardRequest.unk4, (char *)D_80086360 + 0x4C);
+            strcpy(gCardRequest.unk4, (char *)D_80086360 + 0x4C);
             gCardRequest.unk20 = (u8 *)&gSave;
             gCardRequest.unk24 = 0;
             gCardRequest.unk28 = SV_SIZE;
             gCardPort[D_8010D170].unk1C = 2;
             gCardPort[D_8010D170].unk24 = 0;
-            func_8004A140(D_8009DA14);
+            printf(D_8009DA14);
         } else {
             gCardRequest.unk0 = D_8010D170;
             if (D_8010D1F0 == 0) {
-                func_80049ED0(gCardRequest.unk4, (char *)D_80086360 + 0x4C);
+                strcpy(gCardRequest.unk4, (char *)D_80086360 + 0x4C);
                 gCardRequest.unk20 = (u8 *)&gSave;
                 gCardRequest.unk24 = 0;
                 gCardRequest.unk28 = SV_SIZE;
                 gCardPort[D_8010D170].unk1C = 1;
                 gCardPort[D_8010D170].unk24 = 8;
-                func_8004A140(D_8009DA1C);
+                printf(D_8009DA1C);
             } else {
                 memcpy(name, D_8009D9E8, 13);
                 j = (u8)D_80086360[0x11] >> 4;
-                func_80049DB0(name, D_800E4884[j]);
+                strcat(name, D_800E4884[j]);
                 j = D_80086360[0x11];
                 j &= 0xF;
-                func_80049DB0(name, D_800E4884[j]);
+                strcat(name, D_800E4884[j]);
                 j = (u8)D_80086360[0x12] >> 4;
-                func_80049DB0(name, D_800E4884[j]);
+                strcat(name, D_800E4884[j]);
                 j = D_80086360[0x12];
                 j &= 0xF;
-                func_80049DB0(name, D_800E4884[j]);
+                strcat(name, D_800E4884[j]);
                 /* REFACTOR(count): cpo, the copy cp = cpo and the reassignment
                    cp = gCardPort in the inner loop all hold gCardPort. They give
                    retail's registers (initial test in fp, inner test in s5) and
                    keep the gCardDir base out of the outer preheader. */
                 cpo = gCardPort;
                 for (i = 0; i < 0xF; i++) {
-                    func_80049ED0(name2, name);
-                    func_80049F60(name2, D_800E4884[i], 1);
-                    func_8004A140(D_8009DA28, name2);
+                    strcpy(name2, name);
+                    strncat(name2, D_800E4884[i], 1);
+                    printf(D_8009DA28, name2);
                     n = 0;
                     cp = cpo;
                     for (j = 0; j < cp[D_8010D170].unk18; j++) {
                         cp = gCardPort;
-                        if (func_80049FE0(&gCardDir[D_8010D170][j], name2, 0x11) == 0) {
+                        if (strncmp(&gCardDir[D_8010D170][j], name2, 0x11) == 0) {
                             n++;
                         }
                     }
-                    func_8004A140(D_8009DA2C, n);
+                    printf(D_8009DA2C, n);
                     if (n == 0) {
                         break;
                     }
                 }
-                func_8004A140(D_8009DA28, name2);
-                func_80049ED0(gCardRequest.unk4, name2);
+                printf(D_8009DA28, name2);
+                strcpy(gCardRequest.unk4, name2);
                 gCardRequest.unk20 = (u8 *)&gSave;
                 gCardRequest.unk28 = SV_SIZE;
                 gCardRequest.unk24 = 0;
                 gCardPort[D_8010D170].unk1C = 1;
                 gCardPort[D_8010D170].unk24 = 8;
-                func_80049ED0(D_800863AC, name2);
-                func_8004A140(D_8009DA30);
+                strcpy(D_800863AC, name2);
+                printf(D_8009DA30);
             }
         }
         p = (u8 *)&gSave;
@@ -592,9 +592,9 @@ void Save_Run(void) {
             D_8010D0F8 += *p++;
         }
         *p = D_8010D0F8;
-        func_8004A140(D_8009DA3C, D_8010D0F8, *p);
-        func_8004A140(D_8009DA28, gCardRequest.unk4);
-        func_8004A140(D_8009DA2C, SV_SIZE);
+        printf(D_8009DA3C, D_8010D0F8, *p);
+        printf(D_8009DA28, gCardRequest.unk4);
+        printf(D_8009DA2C, SV_SIZE);
         D_8010D184 = 0;
         gCardPort[D_8010D170].unkC = 8;
         D_8010D180++;
@@ -638,7 +638,7 @@ void Save_Run(void) {
         break;
     case 12:
         gCardRequest.unk0 = D_8010D170;
-        func_80049ED0(gCardRequest.unk4, D_800863AC);
+        strcpy(gCardRequest.unk4, D_800863AC);
         gCardRequest.unk20 = (u8 *)&gSave;
         gCardRequest.unk24 = 0x1000;
         gCardRequest.unk28 = SV_SIZE;
@@ -650,9 +650,9 @@ void Save_Run(void) {
             D_8010D0F8 += *p++;
         }
         *p = D_8010D0F8;
-        func_8004A140(D_8009DA3C, D_8010D0F8, *p);
-        func_8004A140(D_8009DA28, gCardRequest.unk4);
-        func_8004A140(D_8009DA2C, SV_SIZE);
+        printf(D_8009DA3C, D_8010D0F8, *p);
+        printf(D_8009DA28, gCardRequest.unk4);
+        printf(D_8009DA2C, SV_SIZE);
         D_8010D184 = 0;
         gCardPort[D_8010D170].unkC = 8;
         D_8010D180++;
@@ -754,7 +754,7 @@ void Save_Run(void) {
         i = 0;
         gCardRequest.unk0 = D_8010D170;
         for (j = 0; j < gCardPort[D_8010D170].unk18; j++) {
-            if (func_80049FE0(&gCardDir[D_8010D170][j], D_8009D9E8, 0xC) == 0) {
+            if (strncmp(&gCardDir[D_8010D170][j], D_8009D9E8, 0xC) == 0) {
                 D_800920A0[D_8010D170][i++] = j;
             }
         }
@@ -769,7 +769,7 @@ void Save_Run(void) {
         D_8010D180++;
     case 34:
         gCardRequest.unk0 = D_8010D170;
-        func_80049ED0(gCardRequest.unk4,
+        strcpy(gCardRequest.unk4,
                       (char *)&gCardDir[D_8010D170][D_800920A0[D_8010D170][D_8010D280]]);
         gCardRequest.unk24 = 0x200;
         gCardRequest.unk28 = 0x80;
@@ -826,7 +826,7 @@ void Save_Run(void) {
         Save_DrawFileInfo(D_8010D170);
         j = 2;
         Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x40, 0x40, 0x40);
-        func_80035360(&gBoxes[j], &gOt0[D_800972FC], 4);
+        GsSortBoxFill(&gBoxes[j], &gOt0[D_800972FC], 4);
         t2 = D_8010D284 - gSaveListCursor[1];
         rows = 6;
         if (t2 < 7) {
@@ -844,14 +844,14 @@ void Save_Run(void) {
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
         gSprites[0].unkE = gDigitRects[1].unk0;
         gSprites[0].unkF = gDigitRects[1].unk2;
-        func_80035610(&gSprites[0], &gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
         if (gSaveListCursor[1] > 0) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x40, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
-            func_80035610(&gSprites[1], &gOt0[D_800972FC], 3);
+            GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
         }
         if (gSaveListCursor[1] + 6 <= D_8010D284 - 1) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x40, 0xD0, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-            func_80035610(&gSprites[1], &gOt0[D_800972FC], 3);
+            GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
         }
         Box_Set(1, 0x50000000, -0x80, -0x78, 0x48, 0x10, 0x96, 0x32, 0);
         t3 = gFrameCount * 8;
@@ -866,7 +866,7 @@ void Save_Run(void) {
         gBoxes[j].unkC = n;
         gBoxes[j].unkD = n;
         gBoxes[j].unkE = n;
-        func_80035360(&gBoxes[1], &gOt0[D_800972FC], 4);
+        GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 0xF; j++) {
@@ -879,7 +879,7 @@ void Save_Run(void) {
             }
         }
         Box_Set(3, 0x60000000, -0xA0, -0x78, 0x140, 0x8C, 0x96, 0x32, 0);
-        func_80035360(&D_80093228, &gOt3[D_800972FC], 0);
+        GsSortBoxFill(&D_80093228, &gOt3[D_800972FC], 0);
         break;
 #else
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -916,7 +916,7 @@ void Save_Run(void) {
         gBoxes[j].unkC = n;
         gBoxes[j].unkD = n;
         gBoxes[j].unkE = n;
-        func_80035360(&gBoxes[j], &gOt0[D_800972FC], 4);
+        GsSortBoxFill(&gBoxes[j], &gOt0[D_800972FC], 4);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 0xF; j++) {
@@ -929,7 +929,7 @@ void Save_Run(void) {
             }
         }
         Box_Set(3, 0x60000000, -0xA0, -0x78, 0x140, 0x8C, 0x96, 0x32, 0);
-        func_80035360(&D_80093228, &gOt3[D_800972FC], 0);
+        GsSortBoxFill(&D_80093228, &gOt3[D_800972FC], 0);
         break;
 #else
         D_8010D108 = 2;
@@ -937,7 +937,7 @@ void Save_Run(void) {
 #endif
     case 40:
         gCardRequest.unk0 = D_8010D170;
-        func_80049ED0(gCardRequest.unk4,
+        strcpy(gCardRequest.unk4,
                       (char *)&gCardDir[D_8010D170][D_800920A0[D_8010D170][gSaveListCursor[0] + gSaveListCursor[1]]]);
         gCardRequest.unk20 = (u8 *)&gSave;
         gCardRequest.unk24 = 0;
@@ -968,7 +968,7 @@ void Save_Run(void) {
             D_8010D180 = 8;
             D_8010D1F0 = t;
         } else if (gCardPort[D_8010D170].unk24 != 8) {
-            func_8004A140(D_8009DA48);
+            printf(D_8009DA48);
             D_8010D180 = 0x1E;
         }
         break;
@@ -1037,7 +1037,7 @@ void Save_Run(void) {
             gBoxes[j].unkD = n;
             gBoxes[j].unkE = n;
         }
-        func_80035360(&gBoxes[j], &gOt0[D_800972FC], 4);
+        GsSortBoxFill(&gBoxes[j], &gOt0[D_800972FC], 4);
     }
     if (D_8010D108 == 2) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -1070,14 +1070,14 @@ void Save_Run(void) {
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
         gSprites[0].unkE = gDigitRects[1].unk0;
         gSprites[0].unkF = gDigitRects[1].unk2;
-        func_80035610(&gSprites[0], &gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
         if (gSaveListCursor[1] > 0) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x3C, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
-            func_80035610(&gSprites[1], &gOt0[D_800972FC], 3);
+            GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
         }
         if (gSaveListCursor[1] + 6 <= D_8010D284 - 1) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x3C, 0xD0, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-            func_80035610(&gSprites[1], &gOt0[D_800972FC], 3);
+            GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
         }
         Box_Set(1, 0x50000000, -0x8C, -0x78, 0x58, 0x10, 0x96, 0x32, 0);
         t3 = gFrameCount * 8;
@@ -1092,7 +1092,7 @@ void Save_Run(void) {
         gBoxes[j].unkC = n;
         gBoxes[j].unkD = n;
         gBoxes[j].unkE = n;
-        func_80035360(&gBoxes[1], &gOt0[D_800972FC], 4);
+        GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 0x16; j++) {
@@ -1107,11 +1107,11 @@ void Save_Run(void) {
     }
     if (D_8010D100[2] != 0 || D_8010D100[3] != 0) {
         Box_Set(3, 0x60000000, -0xA0, -0x78, 0x140, 0x8C, 0x96, 0x32, 0);
-        func_80035360(&D_80093228, &gOt3[D_800972FC], 0);
+        GsSortBoxFill(&D_80093228, &gOt3[D_800972FC], 0);
     }
 #endif
-    func_80035360(gBoxes, &gOt2[D_800972FC], 0);
+    GsSortBoxFill(gBoxes, &gOt2[D_800972FC], 0);
     for (j = 0; j < 2; j++) {
-        func_80035610(&D_80092290[j], &gOt3[D_800972FC], 0);
+        GsSortSprite(&D_80092290[j], &gOt3[D_800972FC], 0);
     }
 }

@@ -22,8 +22,8 @@ typedef struct {
 } GsDOBJ2;
 
 void Model_MoveTexRows(s32 *p);
-void func_80037280(u32 *p);
-void func_80038E90(u32 *tmd, GsDOBJ2 *obj, s32 n);
+void GsMapModelingData(u32 *p);
+void GsLinkObject4(u32 *tmd, GsDOBJ2 *obj, s32 n);
 extern u32 *D_80051EF4[];
 extern u32 *D_80051F04[];
 extern u32 *D_80051F14[];
@@ -48,12 +48,12 @@ void Model_LinkObjects(s32 pl, s32 hide0, s32 hide2) {
     p = D_80051EF4[pl];
     i = 0;
     p++;
-    func_80037280(p);
+    GsMapModelingData(p);
     p++;
     n = *p;
     p++;
     for (; i < n; i++) {
-        func_80038E90(p, &D_8008BB58[pl][i], i);
+        GsLinkObject4(p, &D_8008BB58[pl][i], i);
     }
     i = 0;
     o = D_8008BB58[pl];
@@ -70,20 +70,20 @@ void Model_LinkObjects(s32 pl, s32 hide0, s32 hide2) {
     }
     p = D_80051F04[pl];
     p++;
-    func_80037280(p);
-    func_80038E90(p + 2, &D_8008BB58[pl][0], 0);
+    GsMapModelingData(p);
+    GsLinkObject4(p + 2, &D_8008BB58[pl][0], 0);
     p = D_80051F04[pl + 2];
     p++;
-    func_80037280(p);
-    func_80038E90(p + 2, &D_8008BB58[pl][1], 0);
+    GsMapModelingData(p);
+    GsLinkObject4(p + 2, &D_8008BB58[pl][1], 0);
     if (hide0) {
         D_8008BB58[pl][0].attribute = 0x80000000;
         D_8008BB58[pl][1].attribute = 0x80000000;
     }
     p = D_80051F14[pl];
     p++;
-    func_80037280(p);
-    func_80038E90(p + 2, &D_8008BB58[pl][2], 0);
+    GsMapModelingData(p);
+    GsLinkObject4(p + 2, &D_8008BB58[pl][2], 0);
     if (hide2) {
         D_8008BB58[pl][2].attribute = 0x80000000;
     }

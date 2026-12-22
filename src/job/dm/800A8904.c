@@ -19,7 +19,7 @@ typedef struct {
 } S8904;
 
 extern char D_8009DD1C[];
-void func_8004A140(char *, ...);
+void printf(char *, ...);
 
 /* US 0x800A8904 (JOB/DM.X) */
 void Movie_WaitFrame(S8904 *arg0) {
@@ -28,7 +28,7 @@ void Movie_WaitFrame(S8904 *arg0) {
     while (arg0->unk34 == 0) {
         i--;
         if (i == 0) {
-            func_8004A140(D_8009DD1C);
+            printf(D_8009DD1C);
             arg0->unk34 = 1;
             arg0->unk28 = arg0->unk28 == 0;
             arg0->unk2C.x = arg0->unk18[arg0->unk28].x;

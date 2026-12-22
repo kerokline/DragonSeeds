@@ -1,8 +1,8 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80035440(Unk24 *arg0, void *arg1, s32 arg2);
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortPoly(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 typedef struct {
     s16 unk0;
@@ -21,10 +21,10 @@ extern u8 gOt2[][20];
 
 /* US 0x800DCE64 */
 void SpecialGame_DrawRound(void) {
-    func_80035440(&gMiniGameTextBox, gOt3[D_800972FC], 0);
+    GsSortPoly(&gMiniGameTextBox, gOt3[D_800972FC], 0);
     gMiniGameRoundSprite.unkE = gMiniGameRects[gMiniGame.unk0].unk0;
     gMiniGameRoundSprite.unkF = gMiniGameRects[gMiniGame.unk0].unk2;
     gMiniGameRoundSprite.unk8 = gMiniGameRects[gMiniGame.unk0].unk4;
     gMiniGameRoundSprite.unkA = gMiniGameRects[gMiniGame.unk0].unk6;
-    func_80035E30(&gMiniGameRoundSprite, gOt2[D_800972FC], 0);
+    GsSortFastSprite(&gMiniGameRoundSprite, gOt2[D_800972FC], 0);
 }

@@ -7,7 +7,7 @@ void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
-void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 /* Functions in this overlay. */
 s32 Menu_OpenScale(s32 arg0, s32 arg1);
 
@@ -85,7 +85,7 @@ void Home_Run(void) {
         case 3:
 #ifndef VERSION_JP
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0xF0, 0xB0, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
-            func_80035610(&gSprites[1], gOt0[D_800972FC], 2);
+            GsSortSprite(&gSprites[1], gOt0[D_800972FC], 2);
 #endif
             if (gPadRepeat & 0x1000) {
                 if (gSceneState[2] > 0) {
@@ -138,7 +138,7 @@ void Home_Run(void) {
         gSprites[2].unkF = D_800E4E88[i][2];
         gSprites[2].unk4 = -0x8C;
         gSprites[2].unk6 = i * 0x18 - 0x54;
-        func_80035610(&gSprites[2], gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[2], gOt2[D_800972FC], 0);
         if (D_8010D200 == i && D_8010D230[1] != 0) {
             gSprites[3].unk12 = 0x1E7;
         } else {
@@ -146,9 +146,9 @@ void Home_Run(void) {
         }
         gSprites[3].unk6 = i * 0x18 - 0x54;
         gSprites[3].unk4 = -0x90;
-        func_80035610(&gSprites[3], gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[3], gOt2[D_800972FC], 0);
     }
     for (i = 0; i < 2; i++) {
-        func_80035610(&D_80092290[i], gOt2[D_800972FC], 0);
+        GsSortSprite(&D_80092290[i], gOt2[D_800972FC], 0);
     }
 }

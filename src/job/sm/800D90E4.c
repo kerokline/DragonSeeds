@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 extern s32 gMuscleGameState;
 extern Unk24 D_8010DE18[];
@@ -23,5 +23,5 @@ void MuscleGame_DrawConfirmIcon(void) {
         D_8010DE18[1].unk4 = -0x98;
         D_8010DE18[1].unk6 = 0x34;
     }
-    func_80035E30(&D_8010DE3C, gOt2[D_800972FC], 1);
+    GsSortFastSprite(&D_8010DE3C, gOt2[D_800972FC], 1);
 }

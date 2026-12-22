@@ -16,9 +16,9 @@ typedef struct {
 } RECT;
 
 void Text_LoadFontPage(u8 *arg0, s16 arg1, s16 arg2);
-void func_80037CF0(u32 *tim, GsIMAGE *image);
-void func_80046F18(RECT *rect, u32 *data);
-void func_80046C6C(s32 arg0);
+void GsGetTimInfo(u32 *tim, GsIMAGE *image);
+void LoadImage(RECT *rect, u32 *data);
+void DrawSync(s32 arg0);
 
 /* US 0x8001B710 */
 void Text_LoadFont(void) {
@@ -28,11 +28,11 @@ void Text_LoadFont(void) {
     Text_LoadFontPage((u8 *)0x80120000, 0x3C0, 0);
     Text_LoadFontPage((u8 *)0x80128100, 0x3C0, 0x100);
     Text_LoadFontPage((u8 *)0x80130200, 0x380, 0);
-    func_80037CF0((u32 *)0x80120004, &image);
+    GsGetTimInfo((u32 *)0x80120004, &image);
     rect.x = 0x380;
     rect.y = 0x1E0;
     rect.w = 0x20;
     rect.h = 1;
-    func_80046F18(&rect, image.clut);
-    func_80046C6C(0);
+    LoadImage(&rect, image.clut);
+    DrawSync(0);
 }

@@ -42,8 +42,8 @@ void File_Load(char *name, u8 *dst);
 void Tim_LoadBackground(s32 i);
 u8 Lzss_Decode(u8 *src, u8 *dst, s32 arg2);
 void Tim_LoadAt(u32 *tim, s32 x, s32 y, s32 cx, s32 cy);
-void func_80046C6C(s32 arg0);
-void func_80037CF0(u32 *tim, GsIMAGE *image);
+void DrawSync(s32 arg0);
+void GsGetTimInfo(u32 *tim, GsIMAGE *image);
 /* Functions in this overlay. */
 void Wager_PickOpponents(void);
 
@@ -121,11 +121,11 @@ void TownMap_Enter(s32 place) {
         base = (u8 *)0x80160000;
         Lzss_Decode((u8 *)(((s32 *)base)[2] + (s32)base), (u8 *)0x80120000, 0);
         Tim_LoadAt((u32 *)0x80120000, 0x280, 0, 0x2C0, 0x1F1);
-        func_80046C6C(0);
+        DrawSync(0);
         Lzss_Decode((u8 *)(((s32 *)base)[3] + (s32)base), (u8 *)0x80120000, 0);
         Tim_LoadAt((u32 *)0x80120000, 0x280, 0x100, 0x280, 0x1C0);
-        func_80046C6C(0);
-        func_80037CF0((u32 *)0x80120004, &image);
+        DrawSync(0);
+        GsGetTimInfo((u32 *)0x80120004, &image);
         gTextures[0].unk0 = image.pmode;
         gTextures[0].unk2 = 0x280;
         gTextures[0].unk4 = 0x100;
@@ -149,15 +149,15 @@ void TownMap_Enter(s32 place) {
          * deletes the copy. See drafts/notes/r9-townmap.md. */
         base = (u8 *)p;
         Tim_LoadAt((u32 *)0x80120000, 0x280, i, 0x2C0, 0x1F1);
-        func_80046C6C(i);
+        DrawSync(i);
         r = D_800E4DB0;
         out = gTextures;
     loop:
         {
             Lzss_Decode((u8 *)(p[3] + (s32)base), (u8 *)0x80120000, 0);
             Tim_LoadAt((u32 *)0x80120000, r->x, r->y, r->w, r->h);
-            func_80046C6C(0);
-            func_80037CF0((u32 *)0x80120004, &image);
+            DrawSync(0);
+            GsGetTimInfo((u32 *)0x80120004, &image);
             out->unk0 = image.pmode;
             out->unk2 = r->x;
             out->unk4 = r->y;

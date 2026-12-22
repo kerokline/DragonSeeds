@@ -13,8 +13,8 @@ void Snd_PlaySe(s32 arg0);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                         s32 arg6, s32 arg7, s32 arg8);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
-void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 void Dlg_ResetText(void);
 u8 Menu_DrawChoices(s32 sel, s32 row, s32 count);
@@ -225,7 +225,7 @@ void Nursery_MakeDragon(void) {
         }
         D_8010DB48.unk4 = D_8009E134[gNurseryBoosts[i] - 1] - 0x90;
         D_8010DB48.unk6 = ((gNurseryBoosts[i] - 1) % 3) * 24 - 0x30;
-        func_80035610(&D_8010DB48, gOt3[D_800972FC], 0);
+        GsSortSprite(&D_8010DB48, gOt3[D_800972FC], 0);
     }
     Breed_DrawStats();
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -276,12 +276,12 @@ void Nursery_MakeDragon(void) {
     D_8010DAE0.unk6 = -0x60;
     D_8010DAE0.unk8 = 0x28;
     D_8010DAE0.unkA = 0x18;
-    func_80035360(&D_8010DAE0, gOt3[D_800972FC], 0);
+    GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 0);
     D_8010DAE0.unk4 = 0x16;
     D_8010DAE0.unk6 = -0x60;
     D_8010DAE0.unk8 = len * 16 + 8;
     D_8010DAE0.unkA = 0x18;
-    func_80035360(&D_8010DAE0, gOt3[D_800972FC], 0);
+    GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 0);
     Breed_DrawSpecies();
     if (D_8010D414 == 1 && gDlgText == gDlgEmptyLine) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
@@ -612,7 +612,7 @@ void Nursery_MakeDragon(void) {
         }
         D_8010DB48.unk4 = D_8009E134[gNurseryBoosts[i] - 1] - 0x90;
         D_8010DB48.unk6 = ((gNurseryBoosts[i] - 1) % 3) * 24 - 0x30;
-        func_80035610(&D_8010DB48, gOt3[D_800972FC], 0);
+        GsSortSprite(&D_8010DB48, gOt3[D_800972FC], 0);
     }
     Breed_DrawStats();
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -670,12 +670,12 @@ void Nursery_MakeDragon(void) {
     D_8010DAE0.unk6 = -0x60;
     D_8010DAE0.unk8 = 0x28;
     D_8010DAE0.unkA = 0x18;
-    func_80035360(&D_8010DAE0, gOt3[D_800972FC], 0);
+    GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 0);
     D_8010DAE0.unk4 = 0x16;
     D_8010DAE0.unk6 = -0x60;
     D_8010DAE0.unk8 = len * 8 + 8;
     D_8010DAE0.unkA = 0x18;
-    func_80035360(&D_8010DAE0, gOt3[D_800972FC], 0);
+    GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 0);
     Breed_DrawSpecies();
     if (D_8010D414 == 1 && gDlgText == gDlgEmptyLine) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);

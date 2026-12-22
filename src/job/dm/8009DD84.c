@@ -18,10 +18,10 @@ void Text_Init(void);
 void Text_LoadFont(void);
 void Tim_LoadAt(s32, s32, s32, s32, s32);
 void Tim_LoadEntryAt(s32, s32, s32, s32, s32);
-void func_80046C6C(s32);
-void func_80045EB0(s32, s32);
-s32 func_80045F50(s32, s32, s32, s32, s32, s32);
-void func_80045E70(s32);
+void DrawSync(s32);
+void FntLoad(s32, s32);
+s32 FntOpen(s32, s32, s32, s32, s32, s32);
+void SetDumpFnt(s32);
 extern s32 gLogoShown;
 extern s32 gDmModeState;
 extern s32 D_80086438;
@@ -61,11 +61,11 @@ void Title_Load(void) {
     for (; i < 7; i++) {
         Lzss_Decode(((s32 *)(base + 4))[i] + (s32)base, 0x80120000, 0);
         Tim_LoadAt(0x80120000, D_800AFCCC[i].x, D_800AFCCC[i].y, D_800AFCCC[i].w, D_800AFCCC[i].h);
-        func_80046C6C(0);
+        DrawSync(0);
     }
     Tim_LoadEntryAt(0x13, 0x340, 0xC0, 0x3B0, 0x1EF);
-    func_80045EB0(0x380, 0x100);
-    func_80045E70(func_80045F50(0x10 - D_80086438, 0x10 - D_8008643C, 0x100, 0xC8, 0, 0x200));
+    FntLoad(0x380, 0x100);
+    SetDumpFnt(FntOpen(0x10 - D_80086438, 0x10 - D_8008643C, 0x100, 0xC8, 0, 0x200));
     if (gAttractSkip.unk4 != 0) {
         gAttractSkip.unk0 = 0;
         gAttractSkip.unk4 = 0;

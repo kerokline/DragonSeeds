@@ -9,7 +9,7 @@ typedef struct {
     u8 unk0[0xC];
 } Unk0C;
 
-void func_80047A30(Unk0C *arg0, RECT *rect);
+void SetDrawArea(Unk0C *arg0, RECT *rect);
 extern s16 D_80097260[2];
 extern s16 D_80097264[2];
 
@@ -27,6 +27,6 @@ void Gfx_SetClipAreas(Unk0C *arg0, s16 x0, s16 y0, s16 x1, s16 y1) {
         rect.y = D_80097264[1 - i] + y0;
         rect.w = w;
         rect.h = h;
-        func_80047A30(&arg0[i], &rect);
+        SetDrawArea(&arg0[i], &rect);
     }
 }

@@ -51,9 +51,9 @@ typedef struct {
     SVECTOR pos;
 } Struct_800EDBE0;
 
-s32 func_800340D0(s32 arg0);
-s32 func_800341A0(s32 arg0);
-void func_800385E0(GsCOORDINATE2 *arg0, MATRIX *arg1);
+s32 rsin(s32 arg0);
+s32 rcos(s32 arg0);
+void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void Cam_ApplyOrbit(void);
 void Cam_StoreView(void);
 
@@ -133,10 +133,10 @@ void Cam_Update(void) {
     tail:
         a = b - a;
         b = D_800EDB88 - (0xAF0 - a);
-        D_8008D610[6] = b + (func_800340D0(gCamOrbit.rot.vy & 0x7FF) >> 1);
-        func_800385E0(&gModelCoords[4], &m);
+        D_8008D610[6] = b + (rsin(gCamOrbit.rot.vy & 0x7FF) >> 1);
+        GsGetLw(&gModelCoords[4], &m);
         gModelCoords[4].flg = 0;
-        func_800385E0(&gModelCoords[5], &m2);
+        GsGetLw(&gModelCoords[5], &m2);
         gModelCoords[5].flg = 0;
         a = gModelCoords[0].coord.t[0] + gModelCoords[4].coord.t[0];
         b = gModelCoords[1].coord.t[0] - gModelCoords[5].coord.t[0];
@@ -196,8 +196,8 @@ void Cam_Update(void) {
         break;
     case 10:
         D_8008D610[22] = (D_8008D610[22] + 8) & 0xFFF;
-        a = func_800340D0(D_8008D610[22]);
-        b = func_800341A0(D_8008D610[22]);
+        a = rsin(D_8008D610[22]);
+        b = rcos(D_8008D610[22]);
         gCamView.vpx = 0;
         gCamView.vpy = -2000;
         gCamView.vpz = 0;
@@ -216,7 +216,7 @@ void Cam_Update(void) {
             d = gModelCoords[gCamMode - 9].coord.t[2];
             gModelCoords[gCamMode - 9].coord.t[0] += D_800C9164[gCamMode - 12];
             gModelCoords[gCamMode - 9].coord.t[2] -= 3000;
-            func_800385E0(&gModelCoords[gCamMode] - 9, &m);
+            GsGetLw(&gModelCoords[gCamMode] - 9, &m);
             gCamView.vpx = m.t[0];
             gCamView.vpy = -0x2E4 - gFighterAnim[(gCamMode & 1) ^ 1].unk10;
             gCamView.vpz = m.t[2];
@@ -225,7 +225,7 @@ void Cam_Update(void) {
             gModelCoords[gCamMode - 9].flg = 0;
             a = gModelCoords[D_800C915C[gCamMode - 13]].coord.t[0];
             gModelCoords[D_800C915C[gCamMode - 13]].coord.t[0] += D_800C9164[gCamMode - 10];
-            func_800385E0(&gModelCoords[D_800C915C[gCamMode - 13]], &m2);
+            GsGetLw(&gModelCoords[D_800C915C[gCamMode - 13]], &m2);
             gCamView.vrx = m2.t[0];
             gCamView.vry = 0x104 - gFighterAnim[gCamMode & 1].unk10;
             gCamView.vrz = m2.t[2];
@@ -246,8 +246,8 @@ void Cam_Update(void) {
         D_8008D610[5] -= a;
         a = D_8008D610[6];
         D_800EEE4C = D_8009203A;
-        gCamView.vpx = (func_800341A0(D_8008D610[5]) * a >> 12) + gCamView.vrx;
-        gCamView.vpz = (func_800340D0(D_8008D610[5]) * a >> 12) + gCamView.vrz;
+        gCamView.vpx = (rcos(D_8008D610[5]) * a >> 12) + gCamView.vrx;
+        gCamView.vpz = (rsin(D_8008D610[5]) * a >> 12) + gCamView.vrz;
         break;
     }
 }

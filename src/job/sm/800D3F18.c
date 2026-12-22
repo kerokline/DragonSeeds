@@ -1,8 +1,8 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 void Breed_DrawNumber(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Breed_DrawSpecialCount(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
@@ -66,7 +66,7 @@ void Breed_DrawStats(void) {
             D_8010DB48.unk14 = D_8010DB48.unk15 = D_8010DB48.unk16 = 0x80;
             D_8010DB48.unk6 = (s16)(i % 3) * 0x18 - 0x50;
         }
-        func_80035610(&D_8010DB48, gOt3[D_800972FC], 0);
+        GsSortSprite(&D_8010DB48, gOt3[D_800972FC], 0);
     }
     D_8010DB48.unkE = 0xE0;
     D_8010DB48.unk8 = 0x10;
@@ -85,7 +85,7 @@ void Breed_DrawStats(void) {
     D_8010DB48.unk18 = 0;
     D_8010DB48.unk1A = 0;
     D_8010DB48.unk4 = D_8010DAFC + 0x26;
-    func_80035610(&D_8010DB48, gOt3[D_800972FC], 0);
+    GsSortSprite(&D_8010DB48, gOt3[D_800972FC], 0);
     func_800D6FCC(&D_8010DB48, 0x40000000, 0x1C, 0, 0x70, 0x380, 0x1E4);
     D_8010DB48.unk8 = 8;
     D_8010DB48.unkA = 0x10;
@@ -115,7 +115,7 @@ void Breed_DrawStats(void) {
         } else {
             D_8010DB48.unk4 = D_8010DAF8.unk4 - (s16)(i * 8 - 0x2C);
         }
-        func_80035E30(&D_8010DB48, gOt3[D_800972FC], 0);
+        GsSortFastSprite(&D_8010DB48, gOt3[D_800972FC], 0);
         n /= 10;
     }
     D_8010DB48.unkE = 0xD8;
@@ -133,7 +133,7 @@ void Breed_DrawStats(void) {
         D_8010DB48.unk14 = D_8010DB48.unk15 = D_8010DB48.unk16 = 0x80;
         D_8010DB48.unk6 = -0x48;
     }
-    func_80035610(&D_8010DB48, gOt3[D_800972FC], 0);
+    GsSortSprite(&D_8010DB48, gOt3[D_800972FC], 0);
     for (i = 1; i < 6; i++) {
         n = gBreedPhraseStats[gBreedPhrase][i] + gBreedSpeciesStats[gBreedSpecies & 7][i];
         if (gLabRoom == 4) {
@@ -164,5 +164,5 @@ void Breed_DrawStats(void) {
     } else {
         D_8010DAFE = -0x58;
     }
-    func_80035610(&D_8010DAF8, gOt3[D_800972FC], 0);
+    GsSortSprite(&D_8010DAF8, gOt3[D_800972FC], 0);
 }

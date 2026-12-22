@@ -26,7 +26,7 @@ void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11,
                    s32 arg12);
 void Text_Init(void);
-void func_80035610(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 
 void Dlg_ResetText(void);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
@@ -97,7 +97,7 @@ void JunkShop_Init(void) {
     D_8010DB48.unk4 = 0x30;
     for (i = 0; i < 2; i++) {
         D_8010DB48.unk6 = i * 24 + 0x38;
-        func_80035610(&D_8010DB48, gOt2[D_800972FC], 1);
+        GsSortSprite(&D_8010DB48, gOt2[D_800972FC], 1);
     }
     D_8010DAE0 = 0x40000000;
     Tim_LoadBackground(4);

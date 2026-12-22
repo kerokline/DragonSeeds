@@ -182,7 +182,7 @@ void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
 void Num_SplitDigits(s32 *arg0, s32 *arg1);
-void func_80035610(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7,
                         s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
@@ -421,10 +421,10 @@ void Team_Round(void) {
     Sprite_Set(n, 0, 0x280, 0, 0x50000000, gMenuButtons[n][0], gMenuButtons[n][1],
                   gMenuButtons[n][2], gMenuButtons[n][3], gMenuButtons[n][4], gMenuButtons[n][5], 0x3B0,
                   0x1E4);
-    func_80035610(&D_80092248[0], &gOt2[D_800972FC], 0);
+    GsSortSprite(&D_80092248[0], &gOt2[D_800972FC], 0);
     Menu_DrawFrame(1, 0x20, 0x10, 1);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0, 0x3A0, 0x1E0);
-    func_80035610(&D_80092248[0], &gOt2[D_800972FC], 0);
+    GsSortSprite(&D_80092248[0], &gOt2[D_800972FC], 0);
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    func_80035610(&D_80092248[1], &gOt3[D_800972FC], 1);
+    GsSortSprite(&D_80092248[1], &gOt3[D_800972FC], 1);
 }

@@ -18,11 +18,11 @@ typedef struct {
     s32 b;
 } Struct_800C90A8;
 
-void func_80037320(s32 arg0, Struct_8008A9D8 *arg1);
-void func_80037990(s32 arg0, s32 arg1, s32 arg2);
-void func_800378C0(s32 arg0);
-void func_80034240(s32 arg0, s32 arg1, s32 arg2);
-void func_80034700(s32 arg0, s32 arg1, s32 arg2);
+void GsSetFlatLight(s32 arg0, Struct_8008A9D8 *arg1);
+void GsSetAmbient(s32 arg0, s32 arg1, s32 arg2);
+void GsSetLightMode(s32 arg0);
+void SetFogNearFar(s32 arg0, s32 arg1, s32 arg2);
+void SetFarColor(s32 arg0, s32 arg1, s32 arg2);
 
 extern Struct_8008A9D8 D_8008A9D8[];
 extern Struct_800C90A8 D_800C90A8[];
@@ -40,10 +40,10 @@ void Battle_InitLights(void) {
         D_8008A9D8[i].r = D_800C90A8[i].r;
         D_8008A9D8[i].g = D_800C90A8[i].g;
         D_8008A9D8[i].b = D_800C90A8[i].b;
-        func_80037320(i, &D_8008A9D8[i]);
+        GsSetFlatLight(i, &D_8008A9D8[i]);
     }
-    func_80037990(0x200, 0x200, 0x200);
-    func_800378C0(1);
-    func_80034240(6000, 9000, 500);
-    func_80034700(D_800C90F0[gArenaId], D_800C90F0[gArenaId], D_800C90F0[gArenaId]);
+    GsSetAmbient(0x200, 0x200, 0x200);
+    GsSetLightMode(1);
+    SetFogNearFar(6000, 9000, 500);
+    SetFarColor(D_800C90F0[gArenaId], D_800C90F0[gArenaId], D_800C90F0[gArenaId]);
 }

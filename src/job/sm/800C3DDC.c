@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 void func_800D6FCC(Unk24 *arg0, s32 arg1, u16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
@@ -20,6 +20,6 @@ void Shop_DrawBackground(void) {
         gSprites[6].unkA = 0xF0;
         gSprites[6].unk4 = i * 256 - 0xA0;
         gSprites[6].unk6 = -0x78;
-        func_80035E30(&gSprites[6], gOt3[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[6], gOt3[D_800972FC], 1);
     }
 }

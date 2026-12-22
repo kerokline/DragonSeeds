@@ -6,7 +6,7 @@ void Snd_StopSe(s32 arg0);
 void Text_DrawGlyph(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
-void func_80035610(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 
 void Breed_DrawSpecies(void);
 void Dlg_DrawNextIcon(void);
@@ -73,7 +73,7 @@ void Breed_PickSpecies(void) {
             for (; i < 2; i++) {
                 D_8010DB20.unkF = i * 8 - 0x70;
                 D_8010DB20.unk6 = i * 48 - 0x68;
-                func_80035610(&D_8010DB20, gOt3[D_800972FC], 1);
+                GsSortSprite(&D_8010DB20, gOt3[D_800972FC], 1);
             }
         }
     }
@@ -84,7 +84,7 @@ void Breed_PickSpecies(void) {
             box.unkA = 16;
             box.unk4 = -80;
             box.unk6 = 88;
-            func_80035610(&box, gOt2[D_800972FC], 1);
+            GsSortSprite(&box, gOt2[D_800972FC], 1);
         } else if (D_8010D38E < 47) {
             D_8010D38E++;
         }
@@ -191,7 +191,7 @@ void Breed_PickSpecies(void) {
             for (; i < 2; i++) {
                 D_8010DB20.unkF = i * 8 - 0x70;
                 D_8010DB20.unk6 = i * 48 - 0x68;
-                func_80035610(&D_8010DB20, gOt3[D_800972FC], 1);
+                GsSortSprite(&D_8010DB20, gOt3[D_800972FC], 1);
             }
         }
         if (gShopMenuOpen != 0) {

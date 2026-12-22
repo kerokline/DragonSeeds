@@ -48,7 +48,7 @@ typedef struct {
 } LogRow;
 
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
-void func_80035E30(GsSPRITE *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(GsSPRITE *arg0, void *arg1, s32 arg2);
 void Ai_PickCommands(s32 p, s32 slot, s32 mood);
 
 extern s32 gBattlePhase;
@@ -93,7 +93,7 @@ extern Row12 D_8009C744_jp[];
 extern s32 D_800EDBF0;
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 
 /* JP 0x800B84B0. An older battle phase: one key table for both players,
  * a help panel toggle, and the arrow sprites at fixed places. */
@@ -228,7 +228,7 @@ void Battle_EnterCommands(void) {
         gSprites[0].h = D_8009E33C[gBattleTurn][i].a.h;
         gSprites[0].u += D_8009E33C[gBattleTurn][i].a.u;
         gSprites[0].v += D_8009E33C[gBattleTurn][i].a.v;
-        func_80035E30(&gSprites[0], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
         Tex_SetSprite(2, &gSprites[0], 0, 0);
         gSprites[0].x = D_8009E33C[gBattleTurn][i].b.x;
         gSprites[0].y = D_8009E33C[gBattleTurn][i].b.y;
@@ -236,7 +236,7 @@ void Battle_EnterCommands(void) {
         gSprites[0].h = D_8009E33C[gBattleTurn][i].b.h;
         gSprites[0].u += D_8009E33C[gBattleTurn][i].b.u;
         gSprites[0].v += D_8009E33C[gBattleTurn][i].b.v;
-        func_80035E30(&gSprites[0], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
         D_8008D610[27]++;
         if ((D_8008D610[27] & 0xFFFF) >= 150) {
             D_8008D610[27] = (D_8008D610[27] ^ 0x10000) & 0xF0000;
@@ -250,7 +250,7 @@ void Battle_EnterCommands(void) {
             gSprites[0].h = 0x18;
             gSprites[0].v = 0x80;
             gSprites[0].cy += 2;
-            func_80035E30(&gSprites[0], &gOt0[D_800972FC], 2);
+            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
             gSprites[0].attribute = 0x50000000;
             gSprites[0].u = 0x40;
             gSprites[0].x = -0x58;
@@ -258,7 +258,7 @@ void Battle_EnterCommands(void) {
             gSprites[0].w = 0x20;
             gSprites[0].h = 8;
             gSprites[0].v = 0x90;
-            func_80035E30(&gSprites[0], &gOt0[D_800972FC], 2);
+            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
             Tex_SetSprite(0, &gSprites[0], 1, 1);
             gSprites[0].x = -0x5E;
             gSprites[0].y = -0x1C;
@@ -267,14 +267,14 @@ void Battle_EnterCommands(void) {
             gSprites[0].u = 0xC0;
             gSprites[0].v = 0x70;
             gSprites[0].cy += 4;
-            func_80035E30(&gSprites[0], &gOt0[D_800972FC], 1);
+            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
             gSprites[0].x = -0x43;
-            func_80035E30(&gSprites[0], &gOt0[D_800972FC], 1);
+            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
         }
     }
     if (gBattleFlags & 4) {
         Box_Set(D_800972FC, 0x60000000, -0x5F, 0x25, 0xBE, 0x3E, 0x96, 0x32, 0);
-        func_80035360(gBoxes[D_800972FC], &gOt0[D_800972FC], 2);
+        GsSortBoxFill(gBoxes[D_800972FC], &gOt0[D_800972FC], 2);
         Tex_SetSprite(6, &gSprites[0], 0, 0);
         {
             u16 x = D_8009C744_jp[D_800EDBF0].x;
@@ -291,7 +291,7 @@ void Battle_EnterCommands(void) {
             gSprites[0].u = u;
             gSprites[0].v = v;
         }
-        func_80035E30(&gSprites[0], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
     }
     if (gCommandInput[0][1] > 0 && gCommandInput[1][1] > 0) {
         for (i = 0; i < 2; i++) {
@@ -450,7 +450,7 @@ void Battle_EnterCommands(void) {
         gSprites[0].h = D_8009E33C[gBattleTurn][i].a.h;
         gSprites[0].u += D_8009E33C[gBattleTurn][i].a.u;
         gSprites[0].v += D_8009E33C[gBattleTurn][i].a.v;
-        func_80035E30(&gSprites[0], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
         Tex_SetSprite(2, &gSprites[0], 0, 0);
         gSprites[0].x = D_8009E33C[gBattleTurn][i].b.x;
         gSprites[0].y = D_8009E33C[gBattleTurn][i].b.y;
@@ -458,7 +458,7 @@ void Battle_EnterCommands(void) {
         gSprites[0].h = D_8009E33C[gBattleTurn][i].b.h;
         gSprites[0].u += D_8009E33C[gBattleTurn][i].b.u;
         gSprites[0].v += D_8009E33C[gBattleTurn][i].b.v;
-        func_80035E30(&gSprites[0], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
         D_8008D610[27]++;
         if ((D_8008D610[27] & 0xFFFF) >= 150) {
             D_8008D610[27] = (D_8008D610[27] ^ 0x10000) & 0xF0000;
@@ -474,7 +474,7 @@ void Battle_EnterCommands(void) {
             gSprites[0].x = px + 0xC;
             gSprites[0].y = py;
             gSprites[0].cy += 2;
-            func_80035E30(&gSprites[0], &gOt0[D_800972FC], 2);
+            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
             gSprites[0].attribute = 0x50000000;
             gSprites[0].u = 0x40;
             gSprites[0].x = px + 0x1C;
@@ -482,7 +482,7 @@ void Battle_EnterCommands(void) {
             gSprites[0].w = 0x20;
             gSprites[0].h = 8;
             gSprites[0].v = 0x90;
-            func_80035E30(&gSprites[0], &gOt0[D_800972FC], 2);
+            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
             Tex_SetSprite(0, &gSprites[0], 1, 1);
             gSprites[0].x = px + 0x16;
             gSprites[0].w = 0x10;
@@ -491,9 +491,9 @@ void Battle_EnterCommands(void) {
             gSprites[0].y = py + 4;
             gSprites[0].v = 0x70;
             gSprites[0].cy += 4;
-            func_80035E30(&gSprites[0], &gOt0[D_800972FC], 1);
+            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
             gSprites[0].x = px + 0x31;
-            func_80035E30(&gSprites[0], &gOt0[D_800972FC], 1);
+            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
         }
     }
     if (gCommandInput[0][1] > 0 && gCommandInput[1][1] > 0) {

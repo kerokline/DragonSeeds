@@ -37,7 +37,7 @@ typedef struct {
 } MenuState;
 
 void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
-void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
+void GsSortFastSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
 void Snd_PlaySe(s32 se);
 extern MenuState gOptMenu;
 extern s32 D_800938B0;
@@ -84,7 +84,7 @@ void OptMenu_KeyConfig(void) {
         if (i >= 6) {
             gSprites[i].cy += 2;
         }
-        func_80035E30(&gSprites[i], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[i], &gOt0[D_800972FC], 2);
     }
     Tex_SetSprite(D_800938B0, &gSprites[0], 0, 0);
     gSprites[0].x = D_80011B68[sel].x;
@@ -94,7 +94,7 @@ void OptMenu_KeyConfig(void) {
     gSprites[0].u = D_80011B68[sel].u;
     gSprites[0].v = D_80011B68[sel].v;
     gSprites[0].cy++;
-    func_80035E30(&gSprites[0], &gOt0[D_800972FC], 2);
+    GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
     Tex_SetSprite(D_800938B0, &gSprites[0], 0, 0);
     gSprites[0].x = -24;
     gSprites[0].y = -41;
@@ -102,7 +102,7 @@ void OptMenu_KeyConfig(void) {
     gSprites[0].h = 16;
     gSprites[0].u = gOptions.tex[sel] << 4;
     gSprites[0].v = 0xE0;
-    func_80035E30(&gSprites[0], &gOt0[D_800972FC], 2);
+    GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
     if (D_800938A8 & 0x50005000) {
         Snd_PlaySe(0);
         gOptMenu.mode ^= 1;
@@ -114,10 +114,10 @@ void OptMenu_KeyConfig(void) {
         gSprites[2].cy += 1;
         gSprites[3].cy += 1;
         gSprites[4].cy += 1;
-        func_80035E30(&gSprites[0], &gOt0[D_800972FC], 1);
-        func_80035E30(&gSprites[2], &gOt0[D_800972FC], 1);
-        func_80035E30(&gSprites[3], &gOt0[D_800972FC], 1);
-        func_80035E30(&gSprites[4], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[2], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[3], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[4], &gOt0[D_800972FC], 1);
         if (D_800938A8 & 0x80008000) {
             Snd_PlaySe(1);
             gOptions.tex[sel] = (gOptions.tex[sel] - 1) & 3;
@@ -129,7 +129,7 @@ void OptMenu_KeyConfig(void) {
         break;
     case 1:
         gSprites[5].cy += 1;
-        func_80035E30(&gSprites[5], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[5], &gOt0[D_800972FC], 1);
         if (D_800938A8 & 0x400040) {
             Snd_PlaySe(1);
             gOptMenuResult = m;
@@ -145,7 +145,7 @@ void OptMenu_KeyConfig(void) {
     gSprites[0].h = D_80011B80[v].h;
     gSprites[0].u += D_80011B80[v].u;
     gSprites[0].v += D_80011B80[v].v;
-    func_80035E30(&gSprites[0], &gOt0[D_800972FC], 2);
+    GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
     if (D_800938A8 & 0x100010) {
         Snd_PlaySe(4);
         if (gOptMenuKind == 1) {

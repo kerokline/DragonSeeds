@@ -69,15 +69,15 @@ extern S20 gOt3[];
 
 void Lzss_Decode(s32 src, s32 dst, s32 arg2);
 void Tim_LoadAt(s32 dst, s16 x, s16 y, s16 w, s16 h);
-void func_80046C6C(s32);
-void func_80037CF0(s32, void *);
+void DrawSync(s32);
+void GsGetTimInfo(s32, void *);
 void Snd_Unload(s32);
 void Snd_LoadBgm(s32);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32);
 void OptMenu_Run(s32, s32, s32);
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_80035610(Sprite *, S20 *, s32);
+void GsSortSprite(Sprite *, S20 *, s32);
 
 #ifdef VERSION_JP
 /* JP (JP disc) loads one image with fixed coordinates, reads other
@@ -94,8 +94,8 @@ void Title_Options(void) {
         i = ((s32 *)(base + 0x54))[0];
         Lzss_Decode(i + (s32)base, 0x80120000, 0);
         Tim_LoadAt(0x80120000, 0x280, 0x100, 0x280, 0x1C0);
-        func_80046C6C(0);
-        func_80037CF0(0x80120004, info);
+        DrawSync(0);
+        GsGetTimInfo(0x80120004, info);
         gTextures[0].unk0 = info[0];
         gTextures[0].x = 0x280;
         gTextures[0].y = 0x100;
@@ -182,14 +182,14 @@ void Title_Options(void) {
             sel = i == gDmSteps[2];
             if (i != 2) {
                 Sprite_Set(2, 0, 0x280, 0x100, 0, 0x7C, i * 0x30 + 0x30, 0x48, 0x10, D_800AFEE4[i].x, D_800AFEE4[i].y, 0x280, sel + 0x1C0);
-                func_80035610(&D_800921B8, &gOt2[D_800972FC], 0);
+                GsSortSprite(&D_800921B8, &gOt2[D_800972FC], 0);
             }
             Sprite_Set(2, 0, 0x280, 0x100, 0, 0x70, i * 0x30 + 0x40, 0x60, 0x10, D_800AFEE4[i].w, D_800AFEE4[i].h, 0x280, sel + 0x1C0);
-            func_80035610(&D_800921B8, &gOt2[D_800972FC], 0);
+            GsSortSprite(&D_800921B8, &gOt2[D_800972FC], 0);
         }
     }
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    func_80035610(&D_800922B4, &gOt3[D_800972FC], 1);
+    GsSortSprite(&D_800922B4, &gOt3[D_800972FC], 1);
 }
 #else
 /* US 0x8009F658 (JOB/DM.X) */
@@ -207,8 +207,8 @@ void Title_Options(void) {
             i = ((s32 *)(base + 0x54))[k];
             Lzss_Decode(i + (s32)base, 0x80120000, 0);
             Tim_LoadAt(0x80120000, D_800AFEFC[k].x, D_800AFEFC[k].y, D_800AFEFC[k].w, D_800AFEFC[k].h);
-            func_80046C6C(0);
-            func_80037CF0(0x80120004, info);
+            DrawSync(0);
+            GsGetTimInfo(0x80120004, info);
             gTextures[k].unk0 = info[0];
             gTextures[k].x = D_800AFEFC[k].x;
             gTextures[k].y = D_800AFEFC[k].y;
@@ -299,20 +299,20 @@ void Title_Options(void) {
             sel = i == gDmSubStep;
             if (i != 2) {
                 Sprite_Set(2, 0, 0x280, 0x100, 0, 0x7C, i * 0x30 + 0x30, 0x48, 0x10, D_800AFEE4[i].x, D_800AFEE4[i].y, 0x280, sel + 0x1FA);
-                func_80035610(&D_800921B8, &gOt2[D_800972FC], 0);
+                GsSortSprite(&D_800921B8, &gOt2[D_800972FC], 0);
                 Sprite_Set(2, 0, 0x280, 0x100, 0, 0x68, i * 0x30 + 0x40, 0x70, 0x10, D_800AFEE4[i].w, D_800AFEE4[i].h, 0x280, sel + 0x1FA);
-                func_80035610(&D_800921B8, &gOt2[D_800972FC], 0);
+                GsSortSprite(&D_800921B8, &gOt2[D_800972FC], 0);
             } else {
                 Sprite_Set(2, 0, 0x280, 0x100, 0, 0x84, 0xA0, 0x38, 0x10, D_800AFEE4[i].w, D_800AFEE4[i].h, 0x280, sel + 0x1FA);
-                func_80035610(&D_800921B8, &gOt2[D_800972FC], 0);
+                GsSortSprite(&D_800921B8, &gOt2[D_800972FC], 0);
             }
         }
         Sprite_Set(6, 0, 0x340, 0, 0, 0xE0, 0xAA, 0x38, 0x10, 0, 0xB0, 0x3A0, 0x1EB);
-        func_80035610(&D_80092248, &gOt2[D_800972FC], 0);
+        GsSortSprite(&D_80092248, &gOt2[D_800972FC], 0);
         Sprite_Set(6, 0, 0x340, 0, 0, 0xE0, 0xB8, 0x48, 0x28, 0x50, 0x98, 0x3A0, 0x1EB);
-        func_80035610(&D_80092248, &gOt2[D_800972FC], 0);
+        GsSortSprite(&D_80092248, &gOt2[D_800972FC], 0);
     }
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    func_80035610(&D_800922B4, &gOt3[D_800972FC], 1);
+    GsSortSprite(&D_800922B4, &gOt3[D_800972FC], 1);
 }
 #endif

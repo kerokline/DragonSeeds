@@ -2,7 +2,7 @@
 #include "800D6FCC.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 extern s16 D_800972FC;
 extern u8 gOt3[][20];
@@ -16,5 +16,5 @@ void Shop_DrawButtonHelp(s16 arg0) {
     sp.unkA = arg0 * 16;
     sp.unk4 = -0x90;
     sp.unk6 = 2;
-    func_80035E30(&sp, gOt3[D_800972FC], 0);
+    GsSortFastSprite(&sp, gOt3[D_800972FC], 0);
 }

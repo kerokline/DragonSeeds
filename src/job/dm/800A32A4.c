@@ -58,7 +58,7 @@ void Text_DrawGlyph(s16, s16, s32, s32);
 void Text_DrawNumber(s32, s32, s32, s32);
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Num_SplitDigits(s32 *, s32 *);
-void func_80035610(S2170 *, S5AC58 *, s32);
+void GsSortSprite(S2170 *, S5AC58 *, s32);
 
 /* US 0x800A32A4 (JOB/DM.X) */
 #ifdef VERSION_JP
@@ -78,7 +78,7 @@ void LoadGame_DrawSaveInfo(s32 arg0) {
         gSprites.unk4 = n * 8 - 0x20;
         gSprites.unkE = D_800B0AF4[buf[n + 4]].unk0;
         gSprites.unkF = D_800B0AF4[buf[n + 4]].unk2;
-        func_80035610(&gSprites, &gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites, &gOt0[D_800972FC], 3);
     }
     Text_DrawNumber(n = D_800922F0[arg0][gDmVars.unk0 + gDmVars.unk4].unk1C, 0xB0, 0x80, 2);
     Text_DrawNumber(n = D_800922F0[arg0][gDmVars.unk0 + gDmVars.unk4].unk20, 0xD0, 0x80, 2);
@@ -108,7 +108,7 @@ void LoadGame_DrawSaveInfo(s32 arg0) {
         gSprites.unk4 = n * 8 + 0x48;
         gSprites.unkE = D_800B0AF4[buf[n + 4]].unk0;
         gSprites.unkF = D_800B0AF4[buf[n + 4]].unk2;
-        func_80035610(&gSprites, &gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites, &gOt0[D_800972FC], 3);
     }
     for (n = 0; n < 10; n++) {
         Text_DrawGlyph(D_800922F0[arg0][gDmVars.unk0 + gDmVars.unk4].unk0[n], n * 8 + 0x80, 0x90, 3);

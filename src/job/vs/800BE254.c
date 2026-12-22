@@ -60,8 +60,8 @@ void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlayXa(s32 arg0);
 void Snd_StopXa(void);
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
-void func_80035E30(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
-void func_80046FD8(RECT *arg0, s32 arg1, s32 arg2);
+void GsSortFastSprite(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
+void MoveImage(RECT *arg0, s32 arg1, s32 arg2);
 void Fighter_SetAnim(s32 arg0, s32 arg1);
 
 extern Struct_8005AC58 gOt0[];
@@ -265,8 +265,8 @@ void Battle_EndTwoPlayerWin(void) {
         if (gFighterAnim[D_8008D610[23]].unk0 == 9 && gFighterAnim[D_8008D610[23]].unk4 == 0x13) {
             (&gSeRequest)[D_8008D610[23]] = D_800C8E6C[D_8008D610[23]];
         }
-        func_80035E30(&gSprites[8], &gOt0[D_800972FC], 1);
-        func_80035E30(&gSprites[9], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[8], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[9], &gOt0[D_800972FC], 1);
         if (D_8008D610[20] >= 10) {
             if (BE254_SKIP_PAD || D_8008D610[20] >= 0x1CD) {
                 D_800EE5B8[0].unk34 = -1;

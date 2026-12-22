@@ -82,10 +82,10 @@ Status: **measured** for the arguments and the calls that are listed,
 **not traced** for each row.
 
 `Tournament_DrawPanel` has 11 arguments (4 in registers, 7 on the stack at
-`sp + 0x98`-`0xB0` of its frame). Each caller passes 3 or 0 in most
-stack arguments. It draws sprites only, from the rectangle table
-`0x800F0B54` (groups of 4 bytes: u, v, w, h) with `func_8001AE4C` and
-`func_80035610`. It does not draw glyph text.
+`sp + 0x98`-`0xB0` of its frame). Each caller passes 3 or 0 in most stack
+arguments. It draws sprites only, from the rectangle table `0x800F0B54`
+(groups of 4 bytes: u, v, w, h) with `func_8001AE4C` and `GsSortSprite`
+(`0x80035610`). It does not draw glyph text.
 
 What was read:
 
@@ -161,12 +161,11 @@ phrase and name steps. **guess**: mode 1 is the effect of the mixing.
 ### func_800D6158: a Biobank effect
 
 Status: **partly traced**. The function is matched since round 14
-(`src/job/sm/800D6158.c`), and the match adds two facts. Before the
-glyphs, it draws 4 rows of 24 textured quads (`func_80035440`). The quads
-move with `D_8010DA8C`, and they turn back at x = -0x20 and 0x20. It
-returns 1 when `j` is 120 or more after the glyph loops, else 0. `j` is
-at most 24 there, so the result is always 0, and `Biobank_Cells` uses no
-result.
+(`src/job/sm/800D6158.c`), and the match adds two facts. Before the glyphs, it
+draws 4 rows of 24 textured quads (`GsSortPoly` (`0x80035440`)). The quads
+move with `D_8010DA8C`, and they turn back at x = -0x20 and 0x20. It returns 1
+when `j` is 120 or more after the glyph loops, else 0. `j` is at most 24
+there, so the result is always 0, and `Biobank_Cells` uses no result.
 
 `func_800D6158()` copies 12 bytes from `0x8009FC74` to the stack. The
 first call (`D_80100BE5` is 0) sets `D_80100BE5`, loads a picture
@@ -295,7 +294,7 @@ their purpose is not read well enough.
   `func_8001B324` with an `if` chain for each position. This is the
   "12 differences from a match" spot named in the brief. It looks like
   `if (i == 0 && !d0) skip; if (i == 1 && !d1 && !d0) skip; ...`.
-- Callees: `func_8001AE4C`, `func_80035610`, `func_8001B324`.
+- Callees: `func_8001AE4C`, `GsSortSprite`, `func_8001B324`.
 - Globals: `D_800F0B54` (`u8 [][4]`), `D_800F0C88`, `D_800F0C4C`,
   `gBattleCtx`, `D_8010D244`, `D_8010D230`, `D_80092224` (`Unk24`).
 
@@ -307,9 +306,9 @@ their purpose is not read well enough.
 - Two loops, one for weapons and one for reflectors, that differ only in
   their tables. The row counters are `s16` (`sll 16`, `sra 16` on each
   use).
-- Callees: `func_800D701C`, `func_800D6FCC`, `func_80035E30`,
-  `func_80035360`, `Text_SetGlyphStyle`, `Text_DrawGlyph`,
-  `__floatsisf`, `__mulsf3`, `__fixsfsi`, `func_800C3EE0`.
+- Callees: `func_800D701C`, `func_800D6FCC`, `GsSortFastSprite`
+  (`0x80035E30`), `GsSortBoxFill` (`0x80035360`), `Text_SetGlyphStyle`,
+  `Text_DrawGlyph`, `__floatsisf`, `__mulsf3`, `__fixsfsi`, `func_800C3EE0`.
 - Start from: `WeaponShop_Buy` (`src/job/sm/800C1D68.c`), which uses the
   same stock tables and factor, and `func_800C3EE0` for the price draw.
 
@@ -318,7 +317,7 @@ their purpose is not read well enough.
 - 370 instructions. Frame `0x60`. Saves `$ra`, `$fp`, `$s0`-`$s7`.
 - Two rows, with `s16` counters. The slide uses `D_800FCEA4` (`u8`) and
   `D_8010D380` (`s16`).
-- Callees: `func_80035610`, `func_80035360`, `Text_SetGlyphStyle`,
+- Callees: `GsSortSprite`, `GsSortBoxFill`, `Text_SetGlyphStyle`,
   `Text_DrawGlyph`, `func_800C3EE0`.
 - Start from: `JunkShop_BuyItem` (`src/job/sm/800C73E8.c`) and
   `WeaponShop_DrawStock` above (the same row layout).

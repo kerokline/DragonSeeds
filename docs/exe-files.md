@@ -36,7 +36,7 @@ the rodata.
 | `0x80017104` | `0x80018218` | Small `0x80018170` comes before large `0x80018218`. A possible inner edge is at `0x80017F34` | inferred |
 | `0x80018218` | `0x8001BF7C` | **Not resolved: 75 functions.** Candidate edges: `0x800187F4`, `0x80019130`, `0x80019890`, `0x8001B06C` | open |
 | `0x8001BF7C` | `0x8001E2E0` | Small `0x8001BF58` comes before large `0x8001BF7C`. Six large page functions are in the table at `0x80052388` (measured 2026-12-21: the two words after them are not code addresses), and the small helper `0x8001E1E8` that they all call comes last | inferred |
-| `0x8001E2E0` | `0x80051090` | PsyQ 4.3 library ([`toolchain.md`](toolchain.md)). Not split into library objects yet | start measured |
+| `0x8001E2E0` | `0x80051090` | PsyQ 4.3 library ([`toolchain.md`](toolchain.md)). The object signatures cover all of it (2026-12-22): 416 objects, with one text subsegment for each in `config/slus_007.34.yaml` ([`sdk.md`](sdk.md)) | measured |
 | `0x80051090` | `0x8005186C` | Game code, from the matched C (2026-12-21): seven `Shot_` functions that move and draw the flying object of the special training. Only `SpecialTraining_Run` (SM `0x800DB6F4`) calls `Shot_Start` (`0x800514A4`) and `Shot_Update` (`0x80051548`) | contents read |
 
 ## Rodata and data edges
@@ -53,4 +53,5 @@ the rodata.
 ## Open
 
 - The edges in `0x80018218`-`0x8001BF7C`.
-- The library objects in `0x8001E2E0`-`0x80051090`.
+- The rodata, the data and the BSS of the library are not split by object. The
+  text is, on both discs ([`sdk.md`](sdk.md)).

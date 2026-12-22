@@ -33,7 +33,7 @@ typedef struct {
 } MenuState;
 
 void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
-void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
+void GsSortFastSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
 void Snd_PlaySe(s32 se);
 void Snd_PlayBgm(s32 arg);
 void Snd_ResumeXa(void);
@@ -104,7 +104,7 @@ void OptMenu_SoundConfig(void) {
 #endif
             gSprites[i].cy++;
         }
-        func_80035E30(&gSprites[i], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[i], &gOt0[D_800972FC], 2);
     }
 #ifndef VERSION_JP
     for (i = 8; i < 12; i++) {
@@ -116,7 +116,7 @@ void OptMenu_SoundConfig(void) {
         gSprites[9].u = D_80011B98[i].u;
         gSprites[9].v = D_80011B98[i].v;
         gSprites[9].cy += 2;
-        func_80035E30(&gSprites[9], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[9], &gOt0[D_800972FC], 2);
     }
 #endif
     if (D_800938A8 & 0x10001000) {
@@ -144,7 +144,7 @@ void OptMenu_SoundConfig(void) {
     switch (gOptMenu.v[2]) {
     case 0:
         gSprites[D990_ROW - 1].cy++;
-        func_80035E30(&gSprites[D990_ROW - 1], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[D990_ROW - 1], &gOt0[D_800972FC], 1);
         if (D_800938A8 & 0xA000A000) {
             gSoundOptions[3] ^= 1;
             Snd_ApplyOutputMode();
@@ -158,11 +158,11 @@ void OptMenu_SoundConfig(void) {
          * the Cygnus multiply by 72 */
         gSprites[gOptMenu.v[2] << 1].cy++;
         j = gOptMenu.v[2] << 1;
-        func_80035E30(&gSprites[j], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[j], &gOt0[D_800972FC], 1);
 #else
         gSprites[gOptMenu.v[2] * 2 + 1].cy++;
         j = gOptMenu.v[2] * 2;
-        func_80035E30(&gSprites[j + 1], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[j + 1], &gOt0[D_800972FC], 1);
 #endif
         if (D_800938A4 & 0x80008000) {
             D990_V2(gOptMenu.v[2])--;
@@ -192,7 +192,7 @@ void OptMenu_SoundConfig(void) {
 #ifndef VERSION_JP
     case 3:
         gSprites[7].cy++;
-        func_80035E30(&gSprites[7], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[7], &gOt0[D_800972FC], 1);
         if (D_800938A8 & 0x400040) {
             Snd_PlaySe(1);
             gOptMenuResult = 1;
@@ -218,7 +218,7 @@ void OptMenu_SoundConfig(void) {
     gSprites[5].h = D_80011C28[gSoundOptions[3]].h;
     gSprites[5].u = D_80011C28[gSoundOptions[3]].u;
     gSprites[5].v = D_80011C28[gSoundOptions[3]].v;
-    func_80035E30(&gSprites[5], &gOt0[D_800972FC], 1);
+    GsSortFastSprite(&gSprites[5], &gOt0[D_800972FC], 1);
     for (j = 6; i < 2; i++, j++) {
         Tex_SetSprite(D_800938B0, &gSprites[j], 0, 0);
         gSprites[j].x = D_80011C40[i].x;
@@ -227,7 +227,7 @@ void OptMenu_SoundConfig(void) {
         gSprites[j].h = D_80011C40[i].h;
         gSprites[j].u = D_80011C40[i].u;
         gSprites[j].v = D_80011C40[i].v;
-        func_80035E30(&gSprites[j], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[j], &gOt0[D_800972FC], 1);
     }
     if (D_800938A8 & 0x200020) {
         Snd_PlaySe(1);

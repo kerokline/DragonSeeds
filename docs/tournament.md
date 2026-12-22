@@ -488,17 +488,18 @@ has what VS writes to the result words.
 | Strings | `0x8009DCB8` (`DT\S105.DAT`), `0x8009DCC4` (`WDC:%d`), `0x8009DCCC` (`MODEL:%d`) |
 
 Callees, by count: `Rng_Range` 45, `Snd_PlaySe` 31, `Dlg_DrawText` 30
-(**inferred**: draws a dialogue line), `func_800BF980` 24, `Fade_Start` 24 (**inferred**: fade),
-`func_800BFAE4` 21, `func_8001AE4C` 21, `func_80035610` 18,
-`Gear_Level` 16, `func_800BFC08` 16, `func_8001A840` 11,
+(**inferred**: draws a dialogue line), `func_800BF980` 24, `Fade_Start` 24
+(**inferred**: fade), `func_800BFAE4` 21, `func_8001AE4C` 21, `GsSortSprite`
+(`0x80035610`) 18, `Gear_Level` 16, `func_800BFC08` 16, `func_8001A840` 11,
 `Dragon_ApplyGrowth` 10, `Tournament_PickGear` 8, `func_80019130` 8,
-`func_800BFB7C` 7, `func_800193DC` 7, `Tournament_DrawPanel` 6, `Menu_DrawChoiceBox` 6,
-`func_8004A140` 5, `func_80035440` 5, `Menu_ResetChoiceBox` 5, `func_800BF310` 4,
-`func_8001AF50` 4, and one to three calls each of `func_80035360`,
-`func_8001A7B8`, `func_800187F4`, `func_80046C6C`, `func_8001AC08`,
-`func_80018BBC`, `func_80016AE0`, `func_800168F4`, `func_8001B324`,
-`func_8001ACC4`, `func_8001A938`, `func_800197AC`, `func_80018E8C`,
-`func_80018CC4`, `Ending_Load`, `Ending_Run`, `func_800BFCCC`.
+`func_800BFB7C` 7, `func_800193DC` 7, `Tournament_DrawPanel` 6,
+`Menu_DrawChoiceBox` 6, `printf` (`0x8004A140`) 5, `GsSortPoly` (`0x80035440`)
+5, `Menu_ResetChoiceBox` 5, `func_800BF310` 4, `func_8001AF50` 4, and one to
+three calls each of `GsSortBoxFill` (`0x80035360`), `func_8001A7B8`,
+`func_800187F4`, `DrawSync` (`0x80046C6C`), `func_8001AC08`, `func_80018BBC`,
+`func_80016AE0`, `func_800168F4`, `func_8001B324`, `func_8001ACC4`,
+`func_8001A938`, `func_800197AC`, `func_80018E8C`, `func_80018CC4`,
+`Ending_Load`, `Ending_Run`, `func_800BFCCC`.
 
 Globals and proposed C types:
 

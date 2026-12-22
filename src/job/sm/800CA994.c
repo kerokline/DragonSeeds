@@ -2,8 +2,8 @@
 
 /* Functions in the US exe that are not named yet. */
 void Text_DrawGlyph(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
-void func_80035610(void *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 
 void Shop_DrawNumber(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
@@ -91,8 +91,8 @@ void JunkShop_DrawGearOffer(void) {
             }
         } else {
             D_8010D328.unk4 = D_8010DAE0.unk4;
-            func_80035610(&D_8010D328, gOt3[D_800972FC], 1);
+            GsSortSprite(&D_8010D328, gOt3[D_800972FC], 1);
         }
-        func_80035360(&D_8010DAE0, gOt3[D_800972FC], 1);
+        GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 1);
     }
 }

@@ -15,7 +15,7 @@ void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void Gfx_InitView(void);
 void Model_LoadDragon(s32 arg0, s32 arg1, s32 arg2);
 void Model_LoadGearFiles(void);
-void func_8004A140(char *fmt, ...);
+void printf(char *fmt, ...);
 void Model_UnpackGear(s32 arg0, s32 arg1, s32 arg2);
 void Model_InitCoords(void);
 void Model_LinkObjects(s32 arg0, s32 arg1, s32 arg2);
@@ -30,8 +30,8 @@ void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                    s32 arg6, s32 arg7, s32 arg8);
 void Num_SplitDigits(s32 *arg0, s32 *arg1);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 /* Functions in this overlay. */
 void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6);
@@ -227,7 +227,7 @@ void TownMap_Run(void) {
                     if (gSave.unk395 >= 78) {
                         j = 0;
                     }
-                    func_8004A140(D_8009D8B0, i, j);
+                    printf(D_8009D8B0, i, j);
                     Model_UnpackGear(0, i, j);
                     Model_InitCoords();
                     i = 0;
@@ -370,7 +370,7 @@ void TownMap_Run(void) {
     if (D_80084670 != 0) {
         if (D_8010D228 == 0) {
             Sprite_Set(1, 0, 0x2C0, 0x100, 0, 0xC, 0xAC, 0x50, 0x10, 0, 0, 0x380, 0x1E9);
-            func_80035610(&gSprites[1], gOt0[D_800972FC], 4);
+            GsSortSprite(&gSprites[1], gOt0[D_800972FC], 4);
         }
     }
 #else
@@ -378,34 +378,34 @@ void TownMap_Run(void) {
         switch (D_8010D228) {
         case 0:
             Sprite_Set(1, 0, 0x2C0, 0x100, 0, 0xC, 0xAC, 0x50, 0x10, 0, 0, 0x380, 0x1E9);
-            func_80035610(&gSprites[1], gOt0[D_800972FC], 4);
+            GsSortSprite(&gSprites[1], gOt0[D_800972FC], 4);
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x5C, 0xAC, 0x38, 0x10, 0xB8, 0xA0, 0x380, 0x1E4);
-            func_80035610(&gSprites[1], gOt0[D_800972FC], 4);
+            GsSortSprite(&gSprites[1], gOt0[D_800972FC], 4);
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x94, 0xAC, 0x38, 0x10, 0xB8, 0xB0, 0x380, 0x1E4);
-            func_80035610(&gSprites[1], gOt0[D_800972FC], 4);
+            GsSortSprite(&gSprites[1], gOt0[D_800972FC], 4);
             break;
         case 1:
         case 2:
             Sprite_Set(1, 0, 0x2C0, 0x100, 0, 0xC, 0x9C, 0x50, 0x10, 0, 0, 0x380, 0x1E9);
-            func_80035610(&gSprites[1], gOt0[D_800972FC], 4);
+            GsSortSprite(&gSprites[1], gOt0[D_800972FC], 4);
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0xC, 0xAC, 0x38, 0x10, 0xB8, 0xC0, 0x380, 0x1E4);
-            func_80035610(&gSprites[1], gOt0[D_800972FC], 4);
+            GsSortSprite(&gSprites[1], gOt0[D_800972FC], 4);
             break;
         }
     } else {
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0xC0, 0x38, 0x20, 0xB8, 0xA0, 0x380, 0x1E4);
-        func_80035610(&gSprites[1], gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[1], gOt0[D_800972FC], 2);
     }
 #endif
     if (gTownMapStep < 5) {
         if (gSave.unk320 != 0 && (gSave.unk323 == 0 || D_8010D228 == 0)) {
             Sprite_Set(7, 0, D_800E4C6C[8][0], 0x100, 0, 8, 0x38, 0x58, 0x70,
                           D_800E4C6C[8][1] * 4, D_800E4C6C[8][2], 0x340, 0x1F2);
-            func_80035610(&gSprites[7], gOt0[D_800972FC], 4);
+            GsSortSprite(&gSprites[7], gOt0[D_800972FC], 4);
             Sprite_Set(7, 0, D_800E4C6C[gSceneState[0]][0], 0x100, 0, 8, 0x38, 0x58, 0x70,
                           D_800E4C6C[gSceneState[0]][1] * 4, D_800E4C6C[gSceneState[0]][2],
                           gSceneState[0] * 16 + 0x2C0, 0x1F2);
-            func_80035610(&gSprites[7], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[7], &gOt2[D_800972FC], 0);
         }
         if (gSave.unk320 != 0) {
             if (gSave.unk323 != 0) {
@@ -416,7 +416,7 @@ void TownMap_Run(void) {
                 Model_Draw(0, 0);
             } else {
                 Sprite_Set(7, 0, 0x240, 0x180, 0, 8, 0x38, 0x58, 0x70, 0, 0x80, 0x3B0, 0x1EE);
-                func_80035610(&gSprites[7], gOt0[D_800972FC], 5);
+                GsSortSprite(&gSprites[7], gOt0[D_800972FC], 5);
             }
         }
     }
@@ -432,7 +432,7 @@ void TownMap_Run(void) {
         gSprites[0].unk4 = i * 8 - 8;
         gSprites[0].unkE = gDigitRects[buf[i + 4]][0];
         gSprites[0].unkF = gDigitRects[buf[i + 4]][2];
-        func_80035610(&gSprites[0], gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
     }
     i = gSave.unk22C;
     Text_DrawNumber(i, 0xC8, 0x10, 2);
@@ -448,7 +448,7 @@ void TownMap_Run(void) {
         gSprites[0].unk4 = i * 8 + 0x38;
         gSprites[0].unkE = gDigitRects[buf[i + 4]][0];
         gSprites[0].unkF = gDigitRects[buf[i + 4]][2];
-        func_80035610(&gSprites[0], gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
     }
     i = D_8008457C - 1;
     for (j = 0; j < 9; j++) {
@@ -463,12 +463,12 @@ void TownMap_Run(void) {
         gSprites[0].unk4 = i * 8 + 0x78;
         gSprites[0].unkE = gDigitRects[0][0];
         gSprites[0].unkF = gDigitRects[0][2];
-        func_80035610(&gSprites[0], gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
     }
     Text_DrawGlyph(0x5AF, 0xC8, 0xF, 3);
     Text_DrawGlyph(0x5AD, 0x110, 0xF, 3);
 #endif
-    func_80035360(D_80093208, gOt0[D_800972FC], 4);
+    GsSortBoxFill(D_80093208, gOt0[D_800972FC], 4);
     Dragon_DrawSummary(0, 0, 0xB8);
     D_8010D190[1] = 0;
     D_8010D190[0] = 0;
@@ -478,7 +478,7 @@ void TownMap_Run(void) {
                   D_800E4B6C[gSceneState[0]][2], D_800E4B6C[gSceneState[0]][3],
                   D_800E4B6C[gSceneState[0]][4], D_800E4B6C[gSceneState[0]][5],
                   0x380, 0x1E8);
-    func_80035610(&gSprites[1], gOt3[D_800972FC], 0);
+    GsSortSprite(&gSprites[1], gOt3[D_800972FC], 0);
     for (i = 0; i < 8; i++) {
         x = D_800E4BCC[i][0];
         y = D_800E4BCC[i][1];
@@ -487,7 +487,7 @@ void TownMap_Run(void) {
         } else {
             Sprite_Set(2, 0, 0x380, TM_MARK_Y, 0, x, y, 8, 8, 0, TM_MARK_V, 0x380, 0x1EF);
         }
-        func_80035610(&gSprites[2], gOt3[D_800972FC], 0);
+        GsSortSprite(&gSprites[2], gOt3[D_800972FC], 0);
     }
     j = D_80084584 / 3 - 2;
     if (j != 2 && j != 3) {
@@ -496,9 +496,9 @@ void TownMap_Run(void) {
         gBoxes[i].unkC = D_800E4AE4[j][1];
         gBoxes[i].unkD = D_800E4AE4[j][2];
         gBoxes[i].unkE = D_800E4AE4[j][3];
-        func_80035360(&gBoxes[i], gOt3[D_800972FC], 1);
+        GsSortBoxFill(&gBoxes[i], gOt3[D_800972FC], 1);
     }
     for (i = 0; i < 2; i++) {
-        func_80035610(&D_80092290[i], gOt3[D_800972FC], 1);
+        GsSortSprite(&D_80092290[i], gOt3[D_800972FC], 1);
     }
 }

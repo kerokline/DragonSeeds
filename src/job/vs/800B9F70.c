@@ -46,7 +46,7 @@ typedef struct {
 
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
-void func_80035E30(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
+void GsSortFastSprite(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
 
 extern s32 gBattlePhase;
 extern s32 gBattleFlags;
@@ -129,7 +129,7 @@ void Battle_Intro(void) {
         gSprites.h = D_8009E2F4[s].unk6;
         gSprites.u += D_8009E2F4[s].unk8;
         gSprites.v += D_8009E2F4[s].unkA;
-        func_80035E30(&gSprites, &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites, &gOt0[D_800972FC], 2);
         if (++D_8008D610.unk50 >= 0x3C) {
             gBattlePhase = 0x80000003;
             gBattleFlags |= 0x80;

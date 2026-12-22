@@ -36,7 +36,7 @@ frame. The table has 8 entries:
 | Mode | Function (exe) | What it does |
 |---|---|---|
 | 0 | `0x8001BDA4` | Clears the two words at `0x80093858`, then sets mode 1 |
-| 1 | `0x80015068` | Sound setup (`0x80026F50(5)`, `0x80027130`, volumes), then mode 2 |
+| 1 | `0x80015068` | Sound setup (`SsUtSetReverbType(5)` `0x80026F50`, `SsUtReverbOn` `0x80027130`, volumes), then mode 2 |
 | 2 | `0x8001B878` | Runs the DM table by the DM state word (below) |
 | 3 | `0x8001BDC8` | Runs the story table by `0x8008A960` |
 | 4 | `0x8001BE2C` | Runs the VM table by `0x8008A988` |
@@ -279,13 +279,12 @@ exe `0x80019E44` and VS `0x800BFFF4`.
   rotation and translation from a per-anim table of 12-byte entries.
 - Parts R+1 to R+N+1 take a rotation only. Their matrices go to
   `0x8008C8B0` (an array of 0x20-byte matrices, by bone).
-- A list of joint records (6 u16 each) does the forward kinematics. The
-  word at `0x8008D690` is the number of records, and `0x8008D6E8` holds
-  the pointer to them (the matched C, `src/main/80017104.c`, round 14).
-  The list does the forward
-  kinematics with `RotMatrix`, `TransMatrix` and `RotTrans`. Joint
-  positions go to `0x8008D030`, `0x8008D210` and `0x8008D3F0` (x, y, z,
-  `s32[2][60]`).
+- A list of joint records (6 u16 each) does the forward kinematics. The word
+  at `0x8008D690` is the number of records, and `0x8008D6E8` holds the pointer
+  to them (the matched C, `src/main/80017104.c`, round 14). The list does the
+  forward kinematics with `RotMatrixZYX`, `TransMatrix` and `RotTrans`
+  ([`sdk.md`](sdk.md)). Joint positions go to `0x8008D030`, `0x8008D210` and
+  `0x8008D3F0` (x, y, z, `s32[2][60]`).
 - It sorts objects 0 to R of `0x8008BB58[slot]` (0x640 bytes for each
   slot, set up by `0x80019B74`) into the ordering table.
 - Object R is placed on the ground at (x, 0, z), and its X and Z are
@@ -335,7 +334,7 @@ block and the box block are both inlined helpers
 `0x80013B54`:
 
 - Callees: `0x80014C84` (sets `gSprite` `0x8008A800`) 13 times, and
-  `0x80035610` 13 times.
+  `GsSortSprite` (`0x80035610`) 13 times.
 - Stack locals: `bad[2]` at `sp+0x30`, which the draw loop indexes, and
   the return value at `sp+0x38`.
 - Each state is a case that sets fields and falls into the next case.

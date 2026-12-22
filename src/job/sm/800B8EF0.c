@@ -14,17 +14,17 @@ void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Lzss_Decode(s32 arg0, s32 arg1, s32 arg2);
 void Tim_LoadAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_80046C6C(s32 arg0);
+void DrawSync(s32 arg0);
 void Snd_PlaySe(s32 arg0);
-void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
-void func_80035440(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortPoly(Unk24 *arg0, void *arg1, s32 arg2);
 s32 Rng_Range(s32 arg0);
 void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                         s32 arg6);
 void Menu_ResetChoiceBox(s32 arg0);
 void Menu_DrawChoiceBox(s32 arg0, s32 arg1, s32 arg2);
-s32 func_800340D0(s32 arg0);
-void func_8004A140();
+s32 rsin(s32 arg0);
+void printf();
 void Num_SplitDigits(s32 *arg0, s32 *arg1);
 void Portrait_Draw(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* Functions in this overlay. */
@@ -178,7 +178,7 @@ extern s32 gTrainingFees[];
 
 #define S gSceneState
 #define W D_8010D230
-#define TAIL() func_80035440(&D_80092078, gOt0[D_800972FC], 4)
+#define TAIL() GsSortPoly(&D_80092078, gOt0[D_800972FC], 4)
 
 #ifdef VERSION_JP
 #define TR_UNPAUSED 1
@@ -256,7 +256,7 @@ void Training_Run(void) {
             Lzss_Decode(it + (s32)rp, 0x80120000, 0);
             Tim_LoadAt(0x80120000, D_800F6DA4[i][0], D_800F6DA4[i][1], D_800F6DA4[i][2],
                           D_800F6DA4[i][3]);
-            func_80046C6C(0);
+            DrawSync(0);
         }
         S[1]++;
     case 1:
@@ -401,11 +401,11 @@ void Training_Run(void) {
                 gSprites[2].unkF = D_800F6D64[it][2];
                 gSprites[2].unk4 = -0x8C;
                 gSprites[2].unk6 = it * 0x18 - 0x54;
-                func_80035610(&gSprites[2], gOt2[D_800972FC], 0);
+                GsSortSprite(&gSprites[2], gOt2[D_800972FC], 0);
                 gSprites[3].unk12 = 0x1E6;
                 gSprites[3].unk4 = -0x90;
                 gSprites[3].unk6 = it * 0x18 - 0x54;
-                func_80035610(&gSprites[3], gOt2[D_800972FC], 0);
+                GsSortSprite(&gSprites[3], gOt2[D_800972FC], 0);
             }
             if (TR_UNPAUSED) {
                 W[3]++;
@@ -428,7 +428,7 @@ void Training_Run(void) {
     case 7:
 #ifndef VERSION_JP
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
-        func_80035610(&gSprites[1], gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[1], gOt0[D_800972FC], 2);
 #endif
         Dlg_DrawText(D_800F4C88, 8, 0xB0, -1, -1);
         if (gPadRepeat & 0x1000) {
@@ -449,7 +449,7 @@ void Training_Run(void) {
             gSprites[2].unkF = D_800F6D64[it][2];
             gSprites[2].unk4 = -0x8C;
             gSprites[2].unk6 = it * 0x18 - 0x5C;
-            func_80035610(&gSprites[2], gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[2], gOt2[D_800972FC], 0);
             if (D_8010D234 == it) {
                 gSprites[3].unk12 = 0x1E7;
             } else {
@@ -457,7 +457,7 @@ void Training_Run(void) {
             }
             gSprites[3].unk4 = -0x90;
             gSprites[3].unk6 = it * 0x18 - 0x60;
-            func_80035610(&gSprites[3], gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[3], gOt2[D_800972FC], 0);
         }
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
@@ -641,11 +641,11 @@ void Training_Run(void) {
                 gSprites[2].unkF = D_800F6D70[it][2];
                 gSprites[2].unk4 = -0x8C;
                 gSprites[2].unk6 = it * 0x18 - 0x54;
-                func_80035610(&gSprites[2], gOt2[D_800972FC], 0);
+                GsSortSprite(&gSprites[2], gOt2[D_800972FC], 0);
                 gSprites[3].unk12 = 0x1E6;
                 gSprites[3].unk4 = -0x90;
                 gSprites[3].unk6 = it * 0x18 - 0x54;
-                func_80035610(&gSprites[3], gOt2[D_800972FC], 0);
+                GsSortSprite(&gSprites[3], gOt2[D_800972FC], 0);
             }
             if (TR_UNPAUSED) {
                 W[3]++;
@@ -684,7 +684,7 @@ void Training_Run(void) {
     case 17:
 #ifndef VERSION_JP
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x8A, 0x38, 0x10, 0xB8, 0xA0, 0x380, 0x1E4);
-        func_80035610(&gSprites[1], gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[1], gOt0[D_800972FC], 2);
 #endif
         if (gPadRepeat & 0x1000) {
             Dlg_ResetText();
@@ -706,7 +706,7 @@ void Training_Run(void) {
             gSprites[2].unkF = D_800F6D70[it][2];
             gSprites[2].unk4 = -0x8C;
             gSprites[2].unk6 = it * 0x18 - 0x5C;
-            func_80035610(&gSprites[2], gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[2], gOt2[D_800972FC], 0);
             if (D_8010D234 == it) {
                 gSprites[3].unk12 = 0x1E7;
             } else {
@@ -714,7 +714,7 @@ void Training_Run(void) {
             }
             gSprites[3].unk4 = -0x90;
             gSprites[3].unk6 = it * 0x18 - 0x60;
-            func_80035610(&gSprites[3], gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[3], gOt2[D_800972FC], 0);
         }
 #ifdef VERSION_JP
         tx = D_800F55B8[D_8010D234];
@@ -730,7 +730,7 @@ void Training_Run(void) {
         if (gDlgTextDone) {
 #ifndef VERSION_JP
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x9A, 0x38, 0x10, 0xB8, 0xB0, 0x380, 0x1E4);
-            func_80035610(&gSprites[1], gOt0[D_800972FC], 2);
+            GsSortSprite(&gSprites[1], gOt0[D_800972FC], 2);
 #endif
             if (gPadPressed & SM_PAD_OK) {
                 Snd_PlaySe(1);
@@ -743,7 +743,7 @@ void Training_Run(void) {
                         Lzss_Decode(it + (s32)rp, 0x80120000, 0);
                         Tim_LoadAt(0x80120000, D_800F6DA4[i][0], D_800F6DA4[i][1],
                                       D_800F6DA4[i][2], D_800F6DA4[i][3]);
-                        func_80046C6C(0);
+                        DrawSync(0);
                     }
                     break;
                 case 1:
@@ -754,7 +754,7 @@ void Training_Run(void) {
                         Lzss_Decode(it + (s32)rp, 0x80120000, 0);
                         Tim_LoadAt(0x80120000, D_800F6DA4[i][0], D_800F6DA4[i][1],
                                       D_800F6DA4[i][2], D_800F6DA4[i][3]);
-                        func_80046C6C(0);
+                        DrawSync(0);
                     }
                     break;
                 case 2:
@@ -790,11 +790,11 @@ void Training_Run(void) {
                 gSprites[2].unkF = D_800F6D7C[it][2];
                 gSprites[2].unk4 = -0x8C;
                 gSprites[2].unk6 = it * 0x18 - 0x54;
-                func_80035610(&gSprites[2], gOt2[D_800972FC], 0);
+                GsSortSprite(&gSprites[2], gOt2[D_800972FC], 0);
                 gSprites[3].unk12 = 0x1E6;
                 gSprites[3].unk4 = -0x90;
                 gSprites[3].unk6 = it * 0x18 - 0x54;
-                func_80035610(&gSprites[3], gOt2[D_800972FC], 0);
+                GsSortSprite(&gSprites[3], gOt2[D_800972FC], 0);
             }
             if (TR_UNPAUSED) {
                 W[3]++;
@@ -808,7 +808,7 @@ void Training_Run(void) {
                 S[1]++;
             }
         }
-        it = (func_800340D0(D_8010D240) * 200) >> 12;
+        it = (rsin(D_8010D240) * 200) >> 12;
         Training_DrawProgramPicture(D_8010D204, 200 - it, 0);
         TAIL();
         break;
@@ -824,7 +824,7 @@ void Training_Run(void) {
     case 21:
 #ifndef VERSION_JP
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
-        func_80035610(&gSprites[1], gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[1], gOt0[D_800972FC], 2);
 #endif
         tx = D_800F6644[D_8010D204];
         Dlg_DrawText(tx, 8, 0xB0, -1, -1);
@@ -846,7 +846,7 @@ void Training_Run(void) {
             gSprites[2].unkF = D_800F6D7C[it][2];
             gSprites[2].unk4 = -0x8C;
             gSprites[2].unk6 = it * 0x18 - 0x5C;
-            func_80035610(&gSprites[2], gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[2], gOt2[D_800972FC], 0);
             if (D_8010D234 == it) {
                 gSprites[3].unk12 = 0x1E7;
             } else {
@@ -854,7 +854,7 @@ void Training_Run(void) {
             }
             gSprites[3].unk4 = -0x90;
             gSprites[3].unk6 = it * 0x18 - 0x60;
-            func_80035610(&gSprites[3], gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[3], gOt2[D_800972FC], 0);
         }
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
@@ -906,7 +906,7 @@ void Training_Run(void) {
         dec:
             W[4] = (W[4] - 0x40) & 0xFFF;
         }
-        it = (func_800340D0(D_8010D240) * 200) >> 12;
+        it = (rsin(D_8010D240) * 200) >> 12;
         Training_DrawProgramPicture(D_8010D204, 200 - it, 0);
         TAIL();
         break;
@@ -976,7 +976,7 @@ void Training_Run(void) {
                     cls++;
                 }
             }
-            func_8004A140(D_8009DE64, cls);
+            printf(D_8009DE64, cls);
             j = gSave[0].rec.unk75;
             gSave[0].rec.unk73 = cls;
             gSave[0].rec.unk74 = gWeaponStats[gSave[0].rec.unk6F][10];
@@ -990,7 +990,7 @@ void Training_Run(void) {
                     cls++;
                 }
             }
-            func_8004A140(D_8009DE6C, cls);
+            printf(D_8009DE6C, cls);
             gSave[0].rec.unk79 = cls;
             gSave[0].rec.unk7A = gReflectorStats[gSave[0].rec.unk75][10];
             gSave[1].rec = gSave[0].rec;
@@ -1021,10 +1021,10 @@ void Training_Run(void) {
         break;
     case 30:
         if (gSave[0].rec.unk0 == 1 && gDragonClassTable[gSave[0].rec.unk29 % 3][gSave[0].rec.unk28] != 6) {
-            func_8004A140(D_8009DF68);
+            printf(D_8009DF68);
             Dragon_ApplyGrowth(1, 0, 0, 1, gBattleCtx[10], gBattleCtx[11], gBattleCtx[12]);
         } else {
-            func_8004A140(D_8009DF6C);
+            printf(D_8009DF6C);
             gBattleCtx[10] = 0;
             gBattleCtx[11] = 0;
             gBattleCtx[12] = 0;
@@ -1154,6 +1154,6 @@ done:
     Dlg_AnimateFace(0);
     Portrait_Draw(-8, -0x68, D_8010D238, 0x38);
     for (it = 0; it < 2; it++) {
-        func_80035610(&D_80092290[it], gOt3[D_800972FC], 1);
+        GsSortSprite(&D_80092290[it], gOt3[D_800972FC], 1);
     }
 }

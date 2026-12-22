@@ -67,14 +67,14 @@ void Model_LinkObjects(s32 arg0, s32 arg1, s32 arg2);
 void Model_Draw(s32 arg0, s32 arg1);
 void Model_InitCoords(void);
 void Model_SetAnim(s32 arg0, s32 arg1);
-void func_80035440(void *arg0, void *arg1, s32 arg2);
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
-u16 func_80049940(s32 arg0, s32 arg1);
-void func_80049960(s32 arg0, void *arg1, void *arg2);
-void func_800499C0(void *arg0, s32 arg1);
-void func_800499F0(void *arg0, s32 arg1);
-void func_80049A20(void *arg0);
-void func_80049A40(void *arg0);
+void GsSortPoly(void *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
+u16 GetClut(s32 arg0, s32 arg1);
+void AddPrim(s32 arg0, void *arg1, void *arg2);
+void SetSemiTrans(void *arg0, s32 arg1);
+void SetShadeTex(void *arg0, s32 arg1);
+void SetPolyFT4(void *arg0);
+void SetPolyG4(void *arg0);
 void Shop_DrawFace(Unk24 a, Unk24 b);
 void Nursery_TakeDragon(void);
 void Dlg_DrawNextIcon(void);
@@ -157,7 +157,7 @@ extern void *gDlgText;
 void Nursery_ShowDragon(void) {
     s16 v;
     /* A pointer to gModelCoords. It keeps the address in one register up to
-     * the call to func_80049960, as in retail. */
+     * the call to AddPrim, as in retail. */
     Unk91DF8 *rec;
 
     if (gNurseryStep < 0 && gFade[3] == 0) {
@@ -234,11 +234,11 @@ void Nursery_ShowDragon(void) {
         D_80092158[0].unk4 = 0xE1000000;
         D_80092158[1].unk3 = 1;
         D_80092158[1].unk4 = 0xE1000000;
-        func_80049960(gOt0[D_800972FC].unk4 + 0x10, &D_80092158[D_800972FC],
+        AddPrim(gOt0[D_800972FC].unk4 + 0x10, &D_80092158[D_800972FC],
                       rec);
-        func_80049A20(&D_8010D3E8);
-        func_800499C0(&D_8010D3E8, 0);
-        func_800499F0(&D_8010D3E8, 1);
+        SetPolyFT4(&D_8010D3E8);
+        SetSemiTrans(&D_8010D3E8, 0);
+        SetShadeTex(&D_8010D3E8, 1);
         D_8010D3E8.r0 = 0x80;
         D_8010D3E8.g0 = 0x80;
         D_8010D3E8.b0 = 0x80;
@@ -251,7 +251,7 @@ void Nursery_ShowDragon(void) {
         D_8010D3E8.u3 = 0;
         D_8010D3E8.v3 = 0;
         D_8010D3E8.tpage = 7;
-        D_8010D3E8.clut = func_80049940(0x380, 0x1E4);
+        D_8010D3E8.clut = GetClut(0x380, 0x1E4);
         D_8010D3E8.x0 = 0xA0;
         D_8010D3E8.y0 = 0x78;
         D_8010D3E8.x1 = 0xA0;
@@ -288,11 +288,11 @@ void Nursery_ShowDragon(void) {
             File_Load(D_8009FB9C, (void *)0x80160000);
         }
     }
-    func_80035E30(&D_8009226C, gOt0[D_800972FC].unk0, 1);
+    GsSortFastSprite(&D_8009226C, gOt0[D_800972FC].unk0, 1);
     if (D_8010D411 != 0) {
-        func_80049A40(&D_8010DAB8);
-        func_800499C0(&D_8010DAB8, 1);
-        func_800499F0(&D_8010DAB8, 1);
+        SetPolyG4(&D_8010DAB8);
+        SetSemiTrans(&D_8010DAB8, 1);
+        SetShadeTex(&D_8010DAB8, 1);
         D_8010DAB8.x0 = -0xA0;
         D_8010DAB8.y0 = 0x34;
         D_8010DAB8.x1 = 0xA0;
@@ -313,8 +313,8 @@ void Nursery_ShowDragon(void) {
         D_8010DAB8.r3 = 0;
         D_8010DAB8.g3 = 0;
         D_8010DAB8.b3 = 0;
-        func_80035440(&D_8010DAB8, gOt1[D_800972FC], 1);
+        GsSortPoly(&D_8010DAB8, gOt1[D_800972FC], 1);
     }
-    func_80035440(&D_8010D3E8, gOt1[D_800972FC], 1);
+    GsSortPoly(&D_8010D3E8, gOt1[D_800972FC], 1);
     D_8010D411 = 1;
 }

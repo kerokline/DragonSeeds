@@ -1,8 +1,8 @@
 #include "common.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80046C6C(s32 arg0);
-void func_800468F0(s32 arg0);
+void DrawSync(s32 arg0);
+void ResetGraph(s32 arg0);
 
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void Dlg_ResetText(void);
@@ -91,6 +91,6 @@ end:
     gWeaponShopSteps[gWeaponShopStep]();
     Shop_DrawMoney();
     Shop_DrawBackground();
-    func_80046C6C(0);
-    func_800468F0(1);
+    DrawSync(0);
+    ResetGraph(1);
 }

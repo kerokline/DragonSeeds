@@ -17,7 +17,7 @@ extern S2758 gPrologueSprites;
 extern S20 gOt3[];
 extern s16 D_800972FC;
 void Prologue_InitSprite(void *, s32, u16, u8, u8, s16, s16);
-void func_80035E30(void *, S20 *, s32);
+void GsSortFastSprite(void *, S20 *, s32);
 
 /* US 0x800A7E44 (JOB/DM.X) */
 void Prologue_DrawPicture3(void) {
@@ -29,6 +29,6 @@ void Prologue_DrawPicture3(void) {
         gPrologueSprites.unk2C = 0x100 - i * 192;
         gPrologueSprites.unk28 = i * 256 - 0xA0;
         gPrologueSprites.unk2A = -0x78;
-        func_80035E30(gPrologueSprites.sub, &gOt3[D_800972FC], 1);
+        GsSortFastSprite(gPrologueSprites.sub, &gOt3[D_800972FC], 1);
     }
 }

@@ -51,8 +51,8 @@ one delay slot).
 
 | Part | US range | Instr. | Flag (k) | What it does |
 |---|---|---|---|---|
-| Setup | `0x8009FCE0`-`0x8009FF24` | 146 | | Copies two `0x30`-byte local tables from `.rodata` (`0x8009D718`, `0x8009D748`) to `sp+0x58` and `sp+0x88`. Calls `func_80049D40(sp+0x50, 0, 4)` (**inferred**: `memset` of a local `s16[2]`). Sets `D_800EDAD0` to `D_800EDC00 & 0x100000`. Picks the fighter model `D_800EEE50` or `D_800EEF90`, and the opponent index (`sp+0x1F8`). Sets a depth `0x8FC`, `0xAF0` or `0xCE4` from the distance `D_8008D618` (0, 1, 2) |
-| Effect 1 | `0x8009FF24`-`0x800A195C` | 1,679 | `0x04` (1) | For size classes 2, 3 and 4 (`D_800ECF30[i]`), it passes the effect to effect 21, 18 or 24 and draws nothing. For the other classes it draws a scaled model (`func_80034DD0`, `func_80034460`, then the matrix calls and `func_80039020`) and GTE triangles |
+| Setup | `0x8009FCE0`-`0x8009FF24` | 146 | | Copies two `0x30`-byte local tables from `.rodata` (`0x8009D718`, `0x8009D748`) to `sp+0x58` and `sp+0x88`. Calls `memset(sp+0x50, 0, 4)` (`0x80049D40`) on a local `s16[2]`. Sets `D_800EDAD0` to `D_800EDC00 & 0x100000`. Picks the fighter model `D_800EEE50` or `D_800EEF90`, and the opponent index (`sp+0x1F8`). Sets a depth `0x8FC`, `0xAF0` or `0xCE4` from the distance `D_8008D618` (0, 1, 2) |
+| Effect 1 | `0x8009FF24`-`0x800A195C` | 1,679 | `0x04` (1) | For size classes 2, 3 and 4 (`D_800ECF30[i]`), it passes the effect to effect 21, 18 or 24 and draws nothing. For the other classes it draws a scaled model (`RotMatrixZYX` (`0x80034DD0`), `ScaleMatrix` (`0x80034460`), then the matrix calls and `GsSortObject4` (`0x80039020`)) and GTE triangles |
 | Effect 2 | `0x800A1960`-`0x800A30EC` | 1,508 | `0x08` (2) | GTE triangles from the tables `0x800C4B1C`-`0x800C4BBC` |
 | Effect 3 | `0x800A30F0`-`0x800A3B4C` | 664 | `0x0C` (3) | Reads exe words `0x8008C7E0`, `0x8008D030`, `0x8008D210`, `0x8008D3F0`, `0x8008D5E8` |
 | Effect 4 | `0x800A3B50`-`0x800A536C` | 1,544 | `0x10` (4) | Same shape as effect 1 (scaled model and triangles) |
@@ -63,7 +63,7 @@ one delay slot).
 | Effect 9 | `0x800A843C`-`0x800A8A18` | 376 | `0x24` (9) | Triangles. Tables `0x800C4DDC`-`0x800C5034` |
 | Effect 10 | `0x800A8A1C`-`0x800A9F0C` | 1,340 | `0x28` (10) | Triangles. Timer `D_800ECB48[i]`, length in `D_800ECBD0` |
 | Effects 11-13 | `0x800A9F0C`-`0x800A9F70` | 25 | `0x2C`, `0x30`, `0x34` | Calls `func_800B1B58(i)`, `func_800B278C(i)`, `func_800B31A0(i)` |
-| Effect 14 | `0x800A9F70`-`0x800AA7C0` | 533 | `0x38` (14) | Two rotated objects, two `func_80035440` sorts, and a ring (`func_800B06F4`) |
+| Effect 14 | `0x800A9F70`-`0x800AA7C0` | 533 | `0x38` (14) | Two rotated objects, two `GsSortPoly` (`0x80035440`) sorts, and a ring (`func_800B06F4`) |
 | Effect 15 | `0x800AA7C4`-`0x800AAE00` | 400 | `0x3C` (15) | One `rtps` per point. A negative flag value selects a second branch |
 | Effect 16 | `0x800AAE04`-`0x800AB4A8` | 425 | `0x40` (16) | The same shape as effect 15 |
 | Effect 17 | `0x800AB4A8`-`0x800ABCBC` | 518 | `0x44` (17) | The same shape as effect 15 |
@@ -114,11 +114,11 @@ controller is disconnected (`Pad_DisconnectPause`, [`modes.md`](modes.md)).
   `extern` names (`D_8009D718`, `D_8009D748`), which gives the same
   code, and the tables stay in the asm data
   ([`refactor-targets.md`](refactor-targets.md)).
-- Callees, exe: `func_80049D40` (1), `func_80034DD0` (6), `func_80034460`
-  (5), `func_800385E0` (8), `func_80036858` (3), `func_800388A0` (8),
-  `func_8003682C` (8), `func_80039020` (3), `func_80017E1C` (11),
-  `func_80035440` (2). The prototypes are in `src/main/80017E1C.c` and
-  `src/job/vs/800B6B44.c`.
+- Callees, exe: `memset` (1), `RotMatrixZYX` (6), `ScaleMatrix` (5), `GsGetLw`
+  (`0x800385E0`, 8), `GsSetLightMatrix` (`0x80036858`, 3), `GsGetLs`
+  (`0x800388A0`, 8), `GsSetLsMatrix` (`0x8003682C`, 8), `GsSortObject4` (3),
+  `func_80017E1C` (11), `GsSortPoly` (2). The prototypes are in
+  `src/main/80017E1C.c` and `src/job/vs/800B6B44.c`.
 - Callees, VS: `func_800B06F4`, `func_800B1B58`, `func_800B278C`,
   `func_800B31A0`, `func_800B4364` (9 calls), `func_800B6B44`,
   `func_800B7264`, `func_800B7C54`.
@@ -128,10 +128,10 @@ controller is disconnected (`Pad_DisconnectPause`, [`modes.md`](modes.md)).
   buffer index), `D_8005AC80` (30, the exe ordering-table array),
   `D_800EC6F0` (26). Most per-fighter values are `s16 [2]` arrays,
   read as `base + i * 2`.
-- Siblings to start from: `func_800B6B44` and `func_800B7C54` (matched)
-  have the same matrix sequence and the same sort call
-  (`func_80035440(p, &D_8005AC80[D_800972FC], z)`). `func_80017E1C`
-  (matched, exe) is the call that starts most blocks.
+- Siblings to start from: `func_800B6B44` and `func_800B7C54` (matched) have
+  the same matrix sequence and the same sort call (`GsSortPoly(p,
+  &D_8005AC80[D_800972FC], z)`). `func_80017E1C` (matched, exe) is the call
+  that starts most blocks.
 - A good first step: write the C of one small block (effect 7 or 8,
   about 260 instructions each) as a separate test function, match it,
   then paste it into the large function.

@@ -2,7 +2,7 @@
 
 /* Functions in the US exe that are not named yet. */
 void Snd_PlaySe(s32 arg0);
-void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 typedef struct {
     s32 unk0[6];
@@ -55,7 +55,7 @@ void Lab_Explain(s32 *arg0) {
             D_8010DB20.unk4 = 8;
             D_8010DB20.unk6 = 0x58;
             D_8010DB20.unkE = (gFrameCount * 2 & 0x10) - 0x20;
-            func_80035610(&D_8010DB20, gOt1[D_800972FC], 1);
+            GsSortSprite(&D_8010DB20, gOt1[D_800972FC], 1);
         }
         if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && gShopMenuOpen != 0) {
             Snd_PlaySe(3);

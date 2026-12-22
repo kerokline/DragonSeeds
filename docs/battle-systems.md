@@ -424,9 +424,17 @@ layout).
 `func_800C276C` draws the arena when bit `0x2000000` is set. Read in
 part.
 
-1. A floor of quads. It projects each corner with `func_80034744` and
-   drops quads that are above the horizon line `D_8008D62C`.
-   `func_800C0264` (matched) computes that line from the camera.
+1. A floor of quads. It projects a grid of 22 by 22 points with GTE code in
+   the function itself, and keeps the screen position and the depth-cue value
+   of each point. It drops a quad when all four corners are off one side of
+   the screen or above the horizon line `D_8008D62C`. `func_800C0264`
+   (matched) computes that line from the camera. Then `DpqColor`
+   (`0x80034744`) gives each corner its colour: it mixes the base colour with
+   the far colour by the depth-cue value. `Battle_InitLights` (`0x800BF1F4`)
+   sets the far colour for the arena with `SetFarColor`.
+
+   This was read on 2026-12-22 in `src/job/vs/800C276C.c` and in the asm of
+   `DpqColor`. The library names are from [`sdk.md`](sdk.md).
 2. Strips of a panorama (`func_800C4318`, matched): 4 quads of 256 pixels
    for each strip, with an x offset that follows the camera. The arena
    number `D_800FB9E0` selects extra strips for some arenas.
@@ -550,8 +558,7 @@ keeps its address name.
   icons of mode 0 are not read in detail.
 - `func_800C1594`: the gauges at the top (`0x800C164C`-`0x800C18B8`) and
   the parts under bits `0x8`, `0x10` are not read.
-- `func_800C276C`: which arenas get the extra strips, and the floor grid
-  size.
+- `func_800C276C`: which arenas get the extra strips.
 - `func_800B82C0`: the set-up for each type was not read (code after
   `0x800B83E4`).
 - The JP disc was not read.
@@ -572,7 +579,8 @@ fields in field order.
   `extern u16 D_8008D664`, as `800BCDE0.c` does. 5 cases,
   `jtbl_8009E310` (`.rodata`, `0x8009E310`), default goes to the end.
 - Callees: `Fade_Start`, `func_8001E1E8(3, &D_80092170[0], 0, 0)`,
-  `func_80035E30(&D_80092170[0], &D_8005AC58[D_800972FC], 2)`.
+  `GsSortFastSprite(&D_80092170[0], &D_8005AC58[D_800972FC], 2)`
+  (`0x80035E30`).
 - Globals: `s32 D_8008D610[]` (indexes 20, 21, 23, 24), `GsRVIEW2
   gCamView`, `Struct_800EDBB8 D_800EDBB8[2]` (20 bytes, `.unk10` used),
   `D_800EDBC8`/`D_800EDBDC` are the two `.unk10` read as their own
@@ -642,8 +650,8 @@ the same code.
   the default share one body. 12 is an empty case.
 - The first loop walks `D_800EDBB8` with a pointer and stops at
   `D_800EDBB8 + 0x28`. It steps `D_800C7960` with a second pointer.
-- Callees: `func_800340D0` (`rsin`), `func_800341A0` (`rcos`),
-  `func_800385E0` (4), `func_800C0D84` (4), `func_800C4580`.
+- Callees: `rsin` (`0x800340D0`), `rcos` (`0x800341A0`), `GsGetLw`
+  (`0x800385E0`, 4), `func_800C0D84` (4), `func_800C4580`.
 - Globals: `GsRVIEW2 gCamView` and the field symbols `D_8008A79C`,
   `D_8008A7A0`, `D_8008A7A4` (splat split them: use the struct where the
   asm uses `%lo(gCamView)` and the field symbol where it does not),
@@ -659,7 +667,7 @@ the same code.
 - Matched in round 10: `src/job/vs/800BA3B4.c`.
 - 731 instructions. Frame `0x40`. Saves `ra`, `fp`, `s0`-`s7`. Two
   locals at `sp+0x10` and `sp+0x14`: the next slot of each player.
-- No jump table. Callees: `func_8001E1E8` (4), `func_80035E30` (6),
+- No jump table. Callees: `func_8001E1E8` (4), `GsSortFastSprite` (6),
   `func_800BAF20`.
 - The CPU loop starts with `s0 = HP0 < HP1` and ends with `s0 ^= 1`.
 - Globals: `Pair D_800EDB90[2]`, `D_800EEDF8` (36-byte rows), `D_800EE5B8`
@@ -682,7 +690,7 @@ the same code.
 
 - Matched in round 14: `src/job/vs/800BC248.c`.
 - 574 instructions. Frame `0x38`. Saves `ra`, `fp`, `s0`-`s7`.
-- Callees: `func_8001E1E8`, `func_80035E30`, `rand` (`func_80049D70`, 2),
+- Callees: `func_8001E1E8`, `GsSortFastSprite`, `rand` (`0x80049D70`, 2),
   `func_800C1184`, `func_800C4508`, `func_800C4680` (2).
 - Tables by command: `s32 D_800C8D5C[]`, `D_800C8D78[]`, `D_800C8D94[]`,
   `D_800C8DB0[]`, `s16 D_800C8DF4[]`, and `D_800C8DDC`, `D_800C8DE4`,
@@ -693,8 +701,8 @@ the same code.
 - Matched in round 14: `src/job/vs/800C1594.c`. The two callees of the bar blocks take three arguments. The load of `u` before the last draw of each HP bar comes from `u += 0`, not from a fourth argument.
 - 990 instructions. Frame `0x40`. Saves `ra`, `s0`-`s7`. `sw s6,
   0x10(sp)` is the fifth argument of `func_800C250C`.
-- Callees: `func_8001E1E8` (13), `func_80035E30` (19), `func_80035610`
-  (2), `rsin` (8), `rcos` (2), `func_800C250C` (11).
+- Callees: `func_8001E1E8` (13), `GsSortFastSprite` (19), `GsSortSprite`
+  (`0x80035610`, 2), `rsin` (8), `rcos` (2), `func_800C250C` (11).
 - The divides by 30 and by 10 are by constant (`0x88888889`,
   `0x66666667`): plain `/ 30` and `% 10`.
 
@@ -704,17 +712,18 @@ the same code.
 - 683 instructions. Frame `0x110`. Saves `ra`, `fp`, `s0`-`s7`.
 - It copies 4 bytes of `.rodata` `D_8009E670` to `sp+0x60` with
   `lwl`/`lwr`: a local array or struct with an initializer.
-- Callees: `func_8001B25C`, `func_80038B70`, `func_8003682C`,
-  `func_80034744` (4), `func_80035440` (2), `func_800C4318` (3),
-  `func_80036790`, `func_800388A0`, `rsin`, `rcos`.
+- Callees: `func_8001B25C`, `GsGetLws` (`0x80038B70`), `GsSetLsMatrix`
+  (`0x8003682C`), `DpqColor` (4), `GsSortPoly` (`0x80035440`, 2),
+  `func_800C4318` (3), `GsInitCoordinate2` (`0x80036790`), `GsGetLs`
+  (`0x800388A0`), `rsin`, `rcos`.
 
 ### `func_800B7264` (effect 27)
 
 - 550 instructions. Frame `0x120`. Saves `ra`, `fp`, `s0`-`s7`. The
   argument is kept at `sp+0x120` (its home slot) and reloaded often.
 - Inline GTE: `lwc2`/`swc2` and `RTPT`. Use the `gte.h` macros.
-- Callees: `func_800385E0`, `func_800388A0`, `func_8003682C`, `rsin` (4),
-  `rcos` (4), `func_80035440`.
+- Callees: `GsGetLw`, `GsGetLs`, `GsSetLsMatrix`, `rsin` (4), `rcos` (4),
+  `GsSortPoly`.
 - Look-alike: `func_800B6B44`.
 
 ### `func_800B82C0` (effect set-up)

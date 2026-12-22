@@ -141,13 +141,13 @@ extern s16 D_800AB0EC[][16];
 s32 Card_Sync(void);
 void Card_Update(D_8008D800_t arg0);
 void Snd_PlaySe(s32);
-s32 func_80049FE0(void *, void *, s32);
-void func_80049DB0(char *, char *);
-void func_80049C60(void *, s32);
-void func_80049ED0(char *, char *);
-void func_8004A140(char *, ...);
+s32 strncmp(void *, void *, s32);
+void strcat(char *, char *);
+void bzero(void *, s32);
+void strcpy(char *, char *);
+void printf(char *, ...);
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_80035610(void *, S20 *, s32);
+void GsSortSprite(void *, S20 *, s32);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void *memcpy(void *dst, const void *src, u32 n);
 
@@ -247,7 +247,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
                 } else {
                     i = 0;
                     for (j = 0; j < gCardPort[player].unk18; j++) {
-                        if (func_80049FE0(&gCardDir[player][j], D_800863AC[player], 0x11) == 0) {
+                        if (strncmp(&gCardDir[player][j], D_800863AC[player], 0x11) == 0) {
                             i++;
                         }
                     }
@@ -350,18 +350,18 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
         gSave[player].magic[3] = 1;
 #ifdef VERSION_JP
         memcpy(gSave[player].title, D_8009D934, 19);
-        func_80049DB0(gSave[player].title, D_8009BD60_jp);
+        strcat(gSave[player].title, D_8009BD60_jp);
 #else
         memcpy(gSave[player].title, D_8009D934, 27);
 #endif
-        func_80049DB0(gSave[player].title, D_8008A858[player]);
-        func_80049C60(gSave[player].pad44, 0x1C);
+        strcat(gSave[player].title, D_8008A858[player]);
+        bzero(gSave[player].pad44, 0x1C);
         memcpy(gSave[player].clut, D_800AA338, 0x20);
         memcpy(gSave[player].icon[0], D_800AA338 + 0x2C, 0x80);
         memcpy(gSave[player].icon[1], D_800AA424, 0x80);
         memcpy(gSave[player].icon[2], D_800AA4E4, 0x80);
         gCardRequest.unk0 = player;
-        func_80049ED0(gCardRequest.unk4, D_800863AC[player]);
+        strcpy(gCardRequest.unk4, D_800863AC[player]);
         sum = 0;
 #ifdef VERSION_JP
         gCardRequest.unk28 = TM_SAVE_SIZE;
@@ -382,9 +382,9 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
             sum += *p++;
         }
         *p = sum;
-        func_8004A140(D_8009D950, sum, *p);
-        func_8004A140(D_8009D95C, gCardRequest.unk4);
-        func_8004A140(D_8009D960, TM_SAVE_SIZE);
+        printf(D_8009D950, sum, *p);
+        printf(D_8009D95C, gCardRequest.unk4);
+        printf(D_8009D960, TM_SAVE_SIZE);
         gCardPort[player].unkC = 8;
         gCardPanels[player].unk8++;
     }
@@ -408,7 +408,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
         u8 *p;
 #endif
         gCardRequest.unk0 = player;
-        func_80049ED0(gCardRequest.unk4, D_800863AC[player]);
+        strcpy(gCardRequest.unk4, D_800863AC[player]);
         sum = 0;
 #ifdef VERSION_JP
         gCardRequest.unk24 = 0x1000;
@@ -429,9 +429,9 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
             sum += *p++;
         }
         *p = sum;
-        func_8004A140(D_8009D950, sum, *p);
-        func_8004A140(D_8009D95C, gCardRequest.unk4);
-        func_8004A140(D_8009D960, TM_SAVE_SIZE);
+        printf(D_8009D950, sum, *p);
+        printf(D_8009D95C, gCardRequest.unk4);
+        printf(D_8009D960, TM_SAVE_SIZE);
         gCardPort[player].unkC = 8;
         gCardPanels[player].unk8++;
     }
@@ -501,7 +501,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
             }
             gSprites.unk2A += n;
         }
-        func_80035610(D_80092194, &gOt0[D_800972FC], 5);
+        GsSortSprite(D_80092194, &gOt0[D_800972FC], 5);
         if (gCardPanels[player].unk8 < 10) {
             switch (gCardPanels[player].unk1C) {
             case 2:

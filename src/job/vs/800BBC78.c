@@ -24,7 +24,7 @@ typedef struct {
     s32 unk2C[5];
 } Struct_800EE5B8;
 
-s32 func_80049D70(void);
+s32 rand(void);
 
 extern s32 D_8008D618;
 extern s16 gAiMood[];
@@ -55,7 +55,7 @@ void Battle_CmdSpecial(void) {
         !(gBattleFlags & D_800C7968[gCommandUser])) {
         return;
     }
-    v = (((func_80049D70() & 0xFF) * 11) >> 8) - 5;
+    v = (((rand() & 0xFF) * 11) >> 8) - 5;
     v += gFighterStatus[gCommandUser].unk14;
     switch (D_800EE5B8[gCommandUser].unk0) {
         case 0:
@@ -95,7 +95,7 @@ void Battle_CmdSpecial(void) {
     if (gAiMood[gCommandUser] == 1 || gAiMood[gCommandTarget] == 2) {
         return;
     }
-    r = (func_80049D70() & 0xFF) * 100;
+    r = (rand() & 0xFF) * 100;
     t = r >> 8;
     if (gAiMood[gCommandUser] == 2 || gAiMood[gCommandTarget] == 1) {
         t = r >> 9;

@@ -2,7 +2,7 @@
 #include "800D6FCC.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 extern s16 D_800972FC;
 extern u8 gOt3[][20];
@@ -22,7 +22,7 @@ void Breed_DrawNumber(s32 arg0, s16 arg1, s16 arg2, u8 arg3) {
         d = arg0 % 10;
         sp.unkE = (d % 5) * 8 - 0x28;
         sp.unkF = (d / 5) * 16;
-        func_80035E30(&sp, gOt3[D_800972FC], 0);
+        GsSortFastSprite(&sp, gOt3[D_800972FC], 0);
         sp.unk4 -= 8;
         arg0 /= 10;
     }

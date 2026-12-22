@@ -22,8 +22,8 @@ typedef struct {
 } Struct_800EDBB8;
 
 void Model_MoveTexRows(s32 arg0);
-void func_80037280(u32 *arg0);
-void func_80038E90(u32 *arg0, GsDOBJ2 *arg1, s32 arg2);
+void GsMapModelingData(u32 *arg0);
+void GsLinkObject4(u32 *arg0, GsDOBJ2 *arg1, s32 arg2);
 void Fx_Init(s32 arg0, s32 arg1);
 
 extern s32 D_801B0008;
@@ -55,11 +55,11 @@ void Fighter_InitModels(void) {
     for (i = 0; i < 2; i++) {
         tmd = D_800C9100[i];
         tmd++;
-        func_80037280(tmd);
+        GsMapModelingData(tmd);
         tmd++;
         D_800EDBF4 = *tmd++;
         for (j = 0; j < D_800EDBF4; j++) {
-            func_80038E90(tmd, &D_8008BB58[i][j], j);
+            GsLinkObject4(tmd, &D_8008BB58[i][j], j);
         }
         for (j = 0, o = D_8008BB58[i]; j <= D_800EDBF4; j++) {
             o->coord2 = &D_8008D8F8[i][j];
@@ -75,29 +75,29 @@ void Fighter_InitModels(void) {
         }
         tmd = D_800C7970[i];
         tmd++;
-        func_80037280(tmd);
+        GsMapModelingData(tmd);
         /* REFACTOR(count): tmd is stepped in its own statement here and in the next two blocks. Each step is one more reference, and tmd then gets s1. */
         tmd += 2;
-        func_80038E90(tmd, &D_8008BB58[i][0], 0);
+        GsLinkObject4(tmd, &D_8008BB58[i][0], 0);
         tmd = D_800C7970[i + 2];
         tmd++;
-        func_80037280(tmd);
+        GsMapModelingData(tmd);
         tmd += 2;
-        func_80038E90(tmd, &D_8008BB58[i][1], 0);
+        GsLinkObject4(tmd, &D_8008BB58[i][1], 0);
         tmd = D_800C7980[i];
         tmd++;
-        func_80037280(tmd);
+        GsMapModelingData(tmd);
         tmd += 2;
-        func_80038E90(tmd, &D_8008BB58[i][2], 0);
+        GsLinkObject4(tmd, &D_8008BB58[i][2], 0);
         gFighterAnim[i].unk0 = 0;
     }
     Fx_Init(0, 0x801A2000);
-    func_80037280((u32 *)0x801B0004);
+    GsMapModelingData((u32 *)0x801B0004);
     tmd = (u32 *)0x801B000C;
     D_800EDB30 = D_801B0008;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < D_800EDB30; j++) {
-            func_80038E90(tmd, &D_800EEE50[i][j], j);
+            GsLinkObject4(tmd, &D_800EEE50[i][j], j);
         }
         for (j = 0, o = D_800EEE50[i]; j <= D_800EDB30; j++) {
             o->coord2 = &D_800EF898[i][j];

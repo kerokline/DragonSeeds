@@ -5,7 +5,7 @@ void Num_SplitDigits(s32 *arg0, s32 *arg1);
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11,
                    s32 arg12);
-void func_80035610(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 
 typedef struct {
     /* 0x0 */ u8 unk0;
@@ -64,6 +64,6 @@ void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         gSprites[0].unk6 = arg2 - 0x78;
         gSprites[0].unkE = gDigitRects[buf[v]].unk0;
         gSprites[0].unkF = gDigitRects[buf[v]].unk2;
-        func_80035610(&gSprites[0], gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
     }
 }

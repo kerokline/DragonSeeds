@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
@@ -50,7 +50,7 @@ s32 Ending_ScrollText(Unk4 *arg0) {
         }
         D_8010DB48.unk14 = D_8010DB48.unk15 = D_8010DB48.unk16 = D_8010D300[i];
         if (D_8010DB48.unk6 >= -0x77 && D_8010DB48.unk6 < 0x78 && arg0[i].unk0 != 0) {
-            func_80035E30(&D_8010DB48, gOt2[D_800972FC], 1);
+            GsSortFastSprite(&D_8010DB48, gOt2[D_800972FC], 1);
         }
     }
     return D_8010DB48.unk6 < -0x87;

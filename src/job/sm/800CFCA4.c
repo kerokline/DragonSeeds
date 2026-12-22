@@ -10,8 +10,8 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_DrawGlyphOt2(s16 arg0, s16 arg1, s16 arg2);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                         s32 arg6, s32 arg7, s32 arg8);
-void func_80035440(void *arg0, void *arg1, s32 arg2);
-void func_80035610(void *arg0, void *arg1, s32 arg2);
+void GsSortPoly(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2);
 void Dragon_DrawStatusPanel(s32 arg0, s32 arg1, s32 arg2);
 void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2);
@@ -195,12 +195,12 @@ void Biobank_Cells(void) {
             sp.unkA = 0x10;
             sp.unk4 = -0x98;
             sp.unk6 = 0x48;
-            func_80035610(&sp, gOt2[D_800972FC], 1);
+            GsSortSprite(&sp, gOt2[D_800972FC], 1);
         }
         if (gDlgTextState.unk0[4] >= 2 || gDlgTextState.unk18 != 0) {
             sp.unkF = 0xC0;
             sp.unk6 = 0x58;
-            func_80035610(&sp, gOt2[D_800972FC], 1);
+            GsSortSprite(&sp, gOt2[D_800972FC], 1);
         }
 #else
         if (D_8010D3DA == 0 && gDlgTextHasMore == 0) {
@@ -214,14 +214,14 @@ void Biobank_Cells(void) {
             sp.unkA = 0x10;
             sp.unk4 = -0x48;
             sp.unk6 = 0x4A;
-            func_80035610(&sp, gOt2[D_800972FC], 1);
+            GsSortSprite(&sp, gOt2[D_800972FC], 1);
         } else if (D_8010D3DA == 2 || gDlgTextDone != 0) {
             func_800D6FCC(&sp, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
             sp.unk8 = 0x10;
             sp.unkA = 0x10;
             sp.unk4 = -0x98;
             sp.unk6 = 0x3A;
-            func_80035610(&sp, gOt2[D_800972FC], 1);
+            GsSortSprite(&sp, gOt2[D_800972FC], 1);
         }
 #endif
     }
@@ -277,7 +277,7 @@ void Biobank_Cells(void) {
                         D_8010DAB8.unk1D = 0;
                         D_8010DAB8.unk1E = 0;
                     }
-                    func_80035440(&D_8010DAB8, gOt3[D_800972FC], 1);
+                    GsSortPoly(&D_8010DAB8, gOt3[D_800972FC], 1);
                 }
             }
             if (gDlgText == gDlgEmptyLine && gRemakePhase == 0) {
@@ -294,7 +294,7 @@ void Biobank_Cells(void) {
                 for (col = 0; col < 3; col++) {
                     sp.unkF = BC_HELP_V(col);
                     sp.unk6 = col * 0x10 + BC_HELP_Y;
-                    func_80035610(&sp, gOt2[D_800972FC], 1);
+                    GsSortSprite(&sp, gOt2[D_800972FC], 1);
                 }
                 gChoiceFrames = 0;
             }

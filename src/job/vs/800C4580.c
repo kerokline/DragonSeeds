@@ -20,7 +20,7 @@ typedef struct {
     s32 unk14;
 } Struct_800FBA10;
 
-s32 func_80035060(s32 arg0, s32 arg1);
+s32 ratan2(s32 arg0, s32 arg1);
 
 extern Struct_8008A790 gCamView;
 extern s32 D_8008D624;
@@ -31,7 +31,7 @@ void Cam_StoreView(void) {
     s32 r;
     s32 x = gCamView.unk0;
 
-    r = func_80035060(gCamView.unk8 - gCamView.unk14, x - gCamView.unkC);
+    r = ratan2(gCamView.unk8 - gCamView.unk14, x - gCamView.unkC);
     D_8008D624 = r & 0xFFF;
     gCamView.unk1C = 0;
     D_800FBA10.unk0 = gCamView.unk0;

@@ -117,14 +117,14 @@ typedef struct {
 
 #define SPAD ((s32 *)0x1F800000)
 
-void func_80034DD0(SVECTOR *arg0, MATRIX *arg1);
-void func_80034460(MATRIX *arg0, VECTOR *arg1);
-void func_80034430(MATRIX *arg0, VECTOR *arg1);
-s32 func_800340D0(s32 arg0);
-s32 func_800341A0(s32 arg0);
-void func_800385E0(GsCOORDINATE2 *arg0, MATRIX *arg1);
-void func_800388A0(GsCOORDINATE2 *arg0, MATRIX *arg1);
-void func_8003682C(MATRIX *arg0);
+void RotMatrixZYX(SVECTOR *arg0, MATRIX *arg1);
+void ScaleMatrix(MATRIX *arg0, VECTOR *arg1);
+void TransMatrix(MATRIX *arg0, VECTOR *arg1);
+s32 rsin(s32 arg0);
+s32 rcos(s32 arg0);
+void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
+void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
+void GsSetLsMatrix(MATRIX *arg0);
 void Fx_DrawRing8(SVECTOR *arg0, Poly10 *arg1, s32 arg2);
 
 extern s16 D_800972FC;
@@ -250,24 +250,24 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         col = 0x2E000000 | (fade << 16) | (fade << 8) | fade;
         D_800ED028.vy = (D_800C705C[k].unkE + d * D_800C705C[k].unkA) & 0xFFF;
         D_800ED028.vx = D_800ED028.vz = 0;
-        func_80034DD0(&D_800ED028, &m);
+        RotMatrixZYX(&D_800ED028, &m);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
         obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
         obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
         obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
         ang = d * D_800C705C[k].unkC + D_800C705C[k].unk10;
-        vec.vx = (w / 8 * func_800341A0(ang)) / 4096;
+        vec.vx = (w / 8 * rcos(ang)) / 4096;
         t = d * 50;
         vec.vy = D_800C705C[k].unk6 + (D_800C705C[k].unk4 * t) / 4096;
-        vec.vz = (w / 8 * func_800340D0(ang)) / 4096;
-        func_80034430(&obj->coord2->coord, &vec);
+        vec.vz = (w / 8 * rsin(ang)) / 4096;
+        TransMatrix(&obj->coord2->coord, &vec);
         D_8008C880.vy = D_8008C880.vx = D_8008C880.vz =
             D_800C705C[k].unk4 + (D_800C705C[k].unk4 * d) / len;
-        func_80034460(&obj->coord2->coord, &D_8008C880);
-        func_800385E0(obj->coord2, &lw);
-        func_800388A0(obj->coord2, &lw);
-        func_8003682C(&lw);
+        ScaleMatrix(&obj->coord2->coord, &D_8008C880);
+        GsGetLw(obj->coord2, &lw);
+        GsGetLs(obj->coord2, &lw);
+        GsSetLsMatrix(&lw);
         for (i = 0; i < 8; i++) {
             scr[i] = 0;
         }
@@ -348,15 +348,15 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         D_800ED028.vx = 0;
         D_800ED028.vy = D_800C6E5C[k].unkE;
         D_800ED028.vz = 0;
-        func_80034DD0(&D_800ED028, &m);
+        RotMatrixZYX(&D_800ED028, &m);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
         obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
         obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
         obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
-        func_800385E0(obj->coord2, &lw);
-        func_800388A0(obj->coord2, &lw);
-        func_8003682C(&lw);
+        GsGetLw(obj->coord2, &lw);
+        GsGetLs(obj->coord2, &lw);
+        GsSetLsMatrix(&lw);
         q[0].vx = q[2].vx = D_800C6E5C[k].unk4 / 2;
         q[1].vx = q[3].vx = -D_800C6E5C[k].unk4 / 2;
         q[0].vy = q[1].vy = D_800C6E5C[k].unk8 + D_800C6E5C[k].unk6;
@@ -402,7 +402,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
             D_800ED028.vy = d * 32;
             D_800ED028.vz = 0;
             sc3 = (d << 12) / len;
-            func_80034DD0(&D_800ED028, &m);
+            RotMatrixZYX(&D_800ED028, &m);
             obj->coord2->coord = m;
             obj->coord2->flg = 0;
             obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
@@ -411,10 +411,10 @@ void Fx_DrawChargeStorm10(s32 arg0) {
             D_8008C880.vy = sc2;
             D_8008C880.vz = sc3;
             D_8008C880.vx = sc3;
-            func_80034460(&obj->coord2->coord, &D_8008C880);
-            func_800385E0(obj->coord2, &lw);
-            func_800388A0(obj->coord2, &lw);
-            func_8003682C(&lw);
+            ScaleMatrix(&obj->coord2->coord, &D_8008C880);
+            GsGetLw(obj->coord2, &lw);
+            GsGetLs(obj->coord2, &lw);
+            GsSetLsMatrix(&lw);
             Fx_DrawRing8(&D_800C9410, D_800C93E0[idx][i], col);
         }
     }

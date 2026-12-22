@@ -1,8 +1,8 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_80035440(Unk24 *arg0, void *arg1, s32 arg2);
-void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortPoly(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 typedef struct {
     s16 unk0;
@@ -25,32 +25,32 @@ extern u8 gOt2[][20];
 
 /* US 0x800DCF14 */
 void SpecialGame_DrawTotal(void) {
-    func_80035440(&gMiniGameTextBox, gOt3[D_800972FC], 0);
+    GsSortPoly(&gMiniGameTextBox, gOt3[D_800972FC], 0);
     gMiniGameRoundSprite.unkE = gMiniGameRects[2].unk0;
     gMiniGameRoundSprite.unkF = gMiniGameRects[2].unk2;
     gMiniGameRoundSprite.unk8 = gMiniGameRects[2].unk4;
     gMiniGameRoundSprite.unkA = gMiniGameRects[2].unk6;
-    func_80035E30(&gMiniGameRoundSprite, gOt2[D_800972FC], 0);
-    func_80035E30(&D_8010DD30[1], gOt2[D_800972FC], 0);
+    GsSortFastSprite(&gMiniGameRoundSprite, gOt2[D_800972FC], 0);
+    GsSortFastSprite(&D_8010DD30[1], gOt2[D_800972FC], 0);
     if ((u16)gMiniGame.unk14 < 10) {
         D_8010DD30[0].unkE = gMiniGameRects[D_8010CDF0[(u16)gMiniGame.unk14]].unk0;
         D_8010DD30[0].unkF = gMiniGameRects[D_8010CDF0[(u16)gMiniGame.unk14]].unk2;
         D_8010DD30[0].unk8 = gMiniGameRects[D_8010CDF0[(u16)gMiniGame.unk14]].unk4;
         D_8010DD30[0].unkA = gMiniGameRects[D_8010CDF0[(u16)gMiniGame.unk14]].unk6;
-        func_80035E30(&D_8010DD30[0], gOt2[D_800972FC], 0);
+        GsSortFastSprite(&D_8010DD30[0], gOt2[D_800972FC], 0);
     } else if ((u16)gMiniGame.unk14 == 10) {
         D_8010DD30[0].unkE = gMiniGameRects[D_8010CDF0[0]].unk0;
         D_8010DD30[0].unkF = gMiniGameRects[D_8010CDF0[0]].unk2;
         D_8010DD30[0].unk8 = gMiniGameRects[D_8010CDF0[0]].unk4;
         D_8010DD30[0].unkA = gMiniGameRects[D_8010CDF0[0]].unk6;
-        func_80035E30(&D_8010DD30[0], gOt2[D_800972FC], 0);
-        func_80035E30(&D_8010DDA0, gOt2[D_800972FC], 0);
+        GsSortFastSprite(&D_8010DD30[0], gOt2[D_800972FC], 0);
+        GsSortFastSprite(&D_8010DDA0, gOt2[D_800972FC], 0);
     } else if ((u16)gMiniGame.unk14 == 20) {
         D_8010DD30[0].unkE = gMiniGameRects[D_8010CDF0[0]].unk0;
         D_8010DD30[0].unkF = gMiniGameRects[D_8010CDF0[0]].unk2;
         D_8010DD30[0].unk8 = gMiniGameRects[D_8010CDF0[0]].unk4;
         D_8010DD30[0].unkA = gMiniGameRects[D_8010CDF0[0]].unk6;
-        func_80035E30(&D_8010DD30[0], gOt2[D_800972FC], 0);
-        func_80035E30(&D_8010DE60, gOt2[D_800972FC], 0);
+        GsSortFastSprite(&D_8010DD30[0], gOt2[D_800972FC], 0);
+        GsSortFastSprite(&D_8010DE60, gOt2[D_800972FC], 0);
     }
 }

@@ -102,14 +102,16 @@ The game functions are 139 before the library and 7 after it on US
 (`0x80051090`-`0x8005186C`), and 133 and 7 on JP (the 7 start at
 `0x8004F598`).
 
-The splat output is wrong in these places. `SPLIT_FIXES` in
-`tools/progress.py` holds the same list, and the tool stops if the split
-does not agree with it.
+The splat output was wrong in the places below. The symbol files of both discs
+correct each place since 2026-12-22 ([`sdk.md`](sdk.md), "Corrections to the
+split"). `SPLIT_FIXES` in `tools/progress.py` held the same list, and it is
+empty now. The counts did not change.
 
-- **8 false splits on each disc**, in LIBGTE (`DIVF3A.OBJ` to
-  `DIVGT4A.OBJ`). Each function has two entries, 8 bytes apart. The first
-  entry has two instructions and no return, and no `jal` goes to it. All
-  calls go to the second entry, so splat starts a function there.
+- **8 false splits on each disc**, in LIBGTE (`DIVF3A.OBJ` to `DIVGT4A.OBJ`).
+  Each function has two entries, 8 bytes apart. The first entry has two
+  instructions and no return, and no `jal` goes to it. All calls go to the
+  second entry, so splat started a function there. The second entry has the
+  name of the first and an `A` (`RCpolyF3A`).
 
   | Function | US | JP | Size |
   |---|---|---|---|
@@ -123,15 +125,16 @@ does not agree with it.
   | `RCpolyGT4` | `0x80043CD0` | `0x800422C8` | `0x56C` |
 
 - **3 more false splits on JP only.** Three `_jp` names in
-  `config/symbol_addrs.jp.txt` make them. `0x80035610` is the delay slot
-  of the return of `MulMatrix` (JP `0x80035508`). `0x8004B5B0` and
-  `0x8004B5F0` are inside the LIBMCRD function at JP `0x8004B588`:
-  branches cross both edges.
+  `config/symbol_addrs.jp.txt` made them. The names are removed. JP
+  `0x80035610` is the delay slot of the return of `MulMatrix` (JP
+  `0x80035508`). JP `0x8004B5B0` and `0x8004B5F0` are inside the LIBMCRD
+  function `MemCardUnformat` (JP `0x8004B588`): branches cross both edges.
 - **2 functions with no symbol of their own on each disc.** `GPU_cw` (US
-  `0x8004B4C0`, JP `0x80049AB8`, `0xC` bytes) is a BIOS stub that splat
-  writes as data. The first routine of `LIBCARD` `PATCH.OBJ` (US
-  `0x8004DD20`, JP `0x8004C398`, `0x2C` bytes) is joined to the BIOS stub
-  before it (US `0x8004DD10`, JP `0x8004C388`).
+  `0x8004B4C0`, JP `0x80049AB8`, `0xC` bytes) is a BIOS stub that splat wrote
+  as data. The first routine of `LIBCARD` `PATCH.OBJ` (US `0x8004DD20`, JP
+  `0x8004C398`, `0x2C` bytes) was joined to the BIOS stub before it,
+  `StopCARD2` (US `0x8004DD10`, JP `0x8004C388`). The routine is static, so it
+  has no PsyQ name.
 - **2 blocks on each disc that are not functions.** The library reads
   them as data and writes them into the kernel. They have no entry and no
   return: US `0x80037CBC` (JP `0x800362B4`, `0x30` bytes) and US

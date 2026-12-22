@@ -10,8 +10,8 @@ typedef struct {
     u8 name[16];
 } CdlFILE;
 
-s32 func_80049E60(u8 *a, u8 *b);
-u8 *func_80049ED0(u8 *dst, u8 *src);
+s32 strcmp(u8 *a, u8 *b);
+u8 *strcpy(u8 *dst, u8 *src);
 
 /* US 0x800158AC: find the entry for name at a level in a list of directory
  * records. cursor points at the next record. A record holds the level, the
@@ -44,7 +44,7 @@ loop:
     if (*q != level) {
         goto loop;
     }
-    if (func_80049E60(name, buf) != 0) {
+    if (strcmp(name, buf) != 0) {
         goto loop;
     }
     q++;
@@ -56,7 +56,7 @@ loop:
     f.size += *q++ << 8;
     f.size += *q++ << 16;
     f.size += *q++ << 24;
-    func_80049ED0(f.name, buf);
+    strcpy(f.name, buf);
     *cursor = p;
     return f;
 }

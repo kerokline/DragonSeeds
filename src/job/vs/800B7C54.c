@@ -107,12 +107,12 @@ typedef struct {
                      : "r"(r0)                                                \
                      : "memory")
 
-s32 func_800340D0(s32 arg0);
-s32 func_800341A0(s32 arg0);
-void func_80035440(void *arg0, void *arg1, u16 arg2);
-void func_8003682C(MATRIX *arg0);
-void func_800385E0(GsCOORDINATE2 *arg0, MATRIX *arg1);
-void func_800388A0(GsCOORDINATE2 *arg0, MATRIX *arg1);
+s32 rsin(s32 arg0);
+s32 rcos(s32 arg0);
+void GsSortPoly(void *arg0, void *arg1, u16 arg2);
+void GsSetLsMatrix(MATRIX *arg0);
+void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
+void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
 s32 Fx_CycleColor(s32 arg0);
 
 extern Struct_8005AC80 gOt1[];
@@ -180,21 +180,21 @@ void Fx_DrawVirtualRing(void) {
     *(s16 *)&gt4.u2 = 0xE100;
     D_800EEF90.coord2->flg = 0;
     *(s16 *)&gt4.u3 = 0xEF00;
-    func_800385E0(D_800EEF90.coord2, &m);
-    func_800388A0(D_800EEF90.coord2, &m);
-    func_8003682C(&m);
+    GsGetLw(D_800EEF90.coord2, &m);
+    GsGetLs(D_800EEF90.coord2, &m);
+    GsSetLsMatrix(&m);
     if (B7C54_RUNNING) {
         D_800C9330++;
     }
     r = 600;
     for (i = 0; i < 8; i++) {
         a = (i << 9) + D_800C9330 * 4;
-        t = func_800340D0((D_800C78FC[i] << 5) + 0x800) / 64 + 0x80;
+        t = rsin((D_800C78FC[i] << 5) + 0x800) / 64 + 0x80;
         b = a + t;
-        sv[0].vx = sv[2].vx = r * func_800340D0(a) / 4096;
-        sv[0].vz = sv[2].vz = r * func_800341A0(a) / 4096;
-        sv[1].vx = sv[3].vx = r * func_800340D0(b) / 4096;
-        sv[1].vz = sv[3].vz = r * func_800341A0(b) / 4096;
+        sv[0].vx = sv[2].vx = r * rsin(a) / 4096;
+        sv[0].vz = sv[2].vz = r * rcos(a) / 4096;
+        sv[1].vx = sv[3].vx = r * rsin(b) / 4096;
+        sv[1].vz = sv[3].vz = r * rcos(b) / 4096;
         sv[0].vy = sv[1].vy = 500;
         sv[2].vy = sv[3].vy = 50;
         gte_ldv3c(&sv[0]);
@@ -211,7 +211,7 @@ void Fx_DrawVirtualRing(void) {
         z = (sz[0] * 3 + sz[1]) >> 8;
         ok = (u32)z < 0x400;
         if (ok) {
-            func_80035440(&gt4, &gOt1[D_800972FC], z);
+            GsSortPoly(&gt4, &gOt1[D_800972FC], z);
         }
         sv[0].vy = sv[1].vy = 0;
         gte_ldv0(&sv[0]);
@@ -221,7 +221,7 @@ void Fx_DrawVirtualRing(void) {
         gte_rtps();
         gte_stsxy(&gt4.x1);
         if (ok) {
-            func_80035440(&gt4, &gOt1[D_800972FC], z);
+            GsSortPoly(&gt4, &gOt1[D_800972FC], z);
         }
         if (B7C54_RUNNING) {
             D_800C78FC[i]++;
@@ -236,8 +236,8 @@ void Fx_DrawVirtualRing(void) {
     for (i = 0, vp = sv; i < 15; i += 3) {
         a = i * 0x111 + D_800C9330 * 4;
         for (j = 0, v = vp; j < 3; v++, j++, a += 0x111) {
-            v->vx = r * func_800340D0(a) / 4096;
-            v->vz = r * func_800341A0(a) / 4096;
+            v->vx = r * rsin(a) / 4096;
+            v->vz = r * rcos(a) / 4096;
         }
         gte_ldv3c(vp);
         gte_rtpt();
@@ -263,6 +263,6 @@ void Fx_DrawVirtualRing(void) {
             *(s32 *)&ft3.x1 = *(s32 *)((u8 *)sxy + i * 4 + 8);
         }
         *(s32 *)&ft3.x2 = sxy[0];
-        func_80035440(&ft3, &gOt1[D_800972FC], z);
+        GsSortPoly(&ft3, &gOt1[D_800972FC], z);
     }
 }

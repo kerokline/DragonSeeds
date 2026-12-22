@@ -1,12 +1,12 @@
 #include "common.h"
 
 s32 Cd_StartReadSectors(u8 *name, u8 *dst, s32 sector, s32 count);
-s32 func_8004B5B0(u8 *name, s32 mode);
-s32 func_8004B5D0(s32 fd, u8 *buf, s32 n);
-void func_80049C20(u8 *src, u8 *dst, s32 n);
-s32 func_8004B5F0(s32 fd);
-s32 func_8004B5C0(s32 fd, s32 offset, s32 whence);
-u8 *func_80049DB0(u8 *dst, u8 *src);
+s32 open(u8 *name, s32 mode);
+s32 read(s32 fd, u8 *buf, s32 n);
+void bcopy(u8 *src, u8 *dst, s32 n);
+s32 close(s32 fd);
+s32 lseek(s32 fd, s32 offset, s32 whence);
+u8 *strcat(u8 *dst, u8 *src);
 /* GCC expands this memcpy inline, as lw/lh/lb when the source is aligned. */
 void *memcpy(void *dst, const void *src, u32 n);
 extern u8 D_80010124[];
@@ -58,19 +58,19 @@ static inline s32 readsectors(u8 *name, u8 *dst, s32 sector, s32 count) {
         return 0;
     }
     n = 0;
-    fd = func_8004B5B0(name, 1);
+    fd = open(name, 1);
     if (fd < 0) {
     err:
         return -1;
     }
-    func_8004B5C0(fd, sector << 11, 0);
+    lseek(fd, sector << 11, 0);
     while (1) {
-        if (func_8004B5D0(fd, (u8 *)0x80700000, 0x8000) < 0) {
+        if (read(fd, (u8 *)0x80700000, 0x8000) < 0) {
             goto err;
         }
         p = (u8 *)0x80700000;
         for (off = 0; off < 0x8000; off += 0x800) {
-            func_80049C20(p, dst, 0x800);
+            bcopy(p, dst, 0x800);
             dst += 0x800;
             p += 0x800;
             n++;
@@ -80,7 +80,7 @@ static inline s32 readsectors(u8 *name, u8 *dst, s32 sector, s32 count) {
         }
     }
 done:
-    func_8004B5F0(fd);
+    close(fd);
     return n;
 }
 
@@ -102,12 +102,12 @@ retry:
     }
     if (cd) {
         memcpy(path, D_80010130, 7);
-        func_80049DB0(path, name + find(name, D_80010124));
-        func_80049DB0(path, D_8001012C);
+        strcat(path, name + find(name, D_80010124));
+        strcat(path, D_8001012C);
         ret = Cd_StartReadSectors(path, dst, sector, count);
     } else {
         memcpy(path, D_80010138, 5);
-        func_80049DB0(path, name + find(name, D_80010124));
+        strcat(path, name + find(name, D_80010124));
         ret = readsectors(path, dst, sector, count);
     }
     if (ret < 0) {

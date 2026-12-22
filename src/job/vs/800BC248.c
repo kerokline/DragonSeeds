@@ -43,11 +43,11 @@ typedef struct {
 } Row12;
 
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
-void func_80035E30(GsSPRITE *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(GsSPRITE *arg0, void *arg1, s32 arg2);
 void Cam_SelectMode(s32 arg0);
 void Battle_UpdateEvade(void);
 void Fighter_SetAnim(s32 arg0, s32 arg1);
-s32 func_80049D70(void);
+s32 rand(void);
 
 extern s32 gBattlePhase;
 extern s32 gBattleFlags;
@@ -129,7 +129,7 @@ void Battle_PlayRound(void) {
             gSprites[0].h = D_8009E3BC[gCommandInput[i][gBattleRound] - 1].h;
             gSprites[0].u += D_8009E3BC[gCommandInput[i][gBattleRound] - 1].u;
             gSprites[0].v += D_8009E3BC[gCommandInput[i][gBattleRound] - 1].v;
-            func_80035E30(&gSprites[0], &gOt0[D_800972FC], 1);
+            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
             s0 = NAME_X2;
         }
     }
@@ -139,7 +139,7 @@ void Battle_PlayRound(void) {
             gBattleFlags &= ~D_800C7968[i];
             gModelCoords[i].unk20 += D_8008D610[D_800C8D44[i]];
             D_8008D610[D_800C8D44[i]] = 0;
-            s0 = func_80049D70() & 1;
+            s0 = rand() & 1;
             Fighter_SetAnim(i, D_800C8DDC[s0]);
             gVibration[i][0] = D_800C8D94[gCommands[i ^ 1][gBattleRound]];
             b = gFighterStatus[i].unk0;
@@ -185,7 +185,7 @@ void Battle_PlayRound(void) {
             s0 = gCommands[i][gBattleRound];
             if (D_8008D610[20] == D_800C8D5C[s0]) {
                 if (s0 == 3) {
-                    a = func_80049D70() & 1;
+                    a = rand() & 1;
                     s0 = D_800C8DE4[a];
                 }
                 Fighter_SetAnim(i, s0);

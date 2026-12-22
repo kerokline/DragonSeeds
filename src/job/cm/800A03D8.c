@@ -94,9 +94,9 @@ extern s16 gMenuButtons[][8];
 extern s16 D_800A83BC[];
 
 void Snd_PlaySe(s32 arg0);
-void func_800351E0(Line *, Ot *, s32);
-void func_80035360(Box *, Ot *, s32);
-void func_80035610(Sprite *, Ot *, s32);
+void GsSortLine(Line *, Ot *, s32);
+void GsSortBoxFill(Box *, Ot *, s32);
+void GsSortSprite(Sprite *, Ot *, s32);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Box_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
@@ -162,8 +162,8 @@ s32 Team_RunRoundPanel(s32 p, s32 noInput) {
             D_800A8460[1].r = 0xF0;
             D_800A8460[1].g = 0x80;
             D_800A8460[1].b = 0x80;
-            func_800351E0(&D_800A8460[0], &gOt0[D_800972FC], 3);
-            func_800351E0(&D_800A8460[1], &gOt0[D_800972FC], 3);
+            GsSortLine(&D_800A8460[0], &gOt0[D_800972FC], 3);
+            GsSortLine(&D_800A8460[1], &gOt0[D_800972FC], 3);
         }
         for (j = 0; j < NAME_LEN; j++) {
             Text_DrawGlyph(gRosterNames[gTeam[p].unk0[i].unk0][j], x + (s16)(j * GLYPH_W + NAME_X), y + (s16)(i * 16 + 8), 3);
@@ -172,7 +172,7 @@ s32 Team_RunRoundPanel(s32 p, s32 noInput) {
     Box_Set(1, 0x50000000, -0xA0, -0x78, BAR_W, 0x10, 0x80, 0x80, 0x80);
     gBoxes[1].x = x - BAR_X;
     gBoxes[1].y = y + (s16)(gTeamPanels[p].unk14 * 16 - 0x70);
-    func_80035360(&gBoxes[1], &gOt0[D_800972FC], 4);
+    GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
     if (flags & 8) {
         for (j = 0; j < 2; j++) {
             if (j == gTeamPanels[p].unk10) {
@@ -189,11 +189,11 @@ s32 Team_RunRoundPanel(s32 p, s32 noInput) {
             } else {
                 gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x30;
             }
-            func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
             Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 2][0] + p * 0xA0, gMenuButtons[j + 2][1],
                           gMenuButtons[j + 2][2], gMenuButtons[j + 2][3], gMenuButtons[j + 2][4], gMenuButtons[j + 2][5], 0x3B0, 0x1E0);
             gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x40;
-            func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         }
     }
     if (flags & 0x20) {

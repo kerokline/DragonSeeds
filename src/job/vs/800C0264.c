@@ -31,12 +31,12 @@ typedef struct {
     u8 pad0[0xC];
 } Struct_DrArea;
 
-void func_80036790(s32 arg0, Struct_Mat *arg1);
-s32 func_800341A0(s32 arg0);
-s32 func_800340D0(s32 arg0);
-void func_800388A0(Struct_Mat *arg0, Struct_Vec *arg1);
-void func_80047A30(Struct_DrArea *arg0, Rect *arg1);
-void func_80049960(u32 *arg0, Struct_DrArea *arg1);
+void GsInitCoordinate2(s32 arg0, Struct_Mat *arg1);
+s32 rcos(s32 arg0);
+s32 rsin(s32 arg0);
+void GsGetLs(Struct_Mat *arg0, Struct_Vec *arg1);
+void SetDrawArea(Struct_DrArea *arg0, Rect *arg1);
+void AddPrim(u32 *arg0, Struct_DrArea *arg1);
 
 extern s32 D_8008D610[];
 extern s32 D_800FBA10[];
@@ -57,12 +57,12 @@ void Battle_ClipFloorToHorizon(void) {
     s32 a;
     s32 c;
 
-    func_80036790(0, &m);
-    c = func_800341A0(D_8008D610[5] + 0x800);
+    GsInitCoordinate2(0, &m);
+    c = rcos(D_8008D610[5] + 0x800);
     m.t[1] = 0x104;
     m.t[0] = ((c * 0x10CC) >> 12) + D_800FBA10[3];
-    m.t[2] = ((func_800340D0(D_8008D610[5] + 0x800) * 0x10CC) >> 12) + D_800FBA10[5];
-    func_800388A0(&m, &v);
+    m.t[2] = ((rsin(D_8008D610[5] + 0x800) * 0x10CC) >> 12) + D_800FBA10[5];
+    GsGetLs(&m, &v);
     if (v.z != 0) {
         a = v.y * 500 / v.z;
     } else {
@@ -84,8 +84,8 @@ void Battle_ClipFloorToHorizon(void) {
 #ifndef VERSION_JP
     D_800EF0F0.y = D_8009D778[D_800972FC][0] + a + 120;
 #endif
-    func_80047A30(&D_800EF0D0[D_800972FC], &D_800EF0F0);
-    func_80049960(gOt0[D_800972FC].org + D_8008A848 + 1, &D_800EF0D0[D_800972FC]);
+    SetDrawArea(&D_800EF0D0[D_800972FC], &D_800EF0F0);
+    AddPrim(gOt0[D_800972FC].org + D_8008A848 + 1, &D_800EF0D0[D_800972FC]);
     D_800EF0F0.x = 0;
 #ifdef VERSION_JP
     D_800EF0F0.y = D_8009D778[D_800972FC][0];
@@ -95,6 +95,6 @@ void Battle_ClipFloorToHorizon(void) {
 #ifndef VERSION_JP
     D_800EF0F0.y = D_8009D778[D_800972FC][0];
 #endif
-    func_80047A30(&D_800FB9E8[D_800972FC], &D_800EF0F0);
-    func_80049960(gOt0[D_800972FC].org + D_8008A848 - 1, &D_800FB9E8[D_800972FC]);
+    SetDrawArea(&D_800FB9E8[D_800972FC], &D_800EF0F0);
+    AddPrim(gOt0[D_800972FC].org + D_8008A848 - 1, &D_800FB9E8[D_800972FC]);
 }

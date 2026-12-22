@@ -46,8 +46,8 @@ typedef struct {
 
 /* Functions in the US exe that are not named yet. */
 void Snd_PlaySe(s32 arg0);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
-void func_80035E30(void *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
+void GsSortFastSprite(void *arg0, void *arg1, s32 arg2);
 
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
@@ -156,8 +156,8 @@ void JunkShop_SendHome(void) {
         }
         D_8010DAE0.unk6 = -0x48;
         D_8010DAE0.unk8 = D_8010DAE0.unkA = 0x68;
-        func_80035E30(D_8010D328, gOt2[D_800972FC], 1);
-        func_80035360(&D_8010DAE0, gOt2[D_800972FC], 1);
+        GsSortFastSprite(D_8010D328, gOt2[D_800972FC], 1);
+        GsSortBoxFill(&D_8010DAE0, gOt2[D_800972FC], 1);
     } else if (gSprites[7].unk4 > 0) {
         if (gShopSlideStep < 16) {
             gShopSlideStep++;

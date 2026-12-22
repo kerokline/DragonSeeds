@@ -35,33 +35,33 @@ typedef struct {
 
 typedef void (*Func)(void);
 
-void func_8002BC78(void);
-void func_8004B590(void);
-void func_8002BF60(void);
+void __main(void);
+void EnterCriticalSection(void);
+void ResetCallback(void);
 void Snd_Init(void);
-void func_800504E0(u8 *a, u8 *b);
-void func_8004B790(s32 a);
-void func_8004B7DC(void);
-void func_80049AC0(void);
-void func_8004E400(void);
+void PadInitDirect(u8 *a, u8 *b);
+void MemCardInit(s32 a);
+void MemCardStart(void);
+void _bu_init(void);
+void PadStartCom(void);
 void Gfx_InitDisplay(void);
 void Gfx_InitOts(void);
 void Gfx_InitView(void);
 void Cd_Init(void);
 void Lzss_Init(void);
-void func_8004B5A0(void);
-void func_80046BD4(s32 a);
-u16 func_80036500(void);
-void func_800363C8(u8 r, u8 g, u8 b, GsOT *ot);
-void func_80046C6C(s32 a);
-void func_800379E0(GsOT *ot);
+void ExitCriticalSection(void);
+void SetDispMask(s32 a);
+u16 GsGetActiveBuff(void);
+void GsSortClear(u8 r, u8 g, u8 b, GsOT *ot);
+void DrawSync(s32 a);
+void GsDrawOt(GsOT *ot);
 void Card_Init(void);
 void File_Load(void *name, void *dst);
 void Lzss_Decode(u8 *src, u8 *dst, s32 a);
 void Tim_LoadAt(u8 *src, s32 x, s32 y, s32 cx, s32 cy);
-void func_80037F40(void *a);
-void func_80037A10(s32 offset, u16 point, GsOT *ot);
-void func_80037A70(GsOT *a, GsOT *b);
+void GsSetRefView2(void *a);
+void GsClearOt(s32 offset, u16 point, GsOT *ot);
+void GsSortOt(GsOT *a, GsOT *b);
 void Pad_SetupVibration(s32 a, u8 *b);
 void Pad_Update(u8 *pad0, u8 *pad1);
 void Rng_Step(void);
@@ -74,10 +74,10 @@ void Snd_StopBgm(s32 a);
 void Snd_StopAllVoices(s32 a);
 void Snd_Unload(s32 a);
 void Snd_StopXa(void);
-void func_80046208(s32 a);
-void func_8002BD50(s32 a);
-void func_800366C0(void);
-void func_80035360(Box *box, GsOT *ot, s32 pri);
+void FntFlush(s32 a);
+void VSync(s32 a);
+void GsSwapDispBuff(void);
+void GsSortBoxFill(Box *box, GsOT *ot, s32 pri);
 void Gfx_SetScreenMode(s32 a);
 
 extern u8 D_80010000[];
@@ -138,15 +138,15 @@ void Game_Main(void) {
     s32 n;
     s32 *p;
 
-    func_8002BC78();
-    func_8004B590();
-    func_8002BF60();
+    __main();
+    EnterCriticalSection();
+    ResetCallback();
     Snd_Init();
-    func_800504E0(D_8008AA10, D_8008AA10 + 0x22);
-    func_8004B790(0);
-    func_8004B7DC();
-    func_80049AC0();
-    func_8004E400();
+    PadInitDirect(D_8008AA10, D_8008AA10 + 0x22);
+    MemCardInit(0);
+    MemCardStart();
+    _bu_init();
+    PadStartCom();
     Gfx_InitDisplay();
     Gfx_InitOts();
     Gfx_InitView();
@@ -163,15 +163,15 @@ void Game_Main(void) {
     gFade.unk8 = 0x60000000;
     gFade.unkC = 0;
     gFade.unk10 = 0;
-    func_8004B5A0();
-    func_80046BD4(0);
-    D_8008A95C = func_80036500();
-    func_800363C8(D_80086350[0], D_80086350[1], D_80086350[2], &gOt0[D_8008A95C]);
-    func_80046C6C(0);
+    ExitCriticalSection();
+    SetDispMask(0);
+    D_8008A95C = GsGetActiveBuff();
+    GsSortClear(D_80086350[0], D_80086350[1], D_80086350[2], &gOt0[D_8008A95C]);
+    DrawSync(0);
 #ifndef VERSION_JP
     n = 0x800;
 #endif
-    func_800379E0(&gOt0[D_8008A95C]);
+    GsDrawOt(&gOt0[D_8008A95C]);
     D_800884F0.tag = 0x50000000;
     D_800884F0.x = -0xA0;
     D_800884F0.y = -0x78;
@@ -195,14 +195,14 @@ void Game_Main(void) {
     i = *(s32 *)0x80160004;
     Lzss_Decode(i + (u8 *)0x80160000, (u8 *)0x80120000, 0);
     Tim_LoadAt((u8 *)0x80120000, 0x3A0, MAIN_LOGO_Y, 0x380, 0x1ED);
-    func_80046C6C(0);
+    DrawSync(0);
 #ifndef VERSION_JP
     /* REFACTOR(count): reuses i to lengthen its life, so global allocation
      * ranks the clear-loop pointer above i (pointer v1, i a0) */
     i = *(s32 *)0x80160008;
     Lzss_Decode(i + (u8 *)0x80160000, (u8 *)0x80120000, 0);
     Tim_LoadAt((u8 *)0x80120000, 0x380, 0x1A0, 0x390, 0x1EA);
-    func_80046C6C(0);
+    DrawSync(0);
     n = 1;
 #endif
     gMoviePlaying = 0;
@@ -241,15 +241,15 @@ void Game_Main(void) {
     gPadCheckMode = 0;
 #endif
     while (1) {
-        func_80037F40(gCamView);
+        GsSetRefView2(gCamView);
         D_8008A95C = D_800972FC;
-        func_80037A10(0, D_8008A84A, &gOt3[D_800972FC]);
-        func_80037A10(0, D_8008A848, &gOt2[D_800972FC]);
-        func_80037A10(0, D_8005ACAE, &gOt1[D_800972FC]);
-        func_80037A10(0, D_8005ACAC, &gOt0[D_800972FC]);
-        func_80037A70(&gOt1[D_800972FC], &gOt0[D_800972FC]);
-        func_80037A70(&gOt2[D_800972FC], &gOt0[D_800972FC]);
-        func_80037A70(&gOt3[D_800972FC], &gOt0[D_800972FC]);
+        GsClearOt(0, D_8008A84A, &gOt3[D_800972FC]);
+        GsClearOt(0, D_8008A848, &gOt2[D_800972FC]);
+        GsClearOt(0, D_8005ACAE, &gOt1[D_800972FC]);
+        GsClearOt(0, D_8005ACAC, &gOt0[D_800972FC]);
+        GsSortOt(&gOt1[D_800972FC], &gOt0[D_800972FC]);
+        GsSortOt(&gOt2[D_800972FC], &gOt0[D_800972FC]);
+        GsSortOt(&gOt3[D_800972FC], &gOt0[D_800972FC]);
         D_80097480 = D_8005B2F8 + D_800972FC * 0x14820;
         Pad_SetupVibration(0, D_8008AA10);
         Pad_SetupVibration(0x10, D_8008AA10 + 0x22);
@@ -307,9 +307,9 @@ void Game_Main(void) {
             gSoftReset = 0;
         }
 #endif
-        func_80046208(-1);
-        func_8002BD50(1);
-        func_80046C6C(0);
+        FntFlush(-1);
+        VSync(1);
+        DrawSync(0);
 #ifdef VERSION_JP
         gFrameCount++;
 #else
@@ -318,13 +318,13 @@ void Game_Main(void) {
         }
 #endif
         if (D_800884A4 != 0) {
-            func_8002BD50(2);
+            VSync(2);
         } else {
-            func_8002BD50(3);
+            VSync(3);
         }
-        func_800366C0();
+        GsSwapDispBuff();
         if (D_800884A4 != 0) {
-            func_800363C8(D_80086350[0], D_80086350[1], D_80086350[2], &gOt0[D_8008A95C]);
+            GsSortClear(D_80086350[0], D_80086350[1], D_80086350[2], &gOt0[D_8008A95C]);
         } else {
             D_800884B0.tag = 0x60000000;
             D_800884B0.x = -0xA0;
@@ -334,9 +334,9 @@ void Game_Main(void) {
             D_800884B0.r = 0x40;
             D_800884B0.g = 0x40;
             D_800884B0.b = 0x40;
-            func_80035360(&D_800884B0, &gOt1[D_8008A95C], 0x3FF);
+            GsSortBoxFill(&D_800884B0, &gOt1[D_8008A95C], 0x3FF);
         }
-        func_800379E0(&gOt0[D_8008A95C]);
+        GsDrawOt(&gOt0[D_8008A95C]);
         Gfx_SetScreenMode(D_80086440);
     }
 }

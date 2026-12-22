@@ -5,13 +5,13 @@ typedef struct {
     s16 w, h;
 } RECT;
 
-void func_80046F78(RECT *rect, u32 *p);
-s32 func_80046C6C(s32 mode);
-s32 func_8004A140(u8 *fmt, ...);
-s32 func_8004AAD0(u8 *buf, u8 *fmt, ...);
-s32 func_8004B5B0(u8 *name, s32 mode);
-s32 func_8004B5E0(s32 fd, void *buf, s32 n);
-s32 func_8004B5F0(s32 fd);
+void StoreImage(RECT *rect, u32 *p);
+s32 DrawSync(s32 mode);
+s32 printf(u8 *fmt, ...);
+s32 sprintf(u8 *buf, u8 *fmt, ...);
+s32 open(u8 *name, s32 mode);
+s32 write(s32 fd, void *buf, s32 n);
+s32 close(s32 fd);
 extern u8 D_80010B78[];
 extern u8 D_80010B90[];
 extern u8 D_80010BA4[];
@@ -30,24 +30,24 @@ void Debug_SaveScreenshot(void) {
         rect.y = 0;
         rect.w = 0x140;
         rect.h = 0xF0;
-        func_80046F78(&rect, (u32 *)0x80600000);
+        StoreImage(&rect, (u32 *)0x80600000);
     } else {
         rect.x = 0;
         rect.y = 0xF0;
         rect.w = 0x140;
         rect.h = 0xF0;
-        func_80046F78(&rect, (u32 *)0x80600000);
+        StoreImage(&rect, (u32 *)0x80600000);
     }
-    func_80046C6C(0);
-    func_8004AAD0(name, D_80010B78, D_80051EE8);
-    fd = func_8004B5B0(name, 0x202);
+    DrawSync(0);
+    sprintf(name, D_80010B78, D_80051EE8);
+    fd = open(name, 0x202);
     if (fd == -1) {
-        func_8004A140(D_80010B90);
+        printf(D_80010B90);
         return;
     }
-    func_8004B5E0(fd, D_80051ED4, 0x14);
-    func_8004B5E0(fd, (void *)0x80600000, 0x25800);
-    func_8004B5F0(fd);
+    write(fd, D_80051ED4, 0x14);
+    write(fd, (void *)0x80600000, 0x25800);
+    close(fd);
     D_80051EE8++;
-    func_8004A140(D_80010BA4, name);
+    printf(D_80010BA4, name);
 }

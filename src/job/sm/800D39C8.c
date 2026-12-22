@@ -42,12 +42,12 @@ typedef struct {
 } UnkDAE0;
 
 /* Functions in the US exe that are not named yet. */
-void func_80035360(void *arg0, void *arg1, s32 arg2);
-void func_80035440(void *arg0, void *arg1, s32 arg2);
-u16 func_80049940(s32 arg0, s32 arg1);
-void func_800499C0(POLY_FT4 *arg0, s32 arg1);
-void func_800499F0(POLY_FT4 *arg0, s32 arg1);
-void func_80049A20(POLY_FT4 *arg0);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
+void GsSortPoly(void *arg0, void *arg1, s32 arg2);
+u16 GetClut(s32 arg0, s32 arg1);
+void SetSemiTrans(POLY_FT4 *arg0, s32 arg1);
+void SetShadeTex(POLY_FT4 *arg0, s32 arg1);
+void SetPolyFT4(POLY_FT4 *arg0);
 
 extern s16 D_800972FC;
 extern u8 gOt0[][20];
@@ -67,9 +67,9 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
     s16 y;
 
     for (i = 0; i < count; i++) {
-        func_80049A20(&p);
-        func_800499C0(&p, 0);
-        func_800499F0(&p, 1);
+        SetPolyFT4(&p);
+        SetSemiTrans(&p, 0);
+        SetShadeTex(&p, 1);
         p.r0 = 0x80;
         p.g0 = 0x80;
         p.b0 = 0x80;
@@ -82,7 +82,7 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
         p.u3 = D_8010AE10[row][i * 2] + 0x30;
         p.v3 = D_8010AE10[row][i * 2 + 1] + 0x10;
         p.tpage = 0x1C;
-        p.clut = func_80049940(0x380, 0x1E4);
+        p.clut = GetClut(0x380, 0x1E4);
         if (gChoiceFrames < i + 8) {
             if (i < gChoiceFrames) {
                 p.x0 = 0x30;
@@ -114,7 +114,7 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
             p.x3 = 0x60;
             p.y3 = i * 24 + 0x4C;
         }
-        func_80035440(&p, gOt0[D_800972FC], 1);
+        GsSortPoly(&p, gOt0[D_800972FC], 1);
         p.u0 = 0;
         p.v0 = 0x70;
         p.u1 = 0x40;
@@ -156,8 +156,8 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
             p.x3 = 0x68;
             p.y3 = i * 24 + 0x50;
         }
-        p.clut = func_80049940(0x380, 0x1E9);
-        func_80035440(&p, gOt0[D_800972FC], 0);
+        p.clut = GetClut(0x380, 0x1E9);
+        GsSortPoly(&p, gOt0[D_800972FC], 0);
     }
     for (i = 0; i < count; i++) {
         D_8010DAE0.unk0 = 0x40000000;
@@ -186,7 +186,7 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
         }
         D_8010DAE0.unkD = 0;
         D_8010DAE0.unkE = 0;
-        func_80035360(&D_8010DAE0, gOt2[D_800972FC], 1);
+        GsSortBoxFill(&D_8010DAE0, gOt2[D_800972FC], 1);
     }
 #ifdef VERSION_JP
     if (gChoiceFrames < count + 7) {

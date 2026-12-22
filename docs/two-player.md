@@ -79,10 +79,10 @@ that [`text.md`](text.md) calls "names of the ranked opponent dragons".
 CM `0x8009F43C` (matched) makes the three roster numbers of a player:
 
 1. Exe `0x80018218` reads the directory of the player's card into
-   `0x80093250[card]` (15 entries of 40 bytes). Player 1 uses card slot
-   1 and player 2 uses card slot 2. **inferred**: the call to exe
-   `0x8004C738` with the pattern `*` and the count 15 is the library
-   function that reads the directory.
+   `0x80093250[card]` (15 entries of 40 bytes). Player 1 uses card slot 1 and
+   player 2 uses card slot 2. The library call is `MemCardGetDirentry` (exe
+   `0x8004C738`), with the pattern `*` and the count 15 (measured 2026-12-22
+   from PsyQ object signatures, [`sdk.md`](sdk.md)).
 2. For each file, characters 7 to 11 of its name are read as a number.
    **inferred**: the number of the product code of the game that made
    the save.
@@ -248,8 +248,8 @@ amount must not be more than the player's money. 0 is allowed.
 State word `0x800A8B14`. Jump table `0x8009D8C0` (TM `.rodata`), 19
 entries.
 
-- States 0 to 11 show each dragon in turn, with fades and a swing
-  animation (exe `0x800340D0`).
+- States 0 to 11 show each dragon in turn, with fades and a swing animation
+  (`rsin`, exe `0x800340D0`).
 - State 12 (`0x800A26D0`) does the exchange.
 - States 13 to 18 show a menu of 2 items. Either pad works it.
 - Then item 0 sets step 2 (trade again), and item 1 sets step 4 (save).

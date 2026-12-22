@@ -128,13 +128,13 @@ extern s16 D_800AAFDC[][ROW_LEN];
 
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
-s32 func_800340D0(s32 arg0);
+s32 rsin(s32 arg0);
 void Duel_DrawPrize(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Dragon_DrawName(s32 arg0, s32 arg1);
 void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
-void func_80035610(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
 #define R(p) gSave[p].unk320[gVmWager[p].unk8]
@@ -147,7 +147,7 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
 #define DRAW_PRIZE()                                                                       \
     {                                                                                      \
-        s32 x = ((func_800340D0(D_800AB2E0.unk4) * 0x50) >> 12) + 0x50;                    \
+        s32 x = ((rsin(D_800AB2E0.unk4) * 0x50) >> 12) + 0x50;                    \
         j = (gDuelWinner + 1) & 1;                                                          \
         Duel_DrawPrize(gVmWager[j].unk0, gVmWager[j].unk4, x, 0);                           \
     }
@@ -342,23 +342,23 @@ void Duel_Result(void) {
     case 0:
         i = 7;
         BOX(i, 0, 0x1E1);
-        func_80035610(D_80092248, &gOt2[D_800972FC], 0);
+        GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
         i = 8;
         BOX(i, 0xA0, 0x1E2);
-        func_80035610(D_80092248, &gOt2[D_800972FC], 0);
+        GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
         break;
     case 1:
         i = 8;
         BOX(i, 0, 0x1E2);
-        func_80035610(D_80092248, &gOt2[D_800972FC], 0);
+        GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
         i = 7;
         BOX(i, 0xA0, 0x1E1);
-        func_80035610(D_80092248, &gOt2[D_800972FC], 0);
+        GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
         break;
     default:
         i = 9;
         BOX(i, 0, 0x1E3);
-        func_80035610(D_80092248, &gOt2[D_800972FC], 0);
+        GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
         break;
     }
     Dragon_DrawName(0, gVmWager[0].unk8);
@@ -388,12 +388,12 @@ void Duel_Result(void) {
                 } else {
                     gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0x30;
                 }
-                func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+                GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
                 Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 4].unk0, gMenuButtons[j + 4].unk2,
                               gMenuButtons[j + 4].unk4, gMenuButtons[j + 4].unk6,
                               gMenuButtons[j + 4].unk8, gMenuButtons[j + 4].unkA, 0x3B0, 0x1E0);
                 gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0x40;
-                func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+                GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
             }
         }
         if (gDuelLoserBroke == 0) {
@@ -412,7 +412,7 @@ void Duel_Result(void) {
     }
     Menu_DrawFrame(1, 0x20, 0x10, 1);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0x38, 0x3A0, 0x1E0);
-    func_80035610(D_80092248, &gOt2[D_800972FC], 0);
+    GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    func_80035610(D_80092248 + 0x6C, &gOt3[D_800972FC], 1);
+    GsSortSprite(D_80092248 + 0x6C, &gOt3[D_800972FC], 1);
 }

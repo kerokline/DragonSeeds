@@ -5,7 +5,7 @@ void OptMenu_Run(s32 arg0, s32 arg1, s32 arg2);
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11,
                    s32 arg12);
-void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 typedef struct {
     s16 unk0;
@@ -33,6 +33,6 @@ void Options_Run(void) {
     Sprite_Set(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
     Sprite_Set(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
     for (i = 0; i < 2; i++) {
-        func_80035610(&D_80092290[i], gOt3[D_800972FC], 1);
+        GsSortSprite(&D_80092290[i], gOt3[D_800972FC], 1);
     }
 }

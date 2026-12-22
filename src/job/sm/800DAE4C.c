@@ -21,9 +21,9 @@ typedef struct {
     s16 x3, y3;
 } POLY_G4;
 
-void func_80049A40(POLY_G4 *arg0);
-void func_800499C0(POLY_G4 *arg0, s32 arg1);
-void func_800499F0(POLY_G4 *arg0, s32 arg1);
+void SetPolyG4(POLY_G4 *arg0);
+void SetSemiTrans(POLY_G4 *arg0, s32 arg1);
+void SetShadeTex(POLY_G4 *arg0, s32 arg1);
 
 extern POLY_G4 gMiniGameTextBox;
 extern Unk24 gMiniGameBackSprites[];
@@ -80,9 +80,9 @@ void SpecialGame_Init(void) {
         gMiniGameBackSprites[i].unk0 |= f2;
     }
 
-    func_80049A40(&gMiniGameTextBox);
-    func_800499C0(&gMiniGameTextBox, 1);
-    func_800499F0(&gMiniGameTextBox, 1);
+    SetPolyG4(&gMiniGameTextBox);
+    SetSemiTrans(&gMiniGameTextBox, 1);
+    SetShadeTex(&gMiniGameTextBox, 1);
     gMiniGameTextBox.x0 = -0xA0;
     gMiniGameTextBox.y0 = 0x34;
     gMiniGameTextBox.x1 = 0xA0;

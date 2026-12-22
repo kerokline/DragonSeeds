@@ -13,8 +13,8 @@ typedef struct {
     s32 rotate;
 } GsSPRITE;
 
-u16 func_80049900(s32 tp, s32 abr, s32 x, s32 y);
-void func_80035610(GsSPRITE *sp, u8 *ot, s32 pri);
+u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
+void GsSortSprite(GsSPRITE *sp, u8 *ot, s32 pri);
 extern u8 gNowLoading;
 extern s16 D_800972FC;
 extern u8 gOt0[][20];
@@ -34,7 +34,7 @@ void Load_DrawNowLoading(void) {
     u16 tp;
 
     if (gNowLoading != 0) {
-        tp = func_80049900(0, 0, 0x380, TP_Y);
+        tp = GetTPage(0, 0, 0x380, TP_Y);
         sp.attribute = 0x40000000;
         sp.x = 0x10;
         sp.y = 0x48;
@@ -53,6 +53,6 @@ void Load_DrawNowLoading(void) {
         sp.scalex = 0x1000;
         sp.scaley = 0x1000;
         sp.rotate = 0;
-        func_80035610(&sp, gOt0[D_800972FC], 0);
+        GsSortSprite(&sp, gOt0[D_800972FC], 0);
     }
 }

@@ -16,8 +16,8 @@ typedef struct {
     s32 unk4;
 } Struct_800EDB80;
 
-void func_800372F0(s32 arg0);
-void func_80037F40(Struct_8008A790 *arg0);
+void GsSetProjection(s32 arg0);
+void GsSetRefView2(Struct_8008A790 *arg0);
 
 extern Struct_8008A790 gCamView;
 extern s32 gCamOrbitMotion;
@@ -25,7 +25,7 @@ extern Struct_800EDB80 D_800EDB80;
 
 /* US 0x800C4610 */
 void Cam_Init(void) {
-    func_800372F0(500);
+    GsSetProjection(500);
     gCamView.unk0 = 0;
     gCamView.unk4 = -2000;
     gCamView.unk8 = 0;
@@ -34,7 +34,7 @@ void Cam_Init(void) {
     gCamView.unk14 = 0;
     gCamView.unk18 = 0;
     gCamView.unk1C = 0;
-    func_80037F40(&gCamView);
+    GsSetRefView2(&gCamView);
     gCamOrbitMotion = 0;
     D_800EDB80.unk0 = 0;
     D_800EDB80.unk4 = 0x80;

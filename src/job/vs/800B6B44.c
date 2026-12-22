@@ -78,13 +78,13 @@ typedef struct {
     s32 unk10;
 } Struct_8005AC80;
 
-s32 func_800340D0(s32 arg0);
-s32 func_800341A0(s32 arg0);
-void func_80035440(void *arg0, void *arg1, u16 arg2);
-void func_8003682C(MATRIX *arg0);
-void func_800385E0(GsCOORDINATE2 *arg0, MATRIX *arg1);
-void func_800388A0(GsCOORDINATE2 *arg0, MATRIX *arg1);
-s32 func_80049D70(void);
+s32 rsin(s32 arg0);
+s32 rcos(s32 arg0);
+void GsSortPoly(void *arg0, void *arg1, u16 arg2);
+void GsSetLsMatrix(MATRIX *arg0);
+void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
+void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
+s32 rand(void);
 
 extern Struct_8005AC80 gOt1[];
 extern Struct_8008D6A0 gModelGroundPos[];
@@ -127,9 +127,9 @@ void Fx_DrawAuraMotes(s16 arg0) {
     tmp = D_800C4770;
     obj->coord2->coord = tmp;
     obj->coord2->flg = 0;
-    func_800385E0(obj->coord2, &m);
-    func_800388A0(obj->coord2, &m);
-    func_8003682C(&m);
+    GsGetLw(obj->coord2, &m);
+    GsGetLs(obj->coord2, &m);
+    GsSetLsMatrix(&m);
     p = &D_800CB820[arg0];
     p->tag = 0x09000000;
     p->code = 0x2E;
@@ -146,21 +146,21 @@ void Fx_DrawAuraMotes(s16 arg0) {
     *(u16 *)&p->u3 = src->unkA;
     for (i = 0; i < 16; i++) {
         if (D_800C4844[arg0][i].unk4 >= 1000) {
-            if (func_80049D70() & 0xF) {
+            if (rand() & 0xF) {
                 continue;
             }
-            D_800C4844[arg0][i].unk0 = func_80049D70();
-            D_800C4844[arg0][i].unk8 = (func_80049D70() % 48 + 24) << 8;
+            D_800C4844[arg0][i].unk0 = rand();
+            D_800C4844[arg0][i].unk8 = (rand() % 48 + 24) << 8;
             D_800C4844[arg0][i].unk4 = 0;
-            D_800C4844[arg0][i].unk2 = gModelGroundPos[arg0].unk0 + (func_80049D70() & 0x3FF) - 0x200;
-            D_800C4844[arg0][i].unk6 = gModelGroundPos[arg0].unk4 + (func_80049D70() & 0x3FF) - 0x200;
-            D_800C4844[arg0][i].unkA = func_80049D70() % 4 + 1;
+            D_800C4844[arg0][i].unk2 = gModelGroundPos[arg0].unk0 + (rand() & 0x3FF) - 0x200;
+            D_800C4844[arg0][i].unk6 = gModelGroundPos[arg0].unk4 + (rand() & 0x3FF) - 0x200;
+            D_800C4844[arg0][i].unkA = rand() % 4 + 1;
         }
         a = D_800C4844[arg0][i].unk0;
         ang = D_800C4844[arg0][i].unk0;
-        v.vx = D_800C4844[arg0][i].unk2 + func_800340D0(a << 6) / 32;
+        v.vx = D_800C4844[arg0][i].unk2 + rsin(a << 6) / 32;
         v.vy = D_800C4844[arg0][i].unk4;
-        v.vz = D_800C4844[arg0][i].unk6 + func_800341A0(a << 5) / 32;
+        v.vz = D_800C4844[arg0][i].unk6 + rcos(a << 5) / 32;
         b = D_800C4844[arg0][i].unk4;
         if (b < 0x80) {
             c = b * 2;
@@ -185,13 +185,13 @@ void Fx_DrawAuraMotes(s16 arg0) {
         *(u32 *)&p->r0 = 0x2E000000 | (c << 16) | (c << 8) | c;
         sz >>= 6;
         if ((u32)sz < 0x400) {
-            func_80035440(p, &gOt1[D_800972FC], sz);
+            GsSortPoly(p, &gOt1[D_800972FC], sz);
         }
         for (j = 0; j < 4; j++) {
-            r = func_800340D0((ang << 6) - j * 8);
+            r = rsin((ang << 6) - j * 8);
             v.vx = D_800C4844[arg0][i].unk2 + r / 32;
             v.vy = D_800C4844[arg0][i].unk4 - (j + 1) * 20;
-            v.vz = D_800C4844[arg0][i].unk6 + func_800341A0((ang << 5) - j * 8) / 32;
+            v.vz = D_800C4844[arg0][i].unk6 + rcos((ang << 5) - j * 8) / 32;
             gte_ldv0(&v);
             gte_rtps();
             gte_stsxy(&sxy);
@@ -209,7 +209,7 @@ void Fx_DrawAuraMotes(s16 arg0) {
             *(u32 *)&p->r0 = 0x2E000000 | (t << 16) | (t << 8) | t;
             sz >>= 6;
             if ((u32)sz < 0x400) {
-                func_80035440(p, &gOt1[D_800972FC], sz);
+                GsSortPoly(p, &gOt1[D_800972FC], sz);
             }
         }
 #ifdef VERSION_JP

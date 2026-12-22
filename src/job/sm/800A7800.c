@@ -11,8 +11,8 @@ void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                    s32 arg6, s32 arg7, s32 arg8);
 void Num_SplitDigits(s32 *arg0, s32 *arg1);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
-void func_80035360(void *arg0, void *arg1, s32 arg2);
+void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
+void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 /* Functions in this overlay. */
 void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6);
@@ -144,7 +144,7 @@ void Rest_Run(void) {
         gSprites[0].unk4 = i * 8 - 8;
         gSprites[0].unkE = gDigitRects[buf[i + 4]][0];
         gSprites[0].unkF = gDigitRects[buf[i + 4]][2];
-        func_80035610(&gSprites[0], gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
     }
     i = D_8008457C;
     Num_SplitDigits(&i, buf);
@@ -154,7 +154,7 @@ void Rest_Run(void) {
             gSprites[0].unk6 = -0x68;
             gSprites[0].unkE = gDigitRects[buf[i + 6]][0];
             gSprites[0].unkF = gDigitRects[buf[i + 6]][2];
-            func_80035610(&gSprites[0], gOt0[D_800972FC], 3);
+            GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
         }
     }
     i = gSave.unk230;
@@ -165,7 +165,7 @@ void Rest_Run(void) {
             gSprites[0].unk6 = -0x68;
             gSprites[0].unkE = gDigitRects[buf[i + 6]][0];
             gSprites[0].unkF = gDigitRects[buf[i + 6]][2];
-            func_80035610(&gSprites[0], gOt0[D_800972FC], 3);
+            GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
         }
     }
     i = gSave.unk234;
@@ -176,7 +176,7 @@ void Rest_Run(void) {
             gSprites[0].unk6 = -0x68;
             gSprites[0].unkE = gDigitRects[buf[i + 6]][0];
             gSprites[0].unkF = gDigitRects[buf[i + 6]][2];
-            func_80035610(&gSprites[0], gOt0[D_800972FC], 3);
+            GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
         }
     }
 #else
@@ -187,7 +187,7 @@ void Rest_Run(void) {
         gSprites[0].unk4 = i * 8 + 0x38;
         gSprites[0].unkE = gDigitRects[buf[i + 4]][0];
         gSprites[0].unkF = gDigitRects[buf[i + 4]][2];
-        func_80035610(&gSprites[0], gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
     }
     i = D_8008457C - 1;
     for (j = 0; j < 9; j++) {
@@ -202,32 +202,32 @@ void Rest_Run(void) {
         gSprites[0].unk4 = i * 8 + 0x78;
         gSprites[0].unkE = gDigitRects[0][0];
         gSprites[0].unkF = gDigitRects[0][2];
-        func_80035610(&gSprites[0], gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
     }
     Text_DrawGlyph(0x5AF, 0xC8, 0xF, 3);
     Text_DrawGlyph(0x5AD, 0x110, 0xF, 3);
 #endif
-    func_80035360(D_80093208, gOt0[D_800972FC], 4);
+    GsSortBoxFill(D_80093208, gOt0[D_800972FC], 4);
     Sprite_Set(4, 0, 0x380, 0x138, 0, 0x70, 0x48, 0x60, 0x18, 0, 0x50, 0x390, 0x1E6);
     if (D_8010D230[0] == 0 && D_80084584 < 19) {
         gSprites[4].unk12 = 0x1E5;
     }
-    func_80035610(&gSprites[4], gOt0[D_800972FC], 4);
+    GsSortSprite(&gSprites[4], gOt0[D_800972FC], 4);
     Sprite_Set(4, 0, 0x380, 0x138, 0, 0x70, 0x68, 0x10, 0x18, 0x60, 0x50, 0x390, 0x1E6);
     if (D_8010D230[0] == 1 && D_80084584 < 16) {
         gSprites[4].unk12 = 0x1E5;
     }
-    func_80035610(&gSprites[4], gOt0[D_800972FC], 4);
+    GsSortSprite(&gSprites[4], gOt0[D_800972FC], 4);
     Sprite_Set(4, 0, 0x380, 0x138, 0, 0x80, 0x68, 0x50, 0x18, 0x10, 0x50, 0x390, 0x1E6);
     if (D_8010D230[0] == 1 && D_80084584 < 16) {
         gSprites[4].unk12 = 0x1E5;
     }
-    func_80035610(&gSprites[4], gOt0[D_800972FC], 4);
+    GsSortSprite(&gSprites[4], gOt0[D_800972FC], 4);
     Sprite_Set(4, 0, 0x380, 0x138, 0, 0x70, 0x88, 0x60, 0x18, 0x70, 0x50, 0x390, 0x1E6);
     if (D_8010D230[0] == 2) {
         gSprites[4].unk12 = 0x1E5;
     }
-    func_80035610(&gSprites[4], gOt0[D_800972FC], 4);
+    GsSortSprite(&gSprites[4], gOt0[D_800972FC], 4);
     Sprite_Set(4, 0, 0x380, 0x138, 0, 0x70, 0x40, 0x60, 0x18, 0, 0x38, 0x390, 0x1E7);
     for (i = 0; i < 3; i++) {
         if (i == D_8010D230[0]) {
@@ -236,10 +236,10 @@ void Rest_Run(void) {
             gSprites[4].unk12 = 0x1E6;
         }
         gSprites[4].unk6 = i * 32 - 0x30;
-        func_80035610(&gSprites[4], gOt0[D_800972FC], 4);
+        GsSortSprite(&gSprites[4], gOt0[D_800972FC], 4);
     }
     for (i = 0; i < 2; i++) {
-        func_80035610(&D_80092290[i], gOt3[D_800972FC], 1);
+        GsSortSprite(&D_80092290[i], gOt3[D_800972FC], 1);
     }
     if (gPadPressed & SM_PAD_BACK) {
         Snd_PlaySe(4);

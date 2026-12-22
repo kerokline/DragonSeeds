@@ -10,12 +10,12 @@ typedef struct {
     char name[16];
 } CdlFILE;
 
-s32 func_80031460(s32 com, u8 *param, u8 *result, s32 arg3);
+s32 DsCommand(s32 com, u8 *param, u8 *result, s32 arg3);
 s32 Cd_FindFile(CdlFILE *file, char *name);
-s32 func_80033368(s32 com, u8 *param, u8 *result);
-s32 func_80033254(CdlLOC *loc);
-void func_800330D0(u8 *vol);
-s32 func_800316A4(s32 mode, CdlFILE *file, s32 a2, s32 a3, s32 a4);
+s32 DsControl(s32 com, u8 *param, u8 *result);
+s32 DsPosToInt(CdlLOC *loc);
+void DsMix(u8 *vol);
+s32 DsPacket(s32 mode, CdlFILE *file, s32 a2, s32 a3, s32 a4);
 extern u8 D_8005AC40[];
 extern s32 D_800931F0;
 extern s32 D_80091DEC;
@@ -42,14 +42,14 @@ s32 Snd_PlayXa(s32 arg) {
     gXaDone = 0;
     track = arg & 0xFFFF;
     D_8005AC40[0] = 0xC8;
-    func_80031460(0xE, D_8005AC40, 0, -1);
+    DsCommand(0xE, D_8005AC40, 0, -1);
     if (Cd_FindFile(&file, D_80051D64[track]) == 0) {
         ret = 1;
     } else {
         param[0] = 1;
         param[1] = D_800931F0;
-        func_80033368(0xD, param, 0);
-        pos = func_80033254(&file.pos);
+        DsControl(0xD, param, 0);
+        pos = DsPosToInt(&file.pos);
         D_800922E0 = pos;
         D_80091DF0 = pos + D_80051D74[track][D_800931F0];
         D_80092060 = pos;
@@ -57,8 +57,8 @@ s32 Snd_PlayXa(s32 arg) {
         D_800937C4[3] = 0;
         D_800937C4[0] = gSoundOptions[1] * 90 / 127;
         D_800937C4[2] = gSoundOptions[1] * 90 / 127;
-        func_800330D0(D_800937C4);
-        func_800316A4(0xC8, &file, 0x1B, 0, -1);
+        DsMix(D_800937C4);
+        DsPacket(0xC8, &file, 0x1B, 0, -1);
 #ifndef VERSION_JP
         gSndActive |= 1;
 #endif

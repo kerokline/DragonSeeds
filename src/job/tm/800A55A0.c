@@ -59,7 +59,7 @@ void Text_DrawGlyph(s16, s16, s32, s32);
 void Text_DrawNumber(s32, s32, s32, s32);
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Num_SplitDigits(s32 *, s32 *);
-void func_80035610(S2170 *, S5AC58 *, s32);
+void GsSortSprite(S2170 *, S5AC58 *, s32);
 
 /* US 0x800A55A0 (JOB/TM.X). The same code as JOB/VM.X 0x800A7CC8. */
 #ifdef VERSION_JP
@@ -79,7 +79,7 @@ void Card_DrawSaveInfo(s32 arg0) {
         gSprites.unk4 = n * 8 - 0x88 + arg0 * 160;
         gSprites.unkE = gDigitUv[buf[n + 4]].unk0;
         gSprites.unkF = gDigitUv[buf[n + 4]].unk2;
-        func_80035610(&gSprites, &gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites, &gOt0[D_800972FC], 3);
     }
     Text_DrawNumber(n = D_800922F0[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk1C, arg0 * 160 + 0x48, 0x78, 2);
     Text_DrawNumber(n = D_800922F0[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk20, arg0 * 160 + 0x68, 0x78, 2);
@@ -108,7 +108,7 @@ void Card_DrawSaveInfo(s32 arg0) {
         gSprites.unk4 = n * 8 - 0x30 + arg0 * 160;
         gSprites.unkE = gDigitUv[buf[n + 4]].unk0;
         gSprites.unkF = gDigitUv[buf[n + 4]].unk2;
-        func_80035610(&gSprites, &gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites, &gOt0[D_800972FC], 3);
     }
     for (n = 0; n < 10; n++) {
         Text_DrawGlyph(D_800922F0[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk0[n], n * 8 + 0x28 + arg0 * 160, 0x68, 3);

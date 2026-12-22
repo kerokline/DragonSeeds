@@ -16,9 +16,9 @@ typedef struct {
 } GsIMAGE;
 
 void Lzss_Decode(u8 *src, u8 *dst, s32 arg2);
-void func_80037CF0(u32 *tim, GsIMAGE *im);
-void func_80046F18(RECT *rect, u32 *p);
-s32 func_80046C6C(s32 mode);
+void GsGetTimInfo(u32 *tim, GsIMAGE *im);
+void LoadImage(RECT *rect, u32 *p);
+s32 DrawSync(s32 mode);
 
 /* Sends the TIM at 0x80120000 to VRAM: the image to (x, y), and its
  * palette, if it has one, to (cx, cy). */
@@ -26,24 +26,24 @@ static inline void LoadTim(s16 x, s16 y, s16 cx, s16 cy) {
     RECT rect;
     GsIMAGE im;
 
-    func_80037CF0((u32 *)0x80120004, &im);
+    GsGetTimInfo((u32 *)0x80120004, &im);
     rect.x = x;
     rect.y = y;
     rect.w = im.pw;
     rect.h = im.ph;
-    func_80046F18(&rect, im.pixel);
+    LoadImage(&rect, im.pixel);
     if ((im.pmode >> 3) & 1) {
         rect.x = cx;
         rect.y = cy;
         rect.w = im.cw;
         rect.h = im.ch;
-        func_80046F18(&rect, im.clut);
+        LoadImage(&rect, im.clut);
     }
     /* REFACTOR(weight): an empty loop. Its end note stops the first cse
      * pass here, so each load is a cse block of its own. */
     do {
     } while (0);
-    func_80046C6C(0);
+    DrawSync(0);
 }
 
 /* US 0x80019130 */

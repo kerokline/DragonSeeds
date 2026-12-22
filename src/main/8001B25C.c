@@ -10,7 +10,7 @@ typedef struct {
     MATRIX coord;
 } GsCOORDINATE2;
 
-void func_80034DD0(void *r, MATRIX *m);
+void RotMatrixZYX(void *r, MATRIX *m);
 
 /* US 0x8001B25C */
 void Coord_SetRotation(void *r, GsCOORDINATE2 *c) {
@@ -19,7 +19,7 @@ void Coord_SetRotation(void *r, GsCOORDINATE2 *c) {
     m.t[0] = c->coord.t[0];
     m.t[1] = c->coord.t[1];
     m.t[2] = c->coord.t[2];
-    func_80034DD0(r, &m);
+    RotMatrixZYX(r, &m);
     c->coord = m;
     c->flg = 0;
 }
