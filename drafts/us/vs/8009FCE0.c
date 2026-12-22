@@ -1,6 +1,7 @@
-/* NOT MATCHED. 87 differences (try.py --aligned -q, GCC 2.8.0). Round 14, lane ba
- * (base: the last copy of lane bc, which holds bb and bd). Rows are left only in
- * effects 2, 5, 6 and 7. See drafts/notes/r14-ba.md. */
+/* 4 differences (try.py --aligned -q, GCC 2.8.0), all from one nop that
+ * maspsx does not write at retail index 7207 (effect 5). 0 differences with the
+ * lane cc maspsx patch. Merged file of lanes ba to bd and ca to cc.
+ * See drafts/notes/r14-ca.md. */
 #include "common.h"
 #include "gte.h"
 
@@ -1335,6 +1336,8 @@ void func_8009FCE0(s16 i) {
                 D_800EC320 = 0;
             }
             for (K = 0; K < 16; K++) {
+                s16 x_2d;
+                s16 y_2d;
                 e2ang_2a = D_800C4BBC[K] + D_800EC200[i][K];
                 T = D_800ECB50[i][K];
                 a_2d = *(s32 *)&D_8005509C[e2ang_2a & 0xFFF];
@@ -1354,19 +1357,27 @@ void func_8009FCE0(s16 i) {
                     e2ang_2a = D_800C4BBC[K] + D_800EC200[i][K];
                 }
                 py_2d = D_800C4B9C[K] * (19 - T) / 19;
-                D_800EB8F8[0].vx = PX * KS >> 12;
-                D_800EB8F8[0].vy = PX * Q >> 12;
+                x_2d = PX * KS >> 12;
+                y_2d = PX * Q >> 12;
+                D_800EB8F8[0].vx = x_2d;
+                D_800EB8F8[0].vy = y_2d;
                 D_800EB8F8[0].vz = 0;
-                D_800EB8F8[1].vx = py_2d * KS >> 12;
-                D_800EB8F8[1].vy = py_2d * Q >> 12;
+                x_2d = py_2d * KS >> 12;
+                y_2d = py_2d * Q >> 12;
+                D_800EB8F8[1].vx = x_2d;
+                D_800EB8F8[1].vy = y_2d;
                 D_800EB8F8[1].vz = 0;
                 e2s_2a = D_8005509C[(e2ang_2a + 0x1E) & 0xFFF].c;
                 e2c_2a = D_8005509C[(e2ang_2a + 0x1E) & 0xFFF].s;
-                D_800EB8F8[2].vx = PX * e2s_2a >> 12;
-                D_800EB8F8[2].vy = PX * e2c_2a >> 12;
+                x_2d = PX * e2s_2a >> 12;
+                y_2d = PX * e2c_2a >> 12;
+                D_800EB8F8[2].vx = x_2d;
+                D_800EB8F8[2].vy = y_2d;
                 D_800EB8F8[2].vz = 0;
-                D_800EB8F8[3].vx = py_2d * e2s_2a >> 12;
-                D_800EB8F8[3].vy = py_2d * e2c_2a >> 12;
+                x_2d = py_2d * e2s_2a >> 12;
+                y_2d = py_2d * e2c_2a >> 12;
+                D_800EB8F8[3].vx = x_2d;
+                D_800EB8F8[3].vy = y_2d;
                 D_800EB8F8[3].vz = 0;
                 gte_ldv3c(D_800EB8F8);
                 gte_rtpt();
@@ -1951,6 +1962,7 @@ e2_end:;
         s16 za_5a;
         s16 zb_5a;
         s16 a_5f;
+        s32 h_5a;
         s32 b_5c;
         s32 x_5a;
         s32 y_5a;
@@ -1958,7 +1970,6 @@ e2_end:;
         s32 x_5b;
         s32 y_5b;
         s16 *q_5a;
-        s16 q0_5a;
         s16 q1_5a;
         s16 q2_5a;
         s16 q3_5a;
@@ -2346,24 +2357,24 @@ e2_end:;
                     if (K < 5) {
                         za_5a = -0x12C;
                         zb_5a = -0x32;
-                        q1_5a = 0x1E;
+                        PX = 0x1E;
                         a_5f = 0x32;
                     } else {
                         za_5a = -0x96;
                         zb_5a = 0x32;
-                        q1_5a = 0x2B;
+                        PX = 0x2B;
                         a_5f = 0x28;
                     }
                 } else {
                     if (K < 5) {
                         za_5a = -0xC8;
                         zb_5a = -0x21;
-                        q1_5a = 0x14;
+                        PX = 0x14;
                         a_5f = 0x21;
                     } else {
                         za_5a = -0x64;
                         zb_5a = 0x21;
-                        q1_5a = 0x1C;
+                        PX = 0x1C;
                         a_5f = 0x1A;
                     }
                 }
@@ -2377,18 +2388,19 @@ e2_end:;
                 b_5c = D_800ED598[i][K] & 0xFFF;
                 x_5a = D_8005509C[b_5c].c;
                 y_5a = D_8005509C[b_5c].s;
-                D_800EB8F8[0].vx = q1_5a * x_5a >> 10;
+                D_800EB8F8[0].vx = PX * x_5a >> 10;
                 D_800EB8F8[1].vx = a_5f * x_5a >> 10;
-                D_800EB8F8[0].vy = q1_5a * y_5a >> 10;
+                h_5a = PX * y_5a;
+                D_800EB8F8[0].vy = h_5a >> 10;
                 D_800EB8F8[1].vy = a_5f * y_5a >> 10;
                 c_5d = (D_800ED598[i][K] + 0x334) & 0xFFF;
                 x_5b = D_8005509C[c_5d].c;
                 y_5b = D_8005509C[c_5d].s;
                 D_800EB8F8[2].vz = D_800EB8F8[0].vz;
                 D_800EB8F8[3].vz = D_800EB8F8[1].vz;
-                D_800EB8F8[2].vx = q1_5a * x_5b >> 10;
+                D_800EB8F8[2].vx = PX * x_5b >> 10;
                 D_800EB8F8[3].vx = a_5f * x_5b >> 10;
-                D_800EB8F8[2].vy = q1_5a * y_5b >> 10;
+                D_800EB8F8[2].vy = PX * y_5b >> 10;
                 D_800EB8F8[3].vy = a_5f * y_5b >> 10;
                 gte_ldv3c(&D_800EB8F8[0]);
                 gte_rtpt();
@@ -2432,7 +2444,7 @@ e2_end:;
                 if (D_800ECF30[i] != 0) {
                     m_5a = j_5a * 12;
                     q_5a = (s16 *)((u8 *)tblA.v + m_5a);
-                    q0_5a = q_5a[0];
+                    PX = q_5a[0];
                     q1_5a = q_5a[1];
                     q2_5a = q_5a[2];
                     q3_5a = q_5a[3];
@@ -2441,7 +2453,7 @@ e2_end:;
                 } else {
                     m_5a = j_5a * 12;
                     q_5a = (s16 *)((u8 *)tblB.v + m_5a);
-                    q0_5a = q_5a[0];
+                    PX = q_5a[0];
                     q1_5a = q_5a[1];
                     q2_5a = q_5a[2];
                     q3_5a = q_5a[3];
@@ -2457,13 +2469,13 @@ e2_end:;
                 if (dy != 0 && dz != 0) {
                     a_5g = dy * za_5a / dz;
                     b_5e = dy * zb_5a / dz;
-                    q0_5a += a_5g;
+                    PX += a_5g;
                     q1_5a += a_5g;
                     q2_5a += b_5e;
                     q3_5a += b_5e;
                 }
                 D_800EB8F8[0].vx = 0;
-                D_800EB8F8[0].vy = q0_5a;
+                D_800EB8F8[0].vy = PX;
                 D_800EB8F8[0].vz = za_5a;
                 D_800EB8F8[1].vx = 0;
                 D_800EB8F8[1].vy = q1_5a;
@@ -2594,6 +2606,10 @@ e2_end:;
                                 a_6c = 0x3CDF;
                             }
                         }
+                        /* REFACTOR(count): a dead read, no code. It is a second set of the
+                         * address of D_800ED6A0[6][i] in another block. loop.c then adds the
+                         * two sets and moves the address out of the loop, as retail does. */
+                        c_6a = D_800ED6A0[6][i];
                         D_800EC808[D_800EC322][PX][K].clut = a_6c;
                         SX = D_800EC808[D_800EC322][PX][K].x0;
                         SY = D_800EC808[D_800EC322][PX][K].y0;
