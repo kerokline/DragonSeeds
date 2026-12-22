@@ -88,12 +88,15 @@ the result in the doc it belongs to.
        generator for its header, data files and configs.
      - Left from step 2, in this order:
        1. The BSS of the exe (see below). The native link needs it.
-       2. Four objects of SM with a `float` or a bit field: US
-          `D_8010D0C0`, `D_8010D0E0`, `D_8010D2B0` and `D_8010D2B8`.
-          `gendata.py` must learn these types first. They are three asm
-          segments in the SM configs.
-       3. The pin of json-c, and the groups of objects over all images
+       2. The pin of json-c, and the groups of objects over all images
           ([`native-data.md`](native-data.md), "Decisions").
+     - `gendata.py` supports floats and bit fields (2026-12-22), and
+       the last four objects of SM are in C. No game object with a
+       value is asm now. The two PS1 compilers lay out a bit field in
+       different ways, and the tool uses the rule of each disc
+       ([`native-data.md`](native-data.md), "Floats and bit fields").
+       The format version of the JSON files is 3: write older files
+       again.
      - Then step 3 of "The order of work": one native program for each
        disc that runs. It needs the platform layer, the address macro
        and the GTE work of the list below.
@@ -141,9 +144,7 @@ the result in the doc it belongs to.
      - For each lane: include `exe.h` in the overlay header, and do not
        repeat its type names. Mark a fixed address with `PS1_FIXED`,
        because the value alone does not tell a fixed address from a
-       place in an overlay. Leave an object with a float or a bit field
-       as asm, and report it: `gendata.py` stops on them (4 objects of
-       SM). The name of an overlay object must not go in the exe map
+       place in an overlay. The name of an overlay object must not go in the exe map
        `config/symbol_addrs.<version>.txt`: another overlay can have
        data at that address.
      - json-c: do not pin 0.18. With `JSON_TOKENER_STRICT` it refuses
@@ -163,8 +164,8 @@ the result in the doc it belongs to.
        of strings. 30 words are fixed RAM addresses and need the address
        macro. 19 exe words point into overlay memory.
      - Not proven by the pilot: pointers on JP, pointers in structs on
-       the host, references between two data files, unions, enums, bit
-       fields and floats (`gendata.py` stops on them), and Windows.
+       the host, references between two data files, unions and enums
+       (`gendata.py` stops on them), and Windows.
      - Run `tools/native/datamap.py --write` after each image moves.
      - Possible ninth library data symbol that the game writes: US
        `D_8009728E` (`src/main/8001365C.c`), inferred to be a member of

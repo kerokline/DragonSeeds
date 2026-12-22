@@ -1,8 +1,8 @@
 # Game data in C, with the values from the disc
 
 Status: **measured** 2026-12-22 on `JOB/O1.X`, US (`SLUS_007.34`) and JP
-(`SLPS_015.14`). All eight images use this method in the tree. Four objects
-of `JOB/SM.X`, the library data and the BSS of the exe are still asm. The first pointer
+(`SLPS_015.14`). All eight images use this method in the tree. The
+library data and the BSS of the exe are still asm. The first pointer
 tests used the exe (US and JP) and `JOB/SM.X` (US) in a scratch copy. A line that says
 **inferred** or **estimate** is not a measurement.
 
@@ -145,6 +145,44 @@ On PS1 it is the constant, as a `void *`. On a host it is the call
 must stop for an address that it does not map. No game code uses the macro
 yet.
 
+### Floats and bit fields
+
+| | JSON | C for PS1 | Loader table |
+|---|---|---|---|
+| `float` | `0.1` | `0.1f` | `DATA_FLOAT` |
+| `u32 addr : 24` | `"addr": 5` | `0x5U` | `DATA_UINT_BITS`, 24 bits, and a set function |
+
+**Float.**
+
+- The number is the shortest decimal that gives the same 32 bits. The reader
+  makes a `double` from the text, and then a `float`.
+- The number always has a decimal point or an exponent. JSON has `-0.0`, but
+  the integer `-0` has no sign. So the tool refuses an integer in a `float`.
+- The number is never larger than the largest `float`. The nearest short
+  decimal for the largest `float` is larger, so the tool does not use it.
+- The tool stops at an infinity and at a NaN.
+- Both PS1 compilers gave the same 32 bits for 60,546 invented values. The test
+  had each exponent, denormal numbers and `-0.0`.
+
+**Bit field.**
+
+- A bit field is one member with its name and an integer. The type hash has the
+  width, the sign and the declared type.
+- `check --data` tests the range from the width and the sign.
+- **The two compilers do not have the same layout.** A bit field can be too
+  long for the rest of its unit. GCC 2.8.0 (US) then starts a new unit. The
+  Cygnus compiler (JP) continues at the next bit. `gendata.py` uses the rule of
+  the disc.
+- In a test, 6,000 invented structs had the same bytes from the tool and from
+  each compiler.
+- A bit field has no address. A reference to it stops the tool.
+- A bit that no member has must be zero. If not, the tool stops.
+- A bit field of 24 bits or more can hold the low bits of an address. `check`
+  and `json` then print the same kinds of warning as for a word. The tool cannot
+  change such a number to a reference.
+- The four objects of SM that have these types are all zero on both discs.
+  So the tests with other values use invented values.
+
 ### Glyph text
 
 The mark is the element type, `Glyph` or `GlyphS`. The tag alone is not
@@ -186,6 +224,11 @@ only linked data. Its archive `DT\S2.DAT` is read with casts, not a struct.
   image, and the C file.
 - For each object: the image, the name, the tag, the hash of the type, the host
   address, the type, and `fill`.
+- A bit field has the kind `DATA_INT_BITS` or `DATA_UINT_BITS`. `count` is
+  its width, and `size` and `offset` are 0. Its member row has a function,
+  `set`. The host compiler compiles `set`, so the layout of the host is
+  always correct. The table does not check the host size of an object with a
+  bit field.
 - An object with `fill` 0 is only the target of a reference. Another table
   fills it, or it has no value from the disc.
 - For each function that a reference can go to: the image, the name and the
@@ -199,6 +242,12 @@ only linked data. Its archive `DT\S2.DAT` is read with casts, not a struct.
 3. Find each object with `fill` 1 one time. Compare its `layout` and its `tag`.
 4. Check the range of each number, the length of each array, and the names of
    the members. Do not use the order of the members.
+   - For a `float`, accept only a number with a decimal point or an exponent.
+     Check that it is finite and not larger than `FLT_MAX`. Then change the
+     `double` to a `float`.
+   - For a bit field, check the range from `count` before the fill. In the
+     fill, call `set` with the address of the structure. If the result is 0,
+     stop.
 5. Fill the objects.
 
 **When it must stop** (CLAUDE.md, rule 4). Any check that is not true stops the
@@ -328,20 +377,21 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 | Nursery (`data_nursery.c`) | `0x801067A8`-`0x801098E0` | `0x800F7A38`-`0x800F9234` |
 | Bio bank (`data_biobank.c`) | `0x801098E0`-`0x8010AE40` | `0x800F9234`-`0x800F9FB0` |
 | Training games (`data_training_games.c`) | `0x8010AE40`-`0x8010D0C0` | `0x800F9FB0`-`0x800FB8A8` |
-| Work variables (`data_work*.c`, 3 files) | `0x8010D0F8`-`0x8010DFF0` | `0x800FB8E0`-`0x800FC7B0` |
-| Bytes in objects | 205,483 | 148,560 |
-| Objects | 1,065 | 1,062 |
-| Objects that are all zero | 213 | 201 |
-| Data files | 22 | 22 |
+| Work variables (`data_work.c`) | `0x8010D0C0`-`0x8010DFF0` | `0x800FB8A8`-`0x800FC7B0` |
+| Bytes in objects | 205,547 | 148,624 |
+| Objects | 1,070 | 1,067 |
+| Objects that are all zero | 218 | 206 |
+| Data files | 20 | 20 |
 | Objects of glyph text | 621 | 626 |
 | Objects with a pointer | 65 | 65 |
 | Pointers, with no fixed address | 798 | 798 |
-| Objects with the tag `UNKNOWN` | 32 | 32 |
+| Objects with the tag `UNKNOWN` | 33 | 33 |
 
-- Four objects stay in asm, because `gendata.py` does not support a bit field
-  or a float. US: `D_8010D0C0` and `D_8010D0E0` (`0x8010D0C0`-`0x8010D0F8`),
-  `D_8010D2B0` (4 bytes) and `D_8010D2B8` (4 bytes). JP: `0x800FB8A8`-
-  `0x800FB8E0`, `0x800FB928` (4 bytes) and `0x800FB930` (4 bytes).
+- No object of SM is asm. Four objects came last, when `gendata.py` got
+  floats and bit fields: `D_8010D0C0` and `D_8010D0E0` are two `Prim0C` each,
+  one draw area for each frame buffer, and `D_8010D2B0` and `D_8010D2B8` are
+  the price factors of the weapon shop. `D_8010D0D8` is 8 bytes between the
+  first two, and no C reads it.
 - A dialogue text is `GlyphS name[rows][DLG_COLS]`. `DLG_COLS` is 19 on US and
   13 on JP. Each text is one object, because the C or a pointer table reads
   each one from its start.
@@ -350,7 +400,7 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 - The JP text objects have the names of the US objects. The place in the
   pointer table gives the pair.
 - The order of `.data` is the same on the two discs. The order of the work
-  variables is not: `data_work_games.c` has one list for each disc.
+  variables is not: `data_work.c` has one list for each disc.
 - `gDlgTextState` is the state of the text box: 10 words. `gSceneState`
   has 12 words, and its second word is the step of the scene.
 - `gNurseryBoosts` is two `u8` objects, `gNurseryBoost1` and `gNurseryBoost2`.
@@ -490,19 +540,11 @@ The game BSS stays one asm segment. These measurements are the reason:
 | The first bad word is in the middle of a table | The table ends there. Define the bytes after it as another object. |
 | "... is not supported yet" | See the next list. Leave that object and its part of the section as asm, and report it. |
 
-**Types that are not supported.** A header can have a union, an enum, a bit
-field or a `float`. An object with `DISC_INIT` cannot. In the declarations of
-the C (US), the objects that are still asm need these:
-
-| Construct | Objects with a value from the disc |
-|---|---|
-| `float` | 2 in SM: `D_8010D2B0` and `D_8010D2B8`. They are asm segments of 4 bytes |
-| Bit field | 2 in SM: `D_8010D0C0` and `D_8010D0E0`. They are one asm segment of `0x38` bytes |
-| Union | None. `gSave`, `gStoryState` and `gCmStep` have one, and they are BSS |
-| Enum, `double`, `long long` | None |
-
-This count reads the type names in `src/`. An object with no declaration is not
-in it. BSS objects need no value, and `DISC_INIT` is not for them.
+**Types that are not supported.** A header can have a union, an enum, a
+`double` or a bit field with no name. An object with `DISC_INIT` cannot. No
+object that has a value from the disc needs one of these types. `gSave`,
+`gStoryState` and `gCmStep` have a union, and they are BSS. BSS objects need
+no value, and `DISC_INIT` is not for them.
 
 ### An exe table that points to an overlay
 
@@ -609,8 +651,9 @@ objects. Time is the best of 10 runs, with the file in memory cache: WSL, GCC
 - **Pointers.** JSON has a name (see "Pointers"). The test of the binary form
   had no pointers. It needs a table of names.
 - **Dependency.** json-c (see "Decisions").
-- **Standard JSON.** The file is UTF-8 with no byte order mark. All numbers are
-  integers from -2,147,483,648 to 4,294,967,295. No meaning is in the order of
+- **Standard JSON.** The file is UTF-8 with no byte order mark. Each number is an
+  integer from -2,147,483,648 to 4,294,967,295, or a `float` with a decimal
+  point or an exponent. `format_version` is 3. No meaning is in the order of
   the members or in the white space. A file with sorted members and other white
   space passed `check` and the loader.
 - **A name that is there two times.** json-c keeps the last one with no message.
@@ -728,6 +771,11 @@ and the Cygnus compiler gave the same 200,000 bytes for both, in less than
 - A function can read past the end of a table. `Tournament_Run` of SM reads
   row 5 of `gTournamentStatSpread`, which has 4 rows. Do not make the table
   longer.
+- The PS1 compilers do not agree on bit fields. Measure a new bit-field
+  struct on each disc. Do not use the US offsets for JP.
+- The loader table describes the ordering tables of the exe (`gOt0` and
+  others) as structures since the bit-field support. Before, they were
+  opaque.
 - json-c 0.18 with the flag `JSON_TOKENER_STRICT` refuses each byte above
   `0x7F`, so it refuses all JP text (measured). The
   [change log](https://github.com/json-c/json-c/blob/master/ChangeLog) of 0.19
@@ -743,8 +791,11 @@ and the Cygnus compiler gave the same 200,000 bytes for both, in less than
 - **Data that overlays share with the exe.** The exe reads one object of an
   overlay (`native-spike.md`, section 4).
 - **Layouts that differ between the discs.** O1 differs in one length only.
-- **Unions, bit fields, enums, `float` and `double`.** The tool stops at an
-  object that has one.
+- **Unions, enums and `double`.** The tool stops at an object that has one.
+- **Real floats and bit fields that are not zero.** The four objects of SM
+  are zero on both discs.
+- **A host with big-endian numbers or 32-bit pointers.** The tests ran on
+  x86-64, with two bit-field layouts (`-mms-bitfields`).
 - **json-c 0.19.** The tests used 0.18, the version of Ubuntu.
 - **A pointer to the end of an array.** The tool stops.
 - **String literals.** Text that a function uses as a literal is compiled into
