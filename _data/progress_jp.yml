@@ -1,14 +1,14 @@
 # Written by tools/progress.py on the main branch. Do not edit by hand.
 updated: 2026-12-21
-commit: 8a2f3170a7c8
+commit: 4f749fff7ece
 version: jp
 images:
   - name: SLPS_015.14
     game:
       functions: 140
-      functions_matched: 132
+      functions_matched: 140
       bytes: 40924
-      bytes_matched: 32844
+      bytes_matched: 40924
       functions_asm: 0
       bytes_asm: 0
     sdk:
@@ -21,17 +21,17 @@ images:
   - name: JOB/CM.X
     game:
       functions: 16
-      functions_matched: 12
+      functions_matched: 16
       bytes: 16928
-      bytes_matched: 6068
+      bytes_matched: 16928
       functions_asm: 0
       bytes_asm: 0
   - name: JOB/DM.X
     game:
       functions: 68
-      functions_matched: 65
+      functions_matched: 68
       bytes: 44832
-      bytes_matched: 30684
+      bytes_matched: 44832
       functions_asm: 2
       bytes_asm: 916
   - name: JOB/O1.X
@@ -44,33 +44,33 @@ images:
       bytes_asm: 0
   - name: JOB/SM.X
     game:
-      functions: 165
-      functions_matched: 149
+      functions: 164
+      functions_matched: 163
       bytes: 245172
-      bytes_matched: 162324
+      bytes_matched: 234796
       functions_asm: 0
       bytes_asm: 0
   - name: JOB/TM.X
     game:
       functions: 18
-      functions_matched: 14
+      functions_matched: 18
       bytes: 34044
-      bytes_matched: 18892
+      bytes_matched: 34044
       functions_asm: 0
       bytes_asm: 0
   - name: JOB/VM.X
     game:
       functions: 19
-      functions_matched: 16
+      functions_matched: 19
       bytes: 44284
-      bytes_matched: 22480
+      bytes_matched: 44284
       functions_asm: 0
       bytes_asm: 0
   - name: JOB/VS.X
     game:
       functions: 104
-      functions_matched: 90
+      functions_matched: 103
       bytes: 155092
-      bytes_matched: 67380
+      bytes_matched: 152488
       functions_asm: 0
       bytes_asm: 0
