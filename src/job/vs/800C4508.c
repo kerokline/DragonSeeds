@@ -1,10 +1,4 @@
-#include "common.h"
-
-extern s32 gEvadeState;
-extern s32 gBattleFlags;
-extern s32 D_800C8E04[];
-extern void (*gEvadeFuncs[])(void);
-extern void (*D_800EE0FC)(void);
+#include "vs.h"
 
 /* US 0x800C4508 */
 void Battle_UpdateEvade(void) {

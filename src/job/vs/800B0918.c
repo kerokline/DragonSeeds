@@ -1,11 +1,5 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 #include "gte.h"
-
-typedef struct {
-    s16 vx;
-    s16 vy;
-} DVECTOR;
 
 typedef struct {
     u32 addr : 24;

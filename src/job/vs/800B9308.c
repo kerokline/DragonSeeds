@@ -1,11 +1,6 @@
-#include "common.h"
+#include "vs.h"
 
 void Fx_BuildPrims(s32 arg0);
-
-extern s16 gFxOn[][2];
-extern s16 gFxDone[][2];
-extern s16 gFxAction[][2];
-extern s16 D_800EC6F8[][2];
 
 /* US 0x800B9308 */
 void Fx_Init(s32 arg0, s32 arg1) {

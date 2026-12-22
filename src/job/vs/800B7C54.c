@@ -1,64 +1,5 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 #include "gte.h"
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-} POLY_FT3;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} POLY_FT4;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad2;
-    u8 r3, g3, b3, p3;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad3;
-} POLY_GT4;
-
-typedef struct {
-    u32 unk0;
-    u32 unk4;
-    u16 unk8;
-    u16 unkA;
-} Struct_800C49E8;
 
 /* Store SXY0, SXY1, SXY2 to the xy fields of a POLY_GT3 or POLY_GT4. */
 #define gte_stsxy3_gt3(r0)                                                    \
@@ -77,14 +18,6 @@ void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
 s32 Fx_CycleColor(s32 arg0);
 
-extern MATRIX D_800C4770;
-extern Struct_800C49E8 D_800C49E8;
-extern s16 D_800C78FC[];
-extern s16 D_800C9330;
-extern s32 gFxPaused;
-extern GsDOBJ2 D_800EEF90;
-extern s32 gBattlePhase;
-
 /* JP reads the low half of the state word and has no pause test. */
 #ifdef VERSION_JP
 #define B7C54_RUNNING ((*(u16 *)&gBattlePhase & 0xF) != 7)
@@ -102,7 +35,8 @@ void Fx_DrawVirtualRing(void) {
     POLY_FT3 ft3;
     s32 sz[2];
     POLY_FT4 *p;
-    Struct_800C49E8 *src;
+    PrimUv *src;
+    GsDOBJ2 *obj;
     SVECTOR *v;
     SVECTOR *vp;
     s32 *ps;
@@ -130,17 +64,18 @@ void Fx_DrawVirtualRing(void) {
         *(u16 *)&p->u3 = src->unkA;
     }
     gt4.tag = 0x0C000000;
-    D_800EEF90.coord2->coord = D_800C4770;
-    D_800EEF90.coord2->coord.t[0] = gModelGroundPos[1].vx;
-    D_800EEF90.coord2->coord.t[1] = gModelGroundPos[1].vy;
+    obj = D_800EEE50[1];
+    obj->coord2->coord = D_800C4770;
+    obj->coord2->coord.t[0] = gModelGroundPos[1].vx;
+    obj->coord2->coord.t[1] = gModelGroundPos[1].vy;
     *(u32 *)&gt4.u0 = 0x3F9CE140;
     *(u32 *)&gt4.u1 = 0x27EF40;
-    D_800EEF90.coord2->coord.t[2] = gModelGroundPos[1].vz;
+    obj->coord2->coord.t[2] = gModelGroundPos[1].vz;
     *(s16 *)&gt4.u2 = 0xE100;
-    D_800EEF90.coord2->flg = 0;
+    obj->coord2->flg = 0;
     *(s16 *)&gt4.u3 = 0xEF00;
-    GsGetLw(D_800EEF90.coord2, &m);
-    GsGetLs(D_800EEF90.coord2, &m);
+    GsGetLw(obj->coord2, &m);
+    GsGetLs(obj->coord2, &m);
     GsSetLsMatrix(&m);
     if (B7C54_RUNNING) {
         D_800C9330++;

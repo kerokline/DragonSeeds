@@ -1,16 +1,7 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} Struct_800EDB80;
+#include "vs.h"
 
 void GsSetProjection(s32 arg0);
 void GsSetRefView2(GsRVIEW2 *arg0);
-
-extern s32 gCamOrbitMotion;
-extern Struct_800EDB80 D_800EDB80;
 
 /* US 0x800C4610 */
 void Cam_Init(void) {

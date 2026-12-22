@@ -1,49 +1,5 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 #include "gte.h"
-
-typedef struct {
-    s16 vx, vy;
-} DVECTOR;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} POLY_FT4;
-
-typedef struct {
-    u32 unk0;
-    GsCOORDINATE2 *coord2;
-    u8 pad[0x138];
-} Struct_800EEE50;
-
-typedef struct {
-    u32 unk0;
-    u32 unk4;
-    u16 unk8;
-    u16 unkA;
-} Struct_800C49C4;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} Struct_800C4844;
 
 s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);
@@ -53,17 +9,6 @@ void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
 s32 rand(void);
 
-extern u16 gFxAuraType[];
-extern MATRIX D_800C4770;
-extern Struct_800C4844 D_800C4844[][16];
-extern Struct_800C49C4 D_800C49C4[];
-extern s16 D_800C78EC[];
-extern s32 D_800C78F4[];
-extern POLY_FT4 D_800CB820[];
-extern s32 gFxPaused;
-extern Struct_800EEE50 D_800EEE50[];
-extern s32 gBattlePhase;
-
 /* US 0x800B6B44 */
 void Fx_DrawAuraMotes(s16 arg0) {
     DVECTOR sxy;
@@ -72,11 +17,11 @@ void Fx_DrawAuraMotes(s16 arg0) {
     SVECTOR v;
     s32 sz;
     POLY_FT4 *p;
-    Struct_800EEE50 *obj;
-    Struct_800C49C4 *src;
+    GsDOBJ2 *obj;
+    PrimUv *src;
     s32 a;
     s32 n;
-    Struct_800C49C4 *tbl;
+    PrimUv *tbl;
     s16 i;
     s16 j;
     s16 ang;
@@ -87,7 +32,7 @@ void Fx_DrawAuraMotes(s16 arg0) {
     s32 r;
 
     D_800C78F4[arg0] = (D_800C78F4[arg0] + 1) & 0xFFF;
-    obj = &D_800EEE50[arg0];
+    obj = D_800EEE50[arg0];
     tmp = D_800C4770;
     obj->coord2->coord = tmp;
     obj->coord2->flg = 0;

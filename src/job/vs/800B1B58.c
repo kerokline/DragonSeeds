@@ -1,25 +1,5 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 #include "gte.h"
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    s16 uv0, w0;
-    s16 x1, y1;
-    s16 uv1, w1;
-    s16 x2, y2;
-    s16 uv2, w2;
-    s16 x3, y3;
-    s16 uv3, w3;
-} Poly10;
-
-typedef struct {
-    u32 unk0;
-    GsCOORDINATE2 *coord2;
-    u8 pad[0x138];
-} Struct_800EEE50;
 
 typedef struct {
     unsigned addr : 24;
@@ -29,37 +9,10 @@ typedef struct {
 #define setaddr(_p0, _p1) (((P_TAG *)(_p0))->addr = (u32)(_p1))
 #define getaddr(_p) (((P_TAG *)(_p))->addr)
 
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u16 unk2;
-    u16 unk4;
-} Struct_800C6D38;
-
-typedef struct {
-    u8 pad[0x2C];
-    s16 unk2C[2];
-} Struct_800ED6A0;
-
 void RotMatrixZYX(SVECTOR *arg0, MATRIX *arg1);
 void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void GsSetLsMatrix(MATRIX *arg0);
-
-extern SVECTOR D_800ED028;
-extern Struct_800EEE50 D_800EEE50[];
-extern s16 gFxChargeTimer[];
-extern s16 D_800C9290[][5];
-extern s16 D_800C92B0[][5];
-extern s16 D_800C6DEC[];
-extern s16 D_800C6DF0[];
-extern Struct_800C6D38 D_800C6D38[];
-extern MATRIX D_800C4770;
-extern Poly10 *D_800C9340[];
-extern Poly10 *D_800C9350[];
-extern s32 gFxPaused;
-extern Struct_800ED6A0 gFxOn;
-extern Struct_800ED6A0 gFxDone;
 
 /* US 0x800B1B58 */
 void Fx_DrawChargeFire10(s32 arg0) {
@@ -82,15 +35,15 @@ void Fx_DrawChargeFire10(s32 arg0) {
     s32 k;
     s32 s;
     s16 *pk;
-    Struct_800EEE50 *obj;
+    GsDOBJ2 *obj;
     GsOT *ot;
-    Struct_800C6D38 *e;
-    Poly10 *p;
+    BeamPart *e;
+    POLY_FT4 *p;
     s32 tz;
     s32 len;
 
     idx = D_800972FC + arg0 * 2;
-    obj = &D_800EEE50[arg0];
+    obj = D_800EEE50[arg0];
     if (gFxChargeTimer[arg0] == 0) {
         for (i = 0; i < 5; i++) {
             D_800C9290[arg0][i] = -1;
@@ -242,7 +195,7 @@ void Fx_DrawChargeFire10(s32 arg0) {
 #ifndef VERSION_JP
         D_800C6DEC[arg0] = -1;
 #endif
-        gFxOn.unk2C[arg0] = 0;
-        gFxDone.unk2C[arg0] = 1;
+        gFxOn[11][arg0] = 0;
+        gFxDone[11][arg0] = 1;
     }
 }

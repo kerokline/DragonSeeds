@@ -1,11 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u16 unk[10];
-} Struct_800EBEB0;
-
-extern u16 *gFxReadPtr;
-extern Struct_800EBEB0 D_800EBEB0[];
+#include "vs.h"
 
 /* US 0x800ABEF4 */
 void Fx_ReadUvFace(s16 arg0) {

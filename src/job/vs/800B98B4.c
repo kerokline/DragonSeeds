@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 
 #ifdef VERSION_JP
 /* A dragon record: 0x72 bytes on JP (names of 6 glyphs). The JP save block
@@ -22,20 +21,6 @@ void Lzss_Decode(void *arg0, void *arg1, s32 arg2);
 void Snd_LoadSeBank(s32 arg0, s32 arg1);
 void Snd_Unload(s32 arg0);
 void Tex_Load(void *arg0, s32 arg1, s32 arg2);
-
-extern u8 D_8009E2B0[];
-extern u8 D_8009E2BC[];
-extern u8 D_8009E2CC[];
-extern u8 D_8009E2D8[];
-extern u8 D_8009E2E4[];
-extern s32 D_800C7970[];
-extern s32 D_800C7980[];
-extern s32 D_800C7988[][11];
-extern s32 D_800C7B40[][11];
-extern void *D_800C7EB0[];
-extern s32 gBattleFlags;
-extern s32 gBattlePhase;
-extern s32 gArenaId;
 
 #define BUF ((u32 *)0x801B1000)
 
@@ -62,7 +47,7 @@ void Battle_Load(void) {
     }
     Snd_LoadSeBank(D_800C7988[n][gSave[1].unk320[gBattleSetup.unk8[1]].unk7E], 3);
 
-    File_Load(D_8009E2B0, BUF);
+    File_Load((void *)D_8009E2B0, BUF);
     p = BUF;
     n = *p;
     for (i = 0; n > 0; i++) {
@@ -72,7 +57,7 @@ void Battle_Load(void) {
         n--;
     }
 
-    File_Load(D_8009E2BC, BUF);
+    File_Load((void *)D_8009E2BC, BUF);
     p = BUF;
     n = *p;
     while (n > 0) {
@@ -126,7 +111,7 @@ void Battle_Load(void) {
         n--;
     }
 
-    File_Load(D_8009E2CC, BUF);
+    File_Load((void *)D_8009E2CC, BUF);
     for (i = 0; i < 2; i++) {
         p = BUF;
         n = *p; /* the count, not used; JP needs the read */
@@ -140,7 +125,7 @@ void Battle_Load(void) {
         Lzss_Decode(p + (*q >> 2), (void *)D_800C7970[i], 0);
     }
 
-    File_Load(D_8009E2D8, BUF);
+    File_Load((void *)D_8009E2D8, BUF);
     for (i = 0; i < 2; i++) {
         p = BUF + 1;
         p += gSave[i].unk320[gBattleSetup.unk8[i]].unk6F[1].unk0 >> 1;
@@ -157,7 +142,7 @@ void Battle_Load(void) {
         }
     }
 
-    File_Load(D_8009E2E4, (void *)0x801B0000);
+    File_Load((void *)D_8009E2E4, (void *)0x801B0000);
     gBattlePhase = 0x80000001;
     gBattleFlags &= ~0x10000;
 }

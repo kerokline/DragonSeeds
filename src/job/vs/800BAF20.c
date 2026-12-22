@@ -1,34 +1,6 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10[12];
-} Struct_800EE5B8;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4[8];
-} Struct_800EEDF8;
+#include "vs.h"
 
 s32 rand(void);
-
-extern s32 D_800C7F40[];
-extern s32 D_800C7F5C[];
-extern u16 D_800C7F7C[][4][3][6];
-extern u16 D_800C82DC[][4][3][6][6];
-extern s32 D_800C8CFC[];
-extern u8 D_800C8D18[];
-extern u8 D_800C8D20[];
-extern s32 gCommandInput[2][2];
-extern s32 gBattleFlags;
-extern s16 D_800EE0C0[];
-extern Struct_800EE5B8 D_800EE5B8[];
-extern Struct_800EEDF8 gFighterStatus[];
-extern s16 gAiMood[];
 
 /* US 0x800BAF20 */
 void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
@@ -87,8 +59,8 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
     }
     if (gBattleFlags & D_800C7F5C[arg0 ^ 1]) {
         if (arg2 == 0 && gCommandInput[arg0 ^ 1][1] != -1) {
-            Struct_800EEDF8 *hp = gFighterStatus;
-            Struct_800EE5B8 *stats = D_800EE5B8;
+            FighterStatus *hp = gFighterStatus;
+            FighterStats *stats = D_800EE5B8;
 
             level = hp[arg0 ^ 1].unk0 * 100 / stats[arg0 ^ 1].unkC;
             if (D_800C8D20[D_800EE0C0[0]] < level && (rand() & 0xFF) < D_800C8D18[D_800EE0C0[0]]) {

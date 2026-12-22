@@ -1,45 +1,9 @@
-#include "common.h"
+#include "vs.h"
 
 /* A PsyQ POLY_FT4 (libgpu.h layout). */
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} POLY_FT4;
-
-typedef struct {
-    s16 x, y, z, pad;
-} Vec16;
-
-typedef struct {
-    u32 uv0clut;
-    u32 uv1tpage;
-    u16 uv2;
-    u16 uv3;
-} Struct_800C4A0C;
-
 void Fx_MakeRingLevel(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 s32 rcos(s32 arg0);
 s32 rsin(s32 arg0);
-
-extern u8 *gFxPrimAlloc;
-extern u8 D_800C9410[];
-extern Vec16 D_800C9360[];
-extern POLY_FT4 *D_800C93E0[];
-extern POLY_FT4 *D_800C93F0[];
-extern POLY_FT4 *D_800C9400[];
-extern Struct_800C4A0C D_800C4A0C;
 
 /* US 0x800AE5E4 */
 void Fx_InitChargeStorm10(s32 arg0) {
@@ -54,7 +18,7 @@ void Fx_InitChargeStorm10(s32 arg0) {
     s32 y;
     u8 *base;
     POLY_FT4 *p;
-    Struct_800C4A0C *q;
+    PrimUv *q;
     POLY_FT4 *r;
 
     base = gFxPrimAlloc;
@@ -67,13 +31,13 @@ void Fx_InitChargeStorm10(s32 arg0) {
     j = 0;
     h = 600;
     for (; j < 8; j++) {
-        D_800C9360[j * 2].x = r0 * rcos(j << 8) / 4096;
-        D_800C9360[j * 2].z = r0 * rsin(j << 8) / 4096;
+        D_800C9360[j * 2].vx = r0 * rcos(j << 8) / 4096;
+        D_800C9360[j * 2].vz = r0 * rsin(j << 8) / 4096;
         y = (9 - j) * h / 9;
-        D_800C9360[j * 2].y = y;
-        D_800C9360[j * 2 | 1].x = r1 * rcos(j << 8) / 4096;
-        D_800C9360[j * 2 | 1].z = r1 * rsin(j << 8) / 4096;
-        D_800C9360[j * 2 | 1].y = j * h / 9 + h / 4 + y;
+        D_800C9360[j * 2].vy = y;
+        D_800C9360[j * 2 | 1].vx = r1 * rcos(j << 8) / 4096;
+        D_800C9360[j * 2 | 1].vz = r1 * rsin(j << 8) / 4096;
+        D_800C9360[j * 2 | 1].vy = j * h / 9 + h / 4 + y;
     }
     for (i = 0; i < 2; i++) {
         idx = arg0 * 2 + i;
@@ -109,10 +73,10 @@ void Fx_InitChargeStorm10(s32 arg0) {
         for (n = 0; n < 16; n++, r++) {
             r->tag = 0x09000000;
             r->code = 0x2E;
-            *(u32 *)&r->u0 = q->uv0clut;
-            *(u32 *)&r->u1 = q->uv1tpage;
-            *(u16 *)&r->u2 = q->uv2;
-            *(u16 *)&r->u3 = q->uv3;
+            *(u32 *)&r->u0 = q->unk0;
+            *(u32 *)&r->u1 = q->unk4;
+            *(u16 *)&r->u2 = q->unk8;
+            *(u16 *)&r->u3 = q->unkA;
         }
     }
 }

@@ -1,21 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    u8 pad4[0x20];
-} Struct_800EEDF8;
-
-typedef struct {
-    u8 unk0;
-    u8 pad1[3];
-    s32 unk4;
-    u8 pad8[4];
-    s32 unkC;
-    u8 pad10[0x24];
-    s32 unk34;
-    u8 pad38[8];
-} Struct_800EE5B8;
+#include "vs.h"
 
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
 void GsSortFastSprite(GsSPRITE *arg0, GsOT *arg1, s32 arg2);
@@ -23,19 +6,6 @@ void GsSortSprite(GsSPRITE *arg0, GsOT *arg1, s32 arg2);
 s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);
 void Hud_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-
-extern s32 gBattleFlags;
-extern s32 D_8009E4E0[][2];
-extern u16 gBattlePhase;
-extern u16 gBattlePausedPhase;
-extern s32 gCommandInput[2][2];
-extern Struct_800EEDF8 gFighterStatus[];
-extern Struct_800EE5B8 D_800EE5B8[];
-extern s32 gPendingDamage[];
-extern s32 D_800EDB3C;
-extern s32 D_800C8DCC[];
-extern s32 D_800EE5E4;
-extern s32 D_800EE624;
 
 #define ANG_HI (*(s16 *)((u8 *)D_8008D610 + 0x42))
 
@@ -52,7 +22,7 @@ void Hud_Draw(void) {
     s32 s1;
     s32 s3;
     s16 size;
-    Struct_800EE5B8 *p;
+    FighterStats *p;
 
     if (!(gBattleFlags & 0x80)) {
         return;
@@ -105,9 +75,9 @@ void Hud_Draw(void) {
     gSprites[0].y = -0x54;
     s3 = 0x10;
 #ifdef VERSION_JP
-    if (gBattlePhase == 3 || gBattlePhase == 7) {
+    if ((u16)gBattlePhase == 3 || (u16)gBattlePhase == 7) {
 #else
-    if (gBattlePhase == 3 || gBattlePhase == 7 || gBattlePausedPhase == 3 || gBattlePausedPhase == 7) {
+    if ((u16)gBattlePhase == 3 || (u16)gBattlePhase == 7 || (u16)gBattlePausedPhase == 3 || (u16)gBattlePausedPhase == 7) {
 #endif
         for (s1 = 0; s1 < 2; s1++) {
             for (s2 = 0; s2 < 2; s2++) {
@@ -123,7 +93,7 @@ void Hud_Draw(void) {
             s3 = -0x10;
         }
     }
-    if (D_8008D610[1] >= 0 && *(s32 *)&gBattlePhase == 3) {
+    if (D_8008D610[1] >= 0 && gBattlePhase == 3) {
         s2 = D_8008D610[1];
         s2 = s2 / 30;
         if (s2 < 16) {
@@ -234,8 +204,8 @@ void Hud_Draw(void) {
             GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 1);
         }
         if (gBattleFlags & 0x1000) {
-            gSprites[0].x = gSprites[0].x - D_800EDB3C;
-            gSprites[0].w = D_800EDB3C;
+            gSprites[0].x = gSprites[0].x - gPendingDamage[1];
+            gSprites[0].w = gPendingDamage[1];
             gSprites[0].v += 8;
             GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
         }
@@ -272,7 +242,7 @@ void Hud_Draw(void) {
         gSprites[2].w = 0x10;
         gSprites[2].h = 0x10;
         s4 = gSprites[2].u;
-        gSprites[2].u = s4 + 0x40 + (D_800EE5B8[0].unk0 << 4);
+        gSprites[2].u = s4 + 0x40 + ((u8)D_800EE5B8[0].unk0 << 4);
         Tex_SetSprite(0, &gSprites[3], 0, 0);
         gSprites[3].x = -0x88;
         gSprites[3].y = -0x50;
@@ -309,13 +279,13 @@ void Hud_Draw(void) {
         gSprites[3].v = 0x40;
         GsSortFastSprite(&gSprites[2], &gOt0[D_800972FC], 1);
         GsSortFastSprite(&gSprites[3], &gOt0[D_800972FC], 1);
-        Hud_DrawNumber(0, D_800EE5E4, -0x58, -0x50, 0);
+        Hud_DrawNumber(0, D_800EE5B8[0].unk2C, -0x58, -0x50, 0);
     }
     if (gBattleFlags & 0x2000) {
         gSprites[2].x = 0x70;
         gSprites[3].x = 0x80;
         GsSortFastSprite(&gSprites[2], &gOt0[D_800972FC], 1);
         GsSortFastSprite(&gSprites[3], &gOt0[D_800972FC], 1);
-        Hud_DrawNumber(0, D_800EE624, 0x88, -0x50, 0);
+        Hud_DrawNumber(0, D_800EE5B8[1].unk2C, 0x88, -0x50, 0);
     }
 }

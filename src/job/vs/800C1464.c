@@ -1,20 +1,6 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_800EDBB8;
+#include "vs.h"
 
 void Fighter_SetAnim(s32 arg0, s32 arg1);
-
-extern u32 gBattleFlags;
-extern u32 D_800C9190[];
-extern Struct_800EDBB8 gFighterAnim[];
-extern s32 D_800C8D44[];
 
 /* US 0x800C1464 */
 void Fighter_StepAnims(void) {

@@ -1,12 +1,6 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 
 void GsInitCoordinate2(GsCOORDINATE2 *super, GsCOORDINATE2 *base);
-
-extern GsCOORDINATE2 D_800F0520;
-extern GsCOORDINATE2 D_800EF898[];
-extern SVECTOR D_800FBA00;
-extern SVECTOR D_800F0578[2][20];
 
 /* US 0x800BF71C */
 void Battle_InitCoords(void) {
@@ -24,8 +18,8 @@ void Battle_InitCoords(void) {
     }
     GsInitCoordinate2(&gModelCoords[3], &D_800F0520);
     for (i = 0; i < 20; i++) {
-        GsInitCoordinate2(&gModelCoords[0], &D_800EF898[i]);
-        GsInitCoordinate2(&gModelCoords[1], &D_800EF898[i + 20]);
+        GsInitCoordinate2(&gModelCoords[0], &D_800EF898[0][i]);
+        GsInitCoordinate2(&gModelCoords[1], &D_800EF898[1][i]);
     }
     D_80092058.vz = 0;
     D_80092058.vy = 0;

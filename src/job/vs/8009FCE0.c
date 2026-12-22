@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 #include "gte.h"
 
 /*
@@ -43,31 +42,10 @@ typedef struct {
 } PrimWords;
 
 /*
- * The two local tables. The retail code copies them from .rodata
+ * The two local tables, tblA and tblB. The retail code copies them from .rodata
  * (US 0x8009D718 and 0x8009D748, JP 0x8009BB38 and 0x8009BB68) with an
- * alignment test, so their element type has an alignment of 2. This file
- * copies them from an extern, which gives the same code: no table data here.
+ * alignment test, so Tbl30 (vs.h) has an alignment of 2.
  */
-typedef struct {
-    s16 v[24];
-} Tbl30;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} POLY_FT4;
 
 /* PSY-Q P_TAG and addPrim: the bit fields give the 0xFF000000 and
  * 0xFFFFFF masks of the retail code. */
@@ -136,26 +114,9 @@ void Fx_DrawAuraMotes(s16 arg0);
 void Fx_DrawCriticalArcs(s16 arg0);
 void Fx_DrawVirtualRing(void);
 
-extern Tbl30 D_8009D718;
-extern Tbl30 D_8009D748;
-extern s16 gFxAuraType[];
-extern s16 gVirtualBattle;
-extern s16 D_800EC322;
-extern POLY_FT4 *D_800EC0E8[];
-extern POLY_FT4 *D_800EC6F0;
-extern s16 *D_800EB8F0;
-extern s16 *gFxReadPtr;
-extern SVECTOR D_800EB8F8[];
-extern SVECTOR D_800EBD08[];
-extern s16 D_800ECF90;
-extern s16 D_800ED664;
-extern s16 D_800ED774[];
-extern s16 gFxOn[][2];
-extern s16 gFxDone[][2];
 #ifdef VERSION_JP
 #define NOT_PAUSED 1 /* JP has no pause test here */
 #else
-extern s32 gFxPaused;
 #define NOT_PAUSED (gFxPaused == 0)
 #endif
 /*
@@ -174,48 +135,6 @@ extern s32 gFxPaused;
 #define R_5B PX
 #define N_16A N
 #endif
-extern s32 gBattleFlags;
-extern GsDOBJ2 D_800EEE50;
-extern GsDOBJ2 D_800EEF90;
-/* Effect 8 */
-extern s16 D_800EBEA8[];
-extern s16 D_800ED770;
-extern SVECTOR D_800EC440[];
-extern s16 *D_800EC1E4;
-extern s16 D_800EDAF8;
-extern POLY_FT4 *D_800ECA00[];
-extern s16 gFxCritical[];
-extern s16 D_800EDAD4[];
-extern SVECTOR D_800ED030[][50];
-extern SVECTOR D_800ED7B0[][50];
-extern POLY_FT4 *D_800ED720[][2];
-extern u16 D_800C4DDC[];
-extern u16 D_800C4E40[];
-extern u16 D_800C4EA4[];
-extern u16 D_800C4F08[];
-extern u16 D_800C4F6C[];
-extern u16 D_800C4FD0[];
-extern u16 D_800C5034[];
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad2;
-    u8 r3, g3, b3, p3;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad3;
-} POLY_GT4;
 
 MATRIX *RotMatrixZYX(SVECTOR *r, MATRIX *m);
 MATRIX *ScaleMatrix(MATRIX *m, VECTOR *v);
@@ -225,261 +144,8 @@ void GsGetLs(GsCOORDINATE2 *c, MATRIX *m);
 void GsSetLsMatrix(MATRIX *m);
 void GsSortObject4(GsDOBJ2 *obj, void *ot, s32 shift, s32 *work);
 
-extern s16 gFxSizeClass[];
-extern s16 D_800ED67C[];
-extern s16 D_800EBC18[][50];
-extern SVECTOR D_800ECF80[];
-extern SVECTOR D_800EDB08[];
-extern s16 D_800ED678[];
-extern s16 D_800ECA40[];
-extern s16 D_800EDB00[];
-extern s16 D_800EC6F4[];
-extern s16 D_800ED660[];
-extern GsDOBJ2 D_800EEE70;
-extern GsDOBJ2 D_800EEFB0;
-extern SVECTOR D_800ED020;
-extern s16 D_800C4C20[][17];
-extern s16 D_800C4BDC[][17];
-extern s16 D_800C4C64[];
-extern u16 D_800ED798;
-extern POLY_GT4 *D_800ED740[];
-extern s16 D_800C5A8C[][36];
-extern s16 D_800C689C[];
-extern u16 D_800C4AE6;
-extern s16 D_800EC898[][40];
-extern u16 D_800EBE08[][40];
-extern s16 D_800C4ACC[];
-extern POLY_FT4 *D_800ED010[];
-/* END E1 FILE */
-/* BEGIN E2 FILE */
-/* Effect 2 */
-typedef struct {
-    u32 w[13];
-} E2Gt4; /* POLY_GT4, 0x34 bytes: written by words only */
-extern s16 gFxType[];
-extern s16 gFxFrame[];
-extern s16 gFxChargeTimer[];
-extern s16 D_800ED772;
-extern s16 D_800EC320;
-extern u16 D_800EC240;
-extern POLY_FT4 *D_800ED7A0[];
-extern POLY_FT4 *D_800ED778[][2];
-extern POLY_FT4 *D_800ED750[][2];
-extern POLY_FT4 *D_800ECA18[];
-extern POLY_FT4 *D_800ECA28[];
-extern E2Gt4 *D_800ECFF8[];
-extern E2Gt4 *D_800ED638[];
-extern SVECTOR D_800ECA48[];
-extern SVECTOR D_800ECE30[];
-extern s16 *D_800EC998;
-extern s16 *D_800ECA3C;
-extern s16 D_800EC058;
-extern s16 D_800EC05A;
-extern s16 D_800EC05C;
-extern s16 D_800EC060;
-extern s16 D_800C4B1C[];
-extern u16 D_800C4B3C[];
-extern u16 D_800C4B5C[];
-extern s16 D_800C4B7C[];
-extern s16 D_800C4B9C[];
-extern u16 D_800C4BBC[];
-extern s16 D_800EC200[][16];
-extern s16 D_800ECB50[][16];
-/* END E2 FILE */
-/* BEGIN E3 FILE */
-extern s16 D_800ECA10[];
-extern s16 D_800EDAE0[];
-extern s16 D_800EDAEC[];
-extern s16 D_800EC118[][50];
-extern s16 D_800EC378[][50];
-extern s16 D_800EC540[][50];
-extern s16 D_800EC608[][50];
-extern u16 D_800ECBD8[][50];
-extern u16 D_800ECCA0[][50];
-extern u16 D_800ECD68[][50];
-extern s16 D_800C691C[];
-extern s16 D_800C6930[];
-extern s16 D_800C6944[];
-extern s16 D_800C6958[];
-extern POLY_FT4 *D_800EC7F8[];
-/* END E3 FILE */
-/* BEGIN E4 FILE */
-extern s16 D_800ED00C[];
-extern s16 D_800ED3B8[][50];
-extern SVECTOR D_800EC1E8[];
-extern SVECTOR D_800ED650[];
-extern s16 D_800EDAF0[];
-extern s16 D_800ED648[];
-extern s16 D_800ED008[];
-extern s16 D_800EBEAC[];
-extern s16 D_800EDAE4[];
-extern GsDOBJ2 D_800EEE80;
-extern GsDOBJ2 D_800EEFC0;
-extern u16 D_800C4AE8;
-extern s16 D_800EC938[][24];
-extern s16 D_800EC068[][24];
-extern u16 D_800EC9A0[][24];
-/* END E4 FILE */
-/* BEGIN E5 FILE */
-
-extern s16 D_800ED580[];
-extern s16 D_800EC258[][50];
-extern SVECTOR D_800EC248[];
-extern SVECTOR D_800ED668[];
-extern s16 D_800EDAF4[];
-extern s16 D_800ED64C[];
-extern s16 D_800ED4BC[];
-extern s16 D_800EC054[];
-extern s16 D_800EDAE8[];
-extern GsDOBJ2 D_800EEEA0;
-extern GsDOBJ2 D_800EEFE0;
-extern s16 D_800ED350[][24];
-extern s16 D_800EC738[][24];
-extern u16 D_800ED4C0[][24];
-extern s16 D_800C4AF4[];
-extern u16 D_800C4B08;
-extern s16 D_800ECA38;
-extern s16 D_800ED598[][15];
-extern s16 D_800ED480[][15];
-extern POLY_FT4 *D_800ECF98[][5];
-/* END E5 FILE */
-/* BEGIN E6 FILE */
-/* One fighter model slot of 0x140 bytes; the GsDOBJ2 is at its start. */
-typedef struct {
-    GsDOBJ2 d;
-    u8 pad[0x130];
-} E6Obj;
-extern s16 D_800EC1F8[];
-extern s16 D_800ED718;
-extern POLY_FT4 *D_800EC808[][8];
-extern u16 D_800C4C88[];
-extern u8 D_800C4CA0[][25];
-extern u8 D_800C4D38[][25];
-extern s16 D_800C4DD0[];
-/* END E6 FILE */
-/* BEGIN E10 FILE */
-extern s16 D_800ECBD6;
-extern s16 D_800ECBD0;
-extern s16 D_800ECB48[];
-extern s16 D_800EC6EC[];
-extern s16 D_800EC6E0[];
-extern s16 D_800EC6E4[];
-extern s16 D_800EC6E8[];
-extern SVECTOR D_800EC6D0[];
-extern SVECTOR D_800ED680[];
-extern s16 D_800EC1E0[];
-extern POLY_FT4 *D_800ED588[];
-extern POLY_FT4 *D_800ED690[];
-extern POLY_FT4 *D_800ECB90[][4];
-extern u16 D_800C696C[];
-extern u16 D_800C6974[];
-extern s16 D_800C5098[][91];
-/* END E10 FILE */
-/* BEGIN E14 FILE */
-
-typedef struct {
-    s16 vx, vy;
-} DVECTOR;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-} POLY_FT3;
 void GsSortPoly(void *arg0, void *arg1, u16 arg2);
 void Fx_DrawRing8(SVECTOR *arg0, POLY_FT4 *arg1, s32 arg2);
-
-extern s16 D_800C9230[];
-extern POLY_FT3 *D_800C9640[];
-extern POLY_FT4 *D_800C9650[];
-extern SVECTOR D_800C9660[];
-extern SVECTOR D_800C9770[];
-extern SVECTOR D_800ED028;
-/* END E14 FILE */
-/* BEGIN E15 FILE */
-/* A model object of 0x140 bytes; D_800EEE50 and D_800EEF90 are two of them. */
-typedef struct {
-    GsDOBJ2 obj;
-    u8 pad[0x130];
-} E15Model;
-
-/* One sprite of the effect: 12 bytes, 30 entries. */
-typedef struct {
-    u8 start;
-    u8 end;
-    u8 fade;
-    u8 phase;
-    s16 ox;
-    s16 oy;
-    u8 wtop;
-    u8 wbot;
-    u8 h;
-    u8 rise;
-} E15Part;
-
-extern E15Part D_800C697C[];
-extern u16 D_800C47F8[][4];
-extern MATRIX D_800C4770;
-extern POLY_FT4 *D_800C97F0[];
-extern s16 D_800C9234[];
-extern s16 D_800C9238[];
-extern s16 D_800C923C[];
-/* END E15 FILE */
-/* BEGIN E16 FILE */
-
-/* One sprite of the effect: 14 bytes, 20 entries. */
-typedef struct {
-    u8 start;
-    u8 end;
-    u8 fade;
-    u8 phase;
-    s16 oy;
-    s16 oz;
-    s16 ang;
-    u8 rise;
-    u8 w;
-    u8 h;
-} E16Part;
-
-extern E16Part D_800C6AE4[];
-extern u16 D_800C47B8[][4];
-extern SVECTOR D_800C9250;
-extern s16 D_800C9240[];
-extern s16 D_800C9244[];
-extern s16 D_800C9248[];
-/* END E16 FILE */
-/* BEGIN E17 FILE */
-
-/* One sprite of effect 17: 12 bytes, 24 entries. */
-typedef struct {
-    u8 start;
-    u8 end;
-    u8 unk2;
-    u8 phase;
-    s16 ox;
-    s16 oy;
-    u8 w;
-    u8 h;
-    u8 flip;
-    u8 unkB;
-} E17Part;
-extern u16 D_800C4790[][4];
-extern E17Part D_800C6BFC[];
-extern s16 D_800C6D1C[];
-extern SVECTOR D_800C6D20;
-extern s16 D_800C9258[];
-extern s16 D_800C925C[];
-extern s16 D_800C9260[];
-extern s16 D_800C9270[][8];
-/* END E17 FILE */
 
 /* US 0x8009FCE0 */
 void Fx_DrawFighterEffects(s16 i) {
@@ -535,7 +201,7 @@ void Fx_DrawFighterEffects(s16 i) {
     s16 e2sin;
     s16 e2cos;
     s32 e2rad;
-    E2Gt4 *e2gt;
+    POLY_GT4 *e2gt;
     s32 e2s;
     s32 e2c;
     s16 e2n;
@@ -627,11 +293,11 @@ void Fx_DrawFighterEffects(s16 i) {
     gFxPaused = gBattleFlags & 0x100000;
 #endif
     if (i == 0) {
-        obj = &D_800EEE50;
+        obj = D_800EEE50[0];
         other = 1;
     } else {
         other = 0;
-        obj = &D_800EEF90;
+        obj = D_800EEE50[1];
     }
     depth = 0x8FC;
     if (D_8008D610[2] == 1) {
@@ -800,15 +466,15 @@ void Fx_DrawFighterEffects(s16 i) {
             for (K = 0; K < 2; K++) {
                 if (i == 0) {
                     if (K == 0) {
-                        obj = &D_800EEE50;
+                        obj = D_800EEE50[0];
                     } else {
-                        obj = &D_800EEE70;
+                        obj = &D_800EEE50[0][2];
                     }
                 } else {
                     if (K == 0) {
-                        obj = &D_800EEF90;
+                        obj = D_800EEE50[1];
                     } else {
-                        obj = &D_800EEFB0;
+                        obj = &D_800EEE50[1][2];
                     }
                 }
                 D_800ED020.vx = 0;
@@ -973,7 +639,7 @@ void Fx_DrawFighterEffects(s16 i) {
                 }
             } else {
                 N2 = 13;
-                LM2 = D_800C4AE6;
+                LM2 = D_800C4ACC[13];
                 T = D_800ECF80[i].vz - D_800EDB08[i].vz;
                 if (T < 0) {
                     T = -T;
@@ -1088,7 +754,7 @@ void Fx_DrawFighterEffects(s16 i) {
         s32 g_2a;
         s32 f_2a;
         s32 f_2b;
-        E2Gt4 *e2gt_2a;
+        POLY_GT4 *e2gt_2a;
         s16 e2ang_2a;
         s32 a_2d;
         s16 py_2d;
@@ -1228,18 +894,18 @@ void Fx_DrawFighterEffects(s16 i) {
                     }
                     gFxReadPtr = D_800EC998;
                     for (K = 0; K < D_800EC058; K++) {
-                        gte_ldv0(&D_800EB8F8[gFxReadPtr[0]]);
-                        gte_ldv1(&D_800EB8F8[gFxReadPtr[1]]);
-                        gte_ldv2(&D_800EB8F8[gFxReadPtr[2]]);
+                        gte_ldv0(&D_800EB8F8[((s16 *)gFxReadPtr)[0]]);
+                        gte_ldv1(&D_800EB8F8[((s16 *)gFxReadPtr)[1]]);
+                        gte_ldv2(&D_800EB8F8[((s16 *)gFxReadPtr)[2]]);
                         gte_rtpt();
                         gte_stsxy3_gt3(&D_800ECFF8[D_800EC322][K]);
                         gte_avsz3();
                         gte_stszotz(&otz);
                         otz >>= 4;
                         if ((u32)otz < 0x400) {
-                            gte_ldv0(&D_800EB8F8[gFxReadPtr[3]]);
+                            gte_ldv0(&D_800EB8F8[((s16 *)gFxReadPtr)[3]]);
                             gte_rtpt();
-                            gte_stsxy0(&D_800ECFF8[D_800EC322][K].w[11]);
+                            gte_stsxy0(&D_800ECFF8[D_800EC322][K].x3);
                             addPrim(&gOt1[D_800972FC].org[otz], &D_800ECFF8[D_800EC322][K]);
                         }
                         gFxReadPtr += 26;
@@ -1252,18 +918,18 @@ void Fx_DrawFighterEffects(s16 i) {
                     }
                     gFxReadPtr = D_800ECA3C;
                     for (K = 0; K < D_800EC05A; K++) {
-                        gte_ldv0(&D_800EB8F8[gFxReadPtr[0]]);
-                        gte_ldv1(&D_800EB8F8[gFxReadPtr[1]]);
-                        gte_ldv2(&D_800EB8F8[gFxReadPtr[2]]);
+                        gte_ldv0(&D_800EB8F8[((s16 *)gFxReadPtr)[0]]);
+                        gte_ldv1(&D_800EB8F8[((s16 *)gFxReadPtr)[1]]);
+                        gte_ldv2(&D_800EB8F8[((s16 *)gFxReadPtr)[2]]);
                         gte_rtpt();
                         gte_stsxy3_gt3(&D_800ED638[D_800EC322][K]);
                         gte_avsz3();
                         gte_stszotz(&otz);
                         otz >>= 4;
                         if ((u32)otz < 0x400) {
-                            gte_ldv0(&D_800EB8F8[gFxReadPtr[3]]);
+                            gte_ldv0(&D_800EB8F8[((s16 *)gFxReadPtr)[3]]);
                             gte_rtpt();
-                            gte_stsxy0(&D_800ED638[D_800EC322][K].w[11]);
+                            gte_stsxy0(&D_800ED638[D_800EC322][K].x3);
                             if (gFxOn[2][i] == 1) {
                                 A = c_2a + 0x3E000000;
                                 B = g_2a + 0x3E000000;
@@ -1275,10 +941,10 @@ void Fx_DrawFighterEffects(s16 i) {
                                 B = A;
                             }
                             D_800EC6F0 = (POLY_FT4 *)(e2gt_2a = &D_800ED638[D_800EC322][K]);
-                            e2gt_2a->w[1] = A;
-                            e2gt_2a->w[7] = A;
-                            e2gt_2a->w[4] = B;
-                            e2gt_2a->w[10] = B;
+                            ((PrimWords *)e2gt_2a)->w[1] = A;
+                            ((PrimWords *)e2gt_2a)->w[7] = A;
+                            ((PrimWords *)e2gt_2a)->w[4] = B;
+                            ((PrimWords *)e2gt_2a)->w[10] = B;
                             setaddr(&D_800ED638[D_800EC322][K], getaddr(&gOt1[D_800972FC].org[otz]));
                             setaddr(&gOt1[D_800972FC].org[otz], &D_800ED638[D_800EC322][K]);
                         }
@@ -1688,12 +1354,12 @@ e2_end:;
             }
             for (K = 0; K < 2; K++) {
                 if (i == 0) {
-                    obj = &D_800EEE80;
+                    obj = &D_800EEE50[0][3];
                     if (K != 0) {
                         obj++;
                     }
                 } else {
-                    obj = &D_800EEFC0;
+                    obj = &D_800EEE50[1][3];
                     if (K != 0) {
                         obj++;
                     }
@@ -1826,7 +1492,7 @@ e2_end:;
             } else if (gFxSizeClass[i] == 1) {
                 C = 6;
                 N2 = 14;
-                LM2 = D_800C4AE8;
+                LM2 = D_800C4ACC[14];
                 T = D_800EC1E8[i].vz - D_800ED650[i].vz;
                 if (T < 0) {
                     T = -T;
@@ -2095,12 +1761,12 @@ e2_end:;
             }
             for (K = 0; K < 2; K++) {
                 if (i == 0) {
-                    obj = &D_800EEEA0;
+                    obj = &D_800EEE50[0][5];
                     if (K != 0) {
                         obj++;
                     }
                 } else {
-                    obj = &D_800EEFE0;
+                    obj = &D_800EEE50[1][5];
                     if (K != 0) {
                         obj++;
                     }
@@ -2230,7 +1896,7 @@ e2_end:;
                 }
             } else {
                 N2 = 10;
-                LIM = D_800C4B08;
+                LIM = D_800C4AF4[10];
                 T = D_800EC248[i].vz - D_800ED668[i].vz;
                 if (T < 0) {
                     T = -T;
@@ -2540,7 +2206,7 @@ e2_end:;
             }
         }
         if (D_800EC1F8[i] < 24) {
-            obj = &((E6Obj *)&D_800EEE50)[i].d;
+            obj = D_800EEE50[i];
             a_6b = gFxOn[6][i] & 0xFF;
             if (a_6b == 1 || a_6b == 3 || a_6b == 5) {
                 T = gModelHitPos[i].vx;
@@ -2635,12 +2301,12 @@ e6_end:
         }
         gFxReadPtr = D_800EB8F0;
         for (K = 0; K < D_800ED664; K++) {
-            gte_ldv0(&D_800EB8F8[gFxReadPtr[0]]);
-            gte_ldv1(&D_800EB8F8[gFxReadPtr[1]]);
-            gte_ldv2(&D_800EB8F8[gFxReadPtr[2]]);
+            gte_ldv0(&D_800EB8F8[((s16 *)gFxReadPtr)[0]]);
+            gte_ldv1(&D_800EB8F8[((s16 *)gFxReadPtr)[1]]);
+            gte_ldv2(&D_800EB8F8[((s16 *)gFxReadPtr)[2]]);
             gte_rtpt();
             gte_stsxy3_ft4(&D_800EC0E8[D_800EC322][K]);
-            gte_ldv0(&D_800EB8F8[gFxReadPtr[3]]);
+            gte_ldv0(&D_800EB8F8[((s16 *)gFxReadPtr)[3]]);
             gte_rtpt();
             gte_stsxy0(&D_800EC0E8[D_800EC322][K].x3);
             gte_avsz3();
@@ -2700,12 +2366,12 @@ e6_end:
         }
         gFxReadPtr = D_800EC1E4;
         for (K = 0; K < D_800EDAF8; K++) {
-            gte_ldv0(&D_800EB8F8[gFxReadPtr[0]]);
-            gte_ldv1(&D_800EB8F8[gFxReadPtr[1]]);
-            gte_ldv2(&D_800EB8F8[gFxReadPtr[2]]);
+            gte_ldv0(&D_800EB8F8[((s16 *)gFxReadPtr)[0]]);
+            gte_ldv1(&D_800EB8F8[((s16 *)gFxReadPtr)[1]]);
+            gte_ldv2(&D_800EB8F8[((s16 *)gFxReadPtr)[2]]);
             gte_rtpt();
             gte_stsxy3_ft4(&D_800ECA00[D_800EC322][K]);
-            gte_ldv0(&D_800EB8F8[gFxReadPtr[3]]);
+            gte_ldv0(&D_800EB8F8[((s16 *)gFxReadPtr)[3]]);
             gte_rtpt();
             gte_stsxy0(&D_800ECA00[D_800EC322][K].x3);
             gte_avsz3();
@@ -2735,9 +2401,9 @@ e6_end:
         s16 r_9a;
         POLY_FT4 *p_9a;
         if (i == 0) {
-            obj = &D_800EEE50;
+            obj = D_800EEE50[0];
         } else {
-            obj = &D_800EEF90;
+            obj = D_800EEE50[1];
         }
         Model_SetObjPos(obj, 0, 0, 0);
         n_9a = 7;
@@ -2837,9 +2503,9 @@ e6_end:
         POLY_FT4 *p_10b;
         POLY_FT4 *p_10c;
         if (i == 0) {
-            obj = &D_800EEE50;
+            obj = D_800EEE50[0];
         } else {
-            obj = &D_800EEF90;
+            obj = D_800EEE50[1];
         }
         Model_SetObjPos(obj, 0, 0, 0);
         D_800ECBD6 = 4;
@@ -3332,7 +2998,7 @@ e6_end:
             gFxOn[15][i] = -1;
         }
         rot = D_800C4770;
-        mdl_15a = &((E15Model *)&D_800EEE50)[D_800C9238[i]].obj;
+        mdl_15a = D_800EEE50[D_800C9238[i]];
         mdl_15a->coord2->coord = rot;
         mdl_15a->coord2->flg = 0;
         mdl_15a->coord2->coord.t[0] = (s16)gModelHitPos[D_800C9238[i]].vx;
@@ -3456,7 +3122,7 @@ e6_end:
                 }
                 D_800C9250.vx = 0;
                 D_800C9250.vy = 0;
-                mdl_16a = &((E15Model *)&D_800EEE50)[D_800C9244[i]].obj;
+                mdl_16a = D_800EEE50[D_800C9244[i]];
                 mdl_16a->coord2->coord = rot;
                 mdl_16a->coord2->flg = 0;
                 mdl_16a->coord2->coord.t[0] = (s16)gModelHitPos[D_800C9244[i]].vx;
@@ -3553,7 +3219,7 @@ e6_end:
             }
         }
         rot = D_800C4770;
-        mdl_17a = &((E15Model *)&D_800EEE50)[D_800C925C[i]].obj;
+        mdl_17a = D_800EEE50[D_800C925C[i]];
         mdl_17a->coord2->coord = rot;
         mdl_17a->coord2->flg = 0;
         mdl_17a->coord2->coord.t[0] = (s16)gModelHitPos[D_800C925C[i]].vx;

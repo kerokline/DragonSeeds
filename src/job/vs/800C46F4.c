@@ -1,4 +1,4 @@
-#include "common.h"
+#include "vs.h"
 
 void Pad_SetVibration(s32 arg0, s32 arg1, s32 arg2);
 

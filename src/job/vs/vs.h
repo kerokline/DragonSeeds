@@ -1,0 +1,1111 @@
+#ifndef VS_H
+#define VS_H
+
+/* What JOB/VS.X defines: its types and its data. Each C file declares the
+   functions that it calls. The objects of the exe are in exe.h. */
+
+#include "common.h"
+#include "disc_types.h"
+#include "layout.h"
+#include "exe.h"
+
+/* ------------------------------------------------- primitives of libgpu */
+
+typedef struct {
+    s16 vx, vy;
+} DVECTOR;
+LAYOUT_SIZE(DVECTOR, 4);
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad1;
+} POLY_FT3;
+LAYOUT_SIZE(POLY_FT3, 0x20);
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad1;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad2;
+} POLY_FT4;
+LAYOUT_SIZE(POLY_FT4, 0x28);
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    u8 r1, g1, b1, p1;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    u8 r2, g2, b2, p2;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad2;
+    u8 r3, g3, b3, p3;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad3;
+} POLY_GT4;
+LAYOUT_SIZE(POLY_GT4, 0x34);
+
+/* ------------------------------------------------------ types of .rodata */
+
+/* A radius table of effect 5 of Fx_DrawFighterEffects, which copies it. */
+typedef struct {
+    s16 v[24];
+} Tbl30;
+LAYOUT_SIZE(Tbl30, 0x30);
+
+/* A panel of the battle intro. */
+typedef struct {
+    u16 unk0;
+    u16 unk2;
+    u16 unk4;
+    u16 unk6;
+    u16 unk8;
+    u16 unkA;
+} IntroPanel;
+LAYOUT_SIZE(IntroPanel, 0xC);
+
+/* A sprite of the command menu: its place, its size and its texture place. */
+typedef struct {
+    u16 x, y, w, h;
+    u8 u, pad9, v, padB;
+} Row12;
+LAYOUT_SIZE(Row12, 0xC);
+
+typedef struct {
+    Row12 a;
+    Row12 b;
+} Row24;
+LAYOUT_SIZE(Row24, 0x18);
+
+/* A sprite of the end of a battle, in the form of Row12. JP has two rows
+   less. */
+typedef struct {
+    s16 unk0;
+    u16 unk2;
+    u16 unk4;
+    u16 unk6;
+    u8 unk8;
+    u8 pad9;
+    u8 unkA;
+    u8 padB;
+} EndSprite;
+LAYOUT_SIZE(EndSprite, 0xC);
+
+#ifdef VERSION_JP
+#define END_SPRITES 6
+#else
+#define END_SPRITES 8
+#endif
+
+/* One digit of a number of the battle display. */
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    u16 unk4;
+    u16 unk6;
+    u16 unk8;
+    u16 unkA;
+} DigitSprite;
+LAYOUT_SIZE(DigitSprite, 0xC);
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} VibrationStep;
+LAYOUT_SIZE(VibrationStep, 0xC);
+
+/* ------------------------------------------------- types of the effects */
+
+/* One mote of the aura of a fighter. */
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+} AuraMote;
+LAYOUT_SIZE(AuraMote, 0xC);
+
+/* The texture words of a POLY_FT4: point 0 with the CLUT, point 1 with the
+   texture page, and points 2 and 3. */
+typedef struct {
+    u32 unk0;
+    u32 unk4;
+    u16 unk8;
+    u16 unkA;
+} PrimUv;
+LAYOUT_SIZE(PrimUv, 0xC);
+
+/* One sprite of effect 15. */
+typedef struct {
+    u8 start;
+    u8 end;
+    u8 fade;
+    u8 phase;
+    s16 ox;
+    s16 oy;
+    u8 wtop;
+    u8 wbot;
+    u8 h;
+    u8 rise;
+} E15Part;
+LAYOUT_SIZE(E15Part, 0xC);
+
+/* One sprite of effect 16. */
+typedef struct {
+    u8 start;
+    u8 end;
+    u8 fade;
+    u8 phase;
+    s16 oy;
+    s16 oz;
+    s16 ang;
+    u8 rise;
+    u8 w;
+    u8 h;
+} E16Part;
+LAYOUT_SIZE(E16Part, 0xE);
+
+/* One sprite of effect 17. */
+typedef struct {
+    u8 start;
+    u8 end;
+    u8 unk2;
+    u8 phase;
+    s16 ox;
+    s16 oy;
+    u8 w;
+    u8 h;
+    u8 flip;
+    u8 unkB;
+} E17Part;
+LAYOUT_SIZE(E17Part, 0xC);
+
+/* One part of the effect of Fx_DrawChargeFire10. */
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u16 unk2;
+    u16 unk4;
+} BeamPart;
+LAYOUT_SIZE(BeamPart, 6);
+
+/* One part of the effect of Fx_DrawChargeAqua10. */
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
+    u16 unk4;
+    u16 unk6;
+} ArcPart;
+LAYOUT_SIZE(ArcPart, 8);
+
+/* Two kinds of parts of the effect of Fx_DrawChargeStorm10. */
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
+    s16 unk4;
+    u16 unk6;
+    u16 unk8;
+    u16 unkA;
+    u16 unkC;
+    u16 unkE;
+} StormPart;
+LAYOUT_SIZE(StormPart, 0x10);
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
+    s16 unk4;
+    s16 unk6;
+    u16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+} StormArc;
+LAYOUT_SIZE(StormArc, 0x12);
+
+/* Two kinds of sprites of Fx_DrawShotLarge. */
+typedef struct {
+    u8 b0, b1, b2, b3;
+    s16 e4;
+    u16 e6;
+    s16 e8;
+    s16 eA;
+    s16 eC;
+} Rec14;
+LAYOUT_SIZE(Rec14, 0xE);
+
+typedef struct {
+    u8 b0, b1, b2, b3;
+    s16 e4;
+    s8 b6;
+    s8 b7;
+    u8 b8;
+    s8 b9;
+} Rec10;
+LAYOUT_SIZE(Rec10, 0xA);
+
+/* A mesh of Fx_DrawShotLarge: its points, its faces of 3 points and its faces
+   of 4 points. tp and qp are the primitives of the two kinds of faces. */
+typedef struct {
+    s16 *pn; /* the count of the points */
+    SVECTOR *v;
+    s16 *pt; /* the count of tri */
+    s16 (*tri)[3];
+    void **tp;
+    s16 *pq; /* the count of quad */
+    s16 (*quad)[4];
+    void **qp;
+} Mesh;
+LAYOUT_SIZE_PS1(Mesh, 0x20);
+
+/* The texture places of one animation frame, as Fx_ReadUv writes them. */
+typedef struct {
+    s16 unk[10];
+} UvList;
+LAYOUT_SIZE(UvList, 0x14);
+
+/* ------------------------------------------------- types of the battle */
+
+/* The start of a model: its place and its rotation. */
+typedef struct {
+    s32 t[3];
+    s32 r[3];
+} CoordStart;
+LAYOUT_SIZE(CoordStart, 0x18);
+
+/* A light: its direction and its color. */
+typedef struct {
+    s32 vx;
+    s32 vy;
+    s32 vz;
+    s32 r;
+    s32 g;
+    s32 b;
+} LightStart;
+LAYOUT_SIZE(LightStart, 0x18);
+
+/* One round, for the list that Battle_EnterCommands writes. */
+typedef struct {
+    u16 a, b, c;
+    u8 d, e, f, g, h;
+    u8 pad[1];
+} LogRow;
+LAYOUT_SIZE(LogRow, 0xC);
+
+/* The values of a fighter that Battle_Init takes from the save. */
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+    s32 unk20;
+    s32 unk24;
+    s32 unk28;
+    s32 unk2C;
+    s32 unk30;
+    s32 unk34;
+    s32 unk38;
+    s32 unk3C;
+} FighterStats;
+LAYOUT_SIZE(FighterStats, 0x40);
+
+/* The values of a fighter that change in a battle. */
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+    s32 unk20;
+} FighterStatus;
+LAYOUT_SIZE(FighterStatus, 0x24);
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+} FighterAnim;
+LAYOUT_SIZE(FighterAnim, 0x14);
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} Vibration;
+LAYOUT_SIZE(Vibration, 8);
+
+/* The camera on a circle around its target. */
+typedef struct {
+    SVECTOR rot;
+    SVECTOR pos;
+} CamOrbit;
+LAYOUT_SIZE(CamOrbit, 0x10);
+
+/* The steps of the camera. unk0 is an angle, unk4 is its range. */
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+} CamSwing;
+LAYOUT_SIZE(CamSwing, 0x10);
+
+/* The view as it was the last time: the place and the target. */
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+} ViewLine;
+LAYOUT_SIZE(ViewLine, 0x18);
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} Rect;
+LAYOUT_SIZE(Rect, 8);
+
+/* A primitive of libgpu that sets the draw area (DR_AREA). */
+typedef struct {
+    u32 unk0[3];
+} ClipArea;
+LAYOUT_SIZE(ClipArea, 0xC);
+
+/* The phases of a battle. US has one more: the pause. */
+#ifdef VERSION_JP
+#define BATTLE_PHASES 8
+#else
+#define BATTLE_PHASES 9
+#endif
+
+/* The button sets of the command menu. */
+#ifdef VERSION_JP
+#define PAD_SETS 1
+#else
+#define PAD_SETS 4
+#endif
+
+/* ------------------------------------------------------ data_files.c */
+
+#ifdef VERSION_JP
+#define D_8009E2B0_LEN 13
+#else
+#define D_8009E2B0_LEN 10
+#endif
+extern DISC_CONST Tbl30 D_8009D718;
+extern DISC_CONST Tbl30 D_8009D748;
+extern DISC_CONST u16 D_8009D778[2][2];
+extern DISC_CONST u8 D_8009D780[2862];
+extern DISC_CONST u8 D_8009E2B0[D_8009E2B0_LEN];
+extern DISC_CONST u8 D_8009E2BC[13];
+extern DISC_CONST u8 D_8009E2CC[10];
+extern DISC_CONST u8 D_8009E2D8[10];
+extern DISC_CONST u8 D_8009E2E4[15];
+extern DISC_CONST IntroPanel D_8009E2F4[2];
+
+/* ------------------------------------------------------- data_menu.c */
+
+extern DISC_CONST Row12 D_8009E324[2];
+extern DISC_CONST Row24 D_8009E33C[2][2];
+extern DISC_CONST s32 D_8009E39C[2][2];
+extern DISC_CONST s32 D_8009E3AC[4];
+extern DISC_CONST Row12 D_8009E3BC[6];
+extern DISC_CONST EndSprite D_8009E404[END_SPRITES];
+
+/* -------------------------------------------------------- data_hud.c */
+
+extern DISC_CONST s32 D_8009E4E0[3][2];
+extern DISC_CONST DigitSprite D_8009E4F8[3][10];
+extern DISC_CONST s32 D_8009E660[3];
+
+/* -------------------------------------------------- data_vibration.c */
+
+extern DISC_CONST VibrationStep D_8009E674[3];
+
+/* ------------------------------------------------------------ data.c */
+
+extern s16 gFxAuraType[2];
+extern VECTOR D_800C4750;
+extern MATRIX D_800C4770;
+extern u16 D_800C4790[5][4];
+extern u16 D_800C47B8[8][4];
+extern u16 D_800C47F8[8][4];
+extern s16 D_800C4838;
+extern u16 D_800C483C[3];
+extern AuraMote D_800C4844[2][16];
+extern PrimUv D_800C49C4[3];
+extern PrimUv D_800C49E8;
+extern PrimUv D_800C49F4;
+extern PrimUv D_800C4A00;
+extern PrimUv D_800C4A0C;
+extern PrimUv D_800C4A18;
+extern PrimUv D_800C4A24;
+extern PrimUv D_800C4A30;
+extern PrimUv D_800C4A3C;
+extern PrimUv D_800C4A48;
+extern PrimUv D_800C4A54[2];
+extern u16 D_800C4A6C[6];
+extern u16 D_800C4A78[6];
+extern s32 D_800C4A84[6][3];
+extern s16 D_800C4ACC[20];
+extern s16 D_800C4AF4[20];
+extern s16 D_800C4B1C[16];
+extern u16 D_800C4B3C[16];
+extern u16 D_800C4B5C[16];
+extern s16 D_800C4B7C[16];
+extern s16 D_800C4B9C[16];
+extern u16 D_800C4BBC[16];
+extern s16 D_800C4BDC[2][17];
+extern s16 D_800C4C20[2][17];
+extern s16 D_800C4C64[18];
+extern u16 D_800C4C88[12];
+extern u8 D_800C4CA0[6][25];
+extern u8 D_800C4D38[6][25];
+extern s16 D_800C4DD0[6];
+extern u16 D_800C4DDC[50];
+extern u16 D_800C4E40[50];
+extern u16 D_800C4EA4[50];
+extern u16 D_800C4F08[50];
+extern u16 D_800C4F6C[50];
+extern u16 D_800C4FD0[50];
+extern u16 D_800C5034[50];
+extern s16 D_800C5098[14][91];
+extern s16 D_800C5A8C[50][36];
+extern s16 D_800C689C[64];
+extern s16 D_800C691C[10];
+extern s16 D_800C6930[10];
+extern s16 D_800C6944[10];
+extern s16 D_800C6958[10];
+extern u16 D_800C696C[4];
+extern u16 D_800C6974[4];
+extern E15Part D_800C697C[30];
+extern E16Part D_800C6AE4[20];
+extern E17Part D_800C6BFC[24];
+#ifndef VERSION_JP
+extern s16 D_800C6D1C[2];
+#endif
+extern SVECTOR D_800C6D20;
+extern s16 D_800C6D28[4];
+extern s16 D_800C6D30[4];
+extern BeamPart D_800C6D38[30];
+#ifndef VERSION_JP
+extern s16 D_800C6DEC[2];
+#endif
+extern s16 D_800C6DF0[8];
+extern ArcPart D_800C6E00[10];
+#ifndef VERSION_JP
+extern s16 D_800C6E50[2];
+#endif
+extern s16 D_800C6E54[4];
+extern StormPart D_800C6E5C[32];
+extern StormArc D_800C705C[8];
+#ifndef VERSION_JP
+extern s16 D_800C70EC[2];
+#endif
+extern u16 D_800C70F0[2];
+extern s16 D_800C70F4[6];
+extern u8 D_800C7100[4][2];
+extern SVECTOR D_800C7108;
+extern s16 D_800C7110[6];
+extern s32 D_800C711C[6];
+extern s16 D_800C7134[10];
+extern Rec14 D_800C7148[27];
+extern Rec14 D_800C72C4[16];
+extern Rec14 D_800C73A4[32];
+extern Mesh D_800C7564[6];
+extern s16 D_800C7624[4];
+extern Rec10 D_800C762C[32];
+extern Rec10 D_800C776C[32];
+extern Rec10 D_800C78AC[4];
+extern Rec10 *D_800C78D4[3];
+extern u8 D_800C78E0[4];
+extern u8 D_800C78E4[4];
+extern u8 D_800C78E8[4];
+extern s16 D_800C78EC[4];
+extern s32 D_800C78F4[2];
+extern s16 D_800C78FC[8];
+
+/* ----------------------------------------------------- data_battle.c */
+
+extern s32 D_800C790C[12];
+extern void (*gBattlePhaseFuncs[BATTLE_PHASES])(void)
+   ;
+extern u32 *PS1_FIXED gFighterMotionData[2];
+extern s32 D_800C7968[2];
+extern u32 *PS1_FIXED D_800C7970[4];
+extern u32 *PS1_FIXED D_800C7980[2];
+extern s32 D_800C7988[10][11];
+extern u8 *D_800C7B40[20][11];
+extern u8 *D_800C7EB0[4];
+extern s32 D_800C7EC0[PAD_SETS][8];
+extern s32 D_800C7F40[7];
+extern s32 D_800C7F5C[2];
+extern u8 D_800C7F64[8];
+extern u8 D_800C7F6C[8];
+extern u8 D_800C7F74[8];
+extern u16 D_800C7F7C[6][4][3][6];
+extern u16 D_800C82DC[3][4][3][6][6];
+extern s32 D_800C8CFC[7];
+extern u8 D_800C8D18[8];
+extern u8 D_800C8D20[8];
+extern void (*gCommandFuncs[7])(void);
+extern s32 D_800C8D44[2];
+extern s32 D_800C8D4C[2];
+extern s32 D_800C8D54[2];
+extern s32 D_800C8D5C[7];
+extern s32 D_800C8D78[7];
+extern s32 D_800C8D94[7];
+extern s32 D_800C8DB0[7];
+extern s32 D_800C8DCC[2];
+extern s32 D_800C8DD4[2];
+extern s32 D_800C8DDC[2];
+extern s32 D_800C8DE4[2];
+extern s32 D_800C8DEC[2];
+extern u16 D_800C8DF4[8];
+extern s32 D_800C8E04[4];
+extern s32 D_800C8E14[2];
+extern u8 D_800C8E1C[12];
+extern void (*gEvadeFuncs[5])(void);
+extern s32 D_800C8E3C[4];
+extern void (*gBattleEndFuncs[4])(void);
+extern s32 D_800C8E5C[2];
+extern s32 D_800C8E64[2];
+extern s32 D_800C8E6C[2];
+extern u8 D_800C8E74[10][16];
+extern u8 D_800C8F14[10][11];
+extern u16 D_800C8F84[2];
+extern CoordStart D_800C8F88[6];
+extern s32 D_800C9018[5][5];
+extern s32 D_800C907C[4];
+extern u8 D_800C908C[5][5];
+extern LightStart D_800C90A8[3];
+extern s32 D_800C90F0[4];
+extern u32 *PS1_FIXED D_800C9100[2];
+extern s16 D_800C9108[12];
+extern s32 D_800C9120[5];
+extern s32 D_800C9134[5];
+extern s32 D_800C9148[5];
+extern s32 D_800C915C[2];
+extern s32 D_800C9164[5];
+extern s32 D_800C9178[4];
+extern s32 D_800C9188[2];
+extern u32 D_800C9190[2];
+extern u8 D_800C9198[2][4];
+extern void (*gFxSeqFuncs[4])(void);
+extern s32 D_800C91B0[7][2];
+extern s32 D_800C91E8[6][3];
+
+/* ---------------------------------------------------- data_effects.c */
+
+extern s16 D_800C9230[2];
+extern s16 D_800C9234[2];
+extern s16 D_800C9238[2];
+extern s16 D_800C923C[2];
+extern s16 D_800C9240[2];
+extern s16 D_800C9244[2];
+extern s16 D_800C9248[2];
+extern SVECTOR D_800C9250;
+extern s16 D_800C9258[2];
+extern s16 D_800C925C[2];
+extern s16 D_800C9260[2];
+extern s16 D_800C9270[2][8];
+extern s16 D_800C9290[2][5];
+extern s16 D_800C92B0[2][5];
+extern s16 D_800C92C8[2][2];
+extern s16 D_800C92D0;
+extern s16 D_800C92E0[2][8];
+extern s16 D_800C9300[2][8];
+extern Rec10 *D_800C9320;
+extern s32 D_800C9328[2];
+extern s16 D_800C9330;
+extern u8 *gFxPrimAlloc;
+extern POLY_FT4 *D_800C9340[4];
+extern POLY_FT4 *D_800C9350[4];
+extern SVECTOR D_800C9360[16];
+extern POLY_FT4 *D_800C93E0[4];
+extern POLY_FT4 *D_800C93F0[4];
+extern POLY_FT4 *D_800C9400[4];
+extern SVECTOR D_800C9410[16];
+extern SVECTOR D_800C9490[16];
+extern SVECTOR D_800C9510[32];
+extern POLY_GT4 *D_800C9610[4];
+extern POLY_FT4 *D_800C9620[4];
+extern POLY_FT4 *D_800C9630[4];
+extern POLY_FT3 *D_800C9640[4];
+extern POLY_FT4 *D_800C9650[4];
+extern SVECTOR D_800C9660[34];
+extern SVECTOR D_800C9770[16];
+extern POLY_FT4 *D_800C97F0[4];
+extern SVECTOR D_800C9800[32];
+extern POLY_FT4 *D_800C9900[4];
+extern POLY_FT4 *D_800C9910[4];
+extern s16 D_800C9920;
+extern SVECTOR D_800C9930[58];
+extern s16 D_800C9B00;
+extern s16 D_800C9B10[16][3];
+extern void *D_800C9B70[4];
+extern s16 D_800C9B80;
+extern s16 D_800C9B90[48][4];
+extern void *D_800C9D10[4];
+extern s16 D_800C9D20;
+extern SVECTOR D_800C9D30[97];
+extern s16 D_800CA038;
+extern s16 D_800CA040[16][3];
+extern void *D_800CA0A0[4];
+extern s16 D_800CA0B0;
+extern s16 D_800CA0C0[80][4];
+extern void *D_800CA340[4];
+extern void *D_800CA350[4];
+extern void *D_800CA360[4];
+extern void *D_800CA370[4];
+extern void *D_800CA380[4];
+extern SVECTOR D_800CA390[32];
+extern SVECTOR D_800CA490[32];
+extern SVECTOR D_800CA590[32];
+extern SVECTOR D_800CA690[16];
+extern s16 D_800CA710;
+extern SVECTOR D_800CA720[58];
+extern s16 D_800CA8F0;
+extern s16 D_800CA900[16][3];
+extern void *D_800CA960[4];
+extern s16 D_800CA970;
+extern s16 D_800CA980[48][4];
+extern void *D_800CAB00[4];
+extern SVECTOR D_800CAB10[32];
+extern SVECTOR D_800CAC10[32];
+extern s16 D_800CAD10;
+extern SVECTOR D_800CAD20[34];
+extern s16 D_800CAE30;
+extern s16 D_800CAE40[64][3];
+extern void *D_800CAFC0[4];
+extern s16 D_800CAFD0;
+extern SVECTOR D_800CAFE0[58];
+extern s16 D_800CB1B0;
+extern s16 D_800CB1C0[16][3];
+extern void *D_800CB220[4];
+extern s16 D_800CB230;
+extern s16 D_800CB240[48][4];
+extern void *D_800CB3C0[4];
+extern s16 D_800CB3D0;
+extern SVECTOR D_800CB3E0[65];
+extern s16 D_800CB5E8;
+extern s16 D_800CB5F0[16][3];
+extern void *D_800CB650[4];
+extern s16 D_800CB660;
+extern s16 D_800CB670[48][4];
+extern void *D_800CB7F0[4];
+extern POLY_FT4 *D_800CB800[4];
+extern POLY_FT4 *D_800CB810[4];
+extern POLY_FT4 D_800CB820[2];
+extern u8 D_800CB870[0x20000];
+
+/* ------------------------------------------------------- data_work.c */
+
+extern s16 D_800EB870[2];
+extern s16 gFxDone[30][2];
+extern u16 *D_800EB8F0;
+extern u16 *gFxReadPtr;
+extern SVECTOR D_800EB8F8[100];
+extern s16 D_800EBC18[2][50];
+extern s16 D_800EBCE0[2][10];
+extern SVECTOR D_800EBD08[32];
+extern s16 D_800EBE08[2][40];
+extern s16 D_800EBEA8[2];
+extern s16 D_800EBEAC[2];
+extern UvList D_800EBEB0[20];
+extern s16 D_800EC040[10];
+extern s16 D_800EC054[2];
+extern s16 D_800EC058;
+extern s16 D_800EC05A;
+extern s16 D_800EC05C;
+extern s16 gVirtualBattle;
+extern s16 D_800EC060;
+extern s16 D_800EC068[2][24];
+extern s16 gFxAction[6][2];
+extern POLY_FT4 *D_800EC0E8[4];
+extern s16 gFxType[2];
+extern s16 gFxFrame[2];
+extern s16 gFxActionPrev[6][2];
+extern s16 D_800EC118[2][50];
+extern s16 D_800EC1E0[2];
+extern u16 *D_800EC1E4;
+extern SVECTOR D_800EC1E8[2];
+extern s16 D_800EC1F8[2];
+extern s16 D_800EC200[2][16];
+extern u16 D_800EC240;
+extern SVECTOR D_800EC248[2];
+extern s16 D_800EC258[2][50];
+extern s16 D_800EC320;
+extern s16 D_800EC322;
+extern s16 D_800EC328[2][20];
+extern s16 D_800EC378[2][50];
+extern SVECTOR D_800EC440[32];
+extern s16 D_800EC540[2][50];
+extern s16 D_800EC608[2][50];
+extern SVECTOR D_800EC6D0[2];
+extern s16 D_800EC6E0[2];
+extern s16 D_800EC6E4[2];
+extern s16 D_800EC6E8[2];
+extern s16 D_800EC6EC[2];
+extern void *D_800EC6F0;
+extern s16 D_800EC6F4[2];
+extern s16 D_800EC6F8[6][2];
+extern s16 D_800EC738[2][24];
+extern s16 D_800EC798[2][24];
+extern POLY_FT4 *D_800EC7F8[4];
+extern POLY_FT4 *D_800EC808[4][8];
+extern u16 gFxHitScale[2];
+extern s16 D_800EC898[2][40];
+extern s16 D_800EC938[2][24];
+extern u16 *D_800EC998;
+extern s16 D_800EC9A0[2][24];
+extern POLY_FT4 *D_800ECA00[4];
+extern s16 D_800ECA10[2];
+extern POLY_FT4 *D_800ECA18[4];
+extern POLY_FT4 *D_800ECA28[4];
+extern s16 D_800ECA38;
+extern u16 *D_800ECA3C;
+extern s16 D_800ECA40[2];
+extern SVECTOR D_800ECA48[32];
+extern s16 D_800ECB48[2];
+extern s16 D_800ECB50[2][16];
+extern POLY_FT4 *D_800ECB90[4][4];
+extern s16 D_800ECBD0;
+extern u16 D_800ECBD2;
+extern s16 D_800ECBD4;
+extern s16 D_800ECBD6;
+extern u16 D_800ECBD8[2][50];
+extern u16 D_800ECCA0[2][50];
+extern u16 D_800ECD68[2][50];
+extern SVECTOR D_800ECE30[32];
+extern s16 gFxSizeClass[2];
+extern s16 D_800ECF38[2][16];
+extern s16 gFxChargeTimer[2];
+extern SVECTOR D_800ECF80[2];
+extern s16 D_800ECF90;
+extern POLY_FT4 *D_800ECF98[4][5];
+extern POLY_GT4 *D_800ECFF8[4];
+extern s16 D_800ED008[2];
+extern s16 D_800ED00C[2];
+extern POLY_FT4 *D_800ED010[4];
+extern SVECTOR D_800ED020;
+extern SVECTOR D_800ED028;
+extern SVECTOR D_800ED030[2][50];
+extern s16 D_800ED350[2][24];
+extern s16 gFxCritical[2];
+extern s16 D_800ED3B8[2][50];
+extern s16 D_800ED480[2][15];
+extern s16 D_800ED4BC[2];
+extern s16 D_800ED4C0[2][24];
+extern s16 D_800ED520[2][24];
+extern s16 D_800ED580[2];
+extern POLY_FT4 *D_800ED588[4];
+extern s16 D_800ED598[2][15];
+extern s16 D_800ED5D8[2][24];
+extern POLY_GT4 *D_800ED638[4];
+extern s16 D_800ED648[2];
+extern s16 D_800ED64C[2];
+extern SVECTOR D_800ED650[2];
+extern s16 D_800ED660[2];
+extern s16 D_800ED664;
+extern SVECTOR D_800ED668[2];
+extern s16 D_800ED678[2];
+extern s16 D_800ED67C[2];
+extern SVECTOR D_800ED680[2];
+extern POLY_FT4 *D_800ED690[4];
+extern s16 gFxOn[30][2];
+extern s16 D_800ED718;
+extern POLY_FT4 *D_800ED720[4][2];
+extern POLY_GT4 *D_800ED740[4];
+extern POLY_FT4 *D_800ED750[4][2];
+extern s16 D_800ED770;
+extern s16 D_800ED772;
+extern s16 D_800ED774[2];
+extern POLY_FT4 *D_800ED778[4][2];
+extern s16 D_800ED798;
+extern POLY_FT4 *D_800ED7A0[4];
+extern SVECTOR D_800ED7B0[2][50];
+#ifndef VERSION_JP
+extern s32 gFxPaused;
+#endif
+extern s16 D_800EDAD4[2];
+extern s16 D_800EDAE0[2];
+extern s16 D_800EDAE4[2];
+extern s16 D_800EDAE8[2];
+extern s16 D_800EDAEC[2];
+extern s16 D_800EDAF0[2];
+extern s16 D_800EDAF4[2];
+extern s16 D_800EDAF8;
+extern u16 D_800EDAFA;
+extern u16 D_800EDAFC;
+extern s16 D_800EDB00[2];
+extern SVECTOR D_800EDB08[2];
+extern s32 gFlashStep;
+extern s32 gFlashMode;
+extern s32 D_800EDB20[2];
+extern s32 D_800EDB30;
+extern s32 gPendingDamage[2];
+extern s32 gCamOrbitMotion;
+extern VECTOR D_800EDB48;
+extern s32 gEvadeState;
+extern s32 gFlashLevel;
+extern s32 gCommands[2][2];
+extern s32 gBattleRound;
+extern s16 gFxSeq[2];
+extern CamSwing D_800EDB80;
+extern s32 gCommandInput[2][2];
+extern s32 D_800EDBA0;
+extern Vibration gVibration[2];
+extern FighterAnim gFighterAnim[2];
+extern CamOrbit gCamOrbit;
+extern s32 D_800EDBF0;
+extern s32 D_800EDBF4;
+extern s32 D_800EDBF8;
+extern s32 gFxSeqFighter;
+extern s32 gBattleFlags;
+extern LogRow D_800EDC08[100];
+extern void (*D_800EE0B8)(void);
+extern s16 D_800EE0C0[3];
+extern void (*D_800EE0C8)(void);
+extern s32 D_800EE0CC;
+extern void (*D_800EE0D0)(void);
+extern s32 D_800EE0E8[5];
+extern void (*D_800EE0FC)(void);
+extern POLY_FT4 D_800EE100[2][5];
+extern POLY_FT4 D_800EE290[2][10];
+extern s32 gCommandUser;
+extern FighterStats D_800EE5B8[2];
+extern SVECTOR D_800EE640;
+extern DVECTOR D_800EE660[22][22];
+extern s32 gBattleTurn;
+extern FighterStatus gFighterStatus[2];
+extern s16 gAiMood[2];
+extern s32 D_800EEE4C;
+extern GsDOBJ2 D_800EEE50[2][20];
+extern ClipArea D_800EF0D0[2];
+extern s32 gCamMode;
+extern void (*D_800EF0EC)(void);
+extern Rect D_800EF0F0;
+extern s32 D_800EF0F8[22][22];
+extern s32 gCommandTarget;
+extern s32 gSeRequest[2];
+extern GsCOORDINATE2 D_800EF898[2][20];
+extern s32 gBattlePhase;
+extern GsCOORDINATE2 D_800F0520;
+#ifndef VERSION_JP
+extern s32 gBattlePadPressed;
+#endif
+extern SVECTOR D_800F0578[2][20];
+extern POLY_GT4 D_800F06B8[2][441];
+extern s32 gArenaId;
+extern ClipArea D_800FB9E8[2];
+extern SVECTOR D_800FBA00;
+#ifndef VERSION_JP
+extern s32 gBattlePausedPhase;
+#endif
+extern ViewLine D_800FBA10;
+#ifndef VERSION_JP
+extern s32 D_800FBA30;
+#endif
+
+/* ------------------------------------- bytes that no C reads (UNKNOWN) */
+
+extern u8 D_800C4760[0x10];
+extern u8 D_800C924C[4];
+extern u8 D_800C9264[0xC];
+extern u8 D_800C92A4[0xC];
+extern u8 D_800C92C4[4];
+extern u8 D_800C92D4[0xC];
+extern u8 D_800C9324[4];
+extern u8 D_800C9338[8];
+extern u8 D_800C9924[0xC];
+extern u8 D_800C9B04[0xC];
+extern u8 D_800C9B84[0xC];
+extern u8 D_800C9D24[0xC];
+extern u8 D_800CA03C[4];
+extern u8 D_800CA0B4[0xC];
+extern u8 D_800CA714[0xC];
+extern u8 D_800CA8F4[0xC];
+extern u8 D_800CA974[0xC];
+extern u8 D_800CAD14[0xC];
+extern u8 D_800CAE34[0xC];
+extern u8 D_800CAFD4[0xC];
+extern u8 D_800CB1B4[0xC];
+extern u8 D_800CB234[0xC];
+extern u8 D_800CB3D4[0xC];
+extern u8 D_800CB5EC[4];
+extern u8 D_800CB664[0xC];
+#ifdef VERSION_JP
+extern u8 D_800C72E4_jp[4];
+extern u8 D_800E99B4_jp[4];
+extern u8 D_800E9F6C_jp[4];
+extern u8 D_800E9F78_jp[4];
+extern u8 D_800EA130_jp[4];
+extern u8 D_800EA19C_jp[4];
+extern u8 D_800EA1C0_jp[8];
+extern u8 D_800EA1FC_jp[4];
+extern u8 D_800EA2E4_jp[4];
+extern u8 D_800EA32C_jp[4];
+extern u8 D_800EA40C_jp[4];
+extern u8 D_800EA7F8_jp[8];
+extern u8 D_800EA818_jp[0x28];
+extern u8 D_800EA914_jp[4];
+extern u8 D_800EA9B0_jp[8];
+extern u8 D_800EAABC_jp[4];
+extern u8 D_800EAB54_jp[4];
+extern u8 D_800EAB6C_jp[4];
+extern u8 D_800EAB9C_jp[4];
+extern u8 D_800EACA4_jp[4];
+extern u8 D_800EAD6C_jp[4];
+extern u8 D_800EB0CC_jp[4];
+extern u8 D_800EB114_jp[4];
+extern u8 D_800EB13C_jp[4];
+extern u8 D_800EB5F4_jp[4];
+extern u16 D_800EB5FE_jp;
+extern u8 D_800EB660_jp[0x20];
+extern u8 D_800EBA54_jp[4];
+extern u8 D_800EBDB4_jp[4];
+extern u8 D_800EBE04_jp[4];
+extern u8 D_800EC12C_jp[4];
+extern u8 D_800EC220_jp[8];
+extern u8 D_800EC230_jp[0x18];
+extern u8 D_800EC9E4_jp[4];
+extern u8 D_800EC9FC_jp[4];
+extern u8 D_800ECA48_jp[8];
+extern u8 D_800ECA54_jp[4];
+extern u8 D_800ECA74_jp[4];
+extern u8 D_800ECA9C_jp[4];
+extern u8 D_800ECB1C_jp[4];
+extern u8 D_800ECDB8_jp[4];
+extern u8 D_800ECDF4_jp[4];
+extern u8 D_800ECE44_jp[4];
+extern u8 D_800ED5E4_jp[4];
+extern u8 D_800ED924_jp[0xC];
+extern u8 D_800EE608_jp[4];
+extern u8 D_800F9A8C_jp[4];
+extern u8 D_800F9ABC_jp[4];
+extern u8 D_800F9AD8_jp[8];
+#else
+extern u8 D_800EB874[4];
+extern u8 D_800EC064[4];
+extern u8 D_800EC0E0[8];
+extern u8 D_800EC1FC[4];
+extern u8 D_800EC244[4];
+extern u8 D_800EC324[4];
+extern u8 D_800EC710[0x28];
+extern u8 D_800EC88C[0xC];
+extern u8 D_800EC99C[4];
+extern u8 D_800ECA14[4];
+extern u8 D_800ECA44[4];
+extern u8 D_800ECB4C[4];
+extern u8 D_800ECF34[4];
+extern u8 D_800ECF7C[4];
+extern u8 D_800ECF94[4];
+extern u8 D_800ECFE8[0x10];
+extern u8 D_800ED3B4[4];
+extern u8 D_800ED584[4];
+extern u8 D_800ED5D4[4];
+extern u8 D_800ED71C[4];
+extern u8 D_800ED79C[4];
+extern u8 D_800EDAD8[8];
+extern u8 D_800EDB04[4];
+extern u8 D_800EDB28[8];
+extern u8 D_800EDB34[4];
+extern u8 D_800EDB44[4];
+extern u8 D_800EDB60[8];
+extern u8 D_800EDBA4[4];
+extern u8 D_800EDC04[4];
+extern u8 D_800EE0BC[4];
+extern u8 D_800EE0D4[0x14];
+extern u8 D_800EE5B4[4];
+extern u8 D_800EE638[8];
+extern u8 D_800EE648[0x18];
+extern u8 D_800EEDF4[4];
+extern u8 D_800EEE40[8];
+extern u8 D_800EF88C[4];
+extern u8 D_800F051C[4];
+extern u8 D_800F0574[4];
+extern u8 D_800FB9E4[4];
+extern u8 D_800FBA0C[4];
+extern u8 D_800FBA28[8];
+#endif
+
+/* ------------------------- the functions that the tables point to */
+
+void Battle_Load(void);
+void Battle_Init(void);
+void Battle_Intro(void);
+void Battle_EnterCommands(void);
+void Battle_ResolveRound(void);
+void Battle_PlayRound(void);
+void Battle_End(void);
+void Battle_PauseMenu(void);
+void Battle_CmdAdvance(void);
+void Battle_CmdRetreat(void);
+void Battle_CmdAttack(void);
+void Battle_CmdSpecial(void);
+void Battle_CmdReflect(void);
+void Battle_CmdWait(void);
+void Battle_EvadeRealign(void);
+void Battle_EvadeCircle(void);
+void Battle_EvadeBoth(void);
+void Battle_EndOnePlayerWin(void);
+void Battle_EndOnePlayer(void);
+void Battle_EndTwoPlayerDraw(void);
+void Battle_EndTwoPlayerWin(void);
+void Fx_SeqAttack(void);
+void Fx_SeqSpecial(void);
+void Fx_SeqDefeat(void);
+void Fx_SeqWait(void);
+#ifndef VERSION_JP
+void Battle_PadPause(void);
+#endif
+
+#endif

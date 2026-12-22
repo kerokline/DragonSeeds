@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 
 /*
  * One record of gSave, 0x82 bytes, at 0x320 + idx * 0x82 + pl * 0x1000.
@@ -45,47 +44,6 @@ typedef struct {
 #define RECI(pl, idx) ((Rec *)((u8 *)&gSave + (idx) * 0x82 + (pl) * 0x1000))
 #endif
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C;
-    s32 unk30;
-    s32 unk34;
-    s32 unk38;
-    s32 unk3C;
-} Struct_800EE5B8;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-} Struct_800EEDF8;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} Pair;
-
-typedef struct {
-    s32 t[3];
-    s32 r[3];
-} Struct_800C8F88;
-
 void Snd_PlayXa(s32 arg0);
 s32 rand(void);
 void Battle_InitCoords(void);
@@ -104,35 +62,6 @@ void Fighter_InitModels(void);
 #else
 #define VS_MODE gBattleSetup.unk2
 #endif
-extern Struct_800C8F88 D_800C8F88[];
-#ifdef VERSION_JP
-extern s32 D_800C9018[][5];
-#else
-extern s32 D_800C9018[];
-#endif
-extern s32 D_800C907C[];
-extern u8 D_800C908C[][5];
-extern s16 gVirtualBattle;
-extern s32 gFlashMode;
-extern s32 gEvadeState;
-extern s16 gFxSeq[];
-extern s32 D_800EDB80[];
-extern Pair gCommandInput[];
-extern s32 D_800EDBA0;
-extern Pair gVibration[];
-extern s16 gCamOrbit[];
-extern s32 D_800EDBF0;
-extern s32 D_800EDBF8;
-extern s32 gBattleFlags;
-extern s16 D_800EE0C0[];
-extern s32 D_800EE0E8[];
-extern Struct_800EE5B8 D_800EE5B8[];
-extern s32 gBattleTurn;
-extern Struct_800EEDF8 gFighterStatus[];
-extern s16 gAiMood[];
-extern s32 gCamMode;
-extern s32 gBattlePhase;
-extern s32 gBattlePausedPhase;
 
 /* US 0x800BEA9C */
 void Battle_Init(void) {
@@ -162,7 +91,7 @@ void Battle_Init(void) {
 #else
     case 1:
         /* REFACTOR(count): a local for the table base, local to this case, gives the base its own register. */
-        u = D_800C9018;
+        u = D_800C9018[0];
         t = &u[gBattleCtx[2] * 5 + gBattleCtx[3]];
         goto set;
     case 2:
@@ -232,8 +161,8 @@ void Battle_Init(void) {
             D_800EE5B8[i].unk38 -= 10;
         }
         D_800EE5B8[i].unk3C = RECI(i, q[4])->unk7E;
-        gCommandInput[i].unk0 = -1;
-        gCommandInput[i].unk4 = -1;
+        gCommandInput[i][0] = -1;
+        gCommandInput[i][1] = -1;
         gVibration[i].unk0 = -1;
         gVibration[i].unk4 = -1;
         gFxSeq[i] = -1;
@@ -268,14 +197,14 @@ void Battle_Init(void) {
     D_8008D610[16] = 0;
     D_8008D610[17] = 0;
     D_8008D610[18] = 0;
-    D_800EDB80[2] = 0xDAC;
-    D_800EDB80[3] = 0;
-    gCamOrbit[0] = 0;
-    gCamOrbit[1] = 0x6E8;
-    gCamOrbit[2] = 0;
-    gCamOrbit[4] = 0;
-    gCamOrbit[5] = 0;
-    gCamOrbit[6] = 0;
+    D_800EDB80.unk8 = 0xDAC;
+    D_800EDB80.unkC = 0;
+    gCamOrbit.rot.vx = 0;
+    gCamOrbit.rot.vy = 0x6E8;
+    gCamOrbit.rot.vz = 0;
+    gCamOrbit.pos.vx = 0;
+    gCamOrbit.pos.vy = 0;
+    gCamOrbit.pos.vz = 0;
     gFlashMode = -1;
 #ifndef VERSION_JP
     gBattlePausedPhase = -1;

@@ -1,28 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    u8 pad4[0x18];
-    s32 unk1C;
-    s32 unk20;
-} Struct_800EEDF8;
-
-typedef struct {
-    u8 pad0[4];
-    s32 unk4;
-    u8 pad8[4];
-    s32 unkC;
-    u8 pad10[0x24];
-    s32 unk34;
-    u8 pad38[8];
-} Struct_800EE5B8;
-
-typedef struct {
-    u8 pad0[4];
-    u16 w, h;
-    u8 u, pad9, v, padB;
-} Row12;
+#include "vs.h"
 
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
 void GsSortFastSprite(GsSPRITE *arg0, void *arg1, s32 arg2);
@@ -30,33 +6,6 @@ void Cam_SelectMode(s32 arg0);
 void Battle_UpdateEvade(void);
 void Fighter_SetAnim(s32 arg0, s32 arg1);
 s32 rand(void);
-
-extern s32 gBattlePhase;
-extern s32 gBattleFlags;
-extern s32 gCommands[2][2];
-extern s32 gBattleRound;
-extern s32 D_800C8D5C[];
-extern Struct_800EEDF8 gFighterStatus[];
-extern Row12 D_8009E3BC[];
-extern s32 gCommandInput[2][2];
-extern s32 gPendingDamage[];
-extern s32 D_800C7968[];
-extern s32 D_800C8D78[];
-extern s32 D_800C8D44[];
-extern s32 D_800C8DDC[];
-extern s32 gVibration[][2];
-extern s32 D_800C8D94[];
-extern Struct_800EE5B8 D_800EE5B8[];
-extern s32 D_800C8DCC[];
-extern s32 gFighterAnim[][5];
-extern s32 D_800C8DE4[];
-extern s32 gSeRequest[];
-extern s32 D_800C8DEC[];
-extern s16 gFxSeq[];
-extern s32 D_800C8DB0[];
-extern u16 D_800C8DF4[];
-extern s32 D_800C8DD4[];
-extern s32 gEvadeState;
 
 #ifdef VERSION_JP
 #define NAME_X2 0x64
@@ -114,7 +63,7 @@ void Battle_PlayRound(void) {
             D_8008D610[D_800C8D44[i]] = 0;
             s0 = rand() & 1;
             Fighter_SetAnim(i, D_800C8DDC[s0]);
-            gVibration[i][0] = D_800C8D94[gCommands[i ^ 1][gBattleRound]];
+            gVibration[i].unk0 = D_800C8D94[gCommands[i ^ 1][gBattleRound]];
             b = gFighterStatus[i].unk0;
             D_800EE5B8[i].unk34 = gPendingDamage[i];
             gFighterStatus[i].unk0 -= gPendingDamage[i];
@@ -133,7 +82,7 @@ void Battle_PlayRound(void) {
             gPendingDamage[i] = a;
             h = gFighterStatus[0].unk0;
             if (h <= 0) {
-                gVibration[0][0] = 3;
+                gVibration[0].unk0 = 3;
                 gBattlePhase = 0x80000006;
                 gBattleFlags &= ~0x4000;
                 gBattleCtx[8] = 1;
@@ -142,7 +91,7 @@ void Battle_PlayRound(void) {
                 h = 0;
             }
             if (gFighterStatus[1].unk0 <= 0) {
-                gVibration[1][0] = 3;
+                gVibration[1].unk0 = 3;
                 gBattlePhase = 0x80000006;
                 gBattleCtx[9] = 1;
                 if (gFighterStatus[0].unk0 <= 0) {
@@ -154,7 +103,7 @@ void Battle_PlayRound(void) {
         }
     }
     for (i = 0; i < 2; i++) {
-        if (gFighterAnim[i][0] != 7 && gFighterAnim[i][0] != 10) {
+        if (gFighterAnim[i].unk0 != 7 && gFighterAnim[i].unk0 != 10) {
             s0 = gCommands[i][gBattleRound];
             if (D_8008D610[20] == D_800C8D5C[s0]) {
                 if (s0 == 3) {
@@ -162,7 +111,7 @@ void Battle_PlayRound(void) {
                     s0 = D_800C8DE4[a];
                 }
                 Fighter_SetAnim(i, s0);
-                if (gFighterAnim[i][0] == 6) {
+                if (gFighterAnim[i].unk0 == 6) {
                     gSeRequest[i] = D_800C8DEC[i];
                     gFxSeq[i] = 0x8003;
                 }
@@ -179,7 +128,7 @@ void Battle_PlayRound(void) {
     if (a < b) {
         a = b;
     }
-    if (a < D_8008D610[20] && gFighterAnim[0][0] == 0 && gFighterAnim[1][0] == 0
+    if (a < D_8008D610[20] && gFighterAnim[0].unk0 == 0 && gFighterAnim[1].unk0 == 0
         && gPendingDamage[0] == -1 && gPendingDamage[1] == -1 && gModelRots[1].vy == 0
         && gModelRots[0].vy == 0x800) {
         gBattlePhase = 0x80000004;
@@ -203,7 +152,7 @@ void Battle_PlayRound(void) {
         }
     }
     for (i = 0; i < 2; i++) {
-        if ((gFighterAnim[i][0] == 7 || gFighterAnim[i][0] == 10) && gFighterAnim[i][1] == 10) {
+        if ((gFighterAnim[i].unk0 == 7 || gFighterAnim[i].unk0 == 10) && gFighterAnim[i].unk4 == 10) {
             gSeRequest[i] = D_800C8DD4[i];
         }
     }

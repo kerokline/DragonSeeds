@@ -49,14 +49,18 @@ segments:
     start: 0x0
     vram: 0x8009BB38
     subsegments:
-      - [0x0, rodata, vs_rodata]
+      - [0x0, .rodata, data_files]
       - [0xBF8, .rodata, 800B9F70]
-      - [0xC0C, rodata, vs_rodata_C0C]
+      - [0xC0C, .rodata, data_menu]
+      # A pad line fills each gap between the last object of a data file and the
+      # jump table that follows it.
+      - [0xD34, pad]
       - [0xD38, .rodata, 800C0508]
       - [0xD98, .rodata, 800C1184]
-      - [0xDB0, rodata, vs_rodata_DB0]
+      - [0xDB0, .rodata, data_hud]
+      - [0xF3C, pad]
       - [0xF40, .rodata, 800C276C]
-      - [0xF44, rodata, vs_rodata_F44]
+      - [0xF44, .rodata, data_vibration]
       - [0xF68, c, 8009E698]
       - [0x2394, c, 8009FAC0]
       - [0x25E4, c, 8009FCE0]
@@ -161,5 +165,8 @@ segments:
       - [0x267DC, c, 800C3DC0]
       - [0x26874, c, 800C3E58]
       - [0x26ABC, c, 800C409C]
-      - [0x26D3C, data, vs_data]
+      - [0x26D3C, .data, data]
+      - [0x29EEC, .data, data_battle]
+      - [0x2B7B0, .data, data_effects]
+      - [0x4DDF0, .data, data_work]
   - [0x5DFB8]

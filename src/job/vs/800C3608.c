@@ -1,36 +1,6 @@
-#include "common.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    u8 pad8[0x24];
-    s32 unk2C;
-    u8 pad30[0x10];
-} Struct_800EE5B8;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} Struct_800EDBA8;
+#include "vs.h"
 
 void Cam_SelectMode(s32 arg0);
-
-extern s32 gFxSeqFighter;
-extern s16 gFxSeq[];
-extern Struct_800EE5B8 D_800EE5B8[];
-extern s16 gFxFrame[];
-extern s16 gFxAction[][2];
-extern s32 gCommands[][2];
-extern s32 gBattleRound;
-extern s16 D_800EB870[];
-extern s32 gSeRequest[];
-extern s32 D_800C91E8[][3];
-extern s32 gFlashMode;
-extern s32 gFlashStep;
-extern s32 gFlashLevel;
-extern s32 gBattleFlags;
-extern s32 D_800C7968[];
-extern Struct_800EDBA8 gVibration[];
 
 /* US 0x800C3608 */
 void Fx_SeqSpecial(void) {

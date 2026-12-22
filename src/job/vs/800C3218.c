@@ -1,10 +1,4 @@
-#include "common.h"
-
-extern s32 gFxSeqFighter;
-extern s16 gFxSeq[];
-extern u16 gFxFrame[];
-extern void (*gFxSeqFuncs[])(void);
-extern void (*D_800EE0C8)(void);
+#include "vs.h"
 
 /* US 0x800C3218 */
 void Fx_RunSequences(void) {

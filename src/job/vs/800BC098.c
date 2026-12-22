@@ -1,22 +1,6 @@
-#include "common.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    u8 pad8[0x24];
-    s32 unk2C;
-    s32 unk30;
-    u8 pad34[0xC];
-} Struct_800EE5B8;
+#include "vs.h"
 
 s32 rand(void);
-
-extern s32 gBattleRound;
-extern s32 gCommandTarget;
-extern s32 gCommandUser;
-extern s32 gCommands[][2];
-extern Struct_800EE5B8 D_800EE5B8[];
-extern s32 gPendingDamage[];
 
 /* US 0x800BC098 */
 void Battle_CmdReflect(void) {

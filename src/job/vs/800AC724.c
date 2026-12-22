@@ -1,4 +1,4 @@
-#include "common.h"
+#include "vs.h"
 
 /* A POLY_FT4-sized primitive, written as 32-bit words. */
 typedef struct {
@@ -14,16 +14,7 @@ typedef struct {
     u32 uv3;
 } PrimFT4;
 
-typedef struct {
-    s16 unk[10];
-} Struct_800EBEB0;
-
 void Fx_ReadUv(s16 arg0);
-
-extern u16 *gFxReadPtr;
-extern PrimFT4 *D_800EC7F8[];
-extern PrimFT4 *D_800EC6F0;
-extern Struct_800EBEB0 D_800EBEB0[];
 
 /* US 0x800AC724 */
 void Fx_InitWaitParts(s32 arg0, u8 *arg1) {
@@ -47,9 +38,9 @@ void Fx_InitWaitParts(s32 arg0, u8 *arg1) {
 #ifdef VERSION_JP
     /* JP shifts the row before the goto loop, and loads the table in it. */
     t = (arg0 << 16) >> 15;
-#define AC724_ROW(j) D_800EC7F8[t + i][j]
+#define AC724_ROW(j) ((PrimFT4 **)D_800EC7F8)[t + i][j]
 #else
-    tbl = D_800EC7F8;
+    tbl = (PrimFT4 **)D_800EC7F8; /* REFACTOR(view): the table as flat rows of PrimFT4. */
     t = arg0 << 16;
 #define AC724_ROW(j) tbl[(t >> 15) + i][j]
 #endif

@@ -1,11 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} SVECTOR;
+#include "vs.h"
 
 typedef struct {
     s16 v0;
@@ -19,57 +12,6 @@ typedef struct {
     s16 v2;
     s16 v3;
 } Quad;
-
-typedef struct {
-    u32 tag;
-    u8 r0;
-    u8 g0;
-    u8 b0;
-    u8 code;
-    s16 x0;
-    s16 y0;
-    u8 u0;
-    u8 v0;
-    u16 clut;
-    s16 x1;
-    s16 y1;
-    u8 u1;
-    u8 v1;
-    u16 tpage;
-    s16 x2;
-    s16 y2;
-    u8 u2;
-    u8 v2;
-    u16 pad2;
-} POLY_FT3;
-
-typedef struct {
-    u32 tag;
-    u8 r0;
-    u8 g0;
-    u8 b0;
-    u8 code;
-    s16 x0;
-    s16 y0;
-    u8 u0;
-    u8 v0;
-    u16 clut;
-    s16 x1;
-    s16 y1;
-    u8 u1;
-    u8 v1;
-    u16 tpage;
-    s16 x2;
-    s16 y2;
-    u8 u2;
-    u8 v2;
-    u16 pad2;
-    s16 x3;
-    s16 y3;
-    u8 u3;
-    u8 v3;
-    u16 pad3;
-} POLY_FT4;
 
 /* US 0x800B0E98 */
 void Fx_LoadMeshFlat(u16 *src, s16 *nverts, SVECTOR *verts, s16 *ntri, Tri *tri, POLY_FT3 *ft3,

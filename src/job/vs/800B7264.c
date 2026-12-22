@@ -1,47 +1,5 @@
-#include "common.h"
-#include "exe.h"
+#include "vs.h"
 #include "gte.h"
-
-typedef struct {
-    s16 vx, vy;
-} DVECTOR;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad2;
-    u8 r3, g3, b3, p3;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad3;
-} POLY_GT4;
-
-typedef struct {
-    u32 unk0;
-    GsCOORDINATE2 *coord2;
-    u8 pad[0x138];
-} Struct_800EEE50;
-
-typedef struct {
-    u8 pad[0x6C];
-    s16 unk6C[2];
-} Struct_800ED6A0;
-
-extern Struct_800ED6A0 gFxOn;
-extern s32 D_800C9328[];
-extern Struct_800EEE50 D_800EEE50[];
-extern MATRIX D_800C4770;
-extern s32 gFxPaused;
 
 s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);
@@ -57,7 +15,7 @@ void Fx_DrawCriticalArcs(s32 arg0) {
     MATRIX m;
     POLY_GT4 p;
     SVECTOR sv[4];
-    Struct_800EEE50 *obj;
+    GsDOBJ2 *obj;
     s32 n;
     s16 br;
     s32 r1;
@@ -74,11 +32,11 @@ void Fx_DrawCriticalArcs(s32 arg0) {
     s32 col;
     s32 sz;
 
-    if (gFxOn.unk6C[arg0] > 0) {
+    if (gFxOn[27][arg0] > 0) {
         D_800C9328[arg0] = 0;
-        gFxOn.unk6C[arg0] = -1;
+        gFxOn[27][arg0] = -1;
     }
-    obj = &D_800EEE50[arg0];
+    obj = D_800EEE50[arg0];
     obj->coord2->coord = D_800C4770;
     obj->coord2->coord.t[0] = gModelHitPos[arg0].vx;
     obj->coord2->coord.t[1] = gModelHitPos[arg0].vy;
@@ -206,6 +164,6 @@ void Fx_DrawCriticalArcs(s32 arg0) {
         D_800C9328[arg0]++;
     }
     if (D_800C9328[arg0] >= 25) {
-        gFxOn.unk6C[arg0] = 0;
+        gFxOn[27][arg0] = 0;
     }
 }
