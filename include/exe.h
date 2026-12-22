@@ -17,6 +17,7 @@
  */
 
 #include "common.h"
+#include "disc_types.h"
 #include "layout.h"
 #include "psyq.h"
 
@@ -405,6 +406,36 @@ typedef struct {
 } PadVibrationPort;
 LAYOUT_SIZE(PadVibrationPort, 0x10);
 
+/* The header of a TIM picture with no CLUT. Debug_SaveScreenshot writes it to a
+   file as raw bytes. */
+typedef struct {
+    u32 id;
+    u32 flag;
+    u32 size;
+    s16 x, y, w, h;
+} TimHeader;
+LAYOUT_SIZE(TimHeader, 0x14);
+
+/* The lengths of the tables of the option menu: its pages, and the sprites of
+   each page. JP has other pages and fewer sprites. */
+#ifdef VERSION_JP
+#define OPT_MENU_PAGES 4
+#define OPT_MENU_SPRITES 16
+#define OPT_MAIN_ROWS 2
+#define OPT_MAIN_SPRITES 6
+#define OPT_SURRENDER_SPRITES 5
+#define OPT_BATTLE_SPRITES 8
+#define OPT_SOUND_SPRITES 8
+#else
+#define OPT_MENU_PAGES 6
+#define OPT_MENU_SPRITES 18
+#define OPT_MAIN_ROWS 1
+#define OPT_MAIN_SPRITES 10
+#define OPT_SURRENDER_SPRITES 7
+#define OPT_BATTLE_SPRITES 12
+#define OPT_SOUND_SPRITES 12
+#endif
+
 #ifdef VERSION_US
 /* The question that the game asks when a pad is missing. */
 typedef struct {
@@ -418,94 +449,105 @@ LAYOUT_SIZE(PadPauseState, 0x10);
 
 /* ----------------------------------------------------------- .rodata */
 
-extern u8 D_80010000[]; /* US 0x80010000, JP 0x80010000 */
-extern u8 D_80010018[]; /* US 0x80010018, JP 0x8001000C */
-extern u8 D_8001002C[]; /* US 0x8001002C, JP 0x80010020 */
-extern u8 D_80010038[]; /* US 0x80010038, JP 0x8001002C */
+extern DISC_CONST u8 D_80010000[10]; /* US 0x80010000, JP 0x80010000 */
 #ifdef VERSION_US
-extern u8 D_800100A0[]; /* US 0x800100A0, JP - */
-extern u8 D_800100B0[]; /* US 0x800100B0, JP - */
+extern DISC_CONST u8 D_8001000C[10]; /* US 0x8001000C, JP - */
 #endif
-extern u8 D_800100C0[]; /* US 0x800100C0, JP 0x80010058 */
-extern u8 D_800100CC[]; /* US 0x800100CC, JP 0x80010064 */
-extern u8 D_800100D8[]; /* US 0x800100D8, JP 0x80010070 */
-extern u8 D_800100E4[]; /* US 0x800100E4, JP 0x8001007C */
-extern u8 D_800100F4[]; /* US 0x800100F4, JP 0x8001008C */
-extern u8 D_80010100[]; /* US 0x80010100, JP 0x80010098 */
-extern u8 D_8001010C[]; /* US 0x8001010C, JP 0x800100A4 */
-extern u8 D_80010118[]; /* US 0x80010118, JP 0x800100B0 */
-extern u8 D_80010124[]; /* US 0x80010124, JP 0x800100BC */
-extern u8 D_80010128[]; /* US 0x80010128, JP 0x800100C0 */
-extern u8 D_8001012C[]; /* US 0x8001012C, JP 0x800100C4 */
-extern u8 D_80010130[] __attribute__((aligned(4))); /* US 0x80010130, JP 0x800100C8 */
-extern u8 D_80010138[] __attribute__((aligned(4))); /* US 0x80010138, JP 0x800100D0 */
-extern s32 D_80010140; /* US 0x80010140, JP 0x800100D8 */
-extern char D_80010B2C[]; /* US 0x80010B2C, JP 0x80010AC4 */
-extern char D_80010B38[]; /* US 0x80010B38, JP 0x80010AD0 */
-extern char D_80010B40[]; /* US 0x80010B40, JP 0x80010AD8 */
-extern char D_80010B50[]; /* US 0x80010B50, JP 0x80010AE8 */
-extern u8 D_80010B60[]; /* US 0x80010B60, JP 0x80010AF8 */
-extern u8 D_80010B6C[]; /* US 0x80010B6C, JP 0x80010B04 */
-extern u8 D_80010B78[]; /* US 0x80010B78, JP 0x80010B10 */
-extern u8 D_80010B90[]; /* US 0x80010B90, JP 0x80010B28 */
-extern u8 D_80010BA4[]; /* US 0x80010BA4, JP 0x80010B3C */
-extern u8 D_80010BB4[]; /* US 0x80010BB4, JP 0x80010B4C */
-extern u8 D_800116B4[]; /* US 0x800116B4, JP 0x8001164C */
-extern u8 D_800116C0[]; /* US 0x800116C0, JP 0x80011658 */
-extern const SpriteRect D_800116D0[]; /* US 0x800116D0, JP 0x80011668 */
-extern const SpriteRect D_800117C0[][6]; /* US 0x800117C0, JP 0x80011728 */
-extern const SpriteRect D_80011838[]; /* US 0x80011838, JP 0x800117B8 */
-extern const SpriteRect D_8001188C[]; /* US 0x8001188C, JP 0x800117F4 */
-extern const SpriteRect D_8001191C[][6]; /* US 0x8001191C, JP 0x80011854 */
+extern DISC_CONST u8 D_80010018[17]; /* US 0x80010018, JP 0x8001000C */
+extern DISC_CONST u8 D_8001002C[11]; /* US 0x8001002C, JP 0x80010020 */
+extern DISC_CONST u8 D_80010038[41]; /* US 0x80010038, JP 0x8001002C */
 #ifdef VERSION_US
-extern const SpriteRect D_80011A9C[]; /* US 0x80011A9C, JP - */
-extern const SpriteRect D_80011AFC[]; /* US 0x80011AFC, JP - */
-extern const SpriteRect D_80011B68[]; /* US 0x80011B68, JP - */
-extern const SpriteRect D_80011B80[]; /* US 0x80011B80, JP - */
+extern DISC_CONST u8 D_800100A0[13]; /* US 0x800100A0, JP - */
+extern DISC_CONST u8 D_800100B0[13]; /* US 0x800100B0, JP - */
 #endif
-extern const SpriteRect D_80011B98[]; /* US 0x80011B98, JP 0x800119BC */
-extern const SpriteRect D_80011C28[]; /* US 0x80011C28, JP 0x80011A1C */
-extern const SpriteRect D_80011C40[]; /* US 0x80011C40, JP 0x80011A34 */
+extern DISC_CONST u8 D_800100C0[9]; /* US 0x800100C0, JP 0x80010058 */
+extern DISC_CONST u8 D_800100CC[9]; /* US 0x800100CC, JP 0x80010064 */
+extern DISC_CONST u8 D_800100D8[9]; /* US 0x800100D8, JP 0x80010070 */
+extern DISC_CONST u8 D_800100E4[13]; /* US 0x800100E4, JP 0x8001007C */
+extern DISC_CONST u8 D_800100F4[9]; /* US 0x800100F4, JP 0x8001008C */
+extern DISC_CONST u8 D_80010100[9]; /* US 0x80010100, JP 0x80010098 */
+extern DISC_CONST u8 D_8001010C[9]; /* US 0x8001010C, JP 0x800100A4 */
+extern DISC_CONST u8 D_80010118[9]; /* US 0x80010118, JP 0x800100B0 */
+extern DISC_CONST u8 D_80010124[2]; /* US 0x80010124, JP 0x800100BC */
+extern DISC_CONST u8 D_80010128[2]; /* US 0x80010128, JP 0x800100C0 */
+extern DISC_CONST u8 D_8001012C[3]; /* US 0x8001012C, JP 0x800100C4 */
+extern DISC_CONST u8 D_80010130[7] __attribute__((aligned(4))); /* US 0x80010130, JP 0x800100C8 */
+extern DISC_CONST u8 D_80010138[5] __attribute__((aligned(4))); /* US 0x80010138, JP 0x800100D0 */
+/* The load address of the overlays, not the address of an object. */
+extern DISC_CONST s32 D_80010140; /* US 0x80010140, JP 0x800100D8 */
+extern DISC_CONST u8 D_80010144[6]; /* US 0x80010144, JP 0x800100DC */
+extern DISC_CONST u8 D_8001014C[6]; /* US 0x8001014C, JP 0x800100E4 */
+extern DISC_CONST u8 D_80010394[1638]; /* US 0x80010394, JP 0x8001032C. The names of D_80051B9C */
+extern DISC_CONST u8 D_800109FC[238]; /* US 0x800109FC, JP 0x80010994. The names of D_80051D34 */
+extern DISC_CONST char D_80010AEC[62]; /* US 0x80010AEC, JP 0x80010A84. The names of D_80051D64 */
+extern DISC_CONST char D_80010B2C[9]; /* US 0x80010B2C, JP 0x80010AC4 */
+extern DISC_CONST char D_80010B38[5]; /* US 0x80010B38, JP 0x80010AD0 */
+extern DISC_CONST char D_80010B40[13]; /* US 0x80010B40, JP 0x80010AD8 */
+extern DISC_CONST char D_80010B50[13]; /* US 0x80010B50, JP 0x80010AE8 */
+extern DISC_CONST u8 D_80010B60[11]; /* US 0x80010B60, JP 0x80010AF8 */
+extern DISC_CONST u8 D_80010B6C[11]; /* US 0x80010B6C, JP 0x80010B04 */
+extern DISC_CONST u8 D_80010B78[24]; /* US 0x80010B78, JP 0x80010B10 */
+extern DISC_CONST u8 D_80010B90[17]; /* US 0x80010B90, JP 0x80010B28 */
+extern DISC_CONST u8 D_80010BA4[13]; /* US 0x80010BA4, JP 0x80010B3C */
+extern DISC_CONST u8 D_80010BB4[13]; /* US 0x80010BB4, JP 0x80010B4C */
+extern DISC_CONST u8 D_80010BC4[2797]; /* US 0x80010BC4, JP 0x80010B5C. The names of D_80051F1C */
+extern DISC_CONST u8 D_800116B4[10]; /* US 0x800116B4, JP 0x8001164C */
+extern DISC_CONST u8 D_800116C0[10]; /* US 0x800116C0, JP 0x80011658 */
+extern DISC_CONST SpriteRect D_800116D0[OPT_MENU_SPRITES]; /* US 0x800116D0, JP 0x80011668 */
+extern DISC_CONST SpriteRect D_800117C0[OPT_MAIN_ROWS][OPT_MAIN_SPRITES]; /* US 0x800117C0, JP 0x80011728 */
+extern DISC_CONST SpriteRect D_80011838[OPT_SURRENDER_SPRITES]; /* US 0x80011838, JP 0x800117B8 */
+extern DISC_CONST SpriteRect D_8001188C[OPT_BATTLE_SPRITES]; /* US 0x8001188C, JP 0x800117F4 */
+extern DISC_CONST SpriteRect D_8001191C[5][6]; /* US 0x8001191C, JP 0x80011854 */
+#ifdef VERSION_US
+extern DISC_CONST SpriteRect D_80011A9C[8]; /* US 0x80011A9C, JP - */
+extern DISC_CONST SpriteRect D_80011AFC[9]; /* US 0x80011AFC, JP - */
+extern DISC_CONST SpriteRect D_80011B68[2]; /* US 0x80011B68, JP - */
+extern DISC_CONST SpriteRect D_80011B80[2]; /* US 0x80011B80, JP - */
+#endif
+extern DISC_CONST SpriteRect D_80011B98[OPT_SOUND_SPRITES]; /* US 0x80011B98, JP 0x800119BC */
+extern DISC_CONST SpriteRect D_80011C28[2]; /* US 0x80011C28, JP 0x80011A1C */
+extern DISC_CONST SpriteRect D_80011C40[2]; /* US 0x80011C40, JP 0x80011A34 */
 
 /* ------------------------------------------------------------- .data */
 
-extern void (*D_8005186C[])(void); /* US 0x8005186C, JP 0x8004FD88 */
+extern void (*D_8005186C[8])(void); /* US 0x8005186C, JP 0x8004FD88 */
 extern u8 gBiobankLastCell; /* US 0x8005188C, JP 0x8004FDA8 */
 #ifdef VERSION_US
-extern PanelRect D_80051890[]; /* US 0x80051890, JP - */
-extern PanelRect D_800518C0[]; /* US 0x800518C0, JP - */
+extern PanelRect D_80051890[4]; /* US 0x80051890, JP - */
+extern PanelRect D_800518C0[6]; /* US 0x800518C0, JP - */
 #endif
-extern u8 D_80051908[]; /* US 0x80051908, JP 0x8004FDAC */
-extern ScreenSize D_80051910[]; /* US 0x80051910, JP 0x8004FDB4 */
+extern u8 D_80051908[6]; /* US 0x80051908, JP 0x8004FDAC */
+extern ScreenSize D_80051910[10]; /* US 0x80051910, JP 0x8004FDB4 */
 extern u8 *D_80051938; /* US 0x80051938, JP 0x8004FDDC */
 extern s32 D_8005193C; /* US 0x8005193C, JP 0x8004FDE0 */
 extern s32 D_80051940; /* US 0x80051940, JP 0x8004FDE4 */
 extern s32 gCdReadPending; /* US 0x80051944, JP 0x8004FDE8 */
-extern u8 D_80051948[]; /* US 0x80051948, JP 0x8004FDEC */
-extern IntPair D_80051954[]; /* US 0x80051954, JP 0x8004FDF8 */
-extern u8 *D_80051B9C[][2]; /* US 0x80051B9C, JP 0x80050040 */
-extern s32 D_80051D34[]; /* US 0x80051D34, JP 0x800501D8 */
-extern char *D_80051D64[]; /* US 0x80051D64, JP 0x80050208 */
-extern s32 D_80051D74[][16]; /* US 0x80051D74, JP 0x80050218 */
-extern u8 *D_80051E74[]; /* US 0x80051E74, JP 0x80050318 */
-extern u8 *D_80051E84[]; /* US 0x80051E84, JP 0x80050328 */
-extern s32 D_80051E94[]; /* US 0x80051E94, JP 0x80050338 */
-extern u8 D_80051ED4[]; /* US 0x80051ED4, JP 0x80050378 */
+extern u8 D_80051948[4]; /* US 0x80051948, JP 0x8004FDEC */
+extern u8 *D_8005194C[2]; /* US 0x8005194C, JP 0x8004FDF0 */
+extern IntPair D_80051954[73]; /* US 0x80051954, JP 0x8004FDF8 */
+extern u8 *D_80051B9C[51][2]; /* US 0x80051B9C, JP 0x80050040 */
+extern u8 *D_80051D34[12]; /* US 0x80051D34, JP 0x800501D8 */
+extern char *D_80051D64[4]; /* US 0x80051D64, JP 0x80050208 */
+extern s32 D_80051D74[4][16]; /* US 0x80051D74, JP 0x80050218 */
+extern u8 *PS1_FIXED D_80051E74[4]; /* US 0x80051E74, JP 0x80050318 */
+extern u8 *PS1_FIXED D_80051E84[4]; /* US 0x80051E84, JP 0x80050328 */
+extern s32 D_80051E94[16]; /* US 0x80051E94, JP 0x80050338 */
+extern TimHeader D_80051ED4; /* US 0x80051ED4, JP 0x80050378 */
 extern s32 D_80051EE8; /* US 0x80051EE8, JP 0x8005038C */
-extern ModelAnimList *D_80051EEC[2]; /* US 0x80051EEC, JP 0x80050390 */
-extern u32 *D_80051EF4[2]; /* US 0x80051EF4, JP 0x80050398 */
-extern u8 *D_80051EFC[2]; /* US 0x80051EFC, JP 0x800503A0 */
-extern u32 *D_80051F04[4]; /* US 0x80051F04, JP 0x800503A8 */
-extern u32 *D_80051F14[2]; /* US 0x80051F14, JP 0x800503B8 */
-extern s32 D_80051F1C[][11]; /* US 0x80051F1C, JP 0x800503C0 */
-extern s16 D_8005228C[][4]; /* US 0x8005228C, JP 0x80050730 */
-extern BoxFrame D_800522AC[]; /* US 0x800522AC, JP 0x80050750 */
-extern void (*D_800522F4[])(void); /* US 0x800522F4, JP 0x80050798 */
-extern void (*D_8005232C[])(void); /* US 0x8005232C, JP 0x800507D0 */
-extern void (*D_80052358[])(void); /* US 0x80052358, JP 0x800507FC */
-extern void (*D_8005236C[])(void); /* US 0x8005236C, JP 0x80050810 */
-extern void (*D_80052380[])(void); /* US 0x80052380, JP 0x80050824 */
-extern void (*D_80052388[])(void); /* US 0x80052388, JP 0x8005082C */
+extern ModelAnimList *PS1_FIXED D_80051EEC[2]; /* US 0x80051EEC, JP 0x80050390 */
+extern u32 *PS1_FIXED D_80051EF4[2]; /* US 0x80051EF4, JP 0x80050398 */
+extern u8 *PS1_FIXED D_80051EFC[2]; /* US 0x80051EFC, JP 0x800503A0 */
+extern u32 *PS1_FIXED D_80051F04[4]; /* US 0x80051F04, JP 0x800503A8 */
+extern u32 *PS1_FIXED D_80051F14[2]; /* US 0x80051F14, JP 0x800503B8 */
+extern u8 *D_80051F1C[20][11]; /* US 0x80051F1C, JP 0x800503C0 */
+extern s16 D_8005228C[4][4]; /* US 0x8005228C, JP 0x80050730 */
+extern BoxFrame D_800522AC[9]; /* US 0x800522AC, JP 0x80050750 */
+extern void (*D_800522F4[14])(void); /* US 0x800522F4, JP 0x80050798 */
+extern void (*D_8005232C[11])(void); /* US 0x8005232C, JP 0x800507D0 */
+extern void (*D_80052358[5])(void); /* US 0x80052358, JP 0x800507FC */
+extern void (*D_8005236C[5])(void); /* US 0x8005236C, JP 0x80050810 */
+extern void (*D_80052380[2])(void); /* US 0x80052380, JP 0x80050824 */
+extern void (*D_80052388[OPT_MENU_PAGES])(void); /* US 0x80052388, JP 0x8005082C */
 
 /* --------------------------------------------------------------- BSS */
 

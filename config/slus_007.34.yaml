@@ -33,6 +33,9 @@ options:
   section_order: [".rodata", ".text", ".data", ".bss"]
 
   symbol_addrs_path:
+    # The overlay functions that the tables of the exe point to. No overlay
+    # config lists this map (docs/native-data.md).
+    - config/overlay_funcs.symbol_addrs.us.txt
     - config/symbol_addrs.us.txt
   undefined_funcs_auto_path: build/us/undefined_funcs_auto.txt
   undefined_syms_auto_path: build/us/undefined_syms_auto.txt
@@ -63,21 +66,26 @@ segments:
     # matching-round-1 report of the `bounds` unit.
     subsegments:
       # .rodata, one block for each file. A file with no rodata has no entry.
-      - [0x800, rodata, main/80010000]
+      - [0x800, .rodata, main/data]
+      # The jump table of 80013B54 has an 8-byte alignment.
+      - [0x861, pad]
       - [0x868, .rodata, main/80013B54]
-      - [0x8A0, rodata, main/800100A0]
-      - [0x8C0, rodata, main/800100C0]
-      - [0x924, rodata, main/80010124]
+      - [0x8A0, .rodata, main/data_load]
+      # The linker aligns a file to 2 bytes only. So a gap of 2 bytes or more
+      # after the last string of a file needs a pad line.
+      - [0x952, pad]
       # 0x80010154-0x800116D0 can hold the rodata of more than one file
       # (0x80018218 to 0x8001BF7C). Those edges are not proven yet.
       - [0x954, .rodata, main/80018218]
-      - [0xB94, rodata, main/80010394]
+      - [0xB94, .rodata, main/data_files]
+      - [0x1ECA, pad]
       - [0x1ECC, .rodata, main/8001B5A4]
-      - [0x1ED0, rodata, main/800116D0]
+      - [0x1ED0, .rodata, main/data_menu]
       - [0x1FA8, .rodata, main/8001BF7C]
-      - [0x1FC0, rodata, main/800117C0]
+      - [0x1FC0, .rodata, main/data_pages]
+      - [0x2284, pad]
       - [0x2288, .rodata, main/8001C954]
-      - [0x229C, rodata, main/80011A9C]
+      - [0x229C, .rodata, main/data_config]
       - [0x2458, rodata, psyq/rodata]
       # .text: game code.
       - [0x3708, c, main/80012F08]
@@ -647,6 +655,8 @@ segments:
       - [0x41F14, c, main/80051714]
       - [0x41FA0, c, main/800517A0]
       # .data starts at 0x8005186C: a table of game function pointers.
-      - [0x4206C, data, main_data]
+      - [0x4206C, .data, main/data]
+      # The PsyQ library data starts here: the first object is a library stamp.
+      - [0x42BA0, data, main_data]
       - { start: 0x4B430, type: bss, vram: 0x8005AC30, name: main_bss }
   - [0x8E000]

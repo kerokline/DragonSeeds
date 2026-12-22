@@ -35,7 +35,7 @@ void Debug_SaveScreenshot(void) {
         printf(D_80010B90);
         return;
     }
-    write(fd, D_80051ED4, 0x14);
+    write(fd, &D_80051ED4, 0x14);
     write(fd, (void *)0x80600000, 0x25800);
     close(fd);
     D_80051EE8++;

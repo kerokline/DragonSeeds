@@ -1,0 +1,29 @@
+// US: the overlay functions that the tables of the boot exe point to. Only the
+// exe config lists this file. All overlays load at one address, so a name here
+// must not go in config/symbol_addrs.us.txt: each overlay config reads that
+// file, and another overlay can have an object at the same address. Each line
+// repeats a line of config/job/<name>.symbol_addrs.us.txt.
+// JOB/DM.X
+Title_Load = 0x8009DD84; // type:func
+Prologue_Run = 0x800A718C; // type:func
+Demo_SetupBattle = 0x8009DF50; // type:func
+Title_Run = 0x8009E3A4; // type:func
+Title_Menu = 0x8009E908; // type:func
+LoadGame_Run = 0x800A1624; // type:func
+NewGame_CheckCard = 0x800A0F84; // type:func
+Title_Options = 0x8009F658; // type:func
+Debug_ViewModels = 0x8009FE88; // type:func
+Debug_ViewDragons = 0x800A06CC; // type:func
+Movie_PlayLogo = 0x800A6DF0; // type:func
+Story_SelectStart = 0x800A713C; // type:func
+NewGame_RunScenes = 0x800A35B4; // type:func
+// JOB/O1.X
+Story_RunAfterBattle = 0x8009D748; // type:func
+// JOB/SM.X
+Sm_Main = 0x8009FDD4; // type:func
+// JOB/VM.X
+Duel_Run = 0x800A8698; // type:func
+// JOB/CM.X
+Team_Run = 0x800A1A94; // type:func
+// JOB/TM.X
+Trade_Run = 0x800A61B0; // type:func
