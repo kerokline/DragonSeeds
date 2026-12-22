@@ -35,6 +35,7 @@ build/<version>/baserom/.
 """
 import argparse
 import bisect
+import decimal
 import glob
 import hashlib
 import importlib.util
@@ -48,7 +49,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXE_CONFIG = {"us": "config/slus_007.34.yaml", "jp": "config/slps_015.14.yaml"}
-FORMAT, FORMAT_VERSION = "dragon-seeds-data", 2     # DATA_FORMAT_VERSION in gendata_table.h
+FORMAT, FORMAT_VERSION = "dragon-seeds-data", 3     # DATA_FORMAT_VERSION in gendata_table.h
 IMAGES = ("exe", "cm", "dm", "o1", "sm", "tm", "vm", "vs")
 TAG_LIST = "include/disc_tags.h"
 
@@ -60,9 +61,14 @@ class Error(Exception):
 # ----------------------------------------------------------------- the types
 
 class Type:
-    """kind: int, ptr, array, struct, func, void, or opaque: a type that has a
-    union, an enum, a bit field or a float. A header can have an opaque type,
-    but an object with DISC_INIT cannot. size and align are for PS1.
+    """kind: int, float, bits, ptr, array, struct, func, void, or opaque: a type
+    that has a union, an enum, a double or a bit field with no name. A header can
+    have an opaque type, but an object with DISC_INIT cannot. size and align are
+    for PS1.
+
+    bits is a bit field: a member of WIDTH bits that starts at the bit BIT of its
+    structure, counted from the low end. Its size is the number of bytes that it
+    touches. UNIT is the size of the declared type.
 
     const is None, "bare" or "seam" (DISC_CONST). fixed is a PS1_FIXED pointer.
     glyph is a Glyph or a GlyphS (include/disc_types.h)."""
@@ -70,6 +76,7 @@ class Type:
     def __init__(self, kind, size=0, align=1, signed=False, elem=None, count=None,
                  fields=None, name=None, const=None, fixed=False, glyph=False, why=None):
         self.why = why          # what makes the type opaque
+        self.width = self.bit = self.unit = None
         self.kind, self.size, self.align, self.signed = kind, size, align, signed
         self.elem, self.count, self.fields = elem, count, fields
         self.name, self.const, self.fixed, self.glyph = name, const, fixed, glyph
@@ -86,6 +93,10 @@ class Type:
         if self.kind == "int":
             glyph = "glyph " if marks and self.glyph else ""
             return glyph + ("s" if self.signed else "u") + str(self.size * 8)
+        if self.kind == "bits":
+            return f"{'s' if self.signed else 'u'}{self.unit * 8}:{self.width}"
+        if self.kind == "float":
+            return f"f{self.size * 8}"
         if self.kind == "array":
             return f"{self.elem.text(marks)}[{'' if self.count is None else self.count}]"
         if self.kind == "struct":
@@ -114,7 +125,7 @@ class Type:
         return "function" if self.kind == "func" else self.text()
 
     def leaves(self):
-        """Each number and pointer type in this type."""
+        """Each number, bit field and pointer type in this type."""
         if self.kind == "array":
             yield from self.elem.leaves()
         elif self.kind == "struct":
@@ -164,8 +175,11 @@ class Parser:
 
     It knows the C that a data file needs, and it stops at anything else."""
 
-    def __init__(self, text, tag_list):
+    def __init__(self, text, tag_list, version):
         self.tag_list = tag_list
+        # A bit field that does not fit in the rest of its unit: GCC 2.8.0 (US)
+        # starts a new unit, and the Cygnus compiler (JP) goes on at the next bit.
+        self.new_unit = version == "us"
         self.toks = TOKEN.findall(text)
         self.i = 0
         self.types, self.tags = {}, {}
@@ -329,9 +343,12 @@ class Parser:
                 base = self.struct()
             elif tok == "enum":
                 base = self.enum()
-            elif tok in ("float", "double"):
-                size = 4 if self.take() == "float" else 8
-                base = opaque(size, size, f"a {tok}")
+            elif tok == "float":
+                self.take()
+                base = Type("float", 4, 4, signed=True)
+            elif tok == "double":
+                self.take()
+                base = opaque(8, 8, "a double")
             elif tok in WORDS:
                 words.append(self.take())
             elif base is None and not words and tok in self.types:
@@ -355,8 +372,8 @@ class Parser:
         return "bare" if self.take() == "const" else old or "seam"
 
     def struct(self):
-        """A struct or a union. One with a union, an enum, a bit field or a
-        float in it is opaque: the tool knows its size only."""
+        """A struct or a union. One with a union, an enum, a double or a bit
+        field with no name in it is opaque: the tool knows its size only."""
         union = self.take() == "union"
         tag = self.take() if self.peek() != "{" else None
         if self.peek() != "{":
@@ -369,11 +386,18 @@ class Parser:
             base, _storage = self.specifiers()
             while True:
                 name, kind = (None, base) if self.peek() == ";" else self.declarator(base)
+                own = kind.align
                 if self.peek() == ":":
-                    self.take()
-                    width, unit, why = int(self.take(), 0), kind.size * 8, why or "a bit field"
-                    if not width or end // unit != (end + width - 1) // unit:
+                    width, unit = self.bit_width(name, kind), kind.size * 8
+                    if name is None and (width != unit or end % unit):
+                        own = 1         # it does not align the structure
+                    if not width or self.new_unit and end // unit != (end + width - 1) // unit:
                         end = align_up(end, unit)
+                    if name is None or kind.kind == "opaque":
+                        why = why or kind.why or "a bit field with no name"
+                    fields.append((name, kind.copy(
+                        kind="bits", glyph=False, width=width, bit=end, unit=kind.size,
+                        size=-(-(end % 8 + width) // 8))))
                     end += width
                 else:
                     if name is None and base.kind != "opaque" or kind.kind in ("func", "void") \
@@ -382,7 +406,7 @@ class Parser:
                     end = (align_up(-(-end // 8), kind.align) + kind.size) * 8
                     why = why or next((t.why for t in kind.leaves() if t.kind == "opaque"), None)
                     fields.append((name, kind))
-                align, size = max(align, kind.align), max(size, -(-end // 8))
+                align, size = max(align, own), max(size, -(-end // 8))
                 end = 0 if union else end
                 if self.take() != ",":
                     self.i -= 1
@@ -393,6 +417,20 @@ class Parser:
         if why:
             new.kind, new.fields, new.why = "opaque", None, why
         return new
+
+    def bit_width(self, name, kind):
+        self.take(":")
+        tok = self.take()
+        if not re.fullmatch(r"0|[1-9]\d*|0[xX][0-9A-Fa-f]+", tok):
+            self.error("the width of a bit field is not a number")
+        width = int(tok, 0)
+        if kind.kind != "int" and kind.why != "an enum":
+            self.error("a bit field must have an integer type")
+        if width > kind.size * 8:
+            self.error("a bit field is wider than its type")
+        if not width and name is not None:
+            self.error("a bit field with a name has no width")
+        return width
 
     def enum(self):
         self.take("enum")
@@ -468,7 +506,7 @@ class Source:
             raise Error(f"cannot run the preprocessor {cpp!r}: {e}. Give --cpp.") from e
         if p.returncode:
             raise Error(f"the preprocessor stopped:\n{p.stderr.decode('utf-8', 'replace')}")
-        parser = Parser(p.stdout.decode("utf-8"), read_tags())
+        parser = Parser(p.stdout.decode("utf-8"), read_tags(), version)
         parser.file()
         self.declared, self.defined, self.images = parser.declared, parser.defined, parser.images
         if not self.defined:
@@ -803,8 +841,8 @@ class Resolver:
             index, rest = divmod(offset, kind.elem.size)
             found = self.descend(f"{path}[{index}]", kind.elem, rest, target)
         elif kind.kind == "struct":
-            for name, field, at in members(kind):
-                if at <= offset < at + field.size:
+            for name, field, at in members(kind):       # a bit field has no address
+                if at <= offset < at + field.size and field.kind != "bits":
                     found = self.descend(f"{path}.{name}", field, offset - at, target)
         if found is None and offset == 0 and target.kind == "int" and (
                 target.size == 1 or kind.kind == "int" and kind.size == target.size):
@@ -826,7 +864,15 @@ class Resolver:
 
 
 def offset_of(kind, path):
-    """The offset of a path like `[3].x` in a type, or None."""
+    """The offset of a path like `[3].x` in a type, or None. A bit field has no
+    address, so its path gives None."""
+    found = part_of(kind, path)
+    return found[1] if found and found[0].kind != "bits" else None
+
+
+def part_of(kind, path):
+    """The type and the offset of a path, or None. For a bit field it is the
+    offset of its first byte."""
     offset = 0
     for index, member in re.findall(r"\[(\d+)\]|\.(\w+)", path):
         if member:
@@ -840,7 +886,7 @@ def offset_of(kind, path):
                 return None
             kind = kind.elem
             offset += int(index) * kind.size
-    return offset
+    return kind, offset
 
 
 def part_at(kind, offset):
@@ -858,17 +904,62 @@ def part_at(kind, offset):
 
 
 def members(kind):
+    """Each member with its offset. A bit field has the offset of its first byte,
+    and that byte can have bits of other members too."""
     offset = 0
     for name, field in kind.fields:
+        if field.kind == "bits":
+            yield name, field, field.bit // 8
+            offset = -(-(field.bit + field.width) // 8)
+            continue
         offset = align_up(offset, field.align)
         yield name, field, offset
         offset += field.size
+
+
+def bit_mask(field):
+    """The bits of a bit field in the bytes that it touches."""
+    return ((1 << field.width) - 1) << field.bit % 8
+
+
+def raw_bits(field, data):
+    """The bits of a bit field as a number with no sign. DATA starts at its first byte."""
+    return (int.from_bytes(data[:field.size], "little") & bit_mask(field)) >> field.bit % 8
+
+
+FLOAT_MAX = (2 - 2 ** -23) * 2.0 ** 127
+
+
+def short_float(data, where):
+    """The number with the fewest decimal digits that gives these 4 bytes again,
+    when a reader makes a double and then a float from it. It is never larger
+    than the largest float, so a reader can check the range first."""
+    value, = struct.unpack("<f", data)
+    if not abs(value) <= FLOAT_MAX:
+        raise Error(f"{where} is an infinity or not a number (NaN). JSON has no form for it.")
+    if not value:
+        return value            # 0.0, or -0.0 with its sign
+    exact = decimal.Decimal(value)
+    for digits in range(1, 10):     # 9 digits are sufficient for each float
+        found = []
+        for rounding in (decimal.ROUND_FLOOR, decimal.ROUND_CEILING):
+            near = decimal.Context(prec=digits, rounding=rounding).plus(exact)
+            if abs(near) <= FLOAT_MAX and struct.pack("<f", float(near)) == data:
+                found.append(near)
+        if found:
+            return float(min(found, key=lambda near: abs(near - exact)))
+    raise Error(f"{where}: no decimal number gives the bits of this float again")
 
 
 def decode(kind, data, resolver, where):
     """Change PS1 bytes to a tree of lists, dictionaries, numbers and references."""
     if kind.kind == "int":
         return int.from_bytes(data[:kind.size], "little", signed=kind.signed)
+    if kind.kind == "float":
+        return short_float(data[:kind.size], where)
+    if kind.kind == "bits":
+        value = raw_bits(kind, data)
+        return value - (1 << kind.width) if kind.signed and value >> kind.width - 1 else value
     if kind.kind == "ptr":
         value = int.from_bytes(data[:4], "little")
         if not value:
@@ -878,15 +969,15 @@ def decode(kind, data, resolver, where):
         size = kind.elem.size
         return [decode(kind.elem, data[i * size:(i + 1) * size], resolver, f"{where}[{i}]")
                 for i in range(kind.count)]
-    tree, here = {}, 0
+    tree, rest = {}, bytearray(data[:kind.size])
     for name, field, offset in members(kind):
-        if any(data[here:offset]):
-            raise Error(f"the padding before {where}.{name} is not zero")
-        tree[name] = decode(field, data[offset:offset + field.size], resolver,
-                            f"{where}.{name}")
-        here = offset + field.size
-    if any(data[here:kind.size]):
-        raise Error(f"the padding at the end of {where} is not zero")
+        end = offset + field.size
+        tree[name] = decode(field, data[offset:end], resolver, f"{where}.{name}")
+        left = int.from_bytes(rest[offset:end], "little") & ~bit_mask(field) if field.kind == "bits" else 0
+        rest[offset:end] = left.to_bytes(field.size, "little")
+    if any(rest):
+        at = next(i for i, byte in enumerate(rest) if byte)
+        raise Error(f"the padding of {where} is not zero: byte {at} has bits that no member has")
     return tree
 
 
@@ -899,6 +990,20 @@ def encode(kind, value, resolver, where, text):
             return value.to_bytes(kind.size, "little", signed=kind.signed)
         except OverflowError as e:
             raise Error(f"{where} does not fit its type") from e
+    if kind.kind == "float":
+        # JSON has -0.0, and the integer -0 has no sign. So a float has a point or an exponent.
+        if type(value) is not float:
+            raise Error(f"{where} is not a number with a decimal point or an exponent")
+        if not abs(value) <= FLOAT_MAX:         # a NaN stops here too
+            raise Error(f"{where} does not fit its type")
+        return struct.pack("<f", value)
+    if kind.kind == "bits":
+        if type(value) is not int:
+            raise Error(f"{where} is not a number")
+        low = -(1 << kind.width - 1) if kind.signed else 0
+        if not low <= value < low + (1 << kind.width):
+            raise Error(f"{where} does not fit its {kind.width} bits")
+        return (value << kind.bit % 8 & bit_mask(kind)).to_bytes(kind.size, "little")
     if kind.kind == "ptr":
         if value is not None and not isinstance(value, str):
             raise Error(f"{where} is not a reference")
@@ -918,11 +1023,11 @@ def encode(kind, value, resolver, where, text):
                         for i, v in enumerate(value))
     if not isinstance(value, dict) or set(value) != {n for n, _t in kind.fields}:
         raise Error(f"{where} does not have the members of its type")
-    out = b""
+    out = 0             # bit fields share bytes, so this is one number
     for name, field, offset in members(kind):
-        out += bytes(offset - len(out))
-        out += encode(field, value[name], resolver, f"{where}.{name}", text)
-    return out + bytes(kind.size - len(out))
+        part = encode(field, value[name], resolver, f"{where}.{name}", text)
+        out |= int.from_bytes(part, "little") << offset * 8
+    return out.to_bytes(kind.size, "little")
 
 
 class Text:
@@ -1005,13 +1110,19 @@ class Twin:
                 self.pairs.append((here, there, name))
         self.pairs.sort()
 
-    def word(self, name, path):
-        """The word at the same place of the same object, or None."""
+    def word(self, name, path, bits=False):
+        """The word at the same place of the same object, or None. With BITS the
+        path goes to a bit field, and the word is only the bits of that field."""
         if name not in self.objects:
             return None
         kind, addr = self.objects[name]
-        offset = offset_of(kind, path)
-        if offset is None or offset + 4 > kind.size:
+        found = part_of(kind, path)
+        if found is None:
+            return None
+        part, offset = found
+        if bits:
+            return raw_bits(part, self.image.bytes(addr + offset, part.size)) if part.kind == "bits" else None
+        if offset + 4 > kind.size:
             return None
         return struct.unpack("<I", self.image.bytes(addr + offset, 4))[0]
 
@@ -1027,7 +1138,8 @@ def is_io(word):
 
 def address_warnings(placed, image, twin):
     """Each word of a number type that looks like an address, with the evidence
-    of the other disc. A number of 1 or 2 bytes needs that evidence.
+    of the other disc. A number of 1 or 2 bytes needs that evidence, and so does
+    a bit field of less than 24 bits. A wider one can hold an address alone.
 
     Return {(object, class of the evidence): [warning]}."""
     out = {}
@@ -1058,14 +1170,45 @@ def address_warnings(placed, image, twin):
                 warn("base", f"{where}, the load address of the overlays on each disc.")
             elif proof:
                 warn("address", f"{where}. It is an address: {proof}. Give it a pointer type.")
-            elif leaf.size == 4 and other == word:
+            elif leaf.size == 4 and leaf.kind != "bits" and other == word:
                 warn("same", f"{where}, the same on the two discs. It is a number or a fixed address. "
                            f"For a fixed address, use a pointer with PS1_FIXED.")
-            elif leaf.size == 4:
+            elif leaf.size == 4 and leaf.kind != "bits":
                 why = (f"the {twin.disc} disc has 0x{other:08X} there" if other is not None else
                        f"there is no evidence from the {twin.disc} disc")
                 warn("no proof", f"{where}. It looks like an address, and {why}.")
+        # The tag word of a PS1 primitive has the low 24 bits of an address.
+        for path, field, offset in wide_bits(kind):
+            bits = raw_bits(field, data[offset:offset + field.size])
+            word, other = bits | 0x80000000, twin.word(name, path, True)
+            if not is_ram(word):
+                continue
+            proof = pointer_proof(word, None if other is None else other | 0x80000000, image, twin)
+            where = f"{name}{path} ({field.text()}) holds 0x{bits:X}, the low bits of 0x{word:08X}"
+            if proof:
+                warn("address", f"{where}. It is an address: {proof}. A bit field cannot be a "
+                                f"reference, so this number is wrong on a host.")
+            elif other == bits:
+                warn("same", f"{where}, the same on the two discs. It is a number or a fixed address.")
+            else:
+                why = (f"the {twin.disc} disc has 0x{other:X} there" if other is not None else
+                       f"there is no evidence from the {twin.disc} disc")
+                warn("no proof", f"{where}. It looks like an address, and {why}.")
     return out
+
+
+def wide_bits(kind, path="", offset=0):
+    """Each bit field of 24 bits or more: (path, type, offset of its first byte)."""
+    if not any(t.kind == "bits" and t.width >= 24 for t in kind.leaves()):
+        return
+    if kind.kind == "bits":
+        yield path, kind, offset
+    elif kind.kind == "array":
+        for i in range(kind.count):
+            yield from wide_bits(kind.elem, f"{path}[{i}]", offset + i * kind.elem.size)
+    else:
+        for name, field, at in members(kind):
+            yield from wide_bits(field, f"{path}.{name}", offset + at)
 
 
 def leaf_at(kind, offset):
@@ -1100,10 +1243,12 @@ def pointer_proof(word, other, image, twin):
 # --------------------------------------------------------------- the outputs
 
 def c_text(kind, value, depth=1):
-    if kind.kind == "int":
-        if kind.signed and kind.size == 4 and value == -0x80000000:
+    if kind.kind == "float":
+        return f"{value!r}f"
+    if kind.kind in ("int", "bits"):
+        if kind.signed and value == -0x80000000:
             return "(-0x7FFFFFFF - 1)"
-        return f"0x{value:X}" + ("U" if kind.size == 4 else "") if not kind.signed else str(value)
+        return f"0x{value:X}" + ("U" if (kind.unit or kind.size) == 4 else "") if not kind.signed else str(value)
     if kind.kind == "ptr":
         if value is None:
             return "0"
@@ -1113,7 +1258,7 @@ def c_text(kind, value, depth=1):
     parts = ([c_text(kind.elem, v, depth + 1) for v in value] if kind.kind == "array" else
              [c_text(field, value[name], depth + 1) for name, field in kind.fields])
     pad = "    " * depth
-    simple = kind.kind == "struct" or kind.elem.kind in ("int", "ptr")
+    simple = kind.kind == "struct" or kind.elem.kind in ("int", "float", "ptr")
     step = 8 if simple else 1
     if len(parts) <= step:
         return "{ " + ", ".join(parts) + " }"
@@ -1147,7 +1292,7 @@ def json_text(kind, value):
         return json.dumps(v, separators=(", ", ": "), ensure_ascii=False, allow_nan=False)
     if not isinstance(value, list):
         return one(value)
-    step = 16 if kind.elem.kind == "int" else 1
+    step = 16 if kind.elem.kind in ("int", "float") else 1
     if len(value) <= step:
         return one(value)
     lines = [", ".join(one(v) for v in value[i:i + step]) for i in range(0, len(value), step)]
@@ -1190,6 +1335,10 @@ def write_table(source, image):
         size, count, elem, fields = f"sizeof({expr})", 0, "0", "0"
         if kind.kind == "int":
             code = "DATA_INT" if kind.signed else "DATA_UINT"
+        elif kind.kind == "float":
+            code = "DATA_FLOAT"
+        elif kind.kind == "bits":       # sizeof cannot read a bit field
+            code, size, count = "DATA_INT_BITS" if kind.signed else "DATA_UINT_BITS", "0", kind.width
         elif kind.kind == "ptr":
             code = "DATA_PS1_ADDR" if kind.fixed else \
                 "DATA_FUNC" if kind.elem.kind == "func" else "DATA_PTR"
@@ -1204,8 +1353,15 @@ def write_table(source, image):
             code = "DATA_STRUCT"
             rows = [(n, type_row(t, f"({expr}).{n}")) for n, t in kind.fields]
             count, fields = len(rows), f"fields_{len(seen)}"
+            setters = {}        # a bit field has no address, so C code must write it
+            for n, t in kind.fields:
+                if t.kind == "bits":
+                    setters[n] = f"set_{len(seen)}_{n}"
+                    out.append(f"static int {setters[n]}(void *at, long long value) "
+                               f"{{ __typeof__({expr}) *to = at; to->{n} = value; return to->{n} == value; }}")
             out.append(f"static const DataField {fields}[] = {{")
-            out.extend(f'    {{ "{n}", __builtin_offsetof(__typeof__({expr}), {n}), &{t} }},'
+            out.extend(f'    {{ "{n}", 0, &{t}, {setters[n]} }},' if n in setters else
+                       f'    {{ "{n}", __builtin_offsetof(__typeof__({expr}), {n}), &{t}, 0 }},'
                        for n, t in rows)
             out.append("};")
         name = seen[key] = f"type_{len(seen)}"
@@ -1228,7 +1384,8 @@ def write_table(source, image):
                 raise Error(f"{name} has no length in the C, so the host cannot give it memory. "
                             f"Write the length.")
             row = type_row(kind, name)
-            if fill and not any(t.kind == "ptr" for t in kind.leaves()):
+            # A host can have another layout for a pointer and for a bit field.
+            if fill and not any(t.kind in ("ptr", "bits") for t in kind.leaves()):
                 out.append(f"extern char layout_check[(sizeof({name}) == {kind.size}) ? 1 : -1];")
             tag = f'"{source.defined[name]}"' if fill else "0"
             objects.append(f'    {{ "{key}", "{name}", {tag}, "{layout_id(kind)}", (void *)&{name}, '

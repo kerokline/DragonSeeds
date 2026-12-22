@@ -41,18 +41,6 @@ void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2);
 void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void TownMap_Enter(s32 place);
 
-/* The tag word of a PsyQ primitive (libgpu.h P_TAG). */
-typedef struct {
-    u32 addr : 24;
-    u32 len : 8;
-} PTag;
-
-/* A 12-byte draw primitive. */
-typedef struct {
-    /* 0x0 */ PTag tag;
-    /* 0x4 */ u32 code[2];
-} Prim0C;
-
 /* The button that shows the next panel: US 0x20, JP 0x10. */
 #ifdef VERSION_JP
 #define TM_PAD_PANEL 0x10
@@ -72,9 +60,6 @@ typedef struct {
 #define setaddr(p, _addr) (((PTag *)(p))->addr = (u32)(_addr))
 #define getaddr(p) (u32)(((PTag *)(p))->addr)
 #define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
-
-extern Prim0C D_8010D0C0[];
-extern Prim0C D_8010D0E0[];
 
 /* US 0x800A0040 */
 void TownMap_Run(void) {

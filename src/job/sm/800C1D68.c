@@ -31,7 +31,6 @@ s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 #endif
 
 extern u8 gShopGearKind;
-extern float D_8010D2B0;
 
 /* US 0x800C1D68 */
 void WeaponShop_Buy(void) {
