@@ -1,5 +1,7 @@
 # Round 5 lane sm-c notes
 
+Correction (round 14, 2026-12-21): `0x800D9344` and `0x800D6158` matched in round 14. `0x800D9344`: a source order does give the place of the load, with the OR as two statements (`r14-s7.md`). `0x800D6158`: the colour array and the coordinates had the wrong form, not only the `j` set (`r14-s6.md`).
+
 ## 0x800D9344 (7, unchanged; ~35 min)
 - Store order in retail DDF0 block is C,4,6,10,12,1E,1C (r4 file has 6/4 and 1C/1E swapped; swapping to retail order gives 9).
 - sched2 deps: after reload the flag lw (insn 170) depends on ALL earlier stores (conservative alias on hard regs).

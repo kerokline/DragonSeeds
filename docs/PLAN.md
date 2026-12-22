@@ -92,7 +92,7 @@ choice is made in phase 5, with measurements, not here.
 
 ## 5. Open questions
 
-- GCC 2.8.0 or 2.8.1, and which ASPSX version? GCC 2.8.x is measured (`toolchain.md`). The exact version is not.
+- Which ASPSX version? The compiler is GCC 2.8.0 on US (`toolchain.md`, section 7). The exact ASPSX version is not measured.
 - Which game mode does each `JOB/*.X` overlay run? (All seven are code, at one base: `overlays.md`.)
 - Are the US and JP exes the same source? `discs.md` says "probably".
 - Where should native builds be distributed, and in what form? This is a

@@ -1,4 +1,6 @@
 # Round 5 lane sm-b notes
+
+Correction (round 14, 2026-12-21): `0x800CCD78`, `0x800C4228` and `0x800CAC94` matched in round 14. `0x800CCD78`: the pass that deletes the use is jump2, and the form is two dead tests with no loop (`r14-s4.md`). `0x800C4228`: the hoist level was not the cause (`r14-s2.md`).
 - 800CC338 MATCHED (commit 362299f): k set once in the first if body, used later: REG_EQUIV const reloaded as lui v1; addu. cse cannot fold to subu since k value unknown in the use EBB. UB on the other path (native note).
 - 800BCF50 MATCHED: ky = j*16 - j*2 + 0x86 in the outer body (giv init after the hoisted invariants). Plain j*14 makes a j*8 giv that combines with the table index.
 - 800CCD78 NOT matched: 4 aligned. Dead p = &D_80092170 in else-if block must survive flow, then its use vanish (combine/reload). Forms in cd7/.

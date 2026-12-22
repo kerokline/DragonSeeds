@@ -1,5 +1,7 @@
 # Round 5 lane exe notes (US)
 
+Correction (round 14, 2026-12-21): each open function of this note matched in round 14. `0x80018218`: an insn before the store also keeps the arm out of the cross-jump, not only a non-zero source (`r14-x4.md`). `0x80019130`: a `static inline` helper is a part of the form that matches (`r14-x5.md`).
+
 Baseline make OK (8/8). Tools in ~/ds-r5/exe: cmp.py (-m masks D_ names, -v, -s), perm.py (base ADDR start count), forms.py (base ADDR variants.py; V dict of replacement lists), dump.sh.
 
 ## 8001365C (2)

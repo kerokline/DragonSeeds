@@ -56,9 +56,11 @@ Addresses are US. After the renames, `make` and
 | `Forest_Run` | `0x800B5EDC` | inferred: uses the dialogue tables of the forest |
 | `Training_Run` | `0x800B8EF0` | inferred: uses all dialogue tables of the Training Center |
 
-The five `_Run` functions are not matched yet, so their names are in the
-US symbol file only. Add the JP twin to the JP region map when a twin is
-found.
+All five `_Run` functions are matched on US (rounds 12 and 14). Four have
+a JP twin in the JP region map: `Tournament_Run` JP `0x800AC284`,
+`Forest_Run` JP `0x800B3EAC`, `Training_Run` JP `0x800B6C74` and
+`Wager_Run` JP `0x800A945C`. `Save_Run` (JP `0x800A68EC`) is not ported:
+it needs a JP body of its own.
 
 ## JOB/SM.X: scenes and steps
 
@@ -100,8 +102,8 @@ functions.
 | Room | Room function | Step table | State word | Steps, in table order |
 |---|---|---|---|---|
 | Reception | `Lab_Reception` `0x800CBCDC` | `gReceptionSteps` `0x80100C88` (4) | `gReceptionStep` `0x8010DAA8` | `Reception_Greet` `0x800CBDB8`, `_Talk` `0x800CC11C`, `_Menu` `0x800CC338`, `_Leave` `0x800CC870` |
-| Breeding | `Lab_BreedRoom` `0x800CC99C` | `gBreedSteps` `0x80100C98` (8) | `gBreedStep` `0x8010DAAC` | `Breed_Intro` `0x800CCA68`, `Breed_Menu` `0x800CCD78` (not matched), `Breed_PickSpecies` `0x800CD150`, `Breed_PhraseSelect`, `Breed_Combine` `0x800CE22C`, `Breed_PhraseConfirm`, `Breed_NameDragon`, `Breed_Explain` `0x800D6CEC` |
-| Biobank | `Lab_Biobank` `0x800CF554` | `gBiobankSteps` `0x80100CB8` (4) | `gBiobankStep` `0x8010DAB0` | `Biobank_Greet` `0x800CF620`, `_Menu` `0x800CF904`, `Biobank_Cells` `0x800CFCA4` (not matched), `Biobank_Explain` `0x800D6D10` |
+| Breeding | `Lab_BreedRoom` `0x800CC99C` | `gBreedSteps` `0x80100C98` (8) | `gBreedStep` `0x8010DAAC` | `Breed_Intro` `0x800CCA68`, `Breed_Menu` `0x800CCD78` (JP `0x800CA590`), `Breed_PickSpecies` `0x800CD150`, `Breed_PhraseSelect`, `Breed_Combine` `0x800CE22C`, `Breed_PhraseConfirm`, `Breed_NameDragon`, `Breed_Explain` `0x800D6CEC` |
+| Biobank | `Lab_Biobank` `0x800CF554` | `gBiobankSteps` `0x80100CB8` (4) | `gBiobankStep` `0x8010DAB0` | `Biobank_Greet` `0x800CF620`, `_Menu` `0x800CF904`, `Biobank_Cells` `0x800CFCA4` (JP `0x800CD62C`), `Biobank_Explain` `0x800D6D10` |
 | Nursery | `Lab_Nursery` `0x800D116C` | `gNurserySteps` `0x80100CC8` (5) | `gNurseryStep` `0x8010DAB4` | `Nursery_Greet` `0x800D1228`, `_Menu` `0x800D1584`, `_Explain` `0x800D6E3C`, `_ShowDragon` `0x800D189C`, `Nursery_MakeDragon` `0x800D1F18` |
 
 Other names of this pass:
@@ -150,12 +152,13 @@ map.
 Scenes 3, 4, 5, 16 and 17 have no table of step functions. Each has a
 `switch` on a state word.
 
-The names of the scenes that are not matched are in the US symbol file
-only. The JP scene table (`0x800E0568`) has these addresses at the same
+The JP scene table (`0x800E0568`) has these addresses at the same
 indexes: 1 `0x8009EE30`, 3 `0x800A1CC8`, 4 `0x800A34F0`, 5 `0x800A4CF4`,
 8 `0x800A68EC`, 12 `0x800A945C`, 13 `0x800AC284`, 14 `0x800B3EAC`,
-15 `0x800B6C74`, 16 `0x800D448C`, 17 `0x800D876C`. They are not in the
-JP region map yet.
+15 `0x800B6C74`, 16 `0x800D448C`, 17 `0x800D876C`. After round 14, ten
+of the eleven have their name in the JP region map
+(`config/job/sm.symbol_addrs.jp.txt`). Scene 8, `Save_Run`
+(JP `0x800A68EC`), is not ported and has no JP name yet.
 
 `Wager_Run` stores `0x1000C` to `gBattleCtx` at `0x800AD164`: scene 12
 with the start flag, the scene to go back to ([`wager.md`](wager.md)).
@@ -186,8 +189,8 @@ The evidence for these names is in [`breeding.md`](breeding.md).
 
 Status: **measured** 2026-12-20 on the US disc where a row says "read",
 from the disassembly. The doc in the last column has the evidence. No
-name is checked in the game. Most of these functions are not matched
-yet. After the renames, `make` and `make VERSION=jp` print `OK`.
+name is checked in the game. Most of these functions were not matched
+then. Since round 14, each one is matched on US. After the renames, `make` and `make VERSION=jp` print `OK`.
 
 Exe:
 

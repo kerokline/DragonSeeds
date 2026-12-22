@@ -1,8 +1,8 @@
 # The forest: wild dragons and release
 
 Status: **measured** 2026-12-20 on the US disc, from the disassembly of
-`Forest_Run` (`JOB/SM.X`, US `0x800B5EDC`-`0x800B816B`, `asm/us/job/sm/sm_text_10800.s`)
-and the matched C of its callees. Lines marked **inferred** or **guess**
+`Forest_Run` (`JOB/SM.X`, US `0x800B5EDC`-`0x800B816B`) and the matched C of its
+callees. `Forest_Run` is C since round 14: `src/job/sm/800B5EDC.c`. Lines marked **inferred** or **guess**
 are not measured. All addresses are US. An SM address is valid in SM only.
 
 The text lines were decoded with `tools/glyphtext.py` and the US code map

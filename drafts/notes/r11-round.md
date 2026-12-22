@@ -57,7 +57,8 @@ Cost:
   read the asm. So an Opus lane must do the check again.
 - **The list of open differences in a draft report is often wrong.** This
   is the same as in round 10. Examples: the "dead loads" of `0x800C1594`
-  are a fourth argument of a call, and the 3 missing instructions of
+  are a fourth argument of a call (correction of round 14: they are dead
+  loads, from `u += 0`; see `r14-vh.md`), and the 3 missing instructions of
   `Forest_Run` were in the cursor block, not in the record write.
 - **Take the best of three, and give the lane all three.** Each Opus lane
   used a form from a draft that was not the best one.
@@ -81,7 +82,8 @@ Forms that closed rows:
   `0x800BC248` (18 rows).
 - **A K&R declaration for a callee with a variable argument count.** Two
   calls of `0x800C1594` pass four arguments to functions that other
-  calls give three (`r11-vh.md`).
+  calls give three (`r11-vh.md`). Correction of round 14: this is wrong.
+  The callees take three arguments (`r14-vh.md`).
 - **A literal against a variable for the same constant.** In
   `0x800C1594` the value `0x10` is a literal in some stores, an `s16`
   local in others and an `s32` variable in the loop. Each choice moves

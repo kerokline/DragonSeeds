@@ -261,7 +261,10 @@ exe `0x80019E44` and VS `0x800BFFF4`.
   rotation and translation from a per-anim table of 12-byte entries.
 - Parts R+1 to R+N+1 take a rotation only. Their matrices go to
   `0x8008C8B0` (an array of 0x20-byte matrices, by bone).
-- A list of joint records at `0x8008D690` (6 u16 each) does the forward
+- A list of joint records (6 u16 each) does the forward kinematics. The
+  word at `0x8008D690` is the number of records, and `0x8008D6E8` holds
+  the pointer to them (the matched C, `src/main/80017104.c`, round 14).
+  The list does the forward
   kinematics with `RotMatrix`, `TransMatrix` and `RotTrans`. Joint
   positions go to `0x8008D030`, `0x8008D210` and `0x8008D3F0` (x, y, z,
   `s32[2][60]`).
@@ -299,6 +302,12 @@ Callers: DM `0x800A35B4` (at `0x800A5190`) and 15 places in SM.
 - The images of the disconnect panels.
 
 ## For a matching try
+
+Round 14 matched `0x80015388`, `0x80017104` and `0x8001A1E4` on both
+discs, and the pilot of 2026-12-21 matched `0x80013B54`. The scores in
+this table are from before those matches. In `0x8001A1E4`, the sprite
+block and the box block are both inlined helpers
+(`drafts/notes/r14-x7.md`).
 
 | Function | Instr. | Frame | Saved | Jump tables | Start from |
 |---|---|---|---|---|---|

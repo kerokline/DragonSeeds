@@ -232,6 +232,10 @@ opponent is slot 0 of the second save block (`gSave[1]`, record at
 5. `0x800F12F4` (4 rows of 16 bytes, one for each division) adds random
    amounts: `Rng_Range(n + 1)` for each of weight (in hundredths), HP,
    SPEED, MUSCLE, SPECIAL and ATTACKS. The weight stops at 999.90.
+   Step 30 takes the weight-hundredths term from row 5, at
+   `0x800F12F4 + 0x52`. That read is after the 4 rows. The matched C of
+   `Tournament_Run` shows it (round 14). The other terms of step 30 use
+   the division row.
 6. `Tournament_PickGear(0, tier)` and `Tournament_PickGear(1, tier)` set the weapon
    (`0x6F`) and the reflector (`0x75`). Each is `(base + Rng_Range(range))
    * 2` from the tier row of `0x800F1360` (weapon, two pairs, one at
@@ -461,7 +465,7 @@ town reads them.
 - The inner steps of the two WDC events (steps 25-27, 29, 31-35) are read
   for their flags, lines and results only. The order of their dialogue is
   not traced line by line.
-- `Tournament_DrawPanel` (`0x800B4E2C`, 1068 instructions, not matched) is read
+- `Tournament_DrawPanel` (`0x800B4E2C`, 1068 instructions, matched in round 7) is read
   only at the top level. It draws a panel of sprites from `0x800F0B54` and
   one number with `func_8001B324`. Its eleven arguments place the rows.
 - What `VS.X` does with the battle parameters at `0x80084340` and with the
@@ -536,8 +540,8 @@ Odd things:
   memory everywhere. The eight digits go to `sp+0x38`.
 - Step 21 stores 2 to `D_80084346` on three paths: division not 0, rank
   not 0, and both 0 (`0x800B19AC` through `$a0`, `0x800B19B8` through
-  `%lo`). The C probably has an `if` chain with the same value in each
-  branch, and the two stores use different base registers.
+  `%lo`). The matched C (round 14) has two branches, and one of them
+  writes byte 6 of `gBattleSetup` through `D_80084346`.
 - The WDC same-model check reads the wrong table (see "The WDC").
 - Eight steps jump to a shared tail at `0x800B4BD8`. It loads
   `D_8010D230[0]` and `[2]` and calls `func_800193DC`. Other steps enter

@@ -35,12 +35,12 @@ The main loop, the fighter structure and the damage rules are in
 
 | Phase | Function | Matched | What it does |
 |---|---|---|---|
-| 0 | `func_800B98B4` | no | Loads the files of the battle (see "Phase 0") |
+| 0 | `func_800B98B4` | yes | Loads the files of the battle (see "Phase 0") |
 | 1 | `func_800BEA9C` | yes | Sets up the battle: music, the two fighters from the save records, flags, the clock |
-| 2 | `func_800B9F70` | no | The intro camera and the start banner (see "Phase 2") |
-| 3 | `func_800BA3B4` | no | Command entry for both players, and the CPU (see "Phase 3") |
+| 2 | `func_800B9F70` | yes | The intro camera and the start banner (see "Phase 2") |
+| 3 | `func_800BA3B4` | yes | Command entry for both players, and the CPU (see "Phase 3") |
 | 4 | `func_800BB5A0` | yes | Starts the two commands of the round through `D_800C8D28` |
-| 5 | `func_800BC248` | no | Plays the round: hits, HP, KO and time out (see "Phase 5") |
+| 5 | `func_800BC248` | yes | Plays the round: hits, HP, KO and time out (see "Phase 5") |
 | 6 | `func_800BD118` | yes | The end of the battle. Runs sub-steps from `D_800C8E4C[D_8008D664]` |
 | 7 | `func_800BE954` | yes | The pause menu. It opens the exe menu `0x8001BF7C` |
 | 8 | `func_800C46F4` | yes | Calls `func_80015810` four times. `func_800B9644` sets this phase while `gPadPaused` is not 0, so it is the phase of the controller-disconnect pause ([`battle.md`](battle.md), [`modes.md`](modes.md)) |
@@ -263,9 +263,11 @@ delay. The loop starts with player 2 when player 1 has less HP (raw HP,
 4. It removes some pairs: forward then back, back then forward, back then
    command 3, and command 3 then forward. The second slot is emptied, so
    it is picked again.
-5. Against a human, in mood 0, when the human has the more HP
-   (`D_800C8D20`) and `rand() & 0xFF` is below `D_800C8D18`, the mood
-   becomes 1.
+5. Against a human, in mood 0, when the HP percentage of the other
+   player is above the threshold `D_800C8D20[D_800EE0C0[0]]`, and
+   `rand() & 0xFF` is below `D_800C8D18`, the mood becomes 1. The code
+   does not compare the HP of the two players (the matched C,
+   `src/job/vs/800BAF20.c`, round 14).
 6. In mood 1, 2 or 3, after the other player has entered both commands,
    it picks both slots again from `D_800C82DC`. That table has one row
    of 6 weights for each mood, ATTACKS case, expected range and **command
@@ -307,8 +309,8 @@ behind or late in the fight.
 player, and the sequence functions read it as a global.
 
 `D_800C91A0`: 0 `func_800C32E8` (command 3), 1 `func_800C3608` (command
-4), 2 `func_800C3D28`, 3 `func_800C3DC0`. All four matched except
-`func_800C3608`.
+4), 2 `func_800C3D28`, 3 `func_800C3DC0`. All four are matched
+(`func_800C3608` since round 14).
 
 `D_800EC0C8` is 6 rows of 2 halfwords. A row is an effect that is active
 for player `p`. Rows 0 to 2 are the three types. Row 3 is the effect of
@@ -533,6 +535,9 @@ All are US. Counts are from the splat function size divided by 4.
 
 ### `func_800B9F70` (phase 2)
 
+Matched in round 14 (`src/job/vs/800B9F70.c`). Case 1 writes the camera
+fields in field order.
+
 - 273 instructions. Frame `0x20`. Saves `ra`, `s0`-`s2`.
 - The load of `D_800F0518` and the sign test come before `addiu sp`:
   the compiler moved them up. Write `if (D_800F0518 < 0)` first.
@@ -559,7 +564,8 @@ All are US. Counts are from the splat function size divided by 4.
 - Globals: `s16 D_800EDB7C[2]`, `s16 D_800EC0FC[2]`, `s32 D_800EDBFC`,
   `s16 D_800EC0C8[6][2]`, `s16 D_800EB870[2]`, `s32 D_800EDB68[2][2]`,
   `s32 D_800EDB78`, `Struct_800EE5B8 D_800EE5B8[2]` (64 bytes: `unk0`,
-  `unk4`, `unk2C`), `s32 D_800EF890[2]`, `s32 D_800C91E8[]`, `s32
+  `unk4`, `unk2C`), `s32 D_800EF890[2]`, `s32 D_800C91E8[][3]` (round 14:
+  the second dimension is necessary for the match), `s32
   D_800EDB1C`, `D_800EDB18`, `D_800EDB5C`, `D_800EDC00`, `s32
   D_800C7968[2]`, `Pair D_800EDBA8[2]`.
 - The code reloads `D_800EDBFC` for each block. Index the globals with
@@ -569,6 +575,12 @@ All are US. Counts are from the splat function size divided by 4.
   its C.
 
 ### `func_800B98B4` (phase 0)
+
+Matched in round 14 (`src/job/vs/800B98B4.c`). Two corrections from the
+match: the header words at `0x801B1000` are not symbols, because the C
+reads them through a pointer. `D_800C7988` and `D_800C7B40` are tables
+with rows of 11 entries. Each file loop is
+`while (n > 0) { p++; ...; n--; }`.
 
 - 431 instructions. Frame `0x38`. Saves `ra`, `s0`-`s7`.
 - No jump table. Five loops of the same shape: load a file to
@@ -589,6 +601,12 @@ All are US. Counts are from the splat function size divided by 4.
   and its pictures the same way.
 
 ### `func_800C0508` (camera)
+
+Matched in round 14 (`src/job/vs/800C0508.c`). Two corrections from the
+match: the switch does not need a `u16` view, because
+`D_800EF0E8 & 0xFFFF` gives the `lhu`. The split field symbols of
+`gCamView` and `D_80091F38` are not necessary: a struct and an array give
+the same code.
 
 - 543 instructions. Frame `0x78`. Saves `ra`, `s0`-`s7`. Two `MATRIX`
   locals at `sp+0x10` and `sp+0x30`.
@@ -635,7 +653,7 @@ All are US. Counts are from the splat function size divided by 4.
 
 ### `func_800BC248` (phase 5)
 
-- Draft of round 11: `drafts/us/vs/800BC248.c` (16 differences).
+- Matched in round 14: `src/job/vs/800BC248.c`.
 - 574 instructions. Frame `0x38`. Saves `ra`, `fp`, `s0`-`s7`.
 - Callees: `func_8001E1E8`, `func_80035E30`, `rand` (`func_80049D70`, 2),
   `func_800C1184`, `func_800C4508`, `func_800C4680` (2).
@@ -645,7 +663,7 @@ All are US. Counts are from the splat function size divided by 4.
 
 ### `func_800C1594` (HUD)
 
-- Draft of round 11: `drafts/us/vs/800C1594.c` (4 differences).
+- Matched in round 14: `src/job/vs/800C1594.c`. The two callees of the bar blocks take three arguments. The load of `u` before the last draw of each HP bar comes from `u += 0`, not from a fourth argument.
 - 990 instructions. Frame `0x40`. Saves `ra`, `s0`-`s7`. `sw s6,
   0x10(sp)` is the fifth argument of `func_800C250C`.
 - Callees: `func_8001E1E8` (13), `func_80035E30` (19), `func_80035610`

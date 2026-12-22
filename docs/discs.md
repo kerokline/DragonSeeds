@@ -114,7 +114,7 @@ localization change as "changed". JP round 1 measured both (next section).
 Status: **measured** 2026-12-18, both discs.
 
 **The compiler.** JP game code was built with Cygnus GCC
-`cygnus-2.7.2-970404`, and US game code with GCC 2.8.1
+`cygnus-2.7.2-970404`, and US game code with GCC 2.8.0
 ([`toolchain.md`](toolchain.md), section 5). Most "changed" functions
 differ only because of this.
 
