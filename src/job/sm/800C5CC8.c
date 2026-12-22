@@ -29,22 +29,6 @@ typedef struct {
     /* 0x26 */ u16 pad2;
 } POLY_FT4;
 
-/* The field names are the US offsets. The names in this struct are 10
- * glyphs long on US and 6 on JP, so the JP fields are lower. */
-typedef struct {
-#ifdef VERSION_JP
-    /* 0x000 */ u8 unk0[0x200];
-    /* 0x200 */ s16 unk200[0x8A];
-    /* 0x314 */ s16 unk324[0xC];
-    /* 0x32C */ s16 unk34C[8];
-#else
-    /* 0x000 */ u8 unk0[0x200];
-    /* 0x200 */ s16 unk200[0x92];
-    /* 0x324 */ s16 unk324[0x14];
-    /* 0x34C */ s16 unk34C[8];
-#endif
-} Unk84350;
-
 /* A name has NAME_LEN glyphs of GLYPH_W pixels. */
 #ifdef VERSION_JP
 #define NAME_LEN 6
@@ -71,9 +55,6 @@ void Ending_DrawNumber(s32 arg0, s32 arg1, s32 arg2);
 
 extern s16 gEndingPosterZoom;
 extern u8 D_8010D300;
-extern Unk84350 gSave;
-extern s16 D_800972FC;
-extern u8 gOt3[][20];
 
 /* US 0x800C5CC8 */
 void Ending_DrawPoster(s32 arg0) {
@@ -106,11 +87,11 @@ void Ending_DrawPoster(s32 arg0) {
     p.y2 = (s16)(gEndingPosterZoom + 0x40) - gEndingPosterZoom / 2;
     p.x3 = (s16)((gEndingPosterZoom + 0x80) * 0x90 / 128 - 0x48) - gEndingPosterZoom / 2;
     p.y3 = (s16)(gEndingPosterZoom + 0x40) - gEndingPosterZoom / 2;
-    GsSortPoly(&p, gOt3[D_800972FC], 0);
+    GsSortPoly(&p, &gOt3[D_800972FC], 0);
     if (gEndingPosterZoom != 0) {
         return;
     }
-    while (gSave.unk324[n] == 0) {
+    while (gSave[0].unk320[0].unk4[n] == 0) {
         n--;
     }
     Text_SetGlyphStyle(0, 0x1E, 0x60, 0x1E, 0, 0, 0x1000, 0x1000, 0);
@@ -118,7 +99,7 @@ void Ending_DrawPoster(s32 arg0) {
         if (i >= (s32)((u32)(arg0 & 0xFF) >> 3)) {
             break;
         }
-        Text_DrawGlyph(gSave.unk324[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
+        Text_DrawGlyph(gSave[0].unk320[0].unk4[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
                       (s16)(p.y0 + 0x90), 1);
     }
     Text_SetGlyphStyle(0, D_8010D300, D_8010D300, D_8010D300, 0, 0, 0x1000, 0x1000, 0);
@@ -128,21 +109,21 @@ void Ending_DrawPoster(s32 arg0) {
         }
         for (j = 0; j < 2; j++) {
 #ifdef VERSION_JP
-            Ending_DrawNumber(gSave.unk34C[i * 2 + j + 1], (s16)(p.x0 + (s16)(j * 64 + 0x20) + 0xA0),
+            Ending_DrawNumber(gSave[0].unk320[0].unk2C[i * 2 + j + 1], (s16)(p.x0 + (s16)(j * 64 + 0x20) + 0xA0),
 #else
-            Ending_DrawNumber(gSave.unk34C[i * 2 + j + 1], (s16)(p.x0 + j * 68 + 0xD8),
+            Ending_DrawNumber(gSave[0].unk320[0].unk2C[i * 2 + j + 1], (s16)(p.x0 + j * 68 + 0xD8),
 #endif
                           (s16)(p.y0 + (s16)(i * 20 + 0x28) + 0x78));
         }
     }
-    for (n = NAME_LEN; gSave.unk200[n] == 0; n--) {
+    for (n = NAME_LEN; gSave[0].unk200[n] == 0; n--) {
     }
     Text_SetGlyphStyle(0, 0x60, 0x1E, 0x1E, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < NAME_LEN; i++) {
         if (i >= ((s32)((u32)(arg0 & 0xFF) >> 3)) - (NAME_LEN + 6)) {
             break;
         }
-        Text_DrawGlyph(gSave.unk200[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
+        Text_DrawGlyph(gSave[0].unk200[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
                       (s16)(p.y0 + 0xE0), 1);
     }
 }

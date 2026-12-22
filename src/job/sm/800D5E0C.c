@@ -23,13 +23,10 @@ extern UnkDAE0 D_8010DAE0;
 extern s32 gLabRoom;
 extern s32 gBreedStep;
 extern s32 gBreedSpecies;
-extern s16 D_800972FC;
-extern u8 gOt3[][20];
 extern u8 gDlgLineDone;
 extern s32 gDlgTextDone;
 extern void *gDlgText;
 extern u8 D_80102B6C[];
-extern s32 gPadPaused;
 
 /* US 0x800D5E0C */
 void Breed_DrawSpecies(void) {
@@ -37,15 +34,15 @@ void Breed_DrawSpecies(void) {
     s32 m;
 
     func_800D6FCC(&D_8010DB48, 0, 0x1B, 0, 0, 0x380, 0x1E9);
-    D_8010DB48.unk8 = 0x50;
-    D_8010DB48.unkA = 0x18;
+    D_8010DB48.w = 0x50;
+    D_8010DB48.h = 0x18;
     n = gLabRoom / 2 - 1;
-    D_8010DB48.unk4 = -0x58 - n * 40;
-    D_8010DB48.unk6 = -0x58 - n * 8;
+    D_8010DB48.x = -0x58 - n * 40;
+    D_8010DB48.y = -0x58 - n * 8;
     m = gBreedSpecies & 7;
-    D_8010DB48.unkE = (m % 3) * 80;
-    D_8010DB48.unkF = (m / 3) * 24 - 0x78;
-    GsSortSprite(&D_8010DB48, gOt3[D_800972FC], 0);
+    D_8010DB48.u = (m % 3) * 80;
+    D_8010DB48.v = (m / 3) * 24 - 0x78;
+    GsSortSprite(&D_8010DB48, &gOt3[D_800972FC], 0);
     if (gLabRoom == 4) {
         D_8010DAE0.unk0 = 0x40000000;
         D_8010DAE0.unkC = D_8010DAE0.unkD = D_8010DAE0.unkE = 0;
@@ -53,14 +50,14 @@ void Breed_DrawSpecies(void) {
         D_8010DAE0.unk6 = -0x60;
         D_8010DAE0.unk8 = 0x68;
         D_8010DAE0.unkA = 0x18;
-        GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 0);
+        GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
     } else {
         func_800D6FCC(&D_8010DB48, 0x40000000, 0x1B, 0xA0, 0xB8, 0x380, 0x1E9);
-        D_8010DB48.unk8 = 0x60;
-        D_8010DB48.unkA = 0x18;
-        D_8010DB48.unk4 = -0x60;
-        D_8010DB48.unk6 = -0x58;
-        GsSortSprite(&D_8010DB48, gOt3[D_800972FC], 0);
+        D_8010DB48.w = 0x60;
+        D_8010DB48.h = 0x18;
+        D_8010DB48.x = -0x60;
+        D_8010DB48.y = -0x58;
+        GsSortSprite(&D_8010DB48, &gOt3[D_800972FC], 0);
         if (gDlgLineDone != 0 &&
             (gDlgTextDone != 0 || gDlgText != D_80102B6C) &&
             gLabRoom == 2 && gBreedStep == 2) {
@@ -71,7 +68,7 @@ void Breed_DrawSpecies(void) {
             D_8010DAE0.unkA = 0x14;
             D_8010DAE0.unkC = D_8010DAE0.unkD = D_8010DAE0.unkE =
                 gBreedSpecies >> 4;
-            GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 0);
+            GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
 #ifdef VERSION_JP
             if (!((gBreedSpecies >> 3) & 1)) {
                 gBreedSpecies += 0x100;

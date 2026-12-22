@@ -1,13 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    u8 pad0[4];
-    s16 unk4;
-    s16 unk6;
-    u8 pad8[6];
-    u8 unkE;
-    u8 unkF;
-} S2170;
+#include "exe.h"
 
 typedef struct {
     u8 unk0;
@@ -16,17 +8,10 @@ typedef struct {
     u8 unk3;
 } S0AF4;
 
-typedef struct {
-    u8 data[0x14];
-} S5AC58;
-
-extern S2170 gSprites;
 extern S0AF4 D_800B0AF4[];
-extern S5AC58 gOt0[];
-extern s16 D_800972FC;
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Num_SplitDigits(s32 *, s32 *);
-void GsSortSprite(S2170 *, S5AC58 *, s32);
+void GsSortSprite(GsSPRITE *, GsOT *, s32);
 
 /* US 0x800A2EF0 (JOB/DM.X) */
 void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -66,10 +51,10 @@ void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         if (n == 6 && digits[6] == 0 && digits[5] == 0 && digits[4] == 0 && digits[3] == 0 && digits[2] == 0 && digits[1] == 0 && digits[0] == 0) {
             continue;
         }
-        gSprites.unk4 = arg1 - 0xA0 + k * 8;
-        gSprites.unk6 = arg2 - 0x78;
-        gSprites.unkE = D_800B0AF4[digits[n]].unk0;
-        gSprites.unkF = D_800B0AF4[digits[n]].unk2;
-        GsSortSprite(&gSprites, &gOt0[D_800972FC], 3);
+        gSprites[0].x = arg1 - 0xA0 + k * 8;
+        gSprites[0].y = arg2 - 0x78;
+        gSprites[0].u = D_800B0AF4[digits[n]].unk0;
+        gSprites[0].v = D_800B0AF4[digits[n]].unk2;
+        GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
     }
 }

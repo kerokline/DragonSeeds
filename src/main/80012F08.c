@@ -1,37 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    u32 p : 24;
-    u8 num : 8;
-} GsOT_TAG;
-
-typedef struct {
-    u32 length;
-    GsOT_TAG *org;
-    u32 offset;
-    u32 point;
-    GsOT_TAG *tag;
-} GsOT;
-
-typedef struct {
-    s32 tag;
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-    u8 r;
-    u8 g;
-    u8 b;
-} Box;
-
-typedef struct {
-    s32 unk0;
-    s16 unk4;
-    s16 unk6;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} S8A750;
+#include "exe.h"
 
 typedef void (*Func)(void);
 
@@ -77,49 +45,8 @@ void Snd_StopXa(void);
 void FntFlush(s32 a);
 void VSync(s32 a);
 void GsSwapDispBuff(void);
-void GsSortBoxFill(Box *box, GsOT *ot, s32 pri);
+void GsSortBoxFill(GsBOXF *box, GsOT *ot, s32 pri);
 void Gfx_SetScreenMode(s32 a);
-
-extern u8 D_80010000[];
-extern Func D_8005186C[];
-extern u8 gBiobankLastCell;
-extern Func D_8005AC3C;
-extern s32 D_8005AC50[2];
-extern GsOT gOt0[2];
-extern GsOT gOt1[2];
-extern s32 gPadPaused;
-extern u16 D_8005ACAC;
-extern u16 D_8005ACAE;
-extern s32 gMoviePlaying;
-extern u8 D_8005B2F8[];
-extern s32 gSave[0x800];
-extern u8 D_80086350[3];
-extern s32 D_80086440;
-extern s32 gSoftReset;
-extern u8 gOptionSets[16];
-extern s32 D_800884A4;
-extern Box D_800884B0;
-extern u8 gNowLoading;
-extern s32 gLogoShown;
-extern s32 D_800884E4;
-extern Box D_800884F0;
-extern u8 gSoundOptions[4];
-extern s32 D_8008A738;
-extern S8A750 gFade;
-extern u8 D_8008A766[2];
-extern s32 gFrameCount;
-extern s16 gMode[2];
-extern u8 gCamView[];
-extern GsOT gOt2[2];
-extern GsOT gOt3[2];
-extern u16 D_8008A848;
-extern u16 D_8008A84A;
-extern s32 gPadCheckMode;
-extern s32 gDmModeState;
-extern u16 D_8008A95C;
-extern u8 D_8008AA10[];
-extern s16 D_800972FC;
-extern u8 *D_80097480;
 
 /* JP 0x80012CCC loads one image, not two, and has a shorter clear loop and
  * a shorter gOptionSets. It has no reset check in the main loop. */
@@ -152,11 +79,12 @@ void Game_Main(void) {
     Gfx_InitView();
     Cd_Init();
     Lzss_Init();
-    *(s32 *)gMode = 0x10000;
-    gDmModeState = 0;
+    gMode.w = 0x10000;
+    gDmModeState.w = 0;
     gFrameCount = 0;
     gNowLoading = 0;
-    gFade.unk0 = 0;
+    /* REFACTOR(view): one store clears unk0 and unk2. */
+    *(s32 *)&gFade.unk0 = 0;
     gFade.unk4 = 0x10;
     D_800884E4 = 0;
     gFade.unk6 = 0;
@@ -172,7 +100,7 @@ void Game_Main(void) {
     n = 0x800;
 #endif
     GsDrawOt(&gOt0[D_8008A95C]);
-    D_800884F0.tag = 0x50000000;
+    D_800884F0.attribute = 0x50000000;
     D_800884F0.x = -0xA0;
     D_800884F0.y = -0x78;
     D_800884F0.w = 0x140;
@@ -184,7 +112,7 @@ void Game_Main(void) {
 #ifdef VERSION_JP
     n = 0x6C0;
 #endif
-    p = gSave;
+    p = (s32 *)gSave;
     for (i = 0; i < n; i++) {
         *p++ = 0;
     }
@@ -211,37 +139,37 @@ void Game_Main(void) {
     D_8008A766[1] = 3;
     gBiobankLastCell = 0;
 #ifdef VERSION_JP
-    gOptionSets[0] = 1;
-    gOptionSets[1] = 2;
-    gOptionSets[2] = 1;
-    gOptionSets[3] = 1;
-    gOptionSets[4] = 0x11;
-    gOptionSets[5] = 2;
-    gOptionSets[6] = 3;
-    gOptionSets[7] = 1;
+    gOptionSets[0].unk0[0] = 1;
+    gOptionSets[0].unk0[1] = 2;
+    gOptionSets[0].unk0[2] = 1;
+    gOptionSets[0].unk0[3] = 1;
+    gOptionSets[1].unk0[0] = 0x11;
+    gOptionSets[1].unk0[1] = 2;
+    gOptionSets[1].unk0[2] = 3;
+    gOptionSets[1].unk0[3] = 1;
 #else
-    gOptionSets[0] = n;
-    gOptionSets[1] = 2;
-    gOptionSets[2] = n;
-    gOptionSets[3] = n;
-    gOptionSets[4] = 0;
-    gOptionSets[5] = 0;
-    gOptionSets[6] = 0;
-    gOptionSets[7] = 0;
-    gOptionSets[8] = 0x11;
-    gOptionSets[9] = 2;
-    gOptionSets[10] = 3;
-    gOptionSets[11] = n;
-    gOptionSets[12] = 0;
-    gOptionSets[13] = 0;
-    gOptionSets[14] = 0;
-    gOptionSets[15] = 0;
-    D_8008A738 = 0;
+    gOptionSets[0].unk0[0] = n;
+    gOptionSets[0].unk0[1] = 2;
+    gOptionSets[0].unk0[2] = n;
+    gOptionSets[0].unk0[3] = n;
+    gOptionSets[0].unk4[0] = 0;
+    gOptionSets[0].unk4[1] = 0;
+    gOptionSets[0].unk4[2] = 0;
+    gOptionSets[0].unk4[3] = 0;
+    gOptionSets[1].unk0[0] = 0x11;
+    gOptionSets[1].unk0[1] = 2;
+    gOptionSets[1].unk0[2] = 3;
+    gOptionSets[1].unk0[3] = n;
+    gOptionSets[1].unk4[0] = 0;
+    gOptionSets[1].unk4[1] = 0;
+    gOptionSets[1].unk4[2] = 0;
+    gOptionSets[1].unk4[3] = 0;
+    D_8008A738.state = 0;
     gSoftReset = 0;
     gPadCheckMode = 0;
 #endif
     while (1) {
-        GsSetRefView2(gCamView);
+        GsSetRefView2(&gCamView);
         D_8008A95C = D_800972FC;
         GsClearOt(0, D_8008A84A, &gOt3[D_800972FC]);
         GsClearOt(0, D_8008A848, &gOt2[D_800972FC]);
@@ -260,7 +188,7 @@ void Game_Main(void) {
 #ifndef VERSION_JP
         gPadPaused = Pad_DisconnectPause();
 #endif
-        D_8005AC3C = D_8005186C[gMode[0]];
+        D_8005AC3C = D_8005186C[gMode.s.unk0];
         D_8005AC3C();
         Load_DrawNowLoading();
         Fade_Update();
@@ -271,8 +199,8 @@ void Game_Main(void) {
             Pad_SetVibration(0, 1, 0);
             Pad_SetVibration(1, 0, 0);
             Pad_SetVibration(1, 1, 0);
-            *(s32 *)gMode = 0x10000;
-            gDmModeState = 0;
+            gMode.w = 0x10000;
+            gDmModeState.w = 0;
             gFrameCount = 0;
             gNowLoading = 1;
             Snd_StopBgm(0);
@@ -282,28 +210,28 @@ void Game_Main(void) {
             D_8008A766[0] = 3;
             D_8008A766[1] = 3;
             gBiobankLastCell = 0;
-            gOptionSets[0] = 1;
-            gOptionSets[1] = 2;
-            gOptionSets[2] = 1;
-            gOptionSets[3] = 1;
-            gOptionSets[4] = 0;
-            gOptionSets[5] = 0;
-            gOptionSets[6] = 0;
-            gOptionSets[7] = 0;
-            gOptionSets[8] = 0x11;
-            gOptionSets[9] = 2;
-            gOptionSets[10] = 3;
-            gOptionSets[11] = 1;
-            gOptionSets[12] = 0;
-            gOptionSets[13] = 0;
-            gOptionSets[14] = 0;
-            gOptionSets[15] = 0;
-            gSoundOptions[0] = 0;
-            gSoundOptions[1] = 0x7F;
-            gSoundOptions[2] = 0x7F;
-            gSoundOptions[3] = 0;
+            gOptionSets[0].unk0[0] = 1;
+            gOptionSets[0].unk0[1] = 2;
+            gOptionSets[0].unk0[2] = 1;
+            gOptionSets[0].unk0[3] = 1;
+            gOptionSets[0].unk4[0] = 0;
+            gOptionSets[0].unk4[1] = 0;
+            gOptionSets[0].unk4[2] = 0;
+            gOptionSets[0].unk4[3] = 0;
+            gOptionSets[1].unk0[0] = 0x11;
+            gOptionSets[1].unk0[1] = 2;
+            gOptionSets[1].unk0[2] = 3;
+            gOptionSets[1].unk0[3] = 1;
+            gOptionSets[1].unk4[0] = 0;
+            gOptionSets[1].unk4[1] = 0;
+            gOptionSets[1].unk4[2] = 0;
+            gOptionSets[1].unk4[3] = 0;
+            gSoundOptions.unk0[0] = 0;
+            gSoundOptions.unk0[1] = 0x7F;
+            gSoundOptions.unk0[2] = 0x7F;
+            gSoundOptions.unk0[3] = 0;
             gPadCheckMode = 0;
-            D_8008A738 = 0;
+            D_8008A738.state = 0;
             gSoftReset = 0;
         }
 #endif
@@ -326,7 +254,7 @@ void Game_Main(void) {
         if (D_800884A4 != 0) {
             GsSortClear(D_80086350[0], D_80086350[1], D_80086350[2], &gOt0[D_8008A95C]);
         } else {
-            D_800884B0.tag = 0x60000000;
+            D_800884B0.attribute = 0x60000000;
             D_800884B0.x = -0xA0;
             D_800884B0.y = -0x78;
             D_800884B0.w = 0x140;

@@ -1,36 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
-
-typedef struct {
-    u32 length;
-    void *org;
-    u32 offset;
-    u32 point;
-    void *tag;
-} GsOT;
-
-typedef struct {
-    s16 x, y;
-    u16 w, h;
-    u8 u, pad9;
-    u8 v, padB;
-} SpriteRect;
-
-typedef struct {
-    s32 v[8];
-} MenuState;
+#include "exe.h"
 
 void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
 void GsSortFastSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
@@ -41,19 +10,6 @@ void Snd_ApplyOutputMode(void);
 void Snd_StopBgm(s32 arg);
 void Snd_StopXa(void);
 void Snd_ApplyBgmVolume(void);
-extern MenuState gOptMenu;
-extern s32 D_800938B0;
-extern const SpriteRect D_80011B98[];
-extern const SpriteRect D_80011C28[];
-extern const SpriteRect D_80011C40[];
-extern GsSPRITE gSprites[];
-extern s16 D_800972FC;
-extern GsOT gOt0[];
-extern u32 D_800938A4;
-extern u32 D_800938A8;
-extern s32 gOptMenuResult;
-extern s32 gOptMenuKind;
-extern u8 gSoundOptions[];
 
 /* JP 0x8001BCA8 draws eight sprites first, not twelve, has three menu
  * lines, not four, and reads other buttons. */
@@ -79,8 +35,8 @@ void OptMenu_SoundConfig(void) {
     if (gOptMenu.v[1] < 0) {
         gOptMenu.v[1] &= 0x7FFFFFFF;
         gOptMenu.v[2] = 0;
-        gOptMenu.v[3] = gSoundOptions[1];
-        gOptMenu.v[4] = gSoundOptions[2];
+        gOptMenu.v[3] = gSoundOptions.unk0[1];
+        gOptMenu.v[4] = gSoundOptions.unk0[2];
         if (gOptMenuKind > 0) {
             if (gOptMenuKind < 3) {
                 Snd_PlayBgm(0);
@@ -146,7 +102,7 @@ void OptMenu_SoundConfig(void) {
         gSprites[D990_ROW - 1].cy++;
         GsSortFastSprite(&gSprites[D990_ROW - 1], &gOt0[D_800972FC], 1);
         if (D_800938A8 & 0xA000A000) {
-            gSoundOptions[3] ^= 1;
+            gSoundOptions.unk0[3] ^= 1;
             Snd_ApplyOutputMode();
             Snd_PlaySe(1);
         }
@@ -208,16 +164,16 @@ void OptMenu_SoundConfig(void) {
 #endif
     }
     i = 0;
-    gSoundOptions[1] = gOptMenu.v[3];
-    gSoundOptions[2] = gOptMenu.v[4];
+    gSoundOptions.unk0[1] = gOptMenu.v[3];
+    gSoundOptions.unk0[2] = gOptMenu.v[4];
     Snd_ApplyBgmVolume();
     Tex_SetSprite(D_800938B0, &gSprites[5], 0, 0);
-    gSprites[5].x = D_80011C28[gSoundOptions[3]].x;
-    gSprites[5].y = D_80011C28[gSoundOptions[3]].y;
-    gSprites[5].w = D_80011C28[gSoundOptions[3]].w;
-    gSprites[5].h = D_80011C28[gSoundOptions[3]].h;
-    gSprites[5].u = D_80011C28[gSoundOptions[3]].u;
-    gSprites[5].v = D_80011C28[gSoundOptions[3]].v;
+    gSprites[5].x = D_80011C28[gSoundOptions.unk0[3]].x;
+    gSprites[5].y = D_80011C28[gSoundOptions.unk0[3]].y;
+    gSprites[5].w = D_80011C28[gSoundOptions.unk0[3]].w;
+    gSprites[5].h = D_80011C28[gSoundOptions.unk0[3]].h;
+    gSprites[5].u = D_80011C28[gSoundOptions.unk0[3]].u;
+    gSprites[5].v = D_80011C28[gSoundOptions.unk0[3]].v;
     GsSortFastSprite(&gSprites[5], &gOt0[D_800972FC], 1);
     for (j = 6; i < 2; i++, j++) {
         Tex_SetSprite(D_800938B0, &gSprites[j], 0, 0);

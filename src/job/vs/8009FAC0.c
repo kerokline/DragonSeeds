@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 extern s16 D_800ED520[][24];
 extern s16 D_800EC798[][24];
@@ -22,7 +23,6 @@ extern s16 D_800ED00C[];
 extern s16 D_800ED580[];
 extern s16 D_800EBEA8[];
 extern s16 D_800EB870[];
-extern s16 D_8008D688[];
 extern s16 D_800ECA10[];
 
 /* US 0x8009FAC0 */

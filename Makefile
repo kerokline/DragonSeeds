@@ -156,7 +156,9 @@ $(SPLIT_STAMP): $(CONFIG) config/symbol_addrs.$(VERSION).txt $(BASEROM)
 
 split: $(SPLIT_STAMP) $(JOB_STAMPS)
 
-$(BUILD)/src/%.o: src/%.c $(SPLIT_STAMP) $(JOB_STAMPS)
+# include/exe.h declares the objects of the exe for all images, so an object
+# depends on the shared headers too.
+$(BUILD)/src/%.o: src/%.c $(wildcard include/*.h) $(SPLIT_STAMP) $(JOB_STAMPS)
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPPFLAGS) $< | $(CC1) $(CC1FLAGS) -o $(BUILD)/src/$*.s0
 	$(MASPSX) $(MASPSXFLAGS) < $(BUILD)/src/$*.s0 > $(BUILD)/src/$*.s

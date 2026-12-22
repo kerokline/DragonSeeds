@@ -1,24 +1,5 @@
 #include "common.h"
-
-#ifdef VERSION_JP
-/* JP: a shorter name (two-byte characters) and three values, not one. */
-typedef struct {
-    s16 unk0[12];
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    u8 pad28[0x58];
-} S22F0;
-#else
-typedef struct {
-    s16 unk0[20];
-    s32 unk28;
-    s32 unk2C;
-    s32 unk30;
-    u8 pad34[0x4C];
-} S22F0;
-#endif
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -27,38 +8,21 @@ typedef struct {
 } S2708;
 
 typedef struct {
-    u8 pad0[4];
-    s16 unk4;
-    s16 unk6;
-    u8 pad8[6];
-    u8 unkE;
-    u8 unkF;
-} S2170;
-
-typedef struct {
     u8 unk0;
     u8 unk1;
     u8 unk2;
     u8 unk3;
 } S0AF4;
 
-typedef struct {
-    u8 data[0x14];
-} S5AC58;
-
-extern S22F0 D_800922F0[][15];
 extern S2708 gDmVars;
 extern s16 D_800B0A14[];
-extern S2170 gSprites;
 extern S0AF4 D_800B0AF4[];
-extern S5AC58 gOt0[];
-extern s16 D_800972FC;
 void Text_SetGlyphStyle(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Text_DrawGlyph(s16, s16, s32, s32);
 void Text_DrawNumber(s32, s32, s32, s32);
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Num_SplitDigits(s32 *, s32 *);
-void GsSortSprite(S2170 *, S5AC58 *, s32);
+void GsSortSprite(GsSPRITE *, GsOT *, s32);
 
 /* US 0x800A32A4 (JOB/DM.X) */
 #ifdef VERSION_JP
@@ -71,18 +35,18 @@ void LoadGame_DrawSaveInfo(s32 arg0) {
         Text_DrawGlyph(D_800B0A14[n], n * 32 + 0xA0, 0x80, 3);
     }
     Sprite_Set(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
-    n = D_800922F0[arg0][gDmVars.unk0 + gDmVars.unk4].unk18;
+    n = D_800922F0[arg0][gDmVars.unk0 + gDmVars.unk4].unk28;
     Num_SplitDigits(&n, buf);
     for (n = 0; n < 4; n++) {
-        gSprites.unk6 = 8;
-        gSprites.unk4 = n * 8 - 0x20;
-        gSprites.unkE = D_800B0AF4[buf[n + 4]].unk0;
-        gSprites.unkF = D_800B0AF4[buf[n + 4]].unk2;
-        GsSortSprite(&gSprites, &gOt0[D_800972FC], 3);
+        gSprites[0].y = 8;
+        gSprites[0].x = n * 8 - 0x20;
+        gSprites[0].u = D_800B0AF4[buf[n + 4]].unk0;
+        gSprites[0].v = D_800B0AF4[buf[n + 4]].unk2;
+        GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
     }
-    Text_DrawNumber(n = D_800922F0[arg0][gDmVars.unk0 + gDmVars.unk4].unk1C, 0xB0, 0x80, 2);
-    Text_DrawNumber(n = D_800922F0[arg0][gDmVars.unk0 + gDmVars.unk4].unk20, 0xD0, 0x80, 2);
-    Text_DrawNumber(n = D_800922F0[arg0][gDmVars.unk0 + gDmVars.unk4].unk24, 0xF0, 0x80, 2);
+    Text_DrawNumber(n = D_800922F0[arg0][gDmVars.unk0 + gDmVars.unk4].unk2C, 0xB0, 0x80, 2);
+    Text_DrawNumber(n = D_800922F0[arg0][gDmVars.unk0 + gDmVars.unk4].unk30, 0xD0, 0x80, 2);
+    Text_DrawNumber(n = D_800922F0[arg0][gDmVars.unk0 + gDmVars.unk4].unk34, 0xF0, 0x80, 2);
     for (n = 0; n < 6; n++) {
         Text_DrawGlyph(D_800922F0[arg0][gDmVars.unk0 + gDmVars.unk4].unk0[n], n * 16 + 0x80, 0x90, 3);
     }
@@ -104,11 +68,11 @@ void LoadGame_DrawSaveInfo(s32 arg0) {
     n = D_800922F0[arg0][gDmVars.unk0 + gDmVars.unk4].unk28;
     Num_SplitDigits(&n, buf);
     for (n = 0; n < 4; n++) {
-        gSprites.unk6 = 8;
-        gSprites.unk4 = n * 8 + 0x48;
-        gSprites.unkE = D_800B0AF4[buf[n + 4]].unk0;
-        gSprites.unkF = D_800B0AF4[buf[n + 4]].unk2;
-        GsSortSprite(&gSprites, &gOt0[D_800972FC], 3);
+        gSprites[0].y = 8;
+        gSprites[0].x = n * 8 + 0x48;
+        gSprites[0].u = D_800B0AF4[buf[n + 4]].unk0;
+        gSprites[0].v = D_800B0AF4[buf[n + 4]].unk2;
+        GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
     }
     for (n = 0; n < 10; n++) {
         Text_DrawGlyph(D_800922F0[arg0][gDmVars.unk0 + gDmVars.unk4].unk0[n], n * 8 + 0x80, 0x90, 3);

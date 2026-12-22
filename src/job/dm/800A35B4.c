@@ -1,5 +1,6 @@
 /* NewGame_RunScenes, JOB/DM.X US 0x800A35B4: the first scenes of a new game. */
 #include "common.h"
+#include "exe.h"
 
 /* JP (JP disc): the save is smaller (0xD80 bytes, the fields after the name are
    0x10 or 0x20 lower), names have 8 glyphs, the pad masks are other, and there
@@ -31,41 +32,6 @@
 #endif
 
 typedef struct {
-    u8 pad0[0x4];
-    s16 x;
-    s16 y;
-    u8 pad8[0x14 - 0x8];
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 pad17[0x24 - 0x17];
-} Sprite;
-
-typedef struct {
-    u8 pad0[0xC];
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 padF;
-} Rect;
-
-typedef struct {
-    s32 unk0[5];
-} S20;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8[3];
-} D_8005AC58_t;
-
-typedef struct {
-    u8 pad0[0x3];
-    u8 len;
-    u32 code;
-} Tpage;
-
-typedef struct {
     s32 x;
     s32 y;
     s32 h;
@@ -76,56 +42,6 @@ typedef struct {
     char s[TEXT_SIZE];
 } Str17;
 
-typedef struct {
-    u8 s[TAG_SIZE];
-} Str8;
-
-typedef struct {
-    u8 pad0[0x200];
-    s16 name[NAME_LEN];
-    u8 pad214[0x322 - 0x214 - SAVE_CUT / 2 + (10 - NAME_LEN) * 2];
-    u8 unk322;
-    u8 pad323[0x35A - 0x323 - SAVE_CUT / 2];
-    s16 unk35A;
-    u8 pad35C[0x366 - 0x35C];
-    s16 unk366;
-    u8 pad368[0x380 - 0x368];
-    u8 unk380;
-    u8 pad381;
-    s16 unk382;
-    s16 unk384;
-    u8 pad386[0x38F - 0x386];
-    u8 unk38F;
-    u8 unk390;
-    u8 pad391;
-    u8 unk392;
-    u8 unk393;
-    u8 unk394;
-    u8 unk395;
-    u8 unk396;
-    u8 pad397;
-    u8 unk398;
-    u8 unk399;
-    u8 unk39A;
-    u8 pad39B;
-    s16 unk39C;
-    s16 unk39E;
-    u8 pad3A0[SAVE_SIZE - 0x3A0 + SAVE_CUT];
-} Fighter;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    u8 unk6;
-    u8 pad7;
-    s16 unk8;
-    s16 unkA;
-} D_80084340_t;
-
-extern s16 D_8008A962;
-extern s16 D_8008A756;
-extern s16 D_800972FC;
 extern s32 gDmSteps[];
 extern s32 D_800C254C;
 extern s32 gDlgCurCode;
@@ -134,34 +50,9 @@ extern char gPlayerNameString[];
 extern s16 gPlayerNameCodes[];
 extern s32 D_800C26D8[];
 extern s32 gDmVars[];
-extern s32 D_800863A0;
-extern Str8 gOptionSets;
-extern Str8 gOptions;
-extern s8 gNowLoading;
-extern Str17 D_8008A858;
 extern Str17 BLANK_TEXT;
 extern char D_8009DBE8[];
 extern char D_8009DBEC[];
-extern Fighter gSave[];
-extern D_80084340_t gBattleSetup;
-extern s32 gBattleCtx[];
-extern s32 gStoryState;
-#ifndef VERSION_JP
-extern s32 gPadPaused;
-#endif
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
-extern Sprite gSprites[];
-extern Sprite D_80092078[];
-extern Sprite D_80092290[];
-extern Rect gBoxes[];
-extern S20 gOt2[];
-extern S20 gOt3[];
-extern D_8005AC58_t gOt0[];
-extern Tpage D_80092158[];
-extern s16 gModelRots[];
-extern s32 gModelCoords[];
-extern s32 D_80092150;
 extern Band D_800B12D8[];
 extern u16 D_800B0B1C[];
 extern u16 D_800B0B7C[];
@@ -184,9 +75,9 @@ void Lzss_Decode(s32, s32, s32);
 void Tim_LoadAt(s32, s32, s32, s32, s32);
 void DrawSync(s32);
 void Fade_Start(s32, s32, s32, s32);
-void GsSortSprite(Sprite *, S20 *, s32);
-void GsSortBoxFill(Rect *, S20 *, s32);
-void GsSortPoly(Sprite *, D_8005AC58_t *, s32);
+void GsSortSprite(GsSPRITE *, GsOT *, s32);
+void GsSortBoxFill(GsBOXF *, GsOT *, s32);
+void GsSortPoly(GsSPRITE *, GsOT *, s32);
 s32 rsin(s32);
 void Dlg_Reset(void);
 void Dlg_DrawPages(u16 *, s32, s32);
@@ -208,7 +99,7 @@ void Model_InitCoords(void);
 void Model_LinkObjects(s32, s32, s32);
 void Model_SetAnim(s32, s32);
 void Model_Draw(s32, s32);
-void AddPrim(s32, Tpage *);
+void AddPrim(s32, TpagePrim *);
 void Menu_ResetChoiceBox(s32);
 void Menu_DrawChoiceBox(s32, s32, s32);
 void Snd_PlaySe(s32);
@@ -229,7 +120,7 @@ void NewGame_RunScenes(void) {
     s32 n;
     s32 x;
 
-    if (D_8008A962 != 0) {
+    if (gStoryState.s.unk2 != 0) {
         Snd_Unload(4);
         Snd_LoadBgm(0);
         NewGame_LoadPictures();
@@ -252,8 +143,8 @@ void NewGame_RunScenes(void) {
         Mem_Clear(&gSave[0], SAVE_SIZE);
         Mem_Clear(&gSave[1], SAVE_SIZE);
         Snd_PlayBgm(0);
-        D_800863A0 = 1;
-        D_8008A962 = 0;
+        D_80086360[0].unk40 = 1;
+        gStoryState.s.unk2 = 0;
     }
     switch (gDmSteps[0]) {
     case 0:
@@ -340,7 +231,7 @@ void NewGame_RunScenes(void) {
     case 7:
         Dlg_DrawPages(D_800B0B1C, 8, 0xB0);
         Dlg_DrawPageIcon(4);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
         GsSortSprite(&gSprites[2], &gOt3[D_800972FC], 0);
         GsSortSprite(&gSprites[3], &gOt3[D_800972FC], 0);
         if (gDlgCurCode == -1) {
@@ -353,7 +244,7 @@ void NewGame_RunScenes(void) {
     case 9:
         GsSortSprite(&gSprites[2], &gOt3[D_800972FC], 0);
         GsSortSprite(&gSprites[3], &gOt3[D_800972FC], 0);
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             gDmSteps[0]++;
         }
         break;
@@ -363,7 +254,7 @@ void NewGame_RunScenes(void) {
         Fade_Start(0x10000, 0x20, 0x50000000, 0);
         gDmSteps[0]++;
     case 11:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             gDmSteps[0]++;
         }
         break;
@@ -406,7 +297,7 @@ void NewGame_RunScenes(void) {
         Dlg_DrawPageIcon(4);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, gDmVars[2], 0x30);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
         if (gDlgCurCode == -1) {
             gDmSteps[0]++;
         }
@@ -466,16 +357,17 @@ void NewGame_RunScenes(void) {
         if (NameEntry_Run(1, 0x98, 0x18, 0x26, 0xA8) != 0) {
             gDmSteps[0]++;
             for (i = NAME_LEN - 1; i >= 0; i--) {
-                gSave[0].name[i] = 0;
+                gSave[0].unk200[i] = 0;
             }
             for (i = 0; i < NAME_LEN; i++) {
-                gSave[0].name[i] = gPlayerNameCodes[i];
+                gSave[0].unk200[i] = gPlayerNameCodes[i];
             }
-            D_8008A858 = BLANK_TEXT;
-            strcpy(&D_8008A858, gPlayerNameString);
-            printf(D_8009DBE8, &D_8008A858);
+            /* REFACTOR(view): a struct copy into the text. */
+            *(Str17 *)&D_8008A858 = BLANK_TEXT;
+            strcpy(D_8008A858, gPlayerNameString);
+            printf(D_8009DBE8, D_8008A858);
             {
-                s32 *q = &D_800863A0 - 0x10; /* US 0x80086360 */
+                s32 *q = &D_80086360[0].unk40 - 0x10; /* US 0x80086360 */
 
                 q[0x11] = gPlayerNameSums[0];
                 q[0x12] = gPlayerNameSums[1];
@@ -531,7 +423,7 @@ void NewGame_RunScenes(void) {
         Dlg_DrawPageIcon(4);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, gDmVars[2], 0x30);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
         if (gDlgCurCode == -1) {
             gDmSteps[0]++;
         }
@@ -543,7 +435,7 @@ void NewGame_RunScenes(void) {
     case 27:
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, gDmVars[2], 0x30);
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             Snd_StopBgm(0);
             gDmSteps[0]++;
         }
@@ -562,16 +454,16 @@ void NewGame_RunScenes(void) {
         Model_InitCoords();
         Model_LinkObjects(0, 0, 0);
         Model_SetAnim(0, 0);
-        gModelRots[0] = -0x20;
-        gModelRots[1] = 0x960;
-        gModelRots[2] = 0x800;
-        gModelCoords[6] = -0x80;
-        gModelCoords[7] = 0x1A0;
-        gModelCoords[8] = 0x600;
+        gModelRots[0].vx = -0x20;
+        gModelRots[0].vy = 0x960;
+        gModelRots[0].vz = 0x800;
+        gModelCoords[0].coord.t[0] = -0x80;
+        gModelCoords[0].coord.t[1] = 0x1A0;
+        gModelCoords[0].coord.t[2] = 0x600;
         gDmSteps[0]++;
     case 29:
         Model_Draw(0, 0);
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             gDmSteps[0]++;
         }
         break;
@@ -595,8 +487,8 @@ void NewGame_RunScenes(void) {
         Model_Draw(0, 0);
         Dlg_DrawPages(D_800B0E20, 8, 0xB0);
         Dlg_DrawPageIcon(4);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
-        AddPrim(gOt0[D_800972FC].unk4 + 0x10, &D_80092158[D_800972FC]);
+        GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
+        AddPrim((s32)gOt0[D_800972FC].org + 0x10, &D_80092158[D_800972FC]);
         if (gDlgCurCode == -1) {
             gDmSteps[0]++;
         }
@@ -690,47 +582,47 @@ void NewGame_RunScenes(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, gDmVars[2], 0x38);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
-        AddPrim(gOt0[D_800972FC].unk4 + 0x10, &D_80092158[D_800972FC]);
+        GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
+        AddPrim((s32)gOt0[D_800972FC].org + 0x10, &D_80092158[D_800972FC]);
         break;
     case 38:
-        gOptions = gOptionSets;
-        gSave[0].unk35A = 0xA0;
-        gSave[0].unk366 = 0xB8;
-        gSave[0].unk380 = 4;
-        gSave[0].unk39C = 0;
-        gSave[0].unk39E = 1;
-        gSave[0].unk322 = 1;
-        gSave[0].unk384 = 0x14;
-        gSave[0].unk382 = 0x28;
-        gSave[0].unk38F = 2;
-        gSave[0].unk390 = 0xA;
-        gSave[0].unk392 = 6;
-        gSave[0].unk393 = 0;
-        gSave[0].unk394 = 3;
-        gSave[0].unk395 = 2;
-        gSave[0].unk396 = 0x50;
-        gSave[0].unk398 = 2;
-        gSave[0].unk399 = 0;
-        gSave[0].unk39A = 3;
-        gSave[1].unk35A = 0x1A4;
-        gSave[1].unk366 = 0x1B8;
-        gSave[1].unk380 = 0x63;
-        gSave[1].unk39C = 0;
-        gSave[1].unk39E = 5;
-        gSave[1].unk322 = 0;
-        gSave[1].unk384 = 0x22;
-        gSave[1].unk382 = 0x19;
-        gSave[1].unk38F = 0x38;
-        gSave[1].unk390 = 0xA;
-        gSave[1].unk392 = 4;
-        gSave[1].unk393 = 2;
-        gSave[1].unk394 = 3;
-        gSave[1].unk395 = 0x24;
-        gSave[1].unk396 = 0x50;
-        gSave[1].unk398 = 4;
-        gSave[1].unk399 = 2;
-        gSave[1].unk39A = 3;
+        gOptions = gOptionSets[0];
+        gSave[0].unk320[0].unk3A = 0xA0;
+        gSave[0].unk320[0].unk46 = 0xB8;
+        gSave[0].unk320[0].unk60 = 4;
+        gSave[0].unk320[0].unk7C = 0;
+        gSave[0].unk320[0].unk7E = 1;
+        gSave[0].unk320[0].unk2 = 1;
+        gSave[0].unk320[0].unk64 = 0x14;
+        gSave[0].unk320[0].unk62 = 0x28;
+        gSave[0].unk320[0].unk6F[0].unk0 = 2;
+        gSave[0].unk320[0].unk6F[0].unk1 = 0xA;
+        gSave[0].unk320[0].unk6F[0].unk3 = 6;
+        gSave[0].unk320[0].unk6F[0].unk4 = 0;
+        gSave[0].unk320[0].unk6F[0].unk5 = 3;
+        gSave[0].unk320[0].unk6F[1].unk0 = 2;
+        gSave[0].unk320[0].unk6F[1].unk1 = 0x50;
+        gSave[0].unk320[0].unk6F[1].unk3 = 2;
+        gSave[0].unk320[0].unk6F[1].unk4 = 0;
+        gSave[0].unk320[0].unk6F[1].unk5 = 3;
+        gSave[1].unk320[0].unk3A = 0x1A4;
+        gSave[1].unk320[0].unk46 = 0x1B8;
+        gSave[1].unk320[0].unk60 = 0x63;
+        gSave[1].unk320[0].unk7C = 0;
+        gSave[1].unk320[0].unk7E = 5;
+        gSave[1].unk320[0].unk2 = 0;
+        gSave[1].unk320[0].unk64 = 0x22;
+        gSave[1].unk320[0].unk62 = 0x19;
+        gSave[1].unk320[0].unk6F[0].unk0 = 0x38;
+        gSave[1].unk320[0].unk6F[0].unk1 = 0xA;
+        gSave[1].unk320[0].unk6F[0].unk3 = 4;
+        gSave[1].unk320[0].unk6F[0].unk4 = 2;
+        gSave[1].unk320[0].unk6F[0].unk5 = 3;
+        gSave[1].unk320[0].unk6F[1].unk0 = 0x24;
+        gSave[1].unk320[0].unk6F[1].unk1 = 0x50;
+        gSave[1].unk320[0].unk6F[1].unk3 = 4;
+        gSave[1].unk320[0].unk6F[1].unk4 = 2;
+        gSave[1].unk320[0].unk6F[1].unk5 = 3;
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
         Snd_FadeBgm(1, 0, 0x10E, 0x1E);
         gDmSteps[0]++;
@@ -739,9 +631,9 @@ void NewGame_RunScenes(void) {
         Dlg_DrawPages(D_800B12B0[D_800C26D8[1]], 8, 0xB0);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, gDmVars[2], 0x38);
-        GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
-        AddPrim(gOt0[D_800972FC].unk4 + 0x10, &D_80092158[D_800972FC]);
-        if (D_8008A756 == 0) {
+        GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
+        AddPrim((s32)gOt0[D_800972FC].org + 0x10, &D_80092158[D_800972FC]);
+        if (gFade.unk6 == 0) {
             Snd_StopBgm(0);
             gDmSteps[0]++;
         }
@@ -752,8 +644,8 @@ void NewGame_RunScenes(void) {
         gBattleSetup.unk2 = 0;
         gBattleSetup.unk4 = 0;
         gBattleSetup.unk6 = 1;
-        gBattleSetup.unk8 = 0;
-        gBattleSetup.unkA = 0;
+        gBattleSetup.unk8[0] = 0;
+        gBattleSetup.unk8[1] = 0;
         gBattleCtx[0] = 0;
         gBattleCtx[1] = 0;
         gBattleCtx[5] = 0;
@@ -769,12 +661,12 @@ void NewGame_RunScenes(void) {
         ++gDmSteps[0];
     default:
         printf(D_8009DBEC);
-        gStoryState = 0x10002;
+        gStoryState.w = 0x10002;
         break;
     }
     if (gDmSteps[0] < 0x28) {
         for (i = 0; i < 2; i++) {
-            GsSortSprite(&D_80092290[i], &gOt3[D_800972FC], 1);
+            GsSortSprite(&gSprites[i + 8], &gOt3[D_800972FC], 1);
         }
     }
 }

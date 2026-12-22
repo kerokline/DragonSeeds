@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /* JP (JP disc) draws other text: glyphs 16 pixels wide, or 12 pixels wide in
    the menu rows, with other lengths and places. The pad masks are the ones of
@@ -72,44 +73,6 @@ typedef struct {
 } D_800A84E8_t;
 
 typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8[4];
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C[7];
-} D_8008D770_t;
-
-typedef struct {
-    u8 pad0[4];
-    s16 x;
-    s16 y;
-    u8 pad8[0x14 - 0x8];
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 pad17[0x24 - 0x17];
-} Sprite;
-
-typedef struct {
-    u32 attribute;
-    s16 x;
-    s16 y;
-    u16 w;
-    u16 h;
-    u8 r;
-    u8 g;
-    u8 b;
-} Box;
-
-typedef struct {
-    u8 unk0[20];
-} Ot;
-
-typedef struct {
     u8 unk0[6];
 } D_800A5BE8_t;
 
@@ -135,15 +98,6 @@ extern D_800A84A8_t gTeamPanels[];
 extern D_800A84E8_t gCardPoll;
 extern s32 gPanelQuitFlags[];
 extern s32 gTeamIds[][3];
-extern D_8008D770_t gCardPort[];
-extern s32 gPadPressed;
-extern s32 gPad2Pressed;
-extern s32 gFrameCount;
-extern Sprite gSprites[];
-extern Box gBoxes[];
-extern s16 D_800972FC;
-extern Ot gOt0[];
-extern Ot gOt2[];
 extern s16 D_800A8394[];
 extern s16 D_800A839C[];
 extern s16 D_800A80B0[];
@@ -172,8 +126,8 @@ void Snd_PlaySe(s32 arg0);
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
 void Box_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void GsSortBoxFill(Box *, Ot *, s32);
-void GsSortSprite(Sprite *, Ot *, s32);
+void GsSortBoxFill(GsBOXF *, GsOT *, s32);
+void GsSortSprite(GsSPRITE *, GsOT *, s32);
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7,
                         s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
@@ -203,7 +157,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
 
     switch (gTeamPanels[p].unk0) {
     case 0:
-        gCardPort[p].unk2C[0] = 0;
+        gCardPort[p].unk20[3] = 0;
         gTeamPanels[p].unk0++;
     case 1:
         if (gCardPoll.unk4[p] == 1) {
@@ -228,12 +182,12 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
         gTeamPanels[p].unk4 = 0;
         gTeamPanels[p].unk10 = 0;
         gTeamPanels[p].unk14 = 0;
-        if (gCardPort[p].unk2C[0] != 0) {
+        if (gCardPort[p].unk20[3] != 0) {
             gTeamPanels[p].unk0 = 0;
             flags |= 1;
             break;
         }
-        if (gCardPort[p].unk28 != 0) {
+        if (gCardPort[p].unk20[2] != 0) {
             flags |= 1;
             break;
         }

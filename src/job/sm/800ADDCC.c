@@ -1,7 +1,6 @@
 #include "common.h"
+#include "exe.h"
 
-typedef struct { u8 b0, b1, b2, b3; } S4;
-extern S4 gWagerOpponents[];
 extern u8 D_800EA8B4[];
 extern u8 D_800E4A64[];
 extern u8 D_800EA8EC[];
@@ -18,7 +17,7 @@ void Wager_PickOpponents(void) {
     s32 t1 = (s32)D_800EA8B4;
 #endif
     s32 t2 = (s32)D_800E4A64;
-    S4 *p = gWagerOpponents;
+    WagerOpponent *p = gWagerOpponents;
     u8 *q = D_800EA8EC;
     s32 r;
 

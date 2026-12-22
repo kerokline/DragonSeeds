@@ -15,9 +15,6 @@ typedef struct {
 } Unk4;
 
 extern Unk4 gDigitRects[];
-extern Unk24 gSprites[];
-extern s16 D_800972FC;
-extern u8 gOt0[][20];
 
 /* US 0x800BF5CC */
 void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -60,10 +57,10 @@ void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             buf[2] == 0 && buf[1] == 0 && buf[0] == 0) {
             continue;
         }
-        gSprites[0].unk4 = arg1 + (s16)(i * 8 - 0xA0);
-        gSprites[0].unk6 = arg2 - 0x78;
-        gSprites[0].unkE = gDigitRects[buf[v]].unk0;
-        gSprites[0].unkF = gDigitRects[buf[v]].unk2;
-        GsSortSprite(&gSprites[0], gOt0[D_800972FC], 3);
+        gSprites[0].x = arg1 + (s16)(i * 8 - 0xA0);
+        gSprites[0].y = arg2 - 0x78;
+        gSprites[0].u = gDigitRects[buf[v]].unk0;
+        gSprites[0].v = gDigitRects[buf[v]].unk2;
+        GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
     }
 }

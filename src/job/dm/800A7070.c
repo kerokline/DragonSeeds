@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -18,10 +19,8 @@ typedef struct {
     s32 unk8;
 } D_800C2708_t;
 
-extern s32 gPadPaused;
 extern D_800C2658_t gDlgWork;
 extern D_800C2708_t gDmVars;
-extern s32 gFrameCount;
 
 s32 Rng_Range(s32 arg0);
 

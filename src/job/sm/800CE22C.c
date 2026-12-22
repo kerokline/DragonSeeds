@@ -11,16 +11,11 @@ void Breed_DrawTanks(s32 arg0);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 extern s32 gBreedStep;
-extern s16 gFade[];
 extern u8 gShopSlideStep;
 extern u8 D_80100BDA;
 extern u8 D_8010D38F;
 extern u16 D_8010D390;
 extern u16 gBreedPhrase;
-extern u8 D_8009225C;
-extern s32 gXaDone;
-extern s32 gPadPaused;
-extern Unk24 gSprites[];
 
 /* US steps the counters only when gPadPaused is 0. JP always steps them. */
 #ifdef VERSION_JP
@@ -34,7 +29,7 @@ void Breed_Combine(void) {
     u32 v;
     s16 t;
 
-    if (gBreedStep < 0 && gFade[3] == 0) {
+    if (gBreedStep < 0 && gFade.unk6 == 0) {
         gBreedStep &= 0x7FFFFFFF;
         gShopSlideStep = 0;
         D_80100BDA = 0;
@@ -54,7 +49,7 @@ void Breed_Combine(void) {
         }
     }
     Snd_UpdateXa();
-    if (D_8009225C == 0x10) {
+    if (gSprites[6].r == 0x10) {
         if (D_8010D38F <= 60) {
             if (D_8010D38F == 60) {
                 Snd_StopXa();
@@ -86,22 +81,22 @@ void Breed_Combine(void) {
             }
         }
     }
-    if (gFade[3] == 0 && gFade[0] == 0) {
-        if (gSprites[6].unk14 == 0x10) {
+    if (gFade.unk6 == 0 && gFade.unk0 == 0) {
+        if (gSprites[6].r == 0x10) {
             Breed_DrawTanks(1);
         }
         if (gShopSlideStep < 16) {
             gShopSlideStep++;
         }
-        if (gSprites[7].unk4 < 0x100) {
-            gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+        if (gSprites[7].x < 0x100) {
+            gSprites[7].x = gSprites[8].x = gSprites[9].x =
                 Shop_SlideDistance(1, gShopSlideStep);
-        } else if (gSprites[7].unk4 == 0x100 && gSprites[6].unk14 > 0x10) {
+        } else if (gSprites[7].x == 0x100 && gSprites[6].r > 0x10) {
             if (STEP_ON) {
-                gSprites[6].unk14 -= 8;
+                gSprites[6].r -= 8;
             }
-            gSprites[6].unk15 = gSprites[6].unk16 = gSprites[6].unk14;
-            if (gSprites[6].unk14 == 0x10) {
+            gSprites[6].g = gSprites[6].b = gSprites[6].r;
+            if (gSprites[6].r == 0x10) {
                 Snd_PlaySe(5);
                 Snd_PlaySe(6);
             }

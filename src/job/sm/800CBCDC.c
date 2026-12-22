@@ -5,8 +5,6 @@ void Tim_LoadBackground(s32 arg0);
 void Portrait_Load(s32 arg0);
 
 extern s32 gLabRoom;
-extern s16 D_8008A756;
-extern Unk24 gSprites[];
 extern u8 gShopMenuFrames;
 extern u8 gShopSlideStep;
 extern s32 gReceptionStep;
@@ -19,23 +17,23 @@ extern void (*gReceptionSteps[])(void);
 void Lab_Reception(void) {
     s32 flag = 0x80000000;
 
-    if ((gLabRoom & flag) && D_8008A756 == 0) {
+    if ((gLabRoom & flag) && gFade.unk6 == 0) {
         gLabRoom &= ~flag;
         Tim_LoadBackground(0x10);
         Portrait_Load(0);
-        gSprites[7].unk4 = 0xC4;
-        gSprites[8].unk4 = 0xC4;
+        gSprites[7].x = 0xC4;
+        gSprites[8].x = 0xC4;
 #ifdef VERSION_JP
-        gSprites[8].unk6 = -0x30;
+        gSprites[8].y = -0x30;
 #else
-        gSprites[8].unk6 = -0x28;
+        gSprites[8].y = -0x28;
 #endif
-        gSprites[9].unk4 = 0xC4;
-        gSprites[9].unkA = 0x20;
+        gSprites[9].x = 0xC4;
+        gSprites[9].h = 0x20;
 #ifdef VERSION_JP
-        gSprites[9].unk6 = -0x10;
+        gSprites[9].y = -0x10;
 #else
-        gSprites[9].unk6 = -8;
+        gSprites[9].y = -8;
 #endif
         gShopMenuFrames = 0;
         gShopSlideStep = 0;

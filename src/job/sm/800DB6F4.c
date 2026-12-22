@@ -1,28 +1,5 @@
 #include "sm.h"
 
-#ifdef VERSION_JP
-/* The JP save block is shorter (6-character names). */
-typedef struct {
-    u8 pad0[0x310];
-    u8 unk320; /* JP 0x310 */
-    u8 pad321[0x17];
-    u8 unk348; /* JP 0x328 */
-    u8 unk349; /* JP 0x329 */
-    u8 pad34A[0x1C];
-    s16 unk366; /* JP 0x346 */
-} SaveRec;
-#else
-typedef struct {
-    u8 pad0[0x320];
-    u8 unk320;
-    u8 pad321[0x27];
-    u8 unk348;
-    u8 unk349;
-    u8 pad34A[0x1C];
-    s16 unk366;
-} SaveRec;
-#endif
-
 typedef struct {
     u16 unk0;
     u16 unk2;
@@ -63,17 +40,7 @@ void SpecialGame_DrawBackground(void);
 void SpecialGame_DrawPickIcon(void);
 void SpecialGame_DrawStartIcon(void);
 
-extern u8 gOt0[][20];
-extern u8 D_80084672;
-extern s16 D_8008A756;
-extern s16 D_8008A77A;
-extern s16 D_800972FC;
 extern u8 D_8009FD74[];
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} UnkA778;
-extern UnkA778 D_8008A778;
 extern u16 D_8010AE54;
 extern s16 D_8010AE56;
 extern u32 D_8010AE5C;
@@ -104,9 +71,6 @@ extern Unk24 D_8010DBC0[];
 extern s32 gDlgTextDone;
 extern s32 gDlgTextState[];
 extern UnkAE40 gMiniGame;
-extern s32 gPadPaused;
-extern s32 gPadPressed;
-extern SaveRec gSave;
 extern s32 gSpecialGameState;
 extern CellPos gTileCellPos[];
 extern u16 gTileCells[8];
@@ -129,21 +93,21 @@ extern u16 gTileCells[8];
 
 /* US 0x800DB6F4 */
 void SpecialTraining_Run(void) {
-    if (D_8008A778.unk2 != 0) {
+    if (D_8008A778.s.unk2 != 0) {
         Fade_Start(0x10000, 0x1E, 0x60000000, 0);
         SpecialGame_Reset();
         SpecialGame_Init();
         Dlg_ResetText();
         File_Load(D_8009FD74, 0x80160000);
         SpecialGame_LoadEffect();
-        if (D_8008A756 != 0) {
-            D_8008A778.unk2 = 0;
+        if (gFade.unk6 != 0) {
+            D_8008A778.s.unk2 = 0;
         }
     }
     if (ST_UNPAUSED) {
         gMiniGame.unk8++;
     }
-    if (D_8008A77A == 0) {
+    if (D_8008A778.s.unk2 == 0) {
         switch (gSpecialGameState) {
         case 0:
             if (ST_UNPAUSED) {
@@ -433,8 +397,8 @@ void SpecialTraining_Run(void) {
                     break;
                 }
             }
-            D_8010DBC0[3].unk4 = gTileCellPos[gTileCells[4]].unk0;
-            D_8010DBC0[3].unk6 = gTileCellPos[gTileCells[4]].unk2;
+            D_8010DBC0[3].x = gTileCellPos[gTileCells[4]].unk0;
+            D_8010DBC0[3].y = gTileCellPos[gTileCells[4]].unk2;
             SpecialGame_DrawCursor();
             SpecialGame_DrawRound();
 #ifdef VERSION_JP
@@ -455,7 +419,7 @@ void SpecialTraining_Run(void) {
                 s16 px = gTileCellPos[gTileCells[4]].unk0 + 0x14;
                 s16 py = gTileCellPos[gTileCells[4]].unk2 + 0x14;
                 Shot_Start(px, py, 0x3E8, px, py, -0x4E20, 0xF, 0x80120000);
-                switch (D_80084672) {
+                switch (gSave[0].unk320[0].unk2) {
                 case 0:
                     Snd_PlaySe(0x44);
                     break;
@@ -469,9 +433,9 @@ void SpecialTraining_Run(void) {
                 gTileCells[7]++;
             }
 #ifdef VERSION_JP
-            if (Shot_Update(gOt0[D_800972FC], 4) == 0) {
+            if (Shot_Update(&gOt0[D_800972FC], 4) == 0) {
 #else
-            if (Shot_Update(gOt0[D_800972FC], 4, gPadPaused) == 0) {
+            if (Shot_Update(&gOt0[D_800972FC], 4, gPadPaused) == 0) {
 #endif
                 Dlg_ResetText();
                 gSpecialGameState = 4;
@@ -482,7 +446,7 @@ void SpecialTraining_Run(void) {
         case 4:
             if (D_8010D0BE == 1) {
                 Fade_Start(0x10001, 0x1E, 0x50000000, 0);
-                switch (D_80084672) {
+                switch (gSave[0].unk320[0].unk2) {
                 case 0:
                     Snd_StopSe(0x44);
                     break;
@@ -495,7 +459,7 @@ void SpecialTraining_Run(void) {
                 }
                 gTileCells[7]++;
             }
-            if (D_8008A756 == 0) {
+            if (gFade.unk6 == 0) {
                 gSpecialGameState = 5;
             }
             SpecialGame_DrawCursor();
@@ -618,8 +582,8 @@ void SpecialTraining_Run(void) {
                 Dlg_ResetText();
                 gTileCells[6]++;
             }
-            if (gTrainingClassTable[gSave.unk349 % 3][gSave.unk348] == 6 || gSave.unk320 == 2 ||
-                gSave.unk366 == 0x3E7) {
+            if (gTrainingClassTable[gSave[0].unk320[0].unk28[1] % 3][gSave[0].unk320[0].unk28[0]] == 6 || gSave[0].unk320[0].unk0 == 2 ||
+                gSave[0].unk320[0].unk46 == 0x3E7) {
                 Dlg_DrawText(D_8010CB0C, 8, 0xAC, -1, -1);
             } else {
                 switch ((u16)gMiniGame.unk4) {
@@ -659,16 +623,16 @@ void SpecialTraining_Run(void) {
             SpecialGame_DrawTotal();
             break;
         case 9:
-            if (D_8008A756 == 0) {
-                if (gTrainingClassTable[gSave.unk349 % 3][gSave.unk348] != 6 && gSave.unk320 != 2) {
-                    s16 t = gSave.unk366 + D_8010AE54;
-                    gSave.unk366 = t;
+            if (gFade.unk6 == 0) {
+                if (gTrainingClassTable[gSave[0].unk320[0].unk28[1] % 3][gSave[0].unk320[0].unk28[0]] != 6 && gSave[0].unk320[0].unk0 != 2) {
+                    s16 t = gSave[0].unk320[0].unk46 + D_8010AE54;
+                    gSave[0].unk320[0].unk46 = t;
                     if (t >= 0x3E8) {
-                        gSave.unk366 = 0x3E7;
+                        gSave[0].unk320[0].unk46 = 0x3E7;
                     }
                 }
                 Dragon_ApplyGrowth(1, 0, 0, 1, 0, 0, 0);
-                *(s32 *)&D_8008A778 = 0x10001;
+                D_8008A778.w = 0x10001;
             }
             Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[(u32)gMiniGame.unk8 % 30], 0x38);
             SpecialGame_DrawTiles();

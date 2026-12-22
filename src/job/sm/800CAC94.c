@@ -32,8 +32,6 @@ typedef struct {
     /* 0x0E */ u8 unkE;
 } UnkDAE0;
 
-extern s16 D_800972FC;
-extern u8 gOt3[][20];
 extern UnkDAE0 D_8010DAE0;
 extern Unk24 D_8010D328;
 extern u8 D_8010D322;
@@ -55,26 +53,26 @@ void JunkShop_DrawItems(void) {
 
     D_8010DAE0.unk8 = 0x68;
     for (; i < 2; i++) {
-        D_8010D328.unk4 = D_8010DAE0.unk4 =
+        D_8010D328.x = D_8010DAE0.unk4 =
             i * 0x98 + dir[i] * (D_8010D322 - 14) * (D_8010D322 - 14) - 0x80;
         if (D_800FCEA4 - 1 == i || D_800FCEA4 == 3) {
             switch (D_800FCEA4) {
                 case 1:
                     t = (2 - i) << 6;
-                    D_8010D328.unk14 = D_8010D328.unk15 = D_8010D328.unk16 = t;
+                    D_8010D328.r = D_8010D328.g = D_8010D328.b = t;
                     break;
                 case 2:
                     t = (i + 1) << 6;
-                    D_8010D328.unk14 = D_8010D328.unk15 = D_8010D328.unk16 = t;
+                    D_8010D328.r = D_8010D328.g = D_8010D328.b = t;
                     break;
                 case 3:
                     t = (2 - ((1 - i) * D_8010D380 + i * (1 - D_8010D380))) << 6;
-                    D_8010D328.unk14 = D_8010D328.unk15 = D_8010D328.unk16 = t;
+                    D_8010D328.r = D_8010D328.g = D_8010D328.b = t;
                     break;
             }
-            D_8010D328.unkF = i * 0x68;
-            D_8010D328.unk12 = i + 0x1F9;
-            GsSortSprite(&D_8010D328, gOt3[D_800972FC], 1);
+            D_8010D328.v = i * 0x68;
+            D_8010D328.cy = i + 0x1F9;
+            GsSortSprite(&D_8010D328, &gOt3[D_800972FC], 1);
         }
         switch (D_800FCEA4) {
             case 1:
@@ -152,7 +150,7 @@ void JunkShop_DrawItems(void) {
                     D_8010DAE0.unkD = 0;
                     break;
             }
-            GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 1);
+            GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 1);
         }
     }
 }

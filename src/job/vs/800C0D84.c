@@ -1,34 +1,5 @@
 #include "common.h"
-
-/* PsyQ libgte/libgs layouts. */
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-
-typedef struct {
-    s32 vx, vy, vz, pad;
-} VECTOR;
-
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-
-typedef struct GsCOORDINATE2 {
-    u32 flg;
-    MATRIX coord;
-    MATRIX workm;
-    void *param;
-    struct GsCOORDINATE2 *super;
-    struct GsCOORDINATE2 *sub;
-} GsCOORDINATE2;
-
-typedef struct {
-    s32 vpx, vpy, vpz;
-    s32 vrx, vry, vrz;
-    s32 rz;
-    GsCOORDINATE2 *super;
-} GsRVIEW2;
+#include "exe.h"
 
 typedef struct {
     SVECTOR rot;
@@ -47,9 +18,6 @@ s32 ratan2(s32 arg0, s32 arg1);
 
 extern Struct_800EDBE0 gCamOrbit;
 extern VECTOR D_800EDB48;
-extern GsRVIEW2 gCamView;
-extern GsCOORDINATE2 D_80091E98;
-extern s32 D_8008D624;
 extern Struct_800FBA10 D_800FBA10;
 
 /* US 0x800C0D84 */
@@ -66,7 +34,7 @@ void Cam_ApplyOrbit(void) {
     gCamView.vpx = D_800EDB48.vx + gCamView.vrx;
     gCamView.vpy = D_800EDB48.vy + gCamView.vry;
     gCamView.vpz = D_800EDB48.vz + gCamView.vrz;
-    GsInitCoordinate2(&D_80091E98, &coord);
+    GsInitCoordinate2(&gModelCoords[2], &coord);
     coord.coord.t[0] = gCamView.vpx;
     coord.coord.t[1] = gCamView.vpy;
     coord.coord.t[2] = gCamView.vpz;
@@ -79,8 +47,8 @@ void Cam_ApplyOrbit(void) {
     dx = m.t[0] - m2.t[0];
     dz = m.t[2] - m2.t[2];
     a = ratan2(dz, dx);
-    D_8008D624 = a & 0xFFF;
-    gCamView.super = &D_80091E98;
+    D_8008D610[5] = a & 0xFFF;
+    gCamView.super = &gModelCoords[2];
     D_800FBA10.unk0[0] = m.t[0];
     D_800FBA10.unk0[1] = m.t[1];
     D_800FBA10.unk0[2] = m.t[2];

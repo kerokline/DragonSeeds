@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     u8 minute, second, sector, track;
@@ -13,7 +14,6 @@ typedef struct {
 void Cd_FindTocEntry(CdlFILE *fp, u8 *name, s32 level, s32 *arg3);
 s32 CdIntToPos(s32 i, CdlLOC *p);
 s32 CdPosToInt(CdlLOC *p);
-extern s32 D_8008AA78;
 
 /* US 0x80015A44 */
 s32 Cd_FindFile(CdlFILE *fp, u8 *path) {
@@ -57,7 +57,7 @@ s32 Cd_FindFile(CdlFILE *fp, u8 *path) {
         }
         n++;
     }
-    ARG = D_8008AA78;
+    ARG = (s32)D_8008AA78;
     for (i = 0; i < n; i++) {
         Cd_FindTocEntry(&f, dirs[i], i + 1, ARG_PTR);
         *fp = f;

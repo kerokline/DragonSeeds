@@ -1,14 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    s32 a;
-    s32 b;
-} Pair;
-
-typedef struct {
-    u8 pad0[6];
-    s16 vab;
-} SoundState;
+#include "exe.h"
 
 s32 printf(char *fmt, ...);
 void Snd_Unload(s32 arg);
@@ -19,22 +10,9 @@ s16 SsVabTransBody(u8 *body);
 void SsVabTransCompleted(s32 arg);
 s16 SsSeqOpen(u8 *seq, s16 vab);
 void SsSeqSetVol(s16 seq, s32 l, s32 r);
-extern char D_80010B2C[];
-extern char D_80010B38[];
-extern char D_80010B40[];
-extern char D_80010B50[];
-extern u8 D_80092168[4];
-extern u8 D_8009216C[4];
-extern Pair D_80092118[4];
-extern s32 D_80051D34[];
 extern s32 D_80160004;
 extern s32 D_80160008;
 extern s32 D_8016000C;
-extern SoundState D_800922D8;
-extern s16 D_800922EE;
-extern s32 D_80092154;
-extern u8 gSoundOptions[];
-extern s32 gSndActive;
 
 /* US 0x800187F4 */
 void Snd_LoadBgm(s32 idx) {
@@ -65,20 +43,20 @@ void Snd_LoadBgm(s32 idx) {
     base = (u8 *)0x80160000;
     off = D_8016000C;
     Lzss_Decode((u8 *)(off + (s32)base), (u8 *)0x801FC000, 0);
-    D_800922D8.vab = SsVabOpenHead((u8 *)0x801F8000, 3);
-    if (D_800922D8.vab < 0) {
+    D_800922D8[3] = SsVabOpenHead((u8 *)0x801F8000, 3);
+    if (D_800922D8[3] < 0) {
         D_80092154 = 1;
-        printf(D_80010B40, D_800922D8.vab);
+        printf(D_80010B40, D_800922D8[3]);
         return;
     }
-    if (SsVabTransBody((u8 *)0x80120000) != D_800922D8.vab) {
+    if (SsVabTransBody((u8 *)0x80120000) != D_800922D8[3]) {
         D_80092154 = 2;
         printf(D_80010B50);
         return;
     }
     SsVabTransCompleted(1);
-    D_800922EE = SsSeqOpen((u8 *)0x801FC000, D_800922D8.vab);
-    SsSeqSetVol(D_800922EE, gSoundOptions[1], gSoundOptions[1]);
+    D_800922E8[3] = SsSeqOpen((u8 *)0x801FC000, D_800922D8[3]);
+    SsSeqSetVol(D_800922E8[3], gSoundOptions.unk0[1], gSoundOptions.unk0[1]);
     D_80092168[3] = 1;
     D_8009216C[3] = 1;
     D_80092118[3].a = 1;

@@ -1,20 +1,12 @@
 #include "common.h"
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} SPair;
+#include "exe.h"
 
 s32 File_ReadSync(s32 arg0);
 void File_Load(u8 *arg0, s32 arg1);
-extern u8 D_800100F4[];
-extern s32 D_80010140;
-extern s32 gPadCheckMode;
-extern SPair gVmModeState;
 
 /* US 0x80015188 */
 void Load_Vm(void) {
-    if (gVmModeState.unk2 != 0) {
+    if (gVmModeState.s.unk2 != 0) {
         if (File_ReadSync(1) != 0) {
             return;
         }
@@ -22,9 +14,9 @@ void Load_Vm(void) {
         gPadCheckMode = 2; /* JP does not set this. */
 #endif
         File_Load(D_800100F4, D_80010140);
-        gVmModeState.unk2 = 0;
+        gVmModeState.s.unk2 = 0;
     }
     if (File_ReadSync(1) == 0) {
-        *(s32 *)&gVmModeState = 0x10002;
+        gVmModeState.w = 0x10002;
     }
 }

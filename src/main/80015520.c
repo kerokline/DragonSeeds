@@ -1,43 +1,11 @@
 #include "common.h"
-
-typedef struct {
-    s16 x, y, w, h;
-} RECT;
-
-typedef struct {
-    s16 w;
-    s16 h;
-} ScreenSize;
-
-typedef struct {
-    u8 pad0[8];
-    s16 unk8;
-    s16 unkA;
-    u8 padC[0xC];
-    u8 unk18;
-} Unk97278;
+#include "exe.h"
 
 void GsInitGraph2(u16 w, u16 h, u16 n, s32 a, s32 b);
 void GsDefDispBuff2(u16 a, u16 b, u16 c, u16 d);
 void GsSetFlatLight(s32 i, u8 *p);
 void GsSetOrign(s32 a, s32 b);
 void PutDispEnv(RECT *r);
-extern s32 D_800884A8;
-extern s32 D_80086488;
-extern ScreenSize D_80051910[];
-extern s32 D_8008A828[2];
-extern s32 D_8008A830[2];
-extern s32 D_8008A838[2];
-extern s32 D_8008A840[2];
-extern s32 D_8008A994;
-extern s32 D_80086438;
-extern s32 D_8008643C;
-extern s32 D_8005AC38;
-extern s32 D_8008A980[2];
-extern s32 D_8008A990[2];
-extern u8 D_8008A9D8[];
-extern RECT D_800972D8;
-extern Unk97278 D_80097278;
 
 /* US 0x80015520: set the screen size for a mode from the table at
  * D_80051910, then set up the display. The height is read after the first
@@ -61,7 +29,7 @@ void Gfx_SetScreenMode(u32 mode) {
         D_8008A830[1] = h;
         D_8008A840[0] = h;
         D_8008A840[1] = h;
-        D_8008A994 = h;
+        D_8008A990[1] = h;
         D_8008643C = h / 2;
     }
     if (D_80086488 == 0) {
@@ -72,14 +40,14 @@ void Gfx_SetScreenMode(u32 mode) {
         } else {
             GsDefDispBuff2(D_8008A980[0], D_8008A990[0], D_8008A980[0], D_8008A990[0]);
         }
-        GsSetFlatLight(0, D_8008A9D8);
-        GsSetFlatLight(1, D_8008A9D8 + 0x10);
-        GsSetFlatLight(2, D_8008A9D8 + 0x20);
+        GsSetFlatLight(0, (u8 *)D_8008A9D8);
+        GsSetFlatLight(1, (u8 *)D_8008A9D8 + 0x10);
+        GsSetFlatLight(2, (u8 *)D_8008A9D8 + 0x20);
         GsSetOrign(D_80086438, D_8008643C);
     } else {
-        D_80097278.unk18 = 1;
-        D_80097278.unkA = 0;
-        D_80097278.unk8 = 0;
+        D_80097278.isbg = 1;
+        D_80097278.ofs[1] = 0;
+        D_80097278.ofs[0] = 0;
         D_800972D8.x = D_8008A980[0];
         D_800972D8.y = D_8008A990[0];
         D_800972D8.w = D_8008A838[0];

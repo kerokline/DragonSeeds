@@ -1,6 +1,6 @@
 #include "common.h"
+#include "exe.h"
 
-extern s32 gMoviePlaying;
 extern s32 gMovieDone;
 void SsSetSerialVol(s32, s32, s32);
 void Mdec_SetOutCallback(s32);

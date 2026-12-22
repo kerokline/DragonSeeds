@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -13,18 +14,8 @@ typedef struct {
     s32 unk4[8];
 } Struct_800EEDF8;
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC[12];
-    s32 unk3C;
-} Struct_8008D610;
-
 s32 rand(void);
 
-extern s16 D_80084342;
-extern Struct_8008D610 D_8008D610;
 extern s32 D_800C7F40[];
 extern s32 D_800C7F5C[];
 extern u16 D_800C7F7C[][4][3][6];
@@ -51,7 +42,7 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
     if (gCommandInput[arg0][arg1] == -1) {
         if (!(rand() & 0x1F) || gCommandInput[arg0 ^ 1][1] != -1) {
             r = rand() & 0x3FF;
-            level = (D_8008D610.unk3C >> (arg0 * 16)) & 0xFFFF;
+            level = (D_8008D610[15] >> (arg0 * 16)) & 0xFFFF;
             j = 0;
             if ((s16)level < 0) {
                 level = 0;
@@ -68,28 +59,28 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
                 if (r < 0) {
                     gCommandInput[arg0][arg1] = D_800C7F40[j];
                     if (j == 0) {
-                        D_8008D610.unk3C -= 1 << (arg0 * 16);
+                        D_8008D610[15] -= 1 << (arg0 * 16);
                     }
                     if (j == 1) {
-                        D_8008D610.unk3C += 1 << (arg0 * 16);
+                        D_8008D610[15] += 1 << (arg0 * 16);
                     }
                 }
             }
             if (arg1 != 0) {
                 if (gCommandInput[arg0][0] == 1 && gCommandInput[arg0][1] == 2) {
                     gCommandInput[arg0][1] = -1;
-                    D_8008D610.unk3C -= 1 << (arg0 * 16);
+                    D_8008D610[15] -= 1 << (arg0 * 16);
                 }
                 if (gCommandInput[arg0][0] == 2 && gCommandInput[arg0][1] == 1) {
                     gCommandInput[arg0][1] = -1;
-                    D_8008D610.unk3C += 1 << (arg0 * 16);
+                    D_8008D610[15] += 1 << (arg0 * 16);
                 }
                 if (gCommandInput[arg0][0] == 2 && gCommandInput[arg0][1] == 3) {
                     gCommandInput[arg0][1] = -1;
                 }
                 if (gCommandInput[arg0][0] == 3 && gCommandInput[arg0][1] == 1) {
                     gCommandInput[arg0][1] = -1;
-                    D_8008D610.unk3C += 1 << (arg0 * 16);
+                    D_8008D610[15] += 1 << (arg0 * 16);
                 }
             }
         }
@@ -107,13 +98,13 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
         }
     }
     if (arg2 != 0 && gCommandInput[arg0 ^ 1][1] != -1) {
-        D_8008D610.unk3C = D_8008D610.unk8 + (D_8008D610.unk8 << 16);
+        D_8008D610[15] = D_8008D610[2] + (D_8008D610[2] << 16);
         idx = (D_800EE5B8[arg0 ^ 1].unk4 == 0) * 2;
         if (D_800EE5B8[arg0].unk4 == 0) {
             idx++;
         }
-        level = (D_8008D610.unk3C >> (arg0 * 16)) & 0xFFFF;
-        if (D_80084342 == 0 && D_8008D610.unk0 < 900) {
+        level = (D_8008D610[15] >> (arg0 * 16)) & 0xFFFF;
+        if (gBattleSetup.unk2 == 0 && D_8008D610[0] < 900) {
             arg2 = 3;
         }
         for (k = 0; k < 2; k++) {
@@ -132,11 +123,11 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
                     gCommandInput[arg0][k] = D_800C7F40[j];
                     if (j == 0) {
                         level--;
-                        D_8008D610.unk3C -= 1 << (arg0 * 16);
+                        D_8008D610[15] -= 1 << (arg0 * 16);
                     }
                     if (j == 1) {
                         level++;
-                        D_8008D610.unk3C += 1 << (arg0 * 16);
+                        D_8008D610[15] += 1 << (arg0 * 16);
                     }
                 }
             }

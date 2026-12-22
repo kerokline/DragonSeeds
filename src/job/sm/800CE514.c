@@ -13,8 +13,6 @@ void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 extern s32 gBreedStep;
-extern s16 D_8008A756;
-extern s16 gFade[];
 extern void *gDlgText;
 extern u8 D_80103698[];
 extern void *D_80104040[];
@@ -27,13 +25,8 @@ extern s16 gBreedPhrase;
 extern u8 D_8010DAA0;
 extern s16 D_8010DAFC;
 extern Unk24 D_8010DAF8;
-extern Unk24 gSprites[];
 extern s32 gDlgTextState[];
-extern s32 gPadPaused;
 extern s32 gDlgTextDone;
-extern u8 D_8009225C;
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
 
 /* US 0x800CE514 */
 void Breed_PhraseConfirm(void) {
@@ -41,7 +34,7 @@ void Breed_PhraseConfirm(void) {
     s32 n;
 
     if (gBreedStep < 0) {
-        if (D_8008A756 != 0) {
+        if (gFade.unk6 != 0) {
             return;
         }
         gBreedStep &= 0x7FFFFFFF;
@@ -52,12 +45,12 @@ void Breed_PhraseConfirm(void) {
         Snd_StopSe(8);
         gChoiceFrames = 0;
     }
-    if (gFade[3] != 0) {
+    if (gFade.unk6 != 0) {
         return;
     }
-    if (gFade[0] == 0) {
-        if (gDlgLineDone != 0 && gSprites[7].unk4 == 0 &&
-            gSprites[6].unk14 == 0x80) {
+    if (gFade.unk0 == 0) {
+        if (gDlgLineDone != 0 && gSprites[7].x == 0 &&
+            gSprites[6].r == 0x80) {
             if (gDlgTextState[6] != 0) {
                 if (D_8010D394 == 1) {
                     ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
@@ -69,41 +62,41 @@ void Breed_PhraseConfirm(void) {
             }
         }
 #ifdef VERSION_JP
-        if (gSprites[6].unk14 < 0x80) {
-            gSprites[6].unk15 = gSprites[6].unk16 = gSprites[6].unk14 += 8;
+        if (gSprites[6].r < 0x80) {
+            gSprites[6].g = gSprites[6].b = gSprites[6].r += 8;
             D_8010DAA0 = 0;
             D_8010DAFC = -0x154;
-        } else if (gSprites[6].unk14 == 0x80) {
+        } else if (gSprites[6].r == 0x80) {
 #else
-        if ((s8)gSprites[6].unk14 >= 0) {
+        if ((s8)gSprites[6].r >= 0) {
             if (gPadPaused == 0) {
-                gSprites[6].unk14 += 8;
+                gSprites[6].r += 8;
             }
             D_8010DAA0 = 0;
             D_8010DAFC = -0x154;
-            gSprites[6].unk15 = gSprites[6].unk16 = gSprites[6].unk14;
-        } else if (gSprites[6].unk14 == 0x80) {
+            gSprites[6].g = gSprites[6].b = gSprites[6].r;
+        } else if (gSprites[6].r == 0x80) {
 #endif
             if (gShopSlideStep < 16) {
                 gShopSlideStep++;
             }
-            if (gSprites[7].unk4 > 0) {
-                gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+            if (gSprites[7].x > 0) {
+                gSprites[7].x = gSprites[8].x = gSprites[9].x =
                     Shop_SlideDistance(0, gShopSlideStep);
             }
-            if (D_8010DAF8.unk4 < -0x90) {
+            if (D_8010DAF8.x < -0x90) {
                 D_8010DAA0++;
                 n = D_8010DAA0;
-                D_8010DAF8.unk4 = -n * n + n * 28 - 0x154;
+                D_8010DAF8.x = -n * n + n * 28 - 0x154;
             }
             Breed_DrawStats();
         }
         Breed_DrawTanks(0);
     }
-    if (gFade[3] != 0 || gFade[0] != 0) {
+    if (gFade.unk6 != 0 || gFade.unk0 != 0) {
         return;
     }
-    if (gDlgTextDone == 0 || D_8009225C != 0x80) {
+    if (gDlgTextDone == 0 || gSprites[6].r != 0x80) {
         return;
     }
 #ifdef VERSION_JP

@@ -1,6 +1,5 @@
 #include "common.h"
-
-extern u8 D_8008AA98;
+#include "exe.h"
 
 /* US 0x8001709C */
 u8 Lzss_GetChunkSize(void) {

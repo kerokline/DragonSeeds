@@ -10,51 +10,6 @@ void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-typedef struct {
-/* VERSION_JP: the fields from unk224 on are at 0x10 less, and from
- * unk344 on at 0x20 less. */
-#ifdef VERSION_JP
-    /* 0x000 */ u8 unk0[0x214];
-#else
-    /* 0x000 */ u8 unk0[0x224];
-#endif
-    /* 0x224 */ s32 unk224;
-    /* 0x228 */ u8 unk228[0x10];
-    /* 0x238 */ u8 unk238;
-    /* 0x239 */ u8 unk239[0xE7];
-    /* 0x320 */ u8 unk320;
-    /* 0x321 */ u8 unk321[2];
-    /* 0x323 */ u8 unk323;
-#ifdef VERSION_JP
-    /* 0x324 */ u8 unk324[0x10];
-#else
-    /* 0x324 */ u8 unk324[0x20];
-#endif
-    /* 0x344 */ u8 unk344[6];
-    /* 0x34A */ u8 unk34A;
-    /* 0x34B */ u8 unk34B;
-    /* 0x34C */ u8 unk34C[0x32];
-    /* 0x37E */ u8 unk37E;
-    /* 0x37F */ u8 unk37F[0x10];
-    /* 0x38F */ u8 unk38F;
-    /* 0x390 */ u8 unk390[5];
-    /* 0x395 */ u8 unk395;
-#ifdef VERSION_JP
-    /* 0x396 */ u8 unk396[0x7A2];
-#else
-    /* 0x396 */ u8 unk396[0x8B2];
-#endif
-    /* 0xC48 */ u16 unkC48;
-} Unk84350;
-
-extern Unk84350 gSave;
-extern u8 D_80084588;
-extern s16 gFade[];
-extern u8 gOt3[][20];
-extern s32 gPadPressed;
-extern Unk24 gSprites[];
-extern s16 D_80092270;
-extern s16 D_800972FC;
 extern u8 D_800FCFC4[];
 extern void *D_800FD8D8[];
 extern void *D_800FDD84[];
@@ -84,20 +39,20 @@ void JunkShop_Greet(void) {
     s32 n;
     void *p;
 
-    if (gJunkShopStep < 0 && gFade[3] == 0) {
+    if (gJunkShopStep < 0 && gFade.unk6 == 0) {
         gJunkShopStep &= 0x7FFFFFFF;
         D_8010D352 = Rng_Range(2);
         D_8010D353 = 0;
         D_8010D354 = 0;
         D_8010D355 = 0;
         D_8010D356 = 0;
-        if (gSave.unkC48 >> 15) {
-            if (gSave.unk320 != 0 &&
-                ((gSave.unk224 < 40 && gSave.unk38F == 100 &&
-                  gSave.unk395 == 78) ||
-                 (gSave.unk224 < 10 && gSave.unk38F == 100) ||
-                 (gSave.unk224 < 30 && gSave.unk395 == 78))) {
-                if (gSave.unk323 == 0 && gSave.unk344 != 0) {
+        if (gSave[0].unkC48 >> 15) {
+            if (gSave[0].unk320[0].unk0 != 0 &&
+                ((gSave[0].unk224 < 40 && gSave[0].unk320[0].unk6F[0].unk0 == 100 &&
+                  gSave[0].unk320[0].unk6F[1].unk0 == 78) ||
+                 (gSave[0].unk224 < 10 && gSave[0].unk320[0].unk6F[0].unk0 == 100) ||
+                 (gSave[0].unk224 < 30 && gSave[0].unk320[0].unk6F[1].unk0 == 78))) {
+                if (gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0) {
 #ifdef VERSION_JP
                     gDlgText = D_800FD8D8[Rng_Range(4)];
 #else
@@ -108,44 +63,44 @@ void JunkShop_Greet(void) {
                 } else {
                     D_8010D356 = 1;
                     D_8010D352 = 0;
-                    gSave.unk238 = 0;
+                    gSave[0].unk238 = 0;
                     gDlgText = D_800FDE48;
-                    if (gSave.unk38F == 100) {
-                        gSave.unk38F = 22;
+                    if (gSave[0].unk320[0].unk6F[0].unk0 == 100) {
+                        gSave[0].unk320[0].unk6F[0].unk0 = 22;
                     }
-                    if (gSave.unk395 == 78) {
-                        gSave.unk395 = 0;
+                    if (gSave[0].unk320[0].unk6F[1].unk0 == 78) {
+                        gSave[0].unk320[0].unk6F[1].unk0 = 0;
                     }
                 }
-            } else if (gSave.unk320 == 0) {
+            } else if (gSave[0].unk320[0].unk0 == 0) {
                 p = D_800FD8D8[Rng_Range(4)];
                 D_8010D352 = 0;
-                gSave.unk238 = 0;
+                gSave[0].unk238 = 0;
                 gDlgText = p;
-            } else if (gSave.unk34B == 0 && gSave.unk34A != 0 &&
-                       (gSave.unk37E & 0x40)) {
-                if (gSave.unk34A == 2) {
+            } else if (gSave[0].unk320[0].unk2A[1] == 0 && gSave[0].unk320[0].unk2A[0] != 0 &&
+                       (gSave[0].unk320[0].unk5E & 0x40)) {
+                if (gSave[0].unk320[0].unk2A[0] == 2) {
                     D_8010D355 = 1;
                     Tim_LoadEntryAt(5, 0x2C0, 0, 0x2C0, 0x1F8);
                 }
-                gSave.unk37E &= 0xBF;
-                gDlgText = D_800FE18C[gSave.unk34A - 1];
-                if (D_8010D352 == 0 && gSave.unk238 == 0) {
+                gSave[0].unk320[0].unk5E &= 0xBF;
+                gDlgText = D_800FE18C[gSave[0].unk320[0].unk2A[0] - 1];
+                if (D_8010D352 == 0 && gSave[0].unk238 == 0) {
                     D_8010D353 = 3;
                 }
-            } else if ((D_8010D352 == 0 && D_80084588 == 0) ||
-                       (gSave.unk323 == 0 && gSave.unk344 != 0)) {
+            } else if ((D_8010D352 == 0 && gSave[0].unk238 == 0) ||
+                       (gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0)) {
                 gDlgText = D_800FD8D8[Rng_Range(4)];
             } else {
                 gDlgText = D_800FDD84[Rng_Range(7)];
             }
         } else {
-            gSave.unkC48 |= 0x8000;
+            gSave[0].unkC48 |= 0x8000;
             D_8010D352 = 0;
-            gSave.unk238 = 0;
+            gSave[0].unk238 = 0;
             gDlgText = D_800FCFC4;
-            if (gSave.unk320 != 0) {
-                if (gSave.unk323 != 0) {
+            if (gSave[0].unk320[0].unk0 != 0) {
+                if (gSave[0].unk320[0].unk3 != 0) {
                     D_8010D353 = 2;
                 } else {
                     D_8010D353 = 0;
@@ -156,39 +111,39 @@ void JunkShop_Greet(void) {
         }
         gDlgLineDone = 0;
     }
-    if (gSprites[7].unk4 > 0) {
-        if (gFade[3] == 0 && gFade[0] == 0) {
+    if (gSprites[7].x > 0) {
+        if (gFade.unk6 == 0 && gFade.unk0 == 0) {
             if (gShopSlideStep < 16) {
                 gShopSlideStep++;
             }
             v = Shop_SlideDistance(0, gShopSlideStep);
-            gSprites[9].unk4 = v;
-            gSprites[8].unk4 = v;
-            gSprites[7].unk4 = v;
+            gSprites[9].x = v;
+            gSprites[8].x = v;
+            gSprites[7].x = v;
         }
-        if (D_80092270 == 0) {
+        if (gSprites[7].x == 0) {
             D_8010D354 = 1;
         }
     } else if (gDlgLineDone != 0 && D_8010D354 != 0) {
         if (D_8010D355 != 0) {
             func_800D6FCC(&gSprites[6], 0x01000000, 11, 0, 0, 0x2C0, 0x1F8);
-            gSprites[6].unkA = 0x90;
-            gSprites[6].unk8 = 0x90;
-            gSprites[6].unk4 = -0x90;
-            gSprites[6].unk6 = -0x68;
-            GsSortFastSprite(&gSprites[6], gOt3[D_800972FC], 1);
+            gSprites[6].h = 0x90;
+            gSprites[6].w = 0x90;
+            gSprites[6].x = -0x90;
+            gSprites[6].y = -0x68;
+            GsSortFastSprite(&gSprites[6], &gOt3[D_800972FC], 1);
         }
 #ifdef VERSION_JP
         /* JP has no test of unk323 and unk344 here. It reads gDlgTextDone and
          * gDlgTextHasMore as gDlgTextState[6] and [7], and unk238 as D_80084588. */
         if ((gDlgTextState[6] != 0 &&
-             (D_8010D353 != 0 || D_8010D352 != 0 || D_80084588 != 0 ||
+             (D_8010D353 != 0 || D_8010D352 != 0 || gSave[0].unk238 != 0 ||
               D_8010D356 != 0)) ||
             gDlgTextState[7] != 0) {
 #else
         if ((gDlgTextDone != 0 &&
-             !(gSave.unk323 == 0 && gSave.unk344 != 0) &&
-             (D_8010D353 != 0 || D_8010D352 != 0 || gSave.unk238 != 0 ||
+             !(gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0) &&
+             (D_8010D353 != 0 || D_8010D352 != 0 || gSave[0].unk238 != 0 ||
               D_8010D356 != 0)) ||
             gDlgTextHasMore != 0) {
 #endif
@@ -197,8 +152,8 @@ void JunkShop_Greet(void) {
         if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0) {
             if (D_8010D353 == 0) {
                 D_8010D355 = 0;
-                if ((D_8010D352 == 0 && D_80084588 == 0) ||
-                    (gSave.unk323 == 0 && gSave.unk344 != 0)) {
+                if ((D_8010D352 == 0 && gSave[0].unk238 == 0) ||
+                    (gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0)) {
                     if (D_8010D356 == 0) {
                         gJunkShopStep = 0x80000014;
                     } else {

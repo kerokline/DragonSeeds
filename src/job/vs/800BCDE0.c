@@ -1,18 +1,5 @@
 #include "common.h"
-
-/* A PsyQ GsCOORDINATE2 (libgs.h layout), only coord.t used here. */
-typedef struct {
-    u32 flg;
-    s16 m[3][3];
-    s16 pad;
-    s32 t[3];
-    u8 rest[0x50 - 0x24];
-} GsCOORDINATE2;
-
-/* A PsyQ SVECTOR (libgte.h layout). */
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -40,23 +27,17 @@ s32 rsin(s32 a);
 extern s32 gEvadeState;
 extern Struct_800EDBB8 gFighterAnim[];
 extern u8 D_800C8E1C[];
-extern s32 D_8008D610[];
-extern s16 D_8009203A;
-extern GsCOORDINATE2 gModelCoords[];
 extern Struct_800EEDF8 gFighterStatus[];
 extern s32 gBattleRound;
 extern s32 gCommands[][2];
 extern s32 gPendingDamage[];
 extern s32 gCamMode;
-extern s32 D_800884A4;
 extern s32 gBattleFlags;
 extern s32 gSeRequest[];
 extern s32 D_800C8E14[];
-extern SVECTOR gModelRots[];
 extern s32 D_800C8E3C[];
 extern s32 gCamOrbitMotion;
 extern s32 gFlashMode;
-extern u16 D_8008D664;
 
 /* US 0x800BCDE0 */
 void Battle_EvadeCircle(void) {
@@ -74,16 +55,16 @@ void Battle_EvadeCircle(void) {
     if (gEvadeState < 0) {
         gEvadeState &= 0x7FFFFFFF;
         D_8008D610[22] = 20;
-        a = D_8009203A;
+        a = gModelRots[2].vy;
         D_8008D610[21] = a;
-        r = gModelCoords[s].t[2];
+        r = gModelCoords[s].coord.t[2];
         o = s ^ 1;
-        gModelCoords[o].t[2] -= r;
-        gModelCoords[s].t[2] = 0;
+        gModelCoords[o].coord.t[2] -= r;
+        gModelCoords[s].coord.t[2] = 0;
         v = (r * rcos(a)) >> 12;
         w = (r * rsin(a)) >> 12;
-        gModelCoords[2].t[2] += v;
-        gModelCoords[2].t[0] += w;
+        gModelCoords[2].coord.t[2] += v;
+        gModelCoords[2].coord.t[0] += w;
         gFighterStatus[o].unk18++;
         if (gCommands[s][gBattleRound] == 3) {
             gFighterStatus[s].unkC--;
@@ -116,5 +97,6 @@ void Battle_EvadeCircle(void) {
             gFlashMode = -1;
         }
     }
-    gModelRots[s].vy = D_8008D664 - gModelRots[2].vy + D_800C8E3C[s + 2];
+    /* REFACTOR(view): retail reads the low half of the word. */
+    gModelRots[s].vy = *(u16 *)&D_8008D610[21] - gModelRots[2].vy + D_800C8E3C[s + 2];
 }

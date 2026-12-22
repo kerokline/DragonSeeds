@@ -1,18 +1,5 @@
 #include "common.h"
-
-/* A PsyQ GsSPRITE (libgs.h layout). */
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
+#include "exe.h"
 
 typedef struct {
     s16 unk0;
@@ -23,18 +10,11 @@ typedef struct {
     u16 unkA;
 } Struct_8009E4F8;
 
-typedef struct {
-    u8 pad0[0x14];
-} Struct_8005AC58;
-
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
-void GsSortFastSprite(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
+void GsSortFastSprite(GsSPRITE *arg0, GsOT *arg1, s32 arg2);
 
-extern GsSPRITE gSprites;
 extern const Struct_8009E4F8 D_8009E4F8[][10];
 extern const s32 D_8009E660[];
-extern s16 D_800972FC;
-extern Struct_8005AC58 gOt0[];
 
 /* US 0x800C250C */
 void Hud_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
@@ -63,15 +43,15 @@ void Hud_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     while (n > 0) {
         t = arg1 % 10;
-        Tex_SetSprite(0, &gSprites, 0, 0);
-        gSprites.x = arg2;
-        gSprites.y = arg3;
-        gSprites.w = D_8009E4F8[arg0][t].unk4;
-        gSprites.h = D_8009E4F8[arg0][t].unk6;
-        gSprites.u = D_8009E4F8[arg0][t].unk8;
-        gSprites.v = D_8009E4F8[arg0][t].unkA;
-        gSprites.cy += D_8009E660[arg0];
-        GsSortFastSprite(&gSprites, &gOt0[D_800972FC], 3);
+        Tex_SetSprite(0, &gSprites[0], 0, 0);
+        gSprites[0].x = arg2;
+        gSprites[0].y = arg3;
+        gSprites[0].w = D_8009E4F8[arg0][t].unk4;
+        gSprites[0].h = D_8009E4F8[arg0][t].unk6;
+        gSprites[0].u = D_8009E4F8[arg0][t].unk8;
+        gSprites[0].v = D_8009E4F8[arg0][t].unkA;
+        gSprites[0].cy += D_8009E660[arg0];
+        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 3);
         arg1 /= 10;
         n--;
         arg2 -= D_8009E4F8[arg0][t].unk4;

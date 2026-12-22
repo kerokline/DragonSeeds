@@ -1,10 +1,10 @@
 #include "common.h"
+#include "exe.h"
 
 extern s32 gBattleRound;
 extern s32 gCommandTarget;
 extern s32 gCommandUser;
 extern s32 gCommands[][2];
-extern s32 D_8008D610[];
 extern s32 D_800C8D44[];
 extern s32 D_800C8D4C[];
 

@@ -15,50 +15,21 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count);
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-typedef struct {
 #ifdef VERSION_JP
-    /* 0x000 */ u8 unk0[0x214];
-    /* 0x214 */ s32 unk224;
-    /* 0x218 */ u8 unk228[0x10];
-    /* 0x228 */ struct {
-        u8 a;
-        u8 b;
-    } unk238[0x32];
-    /* 0x28C */ struct {
-        u8 a;
-        u8 b;
-    } unk29C[0x42];
-    /* 0x310 */ u8 unk320;
-    /* 0x311 */ u8 unk321[2];
-    /* 0x313 */ u8 unk323;
-    /* 0x314 */ u8 unk324[0x10];
-    /* 0x324 */ u8 unk344[0x4B];
-    /* 0x36F */ u8 unk38F;
-    /* 0x370 */ u8 unk390[5];
-    /* 0x375 */ u8 unk395;
-#else
-    /* 0x000 */ u8 unk0[0x224];
-    /* 0x224 */ s32 unk224;
-    /* 0x228 */ u8 unk228[0x10];
-    /* 0x238 */ u8 unk238;
-    /* 0x239 */ u8 unk239[0x63];
-    /* 0x29C */ u8 unk29C;
-    /* 0x29D */ u8 unk29D[0x83];
-    /* 0x320 */ u8 unk320;
-    /* 0x321 */ u8 unk321[2];
-    /* 0x323 */ u8 unk323;
-    /* 0x324 */ u8 unk324[0x20];
-    /* 0x344 */ u8 unk344[0x4B];
-    /* 0x38F */ u8 unk38F;
-    /* 0x390 */ u8 unk390[5];
-    /* 0x395 */ u8 unk395;
-#endif
-} Unk84350;
+/* REFACTOR(view): JP adds the index to the base of the save block, and the
+   table of byte pairs is a member at US 0x238 (JP 0x228). */
+typedef struct {
+    u8 a;
+    u8 b;
+} BytePair;
 
-extern Unk84350 gSave;
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
-extern Unk24 gSprites[];
+typedef struct {
+    u8 unk0[0x228];
+    BytePair unk238[0x32];
+    BytePair unk29C[0x42];
+} SavePairs;
+#endif
+
 extern const u8 D_8009E0DC[];
 extern const u8 D_8009E0E0[];
 extern u8 gDlgEmptyLine[];
@@ -104,14 +75,14 @@ void WeaponShop_AskEquip(void) {
         }
         switch (gShopGearKind & 1) {
         case 0:
-            have = gSave.unk224;
+            have = gSave[0].unk224;
             tv = gShopWeaponStats[idx = (D_800F8750[D_8010D34C][D_8010D323] +
                                    D_800F8920[0][D_8010D34C]) * 2][0];
             if (have >= tv * D_8010D2B8) {
-                gSave.unk224 = have - tv * D_8010D2B8;
+                gSave[0].unk224 = have - tv * D_8010D2B8;
                 Snd_PlaySe(9);
                 D_8010D2B4 = 1;
-                if (gSave.unk320 != 0) {
+                if (gSave[0].unk320[0].unk0 != 0) {
                     gDlgText = D_800FA0CC;
                 }
             } else {
@@ -123,7 +94,7 @@ void WeaponShop_AskEquip(void) {
             gDlgLineDone = 0;
             break;
         case 1:
-            have = gSave.unk224;
+            have = gSave[0].unk224;
 #ifdef VERSION_JP
             /* JP folds the row offset into the address of D_800F8920. */
             tv = gShopReflectorStats[idx = (D_800F8768[D_8010D34C][D_8010D323] +
@@ -133,10 +104,10 @@ void WeaponShop_AskEquip(void) {
                                    D_800F8920[1][D_8010D34C]) * 2][0];
 #endif
             if (have >= tv * D_8010D2B8) {
-                gSave.unk224 = have - tv * D_8010D2B8;
+                gSave[0].unk224 = have - tv * D_8010D2B8;
                 Snd_PlaySe(9);
                 D_8010D2B4 = 1;
-                if (gSave.unk320 != 0) {
+                if (gSave[0].unk320[0].unk0 != 0) {
                     gDlgText = D_800FA0CC;
                 }
             } else {
@@ -157,17 +128,17 @@ void WeaponShop_AskEquip(void) {
     if (D_8010DAE4 < 0x128 && D_8010D322 < 16) {
         D_8010D322++;
         WeaponShop_DrawStock(1);
-    } else if (gSprites[7].unk4 > 0) {
+    } else if (gSprites[7].x > 0) {
         if (gShopSlideStep < 16) {
             gShopSlideStep++;
         }
         v = Shop_SlideDistance(0, gShopSlideStep);
-        gSprites[9].unk4 = v;
-        gSprites[8].unk4 = v;
-        gSprites[7].unk4 = v;
+        gSprites[9].x = v;
+        gSprites[8].x = v;
+        gSprites[7].x = v;
         if (v == 0) {
-            if ((gSave.unk320 == 0 ||
-                 (gSave.unk323 == 0 && gSave.unk344 != 0)) &&
+            if ((gSave[0].unk320[0].unk0 == 0 ||
+                 (gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0)) &&
                 D_8010D2B4 == 1) {
                 gDlgText = gDlgEmptyLine;
                 gWeaponShopStep = 0x80000009;
@@ -176,10 +147,10 @@ void WeaponShop_AskEquip(void) {
             case 0:
 #ifdef VERSION_JP
                 /* JP reads the table as pairs of bytes. */
-                if (gSave.unk238[D_8009E0DC[D_8010D34C] +
+                if (((SavePairs *)gSave)->unk238[D_8009E0DC[D_8010D34C] +
                                       D_800F8750[D_8010D34C][D_8010D323] - 0x2C].b >= 200) {
 #else
-                if (gSave.unk239[(D_8009E0DC[D_8010D34C] +
+                if (gSave[0].unk239[(D_8009E0DC[D_8010D34C] +
                                        D_800F8750[D_8010D34C][D_8010D323] - 0x2C) * 2] >= 200) {
 #endif
                     gDlgText = D_800FA3EC;
@@ -189,10 +160,10 @@ void WeaponShop_AskEquip(void) {
                 break;
             case 1:
 #ifdef VERSION_JP
-                if (gSave.unk29C[D_8009E0E0[D_8010D34C] +
+                if (((SavePairs *)gSave)->unk29C[D_8009E0E0[D_8010D34C] +
                                       D_800F8768[D_8010D34C][D_8010D323] - 5].b >= 200) {
 #else
-                if (gSave.unk29D[(D_8009E0E0[D_8010D34C] +
+                if (gSave[0].unk29D[(D_8009E0E0[D_8010D34C] +
                                        D_800F8768[D_8010D34C][D_8010D323] - 5) * 2] >= 200) {
 #endif
                     gDlgText = D_800FA3EC;
@@ -214,12 +185,12 @@ void WeaponShop_AskEquip(void) {
                     Snd_PlaySe(10);
                     switch (gShopGearKind & 1) {
                     case 0:
-                        if (gSave.unk38F != 100) {
+                        if (gSave[0].unk320[0].unk6F[0].unk0 != 100) {
                             gShopGearKind |= 2;
                         }
                         break;
                     case 1:
-                        if (gSave.unk395 != 78) {
+                        if (gSave[0].unk320[0].unk6F[1].unk0 != 78) {
                             gShopGearKind |= 2;
                         }
                         break;

@@ -1,27 +1,5 @@
 #include "common.h"
-
-/* A PsyQ GsSPRITE (libgs.h layout). */
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
-
-typedef struct {
-    u8 pad0[0x18];
-    s32 unk18;
-    s32 unk1C;
-    u8 pad20[0x14];
-    s32 unk34;
-    s32 unk38;
-} Struct_8008A998;
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -69,43 +47,20 @@ typedef struct {
     u16 unk52;
 } Struct_8009E404;
 
-typedef struct {
-    u8 pad0[0x20];
-    s32 unk20;
-    u8 pad24[0x4C];
-    s32 unk70;
-    u8 pad74[0xEC];
-    s32 unk160;
-    u8 pad164[0x4C];
-    s32 unk1B0;
-} Struct_80091DF8;
-
-typedef struct {
-    u8 pad0[0x14];
-} Struct_8005AC58;
-
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlayXa(s32 arg0);
 void Snd_StopXa();
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
-void GsSortFastSprite(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
+void GsSortFastSprite(GsSPRITE *arg0, GsOT *arg1, s32 arg2);
 void Fighter_SetAnim(s32 arg0, s32 arg1);
 
-extern s32 D_8008D610[];
-extern Struct_8008A998 gBattleCtx;
 extern Struct_800EEDF8 gFighterStatus[];
 extern s32 gCamMode;
 extern s32 gCamOrbitMotion;
 extern s32 D_800EDB88[];
 extern Struct_800EDBE0 gCamOrbit;
-extern GsSPRITE gSprites[];
 extern Struct_800EE5B8 D_800EE5B8[];
 extern const Struct_8009E404 D_8009E404;
-extern Struct_80091DF8 gModelCoords;
-extern Struct_8005AC58 gOt0[];
-extern s16 D_800972FC;
-extern s32 gPadPressed;
-extern s32 gPadHeld;
 
 /* The buttons that skip the screen. */
 #ifdef VERSION_JP
@@ -114,9 +69,6 @@ extern s32 gPadHeld;
 #define BDCD0_SKIP_PAD (gPadPressed & 0x08400840)
 #endif
 extern s32 gBattleFlags;
-extern s16 D_8008A756;
-extern s32 D_8008D660;
-extern s16 D_80084344;
 extern Struct_800EDBA8 gVibration[];
 extern s16 gFxAction[][2];
 extern s16 gFxSeq[];
@@ -145,10 +97,10 @@ void Battle_EndTwoPlayerDraw(void) {
         D_8008D610[21] &= 0x7FFFFFFF;
         D_8008D610[22] = 0;
         D_8008D610[20] = 0;
-        gBattleCtx.unk18 = 2;
-        gBattleCtx.unk1C = 2;
-        gBattleCtx.unk34 = gFighterStatus[0].unk0;
-        gBattleCtx.unk38 = gFighterStatus[1].unk0;
+        gBattleCtx[6] = 2;
+        gBattleCtx[7] = 2;
+        gBattleCtx[13] = gFighterStatus[0].unk0;
+        gBattleCtx[14] = gFighterStatus[1].unk0;
     }
     j = D_8008D610[22] & 0xFFFF;
     switch (j) {
@@ -223,8 +175,8 @@ void Battle_EndTwoPlayerDraw(void) {
             gSprites[9].h = D_8009E404.unk4E;
             gSprites[9].u += D_8009E404.unk50;
             gSprites[9].v += D_8009E404.unk52;
-            gModelCoords.unk20 -= gModelCoords.unk160;
-            gModelCoords.unk70 += gModelCoords.unk1B0;
+            gModelCoords[0].coord.t[2] -= gModelCoords[4].coord.t[2];
+            gModelCoords[1].coord.t[2] += gModelCoords[5].coord.t[2];
             Snd_StopXa();
             Snd_PlayXa(0x40001);
         }
@@ -233,9 +185,9 @@ void Battle_EndTwoPlayerDraw(void) {
             Fade_Start(0x10001, 0x20, 0x60000000, 0);
             gBattleFlags |= 0x80000;
         }
-        if (((gBattleFlags & 0x80000) && D_8008A756 == 0) || D_8008D660 >= 0x137) {
+        if (((gBattleFlags & 0x80000) && gFade.unk6 == 0) || D_8008D610[20] >= 0x137) {
             gBattleFlags &= ~0x80000;
-            D_80084344 = -1;
+            gBattleSetup.unk4 = -1;
             Snd_StopXa();
             gVibration[0].unk0 = -1;
             gVibration[1].unk0 = -1;

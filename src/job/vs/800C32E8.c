@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /* JP (JP disc) has another layout of gSave: 0xD80 bytes for each
    element, and entries of 0x72 bytes from offset 0x36E (the entry count
@@ -10,11 +11,6 @@ typedef struct {
     u8 pad2[0x70];
 } Struct_80084350_e;
 
-typedef struct {
-    u8 pad0[0x36E];
-    Struct_80084350_e unk38E[22];
-    u8 padD3A[0x46];
-} Struct_80084350;
 #else
 typedef struct {
     u8 unk0;
@@ -22,11 +18,6 @@ typedef struct {
     u8 pad2[0x80];
 } Struct_80084350_e;
 
-typedef struct {
-    u8 pad0[0x38E];
-    Struct_80084350_e unk38E[24];
-    u8 padFBE[0x42];
-} Struct_80084350;
 #endif
 
 typedef struct {
@@ -34,23 +25,15 @@ typedef struct {
     s16 unkC[2];
 } Struct_800EC0C8;
 
-typedef struct {
-    s16 unk0[4];
-    s16 unk8[2];
-} Struct_80084340;
-
 extern s32 gFxSeqFighter;
 extern s16 gFxSeq[];
 extern s16 gFxFrame[];
 extern Struct_800EC0C8 gFxAction;
-extern s32 D_8008D610[];
 extern s16 D_800EB870[];
 extern s32 gBattleFlags;
 extern s32 D_800C8D54[];
 extern s32 gSeRequest[];
 extern s32 D_800C91B0[][2];
-extern Struct_80084340 gBattleSetup;
-extern Struct_80084350 gSave[];
 extern s32 D_800C7968[];
 extern s32 gFlashMode;
 extern s32 gFlashStep;
@@ -73,7 +56,7 @@ void Fx_SeqAttack(void) {
             gSeRequest[gFxSeqFighter] = D_800C91B0[3][gFxSeqFighter];
             gFxAction.unkC[gFxSeqFighter] = 3;
         } else {
-            lv = gSave[gFxSeqFighter].unk38E[gBattleSetup.unk8[gFxSeqFighter]].unk1 >> 1;
+            lv = gSave[gFxSeqFighter].unk320[gBattleSetup.unk8[gFxSeqFighter]].unk6F[0].unk0 >> 1;
             if (lv < 13) {
                 gSeRequest[gFxSeqFighter] = D_800C91B0[0][gFxSeqFighter];
             } else if (lv < 26) {
@@ -92,7 +75,7 @@ void Fx_SeqAttack(void) {
             gFxAction.unk0[i][0] = 0;
             gFxAction.unk0[i][1] = 0;
         }
-        lv = gSave[gFxSeqFighter].unk38E[gBattleSetup.unk8[gFxSeqFighter]].unk1 >> 1;
+        lv = gSave[gFxSeqFighter].unk320[gBattleSetup.unk8[gFxSeqFighter]].unk6F[0].unk0 >> 1;
         if (lv < 13) {
             gSeRequest[gFxSeqFighter] = D_800C91B0[4][gFxSeqFighter];
         } else if (lv < 26) {

@@ -10,9 +10,6 @@ void Shop_DrawButtonHelp(s32 arg0);
 extern s32 gLabRoom;
 extern s32 gReceptionStep;
 extern s32 gBreedStep;
-extern s16 gFade[];
-extern s16 D_8008A756;
-extern Unk24 gSprites[];
 extern void *gDlgText;
 extern u8 D_801025A0[];
 extern u8 D_80102638[];
@@ -23,10 +20,6 @@ extern u8 gShopMenuCursor;
 extern u8 D_80100BFC[];
 extern s16 D_8010D38C;
 extern s32 gDlgTextDone;
-extern s32 gPadPaused;
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
-extern s16 D_80092270;
 
 /* JP has no pause test, and no close button: OK and BACK also leave the last
  * text. */
@@ -50,15 +43,15 @@ void Breed_Menu(void) {
     s32 v;
     Unk24 *p;
 
-    if (gBreedStep < 0 && D_8008A756 == 0) {
+    if (gBreedStep < 0 && gFade.unk6 == 0) {
         gBreedStep &= 0x7FFFFFFF;
         gDlgText = D_801025A0;
         gDlgLineDone = 0;
         gShopMenuFrames = 0;
         gShopMenuCursor = 0;
         gShopMenuOpen = 0;
-        gSprites[3].unk1E = 0;
-        gSprites[2].unk1E = 0;
+        gSprites[3].scaley = 0;
+        gSprites[2].scaley = 0;
         D_8010D38C = 0;
     }
     if (D_8010D38C == 0) {
@@ -78,14 +71,14 @@ void Breed_Menu(void) {
          * address load stays. The source statement is not known. */
         p = gSprites;
         if (p != 0 && p != (Unk24 *)-1) {
-            v = p->unk1E;
+            v = p->scaley;
         }
     }
-    if (gFade[3] != 0 || gFade[0] != 0) {
+    if (gFade.unk6 != 0 || gFade.unk0 != 0) {
         return;
     }
     if (gPadPressed & SM_PAD_OK) {
-        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && D_80092270 == 0) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && gSprites[7].x == 0) {
             if (D_8010D38C == 0) {
                 Snd_PlaySe(1);
                 switch (gShopMenuCursor) {

@@ -1,10 +1,6 @@
 #include "common.h"
+#include "exe.h"
 #include "gte.h"
-
-/* A PsyQ SVECTOR (libgte.h layout). */
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
 
 typedef struct {
     u32 addr : 24;
@@ -42,16 +38,12 @@ typedef struct {
     s32 uv3;
 } POLY_GT4;
 
+/* REFACTOR(view): the number of the active buffer, read as a member of a
+   struct. The compiler then reads it again in each pass of the loop. */
 typedef struct {
-    s32 unk0;
-    P_TAG *unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_8005AC80;
-
-extern Struct_8005AC80 gOt1[];
-extern s16 D_800972FC[];
+    s16 unk0;
+} BufferNo;
+#define BUFFER_NO (((BufferNo *)&D_800972FC)->unk0)
 
 /* US 0x800B15B4 */
 void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], POLY_GT3 *tp, s16 nquad,
@@ -64,8 +56,8 @@ void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], POLY_GT3 *t
     s32 z;
     u32 c;
     u32 black;
-    Struct_8005AC80 *ot;
-    Struct_8005AC80 *ot2;
+    GsOT *ot;
+    GsOT *ot2;
     POLY_GT3 *p;
     POLY_GT4 *q;
     s16 (*t)[3];
@@ -121,9 +113,9 @@ void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], POLY_GT3 *t
         z >>= 6;
         p->rgb0 = p->rgb1 = p->rgb2 = c;
         if ((u32)z < 0x400) {
-            ot = &gOt1[D_800972FC[0]];
-            p->tag.addr = ot->unk4[z].addr;
-            ot->unk4[z].addr = (u32)p;
+            ot = &gOt1[BUFFER_NO];
+            p->tag.addr = ot->org[z].p;
+            ot->org[z].p = (u32)p;
         }
     }
     c &= 0xFFFFFF;
@@ -145,9 +137,9 @@ void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], POLY_GT3 *t
         }
         z >>= 6;
         if ((u32)z < 0x400) {
-            ot2 = &gOt1[D_800972FC[0]];
-            q->tag.addr = ot2->unk4[z].addr;
-            ot2->unk4[z].addr = (u32)q;
+            ot2 = &gOt1[BUFFER_NO];
+            q->tag.addr = ot2->org[z].p;
+            ot2->org[z].p = (u32)q;
         }
     }
 }

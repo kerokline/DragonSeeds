@@ -1,15 +1,8 @@
 #include "common.h"
-
-typedef struct {
-    s32 vpx, vpy, vpz;
-    s32 vrx, vry, vrz;
-    s32 rz;
-    void *super;
-} GsRVIEW2;
+#include "exe.h"
 
 void GsSetProjection(s32 h);
 s32 GsSetRefView2(GsRVIEW2 *view);
-extern GsRVIEW2 D_8009D658;
 
 /* US 0x80051688 */
 void Shot_InitView(s16 x, s16 y, s16 z) {

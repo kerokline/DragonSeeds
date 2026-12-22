@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 void Snd_StopXa();
 void Pad_OpenPauseMenu(s32 arg0);
@@ -7,13 +8,9 @@ void Snd_ResumeXa();
 
 extern s32 gBattlePhase;
 extern s32 gBattleFlags;
-extern s16 D_80084342;
 extern s32 gBattlePausedPhase;
-extern s32 D_8008D65C;
-extern s32 gOptMenuResult;
 
 #ifdef VERSION_JP
-extern u8 gOptions[];
 extern s32 D_800EE0E8[];
 
 /* JP 0x800BCB08 (US 0x800BE954). The JP body is mostly different: JP
@@ -25,7 +22,7 @@ void Battle_PauseMenu(void) {
     s32 mode = 3;
     u32 a;
 
-    if (D_80084342 == 2) {
+    if (gBattleSetup.unk2 == 2) {
         mode = 4;
     }
     if (gBattlePhase < 0) {
@@ -36,12 +33,12 @@ void Battle_PauseMenu(void) {
         Snd_StopXa();
     }
     OptMenu_Run(flag, mode, 0);
-    a = gOptions[0];
+    a = gOptions.unk0[0];
     D_800EE0E8[0] = a & 1;
     D_800EE0E8[1] = (a >> 4) & 1;
-    D_800EE0E8[2] = gOptions[1];
-    D_800EE0E8[3] = gOptions[2];
-    D_800EE0E8[4] = gOptions[3];
+    D_800EE0E8[2] = gOptions.unk0[1];
+    D_800EE0E8[3] = gOptions.unk0[2];
+    D_800EE0E8[4] = gOptions.unk0[3];
     gBattleFlags &= 0xFF7FDF87;
     if (D_800EE0E8[0] == 1) {
         gBattleFlags |= 0x20;
@@ -92,17 +89,17 @@ void Battle_PauseMenu(void) {
         gBattlePhase &= 0x7FFFFFFF;
         gBattleFlags &= ~1;
         gBattleFlags &= ~2;
-        if (D_80084342 != 0) {
+        if (gBattleSetup.unk2 != 0) {
             Snd_StopXa();
         }
     }
-    if (D_80084342 == 0) {
+    if (gBattleSetup.unk2 == 0) {
         Pad_OpenPauseMenu(0);
         gBattlePausedPhase = 3;
         gBattlePhase = 0x80000008;
         return;
     }
-    OptMenu_Run(flag, D_8008D65C, 0);
+    OptMenu_Run(flag, D_8008D610[19], 0);
     if (gOptMenuResult == 1) {
         gBattlePhase = 3;
         gOptMenuResult = 0;

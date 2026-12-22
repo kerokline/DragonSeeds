@@ -1,10 +1,9 @@
 #include "common.h"
-
-extern s16 gMode[2];
+#include "exe.h"
 
 /* US 0x8001BF58 */
 void Mode_Unused(void) {
-    if (gMode[1] != 0) {
-        gMode[1] = 0;
+    if (gMode.s.unk2 != 0) {
+        gMode.s.unk2 = 0;
     }
 }

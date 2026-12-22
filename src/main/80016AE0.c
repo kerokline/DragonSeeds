@@ -1,13 +1,5 @@
 #include "common.h"
-
-extern s32 D_8008AA80;
-extern s32 D_8008AA84;
-extern u8 *D_8008AA88;
-extern u8 *D_8008AA8C;
-extern u8 *D_8008AA90;
-extern u8 D_8008AA99;
-extern s16 D_8008AA9A;
-extern s32 D_8008AA9C[];
+#include "exe.h"
 
 u8 Lzss_DecodeAll(void);
 
@@ -18,7 +10,7 @@ u8 Lzss_Decode(s32 *arg0, u8 *arg1, u8 *arg2) {
     s32 *p;
     s32 n;
 
-    p = D_8008AA9C;
+    p = (s32 *)D_8008AA9C;
     for (i = 0; i < 0x400; i++) {
         *p++ = 0;
     }

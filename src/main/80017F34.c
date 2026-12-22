@@ -1,30 +1,8 @@
 #include "common.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20[10];
-} Unk48;
-
-typedef struct {
-    s32 unk0;
-    u8 unk4[0x1C];
-    void *unk20;
-    s32 unk24;
-    s32 unk28;
-} Unk8008D800;
+#include "exe.h"
 
 s32 Card_Sync(void);
-void Card_Update(Unk8008D800 arg0);
-extern Unk48 gCardPort[2];
-extern Unk8008D800 gCardRequest;
-extern s32 D_800937B8;
+void Card_Update(CardRequest arg0);
 
 /* US 0x80017F34: a step of a three-state sequence for one port. The early
  * exits are breaks, so they return ret through the shared return. */

@@ -1,9 +1,8 @@
 #include "common.h"
+#include "exe.h"
 
 void Lzss_Decode(void *data, void *dest, s32 mode);
 void Tex_Load(void *buf, s32 idx, s32 n);
-extern void *D_80051F04[];
-extern void *D_80051F14[];
 
 #define WORK ((void *)0x80150000)
 #define AL(x) ((x) >> 2 << 2)

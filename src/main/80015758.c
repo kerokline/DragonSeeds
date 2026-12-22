@@ -1,22 +1,13 @@
 #include "common.h"
-
-typedef struct {
-    u8 b[4];
-} Slot4;
-
-typedef struct {
-    Slot4 e[4];
-} Port16;
+#include "exe.h"
 
 s32 PadGetState(s32 port);
 void PadSetAct(s32 port, u8 *buf, s32 n);
 s32 PadSetActAlign(s32 port, u8 *buf);
-extern Port16 D_8008AA58[];
-extern u8 D_80051908[];
 
 /* US 0x80015758 */
 void Pad_SetupVibration(s32 port) {
-    Slot4 *p;
+    PadVibration *p;
     s32 r;
 
     p = &D_8008AA58[port >> 4].e[port & 3];

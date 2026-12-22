@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /* JP (JP disc) draws rows of 13 glyphs 12 pixels wide. */
 #ifdef VERSION_JP
@@ -9,74 +10,6 @@
 #define ROW_GLYPH_W 8
 #endif
 
-#ifdef VERSION_JP
-/* JP (JP disc) has another layout of gSave (as in JOB/TM.X JP
-   0x800A3B4C): 0xD80 bytes for each element, 0x72 for each entry, and the
-   fields after the name 0x10 bytes lower. The fields keep their US names.
-   The entry count is a guess. */
-typedef struct {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ u8 unk2[0x16];
-    /* 0x18 */ u8 unk28;
-    /* 0x19 */ u8 unk29;
-    /* 0x1A */ u8 unk2A[0x45];
-    /* 0x5F */ u8 unk6F;
-    /* 0x60 */ u8 unk70;
-    /* 0x61 */ u8 unk71;
-    /* 0x62 */ u8 unk72;
-    /* 0x63 */ u8 unk73;
-    /* 0x64 */ u8 unk74;
-    /* 0x65 */ u8 unk75;
-    /* 0x66 */ u8 unk76;
-    /* 0x67 */ u8 unk77;
-    /* 0x68 */ u8 unk78;
-    /* 0x69 */ u8 unk79;
-    /* 0x6A */ u8 unk7A;
-    /* 0x6B */ u8 unk7B;
-    /* 0x6C */ s16 unk7C;
-    /* 0x6E */ s16 unk7E;
-    /* 0x70 */ u8 unk80[2];
-} Entry;
-
-typedef struct {
-    u8 unk0[0x310];
-    Entry unk320[23];
-    u8 unkD4E[0x32];
-} D_80084350_t;
-#else
-typedef struct {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ u8 unk2[0x26];
-    /* 0x28 */ u8 unk28;
-    /* 0x29 */ u8 unk29;
-    /* 0x2A */ u8 unk2A[0x45];
-    /* 0x6F */ u8 unk6F;
-    /* 0x70 */ u8 unk70;
-    /* 0x71 */ u8 unk71;
-    /* 0x72 */ u8 unk72;
-    /* 0x73 */ u8 unk73;
-    /* 0x74 */ u8 unk74;
-    /* 0x75 */ u8 unk75;
-    /* 0x76 */ u8 unk76;
-    /* 0x77 */ u8 unk77;
-    /* 0x78 */ u8 unk78;
-    /* 0x79 */ u8 unk79;
-    /* 0x7A */ u8 unk7A;
-    /* 0x7B */ u8 unk7B;
-    /* 0x7C */ s16 unk7C;
-    /* 0x7E */ s16 unk7E;
-    /* 0x80 */ u8 unk80[2];
-} Entry;
-
-typedef struct {
-    u8 unk0[0x320];
-    Entry unk320[25];
-    u8 unkFD2[0x2E];
-} D_80084350_t;
-#endif
-
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -85,11 +18,6 @@ typedef struct {
     s16 unk8;
     s16 unkA;
 } Tbl;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} D_8008A784_t;
 
 typedef struct {
     s32 unk0;
@@ -108,39 +36,6 @@ typedef struct {
     s16 unk0;
     s16 unk2;
     s16 unk4;
-    u8 unk6;
-    u8 unk7;
-    s16 unk8;
-    s16 unkA;
-} D_80084340_t;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C;
-    s32 unk30;
-} D_8008A998_t;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} D_80093820_t;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
     s16 unk6;
     s16 unk8;
     s16 unkA;
@@ -148,29 +43,12 @@ typedef struct {
     s16 unkE;
 } Rect6;
 
-typedef struct {
-    u8 unk0[20];
-} D_8008A7B0_t;
-
-extern D_8008A784_t gVmStep;
 extern Pair D_800AB140;
-extern s16 D_8008A756;
-extern s8 gNowLoading;
-extern D_80084350_t gSave[];
 extern Tbl gWeaponStats[];
 extern Tbl gReflectorStats[];
 extern u8 gModelForms[][6];
 extern D_800AB238_t gDuelWagers[];
-extern D_80084340_t gBattleSetup;
-extern D_8008A998_t gBattleCtx;
-extern s32 gVmModeState;
-extern D_80093820_t gVmWager[];
-extern s32 gPadPaused;
 extern s32 gMenuFrameTimer;
-extern u8 D_80092248[];
-extern s16 D_800972FC;
-extern D_8008A7B0_t gOt2[];
-extern D_8008A7B0_t gOt3[];
 extern s16 D_800AAD98[][ROW_LEN];
 extern Rect6 gMenuButtons[];
 
@@ -195,18 +73,18 @@ void Duel_PlaceWagers(void) {
     s32 i;
     s32 j;
 
-    if (gVmStep.unk2 != 0) {
+    if (gVmStep.s.unk2 != 0) {
         Duel_ResetWager(0);
         Duel_ResetWager(1);
         D_800AB140.unk4 = 0;
-        gVmStep.unk2 = 0;
+        gVmStep.s.unk2 = 0;
     }
     switch (D_800AB140.unk4) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
         D_800AB140.unk4++;
     case 1:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             D_800AB140.unk4++;
         }
         Duel_RunWagerPanel(1, 0);
@@ -226,7 +104,7 @@ void Duel_PlaceWagers(void) {
         Snd_FadeBgm(1, 0, 0x10E, 0x1E);
         D_800AB140.unk4++;
     case 5:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             gNowLoading = 1;
             D_800AB140.unk4++;
         }
@@ -235,49 +113,49 @@ void Duel_PlaceWagers(void) {
         break;
     default:
         E(0).unk7C = E(0).unk1;
-        E(0).unk7E = gModelForms[E(0).unk29][E(0).unk28];
-        E(0).unk70 = gWeaponStats[E(0).unk6F].unk2;
-        E(0).unk72 = gWeaponStats[E(0).unk6F].unk4;
-        E(0).unk74 = gWeaponStats[E(0).unk6F].unkA;
-        E(0).unk76 = gReflectorStats[E(0).unk75].unk2;
-        E(0).unk78 = gReflectorStats[E(0).unk75].unk4;
-        E(0).unk7A = gReflectorStats[E(0).unk75].unkA;
+        E(0).unk7E = gModelForms[E(0).unk28[1]][E(0).unk28[0]];
+        E(0).unk6F[0].unk1 = gWeaponStats[E(0).unk6F[0].unk0].unk2;
+        E(0).unk6F[0].unk3 = gWeaponStats[E(0).unk6F[0].unk0].unk4;
+        E(0).unk6F[0].unk5 = gWeaponStats[E(0).unk6F[0].unk0].unkA;
+        E(0).unk6F[1].unk1 = gReflectorStats[E(0).unk6F[1].unk0].unk2;
+        E(0).unk6F[1].unk3 = gReflectorStats[E(0).unk6F[1].unk0].unk4;
+        E(0).unk6F[1].unk5 = gReflectorStats[E(0).unk6F[1].unk0].unkA;
         E(1).unk7C = E(1).unk1;
-        E(1).unk7E = gModelForms[E(1).unk29][E(1).unk28];
-        E(1).unk70 = gWeaponStats[E(1).unk6F].unk2;
-        E(1).unk72 = gWeaponStats[E(1).unk6F].unk4;
-        E(1).unk74 = gWeaponStats[E(1).unk6F].unkA;
-        E(1).unk76 = gReflectorStats[E(1).unk75].unk2;
-        E(1).unk78 = gReflectorStats[E(1).unk75].unk4;
-        E(1).unk7A = gReflectorStats[E(1).unk75].unkA;
+        E(1).unk7E = gModelForms[E(1).unk28[1]][E(1).unk28[0]];
+        E(1).unk6F[0].unk1 = gWeaponStats[E(1).unk6F[0].unk0].unk2;
+        E(1).unk6F[0].unk3 = gWeaponStats[E(1).unk6F[0].unk0].unk4;
+        E(1).unk6F[0].unk5 = gWeaponStats[E(1).unk6F[0].unk0].unkA;
+        E(1).unk6F[1].unk1 = gReflectorStats[E(1).unk6F[1].unk0].unk2;
+        E(1).unk6F[1].unk3 = gReflectorStats[E(1).unk6F[1].unk0].unk4;
+        E(1).unk6F[1].unk5 = gReflectorStats[E(1).unk6F[1].unk0].unkA;
         Dragon_CalcBattleStats(0, gDuelWagers[0].unk18);
         Dragon_CalcBattleStats(1, gDuelWagers[1].unk18);
         gBattleSetup.unk0 = 1;
         gBattleSetup.unk2 = 2;
         gBattleSetup.unk6 = 2;
         gBattleSetup.unk4 = 0;
-        gBattleCtx.unk0 = 0x10003;
-        gBattleCtx.unk4 = 0;
-        gBattleCtx.unk14 = 0;
-        gBattleCtx.unk8 = 4;
-        gBattleCtx.unkC = 4;
-        gBattleCtx.unk18 = 0;
-        gBattleCtx.unk20 = 0;
-        gBattleCtx.unk1C = 0;
-        gBattleCtx.unk24 = 0;
-        gBattleCtx.unk28 = 0;
-        gBattleCtx.unk2C = 0;
-        gBattleCtx.unk30 = 0;
-        gVmModeState = 0x10003;
-        gBattleSetup.unk8 = gDuelWagers[0].unk18;
-        gBattleSetup.unkA = gDuelWagers[1].unk18;
+        gBattleCtx[0] = 0x10003;
+        gBattleCtx[1] = 0;
+        gBattleCtx[5] = 0;
+        gBattleCtx[2] = 4;
+        gBattleCtx[3] = 4;
+        gBattleCtx[6] = 0;
+        gBattleCtx[8] = 0;
+        gBattleCtx[7] = 0;
+        gBattleCtx[9] = 0;
+        gBattleCtx[10] = 0;
+        gBattleCtx[11] = 0;
+        gBattleCtx[12] = 0;
+        gVmModeState.w = 0x10003;
+        gBattleSetup.unk8[0] = gDuelWagers[0].unk18;
+        gBattleSetup.unk8[1] = gDuelWagers[1].unk18;
         gVmWager[0].unk0 = gDuelWagers[0].unk20;
         gVmWager[0].unk4 = gDuelWagers[0].unk24;
         gVmWager[0].unk8 = gDuelWagers[0].unk18;
         gVmWager[1].unk0 = gDuelWagers[1].unk20;
         gVmWager[1].unk4 = gDuelWagers[1].unk24;
         gVmWager[1].unk8 = gDuelWagers[1].unk18;
-        *(s32 *)&gVmStep = 0x10003;
+        gVmStep.w = 0x10003;
         break;
     }
 #ifdef VERSION_JP
@@ -292,7 +170,7 @@ void Duel_PlaceWagers(void) {
     }
     Menu_DrawFrame(1, 0x20, 0x10, 1);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0x38, 0x3A0, 0x1E0);
-    GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < ROW_LEN; j++) {
@@ -306,7 +184,7 @@ void Duel_PlaceWagers(void) {
     i = 6;
     Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[i].unk0, gMenuButtons[i].unk2, gMenuButtons[i].unk4,
                   gMenuButtons[i].unk6, gMenuButtons[i].unk8, gMenuButtons[i].unkA, 0x3B0, 0x1E4);
-    GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    GsSortSprite(D_80092248 + 0x6C, &gOt3[D_800972FC], 1);
+    GsSortSprite((u8 *)&gSprites[6] + 0x6C, &gOt3[D_800972FC], 1);
 }

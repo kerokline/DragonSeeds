@@ -1,27 +1,6 @@
 #include "common.h"
+#include "exe.h"
 #include "gte.h"
-
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-
-typedef struct {
-    s32 vx, vy, vz, pad;
-} VECTOR;
-
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-
-typedef struct GsCOORDINATE2 {
-    u32 flg;
-    MATRIX coord;
-    MATRIX workm;
-    void *param;
-    struct GsCOORDINATE2 *super;
-    struct GsCOORDINATE2 *sub;
-} GsCOORDINATE2;
 
 typedef struct {
     u32 tag;
@@ -41,18 +20,6 @@ typedef struct {
     GsCOORDINATE2 *coord2;
     u8 pad[0x138];
 } Struct_800EEE50;
-
-typedef struct {
-    s16 x, y, z, pad;
-} Struct_8008D6A0;
-
-typedef struct {
-    s32 unk0;
-    u32 *unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_8005AC80;
 
 typedef struct {
     unsigned addr : 24;
@@ -79,9 +46,6 @@ void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void GsSetLsMatrix(MATRIX *arg0);
 
-extern s16 D_800972FC;
-extern Struct_8005AC80 gOt1[];
-extern Struct_8008D6A0 gModelGroundPos[];
 extern SVECTOR D_800ED028;
 extern Struct_800EEE50 D_800EEE50[];
 extern s16 gFxChargeTimer[];
@@ -119,7 +83,7 @@ void Fx_DrawChargeFire10(s32 arg0) {
     s32 s;
     s16 *pk;
     Struct_800EEE50 *obj;
-    Struct_8005AC80 *ot;
+    GsOT *ot;
     Struct_800C6D38 *e;
     Poly10 *p;
     s32 tz;
@@ -193,9 +157,9 @@ void Fx_DrawChargeFire10(s32 arg0) {
             RotMatrixZYX(&D_800ED028, &m);
             obj->coord2->coord = m;
             obj->coord2->flg = 0;
-            obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
-            obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
-            obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
+            obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
+            obj->coord2->coord.t[1] = gModelGroundPos[arg0].vy;
+            obj->coord2->coord.t[2] = gModelGroundPos[arg0].vz;
             GsGetLw(obj->coord2, &lw);
             GsGetLs(obj->coord2, &lw);
             GsSetLsMatrix(&lw);
@@ -220,17 +184,17 @@ void Fx_DrawChargeFire10(s32 arg0) {
         for (i = 0; i < 8; i++) {
             z = scr[i] >> 8;
             if ((u32)z < 0x400) {
-                setaddr(&D_800C9340[idx][i + base], getaddr(&gOt1[D_800972FC].unk4[z]));
-                setaddr(&gOt1[D_800972FC].unk4[z], &D_800C9340[idx][i + base]);
+                setaddr(&D_800C9340[idx][i + base], getaddr(&gOt1[D_800972FC].org[z]));
+                setaddr(&gOt1[D_800972FC].org[z], &D_800C9340[idx][i + base]);
             }
         }
     }
     m = D_800C4770;
     obj->coord2->coord = m;
     obj->coord2->flg = 0;
-    obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
-    obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
-    obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
+    obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
+    obj->coord2->coord.t[1] = gModelGroundPos[arg0].vy;
+    obj->coord2->coord.t[2] = gModelGroundPos[arg0].vz;
     GsGetLw(obj->coord2, &lw);
     GsGetLs(obj->coord2, &lw);
     GsSetLsMatrix(&lw);
@@ -262,8 +226,8 @@ void Fx_DrawChargeFire10(s32 arg0) {
             *(u32 *)&D_800C9350[idx][i].r0 = 0x2E000000 | (sc << 16) | (sc << 8) | sc;
             z = a >> 6;
             if ((u32)z < 0x400) {
-                setaddr(&D_800C9350[idx][i], getaddr(&gOt1[D_800972FC].unk4[z]));
-                setaddr(&gOt1[D_800972FC].unk4[z], &D_800C9350[idx][i]);
+                setaddr(&D_800C9350[idx][i], getaddr(&gOt1[D_800972FC].org[z]));
+                setaddr(&gOt1[D_800972FC].org[z], &D_800C9350[idx][i]);
             }
         }
     }

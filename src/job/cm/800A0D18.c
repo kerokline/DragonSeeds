@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /* JP (JP disc) draws 7 glyphs, 16 pixels wide, with other codes, and it does
    not test the pause. The pad mask is the one of 8009DF18.c. */
@@ -21,40 +22,10 @@ typedef struct {
     s32 unk4;
 } Pair;
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} D_8008A76C_t;
-
-typedef struct {
-    u8 unk0[0x14];
-    u8 unk14;
-    u8 unk15;
-    u8 unk16;
-    u8 unk17[0xD];
-} Sprite;
-
-typedef struct {
-    u8 unk0[20];
-} Ot;
-
-extern D_8008A76C_t gCmStep;
 extern s32 D_800A8518;
 extern Pair D_800A8480;
-extern s16 D_8008A756;
-extern s32 gPadPressed;
-extern s32 gPad2Pressed;
-extern s32 gReturnToTitleMenu;
-extern s8 gNowLoading;
-extern s32 gMode;
-extern s32 gDmModeState;
 extern s32 gTeamWinner;
 extern s16 gMenuButtons[][8];
-extern Sprite gSprites[];
-extern s16 D_800972FC;
-extern Ot gOt2[];
-extern Ot gOt3[];
-extern s32 gPadPaused;
 extern s32 gMenuFrameTimer;
 extern s16 D_800A80B0[];
 
@@ -64,7 +35,7 @@ void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
-void GsSortSprite(Sprite *arg0, Ot *arg1, s32 arg2);
+void GsSortSprite(GsSPRITE *arg0, GsOT *arg1, s32 arg2);
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7,
                    s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
@@ -78,10 +49,10 @@ void Team_Result(void) {
     s32 y;
     s32 yy;
 
-    if (gCmStep.unk2 != 0) {
+    if (gCmStep.s.unk2 != 0) {
         D_800A8518 = 0;
         D_800A8480.unk0 = 0;
-        gCmStep.unk2 = 0;
+        gCmStep.s.unk2 = 0;
     }
     switch (D_800A8480.unk0) {
     case 0:
@@ -108,18 +79,18 @@ void Team_Result(void) {
     case 1:
     case 5:
     common:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             D_800A8480.unk0++;
         }
         break;
     default:
         if (D_800A8518 == 0) {
-            *(s32 *)&gCmStep = 0x10001;
+            gCmStep.w = 0x10001;
         } else {
-            gReturnToTitleMenu = 1;
+            gAttractSkip.returnToTitleMenu = 1;
             gNowLoading = 1;
-            gMode = 0x10002;
-            gDmModeState = 0;
+            gMode.w = 0x10002;
+            gDmModeState.w = 0;
         }
         break;
     }
@@ -170,15 +141,15 @@ void Team_Result(void) {
                       gMenuButtons[i + 4][2], gMenuButtons[i + 4][3], gMenuButtons[i + 4][4],
                       gMenuButtons[i + 4][5], 0x3B0, 0x1E0);
         if (i == D_800A8518) {
-            gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0xA0;
+            gSprites[6].r = gSprites[6].g = gSprites[6].b = 0xA0;
         } else {
-            gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0x30;
+            gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x30;
         }
         GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
         Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[i + 4][0], gMenuButtons[i + 4][1],
                       gMenuButtons[i + 4][2], gMenuButtons[i + 4][3], gMenuButtons[i + 4][4],
                       gMenuButtons[i + 4][5], 0x3B0, 0x1E0);
-        gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0x40;
+        gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x40;
         GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     }
     y = 0x60;

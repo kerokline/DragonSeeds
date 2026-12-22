@@ -1,17 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -31,12 +19,6 @@ typedef struct {
 } Struct_800EE5B8;
 
 typedef struct {
-    u8 pad0[0x20];
-    s32 unk20;
-    u8 pad24[0x2C];
-} Struct_80091DF8;
-
-typedef struct {
     u8 pad0[4];
     u16 w, h;
     u8 u, pad9, v, padB;
@@ -54,26 +36,18 @@ extern s32 gBattleFlags;
 extern s32 gCommands[2][2];
 extern s32 gBattleRound;
 extern s32 D_800C8D5C[];
-extern s32 D_8008D660;
 extern Struct_800EEDF8 gFighterStatus[];
-extern s16 D_80084342;
-extern GsSPRITE gSprites[];
 extern Row12 D_8009E3BC[];
 extern s32 gCommandInput[2][2];
-extern u8 gOt0[][0x14];
-extern s16 D_800972FC;
-extern s32 D_8008D610[];
 extern s32 gPendingDamage[];
 extern s32 D_800C7968[];
 extern s32 D_800C8D78[];
-extern Struct_80091DF8 gModelCoords[];
 extern s32 D_800C8D44[];
 extern s32 D_800C8DDC[];
 extern s32 gVibration[][2];
 extern s32 D_800C8D94[];
 extern Struct_800EE5B8 D_800EE5B8[];
 extern s32 D_800C8DCC[];
-extern s32 gBattleCtx[];
 extern s32 gFighterAnim[][5];
 extern s32 D_800C8DE4[];
 extern s32 gSeRequest[];
@@ -81,7 +55,6 @@ extern s32 D_800C8DEC[];
 extern s16 gFxSeq[];
 extern s32 D_800C8DB0[];
 extern u16 D_800C8DF4[];
-extern s16 gModelRots[];
 extern s32 D_800C8DD4[];
 extern s32 gEvadeState;
 
@@ -109,12 +82,12 @@ void Battle_PlayRound(void) {
         if (b < a) {
             a = b;
         }
-        D_8008D660 = a;
+        D_8008D610[20] = a;
         Cam_SelectMode(0);
         gFighterStatus[0].unk20 = gFighterStatus[0].unk0;
         gFighterStatus[1].unk20 = gFighterStatus[1].unk0;
     }
-    if (D_80084342 == 0) {
+    if (gBattleSetup.unk2 == 0) {
         s0 = -0x98;
         for (i = 0; i < 2; i++) {
             Tex_SetSprite(0, &gSprites[0], 0, 0);
@@ -137,7 +110,7 @@ void Battle_PlayRound(void) {
         if (!(gBattleFlags & D_800C7968[i]) && gPendingDamage[i] != -1
             && D_8008D610[20] == D_800C8D78[gCommands[i ^ 1][gBattleRound]]) {
             gBattleFlags &= ~D_800C7968[i];
-            gModelCoords[i].unk20 += D_8008D610[D_800C8D44[i]];
+            gModelCoords[i].coord.t[2] += D_8008D610[D_800C8D44[i]];
             D_8008D610[D_800C8D44[i]] = 0;
             s0 = rand() & 1;
             Fighter_SetAnim(i, D_800C8DDC[s0]);
@@ -207,8 +180,8 @@ void Battle_PlayRound(void) {
         a = b;
     }
     if (a < D_8008D610[20] && gFighterAnim[0][0] == 0 && gFighterAnim[1][0] == 0
-        && gPendingDamage[0] == -1 && gPendingDamage[1] == -1 && gModelRots[5] == 0
-        && gModelRots[1] == 0x800) {
+        && gPendingDamage[0] == -1 && gPendingDamage[1] == -1 && gModelRots[1].vy == 0
+        && gModelRots[0].vy == 0x800) {
         gBattlePhase = 0x80000004;
         gCommands[0][gBattleRound] = -1;
         gCommands[1][gBattleRound] = -1;

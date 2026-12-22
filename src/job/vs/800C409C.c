@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -13,7 +14,6 @@ typedef struct {
 
 void Pad_SetVibration(s32 arg0, s32 arg1, s32 arg2);
 
-extern s16 D_80084342;
 extern Struct_800EDBA8 gVibration[];
 extern s32 gBattleFlags;
 extern Struct_8009E674 D_8009E674[];
@@ -23,7 +23,7 @@ void Battle_UpdateVibration(void) {
     s32 i;
     s32 x;
 
-    if (D_80084342 != 2) {
+    if (gBattleSetup.unk2 != 2) {
         gVibration[1].unk0 = -1;
     }
     for (i = 0; i < 2; i++) {

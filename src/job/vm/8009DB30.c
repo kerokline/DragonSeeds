@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /* JP (JP disc) draws other text: rows of 15 glyphs 12 pixels wide, and
    labels with glyphs 16 pixels wide and other positions and glyph codes.
@@ -38,51 +39,19 @@ typedef struct {
 } Pair;
 
 typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8[4];
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C[7];
-} D_8008D770_t;
-
-typedef struct {
     s32 unk0[4];
     s32 unk10;
     s32 unk14[9];
     s32 unk38;
 } D_800AB290_t;
 
-typedef struct {
-    u8 unk0[20];
-} D_8008A7B0_t;
-
-extern s16 D_8008A786;
-extern s32 gVmStep;
 extern s32 D_800AB2E0[];
 extern Rect6 gMenuButtons[];
 extern s32 gCardBothReady;
 extern Pair gPanelQuitFlags;
-extern D_8008D770_t gCardPort[];
 extern s32 gMenuFrameTimer;
 extern Pair D_800AB140;
 extern D_800AB290_t gCardPanels;
-extern s16 D_8008A756;
-extern s32 gPadPressed;
-extern s32 gPad2Pressed;
-extern s32 gReturnToTitleMenu;
-extern s8 gNowLoading;
-extern s32 gMode;
-extern s32 gDmModeState;
-extern s32 gPadPaused;
-extern u8 D_80092248[];
-extern u8 D_800922B4[];
-extern s16 D_800972FC;
-extern D_8008A7B0_t gOt2[];
-extern D_8008A7B0_t gOt3[];
 extern s16 D_800AA940[];
 extern s16 D_800AA820[][ROW_LEN];
 extern s16 D_800AA8B0[][ROW_LEN];
@@ -106,7 +75,7 @@ void Card_LoadBoth(void) {
     s32 i;
     s32 j;
 
-    if (D_8008A786 != 0) {
+    if (gVmStep.s.unk2 != 0) {
         for (j = 9; j >= 0; j--) {
             D_800AB2E0[j] = 0;
         }
@@ -119,7 +88,7 @@ void Card_LoadBoth(void) {
         gCardPort[1].unk1C = 8;
         gMenuFrameTimer = 0;
         D_800AB140.unk4 = 0;
-        D_8008A786 = 0;
+        gVmStep.s.unk2 = 0;
     }
     switch (D_800AB140.unk4) {
     case 0:
@@ -163,7 +132,7 @@ void Card_LoadBoth(void) {
     case 7:
         Card_RunLoadPanel(1, 0);
         Card_RunLoadPanel(1, 1);
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             D_800AB140.unk4 = 100;
         }
         break;
@@ -176,18 +145,18 @@ void Card_LoadBoth(void) {
     common:
         Card_RunLoadPanel(1, 0);
         Card_RunLoadPanel(1, 1);
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             D_800AB140.unk4++;
         }
         break;
     case 10:
-        gReturnToTitleMenu = 1;
+        gAttractSkip.returnToTitleMenu = 1;
         gNowLoading = 1;
-        gMode = 0x10002;
-        gDmModeState = 0;
+        gMode.w = 0x10002;
+        gDmModeState.w = 0;
         break;
     default:
-        gVmStep = 0x10002;
+        gVmStep.w = 0x10002;
         break;
     }
 #ifdef VERSION_JP
@@ -202,7 +171,7 @@ void Card_LoadBoth(void) {
     }
     Menu_DrawFrame(1, 0x20, 0x10, 1);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0x38, 0x3A0, 0x1E0);
-    GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
@@ -213,7 +182,7 @@ void Card_LoadBoth(void) {
     i = 6; /* The index in a variable: a constant gMenuButtons[6] folds the 0x60 into every load. */
     Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[i].unk0, gMenuButtons[i].unk2, gMenuButtons[i].unk4,
                   gMenuButtons[i].unk6, gMenuButtons[i].unk8, gMenuButtons[i].unkA, 0x3B0, 0x1E4);
-    GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     if (gCardBothReady == 0) {
         for (i = 0; i < 3; i++) {
             for (j = 0; j < ROW_LEN; j++) {
@@ -228,5 +197,5 @@ void Card_LoadBoth(void) {
         }
     }
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    GsSortSprite(D_800922B4, &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
 }

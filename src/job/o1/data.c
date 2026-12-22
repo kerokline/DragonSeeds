@@ -6,14 +6,14 @@
 #define DISC_DATA "job/o1/data.h"
 #include "disc_data.h"
 
-u16 gStoryText[STORY_TEXT_LEN] DISC_INIT(gStoryText);
-Rect16 D_8009E6AC[11] DISC_INIT(D_8009E6AC);
+Glyph gStoryText[STORY_TEXT_LEN] DISC_INIT(gStoryText, TEXT);
+Rect16 D_8009E6AC[11] DISC_INIT(D_8009E6AC, SPRITE);
 /* Type not known: no C reads it. */
-u8 D_8009E704[4] DISC_INIT(D_8009E704);
-DlgWork gDlgWork DISC_INIT(gDlgWork);
+u8 D_8009E704[4] DISC_INIT(D_8009E704, UNKNOWN);
+DlgWork gDlgWork DISC_INIT(gDlgWork, STATE);
 /* Type not known: no C reads it. */
-u8 D_8009E72C[4] DISC_INIT(D_8009E72C);
-s32 gStorySceneStep DISC_INIT(gStorySceneStep);
+u8 D_8009E72C[4] DISC_INIT(D_8009E72C, UNKNOWN);
+s32 gStorySceneStep DISC_INIT(gStorySceneStep, STATE);
 /* Type not known: no C reads it. */
-u8 D_8009E734[4] DISC_INIT(D_8009E734);
-s32 D_8009E738[15] DISC_INIT(D_8009E738);
+u8 D_8009E734[4] DISC_INIT(D_8009E734, UNKNOWN);
+s32 D_8009E738[15] DISC_INIT(D_8009E738, STATE);

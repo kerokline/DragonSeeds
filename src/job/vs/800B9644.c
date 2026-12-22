@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 void Snd_UpdateXa(void);
 s32 rand(void);
@@ -15,11 +16,6 @@ void Fx_RunSequences(void);
 void Fx_UpdateScreenFlash(void);
 void Battle_UpdateVibration(void);
 
-extern s32 gPadPaused;
-extern s16 gBattleSetup[];
-extern s32 D_800884A4;
-extern s16 D_8008A782;
-extern s32 gPadPressed;
 extern void (*gBattlePhaseFuncs[])(void);
 extern s32 gFlashStep;
 extern s32 gBattleFlags;
@@ -43,15 +39,15 @@ void func_800B9644(void) {
 
     gSeRequest[0] = -1;
     gSeRequest[1] = -1;
-    if (gBattleSetup[0] != 0) {
-        gBattleSetup[0] = 0;
-        D_8008A782 = 0;
+    if (gBattleSetup.unk0 != 0) {
+        gBattleSetup.unk0 = 0;
+        gMode.s.unk2 = 0;
         gBattlePhase = 0x80000000;
     }
 #ifndef VERSION_JP
     c = gPadPressed;
     gBattlePadPressed = c;
-    switch (gBattleSetup[1]) {
+    switch (gBattleSetup.unk2) {
     case 0:
     case 1:
         gBattlePadPressed = c & 0xFFFF;

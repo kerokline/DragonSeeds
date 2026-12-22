@@ -1,18 +1,5 @@
 #include "common.h"
-
-/* A PsyQ GsSPRITE (libgs.h layout). */
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
+#include "exe.h"
 
 typedef struct {
     u16 x, y, w, h;
@@ -56,39 +43,29 @@ extern s32 gCommandInput[2][2];
 extern s32 gCommands[2][2];
 extern Struct_800EE5B8 D_800EE5B8[];
 extern s32 gCamOrbitMotion;
-extern s32 D_8008D610[];
 extern s32 D_8009E3AC[];
 extern s32 D_800EE0F0[];
 extern s32 gBattleFlags;
-extern s32 gPadPressed;
 extern s32 gBattlePadPressed;
 extern s32 D_800C7EC0[][8];
-extern u8 gOptions[];
-extern u8 D_80088694;
-extern u8 D_80088695;
 extern s32 D_800C7F40[];
 extern s32 gSeRequest[];
 extern s32 D_800C7F5C[];
 extern Struct_800EEDF8 gFighterStatus[];
 extern s16 gAiMood[];
-extern s16 D_80084342;
 extern s16 D_800EE0C0[];
 extern u8 D_800C7F64[];
 extern u8 D_800C7F6C[];
 extern u8 D_800C7F74[];
-extern GsSPRITE gSprites[];
 extern s32 D_8009E39C[][2];
 extern const Row24 D_8009E33C[][2];
 extern s32 gBattleTurn;
-extern s16 D_800972FC;
-extern u8 gOt0[][0x14];
 extern LogRow D_800EDC08[];
 extern s32 D_800EE0CC;
 
 #ifdef VERSION_JP
 /* JP draws a help panel when bit 4 of gBattleFlags is set. Its rectangle
  * table has no known US twin. */
-extern u8 gBoxes[][16];
 extern Row12 D_8009C744_jp[];
 extern s32 D_800EDBF0;
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
@@ -172,7 +149,7 @@ void Battle_EnterCommands(void) {
             if (!(gBattleFlags & D_800C7F5C[p])) {
                 gAiMood[p] = 0;
                 i = gFighterStatus[p].unk0 * 100 / D_800EE5B8[p].unkC;
-                if (D_80084342 == 0) {
+                if (gBattleSetup.unk2 == 0) {
                     if (i < 80 || D_8008D610[0] < 1800) {
                         gAiMood[0] = 0;
                         gAiMood[1] = 1;
@@ -193,7 +170,7 @@ void Battle_EnterCommands(void) {
         }
     }
     pad = gPadPressed;
-    switch (D_80084342) {
+    switch (gBattleSetup.unk2) {
     case 0:
     case 1:
         pad &= 0xFFFF;
@@ -202,7 +179,7 @@ void Battle_EnterCommands(void) {
         pad = 0;
         break;
     }
-    if ((pad & 0x08000800) && D_80084342 != 0) {
+    if ((pad & 0x08000800) && gBattleSetup.unk2 != 0) {
         gAiMood[0] = -1;
         gAiMood[1] = -1;
         gBattlePhase = 0x80000007;
@@ -219,7 +196,7 @@ void Battle_EnterCommands(void) {
             }
         }
     }
-    if (D_80084342 == 0 && !(gBattleFlags & 0x20000)) {
+    if (gBattleSetup.unk2 == 0 && !(gBattleFlags & 0x20000)) {
         i = D_8008D610[27] >> 16;
         Tex_SetSprite(D_8009E39C[gBattleTurn][i], &gSprites[0], 0, 0);
         gSprites[0].x = D_8009E33C[gBattleTurn][i].a.x;
@@ -274,7 +251,7 @@ void Battle_EnterCommands(void) {
     }
     if (gBattleFlags & 4) {
         Box_Set(D_800972FC, 0x60000000, -0x5F, 0x25, 0xBE, 0x3E, 0x96, 0x32, 0);
-        GsSortBoxFill(gBoxes[D_800972FC], &gOt0[D_800972FC], 2);
+        GsSortBoxFill(&gBoxes[D_800972FC], &gOt0[D_800972FC], 2);
         Tex_SetSprite(6, &gSprites[0], 0, 0);
         {
             u16 x = D_8009C744_jp[D_800EDBF0].x;
@@ -309,7 +286,7 @@ void Battle_EnterCommands(void) {
         if (gBattleTurn >= 2) {
             gBattleFlags |= 0x20000;
         }
-        if (D_80084342 == 1) {
+        if (gBattleSetup.unk2 == 1) {
             D_800EDC08[D_800EE0CC].a = D_8008D610[0];
             D_800EDC08[D_800EE0CC].b = gFighterStatus[0].unk0;
             D_800EDC08[D_800EE0CC].c = gFighterStatus[1].unk0;
@@ -365,13 +342,13 @@ void Battle_EnterCommands(void) {
         if (gCommandInput[0][1] == -1) {
             j = (u16)gPadPressed;
             for (i = 0; i < 7; i++) {
-                if (j == D_800C7EC0[gOptions[4]][i]) {
+                if (j == D_800C7EC0[gOptions.unk4[0]][i]) {
                     gCommandInput[0][n[0]] = D_800C7F40[i];
                     gSeRequest[0] = 1;
                 }
             }
         }
-        if (n[0] > 0 && gPadPressed == D_800C7EC0[D_80088694][7]) {
+        if (n[0] > 0 && gPadPressed == D_800C7EC0[gOptions.unk4[0]][7]) {
             if (gCommandInput[0][1] == -1) {
                 n[0]--;
             }
@@ -382,13 +359,13 @@ void Battle_EnterCommands(void) {
     if (gBattleFlags & 0x40) {
         if (gCommandInput[1][1] == -1) {
             for (i = 0; i < 7; i++) {
-                if ((gPadPressed & 0xFFFF0000) == (D_800C7EC0[gOptions[5]][i] << 16)) {
+                if ((gPadPressed & 0xFFFF0000) == (D_800C7EC0[gOptions.unk4[1]][i] << 16)) {
                     gCommandInput[1][n[1]] = D_800C7F40[i];
                     gSeRequest[1] = 1;
                 }
             }
         }
-        if (n[1] > 0 && gPadPressed == (D_800C7EC0[D_80088695][7] << 16)) {
+        if (n[1] > 0 && gPadPressed == (D_800C7EC0[gOptions.unk4[1]][7] << 16)) {
             if (gCommandInput[1][1] == -1) {
                 n[1]--;
             }
@@ -402,7 +379,7 @@ void Battle_EnterCommands(void) {
             if (!(gBattleFlags & D_800C7F5C[p])) {
                 gAiMood[p] = 0;
                 i = gFighterStatus[p].unk0 * 100 / D_800EE5B8[p].unkC;
-                if (D_80084342 == 0) {
+                if (gBattleSetup.unk2 == 0) {
                     if (i < 80 || D_8008D610[0] < 1800) {
                         gAiMood[0] = 0;
                         gAiMood[1] = 1;
@@ -441,7 +418,7 @@ void Battle_EnterCommands(void) {
             }
         }
     }
-    if (D_80084342 == 0 && !(gBattleFlags & 0x20000)) {
+    if (gBattleSetup.unk2 == 0 && !(gBattleFlags & 0x20000)) {
         i = D_8008D610[27] >> 16;
         Tex_SetSprite(D_8009E39C[gBattleTurn][i], &gSprites[0], 0, 0);
         gSprites[0].x = D_8009E33C[gBattleTurn][i].a.x;
@@ -512,7 +489,7 @@ void Battle_EnterCommands(void) {
         if (gBattleTurn >= 2) {
             gBattleFlags |= 0x20000;
         }
-        if (D_80084342 == 1) {
+        if (gBattleSetup.unk2 == 1) {
             D_800EDC08[D_800EE0CC].a = D_8008D610[0];
             D_800EDC08[D_800EE0CC].b = gFighterStatus[0].unk0;
             D_800EDC08[D_800EE0CC].c = gFighterStatus[1].unk0;

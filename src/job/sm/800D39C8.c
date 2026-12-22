@@ -29,7 +29,6 @@ typedef struct {
     /* 0x26 */ u16 pad2;
 } POLY_FT4;
 
-
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s16 unk4;
@@ -49,12 +48,8 @@ void SetSemiTrans(POLY_FT4 *arg0, s32 arg1);
 void SetShadeTex(POLY_FT4 *arg0, s32 arg1);
 void SetPolyFT4(POLY_FT4 *arg0);
 
-extern s16 D_800972FC;
-extern u8 gOt0[][20];
-extern u8 gOt2[][20];
 extern u16 D_8010AE10[][4];
 extern s32 gChoiceFrames;
-extern s32 gPadPaused;
 extern UnkDAE0 D_8010DAE0;
 
 /* US 0x800D39C8 */
@@ -114,7 +109,7 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
             p.x3 = 0x60;
             p.y3 = i * 24 + 0x4C;
         }
-        GsSortPoly(&p, gOt0[D_800972FC], 1);
+        GsSortPoly(&p, &gOt0[D_800972FC], 1);
         p.u0 = 0;
         p.v0 = 0x70;
         p.u1 = 0x40;
@@ -157,7 +152,7 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
             p.y3 = i * 24 + 0x50;
         }
         p.clut = GetClut(0x380, 0x1E9);
-        GsSortPoly(&p, gOt0[D_800972FC], 0);
+        GsSortPoly(&p, &gOt0[D_800972FC], 0);
     }
     for (i = 0; i < count; i++) {
         D_8010DAE0.unk0 = 0x40000000;
@@ -186,7 +181,7 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
         }
         D_8010DAE0.unkD = 0;
         D_8010DAE0.unkE = 0;
-        GsSortBoxFill(&D_8010DAE0, gOt2[D_800972FC], 1);
+        GsSortBoxFill(&D_8010DAE0, &gOt2[D_800972FC], 1);
     }
 #ifdef VERSION_JP
     if (gChoiceFrames < count + 7) {

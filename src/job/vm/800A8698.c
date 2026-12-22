@@ -1,12 +1,6 @@
 #include "common.h"
+#include "exe.h"
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} SPair;
-
-extern SPair gVmModeState;
-extern SPair gVmStep;
 extern void (*gDuelSteps[])(void);
 extern void (*D_800AB234)(void);
 
@@ -14,11 +8,11 @@ extern void (*D_800AB234)(void);
 void Duel_Run(void) {
     void (*f)(void);
 
-    if (gVmModeState.unk2 != 0) {
-        *(s32 *)&gVmStep = 0x10000;
-        gVmModeState.unk2 = 0;
+    if (gVmModeState.s.unk2 != 0) {
+        gVmStep.w = 0x10000;
+        gVmModeState.s.unk2 = 0;
     }
-    f = gDuelSteps[gVmStep.unk0];
+    f = gDuelSteps[gVmStep.s.unk0];
     D_800AB234 = f;
     f();
 }

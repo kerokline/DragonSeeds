@@ -1,21 +1,10 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
     s32 unk4;
 } Pair;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8[4];
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C[7];
-} D_8008D770_t;
 
 typedef struct {
     s32 unk0;
@@ -32,28 +21,8 @@ typedef struct {
 } D_800A84E8_t;
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-} Slot;
-
-typedef struct {
-    Slot e[3];
-    s16 unk18;
-} D_80091DB8_t;
-
-typedef struct {
     s32 v[3];
 } D_800A8440_t;
-
-typedef struct {
-    u8 unk0[20];
-} D_8008A7B0_t;
-
-typedef struct {
-    u8 unk0[0x6C];
-} D_80092248_t;
 
 /* JP tests other button bits, and draws fewer and wider glyphs from a
    shorter row of codes (JP disc). */
@@ -71,32 +40,15 @@ typedef struct {
 #define CM_GLYPH_W 8
 #endif
 
-extern s16 D_8008A76E;
 extern s32 D_800A8518[];
 extern s32 D_800A8484;
 extern D_800A84A8_t gTeamPanels;
 extern Pair gPanelQuitFlags;
-extern D_8008D770_t gCardPort[];
 extern Pair D_800A8480;
 extern D_800A84E8_t gCardPoll;
-extern s16 D_8008A756;
-extern s32 gPadPressed;
-extern s32 gPad2Pressed;
-extern s32 gReturnToTitleMenu;
-extern s8 gNowLoading;
-extern s32 gMode;
-extern s32 gDmModeState;
-extern s32 D_8008A9AC;
-extern D_80091DB8_t gTeam[];
-extern s32 gCmStep;
 extern D_800A8440_t gTeamIds[];
-extern s32 gPadPaused;
 extern s32 gMenuFrameTimer;
 extern s16 D_800A8304[][CM_ROW];
-extern D_80092248_t D_80092248[];
-extern s16 D_800972FC;
-extern D_8008A7B0_t gOt2[];
-extern D_8008A7B0_t gOt3[];
 
 void Card_ResetPoll(void);
 void Card_PollBoth(void);
@@ -118,7 +70,7 @@ void Team_Setup(void) {
     s32 j;
     s32 k;
 
-    if (D_8008A76E != 0) {
+    if (gCmStep.s.unk2 != 0) {
         for (j = 9; j >= 0; j--) {
             D_800A8518[j] = 0;
         }
@@ -130,7 +82,7 @@ void Team_Setup(void) {
         gCardPort[0].unk1C = 8;
         gCardPort[1].unk1C = 8;
         Card_ResetPoll();
-        D_8008A76E = 0;
+        gCmStep.s.unk2 = 0;
     }
     if (D_800A8480.unk4 < 6) {
         Card_PollBoth();
@@ -176,35 +128,35 @@ void Team_Setup(void) {
     case 3:
     case 7:
     common:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             D_800A8480.unk4++;
         }
         res[0] = Team_RunSetupPanel(0, 1);
         res[1] = Team_RunSetupPanel(1, 1);
         break;
     case 8:
-        gReturnToTitleMenu = 1;
+        gAttractSkip.returnToTitleMenu = 1;
         gNowLoading = 1;
-        gMode = 0x10002;
-        gDmModeState = 0;
+        gMode.w = 0x10002;
+        gDmModeState.w = 0;
         break;
     default:
         res[0] = Team_RunSetupPanel(0, 1);
         res[1] = Team_RunSetupPanel(1, 1);
-        D_8008A9AC = 0;
-        gTeam[0].e[0].unk2 = 0;
-        gTeam[0].e[1].unk2 = 0;
-        gTeam[0].e[2].unk2 = 0;
-        gTeam[1].e[0].unk2 = 0;
-        gTeam[1].e[1].unk2 = 0;
-        gTeam[1].e[2].unk2 = 0;
-        gCmStep = 0x10002;
-        gTeam[0].e[0].unk0 = gTeamIds[0].v[0];
-        gTeam[0].e[1].unk0 = gTeamIds[0].v[1];
-        gTeam[0].e[2].unk0 = gTeamIds[0].v[2];
-        gTeam[1].e[0].unk0 = gTeamIds[1].v[0];
-        gTeam[1].e[1].unk0 = gTeamIds[1].v[1];
-        gTeam[1].e[2].unk0 = gTeamIds[1].v[2];
+        gBattleCtx[5] = 0;
+        gTeam[0].unk0[0].unk2[0] = 0;
+        gTeam[0].unk0[1].unk2[0] = 0;
+        gTeam[0].unk0[2].unk2[0] = 0;
+        gTeam[1].unk0[0].unk2[0] = 0;
+        gTeam[1].unk0[1].unk2[0] = 0;
+        gTeam[1].unk0[2].unk2[0] = 0;
+        gCmStep.w = 0x10002;
+        gTeam[0].unk0[0].unk0 = gTeamIds[0].v[0];
+        gTeam[0].unk0[1].unk0 = gTeamIds[0].v[1];
+        gTeam[0].unk0[2].unk0 = gTeamIds[0].v[2];
+        gTeam[1].unk0[0].unk0 = gTeamIds[1].v[0];
+        gTeam[1].unk0[1].unk0 = gTeamIds[1].v[1];
+        gTeam[1].unk0[2].unk0 = gTeamIds[1].v[2];
         break;
     }
 #ifndef VERSION_JP
@@ -225,7 +177,7 @@ void Team_Setup(void) {
     }
     Menu_DrawFrame(1, 0x20, 0x10, 1);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0, 0x3A0, 0x1E0);
-    GsSortSprite(&D_80092248[0], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    GsSortSprite(&D_80092248[1], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
 }

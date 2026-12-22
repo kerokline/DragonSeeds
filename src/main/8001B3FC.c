@@ -1,20 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
-
-extern GsSPRITE gTextSpriteOt2;
-extern GsSPRITE gTextSprite;
+#include "exe.h"
 
 /* US 0x8001B3FC */
 void Text_Init(void) {

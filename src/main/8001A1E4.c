@@ -1,55 +1,9 @@
 #include "common.h"
-
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
-
-typedef struct {
-    u32 length;
-    void *org;
-    u32 offset;
-    u32 point;
-    void *tag;
-} GsOT;
-
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u8 r, g, b;
-} GsBOXF;
-
-typedef struct {
-    s32 state;
-    s32 idx;
-} AnimState;
-
-typedef struct {
-    s32 scale;
-    s32 h;
-} AnimFrame;
+#include "exe.h"
 
 u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 void GsSortSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
 void GsSortBoxFill(GsBOXF *box, GsOT *ot, s32 pri);
-extern AnimState D_80092148;
-extern s32 D_80092150;
-extern AnimFrame D_800522AC[];
-extern s16 D_8005228C[][4];
-extern s32 gPadPaused;
-extern GsSPRITE gSprites[];
-extern GsBOXF gBoxes[];
-extern s16 D_800972FC;
-extern GsOT gOt0[];
 
 /* The body of Sprite_Set, with the stores in the order of the struct. */
 static inline void SetSprite(s32 i, s32 tp, s32 tx, s32 ty, s32 attribute, s32 x, s32 y,
@@ -146,6 +100,6 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
         gBoxes[2].y = i * 24 + 0x3A + yoff;
         GsSortBoxFill(&gBoxes[2], &gOt0[D_800972FC], 1);
     }
-    D_80092150 = ret;
+    D_80092148.unk8 = ret;
     return ret;
 }

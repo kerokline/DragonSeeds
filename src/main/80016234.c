@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 s32 Cd_StartReadSectors(u8 *name, u8 *dst, s32 sector, s32 count);
 s32 open(u8 *name, s32 mode);
@@ -9,12 +10,6 @@ s32 lseek(s32 fd, s32 offset, s32 whence);
 u8 *strcat(u8 *dst, u8 *src);
 /* GCC expands this memcpy inline, as lw/lh/lb when the source is aligned. */
 void *memcpy(void *dst, const void *src, u32 n);
-extern u8 D_80010124[];
-extern u8 D_8001012C[];
-extern u8 D_80010130[] __attribute__((aligned(4)));
-extern u8 D_80010138[] __attribute__((aligned(4)));
-extern s32 D_8005193C;
-extern s32 D_80051940;
 
 static inline s32 find(u8 *str, u8 *pat) {
     u8 *p;

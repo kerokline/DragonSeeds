@@ -1,9 +1,5 @@
 #include "common.h"
-
-extern u32 gRngSeed;
-extern u32 gFrameCount;
-extern u32 gPadHeld;
-extern u32 gPadPressed;
+#include "exe.h"
 
 /* US 0x80014B58 */
 void Rng_Step(void) {

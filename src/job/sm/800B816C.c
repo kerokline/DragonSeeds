@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     u8 unk0;
@@ -31,9 +32,6 @@ extern Unk2190 gWildDragonForms[];
 extern s32 gForestWildIds[];
 extern s32 D_8010D1E0;
 extern s32 D_8010D230[];
-extern u8 D_80093208[];
-extern s16 D_800972FC;
-extern u8 gOt0[][20];
 
 /* US 0x800B816C. Loop counters matter: the two nested loops share j, and
    each later loop has its own counter (global-alloc order). */
@@ -100,5 +98,5 @@ void Forest_DrawWildStatus(s32 arg0, s32 arg1) {
     Text_DrawNumber(D_8010D230[7], arg0 + 0x60, arg1 + 0x70, 3);
     Text_DrawNumber(D_8010D230[8], arg0 + 0x60, arg1 + 0x80, 3);
     Box_Set(1, 0x60000000, arg0 - 0xA4, arg1 - 0x7C, 0x90, 0x98, 0x96, 0x32, 0);
-    GsSortBoxFill(D_80093208, gOt0[D_800972FC], 4);
+    GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
 }

@@ -17,12 +17,8 @@ extern u8 D_8010D29A;
 extern u8 gShopMenuCursor;
 extern u8 gShopMenuOpen;
 extern u8 gShopMenuFrames;
-extern s16 D_80092270;
 extern s32 gDlgTextState[];
 extern s32 gDlgTextDone;
-extern s32 gPadPaused;
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
 
 /* US 0x800C19D4 */
 void WeaponShop_Explain(void) {
@@ -35,7 +31,7 @@ void WeaponShop_Explain(void) {
         gShopMenuOpen = 0;
         gShopMenuFrames = 0;
     }
-    if (gDlgLineDone != 0 && D_80092270 == 0 &&
+    if (gDlgLineDone != 0 && gSprites[7].x == 0 &&
         (gDlgTextState[6] != 0 || gDlgTextState[7] != 0) && D_8010D29A != 0) {
         Dlg_DrawNextIcon();
     }
@@ -47,7 +43,7 @@ void WeaponShop_Explain(void) {
     if (gPadPressed & SM_PAD_OK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
             if (D_8010D29A == 0) {
-                if (D_80092270 == 0) {
+                if (gSprites[7].x == 0) {
                     Snd_PlaySe(1);
                     gDlgLineDone = 0;
                     D_8010D29A = 1;
@@ -91,7 +87,7 @@ void WeaponShop_Explain(void) {
     }
     if (gPadPressed & SM_PAD_OK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0 && gDlgLineDone != 0 &&
-            D_8010D29A == 0 && D_80092270 == 0) {
+            D_8010D29A == 0 && gSprites[7].x == 0) {
             Snd_PlaySe(1);
             D_8010D29A = 1;
             gDlgLineDone = 0;

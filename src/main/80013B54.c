@@ -1,55 +1,9 @@
 #include "common.h"
-
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 w, h;
-    u16 tpage;
-    u8 u, v;
-    s16 cx, cy;
-    u8 r, g, b;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsSPRITE;
-
-typedef struct {
-    s32 state;
-    s32 cursor;
-    s32 confirm;
-    s32 padIndex;
-} PadPauseState;
-
-typedef struct {
-    s16 x, y, w, h, u, v;
-} PanelRect;
+#include "exe.h"
 
 void Pad_SetPauseSprite(s32 tp, s32 tx, s32 ty, s32 attribute, s32 x, s32 y,
                    s32 w, s32 h, s32 u, s32 v, s32 cx, s32 cy);
 void GsSortSprite(GsSPRITE *sprite, void *ot, s32 arg2);
-
-extern s32 gPadCheckMode;
-extern u8 gNowLoading;
-extern s32 D_8008A954;
-extern s32 D_8005AC50[2];
-extern u8 gOt0[][20];
-extern s32 D_8008433C;
-extern s32 D_80084338[2];
-extern u32 D_80086430;
-extern u32 D_80086434;
-extern u32 gPadHeld;
-extern u32 gPad2Held;
-extern u32 gPadPressed;
-extern u32 gPad2Pressed;
-extern u32 gPadRepeat;
-extern u32 gPad2Repeat;
-extern s32 gSoftReset;
-extern s32 D_8005AC48;
-extern s16 D_800972FC;
-extern GsSPRITE D_8008A800;
-extern PadPauseState D_8008A738;
-extern PanelRect D_80051890[];
-extern PanelRect D_800518C0[];
 
 /* US 0x80013B54 */
 s32 Pad_DisconnectPause(void) {
@@ -98,7 +52,7 @@ s32 Pad_DisconnectPause(void) {
     if (bad[0] == 1 || bad[1] == 1) {
         anyBad = 1;
     }
-    if (bad[1] == 0 && D_8008433C != 0) {
+    if (bad[1] == 0 && D_80084338[1] != 0) {
         if (bad[0] == 0) {
             D_8008A738.padIndex = 1;
         }
@@ -200,10 +154,10 @@ s32 Pad_DisconnectPause(void) {
                 Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000,
                               x0 + i * 0x90 + 0x48, y0 + 0x30, 0x10, 0xC,
                               i * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
-                GsSortSprite(&D_8008A800, gOt0[D_800972FC], 0);
+                GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
                 Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, x0 + i * 0x90,
                               y0, 0x80, 0x40, 0, 0xA0, 0x390, 0x1EA);
-                GsSortSprite(&D_8008A800, gOt0[D_800972FC], 0);
+                GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
             }
         }
         break;
@@ -211,16 +165,16 @@ s32 Pad_DisconnectPause(void) {
     case 5:
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x70, 0x54, 0x10, 0xC,
                       D_8008A738.padIndex * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x80, 0x54, 0x10, 0xC,
                       0xF0, 0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x90, 0x54, 0x30, 0xC,
                       0x80, 0xB4, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x60, 0x50, 0x80, 0x14,
                       0x80, 0xA0, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
                 Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000,
@@ -245,7 +199,7 @@ s32 Pad_DisconnectPause(void) {
                     D_8008A800.g = 0x40;
                     D_8008A800.r = 0x40;
                 }
-                GsSortSprite(&D_8008A800, gOt0[D_800972FC], 0);
+                GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
             }
         }
         break;
@@ -253,20 +207,20 @@ s32 Pad_DisconnectPause(void) {
     case 7:
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x70, 0x54, 0x10, 0xC,
                       D_8008A738.padIndex * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x80, 0x54, 0x10, 0xC,
                       0xF0, 0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x90, 0x54, 0x30, 0xC,
                       0x80, 0xB4, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x78, 0x68, 0x50, 0xC, 0x80,
                       0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
         for (i = 0, y0 = 0x50; i < 2; i++) {
             Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x60, y0, 0x80, 0x14,
                           0x80, 0xA0, 0x390, 0x1EA);
-            GsSortSprite(&D_8008A800, gOt0[D_800972FC], 0);
+            GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
             y0 += 0x14;
         }
         for (i = 0; i < 2; i++) {
@@ -293,7 +247,7 @@ s32 Pad_DisconnectPause(void) {
                     D_8008A800.g = 0x40;
                     D_8008A800.r = 0x40;
                 }
-                GsSortSprite(&D_8008A800, gOt0[D_800972FC], 0);
+                GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
             }
         }
         break;

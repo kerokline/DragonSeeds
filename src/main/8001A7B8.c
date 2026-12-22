@@ -1,7 +1,7 @@
 #include "common.h"
+#include "exe.h"
 
 void SsSeqPlay(s16 arg0, s32 arg1, s32 arg2);
-extern s32 gSndActive;
 
 /* US 0x8001A7B8 */
 void Snd_PlayBgm(s16 arg0) {

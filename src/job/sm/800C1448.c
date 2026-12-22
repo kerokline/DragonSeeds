@@ -19,12 +19,7 @@ extern u8 gShopSlideStep;
 extern u8 gShopMenuFrames;
 extern u8 D_8010D322;
 extern s32 D_8010D294;
-extern s16 D_80092270;
-extern Unk24 gSprites[];
 extern s32 gDlgTextDone;
-extern s32 gPadPaused;
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
 extern u8 gShopGearKind;
 
 /* US also tests gDlgLineDone before it reads the pad. JP does not. */
@@ -43,7 +38,7 @@ void WeaponShop_Browse(void) {
         gShopMenuCursor = 0;
         gShopMenuOpen = 0;
         gShopMenuFrames = 0;
-        if (D_80092270 == 0) {
+        if (gSprites[7].x == 0) {
             D_8010D294 = 0;
         } else {
             D_8010D294 = 1;
@@ -54,15 +49,15 @@ void WeaponShop_Browse(void) {
         if (D_8010D322 < 16) {
             D_8010D322++;
             WeaponShop_DrawStock(1);
-        } else if (gSprites[7].unk4 > 0) {
+        } else if (gSprites[7].x > 0) {
             if (gShopSlideStep < 16) {
                 gShopSlideStep++;
             }
-            gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+            gSprites[7].x = gSprites[8].x = gSprites[9].x =
                 Shop_SlideDistance(0, gShopSlideStep);
         }
     }
-    if (D_80092270 != 0x100 && gDlgTextDone != 0) {
+    if (gSprites[7].x != 0x100 && gDlgTextDone != 0) {
         gShopMenuOpen = Shop_DrawMenu(D_800F89C4, 2, gShopMenuCursor, gShopMenuFrames);
 #ifdef VERSION_JP
         if (gShopMenuFrames < 12) {

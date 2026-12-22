@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /* JP (JP disc) draws other text: lines of 13 glyphs 12 pixels wide, and
    labels with glyphs 16 pixels wide and other positions and glyph codes. */
@@ -19,29 +20,12 @@
 #endif
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-} D_8008A77C_t;
-
-typedef struct {
     s32 unk0;
     s32 unk4;
 } D_800A8B10_t;
 
-typedef struct {
-    u8 unk0[20];
-} D_8008A7B0_t;
-
-extern D_8008A77C_t gTmStep;
 extern D_800A8B10_t D_800A8B10;
-extern s16 D_8008A756;
-extern s32 gPadPaused;
 extern s32 gMenuFrameTimer;
-extern u8 D_80092248[];
-extern u8 D_800922B4[];
-extern s16 D_800972FC;
-extern D_8008A7B0_t gOt2[];
-extern D_8008A7B0_t gOt3[];
 extern s16 D_800A8840[][LINE_LEN];
 extern s16 D_800A8428[];
 
@@ -63,11 +47,11 @@ void Trade_Offer(void) {
     s32 i;
     s32 j;
 
-    if (gTmStep.unk2 != 0) {
+    if (gTmStep.s.unk2 != 0) {
         Trade_ResetOffer(0);
         Trade_ResetOffer(1);
         D_800A8B10.unk4 = 0;
-        gTmStep.unk2 = 0;
+        gTmStep.s.unk2 = 0;
     }
     switch (D_800A8B10.unk4) {
     case 0:
@@ -90,14 +74,14 @@ void Trade_Offer(void) {
     case 1:
     case 5:
     common:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             D_800A8B10.unk4++;
         }
         Trade_RunOfferPanel(1, 0);
         Trade_RunOfferPanel(1, 1);
         break;
     default:
-        *(s32 *)&gTmStep = 0x10003;
+        gTmStep.w = 0x10003;
         break;
     }
 #ifdef VERSION_JP
@@ -112,7 +96,7 @@ void Trade_Offer(void) {
     }
     Menu_DrawFrame(1, 0x20, 0x28, 0);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x28, 0x50, 0x18, 0x50, 0x30, 0x3A0, 0x1E0);
-    GsSortSprite(D_80092248, &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < LINE_LEN; j++) {
@@ -126,5 +110,5 @@ void Trade_Offer(void) {
         Text_DrawGlyph(i + MARK_GLYPH, i * 0xA0 + MARK_X, 0x50, 3);
     }
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    GsSortSprite(D_800922B4, &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
 }

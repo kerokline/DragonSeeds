@@ -14,25 +14,8 @@ typedef struct {
 } GsIMAGE;
 
 typedef struct {
-#ifdef VERSION_JP
-    /* 0x000 */ u8 unk0[0x228];
-#else
-    /* 0x000 */ u8 unk0[0x238];
-#endif
-    /* 0x238 */ u8 unk238; /* JP 0x228 */
-} Unk84350;
-
-typedef struct {
     s16 x, y, w, h;
 } Rect8;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-} Unk8D830;
 
 /* Functions in the US exe that are not named yet. */
 void Snd_Unload(s32 mask);
@@ -48,8 +31,6 @@ void GsGetTimInfo(u32 *tim, GsIMAGE *image);
 void Wager_PickOpponents(void);
 
 extern s32 gSceneState[8];
-extern Unk84350 gSave;
-extern s32 D_8008A778;
 /* File names in the rodata block before the jump table. */
 extern char D_8009D8D4[];
 extern char D_8009D8E0[];
@@ -57,7 +38,6 @@ extern char D_8009D8EC[];
 extern char D_8009D8F8[];
 extern s32 D_800E48C4;
 extern Rect8 D_800E4DB0[];
-extern Unk8D830 gTextures[];
 
 void TownMap_Enter(s32 place) {
     GsIMAGE image;
@@ -67,7 +47,7 @@ void TownMap_Enter(s32 place) {
     u8 *base;
     s32 *p;
     Rect8 *r;
-    Unk8D830 *out;
+    TexInfo *out;
 
     for (j = 1; j < 8; j++) {
         gSceneState[j] = 0;
@@ -75,22 +55,22 @@ void TownMap_Enter(s32 place) {
     Snd_Unload(4);
     switch (place) {
     case 2:
-        gSave.unk238 &= ~1;
+        gSave[0].unk238 &= ~1;
         Wager_PickOpponents();
         next = 0x1000C;
         break;
     case 5:
-        D_8008A778 = 0x1000D;
-        gSave.unk238 &= ~1;
+        D_8008A778.w = 0x1000D;
+        gSave[0].unk238 &= ~1;
         return;
     case 4:
-        gSave.unk238 &= ~1;
+        gSave[0].unk238 &= ~1;
         Snd_LoadBgm(6);
         Snd_PlayBgm(0);
         next = 0x1000E;
         break;
     case 1:
-        gSave.unk238 &= ~1;
+        gSave[0].unk238 &= ~1;
         Snd_LoadBgm(4);
         Snd_PlayBgm(0);
         /* REFACTOR(weight): a loop of one pass. It changes the use counts,
@@ -101,8 +81,8 @@ void TownMap_Enter(s32 place) {
         next = 0x10009;
         break;
     case 6:
-        D_8008A778 = 0x1000F;
-        gSave.unk238 &= ~1;
+        D_8008A778.w = 0x1000F;
+        gSave[0].unk238 &= ~1;
         return;
     case 3:
         Snd_LoadBgm(5);
@@ -113,7 +93,7 @@ void TownMap_Enter(s32 place) {
     case 0:
 #ifdef VERSION_JP
         /* JP draws one panel with a fixed rectangle and has no loop. */
-        gSave.unk238 &= ~1;
+        gSave[0].unk238 &= ~1;
         Snd_LoadBgm(7);
         Snd_PlayBgm(0);
         File_Load(D_8009D8EC, (u8 *)0x80160000);
@@ -126,15 +106,15 @@ void TownMap_Enter(s32 place) {
         Tim_LoadAt((u32 *)0x80120000, 0x280, 0x100, 0x280, 0x1C0);
         DrawSync(0);
         GsGetTimInfo((u32 *)0x80120004, &image);
-        gTextures[0].unk0 = image.pmode;
-        gTextures[0].unk2 = 0x280;
-        gTextures[0].unk4 = 0x100;
-        gTextures[0].unk6 = 0x280;
-        gTextures[0].unk8 = 0x1C0;
-        D_8008A778 = 0x10002;
+        gTextures[0].mode = image.pmode;
+        gTextures[0].x = 0x280;
+        gTextures[0].y = 0x100;
+        gTextures[0].cx = 0x280;
+        gTextures[0].cy = 0x1C0;
+        D_8008A778.w = 0x10002;
         return;
 #else
-        gSave.unk238 &= ~1;
+        gSave[0].unk238 &= ~1;
         Snd_LoadBgm(7);
         base = (u8 *)0x80160000;
         i = 0;
@@ -158,11 +138,11 @@ void TownMap_Enter(s32 place) {
             Tim_LoadAt((u32 *)0x80120000, r->x, r->y, r->w, r->h);
             DrawSync(0);
             GsGetTimInfo((u32 *)0x80120004, &image);
-            out->unk0 = image.pmode;
-            out->unk2 = r->x;
-            out->unk4 = r->y;
-            out->unk6 = r->w;
-            out->unk8 = r->h;
+            out->mode = image.pmode;
+            out->x = r->x;
+            out->y = r->y;
+            out->cx = r->w;
+            out->cy = r->h;
             p++;
             i++;
             r++;
@@ -177,7 +157,7 @@ void TownMap_Enter(s32 place) {
         break;
 #endif
     case 7:
-        gSave.unk238 &= ~1;
+        gSave[0].unk238 &= ~1;
         Snd_LoadBgm(3);
         Snd_PlayBgm(0);
         /* REFACTOR(weight): as in case 1. */
@@ -190,5 +170,5 @@ void TownMap_Enter(s32 place) {
         next = 0x10002;
         break;
     }
-    D_8008A778 = next;
+    D_8008A778.w = next;
 }

@@ -11,20 +11,17 @@ typedef struct {
     s16 unk6;
 } Unk8;
 
-extern s16 D_800972FC;
 extern Unk24 gMiniGameTextBox;
 extern Unk24 gMiniGameRoundSprite;
 extern UnkAE40 gMiniGame;
 extern Unk8 gMiniGameRects[];
-extern u8 gOt3[][20];
-extern u8 gOt2[][20];
 
 /* US 0x800DCE64 */
 void SpecialGame_DrawRound(void) {
-    GsSortPoly(&gMiniGameTextBox, gOt3[D_800972FC], 0);
-    gMiniGameRoundSprite.unkE = gMiniGameRects[gMiniGame.unk0].unk0;
-    gMiniGameRoundSprite.unkF = gMiniGameRects[gMiniGame.unk0].unk2;
-    gMiniGameRoundSprite.unk8 = gMiniGameRects[gMiniGame.unk0].unk4;
-    gMiniGameRoundSprite.unkA = gMiniGameRects[gMiniGame.unk0].unk6;
-    GsSortFastSprite(&gMiniGameRoundSprite, gOt2[D_800972FC], 0);
+    GsSortPoly(&gMiniGameTextBox, &gOt3[D_800972FC], 0);
+    gMiniGameRoundSprite.u = gMiniGameRects[gMiniGame.unk0].unk0;
+    gMiniGameRoundSprite.v = gMiniGameRects[gMiniGame.unk0].unk2;
+    gMiniGameRoundSprite.w = gMiniGameRects[gMiniGame.unk0].unk4;
+    gMiniGameRoundSprite.h = gMiniGameRects[gMiniGame.unk0].unk6;
+    GsSortFastSprite(&gMiniGameRoundSprite, &gOt2[D_800972FC], 0);
 }

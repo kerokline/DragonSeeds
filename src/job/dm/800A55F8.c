@@ -1,9 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    s16 x, y;
-    s16 w, h;
-} RECT;
+#include "exe.h"
 
 void FntLoad(s32, s32);
 s32 FntOpen(s32, s32, s32, s32, s32, s32);
@@ -14,8 +10,6 @@ void Text_Init(void);
 void Text_LoadFont(void);
 void Tim_LoadAt(s32, s32, s32, s32, s32);
 void DrawSync(s32);
-extern s32 D_80086438;
-extern s32 D_8008643C;
 extern char D_8009DC94[];
 extern char D_8009DCA0[];
 extern RECT D_800AFD3C[];

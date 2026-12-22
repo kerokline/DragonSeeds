@@ -29,7 +29,6 @@ typedef struct {
     /* 0x26 */ u16 pad2;
 } POLY_FT4;
 
-
 /* Functions in the US exe. */
 s32 Rng_Range(s32 arg0);
 void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
@@ -46,12 +45,6 @@ extern s16 D_8010D978[];
 extern s16 D_8010DA78[];
 extern s16 D_8010DA68;
 extern s16 D_8010DA8C;
-extern Unk24 gSprites[];
-extern s16 D_800972FC;
-typedef struct {
-    u8 b[20];
-} Ot;
-extern Ot gOt2[];
 
 /* US 0x800D6158, JP 0x800D3840 */
 s32 Biobank_DrawRemake(void) {
@@ -92,10 +85,10 @@ s32 Biobank_DrawRemake(void) {
         D_8010DA68 = 0;
         D_8010DA8C = 0;
     }
-    if (gSprites[6].unk14 > 0x20) {
-        gSprites[6].unk14 -= 8;
-        gSprites[6].unk15 -= 8;
-        gSprites[6].unk16 -= 8;
+    if (gSprites[6].r > 0x20) {
+        gSprites[6].r -= 8;
+        gSprites[6].g -= 8;
+        gSprites[6].b -= 8;
     }
 
     D_8010DA8C++;

@@ -1,43 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} SVECTOR;
-
-typedef struct {
-    s32 vx;
-    s32 vy;
-    s32 vz;
-    s32 pad;
-} VECTOR;
-
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-
-typedef struct {
-    u32 flg;
-    MATRIX coord;
-} GsCOORDINATE2;
-
-typedef struct {
-    u32 attribute;
-    GsCOORDINATE2 *coord2;
-    u32 *tmd;
-    u32 id;
-} GsDOBJ2;
-
-typedef struct {
-    u32 length;
-    void *org;
-    u32 offset;
-    u32 point;
-    void *tag;
-} GsOT;
+#include "exe.h"
 
 typedef struct {
     s16 x;
@@ -68,42 +30,6 @@ void GsGetLs(GsCOORDINATE2 *c, MATRIX *m);
 void GsSetLsMatrix(MATRIX *m);
 void GsSortObject4(GsDOBJ2 *obj, GsOT *ot, s32 shift, u32 *scratch);
 
-extern GsOT gOt1[2];
-extern u8 *D_8008BAB0;
-extern s32 D_8008BAB4;
-extern s32 D_8008BAB8;
-extern s16 *D_8008BABC;
-extern SVECTOR gModelReflectorPos[2];
-extern s16 *D_8008BAD8;
-extern SVECTOR gModelShotPos[2];
-extern s32 D_8008BB50;
-extern GsDOBJ2 D_8008BB58[2][100];
-extern s32 *D_8008C7D8;
-extern SVECTOR D_8008C7E0[2][10];
-extern VECTOR D_8008C880;
-extern s32 D_8008C898;
-extern s32 D_8008C89C;
-extern SVECTOR gModelHitPos[2];
-extern MATRIX D_8008C8B0[];
-extern s32 D_8008D030[2][60];
-extern s32 D_8008D210[2][60];
-extern s32 D_8008D3F0[2][60];
-extern s16 D_8008D5E8[2];
-extern u8 *D_8008D608;
-extern s16 D_8008D688[2];
-extern s16 D_8008D68C[2];
-extern s32 D_8008D690;
-extern s32 D_8008D694;
-extern s16 *D_8008D698;
-extern SVECTOR gModelGroundPos[2];
-extern SVECTOR gModelWeaponPos[2];
-extern s32 D_8008D6C0;
-extern s16 *D_8008D6C4;
-extern s16 *D_8008D6E8;
-extern s32 *D_8008D710;
-extern s16 D_8008D768[2];
-extern s32 D_8008D76C;
-extern s16 D_800972FC;
 #ifdef VERSION_JP
 /* An object of JOB/VS.X. The VS map holds its name, so the exe uses the name
  * that splat gives to the JP address. */

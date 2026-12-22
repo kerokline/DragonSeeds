@@ -1,28 +1,6 @@
 #include "common.h"
+#include "exe.h"
 #include "gte.h"
-
-/* PsyQ libgte/libgs/libgpu layouts. */
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-
-typedef struct {
-    s32 vx, vy, vz, pad;
-} VECTOR;
-
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-
-typedef struct GsCOORDINATE2 {
-    u32 flg;
-    MATRIX coord;
-    MATRIX workm;
-    void *param;
-    struct GsCOORDINATE2 *super;
-    struct GsCOORDINATE2 *sub;
-} GsCOORDINATE2;
 
 /* The 10-word primitive of Fx_DrawRing8: tag, code, then 4 vertices of xy and uv. */
 typedef struct {
@@ -47,18 +25,6 @@ typedef struct {
     GsCOORDINATE2 *coord2;
     u8 pad[0x138];
 } Struct_800EEE50;
-
-typedef struct {
-    s16 x, y, z, pad;
-} Struct_8008D6A0;
-
-typedef struct {
-    s32 unk0;
-    u32 *unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct_8005AC80;
 
 typedef struct {
     unsigned addr : 24;
@@ -127,10 +93,6 @@ void GsGetLs(GsCOORDINATE2 *arg0, MATRIX *arg1);
 void GsSetLsMatrix(MATRIX *arg0);
 void Fx_DrawRing8(SVECTOR *arg0, Poly10 *arg1, s32 arg2);
 
-extern s16 D_800972FC;
-extern Struct_8005AC80 gOt1[];
-extern Struct_8008D6A0 gModelGroundPos[];
-extern VECTOR D_8008C880;
 extern SVECTOR D_800ED028;
 extern Struct_800EEE50 D_800EEE50[];
 extern s16 gFxChargeTimer[];
@@ -253,9 +215,9 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         RotMatrixZYX(&D_800ED028, &m);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
-        obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
-        obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
-        obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
+        obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
+        obj->coord2->coord.t[1] = gModelGroundPos[arg0].vy;
+        obj->coord2->coord.t[2] = gModelGroundPos[arg0].vz;
         ang = d * D_800C705C[k].unkC + D_800C705C[k].unk10;
         vec.vx = (w / 8 * rcos(ang)) / 4096;
         t = d * 50;
@@ -308,8 +270,8 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         for (i = 0; i < 7; i++) {
             z = scr[i] >> 8;
             if ((u32)z < 0x400) {
-                setaddr(&D_800C9400[idx][i + base], getaddr(&gOt1[D_800972FC].unk4[z]));
-                setaddr(&gOt1[D_800972FC].unk4[z], &D_800C9400[idx][i + base]);
+                setaddr(&D_800C9400[idx][i + base], getaddr(&gOt1[D_800972FC].org[z]));
+                setaddr(&gOt1[D_800972FC].org[z], &D_800C9400[idx][i + base]);
             }
         }
     }
@@ -351,9 +313,9 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         RotMatrixZYX(&D_800ED028, &m);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
-        obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
-        obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
-        obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
+        obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
+        obj->coord2->coord.t[1] = gModelGroundPos[arg0].vy;
+        obj->coord2->coord.t[2] = gModelGroundPos[arg0].vz;
         GsGetLw(obj->coord2, &lw);
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
@@ -381,8 +343,8 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         *(u32 *)&p->r0 = 0x2E000000 | (sc3 << 16) | (sc3 << 8) | sc3;
         z = (sz0 * 3 + sz1) / 256;
         if ((u32)z < 0x400) {
-            setaddr(p, getaddr(&gOt1[D_800972FC].unk4[z]));
-            setaddr(&gOt1[D_800972FC].unk4[z], p);
+            setaddr(p, getaddr(&gOt1[D_800972FC].org[z]));
+            setaddr(&gOt1[D_800972FC].org[z], p);
         }
     }
     for (i = 0; i < 2; i++) {
@@ -405,9 +367,9 @@ void Fx_DrawChargeStorm10(s32 arg0) {
             RotMatrixZYX(&D_800ED028, &m);
             obj->coord2->coord = m;
             obj->coord2->flg = 0;
-            obj->coord2->coord.t[0] = gModelGroundPos[arg0].x;
-            obj->coord2->coord.t[1] = gModelGroundPos[arg0].y;
-            obj->coord2->coord.t[2] = gModelGroundPos[arg0].z;
+            obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
+            obj->coord2->coord.t[1] = gModelGroundPos[arg0].vy;
+            obj->coord2->coord.t[2] = gModelGroundPos[arg0].vz;
             D_8008C880.vy = sc2;
             D_8008C880.vz = sc3;
             D_8008C880.vx = sc3;

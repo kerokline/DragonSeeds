@@ -1,24 +1,16 @@
 #include "common.h"
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-} Unk8008A718;
+#include "exe.h"
 
 void DsMix(u8 *arg0);
 void DsCommand(s32 arg0, u8 *arg1, s32 arg2, s32 arg3);
-extern Unk8008A718 gSoundOptions;
-extern u8 D_800937C4[4];
-extern u8 D_8005AC40[];
-extern s32 gSndActive;
 
 /* US 0x80019060 */
 void Snd_ResumeXa(void) {
-    D_800937C4[1] = 0;
-    D_800937C4[3] = 0;
-    D_800937C4[0] = gSoundOptions.unk1 * 90 / 127;
-    D_800937C4[2] = gSoundOptions.unk1 * 90 / 127;
-    DsMix(D_800937C4);
+    D_800937C4.val1 = 0;
+    D_800937C4.val3 = 0;
+    D_800937C4.val0 = gSoundOptions.unk0[1] * 90 / 127;
+    D_800937C4.val2 = gSoundOptions.unk0[1] * 90 / 127;
+    DsMix(&D_800937C4.val0);
     D_8005AC40[0] = 0xC8;
     DsCommand(0x1B, D_8005AC40, 0, -1);
 #ifndef VERSION_JP

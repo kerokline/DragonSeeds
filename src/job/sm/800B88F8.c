@@ -23,38 +23,15 @@ void Dlg_DrawPageIconIfMore(s32 arg0);
 void Dlg_AnimateFace(s32 arg0);
 void Dlg_DrawText(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-/* The field name is the US offset. JP has shorter name fields before it. */
-typedef struct {
-#ifdef VERSION_JP
-    /* 0x000 */ u8 unk0[0xB1A];
-#else
-    /* 0x000 */ u8 unk0[0xC4A];
-#endif
-    /* 0xC4A */ u16 unkC4A;
-} Unk84350;
-
-extern s16 D_8008A77A;
 extern char D_8009DE74[];
 extern s32 D_8010D230[];
 extern s32 D_8010D234;
 extern s32 D_800E48D4;
 extern s32 D_800E48F4;
-extern u8 D_8009386C;
 extern s32 gSceneState[];
 extern s32 gSceneStep;
-extern Unk84350 gSave;
-extern s16 D_8008A756;
-extern u16 D_80084F9A;
 extern s32 D_800F37B4[];
 extern s32 gDlgTextDone;
-extern s32 gPadPressed;
-extern u8 D_80092078[];
-extern s16 D_800972FC;
-extern u8 gOt0[][20];
-extern s32 D_80084584;
-extern s32 D_8008A778;
-extern Unk24 D_80092290[];
-extern u8 gOt3[][20];
 
 /* US 0x800B88F8. The first argument of Dlg_DrawText goes through a local:
    then the -1 stack argument is stored from $a3, as in retail. */
@@ -62,7 +39,7 @@ void ForestFarewell_Run(void) {
     s32 i;
     s32 arg;
 
-    if (D_8008A77A != 0) {
+    if (D_8008A778.s.unk2 != 0) {
         Snd_LoadBgm(6);
         File_Load(D_8009DE74, 0x80160000);
         for (i = 14; i >= 0; i--) {
@@ -82,26 +59,26 @@ void ForestFarewell_Run(void) {
         Snd_PlayBgm(0);
         D_8009386C = 0;
         gSceneStep = 0;
-        D_8008A77A = 0;
-        gSave.unkC4A |= 1;
+        D_8008A778.s.unk2 = 0;
+        gSave[0].unkC4A |= 1;
     }
     switch (gSceneState[1]) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x50000000, 0);
         gSceneState[1]++;
     case 1:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             gSceneState[1]++;
         }
         break;
     case 2:
         Dlg_ResetText();
-        if (!(D_80084F9A & 0x10)) {
+        if (!(gSave[0].unkC4A & 0x10)) {
             D_8010D234 = 0;
         } else {
             D_8010D234 = 1;
         }
-        gSave.unkC4A |= 0x10;
+        gSave[0].unkC4A |= 0x10;
         gSceneState[1]++;
     case 3:
         arg = D_800F37B4[D_8010D234];
@@ -110,14 +87,14 @@ void ForestFarewell_Run(void) {
         if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             gSceneState[1]++;
         }
-        GsSortPoly(D_80092078, gOt0[D_800972FC], 4);
+        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
         break;
     case 4:
         Fade_Start(0x10001, 0x20, 0x50000000, 0);
         Snd_FadeBgm(1, 0, 0x10E, 0x1E);
         gSceneState[1]++;
     case 5:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             gSceneState[1]++;
         }
         arg = D_800F37B4[D_8010D234];
@@ -125,17 +102,17 @@ void ForestFarewell_Run(void) {
         Dlg_DrawPageIconIfMore(4);
         break;
     default:
-        if (D_80084584 == 6) {
+        if (gSave[0].unk228[3] == 6) {
             gSceneState[0] = 0;
         } else {
             gSceneState[0] = 4;
         }
-        D_8008A778 = 0x10001;
+        D_8008A778.w = 0x10001;
         break;
     }
     Dlg_AnimateFace(0);
     Portrait_Draw(D_8010D230[0] - 8, -0x68, D_8010D230[2], 0x40);
     for (i = 0; i < 2; i++) {
-        GsSortSprite(&D_80092290[i], gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[i + 8], &gOt3[D_800972FC], 1);
     }
 }

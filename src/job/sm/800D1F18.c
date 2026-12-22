@@ -24,61 +24,6 @@ void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5, 
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-/* The save block. The fields from 0xBC2 are the dragon record in slot 17
- * (0x320 + 17 * 0x82): the record offset is the field offset less 0xBC2.
- * On JP the record is in slot 17 at 0x310 + 17 * 0x72 = 0xAA2, and its name
- * field is 0x10 bytes. The offsets in the comments are the US ones. */
-typedef struct {
-#ifdef VERSION_JP
-    /* 0x000 */ u8 unk0[0xAA2];
-#else
-    /* 0x000 */ u8 unk0[0xBC2];
-#endif
-    /* 0xBC2 */ u8 unkBC2;
-    /* 0xBC3 */ u8 unkBC3;
-    /* 0xBC4 */ u8 unkBC4;
-    /* 0xBC5 */ u8 unkBC5;
-#ifdef VERSION_JP
-    /* 0xBC6 */ u8 unkBC6[0x10];
-#else
-    /* 0xBC6 */ u8 unkBC6[0x20];
-#endif
-    /* 0xBE6 */ s16 unkBE6[2];
-    /* 0xBEA */ u8 unkBEA[2];
-    /* 0xBEC */ u8 unkBEC[2];
-    /* 0xBEE */ s16 unkBEE[5];
-    /* 0xBF8 */ s16 unkBF8;
-    /* 0xBFA */ s16 unkBFA;
-    /* 0xBFC */ s16 unkBFC;
-    /* 0xBFE */ s16 unkBFE;
-    /* 0xC00 */ s16 unkC00;
-    /* 0xC02 */ s16 unkC02;
-    /* 0xC04 */ s16 unkC04;
-    /* 0xC06 */ s16 unkC06;
-    /* 0xC08 */ s16 unkC08;
-    /* 0xC0A */ s16 unkC0A;
-    /* 0xC0C */ s16 unkC0C;
-    /* 0xC0E */ s16 unkC0E;
-    /* 0xC10 */ s16 unkC10;
-    /* 0xC12 */ s16 unkC12;
-    /* 0xC14 */ s16 unkC14;
-    /* 0xC16 */ s16 unkC16;
-    /* 0xC18 */ s16 unkC18;
-    /* 0xC1A */ s16 unkC1A;
-    /* 0xC1C */ s16 unkC1C;
-    /* 0xC1E */ s16 unkC1E;
-    /* 0xC20 */ u8 unkC20;
-    /* 0xC21 */ s8 unkC21;
-    /* 0xC22 */ u8 unkC22;
-    /* 0xC23 */ u8 unkC23[5];
-    /* 0xC28 */ u8 unkC28;
-    /* 0xC29 */ u8 unkC29;
-    /* 0xC2A */ u8 unkC2A;
-    /* 0xC2B */ u8 unkC2B[2];
-    /* 0xC2D */ u8 unkC2D[0x17];
-    /* 0xC44 */ u16 unkC44;
-} Unk84350;
-
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s16 unk4;
@@ -100,20 +45,6 @@ typedef struct {
 #endif
 } TypeNames;
 
-extern u8 gBiobankLastCell;
-extern Unk84350 gSave;
-/* D_80084F14 and D_80084F94 are gSave.unkBC4 and .unkC44. Some
- * accesses use these symbols of their own. */
-extern u8 D_80084F14;
-extern u16 D_80084F94;
-extern s16 gFade[];
-extern u8 gOt3[][20];
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
-extern Unk24 gSprites[];
-/* D_80092270 is gSprites[7].unk4. */
-extern s16 D_80092270;
-extern s16 D_800972FC;
 extern const u8 D_8009E134[];
 extern const u8 gBreedPhraseStats[][9];
 extern const s8 gBreedSpeciesStats[][9];
@@ -170,15 +101,15 @@ void Nursery_MakeDragon(void) {
     s16 len;
     s32 ok = 0;
 
-    if (gNurseryStep < 0 && gFade[3] == 0) {
+    if (gNurseryStep < 0 && gFade.unk6 == 0) {
         gNurseryStep &= 0x7FFFFFFF;
-        if (gFade[0] != 0) {
+        if (gFade.unk0 != 0) {
             /* REFACTOR(count): ok is 0 here. Retail passes the register of ok, not $zero. */
             Fade_Start(0x10000, 0x30, 0x60000000, ok);
         }
         Snd_StopSe(5);
         gBiobankLastCell = 0;
-        if ((D_80084F94 >> 12) & 1) {
+        if ((gSave[0].unkC44 >> 12) & 1) {
             gDlgText = D_80107DA4;
         } else {
             gDlgText = D_801067A8;
@@ -187,26 +118,26 @@ void Nursery_MakeDragon(void) {
         D_8010D414 = 0;
         D_8010D412 = 1;
         gChoiceFrames = 0;
-        gSave.unkBC2 = 1;
+        gSave[0].unk320[17].unk0 = 1;
         for (i = 0; i < 2; i++) {
-            gSave.unkBE6[i] = 0;
-            gSave.unkBEA[i] = 0;
-            gSave.unkBEC[i] = i * 2 + 3;
+            gSave[0].unk320[17].unk24[i] = 0;
+            gSave[0].unk320[17].unk28[i] = 0;
+            gSave[0].unk320[17].unk2A[i] = i * 2 + 3;
         }
-        gSave.unkBC5 = 0;
+        gSave[0].unk320[17].unk3 = 0;
         for (i = 0; i < 5; i++) {
-            gSave.unkBEE[i] = 0;
+            gSave[0].unk320[17].unk2C[i] = 0;
         }
         gShopSlideStep = 0;
     }
-    if (gShopSlideStep < 16 && gFade[3] == 0 && gFade[0] == 0) {
+    if (gShopSlideStep < 16 && gFade.unk6 == 0 && gFade.unk0 == 0) {
         gShopSlideStep++;
     }
-    if (gSprites[7].unk4 > 0) {
-        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+    if (gSprites[7].x > 0) {
+        gSprites[7].x = gSprites[8].x = gSprites[9].x =
             Shop_SlideDistance(0, gShopSlideStep);
     }
-    if (gDlgLineDone != 0 && gSprites[7].unk4 == 0 && gSprites[6].unk14 == 0x80) {
+    if (gDlgLineDone != 0 && gSprites[7].x == 0 && gSprites[6].r == 0x80) {
         if (gDlgTextDone != 0 && D_8010D414 == 2 && gNurseryBoosts[1] != 0) {
             ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
         } else if (((gDlgTextDone != 0 || gDlgTextHasMore != 0) && D_8010D414 == 0) ||
@@ -215,17 +146,17 @@ void Nursery_MakeDragon(void) {
         }
     }
     func_800D6FCC(&D_8010DB48, 0, 0x1C, 0xD8, 0x50, 0x380, 0x1E4);
-    D_8010DB48.unk8 = 8;
-    D_8010DB48.unkA = 0x10;
-    D_8010DB48.unk14 = 0xFF;
-    D_8010DB48.unk15 = D_8010DB48.unk16 = 0x30;
+    D_8010DB48.w = 8;
+    D_8010DB48.h = 0x10;
+    D_8010DB48.r = 0xFF;
+    D_8010DB48.g = D_8010DB48.b = 0x30;
     for (i = 0; gNurseryBoosts[i] != 0; i++) {
         if (i >= 2) {
             break;
         }
-        D_8010DB48.unk4 = D_8009E134[gNurseryBoosts[i] - 1] - 0x90;
-        D_8010DB48.unk6 = ((gNurseryBoosts[i] - 1) % 3) * 24 - 0x30;
-        GsSortSprite(&D_8010DB48, gOt3[D_800972FC], 0);
+        D_8010DB48.x = D_8009E134[gNurseryBoosts[i] - 1] - 0x90;
+        D_8010DB48.y = ((gNurseryBoosts[i] - 1) % 3) * 24 - 0x30;
+        GsSortSprite(&D_8010DB48, &gOt3[D_800972FC], 0);
     }
     Breed_DrawStats();
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -237,28 +168,28 @@ void Nursery_MakeDragon(void) {
     case 0:
     case 1:
         Text_DrawGlyph(t.v[gBreedNameSum / 2], 0x8A, 0x1C, 0x31);
-        D_80084F14 = gBreedNameSum / 2;
+        gSave[0].unk320[17].unk2 = gBreedNameSum / 2;
         break;
     case 2:
     case 7:
         Text_DrawGlyph(t.v[gBreedNameSum / 3 * 2], 0x8A, 0x1C, 0x31);
-        D_80084F14 = gBreedNameSum / 3 * 2;
+        gSave[0].unk320[17].unk2 = gBreedNameSum / 3 * 2;
         break;
     case 3:
         Text_DrawGlyph(t.v[gBreedNameSum / 3 + 1], 0x8A, 0x1C, 0x31);
-        D_80084F14 = gBreedNameSum / 3 + 1;
+        gSave[0].unk320[17].unk2 = gBreedNameSum / 3 + 1;
         break;
     case 4:
         Text_DrawGlyph(0x457, 0x8A, 0x1C, 0x31);
-        D_80084F14 = 1;
+        gSave[0].unk320[17].unk2 = 1;
         break;
     case 5:
         Text_DrawGlyph(0x492, 0x8A, 0x1C, 0x31);
-        D_80084F14 = 2;
+        gSave[0].unk320[17].unk2 = 2;
         break;
     case 6:
         Text_DrawGlyph(t.v[gBreedNameSum / 3], 0x8A, 0x1C, 0x31);
-        D_80084F14 = gBreedNameSum / 3;
+        gSave[0].unk320[17].unk2 = gBreedNameSum / 3;
         break;
     }
     Text_DrawGlyph(0x4AB, 0x98, 0x1C, 0x31);
@@ -276,12 +207,12 @@ void Nursery_MakeDragon(void) {
     D_8010DAE0.unk6 = -0x60;
     D_8010DAE0.unk8 = 0x28;
     D_8010DAE0.unkA = 0x18;
-    GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 0);
+    GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
     D_8010DAE0.unk4 = 0x16;
     D_8010DAE0.unk6 = -0x60;
     D_8010DAE0.unk8 = len * 16 + 8;
     D_8010DAE0.unkA = 0x18;
-    GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 0);
+    GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
     Breed_DrawSpecies();
     if (D_8010D414 == 1 && gDlgText == gDlgEmptyLine) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
@@ -291,10 +222,10 @@ void Nursery_MakeDragon(void) {
             }
         }
     }
-    if (gFade[3] != 0) {
+    if (gFade.unk6 != 0) {
         return;
     }
-    if (gFade[0] != 0) {
+    if (gFade.unk0 != 0) {
         gLabRoom = 0x80000001;
         gReceptionStep = 0x80000002;
         return;
@@ -303,7 +234,7 @@ void Nursery_MakeDragon(void) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
             if (ok != 0 && D_8010D414 == 2) {
                 if (gChoiceCursor == 0) {
-                    if (((D_80084F94 >> 12) & 1) == 0) {
+                    if (((gSave[0].unkC44 >> 12) & 1) == 0) {
                         gDlgText = D_80107364;
                     } else {
                         gDlgText = D_80107EB0;
@@ -323,7 +254,7 @@ void Nursery_MakeDragon(void) {
                             v[i] = v[i] * 1.1;
                         }
                     }
-                    gSave.unkC21 = v[3];
+                    gSave[0].unk320[17].unk5F = (s8)v[3];
                     switch (gBreedPhrase) {
                     case 0x20:
                     case 0x23:
@@ -331,30 +262,30 @@ void Nursery_MakeDragon(void) {
                     case 0x25:
                     case 0x2A:
                     case 0x2B:
-                        gSave.unkC29 = 1;
-                        gSave.unkC2A = 0;
+                        gSave[0].unk320[17].unk67 = 1;
+                        gSave[0].unk320[17].unk68 = 0;
                         break;
                     default:
-                        gSave.unkC29 = 0;
-                        gSave.unkC2A = 0;
+                        gSave[0].unk320[17].unk67 = 0;
+                        gSave[0].unk320[17].unk68 = 0;
                         break;
                     }
-                    gSave.unkBF8 = v[0];
-                    gSave.unkBFC = v[1];
-                    gSave.unkC04 = v[2];
-                    gSave.unkC00 = v[4];
-                    gSave.unkC08 = v[5];
+                    gSave[0].unk320[17].unk36 = v[0];
+                    gSave[0].unk320[17].unk3A = v[1];
+                    gSave[0].unk320[17].unk42 = v[2];
+                    gSave[0].unk320[17].unk3E = v[4];
+                    gSave[0].unk320[17].unk46 = v[5];
                     for (i = 0; i < 6; i++) {
                         v[i] = v[i] - (s16)v[i];
                     }
-                    gSave.unkBFA = v[0] * 100;
-                    gSave.unkBFE = v[1] * 100;
-                    gSave.unkC06 = v[2] * 100;
-                    gSave.unkC02 = v[4] * 100;
-                    gSave.unkC0A = v[5] * 100;
-                    gSave.unkC22 = v[6];
+                    gSave[0].unk320[17].unk38 = v[0] * 100;
+                    gSave[0].unk320[17].unk3C = v[1] * 100;
+                    gSave[0].unk320[17].unk44 = v[2] * 100;
+                    gSave[0].unk320[17].unk40 = v[4] * 100;
+                    gSave[0].unk320[17].unk48 = v[5] * 100;
+                    gSave[0].unk320[17].unk60 = v[6];
                     for (i = 0; i < 2; i++) {
-                        gSave.unkC2B[i] = v[i + 7];
+                        gSave[0].unk320[17].unk69[i] = v[i + 7];
                     }
                     for (i = 0; i < 5; i++) {
                         v[i] = D_8009ED48[gBreedPhrase][i];
@@ -375,27 +306,27 @@ void Nursery_MakeDragon(void) {
                             v[i] = v[i] + D_8009FBE8[gBreedNameCategory][i];
                         }
                     }
-                    gSave.unkC0C = v[0] / 100;
-                    gSave.unkC10 = v[1] / 100;
-                    gSave.unkC18 = v[2] / 100;
-                    gSave.unkC14 = v[3] / 100;
-                    gSave.unkC1C = v[4] / 100;
+                    gSave[0].unk320[17].unk4A = v[0] / 100;
+                    gSave[0].unk320[17].unk4E = v[1] / 100;
+                    gSave[0].unk320[17].unk56 = v[2] / 100;
+                    gSave[0].unk320[17].unk52 = v[3] / 100;
+                    gSave[0].unk320[17].unk5A = v[4] / 100;
                     for (i = 0; i < 6; i++) {
                         if (v[i] >= 100) {
                             v[i] = v[i] - 100;
                         }
                     }
-                    gSave.unkC0E = v[0];
-                    gSave.unkC12 = v[1];
-                    gSave.unkC1A = v[2];
-                    gSave.unkC16 = v[3];
-                    gSave.unkC1E = v[4];
+                    gSave[0].unk320[17].unk4C = v[0];
+                    gSave[0].unk320[17].unk50 = v[1];
+                    gSave[0].unk320[17].unk58 = v[2];
+                    gSave[0].unk320[17].unk54 = v[3];
+                    gSave[0].unk320[17].unk5C = v[4];
                     if (gNurseryBoosts[0] % 3 == 0) {
-                        gSave.unkC28 = gNurseryBoosts[0] / 3 - 1;
+                        gSave[0].unk320[17].unk66 = gNurseryBoosts[0] / 3 - 1;
                     } else if (gNurseryBoosts[1] % 3 == 0) {
-                        gSave.unkC28 = gNurseryBoosts[1] / 3 - 1;
+                        gSave[0].unk320[17].unk66 = gNurseryBoosts[1] / 3 - 1;
                     } else {
-                        gSave.unkC28 = 2;
+                        gSave[0].unk320[17].unk66 = 2;
                     }
                 } else {
                     gDlgText = D_80107150;
@@ -412,9 +343,9 @@ void Nursery_MakeDragon(void) {
                 gChoiceCursor = 0;
                 Dlg_ResetText();
             } else if (D_8010D414 == 3) {
-                gSave.unkC44 |= 0x1000;
+                gSave[0].unkC44 |= 0x1000;
                 Fade_Start(0x10001, 0x30, 0x60000000, 0);
-            } else if (D_80092270 == 0 && D_8010D414 == 0) {
+            } else if (gSprites[7].x == 0 && D_8010D414 == 0) {
                 Snd_PlaySe(3);
                 gDlgText = gDlgEmptyLine;
                 gDlgLineDone = 0;
@@ -442,7 +373,7 @@ void Nursery_MakeDragon(void) {
         }
     } else if (gPadPressed & SM_PAD_BACK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
-            if (D_80092270 == 0 && D_8010D414 == 0) {
+            if (gSprites[7].x == 0 && D_8010D414 == 0) {
                 Snd_PlaySe(3);
                 gDlgText = gDlgEmptyLine;
                 gDlgLineDone = 0;
@@ -450,7 +381,7 @@ void Nursery_MakeDragon(void) {
                 D_8010D412 = 0;
                 D_80100BDE = 1;
             } else if (D_8010D414 == 3) {
-                gSave.unkC44 |= 0x1000;
+                gSave[0].unkC44 |= 0x1000;
                 Fade_Start(0x10001, 0x30, 0x60000000, 0);
             } else if (ok != 0 && D_8010D414 == 2) {
                 Snd_PlaySe(4);
@@ -552,15 +483,15 @@ void Nursery_MakeDragon(void) {
     s16 len;
     s32 ok = 0;
 
-    if (gNurseryStep < 0 && gFade[3] == 0) {
+    if (gNurseryStep < 0 && gFade.unk6 == 0) {
         gNurseryStep &= 0x7FFFFFFF;
-        if (gFade[0] != 0) {
+        if (gFade.unk0 != 0) {
             /* REFACTOR(count): ok is 0 here. Retail passes the register of ok, not $zero. */
             Fade_Start(0x10000, 0x30, 0x60000000, ok);
         }
         Snd_StopSe(5);
         gBiobankLastCell = 0;
-        if ((D_80084F94 >> 12) & 1) {
+        if ((gSave[0].unkC44 >> 12) & 1) {
             gDlgText = D_80107DA4;
         } else {
             gDlgText = D_801067A8;
@@ -569,27 +500,27 @@ void Nursery_MakeDragon(void) {
         D_8010D414 = 0;
         D_8010D412 = 1;
         gChoiceFrames = 0;
-        gSave.unkBC2 = 1;
+        gSave[0].unk320[17].unk0 = 1;
         for (i = 0; i < 2; i++) {
-            gSave.unkBE6[i] = 0;
-            gSave.unkBEA[i] = 0;
-            gSave.unkBEC[i] = i * 2 + 3;
+            gSave[0].unk320[17].unk24[i] = 0;
+            gSave[0].unk320[17].unk28[i] = 0;
+            gSave[0].unk320[17].unk2A[i] = i * 2 + 3;
         }
-        gSave.unkBC5 = 0;
+        gSave[0].unk320[17].unk3 = 0;
         for (i = 0; i < 5; i++) {
-            gSave.unkBEE[i] = 0;
+            gSave[0].unk320[17].unk2C[i] = 0;
         }
         gShopSlideStep = 0;
         D_8010D416 = 0;
     }
-    if (gShopSlideStep < 16 && gFade[3] == 0 && gFade[0] == 0) {
+    if (gShopSlideStep < 16 && gFade.unk6 == 0 && gFade.unk0 == 0) {
         gShopSlideStep++;
     }
-    if (gSprites[7].unk4 > 0) {
-        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+    if (gSprites[7].x > 0) {
+        gSprites[7].x = gSprites[8].x = gSprites[9].x =
             Shop_SlideDistance(0, gShopSlideStep);
     }
-    if (gDlgLineDone != 0 && gSprites[7].unk4 == 0 && gSprites[6].unk14 == 0x80) {
+    if (gDlgLineDone != 0 && gSprites[7].x == 0 && gSprites[6].r == 0x80) {
         if (gDlgTextDone != 0 && D_8010D414 == 2 && gNurseryBoosts[1] != 0) {
             ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
         } else if (((gDlgTextDone != 0 || gDlgTextHasMore != 0) && D_8010D414 == 0) ||
@@ -600,19 +531,19 @@ void Nursery_MakeDragon(void) {
         }
     }
     func_800D6FCC(&D_8010DB48, 0, 0x1C, 0xD8, 0x50, 0x380, 0x1E4);
-    D_8010DB48.unk8 = 8;
-    D_8010DB48.unkA = 0x10;
-    D_8010DB48.unk14 = 0xFF;
-    D_8010DB48.unk15 = D_8010DB48.unk16 = 0x30;
+    D_8010DB48.w = 8;
+    D_8010DB48.h = 0x10;
+    D_8010DB48.r = 0xFF;
+    D_8010DB48.g = D_8010DB48.b = 0x30;
     /* When both boosts are set, the test reads gNurseryBoosts[2], the byte
      * after the array, before the bound test stops the loop. */
     for (i = 0; gNurseryBoosts[i] != 0; i++) {
         if (i >= 2) {
             break;
         }
-        D_8010DB48.unk4 = D_8009E134[gNurseryBoosts[i] - 1] - 0x90;
-        D_8010DB48.unk6 = ((gNurseryBoosts[i] - 1) % 3) * 24 - 0x30;
-        GsSortSprite(&D_8010DB48, gOt3[D_800972FC], 0);
+        D_8010DB48.x = D_8009E134[gNurseryBoosts[i] - 1] - 0x90;
+        D_8010DB48.y = ((gNurseryBoosts[i] - 1) % 3) * 24 - 0x30;
+        GsSortSprite(&D_8010DB48, &gOt3[D_800972FC], 0);
     }
     Breed_DrawStats();
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -622,38 +553,38 @@ void Nursery_MakeDragon(void) {
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(t.v[gBreedNameSum / 2][i], i * 8 + 0x8A, 0x1C, 0x31);
         }
-        D_80084F14 = gBreedNameSum / 2;
+        gSave[0].unk320[17].unk2 = gBreedNameSum / 2;
         break;
     case 2:
     case 7:
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(t.v[gBreedNameSum / 3 * 2][i], i * 8 + 0x8A, 0x1C, 0x31);
         }
-        D_80084F14 = gBreedNameSum / 3 * 2;
+        gSave[0].unk320[17].unk2 = gBreedNameSum / 3 * 2;
         break;
     case 3:
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(t.v[gBreedNameSum / 3 + 1][i], i * 8 + 0x8A, 0x1C, 0x31);
         }
-        D_80084F14 = gBreedNameSum / 3 + 1;
+        gSave[0].unk320[17].unk2 = gBreedNameSum / 3 + 1;
         break;
     case 4:
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(t.v[1][i], i * 8 + 0x8A, 0x1C, 0x31);
         }
-        D_80084F14 = 1;
+        gSave[0].unk320[17].unk2 = 1;
         break;
     case 5:
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(t.v[2][i], i * 8 + 0x8A, 0x1C, 0x31);
         }
-        D_80084F14 = 2;
+        gSave[0].unk320[17].unk2 = 2;
         break;
     case 6:
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(t.v[gBreedNameSum / 3][i], i * 8 + 0x8A, 0x1C, 0x31);
         }
-        D_80084F14 = gBreedNameSum / 3;
+        gSave[0].unk320[17].unk2 = gBreedNameSum / 3;
         break;
     }
     /* REFACTOR(count): len is used again as the inner glyph counter. */
@@ -670,12 +601,12 @@ void Nursery_MakeDragon(void) {
     D_8010DAE0.unk6 = -0x60;
     D_8010DAE0.unk8 = 0x28;
     D_8010DAE0.unkA = 0x18;
-    GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 0);
+    GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
     D_8010DAE0.unk4 = 0x16;
     D_8010DAE0.unk6 = -0x60;
     D_8010DAE0.unk8 = len * 8 + 8;
     D_8010DAE0.unkA = 0x18;
-    GsSortBoxFill(&D_8010DAE0, gOt3[D_800972FC], 0);
+    GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
     Breed_DrawSpecies();
     if (D_8010D414 == 1 && gDlgText == gDlgEmptyLine) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
@@ -686,10 +617,10 @@ void Nursery_MakeDragon(void) {
             }
         }
     }
-    if (gFade[3] != 0) {
+    if (gFade.unk6 != 0) {
         return;
     }
-    if (gFade[0] != 0) {
+    if (gFade.unk0 != 0) {
         gLabRoom = 0x80000001;
         gReceptionStep = 0x80000002;
         return;
@@ -698,7 +629,7 @@ void Nursery_MakeDragon(void) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
             if (ok != 0 && D_8010D414 == 2) {
                 if (gChoiceCursor == 0) {
-                    if (((D_80084F94 >> 12) & 1) == 0) {
+                    if (((gSave[0].unkC44 >> 12) & 1) == 0) {
                         gDlgText = D_80107364;
                     } else {
                         gDlgText = D_80107EB0;
@@ -718,7 +649,7 @@ void Nursery_MakeDragon(void) {
                             v[i] = v[i] * 1.1;
                         }
                     }
-                    gSave.unkC21 = v[3];
+                    gSave[0].unk320[17].unk5F = (s8)v[3];
                     switch (gBreedPhrase) {
                     case 0x20:
                     case 0x23:
@@ -726,30 +657,30 @@ void Nursery_MakeDragon(void) {
                     case 0x25:
                     case 0x2A:
                     case 0x2B:
-                        gSave.unkC29 = 1;
-                        gSave.unkC2A = 0;
+                        gSave[0].unk320[17].unk67 = 1;
+                        gSave[0].unk320[17].unk68 = 0;
                         break;
                     default:
-                        gSave.unkC29 = 0;
-                        gSave.unkC2A = 0;
+                        gSave[0].unk320[17].unk67 = 0;
+                        gSave[0].unk320[17].unk68 = 0;
                         break;
                     }
-                    gSave.unkBF8 = v[0];
-                    gSave.unkBFC = v[1];
-                    gSave.unkC04 = v[2];
-                    gSave.unkC00 = v[4];
-                    gSave.unkC08 = v[5];
+                    gSave[0].unk320[17].unk36 = v[0];
+                    gSave[0].unk320[17].unk3A = v[1];
+                    gSave[0].unk320[17].unk42 = v[2];
+                    gSave[0].unk320[17].unk3E = v[4];
+                    gSave[0].unk320[17].unk46 = v[5];
                     for (i = 0; i < 6; i++) {
                         v[i] = v[i] - (s16)v[i];
                     }
-                    gSave.unkBFA = v[0] * 100;
-                    gSave.unkBFE = v[1] * 100;
-                    gSave.unkC06 = v[2] * 100;
-                    gSave.unkC02 = v[4] * 100;
-                    gSave.unkC0A = v[5] * 100;
-                    gSave.unkC22 = v[6];
+                    gSave[0].unk320[17].unk38 = v[0] * 100;
+                    gSave[0].unk320[17].unk3C = v[1] * 100;
+                    gSave[0].unk320[17].unk44 = v[2] * 100;
+                    gSave[0].unk320[17].unk40 = v[4] * 100;
+                    gSave[0].unk320[17].unk48 = v[5] * 100;
+                    gSave[0].unk320[17].unk60 = v[6];
                     for (i = 0; i < 2; i++) {
-                        gSave.unkC2B[i] = v[i + 7];
+                        gSave[0].unk320[17].unk69[i] = v[i + 7];
                     }
                     for (i = 0; i < 5; i++) {
                         v[i] = D_8009ED48[gBreedPhrase][i];
@@ -766,27 +697,27 @@ void Nursery_MakeDragon(void) {
                             v[i] = v[i] + D_8009FBE8[gBreedNameCategory][i];
                         }
                     }
-                    gSave.unkC0C = v[0] / 100;
-                    gSave.unkC10 = v[1] / 100;
-                    gSave.unkC18 = v[2] / 100;
-                    gSave.unkC14 = v[3] / 100;
-                    gSave.unkC1C = v[4] / 100;
+                    gSave[0].unk320[17].unk4A = v[0] / 100;
+                    gSave[0].unk320[17].unk4E = v[1] / 100;
+                    gSave[0].unk320[17].unk56 = v[2] / 100;
+                    gSave[0].unk320[17].unk52 = v[3] / 100;
+                    gSave[0].unk320[17].unk5A = v[4] / 100;
                     for (i = 0; i < 6; i++) {
                         if (v[i] >= 100) {
                             v[i] = v[i] - 100;
                         }
                     }
-                    gSave.unkC0E = v[0];
-                    gSave.unkC12 = v[1];
-                    gSave.unkC1A = v[2];
-                    gSave.unkC16 = v[3];
-                    gSave.unkC1E = v[4];
+                    gSave[0].unk320[17].unk4C = v[0];
+                    gSave[0].unk320[17].unk50 = v[1];
+                    gSave[0].unk320[17].unk58 = v[2];
+                    gSave[0].unk320[17].unk54 = v[3];
+                    gSave[0].unk320[17].unk5C = v[4];
                     if (gNurseryBoosts[0] % 3 == 0) {
-                        gSave.unkC28 = gNurseryBoosts[0] / 3 - 1;
+                        gSave[0].unk320[17].unk66 = gNurseryBoosts[0] / 3 - 1;
                     } else if (gNurseryBoosts[1] % 3 == 0) {
-                        gSave.unkC28 = gNurseryBoosts[1] / 3 - 1;
+                        gSave[0].unk320[17].unk66 = gNurseryBoosts[1] / 3 - 1;
                     } else {
-                        gSave.unkC28 = 2;
+                        gSave[0].unk320[17].unk66 = 2;
                     }
                 } else {
                     gDlgText = D_80107150;
@@ -803,7 +734,7 @@ void Nursery_MakeDragon(void) {
                 Snd_PlaySe(1);
                 gChoiceCursor = 0;
                 Dlg_ResetText();
-            } else if (D_8010D414 != 3 && (D_80092270 != 0 || D_8010D414 != 0) &&
+            } else if (D_8010D414 != 3 && (gSprites[7].x != 0 || D_8010D414 != 0) &&
                        D_8010D414 == 1) {
                 if (gNurseryBoosts[0] == 0) {
                     gNurseryBoosts[0] = D_80100BDE;
@@ -824,7 +755,7 @@ void Nursery_MakeDragon(void) {
             }
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && (D_80092270 != 0 || D_8010D414 != 0) &&
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && (gSprites[7].x != 0 || D_8010D414 != 0) &&
             D_8010D414 != 3) {
             if (ok != 0 && D_8010D414 == 2) {
                 Snd_PlaySe(4);
@@ -845,7 +776,7 @@ void Nursery_MakeDragon(void) {
         }
     } else if (gPadPressed & SM_PAD_CLOSE) {
         if (gDlgTextDone != 0) {
-            if (D_80092270 == 0 && D_8010D414 == 0) {
+            if (gSprites[7].x == 0 && D_8010D414 == 0) {
                 Snd_PlaySe(3);
                 gDlgText = gDlgEmptyLine;
                 gDlgLineDone = 0;
@@ -856,7 +787,7 @@ void Nursery_MakeDragon(void) {
                 Snd_PlaySe(3);
                 D_8010D416 = 1;
             } else if (D_8010D414 == 3) {
-                gSave.unkC44 |= 0x1000;
+                gSave[0].unkC44 |= 0x1000;
                 Fade_Start(0x10001, 0x30, 0x60000000, 0);
             }
         }

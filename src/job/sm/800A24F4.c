@@ -1,29 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    /* 0x00 */ u8 unk0;
-#ifdef VERSION_JP
-    /* 0x01 */ u8 unk1[0x51];
-#else
-    /* 0x01 */ u8 unk1[0x61];
-#endif
-    /* 0x62 */ s16 unk62;
-    /* 0x64 */ s16 unk64;
-    /* 0x66 */ u8 unk66[9];
-    /* 0x6F */ u8 unk6F;
-    /* 0x70 */ u8 unk70[5];
-    /* 0x75 */ u8 unk75;
-    /* 0x76 */ u8 unk76[0xC];
-} Rec;
-
-typedef struct {
-#ifdef VERSION_JP
-    /* 0x000 */ u8 unk0[0x310];
-#else
-    /* 0x000 */ u8 unk0[0x320];
-#endif
-    /* 0x320 */ Rec unk320[1];
-} Unk84350;
+#include "exe.h"
 
 typedef struct {
     /* 0x00 */ s16 unk0;
@@ -64,7 +40,6 @@ void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 
-extern Unk84350 gSave;
 extern s16 D_800E47B8[][HEAD_COLS];
 extern s16 D_800E4848[];
 extern s16 gWeaponNames[][NAME_COLS];
@@ -72,9 +47,6 @@ extern s16 gReflectorNames[][NAME_COLS];
 extern s16 D_800E4E78[];
 extern Stat gWeaponStats[];
 extern Stat gReflectorStats[];
-extern u8 gBoxes[];
-extern s16 D_800972FC;
-extern u8 gOt0[][20];
 
 /* US 0x800A24F4 */
 void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
@@ -82,10 +54,10 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
     s32 j;
     s32 a70;
     s32 a78;
-    Unk84350 *d;
-    Unk84350 *r;
+    SaveData *d;
+    SaveData *r;
 
-    if (gSave.unk320[arg0].unk0 != 0) {
+    if (gSave[0].unk320[arg0].unk0 != 0) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 8; i++) {
             if (i >= 6) {
@@ -103,7 +75,7 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
             Text_DrawGlyph(D_800E4848[i], arg1 + 0x88, arg2 + 0x18 + i * 16, 3);
         }
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-        i = gSave.unk320[arg0].unk6F;
+        i = gSave[0].unk320[arg0].unk6F[0].unk0;
         if (i < 100) {
             if (i & 1) {
                 Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
@@ -131,7 +103,7 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
         j = gWeaponStats[i].unk8;
         j /= 10;
         Text_DrawNumber(j, arg1 + 0x80, arg2 + 0x28, 1);
-        i = gSave.unk320[arg0].unk75;
+        i = gSave[0].unk320[arg0].unk6F[1].unk0;
         if (i < 78) {
             if (i & 1) {
                 Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
@@ -162,8 +134,8 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
         j = gReflectorStats[i].unk8;
         j /= 10;
         Text_DrawNumber(j, arg1 + 0x80, arg2 + 0x68, 1);
-        d = &gSave;
-        r = (Unk84350 *)((Rec *)d + arg0);
+        d = &gSave[0];
+        r = (SaveData *)((DragonRec *)d + arg0);
         j = r->unk320[0].unk64;
         if (j >= 1000) {
             j = 999;
@@ -175,6 +147,6 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
         }
         Text_DrawNumber(j, a78, arg2 + 0x88, 2);
         Box_Set(0, 0x60000000, arg1 - 0x9C, arg2 - 0x74, 0x98, 0x98, 0x96, 0x32, 0);
-        GsSortBoxFill(gBoxes, gOt0[D_800972FC], 4);
+        GsSortBoxFill(gBoxes, &gOt0[D_800972FC], 4);
     }
 }

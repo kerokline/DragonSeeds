@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -6,29 +7,11 @@ typedef struct {
     s32 unkC[2][4];
 } D_800A84E8_t;
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8[4];
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C[7];
-} D_8008D770_t;
-
-typedef struct {
-    s32 unk0[11];
-} D_8008D800_t;
-
 extern s32 gCardPollStep;
 extern D_800A84E8_t gCardPoll;
-extern D_8008D770_t gCardPort[];
-extern D_8008D800_t gCardRequest;
 
 s32 Card_Sync(void);
-void Card_Update(D_8008D800_t arg0);
+void Card_Update(CardRequest arg0);
 
 /* US 0x8009F1DC (JOB/CM.X) */
 void Card_PollBoth(void) {
@@ -45,14 +28,14 @@ void Card_PollBoth(void) {
         }
         break;
     case 2:
-        gCardPort[idx].unk20 = 0;
+        gCardPort[idx].unk20[0] = 0;
         gCardPoll.unk4[0] = 0;
         gCardPoll.unk4[1] = 0;
-        gCardRequest.unk0[0] = idx;
+        gCardRequest.unk0 = idx;
         gCardPollStep = 3;
     case 3:
         Card_Update(gCardRequest);
-        if (gCardPort[idx].unk0 != 3 && gCardPort[idx].unk28 == 0) {
+        if (gCardPort[idx].unk0 != 3 && gCardPort[idx].unk20[2] == 0) {
             gCardPoll.unk4[idx] = 1;
             gCardPoll.unkC[idx][0] = gCardPort[idx].unk0;
             gCardPoll.unkC[idx][1] = gCardPort[idx].unk4;

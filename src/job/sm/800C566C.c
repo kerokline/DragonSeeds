@@ -9,9 +9,6 @@ s32 Ending_ScrollText(void *arg0);
 void Ending_DrawPoster(s32 arg0);
 void Ending_ResetScroll(void);
 
-extern s32 gPadPaused;
-extern s16 D_8008A756;
-extern s32 gPadPressed;
 extern u8 gEndingStep;
 extern u8 D_800F8928[];
 extern u8 D_800F8958[];
@@ -47,13 +44,13 @@ s32 Ending_Run(s32 arg0) {
         }
         break;
     case 1:
-        if (D_8008A756 == 0 && Ending_ScrollText(D_800F8928) != 0) {
+        if (gFade.unk6 == 0 && Ending_ScrollText(D_800F8928) != 0) {
             Fade_Start(0x10001, 0x20, 0x50000000, 0);
             gEndingStep++;
         }
         break;
     case 2:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             Tim_LoadBackground(1);
             Ending_ResetScroll();
             Fade_Start(0x10000, 0x20, 0x50000000, 0);
@@ -61,7 +58,7 @@ s32 Ending_Run(s32 arg0) {
         }
         break;
     case 3:
-        if (D_8008A756 == 0 && Ending_ScrollText(D_800F8958) != 0) {
+        if (gFade.unk6 == 0 && Ending_ScrollText(D_800F8958) != 0) {
             gEndingStep++;
         }
         break;
@@ -78,7 +75,7 @@ s32 Ending_Run(s32 arg0) {
         break;
     case 5:
         Ending_DrawPoster(D_8010D2C4);
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             done = 1;
         }
         break;
@@ -106,13 +103,13 @@ s32 Ending_Run(s32 arg0) {
         D_8010D2C5 = 0;
         break;
     case 1:
-        if (D_8008A756 == 0 && Ending_ScrollText(D_800F8928) != 0) {
+        if (gFade.unk6 == 0 && Ending_ScrollText(D_800F8928) != 0) {
             Fade_Start(0x10001, 0x20, 0x50000000, 0);
             gEndingStep++;
         }
         break;
     case 2:
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             Tim_LoadBackground(1);
             Ending_ResetScroll();
             Fade_Start(0x10000, 0x20, 0x50000000, 0);
@@ -120,7 +117,7 @@ s32 Ending_Run(s32 arg0) {
         }
         break;
     case 3:
-        if (D_8008A756 == 0 && Ending_ScrollText(D_800F8958) != 0) {
+        if (gFade.unk6 == 0 && Ending_ScrollText(D_800F8958) != 0) {
             gEndingStep++;
         }
         break;
@@ -140,7 +137,7 @@ s32 Ending_Run(s32 arg0) {
         break;
     case 5:
         Ending_DrawPoster(D_8010D2C4);
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             done = 1;
         }
         break;
@@ -157,11 +154,11 @@ s32 Ending_Run(s32 arg0) {
             gEndingStep = 10;
         }
     }
-    if (D_8010D2C5 == 1 && D_8008A756 == 0) {
+    if (D_8010D2C5 == 1 && gFade.unk6 == 0) {
         gEndingStep = 0;
         return done;
     }
-    if (D_8010D2C5 == 2 && D_8008A756 == 0) {
+    if (D_8010D2C5 == 2 && gFade.unk6 == 0) {
         done = 1;
     }
     return done;

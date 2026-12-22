@@ -1,12 +1,7 @@
 #include "common.h"
-
-typedef struct {
-    s32 a;
-    s32 b;
-} Pair;
+#include "exe.h"
 
 void SsVoKeyOff(s32 arg0, s32 arg1);
-extern Pair D_80051954[];
 
 /* US 0x8001A760 */
 void Snd_StopSe(s32 arg0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 typedef struct {
     s16 x, y, w, h;
@@ -18,12 +19,7 @@ void FntLoad(s32 arg0, s32 arg1);
 s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 a, s32 b);
 void DrawSync(s32 arg0);
 
-extern s32 D_80086438;
-extern s32 D_8008643C;
-extern s32 gVmStep;
 extern u8 D_8009D718[];
-extern s16 D_8008A786;
-extern s32 gBattleCtx;
 extern Rect16 gPictureRects[];
 
 /* US 0x8009D9A4 (JOB/VM.X) */
@@ -33,7 +29,7 @@ void Duel_Load(void) {
     s32 dst;
     s32 src;
 
-    if (D_8008A786 != 0) {
+    if (gVmStep.s.unk2 != 0) {
         Snd_Unload(7);
         Snd_LoadSeBank(1, 2);
         Snd_LoadBgm(0xB);
@@ -58,8 +54,8 @@ void Duel_Load(void) {
         }
         FntLoad(0x380, 0x100);
         SetDumpFnt(FntOpen(0x10 - D_80086438, 0x10 - D_8008643C, 0x100, 0xC8, 0, 0x200));
-        D_8008A786 = 0;
+        gVmStep.s.unk2 = 0;
     }
     Snd_PlayBgm(0);
-    gVmStep = gBattleCtx;
+    gVmStep.w = gBattleCtx[0];
 }

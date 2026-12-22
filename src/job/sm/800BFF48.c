@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /* Functions in the US exe that are not named yet. */
 void DrawSync(s32 arg0);
@@ -10,14 +11,11 @@ void Shop_DrawHost(void);
 void Shop_DrawMoney(void);
 void Shop_DrawBackground(void);
 
-extern s32 gPadPaused;
 extern u8 gShopSlideStep;
 extern u8 D_8010D290;
 extern u8 D_8010D291;
 extern u8 D_8010D322;
-extern s16 gFade[];
 extern u8 gDlgLineDone;
-extern s16 D_80092270;
 extern u8 *gDlgText;
 extern u8 D_800F8E4C[];
 extern u8 D_800F92C4[];
@@ -47,9 +45,9 @@ void WeaponShop_RunStep(void) {
         D_8010D322 = D_8010D291;
     }
 #endif
-    if (gFade[3] == 0 && gFade[0] == 0) {
+    if (gFade.unk6 == 0 && gFade.unk0 == 0) {
         if (gDlgLineDone != 0) {
-            if (D_80092270 == 0) {
+            if (gSprites[7].x == 0) {
 #ifdef VERSION_JP
                 if (gDlgText == D_800EFE70_jp) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 2, -1);

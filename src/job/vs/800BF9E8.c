@@ -1,17 +1,5 @@
 #include "common.h"
-
-/* A PsyQ GsDOBJ2 (libgs.h layout). */
-typedef struct {
-    u32 attribute;
-    void *coord2;
-    u32 *tmd;
-    u32 id;
-} GsDOBJ2;
-
-/* A PsyQ GsCOORDINATE2 (libgs.h layout), 0x50 bytes. */
-typedef struct {
-    u8 pad[0x50];
-} GsCOORDINATE2;
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -31,8 +19,6 @@ extern s32 D_801B0008;
 extern u32 *D_800C9100[];
 extern u32 *D_800C7970[];
 extern u32 *D_800C7980[];
-extern GsDOBJ2 D_8008BB58[2][100];
-extern GsCOORDINATE2 D_8008D8F8[2][100];
 extern s32 D_800EDBF4;
 extern s32 D_800EDB20[];
 extern s16 gVirtualBattle;

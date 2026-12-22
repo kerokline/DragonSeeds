@@ -1,13 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} Struct_80092028;
+#include "exe.h"
 
 typedef struct {
     s32 unk0;
@@ -30,12 +22,7 @@ typedef struct {
 extern s32 gBattlePhase;
 extern s32 gBattleFlags;
 extern s32 D_800EDBA0;
-extern Struct_80092028 gModelRots;
-extern s32 D_800884A4;
 extern s32 gEvadeState;
-extern s32 D_8008D610[];
-extern s16 D_80084342[];
-extern s32 D_8008D664;
 extern void (*gBattleEndFuncs[])(void);
 extern void (*D_800EE0D0)(void);
 extern Struct_800EDBB8 gFighterAnim[];
@@ -58,14 +45,14 @@ void Battle_End(void) {
         if (gBattleFlags & 0x1000000) {
             D_800EDBA0 = 0x708;
         }
-        gModelRots.unk2 = 0x800;
-        gModelRots.unkA = 0;
+        gModelRots[0].vy = 0x800;
+        gModelRots[1].vy = 0;
         gBattlePhase &= 0x7FFFFFFF;
         D_8008D610[21] = 0x80000001;
         D_800884A4 = -1;
         gBattleFlags &= ~0x600;
         gEvadeState = 0;
-        if (D_80084342[0] == 2) {
+        if (gBattleSetup.unk2 == 2) {
             if (gBattleFlags & 0x8000) {
                 D_8008D610[21] = 0x80000002;
             } else {
@@ -73,7 +60,7 @@ void Battle_End(void) {
             }
         }
     }
-    D_800EE0D0 = gBattleEndFuncs[D_8008D664];
+    D_800EE0D0 = gBattleEndFuncs[D_8008D610[21]];
     D_800EE0D0();
     for (i = 0; i < 2; i++) {
         if (gFighterAnim[i].unk0 == 8 &&

@@ -15,8 +15,6 @@ void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
 extern s32 gBreedStep;
-extern s16 D_8008A756;
-extern s16 gFade[];
 extern void *gDlgText;
 extern u8 D_80102B6C[];
 extern u8 gDlgEmptyLine[];
@@ -25,21 +23,15 @@ extern u8 D_8010D38E;
 extern s32 gDlgTextDone;
 extern s32 gShopFrameCount;
 extern Unk24 D_8010DB20;
-extern s16 D_800972FC;
-extern u8 gOt3[][20];
 extern u8 gShopMenuOpen;
 #ifdef VERSION_JP
 extern s16 (*D_80103464[])[13];
 /* gDlgTextState[6] is gDlgTextDone and gDlgTextState[7] is gDlgTextHasMore. */
 extern s32 gDlgTextState[9];
-extern u8 gOt2[][20];
 #else
 extern s16 (*D_80103464[])[19];
 #endif
 extern s32 gBreedSpecies;
-extern s32 gPadPressed;
-extern s32 gPadRepeat;
-extern s16 D_80084570;
 
 /* US 0x800CD150 */
 #ifdef VERSION_JP
@@ -51,7 +43,7 @@ void Breed_PickSpecies(void) {
     Unk24 box;
 
     if (gBreedStep < 0) {
-        if (D_8008A756 != 0) {
+        if (gFade.unk6 != 0) {
             return;
         }
         gBreedStep &= 0x7FFFFFFF;
@@ -60,31 +52,31 @@ void Breed_PickSpecies(void) {
         gDlgLineDone = 0;
         D_8010D38E = 0;
     }
-    if (gFade[3] != 0 || gFade[0] != 0) {
+    if (gFade.unk6 != 0 || gFade.unk0 != 0) {
         return;
     }
     Breed_DrawSpecies();
     if (gDlgLineDone != 0 && (gDlgTextDone != 0 || gDlgText != D_80102B6C)) {
         if (gShopFrameCount & 8) {
-            D_8010DB20.unk8 = 8;
-            D_8010DB20.unkA = 8;
-            D_8010DB20.unkE = 0xD8;
-            D_8010DB20.unk4 = -0x34;
+            D_8010DB20.w = 8;
+            D_8010DB20.h = 8;
+            D_8010DB20.u = 0xD8;
+            D_8010DB20.x = -0x34;
             for (; i < 2; i++) {
-                D_8010DB20.unkF = i * 8 - 0x70;
-                D_8010DB20.unk6 = i * 48 - 0x68;
-                GsSortSprite(&D_8010DB20, gOt3[D_800972FC], 1);
+                D_8010DB20.v = i * 8 - 0x70;
+                D_8010DB20.y = i * 48 - 0x68;
+                GsSortSprite(&D_8010DB20, &gOt3[D_800972FC], 1);
             }
         }
     }
     if (gDlgText == D_80102B6C) {
         if (D_8010D38E == 47 || (gDlgTextDone != 0 && D_8010D38E != 0)) {
             func_800D6FCC(&box, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
-            box.unk8 = 16;
-            box.unkA = 16;
-            box.unk4 = -80;
-            box.unk6 = 88;
-            GsSortSprite(&box, gOt2[D_800972FC], 1);
+            box.w = 16;
+            box.h = 16;
+            box.x = -80;
+            box.y = 88;
+            GsSortSprite(&box, &gOt2[D_800972FC], 1);
         } else if (D_8010D38E < 47) {
             D_8010D38E++;
         }
@@ -122,7 +114,7 @@ void Breed_PickSpecies(void) {
             gDlgLineDone = 0;
         } else {
             Snd_PlaySe(0);
-            if (D_80084570 == 0) {
+            if ((s16)gSave[0].unk220 == 0) {
                 if (!(gBreedSpecies & 7)) {
                     gBreedSpecies |= 5;
                 } else {
@@ -145,7 +137,7 @@ void Breed_PickSpecies(void) {
             gDlgLineDone = 0;
         } else {
             Snd_PlaySe(0);
-            if (D_80084570 == 0) {
+            if ((s16)gSave[0].unk220 == 0) {
                 if ((gBreedSpecies & 7) == 5) {
                     gBreedSpecies &= 0xFF8;
                 } else {
@@ -169,7 +161,7 @@ void Breed_PickSpecies(void) {
     s16 j;
 
     if (gBreedStep < 0) {
-        if (D_8008A756 != 0) {
+        if (gFade.unk6 != 0) {
             return;
         }
         gBreedStep &= 0x7FFFFFFF;
@@ -178,20 +170,20 @@ void Breed_PickSpecies(void) {
         gDlgLineDone = 0;
         D_8010D38E = 0;
     }
-    if (gFade[3] != 0 || gFade[0] != 0 || gDlgLineDone == 0) {
+    if (gFade.unk6 != 0 || gFade.unk0 != 0 || gDlgLineDone == 0) {
         return;
     }
     Breed_DrawSpecies();
     if (gDlgLineDone != 0 && (gDlgTextDone != 0 || gDlgText != D_80102B6C)) {
         if (gShopFrameCount & 8) {
-            D_8010DB20.unk8 = 8;
-            D_8010DB20.unkA = 8;
-            D_8010DB20.unkE = 0xD8;
-            D_8010DB20.unk4 = -0x34;
+            D_8010DB20.w = 8;
+            D_8010DB20.h = 8;
+            D_8010DB20.u = 0xD8;
+            D_8010DB20.x = -0x34;
             for (; i < 2; i++) {
-                D_8010DB20.unkF = i * 8 - 0x70;
-                D_8010DB20.unk6 = i * 48 - 0x68;
-                GsSortSprite(&D_8010DB20, gOt3[D_800972FC], 1);
+                D_8010DB20.v = i * 8 - 0x70;
+                D_8010DB20.y = i * 48 - 0x68;
+                GsSortSprite(&D_8010DB20, &gOt3[D_800972FC], 1);
             }
         }
         if (gShopMenuOpen != 0) {
@@ -240,7 +232,7 @@ void Breed_PickSpecies(void) {
             gDlgLineDone = 0;
         } else {
             Snd_PlaySe(0);
-            if (D_80084570 == 0) {
+            if ((s16)gSave[0].unk220 == 0) {
                 if (!(gBreedSpecies & 7)) {
                     gBreedSpecies |= 5;
                 } else {
@@ -264,7 +256,7 @@ void Breed_PickSpecies(void) {
             gDlgLineDone = 0;
         } else {
             Snd_PlaySe(0);
-            if (D_80084570 == 0) {
+            if ((s16)gSave[0].unk220 == 0) {
                 if ((gBreedSpecies & 7) == 5) {
                     gBreedSpecies &= 0xFF8;
                 } else {

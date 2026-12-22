@@ -1,34 +1,5 @@
 #include "sm.h"
 
-/* A PsyQ POLY_G4 (libgpu.h layout). */
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u8 r0;
-    /* 0x05 */ u8 g0;
-    /* 0x06 */ u8 b0;
-    /* 0x07 */ u8 code;
-    /* 0x08 */ s16 x0;
-    /* 0x0A */ s16 y0;
-    /* 0x0C */ u8 r1;
-    /* 0x0D */ u8 g1;
-    /* 0x0E */ u8 b1;
-    /* 0x0F */ u8 pad1;
-    /* 0x10 */ s16 x1;
-    /* 0x12 */ s16 y1;
-    /* 0x14 */ u8 r2;
-    /* 0x15 */ u8 g2;
-    /* 0x16 */ u8 b2;
-    /* 0x17 */ u8 pad2;
-    /* 0x18 */ s16 x2;
-    /* 0x1A */ s16 y2;
-    /* 0x1C */ u8 r3;
-    /* 0x1D */ u8 g3;
-    /* 0x1E */ u8 b3;
-    /* 0x1F */ u8 pad3;
-    /* 0x20 */ s16 x3;
-    /* 0x22 */ s16 y3;
-} POLY_G4;
-
 /* Functions in the US exe that are not named yet. */
 void GsSortPoly(void *arg0, void *arg1, s32 arg2);
 void GsSortFastSprite(void *arg0, void *arg1, s32 arg2);
@@ -43,14 +14,11 @@ void Dlg_ResetText(void);
 void Shop_DrawFace(Unk24 arg0, Unk24 arg1);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-extern s32 gPadPaused;
 extern u8 gShopSlideStep;
 extern u8 D_8010DAA0;
 extern u8 D_8010D388;
 extern u8 D_8010D389;
-extern s16 gFade[];
 extern u8 gDlgLineDone;
-extern Unk24 gSprites[];
 extern void *gDlgText;
 extern u8 D_80101450[];
 extern u8 D_80107DA4[];
@@ -86,8 +54,6 @@ extern u8 D_800F783C_jp[];
 extern s32 gLabRoom;
 extern s32 gNurseryStep;
 extern POLY_G4 D_8010DAB8;
-extern s16 D_800972FC;
-extern u8 gOt3[][20];
 extern void (*gLabRoomFuncs[])(void);
 
 /* US 0x800CB2AC */
@@ -103,10 +69,10 @@ void Lab_RunRoom(void) {
         D_8010DAA0 = D_8010D389;
     }
 #endif
-    if (gFade[3] == 0) {
-        if (gFade[0] == 0) {
-            if (gDlgLineDone == 1 && gSprites[7].unk4 == 0 &&
-                gSprites[6].unk14 == 0x80) {
+    if (gFade.unk6 == 0) {
+        if (gFade.unk0 == 0) {
+            if (gDlgLineDone == 1 && gSprites[7].x == 0 &&
+                gSprites[6].r == 0x80) {
 #ifdef VERSION_JP
                 if (gDlgText == D_80107DA4 || gDlgText == D_80109DA0) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0, -1);
@@ -165,20 +131,20 @@ void Lab_RunRoom(void) {
                 Dlg_ResetText();
             }
         }
-        if (gFade[3] == 0 && gFade[0] != 0) {
-            gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+        if (gFade.unk6 == 0 && gFade.unk0 != 0) {
+            gSprites[7].x = gSprites[8].x = gSprites[9].x =
                 Shop_SlideDistance(0, 0);
         }
     }
-    if (gSprites[7].unk4 == 0 && gSprites[6].unk14 == 0x80 && gDlgLineDone != 2 &&
+    if (gSprites[7].x == 0 && gSprites[6].r == 0x80 && gDlgLineDone != 2 &&
         (gLabRoom != 4 || gNurseryStep != 3)) {
         Shop_DrawFace(gSprites[8], gSprites[9]);
     }
-    if (gSprites[7].unk4 != 0xC4 && gSprites[6].unk14 == 0x80 && gDlgLineDone != 2 &&
+    if (gSprites[7].x != 0xC4 && gSprites[6].r == 0x80 && gDlgLineDone != 2 &&
         (gLabRoom != 4 || gNurseryStep != 3)) {
-        GsSortFastSprite(&gSprites[7], gOt3[D_800972FC], 0);
+        GsSortFastSprite(&gSprites[7], &gOt3[D_800972FC], 0);
     }
-    if (gSprites[7].unk4 == 0 && gSprites[6].unk14 == 0x80 && gDlgLineDone != 2 &&
+    if (gSprites[7].x == 0 && gSprites[6].r == 0x80 && gDlgLineDone != 2 &&
         gNurseryStep != 3) {
         SetPolyG4(&D_8010DAB8);
         SetSemiTrans(&D_8010DAB8, 1);
@@ -203,16 +169,16 @@ void Lab_RunRoom(void) {
         D_8010DAB8.r3 = 0;
         D_8010DAB8.g3 = 0;
         D_8010DAB8.b3 = 0;
-        GsSortPoly(&D_8010DAB8, gOt3[D_800972FC], 0);
+        GsSortPoly(&D_8010DAB8, &gOt3[D_800972FC], 0);
     }
     gLabRoomFuncs[gLabRoom]();
     for (i = 0; i < 2; i++) {
-        gSprites[6].unkC = i * 2 + 7;
-        gSprites[6].unk8 = 0x100 - i * 192;
-        gSprites[6].unkA = 0xF0;
-        gSprites[6].unk4 = i * 256 - 0xA0;
-        gSprites[6].unk6 = -0x78;
-        GsSortFastSprite(&gSprites[6], gOt3[D_800972FC], 1);
+        gSprites[6].tpage = i * 2 + 7;
+        gSprites[6].w = 0x100 - i * 192;
+        gSprites[6].h = 0xF0;
+        gSprites[6].x = i * 256 - 0xA0;
+        gSprites[6].y = -0x78;
+        GsSortFastSprite(&gSprites[6], &gOt3[D_800972FC], 1);
     }
     DrawSync(0);
     ResetGraph(1);

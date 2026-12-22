@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /* JP (JP disc) draws other text: 7 glyphs in each row, 16 pixels wide, with
    other codes. The save block is 0xD80 bytes, with shorter name fields. JP
@@ -46,71 +47,6 @@ typedef struct {
 } D_800A84A8_t;
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-} Slot;
-
-typedef struct {
-    Slot e[3];
-    u8 unk18;
-    u8 pad19;
-} D_80091DB8_t;
-
-typedef struct {
-    u8 pad0[0x321 - NAME_CUT];
-    u8 unk321;
-    u8 unk322;
-    u8 pad323[0x348 - KIND_CUT - (0x323 - NAME_CUT)];
-    u8 unk348;
-    u8 unk349;
-    u8 pad34A[0x356 - 0x34A];
-    u16 unk356;
-    u16 unk358;
-    u16 unk35A;
-    u16 unk35C;
-    u16 unk35E;
-    u16 unk360;
-    u16 unk362;
-    u16 unk364;
-    u16 unk366;
-    u16 unk368;
-    u8 pad36A[0x380 - 0x36A];
-    u8 unk380;
-    u8 pad381;
-    u16 unk382;
-    u16 unk384;
-    u8 pad386[0x38F - 0x386];
-    u8 unk38F;
-    u8 unk390;
-    u8 pad391;
-    u8 unk392;
-    u8 unk393;
-    u8 unk394;
-    u8 unk395;
-    u8 unk396;
-    u8 pad397;
-    u8 unk398;
-    u8 unk399;
-    u8 unk39A;
-    u8 pad39B;
-    u16 unk39C;
-    u16 unk39E;
-    u8 pad3A0[SAVE_SIZE - (0x3A0 - KIND_CUT)];
-} Fighter;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    u8 unk6;
-    u8 pad7;
-    s16 unk8;
-    s16 unkA;
-} D_80084340_t;
-
-typedef struct {
     u8 unk0[6];
 } D_800A5BE8_t;
 
@@ -128,49 +64,20 @@ typedef struct {
     u8 unk0[12];
 } Item;
 
-typedef struct {
-    u8 unk0[20];
-} D_8008A7B0_t;
-
-typedef struct {
-    u8 unk0[0x6C];
-} D_80092248_t;
-
-typedef union {
-    s32 word;
-    struct {
-        s16 a;
-        s16 b;
-    } h;
-} Step_t;
-extern Step_t gCmStep;
 extern Pair D_800A8480;
 extern D_800A84A8_t gTeamPanels;
 extern Pair gTeamCarryHp[];
-extern s32 gBattleCtx[];
-extern D_80091DB8_t gTeam[];
 extern s32 gTeamWinner;
-extern s16 D_8008A756;
-extern s8 gNowLoading;
 extern D_800A5BE8_t gRosterForms[];
 extern D_800A66C8_t gRosterStats[];
 extern Item gWeaponStats[];
 extern Item gReflectorStats[];
-extern Fighter gSave[];
 extern u8 gModelForms[][6];
-extern D_80084340_t gBattleSetup;
 extern u8 D_800A83DC[];
-extern s32 gCmModeState;
-extern s32 gPadPaused;
 extern s32 gMenuFrameTimer;
-extern s32 D_8008A9AC;
 extern s16 D_800A80D0[];
 extern s16 D_800A80B0[];
 extern s16 gMenuButtons[][8];
-extern D_80092248_t D_80092248[];
-extern s16 D_800972FC;
-extern D_8008A7B0_t gOt2[];
-extern D_8008A7B0_t gOt3[];
 
 s32 Team_RunRoundPanel(s32 arg0, s32 arg1);
 s32 Team_CalcStat(s32 arg0, s32 arg1);
@@ -198,8 +105,8 @@ void Team_Round(void) {
     s32 x;
     s32 y;
 
-    if (gCmStep.h.b != 0) {
-        gCmStep.h.b = 0;
+    if (gCmStep.s.unk2 != 0) {
+        gCmStep.s.unk2 = 0;
         D_800A8480.unk0 = 0;
         gTeamPanels.unk0 = 0;
         gTeamPanels.unk20 = 0;
@@ -248,7 +155,7 @@ void Team_Round(void) {
         zero:
             gTeamWinner = 0;
         setstep:
-            gCmStep.word = 0x10003;
+            gCmStep.w = 0x10003;
         }
     skip:
         gTeamPanels.unk14 = gTeam[0].unk18;
@@ -281,7 +188,7 @@ void Team_Round(void) {
     case 6:
         res[0] = Team_RunRoundPanel(0, 1);
         res[1] = Team_RunRoundPanel(1, 1);
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
             gNowLoading = 1;
             D_800A8480.unk0 = 100;
         }
@@ -294,78 +201,78 @@ void Team_Round(void) {
     common:
         res[0] = Team_RunRoundPanel(0, 1);
         res[1] = Team_RunRoundPanel(1, 1);
-        if (D_8008A756 == 0) {
+        if (gFade.unk6 == 0) {
     case 0:
             D_800A8480.unk0++;
         }
         break;
     case 9:
-        gCmStep.word = 0x10003;
+        gCmStep.w = 0x10003;
         break;
     default:
         for (p = 0; p < 2; p++) {
             n = gTeam[p].unk18;
-            id = gTeam[p].e[n].unk0;
+            id = gTeam[p].unk0[n].unk0;
             n = gRosterForms[id].unk0[0];
-            gSave[p].unk321 = n;
+            gSave[p].unk320[0].unk1 = n;
             n = gRosterForms[id].unk0[1];
-            gSave[p].unk322 = n;
+            gSave[p].unk320[0].unk2 = n;
             n = gRosterForms[id].unk0[2];
-            gSave[p].unk348 = n;
+            gSave[p].unk320[0].unk28[0] = n;
             n = gRosterForms[id].unk0[3];
-            gSave[p].unk349 = n;
+            gSave[p].unk320[0].unk28[1] = n;
             n = gRosterStats[id].unk0;
-            gSave[p].unk356 = n;
+            gSave[p].unk320[0].unk36 = n;
             n = gRosterStats[id].unk2;
-            gSave[p].unk358 = n;
+            gSave[p].unk320[0].unk38 = n;
             n = gRosterStats[id].unk4;
             c = &gTeamCarryHp[p];
             if (c->unk0 == 0) {
-                gSave[p].unk35A = n;
+                gSave[p].unk320[0].unk3A = n;
             } else {
-                gSave[p].unk35A = (u16)c->unk4 + n / 2;
-                if ((s16)gSave[p].unk35A >= n) {
-                    gSave[p].unk35A = n;
+                gSave[p].unk320[0].unk3A = (u16)c->unk4 + n / 2;
+                if ((s16)gSave[p].unk320[0].unk3A >= n) {
+                    gSave[p].unk320[0].unk3A = n;
                 }
-                gSave[p].unk35C = 0;
+                gSave[p].unk320[0].unk3C = 0;
             }
             n = gRosterStats[id].unkC;
-            gSave[p].unk360 = 0;
-            gSave[p].unk35E = n;
+            gSave[p].unk320[0].unk40 = 0;
+            gSave[p].unk320[0].unk3E = n;
             n = gRosterStats[id].unkA;
-            gSave[p].unk364 = 0;
-            gSave[p].unk362 = n;
+            gSave[p].unk320[0].unk44 = 0;
+            gSave[p].unk320[0].unk42 = n;
             n = gRosterStats[id].unk6;
-            gSave[p].unk368 = 0;
-            gSave[p].unk366 = n;
+            gSave[p].unk320[0].unk48 = 0;
+            gSave[p].unk320[0].unk46 = n;
             n = gRosterStats[id].unk8;
-            gSave[p].unk380 = n;
+            gSave[p].unk320[0].unk60 = n;
             n = Team_CalcStat(0, id);
-            gSave[p].unk384 = n;
+            gSave[p].unk320[0].unk64 = n;
             n = Team_CalcStat(1, id);
-            gSave[p].unk382 = n;
+            gSave[p].unk320[0].unk62 = n;
             n = gRosterForms[id].unk0[4];
-            gSave[p].unk38F = n;
+            gSave[p].unk320[0].unk6F[0].unk0 = n;
             n = gRosterForms[id].unk0[5];
-            gSave[p].unk395 = n;
-            gSave[p].unk39C = gSave[p].unk321;
-            gSave[p].unk39E = gModelForms[gSave[p].unk349][gSave[p].unk348];
-            gSave[p].unk390 = gWeaponStats[gSave[p].unk38F].unk0[2];
-            gSave[p].unk392 = gWeaponStats[gSave[p].unk38F].unk0[4];
-            gSave[p].unk393 = Gear_Level(0, gSave[p].unk38F);
-            gSave[p].unk394 = gWeaponStats[gSave[p].unk38F].unk0[10];
-            gSave[p].unk396 = gReflectorStats[gSave[p].unk395].unk0[2];
-            gSave[p].unk398 = gReflectorStats[gSave[p].unk395].unk0[4];
-            gSave[p].unk399 = Gear_Level(1, gSave[p].unk395);
-            gSave[p].unk39A = gReflectorStats[gSave[p].unk395].unk0[10];
+            gSave[p].unk320[0].unk6F[1].unk0 = n;
+            gSave[p].unk320[0].unk7C = gSave[p].unk320[0].unk1;
+            gSave[p].unk320[0].unk7E = gModelForms[gSave[p].unk320[0].unk28[1]][gSave[p].unk320[0].unk28[0]];
+            gSave[p].unk320[0].unk6F[0].unk1 = gWeaponStats[gSave[p].unk320[0].unk6F[0].unk0].unk0[2];
+            gSave[p].unk320[0].unk6F[0].unk3 = gWeaponStats[gSave[p].unk320[0].unk6F[0].unk0].unk0[4];
+            gSave[p].unk320[0].unk6F[0].unk4 = Gear_Level(0, gSave[p].unk320[0].unk6F[0].unk0);
+            gSave[p].unk320[0].unk6F[0].unk5 = gWeaponStats[gSave[p].unk320[0].unk6F[0].unk0].unk0[10];
+            gSave[p].unk320[0].unk6F[1].unk1 = gReflectorStats[gSave[p].unk320[0].unk6F[1].unk0].unk0[2];
+            gSave[p].unk320[0].unk6F[1].unk3 = gReflectorStats[gSave[p].unk320[0].unk6F[1].unk0].unk0[4];
+            gSave[p].unk320[0].unk6F[1].unk4 = Gear_Level(1, gSave[p].unk320[0].unk6F[1].unk0);
+            gSave[p].unk320[0].unk6F[1].unk5 = gReflectorStats[gSave[p].unk320[0].unk6F[1].unk0].unk0[10];
         }
         gBattleSetup.unk0 = 1;
         gBattleSetup.unk2 = 2;
         gBattleSetup.unk4 = 0;
         id = Rng_Range(2);
         gBattleSetup.unk6 = D_800A83DC[id];
-        gBattleSetup.unk8 = 0;
-        gBattleSetup.unkA = 0;
+        gBattleSetup.unk8[0] = 0;
+        gBattleSetup.unk8[1] = 0;
         gBattleCtx[0] = 0x10002;
         gBattleCtx[2] = 4;
         gBattleCtx[3] = 4;
@@ -377,7 +284,7 @@ void Team_Round(void) {
         gBattleCtx[10] = 0;
         gBattleCtx[11] = 0;
         gBattleCtx[12] = 0;
-        gCmModeState = 0x10003;
+        gCmModeState.w = 0x10003;
         gBattleCtx[5]++;
         break;
     }
@@ -391,7 +298,7 @@ void Team_Round(void) {
         gMenuFrameTimer = 0;
     }
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-    n = D_8008A9AC + 1;
+    n = gBattleCtx[5] + 1;
     if (n >= 1000) {
         n = 999;
     }
@@ -421,10 +328,10 @@ void Team_Round(void) {
     Sprite_Set(n, 0, 0x280, 0, 0x50000000, gMenuButtons[n][0], gMenuButtons[n][1],
                   gMenuButtons[n][2], gMenuButtons[n][3], gMenuButtons[n][4], gMenuButtons[n][5], 0x3B0,
                   0x1E4);
-    GsSortSprite(&D_80092248[0], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     Menu_DrawFrame(1, 0x20, 0x10, 1);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0, 0x3A0, 0x1E0);
-    GsSortSprite(&D_80092248[0], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    GsSortSprite(&D_80092248[1], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
 }

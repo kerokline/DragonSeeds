@@ -1,4 +1,5 @@
 #include "common.h"
+#include "exe.h"
 
 /*
  * One record of gSave, 0x82 bytes, at 0x320 + idx * 0x82 + pl * 0x1000.
@@ -85,24 +86,6 @@ typedef struct {
     s32 r[3];
 } Struct_800C8F88;
 
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVec;
-
-/* A PsyQ GsCOORDINATE2 (libgs.h layout). */
-typedef struct {
-    u32 flg;
-    s16 m[3][3];
-    s32 t[3];
-    u8 rest[0x50 - 0x24];
-} Coord2;
-
-typedef struct {
-    u8 pad0[8];
-    s32 unk8;
-    s32 unkC;
-} Struct_8008A998;
-
 void Snd_PlayXa(s32 arg0);
 s32 rand(void);
 void Battle_InitCoords(void);
@@ -115,23 +98,12 @@ s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 a, s32 b);
 void SetDumpFnt(s32 arg0);
 void Fighter_InitModels(void);
 
-extern s16 gBattleSetup[];
-extern s16 D_80084342;
-
 /* JP reads the mode at the end as gBattleSetup[1], from the array base. */
 #ifdef VERSION_JP
-#define VS_MODE gBattleSetup[1]
+#define VS_MODE gBattleSetup.unk2
 #else
-#define VS_MODE D_80084342
+#define VS_MODE gBattleSetup.unk2
 #endif
-extern u8 gSave[];
-extern u8 gOptions[];
-extern s32 gCamView[];
-extern Struct_8008A998 gBattleCtx;
-extern s32 D_8008D610[];
-extern Coord2 gModelCoords[];
-extern SVec gModelRots[];
-extern s32 D_800938AC;
 extern Struct_800C8F88 D_800C8F88[];
 #ifdef VERSION_JP
 extern s32 D_800C9018[][5];
@@ -172,14 +144,14 @@ void Battle_Init(void) {
     s32 *u;
     s32 *w;
 
-    switch (D_80084342) {
+    switch (gBattleSetup.unk2) {
     case 0:
         Snd_PlayXa(0x150000);
         D_800938AC = 0x150000;
         break;
 #ifdef VERSION_JP
     case 1:
-        x = D_800C9018[gBattleCtx.unk8][gBattleCtx.unkC];
+        x = D_800C9018[gBattleCtx[2]][gBattleCtx[3]];
         goto set;
     case 2:
     case 3:
@@ -191,7 +163,7 @@ void Battle_Init(void) {
     case 1:
         /* REFACTOR(count): a local for the table base, local to this case, gives the base its own register. */
         u = D_800C9018;
-        t = &u[gBattleCtx.unk8 * 5 + gBattleCtx.unkC];
+        t = &u[gBattleCtx[2] * 5 + gBattleCtx[3]];
         goto set;
     case 2:
     case 3:
@@ -219,9 +191,9 @@ void Battle_Init(void) {
     FntLoad(0x380, 0x100);
     SetDumpFnt(FntOpen(-0x96, -0x44, 0x100, 0xB0, 0, 0x200));
     for (i = 0; i < 5; i++) {
-        gModelCoords[i].t[0] = D_800C8F88[i].t[0];
-        gModelCoords[i].t[1] = D_800C8F88[i].t[1];
-        gModelCoords[i].t[2] = D_800C8F88[i].t[2];
+        gModelCoords[i].coord.t[0] = D_800C8F88[i].t[0];
+        gModelCoords[i].coord.t[1] = D_800C8F88[i].t[1];
+        gModelCoords[i].coord.t[2] = D_800C8F88[i].t[2];
         gModelRots[i].vx = D_800C8F88[i].r[0];
         gModelRots[i].vy = D_800C8F88[i].r[1];
         gModelRots[i].vz = D_800C8F88[i].r[2];
@@ -230,20 +202,21 @@ void Battle_Init(void) {
     gEvadeState = 0;
     D_800EDBA0 = 0;
     D_800EDBF0 = 1;
-    D_800EE0C0[0] = D_800C908C[gBattleCtx.unk8][gBattleCtx.unkC];
+    D_800EE0C0[0] = D_800C908C[gBattleCtx[2]][gBattleCtx[3]];
     i = rand() & 0xFF;
     i = i * 5 >> 8;
     D_800EE0C0[1] = i;
     i = rand() & 0xFF;
     i = i * 5 >> 8;
     D_800EE0C0[2] = i;
-    D_800EE0E8[0] = gOptions[0] & 1;
-    D_800EE0E8[1] = (gOptions[0] >> 4) & 1;
-    D_800EE0E8[2] = gOptions[1];
-    D_800EE0E8[3] = gOptions[2];
-    D_800EE0E8[4] = gOptions[3];
+    D_800EE0E8[0] = gOptions.unk0[0] & 1;
+    D_800EE0E8[1] = (gOptions.unk0[0] >> 4) & 1;
+    D_800EE0E8[2] = gOptions.unk0[1];
+    D_800EE0E8[3] = gOptions.unk0[2];
+    D_800EE0E8[4] = gOptions.unk0[3];
     for (i = 0; i < 2; i++) {
-        q = &gBattleSetup[i];
+        /* REFACTOR(view): the setup as an array of s16. */
+        q = (s16 *)&gBattleSetup + i;
         D_800EE5B8[i].unk0 = RECI(i, q[4])->unk2;
         D_800EE5B8[i].unkC = RECI(i, q[4])->unk3A;
         D_800EE5B8[i].unk1C = (s16)((s16)RECI(i, q[4])->unk62 / 5);
@@ -275,7 +248,7 @@ void Battle_Init(void) {
         gFighterStatus[i].unk1C = 0;
     }
     gVirtualBattle = 0;
-    if (gBattleCtx.unk8 == 4 && gBattleCtx.unkC == 3) {
+    if (gBattleCtx[2] == 4 && gBattleCtx[3] == 3) {
         gVirtualBattle = 1;
     }
     Fighter_InitModels();
@@ -309,8 +282,8 @@ void Battle_Init(void) {
 #endif
     D_800EDBF8 = 0;
     gBattleFlags = 0x02000003;
-    D_8008D610[8] = gCamView[3];
-    D_8008D610[9] = gCamView[5];
+    D_8008D610[8] = gCamView.vrx;
+    D_8008D610[9] = gCamView.vrz;
     if (VS_MODE == 3) {
         gBattleFlags = 0x03000003;
         D_800EE0E8[0] = 0;

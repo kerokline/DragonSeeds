@@ -22,24 +22,21 @@ typedef struct {
     /* 0x20 */ s16 x3, y3;
 } UnkPolyG4;
 
-extern Unk24 gSprites[];
 extern void *gDlgText;
 extern u8 gDlgEmptyLine[];
 extern UnkPolyG4 D_8010DAB8;
-extern s16 D_800972FC;
-extern u8 gOt3[][20];
 
 /* US 0x800C3C00 */
 void Shop_DrawHost(void) {
     UnkPolyG4 *p;
 
-    if (gSprites[7].unk4 == 0 && gDlgText != gDlgEmptyLine) {
+    if (gSprites[7].x == 0 && gDlgText != gDlgEmptyLine) {
         Shop_DrawFace(gSprites[8], gSprites[9]);
     }
-    if (gSprites[7].unk4 != 0x100) {
-        GsSortFastSprite(&gSprites[7], gOt3[D_800972FC], 0);
+    if (gSprites[7].x != 0x100) {
+        GsSortFastSprite(&gSprites[7], &gOt3[D_800972FC], 0);
     }
-    if (gSprites[7].unk4 == 0) {
+    if (gSprites[7].x == 0) {
         p = &D_8010DAB8;
         SetPolyG4(p);
         SetSemiTrans(p, 1);
@@ -64,6 +61,6 @@ void Shop_DrawHost(void) {
         p->r3 = 0;
         p->g3 = 0;
         p->b3 = 0;
-        GsSortPoly(p, gOt3[D_800972FC], 0);
+        GsSortPoly(p, &gOt3[D_800972FC], 0);
     }
 }

@@ -1,12 +1,6 @@
 #include "common.h"
+#include "exe.h"
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} D_8008A970_t;
-
-extern D_8008A970_t gTmModeState;
-extern s32 gTmStep;
 extern void (*gTradeSteps[])(void);
 extern void (*D_800A8B48)(void);
 
@@ -14,11 +8,11 @@ extern void (*D_800A8B48)(void);
 void Trade_Run(void) {
     void (*fn)(void);
 
-    if (gTmModeState.unk2 != 0) {
-        gTmStep = 0x10000;
-        gTmModeState.unk2 = 0;
+    if (gTmModeState.s.unk2 != 0) {
+        gTmStep.w = 0x10000;
+        gTmModeState.s.unk2 = 0;
     }
-    fn = gTradeSteps[(s16)gTmStep];
+    fn = gTradeSteps[(s16)gTmStep.w];
     D_800A8B48 = fn;
     fn();
 }
