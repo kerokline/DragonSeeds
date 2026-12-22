@@ -16,6 +16,8 @@
 | `textxref.py OVERLAY [--by-func]` | Lists the functions that use each text table of a US overlay. Run it from the repo root after `make`. The output holds addresses only. |
 | `psyq.py COMMAND` | Finds the PsyQ library objects of the boot exe from object signatures, checks the names and the split, and lists the library functions that the game calls ([`docs/sdk.md`](../docs/sdk.md)). The signatures stay outside the repo. |
 | `native/spike.py` | Compiles each C file for x86-64 with a host GCC or clang, with no link, and prints what fails and what is not correct on a 64-bit host ([`docs/native-spike.md`](../docs/native-spike.md)). It needs no disc for the compile part. |
+| `native/gendata.py COMMAND FILE.c` | Takes the values of the data objects of a data file from the disc image: C initializers for the PS1 build, a JSON file for a native build, and a loader table ([`docs/native-data.md`](../docs/native-data.md)). `make` runs `values`. |
+| `native/datamap.py` | Lists each data object of the eight images on both discs, and writes and checks `config/data-map.txt` ([`docs/data-map.md`](../docs/data-map.md)). Run `--write` after a change to a config or a data file. |
 | `rename.py LIST` | Gives names to functions and objects: it changes the US symbol file, the JP region map and the C (`docs/names.md`). Run `make` for both discs after it. |
 | `match/` | The matching tools: compile and compare one file, a relocation check, the US and JP pair table, RTL dumps, register priority, line-order and form search, twin search, JP port helpers and m2c ([`match/README.md`](match/README.md)). Run them in WSL or Linux after `make`. |
 | `pad_exe.py EXE` | Pads a built PS-X EXE with zeros to the size in its header. The build uses it. |

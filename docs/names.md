@@ -777,8 +777,8 @@ Exe:
 | `Dlg_DrawPageIcon` | `0x8009E304` | read: Draws a small sprite that moves with the frame counter, only when a page waits for a button. DM `0x800A6FD8` is the same. |
 | `Dlg_AnimateFace` | `0x8009E39C` | read: While text appears, it steps a frame number 0 to 2. Else it sets bit 4 at random for a short time. Exe `0x800193DC` draws one part of the character for each. Mouth and blink are inferred. DM `0x800A7070` is the same code. |
 | `gDlgWork` | `0x8009E708` | read: State, start, shown and end index, delay and flags of `Dlg_DrawPages`. The DM lane uses the same name for the same record in DM. |
-| `gDlgTextDone` | `0x8009E720` | read: Word `+0x18` of the record above. `Dlg_DrawPages` sets it to -1 at the end of the text, and the scene waits for that. |
-| `gDlgPageWait` | `0x8009E724` | read: Word `+0x1C` of the record above. It is 1 when a page waits for a button. |
+| `gDlgWork.unk18` (was `gDlgTextDone`) | `0x8009E720` | read: Word `+0x18` of the record above. It is a member now, with no name of its own in the map (`src/job/o1/o1.h`). `Dlg_DrawPages` sets it to -1 at the end of the text, and the scene waits for that. |
+| `gDlgWork.unk1C` (was `gDlgPageWait`) | `0x8009E724` | read: Word `+0x1C` of the record above. It is a member now, as the row above. It is 1 when a page waits for a button. |
 | `gStorySceneStep` | `0x8009E730` | read: The state word of the `switch` in `Story_RunAfterBattle`. |
 | `gStoryText` | `0x8009E460` | read: The dialogue codes that `Story_RunAfterBattle` gives to `Dlg_DrawPages`. |
 

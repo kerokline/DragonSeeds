@@ -55,5 +55,5 @@ segments:
       - [0x7F4, c, 8009DF04]
       - [0xB98, c, 8009E304]
       - [0xC30, c, 8009E39C]
-      - [0xCEC, data, o1_data]
+      - [0xCEC, .data, data]
   - [0xF8C]

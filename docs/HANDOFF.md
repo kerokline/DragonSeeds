@@ -66,9 +66,40 @@ the result in the doc it belongs to.
    ([`native-spike.md`](native-spike.md), 2026-12-22) gives the kinds of
    work and their size. Its order is an estimate. No decision is made
    yet: the owner decides the order and the first step.
-   - Move the game data from asm to C: 1,612 objects on US, about 640 KB.
-     It is game data, so the native build must read it from the
-     player's disc.
+   - **Move the game data from asm to C** (owner's choice of first
+     step, 2026-12-22). The method is in [`native-data.md`](native-data.md)
+     and the pilot is `JOB/O1.X`. The owner's direction: an install step
+     writes the disc data in a normalized form, and the native program
+     loads it. The owner decided the open points (2026-12-22,
+     [`native-data.md`](native-data.md), "Decisions"): JSON read with
+     json-c, one file for each group of objects, decoded text as the
+     record, one program for the two discs, a refill at each overlay
+     load, a seam macro for `const`, and one shared exe header first.
+     - These come before the data lanes of the images: the shared exe
+       header, the group name in each definition and the `const` macro
+       in `gendata.py`, and the text codec with its round-trip test
+       (US, then the JP code map). The objects that are not text and
+       not exe objects do not wait for the text codec.
+     - Order from the inventory ([`data-map.md`](data-map.md), section
+       9): TM, VM and CM in one lane, then DM, VS and SM (2 or 3 lanes)
+       at the same time, then the exe last. Make the shared header of
+       the exe objects before the overlay lanes start. Estimate of the
+       pilot lane, not measured: 10 to 15 lane-runs.
+     - Do not trust the symbols of splat for pointers. On US, splat
+       marks 770 of 1,811 address words. The JP twin shows the others.
+       20 objects hold addresses with no pointer in a C declaration, and
+       address words point to 653 places with no label, most in lists
+       of strings. 30 words are fixed RAM addresses and need the address
+       macro. 19 exe words point into overlay memory.
+     - Not proven by the pilot: pointers on JP, pointers in structs on
+       the host, references between two data files, unions, enums, bit
+       fields and floats (`gendata.py` stops on them), and Windows.
+     - Run `tools/native/datamap.py --write` after each image moves.
+     - Possible ninth library data symbol that the game writes: US
+       `D_8009728E` (`src/main/8001365C.c`), inferred to be a member of
+       the library structure at `D_80097278`. On JP, LIBGS reads
+       `0x8009AEEC` where the region map has `D_800972FC` at
+       `0x8009B958`. Neither is examined.
    - Give each symbol one declaration in shared headers. 134 of 440
      shared functions and 269 of 695 shared objects have declarations
      that disagree between files. Start with the 34 that mix a pointer
