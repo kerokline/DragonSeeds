@@ -86,6 +86,14 @@ took the BoF3 decomp to a full match and a 64-bit build
 - Every change builds both ways before it lands: the PS1 build matches
   byte for byte, and the native build compiles and passes its smoke test.
 
+**Decided (owner, 2026-12-22): the data of the native build.** The native
+program holds no game data. An install step writes the data of the
+player's disc as JSON files, one for each group of objects, with text as
+decoded text. The program reads them with json-c and fills its objects,
+again at each load of an overlay. One native program serves the two
+discs. [`native-data.md`](native-data.md) has the method and the work
+that these decisions add.
+
 The platform layer will probably use SDL3 for windows, input and audio,
 and our own GPU emulation or a renderer that does the same job. That
 choice is made in phase 5, with measurements, not here.

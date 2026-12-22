@@ -249,31 +249,50 @@ and the Cygnus compiler gave the same 200,000 bytes for both, in less than
 - **Windows.** The host tests ran on Linux x86-64.
 - **The game.** No game code ran with the loaded data.
 
-## Decisions for the owner
+## Decisions
 
-1. **File format.** JSON is the recommendation. Decide also: our own reader, or
-   a permissive library. Nothing is vendored now.
-2. **Files.** One file for each image and disc is the recommendation, because
-   the game loads one overlay at a time. Large images can have some `data_*.c`
-   files, and each one gives a JSON file.
-3. **Glyph text.** The file now has the raw codes. That is exact but not
-   readable. Decoded text needs the code maps of [`text.md`](text.md), and a
-   rule for each control code. A possible form is raw codes as the record, and
-   decoded text beside them for the reader.
-4. **The launcher cache.** Which folder holds the files, and when the launcher
-   writes them again. The SHA-1 and `format_version` can decide that.
-5. **Data that the game changes.** On PS1 each load of an overlay reads the
-   image again, so its `.data` gets its first values again (`Load_O1`, US
-   `0x80014E6C`, reads the file each time). The native build must do the same:
-   fill the objects of an overlay at each load, not one time at start. The test
-   shows that a second load gives the first values. For exe data, decide what a
-   reset does. `gDlgWork`, `gStorySceneStep` and `D_8009E738` are changed by O1.
-   `gStoryText` and `D_8009E6AC` are only read.
-6. **`const` data.** A loader cannot write to a `const` object on a host. It
-   needs a macro that is `const` on PS1 and nothing on a host. `gendata.py
-   table` stops for a `const` object until this is decided.
-7. **One program for each disc, or one for both.** An array length is fixed when
-   the program is compiled. So one program now supports one disc.
-8. **Exe declarations.** The C files of O1 still declare the exe objects
-   themselves. They need one shared header for the exe, not a copy in each
-   overlay header.
+**Decided (owner, 2026-12-22).** The pilot does not do all of these yet. The
+list after the table gives the work that each decision adds.
+
+| Point | Decision |
+|---|---|
+| File format | JSON. The native program reads it with the library [json-c](https://github.com/json-c/json-c). Its `COPYING` file is the MIT license text (read 2026-12-22), so rule 7 permits it. |
+| Files | One file for each group of objects, not one for each image. |
+| Glyph text | The decoded text is the record. The loader changes it back to codes. |
+| Programs | One native program for the two discs. |
+| Data that the game changes | The loader fills the objects of an overlay at each load of that overlay, as the PS1 does. It fills the exe objects at start and at a reset. |
+| `const` data | A seam macro: `const` on PS1, nothing on a host. |
+| Exe declarations | One shared header for the exe objects. It comes before the data lanes of DM, VS and SM. |
+| The launcher cache | Not decided. It is a decision of the launcher phase. The build writes to `build/` until then. |
+
+Work that the decisions add:
+
+1. **json-c.** Pin a release and its hash, as `tools/setup.sh` does for the
+   other tools. Check that it builds for Windows x64 with the compiler of the
+   native build: its README gives CMake and vcpkg for Windows and does not
+   name MSVC. The test reader of the pilot stays a test tool.
+2. **Groups.** The order of the objects in a C data file is the order in the
+   image, because the PS1 build must match. So a group cannot be a C file. Each
+   definition needs a group name that `gendata.py` reads, and the tool writes
+   one JSON file for each group. The list of groups is not designed yet. At
+   each load of an overlay, the loader must find the objects of that overlay
+   in the group files.
+3. **Text.** A text object can move only when its code map is complete and
+   reversible on its disc: text to codes must give the bytes of the disc. The
+   US codes for letters and digits are decoded. The JP codes are decoded only
+   in part ([`text.md`](text.md)). So the JP code map and a round-trip test on
+   each text table of both discs come before the text objects. `gendata.py
+   check --data` must do that test. 431 US objects with no C declaration are
+   reached only through other data, and most are text lines of SM
+   ([`data-map.md`](data-map.md)).
+4. **One program.** 219 C files have a `VERSION_JP` conditional, and array
+   lengths differ between the discs. The matching C does not change for this
+   (PLAN, section 4). A proposal, not decided: compile the game C two times,
+   one time for each disc, with a prefix on each name, and select one set at
+   start from the SHA-1 of the disc. The overlays need the same method,
+   because 56 names collide between them ([`native-spike.md`](native-spike.md)).
+5. **`const`.** Add the macro to the seam header. `gendata.py table` stops
+   for a `const` object until then.
+6. **Exe header.** 250 objects that two or more files share have
+   declarations that disagree ([`data-map.md`](data-map.md)). Each function
+   must still match after it takes the shared declaration.
