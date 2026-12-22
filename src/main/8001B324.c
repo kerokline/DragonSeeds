@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* US 0x8001B324: split a number into eight decimal digits. */
-void func_8001B324(s32 *value, s32 *out) {
+void Num_SplitDigits(s32 *value, s32 *out) {
     s32 d[8];
     s32 i;
     s32 j;

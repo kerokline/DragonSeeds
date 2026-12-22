@@ -1,6 +1,6 @@
 #include "common.h"
-void func_800A8F5C(s32, s32);
+void Mdec_StartDmaOut(s32, s32);
 /* US 0x800A8CFC (JOB/DM.X) */
-void func_800A8CFC(s32 arg0, s32 arg1) {
-    func_800A8F5C(arg0, arg1);
+void Mdec_ReceiveImage(s32 arg0, s32 arg1) {
+    Mdec_StartDmaOut(arg0, arg1);
 }

@@ -60,13 +60,13 @@ typedef struct {
 
 extern s32 gPadPressed;
 extern s32 gPad2Pressed;
-extern State D_800A8B98[];
+extern State gCardPanels[];
 extern D_8008D770_t gCardPort[];
 extern D_8008D800_t gCardRequest;
 extern s32 gPadPaused;
-extern s32 D_800A8B30[];
-extern s32 D_800A8B40[];
-extern s32 D_800A8AE0[];
+extern s32 gCardPanelFlags[];
+extern s32 gPanelQuitFlags[];
+extern s32 gCardBothReady[];
 extern Entry28 gCardDir[][15];
 extern char D_800863AC[][0x68];
 extern SaveHeader gSave[];
@@ -91,10 +91,10 @@ extern s16 D_800A823C[][4];
 #else
 extern s16 D_800A823C[];
 #endif
-extern s32 D_8008A774;
-extern struct { u8 pad[0x2A]; u16 unk2A; } D_80092170;
+extern s32 gFrameCount;
+extern struct { u8 pad[0x2A]; u16 unk2A; } gSprites;
 extern u8 D_80092194[];
-extern S20 D_8005AC58[];
+extern S20 gOt0[];
 extern s16 D_800972FC;
 #ifdef VERSION_JP
 #define TM_PAD_OK 0x60
@@ -134,21 +134,21 @@ extern s16 D_800A89F4[][16];
 extern s16 D_800A8A34[][16];
 #endif
 
-s32 func_8001A624(void);
-void func_80018218(D_8008D800_t arg0);
+s32 Card_Sync(void);
+void Card_Update(D_8008D800_t arg0);
 void Snd_PlaySe(s32);
 s32 func_80049FE0(void *, void *, s32);
 void func_80049DB0(char *, char *);
 void func_80049C60(void *, s32);
 void func_80049ED0(char *, char *);
 void func_8004A140(char *, ...);
-void func_8001AE4C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_80035610(void *, S20 *, s32);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void *memcpy(void *dst, const void *src, u32 n);
 
 /* US 0x800A35E8 (JOB/TM.X) */
-s32 func_800A35E8(s32 arg0, s32 arg1) {
+s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
     /* REFACTOR(count): a local copy of the parameter. It halves the life
        of the index, so global allocation ranks it above the draw loop
        values. */
@@ -176,58 +176,58 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
     } else {
         pad = gPad2Pressed;
     }
-    switch (D_800A8B98[player].unk8) {
+    switch (gCardPanels[player].unk8) {
     case 1:
         flags |= 1;
-        if (func_8001A624() == -1) {
+        if (Card_Sync() == -1) {
             gCardPort[player].unk20 = 0;
             gCardRequest.unk0 = player;
-            D_800A8B98[player].unk8++;
+            gCardPanels[player].unk8++;
         }
         break;
     case 2:
         flags |= 1;
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         if (gCardPort[player].unk20 != 0) {
-            D_800A8B98[player].unk8++;
+            gCardPanels[player].unk8++;
         }
         break;
     case 3:
-        D_800A8B98[player].unk8++;
+        gCardPanels[player].unk8++;
     case 4:
 #ifdef VERSION_JP
         flags |= 1;
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         {
 #else
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         if (gPadPaused == 0) {
             flags |= 1;
 #endif
             if (gCardPort[player].unk0 != 3 && gCardPort[player].unk28 == 0) {
-                D_800A8B98[player].unk10 = 1;
-                if (D_800A8AE0[0] != 0) {
-                    D_800A8B40[player] = 0;
-                    D_800A8B98[player].unk0 = 0;
-                    D_800A8B98[player].unk8++;
+                gCardPanels[player].unk10 = 1;
+                if (gCardBothReady[0] != 0) {
+                    gPanelQuitFlags[player] = 0;
+                    gCardPanels[player].unk0 = 0;
+                    gCardPanels[player].unk8++;
                 } else if (gCardPort[player].unk0 == 1 && gCardPort[player].unk18 == 0) {
-                    D_800A8B40[player] = 7;
-                    D_800A8B98[player].unk0 = 0;
-                    D_800A8B98[player].unk8 = 0;
-                    D_800A8B98[player].unk18 = 2;
-                    D_800A8B98[player].unk1C = 2;
+                    gPanelQuitFlags[player] = 7;
+                    gCardPanels[player].unk0 = 0;
+                    gCardPanels[player].unk8 = 0;
+                    gCardPanels[player].unk18 = 2;
+                    gCardPanels[player].unk1C = 2;
                 } else if (gCardPort[player].unk0 == 2) {
-                    D_800A8B40[player] = 7;
-                    D_800A8B98[player].unk0 = 0;
-                    D_800A8B98[player].unk8 = 0;
-                    D_800A8B98[player].unk18 = 3;
-                    D_800A8B98[player].unk1C = 3;
+                    gPanelQuitFlags[player] = 7;
+                    gCardPanels[player].unk0 = 0;
+                    gCardPanels[player].unk8 = 0;
+                    gCardPanels[player].unk18 = 3;
+                    gCardPanels[player].unk1C = 3;
                 } else if ((v = gCardPort[player].unk4) == 4) {
-                    D_800A8B40[player] = 7;
-                    D_800A8B98[player].unk0 = 0;
-                    D_800A8B98[player].unk8 = 0;
-                    D_800A8B98[player].unk18 = v;
-                    D_800A8B98[player].unk1C = v;
+                    gPanelQuitFlags[player] = 7;
+                    gCardPanels[player].unk0 = 0;
+                    gCardPanels[player].unk8 = 0;
+                    gCardPanels[player].unk18 = v;
+                    gCardPanels[player].unk1C = v;
                 } else {
                     i = 0;
                     for (j = 0; j < gCardPort[player].unk18; j++) {
@@ -236,21 +236,21 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
                         }
                     }
                     if (i == 0) {
-                        D_800A8B40[player] = 7;
-                        D_800A8B98[player].unk0 = 0;
-                        D_800A8B98[player].unk8 = 0;
-                        D_800A8B98[player].unk18 = 5;
-                        D_800A8B98[player].unk1C = 5;
+                        gPanelQuitFlags[player] = 7;
+                        gCardPanels[player].unk0 = 0;
+                        gCardPanels[player].unk8 = 0;
+                        gCardPanels[player].unk18 = 5;
+                        gCardPanels[player].unk1C = 5;
                     } else {
-                        D_800A8B40[player] = 0;
-                        D_800A8B98[player].unk18 = 6;
-                        D_800A8B98[player].unk0 = 0;
-                        D_800A8B98[player].unk1C = 6;
-                        if (D_800A8B98[player].unk18 == 6 && D_800A8B98[other].unk18 == 6) {
-                            D_800A8AE0[0] = 1;
-                            D_800A8B98[player].unk8++;
+                        gPanelQuitFlags[player] = 0;
+                        gCardPanels[player].unk18 = 6;
+                        gCardPanels[player].unk0 = 0;
+                        gCardPanels[player].unk1C = 6;
+                        if (gCardPanels[player].unk18 == 6 && gCardPanels[other].unk18 == 6) {
+                            gCardBothReady[0] = 1;
+                            gCardPanels[player].unk8++;
                         } else {
-                            D_800A8B98[player].unk8 = 0;
+                            gCardPanels[player].unk8 = 0;
                         }
                     }
                 }
@@ -258,13 +258,13 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
         }
         break;
     case 5:
-        D_800A8B98[player].unk8++;
+        gCardPanels[player].unk8++;
     case 0:
     case 6:
         flags |= 1;
-        if (D_800A8B98[other].unk0 == 0) {
-            D_800A8B98[player].unk0 = 1;
-            D_800A8B98[player].unk8++;
+        if (gCardPanels[other].unk0 == 0) {
+            gCardPanels[player].unk0 = 1;
+            gCardPanels[player].unk8++;
         }
         break;
     /* REFACTOR(count): the same body as case 1. Cross-jumping keeps one
@@ -272,45 +272,45 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
        allocation. */
     case 7:
         flags |= 1;
-        if (func_8001A624() == -1) {
+        if (Card_Sync() == -1) {
             gCardPort[player].unk20 = 0;
             gCardRequest.unk0 = player;
-            D_800A8B98[player].unk8++;
+            gCardPanels[player].unk8++;
         }
         break;
     case 8:
         flags |= 1;
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         if (gCardPort[player].unk20 != 0) {
-            D_800A8B98[player].unk8++;
+            gCardPanels[player].unk8++;
         }
         break;
     case 9: {
         s32 w;
         flags |= 1;
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         if (gCardPort[player].unk0 != 3 && gCardPort[player].unk28 == 0) {
             if (gCardPort[player].unk0 == 1 && gCardPort[player].unk18 == 0) {
-                D_800A8B40[player] = 6;
-                D_800A8B98[player].unk8 = 5;
-                D_800A8B98[player].unk0 = 0;
-                D_800A8B98[player].unk18 = 2;
-                D_800A8B98[player].unk1C = 2;
+                gPanelQuitFlags[player] = 6;
+                gCardPanels[player].unk8 = 5;
+                gCardPanels[player].unk0 = 0;
+                gCardPanels[player].unk18 = 2;
+                gCardPanels[player].unk1C = 2;
             } else if (gCardPort[player].unk0 == 2) {
-                D_800A8B40[player] = 6;
-                D_800A8B98[player].unk8 = 5;
-                D_800A8B98[player].unk0 = 0;
-                D_800A8B98[player].unk18 = 3;
-                D_800A8B98[player].unk1C = 3;
+                gPanelQuitFlags[player] = 6;
+                gCardPanels[player].unk8 = 5;
+                gCardPanels[player].unk0 = 0;
+                gCardPanels[player].unk18 = 3;
+                gCardPanels[player].unk1C = 3;
             } else if ((w = gCardPort[player].unk4) == 4) {
-                D_800A8B40[player] = 6;
-                D_800A8B98[player].unk0 = 0;
-                D_800A8B98[player].unk8 = 5;
-                D_800A8B98[player].unk18 = w;
-                D_800A8B98[player].unk1C = w;
+                gPanelQuitFlags[player] = 6;
+                gCardPanels[player].unk0 = 0;
+                gCardPanels[player].unk8 = 5;
+                gCardPanels[player].unk18 = w;
+                gCardPanels[player].unk1C = w;
             } else {
-                D_800A8B40[player] = 0;
-                D_800A8B98[player].unk8++;
+                gPanelQuitFlags[player] = 0;
+                gCardPanels[player].unk8++;
             }
         }
         break;
@@ -320,7 +320,7 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
 #ifndef VERSION_JP
         u8 *p;
 #endif
-        D_800A8B40[player] = 0;
+        gPanelQuitFlags[player] = 0;
         gSave[player].magic[0] = 'S';
         gSave[player].magic[1] = 'C';
         gSave[player].magic[2] = 0x13;
@@ -363,20 +363,20 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
         func_8004A140(D_8009D964, gCardRequest.unk4);
         func_8004A140(D_8009D968, TM_SAVE_SIZE);
         gCardPort[player].unkC = 8;
-        D_800A8B98[player].unk8++;
+        gCardPanels[player].unk8++;
     }
     case 11:
         /* REFACTOR(count): two ORs, not one, add a flags reference and
            give flags its saved register. */
         flags |= 1;
         flags |= 4;
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         if (gCardPort[player].unkC == 0) {
             if (gCardPort[player].unk28 == 0) {
-                D_800A8B98[player].unk8++;
+                gCardPanels[player].unk8++;
             }
         } else if (gCardPort[player].unkC != 8) {
-            D_800A8B98[player].unk8 = 14;
+            gCardPanels[player].unk8 = 14;
         }
         break;
     case 12: {
@@ -410,20 +410,20 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
         func_8004A140(D_8009D964, gCardRequest.unk4);
         func_8004A140(D_8009D968, TM_SAVE_SIZE);
         gCardPort[player].unkC = 8;
-        D_800A8B98[player].unk8++;
+        gCardPanels[player].unk8++;
     }
     case 13:
         /* REFACTOR(count): two ORs, not one, add a flags reference and
            give flags its saved register. */
         flags |= 1;
         flags |= 4;
-        func_80018218(gCardRequest);
+        Card_Update(gCardRequest);
         if (gCardPort[player].unkC == 0) {
             if (gCardPort[player].unk28 == 0) {
-                D_800A8B98[player].unk8 = 100;
+                gCardPanels[player].unk8 = 100;
             }
         } else if (gCardPort[player].unkC != 8) {
-            D_800A8B98[player].unk8 = 14;
+            gCardPanels[player].unk8 = 14;
         }
         break;
     case 14:
@@ -431,11 +431,11 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
            give flags its saved register. */
         flags |= 1;
         flags |= 8;
-        D_800A8B40[player] = 4;
-        D_800A8B98[player].unk0 = 0;
+        gPanelQuitFlags[player] = 4;
+        gCardPanels[player].unk0 = 0;
         if (pad & TM_PAD_OK) {
             Snd_PlaySe(4);
-            D_800A8B98[player].unk8 = 5;
+            gCardPanels[player].unk8 = 5;
         }
         break;
     default:
@@ -444,36 +444,36 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
         flags |= 1;
         flags |= 0x10;
         ret = 1;
-        D_800A8B40[player] = 2;
-        D_800A8B98[player].unk0 = 0;
+        gPanelQuitFlags[player] = 2;
+        gCardPanels[player].unk0 = 0;
         break;
     }
 #ifndef VERSION_JP
     if (gPadPaused != 0) {
-        flags = D_800A8B30[player];
+        flags = gCardPanelFlags[player];
     }
 #endif
     if (flags & 1) {
 #ifdef VERSION_JP
-        func_8001AE4C(1, 0, 0x280, 0, 0, D_800A823C[player][0], D_800A823C[player][1], 0x30, 0x40,
+        Sprite_Set(1, 0, 0x280, 0, 0, D_800A823C[player][0], D_800A823C[player][1], 0x30, 0x40,
                       D_800A823C[player][2], D_800A823C[player][3], 0x3B0, 0x1E0);
 #else
-        func_8001AE4C(1, 0, 0x280, 0, 0, D_800A823C[player * 4], D_800A823C[player * 4 + 1], 0x30, 0x40,
+        Sprite_Set(1, 0, 0x280, 0, 0, D_800A823C[player * 4], D_800A823C[player * 4 + 1], 0x30, 0x40,
                       D_800A823C[player * 4 + 2], D_800A823C[player * 4 + 3], 0x3B0, 0x1E0);
 #endif
-        if (D_800A8B98[player].unk1C == 2 && D_800A8B98[player].unk8 < 10) {
-            t = D_8008A774 + player * 8;
+        if (gCardPanels[player].unk1C == 2 && gCardPanels[player].unk8 < 10) {
+            t = gFrameCount + player * 8;
             i = t & 0xF;
             if (t & 8) {
                 n = 0xF - i;
             } else {
                 n = i;
             }
-            D_80092170.unk2A += n;
+            gSprites.unk2A += n;
         }
-        func_80035610(D_80092194, &D_8005AC58[D_800972FC], 5);
-        if (D_800A8B98[player].unk8 < 10) {
-            switch (D_800A8B98[player].unk1C) {
+        func_80035610(D_80092194, &gOt0[D_800972FC], 5);
+        if (gCardPanels[player].unk8 < 10) {
+            switch (gCardPanels[player].unk1C) {
             case 2:
                 for (i = 0; i < 2; i++) {
                     TM_ROW_FONT
@@ -492,7 +492,7 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
                 }
                 break;
             case 6:
-                if (D_800A8B98[player].unk8 >= 5) {
+                if (gCardPanels[player].unk8 >= 5) {
                     for (i = 0; i < 2; i++) {
                         TM_ROW_FONT
                         for (j = 0; j < TM_N8; j++) {
@@ -541,7 +541,7 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
     }
 #ifndef VERSION_JP
     if (gPadPaused == 0) {
-        D_800A8B30[player] = flags;
+        gCardPanelFlags[player] = flags;
     }
 #endif
     return ret;

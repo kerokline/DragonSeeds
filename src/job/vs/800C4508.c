@@ -1,16 +1,16 @@
 #include "common.h"
 
-extern s32 D_800EDB58;
-extern s32 D_800EDC00;
+extern s32 gEvadeState;
+extern s32 gBattleFlags;
 extern s32 D_800C8E04[];
-extern void (*D_800C8E28[])(void);
+extern void (*gEvadeFuncs[])(void);
 extern void (*D_800EE0FC)(void);
 
 /* US 0x800C4508 */
-void func_800C4508(void) {
-    if (D_800EDB58 & 0x40000000) {
-        D_800EDB58 = D_800C8E04[(D_800EDC00 >> 9) & 3];
+void Battle_UpdateEvade(void) {
+    if (gEvadeState & 0x40000000) {
+        gEvadeState = D_800C8E04[(gBattleFlags >> 9) & 3];
     }
-    D_800EE0FC = D_800C8E28[*(u8 *)&D_800EDB58];
+    D_800EE0FC = gEvadeFuncs[*(u8 *)&gEvadeState];
     D_800EE0FC();
 }

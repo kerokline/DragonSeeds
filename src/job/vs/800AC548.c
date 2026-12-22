@@ -18,9 +18,9 @@ typedef struct {
     s16 unk[10];
 } Struct_800EBEB0;
 
-void func_800ABF98(s16 arg0);
+void Fx_ReadUv(s16 arg0);
 
-extern u16 *D_800EB8F4;
+extern u16 *gFxReadPtr;
 typedef struct {
     u16 unk0;
     u16 unk2;
@@ -33,7 +33,7 @@ extern PrimFT4 *D_800EC6F0;
 extern Struct_800EBEB0 D_800EBEB0[];
 
 /* US 0x800AC548 */
-void func_800AC548(s16 arg0, u8 *arg1) {
+void Fx_InitShotPartsMedium(s16 arg0, u8 *arg1) {
     s16 i;
     s16 j;
     s16 k;
@@ -47,11 +47,11 @@ void func_800AC548(s16 arg0, u8 *arg1) {
 #define AC548_ROW (arg0 * 2 + i)
 #endif
 
-    D_800EB8F4 = (u16 *)(arg1 + 0xAE);
-    D_800ECBD2 = *D_800EB8F4++;
-    D_800EB8F4++;
+    gFxReadPtr = (u16 *)(arg1 + 0xAE);
+    D_800ECBD2 = *gFxReadPtr++;
+    gFxReadPtr++;
     for (j = 0; j < (s16)D_800ECBD2; j++) {
-        func_800ABF98(j);
+        Fx_ReadUv(j);
     }
     /* REFACTOR(weight): raises i above n in global allocation (i in t2, n in t3) */
     do {

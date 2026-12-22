@@ -50,11 +50,11 @@ typedef struct {
     s32 unk10;
 } Struct_8005AC80;
 
-extern Struct_8005AC80 D_8005AC80[];
+extern Struct_8005AC80 gOt1[];
 extern s16 D_800972FC[];
 
 /* US 0x800B15B4 */
-void func_800B15B4(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], POLY_GT3 *tp, s16 nquad,
+void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], POLY_GT3 *tp, s16 nquad,
                    s16 (*quad)[4], POLY_GT4 *qp, u8 r, u8 g, u8 b, s32 h, s32 h2) {
     SVECTOR off;
     SVECTOR v0;
@@ -121,7 +121,7 @@ void func_800B15B4(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], POLY_GT3 *tp,
         z >>= 6;
         p->rgb0 = p->rgb1 = p->rgb2 = c;
         if ((u32)z < 0x400) {
-            ot = &D_8005AC80[D_800972FC[0]];
+            ot = &gOt1[D_800972FC[0]];
             p->tag.addr = ot->unk4[z].addr;
             ot->unk4[z].addr = (u32)p;
         }
@@ -145,7 +145,7 @@ void func_800B15B4(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], POLY_GT3 *tp,
         }
         z >>= 6;
         if ((u32)z < 0x400) {
-            ot2 = &D_8005AC80[D_800972FC[0]];
+            ot2 = &gOt1[D_800972FC[0]];
             q->tag.addr = ot2->unk4[z].addr;
             ot2->unk4[z].addr = (u32)q;
         }

@@ -1,11 +1,11 @@
 #include "common.h"
 
-void func_80015810(s32 arg0, s32 arg1, s32 arg2);
+void Pad_SetVibration(s32 arg0, s32 arg1, s32 arg2);
 
 /* US 0x800C46F4 */
-void func_800C46F4(void) {
-    func_80015810(0, 0, 0);
-    func_80015810(0, 1, 0);
-    func_80015810(1, 0, 0);
-    func_80015810(1, 1, 0);
+void Battle_PadPause(void) {
+    Pad_SetVibration(0, 0, 0);
+    Pad_SetVibration(0, 1, 0);
+    Pad_SetVibration(1, 0, 0);
+    Pad_SetVibration(1, 1, 0);
 }

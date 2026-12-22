@@ -11,7 +11,7 @@ extern void (*D_80052380[])(void);
 extern void (*D_8009384C)(void);
 
 /* US 0x8001BEF4 */
-void func_8001BEF4(void) {
+void TmMode_Run(void) {
     if (gMode.unk2 != 0) {
         *(s32 *)&gTmModeState = 0x10000;
         gMode.unk2 = 0;

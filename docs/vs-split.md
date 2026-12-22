@@ -91,8 +91,8 @@ is free". `func_8009E698` sets the flags (see [`battle.md`](battle.md)).
 A timer does not advance when `D_800EDAD0` is not 0. The function sets
 `D_800EDAD0` from bit 20 of `D_800EDC00`. The frame function
 `func_800B9644` sets that bit while `gPadPaused` is not 0, and then runs
-phase 8 in place of the current phase. What `gPadPaused` is, is not
-read.
+phase 8 in place of the current phase. `gPadPaused` is 1 while a
+controller is disconnected (`Pad_DisconnectPause`, [`modes.md`](modes.md)).
 
 ## For a matching try
 

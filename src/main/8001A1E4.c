@@ -46,46 +46,46 @@ extern s32 D_80092150;
 extern AnimFrame D_800522AC[];
 extern s16 D_8005228C[][4];
 extern s32 gPadPaused;
-extern GsSPRITE D_80092170[];
-extern GsBOXF D_800931F8[];
+extern GsSPRITE gSprites[];
+extern GsBOXF gBoxes[];
 extern s16 D_800972FC;
-extern GsOT D_8005AC58[];
+extern GsOT gOt0[];
 
-/* The body of func_8001AE4C, with the stores in the order of the struct. */
+/* The body of Sprite_Set, with the stores in the order of the struct. */
 static inline void SetSprite(s32 i, s32 tp, s32 tx, s32 ty, s32 attribute, s32 x, s32 y,
                              s32 w, s32 h, s32 u, s32 v, s32 cx, s32 cy) {
     u16 tpage = func_80049900(tp, 0, tx, ty);
 
-    D_80092170[i].attribute = attribute;
-    D_80092170[i].x = x - 0xA0;
-    D_80092170[i].y = y - 0x78;
-    D_80092170[i].w = w;
-    D_80092170[i].h = h;
-    D_80092170[i].tpage = tpage;
-    D_80092170[i].u = u;
-    D_80092170[i].v = v;
-    D_80092170[i].cx = cx;
-    D_80092170[i].cy = cy;
-    D_80092170[i].r = 0x80;
-    D_80092170[i].g = 0x80;
-    D_80092170[i].b = 0x80;
-    D_80092170[i].mx = 0;
-    D_80092170[i].my = 0;
-    D_80092170[i].scalex = 0x1000;
-    D_80092170[i].scaley = 0x1000;
-    D_80092170[i].rotate = 0;
+    gSprites[i].attribute = attribute;
+    gSprites[i].x = x - 0xA0;
+    gSprites[i].y = y - 0x78;
+    gSprites[i].w = w;
+    gSprites[i].h = h;
+    gSprites[i].tpage = tpage;
+    gSprites[i].u = u;
+    gSprites[i].v = v;
+    gSprites[i].cx = cx;
+    gSprites[i].cy = cy;
+    gSprites[i].r = 0x80;
+    gSprites[i].g = 0x80;
+    gSprites[i].b = 0x80;
+    gSprites[i].mx = 0;
+    gSprites[i].my = 0;
+    gSprites[i].scalex = 0x1000;
+    gSprites[i].scaley = 0x1000;
+    gSprites[i].rotate = 0;
 }
 
-/* The body of func_8001AF50. */
+/* The body of Box_Set. */
 static inline void SetBox(s32 i, s32 attribute, s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b) {
-    D_800931F8[i].attribute = attribute;
-    D_800931F8[i].x = x;
-    D_800931F8[i].y = y;
-    D_800931F8[i].w = w;
-    D_800931F8[i].h = h;
-    D_800931F8[i].r = r;
-    D_800931F8[i].g = g;
-    D_800931F8[i].b = b;
+    gBoxes[i].attribute = attribute;
+    gBoxes[i].x = x;
+    gBoxes[i].y = y;
+    gBoxes[i].w = w;
+    gBoxes[i].h = h;
+    gBoxes[i].r = r;
+    gBoxes[i].g = g;
+    gBoxes[i].b = b;
 }
 
 /* US 0x8001A1E4 */
@@ -127,24 +127,24 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
     }
     for (i = 0; i < n; i++) {
         SetSprite(5, 0, 0x2C0, 0x100, 0, 0xC8, i * 24 + 0xB0, 0x40, 0x18, 0, 0x70, 0x380, 0x1E9);
-        D_80092170[5].scaley = scale;
-        D_80092170[5].my = 12;
-        D_80092170[5].y += 12;
-        func_80035610(&D_80092170[5], &D_8005AC58[D_800972FC], 1);
+        gSprites[5].scaley = scale;
+        gSprites[5].my = 12;
+        gSprites[5].y += 12;
+        func_80035610(&gSprites[5], &gOt0[D_800972FC], 1);
         SetSprite(5, 0, 0x300, 0x100, 0, 0xD0, i * 24 + 0xB4, 0x30, 0x10,
                   D_8005228C[set][i * 2], D_8005228C[set][i * 2 + 1], 0x380, 0x1E4);
-        D_80092170[5].scaley = scale;
-        D_80092170[5].my = 8;
-        D_80092170[5].y += 8;
-        func_80035610(&D_80092170[5], &D_8005AC58[D_800972FC], 1);
+        gSprites[5].scaley = scale;
+        gSprites[5].my = 8;
+        gSprites[5].y += 8;
+        func_80035610(&gSprites[5], &gOt0[D_800972FC], 1);
         if (cur == i) {
             SetBox(2, 0x40000000, -0xA0, -0x78, 0x3C, h - 4, 0xFF, 0, 0);
         } else {
             SetBox(2, 0x40000000, -0xA0, -0x78, 0x3C, h - 4, 0, 0, 0);
         }
-        D_800931F8[2].x = 0x2A;
-        D_800931F8[2].y = i * 24 + 0x3A + yoff;
-        func_80035360(&D_800931F8[2], &D_8005AC58[D_800972FC], 1);
+        gBoxes[2].x = 0x2A;
+        gBoxes[2].y = i * 24 + 0x3A + yoff;
+        func_80035360(&gBoxes[2], &gOt0[D_800972FC], 1);
     }
     D_80092150 = ret;
     return ret;

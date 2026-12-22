@@ -18,27 +18,27 @@ typedef struct {
     s16 unk[10];
 } Struct_800EBEB0;
 
-void func_800ABF98(s16 arg0);
+void Fx_ReadUv(s16 arg0);
 
-extern u16 *D_800EB8F4;
+extern u16 *gFxReadPtr;
 extern PrimFT4 *D_800ECF98[][5];
 extern PrimFT4 *D_800EC6F0;
 extern Struct_800EBEB0 D_800EBEB0[];
 extern s16 D_800ED598[][15];
 extern s16 D_800ED480[][15];
-extern s16 D_800ECF78[];
+extern s16 gFxChargeTimer[];
 
 /* US 0x800AD4AC */
-void func_800AD4AC(s16 arg0, u8 *arg1) {
+void Fx_InitStormShotArcs(s16 arg0, u8 *arg1) {
     s16 i;
     s16 j;
     s16 k;
     PrimFT4 *p;
 
-    D_800EB8F4 = (u16 *)(arg1 + 0x980);
+    gFxReadPtr = (u16 *)(arg1 + 0x980);
     for (j = 0; j < 5; j++) {
-        D_800EB8F4 += 2;
-        func_800ABF98(j);
+        gFxReadPtr += 2;
+        Fx_ReadUv(j);
     }
     for (i = 0; i < 2; i++) {
         for (k = 0; k < 5; k++) {
@@ -62,5 +62,5 @@ void func_800AD4AC(s16 arg0, u8 *arg1) {
         D_800ED598[arg0][j] = (j << 12) / 5;
         D_800ED480[arg0][j] = k;
     }
-    D_800ECF78[arg0] = 0;
+    gFxChargeTimer[arg0] = 0;
 }

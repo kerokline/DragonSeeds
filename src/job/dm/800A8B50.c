@@ -3,7 +3,7 @@ extern u32 D_800B13CC[];
 extern u32 D_800B140C[];
 extern u32 D_800B1450[];
 /* US 0x800A8B50 (JOB/DM.X) */
-u32 *func_800A8B50(u32 *arg0) {
+u32 *Mdec_GetTables(u32 *arg0) {
     u32 *dst;
     u32 *src;
     s32 i;

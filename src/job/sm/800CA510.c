@@ -18,10 +18,10 @@ typedef struct {
 /* Functions in the US exe that are not named yet. */
 void Snd_PlaySe(s32 arg0);
 
-void func_800CA994(void);
+void JunkShop_DrawGearOffer(void);
 s32 Menu_DrawChoices(s32 arg0, s32 arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
-s16 func_800D7080(s32 arg0, s32 arg1);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 extern s32 gJunkShopStep;
 extern u8 D_80084588;
@@ -37,13 +37,13 @@ extern s16 D_8010D370;
 extern s16 D_8010D36E;
 extern s16 D_8010D372;
 extern u8 D_8010D322;
-extern s32 D_80100BD4;
-extern u8 D_80100BD0;
-extern u8 D_80100BD8;
-extern Unk24 D_80092170[];
+extern s32 gChoiceFrames;
+extern u8 gShopSlideStep;
+extern u8 gChoiceCursor;
+extern Unk24 gSprites[];
 extern s16 D_80092270;
-extern s16 D_8008A750[];
-extern s32 D_8010D144;
+extern s16 gFade[];
+extern s32 gDlgTextHasMore;
 extern s32 gDlgTextState[];
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
@@ -70,24 +70,24 @@ void JunkShop_SellTrophy(void) {
         D_8010D36E = 0;
         D_8010D372 = 0;
         D_8010D322 = 0;
-        D_80100BD4 = 0;
+        gChoiceFrames = 0;
     }
-    if (D_80092170[7].unk4 > 0) {
-        if (D_8008A750[3] == 0 && D_8008A750[0] == 0) {
-            if (D_80100BD0 < 16) {
-                D_80100BD0++;
+    if (gSprites[7].unk4 > 0) {
+        if (gFade[3] == 0 && gFade[0] == 0) {
+            if (gShopSlideStep < 16) {
+                gShopSlideStep++;
             }
-            D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-                func_800D7080(0, D_80100BD0);
+            gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+                Shop_SlideDistance(0, gShopSlideStep);
         }
         if (D_80092270 == 0) {
             D_8010D36E = 1;
         }
     }
-    if (D_8010D144 != 0 && D_8010D374 != 4) {
+    if (gDlgTextHasMore != 0 && D_8010D374 != 4) {
         Dlg_DrawNextIcon();
     }
-    if (D_8008A750[3] == 0 && D_8008A750[0] == 0 && D_8010D374 == 4) {
+    if (gFade[3] == 0 && gFade[0] == 0 && D_8010D374 == 4) {
         if (D_8010D370 == 0) {
             if (D_8010D322 < 16) {
                 D_8010D322++;
@@ -95,7 +95,7 @@ void JunkShop_SellTrophy(void) {
         } else if (D_8010D322 != 0) {
             D_8010D322--;
         }
-        func_800CA994();
+        JunkShop_DrawGearOffer();
     }
     if (D_8010D36E == 0 || gDlgTextState[6] == 0) {
         return;
@@ -107,12 +107,12 @@ void JunkShop_SellTrophy(void) {
             gJunkShopStep = 0x80000008;
         }
     } else if (D_8010D370 == 0) {
-        if (Menu_DrawChoices(D_80100BD8, 0, 2) == 0) {
+        if (Menu_DrawChoices(gChoiceCursor, 0, 2) == 0) {
             return;
         }
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
-            if (D_80100BD8 == 0) {
+            if (gChoiceCursor == 0) {
                 gDlgText = D_800FE3AC;
                 gDlgLineDone = 0;
                 D_8010D372 = 1;
@@ -131,7 +131,7 @@ void JunkShop_SellTrophy(void) {
         } else if (gPadRepeat & 0x5000) {
             if (gDlgTextState[6] != 0) {
                 Snd_PlaySe(0);
-                D_80100BD8 ^= 1;
+                gChoiceCursor ^= 1;
             }
         }
     } else if (gPadPressed & SM_PAD_CLOSE) {

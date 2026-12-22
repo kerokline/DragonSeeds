@@ -13,118 +13,118 @@ typedef struct {
     s32 unk4;
 } Struct_800EDBA8;
 
-void func_800C1184(s32 arg0);
+void Cam_SelectMode(s32 arg0);
 
-extern s32 D_800EDBFC;
-extern s16 D_800EDB7C[];
+extern s32 gFxSeqFighter;
+extern s16 gFxSeq[];
 extern Struct_800EE5B8 D_800EE5B8[];
-extern s16 D_800EC0FC[];
-extern s16 D_800EC0C8[][2];
-extern s32 D_800EDB68[][2];
-extern s32 D_800EDB78;
+extern s16 gFxFrame[];
+extern s16 gFxAction[][2];
+extern s32 gCommands[][2];
+extern s32 gBattleRound;
 extern s16 D_800EB870[];
-extern s32 D_800EF890[];
+extern s32 gSeRequest[];
 extern s32 D_800C91E8[][3];
-extern s32 D_800EDB1C;
-extern s32 D_800EDB18;
-extern s32 D_800EDB5C;
-extern s32 D_800EDC00;
+extern s32 gFlashMode;
+extern s32 gFlashStep;
+extern s32 gFlashLevel;
+extern s32 gBattleFlags;
 extern s32 D_800C7968[];
-extern Struct_800EDBA8 D_800EDBA8[];
+extern Struct_800EDBA8 gVibration[];
 
 /* US 0x800C3608 */
-void func_800C3608(void) {
+void Fx_SeqSpecial(void) {
     s32 m;
 
-    if (D_800EDB7C[D_800EDBFC] & 0x8000) {
-        D_800EDB7C[D_800EDBFC] &= 0x7FFF;
-        m = D_800EE5B8[D_800EDBFC].unk0;
-        D_800EC0FC[D_800EDBFC] = 0;
-        D_800EC0C8[m][D_800EDBFC] = 1;
-        if (D_800EDB68[D_800EDBFC ^ 1][D_800EDB78] == 5) {
-            if (D_800EE5B8[D_800EDBFC ^ 1].unk2C > 0) {
-                D_800EC0C8[m][D_800EDBFC] = 2;
+    if (gFxSeq[gFxSeqFighter] & 0x8000) {
+        gFxSeq[gFxSeqFighter] &= 0x7FFF;
+        m = D_800EE5B8[gFxSeqFighter].unk0;
+        gFxFrame[gFxSeqFighter] = 0;
+        gFxAction[m][gFxSeqFighter] = 1;
+        if (gCommands[gFxSeqFighter ^ 1][gBattleRound] == 5) {
+            if (D_800EE5B8[gFxSeqFighter ^ 1].unk2C > 0) {
+                gFxAction[m][gFxSeqFighter] = 2;
             } else {
-                D_800EC0C8[m][D_800EDBFC] = 4;
+                gFxAction[m][gFxSeqFighter] = 4;
             }
         }
-        if (D_800EE5B8[D_800EDBFC].unk4 <= 0) {
-            D_800EC0C8[m][D_800EDBFC] = 3;
+        if (D_800EE5B8[gFxSeqFighter].unk4 <= 0) {
+            gFxAction[m][gFxSeqFighter] = 3;
         }
-        D_800EB870[D_800EDBFC] = 0;
-        D_800EF890[D_800EDBFC] = D_800C91E8[0][D_800EDBFC];
+        D_800EB870[gFxSeqFighter] = 0;
+        gSeRequest[gFxSeqFighter] = D_800C91E8[0][gFxSeqFighter];
     }
-    if (D_800EC0FC[D_800EDBFC] == 0xD) {
-        D_800EDB1C = 0;
-        D_800EDB18 = 0x10;
+    if (gFxFrame[gFxSeqFighter] == 0xD) {
+        gFlashMode = 0;
+        gFlashStep = 0x10;
     }
-    if (D_800EC0FC[D_800EDBFC] == 0x11) {
-        func_800C1184(1);
+    if (gFxFrame[gFxSeqFighter] == 0x11) {
+        Cam_SelectMode(1);
     }
-    if (D_800EC0FC[D_800EDBFC] == 0x23) {
-        if (D_800EE5B8[D_800EDBFC].unk4 > 0) {
-            D_800EE5B8[D_800EDBFC].unk4--;
-            D_800EF890[D_800EDBFC] = D_800C91E8[D_800EDBFC + 1][D_800EE5B8[D_800EDBFC].unk0];
+    if (gFxFrame[gFxSeqFighter] == 0x23) {
+        if (D_800EE5B8[gFxSeqFighter].unk4 > 0) {
+            D_800EE5B8[gFxSeqFighter].unk4--;
+            gSeRequest[gFxSeqFighter] = D_800C91E8[gFxSeqFighter + 1][D_800EE5B8[gFxSeqFighter].unk0];
         }
-        D_800EDB1C = 3;
-        D_800EDB18 = 0x80;
-        D_800EDB5C = 0;
-        func_800C1184(5);
+        gFlashMode = 3;
+        gFlashStep = 0x80;
+        gFlashLevel = 0;
+        Cam_SelectMode(5);
     }
-    if (D_800EC0FC[D_800EDBFC] == 0x2F && !(D_800EDC00 & D_800C7968[D_800EDBFC ^ 1])) {
-        D_800EDB1C = 3;
-        D_800EDB18 = 0x80;
-        D_800EDB5C = 0;
-        func_800C1184(3);
-        func_800C1184(4);
-        func_800C1184(2);
-        if (D_800EDB68[D_800EDBFC ^ 1][D_800EDB78] == 5) {
-            D_800EDBA8[D_800EDBFC ^ 1].unk0 = 2;
-            if (D_800EE5B8[D_800EDBFC ^ 1].unk2C > 0) {
-                D_800EE5B8[D_800EDBFC ^ 1].unk2C--;
-                D_800EDC00 |= 0x40000;
+    if (gFxFrame[gFxSeqFighter] == 0x2F && !(gBattleFlags & D_800C7968[gFxSeqFighter ^ 1])) {
+        gFlashMode = 3;
+        gFlashStep = 0x80;
+        gFlashLevel = 0;
+        Cam_SelectMode(3);
+        Cam_SelectMode(4);
+        Cam_SelectMode(2);
+        if (gCommands[gFxSeqFighter ^ 1][gBattleRound] == 5) {
+            gVibration[gFxSeqFighter ^ 1].unk0 = 2;
+            if (D_800EE5B8[gFxSeqFighter ^ 1].unk2C > 0) {
+                D_800EE5B8[gFxSeqFighter ^ 1].unk2C--;
+                gBattleFlags |= 0x40000;
             }
-            D_800EF890[D_800EDBFC] = D_800C91E8[5][D_800EDBFC];
+            gSeRequest[gFxSeqFighter] = D_800C91E8[5][gFxSeqFighter];
         } else {
-            D_800EF890[D_800EDBFC] = D_800C91E8[D_800EDBFC + 3][D_800EE5B8[D_800EDBFC].unk0];
+            gSeRequest[gFxSeqFighter] = D_800C91E8[gFxSeqFighter + 3][D_800EE5B8[gFxSeqFighter].unk0];
         }
     }
-    if (D_800EC0FC[D_800EDBFC] == 0x39) {
-        if (D_800EDB68[D_800EDBFC ^ 1][D_800EDB78] != 5) {
-            D_800EDB1C = 1;
-            D_800EDB18 = 0x18;
-            D_800EDB5C = 0xFF;
+    if (gFxFrame[gFxSeqFighter] == 0x39) {
+        if (gCommands[gFxSeqFighter ^ 1][gBattleRound] != 5) {
+            gFlashMode = 1;
+            gFlashStep = 0x18;
+            gFlashLevel = 0xFF;
         }
     }
-    if (D_800EC0FC[D_800EDBFC] == 0x3F) {
-        func_800C1184(5);
-        if (D_800EDC00 & 0x40000) {
-            D_800EDC00 &= ~0x40000;
-            D_800EF890[D_800EDBFC] = D_800C91E8[D_800EDBFC + 1][D_800EE5B8[D_800EDBFC].unk0];
+    if (gFxFrame[gFxSeqFighter] == 0x3F) {
+        Cam_SelectMode(5);
+        if (gBattleFlags & 0x40000) {
+            gBattleFlags &= ~0x40000;
+            gSeRequest[gFxSeqFighter] = D_800C91E8[gFxSeqFighter + 1][D_800EE5B8[gFxSeqFighter].unk0];
         }
     }
-    if (D_800EC0FC[D_800EDBFC] == 0x49) {
-        if (D_800EDB68[D_800EDBFC ^ 1][D_800EDB78] == 5 && D_800EDB68[D_800EDBFC][D_800EDB78] == 4) {
-            D_800EDB1C = 3;
-            D_800EDB18 = 0x80;
-            D_800EDB5C = 0;
-            D_800EF890[D_800EDBFC] = D_800C91E8[D_800EDBFC + 3][D_800EE5B8[D_800EDBFC].unk0];
+    if (gFxFrame[gFxSeqFighter] == 0x49) {
+        if (gCommands[gFxSeqFighter ^ 1][gBattleRound] == 5 && gCommands[gFxSeqFighter][gBattleRound] == 4) {
+            gFlashMode = 3;
+            gFlashStep = 0x80;
+            gFlashLevel = 0;
+            gSeRequest[gFxSeqFighter] = D_800C91E8[gFxSeqFighter + 3][D_800EE5B8[gFxSeqFighter].unk0];
         }
     }
-    if (D_800EC0FC[D_800EDBFC] == 0x51) {
-        if (D_800EDB68[D_800EDBFC ^ 1][D_800EDB78] == 5) {
-            D_800EDB1C = 1;
-            D_800EDB18 = 0x18;
-            D_800EDB5C = 0xFF;
+    if (gFxFrame[gFxSeqFighter] == 0x51) {
+        if (gCommands[gFxSeqFighter ^ 1][gBattleRound] == 5) {
+            gFlashMode = 1;
+            gFlashStep = 0x18;
+            gFlashLevel = 0xFF;
         }
     }
-    if (D_800EC0C8[D_800EE5B8[D_800EDBFC].unk0][D_800EDBFC] == 0) {
-        func_800C1184(5);
-        D_800EDB7C[D_800EDBFC] = -1;
-        if (D_800EDB7C[D_800EDBFC ^ 1] != 1 && !(D_800EDC00 & 0x2000000)) {
-            D_800EDB1C = 1;
-            D_800EDB18 = 0x18;
-            D_800EDB5C = 0xFF;
+    if (gFxAction[D_800EE5B8[gFxSeqFighter].unk0][gFxSeqFighter] == 0) {
+        Cam_SelectMode(5);
+        gFxSeq[gFxSeqFighter] = -1;
+        if (gFxSeq[gFxSeqFighter ^ 1] != 1 && !(gBattleFlags & 0x2000000)) {
+            gFlashMode = 1;
+            gFlashStep = 0x18;
+            gFlashLevel = 0xFF;
         }
     }
 }

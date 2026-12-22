@@ -80,7 +80,7 @@ and it agrees with this table.
 | `CM.X` | 6 | Memory cards, "select a dragon", "ready" | A two-player team battle setup |
 | `TM.X` | 8 | Two memory cards, a trade amount, save | Two-player trade |
 | `VM.X` | 8 | Two memory cards, a wager, weapon checks, rematch, save | Two-player battle setup, with a wager |
-| `VS.X` | 0 | None | The 3D battle (guess: it has no text, and no other overlay is left for the battle) |
+| `VS.X` | 0 | None | The 3D battle (measured: [`battle.md`](battle.md)) |
 
 ## Name tables that many overlays share
 
@@ -90,7 +90,7 @@ Each overlay has its own copy. The same data is at these addresses:
 |---|---|---|---|---|---|---|
 | Attribute names, then weapon and reflector names | 2159 | `0x800A1B00` | `0x800A954C` | `0x800DDBA8`, `0x800F6DF4`, `0x800FB54C` | `0x800A6214` | `0x800A86FC` |
 | Species names, each with an A form and a B form | 354 | `0x800A3458` | | `0x800DF9F8` | `0x800A7B6C` | `0x800AA054` |
-| Names of the 464 dragons of the fixed list: the wild dragons of the forest in SM ([`forest.md`](forest.md)) and the team roster in CM ([`two-player.md`](two-player.md)). The DM copy is not read | 4635 | `0x800A37A8` | `0x800AB424` | `0x800DFD50` | | |
+| Names of the 464 dragons of the fixed list: the wild dragons of the forest in SM ([`forest.md`](forest.md)) and the team roster in CM ([`two-player.md`](two-player.md)). The DM copy is read only by the dragon viewer `Debug_ViewDragons` (DM `0x800A06CC`) | 4635 | `0x800A37A8` | `0x800AB424` | `0x800DFD50` | | |
 | Month names | 107 | | `0x800B0A14` | `0x800E4CD8` | `0x800A807C` | `0x800AA58C` |
 
 SM has three copies of the gear names. This fits three source files that
@@ -162,4 +162,4 @@ breeding, naming, Biobank, Nursery, minigames.
 2. Read the breeding code (`0x800CD6C4`, `0x800CE514`) and the name check
    (`0x800CE924`): they index the two word lists, so they give the layout
    of the dragon record.
-3. Read the loader's callers to measure which mode loads each overlay.
+3. Done: [`modes.md`](modes.md) has the mode that loads each overlay.

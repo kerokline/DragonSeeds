@@ -13,7 +13,7 @@ extern u16 D_8008BAAE;
 
 /* US 0x80016E48: decode the whole LZSS stream that 0x80016AE0 started.
  * The same loop as 0x80016B78, with no chunk stop and no call. */
-u8 func_80016E48(void) {
+u8 Lzss_DecodeAll(void) {
     u32 i;
     s32 *p;
     u32 flags;

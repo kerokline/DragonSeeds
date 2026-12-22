@@ -6,15 +6,15 @@ typedef struct {
     u8 pad18[0xC];
 } Struct_800EEDF8;
 
-extern s32 D_800EE5B0;
-extern s32 D_800EDB38[];
+extern s32 gCommandUser;
+extern s32 gPendingDamage[];
 extern s32 D_800C7968[];
-extern Struct_800EEDF8 D_800EEDF8[];
-extern s32 D_800EDC00;
+extern Struct_800EEDF8 gFighterStatus[];
+extern s32 gBattleFlags;
 
 /* US 0x800BC1CC */
-void func_800BC1CC(void) {
-    if (D_800EDB38[D_800EE5B0] == -1 || (D_800EDC00 & D_800C7968[D_800EE5B0])) {
-        D_800EEDF8[D_800EE5B0].unk14 += 10;
+void Battle_CmdWait(void) {
+    if (gPendingDamage[gCommandUser] == -1 || (gBattleFlags & D_800C7968[gCommandUser])) {
+        gFighterStatus[gCommandUser].unk14 += 10;
     }
 }

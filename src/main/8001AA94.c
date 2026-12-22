@@ -14,7 +14,7 @@ extern s16 D_80097260[2];
 extern s16 D_80097264[2];
 
 /* US 0x8001AA94 */
-void func_8001AA94(Unk0C *arg0, s16 x0, s16 y0, s16 x1, s16 y1) {
+void Gfx_SetClipAreas(Unk0C *arg0, s16 x0, s16 y0, s16 x1, s16 y1) {
     RECT rect;
     u16 i;
     s16 w;

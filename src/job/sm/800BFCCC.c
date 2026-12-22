@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* US 0x800BFCCC */
-s32 func_800BFCCC(s32 arg0, s32 arg1) {
+s32 Menu_OpenScale(s32 arg0, s32 arg1) {
     s32 ret = 0;
 
     if (arg0 >= arg1) {

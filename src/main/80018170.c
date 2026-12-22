@@ -26,7 +26,7 @@ extern Unk8008D800 gCardRequest;
 extern u8 gSave[];
 
 /* US 0x80018170 */
-void func_80018170(void) {
+void Card_Init(void) {
     s32 i;
     s32 j;
 

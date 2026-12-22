@@ -1,0 +1,41 @@
+// Region map for US JOB/CM.X: names of functions and objects in this
+// overlay (US disc). All seven overlays load at 0x8009D718, so each
+// overlay has its own file. Names of exe objects are in
+// config/symbol_addrs.us.txt. The evidence for each name is in
+// docs/names.md.
+Team_Run = 0x800A1A94; // type:func
+Team_Load = 0x8009D7D0; // type:func
+Team_Setup = 0x8009D950; // type:func
+Team_Round = 0x8009F830; // type:func
+Team_Result = 0x800A0D18; // type:func
+Team_RunSetupPanel = 0x8009DF18; // type:func
+Team_RunRoundPanel = 0x800A03D8; // type:func
+Team_MakeFromCard = 0x8009F43C; // type:func
+Team_CalcStat = 0x8009EFF0; // type:func
+Card_PollBoth = 0x8009F1DC; // type:func
+Card_ResetPoll = 0x800A1994; // type:func
+Menu_DrawFrame = 0x800A09E0; // type:func
+Text_DrawNumber = 0x800A15D8; // type:func
+Gear_Level = 0x800A19E0; // type:func
+gTeamSteps = 0x800A82BC;
+gTeamPanels = 0x800A84A8;
+gTeamIds = 0x800A8440;
+gTeamWinner = 0x800A8430;
+gTeamCarryHp = 0x800A8498;
+gCardPoll = 0x800A84E8;
+gCardPollStep = 0x800A8490;
+gRosterNames = 0x800A37A8;
+gRosterForms = 0x800A5BE8;
+gRosterStats = 0x800A66C8;
+gRosterProductIds = 0x800A3728;
+gMenuFrameTimer = 0x800A8458;
+gMenuFramePalettes = 0x800A83E0;
+gDigitUv = 0x800A83F0;
+gMenuButtons = 0x800A815C;
+gModelForms = 0x800A81FC;
+gPictureRects = 0x800A82CC;
+gPanelQuitFlags = 0x800A8438;
+gWeaponStats = 0x800A2BE8;
+gReflectorStats = 0x800A30A4;
+gSpeciesNames = 0x800A3458;
+gTypeNames = 0x800A1B00;

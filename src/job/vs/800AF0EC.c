@@ -47,10 +47,10 @@ typedef struct {
 
 s32 func_800340D0(s32 arg0);
 s32 func_800341A0(s32 arg0);
-void func_800B9518(SVECTOR *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-void func_800B0E98(u8 *arg0, void *arg1, void *arg2, void *arg3, void *arg4, void *arg5, void *arg6, void *arg7, void *arg8);
+void Fx_MakeRingUpright(SVECTOR *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+void Fx_LoadMeshFlat(u8 *arg0, void *arg1, void *arg2, void *arg3, void *arg4, void *arg5, void *arg6, void *arg7, void *arg8);
 
-extern u8 *D_800C9334;
+extern u8 *gFxPrimAlloc;
 extern u8 *D_800CB220[];
 extern u8 *D_800CB3C0[];
 extern POLY_FT3 *D_800CB650[];
@@ -80,14 +80,14 @@ extern Struct_800C4A18 D_800C4A54;
 extern SVECTOR D_800C9800[];
 
 /* JP: US 0x800AE9E0 has no JP twin. Its body is inlined here. */
-static inline void func_800AE9E0(s32 arg0) {
+static inline void Fx_InitShotRings(s32 arg0) {
     POLY_FT4 *p;
     POLY_FT4 *p2;
     Struct_800C4A18 *src;
     Struct_800C4A18 *src2;
     s32 i;
 
-    func_800B9518(D_800C9800, 400, 300, -200, 16);
+    Fx_MakeRingUpright(D_800C9800, 400, 300, -200, 16);
     src = &D_800C4A18;
     for (i = 0, p = (POLY_FT4 *)D_800C9900[arg0 * 2]; i < 48; i++, p++) {
         p->tag = 0x09000000;
@@ -109,11 +109,11 @@ static inline void func_800AE9E0(s32 arg0) {
     }
 }
 #else
-void func_800AE9E0(s32 arg0);
+void Fx_InitShotRings(s32 arg0);
 #endif
 
 /* US 0x800AF0EC */
-void func_800AF0EC(s32 arg0, u8 *arg1) {
+void Fx_InitShotStormLarge(s32 arg0, u8 *arg1) {
     s32 i;
     s32 j;
     s32 k;
@@ -130,7 +130,7 @@ void func_800AF0EC(s32 arg0, u8 *arg1) {
     Struct_800C4A18 *src;
     Struct_800C4A18 *src2;
 
-    base = D_800C9334;
+    base = gFxPrimAlloc;
     for (i = 0; i < 2; i++) {
         k = arg0 * 2 + i;
         D_800CB220[k] = base + i * 0x200;
@@ -141,9 +141,9 @@ void func_800AF0EC(s32 arg0, u8 *arg1) {
         D_800C9900[k] = base + 0x2880 + i * 0x780;
         D_800CB800[k] = (POLY_FT4 *)(base + 0x3780 + i * 0x280);
     }
-    D_800C9334 += 0x4180;
-    func_800AE9E0(arg0);
-    func_800B9518(D_800CA690, 40, 40, 0x1000, 8);
+    gFxPrimAlloc += 0x4180;
+    Fx_InitShotRings(arg0);
+    Fx_MakeRingUpright(D_800CA690, 40, 40, 0x1000, 8);
     vt = D_800CB3E0;
     vt->vx = 0;
     vt->vy = 0;
@@ -176,7 +176,7 @@ void func_800AF0EC(s32 arg0, u8 *arg1) {
     }
     for (i = 0; i < 2; i++) {
         k = arg0 * 2 + i;
-        func_800B0E98(arg1 + 0x7CEE, D_800CAFD0, D_800CAFE0, D_800CB1B0, D_800CB1C0,
+        Fx_LoadMeshFlat(arg1 + 0x7CEE, D_800CAFD0, D_800CAFE0, D_800CB1B0, D_800CB1C0,
                       D_800CB220[k], D_800CB230, D_800CB240, D_800CB3C0[k]);
         for (j = 0; j < 16; j++) {
             p3 = &D_800CB650[k][j];

@@ -15,10 +15,10 @@ typedef struct {
 
 void func_80037EB0(void *base);
 void func_80037A10(s32 offset, u16 point, GsOT *ot);
-extern GsOT D_8005AC58[2];
-extern GsOT D_8005AC80[2];
-extern GsOT D_8008A7B0[2];
-extern GsOT D_8008A7D8[2];
+extern GsOT gOt0[2];
+extern GsOT gOt1[2];
+extern GsOT gOt2[2];
+extern GsOT gOt3[2];
 extern GsOT_TAG D_80088698[2][1 << 4];
 extern GsOT_TAG D_80088718[2][1 << 10];
 extern GsOT_TAG D_80086448[2][1 << 2];
@@ -31,35 +31,35 @@ extern u8 D_8005B2F8[];
 extern u8 D_8006FB18[];
 
 /* US 0x80013844 */
-void func_80013844(void) {
-    D_8005AC58[0].length = 4;
-    D_8005AC58[0].org = D_80088698[0];
-    D_8005AC58[1].length = 4;
-    D_8005AC58[1].org = D_80088698[1];
-    D_8005AC80[0].length = 10;
-    D_8005AC80[0].org = D_80088718[0];
-    D_8005AC80[1].length = 10;
-    D_8005AC80[1].org = D_80088718[1];
-    D_8008A7B0[0].length = 2;
-    D_8008A7B0[0].org = D_80086448[0];
-    D_8008A7B0[1].length = 2;
-    D_8008A7B0[1].org = D_80086448[1];
-    D_8008A7D8[0].length = 2;
-    D_8008A7D8[0].org = D_80086468[0];
-    D_8008A7D8[1].length = 2;
-    D_8008A7D8[1].org = D_80086468[1];
+void Gfx_InitOts(void) {
+    gOt0[0].length = 4;
+    gOt0[0].org = D_80088698[0];
+    gOt0[1].length = 4;
+    gOt0[1].org = D_80088698[1];
+    gOt1[0].length = 10;
+    gOt1[0].org = D_80088718[0];
+    gOt1[1].length = 10;
+    gOt1[1].org = D_80088718[1];
+    gOt2[0].length = 2;
+    gOt2[0].org = D_80086448[0];
+    gOt2[1].length = 2;
+    gOt2[1].org = D_80086448[1];
+    gOt3[0].length = 2;
+    gOt3[0].org = D_80086468[0];
+    gOt3[1].length = 2;
+    gOt3[1].org = D_80086468[1];
     D_8005ACAC = 0;
     D_8005ACAE = 5;
     D_8008A848 = 11;
     D_8008A84A = 13;
     func_80037EB0(D_8005B2F8);
-    func_80037A10(0, D_8005ACAC, &D_8005AC58[0]);
-    func_80037A10(0, D_8005ACAE, &D_8005AC80[0]);
-    func_80037A10(0, D_8008A848, &D_8008A7B0[0]);
-    func_80037A10(0, D_8008A84A, &D_8008A7D8[0]);
+    func_80037A10(0, D_8005ACAC, &gOt0[0]);
+    func_80037A10(0, D_8005ACAE, &gOt1[0]);
+    func_80037A10(0, D_8008A848, &gOt2[0]);
+    func_80037A10(0, D_8008A84A, &gOt3[0]);
     func_80037EB0(D_8006FB18);
-    func_80037A10(0, D_8005ACAC, &D_8005AC58[1]);
-    func_80037A10(0, D_8005ACAE, &D_8005AC80[1]);
-    func_80037A10(0, D_8008A848, &D_8008A7B0[1]);
-    func_80037A10(0, D_8008A84A, &D_8008A7D8[1]);
+    func_80037A10(0, D_8005ACAC, &gOt0[1]);
+    func_80037A10(0, D_8005ACAE, &gOt1[1]);
+    func_80037A10(0, D_8008A848, &gOt2[1]);
+    func_80037A10(0, D_8008A84A, &gOt3[1]);
 }

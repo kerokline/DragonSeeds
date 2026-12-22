@@ -52,7 +52,7 @@ typedef struct {
 } QuadIdx;
 
 /* US 0x800B0B68 */
-void func_800B0B68(u16 *p, s16 *nvert, SVECTOR *vert, s16 *ntri, TriIdx *tri,
+void Fx_LoadMeshShaded(u16 *p, s16 *nvert, SVECTOR *vert, s16 *ntri, TriIdx *tri,
                    POLY_GT3 *gt3, s16 *nquad, QuadIdx *quad, POLY_GT4 *gt4) {
     s32 i;
 

@@ -45,7 +45,7 @@ void func_80036790(GsCOORDINATE2 *arg0, GsCOORDINATE2 *arg1);
 void func_800385E0(GsCOORDINATE2 *arg0, MATRIX *arg1);
 s32 func_80035060(s32 arg0, s32 arg1);
 
-extern Struct_800EDBE0 D_800EDBE0;
+extern Struct_800EDBE0 gCamOrbit;
 extern VECTOR D_800EDB48;
 extern GsRVIEW2 gCamView;
 extern GsCOORDINATE2 D_80091E98;
@@ -53,7 +53,7 @@ extern s32 D_8008D624;
 extern Struct_800FBA10 D_800FBA10;
 
 /* US 0x800C0D84 */
-void func_800C0D84(void) {
+void Cam_ApplyOrbit(void) {
     MATRIX m;
     MATRIX m2;
     GsCOORDINATE2 coord;
@@ -61,8 +61,8 @@ void func_800C0D84(void) {
     s32 dx;
     s32 dz;
 
-    func_80034DD0(&D_800EDBE0.rot, &m);
-    func_800343E0(&m, &D_800EDBE0.pos, &D_800EDB48);
+    func_80034DD0(&gCamOrbit.rot, &m);
+    func_800343E0(&m, &gCamOrbit.pos, &D_800EDB48);
     gCamView.vpx = D_800EDB48.vx + gCamView.vrx;
     gCamView.vpy = D_800EDB48.vy + gCamView.vry;
     gCamView.vpz = D_800EDB48.vz + gCamView.vrz;

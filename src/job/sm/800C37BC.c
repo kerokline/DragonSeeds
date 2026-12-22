@@ -5,7 +5,7 @@ void Snd_PlaySe(s32 arg0);
 
 void WeaponShop_DrawStock(s32 arg0);
 void Dlg_DrawNextIcon(void);
-s16 func_800D7080(s32 arg0, s32 arg1);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 #ifdef VERSION_JP
 /* JP reads the two tables as byte pairs, and the struct is shorter. */
@@ -56,14 +56,14 @@ typedef struct {
 #endif
 
 extern s32 gWeaponShopStep;
-extern u8 D_800F874D;
+extern u8 gShopGearKind;
 extern Unk84350 gSave;
 extern const u8 D_8009E0DC[];
 extern const u8 D_8009E0E0[];
 extern u8 D_800F8750[][8];
 extern u8 D_800F8768[][8];
-extern s16 D_800F7EDC[][6];
-extern s16 D_800F8398[][6];
+extern s16 gShopWeaponStats[][6];
+extern s16 gShopReflectorStats[][6];
 extern u8 D_8010D34C;
 extern u8 D_8010D323;
 extern u8 D_8010D322;
@@ -72,8 +72,8 @@ extern u8 D_800FA2E0[];
 extern u8 D_800FA3EC[];
 extern u8 gDlgLineDone;
 extern s16 D_8010DAE4;
-extern u8 D_80100BD0;
-extern Unk24 D_80092170[];
+extern u8 gShopSlideStep;
+extern Unk24 gSprites[];
 extern s16 D_80092270;
 extern s32 gDlgTextState[];
 extern s32 gDlgTextDone;
@@ -85,15 +85,15 @@ void WeaponShop_SendHome(void) {
 
     if (gWeaponShopStep < 0) {
         gWeaponShopStep &= 0x7FFFFFFF;
-        switch ((D_800F874D >> 1) & 1) {
+        switch ((gShopGearKind >> 1) & 1) {
         case 0:
-            switch (D_800F874D & 1) {
+            switch (gShopGearKind & 1) {
             case 0:
                 if (UNK239_PAIR(D_8009E0DC[D_8010D34C] +
                             D_800F8750[D_8010D34C][D_8010D323] - 0x2C) >= 200) {
                     gDlgText = D_800FA3EC;
                     gSave.unk224 +=
-                        D_800F7EDC[idx = (D_8009E0DC[D_8010D34C] +
+                        gShopWeaponStats[idx = (D_8009E0DC[D_8010D34C] +
                                           D_800F8750[D_8010D34C][D_8010D323] - 0x2C) * 2][0];
                     if (gSave.unk224 > 99999999) {
                         gSave.unk224 = 99999999;
@@ -110,7 +110,7 @@ void WeaponShop_SendHome(void) {
                             D_800F8768[D_8010D34C][D_8010D323] - 5) >= 200) {
                     gDlgText = D_800FA3EC;
                     gSave.unk224 +=
-                        D_800F8398[idx = (D_8009E0E0[D_8010D34C] +
+                        gShopReflectorStats[idx = (D_8009E0E0[D_8010D34C] +
                                           D_800F8768[D_8010D34C][D_8010D323] - 5) * 2][0];
                     if (gSave.unk224 > 99999999) {
                         gSave.unk224 = 99999999;
@@ -125,7 +125,7 @@ void WeaponShop_SendHome(void) {
             }
             break;
         case 1:
-            switch (D_800F874D & 1) {
+            switch (gShopGearKind & 1) {
             case 0:
                 UNK239_AT(gSave.unk38F)++;
                 gDlgText = D_800FA2E0;
@@ -146,12 +146,12 @@ void WeaponShop_SendHome(void) {
     if (D_8010DAE4 < 0x128 && D_8010D322 < 16) {
         D_8010D322++;
         WeaponShop_DrawStock(1);
-    } else if (D_80092170[7].unk4 > 0) {
-        if (D_80100BD0 < 16) {
-            D_80100BD0++;
+    } else if (gSprites[7].unk4 > 0) {
+        if (gShopSlideStep < 16) {
+            gShopSlideStep++;
         }
-        D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-            func_800D7080(0, D_80100BD0);
+        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+            Shop_SlideDistance(0, gShopSlideStep);
         gDlgLineDone = 0;
     }
 #ifdef VERSION_JP

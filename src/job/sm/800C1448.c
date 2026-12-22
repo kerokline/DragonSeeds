@@ -4,28 +4,28 @@
 void Snd_PlaySe(s32 arg0);
 
 void WeaponShop_DrawStock(s32 arg0);
-u8 func_800D360C(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_800D70C4(s32 arg0);
-s16 func_800D7080(s32 arg0, s32 arg1);
+u8 Shop_DrawMenu(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void Shop_DrawButtonHelp(s32 arg0);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 extern s32 gWeaponShopStep;
 extern void *gDlgText;
 extern u8 D_800F9F9C[];
 extern u8 D_800F89C4[];
 extern u8 gDlgLineDone;
-extern u8 D_80100BD2;
-extern u8 D_80100BD1;
-extern u8 D_80100BD0;
-extern u8 D_8010DAF4;
+extern u8 gShopMenuCursor;
+extern u8 gShopMenuOpen;
+extern u8 gShopSlideStep;
+extern u8 gShopMenuFrames;
 extern u8 D_8010D322;
 extern s32 D_8010D294;
 extern s16 D_80092270;
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern s32 gDlgTextDone;
 extern s32 gPadPaused;
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
-extern u8 D_800F874D;
+extern u8 gShopGearKind;
 
 /* US also tests gDlgLineDone before it reads the pad. JP does not. */
 #ifdef VERSION_JP
@@ -40,9 +40,9 @@ void WeaponShop_Browse(void) {
         gWeaponShopStep &= 0x7FFFFFFF;
         gDlgText = D_800F9F9C;
         gDlgLineDone = 0;
-        D_80100BD2 = 0;
-        D_80100BD1 = 0;
-        D_8010DAF4 = 0;
+        gShopMenuCursor = 0;
+        gShopMenuOpen = 0;
+        gShopMenuFrames = 0;
         if (D_80092270 == 0) {
             D_8010D294 = 0;
         } else {
@@ -54,48 +54,48 @@ void WeaponShop_Browse(void) {
         if (D_8010D322 < 16) {
             D_8010D322++;
             WeaponShop_DrawStock(1);
-        } else if (D_80092170[7].unk4 > 0) {
-            if (D_80100BD0 < 16) {
-                D_80100BD0++;
+        } else if (gSprites[7].unk4 > 0) {
+            if (gShopSlideStep < 16) {
+                gShopSlideStep++;
             }
-            D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-                func_800D7080(0, D_80100BD0);
+            gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+                Shop_SlideDistance(0, gShopSlideStep);
         }
     }
     if (D_80092270 != 0x100 && gDlgTextDone != 0) {
-        D_80100BD1 = func_800D360C(D_800F89C4, 2, D_80100BD2, D_8010DAF4);
+        gShopMenuOpen = Shop_DrawMenu(D_800F89C4, 2, gShopMenuCursor, gShopMenuFrames);
 #ifdef VERSION_JP
-        if (D_8010DAF4 < 12) {
-            D_8010DAF4++;
+        if (gShopMenuFrames < 12) {
+            gShopMenuFrames++;
         }
 #else
-        if (D_8010DAF4 < 12 && gPadPaused == 0) {
-            D_8010DAF4++;
+        if (gShopMenuFrames < 12 && gPadPaused == 0) {
+            gShopMenuFrames++;
         }
-        if (D_80100BD1 != 0) {
-            func_800D70C4(3);
+        if (gShopMenuOpen != 0) {
+            Shop_DrawButtonHelp(3);
         }
 #endif
     }
     if (gPadPressed & SM_PAD_OK) {
-        if (gDlgTextDone != 0 && D_80100BD1 != 0 && TEXT_DONE) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && TEXT_DONE) {
             Snd_PlaySe(1);
             gWeaponShopStep = 0x80000006;
-            D_800F874D = D_80100BD2;
+            gShopGearKind = gShopMenuCursor;
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (gDlgTextDone != 0 && D_80100BD1 != 0 && TEXT_DONE) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && TEXT_DONE) {
             Snd_PlaySe(4);
-            D_80100BD2 = 0;
+            gShopMenuCursor = 0;
             gWeaponShopStep = 0x80000002;
         }
     } else if (gPadRepeat & 0x5000) {
-        if (gDlgTextDone != 0 && D_80100BD1 != 0 && TEXT_DONE) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && TEXT_DONE) {
             Snd_PlaySe(0);
-            if (D_80100BD2 == 0) {
-                D_80100BD2 = 1;
-            } else if (D_80100BD2 == 1) {
-                D_80100BD2 = 0;
+            if (gShopMenuCursor == 0) {
+                gShopMenuCursor = 1;
+            } else if (gShopMenuCursor == 1) {
+                gShopMenuCursor = 0;
             }
         }
     }

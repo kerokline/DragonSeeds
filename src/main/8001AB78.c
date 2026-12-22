@@ -19,7 +19,7 @@ void func_80037CF0(u32 *tim, GsIMAGE *image);
 void func_80046F18(RECT *rect, u32 *data);
 
 /* US 0x8001AB78 */
-void func_8001AB78(u32 *tim) {
+void Tim_Load(u32 *tim) {
     RECT rect;
     GsIMAGE image;
 

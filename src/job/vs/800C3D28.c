@@ -6,21 +6,21 @@ typedef struct {
     s16 unk14[2];
 } Struct_800EC0C8;
 
-extern s32 D_800EDBFC;
-extern s16 D_800EDB7C[];
-extern s16 D_800EC0FC[];
+extern s32 gFxSeqFighter;
+extern s16 gFxSeq[];
+extern s16 gFxFrame[];
 extern s16 D_800EB870[];
-extern Struct_800EC0C8 D_800EC0C8;
+extern Struct_800EC0C8 gFxAction;
 
 /* US 0x800C3D28 */
-void func_800C3D28(void) {
-    if (D_800EDB7C[D_800EDBFC] & 0x8000) {
-        D_800EDB7C[D_800EDBFC] &= 0x7FFF;
-        D_800EC0FC[D_800EDBFC] = 0;
-        D_800EB870[D_800EDBFC] = 0;
-        D_800EC0C8.unk10[D_800EDBFC] = 1;
+void Fx_SeqDefeat(void) {
+    if (gFxSeq[gFxSeqFighter] & 0x8000) {
+        gFxSeq[gFxSeqFighter] &= 0x7FFF;
+        gFxFrame[gFxSeqFighter] = 0;
+        D_800EB870[gFxSeqFighter] = 0;
+        gFxAction.unk10[gFxSeqFighter] = 1;
     }
-    if (D_800EC0C8.unk10[D_800EDBFC] == 0) {
-        D_800EDB7C[D_800EDBFC] = -1;
+    if (gFxAction.unk10[gFxSeqFighter] == 0) {
+        gFxSeq[gFxSeqFighter] = -1;
     }
 }

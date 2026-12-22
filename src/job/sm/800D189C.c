@@ -61,12 +61,12 @@ typedef struct {
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_800168F4(void *arg0, void *arg1);
-void func_800199AC(s32 arg0, s32 arg1, s32 arg2);
-void func_80019B74(s32 arg0, s32 arg1, s32 arg2);
-void func_80019E44(s32 arg0, s32 arg1);
-void func_80019F28(void);
-void func_8001AFEC(s32 arg0, s32 arg1);
+void File_Load(void *arg0, void *arg1);
+void Model_UnpackGear(s32 arg0, s32 arg1, s32 arg2);
+void Model_LinkObjects(s32 arg0, s32 arg1, s32 arg2);
+void Model_Draw(s32 arg0, s32 arg1);
+void Model_InitCoords(void);
+void Model_SetAnim(s32 arg0, s32 arg1);
 void func_80035440(void *arg0, void *arg1, s32 arg2);
 void func_80035E30(Unk24 *arg0, void *arg1, s32 arg2);
 u16 func_80049940(s32 arg0, s32 arg1);
@@ -75,10 +75,10 @@ void func_800499C0(void *arg0, s32 arg1);
 void func_800499F0(void *arg0, s32 arg1);
 void func_80049A20(void *arg0);
 void func_80049A40(void *arg0);
-void func_800D6870(Unk24 a, Unk24 b);
-void func_800D6D34(void);
+void Shop_DrawFace(Unk24 a, Unk24 b);
+void Nursery_TakeDragon(void);
 void Dlg_DrawNextIcon(void);
-s16 func_800D7080(s32 arg0, s32 arg1);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 typedef struct {
 #ifdef VERSION_JP
@@ -121,29 +121,29 @@ typedef struct {
     /* 0x8 */ u8 unk8[0xC];
 } Unk5AC58;
 
-extern Unk5AC58 D_8005AC58[];
-extern u8 D_8005AC80[][20];
+extern Unk5AC58 gOt0[];
+extern u8 gOt1[][20];
 extern Unk84350 gSave;
-extern s16 D_8008A750[];
+extern s16 gFade[];
 extern s32 gPadPressed;
-extern Unk91DF8 D_80091DF8;
-/* The same address as D_80091DF8.unk1C. The game writes it through its own
+extern Unk91DF8 gModelCoords;
+/* The same address as gModelCoords.unk1C. The game writes it through its own
  * symbol (a lui of its own), so it is declared apart. */
 extern s32 D_80091E14;
-extern s16 D_80092028[3];
+extern s16 gModelRots[3];
 extern Unk92158 D_80092158[];
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern Unk24 D_8009226C;
 extern s16 D_800972FC;
 extern u8 D_8009FB9C[];
-extern u8 D_80100BD0;
-extern u8 D_80100BD2;
+extern u8 gShopSlideStep;
+extern u8 gShopMenuCursor;
 extern u8 gDlgLineDone;
 extern u8 D_8010877C[];
 extern void *D_80109648[];
 extern u8 D_80109764[];
 extern s32 gDlgTextDone;
-extern s32 D_8010D144;
+extern s32 gDlgTextHasMore;
 extern POLY_FT4 D_8010D3E8;
 extern u8 D_8010D410;
 extern u8 D_8010D411;
@@ -156,11 +156,11 @@ extern void *gDlgText;
 /* US 0x800D189C */
 void Nursery_ShowDragon(void) {
     s16 v;
-    /* A pointer to D_80091DF8. It keeps the address in one register up to
+    /* A pointer to gModelCoords. It keeps the address in one register up to
      * the call to func_80049960, as in retail. */
     Unk91DF8 *rec;
 
-    if (gNurseryStep < 0 && D_8008A750[3] == 0) {
+    if (gNurseryStep < 0 && gFade[3] == 0) {
         gNurseryStep &= 0x7FFFFFFF;
         if (gSave.unkBE6 < 4) {
             switch ((gSave.unkC44 >> 11) & 1) {
@@ -179,15 +179,15 @@ void Nursery_ShowDragon(void) {
             }
         }
         gDlgLineDone = 0;
-        func_800D6D34();
-        func_800199AC(0, 0, 0);
-        func_80019F28();
-        func_80019B74(0, 1, 1);
-        func_8001AFEC(0, 0);
-        rec = &D_80091DF8;
-        D_80092028[0] = -0x20;
-        D_80092028[1] = 0x850;
-        D_80092028[2] = 0x800;
+        Nursery_TakeDragon();
+        Model_UnpackGear(0, 0, 0);
+        Model_InitCoords();
+        Model_LinkObjects(0, 1, 1);
+        Model_SetAnim(0, 0);
+        rec = &gModelCoords;
+        gModelRots[0] = -0x20;
+        gModelRots[1] = 0x850;
+        gModelRots[2] = 0x800;
         rec->unk18 = -0xF0;
         rec->unk1C = 0x1A0;
         rec->unk20 = 0x1500;
@@ -234,7 +234,7 @@ void Nursery_ShowDragon(void) {
         D_80092158[0].unk4 = 0xE1000000;
         D_80092158[1].unk3 = 1;
         D_80092158[1].unk4 = 0xE1000000;
-        func_80049960(D_8005AC58[D_800972FC].unk4 + 0x10, &D_80092158[D_800972FC],
+        func_80049960(gOt0[D_800972FC].unk4 + 0x10, &D_80092158[D_800972FC],
                       rec);
         func_80049A20(&D_8010D3E8);
         func_800499C0(&D_8010D3E8, 0);
@@ -263,32 +263,32 @@ void Nursery_ShowDragon(void) {
         D_8010D410 = 0;
         D_8010D411 = 0;
     }
-    func_80019E44(0, 0);
-    if (D_8008A750[3] == 0) {
-        if (D_8008A750[0] == 0) {
+    Model_Draw(0, 0);
+    if (gFade[3] == 0) {
+        if (gFade[0] == 0) {
             if (D_8010D410 == 0) {
-                if (D_8010D144 != 0) {
+                if (gDlgTextHasMore != 0) {
                     Dlg_DrawNextIcon();
                 }
-                func_800D6870(D_80092170[8], D_80092170[9]);
+                Shop_DrawFace(gSprites[8], gSprites[9]);
                 if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && D_8010D410 == 0) {
                     Fade_Start(0x10001, 0x30, 0x60000000, 0);
                     D_8010D410 = 1;
                 }
             }
         } else if (D_8010D410 != 0) {
-            D_80100BD0 = 0;
-            v = func_800D7080(0, 0);
-            D_80092170[9].unk4 = v;
-            D_80092170[8].unk4 = v;
-            D_80092170[7].unk4 = v;
-            D_80100BD2 = 2;
+            gShopSlideStep = 0;
+            v = Shop_SlideDistance(0, 0);
+            gSprites[9].unk4 = v;
+            gSprites[8].unk4 = v;
+            gSprites[7].unk4 = v;
+            gShopMenuCursor = 2;
             gLabRoom = 0x80000001;
             gReceptionStep = 0x80000002;
-            func_800168F4(D_8009FB9C, (void *)0x80160000);
+            File_Load(D_8009FB9C, (void *)0x80160000);
         }
     }
-    func_80035E30(&D_8009226C, D_8005AC58[D_800972FC].unk0, 1);
+    func_80035E30(&D_8009226C, gOt0[D_800972FC].unk0, 1);
     if (D_8010D411 != 0) {
         func_80049A40(&D_8010DAB8);
         func_800499C0(&D_8010DAB8, 1);
@@ -313,8 +313,8 @@ void Nursery_ShowDragon(void) {
         D_8010DAB8.r3 = 0;
         D_8010DAB8.g3 = 0;
         D_8010DAB8.b3 = 0;
-        func_80035440(&D_8010DAB8, D_8005AC80[D_800972FC], 1);
+        func_80035440(&D_8010DAB8, gOt1[D_800972FC], 1);
     }
-    func_80035440(&D_8010D3E8, D_8005AC80[D_800972FC], 1);
+    func_80035440(&D_8010D3E8, gOt1[D_800972FC], 1);
     D_8010D411 = 1;
 }

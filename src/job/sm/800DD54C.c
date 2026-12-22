@@ -4,10 +4,10 @@
 void func_80035440(void *arg0, void *arg1, s32 arg2);
 
 extern s16 D_800972FC;
-extern u8 D_8010DEF0[];
-extern u8 D_8008A7D8[][20];
+extern u8 gMiniGameTextBox[];
+extern u8 gOt3[][20];
 
 /* US 0x800DD54C */
-void func_800DD54C(void) {
-    func_80035440(D_8010DEF0, D_8008A7D8[D_800972FC], 0);
+void SpecialGame_DrawTextBox(void) {
+    func_80035440(gMiniGameTextBox, gOt3[D_800972FC], 0);
 }

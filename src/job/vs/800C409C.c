@@ -11,73 +11,73 @@ typedef struct {
     s32 unk8;
 } Struct_8009E674;
 
-void func_80015810(s32 arg0, s32 arg1, s32 arg2);
+void Pad_SetVibration(s32 arg0, s32 arg1, s32 arg2);
 
 extern s16 D_80084342;
-extern Struct_800EDBA8 D_800EDBA8[];
-extern s32 D_800EDC00;
+extern Struct_800EDBA8 gVibration[];
+extern s32 gBattleFlags;
 extern Struct_8009E674 D_8009E674[];
 
 /* US 0x800C409C */
-void func_800C409C(void) {
+void Battle_UpdateVibration(void) {
     s32 i;
     s32 x;
 
     if (D_80084342 != 2) {
-        D_800EDBA8[1].unk0 = -1;
+        gVibration[1].unk0 = -1;
     }
     for (i = 0; i < 2; i++) {
-        x = D_800EDBA8[i].unk0;
+        x = gVibration[i].unk0;
         if (x == -1) {
-            func_80015810(i, 0, 0);
-            func_80015810(i, 1, 0);
+            Pad_SetVibration(i, 0, 0);
+            Pad_SetVibration(i, 1, 0);
             continue;
         }
-        if (!(D_800EDC00 & 0x800000)) {
-            D_800EDBA8[i].unk0 = -1;
+        if (!(gBattleFlags & 0x800000)) {
+            gVibration[i].unk0 = -1;
             continue;
         }
         switch (x & 0xFFFF) {
         case 0:
         case 1:
             if (!(x & 0x80000000)) {
-                D_800EDBA8[i].unk4 = D_8009E674[x | 0x80000000].unk0;
-                D_800EDBA8[i].unk0 = x | 0x80000000;
+                gVibration[i].unk4 = D_8009E674[x | 0x80000000].unk0;
+                gVibration[i].unk0 = x | 0x80000000;
             }
-            func_80015810(i, 0, D_8009E674[D_800EDBA8[i].unk0].unk4);
-            func_80015810(i, 1, D_8009E674[D_800EDBA8[i].unk0].unk8);
-            if (--D_800EDBA8[i].unk4 < 0) {
-                D_800EDBA8[i].unk0 = -1;
+            Pad_SetVibration(i, 0, D_8009E674[gVibration[i].unk0].unk4);
+            Pad_SetVibration(i, 1, D_8009E674[gVibration[i].unk0].unk8);
+            if (--gVibration[i].unk4 < 0) {
+                gVibration[i].unk0 = -1;
             }
             break;
         case 2:
             if (!(x & 0x80000000)) {
-                D_800EDBA8[i].unk0 = x | 0x80000000;
-                D_800EDBA8[i].unk4 = 0;
-                func_80015810(i, 1, 0x96);
+                gVibration[i].unk0 = x | 0x80000000;
+                gVibration[i].unk4 = 0;
+                Pad_SetVibration(i, 1, 0x96);
             }
-            func_80015810(i, 0, 1);
-            if ((D_800EDBA8[i].unk4 & 0xFFFF) >= 11) {
-                func_80015810(i, 1, 0);
+            Pad_SetVibration(i, 0, 1);
+            if ((gVibration[i].unk4 & 0xFFFF) >= 11) {
+                Pad_SetVibration(i, 1, 0);
             }
-            if ((D_800EDBA8[i].unk4 & 0xFFFF) >= 17) {
-                D_800EDBA8[i].unk0 = -1;
+            if ((gVibration[i].unk4 & 0xFFFF) >= 17) {
+                gVibration[i].unk0 = -1;
             }
-            D_800EDBA8[i].unk4++;
+            gVibration[i].unk4++;
             break;
         case 3:
             if (!(x & 0x80000000)) {
-                D_800EDBA8[i].unk0 = x | 0x80000000;
-                D_800EDBA8[i].unk4 = 0xB4;
+                gVibration[i].unk0 = x | 0x80000000;
+                gVibration[i].unk4 = 0xB4;
             }
-            func_80015810(i, 1, D_800EDBA8[i].unk4);
-            if (!(D_800EDBA8[i].unk4 & 3)) {
-                D_800EDBA8[i].unk4 ^= 0x10000;
-                func_80015810(i, 0, D_800EDBA8[i].unk4 >> 16);
+            Pad_SetVibration(i, 1, gVibration[i].unk4);
+            if (!(gVibration[i].unk4 & 3)) {
+                gVibration[i].unk4 ^= 0x10000;
+                Pad_SetVibration(i, 0, gVibration[i].unk4 >> 16);
             }
-            D_800EDBA8[i].unk4 -= 2;
-            if ((s16)D_800EDBA8[i].unk4 <= 0) {
-                D_800EDBA8[i].unk0 = -1;
+            gVibration[i].unk4 -= 2;
+            if ((s16)gVibration[i].unk4 <= 0) {
+                gVibration[i].unk0 = -1;
             }
             break;
         }

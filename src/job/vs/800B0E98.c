@@ -72,7 +72,7 @@ typedef struct {
 } POLY_FT4;
 
 /* US 0x800B0E98 */
-void func_800B0E98(u16 *src, s16 *nverts, SVECTOR *verts, s16 *ntri, Tri *tri, POLY_FT3 *ft3,
+void Fx_LoadMeshFlat(u16 *src, s16 *nverts, SVECTOR *verts, s16 *ntri, Tri *tri, POLY_FT3 *ft3,
                    s16 *nquad, Quad *quad, POLY_FT4 *ft4) {
     s32 i;
 

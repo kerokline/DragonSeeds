@@ -9,7 +9,7 @@ extern s16 D_800922D8[];
 extern s32 D_80092118[][2];
 
 /* US 0x80018BBC */
-void func_80018BBC(s32 mask) {
+void Snd_Unload(s32 mask) {
     s32 i;
 
     for (i = 0; i < 3; i++) {

@@ -23,26 +23,26 @@ typedef struct {
 } Unk20;
 
 void func_80035360(FadePrim *p, Unk20 *t, s32 arg2);
-extern Fade D_8008A750;
+extern Fade gFade;
 extern s32 D_8008A75C;
 extern s16 D_8008A756;
 extern s32 D_8008A760;
 extern FadePrim D_800884F0;
 extern s32 D_800884E4;
-extern u8 D_800884C0;
+extern u8 gNowLoading;
 extern s32 gPadPaused;
 extern u16 D_8008A95C;
-extern Unk20 D_8005AC58[];
-extern Unk20 D_8005AC80[];
-extern Unk20 D_8008A7B0[];
-extern Unk20 D_8008A7D8[];
+extern Unk20 gOt0[];
+extern Unk20 gOt1[];
+extern Unk20 gOt2[];
+extern Unk20 gOt3[];
 
 /* US 0x80014790: step the screen fade. The case 1 test of unk6 jumps past
  * the D_8008A756 test after the switch: retail does this jump, and GCC
  * does not find it from an if/else. */
-void func_80014790(void) {
+void Fade_Update(void) {
     FadePrim *p = &D_800884F0;
-    Fade *f = &D_8008A750;
+    Fade *f = &gFade;
 
     if (f->unk2 != 0) {
         D_800884E4 = (u8)D_800884E4;
@@ -58,8 +58,8 @@ void func_80014790(void) {
         if (f->unk6 == 0) {
             goto chk;
         }
-        if (D_8008A750.unk0 == 0) {
-            D_800884C0 = 0;
+        if (gFade.unk0 == 0) {
+            gNowLoading = 0;
 #ifndef VERSION_JP /* JP does not test gPadPaused. */
             if (gPadPaused == 0)
 #endif
@@ -94,7 +94,7 @@ void func_80014790(void) {
     }
     if (D_8008A756 == 0) {
     chk:
-        if (D_8008A750.unk0 == 0) {
+        if (gFade.unk0 == 0) {
             return;
         }
     }
@@ -103,16 +103,16 @@ void func_80014790(void) {
     p->unkE = D_800884E4;
     switch (D_8008A75C) {
     case 0:
-        func_80035360(p, &D_8005AC58[D_8008A95C], 0);
+        func_80035360(p, &gOt0[D_8008A95C], 0);
         break;
     case 1:
-        func_80035360(p, &D_8005AC80[D_8008A95C], 0);
+        func_80035360(p, &gOt1[D_8008A95C], 0);
         break;
     case 2:
-        func_80035360(p, &D_8008A7B0[D_8008A95C], 0);
+        func_80035360(p, &gOt2[D_8008A95C], 0);
         break;
     case 3:
-        func_80035360(p, &D_8008A7D8[D_8008A95C], 0);
+        func_80035360(p, &gOt3[D_8008A95C], 0);
         break;
     }
 }

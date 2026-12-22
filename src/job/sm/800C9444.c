@@ -39,10 +39,10 @@ typedef struct {
 s32 Rng_Range(s32 arg0);
 void Snd_PlaySe(s32 arg0);
 
-void func_800CA994(void);
+void JunkShop_DrawGearOffer(void);
 s32 Menu_DrawChoices(s32 arg0, s32 arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
-s16 func_800D7080(s32 arg0, s32 arg1);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 extern s32 gJunkShopStep;
 extern Unk84350 gSave;
@@ -50,22 +50,22 @@ extern u8 D_80084588;
 extern u8 D_80084670;
 extern u8 D_8010D362;
 extern u8 D_8010D363;
-extern u8 D_800F874D;
+extern u8 gShopGearKind;
 extern u8 D_8010D323;
 extern u8 D_8010D322;
 extern u8 D_8010D34C;
-extern Unk12 D_800FC634[];
-extern Unk12 D_800FCAF0[];
+extern Unk12 gJunkWeaponStats[];
+extern Unk12 gJunkReflectorStats[];
 extern void *gDlgText;
-extern u8 D_8009FAB8[];
+extern u8 gDlgEmptyLine[];
 extern u8 D_800FEA10[];
 extern u8 D_800FFA20[];
 extern void *D_800FF5FC[];
 extern u8 gDlgLineDone;
-extern u8 D_80100BD0;
-extern u8 D_80100BD8;
-extern s32 D_80100BD4;
-extern Unk24 D_80092170[];
+extern u8 gShopSlideStep;
+extern u8 gChoiceCursor;
+extern s32 gChoiceFrames;
+extern Unk24 gSprites[];
 extern s32 gDlgTextDone;
 extern s32 gDlgTextState[];
 extern s32 gPadPressed;
@@ -82,10 +82,10 @@ void JunkShop_AskEquip(void) {
             D_8010D362 = 1;
             D_8010D363 = 1;
         } else {
-            switch (sel = D_800F874D & 1) {
+            switch (sel = gShopGearKind & 1) {
             case 0:
-                if (gSave.unk224 >= D_800FC634[D_8010D323].unk0) {
-                    gSave.unk224 -= D_800FC634[D_8010D323].unk0;
+                if (gSave.unk224 >= gJunkWeaponStats[D_8010D323].unk0) {
+                    gSave.unk224 -= gJunkWeaponStats[D_8010D323].unk0;
                     Snd_PlaySe(9);
                     D_8010D362 = 1;
                 } else {
@@ -93,8 +93,8 @@ void JunkShop_AskEquip(void) {
                 }
                 break;
             case 1:
-                if (gSave.unk224 >= D_800FCAF0[D_8010D323].unk0) {
-                    gSave.unk224 -= D_800FCAF0[D_8010D323].unk0;
+                if (gSave.unk224 >= gJunkReflectorStats[D_8010D323].unk0) {
+                    gSave.unk224 -= gJunkReflectorStats[D_8010D323].unk0;
                     Snd_PlaySe(9);
                     D_8010D362 = sel;
                 } else {
@@ -104,23 +104,23 @@ void JunkShop_AskEquip(void) {
             }
             D_8010D363 = 0;
         }
-        gDlgText = D_8009FAB8;
+        gDlgText = gDlgEmptyLine;
         gDlgLineDone = 0;
-        D_80100BD0 = 0;
+        gShopSlideStep = 0;
         D_8010D322 = 16;
-        D_80100BD8 = 0;
-        D_80100BD4 = 0;
+        gChoiceCursor = 0;
+        gChoiceFrames = 0;
     }
     if (D_8010D322 < 32) {
         D_8010D322++;
-        func_800CA994();
-    } else if (D_80092170[7].unk4 > 0) {
-        if (D_80100BD0 < 16) {
-            D_80100BD0++;
+        JunkShop_DrawGearOffer();
+    } else if (gSprites[7].unk4 > 0) {
+        if (gShopSlideStep < 16) {
+            gShopSlideStep++;
         }
-        if ((D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-                 func_800D7080(0, D_80100BD0)) == 0) {
-            switch (D_800F874D & 1) {
+        if ((gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+                 Shop_SlideDistance(0, gShopSlideStep)) == 0) {
+            switch (gShopGearKind & 1) {
             case 0:
                 ok = gSave.unk239[D_8010D323] < 200;
                 break;
@@ -174,24 +174,24 @@ check:
                     Dlg_DrawNextIcon();
                 }
             } else if (D_8010D363 == 2) {
-                if (Menu_DrawChoices(D_80100BD8, 0, 2) == 0) {
+                if (Menu_DrawChoices(gChoiceCursor, 0, 2) == 0) {
                     return;
                 }
                 if (gPadPressed & SM_PAD_OK) {
                     Snd_PlaySe(1);
-                    if (D_80100BD8 == 0) {
-                        switch (D_800F874D & 1) {
+                    if (gChoiceCursor == 0) {
+                        switch (gShopGearKind & 1) {
                         case 0:
                             if (gSave.unk38F != 100 &&
                                 gSave.unk348 > D_8010D34C) {
-                                D_800F874D |= 2;
+                                gShopGearKind |= 2;
                             }
                             gJunkShopStep = 0x80000009;
                             break;
                         case 1:
                             if (gSave.unk395 != 0x4E &&
                                 gSave.unk348 > D_8010D34C) {
-                                D_800F874D |= 2;
+                                gShopGearKind |= 2;
                             }
                             gJunkShopStep = 0x80000009;
                             break;
@@ -204,7 +204,7 @@ check:
                     gJunkShopStep = 0x8000000A;
                 } else if ((gPadRepeat & 0x5000) && gDlgTextState[6] != 0) {
                     Snd_PlaySe(0);
-                    D_80100BD8 ^= 1;
+                    gChoiceCursor ^= 1;
                 }
             }
             return;

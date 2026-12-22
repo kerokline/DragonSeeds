@@ -34,11 +34,11 @@ typedef struct {
     s32 unk10;
 } Struct_8005AC80;
 
-extern Struct_8005AC80 D_8005AC80[];
+extern Struct_8005AC80 gOt1[];
 extern s16 D_800972FC[];
 
 /* US 0x800B06F4 */
-void func_800B06F4(SVECTOR *arg0, Prim_800B06F4 *arg1, s32 arg2) {
+void Fx_DrawRing8(SVECTOR *arg0, Prim_800B06F4 *arg1, s32 arg2) {
     s32 sxy[16];
     s32 sz[16];
     s16 i;
@@ -75,7 +75,7 @@ void func_800B06F4(SVECTOR *arg0, Prim_800B06F4 *arg1, s32 arg2) {
         p->code = arg2;
         n = z >> 8;
         if ((u32)n < 0x400) {
-            ot = &D_8005AC80[D_800972FC[0]];
+            ot = &gOt1[D_800972FC[0]];
             p->tag.addr = ot->unk4[n].addr;
             ot->unk4[n].addr = (u32)p;
         }

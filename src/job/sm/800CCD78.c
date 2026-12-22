@@ -4,22 +4,22 @@
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
 
-u8 func_800D360C(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_800D70C4(s32 arg0);
+u8 Shop_DrawMenu(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void Shop_DrawButtonHelp(s32 arg0);
 
 extern s32 gLabRoom;
 extern s32 gReceptionStep;
 extern s32 gBreedStep;
-extern s16 D_8008A750[];
+extern s16 gFade[];
 extern s16 D_8008A756;
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern void *gDlgText;
 extern u8 D_801025A0[];
 extern u8 D_80102638[];
 extern u8 gDlgLineDone;
-extern u8 D_8010DAF4;
-extern u8 D_80100BD1;
-extern u8 D_80100BD2;
+extern u8 gShopMenuFrames;
+extern u8 gShopMenuOpen;
+extern u8 gShopMenuCursor;
 extern u8 D_80100BFC[];
 extern s16 D_8010D38C;
 extern s32 gDlgTextDone;
@@ -38,7 +38,7 @@ extern s16 D_80092270;
         Fade_Start(0x10001, 0x30, 0x60000000, 0);                             \
         gLabRoom = 0x80000001;                                                \
         gReceptionStep = 0x80000002;                                          \
-        D_80100BD2 = 0;                                                       \
+        gShopMenuCursor = 0;                                                       \
     }
 #else
 #define BM_UNPAUSED (gPadPaused == 0)
@@ -54,41 +54,41 @@ void Breed_Menu(void) {
         gBreedStep &= 0x7FFFFFFF;
         gDlgText = D_801025A0;
         gDlgLineDone = 0;
-        D_8010DAF4 = 0;
-        D_80100BD2 = 0;
-        D_80100BD1 = 0;
-        D_80092170[3].unk1E = 0;
-        D_80092170[2].unk1E = 0;
+        gShopMenuFrames = 0;
+        gShopMenuCursor = 0;
+        gShopMenuOpen = 0;
+        gSprites[3].unk1E = 0;
+        gSprites[2].unk1E = 0;
         D_8010D38C = 0;
     }
     if (D_8010D38C == 0) {
         if (gDlgTextDone != 0) {
-            D_80100BD1 = func_800D360C(D_80100BFC, 3, D_80100BD2, D_8010DAF4);
-            if (D_8010DAF4 < 11 && BM_UNPAUSED) {
-                D_8010DAF4++;
+            gShopMenuOpen = Shop_DrawMenu(D_80100BFC, 3, gShopMenuCursor, gShopMenuFrames);
+            if (gShopMenuFrames < 11 && BM_UNPAUSED) {
+                gShopMenuFrames++;
             }
 #ifndef VERSION_JP
-            if (D_80100BD1 != 0) {
-                func_800D70C4(3);
+            if (gShopMenuOpen != 0) {
+                Shop_DrawButtonHelp(3);
             }
 #endif
         }
     } else if (gDlgLineDone != 0) {
         /* REFACTOR(weight): dead code. jump2 deletes the two tests and the
          * address load stays. The source statement is not known. */
-        p = D_80092170;
+        p = gSprites;
         if (p != 0 && p != (Unk24 *)-1) {
             v = p->unk1E;
         }
     }
-    if (D_8008A750[3] != 0 || D_8008A750[0] != 0) {
+    if (gFade[3] != 0 || gFade[0] != 0) {
         return;
     }
     if (gPadPressed & SM_PAD_OK) {
-        if (gDlgTextDone != 0 && D_80100BD1 != 0 && D_80092270 == 0) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && D_80092270 == 0) {
             if (D_8010D38C == 0) {
                 Snd_PlaySe(1);
-                switch (D_80100BD2) {
+                switch (gShopMenuCursor) {
                 case 0:
                     v = 0x80000002;
                     gBreedStep = v;
@@ -109,7 +109,7 @@ void Breed_Menu(void) {
 #endif
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
             if (D_8010D38C == 0) {
                 Snd_PlaySe(4);
                 D_8010D38C = 1;
@@ -122,29 +122,29 @@ void Breed_Menu(void) {
         }
 #ifndef VERSION_JP
     } else if (gPadPressed & SM_PAD_CLOSE) {
-        if (gDlgTextDone != 0 && D_80100BD1 != 0 && D_8010D38C != 0) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && D_8010D38C != 0) {
             Fade_Start(0x10001, 0x30, 0x60000000, 0);
             gLabRoom = 0x80000001;
             gReceptionStep = 0x80000002;
-            D_80100BD2 = 0;
+            gShopMenuCursor = 0;
         }
 #endif
     } else if (gPadRepeat & 0x1000) {
         if (gDlgTextDone != 0 && BM_CAN_MOVE) {
             Snd_PlaySe(0);
-            if (D_80100BD2 != 0) {
-                D_80100BD2--;
+            if (gShopMenuCursor != 0) {
+                gShopMenuCursor--;
             } else {
-                D_80100BD2 = 2;
+                gShopMenuCursor = 2;
             }
         }
     } else if (gPadRepeat & 0x4000) {
         if (gDlgTextDone != 0 && BM_CAN_MOVE) {
             Snd_PlaySe(0);
-            if (D_80100BD2 < 2) {
-                D_80100BD2++;
+            if (gShopMenuCursor < 2) {
+                gShopMenuCursor++;
             } else {
-                D_80100BD2 = 0;
+                gShopMenuCursor = 0;
             }
         }
     }

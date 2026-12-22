@@ -70,14 +70,14 @@ typedef struct {
     s16 unk6C[2];
 } Struct_800ED6A0;
 
-extern Struct_800ED6A0 D_800ED6A0;
+extern Struct_800ED6A0 gFxOn;
 extern s32 D_800C9328[];
 extern Struct_800EEE50 D_800EEE50[];
 extern MATRIX D_800C4770;
-extern Struct_8008C8A0 D_8008C8A0[];
-extern Struct_8005AC80 D_8005AC80[];
+extern Struct_8008C8A0 gModelHitPos[];
+extern Struct_8005AC80 gOt1[];
 extern s16 D_800972FC;
-extern s32 D_800EDAD0;
+extern s32 gFxPaused;
 
 s32 func_800340D0(s32 arg0);
 s32 func_800341A0(s32 arg0);
@@ -87,7 +87,7 @@ void func_8003682C(MATRIX *arg0);
 void func_80035440(void *arg0, void *arg1, u16 arg2);
 
 /* US 0x800B7264 */
-void func_800B7264(s32 arg0) {
+void Fx_DrawCriticalArcs(s32 arg0) {
     DVECTOR sxy[16];
     s32 z[4];
     MATRIX m;
@@ -110,15 +110,15 @@ void func_800B7264(s32 arg0) {
     s32 col;
     s32 sz;
 
-    if (D_800ED6A0.unk6C[arg0] > 0) {
+    if (gFxOn.unk6C[arg0] > 0) {
         D_800C9328[arg0] = 0;
-        D_800ED6A0.unk6C[arg0] = -1;
+        gFxOn.unk6C[arg0] = -1;
     }
     obj = &D_800EEE50[arg0];
     obj->coord2->coord = D_800C4770;
-    obj->coord2->coord.t[0] = D_8008C8A0[arg0].unk0;
-    obj->coord2->coord.t[1] = D_8008C8A0[arg0].unk2;
-    obj->coord2->coord.t[2] = D_8008C8A0[arg0].unk4;
+    obj->coord2->coord.t[0] = gModelHitPos[arg0].unk0;
+    obj->coord2->coord.t[1] = gModelHitPos[arg0].unk2;
+    obj->coord2->coord.t[2] = gModelHitPos[arg0].unk4;
     obj->coord2->flg = 0;
     func_800385E0(obj->coord2, &m);
     func_800388A0(obj->coord2, &m);
@@ -230,18 +230,18 @@ void func_800B7264(s32 arg0) {
             *(u32 *)&p.r3 = col;
             sz = z[i >> 1] >> 6;
             if ((u32)sz < 0x400) {
-                func_80035440(&p, &D_8005AC80[D_800972FC], sz);
+                func_80035440(&p, &gOt1[D_800972FC], sz);
             }
         }
     }
 #ifndef VERSION_JP
     /* JP does not test the pause. */
-    if (D_800EDAD0 == 0)
+    if (gFxPaused == 0)
 #endif
     {
         D_800C9328[arg0]++;
     }
     if (D_800C9328[arg0] >= 25) {
-        D_800ED6A0.unk6C[arg0] = 0;
+        gFxOn.unk6C[arg0] = 0;
     }
 }

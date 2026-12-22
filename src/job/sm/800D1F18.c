@@ -8,7 +8,7 @@
 
 /* Functions in the US exe that are not named yet. */
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A760(s32 arg0);
+void Snd_StopSe(s32 arg0);
 void Snd_PlaySe(s32 arg0);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
@@ -16,13 +16,13 @@ void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
 void func_80035360(void *arg0, void *arg1, s32 arg2);
 void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
 
-void func_800BF980(void);
+void Dlg_ResetText(void);
 u8 Menu_DrawChoices(s32 sel, s32 row, s32 count);
 void Breed_DrawStats(void);
-void func_800D5E0C(void);
+void Breed_DrawSpecies(void);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5, s16 arg6);
 void Dlg_DrawNextIcon(void);
-s16 func_800D7080(s32 arg0, s32 arg1);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 /* The save block. The fields from 0xBC2 are the dragon record in slot 17
  * (0x320 + 17 * 0x82): the record offset is the field offset less 0xBC2.
@@ -106,26 +106,26 @@ extern Unk84350 gSave;
  * accesses use these symbols of their own. */
 extern u8 D_80084F14;
 extern u16 D_80084F94;
-extern s16 D_8008A750[];
-extern u8 D_8008A7D8[][20];
+extern s16 gFade[];
+extern u8 gOt3[][20];
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
-extern Unk24 D_80092170[];
-/* D_80092270 is D_80092170[7].unk4. */
+extern Unk24 gSprites[];
+/* D_80092270 is gSprites[7].unk4. */
 extern s16 D_80092270;
 extern s16 D_800972FC;
 extern const u8 D_8009E134[];
 extern const u8 gBreedPhraseStats[][9];
 extern const s8 gBreedSpeciesStats[][9];
 extern const u8 D_8009ED48[][5];
-extern u8 D_8009FAB8[];
+extern u8 gDlgEmptyLine[];
 extern const TypeNames D_8009FBA8;
 extern const u8 D_8009FBC0[][5];
 extern const s8 D_8009FBE8[][5];
-extern u8 D_80100BD0;
-extern u8 D_80100BD1;
-extern s32 D_80100BD4;
-extern u8 D_80100BD8;
+extern u8 gShopSlideStep;
+extern u8 gShopMenuOpen;
+extern s32 gChoiceFrames;
+extern u8 gChoiceCursor;
 extern u8 D_80100BDE;
 extern s32 gBreedSpecies;
 extern u8 gBreedNameSum;
@@ -144,7 +144,7 @@ extern u8 D_80107364[];
 extern u8 D_80107DA4[];
 extern u8 D_80107EB0[];
 extern s32 gDlgTextDone;
-extern s32 D_8010D144;
+extern s32 gDlgTextHasMore;
 extern s16 gNameEntryText[];
 extern s16 D_8010D412;
 extern s16 D_8010D414;
@@ -170,13 +170,13 @@ void Nursery_MakeDragon(void) {
     s16 len;
     s32 ok = 0;
 
-    if (gNurseryStep < 0 && D_8008A750[3] == 0) {
+    if (gNurseryStep < 0 && gFade[3] == 0) {
         gNurseryStep &= 0x7FFFFFFF;
-        if (D_8008A750[0] != 0) {
+        if (gFade[0] != 0) {
             /* REFACTOR(count): ok is 0 here. Retail passes the register of ok, not $zero. */
             Fade_Start(0x10000, 0x30, 0x60000000, ok);
         }
-        func_8001A760(5);
+        Snd_StopSe(5);
         gBiobankLastCell = 0;
         if ((D_80084F94 >> 12) & 1) {
             gDlgText = D_80107DA4;
@@ -186,7 +186,7 @@ void Nursery_MakeDragon(void) {
         gDlgLineDone = 0;
         D_8010D414 = 0;
         D_8010D412 = 1;
-        D_80100BD4 = 0;
+        gChoiceFrames = 0;
         gSave.unkBC2 = 1;
         for (i = 0; i < 2; i++) {
             gSave.unkBE6[i] = 0;
@@ -197,20 +197,20 @@ void Nursery_MakeDragon(void) {
         for (i = 0; i < 5; i++) {
             gSave.unkBEE[i] = 0;
         }
-        D_80100BD0 = 0;
+        gShopSlideStep = 0;
     }
-    if (D_80100BD0 < 16 && D_8008A750[3] == 0 && D_8008A750[0] == 0) {
-        D_80100BD0++;
+    if (gShopSlideStep < 16 && gFade[3] == 0 && gFade[0] == 0) {
+        gShopSlideStep++;
     }
-    if (D_80092170[7].unk4 > 0) {
-        D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-            func_800D7080(0, D_80100BD0);
+    if (gSprites[7].unk4 > 0) {
+        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+            Shop_SlideDistance(0, gShopSlideStep);
     }
-    if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 && D_80092170[6].unk14 == 0x80) {
+    if (gDlgLineDone != 0 && gSprites[7].unk4 == 0 && gSprites[6].unk14 == 0x80) {
         if (gDlgTextDone != 0 && D_8010D414 == 2 && gNurseryBoosts[1] != 0) {
-            ok = Menu_DrawChoices(D_80100BD8, 0, 2);
-        } else if (((gDlgTextDone != 0 || D_8010D144 != 0) && D_8010D414 == 0) ||
-                   (D_8010D144 != 0 && D_8010D414 == 3)) {
+            ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
+        } else if (((gDlgTextDone != 0 || gDlgTextHasMore != 0) && D_8010D414 == 0) ||
+                   (gDlgTextHasMore != 0 && D_8010D414 == 3)) {
             Dlg_DrawNextIcon();
         }
     }
@@ -225,7 +225,7 @@ void Nursery_MakeDragon(void) {
         }
         D_8010DB48.unk4 = D_8009E134[gNurseryBoosts[i] - 1] - 0x90;
         D_8010DB48.unk6 = ((gNurseryBoosts[i] - 1) % 3) * 24 - 0x30;
-        func_80035610(&D_8010DB48, D_8008A7D8[D_800972FC], 0);
+        func_80035610(&D_8010DB48, gOt3[D_800972FC], 0);
     }
     Breed_DrawStats();
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -276,14 +276,14 @@ void Nursery_MakeDragon(void) {
     D_8010DAE0.unk6 = -0x60;
     D_8010DAE0.unk8 = 0x28;
     D_8010DAE0.unkA = 0x18;
-    func_80035360(&D_8010DAE0, D_8008A7D8[D_800972FC], 0);
+    func_80035360(&D_8010DAE0, gOt3[D_800972FC], 0);
     D_8010DAE0.unk4 = 0x16;
     D_8010DAE0.unk6 = -0x60;
     D_8010DAE0.unk8 = len * 16 + 8;
     D_8010DAE0.unkA = 0x18;
-    func_80035360(&D_8010DAE0, D_8008A7D8[D_800972FC], 0);
-    func_800D5E0C();
-    if (D_8010D414 == 1 && gDlgText == D_8009FAB8) {
+    func_80035360(&D_8010DAE0, gOt3[D_800972FC], 0);
+    Breed_DrawSpecies();
+    if (D_8010D414 == 1 && gDlgText == gDlgEmptyLine) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (len = 0; len < 12; len++) {
@@ -291,18 +291,18 @@ void Nursery_MakeDragon(void) {
             }
         }
     }
-    if (D_8008A750[3] != 0) {
+    if (gFade[3] != 0) {
         return;
     }
-    if (D_8008A750[0] != 0) {
+    if (gFade[0] != 0) {
         gLabRoom = 0x80000001;
         gReceptionStep = 0x80000002;
         return;
     }
     if (gPadPressed & SM_PAD_OK) {
-        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
             if (ok != 0 && D_8010D414 == 2) {
-                if (D_80100BD8 == 0) {
+                if (gChoiceCursor == 0) {
                     if (((D_80084F94 >> 12) & 1) == 0) {
                         gDlgText = D_80107364;
                     } else {
@@ -405,18 +405,18 @@ void Nursery_MakeDragon(void) {
                     gNurseryBoosts[1] = 0;
                     D_80100BDE = 1;
                     gNurseryBoosts[0] = 0;
-                    D_80100BD8 = 0;
-                    D_80100BD4 = 0;
+                    gChoiceCursor = 0;
+                    gChoiceFrames = 0;
                 }
                 Snd_PlaySe(1);
-                D_80100BD8 = 0;
-                func_800BF980();
+                gChoiceCursor = 0;
+                Dlg_ResetText();
             } else if (D_8010D414 == 3) {
                 gSave.unkC44 |= 0x1000;
                 Fade_Start(0x10001, 0x30, 0x60000000, 0);
             } else if (D_80092270 == 0 && D_8010D414 == 0) {
                 Snd_PlaySe(3);
-                gDlgText = D_8009FAB8;
+                gDlgText = gDlgEmptyLine;
                 gDlgLineDone = 0;
                 D_8010D414 = 1;
                 D_8010D412 = 0;
@@ -441,10 +441,10 @@ void Nursery_MakeDragon(void) {
             }
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
             if (D_80092270 == 0 && D_8010D414 == 0) {
                 Snd_PlaySe(3);
-                gDlgText = D_8009FAB8;
+                gDlgText = gDlgEmptyLine;
                 gDlgLineDone = 0;
                 D_8010D414 = 1;
                 D_8010D412 = 0;
@@ -461,8 +461,8 @@ void Nursery_MakeDragon(void) {
                 gNurseryBoosts[1] = 0;
                 D_80100BDE = 1;
                 gNurseryBoosts[0] = 0;
-                D_80100BD8 = 0;
-                D_80100BD4 = 0;
+                gChoiceCursor = 0;
+                gChoiceFrames = 0;
             } else if (D_8010D414 == 1 && D_80100BDE == gNurseryBoosts[0]) {
                 Snd_PlaySe(4);
                 gNurseryBoosts[0] = 0;
@@ -471,10 +471,10 @@ void Nursery_MakeDragon(void) {
     } else if (gPadRepeat & 0x1000) {
         if (ok != 0 && gDlgTextDone != 0 && D_8010D414 == 2) {
             Snd_PlaySe(0);
-            D_80100BD8 ^= 1;
+            gChoiceCursor ^= 1;
         } else if (gDlgTextDone != 0 && D_8010D414 == 0) {
             Snd_PlaySe(3);
-            gDlgText = D_8009FAB8;
+            gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
             D_8010D414 = 1;
             D_8010D412 = 0;
@@ -488,7 +488,7 @@ void Nursery_MakeDragon(void) {
             } else {
                 D_80100BDE--;
             }
-            gDlgText = D_8009FAB8;
+            gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
             D_8010D414 = 1;
             D_8010D412 = 0;
@@ -496,10 +496,10 @@ void Nursery_MakeDragon(void) {
     } else if (gPadRepeat & 0x4000) {
         if (ok != 0 && gDlgTextDone != 0 && D_8010D414 == 2) {
             Snd_PlaySe(0);
-            D_80100BD8 ^= 1;
+            gChoiceCursor ^= 1;
         } else if (gDlgTextDone != 0 && D_8010D414 == 0) {
             Snd_PlaySe(3);
-            gDlgText = D_8009FAB8;
+            gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
             D_8010D414 = 1;
             D_8010D412 = 0;
@@ -513,7 +513,7 @@ void Nursery_MakeDragon(void) {
             } else {
                 D_80100BDE++;
             }
-            gDlgText = D_8009FAB8;
+            gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
             D_8010D414 = 1;
             D_8010D412 = 0;
@@ -521,7 +521,7 @@ void Nursery_MakeDragon(void) {
     } else if (gPadRepeat & 0xA000) {
         if (gDlgTextDone != 0 && D_8010D414 == 0) {
             Snd_PlaySe(3);
-            gDlgText = D_8009FAB8;
+            gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
             D_8010D414 = 1;
             D_8010D412 = 0;
@@ -533,7 +533,7 @@ void Nursery_MakeDragon(void) {
             } else {
                 D_80100BDE -= 3;
             }
-            gDlgText = D_8009FAB8;
+            gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
             D_8010D414 = 1;
             D_8010D412 = 0;
@@ -552,13 +552,13 @@ void Nursery_MakeDragon(void) {
     s16 len;
     s32 ok = 0;
 
-    if (gNurseryStep < 0 && D_8008A750[3] == 0) {
+    if (gNurseryStep < 0 && gFade[3] == 0) {
         gNurseryStep &= 0x7FFFFFFF;
-        if (D_8008A750[0] != 0) {
+        if (gFade[0] != 0) {
             /* REFACTOR(count): ok is 0 here. Retail passes the register of ok, not $zero. */
             Fade_Start(0x10000, 0x30, 0x60000000, ok);
         }
-        func_8001A760(5);
+        Snd_StopSe(5);
         gBiobankLastCell = 0;
         if ((D_80084F94 >> 12) & 1) {
             gDlgText = D_80107DA4;
@@ -568,7 +568,7 @@ void Nursery_MakeDragon(void) {
         gDlgLineDone = 0;
         D_8010D414 = 0;
         D_8010D412 = 1;
-        D_80100BD4 = 0;
+        gChoiceFrames = 0;
         gSave.unkBC2 = 1;
         for (i = 0; i < 2; i++) {
             gSave.unkBE6[i] = 0;
@@ -579,22 +579,22 @@ void Nursery_MakeDragon(void) {
         for (i = 0; i < 5; i++) {
             gSave.unkBEE[i] = 0;
         }
-        D_80100BD0 = 0;
+        gShopSlideStep = 0;
         D_8010D416 = 0;
     }
-    if (D_80100BD0 < 16 && D_8008A750[3] == 0 && D_8008A750[0] == 0) {
-        D_80100BD0++;
+    if (gShopSlideStep < 16 && gFade[3] == 0 && gFade[0] == 0) {
+        gShopSlideStep++;
     }
-    if (D_80092170[7].unk4 > 0) {
-        D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-            func_800D7080(0, D_80100BD0);
+    if (gSprites[7].unk4 > 0) {
+        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+            Shop_SlideDistance(0, gShopSlideStep);
     }
-    if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 && D_80092170[6].unk14 == 0x80) {
+    if (gDlgLineDone != 0 && gSprites[7].unk4 == 0 && gSprites[6].unk14 == 0x80) {
         if (gDlgTextDone != 0 && D_8010D414 == 2 && gNurseryBoosts[1] != 0) {
-            ok = Menu_DrawChoices(D_80100BD8, 0, 2);
-        } else if (((gDlgTextDone != 0 || D_8010D144 != 0) && D_8010D414 == 0) ||
+            ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
+        } else if (((gDlgTextDone != 0 || gDlgTextHasMore != 0) && D_8010D414 == 0) ||
                    (D_8010D416 == 0 && D_8010D414 == 1) ||
-                   (D_8010D144 != 0 &&
+                   (gDlgTextHasMore != 0 &&
                     ((D_8010D414 == 2 && gNurseryBoosts[1] != 0) || D_8010D414 == 3))) {
             Dlg_DrawNextIcon();
         }
@@ -612,7 +612,7 @@ void Nursery_MakeDragon(void) {
         }
         D_8010DB48.unk4 = D_8009E134[gNurseryBoosts[i] - 1] - 0x90;
         D_8010DB48.unk6 = ((gNurseryBoosts[i] - 1) % 3) * 24 - 0x30;
-        func_80035610(&D_8010DB48, D_8008A7D8[D_800972FC], 0);
+        func_80035610(&D_8010DB48, gOt3[D_800972FC], 0);
     }
     Breed_DrawStats();
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -670,14 +670,14 @@ void Nursery_MakeDragon(void) {
     D_8010DAE0.unk6 = -0x60;
     D_8010DAE0.unk8 = 0x28;
     D_8010DAE0.unkA = 0x18;
-    func_80035360(&D_8010DAE0, D_8008A7D8[D_800972FC], 0);
+    func_80035360(&D_8010DAE0, gOt3[D_800972FC], 0);
     D_8010DAE0.unk4 = 0x16;
     D_8010DAE0.unk6 = -0x60;
     D_8010DAE0.unk8 = len * 8 + 8;
     D_8010DAE0.unkA = 0x18;
-    func_80035360(&D_8010DAE0, D_8008A7D8[D_800972FC], 0);
-    func_800D5E0C();
-    if (D_8010D414 == 1 && gDlgText == D_8009FAB8) {
+    func_80035360(&D_8010DAE0, gOt3[D_800972FC], 0);
+    Breed_DrawSpecies();
+    if (D_8010D414 == 1 && gDlgText == gDlgEmptyLine) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (len = 0; len < 18; len++) {
@@ -686,18 +686,18 @@ void Nursery_MakeDragon(void) {
             }
         }
     }
-    if (D_8008A750[3] != 0) {
+    if (gFade[3] != 0) {
         return;
     }
-    if (D_8008A750[0] != 0) {
+    if (gFade[0] != 0) {
         gLabRoom = 0x80000001;
         gReceptionStep = 0x80000002;
         return;
     }
     if (gPadPressed & SM_PAD_OK) {
-        if (gDlgTextDone != 0 && D_80100BD1 != 0) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
             if (ok != 0 && D_8010D414 == 2) {
-                if (D_80100BD8 == 0) {
+                if (gChoiceCursor == 0) {
                     if (((D_80084F94 >> 12) & 1) == 0) {
                         gDlgText = D_80107364;
                     } else {
@@ -796,13 +796,13 @@ void Nursery_MakeDragon(void) {
                     gNurseryBoosts[1] = 0;
                     D_80100BDE = 1;
                     gNurseryBoosts[0] = 0;
-                    D_80100BD4 = 0;
-                    D_80100BD8 = 0;
+                    gChoiceFrames = 0;
+                    gChoiceCursor = 0;
                     D_8010D416 = 0;
                 }
                 Snd_PlaySe(1);
-                D_80100BD8 = 0;
-                func_800BF980();
+                gChoiceCursor = 0;
+                Dlg_ResetText();
             } else if (D_8010D414 != 3 && (D_80092270 != 0 || D_8010D414 != 0) &&
                        D_8010D414 == 1) {
                 if (gNurseryBoosts[0] == 0) {
@@ -824,7 +824,7 @@ void Nursery_MakeDragon(void) {
             }
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (gDlgTextDone != 0 && D_80100BD1 != 0 && (D_80092270 != 0 || D_8010D414 != 0) &&
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && (D_80092270 != 0 || D_8010D414 != 0) &&
             D_8010D414 != 3) {
             if (ok != 0 && D_8010D414 == 2) {
                 Snd_PlaySe(4);
@@ -835,8 +835,8 @@ void Nursery_MakeDragon(void) {
                 gNurseryBoosts[1] = 0;
                 D_80100BDE = 1;
                 gNurseryBoosts[0] = 0;
-                D_80100BD8 = 0;
-                D_80100BD4 = 0;
+                gChoiceCursor = 0;
+                gChoiceFrames = 0;
                 D_8010D416 = 0;
             } else if (D_8010D414 == 1 && D_80100BDE == gNurseryBoosts[0]) {
                 Snd_PlaySe(4);
@@ -847,7 +847,7 @@ void Nursery_MakeDragon(void) {
         if (gDlgTextDone != 0) {
             if (D_80092270 == 0 && D_8010D414 == 0) {
                 Snd_PlaySe(3);
-                gDlgText = D_8009FAB8;
+                gDlgText = gDlgEmptyLine;
                 gDlgLineDone = 0;
                 D_8010D414 = 1;
                 D_8010D412 = 0;
@@ -863,10 +863,10 @@ void Nursery_MakeDragon(void) {
     } else if (gPadRepeat & 0x1000) {
         if (ok != 0 && gDlgTextDone != 0 && D_8010D414 == 2) {
             Snd_PlaySe(0);
-            D_80100BD8 ^= 1;
+            gChoiceCursor ^= 1;
         } else if (gDlgTextDone != 0 && D_8010D414 == 0) {
             Snd_PlaySe(3);
-            gDlgText = D_8009FAB8;
+            gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
             D_8010D414 = 1;
             D_8010D412 = 0;
@@ -880,7 +880,7 @@ void Nursery_MakeDragon(void) {
             } else {
                 D_80100BDE--;
             }
-            gDlgText = D_8009FAB8;
+            gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
             D_8010D414 = 1;
             D_8010D412 = 0;
@@ -889,10 +889,10 @@ void Nursery_MakeDragon(void) {
     } else if (gPadRepeat & 0x4000) {
         if (ok != 0 && gDlgTextDone != 0 && D_8010D414 == 2) {
             Snd_PlaySe(0);
-            D_80100BD8 ^= 1;
+            gChoiceCursor ^= 1;
         } else if (gDlgTextDone != 0 && D_8010D414 == 0) {
             Snd_PlaySe(3);
-            gDlgText = D_8009FAB8;
+            gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
             D_8010D414 = 1;
             D_8010D412 = 0;
@@ -906,7 +906,7 @@ void Nursery_MakeDragon(void) {
             } else {
                 D_80100BDE++;
             }
-            gDlgText = D_8009FAB8;
+            gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
             D_8010D414 = 1;
             D_8010D412 = 0;
@@ -915,7 +915,7 @@ void Nursery_MakeDragon(void) {
     } else if (gPadRepeat & 0xA000) {
         if (gDlgTextDone != 0 && D_8010D414 == 0) {
             Snd_PlaySe(3);
-            gDlgText = D_8009FAB8;
+            gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
             D_8010D414 = 1;
             D_8010D412 = 0;
@@ -927,7 +927,7 @@ void Nursery_MakeDragon(void) {
             } else {
                 D_80100BDE -= 3;
             }
-            gDlgText = D_8009FAB8;
+            gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
             D_8010D414 = 1;
             D_8010D412 = 0;

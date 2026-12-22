@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* US 0x80016A44 */
-void func_80016A44(u8 *src, u8 *dst, u32 n) {
+void Mem_Move(u8 *src, u8 *dst, u32 n) {
     u32 i;
 
     if (dst < src) {

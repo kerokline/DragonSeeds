@@ -1,0 +1,47 @@
+// Region map for US JOB/VM.X: names of functions and objects in this
+// overlay (US disc). All seven overlays load at 0x8009D718, so each
+// overlay has its own file. Names of exe objects are in
+// config/symbol_addrs.us.txt. The evidence for each name is in
+// docs/names.md.
+Duel_Run = 0x800A8698; // type:func
+Duel_Load = 0x8009D9A4; // type:func
+Duel_PlaceWagers = 0x800A0D88; // type:func
+Duel_Result = 0x800A45D0; // type:func
+Duel_RunWagerPanel = 0x800A195C; // type:func
+Duel_ResetWager = 0x800A8634; // type:func
+Duel_DrawPrize = 0x800A577C; // type:func
+Dragon_CalcBattleStats = 0x800A16EC; // type:func
+gDuelSteps = 0x800AA724;
+gDuelWagers = 0x800AB238;
+gDuelCursors = 0x800AB1B0;
+gDuelWinner = 0x800AB230;
+gDuelLoserBroke = 0x800AB288;
+Card_LoadBoth = 0x8009DB30; // type:func
+Card_SaveBoth = 0x800A595C; // type:func
+Card_RunLoadPanel = 0x8009E290; // type:func
+Card_RunSavePanel = 0x800A5FB4; // type:func
+Card_ResetLoadPanel = 0x800A85F4; // type:func
+Card_ResetSavePanel = 0x800A8658; // type:func
+Card_DrawSaveInfo = 0x800A7CC8; // type:func
+Dragon_DrawName = 0x800A8014; // type:func
+Menu_DrawFrame = 0x800A82BC; // type:func
+Text_DrawNumber = 0x800A75C0; // type:func
+Text_DrawNumberWide = 0x800A7974; // type:func
+gCardPanels = 0x800AB290;
+gCardPanelFlags = 0x800AB160;
+gCardBothReady = 0x800AB168;
+gCardListCursors = 0x800AB170;
+gSpeciesNames = 0x800AA054;
+gTypeNames = 0x800A86FC;
+gMonthNames = 0x800AA58C;
+gWeaponNames = 0x800A8734;
+gReflectorNames = 0x800A9094;
+gMenuFrameTimer = 0x800AB198;
+gMenuFramePalettes = 0x800AB12C;
+gDigitUv = 0x800AA564;
+gMenuButtons = 0x800AA748;
+gModelForms = 0x800AA664;
+gPictureRects = 0x800AA7E8;
+gPanelQuitFlags = 0x800AB1A0;
+gWeaponStats = 0x800A97E4;
+gReflectorStats = 0x800A9CA0;

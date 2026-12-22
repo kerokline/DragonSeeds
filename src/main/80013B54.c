@@ -24,15 +24,15 @@ typedef struct {
     s16 x, y, w, h, u, v;
 } PanelRect;
 
-void func_80014C84(s32 tp, s32 tx, s32 ty, s32 attribute, s32 x, s32 y,
+void Pad_SetPauseSprite(s32 tp, s32 tx, s32 ty, s32 attribute, s32 x, s32 y,
                    s32 w, s32 h, s32 u, s32 v, s32 cx, s32 cy);
 void func_80035610(GsSPRITE *sprite, void *ot, s32 arg2);
 
 extern s32 gPadCheckMode;
-extern u8 D_800884C0;
+extern u8 gNowLoading;
 extern s32 D_8008A954;
 extern s32 D_8005AC50[2];
-extern u8 D_8005AC58[][20];
+extern u8 gOt0[][20];
 extern s32 D_8008433C;
 extern s32 D_80084338[2];
 extern u32 D_80086430;
@@ -73,7 +73,7 @@ s32 Pad_DisconnectPause(void) {
     if (gPadCheckMode == 0) {
         goto done;
     }
-    if (D_800884C0 != 0) {
+    if (gNowLoading != 0) {
         goto done;
     }
     D_8008A954++;
@@ -197,33 +197,33 @@ s32 Pad_DisconnectPause(void) {
     case 3:
         for (i = 0; i < count; i++) {
             if (bad[i] == 1) {
-                func_80014C84(0, 0x380, 0x1A0, 0x40000000,
+                Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000,
                               x0 + i * 0x90 + 0x48, y0 + 0x30, 0x10, 0xC,
                               i * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
-                func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
-                func_80014C84(0, 0x380, 0x1A0, 0x40000000, x0 + i * 0x90,
+                func_80035610(&D_8008A800, gOt0[D_800972FC], 0);
+                Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, x0 + i * 0x90,
                               y0, 0x80, 0x40, 0, 0xA0, 0x390, 0x1EA);
-                func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
+                func_80035610(&D_8008A800, gOt0[D_800972FC], 0);
             }
         }
         break;
     case 4:
     case 5:
-        func_80014C84(0, 0x380, 0x1A0, 0x40000000, 0x70, 0x54, 0x10, 0xC,
+        Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x70, 0x54, 0x10, 0xC,
                       D_8008A738.padIndex * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
-        func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
-        func_80014C84(0, 0x380, 0x1A0, 0x40000000, 0x80, 0x54, 0x10, 0xC,
+        func_80035610(&D_8008A800, gOt0[D_800972FC], 0);
+        Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x80, 0x54, 0x10, 0xC,
                       0xF0, 0xCC, 0x390, 0x1EA);
-        func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
-        func_80014C84(0, 0x380, 0x1A0, 0x40000000, 0x90, 0x54, 0x30, 0xC,
+        func_80035610(&D_8008A800, gOt0[D_800972FC], 0);
+        Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x90, 0x54, 0x30, 0xC,
                       0x80, 0xB4, 0x390, 0x1EA);
-        func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
-        func_80014C84(0, 0x380, 0x1A0, 0x40000000, 0x60, 0x50, 0x80, 0x14,
+        func_80035610(&D_8008A800, gOt0[D_800972FC], 0);
+        Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x60, 0x50, 0x80, 0x14,
                       0x80, 0xA0, 0x390, 0x1EA);
-        func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
+        func_80035610(&D_8008A800, gOt0[D_800972FC], 0);
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
-                func_80014C84(0, 0x380, 0x1A0, 0x40000000,
+                Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000,
                               D_80051890[i * 2 + j].x, D_80051890[i * 2 + j].y,
                               D_80051890[i * 2 + j].w, D_80051890[i * 2 + j].h,
                               D_80051890[i * 2 + j].u, D_80051890[i * 2 + j].v,
@@ -245,33 +245,33 @@ s32 Pad_DisconnectPause(void) {
                     D_8008A800.g = 0x40;
                     D_8008A800.r = 0x40;
                 }
-                func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
+                func_80035610(&D_8008A800, gOt0[D_800972FC], 0);
             }
         }
         break;
     case 6:
     case 7:
-        func_80014C84(0, 0x380, 0x1A0, 0x40000000, 0x70, 0x54, 0x10, 0xC,
+        Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x70, 0x54, 0x10, 0xC,
                       D_8008A738.padIndex * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
-        func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
-        func_80014C84(0, 0x380, 0x1A0, 0x40000000, 0x80, 0x54, 0x10, 0xC,
+        func_80035610(&D_8008A800, gOt0[D_800972FC], 0);
+        Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x80, 0x54, 0x10, 0xC,
                       0xF0, 0xCC, 0x390, 0x1EA);
-        func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
-        func_80014C84(0, 0x380, 0x1A0, 0x40000000, 0x90, 0x54, 0x30, 0xC,
+        func_80035610(&D_8008A800, gOt0[D_800972FC], 0);
+        Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x90, 0x54, 0x30, 0xC,
                       0x80, 0xB4, 0x390, 0x1EA);
-        func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
-        func_80014C84(0, 0x380, 0x1A0, 0x40000000, 0x78, 0x68, 0x50, 0xC, 0x80,
+        func_80035610(&D_8008A800, gOt0[D_800972FC], 0);
+        Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x78, 0x68, 0x50, 0xC, 0x80,
                       0xCC, 0x390, 0x1EA);
-        func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
+        func_80035610(&D_8008A800, gOt0[D_800972FC], 0);
         for (i = 0, y0 = 0x50; i < 2; i++) {
-            func_80014C84(0, 0x380, 0x1A0, 0x40000000, 0x60, y0, 0x80, 0x14,
+            Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x60, y0, 0x80, 0x14,
                           0x80, 0xA0, 0x390, 0x1EA);
-            func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
+            func_80035610(&D_8008A800, gOt0[D_800972FC], 0);
             y0 += 0x14;
         }
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 3; j++) {
-                func_80014C84(0, 0x380, 0x1A0, 0x40000000,
+                Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000,
                               D_800518C0[i * 3 + j].x, D_800518C0[i * 3 + j].y,
                               D_800518C0[i * 3 + j].w, D_800518C0[i * 3 + j].h,
                               D_800518C0[i * 3 + j].u, D_800518C0[i * 3 + j].v,
@@ -293,7 +293,7 @@ s32 Pad_DisconnectPause(void) {
                     D_8008A800.g = 0x40;
                     D_8008A800.r = 0x40;
                 }
-                func_80035610(&D_8008A800, D_8005AC58[D_800972FC], 0);
+                func_80035610(&D_8008A800, gOt0[D_800972FC], 0);
             }
         }
         break;

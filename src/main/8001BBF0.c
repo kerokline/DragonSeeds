@@ -10,7 +10,7 @@ extern SPair gVmModeState;
 extern s32 D_8008A748;
 
 /* US 0x8001BBF0 */
-void func_8001BBF0(void) {
+void VmMode_LoadBattle(void) {
     if (gVmModeState.unk2 != 0) {
         D_8008A748 = 1;
         gVmModeState.unk2 = 0;

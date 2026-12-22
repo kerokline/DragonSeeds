@@ -34,10 +34,10 @@ typedef struct {
 } S20;
 
 extern Mode gDmModeState;
-extern s32 D_800C2708[];
-extern s32 D_800C25A0[];
-extern s32 D_800C25A4;
-extern s32 D_800C25A8;
+extern s32 gDmVars[];
+extern s32 gDmSteps[];
+extern s32 gDmStep;
+extern s32 gDmSubStep;
 extern Song D_800AD864[];
 extern u8 D_800B008C[][6];
 extern s16 D_800B00D4[][2];
@@ -58,34 +58,34 @@ extern s16 D_800AB424[][10];
 extern Info2 D_800A954C[];
 #endif
 extern Info D_800AE344[];
-extern s16 D_80092028[];
-extern Voice D_80091DF8;
+extern s16 gModelRots[];
+extern Voice gModelCoords;
 extern s32 gPad2Held;
 extern s32 gPadRepeat;
 extern s32 gPadPressed;
 extern s16 D_8008A756;
-extern s32 D_8009385C;
+extern s32 gReturnToTitleMenu;
 extern s32 gMode;
 extern Sprite D_800922B4;
 extern s16 D_800972FC;
-extern S20 D_8008A7D8[];
+extern S20 gOt3[];
 
-void func_800139F8(void);
-void func_8001B06C(s32 arg0, s32 arg1, s32 arg2);
-void func_8001B034(void);
-void func_800199AC(s32, s32, s32);
-void func_80019F28(void);
-void func_80019B74(s32, s32, s32);
-void func_8001AFEC(s32 i, s32 j);
+void Gfx_InitView(void);
+void Model_LoadDragon(s32 arg0, s32 arg1, s32 arg2);
+void Model_LoadGearFiles(void);
+void Model_UnpackGear(s32, s32, s32);
+void Model_InitCoords(void);
+void Model_LinkObjects(s32, s32, s32);
+void Model_SetAnim(s32 i, s32 j);
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_80019E44(s32 i, s32 hold);
+void Model_Draw(s32 i, s32 hold);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_800A2EF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80035610(Sprite *, S20 *, s32);
 
 /* US 0x800A06CC (JOB/DM.X) */
-void func_800A06CC(void) {
+void Debug_ViewDragons(void) {
     s32 i;
     s32 j;
     s32 k;
@@ -93,73 +93,73 @@ void func_800A06CC(void) {
     s32 y;
 
     if (gDmModeState.unk2 != 0) {
-        D_800C2708[0] = 0;
-        D_800C2708[1] = 0;
-        D_800C25A0[1] = 0;
-        D_800C25A0[2] = 0;
+        gDmVars[0] = 0;
+        gDmVars[1] = 0;
+        gDmSteps[1] = 0;
+        gDmSteps[2] = 0;
         gDmModeState.unk2 = 0;
     }
-    switch (D_800C25A4) {
+    switch (gDmStep) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
-        D_800C25A0[1]++;
+        gDmSteps[1]++;
         goto wait;
     case 2:
-        D_800C25A0[1]++;
+        gDmSteps[1]++;
     case 3:
-        switch (D_800C25A0[2]) {
+        switch (gDmSteps[2]) {
         case 0:
-            D_800C2708[0] = D_800C2708[1];
-            func_800139F8();
-            func_8001B06C(0, D_800AD864[D_800C2708[0]].b0, D_800B008C[D_800AD864[D_800C2708[0]].b3][D_800AD864[D_800C2708[0]].b2]);
-            func_8001B034();
-            func_800199AC(0, D_800AD864[D_800C2708[0]].b4, D_800AD864[D_800C2708[0]].b5);
-            func_80019F28();
-            func_80019B74(0, 0, 0);
-            func_8001AFEC(0, 0);
-            D_80092028[0] = -0x20;
-            D_80092028[1] = 0x850;
-            D_80092028[2] = 0x800;
-            D_80091DF8.unk18 = -0xA0;
-            D_80091DF8.unk1C = 0x200;
-            D_80091DF8.unk20 = 0x1400;
-            D_800C25A0[2]++;
+            gDmVars[0] = gDmVars[1];
+            Gfx_InitView();
+            Model_LoadDragon(0, D_800AD864[gDmVars[0]].b0, D_800B008C[D_800AD864[gDmVars[0]].b3][D_800AD864[gDmVars[0]].b2]);
+            Model_LoadGearFiles();
+            Model_UnpackGear(0, D_800AD864[gDmVars[0]].b4, D_800AD864[gDmVars[0]].b5);
+            Model_InitCoords();
+            Model_LinkObjects(0, 0, 0);
+            Model_SetAnim(0, 0);
+            gModelRots[0] = -0x20;
+            gModelRots[1] = 0x850;
+            gModelRots[2] = 0x800;
+            gModelCoords.unk18 = -0xA0;
+            gModelCoords.unk1C = 0x200;
+            gModelCoords.unk20 = 0x1400;
+            gDmSteps[2]++;
         case 1:
             if (gPad2Held & 0x20) {
-                D_80092028[1] += 0x10;
+                gModelRots[1] += 0x10;
             }
             if (gPad2Held & 0x80) {
-                D_80092028[1] -= 0x10;
+                gModelRots[1] -= 0x10;
             }
             if (gPad2Held & 0x40) {
-                D_80092028[0] += 8;
+                gModelRots[0] += 8;
             }
             if (gPad2Held & 0x10) {
-                D_80092028[0] -= 8;
+                gModelRots[0] -= 8;
             }
             if (gPad2Held & 0x8) {
-                D_80092028[2] += 8;
+                gModelRots[2] += 8;
             }
             if (gPad2Held & 0x2) {
-                D_80092028[2] -= 8;
+                gModelRots[2] -= 8;
             }
             if (gPad2Held & 0x2000) {
-                D_80091DF8.unk18 += 0x10;
+                gModelCoords.unk18 += 0x10;
             }
             if (gPad2Held & 0x8000) {
-                D_80091DF8.unk18 -= 0x10;
+                gModelCoords.unk18 -= 0x10;
             }
             if (gPad2Held & 0x4000) {
-                D_80091DF8.unk1C += 0x10;
+                gModelCoords.unk1C += 0x10;
             }
             if (gPad2Held & 0x1000) {
-                D_80091DF8.unk1C -= 0x10;
+                gModelCoords.unk1C -= 0x10;
             }
             if (gPad2Held & 0x4) {
-                D_80091DF8.unk20 += 0x40;
+                gModelCoords.unk20 += 0x40;
             }
             if (gPad2Held & 0x1) {
-                D_80091DF8.unk20 -= 0x40;
+                gModelCoords.unk20 -= 0x40;
             }
             x = 0xA0;
             y = 0x20;
@@ -177,56 +177,56 @@ void func_800A06CC(void) {
             }
             Text_DrawGlyph(8, x + 0x68, y + 0x10, 3);
             for (k = 0; k < 6; k++) {
-                Text_DrawGlyph(D_800AB424[D_800C2708[0]][k], x + 0x28 + k * 16, y, 3);
+                Text_DrawGlyph(D_800AB424[gDmVars[0]][k], x + 0x28 + k * 16, y, 3);
             }
-            func_800A2EF0(D_800AE344[D_800C2708[0]].unk0[0], x + 0x60, y + 0x20, 3);
-            func_800A2EF0(D_800AE344[D_800C2708[0]].unk0[2], x + 0x60, y + 0x30, 3);
-            Text_DrawGlyph((&D_800A954C[D_800AD864[D_800C2708[0]].b1])->unk0[0], x + 0x68, y + 0x40, 3);
+            Text_DrawNumber(D_800AE344[gDmVars[0]].unk0[0], x + 0x60, y + 0x20, 3);
+            Text_DrawNumber(D_800AE344[gDmVars[0]].unk0[2], x + 0x60, y + 0x30, 3);
+            Text_DrawGlyph((&D_800A954C[D_800AD864[gDmVars[0]].b1])->unk0[0], x + 0x68, y + 0x40, 3);
             Text_DrawGlyph(0x4AB, x + 0x78, y + 0x40, 3);
-            func_800A2EF0(D_800AE344[D_800C2708[0]].unk0[3], x + 0x60, y + 0x50, 3);
-            func_800A2EF0(D_800AE344[D_800C2708[0]].unk0[4], x + 0x68, y + 0x60, 2);
-            func_800A2EF0(D_800AE344[D_800C2708[0]].unk0[5], x + 0x60, y + 0x70, 3);
-            func_800A2EF0(D_800AE344[D_800C2708[0]].unk0[6], x + 0x60, y + 0x80, 3);
+            Text_DrawNumber(D_800AE344[gDmVars[0]].unk0[3], x + 0x60, y + 0x50, 3);
+            Text_DrawNumber(D_800AE344[gDmVars[0]].unk0[4], x + 0x68, y + 0x60, 2);
+            Text_DrawNumber(D_800AE344[gDmVars[0]].unk0[5], x + 0x60, y + 0x70, 3);
+            Text_DrawNumber(D_800AE344[gDmVars[0]].unk0[6], x + 0x60, y + 0x80, 3);
             if (gPadRepeat & 0x8) {
-                if (++D_800C2708[1] >= 0x1D0) {
-                    D_800C2708[1] = 0;
+                if (++gDmVars[1] >= 0x1D0) {
+                    gDmVars[1] = 0;
                 }
             }
             if (gPadRepeat & 0x4) {
-                if (--D_800C2708[1] < 0) {
-                    D_800C2708[1] = 0x1CF;
+                if (--gDmVars[1] < 0) {
+                    gDmVars[1] = 0x1CF;
                 }
             }
             for (k = 0; k < 6; k++) {
-                Text_DrawGlyph(D_800AB424[D_800C2708[1]][k], x + 0x28 + k * 16, 0xD0, 3);
+                Text_DrawGlyph(D_800AB424[gDmVars[1]][k], x + 0x28 + k * 16, 0xD0, 3);
             }
-            func_80019E44(0, 0);
+            Model_Draw(0, 0);
             if (gPadPressed & 0x20) {
-                D_800C25A8 = 0;
+                gDmSubStep = 0;
             } else if (gPadPressed & 0x40) {
-                D_800C25A0[2]++;
+                gDmSteps[2]++;
             }
             break;
         default:
-            D_800C25A0[1]++;
+            gDmSteps[1]++;
             break;
         }
         break;
     case 4:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
-        D_800C25A0[1]++;
+        gDmSteps[1]++;
     case 1:
     case 5:
     wait:
         if (D_8008A756 == 0) {
-            D_800C25A0[1]++;
+            gDmSteps[1]++;
         }
         break;
     default:
-        D_8009385C = 1;
+        gReturnToTitleMenu = 1;
         gMode = 0x10002;
         *(s32 *)&gDmModeState = 0;
         break;
     }
-    func_80035610(&D_800922B4, &D_8008A7D8[D_800972FC], 1);
+    func_80035610(&D_800922B4, &gOt3[D_800972FC], 1);
 }

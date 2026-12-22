@@ -3,11 +3,11 @@
 /* Functions in the US exe that are not named yet. */
 void Snd_PlaySe(s32 arg0);
 
-void func_800CA994(void);
+void JunkShop_DrawGearOffer(void);
 void JunkShop_DrawItems(void);
-u8 func_800D360C(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_800D70C4(s32 arg0);
-s16 func_800D7080(s32 arg0, s32 arg1);
+u8 Shop_DrawMenu(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void Shop_DrawButtonHelp(s32 arg0);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 /* The field names are the US offsets. The JP offsets are lower: the
  * records from 0x320 (US) on are 0x82 bytes on US and 0x72 on JP. */
@@ -26,14 +26,14 @@ extern void *gDlgText;
 extern u8 D_800FE978[];
 extern u8 D_800FCFB4[];
 extern u8 gDlgLineDone;
-extern u8 D_80100BD2;
-extern u8 D_80100BD1;
-extern u8 D_80100BD0;
-extern u8 D_8010DAF4;
+extern u8 gShopMenuCursor;
+extern u8 gShopMenuOpen;
+extern u8 gShopSlideStep;
+extern u8 gShopMenuFrames;
 extern u8 D_8010D322;
 extern u8 D_80084588;
 extern s16 D_80092270;
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern s32 gDlgTextDone;
 extern s32 gPadPaused;
 extern s32 gPadPressed;
@@ -49,50 +49,50 @@ void JunkShop_Menu(void) {
         gJunkShopStep &= 0x7FFFFFFF;
         gDlgText = D_800FE978;
         gDlgLineDone = 0;
-        D_8010DAF4 = 0;
-        D_80100BD2 = 0;
-        D_80100BD1 = 0;
+        gShopMenuFrames = 0;
+        gShopMenuCursor = 0;
+        gShopMenuOpen = 0;
     }
     if (D_8010D322 - 1U < 31) {
         D_8010D322++;
         if (D_80084588 == 0) {
             JunkShop_DrawItems();
         } else {
-            func_800CA994();
+            JunkShop_DrawGearOffer();
         }
     } else {
-        if (D_80092170[7].unk4 > 0) {
-            if (D_80100BD0 < 16) {
-                D_80100BD0++;
+        if (gSprites[7].unk4 > 0) {
+            if (gShopSlideStep < 16) {
+                gShopSlideStep++;
             }
-            D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-                func_800D7080(0, D_80100BD0);
+            gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+                Shop_SlideDistance(0, gShopSlideStep);
         }
         if (gDlgTextDone != 0) {
-            D_80100BD1 = func_800D360C(D_800FCFB4, 3, D_80100BD2, D_8010DAF4);
+            gShopMenuOpen = Shop_DrawMenu(D_800FCFB4, 3, gShopMenuCursor, gShopMenuFrames);
 #ifdef VERSION_JP
-            if (D_8010DAF4 < 12) {
-                D_8010DAF4++;
+            if (gShopMenuFrames < 12) {
+                gShopMenuFrames++;
             }
 #else
-            if (D_8010DAF4 < 12 && gPadPaused == 0) {
-                D_8010DAF4++;
+            if (gShopMenuFrames < 12 && gPadPaused == 0) {
+                gShopMenuFrames++;
             }
-            if (D_80100BD1 != 0) {
-                func_800D70C4(3);
+            if (gShopMenuOpen != 0) {
+                Shop_DrawButtonHelp(3);
             }
 #endif
         }
     }
-    if (gDlgTextDone != 0 && D_80100BD1 != 0) {
+    if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
         if (gPadPressed & SM_PAD_OK) {
             if (D_80092270 == 0) {
                 for (i = 0; i < 3; i++) {
-                    sel = D_80100BD2;
+                    sel = gShopMenuCursor;
                     if (sel == i) {
                         Snd_PlaySe(1);
                         gJunkShopStep = sel + 0x80000003;
-                        if (gSave.unk238 != 0 && D_80100BD2 == 0) {
+                        if (gSave.unk238 != 0 && gShopMenuCursor == 0) {
                             gJunkShopStep = 0x80000007;
                         }
                     }
@@ -103,17 +103,17 @@ void JunkShop_Menu(void) {
             gJunkShopStep = 0x80000004;
         } else if (gPadRepeat & 0x1000) {
             Snd_PlaySe(0);
-            if (D_80100BD2 != 0) {
-                D_80100BD2--;
+            if (gShopMenuCursor != 0) {
+                gShopMenuCursor--;
             } else {
-                D_80100BD2 = 2;
+                gShopMenuCursor = 2;
             }
         } else if (gPadRepeat & 0x4000) {
             Snd_PlaySe(0);
-            if (D_80100BD2 < 2) {
-                D_80100BD2++;
+            if (gShopMenuCursor < 2) {
+                gShopMenuCursor++;
             } else {
-                D_80100BD2 = 0;
+                gShopMenuCursor = 0;
             }
         }
     }

@@ -27,7 +27,7 @@ extern s32 D_8008D624;
 extern Struct_800FBA10 D_800FBA10;
 
 /* US 0x800C4580 */
-void func_800C4580(void) {
+void Cam_StoreView(void) {
     s32 r;
     s32 x = gCamView.unk0;
 

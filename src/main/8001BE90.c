@@ -11,7 +11,7 @@ extern void (*D_8005236C[])(void);
 extern void (*D_80093840)(void);
 
 /* US 0x8001BE90 */
-void func_8001BE90(void) {
+void CmMode_Run(void) {
     if (gMode.unk2 != 0) {
         *(s32 *)&gCmModeState = 0x10000;
         gMode.unk2 = 0;

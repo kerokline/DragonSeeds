@@ -18,37 +18,37 @@ typedef struct {
 } GsOT;
 
 void func_80035610(GsSPRITE *sp, GsOT *ot, s32 pri);
-extern GsSPRITE D_80092170[];
-extern GsOT D_8005AC58[];
+extern GsSPRITE gSprites[];
+extern GsOT gOt0[];
 extern s16 D_800972FC;
 
 /* US 0x800193DC */
-void func_800193DC(s32 x, s32 y, s32 flags, s32 dy) {
+void Portrait_Draw(s32 x, s32 y, s32 flags, s32 dy) {
     s32 t;
 
     t = (flags >> 4) & 1;
     if (t) {
-        D_80092170[6].x = x;
-        D_80092170[6].y = y + dy;
-        D_80092170[6].v = 0;
-        func_80035610(&D_80092170[6], &D_8005AC58[D_800972FC], 2);
+        gSprites[6].x = x;
+        gSprites[6].y = y + dy;
+        gSprites[6].v = 0;
+        func_80035610(&gSprites[6], &gOt0[D_800972FC], 2);
     }
     t = flags & 0xF;
     switch (t) {
     case 1:
-        D_80092170[6].x = x;
-        D_80092170[6].y = y + dy + 0x20;
-        D_80092170[6].v = 0x20;
-        func_80035610(&D_80092170[6], &D_8005AC58[D_800972FC], 2);
+        gSprites[6].x = x;
+        gSprites[6].y = y + dy + 0x20;
+        gSprites[6].v = 0x20;
+        func_80035610(&gSprites[6], &gOt0[D_800972FC], 2);
         break;
     case 2:
-        D_80092170[6].x = x;
-        D_80092170[6].y = y + dy + 0x20;
-        D_80092170[6].v = 0x48;
-        func_80035610(&D_80092170[6], &D_8005AC58[D_800972FC], 2);
+        gSprites[6].x = x;
+        gSprites[6].y = y + dy + 0x20;
+        gSprites[6].v = 0x48;
+        func_80035610(&gSprites[6], &gOt0[D_800972FC], 2);
         break;
     }
-    D_80092170[7].x = x;
-    D_80092170[7].y = y;
-    func_80035610(&D_80092170[7], &D_8005AC58[D_800972FC], 2);
+    gSprites[7].x = x;
+    gSprites[7].y = y;
+    func_80035610(&gSprites[7], &gOt0[D_800972FC], 2);
 }

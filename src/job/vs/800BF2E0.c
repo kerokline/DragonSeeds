@@ -48,10 +48,10 @@ void func_80049A60(POLY_GT4 *p);
 extern POLY_GT4 D_800F06B8[2][441];
 extern POLY_FT4 D_800EE100[2][5];
 extern POLY_FT4 D_800EE290[2][10];
-extern s32 D_800FB9E0;
+extern s32 gArenaId;
 
 /* US 0x800BF2E0 */
-void func_800BF2E0(void) {
+void Battle_InitArenaPolys(void) {
     s32 i;
     s32 j;
     s32 k;
@@ -112,7 +112,7 @@ void func_800BF2E0(void) {
             p++;
         }
     }
-    switch (D_800FB9E0) {
+    switch (gArenaId) {
     case 1:
         for (i = 0; i < 2; i++) {
             p = D_800EE290[i];

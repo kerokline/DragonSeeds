@@ -39,15 +39,15 @@ typedef struct {
     u8 data[16];
 } Obj16;
 
-void func_8001E1E8(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
+void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
 void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
 void Snd_PlaySe(s32 se);
-void func_8001AF50(s32 ot, s32 code, s32 x, s32 y, s32 w, s32 h, s32 r, s32 g, s32 b);
+void Box_Set(s32 ot, s32 code, s32 x, s32 y, s32 w, s32 h, s32 r, s32 g, s32 b);
 void func_80035360(Obj16 *obj, GsOT *ot, s32 pri);
-extern MenuState D_80093880;
+extern MenuState gOptMenu;
 extern s32 D_80093870;
-extern s32 D_80093874;
-extern s32 D_80093878;
+extern s32 gOptMenuResult;
+extern s32 gOptMenuKind;
 extern void (*D_800938A0)(void);
 extern u32 D_800938A4;
 extern u32 D_800938A8;
@@ -56,30 +56,30 @@ extern s32 D_800938B4;
 extern u32 gPadPressed;
 extern u32 gPadHeld;
 extern void (*D_80052388[])(void);
-extern Obj16 D_800931F8[];
+extern Obj16 gBoxes[];
 extern const SpriteRect D_800116D0[];
-extern GsSPRITE D_80092170[];
+extern GsSPRITE gSprites[];
 extern s16 D_800972FC;
-extern GsOT D_8005AC58[];
+extern GsOT gOt0[];
 
 #ifdef VERSION_JP
 /* JP 0x8001ACAC: a different menu. It keeps no second texture index, and
    it masks other buttons for each kind. It draws 16 sprites in a lower
    box, and it does not test the cancel buttons. */
-void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
+void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
     s32 i;
 
     D_80093870 = mode;
-    D_80093878 = kind;
+    gOptMenuKind = kind;
     D_800938B0 = tex;
     if (mode & 0x80000000) {
         D_80093870 = mode & 0xFF;
-        D_80093874 = 0;
-        D_80093880.unk0 = 0;
-        if (D_80093878 < 3) {
-            D_80093880.unk0 = 1;
+        gOptMenuResult = 0;
+        gOptMenu.unk0 = 0;
+        if (gOptMenuKind < 3) {
+            gOptMenu.unk0 = 1;
         }
-        D_80093880.flags = 0x80000000;
+        gOptMenu.flags = 0x80000000;
         Snd_PlaySe(2);
     }
     D_800938A8 = gPadPressed;
@@ -88,7 +88,7 @@ void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
         D_800938A8 = 0;
         D_800938A4 = 0;
     }
-    switch (D_80093878) {
+    switch (gOptMenuKind) {
     case 0:
     case 2:
         D_800938A8 &= 0xF7FF;
@@ -103,43 +103,43 @@ void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
         D_800938A4 = (u16)D_800938A4;
         break;
     }
-    func_8001AF50(D_800972FC, 0x60000000, -0x6F, -0x41, 0xDE, 0x8A, 0x96, 0x32, 0);
-    func_80035360(&D_800931F8[D_800972FC], &D_8005AC58[D_800972FC], 3);
+    Box_Set(D_800972FC, 0x60000000, -0x6F, -0x41, 0xDE, 0x8A, 0x96, 0x32, 0);
+    func_80035360(&gBoxes[D_800972FC], &gOt0[D_800972FC], 3);
     for (i = 0; i < 16; i++) {
-        func_8001E1E8(D_800938B0, &D_80092170[0], 0, 0);
-        D_80092170[0].x = D_800116D0[i].x;
-        D_80092170[0].y = D_800116D0[i].y;
-        D_80092170[0].w = D_800116D0[i].w;
-        D_80092170[0].h = D_800116D0[i].h;
-        D_80092170[0].u = D_800116D0[i].u;
-        D_80092170[0].v = D_800116D0[i].v;
-        func_80035E30(&D_80092170[0], &D_8005AC58[D_800972FC], 2);
+        Tex_SetSprite(D_800938B0, &gSprites[0], 0, 0);
+        gSprites[0].x = D_800116D0[i].x;
+        gSprites[0].y = D_800116D0[i].y;
+        gSprites[0].w = D_800116D0[i].w;
+        gSprites[0].h = D_800116D0[i].h;
+        gSprites[0].u = D_800116D0[i].u;
+        gSprites[0].v = D_800116D0[i].v;
+        func_80035E30(&gSprites[0], &gOt0[D_800972FC], 2);
     }
-    D_800938A0 = D_80052388[D_80093880.flags & 0xF];
+    D_800938A0 = D_80052388[gOptMenu.flags & 0xF];
     D_800938A0();
 }
 #else
 /* US 0x8001BF7C */
-void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
+void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
     s32 i;
 
     D_80093870 = mode;
-    D_80093878 = kind;
+    gOptMenuKind = kind;
     D_800938B0 = tex;
     D_800938B4 = tex + 1;
     if (mode & 0x80000000) {
         D_80093870 = mode & 0xFF;
-        D_80093874 = 0;
-        D_80093880.unk0 = 0;
-        D_80093880.flags = 0x80000000;
+        gOptMenuResult = 0;
+        gOptMenu.unk0 = 0;
+        gOptMenu.flags = 0x80000000;
         Snd_PlaySe(2);
-        if (D_80093878 == 3) {
-            D_80093880.sel = 0;
-            D_80093880.flags = 0x80000001;
+        if (gOptMenuKind == 3) {
+            gOptMenu.sel = 0;
+            gOptMenu.flags = 0x80000001;
         }
-        if (D_80093878 == 4) {
-            D_80093880.sel = 0x10;
-            D_80093880.flags = 0x80000001;
+        if (gOptMenuKind == 4) {
+            gOptMenu.sel = 0x10;
+            gOptMenu.flags = 0x80000001;
         }
     }
     D_800938A8 = gPadPressed;
@@ -148,7 +148,7 @@ void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
         D_800938A8 = 0;
         D_800938A4 = 0;
     }
-    switch (D_80093878) {
+    switch (gOptMenuKind) {
     case 0:
     case 2:
     case 3:
@@ -161,23 +161,23 @@ void func_8001BF7C(s32 mode, s32 kind, s32 tex) {
         D_800938A4 &= 0xFFFF0000;
         break;
     }
-    func_8001AF50(D_800972FC, 0x60000000, -0x6F, -0x41, 0xDE, 0x92, 0x96, 0x32, 0);
-    func_80035360(&D_800931F8[D_800972FC], &D_8005AC58[D_800972FC], 3);
+    Box_Set(D_800972FC, 0x60000000, -0x6F, -0x41, 0xDE, 0x92, 0x96, 0x32, 0);
+    func_80035360(&gBoxes[D_800972FC], &gOt0[D_800972FC], 3);
     for (i = 0; i < 18; i++) {
-        func_8001E1E8(D_800938B0, &D_80092170[0], 0, 0);
-        D_80092170[0].x = D_800116D0[i].x;
-        D_80092170[0].y = D_800116D0[i].y;
-        D_80092170[0].w = D_800116D0[i].w;
-        D_80092170[0].h = D_800116D0[i].h;
-        D_80092170[0].u = D_800116D0[i].u;
-        D_80092170[0].v = D_800116D0[i].v;
-        func_80035E30(&D_80092170[0], &D_8005AC58[D_800972FC], 2);
+        Tex_SetSprite(D_800938B0, &gSprites[0], 0, 0);
+        gSprites[0].x = D_800116D0[i].x;
+        gSprites[0].y = D_800116D0[i].y;
+        gSprites[0].w = D_800116D0[i].w;
+        gSprites[0].h = D_800116D0[i].h;
+        gSprites[0].u = D_800116D0[i].u;
+        gSprites[0].v = D_800116D0[i].v;
+        func_80035E30(&gSprites[0], &gOt0[D_800972FC], 2);
     }
-    D_800938A0 = D_80052388[D_80093880.flags & 0xF];
+    D_800938A0 = D_80052388[gOptMenu.flags & 0xF];
     D_800938A0();
     if (D_800938A8 & 0x08000800) {
         Snd_PlaySe(4);
-        D_80093874 = 1;
+        gOptMenuResult = 1;
     }
 }
 #endif

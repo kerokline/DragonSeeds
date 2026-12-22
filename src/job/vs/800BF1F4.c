@@ -26,11 +26,11 @@ void func_80034700(s32 arg0, s32 arg1, s32 arg2);
 
 extern Struct_8008A9D8 D_8008A9D8[];
 extern Struct_800C90A8 D_800C90A8[];
-extern s32 D_800FB9E0;
+extern s32 gArenaId;
 extern s32 D_800C90F0[];
 
 /* US 0x800BF1F4 */
-void func_800BF1F4(void) {
+void Battle_InitLights(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -45,5 +45,5 @@ void func_800BF1F4(void) {
     func_80037990(0x200, 0x200, 0x200);
     func_800378C0(1);
     func_80034240(6000, 9000, 500);
-    func_80034700(D_800C90F0[D_800FB9E0], D_800C90F0[D_800FB9E0], D_800C90F0[D_800FB9E0]);
+    func_80034700(D_800C90F0[gArenaId], D_800C90F0[gArenaId], D_800C90F0[gArenaId]);
 }

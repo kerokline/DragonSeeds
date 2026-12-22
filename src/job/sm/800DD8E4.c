@@ -4,7 +4,7 @@ extern Unk24 D_8010DF18[];
 extern Unk24 D_8010DCC0[];
 
 /* US 0x800DD8E4 */
-void func_800DD8E4(void) {
+void MuscleGame_CutOneCandle(void) {
     if (D_8010DF18[1].unk4 < 0x88) {
         D_8010DF18[1].unk4 += 2;
         D_8010DCC0[2].unk4 += 2;

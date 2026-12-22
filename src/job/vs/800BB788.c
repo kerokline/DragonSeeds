@@ -1,23 +1,23 @@
 #include "common.h"
 
-extern s32 D_800EDB78;
-extern s32 D_800EF888;
-extern s32 D_800EE5B0;
-extern s32 D_800EDB68[][2];
+extern s32 gBattleRound;
+extern s32 gCommandTarget;
+extern s32 gCommandUser;
+extern s32 gCommands[][2];
 extern s32 D_8008D610[];
 extern s32 D_800C8D44[];
 extern s32 D_800C8D4C[];
 
 /* US 0x800BB788 */
-void func_800BB788(void) {
-    if (D_800EDB68[D_800EF888][D_800EDB78] != 2) {
+void Battle_CmdAdvance(void) {
+    if (gCommands[gCommandTarget][gBattleRound] != 2) {
         if (D_8008D610[2] == 0) {
-            D_800EDB68[D_800EE5B0][D_800EDB78] = 6;
+            gCommands[gCommandUser][gBattleRound] = 6;
         } else {
             D_8008D610[2]--;
-            D_8008D610[D_800C8D44[D_800EE5B0]] = D_800C8D4C[D_800EE5B0];
+            D_8008D610[D_800C8D44[gCommandUser]] = D_800C8D4C[gCommandUser];
         }
     } else {
-        D_8008D610[D_800C8D44[D_800EE5B0]] = D_800C8D4C[D_800EE5B0];
+        D_8008D610[D_800C8D44[gCommandUser]] = D_800C8D4C[gCommandUser];
     }
 }

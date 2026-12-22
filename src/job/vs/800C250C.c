@@ -27,17 +27,17 @@ typedef struct {
     u8 pad0[0x14];
 } Struct_8005AC58;
 
-void func_8001E1E8(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
+void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
 void func_80035E30(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
 
-extern GsSPRITE D_80092170;
+extern GsSPRITE gSprites;
 extern const Struct_8009E4F8 D_8009E4F8[][10];
 extern const s32 D_8009E660[];
 extern s16 D_800972FC;
-extern Struct_8005AC58 D_8005AC58[];
+extern Struct_8005AC58 gOt0[];
 
 /* US 0x800C250C */
-void func_800C250C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void Hud_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 n;
     s32 t;
 
@@ -63,15 +63,15 @@ void func_800C250C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     while (n > 0) {
         t = arg1 % 10;
-        func_8001E1E8(0, &D_80092170, 0, 0);
-        D_80092170.x = arg2;
-        D_80092170.y = arg3;
-        D_80092170.w = D_8009E4F8[arg0][t].unk4;
-        D_80092170.h = D_8009E4F8[arg0][t].unk6;
-        D_80092170.u = D_8009E4F8[arg0][t].unk8;
-        D_80092170.v = D_8009E4F8[arg0][t].unkA;
-        D_80092170.cy += D_8009E660[arg0];
-        func_80035E30(&D_80092170, &D_8005AC58[D_800972FC], 3);
+        Tex_SetSprite(0, &gSprites, 0, 0);
+        gSprites.x = arg2;
+        gSprites.y = arg3;
+        gSprites.w = D_8009E4F8[arg0][t].unk4;
+        gSprites.h = D_8009E4F8[arg0][t].unk6;
+        gSprites.u = D_8009E4F8[arg0][t].unk8;
+        gSprites.v = D_8009E4F8[arg0][t].unkA;
+        gSprites.cy += D_8009E660[arg0];
+        func_80035E30(&gSprites, &gOt0[D_800972FC], 3);
         arg1 /= 10;
         n--;
         arg2 -= D_8009E4F8[arg0][t].unk4;

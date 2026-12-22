@@ -10,7 +10,7 @@ typedef struct {
     u8 name[16];
 } CdlFILE;
 
-s32 func_80015A44(CdlFILE *fp, u8 *name);
+s32 Cd_FindFile(CdlFILE *fp, u8 *name);
 s32 func_8002CBEC(s32 com, CdlFILE *param, u8 *result);
 s32 func_8002CE5C(s32 com, u8 *param, u8 *result);
 s32 func_8002D04C(s32 i, CdlLOC *p);
@@ -20,7 +20,7 @@ u8 *func_80049DB0(u8 *dst, u8 *src);
 u8 *func_80049ED0(u8 *dst, u8 *src);
 extern u8 D_80010124[];
 extern u8 D_8001012C[];
-extern s32 D_80051944;
+extern s32 gCdReadPending;
 extern u8 D_80051948[];
 
 static inline s32 find(u8 *str, u8 *pat) {
@@ -56,7 +56,7 @@ static inline s32 find(u8 *str, u8 *pat) {
 }
 
 /* US 0x800160B8 */
-s32 func_800160B8(u8 *name, u32 *dst, s32 offset, s32 sectors) {
+s32 Cd_StartReadSectors(u8 *name, u32 *dst, s32 offset, s32 sectors) {
     u8 path[128];
     CdlFILE fp;
 
@@ -69,7 +69,7 @@ s32 func_800160B8(u8 *name, u32 *dst, s32 offset, s32 sectors) {
     if (func_8002CE5C(0xE, D_80051948, 0) == 0) {
         return -1;
     }
-    if (func_80015A44(&fp, path) == 0) {
+    if (Cd_FindFile(&fp, path) == 0) {
         return -1;
     }
     func_8002D04C(func_8002D150(&fp.pos) + offset, &fp.pos);
@@ -79,6 +79,6 @@ s32 func_800160B8(u8 *name, u32 *dst, s32 offset, s32 sectors) {
     if (func_8002F860(sectors, dst, 0x80) == 0) {
         return -1;
     }
-    D_80051944 = 1;
+    gCdReadPending = 1;
     return fp.size;
 }

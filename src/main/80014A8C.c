@@ -15,9 +15,9 @@ typedef struct {
 
 u16 func_80049900(s32 tp, s32 abr, s32 x, s32 y);
 void func_80035610(GsSPRITE *sp, u8 *ot, s32 pri);
-extern u8 D_800884C0;
+extern u8 gNowLoading;
 extern s16 D_800972FC;
-extern u8 D_8005AC58[][20];
+extern u8 gOt0[][20];
 
 /* The VRAM row of the texture page and the v of the sprite. */
 #ifdef VERSION_JP
@@ -29,11 +29,11 @@ extern u8 D_8005AC58[][20];
 #endif
 
 /* US 0x80014A8C */
-void func_80014A8C(void) {
+void Load_DrawNowLoading(void) {
     GsSPRITE sp;
     u16 tp;
 
-    if (D_800884C0 != 0) {
+    if (gNowLoading != 0) {
         tp = func_80049900(0, 0, 0x380, TP_Y);
         sp.attribute = 0x40000000;
         sp.x = 0x10;
@@ -53,6 +53,6 @@ void func_80014A8C(void) {
         sp.scalex = 0x1000;
         sp.scaley = 0x1000;
         sp.rotate = 0;
-        func_80035610(&sp, D_8005AC58[D_800972FC], 0);
+        func_80035610(&sp, gOt0[D_800972FC], 0);
     }
 }

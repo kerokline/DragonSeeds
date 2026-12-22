@@ -5,6 +5,6 @@ extern u8 D_80093700[];
 extern u8 D_800937BC[];
 
 /* US 0x8001A624 */
-void func_8001A624(void) {
+void Card_Sync(void) {
     func_8004C9AC(1, D_80093700, D_800937BC);
 }

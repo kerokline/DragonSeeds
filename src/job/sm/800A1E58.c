@@ -46,8 +46,8 @@ typedef struct {
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_800BF5CC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001AF50(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void func_80035360(void *arg0, void *arg1, s32 arg2);
 
@@ -57,21 +57,21 @@ extern s16 D_800E4E58[][4];
 extern s16 D_800E472C[][4];
 extern s16 D_800E4DC8[][9];
 extern Pos D_800E4858[];
-extern s16 D_800DDBA8[][2];
+extern s16 gTypeNames[][2];
 /* JP-only: one glyph code for each row of the second list. */
 extern s16 D_800E0350_jp[];
 #else
 extern s16 D_800E472C[][7];
 extern s16 D_800E4DC8[][12];
 extern Pos D_800E4858[];
-extern s16 D_800DDBA8[][7];
+extern s16 gTypeNames[][7];
 #endif
-extern u8 D_800931F8[];
+extern u8 gBoxes[];
 extern s16 D_800972FC;
-extern u8 D_8005AC58[][20];
+extern u8 gOt0[][20];
 
 /* US 0x800A1E58 */
-void func_800A1E58(s32 arg0, s32 arg1, s32 arg2) {
+void Dragon_DrawStatusPanel(s32 arg0, s32 arg1, s32 arg2) {
     s32 i;
     s32 j;
     Unk84350 *d;
@@ -117,10 +117,10 @@ void func_800A1E58(s32 arg0, s32 arg1, s32 arg2) {
             if (i >= 10000) {
                 i = 9999;
             }
-            func_800BF5CC(i, arg1 + D_800E4858[j].x, arg2 + D_800E4858[j].y, 4);
+            Text_DrawNumber(i, arg1 + D_800E4858[j].x, arg2 + D_800E4858[j].y, 4);
         }
         i = gSave.unk320[arg0].unk2;
-        Text_DrawGlyph(D_800DDBA8[i][0], arg1 + 0x78, arg2 + 0x38, 3);
+        Text_DrawGlyph(gTypeNames[i][0], arg1 + 0x78, arg2 + 0x38, 3);
         Text_DrawGlyph(0x4AB, arg1 + 0x88, arg2 + 0x38, 3);
 #else
         for (i = 0; i < 4; i++) {
@@ -161,11 +161,11 @@ void func_800A1E58(s32 arg0, s32 arg1, s32 arg2) {
             if (i >= 10000) {
                 i = 9999;
             }
-            func_800BF5CC(i, arg1 + D_800E4858[j].x, arg2 + D_800E4858[j].y, 4);
+            Text_DrawNumber(i, arg1 + D_800E4858[j].x, arg2 + D_800E4858[j].y, 4);
         }
         i = gSave.unk320[arg0].unk2;
         for (j = 0; j < 4; j++) {
-            Text_DrawGlyph(D_800DDBA8[i][j], arg1 + 0x78 + j * 8, arg2 + 0x38, 3);
+            Text_DrawGlyph(gTypeNames[i][j], arg1 + 0x78 + j * 8, arg2 + 0x38, 3);
         }
 #endif
         d = &gSave;
@@ -174,32 +174,32 @@ void func_800A1E58(s32 arg0, s32 arg1, s32 arg2) {
         if (i >= 1000) {
             i = 999;
         }
-        func_800BF5CC(i, arg1 + 0x70, arg2 + 0x48, 3);
+        Text_DrawNumber(i, arg1 + 0x70, arg2 + 0x48, 3);
         i = r->unk320[0].unk60;
         if (i >= 100) {
             i = 99;
         }
-        func_800BF5CC(i, arg1 + 0x78, arg2 + 0x58, 2);
+        Text_DrawNumber(i, arg1 + 0x78, arg2 + 0x58, 2);
         i = r->unk320[0].unk42;
         if (i >= 1000) {
             i = 999;
         }
-        func_800BF5CC(i, arg1 + 0x70, arg2 + 0x68, 3);
+        Text_DrawNumber(i, arg1 + 0x70, arg2 + 0x68, 3);
         i = r->unk320[0].unk3E;
         if (i >= 1000) {
             i = 999;
         }
-        func_800BF5CC(i, arg1 + 0x70, arg2 + 0x78, 3);
+        Text_DrawNumber(i, arg1 + 0x70, arg2 + 0x78, 3);
         if (r->unk320[0].unk0 != 2) {
             i = r->unk320[0].unk5F;
             if (i >= 100) {
                 i = 99;
             }
-            func_800BF5CC(i, arg1 + 0x78, arg2 + 0x88, 2);
+            Text_DrawNumber(i, arg1 + 0x78, arg2 + 0x88, 2);
         } else {
             Text_DrawGlyph(8, arg1 + 0x78, arg2 + 0x88, 3);
         }
-        func_8001AF50(0, 0x60000000, arg1 - 0x9C, arg2 - 0x74, 0x98, 0x98, 0x96, 0x32, 0);
-        func_80035360(D_800931F8, D_8005AC58[D_800972FC], 4);
+        Box_Set(0, 0x60000000, arg1 - 0x9C, arg2 - 0x74, 0x98, 0x98, 0x96, 0x32, 0);
+        func_80035360(gBoxes, gOt0[D_800972FC], 4);
     }
 }

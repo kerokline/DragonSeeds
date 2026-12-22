@@ -18,15 +18,15 @@ typedef struct {
     s16 unk[10];
 } Struct_800EBEB0;
 
-void func_800ABF98(s16 arg0);
+void Fx_ReadUv(s16 arg0);
 
-extern u16 *D_800EB8F4;
+extern u16 *gFxReadPtr;
 extern Prim *D_800ECB90[][4];
 extern Prim *D_800EC6F0;
 extern Struct_800EBEB0 D_800EBEB0[];
 
 /* US 0x800AC8FC */
-void func_800AC8FC(s16 arg0, u8 *arg1) {
+void Fx_InitStrikeSparks(s16 arg0, u8 *arg1) {
     s16 i;
     s16 j;
     s16 k;
@@ -35,16 +35,16 @@ void func_800AC8FC(s16 arg0, u8 *arg1) {
 
     for (j = 0; j < 4; j++) {
         if (j == 0) {
-            D_800EB8F4 = (u16 *)(arg1 + 0x84C);
+            gFxReadPtr = (u16 *)(arg1 + 0x84C);
         } else if (j == 1) {
-            D_800EB8F4 = (u16 *)(arg1 + 0x864);
+            gFxReadPtr = (u16 *)(arg1 + 0x864);
         } else if (j == 2) {
-            D_800EB8F4 = (u16 *)(arg1 + 0x87C);
+            gFxReadPtr = (u16 *)(arg1 + 0x87C);
         } else if (j == 3) {
-            D_800EB8F4 = (u16 *)(arg1 + 0x894);
+            gFxReadPtr = (u16 *)(arg1 + 0x894);
         }
-        D_800EB8F4 += 2;
-        func_800ABF98(j);
+        gFxReadPtr += 2;
+        Fx_ReadUv(j);
     }
     for (i = 0; i < 2; i++) {
         for (k = 0; k < 4; k++) {

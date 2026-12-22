@@ -27,7 +27,7 @@ typedef struct {
 MATRIX *func_80035BA0(SVECTOR *r, MATRIX *m);
 
 /* US 0x80051714 */
-void func_80051714(SVECTOR *rot, GsCOORDINATE2 *c) {
+void Shot_SetRotation(SVECTOR *rot, GsCOORDINATE2 *c) {
     MATRIX m;
 
     m.t[0] = c->coord.t[0];

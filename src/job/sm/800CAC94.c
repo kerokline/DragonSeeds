@@ -19,7 +19,7 @@ void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
 void Text_DrawGlyph(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5,
                         s16 arg6, s16 arg7, s32 arg8);
-void func_800C3EE0(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
+void Shop_DrawNumber(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -33,7 +33,7 @@ typedef struct {
 } UnkDAE0;
 
 extern s16 D_800972FC;
-extern u8 D_8008A7D8[][20];
+extern u8 gOt3[][20];
 extern UnkDAE0 D_8010DAE0;
 extern Unk24 D_8010D328;
 extern u8 D_8010D322;
@@ -74,7 +74,7 @@ void JunkShop_DrawItems(void) {
             }
             D_8010D328.unkF = i * 0x68;
             D_8010D328.unk12 = i + 0x1F9;
-            func_80035610(&D_8010D328, D_8008A7D8[D_800972FC], 1);
+            func_80035610(&D_8010D328, gOt3[D_800972FC], 1);
         }
         switch (D_800FCEA4) {
             case 1:
@@ -116,7 +116,7 @@ void JunkShop_DrawItems(void) {
                         c = ((1 - i) * (2 - D_8010D380) + i * (D_8010D380 + 1)) << 6;
                         break;
                 }
-                func_800C3EE0(gJunkItemPrices[gJunkDayItems[i]],
+                Shop_DrawNumber(gJunkItemPrices[gJunkDayItems[i]],
                               (s16)(D_8010DAE0.unk4 + JS_PRICE_X), 0x98, c);
 #ifndef VERSION_JP
                 D_8010DAE0.unk8 = 0x78;
@@ -152,7 +152,7 @@ void JunkShop_DrawItems(void) {
                     D_8010DAE0.unkD = 0;
                     break;
             }
-            func_80035360(&D_8010DAE0, D_8008A7D8[D_800972FC], 1);
+            func_80035360(&D_8010DAE0, gOt3[D_800972FC], 1);
         }
     }
 }

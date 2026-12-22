@@ -43,7 +43,7 @@ typedef struct {
 
 extern s16 D_8008A962;
 extern s32 D_8009E738[];
-extern s32 D_8009E730;
+extern s32 gStorySceneStep;
 extern Rect16 D_8009E6AC[];
 #ifdef VERSION_JP
 extern D_80084350_t gSave[];
@@ -55,47 +55,47 @@ extern u8 D_80084670[];
 #define O1_TEXT_ARG 0x82
 #endif
 extern s16 D_8008A756;
-extern D_80092170_t D_80092170[];
+extern D_80092170_t gSprites[];
 extern s32 gPadPaused;
-extern u8 D_8009E460[];
+extern u8 gStoryText[];
 extern s16 D_800972FC;
-extern D_8005AC58_t D_8005AC58[];
-extern D_8005AC58_t D_8008A7D8[];
+extern D_8005AC58_t gOt0[];
+extern D_8005AC58_t gOt3[];
 extern D_80092170_t D_80092078[];
 extern D_80092170_t D_80092290[];
-extern s32 D_8009E720;
-extern s8 D_800884C0;
+extern s32 gDlgTextDone;
+extern s8 gNowLoading;
 extern s32 gStoryState;
 
-void func_8001AF50(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7,
+void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7,
                    s32 arg8);
-void func_800197AC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+void Dlg_InitWindow(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
-void func_800168F4(void *arg0, void *arg1);
-void func_80016AE0(void *src, void *dst, s32 arg2);
-void func_800187F4(s32 arg0);
-void func_80018BBC(s32 arg0);
-void func_8001A7B8(s32 arg0);
-void func_8001AC08(void *arg0, s32 x, s32 y, s32 w, s32 h);
-void func_8001B3FC(void);
-void func_8001B710(void);
+void File_Load(void *arg0, void *arg1);
+void Lzss_Decode(void *src, void *dst, s32 arg2);
+void Snd_LoadBgm(s32 arg0);
+void Snd_Unload(s32 arg0);
+void Snd_PlayBgm(s32 arg0);
+void Tim_LoadAt(void *arg0, s32 x, s32 y, s32 w, s32 h);
+void Text_Init(void);
+void Text_LoadFont(void);
 void func_80046C6C(s32 arg0);
 void Mem_Clear(void *arg0, s32 arg1);
-void func_80019130(s32 arg0);
+void Portrait_Load(s32 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8009E39C(s32 arg0);
-void func_800193DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8009E2D4(void);
-void func_8009DF04(void *arg0, s32 arg1, s32 arg2);
-void func_8009E304(s32 arg0);
+void Dlg_AnimateFace(s32 arg0);
+void Portrait_Draw(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Dlg_Reset(void);
+void Dlg_DrawPages(void *arg0, s32 arg1, s32 arg2);
+void Dlg_DrawPageIcon(s32 arg0);
 void func_80035440(D_80092170_t *arg0, D_8005AC58_t *arg1, s32 arg2);
-void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A7F0(s32 arg0);
+void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Snd_StopBgm(s32 arg0);
 void func_80035610(D_80092170_t *arg0, D_8005AC58_t *arg1, s32 arg2);
 
 /* US 0x8009D748 (JOB/O1.X) */
-void func_8009D748(void) {
+void Story_RunAfterBattle(void) {
     u8 *base;
     s32 i;
     s32 dst;
@@ -105,21 +105,21 @@ void func_8009D748(void) {
         for (src = 14; src >= 0; src--) {
             D_8009E738[src] = 0;
         }
-        D_8009E730 = 0;
-        func_8001AF50(0, 0x60000000, -0xA0, 0x34, 0x140, 0x44, 0x96, 0x32, 0);
-        func_8001AF50(1, 0x60000000, -4, -0x6C, 0x98, 0x18, 0x96, 0x32, 0);
-        func_8001AF50(2, 0x60000000, -0xA0, -0x78, 0x140, 0xF0, 0x96, 0x32, 0);
-        func_8001AF50(3, 0x60000000, -0xA0, -0x78, 0x140, 0xF0, 0x96, 0x32, 0);
-        func_800197AC(0, 0xAC, 0x140, 0x44);
-        func_8001AE4C(4, 0, 0x300, 0x100, 0, 0xC0, 0xD0, 0x10, 0x10, 0, 0, 0x380, 0x1E4);
-        func_8001AE4C(6, 1, 0x240, 0x100, 0x1000000, 0, 0, 0x80, 0x20, 0, 0, 0x2C0, 0x1F2);
-        func_8001AE4C(7, 1, 0x1C0, 0x100, 0x1000000, 0x90, 0x10, 0xB0, 0xE0, 0, 0, 0x2C0, 0x1F2);
-        func_8001AE4C(8, 2, 0x1C0, 0, 0x2000000, 0, 0, 0x100, 0xF0, 0, 0, 0x380, 0x1E4);
-        func_8001AE4C(9, 2, 0x2C0, 0, 0x2000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x380, 0x1E4);
-        func_80018BBC(4);
-        func_800187F4(0);
-        func_8001A7B8(0);
-        func_800168F4("DT\\S2.DAT", (void *)0x80160000);
+        gStorySceneStep = 0;
+        Box_Set(0, 0x60000000, -0xA0, 0x34, 0x140, 0x44, 0x96, 0x32, 0);
+        Box_Set(1, 0x60000000, -4, -0x6C, 0x98, 0x18, 0x96, 0x32, 0);
+        Box_Set(2, 0x60000000, -0xA0, -0x78, 0x140, 0xF0, 0x96, 0x32, 0);
+        Box_Set(3, 0x60000000, -0xA0, -0x78, 0x140, 0xF0, 0x96, 0x32, 0);
+        Dlg_InitWindow(0, 0xAC, 0x140, 0x44);
+        Sprite_Set(4, 0, 0x300, 0x100, 0, 0xC0, 0xD0, 0x10, 0x10, 0, 0, 0x380, 0x1E4);
+        Sprite_Set(6, 1, 0x240, 0x100, 0x1000000, 0, 0, 0x80, 0x20, 0, 0, 0x2C0, 0x1F2);
+        Sprite_Set(7, 1, 0x1C0, 0x100, 0x1000000, 0x90, 0x10, 0xB0, 0xE0, 0, 0, 0x2C0, 0x1F2);
+        Sprite_Set(8, 2, 0x1C0, 0, 0x2000000, 0, 0, 0x100, 0xF0, 0, 0, 0x380, 0x1E4);
+        Sprite_Set(9, 2, 0x2C0, 0, 0x2000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x380, 0x1E4);
+        Snd_Unload(4);
+        Snd_LoadBgm(0);
+        Snd_PlayBgm(0);
+        File_Load("DT\\S2.DAT", (void *)0x80160000);
         i = 0;
         base = (u8 *)0x80160000;
         for (; i < 3; i++) {
@@ -127,17 +127,17 @@ void func_8009D748(void) {
             src += (s32)base;
             dst = 0x80120000;
             dst += i * 0x8100;
-            func_80016AE0((void *)src, (void *)dst, 0);
+            Lzss_Decode((void *)src, (void *)dst, 0);
         }
-        func_8001B3FC();
-        func_8001B710();
+        Text_Init();
+        Text_LoadFont();
         i = 3;
         base = (u8 *)0x80160000;
         for (; i < 4; i++) {
             src = ((s32 *)(base + 4))[i];
             src += (s32)base;
-            func_80016AE0((void *)src, (void *)0x80120000, 0);
-            func_8001AC08((void *)0x80120000, D_8009E6AC[i].x, D_8009E6AC[i].y, D_8009E6AC[i].w, D_8009E6AC[i].h);
+            Lzss_Decode((void *)src, (void *)0x80120000, 0);
+            Tim_LoadAt((void *)0x80120000, D_8009E6AC[i].x, D_8009E6AC[i].y, D_8009E6AC[i].w, D_8009E6AC[i].h);
             func_80046C6C(0);
         }
         Mem_Clear(gSave[0].unk320, O1_TEXT_ARG);
@@ -149,25 +149,25 @@ void func_8009D748(void) {
         gSave[0].unk224 = 0xC8;
         D_8008A962 = 0;
     }
-    switch (D_8009E730) {
+    switch (gStorySceneStep) {
     case 0:
-        func_80019130(4);
-        func_80018BBC(4);
-        func_800187F4(1);
-        func_8001A7B8(0);
+        Portrait_Load(4);
+        Snd_Unload(4);
+        Snd_LoadBgm(1);
+        Snd_PlayBgm(0);
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
-        D_8009E730++;
+        gStorySceneStep++;
     case 1:
         if (D_8008A756 == 0) {
-            D_8009E730++;
+            gStorySceneStep++;
         }
         break;
     case 2:
         D_8009E738[4] = 0;
         D_8009E738[6] = 0xB0;
-        D_80092170[5].unk4 = -0xA0;
-        D_80092170[6].unk4 = 0x60;
-        D_8009E730++;
+        gSprites[5].unk4 = -0xA0;
+        gSprites[6].unk4 = 0x60;
+        gStorySceneStep++;
     case 3:
         if (D_8009E738[6] > 0) {
 #ifndef VERSION_JP
@@ -180,8 +180,8 @@ void func_8009D748(void) {
         } else {
             D_8009E738[6] = 0;
         }
-        func_8009E39C(0);
-        func_800193DC(D_8009E738[6] - 8, -0x68, D_8009E738[2], 0x38);
+        Dlg_AnimateFace(0);
+        Portrait_Draw(D_8009E738[6] - 8, -0x68, D_8009E738[2], 0x38);
 #ifndef VERSION_JP
         if (gPadPaused == 0)
 #endif
@@ -189,36 +189,36 @@ void func_8009D748(void) {
             D_8009E738[4]++;
         }
         if (D_8009E738[4] >= 30) {
-            D_8009E730++;
+            gStorySceneStep++;
         }
         break;
     case 4:
-        func_8009E2D4();
-        func_8001AE4C(4, 0, 0x300, 0x100, 0, 0xC0, 0xD0, 0x10, 0x10, 0, 0, 0x380, 0x1E4);
-        func_8001AE4C(8, 2, 0x1C0, 0, 0x2000000, 0, 0, 0x100, 0xF0, 0, 0, 0x380, 0x1E4);
-        func_8001AE4C(9, 2, 0x2C0, 0, 0x2000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x380, 0x1E4);
-        D_8009E730++;
+        Dlg_Reset();
+        Sprite_Set(4, 0, 0x300, 0x100, 0, 0xC0, 0xD0, 0x10, 0x10, 0, 0, 0x380, 0x1E4);
+        Sprite_Set(8, 2, 0x1C0, 0, 0x2000000, 0, 0, 0x100, 0xF0, 0, 0, 0x380, 0x1E4);
+        Sprite_Set(9, 2, 0x2C0, 0, 0x2000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x380, 0x1E4);
+        gStorySceneStep++;
     case 5:
-        func_8009DF04(D_8009E460, 8, 0xB0);
-        func_8009E304(4);
-        func_8009E39C(0);
-        func_800193DC(-8, -0x68, D_8009E738[2], 0x38);
-        func_80035440(D_80092078, &D_8005AC58[D_800972FC], 4);
-        if (D_8009E720 == -1) {
-            D_8009E730++;
+        Dlg_DrawPages(gStoryText, 8, 0xB0);
+        Dlg_DrawPageIcon(4);
+        Dlg_AnimateFace(0);
+        Portrait_Draw(-8, -0x68, D_8009E738[2], 0x38);
+        func_80035440(D_80092078, &gOt0[D_800972FC], 4);
+        if (gDlgTextDone == -1) {
+            gStorySceneStep++;
         }
         break;
     case 6:
         Fade_Start(0x10001, 0x20, 0x50000000, 0);
-        func_8001A840(1, 0, 0x10E, 0x1E);
-        D_8009E730++;
+        Snd_FadeBgm(1, 0, 0x10E, 0x1E);
+        gStorySceneStep++;
     case 7:
-        func_8009E39C(0);
-        func_800193DC(-8, -0x68, D_8009E738[2], 0x38);
+        Dlg_AnimateFace(0);
+        Portrait_Draw(-8, -0x68, D_8009E738[2], 0x38);
         if (D_8008A756 == 0) {
-            func_8001A7F0(0);
-            D_800884C0 = 1;
-            D_8009E730++;
+            Snd_StopBgm(0);
+            gNowLoading = 1;
+            gStorySceneStep++;
         }
         break;
     default:
@@ -226,6 +226,6 @@ void func_8009D748(void) {
         break;
     }
     for (src = 0; src < 2; src++) {
-        func_80035610(&D_80092290[src], &D_8008A7D8[D_800972FC], 1);
+        func_80035610(&D_80092290[src], &gOt3[D_800972FC], 1);
     }
 }

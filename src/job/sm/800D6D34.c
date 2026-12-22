@@ -38,7 +38,7 @@ typedef struct {
 extern Unk84350 gSave;
 
 /* US 0x800D6D34 */
-void func_800D6D34(void) {
+void Nursery_TakeDragon(void) {
     gSave.unk320[0] = gSave.unk320[17];
     gSave.unk320[0].unk6F = 100;
     gSave.unk320[0].unk75 = 78;

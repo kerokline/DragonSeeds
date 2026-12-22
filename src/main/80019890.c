@@ -20,7 +20,7 @@ extern s32 D_80051EE8;
 extern s16 D_800972FC;
 
 /* US 0x80019890 */
-void func_80019890(void) {
+void Debug_SaveScreenshot(void) {
     RECT rect;
     u8 name[32];
     s32 fd;

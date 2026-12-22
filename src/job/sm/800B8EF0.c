@@ -1,19 +1,19 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_800187F4(s32 arg0);
-void func_800168F4(void *arg0, s32 arg1);
-void func_800197AC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Snd_LoadBgm(s32 arg0);
+void File_Load(void *arg0, s32 arg1);
+void Dlg_InitWindow(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11,
                    s32 arg12);
-void func_8001ACC4(s32 arg0);
-void func_80019130(s32 arg0);
-void func_8001A7B8(s32 arg0);
+void Tim_LoadBackground(s32 arg0);
+void Portrait_Load(s32 arg0);
+void Snd_PlayBgm(s32 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80016AE0(s32 arg0, s32 arg1, s32 arg2);
-void func_8001AC08(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Lzss_Decode(s32 arg0, s32 arg1, s32 arg2);
+void Tim_LoadAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_80046C6C(s32 arg0);
 void Snd_PlaySe(s32 arg0);
 void func_80035610(Unk24 *arg0, void *arg1, s32 arg2);
@@ -25,15 +25,15 @@ void Menu_ResetChoiceBox(s32 arg0);
 void Menu_DrawChoiceBox(s32 arg0, s32 arg1, s32 arg2);
 s32 func_800340D0(s32 arg0);
 void func_8004A140();
-void func_8001B324(s32 *arg0, s32 *arg1);
-void func_800193DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Num_SplitDigits(s32 *arg0, s32 *arg1);
+void Portrait_Draw(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* Functions in this overlay. */
-void func_800BF980(void);
-void func_800BFAE4(s32 arg0);
-void func_800BFB7C(s32 arg0);
-void func_800BFC08(s32 arg0);
-s32 func_800BFCCC(s32 arg0, s32 arg1);
-void func_800BBD68(s32 arg0, s32 arg1, s32 arg2);
+void Dlg_ResetText(void);
+void Dlg_DrawPageIconIfMore(s32 arg0);
+void Dlg_DrawPageIcon(s32 arg0);
+void Dlg_AnimateFace(s32 arg0);
+s32 Menu_OpenScale(s32 arg0, s32 arg1);
+void Training_DrawProgramPicture(s32 arg0, s32 arg1, s32 arg2);
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 typedef struct {
@@ -110,11 +110,11 @@ typedef struct {
 extern UnkA778 D_8008A778;
 extern s16 D_8008A756;
 extern Unk24 D_80092078;
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern Unk24 D_80092290[];
 extern s32 D_80092150;
-extern s32 D_8010D1F8[];
-extern s32 D_8010D1FC;
+extern s32 gSceneState[];
+extern s32 gSceneStep;
 extern s32 D_8010D200;
 extern s32 D_8010D204;
 extern s32 D_8010D230[];
@@ -128,13 +128,13 @@ extern s32 gPadRepeat;
 extern s32 gPadPressed;
 extern s32 gDlgTextDone;
 extern s16 D_800972FC;
-extern u8 D_8005AC58[][20];
-extern u8 D_8008A7B0[][20];
-extern u8 D_8008A7D8[][20];
+extern u8 gOt0[][20];
+extern u8 gOt2[][20];
+extern u8 gOt3[][20];
 extern SaveBlk gSave[];
 extern s32 gBattleCtx[];
 extern s16 gBattleSetup[];
-extern u8 D_800884C0;
+extern u8 gNowLoading;
 /* An array here, so the store is MEM_IN_STRUCT and sched1 keeps it after
    the gBattleCtx stores. Other files declare it as a pair of s16. */
 extern s32 gStoryState[];
@@ -152,7 +152,7 @@ extern u8 gWeaponStats[][12];
 extern u8 gReflectorStats[][12];
 extern s32 D_800E4F20[];
 extern s32 D_800E4F38[];
-extern u8 D_800E46DC[][6];
+extern u8 gDragonClassTable[][6];
 extern s16 D_800F0C26;
 extern u16 D_800F37BC[];
 extern u16 *D_800F4C28[];
@@ -176,9 +176,9 @@ extern u16 D_800F66DC[4][19];
 #endif
 extern s32 gTrainingFees[];
 
-#define S D_8010D1F8
+#define S gSceneState
 #define W D_8010D230
-#define TAIL() func_80035440(&D_80092078, D_8005AC58[D_800972FC], 4)
+#define TAIL() func_80035440(&D_80092078, gOt0[D_800972FC], 4)
 
 #ifdef VERSION_JP
 #define TR_UNPAUSED 1
@@ -228,33 +228,33 @@ void Training_Run(void) {
     s32 digits[8];
 
     if (D_8008A778.unk2 != 0) {
-        func_800187F4(8);
-        func_800168F4(D_8009DF50, 0x80160000);
+        Snd_LoadBgm(8);
+        File_Load(D_8009DF50, 0x80160000);
         for (it = 0; it < 15; it++) {
             W[it] = 0;
         }
-        func_800197AC(0, 0xAC, 0x140, 0x44);
-        func_8001AE4C(2, 0, 0x300, 0x100, 0, 0, 0, 0x48, 0x10, 0, 0, 0x380, 0x1E4);
-        func_8001AE4C(3, 0, 0x380, 0x120, 0, 0, 0, 0x50, 0x18, 0, 0x20, 0x380, 0x1E6);
-        func_8001AE4C(4, 0, 0x300, 0x100, 0, 0xC0, 0xD0, 0x10, 0x10, 0, 0, 0x380, 0x1E4);
-        func_8001AE4C(6, 1, 0x240, it * 0x24 + 0x100, 0x1000000, 0x90, it * 32 + 0x10, 0x80,
+        Dlg_InitWindow(0, 0xAC, 0x140, 0x44);
+        Sprite_Set(2, 0, 0x300, 0x100, 0, 0, 0, 0x48, 0x10, 0, 0, 0x380, 0x1E4);
+        Sprite_Set(3, 0, 0x380, 0x120, 0, 0, 0, 0x50, 0x18, 0, 0x20, 0x380, 0x1E6);
+        Sprite_Set(4, 0, 0x300, 0x100, 0, 0xC0, 0xD0, 0x10, 0x10, 0, 0, 0x380, 0x1E4);
+        Sprite_Set(6, 1, 0x240, it * 0x24 + 0x100, 0x1000000, 0x90, it * 32 + 0x10, 0x80,
                       0x20, 0, it * 32, 0x2C0, 0x1F2);
-        func_8001AE4C(7, 1, 0x1C0, 0x100, 0x1000000, 0x90, 0x10, 0xB0, 0xE0, 0, 0, 0x2C0, 0x1F2);
-        func_8001AE4C(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
-        func_8001AE4C(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
-        func_8001ACC4(D_800E48DC);
-        func_80019130(D_800E48FC);
-        func_8001A7B8(0);
+        Sprite_Set(7, 1, 0x1C0, 0x100, 0x1000000, 0x90, 0x10, 0xB0, 0xE0, 0, 0, 0x2C0, 0x1F2);
+        Sprite_Set(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
+        Sprite_Set(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
+        Tim_LoadBackground(D_800E48DC);
+        Portrait_Load(D_800E48FC);
+        Snd_PlayBgm(0);
         D_8008A778.unk2 = 0;
     }
     switch (S[1]) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x50000000, 0);
-        func_800168F4(D_8009DF5C, 0x80160000);
+        File_Load(D_8009DF5C, 0x80160000);
         for (i = 0, rp = (s32 *)0x80160000; i < 1; i++) {
             it = rp[i + 1];
-            func_80016AE0(it + (s32)rp, 0x80120000, 0);
-            func_8001AC08(0x80120000, D_800F6DA4[i][0], D_800F6DA4[i][1], D_800F6DA4[i][2],
+            Lzss_Decode(it + (s32)rp, 0x80120000, 0);
+            Tim_LoadAt(0x80120000, D_800F6DA4[i][0], D_800F6DA4[i][1], D_800F6DA4[i][2],
                           D_800F6DA4[i][3]);
             func_80046C6C(0);
         }
@@ -308,13 +308,13 @@ void Training_Run(void) {
     case 3:
         switch (S[2]) {
         case 0:
-            func_800BF980();
+            Dlg_ResetText();
             S[2]++;
         case 1:
             Dlg_DrawText(D_800F37BC, 8, 0xB0, -1, -1);
-            func_800BFAE4(4);
+            Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone) {
-                func_800BFB7C(4);
+                Dlg_DrawPageIcon(4);
                 if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
                     S[2]++;
@@ -323,22 +323,22 @@ void Training_Run(void) {
             TAIL();
             break;
         case 2:
-            func_800BF980();
+            Dlg_ResetText();
             S[2]++;
         case 3:
             ta = D_800F4C68[W[1]][0];
             col = D_800F4C68[W[1]][1];
             tx = D_800F4C28[W[1]];
             Dlg_DrawText(tx, 8, 0xB0, ta, col);
-            func_800BFAE4(4);
+            Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone) {
                 if (W[4] == 0) {
-                    func_800BFB7C(4);
+                    Dlg_DrawPageIcon(4);
                 }
                 if (gPadPressed & SM_PAD_CLOSE) {
                     if (W[4] == 0) {
                         Snd_PlaySe(3);
-                        D_8010D1FC = 4;
+                        gSceneStep = 4;
                     } else {
                         D_8010D200 = 6;
                     }
@@ -347,24 +347,24 @@ void Training_Run(void) {
             TAIL();
             break;
         case 4:
-            func_800BF980();
+            Dlg_ResetText();
             S[2]++;
         case 5:
             ta = D_800F4C68[D_8010D234][0];
             col = D_800F4C68[D_8010D234][1];
             tx = D_800F4C28[D_8010D234];
             Dlg_DrawText(tx, 8, 0xB0, ta, col);
-            func_800BFAE4(4);
+            Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone) {
                 if (gPadPressed & SM_PAD_CLOSE) {
-                    D_8010D1FC = 4;
+                    gSceneStep = 4;
                 }
             }
             TAIL();
             break;
         case 6:
             Fade_Start(0x10001, 0x20, 0x50000000, 0);
-            func_8001A840(1, 0, 0x10E, 0x1E);
+            Snd_FadeBgm(1, 0, 0x10E, 0x1E);
             S[2]++;
         case 7:
             if (D_8008A756 == 0) {
@@ -381,31 +381,31 @@ void Training_Run(void) {
         }
         break;
     case 4:
-        func_8001AE4C(2, 0, 0x300, 0x100, 0, 0, 0, 0x48, 0x10, 0, 0, 0x380, 0x1E4);
-        func_8001AE4C(3, 0, 0x380, 0x120, 0, 0, 0, 0x50, 0x18, 0, 0x20, 0x380, 0x1E6);
-        func_800BF980();
-        D_80092170[2].unk1A = 8;
-        D_80092170[2].unk18 = 0;
-        D_80092170[2].unk1E = 0;
-        D_80092170[3].unk18 = 0;
-        D_80092170[3].unk1A = 0xC;
-        D_80092170[3].unk1E = 0;
+        Sprite_Set(2, 0, 0x300, 0x100, 0, 0, 0, 0x48, 0x10, 0, 0, 0x380, 0x1E4);
+        Sprite_Set(3, 0, 0x380, 0x120, 0, 0, 0, 0x50, 0x18, 0, 0x20, 0x380, 0x1E6);
+        Dlg_ResetText();
+        gSprites[2].unk1A = 8;
+        gSprites[2].unk18 = 0;
+        gSprites[2].unk1E = 0;
+        gSprites[3].unk18 = 0;
+        gSprites[3].unk1A = 0xC;
+        gSprites[3].unk1E = 0;
         D_8010D23C = 0;
         S[1]++;
     case 5:
         Dlg_DrawText(D_800F4C88, 8, 0xB0, -1, -1);
         if (gDlgTextDone) {
             for (it = 0; it < 3; it++) {
-                D_80092170[2].unk1E = D_80092170[3].unk1E = func_800BFCCC(W[3], it);
-                D_80092170[2].unkE = D_800F6D64[it][0];
-                D_80092170[2].unkF = D_800F6D64[it][2];
-                D_80092170[2].unk4 = -0x8C;
-                D_80092170[2].unk6 = it * 0x18 - 0x54;
-                func_80035610(&D_80092170[2], D_8008A7B0[D_800972FC], 0);
-                D_80092170[3].unk12 = 0x1E6;
-                D_80092170[3].unk4 = -0x90;
-                D_80092170[3].unk6 = it * 0x18 - 0x54;
-                func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
+                gSprites[2].unk1E = gSprites[3].unk1E = Menu_OpenScale(W[3], it);
+                gSprites[2].unkE = D_800F6D64[it][0];
+                gSprites[2].unkF = D_800F6D64[it][2];
+                gSprites[2].unk4 = -0x8C;
+                gSprites[2].unk6 = it * 0x18 - 0x54;
+                func_80035610(&gSprites[2], gOt2[D_800972FC], 0);
+                gSprites[3].unk12 = 0x1E6;
+                gSprites[3].unk4 = -0x90;
+                gSprites[3].unk6 = it * 0x18 - 0x54;
+                func_80035610(&gSprites[3], gOt2[D_800972FC], 0);
             }
             if (TR_UNPAUSED) {
                 W[3]++;
@@ -418,17 +418,17 @@ void Training_Run(void) {
         break;
     case 6:
         D_8010D234 = 0;
-        D_80092170[2].unk18 = 0;
-        D_80092170[2].unk1A = 0;
-        D_80092170[2].unk1E = 0x1000;
-        D_80092170[3].unk18 = 0;
-        D_80092170[3].unk1A = 0;
-        D_80092170[3].unk1E = 0x1000;
+        gSprites[2].unk18 = 0;
+        gSprites[2].unk1A = 0;
+        gSprites[2].unk1E = 0x1000;
+        gSprites[3].unk18 = 0;
+        gSprites[3].unk1A = 0;
+        gSprites[3].unk1E = 0x1000;
         S[1]++;
     case 7:
 #ifndef VERSION_JP
-        func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
-        func_80035610(&D_80092170[1], D_8005AC58[D_800972FC], 2);
+        Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
+        func_80035610(&gSprites[1], gOt0[D_800972FC], 2);
 #endif
         Dlg_DrawText(D_800F4C88, 8, 0xB0, -1, -1);
         if (gPadRepeat & 0x1000) {
@@ -445,47 +445,47 @@ void Training_Run(void) {
             }
         }
         for (it = 0; it < 3; it++) {
-            D_80092170[2].unkE = D_800F6D64[it][0];
-            D_80092170[2].unkF = D_800F6D64[it][2];
-            D_80092170[2].unk4 = -0x8C;
-            D_80092170[2].unk6 = it * 0x18 - 0x5C;
-            func_80035610(&D_80092170[2], D_8008A7B0[D_800972FC], 0);
+            gSprites[2].unkE = D_800F6D64[it][0];
+            gSprites[2].unkF = D_800F6D64[it][2];
+            gSprites[2].unk4 = -0x8C;
+            gSprites[2].unk6 = it * 0x18 - 0x5C;
+            func_80035610(&gSprites[2], gOt2[D_800972FC], 0);
             if (D_8010D234 == it) {
-                D_80092170[3].unk12 = 0x1E7;
+                gSprites[3].unk12 = 0x1E7;
             } else {
-                D_80092170[3].unk12 = 0x1E6;
+                gSprites[3].unk12 = 0x1E6;
             }
-            D_80092170[3].unk4 = -0x90;
-            D_80092170[3].unk6 = it * 0x18 - 0x60;
-            func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
+            gSprites[3].unk4 = -0x90;
+            gSprites[3].unk6 = it * 0x18 - 0x60;
+            func_80035610(&gSprites[3], gOt2[D_800972FC], 0);
         }
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
             switch (D_8010D234) {
             case 0:
-                D_8010D1FC = 12;
+                gSceneStep = 12;
                 break;
             case 1:
-                D_8010D1FC = 8;
+                gSceneStep = 8;
                 break;
             case 2:
             default:
-                D_8010D1FC = 10;
+                gSceneStep = 10;
                 break;
             }
         } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
-            D_8010D1FC = 8;
+            gSceneStep = 8;
         }
         TAIL();
         break;
     case 8:
-        func_800BF980();
+        Dlg_ResetText();
         S[2] = 0;
         S[1]++;
     case 9:
         Dlg_DrawText(D_800F4D20, 8, 0xB0, -1, -1);
-        func_800BFAE4(4);
+        Dlg_DrawPageIconIfMore(4);
         switch (S[2]) {
         case 0:
             if (gDlgTextDone) {
@@ -496,7 +496,7 @@ void Training_Run(void) {
             break;
         case 1:
             Fade_Start(0x10001, 0x20, 0x50000000, 0);
-            func_8001A840(1, 0, 0x10E, 0x1E);
+            Snd_FadeBgm(1, 0, 0x10E, 0x1E);
             S[2]++;
         case 2:
             if (D_8008A756 == 0) {
@@ -505,28 +505,28 @@ void Training_Run(void) {
             break;
         default:
             Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);
-            D_8010D1FC = 100;
+            gSceneStep = 100;
             break;
         }
         TAIL();
         break;
     case 10:
-        func_800BF980();
+        Dlg_ResetText();
         S[1]++;
     case 11:
         Dlg_DrawText(D_800F4DB8, 8, 0xB0, -1, -1);
-        func_800BFAE4(4);
+        Dlg_DrawPageIconIfMore(4);
         if (gDlgTextDone) {
-            func_800BFB7C(4);
+            Dlg_DrawPageIcon(4);
             Snd_PlaySe(3);
             if (gPadPressed & SM_PAD_CLOSE) {
-                D_8010D1FC = 4;
+                gSceneStep = 4;
             }
         }
         TAIL();
         break;
     case 12:
-        func_800BF980();
+        Dlg_ResetText();
         W[1] = 0;
         W[5] = 0;
         it = gSave[0].rec.unk28;
@@ -541,7 +541,7 @@ void Training_Run(void) {
     case 13:
         tx = D_800F5194[D_8010D234];
         Dlg_DrawText(tx, 8, 0xB0, -1, -1);
-        func_800BFAE4(4);
+        Dlg_DrawPageIconIfMore(4);
         if (gDlgTextDone) {
             switch (S[2]) {
             case 0:
@@ -559,11 +559,11 @@ void Training_Run(void) {
                                 it = gSave[0].rec.unk28;
                                 gSave[0].unk224 -= gTrainingFees[it];
                             } else {
-                                D_8010D1FC = 4;
+                                gSceneStep = 4;
                             }
                         } else if (gPadPressed & SM_PAD_BACK) {
                             Snd_PlaySe(4);
-                            D_8010D1FC = 4;
+                            gSceneStep = 4;
                         }
                     }
                     W[5] &= 1;
@@ -571,7 +571,7 @@ void Training_Run(void) {
                 } else {
                     if (gPadPressed & (SM_PAD_OK | SM_PAD_BACK)) {
                         Snd_PlaySe(4);
-                        D_8010D1FC = 4;
+                        gSceneStep = 4;
                     }
                 }
                 break;
@@ -592,16 +592,16 @@ void Training_Run(void) {
         TAIL();
         break;
     case 14:
-        func_8001AE4C(2, 0, 0x2C0, 0x100, 0, 0, 0, 0x48, 0x10, 0, 0, 0x380, 0x1E9);
-        func_8001AE4C(3, 0, 0x380, 0x120, 0, 0, 0, 0x50, 0x18, 0, 0x20, 0x380, 0x1E6);
-        D_80092170[2].unk1A = 8;
-        D_80092170[2].unk18 = 0;
-        D_80092170[2].unk1E = 0;
-        D_80092170[3].unk18 = 0;
-        D_80092170[3].unk1A = 0xC;
-        D_80092170[3].unk1E = 0;
+        Sprite_Set(2, 0, 0x2C0, 0x100, 0, 0, 0, 0x48, 0x10, 0, 0, 0x380, 0x1E9);
+        Sprite_Set(3, 0, 0x380, 0x120, 0, 0, 0, 0x50, 0x18, 0, 0x20, 0x380, 0x1E6);
+        gSprites[2].unk1A = 8;
+        gSprites[2].unk18 = 0;
+        gSprites[2].unk1E = 0;
+        gSprites[3].unk18 = 0;
+        gSprites[3].unk1A = 0xC;
+        gSprites[3].unk1E = 0;
         D_8010D23C = 0;
-        func_8001ACC4(9);
+        Tim_LoadBackground(9);
         S[2] = 0;
         S[1]++;
     case 15:
@@ -615,7 +615,7 @@ void Training_Run(void) {
             }
             break;
         case 2:
-            func_800BF980();
+            Dlg_ResetText();
             S[2]++;
         case 3:
 #ifdef VERSION_JP
@@ -626,7 +626,7 @@ void Training_Run(void) {
             tx = D_800F55B8[S[3]];
             Dlg_DrawText(tx, 8, 0xB0, col, col);
 #endif
-            func_800BFAE4(4);
+            Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone) {
                 S[2]++;
             }
@@ -636,16 +636,16 @@ void Training_Run(void) {
             S[2]++;
         case 5:
             for (it = 0; it < 3; it++) {
-                D_80092170[2].unk1E = D_80092170[3].unk1E = func_800BFCCC(W[3], it);
-                D_80092170[2].unkE = D_800F6D70[it][0];
-                D_80092170[2].unkF = D_800F6D70[it][2];
-                D_80092170[2].unk4 = -0x8C;
-                D_80092170[2].unk6 = it * 0x18 - 0x54;
-                func_80035610(&D_80092170[2], D_8008A7B0[D_800972FC], 0);
-                D_80092170[3].unk12 = 0x1E6;
-                D_80092170[3].unk4 = -0x90;
-                D_80092170[3].unk6 = it * 0x18 - 0x54;
-                func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
+                gSprites[2].unk1E = gSprites[3].unk1E = Menu_OpenScale(W[3], it);
+                gSprites[2].unkE = D_800F6D70[it][0];
+                gSprites[2].unkF = D_800F6D70[it][2];
+                gSprites[2].unk4 = -0x8C;
+                gSprites[2].unk6 = it * 0x18 - 0x54;
+                func_80035610(&gSprites[2], gOt2[D_800972FC], 0);
+                gSprites[3].unk12 = 0x1E6;
+                gSprites[3].unk4 = -0x90;
+                gSprites[3].unk6 = it * 0x18 - 0x54;
+                func_80035610(&gSprites[3], gOt2[D_800972FC], 0);
             }
             if (TR_UNPAUSED) {
                 W[3]++;
@@ -662,7 +662,7 @@ void Training_Run(void) {
             Dlg_DrawText(tx, 8, 0xB0, col, col);
 #endif
 #ifndef VERSION_JP
-            func_800BFAE4(4);
+            Dlg_DrawPageIconIfMore(4);
 #endif
             break;
         default:
@@ -672,29 +672,29 @@ void Training_Run(void) {
         TAIL();
         break;
     case 16:
-        D_80092170[2].unk1E = 0x1000;
-        D_80092170[3].unk1E = 0x1000;
-        D_80092170[2].unk18 = 0;
-        D_80092170[2].unk1A = 0;
-        D_80092170[3].unk18 = 0;
-        D_80092170[3].unk1A = 0;
+        gSprites[2].unk1E = 0x1000;
+        gSprites[3].unk1E = 0x1000;
+        gSprites[2].unk18 = 0;
+        gSprites[2].unk1A = 0;
+        gSprites[3].unk18 = 0;
+        gSprites[3].unk1A = 0;
         W[4] = 0;
         W[1] = S[3];
         S[1]++;
     case 17:
 #ifndef VERSION_JP
-        func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x10, 0x8A, 0x38, 0x10, 0xB8, 0xA0, 0x380, 0x1E4);
-        func_80035610(&D_80092170[1], D_8005AC58[D_800972FC], 2);
+        Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x8A, 0x38, 0x10, 0xB8, 0xA0, 0x380, 0x1E4);
+        func_80035610(&gSprites[1], gOt0[D_800972FC], 2);
 #endif
         if (gPadRepeat & 0x1000) {
-            func_800BF980();
+            Dlg_ResetText();
             Snd_PlaySe(0);
             W[1]--;
             if (W[1] < 0) {
                 W[1] = 2;
             }
         } else if (gPadRepeat & 0x4000) {
-            func_800BF980();
+            Dlg_ResetText();
             Snd_PlaySe(0);
             W[1]++;
             if (W[1] >= 3) {
@@ -702,19 +702,19 @@ void Training_Run(void) {
             }
         }
         for (it = 0; it < 3; it++) {
-            D_80092170[2].unkE = D_800F6D70[it][0];
-            D_80092170[2].unkF = D_800F6D70[it][2];
-            D_80092170[2].unk4 = -0x8C;
-            D_80092170[2].unk6 = it * 0x18 - 0x5C;
-            func_80035610(&D_80092170[2], D_8008A7B0[D_800972FC], 0);
+            gSprites[2].unkE = D_800F6D70[it][0];
+            gSprites[2].unkF = D_800F6D70[it][2];
+            gSprites[2].unk4 = -0x8C;
+            gSprites[2].unk6 = it * 0x18 - 0x5C;
+            func_80035610(&gSprites[2], gOt2[D_800972FC], 0);
             if (D_8010D234 == it) {
-                D_80092170[3].unk12 = 0x1E7;
+                gSprites[3].unk12 = 0x1E7;
             } else {
-                D_80092170[3].unk12 = 0x1E6;
+                gSprites[3].unk12 = 0x1E6;
             }
-            D_80092170[3].unk4 = -0x90;
-            D_80092170[3].unk6 = it * 0x18 - 0x60;
-            func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
+            gSprites[3].unk4 = -0x90;
+            gSprites[3].unk6 = it * 0x18 - 0x60;
+            func_80035610(&gSprites[3], gOt2[D_800972FC], 0);
         }
 #ifdef VERSION_JP
         tx = D_800F55B8[D_8010D234];
@@ -725,12 +725,12 @@ void Training_Run(void) {
         Dlg_DrawText(tx, 8, 0xB0, col, col);
 #endif
 #ifndef VERSION_JP
-        func_800BFAE4(4);
+        Dlg_DrawPageIconIfMore(4);
 #endif
         if (gDlgTextDone) {
 #ifndef VERSION_JP
-            func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x10, 0x9A, 0x38, 0x10, 0xB8, 0xB0, 0x380, 0x1E4);
-            func_80035610(&D_80092170[1], D_8005AC58[D_800972FC], 2);
+            Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x9A, 0x38, 0x10, 0xB8, 0xB0, 0x380, 0x1E4);
+            func_80035610(&gSprites[1], gOt0[D_800972FC], 2);
 #endif
             if (gPadPressed & SM_PAD_OK) {
                 Snd_PlaySe(1);
@@ -740,8 +740,8 @@ void Training_Run(void) {
                     S[3] = 0;
                     for (i = 1, rp = (s32 *)0x80160000; i < 5; i++) {
                         it = rp[i + 1];
-                        func_80016AE0(it + (s32)rp, 0x80120000, 0);
-                        func_8001AC08(0x80120000, D_800F6DA4[i][0], D_800F6DA4[i][1],
+                        Lzss_Decode(it + (s32)rp, 0x80120000, 0);
+                        Tim_LoadAt(0x80120000, D_800F6DA4[i][0], D_800F6DA4[i][1],
                                       D_800F6DA4[i][2], D_800F6DA4[i][3]);
                         func_80046C6C(0);
                     }
@@ -751,8 +751,8 @@ void Training_Run(void) {
                     S[3] = 1;
                     for (i = 5, rp = (s32 *)0x80160000; i < 9; i++) {
                         it = rp[i + 1];
-                        func_80016AE0(it + (s32)rp, 0x80120000, 0);
-                        func_8001AC08(0x80120000, D_800F6DA4[i][0], D_800F6DA4[i][1],
+                        Lzss_Decode(it + (s32)rp, 0x80120000, 0);
+                        Tim_LoadAt(0x80120000, D_800F6DA4[i][0], D_800F6DA4[i][1],
                                       D_800F6DA4[i][2], D_800F6DA4[i][3]);
                         func_80046C6C(0);
                     }
@@ -768,33 +768,33 @@ void Training_Run(void) {
         TAIL();
         break;
     case 18:
-        func_8001AE4C(2, 0, 0x300, 0x100, 0, 0, 0, 0x48, 0x10, 0, 0, 0x380, 0x1E4);
-        func_8001AE4C(3, 0, 0x380, 0x120, 0, 0, 0, 0x50, 0x18, 0, 0x20, 0x380, 0x1E6);
-        func_800BF980();
-        D_80092170[2].unk1A = 8;
-        D_80092170[2].unk18 = 0;
-        D_80092170[2].unk1E = 0;
-        D_80092170[3].unk18 = 0;
-        D_80092170[3].unk1A = 0xC;
-        D_80092170[3].unk1E = 0;
+        Sprite_Set(2, 0, 0x300, 0x100, 0, 0, 0, 0x48, 0x10, 0, 0, 0x380, 0x1E4);
+        Sprite_Set(3, 0, 0x380, 0x120, 0, 0, 0, 0x50, 0x18, 0, 0x20, 0x380, 0x1E6);
+        Dlg_ResetText();
+        gSprites[2].unk1A = 8;
+        gSprites[2].unk18 = 0;
+        gSprites[2].unk1E = 0;
+        gSprites[3].unk18 = 0;
+        gSprites[3].unk1A = 0xC;
+        gSprites[3].unk1E = 0;
         D_8010D23C = 0;
         S[1]++;
     case 19:
         tx = D_800F6644[D_8010D204];
         Dlg_DrawText(tx, 8, 0xB0, -1, -1);
-        func_800BFAE4(4);
+        Dlg_DrawPageIconIfMore(4);
         if (gDlgTextDone) {
             for (it = 0; it < 3; it++) {
-                D_80092170[2].unk1E = D_80092170[3].unk1E = func_800BFCCC(W[3], it);
-                D_80092170[2].unkE = D_800F6D7C[it][0];
-                D_80092170[2].unkF = D_800F6D7C[it][2];
-                D_80092170[2].unk4 = -0x8C;
-                D_80092170[2].unk6 = it * 0x18 - 0x54;
-                func_80035610(&D_80092170[2], D_8008A7B0[D_800972FC], 0);
-                D_80092170[3].unk12 = 0x1E6;
-                D_80092170[3].unk4 = -0x90;
-                D_80092170[3].unk6 = it * 0x18 - 0x54;
-                func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
+                gSprites[2].unk1E = gSprites[3].unk1E = Menu_OpenScale(W[3], it);
+                gSprites[2].unkE = D_800F6D7C[it][0];
+                gSprites[2].unkF = D_800F6D7C[it][2];
+                gSprites[2].unk4 = -0x8C;
+                gSprites[2].unk6 = it * 0x18 - 0x54;
+                func_80035610(&gSprites[2], gOt2[D_800972FC], 0);
+                gSprites[3].unk12 = 0x1E6;
+                gSprites[3].unk4 = -0x90;
+                gSprites[3].unk6 = it * 0x18 - 0x54;
+                func_80035610(&gSprites[3], gOt2[D_800972FC], 0);
             }
             if (TR_UNPAUSED) {
                 W[3]++;
@@ -809,22 +809,22 @@ void Training_Run(void) {
             }
         }
         it = (func_800340D0(D_8010D240) * 200) >> 12;
-        func_800BBD68(D_8010D204, 200 - it, 0);
+        Training_DrawProgramPicture(D_8010D204, 200 - it, 0);
         TAIL();
         break;
     case 20:
         D_8010D234 = 0;
-        D_80092170[2].unk18 = 0;
-        D_80092170[2].unk1A = 0;
-        D_80092170[2].unk1E = 0x1000;
-        D_80092170[3].unk18 = 0;
-        D_80092170[3].unk1A = 0;
-        D_80092170[3].unk1E = 0x1000;
+        gSprites[2].unk18 = 0;
+        gSprites[2].unk1A = 0;
+        gSprites[2].unk1E = 0x1000;
+        gSprites[3].unk18 = 0;
+        gSprites[3].unk1A = 0;
+        gSprites[3].unk1E = 0x1000;
         S[1]++;
     case 21:
 #ifndef VERSION_JP
-        func_8001AE4C(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
-        func_80035610(&D_80092170[1], D_8005AC58[D_800972FC], 2);
+        Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
+        func_80035610(&gSprites[1], gOt0[D_800972FC], 2);
 #endif
         tx = D_800F6644[D_8010D204];
         Dlg_DrawText(tx, 8, 0xB0, -1, -1);
@@ -842,53 +842,53 @@ void Training_Run(void) {
             }
         }
         for (it = 0; it < 3; it++) {
-            D_80092170[2].unkE = D_800F6D7C[it][0];
-            D_80092170[2].unkF = D_800F6D7C[it][2];
-            D_80092170[2].unk4 = -0x8C;
-            D_80092170[2].unk6 = it * 0x18 - 0x5C;
-            func_80035610(&D_80092170[2], D_8008A7B0[D_800972FC], 0);
+            gSprites[2].unkE = D_800F6D7C[it][0];
+            gSprites[2].unkF = D_800F6D7C[it][2];
+            gSprites[2].unk4 = -0x8C;
+            gSprites[2].unk6 = it * 0x18 - 0x5C;
+            func_80035610(&gSprites[2], gOt2[D_800972FC], 0);
             if (D_8010D234 == it) {
-                D_80092170[3].unk12 = 0x1E7;
+                gSprites[3].unk12 = 0x1E7;
             } else {
-                D_80092170[3].unk12 = 0x1E6;
+                gSprites[3].unk12 = 0x1E6;
             }
-            D_80092170[3].unk4 = -0x90;
-            D_80092170[3].unk6 = it * 0x18 - 0x60;
-            func_80035610(&D_80092170[3], D_8008A7B0[D_800972FC], 0);
+            gSprites[3].unk4 = -0x90;
+            gSprites[3].unk6 = it * 0x18 - 0x60;
+            func_80035610(&gSprites[3], gOt2[D_800972FC], 0);
         }
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
             switch (D_8010D234) {
             case 0:
-                D_8010D1FC = 0x1A;
+                gSceneStep = 0x1A;
                 break;
             case 1:
-                D_8010D1FC = 0x16;
+                gSceneStep = 0x16;
                 break;
             case 2:
             default:
-                D_8010D1FC = 0x18;
+                gSceneStep = 0x18;
                 break;
             }
         } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
-            D_8010D1FC = 0x16;
+            gSceneStep = 0x16;
         }
-        func_800BBD68(D_8010D204, 0, 0);
+        Training_DrawProgramPicture(D_8010D204, 0, 0);
         TAIL();
         break;
     case 22:
-        func_800BF980();
+        Dlg_ResetText();
         S[2] = 0;
         D_8010D240 = 0x400;
         S[1]++;
     case 23:
         tx = D_800F6644[S[3] + 3];
         Dlg_DrawText(tx, 8, 0xB0, -1, -1);
-        func_800BFAE4(4);
+        Dlg_DrawPageIconIfMore(4);
         if (S[2] == 0) {
             if (gDlgTextDone) {
-                func_800BFB7C(4);
+                Dlg_DrawPageIcon(4);
                 if (D_8010D240 > 0) {
                     goto dec;
                 }
@@ -907,11 +907,11 @@ void Training_Run(void) {
             W[4] = (W[4] - 0x40) & 0xFFF;
         }
         it = (func_800340D0(D_8010D240) * 200) >> 12;
-        func_800BBD68(D_8010D204, 200 - it, 0);
+        Training_DrawProgramPicture(D_8010D204, 200 - it, 0);
         TAIL();
         break;
     case 24:
-        func_800BF980();
+        Dlg_ResetText();
         S[1]++;
     case 25:
 #ifdef VERSION_JP
@@ -922,15 +922,15 @@ void Training_Run(void) {
         tx = D_800F6644[S[3] + 6];
         Dlg_DrawText(tx, 8, 0xB0, col, col);
 #endif
-        func_800BFAE4(4);
+        Dlg_DrawPageIconIfMore(4);
         if (gDlgTextDone) {
-            func_800BFB7C(4);
+            Dlg_DrawPageIcon(4);
             if (gPadPressed & SM_PAD_CLOSE) {
                 Snd_PlaySe(3);
                 S[1] = 0x12;
             }
         }
-        func_800BBD68(D_8010D204, 0, 0);
+        Training_DrawProgramPicture(D_8010D204, 0, 0);
         TAIL();
         break;
     case 26:
@@ -941,7 +941,7 @@ void Training_Run(void) {
         case 0:
             Fade_Start(0x10001, 0x20, 0x60000000, 0);
             if (S[3] == 2) {
-                func_8001A840(1, 0, 0x10E, 0x1E);
+                Snd_FadeBgm(1, 0, 0x10E, 0x1E);
             }
             S[2]++;
         case 1:
@@ -953,7 +953,7 @@ void Training_Run(void) {
             S[1]++;
             break;
         }
-        func_800BBD68(D_8010D204, 0, 0);
+        Training_DrawProgramPicture(D_8010D204, 0, 0);
         break;
     case 28:
         S[1]++;
@@ -1004,7 +1004,7 @@ void Training_Run(void) {
             gBattleCtx[1] = 30;
             gBattleCtx[2] = 4;
             gBattleCtx[3] = 3;
-            D_800884C0 = 1;
+            gNowLoading = 1;
             gBattleCtx[5] = 0;
             gBattleCtx[6] = 0;
             gBattleCtx[8] = 0;
@@ -1014,13 +1014,13 @@ void Training_Run(void) {
             gBattleCtx[11] = 0;
             gBattleCtx[12] = 0;
             gStoryState[0] = 0x10009;
-            D_8010D1FC = 30;
+            gSceneStep = 30;
             gBattleCtx[4] = D_800F0C26;
             break;
         }
         break;
     case 30:
-        if (gSave[0].rec.unk0 == 1 && D_800E46DC[gSave[0].rec.unk29 % 3][gSave[0].rec.unk28] != 6) {
+        if (gSave[0].rec.unk0 == 1 && gDragonClassTable[gSave[0].rec.unk29 % 3][gSave[0].rec.unk28] != 6) {
             func_8004A140(D_8009DF68);
             Dragon_ApplyGrowth(1, 0, 0, 1, gBattleCtx[10], gBattleCtx[11], gBattleCtx[12]);
         } else {
@@ -1030,8 +1030,8 @@ void Training_Run(void) {
             gBattleCtx[12] = 0;
             Dragon_ApplyGrowth(1, 0, 0, 1, 0, 0, 0);
         }
-        func_8001AE4C(4, 0, 0x300, 0x100, 0, 0xC0, 0xD0, 0x10, 0x10, 0, 0, 0x380, 0x1E4);
-        func_8001ACC4(5);
+        Sprite_Set(4, 0, 0x300, 0x100, 0, 0xC0, 0xD0, 0x10, 0x10, 0, 0, 0x380, 0x1E4);
+        Tim_LoadBackground(5);
         S[2] = 0;
         S[1]++;
     case 31:
@@ -1045,12 +1045,12 @@ void Training_Run(void) {
             }
             break;
         case 2:
-            func_800BF980();
+            Dlg_ResetText();
             S[2]++;
         case 3:
             Dlg_DrawText(D_800F6668, 8, 0xB0, -1, -1);
             if (gDlgTextDone) {
-                func_800BFB7C(4);
+                Dlg_DrawPageIcon(4);
                 if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
                     S[2]++;
@@ -1058,7 +1058,7 @@ void Training_Run(void) {
             }
             break;
         case 4:
-            func_800BF980();
+            Dlg_ResetText();
             W[10] = ((gSave[0].rec.unk56 * 100 + gSave[0].rec.unk58) * gBattleCtx[11]) / 100;
             q = (gSave[0].rec.unk52 * 100 + gSave[0].rec.unk54) * gBattleCtx[10] * 15 / 10;
             W[12] = q / 100;
@@ -1076,7 +1076,7 @@ void Training_Run(void) {
                 s32 *pd = digits;
                 s32 x;
                 it = w[10];
-                func_8001B324(pi, pd);
+                Num_SplitDigits(pi, pd);
                 i = digits[6];
                 x = TR_BLANK;
                 if (i != 0) {
@@ -1085,7 +1085,7 @@ void Training_Run(void) {
                 buf[0][TR_NUM] = x;
                 buf[0][TR_NUM + 1] = (u16)digits[7] + TR_DIGIT;
                 it = w[11];
-                func_8001B324(pi, pd);
+                Num_SplitDigits(pi, pd);
                 i = digits[6];
                 x = TR_BLANK;
                 if (i != 0) {
@@ -1094,7 +1094,7 @@ void Training_Run(void) {
                 buf[1][TR_NUM] = x;
                 buf[1][TR_NUM + 1] = (u16)digits[7] + TR_DIGIT;
                 it = w[12];
-                func_8001B324(pi, pd);
+                Num_SplitDigits(pi, pd);
                 i = digits[6];
                 x = TR_BLANK;
                 if (i != 0) {
@@ -1105,7 +1105,7 @@ void Training_Run(void) {
             }
             Dlg_DrawText(buf, 8, 0xB0, -1, -1);
             if (gDlgTextDone) {
-                func_800BFB7C(4);
+                Dlg_DrawPageIcon(4);
                 if (gPadPressed & SM_PAD_CLOSE) {
                     Snd_PlaySe(3);
                     S[2]++;
@@ -1113,14 +1113,14 @@ void Training_Run(void) {
             }
             break;
         case 6:
-            func_800BF980();
+            Dlg_ResetText();
             D_8010D234 = Rng_Range(8);
             S[2]++;
         case 7:
             TR_LAST_COLOR(col);
             tx = D_800F6D44[D_8010D234];
             Dlg_DrawText(tx, 8, 0xB0, -1, col);
-            func_800BFAE4(4);
+            Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone) {
                 if (gPadPressed & SM_PAD_CLOSE) {
                     S[2]++;
@@ -1129,7 +1129,7 @@ void Training_Run(void) {
             break;
         case 8:
             Fade_Start(0x10001, 0x20, 0x50000000, 0);
-            func_8001A840(1, 0, 0x10E, 0x1E);
+            Snd_FadeBgm(1, 0, 0x10E, 0x1E);
             S[2]++;
         case 9:
             if (D_8008A756 == 0) {
@@ -1151,9 +1151,9 @@ void Training_Run(void) {
         break;
     }
 done:
-    func_800BFC08(0);
-    func_800193DC(-8, -0x68, D_8010D238, 0x38);
+    Dlg_AnimateFace(0);
+    Portrait_Draw(-8, -0x68, D_8010D238, 0x38);
     for (it = 0; it < 2; it++) {
-        func_80035610(&D_80092290[it], D_8008A7D8[D_800972FC], 1);
+        func_80035610(&D_80092290[it], gOt3[D_800972FC], 1);
     }
 }

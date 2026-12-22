@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB,
                    s32 argC);
 
@@ -26,6 +26,6 @@ void MuscleGame_Reset(void) {
     gMiniGame.unk1C = 0;
     gMiniGame.unk20 = 0;
     gMuscleGameState = 0;
-    func_8001AE4C(0, 0, 0x300, 0x100, 0, 0xC0, 0xD0, 0x10, 0x10, 0, 0, 0x380,
+    Sprite_Set(0, 0, 0x300, 0x100, 0, 0xC0, 0xD0, 0x10, 0x10, 0, 0, 0x380,
                   0x1E4);
 }

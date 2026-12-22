@@ -42,11 +42,11 @@ typedef struct {
 } Setup;
 
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_800168F4(void *arg0, void *arg1);
-void func_80016AE0(void *arg0, void *arg1, s32 arg2);
-void func_800189FC(s32 arg0, s32 arg1);
-void func_80018BBC(s32 arg0);
-void func_8001A098(void *arg0, s32 arg1, s32 arg2);
+void File_Load(void *arg0, void *arg1);
+void Lzss_Decode(void *arg0, void *arg1, s32 arg2);
+void Snd_LoadSeBank(s32 arg0, s32 arg1);
+void Snd_Unload(s32 arg0);
+void Tex_Load(void *arg0, s32 arg1, s32 arg2);
 
 extern Setup gBattleSetup;
 extern Save gSave[];
@@ -60,14 +60,14 @@ extern s32 D_800C7980[];
 extern s32 D_800C7988[][11];
 extern s32 D_800C7B40[][11];
 extern void *D_800C7EB0[];
-extern s32 D_800EDC00;
-extern s32 D_800F0518;
-extern s32 D_800FB9E0;
+extern s32 gBattleFlags;
+extern s32 gBattlePhase;
+extern s32 gArenaId;
 
 #define BUF ((u32 *)0x801B1000)
 
 /* US 0x800B98B4 */
-void func_800B98B4(void) {
+void Battle_Load(void) {
     u32 *p;
     u32 *q;
     u32 *base;
@@ -76,84 +76,84 @@ void func_800B98B4(void) {
     s32 i;
 
     Fade_Start(0x10001, 0x7F, 0x60000000, 0);
-    func_80018BBC(7);
-    func_800189FC(2, 1);
+    Snd_Unload(7);
+    Snd_LoadSeBank(2, 1);
     n = gSave[0].unk320[gBattleSetup.unk8[0]].unk7C;
     if (n >= 10) {
         n -= 10;
     }
-    func_800189FC(D_800C7988[n][gSave[0].unk320[gBattleSetup.unk8[0]].unk7E], 2);
+    Snd_LoadSeBank(D_800C7988[n][gSave[0].unk320[gBattleSetup.unk8[0]].unk7E], 2);
     n = gSave[1].unk320[gBattleSetup.unk8[1]].unk7C;
     if (n >= 10) {
         n -= 10;
     }
-    func_800189FC(D_800C7988[n][gSave[1].unk320[gBattleSetup.unk8[1]].unk7E], 3);
+    Snd_LoadSeBank(D_800C7988[n][gSave[1].unk320[gBattleSetup.unk8[1]].unk7E], 3);
 
-    func_800168F4(D_8009E2B0, BUF);
+    File_Load(D_8009E2B0, BUF);
     p = BUF;
     n = *p;
     for (i = 0; n > 0; i++) {
         p++;
-        func_80016AE0((u8 *)BUF + *p, (void *)0x80160000, 0);
-        func_8001A098((void *)0x80160000, 0, i);
+        Lzss_Decode((u8 *)BUF + *p, (void *)0x80160000, 0);
+        Tex_Load((void *)0x80160000, 0, i);
         n--;
     }
 
-    func_800168F4(D_8009E2BC, BUF);
+    File_Load(D_8009E2BC, BUF);
     p = BUF;
     n = *p;
     while (n > 0) {
         p++;
-        func_80016AE0((u8 *)BUF + *p, (void *)0x80160000, 0);
-        func_8001A098((void *)0x80160000, 0, 0x13);
+        Lzss_Decode((u8 *)BUF + *p, (void *)0x80160000, 0);
+        Tex_Load((void *)0x80160000, 0, 0x13);
         n--;
     }
 
-    D_800FB9E0 = gBattleSetup.unk6;
-    func_800168F4(D_800C7EB0[D_800FB9E0], BUF);
+    gArenaId = gBattleSetup.unk6;
+    File_Load(D_800C7EB0[gArenaId], BUF);
     p = BUF;
     n = *p;
     while (n > 0) {
         p++;
-        func_80016AE0((u8 *)BUF + *p, (void *)0x80160000, 0);
-        func_8001A098((void *)0x80160000, 0, 0x13);
+        Lzss_Decode((u8 *)BUF + *p, (void *)0x80160000, 0);
+        Tex_Load((void *)0x80160000, 0, 0x13);
         n--;
     }
 
-    func_800168F4((void *)D_800C7B40[gSave[0].unk320[gBattleSetup.unk8[0]].unk7C]
+    File_Load((void *)D_800C7B40[gSave[0].unk320[gBattleSetup.unk8[0]].unk7C]
                                     [gSave[0].unk320[gBattleSetup.unk8[0]].unk7E], BUF);
     p = BUF;
     n = *p;
     p++;
-    func_80016AE0((u8 *)BUF + *p, (void *)0x80110000, 0);
+    Lzss_Decode((u8 *)BUF + *p, (void *)0x80110000, 0);
     p++;
-    func_80016AE0((u8 *)BUF + *p, (void *)0x8011EFA0, 0);
+    Lzss_Decode((u8 *)BUF + *p, (void *)0x8011EFA0, 0);
     p++;
-    func_80016AE0((u8 *)BUF + *p, (void *)0x801A2000, 0);
+    Lzss_Decode((u8 *)BUF + *p, (void *)0x801A2000, 0);
     while (n >= 4) {
         p++;
-        func_80016AE0((u8 *)BUF + *p, (void *)0x801B0000, 0);
-        func_8001A098((void *)0x801B0000, 0, 0x13);
+        Lzss_Decode((u8 *)BUF + *p, (void *)0x801B0000, 0);
+        Tex_Load((void *)0x801B0000, 0, 0x13);
         n--;
     }
 
-    func_800168F4((void *)D_800C7B40[gSave[1].unk320[gBattleSetup.unk8[1]].unk7C]
+    File_Load((void *)D_800C7B40[gSave[1].unk320[gBattleSetup.unk8[1]].unk7C]
                                     [gSave[1].unk320[gBattleSetup.unk8[1]].unk7E], BUF);
     p = BUF;
     n = *p;
     p++;
-    func_80016AE0((u8 *)BUF + *p, (void *)0x80158DA0, 0);
+    Lzss_Decode((u8 *)BUF + *p, (void *)0x80158DA0, 0);
     p++;
-    func_80016AE0((u8 *)BUF + *p, (void *)0x80167D40, 0);
+    Lzss_Decode((u8 *)BUF + *p, (void *)0x80167D40, 0);
     p++;
     while (n >= 4) {
         p++;
-        func_80016AE0((u8 *)BUF + *p, (void *)0x801B0000, 0);
-        func_8001A098((void *)0x801B0000, 1, 0x13);
+        Lzss_Decode((u8 *)BUF + *p, (void *)0x801B0000, 0);
+        Tex_Load((void *)0x801B0000, 1, 0x13);
         n--;
     }
 
-    func_800168F4(D_8009E2CC, BUF);
+    File_Load(D_8009E2CC, BUF);
     for (i = 0; i < 2; i++) {
         p = BUF;
         n = *p; /* the count, not used; JP needs the read */
@@ -162,12 +162,12 @@ void func_800B98B4(void) {
         q = BUF + (*p >> 2);
         p = q;
         q++;
-        func_80016AE0(p + (*q >> 2), (void *)D_800C7970[i + 2], 0);
+        Lzss_Decode(p + (*q >> 2), (void *)D_800C7970[i + 2], 0);
         q++;
-        func_80016AE0(p + (*q >> 2), (void *)D_800C7970[i], 0);
+        Lzss_Decode(p + (*q >> 2), (void *)D_800C7970[i], 0);
     }
 
-    func_800168F4(D_8009E2D8, BUF);
+    File_Load(D_8009E2D8, BUF);
     for (i = 0; i < 2; i++) {
         p = BUF + 1;
         p += gSave[i].unk320[gBattleSetup.unk8[i]].unk75 >> 1;
@@ -175,16 +175,16 @@ void func_800B98B4(void) {
         n = *block;
         q = block + 1;
         base = block;
-        func_80016AE0(base + (*q >> 2), (void *)D_800C7980[i], 0);
+        Lzss_Decode(base + (*q >> 2), (void *)D_800C7980[i], 0);
         while (n >= 2) {
             q++;
-            func_80016AE0(base + (*q >> 2), (void *)0x801B0000, 0);
-            func_8001A098((void *)0x801B0000, i, 0x13);
+            Lzss_Decode(base + (*q >> 2), (void *)0x801B0000, 0);
+            Tex_Load((void *)0x801B0000, i, 0x13);
             n--;
         }
     }
 
-    func_800168F4(D_8009E2E4, (void *)0x801B0000);
-    D_800F0518 = 0x80000001;
-    D_800EDC00 &= ~0x10000;
+    File_Load(D_8009E2E4, (void *)0x801B0000);
+    gBattlePhase = 0x80000001;
+    gBattleFlags &= ~0x10000;
 }

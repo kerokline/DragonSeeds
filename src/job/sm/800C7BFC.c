@@ -12,7 +12,7 @@ void func_80035610(void *arg0, void *arg1, s32 arg2);
 
 void Item_RaiseStat(s16 *p, s16 a, s16 b);
 void JunkShop_DrawItems(void);
-s16 func_800D7080(s32 arg0, s32 arg1);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 typedef struct {
 #ifdef VERSION_JP
@@ -61,14 +61,14 @@ typedef struct {
 } Unk12;
 
 extern Unk84350 gSave;
-extern s32 D_8008A774;
-extern u8 D_8008A7B0[][20];
+extern s32 gFrameCount;
+extern u8 gOt2[][20];
 extern s32 gPadPressed;
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern s16 D_80092270;
 extern s16 D_800972FC;
-extern Unk12 D_800FC634[];
-extern Unk12 D_800FCAF0[];
+extern Unk12 gJunkWeaponStats[];
+extern Unk12 gJunkReflectorStats[];
 extern u8 D_800FCEA4;
 extern s16 gJunkItemPrices[];
 extern u8 D_800FEA10[];
@@ -77,7 +77,7 @@ extern Unk95C D_801008C4;
 extern Unk95C *D_8010095C[];
 extern u8 D_80100984[];
 extern u8 D_80100A1C[];
-extern u8 D_80100BD0;
+extern u8 gShopSlideStep;
 extern u8 gDlgLineDone;
 extern s32 gDlgTextDone;
 extern u8 D_8010D322;
@@ -275,8 +275,8 @@ void JunkShop_UseItem(void) {
                     gSave.unk38F++;
                     gSave.unk224 -= gJunkItemPrices[gJunkDayItems[D_8010D380]];
                     Snd_PlaySe(9);
-                    f = D_800FC634[gSave.unk38F].unk2 -
-                        D_800FC634[gSave.unk38F - 1].unk2;
+                    f = gJunkWeaponStats[gSave.unk38F].unk2 -
+                        gJunkWeaponStats[gSave.unk38F - 1].unk2;
                     q = f / 10.0f;
 #ifdef VERSION_JP
                     if (q == 0) {
@@ -326,8 +326,8 @@ void JunkShop_UseItem(void) {
                     gSave.unk395++;
                     gSave.unk224 -= gJunkItemPrices[gJunkDayItems[D_8010D380]];
                     Snd_PlaySe(9);
-                    f = D_800FCAF0[gSave.unk395].unk2 -
-                        D_800FCAF0[gSave.unk395 - 1].unk2;
+                    f = gJunkReflectorStats[gSave.unk395].unk2 -
+                        gJunkReflectorStats[gSave.unk395 - 1].unk2;
                     q = f / 10.0f;
 #ifdef VERSION_JP
                     if (q == 0) {
@@ -371,7 +371,7 @@ void JunkShop_UseItem(void) {
             gDlgText = D_800FEA10;
         }
         gDlgLineDone = 0;
-        D_80100BD0 = 0;
+        gShopSlideStep = 0;
         D_8010D322 = 14;
         D_8010DB20.unk8 = 0x10;
         D_8010DB20.unkA = 0x10;
@@ -382,15 +382,15 @@ void JunkShop_UseItem(void) {
     if (D_8010DAE4 < 0xDC && D_8010D322 < 0x20) {
         D_8010D322++;
         JunkShop_DrawItems();
-    } else if (D_80092170[7].unk4 > 0) {
-        if (D_80100BD0 < 16) {
-            D_80100BD0++;
+    } else if (gSprites[7].unk4 > 0) {
+        if (gShopSlideStep < 16) {
+            gShopSlideStep++;
         }
-        D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-            func_800D7080(0, D_80100BD0);
+        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+            Shop_SlideDistance(0, gShopSlideStep);
     } else if (gDlgTextDone != 0) {
-        D_8010DB20.unkE = (D_8008A774 * 2 & 0x10) - 0x20;
-        func_80035610(&D_8010DB20, D_8008A7B0[D_800972FC], 1);
+        D_8010DB20.unkE = (gFrameCount * 2 & 0x10) - 0x20;
+        func_80035610(&D_8010DB20, gOt2[D_800972FC], 1);
     } else {
         return;
     }

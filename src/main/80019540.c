@@ -2,18 +2,18 @@
 
 void func_80025360(s32 a, s32 b);
 void func_800253A0(s32 a, s32 b, u16 l, u16 r);
-extern u8 D_8008A718[];
+extern u8 gSoundOptions[];
 extern s32 D_80051954[2];
 
 static inline void PlayCursor(void) {
-    u16 vol = D_8008A718[2] * 36 / 127;
+    u16 vol = gSoundOptions[2] * 36 / 127;
 
     func_80025360(D_80051954[0], D_80051954[1]);
     func_800253A0(D_80051954[0], D_80051954[1], vol, vol);
 }
 
 /* US 0x80019540 */
-void func_80019540(s32 win, s32 pad, s32 total, s32 *cursor, s32 *top) {
+void Menu_MoveListCursor(s32 win, s32 pad, s32 total, s32 *cursor, s32 *top) {
     s32 v[2];
     s32 rest;
 

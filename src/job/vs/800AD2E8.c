@@ -21,27 +21,27 @@ typedef struct {
     s16 unk[10];
 } Struct_800EBEB0;
 
-void func_800ABF98(s16 arg0);
+void Fx_ReadUv(s16 arg0);
 
-extern u16 *D_800EB8F4;
+extern u16 *gFxReadPtr;
 extern Prim4 *D_800ED740[];
 extern Prim4 *D_800EC6F0;
 extern Struct_800EBEB0 D_800EBEB0[];
 extern s16 D_800ED798;
 
 /* US 0x800AD2E8 */
-void func_800AD2E8(s16 arg0, u8 *arg1) {
+void Fx_InitFireShotCore(s16 arg0, u8 *arg1) {
     s16 i;
     s16 k;
     s16 n;
     Prim4 *p;
     Struct_800EBEB0 *src;
 
-    D_800EB8F4 = (u16 *)(arg1 + 0x8DC);
-    n = *D_800EB8F4;
-    D_800EB8F4 += 2;
+    gFxReadPtr = (u16 *)(arg1 + 0x8DC);
+    n = *gFxReadPtr;
+    gFxReadPtr += 2;
     for (i = 0; i < n; i++) {
-        func_800ABF98(i);
+        Fx_ReadUv(i);
     }
     for (k = 0; k < 2; k++) {
         for (i = 0; i < 8; i++) {

@@ -12,7 +12,7 @@ s32 func_80037F40(GsRVIEW2 *view);
 extern GsRVIEW2 D_8009D658;
 
 /* US 0x80051688 */
-void func_80051688(s16 x, s16 y, s16 z) {
+void Shot_InitView(s16 x, s16 y, s16 z) {
     func_800372F0(1000);
     D_8009D658.vpx = 0;
     D_8009D658.vpy = 0;

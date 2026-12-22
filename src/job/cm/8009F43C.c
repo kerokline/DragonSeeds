@@ -31,13 +31,13 @@ extern D_80093250_t gCardDir[][15];
 extern u8 gCardDir[][600];
 #define F43C_CHAR(i, n) gCardDir[arg0][(n) + 7 + (i) * 40]
 #endif
-extern s32 D_800A3728[];
-extern D_800A8440_t D_800A8440[];
+extern s32 gRosterProductIds[];
+extern D_800A8440_t gTeamIds[];
 
 s32 func_80049AD0(u8 *s);
 
 /* US 0x8009F43C (JOB/CM.X) */
-void func_8009F43C(s32 arg0, s32 arg1) {
+void Team_MakeFromCard(s32 arg0, s32 arg1) {
     u8 buf[8];
     s32 vals[16];
     s32 sums[3];
@@ -78,7 +78,7 @@ void func_8009F43C(s32 arg0, s32 arg1) {
                 sums[2] += vals[i] / 5;
                 total += v;
                 for (k = 0; k < 32; k++) {
-                    if (D_800A3728[k] == vals[i]) {
+                    if (gRosterProductIds[k] == vals[i]) {
                         counts[k]++;
                     }
                 }
@@ -88,59 +88,59 @@ void func_8009F43C(s32 arg0, s32 arg1) {
              * cse2 then keeps i, not total, in the loop entry test, and combine
              * folds it to blez. */
             n = i;
-            D_800A8440[arg0].unk0 = sums[0] % mod;
-            D_800A8440[arg0].unk4 = sums[1] % mod;
-            D_800A8440[arg0].unk8 = sums[2] % mod;
-            if (D_800A8440[arg0].unk0 == D_800A8440[arg0].unk4) {
-                D_800A8440[arg0].unk4++;
+            gTeamIds[arg0].unk0 = sums[0] % mod;
+            gTeamIds[arg0].unk4 = sums[1] % mod;
+            gTeamIds[arg0].unk8 = sums[2] % mod;
+            if (gTeamIds[arg0].unk0 == gTeamIds[arg0].unk4) {
+                gTeamIds[arg0].unk4++;
             }
-            if (D_800A8440[arg0].unk4 >= mod + 1) {
-                D_800A8440[arg0].unk4 = 0;
+            if (gTeamIds[arg0].unk4 >= mod + 1) {
+                gTeamIds[arg0].unk4 = 0;
             }
-            if (D_800A8440[arg0].unk0 == D_800A8440[arg0].unk8) {
-                D_800A8440[arg0].unk8++;
+            if (gTeamIds[arg0].unk0 == gTeamIds[arg0].unk8) {
+                gTeamIds[arg0].unk8++;
             }
-            if (D_800A8440[arg0].unk8 >= mod + 1) {
-                D_800A8440[arg0].unk8 = 0;
+            if (gTeamIds[arg0].unk8 >= mod + 1) {
+                gTeamIds[arg0].unk8 = 0;
             }
-            if (D_800A8440[arg0].unk4 == D_800A8440[arg0].unk8) {
-                D_800A8440[arg0].unk8++;
+            if (gTeamIds[arg0].unk4 == gTeamIds[arg0].unk8) {
+                gTeamIds[arg0].unk8++;
             }
-            if (D_800A8440[arg0].unk8 >= mod + 1) {
-                D_800A8440[arg0].unk8 = 0;
+            if (gTeamIds[arg0].unk8 >= mod + 1) {
+                gTeamIds[arg0].unk8 = 0;
             }
             for (k = 0; k < 32; k++) {
                 if (counts[k] != 0) {
-                    D_800A8440[arg0].unk8 = k + 0x1B0;
+                    gTeamIds[arg0].unk8 = k + 0x1B0;
                     break;
                 }
             }
             break;
         }
     case 0:
-        D_800A8440[arg0].unk4 = 1;
-        D_800A8440[arg0].unk0 = 0;
-        D_800A8440[arg0].unk8 = 2;
+        gTeamIds[arg0].unk4 = 1;
+        gTeamIds[arg0].unk0 = 0;
+        gTeamIds[arg0].unk8 = 2;
         break;
     case 2:
-        D_800A8440[arg0].unk4 = 1;
-        D_800A8440[arg0].unk0 = 0;
-        D_800A8440[arg0].unk8 = 2;
+        gTeamIds[arg0].unk4 = 1;
+        gTeamIds[arg0].unk0 = 0;
+        gTeamIds[arg0].unk8 = 2;
         break;
     case 3:
-        D_800A8440[arg0].unk4 = 1;
-        D_800A8440[arg0].unk0 = 0;
-        D_800A8440[arg0].unk8 = 2;
+        gTeamIds[arg0].unk4 = 1;
+        gTeamIds[arg0].unk0 = 0;
+        gTeamIds[arg0].unk8 = 2;
         break;
     case 4:
-        D_800A8440[arg0].unk4 = 1;
-        D_800A8440[arg0].unk0 = 0;
-        D_800A8440[arg0].unk8 = 2;
+        gTeamIds[arg0].unk4 = 1;
+        gTeamIds[arg0].unk0 = 0;
+        gTeamIds[arg0].unk8 = 2;
         break;
     default:
-        D_800A8440[arg0].unk4 = 1;
-        D_800A8440[arg0].unk0 = 0;
-        D_800A8440[arg0].unk8 = 2;
+        gTeamIds[arg0].unk4 = 1;
+        gTeamIds[arg0].unk0 = 0;
+        gTeamIds[arg0].unk8 = 2;
         break;
     }
 }

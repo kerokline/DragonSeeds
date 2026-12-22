@@ -8,7 +8,7 @@ extern char D_8009D7C8[];
 void func_8004A140(char *fmt, s32 arg1);
 
 /* US 0x800A19E0 (JOB/CM.X) */
-s32 func_800A19E0(s32 arg0, s32 arg1) {
+s32 Gear_Level(s32 arg0, s32 arg1) {
     s32 n;
     s32 i;
 

@@ -11,7 +11,7 @@ extern void (*D_80052358[])(void);
 extern void (*D_80093850)(void);
 
 /* US 0x8001BE2C */
-void func_8001BE2C(void) {
+void VmMode_Run(void) {
     if (gMode.unk2 != 0) {
         *(s32 *)&gVmModeState = 0x10000;
         gMode.unk2 = 0;

@@ -152,54 +152,54 @@ typedef struct {
     u8 unk0[20];
 } D_8008A7B0_t;
 
-extern D_8008A784_t D_8008A784;
+extern D_8008A784_t gVmStep;
 extern Pair D_800AB140;
 extern s16 D_8008A756;
-extern s8 D_800884C0;
+extern s8 gNowLoading;
 extern D_80084350_t gSave[];
-extern Tbl D_800A97E4[];
-extern Tbl D_800A9CA0[];
-extern u8 D_800AA664[][6];
-extern D_800AB238_t D_800AB238[];
+extern Tbl gWeaponStats[];
+extern Tbl gReflectorStats[];
+extern u8 gModelForms[][6];
+extern D_800AB238_t gDuelWagers[];
 extern D_80084340_t gBattleSetup;
 extern D_8008A998_t gBattleCtx;
 extern s32 gVmModeState;
 extern D_80093820_t gVmWager[];
 extern s32 gPadPaused;
-extern s32 D_800AB198;
+extern s32 gMenuFrameTimer;
 extern u8 D_80092248[];
 extern s16 D_800972FC;
-extern D_8008A7B0_t D_8008A7B0[];
-extern D_8008A7B0_t D_8008A7D8[];
+extern D_8008A7B0_t gOt2[];
+extern D_8008A7B0_t gOt3[];
 extern s16 D_800AAD98[][ROW_LEN];
-extern Rect6 D_800AA748[];
+extern Rect6 gMenuButtons[];
 
-void func_800A8634(s32 arg0);
-s32 func_800A195C(s32 arg0, s32 arg1);
+void Duel_ResetWager(s32 arg0);
+s32 Duel_RunWagerPanel(s32 arg0, s32 arg1);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A840(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_800A16EC(s32 arg0, s32 arg1);
-void func_800A82BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001AE4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Dragon_CalcBattleStats(s32 arg0, s32 arg1);
+void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
 void func_80035610(void *arg0, void *arg1, s32 arg2);
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7,
                    s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
-#define E(p) gSave[p].unk320[D_800AB238[p].unk18]
+#define E(p) gSave[p].unk320[gDuelWagers[p].unk18]
 
 /* US 0x800A0D88 (JOB/VM.X) */
-void func_800A0D88(void) {
+void Duel_PlaceWagers(void) {
     s32 res[2];
     s32 i;
     s32 j;
 
-    if (D_8008A784.unk2 != 0) {
-        func_800A8634(0);
-        func_800A8634(1);
+    if (gVmStep.unk2 != 0) {
+        Duel_ResetWager(0);
+        Duel_ResetWager(1);
         D_800AB140.unk4 = 0;
-        D_8008A784.unk2 = 0;
+        gVmStep.unk2 = 0;
     }
     switch (D_800AB140.unk4) {
     case 0:
@@ -209,49 +209,49 @@ void func_800A0D88(void) {
         if (D_8008A756 == 0) {
             D_800AB140.unk4++;
         }
-        func_800A195C(1, 0);
-        func_800A195C(1, 1);
+        Duel_RunWagerPanel(1, 0);
+        Duel_RunWagerPanel(1, 1);
         break;
     case 2:
         D_800AB140.unk4++;
     case 3:
-        res[0] = func_800A195C(0, 0);
-        res[1] = func_800A195C(0, 1);
+        res[0] = Duel_RunWagerPanel(0, 0);
+        res[1] = Duel_RunWagerPanel(0, 1);
         if (res[0] != 0 && res[1] != 0) {
             D_800AB140.unk4++;
         }
         break;
     case 4:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
-        func_8001A840(1, 0, 0x10E, 0x1E);
+        Snd_FadeBgm(1, 0, 0x10E, 0x1E);
         D_800AB140.unk4++;
     case 5:
         if (D_8008A756 == 0) {
-            D_800884C0 = 1;
+            gNowLoading = 1;
             D_800AB140.unk4++;
         }
-        func_800A195C(1, 0);
-        func_800A195C(1, 1);
+        Duel_RunWagerPanel(1, 0);
+        Duel_RunWagerPanel(1, 1);
         break;
     default:
         E(0).unk7C = E(0).unk1;
-        E(0).unk7E = D_800AA664[E(0).unk29][E(0).unk28];
-        E(0).unk70 = D_800A97E4[E(0).unk6F].unk2;
-        E(0).unk72 = D_800A97E4[E(0).unk6F].unk4;
-        E(0).unk74 = D_800A97E4[E(0).unk6F].unkA;
-        E(0).unk76 = D_800A9CA0[E(0).unk75].unk2;
-        E(0).unk78 = D_800A9CA0[E(0).unk75].unk4;
-        E(0).unk7A = D_800A9CA0[E(0).unk75].unkA;
+        E(0).unk7E = gModelForms[E(0).unk29][E(0).unk28];
+        E(0).unk70 = gWeaponStats[E(0).unk6F].unk2;
+        E(0).unk72 = gWeaponStats[E(0).unk6F].unk4;
+        E(0).unk74 = gWeaponStats[E(0).unk6F].unkA;
+        E(0).unk76 = gReflectorStats[E(0).unk75].unk2;
+        E(0).unk78 = gReflectorStats[E(0).unk75].unk4;
+        E(0).unk7A = gReflectorStats[E(0).unk75].unkA;
         E(1).unk7C = E(1).unk1;
-        E(1).unk7E = D_800AA664[E(1).unk29][E(1).unk28];
-        E(1).unk70 = D_800A97E4[E(1).unk6F].unk2;
-        E(1).unk72 = D_800A97E4[E(1).unk6F].unk4;
-        E(1).unk74 = D_800A97E4[E(1).unk6F].unkA;
-        E(1).unk76 = D_800A9CA0[E(1).unk75].unk2;
-        E(1).unk78 = D_800A9CA0[E(1).unk75].unk4;
-        E(1).unk7A = D_800A9CA0[E(1).unk75].unkA;
-        func_800A16EC(0, D_800AB238[0].unk18);
-        func_800A16EC(1, D_800AB238[1].unk18);
+        E(1).unk7E = gModelForms[E(1).unk29][E(1).unk28];
+        E(1).unk70 = gWeaponStats[E(1).unk6F].unk2;
+        E(1).unk72 = gWeaponStats[E(1).unk6F].unk4;
+        E(1).unk74 = gWeaponStats[E(1).unk6F].unkA;
+        E(1).unk76 = gReflectorStats[E(1).unk75].unk2;
+        E(1).unk78 = gReflectorStats[E(1).unk75].unk4;
+        E(1).unk7A = gReflectorStats[E(1).unk75].unkA;
+        Dragon_CalcBattleStats(0, gDuelWagers[0].unk18);
+        Dragon_CalcBattleStats(1, gDuelWagers[1].unk18);
         gBattleSetup.unk0 = 1;
         gBattleSetup.unk2 = 2;
         gBattleSetup.unk6 = 2;
@@ -269,30 +269,30 @@ void func_800A0D88(void) {
         gBattleCtx.unk2C = 0;
         gBattleCtx.unk30 = 0;
         gVmModeState = 0x10003;
-        gBattleSetup.unk8 = D_800AB238[0].unk18;
-        gBattleSetup.unkA = D_800AB238[1].unk18;
-        gVmWager[0].unk0 = D_800AB238[0].unk20;
-        gVmWager[0].unk4 = D_800AB238[0].unk24;
-        gVmWager[0].unk8 = D_800AB238[0].unk18;
-        gVmWager[1].unk0 = D_800AB238[1].unk20;
-        gVmWager[1].unk4 = D_800AB238[1].unk24;
-        gVmWager[1].unk8 = D_800AB238[1].unk18;
-        *(s32 *)&D_8008A784 = 0x10003;
+        gBattleSetup.unk8 = gDuelWagers[0].unk18;
+        gBattleSetup.unkA = gDuelWagers[1].unk18;
+        gVmWager[0].unk0 = gDuelWagers[0].unk20;
+        gVmWager[0].unk4 = gDuelWagers[0].unk24;
+        gVmWager[0].unk8 = gDuelWagers[0].unk18;
+        gVmWager[1].unk0 = gDuelWagers[1].unk20;
+        gVmWager[1].unk4 = gDuelWagers[1].unk24;
+        gVmWager[1].unk8 = gDuelWagers[1].unk18;
+        *(s32 *)&gVmStep = 0x10003;
         break;
     }
 #ifdef VERSION_JP
-    D_800AB198++;
+    gMenuFrameTimer++;
 #else
     if (gPadPaused == 0) {
-        D_800AB198++;
+        gMenuFrameTimer++;
     }
 #endif
-    if (D_800AB198 >= 14) {
-        D_800AB198 = 0;
+    if (gMenuFrameTimer >= 14) {
+        gMenuFrameTimer = 0;
     }
-    func_800A82BC(1, 0x20, 0x10, 1);
-    func_8001AE4C(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0x38, 0x3A0, 0x1E0);
-    func_80035610(D_80092248, &D_8008A7B0[D_800972FC], 0);
+    Menu_DrawFrame(1, 0x20, 0x10, 1);
+    Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0x38, 0x3A0, 0x1E0);
+    func_80035610(D_80092248, &gOt2[D_800972FC], 0);
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < ROW_LEN; j++) {
@@ -304,9 +304,9 @@ void func_800A0D88(void) {
         Text_DrawGlyph(0x3A, i * 0xA0 + 0x50, 0x50, 3);
     }
     i = 6;
-    func_8001AE4C(6, 0, 0x280, 0, 0x50000000, D_800AA748[i].unk0, D_800AA748[i].unk2, D_800AA748[i].unk4,
-                  D_800AA748[i].unk6, D_800AA748[i].unk8, D_800AA748[i].unkA, 0x3B0, 0x1E4);
-    func_80035610(D_80092248, &D_8008A7B0[D_800972FC], 0);
-    func_8001AE4C(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    func_80035610(D_80092248 + 0x6C, &D_8008A7D8[D_800972FC], 1);
+    Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[i].unk0, gMenuButtons[i].unk2, gMenuButtons[i].unk4,
+                  gMenuButtons[i].unk6, gMenuButtons[i].unk8, gMenuButtons[i].unkA, 0x3B0, 0x1E4);
+    func_80035610(D_80092248, &gOt2[D_800972FC], 0);
+    Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
+    func_80035610(D_80092248 + 0x6C, &gOt3[D_800972FC], 1);
 }

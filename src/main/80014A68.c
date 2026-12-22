@@ -8,13 +8,13 @@ typedef struct {
     s32 unkC;
 } Unk8008A750;
 
-extern Unk8008A750 D_8008A750;
+extern Unk8008A750 gFade;
 
 /* US 0x80014A68 */
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    D_8008A750.unk0 = arg0;
-    D_8008A750.unk4 = arg1;
-    D_8008A750.unk8 = arg2;
-    D_8008A750.unkC = arg3;
-    D_8008A750.unk6 = 1;
+    gFade.unk0 = arg0;
+    gFade.unk4 = arg1;
+    gFade.unk8 = arg2;
+    gFade.unkC = arg3;
+    gFade.unk6 = 1;
 }

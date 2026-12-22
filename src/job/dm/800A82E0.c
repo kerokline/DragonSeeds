@@ -28,7 +28,7 @@ typedef struct {
 #endif
 
 /* US 0x800A82E0 (JOB/DM.X) */
-void func_800A82E0(S82E0 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5, s16 arg6) {
+void Prologue_InitSprite(S82E0 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5, s16 arg6) {
     arg0->unk16 = UNK14_INIT;
     arg0->unk15 = UNK14_INIT;
     arg0->unk14 = UNK14_INIT;

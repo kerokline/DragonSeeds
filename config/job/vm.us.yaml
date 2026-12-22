@@ -29,6 +29,7 @@ options:
 
   symbol_addrs_path:
     - config/symbol_addrs.us.txt
+    - config/job/vm.symbol_addrs.us.txt
   undefined_funcs_auto_path: build/us/job_vm_undefined_funcs_auto.txt
   undefined_syms_auto_path: build/us/job_vm_undefined_syms_auto.txt
 

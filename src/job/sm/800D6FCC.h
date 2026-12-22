@@ -4,7 +4,7 @@
 #include "sm.h"
 
 /*
- * US 0x800D6FCC. The game also inlines this function: func_800D70C4 has a
+ * US 0x800D6FCC. The game also inlines this function: Shop_DrawButtonHelp has a
  * copy of its body. So both C files include this definition. 800D6FCC.c
  * makes the global function, and the other files get a static inline copy.
  */

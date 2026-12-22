@@ -19,26 +19,26 @@ typedef struct {
 } D_800C2708_t;
 
 extern s32 gPadPaused;
-extern D_800C2658_t D_800C2658;
-extern D_800C2708_t D_800C2708;
-extern s32 D_8008A774;
+extern D_800C2658_t gDlgWork;
+extern D_800C2708_t gDmVars;
+extern s32 gFrameCount;
 
 s32 Rng_Range(s32 arg0);
 
 /* US 0x800A7070 (JOB/DM.X). The same code as JOB/O1.X 0x8009E39C. */
-void func_800A7070(void) {
+void Dlg_AnimateFace(void) {
     s32 t;
 
 #ifndef VERSION_JP
     /* JP has no test of gPadPaused. */
     if (gPadPaused == 0) {
 #endif
-        if (D_800C2658.unk8 != D_800C2658.unkC && D_800C2658.unk14 == 0) {
+        if (gDlgWork.unk8 != gDlgWork.unkC && gDlgWork.unk14 == 0) {
             D_800C2708_t *p;
-            t = D_8008A774 & 3;
+            t = gFrameCount & 3;
             if (t == 0) {
                 s32 v;
-                p = &D_800C2708;
+                p = &gDmVars;
                 v = p->unk8 + 1;
                 t = v & 0xF;
                 p->unk8 = v;
@@ -48,9 +48,9 @@ void func_800A7070(void) {
             }
         } else {
             D_800C2708_t *q;
-            t = D_8008A774 & 3;
+            t = gFrameCount & 3;
             if (t == 0) {
-                q = &D_800C2708;
+                q = &gDmVars;
                 q->unk8 = 0;
                 if (Rng_Range(0x14) == 0) {
                     q->unk8 = 0x10;

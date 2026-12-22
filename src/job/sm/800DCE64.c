@@ -12,19 +12,19 @@ typedef struct {
 } Unk8;
 
 extern s16 D_800972FC;
-extern Unk24 D_8010DEF0;
-extern Unk24 D_8010DDC8;
+extern Unk24 gMiniGameTextBox;
+extern Unk24 gMiniGameRoundSprite;
 extern UnkAE40 gMiniGame;
-extern Unk8 D_8010CC18[];
-extern u8 D_8008A7D8[][20];
-extern u8 D_8008A7B0[][20];
+extern Unk8 gMiniGameRects[];
+extern u8 gOt3[][20];
+extern u8 gOt2[][20];
 
 /* US 0x800DCE64 */
-void func_800DCE64(void) {
-    func_80035440(&D_8010DEF0, D_8008A7D8[D_800972FC], 0);
-    D_8010DDC8.unkE = D_8010CC18[gMiniGame.unk0].unk0;
-    D_8010DDC8.unkF = D_8010CC18[gMiniGame.unk0].unk2;
-    D_8010DDC8.unk8 = D_8010CC18[gMiniGame.unk0].unk4;
-    D_8010DDC8.unkA = D_8010CC18[gMiniGame.unk0].unk6;
-    func_80035E30(&D_8010DDC8, D_8008A7B0[D_800972FC], 0);
+void SpecialGame_DrawRound(void) {
+    func_80035440(&gMiniGameTextBox, gOt3[D_800972FC], 0);
+    gMiniGameRoundSprite.unkE = gMiniGameRects[gMiniGame.unk0].unk0;
+    gMiniGameRoundSprite.unkF = gMiniGameRects[gMiniGame.unk0].unk2;
+    gMiniGameRoundSprite.unk8 = gMiniGameRects[gMiniGame.unk0].unk4;
+    gMiniGameRoundSprite.unkA = gMiniGameRects[gMiniGame.unk0].unk6;
+    func_80035E30(&gMiniGameRoundSprite, gOt2[D_800972FC], 0);
 }

@@ -9,11 +9,11 @@ extern u8 D_8008AA99;
 extern s16 D_8008AA9A;
 extern s32 D_8008AA9C[];
 
-u8 func_80016E48(void);
+u8 Lzss_DecodeAll(void);
 
 /* US 0x80016AE0: start an LZSS decode. arg0 is the packed data, a size
  * word and then the stream. With no stop flag (arg2), it decodes all now. */
-u8 func_80016AE0(s32 *arg0, u8 *arg1, u8 *arg2) {
+u8 Lzss_Decode(s32 *arg0, u8 *arg1, u8 *arg2) {
     u32 i;
     s32 *p;
     s32 n;
@@ -31,7 +31,7 @@ u8 func_80016AE0(s32 *arg0, u8 *arg1, u8 *arg2) {
     D_8008AA90 = arg2;
     D_8008AA80 = n;
     if (arg2 == 0) {
-        func_80016E48();
+        Lzss_DecodeAll();
     }
     return D_8008AA99;
 }

@@ -67,16 +67,16 @@ void func_800499C0(POLY_FT4 *arg0, s32 arg1);
 void func_800499F0(POLY_FT4 *arg0, s32 arg1);
 void func_80049A20(POLY_FT4 *arg0);
 
-void func_800C6134(s32 arg0, s32 arg1, s32 arg2);
+void Ending_DrawNumber(s32 arg0, s32 arg1, s32 arg2);
 
-extern s16 D_8010D320;
+extern s16 gEndingPosterZoom;
 extern u8 D_8010D300;
 extern Unk84350 gSave;
 extern s16 D_800972FC;
-extern u8 D_8008A7D8[][20];
+extern u8 gOt3[][20];
 
 /* US 0x800C5CC8 */
-void func_800C5CC8(s32 arg0) {
+void Ending_DrawPoster(s32 arg0) {
     POLY_FT4 p;
     s16 i;
     s16 j;
@@ -98,16 +98,16 @@ void func_800C5CC8(s32 arg0) {
     p.v3 = 0x80;
     p.tpage = func_80049900(1, 0, 0x240, 0x100);
     p.clut = func_80049940(0x2C0, 0x1F8);
-    p.x0 = -0x48 - D_8010D320 / 2;
-    p.y0 = -0x40 - D_8010D320 / 2;
-    p.x1 = (s16)((D_8010D320 + 0x80) * 0x90 / 128 - 0x48) - D_8010D320 / 2;
-    p.y1 = -0x40 - D_8010D320 / 2;
-    p.x2 = -0x48 - D_8010D320 / 2;
-    p.y2 = (s16)(D_8010D320 + 0x40) - D_8010D320 / 2;
-    p.x3 = (s16)((D_8010D320 + 0x80) * 0x90 / 128 - 0x48) - D_8010D320 / 2;
-    p.y3 = (s16)(D_8010D320 + 0x40) - D_8010D320 / 2;
-    func_80035440(&p, D_8008A7D8[D_800972FC], 0);
-    if (D_8010D320 != 0) {
+    p.x0 = -0x48 - gEndingPosterZoom / 2;
+    p.y0 = -0x40 - gEndingPosterZoom / 2;
+    p.x1 = (s16)((gEndingPosterZoom + 0x80) * 0x90 / 128 - 0x48) - gEndingPosterZoom / 2;
+    p.y1 = -0x40 - gEndingPosterZoom / 2;
+    p.x2 = -0x48 - gEndingPosterZoom / 2;
+    p.y2 = (s16)(gEndingPosterZoom + 0x40) - gEndingPosterZoom / 2;
+    p.x3 = (s16)((gEndingPosterZoom + 0x80) * 0x90 / 128 - 0x48) - gEndingPosterZoom / 2;
+    p.y3 = (s16)(gEndingPosterZoom + 0x40) - gEndingPosterZoom / 2;
+    func_80035440(&p, gOt3[D_800972FC], 0);
+    if (gEndingPosterZoom != 0) {
         return;
     }
     while (gSave.unk324[n] == 0) {
@@ -128,9 +128,9 @@ void func_800C5CC8(s32 arg0) {
         }
         for (j = 0; j < 2; j++) {
 #ifdef VERSION_JP
-            func_800C6134(gSave.unk34C[i * 2 + j + 1], (s16)(p.x0 + (s16)(j * 64 + 0x20) + 0xA0),
+            Ending_DrawNumber(gSave.unk34C[i * 2 + j + 1], (s16)(p.x0 + (s16)(j * 64 + 0x20) + 0xA0),
 #else
-            func_800C6134(gSave.unk34C[i * 2 + j + 1], (s16)(p.x0 + j * 68 + 0xD8),
+            Ending_DrawNumber(gSave.unk34C[i * 2 + j + 1], (s16)(p.x0 + j * 68 + 0xD8),
 #endif
                           (s16)(p.y0 + (s16)(i * 20 + 0x28) + 0x78));
         }

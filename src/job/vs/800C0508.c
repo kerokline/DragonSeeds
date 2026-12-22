@@ -54,28 +54,28 @@ typedef struct {
 s32 func_800340D0(s32 arg0);
 s32 func_800341A0(s32 arg0);
 void func_800385E0(GsCOORDINATE2 *arg0, MATRIX *arg1);
-void func_800C0D84(void);
-void func_800C4580(void);
+void Cam_ApplyOrbit(void);
+void Cam_StoreView(void);
 
-extern GsCOORDINATE2 D_80091DF8[];
-extern Struct_800EDBB8 D_800EDBB8[];
-extern s32 D_800C7960[];
-extern s32 D_800EF0E8;
+extern GsCOORDINATE2 gModelCoords[];
+extern Struct_800EDBB8 gFighterAnim[];
+extern s32 gFighterMotionData[];
+extern s32 gCamMode;
 extern GsRVIEW2 gCamView;
 extern s32 D_8008D610[];
-extern Struct_800EDBE0 D_800EDBE0;
+extern Struct_800EDBE0 gCamOrbit;
 extern s32 D_800EDB88;
 extern s32 D_800C9120[];
 extern s32 D_800C9134[];
 extern s32 D_800C9148[];
 extern s32 D_800C915C[];
 extern s32 D_800C9164[];
-extern Struct_8008C8A0 D_8008C8A0[];
+extern Struct_8008C8A0 gModelHitPos[];
 extern s16 D_8009203A;
 extern s32 D_800EEE4C;
 
 /* US 0x800C0508 */
-void func_800C0508(void) {
+void Cam_Update(void) {
     MATRIX m;
     MATRIX m2;
     s32 i;
@@ -86,112 +86,112 @@ void func_800C0508(void) {
     Rec12 *q;
 
     for (i = 0; i < 2; i++) {
-        D_80091DF8[i + 4].coord.t[2] = 0;
-        if ((u32)(D_800EDBB8[i].unk0 - 1) < 2 || D_800EDBB8[i].unk0 == 7 || D_800EDBB8[i].unk0 == 10 || D_800EDBB8[i].unk0 == 8) {
+        gModelCoords[i + 4].coord.t[2] = 0;
+        if ((u32)(gFighterAnim[i].unk0 - 1) < 2 || gFighterAnim[i].unk0 == 7 || gFighterAnim[i].unk0 == 10 || gFighterAnim[i].unk0 == 8) {
             s32 p;
             s32 x;
 
-            p = D_800C7960[i];
-            anim = D_800EDBB8[i].unk0;
+            p = gFighterMotionData[i];
+            anim = gFighterAnim[i].unk0;
             /* REFACTOR(weight): the loop notes of this block keep the copy of
                p to q after the load in sched1. */
             do {
                 x = *(s32 *)(p + 0x90);
             } while (0);
             q = (Rec12 *)p;
-            p = x + D_800C7960[i];
+            p = x + gFighterMotionData[i];
             p += anim * 4;
-            q = (Rec12 *)(*(s32 *)p + D_800C7960[i]);
-            d = q[0].unkA - q[D_800EDBB8[i].unk4].unkA;
-            if (D_800EDBB8[i].unk0 == 7 || D_800EDBB8[i].unk0 == 10) {
+            q = (Rec12 *)(*(s32 *)p + gFighterMotionData[i]);
+            d = q[0].unkA - q[gFighterAnim[i].unk4].unkA;
+            if (gFighterAnim[i].unk0 == 7 || gFighterAnim[i].unk0 == 10) {
                 if (d < 0) {
                     d = 0;
                 }
             }
-            D_80091DF8[i + 4].coord.t[2] = -d;
+            gModelCoords[i + 4].coord.t[2] = -d;
         }
     }
-    a = D_800EF0E8 & 0xFFFF;
+    a = gCamMode & 0xFFFF;
     switch (a) {
     case 7:
         gCamView.vry = -0x2B2;
-        a = D_80091DF8[0].coord.t[2] + D_80091DF8[4].coord.t[2];
-        b = D_80091DF8[1].coord.t[2] - D_80091DF8[5].coord.t[2];
+        a = gModelCoords[0].coord.t[2] + gModelCoords[4].coord.t[2];
+        b = gModelCoords[1].coord.t[2] - gModelCoords[5].coord.t[2];
         gCamView.vrz = (a + b) >> 1;
         goto tail;
     case 17:
         gCamView.vry = -0x104;
-        a = D_80091DF8[0].coord.t[2] + D_80091DF8[4].coord.t[2];
-        b = D_80091DF8[1].coord.t[2] - D_80091DF8[5].coord.t[2];
+        a = gModelCoords[0].coord.t[2] + gModelCoords[4].coord.t[2];
+        b = gModelCoords[1].coord.t[2] - gModelCoords[5].coord.t[2];
         gCamView.vrz = (a + b) >> 1;
         goto tail;
     case 0:
-        a = D_80091DF8[0].coord.t[2] + D_80091DF8[4].coord.t[2];
-        b = D_80091DF8[1].coord.t[2] - D_80091DF8[5].coord.t[2];
-        gCamView.vry = (-(D_800EDBB8[0].unk10 + D_800EDBB8[1].unk10) >> 1) - 0x104;
+        a = gModelCoords[0].coord.t[2] + gModelCoords[4].coord.t[2];
+        b = gModelCoords[1].coord.t[2] - gModelCoords[5].coord.t[2];
+        gCamView.vry = (-(gFighterAnim[0].unk10 + gFighterAnim[1].unk10) >> 1) - 0x104;
         gCamView.vrz = (a + b) >> 1;
     tail:
         a = b - a;
         b = D_800EDB88 - (0xAF0 - a);
-        D_8008D610[6] = b + (func_800340D0(D_800EDBE0.rot.vy & 0x7FF) >> 1);
-        func_800385E0(&D_80091DF8[4], &m);
-        D_80091DF8[4].flg = 0;
-        func_800385E0(&D_80091DF8[5], &m2);
-        D_80091DF8[5].flg = 0;
-        a = D_80091DF8[0].coord.t[0] + D_80091DF8[4].coord.t[0];
-        b = D_80091DF8[1].coord.t[0] - D_80091DF8[5].coord.t[0];
+        D_8008D610[6] = b + (func_800340D0(gCamOrbit.rot.vy & 0x7FF) >> 1);
+        func_800385E0(&gModelCoords[4], &m);
+        gModelCoords[4].flg = 0;
+        func_800385E0(&gModelCoords[5], &m2);
+        gModelCoords[5].flg = 0;
+        a = gModelCoords[0].coord.t[0] + gModelCoords[4].coord.t[0];
+        b = gModelCoords[1].coord.t[0] - gModelCoords[5].coord.t[0];
         gCamView.vrx = (a + b) >> 1;
-        D_800EDBE0.pos.vz = D_8008D610[6];
-        func_800C0D84();
+        gCamOrbit.pos.vz = D_8008D610[6];
+        Cam_ApplyOrbit();
         break;
     case 1:
     case 2:
     case 3:
     case 4:
-        gCamView.vrx = D_80091DF8[(D_800EF0E8 & 1) ^ 1].coord.t[0];
-        gCamView.vry = -D_800EDBB8[(D_800EF0E8 & 1) ^ 1].unk10 - D_800C9148[D_800EF0E8 & 0xF];
-        gCamView.vrz = D_80091DF8[(D_800EF0E8 & 1) ^ 1].coord.t[2];
-        D_800EDBE0.rot.vx = D_800C9120[D_800EF0E8 & 0xF];
-        D_800EDBE0.rot.vy = D_800C9134[D_800EF0E8 & 0xF];
-        D_800EDBE0.pos.vz = 0xDAC;
-        func_800C0D84();
+        gCamView.vrx = gModelCoords[(gCamMode & 1) ^ 1].coord.t[0];
+        gCamView.vry = -gFighterAnim[(gCamMode & 1) ^ 1].unk10 - D_800C9148[gCamMode & 0xF];
+        gCamView.vrz = gModelCoords[(gCamMode & 1) ^ 1].coord.t[2];
+        gCamOrbit.rot.vx = D_800C9120[gCamMode & 0xF];
+        gCamOrbit.rot.vy = D_800C9134[gCamMode & 0xF];
+        gCamOrbit.pos.vz = 0xDAC;
+        Cam_ApplyOrbit();
         break;
     case 22:
     case 23:
-        if (D_800EDBB8[D_800EF0E8 & 1].unk4 == 2) {
-            gCamView.vry = -D_800EDBB8[D_800EF0E8 & 1].unk10;
+        if (gFighterAnim[gCamMode & 1].unk4 == 2) {
+            gCamView.vry = -gFighterAnim[gCamMode & 1].unk10;
         }
-        if ((u32)(D_800EDBB8[D_800EF0E8 & 1].unk4 - 0x23) < 0x1A) {
+        if ((u32)(gFighterAnim[gCamMode & 1].unk4 - 0x23) < 0x1A) {
             gCamView.vry += 0x16;
         }
         goto case20;
     case 18:
     case 19:
-        q = (Rec12 *)((s32)((s16 *)D_800C7960[D_800EF0E8 & 1] + (D_800EDBB8[D_800EF0E8 & 1].unk4 * 3 + 1)) +
-                      *(s32 *)(D_800C7960[D_800EF0E8 & 1] + 0x80));
+        q = (Rec12 *)((s32)((s16 *)gFighterMotionData[gCamMode & 1] + (gFighterAnim[gCamMode & 1].unk4 * 3 + 1)) +
+                      *(s32 *)(gFighterMotionData[gCamMode & 1] + 0x80));
         gCamView.vry = -*(s16 *)q;
     case 20:
     case 21:
     case20:
-        if (D_800EF0E8 & 1) {
-            gCamView.vrz = D_80091DF8[1].coord.t[2] - D_80091DF8[5].coord.t[2];
+        if (gCamMode & 1) {
+            gCamView.vrz = gModelCoords[1].coord.t[2] - gModelCoords[5].coord.t[2];
         } else {
-            gCamView.vrz = D_80091DF8[0].coord.t[2] + D_80091DF8[4].coord.t[2];
+            gCamView.vrz = gModelCoords[0].coord.t[2] + gModelCoords[4].coord.t[2];
         }
     case 8:
     case 9:
-        gCamView.vrx = D_80091DF8[D_800EF0E8 & 1].coord.t[0];
-        if (D_800EF0E8 >= 0) {
+        gCamView.vrx = gModelCoords[gCamMode & 1].coord.t[0];
+        if (gCamMode >= 0) {
             D_8008D610[6] = 0xDAC;
-            D_800EDBE0.pos.vz = D_8008D610[6];
-            gCamView.vry = -D_8008C8A0[D_800EF0E8 & 1].unk2;
-            if (D_800EF0E8 & 1) {
-                gCamView.vrz = D_80091DF8[1].coord.t[2] - D_80091DF8[5].coord.t[2];
+            gCamOrbit.pos.vz = D_8008D610[6];
+            gCamView.vry = -gModelHitPos[gCamMode & 1].unk2;
+            if (gCamMode & 1) {
+                gCamView.vrz = gModelCoords[1].coord.t[2] - gModelCoords[5].coord.t[2];
             } else {
-                gCamView.vrz = D_80091DF8[0].coord.t[2] + D_80091DF8[4].coord.t[2];
+                gCamView.vrz = gModelCoords[0].coord.t[2] + gModelCoords[4].coord.t[2];
             }
-            D_800EF0E8 |= 0x80000000;
-            func_800C0D84();
+            gCamMode |= 0x80000000;
+            Cam_ApplyOrbit();
         }
         break;
     case 10:
@@ -205,41 +205,41 @@ void func_800C0508(void) {
         gCamView.vry = -2000;
         gCamView.vrz = b * 3000 >> 12;
     case 11:
-        func_800C4580();
+        Cam_StoreView();
         break;
     case 12:
         break;
     case 13:
     case 14:
-        if (!(D_800EF0E8 & 0x80000000)) {
-            a = D_80091DF8[D_800EF0E8 - 9].coord.t[0];
-            d = D_80091DF8[D_800EF0E8 - 9].coord.t[2];
-            D_80091DF8[D_800EF0E8 - 9].coord.t[0] += D_800C9164[D_800EF0E8 - 12];
-            D_80091DF8[D_800EF0E8 - 9].coord.t[2] -= 3000;
-            func_800385E0(&D_80091DF8[D_800EF0E8] - 9, &m);
+        if (!(gCamMode & 0x80000000)) {
+            a = gModelCoords[gCamMode - 9].coord.t[0];
+            d = gModelCoords[gCamMode - 9].coord.t[2];
+            gModelCoords[gCamMode - 9].coord.t[0] += D_800C9164[gCamMode - 12];
+            gModelCoords[gCamMode - 9].coord.t[2] -= 3000;
+            func_800385E0(&gModelCoords[gCamMode] - 9, &m);
             gCamView.vpx = m.t[0];
-            gCamView.vpy = -0x2E4 - D_800EDBB8[(D_800EF0E8 & 1) ^ 1].unk10;
+            gCamView.vpy = -0x2E4 - gFighterAnim[(gCamMode & 1) ^ 1].unk10;
             gCamView.vpz = m.t[2];
-            D_80091DF8[D_800EF0E8 - 9].coord.t[2] = d;
-            D_80091DF8[D_800EF0E8 - 9].coord.t[0] = a;
-            D_80091DF8[D_800EF0E8 - 9].flg = 0;
-            a = D_80091DF8[D_800C915C[D_800EF0E8 - 13]].coord.t[0];
-            D_80091DF8[D_800C915C[D_800EF0E8 - 13]].coord.t[0] += D_800C9164[D_800EF0E8 - 10];
-            func_800385E0(&D_80091DF8[D_800C915C[D_800EF0E8 - 13]], &m2);
+            gModelCoords[gCamMode - 9].coord.t[2] = d;
+            gModelCoords[gCamMode - 9].coord.t[0] = a;
+            gModelCoords[gCamMode - 9].flg = 0;
+            a = gModelCoords[D_800C915C[gCamMode - 13]].coord.t[0];
+            gModelCoords[D_800C915C[gCamMode - 13]].coord.t[0] += D_800C9164[gCamMode - 10];
+            func_800385E0(&gModelCoords[D_800C915C[gCamMode - 13]], &m2);
             gCamView.vrx = m2.t[0];
-            gCamView.vry = 0x104 - D_800EDBB8[D_800EF0E8 & 1].unk10;
+            gCamView.vry = 0x104 - gFighterAnim[gCamMode & 1].unk10;
             gCamView.vrz = m2.t[2];
-            D_80091DF8[D_800C915C[D_800EF0E8 - 13]].coord.t[0] = a;
-            D_80091DF8[D_800C915C[D_800EF0E8 - 13]].flg = 0;
-            D_800EF0E8 |= 0x80000000;
-            func_800C4580();
+            gModelCoords[D_800C915C[gCamMode - 13]].coord.t[0] = a;
+            gModelCoords[D_800C915C[gCamMode - 13]].flg = 0;
+            gCamMode |= 0x80000000;
+            Cam_StoreView();
         }
         break;
     case 15:
     case 16:
         D_8008D610[6] = 0xDAC;
-        D_800EDBE0.pos.vz = D_8008D610[6];
-        func_800C0D84();
+        gCamOrbit.pos.vz = D_8008D610[6];
+        Cam_ApplyOrbit();
         break;
     default:
         a = D_8009203A - D_800EEE4C;

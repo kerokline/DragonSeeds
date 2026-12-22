@@ -50,10 +50,10 @@ void func_800499F0(POLY_FT4 *arg0, s32 arg1);
 void func_80049A20(POLY_FT4 *arg0);
 
 extern s16 D_800972FC;
-extern u8 D_8005AC58[][20];
-extern u8 D_8008A7B0[][20];
+extern u8 gOt0[][20];
+extern u8 gOt2[][20];
 extern u16 D_8010AE10[][4];
-extern s32 D_80100BD4;
+extern s32 gChoiceFrames;
 extern s32 gPadPaused;
 extern UnkDAE0 D_8010DAE0;
 
@@ -83,17 +83,17 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
         p.v3 = D_8010AE10[row][i * 2 + 1] + 0x10;
         p.tpage = 0x1C;
         p.clut = func_80049940(0x380, 0x1E4);
-        if (D_80100BD4 < i + 8) {
-            if (i < D_80100BD4) {
+        if (gChoiceFrames < i + 8) {
+            if (i < gChoiceFrames) {
                 p.x0 = 0x30;
-                y = i * 24 + (s16)(((16 - (D_80100BD4 - i) * 2) >> 1) + 0x3C);
+                y = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
                 p.y0 = y;
                 p.x1 = 0x60;
                 p.y1 = y;
                 p.x2 = 0x30;
-                p.y2 = y + (D_80100BD4 - i) * 2;
+                p.y2 = y + (gChoiceFrames - i) * 2;
                 p.x3 = 0x60;
-                p.y3 = y + (D_80100BD4 - i) * 2;
+                p.y3 = y + (gChoiceFrames - i) * 2;
             } else {
                 p.x0 = 0x30;
                 p.x1 = 0x60;
@@ -114,7 +114,7 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
             p.x3 = 0x60;
             p.y3 = i * 24 + 0x4C;
         }
-        func_80035440(&p, D_8005AC58[D_800972FC], 1);
+        func_80035440(&p, gOt0[D_800972FC], 1);
         p.u0 = 0;
         p.v0 = 0x70;
         p.u1 = 0x40;
@@ -124,9 +124,9 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
         p.u3 = 0x40;
         p.v3 = 0x88;
         p.tpage = 0x1B;
-        if (D_80100BD4 < i + 8) {
-            if (i < D_80100BD4) {
-                d = (D_80100BD4 - i) * 3;
+        if (gChoiceFrames < i + 8) {
+            if (i < gChoiceFrames) {
+                d = (gChoiceFrames - i) * 3;
                 y = i * 24 + (s16)((24 - d) / 2 + 0x38);
                 p.y0 = y;
                 p.y1 = y;
@@ -157,24 +157,24 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
             p.y3 = i * 24 + 0x50;
         }
         p.clut = func_80049940(0x380, 0x1E9);
-        func_80035440(&p, D_8005AC58[D_800972FC], 0);
+        func_80035440(&p, gOt0[D_800972FC], 0);
     }
     for (i = 0; i < count; i++) {
         D_8010DAE0.unk0 = 0x40000000;
-        if (D_80100BD4 < i + 8) {
-            if (i < D_80100BD4) {
+        if (gChoiceFrames < i + 8) {
+            if (i < gChoiceFrames) {
                 D_8010DAE0.unk4 = 0x2C;
-                D_8010DAE0.unk6 = i * 24 + (s16)(((16 - (D_80100BD4 - i) * 2) >> 1) + 0x3C);
+                D_8010DAE0.unk6 = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
                 D_8010DAE0.unk8 = 0x38;
-                D_8010DAE0.unkA = (D_80100BD4 - i) * 2;
+                D_8010DAE0.unkA = (gChoiceFrames - i) * 2;
             } else {
                 D_8010DAE0.unk4 = 0x2C;
-                D_8010DAE0.unk6 = i * 24 + (s16)(((16 - (D_80100BD4 - i) * 2) >> 1) + 0x3C);
+                D_8010DAE0.unk6 = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
                 D_8010DAE0.unk8 = 0x38;
                 D_8010DAE0.unkA = 0;
             }
         } else {
-            D_8010DAE0.unk6 = i * 24 + (s16)(((16 - (D_80100BD4 - i) * 2) >> 1) + 0x3C);
+            D_8010DAE0.unk6 = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
             D_8010DAE0.unk4 = 0x2C;
             D_8010DAE0.unk8 = 0x38;
             D_8010DAE0.unkA = 0x12;
@@ -186,14 +186,14 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
         }
         D_8010DAE0.unkD = 0;
         D_8010DAE0.unkE = 0;
-        func_80035360(&D_8010DAE0, D_8008A7B0[D_800972FC], 1);
+        func_80035360(&D_8010DAE0, gOt2[D_800972FC], 1);
     }
 #ifdef VERSION_JP
-    if (D_80100BD4 < count + 7) {
+    if (gChoiceFrames < count + 7) {
 #else
-    if (D_80100BD4 < count + 7 && gPadPaused == 0) {
+    if (gChoiceFrames < count + 7 && gPadPaused == 0) {
 #endif
-        D_80100BD4++;
+        gChoiceFrames++;
     }
     return p.y3 - p.y0 == 0x18;
 }

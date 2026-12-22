@@ -1,16 +1,16 @@
 #include "common.h"
 
-extern volatile u32 *D_800B14EC;
+extern volatile u32 *gMdecOutCtrlReg;
 extern char D_8009DD60[];
-s32 func_800A9128(char *);
+s32 Mdec_HandleTimeout(char *);
 
 /* US 0x800A907C (JOB/DM.X) */
-s32 func_800A907C(void) {
+s32 Mdec_WaitOut(void) {
     volatile s32 cnt = 0x100000;
 
-    while (*D_800B14EC & 0x1000000) {
+    while (*gMdecOutCtrlReg & 0x1000000) {
         if (--cnt == -1) {
-            func_800A9128(D_8009DD60);
+            Mdec_HandleTimeout(D_8009DD60);
             return -1;
         }
     }

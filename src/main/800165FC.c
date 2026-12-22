@@ -25,7 +25,7 @@ extern char D_8001012C[];
 extern u8 D_80051948[];
 
 /* US 0x800165FC */
-s32 func_800165FC(char *name, u8 *dest) {
+s32 Cd_ReadFileNoToc(char *name, u8 *dest) {
     char path[0x80];
     CdlFILE fp;
     s32 n;

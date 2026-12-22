@@ -8,25 +8,25 @@ typedef struct {
 
 void Snd_PlaySe(s32 arg0);
 
-extern s32 D_800EF890[];
+extern s32 gSeRequest[];
 extern Struct_800EE5B8 D_800EE5B8[];
 extern s16 D_800C9108[];
 
 /* US 0x800BFDC8 */
-void func_800BFDC8(void) {
+void Battle_PlaySeRequests(void) {
     s32 i;
 
-    if (D_800EF890[0] != -1 && D_800EF890[1] != -1 &&
-        D_800EF890[0] - 0x1C == D_800EF890[1] - 0x30) {
-        if (D_800EF890[0] < 0x2D ||
+    if (gSeRequest[0] != -1 && gSeRequest[1] != -1 &&
+        gSeRequest[0] - 0x1C == gSeRequest[1] - 0x30) {
+        if (gSeRequest[0] < 0x2D ||
             (D_800EE5B8[0].unk38 == D_800EE5B8[1].unk38 &&
              D_800C9108[D_800EE5B8[0].unk3C] == D_800C9108[D_800EE5B8[1].unk3C])) {
-            D_800EF890[1] = -1;
+            gSeRequest[1] = -1;
         }
     }
     for (i = 0; i < 2; i++) {
-        if (D_800EF890[i] != -1) {
-            Snd_PlaySe(D_800EF890[i]);
+        if (gSeRequest[i] != -1) {
+            Snd_PlaySe(gSeRequest[i]);
         }
     }
 }

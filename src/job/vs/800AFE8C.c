@@ -36,7 +36,7 @@ typedef struct {
     u16 pad2;
 } POLY_FT4;
 
-extern u8 *D_800C9334;
+extern u8 *gFxPrimAlloc;
 extern POLY_FT3 *D_800C9640[];
 extern POLY_FT4 *D_800C9650[];
 extern SVECTOR D_800C9660[];
@@ -45,10 +45,10 @@ extern SVECTOR D_800C9770[];
 s32 func_800340D0(s32 arg0);
 s32 func_800341A0(s32 arg0);
 u16 func_80049940(s32 x, s32 y);
-void func_800B93EC(SVECTOR *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+void Fx_MakeRingLevel(SVECTOR *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
 
 /* US 0x800AFE8C */
-void func_800AFE8C(s32 arg0) {
+void Fx_InitDefeatDome(s32 arg0) {
     POLY_FT3 *p3;
     POLY_FT4 *p4;
     s16 i;
@@ -63,15 +63,15 @@ void func_800AFE8C(s32 arg0) {
     s16 a;
     u8 *b;
 
-    b = D_800C9334;
+    b = gFxPrimAlloc;
     for (i = 0; i < 2; i++) {
         idx = i + arg0 * 2;
         D_800C9640[idx] = (POLY_FT3 *)(b + i * 0x100);
         D_800C9650[idx] = (POLY_FT4 *)(b + (i * 0x500 + 0x200));
     }
-    D_800C9334 += 0xC00;
+    gFxPrimAlloc += 0xC00;
     a = 3000;
-    func_800B93EC(D_800C9770, 4000, a, 1200, 8);
+    Fx_MakeRingLevel(D_800C9770, 4000, a, 1200, 8);
     D_800C9660[0].vz = 0;
     D_800C9660[0].vx = 0;
     D_800C9660[0].vy = a;

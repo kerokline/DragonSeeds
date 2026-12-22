@@ -9,7 +9,7 @@ s32 func_800340D0(s32 arg0);
 s32 func_800341A0(s32 arg0);
 
 /* US 0x800B9518 */
-void func_800B9518(SVECTOR *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+void Fx_MakeRingUpright(SVECTOR *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s32 step = 4096 / arg4;
     s32 i;
     s32 s;

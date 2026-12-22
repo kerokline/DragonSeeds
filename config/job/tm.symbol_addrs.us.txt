@@ -1,0 +1,41 @@
+// Region map for US JOB/TM.X: names of functions and objects in this
+// overlay (US disc). All seven overlays load at 0x8009D718, so each
+// overlay has its own file. Names of exe objects are in
+// config/symbol_addrs.us.txt. The evidence for each name is in
+// docs/names.md.
+Trade_Run = 0x800A61B0; // type:func
+Trade_Load = 0x8009D9AC; // type:func
+Trade_Offer = 0x800A09C8; // type:func
+Trade_Exchange = 0x800A20F8; // type:func
+Trade_RunOfferPanel = 0x800A0E18; // type:func
+Trade_ResetOffer = 0x800A6154; // type:func
+Dragon_DrawStats = 0x800A5B94; // type:func
+gTradeSteps = 0x800A82BC;
+gTradeOffers = 0x800A8B50;
+Card_LoadBoth = 0x8009DB38; // type:func
+Card_SaveBoth = 0x800A2F60; // type:func
+Card_RunLoadPanel = 0x8009E1E8; // type:func
+Card_RunSavePanel = 0x800A35E8; // type:func
+Card_ResetLoadPanel = 0x800A6118; // type:func
+Card_ResetSavePanel = 0x800A6174; // type:func
+Card_DrawSaveInfo = 0x800A55A0; // type:func
+Dragon_DrawName = 0x800A58EC; // type:func
+Menu_DrawFrame = 0x800A4B60; // type:func
+Text_DrawNumber = 0x800A4E98; // type:func
+Text_DrawNumberWide = 0x800A524C; // type:func
+gCardPanels = 0x800A8B98;
+gCardPanelFlags = 0x800A8B30;
+gCardBothReady = 0x800A8AE0;
+gCardListCursors = 0x800A8AF0;
+gSpeciesNames = 0x800A7B6C;
+gTypeNames = 0x800A6214;
+gMonthNames = 0x800A807C;
+gWeaponNames = 0x800A624C;
+gReflectorNames = 0x800A6BAC;
+gMenuFrameTimer = 0x800A8B38;
+gMenuFramePalettes = 0x800A8A74;
+gDigitUv = 0x800A8154;
+gMenuButtons = 0x800A824C;
+gModelForms = 0x800A817C;
+gPictureRects = 0x800A82D0;
+gPanelQuitFlags = 0x800A8B40;

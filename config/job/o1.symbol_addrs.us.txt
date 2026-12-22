@@ -1,0 +1,15 @@
+// Region map for US JOB/O1.X: names of functions and objects in this
+// overlay (US disc). All seven overlays load at 0x8009D718, so each
+// overlay has its own file. Names of exe objects are in
+// config/symbol_addrs.us.txt. The evidence for each name is in
+// docs/names.md.
+Story_RunAfterBattle = 0x8009D748; // type:func
+Dlg_DrawPages = 0x8009DF04; // type:func
+Dlg_Reset = 0x8009E2D4; // type:func
+Dlg_DrawPageIcon = 0x8009E304; // type:func
+Dlg_AnimateFace = 0x8009E39C; // type:func
+gDlgWork = 0x8009E708;
+gDlgTextDone = 0x8009E720;
+gDlgPageWait = 0x8009E724;
+gStorySceneStep = 0x8009E730;
+gStoryText = 0x8009E460;

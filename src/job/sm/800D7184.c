@@ -1,11 +1,11 @@
 #include "common.h"
 
 /* Functions in the US JOB/SM.X overlay that are not named yet. */
-void func_800CB2AC(void);
+void Lab_RunRoom(void);
 
 extern s16 D_8008A778[];
 extern s32 gLabRoom;
-extern s32 D_8010DB44;
+extern s32 gShopFrameCount;
 extern s32 gPadPaused;
 
 /* US 0x800D7184 */
@@ -14,12 +14,12 @@ void Lab_Run(void) {
         D_8008A778[1] = 0;
         gLabRoom = 0x80000000;
     }
-    func_800CB2AC();
+    Lab_RunRoom();
 #ifdef VERSION_JP
-    D_8010DB44++;
+    gShopFrameCount++;
 #else
     if (gPadPaused == 0) {
-        D_8010DB44++;
+        gShopFrameCount++;
     }
 #endif
 }

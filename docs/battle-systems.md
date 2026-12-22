@@ -43,7 +43,7 @@ The main loop, the fighter structure and the damage rules are in
 | 5 | `func_800BC248` | yes | Plays the round: hits, HP, KO and time out (see "Phase 5") |
 | 6 | `func_800BD118` | yes | The end of the battle. Runs sub-steps from `D_800C8E4C[D_8008D664]` |
 | 7 | `func_800BE954` | yes | The pause menu. It opens the exe menu `0x8001BF7C` |
-| 8 | `func_800C46F4` | yes | Calls `func_80015810` four times. `func_800B9644` sets this phase while `gPadPaused` is not 0, so it is the phase of the controller-disconnect pause ([`battle.md`](battle.md), [`modes.md`](modes.md)) |
+| 8 | `func_800C46F4` | yes | Calls `Pad_SetVibration` (`0x80015810`) four times, to stop both motors of both pads. `func_800B9644` sets this phase while `gPadPaused` is not 0, so it is the phase of the controller-disconnect pause ([`battle.md`](battle.md), [`modes.md`](modes.md)) |
 
 Measured transitions: 0 to 1 (`0x800B9F5C`), 1 to 2 (`800BEA9C.c`), 2 to
 3 (`0x800BA298`), 3 to 4 (`0x800BADC4`), 3 to 7 when START is pressed
@@ -58,7 +58,7 @@ Measured transitions: 0 to 1 (`0x800B9F5C`), 1 to 2 (`800BEA9C.c`), 2 to
 | `0x8`, `0x10`, `0x2000` | HUD detail levels | `func_800BEA9C` sets them from option byte `D_80088690[2]`. `func_800C1594` tests `0x8` |
 | `0x20`, `0x40` | Player 1, player 2 uses the pad | `func_800BEA9C` sets them from bits 0 and 4 of `D_80088690[0]`. `func_800BA3B4` reads the pad only with the bit, and runs the CPU only without it |
 | `0x80` | HUD on | Set at the end of the intro (`0x800BA29C`). `func_800C1594` draws nothing without it |
-| `0x200`, `0x400` | Fighter 0, 1 is in a knock-back | `D_800C7968`, cleared in `func_800BCB40` |
+| `0x200`, `0x400` | Fighter 0, 1 evades | `D_800C7968`. Set by the attack handlers `func_800BB920` and `func_800BBC78`, cleared in `func_800BCB40` (read 2026-12-21) |
 | `0x4000` | Player 1 wins | Set when player 2 has no HP (`0x800BC744`), or when player 1 has more HP at time out (`0x800BCA54`) |
 | `0x8000` | Draw | Set when both have no HP (`0x800BC738`) or the same HP at time out (`0x800BCA48`) |
 | `0x10000` | Draw the battle | Cleared in phase 0 (`0x800B9F60`), set in phase 2 (`0x800B9FBC`) |
@@ -297,7 +297,9 @@ behind or late in the fight.
   command (`D_800C8DF4`, see "Sequences").
 - When the clock `D_8008D610[0]` is 0 or less at the end of a round,
   phase 6 starts. The player with the more HP wins. The clock starts at
-  3600 (`func_800BEA9C`). Where it goes down is not read.
+  3600 (`func_800BEA9C`). `func_800BC248` takes 1 from it at the end of
+  each frame, and stops at 0. No other phase takes from it, so the clock
+  runs only while a round plays (read 2026-12-21).
 - After the first round, phase 4 runs the second round. After the second
   round, phase 3 starts again.
 
@@ -312,9 +314,17 @@ player, and the sequence functions read it as a global.
 4), 2 `func_800C3D28`, 3 `func_800C3DC0`. All four are matched
 (`func_800C3608` since round 14).
 
+- Sequence 2 (`Fx_SeqDefeat`) is the fall of a defeated fighter.
+  `func_800BD118` starts it at a fixed frame of animation 8.
+- Sequence 3 (`Fx_SeqWait`) goes with animation 6, the wait command
+  (`func_800BC248`). The win functions `0x800BD9CC` and `0x800BE254` also
+  start it, with animation 9.
+
 `D_800EC0C8` is 6 rows of 2 halfwords. A row is an effect that is active
 for player `p`. Rows 0 to 2 are the three types. Row 3 is the effect of
-sequence 0, rows 4 and 5 are those of sequences 2 and 3.
+sequence 0, rows 4 and 5 are those of sequences 2 and 3. Sequence 0 writes
+1 to row 3 at distance 0, 2 out of range and 3 on a critical hit
+(`func_800C32E8`).
 
 `func_800C3608`, the special attack. Read in full. `t` is the type of
 player `p`. `o` is the other player.
@@ -325,7 +335,7 @@ player `p`. `o` is the other player.
 | 13 | Screen flash mode 0, step 16 |
 | 17 | Camera select 1 |
 | 35 | When ATTACKS > 0, subtracts 1 and plays sound `D_800C91E8[(p + 1) * 3 + t]`. Flash mode 3. Camera select 5 |
-| 47 | When `o` is not in a knock-back: flash mode 3, camera select 3, 4 and 2. When `o` uses command 5: `D_800EDBA8[o] = 2`, one charge of `o` less (and flag `0x40000`), sound `D_800C91E8[15 + p]`. Else sound `D_800C91E8[(p + 3) * 3 + t]` |
+| 47 | When `o` did not evade: flash mode 3, camera select 3, 4 and 2. When `o` uses command 5: `D_800EDBA8[o] = 2`, one charge of `o` less (and flag `0x40000`), sound `D_800C91E8[15 + p]`. Else sound `D_800C91E8[(p + 3) * 3 + t]` |
 | 57 | When `o` does not use command 5: flash mode 1, step 24, from level 255 |
 | 63 | Camera select 5. When flag `0x40000` is set: clears it, sound `D_800C91E8[(p + 1) * 3 + t]` |
 | 73 | When `o` uses command 5 and `p` uses command 4: flash mode 3 and a sound |
@@ -444,6 +454,10 @@ uses texture slots 0 to 6 and draws numbers with `func_800C250C`
 `func_800B7264(p)` is called from `func_8009FCE0` when the halfword
 `D_800ED6A0[27][p]` is not 0 (`0x800ABE0C`). Read in part.
 
+It is the effect of a critical hit. `func_8009E698` sets the halfword of the
+target at frame 10 of a weapon attack, when the attack is critical (row 3 is
+3) and the target did not evade (read 2026-12-21).
+
 - When the value is more than 0, it resets the frame `D_800C9328[p]` and
   sets the value to -1. So a positive value starts the effect.
 - It puts the coordinate of `D_800EEE50[p]` (320-byte rows) at the
@@ -464,21 +478,40 @@ Read from the matched C of the phase 6 sub-steps (`800BD314.c`,
 | Exe address | Written | Value |
 |---|---|---|
 | `0x8008A9B8`, `0x8008A9BC` | phase 5 | 1 when player 1, player 2 has no HP |
-| `0x8008A998 + 0x18`, `+0x1C` | phase 6 | A result code (1 or 2) |
+| `0x8008A998 + 0x18`, `+0x1C` | phase 6 | The result of player 1 and player 2: 0 not beaten, 1 lost, 2 a draw (two players only). `0x800BD314` writes 1 to `+0x18` for a loss or a draw, and 1 to `+0x1C` when the opponent has no HP |
 | `0x8008A998 + 0x28`, `+0x2C`, `+0x30` | phase 6, `0x800BD314` | Three counters of player 1: words 6, 3 and 4 of `D_800EEDF8` |
 | `0x8008A998 + 0x34`, `+0x38` | phase 6, `0x800BDCD0` | The HP of both players |
 | `0x80084344` | phase 6 | -1: the battle is over |
-| `0x8008A9B0` | `0x800BD9CC` | 0 |
+| `0x8008A9B0` (the same word as `+0x18`) | `0x800BD9CC` | 0: player 1 won |
 
 `breeding.md` says that `Training_Run` (SM) gives the words at
 `0x8008A998 + 0x28`-`0x30` to `Dragon_ApplyGrowth` as the gains of SPEED,
 MUSCLE and SPECIAL. **inferred**: these gains come from counters of a VS
-battle. What each counter counts is not read.
+battle. The counters (read 2026-12-21, [`battle.md`](battle.md)):
+
+- Word 6 (SPEED): the attacks that the fighter avoided, out of range or
+  evaded.
+- Word 3 (MUSCLE): the physical attacks that it made, less the evaded ones.
+- Word 4 (SPECIAL): the specials that it made, less the evaded ones.
+
+## The battle mode
+
+The halfword `0x80084342` (word 1 of `gBattleSetup`) is the battle mode. It
+has no applied name. The writers are read in the matched C (2026-12-21):
+
+| Value | Battle | Writer |
+|---|---|---|
+| 0 | The first battle of a new game | DM `0x800A35B4`, state 40 |
+| 1 | A battle from the town | SM `0x800AAFC0`, `0x800ADF18`, `0x800B8EF0` |
+| 2 | Two players | CM `0x8009F830`, VM `0x800A0D88` |
+| 3 | The demo battle of the title. No pad input | DM `0x8009DF50` |
 
 ## Proposed names
 
 Evidence for each is in the sections above. All VS names are valid in
-`JOB/VS.X` only.
+`JOB/VS.X` only. These are the proposals of this pass. The applied names are
+in [`names.md`](names.md), and many of them are different. `func_800B9644`
+keeps its address name.
 
 | Address | Name |
 |---|---|
@@ -519,14 +552,8 @@ Evidence for each is in the sections above. All VS names are valid in
   the parts under bits `0x8`, `0x10` are not read.
 - `func_800C276C`: which arenas get the extra strips, and the floor grid
   size.
-- `func_800B7264`: what effect 27 is. Find the writer of
-  `D_800ED6A0[27]`.
 - `func_800B82C0`: the set-up for each type was not read (code after
   `0x800B83E4`).
-- The battle mode `D_80084342` (0 to 3) is not named. Mode 3 has no pad
-  input (`800B9644.c`). The other lane may name it.
-- Phase 8 (`func_800C46F4`) and `func_80015810` are not known.
-- Where the clock `D_8008D610[0]` goes down.
 - The JP disc was not read.
 
 ## For a matching try

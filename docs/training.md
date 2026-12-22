@@ -307,6 +307,11 @@ With the setting `e` (5 to 9), the points are:
 | `e + 0.3` | 3 | 6 |
 | Any other time, or no slash | 0 | 5 |
 
+The result shows the cut of one candle for 3 points, two for 5 and three
+for 10 (`MuscleGame_CutOneCandle` `0x800DD8E4`, `MuscleGame_CutTwoCandles`
+`0x800DD6A4`, `MuscleGame_CutThreeCandles` `0x800DD790`, called in states 6,
+7 and 8).
+
 The five cases of the table `0x8009FCE0` give the same windows for each
 setting. So the setting changes the target time only, not the points.
 
@@ -342,8 +347,9 @@ with a jump table at `0x8009FD7C` (10 cases). The tiles are in
 
 The 12 cells have their screen positions in `gTileCellPos`, two halfwords
 each. The prompts ask for the red, the blue and the yellow tile, in the
-order of index 3 = 0, 1, 2. **inferred**: tile 0 is red, 1 is blue and 2
-is yellow.
+order of index 3 = 0, 1, 2. Tile 0 is red, 1 is blue and 2 is yellow
+(**measured** 2026-12-21, US: the mean colour of the tile picture with the
+three palettes that `SpecialGame_Init` `0x800DAE4C` sets).
 
 | State | Address | What it does | Next |
 |---|---|---|---|
@@ -359,9 +365,13 @@ is yellow.
 | 9 | `0x800DC9A8` | Adds the points and leaves | town map |
 
 After each comment, a button starts the next round. After the third
-round it goes to state 8. `func_800DB65C` loads a picture set from the
-type of the dragon, so **inferred**: the tiles look different for each
-type.
+round it goes to state 8.
+
+The type of the dragon changes the attack effect, not the tiles (read
+2026-12-21). `SpecialGame_LoadEffect` (`0x800DB65C`) unpacks one of three
+entries of `DT\T.A` by the type. Each entry starts with the word `0x41`,
+the mark of a TMD model. State 3 gives the entry to exe `Shot_Start`
+(`0x800514A4`). The tile picture is the same for all types.
 
 ### The shuffle
 

@@ -103,17 +103,17 @@ typedef struct {
     s32 unkC;
 } Struct_8008A998;
 
-void func_80018CC4(s32 arg0);
+void Snd_PlayXa(s32 arg0);
 s32 func_80049D70(void);
-void func_800BF71C(void);
-void func_800C4610(void);
-void func_800BF1F4(void);
-void func_800BF2E0(void);
-void func_800C4680(s32 arg0, s32 arg1);
+void Battle_InitCoords(void);
+void Cam_Init(void);
+void Battle_InitLights(void);
+void Battle_InitArenaPolys(void);
+void Fighter_SetAnim(s32 arg0, s32 arg1);
 void func_80045EB0(s32 arg0, s32 arg1);
 s32 func_80045F50(s32 x, s32 y, s32 w, s32 h, s32 a, s32 b);
 void func_80045E70(s32 arg0);
-void func_800BF9E8(void);
+void Fighter_InitModels(void);
 
 extern s16 gBattleSetup[];
 extern s16 D_80084342;
@@ -125,12 +125,12 @@ extern s16 D_80084342;
 #define VS_MODE D_80084342
 #endif
 extern u8 gSave[];
-extern u8 D_80088690[];
+extern u8 gOptions[];
 extern s32 gCamView[];
 extern Struct_8008A998 gBattleCtx;
 extern s32 D_8008D610[];
-extern Coord2 D_80091DF8[];
-extern SVec D_80092028[];
+extern Coord2 gModelCoords[];
+extern SVec gModelRots[];
 extern s32 D_800938AC;
 extern Struct_800C8F88 D_800C8F88[];
 #ifdef VERSION_JP
@@ -140,30 +140,30 @@ extern s32 D_800C9018[];
 #endif
 extern s32 D_800C907C[];
 extern u8 D_800C908C[][5];
-extern s16 D_800EC05E;
-extern s32 D_800EDB1C;
-extern s32 D_800EDB58;
-extern s16 D_800EDB7C[];
+extern s16 gVirtualBattle;
+extern s32 gFlashMode;
+extern s32 gEvadeState;
+extern s16 gFxSeq[];
 extern s32 D_800EDB80[];
-extern Pair D_800EDB90[];
+extern Pair gCommandInput[];
 extern s32 D_800EDBA0;
-extern Pair D_800EDBA8[];
-extern s16 D_800EDBE0[];
+extern Pair gVibration[];
+extern s16 gCamOrbit[];
 extern s32 D_800EDBF0;
 extern s32 D_800EDBF8;
-extern s32 D_800EDC00;
+extern s32 gBattleFlags;
 extern s16 D_800EE0C0[];
 extern s32 D_800EE0E8[];
 extern Struct_800EE5B8 D_800EE5B8[];
-extern s32 D_800EEDF0;
-extern Struct_800EEDF8 D_800EEDF8[];
-extern s16 D_800EEE48[];
-extern s32 D_800EF0E8;
-extern s32 D_800F0518;
-extern s32 D_800FBA08;
+extern s32 gBattleTurn;
+extern Struct_800EEDF8 gFighterStatus[];
+extern s16 gAiMood[];
+extern s32 gCamMode;
+extern s32 gBattlePhase;
+extern s32 gBattlePausedPhase;
 
 /* US 0x800BEA9C */
-void func_800BEA9C(void) {
+void Battle_Init(void) {
     s32 i;
     s32 x;
     s32 k;
@@ -174,7 +174,7 @@ void func_800BEA9C(void) {
 
     switch (D_80084342) {
     case 0:
-        func_80018CC4(0x150000);
+        Snd_PlayXa(0x150000);
         D_800938AC = 0x150000;
         break;
 #ifdef VERSION_JP
@@ -207,27 +207,27 @@ void func_800BEA9C(void) {
         x = *t;
         D_800938AC = x;
 #endif
-        func_80018CC4(x);
+        Snd_PlayXa(x);
         break;
     }
-    func_800BF71C();
-    func_800C4610();
-    func_800BF1F4();
-    func_800BF2E0();
-    func_800C4680(0, 0);
-    func_800C4680(1, 0);
+    Battle_InitCoords();
+    Cam_Init();
+    Battle_InitLights();
+    Battle_InitArenaPolys();
+    Fighter_SetAnim(0, 0);
+    Fighter_SetAnim(1, 0);
     func_80045EB0(0x380, 0x100);
     func_80045E70(func_80045F50(-0x96, -0x44, 0x100, 0xB0, 0, 0x200));
     for (i = 0; i < 5; i++) {
-        D_80091DF8[i].t[0] = D_800C8F88[i].t[0];
-        D_80091DF8[i].t[1] = D_800C8F88[i].t[1];
-        D_80091DF8[i].t[2] = D_800C8F88[i].t[2];
-        D_80092028[i].vx = D_800C8F88[i].r[0];
-        D_80092028[i].vy = D_800C8F88[i].r[1];
-        D_80092028[i].vz = D_800C8F88[i].r[2];
+        gModelCoords[i].t[0] = D_800C8F88[i].t[0];
+        gModelCoords[i].t[1] = D_800C8F88[i].t[1];
+        gModelCoords[i].t[2] = D_800C8F88[i].t[2];
+        gModelRots[i].vx = D_800C8F88[i].r[0];
+        gModelRots[i].vy = D_800C8F88[i].r[1];
+        gModelRots[i].vz = D_800C8F88[i].r[2];
     }
-    D_800F0518 = 0x80000002;
-    D_800EDB58 = 0;
+    gBattlePhase = 0x80000002;
+    gEvadeState = 0;
     D_800EDBA0 = 0;
     D_800EDBF0 = 1;
     D_800EE0C0[0] = D_800C908C[gBattleCtx.unk8][gBattleCtx.unkC];
@@ -237,11 +237,11 @@ void func_800BEA9C(void) {
     i = func_80049D70() & 0xFF;
     i = i * 5 >> 8;
     D_800EE0C0[2] = i;
-    D_800EE0E8[0] = D_80088690[0] & 1;
-    D_800EE0E8[1] = (D_80088690[0] >> 4) & 1;
-    D_800EE0E8[2] = D_80088690[1];
-    D_800EE0E8[3] = D_80088690[2];
-    D_800EE0E8[4] = D_80088690[3];
+    D_800EE0E8[0] = gOptions[0] & 1;
+    D_800EE0E8[1] = (gOptions[0] >> 4) & 1;
+    D_800EE0E8[2] = gOptions[1];
+    D_800EE0E8[3] = gOptions[2];
+    D_800EE0E8[4] = gOptions[3];
     for (i = 0; i < 2; i++) {
         q = &gBattleSetup[i];
         D_800EE5B8[i].unk0 = RECI(i, q[4])->unk2;
@@ -259,27 +259,27 @@ void func_800BEA9C(void) {
             D_800EE5B8[i].unk38 -= 10;
         }
         D_800EE5B8[i].unk3C = RECI(i, q[4])->unk7E;
-        D_800EDB90[i].unk0 = -1;
-        D_800EDB90[i].unk4 = -1;
-        D_800EDBA8[i].unk0 = -1;
-        D_800EDBA8[i].unk4 = -1;
-        D_800EDB7C[i] = -1;
-        D_800EEE48[i] = -1;
-        D_800EEDF8[i].unk0 = D_800EE5B8[i].unkC;
-        D_800EEDF8[i].unk4 = D_800EE5B8[i].unk8;
-        D_800EEDF8[i].unk8 = D_800EE5B8[i].unk2C;
-        D_800EEDF8[i].unkC = 0;
-        D_800EEDF8[i].unk10 = 0;
-        D_800EEDF8[i].unk14 = 0;
-        D_800EEDF8[i].unk18 = 0;
-        D_800EEDF8[i].unk1C = 0;
+        gCommandInput[i].unk0 = -1;
+        gCommandInput[i].unk4 = -1;
+        gVibration[i].unk0 = -1;
+        gVibration[i].unk4 = -1;
+        gFxSeq[i] = -1;
+        gAiMood[i] = -1;
+        gFighterStatus[i].unk0 = D_800EE5B8[i].unkC;
+        gFighterStatus[i].unk4 = D_800EE5B8[i].unk8;
+        gFighterStatus[i].unk8 = D_800EE5B8[i].unk2C;
+        gFighterStatus[i].unkC = 0;
+        gFighterStatus[i].unk10 = 0;
+        gFighterStatus[i].unk14 = 0;
+        gFighterStatus[i].unk18 = 0;
+        gFighterStatus[i].unk1C = 0;
     }
-    D_800EC05E = 0;
+    gVirtualBattle = 0;
     if (gBattleCtx.unk8 == 4 && gBattleCtx.unkC == 3) {
-        D_800EC05E = 1;
+        gVirtualBattle = 1;
     }
-    func_800BF9E8();
-    D_800EEDF0 = 0;
+    Fighter_InitModels();
+    gBattleTurn = 0;
     D_8008D610[2] = 1;
     D_8008D610[3] = 0;
     D_8008D610[4] = 0;
@@ -287,7 +287,7 @@ void func_800BEA9C(void) {
     D_8008D610[5] = 0xC80;
     D_8008D610[6] = 0xDAC;
     D_8008D610[10] = 0xC80;
-    D_800EF0E8 = 0;
+    gCamMode = 0;
     D_8008D610[11] = 0;
     D_8008D610[12] = 0;
     D_8008D610[13] = 0;
@@ -297,22 +297,22 @@ void func_800BEA9C(void) {
     D_8008D610[18] = 0;
     D_800EDB80[2] = 0xDAC;
     D_800EDB80[3] = 0;
-    D_800EDBE0[0] = 0;
-    D_800EDBE0[1] = 0x6E8;
-    D_800EDBE0[2] = 0;
-    D_800EDBE0[4] = 0;
-    D_800EDBE0[5] = 0;
-    D_800EDBE0[6] = 0;
-    D_800EDB1C = -1;
+    gCamOrbit[0] = 0;
+    gCamOrbit[1] = 0x6E8;
+    gCamOrbit[2] = 0;
+    gCamOrbit[4] = 0;
+    gCamOrbit[5] = 0;
+    gCamOrbit[6] = 0;
+    gFlashMode = -1;
 #ifndef VERSION_JP
-    D_800FBA08 = -1;
+    gBattlePausedPhase = -1;
 #endif
     D_800EDBF8 = 0;
-    D_800EDC00 = 0x02000003;
+    gBattleFlags = 0x02000003;
     D_8008D610[8] = gCamView[3];
     D_8008D610[9] = gCamView[5];
     if (VS_MODE == 3) {
-        D_800EDC00 = 0x03000003;
+        gBattleFlags = 0x03000003;
         D_800EE0E8[0] = 0;
         D_800EE0E8[1] = 0;
         D_800EE0E8[2] = VS_MODE;
@@ -320,26 +320,26 @@ void func_800BEA9C(void) {
         D_800EE0E8[4] = 0;
     }
     if (D_800EE0E8[0] == 1) {
-        D_800EDC00 |= 0x20;
+        gBattleFlags |= 0x20;
     }
     if (D_800EE0E8[1] == 1) {
-        D_800EDC00 |= 0x40;
+        gBattleFlags |= 0x40;
     }
     if (D_800EE0E8[3] > 0) {
-        D_800EDC00 |= 8;
+        gBattleFlags |= 8;
     }
     if (D_800EE0E8[3] >= 2) {
-        D_800EDC00 |= 0x10;
+        gBattleFlags |= 0x10;
     }
     if (D_800EE0E8[3] >= 3) {
-        D_800EDC00 |= 0x2000;
+        gBattleFlags |= 0x2000;
     }
     if (D_800EE0E8[4] == 1) {
-        D_800EDC00 |= 0x800000;
+        gBattleFlags |= 0x800000;
     }
 #ifdef VERSION_JP
     if (VS_MODE == 0) {
-        D_800EDC00 |= 4;
+        gBattleFlags |= 4;
     }
 #endif
     D_8008D610[0] = 0xE10;

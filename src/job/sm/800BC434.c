@@ -53,7 +53,7 @@ void Snd_PlaySe(s32 arg0);
 
 extern Unk84350 gSave;
 extern UnkD128 gDlgTextState;
-extern s32 D_8008A774;
+extern s32 gFrameCount;
 extern s32 gPadPaused;
 extern s32 gPadPressed;
 extern s32 gDlgTextDone;
@@ -112,7 +112,7 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             gDlgTextState.unk10++;
             gDlgTextState.unk8 = gDlgTextState.unk10 * DT_COLS;
         } else {
-            if ((D_8008A774 & 1) && DT_UNPAUSED) {
+            if ((gFrameCount & 1) && DT_UNPAUSED) {
                 gDlgTextState.unk8++;
             }
             if (gDlgTextState.unk8 == playerAt + DT_NAME - 1 - playerPad) {

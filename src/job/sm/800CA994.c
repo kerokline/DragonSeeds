@@ -5,7 +5,7 @@ void Text_DrawGlyph(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80035360(void *arg0, void *arg1, s32 arg2);
 void func_80035610(void *arg0, void *arg1, s32 arg2);
 
-void func_800C3EE0(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
+void Shop_DrawNumber(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -23,7 +23,7 @@ extern UnkDAE0 D_8010D328;
 extern u8 D_80084588;
 extern u8 D_8010D322;
 extern u8 D_8010D323;
-extern u8 D_800F874D;
+extern u8 gShopGearKind;
 /* An item name has ITEM_LEN glyphs of ITEM_W pixels. JP stops at the first
  * 0 glyph. */
 #ifdef VERSION_JP
@@ -33,15 +33,15 @@ extern u8 D_800F874D;
 #define ITEM_LEN 12
 #define ITEM_W 8
 #endif
-extern s16 D_800FB584[][ITEM_LEN];
-extern s16 D_800FBEE4[][ITEM_LEN];
-extern s16 D_800FC634[][6];
-extern s16 D_800FCAF0[][6];
+extern s16 gJunkWeaponNames[][ITEM_LEN];
+extern s16 gJunkReflectorNames[][ITEM_LEN];
+extern s16 gJunkWeaponStats[][6];
+extern s16 gJunkReflectorStats[][6];
 extern s16 D_800972FC;
-extern u8 D_8008A7D8[][20];
+extern u8 gOt3[][20];
 
 /* US 0x800CA994 */
-void func_800CA994(void) {
+void JunkShop_DrawGearOffer(void) {
     s16 i;
     s16 j;
     s32 off;
@@ -59,40 +59,40 @@ void func_800CA994(void) {
         D_8010DAE0.unkA = 0x68 - i * 0x58;
         D_8010DAE0.unk4 = t - (s16)(i * 16 - 0x6C) - (s16)(off + 0xA0);
         if (i != 0) {
-            switch (D_800F874D) {
+            switch (gShopGearKind) {
             case 0:
                 for (j = 0; j < ITEM_LEN; j++) {
 #ifdef VERSION_JP
-                    if (D_800FB584[D_8010D323][j] == 0) {
+                    if (gJunkWeaponNames[D_8010D323][j] == 0) {
                         break;
                     }
 #endif
-                    Text_DrawGlyph(D_800FB584[D_8010D323][j],
+                    Text_DrawGlyph(gJunkWeaponNames[D_8010D323][j],
                                   (s16)(D_8010DAE0.unk4 + (s16)(j * ITEM_W + 0xA0)), 0x98,
                                   0x20001);
                 }
-                func_800C3EE0(D_800FC634[D_8010D323][0],
+                Shop_DrawNumber(gJunkWeaponStats[D_8010D323][0],
                               (s16)(D_8010DAE0.unk4 + 0x120), 0x98, 0x80);
                 break;
             case 1:
                 for (j = 0; j < ITEM_LEN; j++) {
 #ifdef VERSION_JP
-                    if (D_800FBEE4[D_8010D323][j] == 0) {
+                    if (gJunkReflectorNames[D_8010D323][j] == 0) {
                         break;
                     }
 #endif
-                    Text_DrawGlyph(D_800FBEE4[D_8010D323][j],
+                    Text_DrawGlyph(gJunkReflectorNames[D_8010D323][j],
                                   (s16)(D_8010DAE0.unk4 + (s16)(j * ITEM_W + 0xA0)), 0x98,
                                   0x20001);
                 }
-                func_800C3EE0(D_800FCAF0[D_8010D323][0],
+                Shop_DrawNumber(gJunkReflectorStats[D_8010D323][0],
                               (s16)(D_8010DAE0.unk4 + 0x120), 0x98, 0x80);
                 break;
             }
         } else {
             D_8010D328.unk4 = D_8010DAE0.unk4;
-            func_80035610(&D_8010D328, D_8008A7D8[D_800972FC], 1);
+            func_80035610(&D_8010D328, gOt3[D_800972FC], 1);
         }
-        func_80035360(&D_8010DAE0, D_8008A7D8[D_800972FC], 1);
+        func_80035360(&D_8010DAE0, gOt3[D_800972FC], 1);
     }
 }

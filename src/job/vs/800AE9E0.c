@@ -18,7 +18,7 @@ typedef struct {
     u16 pad2;
 } POLY_FT4;
 
-extern u8 *D_800C9334;
+extern u8 *gFxPrimAlloc;
 extern POLY_FT4 *D_800CB800[];
 extern POLY_FT4 *D_800CB810[];
 
@@ -34,21 +34,21 @@ typedef struct {
     u16 unkA;
 } Struct_800C4A18;
 
-void func_800B9518(SVECTOR *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+void Fx_MakeRingUpright(SVECTOR *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
 
 extern SVECTOR D_800C9800[];
 extern POLY_FT4 *D_800C9900[];
 extern Struct_800C4A18 D_800C4A18;
 
 /* US 0x800AE9E0 */
-void func_800AE9E0(s32 arg0) {
+void Fx_InitShotRings(s32 arg0) {
     POLY_FT4 *p;
     POLY_FT4 *p2;
     Struct_800C4A18 *src;
     Struct_800C4A18 *src2;
     s32 i;
 
-    func_800B9518(D_800C9800, 400, 300, -200, 16);
+    Fx_MakeRingUpright(D_800C9800, 400, 300, -200, 16);
     src = &D_800C4A18;
     for (i = 0, p = D_800C9900[arg0 * 2]; i < 48; i++, p++) {
         p->tag = 0x09000000;

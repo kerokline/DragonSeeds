@@ -22,7 +22,7 @@ extern char D_8009DD1C[];
 void func_8004A140(char *, ...);
 
 /* US 0x800A8904 (JOB/DM.X) */
-void func_800A8904(S8904 *arg0) {
+void Movie_WaitFrame(S8904 *arg0) {
     volatile s32 i = 0x800000;
 
     while (arg0->unk34 == 0) {

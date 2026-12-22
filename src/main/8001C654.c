@@ -35,17 +35,17 @@ typedef struct {
     s32 sel;
 } MenuState;
 
-void func_8001E1E8(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
+void Tex_SetSprite(s32 idx, GsSPRITE *sp, s32 trans, s32 rate);
 void func_80035E30(GsSPRITE *sp, GsOT *ot, s32 pri);
 void Snd_PlaySe(s32 se);
-extern MenuState D_80093880;
+extern MenuState gOptMenu;
 extern s32 D_800938B0;
 extern const SpriteRect D_80011838[];
-extern GsSPRITE D_80092170[];
+extern GsSPRITE gSprites[];
 extern s16 D_800972FC;
-extern GsOT D_8005AC58[];
+extern GsOT gOt0[];
 extern u32 D_800938A8;
-extern s32 D_80093874;
+extern s32 gOptMenuResult;
 
 /* JP 0x8001B2A4 draws five items, not seven, at another place, and reads
  * other buttons. */
@@ -60,82 +60,82 @@ extern s32 D_80093874;
 #endif
 
 /* US 0x8001C654 */
-void func_8001C654(void) {
+void OptMenu_Surrender(void) {
     s32 i;
     s32 j;
 
-    if (D_80093880.flags < 0) {
-        D_80093880.flags &= 0x7FFFFFFF;
-        D_80093880.cursor = 1;
+    if (gOptMenu.flags < 0) {
+        gOptMenu.flags &= 0x7FFFFFFF;
+        gOptMenu.cursor = 1;
     }
-    func_8001E1E8(D_800938B0, &D_80092170[0], 0, 0);
-    D_80092170[0].x = C654_X0;
-    D_80092170[0].y = -56;
-    D_80092170[0].w = 24;
-    D_80092170[0].h = 16;
-    D_80092170[0].u = 0xD0;
-    D_80092170[0].v = 16;
-    D_80092170[0].cy++;
-    if (D_80093880.sel != 0) {
-        D_80092170[0].u = 0xE8;
+    Tex_SetSprite(D_800938B0, &gSprites[0], 0, 0);
+    gSprites[0].x = C654_X0;
+    gSprites[0].y = -56;
+    gSprites[0].w = 24;
+    gSprites[0].h = 16;
+    gSprites[0].u = 0xD0;
+    gSprites[0].v = 16;
+    gSprites[0].cy++;
+    if (gOptMenu.sel != 0) {
+        gSprites[0].u = 0xE8;
     }
-    func_80035E30(&D_80092170[0], &D_8005AC58[D_800972FC], 1);
+    func_80035E30(&gSprites[0], &gOt0[D_800972FC], 1);
     for (i = 0, j = 1; i < C654_ITEMS; i++, j++) {
-        func_8001E1E8(D_800938B0, &D_80092170[j], 0, 0);
-        D_80092170[j].x = D_80011838[i].x;
-        D_80092170[j].y = D_80011838[i].y;
-        D_80092170[j].w = D_80011838[i].w;
-        D_80092170[j].h = D_80011838[i].h;
-        D_80092170[j].u = D_80011838[i].u;
-        D_80092170[j].v = D_80011838[i].v;
+        Tex_SetSprite(D_800938B0, &gSprites[j], 0, 0);
+        gSprites[j].x = D_80011838[i].x;
+        gSprites[j].y = D_80011838[i].y;
+        gSprites[j].w = D_80011838[i].w;
+        gSprites[j].h = D_80011838[i].h;
+        gSprites[j].u = D_80011838[i].u;
+        gSprites[j].v = D_80011838[i].v;
 #ifndef VERSION_JP
         if (i >= 4) {
-            D_80092170[j].cy += 2;
+            gSprites[j].cy += 2;
         }
 #endif
-        func_80035E30(&D_80092170[j], &D_8005AC58[D_800972FC], 2);
+        func_80035E30(&gSprites[j], &gOt0[D_800972FC], 2);
     }
-    D_80092170[D_80093880.cursor + C654_CURSOR].cy += 1;
-    func_80035E30(&D_80092170[D_80093880.cursor + C654_CURSOR], &D_8005AC58[D_800972FC], 1);
-    if (D_800938A8 & ((0x1000 << D_80093880.sel) | (0x4000 << D_80093880.sel))) {
+    gSprites[gOptMenu.cursor + C654_CURSOR].cy += 1;
+    func_80035E30(&gSprites[gOptMenu.cursor + C654_CURSOR], &gOt0[D_800972FC], 1);
+    if (D_800938A8 & ((0x1000 << gOptMenu.sel) | (0x4000 << gOptMenu.sel))) {
         Snd_PlaySe(0);
-        D_80093880.cursor ^= 1;
+        gOptMenu.cursor ^= 1;
     }
 #ifdef VERSION_JP
-    if (D_800938A8 & (0x20 << D_80093880.sel)) {
-        if (D_80093880.cursor == 0) {
-            D_80093874 = 2;
-            if (D_80093880.sel > 0) {
-                D_80093874 = 3;
+    if (D_800938A8 & (0x20 << gOptMenu.sel)) {
+        if (gOptMenu.cursor == 0) {
+            gOptMenuResult = 2;
+            if (gOptMenu.sel > 0) {
+                gOptMenuResult = 3;
             }
         } else {
-            D_80093880.flags = 0x80000000;
+            gOptMenu.flags = 0x80000000;
             Snd_PlaySe(4);
         }
     }
-    if (D_800938A8 & (0x800 << D_80093880.sel)) {
+    if (D_800938A8 & (0x800 << gOptMenu.sel)) {
         Snd_PlaySe(4);
-        D_80093874 = 1;
+        gOptMenuResult = 1;
     }
-    if (D_800938A8 & (0x40 << D_80093880.sel)) {
+    if (D_800938A8 & (0x40 << gOptMenu.sel)) {
         Snd_PlaySe(4);
-        D_80093880.flags = 0x80000000;
+        gOptMenu.flags = 0x80000000;
     }
 #else
-    if (D_800938A8 & (0x40 << D_80093880.sel)) {
+    if (D_800938A8 & (0x40 << gOptMenu.sel)) {
         Snd_PlaySe(1);
-        if (D_80093880.cursor == 0) {
-            D_80093874 = 2;
-            if (D_80093880.sel > 0) {
-                D_80093874 = 3;
+        if (gOptMenu.cursor == 0) {
+            gOptMenuResult = 2;
+            if (gOptMenu.sel > 0) {
+                gOptMenuResult = 3;
             }
         } else {
-            D_80093874 = 1;
+            gOptMenuResult = 1;
         }
     }
-    if (D_800938A8 & (0x10 << D_80093880.sel)) {
+    if (D_800938A8 & (0x10 << gOptMenu.sel)) {
         Snd_PlaySe(4);
-        D_80093874 = 1;
+        gOptMenuResult = 1;
     }
 #endif
 }

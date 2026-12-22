@@ -72,12 +72,12 @@ typedef struct {
    PsyQ name gte_stdp (from memory: a guess, check it). */
 #define gte_stdp(r0) __asm__ volatile("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 
-void func_8001B25C(SVECTOR *arg0, GsCOORDINATE2 *arg1);
+void Coord_SetRotation(SVECTOR *arg0, GsCOORDINATE2 *arg1);
 void func_80038B70(GsCOORDINATE2 *arg0, MATRIX *arg1, MATRIX *arg2);
 void func_8003682C(MATRIX *arg0);
 void func_80034744(CVECTOR *arg0, s32 arg1, CVECTOR *arg2);
 void func_80035440(void *arg0, Struct_8008A7B0 *arg1, u16 arg2);
-void func_800C4318(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_FT4 *arg4, s32 arg5, s32 arg6);
+void Battle_DrawArenaStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_FT4 *arg4, s32 arg5, s32 arg6);
 void func_80036790(GsCOORDINATE2 *arg0, GsCOORDINATE2 *arg1);
 void func_800388A0(GsCOORDINATE2 *arg0, MATRIX *arg1);
 s32 func_800340D0(s32 arg0);
@@ -94,17 +94,17 @@ extern s16 D_800972FC;
 extern POLY_GT4 D_800F06B8[2][441];
 extern POLY_FT4 D_800EE100[2][5];
 extern POLY_FT4 D_800EE290[2][10];
-extern Struct_8008A7B0 D_8008A7B0[];
-extern Struct_8008A7B0 D_8008A7D8[];
+extern Struct_8008A7B0 gOt2[];
+extern Struct_8008A7B0 gOt3[];
 extern s32 D_8008D62C;
-extern u16 D_80092028[];
-extern s32 D_800FB9E0;
-extern u8 D_800F0518;
-extern s32 D_800EDC00;
+extern u16 gModelRots[];
+extern s32 gArenaId;
+extern u8 gBattlePhase;
+extern s32 gBattleFlags;
 extern u8 D_800C9198[][4];
 
 /* US 0x800C276C */
-void func_800C276C(void) {
+void Battle_DrawArena(void) {
     MATRIX m0;
     MATRIX m1;
     CVECTOR col = { 0x80, 0x80, 0x80, 0 };
@@ -146,7 +146,7 @@ void func_800C276C(void) {
     D_800F0520.coord.t[0] = i;
     D_800F0520.coord.t[1] = 0;
     D_800F0520.coord.t[2] = x;
-    func_8001B25C(&D_800FBA00, &D_800F0520);
+    Coord_SetRotation(&D_800FBA00, &D_800F0520);
     func_80038B70(&D_800F0520, &m1, &m0);
     func_8003682C(&m0);
 
@@ -215,7 +215,7 @@ void func_800C276C(void) {
                 x = D_800EE660[j + 1][i + 1].vy;
                 p->x3 = D_800EE660[j + 1][i + 1].vx;
                 p->y3 = x;
-                func_80035440(p, &D_8008A7B0[D_800972FC], 0);
+                func_80035440(p, &gOt2[D_800972FC], 0);
             }
             c ^= 1;
         }
@@ -234,9 +234,9 @@ void func_800C276C(void) {
         h = -0x78;
     }
     x = -0x78 - h;
-    func_800C4318(x, 0xEF, -0x78, 0x78 - x, &D_800EE100[D_800972FC][0], c, y.n);
-    D_80092028[13] &= 0xFFF;
-    switch (D_800FB9E0) {
+    Battle_DrawArenaStrip(x, 0xEF, -0x78, 0x78 - x, &D_800EE100[D_800972FC][0], c, y.n);
+    gModelRots[13] &= 0xFFF;
+    switch (gArenaId) {
     case 1:
         D_8008D610[13] += s * 0x2800;
         j = (D_8008D610[13] >> 17) & 0x1FF;
@@ -245,11 +245,11 @@ void func_800C276C(void) {
         if (h >= 0x28) {
             h = 0x28;
         }
-        func_800C4318(0x40, 0x8F, h, h + 0x50, &D_800EE290[D_800972FC][0], 0, y.n);
+        Battle_DrawArenaStrip(0x40, 0x8F, h, h + 0x50, &D_800EE290[D_800972FC][0], 0, y.n);
         break;
     case 2:
         D_8008D610[13] += s << 13;
-        if (D_800F0518 != 7 && !(D_800EDC00 & 0x100000)) {
+        if (gBattlePhase != 7 && !(gBattleFlags & 0x100000)) {
             D_8008D610[13] += 0x8000;
         }
         j = (D_8008D610[13] >> 17) & 0x1FF;
@@ -271,7 +271,7 @@ void func_800C276C(void) {
             j = 0xA0;
         }
         h = j - 0x60;
-        func_800C4318(0x90, D_8008D610[7] - h + 0x90, h, D_8008D610[7], &D_800EE290[D_800972FC][0], 1, y.n);
+        Battle_DrawArenaStrip(0x90, D_8008D610[7] - h + 0x90, h, D_8008D610[7], &D_800EE290[D_800972FC][0], 1, y.n);
         if (h > -0x78) {
             i = -0xA0;
             x = j + 0x18;
@@ -301,7 +301,7 @@ void func_800C276C(void) {
                 i = 0;
                 y.q->y2 = h;
                 y.q->y3 = h;
-                func_80035440(y.q, &D_8008A7D8[D_800972FC], 1);
+                func_80035440(y.q, &gOt3[D_800972FC], 1);
             }
         }
     }

@@ -5,7 +5,7 @@ void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
 
 void Dlg_DrawNextIcon(void);
-s16 func_800D7080(s32 arg0, s32 arg1);
+s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
 /* The field names are the US offsets. The JP offsets are lower: the
  * records from 0x320 (US) on are 0x82 bytes on US and 0x72 on JP. */
@@ -34,7 +34,7 @@ typedef struct {
 extern s32 gBreedStep;
 extern s32 gLabRoom;
 extern s32 gReceptionStep;
-extern s16 D_8008A750[];
+extern s16 gFade[];
 extern Unk84350 gSave;
 extern void *gDlgText;
 extern u8 D_80101C8C[];
@@ -45,10 +45,10 @@ extern u8 D_80102258[];
 extern u8 D_801020DC[];
 extern u8 D_80101FD0[];
 extern u8 gDlgLineDone;
-extern u8 D_80100BD0;
-extern u8 D_80100BD2;
+extern u8 gShopSlideStep;
+extern u8 gShopMenuCursor;
 extern s16 D_80100BDC;
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern s32 gDlgTextState[];
 extern u8 D_80084F12;
 extern s32 gPadPressed;
@@ -58,11 +58,11 @@ extern s16 D_80092270;
 /* US 0x800CCA68 */
 void Breed_Intro(void) {
     if (gBreedStep < 0) {
-        if (D_8008A750[3] != 0) {
+        if (gFade[3] != 0) {
             return;
         }
         gBreedStep &= 0x7FFFFFFF;
-        if (D_8008A750[0] != 0) {
+        if (gFade[0] != 0) {
             Fade_Start(0x10000, 0x30, 0x60000000, 0);
         }
         switch ((gSave.unkC44 >> 14) & 1) {
@@ -91,21 +91,21 @@ void Breed_Intro(void) {
             break;
         }
         gDlgLineDone = 0;
-        D_80100BD0 = 0;
+        gShopSlideStep = 0;
     }
-    if (D_8008A750[3] != 0 || D_8008A750[0] != 0) {
+    if (gFade[3] != 0 || gFade[0] != 0) {
         return;
     }
-    if (D_80100BD0 < 16) {
-        D_80100BD0++;
+    if (gShopSlideStep < 16) {
+        gShopSlideStep++;
     }
-    if (D_80092170[7].unk4 > 0 && D_80092170[6].unk14 == 0x80 &&
+    if (gSprites[7].unk4 > 0 && gSprites[6].unk14 == 0x80 &&
         D_80100BDC == 0x240) {
-        D_80092170[7].unk4 = D_80092170[8].unk4 = D_80092170[9].unk4 =
-            func_800D7080(0, D_80100BD0);
+        gSprites[7].unk4 = gSprites[8].unk4 = gSprites[9].unk4 =
+            Shop_SlideDistance(0, gShopSlideStep);
     }
-    if (gDlgLineDone != 0 && D_80092170[7].unk4 == 0 &&
-        D_80092170[6].unk14 == 0x80) {
+    if (gDlgLineDone != 0 && gSprites[7].unk4 == 0 &&
+        gSprites[6].unk14 == 0x80) {
         if ((gDlgTextState[6] != 0 && D_80084F12 == 0) || gDlgTextState[7] != 0) {
             Dlg_DrawNextIcon();
         }
@@ -118,7 +118,7 @@ void Breed_Intro(void) {
             Fade_Start(0x10001, 0x30, 0x60000000, 0);
             gLabRoom = 0x80000001;
             gReceptionStep = 0x80000002;
-            D_80100BD2 = 0;
+            gShopMenuCursor = 0;
         } else {
             Snd_PlaySe(3);
             gBreedStep = 0x80000001;

@@ -47,15 +47,15 @@ typedef struct {
     u8 pad0[0x14];
 } Struct_8005AC58;
 
-void func_800C4680(s32 arg0, s32 arg1);
-void func_8001E1E8(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
-void func_8001A938();
-void func_80018CC4(s32 arg0);
+void Fighter_SetAnim(s32 arg0, s32 arg1);
+void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
+void Snd_StopXa();
+void Snd_PlayXa(s32 arg0);
 void func_80035E30(GsSPRITE *arg0, Struct_8005AC58 *arg1, s32 arg2);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 extern Struct_8008D610 D_8008D610;
-extern s16 D_800EDB7C;
+extern s16 gFxSeq;
 extern GsSPRITE D_80092290[];
 
 typedef struct {
@@ -64,18 +64,18 @@ typedef struct {
 } Struct_80092170;
 
 /* The code addresses the sprites from a base 0x120 bytes below D_80092290. */
-#define D_80092170 (*(Struct_80092170 *)((u8 *)D_80092290 - 0x120))
+#define gSprites (*(Struct_80092170 *)((u8 *)D_80092290 - 0x120))
 extern const s16 D_8009E404[];
-extern s32 D_800EF0E8;
-extern s32 D_800EDB40;
+extern s32 gCamMode;
+extern s32 gCamOrbitMotion;
 extern s16 D_800EDBE2;
 extern s32 D_8008A9B0;
-extern GsCOORDINATE2 D_80091DF8[];
-extern Struct_800EDBB8 D_800EDBB8[];
-extern s32 D_800EF890[];
+extern GsCOORDINATE2 gModelCoords[];
+extern Struct_800EDBB8 gFighterAnim[];
+extern s32 gSeRequest[];
 extern s32 D_800C8E6C;
 extern s16 D_800972FC;
-extern Struct_8005AC58 D_8005AC58[];
+extern Struct_8005AC58 gOt0[];
 extern s32 gPadPressed;
 extern s32 gPadHeld;
 
@@ -86,74 +86,74 @@ extern s32 gPadHeld;
 #define BD9CC_SKIP_PAD (gPadPressed & 0x840)
 #endif
 extern Struct_800EE5B8 D_800EE5B8[];
-extern s32 D_800EDC00;
+extern s32 gBattleFlags;
 extern s16 D_8008A756;
 extern s32 D_8008D660;
 extern s16 D_80084344;
-extern s32 D_800EDBA8[];
+extern s32 gVibration[];
 
 /* US 0x800BD9CC */
-void func_800BD9CC(void) {
+void Battle_EndOnePlayerWin(void) {
     s32 n;
 
     if (D_8008D610.unk54 < 0) {
         D_8008D610.unk54 &= 0x7FFFFFFF;
         D_8008D610.unk50 = 0;
-        func_800C4680(0, 9);
-        D_800EDB7C = -0x7FFD;
+        Fighter_SetAnim(0, 9);
+        gFxSeq = -0x7FFD;
 #ifdef VERSION_JP
-        func_8001E1E8(3, &D_80092170.spr[1], 0, 0);
-        D_80092170.spr[1].x = -0x30;
-        D_80092170.spr[1].y = D_8009E404[13];
-        D_80092170.spr[1].w = D_8009E404[14];
-        D_80092170.spr[1].h = D_8009E404[15];
-        D_80092170.spr[1].u += D_8009E404[16];
-        D_80092170.spr[1].v += D_8009E404[17];
+        Tex_SetSprite(3, &gSprites.spr[1], 0, 0);
+        gSprites.spr[1].x = -0x30;
+        gSprites.spr[1].y = D_8009E404[13];
+        gSprites.spr[1].w = D_8009E404[14];
+        gSprites.spr[1].h = D_8009E404[15];
+        gSprites.spr[1].u += D_8009E404[16];
+        gSprites.spr[1].v += D_8009E404[17];
 #else
-        func_8001E1E8(3, &D_80092170.spr[0], 0, 0);
-        D_80092170.spr[0].x = -0x60;
-        D_80092170.spr[0].y = D_8009E404[1];
-        D_80092170.spr[0].w = D_8009E404[2];
-        D_80092170.spr[0].h = D_8009E404[3];
-        D_80092170.spr[0].u += D_8009E404[4];
-        D_80092170.spr[0].v += D_8009E404[5];
-        func_8001E1E8(3, &D_80092170.spr[1], 0, 0);
-        D_80092170.spr[1].x = 0;
-        D_80092170.spr[1].y = D_8009E404[7];
-        D_80092170.spr[1].w = D_8009E404[8];
-        D_80092170.spr[1].h = D_8009E404[9];
-        D_80092170.spr[1].u += D_8009E404[10];
-        D_80092170.spr[1].v += D_8009E404[11];
+        Tex_SetSprite(3, &gSprites.spr[0], 0, 0);
+        gSprites.spr[0].x = -0x60;
+        gSprites.spr[0].y = D_8009E404[1];
+        gSprites.spr[0].w = D_8009E404[2];
+        gSprites.spr[0].h = D_8009E404[3];
+        gSprites.spr[0].u += D_8009E404[4];
+        gSprites.spr[0].v += D_8009E404[5];
+        Tex_SetSprite(3, &gSprites.spr[1], 0, 0);
+        gSprites.spr[1].x = 0;
+        gSprites.spr[1].y = D_8009E404[7];
+        gSprites.spr[1].w = D_8009E404[8];
+        gSprites.spr[1].h = D_8009E404[9];
+        gSprites.spr[1].u += D_8009E404[10];
+        gSprites.spr[1].v += D_8009E404[11];
 #endif
-        func_8001A938();
-        func_80018CC4(0x10001);
-        D_800EF0E8 = 0x10;
-        D_800EDB40 = 5;
+        Snd_StopXa();
+        Snd_PlayXa(0x10001);
+        gCamMode = 0x10;
+        gCamOrbitMotion = 5;
         D_800EDBE2 = 0x200;
         D_8008A9B0 = 0;
-        D_80091DF8[0].t[2] -= D_80091DF8[5].t[2];
+        gModelCoords[0].t[2] -= gModelCoords[5].t[2];
     }
-    if (D_800EDBB8[0].unk0 == 9 && D_800EDBB8[0].unk4 == 0x13) {
-        D_800EF890[0] = D_800C8E6C;
+    if (gFighterAnim[0].unk0 == 9 && gFighterAnim[0].unk4 == 0x13) {
+        gSeRequest[0] = D_800C8E6C;
     }
 #ifndef VERSION_JP
-    func_80035E30(&D_80092290[0], &D_8005AC58[D_800972FC], 1);
+    func_80035E30(&D_80092290[0], &gOt0[D_800972FC], 1);
 #endif
-    func_80035E30(&D_80092290[1], &D_8005AC58[D_800972FC], 1);
+    func_80035E30(&D_80092290[1], &gOt0[D_800972FC], 1);
     n = ++D_8008D610.unk50;
     if (n >= 10) {
         if (BD9CC_SKIP_PAD || n >= 0x1CC) {
             D_800EE5B8[0].unk34 = -1;
             D_800EE5B8[1].unk34 = -1;
             Fade_Start(0x10001, 0x20, 0x60000000, 0);
-            D_800EDC00 |= 0x80000;
+            gBattleFlags |= 0x80000;
         }
-        if (((D_800EDC00 & 0x80000) && D_8008A756 == 0) || D_8008D660 >= 0x1D6) {
-            D_800EDC00 &= ~0x80000;
+        if (((gBattleFlags & 0x80000) && D_8008A756 == 0) || D_8008D660 >= 0x1D6) {
+            gBattleFlags &= ~0x80000;
             D_80084344 = -1;
-            func_8001A938();
-            D_800EDBA8[0] = -1;
-            D_800EDBA8[2] = -1;
+            Snd_StopXa();
+            gVibration[0] = -1;
+            gVibration[2] = -1;
         }
     }
 }

@@ -12,7 +12,7 @@ typedef struct {
     s32 unk0[5];
 } S20;
 
-/* The JP entries of D_80086490 are 4 bytes. */
+/* The JP entries of gOptionSets are 4 bytes. */
 #ifdef VERSION_JP
 typedef struct {
     u8 unk0[4];
@@ -26,48 +26,48 @@ typedef struct {
 extern s16 D_8008A952;
 extern s32 gDmModeState;
 extern s32 gPadCheckMode;
-extern s32 D_800C2708[];
-extern s32 D_800C25A0[];
-extern s32 D_800C25A4;
-extern s32 D_800C2548;
-extern s32 D_800C2650;
-extern s32 D_80092138[];
+extern s32 gDmVars[];
+extern s32 gDmSteps[];
+extern s32 gDmStep;
+extern s32 gTitleGlowFrame;
+extern s32 gTitleCancelled;
+extern s32 gTitleItem[];
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
 extern s16 D_8008A756;
 #ifdef VERSION_JP
-extern u8 D_800AFE08[][3];
+extern u8 gTitleItemGrid[][3];
 #else
-extern u8 D_800AFE08[];
+extern u8 gTitleItemGrid[];
 #endif
-extern u8 D_800AFDD0[];
-extern u8 D_800884C0;
+extern u8 gTitleItemRects[];
+extern u8 gNowLoading;
 extern s32 gMode;
 extern s32 D_800AFCAC;
 extern s32 D_800AFCB0;
 extern s32 D_800AFCB4;
-extern S8 D_80086490[];
-extern S8 D_80088690;
-extern Sprite D_80092170[];
+extern S8 gOptionSets[];
+extern S8 gOptions;
+extern Sprite gSprites[];
 extern Sprite D_80092248;
 extern s16 D_800972FC;
-extern S20 D_8008A7B0[];
-extern S20 D_8008A7D8[];
+extern S20 gOt2[];
+extern S20 gOt3[];
 
-void func_8001AE4C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_8001A840(s32 mode, s16 id, s32 unused, s32 arg3);
-void func_8001A938(void);
+void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void Snd_FadeBgm(s32 mode, s16 id, s32 unused, s32 arg3);
+void Snd_StopXa(void);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001A7F0(s32);
+void Snd_StopBgm(s32);
 void Snd_PlaySe(s32);
-void func_8009F30C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Title_DrawItemFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80035610(Sprite *, S20 *, s32);
 
 /* US 0x8009E908 (JOB/DM.X) */
 #ifdef VERSION_JP
-/* JP 0x8009CFF4: an older menu. It has no D_800C2650 and no gPadCheckMode,
+/* JP 0x8009CFF4: an older menu. It has no gTitleCancelled and no gPadCheckMode,
    eight choices, and a third fixed box that is drawn from the table. */
-void func_8009E908(void) {
+void Title_Menu(void) {
     s32 i;
     s32 sel;
     u8 *p;
@@ -75,80 +75,80 @@ void func_8009E908(void) {
 
     if (D_8008A952 != 0) {
         for (i = 9; i >= 0; i--) {
-            D_800C2708[i] = 0;
+            gDmVars[i] = 0;
         }
         for (i = 3; i >= 0; i--) {
-            D_800C25A0[i] = 0;
+            gDmSteps[i] = 0;
         }
-        func_8001AE4C(7, 1, 0x240, 0, 0x51000000, 0x20, 0x6C, 0x100, 0x1C, 0, 0x34, 0x2C0, 0x1F7);
-        func_8001AE4C(8, 1, 0x240, 0, 0x51000000, 0x20, 0x38, 0x100, 0x34, 0, 0, 0x2C0, 0x1F7);
-        func_8001AE4C(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-        func_8001A840(1, 0, 0x10E, 0x1E);
-        func_8001A938();
+        Sprite_Set(7, 1, 0x240, 0, 0x51000000, 0x20, 0x6C, 0x100, 0x1C, 0, 0x34, 0x2C0, 0x1F7);
+        Sprite_Set(8, 1, 0x240, 0, 0x51000000, 0x20, 0x38, 0x100, 0x34, 0, 0, 0x2C0, 0x1F7);
+        Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
+        Snd_FadeBgm(1, 0, 0x10E, 0x1E);
+        Snd_StopXa();
         D_8008A952 = 0;
     }
-    D_800C2548++;
-    if (D_800C2548 >= 14) {
-        D_800C2548 = 0;
+    gTitleGlowFrame++;
+    if (gTitleGlowFrame >= 14) {
+        gTitleGlowFrame = 0;
     }
-    switch (D_800C25A4) {
+    switch (gDmStep) {
     case 0:
-        D_800C2708[0] = D_80092138[1];
-        D_800C2708[1] = D_80092138[2];
+        gDmVars[0] = gTitleItem[1];
+        gDmVars[1] = gTitleItem[2];
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
-        D_800C25A0[1]++;
+        gDmSteps[1]++;
         goto wait;
     case 2:
-        D_800C25A0[1]++;
+        gDmSteps[1]++;
     case 3:
         if (gPadPressed & 0x820) {
-            func_8001A7F0(0);
+            Snd_StopBgm(0);
             Snd_PlaySe(1);
             Fade_Start(0x10001, 0x20, 0x60000000, 0);
-            D_800C25A0[1]++;
-        } else if ((gPadRepeat & 0x8000) && D_800C2708[0] > 0) {
+            gDmSteps[1]++;
+        } else if ((gPadRepeat & 0x8000) && gDmVars[0] > 0) {
             Snd_PlaySe(0);
-            D_800C2708[0]--;
-        } else if ((gPadRepeat & 0x2000) && D_800C2708[0] < 2) {
+            gDmVars[0]--;
+        } else if ((gPadRepeat & 0x2000) && gDmVars[0] < 2) {
             Snd_PlaySe(0);
-            D_800C2708[0]++;
+            gDmVars[0]++;
         } else if (gPadRepeat & 0x1000) {
-            sel = D_800AFE08[D_800C2708[1]][D_800C2708[0]];
+            sel = gTitleItemGrid[gDmVars[1]][gDmVars[0]];
             if (sel == 2 || sel == 3) {
                 Snd_PlaySe(0);
-                D_800C2708[0] = 1;
-                D_800C2708[1] = 1;
-            } else if (D_800C2708[1] > 0) {
+                gDmVars[0] = 1;
+                gDmVars[1] = 1;
+            } else if (gDmVars[1] > 0) {
                 Snd_PlaySe(0);
-                D_800C2708[1]--;
+                gDmVars[1]--;
             }
         } else if (gPadRepeat & 0x4000) {
-            sel = D_800AFE08[D_800C2708[1]][D_800C2708[0]];
+            sel = gTitleItemGrid[gDmVars[1]][gDmVars[0]];
             if (sel == 2 || sel == 3) {
                 Snd_PlaySe(0);
-                D_800C2708[0] = 1;
-                D_800C2708[1] = 2;
-            } else if (D_800C2708[1] < 3) {
+                gDmVars[0] = 1;
+                gDmVars[1] = 2;
+            } else if (gDmVars[1] < 3) {
                 Snd_PlaySe(0);
-                D_800C2708[1]++;
+                gDmVars[1]++;
             }
         }
         break;
     case 4:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
-        D_800C25A0[1]++;
+        gDmSteps[1]++;
     case 1:
     case 5:
     wait:
         if (D_8008A756 == 0) {
-            D_800C25A0[1]++;
+            gDmSteps[1]++;
         }
         break;
     default:
-        sel = D_800AFE08[D_800C2708[1]][D_800C2708[0]];
-        D_80092138[1] = D_800C2708[0];
-        D_80092138[2] = D_800C2708[1];
-        D_80092138[0] = sel;
+        sel = gTitleItemGrid[gDmVars[1]][gDmVars[0]];
+        gTitleItem[1] = gDmVars[0];
+        gTitleItem[2] = gDmVars[1];
+        gTitleItem[0] = sel;
         switch (sel) {
         case 0:
             gDmModeState = 0x10008;
@@ -157,17 +157,17 @@ void func_8009E908(void) {
             gDmModeState = 0x10009;
             break;
         case 2:
-            D_80088690 = D_80086490[1];
-            D_800884C0 = 1;
+            gOptions = gOptionSets[1];
+            gNowLoading = 1;
             gMode = D_800AFCAC;
             break;
         case 3:
-            D_80088690 = D_80086490[1];
-            D_800884C0 = 1;
+            gOptions = gOptionSets[1];
+            gNowLoading = 1;
             gMode = D_800AFCB0;
             break;
         case 4:
-            D_800884C0 = 1;
+            gNowLoading = 1;
             gMode = D_800AFCB4;
             break;
         case 5:
@@ -186,16 +186,16 @@ void func_8009E908(void) {
         break;
     }
     i = 0;
-    spr = D_80092170;
-    p = D_800AFDD0;
-    sel = D_800AFE08[D_800C2708[1]][D_800C2708[0]];
+    spr = gSprites;
+    p = gTitleItemRects;
+    sel = gTitleItemGrid[gDmVars[1]][gDmVars[0]];
 loop:
     if (i == sel) {
-        func_8009F30C(1, p[0], p[1], p[6]);
+        Title_DrawItemFrame(1, p[0], p[1], p[6]);
     } else {
-        func_8009F30C(0, p[0], p[1], p[6]);
+        Title_DrawItemFrame(0, p[0], p[1], p[6]);
     }
-    func_8001AE4C(6, 0, 0x340, 0, 0x50000000, p[0], p[1], p[2], p[3], p[4], p[5], 0x3A0, 0x1E0);
+    Sprite_Set(6, 0, 0x340, 0, 0x50000000, p[0], p[1], p[2], p[3], p[4], p[5], 0x3A0, 0x1E0);
     if (i == sel) {
         spr[6].unk16 = 0xA0;
         spr[6].unk15 = 0xA0;
@@ -205,7 +205,7 @@ loop:
         spr[6].unk15 = 0x30;
         spr[6].unk14 = 0x30;
     }
-    func_80035610(&D_80092248, &D_8008A7B0[D_800972FC], 0);
+    func_80035610(&D_80092248, &gOt2[D_800972FC], 0);
     /* REFACTOR(count): two steps give p one more reference, so it outranks i in global allocation */
     p += 4;
     p += 4;
@@ -213,19 +213,19 @@ loop:
     if (i < 6) {
         goto loop;
     }
-    func_8001AE4C(6, 0, 0x340, 0, 0, D_800AFDD0[0x20], D_800AFDD0[0x21], D_800AFDD0[0x22], D_800AFDD0[0x23], D_800AFDD0[0x24], D_800AFDD0[0x25], 0x3A0, 0x1E0);
-    D_80092170[6].unk14 = D_80092170[6].unk15 = D_80092170[6].unk16 = 0x40;
-    func_80035610(&D_80092170[6], &D_8008A7B0[D_800972FC], 0);
-    func_8001AE4C(6, 0, 0x340, 0, 0, D_800AFDD0[0x28], D_800AFDD0[0x29], D_800AFDD0[0x2A], D_800AFDD0[0x2B], D_800AFDD0[0x2C], D_800AFDD0[0x2D], 0x3A0, 0x1E0);
-    D_80092170[6].unk14 = D_80092170[6].unk15 = D_80092170[6].unk16 = 0x40;
-    func_80035610(&D_80092170[6], &D_8008A7B0[D_800972FC], 0);
-    func_8009F30C(0, D_800AFDD0[0x30], D_800AFDD0[0x31], D_800AFDD0[0x36]);
-    func_8001AE4C(6, 0, 0x340, 0, 0, D_800AFDD0[0x30], D_800AFDD0[0x31], D_800AFDD0[0x32], D_800AFDD0[0x33], D_800AFDD0[0x34], D_800AFDD0[0x35], 0x3A0, 0x1E0);
-    func_80035610(&D_80092170[6], &D_8008A7B0[D_800972FC], 0);
-    func_80035610(&D_80092170[9], &D_8008A7D8[D_800972FC], 1);
+    Sprite_Set(6, 0, 0x340, 0, 0, gTitleItemRects[0x20], gTitleItemRects[0x21], gTitleItemRects[0x22], gTitleItemRects[0x23], gTitleItemRects[0x24], gTitleItemRects[0x25], 0x3A0, 0x1E0);
+    gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0x40;
+    func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+    Sprite_Set(6, 0, 0x340, 0, 0, gTitleItemRects[0x28], gTitleItemRects[0x29], gTitleItemRects[0x2A], gTitleItemRects[0x2B], gTitleItemRects[0x2C], gTitleItemRects[0x2D], 0x3A0, 0x1E0);
+    gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0x40;
+    func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+    Title_DrawItemFrame(0, gTitleItemRects[0x30], gTitleItemRects[0x31], gTitleItemRects[0x36]);
+    Sprite_Set(6, 0, 0x340, 0, 0, gTitleItemRects[0x30], gTitleItemRects[0x31], gTitleItemRects[0x32], gTitleItemRects[0x33], gTitleItemRects[0x34], gTitleItemRects[0x35], 0x3A0, 0x1E0);
+    func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+    func_80035610(&gSprites[9], &gOt3[D_800972FC], 1);
 }
 #else
-void func_8009E908(void) {
+void Title_Menu(void) {
     s32 i;
     s32 sel;
     u8 *p;
@@ -234,88 +234,88 @@ void func_8009E908(void) {
 
     if (D_8008A952 != 0) {
         for (i = 9; i >= 0; i--) {
-            D_800C2708[i] = 0;
+            gDmVars[i] = 0;
         }
         for (i = 3; i >= 0; i--) {
-            D_800C25A0[i] = 0;
+            gDmSteps[i] = 0;
         }
-        func_8001AE4C(7, 1, 0x240, 0, 0x51000000, 0x20, 0x6C, 0x100, 0x1C, 0, 0x34, 0x2C0, 0x1F7);
-        func_8001AE4C(8, 1, 0x240, 0, 0x51000000, 0x20, 0x38, 0x100, 0x34, 0, 0, 0x2C0, 0x1F7);
-        func_8001AE4C(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-        func_8001A840(1, 0, 0x10E, 0x1E);
-        func_8001A938();
-        D_800C2650 = 0;
+        Sprite_Set(7, 1, 0x240, 0, 0x51000000, 0x20, 0x6C, 0x100, 0x1C, 0, 0x34, 0x2C0, 0x1F7);
+        Sprite_Set(8, 1, 0x240, 0, 0x51000000, 0x20, 0x38, 0x100, 0x34, 0, 0, 0x2C0, 0x1F7);
+        Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
+        Snd_FadeBgm(1, 0, 0x10E, 0x1E);
+        Snd_StopXa();
+        gTitleCancelled = 0;
         gPadCheckMode = 5;
         D_8008A952 = 0;
     }
-    D_800C2548++;
-    if (D_800C2548 >= 14) {
-        D_800C2548 = 0;
+    gTitleGlowFrame++;
+    if (gTitleGlowFrame >= 14) {
+        gTitleGlowFrame = 0;
     }
-    switch (D_800C25A4) {
+    switch (gDmStep) {
     case 0:
-        D_800C2708[0] = D_80092138[1];
-        D_800C2708[1] = D_80092138[2];
+        gDmVars[0] = gTitleItem[1];
+        gDmVars[1] = gTitleItem[2];
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
-        D_800C25A0[1]++;
+        gDmSteps[1]++;
         goto wait;
     case 2:
-        D_800C25A0[1]++;
+        gDmSteps[1]++;
     case 3:
         if (gPadPressed & 0x840) {
-            func_8001A7F0(0);
+            Snd_StopBgm(0);
             Snd_PlaySe(1);
             Fade_Start(0x10001, 0x20, 0x60000000, 0);
-            D_800C2650 = 0;
-            D_800C25A0[1]++;
+            gTitleCancelled = 0;
+            gDmSteps[1]++;
         } else if (gPadPressed & 0x10) {
-            D_800C2650 = 1;
-            D_800C25A0[1]++;
-        } else if ((gPadRepeat & 0x8000) && D_800C2708[0] > 0) {
+            gTitleCancelled = 1;
+            gDmSteps[1]++;
+        } else if ((gPadRepeat & 0x8000) && gDmVars[0] > 0) {
             Snd_PlaySe(0);
-            D_800C2708[0]--;
-        } else if ((gPadRepeat & 0x2000) && D_800C2708[0] < 2) {
+            gDmVars[0]--;
+        } else if ((gPadRepeat & 0x2000) && gDmVars[0] < 2) {
             Snd_PlaySe(0);
-            D_800C2708[0]++;
+            gDmVars[0]++;
         } else if (gPadRepeat & 0x1000) {
-            sel = D_800AFE08[D_800C2708[0] + D_800C2708[1] * 3];
+            sel = gTitleItemGrid[gDmVars[0] + gDmVars[1] * 3];
             if (sel == 2 || sel == 3) {
                 Snd_PlaySe(0);
-                D_800C2708[0] = 1;
-                D_800C2708[1] = 1;
-            } else if (D_800C2708[1] > 0) {
+                gDmVars[0] = 1;
+                gDmVars[1] = 1;
+            } else if (gDmVars[1] > 0) {
                 Snd_PlaySe(0);
-                D_800C2708[1]--;
+                gDmVars[1]--;
             }
         } else if (gPadRepeat & 0x4000) {
-            sel = D_800AFE08[D_800C2708[0] + D_800C2708[1] * 3];
+            sel = gTitleItemGrid[gDmVars[0] + gDmVars[1] * 3];
             if (sel == 2 || sel == 3) {
                 Snd_PlaySe(0);
-                D_800C2708[0] = 1;
-                D_800C2708[1] = 2;
-            } else if (D_800C2708[1] < 3) {
+                gDmVars[0] = 1;
+                gDmVars[1] = 2;
+            } else if (gDmVars[1] < 3) {
                 Snd_PlaySe(0);
-                D_800C2708[1]++;
+                gDmVars[1]++;
             }
         }
         break;
     case 4:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
-        D_800C25A0[1]++;
+        gDmSteps[1]++;
     case 1:
     case 5:
     wait:
         if (D_8008A756 == 0) {
-            D_800C25A0[1]++;
+            gDmSteps[1]++;
         }
         break;
     default:
         sel = 100;
-        if (D_800C2650 == 0) {
-            sel = D_800AFE08[D_800C2708[0] + D_800C2708[1] * 3];
-            D_80092138[1] = D_800C2708[0];
-            D_80092138[2] = D_800C2708[1];
-            D_80092138[0] = sel;
+        if (gTitleCancelled == 0) {
+            sel = gTitleItemGrid[gDmVars[0] + gDmVars[1] * 3];
+            gTitleItem[1] = gDmVars[0];
+            gTitleItem[2] = gDmVars[1];
+            gTitleItem[0] = sel;
         }
         switch (sel) {
         case 0:
@@ -328,19 +328,19 @@ void func_8009E908(void) {
             break;
         case 2:
             gPadCheckMode = 2;
-            D_80088690 = D_80086490[1];
-            D_800884C0 = 1;
+            gOptions = gOptionSets[1];
+            gNowLoading = 1;
             gMode = D_800AFCAC;
             break;
         case 3:
             gPadCheckMode = 3;
-            D_80088690 = D_80086490[1];
-            D_800884C0 = 1;
+            gOptions = gOptionSets[1];
+            gNowLoading = 1;
             gMode = D_800AFCB0;
             break;
         case 4:
             gPadCheckMode = 4;
-            D_800884C0 = 1;
+            gNowLoading = 1;
             gMode = D_800AFCB4;
             break;
         case 5:
@@ -367,16 +367,16 @@ void func_8009E908(void) {
         break;
     }
     i = 0;
-    spr = D_80092170;
-    p = D_800AFDD0;
-    sel = D_800AFE08[D_800C2708[0] + D_800C2708[1] * 3];
+    spr = gSprites;
+    p = gTitleItemRects;
+    sel = gTitleItemGrid[gDmVars[0] + gDmVars[1] * 3];
 loop:
     if (i == sel) {
-        func_8009F30C(1, p[0], p[1], p[6]);
+        Title_DrawItemFrame(1, p[0], p[1], p[6]);
     } else {
-        func_8009F30C(0, p[0], p[1], p[6]);
+        Title_DrawItemFrame(0, p[0], p[1], p[6]);
     }
-    func_8001AE4C(6, 0, 0x340, 0, 0x50000000, p[0], p[1], p[2], p[3], p[4], p[5], 0x3A0, 0x1E0);
+    Sprite_Set(6, 0, 0x340, 0, 0x50000000, p[0], p[1], p[2], p[3], p[4], p[5], 0x3A0, 0x1E0);
     if (i == sel) {
         spr[6].unk16 = 0xA0;
         spr[6].unk15 = 0xA0;
@@ -386,7 +386,7 @@ loop:
         spr[6].unk15 = 0x30;
         spr[6].unk14 = 0x30;
     }
-    func_80035610(&D_80092248, &D_8008A7B0[D_800972FC], 0);
+    func_80035610(&D_80092248, &gOt2[D_800972FC], 0);
     /* REFACTOR(count): two steps give p one more reference, so it outranks i in global allocation */
     p += 4;
     p += 4;
@@ -394,16 +394,16 @@ loop:
     if (i < 6) {
         goto loop;
     }
-    func_8001AE4C(6, 0, 0x340, 0, 0, D_800AFDD0[0x20], D_800AFDD0[0x21], D_800AFDD0[0x22], D_800AFDD0[0x23], D_800AFDD0[0x24], D_800AFDD0[0x25], 0x3A0, 0x1E0);
-    D_80092170[6].unk14 = D_80092170[6].unk15 = D_80092170[6].unk16 = 0x40;
-    func_80035610(&D_80092170[6], &D_8008A7B0[D_800972FC], 0);
-    func_8001AE4C(6, 0, 0x340, 0, 0, D_800AFDD0[0x28], D_800AFDD0[0x29], D_800AFDD0[0x2A], D_800AFDD0[0x2B], D_800AFDD0[0x2C], D_800AFDD0[0x2D], 0x3A0, 0x1E0);
-    D_80092170[6].unk14 = D_80092170[6].unk15 = D_80092170[6].unk16 = 0x40;
-    func_80035610(&D_80092170[6], &D_8008A7B0[D_800972FC], 0);
-    func_8001AE4C(6, 0, 0x340, 0, 0, 0x28, 0xD0, 0x38, 0x10, 0, 0xB0, 0x3A0, 0x1EB);
-    func_80035610(&D_80092170[6], &D_8008A7B0[D_800972FC], 0);
-    func_8001AE4C(6, 0, 0x340, 0, 0, 0xE0, 0xB8, 0x48, 0x28, 0x50, 0x98, 0x3A0, 0x1EB);
-    func_80035610(&D_80092170[6], &D_8008A7B0[D_800972FC], 0);
-    func_80035610(&D_80092170[9], &D_8008A7D8[D_800972FC], 1);
+    Sprite_Set(6, 0, 0x340, 0, 0, gTitleItemRects[0x20], gTitleItemRects[0x21], gTitleItemRects[0x22], gTitleItemRects[0x23], gTitleItemRects[0x24], gTitleItemRects[0x25], 0x3A0, 0x1E0);
+    gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0x40;
+    func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+    Sprite_Set(6, 0, 0x340, 0, 0, gTitleItemRects[0x28], gTitleItemRects[0x29], gTitleItemRects[0x2A], gTitleItemRects[0x2B], gTitleItemRects[0x2C], gTitleItemRects[0x2D], 0x3A0, 0x1E0);
+    gSprites[6].unk14 = gSprites[6].unk15 = gSprites[6].unk16 = 0x40;
+    func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+    Sprite_Set(6, 0, 0x340, 0, 0, 0x28, 0xD0, 0x38, 0x10, 0, 0xB0, 0x3A0, 0x1EB);
+    func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+    Sprite_Set(6, 0, 0x340, 0, 0, 0xE0, 0xB8, 0x48, 0x28, 0x50, 0x98, 0x3A0, 0x1EB);
+    func_80035610(&gSprites[6], &gOt2[D_800972FC], 0);
+    func_80035610(&gSprites[9], &gOt3[D_800972FC], 1);
 }
 #endif

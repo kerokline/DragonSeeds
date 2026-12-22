@@ -32,7 +32,7 @@ typedef struct {
 
 /* Functions in the US exe. */
 s32 Rng_Range(s32 arg0);
-void func_8001AD7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void Text_DrawGlyph(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
@@ -46,15 +46,15 @@ extern s16 D_8010D978[];
 extern s16 D_8010DA78[];
 extern s16 D_8010DA68;
 extern s16 D_8010DA8C;
-extern Unk24 D_80092170[];
+extern Unk24 gSprites[];
 extern s16 D_800972FC;
 typedef struct {
     u8 b[20];
 } Ot;
-extern Ot D_8008A7B0[];
+extern Ot gOt2[];
 
 /* US 0x800D6158, JP 0x800D3840 */
-s32 func_800D6158(void) {
+s32 Biobank_DrawRemake(void) {
     POLY_FT4 p;
     s16 j = 0;
     s16 side = 0;
@@ -68,7 +68,7 @@ s32 func_800D6158(void) {
 
     if (D_80100BE5 == 0) {
         D_80100BE5 = 1;
-        func_8001AD7C(0x21, 0x280, 0x100, 0, 0x1F4);
+        Tim_LoadEntryAt(0x21, 0x280, 0x100, 0, 0x1F4);
         func_80049A20(&p);
         func_800499C0(&p, 0);
         for (i = 0; i < 120; i++) {
@@ -92,10 +92,10 @@ s32 func_800D6158(void) {
         D_8010DA68 = 0;
         D_8010DA8C = 0;
     }
-    if (D_80092170[6].unk14 > 0x20) {
-        D_80092170[6].unk14 -= 8;
-        D_80092170[6].unk15 -= 8;
-        D_80092170[6].unk16 -= 8;
+    if (gSprites[6].unk14 > 0x20) {
+        gSprites[6].unk14 -= 8;
+        gSprites[6].unk15 -= 8;
+        gSprites[6].unk16 -= 8;
     }
 
     D_8010DA8C++;
@@ -150,7 +150,7 @@ s32 func_800D6158(void) {
             p.y2 = w + (s16)(y + 0x10);
             p.x3 = w + (s16)(x + 0x10);
             p.y3 = w + (s16)(y + 0x10);
-            func_80035440(&p, &D_8008A7B0[D_800972FC], side);
+            func_80035440(&p, &gOt2[D_800972FC], side);
         }
     }
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);

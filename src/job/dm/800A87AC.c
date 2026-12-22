@@ -22,7 +22,7 @@ typedef struct {
 } S87AC;
 
 /* US 0x800A87AC (JOB/DM.X) */
-void func_800A87AC(S87AC *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+void Movie_InitBuffers(S87AC *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     arg0->unk0 = 0x8012F800;
     arg0->unk4 = 0x80157800;
     arg0->unk8 = 0;

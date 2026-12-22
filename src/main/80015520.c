@@ -42,7 +42,7 @@ extern Unk97278 D_80097278;
 /* US 0x80015520: set the screen size for a mode from the table at
  * D_80051910, then set up the display. The height is read after the first
  * store of the width: that order gives the retail schedule. */
-void func_80015520(u32 mode) {
+void Gfx_SetScreenMode(u32 mode) {
     s32 w;
     s32 h;
 
