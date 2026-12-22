@@ -87,7 +87,8 @@ explains part of the 25% of exe functions that differ between the discs
 ([`discs.md`](discs.md)): some of them are library code.
 
 On the US disc the library is one block, `0x8001E2E0`-`0x80051090`. The
-game's own code in the exe is only `0x80010000`-`0x8001E2E0` (about 57 KB).
+game's own code in the exe is `0x80010000`-`0x8001E2E0` (about 57 KB)
+and seven functions after the library, `0x80051090`-`0x8005186C`.
 Most of the game is in the overlays ([`overlays.md`](overlays.md)).
 
 An SDK version does not fix the compiler: a developer could use a newer

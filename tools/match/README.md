@@ -2,8 +2,9 @@
 
 These tools help you match one function ([`docs/matching.md`](../../docs/matching.md)).
 They compile a C file the way `make` compiles it, and compare the result
-with the retail code. Only `make` proves a match. The tools mask the
-relocated fields, so a wrong symbol can look correct.
+with the retail code. Only `make` proves a match. `try.py` masks the
+relocated fields, so a wrong symbol can look correct. Run `reloc.py` to
+check the symbols.
 
 ## Before you start
 
@@ -36,7 +37,9 @@ its image, and an include path for the folder of that image.
 
 | Tool | Does |
 |---|---|
-| `try.py FILE.c` | Compiles the file and compares each function with the retail function. Prints the rows that differ and a count. `-q` prints the count only. `--aligned` aligns the two with difflib, so an insert counts once and not as a shift. `--range A:B` counts only the rows at retail index A to B-1. `--block A:B` compares one part of a large function (see below). `--loose` ignores the registers. `--func` and `--addr` select one function. |
+| `try.py FILE.c` | Compiles the file and compares each function with the retail function. Prints the rows that differ and a count. `-q` prints the count only. `--aligned` aligns the two with difflib, so an insert counts once and not as a shift. `--range A:B` counts only the rows at retail index A to B-1. `--block A:B` compares one part of a large function. `--loose` ignores the registers. `--counts` adds four exact counts, and one of them ignores a swap of registers. `--window` and `--blocks` give these counts for fixed parts of a large function (see below). `--func` and `--addr` select one function. |
+| `reloc.py FILE.c` | Resolves each relocation of the object, as the linker does, and compares each word with the retail word. It finds a wrong symbol, a wrong addend and a wrong jump table entry, which `try.py` masks. It compares `.rodata` too. Prints the rows that differ and a count. `-q` prints the count only. `--all` prints all relocations. `--func` and `--addr` select one function. `--rodata ADDR` gives the retail address of the `.rodata`. |
+| `pairs.py NAME` | Prints the JP twin of a US function and the evidence. `--jp` starts from the JP disc. `--counts` prints the totals. `--check` compares `config/pairs.txt` with the two builds. `--write` writes it again. |
 | `dump.py FILE.c` | Writes the RTL dumps of `cc1` (cse, loop, combine, sched, lreg, greg) and prints their paths. |
 | `pri.py FILE.c` | Lists each pseudo register with its references, life, priority `floor_log2(refs) * refs / life` and hard register. `--saved` shows saved registers only. `--uids A:B` shows the pseudos set in those insns, with the source of each set. |
 | `perm.py FILE.c START:COUNT...` | Tries each order of the lines of each block, compiles each variant and stops at 0. `--same` uses one order for all blocks. `--move` moves one line only. |
@@ -44,6 +47,7 @@ its image, and an include path for the folder of that image.
 | `twins.py NAME...` | Finds functions with the same opcodes: a matched sibling or a copy. `--other` searches the other disc. `--c FILE.c` compiles a file and searches for it. |
 | `jpport.py seg`, `rodata`, `syms` | Helps to port a US match to JP: adds a `c` segment, adds a `.rodata` split, and finds the JP address of each symbol from the relocations. |
 | `m2c.py NAME` | Runs the pinned m2c on the asm of a function and prints a first draft of the C. |
+| `align.py` | Holds the edit distance, the register map and the block edges for `try.py`. Do not run it. |
 | `common.py` | Holds the shared code. Do not run it. |
 
 Each tool prints its full help with `--help`.
@@ -148,6 +152,141 @@ on code that repeats.
 Only the full function can give the correct registers and spill slots.
 Thus, make the loose count small for each part first. Then make the
 registers correct when all parts are in the draft.
+
+### Exact counts
+
+`--counts`, `--window` and `--blocks` use an exact edit distance, not
+difflib. Each prints four counts. A count is the smallest number of rows
+that differ. A row is a changed word, a word only in ours, or a word only in
+retail. All four counts mask the relocated fields and the branch offsets.
+
+| Count | Does |
+|---|---|
+| `loose` | Masks the register fields also, but not a base `$sp`. It shows the shape only. |
+| `map` | Renames our registers with one map, then compares all fields. A swap of two registers counts 0. |
+| `nospill` | Masks the offset of each load and store with base `$sp`. `--spill LO:HI` masks only the frame offsets `LO` to `HI-1`. |
+| `strict` | Masks nothing else. |
+
+If `loose` is 0 and `map` is small, only the registers are different. If
+`map` is much smaller than `strict`, registers are swapped. The tool prints
+the map with `--counts` and `--window`.
+
+```sh
+python3 tools/match/try.py src/job/vs/800BCB40.c --counts
+```
+
+The map is one-to-one. Saved registers map only to saved registers. The map
+does not explain two operands in the other order.
+
+### Compare a large function block by block
+
+Use `--blocks` for a draft of a very large function. Give the first address
+or index of each block, with commas between them. You can also give a file:
+
+```text
+0x8009FCE0 setup
+0x8009FF24 effect1     # a comment
+```
+
+```sh
+python3 tools/match/try.py drafts/us/vs/8009FCE0.c --blocks edges.txt --spill 0x1f0:0x318
+```
+
+The tool does these steps:
+
+1. It aligns the two full functions once on the loose words.
+2. It finds our index for each retail edge.
+3. It moves our edge to the nearest index that no branch and no `j`
+   crosses. It does not do this if a jump crosses the retail edge.
+4. It compares each pair of parts, and prints one line for each block and
+   the sum.
+
+A change in one block changes only the count of that block, if the compiler
+gives the same code for the other blocks. If an edge moves by more than 8
+rows, the tool prints a note. Read the code at that edge.
+
+To see the rows of one block, use `--window A:B`. The tool then finds our
+part. To fix our part, give it: `--window A:B=C:D` compares retail rows `A`
+to `B-1` with our rows `C` to `D-1`. `--show loose`, `map`, `nospill` or
+`strict` selects the count for the rows.
+
+```sh
+python3 tools/match/try.py drafts/us/vs/8009FCE0.c --window 0x800A7C10:0x800A8050 --show map
+```
+
+With `-q`, these three options print only the four counts, in the order of
+the table. A wrong branch target does not count. Only `make` proves a match.
+
+## Check the symbols of a match
+
+Run `reloc.py` when `try.py` prints 0:
+
+```sh
+python3 tools/match/reloc.py src/main/80013B54.c
+python3 tools/match/reloc.py src/job/tm/8009E1E8.c --version jp -q
+```
+
+Each row shows our symbol and address, and the address and name that the
+retail code uses. The exit status is 0 only when the count is 0.
+
+- The length of each function must be the same as in retail. If it is not,
+  the tool stops with an error. Use `try.py --aligned` first.
+- `UNDEFINED` tells you that no symbol file and no ELF has the symbol. The
+  tool prints the address that the retail words give. Check that address,
+  then add the symbol to the correct map.
+- The tool gets the position of the `.rodata` from the link map. If the
+  function is not in a C file of the build, the tool calculates the position
+  from the retail code, and tells you.
+- `NOT CHECKED` tells you that the tool cannot find the position of a
+  section. The count is then not 0. Give `--rodata ADDR`.
+- A count of 0 does not prove that the draft links. A missing `.rodata` or
+  `pad` line in the config still needs `make`.
+
+## Find the twin of a function
+
+[`config/pairs.txt`](../../config/pairs.txt) pairs the functions of the US
+disc with the functions of the JP disc. Only `pairs.py` writes it. Do not
+edit it by hand.
+
+```sh
+python3 tools/match/pairs.py Breed_Menu
+python3 tools/match/pairs.py 0x800CCD78 --image sm
+python3 tools/match/pairs.py --jp 0x800CA590 --image sm
+python3 tools/match/pairs.py --counts
+```
+
+An address can be inside the function. All overlays load at one address, so
+give `--image` with an overlay address. A lookup needs no build.
+
+After a change to a config or a region map, build both discs. Then run:
+
+```sh
+python3 tools/match/pairs.py --check
+python3 tools/match/pairs.py --write
+```
+
+`--check` stops with exit code 1 if the file does not agree with the builds.
+The tool reads `SPLIT_FIXES` from `tools/progress.py` for the library
+functions.
+
+| Evidence | Meaning |
+|---|---|
+| `c-file` | One C file makes the function on both discs. |
+| `opcodes-exact` | All words of the two functions are the same. |
+| `opcodes-masked` | All words are the same, but not the addresses in them. |
+| `call` | The bodies are different. The same call goes to the two functions. |
+| `order` | The bodies are almost the same, and they are at the same place between two pairs. |
+| `none` | No pair. The function is on one disc only, or the evidence is weak. |
+
+| Flag | Meaning |
+|---|---|
+| `size` | The two bodies do not have the same length. |
+| `dup` | The body occurs more than one time. The order selects the pair. |
+| `call` | A call confirms the pair. |
+| `moved` | The pair is not in the same order as the other pairs. |
+
+Where a C file has a separate JP body, the `c-file` pair is the choice of
+the port, and not a result of like code.
 
 ## Rules
 
