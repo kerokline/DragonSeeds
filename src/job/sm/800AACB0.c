@@ -12,21 +12,6 @@ void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 
 void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-typedef struct {
-    /* 0x0 */ u8 unk0;
-    /* 0x1 */ u8 unk1;
-    /* 0x2 */ u8 unk2;
-    /* 0x3 */ u8 unk3;
-} Unk4;
-
-extern s32 gSaveListCursor[2];
-extern s16 gMonthNames[][9];
-#ifdef VERSION_JP
-/* A JP-only text object (JP address). */
-extern s16 D_800E0318_jp[];
-#endif
-extern Unk4 gDigitRects[];
-
 /* US 0x800AACB0 */
 #ifdef VERSION_JP
 /* The JP screen is laid out for JP text: a fixed 4-glyph label, three
@@ -44,8 +29,8 @@ void Save_DrawFileInfo(s32 arg0) {
     for (v = 0; v < 4; v++) {
         gSprites[0].y = 8;
         gSprites[0].x = v * 8 - 0x20;
-        gSprites[0].u = gDigitRects[buf[v + 4]].unk0;
-        gSprites[0].v = gDigitRects[buf[v + 4]].unk2;
+        gSprites[0].u = gDigitRects[buf[v + 4]][0];
+        gSprites[0].v = gDigitRects[buf[v + 4]][2];
         GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
     }
     v = D_800922F0[arg0][gSaveListCursor[0] + gSaveListCursor[1]].unk2C;
@@ -79,8 +64,8 @@ void Save_DrawFileInfo(s32 arg0) {
     for (v = 0; v < 4; v++) {
         gSprites[0].y = 8;
         gSprites[0].x = v * 8 + 0x48;
-        gSprites[0].u = gDigitRects[buf[v + 4]].unk0;
-        gSprites[0].v = gDigitRects[buf[v + 4]].unk2;
+        gSprites[0].u = gDigitRects[buf[v + 4]][0];
+        gSprites[0].v = gDigitRects[buf[v + 4]][2];
         GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
     }
     for (v = 0; v < 10; v++) {

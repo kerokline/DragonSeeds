@@ -1,10 +1,7 @@
-#include "common.h"
+#include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
-
-extern u8 D_800F1360[][4];
-extern u8 D_800F1380[][2];
 
 /* US 0x800BFD3C */
 s32 Tournament_PickGear(s32 arg0, s32 arg1) {

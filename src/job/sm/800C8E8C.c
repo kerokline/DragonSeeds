@@ -1,10 +1,5 @@
 #include "sm.h"
 
-typedef struct {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ u8 unk2[10];
-} Unk12;
-
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
 void Snd_PlaySe(s32 arg0);
@@ -18,27 +13,7 @@ s32 Menu_DrawChoices(s32 arg0, s32 arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-extern s32 gJunkShopStep;
-extern u8 D_8010D322;
-extern u8 D_8010D323;
-extern s16 D_8010D35E;
-extern s16 D_8010D360;
-extern u8 gChoiceCursor;
-extern s32 gChoiceFrames;
-extern u8 gShopSlideStep;
-extern u8 gDlgLineDone;
-extern void *gDlgText;
-extern u8 D_8010DAB8[];
-extern s32 gDlgTextDone;
-extern u8 D_8010D34C;
-extern u8 D_800FF988[];
-extern u8 D_800FFCF4[];
-extern u8 D_800FEA10[];
-extern void *D_800FF978[];
-extern u8 gShopMenuFrames;
 extern u8 gShopGearKind;
-extern Unk12 gJunkWeaponStats[];
-extern Unk12 gJunkReflectorStats[];
 
 /* US 0x800C8E8C */
 void JunkShop_BuyGear(void) {
@@ -76,7 +51,7 @@ void JunkShop_BuyGear(void) {
             gDlgLineDone = 1;
             Dlg_ResetText();
         }
-        GsSortPoly(D_8010DAB8, &gOt3[D_800972FC], 0);
+        GsSortPoly(&D_8010DAB8, &gOt3[D_800972FC], 0);
     }
     if (gDlgTextDone != 0) {
         switch (D_8010D35E) {

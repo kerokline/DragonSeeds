@@ -7,20 +7,6 @@ void Snd_PlaySe(s32 arg0);
 u8 Shop_DrawMenu(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void Shop_DrawButtonHelp(s32 arg0);
 
-extern s32 gBiobankStep;
-extern s32 gLabRoom;
-extern s32 gReceptionStep;
-extern void *gDlgText;
-extern u8 D_8010A0C0[];
-extern u8 D_8010A158[];
-extern u8 D_80100C0C[];
-extern u8 gDlgLineDone;
-extern u8 gShopMenuFrames;
-extern u8 gShopMenuCursor;
-extern u8 gShopMenuOpen;
-extern s16 D_8010D3D2;
-extern s32 gDlgTextDone;
-
 /* US 0x800CF904 */
 void Biobank_Menu(void) {
     if (gBiobankStep < 0) {
@@ -40,7 +26,7 @@ void Biobank_Menu(void) {
         return;
     }
     if (D_8010D3D2 == 0 && gDlgTextDone != 0) {
-        gShopMenuOpen = Shop_DrawMenu(D_80100C0C, 3, gShopMenuCursor, gShopMenuFrames);
+        gShopMenuOpen = Shop_DrawMenu(D_80100C0C[0], 3, gShopMenuCursor, gShopMenuFrames);
 #ifdef VERSION_JP
         if (gShopMenuFrames < 11) {
             gShopMenuFrames++;

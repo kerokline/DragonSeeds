@@ -7,19 +7,6 @@ u8 Shop_DrawMenu(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void Dlg_DrawNextIcon(void);
 void Shop_DrawButtonHelp(s32 arg0);
 
-extern s32 gWeaponShopStep;
-extern void *gDlgText;
-extern u8 D_800FA604[];
-extern u8 D_800F89C4[];
-extern void *D_800FAFD0[];
-extern u8 gDlgLineDone;
-extern u8 D_8010D29A;
-extern u8 gShopMenuCursor;
-extern u8 gShopMenuOpen;
-extern u8 gShopMenuFrames;
-extern s32 gDlgTextState[];
-extern s32 gDlgTextDone;
-
 /* US 0x800C19D4 */
 void WeaponShop_Explain(void) {
     if (gWeaponShopStep < 0) {
@@ -32,11 +19,11 @@ void WeaponShop_Explain(void) {
         gShopMenuFrames = 0;
     }
     if (gDlgLineDone != 0 && gSprites[7].x == 0 &&
-        (gDlgTextState[6] != 0 || gDlgTextState[7] != 0) && D_8010D29A != 0) {
+        (gDlgTextDone != 0 || gDlgTextHasMore != 0) && D_8010D29A != 0) {
         Dlg_DrawNextIcon();
     }
 #ifdef VERSION_JP
-    gShopMenuOpen = Shop_DrawMenu(D_800F89C4, 2, gShopMenuCursor, gShopMenuFrames);
+    gShopMenuOpen = Shop_DrawMenu(D_800F89C4[0], 2, gShopMenuCursor, gShopMenuFrames);
     if (gShopMenuFrames < 12) {
         gShopMenuFrames++;
     }
@@ -77,7 +64,7 @@ void WeaponShop_Explain(void) {
     }
 #else
     if (gDlgTextDone != 0 || gDlgText != D_800FA604) {
-        gShopMenuOpen = Shop_DrawMenu(D_800F89C4, 2, gShopMenuCursor, gShopMenuFrames);
+        gShopMenuOpen = Shop_DrawMenu(D_800F89C4[0], 2, gShopMenuCursor, gShopMenuFrames);
         if (gShopMenuFrames < 12 && gPadPaused == 0) {
             gShopMenuFrames++;
         }

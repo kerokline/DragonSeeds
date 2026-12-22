@@ -7,29 +7,6 @@ void Snd_PlaySe(s32 arg0);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 void Dlg_DrawNextIcon(void);
 
-typedef struct {
-    s32 unk0[6];
-    s32 unk18;
-    s32 unk1C;
-} UnkD128;
-
-extern s32 gBiobankStep;
-extern void *gDlgText;
-extern u8 D_80109B40[];
-extern u8 D_801098E0[];
-extern u8 D_8010A028[];
-extern u8 D_80109F1C[];
-extern u8 D_80109DA0[];
-extern u8 D_80109D08[];
-extern u8 D_80109C70[];
-extern u8 D_80109BD8[];
-extern u8 gDlgLineDone;
-extern u8 D_8010D3D0;
-extern u8 gShopSlideStep;
-extern s16 D_80100BDC;
-extern UnkD128 gDlgTextState;
-extern s32 gDlgTextDone;
-
 /* US 0x800CF620 */
 void Biobank_Greet(void) {
     if (gBiobankStep < 0) {
@@ -65,7 +42,7 @@ void Biobank_Greet(void) {
     }
     if (gDlgLineDone != 0 && gSprites[7].x == 0 &&
         gSprites[6].r == 0x80) {
-        if (gDlgTextState.unk18 != 0 || gDlgTextState.unk1C != 0) {
+        if (gDlgTextDone != 0 || gDlgTextHasMore != 0) {
             Dlg_DrawNextIcon();
         }
         if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0) {

@@ -11,12 +11,6 @@ void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 /* Functions in this overlay. */
 s32 Menu_OpenScale(s32 arg0, s32 arg1);
 
-extern s32 gSceneState[];
-extern s32 gSceneStep;
-extern s32 D_8010D200;
-extern s32 D_8010D230[];
-extern u8 D_800E4E88[][4];
-
 /* US 0x800A2C80 */
 void Home_Run(void) {
     s32 i;
@@ -124,7 +118,7 @@ void Home_Run(void) {
         gSprites[2].x = -0x8C;
         gSprites[2].y = i * 0x18 - 0x54;
         GsSortSprite(&gSprites[2], &gOt2[D_800972FC], 0);
-        if (D_8010D200 == i && D_8010D230[1] != 0) {
+        if (gSceneState[2] == i && D_8010D230[1] != 0) {
             gSprites[3].cy = 0x1E7;
         } else {
             gSprites[3].cy = 0x1E6;

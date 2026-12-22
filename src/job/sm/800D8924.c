@@ -3,25 +3,6 @@
 /* Functions in the US exe that are not named yet. */
 void GsSortFastSprite(void *arg0, void *arg1, s32 arg2);
 
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
-} Unk8;
-
-extern Unk24 D_8010DDA0;
-extern Unk24 D_8010DDF0;
-extern Unk24 D_8010DEA8[];
-extern Unk24 D_8010DE60[];
-extern Unk24 D_8010DF18[];
-extern Unk24 D_8010DCC0[];
-extern Unk24 D_8010DD30[];
-extern Unk24 D_8010DBC0[];
-extern s32 gMuscleGameState;
-extern Unk8 gMiniGameRects[];
-extern u16 D_8010CDF0[];
-
 /* US 0x800D8924 */
 void MuscleGame_DrawResult(void) {
     GsSortFastSprite(&D_8010DDA0, &gOt2[D_800972FC], 1);
@@ -41,10 +22,10 @@ void MuscleGame_DrawResult(void) {
     GsSortFastSprite(&D_8010DBC0[2], &gOt2[D_800972FC], 0);
     GsSortFastSprite(&D_8010DBC0[3], &gOt2[D_800972FC], 0);
     if (gMuscleGameState == 8) {
-        D_8010DD30[0].u = gMiniGameRects[D_8010CDF0[0]].unk0;
-        D_8010DD30[0].v = gMiniGameRects[D_8010CDF0[0]].unk2;
-        D_8010DD30[0].w = gMiniGameRects[D_8010CDF0[0]].unk4;
-        D_8010DD30[0].h = gMiniGameRects[D_8010CDF0[0]].unk6;
+        D_8010DD30[0].u = gMiniGameRects[D_8010CDF0[0]].x;
+        D_8010DD30[0].v = gMiniGameRects[D_8010CDF0[0]].y;
+        D_8010DD30[0].w = gMiniGameRects[D_8010CDF0[0]].w;
+        D_8010DD30[0].h = gMiniGameRects[D_8010CDF0[0]].h;
         GsSortFastSprite(&D_8010DD30[0], &gOt2[D_800972FC], 0);
         GsSortFastSprite(&D_8010DD30[2], &gOt2[D_800972FC], 0);
     } else {

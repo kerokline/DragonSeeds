@@ -1,9 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s16 x, y, w, h;
-} Rect8;
+#include "sm.h"
 
 void printf(char *);
 void FntLoad(s32, s32);
@@ -15,11 +10,6 @@ void Text_Init(void);
 void Text_LoadFont(void);
 void Tim_LoadAt(s32, s32, s32, s32, s32);
 void DrawSync(s32);
-
-extern char D_8009D894[];
-extern char D_8009D898[];
-extern Rect8 D_800E4A8C[];
-extern s32 gSceneStep;
 
 /* US 0x8009FEB8 */
 void Town_Load(void) {

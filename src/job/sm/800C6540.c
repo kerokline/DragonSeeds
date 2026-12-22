@@ -16,24 +16,7 @@ void Dlg_ResetText(void);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
-extern Unk24 D_8010DB20;
-extern Unk24 D_8010D328;
-extern Unk24 D_8010DB48;
-extern s32 D_8010DAE0;
-extern u8 gShopMenuFrames;
-extern u8 D_8010D322;
-extern u8 gShopSlideStep;
-extern s32 gShopFrameCount;
-extern u8 gShopMenuOpen;
-extern u8 gShopMenuCursor;
-extern u8 D_800FCEA4;
-extern s16 D_8010D380;
-extern s32 gJunkDayItems[];
 extern u8 gShopGearKind;
-extern u8 D_8010D323;
-extern u8 D_8010D34C;
-extern u8 gChoiceCursor;
-extern s32 gJunkShopStep;
 
 /* US 0x800C6540 */
 void JunkShop_Init(void) {
@@ -78,7 +61,7 @@ void JunkShop_Init(void) {
         D_8010DB48.y = i * 24 + 0x38;
         GsSortSprite(&D_8010DB48, &gOt2[D_800972FC], 1);
     }
-    D_8010DAE0 = 0x40000000;
+    D_8010DAE0.attribute = 0x40000000;
     Tim_LoadBackground(4);
     Portrait_Load(0);
     gSprites[7].x = 0x100;

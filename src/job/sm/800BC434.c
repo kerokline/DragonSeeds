@@ -20,24 +20,10 @@
 #define DT_UNPAUSED (gPadPaused == 0)
 #endif
 
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-} UnkD128;
-
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
-
-extern UnkD128 gDlgTextState;
-extern s32 gDlgTextDone;
 
 /* US 0x800BC434, JP 0x800BA0D4 */
 void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
@@ -85,7 +71,7 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         gDlgTextState.unk8 = 0;
         gDlgTextState.unkC = DT_COLS * 3;
         gDlgTextState.unk10 = 0;
-        gDlgTextState.unk1C = 0;
+        gDlgTextHasMore = 0;
         gDlgTextState.unk0 = 1;
     case 1:
         v = (text + gDlgTextState.unk4)[gDlgTextState.unk8];
@@ -118,7 +104,7 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             break;
         }
         gDlgTextState.unk0 = 3;
-        gDlgTextState.unk1C = 1;
+        gDlgTextHasMore = 1;
     case 3:
         if (gPadPressed & SM_PAD_CLOSE) {
             Snd_PlaySe(3);

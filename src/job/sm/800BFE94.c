@@ -1,12 +1,7 @@
-#include "common.h"
+#include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
 void printf(void *arg0, s32 arg1);
-
-extern s32 D_800E4F20[];
-extern s32 D_800E4F38[];
-extern u8 D_8009DE64[];
-extern u8 D_8009DE6C[];
 
 /* US 0x800BFE94 */
 s32 Gear_Level(s32 arg0, s32 arg1) {

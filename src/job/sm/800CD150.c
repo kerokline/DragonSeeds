@@ -14,25 +14,6 @@ void Shop_DrawButtonHelp(s32 arg0);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
-extern s32 gBreedStep;
-extern void *gDlgText;
-extern u8 D_80102B6C[];
-extern u8 gDlgEmptyLine[];
-extern u8 gDlgLineDone;
-extern u8 D_8010D38E;
-extern s32 gDlgTextDone;
-extern s32 gShopFrameCount;
-extern Unk24 D_8010DB20;
-extern u8 gShopMenuOpen;
-#ifdef VERSION_JP
-extern s16 (*D_80103464[])[13];
-/* gDlgTextState[6] is gDlgTextDone and gDlgTextState[7] is gDlgTextHasMore. */
-extern s32 gDlgTextState[9];
-#else
-extern s16 (*D_80103464[])[19];
-#endif
-extern s32 gBreedSpecies;
-
 /* US 0x800CD150 */
 #ifdef VERSION_JP
 /* The JP body draws a box while the text runs and has no page index in the
@@ -91,7 +72,7 @@ void Breed_PickSpecies(void) {
         }
     }
     if (gPadPressed & SM_PAD_OK) {
-        if ((gDlgTextState[7] != 0 || gDlgTextState[6] != 0) && gShopMenuOpen != 0) {
+        if ((gDlgTextHasMore != 0 || gDlgTextDone != 0) && gShopMenuOpen != 0) {
             if (gDlgText == D_80102B6C) {
                 Snd_PlaySe(3);
                 gDlgText = gDlgEmptyLine;

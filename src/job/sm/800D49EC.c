@@ -1,16 +1,5 @@
 #include "sm.h"
 
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 unkD;
-    /* 0x0E */ u8 unkE;
-} UnkD968;
-
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 void Snd_StopSe(s32 arg0);
@@ -19,29 +8,6 @@ void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 s32 Rng_Range(s32 arg0);
 void Snd_PlaySe(s32 arg0);
-
-extern u8 D_80100BDA;
-extern Unk24 D_8010D878;
-extern Unk24 D_8010D8A8;
-extern Unk24 D_8010D8D8[4];
-extern UnkD968 D_8010D968;
-extern s16 D_8010D87C;
-extern s16 D_8010D8AC;
-extern s16 D_8010D8DC;
-extern s16 D_8010D96C;
-extern s16 D_8010D418[];
-extern s16 D_8010D588[];
-extern s16 D_8010D6F8[];
-extern s16 D_8010D860[];
-extern s16 D_8010D868[];
-extern s16 D_8010D870[];
-extern u8 D_8010AE30;
-extern u8 D_8010AE31;
-extern s16 D_8010AE32;
-extern u8 D_8010D417;
-extern s32 gBreedSpecies;
-extern s32 gBreedStep;
-extern u32 gShopFrameCount;
 
 /* JP has no pause test. */
 #ifdef VERSION_JP
@@ -115,7 +81,7 @@ void Breed_DrawTanks(u8 mode) {
             D_8010D8D8[i].h = 0x70;
             D_8010D8D8[i].y = -0x58;
         } while (++i < 4);
-        D_8010D968.unk0 = 0x51000000;
+        D_8010D968.attribute = 0x51000000;
         for (i = 0; i < 0xB4; i++) {
             D_8010D418[i] = D_8010D878.x + (s16)(Rng_Range(0x20) + 0x10);
             D_8010D588[i] = Rng_Range(0x90) - 0x68;
@@ -210,7 +176,7 @@ void Breed_DrawTanks(u8 mode) {
     if (mode != 0) {
         if (BF_UNPAUSED) {
             D_8010D878.x -= D_8010D417;
-            D_8010D8AC = D_8010D878.x - 0x10;
+            D_8010D8A8.x = D_8010D878.x - 0x10;
         }
     }
     if (BF_UNPAUSED) {
@@ -234,27 +200,28 @@ void Breed_DrawTanks(u8 mode) {
                               0x1FA + i);
             }
         }
-        D_8010D968.unk4 += 0x82;
+        D_8010D968.x += 0x82;
     }
 
     sp28 = D_8010D878.x;
-    sp30 = D_8010D8AC;
+    sp30 = D_8010D8A8.x;
     sp38 = D_8010D8D8[0].x;
     sp40 = D_8010D8D8[0].y;
-    sp48 = D_8010D96C;
+    sp48 = D_8010D968.x;
 
     SPRITE_COLOR(D_8010D878, sp28)
-    D_8010D87C = sp28;
+    D_8010D878.x = sp28;
     SPRITE_COLOR(D_8010D8A8, sp30)
-    D_8010D8AC = sp30;
+    D_8010D8A8.x = sp30;
 
     for (m = 0; m < 4; m++) {
         D_8010D8D8[0].x = sp38 + m * 0x82;
         if (BF_UNPAUSED) {
-            if (!(gShopFrameCount & 1) && D_8010D868[m] == 0) {
+            /* REFACTOR(view): the frame count, read without a sign. */
+            if (!((u32)gShopFrameCount & 1) && D_8010D868[m] == 0) {
                 D_8010D860[m]--;
             }
-            if (gShopFrameCount % 5 == 0 && D_8010D868[m] == 1) {
+            if ((u32)gShopFrameCount % 5 == 0 && D_8010D868[m] == 1) {
                 D_8010D860[m]++;
             }
         }
@@ -267,7 +234,7 @@ void Breed_DrawTanks(u8 mode) {
         }
         GsSortSprite(&D_8010D8D8[m], &gOt3[D_800972FC], 1);
     }
-    D_8010D8DC = sp38;
+    D_8010D8D8[0].x = sp38;
 
     for (k = 0; k < 0x3C; k++) {
         for (i = 0; i < 3; i++) {
@@ -303,33 +270,33 @@ void Breed_DrawTanks(u8 mode) {
             } else {
                 c = 0x80;
             }
-            D_8010D968.unk0 = 0x51000000;
-            D_8010D968.unk6 = D_8010D588[i + k * 3];
-            D_8010D968.unk8 = D_8010D968.unkA = D_8010D6F8[i + k * 3];
-            D_8010D968.unkE = c;
+            D_8010D968.attribute = 0x51000000;
+            D_8010D968.y = D_8010D588[i + k * 3];
+            D_8010D968.w = D_8010D968.h = D_8010D6F8[i + k * 3];
+            D_8010D968.b = c;
             if (c > 0x40) {
-                D_8010D968.unkC = D_8010D968.unkD = c - 0x40;
+                D_8010D968.r = D_8010D968.g = c - 0x40;
             } else {
-                D_8010D968.unkC = D_8010D968.unkD = c;
+                D_8010D968.r = D_8010D968.g = c;
             }
             for (m = 0; m < 4; m++) {
-                D_8010D968.unk4 = D_8010D418[i + k * 3] + m * 0x82;
-                if (D_8010D968.unk6 > D_8010D878.y + 8 &&
-                    D_8010D968.unk6 < D_8010D878.y + 0x90) {
+                D_8010D968.x = D_8010D418[i + k * 3] + m * 0x82;
+                if (D_8010D968.y > D_8010D878.y + 8 &&
+                    D_8010D968.y < D_8010D878.y + 0x90) {
                     GsSortBoxFill(&D_8010D968, &gOt3[D_800972FC],
                                   (u16)(((i + 1) * (k + 1)) % 2));
                 }
             }
-            D_8010D968.unk4 = sp48;
-            if (D_8010D968.unk6 < D_8010D878.y) {
+            D_8010D968.x = sp48;
+            if (D_8010D968.y < D_8010D878.y) {
                 D_8010D418[i + k * 3] = D_8010D878.x + (s16)(r1 + 0x10);
                 D_8010D588[i + k * 3] = D_8010D878.y + D_8010D878.h;
             }
         }
     }
-    D_8010D87C = sp28;
-    D_8010D8AC = sp30;
+    D_8010D878.x = sp28;
+    D_8010D8A8.x = sp30;
     D_8010D8D8[0].x = sp38;
     D_8010D8D8[0].y = sp40;
-    D_8010D968.unk4 = sp48;
+    D_8010D968.x = sp48;
 }

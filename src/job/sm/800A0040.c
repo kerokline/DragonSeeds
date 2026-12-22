@@ -73,31 +73,8 @@ typedef struct {
 #define getaddr(p) (u32)(((PTag *)(p))->addr)
 #define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
 
-extern s32 gTownMapStep;
-extern s32 D_8010D228;
-extern s32 D_8010D230[];
-extern s32 gSceneState[];
-extern s32 D_8010D250;
-extern s32 D_8010D288[];
-extern s32 D_8010D150;
-extern s32 D_8010D190[];
 extern Prim0C D_8010D0C0[];
 extern Prim0C D_8010D0E0[];
-extern char D_8009D8A4[];
-extern char D_8009D8B0[];
-extern s32 D_800E4C6C[][3];
-extern u8 D_800E4694[][6];
-extern s32 D_800E4BEC[][2];
-extern s32 D_800E4C2C[][2];
-extern s16 D_800E4BCC[][2];
-extern s16 D_800E4B6C[][6];
-extern s32 D_800E4AE4[][4];
-extern u8 gDigitRects[][4];
-extern s16 gMonthNames[][9];
-#ifdef VERSION_JP
-/* JP-only: the four glyphs of the date label. */
-extern s16 D_800E0318_jp[];
-#endif
 
 /* US 0x800A0040 */
 void TownMap_Run(void) {
@@ -130,7 +107,7 @@ void TownMap_Run(void) {
         Sprite_Set(7, 1, 0x1C0, 0x100, 0x1000000, 0x90, 0x10, 0xB0, 0xE0, 0, 0, 0x2C0, 0x1F2);
         Sprite_Set(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
         Sprite_Set(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
-        D_8010D250 = gSceneState[0];
+        D_8010D230[8] = gSceneState[0];
         File_Load(D_8009D8A4, 0x80160000);
         Tim_LoadBackground(0);
         if (gSave[0].unk320[0].unk0 != 0) {

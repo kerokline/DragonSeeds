@@ -8,16 +8,6 @@
 
 void Snd_PlaySe(s32 arg0);
 
-/* JP keeps the text at offset 0 of each record. */
-typedef struct {
-#ifdef VERSION_JP
-    /* 0x00 */ s16 unk4C[18];
-#else
-    /* 0x00 */ u8 unk0[0x4C];
-    /* 0x4C */ s16 unk4C[18];
-#endif
-} Unk95C;
-
 #ifdef VERSION_JP
 /* JP-only: five glyphs after the number. JP 0x800C52C4 reads it too, so
  * it is a shared object, not a local initializer. */
@@ -26,9 +16,6 @@ typedef struct {
 } Tail5;
 extern Tail5 D_8009C784_jp;
 #endif
-extern Unk95C *D_8010095C[];
-extern s32 gJunkDayItems[];
-extern s16 D_8010D380;
 
 /* US 0x800C8AEC */
 void Item_RaiseStat(s16 *p, s16 a, s16 b) {
@@ -59,36 +46,36 @@ void Item_RaiseStat(s16 *p, s16 a, s16 b) {
     q = t / 10;
 #ifdef VERSION_JP
     if (q == 0) {
-        D_8010095C[gJunkDayItems[D_8010D380]]->unk4C[gJunkDayItems[D_8010D380] / 5 + 3] = t + 0x21;
+        JUNK_PRICE(gJunkDayItems[D_8010D380])[gJunkDayItems[D_8010D380] / 5 + 3] = t + 0x21;
         for (i = gJunkDayItems[D_8010D380] / 5 + 4; i < gJunkDayItems[D_8010D380] / 5 + 9; i++) {
-            D_8010095C[gJunkDayItems[D_8010D380]]->unk4C[i] = tail.v[i - (gJunkDayItems[D_8010D380] / 5 + 4)];
+            JUNK_PRICE(gJunkDayItems[D_8010D380])[i] = tail.v[i - (gJunkDayItems[D_8010D380] / 5 + 4)];
         }
         for (i = gJunkDayItems[D_8010D380] / 5 + 9; i < 13; i++) {
-            D_8010095C[gJunkDayItems[D_8010D380]]->unk4C[i] = 0;
+            JUNK_PRICE(gJunkDayItems[D_8010D380])[i] = 0;
         }
     } else {
-        D_8010095C[gJunkDayItems[D_8010D380]]->unk4C[gJunkDayItems[D_8010D380] / 5 + 3] = q + 0x21;
-        D_8010095C[gJunkDayItems[D_8010D380]]->unk4C[gJunkDayItems[D_8010D380] / 5 + 4] = t - (s16)(f / 10.0f) * 10 + 0x21;
+        JUNK_PRICE(gJunkDayItems[D_8010D380])[gJunkDayItems[D_8010D380] / 5 + 3] = q + 0x21;
+        JUNK_PRICE(gJunkDayItems[D_8010D380])[gJunkDayItems[D_8010D380] / 5 + 4] = t - (s16)(f / 10.0f) * 10 + 0x21;
         for (i = gJunkDayItems[D_8010D380] / 5 + 5; i < gJunkDayItems[D_8010D380] / 5 + 10; i++) {
-            D_8010095C[gJunkDayItems[D_8010D380]]->unk4C[i] = tail.v[i - (gJunkDayItems[D_8010D380] / 5 + 5)];
+            JUNK_PRICE(gJunkDayItems[D_8010D380])[i] = tail.v[i - (gJunkDayItems[D_8010D380] / 5 + 5)];
         }
         for (i = gJunkDayItems[D_8010D380] / 5 + 10; i < 13; i++) {
-            D_8010095C[gJunkDayItems[D_8010D380]]->unk4C[i] = 0;
+            JUNK_PRICE(gJunkDayItems[D_8010D380])[i] = 0;
         }
     }
 #else
     if (q == 0) {
-        D_8010095C[gJunkDayItems[D_8010D380]]->unk4C[0] = t + 0x5B6;
-        D_8010095C[gJunkDayItems[D_8010D380]]->unk4C[1] = 0x5B0;
+        JUNK_PRICE(gJunkDayItems[D_8010D380])[0] = t + 0x5B6;
+        JUNK_PRICE(gJunkDayItems[D_8010D380])[1] = 0x5B0;
         for (i = 2; i < 18; i++) {
-            *(D_8010095C[gJunkDayItems[D_8010D380]]->unk4C + i) = 0;
+            JUNK_PRICE(gJunkDayItems[D_8010D380])[i] = 0;
         }
     } else {
-        D_8010095C[gJunkDayItems[D_8010D380]]->unk4C[0] = q + 0x5B6;
-        D_8010095C[gJunkDayItems[D_8010D380]]->unk4C[1] = t - (s16)(f / 10.0f) * 10 + 0x5B6;
-        D_8010095C[gJunkDayItems[D_8010D380]]->unk4C[2] = 0x5B0;
+        JUNK_PRICE(gJunkDayItems[D_8010D380])[0] = q + 0x5B6;
+        JUNK_PRICE(gJunkDayItems[D_8010D380])[1] = t - (s16)(f / 10.0f) * 10 + 0x5B6;
+        JUNK_PRICE(gJunkDayItems[D_8010D380])[2] = 0x5B0;
         for (i = 3; i < 18; i++) {
-            *(D_8010095C[gJunkDayItems[D_8010D380]]->unk4C + i) = 0;
+            JUNK_PRICE(gJunkDayItems[D_8010D380])[i] = 0;
         }
     }
 #endif

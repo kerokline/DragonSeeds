@@ -1,10 +1,5 @@
 #include "sm.h"
 
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-} CellPos;
-
 /* Functions in the US exe that are not named yet. */
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
@@ -39,41 +34,6 @@ void SpecialGame_DrawTextBox(void);
 void SpecialGame_DrawBackground(void);
 void SpecialGame_DrawPickIcon(void);
 void SpecialGame_DrawStartIcon(void);
-
-extern u8 D_8009FD74[];
-extern u16 D_8010AE54;
-extern s16 D_8010AE56;
-extern u32 D_8010AE5C;
-extern u32 D_8010AE60;
-extern u8 D_8010C1D4[];
-extern u8 D_8010C26C[];
-extern u8 D_8010C304[];
-extern u8 D_8010C39C[];
-extern u8 D_8010C434[];
-extern u8 D_8010C4CC[];
-extern u8 D_8010C564[];
-extern u8 D_8010C5FC[];
-extern u8 D_8010C708[];
-extern u8 D_8010C7A0[];
-extern u8 D_8010C838[];
-extern u8 D_8010C944[];
-extern u8 D_8010C9DC[];
-extern u8 D_8010CA74[];
-extern u8 D_8010CB0C[];
-extern u16 D_8010CF58[];
-extern u16 D_8010CFD0[];
-extern u8 gTrainingClassTable[3][6];
-extern u16 D_8010D0B6;
-extern u16 D_8010D0B8;
-extern u16 D_8010D0BA;
-extern u16 D_8010D0BE;
-extern Unk24 D_8010DBC0[];
-extern s32 gDlgTextDone;
-extern s32 gDlgTextState[];
-extern UnkAE40 gMiniGame;
-extern s32 gSpecialGameState;
-extern CellPos gTileCellPos[];
-extern u16 gTileCells[8];
 
 /* JP has no pause test (the US-only Pad_DisconnectPause), other buttons,
  * and a shorter wait before the help panel. */
@@ -169,16 +129,16 @@ void SpecialTraining_Run(void) {
                     Snd_PlaySe(0x10);
                 }
             }
-            if (D_8010AE5C >= 0xD3) {
+            if (gMiniGame.unk1C >= 0xD3) {
                 gSpecialGameState = 2;
-                D_8010D0B6 = Rng_Range(3);
+                gTileCells[3] = Rng_Range(3);
                 Dlg_ResetText();
                 SpecialGame_FixTiles();
             }
             SpecialGame_DrawTiles();
             break;
         case 2:
-            switch (D_8010D0B6) {
+            switch (gTileCells[3]) {
             case 0:
                 Dlg_DrawText(D_8010C944, 8, 0xAC, -1, -1);
                 break;
@@ -190,20 +150,20 @@ void SpecialTraining_Run(void) {
                 break;
             }
             if (gDlgTextDone != 0) {
-                switch (D_8010D0B8) {
+                switch (gTileCells[4]) {
                 case 0:
                     if (gPadPressed & 0x1000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 8;
+                        gTileCells[4] = 8;
                     } else if (gPadPressed & 0x4000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 4;
+                        gTileCells[4] = 4;
                     } else if (gPadPressed & 0x2000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 1;
+                        gTileCells[4] = 1;
                     } else if (gPadPressed & 0x8000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 3;
+                        gTileCells[4] = 3;
                     } else if (gPadPressed & ST_PAD_PICK) {
                         gSpecialGameState = 3;
                     }
@@ -211,16 +171,16 @@ void SpecialTraining_Run(void) {
                 case 1:
                     if (gPadPressed & 0x1000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 9;
+                        gTileCells[4] = 9;
                     } else if (gPadPressed & 0x4000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 5;
+                        gTileCells[4] = 5;
                     } else if (gPadPressed & 0x2000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 2;
+                        gTileCells[4] = 2;
                     } else if (gPadPressed & 0x8000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 0;
+                        gTileCells[4] = 0;
                     } else if (gPadPressed & ST_PAD_PICK) {
                         gSpecialGameState = 3;
                     }
@@ -228,16 +188,16 @@ void SpecialTraining_Run(void) {
                 case 2:
                     if (gPadPressed & 0x1000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 10;
+                        gTileCells[4] = 10;
                     } else if (gPadPressed & 0x4000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 6;
+                        gTileCells[4] = 6;
                     } else if (gPadPressed & 0x2000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 3;
+                        gTileCells[4] = 3;
                     } else if (gPadPressed & 0x8000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 1;
+                        gTileCells[4] = 1;
                     } else if (gPadPressed & ST_PAD_PICK) {
                         gSpecialGameState = 3;
                     }
@@ -245,16 +205,16 @@ void SpecialTraining_Run(void) {
                 case 3:
                     if (gPadPressed & 0x1000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 11;
+                        gTileCells[4] = 11;
                     } else if (gPadPressed & 0x4000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 7;
+                        gTileCells[4] = 7;
                     } else if (gPadPressed & 0x2000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 0;
+                        gTileCells[4] = 0;
                     } else if (gPadPressed & 0x8000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 2;
+                        gTileCells[4] = 2;
                     } else if (gPadPressed & ST_PAD_PICK) {
                         gSpecialGameState = 3;
                     }
@@ -262,16 +222,16 @@ void SpecialTraining_Run(void) {
                 case 4:
                     if (gPadPressed & 0x1000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 0;
+                        gTileCells[4] = 0;
                     } else if (gPadPressed & 0x4000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 8;
+                        gTileCells[4] = 8;
                     } else if (gPadPressed & 0x2000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 5;
+                        gTileCells[4] = 5;
                     } else if (gPadPressed & 0x8000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 7;
+                        gTileCells[4] = 7;
                     } else if (gPadPressed & ST_PAD_PICK) {
                         gSpecialGameState = 3;
                     }
@@ -279,16 +239,16 @@ void SpecialTraining_Run(void) {
                 case 5:
                     if (gPadPressed & 0x1000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 1;
+                        gTileCells[4] = 1;
                     } else if (gPadPressed & 0x4000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 9;
+                        gTileCells[4] = 9;
                     } else if (gPadPressed & 0x2000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 6;
+                        gTileCells[4] = 6;
                     } else if (gPadPressed & 0x8000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 4;
+                        gTileCells[4] = 4;
                     } else if (gPadPressed & ST_PAD_PICK) {
                         gSpecialGameState = 3;
                     }
@@ -296,16 +256,16 @@ void SpecialTraining_Run(void) {
                 case 6:
                     if (gPadPressed & 0x1000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 2;
+                        gTileCells[4] = 2;
                     } else if (gPadPressed & 0x4000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 10;
+                        gTileCells[4] = 10;
                     } else if (gPadPressed & 0x2000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 7;
+                        gTileCells[4] = 7;
                     } else if (gPadPressed & 0x8000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 5;
+                        gTileCells[4] = 5;
                     } else if (gPadPressed & ST_PAD_PICK) {
                         gSpecialGameState = 3;
                     }
@@ -313,16 +273,16 @@ void SpecialTraining_Run(void) {
                 case 7:
                     if (gPadPressed & 0x1000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 3;
+                        gTileCells[4] = 3;
                     } else if (gPadPressed & 0x4000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 11;
+                        gTileCells[4] = 11;
                     } else if (gPadPressed & 0x2000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 4;
+                        gTileCells[4] = 4;
                     } else if (gPadPressed & 0x8000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 6;
+                        gTileCells[4] = 6;
                     } else if (gPadPressed & ST_PAD_PICK) {
                         gSpecialGameState = 3;
                     }
@@ -330,16 +290,16 @@ void SpecialTraining_Run(void) {
                 case 8:
                     if (gPadPressed & 0x1000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 4;
+                        gTileCells[4] = 4;
                     } else if (gPadPressed & 0x4000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 0;
+                        gTileCells[4] = 0;
                     } else if (gPadPressed & 0x2000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 9;
+                        gTileCells[4] = 9;
                     } else if (gPadPressed & 0x8000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 11;
+                        gTileCells[4] = 11;
                     } else if (gPadPressed & ST_PAD_PICK) {
                         gSpecialGameState = 3;
                     }
@@ -347,16 +307,16 @@ void SpecialTraining_Run(void) {
                 case 9:
                     if (gPadPressed & 0x1000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 5;
+                        gTileCells[4] = 5;
                     } else if (gPadPressed & 0x4000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 1;
+                        gTileCells[4] = 1;
                     } else if (gPadPressed & 0x2000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 10;
+                        gTileCells[4] = 10;
                     } else if (gPadPressed & 0x8000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 8;
+                        gTileCells[4] = 8;
                     } else if (gPadPressed & ST_PAD_PICK) {
                         gSpecialGameState = 3;
                     }
@@ -364,16 +324,16 @@ void SpecialTraining_Run(void) {
                 case 10:
                     if (gPadPressed & 0x1000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 6;
+                        gTileCells[4] = 6;
                     } else if (gPadPressed & 0x4000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 2;
+                        gTileCells[4] = 2;
                     } else if (gPadPressed & 0x2000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 11;
+                        gTileCells[4] = 11;
                     } else if (gPadPressed & 0x8000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 9;
+                        gTileCells[4] = 9;
                     } else if (gPadPressed & ST_PAD_PICK) {
                         gSpecialGameState = 3;
                     }
@@ -381,16 +341,16 @@ void SpecialTraining_Run(void) {
                 case 11:
                     if (gPadPressed & 0x1000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 7;
+                        gTileCells[4] = 7;
                     } else if (gPadPressed & 0x4000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 3;
+                        gTileCells[4] = 3;
                     } else if (gPadPressed & 0x2000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 8;
+                        gTileCells[4] = 8;
                     } else if (gPadPressed & 0x8000) {
                         Snd_PlaySe(0);
-                        D_8010D0B8 = 10;
+                        gTileCells[4] = 10;
                     } else if (gPadPressed & ST_PAD_PICK) {
                         gSpecialGameState = 3;
                     }
@@ -402,14 +362,14 @@ void SpecialTraining_Run(void) {
             SpecialGame_DrawCursor();
             SpecialGame_DrawRound();
 #ifdef VERSION_JP
-            if (gDlgTextState[4] > 0 || gDlgTextState[6] != 0) {
+            if (gDlgTextState.unk10 > 0 || gDlgTextDone != 0) {
                 SpecialGame_DrawPickIcon();
             }
 #else
             if (ST_UNPAUSED) {
                 gMiniGame.unk20++;
             }
-            if (D_8010AE60 >= 0x17 || gDlgTextDone != 0) {
+            if (gMiniGame.unk20 >= 0x17 || gDlgTextDone != 0) {
                 SpecialGame_DrawPickIcon();
             }
 #endif
@@ -444,7 +404,7 @@ void SpecialTraining_Run(void) {
             SpecialGame_DrawRound();
             break;
         case 4:
-            if (D_8010D0BE == 1) {
+            if (gTileCells[7] == 1) {
                 Fade_Start(0x10001, 0x1E, 0x50000000, 0);
                 switch (gSave[0].unk320[0].unk2) {
                 case 0:
@@ -524,8 +484,8 @@ void SpecialTraining_Run(void) {
                     gSpecialGameState = 8;
                 }
             }
-            if (D_8010AE56 == -8) {
-                switch (D_8010D0BA) {
+            if (gMiniGame.unk16 == -8) {
+                switch (gTileCells[5]) {
                 case 0:
                     Dlg_DrawText(D_8010C26C, 8, 0xAC, -1, -1);
                     break;
@@ -561,8 +521,8 @@ void SpecialTraining_Run(void) {
                     gSpecialGameState = 8;
                 }
             }
-            if (D_8010AE56 == -8) {
-                switch (D_8010D0BA) {
+            if (gMiniGame.unk16 == -8) {
+                switch (gTileCells[5]) {
                 case 0:
                     Dlg_DrawText(D_8010C434, 8, 0xAC, -1, -1);
                     break;
@@ -609,7 +569,7 @@ void SpecialTraining_Run(void) {
                     break;
                 }
             }
-            if (gDlgTextState[6] != 0 || gDlgTextState[7] != 0) {
+            if (gDlgTextDone != 0 || gDlgTextHasMore != 0) {
                 Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[(u32)gMiniGame.unk8 % 30], 0x38);
             } else {
                 Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CF58[(u32)gMiniGame.unk8 % 30], 0x38);
@@ -625,7 +585,7 @@ void SpecialTraining_Run(void) {
         case 9:
             if (gFade.unk6 == 0) {
                 if (gTrainingClassTable[gSave[0].unk320[0].unk28[1] % 3][gSave[0].unk320[0].unk28[0]] != 6 && gSave[0].unk320[0].unk0 != 2) {
-                    s16 t = gSave[0].unk320[0].unk46 + D_8010AE54;
+                    s16 t = gSave[0].unk320[0].unk46 + gMiniGame.unk14;
                     gSave[0].unk320[0].unk46 = t;
                     if (t >= 0x3E8) {
                         gSave[0].unk320[0].unk46 = 0x3E7;

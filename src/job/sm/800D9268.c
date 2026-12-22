@@ -5,10 +5,6 @@ void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB,
                    s32 argC);
 
-extern UnkAE40 gMiniGame;
-extern s16 gTileCells[8];
-extern s32 gSpecialGameState;
-
 /* US 0x800D9268 */
 void SpecialGame_Reset(void) {
     gMiniGame.unk0 = 0;

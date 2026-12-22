@@ -1,26 +1,5 @@
 #include "sm.h"
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} Tbl;
-
-extern Tbl gWeaponStats[];
-extern Tbl gReflectorStats[];
-extern u8 gDragonClassTable[][6];
-extern u8 gStageNameIndex[][6];
-extern s16 D_800E486C[];
-extern char D_8009E070[];
-extern char D_8009E078[];
-extern char D_8009E080[];
-extern char D_8009E088[];
-extern char D_8009E09C[];
-extern char D_8009E0B0[];
-extern char D_8009E0BC[];
 s32 Rng_Range(s32 arg0);
 void printf(char *, ...);
 

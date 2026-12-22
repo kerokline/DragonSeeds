@@ -1,34 +1,5 @@
 #include "sm.h"
 
-/* A PsyQ POLY_FT4 (libgpu.h layout). */
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u8 r0;
-    /* 0x05 */ u8 g0;
-    /* 0x06 */ u8 b0;
-    /* 0x07 */ u8 code;
-    /* 0x08 */ s16 x0;
-    /* 0x0A */ s16 y0;
-    /* 0x0C */ u8 u0;
-    /* 0x0D */ u8 v0;
-    /* 0x0E */ u16 clut;
-    /* 0x10 */ s16 x1;
-    /* 0x12 */ s16 y1;
-    /* 0x14 */ u8 u1;
-    /* 0x15 */ u8 v1;
-    /* 0x16 */ u16 tpage;
-    /* 0x18 */ s16 x2;
-    /* 0x1A */ s16 y2;
-    /* 0x1C */ u8 u2;
-    /* 0x1D */ u8 v2;
-    /* 0x1E */ u16 pad1;
-    /* 0x20 */ s16 x3;
-    /* 0x22 */ s16 y3;
-    /* 0x24 */ u8 u3;
-    /* 0x25 */ u8 v3;
-    /* 0x26 */ u16 pad2;
-} POLY_FT4;
-
 /* Functions in the US exe that are not named yet. */
 s32 Rng_Range(s32 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -50,24 +21,6 @@ void Shop_DrawFace(Unk24 a, Unk24 b);
 void Nursery_TakeDragon(void);
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
-
-extern u8 D_8009FB9C[];
-extern u8 gShopSlideStep;
-extern u8 gShopMenuCursor;
-extern u8 gDlgLineDone;
-extern u8 D_8010877C[];
-extern void *D_80109648[];
-extern u8 D_80109764[];
-extern s32 gDlgTextDone;
-extern s32 gDlgTextHasMore;
-extern POLY_FT4 D_8010D3E8;
-extern u8 D_8010D410;
-extern u8 D_8010D411;
-extern s32 gLabRoom;
-extern s32 gReceptionStep;
-extern s32 gNurseryStep;
-extern POLY_G4 D_8010DAB8;
-extern void *gDlgText;
 
 /* US 0x800D189C */
 void Nursery_ShowDragon(void) {

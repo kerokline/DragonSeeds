@@ -3,10 +3,6 @@
 /* Functions in the US exe that are not named yet. */
 void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
-extern s32 gMuscleGameState;
-extern Unk24 D_8010DE18[];
-extern Unk24 D_8010DE3C;
-
 /* US 0x800D90E4 */
 void MuscleGame_DrawConfirmIcon(void) {
     if (gMuscleGameState == 0) {
@@ -21,5 +17,5 @@ void MuscleGame_DrawConfirmIcon(void) {
         D_8010DE18[1].x = -0x98;
         D_8010DE18[1].y = 0x34;
     }
-    GsSortFastSprite(&D_8010DE3C, &gOt2[D_800972FC], 1);
+    GsSortFastSprite(&D_8010DE18[1], &gOt2[D_800972FC], 1);
 }

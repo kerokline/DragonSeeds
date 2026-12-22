@@ -32,15 +32,6 @@ void Shop_DrawNumber(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 #endif
 
 extern u8 gShopGearKind;
-extern s16 gShopWeaponStats[][6];
-extern s16 gShopReflectorStats[][6];
-#ifdef VERSION_JP
-extern s16 D_800F6DF4[][2];
-#else
-extern s16 D_800F6DF4[][7];
-#endif
-extern s16 D_800F8780[][34];
-extern s16 D_800F884C[][COLS_1];
 
 /* US 0x800C490C */
 void Shop_DrawGearStats(s32 arg0) {
@@ -61,41 +52,41 @@ void Shop_DrawGearStats(s32 arg0) {
                 Text_DrawGlyph(D_800F8780[i][j], j * 8 + ROW_X, i * 16 + 0xB0, 0x30000);
             }
         }
-        Shop_DrawNumber(gShopWeaponStats[(u8)id][1], 0x60, 0xB0, 0x80);
+        Shop_DrawNumber(gShopWeaponStats[(u8)id].unk2, 0x60, 0xB0, 0x80);
         if (gSave[0].unk320[0].unk0 == 0) {
             Text_DrawGlyph(SIGN_PLUS, 0x80, 0xB0, 0x30000);
-            Shop_DrawNumber(gShopWeaponStats[(u8)id][1], DIFF_X0, 0xB0, 0x80);
-        } else if (gShopWeaponStats[(u8)id][1] >= gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0][1]) {
+            Shop_DrawNumber(gShopWeaponStats[(u8)id].unk2, DIFF_X0, 0xB0, 0x80);
+        } else if (gShopWeaponStats[(u8)id].unk2 >= gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk2) {
             Text_DrawGlyph(SIGN_PLUS, 0x80, 0xB0, 0x30000);
-            Shop_DrawNumber(gShopWeaponStats[(u8)id][1] - gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0][1],
+            Shop_DrawNumber(gShopWeaponStats[(u8)id].unk2 - gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk2,
                           DIFF_X0, 0xB0, 0x80);
         } else {
             Text_DrawGlyph(SIGN_MINUS, 0x80, 0xB0, 0x30000);
-            Shop_DrawNumber(gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0][1] - gShopWeaponStats[(u8)id][1],
+            Shop_DrawNumber(gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk2 - gShopWeaponStats[(u8)id].unk2,
                           DIFF_X0, 0xB0, 0x80);
         }
 #ifdef VERSION_JP
-        for (i = 0; i < gShopWeaponStats[(u8)id][5] / 3 + 1; i++) {
-            Text_DrawGlyph(D_800F6DF4[gShopWeaponStats[(u8)id][5]][i], i * 16 + 0x100, 0xB0, 0x30000);
+        for (i = 0; i < gShopWeaponStats[(u8)id].unkA / 3 + 1; i++) {
+            Text_DrawGlyph(D_800F6DF4[gShopWeaponStats[(u8)id].unkA][i], i * 16 + 0x100, 0xB0, 0x30000);
         }
 #else
-        for (i = 0; D_800F6DF4[gShopWeaponStats[(u8)id][5]][i] != 0 && i < 7; i++) {
-            Text_DrawGlyph(D_800F6DF4[gShopWeaponStats[(u8)id][5]][i], i * 8 + 0xF8, 0xB0, 0x30000);
+        for (i = 0; D_800F6DF4[gShopWeaponStats[(u8)id].unkA][i] != 0 && i < 7; i++) {
+            Text_DrawGlyph(D_800F6DF4[gShopWeaponStats[(u8)id].unkA][i], i * 8 + 0xF8, 0xB0, 0x30000);
         }
 #endif
-        Text_DrawGlyph(0x2F - (gShopWeaponStats[(u8)id][2] - 1) / 2, 0x68, 0xC0, 0x30000);
+        Text_DrawGlyph(0x2F - (gShopWeaponStats[(u8)id].unk4 - 1) / 2, 0x68, 0xC0, 0x30000);
         if (gSave[0].unk320[0].unk0 == 0 || gSave[0].unk320[0].unk6F[0].unk0 == 100) {
             Text_DrawGlyph(0x5AC, 0x80, 0xC0, 0x30000);
         } else {
-            Text_DrawGlyph(0x2F - (gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0][2] - 1) / 2, 0x7C, 0xC0, 0x30000);
+            Text_DrawGlyph(0x2F - (gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk4 - 1) / 2, 0x7C, 0xC0, 0x30000);
         }
-        Shop_DrawNumber(gShopWeaponStats[(u8)id][3], 0x50, 0xD0, 0x80);
-        Shop_DrawNumber((s16)(gShopWeaponStats[(u8)id][4] / 10), 0x60, 0xD0, 0x80);
-        base = gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0][3] + gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0][4] * 0.01;
-        if (gShopWeaponStats[(u8)id][3] >= 0) {
-            cur = gShopWeaponStats[(u8)id][3] + gShopWeaponStats[(u8)id][4] * 0.01;
+        Shop_DrawNumber(gShopWeaponStats[(u8)id].unk6, 0x50, 0xD0, 0x80);
+        Shop_DrawNumber((s16)(gShopWeaponStats[(u8)id].unk8 / 10), 0x60, 0xD0, 0x80);
+        base = gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk6 + gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk8 * 0.01;
+        if (gShopWeaponStats[(u8)id].unk6 >= 0) {
+            cur = gShopWeaponStats[(u8)id].unk6 + gShopWeaponStats[(u8)id].unk8 * 0.01;
         } else {
-            cur = gShopWeaponStats[(u8)id][3];
+            cur = gShopWeaponStats[(u8)id].unk6;
         }
         if (gSave[0].unk320[0].unk0 == 0) {
             Text_DrawGlyph(SIGN_PLUS, 0x80, 0xD0, 0x30000);
@@ -122,7 +113,7 @@ void Shop_DrawGearStats(s32 arg0) {
             }
             Shop_DrawNumber(i, FRAC_X, 0xD0, 0x80);
         }
-        Shop_DrawNumber(gShopWeaponStats[(u8)id][0] / 4, LAST_X, 0xD0, 0x80);
+        Shop_DrawNumber(gShopWeaponStats[(u8)id].unk0 / 4, LAST_X, 0xD0, 0x80);
         break;
     case 1:
         for (; i < 3; i++) {
@@ -130,39 +121,39 @@ void Shop_DrawGearStats(s32 arg0) {
                 Text_DrawGlyph(D_800F884C[i][j], j * 8 + ROW_X, i * 16 + 0xB0, 0x30000);
             }
         }
-        Shop_DrawNumber(gShopReflectorStats[(u8)id][2], 0x60, 0xB0, 0x80);
+        Shop_DrawNumber(gShopReflectorStats[(u8)id].unk4, 0x60, 0xB0, 0x80);
         if (gSave[0].unk320[0].unk0 == 0) {
             Text_DrawGlyph(SIGN_PLUS, 0x80, 0xB0, 0x30000);
-            Shop_DrawNumber(gShopReflectorStats[(u8)id][2], DIFF_X1, 0xB0, 0x80);
-        } else if (gShopReflectorStats[(u8)id][2] >= gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0][2]) {
+            Shop_DrawNumber(gShopReflectorStats[(u8)id].unk4, DIFF_X1, 0xB0, 0x80);
+        } else if (gShopReflectorStats[(u8)id].unk4 >= gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk4) {
             Text_DrawGlyph(SIGN_PLUS, 0x80, 0xB0, 0x30000);
-            Shop_DrawNumber(gShopReflectorStats[(u8)id][2] - gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0][2],
+            Shop_DrawNumber(gShopReflectorStats[(u8)id].unk4 - gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk4,
                           DIFF_X1, 0xB0, 0x80);
         } else {
             Text_DrawGlyph(SIGN_MINUS, 0x80, 0xB0, 0x30000);
-            Shop_DrawNumber(gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0][2] - gShopReflectorStats[(u8)id][2],
+            Shop_DrawNumber(gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk4 - gShopReflectorStats[(u8)id].unk4,
                           DIFF_X1, 0xB0, 0x80);
         }
-        Shop_DrawNumber(gShopReflectorStats[(u8)id][1], 0x60, 0xC0, 0x80);
+        Shop_DrawNumber(gShopReflectorStats[(u8)id].unk2, 0x60, 0xC0, 0x80);
         if (gSave[0].unk320[0].unk0 == 0) {
             Text_DrawGlyph(SIGN_PLUS, 0x80, 0xC0, 0x30000);
-            Shop_DrawNumber(gShopReflectorStats[(u8)id][1], DIFF_X2, 0xC0, 0x80);
-        } else if (gShopReflectorStats[(u8)id][1] >= gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0][1]) {
+            Shop_DrawNumber(gShopReflectorStats[(u8)id].unk2, DIFF_X2, 0xC0, 0x80);
+        } else if (gShopReflectorStats[(u8)id].unk2 >= gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk2) {
             Text_DrawGlyph(SIGN_PLUS, 0x80, 0xC0, 0x30000);
-            Shop_DrawNumber(gShopReflectorStats[(u8)id][1] - gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0][1],
+            Shop_DrawNumber(gShopReflectorStats[(u8)id].unk2 - gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk2,
                           DIFF_X2, 0xC0, 0x80);
         } else {
             Text_DrawGlyph(SIGN_MINUS, 0x80, 0xC0, 0x30000);
-            Shop_DrawNumber(gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0][1] - gShopReflectorStats[(u8)id][1],
+            Shop_DrawNumber(gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk2 - gShopReflectorStats[(u8)id].unk2,
                           DIFF_X2, 0xC0, 0x80);
         }
-        Shop_DrawNumber(gShopReflectorStats[(u8)id][3], 0x50, 0xD0, 0x80);
-        Shop_DrawNumber((s16)(gShopReflectorStats[(u8)id][4] / 10), 0x60, 0xD0, 0x80);
-        base = gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0][3] + gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0][4] * 0.01;
-        if (gShopReflectorStats[(u8)id][3] >= 0) {
-            cur = gShopReflectorStats[(u8)id][3] + gShopReflectorStats[(u8)id][4] * 0.01;
+        Shop_DrawNumber(gShopReflectorStats[(u8)id].unk6, 0x50, 0xD0, 0x80);
+        Shop_DrawNumber((s16)(gShopReflectorStats[(u8)id].unk8 / 10), 0x60, 0xD0, 0x80);
+        base = gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk6 + gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk8 * 0.01;
+        if (gShopReflectorStats[(u8)id].unk6 >= 0) {
+            cur = gShopReflectorStats[(u8)id].unk6 + gShopReflectorStats[(u8)id].unk8 * 0.01;
         } else {
-            cur = gShopReflectorStats[(u8)id][3];
+            cur = gShopReflectorStats[(u8)id].unk6;
         }
         if (gSave[0].unk320[0].unk0 == 0) {
             Text_DrawGlyph(SIGN_PLUS, 0x80, 0xD0, 0x30000);
@@ -189,7 +180,7 @@ void Shop_DrawGearStats(s32 arg0) {
             }
             Shop_DrawNumber(i, FRAC_X, 0xD0, 0x80);
         }
-        Shop_DrawNumber(gShopReflectorStats[(u8)id][0] / 4, LAST_X, 0xD0, 0x80);
+        Shop_DrawNumber(gShopReflectorStats[(u8)id].unk0 / 4, LAST_X, 0xD0, 0x80);
         break;
     }
 }

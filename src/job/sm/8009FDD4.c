@@ -1,9 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-extern s32 gSceneState[8];
-extern void (*gSmSceneFuncs[])(void);
-extern void (*D_8010D11C)(void);
+#include "sm.h"
 
 /* US 0x8009FDD4 */
 void Sm_Main(void) {

@@ -1,11 +1,7 @@
-#include "common.h"
-#include "exe.h"
+#include "sm.h"
 
 /* Functions in the US JOB/SM.X overlay that are not named yet. */
 void WeaponShop_RunStep(void);
-
-extern s32 gWeaponShopStep;
-extern s32 gShopFrameCount;
 
 /* US 0x800C62E8 */
 void WeaponShop_Run(void) {

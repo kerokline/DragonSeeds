@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "sm.h"
 
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
@@ -8,17 +7,6 @@ void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
-
-extern u8 gDragonClassTable[][6];
-extern u8 gStageNameIndex[][6];
-#ifdef VERSION_JP
-extern s16 gSpeciesNames[][8];
-extern s16 gStageNames[][3];
-#else
-extern s16 gSpeciesNames[][12];
-extern s16 gStageNames[][11];
-#endif
-extern s16 D_800E4680[];
 
 /* US 0x800A18AC */
 void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2) {

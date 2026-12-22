@@ -1,11 +1,7 @@
-#include "common.h"
-#include "exe.h"
+#include "sm.h"
 
 /* Functions in the US JOB/SM.X overlay that are not named yet. */
 void Lab_RunRoom(void);
-
-extern s32 gLabRoom;
-extern s32 gShopFrameCount;
 
 /* US 0x800D7184 */
 void Lab_Run(void) {

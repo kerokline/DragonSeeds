@@ -1,15 +1,13 @@
-#include "common.h"
-
-extern s32 gDlgTextState[9];
+#include "sm.h"
 
 /* US 0x800BF980 */
 void Dlg_ResetText(void) {
-    gDlgTextState[0] = 0;
-    gDlgTextState[4] = 0;
-    gDlgTextState[1] = 0;
-    gDlgTextState[2] = 0;
-    gDlgTextState[3] = 0;
-    gDlgTextState[6] = 0;
-    gDlgTextState[7] = 0;
-    gDlgTextState[8] = 0;
+    gDlgTextState.unk0 = 0;
+    gDlgTextState.unk10 = 0;
+    gDlgTextState.unk4 = 0;
+    gDlgTextState.unk8 = 0;
+    gDlgTextState.unkC = 0;
+    gDlgTextDone = 0;
+    gDlgTextHasMore = 0;
+    gDlgTextState.unk20 = 0;
 }

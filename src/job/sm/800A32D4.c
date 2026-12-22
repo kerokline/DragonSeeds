@@ -30,41 +30,6 @@ void Text_DrawLines(s16 *arg0, s16 arg1, s16 arg2);
 #define WS_SELL 5
 #endif
 
-typedef struct {
-    /* 0x0 */ s16 unk0;
-    /* 0x2 */ s16 unk2;
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ s16 unk6;
-    /* 0x8 */ s16 unk8;
-    /* 0xA */ s16 unkA;
-} UnkDEC90;
-
-extern char D_8009D928[];
-extern s32 D_8010D230[];
-extern s32 gSceneState[];
-extern s32 D_800E4F20[];
-extern s32 D_800E4EF4[];
-extern u8 D_800E4F00[][2];
-extern s16 D_800E4F08[];
-#ifdef VERSION_JP
-extern s16 D_800E47B8[][25];
-#else
-extern s16 D_800E47B8[][45];
-#endif
-extern s16 D_800E472C[];
-extern s16 D_800E4682;
-extern s16 D_800E4688;
-extern s16 D_800E4EA4[];
-extern UnkDEC90 gWeaponStats[];
-#ifdef VERSION_JP
-extern s16 gWeaponNames[][8];
-extern s16 gTypeNames[][2];
-extern s16 D_800E0352_jp;
-#else
-extern s16 gWeaponNames[][12];
-extern s16 gTypeNames[][7];
-#endif
-
 /* US 0x800A32D4 */
 void WeaponStorage_Run(void) {
     u8 buf[100];
@@ -431,7 +396,7 @@ void WeaponStorage_Run(void) {
             Text_DrawGlyph(g, 0x80, 0xB0, 3);
             Text_DrawNumber(k, 0x90, 0xB0, 3);
 #ifdef VERSION_JP
-            Text_DrawGlyph(D_800E0352_jp, 0x68, 0xB0, 3);
+            Text_DrawGlyph(D_800E0350_jp[1], 0x68, 0xB0, 3);
 #else
             Text_DrawGlyph(0x54, 0x68, 0xB0, 3);
 #endif
@@ -439,11 +404,11 @@ void WeaponStorage_Run(void) {
             Text_DrawGlyph(D_800E4F08[1], 0xA8, 0xB0, 3);
 #ifdef VERSION_JP
             for (i = 0; i < 2; i++) {
-                Text_DrawGlyph(D_800E47B8[1][i + 1], i * 16 + 0x10, 0xD0, 3);
+                Text_DrawGlyph(D_800E47B8[5][i + 1], i * 16 + 0x10, 0xD0, 3);
             }
 #else
             for (i = 0; i < 8; i++) {
-                Text_DrawGlyph(D_800E47B8[1][i + 1], i * 8 + 8, 0xD0, 3);
+                Text_DrawGlyph(D_800E47B8[5][i + 1], i * 8 + 8, 0xD0, 3);
             }
 #endif
             k = gWeaponStats[w].unk6;
@@ -463,14 +428,14 @@ void WeaponStorage_Run(void) {
             Text_DrawGlyph(g, 0x80, 0xD0, 3);
             Text_DrawNumber(k / 100, 0x90, 0xD0, 2);
             Text_DrawNumber(k % 100 / 10, 0xA8, 0xD0, 1);
-            Text_DrawGlyph(D_800E4682, 0x68, 0xD0, 3);
+            Text_DrawGlyph(D_800E4680[1], 0x68, 0xD0, 3);
             Text_DrawGlyph(D_800E4F08[0], 0x70, 0xD0, 3);
             Text_DrawGlyph(D_800E4F08[1], 0xB0, 0xD0, 3);
             Text_DrawGlyph(0x5A8, 0x58, 0xD0, 3);
             Text_DrawGlyph(0x5A8, 0xA0, 0xD0, 3);
 #ifdef VERSION_JP
             for (i = 0; i < 2; i++) {
-                Text_DrawGlyph(D_800E472C[i], i * 16 + 0xC0, 0xB0, 3);
+                Text_DrawGlyph(D_800E472C[0][i], i * 16 + 0xC0, 0xB0, 3);
             }
             for (i = 0; i < 2; i++) {
                 Text_DrawGlyph(gTypeNames[gWeaponStats[w].unkA][i], i * 16 + 0x100, 0xB0, 3);
@@ -480,7 +445,7 @@ void WeaponStorage_Run(void) {
             }
 #else
             for (i = 0; i < 7; i++) {
-                Text_DrawGlyph(D_800E472C[i], i * 8 + 0xB8, 0xB0, 3);
+                Text_DrawGlyph(D_800E472C[0][i], i * 8 + 0xB8, 0xB0, 3);
             }
             for (i = 0; i < 7; i++) {
                 Text_DrawGlyph(gTypeNames[gWeaponStats[w].unkA][i], i * 8 + 0xF8, 0xB0, 3);
@@ -496,13 +461,13 @@ void WeaponStorage_Run(void) {
                 Text_DrawGlyph(D_800E4F08[i + 2], i * 16 + 0xC0, 0xD0, 3);
             }
             Text_DrawNumber(gWeaponStats[w].unk0 / 4, 0xF8, 0xD0, 4);
-            Text_DrawGlyph(D_800E4688, 0x118, 0xD0, 3);
+            Text_DrawGlyph(D_800E4680[4], 0x118, 0xD0, 3);
 #else
             for (i = 0; i < 5; i++) {
                 Text_DrawGlyph(D_800E4F08[i + 2], i * 8 + 0xB8, 0xD0, 3);
             }
             Text_DrawNumber(gWeaponStats[w].unk0 / 4, 0xF0, 0xD0, 4);
-            Text_DrawGlyph(D_800E4688, 0x110, 0xD0, 3);
+            Text_DrawGlyph(D_800E4680[4], 0x110, 0xD0, 3);
 #endif
         }
     }

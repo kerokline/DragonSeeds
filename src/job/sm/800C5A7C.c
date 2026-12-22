@@ -11,11 +11,6 @@ typedef struct {
     u16 unk2;
 } Unk4;
 
-extern s32 gEndingScroll;
-extern Unk24 D_8010DB48;
-extern s16 D_8010D2E0[];
-extern s16 D_8010D300[];
-
 /* US steps the scroll only when gPadPaused is 0. JP always steps it. */
 #ifdef VERSION_JP
 #define STEP_ON 1

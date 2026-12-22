@@ -6,27 +6,6 @@ void Snd_PlaySe(s32 arg0);
 void Dlg_ResetText(void);
 void Dlg_DrawNextIcon(void);
 
-typedef struct {
-    s32 unk0[6];
-    s32 unk18;
-    s32 unk1C;
-} UnkD128;
-
-extern s32 gReceptionStep;
-extern u8 gDlgLineDone;
-extern void *gDlgText;
-extern u8 D_80100ED0[];
-extern u8 D_801019B8[];
-extern u8 D_801018AC[];
-extern u8 D_801017A0[];
-extern u8 D_80101B80[];
-extern u8 D_80101708[];
-extern u8 D_801015FC[];
-extern u8 D_801014F0[];
-extern UnkD128 gDlgTextState;
-extern s32 gDlgTextDone;
-extern u8 gShopMenuOpen;
-
 /* US 0x800CC11C */
 void Reception_Talk(void) {
     if (gReceptionStep < 0) {
@@ -65,7 +44,7 @@ void Reception_Talk(void) {
     if (gFade.unk6 == 0 && gFade.unk0 == 0) {
         if (gDlgLineDone != 0 && gSprites[7].x == 0 &&
             gSprites[6].r == 0x80 &&
-            (gDlgTextState.unk18 != 0 || gDlgTextState.unk1C != 0)) {
+            (gDlgTextDone != 0 || gDlgTextHasMore != 0)) {
             Dlg_DrawNextIcon();
         }
         if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && gShopMenuOpen != 0) {

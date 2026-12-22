@@ -7,20 +7,6 @@ void Snd_PlaySe(s32 arg0);
 u8 Shop_DrawMenu(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void Shop_DrawButtonHelp(s32 arg0);
 
-extern s32 gLabRoom;
-extern s32 gReceptionStep;
-extern s32 gBreedStep;
-extern void *gDlgText;
-extern u8 D_801025A0[];
-extern u8 D_80102638[];
-extern u8 gDlgLineDone;
-extern u8 gShopMenuFrames;
-extern u8 gShopMenuOpen;
-extern u8 gShopMenuCursor;
-extern u8 D_80100BFC[];
-extern s16 D_8010D38C;
-extern s32 gDlgTextDone;
-
 /* JP has no pause test, and no close button: OK and BACK also leave the last
  * text. */
 #ifdef VERSION_JP
@@ -56,7 +42,7 @@ void Breed_Menu(void) {
     }
     if (D_8010D38C == 0) {
         if (gDlgTextDone != 0) {
-            gShopMenuOpen = Shop_DrawMenu(D_80100BFC, 3, gShopMenuCursor, gShopMenuFrames);
+            gShopMenuOpen = Shop_DrawMenu(D_80100BFC[0], 3, gShopMenuCursor, gShopMenuFrames);
             if (gShopMenuFrames < 11 && BM_UNPAUSED) {
                 gShopMenuFrames++;
             }

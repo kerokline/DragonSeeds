@@ -3,8 +3,6 @@
 /* Functions in the US exe that are not named yet. */
 void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
-extern Unk24 D_8010DB20;
-
 /* US 0x800D6E60 */
 void Dlg_DrawNextIcon(void) {
     Unk24 *p = &D_8010DB20;

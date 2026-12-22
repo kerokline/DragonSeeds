@@ -1,37 +1,10 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2[4];
-} Unk2190;
+#include "sm.h"
 
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
-
-#ifdef VERSION_JP
-extern s16 D_800E4780[][2];
-extern s16 D_800E47B0[];
-extern s16 D_800E472C[][4];
-extern s16 D_800DFD50[][6];
-extern s16 gTypeNames[][2];
-/* JP-only: one glyph code for each row of the second list. */
-extern s16 D_800E0350_jp[];
-#else
-extern s16 D_800E4780[][6];
-extern s16 D_800E47B0[];
-extern s16 D_800E472C[][7];
-extern s16 D_800DFD50[][10];
-extern s16 gTypeNames[][7];
-#endif
-extern Unk2190 gWildDragonForms[];
-extern s32 gForestWildIds[];
-extern s32 D_8010D1E0;
-extern s32 D_8010D230[];
 
 /* US 0x800B816C. Loop counters matter: the two nested loops share j, and
    each later loop has its own counter (global-alloc order). */
@@ -57,13 +30,13 @@ void Forest_DrawWildStatus(s32 arg0, s32 arg1) {
         Text_DrawGlyph(D_800E0350_jp[i], arg0 + 0x78, arg1 + 0x40 + i * 16, 3);
     }
     Text_DrawGlyph(8, arg0 + 0x68, arg1 + 0x10, 3);
-    i = D_8010D1E0;
+    i = D_8010D1E0[0];
     for (k = 0; k < 6; k++) {
         Text_DrawGlyph(D_800DFD50[gForestWildIds[i]][k], arg0 + 0x28 + k * 16, arg1, 3);
     }
     Text_DrawNumber(D_8010D230[3], arg0 + 0x60, arg1 + 0x20, 3);
     Text_DrawNumber(D_8010D230[4], arg0 + 0x60, arg1 + 0x30, 3);
-    row = gWildDragonForms[gForestWildIds[i]].unk1;
+    row = gWildDragonForms[gForestWildIds[i]].type;
     Text_DrawGlyph(gTypeNames[row][0], arg0 + 0x68, arg1 + 0x40, 3);
     Text_DrawGlyph(0x4AB, arg0 + 0x78, arg1 + 0x40, 3);
 #else
@@ -82,13 +55,13 @@ void Forest_DrawWildStatus(s32 arg0, s32 arg1) {
         }
     }
     Text_DrawGlyph(8, arg0 + 0x68, arg1 + 0x10, 3);
-    i = D_8010D1E0;
+    i = D_8010D1E0[0];
     for (k = 0; k < 10; k++) {
         Text_DrawGlyph(D_800DFD50[gForestWildIds[i]][k], arg0 + 0x28 + k * 8, arg1, 3);
     }
     Text_DrawNumber(D_8010D230[3], arg0 + 0x60, arg1 + 0x20, 3);
     Text_DrawNumber(D_8010D230[4], arg0 + 0x60, arg1 + 0x30, 3);
-    row = gWildDragonForms[gForestWildIds[i]].unk1;
+    row = gWildDragonForms[gForestWildIds[i]].type;
     for (m = 0; m < 4; m++) {
         Text_DrawGlyph(gTypeNames[row][m], arg0 + 0x60 + m * 8, arg1 + 0x40, 3);
     }

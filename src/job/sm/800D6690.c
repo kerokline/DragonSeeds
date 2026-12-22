@@ -4,29 +4,9 @@
 void Snd_PlaySe(s32 arg0);
 void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
-typedef struct {
-    s32 unk0[6];
-    s32 unk18;
-    s32 unk1C;
-} UnkD128;
-
-typedef struct {
-    s32 unk0[3];
-} Unk12;
-
-extern Unk12 D_8009FC80;
-extern u8 gDlgLineDone;
-extern void *gDlgText;
-extern void *D_8010AE34[];
-extern s32 gLabRoom;
-extern UnkD128 gDlgTextState;
-extern Unk24 D_8010DB20;
-extern s32 gDlgTextDone;
-extern u8 gShopMenuOpen;
-
 /* US 0x800D6690 */
 void Lab_Explain(s32 *arg0) {
-    Unk12 tbl = D_8009FC80;
+    LabSteps tbl = D_8009FC80;
 
     if (*arg0 < 0) {
         if (gFade.unk6 != 0) {
@@ -39,10 +19,10 @@ void Lab_Explain(s32 *arg0) {
 #ifdef VERSION_JP
     if (gFade.unk6 == 0 && gFade.unk0 == 0) {
         if (gDlgLineDone != 0 && gSprites[6].r == 0x80 &&
-            (gDlgTextState.unk18 != 0 || gDlgTextState.unk1C != 0)) {
+            (gDlgTextDone != 0 || gDlgTextHasMore != 0)) {
 #else
     if (gFade.unk6 == 0 && gFade.unk0 == 0 && gDlgLineDone != 0) {
-        if (gSprites[6].r == 0x80 && (gDlgTextState.unk18 != 0 || gDlgTextState.unk1C != 0)) {
+        if (gSprites[6].r == 0x80 && (gDlgTextDone != 0 || gDlgTextHasMore != 0)) {
 #endif
             D_8010DB20.h = D_8010DB20.w = 0x10;
             D_8010DB20.v = 0x90;

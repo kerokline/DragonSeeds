@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
 void DrawSync(s32 arg0);
@@ -10,29 +9,6 @@ void Dlg_ResetText(void);
 void Shop_DrawHost(void);
 void Shop_DrawMoney(void);
 void Shop_DrawBackground(void);
-
-extern u8 gShopSlideStep;
-extern u8 D_8010D290;
-extern u8 D_8010D291;
-extern u8 D_8010D322;
-extern u8 gDlgLineDone;
-extern u8 *gDlgText;
-extern u8 D_800F8E4C[];
-extern u8 D_800F92C4[];
-extern u8 D_800F95C0[];
-extern u8 D_800F9A84[];
-extern u8 D_800FB214[];
-extern s32 gWeaponShopStep;
-extern void (*gWeaponShopSteps[])(void);
-#ifdef VERSION_JP
-/* JP-only text objects (JP addresses). */
-extern u8 D_800EFE70_jp[];
-extern u8 D_800EFD00_jp[];
-extern u8 D_800EFA90_jp[];
-extern u8 D_800F0CA0_jp[];
-extern u8 D_800F0088_jp[];
-extern u8 D_800F0D08_jp[];
-#endif
 
 /* US 0x800BFF48 */
 void WeaponShop_RunStep(void) {
@@ -49,17 +25,17 @@ void WeaponShop_RunStep(void) {
         if (gDlgLineDone != 0) {
             if (gSprites[7].x == 0) {
 #ifdef VERSION_JP
-                if (gDlgText == D_800EFE70_jp) {
+                if (gDlgText == D_800F95C0) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 2, -1);
-                } else if (gDlgText == D_800EFD00_jp) {
+                } else if (gDlgText == D_800F92C4) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 4, -1);
-                } else if (gDlgText == D_800EFA90_jp) {
+                } else if (gDlgText == D_800F8E4C) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0xD, -1);
-                } else if (gDlgText == D_800F0CA0_jp) {
+                } else if (gDlgText == D_800FB108) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0);
-                } else if (gDlgText == D_800F0088_jp) {
+                } else if (gDlgText == D_800F9A84) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x38);
-                } else if (gDlgText == D_800F0D08_jp) {
+                } else if (gDlgText == D_800FB214) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 5, 0xD);
                 } else {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);

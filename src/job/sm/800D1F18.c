@@ -24,76 +24,12 @@ void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5, 
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 unkD;
-    /* 0x0E */ u8 unkE;
-} UnkDAE0;
-
-/* The TYPE labels: four glyphs each for Fire, Aqua and Storm. On JP each
- * label is one glyph. */
-typedef struct {
-#ifdef VERSION_JP
-    s16 v[3];
-#else
-    s16 v[3][4];
-#endif
-} TypeNames;
-
-extern const u8 D_8009E134[];
-extern const u8 gBreedPhraseStats[][9];
-extern const s8 gBreedSpeciesStats[][9];
-extern const u8 D_8009ED48[][5];
-extern u8 gDlgEmptyLine[];
-extern const TypeNames D_8009FBA8;
-extern const u8 D_8009FBC0[][5];
-extern const s8 D_8009FBE8[][5];
-extern u8 gShopSlideStep;
-extern u8 gShopMenuOpen;
-extern s32 gChoiceFrames;
-extern u8 gChoiceCursor;
-extern u8 D_80100BDE;
-extern s32 gBreedSpecies;
-extern u8 gBreedNameSum;
-extern s16 gBreedPhrase;
-extern u8 gBreedNameCategory;
-extern u8 gDlgLineDone;
-extern u8 D_801067A8[];
-#ifdef VERSION_JP
-extern s16 (*D_80107134[])[13];
-#else
-extern s16 (*D_80107134[])[19];
-#endif
-extern u8 D_80107150[];
-extern u8 D_801072CC[];
-extern u8 D_80107364[];
-extern u8 D_80107DA4[];
-extern u8 D_80107EB0[];
-extern s32 gDlgTextDone;
-extern s32 gDlgTextHasMore;
-extern s16 gNameEntryText[];
-extern s16 D_8010D412;
-extern s16 D_8010D414;
-extern u8 D_8010D416;
-extern s32 gLabRoom;
-extern s32 gReceptionStep;
-extern u8 gNurseryBoosts[2];
-extern s32 gNurseryStep;
-extern UnkDAE0 D_8010DAE0;
-extern Unk24 D_8010DB48;
-extern void *gDlgText;
-
 /* US 0x800D1F18 */
 #ifdef VERSION_JP
 /* JP has a one-glyph TYPE label, six-glyph names, one page of help text
  * and no CLOSE button here. OK and BACK also open the help and leave. */
 void Nursery_MakeDragon(void) {
-    TypeNames t = D_8009FBA8;
+    NurseryTypeNames t = D_8009FBA8;
     /* Nine values are written, but the array has eight. v[8] is in the
      * stack slot where this function saves $s0. */
     float v[8];
@@ -201,17 +137,17 @@ void Nursery_MakeDragon(void) {
             len = i + 1;
         }
     }
-    D_8010DAE0.unk0 = 0x40000000;
-    D_8010DAE0.unk4 = -0x1A;
-    D_8010DAE0.unkC = D_8010DAE0.unkD = D_8010DAE0.unkE = 0;
-    D_8010DAE0.unk6 = -0x60;
-    D_8010DAE0.unk8 = 0x28;
-    D_8010DAE0.unkA = 0x18;
+    D_8010DAE0.attribute = 0x40000000;
+    D_8010DAE0.x = -0x1A;
+    D_8010DAE0.r = D_8010DAE0.g = D_8010DAE0.b = 0;
+    D_8010DAE0.y = -0x60;
+    D_8010DAE0.w = 0x28;
+    D_8010DAE0.h = 0x18;
     GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
-    D_8010DAE0.unk4 = 0x16;
-    D_8010DAE0.unk6 = -0x60;
-    D_8010DAE0.unk8 = len * 16 + 8;
-    D_8010DAE0.unkA = 0x18;
+    D_8010DAE0.x = 0x16;
+    D_8010DAE0.y = -0x60;
+    D_8010DAE0.w = len * 16 + 8;
+    D_8010DAE0.h = 0x18;
     GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
     Breed_DrawSpecies();
     if (D_8010D414 == 1 && gDlgText == gDlgEmptyLine) {
@@ -473,7 +409,7 @@ void Nursery_MakeDragon(void) {
 }
 #else
 void Nursery_MakeDragon(void) {
-    TypeNames t = D_8009FBA8;
+    NurseryTypeNames t = D_8009FBA8;
     /* Nine values are written, but the array has eight. v[8] is in the
      * stack slot where this function saves $s0. */
     float v[8];
@@ -595,17 +531,17 @@ void Nursery_MakeDragon(void) {
             len = i + 1;
         }
     }
-    D_8010DAE0.unk0 = 0x40000000;
-    D_8010DAE0.unk4 = -0x1A;
-    D_8010DAE0.unkC = D_8010DAE0.unkD = D_8010DAE0.unkE = 0;
-    D_8010DAE0.unk6 = -0x60;
-    D_8010DAE0.unk8 = 0x28;
-    D_8010DAE0.unkA = 0x18;
+    D_8010DAE0.attribute = 0x40000000;
+    D_8010DAE0.x = -0x1A;
+    D_8010DAE0.r = D_8010DAE0.g = D_8010DAE0.b = 0;
+    D_8010DAE0.y = -0x60;
+    D_8010DAE0.w = 0x28;
+    D_8010DAE0.h = 0x18;
     GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
-    D_8010DAE0.unk4 = 0x16;
-    D_8010DAE0.unk6 = -0x60;
-    D_8010DAE0.unk8 = len * 8 + 8;
-    D_8010DAE0.unkA = 0x18;
+    D_8010DAE0.x = 0x16;
+    D_8010DAE0.y = -0x60;
+    D_8010DAE0.w = len * 8 + 8;
+    D_8010DAE0.h = 0x18;
     GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
     Breed_DrawSpecies();
     if (D_8010D414 == 1 && gDlgText == gDlgEmptyLine) {

@@ -7,21 +7,6 @@ void Snd_PlaySe(s32 arg0);
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-extern s32 gWeaponShopStep;
-extern void *gDlgText;
-extern u8 D_800F97FC[];
-extern u8 D_800F89D4[];
-extern u8 D_800F8B50[];
-extern u8 D_800F8D40[];
-extern void *D_800F9E60[];
-extern void *D_800F97D4[];
-extern u8 gWeaponShopSale;
-extern u8 gDlgLineDone;
-extern u8 D_8010D292;
-extern u8 gShopSlideStep;
-extern s32 gDlgTextState[];
-extern s32 gDlgTextDone;
-
 /* US 0x800C0E80 */
 void WeaponShop_Greet(void) {
     if (gWeaponShopStep < 0 && gFade.unk6 == 0) {
@@ -47,8 +32,8 @@ void WeaponShop_Greet(void) {
                 gDlgText = D_800F97D4[Rng_Range(10)];
                 gWeaponShopSale = 0;
 #else
-                void **tbl = D_800F97D4;
-                void **t = &tbl[Rng_Range(10)];
+                GlyphS **tbl = D_800F97D4;
+                GlyphS **t = &tbl[Rng_Range(10)];
                 gWeaponShopSale = 0;
                 gDlgText = *t;
 #endif
@@ -68,7 +53,7 @@ void WeaponShop_Greet(void) {
                 Shop_SlideDistance(0, gShopSlideStep);
         }
     } else if (gDlgLineDone != 0 && gSprites[7].x == 0) {
-        if (gDlgTextState[6] != 0 || gDlgTextState[7] != 0) {
+        if (gDlgTextDone != 0 || gDlgTextHasMore != 0) {
             Dlg_DrawNextIcon();
         }
         if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0) {

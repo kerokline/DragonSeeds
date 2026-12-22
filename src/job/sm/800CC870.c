@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -7,12 +6,6 @@ void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6);
-
-extern s32 gReceptionStep;
-extern void *gDlgText;
-extern u8 D_80101AE8[];
-extern u8 gDlgLineDone;
-extern s32 gDlgTextDone;
 
 /* US 0x800CC870 */
 void Reception_Leave(void) {

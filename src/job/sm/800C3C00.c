@@ -9,26 +9,9 @@ void SetShadeTex(void *arg0, s32 arg1);
 
 void Shop_DrawFace(Unk24 arg0, Unk24 arg1);
 
-/* A Gouraud-shaded quad primitive (the layout of the PsyQ POLY_G4). */
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u8 r0, g0, b0, code;
-    /* 0x08 */ s16 x0, y0;
-    /* 0x0C */ u8 r1, g1, b1, pad1;
-    /* 0x10 */ s16 x1, y1;
-    /* 0x14 */ u8 r2, g2, b2, pad2;
-    /* 0x18 */ s16 x2, y2;
-    /* 0x1C */ u8 r3, g3, b3, pad3;
-    /* 0x20 */ s16 x3, y3;
-} UnkPolyG4;
-
-extern void *gDlgText;
-extern u8 gDlgEmptyLine[];
-extern UnkPolyG4 D_8010DAB8;
-
 /* US 0x800C3C00 */
 void Shop_DrawHost(void) {
-    UnkPolyG4 *p;
+    POLY_G4 *p;
 
     if (gSprites[7].x == 0 && gDlgText != gDlgEmptyLine) {
         Shop_DrawFace(gSprites[8], gSprites[9]);

@@ -2,7 +2,7 @@
 
 Status: **measured** 2026-12-22 on both discs (US `SLUS_007.34`, JP
 `SLPS_015.14`), at commit `727709d`, before any data moved to C. The numbers
-are those of that commit. The data of O1, TM, VM, CM, DM, VS and the exe is in C
+are those of that commit. The data of all eight images is in C
 now ([`native-data.md`](native-data.md)), and the tracked table has only the
 objects that are still asm. A line that
 says **inferred** follows from the numbers and is not a measurement.

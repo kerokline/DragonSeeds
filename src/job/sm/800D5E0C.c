@@ -7,27 +7,6 @@ void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 unkD;
-    /* 0x0E */ u8 unkE;
-} UnkDAE0;
-
-extern Unk24 D_8010DB48;
-extern UnkDAE0 D_8010DAE0;
-extern s32 gLabRoom;
-extern s32 gBreedStep;
-extern s32 gBreedSpecies;
-extern u8 gDlgLineDone;
-extern s32 gDlgTextDone;
-extern void *gDlgText;
-extern u8 D_80102B6C[];
-
 /* US 0x800D5E0C */
 void Breed_DrawSpecies(void) {
     s32 n;
@@ -44,12 +23,12 @@ void Breed_DrawSpecies(void) {
     D_8010DB48.v = (m / 3) * 24 - 0x78;
     GsSortSprite(&D_8010DB48, &gOt3[D_800972FC], 0);
     if (gLabRoom == 4) {
-        D_8010DAE0.unk0 = 0x40000000;
-        D_8010DAE0.unkC = D_8010DAE0.unkD = D_8010DAE0.unkE = 0;
-        D_8010DAE0.unk4 = -0x8C;
-        D_8010DAE0.unk6 = -0x60;
-        D_8010DAE0.unk8 = 0x68;
-        D_8010DAE0.unkA = 0x18;
+        D_8010DAE0.attribute = 0x40000000;
+        D_8010DAE0.r = D_8010DAE0.g = D_8010DAE0.b = 0;
+        D_8010DAE0.x = -0x8C;
+        D_8010DAE0.y = -0x60;
+        D_8010DAE0.w = 0x68;
+        D_8010DAE0.h = 0x18;
         GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
     } else {
         func_800D6FCC(&D_8010DB48, 0x40000000, 0x1B, 0xA0, 0xB8, 0x380, 0x1E9);
@@ -61,12 +40,12 @@ void Breed_DrawSpecies(void) {
         if (gDlgLineDone != 0 &&
             (gDlgTextDone != 0 || gDlgText != D_80102B6C) &&
             gLabRoom == 2 && gBreedStep == 2) {
-            D_8010DAE0.unk0 = 0x40000000;
-            D_8010DAE0.unk4 = -0x5E;
-            D_8010DAE0.unk6 = -0x56;
-            D_8010DAE0.unk8 = 0x5C;
-            D_8010DAE0.unkA = 0x14;
-            D_8010DAE0.unkC = D_8010DAE0.unkD = D_8010DAE0.unkE =
+            D_8010DAE0.attribute = 0x40000000;
+            D_8010DAE0.x = -0x5E;
+            D_8010DAE0.y = -0x56;
+            D_8010DAE0.w = 0x5C;
+            D_8010DAE0.h = 0x14;
+            D_8010DAE0.r = D_8010DAE0.g = D_8010DAE0.b =
                 gBreedSpecies >> 4;
             GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
 #ifdef VERSION_JP

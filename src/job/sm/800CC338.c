@@ -14,23 +14,6 @@ void func_800D6FCC(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 void Shop_DrawButtonHelp(s32 arg0);
 
-extern s32 gReceptionStep;
-extern s32 gLabRoom;
-extern s32 gBreedStep;
-extern s32 gBiobankStep;
-extern s32 gNurseryStep;
-extern void *gDlgText;
-extern u8 D_80101A50[];
-extern u8 gDlgLineDone;
-extern u8 gShopMenuFrames;
-extern u8 gShopSlideStep;
-extern u8 gShopMenuOpen;
-extern u8 gShopMenuCursor;
-extern s16 D_80100BDC;
-extern u8 D_80100BEC[];
-extern u8 D_8010D38B;
-extern s32 gDlgTextDone;
-
 /* US 0x800CC338 */
 void Reception_Menu(void) {
     s32 flag = 0x80000000;
@@ -85,7 +68,7 @@ void Reception_Menu(void) {
                 Shop_SlideDistance(0, 0);
             D_8010D38B = 0;
         } else {
-            Shop_DrawMenu(D_80100BEC, 4, gShopMenuCursor, 0x10);
+            Shop_DrawMenu(D_80100BEC[0], 4, gShopMenuCursor, 0x10);
         }
         return;
     }
@@ -101,7 +84,7 @@ void Reception_Menu(void) {
             Shop_SlideDistance(0, gShopSlideStep);
     }
     if (gDlgTextDone != 0) {
-        gShopMenuOpen = Shop_DrawMenu(D_80100BEC, 4, gShopMenuCursor, gShopMenuFrames);
+        gShopMenuOpen = Shop_DrawMenu(D_80100BEC[0], 4, gShopMenuCursor, gShopMenuFrames);
 #ifdef VERSION_JP
         if (gShopMenuFrames < 12) {
             gShopMenuFrames++;

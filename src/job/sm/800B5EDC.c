@@ -49,15 +49,6 @@ void Forest_DrawWildStatus(s32 arg0, s32 arg1);
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 typedef struct {
-    /* 0x0 */ u8 species;
-    /* 0x1 */ u8 type;
-    /* 0x2 */ u8 stage;
-    /* 0x3 */ u8 path;
-    /* 0x4 */ u8 gear0;
-    /* 0x5 */ u8 gear1;
-} WildForm;
-
-typedef struct {
     /* 0x00 */ u8 unk0[0xC];
     /* 0x0C */ u8 unkC;
     /* 0x0D */ u8 unkD;
@@ -65,50 +56,13 @@ typedef struct {
     /* 0x0F */ u8 unkF;
 } Unk931F8Pad;
 
-extern char D_8009DE74[];
-extern s32 D_8010D230[];
-extern s32 gSceneState[];
-extern s32 D_8010D1E0;
-extern s32 D_8010D228;
-extern s32 D_8010D234;
-extern s32 D_8010D244;
-extern s32 D_8010D258;
-extern s32 D_8010D25C;
-extern s32 D_800E48D4;
-extern s32 D_800E48F4;
-extern s32 gDlgTextDone;
-extern s32 gForestWildIds[];
-extern WildForm gWildDragonForms[];
-extern s16 gWildDragonStats[][7];
 #ifdef VERSION_JP
-extern u16 D_800DFD50[][6];
-extern s16 gSpeciesNames[][8];
-extern s16 gTypeNames[][2];
 #define FR_UNPAUSED 1
 #define FR_NAME_LEN 6
 #else
-extern u16 D_800DFD50[][10];
-extern s16 gSpeciesNames[][12];
-extern s16 gTypeNames[][7];
 #define FR_UNPAUSED (gPadPaused == 0)
 #define FR_NAME_LEN 10
 #endif
-extern u8 D_800E4694[][6];
-extern void *D_800F1938[];
-extern void *D_800F321C[];
-extern u8 *D_800F3530[];
-extern s32 D_800F3540[];
-extern s32 D_800F3550[][4];
-extern u8 D_800F3590[];
-extern u8 D_800F1CDC[];
-extern u8 D_800F1D74[];
-extern u8 D_800F194C[];
-extern u8 D_800F1BAC[];
-extern u8 D_800F1C44[];
-extern u8 D_800F322C[];
-extern u8 D_800F32C4[];
-extern u8 D_800F335C[];
-extern u8 D_800F33F4[];
 
 /* US 0x800B5EDC */
 void Forest_Run(void) {
@@ -139,8 +93,8 @@ void Forest_Run(void) {
         Sprite_Set(7, 1, 0x1C0, 0x100, 0x1000000, 0x90, 0x10, 0xB0, 0xE0, 0, 0, 0x2C0, 0x1F2);
         Sprite_Set(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
         Sprite_Set(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
-        Tim_LoadBackground(D_800E48D4);
-        Portrait_Load(D_800E48F4);
+        Tim_LoadBackground(D_800E48C4[4]);
+        Portrait_Load(D_800E48E4[4]);
         gSceneState[1] = 0;
         gCardPort[0].unk1C = 8;
         gCardPort[1].unk1C = 8;
@@ -192,7 +146,7 @@ void Forest_Run(void) {
                 break;
             }
         }
-        if (D_8010D258 == 1 && j != 0 &&
+        if (D_8010D230[10] == 1 && j != 0 &&
             ((gSave[0].unkC4E & 8) || (gSave[0].unk320[0].unk3 != 0 && gSave[0].unk320[0].unk28[0] == 3))) {
         } else {
             D_8010D228 |= 2;
@@ -202,11 +156,11 @@ void Forest_Run(void) {
         Dlg_ResetText();
         if (!(gSave[0].unkC4A & 1)) {
             gSave[0].unkC4A |= 1;
-            D_8010D234 = 3;
+            D_8010D230[1] = 3;
         } else if (!((D_8010D228 >> 1) & 1)) {
-            D_8010D234 = 4;
+            D_8010D230[1] = 4;
         } else {
-            D_8010D234 = Rng_Range(3);
+            D_8010D230[1] = Rng_Range(3);
         }
         gSceneState[2] = 0;
         gSceneState[1]++;
@@ -231,7 +185,7 @@ void Forest_Run(void) {
         gSceneState[1]++;
     case 5:
         if (gFade.unk6 == 0) {
-            Menu_DrawList(D_800F3530[D_8010D228], D_800F3540[D_8010D228], -1, D_8010D230[3]);
+            Menu_DrawList(D_800F3530[D_8010D228][0], D_800F3540[D_8010D228], -1, D_8010D230[3]);
             if (FR_UNPAUSED) {
                 D_8010D230[3]++;
             }
@@ -259,7 +213,7 @@ void Forest_Run(void) {
                 gSceneState[2] = 0;
             }
         }
-        Menu_DrawList(D_800F3530[D_8010D228], D_800F3540[D_8010D228], gSceneState[2], D_8010D230[3]);
+        Menu_DrawList(D_800F3530[D_8010D228][0], D_800F3540[D_8010D228], gSceneState[2], D_8010D230[3]);
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
             gSceneState[1] = D_800F3550[D_8010D228][gSceneState[2]];
@@ -314,7 +268,7 @@ void Forest_Run(void) {
         text = D_800F1D74;
         Dlg_DrawText(text, 8, 0xB0, -1, -1);
         if (gDlgTextDone != 0) {
-            Menu_DrawList(D_800F3590, 4, -1, D_8010D230[3]);
+            Menu_DrawList(D_800F3590[0], 4, -1, D_8010D230[3]);
             if (FR_UNPAUSED) {
                 D_8010D230[3]++;
             }
@@ -344,7 +298,7 @@ void Forest_Run(void) {
                 gSceneState[3] = 0;
             }
         }
-        Menu_DrawList(D_800F3590, 4, gSceneState[3], 0x1E);
+        Menu_DrawList(D_800F3590[0], 4, gSceneState[3], 0x1E);
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
             gSceneState[1]++;
@@ -362,7 +316,7 @@ void Forest_Run(void) {
         break;
     case 14:
         Dlg_ResetText();
-        D_8010D234 = Rng_Range(5);
+        D_8010D230[1] = Rng_Range(5);
         gSceneState[1]++;
     case 15:
         text = D_800F321C[gSceneState[3]];
@@ -381,7 +335,7 @@ void Forest_Run(void) {
         break;
     case 16:
         Dlg_ResetText();
-        D_8010D244 = 0;
+        D_8010D230[5] = 0;
         Menu_ResetChoiceBox(0);
         gSceneState[1]++;
     case 17:
@@ -448,7 +402,7 @@ void Forest_Run(void) {
         break;
     case 22:
         Forest_PickWildDragons(1, D_8010D230[10]);
-        D_8010D1E0 = 0;
+        D_8010D1E0[0] = 0;
         D_8010D230[0] = 0;
         gSceneState[3] = 0;
         gSceneState[1]++;
@@ -488,18 +442,18 @@ void Forest_Run(void) {
                     } else {
                         if (gPadPressed & 0x1000) {
                             Snd_PlaySe(0);
-                            if (D_8010D1E0 > 0) {
-                                D_8010D1E0--;
+                            if (D_8010D1E0[0] > 0) {
+                                D_8010D1E0[0]--;
                             } else {
-                                D_8010D1E0 = 2;
+                                D_8010D1E0[0] = 2;
                             }
                         }
                         if (gPadPressed & 0x4000) {
                             Snd_PlaySe(0);
-                            if (D_8010D1E0 >= 2) {
-                                D_8010D1E0 = 0;
+                            if (D_8010D1E0[0] >= 2) {
+                                D_8010D1E0[0] = 0;
                             } else {
-                                D_8010D1E0++;
+                                D_8010D1E0[0]++;
                             }
                         }
                     }
@@ -550,7 +504,7 @@ void Forest_Run(void) {
             gBoxes[1].b = c;
             gBoxes[1].g = c;
             gBoxes[1].r = c;
-            gBoxes[1].y = y - 0x78 + D_8010D1E0 * 16;
+            gBoxes[1].y = y - 0x78 + D_8010D1E0[0] * 16;
             GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
             Box_Set(1, 0x60000000, x - 0xA4, y - 0x7C, 0x80, 0x38, 0x96, 0x32, 0);
             GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
@@ -595,19 +549,19 @@ void Forest_Run(void) {
             }
             break;
         case 6:
-            D_8010D230[3] = gWildDragonStats[gForestWildIds[D_8010D1E0]][0];
-            D_8010D230[4] = gWildDragonStats[gForestWildIds[D_8010D1E0]][2];
-            D_8010D230[5] = gWildDragonStats[gForestWildIds[D_8010D1E0]][3];
-            D_8010D230[6] = gWildDragonStats[gForestWildIds[D_8010D1E0]][4];
-            D_8010D230[7] = gWildDragonStats[gForestWildIds[D_8010D1E0]][5];
-            D_8010D230[8] = gWildDragonStats[gForestWildIds[D_8010D1E0]][6];
+            D_8010D230[3] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][0];
+            D_8010D230[4] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][2];
+            D_8010D230[5] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][3];
+            D_8010D230[6] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][4];
+            D_8010D230[7] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][5];
+            D_8010D230[8] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][6];
             Gfx_InitView();
-            Model_LoadDragon(0, gWildDragonForms[gForestWildIds[D_8010D1E0]].species,
-                          D_800E4694[gWildDragonForms[gForestWildIds[D_8010D1E0]].path]
-                                    [gWildDragonForms[gForestWildIds[D_8010D1E0]].stage]);
+            Model_LoadDragon(0, gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].species,
+                          D_800E4694[gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].path]
+                                    [gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].stage]);
             Model_LoadGearFiles();
-            Model_UnpackGear(0, gWildDragonForms[gForestWildIds[D_8010D1E0]].gear0,
-                          gWildDragonForms[gForestWildIds[D_8010D1E0]].gear1);
+            Model_UnpackGear(0, gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].gear0,
+                          gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].gear1);
             Model_InitCoords();
             Model_LinkObjects(0, 0, 0);
             Model_SetAnim(0, 0);
@@ -617,10 +571,10 @@ void Forest_Run(void) {
             gModelCoords[0].coord.t[0] = -0xA0;
             gModelCoords[0].coord.t[1] = 0x200;
             gModelCoords[0].coord.t[2] = 0x1400;
-            form = gWildDragonForms[gForestWildIds[D_8010D1E0]].species;
+            form = gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].species;
             if (form == 8 || form == 0x12) {
-                n = D_800E4694[gWildDragonForms[gForestWildIds[D_8010D1E0]].path]
-                              [gWildDragonForms[gForestWildIds[D_8010D1E0]].stage];
+                n = D_800E4694[gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].path]
+                              [gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].stage];
                 if (n != 0) {
                     if (n < 3) {
                         gModelCoords[0].coord.t[1] = 0x300;
@@ -648,7 +602,7 @@ void Forest_Run(void) {
             D_80092158[0].code = 0xE1000000;
             D_80092158[1].len = 1;
             D_80092158[1].code = 0xE1000000;
-            D_8010D234 = 0;
+            D_8010D230[1] = 0;
             Menu_ResetChoiceBox(0);
             gSceneState[3]++;
         case 9:
@@ -670,7 +624,7 @@ void Forest_Run(void) {
                         }
                     } else if (gPadPressed & SM_PAD_BACK) {
                         Snd_PlaySe(4);
-                        D_8010D25C = 1;
+                        D_8010D230[11] = 1;
                         gSceneState[3] = 0xE;
                     }
                 }
@@ -702,7 +656,7 @@ void Forest_Run(void) {
                         }
                     }
                     Mem_Clear(&gSave[0].unk320[j], sizeof(DragonRec));
-                    n = D_8010D1E0;
+                    n = D_8010D1E0[0];
                     gSave[0].unk320[j].unk0 = 2;
                     for (i = 0; i < FR_NAME_LEN; i++) {
                         gSave[0].unk320[j].unk4[i] = D_800DFD50[gForestWildIds[n]][i];
@@ -721,7 +675,7 @@ void Forest_Run(void) {
 #endif
                     gSave[0].unk320[j].unk3 = 1;
                     gSave[0].unk320[j].unk36 = D_8010D230[3];
-                    gSave[0].unk320[j].unk38 = gWildDragonStats[gForestWildIds[D_8010D1E0]][1];
+                    gSave[0].unk320[j].unk38 = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][1];
                     gSave[0].unk320[j].unk3A = D_8010D230[4];
                     gSave[0].unk320[j].unk46 = D_8010D230[5];
                     gSave[0].unk320[j].unk60 = D_8010D230[6];
@@ -751,7 +705,7 @@ void Forest_Run(void) {
             }
             text = D_800F33F4;
             Dlg_DrawText(text, 8, 0xB0, -1, -1);
-            if (D_8010D25C != 0) {
+            if (D_8010D230[11] != 0) {
                 Forest_DrawWildStatus(0xA0, 0x18);
             }
             Model_Draw(0, 0);
@@ -763,7 +717,7 @@ void Forest_Run(void) {
             if (gFade.unk6 == 0) {
                 gSceneState[3] = 2;
             }
-            if (D_8010D25C != 0) {
+            if (D_8010D230[11] != 0) {
                 Forest_DrawWildStatus(0xA0, 0x18);
             }
             Model_Draw(0, 0);

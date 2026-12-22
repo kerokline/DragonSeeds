@@ -1,7 +1,4 @@
-#include "common.h"
-
-extern s16 gTileCells[8];
-extern s16 gMiniGame[];
+#include "sm.h"
 
 /* US 0x800DB624 */
 void SpecialGame_ClearRound(void) {
@@ -12,6 +9,6 @@ void SpecialGame_ClearRound(void) {
     gTileCells[4] = 0;
     gTileCells[6] = 0;
     gTileCells[7] = 0;
-    gMiniGame[3] = 0;
-    *(s32 *)&gMiniGame[14] = 0;
+    gMiniGame.unk6 = 0;
+    gMiniGame.unk1C = 0;
 }

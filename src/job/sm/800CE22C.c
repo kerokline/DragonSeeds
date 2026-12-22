@@ -10,13 +10,6 @@ void Snd_StopXa(void);
 void Breed_DrawTanks(s32 arg0);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-extern s32 gBreedStep;
-extern u8 gShopSlideStep;
-extern u8 D_80100BDA;
-extern u8 D_8010D38F;
-extern u16 D_8010D390;
-extern u16 gBreedPhrase;
-
 /* US steps the counters only when gPadPaused is 0. JP always steps them. */
 #ifdef VERSION_JP
 #define STEP_ON 1

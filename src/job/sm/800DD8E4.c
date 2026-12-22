@@ -1,8 +1,5 @@
 #include "sm.h"
 
-extern Unk24 D_8010DF18[];
-extern Unk24 D_8010DCC0[];
-
 /* US 0x800DD8E4 */
 void MuscleGame_CutOneCandle(void) {
     if (D_8010DF18[1].x < 0x88) {

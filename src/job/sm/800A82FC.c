@@ -7,13 +7,6 @@ typedef struct {
 } SaveHead;
 
 typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-} Rgb4;
-
-typedef struct {
     s32 w[8];
 } W32;
 
@@ -44,48 +37,6 @@ typedef struct {
 #define SV_COL_W 8
 #define SV_MSG_COLS 0x18
 #endif
-
-extern char D_8009D9E8[] __attribute__((aligned(4)));
-extern char D_8009D9F8[] __attribute__((aligned(4)));
-#ifdef VERSION_JP
-/* A JP-only text object (JP address): the second part of the title. */
-extern char D_8009C07C_jp[];
-#endif
-extern char D_8009DA14[];
-extern char D_8009DA1C[];
-extern char D_8009DA28[];
-extern char D_8009DA2C[];
-extern char D_8009DA30[];
-extern char D_8009DA3C[];
-extern char D_8009DA48[];
-extern W32 D_800DD97C;
-extern W128 D_800DDA68;
-extern W128 D_800DDB28;
-extern char *D_800E4884[];
-extern Rgb4 gDigitRects[];
-extern s16 D_800E5964[][SV_COLS];
-extern s16 D_800E59E8[][SV_COLS];
-extern s16 D_800E5A40[][SV_COLS];
-extern s16 D_800E5AC4[][SV_COLS];
-extern s16 *D_800E5B1C[];
-extern s16 D_800E5B64[][SV_COLS];
-extern s16 D_800E5BBC[];
-extern u8 D_8010D0F8;
-extern s32 D_8010D100[];
-extern s32 D_8010D104;
-extern s32 D_8010D108;
-extern s32 D_8010D10C;
-extern s32 D_8010D120;
-extern s32 D_8010D170;
-extern s32 D_8010D174;
-extern s32 D_8010D180;
-extern s32 D_8010D184;
-extern s32 D_8010D188;
-extern s32 D_8010D1F0;
-extern s32 D_8010D230[];
-extern s32 gSaveListCursor[2];
-extern s32 D_8010D280;
-extern s32 D_8010D284;
 
 s32 Card_Sync(void);
 s32 Card_CountBlocks(s32, void *);
@@ -191,7 +142,7 @@ void Save_Run(void) {
     case 2:
         D_8010D170 = 0;
         gCardPort[0].unk20[0] = 0;
-        D_8010D104 = 0;
+        D_8010D100[1] = 0;
         D_8010D180++;
     case 3:
         D_8010D100[0] = 4;
@@ -202,7 +153,7 @@ void Save_Run(void) {
         }
         break;
     case 4:
-        D_8010D104 = 0;
+        D_8010D100[1] = 0;
         D_8010D180++;
     case 5:
         D_8010D100[0] = 4;
@@ -397,10 +348,10 @@ void Save_Run(void) {
         strcat(gSave[0].title, D_8008A858[0]);
         bzero(gSave[0].unk44, 0x1C);
         /* REFACTOR(view): struct copies into the header of the save file. */
-        *(W32 *)gSave[0].clut = D_800DD97C;
-        *(W128 *)gSave[0].icon[0] = *(W128 *)((u8 *)&D_800DD97C + 0x2C);
-        *(W128 *)gSave[0].icon[1] = D_800DDA68;
-        *(W128 *)gSave[0].icon[2] = D_800DDB28;
+        *(W32 *)gSave[0].clut = *(W32 *)D_800DD968[0].clut;
+        *(W128 *)gSave[0].icon[0] = *(W128 *)D_800DD968[0].image;
+        *(W128 *)gSave[0].icon[1] = *(W128 *)D_800DD968[1].image;
+        *(W128 *)gSave[0].icon[2] = *(W128 *)D_800DD968[2].image;
         if (D_80086360[0].unk40 == 0) {
             gCardRequest.unk0 = D_8010D170;
             strcpy(gCardRequest.unk4, (char *)D_80086360[0].unk0 + 0x4C);
@@ -721,8 +672,8 @@ void Save_Run(void) {
             Text_DrawGlyph(D_800E5BBC[j], j * 8 + 0x30, 0x58, 3);
         }
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        gSprites[0].u = gDigitRects[1].unk0;
-        gSprites[0].v = gDigitRects[1].unk2;
+        gSprites[0].u = gDigitRects[1][0];
+        gSprites[0].v = gDigitRects[1][2];
         GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
         if (gSaveListCursor[1] > 0) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x40, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
@@ -767,7 +718,7 @@ void Save_Run(void) {
 #endif
     case 38:
 #ifndef VERSION_JP
-        D_8010D10C = 0;
+        D_8010D100[3] = 0;
 #endif
         D_8010D180++;
     case 39:
@@ -811,7 +762,7 @@ void Save_Run(void) {
         GsSortBoxFill(&gBoxes[3], &gOt3[D_800972FC], 0);
         break;
 #else
-        D_8010D108 = 2;
+        D_8010D100[2] = 2;
         break;
 #endif
     case 40:
@@ -892,7 +843,7 @@ void Save_Run(void) {
             }
         }
     }
-    if (D_8010D104 == 0) {
+    if (D_8010D100[1] == 0) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < SV_COLS; j++) {
                 Text_DrawGlyph(D_800E5B64[i][j], j * SV_COL_W + 8, i * 16 + 0xC0, 3);
@@ -918,7 +869,7 @@ void Save_Run(void) {
         }
         GsSortBoxFill(&gBoxes[j], &gOt0[D_800972FC], 4);
     }
-    if (D_8010D108 == 2) {
+    if (D_8010D100[2] == 2) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 0x16; j++) {
@@ -931,7 +882,7 @@ void Save_Run(void) {
             }
         }
     }
-    if (D_8010D10C != 0) {
+    if (D_8010D100[3] != 0) {
         t2 = D_8010D284 - gSaveListCursor[1];
         rows = 6;
         if (t2 < 7) {
@@ -947,8 +898,8 @@ void Save_Run(void) {
             Text_DrawGlyph(D_800E5BBC[j], j * 8 + 0x28, 0x58, 3);
         }
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        gSprites[0].u = gDigitRects[1].unk0;
-        gSprites[0].v = gDigitRects[1].unk2;
+        gSprites[0].u = gDigitRects[1][0];
+        gSprites[0].v = gDigitRects[1][2];
         GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
         if (gSaveListCursor[1] > 0) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x3C, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);

@@ -9,18 +9,6 @@ u8 Shop_DrawMenu(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void Shop_DrawButtonHelp(s32 arg0);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-extern s32 gJunkShopStep;
-extern void *gDlgText;
-extern u8 D_800FE978[];
-extern u8 D_800FCFB4[];
-extern u8 gDlgLineDone;
-extern u8 gShopMenuCursor;
-extern u8 gShopMenuOpen;
-extern u8 gShopSlideStep;
-extern u8 gShopMenuFrames;
-extern u8 D_8010D322;
-extern s32 gDlgTextDone;
-
 /* US 0x800C70E0 */
 void JunkShop_Menu(void) {
     s16 i;
@@ -50,7 +38,7 @@ void JunkShop_Menu(void) {
                 Shop_SlideDistance(0, gShopSlideStep);
         }
         if (gDlgTextDone != 0) {
-            gShopMenuOpen = Shop_DrawMenu(D_800FCFB4, 3, gShopMenuCursor, gShopMenuFrames);
+            gShopMenuOpen = Shop_DrawMenu(D_800FCFB4[0], 3, gShopMenuCursor, gShopMenuFrames);
 #ifdef VERSION_JP
             if (gShopMenuFrames < 12) {
                 gShopMenuFrames++;

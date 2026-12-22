@@ -17,69 +17,6 @@ void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 s16 Shop_SlidePos(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-typedef struct {
-#ifdef VERSION_JP
-    /* 0x00 */ u8 unk0[0x2];
-#else
-    /* 0x00 */ u8 unk0[0x32];
-#endif
-    /* 0x32 */ s16 unk32;
-} Unk32;
-
-extern u8 gDlgEmptyLine[];
-/* The initial values of two local tables. The function copies them to the
- * stack. They stay in asm rodata: retail has a pad word between them and the
- * jump table, and a local initializer cannot make that layout. */
-typedef struct {
-    u8 v[8];
-} Off8;
-typedef struct {
-#ifdef VERSION_JP
-    s16 (*v[8])[8];
-#else
-    s16 (*v[8])[10];
-#endif
-} Tbl8;
-extern const Off8 D_8009FB50;
-extern const Tbl8 D_8009FB58;
-extern u8 gShopSlideStep;
-extern u8 gShopMenuOpen;
-extern s32 gChoiceFrames;
-extern u8 gChoiceCursor;
-extern s16 D_80100BDC;
-extern s32 gBreedSpecies;
-extern s8 gBreedNameSum;
-extern s8 gBreedNameCategory;
-extern u8 gDlgLineDone;
-extern u8 D_80104050[];
-extern Unk32 D_80106378;
-extern Unk32 D_80106410;
-extern void *D_80106540[];
-extern void *D_8010655C[];
-extern void *D_80106570[];
-extern void *D_80106584[];
-extern void *D_80106594[];
-extern void *D_801065A8[];
-extern void *D_801065C4[];
-extern void *D_801065D8[];
-extern void *D_801065F0[];
-extern u8 D_80106604[];
-extern u8 D_8010669C[];
-extern s32 gDlgTextState[];
-extern s32 gDlgTextDone;
-extern s32 gDlgTextHasMore;
-extern s16 gNameEntryText[];
-extern u8 D_8010D398;
-extern Unk24 D_8010D3A8;
-/* D_8010D3AC is D_8010D3A8.unk4. One access uses this symbol of its own. */
-extern s16 D_8010D3AC;
-extern s32 D_8010D3CC;
-extern u8 D_8010DAA0;
-extern s32 gLabRoom;
-extern s32 gBreedStep;
-extern s32 gNurseryStep;
-extern void *gDlgText;
-
 /* JP compares 6 numbers where US compares 10. */
 #ifdef VERSION_JP
 #define CODE_LEN 6
@@ -91,12 +28,12 @@ extern void *gDlgText;
 void Breed_NameDragon(void) {
 #ifdef VERSION_JP
     s16 n = 0;
-    Off8 off = D_8009FB50;
-    Tbl8 tbl = D_8009FB58;
+    SpeciesOffsets off = D_8009FB50;
+    NameLists tbl = D_8009FB58;
     Unk24 spr;
 #else
-    Off8 off = D_8009FB50;
-    Tbl8 tbl = D_8009FB58;
+    SpeciesOffsets off = D_8009FB50;
+    NameLists tbl = D_8009FB58;
     Unk24 spr;
     s16 n = 0;
 #endif
@@ -123,13 +60,13 @@ void Breed_NameDragon(void) {
         gShopSlideStep = 0;
     }
     if (gDlgLineDone != 0 && gSprites[7].x == 0 && gSprites[6].r == 0x80) {
-        if (gDlgTextState[6] != 0) {
+        if (gDlgTextDone != 0) {
             if (D_8010D3CC == 3) {
                 ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
             } else {
                 goto check;
             }
-        } else if (gDlgTextState[7] != 0) {
+        } else if (gDlgTextHasMore != 0) {
         check:
 #ifdef VERSION_JP
             if (D_8010D3CC == 2) {
@@ -176,7 +113,7 @@ void Breed_NameDragon(void) {
             if (D_80100BDC == 0x240) {
                 D_8010DAA0 = 0;
             }
-        } else if (D_8010D3AC == -0x88 && D_80100BDC == 0x140) {
+        } else if (D_8010D3A8.x == -0x88 && D_80100BDC == 0x140) {
             D_8010DAA0 = 0;
         }
         if (gSprites[6].r == 0x80 && D_8010DAA0 < 16) {
@@ -192,14 +129,14 @@ void Breed_NameDragon(void) {
         r = NameEntry_Update(1, 0xA0, 0x18, D_8010D3A8.x + 0xAE, 0x88);
         D_8010D398 = r;
         if (r != 0) {
-            D_80106378.unk32 = 0;
+            D_80106378[NAME_LETTER_ROW][NAME_LETTER_COL] = 0;
             for (i = 0; i < CODE_LEN; i++) {
                 gSave[0].unk320[17].unk4[i] = gNameEntryText[i];
                 if (gNameEntryText[i] != 0) {
-                    D_80106410.unk32 = gNameEntryText[i];
+                    D_80106410[NAME_LETTER_ROW][NAME_LETTER_COL] = gNameEntryText[i];
                 }
-                if (D_80106378.unk32 == 0) {
-                    D_80106378.unk32 = gNameEntryText[i];
+                if (D_80106378[NAME_LETTER_ROW][NAME_LETTER_COL] == 0) {
+                    D_80106378[NAME_LETTER_ROW][NAME_LETTER_COL] = gNameEntryText[i];
                 }
             }
         }

@@ -1,8 +1,4 @@
-#include "common.h"
-
-extern s16 D_8010D2E0[];
-extern s16 D_8010D300[];
-extern s32 gEndingScroll;
+#include "sm.h"
 
 /* US 0x800C6288 */
 void Ending_ResetScroll(void) {

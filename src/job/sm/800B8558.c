@@ -1,11 +1,6 @@
-#include "common.h"
-#include "exe.h"
+#include "sm.h"
 
 s32 atoi(u8 *str);
-
-extern s32 gForestProductIds[];
-extern s32 gForestWildIds[];
-extern s32 D_8010D118;
 
 #ifdef VERSION_JP
 /* A 40-byte record of gCardDir: a 5-digit number at offset 7. */
@@ -99,7 +94,7 @@ void Forest_PickWildDragons(s32 arg0, s32 arg1) {
             }
             for (j = 0; j < 32; j++) {
                 if (cnt[j] != 0) {
-                    D_8010D118 = j + 0x1B0;
+                    gForestWildIds[2] = j + 0x1B0;
                     return;
                 }
             }

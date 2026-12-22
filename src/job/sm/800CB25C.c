@@ -1,11 +1,7 @@
-#include "common.h"
-#include "exe.h"
+#include "sm.h"
 
 /* Functions in the US JOB/SM.X overlay that are not named yet. */
 void JunkShop_RunStep(void);
-
-extern s32 gJunkShopStep;
-extern s32 gShopFrameCount;
 
 /* US 0x800CB25C */
 void JunkShop_Run(void) {

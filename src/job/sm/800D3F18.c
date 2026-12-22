@@ -8,25 +8,6 @@ void Breed_DrawNumber(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Breed_DrawSpecialCount(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
 void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5, s16 arg6);
 
-extern const u8 gBreedPhraseStats[][9];
-extern const s8 gBreedSpeciesStats[][9];
-extern u8 D_80100BDE;
-extern s32 gBreedSpecies;
-extern s16 gBreedPhrase;
-extern u8 D_801067A8[];
-extern u8 D_80107150[];
-extern u8 D_80107DA4[];
-extern u8 gNurseryBoosts[2];
-extern s32 gLabRoom;
-extern void *gDlgText;
-extern Unk24 D_8010DAF8;
-/* D_8010DAFC and D_8010DAFE are D_8010DAF8.unk4 and .unk6, and D_8010DB4E
- * is D_8010DB48.unk6. Some accesses use these symbols of their own. */
-extern s16 D_8010DAFC;
-extern s16 D_8010DAFE;
-extern Unk24 D_8010DB48;
-extern s16 D_8010DB4E;
-
 /* US 0x800D3F18 */
 void Breed_DrawStats(void) {
 #ifdef VERSION_JP
@@ -75,14 +56,14 @@ void Breed_DrawStats(void) {
         } else {
             D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = 0x40;
         }
-        D_8010DB4E = -0x20;
+        D_8010DB48.y = -0x20;
     } else {
         D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = 0x80;
         D_8010DB48.y = -0x40;
     }
     D_8010DB48.mx = 0;
     D_8010DB48.my = 0;
-    D_8010DB48.x = D_8010DAFC + 0x26;
+    D_8010DB48.x = D_8010DAF8.x + 0x26;
     GsSortSprite(&D_8010DB48, &gOt3[D_800972FC], 0);
     func_800D6FCC(&D_8010DB48, 0x40000000, 0x1C, 0, 0x70, 0x380, 0x1E4);
     D_8010DB48.w = 8;
@@ -95,7 +76,7 @@ void Breed_DrawStats(void) {
         } else {
             D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = 0x40;
         }
-        D_8010DB4E = -0x28;
+        D_8010DB48.y = -0x28;
     } else {
         D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = 0x80;
         D_8010DB48.y = -0x48;
@@ -118,7 +99,7 @@ void Breed_DrawStats(void) {
     }
     D_8010DB48.u = 0xD8;
     D_8010DB48.v = 0x40;
-    D_8010DB48.x = D_8010DAFC + 0x38;
+    D_8010DB48.x = D_8010DAF8.x + 0x38;
     if (gLabRoom == 4) {
         if ((D_80100BDE == 1 && gDlgText != D_80107150) || gNurseryBoosts[0] == 1 ||
             gNurseryBoosts[1] == 1) {
@@ -126,7 +107,7 @@ void Breed_DrawStats(void) {
         } else {
             D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = 0x40;
         }
-        D_8010DB4E = -0x28;
+        D_8010DB48.y = -0x28;
     } else {
         D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = 0x80;
         D_8010DB48.y = -0x48;
@@ -158,9 +139,9 @@ void Breed_DrawStats(void) {
         }
     }
     if (gLabRoom == 4) {
-        D_8010DAFE = -0x38;
+        D_8010DAF8.y = -0x38;
     } else {
-        D_8010DAFE = -0x58;
+        D_8010DAF8.y = -0x58;
     }
     GsSortSprite(&D_8010DAF8, &gOt3[D_800972FC], 0);
 }

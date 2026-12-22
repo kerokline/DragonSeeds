@@ -4,12 +4,6 @@
 void Tim_LoadBackground(s32 arg0);
 void Portrait_Load(s32 arg0);
 
-extern s32 gLabRoom;
-extern u8 gShopSlideStep;
-extern u8 gShopMenuCursor;
-extern s32 gNurseryStep;
-extern void (*gNurserySteps[])(void);
-
 /* US 0x800D116C */
 void Lab_Nursery(void) {
     if (gLabRoom < 0 && gFade.unk6 == 0) {

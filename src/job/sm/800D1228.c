@@ -11,24 +11,6 @@ void Model_LoadDragon(s32 arg0, s32 arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
-extern s32 gNurseryStep;
-extern s16 D_8010D3DC;
-extern void *gDlgText;
-extern u8 D_801085D8[];
-extern u8 D_80108540[];
-extern u8 D_80108670[];
-extern void *D_80108E08[];
-extern u8 D_80109658[];
-extern u8 D_80108434[];
-extern u8 D_80108244[];
-extern u8 D_80108054[];
-extern u8 D_80100C2C[][6];
-extern u8 gDlgLineDone;
-extern u8 gShopSlideStep;
-extern s16 D_80100BDC;
-extern s32 gDlgTextState[];
-extern s32 gDlgTextDone;
-
 /* US 0x800D1228 */
 void Nursery_Greet(void) {
     if (gNurseryStep < 0) {
@@ -90,7 +72,7 @@ void Nursery_Greet(void) {
     }
     if (gDlgLineDone != 0 && gSprites[7].x == 0 &&
         gSprites[6].r == 0x80) {
-        if (gDlgTextState[6] != 0 || gDlgTextState[7] != 0) {
+        if (gDlgTextDone != 0 || gDlgTextHasMore != 0) {
             Dlg_DrawNextIcon();
         }
     }

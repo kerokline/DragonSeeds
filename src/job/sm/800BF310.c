@@ -1,17 +1,5 @@
 #include "sm.h"
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} Tbl;
-
-extern Tbl gWeaponStats[];
-extern Tbl gReflectorStats[];
-extern char D_8009E0BC[];
 void printf(char *);
 
 #ifdef VERSION_JP

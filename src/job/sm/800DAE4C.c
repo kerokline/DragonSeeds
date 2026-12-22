@@ -1,32 +1,9 @@
 /* SpecialGame_Init, JOB/SM.X US 0x800DAE4C. */
 #include "sm.h"
 
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
-} Unk8;
-
 void SetPolyG4(POLY_G4 *arg0);
 void SetSemiTrans(POLY_G4 *arg0, s32 arg1);
 void SetShadeTex(POLY_G4 *arg0, s32 arg1);
-
-extern POLY_G4 gMiniGameTextBox;
-extern Unk24 gMiniGameBackSprites[];
-extern Unk24 D_8010DDF0;
-extern Unk24 D_8010DC50[];
-extern Unk24 D_8010DEA8[];
-extern Unk24 D_8010DBC0[];
-extern Unk24 gMiniGameRoundSprite;
-extern Unk24 D_8010DD30[];
-extern Unk24 D_8010DDA0;
-extern Unk24 D_8010DE60[];
-extern Unk24 D_8010DE18[];
-extern UnkAE40 gMiniGame;
-extern Unk8 gTileGameRects[];
-extern Unk8 gMiniGameRects[];
-extern u16 D_8010CDF0[];
 
 /* The two marker sprites have other places and another texture row on JP. */
 #ifdef VERSION_JP
@@ -96,10 +73,10 @@ void SpecialGame_Init(void) {
     D_8010DDF0.y = -0x60;
     D_8010DDF0.attribute |= 0x40;
     D_8010DDF0.attribute |= 0x8000000;
-    D_8010DDF0.u = gTileGameRects[0].unk0;
-    D_8010DDF0.v = gTileGameRects[0].unk2;
-    D_8010DDF0.w = gTileGameRects[0].unk4;
-    D_8010DDF0.h = gTileGameRects[0].unk6;
+    D_8010DDF0.u = gTileGameRects[0].x;
+    D_8010DDF0.v = gTileGameRects[0].y;
+    D_8010DDF0.w = gTileGameRects[0].w;
+    D_8010DDF0.h = gTileGameRects[0].h;
     D_8010DDF0.cx = 0x3B0;
     D_8010DDF0.cy = 0x1E3;
     D_8010DDF0.scaley = 0x1000;
@@ -115,19 +92,19 @@ void SpecialGame_Init(void) {
     D_8010DC50[1].rotate = 0;
     D_8010DC50[1].attribute |= 0x40;
     D_8010DC50[1].attribute |= 0x8000000;
-    D_8010DC50[1].u = gTileGameRects[1].unk0;
-    D_8010DC50[1].v = gTileGameRects[1].unk2;
-    D_8010DC50[1].w = gTileGameRects[1].unk4;
-    D_8010DC50[1].h = gTileGameRects[1].unk6;
+    D_8010DC50[1].u = gTileGameRects[1].x;
+    D_8010DC50[1].v = gTileGameRects[1].y;
+    D_8010DC50[1].w = gTileGameRects[1].w;
+    D_8010DC50[1].h = gTileGameRects[1].h;
     D_8010DC50[0].tpage = 0xC;
     D_8010DC50[0].x = -0x20;
     D_8010DC50[0].y = -0x50;
     D_8010DC50[0].attribute |= 0x40;
     D_8010DC50[0].attribute |= 0x8000000;
-    D_8010DC50[0].u = gTileGameRects[2].unk0;
-    D_8010DC50[0].v = gTileGameRects[2].unk2;
-    D_8010DC50[0].w = gTileGameRects[2].unk4;
-    D_8010DC50[0].h = gTileGameRects[2].unk6;
+    D_8010DC50[0].u = gTileGameRects[2].x;
+    D_8010DC50[0].v = gTileGameRects[2].y;
+    D_8010DC50[0].w = gTileGameRects[2].w;
+    D_8010DC50[0].h = gTileGameRects[2].h;
     D_8010DC50[0].cx = 0x3B0;
     D_8010DC50[0].cy = 0x1E0;
     D_8010DC50[0].scaley = 0x1000;
@@ -143,19 +120,19 @@ void SpecialGame_Init(void) {
     D_8010DEA8[0].rotate = 0;
     D_8010DEA8[0].attribute |= 0x40;
     D_8010DEA8[0].attribute |= 0x8000000;
-    D_8010DEA8[0].u = gTileGameRects[3].unk0;
-    D_8010DEA8[0].v = gTileGameRects[3].unk2;
-    D_8010DEA8[0].w = gTileGameRects[3].unk4;
-    D_8010DEA8[0].h = gTileGameRects[3].unk6;
+    D_8010DEA8[0].u = gTileGameRects[3].x;
+    D_8010DEA8[0].v = gTileGameRects[3].y;
+    D_8010DEA8[0].w = gTileGameRects[3].w;
+    D_8010DEA8[0].h = gTileGameRects[3].h;
     D_8010DC50[2].tpage = 0xC;
     D_8010DC50[2].x = -0x20;
     D_8010DC50[2].y = -0x60;
     D_8010DC50[2].attribute |= 0x40;
     D_8010DC50[2].attribute |= 0x8000000;
-    D_8010DC50[2].u = gTileGameRects[4].unk0;
-    D_8010DC50[2].v = gTileGameRects[4].unk2;
-    D_8010DC50[2].w = gTileGameRects[4].unk4;
-    D_8010DC50[2].h = gTileGameRects[4].unk6;
+    D_8010DC50[2].u = gTileGameRects[4].x;
+    D_8010DC50[2].v = gTileGameRects[4].y;
+    D_8010DC50[2].w = gTileGameRects[4].w;
+    D_8010DC50[2].h = gTileGameRects[4].h;
     D_8010DC50[2].cx = 0x3B0;
     D_8010DC50[2].cy = 0x1E0;
     D_8010DC50[2].scaley = 0x1000;
@@ -167,10 +144,10 @@ void SpecialGame_Init(void) {
     D_8010DBC0[0].attribute |= 0x40;
     D_8010DBC0[0].attribute |= 0x8000000;
     D_8010DBC0[0].attribute |= 0x40000000;
-    D_8010DBC0[0].u = gTileGameRects[6].unk0;
-    D_8010DBC0[0].v = gTileGameRects[6].unk2;
-    D_8010DBC0[0].w = gTileGameRects[6].unk4;
-    D_8010DBC0[0].h = gTileGameRects[6].unk6;
+    D_8010DBC0[0].u = gTileGameRects[6].x;
+    D_8010DBC0[0].v = gTileGameRects[6].y;
+    D_8010DBC0[0].w = gTileGameRects[6].w;
+    D_8010DBC0[0].h = gTileGameRects[6].h;
     D_8010DBC0[0].cx = 0x3B0;
     D_8010DBC0[0].cy = 0x1E2;
     D_8010DBC0[0].scaley = 0x1000;
@@ -182,10 +159,10 @@ void SpecialGame_Init(void) {
     D_8010DBC0[1].attribute |= 0x40;
     D_8010DBC0[1].attribute |= 0x8000000;
     D_8010DBC0[1].attribute |= 0x40000000;
-    D_8010DBC0[1].u = gTileGameRects[7].unk0;
-    D_8010DBC0[1].v = gTileGameRects[7].unk2;
-    D_8010DBC0[1].w = gTileGameRects[7].unk4;
-    D_8010DBC0[1].h = gTileGameRects[7].unk6;
+    D_8010DBC0[1].u = gTileGameRects[7].x;
+    D_8010DBC0[1].v = gTileGameRects[7].y;
+    D_8010DBC0[1].w = gTileGameRects[7].w;
+    D_8010DBC0[1].h = gTileGameRects[7].h;
     D_8010DBC0[1].cx = 0x3B0;
     D_8010DBC0[1].cy = 0x1E4;
     D_8010DBC0[1].scaley = 0x1000;
@@ -197,10 +174,10 @@ void SpecialGame_Init(void) {
     D_8010DBC0[2].attribute |= 0x40;
     D_8010DBC0[2].attribute |= 0x8000000;
     D_8010DBC0[2].attribute |= 0x40000000;
-    D_8010DBC0[2].u = gTileGameRects[8].unk0;
-    D_8010DBC0[2].v = gTileGameRects[8].unk2;
-    D_8010DBC0[2].w = gTileGameRects[8].unk4;
-    D_8010DBC0[2].h = gTileGameRects[8].unk6;
+    D_8010DBC0[2].u = gTileGameRects[8].x;
+    D_8010DBC0[2].v = gTileGameRects[8].y;
+    D_8010DBC0[2].w = gTileGameRects[8].w;
+    D_8010DBC0[2].h = gTileGameRects[8].h;
     D_8010DBC0[2].cx = 0x3B0;
     D_8010DBC0[2].cy = 0x1E5;
     D_8010DBC0[2].scaley = 0x1000;
@@ -209,10 +186,10 @@ void SpecialGame_Init(void) {
     D_8010DBC0[3].tpage = 0xC;
     D_8010DBC0[3].attribute |= 0x40;
     D_8010DBC0[3].attribute |= 0x8000000;
-    D_8010DBC0[3].u = gTileGameRects[9].unk0;
-    D_8010DBC0[3].v = gTileGameRects[9].unk2;
-    D_8010DBC0[3].w = gTileGameRects[9].unk4;
-    D_8010DBC0[3].h = gTileGameRects[9].unk6;
+    D_8010DBC0[3].u = gTileGameRects[9].x;
+    D_8010DBC0[3].v = gTileGameRects[9].y;
+    D_8010DBC0[3].w = gTileGameRects[9].w;
+    D_8010DBC0[3].h = gTileGameRects[9].h;
     D_8010DBC0[3].cx = 0x3B0;
     D_8010DBC0[3].cy = 0x1E6;
     D_8010DBC0[3].scaley = 0x1000;
@@ -226,10 +203,10 @@ void SpecialGame_Init(void) {
     gMiniGameRoundSprite.cy = 0x1E1;
     gMiniGameRoundSprite.attribute |= 0x40;
     gMiniGameRoundSprite.attribute |= 0x8000000;
-    gMiniGameRoundSprite.u = gMiniGameRects[(u16)gMiniGame.unk0].unk0;
-    gMiniGameRoundSprite.v = gMiniGameRects[(u16)gMiniGame.unk0].unk2;
-    gMiniGameRoundSprite.w = gMiniGameRects[(u16)gMiniGame.unk0].unk4;
-    gMiniGameRoundSprite.h = gMiniGameRects[(u16)gMiniGame.unk0].unk6;
+    gMiniGameRoundSprite.u = gMiniGameRects[(u16)gMiniGame.unk0].x;
+    gMiniGameRoundSprite.v = gMiniGameRects[(u16)gMiniGame.unk0].y;
+    gMiniGameRoundSprite.w = gMiniGameRects[(u16)gMiniGame.unk0].w;
+    gMiniGameRoundSprite.h = gMiniGameRects[(u16)gMiniGame.unk0].h;
     D_8010DD30[1].attribute |= 0x40;
     D_8010DD30[1].attribute |= 0x8000000;
     D_8010DD30[1].tpage = 0xB;
@@ -237,10 +214,10 @@ void SpecialGame_Init(void) {
     D_8010DD30[1].y = -0x40;
     D_8010DD30[1].cx = 0x3A0;
     D_8010DD30[1].cy = 0x1E1;
-    D_8010DD30[1].u = gMiniGameRects[7].unk0;
-    D_8010DD30[1].v = gMiniGameRects[7].unk2;
-    D_8010DD30[1].w = gMiniGameRects[7].unk4;
-    D_8010DD30[1].h = gMiniGameRects[7].unk6;
+    D_8010DD30[1].u = gMiniGameRects[7].x;
+    D_8010DD30[1].v = gMiniGameRects[7].y;
+    D_8010DD30[1].w = gMiniGameRects[7].w;
+    D_8010DD30[1].h = gMiniGameRects[7].h;
     D_8010DD30[0].attribute |= 0x40;
     D_8010DD30[0].attribute |= 0x8000000;
     D_8010DD30[0].tpage = 0xB;
@@ -248,10 +225,10 @@ void SpecialGame_Init(void) {
     D_8010DD30[0].y = -0x48;
     D_8010DD30[0].cx = 0x3A0;
     D_8010DD30[0].cy = 0x1E1;
-    D_8010DD30[0].u = gMiniGameRects[D_8010CDF0[(u16)gMiniGame.unk14]].unk0;
-    D_8010DD30[0].v = gMiniGameRects[D_8010CDF0[(u16)gMiniGame.unk14]].unk2;
-    D_8010DD30[0].w = gMiniGameRects[D_8010CDF0[(u16)gMiniGame.unk14]].unk4;
-    D_8010DD30[0].h = gMiniGameRects[D_8010CDF0[(u16)gMiniGame.unk14]].unk6;
+    D_8010DD30[0].u = gMiniGameRects[D_8010CDF0[(u16)gMiniGame.unk14]].x;
+    D_8010DD30[0].v = gMiniGameRects[D_8010CDF0[(u16)gMiniGame.unk14]].y;
+    D_8010DD30[0].w = gMiniGameRects[D_8010CDF0[(u16)gMiniGame.unk14]].w;
+    D_8010DD30[0].h = gMiniGameRects[D_8010CDF0[(u16)gMiniGame.unk14]].h;
     D_8010DDA0.attribute |= 0x40;
     D_8010DDA0.attribute |= 0x8000000;
     D_8010DDA0.tpage = 0xB;
@@ -259,10 +236,10 @@ void SpecialGame_Init(void) {
     D_8010DDA0.y = -0x48;
     D_8010DDA0.cx = 0x3A0;
     D_8010DDA0.cy = 0x1E1;
-    D_8010DDA0.u = gMiniGameRects[D_8010CDF0[1]].unk0;
-    D_8010DDA0.v = gMiniGameRects[D_8010CDF0[1]].unk2;
-    D_8010DDA0.w = gMiniGameRects[D_8010CDF0[1]].unk4;
-    D_8010DDA0.h = gMiniGameRects[D_8010CDF0[1]].unk6;
+    D_8010DDA0.u = gMiniGameRects[D_8010CDF0[1]].x;
+    D_8010DDA0.v = gMiniGameRects[D_8010CDF0[1]].y;
+    D_8010DDA0.w = gMiniGameRects[D_8010CDF0[1]].w;
+    D_8010DDA0.h = gMiniGameRects[D_8010CDF0[1]].h;
     D_8010DE60[0].attribute |= 0x40;
     D_8010DE60[0].attribute |= 0x8000000;
     D_8010DE60[0].tpage = 0xB;
@@ -270,10 +247,10 @@ void SpecialGame_Init(void) {
     D_8010DE60[0].y = -0x48;
     D_8010DE60[0].cx = 0x3A0;
     D_8010DE60[0].cy = 0x1E1;
-    D_8010DE60[0].u = gMiniGameRects[D_8010CDF0[2]].unk0;
-    D_8010DE60[0].v = gMiniGameRects[D_8010CDF0[2]].unk2;
-    D_8010DE60[0].w = gMiniGameRects[D_8010CDF0[2]].unk4;
-    D_8010DE60[0].h = gMiniGameRects[D_8010CDF0[2]].unk6;
+    D_8010DE60[0].u = gMiniGameRects[D_8010CDF0[2]].x;
+    D_8010DE60[0].v = gMiniGameRects[D_8010CDF0[2]].y;
+    D_8010DE60[0].w = gMiniGameRects[D_8010CDF0[2]].w;
+    D_8010DE60[0].h = gMiniGameRects[D_8010CDF0[2]].h;
 
     D_8010DE18[0].attribute |= 0x40;
     D_8010DE18[0].attribute |= 0x8000000;

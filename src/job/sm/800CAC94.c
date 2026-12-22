@@ -21,26 +21,6 @@ void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5,
                         s16 arg6, s16 arg7, s32 arg8);
 void Shop_DrawNumber(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 unkD;
-    /* 0x0E */ u8 unkE;
-} UnkDAE0;
-
-extern UnkDAE0 D_8010DAE0;
-extern Unk24 D_8010D328;
-extern u8 D_8010D322;
-extern u8 D_800FCEA4;
-extern s16 D_800FCEA8[][JS_NAME];
-extern s16 gJunkItemPrices[];
-extern s32 gJunkDayItems[];
-extern s16 D_8010D380;
-
 /* US 0x800CAC94, JP 0x800C8524 */
 void JunkShop_DrawItems(void) {
     s16 i = 0;
@@ -51,9 +31,9 @@ void JunkShop_DrawItems(void) {
     s32 v;
     s32 c;
 
-    D_8010DAE0.unk8 = 0x68;
+    D_8010DAE0.w = 0x68;
     for (; i < 2; i++) {
-        D_8010D328.x = D_8010DAE0.unk4 =
+        D_8010D328.x = D_8010DAE0.x =
             i * 0x98 + dir[i] * (D_8010D322 - 14) * (D_8010D322 - 14) - 0x80;
         if (D_800FCEA4 - 1 == i || D_800FCEA4 == 3) {
             switch (D_800FCEA4) {
@@ -92,12 +72,12 @@ void JunkShop_DrawItems(void) {
         for (j = 0; j < 2; j++) {
             if (j != 0) {
 #ifndef VERSION_JP
-                D_8010DAE0.unk4 -= 8;
+                D_8010DAE0.x -= 8;
 #endif
                 for (k = 0; k < JS_NAME; k++) {
                     JS_STOP(D_800FCEA8[gJunkDayItems[i]][k])
                     Text_DrawGlyph(D_800FCEA8[gJunkDayItems[i]][k],
-                                   D_8010DAE0.unk4 + (s16)(k * JS_STEP + 0xA0), 0x98, 0x20001);
+                                   D_8010DAE0.x + (s16)(k * JS_STEP + 0xA0), 0x98, 0x20001);
                 }
                 switch (D_800FCEA4) {
                     case 1:
@@ -115,16 +95,16 @@ void JunkShop_DrawItems(void) {
                         break;
                 }
                 Shop_DrawNumber(gJunkItemPrices[gJunkDayItems[i]],
-                              (s16)(D_8010DAE0.unk4 + JS_PRICE_X), 0x98, c);
+                              (s16)(D_8010DAE0.x + JS_PRICE_X), 0x98, c);
 #ifndef VERSION_JP
-                D_8010DAE0.unk8 = 0x78;
+                D_8010DAE0.w = 0x78;
             } else {
-                D_8010DAE0.unk8 = 0x68;
+                D_8010DAE0.w = 0x68;
 #endif
             }
-            D_8010DAE0.unk6 = j * 0x6C - 0x4C;
-            D_8010DAE0.unkA = 0x68 - j * 0x58;
-            D_8010DAE0.unkC = 0;
+            D_8010DAE0.y = j * 0x6C - 0x4C;
+            D_8010DAE0.h = 0x68 - j * 0x58;
+            D_8010DAE0.r = 0;
             switch (D_800FCEA4) {
                 case 1:
 #ifdef VERSION_JP
@@ -133,21 +113,21 @@ void JunkShop_DrawItems(void) {
                     v = i;
                     v = 1 - v;
 #endif
-                    D_8010DAE0.unkD = v * 0x32;
-                    D_8010DAE0.unkE = v * 0x96;
+                    D_8010DAE0.g = v * 0x32;
+                    D_8010DAE0.b = v * 0x96;
                     break;
                 case 2:
-                    D_8010DAE0.unkD = i * 0x32;
-                    D_8010DAE0.unkE = i * 0x96;
+                    D_8010DAE0.g = i * 0x32;
+                    D_8010DAE0.b = i * 0x96;
                     break;
                 case 3:
                     v = (1 - i) * (1 - D_8010D380) + i * D_8010D380;
-                    D_8010DAE0.unkD = v * 0x32;
-                    D_8010DAE0.unkE = v * 0x96;
+                    D_8010DAE0.g = v * 0x32;
+                    D_8010DAE0.b = v * 0x96;
                     break;
                 default:
-                    D_8010DAE0.unkE = 0;
-                    D_8010DAE0.unkD = 0;
+                    D_8010DAE0.b = 0;
+                    D_8010DAE0.g = 0;
                     break;
             }
             GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 1);

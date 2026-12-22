@@ -28,16 +28,16 @@ A comment on the line above the form gives its kind. Find all of them with
 | Image (US) | Function | File and line | What it does |
 |---|---|---|---|
 | Exe | `0x8001B1A4` | `src/main/8001B1A4.c:22` | Four levels around `len += 1;`. They raise `len` above `p` in global allocation. Levels 1 to 3 did not change the order. |
-| `JOB/SM.X` | `0x800A32D4` | `src/job/sm/800A32D4.c:402` | An empty `do { } while (0);` after a call. Its loop-end note stops the cse1 path, so the full address of `D_8010D230` does not live across the call. It changes no count. The JP twin needs it too. Round 8. |
-| `JOB/SM.X` | `0x800A15A4` | `src/job/sm/800A15A4.c:76`, `:163` | `do { func_800168F4(...); } while (0);` in cases 1 and 7. They change the use counts, so local allocation does not swap `v0` and `v1`. US gives 5 and 10 differences without them, and JP gives 10. Rounds 5 and 9. |
-| `JOB/SM.X` | `0x800A15A4` | `src/job/sm/800A15A4.c:126` | `base = (u8 *)p;` after `p = (s32 *)base;`. It is not a block, but it has the weight tag. The second set of `base` stops the priority raise of sched1, so the first set stays above the save code. Post-reload cse deletes the copy. US arm only. Round 9. |
-| `JOB/SM.X` | `0x800A15A4` | `src/job/sm/800A15A4.c:151` | `do { if (i < 3) goto loop; } while (0);` gives `i` one more reference, so `i` gets `s3` and `base` gets `s4`. US arm only. Round 9. |
-| `JOB/SM.X` | `0x800A4D80` | `src/job/sm/800A4D80.c:367` | Around `k = buf[j];` and the name loop. The loop notes add one loop depth, so the two givs of the name loop go before `k` in global allocation, and `k` gets `s2`. US needs it, and JP does not. Round 9. |
-| `JOB/SM.X` | `0x800A4D80` | `src/job/sm/800A4D80.c:404` | An empty `do { } while (0);` after a call, as in `0x800A32D4`. Both discs need it. Rounds 8 and 9. |
-| `JOB/SM.X` | `0x800BCF50` | `src/job/sm/800BCF50.c:73` | Two levels around `i = 0;`. They put `i` in `s1` before the `kx` giv of the panel loop. The JP twin needs it: one level gives 134 differences. Not measured as necessary on US. Round 9. |
-| `JOB/SM.X` | `0x800B8558` | `src/job/sm/800B8558.c:44` | `do { i = 0; } while (0);` raises `i` above `total`. `i` has 7 references and needs 8. About 35 plain forms did not match. |
-| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:28` | Raises `mask` above `j` |
-| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:63` | Around `k++;` after a call. The loop notes keep the increment after the `jal`. |
+| `JOB/SM.X` | `0x800A32D4` | `src/job/sm/800A32D4.c:367` | An empty `do { } while (0);` after a call. Its loop-end note stops the cse1 path, so the full address of `D_8010D230` does not live across the call. It changes no count. The JP twin needs it too. Round 8. |
+| `JOB/SM.X` | `0x800A15A4` | `src/job/sm/800A15A4.c:63`, `:150` | `do { func_800168F4(...); } while (0);` in cases 1 and 7. They change the use counts, so local allocation does not swap `v0` and `v1`. US gives 5 and 10 differences without them, and JP gives 10. Rounds 5 and 9. |
+| `JOB/SM.X` | `0x800A15A4` | `src/job/sm/800A15A4.c:113` | `base = (u8 *)p;` after `p = (s32 *)base;`. It is not a block, but it has the weight tag. The second set of `base` stops the priority raise of sched1, so the first set stays above the save code. Post-reload cse deletes the copy. US arm only. Round 9. |
+| `JOB/SM.X` | `0x800A15A4` | `src/job/sm/800A15A4.c:138` | `do { if (i < 3) goto loop; } while (0);` gives `i` one more reference, so `i` gets `s3` and `base` gets `s4`. US arm only. Round 9. |
+| `JOB/SM.X` | `0x800A4D80` | `src/job/sm/800A4D80.c:334` | Around `k = buf[j];` and the name loop. The loop notes add one loop depth, so the two givs of the name loop go before `k` in global allocation, and `k` gets `s2`. US needs it, and JP does not. Round 9. |
+| `JOB/SM.X` | `0x800A4D80` | `src/job/sm/800A4D80.c:371` | An empty `do { } while (0);` after a call, as in `0x800A32D4`. Both discs need it. Rounds 8 and 9. |
+| `JOB/SM.X` | `0x800BCF50` | `src/job/sm/800BCF50.c:64` | Two levels around `i = 0;`. They put `i` in `s1` before the `kx` giv of the panel loop. The JP twin needs it: one level gives 134 differences. Not measured as necessary on US. Round 9. |
+| `JOB/SM.X` | `0x800B8558` | `src/job/sm/800B8558.c:39` | `do { i = 0; } while (0);` raises `i` above `total`. `i` has 7 references and needs 8. About 35 plain forms did not match. |
+| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:23` | Raises `mask` above `j` |
+| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:58` | Around `k++;` after a call. The loop notes keep the increment after the `jal`. |
 | `JOB/VS.X` | `0x800AC548` | `src/job/vs/800AC548.c:40` | `do { i = 0; } while (0);` raises `i` above `n` |
 | `JOB/VS.X` | `0x800AC548` | `src/job/vs/800AC548.c:51` | Around the inner loop. It adds loop depth with no invariant motion. |
 | `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:102` | `do { k = i << 2; } while (0);` raises the scaled index above `w` in local allocation |
@@ -47,16 +47,16 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/VS.X` | `0x800C276C` | `src/job/vs/800C276C.c:47` | A union `y` of an `s32` and a `POLY_FT4 *`. It is not a block, but it has the weight tag. Retail keeps the strip x offset and the sprite pointer of the last loop in one register (`s4`), so one object must hold both. Two plain locals give 10 differences. Round 10. |
 | `JOB/VS.X` | `0x800C276C` (JP) | `src/job/vs/800C276C.c:26` | The macro `ARENA_ROW(n)` has no tag. On JP it is a statement expression that puts the row address `D_800EE660[n]` in a local. On US it is the plain index, and the JP form gives 444 there. The JP compiler must see each row sum as a value of its own before it adds the column. Find one source form for both discs. Round 15. |
 | `JOB/VS.X` | `0x800B7C54` | `src/job/vs/800B7C54.c:141` | `do { c = 0x26808080; } while (0);`. The loop notes keep the colour constant before `z` in sched1. It is a schedule barrier, not a count change. Round 5. |
-| `JOB/SM.X` | `Forest_Run` `0x800B5EDC` | `src/job/sm/800B5EDC.c:510` | Not a block, but it has the weight tag. The form names of `D_800DFA00` are read through a byte offset, `c = row * 24`, in sub-states 3 and 5. Seven plainer index forms give 7 to 74 differences (`drafts/notes/r14-fr.md`). Round 14. |
+| `JOB/SM.X` | `Forest_Run` `0x800B5EDC` | `src/job/sm/800B5EDC.c:464` | Not a block, but it has the weight tag. The form names of `D_800DFA00` are read through a byte offset, `c = row * 24`, in sub-states 3 and 5. Seven plainer index forms give 7 to 74 differences (`drafts/notes/r14-fr.md`). Round 14. |
 | `JOB/TM.X` | `0x800A20F8` | `src/job/tm/800A20F8.c:105`, `:135` | Two blocks that raise the references of `k`, so that it gets `s0`. Without one or both, the count is 48. Rounds 10 and 14. |
 | `JOB/VS.X` | `0x800B1B58` | `src/job/vs/800B1B58.c:169` | A dead `sc = age / 8;`. It is not a block, but it has the weight tag. `sc` is set again below. The branch of the signed divide splits the basic block, so `tz` and `8000 / tz` live in two blocks and get their registers from global-alloc. The branch leaves no code. `if (tz < 0) { sc = 0; }` also matches, so the source statement is not known. Round 14. |
 | `JOB/VS.X` | `0x800BC248` | `src/job/vs/800BC248.c:89` | A dead `h = 0;` at the end of the player-0 KO block. It is not a block, but it has the weight tag. In the second CSE pass it removes `h` from the class of the memory value, so the next test loads again. flow then deletes the store. About 25 plainer forms give 4 to 16. Round 14. |
 | `JOB/CM.X` | `0x8009DF18` | `src/job/cm/8009DF18.c:331` | A dead set of `id` in each arm of the test before `func_800A09E0`. It is not a block, but it has the weight tag. A second set in the arm stops the store-flag change of `jump.c`, so retail's branch stays. flow removes the set. Two separate calls give the retail instructions with `$s2` and `$s3` swapped. Round 14. |
 | Exe | `0x80018218` | `src/main/80018218.c:100` | A second store of the same value to `gCardPort[slot].unk24` in case `0x70`. It is not a block, but it has the weight tag. It keeps the `else` arm out of the cross-jump of jump2, and reorg deletes the store. Without it, the arm joins the same store of case `0x10` and the count is 6. Round 14 (`drafts/notes/r14-x4.md`). |
 | Exe | `0x80019130` | `src/main/80019130.c:42` | An empty `do { } while (0);` in the `static inline` helper `LoadTim`, as in SM `0x800A32D4`. Its end note stops the first cse pass, so each load is a cse block of its own. Round 14 (`r14-x5.md`). |
-| `JOB/SM.X` | `Breed_Menu` `0x800CCD78` | `src/job/sm/800CCD78.c:70` | Dead code: `p = D_80092170;` and two tests of `p`. It is not a block, but it has the weight tag. jump2 deletes the tests, and the address load stays with no use, as in retail. The source statement is not known. Round 14 (`r14-s4.md`). |
-| `JOB/SM.X` | `0x800D49EC` | `src/job/sm/800D49EC.c:87` | `sp48 = (u8)(mode >> 8);`. It is not a block, but it has the weight tag. The value is always 0, because `mode` is a `u8`. cse does not know the value, so loop 1 reads `sp48` from its spill slot, as in retail. A plain `sp48 = 0` makes the loop start a constant. Round 14 (`r14-s5.md`). |
-| `JOB/SM.X` | `0x800D6158` | `src/job/sm/800D6158.c:76` | `if (j != 0) { j = 0; }` before `D_8010DA78[0] = 0`. It is not a block, but it has the weight tag. The test leaves no code. It keeps the first `j = 0` alive, as in retail. The JP port moved it into the first block, and both discs use that place. Round 14 (`r14-s6.md`, `r14-jp-sm2.md`). |
+| `JOB/SM.X` | `Breed_Menu` `0x800CCD78` | `src/job/sm/800CCD78.c:56` | Dead code: `p = D_80092170;` and two tests of `p`. It is not a block, but it has the weight tag. jump2 deletes the tests, and the address load stays with no use, as in retail. The source statement is not known. Round 14 (`r14-s4.md`). |
+| `JOB/SM.X` | `0x800D49EC` | `src/job/sm/800D49EC.c:53` | `sp48 = (u8)(mode >> 8);`. It is not a block, but it has the weight tag. The value is always 0, because `mode` is a `u8`. cse does not know the value, so loop 1 reads `sp48` from its spill slot, as in retail. A plain `sp48 = 0` makes the loop start a constant. Round 14 (`r14-s5.md`). |
+| `JOB/SM.X` | `0x800D6158` | `src/job/sm/800D6158.c:41` | `if (j != 0) { j = 0; }` before `D_8010DA78[0] = 0`. It is not a block, but it has the weight tag. The test leaves no code. It keeps the first `j = 0` alive, as in retail. The JP port moved it into the first block, and both discs use that place. Round 14 (`r14-s6.md`, `r14-jp-sm2.md`). |
 | `JOB/VS.X` | `0x800B4364` | `src/job/vs/800B4364.c:277` | A dead load, `sx = D_800ED67C[i];`. It is not a block, but it has the weight tag. Its `i * 2` is computed before the calls, as in retail. Rounds 12 and 14 (`r14-v3.md`). |
 | `JOB/VS.X` | `0x800C0508` | `src/job/vs/800C0508.c:33` | `do { x = *(s32 *)(p + 0x90); } while (0);` in the first loop. The loop notes keep the copy `q = p` after the load in sched1. About 100 scripted plain forms did not get below 5. Several places for the block give 0, so the code does not show the source form. Round 14 (`r14-v8.md`). |
 
@@ -68,21 +68,21 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/DM.X` | `0x8009E908` | `src/job/dm/8009E908.c:157`, `:338` | `p += 4; p += 4;` for `p += 8;`. It replaced a weight block. |
 | Exe | `0x800187F4` | `src/main/800187F4.c:20` | `base` is set at the top, and that value is never read. It is set again before the third load, so cse keeps it as the head of its constant. Round 7. |
 | Exe | `0x800187F4` | `src/main/800187F4.c:36` | One variable `off` for the three archive header words. It dies three times, so it gets no `a0` hint in local allocation. Round 7. |
-| `JOB/SM.X` | `0x800A6804` | `src/job/sm/800A6804.c:76`, `:201` | `k = 0xF0` in a local, so that `fold()` does not join it with the row term. Round 8. |
-| `JOB/SM.X` | `0x800A6804` | `src/job/sm/800A6804.c:191`, `:302`, `:319`, `:344` | Assignments to the temporaries `t`, `u`, `v` and `w` inside an argument. They stop `fold()` or `loop.c` from moving a constant. Round 8. |
-| `JOB/SM.X` | `Save_Run` `0x800A82FC` | `src/job/sm/800A82FC.c:435` | In the name loop of state 10, the pointers `cpo` and `cp` always hold `gCardPort`. `cpo` is set before the outer loop, `cp = cpo` before the inner loop, and `cp = gCardPort` again in the inner loop. They give the first test of the inner loop a register of its own, and they keep the address of the card directory in the preheader of the inner loop. JP needs the form too: it gives 17 differences without it (round 15). Round 12. |
-| `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:218`, `:221` | `k = 16` and `k1 = 1` in locals keep two adds apart that `fold()` and cse join. Round 7. |
-| `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:251` | `yy = y + 0x18;` at the top of the digit loop. `loop.c` moves it, and that lowers the threshold by 3 for the next address. Round 7. |
-| `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:259` | `arg1 + (x = n * 16 + 0x18)`. The assignment stops `fold()` from making `arg1 + 0x18`. Round 7. |
-| `JOB/SM.X` | `0x800BCF50` | `src/job/sm/800BCF50.c:232` | `w = 0x1000` in a local keeps the constant in one saved register (`s7`) for the loop. Round 5, tagged in round 9. |
+| `JOB/SM.X` | `0x800A6804` | `src/job/sm/800A6804.c:59`, `:184` | `k = 0xF0` in a local, so that `fold()` does not join it with the row term. Round 8. |
+| `JOB/SM.X` | `0x800A6804` | `src/job/sm/800A6804.c:174`, `:285`, `:302`, `:327` | Assignments to the temporaries `t`, `u`, `v` and `w` inside an argument. They stop `fold()` or `loop.c` from moving a constant. Round 8. |
+| `JOB/SM.X` | `Save_Run` `0x800A82FC` | `src/job/sm/800A82FC.c:386` | In the name loop of state 10, the pointers `cpo` and `cp` always hold `gCardPort`. `cpo` is set before the outer loop, `cp = cpo` before the inner loop, and `cp = gCardPort` again in the inner loop. They give the first test of the inner loop a register of its own, and they keep the address of the card directory in the preheader of the inner loop. JP needs the form too: it gives 17 differences without it (round 15). Round 12. |
+| `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:210`, `:213` | `k = 16` and `k1 = 1` in locals keep two adds apart that `fold()` and cse join. Round 7. |
+| `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:243` | `yy = y + 0x18;` at the top of the digit loop. `loop.c` moves it, and that lowers the threshold by 3 for the next address. Round 7. |
+| `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:251` | `arg1 + (x = n * 16 + 0x18)`. The assignment stops `fold()` from making `arg1 + 0x18`. Round 7. |
+| `JOB/SM.X` | `0x800BCF50` | `src/job/sm/800BCF50.c:223` | `w = 0x1000` in a local keeps the constant in one saved register (`s7`) for the loop. Round 5, tagged in round 9. |
 | `JOB/SM.X` | `0x800BCA04` | `src/job/sm/800BCA04.c:12` | Copies of `arg3` and `arg1` to locals |
-| `JOB/SM.X` | `0x800BF310` | `src/job/sm/800BF310.c:42` | A copy of `arg1` to a local |
-| `JOB/SM.X` | `0x800BE048` | `src/job/sm/800BE048.c:49` | A copy of `arg1` to a local. It goes to `t2`. Round 6. |
-| `JOB/SM.X` | `0x800BE048` | `src/job/sm/800BE048.c:99` | The loop counter `k` used again for record offset `0x2C`, which is then passed in `a1`. So `k` takes `a1` before `arg1`. Round 6. |
-| `JOB/SM.X` | `0x800C1D68` | `src/job/sm/800C1D68.c:163` | Three pointers to one record |
-| `JOB/SM.X` | `0x800C490C` | `src/job/sm/800C490C.c:54` | A copy of `arg0` to a local, after `i = 0` |
-| `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:489` (JP arm `:107`) | A call passes `ok`, which is always 0 there. Retail passes the register of `ok`, not `$zero`. Round 6. |
-| `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:590` (JP arm `:196`) | The name length `len` used again as the inner glyph counter. Round 6. |
+| `JOB/SM.X` | `0x800BF310` | `src/job/sm/800BF310.c:30` | A copy of `arg1` to a local |
+| `JOB/SM.X` | `0x800BE048` | `src/job/sm/800BE048.c:28` | A copy of `arg1` to a local. It goes to `t2`. Round 6. |
+| `JOB/SM.X` | `0x800BE048` | `src/job/sm/800BE048.c:78` | The loop counter `k` used again for record offset `0x2C`, which is then passed in `a1`. So `k` takes `a1` before `arg1`. Round 6. |
+| `JOB/SM.X` | `0x800C1D68` | `src/job/sm/800C1D68.c:119` | Three pointers to one record |
+| `JOB/SM.X` | `0x800C490C` | `src/job/sm/800C490C.c:45` | A copy of `arg0` to a local, after `i = 0` |
+| `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:425` (JP arm `:43`) | A call passes `ok`, which is always 0 there. Retail passes the register of `ok`, not `$zero`. Round 6. |
+| `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:526` (JP arm `:132`) | The name length `len` used again as the inner glyph counter. Round 6. |
 | `JOB/TM.X` | `0x8009E1E8` | `src/job/tm/8009E1E8.c:148` | One sum, byte and pointer for both checksum blocks |
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:97` | A copy of `arg1` to a local |
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:215` | `case 7` as a separate copy of the `case 1` body. Not measured as necessary on TM. |
@@ -104,7 +104,7 @@ A comment on the line above the form gives its kind. Find all of them with
 | Image (US) | Function | File and line | What it does |
 |---|---|---|---|
 | Exe | `0x80016780` | `src/main/80016780.c:25` | A `do { } while (0);` around the entry tests. `loop.c` then does not move the read-error return, and the reload pass keeps `move a2, zero`. |
-| `JOB/SM.X` | `Training_Run` `0x800B8EF0` | `src/job/sm/800B8EF0.c:893` | In step 29, a `do { } while (0);` around the store to record offset `0x78` and `cls = 0`. Without it, sched1 moves them, `k = 1` and a table base above the stores to the record. Round 12. |
+| `JOB/SM.X` | `Training_Run` `0x800B8EF0` | `src/job/sm/800B8EF0.c:844` | In step 29, a `do { } while (0);` around the store to record offset `0x78` and `cls = 0`. Without it, sched1 moves them, `k = 1` and a table base above the stores to the record. Round 12. |
 
 ## Views of the shared exe objects
 
@@ -122,11 +122,14 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 | `JOB/DM.X` | `0x800A35B4` | `src/job/dm/800A35B4.c:329` | The same struct copy |
 | `JOB/DM.X` | `Title_Menu` `0x8009E908` | `src/job/dm/8009E908.c` | `D_80092248` is a second name for `gSprites[6]`. With the member, the registers and one instruction differ. |
 | `JOB/DM.X` | `NameEntry_Reset` `0x800A5B1C` | `src/job/dm/800A5B1C.c:20` | A loop clears the four members of `gNameEntryCursor` as an array of `s32` |
-| `JOB/SM.X` | `Save_Run` `0x800A82FC` | `src/job/sm/800A82FC.c:399` | Struct copies into the CLUT and the icons of `gSave` |
-| `JOB/SM.X` | `WeaponShop_Greet` `0x800C0E80` | `src/job/sm/800C0E80.c:37` | A volatile read of `gSave[0].unk320[0].unk2A[0]`. The tag is `volatile`. The US arm also uses the second name `D_80084670`. |
+| `JOB/SM.X` | `Save_Run` `0x800A82FC` | `src/job/sm/800A82FC.c:350` | Struct copies into the CLUT and the icons of `gSave` |
+| `JOB/SM.X` | `WeaponShop_Greet` `0x800C0E80` | `src/job/sm/800C0E80.c:22` | A volatile read of `gSave[0].unk320[0].unk2A[0]`. The tag is `volatile`. The US arm also uses the second name `D_80084670`. |
 | `JOB/SM.X` | `WeaponShop_AskEquip` `0x800C2A50` (JP) | `src/job/sm/800C2A50.c:19` | JP reads the stock table as byte pairs from `SavePairs`. The shared type gives 172 differences or more on JP. |
 | `JOB/SM.X` | `WeaponShop_SendHome` `0x800C37BC` (JP) | `src/job/sm/800C37BC.c:11` | The same view |
 | `JOB/SM.X` | `Shop_DrawFace` `0x800D6870` | `src/job/sm/800D6870.c` | `D_800922B4` is a second name for `gSprites[9]`. The member gives 16 differences. |
+| `JOB/SM.X` | `Lab_Init`, `Nursery_MakeDragon`, `Breed_DrawStats` | `src/job/sm/sm.h` (`gNurseryBoosts`) | The two boosts are two `u8` objects, because GCC aligns an array to 4 bytes and they start at 2. The macro reads them as a struct with one array. A cast to an array gives 6 differences or more. |
+| `JOB/SM.X` | `Ending_DrawPoster` `0x800C5CC8` | `src/job/sm/800C5CC8.c:74` | A `(u8)` cast of `D_8010D300[0]`. The other functions read the table as `s16`. |
+| `JOB/SM.X` | `Breed_DrawTanks` `0x800D49EC` | `src/job/sm/800D49EC.c:221`, `:224` | `(u32)gShopFrameCount`. The other functions read it as `s32`. |
 | `JOB/VS.X` | `0x800B06F4`, `0x800B0918`, `0x800B1114`, `0x800B15B4` | `src/job/vs/800B06F4.c:22`, `800B0918.c:26`, `800B1114.c:33`, `800B15B4.c:40` | `BUFFER_NO` reads the library value `D_800972FC` as a struct member, so the loop reads it again in each pass |
 | `JOB/VS.X` | `0x800B9F70` | `src/job/vs/800B9F70.c:31` | Reads the low half of the word `D_8008D610[21]` |
 | `JOB/VS.X` | `0x800BCDE0` | `src/job/vs/800BCDE0.c:64` | The same half-word read |
@@ -152,13 +155,13 @@ function does not. Measured in JP rounds 4 to 14, JP disc.
 |---|---|---|---|---|
 | `JOB/DM.X` | `0x800A5D00` (JP `0x800A3FD0`) | `src/job/dm/800A5D00.c:112` | weight | Three empty loops raise the count of `i`, so that it gets `s1` |
 | `JOB/DM.X` | `0x800A5D00` | `src/job/dm/800A5D00.c:210` | weight, count | Two empty loops and a split statement for the same `i` |
-| `JOB/SM.X` | `0x800BF310` (JP `0x800BD32C`) | `src/job/sm/800BF310.c:39` | count | A copy of `arg0` to a local puts it in `s2` |
+| `JOB/SM.X` | `0x800BF310` (JP `0x800BD32C`) | `src/job/sm/800BF310.c:27` | count | A copy of `arg0` to a local puts it in `s2` |
 | `JOB/VS.X` | `0x800AC548` (JP `0x800AA3A8`) | `src/job/vs/800AC548.c:45` | count | A shifted copy of `arg0` before the loop keeps the `sll` out of the loop |
-| `JOB/SM.X` | `0x800D1F18` (JP `0x800CF88C`) | `src/job/sm/800D1F18.c:297` | volatile | A volatile read of `gBreedNameCategory` in the first category loop. Seven plain forms did not match. Round 6. |
-| `JOB/SM.X` | `0x800C1D68` (JP `0x800BF694`) | `src/job/sm/800C1D68.c:215` | count | A block local `s16 on = D_8010D29C;` stops the jump threading past the second test. A `volatile` read gave `lhu`. Round 7. |
+| `JOB/SM.X` | `0x800D1F18` (JP `0x800CF88C`) | `src/job/sm/800D1F18.c:233` | volatile | A volatile read of `gBreedNameCategory` in the first category loop. Seven plain forms did not match. Round 6. |
+| `JOB/SM.X` | `0x800C1D68` (JP `0x800BF694`) | `src/job/sm/800C1D68.c:171` | count | A block local `s16 on = D_8010D29C;` stops the jump threading past the second test. A `volatile` read gave `lhu`. Round 7. |
 | `JOB/VM.X` | `0x8009E290` (JP `0x8009C718`) | `src/job/vm/8009E290.c:780` | count | `(o = arg1 * 4, p = D_800AB290, ...)` sets the order of expand: the index shift comes before the base address. Round 8. |
-| `JOB/SM.X` | `0x800A32D4` (JP `0x800A1CC8`) | `src/job/sm/800A32D4.c:183` | no tag | Four copies of the refusal in case 2, one for each failed test. One shared refusal gives one instruction less. This can be the original form, so it has a comment and no tag. Round 8. |
-| `JOB/SM.X` | `0x800A6804` (JP `0x800A4CF4`) | `src/job/sm/800A6804.c:206` | count | `p = (u8 *)&gSave` set in the test of the inner loop. `loop.c` moves its two insns. The higher move count keeps the `y + j * 0x38` sum in the inner loop, and `0xD64` stays out of the giv start. Round 9. |
+| `JOB/SM.X` | `0x800A32D4` (JP `0x800A1CC8`) | `src/job/sm/800A32D4.c:148` | no tag | Four copies of the refusal in case 2, one for each failed test. One shared refusal gives one instruction less. This can be the original form, so it has a comment and no tag. Round 8. |
+| `JOB/SM.X` | `0x800A6804` (JP `0x800A4CF4`) | `src/job/sm/800A6804.c:189` | count | `p = (u8 *)&gSave` set in the test of the inner loop. `loop.c` moves its two insns. The higher move count keeps the `y + j * 0x38` sum in the inner loop, and `0xD64` stays out of the giv start. Round 9. |
 | Exe | `0x8001D990` (JP `0x8001BCA8`) | `src/main/8001D990.c:113` | layout | `v << 1`, not `v * 2`, keeps two shifts apart in a multiply by 72 |
 | `JOB/TM.X` | `0x800A5B94` (JP `0x800A3D88`) | `src/job/tm/800A5B94.c:46` | weight | A `do { } while (0);` around the table index and the second glyph loop. It takes `i` from 29 to 33 references. `floor_log2` steps up at 32, so the priority of `i` goes between the two values of the row loop, and `i` gets `s2`. Round 14 (`drafts/notes/r14-jp-cd.md`). |
 | `JOB/TM.X` | `0x800A35E8` (JP `0x800A190C`) | `src/job/tm/800A35E8.c:51` | count | `s32 font = 3;` for the font number in the rows of 8 glyphs (macros `TM_ROW_FONT` and `TM_FONT`). `loop.c` moves its set out of the row loop, and lowers its threshold by 3 for each moved set. The add of `player * 160` then stays in the row loop, and `player` gets `s4`. With the form, US gives 76, so it is JP only. The lane did not read the dumps to confirm why `font` leaves no trace in the object. Round 14 (`r14-jp-cd.md`). |
@@ -176,9 +179,9 @@ base locals. They are in the US arm of the conditional.
 These have no tag. They are workarounds for the build, not for the
 compiler's choices.
 
-- `src/job/sm/800CE924.c`: two struct copies from asm rodata, so that the C
-  rodata holds only the jump table (alignment, [`matching.md`](matching.md)
-  round 4).
+- `src/job/sm/800CE924.c`: two struct copies from `D_8009FB50` and `D_8009FB58`
+  (`src/job/sm/data_breed.c`), so that the C rodata holds only the jump
+  table (alignment, [`matching.md`](matching.md) round 4).
 - `src/job/sm/800C7BFC.c`: an `if` with an empty first arm.
 - `src/job/vs/8009FCE0.c`: the two local tables `tblA` and `tblB` are
   copied from the objects `D_8009D718` and `D_8009D748` (US; JP
@@ -204,6 +207,8 @@ compiler's choices.
   native build needs a seam and a `DIVERGENCE.md` entry (round 6).
 - `src/job/sm/800D1F18.c`: the boost loop reads `gNurseryBoosts[2]`, the
   byte after the array, when both boosts are set.
+- `src/job/sm/800ADF18.c`: the WDC bout reads `gTournamentStatSpread[5]`, and
+  the table has 4 rows. So the read goes into `D_800F1334` (US).
 - `func_800C490C` (`JOB/SM.X`) is declared with a `u8` parameter in
   `800C1D68.c` and defined with `s32` in `800C490C.c`. Both match. Put one
   prototype in `src/job/sm/sm.h`.

@@ -4,15 +4,6 @@
 s32 Rng_Range(s32 arg0);
 void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
-extern u8 gDlgEmptyLine[];
-extern void *gDlgText;
-extern s32 gDlgTextState[];
-extern s32 D_8010DA90;
-extern s32 D_8010DA94;
-extern s32 D_8010DA98;
-extern u16 D_8010DA9C;
-extern u16 D_8010DA9E;
-
 /* US 0x800D6870 */
 void Shop_DrawFace(Unk24 a, Unk24 b) {
     u16 next[6] = {1, 2, 0, 2, 0, 1};
@@ -37,16 +28,16 @@ void Shop_DrawFace(Unk24 a, Unk24 b) {
         }
     }
 #ifdef VERSION_JP
-    if ((gDlgTextState[6] != 0 || gDlgTextState[7] != 0) && D_8010DA90 - D_8010DA98 >= 5) {
+    if ((gDlgTextDone != 0 || gDlgTextHasMore != 0) && D_8010DA90 - D_8010DA98 >= 5) {
         D_8010DA9E = 1;
-    } else if (gDlgTextState[6] == 0 && gDlgTextState[7] == 0 && gDlgText != gDlgEmptyLine) {
+    } else if (gDlgTextDone == 0 && gDlgTextHasMore == 0 && gDlgText != gDlgEmptyLine) {
         D_8010DA9E = 0;
     }
 #else
-    if (((gDlgTextState[6] != 0 || gDlgTextState[7] != 0) && D_8010DA90 - D_8010DA98 >= 5) ||
+    if (((gDlgTextDone != 0 || gDlgTextHasMore != 0) && D_8010DA90 - D_8010DA98 >= 5) ||
         gDlgText == gDlgEmptyLine) {
         D_8010DA9E = 1;
-    } else if (gDlgTextState[6] == 0 && gDlgTextState[7] == 0) {
+    } else if (gDlgTextDone == 0 && gDlgTextHasMore == 0) {
         D_8010DA9E = 0;
     }
 #endif
@@ -71,7 +62,7 @@ void Shop_DrawFace(Unk24 a, Unk24 b) {
     if (gPadPaused == 0)
 #endif
     {
-        if (gDlgTextState[6] == 0 && gDlgTextState[7] == 0) {
+        if (gDlgTextDone == 0 && gDlgTextHasMore == 0) {
             if (D_8010DA90 - D_8010DA98 == 4) {
                 if (r < 0x46 - D_8010DA9C * 20) {
                     D_8010DA9C = next[D_8010DA9C * 2];
