@@ -57,7 +57,7 @@ segments:
       - [0xDB0, rodata, vs_rodata_DB0]
       - [0xF68, c, 8009E698]
       - [0x2394, c, 8009FAC0]
-      - [0x25E4, asm]
+      - [0x25E4, c, 8009FCE0]
       - [0xE190, c, 800ABE68]
       - [0xE21C, c, 800ABEF4]
       - [0xE2C0, c, 800ABF98]

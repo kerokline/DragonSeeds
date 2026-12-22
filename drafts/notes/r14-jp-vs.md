@@ -93,7 +93,7 @@ All nine functions have a JP twin, in the same order as on US.
 - To land it: add the three lines, and change `[0x16D00, asm]` to
   `[0x16D00, c, 800B4364]` in `config/job/vs.jp.yaml`.
 - The 29 data names and the function name are in the VS map now. Also new:
-  `D_800C4A6C_jp` 0x800C4A6C, the JP object that has the address of the US
+  `D_800C6944` 0x800C4A6C, the JP object that has the address of the US
   name.
 
 ## func_800C276C, US 0x800C276C, JP 0x800C0BA8: NOT ported, 289 to 33
