@@ -928,6 +928,43 @@ Exe:
 | `gVibration` | `0x800EDBA8` | read: pattern and counter for each pad |
 | `gArenaId` | `0x800FB9E0` | read: a copy of byte 6 of `gBattleSetup`. Selects the arena file and strips |
 
+## The owner's account
+
+Status: **not measured**. The owner gave this account on 2026-12-21 from
+memory of play, as answers to the questions in the `names2-` notes
+(`drafts/notes/`). Use it to select what to check in an emulator. It is
+not evidence for a name. The rows marked "frame" are from one frame of a
+play video of the JP disc that the owner supplied.
+
+Battle (`JOB/VS.X`):
+
+| Subject | Names | The owner's account |
+|---|---|---|
+| Evade | `Battle_EvadeCircle`, `Battle_EvadeRealign` | A dragon that evades moves to the side in slow motion. This agrees with the code. |
+| Distance marker | `Hud_Draw` | The marker at the top center is an overview of the field with three rings. A move command takes a dragon one ring in or out. When both dragons are in the center ring, a weapon attack can hit. In the two outer rings it misses. The owner does not know how the field finds its center, or which step is too far. Frame: a green oval with three rings is at the top center. |
+| Panels | `Hud_Draw` | The player is always on the left. The left side shows the HP number, a bar that is green in proportion to the HP, an icon and a count for the special attacks, and an icon and a count for the reflector. The right side shows the HP number and the bar only. A number appears on a hit, with the damage. Frame: the left side has both counts and the right side has none, each side has a command label below its bar, and the clock is at the bottom right. |
+| Command 6 | `Battle_CmdWait`, `Fx_SeqWait` | There is a taunt command, and its picture is different for each dragon type. The owner thinks that it does not change a stat. A wait command can be there too. The code adds 10 to a bonus for command 6, so check in the game which command this is. |
+| Defeat | `Fx_InitDefeatDome`, `Fx_SeqDefeat` | A dragon that loses falls down. An effect when it hits the ground is possible. |
+| Weapon attack | `Fx_InitStrikeSparks`, `Fx_InitStrikeTrailSmall`, `Fx_InitStrikeTrailLarge` | A weapon attack is a slash, and then a shock wave goes out from it. |
+| Special attack | the `Fx_InitShot...` and `Fx_InitCharge...` functions | A special attack is a ball of fire. The owner thinks that the type changes its colour only, and that the form does not change it. The code has other functions for forms 9 and 10, so check this in the game. |
+| Virtual battle | `gVirtualBattle`, `Fx_DrawVirtualRing` | The Training Center has a virtual battle. This agrees with the name. |
+| Computer player | `gAiMood`, `Ai_PickCommands` | The owner felt that the computer player plays better at some times. The game does not say so. The player is meant to lose the first battle of a new game. That is battle mode 0. |
+| Banners, arenas | `Battle_Intro`, `Battle_DrawArena` | Not remembered. They need a look in the game. |
+
+Town (`JOB/SM.X`):
+
+| Subject | Names | The owner's account |
+|---|---|---|
+| Timing game | `MuscleTraining_Run`, `MuscleGame_DrawCover` | One training game shows a candle and a timer. Then the candle is covered, and the player counts the time down and presses when it is at zero. Then the candle is shown, with how near the press was. This agrees with the cover: it hides the candle. |
+| Memory game | `SpecialTraining_Run` | One training game is a game of pairs of cards. This agrees with the tiles. |
+| Tanks | `Breed_DrawTanks` | After the name and the phrase, the view goes past some tanks and stops at the tank of the new dragon. The tank glows. The creature in it does not change. |
+| Wild dragon | `Forest_Run` | A player needs a free cell, a memory card, and a dragon that died of old age or was released. The owner supposes that this is stage 3. |
+| Speakers | `Portrait_Load` | The Clone Lab has four people: one at the entrance, one for cloning, one for the Biobank and one for the nursery. This agrees with the four character offsets. |
+
+Not answered yet: the Biobank remake effect, the forest line for an empty
+card slot 2, the voice at `Breed_Combine`, the tournament panel, and all
+questions on the title, the new game and the two-player modes.
+
 ## Seen but not named yet
 
 - `0x80084350` + `0xBC6` is the dragon name in the save record
