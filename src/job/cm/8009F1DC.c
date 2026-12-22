@@ -1,14 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4[2];
-    s32 unkC[2][4];
-} D_800A84E8_t;
-
-extern s32 gCardPollStep;
-extern D_800A84E8_t gCardPoll;
+#include "cm.h"
 
 s32 Card_Sync(void);
 void Card_Update(CardRequest arg0);

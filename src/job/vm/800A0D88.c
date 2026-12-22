@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "vm.h"
 
 /* JP (JP disc) draws rows of 13 glyphs 12 pixels wide. */
 #ifdef VERSION_JP
@@ -9,48 +8,6 @@
 #define ROW_LEN 16
 #define ROW_GLYPH_W 8
 #endif
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} Tbl;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} Pair;
-
-typedef struct {
-    s32 unk0[6];
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-} D_800AB238_t;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-} Rect6;
-
-extern Pair D_800AB140;
-extern Tbl gWeaponStats[];
-extern Tbl gReflectorStats[];
-extern u8 gModelForms[][6];
-extern D_800AB238_t gDuelWagers[];
-extern s32 gMenuFrameTimer;
-extern s16 D_800AAD98[][ROW_LEN];
-extern Rect6 gMenuButtons[];
 
 void Duel_ResetWager(s32 arg0);
 s32 Duel_RunWagerPanel(s32 arg0, s32 arg1);
@@ -182,8 +139,8 @@ void Duel_PlaceWagers(void) {
         Text_DrawGlyph(0x3A, i * 0xA0 + 0x50, 0x50, 3);
     }
     i = 6;
-    Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[i].unk0, gMenuButtons[i].unk2, gMenuButtons[i].unk4,
-                  gMenuButtons[i].unk6, gMenuButtons[i].unk8, gMenuButtons[i].unkA, 0x3B0, 0x1E4);
+    Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[i].x, gMenuButtons[i].y, gMenuButtons[i].w,
+                  gMenuButtons[i].h, gMenuButtons[i].u, gMenuButtons[i].v, 0x3B0, 0x1E4);
     GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
     GsSortSprite((u8 *)&gSprites[6] + 0x6C, &gOt3[D_800972FC], 1);

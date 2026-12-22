@@ -1,18 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-} State;
+#include "vm.h"
 
 /* The JP save block is 0xD80 bytes, the US one 0x1000. */
 #ifdef VERSION_JP
@@ -21,28 +7,9 @@ typedef struct {
 #define TM_SAVE_SIZE 0x1000
 #endif
 
-extern State gCardPanels[];
-extern s32 gCardPanelFlags[];
-extern s32 gPanelQuitFlags[];
-extern s32 gCardBothReady[];
-#ifdef VERSION_JP
-extern char D_8009BD60_jp[];
-#endif
-extern u8 D_800AA338[];
-extern u8 D_800AA424[];
-extern u8 D_800AA4E4[];
-/* The save title and the debug formats stay in asm rodata: a C string would
+/* The save title and the debug formats are in data_save.c: a C string would
    put them in this object, and the jump table after them needs 4 bytes of
    padding that one object cannot give at this address. */
-extern char D_8009D934[];
-extern char D_8009D950[];
-extern char D_8009D95C[];
-extern char D_8009D960[];
-#ifdef VERSION_JP
-extern s16 D_800AA738[][4];
-#else
-extern s16 D_800AA738[];
-#endif
 #ifdef VERSION_JP
 #define VM_ROWS 1
 #define TM_PAD_OK 0x60
@@ -57,13 +24,6 @@ extern s16 D_800AA738[];
 #define TM_ROW_FONT s32 font = 3;
 #define TM_FONT font
 /* JP draws 8 or 11 wide glyphs in a row, 12 pixels apart. */
-extern s16 D_800AAB58[][8];
-extern s16 D_800AAB98[][8];
-extern s16 D_800AA9D8[][11];
-extern s16 D_800AAC98[][8];
-extern s16 D_800AB06C[][11];
-extern s16 D_800AB0AC[][11];
-extern s16 D_800AB0EC[][11];
 #else
 #define VM_ROWS 2
 #define TM_PAD_OK 0x50
@@ -74,13 +34,6 @@ extern s16 D_800AB0EC[][11];
 #define TM_X11 0x10
 #define TM_ROW_FONT
 #define TM_FONT 3
-extern s16 D_800AAB58[][16];
-extern s16 D_800AAB98[][16];
-extern s16 D_800AA9D8[][16];
-extern s16 D_800AAC98[][16];
-extern s16 D_800AB06C[][16];
-extern s16 D_800AB0AC[][16];
-extern s16 D_800AB0EC[][16];
 #endif
 
 s32 Card_Sync(void);
@@ -113,7 +66,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
     s32 t;
 #ifdef VERSION_JP
     u8 *p;
-    State *q;
+    CardPanel *q;
     s32 o;
 #endif
 
@@ -301,10 +254,10 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
 #endif
         strcat(gSave[player].title, D_8008A858[player]);
         bzero(gSave[player].unk44, 0x1C);
-        memcpy(gSave[player].clut, D_800AA338, 0x20);
-        memcpy(gSave[player].icon[0], D_800AA338 + 0x2C, 0x80);
-        memcpy(gSave[player].icon[1], D_800AA424, 0x80);
-        memcpy(gSave[player].icon[2], D_800AA4E4, 0x80);
+        memcpy(gSave[player].clut, D_800AA324[0].clut, 0x20);
+        memcpy(gSave[player].icon[0], D_800AA324[0].image, 0x80);
+        memcpy(gSave[player].icon[1], D_800AA324[1].image, 0x80);
+        memcpy(gSave[player].icon[2], D_800AA324[2].image, 0x80);
         gCardRequest.unk0 = player;
         strcpy(gCardRequest.unk4, D_800863AC[player]);
         sum = 0;
@@ -427,8 +380,10 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
         Sprite_Set(1, 0, 0x280, 0, 0, D_800AA738[player][0], D_800AA738[player][1], 0x30, 0x40,
                       D_800AA738[player][2], D_800AA738[player][3], 0x3B0, 0x1E0);
 #else
-        Sprite_Set(1, 0, 0x280, 0, 0, D_800AA738[player * 4], D_800AA738[player * 4 + 1], 0x30, 0x40,
-                      D_800AA738[player * 4 + 2], D_800AA738[player * 4 + 3], 0x3B0, 0x1E0);
+        /* REFACTOR(view): a flat index from row 0. With [player][n], t0 is not
+           used for the address and each block copy changes. */
+        Sprite_Set(1, 0, 0x280, 0, 0, D_800AA738[0][player * 4], D_800AA738[0][player * 4 + 1], 0x30, 0x40,
+                      D_800AA738[0][player * 4 + 2], D_800AA738[0][player * 4 + 3], 0x3B0, 0x1E0);
 #endif
 #ifdef VERSION_JP
         /* REFACTOR(count): o and q set the order of expand, as in 8009E290.c.

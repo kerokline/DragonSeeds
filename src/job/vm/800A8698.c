@@ -1,8 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-extern void (*gDuelSteps[])(void);
-extern void (*D_800AB234)(void);
+#include "vm.h"
 
 /* US 0x800A8698 (JOB/VM.X) */
 void Duel_Run(void) {

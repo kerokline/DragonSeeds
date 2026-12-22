@@ -1,8 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-extern void (*gTradeSteps[])(void);
-extern void (*D_800A8B48)(void);
+#include "tm.h"
 
 /* US 0x800A61B0 (JOB/TM.X) */
 void Trade_Run(void) {

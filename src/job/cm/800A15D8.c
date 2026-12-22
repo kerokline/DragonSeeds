@@ -1,14 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-} D_800A83F0_t;
-
-extern D_800A83F0_t gDigitUv[];
+#include "cm.h"
 
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);

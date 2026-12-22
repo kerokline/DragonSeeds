@@ -49,15 +49,19 @@ segments:
     start: 0x0
     vram: 0x8009BB38
     subsegments:
-      - [0x0, rodata, cm_rodata]
+      - [0x0, .rodata, data]
+      # The jump table of 8009D950 has an 8-byte alignment: zero bytes fill
+      # the gap after the string. The other pads are the same.
+      - [0xA, pad]
       - [0x10, .rodata, 8009D950]
-      - [0x34, rodata, cm_rodata_34]
+      - [0x34, .rodata, data_slot]
+      - [0x3C, pad]
       - [0x40, .rodata, 8009DF18]
       - [0x58, .rodata, 8009F43C]
-      - [0x6C, rodata, cm_rodata_6C]
+      - [0x6C, pad]
       - [0x70, .rodata, 8009F830]
       - [0x98, .rodata, 800A0D18]
-      - [0xB0, rodata, cm_rodata_B0]
+      - [0xB0, .rodata, data_level]
       - [0xC0, c, 800A1A94]
       - [0x124, c, 8009D7D0]
       - [0x2A8, c, 8009D950]
@@ -74,5 +78,5 @@ segments:
       - [0x3E7C, c, 800A1AF8]
       - [0x3E84, c, 800A15D8]
       - [0x4228, c, 800A19E0]
-      - [0x42E0, data, cm_data]
+      - [0x42E0, .data, data]
   - [0x969C]

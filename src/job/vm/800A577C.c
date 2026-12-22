@@ -1,4 +1,4 @@
-#include "common.h"
+#include "vm.h"
 
 /* A JP name is 8 glyphs, each 12 pixels wide (JP disc). */
 #ifdef VERSION_JP
@@ -8,9 +8,6 @@
 #define NAME_LEN 12
 #define GLYPH_W 8
 #endif
-
-extern s16 gWeaponNames[][NAME_LEN];
-extern s16 gReflectorNames[][NAME_LEN];
 
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);

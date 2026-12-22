@@ -1,28 +1,4 @@
-#include "common.h"
-#include "exe.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} Pair;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4[7];
-    s32 unk20;
-} D_800A84A8_t;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4[5];
-    s32 unk18;
-    s32 unk1C[3];
-    s32 unk28;
-} D_800A84E8_t;
-
-typedef struct {
-    s32 v[3];
-} D_800A8440_t;
+#include "cm.h"
 
 /* JP tests other button bits, and draws fewer and wider glyphs from a
    shorter row of codes (JP disc). */
@@ -39,16 +15,6 @@ typedef struct {
 #define CM_X0 0x78
 #define CM_GLYPH_W 8
 #endif
-
-extern s32 D_800A8518[];
-extern s32 D_800A8484;
-extern D_800A84A8_t gTeamPanels;
-extern Pair gPanelQuitFlags;
-extern Pair D_800A8480;
-extern D_800A84E8_t gCardPoll;
-extern D_800A8440_t gTeamIds[];
-extern s32 gMenuFrameTimer;
-extern s16 D_800A8304[][CM_ROW];
 
 void Card_ResetPoll(void);
 void Card_PollBoth(void);
@@ -74,11 +40,11 @@ void Team_Setup(void) {
         for (j = 9; j >= 0; j--) {
             D_800A8518[j] = 0;
         }
-        D_800A8484 = 0;
-        gTeamPanels.unk0 = 0;
-        gTeamPanels.unk20 = 0;
-        gPanelQuitFlags.unk0 = 0;
-        gPanelQuitFlags.unk4 = 0;
+        D_800A8480.unk4 = 0;
+        gTeamPanels[0].unk0 = 0;
+        gTeamPanels[1].unk0 = 0;
+        gPanelQuitFlags[0] = 0;
+        gPanelQuitFlags[1] = 0;
         gCardPort[0].unk1C = 8;
         gCardPort[1].unk1C = 8;
         Card_ResetPoll();
@@ -92,7 +58,7 @@ void Team_Setup(void) {
     case 0:
         D_800A8480.unk4++;
     case 1:
-        if (gCardPoll.unk18 != 0 && gCardPoll.unk28 != 0) {
+        if (gCardPoll.unkC[0][3] != 0 && gCardPoll.unkC[1][3] != 0) {
             D_800A8480.unk4++;
         }
         break;
@@ -106,18 +72,18 @@ void Team_Setup(void) {
         res[0] = Team_RunSetupPanel(0, k);
         res[1] = Team_RunSetupPanel(1, k);
         if (res[0] == 1 && res[1] == res[0]) {
-            D_800A8484 = 100;
+            D_800A8480.unk4 = 100;
         } else {
-            if (gPanelQuitFlags.unk0 != 0 && (gPadPressed & CM_BUTTON)) {
-                if ((gPanelQuitFlags.unk0 & 1) || ((gPanelQuitFlags.unk0 & 2) && (gPanelQuitFlags.unk4 & 4))) {
+            if (gPanelQuitFlags[0] != 0 && (gPadPressed & CM_BUTTON)) {
+                if ((gPanelQuitFlags[0] & 1) || ((gPanelQuitFlags[0] & 2) && (gPanelQuitFlags[1] & 4))) {
                     Snd_PlaySe(4);
-                    D_800A8484 = 6;
+                    D_800A8480.unk4 = 6;
                 }
             }
-            if (gPanelQuitFlags.unk4 != 0 && (gPad2Pressed & CM_BUTTON)) {
-                if ((gPanelQuitFlags.unk4 & 1) || ((gPanelQuitFlags.unk4 & 2) && (gPanelQuitFlags.unk0 & 4))) {
+            if (gPanelQuitFlags[1] != 0 && (gPad2Pressed & CM_BUTTON)) {
+                if ((gPanelQuitFlags[1] & 1) || ((gPanelQuitFlags[1] & 2) && (gPanelQuitFlags[0] & 4))) {
                     Snd_PlaySe(4);
-                    D_800A8484 = 6;
+                    D_800A8480.unk4 = 6;
                 }
             }
         }
@@ -151,12 +117,12 @@ void Team_Setup(void) {
         gTeam[1].unk0[1].unk2[0] = 0;
         gTeam[1].unk0[2].unk2[0] = 0;
         gCmStep.w = 0x10002;
-        gTeam[0].unk0[0].unk0 = gTeamIds[0].v[0];
-        gTeam[0].unk0[1].unk0 = gTeamIds[0].v[1];
-        gTeam[0].unk0[2].unk0 = gTeamIds[0].v[2];
-        gTeam[1].unk0[0].unk0 = gTeamIds[1].v[0];
-        gTeam[1].unk0[1].unk0 = gTeamIds[1].v[1];
-        gTeam[1].unk0[2].unk0 = gTeamIds[1].v[2];
+        gTeam[0].unk0[0].unk0 = gTeamIds[0][0];
+        gTeam[0].unk0[1].unk0 = gTeamIds[0][1];
+        gTeam[0].unk0[2].unk0 = gTeamIds[0][2];
+        gTeam[1].unk0[0].unk0 = gTeamIds[1][0];
+        gTeam[1].unk0[1].unk0 = gTeamIds[1][1];
+        gTeam[1].unk0[2].unk0 = gTeamIds[1][2];
         break;
     }
 #ifndef VERSION_JP

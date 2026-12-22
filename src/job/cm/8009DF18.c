@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "cm.h"
 
 /* JP (JP disc) draws other text: glyphs 16 pixels wide, or 12 pixels wide in
    the menu rows, with other lengths and places. The pad masks are the ones of
@@ -12,7 +11,6 @@
 #define WAIT_X 0x28
 #define WAIT_MARK_X 0x68
 /* 2D array on JP, flat array on US: the two forms compile differently. */
-#define WAIT_UV_DIM [4]
 #define WAIT_UV(p, k) D_800A8028[p][k]
 #define HEAD_LEN 7
 #define HEAD_X 0x10
@@ -37,8 +35,9 @@
 #define DIGIT_GLYPH 0x5B7
 #define WAIT_X 0x38
 #define WAIT_MARK_X 0x60
-#define WAIT_UV_DIM
-#define WAIT_UV(p, k) D_800A8028[(p) * 4 + (k)]
+/* REFACTOR(view): D_800A8028[p][k]. Only a flat index into row 0 gives the
+ * address code of the US exe. */
+#define WAIT_UV(p, k) D_800A8028[0][(p) * 4 + (k)]
 #define HEAD_LEN 15
 #define HEAD_X 8
 #define NAME_LEN 10
@@ -57,67 +56,9 @@
 #define END_X 0x10
 #endif
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8[2];
-    s32 unk10;
-    s32 unk14;
-    s32 unk18[2];
-} D_800A84A8_t;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4[2];
-    s32 unkC[2][4];
-} D_800A84E8_t;
-
-typedef struct {
-    u8 unk0[6];
-} D_800A5BE8_t;
-
-typedef struct {
-    s16 x;
-    s16 n;
-} D_800A8244_t;
-
-typedef struct {
-    s16 unk0[7];
-} D_800A66C8_t;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} D_800A30A4_t;
-
-extern D_800A84A8_t gTeamPanels[];
-extern D_800A84E8_t gCardPoll;
-extern s32 gPanelQuitFlags[];
-extern s32 gTeamIds[][3];
-extern s16 D_800A8394[];
-extern s16 D_800A839C[];
-extern s16 D_800A80B0[];
-extern s16 D_800A80A8[];
-extern s16 D_800A80FC[][MENU_LEN];
-extern s16 gMenuButtons[][8];
-extern s16 D_800A8028[]WAIT_UV_DIM;
-extern s16 D_800A8038[][LABEL_LEN];
-extern s16 gRosterNames[][NAME_LEN];
-extern D_800A5BE8_t gRosterForms[];
-extern D_800A8244_t D_800A8244[];
-extern s16 gSpeciesNames[][KIND_LEN];
-extern s16 gTypeNames[][COLOR_LEN];
-extern D_800A66C8_t gRosterStats[];
-extern D_800A30A4_t gReflectorStats[];
-
 void Team_MakeFromCard(s32 arg0, s32 arg1);
 s32 Team_CalcStat(s32 arg0, s32 arg1);
 #ifdef VERSION_JP
-extern char D_8009BB6C_jp[];
 void printf(char *, ...);
 #endif
 void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -337,18 +278,18 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
                 on = 0;
                 id = 0x30;
             }
-            Menu_DrawFrame(on, gMenuButtons[i][0] + p * 0xA0, gMenuButtons[i][1], gMenuButtons[i][6]);
-            Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[i][0] + p * 0xA0,
-                          gMenuButtons[i][1], gMenuButtons[i][2], gMenuButtons[i][3], gMenuButtons[i][4],
-                          gMenuButtons[i][5], 0x3B0, 0x1E0);
+            Menu_DrawFrame(on, gMenuButtons[i].x + p * 0xA0, gMenuButtons[i].y, gMenuButtons[i].unkC);
+            Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[i].x + p * 0xA0,
+                          gMenuButtons[i].y, gMenuButtons[i].w, gMenuButtons[i].h, gMenuButtons[i].u,
+                          gMenuButtons[i].v, 0x3B0, 0x1E0);
             if (i == gTeamPanels[p].unk10) {
                 gSprites[6].r = gSprites[6].g = gSprites[6].b = 0xA0;
             } else {
                 gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x30;
             }
             GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
-            Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[i][0] + p * 0xA0, gMenuButtons[i][1],
-                          gMenuButtons[i][2], gMenuButtons[i][3], gMenuButtons[i][4], gMenuButtons[i][5],
+            Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[i].x + p * 0xA0, gMenuButtons[i].y,
+                          gMenuButtons[i].w, gMenuButtons[i].h, gMenuButtons[i].u, gMenuButtons[i].v,
                           0x3B0, 0x1E0);
             gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x40;
             GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
@@ -386,22 +327,22 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
         Text_DrawGlyph(gTypeNames[id][0], x + 0x58, y + 0x10, 3);
         Text_DrawGlyph(0x4AB, x + 0x68, y + 0x10, 3);
 #else
-        for (i = 0; i < D_800A8244[id].n; i++) {
-            Text_DrawGlyph(gSpeciesNames[id][i], D_800A8244[id].x + x + i * 8, y + 0x10, 3);
+        for (i = 0; i < D_800A8244[id].unk2; i++) {
+            Text_DrawGlyph(gSpeciesNames[id][i], D_800A8244[id].unk0 + x + i * 8, y + 0x10, 3);
         }
-        Text_DrawGlyph(0x5A7, D_800A8244[id].x + x + D_800A8244[id].n * 8, y + 0x10, 3);
+        Text_DrawGlyph(0x5A7, D_800A8244[id].unk0 + x + D_800A8244[id].unk2 * 8, y + 0x10, 3);
         type = gRosterForms[n].unk0[1];
         for (j = 0; j < 4; j++) {
             Text_DrawGlyph(gTypeNames[type][j],
-                           D_800A8244[id].x + x + D_800A8244[id].n * 8 + (s16)(j * 8 + 8),
+                           D_800A8244[id].unk0 + x + D_800A8244[id].unk2 * 8 + (s16)(j * 8 + 8),
                            y + 0x10, 3);
         }
 #endif
-        Text_DrawNumber(gRosterStats[n].unk0[2], x + STAT_X, y + 0x20, 3);
+        Text_DrawNumber(gRosterStats[n].unk4, x + STAT_X, y + 0x20, 3);
         Text_DrawNumber(Team_CalcStat(0, n), x + STAT_X, y + 0x30, 3);
-        Text_DrawNumber(gRosterStats[n].unk0[6], x + STAT_X, y + 0x40, 3);
-        Text_DrawNumber(gRosterStats[n].unk0[3], x + STAT_X, y + 0x50, 3);
-        Text_DrawNumber(gRosterStats[n].unk0[4], x + STAT_X - 8, y + 0x60, 2);
+        Text_DrawNumber(gRosterStats[n].unkC, x + STAT_X, y + 0x40, 3);
+        Text_DrawNumber(gRosterStats[n].unk6, x + STAT_X, y + 0x50, 3);
+        Text_DrawNumber(gRosterStats[n].unk8, x + STAT_X - 8, y + 0x60, 2);
         j = gRosterForms[n].unk0[5];
         Text_DrawNumber(gReflectorStats[j].unk2, x + STAT_X - 0x10, y + 0x70, 3);
         Text_DrawNumber(gReflectorStats[j].unk4, x + STAT_X - 8, y + 0x80, 2);

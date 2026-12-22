@@ -1,5 +1,4 @@
-#include "common.h"
-#include "exe.h"
+#include "tm.h"
 
 /* JP (JP disc) draws other text: lines of 13 glyphs 12 pixels wide, and
    labels with glyphs 16 pixels wide and other positions and glyph codes. */
@@ -18,16 +17,6 @@
 #define MARK_GLYPH 0x5B7
 #define MARK_X 0x60
 #endif
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} D_800A8B10_t;
-
-extern D_800A8B10_t D_800A8B10;
-extern s32 gMenuFrameTimer;
-extern s16 D_800A8840[][LINE_LEN];
-extern s16 D_800A8428[];
 
 void Trade_ResetOffer(s32 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);

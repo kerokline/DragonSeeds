@@ -1,18 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-} D_800A8B98_t;
-
-extern s32 gCardPanelFlags[];
-extern D_800A8B98_t gCardPanels[];
+#include "tm.h"
 
 /* US 0x800A6118 (JOB/TM.X) */
 void Card_ResetLoadPanel(s32 arg0) {

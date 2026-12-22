@@ -1,20 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-} S40;
-
-extern s32 gCardPanelFlags[];
-extern S40 gCardPanels[];
+#include "vm.h"
 
 /* US 0x800A8658 (JOB/VM.X) */
 void Card_ResetSavePanel(s32 arg0) {

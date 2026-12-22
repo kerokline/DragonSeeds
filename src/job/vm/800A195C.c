@@ -1,6 +1,5 @@
 /* Duel_RunWagerPanel, JOB/VM.X US 0x800A195C. */
-#include "common.h"
-#include "exe.h"
+#include "vm.h"
 
 /* JP (JP disc) draws other text: names of 6 glyphs 16 pixels wide, and lines
    of glyphs 12 pixels wide. The pad masks are the ones of 800A2F60.c in
@@ -54,63 +53,6 @@
 #define SKILL_LEFT_X 0x18
 #define SKILL_RIGHT_X 0x80
 #endif
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-} State;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} D_800AA6AC_t;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-} Rect6;
-
-extern State gDuelWagers[];
-extern s32 gDuelCursors[][16];
-extern D_800AA6AC_t D_800AA6AC[];
-extern s16 gSpeciesNames[][KIND_LEN];
-extern s16 gTypeNames[][COLOR_LEN];
-extern s16 D_800AADD8[];
-extern s16 D_800AADF8[];
-extern s16 D_800AAE18[];
-extern s16 D_800AAE38[][LABEL_LEN];
-extern s16 D_800AAE94[];
-extern s16 D_800AAE96[];
-extern s16 D_800AAEA0[];
-extern s16 D_800AAEA8[];
-extern s16 D_800AAEBC[];
-#ifdef VERSION_JP
-extern s16 D_800AAEDC[][NONE_LEN];
-#else
-extern s16 D_800AAEDC[];
-#endif
-extern s16 D_800AAEFC[];
-extern s32 D_800AAF1C[];
-extern s32 D_800AAF28[];
-extern s32 D_800AAF34[];
-extern s32 D_800AAF40[];
-extern s16 gWeaponNames[][ITEM_LEN];
-extern s16 gReflectorNames[][ITEM_LEN];
-extern Rect6 gMenuButtons[];
 
 void Snd_PlaySe(s32 arg0);
 void Text_SetGlyphStyle(s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -388,7 +330,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             for (j = 0; j < LABEL_LEN; j++) {
                 Text_DrawGlyph(D_800AAE38[0][j], D_800AAE94[0] + PARTS_X + j * LABEL_GLYPH_W + arg1 * 160, 0x80, 3);
             }
-            Text_DrawGlyph(D_800AAEA0[gDuelCursors[arg1][4]], D_800AAE96[0] + arg1 * 160 + PARTS_MARK_X, 0x80, 3);
+            Text_DrawGlyph(D_800AAEA0[gDuelCursors[arg1][4]], D_800AAE94[1] + arg1 * 160 + PARTS_MARK_X, 0x80, 3);
             if ((j = gFrameCount & 8) == 0) {
                 Sprite_Set(3, 0, 0x300, 0x100, 0, arg1 * 160 + 0x20, 0x84, 8, 8, 0xD8, 0x80, 0x380, 0x1E4);
                 GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
@@ -460,7 +402,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             }
 #else
             for (j = 0; j < 16; j++) {
-                Text_DrawGlyph(D_800AAEDC[j], j * 8 + 0x1C + arg1 * 160, 0xB0, 3);
+                Text_DrawGlyph(D_800AAEDC[0][j], j * 8 + 0x1C + arg1 * 160, 0xB0, 3);
             }
 #endif
             if (pad & (PAD_OK | PAD_BACK)) {
@@ -510,7 +452,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             for (j = 0; j < LABEL_LEN; j++) {
                 Text_DrawGlyph(D_800AAE38[1][j], D_800AAE94[1] + SKILL_X + j * LABEL_GLYPH_W + arg1 * 160, 0x80, 3);
             }
-            Text_DrawGlyph(D_800AAEA0[gDuelCursors[arg1][4]], D_800AAE96[0] + arg1 * 160 + SKILL_MARK_X, 0x80, 3);
+            Text_DrawGlyph(D_800AAEA0[gDuelCursors[arg1][4]], D_800AAE94[1] + arg1 * 160 + SKILL_MARK_X, 0x80, 3);
             if ((j = gFrameCount & 8) == 0) {
                 Sprite_Set(3, 0, 0x300, 0x100, 0, arg1 * 160 + SKILL_LEFT_X, 0x84, 8, 8, 0xD8, 0x80, 0x380, 0x1E4);
                 GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
@@ -671,13 +613,13 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
         gDuelWagers[arg1].unk10 &= 1;
         for (j = 0; j < 2; j++) {
             if (j == gDuelWagers[arg1].unk10) {
-                Menu_DrawFrame(1, gMenuButtons[j + 2].unk0 + arg1 * 160, gMenuButtons[j + 2].unk2, gMenuButtons[j + 2].unkC);
+                Menu_DrawFrame(1, gMenuButtons[j + 2].x + arg1 * 160, gMenuButtons[j + 2].y, gMenuButtons[j + 2].unkC);
             } else {
-                Menu_DrawFrame(0, gMenuButtons[j + 2].unk0 + arg1 * 160, gMenuButtons[j + 2].unk2, gMenuButtons[j + 2].unkC);
+                Menu_DrawFrame(0, gMenuButtons[j + 2].x + arg1 * 160, gMenuButtons[j + 2].y, gMenuButtons[j + 2].unkC);
             }
-            Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[j + 2].unk0 + arg1 * 160, gMenuButtons[j + 2].unk2,
-                          gMenuButtons[j + 2].unk4, gMenuButtons[j + 2].unk6, gMenuButtons[j + 2].unk8,
-                          gMenuButtons[j + 2].unkA, 0x3B0, 0x1E0);
+            Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[j + 2].x + arg1 * 160, gMenuButtons[j + 2].y,
+                          gMenuButtons[j + 2].w, gMenuButtons[j + 2].h, gMenuButtons[j + 2].u,
+                          gMenuButtons[j + 2].v, 0x3B0, 0x1E0);
             if (j == gDuelWagers[arg1].unk10) {
                 gSprites[6].b = 0xA0;
                 gSprites[6].g = 0xA0;
@@ -688,9 +630,9 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 gSprites[6].r = 0x30;
             }
             GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
-            Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 2].unk0 + arg1 * 160, gMenuButtons[j + 2].unk2,
-                          gMenuButtons[j + 2].unk4, gMenuButtons[j + 2].unk6, gMenuButtons[j + 2].unk8,
-                          gMenuButtons[j + 2].unkA, 0x3B0, 0x1E0);
+            Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 2].x + arg1 * 160, gMenuButtons[j + 2].y,
+                          gMenuButtons[j + 2].w, gMenuButtons[j + 2].h, gMenuButtons[j + 2].u,
+                          gMenuButtons[j + 2].v, 0x3B0, 0x1E0);
             gSprites[6].b = 0x40;
             gSprites[6].g = 0x40;
             gSprites[6].r = 0x40;
