@@ -38,7 +38,33 @@ gives addresses and says what a table is about. It does not quote a table.
 To check the inferred rows, find the font picture that the game loads to
 texture page `0x0E`, and look at the glyphs.
 
-The JP codes (`0x0001`-`0x04FF`) are not decoded.
+## The JP code map
+
+Status: **measured** 2026-12-21, JP disc. The source is the name-entry
+grid of `JOB/DM.X`, at file offset `0xCF14` (`0x800A8A4C`). It holds the
+codes of each page in the order of the kana table, then `A` to `Z`, `a`
+to `z` and `0` to `9`. No tool in `tools/` decodes JP text yet:
+`glyphtext.py` knows the US codes only.
+
+| Codes | Glyphs | Rule |
+|---|---|---|
+| `0x00F` | The long-vowel mark | It is the last key of each kana page |
+| `0x021`-`0x02A` | `0` to `9` | In order |
+| `0x02B`-`0x044` | `A` to `Z` | In order |
+| `0x045`-`0x05E` | `a` to `z` | In order |
+| `0x05F`-`0x0B1` | Hiragana, 83 codes | The order of Unicode from `U+3041`: `code - 0x05F + 0x3041` |
+| `0x0B2`-`0x0F0` | Katakana, first part | `code - 0x0B2 + 0x30A1` |
+| `0x0F1` | not known | The grid does not have it. It is between the codes of MI and MU |
+| `0x0F2`-`0x105` | Katakana, second part | `code - 0x0B3 + 0x30A1`. So `0x105` is the N kana |
+
+The check: the words of the first name list of the name check
+([`breeding.md`](breeding.md), "The eight name lists") come two times,
+one time in each kana set. Each pair decodes to the same word with this
+map.
+
+The other JP codes (`0x001`-`0x020`, `0x106`-`0x4FF`) are not decoded.
+The grid has some of them after the digits, and `0x4D5` and `0x4D6` at
+the end of each kana page. Most are probably kanji and symbols.
 
 ## What each overlay is
 
@@ -125,7 +151,8 @@ breeding, naming, Biobank, Nursery, minigames.
   misses an address that comes from a register argument or from `$gp`.
 - A function that only draws a line it gets from its caller has no
   table address. Follow the callers to find it.
-- JP is not done. The JP twin of each function is in the region maps, so
+- The JP tables are not done. The JP code map above covers kana, letters
+  and digits only. The JP twin of each function is in the region maps, so
   a name that is found on US serves JP too.
 
 ## Next

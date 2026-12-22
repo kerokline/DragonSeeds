@@ -206,6 +206,60 @@ Other facts from the stage steps (read from the disassembly):
   Category 2 adds 0.20 to all five. Categories 3 to 8 add or subtract
   0.20 on one or two rates.
 
+## The eight name lists
+
+Status: **measured** 2026-12-21 on both discs, from `JOB/SM.X`. The
+subject of each list is **inferred** from the decoded names. The lists
+are game text, so this section gives counts and subjects, not the names.
+
+How to measure: `Breed_NameDragon` copies a table of eight pointers to
+its stack (`src/job/sm/800CE924.c`). Each pointer is one list. A list is
+rows of 16-bit glyph codes, and a row with a first code of 0 ends it. No
+tool in `tools/` prints the lists yet. The JP codes decode with the JP
+code map in [`text.md`](text.md).
+
+| | US | JP |
+|---|---|---|
+| Pointer table | `0x8009FB58` | `0x8009E958` |
+| First list | `0x8009F248` | `0x8009DA48` |
+| Category rows | `0x8009FBE8` | `0x8009E9D4` |
+| Codes in a row | 10 | 8 |
+| Codes that the check compares | 10 | 6 |
+| Entries in all lists | 100 | 226 |
+
+The category rows are the same bytes on both discs. Row 0 is for a name
+that is in no list. The order of a row is weight, HP, Muscle, Speed,
+Special.
+
+| List | Change of the rates | US entries | JP entries | US subject | JP subject |
+|---|---|---|---|---|---|
+| 1 | All five become 0.10 | 10 | 41 | Rude words and two drugs | Rude words and body words. Most come in both kana sets |
+| 2 | +0.20 on all five | 10 | 59 | Names from religion, and four given names | Japanese given names, names of the game's own dragons, and Sony and its console |
+| 3 | +0.20 weight | 10 | 14 | Game companies | Game companies and two game magazines |
+| 4 | +0.20 Muscle | 20 | 22 | Heroes of US comics | Film monsters, giant heroes and robots of Japanese film and TV, and three game shops |
+| 5 | +0.20 Special | 10 | 29 | Fighters of one fighting game, and two more game heroes | Heroes and mascots of console games, and Jaleco and one of its heroes |
+| 6 | -0.20 weight and Muscle | 20 | 30 | Villains, then women of comics, films and games | Monsters of a rival monster-raising game, Sega, fighters of one fighting game, the cast of one anime, and women of games |
+| 7 | +0.20 HP | 10 | 15 | US presidents and generals | Warlords of old Japan, forms of address, and company ranks |
+| 8 | -0.20 HP | 10 | 16 | Fighters of two fighting games, and others | Monsters of one monster-collecting game only |
+
+What the comparison shows:
+
+- The two discs have the same eight lists with the same effects. JP has
+  more than two times the entries of US. About 190 of the JP entries are
+  different names, because a word in both kana sets is two entries.
+- Each US list keeps the idea of its JP list, but with names that a US
+  player knows. Four company names are in list 3 of both discs.
+- On JP, Sony is in list 2 and Sega is in list 6. On US, both are in
+  list 3.
+- The given names of list 2 are probably names of the staff, on both
+  discs. This is a **guess**: compare them with the credits to check it.
+- Four of the dragon names of JP list 2 were found in the fixed list of
+  464 dragon names (JP `JOB/CM.X`, `JOB/DM.X` and `JOB/SM.X`). The other
+  seven were not searched.
+- Two JP names are in list 2 and also in list 6. The check stops at the
+  first list that has the name, so the entries of list 6 are never used.
+  One JP name is in list 2 three times, and one is in list 8 two times.
+
 ## Growth rates
 
 Three places read the pairs at `0x4A`-`0x5C`. Each one multiplies a gain
@@ -392,8 +446,8 @@ Status: **measured** 2026-12-20, from `src/job/sm/800D1F18.c` and
 ## The menu of the breeding room
 
 Status: **measured** 2026-12-20, US disc, from the disassembly of
-`Breed_Menu` (`JOB/SM.X` `0x800CCD78`, step 1 of `gBreedSteps`). It is not
-matched: 4 differences are left.
+`Breed_Menu` (`JOB/SM.X` `0x800CCD78`, step 1 of `gBreedSteps`). It is
+matched since round 14 (`src/job/sm/800CCD78.c`).
 
 - It shows the list of three choices at `0x80100BFC`. It has the same
   code shape as `Biobank_Menu`.
@@ -431,5 +485,6 @@ matched: 4 differences are left.
 - `JOB/VS.X` has no form tree of its own. It has a table of model files,
   20 rows of 11 forms ([`battle-systems.md`](battle-systems.md)). The
   other overlays are not checked.
-- The stat tables of JP are not compared with the US tables. JP names are
-  6 glyphs, so the name sum can differ.
+- The stat tables of JP are not compared with the US tables, except the
+  category rows (see "The eight name lists"). JP names are 6 glyphs, so
+  the name sum can differ.
