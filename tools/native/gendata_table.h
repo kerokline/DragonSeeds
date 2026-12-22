@@ -9,11 +9,15 @@
 #include <stddef.h>
 
 /* "format_version" in the data file must be equal to this number. */
-#define DATA_FORMAT_VERSION 2
+#define DATA_FORMAT_VERSION 3
 
 enum DataKind {
     DATA_INT,      /* a signed integer of `size` bytes */
     DATA_UINT,     /* an unsigned integer of `size` bytes */
+    DATA_FLOAT,    /* a float of `size` bytes. The file has a decimal number: make a
+                      double from it, and then the float. */
+    DATA_INT_BITS,  /* a signed bit field of `count` bits, only as a member */
+    DATA_UINT_BITS, /* an unsigned bit field of `count` bits, only as a member */
     DATA_PTR,      /* a reference to an object or a part of one, or null */
     DATA_FUNC,     /* a reference to a function, or null */
     DATA_PS1_ADDR, /* a fixed PS1 address (include/ps1_addr.h), or null */
@@ -26,10 +30,15 @@ enum DataKind {
 
 typedef struct DataType DataType;
 
+/* Write VALUE to one bit field of the structure at STRUCTURE. The result is 0
+   if the bit field did not hold the value: then the loader must stop. */
+typedef int (*DataSetBits)(void *structure, long long value);
+
 typedef struct {
     const char *name;
-    size_t offset;
+    size_t offset; /* 0 for a bit field: it has no address */
     const DataType *type;
+    DataSetBits set; /* only for a bit field. If not, null. */
 } DataField;
 
 struct DataType {
