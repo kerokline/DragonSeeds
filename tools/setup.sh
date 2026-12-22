@@ -71,7 +71,7 @@ case $TOOLS in
 	;;
 esac
 missing=
-for tool in curl tar gzip unzip sha256sum make python3; do
+for tool in curl tar gzip unzip sha256sum make python3 patch; do
 	command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
 done
 if [ -n "$missing" ]; then
@@ -162,6 +162,13 @@ extract_commit() {
 	fi
 }
 extract_commit maspsx "$MASPSX_URL" "$MASPSX_SHA256"
+# maspsx takes "lui" for a load that expands through $at, and then leaves
+# out a nop that ASPSX writes (tools/patches/maspsx-lui.patch). Upstream has
+# no fix. The test below also patches an install that is already there.
+if ! grep -q 'l(?!ui' "$TOOLS/maspsx/maspsx/__init__.py"; then
+	step "maspsx: lui patch"
+	patch -d "$TOOLS/maspsx" -p1 <tools/patches/maspsx-lui.patch
+fi
 extract_commit m2c "$M2C_URL" "$M2C_SHA256"
 
 # --- Python environment -------------------------------------------------------
