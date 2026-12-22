@@ -13,6 +13,8 @@
 | [`text.md`](text.md) | The glyph-code text tables, the US and JP code maps, and the functions that use each table. |
 | [`sdk.md`](sdk.md) | The PsyQ library in the boot exe: objects, names, and the functions that the game calls. |
 | [`native-spike.md`](native-spike.md) | The compile spike for the native build: what fails for x86-64 and what a link needs. |
+| [`native-data.md`](native-data.md) | How the game data moves from asm to C: definitions in git, values from the disc. The pilot on `JOB/O1.X`. |
+| [`data-map.md`](data-map.md) | The inventory of all data objects on both discs: size, owner, type, address words. |
 | [`toolchain.md`](toolchain.md) | The compiler, flags and SDK that built the game, and how that was measured. |
 | [`matching.md`](matching.md) | How to match a function, our lessons and traps, and where Frost's BoF3 lessons apply. |
 | [`refactor-targets.md`](refactor-targets.md) | Places where the matching C has a form that only steers the compiler. Each one is a place to look again. |

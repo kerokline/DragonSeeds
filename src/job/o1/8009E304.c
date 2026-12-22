@@ -1,4 +1,4 @@
-#include "common.h"
+#include "o1.h"
 
 typedef struct {
     u8 unk0[4];
@@ -14,7 +14,6 @@ typedef struct {
     u8 unk0[0x14];
 } D_8005AC58_t;
 
-extern s32 gDlgPageWait;
 extern D_80092170_t gSprites[];
 extern s32 gFrameCount;
 extern s16 D_800972FC;
@@ -24,7 +23,7 @@ void GsSortSprite(D_80092170_t *arg0, D_8005AC58_t *arg1, s32 arg2);
 
 /* US 0x8009E304 (JOB/O1.X) */
 void Dlg_DrawPageIcon(s32 arg0) {
-    if (gDlgPageWait != 0) {
+    if (gDlgWork.unk1C != 0) {
         gSprites[arg0].unkE = ((gFrameCount * 2) & 0x10) - 0x20;
         gSprites[arg0].unkF = 0x90;
         gSprites[arg0].unk4 = 8;

@@ -110,7 +110,7 @@ OBJCOPY := $(CROSS)objcopy
 
 # Flags measured in docs/toolchain.md. The C goes through the pinned cpp and
 # into cc1 on a pipe: the 32-bit cc1 cannot open files on /mnt/c (HANDOFF).
-CPPFLAGS    := -P -undef -nostdinc -Iinclude $(VERSION_DEFINE) -D_LANGUAGE_C -DPSX
+CPPFLAGS    := -P -undef -nostdinc -Iinclude -I$(BUILD)/gen $(VERSION_DEFINE) -D_LANGUAGE_C -DPSX
 CC1FLAGS    := -quiet -O2 -G0 -mcpu=3000 -mgas -msoft-float -fgnu-linker
 MASPSXFLAGS := --aspsx-version=2.56
 ASFLAGS     := -EL -march=r3000 -mtune=r3000 -no-pad-sections -G0 -Iinclude -I.
@@ -119,6 +119,9 @@ LDFLAGS     := -EL --no-check-sections -nostdlib -Map $(BUILD)/$(BASENAME).map \
                -T $(BUILD)/undefined_funcs_auto.txt
 
 C_FILES     := $(shell find src -name '*.c' 2>/dev/null)
+# A data file, src/**/data*.c, defines objects and holds no value: the values
+# come from the disc (docs/native-data.md).
+DATA_FILES  := $(foreach f,$(C_FILES),$(if $(filter data%,$(notdir $(f))),$(f)))
 SPLIT_STAMP := $(BUILD)/.split
 
 # The JOB overlays (docs/overlays.md). Each is a raw image with no header and
@@ -158,6 +161,17 @@ $(BUILD)/src/%.o: src/%.c $(SPLIT_STAMP) $(JOB_STAMPS)
 	$(CPP) $(CPPFLAGS) $< | $(CC1) $(CC1FLAGS) -o $(BUILD)/src/$*.s0
 	$(MASPSX) $(MASPSXFLAGS) < $(BUILD)/src/$*.s0 > $(BUILD)/src/$*.s
 	$(AS) $(ASFLAGS) -o $@ $(AS_PRELUDE) $(BUILD)/src/$*.s
+
+# The values of a data file. gendata.py reads the types from the C file and the
+# bytes from the image of your disc. The output is game data: it stays in build/.
+$(BUILD)/gen/%.h: src/%.c tools/native/gendata.py $(wildcard include/*.h) $(SPLIT_STAMP) $(JOB_STAMPS)
+	$(HOSTPY) tools/native/gendata.py values $< --version $(VERSION) --cpp $(CPP) --out $@
+
+$(foreach f,$(DATA_FILES),$(eval $(BUILD)/$(f:.c=.o): $(BUILD)/gen/$(f:src/%.c=%.h)))
+
+# An object depends on the headers in the folder of its C file.
+$(foreach f,$(C_FILES),$(if $(wildcard $(dir $(f))*.h),$(eval $(BUILD)/$(f:.c=.o): $(wildcard $(dir $(f))*.h))))
+$(foreach f,$(DATA_FILES),$(eval $(BUILD)/gen/$(f:src/%.c=%.h): $(wildcard $(dir $(f))*.h)))
 
 # A file that a different compiler built gets that compiler.
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC281_FILES)): CC1 := $(TOOLS)/gcc-2.8.1/cc1

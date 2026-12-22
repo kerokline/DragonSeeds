@@ -1,8 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    s16 x, y, w, h;
-} Rect16;
+#include "o1.h"
 
 /* The JP exe has a shorter layout of this struct: the fields are 0x10
    lower, and an element is 0xD80 bytes, not 0x1000 (JP disc). */
@@ -42,9 +38,6 @@ typedef struct {
 } D_8005AC58_t;
 
 extern s16 D_8008A962;
-extern s32 D_8009E738[];
-extern s32 gStorySceneStep;
-extern Rect16 D_8009E6AC[];
 #ifdef VERSION_JP
 extern D_80084350_t gSave[];
 #define O1_TEXT_ARG 0x72
@@ -57,13 +50,11 @@ extern u8 D_80084670[];
 extern s16 D_8008A756;
 extern D_80092170_t gSprites[];
 extern s32 gPadPaused;
-extern u8 gStoryText[];
 extern s16 D_800972FC;
 extern D_8005AC58_t gOt0[];
 extern D_8005AC58_t gOt3[];
 extern D_80092170_t D_80092078[];
 extern D_80092170_t D_80092290[];
-extern s32 gDlgTextDone;
 extern s8 gNowLoading;
 extern s32 gStoryState;
 
@@ -84,11 +75,7 @@ void DrawSync(s32 arg0);
 void Mem_Clear(void *arg0, s32 arg1);
 void Portrait_Load(s32 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void Dlg_AnimateFace(s32 arg0);
 void Portrait_Draw(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void Dlg_Reset(void);
-void Dlg_DrawPages(void *arg0, s32 arg1, s32 arg2);
-void Dlg_DrawPageIcon(s32 arg0);
 void GsSortPoly(D_80092170_t *arg0, D_8005AC58_t *arg1, s32 arg2);
 void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_StopBgm(s32 arg0);
@@ -204,7 +191,7 @@ void Story_RunAfterBattle(void) {
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8009E738[2], 0x38);
         GsSortPoly(D_80092078, &gOt0[D_800972FC], 4);
-        if (gDlgTextDone == -1) {
+        if (gDlgWork.unk18 == -1) {
             gStorySceneStep++;
         }
         break;

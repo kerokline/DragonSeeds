@@ -5,12 +5,13 @@
 Dlg_Reset = 0x8009C2FC;
 gDlgWork = 0x8009CA58;
 Dlg_DrawPageIcon = 0x8009C6D0;
-gDlgPageWait = 0x8009CA74;
 Dlg_DrawPages = 0x8009C32C;
 D_8009E738 = 0x8009CA88;
 Dlg_AnimateFace = 0x8009C768;
 gStoryText = 0x8009C824;
 D_8009E6AC = 0x8009C9FC;
-gDlgTextDone = 0x8009CA70;
 gStorySceneStep = 0x8009CA80;
 Story_RunAfterBattle = 0x8009BB68;
+D_8009E704 = 0x8009CA54;
+D_8009E72C = 0x8009CA7C;
+D_8009E734 = 0x8009CA84;
