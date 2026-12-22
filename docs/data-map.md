@@ -282,7 +282,13 @@ sufficient.
 
 - Only the exe has BSS: 237 US game objects (232,776 bytes). The overlays keep
   their zero variables in `.data`.
-- The PS1 build takes BSS from one asm file (`main_bss`), with one `.space` for
+- The US game BSS is in C since 2026-12-22 ([`native-data.md`](native-data.md),
+  "The BSS of the exe"). The tables of this file have the counts from before
+  that change, when the tool read the labels of one asm file.
+  `config/data-map.txt` has no row for a US game BSS object now, so a JP row
+  there does not show its US pair. `include/exe.h` gives both addresses.
+  `datamap.py` does not read the BSS files yet.
+- The JP build takes BSS from one asm file (`main_bss`), with one `.space` for
   each label. The linker puts it after `.data`.
 - The US exe file stores the zeros of BSS. The JP file stops at `0x80060800`.
   `tools/pad_exe.py` writes the zeros that each file has (comments in

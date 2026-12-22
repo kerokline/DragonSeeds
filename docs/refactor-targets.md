@@ -116,7 +116,7 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 |---|---|---|---|
 | Exe | `0x80012F08` | `src/main/80012F08.c:86` | `*(s32 *)&gFade.unk0 = 0`. One store clears `unk0` and `unk2`, and all other files use the two halves. |
 | Exe | `Fade_Start` `0x80014A68` | `src/main/80014A68.c:6` | The same word store, with the argument |
-| Exe | `Fade_Update` `0x80014790` | `src/main/80014790.c` | `D_8008A756`, `D_8008A75C` and `D_8008A760` are second names for `gFade.unk6`, `.unkC` and `.unk10`. With the members, cse joins the address with the pointer `f`, and the code is one instruction shorter. |
+| Exe | `Fade_Update` `0x80014790` | `src/main/80014790.c` | `D_8008A756`, `D_8008A75C` and `D_8008A760` are second names for `gFade.unk6`, `.unkC` and `.unk10`. With the members, cse joins the address with the pointer `f`, and the code is one instruction shorter. Since the BSS lane, each name is an `__asm__` name for a place in `gFade` on PS1 and a macro for the member on a host (`include/exe.h`). |
 | Exe | `Tex_Load` `0x8001A098` | `src/main/8001A098.c:34` | `TEX(i)` reads `gTextures` as volatile, for the dead loads of retail. The tag is `volatile`. |
 | `JOB/DM.X` | `0x800A1624` | `src/job/dm/800A1624.c:362`, `:414` | A struct copy of the blank text into `D_8008A858` |
 | `JOB/DM.X` | `0x800A35B4` | `src/job/dm/800A35B4.c:329` | The same struct copy |
