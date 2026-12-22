@@ -2,18 +2,21 @@
 
 Each open US function had a draft after round 13
 ([`r13-round.md`](r13-round.md)), so this round had no draft stage. It had
-three passes:
+four passes:
 
 - **First pass:** seven Opus lanes took nine drafts. All nine matched. One
   lane found that the US compiler is GCC 2.8.0, not 2.8.1.
 - **Second pass:** the owner asked for one lane on each of the 30 functions
   that were still open. 29 matched. The one that did not is `JOB/VS.X`
   `0x8009FCE0`, which went from 6,247 to 1,281.
-- **Third pass:** four lanes on groups of blocks of `0x8009FCE0`.
-  Third pass: to complete.
+- **Third pass:** four lanes on groups of blocks of `0x8009FCE0` took it
+  from 1,281 to 87.
+- **Fourth pass:** three lanes took it from 87 to 4. The 4 were one `nop`
+  that maspsx did not write. With a patch for maspsx the function
+  matches.
 
-The round total is 38 US matches and 48 JP ports. After it, one US game
-function is open, and four JP functions are open (see "State after the
+The round total is 39 US matches and 49 JP ports. After it, each US game
+function is C, and two JP functions are open (see "State after the
 round").
 
 All addresses are US, unless a line says JP. All counts are from
@@ -451,7 +454,8 @@ The other 21 matches of the pass have no tagged form.
 
 ## JP
 
-Six JP lanes ran in two passes. All 48 ports use the Cygnus compiler,
+Six JP lanes ran in two passes, and a seventh ported VS `0x8009FCE0`
+after the fourth pass (see below). All 49 ports use the Cygnus compiler,
 the JP default, so the JP block of the `Makefile` changed only in its
 `REORDER_FILES` list. `make VERSION=jp` prints `OK` for all eight JP
 images, and `make` prints `OK` for all eight US images, after the last
@@ -606,14 +610,131 @@ what is known about it ([`r14-v0.md`](r14-v0.md)):
 - About ten of the variable merges have only the count as evidence. The
   note lists them.
 
-The third pass has four lanes, each on a group of blocks and on its own
-copy of the draft in `build/match/r14c-<lane>/`: `ba` (effects 1, 4, 5),
-`bb` (10, 14), `bc` (2, 3, 6, 7) and `bd` (15, 16, 17, 9, the small
-blocks, and a table of the stack slots). A merge lane puts the copies
-together.
+The third pass had four lanes, each on a group of blocks and on its own
+copy of the draft in `build/match/r14c-<lane>/`. The rows are strict
+rows of the fixed-window compare. The total is the whole-function count
+on the copy that the lane ended on, so it includes the work of the lanes
+that ended before it.
 
-Third pass: to complete. Record here the rows of each block, the
-whole-function count and the frame after the merge.
+| Lane | Blocks | Rows at start | Rows at end | Total after | Note |
+|---|---|---|---|---|---|
+| `bd` | Effects 9, 15, 16, 17, 18-26, set-up, end | 45, 43, 30 and small | 0 in 9, 15-17 and 18-26 | 914, frame `0x308` | [`r14-bd.md`](r14-bd.md) |
+| `bb` | Effects 10, 14 (and 11-13) | 163, 66 | 0 | 582, frame `0x310` | [`r14-bb.md`](r14-bb.md) |
+| `bc` | Effects 2, 3, 6, 7 | 94, 26, 76, 16 | 4, 0, 31, 6 | 528 | [`r14-bc.md`](r14-bc.md) |
+| `ba` | Effects 1, 4, 5 | 98, 128, 269 | 0, 0, 15 | 87 | [`r14-ba.md`](r14-ba.md) |
+
+No merge lane was necessary. Each lane that ended took the newest copy
+as its base, and the last lane (`ba`) ended on the merged copy.
+
+### Fourth pass
+
+Three lanes worked on the rows left, each on its own copy in
+`build/match/r14d-<lane>/`.
+
+| Lane | Job | Result | Note |
+|---|---|---|---|
+| `cb` | Effects 6 and 7 | 31 and 6 to 0. Total 87 to 25 | [`r14-cb.md`](r14-cb.md) |
+| `cc` | Effect 2, and the missing `nop` | 4 to 0. Total 25 to 19. The `nop` is a maspsx error | [`r14-cc.md`](r14-cc.md) |
+| `ca` | Effect 5 | 15 to 1. Total 19 to 4, and 0 with the patched maspsx | [`r14-ca.md`](r14-ca.md) |
+
+The function matched after the maspsx patch landed: `make` from clean
+objects prints `OK` for all 16 images, and `tools/progress.py` shows
+`JOB/VS.X` at 106 of 106 on US. The C has no weight block on US. It has
+one count form for US (a read with no use in effect 6), and the two
+local tables are read through `extern` names
+([`refactor-targets.md`](../../docs/refactor-targets.md)).
+
+### The maspsx patch
+
+ASPSX 2.30 and later keep two instructions between an `mflo` or `mfhi`
+and the next `mult` or `div`. maspsx leaves out the `nop` when the
+instruction between them is a load that expands to two instructions. Its
+pattern for a load also matched `lui reg,%hi(sym)`, which is one
+instruction. Effect 5 has this case on both discs.
+
+- Lane `ba` found the cause, and lane `cc` confirmed it in the maspsx
+  source and with a scan of retail: no `mult` or `div` comes less than
+  two instructions after an `mflo` or `mfhi` in a known function of the
+  16 images.
+- With the patch, the 542 C files of each disc give the same objects as
+  before, with the settings that the `Makefile` gives each file. The 165
+  unit tests of maspsx pass.
+- Upstream has no fix, in the pinned commit or in the newest one. So the
+  pin stays, and `tools/setup.sh` applies
+  `tools/patches/maspsx-lui.patch`. The owner approved this on
+  2026-12-21. A report to the maspsx project is the owner's decision.
+- Each machine must run `make setup` again. `patch` is a new host tool.
+
+### The JP port of `0x8009FCE0`
+
+JP lane `v0` ported the function (JP `0x8009E11C`, 12,011 instructions,
+frame `0x2E0`) with the Cygnus compiler: 5,775 to 0
+([`r14-jp-v0.md`](r14-jp-v0.md)). The JP code has no pause test, moves
+the counter of effect 1 at another place, has another order in the third
+loop of effect 2, and has no last-frame array in effect 17. Four macros
+select a different shared variable on each disc for a register choice
+only, and one `do { } while (0)` in effect 2 is necessary on JP only.
+Those are in `refactor-targets.md`.
+
+### The method that worked for a function of this size
+
+1. **One lane on the frame and the structure first.** It found the
+   function-wide variables and wrote the fixed-window compare. A lane on
+   one block could not have found either.
+2. **A stable count for each block.** The whole-function count moves
+   when the aligner pairs rows in a new way. The sum of the block counts
+   does not.
+3. **Lanes on groups of like blocks, each on its own copy.** Effects 1,
+   4 and 5 have the same shapes, so one lane had all three.
+4. **The orchestrator sent each lead to the other lanes at once.** The
+   return types (from `bc`), the slot table (from `bd`) and the shared
+   `s16` (from `bb`) each closed rows in blocks of other lanes.
+5. **Each lane that ended later took the newest copy as its base.** So
+   the last lane ended on one merged file.
+6. **A change counts only if no closed block opens again.** The blocks
+   share variables, so each lane counted all blocks and the frame after
+   each gain.
+
+### Lessons of the third and fourth pass
+
+- **A few variables serve the whole function.** One `s16` can hold values
+  that have no relation, in different effects. To find one, look for a
+  saved register that holds an `s16` in two effects (`r14-bb.md`).
+- **Give the callees their return types.** Three callees were declared
+  `void`. With a return type, the call sets `v0` in the RTL, reload puts
+  `v0` in its forbidden registers, and the products and quotients that
+  reload moves out of `hi`/`lo` can no longer get `v0`. This closed rows
+  in seven blocks (`r14-bc.md`).
+- **A value in a shared variable that has other sets can go to memory.**
+  The frame lacked one slot. In effect 2, a sine is in a function-wide
+  variable, so the high word of a product finds no free register and gets
+  a stack slot, as in retail (`r14-bc.md`).
+- **Two equal sets in different cse blocks add their life and savings.**
+  `loop.c` moves a value when threshold x savings x life is at least the
+  number of instructions in the loop. One read of an array element was
+  too small. A second read after a label with more than one jump to it is
+  a second set, and `combine_movables` adds the two. Repeated reads in
+  one cse block do not help: cse joins them (`r14-cb.md`).
+- **A variable for a shifted product can change a life by 1.** Two
+  products had equal references and lives of 15 and 14. A local for the
+  shifted product moved the `lui` of the store address in the first
+  scheduler pass, the lives became equal, and the lower pseudo number
+  went first (`r14-cc.md`).
+- **`find_reg` skips a register that a conflicting pseudo prefers.** A
+  value could not get `a2` because another value, which is an argument,
+  prefers it. A shared variable that also prefers `a2` is not kept out
+  (`r14-ca.md`). The last step of this cause is a reading of the compiler
+  source, not a trace.
+- **`gte_ldv0`, `gte_ldv1`, `gte_ldv2`, not `gte_ldv3`.** Where retail
+  has `lui`/`addiu` between the `lwc2` lines, the source loads each
+  vector with its own macro. On JP this was the largest gain of the port
+  (`r14-bc.md`, `r14-jp-v0.md`).
+- **Test again the forms that failed for the frame.** A form that made
+  the frame wrong at 796 closed its block at 538, after another block had
+  changed (`r14-bc.md`).
+- **The count does not prove each choice.** Several forms give the same
+  0: which variable holds a value, a local for one product or for four.
+  The lane notes list them.
 
 ## What the second pass and the JP passes showed about lanes
 
@@ -656,9 +777,9 @@ which print `OK` for all 16 images.
 | `JOB/SM.X` | 165 of 165 | 163 of 164 |
 | `JOB/TM.X` | 18 of 18 | 18 of 18 |
 | `JOB/VM.X` | 19 of 19 | 19 of 19 |
-| `JOB/VS.X` | 105 of 106 | 102 of 104 |
+| `JOB/VS.X` | 106 of 106 | 103 of 104 |
 
-Open on US: VS `0x8009FCE0`. Open on JP: its twin, `Save_Run` (JP
+Nothing is open in the US game code. Open on JP: `Save_Run` (JP
 `0x800A68EC`, which needs a JP body of its own), and VS `0x800C276C` (JP
 `0x800C0BA8`, 33 differences).
 
@@ -674,4 +795,8 @@ Open on US: VS `0x8009FCE0`. Open on JP: its twin, `Save_Run` (JP
   `pad` line.
 - For parallel JP lanes, give the exe map to one lane, and tell the
   others to report the exe names that they need.
-- The SDK is next after the last game function: 0 of 934 US functions.
+- The SDK question is next for US: 0 of 934 US functions are C.
+- For a large function, use the method of the third pass: a frame lane
+  first, a fixed-window compare, and group lanes that pass their leads on.
+- Put the fixed-window compare in `tools/match/try.py`. It is still a
+  scratch script (`blk.py`, described in `r14-v0.md`).

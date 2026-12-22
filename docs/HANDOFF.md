@@ -7,33 +7,9 @@ the result in the doc it belongs to.
    `make` checks all eight US images. CI has no disc, so it checks only
    tools and docs. A disc job needs a runner that holds a disc, such as a
    self-hosted runner. The owner decides where that runner is.
-2. **Match `JOB/VS.X` `0x8009FCE0` (US).** It is the last US game
-   function that is not C: 12,386 instructions, 27 effect blocks
-   ([`vs-split.md`](vs-split.md)). Round 14 took its draft
-   (`drafts/us/vs/8009FCE0.c`) from 6,247 to 1,281 differences. Read
-   `drafts/notes/r14-v0.md` first. What is known:
-   - Retail uses a few variables for the whole function. One variable is
-     in the same saved register in many blocks. The older note, that no
-     saved register crosses blocks, is wrong.
-   - The frame is `0x2F8` in the draft and `0x310` in retail. It follows
-     from the register choices, so it closes as the blocks close. Do not
-     force it with a dummy local.
-   - Use a fixed-window compare for one block (`blk.py`, described in the
-     note). The whole-function count of a far draft is not stable. Add
-     the option to `tools/match/try.py`.
-   - Effect 8 is at 0. Effects 1, 4 and 5 have the same shapes and hold
-     almost half of the rows left.
-   - About ten of the variable merges have only the count as evidence.
-   - The third pass of round 14 has four lanes on groups of blocks, each
-     on its own copy, and then a merge lane.
-     Third pass: to complete. Record the result here and in
-     `drafts/notes/r14-round.md`.
-   - When the function lands in `src/`, move the new GTE macros of the
-     draft into `include/gte.h`, and check each symbol against the asm:
-     `try.py` masks relocations.
-3. **Finish JP.** Three JP functions are not C
-   ([`matching.md`](matching.md), "Open JP ports after round 14"):
-   - The twin of VS `0x8009FCE0`. Port it when the US function matches.
+2. **Finish JP.** Each US game function is C since round 14. Two JP
+   functions are not C ([`matching.md`](matching.md), "Open JP ports
+   after round 14"):
    - SM `Save_Run` (JP `0x800A68EC`). It is an older screen on JP, and
      the US C has 1,009 differences at the JP address. It needs a JP
      body of its own: give it a draft stage, as for a new function. It
@@ -55,6 +31,11 @@ the result in the doc it belongs to.
      round 14):
      - One Opus lane on the draft of each open function. 38 of 39 US
        lanes matched. Most lanes did not write the function again.
+     - For a very large function (VS `0x8009FCE0`, 12,386 instructions):
+       one lane on the frame and the function-wide variables first, a
+       fixed-window compare for each block, then lanes on groups of like
+       blocks, each on its own copy. Each lane that ends takes the newest
+       copy as its base, so the last one ends on the merged file.
      - Each lane confirms the cause from the rows and the dumps first.
        The cause in an old note was wrong many times when the place was
        right.
@@ -72,27 +53,34 @@ the result in the doc it belongs to.
        ([`toolchain.md`](toolchain.md), section 7). The GCC source on
        the owner's machine (WSL `~/gcc-src/`) is 2.8.1: get the 2.8.0
        source before you trust a `combine.c` rule.
-4. **Remove rows from [`refactor-targets.md`](refactor-targets.md).**
+3. **Remove rows from [`refactor-targets.md`](refactor-targets.md).**
    With the game code matched, each tagged form is the next question:
    find the real source form for a weight block or a dead statement.
-   Round 14 added rows for 13 US functions and 3 JP twins. Start with the forms whose
+   Round 14 added rows for 14 US functions and 4 JP twins. The rows for
+   VS `0x8009FCE0` include the two local tables that the C reads through
+   `extern` names, and four macros that select a variable for a register
+   choice on each disc. Also move the GTE macros that
+   `src/job/vs/8009FCE0.c` and the other VS effect files define for
+   themselves (`gte_ldv1`, `gte_ldv2`, `gte_stsxy0`, `gte_stsxy3_ft4`,
+   `gte_stsxy3_gt3`, `gte_stszotz`) into `include/gte.h`, and run `make`
+   for both discs. Start with the forms whose
    source statement is not known (the dead statements), and with
    `JOB/SM.X` `0x800CC338`, which reads a local with no value in its US
    arm: find the real form, or plan a seam for the native build.
-5. **Decide the SDK question.** The US exe has 0 of 934 SDK functions
-   as C (927 after the count fix of item 7). They are PsyQ 4.3 library
+4. **Decide the SDK question.** The US exe has 0 of 934 SDK functions
+   as C (927 after the count fix of item 6). They are PsyQ 4.3 library
    code (US) and 4.2 (JP). The owner decides: match them from the PsyQ
    objects, leave them as asm, or replace them in the native build
    ([`PLAN.md`](PLAN.md)). Split the library at `0x8001E2E0` into PsyQ
    objects first.
-6. **Prove the file edges in `0x80018218`-`0x8001BF7C`** (US,
+5. **Prove the file edges in `0x80018218`-`0x8001BF7C`** (US,
    [`exe-files.md`](exe-files.md)). All 75 functions of that range are C
    now, so the edges can be tested with `-O3` builds of joined files.
-7. **Fix the SDK count in `tools/progress.py`.** It now skips symbols of
+6. **Fix the SDK count in `tools/progress.py`.** It now skips symbols of
    size 0, and counts the two hand-written functions of `JOB/DM.X` apart.
    It still counts the 8 false splits and misses the BIOS stub, as STATUS
    says. List the 8 addresses first: no doc has them.
-8. **Name more of the functions that [`text.md`](text.md) lists.**
+7. **Name more of the functions that [`text.md`](text.md) lists.**
    The first 116 names and the rules are in [`names.md`](names.md).
    All 20 entries of the scene table of SM (`gSmSceneFuncs`) have a
    name. Ten of the 11 JP twins that `names.md` lists have their name
@@ -142,12 +130,12 @@ the result in the doc it belongs to.
      - Each trace doc has a "Not done" list. No trace doc compares JP.
      - The trace docs give the PS1 names of some SDK calls from the
        argument shape only. Confirm each one when the library is split.
-9. **Use and extend the matching tools.** `tools/match/` has the tools of
+8. **Use and extend the matching tools.** `tools/match/` has the tools of
    the lanes as one set: compile and compare (`try.py`), RTL dumps,
    register priorities, a line permuter, a source-variant runner, a twin
    search, the JP port helpers and an m2c wrapper
    ([`tools/match/README.md`](../tools/match/README.md)). [`drafts/`](../drafts/README.md)
-   has the draft of the one open US function and the one open JP port
+   has the draft of the one open JP port
    that has a draft, and the notes of the lanes of rounds 5 to 14. Tell each lane to use these tools, to start from the
    draft, and to save its best draft there when it stops. Still open:
    - The pairing of US and JP functions is not in the repo. The JP region
@@ -164,15 +152,21 @@ the result in the doc it belongs to.
    - The drafts of rounds 3 and 4 for functions that have a newer draft,
      and the variant files of a lane (`_n4`, `_i1`, `_h1`), are in the WSL
      scratch folders of the owner's machine only.
-10. **Find out what `D_800884DC` (US) is.** The US code updates and tests
+9. **Find out what `D_800884DC` (US) is.** The US code updates and tests
    it, and the JP code does not. `D_8005ACA8` is now `gPadPaused`: the
    result of the US-only `Pad_DisconnectPause` ([`modes.md`](modes.md)).
-11. **Decompress the `DT/*.DAT` files.** 13 of them differ between the
+10. **Decompress the `DT/*.DAT` files.** 13 of them differ between the
     discs, and they can hold text. The decompressor is probably the LZSS
     file at US `0x80016AE0` ([`exe-files.md`](exe-files.md)).
-12. **When C files get more than one function, compile with `-O3`.**
+11. **When C files get more than one function, compile with `-O3`.**
    One-function files are the same at `-O2` and `-O3`. A file with several
    functions is not ([`toolchain.md`](toolchain.md)).
+12. **Decide whether to report the maspsx error to its project.** Our
+    patch makes maspsx keep a `nop` after a `lui` between `mflo`/`mfhi`
+    and `mult`/`div` ([`toolchain.md`](toolchain.md), section 8).
+    Upstream has no fix. The owner decides whether to send the patch
+    there. When upstream has it, pin that commit and remove the patch
+    step from `tools/setup.sh`.
 
 ## Traps
 
@@ -246,6 +240,11 @@ the result in the doc it belongs to.
   moves by a few bytes after a config change, look there first.
 - maspsx reads stdin and writes stdout. With a file name and no
   `--run-assembler` it waits for stdin.
+- maspsx has one patch of ours (`tools/patches/maspsx-lui.patch`,
+  [`toolchain.md`](toolchain.md), section 8). `tools/setup.sh` applies
+  it. Run `make setup` again on each machine after a pull that adds the
+  patch. Without it, `JOB/VS.X` does not match on either disc. The
+  setup needs the host tool `patch`.
 - The dumps are in the ignored `inputs/discs/`. `tools/disc.py` reads
   `.cue`/`.bin`. Convert a `.chd` with `chdman extractcd`, or unzip the
   Redump `.zip`, into `inputs/discs/` or a scratch folder. Never put the

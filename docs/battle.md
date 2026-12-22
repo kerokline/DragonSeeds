@@ -3,7 +3,7 @@
 Status: **measured** 2026-12-20 on the US disc, from the matched C of
 `JOB/VS.X` (`src/job/vs/`) and the splat disassembly of the functions
 that were not matched then. Since round 14 (2026-12-21), each function
-of `JOB/VS.X` is matched except `0x8009FCE0`. Lines marked **inferred**
+of `JOB/VS.X` is matched, `0x8009FCE0` too. Lines marked **inferred**
 or **guess** are not measured. All addresses are US. A VS address is valid in `JOB/VS.X`
 only, because all overlays load at `0x8009D718`.
 

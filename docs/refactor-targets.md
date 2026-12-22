@@ -92,6 +92,10 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/VS.X` | `0x800C4680` | `src/job/vs/800C4680.c:20` | `*e++`, then `*e`, for `e[0]` and `e[1]`. One more reference decides a `v0`/`v1` tie. This can be the original form. Round 5. |
 | Exe | `0x80019130` | `src/main/80019130.c:51` | Two names for the archive base (`arc`, `base`) and two for the entry pointer (`first`, `entry`). Retail keeps a register for each. Round 14 (`drafts/notes/r14-x5.md`). |
 | Exe | `0x800199AC` | `src/main/800199AC.c:20` | `t` holds the archive address, and then the entry count. The second set makes cse forget that `p` is `t + 4`, so the first `++p` stays a separate add. The JP twin `0x80019398` uses the same form. Round 14 (`r14-x6.md`). |
+| `JOB/VS.X` | `0x8009FCE0` | `src/job/vs/8009FCE0.c:2645` | `c_6a = D_800ED6A0[6][i];` in the last loop of effect 6: a read with no use, and no code. It is a second set of the address in another cse block. `loop.c` adds the two sets and moves the address out of the loop, as retail does. Another form gives the same count: two reads of the flags with a `do { } while (0);` between them. Round 14 (`drafts/notes/r14-cb.md`). |
+| `JOB/VS.X` | `0x8009FCE0` | `src/job/vs/8009FCE0.c`, effect 2, loop 3 (`x_2d`, `y_2d`) | Two loop-local `s16` hold the shifted products before the stores. They change one life by 1, and that breaks a priority tie between two products. No tag. A local for the first product only gives the same count, so the code does not show the source form. Round 14 (`drafts/notes/r14-cc.md`). |
+| `JOB/VS.X` | `0x8009FCE0` | `src/job/vs/8009FCE0.c`, effect 5, first ring loop (`h_5a`) | An `s32` local holds one product before its shift. It puts the `vy` product before the `vx` product in the allocation order. No tag. A local for both `vy` products gives the same count. Round 14 (`drafts/notes/r14-ca.md`). |
+| `JOB/VS.X` | `0x8009FCE0` | `src/job/vs/8009FCE0.c`, the declarations at the top | About ten function-wide variables (`K`, `T`, `N`, `A`, `C`, `KS`, `PX`, `Q`, `W`, `SZ` and others) hold values with no relation in different effects. Retail has one saved register for each. Several of the merges have only the count as evidence: the lane notes list them (`drafts/notes/r14-v0.md`, `r14-bb.md`, `r14-bc.md`, `r14-bd.md`). No tag. |
 
 ## Layout forms
 
@@ -122,6 +126,9 @@ function does not. Measured in JP rounds 4 to 14, JP disc.
 | `JOB/VM.X` | `0x800A5FB4` (JP `0x800A4584`) | `src/job/vm/800A5FB4.c:109` | count | The same `font` local as TM `0x800A35E8`. |
 | `JOB/VM.X` | `0x800A5FB4` | `src/job/vm/800A5FB4.c:489` | count | `(o = player * 4, q = D_800AB290, ...)` sets the order of expand, as in VM `0x8009E290`. Round 14 (`r14-jp-cd.md`). |
 
+| `JOB/VS.X` | `0x8009FCE0` (JP `0x8009E11C`) | `src/job/vs/8009FCE0.c:1350` | count | A `do { } while (0);` around the block after the `D_800ECF78[i] < 38` test in effect 2. JP needs it for its registers. US matches with it and without it. Round 14 (`drafts/notes/r14-jp-v0.md`) |
+| `JOB/VS.X` | `0x8009FCE0` (JP `0x8009E11C`) | `src/job/vs/8009FCE0.c:203`-`:211` | no tag | The macros `R_2D`, `R_5A`, `R_5B` and `N_16A` select a different shared variable on each disc, for a register choice only. The lane found no choice that is 0 on both discs. This can show that the true source form is different at those places |
+
 On JP, `JOB/VS.X` `0x800BEA9C` does not need its US weight block or its two
 base locals. They are in the US arm of the conditional.
 
@@ -134,6 +141,18 @@ compiler's choices.
   rodata holds only the jump table (alignment, [`matching.md`](matching.md)
   round 4).
 - `src/job/sm/800C7BFC.c`: an `if` with an empty first arm.
+- `src/job/vs/8009FCE0.c`: the two local tables `tblA` and `tblB` are
+  copied from the `extern` names `D_8009D718` and `D_8009D748` (US; JP
+  `0x8009BB38` and `0x8009BB68`). The data stays in the asm rodata of
+  `JOB/VS.X`. The retail code copies them with an alignment test, so the
+  source probably has two local initialisers of a type with an
+  alignment of 2 ([`vs-split.md`](vs-split.md)). To change this, the
+  tables must go into the `.rodata` of the C file, with a config change.
+  Round 14.
+- `src/job/vs/8009FCE0.c` and the other VS effect files define GTE
+  macros for themselves (`gte_ldv1`, `gte_ldv2`, `gte_stsxy0`,
+  `gte_stsxy3_ft4`, `gte_stsxy3_gt3`, `gte_stszotz`). Move them into
+  `include/gte.h`.
 - `src/job/sm/800CC338.c` (US arm): the local `k` is set to `0x80000000`
   in one block and read in a block that runs only when the first one did
   not. So the C reads `k` with no value. The US compiler loads the constant at

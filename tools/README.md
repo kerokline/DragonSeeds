@@ -7,7 +7,8 @@
 | `disc.py extract DISC FILE... --out DIR` | Copies files off a disc. Use an ignored `DIR` (`build/`). |
 | `check-game-data.sh [--staged]` | Rejects game data in git: disc files, PS-X exes, splat output, dumped data tables. CI runs it on every tracked file. The pre-commit hook runs it on staged files. |
 | `codegen_fingerprint.py FILE [--raw --base ADDR] [--start A --end B]` | Counts how global addresses and divisions are compiled, to tell PS1 compilers apart (`docs/toolchain.md`). |
-| `setup.sh` | Fetches the pinned build tools and checks the SHA-256 of each download. Runs in WSL or Linux. `make setup` runs it. |
+| `setup.sh` | Fetches the pinned build tools and checks the SHA-256 of each download. It also applies `patches/maspsx-lui.patch` to maspsx. Runs in WSL or Linux. `make setup` runs it. |
+| `patches/` | Our patches for the pinned tools. `maspsx-lui.patch` makes maspsx keep a `nop` that ASPSX writes ([`docs/toolchain.md`](../docs/toolchain.md), section 8). |
 | `requirements.txt` | The Python packages for the build, with exact versions and hashes. `setup.sh` installs them. |
 | `progress.py [--format yaml]` | Counts the matched functions and bytes in the built exe and in each `JOB/*.X` overlay. In the exe, game code and the PsyQ SDK are counted apart. Run it after `make` prints `OK`. The YAML form is the wiki's `_data/progress.yml`. |
 | `publish-status.sh` | Runs `make`, and if the build matches, writes the progress to the wiki worktree and commits and pushes it when the counts changed. The `post-merge` hook runs it after you pull `main`. |

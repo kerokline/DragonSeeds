@@ -1209,12 +1209,13 @@ table of each function, its start count and its note is in
   `0x800C3608`.
 
 So each row of the near-miss tables and of the open-blocker lists of
-rounds 4 to 13 in this doc is closed, except `JOB/VS.X` `0x8009FCE0`.
+rounds 4 to 13 in this doc is closed. `JOB/VS.X` `0x8009FCE0` closed
+last, after two more passes (see "Round 14, VS `0x8009FCE0`" below).
 Those tables stay as a record. Where one gives a cause, the lane note of
 round 14 can give another: read the note before you use an old cause.
 
-One US game function is open: `JOB/VS.X` `0x8009FCE0`, at 1,281
-differences after lane `v0` (from 6,247). Third pass: to complete.
+No US game function is open. `JOB/VS.X` `0x8009FCE0` was at 1,281
+differences after lane `v0` of the second pass (from 6,247).
 
 What the second pass showed:
 
@@ -1270,6 +1271,62 @@ What the second pass showed:
   with a script. Do that before a draft is called 0.
 - Eight of the 29 have a tagged form
   ([`refactor-targets.md`](refactor-targets.md)).
+
+**Round 14, VS `0x8009FCE0`** (2026-12-21, US). Status: **measured**.
+The function of 27 effect blocks has 12,386 instructions. It matched in
+four steps: 6,247 to 1,281 (one lane on the frame and the structure), to
+87 (four lanes on groups of blocks), to 4 (three lanes on the rows
+left), and to 0 with a patch for maspsx
+([`toolchain.md`](toolchain.md), section 8). `make` prints `OK` for all
+16 images. The record is in
+[`drafts/notes/r14-round.md`](../drafts/notes/r14-round.md), "Third
+pass", and the JP port (JP `0x8009E11C`) is in `r14-jp-v0.md`.
+
+How to work on a function of this size:
+
+- Use a fixed-window compare for each block. The whole-function count
+  of a far draft moves when the aligner pairs rows in a new way.
+- Find the function-wide variables first. The frame follows from the
+  register choices, so it closes as the blocks close. Do not force it
+  with a dummy local.
+- Give each lane a group of like blocks and its own copy. A change is a
+  gain only if no closed block opens again, because the blocks share
+  variables.
+- Send each lead to the other lanes at once, and let each lane that ends
+  later take the newest copy as its base.
+
+What it showed about the compiler (GCC 2.8.0; each cause is from the
+dumps unless the line says not):
+
+- **One variable can serve many blocks.** Retail has the same saved
+  register for values with no relation in different effects. One
+  function-wide `s16` holds them (`r14-v0.md`, `r14-bb.md`).
+- **A `void` callee that returns a value changes reload.** With the
+  return type, the call sets `v0` in the RTL. Reload then puts `v0` in
+  its forbidden registers, and the values that it moves out of `hi`/`lo`
+  cannot get `v0` (`r14-bc.md`).
+- **A missing stack slot can be a shared variable.** When a factor is in
+  a variable that has other sets, the high word of the product finds no
+  free register and goes to memory (`r14-bc.md`).
+- **`loop.c` adds two equal sets in different cse blocks.** It moves a
+  value when threshold x savings x life is at least the number of
+  instructions in the loop, and each move lowers the threshold by 3. A
+  second read of an array element after a label with more than one jump
+  to it is a second set, and `combine_movables` adds its life and
+  savings. Reads in one cse block do not help (`r14-cb.md`).
+- **A local for a shifted product can break a priority tie.** It moved a
+  `lui` in the first scheduler pass, a life changed by 1, and on a tie
+  the lower pseudo number is allocated first (`r14-cc.md`).
+- **`find_reg` skips a register that a conflicting pseudo prefers.** A
+  value was kept out of `a2` by an argument value. A shared variable
+  that also prefers `a2` was not. The last step of this cause is read
+  from the compiler source, not traced (`r14-ca.md`).
+- **`gte_ldv0`, `gte_ldv1`, `gte_ldv2` against `gte_ldv3`.** `lui` and
+  `addiu` between the `lwc2` lines show three separate macros
+  (`r14-bc.md`).
+- **One `nop` was not ours.** When one instruction is missing and no C
+  form adds it, test the assembler step: here maspsx took a `lui` for a
+  load through `$at` (`r14-ba.md`, `r14-cc.md`).
 
 ## Porting to JP
 
@@ -1553,7 +1610,6 @@ Open JP ports after round 14. This list replaces the tables above.
 |---|---|---|---|
 | `JOB/VS.X` `0x800C276C` | `0x800C0BA8` | 33 (289 before) | All code outside the strip loop matches, and the frame is correct. The rows left are the set-up of one pointer in that loop. Draft `drafts/jp/vs/800C276C.c`, note `drafts/notes/r14-jp-vs.md`. |
 | `JOB/SM.X` `Save_Run` `0x800A82FC` | `0x800A68EC` | no draft | An older screen. It needs a JP body of its own. |
-| `JOB/VS.X` `0x8009FCE0` | not ported | | The US function is open. |
 
 What JP round 14 showed:
 

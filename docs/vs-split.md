@@ -2,6 +2,10 @@
 
 Status: **measured** 2026-12-20 on the US disc, from the splat
 disassembly (`asm/us/job/vs/vs_text_25C8.s`) and the matched C of VS.
+The function is matched since round 14 (2026-12-21):
+`src/job/vs/8009FCE0.c`, on both discs (JP `0x8009E11C`). The config
+lines below are those of 2026-12-20. Where this doc and the C differ,
+the C is correct.
 The scans were small Python scripts over the asm (scratchpad, not kept).
 What each part draws is **inferred** where a line says so. All addresses
 are US, in `JOB/VS.X`, which loads at `0x8009D718`.
@@ -106,6 +110,10 @@ read.
   `vs_rodata` (`[0x0, rodata, vs_rodata]`). A config change for that:
   a `[0x0, .rodata, 8009FCE0]` subsegment before `[0x60, rodata,
   vs_rodata_60]`. This is a proposal only. Check it with a rebuild.
+  Round 14 did not do this: the matched C copies the two tables from
+  `extern` names (`D_8009D718`, `D_8009D748`), which gives the same
+  code, and the tables stay in the asm data
+  ([`refactor-targets.md`](refactor-targets.md)).
 - Callees, exe: `func_80049D40` (1), `func_80034DD0` (6), `func_80034460`
   (5), `func_800385E0` (8), `func_80036858` (3), `func_800388A0` (8),
   `func_8003682C` (8), `func_80039020` (3), `func_80017E1C` (11),
@@ -135,7 +143,9 @@ read.
 - What each effect looks like on screen. The table above gives the
   shape of the code only. A screen capture at each flag would name them.
 - The two local tables at `sp+0x58` and `sp+0x88` are not decoded.
-- No JP compare. The JP symbol map has `func_8009FCE0 = 0x8009E11C`.
+- No JP compare was made for this doc. Round 14 ported the function to
+  JP `0x8009E11C` (12,011 instructions, frame `0x2E0`). The JP
+  differences are in `drafts/notes/r14-jp-v0.md`.
 
 ## Corrections and additions of round 8 (US)
 

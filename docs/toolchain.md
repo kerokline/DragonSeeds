@@ -61,7 +61,7 @@ The pins. `tools/setup.sh` holds the URLs and hashes, and
 | GCC 2.8.1 (old-gcc) | release `0.17`, `gcc-2.8.1-psx.tar.gz` | `cc1` for the JP files of `GCC281_FILES` (section 5) |
 | GCC 2.7.2 (old-gcc) | release `0.17`, `gcc-2.7.2-psx.tar.gz` | `cc1` for the US LZSS file (section 6) |
 | PSn00bSDK toolchain | release `v0.24`, `gcc-mipsel-none-elf-12.3.0-linux.zip` | `cpp` 12.3.0; `as`, `ld`, `objcopy` from binutils 2.40 |
-| maspsx | commit `670417cf5bd5d9dae4a962b18f400363670da5c5` | ASPSX emulation |
+| maspsx | commit `670417cf5bd5d9dae4a962b18f400363670da5c5`, plus `tools/patches/maspsx-lui.patch` (section 8) | ASPSX emulation |
 | m2c | commit `c632946b8cfbe8fce442b522dba92dfa72f1f317` | first-draft C (not part of the build) |
 | uv | release `0.14.0` | installs Python and the packages |
 | Python | 3.14.4, installed by uv | splat |
@@ -397,6 +397,50 @@ The statements in these docs that give a behavior of "GCC 2.8.1" were
 measured with 2.8.1. No matched file shows a difference between the two
 versions for them.
 
+## 8. The maspsx patch: `lui` is not a load through `$at` (round 14)
+
+Status: **measured** 2026-12-21, on both discs. **Decided (owner,
+2026-12-21):** the patch is part of the setup.
+
+**The ASPSX rule.** ASPSX 2.30 and later keep two instructions between
+an `mflo` or `mfhi` and the next `mult` or `div`. When only one
+instruction is between them, the assembler adds a `nop`. maspsx has this
+rule (its fixture `aspsx/fixtures/mflomt.yaml` and its README record it).
+
+**The error.** maspsx does not add the `nop` when the one instruction
+between them is a load that the assembler expands to two instructions
+through `$at`. Its pattern for such a load, in `uses_at()` of
+`maspsx/__init__.py`, also matched `lui reg,%hi(sym)`. A `lui` is one
+instruction, so the `nop` is necessary there.
+
+**Where the game has it.** `JOB/VS.X` `0x8009FCE0` (US), effect 5, at
+instruction index 7207: `lui`, `nop`, `mult` after an `mflo`. The JP
+twin (JP `0x8009E11C`) has the same three instructions at index 6919.
+Without the patch, the US function had one instruction too few and
+counted 4 differences.
+
+**The evidence** (`drafts/notes/r14-ba.md`, `drafts/notes/r14-cc.md`):
+
+- A scan of all known functions in the 16 images found no `mult` or
+  `div` less than two instructions after an `mflo` or `mfhi`.
+- The 542 C files of each disc were compiled with both maspsx copies,
+  with the settings that the `Makefile` gives each file: ASPSX 2.34,
+  `--expand-div`, `--passthrough`, `-mno-split-addresses`, the Cygnus
+  compiler and the JP `GCC281_FILES`. No object differs.
+- The 165 unit tests of maspsx pass with the patch, which adds one test.
+- `make` and `make VERSION=jp` from clean objects print `OK` for all 16
+  images with the patched maspsx.
+
+**How the build gets it.** Upstream has no fix, in the pinned commit or
+in the newest one of 2026-11-27. So the pin stays, and `tools/setup.sh`
+applies `tools/patches/maspsx-lui.patch` after it unpacks maspsx. The
+step tests the installed file, so it also patches an install that is
+already there. The setup needs the host tool `patch`. Run `make setup`
+again on each machine.
+
+A report to the maspsx project is the owner's decision (`HANDOFF.md`).
+When upstream has the fix, pin that commit and remove the patch step.
+
 ## Open
 
 - **The JP files of `GCC281_FILES`.** A lane of US round 14 reports that the
@@ -404,6 +448,7 @@ versions for them.
   2.8.1 for them, and no one measured this again.
 - **The GCC 2.8.0 source.** The source tree on the owner's machine is 2.8.1.
   A rule that a lane reads in `combine.c` there can differ in 2.8.0.
+- **The maspsx patch is not upstream** (section 8).
 - **The ASPSX version.** 2.56 or later. The sample cannot tell those
   versions apart.
 - **`char` signedness.** It needs a function that loads a `char` and widens

@@ -25,7 +25,7 @@ folder: `make` reads only `src/`.
 Compile a draft and compare it with the retail code:
 
 ```
-python3 tools/match/try.py drafts/us/vs/8009FCE0.c --aligned
+python3 tools/match/try.py drafts/jp/vs/800C276C.c --version jp --aligned --func func_800C276C --addr 800C0BA8
 ```
 
 Run it in WSL or Linux from the repo root, after `make`.
@@ -40,21 +40,10 @@ the trace pass of 2026-12-20 are applied.
 
 ## US drafts
 
-One US game function is open after round 14 (2026-12-21). The address is
-US. "Differences" is the count from `tools/match/try.py --aligned -q`
-with GCC 2.8.0, the US compiler since round 14.
-
-| Image | Function | Differences | File | From |
-|---|---|---|---|---|
-| `JOB/VS.X` | `0x8009FCE0` | 1,281 of 12,386 instructions, with all 27 effect blocks written. The frame is `0x2F8`, and retail has `0x310`. Third pass: to complete | [`us/vs/8009FCE0.c`](us/vs/8009FCE0.c) | round 8, lane `vs`; pilot of 2026-12-21; round 13, 22 block lanes and a merge lane; round 14, lane `v0` ([`notes/r14-v0.md`](notes/r14-v0.md)) |
-
-The whole-function count of this draft is not stable, because the
-compare aligns 12,000 rows. `notes/r14-v0.md` describes a fixed-window
-compare that gives a count for each block.
-
-Round 14 matched the other 38 drafts that this table had. Each is in
-`src/` now. [`notes/r14-round.md`](notes/r14-round.md) gives the start
-count and the lane note of each one.
+No US game function is open after round 14 (2026-12-21), so this folder
+holds no US draft. Round 14 matched the 39 drafts that this table had.
+Each is in `src/` now. [`notes/r14-round.md`](notes/r14-round.md) gives
+the start count and the lane note of each one.
 
 ## JP drafts
 
@@ -87,7 +76,7 @@ results of the first-draft pilot of 2026-12-21.
 and the `r10-` notes have the steps of each Opus lane of that round.
 [`notes/r11-round.md`](notes/r11-round.md) and the `r11-` notes do the same for round 11, and
 [`notes/r12-round.md`](notes/r12-round.md) and the `r12-` notes for round 12.
-[`notes/r14-round.md`](notes/r14-round.md) has the results of round 14, and the `r14-` notes have the steps of each lane: `r14-x`, `-c`, `-d`, `-s` and `-v` for the second pass, `r14-jp-` for the JP lanes, and `r14-b` for the block lanes of `JOB/VS.X` `0x8009FCE0`.
+[`notes/r14-round.md`](notes/r14-round.md) has the results of round 14, and the `r14-` notes have the steps of each lane: `r14-x`, `-c`, `-d`, `-s` and `-v` for the second pass, `r14-jp-` for the JP lanes, `r14-b` and `r14-c` for the block lanes of `JOB/VS.X` `0x8009FCE0`, and `r14-jp-v0` for its JP port.
 [`notes/r13-round.md`](notes/r13-round.md) has the results of round 13. Its `r13-` notes are the notes of the draft lanes, and `r13-vs-` are the notes of the block lanes of `JOB/VS.X` `0x8009FCE0`. A note can name a script or a file in a scratch folder
 that is not in the repo. The tools in `tools/match/` replace those
 scripts.
