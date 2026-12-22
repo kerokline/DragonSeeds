@@ -19,6 +19,11 @@ TOOLS=${DS_TOOLS:-$HOME/.local/share/dragonseeds/tools}
 GCC_URL=https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.8.1-psx.tar.gz
 GCC_SHA256=f6f6e883942d4d3289d048236c672e71ed410e546aaae8ff655952f1567e1be0
 
+# GCC 2.8.0 for PS1, from decompals/old-gcc, for the US game code. Hash from
+# the release metadata.
+GCC280_URL=https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.8.0-psx.tar.gz
+GCC280_SHA256=1a3c956fe8aea5ebdb251749d95de2c84f023530584d7bd663744b5ec24050b7
+
 # Cygnus GCC cygnus-2.7.2-970404 (SN build for PS1) from decompals/old-gcc,
 # for the JP disc (docs/toolchain.md, "JP compiler"). Hash from the release
 # metadata.
@@ -66,7 +71,7 @@ case $TOOLS in
 	;;
 esac
 missing=
-for tool in curl tar gzip unzip sha256sum make python3; do
+for tool in curl tar gzip unzip sha256sum make python3 patch; do
 	command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
 done
 if [ -n "$missing" ]; then
@@ -111,6 +116,14 @@ if [ ! -x "$TOOLS/gcc-2.8.1/cc1" ]; then
 	tar -xzf "$DL/gcc-2.8.1-psx.tar.gz" -C "$TOOLS/gcc-2.8.1"
 fi
 
+# --- GCC 2.8.0 (US) -----------------------------------------------------------
+if [ ! -x "$TOOLS/gcc-2.8.0/cc1" ]; then
+	step "GCC 2.8.0 (US)"
+	fetch "$GCC280_URL" "$GCC280_SHA256" "$DL/gcc-2.8.0-psx.tar.gz"
+	mkdir -p "$TOOLS/gcc-2.8.0"
+	tar -xzf "$DL/gcc-2.8.0-psx.tar.gz" -C "$TOOLS/gcc-2.8.0"
+fi
+
 # --- GCC cygnus-2.7.2-970404 (JP) ----------------------------------------------
 if [ ! -x "$TOOLS/gcc-2.7.2-cdk/cc1" ]; then
 	step "GCC cygnus-2.7.2-970404 (JP)"
@@ -149,6 +162,13 @@ extract_commit() {
 	fi
 }
 extract_commit maspsx "$MASPSX_URL" "$MASPSX_SHA256"
+# maspsx takes "lui" for a load that expands through $at, and then leaves
+# out a nop that ASPSX writes (tools/patches/maspsx-lui.patch). Upstream has
+# no fix. The test below also patches an install that is already there.
+if ! grep -q 'l(?!ui' "$TOOLS/maspsx/maspsx/__init__.py"; then
+	step "maspsx: lui patch"
+	patch -d "$TOOLS/maspsx" -p1 <tools/patches/maspsx-lui.patch
+fi
 extract_commit m2c "$M2C_URL" "$M2C_SHA256"
 
 # --- Python environment -------------------------------------------------------

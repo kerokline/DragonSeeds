@@ -11,7 +11,7 @@ SHA-1 (section 4).
 | | Finding | Confidence |
 |---|---|---|
 | SDK libraries | **PsyQ 4.3** on the US disc, **PsyQ 4.2** on the JP disc | measured (signatures) |
-| Compiler | **GCC 2.8.x** (2.8.0 and 2.8.1 gave identical results) | measured, sample of 47 functions |
+| Compiler | **GCC 2.8.0** for the US game code. The sample of 47 functions gave identical results for 2.8.0 and 2.8.1. Two record copies match only with 2.8.0 (section 7) | measured, US round 14 |
 | Compiler, JP disc | **Cygnus GCC `cygnus-2.7.2-970404`**, the SN Systems build for PS1 (old-gcc `gcc-2.7.2-cdk`), with the same flags and ASPSX 2.56 (section 5) | measured, 167 function pairs |
 | Not the compiler | GCC 2.6.3, 2.7.2 (they never split addresses); 2.91.66 and 2.95.2 (further from retail) | measured |
 | Optimization | **`-O3`** (`-O2 -finline-functions`). A file with one function compiles the same at `-O2` and `-O3`, so the sample did not decide it. The file layout decides it: in US `0x80014BAC`/`0x80013B54` and `0x80014FE8`/`0x80014E6C`, the rodata order is not the text order. GCC 2.8.1 `-O2` cannot make this, and `-O3` makes it (it writes small functions at the end of the file). `-O1` was further from retail | measured (round 1, `bounds` unit); the `Makefile` still uses `-O2`, which is correct for one-function files |
@@ -24,7 +24,7 @@ SHA-1 (section 4).
 The build line. The first byte-identical function confirmed it (section 4):
 
 ```
-cpp -P -undef -nostdinc  |  cc1 (GCC 2.8.1) -O2 -G0 -mcpu=3000 -mgas -msoft-float -fgnu-linker
+cpp -P -undef -nostdinc  |  cc1 (GCC 2.8.0) -O2 -G0 -mcpu=3000 -mgas -msoft-float -fgnu-linker
   ->  maspsx --aspsx-version=2.56  ->  as -EL -march=r3000 -mtune=r3000 -no-pad-sections -G0
 ```
 
@@ -57,10 +57,11 @@ The pins. `tools/setup.sh` holds the URLs and hashes, and
 
 | Tool | Pin | Used for |
 |---|---|---|
-| GCC (old-gcc) | release `0.17`, `gcc-2.8.1-psx.tar.gz` | `cc1` |
+| GCC 2.8.0 (old-gcc) | release `0.17`, `gcc-2.8.0-psx.tar.gz` | `cc1` for the US game code (section 7) |
+| GCC 2.8.1 (old-gcc) | release `0.17`, `gcc-2.8.1-psx.tar.gz` | `cc1` for the JP files of `GCC281_FILES` (section 5) |
 | GCC 2.7.2 (old-gcc) | release `0.17`, `gcc-2.7.2-psx.tar.gz` | `cc1` for the US LZSS file (section 6) |
 | PSn00bSDK toolchain | release `v0.24`, `gcc-mipsel-none-elf-12.3.0-linux.zip` | `cpp` 12.3.0; `as`, `ld`, `objcopy` from binutils 2.40 |
-| maspsx | commit `670417cf5bd5d9dae4a962b18f400363670da5c5` | ASPSX emulation |
+| maspsx | commit `670417cf5bd5d9dae4a962b18f400363670da5c5`, plus `tools/patches/maspsx-lui.patch` (section 8) | ASPSX emulation |
 | m2c | commit `c632946b8cfbe8fce442b522dba92dfa72f1f317` | first-draft C (not part of the build) |
 | uv | release `0.14.0` | installs Python and the packages |
 | Python | 3.14.4, installed by uv | splat |
@@ -251,8 +252,8 @@ with GCC 2.8.1.
 
 ## 6. Files built with other settings (US)
 
-Status: **measured** 2026-12-18 (US round 2) and 2026-12-19 (US rounds 3
-and 4), US disc. Each row is proved by functions that rebuild to the retail SHA-1.
+Status: **measured** 2026-12-18 (US round 2), 2026-12-19 (US rounds 3
+and 4) and 2026-12-21 (US round 14), US disc. Each row is proved by functions that rebuild to the retail SHA-1.
 
 Most US game code uses the build line above. Some files do not. The
 `Makefile` gives each of these files its own compiler or flags, with a
@@ -262,7 +263,7 @@ list of file names for each setting.
 |---|---|---|---|---|
 | `JOB/DM.X` `0x800A8C80`-`0x800A8DDC` | MDEC decode code | Cygnus `cygnus-2.7.2-970404`, default flags | `0x800A8C80`, `0x800A8CFC`, `0x800A8D1C`, `0x800A8D58`, `0x800A8D94`, `0x800A8DB8` | `CDK_FILES` |
 | `JOB/DM.X` `0x800A8B50`-`0x800A8FE8` | The same block | GCC 2.8.1 with `-mno-split-addresses` | `0x800A8B50`, `0x800A8BDC`, `0x800A8ECC`, `0x800A8F5C` | `NOSPLIT_FILES` |
-| `JOB/DM.X` `0x800A8DDC`-`0x800A907C` | The same block | Cygnus `cygnus-2.7.2-970404` with `-fpic`, and GNU `as` in reorder mode (see below) | `0x800A8DDC`, `0x800A8FE8`, `0x800A907C` | `REORDER_FILES` |
+| `JOB/DM.X` `0x800A8DDC`-`0x800A91A4` | The same block | Cygnus `cygnus-2.7.2-970404` with `-fpic`, and GNU `as` in reorder mode (see below) | `0x800A8DDC`, `0x800A8FE8`, `0x800A907C`, `0x800A9128` | `REORDER_FILES` |
 | Exe `0x80016AE0`-`0x80017104` | The LZSS file | GCC 2.7.2 (`gcc-2.7.2-psx` from old-gcc), ASPSX 2.34 | `0x80016AE0`, `0x80016B78`, `0x80016E48`, `0x80017064`, `0x80017088`, `0x800170AC`, `0x800170BC` | `GCC272_FILES` |
 | Exe `0x80051090` | Camera and model code after the library | GCC 2.8.1, maspsx `--expand-div` | `0x80051090` | `EXPANDDIV_FILES` |
 
@@ -319,12 +320,17 @@ it to `as` before the source (`AS_PRELUDE`). No pinned tool is changed. A
 maspsx option that does the same is a possible later change. The rule
 above is its specification.
 
-Not solved:
+Solved in round 14 (2026-12-21): `JOB/DM.X` `0x800A9128` (US, JP
+`0x800A7288`) is in the same block and uses the same settings. It is the
+fourth file of `REORDER_FILES` on both discs. It needs no other flag. The
+12 differences of round 4 had one cause in the C: the draft declared the
+callee `func_8004A140` as `void`, and it returns `s32`. With the correct
+type, `cc1` sets `v0 = 0` before the volatile read, as retail does
+(`drafts/notes/r14-d2.md`). The `-fno-delayed-branch` idea of round 5 is
+closed: it is not a setting of this file.
 
-- `JOB/DM.X` `0x800A9128` (US) is in the same block and uses the same
-  settings. 12 differences are left: retail sets `v0 = 0` before a dead
-  volatile read, and our `cc1` sets it at the end
-  ([`matching.md`](matching.md), round 4).
+Not C:
+
 - `JOB/DM.X` `0x800A91AC` and `0x800A91DC` (US) use `addi` forms that GCC
   does not write, and `$at` as a plain register. They are hand-written
   asm, and `tools/progress.py` counts them apart (JP `0x800A730C` and
@@ -355,10 +361,94 @@ JP round 3 (**measured** 2026-12-19) adds two rows. The JP block of the
 One more JP function matches only with GCC 2.8.1: JP `JOB/VS.X`
 `0x800AF0FC` (US `0x800B0B68`). `GCC281_FILES` lists it.
 
+## 7. GCC 2.8.0, not 2.8.1 (US round 14)
+
+Status: **measured** (2026-12-21, US disc).
+
+The first sample did not separate GCC 2.8.0 from 2.8.1, and the build used
+2.8.1 until round 14. A struct copy of `0x82` bytes separates them.
+
+- For a block move, the compiler makes an alignment temp. In the retail
+  code of `JOB/SM.X` `0x800CFCA4` (`Biobank_Cells`) and `JOB/TM.X`
+  `0x800A20F8`, that temp is in `v1` and the base is in `v0`. GCC 2.8.1
+  always gives the temp `v0`. GCC 2.8.0 gives the retail registers.
+- With GCC 2.8.1 the two files have 50 and 23 differences
+  (`tools/match/try.py --aligned -q`). With GCC 2.8.0 each has 0. The lane
+  measured this, and the count was made a second time after the lane
+  stopped.
+- The lane compiled all 506 C files of `src/` with the two versions. The
+  objects are the same.
+- A full US build from clean objects with GCC 2.8.0 gives the retail SHA-1
+  for the exe and the seven overlays.
+- The archive is `gcc-2.8.0-psx.tar.gz` of old-gcc release `0.17`. Its
+  SHA-256 in `tools/setup.sh` is the one in the release metadata.
+
+The GCC `ChangeLog` has one `combine.c` change between the versions that
+fits the result: `try_combine` passes `elim_i2` and `elim_i1` to
+`distribute_notes` for the `REG_DEAD` note of `i3dest_killed`. No one read
+the RTL dumps of 2.8.0 to confirm that this change is the cause. That part
+is a guess.
+
+The same retail pattern is at the start of `JOB/VS.X` `0x8009FCE0` (US
+`0x8009FD28` and `0x8009FDC8`). Its draft goes from 6,260 to 6,247 with
+2.8.0 ([`../drafts/notes/r14-rc.md`](../drafts/notes/r14-rc.md)).
+
+The statements in these docs that give a behavior of "GCC 2.8.1" were
+measured with 2.8.1. No matched file shows a difference between the two
+versions for them.
+
+## 8. The maspsx patch: `lui` is not a load through `$at` (round 14)
+
+Status: **measured** 2026-12-21, on both discs. **Decided (owner,
+2026-12-21):** the patch is part of the setup.
+
+**The ASPSX rule.** ASPSX 2.30 and later keep two instructions between
+an `mflo` or `mfhi` and the next `mult` or `div`. When only one
+instruction is between them, the assembler adds a `nop`. maspsx has this
+rule (its fixture `aspsx/fixtures/mflomt.yaml` and its README record it).
+
+**The error.** maspsx does not add the `nop` when the one instruction
+between them is a load that the assembler expands to two instructions
+through `$at`. Its pattern for such a load, in `uses_at()` of
+`maspsx/__init__.py`, also matched `lui reg,%hi(sym)`. A `lui` is one
+instruction, so the `nop` is necessary there.
+
+**Where the game has it.** `JOB/VS.X` `0x8009FCE0` (US), effect 5, at
+instruction index 7207: `lui`, `nop`, `mult` after an `mflo`. The JP
+twin (JP `0x8009E11C`) has the same three instructions at index 6919.
+Without the patch, the US function had one instruction too few and
+counted 4 differences.
+
+**The evidence** (`drafts/notes/r14-ba.md`, `drafts/notes/r14-cc.md`):
+
+- A scan of all known functions in the 16 images found no `mult` or
+  `div` less than two instructions after an `mflo` or `mfhi`.
+- The 542 C files of each disc were compiled with both maspsx copies,
+  with the settings that the `Makefile` gives each file: ASPSX 2.34,
+  `--expand-div`, `--passthrough`, `-mno-split-addresses`, the Cygnus
+  compiler and the JP `GCC281_FILES`. No object differs.
+- The 165 unit tests of maspsx pass with the patch, which adds one test.
+- `make` and `make VERSION=jp` from clean objects print `OK` for all 16
+  images with the patched maspsx.
+
+**How the build gets it.** Upstream has no fix, in the pinned commit or
+in the newest one of 2026-11-27. So the pin stays, and `tools/setup.sh`
+applies `tools/patches/maspsx-lui.patch` after it unpacks maspsx. The
+step tests the installed file, so it also patches an install that is
+already there. The setup needs the host tool `patch`. Run `make setup`
+again on each machine.
+
+A report to the maspsx project is the owner's decision (`HANDOFF.md`).
+When upstream has the fix, pin that commit and remove the patch step.
+
 ## Open
 
-- **2.8.0 or 2.8.1?** The build uses 2.8.1. Not one sample function told them apart. A
-  difference may show in functions that are hand-matched later.
+- **The JP files of `GCC281_FILES`.** A lane of US round 14 reports that the
+  7 files give the same objects with GCC 2.8.0. The JP build still uses
+  2.8.1 for them, and no one measured this again.
+- **The GCC 2.8.0 source.** The source tree on the owner's machine is 2.8.1.
+  A rule that a lane reads in `combine.c` there can differ in 2.8.0.
+- **The maspsx patch is not upstream** (section 8).
 - **The ASPSX version.** 2.56 or later. The sample cannot tell those
   versions apart.
 - **`char` signedness.** It needs a function that loads a `char` and widens

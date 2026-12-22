@@ -1,5 +1,7 @@
 # Round 5 lane small notes
 
+Correction (round 14, 2026-12-21): the open functions of this note matched in round 14. DM `0x800A9128`: the early `v0 = 0` came from a `void` declaration of a callee that returns `s32`, not from a form of the `return` or a flag (`r14-d2.md`). CM `0x800A03D8`: the cause was a missing `(s16)` cast (`r14-c2.md`). CM `0x800A0D18`: the fold of `y - 0x10` is from the second cse, not from `update_equiv_regs` (`r14-c3.md`).
+
 ## CM 0x8009F43C
 - r4 near miss (2): blez fold missing. Cause: total=0 before the branch is in another basic block, so combine has no LOG_LINK to fold the test (cse leaves `lt total n`; combine folds it when total=0 is in the same block).
 - j-form (total=0 inside if, weight i): 6 diffs, i/total s1-s2 swap (total 9/106 .2547 vs i 8/95 .2526).

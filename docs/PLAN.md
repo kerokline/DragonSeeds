@@ -49,8 +49,8 @@ not, the fallback above applies.
 | **0. Disc inventory** | Both discs listed and compared. Which `JOB/*.X` files are code, and their load addresses. *(Done: `discs.md`, `overlays.md`.)* |
 | **1. Toolchain** | The compiler and flags are identified (GCC version, `-O` level, assembler, `maspsx` or not), and one small function builds byte-identical. *(Identified: `toolchain.md`. Byte-identical function: not yet.)* |
 | **2. Split** | A `splat` config splits `SLUS_007.34` into asm and data, and it rebuilds to the retail SHA-1 from asm alone (the "shiftable" build). Then the overlays. |
-| **3. Matching** | Functions are moved from asm to C one at a time, and each must still rebuild the retail bytes. Progress is measured per image and published. |
-| **4. JP** | The JP exe builds from the same tree with region conditionals. |
+| **3. Matching** | Functions are moved from asm to C one at a time, and each must still rebuild the retail bytes. Progress is measured per image and published. *(US game code: done in round 14, 2026-12-21. The SDK is asm: see "Open questions". The tagged forms in `refactor-targets.md` are the next work on this C.)* |
+| **4. JP** | The JP exe builds from the same tree with region conditionals. *(The JP exe and the seven JP overlays build. Two JP game functions are asm: `STATUS.md`.)* |
 | **5. Native build** | The same C builds as a 64-bit host program, with a platform layer for the PS1 hardware: GPU, SPU, CD and pad. The first target is Windows x64. |
 | **6. Launcher** | A launcher finds the player's disc, checks its hash against `discs.md`, extracts what the native build needs into a local cache (never into the repo), and starts the game. |
 
@@ -92,7 +92,8 @@ choice is made in phase 5, with measurements, not here.
 
 ## 5. Open questions
 
-- GCC 2.8.0 or 2.8.1, and which ASPSX version? GCC 2.8.x is measured (`toolchain.md`). The exact version is not.
+- Which ASPSX version? The compiler is GCC 2.8.0 on US (`toolchain.md`, section 7). The exact ASPSX version is not measured.
+- What happens with the SDK? 0 of 934 US library functions are C. The owner decides: match them from the PsyQ objects, leave them as asm, or replace them in the native build (`HANDOFF.md`).
 - Which game mode does each `JOB/*.X` overlay run? (All seven are code, at one base: `overlays.md`.)
 - Are the US and JP exes the same source? `discs.md` says "probably".
 - Where should native builds be distributed, and in what form? This is a

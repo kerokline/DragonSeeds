@@ -116,3 +116,5 @@ func_80035610, func_80035E30, func_800C250C.
 - Use `D_800921B8` or keep `D_80092170[2]`: make decides.
 - The K&R declarations of func_80035E30 and func_80035610 are needed
   for the 4-argument calls; other files declare them with 3 parameters.
+  Correction of round 14: there is no 4th argument. The load comes from
+  `u += 0`, and the match has the usual prototypes (`r14-vh.md`).

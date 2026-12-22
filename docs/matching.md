@@ -42,7 +42,7 @@ read the pinned file with `git show 73f88f8b:docs/matching.md`.
 ### What carries over to Dragon Seeds
 
 Status: **inferred**, 2026-12-18. BoF3 was built with GCC 2.7.2. Dragon
-Seeds was built with GCC 2.8.1 ([`toolchain.md`](toolchain.md)). So read
+Seeds was built with GCC 2.8.0 ([`toolchain.md`](toolchain.md)). So read
 each lesson as a lead, not as a fact about this game.
 
 - **The pass rules probably carry over.** GCC 2.8.1 writes the same pass
@@ -1018,7 +1018,9 @@ What round 10 showed:
 - A record copy of `0x82` bytes is open in two drafts with the same
   cause: local-alloc gives the alignment temp the lowest free register
   (`v0`), and retail has it in `v1` (`r10-bio.md`, `r10-tm.md`). A
-  weight block cannot move a local-alloc choice.
+  weight block cannot move a local-alloc choice. Round 14 closed this:
+  the cause is the compiler version, GCC 2.8.0, and no C form is
+  necessary ([`toolchain.md`](toolchain.md), section 7).
 
 **Round 11** (2026-12-21, US, then JP). Status: **measured**. The round
 used the shape of round 10 on seven functions that had no draft. Two
@@ -1119,6 +1121,212 @@ What round 12 showed:
   `D_8010D230 + 0x2C` and the SPEED gain to `+0x30`. The trace had the
   other order and reported a bug in the game
   ([`training.md`](training.md)).
+
+**Round 14** (2026-12-21, US). Status: **measured**. Each open function
+had a draft, so the round had no draft stage: seven Opus lanes took nine
+drafts, and all nine matched.
+
+- `JOB/SM.X` `Tournament_Run` `0x800ADF18` (7,109 instructions), from 374.
+- `JOB/SM.X` `MuscleGame_Init` `0x800D9680`, from 64.
+- `JOB/SM.X` `Forest_Run` `0x800B5EDC`, from 4.
+- `JOB/SM.X` `Biobank_Cells` `0x800CFCA4`, from 27, and `JOB/TM.X`
+  `0x800A20F8`, from 35. Each matches only with GCC 2.8.0.
+- `JOB/CM.X` `0x8009DF18`, from 31.
+- `JOB/VS.X` `0x800B1B58` (from 49), `0x800BC248` (from 10) and
+  `0x800C1594` (from 4).
+
+The counts, the cost and the forms are in
+[`drafts/notes/r14-round.md`](../drafts/notes/r14-round.md), and each
+lane has a note beside it.
+
+What round 14 showed:
+
+- The US compiler is GCC 2.8.0, not 2.8.1. A struct copy of `0x82` bytes
+  separates the two versions: 2.8.0 puts the alignment temp in `v1`, as
+  retail, and 2.8.1 puts it in `v0`. All other matched files give the same
+  objects with the two versions ([`toolchain.md`](toolchain.md), section
+  7, `r14-rc.md`). So when two lanes find the same cause in the compiler
+  and no C form moves it, test the other compiler versions.
+- The source tree of the lanes is GCC 2.8.1. A rule that a lane reads in
+  `combine.c` can differ in 2.8.0.
+- A block of store-order rows can come from one local-alloc choice. Find
+  the first register that differs and compare the priorities with
+  `pri.py` before a search of store orders. In `MuscleGame_Init`, a
+  constant with a short life took `v0` before the base of the record. A
+  longer life for the constant closed all 64 rows (`r14-mg.md`).
+- A load with no use in retail can be `x += 0` on a memory field. The
+  load and the store stay until reload. `reload_cse_regs` then deletes the
+  store, and no pass deletes the load. Look for this before you add an
+  argument to a call (`r14-vh.md`, `reload1.c`).
+- `strength_reduce` puts the start of a reduced giv after the insns that
+  `move_movables` moved. So a `li` after a hoisted base in retail means a
+  giv of the loop counter (`y + n * 0x10`), not a variable that the code
+  steps. With a register addend, the shift of the sum is not a giv and
+  stays in the loop (`r14-fr.md`, `loop.c`).
+- An `(s16)` cast on the counter term, `y + (s16)(j * 16 + N)`, keeps `y`
+  out of the giv (`r14-cd.md`).
+- `jump.c` changes `if (c) x = 1; else x = 0;` to a store-flag
+  (`xor`/`sltiu`) only when the set is the one insn of the arm. A second
+  set in each arm keeps the branch (`r14-cd.md`).
+- A store through a cast to another type (`*(u32 *)&prim.r0 = ...`) is a
+  `mem` with no `/s` flag. `output_dependence` in `sched.c` then keeps a
+  later store of a stack scalar after it. A store to a `u32` field does
+  not (`r14-vb.md`).
+- A dead statement with a branch (`sc = age / 8;` with `sc` set again
+  below) leaves no code, but it splits the basic block. A value that then
+  lives in two blocks gets its register from global-alloc. When a value
+  is in a global register in retail and has one block in our dump, look
+  for a dead branch (`r14-vb.md`).
+- A dead write of a local at the end of a skipped block removes the local
+  from the class of a memory value in the second CSE pass, so the next
+  test loads again (`r14-vh.md`, `invalidate_skipped_block` in `cse.c`).
+- A function-wide variable for a call result lives in two blocks, so
+  global-alloc places it. A block-scope variable does not (`r14-rc.md`).
+- The cause in an old note can be wrong when the place is right. Three
+  leads of rounds 10 to 13 were wrong: the "fourth argument" of
+  `0x800C1594`, the store-order search of `MuscleGame_Init`, and a C form
+  for the record copy.
+- Five of the nine matches have a tagged form
+  ([`refactor-targets.md`](refactor-targets.md)).
+
+**Round 14, second pass** (2026-12-21, US). Status: **measured**. One
+Opus lane took each of the 30 functions that were open after the first
+pass. 29 matched, and `make` prints `OK` for all eight US images. The
+table of each function, its start count and its note is in
+[`drafts/notes/r14-round.md`](../drafts/notes/r14-round.md). The 29:
+
+- Exe: `0x8001365C`, `Pad_Update` `0x80015388`, `Model_PoseAndDraw`
+  `0x80017104`, `0x80018218`, `0x80019130`, `0x800199AC`,
+  `Menu_DrawChoiceBox` `0x8001A1E4` and `0x8001B06C`.
+- `JOB/CM.X`: `0x8009F830`, `0x800A03D8` and `0x800A0D18`.
+- `JOB/DM.X`: `0x800A1624` and `0x800A9128`.
+- `JOB/SM.X`: `Dlg_DrawText` `0x800BC434`, `WeaponShop_DrawStock`
+  `0x800C4228`, `JunkShop_DrawItems` `0x800CAC94`, `Breed_Menu`
+  `0x800CCD78`, `0x800D49EC`, `0x800D6158` and `MuscleGame_ResetRound`
+  `0x800D9344`.
+- `JOB/VS.X`: `0x800B278C`, `0x800B31A0`, `0x800B4364`, `0x800B7264`,
+  `0x800B98B4`, `0x800B9F70`, `0x800BAF20`, `0x800C0508` and
+  `0x800C3608`.
+
+So each row of the near-miss tables and of the open-blocker lists of
+rounds 4 to 13 in this doc is closed. `JOB/VS.X` `0x8009FCE0` closed
+last, after two more passes (see "Round 14, VS `0x8009FCE0`" below).
+Those tables stay as a record. Where one gives a cause, the lane note of
+round 14 can give another: read the note before you use an old cause.
+
+No US game function is open. `JOB/VS.X` `0x8009FCE0` was at 1,281
+differences after lane `v0` of the second pass (from 6,247).
+
+What the second pass showed:
+
+- **Check each callee declaration before a register search.** A `void`
+  callee that returns `s32` moved the set of `v0` for the return in DM
+  `0x800A9128`. When retail sets `v0` early and our code sets it at the
+  end, look at the calls before it (`r14-d2.md`). A missing second
+  argument looked like a shared load in CM `0x8009F830` (`r14-c1.md`).
+  `rsin` and `rcos` (`func_800340D0`, `func_800341A0`) return `s32`: the
+  `s16` declaration cost 188 rows in VS `0x800B7264` (`r14-v4.md`).
+- **Check the type of each table.** `s32 D_800C91E8[][3]` in place of one
+  dimension and a hand-made index closed all 50 rows of VS `0x800C3608`.
+  A constant load offset in retail is the sign (`r14-v9.md`).
+- **Index a table at each use, with no pointer variable.** A pointer to a
+  record is one pseudo with many references. Without it, `loop.c` sees
+  the index products and moves them, which sets the spill slots and the
+  frame (VS `0x800B31A0`, `0x800BAF20`, `0x800B4364`).
+- **Read the "not desirable" lines of the `.loop` dump** when a constant
+  or an address is on the wrong side of a loop. The test is
+  `threshold * savings * life >= insn count`, and each moved set lowers
+  the threshold by 3. One more movable set (a second variable with the
+  same constant, an extra sign extension) can keep another value in the
+  loop (`r14-v2.md`, `r14-jp-cd.md`).
+- **Write the tail of an `if` in each arm** when retail has the tail two
+  times, or when the last store uses a value that each arm loads.
+  Cross-jump merges what it can (`Pad_Update`, `r14-x2.md`).
+- **A second insn before a store keeps an arm out of a cross-jump.**
+  Round 5 said that only a non-zero source does that (`r14-x4.md`).
+- **A copy of a parameter to a local halves its life** in the priority
+  (`Dlg_DrawText`, `r14-s1.md`). The declaration order of the locals sets
+  the order of the spill slots.
+- **A variable that gets a second value makes cse forget what was
+  computed from it.** Look for this where retail computes an address
+  again or keeps two adds (exe `0x800199AC`, `r14-x6.md`).
+- **`*++p` puts the pointer step first in the loop body**, where reorg
+  takes it for the delay slot of the loop branch (exe `0x800199AC`,
+  `0x8001B06C`).
+- **A `static inline` helper has its own locals.** Where retail computes
+  `&local` again for each use, the source had a helper or a block scope,
+  not a macro (exe `0x80019130`, `0x8001A1E4`). Round 5 said that a
+  helper made `0x80019130` worse: it needs the other two forms with it.
+- **A dead address load in retail can be two dead tests on one value.**
+  jump2 deletes the tests and the load stays (`Breed_Menu`, `r14-s4.md`).
+  The pass is jump2, not the post-reload cse that rounds 5 and 9 named.
+- **Stores in field order first.** Before a search of store orders, try
+  the order of the struct. It closed VS `0x800B9F70`, where round 5
+  found "no statement order": that search kept two stores together.
+- **Use the PsyQ macros for the ordering table** (`setaddr`/`getaddr`,
+  `addPrim` on a `P_TAG` bit field) before a search on scheduler rows
+  (`r14-v3.md`).
+- **`try.py` does not compare `.rodata` or relocation targets.** Each
+  lane resolved the relocations of its object against the retail words
+  with a script. Do that before a draft is called 0.
+- Eight of the 29 have a tagged form
+  ([`refactor-targets.md`](refactor-targets.md)).
+
+**Round 14, VS `0x8009FCE0`** (2026-12-21, US). Status: **measured**.
+The function of 27 effect blocks has 12,386 instructions. It matched in
+four steps: 6,247 to 1,281 (one lane on the frame and the structure), to
+87 (four lanes on groups of blocks), to 4 (three lanes on the rows
+left), and to 0 with a patch for maspsx
+([`toolchain.md`](toolchain.md), section 8). `make` prints `OK` for all
+16 images. The record is in
+[`drafts/notes/r14-round.md`](../drafts/notes/r14-round.md), "Third
+pass", and the JP port (JP `0x8009E11C`) is in `r14-jp-v0.md`.
+
+How to work on a function of this size:
+
+- Use a fixed-window compare for each block. The whole-function count
+  of a far draft moves when the aligner pairs rows in a new way.
+- Find the function-wide variables first. The frame follows from the
+  register choices, so it closes as the blocks close. Do not force it
+  with a dummy local.
+- Give each lane a group of like blocks and its own copy. A change is a
+  gain only if no closed block opens again, because the blocks share
+  variables.
+- Send each lead to the other lanes at once, and let each lane that ends
+  later take the newest copy as its base.
+
+What it showed about the compiler (GCC 2.8.0; each cause is from the
+dumps unless the line says not):
+
+- **One variable can serve many blocks.** Retail has the same saved
+  register for values with no relation in different effects. One
+  function-wide `s16` holds them (`r14-v0.md`, `r14-bb.md`).
+- **A `void` callee that returns a value changes reload.** With the
+  return type, the call sets `v0` in the RTL. Reload then puts `v0` in
+  its forbidden registers, and the values that it moves out of `hi`/`lo`
+  cannot get `v0` (`r14-bc.md`).
+- **A missing stack slot can be a shared variable.** When a factor is in
+  a variable that has other sets, the high word of the product finds no
+  free register and goes to memory (`r14-bc.md`).
+- **`loop.c` adds two equal sets in different cse blocks.** It moves a
+  value when threshold x savings x life is at least the number of
+  instructions in the loop, and each move lowers the threshold by 3. A
+  second read of an array element after a label with more than one jump
+  to it is a second set, and `combine_movables` adds its life and
+  savings. Reads in one cse block do not help (`r14-cb.md`).
+- **A local for a shifted product can break a priority tie.** It moved a
+  `lui` in the first scheduler pass, a life changed by 1, and on a tie
+  the lower pseudo number is allocated first (`r14-cc.md`).
+- **`find_reg` skips a register that a conflicting pseudo prefers.** A
+  value was kept out of `a2` by an argument value. A shared variable
+  that also prefers `a2` was not. The last step of this cause is read
+  from the compiler source, not traced (`r14-ca.md`).
+- **`gte_ldv0`, `gte_ldv1`, `gte_ldv2` against `gte_ldv3`.** `lui` and
+  `addiu` between the `lwc2` lines show three separate macros
+  (`r14-bc.md`).
+- **One `nop` was not ours.** When one instruction is missing and no C
+  form adds it, test the assembler step: here maspsx took a `lui` for a
+  load through `$at` (`r14-ba.md`, `r14-cc.md`).
 
 ## Porting to JP
 
@@ -1384,6 +1592,52 @@ and no panel calls in two states. Two are open:
 - `Save_Run` (JP `0x800A68EC`) is an older screen. The US C has 1,009
   differences at the JP address, so it needs a JP body of its own. It
   has no draft.
+
+JP round 14 (2026-12-21) ported 48 functions in two passes, all with the
+Cygnus compiler. `make VERSION=jp` prints `OK` for all eight JP images.
+[`drafts/notes/r14-round.md`](../drafts/notes/r14-round.md) has the
+table of the JP addresses.
+
+- The first pass ported the nine matches of the first US pass and the
+  five matches of round 13.
+- The second pass ported the 29 matches of the second US pass. It also
+  closed five rows of the tables above: TM `0x800A5B94`, TM `0x800A35E8`,
+  VM `0x800A5FB4`, SM `0x800CD6C4` and `Training_Run`.
+
+Open JP ports after round 14. This list replaces the tables above.
+
+| US | JP | Left | State |
+|---|---|---|---|
+| `JOB/VS.X` `0x800C276C` | `0x800C0BA8` | 33 (289 before) | All code outside the strip loop matches, and the frame is correct. The rows left are the set-up of one pointer in that loop. Draft `drafts/jp/vs/800C276C.c`, note `drafts/notes/r14-jp-vs.md`. |
+| `JOB/SM.X` `Save_Run` `0x800A82FC` | `0x800A68EC` | no draft | An older screen. It needs a JP body of its own. |
+
+What JP round 14 showed:
+
+- In TM `0x800A35E8` and VM `0x800A5FB4`, the saved-register swap and the
+  hoisted `player * 5` were one problem. `loop.c` lowers its threshold by
+  3 for each set that it moves. One more movable set in the row loop
+  (`s32 font = 3;`) keeps the add in the loop, and `player` then has the
+  references to get `s4`. US gives 76 with the form, so it is JP only
+  (`r14-jp-cd.md`).
+- In TM `0x800A5B94`, `i` needed a priority between 2.36 and 2.54.
+  `floor_log2` steps up at 32 references, and a weight block takes `i`
+  from 29 to 33.
+- A wrong register at one place can come from a variable that is missing
+  at another place. Search the retail code for the other uses of that
+  register (`Training_Run`, `r14-jp-sm2.md`).
+- When retail computes a value first but adds it second, give the value a
+  local of its own (SM `0x800CD6C4`).
+- Try a form that is 0 on both discs before a conditional. Four ports
+  closed that way.
+- The exe name `func_800B9644` of the round-12 trap below is still in
+  `config/symbol_addrs.jp.txt`, and its address is inside the JP
+  `Training_Run`. The port landed with it, and the build prints `OK`.
+  `try.py` still needs a wrapper for that function
+  (`drafts/notes/r14-jp-sm2.md`). What the name must point at is not
+  found.
+- For parallel JP lanes: an edit of `config/symbol_addrs.jp.txt` makes
+  the next `make` split the exe again, which deletes `asm/jp/`. Give the
+  exe map to one lane ([`HANDOFF.md`](HANDOFF.md), "Traps").
 
 Trap of JP round 12: the exe name `func_800B9644 = 0x800B7810` in
 `config/symbol_addrs.jp.txt` is an address inside the JP `Training_Run`.

@@ -1,4 +1,6 @@
 # vs-b round 5 notes
+
+Correction (round 14, 2026-12-21): each open function of this note matched in round 14, and three causes here are wrong. `0x800B9F70`: a statement order does close case 1, the stores in field order (`r14-v6.md`). `0x800C3608`: the cause was the type `D_800C91E8[][3]`, not local-alloc and sched (`r14-v9.md`). `0x800B98B4`: the lead on the fold of `p` is closed (`r14-v5.md`).
 - 800C4680 MATCHED: r3 form (e = D[a]+unk0*8) plus *e++ / *e. One more ref on e moves the e+load qty ahead in local-alloc (v0/v1 tie).
 - 800BF9E8 MATCHED, no weight block: tmd += 2; f(tmd, ...) instead of f(tmd + 2, ...) in the three D_800C7970/80 calls. Adds refs to tmd (55 -> >=64, floor_log2 5 -> 6), so tmd beats the inner-loop givs (3.3) for s1. Schedule stays intact.
 - 800B9F70: case 0 fixed by a function-wide s32 t used for the sum in case 0 and case 1 (multi-block pseudo stops sched1 raising loads over the D_800EF0E8 store). Case 1 left: 17.

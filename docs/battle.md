@@ -2,8 +2,9 @@
 
 Status: **measured** 2026-12-20 on the US disc, from the matched C of
 `JOB/VS.X` (`src/job/vs/`) and the splat disassembly of the functions
-that are not matched. Lines marked **inferred** or **guess** are not
-measured. All addresses are US. A VS address is valid in `JOB/VS.X`
+that were not matched then. Since round 14 (2026-12-21), each function
+of `JOB/VS.X` is matched, `0x8009FCE0` too. Lines marked **inferred**
+or **guess** are not measured. All addresses are US. A VS address is valid in `JOB/VS.X`
 only, because all overlays load at `0x8009D718`.
 
 VS has no text, so the evidence is the code, the SDK calls and the
@@ -70,12 +71,12 @@ Bits of `D_800EDC00` that this pass read:
 
 | Index | Function | Matched | What it does |
 |---|---|---|---|
-| 0 | `func_800B98B4` | no | Not traced here. See `battle-systems.md` |
+| 0 | `func_800B98B4` | yes | Not traced here. See `battle-systems.md` |
 | 1 | `func_800BEA9C` | yes | Sets up the battle: the fighter values (next section), the distance 1, the flags, and calls to exe set-up functions that are not read. Then phase 2 |
-| 2 | `func_800B9F70` | no | Not traced here. See `battle-systems.md` (the intro) |
-| 3 | `func_800BA3B4` | no | Not traced here. It has the jump table `0x8009E310` (5 cases). See `battle-systems.md` (command entry and the CPU) |
+| 2 | `func_800B9F70` | yes | Not traced here. See `battle-systems.md` (the intro) |
+| 3 | `func_800BA3B4` | yes | Not traced here. It has the jump table `0x8009E310` (5 cases). See `battle-systems.md` (command entry and the CPU) |
 | 4 | `func_800BB5A0` | yes | Resolves the turn (see "The turn"). Then phase 5 |
-| 5 | `func_800BC248` | no | Reads `D_800EDB38` at `0x800BC4E4` and `0x800BC984`. See `battle-systems.md` (the round, where the damage is subtracted from the HP) |
+| 5 | `func_800BC248` | yes | Reads `D_800EDB38` at `0x800BC4E4` and `0x800BC984`. See `battle-systems.md` (the round, where the damage is subtracted from the HP) |
 | 6 | `func_800BD118` | yes | Runs one of 4 steps from `D_800C8E4C[D_8008D664]` |
 | 7 | `func_800BE954` | yes | Opens the exe menu `func_8001BF7C`, the menu that SM scene 7 opens |
 | 8 | `func_800C46F4` | yes | Calls `func_80015810` four times. `func_800B9644` sets this phase while `gPadPaused` is not 0 |

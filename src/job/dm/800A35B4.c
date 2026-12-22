@@ -1,6 +1,35 @@
 /* func_800A35B4, JOB/DM.X US 0x800A35B4: the first scenes of a new game. */
 #include "common.h"
 
+/* JP (JP disc): the save is smaller (0xD80 bytes, the fields after the name are
+   0x10 or 0x20 lower), names have 8 glyphs, the pad masks are other, and there
+   is no pause flag. */
+#ifdef VERSION_JP
+#define SAVE_SIZE 0xD80
+#define SAVE_CUT 0x20
+#define NAME_LEN 8
+#define TEXT_SIZE 0x11
+#define TAG_SIZE 4
+#define PAD_OK 0x20
+#define PAD_BACK 0x40
+#define BLANK_TEXT D_8009DCAC /* JP has one copy of this text, US has two */
+#define NOT_PAUSED 1
+#define SLIDE_DONE 1
+#define FADE_LOW(c) ((c) < 0x80)
+#else
+#define SAVE_SIZE 0x1000
+#define SAVE_CUT 0
+#define NAME_LEN 10
+#define TEXT_SIZE 0x17
+#define TAG_SIZE 8
+#define PAD_OK 0x40
+#define PAD_BACK 0x10
+#define BLANK_TEXT D_8009D9BC
+#define NOT_PAUSED (gPadPaused == 0)
+#define SLIDE_DONE (D_800C2708[6] == 0)
+#define FADE_LOW(c) ((s8)(c) >= 0)
+#endif
+
 typedef struct {
     u8 pad0[0x4];
     s16 x;
@@ -44,19 +73,19 @@ typedef struct {
 } Band;
 
 typedef struct {
-    char s[0x17];
+    char s[TEXT_SIZE];
 } Str17;
 
 typedef struct {
-    u8 s[8];
+    u8 s[TAG_SIZE];
 } Str8;
 
 typedef struct {
     u8 pad0[0x200];
-    s16 name[10];
-    u8 pad214[0x322 - 0x214];
+    s16 name[NAME_LEN];
+    u8 pad214[0x322 - 0x214 - SAVE_CUT / 2 + (10 - NAME_LEN) * 2];
     u8 unk322;
-    u8 pad323[0x35A - 0x323];
+    u8 pad323[0x35A - 0x323 - SAVE_CUT / 2];
     s16 unk35A;
     u8 pad35C[0x366 - 0x35C];
     s16 unk366;
@@ -81,7 +110,7 @@ typedef struct {
     u8 pad39B;
     s16 unk39C;
     s16 unk39E;
-    u8 pad3A0[0x1000 - 0x3A0];
+    u8 pad3A0[SAVE_SIZE - 0x3A0 + SAVE_CUT];
 } Fighter;
 
 typedef struct {
@@ -106,19 +135,20 @@ extern s16 D_800C26B8[];
 extern s32 D_800C26D8[];
 extern s32 D_800C2708[];
 extern s32 D_800863A0;
-extern s32 D_80086360[];
 extern Str8 D_80086490;
 extern Str8 D_80088690;
 extern s8 D_800884C0;
 extern Str17 D_8008A858;
-extern Str17 D_8009D9BC;
+extern Str17 BLANK_TEXT;
 extern char D_8009DBE8[];
 extern char D_8009DBEC[];
 extern Fighter gSave[];
 extern D_80084340_t gBattleSetup;
 extern s32 gBattleCtx[];
 extern s32 gStoryState;
+#ifndef VERSION_JP
 extern s32 gPadPaused;
+#endif
 extern s32 gPadPressed;
 extern s32 gPadRepeat;
 extern Sprite D_80092170[];
@@ -219,8 +249,8 @@ void func_800A35B4(void) {
         func_8001AE4C(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
         func_8001AE4C(2, 1, 0x280, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F1);
         func_8001AE4C(3, 1, 0x300, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F1);
-        Mem_Clear(&gSave[0], 0x1000);
-        Mem_Clear(&gSave[1], 0x1000);
+        Mem_Clear(&gSave[0], SAVE_SIZE);
+        Mem_Clear(&gSave[1], SAVE_SIZE);
         func_8001A7B8(0);
         D_800863A0 = 1;
         D_8008A962 = 0;
@@ -269,13 +299,13 @@ void func_800A35B4(void) {
         D_800C25A0[0]++;
     case 3:
         if (D_800C2708[6] < 0x3F9) {
-            if (gPadPaused == 0) {
+            if (NOT_PAUSED) {
                 D_800C2708[6] += 8;
             }
         } else {
             D_800C25A0[0]++;
         }
-        if ((s8)D_80092170[2].r >= 0 && gPadPaused == 0) {
+        if (FADE_LOW(D_80092170[2].r) && NOT_PAUSED) {
             D_80092170[2].r = D_80092170[2].g = D_80092170[2].b += 2;
             D_80092170[3].r = D_80092170[3].g = D_80092170[3].b += 2;
         }
@@ -297,7 +327,7 @@ void func_800A35B4(void) {
     case 5:
         func_80035610(&D_80092170[2], &D_8008A7D8[D_800972FC], 0);
         func_80035610(&D_80092170[3], &D_8008A7D8[D_800972FC], 0);
-        if (gPadPaused == 0) {
+        if (NOT_PAUSED) {
             D_800C2708[4]++;
         }
         if (D_800C2708[4] >= 0x30) {
@@ -353,7 +383,7 @@ void func_800A35B4(void) {
         D_800C25A0[0]++;
     case 15:
         if (D_800C2708[6] > 0) {
-            if (gPadPaused == 0) {
+            if (NOT_PAUSED) {
                 D_800C2708[6] -= 0x10;
             }
         } else {
@@ -361,10 +391,10 @@ void func_800A35B4(void) {
         }
         func_800A7070(0);
         func_800193DC(D_800C2708[6] - 8, -0x68, D_800C2708[2], 0x30);
-        if (gPadPaused == 0) {
+        if (NOT_PAUSED) {
             D_800C2708[4]++;
         }
-        if (D_800C2708[4] >= 30 && D_800C2708[6] == 0) {
+        if (D_800C2708[4] >= 30 && SLIDE_DONE) {
             D_800C25A0[0]++;
         }
         break;
@@ -398,7 +428,7 @@ void func_800A35B4(void) {
         D_800C25A0[0]++;
     case 19:
         if (D_800C2708[6] < 0xB0) {
-            if (gPadPaused == 0) {
+            if (NOT_PAUSED) {
                 D_800C2708[6] += 0x10;
             }
         } else {
@@ -419,10 +449,10 @@ void func_800A35B4(void) {
         func_80035610(&D_80092170[5], &D_8008A7B0[D_800972FC], 0);
         if (D_800C2708[7] >= 0x400) {
             D_800C2708[7] = 0x400;
-        } else if (gPadPaused == 0) {
+        } else if (NOT_PAUSED) {
             D_800C2708[7] = (D_800C2708[7] + 0x40) & 0xFFF;
         }
-        if (gPadPaused == 0) {
+        if (NOT_PAUSED) {
             D_800C2708[4]++;
         }
         if (D_800C2708[4] >= 30) {
@@ -435,17 +465,21 @@ void func_800A35B4(void) {
     case 21:
         if (func_800A5D00(1, 0x98, 0x18, 0x26, 0xA8) != 0) {
             D_800C25A0[0]++;
-            for (i = 9; i >= 0; i--) {
+            for (i = NAME_LEN - 1; i >= 0; i--) {
                 gSave[0].name[i] = 0;
             }
-            for (i = 0; i < 10; i++) {
+            for (i = 0; i < NAME_LEN; i++) {
                 gSave[0].name[i] = D_800C26B8[i];
             }
-            D_8008A858 = D_8009D9BC;
+            D_8008A858 = BLANK_TEXT;
             func_80049ED0(&D_8008A858, D_800C2698);
             func_8004A140(D_8009DBE8, &D_8008A858);
-            D_80086360[0x11] = D_800C2690[0];
-            D_80086360[0x12] = D_800C2690[1];
+            {
+                s32 *q = &D_800863A0 - 0x10; /* US 0x80086360 */
+
+                q[0x11] = D_800C2690[0];
+                q[0x12] = D_800C2690[1];
+            }
         }
         func_80035610(&D_80092170[5], &D_8008A7B0[D_800972FC], 0);
         func_80035360(&D_800931F8[2], &D_8008A7D8[D_800972FC], 0);
@@ -457,7 +491,7 @@ void func_800A35B4(void) {
         D_800C25A0[0]++;
     case 23:
         if (D_800C2708[6] > 0) {
-            if (gPadPaused == 0) {
+            if (NOT_PAUSED) {
                 D_800C2708[6] -= 0x10;
             }
         } else {
@@ -478,10 +512,10 @@ void func_800A35B4(void) {
         func_80035610(&D_80092170[5], &D_8008A7B0[D_800972FC], 0);
         if (D_800C2708[7] >= 0x800) {
             D_800C2708[7] = 0x800;
-        } else if (gPadPaused == 0) {
+        } else if (NOT_PAUSED) {
             D_800C2708[7] = (D_800C2708[7] + 0x40) & 0xFFF;
         }
-        if (gPadPaused == 0) {
+        if (NOT_PAUSED) {
             D_800C2708[4]++;
         }
         if (D_800C2708[4] >= 30) {
@@ -576,7 +610,7 @@ void func_800A35B4(void) {
     case 35:
         func_80019E44(0, 0);
         if (D_800C2708[6] > 0) {
-            if (gPadPaused == 0) {
+            if (NOT_PAUSED) {
                 D_800C2708[6] -= 0x10;
             }
         } else {
@@ -584,7 +618,7 @@ void func_800A35B4(void) {
         }
         func_800A7070(0);
         func_800193DC(D_800C2708[6] - 8, -0x68, D_800C2708[2], 0x38);
-        if (gPadPaused == 0) {
+        if (NOT_PAUSED) {
             D_800C2708[4]++;
         }
         if (D_800C2708[4] >= 30) {
@@ -614,7 +648,7 @@ void func_800A35B4(void) {
                         D_800C254C++;
                     }
                     D_800C254C &= 1;
-                    if (gPadPressed & 0x40) {
+                    if (gPadPressed & PAD_OK) {
                         if (D_800C254C == 0) {
                             Snd_PlaySe(1);
                             D_800C26D8[0] = 2;
@@ -624,7 +658,7 @@ void func_800A35B4(void) {
                             D_800C26D8[1]++;
                         }
                         break;
-                    } else if (gPadPressed & 0x10) {
+                    } else if (gPadPressed & PAD_BACK) {
                         if (D_800C26D8[1] < 4) {
                             Snd_PlaySe(4);
                             D_800C26D8[0] = 0;

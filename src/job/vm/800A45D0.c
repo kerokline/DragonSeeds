@@ -12,8 +12,24 @@ typedef struct {
     s32 unk8;
 } Triple;
 
+/* JP (JP disc) has shorter names, so the save block and its records are
+   smaller. The text rows have 13 glyphs, 12 pixels wide. */
+#ifdef VERSION_JP
+#define PAD_OK 0x20
+#define ROW_LEN 13
+#define ROW_GLYPH_W 12
+#else
+#define PAD_OK 0x40
+#define ROW_LEN 24
+#define ROW_GLYPH_W 8
+#endif
+
 typedef struct {
+#ifdef VERSION_JP
+    u8 unk0[0x1C];
+#else
     u8 unk0[0x2C];
+#endif
     s16 unk2C;
     s16 unk2E;
     s16 unk30;
@@ -23,14 +39,23 @@ typedef struct {
 } Entry;
 
 typedef struct {
+#ifdef VERSION_JP
+    u8 unk0[0x214];
+#else
     u8 unk0[0x224];
+#endif
     s32 unk224;
     u8 unk228[0x11];
     u8 unk239[100];
     u8 unk29D[78];
     u8 unk2EB[0x35];
+#ifdef VERSION_JP
+    Entry unk320[18];
+    u8 unkB14[0xD80 - 0xB14];
+#else
     Entry unk320[25];
     u8 unkFD2[0x2E];
+#endif
 } D_80084350_t;
 
 typedef struct {
@@ -98,8 +123,8 @@ extern u8 D_80092248[];
 extern s16 D_800972FC;
 extern D_8008A7B0_t D_8008A7B0[];
 extern D_8008A7B0_t D_8008A7D8[];
-extern s16 D_800AAF4C[][24];
-extern s16 D_800AAFDC[][24];
+extern s16 D_800AAF4C[][ROW_LEN];
+extern s16 D_800AAFDC[][ROW_LEN];
 
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
@@ -247,7 +272,10 @@ void func_800A45D0(void) {
             D_800AB2E0.unk8 = 0;
             D_800AB140.unk8++;
         case 3:
-            if (gPadPaused == 0) {
+#ifndef VERSION_JP
+            if (gPadPaused == 0)
+#endif
+            {
                 D_800AB2E0.unk4 = (D_800AB2E0.unk4 + 0x40) & 0xFFF;
                 D_800AB2E0.unk8 += 0x40;
             }
@@ -288,7 +316,7 @@ void func_800A45D0(void) {
                 Snd_PlaySe(0);
                 D_800AB2E0.unk0 = (D_800AB2E0.unk0 + 1) & 1;
             }
-        } else if ((gPadPressed & 0x40) || (gPad2Pressed & 0x40)) {
+        } else if ((gPadPressed & PAD_OK) || (gPad2Pressed & PAD_OK)) {
             Snd_PlaySe(1);
             D_800AB140.unk4++;
         }
@@ -335,7 +363,10 @@ void func_800A45D0(void) {
     }
     func_800A8014(0, gVmWager[0].unk8);
     func_800A8014(1, gVmWager[1].unk8);
-    if (gPadPaused == 0) {
+#ifndef VERSION_JP
+    if (gPadPaused == 0)
+#endif
+    {
         D_800AB198++;
     }
     if (D_800AB198 >= 14) {
@@ -367,14 +398,14 @@ void func_800A45D0(void) {
         }
         if (D_800AB288 == 0) {
             for (i = 0; i < 3; i++) {
-                for (j = 0; j < 24; j++) {
-                    Text_DrawGlyph(D_800AAF4C[i][j], j * 8 + 0x78, i * 16 + 0x18, 3);
+                for (j = 0; j < ROW_LEN; j++) {
+                    Text_DrawGlyph(D_800AAF4C[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
                 }
             }
         } else {
             for (i = 0; i < 3; i++) {
-                for (j = 0; j < 24; j++) {
-                    Text_DrawGlyph(D_800AAFDC[i][j], j * 8 + 0x78, i * 16 + 0x18, 3);
+                for (j = 0; j < ROW_LEN; j++) {
+                    Text_DrawGlyph(D_800AAFDC[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
                 }
             }
         }

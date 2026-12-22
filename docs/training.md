@@ -528,8 +528,9 @@ b, mx, my, scalex, scaley, rotate). They have no loops of game logic.
 | `func_800D9EA4` | 675 | `0x28`, `$s0`-`$s7`, `$fp`, leaf | The muscle game, at the slash or the time-out (`0x800D7AA8`, `0x800D7ADC`) | The sprites of the slash and the result |
 | `SpecialGame_Init` | 502 | `0x28`, `$ra`, `$s0`-`$s4` | The special game, at the start (`0x800DB738`) | The background polygon and `D_8010DF60[0..1]`, as `MuscleGame_Init`, then the tile sprites |
 
-`MuscleGame_ResetRound` is in `matching.md` as a near miss: its problem is the
-store order. The loop over `D_8010DF60[0..1]` is in `MuscleGame_Init` and
+`MuscleGame_ResetRound` is matched since round 14. Its problem was the
+form of an OR (two statements), not only the store order
+(`drafts/notes/r14-s7.md`). The loop over `D_8010DF60[0..1]` is in `MuscleGame_Init` and
 `SpecialGame_Init` only. `func_800D8F40` and `func_800DD594` (matched) draw
 the same two sprites each frame.
 
@@ -550,6 +551,7 @@ callees of the two minigames in that range are matched.
   2, 4 and 10 that step 29 copies are not identified.
 - `gBattleCtx[4]` (from `0x800F0C26`) and byte 6 of `gBattleSetup` are not
   identified.
-- `Dlg_DrawText` (the dialogue box) is not matched and not read.
+- `Dlg_DrawText` (the dialogue box) is matched since round 14
+  (`src/job/sm/800BC434.c`). This trace did not read it.
 - The pad masks are given as numbers. The buttons that they are on the
   controller are not measured.

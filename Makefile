@@ -18,8 +18,10 @@ ifeq ($(VERSION),us)
   BASENAME := slus_007.34
   DISC     ?= inputs/discs/Dragon Seeds (USA).cue
   VERSION_DEFINE := -DVERSION_US
-  # GCC 2.8.1 built the US game code (docs/toolchain.md).
-  CC1 ?= $(TOOLS)/gcc-2.8.1/cc1
+  # GCC 2.8.0 built the US game code (docs/toolchain.md). GCC 2.8.1 gives the
+  # same objects for all files but two: the record copies of JOB/SM.X
+  # 0x800CFCA4 and JOB/TM.X 0x800A20F8 match only with 2.8.0.
+  CC1 ?= $(TOOLS)/gcc-2.8.0/cc1
   # These US functions match only with the Cygnus compiler that built the JP
   # game code: the SDK-like block of JOB/DM.X, 0x800A8C74-0x800A91DC, with
   # nop in its jal and jr ra delay slots (docs/toolchain.md).
@@ -47,7 +49,8 @@ ifeq ($(VERSION),us)
   # instruction before a jump into the slot when the jump does not depend on
   # it. GNU as does the same, so these files skip maspsx (--passthrough).
   # include/reorder.inc makes `move` an addu, as ASPSX writes it.
-  REORDER_FILES := $(addprefix src/job/dm/,800A8DDC.c 800A8FE8.c 800A907C.c)
+  REORDER_FILES := $(addprefix src/job/dm/,800A8DDC.c 800A8FE8.c 800A907C.c \
+                   800A9128.c)
 else ifeq ($(VERSION),jp)
   EXE      := SLPS_015.14
   BASENAME := slps_015.14
@@ -77,9 +80,10 @@ else ifeq ($(VERSION),jp)
   # checks as on US.
   EXPANDDIV_FILES := src/main/80051090.c
   # The JP twins of the US REORDER_FILES (JP 0x800A6F3C, 0x800A7148,
-  # 0x800A71DC) match with the same settings as on US: -fpic, GNU as in
+  # 0x800A71DC, 0x800A7288) match with the same settings as on US: -fpic, GNU as in
   # reorder mode, and include/reorder.inc.
-  REORDER_FILES := $(addprefix src/job/dm/,800A8DDC.c 800A8FE8.c 800A907C.c)
+  REORDER_FILES := $(addprefix src/job/dm/,800A8DDC.c 800A8FE8.c 800A907C.c \
+                   800A9128.c)
 else
   $(error VERSION=$(VERSION) is not supported yet)
 endif

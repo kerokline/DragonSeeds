@@ -53,7 +53,10 @@ segments:
       - [0x164, pad]
       - [0x168, .rodata, 800A09C8]
       - [0x180, .rodata, 800A0E18]
-      - [0x1A8, rodata, tm_rodata_1A8]
+      - [0x1A8, .rodata, 800A20F8]
+      # The jump table of 800A20F8 is 0x4C bytes. Four zero bytes fill the gap
+      # to the next file, as at 0x164.
+      - [0x1F4, pad]
       - [0x1F8, .rodata, 800A2F60]
       - [0x224, rodata, tm_rodata_224]
       - [0x258, .rodata, 800A35E8]
@@ -62,7 +65,7 @@ segments:
       - [0xAD0, c, 8009E1E8]
       - [0x32B0, c, 800A09C8]
       - [0x3700, c, 800A0E18]
-      - [0x49E0, asm, tm_text_49E0]
+      - [0x49E0, c, 800A20F8]
       - [0x5848, c, 800A2F60]
       - [0x5ED0, c, 800A35E8]
       - [0x7448, c, 800A4B60]

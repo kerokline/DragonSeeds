@@ -17,9 +17,10 @@ Fan project. It is not affiliated with or endorsed by the rights holders of
 
 ## Status
 
-Early. The two retail discs (North American and Japanese) have been compared.
-The North American boot exe builds byte for byte from its split, and the
-matching work has started. [`docs/STATUS.md`](docs/STATUS.md) is the
+The two retail discs (North American and Japanese) are compared. Each game
+function of the North American disc builds byte for byte from C. The
+Japanese disc has two game functions that are not C yet. The library code
+of both discs is not C. [`docs/STATUS.md`](docs/STATUS.md) is the
 authoritative state, and [`docs/HANDOFF.md`](docs/HANDOFF.md) says what comes
 next.
 
@@ -42,7 +43,7 @@ game data, so git ignores them, and they never appear in a commit.
 
 ## Build
 
-Build in WSL or Linux on x86-64. You need `make`, `curl`, `unzip` and
+Build in WSL or Linux on x86-64. You need `make`, `curl`, `unzip`, `patch` and
 `python3`. The setup script gets all other tools at fixed versions.
 
 ```sh

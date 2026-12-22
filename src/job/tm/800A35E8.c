@@ -38,13 +38,20 @@ typedef struct {
     u8 unk0[0x28];
 } Entry28;
 
+/* The JP save block is 0xD80 bytes, the US one 0x1000. */
+#ifdef VERSION_JP
+#define TM_SAVE_SIZE 0xD80
+#else
+#define TM_SAVE_SIZE 0x1000
+#endif
+
 typedef struct {
     u8 magic[4];
     char title[0x40];
     u8 pad44[0x1C];
     u8 clut[0x20];
     u8 icon[3][0x80];
-    u8 rest[0xE00];
+    u8 rest[TM_SAVE_SIZE - 0x200];
 } SaveHeader;
 
 typedef struct {
@@ -63,7 +70,12 @@ extern s32 D_800A8AE0[];
 extern Entry28 gCardDir[][15];
 extern char D_800863AC[][0x68];
 extern SaveHeader gSave[];
+#ifdef VERSION_JP
+extern char D_8008A858[][0x12];
+extern char D_8009BD68_jp[];
+#else
 extern char D_8008A858[][0x20];
+#endif
 extern u8 D_800A7E50[];
 extern u8 D_800A7F3C[];
 extern u8 D_800A7FFC[];
@@ -74,12 +86,45 @@ extern char D_8009D93C[];
 extern char D_8009D958[];
 extern char D_8009D964[];
 extern char D_8009D968[];
+#ifdef VERSION_JP
+extern s16 D_800A823C[][4];
+#else
 extern s16 D_800A823C[];
+#endif
 extern s32 D_8008A774;
 extern struct { u8 pad[0x2A]; u16 unk2A; } D_80092170;
 extern u8 D_80092194[];
 extern S20 D_8005AC58[];
 extern s16 D_800972FC;
+#ifdef VERSION_JP
+#define TM_PAD_OK 0x60
+#define TM_STEP 12
+#define TM_N8 8
+#define TM_X8 0x20
+#define TM_N11 11
+#define TM_X11 0xC
+/* REFACTOR(count): a local for the font number in the rows of 8 glyphs. The
+   loop pass moves its set out of the row loop. The pass then keeps one add of
+   `player * 160` in the row loop, and player gets s4 as in retail. */
+#define TM_ROW_FONT s32 font = 3;
+#define TM_FONT font
+/* JP draws 8 or 11 wide glyphs in a row, 12 pixels apart. */
+extern s16 D_800A8640[][8];
+extern s16 D_800A8680[][8];
+extern s16 D_800A84C0[][11];
+extern s16 D_800A8740[][8];
+extern s16 D_800A89B4[][11];
+extern s16 D_800A89F4[][11];
+extern s16 D_800A8A34[][11];
+#else
+#define TM_PAD_OK 0x50
+#define TM_STEP 8
+#define TM_N8 16
+#define TM_X8 0x10
+#define TM_N11 16
+#define TM_X11 0x10
+#define TM_ROW_FONT
+#define TM_FONT 3
 extern s16 D_800A8640[][16];
 extern s16 D_800A8680[][16];
 extern s16 D_800A84C0[][16];
@@ -87,6 +132,7 @@ extern s16 D_800A8740[][16];
 extern s16 D_800A89B4[][16];
 extern s16 D_800A89F4[][16];
 extern s16 D_800A8A34[][16];
+#endif
 
 s32 func_8001A624(void);
 void func_80018218(D_8008D800_t arg0);
@@ -116,6 +162,9 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
     s32 n;
     s32 v;
     s32 t;
+#ifdef VERSION_JP
+    u8 *p;
+#endif
 
     flags = 0;
     other = (player + 1) & 1;
@@ -146,9 +195,15 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
     case 3:
         D_800A8B98[player].unk8++;
     case 4:
+#ifdef VERSION_JP
+        flags |= 1;
+        func_80018218(gCardRequest);
+        {
+#else
         func_80018218(gCardRequest);
         if (gPadPaused == 0) {
             flags |= 1;
+#endif
             if (gCardPort[player].unk0 != 3 && gCardPort[player].unk28 == 0) {
                 D_800A8B98[player].unk10 = 1;
                 if (D_800A8AE0[0] != 0) {
@@ -262,13 +317,20 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
     }
     case 10: {
         u8 sum;
+#ifndef VERSION_JP
         u8 *p;
+#endif
         D_800A8B40[player] = 0;
         gSave[player].magic[0] = 'S';
         gSave[player].magic[1] = 'C';
         gSave[player].magic[2] = 0x13;
         gSave[player].magic[3] = 1;
+#ifdef VERSION_JP
+        memcpy(gSave[player].title, D_8009D93C, 19);
+        func_80049DB0(gSave[player].title, D_8009BD68_jp);
+#else
         memcpy(gSave[player].title, D_8009D93C, 27);
+#endif
         func_80049DB0(gSave[player].title, D_8008A858[player]);
         func_80049C60(gSave[player].pad44, 0x1C);
         memcpy(gSave[player].clut, D_800A7E50, 0x20);
@@ -278,19 +340,28 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
         gCardRequest.unk0 = player;
         func_80049ED0(gCardRequest.unk4, D_800863AC[player]);
         sum = 0;
-        gCardRequest.unk28 = 0x1000;
+#ifdef VERSION_JP
+        gCardRequest.unk28 = TM_SAVE_SIZE;
+        gCardRequest.unk20 = (u8 *)&gSave[player];
+        p = (u8 *)&gSave[player];
+        gCardRequest.unk24 = 0;
+        gCardPort[player].unk1C = 2;
+        gCardPort[player].unk24 = 0;
+#else
+        gCardRequest.unk28 = TM_SAVE_SIZE;
         gCardRequest.unk20 = (u8 *)&gSave[player];
         gCardRequest.unk24 = 0;
         gCardPort[player].unk1C = 2;
         gCardPort[player].unk24 = 0;
         p = (u8 *)&gSave[player];
+#endif
         for (j = 0; j < gCardRequest.unk28 - 1; j++) {
             sum += *p++;
         }
         *p = sum;
         func_8004A140(D_8009D958, sum, *p);
         func_8004A140(D_8009D964, gCardRequest.unk4);
-        func_8004A140(D_8009D968, 0x1000);
+        func_8004A140(D_8009D968, TM_SAVE_SIZE);
         gCardPort[player].unkC = 8;
         D_800A8B98[player].unk8++;
     }
@@ -310,23 +381,34 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
         break;
     case 12: {
         u8 sum;
+#ifndef VERSION_JP
         u8 *p;
+#endif
         gCardRequest.unk0 = player;
         func_80049ED0(gCardRequest.unk4, D_800863AC[player]);
         sum = 0;
+#ifdef VERSION_JP
         gCardRequest.unk24 = 0x1000;
-        gCardRequest.unk28 = 0x1000;
+        gCardRequest.unk28 = TM_SAVE_SIZE;
+        gCardRequest.unk20 = (u8 *)&gSave[player];
+        p = (u8 *)&gSave[player];
+        gCardPort[player].unk1C = 2;
+        gCardPort[player].unk24 = 0;
+#else
+        gCardRequest.unk24 = 0x1000;
+        gCardRequest.unk28 = TM_SAVE_SIZE;
         gCardRequest.unk20 = (u8 *)&gSave[player];
         gCardPort[player].unk1C = 2;
         gCardPort[player].unk24 = 0;
         p = (u8 *)&gSave[player];
+#endif
         for (j = 0; j < gCardRequest.unk28 - 1; j++) {
             sum += *p++;
         }
         *p = sum;
         func_8004A140(D_8009D958, sum, *p);
         func_8004A140(D_8009D964, gCardRequest.unk4);
-        func_8004A140(D_8009D968, 0x1000);
+        func_8004A140(D_8009D968, TM_SAVE_SIZE);
         gCardPort[player].unkC = 8;
         D_800A8B98[player].unk8++;
     }
@@ -351,7 +433,7 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
         flags |= 8;
         D_800A8B40[player] = 4;
         D_800A8B98[player].unk0 = 0;
-        if (pad & 0x50) {
+        if (pad & TM_PAD_OK) {
             Snd_PlaySe(4);
             D_800A8B98[player].unk8 = 5;
         }
@@ -366,12 +448,19 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
         D_800A8B98[player].unk0 = 0;
         break;
     }
+#ifndef VERSION_JP
     if (gPadPaused != 0) {
         flags = D_800A8B30[player];
     }
+#endif
     if (flags & 1) {
+#ifdef VERSION_JP
+        func_8001AE4C(1, 0, 0x280, 0, 0, D_800A823C[player][0], D_800A823C[player][1], 0x30, 0x40,
+                      D_800A823C[player][2], D_800A823C[player][3], 0x3B0, 0x1E0);
+#else
         func_8001AE4C(1, 0, 0x280, 0, 0, D_800A823C[player * 4], D_800A823C[player * 4 + 1], 0x30, 0x40,
                       D_800A823C[player * 4 + 2], D_800A823C[player * 4 + 3], 0x3B0, 0x1E0);
+#endif
         if (D_800A8B98[player].unk1C == 2 && D_800A8B98[player].unk8 < 10) {
             t = D_8008A774 + player * 8;
             i = t & 0xF;
@@ -387,38 +476,42 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
             switch (D_800A8B98[player].unk1C) {
             case 2:
                 for (i = 0; i < 2; i++) {
-                    for (j = 0; j < 16; j++) {
-                        Text_DrawGlyph(D_800A8640[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+                    TM_ROW_FONT
+                    for (j = 0; j < TM_N8; j++) {
+                        Text_DrawGlyph(D_800A8640[i][j], j * TM_STEP + TM_X8 + player * 160, i * 16 + 0xC0, TM_FONT);
                     }
                 }
                 break;
             case 0:
             case 1:
                 for (i = 0; i < 2; i++) {
-                    for (j = 0; j < 16; j++) {
-                        Text_DrawGlyph(D_800A8680[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+                    TM_ROW_FONT
+                    for (j = 0; j < TM_N8; j++) {
+                        Text_DrawGlyph(D_800A8680[i][j], j * TM_STEP + TM_X8 + player * 160, i * 16 + 0xC0, TM_FONT);
                     }
                 }
                 break;
             case 6:
                 if (D_800A8B98[player].unk8 >= 5) {
                     for (i = 0; i < 2; i++) {
-                        for (j = 0; j < 16; j++) {
-                            Text_DrawGlyph(D_800A8680[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+                        TM_ROW_FONT
+                        for (j = 0; j < TM_N8; j++) {
+                            Text_DrawGlyph(D_800A8680[i][j], j * TM_STEP + TM_X8 + player * 160, i * 16 + 0xC0, TM_FONT);
                         }
                     }
                 } else {
                     for (i = 0; i < 2; i++) {
-                        for (j = 0; j < 16; j++) {
-                            Text_DrawGlyph(D_800A8740[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+                        TM_ROW_FONT
+                        for (j = 0; j < TM_N8; j++) {
+                            Text_DrawGlyph(D_800A8740[i][j], j * TM_STEP + TM_X8 + player * 160, i * 16 + 0xC0, TM_FONT);
                         }
                     }
                 }
                 break;
             default:
                 for (i = 0; i < 2; i++) {
-                    for (j = 0; j < 16; j++) {
-                        Text_DrawGlyph(D_800A84C0[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+                    for (j = 0; j < TM_N11; j++) {
+                        Text_DrawGlyph(D_800A84C0[i][j], j * TM_STEP + TM_X11 + player * 160, i * 16 + 0xC0, 3);
                     }
                 }
                 break;
@@ -427,27 +520,29 @@ s32 func_800A35E8(s32 arg0, s32 arg1) {
     }
     if (flags & 4) {
         for (i = 0; i < 1; i++) {
-            for (j = 0; j < 16; j++) {
-                Text_DrawGlyph(D_800A89B4[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+            for (j = 0; j < TM_N11; j++) {
+                Text_DrawGlyph(D_800A89B4[i][j], j * TM_STEP + TM_X11 + player * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 8) {
         for (i = 0; i < 1; i++) {
-            for (j = 0; j < 16; j++) {
-                Text_DrawGlyph(D_800A89F4[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+            for (j = 0; j < TM_N11; j++) {
+                Text_DrawGlyph(D_800A89F4[i][j], j * TM_STEP + TM_X11 + player * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 0x10) {
         for (i = 0; i < 1; i++) {
-            for (j = 0; j < 16; j++) {
-                Text_DrawGlyph(D_800A8A34[i][j], j * 8 + 0x10 + player * 160, i * 16 + 0xC0, 3);
+            for (j = 0; j < TM_N11; j++) {
+                Text_DrawGlyph(D_800A8A34[i][j], j * TM_STEP + TM_X11 + player * 160, i * 16 + 0xC0, 3);
             }
         }
     }
+#ifndef VERSION_JP
     if (gPadPaused == 0) {
         D_800A8B30[player] = flags;
     }
+#endif
     return ret;
 }

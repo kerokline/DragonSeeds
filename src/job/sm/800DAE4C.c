@@ -41,6 +41,23 @@ extern Unk8 D_8010D00C[];
 extern Unk8 D_8010CC18[];
 extern u16 D_8010CDF0[];
 
+/* The two marker sprites have other places and another texture row on JP. */
+#ifdef VERSION_JP
+#define SG_X0 -0x98
+#define SG_Y0 0x44
+#define SG_V0 0xC0
+#define SG_X1 -0x68
+#define SG_Y1 0x34
+#define SG_V1 0xB0
+#else
+#define SG_X0 -0x48
+#define SG_Y0 0x36
+#define SG_V0 0xD0
+#define SG_X1 -0x48
+#define SG_Y1 0x36
+#define SG_V1 0xD0
+#endif
+
 /* US 0x800DAE4C */
 void SpecialGame_Init(void) {
     s16 i = 0;
@@ -275,22 +292,22 @@ void SpecialGame_Init(void) {
     D_8010DE18[0].unk0 |= 0x8000000;
     D_8010DE18[0].unkC = 0x1C;
     D_8010DE18[0].unkE = 0xF0;
-    D_8010DE18[0].unkF = 0xD0;
+    D_8010DE18[0].unkF = SG_V0;
     D_8010DE18[0].unk10 = 0x380;
     D_8010DE18[0].unk12 = 0x1E4;
     D_8010DE18[0].unk8 = 0x10;
     D_8010DE18[0].unkA = 0x10;
-    D_8010DE18[0].unk4 = -0x48;
-    D_8010DE18[0].unk6 = 0x36;
+    D_8010DE18[0].unk4 = SG_X0;
+    D_8010DE18[0].unk6 = SG_Y0;
     D_8010DE18[1].unk0 |= 0x40;
     D_8010DE18[1].unk0 |= 0x8000000;
     D_8010DE18[1].unkC = 0x1C;
     D_8010DE18[1].unkE = 0xF0;
-    D_8010DE18[1].unkF = 0xD0;
+    D_8010DE18[1].unkF = SG_V1;
     D_8010DE18[1].unk10 = 0x380;
     D_8010DE18[1].unk12 = 0x1E4;
     D_8010DE18[1].unk8 = 0x10;
     D_8010DE18[1].unkA = 0x10;
-    D_8010DE18[1].unk4 = -0x48;
-    D_8010DE18[1].unk6 = 0x36;
+    D_8010DE18[1].unk4 = SG_X1;
+    D_8010DE18[1].unk6 = SG_Y1;
 }

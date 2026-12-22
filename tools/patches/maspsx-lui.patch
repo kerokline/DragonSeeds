@@ -1,0 +1,49 @@
+maspsx: do not take "lui" for a load that expands through $at.
+
+ASPSX 2.30 and later keep two instructions between mflo/mfhi and the next
+mult/div. maspsx leaves out the nop when the instruction between them is a
+load that expands to two instructions. Its pattern for a load also matched
+"lui reg,%hi(sym)", which is one instruction, so the nop was missing.
+JOB/VS.X 0x8009FCE0 (US) has this case. Evidence: drafts/notes/r14-cc.md.
+
+Applies to mkst/maspsx at the commit that tools/setup.sh pins (MIT license).
+tools/setup.sh applies it with: patch -d <maspsx> -p1
+
+diff -ru a/maspsx/__init__.py b/maspsx/__init__.py
+--- a/maspsx/__init__.py
++++ b/maspsx/__init__.py
+@@ -212,7 +212,8 @@
+         operand = match.group(2)
+ 
+     # lw	$2,-1000($16)
+-    elif match := re.match(r"l[a-z]+\s+(\$[a-z0-9]+),\s*([^(]+)\(([^)]+)\)", line):
++    # NOTE: not lui	$2,%hi(sym), which is one instruction and has no $at
++    elif match := re.match(r"l(?!ui\s)[a-z]+\s+(\$[a-z0-9]+),\s*([^(]+)\(([^)]+)\)", line):
+         operand = match.group(2)
+ 
+     else:
+diff -ru a/tests/test_mflo.py b/tests/test_mflo.py
+--- a/tests/test_mflo.py
++++ b/tests/test_mflo.py
+@@ -335,3 +335,21 @@
+ 
+         clean_lines = strip_comments(res)
+         self.assertEqual(expected_lines, clean_lines)
++
++    def test_mflo_lui_hi_mult(self):
++        """
++        lui is one instruction and does not expand through $at, so a nop is needed
++        """
++        lines = [
++            "	mflo	$3",
++            "	lui	$22,%hi(sym)",
++            "	mult	$4,$5",
++        ]
++        mp = MaspsxProcessor(lines)
++        res = mp.process_lines()
++
++        clean_lines = strip_comments(res)
++        self.assertEqual(
++            ["mflo	$3", "lui	$22,%hi(sym)", "nop", "mult	$4,$5"],
++            clean_lines,
++        )

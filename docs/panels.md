@@ -158,7 +158,13 @@ phrase and name steps. **guess**: mode 1 is the effect of the mixing.
 
 ### func_800D6158: a Biobank effect
 
-Status: **partly traced**.
+Status: **partly traced**. The function is matched since round 14
+(`src/job/sm/800D6158.c`), and the match adds two facts. Before the
+glyphs, it draws 4 rows of 24 textured quads (`func_80035440`). The quads
+move with `D_8010DA8C`, and they turn back at x = -0x20 and 0x20. It
+returns 1 when `j` is 120 or more after the glyph loops, else 0. `j` is
+at most 24 there, so the result is always 0, and `Biobank_Cells` uses no
+result.
 
 `func_800D6158()` copies 12 bytes from `0x8009FC74` to the stack. The
 first call (`D_80100BE5` is 0) sets `D_80100BE5`, loads a picture
@@ -267,8 +273,10 @@ their purpose is not read well enough.
   `(dragonAt >> 16) & 0xFF` as two locals.
 - `playerAt` stays in `$fp`. The two name lengths are counted into the
   stack slots `sp + 0x38` and `sp + 0x3C` (spilled counters).
-- The step test is an `if` chain, not a `switch`: 1 is tested first,
-  then `< 2`, 0, 2, 3 (`0x800BC548`).
+- The step test compares 1 first, then `< 2`, 0, 2, 3 (`0x800BC548`).
+  A `switch` with cases 0 to 3 and a default gives that code. This doc
+  said "an `if` chain, not a `switch`" before the match of round 14
+  (`src/job/sm/800BC434.c`).
 - Callees: `Snd_PlaySe`, `Text_SetGlyphStyle`, `Text_DrawGlyph`.
 - Globals: `gDlgTextState` (`s32 [8]`), `gDlgTextDone` (`s32`),
   `D_8008A774` (`s32`), `gPadPaused` (`s32`), `gPadPressed`,

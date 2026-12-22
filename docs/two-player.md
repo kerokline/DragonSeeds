@@ -460,11 +460,11 @@ removes 1, with a cap of 200 when it adds.
 | Function | Instr. | Frame | Saved | Jump tables | Start from |
 |---|---|---|---|---|---|
 | CM `0x8009DF18` | 1078 | `0x70` | `ra`, `fp`, `s7`-`s0` | `0x8009D750` (6, the sub-state only) | `src/job/cm/8009D950.c`, `800A09E0.c` |
-| CM `0x8009F830` | 746 | `0x90` | `ra`, `fp`, `s7`-`s0` | `0x8009D780` (10) | the draft `drafts/us/cm/8009F830.c` (22 differences) |
+| CM `0x8009F830` | 746 | `0x90` | `ra`, `fp`, `s7`-`s0` | `0x8009D780` (10) | matched in round 14: `src/job/cm/8009F830.c` |
 | CM `0x800A03D8` | 386 | `0x70` | `ra`, `fp`, `s7`-`s0` | none | the state-1 code of `0x8009DF18`, the menu of `8009D950.c` |
 | CM `0x800A0D18` | 560 | `0x60` | `ra`, `fp`, `s7`-`s0` | `0x8009D7A8` (6) | `src/job/cm/8009D950.c` (its case 8 has the same 4 stores) |
 | TM `0x800A0E18` | 1208 | `0x78` | `ra`, `fp`, `s7`-`s0` | `0x8009D898` (10) | `src/job/tm/800A09C8.c`, `800A58EC.c` |
-| TM `0x800A20F8` | 922 | `0xE8` | `ra`, `s7`-`s0` | `0x8009D8C0` (19) | the draft `drafts/us/tm/800A20F8.c` (35 differences) |
+| TM `0x800A20F8` | 922 | `0xE8` | `ra`, `s7`-`s0` | `0x8009D8C0` (19) | matched in round 14: `src/job/tm/800A20F8.c` |
 | VM `0x800A195C` | 2845 | `0x100` | `ra`, `fp`, `s7`-`s0` | `0x8009D898` (14) | TM `0x800A0E18` once matched; `src/job/vm/800A0D88.c`, `800A8014.c` |
 | VM `0x800A45D0` | 1131 | `0x58` | `ra`, `s6`-`s0` | `0x8009D8D0` (8), `0x8009D8F0` (6) | `src/job/vm/800A0D88.c`, `src/job/tm/800A2F60.c` |
 

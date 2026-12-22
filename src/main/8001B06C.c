@@ -1,0 +1,29 @@
+#include "common.h"
+
+void func_800168F4(s32 file, u8 *dst);
+void func_80016AE0(u8 *src, u8 *dst, s32 arg2);
+void func_8001A098(u8 *data, s32 arg1, s32 arg2);
+extern s32 D_80051F1C[][11];
+extern u8 *D_80051EF4[];
+extern u8 *D_80051EEC[];
+extern u8 *D_80051EFC;
+
+/* US 0x8001B06C */
+void func_8001B06C(s32 arg0, s32 arg1, s32 arg2) {
+    s32 *p;
+    s32 n;
+
+    func_800168F4(D_80051F1C[arg1][arg2], (u8 *)0x80160000);
+    p = (s32 *)0x80160000;
+    n = *p;
+    func_80016AE0((u8 *)0x80160000 + *++p, D_80051EF4[arg0], 0);
+    func_80016AE0((u8 *)0x80160000 + *++p, D_80051EEC[arg0], 0);
+    p++;
+    if (arg0 == 0) {
+        func_80016AE0((u8 *)0x80160000 + *p, D_80051EFC, 0);
+    }
+    for (; n >= 4; n--) {
+        func_80016AE0((u8 *)0x80160000 + *++p, (u8 *)0x80150000, 0);
+        func_8001A098((u8 *)0x80150000, arg0, 0x13);
+    }
+}
