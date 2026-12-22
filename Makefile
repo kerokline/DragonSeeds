@@ -122,6 +122,8 @@ C_FILES     := $(shell find src -name '*.c' 2>/dev/null)
 # A data file, src/**/data*.c, defines objects and holds no value: the values
 # come from the disc (docs/native-data.md).
 DATA_FILES  := $(foreach f,$(C_FILES),$(if $(filter data%,$(notdir $(f))),$(f)))
+# A BSS file, src/main/bss*.c, defines objects with no value (include/bss.h).
+BSS_FILES   := $(foreach f,$(C_FILES),$(if $(filter bss%,$(notdir $(f))),$(f)))
 SPLIT_STAMP := $(BUILD)/.split
 
 # The JOB overlays (docs/overlays.md). Each is a raw image with no header and
@@ -184,6 +186,8 @@ $(patsubst src/%.c,$(BUILD)/src/%.o,$(NOSPLIT_FILES)): CC1FLAGS += -mno-split-ad
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC272_FILES)): CC1 := $(TOOLS)/gcc-2.7.2/cc1
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(GCC272_FILES)): MASPSXFLAGS := --aspsx-version=2.34
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(EXPANDDIV_FILES)): MASPSXFLAGS += --expand-div
+# With .comm, the section and the alignment of a definition have no effect.
+$(patsubst src/%.c,$(BUILD)/src/%.o,$(BSS_FILES)): CC1FLAGS += -fno-common
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(REORDER_FILES)): CC1 := $(TOOLS)/gcc-2.7.2-cdk/cc1
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(REORDER_FILES)): CC1FLAGS += -fpic
 $(patsubst src/%.c,$(BUILD)/src/%.o,$(REORDER_FILES)): MASPSXFLAGS += --passthrough

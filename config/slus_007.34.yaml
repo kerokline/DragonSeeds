@@ -658,5 +658,14 @@ segments:
       - [0x4206C, .data, main/data]
       # The PsyQ library data starts here: the first object is a library stamp.
       - [0x42BA0, data, main_data]
-      - { start: 0x4B430, type: bss, vram: 0x8005AC30, name: main_bss }
+      # .bss. The game objects are in C, in two blocks (docs/native-data.md,
+      # "The BSS of the exe"). The library objects are asm: 8 bytes before the
+      # first block, and the bytes between the two.
+      - { start: 0x4B430, type: bss, vram: 0x8005AC30, name: main_bss_start }
+      - { type: .bss, vram: 0x8005AC38, name: main/bss }
+      - { type: bss, vram: 0x800938B8, name: main_bss }
+      - { type: .bss, vram: 0x8009D650, name: main/bss_shot }
+      # The end of BSS, 0x8009D718. splat puts here the label of the end, which
+      # the start-up code uses, and the overlay functions of the exe tables.
+      - { type: bss, vram: 0x8009D718, name: main_bss_end }
   - [0x8E000]
