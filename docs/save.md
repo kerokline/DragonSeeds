@@ -72,8 +72,8 @@ The code at `0x800A9418`-`0x800A9470` (and the same code at
 The sum is computed after the header is written, so it covers the header
 too. The TM load (`src/job/tm/8009E1E8.c`, case 24) makes the same sum over
 the first `size - 1` bytes and compares it with the last byte. JP uses a
-block of `0xD80` bytes (the comment in that file), so the JP checksum is
-at `0xD7F`. **inferred**: not read on the JP disc.
+block of `0xD80` bytes, and the JP checksum is at `0xD7F`. Measured on
+JP: the matched C of `Save_Run` (JP `0x800A68EC`, round 15).
 
 ## The card request
 
@@ -203,7 +203,10 @@ This table collects what other docs and this trace have measured about the
 - The per-state flow of `Save_Run`: which message each state shows, the
   and the yes/no choices. The message tables
   are `0x800E4F44`-`0x800E5B64` ([`text.md`](text.md)).
-- The JP header and title.
+- A JP section in this doc. The matched C of `Save_Run` shows the JP
+  differences, and `drafts/notes/r15-jp-save.md` lists them: the pad
+  masks, the exit, the file list, the options bytes and the card file
+  name.
 
 ## For a matching try
 

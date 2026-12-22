@@ -5,19 +5,12 @@ the result in the doc it belongs to.
 
 1. **Add a CI job that builds from a disc.** The overlays are split and
    `make` checks all eight US images. CI has no disc, so it checks only
-   tools and docs. A disc job needs a runner that holds a disc, such as a
-   self-hosted runner. The owner decides where that runner is.
-2. **Finish JP.** Each US game function is C since round 14. Two JP
-   functions are not C ([`matching.md`](matching.md), "Open JP ports
-   after round 14"):
-   - SM `Save_Run` (JP `0x800A68EC`). It is an older screen on JP, and
-     the US C has 1,009 differences at the JP address. It needs a JP
-     body of its own: give it a draft stage, as for a new function. It
-     has no draft and no JP name in the region map.
-   - VS `0x800C276C` (JP `0x800C0BA8`), at 33 differences after 289. All
-     code outside the strip loop matches, and the frame is correct. The
-     draft is `drafts/jp/vs/800C276C.c`, and the cause and a lead are in
-     `drafts/notes/r14-jp-vs.md`.
+   tools and docs. A disc job needs a runner that holds a disc.
+   Decided (owner, 2026-12-22): the owner's machine holds the discs, so
+   each job that needs a disc runs there, on a self-hosted runner. The
+   runner is not set up yet.
+2. **Keep JP complete.** Each game function is C on both discs since
+   round 15 (2026-12-22, [`matching.md`](matching.md), "JP round 15").
    Keep the rule: a US match is done when its JP twin builds too, or
    when it has no JP twin. Check each twin by what it calls and what it
    writes. Six pairs in the round-1 pairing table were wrong
@@ -69,12 +62,14 @@ the result in the doc it belongs to.
    source statement is not known (the dead statements), and with
    `JOB/SM.X` `0x800CC338`, which reads a local with no value in its US
    arm: find the real form, or plan a seam for the native build.
-4. **Decide the SDK question.** The US exe has 0 of 934 SDK functions
+4. **Split and name the SDK.** The US exe has 0 of 934 SDK functions
    as C (927 after the count fix of item 6). They are PsyQ 4.3 library
-   code (US) and 4.2 (JP). The owner decides: match them from the PsyQ
-   objects, leave them as asm, or replace them in the native build
+   code (US) and 4.2 (JP). Decided (owner, 2026-12-22): they stay asm
+   on PS1, and the native build replaces them with the platform layer
    ([`PLAN.md`](PLAN.md)). Split the library at `0x8001E2E0` into PsyQ
-   objects first.
+   objects and give each function its PsyQ name. The names tell what
+   the platform layer must supply, and they confirm the SDK calls in
+   the trace docs.
 5. **Prove the file edges in `0x80018218`-`0x8001BF7C`** (US,
    [`exe-files.md`](exe-files.md)). All 75 functions of that range are C
    now, so the edges can be tested with `-O3` builds of joined files.
@@ -86,7 +81,7 @@ the result in the doc it belongs to.
    The first 116 names and the rules are in [`names.md`](names.md).
    All 20 entries of the scene table of SM (`gSmSceneFuncs`) have a
    name. Ten of the 11 JP twins that `names.md` lists have their name
-   in the JP region map. `Save_Run` (JP `0x800A68EC`) is not ported. The text
+   in the JP region map, and round 15 added `Save_Run` (JP `0x800A68EC`). The text
    tables tell what each overlay is and which SM functions belong to
    which place in the town. Give each function and table a name in the
    US symbol file and the JP region map, and run `make` for both discs.
@@ -137,8 +132,7 @@ the result in the doc it belongs to.
    register priorities, a line permuter, a source-variant runner, a twin
    search, the JP port helpers and an m2c wrapper
    ([`tools/match/README.md`](../tools/match/README.md)). [`drafts/`](../drafts/README.md)
-   has the draft of the one open JP port
-   that has a draft, and the notes of the lanes of rounds 5 to 14. Tell each lane to use these tools, to start from the
+   holds no draft now. It has the notes of the lanes of rounds 5 to 15. Tell each lane to use these tools, to start from the
    draft, and to save its best draft there when it stops. Still open:
    - The pairing of US and JP functions is not in the repo. The JP region
      maps hold the pairs that are ported. `twins.py --other` finds a twin.
@@ -204,7 +198,8 @@ the result in the doc it belongs to.
   calls itself without end, as in the trap above. To split an overlay
   again, delete its `.split-job_<name>` stamp and its objects.
 - `tools/match/jpport.py rodata` refuses after `seg` has added the name
-  of the file. Run `rodata` first, or add the rodata lines by hand.
+  of the file, and `seg` refuses after `rodata` has added it (round 15).
+  Run one of them, and add the other lines by hand.
 - **Never `make -j`.** The exe split deletes `asm/us/`, which also holds
   the overlay asm, so parallel splits race and the link fails.
 - In a git worktree on `/mnt/c`, run git from Windows, not from WSL. The

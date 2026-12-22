@@ -25,7 +25,7 @@ folder: `make` reads only `src/`.
 Compile a draft and compare it with the retail code:
 
 ```
-python3 tools/match/try.py drafts/jp/vs/800C276C.c --version jp --aligned --func func_800C276C --addr 800C0BA8
+python3 tools/match/try.py drafts/jp/vs/800C276C.c --version jp --image vs --aligned
 ```
 
 Run it in WSL or Linux from the repo root, after `make`.
@@ -47,21 +47,10 @@ the start count and the lane note of each one.
 
 ## JP drafts
 
-Each file holds a JP body for a US function that matches. The JP twin does
-not match yet ([`docs/matching.md`](../docs/matching.md), "Open JP ports
-after round 14"). "Differences" is the count from this command, with the
-JP address of the row:
-
-```
-python3 tools/match/try.py drafts/jp/vs/800C276C.c --version jp --aligned -q --func func_800C276C --addr 800C0BA8
-```
-
-| Image | Function (US) | JP address | Differences | File | From |
-|---|---|---|---|---|---|
-| `JOB/VS.X` | `0x800C276C` | `0x800C0BA8` | 33 (289 before round 14) | [`jp/vs/800C276C.c`](jp/vs/800C276C.c) | round 10, the JP lane; round 14, JP lane `vs` (2026-12-21, [`notes/r14-jp-vs.md`](notes/r14-jp-vs.md)) |
-
-`JOB/SM.X` `Save_Run` (JP `0x800A68EC`) is also open on JP. It has no
-draft: the JP screen is older and needs a body of its own.
+This folder holds no JP draft. Round 15 (2026-12-22) ported the last two
+open functions: VS `0x800C276C` (JP `0x800C0BA8`) and SM `Save_Run`
+(JP `0x800A68EC`). The notes are [`notes/r15-jp-vs.md`](notes/r15-jp-vs.md)
+and [`notes/r15-jp-save.md`](notes/r15-jp-save.md).
 
 Round 14 ported the other five drafts that this table had: TM
 `0x800A5B94` and `0x800A35E8`, VM `0x800A5FB4`, SM `0x800CD6C4` and

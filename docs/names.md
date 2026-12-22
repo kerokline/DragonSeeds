@@ -59,8 +59,8 @@ Addresses are US. After the renames, `make` and
 All five `_Run` functions are matched on US (rounds 12 and 14). Four have
 a JP twin in the JP region map: `Tournament_Run` JP `0x800AC284`,
 `Forest_Run` JP `0x800B3EAC`, `Training_Run` JP `0x800B6C74` and
-`Wager_Run` JP `0x800A945C`. `Save_Run` (JP `0x800A68EC`) is not ported:
-it needs a JP body of its own.
+`Wager_Run` JP `0x800A945C`. Round 15 ported `Save_Run`
+(JP `0x800A68EC`).
 
 ## JOB/SM.X: scenes and steps
 
@@ -155,10 +155,9 @@ Scenes 3, 4, 5, 16 and 17 have no table of step functions. Each has a
 The JP scene table (`0x800E0568`) has these addresses at the same
 indexes: 1 `0x8009EE30`, 3 `0x800A1CC8`, 4 `0x800A34F0`, 5 `0x800A4CF4`,
 8 `0x800A68EC`, 12 `0x800A945C`, 13 `0x800AC284`, 14 `0x800B3EAC`,
-15 `0x800B6C74`, 16 `0x800D448C`, 17 `0x800D876C`. After round 14, ten
-of the eleven have their name in the JP region map
-(`config/job/sm.symbol_addrs.jp.txt`). Scene 8, `Save_Run`
-(JP `0x800A68EC`), is not ported and has no JP name yet.
+15 `0x800B6C74`, 16 `0x800D448C`, 17 `0x800D876C`. After round 15, all
+eleven have their name in the JP region map
+(`config/job/sm.symbol_addrs.jp.txt`).
 
 `Wager_Run` stores `0x1000C` to `gBattleCtx` at `0x800AD164`: scene 12
 with the start flag, the scene to go back to ([`wager.md`](wager.md)).
