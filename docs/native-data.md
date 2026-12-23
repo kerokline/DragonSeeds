@@ -2,7 +2,7 @@
 
 Status: **measured** 2026-12-22 on `JOB/O1.X`, US (`SLUS_007.34`) and JP
 (`SLPS_015.14`). All eight images use this method in the tree. The
-library data and the BSS of the exe are still asm. The first pointer
+library data and the library BSS of the exe are still asm. The first pointer
 tests used the exe (US and JP) and `JOB/SM.X` (US) in a scratch copy. A line that says
 **inferred** or **estimate** is not a measurement.
 
@@ -449,11 +449,12 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 - The 8 bytes at US `0x800523A0` (JP `0x8005083C`) are a stamp of the PsyQ
   library (**inferred** from the form). The library data starts there, and not 8 bytes later. The `.data` of
   each exe has 12 blocks of this form.
-- The US game BSS is in C, and the JP BSS is asm. See "The BSS of the exe".
+- The game BSS is in C on both discs. See "The BSS of the exe".
 
 ## The BSS of the exe
 
-The US game BSS is in C (2026-12-22). The JP BSS is one asm segment.
+The game BSS is in C on both discs (2026-12-22). US is first here, and JP is
+at the end of this section.
 
 | | US |
 |---|---|
@@ -521,7 +522,8 @@ The US game BSS is in C (2026-12-22). The JP BSS is one asm segment.
   could be 8, without `gUnused_8005AC44`.
 - `D_8009D6E0[SHOT_OBJS]`: the model file gives the count, and the loop has no
   limit check. The next object permits 2 on US. JP has space for 100.
-- `gTextures[20]`: from the distance on US only.
+- `gTextures[20]`: from the distance on US only. On JP the next object is
+  `0x20` bytes after its end.
 - `D_8008A728[7]`: from the use only. `D_8008A730[6]` is at `4n` on JP, so it
   has less than 8 bytes.
 - `D_8008C8B0[60]`: no C gives 60. The distance is `0x780` on both discs, and
@@ -531,15 +533,49 @@ The US game BSS is in C (2026-12-22). The JP BSS is one asm segment.
   object of 6 bytes would start 4 bytes earlier. The other two follow by
   analogy.
 
-**JP, not done.** The types are settled, 203 game objects have a JP address,
-and the rule of 8 holds there. Game and library labels change owner about 128
-times, so one C file for each run is not practical. A proposal, not tested:
-one JP BSS file that also defines the library labels between the game objects,
-for PS1 only (up to 168 labels from JP `0x800600DC`). The two `gTextSprite`
-objects at JP `0x80058F90` need a piece of their own. Library labels at odd
-offsets meet the array rule above, and the library label `D_80091F58` is inside
-the game object `D_8008D3F0`. About 27 JP gaps need a filler or a reason.
-Estimate, not measured: half a lane.
+**JP.** The JP game BSS is in C (2026-12-22).
+
+| | JP |
+|---|---|
+| `src/main/bss_text_jp.c` | `0x80058F90`-`0x80058FF0`, the 2 text sprites and 2 filler objects, 96 bytes |
+| `src/main/bss_jp.c` | `0x800600D8`-`0x8009BB30`, 201 game objects, 19 filler objects and 62 library blocks, 244,312 bytes |
+| Library BSS, asm | `0x80058F88` (8 bytes), `0x80058FF0`-`0x800600D8`, and `0x8009BB30` (8 bytes) |
+
+- Each disc has its own BSS files, because the order is different. The config
+  of a disc selects them. The `Makefile` needs no new line.
+- From `0x800600D8`, game and library objects are mixed: 62 library blocks are
+  between game objects. So `bss_jp.c` also defines the 166 library labels
+  there, for the PS1 only. `LIB_BSS` and `LIB_BSS8` (`include/bss.h`) define
+  the bytes between two game objects (11,616 bytes). `LIB_LABEL` gives one more
+  label in such a block, as an assembler equate, because C puts each array at
+  `4n`. On a host the three macros define nothing.
+- `psyq.h` declares five of these labels with their C type. So the C name of a
+  block is `lib_<label>`, and only the assembly name is the label.
+- A library block ends at the next game object. So it can also hold bytes that
+  no code uses. The distance to the next label is larger on JP than on US for
+  `D_80060428`, `D_8009AF78`, `D_80097E18` and `D_800958C2` (JP addresses).
+- The 21 filler objects hold 2,034 bytes. Their names have the JP address and
+  the end `_jp`: `gUnused_80060328_jp`. Fillers of `0x640`, `0x90`, `0x50` and
+  `0x20` bytes are on both discs, so they are possibly real objects that no
+  code uses (**inferred**).
+- The library label `D_80091F58` (JP) is not an object. It is
+  `D_800920E0 - 0x188`: `_SpuSetAnyVoice` adds two times an index from `0xCA`
+  to `0xCD`. US has the same pair, `D_80094058` and `D_800941E0`.
+- The label `D_8009728E` (JP `0x800931AE`) is gone. No JP asm names it, and the
+  link is correct without it.
+- The Cygnus compiler gives the same symbols with `-fno-common` and without it.
+- The proof is the address of each object: `nm` of the JP ELF against `exe.h`,
+  203 objects and 21 filler objects. The 166 library labels have the same
+  addresses as in the asm build. The images have the retail SHA-1 on both
+  discs.
+- GCC 15.2 and clang 21.1 for x86-64 compile the two files with
+  `-DVERSION_JP -Wall -Wextra` and no warning. They define the 203 objects one
+  time each, and no library label. A link of a full native JP set is not
+  tested.
+- The 8 JP objects that had no owner in [`data-map.md`](data-map.md) are
+  explained. Seven are places inside `D_8005B2F8`, `D_8008AA9C`, `D_800864A0`
+  and `D_800922E8`. The last, JP `0x8005AC58`, is in the library range and
+  stays asm. No JP asm refers to it.
 
 ## How to do the next image
 
