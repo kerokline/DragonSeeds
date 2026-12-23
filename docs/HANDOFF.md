@@ -111,11 +111,16 @@ the result in the doc it belongs to.
        `tools/native/nativedata.py json` makes the data files, and
        `nativedata.py check` runs the write-back check. Milestone 3,
        pointer size and addresses, is done for both discs (2026-12-23),
-       and so is the Base part of milestone 4. The program stops at
-       `SsInit`. Next is the audio backend with no device (decided,
-       [`native-plan.md`](native-plan.md), "Decisions"), then the Files
-       part, then the 2D picture. Read the two "Found for the next"
-       lists in [`native-plan.md`](native-plan.md) first. Use the Debug
+       and so are the Base part of milestone 4 and the audio backend with
+       no device. The program stops at `PadInitDirect`. Next are the Files
+       part and the 2D picture. `Game_Main` (`src/main/80012F08.c`) sets the
+       order: the start functions of LIBPAD, LIBMCRD and LIBAPI, then the
+       start of the display (`Gfx_InitDisplay`, `Gfx_InitOts` and
+       `Gfx_InitView`), then `Cd_Init`. An empty picture and a `DrawSync`
+       come before the first `File_Load`. So the start of the picture part
+       is necessary before the Files part can run in the game. Read the two
+       "Found for the next" lists in [`native-plan.md`](native-plan.md)
+       first. Use the Debug
        build.
      - Milestone 3 used four lanes at the same time, one for each set of
        images. Each lane changed only its own files and the headers of

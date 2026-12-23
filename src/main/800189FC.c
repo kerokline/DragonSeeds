@@ -4,7 +4,7 @@
 void File_Load(u8 *name, u8 *dst);
 void Snd_Unload(s32 mask);
 s16 SsVabOpenHead(u8 *data, s16 arg1);
-s16 SsVabTransBody(u8 *data);
+s16 SsVabTransBody(u8 *data, s16 vab);
 void SsVabTransCompleted(s32 arg0);
 s32 printf(u8 *fmt, ...);
 
@@ -26,7 +26,7 @@ void Snd_LoadSeBank(s32 id, s32 ch) {
         printf(D_80010B60, r);
         return;
     }
-    if (SsVabTransBody(D_80051E84[ch]) != D_800922D8[ch]) {
+    if (SsVabTransBody(D_80051E84[ch], r) != D_800922D8[ch]) {
         D_80092154 = 2;
         printf(D_80010B6C);
         return;
