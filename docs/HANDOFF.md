@@ -102,6 +102,8 @@ the result in the doc it belongs to.
      - Then step 3 of "The order of work": one native program for each
        disc that runs. It needs the platform layer, the address macro
        and the GTE work of the list below.
+       [`native-plan.md`](native-plan.md) has the milestones, the check
+       of each one, and four decisions that wait for the owner.
      - To check by a person in SM: the JP text objects have the names
        of the US objects by their place in the pointer tables, which
        shows the same role and not the same content. 32 objects have
