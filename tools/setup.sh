@@ -50,6 +50,13 @@ M2C_COMMIT=c632946b8cfbe8fce442b522dba92dfa72f1f317
 M2C_URL=https://github.com/matt-kempster/m2c/archive/$M2C_COMMIT.tar.gz
 M2C_SHA256=b95b6eabd4c879292b896120cbf8e2bb8aed9700cd83d45e964f145f99be47e2
 
+# json-c (json-c/json-c), the JSON reader of the native build
+# (docs/native-data.md, "json-c"). Not 0.18: in strict mode it refuses each
+# byte above 0x7F, so it cannot read the JP text.
+JSONC_TAG=json-c-0.19-20260627
+JSONC_URL=https://github.com/json-c/json-c/archive/refs/tags/$JSONC_TAG.tar.gz
+JSONC_SHA256=f17a6d7d265cf840dfd8f0f46a606d98c6b5b26dc7cfe27275d1546a213086c8
+
 # uv makes the Python environment. It installs the pinned Python and then
 # tools/requirements.txt with --require-hashes.
 UV_URL=https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz
@@ -71,7 +78,7 @@ case $TOOLS in
 	;;
 esac
 missing=
-for tool in curl tar gzip unzip sha256sum make python3 patch; do
+for tool in curl tar gzip unzip sha256sum make python3 patch cmake cc; do
 	command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
 done
 if [ -n "$missing" ]; then
@@ -170,6 +177,26 @@ if ! grep -q 'l(?!ui' "$TOOLS/maspsx/maspsx/__init__.py"; then
 	patch -d "$TOOLS/maspsx" -p1 <tools/patches/maspsx-lui.patch
 fi
 extract_commit m2c "$M2C_URL" "$M2C_SHA256"
+
+# --- json-c -------------------------------------------------------------------
+# A static library for the host, in $TOOLS/json-c. Release 0.19 has a call to
+# free memory inside assert(), so a release build frees no tree
+# (tools/patches/json-c-put.patch, upstream issue 1041). Upstream has the fix
+# after 0.19. Remove the patch when a release has it.
+if [ ! -f "$TOOLS/json-c/.tag" ] || [ "$(cat "$TOOLS/json-c/.tag")" != "$JSONC_TAG" ]; then
+	step "json-c ($JSONC_TAG)"
+	fetch "$JSONC_URL" "$JSONC_SHA256" "$DL/$JSONC_TAG.tar.gz"
+	rm -rf -- "${TOOLS:?}/json-c" "${TOOLS:?}/json-c-src"
+	mkdir -p "$TOOLS/json-c-src"
+	tar -xzf "$DL/$JSONC_TAG.tar.gz" -C "$TOOLS/json-c-src" --strip-components=1
+	patch -d "$TOOLS/json-c-src" -p1 <tools/patches/json-c-put.patch
+	cmake -S "$TOOLS/json-c-src" -B "$TOOLS/json-c-src/build" -DCMAKE_BUILD_TYPE=Release \
+		-DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF -DBUILD_APPS=OFF -DDISABLE_WERROR=ON \
+		-DCMAKE_INSTALL_PREFIX="$TOOLS/json-c" >/dev/null
+	cmake --build "$TOOLS/json-c-src/build" >/dev/null
+	cmake --install "$TOOLS/json-c-src/build" >/dev/null
+	echo "$JSONC_TAG" >"$TOOLS/json-c/.tag"
+fi
 
 # --- Python environment -------------------------------------------------------
 if [ ! -x "$TOOLS/uv/uv" ]; then

@@ -147,11 +147,15 @@ the result in the doc it belongs to.
        place in an overlay. The name of an overlay object must not go in the exe map
        `config/symbol_addrs.<version>.txt`: another overlay can have
        data at that address.
-     - json-c: do not pin 0.18. With `JSON_TOKENER_STRICT` it refuses
-       each byte above `0x7F`, so all JP text fails. Its change log says
-       that 0.19 corrects this. 0.19 is not tested here: test it with
-       JP text before the pin. The O1 proof ran with the 0.18 library
-       of the system and the strict flag off.
+     - json-c is pinned (2026-12-22, [`native-data.md`](native-data.md),
+       "json-c"): release 0.19 with one patch of ours, because a release
+       build of 0.19 frees no tree. It reads all data files of both
+       discs in strict mode. Run `make setup` again after a pull that
+       adds the pin: the setup needs `cmake` and `cc` now. Remove the
+       patch when a json-c release has the fix (upstream issue 1041).
+       The O1 proof ran with the 0.18 library of the system: run the
+       loader with the pinned library before step 3. MSVC is not
+       tested.
      - Second names stay for 8 places inside exe objects, where the
        member access does not match or an overlay link has no symbol
        for the parent (`include/exe.h`, "overlaps"). 16 functions read

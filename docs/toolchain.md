@@ -63,6 +63,7 @@ The pins. `tools/setup.sh` holds the URLs and hashes, and
 | PSn00bSDK toolchain | release `v0.24`, `gcc-mipsel-none-elf-12.3.0-linux.zip` | `cpp` 12.3.0; `as`, `ld`, `objcopy` from binutils 2.40 |
 | maspsx | commit `670417cf5bd5d9dae4a962b18f400363670da5c5`, plus `tools/patches/maspsx-lui.patch` (section 8) | ASPSX emulation |
 | m2c | commit `c632946b8cfbe8fce442b522dba92dfa72f1f317` | first-draft C (not part of the build) |
+| json-c | release tag `json-c-0.19-20260627`, plus `tools/patches/json-c-put.patch` ([`native-data.md`](native-data.md), "json-c") | the JSON reader of the native build (not part of the PS1 build) |
 | uv | release `0.14.0` | installs Python and the packages |
 | Python | 3.14.4, installed by uv | splat |
 | splat64 | 0.50.1, with spimdisasm 1.42.4 and rabbitizer 1.16.2 | the split |
