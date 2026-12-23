@@ -139,6 +139,73 @@ agrees with the input for all 52 data files.
 
 **Size:** 1 lane.
 
+**Done for US and JP (measured 2026-12-23, US `SLUS_007.34`, JP
+`SLPS_015.14`).** One lane, 40 minutes.
+
+```
+python3 tools/native/nativedata.py json --version us
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data
+python3 tools/native/nativedata.py check --version us --program build/native/us/gcc/dragon-seeds-us
+```
+
+- `native/platform/data_load.c` is the loader of the contract. It reads all
+  files of an image and checks them before it writes to an object. It uses
+  json-c in strict mode with the UTF-8 check.
+- CMake writes the tables with `gendata.py table` and links them in place of
+  the data files. A data file with no table stops the compiler.
+- The program fills the exe objects at start. With no `--data` option it
+  stops, and the message tells how to make the data files.
+- `native/platform/text_codes.c` changes decoded text back to glyph codes.
+  `nativedata.py` writes its code map from the maps of `textcodec.py`, so the
+  maps have one record.
+- **The check.** The check mode fills each object with `0xA5`, fills all
+  eight images, does both again, and then writes each object back from host
+  memory through the tables. `nativedata.py check` compares the result with
+  the input.
+
+| Disc | Files | Objects | Numbers | Texts | References | Fixed addresses | Differences |
+|---|---|---|---|---|---|---|---|
+| US | 52 | 2,084 | 245,499 | 7,085 | 1,810 | 30 | 0 |
+| JP | 53 | 2,064 | 246,358 | 6,998 | 1,803 | 30 | 0 |
+
+- The result is the same with GCC and clang in WSL, with clang on Windows,
+  and with the address and undefined-behavior checks of GCC and clang. Those
+  checks report nothing.
+- `gendata.py check --data` changes the files that the program wrote back
+  to PS1 bytes. All 105 files give the bytes of the disc.
+- No bit field and no `float` of the discs has a value that is not zero. So
+  the lane also tested invented values, with 0 differences.
+- 43 wrong inputs each stop the program with exit code 3 and a message. In
+  41 of them the program had written to no object. The other 2 stop before
+  an image starts. Examples: a number out of range, an object removed, a
+  member with another name, a reference to nothing, another `image_sha1`, a
+  character that the code map does not have.
+- **Fixed addresses.** `native/platform/ps1_addr.c` has host memory for PS1
+  `0x8010B000`-`0x801FFFFF` and for the scratchpad, `0x1F800000`-`0x1F8003FF`.
+  Each other address stops the program. `0x8010B000` is the lowest fixed
+  address in the data of both discs (`D_80051EF4[1]`). US `JOB/SM.X` ends at
+  `0x8010DFF0`, above that start. On PS1 the two uses share that RAM. On a
+  host they do not, because the SM objects are host objects.
+- **The sine table.** `D_8005509C` (US `0x8005509C`, JP `0x800533F8`) is
+  library data that `src/job/vs/8009FCE0.c` reads. It is a data definition
+  now, `src/main/data_trig.c`, with the tag `LIBRARY`. Its values come from
+  the disc as for game data. The library data before it and after it stays
+  asm. So the exe has 88 data objects on US and 79 on JP.
+- The normal run fills the exe and stops at `EnterCriticalSection`, as
+  before.
+
+**Not done, and why.**
+
+- **The fill at an overlay load.** The overlay fills ran only in the check
+  mode, because the CD functions are not ready. Proposal: the CD read of the
+  platform layer fills the image when the file is a `JOB/*.X`. All seven
+  loaders go through `File_Load`, `File_StartLoad` and `CdRead`, so no
+  matching C changes. A seam macro would change seven matched functions on
+  each disc.
+- **The fill at a reset.** See the decisions below.
+- CMake does not check the version of json-c or our patch.
+- Only the Debug build was tested.
+
 ### 3. Pointer size and addresses
 
 - Put the 245 PS1 address constants (50 files) behind `PS1_ADDR`.
@@ -170,6 +237,7 @@ helpers.
 | Input | LIBPAD | A recorded input gives the same menu states |
 | 3D | LIBGTE (17 functions), the GTE operations, the model functions of LIBGS | Vectors from PCSX-Redux for each GTE operation. The VRAM of one battle frame |
 | Memory card | LIBMCRD, and the BIOS file functions of LIBAPI | A save file that the emulator loads, and the reverse |
+| Overlay load | The CD read fills the data of a `JOB/*.X` (milestone 2, proposal) | The first overlay function runs with its data |
 | Sound | LIBSND (28 functions): a sequence player and an SPU model | Not designed yet |
 | Streams | The XA streams, and the movies of `JOB/DM.X` (MDEC) | Not designed yet |
 
@@ -197,7 +265,7 @@ The JP C has its own BSS files and its own text.
 
 ## Decisions for the owner
 
-**Not decided.** Each line has the recommendation, the cost, and the effect
+**Not decided.** Milestones 1 and 2 did not need these decisions. Each line has the recommendation, the cost, and the effect
 on the check against the retail game.
 
 | Point | Recommendation | Cost and effect |
@@ -205,6 +273,8 @@ on the check against the retail game.
 | Host compiler | clang for Windows x64 first. GCC and clang on Linux as compile checks. | MSVC is not tested. It rejects a statement expression in one JP file ([`native-spike.md`](native-spike.md)). No effect on the check. |
 | Renderer | A software model of the PS1 GPU with the full VRAM. SDL3 for the window, the input and the audio device. | More work than a quick hardware renderer. In return, a VRAM compare with the emulator is direct. A hardware renderer can come later, checked against this one. |
 | Rule 4 and sound | Permit an audio backend with no device until the sound part. It logs each call, and a tracked list names each function that has no effect yet. | The boot calls the sound setup in mode 1, before the title. With no such backend, sound must come first. The backend bends rule 4, so the owner decides. The list keeps the gap visible. |
+| The fill at a reset | Do not fill the exe objects at a soft reset. Change that line of the contract in [`native-data.md`](native-data.md). | The US soft reset (`gSoftReset`, `src/main/80012F08.c`) does not load the exe again. It sets named variables only, and JP has no soft reset. So exe data that the game changed keeps its value on PS1, and a fill there would differ from the retail game. This was read from the C, not measured in the emulator. |
+| LIBPRESS | Not decided: compile the 17 LIBPRESS files of `JOB/DM.X` with a model of the MDEC registers, or keep their 5 entry functions in the platform layer. | The first way runs the matched C. The second way is less work and has no check against the matched C. |
 | Pointer casts | Do the correct fix (milestone 3). Do not keep the process below 2 GB as a shortcut. | The shortcut moves the same work to a later time, and it hides errors until step 4. |
 
 ## What this plan does not have

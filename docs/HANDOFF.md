@@ -103,12 +103,23 @@ the result in the doc it belongs to.
        disc that runs. It needs the platform layer, the address macro
        and the GTE work of the list below.
        [`native-plan.md`](native-plan.md) has the milestones, the check
-       of each one, and four decisions that wait for the owner.
+       of each one, and six decisions that wait for the owner.
      - Milestone 1, the link, is done for US and JP (2026-12-23): `native/`
        has the CMake project and the platform layer, and
-       `tools/native/names.py` writes the rename headers. Next is
-       milestone 2, the data load. Read "Found for the next milestones"
-       in [`native-plan.md`](native-plan.md) first. Use the Debug build.
+       `tools/native/names.py` writes the rename headers. Milestone
+       2, the data load, is done for both discs too:
+       `tools/native/nativedata.py json` makes the data files, and
+       `nativedata.py check` runs the write-back check. Next is
+       milestone 3, or the first parts of milestone 4. Read "Found for
+       the next milestones" in [`native-plan.md`](native-plan.md) first.
+       Use the Debug build.
+     - The overlay data is filled only in the check mode. The fill at a
+       real overlay load waits for the CD read of the platform layer
+       ([`native-plan.md`](native-plan.md), milestone 2).
+     - The sine table of LIBGTE, `D_8005509C`, is a data definition in
+       `src/main/data_trig.c`, because game C reads it. With a disc
+       prefix it gets the prefix too, so a `RotMatrix` of the platform
+       layer must use the name through the header.
      - A new library function goes in `native/platform/`: write it
        complete, and remove its line from `psyq_not_ready.c`. A new
        GTE macro goes in `include/gte.h` with both forms, and in
