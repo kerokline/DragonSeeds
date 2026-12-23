@@ -1353,15 +1353,17 @@ def write_table(source, image):
             code = "DATA_STRUCT"
             rows = [(n, type_row(t, f"({expr}).{n}")) for n, t in kind.fields]
             count, fields = len(rows), f"fields_{len(seen)}"
-            setters = {}        # a bit field has no address, so C code must write it
+            setters = {}        # a bit field has no address, so C code must write and read it
             for n, t in kind.fields:
                 if t.kind == "bits":
-                    setters[n] = f"set_{len(seen)}_{n}"
-                    out.append(f"static int {setters[n]}(void *at, long long value) "
+                    setters[n] = f"set_{len(seen)}_{n}, get_{len(seen)}_{n}"
+                    out.append(f"static int set_{len(seen)}_{n}(void *at, long long value) "
                                f"{{ __typeof__({expr}) *to = at; to->{n} = value; return to->{n} == value; }}")
+                    out.append(f"static long long get_{len(seen)}_{n}(const void *at) "
+                               f"{{ const __typeof__({expr}) *from = at; return from->{n}; }}")
             out.append(f"static const DataField {fields}[] = {{")
             out.extend(f'    {{ "{n}", 0, &{t}, {setters[n]} }},' if n in setters else
-                       f'    {{ "{n}", __builtin_offsetof(__typeof__({expr}), {n}), &{t}, 0 }},'
+                       f'    {{ "{n}", __builtin_offsetof(__typeof__({expr}), {n}), &{t}, 0, 0 }},'
                        for n, t in rows)
             out.append("};")
         name = seen[key] = f"type_{len(seen)}"
