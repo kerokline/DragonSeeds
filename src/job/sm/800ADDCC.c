@@ -11,8 +11,10 @@ void Wager_PickOpponents(void) {
 #ifdef VERSION_JP
     u8 (*t2)[4] = D_800E4A64;
 #else
-    s32 t1 = (s32)D_800EA8B4;
-    s32 t2 = (s32)D_800E4A64;
+    /* REFACTOR(sptr): retail adds the address of each table as the second
+       operand. No pointer form gives that order. */
+    sptr t1 = (sptr)D_800EA8B4;
+    sptr t2 = (sptr)D_800E4A64;
 #endif
     WagerOpponent *p = gWagerOpponents;
     u8 *q = D_800EA8EC[0];

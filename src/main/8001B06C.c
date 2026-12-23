@@ -2,7 +2,7 @@
 #include "exe.h"
 
 void File_Load(u8 *name, u8 *dst);
-void Lzss_Decode(u8 *src, u8 *dst, s32 arg2);
+void Lzss_Decode(u8 *src, u8 *dst, u8 *stop);
 void Tex_Load(u8 *data, s32 arg1, s32 arg2);
 
 /* US 0x8001B06C */

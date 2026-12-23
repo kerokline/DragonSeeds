@@ -35,11 +35,11 @@ integers.
 
 `800B98B4.c`: the third parameter of `Lzss_Decode` is now `u8 *`. The exe function takes a pointer there, and an integer 0 has only 32 bits on a 64-bit host.
 
-## A defect in the types: D_800C4750
+## The type of D_800C4750
 
 `Fx_DrawShotLarge` gives `&D_800C4750` (US `0x800C4750`, JP `0x800C2878`) to
-`SetTransMatrix`. That function (US `0x800345D0`) reads offsets 0x14, 0x18
-and 0x1C. They are in the next object, `D_800C4760`, which has no known type.
-The two objects are one `MATRIX` of 0x20 bytes. On a host the read goes past
-the end of a `VECTOR`. The change is in `vs.h`, `data.c`, the JP symbol file
-and the prototype in `800B4364.c`, so this lane did not make it.
+`SetTransMatrix`. That function (US `0x800345D0`, JP `0x80032BC8`) reads
+offsets 0x14, 0x18 and 0x1C. They were in the next object, `D_800C4760`. The
+four calls are the only code that makes an address in the 0x20 bytes, on both
+discs. The object is now one `MATRIX`. The name `D_800C4760` is gone from the
+C and from the JP map.

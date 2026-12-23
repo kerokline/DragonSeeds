@@ -12,7 +12,7 @@ typedef struct {
 #define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, PS1_LINK(p))
 
 void SetRotMatrix(MATRIX *arg0);
-void SetTransMatrix(VECTOR *arg0);
+void SetTransMatrix(MATRIX *arg0);
 void RotTrans(SVECTOR *v, VECTOR *out, s32 *flag);
 void RotMatrixYXZ(SVECTOR *arg0, MATRIX *arg1);
 void ScaleMatrix(MATRIX *arg0, VECTOR *arg1);

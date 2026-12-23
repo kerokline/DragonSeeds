@@ -1,8 +1,12 @@
 #include "common.h"
 #include "exe.h"
-s32 Lzss_SetCallback(s32 arg0) {
-    s32 *p = (s32 *)&D_8008AA94;
-    s32 old = *p;
-    *p = arg0;
+
+/* US 0x80017088: set the function that the decoder calls at the end of a
+ * stream. It returns the function that was set before. */
+void (*Lzss_SetCallback(void (*callback)(void)))(void) {
+    void (**p)(void) = &D_8008AA94;
+    void (*old)(void) = *p;
+
+    *p = callback;
     return old;
 }

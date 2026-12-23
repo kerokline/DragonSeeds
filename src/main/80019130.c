@@ -16,7 +16,7 @@ typedef struct {
     u32 *clut;
 } GsIMAGE;
 
-void Lzss_Decode(u8 *src, u8 *dst, s32 arg2);
+void Lzss_Decode(u8 *src, u8 *dst, u8 *stop);
 void GsGetTimInfo(u32 *tim, GsIMAGE *im);
 void LoadImage(RECT *rect, u32 *p);
 s32 DrawSync(s32 mode);

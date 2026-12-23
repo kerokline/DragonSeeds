@@ -1,7 +1,7 @@
 #include "common.h"
 #include "exe.h"
 
-void Lzss_Decode(void *data, void *dest, s32 mode);
+void Lzss_Decode(void *data, void *dest, u8 *stop);
 void Tex_Load(void *buf, s32 idx, s32 n);
 
 #define WORK (PS1_ADDR(0x80150000))

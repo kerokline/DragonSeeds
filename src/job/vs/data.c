@@ -7,9 +7,9 @@
 #include "disc_data.h"
 
 s16 gFxAuraType[2] DISC_INIT(gFxAuraType, STATE);
-VECTOR D_800C4750 DISC_INIT(D_800C4750, MODEL);
-/* Type not known: no C reads it. */
-u8 D_800C4760[0x10] DISC_INIT(D_800C4760, UNKNOWN);
+/* The game uses only the translation: Fx_DrawShotLarge gives this object to
+   SetTransMatrix. */
+MATRIX D_800C4750 DISC_INIT(D_800C4750, MODEL);
 MATRIX D_800C4770 DISC_INIT(D_800C4770, MODEL);
 u16 D_800C4790[5][4] DISC_INIT(D_800C4790, MODEL);
 u16 D_800C47B8[8][4] DISC_INIT(D_800C47B8, MODEL);

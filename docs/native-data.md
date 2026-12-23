@@ -338,12 +338,12 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 | Meshes and primitives (`data_effects.c`) | `0x800C9230`-`0x800EB870` | `0x800C72E8`-`0x800E9928` |
 | Work variables (`data_work.c`) | `0x800EB870`-`0x800FBA34` | `0x800E9928`-`0x800F9AF0` |
 | Bytes | 229,753 | 229,622 |
-| Objects | 544 | 543 |
-| Objects that are all zero | 372 | 374 |
+| Objects | 543 | 542 |
+| Objects that are all zero | 371 | 373 |
 | Data files | 8 | 8 |
 | Objects with a pointer | 13 | 13 |
 | Pointers, with 10 fixed addresses | 312 | 311 |
-| Objects with the tag `UNKNOWN` | 67 | 74 |
+| Objects with the tag `UNKNOWN` | 66 | 73 |
 
 - All data of VS is in C. No float, bit field or union stopped an object.
   `gendata.py` gives no warning for VS.
@@ -460,7 +460,7 @@ at the end of this section.
 
 | | US |
 |---|---|
-| `src/main/bss.c` | `0x8005AC38`-`0x800938B8`, 204 objects and 20 filler objects, 232,576 bytes |
+| `src/main/bss.c` | `0x8005AC38`-`0x800938B8`, 201 objects and 21 filler objects, 232,576 bytes |
 | `src/main/bss_shot.c` | `0x8009D650`-`0x8009D718`, 10 objects, 200 bytes |
 | Library BSS, asm | 8 bytes at `0x8005AC30`, and `0x800938B8`-`0x8009D650` |
 
@@ -468,9 +468,10 @@ at the end of this section.
   seven `Shot_` functions, which are also after the library in the text.
 - **The rule of the retail linker.** An object of 8 bytes or more starts at a
   multiple of 8. A smaller object has its natural alignment. With the lengths
-  of `exe.h`, the rule holds for each declared game object on both discs, with
-  one exception: `D_8008AA9C` (US `0x8008AA9C`, JP `0x80092164`) in the block
-  of the LZSS file. That block starts at a multiple of 8 on both discs.
+  of `exe.h`, the rule holds for each declared game object on both discs.
+  The work of the LZSS file is one struct, `D_8008AA98` (`LzssWork`, 2026-12-23),
+  and it starts at a multiple of 8 on both discs. Before that change its ring
+  was an object of its own at `4n`, the one exception to the rule.
 - **The marks.** `include/bss.h` has `BSS` (the section) and `BSS8` (the
   section and an alignment of 8). They are empty on a host.
 - **The compiler flag.** The `Makefile` gives `-fno-common` to each
@@ -491,8 +492,8 @@ at the end of this section.
 - **Arrays.** GCC aligns each array and struct to 4 bytes or more.
   `D_8008A766` is a `u8[2]` at `4n + 2`. On PS1, `bss.c` defines a `u16` with
   the assembly name `D_8008A766`. On a host it is the `u8[2]`.
-- **Filler objects.** 20 objects with the name `gUnused_<US address>` hold
-  2,170 bytes that no code uses (`grep -c gUnused_ src/main/bss.c`). Each is a
+- **Filler objects.** 21 objects with the name `gUnused_<US address>` hold
+  2,171 bytes that no code uses (`grep -c gUnused_ src/main/bss.c`). Each is a
   guess: it can be more than one object, or the end of the object before it.
   A native program does not need them.
 - **The config.** The US config has five BSS parts. The last one,
@@ -540,7 +541,7 @@ at the end of this section.
 | | JP |
 |---|---|
 | `src/main/bss_text_jp.c` | `0x80058F90`-`0x80058FF0`, the 2 text sprites and 2 filler objects, 96 bytes |
-| `src/main/bss_jp.c` | `0x800600D8`-`0x8009BB30`, 201 game objects, 19 filler objects and 62 library blocks, 244,312 bytes |
+| `src/main/bss_jp.c` | `0x800600D8`-`0x8009BB30`, 198 game objects, 20 filler objects and 62 library blocks, 244,312 bytes |
 | Library BSS, asm | `0x80058F88` (8 bytes), `0x80058FF0`-`0x800600D8`, and `0x8009BB30` (8 bytes) |
 
 - Each disc has its own BSS files, because the order is different. The config
@@ -556,7 +557,7 @@ at the end of this section.
 - A library block ends at the next game object. So it can also hold bytes that
   no code uses. The distance to the next label is larger on JP than on US for
   `D_80060428`, `D_8009AF78`, `D_80097E18` and `D_800958C2` (JP addresses).
-- The 21 filler objects hold 2,034 bytes. Their names have the JP address and
+- The 22 filler objects hold 2,035 bytes. Their names have the JP address and
   the end `_jp`: `gUnused_80060328_jp`. Fillers of `0x640`, `0x90`, `0x50` and
   `0x20` bytes are on both discs, so they are possibly real objects that no
   code uses (**inferred**).
@@ -567,15 +568,15 @@ at the end of this section.
   link is correct without it.
 - The Cygnus compiler gives the same symbols with `-fno-common` and without it.
 - The proof is the address of each object: `nm` of the JP ELF against `exe.h`,
-  203 objects and 21 filler objects. The 166 library labels have the same
+  200 objects and 22 filler objects. The 166 library labels have the same
   addresses as in the asm build. The images have the retail SHA-1 on both
   discs.
 - GCC 15.2 and clang 21.1 for x86-64 compile the two files with
-  `-DVERSION_JP -Wall -Wextra` and no warning. They define the 203 objects one
+  `-DVERSION_JP -Wall -Wextra` and no warning. They define the 200 objects one
   time each, and no library label. A link of a full native JP set is not
   tested.
 - The 8 JP objects that had no owner in [`data-map.md`](data-map.md) are
-  explained. Seven are places inside `D_8005B2F8`, `D_8008AA9C`, `D_800864A0`
+  explained. Seven are places inside `D_8005B2F8`, `D_8008AA98`, `D_800864A0`
   and `D_800922E8`. The last, JP `0x8005AC58`, is in the library range and
   stays asm. No JP asm refers to it.
 

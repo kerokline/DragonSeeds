@@ -25,7 +25,7 @@ void DrawSync(s32 a);
 void GsDrawOt(GsOT *ot);
 void Card_Init(void);
 void File_Load(void *name, void *dst);
-void Lzss_Decode(u8 *src, u8 *dst, s32 a);
+void Lzss_Decode(u8 *src, u8 *dst, u8 *stop);
 void Tim_LoadAt(u8 *src, s32 x, s32 y, s32 cx, s32 cy);
 void GsSetRefView2(void *a);
 void GsClearOt(s32 offset, u16 point, GsOT *ot);

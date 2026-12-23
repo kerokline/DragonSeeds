@@ -40,11 +40,16 @@ that is `D_8008AA9C`. On a host the two are separate objects, so the write goes
 outside `D_8008AA99`. GCC warns about it. `ring = D_8008AA9C` does not match
 (10 rows in `80016E48.c`).
 
-Tested correction, 0 rows in both files on both discs: one struct at
-`D_8008AA98` with `u8 chunk; u8 active; s16 r; u8 ring[]`, and
-`ring = work.ring`. `D_8008BAAD` and `D_8008BAAE` must stay separate objects:
-with them in the struct, the two files do not match. The change needs
-`include/exe.h`, `bss.c`, `bss_jp.c` and the other files that use the names.
+Corrected: `D_8008AA98` is one struct now, `LzssWork` in `exe_types.h`, with
+the members `chunk`, `active`, `pos` and `ring[0x1010]`. The code uses
+`ring = D_8008AA98.ring`. `try.py` and `reloc.py` are 0 for the ten LZSS files on
+the two discs. `D_8008BAAD` and `D_8008BAAE` must stay separate objects: with them
+in the struct, the two files do not match. One byte after the struct is a filler
+object: US `gUnused_8008BAAC`, JP `gUnused_80093174_jp`. The JP map has no
+`D_8008AA99`, `D_8008AA9A` and `D_8008AA9C` now.
+
+`Lzss_SetCallback` (`80017088.c`) wrote the callback through an `s32 *`. On a host
+that is half of the pointer. It has a function pointer type now. No C calls it.
 
 ## Addresses
 
@@ -67,3 +72,18 @@ program for those. No file here reads the same memory by a lower address.
   Linux.
 - No file here reads file data through a struct that holds a pointer.
   `GsIMAGE` holds two pointers, but `GsGetTimInfo` fills it.
+
+## Run of the LZSS code on a host
+
+A test with synthetic streams (no game data) calls `Lzss_Decode` and
+`Lzss_DecodeChunk` 200 times and compares the result with a plain model.
+GCC and clang with the address and undefined-behavior sanitizers: no error on
+the US and JP builds of the C.
+
+A retail defect, by reading the C and by the test: `Lzss_DecodeChunk` does not
+end if `D_8008BAAD` is 1 and `D_8008AA90` is not null. The clear loop stores `i`
+and not `i + 1`, so each call clears the same word. `Lzss_Init` and the end of
+each decode set `D_8008BAAD` to 1. No C calls `Lzss_DecodeChunk`.
+
+The callers in `src/main/` declared the third parameter of `Lzss_Decode` as an
+`s32`. It is a pointer (`u8 *stop`), and the prototypes say it now.

@@ -22,6 +22,8 @@ A comment on the line above the form gives its kind. Find all of them with
 | `REFACTOR(volatile)` | A read through `*(volatile T *)&` of a plain global | cse cannot keep the address or the value, so the code loads it again |
 | `REFACTOR(layout)` | A `do { ... } while (0);` around code that is not a loop | It stops a pass from moving a block. It is not about register priority. |
 | `REFACTOR(view)` | A cast at the use of an object of `include/exe.h` or of an overlay header, to read it with another type | The access keeps the width or the address form of retail. The shared declaration stays the only one. |
+| `REFACTOR(order)` | A sum with `+ 4 - 4`, or `base + (offset + n)`, on a pointer | The value does not change. The compiler adds the offset first, so the operands of the `addu` have the retail order. Milestone 3 of the native build added these in place of integer sums ([`native-plan.md`](native-plan.md)). |
+| `REFACTOR(sptr)` | An address in a variable of the type `sptr` (`include/common.h`), not in a pointer | The compiler puts a pointer first in a sum. Retail has the address second, and no pointer form gives that. The type has the size of a pointer on a host, so no address is cut. The owner permits it (2026-12-23) only where no pointer form matches. |
 
 ## Weight blocks
 
@@ -29,15 +31,13 @@ A comment on the line above the form gives its kind. Find all of them with
 |---|---|---|---|
 | Exe | `0x8001B1A4` | `src/main/8001B1A4.c:22` | Four levels around `len += 1;`. They raise `len` above `p` in global allocation. Levels 1 to 3 did not change the order. |
 | `JOB/SM.X` | `0x800A32D4` | `src/job/sm/800A32D4.c:367` | An empty `do { } while (0);` after a call. Its loop-end note stops the cse1 path, so the full address of `D_8010D230` does not live across the call. It changes no count. The JP twin needs it too. Round 8. |
-| `JOB/SM.X` | `0x800A15A4` | `src/job/sm/800A15A4.c:63`, `:150` | `do { func_800168F4(...); } while (0);` in cases 1 and 7. They change the use counts, so local allocation does not swap `v0` and `v1`. US gives 5 and 10 differences without them, and JP gives 10. Rounds 5 and 9. |
-| `JOB/SM.X` | `0x800A15A4` | `src/job/sm/800A15A4.c:113` | `base = (u8 *)p;` after `p = (s32 *)base;`. It is not a block, but it has the weight tag. The second set of `base` stops the priority raise of sched1, so the first set stays above the save code. Post-reload cse deletes the copy. US arm only. Round 9. |
-| `JOB/SM.X` | `0x800A15A4` | `src/job/sm/800A15A4.c:138` | `do { if (i < 3) goto loop; } while (0);` gives `i` one more reference, so `i` gets `s3` and `base` gets `s4`. US arm only. Round 9. |
+| `JOB/SM.X` | `0x800A15A4` | `src/job/sm/800A15A4.c:62`, `:131` | `do { func_800168F4(...); } while (0);` in cases 1 and 7. They change the use counts, so local allocation does not swap `v0` and `v1`. US gives 5 and 10 differences without them, and JP gives 10. Rounds 5 and 9. |
 | `JOB/SM.X` | `0x800A4D80` | `src/job/sm/800A4D80.c:334` | Around `k = buf[j];` and the name loop. The loop notes add one loop depth, so the two givs of the name loop go before `k` in global allocation, and `k` gets `s2`. US needs it, and JP does not. Round 9. |
 | `JOB/SM.X` | `0x800A4D80` | `src/job/sm/800A4D80.c:371` | An empty `do { } while (0);` after a call, as in `0x800A32D4`. Both discs need it. Rounds 8 and 9. |
 | `JOB/SM.X` | `0x800BCF50` | `src/job/sm/800BCF50.c:64` | Two levels around `i = 0;`. They put `i` in `s1` before the `kx` giv of the panel loop. The JP twin needs it: one level gives 134 differences. Not measured as necessary on US. Round 9. |
 | `JOB/SM.X` | `0x800B8558` | `src/job/sm/800B8558.c:39` | `do { i = 0; } while (0);` raises `i` above `total`. `i` has 7 references and needs 8. About 35 plain forms did not match. |
-| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:23` | Raises `mask` above `j` |
-| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:58` | Around `k++;` after a call. The loop notes keep the increment after the `jal`. |
+| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:28` | Raises `mask` above `j` |
+| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:59` | Around `k++;` after a call. The loop notes keep the increment after the `jal`. |
 | `JOB/VS.X` | `0x800AC548` | `src/job/vs/800AC548.c:40` | `do { i = 0; } while (0);` raises `i` above `n` |
 | `JOB/VS.X` | `0x800AC548` | `src/job/vs/800AC548.c:51` | Around the inner loop. It adds loop depth with no invariant motion. |
 | `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:102` | `do { k = i << 2; } while (0);` raises the scaled index above `w` in local allocation |
@@ -173,6 +173,28 @@ function does not. Measured in JP rounds 4 to 14, JP disc.
 
 On JP, `JOB/VS.X` `0x800BEA9C` does not need its US weight block or its two
 base locals. They are in the US arm of the conditional.
+
+## Order forms
+
+Each form came with milestone 3 of the native build, in place of a sum of an
+address and an integer.
+
+| Image | Function | File and line | What it does |
+|---|---|---|---|
+| Exe | `Lzss_DecodeChunk`, `Lzss_DecodeAll` | `src/main/80016B78.c:7`, `src/main/80016E48.c:6` | The ring store is `*(ring + (r + 4) - 4)`. With `ring[r]`, GCC puts the operands of the `addu` the other way. |
+| Exe | US `0x80017104` | `src/main/80017104.c:62` | The inline function `Model_At(hdr, offset)` has the same form, for 7 places. |
+| `JOB/VS.X` | `Cam_Update` | `src/job/vs/800C0508.c:39` | Two sums of the form `base + (offset + 4) - 4`. Plain pointer forms, a local base and a union each left 1 or more rows different. |
+
+## Pointers as integers
+
+The seam rule is: never cast a pointer through `u32` or `s32`
+([`PLAN.md`](PLAN.md), section 4). Two functions bend it, with the type
+`sptr`. Remove the row when a pointer form matches.
+
+| Image | Function | File and line | What it does |
+|---|---|---|---|
+| `JOB/SM.X` | US `0x800ADDCC` | `src/job/sm/800ADDCC.c:16` | The US arm holds the addresses of `D_800EA8B4` and `D_800E4A64` as `sptr`. Retail adds each address as the second operand of an `addu`. About 50 pointer forms did not match, and the best one left 3 rows different. The JP arm uses pointers. |
+| `JOB/SM.X` | JP twin of US `0x800B4E2C` | `src/job/sm/800B4E2C.c:97` | The JP arm adds the address of a row of `D_800F0C4C` as the second operand, in 5 places. They were `s32` casts before. No pointer form was tried there. |
 
 ## Other forms to look at again
 
