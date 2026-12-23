@@ -34,6 +34,7 @@
 | [`battle-systems.md`](battle-systems.md) | The battle phases, the commands, the CPU, the camera and loading. |
 | [`vs-split.md`](vs-split.md) | Proof that `JOB/VS.X` `0x8009FCE0` is one function, and its 27 effect blocks. |
 | [`two-player.md`](two-player.md) | `JOB/CM.X`, `JOB/TM.X` and `JOB/VM.X`: team battle, trade and wager battle. |
+| [`frame-rate.md`](frame-rate.md) | The frame rate of the game, and what to check before a change to the picture. |
 | `<topic>.md` | A finding: one subject for each file, lowercase with hyphens (`overlay-loader.md`). |
 
 The `wiki` branch (published at <https://kerokline.github.io/DragonSeeds/>)
