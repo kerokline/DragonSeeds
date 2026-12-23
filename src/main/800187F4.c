@@ -5,11 +5,11 @@ s32 printf(char *fmt, ...);
 void Snd_Unload(s32 arg);
 void File_Load(u8 *name, u8 *dst);
 void Lzss_Decode(u8 *src, u8 *dst, u8 *stop);
-s16 SsVabOpenHead(u8 *head, s32 id);
-s16 SsVabTransBody(u8 *body);
+s16 SsVabOpenHead(u8 *head, s16 id);
+s16 SsVabTransBody(u8 *body, s16 vab);
 void SsVabTransCompleted(s32 arg);
 s16 SsSeqOpen(u8 *seq, s16 vab);
-void SsSeqSetVol(s16 seq, s32 l, s32 r);
+void SsSeqSetVol(s16 seq, s16 l, s16 r);
 
 /* US 0x800187F4 */
 void Snd_LoadBgm(s32 idx) {
@@ -46,7 +46,7 @@ void Snd_LoadBgm(s32 idx) {
         printf(D_80010B40, D_800922D8[3]);
         return;
     }
-    if (SsVabTransBody(PS1_ADDR(0x80120000)) != D_800922D8[3]) {
+    if (SsVabTransBody(PS1_ADDR(0x80120000), D_800922D8[3]) != D_800922D8[3]) {
         D_80092154 = 2;
         printf(D_80010B50);
         return;

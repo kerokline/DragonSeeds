@@ -1,8 +1,8 @@
 #include "common.h"
 #include "exe.h"
 
-void SsSeqSetDecrescendo(s16 arg0, u8 arg1, s32 arg2);
-void SsSeqSetCrescendo(s16 arg0, u8 arg1, s32 arg2);
+void SsSeqSetDecrescendo(s16 arg0, s16 arg1, s32 arg2);
+void SsSeqSetCrescendo(s16 arg0, s16 arg1, s32 arg2);
 
 /* US 0x8001A840 */
 void Snd_FadeBgm(s32 mode, s16 id, s32 unused, s32 arg3) {

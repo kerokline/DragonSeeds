@@ -1,7 +1,7 @@
 #include "common.h"
 #include "exe.h"
 
-void SsSeqSetVol(s16 arg0, u8 arg1, u8 arg2);
+void SsSeqSetVol(s16 arg0, s16 arg1, s16 arg2);
 void DsMix(u8 *arg0);
 
 /* US 0x8001A9A0 */

@@ -329,7 +329,7 @@ helpers.
 | 3D | LIBGTE (17 functions), the GTE operations, the model functions of LIBGS | Vectors from PCSX-Redux for each GTE operation. The VRAM of one battle frame |
 | Memory card | LIBMCRD, and the BIOS file functions of LIBAPI | A save file that the emulator loads, and the reverse |
 | Overlay load | The CD read fills the data of a `JOB/*.X` (milestone 2, proposal) | The first overlay function runs with its data |
-| Sound | LIBSND (28 functions): a sequence player and an SPU model | Not designed yet |
+| Sound | LIBSND (28 functions): a sequence player and an SPU model | Not designed yet. A backend with no device is ready (below) |
 | Streams | The XA streams, and the movies of `JOB/DM.X` (MDEC) | Not designed yet |
 
 The files for a compare (VRAM, vectors, saves) come from the disc of the
@@ -408,6 +408,79 @@ ctest --test-dir build/native/us/gcc
   gives only differences of counts, so no `VERSION_JP` code was necessary.
   This is from the asm, not from a JP run.
 
+**The audio backend with no device is done for US and JP (measured
+2026-12-23, US `SLUS_007.34`, JP `SLPS_015.14`).**
+
+```
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data --sound-log sound.txt
+ctest --test-dir build/native/us/gcc
+```
+
+- `native/platform/sound_no_device.c` has the 28 functions of LIBSND that the
+  game calls. The program runs past `SsInit` and stops at `PadInitDirect` of
+  LIBPAD, which `Game_Main` calls next. 129 library functions stop now.
+- **Seven functions have a state or a result that the game can see**, and they
+  do what the library does: `SsInit`, `SsSetTableSize`, `SsVabOpenHead`,
+  `SsVabTransCompleted`, `SsVabClose`, `SsSeqOpen` and `SsSeqClose`. The game
+  prints an error and loads no music when one of them gives the wrong number.
+  `SsVabOpenHead` also gives each VAB its place in the sound memory, and it
+  writes the same values to the VAB header as the library.
+- **21 functions have no effect.** The next section is the tracked list.
+- **The log.** Each call is one line with the frame number of the frame clock,
+  and a call that does nothing has the words "no effect". The log goes to
+  stderr, or to the file of `--sound-log`.
+- **The evidence.** The functions were read in the library asm of both discs
+  (`psyq/libsnd/` and `psyq/libspu/`). `tools/native/sound_record.lua` records
+  six of the functions in PCSX-Redux with no input. The record has each VAB
+  header before and after the call. `sound-test record` makes the same calls
+  and compares each result and each byte of the headers:
+
+| Disc | Frames | Calls compared | VAB headers | Sequences | Differences |
+|---|---|---|---|---|---|
+| US | 14,000 | 18 | 5 | 1 | 0 |
+| JP | 14,000 | 18 | 5 | 1 | 0 |
+
+- The run goes from the boot to the load of the demo battle. The game closes
+  the music there, and it loads three VABs after that. So the record also
+  checks the use of sound memory that became free.
+- The records stay in `build/` (CLAUDE.md, rule 1). Give one to CMake with
+  `-DSOUND_RECORD=<file>`. Without it, CTest does not have the test
+  `sound-record`.
+- **A missing argument in the matched C.** `SsVabTransBody` has two parameters:
+  the body and the number of the VAB. `Snd_LoadBgm` (`src/main/800187F4.c`) and
+  `Snd_LoadSeBank` (`src/main/800189FC.c`) gave one. On PS1 the number was in
+  `$a1` from the line before, so the bytes matched. On a host the second
+  parameter has no defined value. The C gives both now. The prototypes of
+  `SsSeqSetVol`, `SsSeqSetCrescendo` and `SsSeqSetDecrescendo` are those of the
+  library too. All six changed files match on both discs.
+- **Tests.** `sound-test` has the state of the VABs and of the sequences, with
+  invented headers, and two stops. All pass with GCC and clang in WSL and with
+  clang on Windows, for both discs. The address and undefined-behavior checks
+  of GCC and clang report nothing.
+- **Stops.** A sequence number outside the table stops the program. The PS1
+  library uses such a number with no check.
+- **Not checked.** The time of a transfer to the sound memory: here it takes no
+  frame. The native calls after the boot: the program stops before it loads a
+  sound file, so only the test makes these calls.
+- `D_80093708`, the table that the game gives to `SsSetTableSize`, stays zero.
+  The library keeps PS1 addresses in it. A compare of memory with the emulator
+  (milestone 5) must leave it out.
+
+#### The sound functions with no effect
+
+This is the tracked list of the exception to rule 4 (see "Decisions"). Remove a
+row when the function does its work. The exception ends when the list is empty.
+
+| Functions | What is missing |
+|---|---|
+| `SsVabTransBody` | The copy of the sounds to the sound memory. Its result and the state of the VAB are correct. |
+| `SsSetTickMode`, `SsStart2`, `SsEnd`, `SsQuit` | The callback that plays the sequence, 60 times each second. |
+| `SsSeqPlay`, `SsSeqPause`, `SsSeqReplay` | The music: start, pause, continue. |
+| `SsSeqSetVol`, `SsSeqSetCrescendo`, `SsSeqSetDecrescendo` | The volume of the music, and its changes over time. |
+| `SsVoKeyOn`, `SsVoKeyOff`, `SsUtAllKeyOff` | The sound effects. |
+| `SsSetMVol`, `SsSetSerialVol`, `SsSetMono`, `SsSetStereo` | The main volume, the volume of the CD sound, and the output mode. |
+| `SsUtSetReverbType`, `SsUtSetReverbDepth`, `SsUtReverbOn` | The echo. |
+
 ### 5. Ready for the compare
 
 Step 4 gives the same inputs to the retail game in the emulator and to the
@@ -439,7 +512,8 @@ The JP C has its own BSS files and its own text.
 
 The audio backend with no device is an exception to rule 4 of CLAUDE.md for a
 limited time. It ends when the sound part of milestone 4 is done. Each call
-that has no effect is in the log, and the tracked list names each function.
+that has no effect is in the log, and the tracked list (milestone 4, "The sound
+functions with no effect") names each function.
 
 **The renderer later.** A renderer for the graphics card (Vulkan or DX12) can
 come after the software model. The game gives the platform layer a list of

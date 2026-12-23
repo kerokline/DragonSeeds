@@ -1,7 +1,7 @@
 #include "common.h"
 #include "exe.h"
 
-void SsSeqSetVol(s16 arg0, s32 arg1, s32 arg2);
+void SsSeqSetVol(s16 arg0, s16 arg1, s16 arg2);
 void SsSeqPause(s16 arg0);
 
 /* US 0x8001A7F0 */

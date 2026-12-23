@@ -98,6 +98,7 @@ add_executable(${GAME_PROGRAM}
   platform/libc2.c
   platform/interrupts.c
   platform/frame_clock.c
+  platform/sound_no_device.c
   platform/ps1_addr.c
   platform/psyq_data.c
   platform/psyq_not_ready.c
@@ -167,4 +168,27 @@ set_property(TEST base-stop-exit-in-handler
   PROPERTY PASS_REGULAR_EXPRESSION "An interrupt handler called ExitCriticalSection")
 if(RAND_RECORD)
   add_test(NAME base-rand COMMAND base-test rand "${RAND_RECORD}")
+endif()
+
+# The test of the sound functions with no audio device. It needs no game data,
+# because it makes its own VAB headers. The compare with the PS1 library needs a
+# record from the emulator. tools/native/sound_record.lua makes it. Give its
+# path with -DSOUND_RECORD=<file>.
+set(SOUND_RECORD "" CACHE FILEPATH "The record of the sound functions from the emulator, for the test.")
+add_executable(sound-test
+  tests/sound_test.c
+  platform/stop.c
+  platform/interrupts.c
+  platform/frame_clock.c
+  platform/ps1_addr.c
+  platform/sound_no_device.c)
+target_include_directories(sound-test PRIVATE platform "${ROOT}/include")
+target_compile_options(sound-test PRIVATE -std=gnu99 -Wall -Wextra)
+add_test(NAME sound-state COMMAND sound-test state)
+foreach(case IN ITEMS no-table wrong-sequence)
+  add_test(NAME sound-stop-${case} COMMAND sound-test stop ${case})
+  set_property(TEST sound-stop-${case} PROPERTY PASS_REGULAR_EXPRESSION "with the sequence [0-9-]+\\. The table has")
+endforeach()
+if(SOUND_RECORD)
+  add_test(NAME sound-record COMMAND sound-test record "${SOUND_RECORD}")
 endif()
