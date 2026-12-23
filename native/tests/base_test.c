@@ -229,19 +229,21 @@ static int CheckRand(const char *path)
 {
     FILE *file = fopen(path, "r");
     char line[256];
-    int calls = 0;
+    int calls = 0, results = 0;
 
     if (file == NULL) {
         printf("ERROR: the program cannot open %s.\n", path);
         return 1;
     }
     while (fgets(line, sizeof(line), file) != NULL) {
-        unsigned int before, value, after, is;
+        unsigned int before, value = 0, after, is;
+        char result[16];
 
         if (line[0] == '#') {
             continue;
         }
-        if (sscanf(line, "%x %x %x", &before, &value, &after) != 3) {
+        if (sscanf(line, "%x %15s %x", &before, result, &after) != 3 ||
+            (strcmp(result, "-") != 0 && sscanf(result, "%x", &value) != 1)) {
             printf("ERROR: this line of the record is not correct: %s", line);
             fclose(file);
             return 1;
@@ -253,6 +255,11 @@ static int CheckRand(const char *path)
             gRandState = before;
         }
         is = (unsigned int)Psx_rand();
+        if (strcmp(result, "-") == 0) {
+            value = is; /* the record has the states of this call, and no result */
+        } else {
+            results++;
+        }
         if (is != value || gRandState != after) {
             printf("ERROR: call %d: the result is %04x and the state is %08x. The record has %04x and %08x.\n",
                    calls, is, gRandState, value, after);
@@ -261,8 +268,8 @@ static int CheckRand(const char *path)
         calls++;
     }
     fclose(file);
-    printf("rand: %d calls, %d errors.\n", calls, sErrors);
-    return calls == 0 || sErrors != 0;
+    printf("rand: %d calls, %d with a result, %d errors.\n", calls, results, sErrors);
+    return results == 0 || sErrors != 0;
 }
 
 int main(int argc, char **argv)

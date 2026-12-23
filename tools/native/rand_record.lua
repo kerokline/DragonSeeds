@@ -17,9 +17,11 @@
 --   the state before the call, the result, the state after the call, and the
 --   return address of the call
 --
--- The first lines, with "#", tell the disc and the state at the start.
--- The script counts a call only when it returns to its call. So the result is
--- the value that the game gets.
+-- The first lines, with "#", tell the disc and the state at the start. The result
+-- is the value that the game gets: the script reads it where the call returns.
+-- The script finds each caller in its first call. For the first calls of a
+-- caller the result is "-", and the record has the two states only.
+-- The run takes about ten minutes.
 
 local ffi = require('ffi')
 local bit = require('bit')
@@ -31,7 +33,7 @@ local DISCS = {
 }
 local disc = os.getenv('DS_DISC') or 'us'
 local place = assert(DISCS[disc], 'DS_DISC must be us or jp')
-local callLimit = tonumber(os.getenv('DS_CALLS') or '5000')
+local callLimit = tonumber(os.getenv('DS_CALLS') or '4000')
 local frameLimit = tonumber(os.getenv('DS_FRAMES') or '40000')
 local out = assert(io.open(assert(os.getenv('DS_OUT'), 'DS_OUT must name a file'), 'w'))
 
@@ -57,12 +59,21 @@ local function finish(code)
     PCSX.quit(code)
 end
 
+local function writeCall(result)
+    out:write(string.format('%08x %s %08x %08x\n', open_call.before, result, state(), open_call.caller))
+    open_call = nil
+    calls = calls + 1
+end
+
 local firstCall = true
 onAddress(place.rand, function(gpr)
     local caller = tonumber(gpr.ra)
     if firstCall then
         firstCall = false
         out:write(string.format('# first call: frame %d, state %08x\n', frames, state()))
+    end
+    if open_call ~= nil then
+        writeCall('-')
     end
     if not hooked[caller] then
         waiting[caller] = true
@@ -76,10 +87,8 @@ local function hookCallers()
         hooked[caller] = true
         onAddress(caller, function(gpr)
             if open_call ~= nil and open_call.caller == caller then
-                out:write(string.format('%08x %04x %08x %08x\n', open_call.before, tonumber(gpr.v0), state(), caller))
-                calls = calls + 1
+                writeCall(string.format('%04x', tonumber(gpr.v0)))
             end
-            open_call = nil
         end)
     end
     waiting = {}
