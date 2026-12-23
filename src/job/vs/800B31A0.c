@@ -6,10 +6,8 @@ typedef struct {
     unsigned len : 8;
 } P_TAG;
 
-#define setaddr(_p0, _p1) (((P_TAG *)(_p0))->addr = (u32)(_p1))
+#define setaddr(_p0, _link) (((P_TAG *)(_p0))->addr = (_link))
 #define getaddr(_p) (((P_TAG *)(_p))->addr)
-
-#define SPAD ((s32 *)0x1F800000)
 
 void RotMatrixZYX(SVECTOR *arg0, MATRIX *arg1);
 void ScaleMatrix(MATRIX *arg0, VECTOR *arg1);
@@ -54,8 +52,8 @@ void Fx_DrawChargeStorm10(s32 arg0) {
 
     idx = D_800972FC + arg0 * 2;
     obj = D_800EEE50[arg0];
-    q = (SVECTOR *)0x1F800020;
-    scr = (s32 *)0x1F800000;
+    q = (SVECTOR *)PS1_ADDR(0x1F800020);
+    scr = (s32 *)PS1_ADDR(0x1F800000);
     if (gFxChargeTimer[arg0] == 0) {
         for (i = 0; i < 8; i++) {
             D_800C92E0[arg0][i] = -1;
@@ -177,7 +175,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
             z = scr[i] >> 8;
             if ((u32)z < 0x400) {
                 setaddr(&D_800C9400[idx][i + base], getaddr(&gOt1[D_800972FC].org[z]));
-                setaddr(&gOt1[D_800972FC].org[z], &D_800C9400[idx][i + base]);
+                setaddr(&gOt1[D_800972FC].org[z], PS1_LINK(&D_800C9400[idx][i + base]));
             }
         }
     }
@@ -250,7 +248,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         z = (sz0 * 3 + sz1) / 256;
         if ((u32)z < 0x400) {
             setaddr(p, getaddr(&gOt1[D_800972FC].org[z]));
-            setaddr(&gOt1[D_800972FC].org[z], p);
+            setaddr(&gOt1[D_800972FC].org[z], PS1_LINK(p));
         }
     }
     for (i = 0; i < 2; i++) {

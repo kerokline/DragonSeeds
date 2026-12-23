@@ -25,10 +25,10 @@ void Cam_Update(void) {
     for (i = 0; i < 2; i++) {
         gModelCoords[i + 4].coord.t[2] = 0;
         if ((u32)(gFighterAnim[i].unk0 - 1) < 2 || gFighterAnim[i].unk0 == 7 || gFighterAnim[i].unk0 == 10 || gFighterAnim[i].unk0 == 8) {
-            s32 p;
+            u8 *p;
             s32 x;
 
-            p = (s32)gFighterMotionData[i];
+            p = (u8 *)gFighterMotionData[i];
             anim = gFighterAnim[i].unk0;
             /* REFACTOR(weight): the loop notes of this block keep the copy of
                p to q after the load in sched1. */
@@ -36,9 +36,11 @@ void Cam_Update(void) {
                 x = *(s32 *)(p + 0x90);
             } while (0);
             q = (Rec12 *)p;
-            p = x + (s32)gFighterMotionData[i];
+            /* REFACTOR(order): + 4 - 4 here and in q below changes no value. The
+               compiler then adds the offset first and the pointer second. */
+            p = (u8 *)gFighterMotionData[i] + (x + 4) - 4;
             p += anim * 4;
-            q = (Rec12 *)(*(s32 *)p + (s32)gFighterMotionData[i]);
+            q = (Rec12 *)((u8 *)gFighterMotionData[i] + (*(s32 *)p + 4) - 4);
             d = q[0].unkA - q[gFighterAnim[i].unk4].unkA;
             if (gFighterAnim[i].unk0 == 7 || gFighterAnim[i].unk0 == 10) {
                 if (d < 0) {
@@ -104,8 +106,8 @@ void Cam_Update(void) {
         goto case20;
     case 18:
     case 19:
-        q = (Rec12 *)((s32)((s16 *)(s32)gFighterMotionData[gCamMode & 1] + (gFighterAnim[gCamMode & 1].unk4 * 3 + 1)) +
-                      *(s32 *)((s32)gFighterMotionData[gCamMode & 1] + 0x80));
+        q = (Rec12 *)((u8 *)((s16 *)gFighterMotionData[gCamMode & 1] + (gFighterAnim[gCamMode & 1].unk4 * 3 + 1)) +
+                      *(s32 *)((u8 *)gFighterMotionData[gCamMode & 1] + 0x80));
         gCamView.vry = -*(s16 *)q;
     case 20:
     case 21:

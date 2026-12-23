@@ -3,9 +3,9 @@
 
 /* Functions in the US exe that are not named yet. */
 void Snd_LoadBgm(s32 arg0);
-void File_Load(char *name, s32 dst);
-void Lzss_Decode(s32 src, s32 dst, s32 arg2);
-void Tim_LoadAt(s32 tim, s32 x, s32 y, s32 cx, s32 cy);
+void File_Load(char *name, void *dst);
+void Lzss_Decode(void *src, void *dst, void *stop);
+void Tim_LoadAt(void *tim, s32 x, s32 y, s32 cx, s32 cy);
 void DrawSync(s32 arg0);
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
@@ -42,7 +42,7 @@ void Dlg_DrawPageIconIfMore(s32 arg0);
 void Dlg_DrawPageIcon(s32 arg0);
 void Dlg_AnimateFace(s32 arg0);
 s32 Menu_OpenScale(s32 arg0, s32 arg1);
-void Dlg_DrawText(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                           s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10);
 void Ending_Load(void);
@@ -254,7 +254,7 @@ void Tournament_Run(void) {
 
     if (D_8008A778.s.unk2 != 0) {
         Snd_LoadBgm(0xA);
-        File_Load(D_8009DCB8, 0x80160000);
+        File_Load(D_8009DCB8, PS1_ADDR(0x80160000));
         for (i = 0; i < 15; i++) {
             D_8010D230[i] = 0;
         }
@@ -269,14 +269,14 @@ void Tournament_Run(void) {
         Sprite_Set(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
         Portrait_Load(D_800E48E4[5]);
         Tim_LoadBackground(D_800E48C4[5]);
-        base = (u8 *)0x80160000;
+        base = PS1_ADDR(0x80160000);
         i = *(s32 *)(base + 0x38);
-        Lzss_Decode(i + (s32)base, 0x80120000, 0);
-        Tim_LoadAt(0x80120000, 0x280, 0, 0x2C0, 0x1F0);
+        Lzss_Decode(i + base, PS1_ADDR(0x80120000), 0);
+        Tim_LoadAt(PS1_ADDR(0x80120000), 0x280, 0, 0x2C0, 0x1F0);
         DrawSync(0);
         i = *(s32 *)(base + 0x34);
-        Lzss_Decode(i + (s32)base, 0x80120000, 0);
-        Tim_LoadAt(0x80120000, 0x1C0, 0xF0, 0x2C0, 0x1F0);
+        Lzss_Decode(i + base, PS1_ADDR(0x80120000), 0);
+        Tim_LoadAt(PS1_ADDR(0x80120000), 0x1C0, 0xF0, 0x2C0, 0x1F0);
         DrawSync(0);
         Snd_PlayBgm(0);
         D_8008A778.s.unk2 = 0;
@@ -337,7 +337,7 @@ void Tournament_Run(void) {
             D_8010D230[5] = 0;
             D_8010D1E0[0]++;
         case 1:
-            Dlg_DrawText((s32)D_800EA8F4, 8, 0xB0, -1, -1);
+            Dlg_DrawText(D_800EA8F4, 8, 0xB0, -1, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0) {
                 if (D_80092150 != 0) {
@@ -364,7 +364,7 @@ void Tournament_Run(void) {
             Dlg_ResetText();
             D_8010D1E0[0]++;
         case 3:
-            Dlg_DrawText((s32)D_800EAAE4, 8, 0xB0, -1, -1);
+            Dlg_DrawText(D_800EAAE4, 8, 0xB0, -1, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0) {
                 Dlg_DrawPageIcon(4);
@@ -399,7 +399,7 @@ void Tournament_Run(void) {
                 mx = 0;
             }
             tx = D_800EB3F8[D_8010D1E0[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, mx, -1);
+            Dlg_DrawText(tx, 8, 0xB0, mx, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0) {
                 Dlg_DrawPageIcon(4);
@@ -423,7 +423,7 @@ void Tournament_Run(void) {
             break;
         case 3:
             tx = D_800EC404[D_8010D230[6]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, -1, -1);
+            Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0) {
                 if (D_8010D230[6] == 0) {
@@ -451,7 +451,7 @@ void Tournament_Run(void) {
                 gSceneState[1] = 0x64;
             }
             tx = D_800EC404[D_8010D230[6]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, -1, -1);
+            Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             break;
         default:
             gSceneState[1] = 6;
@@ -471,7 +471,7 @@ void Tournament_Run(void) {
         D_8010D230[3] = 0;
         gSceneState[1]++;
     case 7:
-        Dlg_DrawText((s32)D_800EB404, 8, 0xB0, -1, -1);
+        Dlg_DrawText(D_800EB404, 8, 0xB0, -1, -1);
         if (gDlgTextDone != 0) {
             for (i = 0; i < 3; i++) {
                 gSprites[2].scaley = gSprites[3].scaley = Menu_OpenScale(D_8010D230[3], i);
@@ -504,7 +504,7 @@ void Tournament_Run(void) {
         gSprites[3].scaley = 0x1000;
         gSceneState[1]++;
     case 9:
-        Dlg_DrawText((s32)D_800EB404, 8, 0xB0, -1, -1);
+        Dlg_DrawText(D_800EB404, 8, 0xB0, -1, -1);
         if (gPadRepeat & 0x1000) {
             Snd_PlaySe(0);
             if (--D_8010D230[1] < 0) {
@@ -595,7 +595,7 @@ void Tournament_Run(void) {
         gSceneState[2] = 0;
         gSceneState[1]++;
     case 11:
-        Dlg_DrawText((s32)D_800EB49C, 8, 0xB0, -1, -1);
+        Dlg_DrawText(D_800EB49C, 8, 0xB0, -1, -1);
         switch (gSceneState[2]) {
         case 0:
             if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
@@ -619,7 +619,7 @@ void Tournament_Run(void) {
         Dlg_ResetText();
         gSceneState[1]++;
     case 13:
-        Dlg_DrawText((s32)D_800EB534, 8, 0xB0, -1, -1);
+        Dlg_DrawText(D_800EB534, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         if (gDlgTextDone != 0) {
             Dlg_DrawPageIcon(4);
@@ -640,10 +640,10 @@ void Tournament_Run(void) {
             my = 0;
         }
         tx = D_800EC084[D_8010D230[6]];
-        Dlg_DrawText((s32)tx, 8, 0xB0, -1, my);
+        Dlg_DrawText(tx, 8, 0xB0, -1, my);
 #else
         tx = D_800EC084[D_8010D230[6]];
-        Dlg_DrawText((s32)tx, 8, 0xB0, my, my);
+        Dlg_DrawText(tx, 8, 0xB0, my, my);
 #endif
         Dlg_DrawPageIconIfMore(4);
         if (gDlgTextDone != 0) {
@@ -672,7 +672,7 @@ void Tournament_Run(void) {
             Dlg_ResetText();
             gSceneState[2]++;
         case 1:
-            Dlg_DrawText((s32)D_800EC414, 8, 0xB0, -1, -1);
+            Dlg_DrawText(D_800EC414, 8, 0xB0, -1, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0) {
                 if (gPadPressed & SM_PAD_OK) {
@@ -723,7 +723,7 @@ void Tournament_Run(void) {
                 my = TN_MARK_17;
             }
             tx = D_800ECB60[D_8010D230[8]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, -1, my);
+            Dlg_DrawText(tx, 8, 0xB0, -1, my);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0) {
                 if (D_80092150 != 0) {
@@ -919,7 +919,7 @@ void Tournament_Run(void) {
             mx = D_800EF040[D_8010D230[1]].x;
             my = D_800EF040[D_8010D230[1]].y;
             tx = D_800EEF60[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, mx, my);
+            Dlg_DrawText(tx, 8, 0xB0, mx, my);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 gSceneState[2]++;
@@ -1056,7 +1056,7 @@ void Tournament_Run(void) {
             mx = D_800EF040[D_8010D230[1]].x;
             my = D_800EF040[D_8010D230[1]].y;
             tx = D_800EEF60[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, mx, my);
+            Dlg_DrawText(tx, 8, 0xB0, mx, my);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0) {
                 if (D_8010D230[5] == 0) {
@@ -1090,7 +1090,7 @@ void Tournament_Run(void) {
             Dlg_ResetText();
             gSceneState[2]++;
         case 4:
-            Dlg_DrawText((s32)D_800EF0B0, 8, 0xB0, -1, -1);
+            Dlg_DrawText(D_800EF0B0, 8, 0xB0, -1, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 Fade_Start(0x10001, 0x20, 0x60000000, 0);
@@ -1099,7 +1099,7 @@ void Tournament_Run(void) {
             }
             break;
         case 5:
-            Dlg_DrawText((s32)D_800EF0B0, 8, 0xB0, -1, -1);
+            Dlg_DrawText(D_800EF0B0, 8, 0xB0, -1, -1);
             if (gFade.unk6 == 0) {
                 gNowLoading = 1;
                 gSceneState[2] = 0x64;
@@ -1109,7 +1109,7 @@ void Tournament_Run(void) {
             mx = D_800EF040[D_8010D230[1]].x;
             my = D_800EF040[D_8010D230[1]].y;
             tx = D_800EEF60[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, mx, my);
+            Dlg_DrawText(tx, 8, 0xB0, mx, my);
             if (gFade.unk6 == 0) {
                 gNowLoading = 1;
                 gSceneState[2] = 0x64;
@@ -1275,7 +1275,7 @@ void Tournament_Run(void) {
             mx = D_800EF040[D_8010D230[1]].x;
             my = D_800EF040[D_8010D230[1]].y;
             tx = D_800EEF60[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, mx, my);
+            Dlg_DrawText(tx, 8, 0xB0, mx, my);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 Fade_Start(0x10001, 0x20, 0x50000000, 0);
@@ -1322,7 +1322,7 @@ void Tournament_Run(void) {
         if (gFade.unk6 == 0) {
             gSceneState[1]++;
         }
-        Dlg_DrawText((s32)D_800EB404, 8, 0xB0, -1, -1);
+        Dlg_DrawText(D_800EB404, 8, 0xB0, -1, -1);
         for (i = 0; i < 3; i++) {
             gSprites[2].u = D_800F0B38[i][0];
             gSprites[2].v = D_800F0B38[i][2];
@@ -1365,7 +1365,7 @@ void Tournament_Run(void) {
             gSceneState[2]++;
         case 3:
             tx = D_800F0008[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, -1, -1);
+            Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0) {
                 Dlg_DrawPageIcon(4);
@@ -1389,7 +1389,7 @@ void Tournament_Run(void) {
             gSceneState[2]++;
         case 5:
             tx = D_800F0008[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, -1, -1);
+            Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0) {
                 CHOICE_YESNO()
@@ -1406,7 +1406,7 @@ void Tournament_Run(void) {
             gSceneState[2]++;
         case 7:
             tx = D_800F0008[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, -1, -1);
+            Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 gSceneState[2]++;
@@ -1427,7 +1427,7 @@ void Tournament_Run(void) {
                 }
             }
             tx = D_800F0008[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, -1, -1);
+            Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
             break;
         default:
@@ -1499,7 +1499,7 @@ void Tournament_Run(void) {
             gSceneState[2]++;
         case 3:
             tx = D_800F0008[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, -1, -1);
+            Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 Fade_Start(0x10001, 0x20, 0x60000000, 0);
@@ -1526,12 +1526,12 @@ void Tournament_Run(void) {
             gSceneState[2]++;
         case 8:
             if (D_8010D230[3] != 2) {
-                Dlg_DrawText((s32)D_800EFC78, 8, 0xB0, -1, -1);
+                Dlg_DrawText(D_800EFC78, 8, 0xB0, -1, -1);
             } else {
 #ifdef VERSION_JP
-                Dlg_DrawText((s32)D_800EFF70, 8, 0xB0, 13, -1);
+                Dlg_DrawText(D_800EFF70, 8, 0xB0, 13, -1);
 #else
-                Dlg_DrawText((s32)D_800EFF70, 8, 0xB0, -1, -1);
+                Dlg_DrawText(D_800EFF70, 8, 0xB0, -1, -1);
 #endif
             }
             Dlg_DrawPageIconIfMore(4);
@@ -1597,11 +1597,11 @@ void Tournament_Run(void) {
             mx = D_800E9CD8_jp[D_8010D230[1]].x;
             my = D_800E9CD8_jp[D_8010D230[1]].y;
             tx = D_800F0AFC[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, mx, my);
+            Dlg_DrawText(tx, 8, 0xB0, mx, my);
 #else
             mx = -1;
             tx = D_800F0AFC[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, mx, mx);
+            Dlg_DrawText(tx, 8, 0xB0, mx, mx);
 #endif
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0) {
@@ -1622,11 +1622,11 @@ void Tournament_Run(void) {
             mx = D_800E9CD8_jp[D_8010D230[1]].x;
             my = D_800E9CD8_jp[D_8010D230[1]].y;
             tx = D_800F0AFC[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, mx, my);
+            Dlg_DrawText(tx, 8, 0xB0, mx, my);
 #else
             mx = -1;
             tx = D_800F0AFC[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, mx, mx);
+            Dlg_DrawText(tx, 8, 0xB0, mx, mx);
 #endif
             GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
             if (gFade.unk6 == 0) {
@@ -1659,7 +1659,7 @@ void Tournament_Run(void) {
             gSceneState[2]++;
         case 7:
             tx = D_800F0AFC[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, -1, -1);
+            Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0) {
                 CHOICE_YESNO()
@@ -1676,7 +1676,7 @@ void Tournament_Run(void) {
             gSceneState[2]++;
         case 9:
             tx = D_800F0AFC[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, -1, -1);
+            Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 gSceneState[2]++;
@@ -1696,14 +1696,14 @@ void Tournament_Run(void) {
                 }
             }
             tx = D_800F0AFC[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, -1, -1);
+            Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
             break;
         default:
             if (D_8010D230[3] != 0) {
                 Snd_Unload(4);
                 Snd_LoadBgm(0xA);
-                File_Load(D_8009DCB8, 0x80160000);
+                File_Load(D_8009DCB8, PS1_ADDR(0x80160000));
                 Portrait_Load(D_800E48E4[5]);
                 Snd_PlayBgm(0);
                 gSceneState[1] = 6;
@@ -1796,7 +1796,7 @@ void Tournament_Run(void) {
             gSceneState[2]++;
         case 3:
             tx = D_800F0AFC[D_8010D230[1]];
-            Dlg_DrawText((s32)tx, 8, 0xB0, -1, -1);
+            Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                 Fade_Start(0x10001, 0x20, 0x50000000, 0);

@@ -94,14 +94,16 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
         /* The table address in a local, set here: its insns then come
            before the D_8010D230[8] * 6 chain, and sched1 keeps the zero
            argument store before the load of D_8010D230[8], as retail does. */
+        /* REFACTOR(sptr): retail adds the address of the row as the second
+           operand. The row address is an integer of pointer size here. */
         tb = D_800F0C4C;
-        Sprite_Set(5, 0, w, 0x100, 0, arg1 + *(u8 *)(D_8010D230[7] * 2 + (s32)(row1 = tb + D_8010D230[8])), arg2 + arg5 * 0x30 + 0x18,
+        Sprite_Set(5, 0, w, 0x100, 0, arg1 + *(u8 *)(D_8010D230[7] * 2 + (sptr)(row1 = tb + D_8010D230[8])), arg2 + arg5 * 0x30 + 0x18,
                       D_800F0B54[D_8010D230[8] * 3 + (D_8010D230[7] + k)][0], D_800F0B54[D_8010D230[8] * 3 + (D_8010D230[7] + k)][1], D_800F0B54[D_8010D230[8] * 3 + (D_8010D230[7] + k)][2], D_800F0B54[D_8010D230[8] * 3 + (D_8010D230[7] + k)][3], 0x380, 0x1E5);
         GsSortSprite(&gSprites[5], &gOt0[D_800972FC], 4);
-        Sprite_Set(5, 0, 0x300, 0x100, 0, arg1 + *(u8 *)(D_8010D230[7] * 2 + (s32)(row2 = tb + D_8010D230[8])) + *((u8 *)(D_8010D230[7] * 2 + (s32)row2) + 1), arg2 + arg5 * 0x30 + 0x18,
+        Sprite_Set(5, 0, 0x300, 0x100, 0, arg1 + *(u8 *)(D_8010D230[7] * 2 + (sptr)(row2 = tb + D_8010D230[8])) + *((u8 *)(D_8010D230[7] * 2 + (sptr)row2) + 1), arg2 + arg5 * 0x30 + 0x18,
                       D_800F0B54[11][0], D_800F0B54[11][1], D_800F0B54[11][2], D_800F0B54[11][3], 0x380, 0x1E5);
         GsSortSprite(&gSprites[5], &gOt0[D_800972FC], 4);
-        Sprite_Set(5, 0, 0x300, 0x100, 0, arg1 + *(u8 *)(D_8010D230[7] * 2 + (s32)(row3 = tb + D_8010D230[8])) + *((u8 *)(D_8010D230[7] * 2 + (s32)row3) + 1) + 0x10, arg2 + arg5 * 0x30 + 0x18,
+        Sprite_Set(5, 0, 0x300, 0x100, 0, arg1 + *(u8 *)(D_8010D230[7] * 2 + (sptr)(row3 = tb + D_8010D230[8])) + *((u8 *)(D_8010D230[7] * 2 + (sptr)row3) + 1) + 0x10, arg2 + arg5 * 0x30 + 0x18,
                       D_800F0B54[D_8010D230[9] + 12][0], D_800F0B54[D_8010D230[9] + 12][1], D_800F0B54[D_8010D230[9] + 12][2], D_800F0B54[D_8010D230[9] + 12][3], 0x380, 0x1E5);
         GsSortSprite(&gSprites[5], &gOt0[D_800972FC], 4);
     }

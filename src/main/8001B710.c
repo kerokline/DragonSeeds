@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ps1_addr.h"
 
 typedef struct {
     u32 pmode;
@@ -25,10 +26,10 @@ void Text_LoadFont(void) {
     GsIMAGE image;
     RECT rect;
 
-    Text_LoadFontPage((u8 *)0x80120000, 0x3C0, 0);
-    Text_LoadFontPage((u8 *)0x80128100, 0x3C0, 0x100);
-    Text_LoadFontPage((u8 *)0x80130200, 0x380, 0);
-    GsGetTimInfo((u32 *)0x80120004, &image);
+    Text_LoadFontPage(PS1_ADDR(0x80120000), 0x3C0, 0);
+    Text_LoadFontPage(PS1_ADDR(0x80128100), 0x3C0, 0x100);
+    Text_LoadFontPage(PS1_ADDR(0x80130200), 0x380, 0);
+    GsGetTimInfo(PS1_ADDR(0x80120004), &image);
     rect.x = 0x380;
     rect.y = 0x1E0;
     rect.w = 0x20;

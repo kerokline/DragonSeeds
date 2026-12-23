@@ -5,7 +5,7 @@ typedef struct {
     u8 data[0x18];
 } FileRec;
 
-void bzero(s32, s32);
+void bzero(void *, s32);
 void SsSetSerialVol(s32, s32, s32);
 s32 Cd_FindFile(FileRec *, char *);
 void Movie_InitBuffers(MovieWork *, s16, s16, s16, s16);
@@ -33,7 +33,7 @@ static inline s32 func_800A8A84_inline(void) {
 s32 Movie_Start(s32 arg0, u32 arg1) {
     FileRec file;
 
-    bzero(0x8012F800, 0x65A00);
+    bzero(PS1_ADDR(0x8012F800), 0x65A00);
     SsSetSerialVol(0, 0x40, 0x40);
     if (Cd_FindFile(&file, D_8009DD0C) != 0) {
         gMovieLastFrame = arg1;

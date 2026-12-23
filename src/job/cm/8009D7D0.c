@@ -1,7 +1,7 @@
 #include "cm.h"
 
 void File_Load(void *arg0, void *arg1);
-void Lzss_Decode(void *src, void *dst, s32 arg2);
+void Lzss_Decode(void *src, void *dst, u8 *arg2);
 void Snd_LoadBgm(s32 arg0);
 void Snd_Unload(s32 arg0);
 void Snd_PlayBgm(s32 arg0);
@@ -17,29 +17,27 @@ void DrawSync(s32 arg0);
 void Team_Load(void) {
     u8 *base;
     s32 i;
-    s32 dst;
-    s32 src;
+    s32 ofs;
+    u8 *dst;
 
     if (gCmStep.s.unk2 != 0) {
         Snd_Unload(4);
         Snd_LoadBgm(0xB);
-        File_Load(D_8009D718, (void *)0x80160000);
-        i = 0;
-        base = (u8 *)0x80160000;
-        for (; i < 3; i++) {
-            src = ((s32 *)(base + 4))[i];
-            src += (s32)base;
-            dst = 0x80120000;
+        File_Load(D_8009D718, PS1_ADDR(0x80160000));
+        for (i = 0; i < 3; i++) {
+            base = PS1_ADDR(0x80160000);
+            ofs = ((s32 *)(base + 4))[i];
+            dst = PS1_ADDR(0x80120000);
             dst += i * 0x8100;
-            Lzss_Decode((void *)src, (void *)dst, 0);
+            Lzss_Decode(ofs + base, dst, 0);
         }
         Text_Init();
         Text_LoadFont();
-        i = 3;
-        base = (u8 *)0x80160000;
-        for (; i < 7; i++) {
-            Lzss_Decode((void *)(((s32 *)(base + 4))[i] + (s32)base), (void *)0x80120000, 0);
-            Tim_LoadAt((void *)0x80120000, gPictureRects[i].x, gPictureRects[i].y, gPictureRects[i].w, gPictureRects[i].h);
+        for (i = 3; i < 7; i++) {
+            base = PS1_ADDR(0x80160000);
+            ofs = ((s32 *)(base + 4))[i];
+            Lzss_Decode(ofs + base, PS1_ADDR(0x80120000), 0);
+            Tim_LoadAt(PS1_ADDR(0x80120000), gPictureRects[i].x, gPictureRects[i].y, gPictureRects[i].w, gPictureRects[i].h);
             DrawSync(0);
         }
         FntLoad(0x380, 0x100);

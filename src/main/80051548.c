@@ -34,7 +34,7 @@ s32 Shot_Update(void *ot, u16 shift, s32 hold) {
         GsSetLightMatrix(&m);
         GsGetLs(obj->coord2, &m);
         GsSetLsMatrix(&m);
-        GsSortObject4(obj, ot, 14 - shift, (void *)0x1F800000);
+        GsSortObject4(obj, ot, 14 - shift, PS1_ADDR(0x1F800000));
     }
 #ifdef VERSION_JP
     D_80097DF8_jp++;

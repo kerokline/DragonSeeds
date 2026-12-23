@@ -1,9 +1,9 @@
 #include "vs.h"
 
-void Fx_BuildPrims(s32 arg0);
+void Fx_BuildPrims(u8 *arg0);
 
 /* US 0x800B9308 */
-void Fx_Init(s32 arg0, s32 arg1) {
+void Fx_Init(s32 arg0, u8 *arg1) {
     s16 i;
     s16 j;
 

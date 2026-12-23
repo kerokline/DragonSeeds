@@ -17,8 +17,17 @@
  * Each other address stops the program: the images, the hardware registers,
  * the other names of the same RAM (0x00000000 and 0xA0000000), and the RAM
  * above 2 MB of a development machine.
+ *
+ * This file also has the links of the GPU packets (PS1_LINK). A link is a
+ * number of 24 bits that names a place in host memory. The first place gets
+ * the number 1, the next new place gets 2, and so on. A place keeps its
+ * number until the program ends, so a tag that stays in an ordering table
+ * stays correct. The game makes its packets in fixed buffers, so the count of
+ * places has a limit.
  */
 #include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
 
 #include "platform.h"
 #include "ps1_addr.h"
@@ -78,4 +87,95 @@ unsigned int Ps1_AddressOf(const void *place)
         }
     }
     return 0;
+}
+
+/* sLinkPlaces[n] is the place of the link n. Entry 0 is the null pointer. */
+static const void **sLinkPlaces;
+static unsigned int sLinkCount = 1;
+static unsigned int sLinkRoom;
+
+/* A hash table with open addressing: each slot holds a link, or 0. */
+static unsigned int *sLinkSlots;
+static size_t sLinkSlotCount;
+
+static size_t LinkSlot(const void *place)
+{
+    uint64_t key = (uint64_t)(uintptr_t)place;
+
+    /* The constant is 2^64 divided by the golden ratio. */
+    key *= UINT64_C(0x9E3779B97F4A7C15);
+    return (size_t)(key >> 32) & (sLinkSlotCount - 1);
+}
+
+static void LinkPutSlot(unsigned int link)
+{
+    size_t slot = LinkSlot(sLinkPlaces[link]);
+
+    while (sLinkSlots[slot] != 0) {
+        slot = (slot + 1) & (sLinkSlotCount - 1);
+    }
+    sLinkSlots[slot] = link;
+}
+
+static void LinkGrow(void)
+{
+    unsigned int link;
+    unsigned int room = sLinkRoom == 0 ? 4096 : sLinkRoom * 2;
+    const void **places = realloc(sLinkPlaces, room * sizeof(*places));
+    unsigned int *slots;
+
+    if (places == NULL) {
+        Platform_Stop("No memory for the links of %u GPU packets.", room);
+    }
+    if (sLinkRoom == 0) {
+        places[0] = NULL;
+    }
+    sLinkPlaces = places;
+    sLinkRoom = room;
+
+    /* The slot count is a power of 2, and two times the room or more. */
+    free(sLinkSlots);
+    sLinkSlotCount = (size_t)room * 2;
+    slots = calloc(sLinkSlotCount, sizeof(*slots));
+    if (slots == NULL) {
+        Platform_Stop("No memory for the links of %u GPU packets.", room);
+    }
+    sLinkSlots = slots;
+    for (link = 1; link < sLinkCount; link++) {
+        LinkPutSlot(link);
+    }
+}
+
+unsigned int Ps1_LinkOf(const void *place)
+{
+    size_t slot;
+
+    if (place == NULL) {
+        return 0;
+    }
+    if (sLinkCount >= sLinkRoom) {
+        LinkGrow();
+    }
+    for (slot = LinkSlot(place); sLinkSlots[slot] != 0; slot = (slot + 1) & (sLinkSlotCount - 1)) {
+        if (sLinkPlaces[sLinkSlots[slot]] == place) {
+            return sLinkSlots[slot];
+        }
+    }
+    if (sLinkCount >= PS1_LINK_END) {
+        Platform_Stop("The game made links to more than %u places. A link has 24 bits.", PS1_LINK_END - 1);
+    }
+    sLinkPlaces[sLinkCount] = place;
+    sLinkSlots[slot] = sLinkCount;
+    return sLinkCount++;
+}
+
+void *Ps1_LinkTarget(unsigned int link)
+{
+    if (link == 0) {
+        return NULL;
+    }
+    if (link >= sLinkCount) {
+        Platform_Stop("The link 0x%06X of a GPU packet names no place.", link);
+    }
+    return (void *)sLinkPlaces[link];
 }

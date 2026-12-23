@@ -66,7 +66,7 @@ void Fx_DrawRing8(SVECTOR *arg0, Prim_800B06F4 *arg1, s32 arg2) {
         if ((u32)n < 0x400) {
             ot = &gOt1[BUFFER_NO];
             p->tag.addr = ot->org[n].p;
-            ot->org[n].p = (u32)p;
+            ot->org[n].p = PS1_LINK(p);
         }
     }
 }

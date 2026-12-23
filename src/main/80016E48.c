@@ -2,7 +2,8 @@
 #include "exe.h"
 
 /* US 0x80016E48: decode the whole LZSS stream that 0x80016AE0 started.
- * The same loop as 0x80016B78, with no chunk stop and no call. */
+ * The same loop as 0x80016B78, with no chunk stop and no call.
+ * REFACTOR(order): + 4 - 4 in the ring store, as in 0x80016B78. */
 u8 Lzss_DecodeAll(void) {
     u32 i;
     s32 *p;
@@ -16,10 +17,9 @@ u8 Lzss_DecodeAll(void) {
     s32 len;
     s32 k;
     u8 c;
-    u8 *a;
 
     if (D_8008BAAD == 1) {
-        p = (s32 *)D_8008AA9C;
+        p = (s32 *)D_8008AA98.ring;
         if (D_8008AA90 == 0) {
             for (i = D_8008BAAE; i < 0x400; i++) {
                 *p++ = 0;
@@ -37,14 +37,13 @@ u8 Lzss_DecodeAll(void) {
         D_8008BAAE = 0;
     }
 end:
-    a = &D_8008AA99;
-    if (*a == 0) {
+    if (D_8008AA98.active == 0) {
         return 0;
     }
-    ring = a + 3;
+    ring = D_8008AA98.ring;
     flags = D_8008AA84;
     remain = D_8008AA80;
-    r = D_8008AA9A;
+    r = D_8008AA98.pos;
     src = D_8008AA88;
     dst = D_8008AA8C;
     while (1) {
@@ -57,7 +56,7 @@ end:
         if (flags & 1) {
             if (remain == 0) break;
             c = *src++;
-            *(u8 *)(r + (s32)ring) = c;
+            *(ring + (r + 4) - 4) = c;
             r++;
                 r &= 0xFFF;
             remain--;
@@ -72,7 +71,7 @@ end:
             pos |= (len & 0xF0) << 4;
             len = (len & 0xF) + 2;
             for (k = 0; k <= len; k++) {
-                *(u8 *)(r + (s32)ring) = *dst++ = D_8008AA9C[(pos + k) & 0xFFF];
+                *(ring + (r + 4) - 4) = *dst++ = D_8008AA98.ring[(pos + k) & 0xFFF];
                 r++;
                 r &= 0xFFF;
             }
@@ -80,6 +79,6 @@ end:
     }
     D_8008AA8C = dst;
     D_8008BAAD = 1;
-    D_8008AA99 = 0;
+    D_8008AA98.active = 0;
     return 0;
 }
