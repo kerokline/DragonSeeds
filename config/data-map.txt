@@ -1005,6 +1005,5 @@ dm	.data	library	0x800B1510	0x800ADD24	0x8	0x8	0	0	one	u32*	-	gDmaEnableReg	gDma
 dm	.data	library	0x800B1518	0x800ADD2C	0x4	0x4	0	0	none	-	-	D_800B1518	D_800ADD2C
 dm	.data	library	0x800B151C	0x800ADD30	0x24	0x24	0	0	none	-	-	D_800B151C	D_800ADD30
 dm	.data	library	0x800B1540	0x800ADD54	0x808	0x808	0	0	none	-	-	D_800B1540	D_800ADD54
-dm	.data	library	0x800B1D48	0x800AE55C	0x10000	0x92B4	0	0	none	-	-	D_800B1D48	D_800AE55C
+dm	.data	library	0x800B1D48	0x800AE55C	0x10000	0x10000	0	0	none	-	-	D_800B1D48	D_800AE55C
 dm	.data	library	0x800C1D48	0x800BE55C	0x800	0x800	0	0	none	-	-	D_800C1D48	D_800BE55C
-dm	.data	library	-	0x800B7810	-	0x6D4C	-	0	none	-	-	-	func_800B9644

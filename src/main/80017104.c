@@ -30,11 +30,8 @@ void GsGetLs(GsCOORDINATE2 *c, MATRIX *m);
 void GsSetLsMatrix(MATRIX *m);
 void GsSortObject4(GsDOBJ2 *obj, GsOT *ot, s32 shift, u32 *scratch);
 
-#ifdef VERSION_JP
-/* An object of JOB/VS.X. The VS map holds its name, so the exe uses the name
- * that splat gives to the JP address. */
-#define D_800EE5B8 D_800EC130
-#endif
+/* An object of JOB/VS.X. On JP the exe gets its address from
+ * config/overlay_funcs.symbol_addrs.jp.txt. */
 extern S800EE5B8 D_800EE5B8[2] IN_IMAGE(vs);
 
 static inline void Model_ResetCoord(GsDOBJ2 *obj) {

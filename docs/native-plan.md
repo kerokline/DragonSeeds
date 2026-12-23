@@ -97,8 +97,15 @@ Warnings of the host compilers (GCC): 147 casts of a pointer to an integer,
   functions that the game calls stop, with their PsyQ names. The other way is
   to compile them, with `PS1_ADDR` for the registers and a model of the MDEC
   hardware. **Not decided.**
-- **JP.** `names.py --version jp` stops: `src/main/80017104.c` gives
-  `D_800EE5B8` another name on JP, and VS does not define that name.
+
+**JP links too (measured 2026-12-23, JP `SLPS_015.14`).** Add
+`-DGAME_VERSION=jp` to the first `cmake` command. 571 C files: exe 148, CM
+19, DM 59, O1 6, SM 184, TM 21, VM 22 and VS 112. The program links with the
+same three compilers, and it stops at `EnterCriticalSection` with exit code
+3. The cause of the first stop of `names.py` was a JP name for the VS object
+`D_800EE5B8` in `src/main/80017104.c`. The exe gets the address of that
+object from `config/overlay_funcs.symbol_addrs.jp.txt` now, with the VS
+function `func_800B9644`.
 
 **Found for the next milestones.**
 
@@ -185,7 +192,7 @@ milestone 4:
 
 ### 6. JP
 
-Do milestones 1 to 4 again for the JP set. The platform layer is the same.
+Milestone 1 is done for JP. Do milestones 2 to 4 again for the JP set. The platform layer is the same.
 The JP C has its own BSS files and its own text.
 
 ## Decisions for the owner
