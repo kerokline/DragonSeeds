@@ -1,16 +1,16 @@
 #include "common.h"
 #include "exe.h"
 
-s32 File_StartLoadSectors(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 CdReadSync(s32 arg0, s32 arg1);
+s32 File_StartLoadSectors(u8 *name, u8 *dst, s32 sector, s32 count);
+s32 CdReadSync(s32 mode, u8 *result);
 
 /* US 0x80016998 */
-s32 File_LoadSectors(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 File_LoadSectors(u8 *name, u8 *dst, s32 sector, s32 count) {
     s32 r;
     s32 e;
 
 retry:
-    r = File_StartLoadSectors(arg0, arg1, arg2, arg3);
+    r = File_StartLoadSectors(name, dst, sector, count);
     if (r < 0) {
         goto retry;
     }

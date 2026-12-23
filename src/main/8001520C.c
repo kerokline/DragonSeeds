@@ -2,7 +2,7 @@
 #include "exe.h"
 
 s32 File_ReadSync(s32 arg0);
-void File_Load(u8 *arg0, s32 arg1);
+void File_Load(u8 *name, u8 *dest);
 
 /* US 0x8001520C */
 void Load_Cm(void) {
@@ -13,7 +13,7 @@ void Load_Cm(void) {
 #ifndef VERSION_JP
         gPadCheckMode = 3; /* JP does not set this. */
 #endif
-        File_Load(D_80010100, D_80010140);
+        File_Load(D_80010100, PS1_ADDR(D_80010140));
         gCmModeState.s.unk2 = 0;
     }
     if (File_ReadSync(1) == 0) {

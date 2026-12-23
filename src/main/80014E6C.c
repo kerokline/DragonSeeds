@@ -2,7 +2,7 @@
 #include "exe.h"
 
 s32 File_ReadSync(s32 arg0);
-void File_Load(u8 *arg0, s32 arg1);
+void File_Load(u8 *name, u8 *dest);
 void Sprite_Set(s32 i, s32 tp, s32 tx, s32 ty, s32 attribute, s32 x, s32 y,
                    s32 w, s32 h, s32 u, s32 v, s32 cx, s32 cy);
 void GsSortSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
@@ -20,7 +20,7 @@ void Load_O1(void) {
 #ifndef VERSION_JP
         gPadCheckMode = 1; /* JP does not set this flag. */
 #endif
-        File_Load(D_800100CC, D_80010140);
+        File_Load(D_800100CC, PS1_ADDR(D_80010140));
         gStoryState.s.unk2 = 0;
     }
     if (File_ReadSync(1) == 0) {

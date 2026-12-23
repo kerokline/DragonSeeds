@@ -111,12 +111,14 @@ the result in the doc it belongs to.
        `tools/native/nativedata.py json` makes the data files, and
        `nativedata.py check` runs the write-back check. Milestone 3,
        pointer size and addresses, is done for both discs (2026-12-23),
-       and so are three parts of milestone 4: the Base part, the audio
-       backend with no device, and the start of the picture. The program
-       stops at `DsInit`, which `Cd_Init` calls. Next is the Files part
-       (LIBDS and LIBCD), so that the first `File_Load` of `Game_Main`
-       (`src/main/80012F08.c`) works. Then come the polygons and the
-       sprites of the GPU model (`native/platform/gpu.c`), and the window.
+       and so are four parts of milestone 4: the Base part, the audio
+       backend with no device, the start of the picture, and the Files
+       part. The program reads the disc of the player (`--disc`). It
+       stops at `GsGetTimInfo`, which `Tim_LoadAt` calls after the first
+       `File_Load` of `Game_Main` (`src/main/80012F08.c`). Next is
+       `GsGetTimInfo`, and the main loop up to the first overlay load.
+       Then come the overlay load, the polygons and the sprites of the
+       GPU model (`native/platform/gpu.c`), and the window.
        Read the "Found for the next" lists in
        [`native-plan.md`](native-plan.md) first. Use the Debug build.
      - Milestone 3 used four lanes at the same time, one for each set of
@@ -131,16 +133,28 @@ the result in the doc it belongs to.
        [`refactor-targets.md`](refactor-targets.md).
      - `ps1_addr.c` has no memory for `0x80600000` (screenshot) and
        `0x80700000` (reads from a development host). The `open` of the
-       platform layer must fail in `Host_IsPresent`.
+       platform layer fails in `Host_IsPresent`, so the game does not
+       use the second one.
      - The pre-commit hook prints "unable to stream" for
        `src/job/vs/8009FCE0.c` and then `ok`. The check passes: a pipe
        closes before git writes all of that large file.
      - In a PCSX-Redux script, keep each event listener in a Lua global.
        If not, the frame events can stop after a time (seen by the Base
        lane; the likely cause is the garbage collection of Lua).
-     - The overlay data is filled only in the check mode. The fill at a
-       real overlay load waits for the CD read of the platform layer
-       ([`native-plan.md`](native-plan.md), milestone 2).
+     - The overlay data is filled only in the check mode. The CD read is
+       ready, so the fill at a real overlay load can be written
+       ([`native-plan.md`](native-plan.md), milestone 2). The seven load
+       functions give `PS1_ADDR(D_80010140)` to `File_Load`, and the
+       program stops there now.
+     - Trap: a prototype with `s32` for a pointer cuts the pointer on a
+       host, and no compiler gives a warning when the callee is in
+       another file. The Files part found this in `File_Load`. Compare
+       the prototypes with the definition before a new call path runs.
+     - The Windows toolchain of the owner's machine has no `ctest`. Run
+       the test programs directly there.
+     - PCSX-Redux writes the folder `.sentry-native/` where it starts. It
+       is the crash reporter of the emulator, and it can hold memory of
+       the game. Do not commit it.
      - The sine table of LIBGTE, `D_8005509C`, is a data definition in
        `src/main/data_trig.c`, because game C reads it. With a disc
        prefix it gets the prefix too, so a `RotMatrix` of the platform

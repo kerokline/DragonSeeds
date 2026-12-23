@@ -31,7 +31,7 @@ C. Its layout is a reference, not a base. Nothing is vendored.
 
 [`discs.md`](discs.md) measured that about three quarters of the boot exe's
 functions are the same on both discs once addresses are masked, and 288 of
-315 files are byte-identical. If the first split confirms it, the two
+314 files are byte-identical. If the first split confirms it, the two
 discs are one code base and get one source tree, as with BoF3's twins. If
 it does not, the JP disc gets its own config and shares only what matches.
 
