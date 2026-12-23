@@ -86,14 +86,12 @@ the result in the doc it belongs to.
        of the lanes, one Opus lane-run each: DM 20 minutes, the exe 13,
        VS 30, and SM 55 (1,065 definitions). The SM lane wrote a
        generator for its header, data files and configs.
-     - Left from step 2, in this order:
-       1. The groups of objects over all images
-          ([`native-data.md`](native-data.md), "Decisions").
-       2. Teach `tools/native/datamap.py` the BSS files. It reads asm
-          labels, so `config/data-map.txt` has no row for a game BSS
-          object now, and 157 US library rows have no JP pair. It must
-          also read the `LIB_BSS` and `LIB_LABEL` lines of
-          `src/main/bss_jp.c`.
+     - Left from step 2: the groups of objects over all images
+       ([`native-data.md`](native-data.md), "Decisions").
+     - `tools/native/datamap.py` reads the BSS files (2026-12-23):
+       `config/data-map.txt` has a row for each BSS object again
+       ([`data-map.md`](data-map.md), section 8). 13 US and 2 JP game
+       BSS objects have no pair there. To check by a person.
      - `gendata.py` supports floats and bit fields (2026-12-22), and
        the last four objects of SM are in C. No game object with a
        value is asm now. The two PS1 compilers lay out a bit field in
