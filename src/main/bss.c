@@ -1,5 +1,5 @@
-/* The game BSS of the US boot exe, 0x8005AC38-0x800938B8. The JP exe still has
-   its BSS in assembly, because game and library objects are mixed there.
+/* The game BSS of the US boot exe, 0x8005AC38-0x800938B8. Only the US config uses
+   this file. bss_jp.c and bss_text_jp.c have the JP objects, in the JP order.
    BSS has no values. The order of the objects is their order in the image, and
    include/bss.h has the marks. exe.h has the address of each object.
    A gUnused_ object is a guess: the bytes are there, but no code uses them, so
