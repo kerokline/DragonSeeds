@@ -94,9 +94,8 @@ Warnings of the host compilers (GCC): 147 casts of a pointer to an integer,
 
 - **LIBPRESS.** The 17 C files of LIBPRESS in `JOB/DM.X` are library code that
   writes to the MDEC registers. The program does not have them. The 5
-  functions that the game calls stop, with their PsyQ names. The other way is
-  to compile them, with `PS1_ADDR` for the registers and a model of the MDEC
-  hardware. **Not decided.**
+  functions that the game calls stop, with their PsyQ names. Decided: the
+  platform layer gets these 5 functions. See "Decisions".
 
 **JP links too (measured 2026-12-23, JP `SLPS_015.14`).** Add
 `-DGAME_VERSION=jp` to the first `cmake` command. 571 C files: exe 148, CM
@@ -270,21 +269,23 @@ The JP C has its own BSS files and its own text.
 | Point | Decision | Cost and effect |
 |---|---|---|
 | Host compiler | clang for Windows x64 first. GCC and clang on Linux as compile checks. | MSVC is not tested. It rejects a statement expression in one JP file ([`native-spike.md`](native-spike.md)). No effect on the check. |
+| Renderer | A software model of the PS1 GPU with the full VRAM. SDL3 for the window, the input and the audio device. | More work than a quick hardware renderer. In return, a VRAM compare with the emulator is direct. A hardware renderer can come later, checked against this one. |
 | Rule 4 and sound | Permit an audio backend with no device until the sound part. It logs each call, and a tracked list names each function that has no effect yet. | The boot calls the sound setup in mode 1, before the title. With no such backend, sound must come first. The backend bends rule 4, so the owner decides. The list keeps the gap visible. |
 | Pointer casts | Do the correct fix (milestone 3). Do not keep the process below 2 GB as a shortcut. | The shortcut moves the same work to a later time, and it hides errors until step 4. |
 | The fill at a reset | Do not fill the exe objects at a soft reset. Change that line of the contract in [`native-data.md`](native-data.md). | The US soft reset (`gSoftReset`, `src/main/80012F08.c`) does not load the exe again. It sets named variables only, and JP has no soft reset. So exe data that the game changed keeps its value on PS1, and a fill there would differ from the retail game. This was read from the C, not measured in the emulator. |
+| LIBPRESS | The platform layer has the 5 functions of LIBPRESS that the game calls, as for each other PsyQ library. The 17 LIBPRESS files of `JOB/DM.X` are not in the native program. | The other way was to compile the 17 files with a model of the MDEC registers. That way adds a hardware model and matching work. The 17 files are library code, so a run of them proves nothing about the game. Both ways need our own movie decoder, and both have the same check: the picture against the emulator. |
 
 The audio backend with no device is an exception to rule 4 of CLAUDE.md for a
 limited time. It ends when the sound part of milestone 4 is done. Each call
 that has no effect is in the log, and the tracked list names each function.
 
-**Not decided.** Each line has the recommendation, the cost, and the effect
-on the check against the retail game.
-
-| Point | Recommendation | Cost and effect |
-|---|---|---|
-| Renderer | A software model of the PS1 GPU with the full VRAM. SDL3 for the window, the input and the audio device. | More work than a quick hardware renderer. In return, a VRAM compare with the emulator is direct. A hardware renderer can come later, checked against this one. |
-| LIBPRESS | Not decided: compile the 17 LIBPRESS files of `JOB/DM.X` with a model of the MDEC registers, or keep their 5 entry functions in the platform layer. | The first way runs the matched C. The second way is less work and has no check against the matched C. |
+**The renderer later.** A renderer for the graphics card (Vulkan or DX12) can
+come after the software model. The game gives the platform layer a list of
+draw commands for each frame, and a second renderer reads the same list. The
+game C does not change. The software model stays as the reference: its VRAM
+is the check for the second renderer. SDL3 has a GPU interface for Vulkan,
+DX12 and Metal, so one renderer can serve the three. This is **inferred** from
+how the PS1 GPU works. It is not measured on this game.
 
 ## What this plan does not have
 

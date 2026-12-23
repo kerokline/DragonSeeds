@@ -97,9 +97,13 @@ check against the retail game at each step. One program for each disc
 comes first, and a compare with the emulator comes before the two
 programs become one.
 
-The platform layer will probably use SDL3 for windows, input and audio,
-and our own GPU emulation or a renderer that does the same job. That
-choice is made in phase 5, with measurements, not here.
+**Decided (owner, 2026-12-23): the first native program.** The host
+compiler is clang, for Windows x64 first. The renderer is a software
+model of the PS1 GPU with the full VRAM, and SDL3 gives the window, the
+input and the audio device. A renderer for the graphics card can come
+later, checked against the software model.
+[`native-plan.md`](native-plan.md) has these decisions with their cost,
+and the milestones.
 
 ## 5. Open questions
 

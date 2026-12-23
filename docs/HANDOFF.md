@@ -103,7 +103,7 @@ the result in the doc it belongs to.
        disc that runs. It needs the platform layer, the address macro
        and the GTE work of the list below.
        [`native-plan.md`](native-plan.md) has the milestones, the check
-       of each one, and the decisions of the owner, and two that are open.
+       of each one, and the decisions of the owner.
      - Milestone 1, the link, is done for US and JP (2026-12-23): `native/`
        has the CMake project and the platform layer, and
        `tools/native/names.py` writes the rename headers. Milestone
@@ -128,7 +128,8 @@ the result in the doc it belongs to.
        so a change there does not stay. The host guard for it is in
        `include/common.h`. Check a native change with `make clean` and a
        new CMake folder.
-     - Open: the 17 LIBPRESS files of DM are not in the native program.
+     - The 17 LIBPRESS files of DM are not in the native program
+       (decided). The platform layer gets their 5 entry functions.
      - A name of an overlay that exe code uses goes in
        `config/overlay_funcs.symbol_addrs.<version>.txt`, also when it
        is an object. Do not give it a second name in the C for one disc.
