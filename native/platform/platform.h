@@ -25,15 +25,15 @@ void Platform_StopAtFunction(const char *name) PLATFORM_NORETURN;
 /* Print a message, and stop. The arguments are those of printf. */
 void Platform_Stop(const char *format, ...) PLATFORM_FORMAT(1, 2) PLATFORM_NORETURN;
 
+/* The state of the library function rand (libc2.c). A compare with the emulator
+   can read it and set it. It is 0 when the program starts. */
+extern unsigned int gRandState;
+
 /* The same as Ps1_MapAddress (ps1_addr.h), but the result is null for an
    address that has no memory here. The caller must stop then. */
 void *Ps1_FindAddress(unsigned int address);
 
 /* The PS1 address of a place in that memory, or 0 if the place is not there. */
 unsigned int Ps1_AddressOf(const void *place);
-
-/* The state of the library function rand (libc2.c). A compare with the emulator
-   can read it and set it. It is 0 when the program starts. */
-extern unsigned int gRandState;
 
 #endif
