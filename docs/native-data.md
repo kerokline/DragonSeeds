@@ -2,7 +2,7 @@
 
 Status: **measured** 2026-12-22 on `JOB/O1.X`, US (`SLUS_007.34`) and JP
 (`SLPS_015.14`). All eight images use this method in the tree. The
-library data and the BSS of the exe are still asm. The first pointer
+library data and the library BSS of the exe are still asm. The first pointer
 tests used the exe (US and JP) and `JOB/SM.X` (US) in a scratch copy. A line that says
 **inferred** or **estimate** is not a measurement.
 
@@ -449,29 +449,133 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 - The 8 bytes at US `0x800523A0` (JP `0x8005083C`) are a stamp of the PsyQ
   library (**inferred** from the form). The library data starts there, and not 8 bytes later. The `.data` of
   each exe has 12 blocks of this form.
-- The BSS stays asm. See "The BSS of the exe".
+- The game BSS is in C on both discs. See "The BSS of the exe".
 
 ## The BSS of the exe
 
-The game BSS stays one asm segment. These measurements are the reason:
+The game BSS is in C on both discs (2026-12-22). US is first here, and JP is
+at the end of this section.
 
-- GCC writes `.comm` for an object with no value. maspsx puts these objects in
-  the order of the C file and aligns each one to 4 bytes.
-- The retail linker put 94 of 97 US objects at a multiple of 8. These objects have 8
-  bytes or more, or no length. `__attribute__((aligned(8)))` has no effect here: `.comm` does not hold
-  the alignment. So a C file needs an object for each gap.
-- The sizes are not sure. On US, 20 objects run over the next label, 13 have no
-  length, 22 have bytes after them that no object has, and 29 labels have no
-  declaration.
-- On JP, game and library objects are mixed. The owner changes 135 times from
-  one object to the next. Each part needs its own C file or asm segment, in an
-  order that is not the US order.
-- Estimate, not measured: the US BSS in C is about one lane, and most of it is
-  type work. JP is more: a second ordered list and more than 100 config
-  pieces.
-- BSS has no value, so the native build needs only definitions. The loader table
-  of an exe data file refers to each object of `exe.h`. So a native link needs
-  the BSS definitions before it can use a table.
+| | US |
+|---|---|
+| `src/main/bss.c` | `0x8005AC38`-`0x800938B8`, 204 objects and 20 filler objects, 232,576 bytes |
+| `src/main/bss_shot.c` | `0x8009D650`-`0x8009D718`, 10 objects, 200 bytes |
+| Library BSS, asm | 8 bytes at `0x8005AC30`, and `0x800938B8`-`0x8009D650` |
+
+- The second block is after the library BSS. It holds the objects of the
+  seven `Shot_` functions, which are also after the library in the text.
+- **The rule of the retail linker.** An object of 8 bytes or more starts at a
+  multiple of 8. A smaller object has its natural alignment. With the lengths
+  of `exe.h`, the rule holds for each declared game object on both discs, with
+  one exception: `D_8008AA9C` (US `0x8008AA9C`, JP `0x80092164`) in the block
+  of the LZSS file. That block starts at a multiple of 8 on both discs.
+- **The marks.** `include/bss.h` has `BSS` (the section) and `BSS8` (the
+  section and an alignment of 8). They are empty on a host.
+- **The compiler flag.** The `Makefile` gives `-fno-common` to each
+  `src/main/bss*.c`. Measured with GCC 2.8.0:
+
+  | Form | Result |
+  |---|---|
+  | No mark | `.comm`. maspsx aligns each object to 4 bytes. `aligned(8)` has no effect. |
+  | Section and `aligned(8)`, no flag | Correct only when the file has no `extern` for the object. With one, GCC writes `.comm` again. |
+  | `-fno-common`, no section | `aligned(8)` has effect, but the object goes to `.data`. |
+  | `-fno-common`, section and `aligned(8)` | Correct section and alignment. |
+
+- **The order.** GCC 2.8.0 writes these objects in the order of their first
+  declaration, not of their definition. So a BSS file includes
+  `include/exe_types.h` first and `exe.h` last. The compiler still compares
+  each definition with its declaration. The types of `exe.h` moved to
+  `exe_types.h` for this.
+- **Arrays.** GCC aligns each array and struct to 4 bytes or more.
+  `D_8008A766` is a `u8[2]` at `4n + 2`. On PS1, `bss.c` defines a `u16` with
+  the assembly name `D_8008A766`. On a host it is the `u8[2]`.
+- **Filler objects.** 20 objects with the name `gUnused_<US address>` hold
+  2,170 bytes that no code uses (`grep -c gUnused_ src/main/bss.c`). Each is a
+  guess: it can be more than one object, or the end of the object before it.
+  A native program does not need them.
+- **The config.** The US config has five BSS parts. The last one,
+  `main_bss_end` at `0x8009D718`, has the end label that the start-up code
+  uses and the overlay functions of the exe tables.
+- **Second names.** `D_8008A756`, `D_8008A75C` and `D_8008A760` are places in
+  `gFade`. On PS1 they have the assembly names `gFade+6`, `gFade+12` and
+  `gFade+16`. On a host they are macros for the members. Only `Fade_Update`
+  uses them ([`refactor-targets.md`](refactor-targets.md)).
+- `D_8005B2F8` and `D_8006FB18` are one object now, `D_8005B2F8[2][0x14820]`:
+  one packet area for each frame buffer. `Game_Main` and `Gfx_InitOts`
+  changed, and they match.
+- The proof is the address of each object: `nm` of the US ELF against
+  `exe.h`, 214 objects and 20 filler objects, and the retail SHA-1 of both
+  exes. The SHA-1 does not prove a filler or an end. It proves only the
+  addresses that code refers to.
+- GCC 15.2 and clang 21.1 for x86-64 compile the two files with
+  `-Wall -Wextra` and no warning.
+- The assembler prints "ignoring incorrect section type for .bss" one time for
+  each BSS file. The build is correct.
+
+**Weak evidence, to check by a person (US addresses):**
+
+- `D_800864A0[0x2004]`: the length is the distance to the next object. The C
+  loads `DRATOC.TBL` there (4,920 bytes on US, 4,930 on JP).
+- `D_80092068[4]`: the C uses `[0]` and `[1]`. The distance is `0x10` on both
+  discs.
+- `D_8005AC40[4]`: on JP a library label is 4 bytes after it. On US the length
+  could be 8, without `gUnused_8005AC44`.
+- `D_8009D6E0[SHOT_OBJS]`: the model file gives the count, and the loop has no
+  limit check. The next object permits 2 on US. JP has space for 100.
+- `gTextures[20]`: from the distance on US only. On JP the next object is
+  `0x20` bytes after its end.
+- `D_8008A728[7]`: from the use only. `D_8008A730[6]` is at `4n` on JP, so it
+  has less than 8 bytes.
+- `D_8008C8B0[60]`: no C gives 60. The distance is `0x780` on both discs, and
+  three tables near it have 60.
+- `D_8009D678`, `D_8009D708` and `D_8009D710` are `s16[4]`, and the C uses
+  three elements. `D_8009D708` is at a multiple of 8 on both discs, where an
+  object of 6 bytes would start 4 bytes earlier. The other two follow by
+  analogy.
+
+**JP.** The JP game BSS is in C (2026-12-22).
+
+| | JP |
+|---|---|
+| `src/main/bss_text_jp.c` | `0x80058F90`-`0x80058FF0`, the 2 text sprites and 2 filler objects, 96 bytes |
+| `src/main/bss_jp.c` | `0x800600D8`-`0x8009BB30`, 201 game objects, 19 filler objects and 62 library blocks, 244,312 bytes |
+| Library BSS, asm | `0x80058F88` (8 bytes), `0x80058FF0`-`0x800600D8`, and `0x8009BB30` (8 bytes) |
+
+- Each disc has its own BSS files, because the order is different. The config
+  of a disc selects them. The `Makefile` needs no new line.
+- From `0x800600D8`, game and library objects are mixed: 62 library blocks are
+  between game objects. So `bss_jp.c` also defines the 166 library labels
+  there, for the PS1 only. `LIB_BSS` and `LIB_BSS8` (`include/bss.h`) define
+  the bytes between two game objects (11,616 bytes). `LIB_LABEL` gives one more
+  label in such a block, as an assembler equate, because C puts each array at
+  `4n`. On a host the three macros define nothing.
+- `psyq.h` declares five of these labels with their C type. So the C name of a
+  block is `lib_<label>`, and only the assembly name is the label.
+- A library block ends at the next game object. So it can also hold bytes that
+  no code uses. The distance to the next label is larger on JP than on US for
+  `D_80060428`, `D_8009AF78`, `D_80097E18` and `D_800958C2` (JP addresses).
+- The 21 filler objects hold 2,034 bytes. Their names have the JP address and
+  the end `_jp`: `gUnused_80060328_jp`. Fillers of `0x640`, `0x90`, `0x50` and
+  `0x20` bytes are on both discs, so they are possibly real objects that no
+  code uses (**inferred**).
+- The library label `D_80091F58` (JP) is not an object. It is
+  `D_800920E0 - 0x188`: `_SpuSetAnyVoice` adds two times an index from `0xCA`
+  to `0xCD`. US has the same pair, `D_80094058` and `D_800941E0`.
+- The label `D_8009728E` (JP `0x800931AE`) is gone. No JP asm names it, and the
+  link is correct without it.
+- The Cygnus compiler gives the same symbols with `-fno-common` and without it.
+- The proof is the address of each object: `nm` of the JP ELF against `exe.h`,
+  203 objects and 21 filler objects. The 166 library labels have the same
+  addresses as in the asm build. The images have the retail SHA-1 on both
+  discs.
+- GCC 15.2 and clang 21.1 for x86-64 compile the two files with
+  `-DVERSION_JP -Wall -Wextra` and no warning. They define the 203 objects one
+  time each, and no library label. A link of a full native JP set is not
+  tested.
+- The 8 JP objects that had no owner in [`data-map.md`](data-map.md) are
+  explained. Seven are places inside `D_8005B2F8`, `D_8008AA9C`, `D_800864A0`
+  and `D_800922E8`. The last, JP `0x8005AC58`, is in the library range and
+  stays asm. No JP asm refers to it.
 
 ## How to do the next image
 

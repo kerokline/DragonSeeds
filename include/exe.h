@@ -1,9 +1,9 @@
 #ifndef EXE_H
 #define EXE_H
 /*
- * The game data of the boot exe: one declaration for each object, and the
- * types that the objects need. All images use it: the exe and the seven
- * overlays. A C file does not declare an object of the exe itself.
+ * The game data of the boot exe: one declaration for each object. The types
+ * are in exe_types.h. All images use it: the exe and the seven overlays. A C
+ * file does not declare an object of the exe itself.
  *
  * US is SLUS_007.34 and JP is SLPS_015.14. The comment of each object gives
  * its address on the two discs. `-` tells you that the object is not on that
@@ -11,441 +11,13 @@
  *
  * - A name unkXX is the offset in the type. Where the discs differ, the name
  *   is the US offset.
- * - An array with no length has an end that is not known.
+ * - An array with no length has an end that is not known. No object of the BSS
+ *   has this form: the BSS files, src/main/bss*.c, give each one its length.
  * - Functions are not here. Each C file declares the functions that it calls.
  * - Data of the PsyQ library is in psyq.h.
  */
 
-#include "common.h"
-#include "disc_types.h"
-#include "layout.h"
-#include "psyq.h"
-
-/* ------------------------------------------------------------- types */
-
-/* A mode or a step, and its sub-step. The game sets the two halves with one
-   32-bit store in some places, and it reads and writes them alone in others. */
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} StepPair;
-
-typedef union {
-    s32 w;
-    StepPair s;
-} StepWord;
-LAYOUT_SIZE(StepWord, 4);
-
-typedef struct {
-    s32 a;
-    s32 b;
-} IntPair;
-LAYOUT_SIZE(IntPair, 8);
-
-/* The options. Byte 1 of the sound options is the music volume, byte 2 the
-   sound volume and byte 3 the mono switch (docs/save.md). */
-typedef struct {
-    u8 unk0[4];
-} SoundOptions;
-LAYOUT_SIZE(SoundOptions, 4);
-
-typedef struct {
-    u8 unk0[4];
-#ifndef VERSION_JP
-    u8 unk4[4];
-#endif
-} GameOptions;
-#ifdef VERSION_JP
-LAYOUT_SIZE(GameOptions, 4);
-#else
-LAYOUT_SIZE(GameOptions, 8);
-#endif
-
-/* JP names are shorter: 8 codes, and 16 on US. */
-#ifdef VERSION_JP
-#define SAVE_NAME_LEN 8
-#else
-#define SAVE_NAME_LEN 16
-#endif
-
-/* One item of gear on a dragon: the item number and values from its row in
-   the gear table. */
-typedef struct {
-    u8 unk0; /* the item number */
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    u8 unk4; /* the level (Gear_Level) */
-    u8 unk5;
-} GearSlot;
-LAYOUT_SIZE(GearSlot, 6);
-
-/* The dragon record. */
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    s16 unk4[SAVE_NAME_LEN];
-    s16 unk24[2];
-    u8 unk28[2]; /* 0: the stage, 1: the kind */
-    u8 unk2A[2];
-    s16 unk2C[5];
-    s16 unk36;
-    s16 unk38;
-    s16 unk3A;
-    s16 unk3C;
-    s16 unk3E;
-    s16 unk40;
-    s16 unk42;
-    s16 unk44;
-    s16 unk46;
-    s16 unk48;
-    s16 unk4A;
-    s16 unk4C;
-    s16 unk4E;
-    s16 unk50;
-    s16 unk52;
-    s16 unk54;
-    s16 unk56;
-    s16 unk58;
-    s16 unk5A;
-    s16 unk5C;
-    u8 unk5E;
-    u8 unk5F;
-    u8 unk60;
-    u8 unk61;
-    s16 unk62;
-    s16 unk64;
-    u8 unk66;
-    u8 unk67;
-    u8 unk68;
-    u8 unk69[6];
-    GearSlot unk6F[2]; /* 0: the weapon, 1: the reflector */
-    u8 unk7B;
-    s16 unk7C;
-    s16 unk7E;
-    s16 unk80;
-} DragonRec;
-
-/* One champion of the list in the save block. */
-typedef struct {
-#ifdef VERSION_JP
-    s16 unk0[6];
-#else
-    s16 unk0[16];
-#endif
-    s16 unk20;
-    s16 unk22;
-    s32 unk24[4]; /* year, month, day and hour */
-    u8 unk34;
-    u8 unk35[3];
-} ChampRec;
-
-/* The save block, which is also the memory card file (docs/save.md). */
-typedef struct {
-    u8 magic[4];
-    char title[0x40];
-    u8 unk44[0x1C];
-    u8 clut[0x20];
-    u8 icon[3][0x80];
-    s16 unk200[SAVE_NAME_LEN];
-    u16 unk220;
-    s32 unk224;    /* the money */
-    s32 unk228[4]; /* year, month, day and hour */
-    u8 unk238;
-    u8 unk239[100];
-    u8 unk29D[78];
-    u8 unk2EB[0x35];
-    DragonRec unk320[18]; /* 0: current, 1 to 16: Biobank, 17: Nursery */
-    u16 unkC44;
-    u16 unkC46;
-    u16 unkC48;
-    u16 unkC4A;
-    u16 unkC4C;
-    u16 unkC4E;
-    u16 unkC50;
-    u16 unkC52;
-    ChampRec unkC54[16];
-    u8 unkFD4[3][5]; /* the trophies */
-    SoundOptions unkFE3;
-    GameOptions unkFE7;
-#ifdef VERSION_JP
-    u8 unkFEF[4];
-#else
-    u8 unkFEF[0x10];
-#endif
-    u8 unkFFF; /* the checksum */
-} SaveData;
-
-#ifdef VERSION_JP
-LAYOUT_SIZE(DragonRec, 0x72);
-LAYOUT_OFFSET(DragonRec, unk6F, 0x5F);
-LAYOUT_SIZE(ChampRec, 0x24);
-LAYOUT_OFFSET(SaveData, unk224, 0x214);
-LAYOUT_OFFSET(SaveData, unk320, 0x310);
-LAYOUT_OFFSET(SaveData, unkC44, 0xB14);
-LAYOUT_OFFSET(SaveData, unkFD4, 0xD64);
-LAYOUT_SIZE(SaveData, 0xD80);
-#else
-LAYOUT_SIZE(DragonRec, 0x82);
-LAYOUT_OFFSET(DragonRec, unk6F, 0x6F);
-LAYOUT_SIZE(ChampRec, 0x38);
-LAYOUT_OFFSET(SaveData, unk224, 0x224);
-LAYOUT_OFFSET(SaveData, unk320, 0x320);
-LAYOUT_OFFSET(SaveData, unkC44, 0xC44);
-LAYOUT_OFFSET(SaveData, unkFD4, 0xFD4);
-LAYOUT_SIZE(SaveData, 0x1000);
-#endif
-
-/* The name of the player as text, one for each card port. */
-#ifdef VERSION_JP
-#define PLAYER_NAME_LEN 18
-#else
-#define PLAYER_NAME_LEN 32
-#endif
-
-/* The save file in use, one for each card port. unk40 is 1 while the game
-   has no file. unk44 and unk48 are the sums of the name of the player, and
-   unk4C is the file name (docs/save.md). */
-typedef struct {
-    s32 unk0[16];
-    s32 unk40;
-    s32 unk44;
-    s32 unk48;
-    char unk4C[0x1C];
-} SessionRec;
-LAYOUT_SIZE(SessionRec, 0x68);
-
-/* One port of the memory card code. */
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20[10];
-} CardPort;
-LAYOUT_SIZE(CardPort, 0x48);
-
-/* A request to the card code: port, file name, buffer, file offset, size. */
-typedef struct {
-    s32 unk0;
-    char unk4[0x1C];
-    u8 *unk20;
-    s32 unk24;
-    s32 unk28;
-} CardRequest;
-LAYOUT_SIZE_PS1(CardRequest, 0x2C);
-
-/* One file in a card directory. */
-typedef struct {
-    u8 unk0[0x28];
-} CardDirEntry;
-LAYOUT_SIZE(CardDirEntry, 0x28);
-
-/* The header of one file on a card, 0x80 bytes. */
-typedef struct {
-#ifdef VERSION_JP
-    s16 unk0[12];
-#else
-    s16 unk0[20];
-#endif
-    s32 unk28;
-    s32 unk2C;
-    s32 unk30;
-    s32 unk34;
-#ifdef VERSION_JP
-    u8 unk38[0x58];
-#else
-    u8 unk38[0x48];
-#endif
-} CardFileInfo;
-LAYOUT_SIZE(CardFileInfo, 0x80);
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    u8 unk6;
-    u8 unk7;
-    s16 unk8[2];
-} BattleSetup;
-LAYOUT_SIZE(BattleSetup, 0xC);
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} FadeState;
-LAYOUT_SIZE(FadeState, 0x14);
-
-/* The two words are together on each disc, and DM and the exe read them as
-   one object. */
-typedef struct {
-    s32 attractSkip;
-    s32 returnToTitleMenu;
-} AttractExit;
-LAYOUT_SIZE(AttractExit, 8);
-
-typedef struct {
-    s32 state;
-    s32 idx;
-    s32 unk8;
-} ChoiceBox;
-LAYOUT_SIZE(ChoiceBox, 0xC);
-
-/* The option menu. The meaning of a word depends on the page. */
-typedef struct {
-    s32 unk0;
-    s32 flags;
-    s32 cursor;
-    s32 sel;
-    s32 mode;
-} OptMenuPage;
-
-typedef union {
-    OptMenuPage s;
-    s32 v[8];
-} OptMenu;
-LAYOUT_SIZE(OptMenu, 0x20);
-
-typedef struct {
-    s16 x, y;
-    u16 w, h;
-    u8 u, pad9;
-    u8 v, padB;
-} SpriteRect;
-LAYOUT_SIZE(SpriteRect, 0xC);
-
-typedef struct {
-    s16 x, y, w, h, u, v;
-} PanelRect;
-LAYOUT_SIZE(PanelRect, 0xC);
-
-typedef struct {
-    s16 w, h;
-} ScreenSize;
-LAYOUT_SIZE(ScreenSize, 4);
-
-/* One step of the open and close animation of a box. */
-typedef struct {
-    s32 scale;
-    s32 h;
-} BoxFrame;
-LAYOUT_SIZE(BoxFrame, 8);
-
-/* One texture: color mode, VRAM position and CLUT position. */
-typedef struct {
-    u16 mode;
-    s16 x, y;
-    u16 cx, cy;
-} TexInfo;
-LAYOUT_SIZE(TexInfo, 0xA);
-
-typedef struct {
-    s16 unk0;
-    s16 unk2[3];
-} TeamSlot;
-
-typedef struct {
-    TeamSlot unk0[3];
-    u8 unk18;
-    u8 unk19;
-} TeamRec;
-LAYOUT_SIZE(TeamRec, 0x1A);
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} VmWager;
-LAYOUT_SIZE(VmWager, 0x10);
-
-typedef struct {
-    u8 b0, b1, b2, b3;
-} WagerOpponent;
-LAYOUT_SIZE(WagerOpponent, 4);
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-} ModelAnim;
-LAYOUT_SIZE(ModelAnim, 0xC);
-
-/* The animation list of a model. The length is not known. */
-typedef struct {
-    IntPair e[1];
-} ModelAnimList;
-
-/* A GPU packet that sets the texture page. */
-typedef struct {
-    u8 unk0[3];
-    u8 len;
-    u32 code;
-} TpagePrim;
-LAYOUT_SIZE(TpagePrim, 8);
-
-/* The vibration state of one pad. b[1] and b[2] are the two motors. */
-typedef struct {
-    u8 b[4];
-} PadVibration;
-LAYOUT_SIZE(PadVibration, 4);
-
-typedef struct {
-    PadVibration e[4];
-} PadVibrationPort;
-LAYOUT_SIZE(PadVibrationPort, 0x10);
-
-/* The header of a TIM picture with no CLUT. Debug_SaveScreenshot writes it to a
-   file as raw bytes. */
-typedef struct {
-    u32 id;
-    u32 flag;
-    u32 size;
-    s16 x, y, w, h;
-} TimHeader;
-LAYOUT_SIZE(TimHeader, 0x14);
-
-/* The lengths of the tables of the option menu: its pages, and the sprites of
-   each page. JP has other pages and fewer sprites. */
-#ifdef VERSION_JP
-#define OPT_MENU_PAGES 4
-#define OPT_MENU_SPRITES 16
-#define OPT_MAIN_ROWS 2
-#define OPT_MAIN_SPRITES 6
-#define OPT_SURRENDER_SPRITES 5
-#define OPT_BATTLE_SPRITES 8
-#define OPT_SOUND_SPRITES 8
-#else
-#define OPT_MENU_PAGES 6
-#define OPT_MENU_SPRITES 18
-#define OPT_MAIN_ROWS 1
-#define OPT_MAIN_SPRITES 10
-#define OPT_SURRENDER_SPRITES 7
-#define OPT_BATTLE_SPRITES 12
-#define OPT_SOUND_SPRITES 12
-#endif
-
-#ifdef VERSION_US
-/* The question that the game asks when a pad is missing. */
-typedef struct {
-    s32 state;
-    s32 cursor;
-    s32 confirm;
-    s32 padIndex;
-} PadPauseState;
-LAYOUT_SIZE(PadPauseState, 0x10);
-#endif
+#include "exe_types.h"
 
 /* ----------------------------------------------------------- .rodata */
 
@@ -553,7 +125,7 @@ extern void (*D_80052388[OPT_MENU_PAGES])(void); /* US 0x80052388, JP 0x8005082C
 
 extern s32 D_8005AC38; /* US 0x8005AC38, JP 0x800600DC */
 extern void (*D_8005AC3C)(void); /* US 0x8005AC3C, JP 0x800601B4 */
-extern u8 D_8005AC40[]; /* US 0x8005AC40, JP 0x800601C0 */
+extern u8 D_8005AC40[4]; /* US 0x8005AC40, JP 0x800601C0 */
 #ifdef VERSION_US
 extern s32 D_8005AC48; /* US 0x8005AC48, JP - */
 #endif
@@ -566,15 +138,14 @@ extern s32 gPadPaused; /* US 0x8005ACA8, JP - */
 extern u16 D_8005ACAC; /* US 0x8005ACAC, JP 0x80060450 */
 extern u16 D_8005ACAE; /* US 0x8005ACAE, JP 0x800647E8 */
 extern s32 gMoviePlaying; /* US 0x8005ACB0, JP 0x80064838 */
-extern u8 D_8005B2F8[]; /* US 0x8005B2F8, JP 0x800657A0 */
-extern u8 D_8006FB18[]; /* US 0x8006FB18, JP 0x80079FC0 */
+extern u8 D_8005B2F8[2][0x14820]; /* US 0x8005B2F8, JP 0x800657A0. One packet area for each frame buffer */
 #ifdef VERSION_US
 extern s32 D_80084338[2]; /* US 0x80084338, JP - */
 #endif
 extern BattleSetup gBattleSetup; /* US 0x80084340, JP 0x8008E7F8 */
 extern SaveData gSave[2]; /* US 0x80084350, JP 0x8008F600. One block for each card port */
 extern u8 D_80086350[3]; /* US 0x80086350, JP 0x800911CC */
-extern u8 D_80086358[]; /* US 0x80086358, JP 0x800919E8 */
+extern u8 D_80086358[8]; /* US 0x80086358, JP 0x800919E8 */
 extern SessionRec D_80086360[2]; /* US 0x80086360, JP 0x80091FE0 */
 #ifdef VERSION_US
 extern u32 D_80086430; /* US 0x80086430, JP - */
@@ -590,7 +161,7 @@ extern s32 D_80086488; /* US 0x80086488, JP 0x80093190 */
 extern s32 gSoftReset; /* US 0x8008648C, JP - */
 #endif
 extern GameOptions gOptionSets[2]; /* US 0x80086490, JP 0x80093268 */
-extern u8 D_800864A0[]; /* US 0x800864A0, JP 0x80093278 */
+extern u8 D_800864A0[0x2004]; /* US 0x800864A0, JP 0x80093278 */
 extern s32 D_800884A4; /* US 0x800884A4, JP 0x8009594C */
 extern s32 D_800884A8; /* US 0x800884A8, JP 0x80095958 */
 extern GsBOXF D_800884B0; /* US 0x800884B0, JP 0x80095960 */
@@ -604,13 +175,13 @@ extern s32 gSndActive; /* US 0x800884DC, JP - */
 extern s32 D_800884E0; /* US 0x800884E0, JP 0x800959E4 */
 extern s32 D_800884E4; /* US 0x800884E4, JP 0x800959E8 */
 extern GsBOXF D_800884F0; /* US 0x800884F0, JP 0x80095B78 */
-extern u8 D_80088500[]; /* US 0x80088500, JP 0x80095B98 */
+extern u8 D_80088500[0x190]; /* US 0x80088500, JP 0x80095B98 */
 extern GameOptions gOptions; /* US 0x80088690, JP 0x80095D28 */
 extern GsOT_TAG D_80088698[2][16]; /* US 0x80088698, JP 0x80095D50 */
 extern GsOT_TAG D_80088718[2][1024]; /* US 0x80088718, JP 0x80095DD0 */
 extern SoundOptions gSoundOptions; /* US 0x8008A718, JP 0x80097DD0 */
-extern u8 D_8008A728[]; /* US 0x8008A728, JP 0x80097DF0 */
-extern u8 D_8008A730[]; /* US 0x8008A730, JP 0x80097E0C */
+extern u8 D_8008A728[7]; /* US 0x8008A728, JP 0x80097DF0 */
+extern u8 D_8008A730[6]; /* US 0x8008A730, JP 0x80097E0C */
 #ifdef VERSION_US
 extern PadPauseState D_8008A738; /* US 0x8008A738, JP - */
 #endif
@@ -669,7 +240,7 @@ extern s32 gBattleCtx[15]; /* US 0x8008A998, JP 0x8009BA70 */
 extern GsF_LIGHT D_8008A9D8[3]; /* US 0x8008A9D8, JP 0x8009BB00 */
 extern s32 D_8008AA08; /* US 0x8008AA08, JP 0x80060348 */
 extern s32 D_8008AA0C; /* US 0x8008AA0C, JP 0x80060370 */
-extern u8 D_8008AA10[]; /* US 0x8008AA10, JP 0x80093220 */
+extern u8 D_8008AA10[0x44]; /* US 0x8008AA10, JP 0x80093220 */
 extern PadVibrationPort D_8008AA58[2]; /* US 0x8008AA58, JP 0x80095978 */
 extern u8 *D_8008AA78; /* US 0x8008AA78, JP 0x8009595C */
 extern s32 D_8008AA80; /* US 0x8008AA80, JP 0x80092148 */
@@ -699,7 +270,7 @@ extern VECTOR D_8008C880; /* US 0x8008C880, JP 0x8008F560 */
 extern s32 D_8008C898; /* US 0x8008C898, JP 0x8008F588 */
 extern s32 D_8008C89C; /* US 0x8008C89C, JP 0x8008F5F4 */
 extern SVECTOR gModelHitPos[2]; /* US 0x8008C8A0, JP 0x80091108 */
-extern MATRIX D_8008C8B0[]; /* US 0x8008C8B0, JP 0x800911D0 */
+extern MATRIX D_8008C8B0[60]; /* US 0x8008C8B0, JP 0x800911D0 */
 extern s32 D_8008D030[2][60]; /* US 0x8008D030, JP 0x80091A40 */
 extern s32 D_8008D210[2][60]; /* US 0x8008D210, JP 0x80091C20 */
 extern s32 D_8008D3F0[2][60]; /* US 0x8008D3F0, JP 0x80091E00 */
@@ -721,7 +292,7 @@ extern s16 D_8008D768[2]; /* US 0x8008D768, JP 0x8009BA58 */
 extern s32 D_8008D76C; /* US 0x8008D76C, JP 0x8009BA68 */
 extern CardPort gCardPort[2]; /* US 0x8008D770, JP 0x800600E8 */
 extern CardRequest gCardRequest; /* US 0x8008D800, JP 0x80060188 */
-extern TexInfo gTextures[]; /* US 0x8008D830, JP 0x80060260 */
+extern TexInfo gTextures[20]; /* US 0x8008D830, JP 0x80060260 */
 extern GsCOORDINATE2 D_8008D8F8[2][100]; /* US 0x8008D8F8, JP 0x80060968 */
 extern SVECTOR D_80091778[2][100]; /* US 0x80091778, JP 0x80064840 */
 extern TeamRec gTeam[2]; /* US 0x80091DB8, JP 0x80064E88 */
@@ -731,7 +302,7 @@ extern GsCOORDINATE2 gModelCoords[6]; /* US 0x80091DF8, JP 0x80064EE0 */
 extern SVECTOR gModelRots[6]; /* US 0x80092028, JP 0x80065128 */
 extern SVECTOR D_80092058; /* US 0x80092058, JP 0x80065798 */
 extern s32 D_80092060; /* US 0x80092060, JP 0x8008E808 */
-extern s32 D_80092068[]; /* US 0x80092068, JP 0x8008F550 */
+extern s32 D_80092068[4]; /* US 0x80092068, JP 0x8008F550 */
 extern POLY_G4 D_80092078; /* US 0x80092078, JP 0x80091158 */
 extern s32 D_800920A0[2][15]; /* US 0x800920A0, JP 0x80091950 */
 extern IntPair D_80092118[4]; /* US 0x80092118, JP 0x800919C8 */
@@ -751,7 +322,7 @@ extern GsBOXF gBoxes[4]; /* US 0x800931F8, JP 0x80098FF8 */
 extern ModelAnim gModelAnims[2]; /* US 0x80093238, JP 0x80099050 */
 extern CardDirEntry gCardDir[2][15]; /* US 0x80093250, JP 0x80099090 */
 extern s32 D_80093700; /* US 0x80093700, JP 0x800995A0 */
-extern u8 D_80093708[]; /* US 0x80093708, JP 0x8009AE08 */
+extern u8 D_80093708[0xB0]; /* US 0x80093708, JP 0x8009AE08 */
 extern s32 D_800937B8; /* US 0x800937B8, JP 0x8009AEC0 */
 extern s32 D_800937BC; /* US 0x800937BC, JP 0x8009AFA4 */
 extern s32 gXaDone; /* US 0x800937C0, JP 0x8009B968 */
@@ -766,7 +337,7 @@ extern void (*D_8009384C)(void); /* US 0x8009384C, JP 0x8008E818 */
 extern void (*D_80093850)(void); /* US 0x80093850, JP 0x8008E81C */
 extern u8 gAttractToggle; /* US 0x80093854, JP 0x80093194 */
 extern AttractExit gAttractSkip; /* US 0x80093858, JP 0x8009B9D0 */
-extern WagerOpponent gWagerOpponents[]; /* US 0x80093860, JP 0x8009BA28 */
+extern WagerOpponent gWagerOpponents[3]; /* US 0x80093860, JP 0x8009BA28 */
 extern u8 D_8009386C; /* US 0x8009386C, JP 0x8009BAB0 */
 extern s32 D_80093870; /* US 0x80093870, JP 0x8008E820 */
 extern s32 gOptMenuResult; /* US 0x80093874, JP 0x80091180 */
@@ -782,18 +353,18 @@ extern s32 D_800938B4; /* US 0x800938B4, JP - */
 #endif
 extern u8 D_8009D650[2]; /* US 0x8009D650, JP 0x800601E8 */
 extern GsRVIEW2 D_8009D658; /* US 0x8009D658, JP 0x80060350 */
-extern s16 D_8009D678[3]; /* US 0x8009D678, JP 0x80091100 */
+extern s16 D_8009D678[4]; /* US 0x8009D678, JP 0x80091100 */
 extern GsCOORDINATE2 D_8009D680; /* US 0x8009D680, JP 0x800919F0 */
 extern SVECTOR D_8009D6D0; /* US 0x8009D6D0, JP 0x80093180 */
 extern u16 D_8009D6D8; /* US 0x8009D6D8, JP 0x80093204 */
-extern GsDOBJ2 D_8009D6E0[]; /* US 0x8009D6E0, JP 0x80095280 */
+extern GsDOBJ2 D_8009D6E0[SHOT_OBJS]; /* US 0x8009D6E0, JP 0x80095280 */
 #ifdef VERSION_JP
 extern u32 D_8009D700; /* US 0x8009D700, JP 0x800958D8. JP has a u32 */
 #else
 extern u8 D_8009D700; /* US 0x8009D700, JP 0x800958D8. JP has a u32 */
 #endif
-extern s16 D_8009D708[3]; /* US 0x8009D708, JP 0x80097E00 */
-extern s16 D_8009D710[3]; /* US 0x8009D710, JP 0x80097E28 */
+extern s16 D_8009D708[4]; /* US 0x8009D708, JP 0x80097E00 */
+extern s16 D_8009D710[4]; /* US 0x8009D710, JP 0x80097E28 */
 #ifdef VERSION_JP
 extern u8 D_80060200_jp; /* US -, JP 0x80060200 */
 extern s32 D_80097DF8_jp; /* US -, JP 0x80097DF8 */
@@ -811,7 +382,17 @@ extern GsSPRITE D_80092248; /* US 0x80092248, JP 0x80095AD0. It is gSprites[6]. 
 extern GsSPRITE D_800922B4; /* US 0x800922B4, JP 0x80095B3C. It is gSprites[9]. */
 extern u8 D_80084670[]; /* US 0x80084670, JP 0x8008F910. It is gSave[0].unk320. */
 extern char D_800863AC[][0x68]; /* US 0x800863AC, JP 0x8009202C. It is D_80086360[].unk4C, with the step of the record. */
-extern s16 D_8008A756; /* US 0x8008A756, JP 0x80098FC6. It is gFade.unk6. */
-extern s32 D_8008A75C; /* US 0x8008A75C, JP 0x80098FCC. It is gFade.unkC. */
-extern s32 D_8008A760; /* US 0x8008A760, JP 0x80098FD0. It is gFade.unk10. */
+
+/* The exe itself uses the next three, and its C defines gFade. So the name in
+   the assembly is a place in gFade, and no symbol map needs these names.
+   gendata.py does not read __asm__. */
+#if defined(PSX) && !defined(GENDATA_SCAN)
+extern s16 D_8008A756 __asm__("gFade+6"); /* US 0x8008A756, JP 0x80098FC6 */
+extern s32 D_8008A75C __asm__("gFade+12"); /* US 0x8008A75C, JP 0x80098FCC */
+extern s32 D_8008A760 __asm__("gFade+16"); /* US 0x8008A760, JP 0x80098FD0 */
+#else
+#define D_8008A756 gFade.unk6
+#define D_8008A75C gFade.unkC
+#define D_8008A760 gFade.unk10
+#endif
 #endif

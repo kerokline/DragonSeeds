@@ -87,9 +87,13 @@ the result in the doc it belongs to.
        VS 30, and SM 55 (1,065 definitions). The SM lane wrote a
        generator for its header, data files and configs.
      - Left from step 2, in this order:
-       1. The BSS of the exe (see below). The native link needs it.
-       2. The pin of json-c, and the groups of objects over all images
+       1. The groups of objects over all images
           ([`native-data.md`](native-data.md), "Decisions").
+       2. Teach `tools/native/datamap.py` the BSS files. It reads asm
+          labels, so `config/data-map.txt` has no row for a game BSS
+          object now, and 157 US library rows have no JP pair. It must
+          also read the `LIB_BSS` and `LIB_LABEL` lines of
+          `src/main/bss_jp.c`.
      - `gendata.py` supports floats and bit fields (2026-12-22), and
        the last four objects of SM are in C. No game object with a
        value is asm now. The two PS1 compilers lay out a bit field in
@@ -117,12 +121,19 @@ the result in the doc it belongs to.
        work variables. The ends of `D_800EB8F8`, `D_800C689C`,
        `D_800C4ACC`, `D_800C8E1C` and `D_800C9108` have weak evidence.
        The purpose tags come from the C, not from a run of the game.
-     - The BSS of the exe is still one asm segment
-       ([`native-data.md`](native-data.md), "The BSS of the exe"). The
-       native link needs a definition for each BSS object, so do this
-       before step 3. Settle the types and ends on US first: 20 objects
-       run over the next label, 13 have no length, and 29 labels have
-       no declaration. JP has game and library objects mixed.
+     - The US game BSS is in C (2026-12-22): `src/main/bss.c` and
+       `src/main/bss_shot.c` ([`native-data.md`](native-data.md), "The
+       BSS of the exe"). A native link of the US set has a definition
+       for each BSS object. The JP game BSS is in C too:
+       `src/main/bss_jp.c` and `src/main/bss_text_jp.c`. `bss_jp.c` also
+       defines 166 library labels for the PS1 only, because game and
+       library objects are mixed on JP. The same section has the list
+       of ends with weak evidence. A link of a full native set is not
+       tested on either disc. The comment "There are no C segments
+       yet" in `config/slps_015.14.yaml` is out of date. A
+       new BSS file must have a name that starts with `bss`, so that
+       the `Makefile` gives it `-fno-common`, and it must include
+       `exe.h` last.
      - To check by a person: the 8 bytes at US `0x800523A0` (JP
        `0x8005083C`) are counted as library data from their form only.
        The tags of `D_80051948` and `D_8005228C`, and the ends of

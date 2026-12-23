@@ -26,12 +26,12 @@ void Gfx_InitOts(void) {
     D_8005ACAE = 5;
     D_8008A848 = 11;
     D_8008A84A = 13;
-    GsSetWorkBase(D_8005B2F8);
+    GsSetWorkBase(D_8005B2F8[0]);
     GsClearOt(0, D_8005ACAC, &gOt0[0]);
     GsClearOt(0, D_8005ACAE, &gOt1[0]);
     GsClearOt(0, D_8008A848, &gOt2[0]);
     GsClearOt(0, D_8008A84A, &gOt3[0]);
-    GsSetWorkBase(D_8006FB18);
+    GsSetWorkBase(D_8005B2F8[1]);
     GsClearOt(0, D_8005ACAC, &gOt0[1]);
     GsClearOt(0, D_8005ACAE, &gOt1[1]);
     GsClearOt(0, D_8008A848, &gOt2[1]);

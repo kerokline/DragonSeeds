@@ -282,8 +282,16 @@ sufficient.
 
 - Only the exe has BSS: 237 US game objects (232,776 bytes). The overlays keep
   their zero variables in `.data`.
-- The PS1 build takes BSS from one asm file (`main_bss`), with one `.space` for
-  each label. The linker puts it after `.data`.
+- The US game BSS is in C since 2026-12-22 ([`native-data.md`](native-data.md),
+  "The BSS of the exe"). The tables of this file have the counts from before
+  that change, when the tool read the labels of one asm file.
+  `config/data-map.txt` has no row for a US game BSS object now, so a JP row
+  there does not show its US pair. `include/exe.h` gives both addresses.
+  `datamap.py` does not read the BSS files yet.
+- The JP game BSS is in C too, with the library labels between the game
+  objects. So `config/data-map.txt` has no row for a JP game BSS object, and
+  157 US library rows have no JP pair there now.
+  `git show 78d2e43:config/data-map.txt` has the old rows.
 - The US exe file stores the zeros of BSS. The JP file stops at `0x80060800`.
   `tools/pad_exe.py` writes the zeros that each file has (comments in
   `config/slus_007.34.yaml` and `config/slps_015.14.yaml`).
@@ -370,6 +378,8 @@ that is still asm, library data included. The columns are `image`, `section`,
 - **The meaning of the 30 fixed addresses**, and which file is at each one.
 - **Offsets that are not addresses.** A word that counts bytes from a base is
   a plain number here.
-- **The owner of 8 JP BSS objects** (44,845 bytes). No code names them.
+- **The owner of 8 JP BSS objects** (44,845 bytes). Answered by the JP BSS
+  lane ([`native-data.md`](native-data.md), "The BSS of the exe"): seven are
+  places inside game objects, and one is in the library range.
 - **Element types of the text.** The kind says "glyph text", but 415 US text
   objects have no declaration.

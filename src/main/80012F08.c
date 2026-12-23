@@ -178,7 +178,7 @@ void Game_Main(void) {
         GsSortOt(&gOt1[D_800972FC], &gOt0[D_800972FC]);
         GsSortOt(&gOt2[D_800972FC], &gOt0[D_800972FC]);
         GsSortOt(&gOt3[D_800972FC], &gOt0[D_800972FC]);
-        D_80097480 = D_8005B2F8 + D_800972FC * 0x14820;
+        D_80097480 = D_8005B2F8[D_800972FC];
         Pad_SetupVibration(0, D_8008AA10);
         Pad_SetupVibration(0x10, D_8008AA10 + 0x22);
         Pad_Update(D_8008AA10, D_8008AA10 + 0x22);
