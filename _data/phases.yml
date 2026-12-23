@@ -1,7 +1,7 @@
 # The project phases (docs/PLAN.md, section 3, on main) and their state.
 # docs/STATUS.md on main is the authoritative state. Update this file when
 # STATUS.md changes. state: done, active or not started.
-updated: 2026-12-21
+updated: 2026-12-23
 phases:
   - name: "0. Disc inventory"
     state: done
@@ -14,13 +14,13 @@ phases:
     note: Both exes and all fourteen overlays rebuild to their retail SHA-1. The US exe game code is split into 8 source files. One part and the SDK are not split into files yet.
   - name: "3. Matching"
     state: active
-    note: "All 543 US game functions are matched after fourteen rounds. Two more functions are hand-written assembly, and the SDK library is not decompiled. The US game text is decoded, and 202 functions and objects have names. The next work is the refactor targets and the last two Japanese functions."
+    note: "All 543 US game functions are matched after fourteen rounds. Two more functions are hand-written assembly, and the SDK library stays assembly. The US game text is decoded, and a second naming pass gave names to 418 functions and 235 objects. The next work on this C is the refactor targets."
   - name: "4. Japanese disc"
     state: active
-    note: "The Japanese disc builds from the same C. 532 of 534 Japanese game functions match. The two open functions are the save screen of JOB/SM.X and one function of JOB/VS.X. 217 of 543 C files need a VERSION_JP conditional. The Japanese codes for kana, letters and digits are decoded."
+    note: "The Japanese disc builds from the same C. All 534 Japanese game functions match since round 15. 219 C files have a VERSION_JP conditional. The Japanese codes for kana, letters and digits are decoded. The kanji are not."
   - name: "5. Native build"
-    state: not started
-    note: The same C, built as a 64-bit program for Windows first.
+    state: active
+    note: "The game C of each disc links as one 64-bit program, and the program loads the game data of your disc. It has no picture, no input and no sound yet, so it stops at the first library function that is not ready. The game data is defined in C with no values in the repository. See the Native build page."
   - name: "6. Launcher"
     state: not started
     note: Finds your disc, checks it, and starts the game.
