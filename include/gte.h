@@ -18,7 +18,13 @@
  * An operation waits two instructions for the loads before it, so each
  * operation macro starts with two nops. The operation is written as
  * "cop2 <imm25>": the assembler makes 0x4A000000 | imm25.
+ *
+ * PS1 build (PSX): the asm statements. Host build: each macro is a call to a
+ * function of the platform layer (native/platform/). The GTE registers have no
+ * place on a host, so the platform layer must hold them.
  */
+
+#ifdef PSX
 
 /* Load one SVECTOR (8 bytes) into V0. */
 #define gte_ldv0(r0)                                                          \
@@ -81,5 +87,92 @@
                      :                                                        \
                      : "r"(r0)                                                \
                      : "memory")
+
+/* Load one SVECTOR (8 bytes) into V1. */
+#define gte_ldv1(r0)                                                          \
+    __asm__ volatile("lwc2 $2, 0(%0)\n\t"                                     \
+                     "lwc2 $3, 4(%0)"                                         \
+                     :                                                        \
+                     : "r"(r0))
+
+/* Load one SVECTOR (8 bytes) into V2. */
+#define gte_ldv2(r0)                                                          \
+    __asm__ volatile("lwc2 $4, 0(%0)\n\t"                                     \
+                     "lwc2 $5, 4(%0)"                                         \
+                     :                                                        \
+                     : "r"(r0))
+
+/* Store SXY0 (one screen XY, 4 bytes). */
+#define gte_stsxy0(r0)                                                        \
+    __asm__ volatile("swc2 $12, 0(%0)" : : "r"(r0) : "memory")
+
+/* Store SXY0, SXY1, SXY2 to the xy fields of a POLY_FT3 or POLY_FT4. */
+#define gte_stsxy3_ft4(r0)                                                    \
+    __asm__ volatile("swc2 $12, 8(%0)\n\t"                                    \
+                     "swc2 $13, 16(%0)\n\t"                                   \
+                     "swc2 $14, 24(%0)"                                       \
+                     :                                                        \
+                     : "r"(r0)                                                \
+                     : "memory")
+
+/* Store SXY0, SXY1, SXY2 to the xy fields of a POLY_GT3 or POLY_GT4. */
+#define gte_stsxy3_gt3(r0)                                                    \
+    __asm__ volatile("swc2 $12, 8(%0)\n\t"                                    \
+                     "swc2 $13, 20(%0)\n\t"                                   \
+                     "swc2 $14, 32(%0)"                                       \
+                     :                                                        \
+                     : "r"(r0)                                                \
+                     : "memory")
+
+/* PSY-Q gte_stszotz: OTZ = SZ3 >> 2. */
+#define gte_stszotz(r0)                                                       \
+    __asm__ volatile("mfc2 $12, $19\n\t"                                      \
+                     "nop\n\t"                                                \
+                     "sra $12, $12, 2\n\t"                                    \
+                     "sw $12, 0(%0)"                                          \
+                     :                                                        \
+                     : "r"(r0)                                                \
+                     : "$12", "memory")
+
+/* Store IR0 (4 bytes). PsyQ name gte_stdp (from memory: a guess, check it). */
+#define gte_stdp(r0) __asm__ volatile("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+
+#else
+
+void Psx_gte_ldv0(const void *r0);
+void Psx_gte_ldv1(const void *r0);
+void Psx_gte_ldv2(const void *r0);
+void Psx_gte_ldv3c(const void *r0);
+void Psx_gte_rtps(void);
+void Psx_gte_rtpt(void);
+void Psx_gte_avsz3(void);
+void Psx_gte_stsxy(void *r0);
+void Psx_gte_stsxy0(void *r0);
+void Psx_gte_stsxy3c(void *r0);
+void Psx_gte_stsxy3_ft4(void *r0);
+void Psx_gte_stsxy3_gt3(void *r0);
+void Psx_gte_stsz(void *r0);
+void Psx_gte_stsz3c(void *r0);
+void Psx_gte_stszotz(void *r0);
+void Psx_gte_stdp(void *r0);
+
+#define gte_ldv0(r0) Psx_gte_ldv0(r0)
+#define gte_ldv1(r0) Psx_gte_ldv1(r0)
+#define gte_ldv2(r0) Psx_gte_ldv2(r0)
+#define gte_ldv3c(r0) Psx_gte_ldv3c(r0)
+#define gte_rtps() Psx_gte_rtps()
+#define gte_rtpt() Psx_gte_rtpt()
+#define gte_avsz3() Psx_gte_avsz3()
+#define gte_stsxy(r0) Psx_gte_stsxy(r0)
+#define gte_stsxy0(r0) Psx_gte_stsxy0(r0)
+#define gte_stsxy3c(r0) Psx_gte_stsxy3c(r0)
+#define gte_stsxy3_ft4(r0) Psx_gte_stsxy3_ft4(r0)
+#define gte_stsxy3_gt3(r0) Psx_gte_stsxy3_gt3(r0)
+#define gte_stsz(r0) Psx_gte_stsz(r0)
+#define gte_stsz3c(r0) Psx_gte_stsz3c(r0)
+#define gte_stszotz(r0) Psx_gte_stszotz(r0)
+#define gte_stdp(r0) Psx_gte_stdp(r0)
+
+#endif
 
 #endif

@@ -10,9 +10,6 @@ s16 SsVabTransBody(u8 *body);
 void SsVabTransCompleted(s32 arg);
 s16 SsSeqOpen(u8 *seq, s16 vab);
 void SsSeqSetVol(s16 seq, s32 l, s32 r);
-extern s32 D_80160004;
-extern s32 D_80160008;
-extern s32 D_8016000C;
 
 /* US 0x800187F4 */
 void Snd_LoadBgm(s32 idx) {

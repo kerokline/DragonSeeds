@@ -58,52 +58,6 @@ typedef struct {
 #define getaddr(_p) (((P_TAG *)(_p))->addr)
 #define addPrim(_ot, _p) setaddr(_p, getaddr(_ot)), setaddr(_ot, _p)
 
-/* GTE forms of this function that include/gte.h does not have yet.
- * Same style as gte.h; the names are the PSY-Q names. */
-#define gte_ldv1(r0)                                                          \
-    __asm__ volatile("lwc2 $2, 0(%0)\n\t"                                     \
-                     "lwc2 $3, 4(%0)"                                         \
-                     :                                                        \
-                     : "r"(r0))
-
-#define gte_ldv2(r0)                                                          \
-    __asm__ volatile("lwc2 $4, 0(%0)\n\t"                                     \
-                     "lwc2 $5, 4(%0)"                                         \
-                     :                                                        \
-                     : "r"(r0))
-
-/* Store SXY0. */
-#define gte_stsxy0(r0)                                                        \
-    __asm__ volatile("swc2 $12, 0(%0)" : : "r"(r0) : "memory")
-
-/* Store SXY0, SXY1, SXY2 to the xy fields of a POLY_FT3 or POLY_FT4. */
-#define gte_stsxy3_ft4(r0)                                                    \
-    __asm__ volatile("swc2 $12, 8(%0)\n\t"                                    \
-                     "swc2 $13, 16(%0)\n\t"                                   \
-                     "swc2 $14, 24(%0)"                                       \
-                     :                                                        \
-                     : "r"(r0)                                                \
-                     : "memory")
-
-/* Store SXY0, SXY1, SXY2 to the xy fields of a POLY_GT3 or POLY_GT4. */
-#define gte_stsxy3_gt3(r0)                                                    \
-    __asm__ volatile("swc2 $12, 8(%0)\n\t"                                    \
-                     "swc2 $13, 20(%0)\n\t"                                   \
-                     "swc2 $14, 32(%0)"                                       \
-                     :                                                        \
-                     : "r"(r0)                                                \
-                     : "memory")
-
-/* PSY-Q gte_stszotz: OTZ = SZ3 >> 2. The 22 mfc2 of this function. */
-#define gte_stszotz(r0)                                                       \
-    __asm__ volatile("mfc2 $12, $19\n\t"                                      \
-                     "nop\n\t"                                                \
-                     "sra $12, $12, 2\n\t"                                    \
-                     "sw $12, 0(%0)"                                          \
-                     :                                                        \
-                     : "r"(r0)                                                \
-                     : "$12", "memory")
-
 void Model_SetObjPos(GsDOBJ2 *obj, s32 x, s32 y, s32 z);
 void *memset(void *arg0, s32 arg1, s32 arg2);
 void Fx_DrawChargeFire10(s16 arg0);

@@ -35,7 +35,7 @@ void GsSortObject4(GsDOBJ2 *obj, GsOT *ot, s32 shift, u32 *scratch);
  * that splat gives to the JP address. */
 #define D_800EE5B8 D_800EC130
 #endif
-extern S800EE5B8 D_800EE5B8[2];
+extern S800EE5B8 D_800EE5B8[2] IN_IMAGE(vs);
 
 static inline void Model_ResetCoord(GsDOBJ2 *obj) {
     MATRIX m;

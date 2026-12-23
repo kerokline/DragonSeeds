@@ -26,6 +26,13 @@ void native_gte_stsxy(void *);
 void native_gte_stsxy3c(void *);
 void native_gte_stsz(void *);
 void native_gte_stsz3c(void *);
+void native_gte_ldv1(const void *);
+void native_gte_ldv2(const void *);
+void native_gte_stsxy0(void *);
+void native_gte_stsxy3_ft4(void *);
+void native_gte_stsxy3_gt3(void *);
+void native_gte_stszotz(void *);
+void native_gte_stdp(void *);
 #define gte_ldv0(r0) native_gte_ldv0(r0)
 #define gte_ldv3c(r0) native_gte_ldv3c(r0)
 #define gte_rtps() native_gte_rtps()
@@ -35,6 +42,13 @@ void native_gte_stsz3c(void *);
 #define gte_stsxy3c(r0) native_gte_stsxy3c(r0)
 #define gte_stsz(r0) native_gte_stsz(r0)
 #define gte_stsz3c(r0) native_gte_stsz3c(r0)
+#define gte_ldv1(r0) native_gte_ldv1(r0)
+#define gte_ldv2(r0) native_gte_ldv2(r0)
+#define gte_stsxy0(r0) native_gte_stsxy0(r0)
+#define gte_stsxy3_ft4(r0) native_gte_stsxy3_ft4(r0)
+#define gte_stsxy3_gt3(r0) native_gte_stsxy3_gt3(r0)
+#define gte_stszotz(r0) native_gte_stszotz(r0)
+#define gte_stdp(r0) native_gte_stdp(r0)
 
 /* Some C files have asm statements of their own. No header can remove them.
  * For the "asm out" measurement, spike.py writes a copy of the C files with

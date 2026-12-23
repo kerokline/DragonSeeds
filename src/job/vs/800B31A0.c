@@ -9,15 +9,6 @@ typedef struct {
 #define setaddr(_p0, _p1) (((P_TAG *)(_p0))->addr = (u32)(_p1))
 #define getaddr(_p) (((P_TAG *)(_p))->addr)
 
-/* Store SXY0, SXY1, SXY2 to the xy fields of a 10-word primitive. */
-#define gte_stsxy3_p10(r0)                                                    \
-    __asm__ volatile("swc2 $12, 8(%0)\n\t"                                    \
-                     "swc2 $13, 16(%0)\n\t"                                   \
-                     "swc2 $14, 24(%0)"                                       \
-                     :                                                        \
-                     : "r"(r0)                                                \
-                     : "memory")
-
 #define SPAD ((s32 *)0x1F800000)
 
 void RotMatrixZYX(SVECTOR *arg0, MATRIX *arg1);
@@ -242,7 +233,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         q[2].vz = q[3].vz = D_800C6E5C[k].unkC;
         gte_ldv3c(q);
         gte_rtpt();
-        gte_stsxy3_p10(&D_800C93F0[idx][j]);
+        gte_stsxy3_ft4(&D_800C93F0[idx][j]);
         gte_avsz3();
         gte_stsz(&sz0);
         gte_ldv0(&q[3]);
