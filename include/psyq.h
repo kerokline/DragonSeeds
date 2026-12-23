@@ -55,6 +55,15 @@ typedef struct {
 LAYOUT_SIZE(DRAWENV, 0x5C);
 
 typedef struct {
+    RECT disp;
+    RECT screen;
+    u8 isinter;
+    u8 isrgb24;
+    u8 pad0, pad1;
+} DISPENV;
+LAYOUT_SIZE(DISPENV, 0x14);
+
+typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
     s16 x0, y0;
@@ -165,7 +174,7 @@ extern s32 D_80094BE4; /* US 0x80094BE4, JP 0x8008F5F8 */
 extern s16 D_80097260[2]; /* US 0x80097260, JP 0x80060374 */
 extern s16 D_80097264[2]; /* US 0x80097264, JP 0x80060378 */
 extern DRAWENV D_80097278; /* US 0x80097278, JP 0x80093198 */
-extern RECT D_800972D8; /* US 0x800972D8, JP 0x80093208 */
+extern DISPENV D_800972D8; /* US 0x800972D8, JP 0x80093208 */
 extern s16 D_800972FC; /* US 0x800972FC, JP 0x8009B958 */
 extern u8 *D_80097480; /* US 0x80097480, JP 0x8008F574 */
 

@@ -466,6 +466,71 @@ ctest --test-dir build/native/us/gcc
   The library keeps PS1 addresses in it. A compare of memory with the emulator
   (milestone 5) must leave it out.
 
+**The start of the picture part is done for US and JP (measured 2026-12-23,
+US `SLUS_007.34`, JP `SLPS_015.14`).**
+
+```
+ctest --test-dir build/native/us/gcc -R picture
+```
+
+- The program runs through the start of the pads, the cards and the display. It
+  stops at `DsInit` of LIBDS, which `Cd_Init` calls. 37 more library functions
+  are complete, and 92 stop now. No window shows the picture yet.
+- **The model of the GPU** (`native/platform/gpu.c`) has the full VRAM and the
+  two ports of the PS1 GPU. `libgpu.c` writes the same words to them as the
+  library does. The model has the fill, the copies, the flat rectangle, the
+  settings and the display. Each other draw command stops the program with its
+  number: the polygons, the lines and the sprites are next.
+- `Gpu_SetListener` gives each word to a function before the model gets it. The
+  test uses it, and a second renderer can use it later.
+- **LIBGS and LIBGTE** (`libgs.c`, `libgte.c`): the start, the two frame buffers,
+  the ordering tables, the camera, the lights and the fog. `libgte.c` holds the
+  32 control registers of the GTE. The library has a sine table and a root
+  table. Formulas give the same numbers here.
+- **LIBPAD and the cards** (`libpad.c`): each port has no controller, because no
+  input device is ready. `MemCardInit`, `MemCardStart` and `_bu_init` have empty
+  bodies. They start a driver that works only after a command, and each function
+  that gives a command stops the program.
+- **The evidence.** The functions were read in the library asm of the US disc, and
+  the JP objects of LIBGS, LIBGPU and LIBGTE are the same.
+  `tools/native/picture_record.lua` records the boot in PCSX-Redux, up to the
+  first pass of the main loop. It also calls `GsSetRefView2` and
+  `GsSetFlatLight` 2,000 times with invented numbers. `picture-test record` makes
+  the same calls:
+
+| Disc | Cameras | Lights | Words in lists | Words to the control port | Images | Differences |
+|---|---|---|---|---|---|---|
+| US | 2,001 | 2,003 | 47 | 5 | 4 | 0 |
+| JP | 2,001 | 2,003 | 47 | 5 | 2 | 0 |
+
+- The compare also has 21 objects of LIBGS, the GTE control registers, and each
+  pixel of the VRAM at the end. The records stay in `build/` (CLAUDE.md, rule 1).
+  Give one to CMake with `-DPICTURE_RECORD=<file>`.
+- **An object that was too small.** `D_800972D8` had the type `RECT` (8 bytes), and
+  `PutDispEnv` reads and writes 0x14 bytes there. On a host that write goes into
+  the next object. The type is `DISPENV` now, and `src/main/80015520.c` still
+  matches on both discs.
+- **Tests.** `picture-test` also has a check with invented values and three stops.
+  All pass with GCC and clang in WSL and with clang on Windows, for both discs.
+  The address and undefined-behavior checks report nothing.
+- **Stops.** A camera with a parent object (`super`): only `src/job/vs/800C0D84.c`
+  uses it, and it needs `GsGetLw`. `SquareRoot0` with a negative number: the
+  library reads outside its table then. A camera more than 46,340 units from the
+  place that it looks at can cause this, if both are far from the center.
+- **Not checked.** These were read in the asm only: `GsInitGraph2`,
+  `GsSwapDispBuff`, `GsSortOt`, `ClearImage`, `StoreImage`, `MoveImage`, and a
+  display other than 320 x 240. A copy in the VRAM that overlaps its source. The
+  text that `ResetGraph` prints on a PS1 is left out.
+
+**Found for the next parts.**
+
+- `GsGetTimInfo` writes pointers into a `GsIMAGE`. Check the layout of that type on
+  a 64-bit host before you write the function.
+- In PCSX-Redux, a breakpoint does not stop at an address that Lua just wrote to
+  the PC. A script that repeats a call must prepare the next call itself.
+- A random formula in Lua must stay below 2^53. A larger product loses bits, and
+  the numbers repeat after a short time. Count the different lines of a record.
+
 #### The sound functions with no effect
 
 This is the tracked list of the exception to rule 4 (see "Decisions"). Remove a

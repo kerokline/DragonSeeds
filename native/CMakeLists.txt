@@ -99,12 +99,20 @@ add_executable(${GAME_PROGRAM}
   platform/interrupts.c
   platform/frame_clock.c
   platform/sound_no_device.c
+  platform/gpu.c
+  platform/libgpu.c
+  platform/libgte.c
+  platform/libgs.c
+  platform/libpad.c
   platform/ps1_addr.c
   platform/psyq_data.c
   platform/psyq_not_ready.c
   platform/gte_not_ready.c)
 target_include_directories(${GAME_PROGRAM} PRIVATE platform "${ROOT}/include" "${ROOT}/tools/native")
 target_link_libraries(${GAME_PROGRAM} PRIVATE json-c::json-c)
+if(NOT WIN32)
+  target_link_libraries(${GAME_PROGRAM} PRIVATE m)
+endif()
 target_compile_options(${GAME_PROGRAM} PRIVATE -std=gnu99 -Wall -Wextra)
 target_compile_definitions(${GAME_PROGRAM} PRIVATE
   VERSION_${VERSION_NAME} GAME_ENTRY=${GAME_PREFIX}Game_Main)
@@ -191,4 +199,37 @@ foreach(case IN ITEMS no-table wrong-sequence)
 endforeach()
 if(SOUND_RECORD)
   add_test(NAME sound-record COMMAND sound-test record "${SOUND_RECORD}")
+endif()
+
+# The test of the picture part: the model of the GPU, LIBGPU, and the start of
+# LIBGS and LIBGTE. The compare with the PS1 library needs a record from the
+# emulator. tools/native/picture_record.lua makes it. Give its path with
+# -DPICTURE_RECORD=<file>.
+set(PICTURE_RECORD "" CACHE FILEPATH "The record of the picture functions from the emulator, for the test.")
+add_executable(picture-test
+  tests/picture_test.c
+  platform/stop.c
+  platform/interrupts.c
+  platform/frame_clock.c
+  platform/ps1_addr.c
+  platform/psyq_data.c
+  platform/gpu.c
+  platform/libgpu.c
+  platform/libgte.c
+  platform/libgs.c)
+target_include_directories(picture-test PRIVATE platform "${ROOT}/include")
+target_compile_options(picture-test PRIVATE -std=gnu99 -Wall -Wextra)
+target_compile_definitions(picture-test PRIVATE VERSION_${VERSION_NAME})
+if(NOT WIN32)
+  target_link_libraries(picture-test PRIVATE m)
+endif()
+add_test(NAME picture-state COMMAND picture-test state)
+foreach(case IN ITEMS command link-0 loop)
+  add_test(NAME picture-stop-${case} COMMAND picture-test stop ${case})
+endforeach()
+set_property(TEST picture-stop-command PROPERTY PASS_REGULAR_EXPRESSION "sent the command 0x20 to the GPU")
+set_property(TEST picture-stop-link-0 PROPERTY PASS_REGULAR_EXPRESSION "has the link 0")
+set_property(TEST picture-stop-loop PROPERTY PASS_REGULAR_EXPRESSION "ordering table has a loop")
+if(PICTURE_RECORD)
+  add_test(NAME picture-record COMMAND picture-test record "${PICTURE_RECORD}")
 endif()
