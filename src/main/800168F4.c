@@ -1,12 +1,12 @@
 #include "common.h"
 #include "exe.h"
 
-s32 CdSync(s32 arg0, s32 arg1);
-s32 File_StartLoad(u8 *arg0, s32 arg1);
-s32 CdReadSync(s32 arg0, s32 arg1);
+s32 CdSync(s32 mode, u8 *result);
+s32 File_StartLoad(u8 *name, u8 *dst);
+s32 CdReadSync(s32 mode, u8 *result);
 
 /* US 0x800168F4 */
-s32 File_Load(u8 *name, s32 dest) {
+s32 File_Load(u8 *name, u8 *dest) {
     s32 r;
     s32 e;
 

@@ -3,7 +3,7 @@
 #   cmake -S native -B build/native/us/gcc -G Ninja -DCMAKE_C_COMPILER=gcc
 #   cmake --build build/native/us/gcc
 #   python3 tools/native/nativedata.py json --version us
-#   build/native/us/gcc/dragon-seeds-us --data build/us/native/data
+#   build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue>
 #
 # It makes one x86-64 program from the exe and the seven overlays of one disc.
 # The build needs Python 3.8, a C compiler (GCC or clang) and json-c, and no
@@ -104,6 +104,9 @@ add_executable(${GAME_PROGRAM}
   platform/libgte.c
   platform/libgs.c
   platform/libpad.c
+  platform/libapi.c
+  platform/disc_image.c
+  platform/libcd.c
   platform/ps1_addr.c
   platform/psyq_data.c
   platform/psyq_not_ready.c
@@ -232,4 +235,45 @@ set_property(TEST picture-stop-link-0 PROPERTY PASS_REGULAR_EXPRESSION "has the 
 set_property(TEST picture-stop-loop PROPERTY PASS_REGULAR_EXPRESSION "ordering table has a loop")
 if(PICTURE_RECORD)
   add_test(NAME picture-record COMMAND picture-test record "${PICTURE_RECORD}")
+endif()
+
+# The test of the CD part. The test makes a small disc with invented files. Two more
+# checks need the disc of the player: give its .cue file with -DDISC=<file>. Then
+# -DFILES_RECORD=<file> gives the record from the emulator, which
+# tools/native/files_record.lua makes, and -DDISC_LIST=<file> gives the output of
+# `python tools/disc.py ls --hash <cue>`.
+set(DISC "" CACHE FILEPATH "The disc of the player, for the test.")
+set(DISC_LIST "" CACHE FILEPATH "The list of the files on the disc with SHA-1, for the test.")
+set(FILES_RECORD "" CACHE FILEPATH "The record of the CD functions from the emulator, for the test.")
+add_executable(files-test
+  tests/files_test.c
+  platform/stop.c
+  platform/interrupts.c
+  platform/frame_clock.c
+  platform/disc_image.c
+  platform/libcd.c
+  platform/libapi.c)
+target_include_directories(files-test PRIVATE platform "${ROOT}/include")
+target_compile_options(files-test PRIVATE -std=gnu99 -Wall -Wextra)
+add_test(NAME files-state COMMAND files-test state files-state.tmp)
+# Each case has a file of its own, because CTest can run them at the same time.
+function(add_files_stop case message)
+  add_test(NAME files-stop-${case} COMMAND files-test stop ${case} files-stop-${case}.tmp)
+  set_property(TEST files-stop-${case} PROPERTY PASS_REGULAR_EXPRESSION "${message}")
+endfunction()
+add_files_stop(size "Its size must be a multiple of 2352 bytes")
+add_files_stop(header "The sector 50 of the disc file .* is damaged")
+add_files_stop(end "read the sector 200\\. The disc file has 200 sectors")
+add_files_stop(no-disc "but the program has no disc")
+add_files_stop(in-read "the command 0x09 to the CD before the end of a read")
+add_files_stop(interrupts-off "called CdReadSync while the interrupts were off")
+add_files_stop(command "does not have this command yet")
+add_files_stop(device "opened a file on the device bu")
+add_test(NAME files-stop-tracks COMMAND files-test stop tracks files-stop-tracks.cue)
+set_property(TEST files-stop-tracks PROPERTY PASS_REGULAR_EXPRESSION "It must name one file with one track")
+if(DISC AND FILES_RECORD)
+  add_test(NAME files-record COMMAND files-test record "${FILES_RECORD}" "${DISC}")
+endif()
+if(DISC AND DISC_LIST)
+  add_test(NAME files-disc COMMAND files-test disc "${DISC_LIST}" "${DISC}")
 endif()

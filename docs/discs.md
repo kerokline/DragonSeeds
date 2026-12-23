@@ -39,9 +39,10 @@ python tools/disc.py compare "<US>.cue" "<JP>.cue"
 | US only | 1 (`CD/EC.DAT`) |
 | JP only | 1 (`CD/EC/EC.DAT`, probably the same file moved) |
 
-**97.2 %** of the bytes of paired files are identical. Each disc holds 315
-files, in the folders `AV` (1), `CD` (157), `DT` (26), `JOB` (7),
-`SND` (114), `XA` (4) and the root (6).
+**97.2 %** of the bytes of paired files are identical. Each disc holds 314
+files, in the folders `AV` (1), `CD` (158), `DT` (26), `JOB` (7),
+`SND` (114), `XA` (4) and the root (4) (counted again 2026-12-23 with
+`tools/disc.py ls`).
 
 The files that differ:
 

@@ -15,7 +15,6 @@
     }
 
 /* LIBAPI: the files of the BIOS */
-NOT_READY(open)
 NOT_READY(lseek)
 NOT_READY(read)
 NOT_READY(write)
@@ -23,14 +22,6 @@ NOT_READY(close)
 
 /* LIBCD: the CD */
 NOT_READY(StSetRing)
-NOT_READY(CdSync)
-NOT_READY(CdControl)
-NOT_READY(CdControlB)
-NOT_READY(CdIntToPos)
-NOT_READY(CdPosToInt)
-NOT_READY(CdSearchFile)
-NOT_READY(CdRead)
-NOT_READY(CdReadSync)
 NOT_READY(CdRead2)
 NOT_READY(StUnSetRing)
 NOT_READY(StSetStream)
@@ -39,18 +30,9 @@ NOT_READY(StGetNext)
 NOT_READY(StCdInterrupt)
 
 /* LIBDS: the CD, with a queue */
-NOT_READY(DsInit)
 NOT_READY(DsCommand)
 NOT_READY(DsPacket)
-NOT_READY(DsFlush)
-NOT_READY(DsSystemStatus)
 NOT_READY(DsMix)
-NOT_READY(DsIntToPos)
-NOT_READY(DsPosToInt)
-NOT_READY(DsSetDebug)
-NOT_READY(DsControl)
-NOT_READY(DsControlB)
-NOT_READY(DsGetToc)
 
 /* LIBGPU: the GPU */
 NOT_READY(SetDefDispEnv)

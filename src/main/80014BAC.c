@@ -5,11 +5,11 @@ void DsInit(void);
 void DsSetDebug(s32 arg0);
 s32 Host_IsPresent(void);
 void Cd_ReadFileNoToc(u8 *arg0, u8 *arg1);
-void DsControl(s32 arg0, s32 arg1, u8 *arg2);
+void DsControl(s32 com, u8 *param, u8 *result);
 s32 DsSystemStatus(void);
 s32 DsGetToc(u8 *arg0);
 void printf(u8 *arg0);
-void DsControlB(s32 arg0, s32 arg1, s32 arg2);
+void DsControlB(s32 com, u8 *param, u8 *result);
 void DsFlush(void);
 
 /* US 0x80014BAC */

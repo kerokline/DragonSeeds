@@ -143,7 +143,7 @@ agrees with the input for all 52 data files.
 
 ```
 python3 tools/native/nativedata.py json --version us
-build/native/us/gcc/dragon-seeds-us --data build/us/native/data
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue>
 python3 tools/native/nativedata.py check --version us --program build/native/us/gcc/dragon-seeds-us
 ```
 
@@ -412,7 +412,7 @@ ctest --test-dir build/native/us/gcc
 2026-12-23, US `SLUS_007.34`, JP `SLPS_015.14`).**
 
 ```
-build/native/us/gcc/dragon-seeds-us --data build/us/native/data --sound-log sound.txt
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --sound-log sound.txt
 ctest --test-dir build/native/us/gcc
 ```
 
@@ -530,6 +530,73 @@ ctest --test-dir build/native/us/gcc -R picture
   the PC. A script that repeats a call must prepare the next call itself.
 - A random formula in Lua must stay below 2^53. A larger product loses bits, and
   the numbers repeat after a short time. Count the different lines of a record.
+
+**The Files part is done for US and JP (measured 2026-12-23, US `SLUS_007.34`,
+JP `SLPS_015.14`).**
+
+```
+python tools/disc.py ls --hash <cue> > build/native/disc-us.txt
+cmake -S native -B build/native/us/gcc -G Ninja -DCMAKE_C_COMPILER=gcc -DDISC=<cue> -DDISC_LIST=build/native/disc-us.txt -DFILES_RECORD=build/native/files-us.txt
+cmake --build build/native/us/gcc
+ctest --test-dir build/native/us/gcc -R files
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue>
+```
+
+- The program reads the disc of the player: `--disc` names the `.cue` file or the
+  `.bin` file. The program looks for the boot file, and stops if the disc is the
+  other one. A fault in the dump stops the program with a message.
+- It runs through `Cd_Init`, and through the first `File_Load` and `Lzss_Decode` of
+  `Game_Main`. It stops at `GsGetTimInfo` of LIBGS, which `Tim_LoadAt` calls. 18 more
+  library functions are complete, and 74 stop now.
+- **The files.** `disc_image.c` reads the sectors and finds a file by name. `libcd.c`
+  has LIBCD and LIBDS. `libapi.c` has `open`: it gives -1 for a device that a retail
+  PS1 does not have, so `Host_IsPresent` finds no host.
+- **The time.** A read gives 150 sectors in one second, and `Clock_Step` counts it. The
+  movement of the head takes no time here. In the emulator it takes about 66 vertical
+  blanks. A command is also complete at once. All game code that uses `CdRead` waits
+  for the end of the read, so this changes only the length of a load.
+- **The evidence.** The functions were read in the library asm of the two discs.
+  `tools/native/files_record.lua` records each call from the game to LIBCD and LIBDS in
+  PCSX-Redux, with no input, for 3,000 vertical blanks. `files-test record` makes the
+  same calls and compares the results. `files-test disc` reads each file of the disc
+  with `CdRead` and compares its SHA-1 with `tools/disc.py`, which is a separate reader:
+
+| Disc | Calls in the record | Reads with the same checksum | Calls left out | Files with the same SHA-1 | Bytes | Differences |
+|---|---|---|---|---|---|---|
+| US | 66 | 8 | 2 | 314 of 314 | 223,685,775 | 0 |
+| JP | 66 | 8 | 2 | 314 of 314 | 223,705,681 | 0 |
+
+- The calls left out are for the streams: `CdRead2` and the filter command `0x0D`.
+- One bit is not compared. On JP the status after the first read has bit `0x20`
+  (the drive reads), because the PS1 needs time to stop. The game tests only bit `0x10`.
+- **A pointer that was cut.** `File_Load` had its target in an `s32`, and seven load
+  functions called it in that form. A host pointer has 64 bits. The target is a pointer
+  now, and so are the null arguments of the CD functions. 12 C files changed, and all
+  eight images still match on both discs.
+- **The overlay address.** The seven load functions give `PS1_ADDR(D_80010140)` to
+  `File_Load`. The platform layer has no memory there, so the program stops at the first
+  load of an overlay. The overlay part must take its place.
+- **`CdReadSync` gives -1** when the last read started more than 1,200 vertical blanks
+  ago, also when that read is complete. The library does this, so the native function
+  does it too. The game does not see it: `File_ReadSync` calls `CdReadSync` only while a
+  read waits (`gCdReadPending`).
+- **Stops.** A command or a second read before the end of a read, a read with another
+  sector size, a command that is not in the list of `libcd.c`, and a wait with the
+  interrupts off.
+- **Tests.** `files-test` also has a check with an invented disc and nine stops. All pass
+  with GCC and clang in WSL and with clang on Windows, for both discs. The address and
+  undefined-behavior checks report nothing.
+- **Not checked.** A read at normal speed, and a program that reads while the picture
+  runs: neither occurs in the game code. The time of a load on a real PS1.
+
+**Found for the next parts.**
+
+- `DsCommand`, `DsPacket` and `DsMix` are not ready. They are for the XA streams. When they
+  are written, `DsFlush` and `DsSystemStatus` need the real queue: they are correct now
+  only because the queue is always empty.
+- `CdSearchFile` finds only the first 64 files of a folder, as in the library. `CD` and
+  `SND` have more. The game uses it only for `DRATOC.TBL`, and its own table for all
+  other files.
 
 #### The sound functions with no effect
 

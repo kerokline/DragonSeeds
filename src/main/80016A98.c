@@ -1,7 +1,7 @@
 #include "common.h"
 #include "exe.h"
 
-s32 CdReadSync(s32 arg0, s32 arg1);
+s32 CdReadSync(s32 mode, u8 *result);
 
 /* US 0x80016A98 */
 s32 File_ReadSync(s32 arg0) {
