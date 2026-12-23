@@ -283,15 +283,23 @@ sufficient.
 - Only the exe has BSS: 237 US game objects (232,776 bytes). The overlays keep
   their zero variables in `.data`.
 - The US game BSS is in C since 2026-12-22 ([`native-data.md`](native-data.md),
-  "The BSS of the exe"). The tables of this file have the counts from before
-  that change, when the tool read the labels of one asm file.
-  `config/data-map.txt` has no row for a US game BSS object now, so a JP row
-  there does not show its US pair. `include/exe.h` gives both addresses.
-  `datamap.py` does not read the BSS files yet.
-- The JP game BSS is in C too, with the library labels between the game
-  objects. So `config/data-map.txt` has no row for a JP game BSS object, and
-  157 US library rows have no JP pair there now.
-  `git show 78d2e43:config/data-map.txt` has the old rows.
+  "The BSS of the exe"). The JP game BSS is in C too, with the library
+  labels between the game objects. The tables of this file have the counts
+  from before that change, when the tool read the labels of one asm file.
+- `datamap.py` reads the BSS files since 2026-12-23. A symbol of a BSS file
+  has no type in the ELF, so the tool takes each symbol in the space of
+  that file as an object. `config/data-map.txt` has 547 BSS rows: 513 US
+  objects (273,128 bytes) and 508 JP objects (273,328 bytes). The byte
+  totals agree with the table from before the change.
+- US has 214 game objects with a type and 20 filler objects. JP has 203 and
+  21. 203 game objects have a pair, 201 by name and 2 by order. 271 library
+  objects have a pair.
+- 13 US game objects and 2 JP game objects have no pair. No filler object
+  has a pair. The JP filler objects have the owner `unclear`, because the
+  JP rule for an object with no pair and no code is the place.
+- One name of the JP region map has no row now: `D_8009728E` at JP
+  `0x800931AE`. It is a place inside the library block `D_80097278`, and
+  `src/main/bss_jp.c` makes no label for it.
 - The US exe file stores the zeros of BSS. The JP file stops at `0x80060800`.
   `tools/pad_exe.py` writes the zeros that each file has (comments in
   `config/slus_007.34.yaml` and `config/slps_015.14.yaml`).
@@ -360,7 +368,8 @@ place in the C file next to it.
 ## The tracked table
 
 [`config/data-map.txt`](../config/data-map.txt) has one row for each object
-that is still asm, library data included. The columns are `image`, `section`,
+that is still asm, library data included, and one row for each BSS object
+that a C file defines. The columns are `image`, `section`,
 `owner`, `us_addr`, `jp_addr`, `us_size`, `jp_size`, `us_refs`, `jp_refs`,
 `state`, `type`, `inside`, `us_name` and `jp_name`.
 
@@ -369,7 +378,9 @@ that is still asm, library data included. The columns are `image`, `section`,
 - The table does not have the kind, the zero mark or the fixed addresses,
   because these columns come from the content. `--list` prints them, and
   `--to` writes only to `build/`.
-- When an image moves to C, its rows go away. Run `--write` after each move,
+- When the initialized data of an image moves to C, its rows go away. The
+  BSS rows stay, because BSS has no content.
+- When an image moves to C, run `--write`. Run `--write` after each move,
   and after a change of names or declarations.
 
 ## What the map does not measure

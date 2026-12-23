@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure the game data that is still assembly: the data map.
+"""Measure the data that is still assembly, and all BSS: the data map.
 
     python3 tools/native/datamap.py [--version us|jp]
     python3 tools/native/datamap.py --version us --list sm [--to FILE]
@@ -144,13 +144,17 @@ class Program:
         self.address = dict(exe.address) if exe else {}
         self.funcs = {}
         labels = {}
+        # The BSS that a C file defines (src/main/bss*.c). The compiler gives
+        # its symbols no type, so the place tells that they are objects.
+        cbss = [(a, a + n) for s, a, n, o in self.parts if s == ".bss" and "/src/" in o]
         for sym, value, bind, kind, shndx in self.elf.syms:
             if not bind or not shndx or not sym or sym.endswith(".NON_MATCHING"):
                 continue
             self.address[sym] = value
             if kind == 2:
                 self.funcs[value] = sym
-            elif kind == 1 and shndx < 0xFF00:
+            elif shndx < 0xFF00 and (kind == 1 or kind == 0 and any(
+                    a <= value < b for a, b in cbss)):
                 old = labels.get(value)
                 if old is None or auto(old):
                     labels[value] = sym
@@ -162,14 +166,17 @@ class Program:
         for sect, addr, size, path in self.parts:
             if sect not in (".rodata", ".data", ".bss"):
                 continue
+            origin = "asm"
             if "/src/" in path:
                 self.crodata.append((sect, addr, size, path))
-                continue
+                if sect != ".bss":
+                    continue
+                origin = "c"
             starts = sorted(a for a in labels if addr <= a < addr + size)
             if not starts or starts[0] != addr:
                 starts.insert(0, addr)
             for a, b in zip(starts, starts[1:] + [addr + size]):
-                self.objs.append(Obj(name, sect, a, b, labels.get(a, f"D_{a:08X}"), "asm"))
+                self.objs.append(Obj(name, sect, a, b, labels.get(a, f"D_{a:08X}"), origin))
         self.objs.sort(key=lambda o: o.addr)
         self.starts = [o.addr for o in self.objs]
         self.lo = min(p[1] for p in self.parts)
@@ -177,7 +184,7 @@ class Program:
         self.text = [(a, a + n) for s, a, n, _o in self.parts if s == ".text"]
 
     def find(self, addr):
-        """The asm object that holds an address of this image, or None."""
+        """The object of the map that holds an address of this image, or None."""
         i = bisect.bisect_right(self.starts, addr) - 1
         return self.objs[i] if i >= 0 and addr < self.objs[i].end else None
 
@@ -942,7 +949,7 @@ def listing(side, image, f):
             o.name))) + "\n")
 
 
-HEAD = """# The data objects of Dragon Seeds that are still assembly.
+HEAD = """# The data objects of Dragon Seeds that are still assembly, and all BSS objects.
 # tools/native/datamap.py writes this file. Do not edit it by hand.
 #
 #   python3 tools/native/datamap.py --check   compares it with the two builds
@@ -952,6 +959,8 @@ HEAD = """# The data objects of Dragon Seeds that are still assembly.
 # us_ columns: the US disc, SLUS_007.34 and its JOB/*.X.
 # jp_ columns: the JP disc, SLPS_015.14 and its JOB/*.X.
 # Sizes are in bytes, from one label to the next. `-` is an empty field.
+# A BSS object that a C file defines (src/main/bss*.c) has a row too. Its
+# size is from its symbol to the next symbol.
 # A tab divides the fields. refs is the number of address words.
 # type is the type that the US C gives (the JP C, for a JP object with no twin).
 # state: one, widest, unclear or none.
