@@ -32,4 +32,8 @@ void *Ps1_FindAddress(unsigned int address);
 /* The PS1 address of a place in that memory, or 0 if the place is not there. */
 unsigned int Ps1_AddressOf(const void *place);
 
+/* The state of the library function rand (libc2.c). A compare with the emulator
+   can read it and set it. It is 0 when the program starts. */
+extern unsigned int gRandState;
+
 #endif

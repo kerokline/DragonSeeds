@@ -14,18 +14,13 @@
         Platform_StopAtFunction(#name); \
     }
 
-/* LIBAPI: the BIOS */
+/* LIBAPI: the files of the BIOS */
 NOT_READY(_bu_init)
-NOT_READY(EnterCriticalSection)
-NOT_READY(ExitCriticalSection)
 NOT_READY(open)
 NOT_READY(lseek)
 NOT_READY(read)
 NOT_READY(write)
 NOT_READY(close)
-
-/* LIBC2: the C library */
-NOT_READY(rand)
 
 /* LIBCD: the CD */
 NOT_READY(StSetRing)
@@ -57,11 +52,6 @@ NOT_READY(DsSetDebug)
 NOT_READY(DsControl)
 NOT_READY(DsControlB)
 NOT_READY(DsGetToc)
-
-/* LIBETC: the callbacks */
-NOT_READY(VSync)
-NOT_READY(ResetCallback)
-NOT_READY(DMACallback)
 
 /* LIBGPU: the GPU */
 NOT_READY(SetDefDispEnv)

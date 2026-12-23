@@ -1,12 +1,10 @@
 /*
- * The start of the native program, and its two stop functions.
+ * The start of the native program.
  *
  * The build gives GAME_ENTRY: the name of the main function of the game, with
  * the prefix of its disc.
  */
-#include <stdarg.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "data_load.h"
@@ -15,25 +13,6 @@
 #define EXIT_WRONG_OPTIONS 2
 
 void GAME_ENTRY(void);
-
-void Platform_Stop(const char *format, ...)
-{
-    va_list args;
-
-    fflush(stdout);
-    fputs("Dragon Seeds stopped. ", stderr);
-    va_start(args, format);
-    vfprintf(stderr, format, args);
-    va_end(args);
-    fputc('\n', stderr);
-    exit(PLATFORM_EXIT_NOT_READY);
-}
-
-void Platform_StopAtFunction(const char *name)
-{
-    Platform_Stop("The game called the library function %s. "
-                  "The native build does not have this function yet.", name);
-}
 
 static void PrintHelp(FILE *out)
 {
