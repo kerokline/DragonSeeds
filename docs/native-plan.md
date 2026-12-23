@@ -338,6 +338,76 @@ player or from a run of the game. They stay in `build/` (CLAUDE.md, rule 1).
 **Size:** the largest part of step 3. No estimate before milestone 1 shows
 the first results.
 
+**The Base part is done for US and JP (measured 2026-12-23, US
+`SLUS_007.34`, JP `SLPS_015.14`).** One lane, 36 minutes.
+
+```
+cmake -S native -B build/native/us/gcc -G Ninja -DCMAKE_C_COMPILER=gcc -DRAND_RECORD=build/native/rand-us.txt
+cmake --build build/native/us/gcc
+ctest --test-dir build/native/us/gcc
+```
+
+- The program runs past `EnterCriticalSection` and `ResetCallback`. It stops
+  at `SsInit` of LIBSND, which `Snd_Init` calls (`src/main/8001872C.c:15`).
+  The exit code is 3. So the audio backend with no device is the next part.
+- 20 library functions are complete and 157 stop. The new ones are `rand`,
+  `EnterCriticalSection`, `ExitCriticalSection`, `ResetCallback`,
+  `DMACallback` and `VSync`. The game does not call `srand`. The BIOS file
+  functions stay for the memory card part.
+- **The evidence.** The lane read each function in the library asm of both
+  discs (`psyq/libc2/rand.s`, `psyq/libapi/a36.s` and `a37.s`,
+  `psyq/libetc/intr.s`, `intr_dma.s`, `vsync.s` and `intr_vb.s`). It
+  measured the US behavior in PCSX-Redux with the bundled OpenBIOS, not with
+  a retail BIOS. The first `ResetCallback` turns interrupts on, so it ends
+  the critical section of `Game_Main`. One vertical blank has 263 lines.
+- **`rand`.** `tools/native/rand_record.lua` records each call of `rand` in
+  the demo battle, with no input. The function agrees with the record:
+
+| Disc | Calls in one chain from state 0 | Results compared | Differences |
+|---|---|---|---|
+| US | 4,000 | 3,980 | 0 |
+| JP | 4,000 | 3,984 | 0 |
+
+- The records stay in `build/` (CLAUDE.md, rule 1). Give one to CMake with
+  `-DRAND_RECORD=<file>`. Without it, CTest does not have the `rand` test.
+- **The frame clock** (`native/platform/frame_clock.c`). Time passes only in
+  `Clock_Step`, which is one vertical blank. The clock never reads the time
+  of the host. `VSync` calls it until the frame that the game waits for. One
+  step calls the host function, then the pad handler of the BIOS, then it
+  adds 1 to the count, then it calls callback slots 0 to 7. With interrupts
+  off, the last three wait.
+- **What the later parts call.** The window: `Clock_SetHostFrame`, to show
+  the picture and to wait. A mode with no window: nothing. The input:
+  `Interrupt_SetBiosVBlankHandler`, with `Clock_StepCount` as the index of a
+  recorded input. The CD, the MDEC and the SPU: `Interrupt_SetHandler`,
+  `Interrupt_Raise`, `Interrupt_SetDmaHandler` and `Interrupt_EndDma`. A
+  library function that waits for hardware calls `Clock_Step`.
+- **Stops.** `VSync` with interrupts off, before `ResetCallback` or in a
+  handler stops the program. The PS1 has a timeout there.
+  `EnterCriticalSection` in a handler stops too: the PS1 behavior is not
+  measured.
+- **The test.** The target `base-test` has 6 tests: the order of the clock
+  and the callbacks, four stops, and `rand`. All pass with GCC and clang in
+  WSL for both discs, also with the address and undefined-behavior checks.
+  On Windows with clang the lane ran the test program directly.
+- **Not checked.** `VSync` and the callbacks in a JP run. `DMACallback`
+  against a run: its callers are LIBPRESS files. The wait for an interlace
+  field. A retail BIOS. A frame of the native main loop: the program stops
+  before it.
+
+**Found for the next parts.**
+
+- `Movie_PlayLogo` (`src/job/dm/800A6DF0.c`) loops on `VSync(1)`, which does
+  not wait. Time passes in that loop only if a CD or movie function calls
+  `Clock_Step`.
+- `Movie_WaitFrame` (`src/job/dm/800A8904.c`) counts down from `0x800000` for
+  a flag, with no library call. The callback of `DecDCTout` must run before
+  it, or the game takes its timeout path.
+- There is no option for a number of frames in a mode with no window yet.
+- JP starts the line counter of the vertical blank in another mode. `VSync`
+  gives only differences of counts, so no `VERSION_JP` code was necessary.
+  This is from the asm, not from a JP run.
+
 ### 5. Ready for the compare
 
 Step 4 gives the same inputs to the retail game in the emulator and to the
