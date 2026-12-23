@@ -1,7 +1,7 @@
 #include "common.h"
 #include "exe.h"
 
-void func_800B9644(void);
+void func_800B9644(void) IN_IMAGE(vs);
 void Gfx_InitView(void);
 
 /* US 0x8001B9A0 */

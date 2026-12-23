@@ -5,8 +5,6 @@ void GsMapModelingData(u32 *arg0);
 void GsLinkObject4(u32 *arg0, GsDOBJ2 *arg1, s32 arg2);
 void Fx_Init(s32 arg0, s32 arg1);
 
-extern s32 D_801B0008;
-
 /* US 0x800BF9E8 */
 void Fighter_InitModels(void) {
     s32 i;

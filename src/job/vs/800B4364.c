@@ -11,14 +11,6 @@ typedef struct {
 #define getaddr(p) ((u32)(((P_TAG *)(p))->addr))
 #define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
 
-#define gte_stsxy3_ft4(r0)                                                    \
-    __asm__ volatile("swc2 $12, 8(%0)\n\t"                                    \
-                     "swc2 $13, 16(%0)\n\t"                                   \
-                     "swc2 $14, 24(%0)"                                       \
-                     :                                                        \
-                     : "r"(r0)                                                \
-                     : "memory")
-
 void SetRotMatrix(MATRIX *arg0);
 void SetTransMatrix(VECTOR *arg0);
 void RotTrans(SVECTOR *v, VECTOR *out, s32 *flag);

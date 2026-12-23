@@ -645,6 +645,10 @@ segments:
       - [0x40588, .data, main/data]
       # The PsyQ library data starts here: the first object is a library stamp.
       - [0x4103C, data, main_data]
+      # The sine table of LIBGTE, 0x800533F8. Game code of VS reads it, so a C
+      # file defines it, and the native build gets its values from the disc.
+      - [0x43BF8, .data, main/data_trig]
+      - [0x47BF8, data, main_data_2]
       # .bss (docs/native-data.md, "The BSS of the exe"). From 0x800600D8, game
       # and library objects are mixed, so main/bss_jp defines the two. The other
       # library objects are asm.

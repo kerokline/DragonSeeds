@@ -1,0 +1,295 @@
+# The plan for the first native program
+
+Status: **a plan**, written 2026-12-23. It is not a measurement. Each number
+comes from the doc that the line names. A line that says **guess** has no
+measurement.
+
+This is step 3 of "The order of work" in [`native-data.md`](native-data.md):
+one native program for each disc that runs. The US disc (`SLUS_007.34`) comes
+first. The JP disc (`SLPS_015.14`) follows when the US program shows the
+title.
+
+## What "runs" means
+
+The program is the matching C, compiled for x86-64, with a platform layer in
+place of the PsyQ library (PLAN, section 4). Step 3 is done when the program
+shows the title, starts a game, plays a battle and saves, with picture, input
+and sound.
+
+Step 3 does not prove that the program does what the retail game does. Step 4
+proves that, with a compare against the emulator. So step 3 must leave the
+program ready for that compare (milestone 5).
+
+## The milestones
+
+Each milestone has a check of its own. Do them in this order. The lane counts
+are a **guess**.
+
+### 1. The link
+
+Build the US game C as one x86-64 program with CMake.
+
+- Each PsyQ library function is complete, or it stops the program and prints
+  its name (CLAUDE.md, rule 4).
+- The PsyQ names get a prefix on a host. The game calls `open`, `read`, `rand`
+  and `printf` as PsyQ functions, and these names must not go to the C
+  library of the host.
+- A generated header gives each image a prefix for its names. 56 names are in
+  two or more overlays ([`native-spike.md`](native-spike.md)). The same
+  method later gives each disc a prefix, for one program for the two discs.
+- The GTE macros and the asm statements of six VS files get a host form
+  behind seam macros. The PS1 form must keep the match.
+- The four objects at fixed file addresses use `PS1_ADDR`.
+
+**Check:** the link has no undefined symbol with GCC and with clang. The
+program stops at the first library call that is not complete. `make` and
+`make VERSION=jp` print `OK` for all eight images.
+
+**Size:** 1 to 2 lanes.
+
+**Done for US (measured 2026-12-23, US `SLUS_007.34`).** One lane, 30
+minutes.
+
+```
+cmake -S native -B build/native/us/gcc -G Ninja -DCMAKE_C_COMPILER=gcc
+cmake --build build/native/us/gcc
+build/native/us/gcc/dragon-seeds-us
+```
+
+- The program links with GCC 15.2 and clang 21.1.8 in WSL, and with clang
+  22.1.8 on Windows (target `x86_64-w64-windows-gnu`). No symbol is undefined
+  and no symbol has two definitions.
+- It stops at `EnterCriticalSection`, the first library call of `Game_Main`
+  (`src/main/80012F08.c`). The exit code is 3.
+- 579 C files are in the program: exe 154, CM 18, DM 59, O1 6, SM 185, TM 21,
+  VM 22 and VS 114. 3 files are for JP only. 17 files are LIBPRESS (see
+  below).
+- `native/platform/` is the platform layer. It has 177 library functions:
+  the 171 of [`sdk.md`](sdk.md), `memcpy`, and 5 of LIBPRESS. 14 are complete
+  and 163 stop. The 16 GTE operations stop too.
+- The 14 complete functions are `__main`, `atoi`, `bcopy`, `bzero`, `memcpy`,
+  `memset`, `strcat`, `strcmp`, `strcpy`, `strncat`, `strncmp`, `strncpy`,
+  `printf` and `sprintf`. They do not call the C library of the host, because
+  the PsyQ functions give other results: `atoi` reads `0x`, `0b` and octal,
+  and the string functions accept a null pointer. The lane read these rules
+  from the US library asm. No PS1 run checked them.
+- `tools/native/names.py` writes one rename header for each image, from the C
+  through the preprocessor. Each name that an overlay defines gets the prefix
+  of its image. `--prefix` adds one more prefix for the disc: 2,843 names get
+  `us_`, and that program links too.
+- `native/platform/psyq_api.h` gives each PsyQ name the prefix `Psx_`. No
+  name that the program defines is also a name of glibc (`nm` compare).
+- The exe names an overlay thing with the mark `IN_IMAGE`. New marks: the VS
+  function `func_800B9644` and the VS object `D_800EE5B8`.
+- `include/gte.h` has the 7 GTE macros that six VS files had as their own asm
+  statements. All six files kept their match.
+- Two SM objects had no definition: `gShopGearKind` (US `0x800F874D`) and
+  `gEndingStep` (US `0x800F8926`). They are in `src/job/sm/data_shop.c` now.
+- No seam at the overlay loader was necessary for the link.
+
+Warnings of the host compilers (GCC): 147 casts of a pointer to an integer,
+48 of an integer to a pointer, 84 variables with no use, and 17 others.
+
+**Left out, and why.**
+
+- **LIBPRESS.** The 17 C files of LIBPRESS in `JOB/DM.X` are library code that
+  writes to the MDEC registers. The program does not have them. The 5
+  functions that the game calls stop, with their PsyQ names. Decided: the
+  platform layer gets these 5 functions. See "Decisions".
+
+**JP links too (measured 2026-12-23, JP `SLPS_015.14`).** Add
+`-DGAME_VERSION=jp` to the first `cmake` command. 571 C files: exe 148, CM
+19, DM 59, O1 6, SM 184, TM 21, VM 22 and VS 112. The program links with the
+same three compilers, and it stops at `EnterCriticalSection` with exit code
+3. The cause of the first stop of `names.py` was a JP name for the VS object
+`D_800EE5B8` in `src/main/80017104.c`. The exe gets the address of that
+object from `config/overlay_funcs.symbol_addrs.jp.txt` now, with the VS
+function `func_800B9644`.
+
+**Found for the next milestones.**
+
+- **Objects with no value.** The data objects and the library sine table
+  `D_8005509C` are zero now, and nothing tells it. Milestone 2 must fill
+  them or stop. `gendata.py` does not write the sine table, because it is
+  library data.
+- **Declarations that disagree.** A link with `-flto` reports 202 names: 142
+  library functions, 59 game functions, and the object `D_800EE5B8`.
+- **Reads and writes past the end of an object.** They depend on the next
+  object in PS1 memory, and a host does not keep that order. Examples:
+  `src/job/sm/800A24F4.c:57`, `src/job/sm/800AAFC0.c:496` and
+  `src/job/vs/800C0508.c:156`. GCC at `-O3` can change two of these loops.
+  Use the Debug build until they are corrected.
+- **`GsOT_TAG` on Windows.** The trap of
+  [`native-spike.md`](native-spike.md) is gone: both fields have one base
+  type, and the size check compiles on Windows.
+- The table files of `gendata.py table` for the 51 US data files compile with
+  the rename headers. They are not linked yet.
+
+### 2. The data load
+
+Put the loader of the contract ([`native-data.md`](native-data.md), "The
+contract of the loader") in the program. Start from the test program of the
+O1 pilot. Use the pinned json-c. The loader fills the exe objects at start,
+and the objects of an overlay at each load of that overlay. This milestone
+adds the seam at the overlay loader ([`modes.md`](modes.md), "The loaders").
+
+**Check:** the program writes each object back as JSON, and the result
+agrees with the input for all 52 data files.
+
+**Size:** 1 lane.
+
+**Done for US and JP (measured 2026-12-23, US `SLUS_007.34`, JP
+`SLPS_015.14`).** One lane, 40 minutes.
+
+```
+python3 tools/native/nativedata.py json --version us
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data
+python3 tools/native/nativedata.py check --version us --program build/native/us/gcc/dragon-seeds-us
+```
+
+- `native/platform/data_load.c` is the loader of the contract. It reads all
+  files of an image and checks them before it writes to an object. It uses
+  json-c in strict mode with the UTF-8 check.
+- CMake writes the tables with `gendata.py table` and links them in place of
+  the data files. A data file with no table stops the compiler.
+- The program fills the exe objects at start. With no `--data` option it
+  stops, and the message tells how to make the data files.
+- `native/platform/text_codes.c` changes decoded text back to glyph codes.
+  `nativedata.py` writes its code map from the maps of `textcodec.py`, so the
+  maps have one record.
+- **The check.** The check mode fills each object with `0xA5`, fills all
+  eight images, does both again, and then writes each object back from host
+  memory through the tables. `nativedata.py check` compares the result with
+  the input.
+
+| Disc | Files | Objects | Numbers | Texts | References | Fixed addresses | Differences |
+|---|---|---|---|---|---|---|---|
+| US | 52 | 2,084 | 245,499 | 7,085 | 1,810 | 30 | 0 |
+| JP | 53 | 2,064 | 246,358 | 6,998 | 1,803 | 30 | 0 |
+
+- The result is the same with GCC and clang in WSL, with clang on Windows,
+  and with the address and undefined-behavior checks of GCC and clang. Those
+  checks report nothing.
+- `gendata.py check --data` changes the files that the program wrote back
+  to PS1 bytes. All 105 files give the bytes of the disc.
+- No bit field and no `float` of the discs has a value that is not zero. So
+  the lane also tested invented values, with 0 differences.
+- 43 wrong inputs each stop the program with exit code 3 and a message. In
+  41 of them the program had written to no object. The other 2 stop before
+  an image starts. Examples: a number out of range, an object removed, a
+  member with another name, a reference to nothing, another `image_sha1`, a
+  character that the code map does not have.
+- **Fixed addresses.** `native/platform/ps1_addr.c` has host memory for PS1
+  `0x8010B000`-`0x801FFFFF` and for the scratchpad, `0x1F800000`-`0x1F8003FF`.
+  Each other address stops the program. `0x8010B000` is the lowest fixed
+  address in the data of both discs (`D_80051EF4[1]`). US `JOB/SM.X` ends at
+  `0x8010DFF0`, above that start. On PS1 the two uses share that RAM. On a
+  host they do not, because the SM objects are host objects.
+- **The sine table.** `D_8005509C` (US `0x8005509C`, JP `0x800533F8`) is
+  library data that `src/job/vs/8009FCE0.c` reads. It is a data definition
+  now, `src/main/data_trig.c`, with the tag `LIBRARY`. Its values come from
+  the disc as for game data. The library data before it and after it stays
+  asm. So the exe has 88 data objects on US and 79 on JP.
+- The normal run fills the exe and stops at `EnterCriticalSection`, as
+  before.
+
+**Not done, and why.**
+
+- **The fill at an overlay load.** The overlay fills ran only in the check
+  mode, because the CD functions are not ready. Proposal: the CD read of the
+  platform layer fills the image when the file is a `JOB/*.X`. All seven
+  loaders go through `File_Load`, `File_StartLoad` and `CdRead`, so no
+  matching C changes. A seam macro would change seven matched functions on
+  each disc.
+- **The fill at a reset.** Decided: no fill there. See "Decisions".
+- CMake does not check the version of json-c or our patch.
+- Only the Debug build was tested.
+
+### 3. Pointer size and addresses
+
+- Put the 245 PS1 address constants (50 files) behind `PS1_ADDR`.
+- Add one macro for the 24-bit link of a GPU packet. It corrects 43 casts.
+- Correct the other casts that cut a pointer to 32 bits (101 in total), and
+  the 36 integers that the C uses as pointers.
+- Check the 17 struct types that have another size on x86-64. Correct
+  `GsOT_TAG` for the Windows layout.
+
+The numbers are from [`native-spike.md`](native-spike.md), section 3.
+
+**Check:** each changed function still matches on both discs. The host build
+has no warning about a cast between a pointer and an integer.
+
+**Size:** 2 to 3 lanes. Each change is matching work.
+
+### 4. The platform layer
+
+Write the library functions in the order that the boot reaches them
+([`modes.md`](modes.md): mode 0, mode 1, then mode 2 with the title in
+`JOB/DM.X`). [`sdk.md`](sdk.md) has the list: 171 functions without the float
+helpers.
+
+| Part | Libraries | Check |
+|---|---|---|
+| Base | LIBC2, LIBAPI, LIBETC: strings, `rand`, `VSync`, callbacks | `rand` gives the sequence of the PS1 library, from a run of the emulator |
+| Picture, 2D | LIBGPU (23 functions), the 2D functions of LIBGS, a GPU model with the full VRAM | The VRAM of one fixed frame of the title agrees with the VRAM of the emulator |
+| Files | LIBCD, LIBDS: file reads from the disc of the player | The SHA-1 of each file that the program reads |
+| Input | LIBPAD | A recorded input gives the same menu states |
+| 3D | LIBGTE (17 functions), the GTE operations, the model functions of LIBGS | Vectors from PCSX-Redux for each GTE operation. The VRAM of one battle frame |
+| Memory card | LIBMCRD, and the BIOS file functions of LIBAPI | A save file that the emulator loads, and the reverse |
+| Overlay load | The CD read fills the data of a `JOB/*.X` (milestone 2, proposal) | The first overlay function runs with its data |
+| Sound | LIBSND (28 functions): a sequence player and an SPU model | Not designed yet |
+| Streams | The XA streams, and the movies of `JOB/DM.X` (MDEC) | Not designed yet |
+
+The files for a compare (VRAM, vectors, saves) come from the disc of the
+player or from a run of the game. They stay in `build/` (CLAUDE.md, rule 1).
+
+**Size:** the largest part of step 3. No estimate before milestone 1 shows
+the first results.
+
+### 5. Ready for the compare
+
+Step 4 gives the same inputs to the retail game in the emulator and to the
+native program. So the program needs these properties from the start of
+milestone 4:
+
+- One frame is one fixed step. The time of the host does not change a result.
+- A mode with no window.
+- Input from a file.
+- The `rand` of the PS1 library.
+
+### 6. JP
+
+Milestone 1 is done for JP. Do milestones 2 to 4 again for the JP set. The platform layer is the same.
+The JP C has its own BSS files and its own text.
+
+## Decisions
+
+**Decided (owner, 2026-12-23).**
+
+| Point | Decision | Cost and effect |
+|---|---|---|
+| Host compiler | clang for Windows x64 first. GCC and clang on Linux as compile checks. | MSVC is not tested. It rejects a statement expression in one JP file ([`native-spike.md`](native-spike.md)). No effect on the check. |
+| Renderer | A software model of the PS1 GPU with the full VRAM. SDL3 for the window, the input and the audio device. | More work than a quick hardware renderer. In return, a VRAM compare with the emulator is direct. A hardware renderer can come later, checked against this one. |
+| Rule 4 and sound | Permit an audio backend with no device until the sound part. It logs each call, and a tracked list names each function that has no effect yet. | The boot calls the sound setup in mode 1, before the title. With no such backend, sound must come first. The backend bends rule 4, so the owner decides. The list keeps the gap visible. |
+| Pointer casts | Do the correct fix (milestone 3). Do not keep the process below 2 GB as a shortcut. | The shortcut moves the same work to a later time, and it hides errors until step 4. |
+| The fill at a reset | Do not fill the exe objects at a soft reset. Change that line of the contract in [`native-data.md`](native-data.md). | The US soft reset (`gSoftReset`, `src/main/80012F08.c`) does not load the exe again. It sets named variables only, and JP has no soft reset. So exe data that the game changed keeps its value on PS1, and a fill there would differ from the retail game. This was read from the C, not measured in the emulator. |
+| LIBPRESS | The platform layer has the 5 functions of LIBPRESS that the game calls, as for each other PsyQ library. The 17 LIBPRESS files of `JOB/DM.X` are not in the native program. | The other way was to compile the 17 files with a model of the MDEC registers. That way adds a hardware model and matching work. The 17 files are library code, so a run of them proves nothing about the game. Both ways need our own movie decoder, and both have the same check: the picture against the emulator. |
+
+The audio backend with no device is an exception to rule 4 of CLAUDE.md for a
+limited time. It ends when the sound part of milestone 4 is done. Each call
+that has no effect is in the log, and the tracked list names each function.
+
+**The renderer later.** A renderer for the graphics card (Vulkan or DX12) can
+come after the software model. The game gives the platform layer a list of
+draw commands for each frame, and a second renderer reads the same list. The
+game C does not change. The software model stays as the reference: its VRAM
+is the check for the second renderer. SDL3 has a GPU interface for Vulkan,
+DX12 and Metal, so one renderer can serve the three. This is **inferred** from
+how the PS1 GPU works. It is not measured on this game.
+
+## What this plan does not have
+
+- The design of the sound and of the movies.
+- The launcher and its cache (PLAN, phase 6).
+- One program for the two discs, and the groups of objects. They are step 5
+  of "The order of work".

@@ -144,8 +144,6 @@ D_8008A719 = 0x80097DD1;
 D_800922EE = 0x80097DE6;
 D_800937C4 = 0x8009B984;
 D_8005AC40 = 0x800601C0;
-// Overlay addresses that exe code calls (JP disc).
-func_800B9644 = 0x800B7810;
 gTmStep = 0x80099040;
 // jp2-vs-small
 D_8008D660 = 0x80098DC0;

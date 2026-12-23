@@ -23,15 +23,6 @@ typedef struct {
 #define setaddr(_p0, _p1) (((P_TAG *)(_p0))->addr = (u32)(_p1))
 #define getaddr(_p) (((P_TAG *)(_p))->addr)
 
-/* Store SXY0, SXY1, SXY2 to the xy fields of a POLY_GT3 or POLY_GT4. */
-#define gte_stsxy3_gt3(r0)                                                    \
-    __asm__ volatile("swc2 $12, 8(%0)\n\t"                                    \
-                     "swc2 $13, 20(%0)\n\t"                                   \
-                     "swc2 $14, 32(%0)"                                       \
-                     :                                                        \
-                     : "r"(r0)                                                \
-                     : "memory")
-
 void RotMatrixZYX(SVECTOR *arg0, MATRIX *arg1);
 void ScaleMatrix(MATRIX *arg0, VECTOR *arg1);
 void GsGetLw(GsCOORDINATE2 *arg0, MATRIX *arg1);

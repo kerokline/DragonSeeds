@@ -5,10 +5,6 @@ typedef struct {
     u8 r, g, b, cd;
 } CVECTOR;
 
-/* Store IR0 (4 bytes). Not in include/gte.h yet; a landing adds it there.
-   PsyQ name gte_stdp (from memory: a guess, check it). */
-#define gte_stdp(r0) __asm__ volatile("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
-
 void Coord_SetRotation(SVECTOR *arg0, GsCOORDINATE2 *arg1);
 void GsGetLws(GsCOORDINATE2 *arg0, MATRIX *arg1, MATRIX *arg2);
 void GsSetLsMatrix(MATRIX *arg0);

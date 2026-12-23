@@ -1,0 +1,137 @@
+# The native build of Dragon Seeds: the game C and the platform layer.
+#
+#   cmake -S native -B build/native/us/gcc -G Ninja -DCMAKE_C_COMPILER=gcc
+#   cmake --build build/native/us/gcc
+#   python3 tools/native/nativedata.py json --version us
+#   build/native/us/gcc/dragon-seeds-us --data build/us/native/data
+#
+# It makes one x86-64 program from the exe and the seven overlays of one disc.
+# The build needs Python 3.8, a C compiler (GCC or clang) and json-c, and no
+# disc. The program holds no game data: nativedata.py makes the data files from
+# your disc, and the program loads them (docs/native-data.md). Most library
+# functions are not ready, so the program stops at the first one of these.
+#
+# json-c is the pinned release with our patch. tools/setup.sh installs it in
+# $DS_TOOLS/json-c on Linux. For another place, give -DJSONC_ROOT=<folder>. To
+# make it for Windows, unpack the release that tools/setup.sh names, and apply
+# tools/patches/json-c-put.patch. Then run:
+#
+#   cmake -S <source> -B <build> -G Ninja -DCMAKE_BUILD_TYPE=Release ^
+#         -DCMAKE_C_COMPILER=clang -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF ^
+#         -DBUILD_APPS=OFF -DCMAKE_INSTALL_PREFIX=<folder>
+#   cmake --build <build> --target install
+
+cmake_minimum_required(VERSION 3.20)
+project(DragonSeeds C)
+
+set(GAME_VERSION "us" CACHE STRING "The disc: us or jp.")
+set(GAME_PREFIX "" CACHE STRING "One more prefix for each name of the game C.")
+set_property(CACHE GAME_VERSION PROPERTY STRINGS us jp)
+
+if(NOT CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
+  message(FATAL_ERROR "Use GCC or clang. This compiler is ${CMAKE_C_COMPILER_ID}.")
+endif()
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Debug CACHE STRING "The build type." FORCE)
+endif()
+
+get_filename_component(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+find_package(Python3 3.8 REQUIRED COMPONENTS Interpreter)
+
+# The rename headers and the lists of the C files (tools/native/names.py).
+# CMake runs the tool again when a config or a C file changes.
+set(NAMES_DIR "${CMAKE_BINARY_DIR}/names")
+execute_process(
+  COMMAND "${Python3_EXECUTABLE}" "${ROOT}/tools/native/names.py"
+          --version "${GAME_VERSION}" --cc "${CMAKE_C_COMPILER}"
+          --prefix "${GAME_PREFIX}" --out "${NAMES_DIR}"
+  RESULT_VARIABLE NAMES_RESULT)
+if(NOT NAMES_RESULT EQUAL 0)
+  message(FATAL_ERROR "tools/native/names.py stopped. Read its message above.")
+endif()
+include("${NAMES_DIR}/files.cmake")
+file(GLOB GAME_HEADERS "${ROOT}/include/*.h" "${ROOT}/src/main/*.h" "${ROOT}/src/job/*/*.h")
+set(NAMES_INPUTS ${GAME_CONFIGS})
+foreach(image IN LISTS GAME_IMAGES)
+  list(APPEND NAMES_INPUTS ${GAME_FILES_${image}})
+endforeach()
+list(TRANSFORM NAMES_INPUTS PREPEND "${ROOT}/")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  ${NAMES_INPUTS} ${GAME_HEADERS} "${ROOT}/tools/native/names.py" "${ROOT}/tools/native/spike.py")
+
+# The loader tables and the code map of the text (tools/native/nativedata.py).
+set(TABLES_DIR "${CMAKE_BINARY_DIR}/tables")
+execute_process(
+  COMMAND "${Python3_EXECUTABLE}" "${ROOT}/tools/native/nativedata.py" tables
+          --version "${GAME_VERSION}" --cpp "\"${CMAKE_C_COMPILER}\" -E" --out "${TABLES_DIR}"
+  RESULT_VARIABLE TABLES_RESULT)
+if(NOT TABLES_RESULT EQUAL 0)
+  message(FATAL_ERROR "tools/native/nativedata.py stopped. Read its message above.")
+endif()
+include("${TABLES_DIR}/tables.cmake")
+file(GLOB SYMBOL_MAPS "${ROOT}/config/*symbol_addrs*.txt" "${ROOT}/config/job/*symbol_addrs*.txt")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${SYMBOL_MAPS}
+  "${ROOT}/tools/native/nativedata.py" "${ROOT}/tools/native/gendata.py" "${ROOT}/tools/native/textcodec.py")
+
+if(DEFINED ENV{DS_TOOLS})
+  set(JSONC_DEFAULT "$ENV{DS_TOOLS}/json-c")
+else()
+  set(JSONC_DEFAULT "$ENV{HOME}/.local/share/dragonseeds/tools/json-c")
+endif()
+set(JSONC_ROOT "${JSONC_DEFAULT}" CACHE PATH "The folder where the pinned json-c is installed.")
+find_package(json-c CONFIG PATHS "${JSONC_ROOT}" NO_DEFAULT_PATH)
+if(NOT json-c_FOUND)
+  message(FATAL_ERROR "json-c is not in ${JSONC_ROOT}. Run tools/setup.sh, or give -DJSONC_ROOT=<folder>. "
+                      "The start of native/CMakeLists.txt tells how to make json-c.")
+endif()
+
+string(TOUPPER "${GAME_VERSION}" VERSION_NAME)
+set(GAME_PROGRAM "dragon-seeds-${GAME_VERSION}")
+add_executable(${GAME_PROGRAM}
+  platform/main.c
+  platform/data_load.c
+  platform/data_check.c
+  platform/text_codes.c
+  "${TABLES_DIR}/tables.c"
+  "${TABLES_DIR}/text_map.c"
+  platform/libc2.c
+  platform/ps1_addr.c
+  platform/psyq_data.c
+  platform/psyq_not_ready.c
+  platform/gte_not_ready.c)
+target_include_directories(${GAME_PROGRAM} PRIVATE platform "${ROOT}/include" "${ROOT}/tools/native")
+target_link_libraries(${GAME_PROGRAM} PRIVATE json-c::json-c)
+target_compile_options(${GAME_PROGRAM} PRIVATE -std=gnu99 -Wall -Wextra)
+target_compile_definitions(${GAME_PROGRAM} PRIVATE
+  VERSION_${VERSION_NAME} GAME_ENTRY=${GAME_PREFIX}Game_Main)
+
+# Each image is one object library, because each one has its own rename header.
+#
+# -fno-strict-aliasing and -fwrapv: the PS1 compilers did not use these two
+# rules of C to change the code, and the game C can break them.
+# -fno-common: two definitions of one object are an error of the link.
+# -Wno-error=...: clang 22 makes this warning an error, and src/main/80018218.c
+# has it. It stays a warning here, as in the other compilers.
+foreach(image IN LISTS GAME_IMAGES)
+  set(files ${GAME_FILES_${image}})
+  # The table of a data file includes that file, so compile only the table. A
+  # data file with no table stops the compiler (include/disc_data.h).
+  if(GAME_DATA_FILES_${image})
+    list(REMOVE_ITEM files ${GAME_DATA_FILES_${image}})
+  endif()
+  list(TRANSFORM files PREPEND "${ROOT}/")
+  set(tables ${GAME_TABLES_${image}})
+  list(TRANSFORM tables PREPEND "${TABLES_DIR}/")
+  list(APPEND files ${tables})
+  add_library(game_${image} OBJECT ${files})
+  target_include_directories(game_${image} PRIVATE platform "${ROOT}/include" "${ROOT}/tools/native" "${ROOT}")
+  target_compile_definitions(game_${image} PRIVATE VERSION_${VERSION_NAME})
+  target_compile_options(game_${image} PRIVATE
+    -std=gnu89 -fno-strict-aliasing -fwrapv -fno-common
+    -include "${NAMES_DIR}/names_${image}.h"
+    -Wall -Wno-error=incompatible-pointer-types)
+  # The compiler does not always see a change of a file that -include names.
+  set_property(SOURCE ${files} TARGET_DIRECTORY game_${image}
+    APPEND PROPERTY OBJECT_DEPENDS "${NAMES_DIR}/names_${image}.h")
+  target_link_libraries(${GAME_PROGRAM} PRIVATE game_${image})
+endforeach()

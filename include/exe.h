@@ -18,6 +18,7 @@
  */
 
 #include "exe_types.h"
+#include "ps1_addr.h"
 
 /* ----------------------------------------------------------- .rodata */
 
@@ -375,13 +376,25 @@ extern s32 D_80097DF8_jp; /* US -, JP 0x80097DF8 */
 /* Each name below is a second name for a place inside an object above. A few
    files need it, for one of two reasons. In some files, the member access does
    not match. In the others, the symbol map of the overlay has a name for the
-   place and no name for the start of the object. New code uses the member. */
+   place and no name for the start of the object. New code uses the member.
 
+   On PS1 the linker gives each name its address. On a host each name is a macro
+   for the member. gendata.py gets the macros too: a loader table must not have
+   a second name as an object. */
+
+#if defined(PSX) && !defined(GENDATA_SCAN)
 extern s32 D_80092150; /* US 0x80092150, JP 0x80093200. D_80092148.unk8 */
 extern GsSPRITE D_80092248; /* US 0x80092248, JP 0x80095AD0. It is gSprites[6]. */
 extern GsSPRITE D_800922B4; /* US 0x800922B4, JP 0x80095B3C. It is gSprites[9]. */
 extern u8 D_80084670[]; /* US 0x80084670, JP 0x8008F910. It is gSave[0].unk320. */
 extern char D_800863AC[][0x68]; /* US 0x800863AC, JP 0x8009202C. It is D_80086360[].unk4C, with the step of the record. */
+#else
+#define D_80092150 D_80092148.unk8
+#define D_80092248 gSprites[6]
+#define D_800922B4 gSprites[9]
+#define D_80084670 ((u8 *)gSave[0].unk320)
+#define D_800863AC ((char (*)[sizeof(SessionRec)])D_80086360[0].unk4C)
+#endif
 
 /* The exe itself uses the next three, and its C defines gFade. So the name in
    the assembly is a place in gFade, and no symbol map needs these names.
@@ -395,4 +408,22 @@ extern s32 D_8008A760 __asm__("gFade+16"); /* US 0x8008A760, JP 0x80098FD0 */
 #define D_8008A75C gFade.unkC
 #define D_8008A760 gFade.unk10
 #endif
+
+/* ------------------------------------------------- fixed addresses */
+
+/* Words of the files that the game loads at a fixed address. They are not
+   objects of the exe. Each word is the offset of a part of the file, or a
+   count. */
+#if defined(PSX) && !defined(GENDATA_SCAN)
+extern s32 D_80160004;
+extern s32 D_80160008;
+extern s32 D_8016000C;
+extern s32 D_801B0008;
+#else
+#define D_80160004 (*(s32 *)PS1_ADDR(0x80160004))
+#define D_80160008 (*(s32 *)PS1_ADDR(0x80160008))
+#define D_8016000C (*(s32 *)PS1_ADDR(0x8016000C))
+#define D_801B0008 (*(s32 *)PS1_ADDR(0x801B0008))
+#endif
+
 #endif

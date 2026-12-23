@@ -305,7 +305,6 @@ exe	.data	library	0x800546F8	0x80052A54	0x4	0x4	0	0	none	-	-	D_800546F8	D_80052A
 exe	.data	library	0x800546FC	0x80052A58	0x10	0x10	0	0	none	-	-	D_800546FC	D_80052A58
 exe	.data	library	0x8005470C	0x80052A68	0x810	0x810	0	0	none	-	-	D_8005470C	D_80052A68
 exe	.data	library	0x80054F1C	0x80053278	0x180	0x180	0	0	none	-	-	D_80054F1C	D_80053278
-exe	.data	library	0x8005509C	0x800533F8	0x4000	0x4000	0	0	one	struct{0x4}[4096]	-	D_8005509C	D_8005509C
 exe	.data	library	0x8005909C	0x800573F8	0x820	0x820	0	0	none	-	-	D_8005909C	D_800573F8
 exe	.data	library	0x800598BC	0x80057C18	0xC	0xC	0	0	none	-	-	D_800598BC	D_80057C18
 exe	.data	library	0x800598C8	0x80057C24	0x4	0x4	0	0	none	-	-	D_800598C8	D_80057C24
@@ -1005,6 +1004,5 @@ dm	.data	library	0x800B1510	0x800ADD24	0x8	0x8	0	0	one	u32*	-	gDmaEnableReg	gDma
 dm	.data	library	0x800B1518	0x800ADD2C	0x4	0x4	0	0	none	-	-	D_800B1518	D_800ADD2C
 dm	.data	library	0x800B151C	0x800ADD30	0x24	0x24	0	0	none	-	-	D_800B151C	D_800ADD30
 dm	.data	library	0x800B1540	0x800ADD54	0x808	0x808	0	0	none	-	-	D_800B1540	D_800ADD54
-dm	.data	library	0x800B1D48	0x800AE55C	0x10000	0x92B4	0	0	none	-	-	D_800B1D48	D_800AE55C
+dm	.data	library	0x800B1D48	0x800AE55C	0x10000	0x10000	0	0	none	-	-	D_800B1D48	D_800AE55C
 dm	.data	library	0x800C1D48	0x800BE55C	0x800	0x800	0	0	none	-	-	D_800C1D48	D_800BE55C
-dm	.data	library	-	0x800B7810	-	0x6D4C	-	0	none	-	-	-	func_800B9644

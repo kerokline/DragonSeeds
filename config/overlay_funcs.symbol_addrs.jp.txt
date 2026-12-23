@@ -3,6 +3,8 @@
 // must not go in config/symbol_addrs.jp.txt: each overlay config reads that
 // file, and another overlay can have an object at the same address. Each line
 // repeats a line of config/job/<name>.symbol_addrs.jp.txt.
+// The file also has the overlay function and the overlay object that exe code
+// uses.
 // JOB/DM.X
 Title_Load = 0x8009C3E4; // type:func
 Prologue_Run = 0x800A52C8; // type:func
@@ -27,3 +29,6 @@ Duel_Run = 0x8009BDC4; // type:func
 Team_Run = 0x8009BBF8; // type:func
 // JOB/TM.X
 Trade_Run = 0x8009BDCC; // type:func
+// JOB/VS.X: exe code calls the function and reads the object.
+func_800B9644 = 0x800B7810; // type:func
+D_800EE5B8 = 0x800EC130;

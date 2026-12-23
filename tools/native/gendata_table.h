@@ -34,11 +34,15 @@ typedef struct DataType DataType;
    if the bit field did not hold the value: then the loader must stop. */
 typedef int (*DataSetBits)(void *structure, long long value);
 
+/* Read one bit field of the structure at STRUCTURE. */
+typedef long long (*DataGetBits)(const void *structure);
+
 typedef struct {
     const char *name;
     size_t offset; /* 0 for a bit field: it has no address */
     const DataType *type;
     DataSetBits set; /* only for a bit field. If not, null. */
+    DataGetBits get; /* the same */
 } DataField;
 
 struct DataType {

@@ -255,7 +255,9 @@ program with a message. An object with no value stops it. So does an object
 that the program does not have, a reference that goes to nothing, and a fixed
 address with no map. The loader never leaves zeros in place of a value.
 
-**When it fills.** It fills the exe tables at start and at a reset. It fills the
+**When it fills.** It fills the exe tables at start only (owner, 2026-12-23:
+the US soft reset does not load the exe again, so a fill there would differ
+from the retail game. [`native-plan.md`](native-plan.md), "Decisions"). It fills the
 tables of one overlay at each load of that overlay. The `image` member selects
 the tables. A fill writes all members, so the first values come back.
 
@@ -953,7 +955,7 @@ list after the table gives the work that each decision adds.
 | Files | One file for each group of objects, not one for each image. |
 | Glyph text | The decoded text is the record. The loader changes it back to codes. |
 | Programs | One native program for the two discs. |
-| Data that the game changes | The loader fills the objects of an overlay at each load of that overlay, as the PS1 does. It fills the exe objects at start and at a reset. |
+| Data that the game changes | The loader fills the objects of an overlay at each load of that overlay, as the PS1 does. It fills the exe objects at start. It does not fill them at a soft reset (changed 2026-12-23, [`native-plan.md`](native-plan.md)). |
 | `const` data | A seam macro: `const` on PS1, nothing on a host. |
 | Exe declarations | One shared header for the exe objects. It comes before the data lanes of DM, VS and SM. |
 | The launcher cache | Not decided. It is a decision of the launcher phase. The build writes to `build/` until then. |

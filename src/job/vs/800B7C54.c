@@ -1,15 +1,6 @@
 #include "vs.h"
 #include "gte.h"
 
-/* Store SXY0, SXY1, SXY2 to the xy fields of a POLY_GT3 or POLY_GT4. */
-#define gte_stsxy3_gt3(r0)                                                    \
-    __asm__ volatile("swc2 $12, 8(%0)\n\t"                                    \
-                     "swc2 $13, 20(%0)\n\t"                                   \
-                     "swc2 $14, 32(%0)"                                       \
-                     :                                                        \
-                     : "r"(r0)                                                \
-                     : "memory")
-
 s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);
 void GsSortPoly(void *arg0, void *arg1, u16 arg2);

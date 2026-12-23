@@ -1,0 +1,35 @@
+#ifndef PLATFORM_H
+#define PLATFORM_H
+/*
+ * The platform layer of the native build (docs/PLAN.md, section 4). It is our
+ * own code. It takes the place of the PsyQ library and of the PS1 hardware.
+ *
+ * A function here is complete, or it stops the program with a message
+ * (CLAUDE.md, rule 4). It never gives an empty result in place of the work.
+ */
+
+/* The exit code of Platform_Stop: a part is not ready, or a check is not true. */
+#define PLATFORM_EXIT_NOT_READY 3
+
+#if defined(__GNUC__)
+#define PLATFORM_NORETURN __attribute__((noreturn))
+#define PLATFORM_FORMAT(text, first) __attribute__((format(printf, text, first)))
+#else
+#define PLATFORM_NORETURN
+#define PLATFORM_FORMAT(text, first)
+#endif
+
+/* Print the name of a library function that is not ready, and stop. */
+void Platform_StopAtFunction(const char *name) PLATFORM_NORETURN;
+
+/* Print a message, and stop. The arguments are those of printf. */
+void Platform_Stop(const char *format, ...) PLATFORM_FORMAT(1, 2) PLATFORM_NORETURN;
+
+/* The same as Ps1_MapAddress (ps1_addr.h), but the result is null for an
+   address that has no memory here. The caller must stop then. */
+void *Ps1_FindAddress(unsigned int address);
+
+/* The PS1 address of a place in that memory, or 0 if the place is not there. */
+unsigned int Ps1_AddressOf(const void *place);
+
+#endif
