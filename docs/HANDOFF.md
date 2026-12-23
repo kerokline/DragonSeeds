@@ -104,6 +104,21 @@ the result in the doc it belongs to.
        and the GTE work of the list below.
        [`native-plan.md`](native-plan.md) has the milestones, the check
        of each one, and four decisions that wait for the owner.
+     - Milestone 1, the link, is done for US (2026-12-23): `native/`
+       has the CMake project and the platform layer, and
+       `tools/native/names.py` writes the rename headers. Next is
+       milestone 2, the data load. Read "Found for the next milestones"
+       in [`native-plan.md`](native-plan.md) first. Use the Debug build.
+     - A new library function goes in `native/platform/`: write it
+       complete, and remove its line from `psyq_not_ready.c`. A new
+       GTE macro goes in `include/gte.h` with both forms, and in
+       `tools/native/shim.h`.
+     - Trap: splat writes `include/include_asm.h` again at each split,
+       so a change there does not stay. The host guard for it is in
+       `include/common.h`. Check a native change with `make clean` and a
+       new CMake folder.
+     - Open: the 17 LIBPRESS files of DM are not in the native program,
+       and the JP set does not link (`names.py --version jp` stops).
      - To check by a person in SM: the JP text objects have the names
        of the US objects by their place in the pointer tables, which
        shows the same role and not the same content. 32 objects have

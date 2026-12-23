@@ -47,6 +47,78 @@ program stops at the first library call that is not complete. `make` and
 
 **Size:** 1 to 2 lanes.
 
+**Done for US (measured 2026-12-23, US `SLUS_007.34`).** One lane, 30
+minutes.
+
+```
+cmake -S native -B build/native/us/gcc -G Ninja -DCMAKE_C_COMPILER=gcc
+cmake --build build/native/us/gcc
+build/native/us/gcc/dragon-seeds-us
+```
+
+- The program links with GCC 15.2 and clang 21.1.8 in WSL, and with clang
+  22.1.8 on Windows (target `x86_64-w64-windows-gnu`). No symbol is undefined
+  and no symbol has two definitions.
+- It stops at `EnterCriticalSection`, the first library call of `Game_Main`
+  (`src/main/80012F08.c`). The exit code is 3.
+- 579 C files are in the program: exe 154, CM 18, DM 59, O1 6, SM 185, TM 21,
+  VM 22 and VS 114. 3 files are for JP only. 17 files are LIBPRESS (see
+  below).
+- `native/platform/` is the platform layer. It has 177 library functions:
+  the 171 of [`sdk.md`](sdk.md), `memcpy`, and 5 of LIBPRESS. 14 are complete
+  and 163 stop. The 16 GTE operations stop too.
+- The 14 complete functions are `__main`, `atoi`, `bcopy`, `bzero`, `memcpy`,
+  `memset`, `strcat`, `strcmp`, `strcpy`, `strncat`, `strncmp`, `strncpy`,
+  `printf` and `sprintf`. They do not call the C library of the host, because
+  the PsyQ functions give other results: `atoi` reads `0x`, `0b` and octal,
+  and the string functions accept a null pointer. The lane read these rules
+  from the US library asm. No PS1 run checked them.
+- `tools/native/names.py` writes one rename header for each image, from the C
+  through the preprocessor. Each name that an overlay defines gets the prefix
+  of its image. `--prefix` adds one more prefix for the disc: 2,843 names get
+  `us_`, and that program links too.
+- `native/platform/psyq_api.h` gives each PsyQ name the prefix `Psx_`. No
+  name that the program defines is also a name of glibc (`nm` compare).
+- The exe names an overlay thing with the mark `IN_IMAGE`. New marks: the VS
+  function `func_800B9644` and the VS object `D_800EE5B8`.
+- `include/gte.h` has the 7 GTE macros that six VS files had as their own asm
+  statements. All six files kept their match.
+- Two SM objects had no definition: `gShopGearKind` (US `0x800F874D`) and
+  `gEndingStep` (US `0x800F8926`). They are in `src/job/sm/data_shop.c` now.
+- No seam at the overlay loader was necessary for the link.
+
+Warnings of the host compilers (GCC): 147 casts of a pointer to an integer,
+48 of an integer to a pointer, 84 variables with no use, and 17 others.
+
+**Left out, and why.**
+
+- **LIBPRESS.** The 17 C files of LIBPRESS in `JOB/DM.X` are library code that
+  writes to the MDEC registers. The program does not have them. The 5
+  functions that the game calls stop, with their PsyQ names. The other way is
+  to compile them, with `PS1_ADDR` for the registers and a model of the MDEC
+  hardware. **Not decided.**
+- **JP.** `names.py --version jp` stops: `src/main/80017104.c` gives
+  `D_800EE5B8` another name on JP, and VS does not define that name.
+
+**Found for the next milestones.**
+
+- **Objects with no value.** The data objects and the library sine table
+  `D_8005509C` are zero now, and nothing tells it. Milestone 2 must fill
+  them or stop. `gendata.py` does not write the sine table, because it is
+  library data.
+- **Declarations that disagree.** A link with `-flto` reports 202 names: 142
+  library functions, 59 game functions, and the object `D_800EE5B8`.
+- **Reads and writes past the end of an object.** They depend on the next
+  object in PS1 memory, and a host does not keep that order. Examples:
+  `src/job/sm/800A24F4.c:57`, `src/job/sm/800AAFC0.c:496` and
+  `src/job/vs/800C0508.c:156`. GCC at `-O3` can change two of these loops.
+  Use the Debug build until they are corrected.
+- **`GsOT_TAG` on Windows.** The trap of
+  [`native-spike.md`](native-spike.md) is gone: both fields have one base
+  type, and the size check compiles on Windows.
+- The table files of `gendata.py table` for the 51 US data files compile with
+  the rename headers. They are not linked yet.
+
 ### 2. The data load
 
 Put the loader of the contract ([`native-data.md`](native-data.md), "The
