@@ -14,10 +14,10 @@ void Model_LinkObjects(s32 pl, s32 hide0, s32 hide2) {
     s32 cnt;
 
     if (pl == 1) {
-        Model_MoveTexRows((s32 *)0x8010B008);
-        Model_MoveTexRows((s32 *)0x80119008);
-        Model_MoveTexRows((s32 *)0x80119A88);
-        Model_MoveTexRows((s32 *)0x8011A008);
+        Model_MoveTexRows(PS1_ADDR(0x8010B008));
+        Model_MoveTexRows(PS1_ADDR(0x80119008));
+        Model_MoveTexRows(PS1_ADDR(0x80119A88));
+        Model_MoveTexRows(PS1_ADDR(0x8011A008));
     }
     p = D_80051EF4[pl];
     i = 0;

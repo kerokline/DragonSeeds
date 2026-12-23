@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ps1_addr.h"
 
 typedef struct {
     u32 pmode;
@@ -24,10 +25,10 @@ void DrawSync(s32 arg0);
 void Tim_LoadBackground(s32 i) {
     RECT rect;
     GsIMAGE image;
-    u8 *base = (u8 *)0x80160000;
+    u8 *base = PS1_ADDR(0x80160000);
 
-    Lzss_Decode(base + ((s32 *)(base + 4))[i], (u8 *)0x80120000, 0);
-    GsGetTimInfo((u32 *)0x80120004, &image);
+    Lzss_Decode(base + ((s32 *)(base + 4))[i], PS1_ADDR(0x80120000), 0);
+    GsGetTimInfo(PS1_ADDR(0x80120004), &image);
     rect.x = 0x1C0;
     rect.y = 0;
     rect.w = image.pw;

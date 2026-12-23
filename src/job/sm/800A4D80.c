@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void File_Load(char *, s32);
+void File_Load(char *, void *);
 void Menu_MoveListCursor(s32 win, s32 pad, s32 total, s32 *cursor, s32 *top);
 void Menu_DrawChoiceBox(s32 arg0, s32 arg1, s32 arg2);
 void Snd_PlaySe(s32 arg0);
@@ -42,7 +42,7 @@ void ReflectorStorage_Run(void) {
     s16 g;
 
     if (D_8008A778.s.unk2 != 0) {
-        File_Load(D_8009D950, 0x80160000);
+        File_Load(D_8009D950, PS1_ADDR(0x80160000));
         for (i = 14; i >= 0; i--) {
             D_8010D230[i] = 0;
         }

@@ -1,7 +1,7 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void File_Load(char *name, s32 dst);
+void File_Load(char *name, void *dst);
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void Dlg_InitWindow(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -18,7 +18,7 @@ void Portrait_Draw(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void GsSortPoly(void *arg0, void *arg1, s32 arg2);
 void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
-void AddPrim(s32 arg0, void *arg1);
+void AddPrim(void *arg0, void *arg1);
 s32 Rng_Range(s32 arg0);
 void Snd_PlaySe(s32 arg0);
 void Mem_Clear(void *arg0, s32 arg1);
@@ -80,7 +80,7 @@ void Forest_Run(void) {
     s32 arg;
 
     if (D_8008A778.s.unk2 != 0) {
-        File_Load(D_8009DE74, 0x80160000);
+        File_Load(D_8009DE74, PS1_ADDR(0x80160000));
         for (i = 14; i >= 0; i--) {
             D_8010D230[i] = 0;
         }
@@ -730,7 +730,7 @@ void Forest_Run(void) {
         Dlg_AnimateFace(0);
         Portrait_Draw(D_8010D230[0] - 8, -0x68, D_8010D230[2], 0x40);
         GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
-        AddPrim((s32)gOt0[D_800972FC].org + 0x10, &D_80092158[D_800972FC]);
+        AddPrim(gOt0[D_800972FC].org + 4, &D_80092158[D_800972FC]);
         break;
     default:
         Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);

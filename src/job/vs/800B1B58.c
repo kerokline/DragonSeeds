@@ -6,7 +6,7 @@ typedef struct {
     unsigned len : 8;
 } P_TAG;
 
-#define setaddr(_p0, _p1) (((P_TAG *)(_p0))->addr = (u32)(_p1))
+#define setaddr(_p0, _link) (((P_TAG *)(_p0))->addr = (_link))
 #define getaddr(_p) (((P_TAG *)(_p))->addr)
 
 void RotMatrixZYX(SVECTOR *arg0, MATRIX *arg1);
@@ -138,7 +138,7 @@ void Fx_DrawChargeFire10(s32 arg0) {
             z = scr[i] >> 8;
             if ((u32)z < 0x400) {
                 setaddr(&D_800C9340[idx][i + base], getaddr(&gOt1[D_800972FC].org[z]));
-                setaddr(&gOt1[D_800972FC].org[z], &D_800C9340[idx][i + base]);
+                setaddr(&gOt1[D_800972FC].org[z], PS1_LINK(&D_800C9340[idx][i + base]));
             }
         }
     }
@@ -180,7 +180,7 @@ void Fx_DrawChargeFire10(s32 arg0) {
             z = a >> 6;
             if ((u32)z < 0x400) {
                 setaddr(&D_800C9350[idx][i], getaddr(&gOt1[D_800972FC].org[z]));
-                setaddr(&gOt1[D_800972FC].org[z], &D_800C9350[idx][i]);
+                setaddr(&gOt1[D_800972FC].org[z], PS1_LINK(&D_800C9350[idx][i]));
             }
         }
     }

@@ -8,10 +8,12 @@ void Wager_PickOpponents(void) {
     s32 mask = 0;
     s32 j = 0;
     s32 k;
-#ifndef VERSION_JP
+#ifdef VERSION_JP
+    u8 (*t2)[4] = D_800E4A64;
+#else
     s32 t1 = (s32)D_800EA8B4;
-#endif
     s32 t2 = (s32)D_800E4A64;
+#endif
     WagerOpponent *p = gWagerOpponents;
     u8 *q = D_800EA8EC[0];
     s32 r;
@@ -39,16 +41,12 @@ done:
     r = Rng_Range(q[1]) + q[0];
     p->b1 = r;
 #ifdef VERSION_JP
-    /* JP loads D_800EA8B4 each pass, and steps one pointer into the
-     * table at t2. */
+    /* JP loads D_800EA8B4 each pass, and keeps the address of the row. */
     k = D_800EA8B4[p->b0];
-    k *= 4;
-    k += t2;
     q += 2;
-    r = *(u8 *)k;
+    r = t2[k][0];
     r = Rng_Range(r + 1);
-    k += r;
-    p->b2 = *(u8 *)(k + 1);
+    p->b2 = (t2[k] + r)[1];
 #else
     k = *(u8 *)(p->b0 + t1);
     k *= 4;

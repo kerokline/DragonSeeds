@@ -47,11 +47,11 @@ void Fx_DrawMeshFlat(s16 n, SVECTOR *v, s16 ntri, s16 (*tri)[3], Prim3 *tp, s16 
     Prim4 *q;
     GsOT *ot;
     GsOT *ot2;
-    s32 *SZ = (s32 *)0x1F800104;
+    s32 *SZ = (s32 *)PS1_ADDR(0x1F800104);
     s32 *SXY;
 
     i = 0;
-    SXY = (s32 *)0x1F800000;
+    SXY = (s32 *)PS1_ADDR(0x1F800000);
     m = (s16)(n / 3) * 3;
     for (; i < m; i += 3) {
         gte_ldv3c(&v[i]);
@@ -78,7 +78,7 @@ void Fx_DrawMeshFlat(s16 n, SVECTOR *v, s16 ntri, s16 (*tri)[3], Prim3 *tp, s16 
         if ((u32)z < 0x400) {
             ot = &gOt1[BUFFER_NO];
             q->tag.addr = ot->org[z].p;
-            ot->org[z].p = (u32)q;
+            ot->org[z].p = PS1_LINK(q);
         }
     }
     c &= 0xFFFFFF;
@@ -95,7 +95,7 @@ void Fx_DrawMeshFlat(s16 n, SVECTOR *v, s16 ntri, s16 (*tri)[3], Prim3 *tp, s16 
         if ((u32)z < 0x400) {
             ot2 = &gOt1[BUFFER_NO];
             q->tag.addr = ot2->org[z].p;
-            ot2->org[z].p = (u32)q;
+            ot2->org[z].p = PS1_LINK(q);
         }
     }
 }

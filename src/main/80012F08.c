@@ -117,19 +117,19 @@ void Game_Main(void) {
         *p++ = 0;
     }
     D_800884A4 = -1;
-    File_Load(D_80010000, (void *)0x80160000);
+    File_Load(D_80010000, PS1_ADDR(0x80160000));
     /* REFACTOR(count): reuses i to lengthen its life, so global allocation
      * ranks the clear-loop pointer above i (pointer v1, i a0) */
-    i = *(s32 *)0x80160004;
-    Lzss_Decode(i + (u8 *)0x80160000, (u8 *)0x80120000, 0);
-    Tim_LoadAt((u8 *)0x80120000, 0x3A0, MAIN_LOGO_Y, 0x380, 0x1ED);
+    i = *(s32 *)PS1_ADDR(0x80160004);
+    Lzss_Decode(i + (u8 *)PS1_ADDR(0x80160000), PS1_ADDR(0x80120000), 0);
+    Tim_LoadAt(PS1_ADDR(0x80120000), 0x3A0, MAIN_LOGO_Y, 0x380, 0x1ED);
     DrawSync(0);
 #ifndef VERSION_JP
     /* REFACTOR(count): reuses i to lengthen its life, so global allocation
      * ranks the clear-loop pointer above i (pointer v1, i a0) */
-    i = *(s32 *)0x80160008;
-    Lzss_Decode(i + (u8 *)0x80160000, (u8 *)0x80120000, 0);
-    Tim_LoadAt((u8 *)0x80120000, 0x380, 0x1A0, 0x390, 0x1EA);
+    i = *(s32 *)PS1_ADDR(0x80160008);
+    Lzss_Decode(i + (u8 *)PS1_ADDR(0x80160000), PS1_ADDR(0x80120000), 0);
+    Tim_LoadAt(PS1_ADDR(0x80120000), 0x380, 0x1A0, 0x390, 0x1EA);
     DrawSync(0);
     n = 1;
 #endif

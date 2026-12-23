@@ -54,12 +54,12 @@ static inline s32 readfile(u8 *name, u8 *dst) {
         return -1;
     }
     do {
-        n = read(fd, (u8 *)0x80700000, 0x8000);
+        n = read(fd, PS1_ADDR(0x80700000), 0x8000);
         total += n;
         if (n < 0) {
             goto err;
         }
-        bcopy((u8 *)0x80700000, dst, n);
+        bcopy(PS1_ADDR(0x80700000), dst, n);
         if (n < 0x8000) {
             break;
         }

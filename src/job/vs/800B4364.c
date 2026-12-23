@@ -7,9 +7,9 @@ typedef struct {
     u32 len : 8;
     u8 r0, g0, b0, code;
 } P_TAG;
-#define setaddr(p, _addr) (((P_TAG *)(p))->addr = (u32)(_addr))
+#define setaddr(p, _link) (((P_TAG *)(p))->addr = (_link))
 #define getaddr(p) ((u32)(((P_TAG *)(p))->addr))
-#define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
+#define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, PS1_LINK(p))
 
 void SetRotMatrix(MATRIX *arg0);
 void SetTransMatrix(VECTOR *arg0);

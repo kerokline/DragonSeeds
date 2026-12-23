@@ -20,13 +20,13 @@ void Debug_SaveScreenshot(void) {
         rect.y = 0;
         rect.w = 0x140;
         rect.h = 0xF0;
-        StoreImage(&rect, (u32 *)0x80600000);
+        StoreImage(&rect, PS1_ADDR(0x80600000));
     } else {
         rect.x = 0;
         rect.y = 0xF0;
         rect.w = 0x140;
         rect.h = 0xF0;
-        StoreImage(&rect, (u32 *)0x80600000);
+        StoreImage(&rect, PS1_ADDR(0x80600000));
     }
     DrawSync(0);
     sprintf(name, D_80010B78, D_80051EE8);
@@ -36,7 +36,7 @@ void Debug_SaveScreenshot(void) {
         return;
     }
     write(fd, &D_80051ED4, 0x14);
-    write(fd, (void *)0x80600000, 0x25800);
+    write(fd, PS1_ADDR(0x80600000), 0x25800);
     close(fd);
     D_80051EE8++;
     printf(D_80010BA4, name);

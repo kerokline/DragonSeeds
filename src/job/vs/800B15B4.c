@@ -64,8 +64,8 @@ void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], BeamGt3 *tp
     s32 *SZ;
     s32 *SXY;
 
-    SZ = (s32 *)0x1F800184;
-    SXY = (s32 *)0x1F800000;
+    SZ = (s32 *)PS1_ADDR(0x1F800184);
+    SXY = (s32 *)PS1_ADDR(0x1F800000);
     off.vx = 0;
     off.vy = 0;
     off.vz = -h;
@@ -114,7 +114,7 @@ void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], BeamGt3 *tp
         if ((u32)z < 0x400) {
             ot = &gOt1[BUFFER_NO];
             p->tag.addr = ot->org[z].p;
-            ot->org[z].p = (u32)p;
+            ot->org[z].p = PS1_LINK(p);
         }
     }
     c &= 0xFFFFFF;
@@ -138,7 +138,7 @@ void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], BeamGt3 *tp
         if ((u32)z < 0x400) {
             ot2 = &gOt1[BUFFER_NO];
             q->tag.addr = ot2->org[z].p;
-            ot2->org[z].p = (u32)q;
+            ot2->org[z].p = PS1_LINK(q);
         }
     }
 }

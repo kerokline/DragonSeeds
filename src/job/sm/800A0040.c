@@ -9,7 +9,7 @@ void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11,
                    s32 arg12);
-void File_Load(char *name, s32 dst);
+void File_Load(char *name, void *dst);
 void Tim_LoadBackground(s32 arg0);
 void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void Gfx_InitView(void);
@@ -57,9 +57,9 @@ void TownMap_Enter(s32 place);
 #define TM_MARK_V 0x70
 #endif
 
-#define setaddr(p, _addr) (((PTag *)(p))->addr = (u32)(_addr))
-#define getaddr(p) (u32)(((PTag *)(p))->addr)
-#define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
+#define setaddr(p, _addr) (((PTag *)(p))->addr = (_addr))
+#define getaddr(p) (((PTag *)(p))->addr)
+#define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, PS1_LINK(p))
 
 /* US 0x800A0040 */
 void TownMap_Run(void) {
@@ -93,7 +93,7 @@ void TownMap_Run(void) {
         Sprite_Set(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
         Sprite_Set(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
         D_8010D230[8] = gSceneState[0];
-        File_Load(D_8009D8A4, 0x80160000);
+        File_Load(D_8009D8A4, PS1_ADDR(0x80160000));
         Tim_LoadBackground(0);
         if (gSave[0].unk320[0].unk0 != 0) {
             for (i = 0; i < 9; i++) {

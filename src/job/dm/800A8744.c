@@ -1,7 +1,7 @@
 #include "dm.h"
 
 void SsSetSerialVol(s32, s32, s32);
-void Mdec_SetOutCallback(s32);
+void Mdec_SetOutCallback(void (*)(void));
 void StUnSetRing(void);
 s32 CdControlB(s32, s32, s32);
 

@@ -3,9 +3,9 @@
 
 /* US 0x80016B78: decode the LZSS stream that 0x80016AE0 started, one
  * chunk at a time. It stops after each chunk when *D_8008AA90 is set, and
- * returns 1. At the end it calls D_8008AA94 and returns D_8008AA99. The
- * ring store is written as an integer add: with ring[r], GCC puts the
- * operands of the addu the other way. */
+ * returns 1. At the end it calls D_8008AA94 and returns D_8008AA99.
+ * REFACTOR(order): + 4 - 4 in the ring store changes no value. With ring[r],
+ * GCC puts the operands of the addu the other way. */
 u8 Lzss_DecodeChunk(void) {
     u32 i;
     s32 *p;
@@ -70,7 +70,7 @@ end:
         if (flags & 1) {
             if (remain == 0) break;
             c = *src++;
-            *(u8 *)(r + (s32)ring) = c;
+            *(ring + (r + 4) - 4) = c;
             r++;
             r &= 0xFFF;
             remain--;
@@ -85,7 +85,7 @@ end:
             pos |= (len & 0xF0) << 4;
             len = (len & 0xF) + 2;
             for (k = 0; k <= len; k++) {
-                *(u8 *)(r + (s32)ring) = *dst++ = D_8008AA9C[(pos + k) & 0xFFF];
+                *(ring + (r + 4) - 4) = *dst++ = D_8008AA9C[(pos + k) & 0xFFF];
                 r++;
                 r &= 0xFFF;
             }

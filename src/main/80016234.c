@@ -60,10 +60,10 @@ static inline s32 readsectors(u8 *name, u8 *dst, s32 sector, s32 count) {
     }
     lseek(fd, sector << 11, 0);
     while (1) {
-        if (read(fd, (u8 *)0x80700000, 0x8000) < 0) {
+        if (read(fd, PS1_ADDR(0x80700000), 0x8000) < 0) {
             goto err;
         }
-        p = (u8 *)0x80700000;
+        p = PS1_ADDR(0x80700000);
         for (off = 0; off < 0x8000; off += 0x800) {
             bcopy(p, dst, 0x800);
             dst += 0x800;

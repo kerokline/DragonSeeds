@@ -2,7 +2,8 @@
 #include "exe.h"
 
 /* US 0x80016E48: decode the whole LZSS stream that 0x80016AE0 started.
- * The same loop as 0x80016B78, with no chunk stop and no call. */
+ * The same loop as 0x80016B78, with no chunk stop and no call.
+ * REFACTOR(order): + 4 - 4 in the ring store, as in 0x80016B78. */
 u8 Lzss_DecodeAll(void) {
     u32 i;
     s32 *p;
@@ -57,7 +58,7 @@ end:
         if (flags & 1) {
             if (remain == 0) break;
             c = *src++;
-            *(u8 *)(r + (s32)ring) = c;
+            *(ring + (r + 4) - 4) = c;
             r++;
                 r &= 0xFFF;
             remain--;
@@ -72,7 +73,7 @@ end:
             pos |= (len & 0xF0) << 4;
             len = (len & 0xF) + 2;
             for (k = 0; k <= len; k++) {
-                *(u8 *)(r + (s32)ring) = *dst++ = D_8008AA9C[(pos + k) & 0xFFF];
+                *(ring + (r + 4) - 4) = *dst++ = D_8008AA9C[(pos + k) & 0xFFF];
                 r++;
                 r &= 0xFFF;
             }

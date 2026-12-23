@@ -5,6 +5,6 @@ void File_Load(u8 *name, u8 *dest);
 
 /* US 0x8001B034 */
 void Model_LoadGearFiles(void) {
-    File_Load(D_800116B4, (u8 *)0x80160000);
-    File_Load(D_800116C0, (u8 *)0x80170000);
+    File_Load(D_800116B4, PS1_ADDR(0x80160000));
+    File_Load(D_800116C0, PS1_ADDR(0x80170000));
 }
