@@ -12,7 +12,7 @@
  * - A name unkXX is the offset in the type. Where the discs differ, the name
  *   is the US offset.
  * - An array with no length has an end that is not known. No object of the BSS
- *   has this form: src/main/bss.c gives each one its length.
+ *   has this form: the BSS files, src/main/bss*.c, give each one its length.
  * - Functions are not here. Each C file declares the functions that it calls.
  * - Data of the PsyQ library is in psyq.h.
  */

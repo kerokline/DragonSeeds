@@ -1,6 +1,6 @@
 /* The BSS of the flying object of the special training, US 0x8009D650-0x8009D718
-   (the Shot_ functions). It is after the BSS of the library. The JP exe still
-   has these objects in assembly. */
+   (the Shot_ functions). It is after the BSS of the library. Only the US
+   config uses this file. bss_jp.c has the JP objects. */
 #include "exe_types.h"
 #include "bss.h"
 
