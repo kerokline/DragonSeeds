@@ -5,7 +5,7 @@ void GsInitGraph2(u16 w, u16 h, u16 n, s32 a, s32 b);
 void GsDefDispBuff2(u16 a, u16 b, u16 c, u16 d);
 void GsSetFlatLight(s32 i, u8 *p);
 void GsSetOrign(s32 a, s32 b);
-void PutDispEnv(RECT *r);
+void PutDispEnv(DISPENV *env);
 
 /* US 0x80015520: set the screen size for a mode from the table at
  * D_80051910, then set up the display. The height is read after the first
@@ -48,10 +48,10 @@ void Gfx_SetScreenMode(u32 mode) {
         D_80097278.isbg = 1;
         D_80097278.ofs[1] = 0;
         D_80097278.ofs[0] = 0;
-        D_800972D8.x = D_8008A980[0];
-        D_800972D8.y = D_8008A990[0];
-        D_800972D8.w = D_8008A838[0];
-        D_800972D8.h = D_8008A840[0];
+        D_800972D8.disp.x = D_8008A980[0];
+        D_800972D8.disp.y = D_8008A990[0];
+        D_800972D8.disp.w = D_8008A838[0];
+        D_800972D8.disp.h = D_8008A840[0];
         PutDispEnv(&D_800972D8);
     }
     D_800884A8 = 0;

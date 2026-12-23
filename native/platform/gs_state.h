@@ -1,0 +1,39 @@
+#ifndef GS_STATE_H
+#define GS_STATE_H
+/*
+ * The state of LIBGS that its functions share. The game C reads some objects of
+ * LIBGS directly, and psyq.h declares those. The comment of each object gives its
+ * address on the US disc.
+ */
+#include "psyq.h"
+
+/* The packet of GsSortClear: it clears one frame buffer. */
+typedef struct {
+    u32 tag;
+    u8 r, g, b, code;
+    s16 x, y, w, h;
+} ClearPacket;
+
+typedef struct {
+    s16 packetX[2], packetY[2]; /* 0x80097268, 0x8009726C: the offset of the packets */
+    s16 origin[2];              /* 0x80097270: the center of the picture */
+    s16 position[2];            /* 0x800972EC: the drawing offset of the GTE */
+    RECT clip;                  /* 0x800972F0: the clip area in a frame buffer */
+    u32 frameCount;             /* 0x800972F8: it is never 0 */
+    s16 offsetInGpu;            /* 0x800972FE: not 0 if the GPU adds the drawing offset */
+    ClearPacket clear[2];
+    s32 width, height;          /* 0x80097380, 0x80097384 */
+    s32 lightMode;              /* 0x8009738C */
+    s32 sortShift;              /* 0x80097390: GsInit3D sets 10 */
+    s32 sortLimit;              /* 0x80097388: GsInit3D sets 0x3FFF */
+    MATRIX lightDirection;      /* 0x80097398: one row for each light */
+    MATRIX lightColor;          /* 0x800973B8: one column for each light */
+    MATRIX screen;              /* 0x800973E8: from the world to the screen */
+    MATRIX identity;            /* 0x80097408 */
+    MATRIX view;                /* 0x80097428: the same as SCREEN after GsSetRefView2 */
+    MATRIX aspect;              /* 0x80097448: the shape of a pixel */
+} GsState;
+
+extern GsState gGs;
+
+#endif
