@@ -472,7 +472,7 @@ extern DISC_CONST VibrationStep D_8009E674[3];
 /* ------------------------------------------------------------ data.c */
 
 extern s16 gFxAuraType[2];
-extern VECTOR D_800C4750;
+extern MATRIX D_800C4750;
 extern MATRIX D_800C4770;
 extern u16 D_800C4790[5][4];
 extern u16 D_800C47B8[8][4];
@@ -957,7 +957,6 @@ extern s32 D_800FBA30;
 
 /* ------------------------------------- bytes that no C reads (UNKNOWN) */
 
-extern u8 D_800C4760[0x10];
 extern u8 D_800C924C[4];
 extern u8 D_800C9264[0xC];
 extern u8 D_800C92A4[0xC];

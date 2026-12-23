@@ -58,6 +58,13 @@ static inline void Model_ResetCoord(GsDOBJ2 *obj) {
     GsSetLsMatrix(&ls);
 }
 
+/* The place at an offset in the model file.
+ * REFACTOR(order): + 4 - 4 changes no value. The compiler then adds the
+ * offset first and the pointer second. */
+static inline u8 *Model_At(s32 *hdr, s32 offset) {
+    return (u8 *)hdr + (offset + 4) - 4;
+}
+
 void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
     MATRIX m10;
     MATRIX m30;
@@ -86,9 +93,9 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
     D_8008D694 = hdr[arg0 * 2];
     D_8008D68C[arg4] = D_8008C89C + D_8008D76C + 1;
     D_8008BAB4 = hdr[0x24];
-    D_8008C7D8 = (s32 *)(D_8008BAB4 + (s32)hdr) + arg0;
+    D_8008C7D8 = (s32 *)Model_At(hdr, D_8008BAB4) + arg0;
     D_8008BAB4 = *D_8008C7D8;
-    D_8008D608 = (u8 *)(D_8008BAB4 + (s32)hdr);
+    D_8008D608 = Model_At(hdr, D_8008BAB4);
     rot.vx = ((RootPose *)D_8008D608)[arg1].r.x;
     rot.vy = ((RootPose *)D_8008D608)[arg1].r.y;
     rot.vz = ((RootPose *)D_8008D608)[arg1].r.z;
@@ -104,9 +111,9 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
 
     for (j = 0; j < D_8008D76C; j++) {
         D_8008BAB4 = D_8008D710[j * 2 + 0x26];
-        D_8008C7D8 = (s32 *)(D_8008BAB4 + (s32)hdr) + arg0;
+        D_8008C7D8 = (s32 *)Model_At(hdr, D_8008BAB4) + arg0;
         D_8008BAB4 = *D_8008C7D8;
-        D_8008D608 = (u8 *)(D_8008BAB4 + (s32)hdr);
+        D_8008D608 = Model_At(hdr, D_8008BAB4);
         rot.vx = ((S16V3 *)D_8008D608)[arg1].x;
         rot.vy = ((S16V3 *)D_8008D608)[arg1].y;
         rot.vz = ((S16V3 *)D_8008D608)[arg1].z;
@@ -128,7 +135,7 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
             tr.vz = D_8008D3F0[arg4][c];
             TransMatrix(&D_8008C8B0[a], &tr);
         } else if (a != D_8008C89C) {
-            D_8008BAB0 = (u8 *)(D_8008D694 + (s32)hdr + a * D_8008C898 * 6);
+            D_8008BAB0 = Model_At(hdr, D_8008D694) + a * D_8008C898 * 6;
             rot.vx = ((S16V3 *)D_8008BAB0)[arg1].x;
             rot.vy = ((S16V3 *)D_8008BAB0)[arg1].y;
             rot.vz = ((S16V3 *)D_8008BAB0)[arg1].z;
@@ -177,7 +184,7 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
     gModelHitPos[arg4].vz = D_8008BAD8[2];
     for (i = 0; i < D_8008D5E8[arg4]; i++) {
         k = i * 48;
-        D_8008BAB8 = ((s32 *)((s32)&D_8008D710[D_8008D76C * 2] + k))[arg0 + 0x4D];
+        D_8008BAB8 = ((s32 *)((u8 *)&D_8008D710[D_8008D76C * 2] + k))[arg0 + 0x4D];
         D_8008BABC = (s16 *)((u8 *)hdr + D_8008BAB8 + arg1 * 6);
         D_8008C7E0[arg4][i].vx = *D_8008BABC++;
         D_8008C7E0[arg4][i].vy = -*D_8008BABC++;
@@ -209,7 +216,7 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
             obj->coord2->coord = m10;
             obj->coord2->flg = 0;
             D_8008BAB8 = (&D_8008D710[D_8008D76C * 2])[arg0 + 0x28];
-            D_8008D698 = (s16 *)(D_8008BAB8 + (s32)hdr + arg1 * 4);
+            D_8008D698 = (s16 *)(Model_At(hdr, D_8008BAB8) + arg1 * 4);
             gModelGroundPos[arg4].vx = D_8008D698[0];
             gModelGroundPos[arg4].vy = 0;
             gModelGroundPos[arg4].vz = D_8008D698[1];
@@ -220,9 +227,9 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
             GsSetLightMatrix(&m30);
             GsGetLs(obj->coord2, &m30);
             GsSetLsMatrix(&m30);
-            GsSortObject4(obj, &gOt1[D_800972FC], 3, (u32 *)0x1F800000);
+            GsSortObject4(obj, &gOt1[D_800972FC], 3, PS1_ADDR(0x1F800000));
         } else {
-            D_8008BAB0 = (u8 *)(D_8008D694 + (s32)hdr + i * D_8008C898 * 6);
+            D_8008BAB0 = Model_At(hdr, D_8008D694) + i * D_8008C898 * 6;
             rot.vx = ((S16V3 *)D_8008BAB0)[arg1].x;
             rot.vy = ((S16V3 *)D_8008BAB0)[arg1].y;
             rot.vz = ((S16V3 *)D_8008BAB0)[arg1].z;
@@ -236,7 +243,7 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
             GsSetLightMatrix(&m30);
             GsGetLs(obj->coord2, &m30);
             GsSetLsMatrix(&m30);
-            GsSortObject4(obj, &gOt1[D_800972FC], 4, (u32 *)0x1F800000);
+            GsSortObject4(obj, &gOt1[D_800972FC], 4, PS1_ADDR(0x1F800000));
         }
     }
 

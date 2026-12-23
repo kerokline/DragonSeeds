@@ -16,23 +16,12 @@ typedef struct {
     u16 unk12;
 } S8594Src;
 
-typedef struct {
-    u8 pad0[0x1C];
-    s16 unk1C;
-    s16 unk1E;
-    u8 pad20[4];
-    s16 unk24;
-    s16 unk26;
-    u8 pad28[0xA];
-    s16 unk32;
-} S8594;
-
-s32 StGetNext(s32 *, S8594Src **);
+s32 StGetNext(void **, S8594Src **);
 void ClearImage(Rect *, s32, s32, s32);
 
 /* US 0x800A8594 (JOB/DM.X) */
-s32 Movie_NextFrame(S8594 *arg0) {
-    s32 ret;
+void *Movie_NextFrame(MovieWork *arg0) {
+    void *ret;
     S8594Src *src;
     s32 i;
     s16 v;
@@ -58,8 +47,8 @@ s32 Movie_NextFrame(S8594 *arg0) {
         gMovieHeight = src->unk12;
     }
     v = gMovieWidth * 3 / 2;
-    arg0->unk24 = v;
-    arg0->unk1C = v;
-    arg0->unk32 = arg0->unk1E = arg0->unk26 = gMovieHeight;
+    arg0->unk18[1].w = v;
+    arg0->unk18[0].w = v;
+    arg0->unk2C.h = arg0->unk18[0].h = arg0->unk18[1].h = gMovieHeight;
     return ret;
 }

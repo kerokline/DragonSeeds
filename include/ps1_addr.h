@@ -23,4 +23,28 @@ void *Ps1_MapAddress(unsigned int address);
 #define PS1_ADDR(address) Ps1_MapAddress(address)
 #endif
 
+/*
+ * The link of a GPU packet: the 24-bit field of a packet tag that holds the
+ * place of the next packet.
+ *
+ *   tag->addr = PS1_LINK(&packet)
+ *
+ * PS1 build (PSX): the address as an integer. The field keeps its low 24 bits.
+ *
+ * Host build: a call. A host pointer has 64 bits and does not go into the
+ * field. The platform layer defines Ps1_LinkOf. It returns a number of 24 bits
+ * for that place, and the same number each time for the same place. The
+ * number for a null pointer is 0. The functions of the platform layer that
+ * read an ordering table get the place back with Ps1_LinkTarget (platform.h).
+ *
+ * Game code can copy the number from one tag to another. It must not use the
+ * number as an address.
+ */
+#ifdef PSX
+#define PS1_LINK(place) ((unsigned int)(place))
+#else
+unsigned int Ps1_LinkOf(const void *place);
+#define PS1_LINK(place) Ps1_LinkOf(place)
+#endif
+
 #endif

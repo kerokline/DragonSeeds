@@ -394,6 +394,19 @@ typedef struct {
 } PadVibrationPort;
 LAYOUT_SIZE(PadVibrationPort, 0x10);
 
+/* The state of the LZSS decoder, with its ring buffer. The code uses the first
+   0x1000 bytes of the ring. The compiler makes the
+   place of the ring from the place of the flag, so the two are one object. */
+typedef struct {
+    u8 chunk;  /* the count of steps between two stop checks */
+    u8 active; /* 1 while a decode is not at its end */
+    s16 pos;   /* the next place in the ring */
+    u8 ring[0x1010];
+} LzssWork;
+LAYOUT_SIZE(LzssWork, 0x1014);
+LAYOUT_OFFSET(LzssWork, active, 1);
+LAYOUT_OFFSET(LzssWork, ring, 4);
+
 /* The header of a TIM picture with no CLUT. Debug_SaveScreenshot writes it to a
    file as raw bytes. */
 typedef struct {

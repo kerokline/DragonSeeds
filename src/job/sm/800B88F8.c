@@ -2,7 +2,7 @@
 
 /* Functions in the US exe that are not named yet. */
 void Snd_LoadBgm(s32 arg0);
-void File_Load(char *name, s32 dst);
+void File_Load(char *name, void *dst);
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void Dlg_InitWindow(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -21,7 +21,7 @@ void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 void Dlg_ResetText(void);
 void Dlg_DrawPageIconIfMore(s32 arg0);
 void Dlg_AnimateFace(s32 arg0);
-void Dlg_DrawText(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* US 0x800B88F8. The first argument of Dlg_DrawText goes through a local:
    then the -1 stack argument is stored from $a3, as in retail. */
@@ -31,7 +31,7 @@ void ForestFarewell_Run(void) {
 
     if (D_8008A778.s.unk2 != 0) {
         Snd_LoadBgm(6);
-        File_Load(D_8009DE74, 0x80160000);
+        File_Load(D_8009DE74, PS1_ADDR(0x80160000));
         for (i = 14; i >= 0; i--) {
             D_8010D230[i] = 0;
         }
@@ -72,7 +72,7 @@ void ForestFarewell_Run(void) {
         gSceneState[1]++;
     case 3:
         arg = D_800F37B4[D_8010D230[1]];
-        Dlg_DrawText((s32)arg, 8, 0xB0, -1, -1);
+        Dlg_DrawText(arg, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             gSceneState[1]++;
@@ -88,7 +88,7 @@ void ForestFarewell_Run(void) {
             gSceneState[1]++;
         }
         arg = D_800F37B4[D_8010D230[1]];
-        Dlg_DrawText((s32)arg, 8, 0xB0, -1, -1);
+        Dlg_DrawText(arg, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         break;
     default:

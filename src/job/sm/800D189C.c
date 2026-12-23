@@ -12,7 +12,7 @@ void Model_SetAnim(s32 arg0, s32 arg1);
 void GsSortPoly(void *arg0, void *arg1, s32 arg2);
 void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 u16 GetClut(s32 arg0, s32 arg1);
-void AddPrim(s32 arg0, void *arg1, void *arg2);
+void AddPrim(void *arg0, void *arg1, void *arg2);
 void SetSemiTrans(void *arg0, s32 arg1);
 void SetShadeTex(void *arg0, s32 arg1);
 void SetPolyFT4(void *arg0);
@@ -103,7 +103,7 @@ void Nursery_ShowDragon(void) {
         D_80092158[0].code = 0xE1000000;
         D_80092158[1].len = 1;
         D_80092158[1].code = 0xE1000000;
-        AddPrim((s32)gOt0[D_800972FC].org + 0x10, &D_80092158[D_800972FC],
+        AddPrim(gOt0[D_800972FC].org + 4, &D_80092158[D_800972FC],
                       rec);
         SetPolyFT4(&D_8010D3E8);
         SetSemiTrans(&D_8010D3E8, 0);
@@ -154,7 +154,7 @@ void Nursery_ShowDragon(void) {
             gShopMenuCursor = 2;
             gLabRoom = 0x80000001;
             gReceptionStep = 0x80000002;
-            File_Load(D_8009FB9C, (void *)0x80160000);
+            File_Load(D_8009FB9C, PS1_ADDR(0x80160000));
         }
     }
     GsSortFastSprite(&gSprites[7], &gOt0[D_800972FC], 1);

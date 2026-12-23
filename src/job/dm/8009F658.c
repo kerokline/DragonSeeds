@@ -1,9 +1,9 @@
 #include "dm.h"
 
-void Lzss_Decode(s32 src, s32 dst, s32 arg2);
-void Tim_LoadAt(s32 dst, s16 x, s16 y, s16 w, s16 h);
+void Lzss_Decode(void *src, void *dst, u8 *arg2);
+void Tim_LoadAt(void *dst, s16 x, s16 y, s16 w, s16 h);
 void DrawSync(s32);
-void GsGetTimInfo(s32, void *);
+void GsGetTimInfo(void *, void *);
 void Snd_Unload(s32);
 void Snd_LoadBgm(s32);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -23,12 +23,12 @@ void Title_Options(void) {
     s16 info[16];
 
     if (gDmModeState.s.unk2 != 0) {
-        base = (u8 *)0x80160000;
+        base = PS1_ADDR(0x80160000);
         i = ((s32 *)(base + 0x54))[0];
-        Lzss_Decode(i + (s32)base, 0x80120000, 0);
-        Tim_LoadAt(0x80120000, 0x280, 0x100, 0x280, 0x1C0);
+        Lzss_Decode(i + base, PS1_ADDR(0x80120000), 0);
+        Tim_LoadAt(PS1_ADDR(0x80120000), 0x280, 0x100, 0x280, 0x1C0);
         DrawSync(0);
-        GsGetTimInfo(0x80120004, info);
+        GsGetTimInfo(PS1_ADDR(0x80120004), info);
         gTextures[0].mode = info[0];
         gTextures[0].x = 0x280;
         gTextures[0].y = 0x100;
@@ -134,14 +134,13 @@ void Title_Options(void) {
     s16 info[16];
 
     if (gDmModeState.s.unk2 != 0) {
-        k = 0;
-        base = (u8 *)0x80160000;
-        for (; k < 3; k++) {
+        for (k = 0; k < 3; k++) {
+            base = PS1_ADDR(0x80160000);
             i = ((s32 *)(base + 0x54))[k];
-            Lzss_Decode(i + (s32)base, 0x80120000, 0);
-            Tim_LoadAt(0x80120000, D_800AFEFC[k].x, D_800AFEFC[k].y, D_800AFEFC[k].w, D_800AFEFC[k].h);
+            Lzss_Decode(i + base, PS1_ADDR(0x80120000), 0);
+            Tim_LoadAt(PS1_ADDR(0x80120000), D_800AFEFC[k].x, D_800AFEFC[k].y, D_800AFEFC[k].w, D_800AFEFC[k].h);
             DrawSync(0);
-            GsGetTimInfo(0x80120004, info);
+            GsGetTimInfo(PS1_ADDR(0x80120004), info);
             gTextures[k].mode = info[0];
             gTextures[k].x = D_800AFEFC[k].x;
             gTextures[k].y = D_800AFEFC[k].y;

@@ -1,7 +1,7 @@
 #include "dm.h"
 
-void Mdec_StartDecode(s32, s32);
-void Mdec_ReceiveImage(s32, s32);
+void Mdec_StartDecode(void *, s32);
+void Mdec_ReceiveImage(void *, s32);
 void Movie_UnpackFrame(MovieWork *);
 void Movie_WaitFrame(MovieWork *, s32);
 

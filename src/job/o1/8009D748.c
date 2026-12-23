@@ -18,7 +18,7 @@ void Dlg_InitWindow(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
 void File_Load(void *arg0, void *arg1);
-void Lzss_Decode(void *src, void *dst, s32 arg2);
+void Lzss_Decode(void *src, void *dst, u8 *arg2);
 void Snd_LoadBgm(s32 arg0);
 void Snd_Unload(s32 arg0);
 void Snd_PlayBgm(s32 arg0);
@@ -39,12 +39,12 @@ void GsSortSprite(GsSPRITE *arg0, GsOT *arg1, s32 arg2);
 void Story_RunAfterBattle(void) {
     u8 *base;
     s32 i;
-    s32 dst;
-    s32 src;
+    s32 n; /* a loop counter, and the offset of an entry in the file */
+    u8 *dst;
 
     if (gStoryState.s.unk2 != 0) {
-        for (src = 14; src >= 0; src--) {
-            D_8009E738[src] = 0;
+        for (n = 14; n >= 0; n--) {
+            D_8009E738[n] = 0;
         }
         gStorySceneStep = 0;
         Box_Set(0, 0x60000000, -0xA0, 0x34, 0x140, 0x44, 0x96, 0x32, 0);
@@ -60,25 +60,21 @@ void Story_RunAfterBattle(void) {
         Snd_Unload(4);
         Snd_LoadBgm(0);
         Snd_PlayBgm(0);
-        File_Load("DT\\S2.DAT", (void *)0x80160000);
-        i = 0;
-        base = (u8 *)0x80160000;
-        for (; i < 3; i++) {
-            src = ((s32 *)(base + 4))[i];
-            src += (s32)base;
-            dst = 0x80120000;
+        File_Load("DT\\S2.DAT", PS1_ADDR(0x80160000));
+        for (i = 0; i < 3; i++) {
+            base = PS1_ADDR(0x80160000);
+            n = ((s32 *)(base + 4))[i];
+            dst = PS1_ADDR(0x80120000);
             dst += i * 0x8100;
-            Lzss_Decode((void *)src, (void *)dst, 0);
+            Lzss_Decode(n + base, dst, 0);
         }
         Text_Init();
         Text_LoadFont();
-        i = 3;
-        base = (u8 *)0x80160000;
-        for (; i < 4; i++) {
-            src = ((s32 *)(base + 4))[i];
-            src += (s32)base;
-            Lzss_Decode((void *)src, (void *)0x80120000, 0);
-            Tim_LoadAt((void *)0x80120000, D_8009E6AC[i].x, D_8009E6AC[i].y, D_8009E6AC[i].w, D_8009E6AC[i].h);
+        for (i = 3; i < 4; i++) {
+            base = PS1_ADDR(0x80160000);
+            n = ((s32 *)(base + 4))[i];
+            Lzss_Decode(n + base, PS1_ADDR(0x80120000), 0);
+            Tim_LoadAt(PS1_ADDR(0x80120000), D_8009E6AC[i].x, D_8009E6AC[i].y, D_8009E6AC[i].w, D_8009E6AC[i].h);
             DrawSync(0);
         }
         Mem_Clear(O1_SAVE[0].unk320, O1_TEXT_ARG);
@@ -166,7 +162,7 @@ void Story_RunAfterBattle(void) {
         gStoryState.w = 0x10006;
         break;
     }
-    for (src = 0; src < 2; src++) {
-        GsSortSprite(&gSprites[src + 8], &gOt3[D_800972FC], 1);
+    for (n = 0; n < 2; n++) {
+        GsSortSprite(&gSprites[n + 8], &gOt3[D_800972FC], 1);
     }
 }

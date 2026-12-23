@@ -535,6 +535,20 @@ def varies(node):
     return any(varies(c) for c in node.get("inner", ()))
 
 
+def mapped(up):
+    """True if the nearest call above a node is a call of Ps1_MapAddress.
+
+    That is the host form of PS1_ADDR (include/ps1_addr.h).
+    """
+    for above in reversed(up[-4:]):
+        if above.get("kind") == "CallExpr":
+            callee = above["inner"][0]
+            while callee.get("kind") in ("ImplicitCastExpr", "ParenExpr"):
+                callee = callee["inner"][0]
+            return callee.get("referencedDecl", {}).get("name") == "Ps1_MapAddress"
+    return False
+
+
 def area(value):
     value &= 0xFFFFFFFF
     if SCRATCHPAD[0] <= value < SCRATCHPAD[1]:
@@ -665,7 +679,10 @@ def read_tree(job):
                 facts.append(("shift", "the count is a variable", begin))
         elif kind == "IntegerLiteral":
             where = area(int(node["value"]))
-            if where and not any(a.get("castKind") == "IntegralToPointer" for a in up[-6:]):
+            if where and mapped(up):
+                # The argument of PS1_ADDR: the platform layer gives the memory.
+                facts.append(("address constant, behind PS1_ADDR", where, begin))
+            elif where and not any(a.get("castKind") == "IntegralToPointer" for a in up[-6:]):
                 facts.append(("address constant, no cast", where, begin))
         if kind == "CStyleCastExpr" and cast in ("BitCast", "IntegralToPointer"):
             try:

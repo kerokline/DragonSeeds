@@ -2,11 +2,11 @@
 
 void Snd_Unload(s32);
 void Snd_LoadBgm(s32);
-void File_Load(char *, s32);
-void Lzss_Decode(s32 src, s32 dst, s32 arg2);
+void File_Load(char *, void *);
+void Lzss_Decode(void *src, void *dst, u8 *arg2);
 void Text_Init(void);
 void Text_LoadFont(void);
-void Tim_LoadAt(s32, s32, s32, s32, s32);
+void Tim_LoadAt(void *, s32, s32, s32, s32);
 void Tim_LoadEntryAt(s32, s32, s32, s32, s32);
 void DrawSync(s32);
 void FntLoad(s32, s32);
@@ -17,8 +17,8 @@ void SetDumpFnt(s32);
 void Title_Load(void) {
     u8 *base;
     s32 i;
-    s32 dst;
-    s32 src;
+    s32 ofs;
+    u8 *dst;
 
     if (gLogoShown == 0) {
         gLogoShown = 1;
@@ -27,23 +27,21 @@ void Title_Load(void) {
     }
     Snd_Unload(4);
     Snd_LoadBgm(6);
-    File_Load(D_8009D854, 0x80160000);
-    i = 0;
-    base = (u8 *)0x80160000;
-    for (; i < 3; i++) {
-        src = ((s32 *)(base + 4))[i];
-        src += (s32)base;
-        dst = 0x80120000;
+    File_Load(D_8009D854, PS1_ADDR(0x80160000));
+    for (i = 0; i < 3; i++) {
+        base = PS1_ADDR(0x80160000);
+        ofs = ((s32 *)(base + 4))[i];
+        dst = PS1_ADDR(0x80120000);
         dst += i * 0x8100;
-        Lzss_Decode(src, dst, 0);
+        Lzss_Decode(ofs + base, dst, 0);
     }
     Text_Init();
     Text_LoadFont();
-    i = 3;
-    base = (u8 *)0x80160000;
-    for (; i < 7; i++) {
-        Lzss_Decode(((s32 *)(base + 4))[i] + (s32)base, 0x80120000, 0);
-        Tim_LoadAt(0x80120000, D_800AFCCC[i].x, D_800AFCCC[i].y, D_800AFCCC[i].w, D_800AFCCC[i].h);
+    for (i = 3; i < 7; i++) {
+        base = PS1_ADDR(0x80160000);
+        ofs = ((s32 *)(base + 4))[i];
+        Lzss_Decode(ofs + base, PS1_ADDR(0x80120000), 0);
+        Tim_LoadAt(PS1_ADDR(0x80120000), D_800AFCCC[i].x, D_800AFCCC[i].y, D_800AFCCC[i].w, D_800AFCCC[i].h);
         DrawSync(0);
     }
     Tim_LoadEntryAt(0x13, 0x340, 0xC0, 0x3B0, 0x1EF);

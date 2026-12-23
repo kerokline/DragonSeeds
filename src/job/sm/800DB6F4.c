@@ -10,11 +10,11 @@ void SpecialGame_FixTiles(void);
 void SpecialGame_Init(void);
 void SpecialGame_Reset(void);
 void SpecialGame_ShuffleTiles(void);
-void File_Load(void *arg0, s32 arg1);
+void File_Load(void *arg0, void *arg1);
 void Portrait_Draw(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_StopSe(s32 arg0);
 void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void Shot_Start(s16 arg0, s16 arg1, s32 arg2, s16 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
+void Shot_Start(s16 arg0, s16 arg1, s32 arg2, s16 arg3, s32 arg4, s32 arg5, s32 arg6, void *arg7);
 #ifdef VERSION_JP
 s32 Shot_Update(void *arg0, s32 arg1);
 #else
@@ -58,7 +58,7 @@ void SpecialTraining_Run(void) {
         SpecialGame_Reset();
         SpecialGame_Init();
         Dlg_ResetText();
-        File_Load(D_8009FD74, 0x80160000);
+        File_Load(D_8009FD74, PS1_ADDR(0x80160000));
         SpecialGame_LoadEffect();
         if (gFade.unk6 != 0) {
             D_8008A778.s.unk2 = 0;
@@ -378,7 +378,7 @@ void SpecialTraining_Run(void) {
             if (gTileCells[7] == 0) {
                 s16 px = gTileCellPos[gTileCells[4]].unk0 + 0x14;
                 s16 py = gTileCellPos[gTileCells[4]].unk2 + 0x14;
-                Shot_Start(px, py, 0x3E8, px, py, -0x4E20, 0xF, 0x80120000);
+                Shot_Start(px, py, 0x3E8, px, py, -0x4E20, 0xF, PS1_ADDR(0x80120000));
                 switch (gSave[0].unk320[0].unk2) {
                 case 0:
                     Snd_PlaySe(0x44);

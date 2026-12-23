@@ -17,12 +17,12 @@
 
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void File_Load(void *arg0, void *arg1);
-void Lzss_Decode(void *arg0, void *arg1, s32 arg2);
+void Lzss_Decode(void *arg0, void *arg1, u8 *arg2);
 void Snd_LoadSeBank(s32 arg0, s32 arg1);
 void Snd_Unload(s32 arg0);
 void Tex_Load(void *arg0, s32 arg1, s32 arg2);
 
-#define BUF ((u32 *)0x801B1000)
+#define BUF ((u32 *)PS1_ADDR(0x801B1000))
 
 /* US 0x800B98B4 */
 void Battle_Load(void) {
@@ -52,8 +52,8 @@ void Battle_Load(void) {
     n = *p;
     for (i = 0; n > 0; i++) {
         p++;
-        Lzss_Decode((u8 *)BUF + *p, (void *)0x80160000, 0);
-        Tex_Load((void *)0x80160000, 0, i);
+        Lzss_Decode((u8 *)BUF + *p, PS1_ADDR(0x80160000), 0);
+        Tex_Load(PS1_ADDR(0x80160000), 0, i);
         n--;
     }
 
@@ -62,8 +62,8 @@ void Battle_Load(void) {
     n = *p;
     while (n > 0) {
         p++;
-        Lzss_Decode((u8 *)BUF + *p, (void *)0x80160000, 0);
-        Tex_Load((void *)0x80160000, 0, 0x13);
+        Lzss_Decode((u8 *)BUF + *p, PS1_ADDR(0x80160000), 0);
+        Tex_Load(PS1_ADDR(0x80160000), 0, 0x13);
         n--;
     }
 
@@ -73,8 +73,8 @@ void Battle_Load(void) {
     n = *p;
     while (n > 0) {
         p++;
-        Lzss_Decode((u8 *)BUF + *p, (void *)0x80160000, 0);
-        Tex_Load((void *)0x80160000, 0, 0x13);
+        Lzss_Decode((u8 *)BUF + *p, PS1_ADDR(0x80160000), 0);
+        Tex_Load(PS1_ADDR(0x80160000), 0, 0x13);
         n--;
     }
 
@@ -83,15 +83,15 @@ void Battle_Load(void) {
     p = BUF;
     n = *p;
     p++;
-    Lzss_Decode((u8 *)BUF + *p, (void *)0x80110000, 0);
+    Lzss_Decode((u8 *)BUF + *p, PS1_ADDR(0x80110000), 0);
     p++;
-    Lzss_Decode((u8 *)BUF + *p, (void *)0x8011EFA0, 0);
+    Lzss_Decode((u8 *)BUF + *p, PS1_ADDR(0x8011EFA0), 0);
     p++;
-    Lzss_Decode((u8 *)BUF + *p, (void *)0x801A2000, 0);
+    Lzss_Decode((u8 *)BUF + *p, PS1_ADDR(0x801A2000), 0);
     while (n >= 4) {
         p++;
-        Lzss_Decode((u8 *)BUF + *p, (void *)0x801B0000, 0);
-        Tex_Load((void *)0x801B0000, 0, 0x13);
+        Lzss_Decode((u8 *)BUF + *p, PS1_ADDR(0x801B0000), 0);
+        Tex_Load(PS1_ADDR(0x801B0000), 0, 0x13);
         n--;
     }
 
@@ -100,14 +100,14 @@ void Battle_Load(void) {
     p = BUF;
     n = *p;
     p++;
-    Lzss_Decode((u8 *)BUF + *p, (void *)0x80158DA0, 0);
+    Lzss_Decode((u8 *)BUF + *p, PS1_ADDR(0x80158DA0), 0);
     p++;
-    Lzss_Decode((u8 *)BUF + *p, (void *)0x80167D40, 0);
+    Lzss_Decode((u8 *)BUF + *p, PS1_ADDR(0x80167D40), 0);
     p++;
     while (n >= 4) {
         p++;
-        Lzss_Decode((u8 *)BUF + *p, (void *)0x801B0000, 0);
-        Tex_Load((void *)0x801B0000, 1, 0x13);
+        Lzss_Decode((u8 *)BUF + *p, PS1_ADDR(0x801B0000), 0);
+        Tex_Load(PS1_ADDR(0x801B0000), 1, 0x13);
         n--;
     }
 
@@ -136,13 +136,13 @@ void Battle_Load(void) {
         Lzss_Decode(base + (*q >> 2), (void *)D_800C7980[i], 0);
         while (n >= 2) {
             q++;
-            Lzss_Decode(base + (*q >> 2), (void *)0x801B0000, 0);
-            Tex_Load((void *)0x801B0000, i, 0x13);
+            Lzss_Decode(base + (*q >> 2), PS1_ADDR(0x801B0000), 0);
+            Tex_Load(PS1_ADDR(0x801B0000), i, 0x13);
             n--;
         }
     }
 
-    File_Load((void *)D_8009E2E4, (void *)0x801B0000);
+    File_Load((void *)D_8009E2E4, PS1_ADDR(0x801B0000));
     gBattlePhase = 0x80000001;
     gBattleFlags &= ~0x10000;
 }

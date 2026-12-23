@@ -143,19 +143,18 @@ typedef struct {
 } PrologueSprite;
 LAYOUT_SIZE(PrologueSprite, 0x24);
 
-/* The state of the movie player. unk0 and unkC hold addresses of buffers. */
+/* The state of the movie player. unk0 and unkC are the buffers. */
 typedef struct {
-    s32 unk0[2];
+    void *unk0[2];
     s32 unk8;
-    s32 unkC[2];
+    void *unkC[2];
     s32 unk14;
     RECT unk18[2];
     s32 unk28;
     RECT unk2C;
     s32 unk34;
 } MovieWork;
-LAYOUT_SIZE(MovieWork, 0x38);
-LAYOUT_OFFSET(MovieWork, unk28, 0x28);
+LAYOUT_SIZE_PS1(MovieWork, 0x38);
 
 /* The display area for PutDispEnv. */
 typedef struct {

@@ -11,7 +11,7 @@ typedef struct {
     u8 name[16];
 } CdlFILE;
 
-void Cd_FindTocEntry(CdlFILE *fp, u8 *name, s32 level, s32 *arg3);
+CdlFILE Cd_FindTocEntry(u8 *name, s32 level, u8 **cursor);
 s32 CdIntToPos(s32 i, CdlLOC *p);
 s32 CdPosToInt(CdlLOC *p);
 
@@ -21,13 +21,12 @@ s32 Cd_FindFile(CdlFILE *fp, u8 *path) {
 #ifdef VERSION_JP
     /* JP: an 8-byte local, in memory from its declaration, so its stack
      * slot comes before f. */
-    s32 arg[2];
+    u8 *arg[2];
 #define ARG arg[0]
 #define ARG_PTR arg
 #endif
-    CdlFILE f;
 #ifndef VERSION_JP
-    s32 arg;
+    u8 *arg;
 #define ARG arg
 #define ARG_PTR &arg
 #endif
@@ -57,10 +56,9 @@ s32 Cd_FindFile(CdlFILE *fp, u8 *path) {
         }
         n++;
     }
-    ARG = (s32)D_8008AA78;
+    ARG = D_8008AA78;
     for (i = 0; i < n; i++) {
-        Cd_FindTocEntry(&f, dirs[i], i + 1, ARG_PTR);
-        *fp = f;
+        *fp = Cd_FindTocEntry(dirs[i], i + 1, ARG_PTR);
         if (fp->pos.track == 0) {
             return 0;
         }

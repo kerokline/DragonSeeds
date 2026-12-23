@@ -221,6 +221,98 @@ has no warning about a cast between a pointer and an integer.
 
 **Size:** 2 to 3 lanes. Each change is matching work.
 
+**Done for US and JP (measured 2026-12-23, US `SLUS_007.34`, JP
+`SLPS_015.14`).** Four lanes at the same time, 9 to 18 minutes each: the
+exe, the five small overlays, SM and VS. Two of them ran again for the two
+objects below.
+
+```
+python3 tools/native/spike.py --version us --cc clang
+cmake -S native -B build/native/us/gcc -G Ninja -DCMAKE_C_COMPILER=gcc
+cmake --build build/native/us/gcc
+```
+
+- `make` and `make VERSION=jp` print `OK` for all eight images. 82 C files
+  changed.
+- The host build has no warning about a cast between a pointer and an
+  integer: GCC 15.2 and clang 21.1 in WSL, US and JP. The Windows target
+  was a compile check of the changed files of three lanes, not a link.
+- The counts of `spike.py`, from the syntax tree of clang:
+
+| Form | US before | US after | JP before | JP after |
+|---|---|---|---|---|
+| Integer to pointer | 219 | 3 | 221 | 5 |
+| Pointer to integer | 148 | 3 | 153 | 6 |
+| Address constant, not behind `PS1_ADDR` | 81 | 0 | 81 | 0 |
+| Address constant, behind `PS1_ADDR` | 0 | 254 | 0 | 250 |
+
+- **What is left.** Each row that is left has the type `sptr` or is library
+  code. `src/job/dm/800A8ECC.c:12` is LIBPRESS, which is not in the native
+  program. The others are the two functions below.
+- **`PS1_ADDR`.** Each PS1 address constant is behind the macro. The
+  addresses are the file buffers in `0x8010B008`-`0x801FC000`, the
+  scratchpad, and two addresses above 2 MB.
+- **`PS1_LINK`** (`include/ps1_addr.h`) is the macro for the 24-bit link of a
+  GPU packet. On PS1 it is the address as an integer. On a host,
+  `native/platform/ps1_addr.c` gives each place a number of 24 bits, and
+  `Ps1_LinkTarget` gives the place back. The game copies a link from one tag
+  to another, and no game code uses a link as an address. A test with 20,000
+  places and the sanitizers agrees.
+- **Pointer types.** Variables, parameters and local prototypes have pointer
+  types. The sums are on pointers. Three places need the form
+  `base + (offset + 4) - 4`, tagged `REFACTOR(order)`
+  ([`refactor-targets.md`](refactor-targets.md)).
+- **`sptr`** (`include/common.h`) is an integer with the size of a pointer.
+  Decided (owner, 2026-12-23): use it where no pointer form matches. Two
+  functions use it: the US arm of `src/job/sm/800ADDCC.c` and the JP arm of
+  `src/job/sm/800B4E2C.c`. Retail adds an address as the second operand
+  there, and GCC puts a pointer first. The PS1 bytes are the same, so the
+  proof against the retail game does not change. The cost: these two
+  functions keep an address in an integer, against the seam rule.
+- **The movie state.** `MovieWork` (`src/job/dm/dm.h`) holds its four buffers
+  as pointers. Seven DM files had their own copies of the struct, and they
+  use the one type now.
+- **The work of the LZSS file.** The code got the ring as the address of
+  another object plus 3. On a host that write goes outside the object. The
+  work is one struct now, `LzssWork` at `D_8008AA98` (US `0x8008AA98`, JP
+  `0x80092160`). A host test decoded 200 invented streams with the
+  sanitizers, with 0 differences.
+- **`D_800C4750`** (VS, US `0x800C4750`, JP `0x800C2878`) is one `MATRIX` of
+  0x20 bytes. It was a `VECTOR` and an object of unknown type.
+  `SetTransMatrix` reads offsets 0x14 to 0x1C of it (US library asm,
+  `psyq/libgte/mtx_12.s`).
+- The data load check agrees after these changes: 2,083 US objects and
+  2,063 JP objects, 0 differences.
+- `spike.py` counts an address behind `PS1_ADDR` apart.
+
+**Found for the next milestones.**
+
+- **Two addresses with no host memory.** `0x80600000` is the buffer of the
+  screenshot function (`src/main/80019890.c`). `0x80700000` is the buffer for
+  reads from a development host (4 exe files). `ps1_addr.c` stops the
+  program there. The second is reached only when `Host_IsPresent` finds a
+  host, so the `open` of the platform layer must fail there.
+- **The file buffers must be one block.** The game adds offsets to
+  `0x80120000` and `0x80160000`, and the movie area overlaps the archive at
+  `0x80160000`. `ps1_addr.c` has one block for `0x8010B000`-`0x801FFFFF`.
+- **`GsIMAGE`** has 28 bytes on PS1 and 40 on a host. `GsGetTimInfo` of the
+  platform layer fills it, so it must use the host layout.
+- **`GsMapModelingData` and `GsLinkObject4`** get model files in the file
+  buffers. On PS1 the first one changes file offsets to addresses in place.
+  A host pointer does not fit there. This is from knowledge of PsyQ, not
+  measured.
+- **Declarations that disagree** are still there. Examples from the lanes:
+  `AddPrim` with three arguments in `src/job/sm/800D189C.c:106`,
+  `Movie_Start` in `src/job/dm/800A6DF0.c:10`, and `Shot_Start` in
+  `src/job/sm/800DB6F4.c`.
+- **A retail defect with no caller.** `Lzss_DecodeChunk`
+  (`src/main/80016B78.c`) does not end when `D_8008BAAD` is 1 and a stop flag
+  is set: its clear loop saves the wrong counter. No C calls the function.
+  Read from the C, not measured.
+- Not done: the check of the 17 struct types that have another size on
+  x86-64. The lanes found no struct with a pointer that the game reads from
+  file data.
+
 ### 4. The platform layer
 
 Write the library functions in the order that the boot reaches them

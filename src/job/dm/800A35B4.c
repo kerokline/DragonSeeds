@@ -35,8 +35,8 @@ void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32)
 void Mem_Clear(void *, s32);
 void Snd_PlayBgm(s32);
 void Tim_LoadBackground(s32);
-void Lzss_Decode(s32, s32, s32);
-void Tim_LoadAt(s32, s32, s32, s32, s32);
+void Lzss_Decode(void *, void *, u8 *);
+void Tim_LoadAt(void *, s32, s32, s32, s32);
 void DrawSync(s32);
 void Fade_Start(s32, s32, s32, s32);
 void GsSortSprite(GsSPRITE *, GsOT *, s32);
@@ -63,7 +63,7 @@ void Model_InitCoords(void);
 void Model_LinkObjects(s32, s32, s32);
 void Model_SetAnim(s32, s32);
 void Model_Draw(s32, s32);
-void AddPrim(s32, TpagePrim *);
+void AddPrim(void *, TpagePrim *);
 void Menu_ResetChoiceBox(s32);
 void Menu_DrawChoiceBox(s32, s32, s32);
 void Snd_PlaySe(s32);
@@ -80,7 +80,7 @@ static __inline__ void DrawBand(SceneBand *tbl, s32 k) {
 /* US 0x800A35B4 (JOB/DM.X) */
 void NewGame_RunScenes(void) {
     s32 i;
-    s32 base;
+    u8 *base;
     s32 n;
     s32 x;
 
@@ -113,21 +113,18 @@ void NewGame_RunScenes(void) {
     switch (gDmSteps[0]) {
     case 0:
         Tim_LoadBackground(0xC);
-        base = 0x80160000;
+        base = PS1_ADDR(0x80160000);
         i = ((s32 *)(base + 4))[11];
-        i += base;
-        Lzss_Decode(i, 0x80120000, 0);
-        Tim_LoadAt(0x80120000, 0x1C0, 0x100, 0x2C0, 0x1F0);
+        Lzss_Decode(i + base, PS1_ADDR(0x80120000), 0);
+        Tim_LoadAt(PS1_ADDR(0x80120000), 0x1C0, 0x100, 0x2C0, 0x1F0);
         DrawSync(0);
         i = ((s32 *)(base + 4))[10];
-        i += base;
-        Lzss_Decode(i, 0x80120000, 0);
-        Tim_LoadAt(0x80120000, 0x1C0, 0xF0, 0x2C0, 0x1F0);
+        Lzss_Decode(i + base, PS1_ADDR(0x80120000), 0);
+        Tim_LoadAt(PS1_ADDR(0x80120000), 0x1C0, 0xF0, 0x2C0, 0x1F0);
         DrawSync(0);
         i = ((s32 *)(base + 4))[13];
-        i += base;
-        Lzss_Decode(i, 0x80120000, 0);
-        Tim_LoadAt(0x80120000, 0x280, 0, 0x2C0, 0x1F1);
+        Lzss_Decode(i + base, PS1_ADDR(0x80120000), 0);
+        Tim_LoadAt(PS1_ADDR(0x80120000), 0x280, 0, 0x2C0, 0x1F1);
         DrawSync(0);
         gDmVars[4] = 0;
         gDmVars[5] = 0;
@@ -269,11 +266,10 @@ void NewGame_RunScenes(void) {
     case 18:
         NameEntry_Reset();
         Sprite_Set(5, 1, 0x2C0, 0, 0x1000000, 0x10, 0x18, 0x80, 0xB8, 0, 0, 0x2C0, 0x1F1);
-        base = 0x80160000;
+        base = PS1_ADDR(0x80160000);
         i = ((s32 *)(base + 4))[14];
-        i += base;
-        Lzss_Decode(i, 0x80120000, 0);
-        Tim_LoadAt(0x80120000, 0x2C0, 0, 0x2C0, 0x1F1);
+        Lzss_Decode(i + base, PS1_ADDR(0x80120000), 0);
+        Tim_LoadAt(PS1_ADDR(0x80120000), 0x2C0, 0, 0x2C0, 0x1F1);
         DrawSync(0);
         gDmVars[4] = 0;
         gDmVars[6] = 0;
@@ -452,7 +448,7 @@ void NewGame_RunScenes(void) {
         Dlg_DrawPages(D_800B0E20, 8, 0xB0);
         Dlg_DrawPageIcon(4);
         GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
-        AddPrim((s32)gOt0[D_800972FC].org + 0x10, &D_80092158[D_800972FC]);
+        AddPrim(gOt0[D_800972FC].org + 4, &D_80092158[D_800972FC]);
         if (gDlgWork.unk18 == -1) {
             gDmSteps[0]++;
         }
@@ -547,7 +543,7 @@ void NewGame_RunScenes(void) {
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, gDmVars[2], 0x38);
         GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
-        AddPrim((s32)gOt0[D_800972FC].org + 0x10, &D_80092158[D_800972FC]);
+        AddPrim(gOt0[D_800972FC].org + 4, &D_80092158[D_800972FC]);
         break;
     case 38:
         gOptions = gOptionSets[0];
@@ -596,7 +592,7 @@ void NewGame_RunScenes(void) {
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, gDmVars[2], 0x38);
         GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
-        AddPrim((s32)gOt0[D_800972FC].org + 0x10, &D_80092158[D_800972FC]);
+        AddPrim(gOt0[D_800972FC].org + 4, &D_80092158[D_800972FC]);
         if (gFade.unk6 == 0) {
             Snd_StopBgm(0);
             gDmSteps[0]++;

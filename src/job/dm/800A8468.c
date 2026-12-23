@@ -1,8 +1,8 @@
 #include "dm.h"
 
 void StCdInterrupt(void);
-void Mdec_ReceiveImage(s32, s32);
-void LoadImage(RECT *, s32);
+void Mdec_ReceiveImage(void *, s32);
+void LoadImage(RECT *, void *);
 
 /* US 0x800A8468 (JOB/DM.X) */
 void Movie_OnSliceDone(void) {

@@ -56,7 +56,7 @@ void Breed_Menu(void) {
         /* REFACTOR(weight): dead code. jump2 deletes the two tests and the
          * address load stays. The source statement is not known. */
         p = gSprites;
-        if (p != 0 && p != (Unk24 *)-1) {
+        if (p != 0 && p != &gSprites[1]) {
             v = p->scaley;
         }
     }

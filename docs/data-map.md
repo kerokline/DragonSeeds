@@ -291,8 +291,8 @@ sufficient.
   that file as an object. `config/data-map.txt` has 547 BSS rows: 513 US
   objects (273,128 bytes) and 508 JP objects (273,328 bytes). The byte
   totals agree with the table from before the change.
-- US has 214 game objects with a type and 20 filler objects. JP has 203 and
-  21. 203 game objects have a pair, 201 by name and 2 by order. 271 library
+- US has 211 game objects with a type and 21 filler objects. JP has 200 and
+  22 (2026-12-23, after the work of the LZSS file became one struct). 203 game objects have a pair, 201 by name and 2 by order. 271 library
   objects have a pair.
 - 13 US game objects and 2 JP game objects have no pair. No filler object
   has a pair. The JP filler objects have the owner `unclear`, because the

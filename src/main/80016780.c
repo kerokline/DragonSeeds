@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ps1_addr.h"
 
 s32 open(u8 *name, s32 mode);
 s32 lseek(s32 fd, s32 offset, s32 whence);
@@ -37,10 +38,10 @@ s32 Host_ReadSectors(u8 *name, u8 *dst, s32 sector, s32 count) {
     } while (0);
     lseek(fd, sector << 11, 0);
     while (1) {
-        if (read(fd, (u8 *)0x80700000, 0x8000) < 0) {
+        if (read(fd, PS1_ADDR(0x80700000), 0x8000) < 0) {
             return -1;
         }
-        p = (u8 *)0x80700000;
+        p = PS1_ADDR(0x80700000);
         for (off = 0; off < 0x8000; off += 0x800) {
             bcopy(p, dst, 0x800);
             dst += 0x800;

@@ -1,18 +1,13 @@
-#include "common.h"
+#include "dm.h"
 
-typedef struct {
-    s32 unk0[2];
-    s32 unk8;
-} S8880;
-
-s32 Movie_NextFrame(S8880 *);
-void Mdec_DecodeVlc(s32, s32);
-void StFreeRing(s32);
+void *Movie_NextFrame(MovieWork *);
+void Mdec_DecodeVlc(void *, void *);
+void StFreeRing(void *);
 
 /* US 0x800A8880 (JOB/DM.X) */
-void Movie_UnpackFrame(S8880 *arg0) {
+void Movie_UnpackFrame(MovieWork *arg0) {
     s32 i;
-    s32 r;
+    void *r;
 
     i = 0x800000;
     while (1) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ps1_addr.h"
 
 typedef struct {
     s16 x, y;
@@ -15,7 +16,7 @@ typedef struct {
     u32 *clut;
 } GsIMAGE;
 
-void Lzss_Decode(u8 *src, u8 *dst, s32 arg2);
+void Lzss_Decode(u8 *src, u8 *dst, u8 *stop);
 void GsGetTimInfo(u32 *tim, GsIMAGE *im);
 void LoadImage(RECT *rect, u32 *p);
 s32 DrawSync(s32 mode);
@@ -26,7 +27,7 @@ static inline void LoadTim(s16 x, s16 y, s16 cx, s16 cy) {
     RECT rect;
     GsIMAGE im;
 
-    GsGetTimInfo((u32 *)0x80120004, &im);
+    GsGetTimInfo(PS1_ADDR(0x80120004), &im);
     rect.x = x;
     rect.y = y;
     rect.w = im.pw;
@@ -50,18 +51,18 @@ static inline void LoadTim(s16 x, s16 y, s16 cx, s16 cy) {
 void Portrait_Load(s32 idx) {
     /* REFACTOR(count): two names for the archive base and two for the
      * entry pointer. Retail keeps a register for each. */
-    s32 *arc = (s32 *)0x80160000;
+    s32 *arc = PS1_ADDR(0x80160000);
     s32 *first = arc + idx;
     u8 *base = (u8 *)arc;
     s32 *entry;
 
-    Lzss_Decode(base + first[1], (u8 *)0x80120000, 0);
+    Lzss_Decode(base + first[1], PS1_ADDR(0x80120000), 0);
     LoadTim(0x1C0, 0x100, 0x2C0, 0x1F2);
     entry = first;
-    Lzss_Decode(base + entry[4], (u8 *)0x80120000, 0);
+    Lzss_Decode(base + entry[4], PS1_ADDR(0x80120000), 0);
     LoadTim(0x240, 0x100, 0x2C0, 0x1F2);
-    Lzss_Decode(base + entry[2], (u8 *)0x80120000, 0);
+    Lzss_Decode(base + entry[2], PS1_ADDR(0x80120000), 0);
     LoadTim(0x240, 0x120, 0x2C0, 0x1F2);
-    Lzss_Decode(base + entry[3], (u8 *)0x80120000, 0);
+    Lzss_Decode(base + entry[3], PS1_ADDR(0x80120000), 0);
     LoadTim(0x240, 0x148, 0x2C0, 0x1F2);
 }

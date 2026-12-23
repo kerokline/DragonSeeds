@@ -77,7 +77,10 @@ took the BoF3 decomp to a full match and a 64-bit build
   with no fix that keeps the bytes. The `#else` keeps the retail lines, and
   the defect gets a `DIVERGENCE.md` entry.
 - Game code uses fixed-width types (`s8`...`u32`). Never cast a pointer
-  through `u32` or `s32`.
+  through `u32` or `s32`. One exception (owner, 2026-12-23): where no
+  pointer form matches, an address can be in a variable of the type `sptr`,
+  which has the size of a pointer on a host. Each use has a row in
+  [`refactor-targets.md`](refactor-targets.md).
 - A struct the game reads from the disc or from hardware has its size and
   member offsets checked at compile time on both targets.
 - PS1 addresses (scratchpad, hardware registers) are reached through one

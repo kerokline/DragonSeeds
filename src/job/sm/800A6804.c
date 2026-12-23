@@ -1,9 +1,9 @@
 #include "sm.h"
 
 /* Functions in the US exe that are not named yet. */
-void File_Load(char *name, s32 dst);
-void Lzss_Decode(s32 src, s32 dst, s32 arg2);
-void Tim_LoadAt(s32, s32, s32, s32, s32);
+void File_Load(char *name, void *dst);
+void Lzss_Decode(void *src, void *dst, void *stop);
+void Tim_LoadAt(void *, s32, s32, s32, s32);
 void DrawSync(s32);
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
@@ -52,27 +52,27 @@ void Records_Run(void) {
     u8 *base;
 #ifdef VERSION_JP
     u8 *p;
+    u8 *e;
 #endif
 
     if (D_8008A778.s.unk2 != 0) {
-        File_Load(D_8009D978, 0x80160000);
+        File_Load(D_8009D978, PS1_ADDR(0x80160000));
         /* REFACTOR(count): 0xF0 in a local. fold() cannot then join it with
            the loop index, and loop.c reduces i * 5 + 0xF0 as one giv. */
         k = 0xF0;
-        i = 0;
-        base = (u8 *)0x80160000;
-        for (; i < 3; i++) {
+        for (i = 0; i < 3; i++) {
             for (l = 0; l < 5; l++) {
+                base = PS1_ADDR(0x80160000);
                 n = ((s32 *)(base + 4) + l)[i * 5];
-                Lzss_Decode(n + (s32)base, 0x80120000, 0);
-                Tim_LoadAt(0x80120000, i * 32 + 0x1C0, l * 0x30 + 0x100, 0x1C0, l + (i * 5 + k));
+                Lzss_Decode(n + base, PS1_ADDR(0x80120000), 0);
+                Tim_LoadAt(PS1_ADDR(0x80120000), i * 32 + 0x1C0, l * 0x30 + 0x100, 0x1C0, l + (i * 5 + k));
                 DrawSync(0);
             }
         }
-        base = (u8 *)0x80160000;
+        base = PS1_ADDR(0x80160000);
         n = ((s32 *)(base + 4))[15];
-        Lzss_Decode(n + (s32)base, 0x80120000, 0);
-        Tim_LoadAt(0x80120000, 0x240, 0x100, 0x1C0, 0xFF);
+        Lzss_Decode(n + base, PS1_ADDR(0x80120000), 0);
+        Tim_LoadAt(PS1_ADDR(0x80120000), 0x240, 0x100, 0x1C0, 0xFF);
         DrawSync(0);
         Sprite_Set(8, 1, 0x280, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F1);
         Sprite_Set(9, 1, 0x300, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F1);
@@ -189,9 +189,9 @@ void Records_Run(void) {
                 /* REFACTOR(count): p set here is a movable of the inner
                    loop, so loop.c moves its two insns, and the higher move
                    count keeps the y + j * 0x38 sum in the inner loop. The
-                   outer giv is then &gSave + j * 5, and v (set in other
-                   places too, so not a giv) adds the 0xD64 in each pass. */
-                if (*(u8 *)((v = (s32)((p = (u8 *)&gSave[0]) + j * 5) + 0xD64) + n) != 0) {
+                   outer giv is then &gSave + j * 5, and the set of e adds the
+                   0xD64 in each pass. */
+                if ((e = (p = (u8 *)&gSave[0]) + j * 5 + 0xD64)[n] != 0) {
 #else
                 if (gSave[0].unkFD4[0][n + j * 5] != 0) {
 #endif

@@ -2,7 +2,7 @@
 
 /* Functions in the US exe that are not named yet. */
 void Snd_LoadBgm(s32 arg0);
-void File_Load(void *arg0, s32 arg1);
+void File_Load(void *arg0, void *arg1);
 void Dlg_InitWindow(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11,
@@ -12,8 +12,8 @@ void Portrait_Load(s32 arg0);
 void Snd_PlayBgm(s32 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void Lzss_Decode(s32 arg0, s32 arg1, s32 arg2);
-void Tim_LoadAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void Lzss_Decode(void *arg0, void *arg1, void *stop);
+void Tim_LoadAt(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void DrawSync(s32 arg0);
 void Snd_PlaySe(s32 arg0);
 void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
@@ -89,7 +89,7 @@ void Training_Run(void) {
 
     if (D_8008A778.s.unk2 != 0) {
         Snd_LoadBgm(8);
-        File_Load(D_8009DF50, 0x80160000);
+        File_Load(D_8009DF50, PS1_ADDR(0x80160000));
         for (it = 0; it < 15; it++) {
             W[it] = 0;
         }
@@ -110,11 +110,12 @@ void Training_Run(void) {
     switch (S[1]) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x50000000, 0);
-        File_Load(D_8009DF5C, 0x80160000);
-        for (i = 0, rp = (s32 *)0x80160000; i < 1; i++) {
+        File_Load(D_8009DF5C, PS1_ADDR(0x80160000));
+        for (i = 0; i < 1; i++) {
+            rp = PS1_ADDR(0x80160000);
             it = rp[i + 1];
-            Lzss_Decode(it + (s32)rp, 0x80120000, 0);
-            Tim_LoadAt(0x80120000, D_800F6DA4[i].x, D_800F6DA4[i].y, D_800F6DA4[i].w,
+            Lzss_Decode(it + (u8 *)rp, PS1_ADDR(0x80120000), 0);
+            Tim_LoadAt(PS1_ADDR(0x80120000), D_800F6DA4[i].x, D_800F6DA4[i].y, D_800F6DA4[i].w,
                           D_800F6DA4[i].h);
             DrawSync(0);
         }
@@ -598,10 +599,11 @@ void Training_Run(void) {
                 case 0:
                     S[1] = 0x12;
                     S[3] = 0;
-                    for (i = 1, rp = (s32 *)0x80160000; i < 5; i++) {
+                    for (i = 1; i < 5; i++) {
+                        rp = PS1_ADDR(0x80160000);
                         it = rp[i + 1];
-                        Lzss_Decode(it + (s32)rp, 0x80120000, 0);
-                        Tim_LoadAt(0x80120000, D_800F6DA4[i].x, D_800F6DA4[i].y,
+                        Lzss_Decode(it + (u8 *)rp, PS1_ADDR(0x80120000), 0);
+                        Tim_LoadAt(PS1_ADDR(0x80120000), D_800F6DA4[i].x, D_800F6DA4[i].y,
                                       D_800F6DA4[i].w, D_800F6DA4[i].h);
                         DrawSync(0);
                     }
@@ -609,10 +611,11 @@ void Training_Run(void) {
                 case 1:
                     S[1] = 0x12;
                     S[3] = 1;
-                    for (i = 5, rp = (s32 *)0x80160000; i < 9; i++) {
+                    for (i = 5; i < 9; i++) {
+                        rp = PS1_ADDR(0x80160000);
                         it = rp[i + 1];
-                        Lzss_Decode(it + (s32)rp, 0x80120000, 0);
-                        Tim_LoadAt(0x80120000, D_800F6DA4[i].x, D_800F6DA4[i].y,
+                        Lzss_Decode(it + (u8 *)rp, PS1_ADDR(0x80120000), 0);
+                        Tim_LoadAt(PS1_ADDR(0x80120000), D_800F6DA4[i].x, D_800F6DA4[i].y,
                                       D_800F6DA4[i].w, D_800F6DA4[i].h);
                         DrawSync(0);
                     }

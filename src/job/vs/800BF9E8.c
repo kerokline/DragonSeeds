@@ -1,9 +1,9 @@
 #include "vs.h"
 
-void Model_MoveTexRows(s32 arg0);
+void Model_MoveTexRows(s32 *arg0);
 void GsMapModelingData(u32 *arg0);
 void GsLinkObject4(u32 *arg0, GsDOBJ2 *arg1, s32 arg2);
-void Fx_Init(s32 arg0, s32 arg1);
+void Fx_Init(s32 arg0, u8 *arg1);
 
 /* US 0x800BF9E8 */
 void Fighter_InitModels(void) {
@@ -12,10 +12,10 @@ void Fighter_InitModels(void) {
     u32 *tmd;
     GsDOBJ2 *o;
 
-    Model_MoveTexRows(0x80158DA8);
-    Model_MoveTexRows(0x801660A8);
-    Model_MoveTexRows(0x80166AE8);
-    Model_MoveTexRows(0x80167028);
+    Model_MoveTexRows(PS1_ADDR(0x80158DA8));
+    Model_MoveTexRows(PS1_ADDR(0x801660A8));
+    Model_MoveTexRows(PS1_ADDR(0x80166AE8));
+    Model_MoveTexRows(PS1_ADDR(0x80167028));
     for (i = 0; i < 2; i++) {
         tmd = D_800C9100[i];
         tmd++;
@@ -55,9 +55,9 @@ void Fighter_InitModels(void) {
         GsLinkObject4(tmd, &D_8008BB58[i][2], 0);
         gFighterAnim[i].unk0 = 0;
     }
-    Fx_Init(0, 0x801A2000);
-    GsMapModelingData((u32 *)0x801B0004);
-    tmd = (u32 *)0x801B000C;
+    Fx_Init(0, PS1_ADDR(0x801A2000));
+    GsMapModelingData((u32 *)PS1_ADDR(0x801B0004));
+    tmd = (u32 *)PS1_ADDR(0x801B000C);
     D_800EDB30 = D_801B0008;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < D_800EDB30; j++) {

@@ -19,7 +19,7 @@ void Snd_LoadBgm(s32 arg0);
 void Snd_PlayBgm(s16 arg0);
 void File_Load(char *name, u8 *dst);
 void Tim_LoadBackground(s32 i);
-u8 Lzss_Decode(u8 *src, u8 *dst, s32 arg2);
+u8 Lzss_Decode(void *src, void *dst, void *stop);
 void Tim_LoadAt(u32 *tim, s32 x, s32 y, s32 cx, s32 cy);
 void DrawSync(s32 arg0);
 void GsGetTimInfo(u32 *tim, GsIMAGE *image);
@@ -32,9 +32,6 @@ void TownMap_Enter(s32 place) {
     s32 j;
     s32 next;
     u8 *base;
-    s32 *p;
-    RECT *r;
-    TexInfo *out;
 
     for (j = 1; j < 8; j++) {
         gSceneState[j] = 0;
@@ -63,7 +60,7 @@ void TownMap_Enter(s32 place) {
         /* REFACTOR(weight): a loop of one pass. It changes the use counts,
          * so local allocation does not swap v0 and v1 here. */
         do {
-            File_Load(D_8009D8D4, (u8 *)0x80160000);
+            File_Load(D_8009D8D4, PS1_ADDR(0x80160000));
         } while (0);
         next = 0x10009;
         break;
@@ -74,7 +71,7 @@ void TownMap_Enter(s32 place) {
     case 3:
         Snd_LoadBgm(5);
         Snd_PlayBgm(0);
-        File_Load(D_8009D8E0, (u8 *)0x80160000);
+        File_Load(D_8009D8E0, PS1_ADDR(0x80160000));
         next = 0x1000A;
         break;
     case 0:
@@ -83,16 +80,16 @@ void TownMap_Enter(s32 place) {
         gSave[0].unk238 &= ~1;
         Snd_LoadBgm(7);
         Snd_PlayBgm(0);
-        File_Load(D_8009D8EC, (u8 *)0x80160000);
+        File_Load(D_8009D8EC, PS1_ADDR(0x80160000));
         Tim_LoadBackground(D_800E48C4[0]);
-        base = (u8 *)0x80160000;
-        Lzss_Decode((u8 *)(((s32 *)base)[2] + (s32)base), (u8 *)0x80120000, 0);
-        Tim_LoadAt((u32 *)0x80120000, 0x280, 0, 0x2C0, 0x1F1);
+        base = PS1_ADDR(0x80160000);
+        Lzss_Decode(((s32 *)base)[2] + base, PS1_ADDR(0x80120000), 0);
+        Tim_LoadAt(PS1_ADDR(0x80120000), 0x280, 0, 0x2C0, 0x1F1);
         DrawSync(0);
-        Lzss_Decode((u8 *)(((s32 *)base)[3] + (s32)base), (u8 *)0x80120000, 0);
-        Tim_LoadAt((u32 *)0x80120000, 0x280, 0x100, 0x280, 0x1C0);
+        Lzss_Decode(((s32 *)base)[3] + base, PS1_ADDR(0x80120000), 0);
+        Tim_LoadAt(PS1_ADDR(0x80120000), 0x280, 0x100, 0x280, 0x1C0);
         DrawSync(0);
-        GsGetTimInfo((u32 *)0x80120004, &image);
+        GsGetTimInfo(PS1_ADDR(0x80120004), &image);
         gTextures[0].mode = image.pmode;
         gTextures[0].x = 0x280;
         gTextures[0].y = 0x100;
@@ -103,43 +100,26 @@ void TownMap_Enter(s32 place) {
 #else
         gSave[0].unk238 &= ~1;
         Snd_LoadBgm(7);
-        base = (u8 *)0x80160000;
+        base = PS1_ADDR(0x80160000);
         i = 0;
         Snd_PlayBgm(i);
         File_Load(D_8009D8EC, base);
         Tim_LoadBackground(D_800E48C4[0]);
-        Lzss_Decode((u8 *)(((s32 *)base)[2] + (s32)base), (u8 *)0x80120000, i);
-        p = (s32 *)base;
-        /* REFACTOR(weight): a copy back that changes nothing. It gives base
-         * a second set, so sched1 does not move the first set down to its
-         * use, and the set stays above the gSave code. Post-reload cse
-         * deletes the copy. See drafts/notes/r9-townmap.md. */
-        base = (u8 *)p;
-        Tim_LoadAt((u32 *)0x80120000, 0x280, i, 0x2C0, 0x1F1);
+        Lzss_Decode(((s32 *)base)[2] + base, PS1_ADDR(0x80120000), 0);
+        Tim_LoadAt(PS1_ADDR(0x80120000), 0x280, i, 0x2C0, 0x1F1);
         DrawSync(i);
-        r = D_800E4DB0;
-        out = gTextures;
-    loop:
-        {
-            Lzss_Decode((u8 *)(p[3] + (s32)base), (u8 *)0x80120000, 0);
-            Tim_LoadAt((u32 *)0x80120000, r->x, r->y, r->w, r->h);
+        for (; i < 3; i++) {
+            base = PS1_ADDR(0x80160000);
+            Lzss_Decode(((s32 *)base)[i + 3] + base, PS1_ADDR(0x80120000), 0);
+            Tim_LoadAt(PS1_ADDR(0x80120000), D_800E4DB0[i].x, D_800E4DB0[i].y, D_800E4DB0[i].w, D_800E4DB0[i].h);
             DrawSync(0);
-            GsGetTimInfo((u32 *)0x80120004, &image);
-            out->mode = image.pmode;
-            out->x = r->x;
-            out->y = r->y;
-            out->cx = r->w;
-            out->cy = r->h;
-            p++;
-            i++;
-            r++;
-            out++;
+            GsGetTimInfo(PS1_ADDR(0x80120004), &image);
+            gTextures[i].mode = image.pmode;
+            gTextures[i].x = D_800E4DB0[i].x;
+            gTextures[i].y = D_800E4DB0[i].y;
+            gTextures[i].cx = D_800E4DB0[i].w;
+            gTextures[i].cy = D_800E4DB0[i].h;
         }
-        /* REFACTOR(weight): a loop of one pass. It raises the use count of
-         * i over base, so i gets s3 and base gets s4. */
-        do {
-            if (i < 3) goto loop;
-        } while (0);
         next = 0x10002;
         break;
 #endif
@@ -149,7 +129,7 @@ void TownMap_Enter(s32 place) {
         Snd_PlayBgm(0);
         /* REFACTOR(weight): as in case 1. */
         do {
-            File_Load(D_8009D8F8, (u8 *)0x80160000);
+            File_Load(D_8009D8F8, PS1_ADDR(0x80160000));
         } while (0);
         next = 0x1000B;
         break;
