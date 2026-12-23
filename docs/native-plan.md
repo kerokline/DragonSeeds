@@ -202,7 +202,7 @@ python3 tools/native/nativedata.py check --version us --program build/native/us/
   loaders go through `File_Load`, `File_StartLoad` and `CdRead`, so no
   matching C changes. A seam macro would change seven matched functions on
   each disc.
-- **The fill at a reset.** See the decisions below.
+- **The fill at a reset.** Decided: no fill there. See "Decisions".
 - CMake does not check the version of json-c or our patch.
 - Only the Debug build was tested.
 
@@ -263,19 +263,28 @@ milestone 4:
 Milestone 1 is done for JP. Do milestones 2 to 4 again for the JP set. The platform layer is the same.
 The JP C has its own BSS files and its own text.
 
-## Decisions for the owner
+## Decisions
 
-**Not decided.** Milestones 1 and 2 did not need these decisions. Each line has the recommendation, the cost, and the effect
+**Decided (owner, 2026-12-23).**
+
+| Point | Decision | Cost and effect |
+|---|---|---|
+| Host compiler | clang for Windows x64 first. GCC and clang on Linux as compile checks. | MSVC is not tested. It rejects a statement expression in one JP file ([`native-spike.md`](native-spike.md)). No effect on the check. |
+| Rule 4 and sound | Permit an audio backend with no device until the sound part. It logs each call, and a tracked list names each function that has no effect yet. | The boot calls the sound setup in mode 1, before the title. With no such backend, sound must come first. The backend bends rule 4, so the owner decides. The list keeps the gap visible. |
+| Pointer casts | Do the correct fix (milestone 3). Do not keep the process below 2 GB as a shortcut. | The shortcut moves the same work to a later time, and it hides errors until step 4. |
+| The fill at a reset | Do not fill the exe objects at a soft reset. Change that line of the contract in [`native-data.md`](native-data.md). | The US soft reset (`gSoftReset`, `src/main/80012F08.c`) does not load the exe again. It sets named variables only, and JP has no soft reset. So exe data that the game changed keeps its value on PS1, and a fill there would differ from the retail game. This was read from the C, not measured in the emulator. |
+
+The audio backend with no device is an exception to rule 4 of CLAUDE.md for a
+limited time. It ends when the sound part of milestone 4 is done. Each call
+that has no effect is in the log, and the tracked list names each function.
+
+**Not decided.** Each line has the recommendation, the cost, and the effect
 on the check against the retail game.
 
 | Point | Recommendation | Cost and effect |
 |---|---|---|
-| Host compiler | clang for Windows x64 first. GCC and clang on Linux as compile checks. | MSVC is not tested. It rejects a statement expression in one JP file ([`native-spike.md`](native-spike.md)). No effect on the check. |
 | Renderer | A software model of the PS1 GPU with the full VRAM. SDL3 for the window, the input and the audio device. | More work than a quick hardware renderer. In return, a VRAM compare with the emulator is direct. A hardware renderer can come later, checked against this one. |
-| Rule 4 and sound | Permit an audio backend with no device until the sound part. It logs each call, and a tracked list names each function that has no effect yet. | The boot calls the sound setup in mode 1, before the title. With no such backend, sound must come first. The backend bends rule 4, so the owner decides. The list keeps the gap visible. |
-| The fill at a reset | Do not fill the exe objects at a soft reset. Change that line of the contract in [`native-data.md`](native-data.md). | The US soft reset (`gSoftReset`, `src/main/80012F08.c`) does not load the exe again. It sets named variables only, and JP has no soft reset. So exe data that the game changed keeps its value on PS1, and a fill there would differ from the retail game. This was read from the C, not measured in the emulator. |
 | LIBPRESS | Not decided: compile the 17 LIBPRESS files of `JOB/DM.X` with a model of the MDEC registers, or keep their 5 entry functions in the platform layer. | The first way runs the matched C. The second way is less work and has no check against the matched C. |
-| Pointer casts | Do the correct fix (milestone 3). Do not keep the process below 2 GB as a shortcut. | The shortcut moves the same work to a later time, and it hides errors until step 4. |
 
 ## What this plan does not have
 

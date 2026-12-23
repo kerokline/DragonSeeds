@@ -103,7 +103,7 @@ the result in the doc it belongs to.
        disc that runs. It needs the platform layer, the address macro
        and the GTE work of the list below.
        [`native-plan.md`](native-plan.md) has the milestones, the check
-       of each one, and six decisions that wait for the owner.
+       of each one, and the decisions of the owner, and two that are open.
      - Milestone 1, the link, is done for US and JP (2026-12-23): `native/`
        has the CMake project and the platform layer, and
        `tools/native/names.py` writes the rename headers. Milestone
