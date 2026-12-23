@@ -109,10 +109,33 @@ the result in the doc it belongs to.
        `tools/native/names.py` writes the rename headers. Milestone
        2, the data load, is done for both discs too:
        `tools/native/nativedata.py json` makes the data files, and
-       `nativedata.py check` runs the write-back check. Next is
-       milestone 3, or the first parts of milestone 4. Read "Found for
-       the next milestones" in [`native-plan.md`](native-plan.md) first.
-       Use the Debug build.
+       `nativedata.py check` runs the write-back check. Milestone 3,
+       pointer size and addresses, is done for both discs (2026-12-23),
+       and so is the Base part of milestone 4. The program stops at
+       `SsInit`. Next is the audio backend with no device (decided,
+       [`native-plan.md`](native-plan.md), "Decisions"), then the Files
+       part, then the 2D picture. Read the two "Found for the next"
+       lists in [`native-plan.md`](native-plan.md) first. Use the Debug
+       build.
+     - Milestone 3 used four lanes at the same time, one for each set of
+       images. Each lane changed only its own files and the headers of
+       its images, ran no `make`, and reported each change that it
+       needed in a shared file. The orchestrator made those changes
+       after the lanes stopped, and then ran `make` for both discs.
+     - A match with an integer sum of an address and an offset can need
+       the form `base + (offset + 4) - 4`, tagged `REFACTOR(order)`.
+       Where retail has the address as the second operand and no pointer
+       form matches, use the type `sptr` and add a row in
+       [`refactor-targets.md`](refactor-targets.md).
+     - `ps1_addr.c` has no memory for `0x80600000` (screenshot) and
+       `0x80700000` (reads from a development host). The `open` of the
+       platform layer must fail in `Host_IsPresent`.
+     - The pre-commit hook prints "unable to stream" for
+       `src/job/vs/8009FCE0.c` and then `ok`. The check passes: a pipe
+       closes before git writes all of that large file.
+     - In a PCSX-Redux script, keep each event listener in a Lua global.
+       If not, the frame events can stop after a time (seen by the Base
+       lane; the likely cause is the garbage collection of Lua).
      - The overlay data is filled only in the check mode. The fill at a
        real overlay load waits for the CD read of the platform layer
        ([`native-plan.md`](native-plan.md), milestone 2).
@@ -223,9 +246,6 @@ the result in the doc it belongs to.
    - Write the platform layer. [`sdk.md`](sdk.md), "What the game code
      calls (US)", is the list: 185 functions, or 171 without the 14
      float helpers. The game also reads 8 library data symbols.
-   - Put the 245 PS1 address constants (50 files) behind one macro, and
-     correct the 101 casts that cut a pointer to 32 bits (PLAN,
-     section 4).
    - Replace the GTE assembly: 249 macro uses and 11 asm statements, in
      13 files.
    - Separate the 56 names that two or more overlays use.

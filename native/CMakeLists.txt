@@ -89,12 +89,15 @@ string(TOUPPER "${GAME_VERSION}" VERSION_NAME)
 set(GAME_PROGRAM "dragon-seeds-${GAME_VERSION}")
 add_executable(${GAME_PROGRAM}
   platform/main.c
+  platform/stop.c
   platform/data_load.c
   platform/data_check.c
   platform/text_codes.c
   "${TABLES_DIR}/tables.c"
   "${TABLES_DIR}/text_map.c"
   platform/libc2.c
+  platform/interrupts.c
+  platform/frame_clock.c
   platform/ps1_addr.c
   platform/psyq_data.c
   platform/psyq_not_ready.c
@@ -135,3 +138,33 @@ foreach(image IN LISTS GAME_IMAGES)
     APPEND PROPERTY OBJECT_DEPENDS "${NAMES_DIR}/names_${image}.h")
   target_link_libraries(${GAME_PROGRAM} PRIVATE game_${image})
 endforeach()
+
+# The test of the Base part of the platform layer. It needs no game data:
+#
+#   ctest --test-dir build/native/us/gcc --output-on-failure
+#
+# The check of rand needs a record from the emulator. tools/native/rand_record.lua
+# makes it. Give its path with -DRAND_RECORD=<file>.
+set(RAND_RECORD "" CACHE FILEPATH "The record of rand from the emulator, for the test.")
+enable_testing()
+add_executable(base-test
+  tests/base_test.c
+  platform/stop.c
+  platform/libc2.c
+  platform/interrupts.c
+  platform/frame_clock.c)
+target_include_directories(base-test PRIVATE platform "${ROOT}/include")
+target_compile_options(base-test PRIVATE -std=gnu99 -Wall -Wextra)
+target_compile_definitions(base-test PRIVATE VERSION_${VERSION_NAME})
+add_test(NAME base-clock COMMAND base-test clock)
+foreach(case IN ITEMS before-reset interrupts-off in-handler exit-in-handler)
+  add_test(NAME base-stop-${case} COMMAND base-test stop ${case})
+endforeach()
+# The message of each stop. CTest reads the message, not the exit code, then.
+set_property(TEST base-stop-before-reset base-stop-interrupts-off base-stop-in-handler
+  PROPERTY PASS_REGULAR_EXPRESSION "called VSync while the interrupts were off")
+set_property(TEST base-stop-exit-in-handler
+  PROPERTY PASS_REGULAR_EXPRESSION "An interrupt handler called ExitCriticalSection")
+if(RAND_RECORD)
+  add_test(NAME base-rand COMMAND base-test rand "${RAND_RECORD}")
+endif()

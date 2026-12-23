@@ -5,7 +5,8 @@
  * They are not calls to the C library of the host, because the results are not
  * the same: the PsyQ functions accept a null pointer, strcmp gives a difference
  * of two signed characters, and atoi reads 0x, 0b and octal numbers. The
- * behavior here was read from the library code of the US exe.
+ * behavior here was read from the library code of the US exe. The JP code of rand
+ * is the same.
  */
 #include <limits.h>
 #include <stdarg.h>
@@ -17,6 +18,7 @@
 
 void Psx___main(void);
 s32 Psx_atoi(const char *text);
+s32 Psx_rand(void);
 void *Psx_bcopy(const void *source, void *target, s32 count);
 void *Psx_bzero(void *target, s32 count);
 void *Psx_memcpy(void *target, const void *source, s32 count);
@@ -82,6 +84,15 @@ s32 Psx_atoi(const char *text)
         value = value * (u32)base + (u32)Digit(*text++);
     }
     return (s32)(value * sign);
+}
+
+/* The start code of the exe clears this word, and the game never calls srand. */
+u32 gRandState;
+
+s32 Psx_rand(void)
+{
+    gRandState = gRandState * 0x41C64E6Du + 0x3039u;
+    return (s32)(gRandState >> 16 & 0x7FFF);
 }
 
 /* The PsyQ functions copy from the first byte to the last byte. If the two
