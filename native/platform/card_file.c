@@ -94,7 +94,14 @@ static char *FullPath(const char *path)
 static int IsSamePath(const char *a, const char *b)
 {
 #ifdef _WIN32
-    return _stricmp(a, b) == 0;
+    /* The file system ignores the case of all letters, and _stricmp only that of A to Z. */
+    static WCHAR wide[2][32768]; /* the longest path of Windows */
+
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, a, -1, wide[0], 32768) == 0 ||
+        MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, b, -1, wide[1], 32768) == 0) {
+        Platform_Stop("The program cannot compare the paths %s and %s.", a, b);
+    }
+    return CompareStringOrdinal(wide[0], -1, wide[1], -1, TRUE) == CSTR_EQUAL;
 #else
     return strcmp(a, b) == 0;
 #endif

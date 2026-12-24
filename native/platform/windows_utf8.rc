@@ -1,0 +1,10 @@
+/*
+ * The code page of each program of the native build on Windows is UTF-8.
+ *
+ * So argv, fopen and the other functions with a char path use UTF-8, as on Linux, and each
+ * file name works. With the code page of the computer, Windows changes a letter that the page
+ * does not have to a similar one, and then the program can open another file.
+ *
+ * 1 is the number of the manifest of a program, and 24 is the type "manifest".
+ */
+1 24 "windows_utf8.manifest"

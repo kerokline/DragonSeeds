@@ -145,6 +145,7 @@ int main(int argc, char **argv)
     DiscFile boot;
     int i;
 
+    Platform_CheckHost();
     for (i = 1; i < argc; i++) {
         const char **value = strcmp(argv[i], "--data") == 0         ? &data
                              : strcmp(argv[i], "--check-data") == 0 ? &check

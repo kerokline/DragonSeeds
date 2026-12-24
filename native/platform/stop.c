@@ -1,9 +1,13 @@
 /*
- * The stop functions of the platform layer.
+ * The stop functions of the platform layer, and the check of the host.
  */
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #include "platform.h"
 
@@ -60,4 +64,13 @@ void Platform_StopAtFunction(const char *name)
 {
     Platform_Stop("The game called the library function %s. "
                   "The native build does not have this function yet.", name);
+}
+
+void Platform_CheckHost(void)
+{
+#ifdef _WIN32
+    if (GetACP() != CP_UTF8) {
+        Platform_Stop("This program needs Windows 10 version 1903, or a later version.");
+    }
+#endif
 }

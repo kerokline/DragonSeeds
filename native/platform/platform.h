@@ -35,6 +35,10 @@ int Platform_AskAgain(const char *format, ...) PLATFORM_FORMAT(1, 2);
 /* Set the function that asks the player. */
 void Platform_SetAskFunction(int (*function)(const char *message));
 
+/* Stop on a host that cannot use UTF-8 for the paths (windows_utf8.rc). Windows before version
+   1903 does not read that setting, and it can then open another file with a similar name. */
+void Platform_CheckHost(void);
+
 /* The state of the library function rand (libc2.c). A compare with the emulator
    can read it and set it. It is 0 when the program starts. */
 extern unsigned int gRandState;

@@ -30,6 +30,9 @@
 
 cmake_minimum_required(VERSION 3.20)
 project(DragonSeeds C)
+if(WIN32)
+  enable_language(RC)
+endif()
 
 set(GAME_VERSION "us" CACHE STRING "The disc: us or jp.")
 set(GAME_PREFIX "" CACHE STRING "One more prefix for each name of the game C.")
@@ -594,3 +597,21 @@ endif()
 # files, so it needs no disc and no record.
 add_test(NAME state-compare COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/state_test.py"
   --version "${GAME_VERSION}" --cpp "\"${CMAKE_C_COMPILER}\" -E" --out "${CMAKE_BINARY_DIR}/state-test")
+
+# The test of file names with letters of other languages. It makes its own disc.
+add_test(NAME paths COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/path_test.py"
+  --version "${GAME_VERSION}" --program "$<TARGET_FILE:${GAME_PROGRAM}>" --card-test "$<TARGET_FILE:card-test>"
+  --out "${CMAKE_BINARY_DIR}/path-test")
+
+# Each program uses UTF-8 for its paths on Windows (platform/windows_utf8.rc).
+if(WIN32)
+  get_property(programs DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+  foreach(program IN LISTS programs)
+    get_target_property(type ${program} TYPE)
+    if(type STREQUAL "EXECUTABLE")
+      target_sources(${program} PRIVATE platform/windows_utf8.rc)
+    endif()
+  endforeach()
+  set_property(SOURCE platform/windows_utf8.rc APPEND PROPERTY OBJECT_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/platform/windows_utf8.manifest")
+endif()
