@@ -17,7 +17,12 @@ Addresses are US. After the renames, `make` and
   the JP region map and the C. Then run `make` for both discs.
 - The C file of a function keeps its address as its file name.
 - An overlay name is valid in its own overlay only, because all overlays
-  load at one address.
+  load at one address. If exe code uses the name, the exe C declares it
+  with `IN_IMAGE(<overlay>)`, and the name is also in
+  `config/overlay_funcs.symbol_addrs.<version>.txt`. `tools/rename.py`
+  writes both.
+- A function that no code can reach is `Unused_` and its US address, or
+  `Unused_` and what it does. An object of this kind is `gUnused_`.
 
 ## Exe
 
@@ -125,7 +130,7 @@ from the matched C and the disassembly. No name is checked in the game.
 The scene number is the 16-bit value at `0x8008A778` (exe). The 16-bit
 value at `0x8008A77A` is 1 when a scene starts, and the scene clears it
 after its setup. The code stores both at one time, as `0x10000 + scene`.
-`func_8009FDD4` (matched) calls `gSmSceneFuncs[scene]` each frame.
+`Sm_Main` (matched) calls `gSmSceneFuncs[scene]` each frame.
 
 | Index | Name | US address | Evidence |
 |---|---|---|---|
@@ -140,13 +145,13 @@ after its setup. The code stores both at one time, as `0x10000 + scene`.
 | 8 to 15 | | | `Save_Run`, `WeaponShop_Run`, `JunkShop_Run`, `Lab_Run`, `Wager_Run`, `Tournament_Run`, `Forest_Run`, `Training_Run` (above) |
 | 16 | `MuscleTraining_Run` | `0x800D71EC` | inferred: `Training_Run` starts it for program 0, and it uses the result lines of the muscle game only |
 | 17 | `SpecialTraining_Run` | `0x800DB6F4` | inferred: `Training_Run` starts it for program 1, and it uses the result lines of the special-attack game only |
-| 18 | `ForestFarewell_Run` | `0x800B88F8` | read (matched C): `func_8009FDD4` starts it from scene 1 when `D_8009386C` is not 0. `Dragon_ApplyGrowth` sets that byte when it clears a dragon record. The scene loads the file of the forest and shows one of two lines of the forest keeper. The name is inferred, and it agrees with the owner's account |
+| 18 | `ForestFarewell_Run` | `0x800B88F8` | read (matched C): `Sm_Main` starts it from scene 1 when `D_8009386C` is not 0. `Dragon_ApplyGrowth` sets that byte when it clears a dragon record. The scene loads the file of the forest and shows one of two lines of the forest keeper. The name is inferred, and it agrees with the owner's account |
 | 19 | `Scene_Unused` | `0x800BFD34` | read (matched C): the function is empty. No store of 19 to the scene number was found in the exe, CM, DM, SM, VM or VS |
 
 The places of the map, in cursor order: 0 home, 1 weapon shop, 2 wager,
 3 junk shop, 4 forest, 5 tournament, 6 Training Center, 7 Clone Lab.
 `TownMap_Enter` has a jump table in this order, and each place puts its
-own number back in the cursor (`D_8010D1F8[0]`) when it goes back to the
+own number back in the cursor (`gSceneState[0]`) when it goes back to the
 map.
 
 Scenes 3, 4, 5, 16 and 17 have no table of step functions. Each has a
@@ -203,7 +208,7 @@ Exe:
 | `Pad_Update` | `0x80015388` | read: fills the pressed, repeat and held words of both pads | [`modes.md`](modes.md) |
 | `gPad2Pressed`, `gPad2Repeat`, `gPadHeld`, `gPad2Held` | `0x8008A93C`, `0x8008A944`, `0x8008A89C`, `0x8008A8A0` | read: `Pad_Update` writes them | [`modes.md`](modes.md) |
 | `Pad_DisconnectPause` | `0x80013B54` | read: US only. Tests the pad types and stops the game with a menu | [`modes.md`](modes.md) |
-| `gPadPaused`, `gSoftReset`, `gPadCheckMode` | `0x8005ACA8`, `0x8008648C`, `0x8008A948` | read: the result, the reset request and the input of `Pad_DisconnectPause`. This answers HANDOFF item 8 for `D_8005ACA8` | [`modes.md`](modes.md) |
+| `gPadPaused`, `gSoftReset`, `gPadCheckMode` | `0x8005ACA8`, `0x8008648C`, `0x8008A948` | read: the result, the reset request and the input of `Pad_DisconnectPause`. This answers HANDOFF item 8 for `gPadPaused` | [`modes.md`](modes.md) |
 | `Menu_DrawChoiceBox`, `Menu_ResetChoiceBox` | `0x8001A1E4`, `0x8001ACAC` | read: the choice box of one or two rows | [`modes.md`](modes.md) |
 | `Model_PoseAndDraw` | `0x80017104` | read: sets the pose of one model and sorts its objects | [`modes.md`](modes.md) |
 | `Fade_Start` | `0x80014A68` | read: writes the block that the screen fade reads | [`battle-systems.md`](battle-systems.md) |
@@ -278,16 +283,12 @@ Rules that this pass added:
 
 Not named:
 
-- VS `func_800B9644` (the function that the exe calls each frame of a
-  battle) and VS `D_800EE5B8` (the values of the two fighters). The C of
-  the exe uses these two names, and an overlay name is not valid in the
-  exe. The JP exe map has `func_800B9644 = 0x800B7810`, which is the JP
-  address of the same VS function.
+- VS `D_800EE5B8` (the values of the two fighters). The C of the exe uses
+  this name too.
 - `D_800972FC` (exe): the index of the active draw buffer. It is a
   library object.
-- Empty functions with no caller: DM `0x800A7134`, `0x800A717C`,
-  `0x800A7184`, `0x800A8A74`, `0x800A8A7C`, CM `0x800A198C`,
-  `0x800A1AF8`. DM `0x800A8A34` has no caller either.
+- The static functions of the PsyQ library ([`sdk.md`](sdk.md), "What has
+  no name"). They are the only functions with a splat name now.
 
 Exe:
 
@@ -346,7 +347,7 @@ Exe:
 | `Snd_StopSe` | `0x8001A760` | read: makes the key-off call that `Snd_PlaySe` makes first, with no key-on. Callers use it to end a sound. |
 | `Snd_StopAllVoices` | `0x8001A798` | read: one library call, `SsUtAllKeyOff`, that writes a key-off to all 24 voices (seen in its loop). The pause and the reset use it. |
 | `Snd_PlayBgm` | `0x8001A7B8` | read: starts the loaded sequence with endless repeat, and sets bit 1 of `gSndActive`. |
-| `Snd_StopBgm` | `0x8001A7F0` | read: sets the volume of the sequence to 0 (US), pauses it with `SsSeqPause`, and clears bit 1. `Snd_ResumeBgm` can continue it (`SsSeqReplay`). Used for the pause and also at the end of a scene. |
+| `Snd_PauseBgm` | `0x8001A7F0` | read: sets the volume of the sequence to 0 (US), pauses it with `SsSeqPause`, and clears bit 1. `Snd_ResumeBgm` can continue it (`SsSeqReplay`). Used for the pause and also at the end of a scene. |
 | `Snd_ResumeBgm` | `0x8001A8E4` | read: sets the volume back and continues the sequence. The end of the pause and the title use it. |
 | `Snd_FadeBgm` | `0x8001A840` | read: mode 1 fades the music out and mode 0 fades it in, over a time. The calls are `SsSeqSetDecrescendo` for mode 1 and `SsSeqSetCrescendo` for mode 0. The library adds the volume with a minus sign for mode 1. |
 | `Snd_PlayXa` | `0x80018CC4` | read: bits 0-15 select one of the four `\XA\ALL` files, bits 16-19 the channel, bit 20 repeat. It starts the stream from the CD. |
@@ -446,8 +447,8 @@ Exe:
 | `gModelShotPos` | `0x8008BB00` | read: `Model_PoseAndDraw` reads one point for each fighter and frame from the model file. All charges and shots start there |
 | `gModelHitPos` | `0x8008C8A0` | read: a second point of the same kind. Shots, weapon attacks and hit bursts end there |
 | `gModelGroundPos` | `0x8008D6A0` | read: x and z from the model file, with y always 0. Effects at the feet use it |
-| `gModelWeaponPos` | `0x8008D6B0` | read: the position of model part 0. `func_800BF9E8` puts the weapon model there, and the strike trail starts there |
-| `gModelReflectorPos` | `0x8008BAC8` | read: the position of model part 2 (x negated). `func_800BF9E8` puts the reflector model there, and a reflected shot turns there |
+| `gModelWeaponPos` | `0x8008D6B0` | read: the position of model part 0. `Fighter_InitModels` puts the weapon model there, and the strike trail starts there |
+| `gModelReflectorPos` | `0x8008BAC8` | read: the position of model part 2 (x negated). `Fighter_InitModels` puts the reflector model there, and a reflected shot turns there |
 
 `JOB/SM.X`:
 
@@ -468,7 +469,7 @@ Exe:
 | `Text_DrawLines` | `0x800BF9AC` | read: draws a code string. A code with high nibble 2 to 6 starts a new line, and 1 or 7 ends the text |
 | `Dlg_DrawPageIconIfMore` | `0x800BFAE4` | read: draws the same blinking arrow as `Dlg_DrawPageIcon`, only when the text has another page (`gDlgTextState[7]`) |
 | `Dlg_DrawPageIcon` | `0x800BFB7C` | read: draws one of two arrow pictures at the bottom centre. The frame counter selects the picture |
-| `Dlg_AnimateFace` | `0x800BFC08` | read: while text is typed it steps a mouth frame 0 to 2 each 4 frames. When not, it sets the blink bit with a chance of 1 in 20. `func_800193DC` draws the result |
+| `Dlg_AnimateFace` | `0x800BFC08` | read: while text is typed it steps a mouth frame 0 to 2 each 4 frames. When not, it sets the blink bit with a chance of 1 in 20. `Portrait_Draw` draws the result |
 | `Menu_OpenScale` | `0x800BFCCC` | read: returns `(count - row) * 0x200`, from 0 to `0x1000`. Callers store it as the vertical sprite scale of a menu row that opens |
 | `WeaponShop_RunStep` | `0x800BFF48` | read: draws the dialogue line, the host, the money and the background, and calls `gWeaponShopSteps[gWeaponShopStep]` |
 | `Shop_DrawHost` | `0x800C3C00` | read: draws the host sprite, its eyes and mouth, and the shaded box behind the dialogue. Both shops call it |
@@ -507,7 +508,7 @@ Exe:
 | `MuscleGame_SetDigits` | `0x800DA930` | read: sets the digit pictures of the round, points, target time and slash time |
 | `MuscleGame_SetTimeDigits` | `0x800DAC10` | read: the same as `MuscleGame_SetDigits` without the points. Only the 10-point state uses it, because it has two digits |
 | `SpecialGame_ClearRound` | `0x800DB624` | read: clears the tile cells, the counters and a frame count when a round starts |
-| `SpecialGame_LoadEffect` | `0x800DB65C` | read: unpacks one of three data blocks, by the dragon type, to `0x80120000`. State 3 gives that address to the effect start `func_800514A4` |
+| `SpecialGame_LoadEffect` | `0x800DB65C` | read: unpacks one of three data blocks, by the dragon type, to `0x80120000`. State 3 gives that address to the effect start `Shot_Start` |
 | `SpecialGame_DrawTiles` | `0x800DCB10` | read: draws the board and the three tiles |
 | `SpecialGame_DrawCursor` | `0x800DCC68` | read: draws the board and the cursor, not the tiles |
 | `SpecialGame_DrawBoard` | `0x800DCD7C` | read: draws the board and its frame only |
@@ -788,14 +789,14 @@ Exe:
 |---|---|---|
 | `Fx_StartEffects` | `0x8009E698` | read: reads one action value for each fighter from 6 rows (rows 0-2: special of each type, 3: weapon attack, 4: defeat, 5: wait) and the frame count of the action. At fixed frames (0, 10, 37, 47, 50, 74) it sets the 'on' flag of the drawing effects. It clears them when an action stops early. It draws nothing |
 | `Fx_ResetState` | `0x8009FAC0` | read: sets the start phases of the particle arrays (`j`, `j * 128`, `j * 1024`) and clears the timers of the effects for both fighters |
-| `Fx_DrawFighterEffects` | `0x8009FCE0` | read (structure and most blocks): a chain of 27 `if` blocks. Block `k` draws effect `k` of fighter `i` while its flag is on. `func_800BFFF4` calls it once for each fighter |
+| `Fx_DrawFighterEffects` | `0x8009FCE0` | read (structure and most blocks): a chain of 27 `if` blocks. Block `k` draws effect `k` of fighter `i` while its flag is on. `Fighter_DrawBoth` calls it once for each fighter |
 | `Fx_ReadUvSingle` | `0x800ABE68` | read: skips one halfword, then copies one texture record (page, clut, four u/v pairs) from the read pointer to one global record. It does not move the pointer past the record |
 | `Fx_ReadUvFace` | `0x800ABEF4` | read: copies the texture part of one mesh face (halfwords 4-13 of 26) to entry `n` of the texture record array, and moves the read pointer to the next face |
 | `Fx_ReadUv` | `0x800ABF98` | read: copies one texture record of 10 halfwords to entry `n` of the array and moves the read pointer by 10 |
 | `Fx_InitReflectBurst` | `0x800AC03C` | read: loads a small mesh and its quads. Only effect 7 draws them. `Fx_StartEffects` starts effect 7 at frame 47 of a Fire or Aqua special against a reflect. Effect 7 grows the mesh at the reflector of the target |
 | `Fx_InitReflectBurstStorm` | `0x800AC2C0` | read: the same for the mesh of effect 8, which starts at frame 47 of a Storm special against a reflect |
 | `Fx_InitShotPartsMedium` | `0x800AC548` | read: fills 20 quads. Effects 1, 4 and 5 (the shot of each type) draw them only for size class 1 (forms 3 and 4) |
-| `Fx_InitWaitParts` | `0x800AC724` | read: fills 50 quads. Only effect 3 draws them. Sequence 3 starts effect 3, and `func_800BC248` starts that sequence with animation 6, which is command 6 (wait) |
+| `Fx_InitWaitParts` | `0x800AC724` | read: fills 50 quads. Only effect 3 draws them. Sequence 3 starts effect 3, and `Battle_PlayRound` starts that sequence with animation 6, which is command 6 (wait) |
 | `Fx_InitStrikeSparks` | `0x800AC8FC` | read: fills 4 groups of 16 quads. Only effect 10 (the weapon attack) draws them, from a table of positions for each frame. 'Sparks' is inferred |
 | `Fx_InitChargeMeshMedium` | `0x800ACB0C` | read: loads a mesh with shaded quads. Effect 2 (the charge of a special) shrinks it to the origin of the shot for size class 1 |
 | `Fx_InitChargeMeshLarge` | `0x800ACD94` | read: the same for size classes 2 and 4 (forms 5 to 9) |
@@ -841,9 +842,9 @@ Exe:
 | `Fx_MakeRingLevel` | `0x800B93EC` | read: makes the points of a closed strip around the y axis: radius 1 at height `y`, radius 2 at height 0, `n` steps |
 | `gFxOn` | `0x800ED6A0` | read: `s16 [30][2]`, by effect and fighter. A drawing block runs while its value is not 0. The value also gives a kind that depends on the effect (for a shot: 1 normal, 2 comes back from a reflect, 4 stops at the reflector) |
 | `gFxDone` | `0x800EB878` | read: `s16 [30][2]`. Each effect writes 1 at its end, and `Fx_StartEffects` waits for it |
-| `gFxAction` | `0x800EC0C8` | read: `s16 [6][2]`. The sequence functions (`func_800C32E8` and the next three) write the action, and `Fx_StartEffects` clears it when the effects are done |
+| `gFxAction` | `0x800EC0C8` | read: `s16 [6][2]`. The sequence functions (`Fx_SeqAttack` and the next three) write the action, and `Fx_StartEffects` clears it when the effects are done |
 | `gFxActionPrev` | `0x800EC100` | read: the copy that `Fx_StartEffects` keeps, to see that an action was stopped |
-| `gFxFrame` | `0x800EC0FC` | read: `func_800C3218` adds 1 each frame for each fighter with a sequence, and a sequence sets it to 0 at its start |
+| `gFxFrame` | `0x800EC0FC` | read: `Fx_RunSequences` adds 1 each frame for each fighter with a sequence, and a sequence sets it to 0 at its start |
 | `gFxSizeClass` | `0x800ECF30` | read: 0 forms 0-2, 1 forms 3-4, 2 forms 5-8, 3 form 10, 4 form 9 |
 | `gFxType` | `0x800EC0F8` | read: copy of the dragon type (0 Fire, 1 Aqua, 2 Storm) |
 | `gFxHitScale` | `0x800EC888` | read: 0, `0x100` or `0x200` from the size class. `Fx_StartEffects` adds it to the value of the hit burst, and the burst uses it as a size |
@@ -852,7 +853,7 @@ Exe:
 | `gFxReadPtr` | `0x800EB8F4` | read: the read pointer into the effect file for the `Fx_Init...` functions and the mesh effects |
 | `gFxCritical` | `0x800ED3B0` | read: 1 while the action is a critical weapon attack (action value 3) |
 | `gFxChargeTimer` | `0x800ECF78` | read: the frame count of the charge, effects 2, 11, 12 and 13 |
-| `gFxAuraType` | `0x800C474C` | read: 0 for no aura, else type + 1. `func_800BFFF4` sets it |
+| `gFxAuraType` | `0x800C474C` | read: 0 for no aura, else type + 1. `Fighter_DrawBoth` sets it |
 | `gVirtualBattle` | `0x800EC05E` | inferred: 1 when `gBattleCtx[2]` is 4 and `[3]` is 3. `Training_Run` stores these two values, and `docs/training.md` infers that they mark the virtual battle. The code hides one model part of fighter 1 and draws a ring |
 
 `JOB/VS.X`, battle:
@@ -882,7 +883,7 @@ Exe:
 | `Battle_EndTwoPlayerDraw` | `0x800BDCD0` | read: entry 2, mode 2 with the draw bit. Writes result 2 for both players, shows both falls when both have no HP, then a banner |
 | `Battle_EndTwoPlayerWin` | `0x800BE254` | read: entry 3, mode 2 without the draw bit. The fall of the loser, then animation 9 of the winner with a banner. Writes 1 for the loser and 0 for the winner |
 | `Battle_PauseMenu` | `0x800BE954` | read: phase 7. Opens the exe menu `0x8001BF7C`. The menu result goes back to phase 3, or ends the battle. In a two-player battle, pad 1 gives a loss and pad 2 a win for player 1 |
-| `Battle_PadPause` | `0x800C46F4` | read: phase 8. Sets both motors of both pads to 0 and does nothing else. `func_800B9644` holds this phase while `gPadPaused` is not 0 |
+| `Battle_PadPause` | `0x800C46F4` | read: phase 8. Sets both motors of both pads to 0 and does nothing else. `Battle_RunFrame` (`0x800B9644`) holds this phase while `gPadPaused` is not 0 |
 | `Battle_Init` | `0x800BEA9C` | read: phase 1. Music, fighter values from the two save records, options, flags, the clock (3600 frames) |
 | `Battle_InitLights` | `0x800BF1F4` | read: sets three lights, then ambient, light mode, fog and the far colour from the arena number. The calls are `GsSetFlatLight`, `GsSetAmbient`, `GsSetLightMode`, `SetFogNearFar` and `SetFarColor` ([`sdk.md`](sdk.md)) |
 | `Battle_InitArenaPolys` | `0x800BF2E0` | read: sets the texture page and clut of the floor quads and of the background strips for the arena |
@@ -932,6 +933,39 @@ Exe:
 | `gSeRequest` | `0x800EF890` | read: one sound for each fighter and frame, -1 for none |
 | `gVibration` | `0x800EDBA8` | read: pattern and counter for each pad |
 | `gArenaId` | `0x800FB9E0` | read: a copy of byte 6 of `gBattleSetup`. Selects the arena file and strips |
+
+## The last game functions
+
+Status: **measured** 2026-12-23 from the matched C and the linked images
+of both discs. No name is checked in the game. Each game function has a
+name now, on both discs.
+
+| Image | Name | US address | JP address | Evidence |
+|---|---|---|---|---|
+| VS | `Battle_RunFrame` | `0x800B9644` | `0x800B7810` | read: does one frame of a battle. It sets the phase from the pads and the pause, calls `gBattlePhaseFuncs[gBattlePhase]`, then the draw functions. The five battle states of the exe call it, and no VS code does |
+| SM | `Sprite_Init` | `0x800D6FCC` | `0x800D3F34` | read: fills one `GsSPRITE` with the attribute, texture page, `u`, `v` and CLUT position of its arguments. It sets the colour to `0x80`, the scale to 1 and the rotation to 0. `Sprite_Set` (exe) fills an entry of `gSprites` |
+| DM | `Unused_CallStub` | `0x800A8A34` | `0x800A6468` | read: calls `D_800B13C0[D_800C287E]`. The two entries of the table are empty functions. No caller was found |
+| DM | `Unused_800A717C`, `Unused_800A7184` | `0x800A717C`, `0x800A7184` | `0x800A64A8`, `0x800A64B0` | read: empty. The table `D_800B13C0` of one disc has two of the four empty functions of this row and the next one |
+| DM | `Unused_800A8A74`, `Unused_800A8A7C` | `0x800A8A74`, `0x800A8A7C` | `0x8009C5B4`, `0x800A37A8` | read: empty, as the row above |
+| DM | `Unused_800A7134` | `0x800A7134` | `0x800A5180` | read: empty, with no caller |
+| CM | `Unused_800A198C`, `Unused_800A1AF8` | `0x800A198C`, `0x800A1AF8` | `0x8009F9AC`, `0x8009F9B4` | read: empty, with no caller |
+| DM | `Mdec_SetVlcSize` | `0x800A91AC` | `0x800A730C` | The US function had this name. The JP twin has the same opcodes (`config/pairs.txt`) |
+
+### The audit of the names
+
+The audit of 2026-12-23 compared each name with the symbol files, the docs
+and the C. For each game function it compared the name with the functions
+that it calls and the objects that it writes. It then read the functions
+that did not clearly agree. It did not read each function again.
+
+- `Snd_StopBgm` is `Snd_PauseBgm` now (exe `0x8001A7F0`, JP `0x80017784`).
+  It calls `SsSeqPause`, and `Snd_ResumeBgm` continues the sequence.
+- `Snd_StopXa` keeps its name, but the evidence is mixed. It gives the CD
+  the pause command (9) and `Snd_ResumeXa` reads again from there. But it
+  also clears the command queue, and callers use it to end a stream before
+  `Snd_PlayXa`.
+- The docs used 853 splat names for functions and objects that have a name.
+  They use the names now.
 
 ## The owner's account
 

@@ -1,5 +1,5 @@
 #include "cm.h"
 
 /* US 0x800A198C (JOB/CM.X) */
-void func_800A198C(void) {
+void Unused_800A198C(void) {
 }

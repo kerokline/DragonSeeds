@@ -1,7 +1,7 @@
 #include "common.h"
 #include "exe.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Lzss_Decode(void *arg0, void *arg1, void *stop);
 
 /* US 0x800DB65C */

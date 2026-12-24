@@ -307,3 +307,4 @@ D_8010D3D9 = 0x8010D3D9;
 D_8010D3DA = 0x8010D3DA;
 gNurseryBoost1 = 0x8010DAA2;
 gNurseryBoost2 = 0x8010DAA3;
+Sprite_Init = 0x800D6FCC; // type:func

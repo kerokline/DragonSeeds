@@ -1,7 +1,7 @@
 /* Tournament_Run (US 0x800ADF18, JOB/SM.X). */
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Snd_LoadBgm(s32 arg0);
 void File_Load(char *name, void *dst);
 void Lzss_Decode(void *src, void *dst, void *stop);

@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Num_SplitDigits(s32 *arg0, s32 *arg1);
 void Text_DrawGlyph(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,

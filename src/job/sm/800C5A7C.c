@@ -1,9 +1,9 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s16 arg5,
+void Sprite_Init(Unk24 *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
 typedef struct {
@@ -26,7 +26,7 @@ s32 Ending_ScrollText(Unk4 *arg0) {
         gEndingScroll += 6;
     }
     for (; arg0[i].unk0 + arg0[i].unk2 != 0; i++) {
-        func_800D6FCC(&D_8010DB48, 0x50000000, arg0[i].unk0, 0, arg0[i].unk2 * 24,
+        Sprite_Init(&D_8010DB48, 0x50000000, arg0[i].unk0, 0, arg0[i].unk2 * 24,
                       0x3A0, 0x1E0);
         D_8010DB48.w = 0x100;
         D_8010DB48.h = 0x18;

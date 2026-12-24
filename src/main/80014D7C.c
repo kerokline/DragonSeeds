@@ -3,7 +3,7 @@
 
 void Snd_ResumeXa(void);
 void Snd_StopAllVoices(void);
-void Snd_StopBgm(s32 arg0);
+void Snd_PauseBgm(s32 arg0);
 void Snd_ResumeBgm(s32 arg0);
 void Snd_StopXa(void);
 void printf(u8 *arg0);
@@ -25,7 +25,7 @@ void Snd_UpdatePause(void) {
             D_8005AC48 = gSndActive;
             printf(D_800100B0);
             Snd_StopXa();
-            Snd_StopBgm(0);
+            Snd_PauseBgm(0);
             Snd_StopAllVoices();
         }
     }

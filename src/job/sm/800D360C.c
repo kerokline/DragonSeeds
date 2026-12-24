@@ -6,7 +6,7 @@ typedef struct {
     s16 y;
 } Pos;
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void GsSortPoly(void *arg0, void *arg1, s32 arg2);
 u16 GetClut(s32 arg0, s32 arg1);
 void SetSemiTrans(POLY_FT4 *arg0, s32 arg1);

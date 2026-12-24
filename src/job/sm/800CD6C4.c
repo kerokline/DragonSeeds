@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Snd_PlaySe(s32 arg0);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
@@ -13,7 +13,7 @@ void Breed_DrawSpecies(void);
 void Dlg_DrawNextIcon(void);
 void Shop_DrawButtonHelp(s32 arg0);
 void Dlg_ResetText(void);
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Sprite_Init(Unk24 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6);
 
 /* JP words have up to 5 glyphs. JP has no pause test. */
@@ -89,7 +89,7 @@ void Breed_PhraseSelect(void) {
                 Text_DrawGlyph(D_800F9EE0_jp[i][x], x * 12 + 8, i * 16 + 0x88, 0);
             }
         }
-        func_800D6FCC(&spr, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
+        Sprite_Init(&spr, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
         spr.h = spr.w = 0x10;
         spr.x = -0x68;
         spr.y = 0x20;

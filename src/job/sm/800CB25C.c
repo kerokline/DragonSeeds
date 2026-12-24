@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US JOB/SM.X overlay that are not named yet. */
+/* Functions in the US JOB/SM.X overlay. */
 void JunkShop_RunStep(void);
 
 /* US 0x800CB25C */

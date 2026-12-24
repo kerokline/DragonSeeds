@@ -11,7 +11,7 @@
 #define NAME_X 0xA8
 #endif
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Text_DrawGlyph(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);

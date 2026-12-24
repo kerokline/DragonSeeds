@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 s32 Rng_Range(s32 arg0);
 void Portrait_Load(s32 arg0);
 void Tim_LoadBackground(s32 arg0);
@@ -11,7 +11,7 @@ void Text_Init(void);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Dlg_ResetText(void);
 
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s16 arg5,
+void Sprite_Init(Unk24 *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
 extern u8 gShopGearKind;
@@ -24,17 +24,17 @@ void WeaponShop_Init(void) {
     s16 ok = 0;
     s16 v;
 
-    func_800D6FCC(&gSprites[7], 0x1000000, 0x17, 0, 0, 0x2C0, 0x1F2);
+    Sprite_Init(&gSprites[7], 0x1000000, 0x17, 0, 0, 0x2C0, 0x1F2);
     gSprites[7].w = 0xB0;
     gSprites[7].h = 0xE0;
     gSprites[7].x = 0x100;
     gSprites[7].y = -0x68;
-    func_800D6FCC(&gSprites[8], 0x1000000, 0x19, 0, 0, 0x2C0, 0x1F2);
+    Sprite_Init(&gSprites[8], 0x1000000, 0x19, 0, 0, 0x2C0, 0x1F2);
     gSprites[8].w = 0x80;
     gSprites[8].h = 0x20;
     gSprites[8].y = -0x30;
     gSprites[8].x = 0x100;
-    func_800D6FCC(&gSprites[9], 0x1000000, 0x19, 0, 0x20, 0x2C0, 0x1F2);
+    Sprite_Init(&gSprites[9], 0x1000000, 0x19, 0, 0x20, 0x2C0, 0x1F2);
     gSprites[9].h = 0x20;
     gSprites[9].w = 0x80;
     gSprites[9].x = 0x100;
@@ -45,22 +45,22 @@ void WeaponShop_Init(void) {
     gSprites[3].my = 0xC;
     gSprites[3].scaley = 0;
     gSprites[2].scaley = 0;
-    func_800D6FCC(&D_8010DB20, 0, 0x1C, 0, 0, 0x380, 0x1E4);
+    Sprite_Init(&D_8010DB20, 0, 0x1C, 0, 0, 0x380, 0x1E4);
     D_8010DB20.x = -8;
     D_8010DB20.y = 0x58;
     D_8010DB20.w = 0x10;
     D_8010DB20.h = 0x10;
-    func_800D6FCC(&D_8010D328, 0x1000000, 0xA, 0, 0, 0x2C0, 0x1F8);
+    Sprite_Init(&D_8010D328, 0x1000000, 0xA, 0, 0, 0x2C0, 0x1F8);
     D_8010D328.w = 0x68;
     D_8010D328.h = 0x68;
     D_8010D328.x = 0x128;
     D_8010D328.y = -0x48;
-    func_800D6FCC(&D_8010DAF8, 0, 0x1E, 0xB0, 0x38, 0x390, 0x1E5);
+    Sprite_Init(&D_8010DAF8, 0, 0x1E, 0xB0, 0x38, 0x390, 0x1E5);
     D_8010DAF8.x = -0x168;
     D_8010DAF8.w = 0x50;
     D_8010DAF8.h = 0x10;
     D_8010DAF8.y = -0x60;
-    func_800D6FCC(&D_8010DB48, 0, 0x1B, 0, 0x70, 0x380, 0x1E9);
+    Sprite_Init(&D_8010DB48, 0, 0x1B, 0, 0x70, 0x380, 0x1E9);
     D_8010DB48.w = 0x40;
     D_8010DB48.h = 0x18;
     D_8010DB48.x = 0x30;

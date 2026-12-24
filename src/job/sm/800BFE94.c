@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void printf(void *arg0, s32 arg1);
 
 /* US 0x800BFE94 */

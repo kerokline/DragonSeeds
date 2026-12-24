@@ -1,12 +1,12 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 void Breed_DrawNumber(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Breed_DrawSpecialCount(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5, s16 arg6);
+void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5, s16 arg6);
 
 /* US 0x800D3F18 */
 void Breed_DrawStats(void) {
@@ -18,7 +18,7 @@ void Breed_DrawStats(void) {
     s16 i;
     s16 n;
 
-    func_800D6FCC(&D_8010DB48, 0x40000000, 0x1B, 0, 0x60, 0x380, 0x1E9);
+    Sprite_Init(&D_8010DB48, 0x40000000, 0x1B, 0, 0x60, 0x380, 0x1E9);
     D_8010DB48.h = 0x10;
     for (i = 0; i < 6; i++) {
         D_8010DB48.u = u[i];
@@ -65,7 +65,7 @@ void Breed_DrawStats(void) {
     D_8010DB48.my = 0;
     D_8010DB48.x = D_8010DAF8.x + 0x26;
     GsSortSprite(&D_8010DB48, &gOt3[D_800972FC], 0);
-    func_800D6FCC(&D_8010DB48, 0x40000000, 0x1C, 0, 0x70, 0x380, 0x1E4);
+    Sprite_Init(&D_8010DB48, 0x40000000, 0x1C, 0, 0x70, 0x380, 0x1E4);
     D_8010DB48.w = 8;
     D_8010DB48.h = 0x10;
     n = gBreedPhraseStats[gBreedPhrase][0] + gBreedSpeciesStats[gBreedSpecies & 7][0];

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "exe.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void DsMix(u8 *arg0);
 void DsCommand(s32 arg0, u8 *arg1, s32 arg2, s32 arg3);
 void DsFlush(void);

@@ -1,12 +1,12 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 s32 Rng_Range(s32 arg0);
 void Snd_PlaySe(s32 arg0);
 void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 void Dlg_DrawNextIcon(void);
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
+void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
@@ -104,7 +104,7 @@ void JunkShop_Greet(void) {
         }
     } else if (gDlgLineDone != 0 && D_8010D354 != 0) {
         if (D_8010D355 != 0) {
-            func_800D6FCC(&gSprites[6], 0x01000000, 11, 0, 0, 0x2C0, 0x1F8);
+            Sprite_Init(&gSprites[6], 0x01000000, 11, 0, 0, 0x2C0, 0x1F8);
             gSprites[6].h = 0x90;
             gSprites[6].w = 0x90;
             gSprites[6].x = -0x90;

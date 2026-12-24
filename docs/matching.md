@@ -230,7 +230,7 @@ matched function, unless it says "near miss". All addresses are US.
 | Asm shows | Write | Where |
 |---|---|---|
 | The archive load loop: `lui 0x8012` in each pass, and the constant not folded into the giv | `src = ((s32 *)(base + 4))[i]; src += (s32)base; dst = 0x80120000; dst += i * 0x8100; f(src, dst, 0);` in a plain `for`. `dst` is set twice, so the loop pass cannot fold the constant. | `JOB/DM.X` `0x800A55F8`, `0x8009DD84`; `JOB/SM.X` `0x8009FEB8` |
-| The same loop, with the string call's `lui a1` in the delay slot | Call `func_800168F4(str, (void *)0x80160000)` before `i = 0; base = ...;` | `JOB/CM.X` `0x8009D7D0`, `JOB/TM.X` `0x8009D9AC`, `JOB/VM.X` `0x8009D9A4`, `JOB/O1.X` `0x8009D748` |
+| The same loop, with the string call's `lui a1` in the delay slot | Call `File_Load(str, (void *)0x80160000)` before `i = 0; base = ...;` | `JOB/CM.X` `0x8009D7D0`, `JOB/TM.X` `0x8009D9AC`, `JOB/VM.X` `0x8009D9A4`, `JOB/O1.X` `0x8009D748` |
 | A count-up loop with the bound in a register (`slt`, not `slti`), not reversed | Put the bound in a local: `s32 n = 0x82; for (i = 0; i < n; i++)` | `JOB/SM.X` `0x800BFCF8` |
 | A `while` loop that is not rotated (test at the top, `j` back) but is still loop-optimized | `for (;;) { s16 t = X; if (A < t) break; ... }`. The block local stops the copy of the exit test. | `JOB/SM.X` `0x800C3144` |
 | A constant loaded again before each `mult`, or `x / 4` not folded | Put the constant in a local that is set before the loop | `JOB/VS.X` `0x800AE5E4` |
@@ -264,10 +264,10 @@ matched function, unless it says "near miss". All addresses are US.
 | A base and `0x2(base)`..`0xA(base)` loads, with `0x60` not folded | Put the index in a variable: `i = 6; D[i].unk0` | `JOB/VM.X` `0x8009DB30` |
 | One saved register holds a base for two calls, and the second argument is `base + 0x6C` | `D_80092248 + 0x6C`, not the symbol at that address | `JOB/TM.X` `0x800A2F60` |
 | A table index evaluated before the next base address | `(&T[idx])->f[0]`, not `T[idx].f[0]` | `JOB/DM.X` `0x800A06CC` |
-| The record base added late, as `addu s2, v0, s8` | `d = &D_80084350; r = (Unk84350 *)((Rec *)d + arg0);` | `JOB/SM.X` `0x800A18AC`, `0x800A1E58` |
-| A struct address kept in one register through an `if` chain and into a call | A pointer local: `rec = &D_80091DF8;` | `JOB/SM.X` `0x800D189C` |
+| The record base added late, as `addu s2, v0, s8` | `d = &gSave; r = (Unk84350 *)((Rec *)d + arg0);` (`gSave` is `0x80084350`) | `JOB/SM.X` `0x800A18AC`, `0x800A1E58` |
+| A struct address kept in one register through an `if` chain and into a call | A pointer local: `rec = &gModelCoords;` (`gModelCoords` is `0x80091DF8`) | `JOB/SM.X` `0x800D189C` |
 | A `%hi` of its own for a field of a struct | A separate `extern` for that field | Exe `0x80014790`; `JOB/SM.X` `0x800C3144` |
-| A struct passed by value: `lw a0`-`a3`, then block copies to the stack | `func_80018218(D_8008D800)`, with an 11-word struct | `JOB/DM.X` `0x800A0F84` |
+| A struct passed by value: `lw a0`-`a3`, then block copies to the stack | `Card_Update(gCardRequest)` (`gCardRequest` is `0x8008D800`), with an 11-word struct | `JOB/DM.X` `0x800A0F84` |
 | `lw`/`lh`/`lb` and `sw`/`sh`/`sb` stack copy of a string, not `lwl`/`lwr` | `memcpy(path, D_xxx, 7)`, with the `extern` declared `__attribute__((aligned(4)))` | Exe `0x80015DB8`, `0x80016234` |
 | A dead `lhu` of a field before `+= 0x100` | Make that field `volatile` | Exe `0x8001A098` |
 | Stride 80 for `GsCOORDINATE2` | The struct is 0x50 bytes: it has `param`, `super` and `sub` after `workm` | Exe `0x80019B74` |
@@ -678,9 +678,9 @@ these changes. All addresses are US.
   `0x800C4680`, `0x800BF9E8`; `JOB/SM.X` `0x800CC338`, `0x800C9A44`.
 - The archive-header loaders have a cause now (the cse operand swap
   above). The C form that hides the constant from cse is not found.
-- Exe `0x80018218`: `jump2` cross-jumping joins equal `func_8004BAA8`
-  bodies. A `default` with its own call and a `case 0x31` give four
-  bodies again. One `state = 0` store is still joined.
+- Exe `0x80018218`: `jump2` cross-jumping joins equal `MemCardAccept`
+  (`0x8004BAA8`) bodies. A `default` with its own call and a `case 0x31`
+  give four bodies again. One `state = 0` store is still joined.
 - New: a dead address load that retail keeps. `JOB/SM.X` `0x800CCD78`
   (4): flow must keep the set, and a later pass must remove its use.
 - New: a parameter that prefers its own argument register pushes a
@@ -713,11 +713,12 @@ Notes for the next try:
   is `[0x17714, c, 800B4E2C]`, then `[0x187C4, asm]`. `D_80092224` is an
   exe symbol, so check the link when its last asm user becomes C.
 - `JOB/SM.X` `0x800D9680` and `0x800DAE4C` share one loop over
-  `D_8010DF60[0..1]`. `0x800D9EA4` and `0x800D9344` do not have it
-  ([`training.md`](training.md), measured in the trace pass).
-  The round-5 note said that three functions share it: Retail hoists the base, `0x2C0` and two flag
-  constants, and keeps four other constants in the loop. Find that loop
-  form one time for all three.
+  `gMiniGameBackSprites[0..1]` (`gMiniGameBackSprites` is `0x8010DF60`).
+  `0x800D9EA4` and `0x800D9344` do not have it
+  ([`training.md`](training.md), measured in the trace pass). The round-5
+  note said that three functions share it: Retail hoists the base, `0x2C0`
+  and two flag constants, and keeps four other constants in the loop. Find
+  that loop form one time for all three.
 - `JOB/SM.X` `0x800D9344`: the retail store order of the `D_8010DDF0`
   block is `0xC`, 4, 6, `0x10`, `0x12`, `0x1E`, `0x1C`.
 - `JOB/VS.X` `0x800B278C` has `s0`-`s4` correct. Loop 2 is left.
@@ -1365,7 +1366,7 @@ table below.
 | A JP stack slot for a scalar local whose address the code takes | Declare it as an array of two, before the struct local. Cygnus gives a slot when an array is declared, and to a scalar only when its address is first taken. | Exe `0x80015A44` |
 | splat stops: two names at one address | A round-1 `_jp` alias holds the address. If no C uses the alias, remove it, or rename it to the US name. | Exe `0x80017064`, `JOB/SM.X` `0x800A8198` |
 | The archive load loop (`lui 0x8012` in each pass) | No change. The US C matches with the JP compiler. | `JOB/DM.X` `0x800A55F8`, `JOB/CM.X` `0x8009D7D0`, `JOB/SM.X` `0x8009FEB8` and four more |
-| No test of `D_8005ACA8` | `#ifndef VERSION_JP` around the `if` line only, with the braces kept. Where JP only adds to a frame count, put that statement under `#ifdef VERSION_JP`. | `JOB/CM.X` `0x8009D950`, `JOB/TM.X` `0x8009DB38`, exe `0x80014790` |
+| No test of `gPadPaused` (`0x8005ACA8`) | `#ifndef VERSION_JP` around the `if` line only, with the braces kept. Where JP only adds to a frame count, put that statement under `#ifdef VERSION_JP`. | `JOB/CM.X` `0x8009D950`, `JOB/TM.X` `0x8009DB38`, exe `0x80014790` |
 | A scalar global read as base and offset of its neighbor | Read it as the array or struct member | `JOB/DM.X` `0x8009F658` |
 | A loop counter and its pointer giv in swapped saved registers | Give the inner loops a different variable from the outer loop. Check that US still matches. | `JOB/DM.X` `0x800A06CC` |
 | An index add in another order (`base + b*6`, then `+ a`) | A 2D array, `D[b][a]` | `JOB/DM.X` `0x800A06CC` |
@@ -1381,7 +1382,7 @@ table below.
 | "symbol already defined": a JP-only object is at the address of a US name | Map the US name to its real JP address, and give the JP object a `_jp` name | `JOB/SM.X` `0x800A18AC`, `0x800B816C` |
 | `jal` to exe functions with no name in soft-float code | The libgcc names. Since 2026-12-22 they are in `config/symbol_addrs.jp.txt`, measured from PsyQ signatures ([`sdk.md`](sdk.md)). | `JOB/SM.X` `0x800C8AEC` |
 | A new `c` segment in the middle of an `asm` range hides the asm after it | Add an `[end, asm]` segment after the new `c` segment | Exe JP `0x8004F818`, `0x80014C98` |
-| Two lanes map one exe name | Keep one line. A repeated line stops splat. Check also that no JP address has two names: a "JP-only" name can be the twin of a US name that another lane mapped. | `D_80088690` (JP `0x80095D28`), round 3 merge |
+| Two lanes map one exe name | Keep one line. A repeated line stops splat. Check also that no JP address has two names: a "JP-only" name can be the twin of a US name that another lane mapped. | `gOptions` (`0x80088690`, JP `0x80095D28`), round 3 merge |
 | `(&S.v[k])[i]`: the base is offset before the index, where US has `S.v[i + k]` | A macro for each region. JP writes `(&S.v[k])[i]` | Exe `0x8001C954`, `0x8001D990` |
 | A multiply by 72 built from two shifts of the index | Write the index as `v << 1`, not `v * 2` (JP-only block) | Exe `0x8001D990` |
 | A loop bound in a temp register, where US keeps it in a saved register | Set the bound variable just before the loop on JP, and use the plain constants later | Exe `0x80012F08` |
@@ -1426,7 +1427,7 @@ machine, under `~/ds-r4/`:
 |---|---|---|---|---|
 | `JOB/SM.X` `0x800C1D68` | `0x800BF694` | 1 | Retail tests `D_8010D29C` again at the branch target. Our build threads the jump past that test. | `jp-sm/open/800C1D68.c` |
 | `JOB/SM.X` `0x800CD6C4` | `0x800CAE80` | 3 | A sum goes to `a1` and is stored late. Retail has it in `v0` and stores it at once. JP has a different screen here. | `jp-sm/open/800CD6C4.c` |
-| `JOB/VM.X` `0x8009E290` | `0x8009C718` | 3 | Retail computes `arg1*4` before it loads the address of `D_800AB290`. When it lands, name JP `0x800A8734` as `D_800AAD58`. | `jp-dmtmvm/open/8009E290.c` |
+| `JOB/VM.X` `0x8009E290` | `0x8009C718` | 3 | Retail computes `arg1*4` before it loads the address of `gCardPanels` (`0x800AB290`). When it lands, name JP `0x800A8734` as `D_800AAD58`. | `jp-dmtmvm/open/8009E290.c` |
 | `JOB/TM.X` `0x800A35E8` | `0x800A190C` | 12 | Retail keeps `player<<2` and adds `player` in each row. Ours keeps `player*5`. | `jp-dmtmvm/open/800A35E8.c` |
 | `JOB/VM.X` `0x800A5FB4` | `0x800A4584` | 11 hunks | The two blockers above together | `jp-dmtmvm/open/800A5FB4.c` |
 
@@ -1448,8 +1449,9 @@ The other four open ports of JP round 4 had no try in round 5.
 JP round 7 (2026-12-20, JP disc) ported exe US `0x800187F4` (JP
 `0x80017990`) and `JOB/SM.X` US `0x800C1D68` (`WeaponShop_Buy`, JP
 `0x800BF694`), which was open since JP round 4. The JP loader lacks the
-statement that updates `D_800884DC`. The rules below are from the GNU GCC
-2.7.2 source, which is near the Cygnus compiler and not the same.
+statement that updates `gSndActive` (`0x800884DC`). The rules below are from
+the GNU GCC 2.7.2 source, which is near the Cygnus compiler and not the
+same.
 
 - `jump.c`, `thread_jumps`: threading stops at a code label between the
   target and the second branch, at a volatile memory read, and at a user
@@ -1464,7 +1466,7 @@ statement that updates `D_800884DC`. The rules below are from the GNU GCC
 | JP shows | Write | Where (US) |
 |---|---|---|
 | A global tested again at an if/else join, where our build threads the jump past the test | A block local for the first test: `s16 on = global;` | `JOB/SM.X` `0x800C1D68` |
-| A missing statement that updates `D_800884DC` | `#ifndef VERSION_JP` around it | Exe `0x800187F4` |
+| A missing statement that updates `gSndActive` | `#ifndef VERSION_JP` around it | Exe `0x800187F4` |
 | A row address, then the column offset added first, where `fold` joins the two | One row local for each use, set inside an integer sum | `JOB/SM.X` `0x800B4E2C` (draft) |
 
 Open JP ports after round 7. Each draft is in
@@ -1648,7 +1650,7 @@ What JP round 14 showed:
   local of its own (SM `0x800CD6C4`).
 - Try a form that is 0 on both discs before a conditional. Four ports
   closed that way.
-- The exe name `func_800B9644` of the round-12 trap below is still in
+- The exe name `func_800B9644` (`Battle_RunFrame` now) of the round-12 trap below is still in
   `config/symbol_addrs.jp.txt`, and its address is inside the JP
   `Training_Run`. The port landed with it, and the build prints `OK`.
   `try.py` still needs a wrapper for that function
@@ -1660,6 +1662,7 @@ What JP round 14 showed:
 
 Trap of JP round 12: the exe name `func_800B9644 = 0x800B7810` in
 `config/symbol_addrs.jp.txt` is an address inside the JP `Training_Run`.
+The name is `Battle_RunFrame` now.
 `try.py` then compares only the first 743 instructions of that function.
 Find what the name must point at before `Training_Run` lands on JP
 ([`drafts/notes/r12-jp.md`](../drafts/notes/r12-jp.md)).

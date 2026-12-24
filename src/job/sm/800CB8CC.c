@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Portrait_Load(s32 arg0);
 void Tim_LoadBackground(s32 arg0);
@@ -11,23 +11,23 @@ void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
 void Text_Init(void);
 
 void Dlg_ResetText(void);
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
+void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
 /* US 0x800CB8CC */
 void Lab_Init(void) {
-    func_800D6FCC(&gSprites[6], 0x1000000, 0, 0, 0, 0x2C0, 0x1F0);
-    func_800D6FCC(&gSprites[7], 0x1000000, 0x17, 0, 0, 0x2C0, 0x1F2);
+    Sprite_Init(&gSprites[6], 0x1000000, 0, 0, 0, 0x2C0, 0x1F0);
+    Sprite_Init(&gSprites[7], 0x1000000, 0x17, 0, 0, 0x2C0, 0x1F2);
     gSprites[7].w = 0xB0;
     gSprites[7].h = 0xE0;
     gSprites[7].x = 0xC4;
     gSprites[7].y = -0x68;
-    func_800D6FCC(&gSprites[8], 0x1000000, 0x19, 0, 0, 0x2C0, 0x1F2);
+    Sprite_Init(&gSprites[8], 0x1000000, 0x19, 0, 0, 0x2C0, 0x1F2);
     gSprites[8].w = 0x80;
     gSprites[8].h = 0x20;
     gSprites[8].x = 0xC4;
     gSprites[8].y = -0x30;
-    func_800D6FCC(&gSprites[9], 0x1000000, 0x19, 0, 0x20, 0x2C0, 0x1F2);
+    Sprite_Init(&gSprites[9], 0x1000000, 0x19, 0, 0x20, 0x2C0, 0x1F2);
     gSprites[9].w = 0x80;
     gSprites[9].h = 0x20;
     gSprites[9].x = 0xC4;
@@ -38,17 +38,17 @@ void Lab_Init(void) {
     gSprites[3].my = 0xC;
     gSprites[3].scaley = 0;
     gSprites[2].scaley = 0;
-    func_800D6FCC(&D_8010DB20, 0, 0x1C, 0, 0, 0x380, 0x1E4);
+    Sprite_Init(&D_8010DB20, 0, 0x1C, 0, 0, 0x380, 0x1E4);
     D_8010DB20.w = 0x10;
     D_8010DB20.h = 0x10;
     D_8010DB20.x = -8;
     D_8010DB20.y = 0x58;
-    func_800D6FCC(&D_8010DAF8, 0, 0x19, 0, 0x70, 0x3A0, 0x1E1);
+    Sprite_Init(&D_8010DAF8, 0, 0x19, 0, 0x70, 0x3A0, 0x1E1);
     D_8010DAF8.x = -0x154;
     D_8010DAF8.y = -0x58;
     D_8010DAF8.w = 0x80;
     D_8010DAF8.h = 0x58;
-    func_800D6FCC(&D_8010DB48, 0, 0x1B, 0, 0, 0x380, 0x1E9);
+    Sprite_Init(&D_8010DB48, 0, 0x1B, 0, 0, 0x380, 0x1E9);
     D_8010DAE0.attribute = 0x40000000;
     Tim_LoadBackground(0x10);
     Portrait_Load(0);

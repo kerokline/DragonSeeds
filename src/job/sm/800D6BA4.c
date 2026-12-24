@@ -1,7 +1,7 @@
 #include "sm.h"
 #include "800D6FCC.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 /* US 0x800D6BA4 */
@@ -9,7 +9,7 @@ void Breed_DrawNumber(s32 arg0, s16 arg1, s16 arg2, u8 arg3) {
     Unk24 sp;
     s32 d;
 
-    func_800D6FCC(&sp, 0, 0x1C, 0, 0, 0x380, 0x1E4);
+    Sprite_Init(&sp, 0, 0x1C, 0, 0, 0x380, 0x1E4);
     sp.w = 8;
     sp.h = 0x10;
     sp.x = arg1;

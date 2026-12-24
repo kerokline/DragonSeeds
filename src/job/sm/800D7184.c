@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US JOB/SM.X overlay that are not named yet. */
+/* Functions in the US JOB/SM.X overlay. */
 void Lab_RunRoom(void);
 
 /* US 0x800D7184 */

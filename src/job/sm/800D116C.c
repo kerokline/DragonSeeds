@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Tim_LoadBackground(s32 arg0);
 void Portrait_Load(s32 arg0);
 

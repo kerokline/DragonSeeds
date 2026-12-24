@@ -30,22 +30,25 @@ Status: **measured** from the draw loops at `0x800CFF7C`-`0x800D0344`.
   the letters A to P ([`text.md`](text.md), code map).
 - A full cell shows the name of its dragon: the 10 codes at record offset
   `0x04`. A cell is full when record offset `0x00` is not 0.
-- The cursor `D_8010D3D4` (0 to 15) is the cell. Up and down (`0x1000`,
-  `0x4000`) move in a column and wrap. Either of `0x2000` and `0x8000`
-  changes the column (cursor plus or minus 8).
+- The cursor `gBiobankCursor` (`0x8010D3D4`, 0 to 15) is the cell. Up and
+  down (`0x1000`, `0x4000`) move in a column and wrap. Either of `0x2000`
+  and `0x8000` changes the column (cursor plus or minus 8).
 - A help list of 3 short labels (`0x8010ADB8`, 3 rows of 10 codes) names the
   buttons.
-- Button `0x20` on a full cell calls `func_800BF310(0, cell + 1)` and sets
-  `gDlgLineDone` to 2. The data view then draws `func_800A18AC`,
-  `func_800A1E58` and `func_800A24F4` for that slot. **inferred**: the status
-  panels of the stored dragon. The same button closes the view.
+- Button `0x20` on a full cell calls `Dragon_CalcDamageEvasion(0, cell + 1)`
+  and sets `gDlgLineDone` to 2. The data view then draws
+  `Dragon_DrawSummary` (`0x800A18AC`), `Dragon_DrawStatusPanel`
+  (`0x800A1E58`) and `Dragon_DrawGearPanel` (`0x800A24F4`) for that slot.
+  **inferred**: the status panels of the stored dragon. The same button
+  closes the view.
 - Cancel (`0x10`) goes back to `Biobank_Menu` (`gBiobankStep` =
   `0x80000001`) and puts the cursor on cell 0.
 
 ## The actions
 
-The action byte is `D_8010D3D5`. Confirm (`0x40`) on a cell sets it from
-the state of slot 0 and of the cell (`0x800D0484`-`0x800D0628`):
+The action byte is `gBiobankAction` (`0x8010D3D5`). Confirm (`0x40`) on a
+cell sets it from the state of slot 0 and of the cell
+(`0x800D0484`-`0x800D0628`):
 
 | Slot 0 | Slot 0 offset `0x03` | Cell | Action | Line (subject) |
 |---|---|---|---|---|
@@ -58,7 +61,8 @@ the state of slot 0 and of the cell (`0x800D0484`-`0x800D0628`):
 | full | other | any | none | no line |
 
 Actions 1 to 3 then show a yes/no choice (`Menu_DrawChoices`, 2 items,
-cursor `D_80100BD8`). Yes does the action (`0x800D08D4`-`0x800D0DE0`):
+cursor `gChoiceCursor` (`0x80100BD8`)). Yes does the action
+(`0x800D08D4`-`0x800D0DE0`):
 
 | Action | What the code does |
 |---|---|
@@ -96,9 +100,9 @@ battle is not found yet.
 
 The remake:
 
-1. Confirm sets `D_8010D3D6` to 1. For 65 frames the step calls
-   `func_800D6158`. **guess**: an effect.
-2. Then `D_8010D3D8` = `Rng_Range(2)`.
+1. Confirm sets `gRemakePhase` (`0x8010D3D6`) to 1. For 65 frames the step calls
+   `Biobank_DrawRemake` (`0x800D6158`). **guess**: an effect.
+2. Then `gRemakeResult` (`0x8010D3D8`) = `Rng_Range(2)`.
 3. On 0, the step sets the cell offset `0x00` back to 1. The old data is
    still in the cell (action 1 does not clear it), so the dragon is in its
    cell again, as it was when it was taken out, but with no gear. The
@@ -123,7 +127,8 @@ The remake:
 - The code that empties slot 0 after a lost battle, and whether it leaves
   `gBiobankLastCell` set. Read `JOB/VS.X` and the result code of `Tournament_Run`
   and `Wager_Run`.
-- `func_800D6158`, `func_800D7080` and `func_800BF310`.
+- `Biobank_DrawRemake`, `Shop_SlideDistance` (`0x800D7080`) and
+  `Dragon_CalcDamageEvasion` (`0x800BF310`).
 - The help counter `D_8010D3DA` and `D_8010D3DB` (the step counts frames to
   57 while the first line shows).
 - JP is not read.
@@ -133,30 +138,30 @@ The remake:
 | Item | Value |
 |---|---|
 | Size | `0x14C8` bytes, 1330 instructions (`nonmatching Biobank_Cells, 0x14C8`) |
-| Frame | `0x108` bytes. Saves `$ra`, `$fp`, `$s7`-`$s0` at `0x104` down to `0xE0`. A sprite struct on the stack at `0xB0` (passed to `func_800D6FCC` and `GsSortSprite` (`0x80035610`)), a `0x82`-byte record buffer at `0x28` for the exchange |
-| Jump tables | None. The step is an `if` chain on the pad bits and `D_8010D3D5` |
+| Frame | `0x108` bytes. Saves `$ra`, `$fp`, `$s7`-`$s0` at `0x104` down to `0xE0`. A sprite struct on the stack at `0xB0` (passed to `Sprite_Init` (`0x800D6FCC`) and `GsSortSprite` (`0x80035610`)), a `0x82`-byte record buffer at `0x28` for the exchange |
+| Jump tables | None. The step is an `if` chain on the pad bits and `gBiobankAction` |
 | Start | `gBiobankStep < 0` and `D_8008A756 == 0`: clear bit 31, set `gDlgText` = `D_8010A618`, clear `gDlgLineDone` and the step bytes, as in the matched `Biobank_Menu` |
 
-Callees: `func_800D6FCC` (3), `Fade_Start` (3), `func_800D6158` (2),
+Callees: `Sprite_Init` (3), `Fade_Start` (3), `Biobank_DrawRemake` (2),
 `GsSortSprite` (2), `Text_DrawGlyphOt2` (2), `Dlg_DrawNextIcon` (2),
-`func_800D7080`, `func_800BF310`, `func_800A24F4`, `func_800A1E58`,
-`func_800A18AC`, `GsSortPoly` (`0x80035440`), `Mem_Clear`,
-`Text_SetGlyphStyle`, `Text_DrawGlyph`, `Rng_Range`, `Menu_DrawChoices`,
-`Snd_PlaySe` (15).
+`Shop_SlideDistance`, `Dragon_CalcDamageEvasion`, `Dragon_DrawGearPanel`,
+`Dragon_DrawStatusPanel`, `Dragon_DrawSummary`, `GsSortPoly` (`0x80035440`),
+`Mem_Clear`, `Text_SetGlyphStyle`, `Text_DrawGlyph`, `Rng_Range`,
+`Menu_DrawChoices`, `Snd_PlaySe` (15).
 
 Globals, with proposed C types:
 
 | Global | Type | Use |
 |---|---|---|
-| `D_8010D3D4` | `u8` | cell cursor, 0 to 15 |
-| `D_8010D3D5` | `u8` | action, 0 to 4 |
-| `D_8010D3D6`, `D_8010D3D7` | `u8`, `u8` | remake phase, remake frame count |
-| `D_8010D3D8` | `u8` | remake result |
+| `gBiobankCursor` | `u8` | cell cursor, 0 to 15 |
+| `gBiobankAction` | `u8` | action, 0 to 4 |
+| `gRemakePhase`, `gRemakeFrames` (`0x8010D3D7`) | `u8`, `u8` | remake phase, remake frame count |
+| `gRemakeResult` | `u8` | remake result |
 | `D_8010D3D9` | `u8` | first-frame flag |
 | `D_8010D3DA`, `D_8010D3DB` | `u8`, `u8` | help counters |
-| `D_80100BD8` | `u8` | yes/no cursor |
+| `gChoiceCursor` | `u8` | yes/no cursor |
 | `D_8010DAB8` | `Unk24`-like sprite | cell frames |
-| `D_8009FAB8` | `u16[]` | an empty line: the grid shows when `gDlgText` points here |
+| `gDlgEmptyLine` (`0x8009FAB8`) | `u16[]` | an empty line: the grid shows when `gDlgText` points here |
 | `D_8010AD18` | `u16 *[2]` | the two remake results |
 | `D_8010ADB8` | `s16[3][10]` | the help labels |
 | `gSave` | save block | records at `0x320 + slot * 0x82` |

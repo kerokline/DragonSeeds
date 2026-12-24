@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 s32 Rng_Range(s32 arg0);
 void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 

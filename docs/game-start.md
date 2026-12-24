@@ -172,7 +172,7 @@ for it.
 | 34, 35 | A picture moves in |
 | 36, 37 | The question before the battle (below) |
 | 38 | Writes the two dragons of the first battle (below). Fade out |
-| 39 | Last line. Waits for the fade, calls exe `Snd_StopBgm` (`0x8001A7F0`) |
+| 39 | Last line. Waits for the fade, calls exe `Snd_PauseBgm` (`0x8001A7F0`) |
 | 40 | Sets up the battle (below) |
 
 ### The name entry (state 21)

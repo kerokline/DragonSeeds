@@ -18,7 +18,7 @@ void Text_DrawGlyph(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void Shop_DrawNumber(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
+void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 s16 Shop_SlidePos(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
@@ -49,7 +49,7 @@ void WeaponShop_DrawStock(s32 arg0) {
     D_8010DAE0.r = 0;
     D_8010DAE0.b = 0x96;
     D_8010DAE0.x = Shop_SlidePos(arg0, 0, D_8010D322, -0x90);
-    func_800D6FCC(&p, 0, 0x1C, 0, 0, 0x380, 0x1E4);
+    Sprite_Init(&p, 0, 0x1C, 0, 0, 0x380, 0x1E4);
     p.u = 0x90;
     p.w = 0x48;
     p.h = 0x10;
@@ -67,7 +67,7 @@ void WeaponShop_DrawStock(s32 arg0) {
     p.h = 0x10;
     p.x = D_8010DAE0.x + 0x68;
     GsSortFastSprite(&p, &gOt2[D_800972FC], 1);
-    func_800D6FCC(&D_8010DAF8, 0, 0x1E, 0xB0, 0x38, 0x390, 0x1E5);
+    Sprite_Init(&D_8010DAF8, 0, 0x1E, 0xB0, 0x38, 0x390, 0x1E5);
     D_8010DAF8.w = 0x50;
     D_8010DAF8.h = 0x10;
     D_8010DAF8.y = -0x60;

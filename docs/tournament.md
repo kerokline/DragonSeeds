@@ -16,9 +16,9 @@ place 5. It is one function with a `switch` of 40 cases on the scene step.
 
 | Word | US address | Use |
 |---|---|---|
-| Map cursor | `D_8010D1F8` | The default case writes 5 (the tournament place) |
-| Scene step | `D_8010D1FC` (`D_8010D1F8[1]`) | The state of the `switch`. `Town_Load` copies `gBattleCtx[1]` to it |
-| Sub-step | `D_8010D200` (`D_8010D1F8[2]`) | The state of the inner `switch` in steps 17, 19, 21, 27, 29, 33 and 35 |
+| Map cursor | `gSceneState` (`0x8010D1F8`) | The default case writes 5 (the tournament place) |
+| Scene step | `D_8010D1FC` (`gSceneState[1]`) | The state of the `switch`. `Town_Load` copies `gBattleCtx[1]` to it |
+| Sub-step | `D_8010D200` (`gSceneState[2]`) | The state of the inner `switch` in steps 17, 19, 21, 27, 29, 33 and 35 |
 | Sub-step of steps 3 and 5 | `D_8010D1E0`, `D_8010D1E4` | Used only by the greeting steps |
 | Work words | `D_8010D230[0..16]` | The setup clears words 0 to 14. See "Work words" |
 
@@ -70,8 +70,8 @@ step writes to the scene step.
 | 35 | `0x800B4A38` | Event comment. Inner table `0x8009DE50` (5) | 36 or 100 |
 | 36 | `0x800B4C28` | Sets `[3]` to 0 | 38 |
 | 37 | `0x800B4C38` | Sets `[3]` to 1 | 38 |
-| 38 | `0x800B4C54` | Calls `Ending_Load`, which loads `DT\END.DAT`. Calls `func_80018CC4(0x30001)` | 39 |
-| 39 | `0x800B4C74` | Calls `Ending_Run([3])` each frame. When it returns not 0, sets `D_800884C0` | 100 |
+| 38 | `0x800B4C54` | Calls `Ending_Load`, which loads `DT\END.DAT`. Calls `Snd_PlayXa(0x30001)` | 39 |
+| 39 | `0x800B4C74` | Calls `Ending_Run([3])` each frame. When it returns not 0, sets `gNowLoading` (`0x800884C0`) | 100 |
 
 Step 11 is the second half of step 10. Each pair "N, N+1" in the table
 above is a setup step and the step that runs.
@@ -243,8 +243,8 @@ opponent is slot 0 of the second save block (`gSave[1]`, record at
    (`0x6F`) and the reflector (`0x75`). Each is `(base + Rng_Range(range))
    * 2` from the tier row of `0x800F1360` (weapon, two pairs, one at
    random) or `0x800F1380` (reflector). So the gear index is always even.
-7. `func_800BF310(1, 0)` sets the derived values `0x62` and `0x64` of the
-   opponent.
+7. `Dragon_CalcDamageEvasion(1, 0)` sets the derived values `0x62` and
+   `0x64` of the opponent.
 
 The step writes no name, no age and no WISDOM to the opponent record.
 
@@ -271,7 +271,7 @@ When the tournament goes on, the step starts the battle:
 4. It clears the result words of the battle block and adds 1 to the round
    count.
 5. It writes `0x10009` to the game mode `gStoryState` and 1 to
-   `D_800884C0`.
+   `gNowLoading`.
 
 When the tournament ends, `Dragon_ApplyGrowth(1, 0, 0, 3)` runs (9 hours,
 no gains). Then the step goes to 100.
@@ -279,12 +279,13 @@ no gains). Then the step goes to 100.
 ### How the battle starts
 
 `gStoryState` is the game mode. The exe calls `D_8005232C[mode]` each frame
-(`func_8001BDC8`, matched). Mode 9 is `func_8001BAFC`. It calls
-`Load_Vs`, which loads `JOB\VS.X` (string `0x80010118`). Then mode 10
-(`func_8001BB54`) runs `func_800B9644` of `VS.X` until the halfword
-`0x80084344` (`[2]` of the battle parameters) is not 0. Then mode 7 loads
-`JOB\SM.X`, and mode 8 runs the town. `Town_Load` starts the scene in
-`gBattleCtx[0]` at the step in `gBattleCtx[1]`.
+(`StoryMode_Run` (`0x8001BDC8`), matched). Mode 9 is `StoryMode_LoadBattle`
+(`0x8001BAFC`). It calls `Load_Vs`, which loads `JOB\VS.X` (string
+`0x80010118`). Then mode 10 (`StoryMode_RunBattle` (`0x8001BB54`)) runs
+`Battle_RunFrame` (`0x800B9644`) of `VS.X` until the halfword `0x80084344`
+(`[2]` of the battle parameters) is not 0. Then mode 7 loads `JOB\SM.X`, and
+mode 8 runs the town. `Town_Load` starts the scene in `gBattleCtx[0]` at the
+step in `gBattleCtx[1]`.
 
 ## The WDC (steps 20 to 23)
 
@@ -410,7 +411,7 @@ has what VS writes to the result words.
 |---|---|---|
 | 0 | `0x8010D230` | Slide position of the host |
 | 1 | `0x8010D234` | Menu cursor; comment line index |
-| 2 | `0x8010D238` | Animation frame (`func_800BFC08`) |
+| 2 | `0x8010D238` | Animation frame (`Dlg_AnimateFace` (`0x800BFC08`)) |
 | 3 | `0x8010D23C` | Button timer; then the outcome: 0 next match, 1 champion, 2 out |
 | 4 | `0x8010D240` | Frame counter; yes/no cursor of step 21 |
 | 5 | `0x8010D244` | Yes/no cursor; title-defense flag in steps 20-23 |
@@ -468,9 +469,10 @@ has what VS writes to the result words.
 - The inner steps of the two WDC events (steps 25-27, 29, 31-35) are read
   for their flags, lines and results only. The order of their dialogue is
   not traced line by line.
-- `Tournament_DrawPanel` (`0x800B4E2C`, 1068 instructions, matched in round 7) is read
-  only at the top level. It draws a panel of sprites from `0x800F0B54` and
-  one number with `func_8001B324`. Its eleven arguments place the rows.
+- `Tournament_DrawPanel` (`0x800B4E2C`, 1068 instructions, matched in round
+  7) is read only at the top level. It draws a panel of sprites from
+  `0x800F0B54` and one number with `Num_SplitDigits` (`0x8001B324`). Its
+  eleven arguments place the rows.
 - What `VS.X` does with the battle parameters at `0x80084340` and with the
   derived values, as seen from the town. The battle docs have the VS side.
 - The meaning of save `+0x238` bit 1.
@@ -488,24 +490,29 @@ has what VS writes to the result words.
 | Strings | `0x8009DCB8` (`DT\S105.DAT`), `0x8009DCC4` (`WDC:%d`), `0x8009DCCC` (`MODEL:%d`) |
 
 Callees, by count: `Rng_Range` 45, `Snd_PlaySe` 31, `Dlg_DrawText` 30
-(**inferred**: draws a dialogue line), `func_800BF980` 24, `Fade_Start` 24
-(**inferred**: fade), `func_800BFAE4` 21, `func_8001AE4C` 21, `GsSortSprite`
-(`0x80035610`) 18, `Gear_Level` 16, `func_800BFC08` 16, `func_8001A840` 11,
-`Dragon_ApplyGrowth` 10, `Tournament_PickGear` 8, `func_80019130` 8,
-`func_800BFB7C` 7, `func_800193DC` 7, `Tournament_DrawPanel` 6,
-`Menu_DrawChoiceBox` 6, `printf` (`0x8004A140`) 5, `GsSortPoly` (`0x80035440`)
-5, `Menu_ResetChoiceBox` 5, `func_800BF310` 4, `func_8001AF50` 4, and one to
-three calls each of `GsSortBoxFill` (`0x80035360`), `func_8001A7B8`,
-`func_800187F4`, `DrawSync` (`0x80046C6C`), `func_8001AC08`, `func_80018BBC`,
-`func_80016AE0`, `func_800168F4`, `func_8001B324`, `func_8001ACC4`,
-`func_8001A938`, `func_800197AC`, `func_80018E8C`, `func_80018CC4`,
-`Ending_Load`, `Ending_Run`, `func_800BFCCC`.
+(**inferred**: draws a dialogue line), `Dlg_ResetText` (`0x800BF980`) 24,
+`Fade_Start` 24 (**inferred**: fade), `Dlg_DrawPageIconIfMore`
+(`0x800BFAE4`) 21, `Sprite_Set` (`0x8001AE4C`) 21, `GsSortSprite`
+(`0x80035610`) 18, `Gear_Level` 16, `Dlg_AnimateFace` 16, `Snd_FadeBgm`
+(`0x8001A840`) 11, `Dragon_ApplyGrowth` 10, `Tournament_PickGear` 8,
+`Portrait_Load` (`0x80019130`) 8, `Dlg_DrawPageIcon` (`0x800BFB7C`) 7,
+`Portrait_Draw` (`0x800193DC`) 7, `Tournament_DrawPanel` 6,
+`Menu_DrawChoiceBox` 6, `printf` (`0x8004A140`) 5, `GsSortPoly`
+(`0x80035440`) 5, `Menu_ResetChoiceBox` 5, `Dragon_CalcDamageEvasion`
+(`0x800BF310`) 4, `Box_Set` (`0x8001AF50`) 4, and one to three calls each of
+`GsSortBoxFill` (`0x80035360`), `Snd_PlayBgm` (`0x8001A7B8`), `Snd_LoadBgm`
+(`0x800187F4`), `DrawSync` (`0x80046C6C`), `Tim_LoadAt` (`0x8001AC08`),
+`Snd_Unload` (`0x80018BBC`), `Lzss_Decode` (`0x80016AE0`), `File_Load`
+(`0x800168F4`), `Num_SplitDigits`, `Tim_LoadBackground` (`0x8001ACC4`),
+`Snd_StopXa` (`0x8001A938`), `Dlg_InitWindow` (`0x800197AC`), `Snd_UpdateXa`
+(`0x80018E8C`), `Snd_PlayXa` (`0x80018CC4`), `Ending_Load`, `Ending_Run`,
+`Menu_OpenScale` (`0x800BFCCC`).
 
 Globals and proposed C types:
 
 | Global | Type |
 |---|---|
-| `D_8010D1F8` | `s32[]`: `[0]` cursor, `[1]` step, `[2]` sub-step. The matched C also declares `D_8010D1FC` and `D_8010D200` as their own symbols |
+| `gSceneState` | `s32[]`: `[0]` cursor, `[1]` step, `[2]` sub-step. The matched C also declares `D_8010D1FC` and `D_8010D200` as their own symbols |
 | `D_8010D1E0` | `s32[2]` |
 | `D_8010D230` | `s32[17]` |
 | `gBattleCtx` | `s32[13]` (the battle block) |
@@ -525,21 +532,21 @@ Globals and proposed C types:
 Look-alike matched code to start from:
 
 - `ForestFarewell_Run` (`src/job/sm/800B88F8.c`) has the same scene
-  setup: `func_800187F4`, `func_800168F4`, the `D_8010D230` clear loop
-  (15 words, from 14 down), `func_8001AF50`, `func_800197AC`, the
-  `func_8001AE4C` calls, and the `switch (D_8010D1F8[1])` with
+  setup: `Snd_LoadBgm`, `File_Load`, the `D_8010D230` clear loop
+  (15 words, from 14 down), `Box_Set`, `Dlg_InitWindow`, the
+  `Sprite_Set` calls, and the `switch (gSceneState[1])` with
   fall-through and a default that writes the map cursor and `D_8008A778`.
-  Its frame epilogue calls `func_800BFC08` and `func_800193DC` as the
+  Its frame epilogue calls `Dlg_AnimateFace` and `Portrait_Draw` as the
   tournament does.
 - The dialogue steps (show a line with `Dlg_DrawText(line, 8, 0xB0, -1,
-  -1)`, `func_800BFAE4(4)`, wait for `gDlgTextDone` and `gPadPressed &
+  -1)`, `Dlg_DrawPageIconIfMore(4)`, wait for `gDlgTextDone` and `gPadPressed &
   0x80`) are the same shape as the dialogue cases of
   `ForestFarewell_Run` (`800B88F8.c`, the `Dlg_DrawText` calls).
 
 Odd things:
 
 - One stack slot, `sp+0x58`, is the loop counter of most loops, and its
-  address goes to `func_8001B324` (`0x800AFCC4`) as the number to split.
+  address goes to `Num_SplitDigits` (`0x800AFCC4`) as the number to split.
   So the C has one `s32` local that is both, and the compiler keeps it in
   memory everywhere. The eight digits go to `sp+0x38`.
 - Step 21 stores 2 to `D_80084346` on three paths: division not 0, rank
@@ -548,7 +555,7 @@ Odd things:
   writes byte 6 of `gBattleSetup` through `D_80084346`.
 - The WDC same-model check reads the wrong table (see "The WDC").
 - Eight steps jump to a shared tail at `0x800B4BD8`. It loads
-  `D_8010D230[0]` and `[2]` and calls `func_800193DC`. Other steps enter
+  `D_8010D230[0]` and `[2]` and calls `Portrait_Draw`. Other steps enter
   the same tail at `0x800B4BE8` with their own arguments. This is
   cross-jumping of equal call tails ([`matching.md`](matching.md)).
 - The four opponent setups (steps 18, 20, 24 and 30) are the same code

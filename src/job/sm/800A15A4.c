@@ -3,7 +3,7 @@
 /* TownMap_Enter, US JOB/SM.X 0x800A15A4. TownMap_Run (800A0040.c) calls it
  * with the place number. docs/town.md traces the scene. */
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Snd_Unload(s32 mask);
 void Snd_LoadBgm(s32 arg0);
 void Snd_PlayBgm(s16 arg0);

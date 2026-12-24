@@ -1,10 +1,10 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
 void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
+void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
 /* US 0x800D5E0C */
@@ -12,7 +12,7 @@ void Breed_DrawSpecies(void) {
     s32 n;
     s32 m;
 
-    func_800D6FCC(&D_8010DB48, 0, 0x1B, 0, 0, 0x380, 0x1E9);
+    Sprite_Init(&D_8010DB48, 0, 0x1B, 0, 0, 0x380, 0x1E9);
     D_8010DB48.w = 0x50;
     D_8010DB48.h = 0x18;
     n = gLabRoom / 2 - 1;
@@ -31,7 +31,7 @@ void Breed_DrawSpecies(void) {
         D_8010DAE0.h = 0x18;
         GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
     } else {
-        func_800D6FCC(&D_8010DB48, 0x40000000, 0x1B, 0xA0, 0xB8, 0x380, 0x1E9);
+        Sprite_Init(&D_8010DB48, 0x40000000, 0x1B, 0xA0, 0xB8, 0x380, 0x1E9);
         D_8010DB48.w = 0x60;
         D_8010DB48.h = 0x18;
         D_8010DB48.x = -0x60;

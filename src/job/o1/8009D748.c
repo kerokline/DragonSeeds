@@ -32,7 +32,7 @@ void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Portrait_Draw(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void GsSortPoly(GsSPRITE *arg0, GsOT *arg1, s32 arg2);
 void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void Snd_StopBgm(s32 arg0);
+void Snd_PauseBgm(s32 arg0);
 void GsSortSprite(GsSPRITE *arg0, GsOT *arg1, s32 arg2);
 
 /* US 0x8009D748 (JOB/O1.X) */
@@ -153,7 +153,7 @@ void Story_RunAfterBattle(void) {
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8009E738[2], 0x38);
         if (gFade.unk6 == 0) {
-            Snd_StopBgm(0);
+            Snd_PauseBgm(0);
             gNowLoading = 1;
             gStorySceneStep++;
         }

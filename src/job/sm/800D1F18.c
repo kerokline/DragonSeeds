@@ -6,7 +6,7 @@
  * addresses.
  */
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_StopSe(s32 arg0);
 void Snd_PlaySe(s32 arg0);
@@ -20,7 +20,7 @@ void Dlg_ResetText(void);
 u8 Menu_DrawChoices(s32 sel, s32 row, s32 count);
 void Breed_DrawStats(void);
 void Breed_DrawSpecies(void);
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5, s16 arg6);
+void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5, s16 arg6);
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
@@ -81,7 +81,7 @@ void Nursery_MakeDragon(void) {
             Dlg_DrawNextIcon();
         }
     }
-    func_800D6FCC(&D_8010DB48, 0, 0x1C, 0xD8, 0x50, 0x380, 0x1E4);
+    Sprite_Init(&D_8010DB48, 0, 0x1C, 0xD8, 0x50, 0x380, 0x1E4);
     D_8010DB48.w = 8;
     D_8010DB48.h = 0x10;
     D_8010DB48.r = 0xFF;
@@ -466,7 +466,7 @@ void Nursery_MakeDragon(void) {
             Dlg_DrawNextIcon();
         }
     }
-    func_800D6FCC(&D_8010DB48, 0, 0x1C, 0xD8, 0x50, 0x380, 0x1E4);
+    Sprite_Init(&D_8010DB48, 0, 0x1C, 0xD8, 0x50, 0x380, 0x1E4);
     D_8010DB48.w = 8;
     D_8010DB48.h = 0x10;
     D_8010DB48.r = 0xFF;

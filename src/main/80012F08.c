@@ -38,7 +38,7 @@ void Load_DrawNowLoading(void);
 void Fade_Update(void);
 void Snd_UpdatePause(void);
 void Pad_SetVibration(s32 a, s32 b, s32 c);
-void Snd_StopBgm(s32 a);
+void Snd_PauseBgm(s32 a);
 void Snd_StopAllVoices(s32 a);
 void Snd_Unload(s32 a);
 void Snd_StopXa(void);
@@ -203,7 +203,7 @@ void Game_Main(void) {
             gDmModeState.w = 0;
             gFrameCount = 0;
             gNowLoading = 1;
-            Snd_StopBgm(0);
+            Snd_PauseBgm(0);
             Snd_StopAllVoices(0);
             Snd_Unload(7);
             Snd_StopXa();

@@ -67,7 +67,7 @@ of the record.
 
 | Offset | Size | Value | Meaning |
 |---|---|---|---|
-| `0x01` | 1 | from the species (`Breed_NameDragon`) | The species number. `func_800A18AC` uses it, less 10 when it is 10 or more, times 3, as the row of the species name table `0x800DFA00` |
+| `0x01` | 1 | from the species (`Breed_NameDragon`) | The species number. `Dragon_DrawSummary` (`0x800A18AC`) uses it, less 10 when it is 10 or more, times 3, as the row of the species name table `0x800DFA00` |
 | `0x02` | 1 | from `gBreedNameSum`, by species (see "The type") | The index of the TYPE label on the status panel: 0 Fire, 1 Aqua, 2 Storm. So the name selects the type |
 | `0x04` | 20 | the name | |
 | `0x36`, `0x38` | 2, 2 | whole part of `v[0]`, and its fraction times 100 | **inferred**: weight. It is the only main value left, WEIGHT is the only label left, and the panel shows it with one decimal |
@@ -108,7 +108,8 @@ to 5. The species order is the order of the species name table.
 
 Status: **measured** 2026-12-20 on the US disc, from the disassembly of
 `Dragon_ApplyGrowth` (`0x800BE048`-`0x800BE7E0`) and the matched C of
-`func_800A18AC` (`JOB/SM.X`) and `func_800A0D88` (`JOB/VM.X`).
+`Dragon_DrawSummary` (`JOB/SM.X`) and `Duel_PlaceWagers` (`0x800A0D88`,
+`JOB/VM.X`).
 
 The form of a dragon is not stored. Two record bytes give it:
 
@@ -117,7 +118,7 @@ The form of a dragon is not stored. Two record bytes give it:
 | `0x28` | The stage, from 0 to 5. A stage step adds 1 |
 | `0x29` | The path, from 0 to 11. It is `6 * a + 3 * b + c` (below) |
 
-`func_800A0D88` of `JOB/VM.X` reads the form number from a table of 12
+`Duel_PlaceWagers` of `JOB/VM.X` reads the form number from a table of 12
 rows of 6 bytes (`0x800AA664`): the row is the path and the column is the
 stage. The table has 11 form numbers, 0 to 10, and it is a tree:
 
@@ -136,12 +137,12 @@ Only one function in the eight US images reads record offset `0x66`:
 of a byte at that offset, from a record pointer, from the save block or
 from an absolute address, found no other reader.
 
-`Dragon_ApplyGrowth` adds its time argument to the record offset `0x26`.
-The argument is a count of 3-hour steps, and a game day from 06:00 to
-24:00 has 6 of them (`func_800A7800`, matched C). Each 6 steps add 1 to
-the age at `0x24` (999 at most), so the age is in days. Then, when the
-record offset `0x03` is 0, the function sets it to 1 and makes a stage
-step. A jump table on the stage (`0x8009E0C8`, 5 cases) sets the path:
+`Dragon_ApplyGrowth` adds its time argument to the record offset `0x26`. The
+argument is a count of 3-hour steps, and a game day from 06:00 to 24:00 has
+6 of them (`Rest_Run` (`0x800A7800`), matched C). Each 6 steps add 1 to the
+age at `0x24` (999 at most), so the age is in days. Then, when the record
+offset `0x03` is 0, the function sets it to 1 and makes a stage step. A jump
+table on the stage (`0x8009E0C8`, 5 cases) sets the path:
 
 | Stage before the step | What the step does |
 |---|---|
@@ -166,7 +167,7 @@ The value `c` of the fourth step:
 So a high WISDOM makes form 10 more probable, and some phrases give form
 10 always.
 
-The names agree with this. `func_800A18AC` draws the species name from
+The names agree with this. `Dragon_DrawSummary` draws the species name from
 the table `0x800DFA00`, which has three names for each species. A table
 of 3 rows of 6 bytes (`0x800E46DC`) gives a class from `path % 3` (the
 value `c`) and the stage. Class 5 draws the second name and class 6 the
@@ -459,9 +460,9 @@ matched since round 14 (`src/job/sm/800CCD78.c`).
   gets `0x80000002`.
 - For a matching try: 246 instructions, a frame of `0x18`, and `$ra` and
   `$s0` saved. At `0x800CCE94`-`0x800CCEA4` the code tests `gDlgLineDone`
-  and loads the address of `D_80092170` into `$v1`. The next instruction
-  writes over `$v1`. This dead load is probably the cause of the 4
-  differences ([`matching.md`](matching.md), round 5).
+  and loads the address of `gSprites` (`0x80092170`) into `$v1`. The next
+  instruction writes over `$v1`. This dead load is probably the cause of the
+  4 differences ([`matching.md`](matching.md), round 5).
 
 ## Not done
 

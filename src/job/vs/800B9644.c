@@ -18,7 +18,7 @@ void Battle_UpdateVibration(void);
 /* US 0x800B9644. The volatile store keeps a store that retail has and that
    GCC deletes as dead. `*(T + i)`, not `T[i]`: the `T[i]` form loads the
    table address first. */
-void func_800B9644(void) {
+void Battle_RunFrame(void) {
 #ifndef VERSION_JP
     s32 a;
     s32 b;
