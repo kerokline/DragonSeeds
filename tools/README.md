@@ -5,7 +5,8 @@
 | `disc.py ls DISC [--hash]` | Lists a disc's files with their LBA and size, and the boot exe from `SYSTEM.CNF`. |
 | `disc.py compare A B [--all]` | Compares two discs file by file. The boot exes are paired by role. |
 | `disc.py extract DISC FILE... --out DIR` | Copies files off a disc. Use an ignored `DIR` (`build/`). |
-| `check-game-data.sh [--staged]` | Rejects game data in git: disc files, PS-X exes, splat output, dumped data tables. CI runs it on every tracked file. The pre-commit hook runs it on staged files. |
+| `check-game-data.sh [--staged \| --history REV]` | Rejects game data in git: each binary file, splat output, generated data files, and text that holds a dump. The rules are in `check_game_data.py`. CI runs it on each commit of the history. The pre-commit hook runs it on staged files. It exits with 2 if it could not check. |
+| `check_game_data_test.py` | The tests of the game-data check. They need no disc. |
 | `codegen_fingerprint.py FILE [--raw --base ADDR] [--start A --end B]` | Counts how global addresses and divisions are compiled, to tell PS1 compilers apart (`docs/toolchain.md`). |
 | `setup.sh` | Fetches the pinned build tools and checks the SHA-256 of each download. It also applies `patches/maspsx-lui.patch` to maspsx. Runs in WSL or Linux. `make setup` runs it. |
 | `patches/` | Our patches for the pinned tools. `maspsx-lui.patch` makes maspsx keep a `nop` that ASPSX writes ([`docs/toolchain.md`](../docs/toolchain.md), section 8). |

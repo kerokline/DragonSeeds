@@ -84,10 +84,6 @@ the result in the doc it belongs to.
      `DIVERGENCE.md`, not a change of the matching form:
      - Windows paths with characters outside the ANSI code page do not work,
        and Windows can select a file with a similar name.
-     - `tools/check-game-data.sh` accepts `JOB/*.X`, `DT/*.DAT`, a raw memory
-       dump below 1 MiB and the JSON data files. It also prints `ok` when git
-       fails. CI checks only the last tree of a pull request, and nothing
-       checks the `wiki` branch.
      - `native/tests/picture_test.c` (`CheckDraw`) has no limit for the four
        `open-*` kinds, so a wrong rule there passes. The battles compare
        words, not pixels. A replay of four points of the demo battle gave
@@ -288,9 +284,9 @@ the result in the doc it belongs to.
   collection of Lua).
 - PCSX-Redux writes the folder `.sentry-native/` where it starts. It can hold
   memory of the game. Do not commit it.
-- The pre-commit hook prints "unable to stream" for `src/job/vs/8009FCE0.c`
-  and then `ok`. The check passes: a pipe closes before git writes all of
-  that large file.
+- The game-data check reads the full history in CI. A file with game data in one
+  commit fails the pull request, also when a later commit removes it. Remove the
+  commit itself, and do not push the branch before that.
 
 ### Matching build
 

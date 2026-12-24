@@ -6,6 +6,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # The wiki branch has no copy of the check, so look at it each day too.
+  schedule:
+    - cron: "17 6 * * *"
 
 permissions:
   contents: read
@@ -16,9 +19,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # The same script runs as the local pre-commit hook (.githooks/).
-      - name: Reject disc images, executables, splat output and large binaries
-        run: bash tools/check-game-data.sh
+        with:
+          # The check reads each commit, so it needs all of them.
+          fetch-depth: 0
+      - name: Test the check
+        run: python3 tools/check_game_data_test.py
+      # The same script runs as the local pre-commit hook (.githooks/). Here it reads
+      # each commit: a file that a later commit removed is still in the history.
+      - name: Reject game data in each commit of this branch
+        run: bash tools/check-game-data.sh --history HEAD
+      - name: Reject game data in each commit of the wiki
+        if: always()
+        run: bash tools/check-game-data.sh --history origin/wiki
 
   tools:
     name: Tools parse
