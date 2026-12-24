@@ -188,7 +188,8 @@ local function goToSaveScene()
         setWord(at.mode, 0x10003)
         setWord(at.story, 0x10007)
     elseif passes == tonumber(sceneSecond) then
-        -- The money, the date, and the counts of the weapons and the reflectors (docs/save.md).
+        -- The money, the date, and the counts of the weapons and the reflectors (docs/save.md). The
+        -- places are from the US disc. On JP, some of them are other data of the save.
         for i = 0x200, at.saveSize - 2 do
             place(at.save)[i] = i >= 0x239 and i < 0x2EB and 1 + i % 97 or 0
         end

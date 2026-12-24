@@ -1056,16 +1056,16 @@ DS_DISC=us DS_CALLS=native/tests/card-calls-a.txt DS_OUT=build/native/card-us-a.
      and `0xD80` bytes (JP) are the same as the save block, and the game goes on with no error.
 - `card-test game` accepts one vertical blank more or less for each command. The loads of the
   game change which slot is the next one, and the test does not know that.
-- **The game itself does not load or save yet in the native program.** `Card_Update`
-  (`src/main/80018218.c`) has the type `s32` for the address of the data, and a host cuts it.
-  The structure of its argument is also not the one of its callers there. The library stops
-  the program with a message before it uses such an address. The change is small, and it
-  waits for the owner, because it is in the game C.
-- **The change was tried in a copy** that is not in the repo: `Card_Update` takes the type
-  `CardRequest`, and the prototypes have pointers. `make` still gives
-  the same bytes for all 8 images of each disc.
-  With it, Continue in the native program loads the card of the emulator and goes on to the
-  town, on the two discs.
+- **The game itself loads and saves in the native program.** Continue loads the card of the
+  emulator and comes to the town. In the apartment, the save item saves over that file. The
+  same input file does the same in the emulator, with the same first card. The two cards at
+  the end are the same in all 1,024 sectors, on the two discs. The game in the emulator then
+  loads the card of the native game with Continue, and the data is the same.
+- **One change in the game C was necessary.** `Card_Update` (`src/main/80018218.c`) had the
+  type `s32` for the address of the data, and a host cut it. Now its argument has the type
+  `CardRequest`, as in its callers, and the prototypes have pointers. No statement changed.
+  `make` gives the retail bytes for all 8 images of each disc. The library still stops the
+  program with a message if it gets a cut address.
 - **Tests.** `card-test` has the states of the library, twelve stops and the two records
   (`-DCARD_RECORDS=<folder>`). All 65 tests that need no record pass with GCC and clang in WSL.
   All 72 tests pass with clang on Windows. The replays have no error with the sanitizers of
@@ -1073,12 +1073,13 @@ DS_DISC=us DS_CALLS=native/tests/card-calls-a.txt DS_OUT=build/native/card-us-a.
   the two discs.
 - **Not checked.** A real card or a real PS1: the answers and the times come from PCSX-Redux
   and OpenBIOS. A program that stops in the middle of a write was not tried. A save from a
-  full play of the game: the data of the save block was invented. A save that the game itself
-  makes in the native program, also with the change.
+  full play of the game: the data of the save block was invented. A new file that the game
+  itself makes in the native program: it saved over a file.
 
 **Found for the next parts.**
 
-- The change in `Card_Update` opens the load and the save of the game.
+- A save opens the town and its scenes with no new game. The town, the apartment and the
+  save scene do not stop the program.
 - The forest reads the cards of other games ([`forest.md`](forest.md)). It uses the same
   functions, and it was not tried.
 
