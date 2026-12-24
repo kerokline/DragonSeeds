@@ -1427,8 +1427,8 @@ python3 tools/native/state.py build/native/demo-us.nat build/native/demo-us.emu
 | `demo-jp.txt` | JP | 48 | 2,351 | 995 | 32,122 | 9 |
 | `story-us.txt` | US | 108 | 5,351 | 1,022 | 61,557 | 6 |
 | `story-jp.txt` | JP | 108 | 5,351 | 995 | 56,572 | 10 |
-| `lab-us.txt` | US | 250 | 12,451 | 2,102 | 239,588 | 8 |
-| `lab-jp.txt` | JP | 240 | 11,951 | 2,072 | 215,194 | 12 |
+| `lab-us.txt` | US | 250 | 12,451 | 2,101 | 239,473 | 8 |
+| `lab-jp.txt` | JP | 240 | 11,951 | 2,071 | 215,092 | 12 |
 | `demo-us.txt`, each pass from 1,000 to 1,600 | US | 601 | 1,600 | 1,022 | 474,887 | 5 |
 | `demo-jp.txt`, each pass from 1,000 to 1,600 | JP | 601 | 1,600 | 995 | 493,383 | 6 |
 
@@ -1544,6 +1544,71 @@ of each input file give the command.
   trophy for the junk shop, not enough money, and the Biobank past its first menu.
 - **A long emulator run** needs `DS_FRAMES=40000`. The default of 20,000 frames stops
   `training-us.txt` before its end.
+
+#### The tournament, the forest and the other places (done 2026-12-24, US and JP)
+
+Each run needs one card of `card_make.py`, in slot 1, and one digital controller. The forest also
+needs the card of `--player 11` in slot 2. The first lines of each input file give the commands.
+
+| Input files | `--player` | What the run does |
+|---|---|---|
+| `tournament-*.txt` | 6 | The Baby tournament: the greeting, the rules, three matches, and the champion. |
+| `wdc-*.txt` | 7 | The WDC: a refusal and then a battle for each of the two events, and the ending of the game. |
+| `final-*.txt` | 8 | The last match of the WDC: a refusal, the battle, and the short ending. |
+| `defense-*.txt` | 12 | The champion of the WDC: visits with no challenger, and one title defense. US loses it, JP wins it. |
+| `bets-*.txt` | 6 | The Wager Place: the rules, a refused bet, a battle that the player wins, and a later visit. |
+| `forest-*.txt` | 8, 11 | The forest: the four topics, a dragon that the player refuses, a dragon that the player catches, and a release. |
+| `home-*.txt` | 9 | The home: the records, the options, the rest, and the dragon that leaves. Then the tournament and the Wager Place with no dragon. |
+| `lost-match-*.txt` | 10 | A dragon that dies in the tournament, and then the forest with no dragon. |
+| `lost-bet-*.txt` | 10 | A dragon that loses at the Wager Place. |
+
+- **The result.** The cards at the end are the same as in PCSX-Redux in each run, in all sectors
+  but 63. The objects, with clang on Windows:
+
+| Input file | Disc | Passes compared | Last pass | Objects | Compares | Objects with a known cause | Objects that differ in time |
+|---|---|---|---|---|---|---|---|
+| `tournament-us.txt` | US | 144 | 7,151 | 2,093 | 147,105 | 9 | 15 |
+| `tournament-jp.txt` | JP | 158 | 7,851 | 2,063 | 149,538 | 10 | 0 |
+| `wdc-us.txt` | US | 231 | 11,501 | 2,093 | 246,474 | 9 | 15 |
+| `wdc-jp.txt` | JP | 227 | 11,301 | 2,063 | 239,791 | 10 | 0 |
+| `final-us.txt` | US | 131 | 6,501 | 2,093 | 117,406 | 9 | 15 |
+| `final-jp.txt` | JP | 144 | 7,151 | 2,063 | 126,690 | 10 | 0 |
+| `defense-us.txt` | US | 135 | 6,701 | 2,093 | 126,138 | 9 | 15 |
+| `defense-jp.txt` | JP | 146 | 7,251 | 2,063 | 128,902 | 10 | 0 |
+| `bets-us.txt` | US | 123 | 6,101 | 2,093 | 117,894 | 9 | 15 |
+| `bets-jp.txt` | JP | 136 | 6,751 | 2,063 | 127,310 | 10 | 0 |
+| `forest-us.txt` | US | 81 | 4,001 | 1,550 | 100,656 | 4 | 0 |
+| `forest-jp.txt` | JP | 72 | 3,551 | 1,521 | 86,508 | 5 | 10 |
+| `home-us.txt` | US | 55 | 2,701 | 1,550 | 64,490 | 3 | 15 |
+| `home-jp.txt` | JP | 62 | 3,051 | 1,521 | 72,818 | 4 | 0 |
+| `lost-match-us.txt` | US | 59 | 2,901 | 2,093 | 58,438 | 6 | 15 |
+| `lost-match-jp.txt` | JP | 59 | 2,901 | 2,063 | 57,139 | 7 | 0 |
+| `lost-bet-us.txt` | US | 51 | 2,501 | 2,093 | 48,894 | 6 | 15 |
+| `lost-bet-jp.txt` | JP | 52 | 2,551 | 2,063 | 49,134 | 7 | 0 |
+
+- **The 15 US objects are only time.** They are the same 15 as in the shops.
+- **The 10 objects of `forest-jp.txt` are only time too.** Three dense runs show the cause (passes
+  185 to 230, 780 to 860 and 3,370 to 3,470). A card command ends one pass sooner or later, and the
+  menu that waits for it goes on at another pass. The first difference of the two forest visits is
+  in `gCardPort` (passes 804 and 3,401). The title is one pass apart from pass 185 or sooner.
+  At the second visit, the scene selects its greeting at another pass, so `gRngSeed` differs from
+  pass 3,402.
+- **Two reads past the end of a table** can give another result on a host. The sanitizers found
+  them: `DLG_NEXT_PAGE` (the forest, US) and `SHOT_LARGE_*` (a large shot of a battle).
+  [`DIVERGENCE.md`](DIVERGENCE.md), section 2, has them. The PS1 build still matches.
+- **One new rule in `state.py`.** The effect memory of VS (`D_800CB870`) can hold `POLY_GT3`
+  packets, so the tool now knows their links. The test `state-compare` has cases for it.
+- **One new row in `state_expected.txt`**: one more byte after the zero of a file name of 16
+  letters, in the directory of the card in slot 2.
+- **The other reports of the sanitizers** are known, or they stay inside the same table:
+  `800B4E2C.c:224`, `800A6804.c:196`, and `8009FCE0.c` (`D_800C5A8C`).
+- **All older runs** give the same results with the new program. All 91 tests pass with GCC and
+  clang in WSL, and all 95 on Windows, for the two discs. `make` gives the retail bytes for all 8
+  images of each disc.
+- **Not checked.** The passes between two samples, except in the dense runs. The pixels. Other
+  choices: a sale of gear, a trophy for the junk shop, not enough money, the Biobank past its
+  first menu, and the higher divisions of the tournament.
+- **A long emulator run** needs a high `DS_FRAMES`. These runs used 90,000.
 
 ### 6. JP
 

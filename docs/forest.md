@@ -180,6 +180,17 @@ to `gForestWildIds[0..2]`. With `arg1` 1 and one or more files:
 No random number is used. **inferred**: the same card gives the same three
 dragons each time. The forest reads the card again on each visit.
 
+**measured** (PCSX-Redux, 2026-12-24, `native/tests/forest-us.txt` and
+`forest-jp.txt`): the card of `card_make.py --player 11` gives the three
+indexes of these rules.
+
+| Disc | Numbers on the card | Indexes |
+|---|---|---|
+| US | 10207, 20411, 402 | 119, 79, 460 |
+| JP | 10207, 20411, 1000 | 0, 202, 440 |
+
+The third number is in `gForestProductIds`, so the third dragon is special.
+
 `gForestProductIds` has 22 three-digit numbers and 10 five-digit numbers that
 start with 94. **inferred**: these are the number parts of US product codes
 (`SLUS-00xxx` and `SCUS-94xxx`). The number of Dragon Seeds itself (734) is
@@ -349,7 +360,6 @@ conditions of the catch. It does not name the `0xC4E` flag.
 - Whether other overlays (VS, CM) refuse a record with `0x00` equal to 2.
   The text says that wild dragons cannot enter official bouts.
 - The sprites of the menu items (`0x800F3500`-`0x800F3528`).
-- A run in an emulator to confirm the three dragons for a known card.
 
 ## For a matching try
 

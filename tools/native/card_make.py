@@ -14,12 +14,22 @@ Give the two runs that you compare a copy each, because the game writes on its c
 - 3: the shops and the Training Center. As 1, and the junk shop offers a weapon or a reflector.
 - 4: the Clone Lab with no active dragon and an empty Nursery, for breeding.
 - 5: the Clone Lab with no active dragon and a dragon in the Nursery that is ready.
+- 6: the tournament and the wager place. A strong dragon, one rank below rank A of the Baby
+  division.
+- 7: the two events of the WDC. A strong dragon with rank C of the WDC.
+- 8: the last WDC match after the two events, and the forest. A strong adult dragon.
+- 9: the home. Trophies, ten champions, and a dragon that leaves after 3 hours.
+- 10: a dragon that loses each battle.
+- 11: the card in slot 2 for the forest. It has no save of this game.
+- 12: the title defense. The dragon of 8 is the WDC champion.
 
 The card has these files:
 
-- One save of this game.
+- One save of this game, except with 11.
 - Four files with the names of invented games. The team battle (JOB/CM.X) makes its teams
-  from the numbers in the names of the files (docs/two-player.md).
+  from the numbers in the names of the files (docs/two-player.md). The forest selects its
+  dragons from them (docs/forest.md). One number of 11 is a real product number, which gives
+  a special dragon.
 
 The layout of the save block comes from the C (SaveData in include/exe_types.h).
 docs/save.md tells the file: two copies of the block, each with a checksum.
@@ -36,7 +46,9 @@ BSS = {"us": "src/main/bss.c", "jp": "src/main/bss_jp.c"}
 PRODUCT = {"us": "BASLUS-00734", "jp": "BISLPS-01514"}
 SECTOR, BLOCK, CARD = 0x80, 0x2000, 0x20000
 SECOND_COPY = 0x1000
-OTHER_GAMES = {1: (10207, 20411, 30817, 40913), 2: (11503, 21701, 31907, 42101)}   # 3 to 5 have none
+OTHER_GAMES = {1: (10207, 20411, 30817, 40913), 2: (11503, 21701, 31907, 42101)}   # 3 to 10 and 12 have none
+
+SPECIAL_PRODUCT = {"us": 402, "jp": 1000}      # one of the products of gForestProductIds
 
 # slot, name, species, type, stage, path, weapon, reflector, HP, muscle, speed, special
 DRAGONS = {
@@ -58,11 +70,22 @@ DAYS_IN_NURSERY = 2         # 0 is a dragon that is not ready
 SEEN_THE_LAB = 0xF800       # SaveData.unkC44: the first visits to the rooms of the Lab
 JUNK_SHOP_HAS_GEAR = 1      # SaveData.unk238
 SEEN_THE_JUNK_SHOP = 0x8000 # SaveData.unkC48: the first visit, which clears unk238
-NAMES = {1: "ANNA", 2: "BENNO", 3: "ANNA", 4: "ANNA", 5: "ANNA"}
+# The runs that must win have a strong dragon, and the run that must lose has a weak one.
+STRONG = [(0, "ALPHA", 0, 0, 3, 7, 60, 60, 999, 999, 999, 999)] + DRAGONS[1][1:]
+DRAGONS.update({6: STRONG, 7: STRONG, 8: STRONG, 12: STRONG,
+                9: [(0, "ALPHA", 0, 0, 4, 0, 2, 2, 160, 60, 70, 100)] + DRAGONS[1][1:],
+                10: [(0, "ALPHA", 0, 0, 2, 0, 2, 2, 5, 1, 1, 1)] + DRAGONS[1][1:]})
+DIVISION_AND_RANK = {6: (3, 1), 7: (0, 2), 8: (0, 1), 10: (3, 5), 12: (0, 0)}   # docs/tournament.md
+SEEN_THE_WDC_EVENTS = 0x3F  # SaveData.unkC4E: the first visit and the two events
+STAGE_LENGTHS = (5, 5, 5, 6)    # the dragon of 9 leaves at the age 21
+LAST_STEP_OF_THE_DAY = 5    # DragonRec.unk24[1]: 6 steps of 3 hours are one day of age
+CHAMPIONS = 10
+NAMES = {1: "ANNA", 2: "BENNO", 3: "ANNA", 4: "ANNA", 5: "ANNA", 6: "ANNA", 7: "ANNA", 8: "ANNA",
+         9: "ANNA", 10: "ANNA", 12: "ANNA"}
 # The JP text has no Latin letters of this form. These names are kana, in the same order.
 JP_NAMES = {"ANNA": "アンナ", "BENNO": "ベンノ", "ALPHA": "アルハ", "BRAVO": "フラホ", "CEDAR": "シタル",
             "DELTA": "テルタ", "ECHO": "エコ", "FLINT": "フリント", "GRANIT": "クラニト", "HAZEL": "ヘセル"}
-MONEY = {1: 54300, 2: 23400, 3: 54300, 4: 54300, 5: 54300}
+MONEY = {2: 23400}         # the others have 54300
 
 
 class Block:
@@ -97,7 +120,7 @@ def save_block(version, player):
     for i, byte in enumerate(b"SC\x13\x01"):
         block.put(f".magic[{i}]", byte)
     block.text(".unk200", NAMES[player])
-    block.put(".unk224", MONEY[player])
+    block.put(".unk224", MONEY.get(player, 54300))
     for i, value in enumerate((3, 5, 7 + player, 9)):
         block.put(f".unk228[{i}]", value)
     for item in (2, 11, 33, 40, 57):
@@ -123,6 +146,26 @@ def save_block(version, player):
         block.put(".unkC44", SEEN_THE_LAB)
     if player == 5:
         block.put(f".unk320[{NURSERY}].unk24[0]", DAYS_IN_NURSERY)
+    if player in DIVISION_AND_RANK:
+        for i, value in enumerate(DIVISION_AND_RANK[player]):
+            block.put(f".unk320[0].unk2A[{i}]", value)
+    if player in (8, 12):
+        block.put(".unkC4E", SEEN_THE_WDC_EVENTS)
+    if player == 9:
+        block.put(".unk320[0].unk24[1]", LAST_STEP_OF_THE_DAY)
+        for i, value in enumerate(STAGE_LENGTHS):
+            block.put(f".unk320[0].unk69[{i}]", value)
+        for i in range(0, 15, 2):
+            block.put(f".unkFD4[{i // 5}][{i % 5}]", 1)
+        names = [name for _slot, name, *_rest in DRAGONS[1] + DRAGONS[2]]
+        for i in range(CHAMPIONS):
+            champion = f".unkC54[{i}]"
+            block.text(champion + ".unk0", names[i % len(names)])
+            block.put(champion + ".unk20", 20 + i)
+            block.put(champion + ".unk22", i % 8)
+            for j, value in enumerate((3, 1 + i, 2 + i, 9)):
+                block.put(f"{champion}.unk24[{j}]", value)
+            block.put(champion + ".unk34", 1)
     return block.sealed()
 
 
@@ -152,16 +195,20 @@ def make_card(files):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--version", choices=("us", "jp"), required=True)
-    parser.add_argument("--player", type=int, choices=(1, 2, 3, 4, 5), required=True)
+    parser.add_argument("--player", type=int, choices=range(1, 13), required=True)
     parser.add_argument("out")
     args = parser.parse_args()
-    try:
-        block = save_block(args.version, args.player)
-    except (gendata.Error, ValueError) as error:
-        sys.exit(f"card_make.py: {error}")
-    save = block.ljust(SECOND_COPY, b"\0") + block
-    files = [(f"{PRODUCT[args.version]}TEST{args.player}", save)]
-    files += [(f"{PRODUCT[args.version][:7]}{number}GAME", b"") for number in OTHER_GAMES.get(args.player, ())]
+    files = []
+    if args.player in DRAGONS:
+        try:
+            block = save_block(args.version, args.player)
+        except (gendata.Error, ValueError) as error:
+            sys.exit(f"card_make.py: {error}")
+        files.append((f"{PRODUCT[args.version]}TEST{args.player}", block.ljust(SECOND_COPY, b"\0") + block))
+    numbers = OTHER_GAMES.get(args.player, ())
+    if args.player == 11:
+        numbers = (10207, 20411, SPECIAL_PRODUCT[args.version])
+    files += [(f"{PRODUCT[args.version][:7]}{number:05}GAME", b"") for number in numbers]
     with open(args.out, "wb") as f:
         f.write(make_card(files))
 
