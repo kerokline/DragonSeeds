@@ -78,6 +78,9 @@ static const ButtonMap sPadButtons[] = {
     { SDL_GAMEPAD_BUTTON_BACK, BUTTON_SELECT },
 };
 
+/* A lost graphics device comes back after some frames. After this number, the program stops. */
+#define MOST_FAILURES 300
+
 #define COUNT(array) (sizeof(array) / sizeof((array)[0]))
 
 typedef struct {
@@ -90,6 +93,7 @@ static SDL_Window *sWindow;
 static SDL_Renderer *sRenderer;
 static SDL_Texture *sTexture;
 static int sTextureWidth, sTextureHeight;
+static int sFailures; /* the frames that the program could not show, one after the other */
 static double sNextFrame; /* the time of the next vertical blank. 0: start now */
 
 static SDL_AudioStream *sSound; /* null if the host has no audio device */
@@ -109,6 +113,26 @@ static void ShowStop(const char *message)
 {
     /* The full message is also in stderr, so an error of the dialog has no effect. */
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Dragon Seeds stopped", message, sWindow);
+}
+
+static int AskAgain(const char *message)
+{
+    static const SDL_MessageBoxButtonData buttons[] = {
+        { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Try again" },
+        { 0, 0, "Stop the game" },
+    };
+    SDL_MessageBoxData box;
+    int button = 0;
+
+    SDL_zero(box);
+    box.flags = SDL_MESSAGEBOX_WARNING;
+    box.window = sWindow;
+    box.title = "Dragon Seeds waits";
+    box.message = message;
+    box.numbuttons = (int)COUNT(buttons);
+    box.buttons = buttons;
+    /* If the host cannot show the dialog, or the player closes it, the program stops. */
+    return SDL_ShowMessageBox(&box, &button) && button == 1;
 }
 
 /*
@@ -154,6 +178,12 @@ static void OpenSound(void)
     Sound_SetOutput(PlaySound);
 }
 
+static void SetPictureSize(void)
+{
+    Check(SDL_SetRenderLogicalPresentation(sRenderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX),
+          "set the size of the picture");
+}
+
 void Window_Open(int hasControllers)
 {
     SDL_SetMainReady();
@@ -163,9 +193,9 @@ void Window_Open(int hasControllers)
     Check(SDL_CreateWindowAndRenderer(TITLE, SCREEN_WIDTH * 2, SCREEN_HEIGHT * 2,
                                       SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY, &sWindow, &sRenderer),
           "open the window");
-    Check(SDL_SetRenderLogicalPresentation(sRenderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX),
-          "set the size of the picture");
+    SetPictureSize();
     Platform_SetStopFunction(ShowStop);
+    Platform_SetAskFunction(AskAgain);
     OpenSound();
     sHasControllers = hasControllers;
     if (hasControllers) {
@@ -175,31 +205,69 @@ void Window_Open(int hasControllers)
     }
 }
 
-static void ShowPicture(void)
+/* The next frame makes the texture again. */
+static void DropTexture(void)
+{
+    SDL_DestroyTexture(sTexture);
+    sTexture = NULL;
+    sTextureWidth = 0;
+    sTextureHeight = 0;
+}
+
+/* SDL cannot get this graphics device back, so the window needs a new one. */
+static void ReplaceRenderer(void)
+{
+    DropTexture();
+    SDL_DestroyRenderer(sRenderer);
+    sRenderer = SDL_CreateRenderer(sWindow, NULL);
+    Check(sRenderer != NULL, "use the graphics device again");
+    SetPictureSize();
+}
+
+/* The result is false if the host cannot draw now. A lost graphics device does this until SDL
+   has a new one. */
+static bool DrawPicture(void)
 {
     static DisplayPicture picture;
     const GpuDisplay *display = Gpu_GetDisplay();
     SDL_FRect place;
 
     Display_Read(&picture);
-    Check(SDL_SetRenderDrawColor(sRenderer, 0, 0, 0, 255) && SDL_RenderClear(sRenderer), "clear the window");
+    if (!SDL_SetRenderDrawColor(sRenderer, 0, 0, 0, 255) || !SDL_RenderClear(sRenderer)) {
+        return false;
+    }
     if (picture.width > 0 && picture.height > 0) {
         if (picture.width != sTextureWidth || picture.height != sTextureHeight) {
-            SDL_DestroyTexture(sTexture);
+            DropTexture();
             sTexture = SDL_CreateTexture(sRenderer, SDL_PIXELFORMAT_RGB24, SDL_TEXTUREACCESS_STREAMING, picture.width,
                                          picture.height);
-            Check(sTexture != NULL && SDL_SetTextureScaleMode(sTexture, SDL_SCALEMODE_PIXELART),
-                  "make the picture of the window");
+            if (sTexture == NULL || !SDL_SetTextureScaleMode(sTexture, SDL_SCALEMODE_PIXELART)) {
+                return false;
+            }
             sTextureWidth = picture.width;
             sTextureHeight = picture.height;
         }
-        Check(SDL_UpdateTexture(sTexture, NULL, picture.pixels, sizeof(picture.pixels[0])), "change the picture");
+        if (!SDL_UpdateTexture(sTexture, NULL, picture.pixels, sizeof(picture.pixels[0]))) {
+            return false;
+        }
         /* A smaller range is a smaller picture on a television. It is in the center here. */
         place.w = (float)(display->right - display->left) * SCREEN_WIDTH / SCREEN_CLOCKS;
         place.h = (float)(display->bottom - display->top) * SCREEN_HEIGHT / SCREEN_LINES;
         place.x = (SCREEN_WIDTH - place.w) / 2;
         place.y = (SCREEN_HEIGHT - place.h) / 2;
-        Check(SDL_RenderTexture(sRenderer, sTexture, NULL, &place), "draw the picture");
+        return SDL_RenderTexture(sRenderer, sTexture, NULL, &place);
+    }
+    return true;
+}
+
+static void ShowPicture(void)
+{
+    if (DrawPicture()) {
+        sFailures = 0;
+    } else {
+        sFailures++;
+        Check(sFailures < MOST_FAILURES, "draw the picture");
+        DropTexture();
     }
     /* This can fail while the window is not on the screen. The next frame draws all again. */
     SDL_RenderPresent(sRenderer);
@@ -291,6 +359,12 @@ static void ReadEvents(void)
             break;
         case SDL_EVENT_GAMEPAD_REMOVED:
             RemovePad(event.gdevice.which);
+            break;
+        case SDL_EVENT_RENDER_DEVICE_RESET: /* a new device, with no textures */
+            DropTexture();
+            break;
+        case SDL_EVENT_RENDER_DEVICE_LOST:
+            ReplaceRenderer();
             break;
         default:
             break;

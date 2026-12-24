@@ -1307,6 +1307,13 @@ extern GlyphS D_800E472C[6][STAT_LABEL_LEN];
 #ifdef VERSION_JP
 extern GlyphS D_800E0350_jp[2];
 extern GlyphS D_800E0354_jp[4];
+/* Six labels of the status panels. Retail reads them as one table, but they are two objects. A
+   host can put the two objects apart. */
+#ifdef PSX
+#define STATUS_LABEL_JP(i) D_800E0350_jp[i]
+#else
+#define STATUS_LABEL_JP(i) ((i) < 2 ? D_800E0350_jp[i] : D_800E0354_jp[(i) - 2])
+#endif
 #endif
 extern GlyphS D_800E4780[4][RANK_LABEL_LEN];
 extern GlyphS D_800E47B0[4];

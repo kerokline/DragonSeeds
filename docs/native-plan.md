@@ -1,13 +1,12 @@
 # The plan for the first native program
 
-Status: **a plan**, written 2026-12-23. It is not a measurement. Each number
-comes from the doc that the line names. A line that says **guess** has no
-measurement.
+Status: milestones 1 to 4 are **done and measured** on both discs
+(2026-12-23). Milestone 5 is **a plan**. Each number comes from the doc that
+the line names. A line that says **guess** has no measurement.
 
 This is step 3 of "The order of work" in [`native-data.md`](native-data.md):
-one native program for each disc that runs. The US disc (`SLUS_007.34`) comes
-first. The JP disc (`SLPS_015.14`) follows when the US program shows the
-title.
+one native program for each disc that runs. There is one for the US disc
+(`SLUS_007.34`) and one for the JP disc (`SLPS_015.14`).
 
 ## What "runs" means
 
@@ -1283,6 +1282,27 @@ build/native/us/gcc/sound-replay build/native/spu-us.txt
   `SsSeqReplay`, `SsSeqSetCrescendo`, `SsSetMono`, `SsSetStereo`, `SsEnd` and `SsQuit` are
   not in the records: they come only from the asm. The sound of a window on Linux.
 
+#### Corrections after the code review (2026-12-24, US and JP)
+
+- **The music after a pause.** `Snd_ResumeXa` gives the mode `0xC8` as a position. The drive
+  accepted it and went to the sector 575,850, after the end of the disc. Now the drive refuses a
+  position that is not a time, and goes on with the next command, as LIBDS does with 0 retries.
+  A start with no new position goes on from the place of the drive. PCSX-Redux does the same (US).
+  With `story-us.txt` the music goes on at the sector 20,599, and it started from 17,967. A
+  position that is not a time stops the program in each other command.
+- **A busy card file.** A save tries again for about one second. Then the window asks the player:
+  "Try again" or "Stop the game". With no window, the program stops. The start also checks that
+  the program can make the second file of a save.
+- **A lost graphics device.** The window makes its texture or its renderer again, and the game goes
+  on. It stops only after 300 frames that it cannot draw. A run of `window.c` with a D3D12 device
+  that a test removed went on with the correct colors.
+- **The JP status labels.** See [`DIVERGENCE.md`](DIVERGENCE.md), section 2.
+- **Checks.** All 88 tests pass with clang on Windows, for the two discs. All 83 pass in WSL with
+  GCC (US and JP) and clang (JP). The words to the GPU of the two story files are the same as
+  before the change. `make` gives the retail bytes for all 8 images of each disc.
+- **Not checked.** The dialog for a busy card file on a screen. A pause in a JP battle: the drive
+  test runs for JP, but no input file opens that menu. The JP labels on a screen.
+
 ### 5. Ready for the compare
 
 Step 4 gives the same inputs to the retail game in the emulator and to the
@@ -1296,7 +1316,7 @@ milestone 4:
 
 ### 6. JP
 
-Milestone 1 is done for JP. Do milestones 2 to 4 again for the JP set. The platform layer is the same.
+Milestones 1 to 4 are done for JP too (2026-12-23). The platform layer is the same.
 The JP C has its own BSS files and its own text.
 
 ## Decisions

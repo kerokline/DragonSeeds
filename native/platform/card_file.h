@@ -20,7 +20,7 @@
 
 /* Put the card of the file PATH in a slot. If there is no such file, the function makes one:
    an empty card that has its format. A file that is not a card stops the program, and the
-   program does not change it. */
+   program does not change it. A folder where a save cannot work stops it too. */
 void CardFile_Insert(int slot, const char *path);
 
 /* 1 if the slot has a card. */
@@ -31,7 +31,8 @@ const u8 *CardFile_Sector(int slot, int sector);
 void CardFile_Write(int slot, int sector, const u8 *data);
 
 /* Put the changes in the file. With no change, it does nothing. If another program changed
-   the file, the function stops the program and keeps the file. */
+   the file, the function stops the program and keeps the file. If the host does not let the
+   program write, the function tries again for about one second. Then it asks the player. */
 void CardFile_Save(int slot);
 
 /* Make the image of an empty card that has its format: the same bytes as the BIOS writes. */

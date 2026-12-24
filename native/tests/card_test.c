@@ -3,6 +3,7 @@
  *
  *   card-test state PREFIX         Check the functions with invented files. PREFIX is the
  *                                  start of the names of the files that the test can write.
+ *   card-test busy PREFIX          Save while another program has the file open (Windows).
  *   card-test stop CASE PREFIX     Do something that must stop the program.
  *   card-test record CASE RECORD FOLDER PREFIX
  *                                  Do the calls of a record from the emulator
@@ -23,10 +24,17 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <sys/stat.h>
+#endif
+
 #include "card_file.h"
 #include "frame_clock.h"
 #include "interrupts.h"
 #include "libmcrd.h"
+#include "platform.h"
 
 void Psx_MemCardInit(int shared);
 void Psx_MemCardStart(void);
@@ -73,7 +81,7 @@ static void SetPaths(const char *prefix)
     }
 }
 
-static void WriteFile(const char *path, const u8 *data, size_t size)
+static void WriteData(const char *path, const u8 *data, size_t size)
 {
     FILE *file = fopen(path, "wb");
 
@@ -84,7 +92,7 @@ static void WriteFile(const char *path, const u8 *data, size_t size)
 }
 
 /* The result is null if there is no such file with the size of a card. */
-static const u8 *ReadFile(const char *path)
+static const u8 *ReadData(const char *path)
 {
     static u8 data[CARD_SIZE + 1];
     FILE *file = fopen(path, "rb");
@@ -137,7 +145,7 @@ static int IsFilled(int first, int size)
 
 static int HasOldState(const u8 *old)
 {
-    const u8 *now = ReadFile(sPaths[0]);
+    const u8 *now = ReadData(sPaths[0]);
 
     return now != NULL && memcmp(now, old, CARD_SIZE) == 0;
 }
@@ -151,7 +159,7 @@ static void CheckState(void)
 
     /* A file of a run that stopped in a write. It has no effect. */
     snprintf(temporary, sizeof(temporary), "%s.dragon-seeds-tmp", sPaths[0]);
-    WriteFile(temporary, (const u8 *)"half", 4);
+    WriteData(temporary, (const u8 *)"half", 4);
 
     CardFile_Insert(0, sPaths[0]);
     CardFile_MakeEmpty(old);
@@ -165,7 +173,7 @@ static void CheckState(void)
 
     Expect("MemCardCreateFile", Psx_MemCardCreateFile(0, "TEST", 2), 0);
     Expect("the file after the create", HasOldState(old), 0);
-    memcpy(old, ReadFile(sPaths[0]), CARD_SIZE);
+    memcpy(old, ReadData(sPaths[0]), CARD_SIZE);
     Fill(5, 0x4000);
     Expect("MemCardWriteFile", Psx_MemCardWriteFile(0, "TEST", sData, 0, 0x4000), 1);
     Expect("a command during a command", Psx_MemCardExist(0), 0);
@@ -194,8 +202,70 @@ static void CheckState(void)
     Expect("MemCardFormat", Psx_MemCardFormat(0), 0);
     /* The format writes the directory, and the data of the old files stays. */
     CardFile_MakeEmpty(old);
-    Expect("the file after the format", memcmp(ReadFile(sPaths[0]), old, 36 * CARD_SECTOR_SIZE), 0);
+    Expect("the file after the format", memcmp(ReadData(sPaths[0]), old, 36 * CARD_SECTOR_SIZE), 0);
 }
+
+/* -------------------------------------------------------------------------- busy */
+
+#ifdef _WIN32
+static HANDLE sOther;
+static int sAsks;
+
+/* Another program opens the card file, and does not let this one replace it. */
+static void OpenAsOther(void)
+{
+    sOther = CreateFileA(sPaths[0], GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    Expect("the file of the other program", sOther != INVALID_HANDLE_VALUE, 1);
+}
+
+static DWORD WINAPI CloseSoon(void *unused)
+{
+    (void)unused;
+    Sleep(300);
+    CloseHandle(sOther);
+    return 0;
+}
+
+static int CloseAndTryAgain(const char *message)
+{
+    sAsks++;
+    Expect("the name in the question", strstr(message, "card-busy") != NULL, 1);
+    if (sAsks == 2) {
+        CloseHandle(sOther);
+    }
+    return 1;
+}
+
+static void CheckBusy(void)
+{
+    static u8 old[CARD_SIZE];
+    char temporary[MOST_PATH + 40];
+    HANDLE thread;
+
+    snprintf(temporary, sizeof(temporary), "%s.dragon-seeds-tmp", sPaths[0]);
+    CardFile_Insert(0, sPaths[0]);
+    Start();
+    Platform_SetAskFunction(CloseAndTryAgain);
+
+    /* A short time: the program does not ask. */
+    CardFile_MakeEmpty(old);
+    OpenAsOther();
+    thread = CreateThread(NULL, 0, CloseSoon, NULL, 0, NULL);
+    Expect("a save while the file is busy", Psx_MemCardCreateFile(0, "ONE", 1), 0);
+    WaitForSingleObject(thread, INFINITE);
+    CloseHandle(thread);
+    Expect("the questions after a short time", sAsks, 0);
+    Expect("the file after a short time", HasOldState(old), 0);
+
+    /* A long time: the player tries again two times. */
+    memcpy(old, ReadData(sPaths[0]), CARD_SIZE);
+    OpenAsOther();
+    Expect("a save while the file is busy for a long time", Psx_MemCardCreateFile(0, "TWO", 1), 0);
+    Expect("the questions after a long time", sAsks, 2);
+    Expect("the file after a long time", HasOldState(old), 0);
+    Expect("the second file at the end", GetFileAttributesA(temporary) == INVALID_FILE_ATTRIBUTES, 1);
+}
+#endif
 
 /* -------------------------------------------------------------------------- stop */
 
@@ -205,11 +275,11 @@ static int Stop(const char *name)
 
     CardFile_MakeEmpty(image);
     if (strcmp(name, "size") == 0) {
-        WriteFile(sPaths[0], image, CARD_SIZE + 1);
+        WriteData(sPaths[0], image, CARD_SIZE + 1);
         CardFile_Insert(0, sPaths[0]);
     } else if (strcmp(name, "kind") == 0) {
         image[0] = 'P';
-        WriteFile(sPaths[0], image, CARD_SIZE);
+        WriteData(sPaths[0], image, CARD_SIZE);
         CardFile_Insert(0, sPaths[0]);
     } else if (strcmp(name, "same") == 0) {
         char again[MOST_PATH + 2];
@@ -219,6 +289,17 @@ static int Stop(const char *name)
         CardFile_Insert(1, again);
     } else if (strcmp(name, "folder") == 0) {
         CardFile_Insert(0, "a folder that is not there/card.mcd");
+    } else if (strcmp(name, "place") == 0) {
+        /* A folder with the name of the second file: the program cannot make that file. */
+        char temporary[MOST_PATH + 40];
+
+        snprintf(temporary, sizeof(temporary), "%s.dragon-seeds-tmp", sPaths[0]);
+#ifdef _WIN32
+        CreateDirectoryA(temporary, NULL);
+#else
+        mkdir(temporary, 0777);
+#endif
+        CardFile_Insert(0, sPaths[0]);
     } else if (strcmp(name, "damaged") == 0) {
         u8 *entry = image + CARD_SECTOR_SIZE;
 
@@ -228,7 +309,7 @@ static int Stop(const char *name)
         entry[9] = 0;
         entry[10] = 'A';
         entry[CARD_SECTOR_SIZE - 1] = CardFile_Checksum(entry);
-        WriteFile(sPaths[0], image, CARD_SIZE);
+        WriteData(sPaths[0], image, CARD_SIZE);
         CardFile_Insert(0, sPaths[0]);
         Start();
     } else {
@@ -236,11 +317,16 @@ static int Stop(const char *name)
         Start();
         if (strcmp(name, "changed") == 0) {
             image[CARD_SIZE - 1] = 1;
-            WriteFile(sPaths[0], image, CARD_SIZE);
+            WriteData(sPaths[0], image, CARD_SIZE);
             Psx_MemCardCreateFile(0, "TEST", 1);
         } else if (strcmp(name, "removed") == 0) {
             remove(sPaths[0]);
             Psx_MemCardCreateFile(0, "TEST", 1);
+#ifdef _WIN32
+        } else if (strcmp(name, "busy") == 0) {
+            OpenAsOther();
+            Psx_MemCardCreateFile(0, "TEST", 1);
+#endif
         } else if (strcmp(name, "channel") == 0) {
             Psx_MemCardExist(1);
         } else if (strcmp(name, "end") == 0) {
@@ -369,7 +455,7 @@ static int CompareCard(int slot, const char *folder)
 {
     static u8 is[CARD_SIZE];
     char path[MOST_PATH];
-    const u8 *file = ReadFile(sPaths[slot]), *expected;
+    const u8 *file = ReadData(sPaths[slot]), *expected;
     int sector, differences = 0;
 
     if (file == NULL) {
@@ -378,7 +464,7 @@ static int CompareCard(int slot, const char *folder)
     }
     memcpy(is, file, CARD_SIZE);
     snprintf(path, sizeof(path), "%s/memcard%d.mcd", folder, slot + 1);
-    expected = ReadFile(path);
+    expected = ReadData(path);
     if (expected == NULL) {
         printf("ERROR: there is no card %s.\n", path);
         return 1;
@@ -403,16 +489,16 @@ static int Record(const char *name, const char *path, const char *folder)
 
     if (strcmp(name, "b") == 0) {
         /* Slot 1 has a card with no format. */
-        WriteFile(sPaths[0], blank, CARD_SIZE);
+        WriteData(sPaths[0], blank, CARD_SIZE);
         CardFile_Insert(1, sPaths[1]);
     } else if (strcmp(name, "a") != 0) {
-        const u8 *card = ReadFile(name);
+        const u8 *card = ReadData(name);
 
         if (card == NULL) {
             printf("ERROR: the test cannot read the card %s.\n", name);
             return 1;
         }
-        WriteFile(sPaths[0], card, CARD_SIZE);
+        WriteData(sPaths[0], card, CARD_SIZE);
     }
     CardFile_Insert(0, sPaths[0]);
     sRecord = fopen(path, "rb");
@@ -563,6 +649,13 @@ int main(int argc, char **argv)
         CheckState();
         return sErrors != 0;
     }
+#ifdef _WIN32
+    if (argc == 3 && strcmp(argv[1], "busy") == 0) {
+        SetPaths(argv[2]);
+        CheckBusy();
+        return sErrors != 0;
+    }
+#endif
     if (argc == 4 && strcmp(argv[1], "stop") == 0) {
         SetPaths(argv[3]);
         return Stop(argv[2]);

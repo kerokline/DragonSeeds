@@ -3,7 +3,7 @@
 What is true today. Update this file when something changes. Do not keep
 history here: git keeps it.
 
-Last updated: 2026-12-23.
+Last updated: 2026-12-24.
 
 | Area | State |
 |---|---|
