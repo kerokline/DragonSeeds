@@ -26,6 +26,8 @@ extracted/
 *.xa
 *.vab
 *.tim
+*.[xX]
+*.[dD][aA][tT]
 
 # --- splat output: generated from the retail exe, so it is game data --------
 # `make` (or the build script) regenerates all of it from your own disc.

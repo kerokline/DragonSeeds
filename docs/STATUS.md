@@ -7,7 +7,7 @@ Last updated: 2026-12-24.
 
 | Area | State |
 |---|---|
-| Repo | Docs, `tools/`, a `Makefile` (WSL or Linux), CI (DCO and game-data checks). `tools/check-game-data.sh` also rejects splat output and runs as a pre-commit hook (`.githooks/`). |
+| Repo | Docs, `tools/`, a `Makefile` (WSL or Linux), CI (DCO and game-data checks). `tools/check-game-data.sh` rejects each binary file, and text that holds a dump. It runs as a pre-commit hook (`.githooks/`). CI runs it on each commit of the history and of the `wiki` branch. |
 | Layout | One source tree that follows the US exe. JP is a region map: `config/symbol_addrs.jp.txt` for the exe, `config/job/<name>.symbol_addrs.jp.txt` for each overlay, and `VERSION_JP` conditionals where the code differs (PLAN section 2). |
 | Wiki | Jekyll site on the `wiki` branch, published by GitHub Pages. Its Status page shows the output of `tools/progress.py`. |
 | Discs | US and JP dumps identified and compared ([`discs.md`](discs.md)). |

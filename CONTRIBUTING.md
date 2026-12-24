@@ -48,8 +48,15 @@ from your own disc. Commit the C, the headers and the splat config, never
 what splat writes.
 
 `.gitignore` covers the usual files. `tools/check-game-data.sh` rejects
-disc images, PS-X executables, splat output and dumped data tables, both in
-CI and in the pre-commit hook. But a paste is up to you.
+each binary file, splat output, the generated data files, and text that
+holds a dump. An image in `docs/images/` is the one binary file that it
+accepts. The pre-commit hook checks the staged files. CI checks each commit,
+so a later commit that removes the file does not help. The check cannot find
+each paste, so a paste is up to you.
+
+If the check rejects a table that is not from the game, add the file and its
+number of lines to `KNOWN_TABLES` in `tools/check_game_data.py`. Say where
+the table comes from.
 
 ## Evidence
 
