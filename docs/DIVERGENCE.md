@@ -30,8 +30,15 @@ gives that same result, so play does not change.
 | `Reception_Menu` (`src/job/sm/800CC338.c`) | US | It reads the local `k` with no value. The US compiler loads the constant at the use. | `k` gets `0x80000000` first. |
 | `gNurseryBoosts` (`src/job/sm/sm.h`) | US, JP | Two objects are read as one array, and the loop reads entry 2 before it tests the limit. | One array of three entries, `gNurseryBoostsHost`. |
 | `STATUS_LABEL_JP` (`src/job/sm/sm.h`), used in `800A1E58.c` and `800B816C.c` | JP | `D_800E0350_jp[2]` is read as 6 entries, into the next object, `D_800E0354_jp`. | The macro selects the correct object. GCC puts 4 bytes between the two (`nm`, 2026-12-24). |
+| `Tournament_Run` (`WDC_WEIGHT_SPREAD`, `src/job/sm/sm.h`) | US, JP | The WDC bout of state 30 reads row 5 of `gTournamentStatSpread`, which has 4 rows. The number is a part of the weight of the opponent. | The macro reads the same two bytes of `D_800F1334`, the object after the table. |
+| `Wager_Run` (`WAGER_LOST_SPRITE`, `src/job/sm/sm.h`) | US, JP | It writes two colors of `gSprites[13]` to `[15]`, and the array has 10 entries. The bytes go into `D_800922F0`, the list of the card files (US), or `D_80088500`, the table of contents of the disc (JP). | The macro writes the same bytes of the same object. |
+| `Battle_EndTwoPlayerWin` (`END_FX_SEQ`, `src/job/vs/vs.h`) | US | It writes `gFxSeq[2]` or `[3]`, and the array has 2 entries. The number goes into `D_800EDB80.unk0`, an angle of the camera. | The macro writes the same half of `D_800EDB80.unk0`. |
 | Two VS functions and six step tables of SM (`PS1_INDEX`, `include/ps1_addr.h`) | US, JP | A number with a flag in bit 31 is an index. A PS1 address of 32 bits drops the flag. | The macro removes the flag. |
 | Ten functions (`PS1_PARAM`, `PS1_ARG`, `include/ps1_addr.h`) | US, JP | A declaration is narrower than the function. | The host uses the type of the function, and cuts the value as the PS1 caller does. |
+
+The evidence for the rows of `WDC_WEIGHT_SPREAD`, `WAGER_LOST_SPRITE` and `END_FX_SEQ` is
+the C and the addresses of the objects on each disc (2026-12-24). No input file goes to
+these three places, so no run was compared with the emulator there.
 
 The evidence for the other rows is in `native-plan.md`, "The 3D functions, and the
 battles". The runs there have the same GPU words as PCSX-Redux.

@@ -900,6 +900,13 @@ extern s32 gCommands[2][2];
 extern s32 gBattleRound;
 extern s16 gFxSeq[2];
 extern CamSwing D_800EDB80;
+/* Battle_EndTwoPlayerWin (US) writes the entry 2 or 3 of gFxSeq, which has 2 entries. On the
+   PS1 that place is the first number of D_800EDB80. A host can put the two objects apart. */
+#if defined(PSX) || defined(VERSION_JP)
+#define END_FX_SEQ(n) gFxSeq[n]
+#else
+#define END_FX_SEQ(n) (*((n) < 2 ? &gFxSeq[n] : (s16 *)&D_800EDB80 + ((n) - 2)))
+#endif
 extern s32 gCommandInput[2][2];
 extern s32 D_800EDBA0;
 extern Vibration gVibration[2];

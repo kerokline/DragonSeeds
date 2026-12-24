@@ -230,7 +230,14 @@ compiler's choices.
 - `src/job/sm/800D1F18.c`: the boost loop reads `gNurseryBoosts[2]`, the
   byte after the array, when both boosts are set.
 - `src/job/sm/800ADF18.c`: the WDC bout reads `gTournamentStatSpread[5]`, and
-  the table has 4 rows. So the read goes into `D_800F1334` (US).
+  the table has 4 rows. So the read goes into `D_800F1334`. The seam is
+  `WDC_WEIGHT_SPREAD` (`src/job/sm/sm.h`).
+- `src/job/sm/800AAFC0.c`: `Wager_Run` writes `gSprites[13]` to `[15]`, and
+  the array has 10 entries. The code near it uses `gSprites[4]`. The seam is
+  `WAGER_LOST_SPRITE` (`src/job/sm/sm.h`).
+- `src/job/vs/800BE254.c` (US): `Battle_EndTwoPlayerWin` writes `gFxSeq[2]` or
+  `[3]`, and the array has 2 entries. The JP code writes `[0]` or `[1]`. The
+  seam is `END_FX_SEQ` (`src/job/vs/vs.h`).
 - `Shop_DrawGearStats` (`JOB/SM.X`) is declared with a `u8` parameter in
   `800C1D68.c` and defined with `s32` in `800C490C.c`. Both match. Put one
   prototype in `src/job/sm/sm.h`.

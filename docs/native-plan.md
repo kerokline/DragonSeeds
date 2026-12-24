@@ -309,6 +309,9 @@ cmake --build build/native/us/gcc
   (`src/main/80016B78.c`) does not end when `D_8008BAAD` is 1 and a stop flag
   is set: its clear loop saves the wrong counter. No C calls the function.
   Read from the C, not measured.
+- **A second one.** The backward copy of `Mem_Move` (`src/main/80016A44.c`) does
+  not end, because its counter is unsigned and the test is `i >= 0`. No C calls
+  the function, so it has no host form. Read from the C, not measured.
 - Not done: the check of the 17 struct types that have another size on
   x86-64. The lanes found no struct with a pointer that the game reads from
   file data.
@@ -1302,6 +1305,21 @@ build/native/us/gcc/sound-replay build/native/spu-us.txt
   before the change. `make` gives the retail bytes for all 8 images of each disc.
 - **Not checked.** The dialog for a busy card file on a screen. A pause in a JP battle: the drive
   test runs for JP, but no input file opens that menu. The JP labels on a screen.
+
+The second part of the corrections (2026-12-24, US and JP):
+
+- **Reads and writes past an array.** `D_800E4848` of SM is one table of 8 labels, not two of 4.
+  Three other places have a seam ([`DIVERGENCE.md`](DIVERGENCE.md), section 2).
+- **`Card_Sync`** returns the result of `MemCardSync`. **`--wave`** writes the size `0xFFFFFFFF`
+  for a file that is too long for 32 bits. CMake gives a warning for a build that is not Debug.
+- **The data files.** The table of labels has another form, so make the data files again
+  (`nativedata.py json`).
+- **Checks.** `make` gives the retail bytes for all 8 images of each disc. The menus, the demo and
+  the Lab have 0 objects that differ from the emulator with no known cause, on the two discs. 93 of
+  94 tests pass with clang on Windows, and 91 of 92 with GCC in WSL, for the two discs. The one
+  that fails is `movie-record`, which also fails without these changes (HANDOFF). With GCC at
+  `-O2` all 86 tests pass (US).
+- **Not checked.** A run that goes to the three places with a seam. No input file goes there.
 
 ### 5. Ready for the compare
 
