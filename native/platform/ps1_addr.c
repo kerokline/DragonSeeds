@@ -182,6 +182,11 @@ unsigned int Ps1_LinkOf(const void *place)
     return sLinkCount++;
 }
 
+int Ps1_IsLink(unsigned int link)
+{
+    return link != 0 && link < sLinkCount;
+}
+
 void *Ps1_LinkTarget(unsigned int link)
 {
     if (link == 0) {

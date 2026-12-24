@@ -20,6 +20,7 @@
 #include "platform.h"
 #include "sound.h"
 #include "sound_log.h"
+#include "state_file.h"
 #include "window.h"
 
 #define EXIT_WRONG_OPTIONS 2
@@ -31,13 +32,17 @@ static void PrintHelp(FILE *out)
     fprintf(out,
             "dragon-seeds-%s --data FOLDER --disc DISC [--sound-log FILE] [--gpu-log FILE]\n"
             "                [--window] [--input FILE] [--frames COUNT] [--picture FILE] [--wave FILE]\n"
-            "                [--card1 FILE] [--card2 FILE]\n"
+            "                [--card1 FILE] [--card2 FILE] [--state FILE [--state-passes PASSES]]\n"
             "    Start the game with the data files in FOLDER. DISC is the .cue file of your\n"
             "    disc, or its .bin file.\n"
             "    With --wave, the program writes its sound to FILE, a WAV file.\n"
             "    With --sound-log, it writes each call of a sound function to FILE.\n"
             "    With --gpu-log, it writes each word for the GPU to FILE.\n"
             "    tools/native/gpulog.py compares that file with a record of the emulator.\n"
+            "    With --state, it writes the objects of the game to FILE, in some passes of the\n"
+            "    main loop. tools/native/state.py compares that file with a record of the\n"
+            "    emulator. PASSES is FIRST-LAST/STEP. For example, 100-900/10 is each tenth pass\n"
+            "    from 100 to 900. Without --state-passes, it is 1-999999/50.\n"
             "    With --window, the game runs in a window with sound, at its normal speed. If not, it has no\n"
             "    window, and it runs as fast as it can. The keyboard is the controller in port 1:\n"
             "    the arrows, Z (cross), X (circle), A (square), S (triangle), Q (L1), W (R1),\n"
@@ -81,6 +86,16 @@ static unsigned int sLastFrame;
 static const char *sPicturePath;
 
 static int sHasWindow;
+static int sHasInput;
+
+/* The main loop starts a pass. */
+static void NextPass(void)
+{
+    if (sHasInput) {
+        Input_NextPass();
+    }
+    State_NextPass();
+}
 
 static void NextHostFrame(void)
 {
@@ -92,6 +107,7 @@ static void NextHostFrame(void)
     if (!Input_HasEnded() && (sLastFrame == 0 || Clock_StepCount() < sLastFrame)) {
         return;
     }
+    State_Close();
     if (sPicturePath != NULL) {
         Display_Read(&picture);
         Display_WriteFile(&picture, sPicturePath);
@@ -124,7 +140,7 @@ static FILE *OpenLog(const char *path)
 int main(int argc, char **argv)
 {
     const char *data = NULL, *check = NULL, *out = NULL, *soundLog = NULL, *disc = NULL, *gpuLog = NULL;
-    const char *wave = NULL;
+    const char *wave = NULL, *state = NULL, *statePasses = NULL;
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
     DiscFile boot;
     int i;
@@ -136,6 +152,8 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--sound-log") == 0  ? &soundLog
                              : strcmp(argv[i], "--gpu-log") == 0    ? &gpuLog
                              : strcmp(argv[i], "--wave") == 0       ? &wave
+                             : strcmp(argv[i], "--state") == 0      ? &state
+                             : strcmp(argv[i], "--state-passes") == 0 ? &statePasses
                              : strcmp(argv[i], "--disc") == 0       ? &disc
                              : strcmp(argv[i], "--frames") == 0     ? &frames
                              : strcmp(argv[i], "--input") == 0      ? &input
@@ -165,15 +183,20 @@ int main(int argc, char **argv)
         return EXIT_WRONG_OPTIONS;
     }
     if ((soundLog != NULL || gpuLog != NULL || wave != NULL || disc != NULL || frames != NULL || input != NULL ||
-         cards[0] != NULL || cards[1] != NULL || sHasWindow) &&
+         cards[0] != NULL || cards[1] != NULL || state != NULL || sHasWindow) &&
         data == NULL) {
-        fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames, --card1, --card2 and --disc with --data.\n\n",
+        fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames, --card1, --card2, --state and --disc with --data.\n\n",
               stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
     if (sPicturePath != NULL && frames == NULL && input == NULL) {
         fputs("Use --picture with --frames or --input.\n\n", stderr);
+        PrintHelp(stderr);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (statePasses != NULL && state == NULL) {
+        fputs("Use --state-passes with --state.\n\n", stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
@@ -206,7 +229,14 @@ int main(int argc, char **argv)
     }
     if (input != NULL) {
         Input_Open(input);
-        Pad_SetPassFunction(Input_NextPass);
+        sHasInput = 1;
+    }
+    if (state != NULL && !State_Open(state, statePasses)) {
+        fprintf(stderr, "The passes %s are not correct. Give FIRST-LAST/STEP, for example 100-900/10.\n", statePasses);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (input != NULL || state != NULL) {
+        Pad_SetPassFunction(NextPass);
     }
     if (frames != NULL || input != NULL || sHasWindow) {
         Clock_SetHostFrame(NextHostFrame);

@@ -1,0 +1,18 @@
+# The objects with a known reason to differ from the emulator (tools/native/state.py).
+#
+# A row has the disc (us, jp or both), the image, the object, and the reason. An object can
+# have a member after it, and "*" is any text: gSave[*].name. A row hides a real error in
+# the same place, so name the smallest part, and give a cause that was measured or read in
+# the code. A difference in behavior also needs an entry in docs/DIVERGENCE.md.
+both  exe  D_80093708      LIBSND of the PS1 keeps its sequence table here. The native library has its own memory.
+both  exe  D_80092060      The position of the CD. It follows the time, and the loads take less time here.
+both  exe  D_80086358[0]   The status of the CD drive. It has the bit of an active read, which follows the time.
+both  exe  gModelCoords[*].sub  Battle_ClipFloorToHorizon gives the address of a local. It is a place in the stack. No code reads this member.
+both  exe  D_80092158[*].unk0  The tag of a GPU packet in an array of bytes, so the state file keeps the native link.
+both  vs   D_800EF0D0[*].unk0[0]  The tag of a GPU packet in an array of numbers, so the state file keeps the native link.
+both  vs   D_800FB9E8[*].unk0[0]  The tag of a GPU packet in an array of numbers, so the state file keeps the native link.
+both  vs   D_800ECBD8  Effect 3 moves a dead point with the entry -1 of D_800C6944 (docs/DIVERGENCE.md). It does not draw it.
+both  vs   D_800ECCA0  Effect 3 moves a dead point with the entry -1 of D_800C6944 (docs/DIVERGENCE.md). It does not draw it.
+both  vs   D_800ECD68  Effect 3 moves a dead point with the entry -1 of D_800C6944 (docs/DIVERGENCE.md). It does not draw it.
+both  sm   gNurseryBoost1  A host has the two boosts in the array gNurseryBoostsHost (docs/DIVERGENCE.md, section 2).
+both  sm   gNurseryBoost2  A host has the two boosts in the array gNurseryBoostsHost (docs/DIVERGENCE.md, section 2).

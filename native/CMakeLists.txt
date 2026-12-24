@@ -70,7 +70,8 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 set(TABLES_DIR "${CMAKE_BINARY_DIR}/tables")
 execute_process(
   COMMAND "${Python3_EXECUTABLE}" "${ROOT}/tools/native/nativedata.py" tables
-          --version "${GAME_VERSION}" --cpp "\"${CMAKE_C_COMPILER}\" -E" --out "${TABLES_DIR}"
+          --version "${GAME_VERSION}" --cpp "\"${CMAKE_C_COMPILER}\" -E"
+          --functions "${NAMES_DIR}/functions.txt" --out "${TABLES_DIR}"
   RESULT_VARIABLE TABLES_RESULT)
 if(NOT TABLES_RESULT EQUAL 0)
   message(FATAL_ERROR "tools/native/nativedata.py stopped. Read its message above.")
@@ -139,6 +140,7 @@ add_executable(${GAME_PROGRAM}
   platform/cd_stream.c
   platform/libpress.c
   platform/overlay.c
+  platform/state_file.c
   platform/sha1.c
   platform/ps1_addr.c
   platform/psyq_data.c
@@ -582,3 +584,8 @@ add_model_stop(path "more than 32 systems above it")
 if(MODEL_RECORD)
   add_test(NAME model-record COMMAND model-test record "${MODEL_RECORD}")
 endif()
+
+# The test of the compare of the game objects (tools/native/state.py). It makes its own state
+# files, so it needs no disc and no record.
+add_test(NAME state-compare COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/state_test.py"
+  --version "${GAME_VERSION}" --cpp "\"${CMAKE_C_COMPILER}\" -E" --out "${CMAKE_BINARY_DIR}/state-test")

@@ -32,6 +32,8 @@ static unsigned char sMemory[OVERLAY_ROOM] __attribute__((aligned(16)));
 static const char *sImage;
 static unsigned int sSize;
 
+static const char *sCurrent;
+
 /* "dm" becomes "\\JOB\\DM.X;1". */
 static int FindOverlay(const char *image, DiscFile *file)
 {
@@ -68,6 +70,7 @@ static void ReadStarts(const CdRead *read)
                       gDataImages[i], file.size);
     }
     sImage = gDataImages[i];
+    sCurrent = NULL;
     sSize = file.size;
 }
 
@@ -93,6 +96,12 @@ static void ReadEnds(const CdRead *read)
         }
     }
     Data_FillImage(image);
+    sCurrent = image;
+}
+
+const char *Overlay_Current(void)
+{
+    return sCurrent;
 }
 
 void Overlay_Start(void)

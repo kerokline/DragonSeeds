@@ -19,6 +19,13 @@ extern const size_t gDataTableCount;
 extern const char *const gDataImages[];
 extern const size_t gDataImageCount;
 
+/* The tables of the BSS files, and of all functions of the game. The loader does not
+   fill them. state_file.c uses them. */
+extern const DataTable *const gBssTables[];
+extern const size_t gBssTableCount;
+extern const DataTable *const gFunctionTables[];
+extern const size_t gFunctionTableCount;
+
 /* Set the folder of the data files. Call it one time, before the first fill.
    FOLDER must stay in memory. */
 void Data_SetFolder(const char *folder);

@@ -43,6 +43,9 @@ typedef struct {
     const DataType *type;
     DataSetBits set; /* only for a bit field. If not, null. */
     DataGetBits get; /* the same */
+    size_t ps1_offset; /* on the PS1. For a bit field: of the byte with its first bit. */
+    int ps1_bit;       /* the place of the first bit of a bit field in that byte */
+    int link;          /* 1: the low 24 bits are the link of a GPU packet (PS1_LINK) */
 } DataField;
 
 struct DataType {
@@ -51,6 +54,7 @@ struct DataType {
     size_t count;
     const DataType *elem;
     const DataField *fields;
+    size_t ps1_size; /* the size on the PS1. A pointer has 4 bytes there. */
 };
 
 typedef struct {
@@ -60,13 +64,16 @@ typedef struct {
     const char *layout; /* must be equal to "layout" in the data file */
     void *address;
     const DataType *type;
-    int fill; /* 1: the loader must fill it. 0: only a reference goes to it. */
+    int fill; /* 1: the loader must fill it. 0: only a reference goes to it, or it
+                 is BSS (gBssTables in data_load.h). */
+    unsigned int ps1_address; /* on the disc of the table */
 } DataObject;
 
 typedef struct {
     const char *image;
     const char *name;
     void (*address)(void);
+    unsigned int ps1_address;
 } DataFunction;
 
 typedef struct {

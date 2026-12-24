@@ -1,7 +1,7 @@
 # The plan for the first native program
 
 Status: milestones 1 to 4 are **done and measured** on both discs
-(2026-12-23). Milestone 5 is **a plan**. Each number comes from the doc that
+(2026-12-23). Milestone 5 is done (2026-12-24), and its compare has a tool. Each number comes from the doc that
 the line names. A line that says **guess** has no measurement.
 
 This is step 3 of "The order of work" in [`native-data.md`](native-data.md):
@@ -1314,9 +1314,64 @@ milestone 4:
 - Input from a file.
 - The `rand` of the PS1 library.
 
+The program has the four, and the tool for the compare is ready:
+
+#### The compare of the game objects (done 2026-12-24, US and JP)
+
+```sh
+DS_DISC=us DS_INPUT=native/tests/demo-us.txt DS_OUT=build/native/demo-us.emu pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -portable <settings folder> -iso <cue> -dofile tools/native/state_record.lua
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --input native/tests/demo-us.txt --state build/native/demo-us.nat
+python3 tools/native/state.py build/native/demo-us.nat build/native/demo-us.emu
+```
+
+- **The place.** Each side writes its memory when the main loop calls `PadGetState` for port 0,
+  after the buttons of that pass. `DS_PASSES` and `--state-passes` select the passes, as
+  FIRST-LAST/STEP. The default is each 50th pass.
+- **The native side** (`native/platform/state_file.c`) writes each object at its PS1 address with
+  its PS1 layout. A pointer becomes the PS1 address of its target, also a pointer to a function,
+  and so does the link of a GPU packet. The loader tables have the PS1 sizes, offsets and
+  addresses for this. The BSS files and the functions of each image have tables too.
+- **The schema is the C.** `state.py` reads the data files and the BSS files with the parser of
+  `gendata.py`. It compares each member of the exe and of the loaded overlay, and names each one
+  that differs. `--object NAME` prints the two values in each pass.
+- **The known differences** are in `tools/native/state_expected.txt`, each with its cause. Three
+  rules are in the tool: a link or a pointer to memory of the PsyQ library, the links in the
+  packet areas, and the two texture words that the game does not write ("The 3D functions, and
+  the battles" above).
+- **The result.** Each run has 0 objects that differ with no known cause (clang on Windows):
+
+| Input file | Disc | Passes compared | Last pass | Objects | Compares | Objects with a known cause |
+|---|---|---|---|---|---|---|
+| `menus-us.txt` | US | 23 | 1,101 | 479 | 10,858 | 2 |
+| `menus-jp.txt` | JP | 20 | 951 | 453 | 8,908 | 3 |
+| `demo-us.txt` | US | 58 | 2,851 | 1,022 | 41,063 | 8 |
+| `demo-jp.txt` | JP | 48 | 2,351 | 995 | 32,122 | 9 |
+| `story-us.txt` | US | 108 | 5,351 | 1,022 | 61,557 | 6 |
+| `story-jp.txt` | JP | 108 | 5,351 | 995 | 56,572 | 10 |
+| `lab-us.txt` | US | 250 | 12,451 | 2,102 | 239,588 | 8 |
+| `lab-jp.txt` | JP | 240 | 11,951 | 2,072 | 215,194 | 12 |
+| `demo-us.txt`, each pass from 1,000 to 1,600 | US | 601 | 1,600 | 1,022 | 474,887 | 5 |
+| `demo-jp.txt`, each pass from 1,000 to 1,600 | JP | 601 | 1,600 | 995 | 493,383 | 6 |
+
+- The two demo runs also have 0 such objects with GCC and with clang in WSL.
+- **A difference that the GPU words do not show.** Effect 3 of `JOB/VS.X` `0x8009FCE0` reads the
+  entry -1 of `D_800C6944` for a point that is dead. The PS1 and a host have different bytes
+  there, so the dead points move differently. The game does not draw them.
+  [`DIVERGENCE.md`](DIVERGENCE.md) has it.
+- **The filler objects of the BSS** (`gUnused_*`) are in the compare. They agree in all runs.
+- **The fixed RAM and the scratchpad** have no type, so the tool only counts their pages. The
+  scratchpad agrees in each pass. The RAM differs in the stack of the PS1 (`0x801FF000`), and
+  on US in the buffer of the movie stream (`0x80185200`), during the movie.
+- **Tests.** `state-compare` makes invented state files and puts one difference in each. It needs
+  no disc. All 81 tests pass with GCC and clang in WSL, and all 83 with clang on Windows, for the
+  two discs. `make` gives the retail bytes for all 8 images of each disc.
+- **Not checked.** The overlays CM, O1, TM and VM: no input file goes there. The passes between
+  two samples, except in the two dense runs. The memory of the native library: LIBSND, LIBCD and the others have their own
+  objects, and other tests compare them.
+
 ### 6. JP
 
-Milestones 1 to 4 are done for JP too (2026-12-23). The platform layer is the same.
+Milestones 1 to 5 are done for JP too (2026-12-24). The platform layer is the same.
 The JP C has its own BSS files and its own text.
 
 ## Decisions

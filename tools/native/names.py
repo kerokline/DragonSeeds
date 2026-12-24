@@ -19,8 +19,9 @@ For each image the tool writes names_<image>.h:
 A name of the exe has no prefix of its own. --prefix gives one more prefix to
 all names, also to those of the exe. It is for a program with the two discs.
 
-The tool also writes files.cmake: the C files of each image, from the splat
-configs. The names come from the C files, through the preprocessor. So the tool
+The tool also writes files.cmake, the C files of each image from the splat
+configs, and functions.txt, the image and the name of each game function
+(nativedata.py makes tables of them). The names come from the C files, through the preprocessor. So the tool
 needs no disc and no PS1 build. It does not write a file that has no change.
 
 It leaves out the C files of LIBPRESS in JOB/DM.X (docs/sdk.md). They are code
@@ -132,13 +133,13 @@ def declared(text):
 
 
 def scan(job):
-    """The names that one C file defines, and its names with IN_IMAGE."""
+    """The names that one C file defines, its functions, and its names with IN_IMAGE."""
     cc, version, path = job
     cmd = cc + ["-E", "-P", "-std=gnu89", "-DGENDATA_SCAN", f"-DVERSION_{version.upper()}", "-Iinclude", path]
     p = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if p.returncode:
         raise Error(f"The preprocessor cannot read {path}:\n{p.stderr.decode('utf-8', 'replace')}")
-    defined, foreign = set(), {}
+    defined, functions, foreign = set(), set(), {}
     for text in statements(p.stdout.decode("utf-8", "replace")):
         text, image = without_marks(text)
         text = text.strip()
@@ -156,7 +157,9 @@ def scan(job):
         for name, function in declared(text):
             if body or not function:
                 defined.add(name)
-    return path, defined, foreign
+            if body and function:
+                functions.add(name)
+    return path, defined, functions, foreign
 
 
 def write(path, text):
@@ -190,7 +193,7 @@ def main():
     images = {job: files_of(args.version, job) for job in ("exe",) + spike.JOBS}
     jobs = [(cc, args.version, f) for _p, files, _l in images.values() for f in files]
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 2) as pool:
-        found = {path: (names, foreign) for path, names, foreign in pool.map(scan, jobs)}
+        found = {path: (names, foreign, functions) for path, names, functions, foreign in pool.map(scan, jobs)}
 
     names = {}
     for job, (_path, files, _library) in images.items():
@@ -216,6 +219,9 @@ def main():
         note = f", and {len(library)} files of LIBPRESS left out" if library else ""
         print(f"{job}: {len(files)} C files{note}, {len(names[job])} names")
     write(os.path.join(out, "files.cmake"), "".join(lists))
+    write(os.path.join(out, "functions.txt"), "".join(
+        f"{job} {name}\n" for job, (_path, files, _library) in images.items()
+        for name in sorted(name for f in files for name in found[f][2])))
     return 0
 
 

@@ -57,15 +57,17 @@ the result in the doc it belongs to.
    which reads a local with no value in its US
    arm: find the real form. A host has a seam there
    ([`DIVERGENCE.md`](DIVERGENCE.md)).
-4. **Compare the native build with the emulator.** This is milestone 5 of
-   [`native-plan.md`](native-plan.md), and step 4 of "The order of work" in
-   [`native-data.md`](native-data.md). Milestones 1 to 4 are done on both
-   discs ([`STATUS.md`](STATUS.md), "Native build").
-   - The frame clock, the mode with no window and the input files are ready.
-     Missing: a tool that compares the game objects one by one. The data
-     definitions are its schema.
-   - The runs so far compare the words to the GPU, the card and the sound
-     registers, to the Lab after the first battle. Not tried in the native
+4. **Compare more of the game with the emulator.** This is step 4 of "The
+   order of work" in [`native-data.md`](native-data.md). Milestones 1 to 5
+   of [`native-plan.md`](native-plan.md) are done on both discs.
+   - `tools/native/state.py` compares the game objects one by one
+     (`native-plan.md`, "The compare of the game objects"). The menus, the
+     demo battle, a new game and the Lab have no difference with no known
+     cause. Next: input files that go to the overlays CM, O1, TM and VM, and
+     to the shops, training, breeding and saving.
+   - A new row in `tools/native/state_expected.txt` hides an object, so it
+     needs a cause that was measured or read in the code.
+   - The runs so far go to the Lab after the first battle. Not tried in the native
      program: the forest with the cards of other games, and a new save file
      that the game itself makes. Not checked by ear: the JP sound, and the
      sounds of a battle.
@@ -290,6 +292,8 @@ the result in the doc it belongs to.
 - Run `tools/native/datamap.py --write` after a data object moves.
 - The Windows toolchain of the owner's machine has no `ctest`. Run the test
   programs directly there.
+- `state.py` finds the end of the packets of a frame from their tags and commands. If it
+  reports a difference in `D_8005B2F8` after the last real packet, the walk went too far.
 - In a PCSX-Redux script, keep each event listener in a Lua global. If not,
   the frame events can stop after a time (the likely cause is the garbage
   collection of Lua).
