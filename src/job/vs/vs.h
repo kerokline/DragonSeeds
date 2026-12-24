@@ -292,6 +292,14 @@ typedef struct {
     void **qp;
 } Mesh;
 LAYOUT_SIZE_PS1(Mesh, 0x20);
+/* The primitives of the faces of 4 points in a frame. The mesh 4 has no such faces, and its qp
+   is null. The PS1 then reads a word near address 0, which nobody uses. A host has no memory
+   there. */
+#ifdef PSX
+#define MESH_QP(mesh, frame) (mesh)->qp[frame]
+#else
+#define MESH_QP(mesh, frame) ((mesh)->qp != 0 ? (mesh)->qp[frame] : 0)
+#endif
 
 /* The texture places of one animation frame, as Fx_ReadUv writes them. */
 typedef struct {

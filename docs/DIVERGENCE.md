@@ -19,6 +19,8 @@ of each disc with each change below ([`native-plan.md`](native-plan.md)).
 | `Nursery_MakeDragon` (`src/job/sm/800D1F18.c`), US `0x800D1F18` | US, JP | The function writes nine values to `float v[8]`. The ninth goes over the saved `$s0`, so the caller gets a changed `$s0`. | The array has nine entries (`STAT_SLOTS`), so nothing else changes. | **Not measured.** Nobody examined what the caller does with `$s0` after the call. |
 | Effect 3 of `0x8009FCE0` (`src/job/vs/8009FCE0.c`) | US, JP | A dead point has the number -1, and the code still moves it with the entry -1 of `D_800C6944`. That is a word of the object before it. | Another object is there, so the dead point moves in another way (`D_800ECBD8`, `D_800ECCA0`, `D_800ECD68`). | None. The code does not draw a dead point, and it sets the place again before the point lives again (read in the C). Measured against PCSX-Redux (`native-plan.md`, "The compare of the game objects"). |
 | `GsSortObject4` (`native/platform/libgs_3d.c`) | US, JP | The library also writes numbers of its own to the scratchpad. | The native function does not write them. | None seen in the recorded runs. No search for a reader of these numbers is recorded. |
+| The time of a memory card command (`native/platform/libmcrd.c`) | US, JP | Which slot the driver visits next depends on the time of the loads. | The loads take less time, so a command can end one vertical blank sooner or later. | A menu that waits for the card can go on some passes sooner or later. The cards at the end are the same in all sectors but 63, which the format test writes. Measured against PCSX-Redux in the six two-player runs (`native-plan.md`, "The two-player modes"). |
+| The buttons of port 2 (`native/platform/libpad.c`) | US, JP | The library stores the buttons of port 2 one vertical blank after those of port 1. A pass has two vertical blanks, so the game sees this only when the driver loses one. | The two ports come in the same vertical blank. | A button of player 2 can come one pass sooner than on the PS1, and `gRngSeed` then has another value. Seen one time in six runs (JP, wager battle, pass 2,392), against PCSX-Redux. |
 
 ## 2. Defects of the retail C that the host form avoids
 
@@ -33,12 +35,24 @@ gives that same result, so play does not change.
 | `Tournament_Run` (`WDC_WEIGHT_SPREAD`, `src/job/sm/sm.h`) | US, JP | The WDC bout of state 30 reads row 5 of `gTournamentStatSpread`, which has 4 rows. The number is a part of the weight of the opponent. | The macro reads the same two bytes of `D_800F1334`, the object after the table. |
 | `Wager_Run` (`WAGER_LOST_SPRITE`, `src/job/sm/sm.h`) | US, JP | It writes two colors of `gSprites[13]` to `[15]`, and the array has 10 entries. The bytes go into `gCardFileInfo` (`0x800922F0`), the list of the card files (US), or `D_80088500`, the table of contents of the disc (JP). | The macro writes the same bytes of the same object. |
 | `Battle_EndTwoPlayerWin` (`END_FX_SEQ`, `src/job/vs/vs.h`) | US | It writes `gFxSeq[2]` or `[3]`, and the array has 2 entries. The number goes into `gCamSwing.unk0`, an angle of the camera. | The macro writes the same half of `gCamSwing.unk0`. |
+| `Fx_DrawShotLarge` (`MESH_QP`, `src/job/vs/vs.h`) | US, JP | It reads `D_800C7564[4].qp[idx]`, and that pointer is null. The PS1 reads a word at the start of the RAM. The entry has 0 quads (`D_800C4838`), so nothing uses the word. | The macro gives 0 for a null pointer. |
+| `Dragon_ApplyGrowth` (`WEIGHT_QUOTIENT`, `src/job/sm/sm.h`) | US, JP | It divides by the weight of a dragon with its gear, also for the empty slot of the Nursery. After the player takes the dragon from there, that weight is 0. The `div` of the PS1 then gives -1, and the function changes it to 0. A host stops the program. | The macro gives the result of the PS1. |
 | Two VS functions and six step tables of SM (`PS1_INDEX`, `include/ps1_addr.h`) | US, JP | A number with a flag in bit 31 is an index. A PS1 address of 32 bits drops the flag. | The macro removes the flag. |
 | Ten functions (`PS1_PARAM`, `PS1_ARG`, `include/ps1_addr.h`) | US, JP | A declaration is narrower than the function. | The host uses the type of the function, and cuts the value as the PS1 caller does. |
 
-The evidence for the rows of `WDC_WEIGHT_SPREAD`, `WAGER_LOST_SPRITE` and `END_FX_SEQ` is
-the C and the addresses of the objects on each disc (2026-12-24). No input file goes to
-these three places, so no run was compared with the emulator there.
+The evidence for the rows of `WDC_WEIGHT_SPREAD` and `WAGER_LOST_SPRITE` is the C and the
+addresses of the objects on each disc (2026-12-24). No input file goes to these two places,
+so no run was compared with the emulator there. The evidence for `END_FX_SEQ` was the same.
+Now the US team battle and the US wager battle go there, with `gFxSeq[2]`, and
+`gCamSwing` agrees with PCSX-Redux in each compared pass (2026-12-24).
+
+The evidence for the row of `MESH_QP` is a run (2026-12-24): the US team battle stopped the
+native program at this read. With the macro, the battle agrees with PCSX-Redux.
+
+The evidence for the row of `WEIGHT_QUOTIENT` is a run too (2026-12-24): `nursery-us.txt` and
+`nursery-jp.txt` stopped the native program at this `div`. The retail code has no test and no
+trap around it (`div`, `mflo`, `bgez`, US object of `800BE048.c`). With the macro, the two runs
+go to their end, and the card and the save agree with PCSX-Redux.
 
 The evidence for the other rows is in `native-plan.md`, "The 3D functions, and the
 battles". The runs there have the same GPU words as PCSX-Redux.

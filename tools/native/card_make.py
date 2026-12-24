@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Make a memory card with an invented save, for the runs that need one.
+
+    python3 tools/native/card_make.py --version us --player 1 OUT.mcd
+
+The native program (--card1, --card2) and PCSX-Redux use the same file. All numbers of the
+save are invented. No number comes from a disc, except the product code in the file name.
+Give the two runs that you compare a copy each, because the game writes on its cards.
+
+--player selects the save. All saves have some weapons, reflectors and money.
+
+- 1 and 2: the two-player modes. Three dragons that can fight, one dragon with no weapon, and
+  two empty slots between them.
+- 3: the shops and the Training Center. As 1, and the junk shop offers a weapon or a reflector.
+- 4: the Clone Lab with no active dragon and an empty Nursery, for breeding.
+- 5: the Clone Lab with no active dragon and a dragon in the Nursery that is ready.
+
+The card has these files:
+
+- One save of this game.
+- Four files with the names of invented games. The team battle (JOB/CM.X) makes its teams
+  from the numbers in the names of the files (docs/two-player.md).
+
+The layout of the save block comes from the C (SaveData in include/exe_types.h).
+docs/save.md tells the file: two copies of the block, each with a checksum.
+"""
+import argparse
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gendata  # noqa: E402
+import textcodec  # noqa: E402
+
+BSS = {"us": "src/main/bss.c", "jp": "src/main/bss_jp.c"}
+PRODUCT = {"us": "BASLUS-00734", "jp": "BISLPS-01514"}
+SECTOR, BLOCK, CARD = 0x80, 0x2000, 0x20000
+SECOND_COPY = 0x1000
+OTHER_GAMES = {1: (10207, 20411, 30817, 40913), 2: (11503, 21701, 31907, 42101)}   # 3 to 5 have none
+
+# slot, name, species, type, stage, path, weapon, reflector, HP, muscle, speed, special
+DRAGONS = {
+    1: [(0, "ALPHA", 0, 0, 2, 0, 2, 2, 160, 60, 70, 100),
+        (1, "BRAVO", 3, 1, 3, 7, 11, 12, 240, 90, 50, 120),
+        (4, "CEDAR", 6, 2, 1, 6, 100, 78, 90, 40, 40, 60),
+        (5, "DELTA", 5, 2, 2, 6, 20, 30, 200, 70, 80, 90)],
+    2: [(0, "ECHO", 1, 1, 2, 6, 5, 3, 20, 50, 60, 80),
+        (2, "FLINT", 4, 0, 3, 1, 33, 25, 35, 80, 65, 110),
+        (3, "GRANIT", 7, 2, 1, 0, 100, 78, 100, 45, 35, 70),
+        (6, "HAZEL", 2, 1, 2, 0, 40, 41, 25, 65, 75, 95)],
+}
+NURSERY = 17                # the slot of the dragon in the Nursery
+# The opponent in a virtual battle is a copy of the dragon. A low HP makes the battle short.
+DRAGONS[3] = [DRAGONS[1][0][:8] + (20,) + DRAGONS[1][0][9:]] + DRAGONS[1][1:]
+DRAGONS[4] = DRAGONS[1][1:]
+DRAGONS[5] = DRAGONS[4] + [(NURSERY, "ECHO", 1, 1, 0, 0, 100, 78, 100, 45, 35, 70)]
+DAYS_IN_NURSERY = 2         # 0 is a dragon that is not ready
+SEEN_THE_LAB = 0xF800       # SaveData.unkC44: the first visits to the rooms of the Lab
+JUNK_SHOP_HAS_GEAR = 1      # SaveData.unk238
+SEEN_THE_JUNK_SHOP = 0x8000 # SaveData.unkC48: the first visit, which clears unk238
+NAMES = {1: "ANNA", 2: "BENNO", 3: "ANNA", 4: "ANNA", 5: "ANNA"}
+# The JP text has no Latin letters of this form. These names are kana, in the same order.
+JP_NAMES = {"ANNA": "アンナ", "BENNO": "ベンノ", "ALPHA": "アルハ", "BRAVO": "フラホ", "CEDAR": "シタル",
+            "DELTA": "テルタ", "ECHO": "エコ", "FLINT": "フリント", "GRANIT": "クラニト", "HAZEL": "ヘセル"}
+MONEY = {1: 54300, 2: 23400, 3: 54300, 4: 54300, 5: 54300}
+
+
+class Block:
+    """The bytes of a SaveData. put() writes one member."""
+
+    def __init__(self, version):
+        source = gendata.Source(BSS[version], version, os.environ.get("CPP", "clang -E"))
+        self.version, self.kind = version, source.declared["gSave"].elem
+        self.data = bytearray(self.kind.size)
+
+    def put(self, path, value):
+        found = gendata.part_of(self.kind, path)
+        if not found:
+            raise gendata.Error(f"SaveData has no {path}")
+        kind, at = found
+        self.data[at:at + kind.size] = value.to_bytes(kind.size, "little", signed=kind.signed)
+
+    def text(self, path, text):
+        kind, _at = gendata.part_of(self.kind, path)
+        codes = textcodec.encode(JP_NAMES[text] if self.version == "jp" else text, self.version)
+        for i, code in enumerate(codes[:kind.count]):
+            self.put(f"{path}[{i}]", code)
+
+    def sealed(self):
+        self.data[-1] = 0
+        self.data[-1] = sum(self.data) & 0xFF
+        return bytes(self.data)
+
+
+def save_block(version, player):
+    block = Block(version)
+    for i, byte in enumerate(b"SC\x13\x01"):
+        block.put(f".magic[{i}]", byte)
+    block.text(".unk200", NAMES[player])
+    block.put(".unk224", MONEY[player])
+    for i, value in enumerate((3, 5, 7 + player, 9)):
+        block.put(f".unk228[{i}]", value)
+    for item in (2, 11, 33, 40, 57):
+        block.put(f".unk239[{item + player}]", player)
+    for item in (3, 25, 41):
+        block.put(f".unk29D[{item + player}]", 1)
+    for slot, name, species, kind, stage, path, weapon, reflector, hp, muscle, speed, special in DRAGONS[player]:
+        d = f".unk320[{slot}]"
+        block.text(d + ".unk4", name)
+        for member, value in (
+                ("unk0", 1), ("unk1", species), ("unk2", kind), ("unk3", 1), ("unk24[0]", 20 + slot),
+                ("unk28[0]", stage), ("unk28[1]", path), ("unk2A[0]", slot % 3), ("unk2A[1]", 1),
+                ("unk2C[0]", 9), ("unk2C[1]", 5), ("unk2C[2]", 3), ("unk2C[3]", 2), ("unk2C[4]", 1),
+                ("unk36", 40), ("unk38", 25), ("unk3A", hp), ("unk3E", speed), ("unk42", muscle),
+                ("unk46", special), ("unk4A", 1), ("unk4E", 1), ("unk52", 1), ("unk56", 1), ("unk5A", 1),
+                ("unk5E", 1), ("unk5F", 30), ("unk60", 6), ("unk66", slot % 3),
+                ("unk6F[0].unk0", weapon), ("unk6F[1].unk0", reflector)):
+            block.put(f"{d}.{member}", value)
+    if player == 3:
+        block.put(".unk238", JUNK_SHOP_HAS_GEAR)
+        block.put(".unkC48", SEEN_THE_JUNK_SHOP)
+    if player in (4, 5):
+        block.put(".unkC44", SEEN_THE_LAB)
+    if player == 5:
+        block.put(f".unk320[{NURSERY}].unk24[0]", DAYS_IN_NURSERY)
+    return block.sealed()
+
+
+def sector(data):
+    data = data.ljust(SECTOR - 1, b"\0")
+    check = 0
+    for byte in data:
+        check ^= byte
+    return data + bytes([check])
+
+
+def entry(state, size=0, name=b""):
+    return sector(state.to_bytes(4, "little") + size.to_bytes(4, "little") + b"\xff\xff" + name)
+
+
+def make_card(files):
+    """FILES is [(name, data)], one block for each file."""
+    frames = [sector(b"MC")]
+    frames += [entry(0x51, BLOCK, name.encode()) for name, _data in files]
+    frames += [entry(0xA0)] * (16 - len(frames))
+    frames += [sector(b"\xff\xff\xff\xff" + bytes(4) + b"\xff\xff")] * 20      # no bad sectors
+    frames += [bytes(SECTOR)] * (63 - len(frames)) + [sector(b"MC")]
+    card = b"".join(frames) + b"".join(data.ljust(BLOCK, b"\0") for _name, data in files)
+    return card.ljust(CARD, b"\0")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--version", choices=("us", "jp"), required=True)
+    parser.add_argument("--player", type=int, choices=(1, 2, 3, 4, 5), required=True)
+    parser.add_argument("out")
+    args = parser.parse_args()
+    try:
+        block = save_block(args.version, args.player)
+    except (gendata.Error, ValueError) as error:
+        sys.exit(f"card_make.py: {error}")
+    save = block.ljust(SECOND_COPY, b"\0") + block
+    files = [(f"{PRODUCT[args.version]}TEST{args.player}", save)]
+    files += [(f"{PRODUCT[args.version][:7]}{number}GAME", b"") for number in OTHER_GAMES.get(args.player, ())]
+    with open(args.out, "wb") as f:
+        f.write(make_card(files))
+
+
+if __name__ == "__main__":
+    main()

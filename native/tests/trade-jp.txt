@@ -1,0 +1,49 @@
+# JP: the trade (JOB/TM.X): two saves, two dragons and an amount of money, the exchange, and the save.
+# The buttons are invented. It needs the two cards of tools/native/card_make.py.
+port 1 digital
+port 2 digital
+60 start
+62 -
+120 start
+122 -
+268 down
+270 -
+285 circle
+287 -
+587 circle circle
+589 -
+609 circle circle
+611 -
+791 circle down
+793 -
+805 circle circle
+807 -
+819 up down
+821 -
+833 left down
+835 -
+847 up circle
+849 -
+861 circle cross
+863 -
+875 down circle
+877 -
+889 circle circle
+891 -
+903 circle up
+905 -
+917 circle circle
+919 -
+931 - circle
+933 -
+1553 down
+1555 -
+1567 - circle
+1569 -
+1969 circle circle
+1971 -
+1991 circle circle
+1993 -
+2173 circle circle
+2175 -
+2425 end

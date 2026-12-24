@@ -1302,6 +1302,14 @@ extern GlyphS gWeaponNames[100][GEAR_NAME_LEN];
 extern GlyphS gReflectorNames[78][GEAR_NAME_LEN];
 extern GearStats gWeaponStats[101];
 extern GearStats gReflectorStats[79];
+/* The speed of a dragon divided by its weight with its gear. An empty slot with no gear has the
+   weight 0. The PS1 then gives -1 for a number that is not negative, and does not stop. A host
+   stops the program. */
+#ifdef PSX
+#define WEIGHT_QUOTIENT(n, weight) ((n) / (weight))
+#else
+#define WEIGHT_QUOTIENT(n, weight) ((weight) != 0 ? (n) / (weight) : (n) < 0 ? 1 : -1)
+#endif
 extern GlyphS D_800DF500[NAME_GRIDS][9][10];
 extern GlyphS (*D_800DF5B4[3])[10];
 extern const char *D_800DF5C0[270];

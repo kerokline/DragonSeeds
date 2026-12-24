@@ -1,0 +1,184 @@
+# US: the team battle (JOB/CM.X): the teams of the two cards, one battle, and "give up" in the
+# second round, to the title.
+# The buttons are invented. It needs the two cards of tools/native/card_make.py.
+port 1 digital
+port 2 digital
+60 start
+62 -
+200 start
+202 -
+300 start
+302 -
+448 left
+450 -
+465 cross
+467 -
+727 down
+729 -
+741 cross
+743 -
+755 down
+757 -
+769 cross
+771 -
+791 cross
+793 -
+805 triangle
+807 -
+819 up cross
+821 -
+833 cross
+835 -
+985 cross cross
+987 -
+1244 up l1
+1247 -
+1274 circle l2
+1277 -
+1304 cross l1
+1307 -
+1334 circle cross
+1337 -
+1364 cross l2
+1367 -
+1394 up square
+1397 -
+1424 circle circle
+1427 -
+1454 cross l1
+1457 -
+1484 circle l2
+1487 -
+1514 cross l1
+1517 -
+1544 up cross
+1547 -
+1574 circle l2
+1577 -
+1604 cross square
+1607 -
+1634 circle circle
+1637 -
+1664 cross l1
+1667 -
+1694 up l2
+1697 -
+1724 circle l1
+1727 -
+1754 cross cross
+1757 -
+1784 circle l2
+1787 -
+1814 cross square
+1817 -
+1844 up circle
+1847 -
+1874 circle l1
+1877 -
+1904 cross l2
+1907 -
+1934 circle l1
+1937 -
+1964 cross cross
+1967 -
+1994 up l2
+1997 -
+2024 circle square
+2027 -
+2054 cross circle
+2057 -
+2084 circle l1
+2087 -
+2114 cross l2
+2117 -
+2144 up l1
+2147 -
+2174 circle cross
+2177 -
+2204 cross l2
+2207 -
+2234 circle square
+2237 -
+2264 cross circle
+2267 -
+2294 up l1
+2297 -
+2324 circle l2
+2327 -
+2354 cross l1
+2357 -
+2384 circle cross
+2387 -
+2414 cross l2
+2417 -
+2444 up square
+2447 -
+2474 circle circle
+2477 -
+2504 cross l1
+2507 -
+2534 circle l2
+2537 -
+2564 cross l1
+2567 -
+2594 up cross
+2597 -
+2624 circle l2
+2627 -
+2654 cross square
+2657 -
+2684 circle circle
+2687 -
+2714 cross l1
+2717 -
+2744 up l2
+2747 -
+2774 circle l1
+2777 -
+2804 cross cross
+2807 -
+2834 circle l2
+2837 -
+2864 cross square
+2867 -
+2894 up circle
+2897 -
+2924 circle l1
+2927 -
+2954 cross l2
+2957 -
+2984 circle l1
+2987 -
+3014 cross cross
+3017 -
+3044 up l2
+3047 -
+3074 circle square
+3077 -
+3104 cross circle
+3107 -
+3134 circle l1
+3137 -
+3164 cross l2
+3167 -
+3194 up l1
+3197 -
+3224 circle cross
+3227 -
+3254 cross l2
+3257 -
+3284 circle square
+3287 -
+3314 cross circle
+3317 -
+3344 up l1
+3347 -
+3497 cross down
+3499 -
+3511 - cross
+3513 -
+3713 down
+3715 -
+3727 cross
+3729 -
+3929 end

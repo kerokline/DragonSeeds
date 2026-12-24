@@ -1415,8 +1415,8 @@ python3 tools/native/state.py build/native/demo-us.nat build/native/demo-us.emu
   that differs. `--object NAME` prints the two values in each pass.
 - **The known differences** are in `tools/native/state_expected.txt`, each with its cause. Three
   rules are in the tool: a link or a pointer to memory of the PsyQ library, the links in the
-  packet areas, and the two texture words that the game does not write ("The 3D functions, and
-  the battles" above).
+  packet areas, and the texture words that the game does not write ("The 3D functions, and
+  the battles" above) in the four textured polygons.
 - **The result.** Each run has 0 objects that differ with no known cause (clang on Windows):
 
 | Input file | Disc | Passes compared | Last pass | Objects | Compares | Objects with a known cause |
@@ -1444,9 +1444,106 @@ python3 tools/native/state.py build/native/demo-us.nat build/native/demo-us.emu
 - **Tests.** `state-compare` makes invented state files and puts one difference in each. It needs
   no disc. All 81 tests pass with GCC and clang in WSL, and all 83 with clang on Windows, for the
   two discs. `make` gives the retail bytes for all 8 images of each disc.
-- **Not checked.** The overlays CM, O1, TM and VM: no input file goes there. The passes between
-  two samples, except in the two dense runs. The memory of the native library: LIBSND, LIBCD and the others have their own
+- **O1 is in the compare.** The Lab runs load it (US passes 6,251 to 6,750, JP 6,301 to 6,900).
+  An earlier version of this page said that no input file goes there.
+- **Not checked.** The passes between
+  two samples, except in the dense runs. The memory of the native library: LIBSND, LIBCD and the others have their own
   objects, and other tests compare them.
+
+#### The two-player modes (done 2026-12-24, US and JP)
+
+```sh
+python3 tools/native/card_make.py --version us --player 1 build/native/card-us-1.mcd
+python3 tools/native/card_make.py --version us --player 2 build/native/card-us-2.mcd
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --input native/tests/trade-us.txt --card1 <copy of card 1> --card2 <copy of card 2> --state build/native/trade-us.nat
+```
+
+- **The cards.** `card_make.py` makes a card with an invented save. The two sides write on their
+  cards, so give each side its own copy.
+- **The settings of the emulator** need a digital controller in the two ports, and the two cards
+  as `memcard1.mcd` and `memcard2.mcd` in the settings folder.
+- **The input files.** `team-*.txt` goes through a team battle (CM), `trade-*.txt` through a trade
+  (TM), and `wager-*.txt` through a wager battle (VM). The trade and the wager battle save on
+  the two cards.
+- **A crash on a host.** The first US team battle stopped the native program at a null pointer.
+  `MESH_QP` corrects it ([`DIVERGENCE.md`](DIVERGENCE.md), section 2). The PS1 build still matches.
+- **The result.** The two cards at the end are the same as in PCSX-Redux in each run, in all
+  sectors but 63 (the format test writes it). The objects, with clang on Windows:
+
+| Input file | Disc | Passes compared | Last pass | Objects | Compares | Objects with a known cause | Objects that differ in time |
+|---|---|---|---|---|---|---|---|
+| `team-us.txt` | US | 79 | 3,901 | 1,072 | 53,768 | 9 | 15 |
+| `team-jp.txt` | JP | 72 | 3,551 | 1,046 | 47,315 | 10 | 5 |
+| `trade-us.txt` | US | 49 | 2,401 | 553 | 20,422 | 3 | 16 |
+| `trade-jp.txt` | JP | 49 | 2,401 | 525 | 19,005 | 4 | 1 |
+| `wager-us.txt` | US | 60 | 2,951 | 1,111 | 34,511 | 9 | 15 |
+| `wager-jp.txt` | JP | 71 | 3,501 | 1,085 | 42,303 | 10 | 3 |
+
+- **The last column is only time.** Dense runs and traces gave these causes. They are not in
+  `state_expected.txt`, because a row there also hides a real error. So `state.py` gives exit
+  code 1 for these runs.
+  - A card command ends one vertical blank sooner or later. The menu that waits for it goes on
+    at another pass (US from pass 346, JP from pass 388 of the team battle). The scenes, the
+    fades and the counters move with it. The save of the trade and of the wager battle also
+    ends one pass sooner. The last picture before it then keeps another color of an icon.
+  - `gRngSeed` in the JP wager battle, from pass 2,393: one button of port 2 came one pass
+    later in the emulator. A trace of the pad buffers shows the cause: port 2 is one vertical
+    blank late, and the driver lost one vertical blank before pass 2,392. That occurred in 1 of
+    2,406 passes. Only the seed and the repeat counter of port 2 differ after it.
+  - Three words of `D_8005B2F8` in the JP trade, passes 1,100 and 1,101: they are after the last
+    packet. LIBGS writes three texture words before it rejects a polygon. An old packet was
+    there, so the tool read too far.
+- **The sanitizers** of clang (address and undefined) ran all six files to the end. They report
+  the entry -1 of Effect 3, which is known. They also report an index past one row but inside
+  the same table (CM, TM and VM, US), and `&gModelCoords[gCamMode] - 9`
+  (`src/job/vs/800C0508.c:158`), which is inside the array after the subtraction.
+- **Not checked.** The passes between two samples, except in the dense runs. The pixels. Another
+  choice in these menus: a trade that a player refuses, a full card, a card that a player removes.
+
+#### The shops, the training and the breeding (done 2026-12-24, US and JP)
+
+Each run needs one card of `card_make.py`, in slot 1, and one digital controller. The first lines
+of each input file give the command.
+
+| Input files | `--player` | What the run does |
+|---|---|---|
+| `shops-*.txt` | 3 | The status panel. The junk shop: the explanation, a gear offer, and an item. The weapon shop: the explanation, a weapon that replaces the old one, and a reflector that goes to the home. The home: the two storages and a save. |
+| `training-*.txt` | 3 | The Training Center: the explanation and the rules, three rounds of the muscle game, three rounds of the special game (2 hits and 1 miss), and a virtual battle with its results. |
+| `breeding-*.txt` | 4 | The Clone Lab: the Biobank, each step of the breeding, the new dragon, and the menu of the Nursery. |
+| `nursery-*.txt` | 5 | The Clone Lab: the Nursery shows a dragon that is ready, and the player takes it. |
+
+- **A crash on a host.** The program stopped each time that a player took a dragon from the
+  Nursery: a division by the weight 0 of the empty slot. `WEIGHT_QUOTIENT` corrects it
+  ([`DIVERGENCE.md`](DIVERGENCE.md), section 2). The PS1 build still matches.
+- **The result.** The card at the end is the same as in PCSX-Redux in each run, in all sectors
+  but 63. The objects, with clang on Windows:
+
+| Input file | Disc | Passes compared | Last pass | Objects | Compares | Objects with a known cause | Objects that differ in time |
+|---|---|---|---|---|---|---|---|
+| `shops-us.txt` | US | 92 | 4,551 | 1,550 | 115,957 | 3 | 15 |
+| `shops-jp.txt` | JP | 69 | 3,401 | 1,521 | 82,401 | 4 | 0 |
+| `training-us.txt` | US | 131 | 6,501 | 2,093 | 162,286 | 9 | 15 |
+| `training-jp.txt` | JP | 118 | 5,851 | 2,063 | 138,436 | 10 | 0 |
+| `breeding-us.txt` | US | 81 | 4,001 | 1,550 | 100,656 | 5 | 15 |
+| `breeding-jp.txt` | JP | 67 | 3,301 | 1,521 | 79,663 | 6 | 0 |
+| `nursery-us.txt` | US | 28 | 1,351 | 1,550 | 26,933 | 4 | 15 |
+| `nursery-jp.txt` | JP | 25 | 1,201 | 1,521 | 22,165 | 5 | 0 |
+
+- **The 15 US objects are only time.** They are the same 15 as in the US team battle: the title
+  menu waits for the card, and goes on one pass later here. The differences are at the passes 351
+  to 601. After them only the counter `D_8008A954` differs, by 1 in each pass.
+- **Two new rules in `state.py`** for the packet areas. The words that the game does not write are
+  now known for `POLY_FT3`, `POLY_GT3` and `POLY_GT4` too, and only at a real tag. The codes 0x44
+  to 0x47 and 0x54 to 0x57 are not commands, so the tool does not read too far there. The runs of
+  the table above, and all older runs, give the same results with the new rules.
+- **The sanitizers** of clang ran the eight files to the end. In the shops (US) they report an index
+  past one row but inside the same table (`800C4228.c`), and a read of one entry after a name of
+  the full length (`800C490C.c:73`), whose value is not used. The virtual battle has the entry -1
+  of Effect 3.
+- **Not checked.** The passes between two samples. The pixels. Other choices: a sale of gear, a
+  trophy for the junk shop, not enough money, and the Biobank past its first menu.
+- **A long emulator run** needs `DS_FRAMES=40000`. The default of 20,000 frames stops
+  `training-us.txt` before its end.
 
 ### 6. JP
 

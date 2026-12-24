@@ -53,7 +53,9 @@ POOL = "D_800CB870"         # the memory of the effects in VS, for packets of th
 POOL_CODES = {7: 0x24, 9: 0x2C, 12: 0x3C}   # words after the tag -> code: POLY_FT3, FT4 and GT4
 MOST_PACKET_WORDS = 16
 # The first byte of a GPU command: cache, fill, polygons, lines, sprites, copies, settings.
-COMMANDS = {0x01, 0x02, 0x80, 0xA0, 0xC0, *range(0x20, 0x80), *range(0xE1, 0xE7)}
+# A line has no texture, so 0x44 to 0x47 and 0x54 to 0x57 are not commands.
+COMMANDS = ({0x01, 0x02, 0x80, 0xA0, 0xC0, *range(0x20, 0x80), *range(0xE1, 0xE7)}
+            - {*range(0x44, 0x48), *range(0x54, 0x58)})
 OVERLAY_PROOF = 0x10000     # the bytes at the start of an overlay that identify it
 
 
@@ -251,11 +253,21 @@ def packet_tags(memory, start, end):
     return tags, at
 
 
-def is_free_half(memory, at):
-    """The high half of the last two texture words of a POLY_FT4. The game does not write
-    it and the GPU does not use it, so it has an old value (docs/native-plan.md, "The 3D
-    functions, and the battles")."""
-    return any(memory[at - back + 3] == 9 and memory[at - back + 7] & 0xFC == 0x2C for back in (28, 36))
+# The high half of a texture word that the game does not write and the GPU does not use, so it
+# has an old value (docs/native-plan.md, "The 3D functions, and the battles"). The key is the
+# count of the words after the tag and the command, and the value is the places from the tag.
+FREE_HALVES = {
+    (7, 0x24): (28,),           # POLY_FT3
+    (9, 0x2C): (28, 36),        # POLY_FT4
+    (9, 0x34): (36,),           # POLY_GT3
+    (12, 0x3C): (36, 48),       # POLY_GT4
+}
+
+
+def is_free_half(memory, tags, at):
+    return any(at - place in tags and memory[at - place + 3] == words
+               and memory[at - place + 7] & 0xFC == command
+               for (words, command), places in FREE_HALVES.items() for place in places)
 
 
 def packet_differences(o, a, b):
@@ -271,7 +283,7 @@ def packet_differences(o, a, b):
         for at in range(start, last, 4):
             if a[at:at + 4] == b[at:at + 4] or a[at + 3] == b[at + 3] and at in tags:
                 continue
-            if a[at:at + 2] != b[at:at + 2] or not is_free_half(b, at):
+            if a[at:at + 2] != b[at:at + 2] or not is_free_half(b, tags, at):
                 yield f"[{i}][{at - start}]", gendata.Type("int", 4, 4), at
 
 

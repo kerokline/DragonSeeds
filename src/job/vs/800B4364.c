@@ -212,7 +212,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
         e = &D_800C7564[n];
-        Fx_DrawMeshFlat(*e->pn, e->v, *e->pt, e->tri, e->tp[idx], *e->pq, e->quad, e->qp[idx], s3,
+        Fx_DrawMeshFlat(*e->pn, e->v, *e->pt, e->tri, e->tp[idx], *e->pq, e->quad, MESH_QP(e, idx), s3,
                       s3, s3);
         if (n < 3) {
             gte_ldv0(&D_800C7108);
