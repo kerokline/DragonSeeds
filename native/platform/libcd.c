@@ -128,13 +128,14 @@ static int sStreaming;
 static CdStreamListener sStreamListener;
 static int sSound; /* the stream is a sound: only the decoder gets its sectors */
 static u8 sFilter[2]; /* the file and the channel of the sound */
-static int sHasTarget; /* a position came after the start of the last stream */
+static int sHasTarget; /* a position came after the last start of a read or a stream */
 
 /* The queue of LIBDS. The commands of one packet have the same number. */
 typedef struct {
     s32 number;
     u8 command;
     u8 hasParam;
+    u8 isRefused; /* the drive gives an error for this one, and does nothing */
     u8 param[4];
     DsCallback callback;
 } DsEntry;
@@ -196,16 +197,34 @@ s32 Psx_DsPosToInt(const CdlLOC *position)
     return Psx_CdPosToInt(position);
 }
 
+static int IsBcd(u8 value)
+{
+    return (value & 0x0F) <= 9 && value <= 0x99;
+}
+
+/* The drive gives an error for a position that is not a time. */
+static int IsPosition(const u8 *param)
+{
+    return IsBcd(param[0]) && IsBcd(param[1]) && IsBcd(param[2]) && FromBcd(param[1]) < 60 &&
+           FromBcd(param[2]) < SECTORS_IN_SECOND;
+}
+
 /* The library function SetLoc: the place of the next seek or read. */
 static void SetPosition(const u8 *param)
 {
+    if (!IsPosition(param)) {
+        Platform_Stop("The game gave the CD the position %02X:%02X:%02X. This is not a time.", param[0], param[1],
+                      param[2]);
+    }
     memcpy(&sPosition, param, 3);
     sHasTarget = 1;
 }
 
+/* With no new position, the drive goes on from the place where it is. After a pause, that is
+   the place of the pause. */
 static void StartSound(void)
 {
-    if (!sStreaming || sHasTarget) {
+    if (sHasTarget) {
         sNext = Psx_CdPosToInt(&sPosition);
         sPart = 0;
     }
@@ -354,7 +373,11 @@ static void SendNext(void)
     if (sWait != WAIT_NONE || sQueueLength == 0) {
         return;
     }
-    DoCommand(entry->command, entry->hasParam ? entry->param : NULL);
+    if (entry->isRefused) {
+        DoCommand(COMMAND_NOP, NULL); /* only the time of a command goes by */
+    } else {
+        DoCommand(entry->command, entry->hasParam ? entry->param : NULL);
+    }
     memcpy(sWaitAnswer, sAnswer, sizeof(sWaitAnswer));
     sWait = WAIT_COMMAND;
 }
@@ -434,8 +457,12 @@ static void Enqueue(s32 command, const u8 *param, DsCallback callback)
 }
 
 /*
- * The result is the number of the command, or 0 if the queue is full. RETRIES is for a
- * drive that gives an error. This drive gives none.
+ * The result is the number of the command, or 0 if the queue is full.
+ *
+ * RETRIES is for a drive that gives an error. This drive gives one only for a position that is
+ * not a time. The library gives the position of PARAM to the drive with 0 retries. So after an
+ * error it goes on with COMMAND, and the drive stays at its place. The game uses this:
+ * Snd_ResumeXa gives a mode (0xC8) as the position, and the sound goes on after a pause.
  */
 s32 Psx_DsCommand(s32 command, const u8 *param, DsCallback callback, s32 retries)
 {
@@ -447,7 +474,9 @@ s32 Psx_DsCommand(s32 command, const u8 *param, DsCallback callback, s32 retries
         }
         sLastNumber++;
         Enqueue(COMMAND_SETLOC, param, NULL);
+        QueueEntry(sQueueLength - 1)->isRefused = !IsPosition(param);
         SendNext();
+        param = NULL; /* the drive has it now, or it refused it */
     }
     if (sQueueLength == QUEUE_SIZE) {
         return 0;
@@ -566,6 +595,7 @@ void Cd_StartStream(int mode)
     }
     sMode = (u8)mode;
     sNext = Psx_CdPosToInt(&sPosition);
+    sHasTarget = 0;
     sPart = 0;
     sStreaming = 1;
     Xa_Start();
@@ -676,6 +706,7 @@ s32 Psx_CdRead(s32 sectors, void *buffer, s32 mode)
         return 0;
     }
     sNext = Psx_CdPosToInt(&sPosition);
+    sHasTarget = 0;
     sTarget = buffer;
     sPart = 0;
     sRead.buffer = buffer;

@@ -15,6 +15,7 @@
 #include <io.h>
 #include <windows.h>
 #else
+#include <time.h>
 #include <unistd.h>
 #endif
 
@@ -24,6 +25,10 @@
 /* The name of the second file. It has the name of this program, so that it is never a file
    of the player. */
 #define TEMPORARY_END ".dragon-seeds-tmp"
+
+/* The program tries to save for about one second before it asks the player. */
+#define SAVE_TRIES 20
+#define SAVE_WAIT_MILLISECONDS 50
 
 #define DIRECTORY_SECTORS 15
 #define BROKEN_SECTORS 20 /* the list of sectors that do not work */
@@ -127,9 +132,40 @@ static void MakeFile(const char *path)
 
     CardFile_MakeEmpty(image);
     if (file == NULL || !WriteImage(file, image)) {
+        if (file != NULL) {
+            remove(path); /* it is not complete */
+        }
         Platform_Stop("The program cannot make the memory card file %s.", path);
     }
     printf("The file %s was not there. The program made a new, empty memory card.\n", path);
+}
+
+/* The name of the second file of a save. The caller frees it. */
+static char *TemporaryPath(const char *path)
+{
+    char *temporary = malloc(strlen(path) + sizeof(TEMPORARY_END));
+
+    if (temporary == NULL) {
+        Platform_Stop("The program has no memory for the memory card.");
+    }
+    sprintf(temporary, "%s%s", path, TEMPORARY_END);
+    return temporary;
+}
+
+/* A save makes a second file in the folder. Find now if that cannot work, not at the first save. */
+static void CheckFolder(const char *path)
+{
+    char *temporary = TemporaryPath(path);
+    FILE *file = fopen(temporary, "wb");
+
+    if (file == NULL) {
+        Platform_Stop("The program cannot make the file %s. It needs this file to save the memory card. "
+                      "Move the memory card file to a folder with a shorter path, or to one where you can make files.",
+                      temporary);
+    }
+    fclose(file);
+    remove(temporary);
+    free(temporary);
 }
 
 void CardFile_Insert(int slot, const char *path)
@@ -157,6 +193,7 @@ void CardFile_Insert(int slot, const char *path)
     memcpy(card->onDisk, card->image, CARD_SIZE);
     card->hasChanged = 0;
     card->path = FullPath(path);
+    CheckFolder(card->path);
     if (sFiles[1 - slot].path != NULL && IsSamePath(card->path, sFiles[1 - slot].path)) {
         Platform_Stop("The two slots have the same memory card file %s. Give each slot its own file.", path);
     }
@@ -187,31 +224,74 @@ static int Replace(const char *from, const char *to)
 #endif
 }
 
-void CardFile_Save(int slot)
+static void WaitForOtherProgram(void)
+{
+#ifdef _WIN32
+    Sleep(SAVE_WAIT_MILLISECONDS);
+#else
+    static const struct timespec time = { 0, SAVE_WAIT_MILLISECONDS * 1000000L };
+
+    nanosleep(&time, NULL);
+#endif
+}
+
+/* The result is 0 if the host does not let the program write now. The file then has its old
+   state. */
+static int TryToSave(const CardFile *card, const char *temporary)
 {
     static u8 now[CARD_SIZE];
-    CardFile *card = &sFiles[slot];
-    char *temporary;
-    FILE *file;
+    FILE *file = fopen(card->path, "rb");
 
-    if (card->path == NULL || !card->hasChanged) {
-        return;
+    if (file == NULL && errno != ENOENT) {
+        return 0;
     }
-    file = fopen(card->path, "rb");
     if (file == NULL || !ReadImage(file, now) || memcmp(now, card->onDisk, CARD_SIZE) != 0) {
         Platform_Stop("Another program changed the memory card file %s. "
                       "This program did not write its save, so that the other change is not lost.", card->path);
     }
     fclose(file);
-    temporary = malloc(strlen(card->path) + sizeof(TEMPORARY_END));
-    if (temporary == NULL) {
-        Platform_Stop("The program has no memory for the memory card.");
-    }
-    sprintf(temporary, "%s%s", card->path, TEMPORARY_END);
     file = fopen(temporary, "wb");
-    if (file == NULL || !WriteImage(file, card->image) || !Replace(temporary, card->path)) {
+    if (file == NULL) {
+        return 0;
+    }
+    if (!WriteImage(file, card->image) || !Replace(temporary, card->path)) {
         remove(temporary);
-        Platform_Stop("The program cannot write the memory card file %s. The file has its old state.", card->path);
+        return 0;
+    }
+    return 1;
+}
+
+/* Another program can have the file open for a short time, for example to make a backup. */
+static int TryManyTimes(const CardFile *card, const char *temporary)
+{
+    int i;
+
+    for (i = 0; i < SAVE_TRIES; i++) {
+        if (i > 0) {
+            WaitForOtherProgram();
+        }
+        if (TryToSave(card, temporary)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void CardFile_Save(int slot)
+{
+    CardFile *card = &sFiles[slot];
+    char *temporary;
+
+    if (card->path == NULL || !card->hasChanged) {
+        return;
+    }
+    temporary = TemporaryPath(card->path);
+    while (!TryManyTimes(card, temporary)) {
+        if (!Platform_AskAgain("The program cannot write the memory card file %s. The file has its old state. "
+                               "Close each program that uses the file, and make sure that the disk is not full. "
+                               "Then select \"Try again\".", card->path)) {
+            Platform_Stop("The program cannot write the memory card file %s. The file has its old state.", card->path);
+        }
     }
     free(temporary);
     memcpy(card->onDisk, card->image, CARD_SIZE);

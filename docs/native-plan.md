@@ -1282,6 +1282,27 @@ build/native/us/gcc/sound-replay build/native/spu-us.txt
   `SsSeqReplay`, `SsSeqSetCrescendo`, `SsSetMono`, `SsSetStereo`, `SsEnd` and `SsQuit` are
   not in the records: they come only from the asm. The sound of a window on Linux.
 
+#### Corrections after the code review (2026-12-24, US and JP)
+
+- **The music after a pause.** `Snd_ResumeXa` gives the mode `0xC8` as a position. The drive
+  accepted it and went to the sector 575,850, after the end of the disc. Now the drive refuses a
+  position that is not a time, and goes on with the next command, as LIBDS does with 0 retries.
+  A start with no new position goes on from the place of the drive. PCSX-Redux does the same (US).
+  With `story-us.txt` the music goes on at the sector 20,599, and it started from 17,967. A
+  position that is not a time stops the program in each other command.
+- **A busy card file.** A save tries again for about one second. Then the window asks the player:
+  "Try again" or "Stop the game". With no window, the program stops. The start also checks that
+  the program can make the second file of a save.
+- **A lost graphics device.** The window makes its texture or its renderer again, and the game goes
+  on. It stops only after 300 frames that it cannot draw. A run of `window.c` with a D3D12 device
+  that a test removed went on with the correct colors.
+- **The JP status labels.** See [`DIVERGENCE.md`](DIVERGENCE.md), section 2.
+- **Checks.** All 88 tests pass with clang on Windows, for the two discs. All 83 pass in WSL with
+  GCC (US and JP) and clang (JP). The words to the GPU of the two story files are the same as
+  before the change. `make` gives the retail bytes for all 8 images of each disc.
+- **Not checked.** The dialog for a busy card file on a screen. A pause in a JP battle: the drive
+  test runs for JP, but no input file opens that menu. The JP labels on a screen.
+
 ### 5. Ready for the compare
 
 Step 4 gives the same inputs to the retail game in the emulator and to the

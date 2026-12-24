@@ -29,7 +29,7 @@ void Dragon_DrawStatusPanel(s32 arg0, s32 arg1, s32 arg2) {
             }
         }
         for (j = 1; j < 6; j++) {
-            Text_DrawGlyph(D_800E0350_jp[j], arg1 + 0x88, arg2 + 0x38 + j * 16, 3);
+            Text_DrawGlyph(STATUS_LABEL_JP(j), arg1 + 0x88, arg2 + 0x38 + j * 16, 3);
         }
         if (gSave[0].unk320[arg0].unk2A[1] == 5) {
             for (j = 0; j < 9; j++) {

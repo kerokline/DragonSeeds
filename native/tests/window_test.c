@@ -139,6 +139,43 @@ static void CheckPicture(void)
     Check("the place above the low picture", ColorAt(25, 10), 0);
 }
 
+static void SendEvent(Uint32 type)
+{
+    SDL_Event event;
+
+    SDL_zero(event);
+    event.type = type;
+    SDL_PushEvent(&event);
+}
+
+/* SDL sends these events when the graphics device is lost. The textures of the program have no
+   use then. */
+static void CheckDevice(void)
+{
+    SDL_Window **windows = SDL_GetWindows(NULL);
+
+    Gpu_Control(0x07000000 | 0x10 | (0x10 + 240) << 10);
+    Window_NextFrame();
+    SendEvent(SDL_EVENT_RENDER_DEVICE_RESET);
+    Window_NextFrame();
+    Window_NextFrame();
+    Check("the picture after a reset of the device", ColorAt(25, 50), 0xFF0000);
+    SendEvent(SDL_EVENT_RENDER_DEVICE_LOST);
+    Window_NextFrame();
+    Window_NextFrame();
+    Check("the left side with a new device", ColorAt(25, 50), 0xFF0000);
+    Check("the right side with a new device", ColorAt(75, 50), 0x0000FF);
+    /* With no renderer, no frame can be drawn. The game goes on, and then the device comes back. */
+    SDL_DestroyRenderer(SDL_GetRenderer(windows[0]));
+    Window_NextFrame();
+    Window_NextFrame();
+    SendEvent(SDL_EVENT_RENDER_DEVICE_LOST);
+    Window_NextFrame();
+    Window_NextFrame();
+    Check("the picture after some frames with no device", ColorAt(25, 50), 0xFF0000);
+    SDL_free(windows);
+}
+
 static void CheckKeys(void)
 {
     Window_NextFrame();
@@ -231,6 +268,7 @@ int main(int argc, char **argv)
     Window_Open(1);
     if (strcmp(argv[1], "state") == 0) {
         CheckPicture();
+        CheckDevice();
         CheckKeys();
         CheckControllers();
         CheckTime();

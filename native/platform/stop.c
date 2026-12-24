@@ -10,10 +10,31 @@
 #define MOST_MESSAGE 1024
 
 static void (*sStopFunction)(const char *message);
+static int (*sAskFunction)(const char *message);
 
 void Platform_SetStopFunction(void (*function)(const char *message))
 {
     sStopFunction = function;
+}
+
+void Platform_SetAskFunction(int (*function)(const char *message))
+{
+    sAskFunction = function;
+}
+
+int Platform_AskAgain(const char *format, ...)
+{
+    char message[MOST_MESSAGE];
+    va_list args;
+
+    if (sAskFunction == NULL) {
+        return 0;
+    }
+    va_start(args, format);
+    vsnprintf(message, sizeof(message), format, args);
+    va_end(args);
+    fprintf(stderr, "%s\n", message);
+    return sAskFunction(message);
 }
 
 void Platform_Stop(const char *format, ...)

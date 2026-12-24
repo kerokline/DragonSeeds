@@ -28,10 +28,11 @@ gives that same result, so play does not change.
 |---|---|---|---|
 | `Reception_Menu` (`src/job/sm/800CC338.c`) | US | It reads the local `k` with no value. The US compiler loads the constant at the use. | `k` gets `0x80000000` first. |
 | `gNurseryBoosts` (`src/job/sm/sm.h`) | US, JP | Two objects are read as one array, and the loop reads entry 2 before it tests the limit. | One array of three entries, `gNurseryBoostsHost`. |
+| `STATUS_LABEL_JP` (`src/job/sm/sm.h`), used in `800A1E58.c` and `800B816C.c` | JP | `D_800E0350_jp[2]` is read as 6 entries, into the next object, `D_800E0354_jp`. | The macro selects the correct object. GCC puts 4 bytes between the two (`nm`, 2026-12-24). |
 | Two VS functions and six step tables of SM (`PS1_INDEX`, `include/ps1_addr.h`) | US, JP | A number with a flag in bit 31 is an index. A PS1 address of 32 bits drops the flag. | The macro removes the flag. |
 | Ten functions (`PS1_PARAM`, `PS1_ARG`, `include/ps1_addr.h`) | US, JP | A declaration is narrower than the function. | The host uses the type of the function, and cuts the value as the PS1 caller does. |
 
-The evidence for each row is in `native-plan.md`, "The 3D functions, and the
+The evidence for the other rows is in `native-plan.md`, "The 3D functions, and the
 battles". The runs there have the same GPU words as PCSX-Redux.
 
 **An open point.** The first two rows, and `STAT_SLOTS` above, use

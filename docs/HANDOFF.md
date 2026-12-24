@@ -69,6 +69,8 @@ the result in the doc it belongs to.
      program: the forest with the cards of other games, and a new save file
      that the game itself makes. Not checked by ear: the JP sound, and the
      sounds of a battle.
+   - The music after a pause was run on US only. Four tries with JP input
+     files did not open the pause menu. The drive test runs for both discs.
    - Read the "Found for the next" and "Not checked" lists in
      `native-plan.md` first. Use the Debug build.
    - A difference from the retail game needs an entry in
@@ -78,24 +80,8 @@ the result in the doc it belongs to.
    - Correct the open defects of the code review (2026-12-24). A row
      with "read" was not seen in a run. Most need a seam and an entry in
      `DIVERGENCE.md`, not a change of the matching form:
-     - `native/platform/libcd.c`: the music does not go on after a pause.
-       `Snd_ResumeXa` (`src/main/80019060.c`) sends a position that is not
-       BCD (`0xC8`). `SetPosition` accepts it, and the drive goes past the end
-       of the disc. Also, `StartSound` starts at the last Setloc, not at the
-       place of the pause, so correct both. US run with `story-us.txt`: 114
-       frames with no music, and then the start of the track. PCSX-Redux
-       refuses the position and goes on from the pause. JP has the same code
-       and was not run. `native/tests/files_test.c:351` does not find this.
-     - `native/platform/window.c`: SDL destroys the texture when the graphics
-       device is lost, and the program then stops. It ignores
-       `SDL_EVENT_RENDER_DEVICE_RESET` (tested with the same SDL calls, not
-       with the program).
      - `native/platform/sound.c`: the size in the header of `--wave` has 32
        bits, so it is wrong after 6.8 hours (read).
-     - JP: `src/job/sm/800A1E58.c:32` and `800B816C.c:30` read
-       `D_800E0350_jp[2]` as 6 and 5 entries, into `D_800E0354_jp`. GCC puts
-       4 bytes between them, also in the Debug build. clang does not
-       (symbol addresses).
      - `src/job/sm/800ADF18.c:1571` reads row 5 of a table of 4 rows, and
        `src/job/sm/800A24F4.c:57` reads 8 entries of a table of 4. They are
        correct in the Debug build, and not with GCC at `-O2` (symbol
@@ -109,8 +95,6 @@ the result in the doc it belongs to.
        result. It works because the register keeps the value.
      - `src/main/80016A44.c:12`: `Mem_Move` counts down with an unsigned
        `i >= 0`. No caller found.
-     - `native/platform/card_file.c`: a save stops the program if another
-       program holds the card file open. There is no second try.
      - Windows paths with characters outside the ANSI code page do not work,
        and Windows can select a file with a similar name.
      - `tools/check-game-data.sh` accepts `JOB/*.X`, `DT/*.DAT`, a raw memory

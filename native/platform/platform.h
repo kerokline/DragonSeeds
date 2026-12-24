@@ -28,6 +28,13 @@ void Platform_Stop(const char *format, ...) PLATFORM_FORMAT(1, 2) PLATFORM_NORET
 /* Set a function that also gets the message of a stop. The window shows it. */
 void Platform_SetStopFunction(void (*function)(const char *message));
 
+/* Tell the player about a problem that the player can correct. The result is 1 to try again, and
+   0 to stop. With no window it is always 0. The arguments are those of printf. */
+int Platform_AskAgain(const char *format, ...) PLATFORM_FORMAT(1, 2);
+
+/* Set the function that asks the player. */
+void Platform_SetAskFunction(int (*function)(const char *message));
+
 /* The state of the library function rand (libc2.c). A compare with the emulator
    can read it and set it. It is 0 when the program starts. */
 extern unsigned int gRandState;

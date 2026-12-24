@@ -27,7 +27,7 @@ void Forest_DrawWildStatus(s32 arg0, s32 arg1) {
         for (j = 0; j < 4; j++) {
             Text_DrawGlyph(D_800E472C[i][j], arg0 + j * 16, arg1 + 0x40 + i * 16, 3);
         }
-        Text_DrawGlyph(D_800E0350_jp[i], arg0 + 0x78, arg1 + 0x40 + i * 16, 3);
+        Text_DrawGlyph(STATUS_LABEL_JP(i), arg0 + 0x78, arg1 + 0x40 + i * 16, 3);
     }
     Text_DrawGlyph(8, arg0 + 0x68, arg1 + 0x10, 3);
     i = D_8010D1E0[0];

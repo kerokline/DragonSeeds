@@ -350,7 +350,20 @@ static void CheckSound(void)
     /* The sound goes on from the same place with no new position. */
     Psx_DsCommand(0x1B, NULL, NULL, -1);
     StepsToReady();
-    Expect("the place after the sound goes on", Place() - first <= 5, 1);
+    i = Place() - first; /* each question takes a frame of 2 or 3 sectors */
+    Expect("the place after the sound goes on", i >= 0 && i <= 8, 1);
+    /* The game gives a mode as the position (Snd_ResumeXa). The drive refuses it, and the
+       sound goes on from the place of the pause. */
+    Steps(20);
+    Psx_DsCommand(9, NULL, NULL, -1);
+    Clock_Step();
+    first = Place();
+    Steps(10);
+    number = Psx_DsCommand(0x1B, mode, NULL, -1);
+    Expect("the number after a position that is not a time", Psx_DsCommand(1, NULL, NULL, -1), number + 1);
+    StepsToReady();
+    i = Place() - first; /* each question takes a frame of 2 or 3 sectors */
+    Expect("the place after a position that is not a time", i >= 0 && i <= 8, 1);
     Psx_DsControl(9, NULL, answer);
     Expect("the status after the end", answer[0], 0x02);
     /* A pointer to a position puts it in the queue first. */
@@ -511,6 +524,8 @@ static int CheckStop(const char *name, const char *path)
         Psx_CdRead(1, sBuffer, 0x80);
         Psx_EnterCriticalSection();
         Psx_CdReadSync(0, NULL);
+    } else if (strcmp(name, "position") == 0) {
+        Psx_DsControl(2, (const unsigned char *)"\xC8\0\0", NULL);
     } else if (strcmp(name, "command") == 0) {
         Psx_DsControl(0x06, NULL, NULL);
     } else if (strcmp(name, "stream") == 0) {
