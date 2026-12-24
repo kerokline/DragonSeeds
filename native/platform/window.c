@@ -15,6 +15,8 @@
 #include "display.h"
 #include "gpu.h"
 #include "platform.h"
+#include "sound.h"
+#include "spu.h"
 #include "window.h"
 
 #define TITLE "Dragon Seeds"
@@ -35,6 +37,13 @@
 #define TRIGGER_HELD 8000 /* of 32767 */
 #define RUMBLE_MILLISECONDS 1000
 #define RUMBLE_FRAMES 30 /* start it again before it ends */
+
+/* The sound that waits in the host, in vertical blanks. A smaller value can make gaps. */
+#define SOUND_WAIT 4
+#define SOUND_WAIT_MAX 12
+/* The largest change of the speed of the sound. A person cannot hear it. */
+#define SOUND_CHANGE 0.005f
+#define SOUND_FRAME_BYTES 4 /* left and right */
 
 typedef struct {
     int code;
@@ -83,6 +92,8 @@ static SDL_Texture *sTexture;
 static int sTextureWidth, sTextureHeight;
 static double sNextFrame; /* the time of the next vertical blank. 0: start now */
 
+static SDL_AudioStream *sSound; /* null if the host has no audio device */
+
 static int sHasControllers;
 static HostPort sPorts[CONTROLLER_PORTS];
 static unsigned int sHeldKeys;
@@ -100,6 +111,49 @@ static void ShowStop(const char *message)
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Dragon Seeds stopped", message, sWindow);
 }
 
+/*
+ * One vertical blank of sound. The clock of the audio device is not that of the window, so
+ * the count of the samples that wait goes up or down slowly. This part changes the speed of
+ * the sound by a very small part to hold the count. The samples of the program do not change.
+ */
+static void PlaySound(const short *samples, int frames)
+{
+    static const short silence[SOUND_FRAME_MAX * 2];
+    const int target = SOUND_WAIT * SOUND_FRAME_MAX;
+    int waits = SDL_GetAudioStreamQueued(sSound) / SOUND_FRAME_BYTES;
+    float change;
+    int i;
+
+    if (waits == 0) { /* the start, or a stop of the program */
+        for (i = 0; i < SOUND_WAIT; i++) {
+            SDL_PutAudioStreamData(sSound, silence, sizeof(silence));
+        }
+        waits = target;
+    }
+    if (waits > SOUND_WAIT_MAX * SOUND_FRAME_MAX) {
+        return; /* the host does not play the sound at this time */
+    }
+    change = (float)(waits - target) / (float)target;
+    change = change < -1 ? -1 : change > 1 ? 1 : change;
+    SDL_SetAudioStreamFrequencyRatio(sSound, 1 + change * SOUND_CHANGE);
+    SDL_PutAudioStreamData(sSound, samples, frames * SOUND_FRAME_BYTES);
+}
+
+/* A computer with no audio device can also run the game. */
+static void OpenSound(void)
+{
+    static const SDL_AudioSpec form = { SDL_AUDIO_S16, 2, SPU_RATE };
+
+    if (SDL_InitSubSystem(SDL_INIT_AUDIO)) {
+        sSound = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &form, NULL, NULL);
+    }
+    if (sSound == NULL || !SDL_ResumeAudioStreamDevice(sSound)) {
+        fprintf(stderr, "The program cannot play sound: %s.\n", SDL_GetError());
+        return;
+    }
+    Sound_SetOutput(PlaySound);
+}
+
 void Window_Open(int hasControllers)
 {
     SDL_SetMainReady();
@@ -112,6 +166,7 @@ void Window_Open(int hasControllers)
     Check(SDL_SetRenderLogicalPresentation(sRenderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX),
           "set the size of the picture");
     Platform_SetStopFunction(ShowStop);
+    OpenSound();
     sHasControllers = hasControllers;
     if (hasControllers) {
         /* The keyboard is always there, so port 1 always has a controller. SDL gives an

@@ -17,6 +17,7 @@
 #include "libpad.h"
 #include "overlay.h"
 #include "platform.h"
+#include "sound.h"
 #include "sound_log.h"
 #include "window.h"
 
@@ -28,13 +29,14 @@ static void PrintHelp(FILE *out)
 {
     fprintf(out,
             "dragon-seeds-%s --data FOLDER --disc DISC [--sound-log FILE] [--gpu-log FILE]\n"
-            "                [--window] [--input FILE] [--frames COUNT] [--picture FILE]\n"
+            "                [--window] [--input FILE] [--frames COUNT] [--picture FILE] [--wave FILE]\n"
             "    Start the game with the data files in FOLDER. DISC is the .cue file of your\n"
-            "    disc, or its .bin file. The program has no sound yet.\n"
-            "    It writes each call of a sound function to the file of --sound-log, or to\n"
-            "    stderr. It writes each word for the GPU to the file of --gpu-log.\n"
+            "    disc, or its .bin file.\n"
+            "    With --wave, the program writes its sound to FILE, a WAV file.\n"
+            "    With --sound-log, it writes each call of a sound function to FILE.\n"
+            "    With --gpu-log, it writes each word for the GPU to FILE.\n"
             "    tools/native/gpulog.py compares that file with a record of the emulator.\n"
-            "    With --window, the game runs in a window at its normal speed. If not, it has no\n"
+            "    With --window, the game runs in a window with sound, at its normal speed. If not, it has no\n"
             "    window, and it runs as fast as it can. The keyboard is the controller in port 1:\n"
             "    the arrows, Z (cross), X (circle), A (square), S (triangle), Q (L1), W (R1),\n"
             "    1 (L2), 2 (R2), Enter (start), Backspace (select). The first controller of your\n"
@@ -115,6 +117,7 @@ static FILE *OpenLog(const char *path)
 int main(int argc, char **argv)
 {
     const char *data = NULL, *check = NULL, *out = NULL, *soundLog = NULL, *disc = NULL, *gpuLog = NULL;
+    const char *wave = NULL;
     const char *frames = NULL, *input = NULL;
     DiscFile boot;
     int i;
@@ -125,6 +128,7 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--out") == 0        ? &out
                              : strcmp(argv[i], "--sound-log") == 0  ? &soundLog
                              : strcmp(argv[i], "--gpu-log") == 0    ? &gpuLog
+                             : strcmp(argv[i], "--wave") == 0       ? &wave
                              : strcmp(argv[i], "--disc") == 0       ? &disc
                              : strcmp(argv[i], "--frames") == 0     ? &frames
                              : strcmp(argv[i], "--input") == 0      ? &input
@@ -151,9 +155,9 @@ int main(int argc, char **argv)
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
-    if ((soundLog != NULL || gpuLog != NULL || disc != NULL || frames != NULL || input != NULL || sHasWindow) &&
+    if ((soundLog != NULL || gpuLog != NULL || wave != NULL || disc != NULL || frames != NULL || input != NULL || sHasWindow) &&
         data == NULL) {
-        fputs("Use --sound-log, --gpu-log, --window, --input, --frames and --disc with --data.\n\n", stderr);
+        fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames and --disc with --data.\n\n", stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
@@ -178,6 +182,9 @@ int main(int argc, char **argv)
     }
     if (soundLog != NULL) {
         Sound_SetLog(OpenLog(soundLog));
+    }
+    if (wave != NULL) {
+        Sound_OpenWave(wave);
     }
     if (gpuLog != NULL) {
         sGpuLog = OpenLog(gpuLog);

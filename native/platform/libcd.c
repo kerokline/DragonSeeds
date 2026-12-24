@@ -14,8 +14,8 @@
  * waits. Here each command is complete at the next vertical blank. On the PS1 it is an
  * interrupt of the drive, at some time in that frame.
  *
- * The sound of the CD (XA) has no audio device. The drive goes through its sectors at the
- * correct speed, so the game reads the correct position and finds the end of a track.
+ * The sound of the CD (XA). The drive goes through the sectors at the correct speed, and gives
+ * those with the file and the channel of the filter to the decoder (xa.c).
  */
 #include <stddef.h>
 #include <stdio.h>
@@ -27,7 +27,10 @@
 #include "frame_clock.h"
 #include "interrupts.h"
 #include "platform.h"
+#include "sound.h"
 #include "sound_log.h"
+#include "spu.h"
+#include "xa.h"
 
 typedef struct {
     u8 minute, second, sector, track; /* BCD */
@@ -61,6 +64,7 @@ enum {
 #define STATUS_READ 0x20
 #define MODE_DOUBLE_SPEED 0x80
 #define MODE_XA_SOUND 0x40
+#define MODE_FILTER 0x08
 #define MODE_SECTOR_SIZE 0x30 /* not 0: the read gives more than the 2048 bytes */
 
 #define ANSWER_SIZE 8
@@ -72,9 +76,7 @@ enum {
 #define SPEED_FRAMES 3 /* the library waits this time after a change of the speed */
 
 #define SECTORS_IN_SECOND 75
-/* The PS1 shows 59.826 frames in one second (psx-spx, NTSC with 263 lines). PCSX-Redux gives
-   2.507 sectors for each frame at double speed, and this rate gives the same. */
-#define FRAMES_IN_1000_SECONDS 59826
+#define FRAMES_IN_1000_SECONDS CLOCK_FRAMES_IN_1000_SECONDS
 #define SECTORS_IN_1000_SECONDS (1000 * SECTORS_IN_SECOND)
 #define READ_TIMEOUT 1200 /* vertical blanks */
 
@@ -124,7 +126,8 @@ static CdReadListener sReadStarts, sReadEnds;
 /* The stream. */
 static int sStreaming;
 static CdStreamListener sStreamListener;
-static int sSound; /* the stream is a sound: no part of the program gets its sectors */
+static int sSound; /* the stream is a sound: only the decoder gets its sectors */
+static u8 sFilter[2]; /* the file and the channel of the sound */
 static int sHasTarget; /* a position came after the start of the last stream */
 
 /* The queue of LIBDS. The commands of one packet have the same number. */
@@ -200,11 +203,8 @@ static void SetPosition(const u8 *param)
     sHasTarget = 1;
 }
 
-/* The sector goes to the audio device, and there is none. */
 static void StartSound(void)
 {
-    char text[80];
-
     if (!sStreaming || sHasTarget) {
         sNext = Psx_CdPosToInt(&sPosition);
         sPart = 0;
@@ -212,8 +212,8 @@ static void StartSound(void)
     sHasTarget = 0;
     sStreaming = 1;
     sSound = 1;
-    snprintf(text, sizeof(text), "the sound of the CD from the sector %d", sNext);
-    Sound_LogNoEffect(text);
+    Xa_Start();
+    Sound_Log("the sound of the CD from the sector %d, channel %d", sNext, sFilter[1]);
 }
 
 /* The number of bytes that the drive takes with a command. */
@@ -266,7 +266,8 @@ static void DoCommand(s32 command, const u8 *param)
         sAnswer[0] = STATUS_MOTOR; /* the drive answers again when it does not read */
         break;
     case COMMAND_SETFILTER:
-        break; /* the file and the channel of the sound: they are for the audio device */
+        memcpy(sFilter, param, sizeof(sFilter));
+        break;
     case COMMAND_GET_LOC_P: {
         CdlLOC place;
 
@@ -487,10 +488,8 @@ s32 Psx_DsPacket(s32 mode, const CdlLOC *position, s32 command, DsCallback callb
    left. */
 s32 Psx_DsMix(const u8 *volume)
 {
-    char text[80];
-
-    snprintf(text, sizeof(text), "DsMix(%d, %d, %d, %d)", volume[0], volume[1], volume[2], volume[3]);
-    Sound_LogNoEffect(text);
+    Sound_Log("DsMix(%d, %d, %d, %d)", volume[0], volume[1], volume[2], volume[3]);
+    Xa_SetVolume(volume);
     return 1;
 }
 
@@ -569,30 +568,52 @@ void Cd_StartStream(int mode)
     sNext = Psx_CdPosToInt(&sPosition);
     sPart = 0;
     sStreaming = 1;
+    Xa_Start();
+}
+
+/* Give a sector to the decoder, if it has sound and the drive does not leave it out. The result
+   is 1 if the sector is a sound. */
+static int TakeSound(const u8 *raw)
+{
+    if (!(raw[DISC_RAW_SUBMODE] & DISC_SUBMODE_AUDIO)) {
+        return 0;
+    }
+    if ((sMode & MODE_XA_SOUND) &&
+        (!(sMode & MODE_FILTER) || (raw[DISC_RAW_FILE] == sFilter[0] && raw[DISC_RAW_CHANNEL] == sFilter[1]))) {
+        Xa_PlaySector(raw);
+    }
+    return 1;
 }
 
 static void ReadStream(void)
 {
-    u8 data[DISC_SECTOR_SIZE];
+    u8 raw[DISC_RAW_SIZE];
 
     sPart += sMode & MODE_DOUBLE_SPEED ? 2 * SECTORS_IN_1000_SECONDS : SECTORS_IN_1000_SECONDS;
     while (sPart >= FRAMES_IN_1000_SECONDS && sStreaming) {
-        int submode = Disc_ReadSector(sNext, data);
-
+        Disc_ReadRawSector(sNext, raw);
         sPart -= FRAMES_IN_1000_SECONDS;
         sNext++;
-        if (!(submode & DISC_SUBMODE_AUDIO) && sStreamListener != NULL) {
-            sStreamListener(data);
+        if (!TakeSound(raw) && sStreamListener != NULL) {
+            sStreamListener(raw + DISC_RAW_DATA);
         }
     }
 }
 
-/* The sectors of a sound go by. */
+/* The sectors of a sound go by. The game stops the drive after the end of the sound. */
 static void PlaySound(void)
 {
+    u8 raw[DISC_RAW_SIZE];
+
     sPart += sMode & MODE_DOUBLE_SPEED ? 2 * SECTORS_IN_1000_SECONDS : SECTORS_IN_1000_SECONDS;
-    sNext += sPart / FRAMES_IN_1000_SECONDS;
-    sPart %= FRAMES_IN_1000_SECONDS;
+    while (sPart >= FRAMES_IN_1000_SECONDS) {
+        sPart -= FRAMES_IN_1000_SECONDS;
+        if (sNext < Disc_SectorCount()) {
+            Disc_ReadRawSector(sNext, raw);
+            TakeSound(raw);
+        }
+        sNext++;
+    }
 }
 
 /* One vertical blank goes by: the drive gives the sectors of that time. */
@@ -697,10 +718,24 @@ s32 Psx_CdReadSync(s32 mode, u8 *result)
     }
 }
 
-/* The library also starts the drive and sets the volume of the CD sound to the
-   largest value. That volume is for the sound part. */
+/* The function CD_initvol: the CD is on, with the full volume. */
+static void StartVolume(void)
+{
+    static const u8 volume[4] = { 0x80, 0, 0x80, 0 };
+
+    if (Sound_Read(SPU_MAIN_NOW) == 0 && Sound_Read(SPU_MAIN_NOW + 2) == 0) {
+        Sound_Write(SPU_MAIN_LEFT, 0x3FFF);
+        Sound_Write(SPU_MAIN_RIGHT, 0x3FFF);
+    }
+    Sound_Write(SPU_CD_LEFT, 0x3FFF);
+    Sound_Write(SPU_CD_RIGHT, 0x3FFF);
+    Sound_Write(SPU_CONTROL, 0xC001);
+    Xa_SetVolume(volume);
+}
+
 s32 Psx_DsInit(void)
 {
+    StartVolume();
     Psx_ResetCallback();
     memset(&sPosition, 0, sizeof(sPosition));
     memset(sAnswer, 0, sizeof(sAnswer));

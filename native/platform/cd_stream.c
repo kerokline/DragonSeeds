@@ -22,7 +22,6 @@
 #include "frame_clock.h"
 #include "interrupts.h"
 #include "platform.h"
-#include "sound_log.h"
 
 typedef struct {
     u16 state;  /* on the disc: STREAM_ID */
@@ -49,7 +48,6 @@ enum {
 };
 
 #define MODE_SPECIAL 0x20 /* not ready */
-#define MODE_XA_SOUND 0x40
 #define MODE_STREAM 0x100
 
 typedef void (*StreamCallback)(void);
@@ -255,9 +253,6 @@ s32 Psx_CdRead2(s32 mode)
     if (!(mode & MODE_STREAM) || (mode & MODE_SPECIAL)) {
         Platform_Stop("The game called CdRead2 with the mode 0x%X. "
                       "The native build does not have this mode yet.", (unsigned int)mode);
-    }
-    if (mode & MODE_XA_SOUND) {
-        Sound_LogNoEffect("CdRead2: the sound of the movie");
     }
     Cd_SetStreamListener(TakeSector);
     Cd_StartStream(mode & 0xFF);
