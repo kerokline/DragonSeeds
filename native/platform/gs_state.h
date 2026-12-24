@@ -36,4 +36,7 @@ typedef struct {
 
 extern GsState gGs;
 
+/* Make the camera VIEW follow the system SUPER (GsSetRefView2, libgs_3d.c). */
+void Gs_FollowSystem(GsCOORDINATE2 *super);
+
 #endif

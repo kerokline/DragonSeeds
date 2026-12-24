@@ -36,6 +36,8 @@ LOAD_START = [(1, 0x04000000), (0, 0x01000000), (0, 0xA0000000)]
 # because ResetGraph writes it directly to the port.
 RESET = 0x00000000
 QUERY = 0x10
+# ResetGraph(1) also writes these two directly to the port: stop the transfer, clear the FIFO.
+END_WORK = [(1, 0x02000000), (1, 0x01000000)]
 
 # One part of a movie picture: 16 pixels of 24 bits, in pixels of 16 bits.
 MOVIE_PART = [24, 240]
@@ -79,6 +81,9 @@ def read_log(path):
     control, lists, loads = [], [], []
     at = 0
     while at < len(words):
+        if words[at:at + 2] == END_WORK:
+            at += 2
+            continue
         if words[at:at + 3] != LOAD_START:
             port, word = words[at]
             # ClearImage asks the GPU for its settings. The record does not have these

@@ -20,14 +20,17 @@ void Reception_Menu(void) {
     /* Set only in the first block, but read in a later one. GCC 2.8.1
        keeps the constant as a REG_EQUIV of `k` and loads it again at the
        add (`lui; addu`), so the retail code always adds 0x80000000. With
-       the constant written at the add, cse makes a `subu`. A native build
-       must set `k` on each path (it reads an unset local here). */
+       the constant written at the add, cse makes a `subu`. A host build
+       has no such constant, so it sets `k` on each path below. */
     s32 k;
     s16 i;
     s32 sel;
     Unk24 *p;
     Unk24 *q;
 
+#ifndef PSX
+    k = 0x80000000;
+#endif
     if (gReceptionStep < 0 && gFade.unk6 == 0) {
         gReceptionStep &= 0x7FFFFFFF;
         if (gFade.unk0 != 0) {

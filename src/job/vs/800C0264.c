@@ -1,40 +1,28 @@
 #include "vs.h"
 
-typedef struct {
-    u8 pad0[0x18];
-    s32 t[3];
-    u8 pad24[0x2C];
-} Struct_Mat;
-
-typedef struct {
-    u8 pad0[0x18];
-    s32 y;
-    s32 z;
-} Struct_Vec;
-
-void GsInitCoordinate2(s32 arg0, Struct_Mat *arg1);
+void GsInitCoordinate2(GsCOORDINATE2 *super, GsCOORDINATE2 *c);
 s32 rcos(s32 arg0);
 s32 rsin(s32 arg0);
-void GsGetLs(Struct_Mat *arg0, Struct_Vec *arg1);
+void GsGetLs(GsCOORDINATE2 *c, MATRIX *m);
 void SetDrawArea(ClipArea *arg0, Rect *arg1);
 void AddPrim(u32 *arg0, ClipArea *arg1);
 
 /* US 0x800C0264. JP (JP disc) sets the rect fields in field order: x, y,
    w, h. The effect is the same. */
 void Battle_ClipFloorToHorizon(void) {
-    Struct_Vec v;
-    Struct_Mat m;
+    MATRIX v;
+    GsCOORDINATE2 m;
     s32 a;
     s32 c;
 
     GsInitCoordinate2(0, &m);
     c = rcos(D_8008D610[5] + 0x800);
-    m.t[1] = 0x104;
-    m.t[0] = ((c * 0x10CC) >> 12) + D_800FBA10.unkC;
-    m.t[2] = ((rsin(D_8008D610[5] + 0x800) * 0x10CC) >> 12) + D_800FBA10.unk14;
+    m.coord.t[1] = 0x104;
+    m.coord.t[0] = ((c * 0x10CC) >> 12) + D_800FBA10.unkC;
+    m.coord.t[2] = ((rsin(D_8008D610[5] + 0x800) * 0x10CC) >> 12) + D_800FBA10.unk14;
     GsGetLs(&m, &v);
-    if (v.z != 0) {
-        a = v.y * 500 / v.z;
+    if (v.t[2] != 0) {
+        a = v.t[1] * 500 / v.t[2];
     } else {
         a = D_8008D610[7];
     }

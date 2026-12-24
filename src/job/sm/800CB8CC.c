@@ -14,6 +14,11 @@ void Dlg_ResetText(void);
 void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
+#ifndef PSX
+/* The two boosts of the Nursery on a host (sm.h). */
+u8 gNurseryBoostsHost[3];
+#endif
+
 /* US 0x800CB8CC */
 void Lab_Init(void) {
     Sprite_Init(&gSprites[6], 0x1000000, 0, 0, 0, 0x2C0, 0x1F0);

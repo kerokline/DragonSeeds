@@ -7,7 +7,7 @@ void Mem_Clear(void *arg0, s32 arg1);
 s32 Menu_DrawChoices(s32 sel, s32 row, s32 count);
 s32 Rng_Range(s32 arg0);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-void Text_DrawGlyphOt2(s16 arg0, s16 arg1, s16 arg2);
+void Text_DrawGlyphOt2(s16 arg0, PS1_PARAM(s16, s32) arg1, PS1_PARAM(s16, s32) arg2);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                         s32 arg6, s32 arg7, s32 arg8);
 void GsSortPoly(void *arg0, void *arg1, s32 arg2);
@@ -133,13 +133,14 @@ void Biobank_Cells(void) {
                     D_8010DAB8.y2 = row * 0x12 - 0x50;
                     D_8010DAB8.x3 = col * 0x60 + BC_CELL_X1;
                     D_8010DAB8.y3 = row * 0x12 - 0x50;
-                    Text_DrawGlyphOt2(row + col * 8 + BC_NUM_GLYPH, col * 0x60 + BC_NUM_X, row * 0x12 + 0x18);
+                    Text_DrawGlyphOt2(row + col * 8 + BC_NUM_GLYPH, PS1_ARG(s16, col * 0x60 + BC_NUM_X),
+                                      PS1_ARG(s16, row * 0x12 + 0x18));
                     if (gSave[0].unk320[col * 8 + row + 1].unk0 != 0) {
                         for (j = 0; j < BC_NAME_LEN; j++) {
                             if (gSave[0].unk320[col * 8 + row + 1].unk4[j] != 0) {
                                 Text_DrawGlyphOt2(gSave[0].unk320[col * 8 + row + 1].unk4[j],
-                                                  col * 0x60 + BC_NAME_X + j * BC_GLYPH_W,
-                                                  row * 0x12 + 0x18);
+                                                  PS1_ARG(s16, col * 0x60 + BC_NAME_X + j * BC_GLYPH_W),
+                                                  PS1_ARG(s16, row * 0x12 + 0x18));
                             }
                         }
                     }

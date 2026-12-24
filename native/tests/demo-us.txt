@@ -1,0 +1,7 @@
+# The demo battle of the US disc: the start, the title with no button, and the battle.
+port 1 digital
+60 start
+62 -
+200 start
+202 -
+2900 end
