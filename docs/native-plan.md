@@ -1068,11 +1068,21 @@ python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
   - `Nursery_MakeDragon` writes nine values to `float v[8]`. A host has nine entries.
 - **The Lab after the first battle.** `lab-us.txt` (to the pass 12,500) and `lab-jp.txt` (to the
   pass 12,000) go to the Nursery and use the two boosts and the nine values. The words in lists
-  are the same as in PCSX-Redux with GCC and clang in WSL: 26,832,486 on US and 23,298,568 on
+  are the same as in PCSX-Redux with GCC and clang in WSL, and clang on Windows: 26,832,486 on US and 23,298,568 on
   JP. The control words and the images are the same too. One type of difference stays: the high
   halves of the last two texture words of some quads (some thousands of words, and the number
   changes with the compiler). The game never writes these halves, and the GPU does not use
   them. `gpulog.py` counts them as differences.
+- **Ten functions had a declaration that is narrower than the function** (the owner permitted the
+  change, 2026-12-23). `800D6EE4.c` declared `Breed_DrawNumber` with a `u8`, and the function
+  takes an `s32`. A PS1 caller fills the register. Clang on Windows gives only the low 8 bits,
+  so the Lab drew too many digits there. `PS1_PARAM` and `PS1_ARG` (`include/ps1_addr.h`) give
+  the host the type of the function, and cut the value as the PS1 caller does. The 8 images are
+  the same on US and JP. The others are `Shop_DrawGearStats`, `Text_DrawGlyphOt2`,
+  `Text_SetGlyphSprite`, `Tim_LoadAt`, `Mdec_StartDmaIn`, `Fx_DrawChargeAqua10`,
+  `Fx_DrawChargeFire10`, `Fx_DrawChargeStorm10` and `Fx_DrawCriticalArcs`. The prototypes that
+  GCC writes with `-aux-info` show no other game function of this type on the two discs. Some
+  library functions have it too, and the platform layer cuts these values itself.
 - **`MoveImage` sent one word too many** (`0x01000000`). The library does not send it. This run
   is the first one that found it.
 - **Other messages of the sanitizers, with no effect.** `8009FCE0.c` reads the entry -1 of a
@@ -1091,14 +1101,6 @@ python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
 
 **Found for the next parts.**
 
-- **On Windows, the Lab draws too many digits in the panel of the numbers.** `800D6EE4.c`
-  declares `Breed_DrawNumber` with a `u8`, and the function takes an `s32`. Clang on Windows
-  gives only the low 8 bits, so the function reads other bits above them. The builds in WSL do
-  not have the difference. A search found ten functions with a declaration that is narrower than
-  the function: `Breed_DrawNumber`, `Shop_DrawGearStats`, `Text_DrawGlyphOt2`,
-  `Text_SetGlyphSprite`, `Tim_LoadAt`, `Mdec_StartDmaIn`, `Fx_DrawChargeAqua10`,
-  `Fx_DrawChargeFire10`, `Fx_DrawChargeStorm10` and `Fx_DrawCriticalArcs`. Only the first one
-  has a measured effect.
 - The square button goes on through the opening. Cross, circle, triangle, start, down and R1 do not.
 
 #### The sound functions with no effect

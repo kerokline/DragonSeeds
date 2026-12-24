@@ -4,7 +4,7 @@
 void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
-void Breed_DrawNumber(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void Breed_DrawNumber(PS1_PARAM(s16, s32) arg0, s16 arg1, s16 arg2, s32 arg3);
 void Breed_DrawSpecialCount(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
 void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5, s16 arg6);
 

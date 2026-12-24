@@ -1,7 +1,7 @@
 #include "common.h"
 #include "exe.h"
 
-void Text_SetGlyphSprite(s16 id, s16 x, s16 y, GsSPRITE *sp);
+void Text_SetGlyphSprite(s16 id, PS1_PARAM(s16, s32) x, PS1_PARAM(s16, s32) y, GsSPRITE *sp);
 void GsSortSprite(GsSPRITE *sp, GsOT *ot, s32 pri);
 
 /* US 0x8001B490 */
@@ -19,7 +19,7 @@ void Text_DrawGlyph(s16 id, s16 x, s16 y, u32 mode) {
     if (id < 0x5AD) {
         Text_SetGlyphSprite(id, x, y, &gTextSprite);
     } else {
-        Text_SetGlyphSprite(id, x, y + 2, &gTextSprite);
+        Text_SetGlyphSprite(id, x, PS1_ARG(s16, y + 2), &gTextSprite);
     }
 #endif
     sel = mode >> 16;

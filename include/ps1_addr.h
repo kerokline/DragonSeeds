@@ -59,4 +59,23 @@ unsigned int Ps1_LinkOf(const void *place);
 #define PS1_INDEX(index) ((index) & 0x7FFFFFFF)
 #endif
 
+/*
+ * A parameter that a declaration gives a narrower type than the function has. The caller on
+ * the PS1 cuts the value to the narrow type and fills the register. A host does not have to
+ * fill the register, and then the function reads bits with no value.
+ *
+ *   void Number_Draw(PS1_PARAM(u8, s32) value);     the function takes an s32
+ *   Number_Draw(PS1_ARG(u8, a + b));                only if the argument is wider than u8
+ *
+ * PS1 build (PSX): the narrow type, and the plain argument. Host build: the type of the
+ * function, and the argument cut to the narrow type.
+ */
+#ifdef PSX
+#define PS1_PARAM(narrow, wide) narrow
+#define PS1_ARG(narrow, value) (value)
+#else
+#define PS1_PARAM(narrow, wide) wide
+#define PS1_ARG(narrow, value) ((narrow)(value))
+#endif
+
 #endif

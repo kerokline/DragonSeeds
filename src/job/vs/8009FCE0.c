@@ -60,12 +60,12 @@ typedef struct {
 
 void Model_SetObjPos(GsDOBJ2 *obj, s32 x, s32 y, s32 z);
 void *memset(void *arg0, s32 arg1, s32 arg2);
-void Fx_DrawChargeFire10(s16 arg0);
-void Fx_DrawChargeAqua10(s16 arg0);
-void Fx_DrawChargeStorm10(s16 arg0);
+void Fx_DrawChargeFire10(PS1_PARAM(s16, s32) arg0);
+void Fx_DrawChargeAqua10(PS1_PARAM(s16, s32) arg0);
+void Fx_DrawChargeStorm10(PS1_PARAM(s16, s32) arg0);
 void Fx_DrawShotLarge(s32 arg0, s32 arg1, s32 arg2);
 void Fx_DrawAuraMotes(s16 arg0);
-void Fx_DrawCriticalArcs(s16 arg0);
+void Fx_DrawCriticalArcs(PS1_PARAM(s16, s32) arg0);
 void Fx_DrawVirtualRing(void);
 
 #ifdef VERSION_JP

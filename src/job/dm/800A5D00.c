@@ -7,7 +7,7 @@ void GsSortSprite(GsSPRITE *, GsOT *, s32);
 void GsSortBoxFill(GsSPRITE *, GsOT *, s32);
 void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-void Text_DrawGlyphOt2(s16, s16, s16);
+void Text_DrawGlyphOt2(s16, PS1_PARAM(s16, s32), PS1_PARAM(s16, s32));
 void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void Box_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
@@ -247,7 +247,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
     }
     for (i = 0; i < 6; i++) {
-        Text_DrawGlyphOt2(gPlayerNameCodes[i], bx + i * 14, by);
+        Text_DrawGlyphOt2(gPlayerNameCodes[i], PS1_ARG(s16, bx + i * 14), PS1_ARG(s16, by));
     }
     for (i = 0; i < 6; i++) {
         if (gNameEntryCursor.len == i) {
@@ -490,7 +490,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
     }
     for (i = 0; i < 10; i++) {
-        Text_DrawGlyphOt2(gPlayerNameCodes[i], bx + i * 8, by);
+        Text_DrawGlyphOt2(gPlayerNameCodes[i], PS1_ARG(s16, bx + i * 8), PS1_ARG(s16, by));
     }
     for (i = 0; i < 10; i++) {
         if (gNameEntryCursor.len == i) {
