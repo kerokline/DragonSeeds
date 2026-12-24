@@ -880,6 +880,7 @@ static void CheckRecord(const char *path)
 #define CELL_COUNT 384
 #define KIND_MAX 16
 
+/* The words of a line. The result is their count. */
 static int SendLine(const char *text)
 {
     unsigned int word;
@@ -892,16 +893,137 @@ static int SendLine(const char *text)
     return count;
 }
 
-/* Compare each cell. The kinds with the name open-* have a known difference, and the kinds
-   near-* have slopes that the emulator rounds in another way. The test only counts the
-   pixels of these kinds (docs/native-plan.md). A kind near-* can have two wrong pixels in
-   1,000. */
+/* The words before the drawing command of a cell, and the bits that the test clears. */
+enum { WORD_MODE = 3, WORD_MASK = 5, WORD_COMMAND = 6, WORD_COUNT = 6 + 12 };
+#define DITHER 0x200u
+#define TRANSPARENT 0x02000000u
+#define SET_MASK 1u
+
+typedef unsigned short Cell[CELL][CELL];
+
+static unsigned short sExpected[GPU_VRAM_HEIGHT][GPU_VRAM_WIDTH];
+
+static void CopyCell(Cell to, int left, int top)
+{
+    int y;
+
+    for (y = 0; y < CELL; y++) {
+        memcpy(to[y], &gGpuVram[top + y][left], sizeof(to[y]));
+    }
+}
+
+/* Draw a command again on the first picture of its cell. */
+static void DrawAgain(Cell to, const Cell start, int left, int top, const unsigned int *words, int count)
+{
+    int y, i;
+
+    for (y = 0; y < CELL; y++) {
+        memcpy(&gGpuVram[top + y][left], start[y], sizeof(start[y]));
+    }
+    for (i = 0; i < count; i++) {
+        Gpu_Write(words[i]);
+    }
+    CopyCell(to, left, top);
+}
+
+/* 1 if IS (5 bits) is a mix of BACK and FRONT in the emulator or in the native model. With no
+   dither, the emulator mixes a texture before it limits the front to 31 and before it drops
+   all low bits. FRONT is the color after that, so 31 can be up to 62. In the mode 3 it also
+   drops two bits of the texture first. In the modes 1 and 2 this changes no result. */
+static int CanMix(int mode, int back, int front, int is)
+{
+    int most = front == 31 ? 62 : front, low, high;
+
+    switch (mode) {
+    case 0: low = (back + front) / 2, high = (back + most + 1) / 2; break;
+    case 1: low = high = back + front; break;
+    case 2: low = high = back - front; break;
+    default: low = back + front / 4 - 2, high = back + most / 4; break;
+    }
+    low = low < 0 ? 0 : low > 31 ? 31 : low;
+    high = high < 0 ? 0 : high > 31 ? 31 : high;
+    return is >= low && is <= high;
+}
+
+/* The kinds open-*: the emulator uses another rule for one part of the command
+   (docs/native-plan.md). Draw the command with no such part, and find a cause for each pixel
+   that still has a difference. The result is the count of the pixels with no cause.
+
+   open-line, open-dither: the emulator has no dither here, so draw with no dither.
+   open-mix, open-dither: a pixel that mixes can have the colors of CanMix, and no other pixel
+   can have a difference.
+   open-both: the emulator uses the color of a pixel also for the next one, so the pixel
+   before a wrong one is correct. */
+static int CountNoCause(const char *kind, const char *text, const Cell start, int left, int top,
+                        int *ditheredPixels)
+{
+    unsigned int words[WORD_COUNT];
+    Cell drawn, plain, front;
+    int isBoth = strncmp(kind, "open-both ", 10) == 0;
+    int hasDither, isMixed, steps, mode, x, y, i, count = 0, noCause = 0, dithered = 0;
+
+    while (count < WORD_COUNT && NextWord(&text, &words[count])) {
+        count++;
+    }
+    if (count <= WORD_COMMAND || words[WORD_MODE] >> 24 != 0xE1 || words[WORD_MASK] >> 24 != 0xE6) {
+        printf("ERROR: the record is not correct.\n");
+        exit(2);
+    }
+    hasDither = (words[WORD_MODE] & DITHER) != 0;
+    isMixed = (words[WORD_COMMAND] & TRANSPARENT) != 0;
+    mode = (int)(words[WORD_MODE] >> 5 & 3);
+    /* The dither adds -4 to 3, and one step of a color is 8. The two triangles of a quad can
+       overlap, and then a pixel can mix two times. */
+    steps = isMixed ? 2 : 1;
+    CopyCell(drawn, left, top);
+    words[WORD_MODE] &= ~DITHER;
+    DrawAgain(plain, start, left, top, words, count);
+    /* The colors before the mix. The highest bit tells which pixels mix. */
+    words[WORD_COMMAND] &= ~TRANSPARENT;
+    words[WORD_MASK] &= ~SET_MASK;
+    DrawAgain(front, start, left, top, words, count);
+    for (y = 0; y < CELL; y++) {
+        for (x = 0; x < CELL; x++) {
+            unsigned int is = plain[y][x], expected = sExpected[top + y][left + x];
+            int hasCause;
+
+            for (i = 0; i < 15; i += 5) {
+                int change = (int)(drawn[y][x] >> i & 0x1F) - (int)(is >> i & 0x1F);
+
+                Expect("the dither changes a color by too many steps", change < -steps || change > steps, 0);
+            }
+            dithered += drawn[y][x] != is;
+            if (is == expected) {
+                continue;
+            }
+            hasCause = ((is ^ expected) & 0x8000) == 0;
+            if (isBoth) {
+                hasCause = hasCause && x > 0 && plain[y][x - 1] == sExpected[top + y][left + x - 1];
+            } else {
+                hasCause = hasCause && isMixed && strncmp(kind, "open-line ", 10) != 0 && (front[y][x] & 0x8000);
+                for (i = 0; i < 15; i += 5) {
+                    int back = start[y][x] >> i & 0x1F, own = front[y][x] >> i & 0x1F;
+
+                    hasCause = hasCause && CanMix(mode, back, own, (int)(expected >> i & 0x1F)) &&
+                               CanMix(mode, back, own, (int)(is >> i & 0x1F));
+                }
+            }
+            noCause += !hasCause;
+        }
+    }
+    Expect("a dither that is off", !hasDither && dithered != 0, 0);
+    *ditheredPixels += dithered;
+    return noCause;
+}
+
+/* Compare each cell. The kinds near-* have slopes that the emulator rounds in another way,
+   and the kinds open-* have a known difference (CountNoCause). In a kind with slopes, two
+   pixels in 1,000 can be wrong or have no cause. In the other kinds, none can. */
 static void CheckDraw(const char *path)
 {
-    static unsigned short expected[GPU_VRAM_HEIGHT][GPU_VRAM_WIDTH];
     struct {
         char name[24];
-        int cells, wrongCells, wrongPixels;
+        int cells, wrongCells, wrongPixels, noCause, dithered;
     } kinds[KIND_MAX];
     Lines setup = { "setup", NULL, 0 }, draws = { "draw", NULL, 0 };
     const char *text;
@@ -914,12 +1036,14 @@ static void CheckDraw(const char *path)
     while ((text = NextLine(&setup)) != NULL) {
         SendLine(text);
     }
-    ReadVram("end", expected);
+    ReadVram("end", sExpected);
     while ((text = NextLine(&draws)) != NULL) {
         int left = (draws.count - 1) % CELL_COLUMNS * CELL, top = (draws.count - 1) / CELL_COLUMNS * CELL;
         int length = (int)strcspn(++text, " ");
         int wrong = 0, wrongX = 0, wrongY = 0;
+        Cell start;
 
+        CopyCell(start, left, top);
         SendLine(text + length);
         for (i = 0; i < count && (strncmp(kinds[i].name, text, (size_t)length) != 0 || kinds[i].name[length] != '\0');
              i++) {
@@ -934,7 +1058,7 @@ static void CheckDraw(const char *path)
         }
         for (y = top; y < top + CELL; y++) {
             for (x = left; x < left + CELL; x++) {
-                if (gGpuVram[y][x] != expected[y][x] && wrong++ == 0) {
+                if (gGpuVram[y][x] != sExpected[y][x] && wrong++ == 0) {
                     wrongX = x;
                     wrongY = y;
                 }
@@ -942,21 +1066,29 @@ static void CheckDraw(const char *path)
         }
         kinds[i].cells++;
         kinds[i].wrongPixels += wrong;
-        if (wrong != 0) {
-            kinds[i].wrongCells++;
-            if (strncmp(text, "open-", 5) != 0 && strncmp(text, "near-", 5) != 0) {
+        kinds[i].wrongCells += wrong != 0;
+        if (strncmp(text, "open-", 5) == 0) {
+            kinds[i].noCause += CountNoCause(text, text + length, start, left, top, &kinds[i].dithered);
+        } else {
+            kinds[i].noCause += wrong;
+            if (wrong != 0 && strncmp(text, "near-", 5) != 0) {
                 printf("ERROR: %d pixels of the cell %d are wrong. The first is (%d, %d): %04x, not %04x. %.*s\n", wrong,
                        draws.count - 1, wrongX - left, wrongY - top, gGpuVram[wrongY][wrongX],
-                       expected[wrongY][wrongX], (int)strcspn(text, "\r\n"), text);
+                       sExpected[wrongY][wrongX], (int)strcspn(text, "\r\n"), text);
                 sErrors++;
             }
         }
     }
     for (i = 0; i < count; i++) {
-        printf("%-16s %3d commands, %3d with a difference, %5d pixels\n", kinds[i].name, kinds[i].cells,
-               kinds[i].wrongCells, kinds[i].wrongPixels);
-        if (strncmp(kinds[i].name, "near-", 5) == 0) {
-            Expect("too many wrong pixels", kinds[i].wrongPixels > kinds[i].cells * CELL * CELL / 500, 0);
+        const char *name = kinds[i].name;
+        int hasSlopes = strncmp(name, "near-", 5) == 0 || strcmp(name, "open-dither") == 0 || strcmp(name, "open-both") == 0;
+        int limit = hasSlopes ? kinds[i].cells * CELL * CELL / 500 : 0;
+
+        printf("%-16s %3d commands, %3d with a difference, %5d pixels, %3d with no known cause (limit %d)\n", name,
+               kinds[i].cells, kinds[i].wrongCells, kinds[i].wrongPixels, kinds[i].noCause, limit);
+        Expect("too many wrong pixels", kinds[i].noCause > limit, 0);
+        if (strcmp(name, "open-dither") == 0 || strcmp(name, "open-line") == 0) {
+            Expect("no pixel with a dither", kinds[i].dithered == 0, 0);
         }
     }
     Expect("the count of the commands", (unsigned int)draws.count, CELL_COUNT);

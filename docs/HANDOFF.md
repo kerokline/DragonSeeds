@@ -84,15 +84,9 @@ the result in the doc it belongs to.
      `DIVERGENCE.md`, not a change of the matching form:
      - Windows paths with characters outside the ANSI code page do not work,
        and Windows can select a file with a similar name.
-     - `native/tests/picture_test.c` (`CheckDraw`) has no limit for the four
-       `open-*` kinds, so a wrong rule there passes. The battles compare
-       words, not pixels. A replay of four points of the demo battle gave
-       2,071 to 5,305 different pixels, 94 to 97 % of them from the known
-       differences of the emulator.
-     - The test `movie-record` (`-DMOVIE_RECORD=<file>`) stops with "The CD gives
-       more sound than the program plays" on both discs. The test does not take
-       the sound of the movie, so the buffer of `native/platform/xa.c` fills
-       (2026-12-24). The program itself plays the movie.
+     - The battles compare words, not pixels. A replay of four points of the
+       demo battle gave 2,071 to 5,305 different pixels, 94 to 97 % of them
+       from the known differences of the emulator.
    - Declarations still disagree between files: 108 of 555 shared functions
      and 3 of 2,311 shared objects. 9 functions mix a pointer and an integer
      (`tools/native/spike.py --version us --cc clang`, 2026-12-24). Each

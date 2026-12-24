@@ -790,6 +790,24 @@ build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --f
     pixels. Its comment calls this an approximation.
   - It makes the change for one pixel with fewer bits (`near-*`). The test fails if more
     than 2 of 1,000 pixels have a difference.
+- **The limits of the kinds `open-*`** (2026-12-24, records of US with seed 1 and JP with seed
+  2). The test draws each command again with no dither, and again with no mix. Then it finds a
+  cause for each pixel that is still different. `CountNoCause` in `picture_test.c` has the rules:
+
+| Kind | Different pixels, US and JP | With no known cause, US and JP | Limit for each disc | What the test permits |
+|---|---|---|---|---|
+| `open-line` | 101, 137 | 0, 0 | 0 | The dither of the native model |
+| `open-mix` | 74, 387 | 0, 0 | 0 | In a pixel that mixes, the later limit and loss of bits of the emulator |
+| `open-dither` | 1,757, 2,347 | 14, 24 | 55 (2 of 1,000) | The two causes above, and slopes as in `near-*` |
+| `open-both` | 1,290, 1,591 | 24, 5 | 55 (2 of 1,000) | The color of the pixel before it, and slopes as in `near-*` |
+
+  The dither can change a color by one step for each time that the pixel mixes, and it must
+  change some pixels. Ten wrong rules in a copy of `gpu.c` show that the limits work: nine
+  fail now. Before, three of these nine passed.
+- **What these limits do not show.** The emulator has no dither in `open-line` and `open-dither`,
+  so no record shows the pattern there. The tenth wrong rule used the color of the step before, only
+  in lines with a dither. It passes. The kinds `near-shaded` and `near-both` compare the
+  same pattern with the emulator.
 - **Not a proof against a PS1.** The records come from an emulator. A record from a PS1 can
   settle the known differences.
 - **Tests.** All 42 tests pass with GCC in WSL, with the sanitizers of clang, and with clang
@@ -1320,6 +1338,19 @@ The second part of the corrections (2026-12-24, US and JP):
   that fails is `movie-record`, which also fails without these changes (HANDOFF). With GCC at
   `-O2` all 86 tests pass (US).
 - **Not checked.** A run that goes to the three places with a seam. No input file goes there.
+
+The third part, the picture and movie tests (2026-12-24, US and JP):
+
+- **The kinds `open-*`** of `picture-test draw` have limits ("The sprites and the polygons"
+  above).
+- **`movie-record`** did not take the sound of the movie. The buffer of `xa.c` has 32,768
+  samples, and it was full at the vertical blank 45. The test starts the sound chip now, as the
+  program does. The 59 frames of the record have 0 errors on the two discs. `movie-test frames`
+  had the same defect. It stopped after 11 pictures, and it writes all 70 now.
+- **Checks.** With all records, all 98 tests pass with clang on Windows, and all 94 with GCC in WSL,
+  for the two discs. These counts include `picture-draw` and `picture-sort`, which the counts
+  above do not.
+- **Not checked.** The pixels of a battle (HANDOFF).
 
 ### 5. Ready for the compare
 
