@@ -80,7 +80,7 @@ build/native/us/gcc/dragon-seeds-us
 - `native/platform/psyq_api.h` gives each PsyQ name the prefix `Psx_`. No
   name that the program defines is also a name of glibc (`nm` compare).
 - The exe names an overlay thing with the mark `IN_IMAGE`. New marks: the VS
-  function `func_800B9644` and the VS object `D_800EE5B8`.
+  function `Battle_RunFrame` (`0x800B9644`) and the VS object `D_800EE5B8`.
 - `include/gte.h` has the 7 GTE macros that six VS files had as their own asm
   statements. All six files kept their match.
 - Two SM objects had no definition: `gShopGearKind` (US `0x800F874D`) and
@@ -104,7 +104,7 @@ same three compilers, and it stops at `EnterCriticalSection` with exit code
 3. The cause of the first stop of `names.py` was a JP name for the VS object
 `D_800EE5B8` in `src/main/80017104.c`. The exe gets the address of that
 object from `config/overlay_funcs.symbol_addrs.jp.txt` now, with the VS
-function `func_800B9644`.
+function `Battle_RunFrame`.
 
 **Found for the next milestones.**
 
@@ -843,8 +843,9 @@ python3 tools/native/gpulog.py build/native/full-us.txt <the file of --gpu-log>
   - `Snd_XaPositionCallback` had the pointer to the answer in an `s32`. It is an `sptr` now.
   - `Title_Run` cleared the second save block through a field of the first one. It uses
     `gSave[1]` now.
-  - `func_800B9644` (VS) uses a phase with bit 31 set as an index. The PS1 address drops that
-    bit. The product has a cast to 32 bits now, so a 64-bit host drops it too.
+  - `Battle_RunFrame` (VS) uses a phase with bit 31 set as an index. The PS1
+    address drops that bit. The product has a cast to 32 bits now, so a
+    64-bit host drops it too.
 - **Tests.** `files-test` has checks of the queue and of the sound, and three more stops. All
   45 tests pass with GCC in WSL, with the sanitizers of clang, and with clang on Windows, for
   the two discs.

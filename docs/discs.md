@@ -189,13 +189,13 @@ now builds for both discs from one C file. Only 19 files need a
 |---|---|---|
 | None | 148 | |
 | Constant: positions, sizes, counts, limits | 5 | `JOB/DM.X` `0x800A7564`: 12 rows on JP, 17 on US |
-| Logic | 13 | Exe `0x8001A938`: a US-only update of `D_800884DC`. `JOB/SM.X` `0x800C62E8`: a US-only test of `D_8005ACA8` |
+| Logic | 13 | Exe `0x8001A938`: a US-only update of `gSndActive` (`0x800884DC`). `JOB/SM.X` `0x800C62E8`: a US-only test of `gPadPaused` (`0x8005ACA8`) |
 | Constant and logic | 1 | `JOB/VS.X` `0x800BFEB8`: JP skips on the Start button only |
 | Text | 0 | |
 | Data | 0 | |
 
 Most logic differences are small US additions. The US code updates
-`D_800884DC` and tests `D_8005ACA8`, and the JP code does neither. Neither
+`gSndActive` and tests `gPadPaused`, and the JP code does neither. Neither
 global has a known JP twin, so both are probably US-only. One JP change
 inlines a helper: JP `JOB/VS.X` `0x800AD694` holds the body of US
 `0x800AE9E0`.
@@ -216,16 +216,16 @@ inlines a helper: JP `JOB/VS.X` `0x800AD694` holds the body of US
 The text tables are counted by a heuristic (the `classify` unit). The
 US count is exact. The JP count can include other data.
 
-**JP round 2.** Status: **measured** 2026-12-18. JP round 2 ported the
-176 round-2 US matches that have a JP twin. 108 needed no conditional, and
-68 needed one. Most of the 68 are of the kinds above: US-only updates and
-tests of `D_8005ACA8`, `D_8008A948` and `D_800884DC`. Round 2 also found
-text differences in code, which round 1 did not:
+**JP round 2.** Status: **measured** 2026-12-18. JP round 2 ported the 176
+round-2 US matches that have a JP twin. 108 needed no conditional, and 68
+needed one. Most of the 68 are of the kinds above: US-only updates and tests
+of `gPadPaused`, `gPadCheckMode` (`0x8008A948`) and `gSndActive`. Round 2
+also found text differences in code, which round 1 did not:
 
 - JP glyphs are 12 or 16 pixels wide, and US glyphs are 8. So JP lines
   and names hold fewer glyphs (US `JOB/TM.X` `0x800A09C8`: 13 glyphs on
   JP, 24 on US).
-- The exe struct at US `D_80084350` has shorter name fields on JP. Its
+- The exe struct at US `gSave` (`0x80084350`) has shorter name fields on JP. Its
   records of names are `0x72` bytes on JP and `0x82` on US.
 - The US exe glyph routines (US `0x8001B490`, `0x8001B7A4`) skip glyph
   `0xFA0` and move higher codes down by 2. JP draws each glyph directly.
@@ -255,11 +255,11 @@ matches. 32 needed no conditional, and 43 needed one.
   `0x80051090` are the twins of US `0x800514A4`, `0x80051548` and
   `0x80051688`.
 - **Text**: JP names are 6 glyphs, and US names are 10. JP glyphs are 12
-  to 16 pixels wide. The exe struct `D_80084350` has its fields `0x10`
+  to 16 pixels wide. The exe struct `gSave` has its fields `0x10`
   lower after the name on JP, in DM, O1, SM, TM and VM.
 - **Button masks differ in CM, DM, TM and VM too**, as in SM: `0x10`
   on US is `0x40` on JP.
-- **JP does not test `D_8005ACA8`** in any function of this round. This
+- **JP does not test `gPadPaused`** in any function of this round. This
   supports the guess that it is US-only (HANDOFF).
 - **VS**: JP `0x800AD03C` (US `0x800AF0EC`) holds the body of US
   `0x800AE9E0`, which has no JP twin.

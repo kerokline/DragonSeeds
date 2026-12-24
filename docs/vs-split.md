@@ -12,14 +12,14 @@ are US, in `JOB/VS.X`, which loads at `0x8009D718`.
 
 ## Result
 
-`func_8009FCE0` is **one function**. Do not split it. The splat config
+`Fx_DrawFighterEffects` is **one function**. Do not split it. The splat config
 (`config/job/vs.us.yaml`, subsegment `[0x25C8, asm, vs_text_25C8]`) is
 correct as it is.
 
 It is 12,386 instructions (`0x8009FCE0` to `0x800ABE68`, 0xC188 bytes).
 It is not an interpreter and it has no `switch`. It is a chain of 27
 `if` blocks. Each block draws one visual effect for one fighter. Block
-`k` runs when the per-fighter flag `D_800ED6A0[k][i]` is not 0 (see
+`k` runs when the per-fighter flag `gFxOn[k][i]` is not 0 (see
 "The effect flags").
 
 ## Evidence that it is one function
@@ -32,7 +32,7 @@ It is not an interpreter and it has no `switch`. It is a chain of 27
 | Branch and `j` targets | All targets are inside the range (569 labels) |
 | `jal` targets inside the range | 0, from VS and from the exe. The other six overlays have their own code at these addresses, so their references do not count |
 | Data words with an address inside the range | 0 in VS `.rodata` and `.data` |
-| Callers | 1: `func_800BFFF4` (matched C, `src/job/vs/800BFFF4.c`) calls it with `i` = 0 and 1 |
+| Callers | 1: `Fighter_DrawBoth` (`0x800BFFF4`, matched C, `src/job/vs/800BFFF4.c`) calls it with `i` = 0 and 1 |
 
 GCC 2.8.1 makes no tail calls, so a second function would end with its
 own `jr $ra`. There is only one.
@@ -45,14 +45,14 @@ The code has the normal GCC shape: a frame, saved `$s0`-`$s7`,
 ## The top-level parts
 
 No branch crosses the addresses below, so each one is the start of a
-top-level statement. "Flag" is the offset of the flag in `D_800ED6A0`
+top-level statement. "Flag" is the offset of the flag in `gFxOn` (`0x800ED6A0`)
 (`k * 4`, then `+ i * 2`). Counts are approximate (the edge can move by
 one delay slot).
 
 | Part | US range | Instr. | Flag (k) | What it does |
 |---|---|---|---|---|
-| Setup | `0x8009FCE0`-`0x8009FF24` | 146 | | Copies two `0x30`-byte local tables from `.rodata` (`0x8009D718`, `0x8009D748`) to `sp+0x58` and `sp+0x88`. Calls `memset(sp+0x50, 0, 4)` (`0x80049D40`) on a local `s16[2]`. Sets `D_800EDAD0` to `D_800EDC00 & 0x100000`. Picks the fighter model `D_800EEE50` or `D_800EEF90`, and the opponent index (`sp+0x1F8`). Sets a depth `0x8FC`, `0xAF0` or `0xCE4` from the distance `D_8008D618` (0, 1, 2) |
-| Effect 1 | `0x8009FF24`-`0x800A195C` | 1,679 | `0x04` (1) | For size classes 2, 3 and 4 (`D_800ECF30[i]`), it passes the effect to effect 21, 18 or 24 and draws nothing. For the other classes it draws a scaled model (`RotMatrixZYX` (`0x80034DD0`), `ScaleMatrix` (`0x80034460`), then the matrix calls and `GsSortObject4` (`0x80039020`)) and GTE triangles |
+| Setup | `0x8009FCE0`-`0x8009FF24` | 146 | | Copies two `0x30`-byte local tables from `.rodata` (`0x8009D718`, `0x8009D748`) to `sp+0x58` and `sp+0x88`. Calls `memset(sp+0x50, 0, 4)` (`0x80049D40`) on a local `s16[2]`. Sets `gFxPaused` (`0x800EDAD0`) to `gBattleFlags & 0x100000`. Picks the fighter model `D_800EEE50` or `D_800EEF90`, and the opponent index (`sp+0x1F8`). Sets a depth `0x8FC`, `0xAF0` or `0xCE4` from the distance `D_8008D618` (0, 1, 2) |
+| Effect 1 | `0x8009FF24`-`0x800A195C` | 1,679 | `0x04` (1) | For size classes 2, 3 and 4 (`gFxSizeClass[i]` (`gFxSizeClass` is `0x800ECF30`)), it passes the effect to effect 21, 18 or 24 and draws nothing. For the other classes it draws a scaled model (`RotMatrixZYX` (`0x80034DD0`), `ScaleMatrix` (`0x80034460`), then the matrix calls and `GsSortObject4` (`0x80039020`)) and GTE triangles |
 | Effect 2 | `0x800A1960`-`0x800A30EC` | 1,508 | `0x08` (2) | GTE triangles from the tables `0x800C4B1C`-`0x800C4BBC` |
 | Effect 3 | `0x800A30F0`-`0x800A3B4C` | 664 | `0x0C` (3) | Reads exe words `0x8008C7E0`, `0x8008D030`, `0x8008D210`, `0x8008D3F0`, `0x8008D5E8` |
 | Effect 4 | `0x800A3B50`-`0x800A536C` | 1,544 | `0x10` (4) | Same shape as effect 1 (scaled model and triangles) |
@@ -62,37 +62,39 @@ one delay slot).
 | Effect 8 | `0x800A8050`-`0x800A843C` | 251 | `0x20` (8) | Quads (`POLY_FT4`): four projected points and `addPrim` |
 | Effect 9 | `0x800A843C`-`0x800A8A18` | 376 | `0x24` (9) | Triangles. Tables `0x800C4DDC`-`0x800C5034` |
 | Effect 10 | `0x800A8A1C`-`0x800A9F0C` | 1,340 | `0x28` (10) | Triangles. Timer `D_800ECB48[i]`, length in `D_800ECBD0` |
-| Effects 11-13 | `0x800A9F0C`-`0x800A9F70` | 25 | `0x2C`, `0x30`, `0x34` | Calls `func_800B1B58(i)`, `func_800B278C(i)`, `func_800B31A0(i)` |
-| Effect 14 | `0x800A9F70`-`0x800AA7C0` | 533 | `0x38` (14) | Two rotated objects, two `GsSortPoly` (`0x80035440`) sorts, and a ring (`func_800B06F4`) |
+| Effects 11-13 | `0x800A9F0C`-`0x800A9F70` | 25 | `0x2C`, `0x30`, `0x34` | Calls `Fx_DrawChargeFire10(i)`, `Fx_DrawChargeAqua10(i)`, `Fx_DrawChargeStorm10(i)` |
+| Effect 14 | `0x800A9F70`-`0x800AA7C0` | 533 | `0x38` (14) | Two rotated objects, two `GsSortPoly` (`0x80035440`) sorts, and a ring (`Fx_DrawRing8` (`0x800B06F4`)) |
 | Effect 15 | `0x800AA7C4`-`0x800AAE00` | 400 | `0x3C` (15) | One `rtps` per point. A negative flag value selects a second branch |
 | Effect 16 | `0x800AAE04`-`0x800AB4A8` | 425 | `0x40` (16) | The same shape as effect 15 |
 | Effect 17 | `0x800AB4A8`-`0x800ABCBC` | 518 | `0x44` (17) | The same shape as effect 15 |
-| Effects 18-26 | `0x800ABCC0`-`0x800ABDD4` | 69 | `0x48`-`0x68` | Calls `func_800B4364(i, k, k - 18)` for each flag that is set |
-| Tail | `0x800ABDD4`-`0x800ABE68` | 36 | `0x6C` (27) | Calls `func_800B6B44(i)` when `D_800C474C[i]` is not 0, `func_800B7264(i)` for effect 27, and `func_800B7C54()` for fighter 1 when `D_800EC05E` is not 0 |
+| Effects 18-26 | `0x800ABCC0`-`0x800ABDD4` | 69 | `0x48`-`0x68` | Calls `Fx_DrawShotLarge(i, k, k - 18)` for each flag that is set |
+| Tail | `0x800ABDD4`-`0x800ABE68` | 36 | `0x6C` (27) | Calls `Fx_DrawAuraMotes(i)` when `gFxAuraType[i]` (`gFxAuraType` is `0x800C474C`) is not 0, `Fx_DrawCriticalArcs(i)` for effect 27, and `Fx_DrawVirtualRing()` for fighter 1 when `gVirtualBattle` (`0x800EC05E`) is not 0 |
 
 Flags 0, 28 and 29 are not read here.
 
 ## The effect flags
 
-`func_800B9308` (matched) clears 30 pairs of `D_800ED6A0` and sets 30
-pairs of `D_800EB878` to 1. So both are `s16 [30][2]`, indexed
+`Fx_Init` (`0x800B9308`, matched) clears 30 pairs of `gFxOn` and sets 30
+pairs of `gFxDone` (`0x800EB878`) to 1. So both are `s16 [30][2]`, indexed
 `[effect][fighter]`.
 
-Each effect block, and each of the called effect functions, ends in the
-same way: when its timer passes the length, it writes 0 to
-`D_800ED6A0[k][i]` and 1 to `D_800EB878[k][i]`. Examples:
-`0x800A9EF0` (effect 10), `0x800B2744` (effect 11), `0x800B3158`
-(effect 12), `0x800B431C` (effect 13). Effects 11, 12 and 13 share the
-timer `D_800ECF78[i]` and stop at 37 frames (`slti 0x25`).
+Each effect block, and each of the called effect functions, ends in the same
+way: when its timer passes the length, it writes 0 to `gFxOn[k][i]` and 1 to
+`gFxDone[k][i]`. Examples: `0x800A9EF0` (effect 10), `0x800B2744` (effect
+11), `0x800B3158` (effect 12), `0x800B431C` (effect 13). Effects 11, 12 and
+13 share the timer `gFxChargeTimer[i]` (`gFxChargeTimer` is `0x800ECF78`)
+and stop at 37 frames (`slti 0x25`).
 
-**inferred**: `D_800ED6A0` is "effect is on" and `D_800EB878` is "effect
-is free". `func_8009E698` sets the flags (see [`battle.md`](battle.md)).
+**inferred**: `gFxOn` is "effect is on" and `gFxDone` is "effect is free".
+`Fx_StartEffects` (`0x8009E698`) sets the flags (see
+[`battle.md`](battle.md)).
 
-A timer does not advance when `D_800EDAD0` is not 0. The function sets
-`D_800EDAD0` from bit 20 of `D_800EDC00`. The frame function
-`func_800B9644` sets that bit while `gPadPaused` is not 0, and then runs
-phase 8 in place of the current phase. `gPadPaused` is 1 while a
-controller is disconnected (`Pad_DisconnectPause`, [`modes.md`](modes.md)).
+A timer does not advance when `gFxPaused` is not 0. The function sets
+`gFxPaused` from bit 20 of `gBattleFlags` (`0x800EDC00`). The frame function
+`Battle_RunFrame` (`0x800B9644`) sets that bit while `gPadPaused` is not 0,
+and then runs phase 8 in place of the current phase. `gPadPaused` is 1 while
+a controller is disconnected (`Pad_DisconnectPause`,
+[`modes.md`](modes.md)).
 
 ## For a matching try
 
@@ -117,21 +119,23 @@ controller is disconnected (`Pad_DisconnectPause`, [`modes.md`](modes.md)).
 - Callees, exe: `memset` (1), `RotMatrixZYX` (6), `ScaleMatrix` (5), `GsGetLw`
   (`0x800385E0`, 8), `GsSetLightMatrix` (`0x80036858`, 3), `GsGetLs`
   (`0x800388A0`, 8), `GsSetLsMatrix` (`0x8003682C`, 8), `GsSortObject4` (3),
-  `func_80017E1C` (11), `GsSortPoly` (2). The prototypes are in
+  `Model_SetObjPos` (`0x80017E1C`, 11), `GsSortPoly` (2). The prototypes are in
   `src/main/80017E1C.c` and `src/job/vs/800B6B44.c`.
-- Callees, VS: `func_800B06F4`, `func_800B1B58`, `func_800B278C`,
-  `func_800B31A0`, `func_800B4364` (9 calls), `func_800B6B44`,
-  `func_800B7264`, `func_800B7C54`.
+- Callees, VS: `Fx_DrawRing8`, `Fx_DrawChargeFire10` (`0x800B1B58`),
+  `Fx_DrawChargeAqua10` (`0x800B278C`), `Fx_DrawChargeStorm10`
+  (`0x800B31A0`), `Fx_DrawShotLarge` (`0x800B4364`, 9 calls),
+  `Fx_DrawAuraMotes` (`0x800B6B44`), `Fx_DrawCriticalArcs` (`0x800B7264`),
+  `Fx_DrawVirtualRing` (`0x800B7C54`).
 - Globals with the most uses: `D_800EC322` (73, an `s16`, set to
-  `D_800972FC + 2 * i` at the start), `D_800ED6A0` (48), `D_800EB878`
-  (53), `D_800EB8F8` (57), `D_800EDAD0` (46), `D_800972FC` (36, the exe
-  buffer index), `D_8005AC80` (30, the exe ordering-table array),
+  `D_800972FC + 2 * i` at the start), `gFxOn` (48), `gFxDone`
+  (53), `D_800EB8F8` (57), `gFxPaused` (46), `D_800972FC` (36, the exe
+  buffer index), `gOt1` (`0x8005AC80`, 30, the exe ordering-table array),
   `D_800EC6F0` (26). Most per-fighter values are `s16 [2]` arrays,
   read as `base + i * 2`.
-- Siblings to start from: `func_800B6B44` and `func_800B7C54` (matched) have
-  the same matrix sequence and the same sort call (`GsSortPoly(p,
-  &D_8005AC80[D_800972FC], z)`). `func_80017E1C` (matched, exe) is the call
-  that starts most blocks.
+- Siblings to start from: `Fx_DrawAuraMotes` and `Fx_DrawVirtualRing`
+  (matched) have the same matrix sequence and the same sort call
+  (`GsSortPoly(p, &gOt1[D_800972FC], z)`). `Model_SetObjPos` (matched, exe)
+  is the call that starts most blocks.
 - A good first step: write the C of one small block (effect 7 or 8,
   about 260 instructions each) as a separate test function, match it,
   then paste it into the large function.

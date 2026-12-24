@@ -79,7 +79,7 @@ JP: the matched C of `Save_Run` (JP `0x800A68EC`, round 15).
 ## The card request
 
 `Save_Run` does not call the SDK card functions (`MemCard...`). It fills the
-request struct `gCardRequest` and calls the exe card code `func_80018218` each
+request struct `gCardRequest` and calls the exe card code `Card_Update` each
 frame, as TM does:
 
 | Field | Offset | Value for a save |
@@ -157,7 +157,7 @@ Read so far:
 |---|---|---|
 | setup | `0x800A8334` | Clear `D_8010D230[0..14]`, set the sprites, copy the 12 bytes to `0xFE3`, set both `gCardPort[n].unk1C` to 8, copy `D_800863A0` to `D_8010D1F0` |
 | 0 | `0x800A856C` | Put `D_8010D1F0` back in `D_800863A0`, clear the request port |
-| 5, 7, 9, 11, 13, 21, 35, 37, 39, 41 | | Call `func_80018218` and wait for the card |
+| 5, 7, 9, 11, 13, 21, 35, 37, 39, 41 | | Call `Card_Update` and wait for the card |
 | 7 | `0x800A8794` | Compare the names in the directory with the loaded file name (`D_800863AC`) and with `"BASLUS-00734"`. It has nine stores to the state word, and five of them store 0 |
 | 10 | `0x800A8F4C` | Build the header, select the name and command, compute the checksum, and start the write |
 | 11 | | Wait for the first write. No error goes to state 12. An error goes to state 30 |
@@ -218,13 +218,14 @@ This table collects what other docs and this trace have measured about the
 | Jump table | `jtbl_8009DA58`, 101 entries, `sm_rodata_2D0.rodata.s` |
 | Strings | `0x8009D9E8` `"BASLUS-00734"`, `0x8009D9F8` the title prefix (7 words), `0x8009DA1C`, `0x8009DA28`, `0x8009DA2C`, `0x8009DA30`, `0x8009DA3C`, `0x8009DA48` (debug formats) |
 
-Callees: `func_80018218` (10), `printf` (`0x8004A140`, 11, the debug print),
+Callees: `Card_Update` (10), `printf` (`0x8004A140`, 11, the debug print),
 `strcpy` (`0x80049ED0`, 8), `strncmp` (5), `strcat` (5), `strncat`
-(`0x80049F60`), `bzero`, `func_8001A624`, `func_8001A654`, `func_8001AE4C`,
-`Menu_ResetChoiceBox`, `func_8001AF50`, `Menu_DrawChoiceBox`, `GsSortSprite`
+(`0x80049F60`), `bzero`, `Card_Sync` (`0x8001A624`), `Card_CountBlocks`
+(`0x8001A654`), `Sprite_Set` (`0x8001AE4C`), `Menu_ResetChoiceBox`,
+`Box_Set` (`0x8001AF50`), `Menu_DrawChoiceBox`, `GsSortSprite`
 (`0x80035610`), `GsSortBoxFill` (`0x80035360`), `Text_DrawGlyph`,
-`Text_SetGlyphStyle`, `Snd_PlaySe`, `func_800BF980`, `func_800AACB0`,
-`func_80019540`.
+`Text_SetGlyphStyle`, `Snd_PlaySe`, `Dlg_ResetText` (`0x800BF980`),
+`Save_DrawFileInfo` (`0x800AACB0`), `Menu_MoveListCursor` (`0x80019540`).
 
 Globals, with proposed C types: `D_8010D180` and `D_8010D184` (`s32`),
 `D_8010D170` (`s32`, port), `D_8010D100` (`s32[4]`), `D_8010D0F8` (`u8`,

@@ -36,8 +36,8 @@ that address. Offsets marked "save" are from `0x80084350`.
 
 | Data | Address | Use here |
 |---|---|---|
-| Scene state | `D_8010D1F8`, 8 words | `[0]` the map cursor, `[1]` the step (`D_8010D1FC`), `[2]` the sub-step (`D_8010D200`), `[3]` the program, 0 to 2 (`D_8010D204`). `Home_Run` and `ForestFarewell_Run` (matched) use `[0]` to `[2]` the same way |
-| Work record | `D_8010D230`, words | `+0x04` line or cursor (`D_8010D234`), `+0x08` host mouth frame (`func_800BFC08`), `+0x0C` frame count of an opening animation (`D_8010D23C`), `+0x10` a flag or a scale (`D_8010D240`), `+0x14` the yes/no cursor (`D_8010D244`), `+0x28`, `+0x2C`, `+0x30` the three numbers of the result screen |
+| Scene state | `gSceneState` (`0x8010D1F8`), 8 words | `[0]` the map cursor, `[1]` the step (`D_8010D1FC`), `[2]` the sub-step (`D_8010D200`), `[3]` the program, 0 to 2 (`D_8010D204`). `Home_Run` and `ForestFarewell_Run` (matched) use `[0]` to `[2]` the same way |
+| Work record | `D_8010D230`, words | `+0x04` line or cursor (`D_8010D234`), `+0x08` host mouth frame (`Dlg_AnimateFace` (`0x800BFC08`)), `+0x0C` frame count of an opening animation (`D_8010D23C`), `+0x10` a flag or a scale (`D_8010D240`), `+0x14` the yes/no cursor (`D_8010D244`), `+0x28`, `+0x2C`, `+0x30` the three numbers of the result screen |
 | Money | save `+0x224` | The fee is subtracted here |
 | Visit flag | save `+0xC50`, bit 0 | Set at each visit. Clear means the first visit |
 | Return link | `gBattleCtx`, words | `[0]` the scene and `[1]` the step that `Town_Load` starts. `[2]` to `[12]` are battle parameters and results (see "The virtual battle") |
@@ -51,7 +51,7 @@ caller then waits for `gDlgTextDone` (the line is complete) and a button.
 
 ## Training_Run
 
-`Training_Run` runs each frame. Its step is `D_8010D1F8[1]`, and a jump
+`Training_Run` runs each frame. Its step is `gSceneState[1]`, and a jump
 table at `0x8009DF70` has 32 cases. A step of 32 or more, in practice
 100, leaves: the function sets the map cursor to 6 (the Training Center)
 and the scene to `0x10001` (the town map).
@@ -84,7 +84,7 @@ When the scene starts (`D_8008A77A` not 0), the function loads
 | 21 | `0x800BACDC` | A menu of 3 items. Item 0 starts (26), item 1 explains the rules (24), item 2 and cancel ask to quit (22) | 22, 24 or 26 |
 | 22, 23 | `0x800BAFC4` | The quit line (`0x800F6644[program + 3]`). The panel closes | 14 |
 | 24, 25 | `0x800BB148` | The rules (`0x800F6644[program + 6]`) | 18 |
-| 26, 27 | `0x800BB220` | A fade-out. For program 2 it also calls `func_8001A840(1, 0, 0x10E, 0x1E)` | 28 |
+| 26, 27 | `0x800BB220` | A fade-out. For program 2 it also calls `Snd_FadeBgm(1, 0, 0x10E, 0x1E)` | 28 |
 | 28 | `0x800BB304` | | 29 |
 | 29 | `0x800BB31C` | Program 0: scene `0x10010` (16). Program 1: scene `0x10011` (17). Program 2: sets up the battle (see "The virtual battle") | another scene, or the battle |
 | 30 | `0x800BB674` | Back from the battle. Applies the gains (see "The virtual battle") and sets up the result screen | 31 |
@@ -141,13 +141,13 @@ the three programs.
 
 ### The menus
 
-The sprite `D_80092170[2]` draws a menu item and `D_80092170[3]` its frame.
-The frame of the item under the cursor uses the palette row `0x1E7`, and
-the others use `0x1E6`. The u and v of each item are two bytes of a
-4-byte row: `0x800F6D64` for the main menu, `0x800F6D70` for the programs,
-and `0x800F6D7C` for the program panel. Each item opens 8 frames after the
-one before it: `func_800BFCCC(count, i)` gives `(count - i) * 0x200`,
-`0x1000` at most, and the step writes it to the y scale.
+The sprite `gSprites[2]` (`gSprites` is `0x80092170`) draws a menu item and
+`gSprites[3]` its frame. The frame of the item under the cursor uses the
+palette row `0x1E7`, and the others use `0x1E6`. The u and v of each item
+are two bytes of a 4-byte row: `0x800F6D64` for the main menu, `0x800F6D70`
+for the programs, and `0x800F6D7C` for the program panel. Each item opens 8
+frames after the one before it: `Menu_OpenScale(count, i)` gives `(count -
+i) * 0x200`, `0x1000` at most, and the step writes it to the y scale.
 
 ## The virtual battle
 
@@ -175,34 +175,36 @@ The code is at `0x800BB374`-`0x800BB670`.
 3. It copies the whole slot 0 record, `0x82` bytes, to slot 0 of save
    block 1 (`0x80085670`). **inferred**: this copy is the opponent.
 4. It writes the battle setup: `gBattleSetup` `[0]` = 1, `[1]` = 1, `[2]` =
-   0, `[4]` = 0, `[5]` = 0, and byte 6 = 3. `D_800884C0` = 1.
+   0, `[4]` = 0, `[5]` = 0, and byte 6 = 3. `gNowLoading` (`0x800884C0`) = 1.
 5. It writes `gBattleCtx`: `[0]` = `0x1000F` (scene 15), `[1]` = 30 (the
    step after the battle), `[2]` = 4, `[3]` = 3, `[4]` = the halfword at
    `0x800F0C26`, and `[5]` to `[12]` = 0.
 6. It sets the game mode `gStoryState` to `0x10009`.
 
-**inferred**: the exe moves the game mode on. `func_8001BAFC` (matched)
-waits for a load and then sets mode 10. `func_8001BB54` (matched) runs
-`func_800B9644` of `JOB/VS.X` each frame until `D_80084344` is not 0, then
-sets mode 7. That these two are the handlers of modes 9 and 10 is
-inferred from the values that they set; the mode table is not read.
-`Town_Load` then starts `gBattleCtx[0]` at step `gBattleCtx[1]`: the
-Training Center at step 30.
+**inferred**: the exe moves the game mode on. `StoryMode_LoadBattle`
+(`0x8001BAFC`, matched) waits for a load and then sets mode 10.
+`StoryMode_RunBattle` (`0x8001BB54`, matched) runs `Battle_RunFrame`
+(`0x800B9644`) of `JOB/VS.X` each frame until `D_80084344` is not 0, then
+sets mode 7. That these two are the handlers of modes 9 and 10 is inferred
+from the values that they set; the mode table is not read. `Town_Load` then
+starts `gBattleCtx[0]` at step `gBattleCtx[1]`: the Training Center at step
+30.
 
-In `JOB/VS.X`, `func_800B9644` reads `gBattleSetup[1]`, and
-`func_800BEA9C` tests `gBattleCtx[2] == 4` and `[3] == 3`. **inferred**:
-mode 1 and division 4, rank 3 mark the virtual battle. A normal tournament
-uses divisions 0 to 3.
+In `JOB/VS.X`, `Battle_RunFrame` reads `gBattleSetup[1]`, and `Battle_Init`
+(`0x800BEA9C`) tests `gBattleCtx[2] == 4` and `[3] == 3`. **inferred**: mode
+1 and division 4, rank 3 mark the virtual battle. A normal tournament uses
+divisions 0 to 3.
 
 ### The three gains
 
-`func_800BD314` of `JOB/VS.X` (matched) writes them when the battle ends:
+`Battle_EndOnePlayer` (`0x800BD314`) of `JOB/VS.X` (matched) writes them
+when the battle ends:
 
 | Word | Source in VS | Goes to `Dragon_ApplyGrowth` as | Value |
 |---|---|---|---|
-| `gBattleCtx[10]` (`+0x28`) | `D_800EEDF8[6]`: fighter 0, offset `0x18` | `arg4`, SPEED | **inferred**: the count of attacks that the dragon evaded. `func_800BCDE0` and `func_800BB920` add 1 to this field of the fighter that evades |
-| `gBattleCtx[11]` (`+0x2C`) | `D_800EEDF8[3]`: fighter 0, offset `0x0C` | `arg5`, MUSCLE | **inferred**: the count of normal attacks that the dragon made. `func_800BB920` adds 1 for each attack, and `func_800BCDE0` subtracts 1 when the other side evades it |
-| `gBattleCtx[12]` (`+0x30`) | `D_800EEDF8[4]`: fighter 0, offset `0x10` | `arg6`, SPECIAL | **inferred**: the count of special attacks that the dragon made, with the same subtraction. `func_800BBC78` adds 1 |
+| `gBattleCtx[10]` (`+0x28`) | `gFighterStatus[6]` (`gFighterStatus` is `0x800EEDF8`): fighter 0, offset `0x18` | `arg4`, SPEED | **inferred**: the count of attacks that the dragon evaded. `Battle_EvadeCircle` (`0x800BCDE0`) and `Battle_CmdAttack` (`0x800BB920`) add 1 to this field of the fighter that evades |
+| `gBattleCtx[11]` (`+0x2C`) | `gFighterStatus[3]`: fighter 0, offset `0x0C` | `arg5`, MUSCLE | **inferred**: the count of normal attacks that the dragon made. `Battle_CmdAttack` adds 1 for each attack, and `Battle_EvadeCircle` subtracts 1 when the other side evades it |
+| `gBattleCtx[12]` (`+0x30`) | `gFighterStatus[4]`: fighter 0, offset `0x10` | `arg6`, SPECIAL | **inferred**: the count of special attacks that the dragon made, with the same subtraction. `Battle_CmdSpecial` (`0x800BBC78`) adds 1 |
 
 The fighter records of VS have a stride of `0x24` bytes, so word 9 is
 fighter 1. **inferred**: fighter 0 is the player's dragon. The VS code that
@@ -244,9 +246,9 @@ These are the same formulas as in `Dragon_ApplyGrowth`, so the numbers
 show the real gains, less the fraction.
 
 Sub-step 5 copies the template at `0x800F66DC` (4 rows of 19 codes) to the
-stack. It writes two digits (`func_8001B324`) at codes 9 and 10 of rows 0,
-1 and 2. The tens digit is a space when it is 0. So a number of 100 or more
-shows only its last two digits.
+stack. It writes two digits (`Num_SplitDigits` (`0x8001B324`)) at codes 9
+and 10 of rows 0, 1 and 2. The tens digit is a space when it is 0. So a
+number of 100 or more shows only its last two digits.
 
 The template rows are labeled Muscle, Special and Speed, in that order. The
 code writes word `+0x28` to row 0, word `+0x2C` to row 1 and word `+0x30`
@@ -283,7 +285,7 @@ is `gMuscleGameState`, with a jump table at `0x8009FC98` (11 cases).
 | 0 | `0x800D72EC` | The instructions (`0x8010AE68`) and the time setting. Up adds 1 and down subtracts 1, with wrap from 9 to 5. Confirm goes on. Another button shows the next help page | 3 |
 | 3 | `0x800D7784` | A line before the start (`0x8010AFE4`). One button goes back to state 0, another goes on | 0 or 4 |
 | 4 | `0x800D7884` | The start line (`0x8010C0C8`). Pad mask `0x20` starts the run | 1 |
-| 1 | `0x800D7A64` | The run. `+0x10` goes up by 1 each frame. Pad mask `0x20` is the slash: it keeps the count in `+0x12`. At 297 with no slash, the run stops. Both call `func_800D9EA4` | 2 |
+| 1 | `0x800D7A64` | The run. `+0x10` goes up by 1 each frame. Pad mask `0x20` is the slash: it keeps the count in `+0x12`. At 297 with no slash, the run stops. Both call `MuscleGame_InitResult` (`0x800D9EA4`) | 2 |
 | 2 | `0x800D7B0C` | Scores the slash (see below) | 5, 6, 7 or 8 |
 | 5 to 8 | `0x800D7F70`, `0x800D8020`, `0x800D80FC`, `0x800D81D8` | Show the result of the round for 30 frames. Then a button adds `+0x04` to `+0x14` and calls `MuscleGame_ResetRound`. After round 0 or 1 the round goes up and the state is 0. After round 2 the state is 9 | 0 or 9 |
 | 9 | `0x800D82CC` | The total. Shows the line for `+0x14` (table `0x8009FCF8`, 31 cases), or the line "maximum" (`0x8010CB0C`) when the class is 6, record `0x00` is 2, or MUSCLE is 999. A button fades out | 10 |
@@ -440,35 +442,39 @@ line shows when SPECIAL is 999.
   `$s0` at `0x108` to `0xF8`.
 - Jump tables: `0x8009DF70` (32, the step), `0x8009DFF0` (8, step 3),
   `0x8009E010` (6, step 15), `0x8009E028` (10, step 31).
-- Stack: `sp+0x10` to `0x30` are the 9 stack arguments of `func_8001AE4C`.
-  `sp+0x38` is a buffer of 4 × 19 `u16`. `sp+0xD0` is `s32 digits[8]` for
-  `func_8001B324`. `sp+0xF0` is one `s32` that is the loop counter of all
-  loops and also the value that is given by address to `func_8001B324`.
-  That address use keeps the counter in memory. Declare one local, use it
-  for the loops, and pass `&it`.
-- Callees: `Dlg_DrawText` (20), `Snd_PlaySe` (19), `func_8001AE4C` (18),
-  `GsSortSprite` (`0x80035610`, 17), `func_800BF980` (16), `func_800BFAE4`
-  (13), `Fade_Start` (8), `func_800BFB7C` (5), `func_800BBD68` (5), `printf`
-  (`0x8004A140`, 4, debug print), `func_8001A840` (4), `Dragon_ApplyGrowth`
-  (3), `func_800BFCCC` (3), `DrawSync` (`0x80046C6C`, 3), `func_8001B324` (3),
-  `func_8001ACC4` (3), `func_8001AC08` (3), `func_80016AE0` (3), `rsin`
-  (`0x800340D0`, 2), `Menu_DrawChoiceBox` (2), `func_800168F4` (2),
-  `Rng_Range` (2), and one each of `func_800BFC08`, `GsSortPoly`
-  (`0x80035440`), `Menu_ResetChoiceBox`, `func_8001A7B8`, `func_800197AC`,
-  `func_800193DC`, `func_80019130`, `func_800187F4`.
-- Globals and proposed types: `s32 D_8010D1F8[8]` (the matched C of
+- Stack: `sp+0x10` to `0x30` are the 9 stack arguments of `Sprite_Set`
+  (`0x8001AE4C`). `sp+0x38` is a buffer of 4 × 19 `u16`. `sp+0xD0` is `s32
+  digits[8]` for `Num_SplitDigits`. `sp+0xF0` is one `s32` that is the loop
+  counter of all loops and also the value that is given by address to
+  `Num_SplitDigits`. That address use keeps the counter in memory. Declare
+  one local, use it for the loops, and pass `&it`.
+- Callees: `Dlg_DrawText` (20), `Snd_PlaySe` (19), `Sprite_Set` (18),
+  `GsSortSprite` (`0x80035610`, 17), `Dlg_ResetText` (`0x800BF980`, 16),
+  `Dlg_DrawPageIconIfMore` (`0x800BFAE4`) (13), `Fade_Start` (8),
+  `Dlg_DrawPageIcon` (`0x800BFB7C`, 5), `Training_DrawProgramPicture`
+  (`0x800BBD68`, 5), `printf` (`0x8004A140`, 4, debug print), `Snd_FadeBgm`
+  (`0x8001A840`, 4), `Dragon_ApplyGrowth` (3), `Menu_OpenScale`
+  (`0x800BFCCC`, 3), `DrawSync` (`0x80046C6C`, 3), `Num_SplitDigits` (3),
+  `Tim_LoadBackground` (`0x8001ACC4`, 3), `Tim_LoadAt` (`0x8001AC08`, 3),
+  `Lzss_Decode` (`0x80016AE0`, 3), `rsin` (`0x800340D0`, 2),
+  `Menu_DrawChoiceBox` (2), `File_Load` (`0x800168F4`, 2), `Rng_Range` (2),
+  and one each of `Dlg_AnimateFace`, `GsSortPoly` (`0x80035440`),
+  `Menu_ResetChoiceBox`, `Snd_PlayBgm` (`0x8001A7B8`), `Dlg_InitWindow`
+  (`0x800197AC`), `Portrait_Draw` (`0x800193DC`), `Portrait_Load`
+  (`0x80019130`), `Snd_LoadBgm` (`0x800187F4`).
+- Globals and proposed types: `s32 gSceneState[8]` (the matched C of
   `Home_Run` uses this form and a separate `D_8010D1FC`); the work record
   at `D_8010D230` as `s32[13]`, with `D_8010D234` to `D_8010D244` as
   separate symbols today; the save block as `u8 gSave[]` with the
   record at `+0x320`; `s32 gBattleCtx[13]`; `s16 gBattleSetup[6]`;
-  `GsSPRITE D_80092170[]` (fields `x`, `y`, `u`, `v`, `cy`, `mx`, `my`,
+  `GsSPRITE gSprites[]` (fields `x`, `y`, `u`, `v`, `cy`, `mx`, `my`,
   `scaley` of elements 2 and 3); `u8 D_800F4C68[16][2]`; `u16 *D_800F4C28[16]`
   and the other line tables as pointer arrays; `s32 gTrainingFees[6]`;
   `u8 D_800F6D64[3][4]`.
 - Start from: `Home_Run` (`0x800A2C80`) and `ForestFarewell_Run`
   (`0x800B88F8`) for the step and sub-step `switch` and the fade calls;
   `WeaponShop_Greet` and the other matched `_Run` steps for the
-  `Dlg_DrawText` and `func_800BFAE4` pattern.
+  `Dlg_DrawText` and `Dlg_DrawPageIconIfMore` pattern.
 - Odd: three US-only tests of `gPadPaused` (`0x800B9954`, `0x800BA424`,
   `0x800BAB9C`). JP does not test it (`discs.md`). The `0x8009DF70` table
   has a default that jumps past the switch at `0x800BBCAC`. Many cases end
@@ -485,20 +491,26 @@ line shows when SPECIAL is 999.
 - Jump tables: `0x8009FC98` (11, the state), `0x8009FCC8` (5, the setting
   in state 0), `0x8009FCE0` (5, the setting in state 2), `0x8009FCF8` (31,
   the total in state 9).
-- Callees: `Snd_PlaySe` (13), `func_800BF980` (9), `func_800D8FC0` (5),
-  `func_800DA930` (4), `MuscleGame_ResetRound` (4), `func_800BFB7C` (4),
-  `Dlg_DrawText` (4), `func_800D8C38` (3), `func_800193DC` (3),
-  `func_800D9EA4` (2), `func_800D9064` (2), `func_800D8F40` (2),
-  `func_800D87D0` (2), `func_8001A760` (2), `Fade_Start` (2), and one each of
-  `func_800DD8E4`, `func_800DD790`, `func_800DD6A4`, `func_800DAC10`,
-  `MuscleGame_Init`, `func_800D95F4`, `MuscleGame_Reset`, `func_800D9168`,
-  `func_800D90E4`, `func_800D8924`, `func_800D6FCC`, `GsSortSprite`,
-  `func_8001A840`, `Dragon_ApplyGrowth`.
-- Globals: `UnkAE40 gMiniGame` (`sm.h`), but the code also uses the
-  fields as the separate symbols `D_8010AE44`, `D_8010AE4E`, `D_8010AE54`,
+- Callees: `Snd_PlaySe` (13), `Dlg_ResetText` (9), `MuscleGame_DrawTarget`
+  (`0x800D8FC0`, 5), `MuscleGame_SetDigits` (`0x800DA930`, 4),
+  `MuscleGame_ResetRound` (4), `Dlg_DrawPageIcon` (4), `Dlg_DrawText` (4),
+  `MuscleGame_StepFlames` (`0x800D8C38`, 3), `Portrait_Draw` (3),
+  `MuscleGame_InitResult` (2), `MuscleGame_DrawCover` (`0x800D9064`, 2),
+  `MuscleGame_DrawBackground` (`0x800D8F40`, 2), `MuscleGame_DrawCandles`
+  (`0x800D87D0`, 2), `Snd_StopSe` (`0x8001A760`, 2), `Fade_Start` (2), and
+  one each of `MuscleGame_CutOneCandle`, `MuscleGame_CutThreeCandles`,
+  `MuscleGame_CutTwoCandles`, `MuscleGame_SetTimeDigits` (`0x800DAC10`),
+  `MuscleGame_Init`, `MuscleGame_ClearRound` (`0x800D95F4`),
+  `MuscleGame_Reset`, `MuscleGame_DrawSlashIcon` (`0x800D9168`),
+  `MuscleGame_DrawConfirmIcon` (`0x800D90E4`), `MuscleGame_DrawResult`
+  (`0x800D8924`), `Sprite_Init` (`0x800D6FCC`), `GsSortSprite`,
+  `Snd_FadeBgm`, `Dragon_ApplyGrowth`.
+- Globals: `UnkAE40 gMiniGame` (`sm.h`), but the code also uses the fields
+  as the separate symbols `D_8010AE44`, `D_8010AE4E`, `D_8010AE54`,
   `D_8010AE58`, `D_8010AE60`. `s32 gMuscleGameState`. `u8 D_8010DB70` (help
   page). `u16 D_8010CFD0[]`, `D_8010CF58[]` (host frames). The class table
-  `u8 D_8010D098[3][6]` has the same bytes as `0x800E46DC`.
+  `u8 gTrainingClassTable[3][6]` (`gTrainingClassTable` is `0x8010D098`) has
+  the same bytes as `0x800E46DC`.
 - Odd: the host frame index is `count % 30` in one place and `count % 60`
   in another (`0x800D7688`, `0x800D76C4`).
 
@@ -509,21 +521,26 @@ line shows when SPECIAL is 999.
   at `0x28` to `0x20`.
 - Jump tables: `0x8009FD7C` (10, the state), `0x8009FDA4` (12, the cursor
   cell).
-- Callees: `Snd_PlaySe` (16), `func_800DCE64` (6), `func_800BF980` (6),
-  `Dlg_DrawText` (6), `func_800193DC` (5), `func_800DCB10` (4),
-  `Fade_Start` (4), `func_800DCC68` (2), `Rng_Range` (2), and one each
-  of `func_800DD65C`, `func_800DD614`, `func_800DD594`, `func_800DD54C`,
-  `SpecialGame_FixTiles`, `SpecialGame_ShuffleTiles`, `func_800DD1B8`, `func_800DCF14`,
-  `func_800DCD7C`, `func_800DB65C`, `func_800DB624`, `SpecialGame_Init`,
-  `SpecialGame_Reset`, `func_800BFAE4`, `func_80051548`, `func_800514A4`,
-  `func_800168F4`, `func_8001A840`, `func_8001A760`, `Dragon_ApplyGrowth`.
+- Callees: `Snd_PlaySe` (16), `SpecialGame_DrawRound` (`0x800DCE64`, 6),
+  `Dlg_ResetText` (6), `Dlg_DrawText` (6), `Portrait_Draw` (5),
+  `SpecialGame_DrawTiles` (`0x800DCB10`, 4), `Fade_Start` (4),
+  `SpecialGame_DrawCursor` (`0x800DCC68`, 2), `Rng_Range` (2), and one each
+  of `SpecialGame_DrawStartIcon` (`0x800DD65C`), `SpecialGame_DrawPickIcon`
+  (`0x800DD614`), `SpecialGame_DrawBackground` (`0x800DD594`),
+  `SpecialGame_DrawTextBox` (`0x800DD54C`), `SpecialGame_FixTiles`,
+  `SpecialGame_ShuffleTiles`, `SpecialGame_DrawHitTile` (`0x800DD1B8`),
+  `SpecialGame_DrawTotal` (`0x800DCF14`), `SpecialGame_DrawBoard`
+  (`0x800DCD7C`), `SpecialGame_LoadEffect`, `SpecialGame_ClearRound`
+  (`0x800DB624`), `SpecialGame_Init`, `SpecialGame_Reset`,
+  `Dlg_DrawPageIconIfMore`, `Shot_Update` (`0x80051548`), `Shot_Start`,
+  `File_Load`, `Snd_FadeBgm`, `Snd_StopSe`, `Dragon_ApplyGrowth`.
 - Globals: `s32 gSpecialGameState`; `s16 gTileCells[8]` (the matched C of
   `SpecialGame_Reset` and `SpecialGame_ShuffleTiles` already uses this form); the work
   record as for the muscle game, with `D_8010AE56` and `D_8010AE5C` as
   field symbols; `GsSPRITE D_8010DBC0[]` (the tiles); `u8 D_80084672` (the
   type, record `0x02`).
 - Start from the matched helpers `SpecialGame_ShuffleTiles`, `SpecialGame_FixTiles` and
-  `func_800DD1B8`, which use the same tile array.
+  `SpecialGame_DrawHitTile`, which use the same tile array.
 
 ### The four sprite set-up functions
 
@@ -533,16 +550,17 @@ b, mx, my, scalex, scaley, rotate). They have no loops of game logic.
 
 | Function | Instructions | Frame and saves | Called from | What it sets up |
 |---|---|---|---|---|
-| `MuscleGame_ResetRound` | 172 | `0x20`, `$s0`-`$s6`, leaf | The muscle game, after each round (`0x800D8004`, `0x800D80DC`, `0x800D81B8`, `0x800D8294`) | Puts the sprites of the round back: positions, `0x1000` scale, u, v, w and h from the 8-byte rows of `D_8010CD90`. Clears `+0x18` and `+0x1C` of `gMiniGame` |
-| `MuscleGame_Init` | 521 | `0x28`, `$ra`, `$s0`-`$s3` | The muscle game, at the start (`0x800D7238`) | A shaded background polygon (`D_8010DEF0`, three library calls `SetPolyG4` `0x80049A40`, `SetSemiTrans` `0x800499C0` and `SetShadeTex` `0x800499F0`), the two background sprites `D_8010DF60[0..1]` (`x = i * 256 - 160`, tpage `2 * i + 7`), and the other sprites of the scene |
-| `func_800D9EA4` | 675 | `0x28`, `$s0`-`$s7`, `$fp`, leaf | The muscle game, at the slash or the time-out (`0x800D7AA8`, `0x800D7ADC`) | The sprites of the slash and the result |
-| `SpecialGame_Init` | 502 | `0x28`, `$ra`, `$s0`-`$s4` | The special game, at the start (`0x800DB738`) | The background polygon and `D_8010DF60[0..1]`, as `MuscleGame_Init`, then the tile sprites |
+| `MuscleGame_ResetRound` | 172 | `0x20`, `$s0`-`$s6`, leaf | The muscle game, after each round (`0x800D8004`, `0x800D80DC`, `0x800D81B8`, `0x800D8294`) | Puts the sprites of the round back: positions, `0x1000` scale, u, v, w and h from the 8-byte rows of `gCandleRects` (`0x8010CD90`). Clears `+0x18` and `+0x1C` of `gMiniGame` |
+| `MuscleGame_Init` | 521 | `0x28`, `$ra`, `$s0`-`$s3` | The muscle game, at the start (`0x800D7238`) | A shaded background polygon (`gMiniGameTextBox` (`0x8010DEF0`), three library calls `SetPolyG4` `0x80049A40`, `SetSemiTrans` `0x800499C0` and `SetShadeTex` `0x800499F0`), the two background sprites `gMiniGameBackSprites[0..1]` (`gMiniGameBackSprites` is `0x8010DF60`) (`x = i * 256 - 160`, tpage `2 * i + 7`), and the other sprites of the scene |
+| `MuscleGame_InitResult` | 675 | `0x28`, `$s0`-`$s7`, `$fp`, leaf | The muscle game, at the slash or the time-out (`0x800D7AA8`, `0x800D7ADC`) | The sprites of the slash and the result |
+| `SpecialGame_Init` | 502 | `0x28`, `$ra`, `$s0`-`$s4` | The special game, at the start (`0x800DB738`) | The background polygon and `gMiniGameBackSprites[0..1]`, as `MuscleGame_Init`, then the tile sprites |
 
-`MuscleGame_ResetRound` is matched since round 14. Its problem was the
-form of an OR (two statements), not only the store order
-(`drafts/notes/r14-s7.md`). The loop over `D_8010DF60[0..1]` is in `MuscleGame_Init` and
-`SpecialGame_Init` only. `func_800D8F40` and `func_800DD594` (matched) draw
-the same two sprites each frame.
+`MuscleGame_ResetRound` is matched since round 14. Its problem was the form
+of an OR (two statements), not only the store order
+(`drafts/notes/r14-s7.md`). The loop over `gMiniGameBackSprites[0..1]` is in
+`MuscleGame_Init` and `SpecialGame_Init` only. `MuscleGame_DrawBackground`
+and `SpecialGame_DrawBackground` (matched) draw the same two sprites each
+frame.
 
 No other unmatched function is in `0x800D71EC`-`0x800DC800`. All other
 callees of the two minigames in that range are matched.

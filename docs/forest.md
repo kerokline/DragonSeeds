@@ -26,11 +26,11 @@ quote it.
 
 ## The state machine
 
-The scene state is `D_8010D1FC` (`D_8010D1F8[1]`). The matched
+The scene state is `D_8010D1FC` (`gSceneState[1]`). The matched
 `ForestFarewell_Run` (scene 18, `src/job/sm/800B88F8.c`) uses the same word.
 A jump table `jtbl_8009DE80` (24 entries, `.rodata`) selects the state. A
 state of 24 or more leaves the scene. The catch has a second state word,
-`D_8010D204` (`D_8010D1F8[3]`), with a jump table `jtbl_8009DEE0` (16
+`D_8010D204` (`gSceneState[3]`), with a jump table `jtbl_8009DEE0` (16
 entries). Out of that range, the catch goes back to state 4.
 
 The setup (when `D_8008A77A` is not 0) is the same as in
@@ -41,7 +41,7 @@ The setup (when `D_8008A77A` is not 0) is the same as in
 | State | Address | What it does | Next |
 |---|---|---|---|
 | 0 | `0x800B61F0` | Fade in. Start the host slide (`D_8010D230[0]` = `0xB0`) | 1 |
-| 1 | `0x800B6234` | Each frame, call `func_80017F34(1)` and keep the result in `D_8010D258`. Slide the host in, 16 pixels each frame. Wait 30 frames, a non-zero card result, and the end of the slide. Then work out the menu kind (see "The menu") | 2 |
+| 1 | `0x800B6234` | Each frame, call `Card_Probe(1)` and keep the result in `D_8010D258`. Slide the host in, 16 pixels each frame. Wait 30 frames, a non-zero card result, and the end of the slide. Then work out the menu kind (see "The menu") | 2 |
 | 2 | `0x800B63CC` | Select the greeting (see "The greeting") | 3 |
 | 3 | `0x800B644C` | Show the greeting. Wait for the close button (`0x80`) | 4 |
 | 4-5 | `0x800B6518`, `0x800B656C` | Open the menu of the current kind (10 frames) | 6 |
@@ -136,13 +136,13 @@ pointers):
 Status: **measured** for the calls and the data, **inferred** where a line
 says so.
 
-1. State 1 calls `func_80017F34(1)` (exe, matched C `src/main/80017F34.c`)
-   each frame. It drives the card code of the exe (`func_80018218`) for
-   port 1. It returns 0 while it works. Then it returns 1, 2, 3 or 4.
+1. State 1 calls `Card_Probe(1)` (exe, matched C `src/main/80017F34.c`) each
+   frame. It drives the card code of the exe (`Card_Update` (`0x80018218`))
+   for port 1. It returns 0 while it works. Then it returns 1, 2, 3 or 4.
 2. The result is 4 when the card state is 1 and the file count is 0. So a
    result of 1 needs a card with one or more save files, of any game.
 3. The card code reads the directory of the card with `MemCardGetDirentry`
-   (`0x8004C738`, called at `0x80018690` in `func_80018218`). The arguments
+   (`0x8004C738`, called at `0x80018690` in `Card_Update`). The arguments
    are the channel, the pattern `"*"` (`0x80010154`), the address `gCardDir +
    port * 600`, the address of the count `gCardPort[port].unk18`, 0 and 15.
    The channel is `port << 4`, so it is `0x10` for port 1
@@ -295,11 +295,11 @@ emulator.
 
 Sub-state 6 (`0x800B7770`) loads the dragon for the 3D view:
 
-- `func_8001B06C(0, species, form)`, with the form from `0x800E4694`.
-- `func_800199AC(0, byte 4, byte 5)`. **inferred**: the two gear models.
+- `Model_LoadDragon(0, species, form)`, with the form from `0x800E4694`.
+- `Model_UnpackGear(0, byte 4, byte 5)`. **inferred**: the two gear models.
 - For species code 8 or 18 with form 1, 2, 9 or 10, it sets
-  `D_80091DF8.unk1C` to `0x300` in place of `0x200`. **guess**: the camera
-  distance for a large model.
+  `gModelCoords.unk1C` (`gModelCoords` is `0x80091DF8`) to `0x300` in place
+  of `0x200`. **guess**: the camera distance for a large model.
 
 ## Release
 
@@ -358,25 +358,31 @@ conditions of the catch. It does not name the `0xC4E` flag.
 | Size | `0x2290` bytes, 2212 instructions (`nonmatching Forest_Run, 0x2290`) |
 | Frame | `0x60` bytes. Saves `$ra`, `$fp`, `$s7`-`$s0` at `0x5C` down to `0x38`. Stack arguments at `0x10`-`0x30` |
 | Jump tables | `jtbl_8009DE80` (24 cases, states 0-23), `jtbl_8009DEE0` (16 cases, catch sub-states), both in `sm_rodata_2D0.rodata.s` |
-| Shared exit | All states end at `.L800B80F0`-`.L800B813C`, a loop that calls `GsSortSprite(&D_80092290[i], D_8008A7D8[D_800972FC], 1)` (`0x80035610`) for `i` 0 and 1, as in `ForestFarewell_Run` |
+| Shared exit | All states end at `.L800B80F0`-`.L800B813C`, a loop that calls `GsSortSprite(&D_80092290[i], gOt3[D_800972FC], 1)` (`gOt3` is `0x8008A7D8`) (`0x80035610`) for `i` 0 and 1, as in `ForestFarewell_Run` |
 
-Callees: `func_800168F4`, `func_8001AF50`, `func_800197AC`, `func_8001AE4C` (9
-calls), `func_8001ACC4`, `func_80019130`, `Fade_Start`, `func_8001A6A8`,
-`func_80017F34`, `func_800BFC08`, `func_800193DC`, `func_800BF980`,
-`Dlg_DrawText` (14), `func_800BFAE4`, `func_800BFB7C`, `GsSortPoly`
-(`0x80035440`), `GsSortSprite`, `GsSortBoxFill` (`0x80035360`),
-`func_800BCA04`, `Snd_PlaySe` (20), `Rng_Range` (2), `func_8001A840`,
-`Menu_ResetChoiceBox`, `Menu_DrawChoiceBox`, `Dragon_ClearRecord`,
-`Forest_PickWildDragons`, `Text_SetGlyphStyle`, `Text_DrawGlyph`, `Mem_Clear`,
-`func_800139F8`, `func_8001B06C`, `func_8001B034`, `func_800199AC`,
-`func_80019F28`, `func_80019B74`, `func_8001AFEC`, `Forest_DrawWildStatus`,
-`func_80019E44`, `AddPrim` (`0x80049960`), `Dragon_ApplyGrowth`.
+Callees: `File_Load` (`0x800168F4`), `Box_Set` (`0x8001AF50`),
+`Dlg_InitWindow` (`0x800197AC`), `Sprite_Set` (`0x8001AE4C`) (9 calls),
+`Tim_LoadBackground` (`0x8001ACC4`), `Portrait_Load` (`0x80019130`),
+`Fade_Start`, `Card_ResetProbe` (`0x8001A6A8`), `Card_Probe` (`0x80017F34`),
+`Dlg_AnimateFace` (`0x800BFC08`), `Portrait_Draw` (`0x800193DC`),
+`Dlg_ResetText` (`0x800BF980`), `Dlg_DrawText` (14),
+`Dlg_DrawPageIconIfMore` (`0x800BFAE4`), `Dlg_DrawPageIcon` (`0x800BFB7C`),
+`GsSortPoly` (`0x80035440`), `GsSortSprite`, `GsSortBoxFill` (`0x80035360`),
+`Menu_DrawList` (`0x800BCA04`), `Snd_PlaySe` (20), `Rng_Range` (2),
+`Snd_FadeBgm` (`0x8001A840`), `Menu_ResetChoiceBox`, `Menu_DrawChoiceBox`,
+`Dragon_ClearRecord`, `Forest_PickWildDragons`, `Text_SetGlyphStyle`,
+`Text_DrawGlyph`, `Mem_Clear`, `Gfx_InitView` (`0x800139F8`),
+`Model_LoadDragon` (`0x8001B06C`), `Model_LoadGearFiles` (`0x8001B034`),
+`Model_UnpackGear` (`0x800199AC`), `Model_InitCoords` (`0x80019F28`),
+`Model_LinkObjects` (`0x80019B74`), `Model_SetAnim` (`0x8001AFEC`),
+`Forest_DrawWildStatus`, `Model_Draw` (`0x80019E44`), `AddPrim`
+(`0x80049960`), `Dragon_ApplyGrowth`.
 
 Globals, with proposed C types:
 
 | Global | Type | Use |
 |---|---|---|
-| `D_8010D1F8` | `s32[4]` | `[0]` map cursor, `[1]` state (`D_8010D1FC`), `[2]` menu cursor, `[3]` sub-state or topic cursor (`D_8010D204`) |
+| `gSceneState` (`0x8010D1F8`) | `s32[4]` | `[0]` map cursor, `[1]` state (`D_8010D1FC`), `[2]` menu cursor, `[3]` sub-state or topic cursor (`D_8010D204`) |
 | `D_8010D230` | `s32[15]` | `[0]` host slide, `[1]` greeting index and yes/no (`D_8010D234`), `[2]` draw value, `[3]` open counter, then weight; `[4]` frame counter, then HP; `[5]` release yes/no, then SPECIAL; `[6..8]` the other values; `[10]` card result (`D_8010D258`); `[11]` decline flag (`D_8010D25C`) |
 | `D_8010D228` | `s32` | menu kind bits |
 | `D_8010D1E0` | `s32` | wild dragon cursor, 0 to 2 |
@@ -384,8 +390,8 @@ Globals, with proposed C types:
 | `gWildDragonForms` | `struct { u8 species, type, stage, path, gear0, gear1; }[464]` | |
 | `gWildDragonStats` | `s16[464][7]` | |
 | `D_800DFD50` | `s16[464][10]` | the names, as in `Forest_DrawWildStatus` |
-| `D_800DFA00` | `s16[][12]` | the species names, as in `func_800A18AC` |
-| `D_800DDBA8` | `s16[][7]` | the attribute names, as in `Forest_DrawWildStatus` |
+| `gSpeciesNames` | `s16[][12]` | the species names, as in `Dragon_DrawSummary` (`0x800A18AC`) |
+| `gTypeNames` (`0x800DDBA8`) | `s16[][7]` | the attribute names, as in `Forest_DrawWildStatus` |
 | `D_800E4694` | `u8[12][6]` | the form table |
 | `D_800F1938` | `u16 *[5]` | greetings |
 | `D_800F321C` | `u16 *[4]` | topics |
@@ -395,7 +401,7 @@ Globals, with proposed C types:
 
 Siblings to start from: `ForestFarewell_Run` (`src/job/sm/800B88F8.c`) has
 the same setup, the same fade and slide code and the same exit loop.
-`WeaponShop_*` and `JunkShop_*` show the menu idiom with `func_800BCA04`.
+`WeaponShop_*` and `JunkShop_*` show the menu idiom with `Menu_DrawList`.
 
 Odd things:
 

@@ -15,12 +15,10 @@ the result in the doc it belongs to.
    when it has no JP twin. Check each twin by what it calls and what it
    writes. Six pairs in the round-1 pairing table were wrong
    ([`discs.md`](discs.md)).
-   - The exe name `func_800B9644 = 0x800B7810` in
-     `config/symbol_addrs.jp.txt` is correct: it is the JP address of
-     the VS function that the exe calls each frame of a battle. The
-     same address is inside `Training_Run` when SM is loaded. The name
-     is in the exe map because the exe C uses it, so it has no overlay
-     name yet ([`names.md`](names.md), "Not named").
+   - The name `Battle_RunFrame = 0x800B7810` in
+     `config/overlay_funcs.symbol_addrs.jp.txt` is correct: it is the JP
+     address of the VS function that the exe calls each frame of a battle.
+     The same address is inside `Training_Run` when SM is loaded.
    - How round 14 ran its matching lanes, for the next matching work
      (`drafts/notes/r14-round.md`, and [`matching.md`](matching.md),
      round 14):
@@ -206,9 +204,6 @@ the result in the doc it belongs to.
        `D_800B00EC` and `D_800B011C` (DM) have weak evidence. 16 DM
        objects on US and 17 on JP have the tag `UNKNOWN`. Some DM C
        files keep a local struct type that `dm.h` does not have.
-     - `tools/rename.py` does not know
-       `config/overlay_funcs.symbol_addrs.<version>.txt`. Teach it, or
-       change that file by hand after a rename.
      - From the first lane: on US, 5 functions read a `[2][4]` table
        with a flat index from row 0, tagged `REFACTOR(view)`. A host
        must use `[p][n]` there. `gendata.py` exits 1 for a data file
@@ -277,13 +272,12 @@ the result in the doc it belongs to.
      object). `tools/progress.py` counts the `Mdec_` functions as game
      code. `tools/match/pairs.py` can pair 19 more library functions by
      name. The library rodata, data and BSS are not split by object.
-     Three comments are out of date: `src/job/vs/8009FCE0.c:15`
-     (`RotMatrix`, the calls are `RotMatrixZYX`), and "not named yet" in
-     `src/main/8001A938.c` and `src/job/sm/800A15A4.c`.
-   - `Snd_StopBgm` (US `0x8001A7F0`) calls `SsSeqPause`, and
-     `Snd_ResumeBgm` calls `SsSeqReplay`. The name `Snd_StopBgm` does
-     not agree with this. `WeaponShop_RunStep`, `JunkShop_RunStep` and
-     `Lab_RunRoom` call `ResetGraph(1)`: no doc says why.
+     One comment is out of date: `src/job/vs/8009FCE0.c:15`
+     (`RotMatrix`, the calls are `RotMatrixZYX`).
+   - 153 US and 146 JP static functions of the library have no name
+     ([`sdk.md`](sdk.md), "What has no name"). They are the only functions
+     with no name. Decide the form of the names before a pass on them.
+   - `WeaponShop_RunStep`, `JunkShop_RunStep` and `Lab_RunRoom` call `ResetGraph(1)`: no doc says why.
 5. **Prove the file edges in `0x80018218`-`0x8001BF7C`** (US,
    [`exe-files.md`](exe-files.md)). All 75 functions of that range are C
    now, so the edges can be tested with `-O3` builds of joined files.
@@ -364,9 +358,9 @@ the result in the doc it belongs to.
    - The drafts of rounds 3 and 4 for functions that have a newer draft,
      and the variant files of a lane (`_n4`, `_i1`, `_h1`), are in the WSL
      scratch folders of the owner's machine only.
-8. **Check `gSndActive` (`D_800884DC`, US) in an emulator.** From the
-   matched C, bit 0 is set while the CD stream plays and bit 1 while
-   the music sequence plays. The JP code does not have it.
+8. **Check `gSndActive` (`0x800884DC`, US) in an emulator.**
+   From the matched C, bit 0 is set while the CD stream plays and bit 1
+   while the music sequence plays. The JP code does not have it.
 9. **Decompress the `DT/*.DAT` files.** 13 of them differ between the
     discs, and they can hold text. The decompressor is probably the LZSS
     file at US `0x80016AE0` ([`exe-files.md`](exe-files.md)). Entries 0
@@ -450,9 +444,9 @@ the result in the doc it belongs to.
 - A `sed` that adds a local declaration can also change a struct member
   with the same text (`u32 *tmd;`). The offsets then move with no
   message.
-- The JP split prints "Unable to determine a segment" for `func_80017054`
-  and `D_8008AA99`. The US split of an overlay prints it for exe names
-  such as `Text_DrawGlyph`. The build still prints `OK`.
+- The JP split prints "Unable to determine a segment" for `Lzss_IsActive`
+  (`0x80017054`) and `D_8008AA99`. The US split of an overlay prints it for
+  exe names such as `Text_DrawGlyph`. The build still prints `OK`.
 - A stale object can hide a broken file list in the `Makefile`. JP round
   4 had this: a port commit cut the US `REORDER_FILES` list, and `make`
   printed OK until the objects were removed. After a change to a file

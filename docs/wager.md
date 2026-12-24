@@ -19,12 +19,12 @@ opponents change on each visit.
 
 | Word | US address | Use |
 |---|---|---|
-| Scene step | `D_8010D1FC` (`D_8010D1F8[1]`) | The state of the `switch`, 28 cases |
-| Sub-step | `D_8010D200` (`D_8010D1F8[2]`) | Inner `switch` of step 3 (6 cases); the menu cursor of step 7 |
-| Opponent cursor | `D_8010D204` (`D_8010D1F8[3]`) | 0 to 2 |
+| Scene step | `D_8010D1FC` (`gSceneState[1]`) | The state of the `switch`, 28 cases |
+| Sub-step | `D_8010D200` (`gSceneState[2]`) | Inner `switch` of step 3 (6 cases); the menu cursor of step 7 |
+| Opponent cursor | `D_8010D204` (`gSceneState[3]`) | 0 to 2 |
 | Work words | `D_8010D230[0..13]` | The setup clears words 0 to 14 |
 
-When the scene starts, the function calls `func_800187F4(9)`, loads
+When the scene starts, the function calls `Snd_LoadBgm(9)`, loads
 `DT\S102.DAT` (string `0x8009DBEC`), and clears `D_8010D230[0..14]`. A
 step value of 28 or more goes to the default case (`0x800ADD38`). It
 writes 2 to the map cursor and `0x10001` to the scene word `0x8008A778`.
@@ -108,11 +108,11 @@ In step 17, pad masks `0x8000` and `0x2000` move the opponent cursor
 (0 to 2, no wrap). On slot 2 only, masks `0x4000` and `0x1000` change the
 wager by 1000, from 1000 to 9000. The wagers of slots 0 and 1 are fixed.
 
-Mask `0x40` confirms. When the money is less than the wager, the step
-plays sound 4 and stays. When not, it goes to step 20. Mask `0x10` goes
-to step 18 and back to the menu. The panel shows the wager
-(`func_800BF5CC`), the money, the names, and a taunt from `0x800E7844`
-(index `b0 * 2 + b3`).
+Mask `0x40` confirms. When the money is less than the wager, the step plays
+sound 4 and stays. When not, it goes to step 20. Mask `0x10` goes to step 18
+and back to the menu. The panel shows the wager (`Text_DrawNumber`
+(`0x800BF5CC`)), the money, the names, and a taunt from `0x800E7844` (index
+`b0 * 2 + b3`).
 
 ### The opponent dragon (step 20)
 
@@ -226,26 +226,30 @@ The battle parameters at `0x80084340` are halfwords 1, 1, 0, and byte
 | Jump tables | `0x8009DBF8` (28), `0x8009DC68` (6, step 3), `0x8009DC80` (12, the path groups of step 20) |
 | Strings | `0x8009DBEC` (`DT\S102.DAT`) |
 
-Callees, by count: `func_8001AE4C` 26, `Snd_PlaySe` 17, `GsSortSprite`
-(`0x80035610`) 14, `Text_DrawGlyph` 13, `func_800BF980` 11, `Dlg_DrawText` 11,
-`func_800BFC08` 7, `func_800BF5CC` 7, `func_800BFAE4` 6, `func_800193DC` 6,
-`Fade_Start` 5, `Text_SetGlyphStyle` 5, `Gear_Level` 4, `Dragon_ApplyGrowth`
-4, `func_800BFCCC` 3, `GsSortPoly` (`0x80035440`) 3, `func_8001A840` 3,
-`Rng_Range` 3, `Wager_PickGear` 2, `func_800BFB7C` 2, `func_800BCA04` 2, and
-one call each of `func_8001AF50`, `func_8001AD7C`, `func_8001ACC4`,
-`Menu_ResetChoiceBox`, `func_8001A7B8`, `Menu_DrawChoiceBox`, `func_800197AC`,
-`func_80019130`, `func_800187F4`, `func_800168F4`.
+Callees, by count: `Sprite_Set` (`0x8001AE4C`) 26, `Snd_PlaySe` 17,
+`GsSortSprite` (`0x80035610`) 14, `Text_DrawGlyph` 13, `Dlg_ResetText`
+(`0x800BF980`) 11, `Dlg_DrawText` 11, `Dlg_AnimateFace` (`0x800BFC08`) 7,
+`Text_DrawNumber` 7, `Dlg_DrawPageIconIfMore` (`0x800BFAE4`) 6,
+`Portrait_Draw` (`0x800193DC`) 6, `Fade_Start` 5, `Text_SetGlyphStyle` 5,
+`Gear_Level` 4, `Dragon_ApplyGrowth` 4, `Menu_OpenScale` (`0x800BFCCC`) 3,
+`GsSortPoly` (`0x80035440`) 3, `Snd_FadeBgm` (`0x8001A840`) 3, `Rng_Range`
+3, `Wager_PickGear` 2, `Dlg_DrawPageIcon` (`0x800BFB7C`) 2, `Menu_DrawList`
+(`0x800BCA04`) 2, and one call each of `Box_Set` (`0x8001AF50`),
+`Tim_LoadEntryAt` (`0x8001AD7C`), `Tim_LoadBackground` (`0x8001ACC4`),
+`Menu_ResetChoiceBox`, `Snd_PlayBgm` (`0x8001A7B8`), `Menu_DrawChoiceBox`,
+`Dlg_InitWindow` (`0x800197AC`), `Portrait_Load` (`0x80019130`),
+`Snd_LoadBgm` (`0x800187F4`), `File_Load` (`0x800168F4`).
 
 Globals and proposed C types:
 
 | Global | Type |
 |---|---|
 | `gWagerOpponents` | `struct { u8 who, pct, type, taunt; }[3]` (the matched C calls it `S4`) |
-| `D_8010D1F8` | `s32[]`: `[1]` step, `[2]` sub-step, `[3]` opponent cursor |
+| `gSceneState` (`0x8010D1F8`) | `s32[]`: `[1]` step, `[2]` sub-step, `[3]` opponent cursor |
 | `D_8010D230` | `s32[14]`; `[11..13]` are the wagers |
 | `D_800EA89C` | `s32[3][2]` |
 | `D_800EA8B4` | `u8[10]` |
-| `D_800E46DC` | `u8[3][6]` |
+| `gDragonClassTable` | `u8[3][6]` |
 | `D_800E4694` | `u8[12][6]` |
 | `gBattleCtx` | `s32[13]` (the battle block) |
 | `gSave` | the save blocks. Money at `+0x224` (`D_80084574`) is read as its own symbol in step 17 |
@@ -255,15 +259,15 @@ Globals and proposed C types:
 Look-alike matched code to start from:
 
 - `ForestFarewell_Run` (`src/job/sm/800B88F8.c`): the same scene setup,
-  the `D_8010D230` clear loop, and the `switch (D_8010D1F8[1])`.
-- `func_800BF310` (`src/job/sm/800BF310.c`) for the record layout of
-  `gSave[1].unk320[0]` and for the gear table rows.
+  the `D_8010D230` clear loop, and the `switch (gSceneState[1])`.
+- `Dragon_CalcDamageEvasion` (`0x800BF310`, `src/job/sm/800BF310.c`) for the
+  record layout of `gSave[1].unk320[0]` and for the gear table rows.
 
 Odd things:
 
 - Step 20 reads the player's fields with `gSave + 0x3xx` and writes
   the opponent's with `+ 0x13xx` from the same base register. So the C
-  indexes one array of two save blocks, as `func_800BF310` does.
+  indexes one array of two save blocks, as `Dragon_CalcDamageEvasion` does.
 - Each percent scaling uses a division by 100 (`0x51EB851F` multiply),
   then a cap test, then a second division to split the whole part from the
   fraction.

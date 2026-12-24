@@ -119,14 +119,14 @@ gear values of the second dragon with the gear numbers of the first dragon.
 So the second dragon can fight with values that are not from its own gear.
 
 The title menu `0x8009E908` (matched) stores the chosen item in
-`D_80092138[0]` and acts on it:
+`gTitleItem[0]` (`gTitleItem` is `0x80092138`) and acts on it:
 
 | Item | Action |
 |---|---|
 | 0 | DM state 8 (load a game) |
 | 1 | DM state 9 (new game, after the card check) |
-| 2 | mode 4 (VM). Copies `D_80086490[1]` to `D_80088690` |
-| 3 | mode 5 (CM). Copies `D_80086490[1]` to `D_80088690` |
+| 2 | mode 4 (VM). Copies `gOptionSets[1]` (`gOptionSets` is `0x80086490`) to `gOptions` (`0x80088690`) |
+| 3 | mode 5 (CM). Copies `gOptionSets[1]` to `gOptions` |
 | 4 | mode 6 (TM) |
 | 5 | DM state 10 |
 | 6 | DM state 13 |
@@ -145,7 +145,7 @@ State word `0x8008A960`. Table `D_8005232C`, 11 entries:
 
 | State | Function | What it is |
 |---|---|---|
-| 0 | DM `0x800A713C` | Sets state `D_800AFCC4[D_80092138 & 1]`: 6 when the title item was 0 (load), 1 when it was 1 (new game) |
+| 0 | DM `0x800A713C` | Sets state `D_800AFCC4[gTitleItem & 1]`: 6 when the title item was 0 (load), 1 when it was 1 (new game) |
 | 1 | DM `0x800A35B4` | The first scenes of a new game ([`game-start.md`](game-start.md)). Ends with state 2 |
 | 2 | `0x8001BA18` (exe) | Load `VS.X` |
 | 3 | `0x8001BA70` (exe) | Run the battle, then state 4 |

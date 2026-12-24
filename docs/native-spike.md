@@ -77,8 +77,8 @@ The C standard (syntax only, shim, asm out):
 | Standard | US, GCC | US, clang | Cause |
 |---|---|---|---|
 | gnu89 | 543 pass | 543 pass | |
-| gnu99, gnu11, gnu17 | 1 fails | 543 pass | An argument of another pointer type: `src/main/80018218.c:74`, `func_8004CAC8` |
-| gnu23 | 2 fail | 1 fails | Also a call with arguments to `func_8004A140()`: `src/job/sm/800B8EF0.c:979` |
+| gnu99, gnu11, gnu17 | 1 fails | 543 pass | An argument of another pointer type: `src/main/80018218.c:74`, `MemCardCreateFile` (`0x8004CAC8`) |
+| gnu23 | 2 fail | 1 fails | Also a call with arguments to `printf()`: `src/job/sm/800B8EF0.c:979` |
 
 JP gives the same causes in the same files.
 
