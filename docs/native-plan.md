@@ -1337,7 +1337,8 @@ The second part of the corrections (2026-12-24, US and JP):
   94 tests pass with clang on Windows, and 91 of 92 with GCC in WSL, for the two discs. The one
   that fails is `movie-record`, which also fails without these changes (HANDOFF). With GCC at
   `-O2` all 86 tests pass (US).
-- **Not checked.** A run that goes to the three places with a seam. No input file goes there.
+- **The three places with a seam** have a run now: `wdc-*.txt`, `bets-*.txt`, and the US team and
+  wager battles ([`DIVERGENCE.md`](DIVERGENCE.md), section 2).
 
 The third part, the picture and movie tests (2026-12-24, US and JP):
 
@@ -1540,8 +1541,8 @@ of each input file give the command.
   past one row but inside the same table (`800C4228.c`), and a read of one entry after a name of
   the full length (`800C490C.c:73`), whose value is not used. The virtual battle has the entry -1
   of Effect 3.
-- **Not checked.** The passes between two samples. The pixels. Other choices: a sale of gear, a
-  trophy for the junk shop, not enough money, and the Biobank past its first menu.
+- **Not checked.** The passes between two samples. The pixels. The other choices are in "The
+  choices in the shops, the Biobank and a new save" below.
 - **A long emulator run** needs `DS_FRAMES=40000`. The default of 20,000 frames stops
   `training-us.txt` before its end.
 
@@ -1605,10 +1606,67 @@ needs the card of `--player 11` in slot 2. The first lines of each input file gi
 - **All older runs** give the same results with the new program. All 91 tests pass with GCC and
   clang in WSL, and all 95 on Windows, for the two discs. `make` gives the retail bytes for all 8
   images of each disc.
-- **Not checked.** The passes between two samples, except in the dense runs. The pixels. Other
-  choices: a sale of gear, a trophy for the junk shop, not enough money, the Biobank past its
-  first menu, and the higher divisions of the tournament.
+- **Not checked.** The passes between two samples, except in the dense runs. The pixels. The
+  higher divisions of the tournament.
 - **A long emulator run** needs a high `DS_FRAMES`. These runs used 90,000.
+
+#### The choices in the shops, the Biobank and a new save (done 2026-12-24, US and JP)
+
+Each run needs one card in slot 1, and one digital controller. The first lines of each input file
+give the command. `reload-*.txt` needs the card that the run `new-save-*.txt` wrote.
+
+| Input files | `--player` | What the run does |
+|---|---|---|
+| `shops-poor-*.txt` | 13 | A player with 5 money. The junk shop and the weapon shop refuse each sale. The home sells weapons and reflectors, and refuses gear that the dragon cannot use. |
+| `trophy-*.txt` | 14 | The junk shop wants the trophy. The player refuses five offers of money, and takes gear for it. |
+| `trophy-sale-*.txt` | 14 | As above, but the player sells the trophy for money. |
+| `biobank-*.txt` | 15 | A gift of the junk shop. The Biobank: an exchange, a store and a take-out. The dragon dies in the tournament, and the remake is a success. |
+| `biobank-lost-*.txt` | 15 | The same choices at another time. The remake fails. |
+| `new-save-*.txt` | 11 | A new game, up to the map. The game makes its first save file on the card. |
+| `reload-*.txt` | none | "Continue" with that save file, a visit to the junk shop, and a new save. |
+
+- **A crash on a host.** The remake stopped the native program: `Biobank_DrawRemake` sets the code
+  of a local polygon only in its first call. [`DIVERGENCE.md`](DIVERGENCE.md), section 2, has the
+  seam. The PS1 build still matches.
+- **The save that the game makes is correct.** The card at the end is the same as in PCSX-Redux in
+  each of the 14 runs, in all sectors but 63. For the compare of `reload-*.txt`, the two sides
+  started from the card that the game wrote in PCSX-Redux.
+- **The objects**, with clang on Windows:
+
+| Input file | Disc | Passes compared | Last pass | Objects | Compares | Objects with a known cause | Objects that differ in time |
+|---|---|---|---|---|---|---|---|
+| `shops-poor-us.txt` | US | 85 | 4,201 | 1,550 | 106,220 | 3 | 15 |
+| `shops-poor-jp.txt` | JP | 88 | 4,351 | 1,521 | 108,412 | 4 | 3 |
+| `trophy-us.txt` | US | 52 | 2,551 | 1,550 | 60,317 | 3 | 15 |
+| `trophy-jp.txt` | JP | 51 | 2,501 | 1,521 | 57,759 | 4 | 0 |
+| `trophy-sale-us.txt` | US | 29 | 1,401 | 1,550 | 28,324 | 3 | 15 |
+| `trophy-sale-jp.txt` | JP | 31 | 1,501 | 1,521 | 30,379 | 4 | 0 |
+| `biobank-us.txt` | US | 153 | 7,601 | 2,093 | 188,664 | 6 | 16 |
+| `biobank-jp.txt` | JP | 121 | 6,001 | 2,063 | 141,491 | 7 | 0 |
+| `biobank-lost-us.txt` | US | 149 | 7,401 | 2,093 | 183,628 | 6 | 15 |
+| `biobank-lost-jp.txt` | JP | 119 | 5,901 | 2,063 | 138,753 | 7 | 4 |
+| `new-save-us.txt` | US | 132 | 6,551 | 2,101 | 83,783 | 7 | 6 |
+| `new-save-jp.txt` | JP | 129 | 6,401 | 2,071 | 76,289 | 8 | 4 |
+| `reload-us.txt` | US | 34 | 1,651 | 1,550 | 35,279 | 3 | 15 |
+| `reload-jp.txt` | JP | 28 | 1,351 | 1,521 | 26,272 | 4 | 2 |
+- **The last column is only time.** In the US runs that start from a card, 15 objects are the same 15 as in the shops.
+  Dense runs show the cause of the others. Each difference starts when a card command ends one pass
+  sooner or later: the title of `new-save-*.txt` (US pass 777, JP 607) and of `reload-*.txt` (US 346, JP 166),
+  and a save (`biobank-lost-jp.txt` 5,750, `shops-poor-jp.txt` 4,100, `new-save-us.txt` 6,142).
+- **One row of `state_expected.txt` is wider.** The byte after the zero of a file name of 16 letters
+  is now known for the two slots. The card of `--player 11` is in slot 1 here.
+- **The JP game stays at the end of a save.** The US game goes back to the home with a button. The
+  JP game makes the screen dark after the message, and no code of `Save_Run` leaves that state
+  (read in the C). Circle, cross and start did nothing there in the runs, in PCSX-Redux and in
+  the native program. So each JP run with a save ends there.
+- **The sanitizers** of clang ran all the choices to the end. The remake was the only new defect.
+  The other reports are the known ones: `800C4228.c`, `800C490C.c:73`, `800B4E2C.c:224` and
+  `8009FCE0.c`.
+- **Checks.** All 95 tests pass with clang on Windows, and all 91 with GCC and clang in WSL, for the two
+  discs. `make` gives the retail bytes for all 8 images of each disc.
+- **Not checked.** The passes between two samples, except in the dense runs. The pixels. The sound.
+  The higher divisions of the tournament. A trade that a player refuses, a full card, and a card
+  that a player removes. The JP pause menu.
 
 ### 6. JP
 

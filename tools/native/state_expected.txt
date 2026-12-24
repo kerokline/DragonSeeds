@@ -7,7 +7,7 @@
 both  exe  D_80093708      LIBSND of the PS1 keeps its sequence table here. The native library has its own memory.
 both  exe  gXaPosition      The position of the CD. It follows the time, and the loads take less time here.
 both  exe  D_80086358[0]   The status of the CD drive. It has the bit of an active read, which follows the time.
-both  exe  gCardDir[1][*].unk0[17]  The end of the name field of struct DIRENTRY, after the zero of a name of 16 letters (the files of card_make.py --player 11). The BIOS does not set it.
+both  exe  gCardDir[*].unk0[17]  The end of the name field of struct DIRENTRY, after the zero of a name of 16 letters (the files of card_make.py --player 11). The BIOS does not set it.
 both  exe  gCardDir[*].unk0[18]  The end of the name field of struct DIRENTRY, after the zero of the name. The BIOS does not set it.
 both  exe  gCardDir[*].unk0[19]  The end of the name field of struct DIRENTRY, after the zero of the name. The BIOS does not set it.
 both  exe  gCardDir[*].unk0[28]  The pointer to the next entry in struct DIRENTRY. The BIOS does not set it, and the game does not read it.

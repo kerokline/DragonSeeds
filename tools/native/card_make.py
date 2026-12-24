@@ -22,10 +22,14 @@ Give the two runs that you compare a copy each, because the game writes on its c
 - 10: a dragon that loses each battle.
 - 11: the card in slot 2 for the forest. It has no save of this game.
 - 12: the title defense. The dragon of 8 is the WDC champion.
+- 13: a player with 5 money. The junk shop offers a weapon or a reflector. The home has one
+  weapon and one reflector that the player has only once.
+- 14: the trophy that the junk shop wants. The dragon is the champion of the Fighter division.
+- 15: the Biobank. A player with 5 money, a dragon with no gear, and a weak dragon in a cell.
 
 The card has these files:
 
-- One save of this game, except with 11.
+- One save of this game, except with 11. That card is also the card for the first save of a new game.
 - Four files with the names of invented games. The team battle (JOB/CM.X) makes its teams
   from the numbers in the names of the files (docs/two-player.md). The forest selects its
   dragons from them (docs/forest.md). One number of 11 is a real product number, which gives
@@ -46,7 +50,7 @@ BSS = {"us": "src/main/bss.c", "jp": "src/main/bss_jp.c"}
 PRODUCT = {"us": "BASLUS-00734", "jp": "BISLPS-01514"}
 SECTOR, BLOCK, CARD = 0x80, 0x2000, 0x20000
 SECOND_COPY = 0x1000
-OTHER_GAMES = {1: (10207, 20411, 30817, 40913), 2: (11503, 21701, 31907, 42101)}   # 3 to 10 and 12 have none
+OTHER_GAMES = {1: (10207, 20411, 30817, 40913), 2: (11503, 21701, 31907, 42101)}   # the others have none
 
 SPECIAL_PRODUCT = {"us": 402, "jp": 1000}      # one of the products of gForestProductIds
 
@@ -75,17 +79,24 @@ STRONG = [(0, "ALPHA", 0, 0, 3, 7, 60, 60, 999, 999, 999, 999)] + DRAGONS[1][1:]
 DRAGONS.update({6: STRONG, 7: STRONG, 8: STRONG, 12: STRONG,
                 9: [(0, "ALPHA", 0, 0, 4, 0, 2, 2, 160, 60, 70, 100)] + DRAGONS[1][1:],
                 10: [(0, "ALPHA", 0, 0, 2, 0, 2, 2, 5, 1, 1, 1)] + DRAGONS[1][1:]})
-DIVISION_AND_RANK = {6: (3, 1), 7: (0, 2), 8: (0, 1), 10: (3, 5), 12: (0, 0)}   # docs/tournament.md
+NO_WEAPON, NO_REFLECTOR = 100, 78
+WEAK_CELL = 2               # the slot of the weak dragon of 15
+POOR = 5                    # less than the price of all weapons, reflectors and items
+DRAGONS.update({13: DRAGONS[1], 14: STRONG,
+                15: [DRAGONS[1][0][:6] + (NO_WEAPON, NO_REFLECTOR) + DRAGONS[1][0][8:],
+                     (WEAK_CELL, "ECHO", 0, 0, 2, 0, 2, 2, 5, 1, 1, 1)] + DRAGONS[1][1:]})
+JUNK_SHOP_WANTS_TROPHY = 2  # SaveData.unk238: the tournament sets it for the champion
+DIVISION_AND_RANK = {6: (3, 1), 7: (0, 2), 8: (0, 1), 10: (3, 5), 12: (0, 0), 14: (1, 0)}   # docs/tournament.md
 SEEN_THE_WDC_EVENTS = 0x3F  # SaveData.unkC4E: the first visit and the two events
 STAGE_LENGTHS = (5, 5, 5, 6)    # the dragon of 9 leaves at the age 21
 LAST_STEP_OF_THE_DAY = 5    # DragonRec.unk24[1]: 6 steps of 3 hours are one day of age
 CHAMPIONS = 10
 NAMES = {1: "ANNA", 2: "BENNO", 3: "ANNA", 4: "ANNA", 5: "ANNA", 6: "ANNA", 7: "ANNA", 8: "ANNA",
-         9: "ANNA", 10: "ANNA", 12: "ANNA"}
+         9: "ANNA", 10: "ANNA", 12: "ANNA", 13: "ANNA", 14: "ANNA", 15: "ANNA"}
 # The JP text has no Latin letters of this form. These names are kana, in the same order.
 JP_NAMES = {"ANNA": "アンナ", "BENNO": "ベンノ", "ALPHA": "アルハ", "BRAVO": "フラホ", "CEDAR": "シタル",
             "DELTA": "テルタ", "ECHO": "エコ", "FLINT": "フリント", "GRANIT": "クラニト", "HAZEL": "ヘセル"}
-MONEY = {2: 23400}         # the others have 54300
+MONEY = {2: 23400, 13: POOR, 15: POOR}     # the others have 54300
 
 
 class Block:
@@ -139,9 +150,19 @@ def save_block(version, player):
                 ("unk5E", 1), ("unk5F", 30), ("unk60", 6), ("unk66", slot % 3),
                 ("unk6F[0].unk0", weapon), ("unk6F[1].unk0", reflector)):
             block.put(f"{d}.{member}", value)
-    if player == 3:
+    if player in (3, 13):
         block.put(".unk238", JUNK_SHOP_HAS_GEAR)
         block.put(".unkC48", SEEN_THE_JUNK_SHOP)
+    if player == 13:
+        block.put(f".unk239[{2 + player}]", 1)
+        block.put(f".unk29D[{3 + player}]", 1)
+    if player == 14:
+        block.put(".unk238", JUNK_SHOP_WANTS_TROPHY)
+        block.put(".unkC48", SEEN_THE_JUNK_SHOP)
+    if player == 15:
+        block.put(".unkC48", SEEN_THE_JUNK_SHOP)
+        for i, value in enumerate(DIVISION_AND_RANK[10]):
+            block.put(f".unk320[{WEAK_CELL}].unk2A[{i}]", value)
     if player in (4, 5):
         block.put(".unkC44", SEEN_THE_LAB)
     if player == 5:
@@ -195,7 +216,7 @@ def make_card(files):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--version", choices=("us", "jp"), required=True)
-    parser.add_argument("--player", type=int, choices=range(1, 13), required=True)
+    parser.add_argument("--player", type=int, choices=range(1, 16), required=True)
     parser.add_argument("out")
     args = parser.parse_args()
     files = []
