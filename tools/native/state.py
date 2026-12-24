@@ -50,7 +50,8 @@ FIXED = 0x8010B000          # RAM_START in native/platform/ps1_addr.c
 NO_ADDRESS = 0xBAD0BAD0     # STATE_NO_ADDRESS in native/platform/state_file.h
 PACKETS = "D_8005B2F8"      # the packet areas of the two frame buffers
 POOL = "D_800CB870"         # the memory of the effects in VS, for packets of these types:
-POOL_CODES = {7: 0x24, 9: 0x2C, 12: 0x3C}   # words after the tag -> code: POLY_FT3, FT4 and GT4
+# words after the tag -> codes: POLY_FT3, FT4, GT3 and GT4
+POOL_CODES = {7: (0x24,), 9: (0x2C, 0x34), 12: (0x3C,)}
 MOST_PACKET_WORDS = 16
 # The first byte of a GPU command: cache, fill, polygons, lines, sprites, copies, settings.
 # A line has no texture, so 0x44 to 0x47 and 0x54 to 0x57 are not commands.
@@ -293,7 +294,7 @@ def pool_differences(o, a, b):
         # The low 2 bits of the code are settings: half-transparent, and no shade.
         if a[at:at + 4] != b[at:at + 4] and not (
                 a[at + 3] == b[at + 3] and a[at + 7] == b[at + 7]
-                and POOL_CODES.get(b[at + 3]) == b[at + 7] & 0xFC):
+                and b[at + 7] & 0xFC in POOL_CODES.get(b[at + 3], ())):
             yield f"[{at - o.at}]", gendata.Type("int", 4, 4), at
 
 

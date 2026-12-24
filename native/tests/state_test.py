@@ -86,6 +86,18 @@ def main():
         ("packet-length", chain, {**chain, packets + 20: word(6 << 24 | 2) + color}, 1, "DIFF  exe D_8005B2F8"),
     ]
     bad = 0
+    # The pool of the effects: one packet, and its link differs. Then the count, the code and a color differ.
+    from types import SimpleNamespace
+    for words, code, good in ((7, 0x26, True), (9, 0x2E, True), (9, 0x36, True), (12, 0x3E, True),
+                              (9, 0x3E, False), (7, 0x36, False), (4, 0x2A, False)):
+        packet = bytes([1, 2, 3, words, 128, 128, 128, code]) + bytes(4 * words - 4)
+        o = SimpleNamespace(at=0, end=len(packet))
+        for at, expected in ((0, not good), (3, True), (4, True), (7, True)):
+            other = packet[:at] + bytes([packet[at] ^ 0x40]) + packet[at + 1:]
+            found = bool(list(state.pool_differences(o, other, packet)))
+            if found != expected:
+                print(f"FAIL pool: {words} words, code {code:#x}, byte {at}")
+                bad += 1
 
     def run(name, code, text):
         files = [os.path.join(args.out, f"{name}.{end}") for end in ("nat", "emu")]

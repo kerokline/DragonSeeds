@@ -99,7 +99,7 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     case 2:
         gDlgTextState.unk8 = DT_COLS * 3;
         gDlgTextState.unkC = DT_COLS * 3;
-        if (text[gDlgTextState.unk4 + DT_COLS * 3] == 0) {
+        if (DLG_NEXT_PAGE(text, gDlgTextState.unk4 + DT_COLS * 3) == 0) {
             gDlgTextState.unk0 = 10;
             break;
         }

@@ -63,9 +63,11 @@ the result in the doc it belongs to.
    - `tools/native/state.py` compares the game objects one by one
      (`native-plan.md`, "The compare of the game objects"). The menus, the
      demo battle, a new game, the Lab (with O1), the three two-player modes,
-     the shops, the training, the breeding and a save at home have no
-     difference with no known cause. Next: the tournament, the forest, and
-     the other choices in the menus that these runs open.
+     the shops, the training, the breeding, a save at home, the tournament,
+     the WDC with its ending, the wager place, the forest and the rest of
+     the home have no difference with no known cause. Each place of the town
+     has a run. Next: the choices in the "Not checked" lists of
+     `native-plan.md`, for example a sale of gear and the Biobank.
      `tools/native/card_make.py` makes a card with a save to start from.
    - The two-player runs, and each US run with a memory card, differ in time
      from the emulator, so `state.py` gives exit code 1 for them. Compare with the list in `native-plan.md`, "The
@@ -73,8 +75,7 @@ the result in the doc it belongs to.
    - A new row in `tools/native/state_expected.txt` hides an object, so it
      needs a cause that was measured or read in the code.
    - The runs so far go to the Lab after the first battle. Not tried in the native
-     program: the forest with the cards of other games, and a new save file
-     that the game itself makes. Not checked by ear: the JP sound, and the
+     program: a new save file that the game itself makes. Not checked by ear: the JP sound, and the
      sounds of a battle.
    - The music after a pause was run on US only. Four tries with JP input
      files did not open the pause menu. The drive test runs for both discs.
