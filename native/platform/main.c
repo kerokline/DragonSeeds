@@ -18,6 +18,7 @@
 #include "overlay.h"
 #include "platform.h"
 #include "sound_log.h"
+#include "window.h"
 
 #define EXIT_WRONG_OPTIONS 2
 
@@ -27,14 +28,20 @@ static void PrintHelp(FILE *out)
 {
     fprintf(out,
             "dragon-seeds-%s --data FOLDER --disc DISC [--sound-log FILE] [--gpu-log FILE]\n"
-            "                [--input FILE] [--frames COUNT] [--picture FILE]\n"
+            "                [--window] [--input FILE] [--frames COUNT] [--picture FILE]\n"
             "    Start the game with the data files in FOLDER. DISC is the .cue file of your\n"
             "    disc, or its .bin file. The program has no sound yet.\n"
             "    It writes each call of a sound function to the file of --sound-log, or to\n"
             "    stderr. It writes each word for the GPU to the file of --gpu-log.\n"
             "    tools/native/gpulog.py compares that file with a record of the emulator.\n"
-            "    With --input, the controllers and their buttons come from FILE. If not, the\n"
-            "    ports have no controller. native/platform/input_file.h tells the format.\n"
+            "    With --window, the game runs in a window at its normal speed. If not, it has no\n"
+            "    window, and it runs as fast as it can. The keyboard is the controller in port 1:\n"
+            "    the arrows, Z (cross), X (circle), A (square), S (triangle), Q (L1), W (R1),\n"
+            "    1 (L2), 2 (R2), Enter (start), Backspace (select). The first controller of your\n"
+            "    computer is also in port 1, and the second one is in port 2. F11 changes\n"
+            "    between the window and the full screen.\n"
+            "    With --input, the controllers and their buttons come only from FILE. With no\n"
+            "    --input and no --window, the ports have no controller. native/platform/input_file.h tells the format.\n"
             "    With --frames, the program ends after COUNT frames. An input file can also\n"
             "    end the program. With --picture, it then writes the picture of the screen\n"
             "    to FILE, a BMP file.\n"
@@ -64,10 +71,15 @@ static void LogGpuWord(int port, unsigned int word)
 static unsigned int sLastFrame;
 static const char *sPicturePath;
 
-static void EndAtLastFrame(void)
+static int sHasWindow;
+
+static void NextHostFrame(void)
 {
     static DisplayPicture picture;
 
+    if (sHasWindow) {
+        Window_NextFrame();
+    }
     if (!Input_HasEnded() && (sLastFrame == 0 || Clock_StepCount() < sLastFrame)) {
         return;
     }
@@ -123,6 +135,10 @@ int main(int argc, char **argv)
             PrintHelp(stdout);
             return 0;
         }
+        if (strcmp(argv[i], "--window") == 0) {
+            sHasWindow = 1;
+            continue;
+        }
         if (value == NULL || i + 1 == argc || *value != NULL) {
             fprintf(stderr, "The option %s is not correct.\n\n", argv[i]);
             PrintHelp(stderr);
@@ -135,8 +151,9 @@ int main(int argc, char **argv)
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
-    if ((soundLog != NULL || gpuLog != NULL || disc != NULL || frames != NULL || input != NULL) && data == NULL) {
-        fputs("Use --sound-log, --gpu-log, --input, --frames and --disc with --data.\n\n", stderr);
+    if ((soundLog != NULL || gpuLog != NULL || disc != NULL || frames != NULL || input != NULL || sHasWindow) &&
+        data == NULL) {
+        fputs("Use --sound-log, --gpu-log, --window, --input, --frames and --disc with --data.\n\n", stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
@@ -173,13 +190,16 @@ int main(int argc, char **argv)
         Input_Open(input);
         Pad_SetPassFunction(Input_NextPass);
     }
-    if (frames != NULL || input != NULL) {
-        Clock_SetHostFrame(EndAtLastFrame);
+    if (frames != NULL || input != NULL || sHasWindow) {
+        Clock_SetHostFrame(NextHostFrame);
     }
     Disc_Open(disc);
     if (!Disc_FindFile(DISC_BOOT_FILE, &boot)) {
         Platform_Stop("The disc %s is not correct. This program needs the disc with the file %s.", disc,
                       &DISC_BOOT_FILE[1]);
+    }
+    if (sHasWindow) {
+        Window_Open(input == NULL);
     }
     Data_SetFolder(data);
     Data_FillImage("exe");

@@ -1,0 +1,300 @@
+/*
+ * The window of the player (window.h), with SDL3.
+ *
+ * The time of the host changes only when a frame comes, never what is in it: the game sees
+ * the frame clock (frame_clock.h), and the buttons that this part sets.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+
+#define SDL_MAIN_HANDLED
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+
+#include "controller.h"
+#include "display.h"
+#include "gpu.h"
+#include "platform.h"
+#include "window.h"
+
+#define TITLE "Dragon Seeds"
+
+/* The full picture of an NTSC television: 4 by 3, and its ranges in clocks and lines
+   (psx-spx, "GPU Display Control Commands"). */
+#define SCREEN_WIDTH 640
+#define SCREEN_HEIGHT 480
+#define SCREEN_CLOCKS 2560
+#define SCREEN_LINES 240
+
+/* The time of one vertical blank: 263 lines of 3413 clocks, at 53.693175 MHz (psx-spx,
+   "GPU Timings"). This is about 59.8 in one second. */
+#define FRAME_NANOSECONDS (3413.0 * 263.0 / 0.053693175)
+/* After a stop of this length, the program does not try to make up for the lost time. */
+#define MOST_LATE_NANOSECONDS 100000000.0
+
+#define TRIGGER_HELD 8000 /* of 32767 */
+#define RUMBLE_MILLISECONDS 1000
+#define RUMBLE_FRAMES 30 /* start it again before it ends */
+
+typedef struct {
+    int code;
+    unsigned int button;
+} ButtonMap;
+
+static const ButtonMap sKeys[] = {
+    { SDL_SCANCODE_UP, BUTTON_UP },        { SDL_SCANCODE_DOWN, BUTTON_DOWN },
+    { SDL_SCANCODE_LEFT, BUTTON_LEFT },    { SDL_SCANCODE_RIGHT, BUTTON_RIGHT },
+    { SDL_SCANCODE_Z, BUTTON_CROSS },      { SDL_SCANCODE_X, BUTTON_CIRCLE },
+    { SDL_SCANCODE_A, BUTTON_SQUARE },     { SDL_SCANCODE_S, BUTTON_TRIANGLE },
+    { SDL_SCANCODE_Q, BUTTON_L1 },         { SDL_SCANCODE_W, BUTTON_R1 },
+    { SDL_SCANCODE_1, BUTTON_L2 },         { SDL_SCANCODE_2, BUTTON_R2 },
+    { SDL_SCANCODE_RETURN, BUTTON_START }, { SDL_SCANCODE_BACKSPACE, BUTTON_SELECT },
+};
+
+/* The place of the button counts, not its name: the lower one is the cross. */
+static const ButtonMap sPadButtons[] = {
+    { SDL_GAMEPAD_BUTTON_DPAD_UP, BUTTON_UP },
+    { SDL_GAMEPAD_BUTTON_DPAD_DOWN, BUTTON_DOWN },
+    { SDL_GAMEPAD_BUTTON_DPAD_LEFT, BUTTON_LEFT },
+    { SDL_GAMEPAD_BUTTON_DPAD_RIGHT, BUTTON_RIGHT },
+    { SDL_GAMEPAD_BUTTON_SOUTH, BUTTON_CROSS },
+    { SDL_GAMEPAD_BUTTON_EAST, BUTTON_CIRCLE },
+    { SDL_GAMEPAD_BUTTON_WEST, BUTTON_SQUARE },
+    { SDL_GAMEPAD_BUTTON_NORTH, BUTTON_TRIANGLE },
+    { SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, BUTTON_L1 },
+    { SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, BUTTON_R1 },
+    { SDL_GAMEPAD_BUTTON_LEFT_STICK, BUTTON_L3 },
+    { SDL_GAMEPAD_BUTTON_RIGHT_STICK, BUTTON_R3 },
+    { SDL_GAMEPAD_BUTTON_START, BUTTON_START },
+    { SDL_GAMEPAD_BUTTON_BACK, BUTTON_SELECT },
+};
+
+#define COUNT(array) (sizeof(array) / sizeof((array)[0]))
+
+typedef struct {
+    SDL_Gamepad *pad; /* null if the port has no controller of the host */
+    int small, large; /* the motors that the host has now */
+    int frames;       /* since the last call for the motors */
+} HostPort;
+
+static SDL_Window *sWindow;
+static SDL_Renderer *sRenderer;
+static SDL_Texture *sTexture;
+static int sTextureWidth, sTextureHeight;
+static double sNextFrame; /* the time of the next vertical blank. 0: start now */
+
+static int sHasControllers;
+static HostPort sPorts[CONTROLLER_PORTS];
+static unsigned int sHeldKeys;
+
+static void Check(bool ok, const char *work)
+{
+    if (!ok) {
+        Platform_Stop("The program cannot %s: %s.", work, SDL_GetError());
+    }
+}
+
+static void ShowStop(const char *message)
+{
+    /* The full message is also in stderr, so an error of the dialog has no effect. */
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Dragon Seeds stopped", message, sWindow);
+}
+
+void Window_Open(int hasControllers)
+{
+    SDL_SetMainReady();
+    SDL_SetHint(SDL_HINT_APP_NAME, TITLE);
+    Check(SDL_Init(SDL_INIT_VIDEO | (hasControllers ? SDL_INIT_GAMEPAD : 0)), "start SDL");
+    atexit(SDL_Quit);
+    Check(SDL_CreateWindowAndRenderer(TITLE, SCREEN_WIDTH * 2, SCREEN_HEIGHT * 2,
+                                      SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY, &sWindow, &sRenderer),
+          "open the window");
+    Check(SDL_SetRenderLogicalPresentation(sRenderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX),
+          "set the size of the picture");
+    Platform_SetStopFunction(ShowStop);
+    sHasControllers = hasControllers;
+    if (hasControllers) {
+        /* The keyboard is always there, so port 1 always has a controller. SDL gives an
+           event for each controller that is there now. */
+        Controller_Connect(0, CONTROLLER_DUALSHOCK);
+    }
+}
+
+static void ShowPicture(void)
+{
+    static DisplayPicture picture;
+    const GpuDisplay *display = Gpu_GetDisplay();
+    SDL_FRect place;
+
+    Display_Read(&picture);
+    Check(SDL_SetRenderDrawColor(sRenderer, 0, 0, 0, 255) && SDL_RenderClear(sRenderer), "clear the window");
+    if (picture.width > 0 && picture.height > 0) {
+        if (picture.width != sTextureWidth || picture.height != sTextureHeight) {
+            SDL_DestroyTexture(sTexture);
+            sTexture = SDL_CreateTexture(sRenderer, SDL_PIXELFORMAT_RGB24, SDL_TEXTUREACCESS_STREAMING, picture.width,
+                                         picture.height);
+            Check(sTexture != NULL && SDL_SetTextureScaleMode(sTexture, SDL_SCALEMODE_PIXELART),
+                  "make the picture of the window");
+            sTextureWidth = picture.width;
+            sTextureHeight = picture.height;
+        }
+        Check(SDL_UpdateTexture(sTexture, NULL, picture.pixels, sizeof(picture.pixels[0])), "change the picture");
+        /* A smaller range is a smaller picture on a television. It is in the center here. */
+        place.w = (float)(display->right - display->left) * SCREEN_WIDTH / SCREEN_CLOCKS;
+        place.h = (float)(display->bottom - display->top) * SCREEN_HEIGHT / SCREEN_LINES;
+        place.x = (SCREEN_WIDTH - place.w) / 2;
+        place.y = (SCREEN_HEIGHT - place.h) / 2;
+        Check(SDL_RenderTexture(sRenderer, sTexture, NULL, &place), "draw the picture");
+    }
+    /* This can fail while the window is not on the screen. The next frame draws all again. */
+    SDL_RenderPresent(sRenderer);
+}
+
+static void WaitForFrame(void)
+{
+    double now = (double)SDL_GetTicksNS();
+
+    if (sNextFrame == 0 || now - sNextFrame > MOST_LATE_NANOSECONDS) {
+        sNextFrame = now;
+    }
+    if (sNextFrame > now) {
+        SDL_DelayPrecise((Uint64)(sNextFrame - now));
+    }
+    sNextFrame += FRAME_NANOSECONDS;
+}
+
+static void AddPad(SDL_JoystickID id)
+{
+    int port;
+
+    for (port = 0; port < CONTROLLER_PORTS; port++) {
+        if (sPorts[port].pad == NULL) {
+            SDL_Gamepad *pad = SDL_OpenGamepad(id);
+
+            if (pad == NULL) {
+                fprintf(stderr, "The program cannot use a controller: %s.\n", SDL_GetError());
+                return;
+            }
+            SDL_zero(sPorts[port]);
+            sPorts[port].pad = pad;
+            if (port > 0) {
+                Controller_Connect(port, CONTROLLER_DUALSHOCK);
+            }
+            return;
+        }
+    }
+}
+
+static void RemovePad(SDL_JoystickID id)
+{
+    int port;
+
+    for (port = 0; port < CONTROLLER_PORTS; port++) {
+        if (sPorts[port].pad != NULL && SDL_GetGamepadID(sPorts[port].pad) == id) {
+            SDL_CloseGamepad(sPorts[port].pad);
+            sPorts[port].pad = NULL;
+            /* Port 1 keeps its controller, because the keyboard is still there. */
+            if (port > 0) {
+                Controller_Connect(port, CONTROLLER_NONE);
+            }
+        }
+    }
+}
+
+static void ReadKey(const SDL_KeyboardEvent *key)
+{
+    size_t i;
+
+    if (key->scancode == SDL_SCANCODE_F11 && key->down && !key->repeat) {
+        /* If the host has no full screen, the window stays as it is. */
+        SDL_SetWindowFullscreen(sWindow, !(SDL_GetWindowFlags(sWindow) & SDL_WINDOW_FULLSCREEN));
+    }
+    for (i = 0; i < COUNT(sKeys); i++) {
+        if ((int)key->scancode == sKeys[i].code) {
+            sHeldKeys = key->down ? sHeldKeys | sKeys[i].button : sHeldKeys & ~sKeys[i].button;
+        }
+    }
+}
+
+static void ReadEvents(void)
+{
+    SDL_Event event;
+
+    while (SDL_PollEvent(&event)) {
+        switch (event.type) {
+        case SDL_EVENT_QUIT:
+            exit(0);
+        case SDL_EVENT_KEY_DOWN:
+        case SDL_EVENT_KEY_UP:
+            ReadKey(&event.key);
+            break;
+        case SDL_EVENT_WINDOW_FOCUS_LOST:
+            sHeldKeys = 0;
+            break;
+        case SDL_EVENT_GAMEPAD_ADDED:
+            AddPad(event.gdevice.which);
+            break;
+        case SDL_EVENT_GAMEPAD_REMOVED:
+            RemovePad(event.gdevice.which);
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+static unsigned int ReadPad(SDL_Gamepad *pad)
+{
+    unsigned int buttons = 0;
+    size_t i;
+
+    for (i = 0; i < COUNT(sPadButtons); i++) {
+        if (SDL_GetGamepadButton(pad, (SDL_GamepadButton)sPadButtons[i].code)) {
+            buttons |= sPadButtons[i].button;
+        }
+    }
+    if (SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > TRIGGER_HELD) {
+        buttons |= BUTTON_L2;
+    }
+    if (SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > TRIGGER_HELD) {
+        buttons |= BUTTON_R2;
+    }
+    return buttons;
+}
+
+static void RunMotors(int port)
+{
+    HostPort *host = &sPorts[port];
+    int small, large;
+
+    Controller_GetMotors(port, &small, &large);
+    host->frames++;
+    if (small == host->small && large == host->large &&
+        ((small == 0 && large == 0) || host->frames < RUMBLE_FRAMES)) {
+        return;
+    }
+    /* A controller of the host can have no motors. Then this call has no effect. */
+    SDL_RumbleGamepad(host->pad, (Uint16)(large * 0x101), small ? 0xFFFF : 0, RUMBLE_MILLISECONDS);
+    host->small = small;
+    host->large = large;
+    host->frames = 0;
+}
+
+void Window_NextFrame(void)
+{
+    int port;
+
+    ShowPicture();
+    WaitForFrame();
+    /* Read the buttons last: LIBPAD reads the ports immediately after this function. */
+    ReadEvents();
+    for (port = 0; port < CONTROLLER_PORTS && sHasControllers; port++) {
+        unsigned int buttons = port == 0 ? sHeldKeys : 0;
+
+        if (sPorts[port].pad != NULL) {
+            buttons |= ReadPad(sPorts[port].pad);
+            RunMotors(port);
+        }
+        Controller_SetButtons(port, buttons);
+    }
+}

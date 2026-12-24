@@ -3,11 +3,11 @@
 #   cmake -S native -B build/native/us/gcc -G Ninja -DCMAKE_C_COMPILER=gcc
 #   cmake --build build/native/us/gcc
 #   python3 tools/native/nativedata.py json --version us
-#   build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue>
+#   build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --window
 #
 # It makes one x86-64 program from the exe and the seven overlays of one disc.
-# The build needs Python 3.8, a C compiler (GCC or clang) and json-c, and no
-# disc. The program holds no game data: nativedata.py makes the data files from
+# The build needs Python 3.8, a C compiler (GCC or clang), json-c and SDL3, and
+# no disc. The program holds no game data: nativedata.py makes the data files from
 # your disc, and the program loads them (docs/native-data.md). Most library
 # functions are not ready, so the program stops at the first one of these.
 #
@@ -20,6 +20,13 @@
 #         -DCMAKE_C_COMPILER=clang -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF ^
 #         -DBUILD_APPS=OFF -DCMAKE_INSTALL_PREFIX=<folder>
 #   cmake --build <build> --target install
+#
+# SDL3 is the pinned release too, with no patch: $DS_TOOLS/sdl3, or -DSDL3_ROOT=<folder>.
+# For Windows, unpack the release that tools/setup.sh names, and run the two commands with
+# these options:
+#
+#   -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+#   -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF -DCMAKE_INSTALL_PREFIX=<folder>
 
 cmake_minimum_required(VERSION 3.20)
 project(DragonSeeds C)
@@ -74,15 +81,22 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${SYMBOL_MAPS}
   "${ROOT}/tools/native/nativedata.py" "${ROOT}/tools/native/gendata.py" "${ROOT}/tools/native/textcodec.py")
 
 if(DEFINED ENV{DS_TOOLS})
-  set(JSONC_DEFAULT "$ENV{DS_TOOLS}/json-c")
+  set(TOOLS_DEFAULT "$ENV{DS_TOOLS}")
 else()
-  set(JSONC_DEFAULT "$ENV{HOME}/.local/share/dragonseeds/tools/json-c")
+  set(TOOLS_DEFAULT "$ENV{HOME}/.local/share/dragonseeds/tools")
 endif()
+set(JSONC_DEFAULT "${TOOLS_DEFAULT}/json-c")
 set(JSONC_ROOT "${JSONC_DEFAULT}" CACHE PATH "The folder where the pinned json-c is installed.")
 find_package(json-c CONFIG PATHS "${JSONC_ROOT}" NO_DEFAULT_PATH)
 if(NOT json-c_FOUND)
   message(FATAL_ERROR "json-c is not in ${JSONC_ROOT}. Run tools/setup.sh, or give -DJSONC_ROOT=<folder>. "
                       "The start of native/CMakeLists.txt tells how to make json-c.")
+endif()
+set(SDL3_ROOT "${TOOLS_DEFAULT}/sdl3" CACHE PATH "The folder where the pinned SDL3 is installed.")
+find_package(SDL3 CONFIG COMPONENTS SDL3-static PATHS "${SDL3_ROOT}" NO_DEFAULT_PATH)
+if(NOT SDL3_FOUND)
+  message(FATAL_ERROR "SDL3 is not in ${SDL3_ROOT}. Run tools/setup.sh, or give -DSDL3_ROOT=<folder>. "
+                      "The start of native/CMakeLists.txt tells how to make SDL3.")
 endif()
 
 string(TOUPPER "${GAME_VERSION}" VERSION_NAME)
@@ -103,6 +117,7 @@ add_executable(${GAME_PROGRAM}
   platform/libgpu.c
   platform/libgpu_font.c
   platform/display.c
+  platform/window.c
   platform/libgte.c
   platform/libgs.c
   platform/libgs_2d.c
@@ -122,7 +137,7 @@ add_executable(${GAME_PROGRAM}
   platform/psyq_not_ready.c
   platform/gte_not_ready.c)
 target_include_directories(${GAME_PROGRAM} PRIVATE platform "${ROOT}/include" "${ROOT}/tools/native")
-target_link_libraries(${GAME_PROGRAM} PRIVATE json-c::json-c)
+target_link_libraries(${GAME_PROGRAM} PRIVATE json-c::json-c SDL3::SDL3-static)
 if(NOT WIN32)
   target_link_libraries(${GAME_PROGRAM} PRIVATE m)
 endif()
@@ -392,3 +407,17 @@ endif()
 if(DUALSHOCK_RECORD)
   add_test(NAME input-dualshock COMMAND input-test record dualshock "${DUALSHOCK_RECORD}")
 endif()
+
+# The test of the window. It uses the drivers of SDL that need no screen and no controller.
+add_executable(window-test
+  tests/window_test.c
+  platform/stop.c
+  platform/gpu.c
+  platform/display.c
+  platform/controller.c
+  platform/window.c)
+target_include_directories(window-test PRIVATE platform "${ROOT}/include")
+target_link_libraries(window-test PRIVATE SDL3::SDL3-static)
+target_compile_options(window-test PRIVATE -std=gnu99 -Wall -Wextra)
+add_test(NAME window-state COMMAND window-test state)
+add_test(NAME window-close COMMAND window-test close)
