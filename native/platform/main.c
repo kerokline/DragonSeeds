@@ -5,31 +5,34 @@
  * the prefix of its disc.
  */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "data_load.h"
 #include "disc_image.h"
+#include "display.h"
+#include "frame_clock.h"
+#include "gpu.h"
+#include "overlay.h"
 #include "platform.h"
 #include "sound_log.h"
 
 #define EXIT_WRONG_OPTIONS 2
-
-/* The boot file tells which disc it is (docs/discs.md). */
-#ifdef VERSION_JP
-#define BOOT_FILE "\\SLPS_015.14;1"
-#else
-#define BOOT_FILE "\\SLUS_007.34;1"
-#endif
 
 void GAME_ENTRY(void);
 
 static void PrintHelp(FILE *out)
 {
     fprintf(out,
-            "dragon-seeds-%s --data FOLDER --disc DISC [--sound-log FILE]\n"
+            "dragon-seeds-%s --data FOLDER --disc DISC [--sound-log FILE] [--gpu-log FILE]\n"
+            "                [--frames COUNT] [--picture FILE]\n"
             "    Start the game with the data files in FOLDER. DISC is the .cue file of your\n"
             "    disc, or its .bin file. The program has no sound yet.\n"
-            "    It writes each call of a sound function to FILE, or to stderr.\n"
+            "    It writes each call of a sound function to the file of --sound-log, or to\n"
+            "    stderr. It writes each word for the GPU to the file of --gpu-log.\n"
+            "    tools/native/gpulog.py compares that file with a record of the emulator.\n"
+            "    With --frames, the program ends after COUNT frames. With --picture, it then\n"
+            "    writes the picture of the screen to FILE, a BMP file.\n"
             "dragon-seeds-%s --check-data FOLDER --out OUTPUT\n"
             "    Load the data files in FOLDER, and write the objects of the program to\n"
             "    OUTPUT. nativedata.py check uses this option. The game does not start.\n"
@@ -44,9 +47,59 @@ static void PrintHelp(FILE *out)
             gDataDisc, gDataDisc, gDataDisc, gDataDisc, gDataDisc, gDataDisc);
 }
 
+/* The log of the GPU: the port, 0 or 1, and the word. */
+static FILE *sGpuLog;
+
+static void LogGpuWord(int port, unsigned int word)
+{
+    fprintf(sGpuLog, "%d %08x\n", port, word);
+}
+
+/* The end of a run with --frames, and the file of --picture. */
+static unsigned int sLastFrame;
+static const char *sPicturePath;
+
+static void EndAtLastFrame(void)
+{
+    static DisplayPicture picture;
+
+    if (Clock_StepCount() < sLastFrame) {
+        return;
+    }
+    if (sPicturePath != NULL) {
+        Display_Read(&picture);
+        Display_WriteFile(&picture, sPicturePath);
+    }
+    exit(0);
+}
+
+static void SetLastFrame(const char *text)
+{
+    char *end;
+    unsigned long count = strtoul(text, &end, 10);
+
+    if (*text < '0' || *text > '9' || *end != '\0' || count == 0 || count > 0x7FFFFFFF) {
+        fprintf(stderr, "The count of frames %s is not correct.\n", text);
+        exit(EXIT_WRONG_OPTIONS);
+    }
+    sLastFrame = (unsigned int)count;
+    Clock_SetHostFrame(EndAtLastFrame);
+}
+
+static FILE *OpenLog(const char *path)
+{
+    FILE *file = fopen(path, "w");
+
+    if (file == NULL) {
+        Platform_Stop("The program cannot write the file %s.", path);
+    }
+    return file;
+}
+
 int main(int argc, char **argv)
 {
-    const char *data = NULL, *check = NULL, *out = NULL, *soundLog = NULL, *disc = NULL;
+    const char *data = NULL, *check = NULL, *out = NULL, *soundLog = NULL, *disc = NULL, *gpuLog = NULL;
+    const char *frames = NULL;
     DiscFile boot;
     int i;
 
@@ -55,7 +108,10 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--check-data") == 0 ? &check
                              : strcmp(argv[i], "--out") == 0        ? &out
                              : strcmp(argv[i], "--sound-log") == 0  ? &soundLog
+                             : strcmp(argv[i], "--gpu-log") == 0    ? &gpuLog
                              : strcmp(argv[i], "--disc") == 0       ? &disc
+                             : strcmp(argv[i], "--frames") == 0     ? &frames
+                             : strcmp(argv[i], "--picture") == 0    ? &sPicturePath
                                                                     : NULL;
 
         if (strcmp(argv[i], "--help") == 0) {
@@ -74,8 +130,13 @@ int main(int argc, char **argv)
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
-    if ((soundLog != NULL || disc != NULL) && data == NULL) {
-        fputs("Use --sound-log and --disc with --data.\n\n", stderr);
+    if ((soundLog != NULL || gpuLog != NULL || disc != NULL || frames != NULL) && data == NULL) {
+        fputs("Use --sound-log, --gpu-log, --frames and --disc with --data.\n\n", stderr);
+        PrintHelp(stderr);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (sPicturePath != NULL && frames == NULL) {
+        fputs("Use --picture with --frames.\n\n", stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
@@ -94,20 +155,23 @@ int main(int argc, char **argv)
         return EXIT_WRONG_OPTIONS;
     }
     if (soundLog != NULL) {
-        FILE *file = fopen(soundLog, "w");
-
-        if (file == NULL) {
-            Platform_Stop("The program cannot write the file %s.", soundLog);
-        }
-        Sound_SetLog(file);
+        Sound_SetLog(OpenLog(soundLog));
+    }
+    if (gpuLog != NULL) {
+        sGpuLog = OpenLog(gpuLog);
+        Gpu_SetListener(LogGpuWord);
+    }
+    if (frames != NULL) {
+        SetLastFrame(frames);
     }
     Disc_Open(disc);
-    if (!Disc_FindFile(BOOT_FILE, &boot)) {
+    if (!Disc_FindFile(DISC_BOOT_FILE, &boot)) {
         Platform_Stop("The disc %s is not correct. This program needs the disc with the file %s.", disc,
-                      &BOOT_FILE[1]);
+                      &DISC_BOOT_FILE[1]);
     }
     Data_SetFolder(data);
     Data_FillImage("exe");
+    Overlay_Start();
     GAME_ENTRY();
     Platform_Stop("The main function of the game returned. This is an error.");
 }

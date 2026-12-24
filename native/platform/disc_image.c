@@ -10,6 +10,7 @@
 
 #define RAW_SIZE 2352
 #define RAW_DATA 24 /* after 12 bytes of sync, 4 of header and 8 of subheader */
+#define RAW_SUBMODE 18
 #define PATH_SIZE 4096
 
 /* The limits of CdSearchFile, read from the library code (LIBCD ISO9660). */
@@ -122,7 +123,7 @@ static unsigned char Bcd(int value)
     return (unsigned char)(value / 10 << 4 | value % 10);
 }
 
-void Disc_ReadSector(int sector, unsigned char *data)
+int Disc_ReadSector(int sector, unsigned char *data)
 {
     static const unsigned char sync[12] = { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0 };
     unsigned char raw[RAW_SIZE];
@@ -143,6 +144,7 @@ void Disc_ReadSector(int sector, unsigned char *data)
         Platform_Stop("The sector %d of the disc file %s is damaged: its header is not correct.", sector, sPath);
     }
     memcpy(data, raw + RAW_DATA, DISC_SECTOR_SIZE);
+    return raw[RAW_SUBMODE];
 }
 
 static unsigned int Get32(const unsigned char *from)

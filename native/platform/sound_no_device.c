@@ -89,6 +89,11 @@ static void Log(const char *format, ...)
     fputc('\n', out);
 }
 
+void Sound_LogNoEffect(const char *what)
+{
+    Log("%s: no effect", what);
+}
+
 /* ---- The memory of the sound chip ---- */
 
 /* The library keeps the first 0x1010 bytes: the capture buffers and one block. */

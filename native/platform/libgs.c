@@ -1,11 +1,11 @@
 /*
- * LIBGS: the start, the frame buffers, the ordering tables, the camera and the
- * lights.
+ * LIBGS: the start, the frame buffers, the ordering tables, the camera, the lights
+ * and the TIM pictures.
  *
  * The behavior was read from the library code of the US exe. The JP code of these
  * objects is the same. tools/native/picture_record.lua records the results of the
- * library, and picture_test.c compares them. The sprites and the models are not
- * ready (psyq_not_ready.c).
+ * library, and picture_test.c compares them. The sprites are in libgs_2d.c. The models
+ * are not ready (psyq_not_ready.c).
  */
 #include <stdio.h>
 #include <string.h>
@@ -37,6 +37,7 @@ void Psx_GsSetFogParam(GsFOGPARAM *fog);
 void Psx_GsSetAmbient(int r, int g, int b);
 int Psx_GsSetFlatLight(int id, GsF_LIGHT *light);
 int Psx_GsSetRefView2(GsRVIEW2 *view);
+void Psx_GsGetTimInfo(u32 *tim, GsIMAGE *image);
 
 GsState gGs;
 
@@ -418,4 +419,31 @@ int Psx_GsSetRefView2(GsRVIEW2 *view)
     }
     gGs.screen = gGs.view;
     return 0;
+}
+
+/* ---- The TIM pictures ---- */
+
+/* The place and the size of one block of a TIM. BLOCK is the word before them: the
+   number of bytes in the block. The result is the first word of the data. */
+static u32 *ReadTimBlock(u32 *block, s16 *x, s16 *y, u16 *width, u16 *height)
+{
+    *x = (s16)block[1];
+    *y = (s16)(block[1] >> 16);
+    *width = (u16)block[2];
+    *height = (u16)(block[2] >> 16);
+    return &block[3];
+}
+
+/* TIM is the word after the first one of the file: the mode. Bit 3 of the mode tells
+   that the CLUT is before the picture. With no CLUT, its members do not change. */
+void Psx_GsGetTimInfo(u32 *tim, GsIMAGE *image)
+{
+    u32 *block = &tim[1];
+
+    image->pmode = tim[0];
+    if (tim[0] >> 3 & 1) {
+        image->clut = ReadTimBlock(block, &image->cx, &image->cy, &image->cw, &image->ch);
+        block += block[0] / 4;
+    }
+    image->pixel = ReadTimBlock(block, &image->px, &image->py, &image->pw, &image->ph);
 }

@@ -2,8 +2,8 @@
  * The objects of the PsyQ library that the game C uses (docs/sdk.md, "Library
  * data that the game code reads"). psyq.h declares them.
  *
- * The library functions set them (libgs.c), but the functions of LIBCD are not
- * ready. They have no values on the disc: they are in the BSS of the exe. The one library table
+ * The library functions set them (libgs.c, cd_stream.c). They have no values on the
+ * disc: they are in the BSS of the exe. The one library table
  * with values, D_8005509C, is in src/main/data_trig.c, and the loader fills it.
  */
 #include "psyq.h"

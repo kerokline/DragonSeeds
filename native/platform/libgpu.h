@@ -25,7 +25,16 @@ int Psx_LoadImage(RECT *rect, unsigned int *data);
 int Psx_StoreImage(RECT *rect, unsigned int *data);
 int Psx_MoveImage(RECT *rect, int x, int y);
 DISPENV *Psx_PutDispEnv(DISPENV *env);
+DISPENV *Psx_SetDefDispEnv(DISPENV *env, int x, int y, int w, int h);
 void Psx_AddPrim(void *table, void *packet);
+u16 Psx_GetTPage(int type, int mix, int x, int y);
+u16 Psx_GetClut(int x, int y);
+void Psx_SetSemiTrans(void *packet, int on);
+void Psx_SetShadeTex(void *packet, int on);
+void Psx_SetPolyFT4(void *packet);
+void Psx_SetPolyG4(void *packet);
+void Psx_SetPolyGT4(void *packet);
+void Psx_SetDrawArea(unsigned int *packet, RECT *area);
 
 /* These have no Psx_ name: only LIBGS calls them. */
 DRAWENV *LibGpu_PutDrawEnv(DRAWENV *env);

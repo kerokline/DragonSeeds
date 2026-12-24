@@ -5,9 +5,9 @@
  * "Decisions"). The functions of LIBGPU (libgpu.c) write words to its two ports,
  * as the library does. A command is complete when the call returns.
  *
- * Ready: the fill, the copies to, from and in the VRAM, the flat rectangle with
- * no transparency, the settings, and the display. Each other command stops the
- * program.
+ * Ready: the fill, the copies to, from and in the VRAM, the polygons, the lines with
+ * two ends, the rectangles and the sprites, the settings, and the display. Each other
+ * command stops the program.
  */
 
 #define GPU_VRAM_WIDTH 1024

@@ -8,6 +8,11 @@
  *   picture-test record FILE  Do the start of the game again with a record from the
  *                             emulator (tools/native/picture_record.lua). Compare
  *                             the words to the GPU, the state and the VRAM.
+ *   picture-test draw FILE    Draw the invented commands of a record
+ *                             (tools/native/gpu_record.lua), and compare the VRAM.
+ *   picture-test replay FILE  Draw all words of a run of the game again (a record of
+ *                             picture_record.lua with DS_END), and compare the VRAM.
+ *   picture-test sort FILE    Make the packets of a record of tools/native/sort_record.lua.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,6 +41,13 @@ void Psx_GsSetFogParam(GsFOGPARAM *fog);
 void Psx_GsSetAmbient(int r, int g, int b);
 int Psx_GsSetFlatLight(int id, GsF_LIGHT *light);
 int Psx_GsSetRefView2(GsRVIEW2 *view);
+void Psx_GsGetTimInfo(u32 *tim, GsIMAGE *image);
+void Psx_GsSetWorkBase(u8 *base);
+void Psx_GsSortLine(void *line, GsOT *table, int priority);
+void Psx_GsSortBoxFill(GsBOXF *box, GsOT *table, int priority);
+void Psx_GsSortPoly(void *polygon, GsOT *table, int priority);
+void Psx_GsSortSprite(GsSPRITE *sprite, GsOT *table, int priority);
+void Psx_GsSortFastSprite(GsSPRITE *sprite, GsOT *table, int priority);
 
 static int sErrors;
 
@@ -249,6 +261,208 @@ static void CheckFrames(void)
     Expect("the y of the second display", (unsigned int)display->y, 240);
 }
 
+/* A TIM with a CLUT, and one with no CLUT. The numbers of a place can be negative. */
+static void CheckTims(void)
+{
+    static u32 with[] = { 9, 20, 2 << 16 | 1, 1 << 16 | 4, 0, 0, 16, 0xFFFE0003, 6 << 16 | 5, 0 };
+    static u32 without[] = { 2, 16, 8 << 16 | 7, 10 << 16 | 9, 0 };
+    GsIMAGE image;
+
+    memset(&image, 0, sizeof(image));
+    Psx_GsGetTimInfo(with, &image);
+    Expect("the mode of the TIM", image.pmode, 9);
+    Expect("the x of the CLUT", (unsigned int)image.cx, 1);
+    Expect("the y of the CLUT", (unsigned int)image.cy, 2);
+    Expect("the width of the CLUT", image.cw, 4);
+    Expect("the height of the CLUT", image.ch, 1);
+    Expect("the place of the CLUT data", image.clut == &with[4], 1);
+    Expect("the x of the picture", (unsigned int)image.px, 3);
+    Expect("the y of the picture", (unsigned int)image.py, (unsigned int)-2);
+    Expect("the width of the picture", image.pw, 5);
+    Expect("the height of the picture", image.ph, 6);
+    Expect("the place of the picture data", image.pixel == &with[9], 1);
+
+    Psx_GsGetTimInfo(without, &image);
+    Expect("the mode of the second TIM", image.pmode, 2);
+    Expect("the x of the second picture", (unsigned int)image.px, 7);
+    Expect("the y of the second picture", (unsigned int)image.py, 8);
+    Expect("the width of the second picture", image.pw, 9);
+    Expect("the height of the second picture", image.ph, 10);
+    Expect("the place of the second picture data", image.pixel == &without[4], 1);
+    Expect("the CLUT that does not change", image.clut == &with[4] && image.cw == 4, 1);
+}
+
+/* ---- The drawing commands, with invented values ---- */
+
+static void Send(const unsigned int *words, int count)
+{
+    int i;
+
+    for (i = 0; i < count; i++) {
+        Gpu_Write(words[i]);
+    }
+}
+#define SEND(...) \
+    do { \
+        const unsigned int words[] = { __VA_ARGS__ }; \
+        Send(words, (int)(sizeof(words) / sizeof(words[0]))); \
+    } while (0)
+
+#define AT(x, y) ((unsigned int)(y) << 16 | (unsigned int)(x))
+
+/* The count of the pixels of COLOR in a part of the VRAM. */
+static unsigned int CountPixels(int left, int top, int width, int height, unsigned int color)
+{
+    unsigned int count = 0;
+    int x, y;
+
+    for (y = top; y < top + height; y++) {
+        for (x = left; x < left + width; x++) {
+            count += gGpuVram[y][x] == color;
+        }
+    }
+    return count;
+}
+
+static void CheckDrawing(void)
+{
+    static const unsigned short colors[4] = { 0, 0x001F, 0x83E0, 0x7C00 };
+    int i;
+
+    Psx_ResetGraph(0);
+    memset(gGpuVram, 0, sizeof(gGpuVram));
+    SEND(0xE3000000, 0xE407FFFF, 0xE5000000);
+
+    /* Two triangles that share an edge draw each pixel one time. */
+    SEND(0x2A080808, AT(10, 10), AT(20, 10), AT(10, 20), AT(20, 20));
+    SEND(0xE1000020);
+    SEND(0x2A080808, AT(30, 10), AT(37, 12), AT(31, 23), AT(39, 25));
+    Expect("the pixels of the quad", CountPixels(0, 0, 60, 60, 0x0421) > 0, 1);
+    Expect("the pixels that the quad draws two times", CountPixels(28, 0, 40, 60, 0x0842), 0);
+    Expect("the pixel (10, 10) of the quad", gGpuVram[10][10] != 0x7FFF, 1);
+    Expect("the pixel (20, 10) at the right edge", gGpuVram[10][20], 0);
+    Expect("the pixel (10, 20) at the lower edge", gGpuVram[20][10], 0);
+
+    /* Too large: 1024 columns. 1023 is correct. */
+    SEND(0x20FFFFFF, AT(0, 100), AT(0x3FF, 100), AT(0xFFFF, 110));
+    Expect("a triangle that is too large", CountPixels(0, 100, 1024, 10, 0x7FFF), 0);
+    SEND(0x20FFFFFF, AT(0, 100), AT(0x3FF, 100), AT(0, 110));
+    Expect("a large triangle", CountPixels(0, 100, 1024, 10, 0x7FFF) > 0, 1);
+
+    /* The shades go from 0 to 0xFF, and the dither changes them only if it is on. */
+    SEND(0xE1000000, 0x38000000, AT(0, 200), 0x000000FF, AT(256, 200), 0, AT(0, 204), 0x000000FF, AT(256, 204));
+    Expect("the shade at 8", gGpuVram[200][8], 1);
+    Expect("the shade at 255", gGpuVram[203][255], 31);
+    Expect("the shade at 100", gGpuVram[201][100], gGpuVram[202][100]);
+
+    /* The four ways to mix: the picture has 10, and the color has 20. */
+    for (i = 0; i < 4; i++) {
+        static const unsigned int mixed[4] = { 15, 30, 0, 15 };
+
+        SEND(0xE1000000 | (unsigned int)i << 5, 0x68000050, AT(300 + i, 200), 0x6A0000A0, AT(300 + i, 200));
+        Expect("a mixed pixel", gGpuVram[200][300 + i], mixed[i]);
+    }
+
+    /* A texture of 4 bits with the numbers 0, 1, 2, 3. The number 0 is transparent, and
+       only the color 2 has the bit that lets it mix. */
+    gGpuVram[0][640] = 0x3210;
+    for (i = 0; i < 4; i++) {
+        gGpuVram[300][640 + i] = colors[i];
+    }
+    SEND(0xE1000000 | 10, 0x65000000, AT(400, 200), 300 << 22 | 40 << 16, AT(4, 1));
+    Expect("the pixel with the number 0", gGpuVram[200][400], 0);
+    Expect("the pixel with the number 1", gGpuVram[200][401], 0x001F);
+    Expect("the pixel with the number 2", gGpuVram[200][402], 0x83E0);
+    SEND(0x64404040, AT(400, 201), 300 << 22 | 40 << 16, AT(4, 1));
+    Expect("the pixel with half of the light", gGpuVram[201][403], 0x3C00);
+    SEND(0x64FFFFFF, AT(400, 202), 300 << 22 | 40 << 16, AT(4, 1));
+    Expect("the pixel with twice the light", gGpuVram[202][403], 0x7C00);
+    SEND(0xE1000020 | 10, 0x68FFFFFF, AT(401, 203), 0x68FFFFFF, AT(402, 203));
+    SEND(0x67000000, AT(400, 203), 300 << 22 | 40 << 16, AT(4, 1));
+    Expect("the pixel that does not mix", gGpuVram[203][401], 0x001F);
+    Expect("the pixel that mixes", gGpuVram[203][402], 0xFFFF);
+    /* The window repeats the first 8 pixels: 8 is 0 again. */
+    SEND(0xE200001F, 0x65000000, AT(410, 200), 300 << 22 | 40 << 16 | 9, AT(1, 1), 0xE2000000);
+    Expect("the pixel in a texture window", gGpuVram[200][410], 0x001F);
+
+    /* A line has both ends, in each direction. */
+    SEND(0x400000F8, AT(500, 200), AT(509, 205));
+    Expect("the pixels of a line", CountPixels(490, 190, 40, 40, 0x001F), 10);
+    Expect("the end of the line", gGpuVram[205][509], 0x001F);
+    SEND(0x4000F800, AT(500, 209), AT(500, 200));
+    Expect("the pixels of a line that goes up", CountPixels(490, 190, 40, 40, 0x03E0), 10);
+    SEND(0x40F80000, AT(520, 200), AT(520, 200));
+    Expect("a line of one pixel", gGpuVram[200][520], 0x7C00);
+}
+
+/* ---- The sprites of LIBGS ---- */
+
+static void ExpectWords(const char *name, GsOT *table, const unsigned int *expected, int count)
+{
+    int i;
+
+    sSent[0].count = 0;
+    Gpu_SetListener(Record);
+    Psx_GsDrawOt(table);
+    Gpu_SetListener(NULL);
+    /* The list ends with the 8 words of the library. */
+    Expect(name, (unsigned int)sSent[0].count, (unsigned int)count + 8);
+    for (i = 0; i < count; i++) {
+        Expect(name, sSent[0].words[i], expected[i]);
+    }
+}
+
+static void CheckSprites(void)
+{
+    static GsOT_TAG tags[4];
+    static u8 work[256] __attribute__((aligned(8)));
+    static const unsigned int plain[] = { 0xE100032B, 0x66302010, AT(5, 10), 0x4B380605, AT(16, 8) };
+    static const unsigned int reversed[] = { 0x2C302010, AT(7, 13), 0x4B380614, AT(23, 13), 0x000B0605,
+                                             AT(7, 21), 0x00000D14, AT(23, 21), 0x00000D05 };
+    static const unsigned int large[] = { 0x2C302010, AT(3, 7), 0x4B380605, AT(35, 7), 0x000B0614,
+                                          AT(3, 15), 0x00000D05, AT(35, 15), 0x00000D14 };
+    static const unsigned int box[] = { 0xE1000240, 0x62030201, AT(1, 0xFFFE), AT(3, 4) };
+    static const unsigned int corners[] = { 0x28010203, AT(1, 2), AT(3, 4), AT(5, 6), AT(7, 8) };
+    unsigned int polygon[] = { 5u << 24, 0x28010203, AT(1, 2), AT(3, 4), AT(5, 6), AT(7, 8) };
+    GsBOXF filled = { 0x60000000, 1, -2, 3, 4, 1, 2, 3 };
+    GsSPRITE sprite = { 0x52000000, 7, 13, 16, 8, 0x0B, 5, 6, 0x380, 0x12C,
+                        0x10, 0x20, 0x30, 2, 3, 0x1000, 0x1000, 0 };
+    GsOT table = { 2, tags, 0, 0, NULL };
+
+    Psx_GsInitGraph(320, 240, 4, 0, 0);
+    Psx_GsSetProjection(1000);
+    Psx_GsSetWorkBase(work);
+    Psx_GsClearOt(0, 0, &table);
+    Psx_GsSortSprite(&sprite, &table, 1);
+    ExpectWords("a sprite", &table, plain, 5);
+
+    Psx_GsClearOt(0, 0, &table);
+    sprite.attribute = 0x00800000;
+    sprite.mx = sprite.my = 0;
+    Psx_GsSortSprite(&sprite, &table, 1);
+    ExpectWords("a reversed sprite", &table, reversed, 9);
+
+    Psx_GsClearOt(0, 0, &table);
+    sprite.attribute = 0;
+    sprite.mx = 2;
+    sprite.my = 6;
+    sprite.scalex = 0x2000;
+    Psx_GsSortSprite(&sprite, &table, 1);
+    ExpectWords("a sprite with a scale", &table, large, 9);
+
+    Psx_GsClearOt(0, 0, &table);
+    sprite.attribute = 0x80000000;
+    Psx_GsSortSprite(&sprite, &table, 1);
+    Psx_GsSortFastSprite(&sprite, &table, 1);
+    ExpectWords("a sprite that is hidden", &table, plain, 0);
+    Psx_GsSortBoxFill(&filled, &table, 3);
+    ExpectWords("a box", &table, box, 4);
+    Psx_GsClearOt(0, 0, &table);
+    Psx_GsSetWorkBase(work);
+    Psx_GsSortPoly(polygon, &table, 0);
+    ExpectWords("a polygon", &table, corners, 5);
+}
+
 static void CheckState(void)
 {
     Psx_ResetGraph(0);
@@ -256,6 +470,9 @@ static void CheckState(void)
     CheckClear();
     CheckTables();
     CheckFrames();
+    CheckTims();
+    CheckDrawing();
+    CheckSprites();
 }
 
 /* ---- The cases that stop the program ---- */
@@ -266,9 +483,18 @@ static void Stop(const char *name)
 
     Psx_ResetGraph(0);
     if (strcmp(name, "command") == 0) {
-        Gpu_Write(0x20000000); /* a triangle of one color */
+        Gpu_Write(0x48000000); /* a list of lines */
     } else if (strcmp(name, "link-0") == 0) {
         LibGpu_DrawOTag(packet);
+    } else if (strcmp(name, "priority") == 0) {
+        static GsOT_TAG tags[4];
+        static u8 work[64] __attribute__((aligned(8)));
+        GsOT table = { 2, tags, 0, 0, NULL };
+        GsBOXF box = { 0, 0, 0, 1, 1, 0, 0, 0 };
+
+        Psx_GsSetWorkBase(work);
+        Psx_GsClearOt(0, 0, &table);
+        Psx_GsSortBoxFill(&box, &table, 9);
     } else if (strcmp(name, "loop") == 0) {
         packet[0] = PS1_LINK(packet);
         LibGpu_DrawOTag(packet);
@@ -533,31 +759,36 @@ static void CompareSent(const char *name, int port, int first)
     Expect("no line in the record", lines.count == 0, 0);
 }
 
+static void DoLoad(const char *text)
+{
+    RECT rect;
+    unsigned int *words;
+    int count, i;
+
+    rect.x = (s16)NeedWord(&text);
+    rect.y = (s16)NeedWord(&text);
+    rect.w = (s16)NeedWord(&text);
+    rect.h = (s16)NeedWord(&text);
+    count = (rect.w * rect.h + 1) / 2;
+    words = malloc((size_t)count * sizeof(*words) + 1);
+    if (words == NULL) {
+        printf("ERROR: no memory for an image.\n");
+        exit(2);
+    }
+    for (i = 0; i < count; i++) {
+        words[i] = NeedWord(&text);
+    }
+    Psx_LoadImage(&rect, words);
+    free(words);
+}
+
 static void DoLoads(void)
 {
     Lines lines = { "load", NULL, 0 };
     const char *text;
 
     while ((text = NextLine(&lines)) != NULL) {
-        RECT rect;
-        unsigned int *words;
-        int count, i;
-
-        rect.x = (s16)NeedWord(&text);
-        rect.y = (s16)NeedWord(&text);
-        rect.w = (s16)NeedWord(&text);
-        rect.h = (s16)NeedWord(&text);
-        count = (rect.w * rect.h + 1) / 2;
-        words = malloc((size_t)count * sizeof(*words) + 1);
-        if (words == NULL) {
-            printf("ERROR: no memory for an image.\n");
-            exit(2);
-        }
-        for (i = 0; i < count; i++) {
-            words[i] = NeedWord(&text);
-        }
-        Psx_LoadImage(&rect, words);
-        free(words);
+        DoLoad(text);
     }
     printf("%d images\n", lines.count);
 }
@@ -641,6 +872,184 @@ static void CheckRecord(const char *path)
     free(sText);
 }
 
+/* ---- The compare of the drawing commands ---- */
+
+/* The cells of tools/native/gpu_record.lua. */
+#define CELL 32
+#define CELL_COLUMNS 24
+#define CELL_COUNT 384
+#define KIND_MAX 16
+
+static int SendLine(const char *text)
+{
+    unsigned int word;
+    int count = 0;
+
+    while (NextWord(&text, &word)) {
+        Gpu_Write(word);
+        count++;
+    }
+    return count;
+}
+
+/* Compare each cell. The kinds with the name open-* have a known difference, and the kinds
+   near-* have slopes that the emulator rounds in another way. The test only counts the
+   pixels of these kinds (docs/native-plan.md). A kind near-* can have two wrong pixels in
+   1,000. */
+static void CheckDraw(const char *path)
+{
+    static unsigned short expected[GPU_VRAM_HEIGHT][GPU_VRAM_WIDTH];
+    struct {
+        char name[24];
+        int cells, wrongCells, wrongPixels;
+    } kinds[KIND_MAX];
+    Lines setup = { "setup", NULL, 0 }, draws = { "draw", NULL, 0 };
+    const char *text;
+    int count = 0;
+    int i, x, y;
+
+    ReadRecord(path);
+    Psx_ResetGraph(0);
+    memset(gGpuVram, 0, sizeof(gGpuVram));
+    while ((text = NextLine(&setup)) != NULL) {
+        SendLine(text);
+    }
+    ReadVram("end", expected);
+    while ((text = NextLine(&draws)) != NULL) {
+        int left = (draws.count - 1) % CELL_COLUMNS * CELL, top = (draws.count - 1) / CELL_COLUMNS * CELL;
+        int length = (int)strcspn(++text, " ");
+        int wrong = 0, wrongX = 0, wrongY = 0;
+
+        SendLine(text + length);
+        for (i = 0; i < count && (strncmp(kinds[i].name, text, (size_t)length) != 0 || kinds[i].name[length] != '\0');
+             i++) {
+        }
+        if (i == count) {
+            if (count == KIND_MAX || length >= (int)sizeof(kinds[0].name) || draws.count > CELL_COUNT) {
+                printf("ERROR: the record is not correct.\n");
+                exit(2);
+            }
+            memset(&kinds[count], 0, sizeof(kinds[0]));
+            memcpy(kinds[count++].name, text, (size_t)length);
+        }
+        for (y = top; y < top + CELL; y++) {
+            for (x = left; x < left + CELL; x++) {
+                if (gGpuVram[y][x] != expected[y][x] && wrong++ == 0) {
+                    wrongX = x;
+                    wrongY = y;
+                }
+            }
+        }
+        kinds[i].cells++;
+        kinds[i].wrongPixels += wrong;
+        if (wrong != 0) {
+            kinds[i].wrongCells++;
+            if (strncmp(text, "open-", 5) != 0 && strncmp(text, "near-", 5) != 0) {
+                printf("ERROR: %d pixels of the cell %d are wrong. The first is (%d, %d): %04x, not %04x. %.*s\n", wrong,
+                       draws.count - 1, wrongX - left, wrongY - top, gGpuVram[wrongY][wrongX],
+                       expected[wrongY][wrongX], (int)strcspn(text, "\r\n"), text);
+                sErrors++;
+            }
+        }
+    }
+    for (i = 0; i < count; i++) {
+        printf("%-16s %3d commands, %3d with a difference, %5d pixels\n", kinds[i].name, kinds[i].cells,
+               kinds[i].wrongCells, kinds[i].wrongPixels);
+        if (strncmp(kinds[i].name, "near-", 5) == 0) {
+            Expect("too many wrong pixels", kinds[i].wrongPixels > kinds[i].cells * CELL * CELL / 500, 0);
+        }
+    }
+    Expect("the count of the commands", (unsigned int)draws.count, CELL_COUNT);
+    free(sText);
+}
+
+/* ---- The compare of the packets of LIBGS (tools/native/sort_record.lua) ---- */
+
+static void CheckSort(const char *path)
+{
+    static GsOT_TAG tags[1];
+    static unsigned int work[64];
+    Lines states = { "state", NULL, 0 }, sorts = { "sort", NULL, 0 };
+    GsOT table = { 0, tags, 0, 0, NULL };
+    const char *text;
+    unsigned int word;
+    int i;
+
+    ReadRecord(path);
+    Psx_ResetGraph(0);
+    Psx_GsInitGraph(320, 240, 4, 0, 0);
+    text = NextLine(&states);
+    if (text == NULL) {
+        printf("ERROR: the record has no state.\n");
+        exit(2);
+    }
+    word = NeedWord(&text);
+    gGs.position[0] = (s16)word;
+    gGs.position[1] = (s16)(word >> 16);
+    for (i = GTE_PROJECTION - 2; i <= GTE_PROJECTION; i++) {
+        gGteControl[i] = (int)NeedWord(&text);
+    }
+    while ((text = NextLine(&sorts)) != NULL) {
+        unsigned int object[16];
+        const char *name = ++text;
+        int count, errors = sErrors;
+
+        text += strcspn(text, " ");
+        count = (int)NeedWord(&text);
+        for (i = 0; i < count && i < 16; i++) {
+            object[i] = NeedWord(&text);
+        }
+        Psx_GsSetWorkBase((u8 *)work);
+        Psx_GsClearOt(0, 0, &table);
+        switch (name[0]) {
+        case 's': Psx_GsSortSprite((GsSPRITE *)(void *)object, &table, 0); break;
+        case 'f': Psx_GsSortFastSprite((GsSPRITE *)(void *)object, &table, 0); break;
+        case 'b': Psx_GsSortBoxFill((GsBOXF *)(void *)object, &table, 0); break;
+        case 'l': Psx_GsSortLine(object, &table, 0); break;
+        default: Psx_GsSortPoly(object, &table, 0); break;
+        }
+        count = (int)((unsigned int *)(void *)D_80097480 - work);
+        for (i = 1; NextWord(&text, &word); i++) {
+            if (i < count) {
+                Expect("a word of a packet", work[i], word);
+            }
+        }
+        Expect("the words of a packet", (unsigned int)count, i == 1 ? 0 : (unsigned int)i);
+        if (sErrors != errors) {
+            printf("  in the call %d: %.*s\n", sorts.count, (int)strcspn(name, "\r\n"), name);
+        }
+    }
+    printf("%d calls\n", sorts.count);
+    Expect("no call in the record", sorts.count == 0, 0);
+    free(sText);
+}
+
+/* Send all words of the record in their order. */
+static void CheckReplay(const char *path)
+{
+    const char *at;
+    int lists = 0, loads = 0;
+
+    ReadRecord(path);
+    Psx_ResetGraph(0);
+    ReadVram("start", gGpuVram);
+    for (at = sText; *at != '\0'; at += strcspn(at, "\n"), at += *at == '\n') {
+        if (strncmp(at, "list ", 5) == 0) {
+            SendLine(at + 5);
+            lists++;
+        } else if (strncmp(at, "load ", 5) == 0) {
+            DoLoad(at + 5);
+            loads++;
+        } else if (strncmp(at, "control ", 8) == 0) {
+            Gpu_Control((unsigned int)strtoul(at + 8, NULL, 16));
+        }
+    }
+    printf("%d lists and %d images\n", lists, loads);
+    Expect("no list in the record", lists == 0, 0);
+    CompareVram();
+    free(sText);
+}
+
 int main(int argc, char **argv)
 {
     if (argc == 2 && strcmp(argv[1], "state") == 0) {
@@ -649,8 +1058,14 @@ int main(int argc, char **argv)
         Stop(argv[2]);
     } else if (argc == 3 && strcmp(argv[1], "record") == 0) {
         CheckRecord(argv[2]);
+    } else if (argc == 3 && strcmp(argv[1], "draw") == 0) {
+        CheckDraw(argv[2]);
+    } else if (argc == 3 && strcmp(argv[1], "replay") == 0) {
+        CheckReplay(argv[2]);
+    } else if (argc == 3 && strcmp(argv[1], "sort") == 0) {
+        CheckSort(argv[2]);
     } else {
-        printf("Use: picture-test state | stop CASE | record FILE\n");
+        printf("Use: picture-test state | stop CASE | record FILE | draw FILE | replay FILE | sort FILE\n");
         return 2;
     }
     if (sErrors != 0) {

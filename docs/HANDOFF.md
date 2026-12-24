@@ -111,14 +111,16 @@ the result in the doc it belongs to.
        `tools/native/nativedata.py json` makes the data files, and
        `nativedata.py check` runs the write-back check. Milestone 3,
        pointer size and addresses, is done for both discs (2026-12-23),
-       and so are four parts of milestone 4: the Base part, the audio
-       backend with no device, the start of the picture, and the Files
-       part. The program reads the disc of the player (`--disc`). It
-       stops at `GsGetTimInfo`, which `Tim_LoadAt` calls after the first
-       `File_Load` of `Game_Main` (`src/main/80012F08.c`). Next is
-       `GsGetTimInfo`, and the main loop up to the first overlay load.
-       Then come the overlay load, the polygons and the sprites of the
-       GPU model (`native/platform/gpu.c`), and the window.
+       and so are nine parts of milestone 4: the Base part, the audio
+       backend with no device, the start of the picture, the Files
+       part, the main loop up to the first overlay load, the overlay
+       load, the logo movie with no sound, the sprites and polygons, and
+       the CD audio with no sound. The program reads the
+       disc of the player (`--disc`). It loads `JOB/DM.X`, plays the
+       movie, the full prologue and the title, and loads `JOB/VS.X` for
+       the demo battle. It stops there at `GsInitCoordinate2`. Next is
+       the input, and then the window. The 3D functions of LIBGS and the
+       GTE are the large part after that.
        Read the "Found for the next" lists in
        [`native-plan.md`](native-plan.md) first. Use the Debug build.
      - Milestone 3 used four lanes at the same time, one for each set of
@@ -141,11 +143,6 @@ the result in the doc it belongs to.
      - In a PCSX-Redux script, keep each event listener in a Lua global.
        If not, the frame events can stop after a time (seen by the Base
        lane; the likely cause is the garbage collection of Lua).
-     - The overlay data is filled only in the check mode. The CD read is
-       ready, so the fill at a real overlay load can be written
-       ([`native-plan.md`](native-plan.md), milestone 2). The seven load
-       functions give `PS1_ADDR(D_80010140)` to `File_Load`, and the
-       program stops there now.
      - Trap: a prototype with `s32` for a pointer cuts the pointer on a
        host, and no compiler gives a warning when the callee is in
        another file. The Files part found this in `File_Load`. Compare

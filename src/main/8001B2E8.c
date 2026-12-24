@@ -1,10 +1,10 @@
 #include "common.h"
 #include "exe.h"
 
-s32 DsPosToInt(s32 arg0);
+s32 DsPosToInt(sptr arg0);
 
 /* US 0x8001B2E8 */
-void Snd_XaPositionCallback(u8 arg0, s32 arg1) {
+void Snd_XaPositionCallback(u8 arg0, sptr arg1) {
     s32 v;
 
     if (arg0 == 2) {

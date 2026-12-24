@@ -166,3 +166,125 @@ int Psx_SquareRoot0(int value)
     index = zeros >= 24 ? value << (zeros - 24) : value >> (24 - zeros);
     return (int)((IntegerRoot((unsigned int)index << 18) << ((31 - zeros) >> 1)) >> 12);
 }
+
+/* ---- The matrices of an object ---- */
+
+/* A * B / 4096. The PS1 drops the bits above 32. */
+static int Times(int a, int b)
+{
+    return (int)((unsigned int)a * (unsigned int)b) >> 12;
+}
+
+/* Each product loses its low bits before the next step, as in the library. */
+MATRIX *Psx_RotMatrix(SVECTOR *rotation, MATRIX *matrix)
+{
+    int sx = Psx_rsin(rotation->vx), cx = Psx_rcos(rotation->vx);
+    int sy = Psx_rsin(rotation->vy), cy = Psx_rcos(rotation->vy);
+    int sz = Psx_rsin(rotation->vz), cz = Psx_rcos(rotation->vz);
+    int a = Times(cz, -sy), b = Times(sz, -sy);
+
+    matrix->m[0][0] = (s16)Times(cz, cy);
+    matrix->m[0][1] = (s16)(-(sz * cy) >> 12);
+    matrix->m[0][2] = (s16)sy;
+    matrix->m[1][0] = (s16)(Times(sz, cx) - Times(a, sx));
+    matrix->m[1][1] = (s16)(Times(cz, cx) + Times(b, sx));
+    matrix->m[1][2] = (s16)(-(cy * sx) >> 12);
+    matrix->m[2][0] = (s16)(Times(sz, sx) + Times(a, cx));
+    matrix->m[2][1] = (s16)(Times(cz, sx) - Times(b, cx));
+    matrix->m[2][2] = (s16)Times(cy, cx);
+    return matrix;
+}
+
+MATRIX *Psx_ScaleMatrix(MATRIX *matrix, VECTOR *scale)
+{
+    int row;
+
+    for (row = 0; row < 3; row++) {
+        matrix->m[row][0] = (s16)Times(matrix->m[row][0], scale->vx);
+        matrix->m[row][1] = (s16)Times(matrix->m[row][1], scale->vy);
+        matrix->m[row][2] = (s16)Times(matrix->m[row][2], scale->vz);
+    }
+    return matrix;
+}
+
+MATRIX *Psx_TransMatrix(MATRIX *matrix, VECTOR *place)
+{
+    matrix->t[0] = place->vx;
+    matrix->t[1] = place->vy;
+    matrix->t[2] = place->vz;
+    return matrix;
+}
+
+void Psx_SetRotMatrix(MATRIX *matrix)
+{
+    Gte_SetMatrix(GTE_ROTATION, matrix);
+}
+
+void Psx_SetTransMatrix(MATRIX *matrix)
+{
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        gGteControl[GTE_TRANSLATION + i] = matrix->t[i];
+    }
+}
+
+/* ---- The projection ---- */
+
+/*
+ * The distance of the screen divided by Z, with 16 bits after the point. The GTE has a
+ * table of 257 first results and makes two steps from there (psx-spx, "GTE Division
+ * Inaccuracy"). The formula gives the numbers of the table.
+ */
+static unsigned int Divide(unsigned int distance, unsigned int z)
+{
+    int shift = 0;
+    unsigned int divisor;
+    int first;
+    long long factor;
+    unsigned long long result;
+
+    if (distance >= z * 2) {
+        return 0x1FFFF;
+    }
+    while ((z << shift & 0x8000) == 0) {
+        shift++;
+    }
+    divisor = z << shift;
+    first = (int)(0x40000 / ((divisor - 0x7FC0) / 0x80 + 0x100) + 1) / 2 - 0x101;
+    first = (first < 0 ? 0 : first) + 0x101;
+    factor = (0x2000080 - (long long)divisor * first) >> 8;
+    factor = (0x80 + factor * first) >> 8;
+    result = ((unsigned long long)(distance << shift) * (unsigned long long)factor + 0x8000) >> 16;
+    return result > 0x1FFFF ? 0x1FFFF : (unsigned int)result;
+}
+
+static int Limit(long long value, int low, int high)
+{
+    return value < low ? low : value > high ? high : (int)value;
+}
+
+unsigned int Gte_Project(const SVECTOR *point)
+{
+    long long sum[3];
+    long long scale;
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        /* The nine numbers of the matrix are pairs of 16 bits in the registers. */
+        int part[3], k;
+
+        for (k = 0; k < 3; k++) {
+            int index = i * 3 + k;
+
+            part[k] = (s16)((unsigned int)gGteControl[GTE_ROTATION + index / 2] >> index % 2 * 16);
+        }
+        sum[i] = ((long long)gGteControl[GTE_TRANSLATION + i] * 0x1000 + part[0] * point->vx + part[1] * point->vy +
+                  (long long)part[2] * point->vz) >> 12;
+    }
+    scale = Divide((unsigned int)gGteControl[GTE_PROJECTION] & 0xFFFF, (unsigned int)Limit(sum[2], 0, 0xFFFF));
+    for (i = 0; i < 2; i++) {
+        sum[i] = Limit((gGteControl[GTE_OFFSET_X + i] + scale * Clamp16((int)sum[i])) >> 16, -0x400, 0x3FF);
+    }
+    return ((unsigned int)sum[0] & 0xFFFF) | (unsigned int)sum[1] << 16;
+}

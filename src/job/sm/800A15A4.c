@@ -3,16 +3,6 @@
 /* TownMap_Enter, US JOB/SM.X 0x800A15A4. TownMap_Run (800A0040.c) calls it
  * with the place number. docs/town.md traces the scene. */
 
-typedef struct {
-    u32 pmode;
-    s16 px, py;
-    u16 pw, ph;
-    u32 *pixel;
-    s16 cx, cy;
-    u16 cw, ch;
-    u32 *clut;
-} GsIMAGE;
-
 /* Functions in the US exe that are not named yet. */
 void Snd_Unload(s32 mask);
 void Snd_LoadBgm(s32 arg0);

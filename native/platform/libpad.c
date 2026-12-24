@@ -15,12 +15,16 @@ void Psx_ExitCriticalSection(void);
 
 void Psx_PadInitDirect(u8 *port0, u8 *port1);
 void Psx_PadStartCom(void);
+int Psx_PadGetState(int port);
+void Psx_PadSetAct(int port, u8 *data, int length);
 void Psx_MemCardInit(int shared);
 void Psx_MemCardStart(void);
 void Psx__bu_init(void);
 
 /* The first byte of a buffer: the answer of the port. The others follow. */
 #define PORT_NO_ANSWER 0xFF
+
+#define STATE_NO_CONTROLLER 0 /* PadStateDiscon */
 
 static u8 *sPorts[2];
 
@@ -54,6 +58,22 @@ void Psx_PadStartCom(void)
     Psx_EnterCriticalSection();
     Interrupt_SetBiosVBlankHandler(ReadPorts);
     Psx_ExitCriticalSection();
+}
+
+/* PORT is 0x00 or 0x10. */
+int Psx_PadGetState(int port)
+{
+    (void)port;
+    return STATE_NO_CONTROLLER;
+}
+
+/* The library keeps DATA, and sends it to the motors of a controller. Here no port has
+   a controller, so there is nothing to keep. */
+void Psx_PadSetAct(int port, u8 *data, int length)
+{
+    (void)port;
+    (void)data;
+    (void)length;
 }
 
 /*

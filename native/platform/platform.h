@@ -36,6 +36,9 @@ void *Ps1_FindAddress(unsigned int address);
 /* The PS1 address of a place in that memory, or 0 if the place is not there. */
 unsigned int Ps1_AddressOf(const void *place);
 
+/* Give the memory PLACE to one more PS1 address. Only Ps1_MapAddress uses it. */
+void Ps1_SetPlace(unsigned int address, void *place);
+
 /* The end of a list of GPU packets: the link that the library puts in the last
    tag. Ps1_LinkOf never gives this number. */
 #define PS1_LINK_END 0xFFFFFFu
