@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "card_file.h"
 #include "data_load.h"
 #include "disc_image.h"
 #include "display.h"
@@ -30,6 +31,7 @@ static void PrintHelp(FILE *out)
     fprintf(out,
             "dragon-seeds-%s --data FOLDER --disc DISC [--sound-log FILE] [--gpu-log FILE]\n"
             "                [--window] [--input FILE] [--frames COUNT] [--picture FILE] [--wave FILE]\n"
+            "                [--card1 FILE] [--card2 FILE]\n"
             "    Start the game with the data files in FOLDER. DISC is the .cue file of your\n"
             "    disc, or its .bin file.\n"
             "    With --wave, the program writes its sound to FILE, a WAV file.\n"
@@ -42,6 +44,11 @@ static void PrintHelp(FILE *out)
             "    1 (L2), 2 (R2), Enter (start), Backspace (select). The first controller of your\n"
             "    computer is also in port 1, and the second one is in port 2. F11 changes\n"
             "    between the window and the full screen.\n"
+            "    With --card1 and --card2, the file is the memory card in slot 1 and in slot 2.\n"
+            "    The program saves in this file. If there is no such file, the program makes a\n"
+            "    new, empty card. The file has 131072 bytes, as in most emulators (.mcd, .mcr).\n"
+            "    Without these options, the slots are empty. Do not use the file in an emulator\n"
+            "    at the same time.\n"
             "    With --input, the controllers and their buttons come only from FILE. With no\n"
             "    --input and no --window, the ports have no controller. native/platform/input_file.h tells the format.\n"
             "    With --frames, the program ends after COUNT frames. An input file can also\n"
@@ -118,7 +125,7 @@ int main(int argc, char **argv)
 {
     const char *data = NULL, *check = NULL, *out = NULL, *soundLog = NULL, *disc = NULL, *gpuLog = NULL;
     const char *wave = NULL;
-    const char *frames = NULL, *input = NULL;
+    const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
     DiscFile boot;
     int i;
 
@@ -133,6 +140,8 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--frames") == 0     ? &frames
                              : strcmp(argv[i], "--input") == 0      ? &input
                              : strcmp(argv[i], "--picture") == 0    ? &sPicturePath
+                             : strcmp(argv[i], "--card1") == 0      ? &cards[0]
+                             : strcmp(argv[i], "--card2") == 0      ? &cards[1]
                                                                     : NULL;
 
         if (strcmp(argv[i], "--help") == 0) {
@@ -155,9 +164,11 @@ int main(int argc, char **argv)
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
-    if ((soundLog != NULL || gpuLog != NULL || wave != NULL || disc != NULL || frames != NULL || input != NULL || sHasWindow) &&
+    if ((soundLog != NULL || gpuLog != NULL || wave != NULL || disc != NULL || frames != NULL || input != NULL ||
+         cards[0] != NULL || cards[1] != NULL || sHasWindow) &&
         data == NULL) {
-        fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames and --disc with --data.\n\n", stderr);
+        fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames, --card1, --card2 and --disc with --data.\n\n",
+              stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
@@ -207,6 +218,11 @@ int main(int argc, char **argv)
     }
     if (sHasWindow) {
         Window_Open(input == NULL);
+    }
+    for (i = 0; i < CARD_SLOTS; i++) {
+        if (cards[i] != NULL) {
+            CardFile_Insert(i, cards[i]);
+        }
     }
     Data_SetFolder(data);
     Data_FillImage("exe");

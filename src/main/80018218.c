@@ -1,33 +1,25 @@
 #include "common.h"
 #include "exe.h"
 
-typedef struct {
-    s32 slot;
-    s32 w[7];
-    s32 a;
-    s32 b;
-    s32 c;
-} CardName;
-
 s32 MemCardSync(s32 mode, s32 *cmd, s32 *result);
 void MemCardExist(s32 chan);
-s32 MemCardCreateFile(s32 chan, s32 *name, s32 mode);
-void MemCardWriteFile(s32 chan, s32 *name, s32 a, s32 b, s32 c);
+s32 MemCardCreateFile(s32 chan, char *name, s32 blocks);
+void MemCardWriteFile(s32 chan, char *name, u8 *data, s32 offset, s32 size);
 void MemCardAccept(s32 chan);
-void MemCardReadFile(s32 chan, s32 *name, s32 a, s32 b, s32 c);
+void MemCardReadFile(s32 chan, char *name, u8 *data, s32 offset, s32 size);
 s32 MemCardFormat(s32 chan);
-s32 MemCardDeleteFile(s32 chan, s32 *name);
+s32 MemCardDeleteFile(s32 chan, char *name);
 void MemCardGetDirentry(s32 chan, char *pat, CardDirEntry *dir, s32 *count, s32 start, s32 max);
 void printf(char *fmt, ...);
 
 /* US 0x80018218 */
-s32 Card_Update(CardName name) {
+s32 Card_Update(CardRequest name) {
     s32 slot;
     s32 ret;
     s32 chan;
     s32 r;
 
-    slot = name.slot;
+    slot = name.unk0;
     ret = 0;
     chan = slot << 4;
     switch (MemCardSync(1, &D_80093700, &D_800937BC)) {
@@ -48,7 +40,7 @@ s32 Card_Update(CardName name) {
             gCardPort[slot].unk1C <<= 4;
             break;
         case 0x10:
-            r = MemCardCreateFile(chan, &name.w, 1);
+            r = MemCardCreateFile(chan, name.unk4, 1);
             gCardPort[slot].unk20[1] = r;
             if (r != 0) {
                 gCardPort[slot].unk1C = 0;
@@ -56,7 +48,7 @@ s32 Card_Update(CardName name) {
             }
             gCardPort[slot].unk1C = 0x20;
         case 0x20:
-            MemCardWriteFile(chan, &name.w, name.a, name.b, name.c);
+            MemCardWriteFile(chan, name.unk4, name.unk20, name.unk24, name.unk28);
             gCardPort[slot].unk1C = 0x21;
             break;
         case 0x21:
@@ -68,7 +60,7 @@ s32 Card_Update(CardName name) {
             }
             break;
         case 0x30:
-            MemCardReadFile(chan, &name.w, name.a, name.b, name.c);
+            MemCardReadFile(chan, name.unk4, name.unk20, name.unk24, name.unk28);
             gCardPort[slot].unk1C = 0x31;
             break;
         case 0x31:
@@ -91,7 +83,7 @@ s32 Card_Update(CardName name) {
             gCardPort[slot].unk1C = 0;
             break;
         case 0x70:
-            r = MemCardDeleteFile(chan, &name.w);
+            r = MemCardDeleteFile(chan, name.unk4);
             gCardPort[slot].unk20[1] = r;
             if (r == 0) {
                 gCardPort[slot].unk20[2] = 1;

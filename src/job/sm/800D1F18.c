@@ -24,15 +24,22 @@ void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5, s1
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
+/* The entries of `v` in Nursery_MakeDragon. A host needs all nine. */
+#ifdef PSX
+#define STAT_SLOTS 8
+#else
+#define STAT_SLOTS 9
+#endif
+
 /* US 0x800D1F18 */
 #ifdef VERSION_JP
 /* JP has a one-glyph TYPE label, six-glyph names, one page of help text
  * and no CLOSE button here. OK and BACK also open the help and leave. */
 void Nursery_MakeDragon(void) {
     NurseryTypeNames t = D_8009FBA8;
-    /* Nine values are written, but the array has eight. v[8] is in the
-     * stack slot where this function saves $s0. */
-    float v[8];
+    /* Nine values are written, but the retail array has eight. v[8] is in
+     * the stack slot where this function saves $s0. */
+    float v[STAT_SLOTS];
     s16 i;
     s16 len;
     s32 ok = 0;
@@ -410,9 +417,9 @@ void Nursery_MakeDragon(void) {
 #else
 void Nursery_MakeDragon(void) {
     NurseryTypeNames t = D_8009FBA8;
-    /* Nine values are written, but the array has eight. v[8] is in the
-     * stack slot where this function saves $s0. */
-    float v[8];
+    /* Nine values are written, but the retail array has eight. v[8] is in
+     * the stack slot where this function saves $s0. */
+    float v[STAT_SLOTS];
     s16 i;
     /* The length of the name, and later the glyph counter of the help
      * text. One variable for both gives the retail registers. */

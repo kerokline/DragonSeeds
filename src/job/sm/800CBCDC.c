@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "ps1_addr.h"
 
 /* Functions in the US exe. */
 void Tim_LoadBackground(s32 arg0);
@@ -32,5 +33,5 @@ void Lab_Reception(void) {
         gBiobankStep = flag;
         gNurseryStep = flag;
     }
-    gReceptionSteps[gReceptionStep]();
+    gReceptionSteps[PS1_INDEX(gReceptionStep)]();
 }

@@ -8,8 +8,8 @@
 # It makes one x86-64 program from the exe and the seven overlays of one disc.
 # The build needs Python 3.8, a C compiler (GCC or clang), json-c and SDL3, and
 # no disc. The program holds no game data: nativedata.py makes the data files from
-# your disc, and the program loads them (docs/native-data.md). Most library
-# functions are not ready, so the program stops at the first one of these.
+# your disc, and the program loads them (docs/native-data.md). Some library
+# functions are not ready (psyq_not_ready.c), and the program stops at these.
 #
 # json-c is the pinned release with our patch. tools/setup.sh installs it in
 # $DS_TOOLS/json-c on Linux. For another place, give -DJSONC_ROOT=<folder>. To
@@ -122,12 +122,16 @@ add_executable(${GAME_PROGRAM}
   platform/libgpu_font.c
   platform/display.c
   platform/window.c
+  platform/gte.c
   platform/libgte.c
   platform/libgs.c
   platform/libgs_2d.c
+  platform/libgs_3d.c
   platform/controller.c
   platform/input_file.c
   platform/libpad.c
+  platform/card_file.c
+  platform/card_bios.c
   platform/libmcrd.c
   platform/libapi.c
   platform/disc_image.c
@@ -138,8 +142,7 @@ add_executable(${GAME_PROGRAM}
   platform/sha1.c
   platform/ps1_addr.c
   platform/psyq_data.c
-  platform/psyq_not_ready.c
-  platform/gte_not_ready.c)
+  platform/psyq_not_ready.c)
 target_include_directories(${GAME_PROGRAM} PRIVATE platform "${ROOT}/include" "${ROOT}/tools/native")
 target_link_libraries(${GAME_PROGRAM} PRIVATE json-c::json-c SDL3::SDL3-static)
 if(NOT WIN32)
@@ -296,9 +299,11 @@ add_executable(picture-test
   platform/sha1.c
   platform/gpu.c
   platform/libgpu.c
+  platform/gte.c
   platform/libgte.c
   platform/libgs.c
-  platform/libgs_2d.c)
+  platform/libgs_2d.c
+  platform/libgs_3d.c)
 target_include_directories(picture-test PRIVATE platform "${ROOT}/include")
 target_compile_options(picture-test PRIVATE -std=gnu99 -Wall -Wextra)
 target_compile_definitions(picture-test PRIVATE VERSION_${VERSION_NAME})
@@ -439,6 +444,8 @@ add_executable(input-test
   platform/controller.c
   platform/input_file.c
   platform/libpad.c
+  platform/card_file.c
+  platform/card_bios.c
   platform/libmcrd.c)
 target_include_directories(input-test PRIVATE platform "${ROOT}/include")
 target_compile_options(input-test PRIVATE -std=gnu99 -Wall -Wextra)
@@ -465,6 +472,48 @@ if(DUALSHOCK_RECORD)
   add_test(NAME input-dualshock COMMAND input-test record dualshock "${DUALSHOCK_RECORD}")
 endif()
 
+# The test of the memory card part. The compare with the PS1 library needs the records and the
+# cards from the emulator, which tools/native/card_record.lua makes. Give their folder with
+# -DCARD_RECORDS=<folder>. For each case (a and b) it has the record card-<disc>-<case>.txt, and
+# the folder emu-<disc>-<case> with memcard1.mcd and memcard2.mcd as the emulator left them.
+set(CARD_RECORDS "" CACHE PATH "The folder of the memory card records from the emulator, for the test.")
+add_executable(card-test
+  tests/card_test.c
+  platform/stop.c
+  platform/interrupts.c
+  platform/frame_clock.c
+  platform/card_file.c
+  platform/card_bios.c
+  platform/libmcrd.c)
+target_include_directories(card-test PRIVATE platform "${ROOT}/include")
+target_compile_options(card-test PRIVATE -std=gnu99 -Wall -Wextra)
+target_compile_definitions(card-test PRIVATE VERSION_${VERSION_NAME})
+add_test(NAME card-state COMMAND card-test state card-state)
+# Each case has files of its own, because CTest can run them at the same time.
+function(add_card_stop case message)
+  add_test(NAME card-stop-${case} COMMAND card-test stop ${case} card-stop-${case})
+  set_property(TEST card-stop-${case} PROPERTY PASS_REGULAR_EXPRESSION "${message}")
+endfunction()
+add_card_stop(size "is not a memory card\\. A card file has 131072 bytes")
+add_card_stop(kind "is not a memory card\\. A card file has 131072 bytes")
+add_card_stop(same "The two slots have the same memory card file")
+add_card_stop(folder "The program cannot make the memory card file")
+add_card_stop(changed "Another program changed the memory card file")
+add_card_stop(removed "Another program changed the memory card file")
+add_card_stop(damaged "The directory of the memory card in slot 1 is damaged")
+add_card_stop(channel "used the memory card channel 0x1")
+add_card_stop(end "used the bytes 0x(1F80|2000) to 0x2080 of a memory card file\\. The file has 0x2000 bytes")
+add_card_stop(cut "gave a cut address for the data")
+add_card_stop(blocks "made a memory card file with 0 blocks")
+add_card_stop(interrupts-off "waited for a memory card while the interrupts were off")
+if(CARD_RECORDS)
+  foreach(case IN ITEMS a b)
+    add_test(NAME card-record-${case} COMMAND card-test record ${case}
+      "${CARD_RECORDS}/card-${GAME_VERSION}-${case}.txt" "${CARD_RECORDS}/emu-${GAME_VERSION}-${case}"
+      card-record-${case})
+  endforeach()
+endif()
+
 # The test of the window. It uses the drivers of SDL that need no screen and no controller.
 add_executable(window-test
   tests/window_test.c
@@ -483,3 +532,42 @@ target_link_libraries(window-test PRIVATE SDL3::SDL3-static)
 target_compile_options(window-test PRIVATE -std=gnu99 -Wall -Wextra)
 add_test(NAME window-state COMMAND window-test state)
 add_test(NAME window-close COMMAND window-test close)
+
+# The test of the 3D part: the GTE, the points of LIBGTE, and the models of LIBGS. The
+# compare needs a record from the emulator: tools/native/model_record.lua makes it. Give its
+# path with -DMODEL_RECORD=<file>.
+set(MODEL_RECORD "" CACHE FILEPATH "The record of the 3D functions from the emulator, for the test.")
+add_executable(model-test
+  tests/model_test.c
+  platform/stop.c
+  platform/interrupts.c
+  platform/frame_clock.c
+  platform/ps1_addr.c
+  platform/psyq_data.c
+  platform/gpu.c
+  platform/libgpu.c
+  platform/gte.c
+  platform/libgte.c
+  platform/libgs.c
+  platform/libgs_3d.c)
+target_include_directories(model-test PRIVATE platform "${ROOT}/include")
+target_compile_options(model-test PRIVATE -std=gnu99 -Wall -Wextra)
+if(NOT WIN32)
+  target_link_libraries(model-test PRIVATE m)
+endif()
+add_test(NAME model-state COMMAND model-test state)
+function(add_model_stop case message)
+  add_test(NAME model-stop-${case} COMMAND model-test stop ${case})
+  set_property(TEST model-stop-${case} PROPERTY PASS_REGULAR_EXPRESSION "${message}")
+endfunction()
+add_model_stop(command "sent the command 0x170000C to the GTE")
+add_model_stop(register "set the GTE register 28")
+add_model_stop(primitive "a primitive with the code 0x41")
+add_model_stop(memory "a model that is not in the memory of the PS1")
+add_model_stop(divide "a model with divided primitives")
+add_model_stop(depth "The ordering table has no entry for it")
+add_model_stop(not-linked "a model that GsLinkObject4 did not prepare")
+add_model_stop(path "more than 32 systems above it")
+if(MODEL_RECORD)
+  add_test(NAME model-record COMMAND model-test record "${MODEL_RECORD}")
+endif()

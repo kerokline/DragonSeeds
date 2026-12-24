@@ -1,4 +1,5 @@
 #include "vs.h"
+#include "ps1_addr.h"
 
 void Pad_SetVibration(s32 arg0, s32 arg1, s32 arg2);
 
@@ -25,11 +26,11 @@ void Battle_UpdateVibration(void) {
         case 0:
         case 1:
             if (!(x & 0x80000000)) {
-                gVibration[i].unk4 = D_8009E674[x | 0x80000000].unk0;
+                gVibration[i].unk4 = D_8009E674[PS1_INDEX(x | 0x80000000)].unk0;
                 gVibration[i].unk0 = x | 0x80000000;
             }
-            Pad_SetVibration(i, 0, D_8009E674[gVibration[i].unk0].unk4);
-            Pad_SetVibration(i, 1, D_8009E674[gVibration[i].unk0].unk8);
+            Pad_SetVibration(i, 0, D_8009E674[PS1_INDEX(gVibration[i].unk0)].unk4);
+            Pad_SetVibration(i, 1, D_8009E674[PS1_INDEX(gVibration[i].unk0)].unk8);
             if (--gVibration[i].unk4 < 0) {
                 gVibration[i].unk0 = -1;
             }

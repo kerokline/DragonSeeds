@@ -4,8 +4,8 @@
  *
  * The behavior was read from the library code of the US exe. The JP code of these
  * objects is the same. tools/native/picture_record.lua records the results of the
- * library, and picture_test.c compares them. The sprites are in libgs_2d.c. The models
- * are not ready (psyq_not_ready.c).
+ * library, and picture_test.c compares them. The sprites are in libgs_2d.c, and
+ * the models are in libgs_3d.c.
  */
 #include <stdio.h>
 #include <string.h>
@@ -415,7 +415,7 @@ int Psx_GsSetRefView2(GsRVIEW2 *view)
     Gte_ApplyMatrixLV(&gGs.view, (int)(0u - (unsigned int)view->vpx), (int)(0u - (unsigned int)view->vpy),
                       (int)(0u - (unsigned int)view->vpz), gGs.view.t);
     if (view->super != NULL) {
-        Platform_Stop("The game set a camera that follows an object. The native build does not have this yet.");
+        Gs_FollowSystem(view->super);
     }
     gGs.screen = gGs.view;
     return 0;

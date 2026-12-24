@@ -328,7 +328,7 @@ helpers.
 | Files | LIBCD, LIBDS: file reads from the disc of the player | The SHA-1 of each file that the program reads |
 | Input | LIBPAD (done, see below) | A recorded input gives the same menu states |
 | 3D | LIBGTE (17 functions), the GTE operations, the model functions of LIBGS | Vectors from PCSX-Redux for each GTE operation. The VRAM of one battle frame |
-| Memory card | LIBMCRD | A save file that the emulator loads, and the reverse |
+| Memory card | LIBMCRD (done, see below) | A save file that the emulator loads, and the reverse |
 | Overlay load | The CD read fills the data of a `JOB/*.X` (done, see below) | The first overlay function runs with its data |
 | Sound | LIBSND (28 functions): a sequence player and an SPU model (done, see below) | Each write to the sound chip agrees with a record of the emulator |
 | Streams | The XA streams, and the movies of `JOB/DM.X` (MDEC) | The pictures of the movie agree with the emulator. The sound agrees with a recording of the emulator (done, see below) |
@@ -493,7 +493,8 @@ ctest --test-dir build/native/us/gcc -R picture
   input device is ready. `MemCardInit`, `MemCardStart` and `_bu_init` have empty
   bodies. They start a driver that works only after a command, and each function
   that gives a command stops the program. (Later on the same day the pads and the
-  empty card slots came: "The input, and the menus" below.)
+  empty card slots came: "The input, and the menus" below. The full library came with "The
+  memory card".)
 - **The evidence.** The functions were read in the library asm of the US disc, and
   the JP objects of LIBGS, LIBGPU and LIBGTE are the same.
   `tools/native/picture_record.lua` records the boot in PCSX-Redux, up to the
@@ -887,7 +888,8 @@ python3 tools/native/gpulog.py build/native/input-us.txt build/native/gpu-us.log
 - **The empty card slots** (`libmcrd.c`): the start button of the title makes the game look
   for a memory card. So the menus also need `MemCardExist`, `MemCardAccept` and
   `MemCardSync`. They are complete for a slot with no card. The functions that read or write
-  a card stop the program. 27 library functions stop now.
+  a card stop the program. 27 library functions stop now. (Later on the same day the full
+  library came: "The memory card" below.)
 - **The compare of the pads.** `input-test record` does the calls of a record again. In each
   vertical blank it compares the buffer of the game and 14 fields of each port. The DualShock
   records also have invented numbers for the motors.
@@ -915,8 +917,10 @@ python3 tools/native/gpulog.py build/native/input-us.txt build/native/gpu-us.log
   Cross does not.
 - **The time of an empty slot.** `MemCardExist` needs 15 vertical blanks in the emulator, and
   `MemCardAccept` needs 17. Some commands need one more: 1 of the 4 in each digital record,
-  and 3 of the 4 in each DualShock record. The native program always uses the smaller number.
-  The test accepts one more vertical blank for each command, and it prints how many there are.
+  and 3 of the 4 in each DualShock record. (The cause is known now: the driver goes to one
+  slot and then to the other, one in each vertical blank. The new model of the card has this.
+  The record does not show the slot of the first vertical blank, so the test tries the two
+  slots and uses the correct one. After that it accepts no difference.)
 - **How far the game goes.** A new game shows its first scenes and the entry of the name. Then
   it stops at `GsInitCoordinate2`, on the two discs. The options open. Continue, trade
   and the two VS modes open, and ask for a memory card.
@@ -992,6 +996,212 @@ build/native/us/gcc/dragon-seeds-us --window --data build/us/native/data --disc 
   Their users are the file reads from a development host (`src/main/80015DB8.c`,
   `80016234.c`) and the screenshot (`80019890.c`).
 
+#### The 3D functions, and the battles (done 2026-12-23, US and JP)
+
+```sh
+DS_DISC=us DS_OUT=build/native/model-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/model_record.lua
+build/native/us/gcc/model-test record build/native/model-us.txt
+DS_DISC=us DS_END=input DS_FRAMES=20000 DS_INPUT=native/tests/demo-us.txt DS_OUT=build/native/demo-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -portable <settings folder> -iso <cue> -dofile tools/native/picture_record.lua
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --input native/tests/demo-us.txt --gpu-log build/native/demo-us.gpu
+python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
+```
+
+- The demo battle runs, and a new game goes through the opening and the entry of the name to
+  its first battle. 10 library functions stop now: 6 of the memory card, and 4 of the BIOS.
+  (The memory card came on the same day: "The memory card" below.)
+- **The GTE** (`native/platform/gte.c`) is a model of the registers and of 13 commands, with
+  all flags. The 16 operations of `include/gte.h` and the library functions use it. A command
+  that the model does not have stops the program.
+- **The functions.** `libgte.c` has the 8 functions of the points, the angles and the fog.
+  `libgs_3d.c` has the coordinate systems, the TMD models and their drawing. The camera can
+  follow an object (`super` of `GsSetRefView2`), as in the battle.
+- **The table of `ratan2`.** The program needs no table. The entry `i` is the angle of
+  (i + 0.375) / 1024, rounded to the nearest number. This gives all 1,025 entries on the two discs.
+- **The record.** `model_record.lua` calls the functions of the game with invented arguments,
+  and does each command of the GTE with invented registers. Half of these registers go to the
+  limits. The records of the two discs are the same file. The native code has 0 differences:
+
+| Kind | Calls on each disc |
+|---|---|
+| Commands of the GTE, with FLAG | 5,200 (400 of each) |
+| The 8 functions of LIBGTE, `GsSetLsMatrix` and `GsSetLightMatrix` | 4,000 |
+| `GsGetLw`, `GsGetLs`, `GsGetLws` with trees of 1 to 6 systems | 1,025 |
+| `GsSetRefView2` with a parent | 575 |
+| Models, with 20 types of primitives | 800 |
+| `GsSortObject4` | 2,400 |
+
+- **An error of the library.** In a smooth quad with light, the library loads the normal of
+  the first corner too late. The GTE then uses x and y of the normal of the last corner, and
+  z of the first one. So the color of that corner is wrong on the PS1 too, and the native
+  build gives the same color. PCSX-Redux has a table of these delays, and its comments name
+  tests on a console.
+- **The battles.** All words to the GPU are the same as in PCSX-Redux, from the boot to the
+  last pass (GCC in WSL, or clang on Windows):
+
+| Disc | Input file | Last pass | Words in lists | Differences |
+|---|---|---|---|---|
+| US | `demo-us.txt`: the demo battle | 2,900 | 12,570,903 | 0 |
+| JP | `demo-jp.txt`: the demo battle | 2,400 | 9,604,335 | 0 |
+| US | `story-us.txt`: a new game to the first battle | 5,400 | 14,494,555 | 0 |
+| JP | `story-jp.txt`: a new game to the first battle | 5,400 | 10,512,457 | 0 |
+
+- **Three places of the game C were not correct on a host.** The clang sanitizers found them.
+  They are correct on a PS1. The owner permitted the change (2026-12-23), and `make` still
+  gives the same 8 images on US and JP:
+  - `Battle_ClipFloorToHorizon` (`src/job/vs/800C0264.c`) had a local type of 0x50 bytes for a
+    `GsCOORDINATE2`, which has 96 bytes on a host. That type was a guess of the decomp. The
+    function now uses `GsCOORDINATE2` and `MATRIX`.
+  - `Battle_UpdateVibration` (`800C409C.c`) and `Battle_End` (`800BD118.c`) use a number with
+    a flag in bit 31 as an index. The retail code does this too. A PS1 address has 32 bits,
+    so the flag falls out of it. A host address has 64 bits, and the program crashed. The
+    macro `PS1_INDEX` (`include/ps1_addr.h`) takes the flag away on a host. On the PS1 it is
+    the plain index.
+- **Six step tables of `JOB/SM.X` had the same index with bit 31**, and they use `PS1_INDEX`
+  now (the owner permitted it, 2026-12-23): `gWeaponShopSteps`, `gLabRoomFuncs`,
+  `gReceptionSteps`, `gBreedSteps`, `gBiobankSteps` and `gNurserySteps`. The 8 images are the
+  same on US and JP. The program before the change crashed after the first battle. Runs with
+  invented buttons used each table with the flag: the weapon shop on US, the Biobank and the
+  Nursery on JP, and the other three on the two discs. `gJunkShopSteps` had a mask already.
+- **Three more places in the Lab were not correct on a host** (the owner permitted the change,
+  2026-12-23). They are behind `PSX`, and the 8 images are the same on US and JP:
+  - `Reception_Menu` (`src/job/sm/800CC338.c`, US arm) read the local `k`, which had no value.
+    With GCC the program crashed at the next room. With clang on Windows the room did not load
+    its pictures. A host sets `k` first.
+  - `gNurseryBoosts` (`sm.h`) reads two objects as one array, and a host can put them apart.
+    The loop in `Nursery_MakeDragon` (`800D1F18.c`) also reads the entry 2 before its test of
+    the limit. GCC with `-O2` removed the test, and the loop did not end. A host has one array
+    of three entries.
+  - `Nursery_MakeDragon` writes nine values to `float v[8]`. A host has nine entries.
+- **The Lab after the first battle.** `lab-us.txt` (to the pass 12,500) and `lab-jp.txt` (to the
+  pass 12,000) go to the Nursery and use the two boosts and the nine values. The words in lists
+  are the same as in PCSX-Redux with GCC and clang in WSL, and clang on Windows: 26,832,486 on US and 23,298,568 on
+  JP. The control words and the images are the same too. One type of difference stays: the high
+  halves of the last two texture words of some quads (some thousands of words, and the number
+  changes with the compiler). The game never writes these halves, and the GPU does not use
+  them. `gpulog.py` counts them as differences.
+- **Ten functions had a declaration that is narrower than the function** (the owner permitted the
+  change, 2026-12-23). `800D6EE4.c` declared `Breed_DrawNumber` with a `u8`, and the function
+  takes an `s32`. A PS1 caller fills the register. Clang on Windows gives only the low 8 bits,
+  so the Lab drew too many digits there. `PS1_PARAM` and `PS1_ARG` (`include/ps1_addr.h`) give
+  the host the type of the function, and cut the value as the PS1 caller does. The 8 images are
+  the same on US and JP. The others are `Shop_DrawGearStats`, `Text_DrawGlyphOt2`,
+  `Text_SetGlyphSprite`, `Tim_LoadAt`, `Mdec_StartDmaIn`, `Fx_DrawChargeAqua10`,
+  `Fx_DrawChargeFire10`, `Fx_DrawChargeStorm10` and `Fx_DrawCriticalArcs`. The prototypes that
+  GCC writes with `-aux-info` show no other game function of this type on the two discs. Some
+  library functions have it too, and the platform layer cuts these values itself.
+- **`MoveImage` sent one word too many** (`0x01000000`). The library does not send it. This run
+  is the first one that found it.
+- **Other messages of the sanitizers, with no effect.** `8009FCE0.c` reads the entry -1 of a
+  table for a point that it does not draw. `8009FCE0.c` and `800C0508.c` go from one row of a
+  table to the next one.
+- **Tests.** `model-test` has the check with invented values, eight stops, and the compare
+  (`-DMODEL_RECORD=<file>`). All 69 tests pass with GCC and clang in WSL, with the sanitizers
+  of clang, and with clang on Windows, for the two discs.
+- **Stops.** Divided primitives (bits 9 to 11 of an attribute), a depth outside the ordering
+  table, a model outside the PS1 memory, a model with no `GsLinkObject4`, and more than 32
+  systems above an object.
+- **Not here.** `GsSortObject4` also writes numbers of its own to the scratchpad. The native
+  function does not.
+- **Not checked.** The time that the GTE needs: the model needs no time. A battle on a PS1. The
+  town after the first battle.
+
+**Found for the next parts.**
+
+- The square button goes on through the opening. Cross, circle, triangle, start, down and R1 do not.
+
+#### The memory card (done 2026-12-23, US and JP)
+
+```sh
+build/native/us/gcc/dragon-seeds-us --window --data build/us/native/data --disc <cue> --card1 <card file>
+DS_DISC=us DS_CALLS=native/tests/card-calls-a.txt DS_OUT=build/native/card-us-a.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -portable <settings folder> -iso <cue> -dofile tools/native/card_record.lua
+```
+
+- **The options `--card1` and `--card2`** give the card file of each slot. With no option, a
+  slot is empty, as before. If there is no such file, the program makes a new, empty card.
+- **The file** (`card_file.c`) is the plain image of a card, 131,072 bytes. PCSX-Redux uses
+  the same file. The program stops, and does not change the file, in these cases:
+  - The file is not a card, or its size is not correct.
+  - The two slots have the same file.
+  - Another program changed or removed the file after the start.
+- **A safe write.** The program puts the changes in the file at the end of each command. It
+  writes a second file, and then gives it the name of the card. So the card file always has
+  the state before a command or the state after it.
+- **The BIOS part** (`card_bios.c`) is our own model of the driver and of the file system. It
+  goes to one slot in each vertical blank. The model comes from OpenBIOS, the BIOS of
+  PCSX-Redux.
+- **LIBMCRD** (`libmcrd.c`) is complete for the functions that the game calls: the six new
+  ones, and the four from before for a slot with a card. 4 library functions stop now, all
+  of the BIOS.
+- **The two discs differ.** The US library gives a full read or write to the BIOS in one
+  call. The JP library gives it one sector at a time, so it is slower. On JP,
+  `MemCardGetDirentry` tests the card again when it finds no file.
+- **The compare of the calls.** The script calls the functions in the emulator, with invented
+  names and data. `card-test record` does the same calls. It compares each result, the state
+  of the library in each vertical blank, and the full card at the end. Case a has a card in
+  slot 1 only. Case b has a card with no format in slot 1, and a card in slot 2.
+
+| Disc | Case | Vertical blanks | Calls | Differences |
+|---|---|---|---|---|
+| US | a | 1,257 | 81 | 0 |
+| US | b | 749 | 41 | 0 |
+| JP | a | 1,667 | 81 | 0 |
+| JP | b | 867 | 41 | 0 |
+
+- The compare of the card does not include sector 63. The BIOS writes there only to test the
+  card, and the native program does not.
+- **The length of the commands** in vertical blanks, from these records:
+
+| Command | US | JP |
+|---|---|---|
+| `MemCardInit` | 76 or 77 | 76 or 77 |
+| `MemCardExist` | 4 | 4 |
+| `MemCardAccept`, a new card | 79 or 80 | 78 to 80 |
+| `MemCardFormat` | 71 or 72 | 71 or 72 |
+| `MemCardReadFile`, `0x1000` bytes | 71 | 133 |
+| `MemCardWriteFile`, `0x1000` bytes | 76 | 198 |
+
+- **A save of the game, in the two directions.** `DS_SCENE` of the script starts the save
+  scene of the game in the emulator, with invented data in the save block. The buttons then
+  save on a new card. The game writes its two copies, and the checksum is correct.
+  1. The native library loads the card of the emulator. `card-test game` does the calls of
+     Continue again, and the data is the same as the save block.
+  2. The native library writes a card. `card-test game` does the calls of the save scene
+     again on a new card. That card is the same as the card of the emulator.
+  3. The game in the emulator loads the card of step 2 with Continue. All `0x1000` bytes (US)
+     and `0xD80` bytes (JP) are the same as the save block, and the game goes on with no error.
+- `card-test game` accepts one vertical blank more or less for each command. The loads of the
+  game change which slot is the next one, and the test does not know that.
+- **The game itself loads and saves in the native program.** Continue loads the card of the
+  emulator and comes to the town. In the apartment, the save item saves over that file. The
+  same input file does the same in the emulator, with the same first card. The two cards at
+  the end are the same in all 1,024 sectors, on the two discs. The game in the emulator then
+  loads the card of the native game with Continue, and the data is the same.
+- **One change in the game C was necessary.** `Card_Update` (`src/main/80018218.c`) had the
+  type `s32` for the address of the data, and a host cut it. Now its argument has the type
+  `CardRequest`, as in its callers, and the prototypes have pointers. No statement changed.
+  `make` gives the retail bytes for all 8 images of each disc. The library still stops the
+  program with a message if it gets a cut address.
+- **Tests.** `card-test` has the states of the library, twelve stops and the two records
+  (`-DCARD_RECORDS=<folder>`). All 65 tests that need no record pass with GCC and clang in WSL.
+  All 72 tests pass with clang on Windows. The replays have no error with the sanitizers of
+  clang. The two menu files have 0 differences from the records, as before. All of this is for
+  the two discs.
+- **With the 3D part.** After the merge of the two parts, 74 tests pass with GCC and clang in
+  WSL, and 81 with clang on Windows. The menus and the demo battle have 0 different words to
+  the GPU, and the save of the game gives the same card as the emulator. All of this is for
+  the two discs.
+- **Not checked.** A real card or a real PS1: the answers and the times come from PCSX-Redux
+  and OpenBIOS. A program that stops in the middle of a write was not tried. A save from a
+  full play of the game: the data of the save block was invented. A new file that the game
+  itself makes in the native program: it saved over a file.
+
+**Found for the next parts.**
+
+- A save opens the town and its scenes with no new game. The town, the apartment and the
+  save scene do not stop the program.
+- The forest reads the cards of other games ([`forest.md`](forest.md)). It uses the same
+  functions, and it was not tried.
+
 #### The sound (done 2026-12-23, US and JP)
 
 ```sh
@@ -1026,40 +1236,52 @@ build/native/us/gcc/sound-replay build/native/spu-us.txt
 | US, 14,000 frames with no input | 13,599 | 108,959 | 0 |
 | JP, the menus | 3,964 | 31,765 | 0 |
 | JP, 14,000 frames with no input | 13,708 | 109,799 | 0 |
+| US, the demo battle (`demo-us.txt`) | 8,218 | 65,717 | 0 |
+| JP, the demo battle (`demo-jp.txt`) | 7,229 | 57,945 | 0 |
+| US, a new game to the first battle (`story-us.txt`) | 14,661 | 121,955 | 0 |
+| JP, a new game to the first battle (`story-jp.txt`) | 14,620 | 120,785 | 0 |
 
-- It does not compare the transfers to the sound memory. In the last record, one tick came in
-  the middle of a call. A call has no middle here, so for that tick and the next one the test
-  compares only the last value of each register.
+- It does not compare the transfers to the sound memory. In two records, a tick came in the
+  middle of a call (4 ticks). A call has no middle here, so for that tick and the next one the
+  test compares only the last value of each register.
+- **The sounds of the battles.** The native game ran the same four battle files. It makes the same
+  calls as the game in the emulator, with the same numbers and in the same order: effects, music
+  and volumes, 536 calls, 0 differences. The compare does not include the frame of each call.
+  The demo battles still give 0 different words to the GPU.
 - **The compare of the final sound**, with the WAV file of PCSX-Redux (`-wavdump`), for the menu
-  files. A window is 0.5 seconds with sound, and 1.0 is an equal wave. The sound of the movie, the
-  sound of the title and the effects give 0.999 or more, with the same loudness, except the
-  window with the end of the title sound (below). The music gives these numbers:
+  files. A window is 0.5 seconds with sound, and 1.0 is an equal wave. Before the music, most
+  windows give 0.999 or more: 60 of 71 on the two discs. The others give 0.979 or more, except
+  the window with the end of the title sound (below). The music gives these numbers:
 
 | Disc | Windows of music | Mean | Lowest |
 |---|---|---|---|
 | US | 18 | 0.994 | 0.979 |
 | JP | 17 | 0.907 | 0.680 |
 
+- After the merge with the memory card, the program starts 8 frames later, and the numbers are
+  almost the same: a mean of 0.995 on US and 0.919 on JP.
 - **The JP music in the emulator has almost no reverb.** The voices agree on the two discs, and
   the registers are equal. PCSX-Redux reads the reverb bit of a voice only when the note starts.
-  LIBSND writes that bit after the key on. So the time of the two writes decides if a note has
-  reverb there. In psx-spx the bit has its effect at all times, and the model here does that.
-  An experiment with the rule of the emulator changed the mean of JP from 0.907 to 0.977, and
-  that of US from 0.994 to 0.912. This supports the explanation. A PS1 was not measured.
+  LIBSND writes that bit after the key on. So the time of the two writes can decide if a note
+  has reverb there. In psx-spx the bit has its effect at all times, and the model here does that.
+  An experiment used the old bit at each key on. The mean of JP went up from 0.907 to 0.977, but
+  that of US went down from 0.994 to 0.912. So the explanation is **inferred**: the experiment
+  agrees with it on JP only, and nobody measured why US differs. A PS1 was not measured.
 - **The end of a CD sound.** When the game sets the volume of the CD to 0, the native sound stops
   at once. The emulator plays 130 ms more. The behavior of a PS1 was not measured.
-- **Tests.** All 57 tests that need no other record pass with GCC and clang in WSL, for the two
-  discs. They include `spu-test`, `sound-test`, and `sound-replay` with the records above
-  (`-DSPU_RECORDS=<file>;<file>`). The address and undefined-behavior checks of clang
-  report nothing for the three. On Windows, the state tests pass.
+- **Tests.** After the merge with the 3D part and the memory card, all 79 tests that need no
+  other record pass with GCC and clang in WSL, and with clang on Windows, for the two discs.
+  They include `spu-test`, `sound-test`, and `sound-replay` with the first four records above
+  (`-DSPU_RECORDS=<file>;<file>`). The replays of the battles ran on Windows only. The address and undefined-behavior checks of clang
+  report nothing for the three.
 - **Stops.** A tick mode that is not 1, more than one part for each sequence, controllers that
   change a sound bank or call a function of the game, a CD sound in another form, and the interrupt
   of the chip. The game does not use them in the records.
 - **By ear.** The owner played the US disc in the window on Windows, from the boot through the
   name of the player and the first dialogue. The sound was good (2026-12-23).
-- **Not checked.** The JP sound by ear. The sounds of a battle, because the 3D is not ready. `SsSeqReplay`, `SsSeqSetCrescendo`, `SsUtAllKeyOff`, `SsSetMono`, `SsSetStereo`, `SsEnd`
-  and `SsQuit` are not in the records: they come only from the asm. The sound of a
-  window on Linux.
+- **Not checked.** The JP sound by ear. The sounds of a battle by ear.
+  `SsSeqReplay`, `SsSeqSetCrescendo`, `SsSetMono`, `SsSetStereo`, `SsEnd` and `SsQuit` are
+  not in the records: they come only from the asm. The sound of a window on Linux.
 
 ### 5. Ready for the compare
 

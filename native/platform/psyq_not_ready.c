@@ -19,32 +19,3 @@ NOT_READY(lseek)
 NOT_READY(read)
 NOT_READY(write)
 NOT_READY(close)
-
-/* LIBGS: the graphics system */
-NOT_READY(GsInitCoordinate2)
-NOT_READY(GsSetLsMatrix)
-NOT_READY(GsSetLightMatrix)
-NOT_READY(GsMapModelingData)
-NOT_READY(GsGetLw)
-NOT_READY(GsGetLs)
-NOT_READY(GsGetLws)
-NOT_READY(GsLinkObject4)
-NOT_READY(GsSortObject4)
-
-/* LIBGTE: the GTE */
-NOT_READY(SetFogNearFar)
-NOT_READY(ApplyMatrix)
-NOT_READY(DpqColor)
-NOT_READY(Square0)
-NOT_READY(RotTrans)
-NOT_READY(RotMatrixYXZ)
-NOT_READY(RotMatrixZYX)
-NOT_READY(ratan2)
-
-/* LIBMCRD: the memory card */
-NOT_READY(MemCardReadFile)
-NOT_READY(MemCardWriteFile)
-NOT_READY(MemCardGetDirentry)
-NOT_READY(MemCardCreateFile)
-NOT_READY(MemCardDeleteFile)
-NOT_READY(MemCardFormat)
