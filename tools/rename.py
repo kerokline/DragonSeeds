@@ -16,7 +16,13 @@ For each line the tool:
   config/overlay_funcs.symbol_addrs.<version>.txt, and
 - replaces OLD with NEW in the C: all of src/ for an exe name, and
   src/job/WHERE/ for an overlay name. All overlays load at one address,
-  so an overlay name means something only in its own overlay.
+  so an overlay name means something only in its own overlay, and
+- replaces OLD with NEW in the native build and its tools: all of native/
+  and tools/native/ for an exe name, and only the rows of WHERE in
+  tools/native/state_expected.txt for an overlay name.
+
+It does not change docs/. config/data-map.txt is made from the build: run
+`tools/native/datamap.py --write` after `make`.
 
 Run `make` and `make VERSION=jp` after it. Only `make` proves that the
 build still matches.
@@ -90,6 +96,35 @@ def c_files(where):
                     yield os.path.join(d, name)
 
 
+def native_use(where, old, new):
+    """Rename OLD in the native build and its tools. Return the file count.
+
+    The native build has the C of all images, so a splat name there can be of
+    another overlay. An overlay name changes only in the table of the known
+    differences, where each row gives its image.
+    """
+    pat = re.compile(r'\b%s\b' % re.escape(old))
+    if where == 'exe':
+        paths = [os.path.join(d, name) for root in ('native', 'tools/native')
+                 for d, _, names in os.walk(root) for name in names
+                 if name.endswith(('.c', '.h', '.py', '.lua', '.txt'))]
+    else:
+        paths = ['tools/native/state_expected.txt']
+    used = 0
+    for path in paths:
+        text = open(path, encoding='utf-8', newline='').read()
+        if where == 'exe':
+            out = pat.sub(new, text)
+        else:
+            out = ''.join(
+                pat.sub(new, line) if line.split()[1:2] == [where] else line
+                for line in text.splitlines(True))
+        if out != text:
+            used += 1
+            open(path, 'w', encoding='utf-8', newline='').write(out)
+    return used
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -127,6 +162,7 @@ def main():
             if n:
                 used += 1
                 open(path, 'w', encoding='utf-8', newline='\n').write(out)
+        used += native_use(where, old, new)
         note = '' if in_jp or not used else '  (no JP map line: check JP)'
         print('%-4s %s -> %s: %d files%s' % (where, old, new, used, note))
 

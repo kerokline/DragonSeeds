@@ -250,7 +250,7 @@ Globals and proposed C types:
 | `D_800EA89C` | `s32[3][2]` |
 | `D_800EA8B4` | `u8[10]` |
 | `gDragonClassTable` | `u8[3][6]` |
-| `D_800E4694` | `u8[12][6]` |
+| `gModelForms` | `u8[12][6]` |
 | `gBattleCtx` | `s32[13]` (the battle block) |
 | `gSave` | the save blocks. Money at `+0x224` (`D_80084574`) is read as its own symbol in step 17 |
 | `D_800856D2` | the `0x62` field of the opponent, used as its own symbol |

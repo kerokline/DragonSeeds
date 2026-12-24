@@ -51,7 +51,7 @@ writes mode 0 when `0x8008648C` is not 0 (a soft reset, see
 ## The loaders
 
 Each loader is a state of a mode table. It reads one file to the overlay
-base (`File_Load` `0x800168F4`, with the name and `D_80010140`). `File_Load`
+base (`File_Load` `0x800168F4`, with the name and `gOverlayBase` (`0x80010140`)). `File_Load`
 returns only when the read is done. Then the loader tests
 `File_ReadSync(1) == 0` (`0x80016A98`), which is true at once, and sets the
 next state (read in the matched C, 2026-12-21). On US

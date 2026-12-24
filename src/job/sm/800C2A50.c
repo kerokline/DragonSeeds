@@ -50,8 +50,8 @@ void WeaponShop_AskEquip(void) {
         switch (gShopGearKind & 1) {
         case 0:
             have = gSave[0].unk224;
-            tv = gShopWeaponStats[idx = (D_800F8750[D_8010D34C][D_8010D323] +
-                                   D_800F8920[0][D_8010D34C]) * 2].unk0;
+            tv = gShopWeaponStats[idx = (gShopWeaponStock[gShopStockList][gShopGearIndex] +
+                                   D_800F8920[0][gShopStockList]) * 2].unk0;
             if (have >= tv * D_8010D2B8) {
                 gSave[0].unk224 = have - tv * D_8010D2B8;
                 Snd_PlaySe(9);
@@ -63,7 +63,7 @@ void WeaponShop_AskEquip(void) {
                 D_8010D2B4 = 0;
                 gDlgText = D_800F9F04;
             }
-            Tim_LoadEntryAt(D_8009E0DC[D_8010D34C] + D_800F8750[D_8010D34C][D_8010D323], 0x280,
+            Tim_LoadEntryAt(gShopWeaponPicBase[gShopStockList] + gShopWeaponStock[gShopStockList][gShopGearIndex], 0x280,
                           0, 0x2C0, 0x1F8);
             gDlgLineDone = 0;
             break;
@@ -71,11 +71,11 @@ void WeaponShop_AskEquip(void) {
             have = gSave[0].unk224;
 #ifdef VERSION_JP
             /* JP folds the row offset into the address of D_800F8920. */
-            tv = gShopReflectorStats[idx = (D_800F8768[D_8010D34C][D_8010D323] +
-                                   *(D_800F8920[1] + D_8010D34C)) * 2].unk0;
+            tv = gShopReflectorStats[idx = (gShopReflectorStock[gShopStockList][gShopGearIndex] +
+                                   *(D_800F8920[1] + gShopStockList)) * 2].unk0;
 #else
-            tv = gShopReflectorStats[idx = (D_800F8768[D_8010D34C][D_8010D323] +
-                                   D_800F8920[1][D_8010D34C]) * 2].unk0;
+            tv = gShopReflectorStats[idx = (gShopReflectorStock[gShopStockList][gShopGearIndex] +
+                                   D_800F8920[1][gShopStockList]) * 2].unk0;
 #endif
             if (have >= tv * D_8010D2B8) {
                 gSave[0].unk224 = have - tv * D_8010D2B8;
@@ -88,7 +88,7 @@ void WeaponShop_AskEquip(void) {
                 D_8010D2B4 = 0;
                 gDlgText = D_800F9F04;
             }
-            Tim_LoadEntryAt(D_8009E0E0[D_8010D34C] + D_800F8768[D_8010D34C][D_8010D323], 0x280,
+            Tim_LoadEntryAt(gShopReflectorPicBase[gShopStockList] + gShopReflectorStock[gShopStockList][gShopGearIndex], 0x280,
                           0, 0x2C0, 0x1F8);
             gDlgLineDone = 0;
             break;
@@ -99,8 +99,8 @@ void WeaponShop_AskEquip(void) {
         gChoiceCursor = 0;
         gChoiceFrames = 0;
     }
-    if (D_8010DAE0.x < 0x128 && D_8010D322 < 16) {
-        D_8010D322++;
+    if (gPanelBox.x < 0x128 && gShopSlideFrame < 16) {
+        gShopSlideFrame++;
         WeaponShop_DrawStock(1);
     } else if (gSprites[7].x > 0) {
         if (gShopSlideStep < 16) {
@@ -121,11 +121,11 @@ void WeaponShop_AskEquip(void) {
             case 0:
 #ifdef VERSION_JP
                 /* JP reads the table as pairs of bytes. */
-                if (((SavePairs *)gSave)->unk238[D_8009E0DC[D_8010D34C] +
-                                      D_800F8750[D_8010D34C][D_8010D323] - 0x2C].b >= 200) {
+                if (((SavePairs *)gSave)->unk238[gShopWeaponPicBase[gShopStockList] +
+                                      gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C].b >= 200) {
 #else
-                if (gSave[0].unk239[(D_8009E0DC[D_8010D34C] +
-                                       D_800F8750[D_8010D34C][D_8010D323] - 0x2C) * 2] >= 200) {
+                if (gSave[0].unk239[(gShopWeaponPicBase[gShopStockList] +
+                                       gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C) * 2] >= 200) {
 #endif
                     gDlgText = D_800FA3EC;
                     gDlgLineDone = 0;
@@ -134,11 +134,11 @@ void WeaponShop_AskEquip(void) {
                 break;
             case 1:
 #ifdef VERSION_JP
-                if (((SavePairs *)gSave)->unk29C[D_8009E0E0[D_8010D34C] +
-                                      D_800F8768[D_8010D34C][D_8010D323] - 5].b >= 200) {
+                if (((SavePairs *)gSave)->unk29C[gShopReflectorPicBase[gShopStockList] +
+                                      gShopReflectorStock[gShopStockList][gShopGearIndex] - 5].b >= 200) {
 #else
-                if (gSave[0].unk29D[(D_8009E0E0[D_8010D34C] +
-                                       D_800F8768[D_8010D34C][D_8010D323] - 5) * 2] >= 200) {
+                if (gSave[0].unk29D[(gShopReflectorPicBase[gShopStockList] +
+                                       gShopReflectorStock[gShopStockList][gShopGearIndex] - 5) * 2] >= 200) {
 #endif
                     gDlgText = D_800FA3EC;
                     gDlgLineDone = 0;

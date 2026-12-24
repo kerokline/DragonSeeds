@@ -71,8 +71,8 @@ void Cam_Update(void) {
         gCamView.vrz = (a + b) >> 1;
     tail:
         a = b - a;
-        b = D_800EDB80.unk8 - (0xAF0 - a);
-        D_8008D610[6] = b + (rsin(gCamOrbit.rot.vy & 0x7FF) >> 1);
+        b = gCamSwing.unk8 - (0xAF0 - a);
+        gBattleState[6] = b + (rsin(gCamOrbit.rot.vy & 0x7FF) >> 1);
         GsGetLw(&gModelCoords[4], &m);
         gModelCoords[4].flg = 0;
         GsGetLw(&gModelCoords[5], &m2);
@@ -80,7 +80,7 @@ void Cam_Update(void) {
         a = gModelCoords[0].coord.t[0] + gModelCoords[4].coord.t[0];
         b = gModelCoords[1].coord.t[0] - gModelCoords[5].coord.t[0];
         gCamView.vrx = (a + b) >> 1;
-        gCamOrbit.pos.vz = D_8008D610[6];
+        gCamOrbit.pos.vz = gBattleState[6];
         Cam_ApplyOrbit();
         break;
     case 1:
@@ -121,8 +121,8 @@ void Cam_Update(void) {
     case 9:
         gCamView.vrx = gModelCoords[gCamMode & 1].coord.t[0];
         if (gCamMode >= 0) {
-            D_8008D610[6] = 0xDAC;
-            gCamOrbit.pos.vz = D_8008D610[6];
+            gBattleState[6] = 0xDAC;
+            gCamOrbit.pos.vz = gBattleState[6];
             gCamView.vry = -gModelHitPos[gCamMode & 1].vy;
             if (gCamMode & 1) {
                 gCamView.vrz = gModelCoords[1].coord.t[2] - gModelCoords[5].coord.t[2];
@@ -134,9 +134,9 @@ void Cam_Update(void) {
         }
         break;
     case 10:
-        D_8008D610[22] = (D_8008D610[22] + 8) & 0xFFF;
-        a = rsin(D_8008D610[22]);
-        b = rcos(D_8008D610[22]);
+        gBattleState[22] = (gBattleState[22] + 8) & 0xFFF;
+        a = rsin(gBattleState[22]);
+        b = rcos(gBattleState[22]);
         gCamView.vpx = 0;
         gCamView.vpy = -2000;
         gCamView.vpz = 0;
@@ -176,17 +176,17 @@ void Cam_Update(void) {
         break;
     case 15:
     case 16:
-        D_8008D610[6] = 0xDAC;
-        gCamOrbit.pos.vz = D_8008D610[6];
+        gBattleState[6] = 0xDAC;
+        gCamOrbit.pos.vz = gBattleState[6];
         Cam_ApplyOrbit();
         break;
     default:
         a = gModelRots[2].vy - D_800EEE4C;
-        D_8008D610[5] -= a;
-        a = D_8008D610[6];
+        gBattleState[5] -= a;
+        a = gBattleState[6];
         D_800EEE4C = gModelRots[2].vy;
-        gCamView.vpx = (rcos(D_8008D610[5]) * a >> 12) + gCamView.vrx;
-        gCamView.vpz = (rsin(D_8008D610[5]) * a >> 12) + gCamView.vrz;
+        gCamView.vpx = (rcos(gBattleState[5]) * a >> 12) + gCamView.vrx;
+        gCamView.vpz = (rsin(gBattleState[5]) * a >> 12) + gCamView.vrz;
         break;
     }
 }

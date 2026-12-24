@@ -55,7 +55,7 @@ void Records_Run(void) {
     u8 *e;
 #endif
 
-    if (D_8008A778.s.unk2 != 0) {
+    if (gSmScene.s.unk2 != 0) {
         File_Load(D_8009D978, PS1_ADDR(0x80160000));
         /* REFACTOR(count): 0xF0 in a local. fold() cannot then join it with
            the loop index, and loop.c reduces i * 5 + 0xF0 as one giv. */
@@ -85,7 +85,7 @@ void Records_Run(void) {
         D_8010D230[0] = 0;
         D_8010D230[1] = 0;
         gSceneStep = 0;
-        D_8008A778.s.unk2 = 0;
+        gSmScene.s.unk2 = 0;
     }
     switch ((u32)gSceneState[1]) {
     case 0:
@@ -162,9 +162,9 @@ void Records_Run(void) {
     n = gFrameCount & 8;
     if (D_8010D230[8] > 0 && n == 0) {
         Sprite_Set(3, 0, 0x300, 0x100, 0, x + 0x138, 0x74, 8, 8, 0xD8, 0x80, 0x380, 0x1E4);
-        GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
+        GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
         Sprite_Set(3, 0, 0x300, 0x100, 0, x + 0x118, 0x74, 8, 8, 0xD8, 0x88, 0x380, 0x1E4);
-        GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
+        GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
     }
     if (x >= -0x127) {
         for (n = 0; n < RR_TITLE_LEN; n++) {
@@ -180,7 +180,7 @@ void Records_Run(void) {
 #else
         Sprite_Set(1, 0, 0x3B0, 0x188, 0, n, j, 0x20, 0x20, 0xC0, 0, 0x380, 0x1EC);
 #endif
-        GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 4);
+        GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 4);
         /* REFACTOR(count): as in the setup loop. */
         k = 0xF0;
         for (j = 0; j < 3; j++) {
@@ -198,14 +198,14 @@ void Records_Run(void) {
                     i = j & 1;
                     Sprite_Set(3, 1, j * 32 + 0x1C0, 0x100, 0x1000000, x + n * 0x38, y + j * 0x38, 0x30, 0x30,
                                   i << 6, n * 0x30, 0x1C0, n + (j * 5 + k));
-                    GsSortSprite(&gSprites[3], &gOt3[D_800972FC], 1);
+                    GsSortSprite(&gSprites[3], &gOt3[gActiveBuffer], 1);
                 }
             }
         }
     }
     if (x < 0x19) {
         Sprite_Set(3, 1, 0x240, 0x100, 0x1000000, x + 0x140, y + 0x20, 0x70, 0x70, 0, 0, 0x1C0, 0xFF);
-        GsSortSprite(&gSprites[3], &gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[3], &gOt3[gActiveBuffer], 1);
         for (n = 0; n < RR_TITLE_LEN; n++) {
             Text_DrawGlyph(D_800E4DC8[4][n], x + n * RR_TITLE_W + 0x140, y + 0x18, 3);
         }
@@ -231,7 +231,7 @@ void Records_Run(void) {
         gBoxes[n].r = i;
         gBoxes[n].g = i;
         gBoxes[n].b = i;
-        GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
+        GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         idx = D_8010D230[0] + D_8010D230[1];
         for (n = 0; n < 3; n++) {
             Text_DrawGlyph(D_800E0318_jp[n], n * 32 + x + 0x1A8, y + 0x98, 3);
@@ -244,7 +244,7 @@ void Records_Run(void) {
             gSprites[0].x = n * 8 + x + 0xE8;
             gSprites[0].u = gDigitRects[buf[n + 4]][0];
             gSprites[0].v = gDigitRects[buf[n + 4]][2];
-            GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
+            GsSortSprite(&gSprites[0], &gOt0[gActiveBuffer], 3);
         }
         n = gSave[0].unkC54[idx].unk24[1];
         Text_DrawNumber(n, x + 0x1B8, y + 0x98, 2);
@@ -263,7 +263,7 @@ void Records_Run(void) {
         }
         n = gSave[0].unkC54[idx].unk20;
         Text_DrawNumber(n, x + 0x1F8, y + 0xB8, 2);
-        Text_DrawGlyph(D_800E4680[0], x + 0x208, y + 0xB8, 3);
+        Text_DrawGlyph(gPanelGlyphs[0], x + 0x208, y + 0xB8, 3);
 #else
         m = 8;
         if (D_8010D230[8] - D_8010D230[1] < 9) {
@@ -287,7 +287,7 @@ void Records_Run(void) {
         gBoxes[n].r = i;
         gBoxes[n].g = i;
         gBoxes[n].b = i;
-        GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
+        GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         idx = D_8010D230[0] + D_8010D230[1];
         n = gSave[0].unkC54[idx].unk24[0];
         Num_SplitDigits(&n, buf);
@@ -296,7 +296,7 @@ void Records_Run(void) {
             gSprites[0].x = n * 8 + x + 0x158;
             gSprites[0].u = gDigitRects[buf[n + 4]][0];
             gSprites[0].v = gDigitRects[buf[n + 4]][2];
-            GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
+            GsSortSprite(&gSprites[0], &gOt0[gActiveBuffer], 3);
         }
         n = gSave[0].unkC54[idx].unk24[1] - 1;
         /* REFACTOR(count): the assignment to v keeps 0x48 in the giv and 0x140
@@ -331,10 +331,10 @@ void Records_Run(void) {
 #endif
     }
     for (n = 0; n < 2; n++) {
-        GsSortSprite(&gSprites[n + 8], &gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[n + 8], &gOt3[gActiveBuffer], 1);
     }
     if (gPadPressed & SM_PAD_BACK) {
         Snd_PlaySe(4);
-        D_8008A778.w = 0x10002;
+        gSmScene.w = 0x10002;
     }
 }

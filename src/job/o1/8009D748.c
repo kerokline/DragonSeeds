@@ -140,7 +140,7 @@ void Story_RunAfterBattle(void) {
         Dlg_DrawPageIcon(4);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8009E738[2], 0x38);
-        GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly((GsSPRITE *)&gDlgWindow, &gOt0[gActiveBuffer], 4);
         if (gDlgWork.unk18 == -1) {
             gStorySceneStep++;
         }
@@ -163,6 +163,6 @@ void Story_RunAfterBattle(void) {
         break;
     }
     for (n = 0; n < 2; n++) {
-        GsSortSprite(&gSprites[n + 8], &gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[n + 8], &gOt3[gActiveBuffer], 1);
     }
 }

@@ -116,14 +116,14 @@ void Title_Options(void) {
             sel = i == gDmSteps[2];
             if (i != 2) {
                 Sprite_Set(2, 0, 0x280, 0x100, 0, 0x7C, i * 0x30 + 0x30, 0x48, 0x10, D_800AFEE4[i].x, D_800AFEE4[i].y, 0x280, sel + 0x1C0);
-                GsSortSprite(&gSprites[2], &gOt2[D_800972FC], 0);
+                GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
             }
             Sprite_Set(2, 0, 0x280, 0x100, 0, 0x70, i * 0x30 + 0x40, 0x60, 0x10, D_800AFEE4[i].w, D_800AFEE4[i].h, 0x280, sel + 0x1C0);
-            GsSortSprite(&gSprites[2], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
         }
     }
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[9], &gOt3[gActiveBuffer], 1);
 }
 #else
 /* US 0x8009F658 (JOB/DM.X) */
@@ -232,20 +232,20 @@ void Title_Options(void) {
             sel = i == gDmSteps[2];
             if (i != 2) {
                 Sprite_Set(2, 0, 0x280, 0x100, 0, 0x7C, i * 0x30 + 0x30, 0x48, 0x10, D_800AFEE4[i].x, D_800AFEE4[i].y, 0x280, sel + 0x1FA);
-                GsSortSprite(&gSprites[2], &gOt2[D_800972FC], 0);
+                GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
                 Sprite_Set(2, 0, 0x280, 0x100, 0, 0x68, i * 0x30 + 0x40, 0x70, 0x10, D_800AFEE4[i].w, D_800AFEE4[i].h, 0x280, sel + 0x1FA);
-                GsSortSprite(&gSprites[2], &gOt2[D_800972FC], 0);
+                GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
             } else {
                 Sprite_Set(2, 0, 0x280, 0x100, 0, 0x84, 0xA0, 0x38, 0x10, D_800AFEE4[i].w, D_800AFEE4[i].h, 0x280, sel + 0x1FA);
-                GsSortSprite(&gSprites[2], &gOt2[D_800972FC], 0);
+                GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
             }
         }
         Sprite_Set(6, 0, 0x340, 0, 0, 0xE0, 0xAA, 0x38, 0x10, 0, 0xB0, 0x3A0, 0x1EB);
-        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
         Sprite_Set(6, 0, 0x340, 0, 0, 0xE0, 0xB8, 0x48, 0x28, 0x50, 0x98, 0x3A0, 0x1EB);
-        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     }
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[9], &gOt3[gActiveBuffer], 1);
 }
 #endif

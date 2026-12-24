@@ -27,7 +27,7 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[1][i] = 0;
                 gFxOn[6][i] = 0;
                 gFxChargeTimer[i] = 0;
-                D_800ED67C[i] = 0;
+                gShotFrame[i] = 0;
                 D_800EC1F8[i] = 0;
                 gFxActionPrev[0][i] = 0;
                 D_800EC6F8[0][i] = 1;
@@ -80,7 +80,7 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[1][i] = 0;
                 gFxOn[6][i] = 0;
                 gFxChargeTimer[i] = 0;
-                D_800ED67C[i] = 0;
+                gShotFrame[i] = 0;
                 D_800EC1F8[i] = 0;
                 gFxActionPrev[0][i] = 0;
                 D_800EC6F8[0][i] = 1;
@@ -149,7 +149,7 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[1][i] = 0;
                 gFxOn[7][i] = 0;
                 gFxChargeTimer[i] = 0;
-                D_800ED67C[i] = 0;
+                gShotFrame[i] = 0;
                 D_800ED774[i] = 0;
                 gFxActionPrev[0][i] = 0;
                 D_800EC6F8[0][i] = 1;
@@ -404,7 +404,7 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[6][i] = 0;
                 gFxChargeTimer[i] = 0;
                 D_800ED580[i] = 0;
-                D_800EBEA8[i] = 0;
+                gFxReflectFrame[i] = 0;
                 D_800EC1F8[i] = 0;
                 gFxActionPrev[2][i] = 0;
                 D_800EC6F8[2][i] = 1;

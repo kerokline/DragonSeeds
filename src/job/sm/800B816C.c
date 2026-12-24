@@ -71,5 +71,5 @@ void Forest_DrawWildStatus(s32 arg0, s32 arg1) {
     Text_DrawNumber(D_8010D230[7], arg0 + 0x60, arg1 + 0x70, 3);
     Text_DrawNumber(D_8010D230[8], arg0 + 0x60, arg1 + 0x80, 3);
     Box_Set(1, 0x60000000, arg0 - 0xA4, arg1 - 0x7C, 0x90, 0x98, 0x96, 0x32, 0);
-    GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
+    GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
 }

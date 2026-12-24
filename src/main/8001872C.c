@@ -21,21 +21,21 @@ void Snd_Init(void) {
     gSoundOptions.unk0[2] = 0x7F;
     gSoundOptions.unk0[3] = 0;
     i = 3;
-    p = D_80092168 + i;
+    p = gVabOpen + i;
     while (i >= 0) {
         *p = 0;
         i--;
         p--;
     }
     i = 3;
-    q = D_8009216C + i;
+    q = gSeqOpen + i;
     while (i >= 0) {
         *q = 0;
         i--;
         q--;
     }
     for (i = 0; i < 4; i++) {
-        D_80092118[i].a = -1;
-        D_80092118[i].b = -1;
+        gSndLoaded[i].a = -1;
+        gSndLoaded[i].b = -1;
     }
 }

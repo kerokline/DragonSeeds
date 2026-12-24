@@ -4,7 +4,7 @@
  * The load of an overlay, a file JOB/NAME.X of the disc (docs/modes.md, "The loaders").
  */
 
-/* The address where the game loads each overlay: D_80010140 in src/main/data_load.c. */
+/* The address where the game loads each overlay: gOverlayBase in src/main/data_load.c. */
 #ifdef VERSION_JP
 #define OVERLAY_ADDRESS 0x8009BB38u
 #else

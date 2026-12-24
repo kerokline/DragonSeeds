@@ -2,20 +2,20 @@
 
 /* US 0x800D9344 */
 void MuscleGame_ResetRound(void) {
-    D_8010DB78[0].y = 0x78;
-    D_8010DB78[1].y = 0x78;
+    gMuscleCoverSprites[0].y = 0x78;
+    gMuscleCoverSprites[1].y = 0x78;
     D_8010DEA8[1].x = -8;
     D_8010DEA8[1].y = -0x30;
     D_8010DE60[1].x = 0x38;
     D_8010DE60[1].y = -0x40;
     D_8010DF18[1].x = 0x78;
     D_8010DF18[1].y = -0x30;
-    D_8010DCC0[0].x = -0x10;
-    D_8010DCC0[0].y = -0x5C;
-    D_8010DCC0[1].x = 0x30;
-    D_8010DCC0[1].y = -0x6C;
-    D_8010DCC0[2].x = 0x70;
-    D_8010DCC0[2].y = -0x5C;
+    gMuscleFlameSprites[0].x = -0x10;
+    gMuscleFlameSprites[0].y = -0x5C;
+    gMuscleFlameSprites[1].x = 0x30;
+    gMuscleFlameSprites[1].y = -0x6C;
+    gMuscleFlameSprites[2].x = 0x70;
+    gMuscleFlameSprites[2].y = -0x5C;
     gMiniGame.unk18 = 0;
     gMiniGame.unk1C = 0;
     D_8010DDF0.tpage = 0xA;

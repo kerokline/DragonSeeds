@@ -32,8 +32,8 @@ void Fx_DrawAuraMotes(s16 arg0) {
     s32 r;
 
     D_800C78F4[arg0] = (D_800C78F4[arg0] + 1) & 0xFFF;
-    obj = D_800EEE50[arg0];
-    tmp = D_800C4770;
+    obj = gFighterModels[arg0];
+    tmp = gIdentityMatrix;
     obj->coord2->coord = tmp;
     obj->coord2->flg = 0;
     GsGetLw(obj->coord2, &m);
@@ -47,7 +47,7 @@ void Fx_DrawAuraMotes(s16 arg0) {
         w = 0;
     }
     n = D_800C78EC[(s16)w];
-    tbl = D_800C49C4;
+    tbl = gShotGlowUvs;
     src = &tbl[n];
     *(u32 *)&p->u0 = src->unk0;
     *(u32 *)&p->u1 = src->unk4;
@@ -94,7 +94,7 @@ void Fx_DrawAuraMotes(s16 arg0) {
         *(u32 *)&p->r0 = 0x2E000000 | (c << 16) | (c << 8) | c;
         sz >>= 6;
         if ((u32)sz < 0x400) {
-            GsSortPoly(p, &gOt1[D_800972FC], sz);
+            GsSortPoly(p, &gOt1[gActiveBuffer], sz);
         }
         for (j = 0; j < 4; j++) {
             r = rsin((ang << 6) - j * 8);
@@ -118,7 +118,7 @@ void Fx_DrawAuraMotes(s16 arg0) {
             *(u32 *)&p->r0 = 0x2E000000 | (t << 16) | (t << 8) | t;
             sz >>= 6;
             if ((u32)sz < 0x400) {
-                GsSortPoly(p, &gOt1[D_800972FC], sz);
+                GsSortPoly(p, &gOt1[gActiveBuffer], sz);
             }
         }
 #ifdef VERSION_JP

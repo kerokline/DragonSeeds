@@ -77,7 +77,7 @@ void Breed_NameDragon(void) {
             }
         }
     }
-    if (D_8010D3CC == 0 || (D_8010D3CC == 2 && D_80100BDC != 0x240)) {
+    if (D_8010D3CC == 0 || (D_8010D3CC == 2 && gNameEntryX != 0x240)) {
         gShopSlideStep = 0;
     } else if (gShopSlideStep < 16) {
         gShopSlideStep++;
@@ -105,27 +105,27 @@ void Breed_NameDragon(void) {
             spr.x = i * 8 - 0x7B;
 #endif
             spr.y = 0x12;
-            GsSortSprite(&spr, &gOt2[D_800972FC], 0);
+            GsSortSprite(&spr, &gOt2[gActiveBuffer], 0);
         }
     }
     if (gSprites[7].x == 0x100) {
         if (D_8010D398 == 0) {
-            if (D_80100BDC == 0x240) {
-                D_8010DAA0 = 0;
+            if (gNameEntryX == 0x240) {
+                gLabSlideFrame = 0;
             }
-        } else if (D_8010D3A8.x == -0x88 && D_80100BDC == 0x140) {
-            D_8010DAA0 = 0;
+        } else if (D_8010D3A8.x == -0x88 && gNameEntryX == 0x140) {
+            gLabSlideFrame = 0;
         }
-        if (gSprites[6].r == 0x80 && D_8010DAA0 < 16) {
-            D_8010DAA0++;
+        if (gSprites[6].r == 0x80 && gLabSlideFrame < 16) {
+            gLabSlideFrame++;
         }
         if (D_8010D3A8.x < -0x88) {
-            D_8010D3A8.x = Shop_SlidePos(0, 0, D_8010DAA0, -0x88);
+            D_8010D3A8.x = Shop_SlidePos(0, 0, gLabSlideFrame, -0x88);
         }
-        D_80100BDC = Shop_SlidePos(D_8010D398, 1, D_8010DAA0, 0x140);
+        gNameEntryX = Shop_SlidePos(D_8010D398, 1, gLabSlideFrame, 0x140);
     }
-    GsSortSprite(&D_8010D3A8, &gOt3[D_800972FC], 0);
-    if (D_80100BDC == 0x140) {
+    GsSortSprite(&D_8010D3A8, &gOt3[gActiveBuffer], 0);
+    if (gNameEntryX == 0x140) {
         r = NameEntry_Update(1, 0xA0, 0x18, D_8010D3A8.x + 0xAE, 0x88);
         D_8010D398 = r;
         if (r != 0) {
@@ -141,7 +141,7 @@ void Breed_NameDragon(void) {
             }
         }
     } else {
-        NameEntry_Update(0, D_80100BDC - 0xA0, 0x18, D_8010D3A8.x + 0xAE, 0x88);
+        NameEntry_Update(0, gNameEntryX - 0xA0, 0x18, D_8010D3A8.x + 0xAE, 0x88);
         if (D_8010D398 != 0 && D_8010D3CC == 1) {
             gBreedNameCategory = 0;
             for (j = 0; j < 8; j++) {
@@ -200,7 +200,7 @@ void Breed_NameDragon(void) {
             }
             gDlgLineDone = 0;
             D_8010D3CC = 2;
-            if (D_80100BDC == 0x240 && gSprites[7].x == 0xC4) {
+            if (gNameEntryX == 0x240 && gSprites[7].x == 0xC4) {
                 gShopSlideStep = 0;
             }
         }

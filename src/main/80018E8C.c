@@ -17,20 +17,20 @@ s32 Snd_UpdateXa(void) {
     CdlLOC loc;
 
     if (gXaDone == 0 && (gFrameCount & 0x1F) == 0) {
-        if (D_80092060 > D_80091DF0 || D_80092060 < D_800922E0 - 300) {
+        if (gXaPosition > D_80091DF0 || gXaPosition < D_800922E0 - 300) {
             if (D_80091DEC != 0) {
-                D_800937C4.val0 = 0;
-                D_800937C4.val1 = 0;
-                D_800937C4.val2 = 0;
-                D_800937C4.val3 = 0;
-                DsMix(&D_800937C4);
-                D_80092060 = D_800922E0;
+                gXaVolume.val0 = 0;
+                gXaVolume.val1 = 0;
+                gXaVolume.val2 = 0;
+                gXaVolume.val3 = 0;
+                DsMix(&gXaVolume);
+                gXaPosition = D_800922E0;
                 DsIntToPos(D_800922E0, &loc);
-                D_800937C4.val0 = gSoundOptions.unk0[1] * 90 / 127;
-                D_800937C4.val1 = 0;
-                D_800937C4.val2 = gSoundOptions.unk0[1] * 90 / 127;
-                D_800937C4.val3 = 0;
-                DsMix(&D_800937C4);
+                gXaVolume.val0 = gSoundOptions.unk0[1] * 90 / 127;
+                gXaVolume.val1 = 0;
+                gXaVolume.val2 = gSoundOptions.unk0[1] * 90 / 127;
+                gXaVolume.val3 = 0;
+                DsMix(&gXaVolume);
                 DsPacket(200, &loc, 0x1B, 0, -1);
             } else {
                 Snd_StopXa();

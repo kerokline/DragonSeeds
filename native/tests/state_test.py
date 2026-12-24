@@ -65,7 +65,7 @@ def main():
         ("same", {}, {}, 0, "0 objects with a difference"),
         ("number", {}, {at["gRngSeed"]: word(7)}, 1, "DIFF  exe gRngSeed: from pass 2, in 2 of 3 passes, 1 values"),
         ("last-byte", {}, {at["gSave"] + size["gSave"] - 1: b"\1"}, None, ""),
-        ("known", {}, {at["D_80092060"]: word(9)}, 0, "1 objects with a known difference"),
+        ("known", {}, {at["gXaPosition"]: word(9)}, 0, "1 objects with a known difference"),
         ("link-library", {table: link}, {table: word(library & 0xFFFFFF)}, 0, "memory of the library: 2"),
         ("link-game", {table: link}, {table: word(packets & 0xFFFFFF)}, 1, "DIFF  exe D_80088718"),
         ("pointer-library", {tables + 4: lost}, {tables + 4: word(library)}, 0, "memory of the library: 2"),

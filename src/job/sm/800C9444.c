@@ -24,8 +24,8 @@ void JunkShop_AskEquip(void) {
         } else {
             switch (sel = gShopGearKind & 1) {
             case 0:
-                if (gSave[0].unk224 >= gJunkWeaponStats[D_8010D323].unk0) {
-                    gSave[0].unk224 -= gJunkWeaponStats[D_8010D323].unk0;
+                if (gSave[0].unk224 >= gJunkWeaponStats[gShopGearIndex].unk0) {
+                    gSave[0].unk224 -= gJunkWeaponStats[gShopGearIndex].unk0;
                     Snd_PlaySe(9);
                     D_8010D362 = 1;
                 } else {
@@ -33,8 +33,8 @@ void JunkShop_AskEquip(void) {
                 }
                 break;
             case 1:
-                if (gSave[0].unk224 >= gJunkReflectorStats[D_8010D323].unk0) {
-                    gSave[0].unk224 -= gJunkReflectorStats[D_8010D323].unk0;
+                if (gSave[0].unk224 >= gJunkReflectorStats[gShopGearIndex].unk0) {
+                    gSave[0].unk224 -= gJunkReflectorStats[gShopGearIndex].unk0;
                     Snd_PlaySe(9);
                     D_8010D362 = sel;
                 } else {
@@ -47,12 +47,12 @@ void JunkShop_AskEquip(void) {
         gDlgText = gDlgEmptyLine;
         gDlgLineDone = 0;
         gShopSlideStep = 0;
-        D_8010D322 = 16;
+        gShopSlideFrame = 16;
         gChoiceCursor = 0;
         gChoiceFrames = 0;
     }
-    if (D_8010D322 < 32) {
-        D_8010D322++;
+    if (gShopSlideFrame < 32) {
+        gShopSlideFrame++;
         JunkShop_DrawGearOffer();
     } else if (gSprites[7].x > 0) {
         if (gShopSlideStep < 16) {
@@ -62,10 +62,10 @@ void JunkShop_AskEquip(void) {
                  Shop_SlideDistance(0, gShopSlideStep)) == 0) {
             switch (gShopGearKind & 1) {
             case 0:
-                ok = gSave[0].unk239[D_8010D323] < 200;
+                ok = gSave[0].unk239[gShopGearIndex] < 200;
                 break;
             case 1:
-                ok = gSave[0].unk29D[D_8010D323] < 200;
+                ok = gSave[0].unk29D[gShopGearIndex] < 200;
                 break;
             default:
                 goto check;
@@ -105,7 +105,7 @@ check:
                     gDlgText = D_800FFA20;
                     gDlgLineDone = 0;
                     D_8010D363 = 2;
-                } else if ((gSave[0].unk238 >> 2) == 4 && D_8010D322 >= 32) {
+                } else if ((gSave[0].unk238 >> 2) == 4 && gShopSlideFrame >= 32) {
                     gDlgText = D_800FFA20;
                     gDlgLineDone = 0;
                     D_8010D363 = 2;
@@ -123,14 +123,14 @@ check:
                         switch (gShopGearKind & 1) {
                         case 0:
                             if (gSave[0].unk320[0].unk6F[0].unk0 != 100 &&
-                                gSave[0].unk320[0].unk28[0] > D_8010D34C) {
+                                gSave[0].unk320[0].unk28[0] > gShopStockList) {
                                 gShopGearKind |= 2;
                             }
                             gJunkShopStep = 0x80000009;
                             break;
                         case 1:
                             if (gSave[0].unk320[0].unk6F[1].unk0 != 0x4E &&
-                                gSave[0].unk320[0].unk28[0] > D_8010D34C) {
+                                gSave[0].unk320[0].unk28[0] > gShopStockList) {
                                 gShopGearKind |= 2;
                             }
                             gJunkShopStep = 0x80000009;

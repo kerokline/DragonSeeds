@@ -25,7 +25,7 @@ u8 Lzss_DecodeChunk(void) {
     void (*cb)(void);
 
     if (D_8008BAAD == 1) {
-        p = (s32 *)D_8008AA98.ring;
+        p = (s32 *)gLzssWork.ring;
         if (D_8008AA90 == 0) {
             for (i = D_8008BAAE; i < 0x400; i++) {
                 *p++ = 0;
@@ -46,18 +46,18 @@ u8 Lzss_DecodeChunk(void) {
     stop = 0;
 end:
     if (stop == 1) {
-        return D_8008AA98.active;
+        return gLzssWork.active;
     }
-    if (D_8008AA98.active == 0) {
+    if (gLzssWork.active == 0) {
         return 0;
     }
-    ring = D_8008AA98.ring;
+    ring = gLzssWork.ring;
     flags = D_8008AA84;
-    remain = D_8008AA80;
-    r = D_8008AA98.pos;
-    chunk = D_8008AA98.chunk;
+    remain = gLzssRemaining;
+    r = gLzssWork.pos;
+    chunk = gLzssWork.chunk;
     src = D_8008AA88;
-    dst = D_8008AA8C;
+    dst = gLzssDest;
     while (1) {
         flags >>= 1;
         if (!(flags & 0x100)) {
@@ -83,7 +83,7 @@ end:
             pos |= (len & 0xF0) << 4;
             len = (len & 0xF) + 2;
             for (k = 0; k <= len; k++) {
-                *(ring + (r + 4) - 4) = *dst++ = D_8008AA98.ring[(pos + k) & 0xFFF];
+                *(ring + (r + 4) - 4) = *dst++ = gLzssWork.ring[(pos + k) & 0xFFF];
                 r++;
                 r &= 0xFFF;
             }
@@ -91,19 +91,19 @@ end:
         if (--chunk == 0) {
             if (*D_8008AA90 != 0) {
                 D_8008AA84 = flags;
-                D_8008AA80 = remain;
-                D_8008AA98.pos = r;
+                gLzssRemaining = remain;
+                gLzssWork.pos = r;
                 D_8008AA88 = src;
-                D_8008AA8C = dst;
+                gLzssDest = dst;
                 return 1;
             }
-            chunk = D_8008AA98.chunk;
+            chunk = gLzssWork.chunk;
         }
     }
-    act = &D_8008AA98.active;
+    act = &gLzssWork.active;
     *act = 0;
     cb = D_8008AA94;
-    D_8008AA8C = dst;
+    gLzssDest = dst;
     D_8008BAAD = 1;
     if (cb != 0) {
         cb();

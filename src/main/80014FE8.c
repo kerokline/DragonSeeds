@@ -13,7 +13,7 @@ void Load_Dm(void) {
 #ifndef VERSION_JP
         gPadCheckMode = 0; /* JP does not set this. */
 #endif
-        File_Load(D_800100C0, PS1_ADDR(D_80010140));
+        File_Load(D_800100C0, PS1_ADDR(gOverlayBase));
         gDmModeState.s.unk2 = 0;
     }
     if (File_ReadSync(1) == 0) {

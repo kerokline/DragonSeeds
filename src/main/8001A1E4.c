@@ -84,13 +84,13 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
         gSprites[5].scaley = scale;
         gSprites[5].my = 12;
         gSprites[5].y += 12;
-        GsSortSprite(&gSprites[5], &gOt0[D_800972FC], 1);
+        GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 1);
         SetSprite(5, 0, 0x300, 0x100, 0, 0xD0, i * 24 + 0xB4, 0x30, 0x10,
                   D_8005228C[set][i * 2], D_8005228C[set][i * 2 + 1], 0x380, 0x1E4);
         gSprites[5].scaley = scale;
         gSprites[5].my = 8;
         gSprites[5].y += 8;
-        GsSortSprite(&gSprites[5], &gOt0[D_800972FC], 1);
+        GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 1);
         if (cur == i) {
             SetBox(2, 0x40000000, -0xA0, -0x78, 0x3C, h - 4, 0xFF, 0, 0);
         } else {
@@ -98,7 +98,7 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
         }
         gBoxes[2].x = 0x2A;
         gBoxes[2].y = i * 24 + 0x3A + yoff;
-        GsSortBoxFill(&gBoxes[2], &gOt0[D_800972FC], 1);
+        GsSortBoxFill(&gBoxes[2], &gOt0[gActiveBuffer], 1);
     }
     D_80092148.unk8 = ret;
     return ret;

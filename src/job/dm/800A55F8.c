@@ -18,7 +18,7 @@ void NewGame_LoadPictures(void) {
     u8 *dst;
 
     FntLoad(0x380, 0x100);
-    SetDumpFnt(FntOpen(0x10 - D_80086438, 0x10 - D_8008643C, 0x100, 0xC8, 0, 0x200));
+    SetDumpFnt(FntOpen(0x10 - gScreenCenterX, 0x10 - gScreenCenterY, 0x100, 0xC8, 0, 0x200));
     File_Load(D_8009DC94, PS1_ADDR(0x80160000));
     for (i = 0; i < 3; i++) {
         base = PS1_ADDR(0x80160000);

@@ -70,7 +70,7 @@ GlyphS D_800AB0EC[2][PANEL_LEN] DISC_INIT(D_800AB0EC, TEXT);
 u8 gMenuFramePalettes[14] DISC_INIT(gMenuFramePalettes, ANIMATION);
 /* Type not known: no C reads it. */
 u8 D_800AB13C[4] DISC_INIT(D_800AB13C, UNKNOWN);
-ModeStep D_800AB140 DISC_INIT(D_800AB140, STATE);
+ModeStep gVmSubStep DISC_INIT(gVmSubStep, STATE);
 /* Type not known: no C reads it. */
 u8 D_800AB14C[0x14] DISC_INIT(D_800AB14C, UNKNOWN);
 #ifndef VERSION_JP

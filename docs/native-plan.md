@@ -79,7 +79,7 @@ build/native/us/gcc/dragon-seeds-us
 - `native/platform/psyq_api.h` gives each PsyQ name the prefix `Psx_`. No
   name that the program defines is also a name of glibc (`nm` compare).
 - The exe names an overlay thing with the mark `IN_IMAGE`. New marks: the VS
-  function `Battle_RunFrame` (`0x800B9644`) and the VS object `D_800EE5B8`.
+  function `Battle_RunFrame` (`0x800B9644`) and the VS object `gFighterStats` (`0x800EE5B8`).
 - `include/gte.h` has the 7 GTE macros that six VS files had as their own asm
   statements. All six files kept their match.
 - Two SM objects had no definition: `gShopGearKind` (US `0x800F874D`) and
@@ -101,7 +101,7 @@ Warnings of the host compilers (GCC): 147 casts of a pointer to an integer,
 19, DM 59, O1 6, SM 184, TM 21, VM 22 and VS 112. The program links with the
 same three compilers, and it stops at `EnterCriticalSection` with exit code
 3. The cause of the first stop of `names.py` was a JP name for the VS object
-`D_800EE5B8` in `src/main/80017104.c`. The exe gets the address of that
+`gFighterStats` in `src/main/80017104.c`. The exe gets the address of that
 object from `config/overlay_funcs.symbol_addrs.jp.txt` now, with the VS
 function `Battle_RunFrame`.
 
@@ -112,7 +112,7 @@ function `Battle_RunFrame`.
   them or stop. `gendata.py` does not write the sine table, because it is
   library data.
 - **Declarations that disagree.** A link with `-flto` reports 202 names: 142
-  library functions, 59 game functions, and the object `D_800EE5B8`.
+  library functions, 59 game functions, and the object `gFighterStats`.
 - **Reads and writes past the end of an object.** They depend on the next
   object in PS1 memory, and a host does not keep that order. Examples:
   `src/job/sm/800A24F4.c:57`, `src/job/sm/800AAFC0.c:496` and
@@ -274,7 +274,7 @@ cmake --build build/native/us/gcc
   use the one type now.
 - **The work of the LZSS file.** The code got the ring as the address of
   another object plus 3. On a host that write goes outside the object. The
-  work is one struct now, `LzssWork` at `D_8008AA98` (US `0x8008AA98`, JP
+  work is one struct now, `LzssWork` at `gLzssWork` (US `0x8008AA98`, JP
   `0x80092160`). A host test decoded 200 invented streams with the
   sanitizers, with 0 differences.
 - **`D_800C4750`** (VS, US `0x800C4750`, JP `0x800C2878`) is one `MATRIX` of
@@ -579,7 +579,7 @@ build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue>
   functions called it in that form. A host pointer has 64 bits. The target is a pointer
   now, and so are the null arguments of the CD functions. 12 C files changed, and all
   eight images still match on both discs.
-- **The overlay address.** The seven load functions give `PS1_ADDR(D_80010140)` to
+- **The overlay address.** The seven load functions give `PS1_ADDR(gOverlayBase)` to
   `File_Load`. The platform layer has no memory there, so the program stops at the first
   load of an overlay. The overlay part must take its place.
 - **`CdReadSync` gives -1** when the last read started more than 1,200 vertical blanks

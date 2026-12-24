@@ -18,10 +18,10 @@ void Model_SetObjPos(GsDOBJ2 *obj, s32 x, s32 y, s32 z) {
     r.vy = 0;
     r.vz = 0;
     RotMatrixZYX(&r, &m);
-    D_8008C880.vx = 0x1000;
-    D_8008C880.vy = 0x1000;
-    D_8008C880.vz = 0x1000;
-    ScaleMatrix(&m, &D_8008C880);
+    gModelScale.vx = 0x1000;
+    gModelScale.vy = 0x1000;
+    gModelScale.vz = 0x1000;
+    ScaleMatrix(&m, &gModelScale);
     obj->coord2->coord = m;
     obj->coord2->flg = 0;
     obj->coord2->coord.t[0] = x;

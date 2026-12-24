@@ -32,7 +32,7 @@ void Model_LinkObjects(s32 pl, s32 hide0, s32 hide2) {
     i = 0;
     o = D_8008BB58[pl];
     for (; i <= n; i++) {
-        o->coord2 = &D_8008D8F8[pl][i];
+        o->coord2 = &gModelPartCoords[pl][i];
         o->attribute = 0x80000000;
         o++;
     }

@@ -26,7 +26,7 @@ void Fighter_InitModels(void) {
             GsLinkObject4(tmd, &D_8008BB58[i][j], j);
         }
         for (j = 0, o = D_8008BB58[i]; j <= D_800EDBF4; j++) {
-            o->coord2 = &D_8008D8F8[i][j];
+            o->coord2 = &gModelPartCoords[i][j];
             o->attribute = 0x80000000;
             o++;
         }
@@ -61,15 +61,15 @@ void Fighter_InitModels(void) {
     D_800EDB30 = D_801B0008;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < D_800EDB30; j++) {
-            GsLinkObject4(tmd, &D_800EEE50[i][j], j);
+            GsLinkObject4(tmd, &gFighterModels[i][j], j);
         }
-        for (j = 0, o = D_800EEE50[i]; j <= D_800EDB30; j++) {
+        for (j = 0, o = gFighterModels[i]; j <= D_800EDB30; j++) {
             o->coord2 = &D_800EF898[i][j];
             o->attribute = 0x80000000;
             o++;
         }
         for (j = 0; j < D_800EDB30; j++) {
-            D_800EEE50[i][j].attribute &= 0x7FFFFFFF;
+            gFighterModels[i][j].attribute &= 0x7FFFFFFF;
         }
     }
 }

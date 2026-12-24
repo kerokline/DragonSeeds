@@ -26,16 +26,16 @@ void Text_DrawGlyph(s16 id, s16 x, s16 y, u32 mode) {
     pri = mode & 0xF;
     switch (sel) {
     case 0:
-        GsSortSprite(&gTextSprite, &gOt0[D_800972FC], pri);
+        GsSortSprite(&gTextSprite, &gOt0[gActiveBuffer], pri);
         break;
     case 1:
-        GsSortSprite(&gTextSprite, &gOt1[D_800972FC], pri);
+        GsSortSprite(&gTextSprite, &gOt1[gActiveBuffer], pri);
         break;
     case 2:
-        GsSortSprite(&gTextSprite, &gOt2[D_800972FC], pri);
+        GsSortSprite(&gTextSprite, &gOt2[gActiveBuffer], pri);
         break;
     case 3:
-        GsSortSprite(&gTextSprite, &gOt3[D_800972FC], pri);
+        GsSortSprite(&gTextSprite, &gOt3[gActiveBuffer], pri);
         break;
     }
 }

@@ -20,13 +20,13 @@ void Load_O1(void) {
 #ifndef VERSION_JP
         gPadCheckMode = 1; /* JP does not set this flag. */
 #endif
-        File_Load(D_800100CC, PS1_ADDR(D_80010140));
+        File_Load(D_800100CC, PS1_ADDR(gOverlayBase));
         gStoryState.s.unk2 = 0;
     }
     if (File_ReadSync(1) == 0) {
         gStoryState.w = 0x10005;
     }
     for (i = 0; i < 2; i++) {
-        GsSortSprite(&gSprites[i + 8], &gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[i + 8], &gOt3[gActiveBuffer], 1);
     }
 }

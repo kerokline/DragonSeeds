@@ -65,7 +65,7 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
             p.x3 = 0x60;
             p.y3 = i * 24 + 0x4C;
         }
-        GsSortPoly(&p, &gOt0[D_800972FC], 1);
+        GsSortPoly(&p, &gOt0[gActiveBuffer], 1);
         p.u0 = 0;
         p.v0 = 0x70;
         p.u1 = 0x40;
@@ -108,36 +108,36 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
             p.y3 = i * 24 + 0x50;
         }
         p.clut = GetClut(0x380, 0x1E9);
-        GsSortPoly(&p, &gOt0[D_800972FC], 0);
+        GsSortPoly(&p, &gOt0[gActiveBuffer], 0);
     }
     for (i = 0; i < count; i++) {
-        D_8010DAE0.attribute = 0x40000000;
+        gPanelBox.attribute = 0x40000000;
         if (gChoiceFrames < i + 8) {
             if (i < gChoiceFrames) {
-                D_8010DAE0.x = 0x2C;
-                D_8010DAE0.y = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
-                D_8010DAE0.w = 0x38;
-                D_8010DAE0.h = (gChoiceFrames - i) * 2;
+                gPanelBox.x = 0x2C;
+                gPanelBox.y = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
+                gPanelBox.w = 0x38;
+                gPanelBox.h = (gChoiceFrames - i) * 2;
             } else {
-                D_8010DAE0.x = 0x2C;
-                D_8010DAE0.y = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
-                D_8010DAE0.w = 0x38;
-                D_8010DAE0.h = 0;
+                gPanelBox.x = 0x2C;
+                gPanelBox.y = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
+                gPanelBox.w = 0x38;
+                gPanelBox.h = 0;
             }
         } else {
-            D_8010DAE0.y = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
-            D_8010DAE0.x = 0x2C;
-            D_8010DAE0.w = 0x38;
-            D_8010DAE0.h = 0x12;
+            gPanelBox.y = i * 24 + (s16)(((16 - (gChoiceFrames - i) * 2) >> 1) + 0x3C);
+            gPanelBox.x = 0x2C;
+            gPanelBox.w = 0x38;
+            gPanelBox.h = 0x12;
         }
         if (sel == i && p.y0 == p.y3 - 0x18) {
-            D_8010DAE0.r = 0xFF;
+            gPanelBox.r = 0xFF;
         } else {
-            D_8010DAE0.r = 0;
+            gPanelBox.r = 0;
         }
-        D_8010DAE0.g = 0;
-        D_8010DAE0.b = 0;
-        GsSortBoxFill(&D_8010DAE0, &gOt2[D_800972FC], 1);
+        gPanelBox.g = 0;
+        gPanelBox.b = 0;
+        GsSortBoxFill(&gPanelBox, &gOt2[gActiveBuffer], 1);
     }
 #ifdef VERSION_JP
     if (gChoiceFrames < count + 7) {

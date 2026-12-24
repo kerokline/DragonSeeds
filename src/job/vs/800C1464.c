@@ -11,8 +11,8 @@ void Fighter_StepAnims(void) {
             gFighterAnim[i].unk4++;
             if (gFighterAnim[i].unk4 >= gFighterAnim[i].unk8) {
                 if (gFighterAnim[i].unk0 != 8) {
-                    gModelCoords[i].coord.t[2] += D_8008D610[D_800C8D44[i]];
-                    D_8008D610[D_800C8D44[i]] = 0;
+                    gModelCoords[i].coord.t[2] += gBattleState[gFighterPushSlots[i]];
+                    gBattleState[gFighterPushSlots[i]] = 0;
                     Fighter_SetAnim(i, 0);
                 } else {
                     gBattleFlags &= ~D_800C9190[i];

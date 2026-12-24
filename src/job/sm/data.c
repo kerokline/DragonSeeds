@@ -33,10 +33,10 @@ WildForm gWildDragonForms[464] DISC_INIT(gWildDragonForms, STATS);
 s16 gWildDragonStats[464][7] DISC_INIT(gWildDragonStats, STATS);
 GlyphS gStageNames[8][STAGE_NAME_LEN] DISC_INIT(gStageNames, NAMES);
 /* Single glyphs of the panels. */
-GlyphS D_800E4680[9] DISC_INIT(D_800E4680, TEXT);
+GlyphS gPanelGlyphs[9] DISC_INIT(gPanelGlyphs, TEXT);
 /* The model of each kind and stage. The bytes are those of gModelForms of
    JOB/VM.X. */
-u8 D_800E4694[12][6] DISC_INIT(D_800E4694, STATS);
+u8 gModelForms[12][6] DISC_INIT(gModelForms, STATS);
 u8 gDragonClassTable[3][6] DISC_INIT(gDragonClassTable, STATS);
 u8 gStageNameIndex[3][6] DISC_INIT(gStageNameIndex, NAMES);
 /* No C reads it. */
@@ -62,9 +62,9 @@ s16 D_800E486C[12] DISC_INIT(D_800E486C, STATS);
 const char *D_800E4884[16] DISC_INIT(D_800E4884, STRING);
 /* The next three tables have one word for each place of the town. */
 /* The background picture (Tim_LoadBackground). */
-s32 D_800E48C4[8] DISC_INIT(D_800E48C4, SPRITE);
+s32 gTownBackgrounds[8] DISC_INIT(gTownBackgrounds, SPRITE);
 /* The portrait (Portrait_Load). */
-s32 D_800E48E4[8] DISC_INIT(D_800E48E4, SPRITE);
+s32 gTownPortraits[8] DISC_INIT(gTownPortraits, SPRITE);
 /* No C reads it. */
 s32 D_800E4904[8] DISC_INIT(D_800E4904, UNKNOWN);
 /* The picture of each wager opponent. The bytes are those of a part of

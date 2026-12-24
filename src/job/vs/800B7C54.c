@@ -55,8 +55,8 @@ void Fx_DrawVirtualRing(void) {
         *(u16 *)&p->u3 = src->unkA;
     }
     gt4.tag = 0x0C000000;
-    obj = D_800EEE50[1];
-    obj->coord2->coord = D_800C4770;
+    obj = gFighterModels[1];
+    obj->coord2->coord = gIdentityMatrix;
     obj->coord2->coord.t[0] = gModelGroundPos[1].vx;
     obj->coord2->coord.t[1] = gModelGroundPos[1].vy;
     *(u32 *)&gt4.u0 = 0x3F9CE140;
@@ -96,7 +96,7 @@ void Fx_DrawVirtualRing(void) {
         z = (sz[0] * 3 + sz[1]) >> 8;
         ok = (u32)z < 0x400;
         if (ok) {
-            GsSortPoly(&gt4, &gOt1[D_800972FC], z);
+            GsSortPoly(&gt4, &gOt1[gActiveBuffer], z);
         }
         sv[0].vy = sv[1].vy = 0;
         gte_ldv0(&sv[0]);
@@ -106,7 +106,7 @@ void Fx_DrawVirtualRing(void) {
         gte_rtps();
         gte_stsxy(&gt4.x1);
         if (ok) {
-            GsSortPoly(&gt4, &gOt1[D_800972FC], z);
+            GsSortPoly(&gt4, &gOt1[gActiveBuffer], z);
         }
         if (B7C54_RUNNING) {
             D_800C78FC[i]++;
@@ -148,6 +148,6 @@ void Fx_DrawVirtualRing(void) {
             *(s32 *)&ft3.x1 = *(s32 *)((u8 *)sxy + i * 4 + 8);
         }
         *(s32 *)&ft3.x2 = sxy[0];
-        GsSortPoly(&ft3, &gOt1[D_800972FC], z);
+        GsSortPoly(&ft3, &gOt1[gActiveBuffer], z);
     }
 }

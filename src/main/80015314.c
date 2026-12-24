@@ -8,12 +8,12 @@ void File_Load(u8 *name, u8 *dest);
 s32 Load_Vs(void) {
     s32 ok = 0;
 
-    if (D_8008A748 != 0) {
+    if (gVsLoadPending != 0) {
         if (File_ReadSync(1) != 0) {
             return ok;
         }
-        File_Load(D_80010118, PS1_ADDR(D_80010140));
-        D_8008A748 = 0;
+        File_Load(D_80010118, PS1_ADDR(gOverlayBase));
+        gVsLoadPending = 0;
     }
     if (File_ReadSync(1) == 0) {
         ok = 1;

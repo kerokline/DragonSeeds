@@ -45,3 +45,4 @@ gPictureRects = 0x800AA7E8;
 gPanelQuitFlags = 0x800AB1A0;
 gWeaponStats = 0x800A97E4;
 gReflectorStats = 0x800A9CA0;
+gVmSubStep = 0x800AB140;

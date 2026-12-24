@@ -86,27 +86,27 @@ void Team_Result(void) {
         k = 7;
         Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[k].x, gMenuButtons[k].y, gMenuButtons[k].w,
                       gMenuButtons[k].h, gMenuButtons[k].u, gMenuButtons[k].v, 0x3B0, 0x1E1);
-        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
         Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[k + 1].x + 0xA0, gMenuButtons[k + 1].y,
                       gMenuButtons[k + 1].w, gMenuButtons[k + 1].h, gMenuButtons[k + 1].u,
                       gMenuButtons[k + 1].v, 0x3B0, 0x1E2);
-        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
         break;
     case 1:
         k = 7;
         Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[k + 1].x, gMenuButtons[k + 1].y,
                       gMenuButtons[k + 1].w, gMenuButtons[k + 1].h, gMenuButtons[k + 1].u,
                       gMenuButtons[k + 1].v, 0x3B0, 0x1E2);
-        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
         Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[k].x + 0xA0, gMenuButtons[k].y, gMenuButtons[k].w,
                       gMenuButtons[k].h, gMenuButtons[k].u, gMenuButtons[k].v, 0x3B0, 0x1E1);
-        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
         break;
     default:
         k = 9;
         Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[k].x, gMenuButtons[k].y, gMenuButtons[k].w,
                       gMenuButtons[k].h, gMenuButtons[k].u, gMenuButtons[k].v, 0x3B0, 0x1E3);
-        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
         break;
     }
 #ifndef VERSION_JP
@@ -132,12 +132,12 @@ void Team_Result(void) {
         } else {
             gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x30;
         }
-        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
         Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[i + 4].x, gMenuButtons[i + 4].y,
                       gMenuButtons[i + 4].w, gMenuButtons[i + 4].h, gMenuButtons[i + 4].u,
                       gMenuButtons[i + 4].v, 0x3B0, 0x1E0);
         gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x40;
-        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     }
     y = 0x60;
     for (j = 0; j < 2; j++) {
@@ -152,7 +152,7 @@ void Team_Result(void) {
     }
     Menu_DrawFrame(1, 0x20, 0x10, 1);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0, 0x3A0, 0x1E0);
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[9], &gOt3[gActiveBuffer], 1);
 }

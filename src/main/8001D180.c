@@ -14,7 +14,7 @@ void OptMenu_KeyPickPlayer(void) {
         gOptMenu.s.cursor = 0;
     }
     for (i = 0; i < 8; i++) {
-        Tex_SetSprite(D_800938B0, &gSprites[i], 0, 0);
+        Tex_SetSprite(gOptMenuTex, &gSprites[i], 0, 0);
         gSprites[i].x = D_80011A9C[i].x;
         gSprites[i].y = D_80011A9C[i].y;
         gSprites[i].w = D_80011A9C[i].w;
@@ -27,11 +27,11 @@ void OptMenu_KeyPickPlayer(void) {
         if (i >= 5) {
             gSprites[i].cy += 2;
         }
-        GsSortFastSprite(&gSprites[i], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[i], &gOt0[gActiveBuffer], 2);
     }
     gSprites[gOptMenu.s.cursor + 2].cy += 1;
-    GsSortFastSprite(&gSprites[gOptMenu.s.cursor + 2], &gOt0[D_800972FC], 1);
-    if (D_800938A8 & 0x400040) {
+    GsSortFastSprite(&gSprites[gOptMenu.s.cursor + 2], &gOt0[gActiveBuffer], 1);
+    if (gOptMenuPad & 0x400040) {
         Snd_PlaySe(1);
         switch (gOptMenu.s.cursor) {
         case 0:
@@ -44,21 +44,21 @@ void OptMenu_KeyPickPlayer(void) {
             break;
         }
     }
-    if (D_800938A8 & 0x10001000) {
+    if (gOptMenuPad & 0x10001000) {
         gOptMenu.s.cursor--;
         Snd_PlaySe(0);
         if (gOptMenu.s.cursor < 0) {
             gOptMenu.s.cursor = 2;
         }
     }
-    if (D_800938A8 & 0x40004000) {
+    if (gOptMenuPad & 0x40004000) {
         gOptMenu.s.cursor++;
         Snd_PlaySe(0);
         if (gOptMenu.s.cursor >= 3) {
             gOptMenu.s.cursor = 0;
         }
     }
-    if (D_800938A8 & 0x100010) {
+    if (gOptMenuPad & 0x100010) {
         gOptMenu.s.flags = 0x80000000;
         Snd_PlaySe(4);
     }

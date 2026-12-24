@@ -52,11 +52,11 @@ loop:
             p = &AC724_ROW(j);
             p->rgbc0 = 0x2E808080;
             k = j - j / m * n;
-            D_800EC6F0 = p;
-            p->uv0 = D_800EBEB0[k].unk[2] + (D_800EBEB0[k].unk[3] << 8) + (D_800EBEB0[k].unk[0] << 16);
-            p->uv1 = D_800EBEB0[k].unk[4] + (D_800EBEB0[k].unk[5] << 8) + ((D_800EBEB0[k].unk[1] + 0x20) << 16);
-            p->uv2 = D_800EBEB0[k].unk[6] + (D_800EBEB0[k].unk[7] << 8);
-            p->uv3 = D_800EBEB0[k].unk[8] + (D_800EBEB0[k].unk[9] << 8);
+            gFxCurPrim = p;
+            p->uv0 = gFxUvList[k].unk[2] + (gFxUvList[k].unk[3] << 8) + (gFxUvList[k].unk[0] << 16);
+            p->uv1 = gFxUvList[k].unk[4] + (gFxUvList[k].unk[5] << 8) + ((gFxUvList[k].unk[1] + 0x20) << 16);
+            p->uv2 = gFxUvList[k].unk[6] + (gFxUvList[k].unk[7] << 8);
+            p->uv3 = gFxUvList[k].unk[8] + (gFxUvList[k].unk[9] << 8);
         }
     } while (0);
     i++;

@@ -134,7 +134,7 @@ each place and are not traced here.
 `TownMap_Enter(place)` (`0x800A15A4`) clears `gSceneState[1..7]`, calls
 `Snd_Unload(4)`, and runs a jump table on the place (`0x8009D908`, 8
 cases). For each place it loads the file of the place to `0x80160000`
-and sets the scene word `D_8008A778` to `0x10000 + scene`:
+and sets the scene word `gSmScene` (`0x8008A778`) to `0x10000 + scene`:
 
 | Place | Case | File | Scene |
 |---|---|---|---|
@@ -411,13 +411,13 @@ is not traced here.
 
 Common to all five:
 
-- `D_8008A77A` (`s16`, matched C uses it as `D_8008A778.unk2`) is the
+- `D_8008A77A` (`s16`, matched C uses it as `gSmScene.unk2`) is the
   "scene starts" flag. Clear it at the end of the setup.
 - `gSceneState[8]` (`s32`) and `D_8010D230[15]` (`s32`) are the shared
   scene words. The matched C of `Home_Run` and `Rest_Run` uses them.
 - Sprites: `Sprite_Set` (`0x8001AE4C`, 13 arguments) sets up a sprite of
   `gSprites[]` (`gSprites` is `0x80092170`) (`Unk24`, 0x24 bytes), and
-  `GsSortSprite(&sprite, gOt0[D_800972FC], ot)` (`0x80035610`) draws it.
+  `GsSortSprite(&sprite, gOt0[gActiveBuffer], ot)` (`0x80035610`) draws it.
   `Box_Set` (`0x8001AF50`, 9 arguments) draws a window frame.
   `GsSortBoxFill(&gBoxes[n], ...)` (`0x80035360`) draws a filled box, the
   tint.
@@ -450,7 +450,7 @@ Common to all five:
   `Dragon_DrawGearPanel`, `TownMap_Enter`, `GsSortSprite`, `Model_Draw`
   (`0x80019E44`), `Text_SetGlyphStyle`, `Num_SplitDigits`, `Text_DrawGlyph`,
   `Text_DrawNumber`, `GsSortBoxFill`, `Dragon_DrawSummary`.
-- Data: `D_800E4C6C` (`s32 [9][3]`), `D_800E4694` (`u8 [12][6]`),
+- Data: `D_800E4C6C` (`s32 [9][3]`), `gModelForms` (`u8 [12][6]`),
   `D_800E4BEC` and `D_800E4C2C` (`s32 [8][2]`), `D_800E4BCC` (`s16 [8][2]`),
   `D_800E4B6C` (`s16 [8][6]`), `D_800E4AE4` (16-byte rows), `gDigitRects`
   (`0x800E4B44`, `u8 [][4]`, the digit sprites), `gMonthNames` (`s16

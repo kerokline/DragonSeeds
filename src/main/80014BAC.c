@@ -18,7 +18,7 @@ void Cd_Init(void) {
 
     DsInit();
     DsSetDebug(0);
-    D_8005193C = -1;
+    gHostPresent = -1;
     D_80051938 = D_80010018;
     Host_IsPresent();
     D_8008AA78 = D_800864A0;

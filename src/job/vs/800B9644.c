@@ -80,7 +80,7 @@ void Battle_RunFrame(void) {
         Hud_Draw();
         Fighter_StepAnims();
         Battle_ClipFloorToHorizon();
-        if (D_800884A4 != 0) {
+        if (gNormalSpeed != 0) {
             if (gBattleFlags & 0x02000000) {
                 Battle_DrawArena();
             }

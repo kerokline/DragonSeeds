@@ -30,11 +30,11 @@ void Fx_InitChargeRings(s16 arg0, u8 *arg1) {
             D_800ECA18[arg0 * 2 + i][j].tag = 0x09000000;
             p = (Prim *)&D_800ECA18[arg0 * 2 + i][j];
             p->rgbc = 0x2E808080;
-            D_800EC6F0 = p;
-            p->uv0 = D_800EC040[2] + (D_800EC040[3] << 8) + (D_800EC040[0] << 16);
-            p->uv1 = D_800EC040[4] + (D_800EC040[5] << 8) + ((D_800EC040[1] + 0x20) << 16);
-            p->uv2 = D_800EC040[6] + (D_800EC040[7] << 8);
-            p->uv3 = D_800EC040[8] + (D_800EC040[9] << 8);
+            gFxCurPrim = p;
+            p->uv0 = gFxUvSingle[2] + (gFxUvSingle[3] << 8) + (gFxUvSingle[0] << 16);
+            p->uv1 = gFxUvSingle[4] + (gFxUvSingle[5] << 8) + ((gFxUvSingle[1] + 0x20) << 16);
+            p->uv2 = gFxUvSingle[6] + (gFxUvSingle[7] << 8);
+            p->uv3 = gFxUvSingle[8] + (gFxUvSingle[9] << 8);
             D_800ECB50[i][j] = 0;
         }
     }

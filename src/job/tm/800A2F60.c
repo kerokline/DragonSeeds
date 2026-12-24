@@ -51,36 +51,36 @@ void Card_SaveBoth(void) {
         gCardPort[0].unk1C = 8;
         gCardPort[1].unk1C = 8;
         gMenuFrameTimer = 0;
-        D_800A8B10.unk4 = 0;
+        gTmSubStep.unk4 = 0;
         gTmStep.s.unk2 = 0;
     }
-    switch (D_800A8B10.unk4) {
+    switch (gTmSubStep.unk4) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
         goto common;
     case 2:
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 3:
         res[0] = Card_RunSavePanel(0, 0);
         res[1] = Card_RunSavePanel(0, 1);
         if (res[0] != 0 && res[1] != 0) {
             if (gPadPressed & (PAD_OK | PAD_BACK)) {
-                D_800A8B10.unk4++;
+                gTmSubStep.unk4++;
             } else if (gPad2Pressed & (PAD_OK | PAD_BACK)) {
-                D_800A8B10.unk4++;
+                gTmSubStep.unk4++;
             }
         } else {
             if (gPanelQuitFlags[0] != 0 && (gPadPressed & PAD_BACK)) {
                 if ((gPanelQuitFlags[0] & 1) || ((gPanelQuitFlags[0] & 2) && (gPanelQuitFlags[1] & 4))) {
                     Snd_PlaySe(4);
-                    D_800A8B10.unk4 = 8;
+                    gTmSubStep.unk4 = 8;
                 }
             }
             if (gPanelQuitFlags[1] != 0 && (gPad2Pressed & PAD_BACK)) {
                 if ((gPanelQuitFlags[1] & 1) || ((gPanelQuitFlags[1] & 2) && (gPanelQuitFlags[0] & 4))) {
                     Snd_PlaySe(4);
-                    D_800A8B10.unk4 = 8;
+                    gTmSubStep.unk4 = 8;
                 }
             }
         }
@@ -88,25 +88,25 @@ void Card_SaveBoth(void) {
     case 4:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
         Snd_FadeBgm(1, 0, 0x10E, 0x1E);
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 5:
         Card_RunSavePanel(1, 0);
         Card_RunSavePanel(1, 1);
         if (gFade.unk6 == 0) {
-            D_800A8B10.unk4 = 100;
+            gTmSubStep.unk4 = 100;
         }
         break;
     case 8:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
         Snd_FadeBgm(1, 0, 0x10E, 0x1E);
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 1:
     case 9:
     common:
         Card_RunSavePanel(1, 0);
         Card_RunSavePanel(1, 1);
         if (gFade.unk6 == 0) {
-            D_800A8B10.unk4++;
+            gTmSubStep.unk4++;
         }
         break;
     case 10:
@@ -148,8 +148,8 @@ void Card_SaveBoth(void) {
     }
     Menu_DrawFrame(1, 0x20, 0x28, 0);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x28, 0x50, 0x18, 0x50, 0x30, 0x3A0, 0x1E0);
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    GsSortSprite((u8 *)&gSprites[6] + 0x6C, &gOt3[D_800972FC], 1);
+    GsSortSprite((u8 *)&gSprites[6] + 0x6C, &gOt3[gActiveBuffer], 1);
 }

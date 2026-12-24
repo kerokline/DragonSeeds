@@ -154,10 +154,10 @@ s32 Pad_DisconnectPause(void) {
                 Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000,
                               x0 + i * 0x90 + 0x48, y0 + 0x30, 0x10, 0xC,
                               i * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
-                GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
+                GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
                 Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, x0 + i * 0x90,
                               y0, 0x80, 0x40, 0, 0xA0, 0x390, 0x1EA);
-                GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
+                GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
             }
         }
         break;
@@ -165,16 +165,16 @@ s32 Pad_DisconnectPause(void) {
     case 5:
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x70, 0x54, 0x10, 0xC,
                       D_8008A738.padIndex * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x80, 0x54, 0x10, 0xC,
                       0xF0, 0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x90, 0x54, 0x30, 0xC,
                       0x80, 0xB4, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x60, 0x50, 0x80, 0x14,
                       0x80, 0xA0, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
                 Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000,
@@ -199,7 +199,7 @@ s32 Pad_DisconnectPause(void) {
                     D_8008A800.g = 0x40;
                     D_8008A800.r = 0x40;
                 }
-                GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
+                GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
             }
         }
         break;
@@ -207,20 +207,20 @@ s32 Pad_DisconnectPause(void) {
     case 7:
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x70, 0x54, 0x10, 0xC,
                       D_8008A738.padIndex * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x80, 0x54, 0x10, 0xC,
                       0xF0, 0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x90, 0x54, 0x30, 0xC,
                       0x80, 0xB4, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x78, 0x68, 0x50, 0xC, 0x80,
                       0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
+        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
         for (i = 0, y0 = 0x50; i < 2; i++) {
             Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x60, y0, 0x80, 0x14,
                           0x80, 0xA0, 0x390, 0x1EA);
-            GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
+            GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
             y0 += 0x14;
         }
         for (i = 0; i < 2; i++) {
@@ -247,7 +247,7 @@ s32 Pad_DisconnectPause(void) {
                     D_8008A800.g = 0x40;
                     D_8008A800.r = 0x40;
                 }
-                GsSortSprite(&D_8008A800, &gOt0[D_800972FC], 0);
+                GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
             }
         }
         break;

@@ -356,7 +356,7 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 - 10 words are fixed PS1 addresses: `gFighterMotionData`, `D_800C7970`,
   `D_800C7980` and `D_800C9100`.
 - US has one more phase in `gBattlePhaseFuncs`: `Battle_PadPause`.
-- `D_800EEE50` is `GsDOBJ2 [2][20]`: the model parts of the two fighters. Seven
+- `gFighterModels` (`0x800EEE50`) is `GsDOBJ2 [2][20]`: the model parts of the two fighters. Seven
   labels were in the middle of it.
 - The order of the work variables is different on the two discs. `data_work.c`
   has one full list for each disc.
@@ -440,7 +440,7 @@ overlay object are correct only after the fill of that overlay, as on PS1.
   `D_80010BC4`. Each of their 298 strings is the target of a pointer.
 - `D_80051F1C` is a table of 20 by 11 pointers to file names. `Model_LoadDragon`
   gives a word of it to `File_Load`.
-- `D_80010140` is the load address of the overlays. It stays an `s32`, and
+- `gOverlayBase` (`0x80010140`) is the load address of the overlays. It stays an `s32`, and
   `gendata.py` prints its warning.
 - `D_80051948` is a parameter of 4 bytes. The two pointers after it are another
   object, `D_8005194C`. No C reads that object.
@@ -469,7 +469,7 @@ at the end of this section.
 - **The rule of the retail linker.** An object of 8 bytes or more starts at a
   multiple of 8. A smaller object has its natural alignment. With the lengths
   of `exe.h`, the rule holds for each declared game object on both discs.
-  The work of the LZSS file is one struct, `D_8008AA98` (`LzssWork`, 2026-12-23),
+  The work of the LZSS file is one struct, `gLzssWork` (`0x8008AA98`) (`LzssWork`, 2026-12-23),
   and it starts at a multiple of 8 on both discs. Before that change its ring
   was an object of its own at `4n`, the one exception to the rule.
 - **The marks.** `include/bss.h` has `BSS` (the section) and `BSS8` (the
@@ -576,8 +576,8 @@ at the end of this section.
   time each, and no library label. A link of a full native JP set is not
   tested.
 - The 8 JP objects that had no owner in [`data-map.md`](data-map.md) are
-  explained. Seven are places inside `D_8005B2F8`, `D_8008AA98`, `D_800864A0`
-  and `D_800922E8`. The last, JP `0x8005AC58`, is in the library range and
+  explained. Seven are places inside `D_8005B2F8`, `gLzssWork`, `D_800864A0`
+  and `gSeqIds` (`0x800922E8`). The last, JP `0x8005AC58`, is in the library range and
   stays asm. No JP asm refers to it.
 
 ## How to do the next image
@@ -889,7 +889,7 @@ and the Cygnus compiler gave the same 200,000 bytes for both, in less than
   the plain read of a `const` table moved the load. A cast without `const`
   keeps it (`REFACTOR(view)`). US does not need the cast.
 - A local for a member address can keep the base register. VS `0x800B7C54`
-  needs `obj = D_800EEE50[1]` when the label in the middle is removed.
+  needs `obj = gFighterModels[1]` when the label in the middle is removed.
 - `reloc.py` compares with the names of the last link. After a label becomes
   a member, it can give a difference until `make` links the image again.
 - An object can be on one disc only. Four count tables of the US pause code

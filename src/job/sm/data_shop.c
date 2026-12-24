@@ -6,11 +6,11 @@
 #define DISC_DATA "job/sm/data_shop.h"
 #include "disc_data.h"
 
-/* The first picture of each kind of weapon. D_800F8750 gives the rest of the
+/* The first picture of each kind of weapon. gShopWeaponStock gives the rest of the
    number. */
-DISC_CONST u8 D_8009E0DC[4] DISC_INIT(D_8009E0DC, SPRITE);
-/* The same for the reflectors, with D_800F8768. */
-DISC_CONST u8 D_8009E0E0[4] DISC_INIT(D_8009E0E0, SPRITE);
+DISC_CONST u8 gShopWeaponPicBase[4] DISC_INIT(gShopWeaponPicBase, SPRITE);
+/* The same for the reflectors, with gShopReflectorStock. */
+DISC_CONST u8 gShopReflectorPicBase[4] DISC_INIT(gShopReflectorPicBase, SPRITE);
 
 /* The names and the values of the gear again, for the weapon shop. The bytes
    are those of gTypeNames and of the tables after it. */
@@ -24,8 +24,8 @@ u8 gWeaponShopSale DISC_INIT(gWeaponShopSale, STATE);
 u8 gShopGearKind DISC_INIT(gShopGearKind, STATE);
 /* The gear that the shop sells: one row for each class. WeaponShop_Init
    writes the last cells. */
-u8 D_800F8750[3][8] DISC_INIT(D_800F8750, STATE);
-u8 D_800F8768[3][8] DISC_INIT(D_800F8768, STATE);
+u8 gShopWeaponStock[3][8] DISC_INIT(gShopWeaponStock, STATE);
+u8 gShopReflectorStock[3][8] DISC_INIT(gShopReflectorStock, STATE);
 GlyphS D_800F8780[3][34] DISC_INIT(D_800F8780, TEXT);
 GlyphS D_800F884C[3][GEAR_LINE_LEN] DISC_INIT(D_800F884C, TEXT);
 /* The first weapon and the first reflector of each class. */

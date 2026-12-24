@@ -26,7 +26,7 @@ void OptMenu_Surrender(void) {
         gOptMenu.s.flags &= 0x7FFFFFFF;
         gOptMenu.s.cursor = 1;
     }
-    Tex_SetSprite(D_800938B0, &gSprites[0], 0, 0);
+    Tex_SetSprite(gOptMenuTex, &gSprites[0], 0, 0);
     gSprites[0].x = C654_X0;
     gSprites[0].y = -56;
     gSprites[0].w = 24;
@@ -37,9 +37,9 @@ void OptMenu_Surrender(void) {
     if (gOptMenu.s.sel != 0) {
         gSprites[0].u = 0xE8;
     }
-    GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
+    GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
     for (i = 0, j = 1; i < C654_ITEMS; i++, j++) {
-        Tex_SetSprite(D_800938B0, &gSprites[j], 0, 0);
+        Tex_SetSprite(gOptMenuTex, &gSprites[j], 0, 0);
         gSprites[j].x = D_80011838[i].x;
         gSprites[j].y = D_80011838[i].y;
         gSprites[j].w = D_80011838[i].w;
@@ -51,16 +51,16 @@ void OptMenu_Surrender(void) {
             gSprites[j].cy += 2;
         }
 #endif
-        GsSortFastSprite(&gSprites[j], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[j], &gOt0[gActiveBuffer], 2);
     }
     gSprites[gOptMenu.s.cursor + C654_CURSOR].cy += 1;
-    GsSortFastSprite(&gSprites[gOptMenu.s.cursor + C654_CURSOR], &gOt0[D_800972FC], 1);
-    if (D_800938A8 & ((0x1000 << gOptMenu.s.sel) | (0x4000 << gOptMenu.s.sel))) {
+    GsSortFastSprite(&gSprites[gOptMenu.s.cursor + C654_CURSOR], &gOt0[gActiveBuffer], 1);
+    if (gOptMenuPad & ((0x1000 << gOptMenu.s.sel) | (0x4000 << gOptMenu.s.sel))) {
         Snd_PlaySe(0);
         gOptMenu.s.cursor ^= 1;
     }
 #ifdef VERSION_JP
-    if (D_800938A8 & (0x20 << gOptMenu.s.sel)) {
+    if (gOptMenuPad & (0x20 << gOptMenu.s.sel)) {
         if (gOptMenu.s.cursor == 0) {
             gOptMenuResult = 2;
             if (gOptMenu.s.sel > 0) {
@@ -71,16 +71,16 @@ void OptMenu_Surrender(void) {
             Snd_PlaySe(4);
         }
     }
-    if (D_800938A8 & (0x800 << gOptMenu.s.sel)) {
+    if (gOptMenuPad & (0x800 << gOptMenu.s.sel)) {
         Snd_PlaySe(4);
         gOptMenuResult = 1;
     }
-    if (D_800938A8 & (0x40 << gOptMenu.s.sel)) {
+    if (gOptMenuPad & (0x40 << gOptMenu.s.sel)) {
         Snd_PlaySe(4);
         gOptMenu.s.flags = 0x80000000;
     }
 #else
-    if (D_800938A8 & (0x40 << gOptMenu.s.sel)) {
+    if (gOptMenuPad & (0x40 << gOptMenu.s.sel)) {
         Snd_PlaySe(1);
         if (gOptMenu.s.cursor == 0) {
             gOptMenuResult = 2;
@@ -91,7 +91,7 @@ void OptMenu_Surrender(void) {
             gOptMenuResult = 1;
         }
     }
-    if (D_800938A8 & (0x10 << gOptMenu.s.sel)) {
+    if (gOptMenuPad & (0x10 << gOptMenu.s.sel)) {
         Snd_PlaySe(4);
         gOptMenuResult = 1;
     }

@@ -9,7 +9,7 @@ void Text_DrawGlyphOt2(s16 arg0, s32 arg1, s32 arg2) {
 #ifdef VERSION_JP
     /* JP draws every glyph id, at the same y. */
     Text_SetGlyphSprite(arg0, PS1_ARG(s16, arg1), PS1_ARG(s16, arg2), &gTextSpriteOt2);
-    GsSortSprite(&gTextSpriteOt2, (u8 *)&gOt2[D_800972FC], 0);
+    GsSortSprite(&gTextSpriteOt2, (u8 *)&gOt2[gActiveBuffer], 0);
 #else
     if (arg0 != 0xFA0) {
         if (arg0 < 0x5AD) {
@@ -17,7 +17,7 @@ void Text_DrawGlyphOt2(s16 arg0, s32 arg1, s32 arg2) {
         } else {
             Text_SetGlyphSprite(arg0, PS1_ARG(s16, arg1), PS1_ARG(s16, arg2 + 2), &gTextSpriteOt2);
         }
-        GsSortSprite(&gTextSpriteOt2, (u8 *)&gOt2[D_800972FC], 0);
+        GsSortSprite(&gTextSpriteOt2, (u8 *)&gOt2[gActiveBuffer], 0);
     }
 #endif
 }

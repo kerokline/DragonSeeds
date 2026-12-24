@@ -111,7 +111,7 @@ the result in the doc it belongs to.
        content.
      - `D_800A8B98_jp` in the TM JP map has no user, and its address is not in
        the JP image. On JP, LIBGS reads `0x8009AEEC` where the region map has
-       `D_800972FC` at `0x8009B958`. Neither is examined.
+       `gActiveBuffer` (`0x800972FC`) at `0x8009B958`. Neither is examined.
    - Out of date in comments: `config/slps_015.14.yaml` ("There are no C
      segments yet"), and `src/job/vs/8009FCE0.c:14` (`RotMatrix`, the call is
      `RotMatrixZYX`).

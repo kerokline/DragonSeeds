@@ -46,36 +46,36 @@ void Item_RaiseStat(s16 *p, s16 a, s16 b) {
     q = t / 10;
 #ifdef VERSION_JP
     if (q == 0) {
-        JUNK_PRICE(gJunkDayItems[D_8010D380])[gJunkDayItems[D_8010D380] / 5 + 3] = t + 0x21;
-        for (i = gJunkDayItems[D_8010D380] / 5 + 4; i < gJunkDayItems[D_8010D380] / 5 + 9; i++) {
-            JUNK_PRICE(gJunkDayItems[D_8010D380])[i] = tail.v[i - (gJunkDayItems[D_8010D380] / 5 + 4)];
+        JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[gJunkDayItems[gJunkItemCursor] / 5 + 3] = t + 0x21;
+        for (i = gJunkDayItems[gJunkItemCursor] / 5 + 4; i < gJunkDayItems[gJunkItemCursor] / 5 + 9; i++) {
+            JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[i] = tail.v[i - (gJunkDayItems[gJunkItemCursor] / 5 + 4)];
         }
-        for (i = gJunkDayItems[D_8010D380] / 5 + 9; i < 13; i++) {
-            JUNK_PRICE(gJunkDayItems[D_8010D380])[i] = 0;
+        for (i = gJunkDayItems[gJunkItemCursor] / 5 + 9; i < 13; i++) {
+            JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[i] = 0;
         }
     } else {
-        JUNK_PRICE(gJunkDayItems[D_8010D380])[gJunkDayItems[D_8010D380] / 5 + 3] = q + 0x21;
-        JUNK_PRICE(gJunkDayItems[D_8010D380])[gJunkDayItems[D_8010D380] / 5 + 4] = t - (s16)(f / 10.0f) * 10 + 0x21;
-        for (i = gJunkDayItems[D_8010D380] / 5 + 5; i < gJunkDayItems[D_8010D380] / 5 + 10; i++) {
-            JUNK_PRICE(gJunkDayItems[D_8010D380])[i] = tail.v[i - (gJunkDayItems[D_8010D380] / 5 + 5)];
+        JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[gJunkDayItems[gJunkItemCursor] / 5 + 3] = q + 0x21;
+        JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[gJunkDayItems[gJunkItemCursor] / 5 + 4] = t - (s16)(f / 10.0f) * 10 + 0x21;
+        for (i = gJunkDayItems[gJunkItemCursor] / 5 + 5; i < gJunkDayItems[gJunkItemCursor] / 5 + 10; i++) {
+            JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[i] = tail.v[i - (gJunkDayItems[gJunkItemCursor] / 5 + 5)];
         }
-        for (i = gJunkDayItems[D_8010D380] / 5 + 10; i < 13; i++) {
-            JUNK_PRICE(gJunkDayItems[D_8010D380])[i] = 0;
+        for (i = gJunkDayItems[gJunkItemCursor] / 5 + 10; i < 13; i++) {
+            JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[i] = 0;
         }
     }
 #else
     if (q == 0) {
-        JUNK_PRICE(gJunkDayItems[D_8010D380])[0] = t + 0x5B6;
-        JUNK_PRICE(gJunkDayItems[D_8010D380])[1] = 0x5B0;
+        JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[0] = t + 0x5B6;
+        JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[1] = 0x5B0;
         for (i = 2; i < 18; i++) {
-            JUNK_PRICE(gJunkDayItems[D_8010D380])[i] = 0;
+            JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[i] = 0;
         }
     } else {
-        JUNK_PRICE(gJunkDayItems[D_8010D380])[0] = q + 0x5B6;
-        JUNK_PRICE(gJunkDayItems[D_8010D380])[1] = t - (s16)(f / 10.0f) * 10 + 0x5B6;
-        JUNK_PRICE(gJunkDayItems[D_8010D380])[2] = 0x5B0;
+        JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[0] = q + 0x5B6;
+        JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[1] = t - (s16)(f / 10.0f) * 10 + 0x5B6;
+        JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[2] = 0x5B0;
         for (i = 3; i < 18; i++) {
-            JUNK_PRICE(gJunkDayItems[D_8010D380])[i] = 0;
+            JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[i] = 0;
         }
     }
 #endif

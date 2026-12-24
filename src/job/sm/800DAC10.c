@@ -6,10 +6,10 @@ void MuscleGame_SetTimeDigits(void) {
     gMiniGameRoundSprite.v = gMiniGameRects[gMiniGame.unk0].y;
     gMiniGameRoundSprite.w = gMiniGameRects[gMiniGame.unk0].w;
     gMiniGameRoundSprite.h = gMiniGameRects[gMiniGame.unk0].h;
-    D_8010DFA8[0].u = gMiniGameRects[D_8010CDFC[(u16)gMiniGame.unkE]].x;
-    D_8010DFA8[0].v = gMiniGameRects[D_8010CDFC[(u16)gMiniGame.unkE]].y;
-    D_8010DFA8[0].w = gMiniGameRects[D_8010CDFC[(u16)gMiniGame.unkE]].w;
-    D_8010DFA8[0].h = gMiniGameRects[D_8010CDFC[(u16)gMiniGame.unkE]].h;
+    gMuscleTargetSprites[0].u = gMiniGameRects[gMuscleTargetDigits[(u16)gMiniGame.unkE]].x;
+    gMuscleTargetSprites[0].v = gMiniGameRects[gMuscleTargetDigits[(u16)gMiniGame.unkE]].y;
+    gMuscleTargetSprites[0].w = gMiniGameRects[gMuscleTargetDigits[(u16)gMiniGame.unkE]].w;
+    gMuscleTargetSprites[0].h = gMiniGameRects[gMuscleTargetDigits[(u16)gMiniGame.unkE]].h;
     D_8010DBC0[1].u = gMiniGameRects[D_8010CE10[(u16)gMiniGame.unkC]].x;
     D_8010DBC0[1].v = gMiniGameRects[D_8010CE10[(u16)gMiniGame.unkC]].y;
     D_8010DBC0[1].w = gMiniGameRects[D_8010CE10[(u16)gMiniGame.unkC]].w;

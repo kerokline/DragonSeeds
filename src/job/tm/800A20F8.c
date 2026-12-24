@@ -109,16 +109,16 @@ void Trade_Exchange(void) {
                 } while (0);
             }
         }
-        D_800A8B10.unk4 = 0;
+        gTmSubStep.unk4 = 0;
         gTmStep.s.unk2 = 0;
     }
-    switch (D_800A8B10.unk4) {
+    switch (gTmSubStep.unk4) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 1:
         if (gFade.unk6 == 0) {
-            D_800A8B10.unk4++;
+            gTmSubStep.unk4++;
         }
         Model_Draw(0, 0);
         break;
@@ -127,7 +127,7 @@ void Trade_Exchange(void) {
         D_800A8AC0[0].unk4 = 0;
         D_800A8AC0[0].unk8 = 0;
         D_800A8AC0[0].unkC = 0;
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 3:
         if (D_800A8AC0[0].unk8 < 0x11) {
             D_800A8AC0[0].unk8++;
@@ -147,26 +147,26 @@ void Trade_Exchange(void) {
                 D_800A8AC0[0].unkC++;
             }
         } else {
-            D_800A8B10.unk4++;
+            gTmSubStep.unk4++;
         }
         t = (rsin(D_800A8AC0[0].unk0) << 10) >> 12; gModelCoords[0].coord.t[0] = t;
         Model_Draw(0, 0);
         break;
     case 4:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 5:
         if (gFade.unk6 == 0) {
-            D_800A8B10.unk4++;
+            gTmSubStep.unk4++;
         }
         Model_Draw(0, 0);
         break;
     case 6:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 7:
         if (gFade.unk6 == 0) {
-            D_800A8B10.unk4++;
+            gTmSubStep.unk4++;
         }
         Model_Draw(1, 0);
         break;
@@ -175,7 +175,7 @@ void Trade_Exchange(void) {
         D_800A8AC0[1].unk4 = 0;
         D_800A8AC0[1].unk8 = 0;
         D_800A8AC0[1].unkC = 0;
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 9:
         if (D_800A8AC0[1].unk8 < 0x11) {
             D_800A8AC0[1].unk8++;
@@ -195,17 +195,17 @@ void Trade_Exchange(void) {
                 D_800A8AC0[1].unkC++;
             }
         } else {
-            D_800A8B10.unk4++;
+            gTmSubStep.unk4++;
         }
         t = (rsin(D_800A8AC0[1].unk0) << 10) >> 12; gModelCoords[1].coord.t[0] = t;
         Model_Draw(1, 0);
         break;
     case 10:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 11:
         if (gFade.unk6 == 0) {
-            D_800A8B10.unk4++;
+            gTmSubStep.unk4++;
         }
         Model_Draw(1, 0);
         break;
@@ -238,35 +238,35 @@ void Trade_Exchange(void) {
         if (gSave[1].unk224 > 99999999) {
             gSave[1].unk224 = 99999999;
         }
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 13:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
         Snd_FadeBgm(0, 0, 0x10E, 0x1E);
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 14:
         if (gFade.unk6 == 0) {
-            D_800A8B10.unk4++;
+            gTmSubStep.unk4++;
         }
         break;
     case 15:
         D_800A8BD8 = 0;
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 16:
         if ((gPadPressed & 0x5000) || (gPad2Pressed & 0x5000)) {
             Snd_PlaySe(0);
             D_800A8BD8++;
         } else if ((gPadPressed & PAD_OK) || (gPad2Pressed & PAD_OK)) {
             Snd_PlaySe(1);
-            D_800A8B10.unk4++;
+            gTmSubStep.unk4++;
         }
         D_800A8BD8 &= 1;
         break;
     case 17:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 18:
         if (gFade.unk6 == 0) {
-            D_800A8B10.unk4++;
+            gTmSubStep.unk4++;
         }
         break;
     default:
@@ -277,7 +277,7 @@ void Trade_Exchange(void) {
         }
         break;
     }
-    if (D_800A8B10.unk4 >= 12) {
+    if (gTmSubStep.unk4 >= 12) {
         for (j = 0; j < 2; j++) {
             if (j == D_800A8BD8) {
                 Menu_DrawFrame(1, gMenuButtons[j + 5].x, gMenuButtons[j + 5].y, gMenuButtons[j + 5].unkC);
@@ -296,14 +296,14 @@ void Trade_Exchange(void) {
                 gSprites[6].g = 0x30;
                 gSprites[6].r = 0x30;
             }
-            GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
             Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 5].x, gMenuButtons[j + 5].y,
                           gMenuButtons[j + 5].w, gMenuButtons[j + 5].h, gMenuButtons[j + 5].u,
                           gMenuButtons[j + 5].v, 0x3B0, 0x1E0);
             gSprites[6].b = 0x40;
             gSprites[6].g = 0x40;
             gSprites[6].r = 0x40;
-            GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
         }
 #ifndef VERSION_JP
         if (gPadPaused == 0)
@@ -316,7 +316,7 @@ void Trade_Exchange(void) {
         }
         Menu_DrawFrame(1, 0x20, 0x28, 0);
         Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x28, 0x50, 0x18, 0x50, 0x30, 0x3A0, 0x1E0);
-        GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (k = 0; k < 3; k++) {
             for (j = 0; j < ROW_LEN; j++) {
@@ -324,6 +324,6 @@ void Trade_Exchange(void) {
             }
         }
         Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-        GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[9], &gOt3[gActiveBuffer], 1);
     }
 }

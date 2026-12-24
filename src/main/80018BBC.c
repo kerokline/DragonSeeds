@@ -10,16 +10,16 @@ void Snd_Unload(s32 mask) {
 
     for (i = 0; i < 3; i++) {
         if ((mask >> i) & 1) {
-            if (D_8009216C[i + 1] != 0) {
-                D_8009216C[i + 1] = 0;
-                SsSeqClose(D_800922E8[i + 1]);
+            if (gSeqOpen[i + 1] != 0) {
+                gSeqOpen[i + 1] = 0;
+                SsSeqClose(gSeqIds[i + 1]);
             }
-            if (D_80092168[i + 1] != 0) {
-                D_80092168[i + 1] = 0;
+            if (gVabOpen[i + 1] != 0) {
+                gVabOpen[i + 1] = 0;
                 SsVabClose(D_800922D8[i + 1]);
             }
-            D_80092118[i + 1].a = -1;
-            D_80092118[i + 1].b = -1;
+            gSndLoaded[i + 1].a = -1;
+            gSndLoaded[i + 1].b = -1;
         }
     }
 }

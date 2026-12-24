@@ -51,7 +51,7 @@ one delay slot).
 
 | Part | US range | Instr. | Flag (k) | What it does |
 |---|---|---|---|---|
-| Setup | `0x8009FCE0`-`0x8009FF24` | 146 | | Copies two `0x30`-byte local tables from `.rodata` (`0x8009D718`, `0x8009D748`) to `sp+0x58` and `sp+0x88`. Calls `memset(sp+0x50, 0, 4)` (`0x80049D40`) on a local `s16[2]`. Sets `gFxPaused` (`0x800EDAD0`) to `gBattleFlags & 0x100000`. Picks the fighter model `D_800EEE50` or `D_800EEF90`, and the opponent index (`sp+0x1F8`). Sets a depth `0x8FC`, `0xAF0` or `0xCE4` from the distance `D_8008D618` (0, 1, 2) |
+| Setup | `0x8009FCE0`-`0x8009FF24` | 146 | | Copies two `0x30`-byte local tables from `.rodata` (`0x8009D718`, `0x8009D748`) to `sp+0x58` and `sp+0x88`. Calls `memset(sp+0x50, 0, 4)` (`0x80049D40`) on a local `s16[2]`. Sets `gFxPaused` (`0x800EDAD0`) to `gBattleFlags & 0x100000`. Picks the fighter model `gFighterModels` (`0x800EEE50`) or `D_800EEF90`, and the opponent index (`sp+0x1F8`). Sets a depth `0x8FC`, `0xAF0` or `0xCE4` from the distance `D_8008D618` (0, 1, 2) |
 | Effect 1 | `0x8009FF24`-`0x800A195C` | 1,679 | `0x04` (1) | For size classes 2, 3 and 4 (`gFxSizeClass[i]` (`gFxSizeClass` is `0x800ECF30`)), it passes the effect to effect 21, 18 or 24 and draws nothing. For the other classes it draws a scaled model (`RotMatrixZYX` (`0x80034DD0`), `ScaleMatrix` (`0x80034460`), then the matrix calls and `GsSortObject4` (`0x80039020`)) and GTE triangles |
 | Effect 2 | `0x800A1960`-`0x800A30EC` | 1,508 | `0x08` (2) | GTE triangles from the tables `0x800C4B1C`-`0x800C4BBC` |
 | Effect 3 | `0x800A30F0`-`0x800A3B4C` | 664 | `0x0C` (3) | Reads exe words `0x8008C7E0`, `0x8008D030`, `0x8008D210`, `0x8008D3F0`, `0x8008D5E8` |
@@ -127,14 +127,14 @@ a controller is disconnected (`Pad_DisconnectPause`,
   `Fx_DrawAuraMotes` (`0x800B6B44`), `Fx_DrawCriticalArcs` (`0x800B7264`),
   `Fx_DrawVirtualRing` (`0x800B7C54`).
 - Globals with the most uses: `D_800EC322` (73, an `s16`, set to
-  `D_800972FC + 2 * i` at the start), `gFxOn` (48), `gFxDone`
-  (53), `D_800EB8F8` (57), `gFxPaused` (46), `D_800972FC` (36, the exe
+  `gActiveBuffer + 2 * i` at the start), `gFxOn` (48), `gFxDone`
+  (53), `D_800EB8F8` (57), `gFxPaused` (46), `gActiveBuffer` (`0x800972FC`) (36, the exe
   buffer index), `gOt1` (`0x8005AC80`, 30, the exe ordering-table array),
-  `D_800EC6F0` (26). Most per-fighter values are `s16 [2]` arrays,
+  `gFxCurPrim` (`0x800EC6F0`) (26). Most per-fighter values are `s16 [2]` arrays,
   read as `base + i * 2`.
 - Siblings to start from: `Fx_DrawAuraMotes` and `Fx_DrawVirtualRing`
   (matched) have the same matrix sequence and the same sort call
-  (`GsSortPoly(p, &gOt1[D_800972FC], z)`). `Model_SetObjPos` (matched, exe)
+  (`GsSortPoly(p, &gOt1[gActiveBuffer], z)`). `Model_SetObjPos` (matched, exe)
   is the call that starts most blocks.
 - A good first step: write the C of one small block (effect 7 or 8,
   about 260 instructions each) as a separate test function, match it,
@@ -202,7 +202,7 @@ not changed.
   it fills from a table of 24 parts.
 - Effect 4 passes to effects 22, 19 and 25 for size classes 2, 3 and 4,
   and effect 5 passes to effects 23, 20 and 26. Those paths clear
-  `D_800ED67C`, the counter of effect 1, not the counter of the effect
+  `gShotFrame` (`0x800ED67C`), the counter of effect 1, not the counter of the effect
   itself.
 - Effects 4 and 5 have no `POLY_GT4`. Effect 5 has one more part: a
   counter `D_800ECA38`, 10 quads, and 4 quads from the two local tables.

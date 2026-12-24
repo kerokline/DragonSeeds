@@ -13,7 +13,7 @@ void Load_Vm(void) {
 #ifndef VERSION_JP
         gPadCheckMode = 2; /* JP does not set this. */
 #endif
-        File_Load(D_800100F4, PS1_ADDR(D_80010140));
+        File_Load(D_800100F4, PS1_ADDR(gOverlayBase));
         gVmModeState.s.unk2 = 0;
     }
     if (File_ReadSync(1) == 0) {

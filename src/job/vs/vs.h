@@ -457,7 +457,7 @@ extern DISC_CONST Row24 D_8009E33C[2][2];
 extern DISC_CONST s32 D_8009E39C[2][2];
 extern DISC_CONST s32 D_8009E3AC[4];
 extern DISC_CONST Row12 D_8009E3BC[6];
-extern DISC_CONST EndSprite D_8009E404[END_SPRITES];
+extern DISC_CONST EndSprite gEndSprites[END_SPRITES];
 
 /* -------------------------------------------------------- data_hud.c */
 
@@ -473,19 +473,19 @@ extern DISC_CONST VibrationStep D_8009E674[3];
 
 extern s16 gFxAuraType[2];
 extern MATRIX D_800C4750;
-extern MATRIX D_800C4770;
+extern MATRIX gIdentityMatrix;
 extern u16 D_800C4790[5][4];
 extern u16 D_800C47B8[8][4];
 extern u16 D_800C47F8[8][4];
 extern s16 D_800C4838;
 extern u16 D_800C483C[3];
 extern AuraMote D_800C4844[2][16];
-extern PrimUv D_800C49C4[3];
+extern PrimUv gShotGlowUvs[3];
 extern PrimUv D_800C49E8;
 extern PrimUv D_800C49F4;
 extern PrimUv D_800C4A00;
 extern PrimUv D_800C4A0C;
-extern PrimUv D_800C4A18;
+extern PrimUv gShotRingUv;
 extern PrimUv D_800C4A24;
 extern PrimUv D_800C4A30;
 extern PrimUv D_800C4A3C;
@@ -578,7 +578,7 @@ extern s32 D_800C790C[12];
 extern void (*gBattlePhaseFuncs[BATTLE_PHASES])(void)
    ;
 extern u32 *PS1_FIXED gFighterMotionData[2];
-extern s32 D_800C7968[2];
+extern s32 gEvadeBits[2];
 extern u32 *PS1_FIXED D_800C7970[4];
 extern u32 *PS1_FIXED D_800C7980[2];
 extern s32 D_800C7988[10][11];
@@ -596,7 +596,7 @@ extern s32 D_800C8CFC[7];
 extern u8 D_800C8D18[8];
 extern u8 D_800C8D20[8];
 extern void (*gCommandFuncs[7])(void);
-extern s32 D_800C8D44[2];
+extern s32 gFighterPushSlots[2];
 extern s32 D_800C8D4C[2];
 extern s32 D_800C8D54[2];
 extern s32 D_800C8D5C[7];
@@ -683,9 +683,9 @@ extern POLY_FT4 *D_800C9650[4];
 extern SVECTOR D_800C9660[34];
 extern SVECTOR D_800C9770[16];
 extern POLY_FT4 *D_800C97F0[4];
-extern SVECTOR D_800C9800[32];
-extern POLY_FT4 *D_800C9900[4];
-extern POLY_FT4 *D_800C9910[4];
+extern SVECTOR gShotRingVerts[32];
+extern POLY_FT4 *gShotRingPrims[4];
+extern POLY_FT4 *gShotGlowPrims[4];
 extern s16 D_800C9920;
 extern SVECTOR D_800C9930[58];
 extern s16 D_800C9B00;
@@ -694,22 +694,22 @@ extern void *D_800C9B70[4];
 extern s16 D_800C9B80;
 extern s16 D_800C9B90[48][4];
 extern void *D_800C9D10[4];
-extern s16 D_800C9D20;
-extern SVECTOR D_800C9D30[97];
-extern s16 D_800CA038;
-extern s16 D_800CA040[16][3];
-extern void *D_800CA0A0[4];
-extern s16 D_800CA0B0;
-extern s16 D_800CA0C0[80][4];
-extern void *D_800CA340[4];
+extern s16 gShotBeamVertCount;
+extern SVECTOR gShotBeamVerts[97];
+extern s16 gShotBeamTriCount;
+extern s16 gShotBeamTris[16][3];
+extern void *gShotBeamTriPrims[4];
+extern s16 gShotBeamQuadCount;
+extern s16 gShotBeamQuads[80][4];
+extern void *gShotBeamQuadPrims[4];
 extern void *D_800CA350[4];
 extern void *D_800CA360[4];
 extern void *D_800CA370[4];
-extern void *D_800CA380[4];
+extern void *gShotSmallRingPrims[4];
 extern SVECTOR D_800CA390[32];
 extern SVECTOR D_800CA490[32];
 extern SVECTOR D_800CA590[32];
-extern SVECTOR D_800CA690[16];
+extern SVECTOR gShotSmallRingVerts[16];
 extern s16 D_800CA710;
 extern SVECTOR D_800CA720[58];
 extern s16 D_800CA8F0;
@@ -741,7 +741,7 @@ extern void *D_800CB650[4];
 extern s16 D_800CB660;
 extern s16 D_800CB670[48][4];
 extern void *D_800CB7F0[4];
-extern POLY_FT4 *D_800CB800[4];
+extern POLY_FT4 *gShotStormPrims[4];
 extern POLY_FT4 *D_800CB810[4];
 extern POLY_FT4 D_800CB820[2];
 extern u8 D_800CB870[0x20000];
@@ -757,10 +757,10 @@ extern s16 D_800EBC18[2][50];
 extern s16 D_800EBCE0[2][10];
 extern SVECTOR D_800EBD08[32];
 extern s16 D_800EBE08[2][40];
-extern s16 D_800EBEA8[2];
+extern s16 gFxReflectFrame[2];
 extern s16 D_800EBEAC[2];
-extern UvList D_800EBEB0[20];
-extern s16 D_800EC040[10];
+extern UvList gFxUvList[20];
+extern s16 gFxUvSingle[10];
 extern s16 D_800EC054[2];
 extern s16 D_800EC058;
 extern s16 D_800EC05A;
@@ -794,7 +794,7 @@ extern s16 D_800EC6E0[2];
 extern s16 D_800EC6E4[2];
 extern s16 D_800EC6E8[2];
 extern s16 D_800EC6EC[2];
-extern void *D_800EC6F0;
+extern void *gFxCurPrim;
 extern s16 D_800EC6F4[2];
 extern s16 D_800EC6F8[6][2];
 extern s16 D_800EC738[2][24];
@@ -836,7 +836,7 @@ extern s16 D_800ED008[2];
 extern s16 D_800ED00C[2];
 extern POLY_FT4 *D_800ED010[4];
 extern SVECTOR D_800ED020;
-extern SVECTOR D_800ED028;
+extern SVECTOR gFxRot;
 extern SVECTOR D_800ED030[2][50];
 extern s16 D_800ED350[2][24];
 extern s16 gFxCritical[2];
@@ -857,7 +857,7 @@ extern s16 D_800ED660[2];
 extern s16 D_800ED664;
 extern SVECTOR D_800ED668[2];
 extern s16 D_800ED678[2];
-extern s16 D_800ED67C[2];
+extern s16 gShotFrame[2];
 extern SVECTOR D_800ED680[2];
 extern POLY_FT4 *D_800ED690[4];
 extern s16 gFxOn[30][2];
@@ -899,13 +899,13 @@ extern s32 gFlashLevel;
 extern s32 gCommands[2][2];
 extern s32 gBattleRound;
 extern s16 gFxSeq[2];
-extern CamSwing D_800EDB80;
+extern CamSwing gCamSwing;
 /* Battle_EndTwoPlayerWin (US) writes the entry 2 or 3 of gFxSeq, which has 2 entries. On the
-   PS1 that place is the first number of D_800EDB80. A host can put the two objects apart. */
+   PS1 that place is the first number of gCamSwing. A host can put the two objects apart. */
 #if defined(PSX) || defined(VERSION_JP)
 #define END_FX_SEQ(n) gFxSeq[n]
 #else
-#define END_FX_SEQ(n) (*((n) < 2 ? &gFxSeq[n] : (s16 *)&D_800EDB80 + ((n) - 2)))
+#define END_FX_SEQ(n) (*((n) < 2 ? &gFxSeq[n] : (s16 *)&gCamSwing + ((n) - 2)))
 #endif
 extern s32 gCommandInput[2][2];
 extern s32 D_800EDBA0;
@@ -928,14 +928,14 @@ extern void (*D_800EE0FC)(void);
 extern POLY_FT4 D_800EE100[2][5];
 extern POLY_FT4 D_800EE290[2][10];
 extern s32 gCommandUser;
-extern FighterStats D_800EE5B8[2];
+extern FighterStats gFighterStats[2];
 extern SVECTOR D_800EE640;
 extern DVECTOR D_800EE660[22][22];
 extern s32 gBattleTurn;
 extern FighterStatus gFighterStatus[2];
 extern s16 gAiMood[2];
 extern s32 D_800EEE4C;
-extern GsDOBJ2 D_800EEE50[2][20];
+extern GsDOBJ2 gFighterModels[2][20];
 extern ClipArea D_800EF0D0[2];
 extern s32 gCamMode;
 extern void (*D_800EF0EC)(void);
@@ -957,7 +957,7 @@ extern SVECTOR D_800FBA00;
 #ifndef VERSION_JP
 extern s32 gBattlePausedPhase;
 #endif
-extern ViewLine D_800FBA10;
+extern ViewLine gCamLine;
 #ifndef VERSION_JP
 extern s32 D_800FBA30;
 #endif

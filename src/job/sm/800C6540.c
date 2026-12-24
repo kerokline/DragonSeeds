@@ -44,24 +44,24 @@ void JunkShop_Init(void) {
     gSprites[3].my = 0xC;
     gSprites[3].scaley = 0;
     gSprites[2].scaley = 0;
-    Sprite_Init(&D_8010DB20, 0, 0x1C, 0, 0, 0x380, 0x1E4);
-    D_8010DB20.w = 0x10;
-    D_8010DB20.h = 0x10;
-    D_8010DB20.x = -8;
-    D_8010DB20.y = 0x58;
-    Sprite_Init(&D_8010D328, 0x1000000, 0xA, 0, 0, 0x2C0, 0x1F9);
-    D_8010D328.w = 0x68;
-    D_8010D328.h = 0x68;
-    D_8010D328.y = -0x4C;
+    Sprite_Init(&gDlgNextIconSprite, 0, 0x1C, 0, 0, 0x380, 0x1E4);
+    gDlgNextIconSprite.w = 0x10;
+    gDlgNextIconSprite.h = 0x10;
+    gDlgNextIconSprite.x = -8;
+    gDlgNextIconSprite.y = 0x58;
+    Sprite_Init(&gShopPictureSprite, 0x1000000, 0xA, 0, 0, 0x2C0, 0x1F9);
+    gShopPictureSprite.w = 0x68;
+    gShopPictureSprite.h = 0x68;
+    gShopPictureSprite.y = -0x4C;
     Sprite_Init(&D_8010DB48, 0, 0x1B, 0, 0x70, 0x380, 0x1E9);
     D_8010DB48.w = 0x40;
     D_8010DB48.h = 0x18;
     D_8010DB48.x = 0x30;
     for (i = 0; i < 2; i++) {
         D_8010DB48.y = i * 24 + 0x38;
-        GsSortSprite(&D_8010DB48, &gOt2[D_800972FC], 1);
+        GsSortSprite(&D_8010DB48, &gOt2[gActiveBuffer], 1);
     }
-    D_8010DAE0.attribute = 0x40000000;
+    gPanelBox.attribute = 0x40000000;
     Tim_LoadBackground(4);
     Portrait_Load(0);
     gSprites[7].x = 0x100;
@@ -72,18 +72,18 @@ void JunkShop_Init(void) {
     gSprites[9].y = -0x10;
     Text_Init();
     gShopMenuFrames = 0;
-    D_8010D322 = 0;
+    gShopSlideFrame = 0;
     gShopSlideStep = 0;
     gShopFrameCount = 0;
     gShopMenuOpen = 1;
     gShopMenuCursor = 0;
-    D_800FCEA4 = 3;
+    gJunkItemsLeft = 3;
     if (!((gSave[0].unk238 & 2) && gSave[0].unk320[0].unk2A[0] == 1 && gSave[0].unk320[0].unk2A[1] == 0) &&
         gSave[0].unk238 >= 2) {
         gSave[0].unk238 = 0;
     }
     if (gSave[0].unk238 == 0) {
-        D_8010D380 = 0;
+        gJunkItemCursor = 0;
         gJunkDayItems[0] = Rng_Range(10);
         gJunkDayItems[1] = Rng_Range(10);
         while (gJunkDayItems[0] == gJunkDayItems[1]) {
@@ -94,9 +94,9 @@ void JunkShop_Init(void) {
     } else {
         gShopGearKind = Rng_Range(2);
         n = Rng_Range(9);
-        D_8010D323 = (n + 0x29 - gShopGearKind * 11) * 2;
+        gShopGearIndex = (n + 0x29 - gShopGearKind * 11) * 2;
         Tim_LoadEntryAt((s16)n + (0x60 - gShopGearKind * 50), 0x280, 0, 0x2C0, 0x1F9);
-        D_8010D34C = 2;
+        gShopStockList = 2;
     }
     Dlg_ResetText();
     gChoiceCursor = 0;

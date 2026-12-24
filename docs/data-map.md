@@ -271,7 +271,7 @@ The tool looks for a twin of each game object, BSS included, in this order:
   are text lines (**inferred**).
 - **Cross-check.** Paired library and game functions of the same size give
   5,812 pairs of data references. 5,806 agree with the twin table. The other 6
-  are one symbol: `D_800972FC` (US), which LIBGS `GS_133` to `GS_135` read. On
+  are one symbol: `gActiveBuffer` (`0x800972FC`) (US), which LIBGS `GS_133` to `GS_135` read. On
   JP they read `0x8009AEEC`, and the region map gives JP `0x8009B958`. This is
   an open question, not examined.
 
@@ -357,7 +357,7 @@ for SM, and the exe. The exe lane must own each declaration of an exe object.
    `D_8005232C`, `D_80052358`, `D_8005236C` and `D_80052380`. The step number of
    a mode selects the entry. `D_8005232C` has functions of DM, O1 and SM. All
    overlays load at one address, so an address alone does not name a function.
-5. The 4 definitions in the last column: `D_80010140` (exe), `D_8009FB58` and
+5. The 4 definitions in the last column: `gOverlayBase` (`0x80010140`) (exe), `D_8009FB58` and
    `D_80106590` (SM), and one in DM.
 
 **A limit of the file order.** The game `.rodata` that is still asm is between

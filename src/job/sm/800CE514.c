@@ -48,7 +48,7 @@ void Breed_PhraseConfirm(void) {
 #ifdef VERSION_JP
         if (gSprites[6].r < 0x80) {
             gSprites[6].g = gSprites[6].b = gSprites[6].r += 8;
-            D_8010DAA0 = 0;
+            gLabSlideFrame = 0;
             D_8010DAF8.x = -0x154;
         } else if (gSprites[6].r == 0x80) {
 #else
@@ -56,7 +56,7 @@ void Breed_PhraseConfirm(void) {
             if (gPadPaused == 0) {
                 gSprites[6].r += 8;
             }
-            D_8010DAA0 = 0;
+            gLabSlideFrame = 0;
             D_8010DAF8.x = -0x154;
             gSprites[6].g = gSprites[6].b = gSprites[6].r;
         } else if (gSprites[6].r == 0x80) {
@@ -69,8 +69,8 @@ void Breed_PhraseConfirm(void) {
                     Shop_SlideDistance(0, gShopSlideStep);
             }
             if (D_8010DAF8.x < -0x90) {
-                D_8010DAA0++;
-                n = D_8010DAA0;
+                gLabSlideFrame++;
+                n = gLabSlideFrame;
                 D_8010DAF8.x = -n * n + n * 28 - 0x154;
             }
             Breed_DrawStats();

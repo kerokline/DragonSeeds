@@ -63,18 +63,18 @@ void Fx_BuildPrims(u8 *arg0) {
 
     Fx_ResetState();
     for (i = 0; i < 2; i++) {
-        if (D_800EE5B8[i].unk3C < 3) {
+        if (gFighterStats[i].unk3C < 3) {
             gFxSizeClass[i] = 0;
-        } else if (D_800EE5B8[i].unk3C < 5) {
+        } else if (gFighterStats[i].unk3C < 5) {
             gFxSizeClass[i] = 1;
-        } else if (D_800EE5B8[i].unk3C == 9) {
+        } else if (gFighterStats[i].unk3C == 9) {
             gFxSizeClass[i] = 4;
-        } else if (D_800EE5B8[i].unk3C < 10) {
+        } else if (gFighterStats[i].unk3C < 10) {
             gFxSizeClass[i] = 2;
         } else {
             gFxSizeClass[i] = 3;
         }
-        gFxType[i] = D_800EE5B8[i].unk0;
+        gFxType[i] = gFighterStats[i].unk0;
     }
     gFxPrimAlloc = D_800CB870;
     for (i = 0; i < 2; i++) {

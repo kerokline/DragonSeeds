@@ -10,7 +10,7 @@ void Snd_XaPositionCallback(u8 arg0, sptr arg1) {
     if (arg0 == 2) {
         v = DsPosToInt(arg1 + 5);
         if (v > 0) {
-            D_80092060 = v;
+            gXaPosition = v;
         }
     }
 }

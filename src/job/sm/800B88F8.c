@@ -29,7 +29,7 @@ void ForestFarewell_Run(void) {
     s32 i;
     GlyphS *arg;
 
-    if (D_8008A778.s.unk2 != 0) {
+    if (gSmScene.s.unk2 != 0) {
         Snd_LoadBgm(6);
         File_Load(D_8009DE74, PS1_ADDR(0x80160000));
         for (i = 14; i >= 0; i--) {
@@ -44,12 +44,12 @@ void ForestFarewell_Run(void) {
         Sprite_Set(7, 1, 0x1C0, 0x100, 0x1000000, 0x90, 0x10, 0xB0, 0xE0, 0, 0, 0x2C0, 0x1F2);
         Sprite_Set(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
         Sprite_Set(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
-        Tim_LoadBackground(D_800E48C4[4]);
-        Portrait_Load(D_800E48E4[4]);
+        Tim_LoadBackground(gTownBackgrounds[4]);
+        Portrait_Load(gTownPortraits[4]);
         Snd_PlayBgm(0);
         D_8009386C = 0;
         gSceneStep = 0;
-        D_8008A778.s.unk2 = 0;
+        gSmScene.s.unk2 = 0;
         gSave[0].unkC4A |= 1;
     }
     switch (gSceneState[1]) {
@@ -77,7 +77,7 @@ void ForestFarewell_Run(void) {
         if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             gSceneState[1]++;
         }
-        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&gDlgWindow, &gOt0[gActiveBuffer], 4);
         break;
     case 4:
         Fade_Start(0x10001, 0x20, 0x50000000, 0);
@@ -97,12 +97,12 @@ void ForestFarewell_Run(void) {
         } else {
             gSceneState[0] = 4;
         }
-        D_8008A778.w = 0x10001;
+        gSmScene.w = 0x10001;
         break;
     }
     Dlg_AnimateFace(0);
     Portrait_Draw(D_8010D230[0] - 8, -0x68, D_8010D230[2], 0x40);
     for (i = 0; i < 2; i++) {
-        GsSortSprite(&gSprites[i + 8], &gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[i + 8], &gOt3[gActiveBuffer], 1);
     }
 }

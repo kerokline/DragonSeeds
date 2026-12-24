@@ -59,19 +59,19 @@ void Breed_PhraseSelect(void) {
     }
     if (gDlgLineDone != 0 && gDlgTextDone != 0) {
         if (gShopFrameCount & 8) {
-            D_8010DB20.w = 8;
-            D_8010DB20.h = 8;
-            D_8010DB20.u = 0xD8;
+            gDlgNextIconSprite.w = 8;
+            gDlgNextIconSprite.h = 8;
+            gDlgNextIconSprite.u = 0xD8;
             for (; i < 2; i++) {
-                D_8010DB20.v = i * 8 - 0x70;
-                D_8010DB20.y = i * 40 - 0x38;
+                gDlgNextIconSprite.v = i * 8 - 0x70;
+                gDlgNextIconSprite.y = i * 40 - 0x38;
 #ifdef VERSION_JP
-                D_8010DB20.x = gBreedPhraseCursor * 64 - 0x74;
+                gDlgNextIconSprite.x = gBreedPhraseCursor * 64 - 0x74;
 #else
-                D_8010DB20.x = gBreedPhraseCursor * 60 - 0x70;
+                gDlgNextIconSprite.x = gBreedPhraseCursor * 60 - 0x70;
 #endif
                 if (!((D_80100BE8 >> 9) & 1)) {
-                    GsSortSprite(&D_8010DB20, &gOt3[D_800972FC], 1);
+                    GsSortSprite(&gDlgNextIconSprite, &gOt3[gActiveBuffer], 1);
                 }
             }
         }
@@ -93,7 +93,7 @@ void Breed_PhraseSelect(void) {
         spr.h = spr.w = 0x10;
         spr.x = -0x68;
         spr.y = 0x20;
-        GsSortSprite(&spr, &gOt3[D_800972FC], 1);
+        GsSortSprite(&spr, &gOt3[gActiveBuffer], 1);
     }
 #endif
     x = 0;
@@ -145,42 +145,42 @@ void Breed_PhraseSelect(void) {
         x += 8;
 #endif
     }
-    D_8010DAE0.attribute = 0x40000000;
+    gPanelBox.attribute = 0x40000000;
     for (i = 0; i < 3; i++) {
         if (gBreedPhraseCursor == i) {
-            D_8010DAE0.r = D_8010DAE0.g = D_8010DAE0.b = D_80100BE8;
+            gPanelBox.r = gPanelBox.g = gPanelBox.b = D_80100BE8;
         } else {
-            D_8010DAE0.r = D_8010DAE0.g = D_8010DAE0.b = 0;
+            gPanelBox.r = gPanelBox.g = gPanelBox.b = 0;
         }
 #ifdef VERSION_JP
         v = i * 64;
-        D_8010DAE0.x = (s16)(i % 2) * 16 + v - 0x90;
-        D_8010DAE0.y = -0x28;
-        D_8010DAE0.w = 0x40 - (s16)(i % 2) * 32;
-        D_8010DAE0.h = 0x10;
+        gPanelBox.x = (s16)(i % 2) * 16 + v - 0x90;
+        gPanelBox.y = -0x28;
+        gPanelBox.w = 0x40 - (s16)(i % 2) * 32;
+        gPanelBox.h = 0x10;
 #else
         switch (i) {
         case 0:
-            D_8010DAE0.x = -0x98;
-            D_8010DAE0.y = -0x28;
-            D_8010DAE0.w = 0x58;
-            D_8010DAE0.h = 0x10;
+            gPanelBox.x = -0x98;
+            gPanelBox.y = -0x28;
+            gPanelBox.w = 0x58;
+            gPanelBox.h = 0x10;
             break;
         case 1:
-            D_8010DAE0.x = -0x34;
-            D_8010DAE0.y = -0x28;
-            D_8010DAE0.w = 0x10;
-            D_8010DAE0.h = 0x10;
+            gPanelBox.x = -0x34;
+            gPanelBox.y = -0x28;
+            gPanelBox.w = 0x10;
+            gPanelBox.h = 0x10;
             break;
         case 2:
-            D_8010DAE0.x = -0x18;
-            D_8010DAE0.y = -0x28;
-            D_8010DAE0.w = 0x48;
-            D_8010DAE0.h = 0x10;
+            gPanelBox.x = -0x18;
+            gPanelBox.y = -0x28;
+            gPanelBox.w = 0x48;
+            gPanelBox.h = 0x10;
             break;
         }
 #endif
-        GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
+        GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
     }
     if (gDlgLineDone != 0 && gDlgTextDone != 0 && !((D_80100BE8 >> 9) & 1)) {
         if (BP_UNPAUSED) {

@@ -5,7 +5,7 @@
 # the same place, so name the smallest part, and give a cause that was measured or read in
 # the code. A difference in behavior also needs an entry in docs/DIVERGENCE.md.
 both  exe  D_80093708      LIBSND of the PS1 keeps its sequence table here. The native library has its own memory.
-both  exe  D_80092060      The position of the CD. It follows the time, and the loads take less time here.
+both  exe  gXaPosition      The position of the CD. It follows the time, and the loads take less time here.
 both  exe  D_80086358[0]   The status of the CD drive. It has the bit of an active read, which follows the time.
 both  exe  gModelCoords[*].sub  Battle_ClipFloorToHorizon gives the address of a local. It is a place in the stack. No code reads this member.
 both  exe  D_80092158[*].unk0  The tag of a GPU packet in an array of bytes, so the state file keeps the native link.

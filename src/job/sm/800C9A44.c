@@ -27,7 +27,7 @@ void JunkShop_OldGear(void) {
     ok = 0;
     if (gJunkShopStep < 0) {
         gJunkShopStep &= 0x7FFFFFFF;
-        if (gSave[0].unk320[0].unk28[0] <= D_8010D34C) {
+        if (gSave[0].unk320[0].unk28[0] <= gShopStockList) {
             D_8010D36A = 0;
             D_8010D36C = 1;
             gDlgText = D_800FFBC4;
@@ -87,30 +87,30 @@ void JunkShop_OldGear(void) {
                 gDlgLineDone = 0;
                 gChoiceCursor = 0;
                 gChoiceFrames = 0;
-                D_8010D322 = 0;
+                gShopSlideFrame = 0;
                 Tim_LoadEntryAt((gSave[0].unk320[0].unk6F[gShopGearKind & 1].unk0 >> 1) -
                                   (t = (gShopGearKind & 1) * 39 - 0x37),
                               0x280, 0, 0x2C0, 0x1F9);
             } else {
-                gSave[0].unk320[0].unk6F[gShopGearKind & 1].unk0 = D_8010D323;
+                gSave[0].unk320[0].unk6F[gShopGearKind & 1].unk0 = gShopGearIndex;
                 gJunkShopStep = 0x80000004;
-                D_800FCEA4 = 0;
+                gJunkItemsLeft = 0;
             }
         }
     }
     if (D_8010D36C != 0) {
-        if (D_8010D36A != 0 && D_8010D322 < 14) {
-            D_8010D322++;
+        if (D_8010D36A != 0 && gShopSlideFrame < 14) {
+            gShopSlideFrame++;
         }
-        D_8010DAE0.g = 0x32;
-        D_8010DAE0.b = 0x96;
-        D_8010DAE0.y = -0x48;
-        D_8010DAE0.r = 0;
-        D_8010DAE0.h = 0x68;
-        D_8010DAE0.w = 0x68;
-        D_8010D328.x = D_8010DAE0.x = (14 - D_8010D322) * (D_8010D322 - 14) - 0x70;
-        GsSortFastSprite(&D_8010D328, &gOt2[D_800972FC], 1);
-        GsSortBoxFill(&D_8010DAE0, &gOt2[D_800972FC], 1);
+        gPanelBox.g = 0x32;
+        gPanelBox.b = 0x96;
+        gPanelBox.y = -0x48;
+        gPanelBox.r = 0;
+        gPanelBox.h = 0x68;
+        gPanelBox.w = 0x68;
+        gShopPictureSprite.x = gPanelBox.x = (14 - gShopSlideFrame) * (gShopSlideFrame - 14) - 0x70;
+        GsSortFastSprite(&gShopPictureSprite, &gOt2[gActiveBuffer], 1);
+        GsSortBoxFill(&gPanelBox, &gOt2[gActiveBuffer], 1);
         if (D_8010D36A != 0) {
             if (gDlgTextDone != 0) {
                 ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
@@ -134,14 +134,14 @@ void JunkShop_OldGear(void) {
                 if (gPadPressed & SM_PAD_OK) {
                     Snd_PlaySe(1);
                     if (gChoiceCursor == 0) {
-                        gSave[0].unk320[0].unk6F[gShopGearKind & 1].unk0 = D_8010D323;
+                        gSave[0].unk320[0].unk6F[gShopGearKind & 1].unk0 = gShopGearIndex;
                         gSave[0].unk224 += D_8010D364;
                         if (gSave[0].unk224 > 99999999) {
                             gSave[0].unk224 = 99999999;
                         }
                         Snd_PlaySe(9);
                         gJunkShopStep = 0x80000004;
-                        D_800FCEA4 = 0;
+                        gJunkItemsLeft = 0;
                     } else {
                         gJunkShopStep = 0x8000000A;
                     }

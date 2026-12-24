@@ -18,19 +18,19 @@ void Card_DrawSaveInfo(s32 arg0) {
         Text_DrawGlyph(gMonthNames[n], n * 32 + 0x38 + arg0 * 160, 0x78, 3);
     }
     Sprite_Set(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
-    n = D_800922F0[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk28;
+    n = gCardFileInfo[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk28;
     Num_SplitDigits(&n, buf);
     for (n = 0; n < 4; n++) {
         gSprites[0].y = 0;
         gSprites[0].x = n * 8 - 0x88 + arg0 * 160;
         gSprites[0].u = gDigitUv[buf[n + 4]].unk0;
         gSprites[0].v = gDigitUv[buf[n + 4]].unk2;
-        GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[0], &gOt0[gActiveBuffer], 3);
     }
-    Text_DrawNumber(n = D_800922F0[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk2C, arg0 * 160 + 0x48, 0x78, 2);
-    Text_DrawNumber(n = D_800922F0[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk30, arg0 * 160 + 0x68, 0x78, 2);
+    Text_DrawNumber(n = gCardFileInfo[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk2C, arg0 * 160 + 0x48, 0x78, 2);
+    Text_DrawNumber(n = gCardFileInfo[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk30, arg0 * 160 + 0x68, 0x78, 2);
     for (n = 0; n < 6; n++) {
-        Text_DrawGlyph(D_800922F0[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk0[n], n * 16 + 0x20 + arg0 * 160, 0x68, 3);
+        Text_DrawGlyph(gCardFileInfo[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk0[n], n * 16 + 0x20 + arg0 * 160, 0x68, 3);
     }
 }
 #else
@@ -40,24 +40,24 @@ void Card_DrawSaveInfo(s32 arg0) {
     s32 i;
 
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-    n = D_800922F0[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk2C - 1;
+    n = gCardFileInfo[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk2C - 1;
     for (i = 0; i < 9; i++) {
         Text_DrawGlyph(gMonthNames[n][i], i * 8 + 0x10 + arg0 * 160, 0x79, 3);
     }
-    Text_DrawNumber(n = D_800922F0[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk30, arg0 * 160 + 0x58, 0x78, 2);
+    Text_DrawNumber(n = gCardFileInfo[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk30, arg0 * 160 + 0x58, 0x78, 2);
     Text_DrawGlyph(0x5AF, arg0 * 160 + 0x68, 0x77, 3);
     Sprite_Set(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
-    n = D_800922F0[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk28;
+    n = gCardFileInfo[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk28;
     Num_SplitDigits(&n, buf);
     for (n = 0; n < 4; n++) {
         gSprites[0].y = 0;
         gSprites[0].x = n * 8 - 0x30 + arg0 * 160;
         gSprites[0].u = gDigitUv[buf[n + 4]].unk0;
         gSprites[0].v = gDigitUv[buf[n + 4]].unk2;
-        GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[0], &gOt0[gActiveBuffer], 3);
     }
     for (n = 0; n < 10; n++) {
-        Text_DrawGlyph(D_800922F0[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk0[n], n * 8 + 0x28 + arg0 * 160, 0x68, 3);
+        Text_DrawGlyph(gCardFileInfo[arg0][gCardListCursors[arg0].unk0 + gCardListCursors[arg0].unk4].unk0[n], n * 8 + 0x28 + arg0 * 160, 0x68, 3);
     }
 }
 #endif

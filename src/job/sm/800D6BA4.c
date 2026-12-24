@@ -19,7 +19,7 @@ void Breed_DrawNumber(s32 arg0, s16 arg1, s16 arg2, u8 arg3) {
         d = arg0 % 10;
         sp.u = (d % 5) * 8 - 0x28;
         sp.v = (d / 5) * 16;
-        GsSortFastSprite(&sp, &gOt3[D_800972FC], 0);
+        GsSortFastSprite(&sp, &gOt3[gActiveBuffer], 0);
         sp.x -= 8;
         arg0 /= 10;
     }

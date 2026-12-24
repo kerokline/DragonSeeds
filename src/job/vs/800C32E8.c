@@ -28,7 +28,7 @@ void Fx_SeqAttack(void) {
         gFxSeq[gFxSeqFighter] &= 0x7FFF;
         gFxFrame[gFxSeqFighter] = 0;
         gFxAction[3][gFxSeqFighter] = 2;
-        if (D_8008D610[2] == 0) {
+        if (gBattleState[2] == 0) {
             gFxAction[3][gFxSeqFighter] = 1;
         }
         D_800EB870[gFxSeqFighter] = 0;
@@ -46,8 +46,8 @@ void Fx_SeqAttack(void) {
             }
         }
     }
-    if (D_8008D610[2] == 0 && gFxFrame[gFxSeqFighter] == 10 &&
-        !(gBattleFlags & D_800C7968[gFxSeqFighter ^ 1])) {
+    if (gBattleState[2] == 0 && gFxFrame[gFxSeqFighter] == 10 &&
+        !(gBattleFlags & gEvadeBits[gFxSeqFighter ^ 1])) {
         gFlashMode = 2;
         gFlashStep = 0x80;
         gFlashLevel = 0;

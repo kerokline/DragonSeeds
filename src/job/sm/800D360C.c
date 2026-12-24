@@ -77,7 +77,7 @@ s32 Shop_DrawMenu(Pos *arg0, s32 count, s32 sel, s32 lim) {
             p.x3 = -0x44;
             p.y3 = i * 24 - (0x4C - LIST_DY);
         }
-        GsSortPoly(&p, &gOt3[D_800972FC], 0);
+        GsSortPoly(&p, &gOt3[gActiveBuffer], 0);
         p.u0 = 0;
         p.v0 = 0x20;
         p.u1 = 0x50;
@@ -124,7 +124,7 @@ s32 Shop_DrawMenu(Pos *arg0, s32 count, s32 sel, s32 lim) {
         } else {
             p.clut = GetClut(0x380, 0x1E6);
         }
-        GsSortPoly(&p, &gOt3[D_800972FC], 0);
+        GsSortPoly(&p, &gOt3[gActiveBuffer], 0);
     }
     return p.y3 - p.y0 == 0x18;
 }

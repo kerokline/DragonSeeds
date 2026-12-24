@@ -195,7 +195,7 @@ unless the row says "near miss". All addresses are US.
 
 | Asm shows | Write | Where |
 |---|---|---|
-| A store kept before the load of a scalar global | Read the scalar as an array member (`D_8008D610[2]`, not `D_8008D618`). Through a struct or array, GCC 2.8.1 treats the two as not aliased. Measured: 136 differences went to 47, and then to 0. | `JOB/VS.X` `0x800C32E8`, `JOB/SM.X` `0x800C73E8` |
+| A store kept before the load of a scalar global | Read the scalar as an array member (`gBattleState[2]`, not `D_8008D618`). Through a struct or array, GCC 2.8.1 treats the two as not aliased. Measured: 136 differences went to 47, and then to 0. | `JOB/VS.X` `0x800C32E8`, `JOB/SM.X` `0x800C73E8` |
 | One offset register (`+0x320`) for two stores in each iteration | A 2D array: `X[0][i] = ...; X[1][i] = ...;` | `JOB/VS.X` `0x800BF71C` |
 | `lbu 0x38F(reg)`, with the constant folded into the offset | A nested struct, `D[p].arr[idx].field` | `JOB/VS.X` `0x800C32E8` |
 | A byte at `sym+1` with its own `%hi`/`%lo` | A separate symbol for that byte in the region map | `JOB/SM.X` `0x800CB2AC` |

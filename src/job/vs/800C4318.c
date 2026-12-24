@@ -43,7 +43,7 @@ void Battle_DrawArenaStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_FT4 *arg
             arg4->y2 = arg3;
             arg4->x3 = x + w;
             arg4->y3 = arg3;
-            GsSortPoly(arg4, &gOt3[D_800972FC], arg5);
+            GsSortPoly(arg4, &gOt3[gActiveBuffer], arg5);
         }
     }
 }

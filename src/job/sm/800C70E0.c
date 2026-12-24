@@ -22,8 +22,8 @@ void JunkShop_Menu(void) {
         gShopMenuCursor = 0;
         gShopMenuOpen = 0;
     }
-    if (D_8010D322 - 1U < 31) {
-        D_8010D322++;
+    if (gShopSlideFrame - 1U < 31) {
+        gShopSlideFrame++;
         if (gSave[0].unk238 == 0) {
             JunkShop_DrawItems();
         } else {

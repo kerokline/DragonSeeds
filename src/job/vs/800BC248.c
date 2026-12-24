@@ -31,7 +31,7 @@ void Battle_PlayRound(void) {
         if (b < a) {
             a = b;
         }
-        D_8008D610[20] = a;
+        gBattleState[20] = a;
         Cam_SelectMode(0);
         gFighterStatus[0].unk20 = gFighterStatus[0].unk0;
         gFighterStatus[1].unk20 = gFighterStatus[1].unk0;
@@ -51,25 +51,25 @@ void Battle_PlayRound(void) {
             gSprites[0].h = D_8009E3BC[gCommandInput[i][gBattleRound] - 1].h;
             gSprites[0].u += D_8009E3BC[gCommandInput[i][gBattleRound] - 1].u;
             gSprites[0].v += D_8009E3BC[gCommandInput[i][gBattleRound] - 1].v;
-            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
+            GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
             s0 = NAME_X2;
         }
     }
     for (i = 0; i < 2; i++) {
-        if (!(gBattleFlags & D_800C7968[i]) && gPendingDamage[i] != -1
-            && D_8008D610[20] == D_800C8D78[gCommands[i ^ 1][gBattleRound]]) {
-            gBattleFlags &= ~D_800C7968[i];
-            gModelCoords[i].coord.t[2] += D_8008D610[D_800C8D44[i]];
-            D_8008D610[D_800C8D44[i]] = 0;
+        if (!(gBattleFlags & gEvadeBits[i]) && gPendingDamage[i] != -1
+            && gBattleState[20] == D_800C8D78[gCommands[i ^ 1][gBattleRound]]) {
+            gBattleFlags &= ~gEvadeBits[i];
+            gModelCoords[i].coord.t[2] += gBattleState[gFighterPushSlots[i]];
+            gBattleState[gFighterPushSlots[i]] = 0;
             s0 = rand() & 1;
             Fighter_SetAnim(i, D_800C8DDC[s0]);
             gVibration[i].unk0 = D_800C8D94[gCommands[i ^ 1][gBattleRound]];
             b = gFighterStatus[i].unk0;
-            D_800EE5B8[i].unk34 = gPendingDamage[i];
+            gFighterStats[i].unk34 = gPendingDamage[i];
             gFighterStatus[i].unk0 -= gPendingDamage[i];
-            s0 = D_800EE5B8[0].unkC;
-            if (s0 < D_800EE5B8[1].unkC) {
-                s0 = D_800EE5B8[1].unkC;
+            s0 = gFighterStats[0].unkC;
+            if (s0 < gFighterStats[1].unkC) {
+                s0 = gFighterStats[1].unkC;
             }
             if (gFighterStatus[i].unk0 <= 0) {
                 gFighterStatus[i].unk0 = 0;
@@ -105,7 +105,7 @@ void Battle_PlayRound(void) {
     for (i = 0; i < 2; i++) {
         if (gFighterAnim[i].unk0 != 7 && gFighterAnim[i].unk0 != 10) {
             s0 = gCommands[i][gBattleRound];
-            if (D_8008D610[20] == D_800C8D5C[s0]) {
+            if (gBattleState[20] == D_800C8D5C[s0]) {
                 if (s0 == 3) {
                     a = rand() & 1;
                     s0 = D_800C8DE4[a];
@@ -119,7 +119,7 @@ void Battle_PlayRound(void) {
         }
     }
     for (i = 0; i < 2; i++) {
-        if (D_8008D610[20] == D_800C8DB0[n = gCommands[i][gBattleRound]] && gFxSeq[i] == -1) {
+        if (gBattleState[20] == D_800C8DB0[n = gCommands[i][gBattleRound]] && gFxSeq[i] == -1) {
             gFxSeq[i] = D_800C8DF4[n];
         }
     }
@@ -128,7 +128,7 @@ void Battle_PlayRound(void) {
     if (a < b) {
         a = b;
     }
-    if (a < D_8008D610[20] && gFighterAnim[0].unk0 == 0 && gFighterAnim[1].unk0 == 0
+    if (a < gBattleState[20] && gFighterAnim[0].unk0 == 0 && gFighterAnim[1].unk0 == 0
         && gPendingDamage[0] == -1 && gPendingDamage[1] == -1 && gModelRots[1].vy == 0
         && gModelRots[0].vy == 0x800) {
         gBattlePhase = 0x80000004;
@@ -141,7 +141,7 @@ void Battle_PlayRound(void) {
             gCommandInput[1][1] = -1;
             gBattlePhase = 0x80000003;
         }
-        if (D_8008D610[0] <= 0) {
+        if (gBattleState[0] <= 0) {
             gBattlePhase = 0x80000006;
             gBattleFlags &= ~0x4000;
             if (gFighterStatus[0].unk0 == gFighterStatus[1].unk0) {
@@ -156,9 +156,9 @@ void Battle_PlayRound(void) {
             gSeRequest[i] = D_800C8DD4[i];
         }
     }
-    D_8008D610[20]++;
-    if (--D_8008D610[0] < 0) {
-        D_8008D610[0] = 0;
+    gBattleState[20]++;
+    if (--gBattleState[0] < 0) {
+        gBattleState[0] = 0;
     }
     if (gEvadeState != 0) {
         Battle_UpdateEvade();

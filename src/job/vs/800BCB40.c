@@ -16,8 +16,8 @@ void Battle_EvadeRealign(void) {
             x = gModelCoords[2].coord.t[0];
             z = gModelCoords[2].coord.t[2];
             gEvadeState &= 0x7FFFFFFF;
-            D_8008D610[22] = 5;
-            r = D_8008D610[2] * 500 + 0x8FC;
+            gBattleState[22] = 5;
+            r = gBattleState[2] * 500 + 0x8FC;
             if (gModelCoords[1].coord.t[2] == 0) {
                 t = ((r * rsin(gModelRots[2].vy + 0x800)) >> 12) + x;
                 u = ((r * rcos(gModelRots[2].vy + 0x800)) >> 12) + z;
@@ -37,14 +37,14 @@ void Battle_EvadeRealign(void) {
             gModelCoords[2].coord.t[0] = x;
             gModelCoords[2].coord.t[2] = z;
         }
-        if (D_8008D610[22] >= 0) {
+        if (gBattleState[22] >= 0) {
             if (gModelRots[0].vy == 0x800 && gModelRots[1].vy != 0) {
                 gModelRots[1].vy -= 0x40;
                 if (gModelRots[1].vy > 0) {
                     return;
                 }
                 gModelRots[1].vy = 0;
-                D_8008D610[22] = -1;
+                gBattleState[22] = -1;
                 gEvadeState = 0;
                 gBattleFlags &= ~0x200;
             }
@@ -52,7 +52,7 @@ void Battle_EvadeRealign(void) {
                 gModelRots[0].vy += 0x40;
                 if (gModelRots[0].vy >= 0x800) {
                     gModelRots[0].vy = 0x800;
-                    D_8008D610[22] = -1;
+                    gBattleState[22] = -1;
                     gEvadeState = 0;
                     gBattleFlags &= ~0x400;
                 }

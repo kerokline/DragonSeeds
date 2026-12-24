@@ -20,7 +20,7 @@ void Shop_DrawNumber(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     if (arg0 == 0) {
         sp.u = 0xD8;
         sp.v = 0x20;
-        GsSortFastSprite(&sp, &gOt2[D_800972FC], 1);
+        GsSortFastSprite(&sp, &gOt2[gActiveBuffer], 1);
     } else {
         while (arg0 != 0) {
             d = arg0 % 10;
@@ -31,7 +31,7 @@ void Shop_DrawNumber(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
                 sp.u = d * 8 - 0x50;
                 sp.v = 0x30;
             }
-            GsSortFastSprite(&sp, &gOt2[D_800972FC], 1);
+            GsSortFastSprite(&sp, &gOt2[gActiveBuffer], 1);
             sp.x -= 8;
             arg0 /= 10;
         }

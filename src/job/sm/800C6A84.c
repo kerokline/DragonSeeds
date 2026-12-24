@@ -109,7 +109,7 @@ void JunkShop_Greet(void) {
             gSprites[6].w = 0x90;
             gSprites[6].x = -0x90;
             gSprites[6].y = -0x68;
-            GsSortFastSprite(&gSprites[6], &gOt3[D_800972FC], 1);
+            GsSortFastSprite(&gSprites[6], &gOt3[gActiveBuffer], 1);
         }
 #ifdef VERSION_JP
         /* JP has no test of unk323 and unk344 here. It reads unk238 as

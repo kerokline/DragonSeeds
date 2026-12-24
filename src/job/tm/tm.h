@@ -238,7 +238,7 @@ extern TradeWork D_800A8AC0[2];
 extern s32 gCardBothReady[1];
 extern u8 D_800A8AE4[12];
 extern ListCursor gCardListCursors[2];
-extern ModeStep D_800A8B10;
+extern ModeStep gTmSubStep;
 extern u8 D_800A8B18[0x18];
 #ifndef VERSION_JP
 extern s32 gCardPanelFlags[2];

@@ -57,7 +57,7 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/SM.X` | `Breed_Menu` `0x800CCD78` | `src/job/sm/800CCD78.c:56` | Dead code: `p = gSprites;` (`gSprites` is `0x80092170`) and two tests of `p`. It is not a block, but it has the weight tag. jump2 deletes the tests, and the address load stays with no use, as in retail. The source statement is not known. Round 14 (`r14-s4.md`). |
 | `JOB/SM.X` | `0x800D49EC` | `src/job/sm/800D49EC.c:53` | `sp48 = (u8)(mode >> 8);`. It is not a block, but it has the weight tag. The value is always 0, because `mode` is a `u8`. cse does not know the value, so loop 1 reads `sp48` from its spill slot, as in retail. A plain `sp48 = 0` makes the loop start a constant. Round 14 (`r14-s5.md`). |
 | `JOB/SM.X` | `0x800D6158` | `src/job/sm/800D6158.c:41` | `if (j != 0) { j = 0; }` before `D_8010DA78[0] = 0`. It is not a block, but it has the weight tag. The test leaves no code. It keeps the first `j = 0` alive, as in retail. The JP port moved it into the first block, and both discs use that place. Round 14 (`r14-s6.md`, `r14-jp-sm2.md`). |
-| `JOB/VS.X` | `0x800B4364` | `src/job/vs/800B4364.c:277` | A dead load, `sx = D_800ED67C[i];`. It is not a block, but it has the weight tag. Its `i * 2` is computed before the calls, as in retail. Rounds 12 and 14 (`r14-v3.md`). |
+| `JOB/VS.X` | `0x800B4364` | `src/job/vs/800B4364.c:277` | A dead load, `sx = gShotFrame[i];`. It is not a block, but it has the weight tag. Its `i * 2` is computed before the calls, as in retail. Rounds 12 and 14 (`r14-v3.md`). |
 | `JOB/VS.X` | `0x800C0508` | `src/job/vs/800C0508.c:33` | `do { x = *(s32 *)(p + 0x90); } while (0);` in the first loop. The loop notes keep the copy `q = p` after the load in sched1. About 100 scripted plain forms did not get below 5. Several places for the block give 0, so the code does not show the source form. Round 14 (`r14-v8.md`). |
 
 ## Count forms
@@ -118,7 +118,7 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 | Exe | `Fade_Start` `0x80014A68` | `src/main/80014A68.c:6` | The same word store, with the argument |
 | Exe | `Fade_Update` `0x80014790` | `src/main/80014790.c` | `D_8008A756`, `D_8008A75C` and `D_8008A760` are second names for `gFade.unk6`, `.unkC` and `.unk10`. With the members, cse joins the address with the pointer `f`, and the code is one instruction shorter. Since the BSS lane, each name is an `__asm__` name for a place in `gFade` on PS1 and a macro for the member on a host (`include/exe.h`). |
 | Exe | `Tex_Load` `0x8001A098` | `src/main/8001A098.c:34` | `TEX(i)` reads `gTextures` as volatile, for the dead loads of retail. The tag is `volatile`. |
-| `JOB/DM.X` | `0x800A1624` | `src/job/dm/800A1624.c:362`, `:414` | A struct copy of the blank text into `D_8008A858` |
+| `JOB/DM.X` | `0x800A1624` | `src/job/dm/800A1624.c:362`, `:414` | A struct copy of the blank text into `gSaveTitleName` (`0x8008A858`) |
 | `JOB/DM.X` | `0x800A35B4` | `src/job/dm/800A35B4.c:329` | The same struct copy |
 | `JOB/DM.X` | `Title_Menu` `0x8009E908` | `src/job/dm/8009E908.c` | `D_80092248` is a second name for `gSprites[6]`. With the member, the registers and one instruction differ. |
 | `JOB/DM.X` | `NameEntry_Reset` `0x800A5B1C` | `src/job/dm/800A5B1C.c:20` | A loop clears the four members of `gNameEntryCursor` as an array of `s32` |
@@ -130,8 +130,8 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 | `JOB/SM.X` | `Lab_Init`, `Nursery_MakeDragon`, `Breed_DrawStats` | `src/job/sm/sm.h` (`gNurseryBoosts`) | The two boosts are two `u8` objects, because GCC aligns an array to 4 bytes and they start at 2. The macro reads them as a struct with one array. A cast to an array gives 6 differences or more. |
 | `JOB/SM.X` | `Ending_DrawPoster` `0x800C5CC8` | `src/job/sm/800C5CC8.c:74` | A `(u8)` cast of `D_8010D300[0]`. The other functions read the table as `s16`. |
 | `JOB/SM.X` | `Breed_DrawTanks` `0x800D49EC` | `src/job/sm/800D49EC.c:221`, `:224` | `(u32)gShopFrameCount`. The other functions read it as `s32`. |
-| `JOB/VS.X` | `0x800B06F4`, `0x800B0918`, `0x800B1114`, `0x800B15B4` | `src/job/vs/800B06F4.c:22`, `800B0918.c:26`, `800B1114.c:33`, `800B15B4.c:40` | `BUFFER_NO` reads the library value `D_800972FC` as a struct member, so the loop reads it again in each pass |
-| `JOB/VS.X` | `0x800B9F70` | `src/job/vs/800B9F70.c:31` | Reads the low half of the word `D_8008D610[21]` |
+| `JOB/VS.X` | `0x800B06F4`, `0x800B0918`, `0x800B1114`, `0x800B15B4` | `src/job/vs/800B06F4.c:22`, `800B0918.c:26`, `800B1114.c:33`, `800B15B4.c:40` | `BUFFER_NO` reads the library value `gActiveBuffer` (`0x800972FC`) as a struct member, so the loop reads it again in each pass |
+| `JOB/VS.X` | `0x800B9F70` | `src/job/vs/800B9F70.c:31` | Reads the low half of the word `gBattleState[21]` |
 | `JOB/VS.X` | `0x800BCDE0` | `src/job/vs/800BCDE0.c:64` | The same half-word read |
 | `JOB/VS.X` | `Battle_EndTwoPlayerWin` `0x800BE254` | `src/job/vs/800BE254.c:25` | `BattleResult` gives words 6 and 7 of `gBattleCtx` as a member array. The plain index adds two instructions. |
 | `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:147` | Reads `gBattleSetup` as an array of `s16` |
@@ -139,7 +139,7 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 | `JOB/VS.X` | `0x800AC724` | `src/job/vs/800AC724.c:43` (US arm; the JP arm has the same cast in a macro, `:41`) | A cast reads `D_800EC7F8` as flat rows of `PrimFT4`, with an index past its 4 declared rows |
 | `JOB/VS.X` | `0x800AF0EC` | `src/job/vs/800AF0EC.c:110` | A cast reads the `void *` table `D_800CB650` as rows of `POLY_FT3` |
 | `JOB/DM.X`, `JOB/SM.X` (US) | 8 functions | `src/job/dm/800A35B4.c`; `src/job/sm/800A32D4.c`, `800A4D80.c`, `800A82FC.c`, `800AAFC0.c`, `800ADF18.c`, `800B5EDC.c`, `800B8EF0.c` | `D_80092150` is a second name for `D_80092148.unk8`. The code matches with the member, but the US link of these overlays has no symbol for `D_80092148`. |
-| `JOB/TM.X`, `JOB/VM.X` (US) | 4 functions | The files that use `D_800863AC` | The same condition: a second name for `D_80086360[].unk4C` |
+| `JOB/TM.X`, `JOB/VM.X` (US) | 4 functions | The files that use `D_800863AC` | The same condition: a second name for `gSession[].unk4C` |
 | `JOB/TM.X` (US) | `0x8009E1E8` | `src/job/tm/8009E1E8.c:615` | Reads `D_800A823C[2][4]` of `tm.h` as a flat array from row 0. With `[arg1][n]`, US uses other registers for the address and each block copy changes. JP matches with `[arg1][n]`. |
 | `JOB/TM.X` (US) | `0x800A35E8` | `src/job/tm/800A35E8.c:361` | The same view of `D_800A823C` |
 | `JOB/VM.X` (US) | `0x8009E290` | `src/job/vm/8009E290.c:695` | The same view, of `D_800AA738[2][4]` of `vm.h` |

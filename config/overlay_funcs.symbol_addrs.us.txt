@@ -28,4 +28,5 @@ Team_Run = 0x800A1A94; // type:func
 // JOB/TM.X
 Trade_Run = 0x800A61B0; // type:func
 // JOB/VS.X: exe code uses it.
+gFighterStats = 0x800EE5B8;
 Battle_RunFrame = 0x800B9644; // type:func

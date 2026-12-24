@@ -14,7 +14,7 @@ void Load_Sm(void) {
 #ifndef VERSION_JP
         gPadCheckMode = 1; /* JP does not set this. */
 #endif
-        File_Load(D_800100D8, PS1_ADDR(D_80010140));
+        File_Load(D_800100D8, PS1_ADDR(gOverlayBase));
         gStoryState.s.unk2 = 0;
     }
     if (File_ReadSync(1) == 0) {

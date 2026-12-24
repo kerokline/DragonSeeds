@@ -11,9 +11,9 @@ static inline void Fx_InitShotRings(s32 arg0) {
     PrimUv *src2;
     s32 i;
 
-    Fx_MakeRingUpright(D_800C9800, 400, 300, -200, 16);
-    src = &D_800C4A18;
-    for (i = 0, p = (POLY_FT4 *)D_800C9900[arg0 * 2]; i < 48; i++, p++) {
+    Fx_MakeRingUpright(gShotRingVerts, 400, 300, -200, 16);
+    src = &gShotRingUv;
+    for (i = 0, p = (POLY_FT4 *)gShotRingPrims[arg0 * 2]; i < 48; i++, p++) {
         p->tag = 0x09000000;
         p->code = 0x2E;
         *(u32 *)&p->u0 = src->unk0;
@@ -21,8 +21,8 @@ static inline void Fx_InitShotRings(s32 arg0) {
         *(u16 *)&p->u2 = src->unk8;
         *(u16 *)&p->u3 = src->unkA;
     }
-    p2 = (POLY_FT4 *)D_800C9900[arg0 * 2 + 1];
-    src2 = &D_800C4A18;
+    p2 = (POLY_FT4 *)gShotRingPrims[arg0 * 2 + 1];
+    src2 = &gShotRingUv;
     for (i = 0; i < 48; i++, p2++) {
         p2->tag = 0x09000000;
         p2->code = 0x2E;
@@ -59,14 +59,14 @@ void Fx_InitShotFireLarge(s32 arg0, u8 *arg1) {
         D_800CA350[k] = (POLY_FT4 *)q;
         D_800CA360[k] = q + 0x280;
         D_800CA370[k] = q + 0x3C0;
-        D_800CA380[k] = (POLY_FT4 *)(base + 0x1D00 + i * 0x140);
-        D_800C9900[k] = (POLY_FT4 *)(base + 0x1F80 + i * 0x780);
+        gShotSmallRingPrims[k] = (POLY_FT4 *)(base + 0x1D00 + i * 0x140);
+        gShotRingPrims[k] = (POLY_FT4 *)(base + 0x1F80 + i * 0x780);
     }
     gFxPrimAlloc += 0x2E80;
     Fx_MakeRingUpright(D_800CA390, 502, 192, -250, 16);
     Fx_MakeRingUpright(D_800CA490, 360, 180, -400, 8);
     Fx_MakeRingUpright(D_800CA590, 240, 140, -540, 8);
-    Fx_MakeRingUpright(D_800CA690, 40, 40, 0x1000, 8);
+    Fx_MakeRingUpright(gShotSmallRingVerts, 40, 40, 0x1000, 8);
     Fx_InitShotRings(arg0);
     for (i = 0; i < 2; i++) {
         k = arg0 * 2 + i;
@@ -81,7 +81,7 @@ void Fx_InitShotFireLarge(s32 arg0, u8 *arg1) {
             *(u16 *)&p->u2 = src->unk8;
             *(u16 *)&p->u3 = src->unkA;
         }
-        p2 = D_800CA380[k];
+        p2 = gShotSmallRingPrims[k];
         src2 = &D_800C4A3C;
         for (j2 = 0; j2 < 8; j2++, p2++) {
             p2->tag = 0x09000000;

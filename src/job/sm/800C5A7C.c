@@ -42,7 +42,7 @@ s32 Ending_ScrollText(Unk4 *arg0) {
         }
         D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = D_8010D300[i];
         if (D_8010DB48.y >= -0x77 && D_8010DB48.y < 0x78 && arg0[i].unk0 != 0) {
-            GsSortFastSprite(&D_8010DB48, &gOt2[D_800972FC], 1);
+            GsSortFastSprite(&D_8010DB48, &gOt2[gActiveBuffer], 1);
         }
     }
     return D_8010DB48.y < -0x87;

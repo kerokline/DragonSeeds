@@ -31,7 +31,7 @@ s32 Cd_ReadFileNoToc(char *name, u8 *dest) {
 
     path[0] = '\\';
     strcpy(path + 1, name);
-    strcat(path, (char *)D_8001012C);
+    strcat(path, (char *)gCdVersionSuffix);
 retry:
     if (CdControlB(0xE, D_80051948, 0) == 0) {
         goto retry;

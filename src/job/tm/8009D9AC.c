@@ -43,7 +43,7 @@ void Trade_Load(void) {
             DrawSync(0);
         }
         FntLoad(0x380, 0x100);
-        SetDumpFnt(FntOpen(0x10 - D_80086438, 0x10 - D_8008643C, 0x100, 0xC8, 0, 0x200));
+        SetDumpFnt(FntOpen(0x10 - gScreenCenterX, 0x10 - gScreenCenterY, 0x100, 0xC8, 0, 0x200));
         gTmStep.s.unk2 = 0;
     }
     Snd_PlayBgm(0);

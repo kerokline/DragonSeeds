@@ -153,7 +153,7 @@ loop:
         spr[6].g = 0x30;
         spr[6].r = 0x30;
     }
-    GsSortSprite(&D_80092248, &gOt2[D_800972FC], 0);
+    GsSortSprite(&D_80092248, &gOt2[gActiveBuffer], 0);
     /* REFACTOR(count): two steps give p one more reference, so it outranks i in global allocation */
     p += 4;
     p += 4;
@@ -163,14 +163,14 @@ loop:
     }
     Sprite_Set(6, 0, 0x340, 0, 0, gTitleItemRects[0x20], gTitleItemRects[0x21], gTitleItemRects[0x22], gTitleItemRects[0x23], gTitleItemRects[0x24], gTitleItemRects[0x25], 0x3A0, 0x1E0);
     gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x40;
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     Sprite_Set(6, 0, 0x340, 0, 0, gTitleItemRects[0x28], gTitleItemRects[0x29], gTitleItemRects[0x2A], gTitleItemRects[0x2B], gTitleItemRects[0x2C], gTitleItemRects[0x2D], 0x3A0, 0x1E0);
     gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x40;
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     Title_DrawItemFrame(0, gTitleItemRects[0x30], gTitleItemRects[0x31], gTitleItemRects[0x36]);
     Sprite_Set(6, 0, 0x340, 0, 0, gTitleItemRects[0x30], gTitleItemRects[0x31], gTitleItemRects[0x32], gTitleItemRects[0x33], gTitleItemRects[0x34], gTitleItemRects[0x35], 0x3A0, 0x1E0);
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
-    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
+    GsSortSprite(&gSprites[9], &gOt3[gActiveBuffer], 1);
 }
 #else
 void Title_Menu(void) {
@@ -334,7 +334,7 @@ loop:
         spr[6].g = 0x30;
         spr[6].r = 0x30;
     }
-    GsSortSprite(&D_80092248, &gOt2[D_800972FC], 0);
+    GsSortSprite(&D_80092248, &gOt2[gActiveBuffer], 0);
     /* REFACTOR(count): two steps give p one more reference, so it outranks i in global allocation */
     p += 4;
     p += 4;
@@ -344,14 +344,14 @@ loop:
     }
     Sprite_Set(6, 0, 0x340, 0, 0, gTitleItemRects[0x20], gTitleItemRects[0x21], gTitleItemRects[0x22], gTitleItemRects[0x23], gTitleItemRects[0x24], gTitleItemRects[0x25], 0x3A0, 0x1E0);
     gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x40;
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     Sprite_Set(6, 0, 0x340, 0, 0, gTitleItemRects[0x28], gTitleItemRects[0x29], gTitleItemRects[0x2A], gTitleItemRects[0x2B], gTitleItemRects[0x2C], gTitleItemRects[0x2D], 0x3A0, 0x1E0);
     gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x40;
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     Sprite_Set(6, 0, 0x340, 0, 0, 0x28, 0xD0, 0x38, 0x10, 0, 0xB0, 0x3A0, 0x1EB);
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     Sprite_Set(6, 0, 0x340, 0, 0, 0xE0, 0xB8, 0x48, 0x28, 0x50, 0x98, 0x3A0, 0x1EB);
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
-    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
+    GsSortSprite(&gSprites[9], &gOt3[gActiveBuffer], 1);
 }
 #endif

@@ -129,6 +129,6 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
         }
         Text_DrawNumber(j, a78, arg2 + 0x88, 2);
         Box_Set(0, 0x60000000, arg1 - 0x9C, arg2 - 0x74, 0x98, 0x98, 0x96, 0x32, 0);
-        GsSortBoxFill(gBoxes, &gOt0[D_800972FC], 4);
+        GsSortBoxFill(gBoxes, &gOt0[gActiveBuffer], 4);
     }
 }

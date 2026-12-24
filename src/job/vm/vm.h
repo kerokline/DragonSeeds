@@ -249,7 +249,7 @@ extern GlyphS D_800AB0AC[2][PANEL_LEN];
 extern GlyphS D_800AB0EC[2][PANEL_LEN];
 extern u8 gMenuFramePalettes[14];
 extern u8 D_800AB13C[4];
-extern ModeStep D_800AB140;
+extern ModeStep gVmSubStep;
 extern u8 D_800AB14C[0x14];
 #ifndef VERSION_JP
 extern s32 gCardPanelFlags[2];

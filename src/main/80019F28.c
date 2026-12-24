@@ -13,8 +13,8 @@ void Model_InitCoords(void) {
     GsInitCoordinate2(&gModelCoords[2], &gModelCoords[1]);
     GsInitCoordinate2(&gModelCoords[1], &gModelCoords[5]);
     for (i = 0; i < 100; i++) {
-        GsInitCoordinate2(&gModelCoords[0], &D_8008D8F8[0][i]);
-        GsInitCoordinate2(&gModelCoords[1], &D_8008D8F8[1][i]);
+        GsInitCoordinate2(&gModelCoords[0], &gModelPartCoords[0][i]);
+        GsInitCoordinate2(&gModelCoords[1], &gModelPartCoords[1][i]);
     }
     D_80092058.vz = 0;
     D_80092058.vy = 0;

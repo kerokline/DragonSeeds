@@ -99,7 +99,7 @@ void Nursery_MakeDragon(void) {
         }
         D_8010DB48.x = D_8009E134[gNurseryBoosts[i] - 1] - 0x90;
         D_8010DB48.y = ((gNurseryBoosts[i] - 1) % 3) * 24 - 0x30;
-        GsSortSprite(&D_8010DB48, &gOt3[D_800972FC], 0);
+        GsSortSprite(&D_8010DB48, &gOt3[gActiveBuffer], 0);
     }
     Breed_DrawStats();
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -144,18 +144,18 @@ void Nursery_MakeDragon(void) {
             len = i + 1;
         }
     }
-    D_8010DAE0.attribute = 0x40000000;
-    D_8010DAE0.x = -0x1A;
-    D_8010DAE0.r = D_8010DAE0.g = D_8010DAE0.b = 0;
-    D_8010DAE0.y = -0x60;
-    D_8010DAE0.w = 0x28;
-    D_8010DAE0.h = 0x18;
-    GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
-    D_8010DAE0.x = 0x16;
-    D_8010DAE0.y = -0x60;
-    D_8010DAE0.w = len * 16 + 8;
-    D_8010DAE0.h = 0x18;
-    GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
+    gPanelBox.attribute = 0x40000000;
+    gPanelBox.x = -0x1A;
+    gPanelBox.r = gPanelBox.g = gPanelBox.b = 0;
+    gPanelBox.y = -0x60;
+    gPanelBox.w = 0x28;
+    gPanelBox.h = 0x18;
+    GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
+    gPanelBox.x = 0x16;
+    gPanelBox.y = -0x60;
+    gPanelBox.w = len * 16 + 8;
+    gPanelBox.h = 0x18;
+    GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
     Breed_DrawSpecies();
     if (D_8010D414 == 1 && gDlgText == gDlgEmptyLine) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
@@ -486,7 +486,7 @@ void Nursery_MakeDragon(void) {
         }
         D_8010DB48.x = D_8009E134[gNurseryBoosts[i] - 1] - 0x90;
         D_8010DB48.y = ((gNurseryBoosts[i] - 1) % 3) * 24 - 0x30;
-        GsSortSprite(&D_8010DB48, &gOt3[D_800972FC], 0);
+        GsSortSprite(&D_8010DB48, &gOt3[gActiveBuffer], 0);
     }
     Breed_DrawStats();
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -538,18 +538,18 @@ void Nursery_MakeDragon(void) {
             len = i + 1;
         }
     }
-    D_8010DAE0.attribute = 0x40000000;
-    D_8010DAE0.x = -0x1A;
-    D_8010DAE0.r = D_8010DAE0.g = D_8010DAE0.b = 0;
-    D_8010DAE0.y = -0x60;
-    D_8010DAE0.w = 0x28;
-    D_8010DAE0.h = 0x18;
-    GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
-    D_8010DAE0.x = 0x16;
-    D_8010DAE0.y = -0x60;
-    D_8010DAE0.w = len * 8 + 8;
-    D_8010DAE0.h = 0x18;
-    GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 0);
+    gPanelBox.attribute = 0x40000000;
+    gPanelBox.x = -0x1A;
+    gPanelBox.r = gPanelBox.g = gPanelBox.b = 0;
+    gPanelBox.y = -0x60;
+    gPanelBox.w = 0x28;
+    gPanelBox.h = 0x18;
+    GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
+    gPanelBox.x = 0x16;
+    gPanelBox.y = -0x60;
+    gPanelBox.w = len * 8 + 8;
+    gPanelBox.h = 0x18;
+    GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
     Breed_DrawSpecies();
     if (D_8010D414 == 1 && gDlgText == gDlgEmptyLine) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);

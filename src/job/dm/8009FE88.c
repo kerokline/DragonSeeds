@@ -174,8 +174,8 @@ void Debug_ViewModels(void) {
     FntPrint(D_8009D900, D_800C2588);
     Snd_UpdateXa();
     FntPrint(D_8009D908, D_800922E0);
-    FntPrint(D_8009D910, D_80092060);
+    FntPrint(D_8009D910, gXaPosition);
     FntPrint(D_8009D918, D_80091DF0);
     FntPrint(D_8009D920, gXaDone);
-    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[9], &gOt3[gActiveBuffer], 1);
 }

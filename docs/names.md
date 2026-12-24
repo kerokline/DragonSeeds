@@ -283,10 +283,6 @@ Rules that this pass added:
 
 Not named:
 
-- VS `D_800EE5B8` (the values of the two fighters). The C of the exe uses
-  this name too.
-- `D_800972FC` (exe): the index of the active draw buffer. It is a
-  library object.
 - The static functions of the PsyQ library ([`sdk.md`](sdk.md), "What has
   no name"). They are the only functions with a splat name now.
 
@@ -966,6 +962,121 @@ that did not clearly agree. It did not read each function again.
   `Snd_PlayXa`.
 - The docs used 853 splat names for functions and objects that have a name.
   They use the names now.
+
+## The most-used objects
+
+Status: **measured** 2026-12-24 on the US disc where a row says "read",
+from the matched C. A row that says "inferred" gives its reason. No name
+is checked in the game. After the renames, `make` and `make VERSION=jp`
+rebuild all 16 images to their retail SHA-1.
+
+This pass looked at each object with a splat name that five or more C
+files use. The files that define the objects count too, and headers do
+not. There are 103: 88 have a name now, and 15 are in the table after
+this one.
+
+| Image | Name | US address | JP address | Evidence |
+|---|---|---|---|---|
+| exe | `gActiveBuffer` | `0x800972FC` | `0x8009B958` | read: `GsSwapDispBuff` changes it between 0 and 1, and the native `GsGetActiveBuff` returns it. The game uses it as the index of each ordering table. It is an object of LIBGS, so this is our name for what it does. The PsyQ name is not confirmed |
+| exe | `gBattleState` | `0x8008D610` | `0x80098D70` | read: 30 words of the battle, which the battle functions of VS use. [`battle-systems.md`](battle-systems.md) has the words with a known meaning |
+| exe | `gSmScene` | `0x8008A778` | `0x8009903C` | read: `Sm_Main` calls `gSmSceneFuncs` with it. The upper half is the flag of a new scene ([`town.md`](town.md)) |
+| exe | `gDlgWindow` | `0x80092078` | `0x80091158` | read: `Dlg_InitWindow` sets its corners and colors, and the scenes draw it behind the text |
+| exe | `gCardFileInfo` | `0x800922F0` | `0x80097E68` | read: one record for each save file of each card: the name that the lists show, and the values of the save panel |
+| exe | `gCardFileDirIndex` | `0x800920A0` | `0x80091950` | read: the loads fill it with the `gCardDir` index of each save file, and use it to get the file name |
+| exe | `gOptMenuPad` | `0x800938A8` | `0x80097E14` | read: `OptMenu_Run` copies `gPadPressed` to it, and clears it or removes START. All pages of the option menu test it |
+| exe | `gOptMenuTex` | `0x800938B0` | `0x80099590` | read: `OptMenu_Run` stores its texture argument in it, and each page gives it to `Tex_SetSprite` |
+| exe | `gModelScale` | `0x8008C880` | `0x8008F560` | read: each user writes the three scales and gives it to `ScaleMatrix` |
+| exe | `gXaVolume` | `0x800937C4` | `0x8009B984` | read: the `CdlATV` that the `Snd_` functions fill from the music volume, or with 0 |
+| exe | `gSession` | `0x80086360` | `0x80091FE0` | read: the record type is `SessionRec`. It has the file name of the loaded save for each player, and a flag that a new game sets to 1 |
+| exe | `gLzssWork` | `0x8008AA98` | `0x80092160` | read: the ring, the position and the active flag of the LZSS decoder |
+| exe | `gLzssDest` | `0x8008AA8C` | `0x80092154` | read: `Lzss_GetDest` returns it, and the decoder writes there |
+| exe | `gLzssRemaining` | `0x8008AA80` | `0x80092148` | read: `Lzss_GetRemaining` returns it while the decoder is active |
+| exe | `gSaveTitleName` | `0x8008A858` | `0x8009AEC8` | read: `Save_Run` and `Card_RunSavePanel` add it to the end of the title of a save file ([`save.md`](save.md)) |
+| exe | `gScreenCenterX` | `0x80086438` | `0x800920B0` | read: half of the screen width, the first argument of `GsSetOrign` |
+| exe | `gScreenCenterY` | `0x8008643C` | `0x800920B4` | read: half of the screen height, the second argument of `GsSetOrign` |
+| exe | `gVsLoadPending` | `0x8008A748` | `0x80098D68` | read: the functions that start a battle set it to 1. `Load_Vs` then loads `JOB/VS.X` and sets it to 0 |
+| exe | `gNormalSpeed` | `0x800884A4` | `0x8009594C` | read: if it is 0, the main loop waits 3 vblanks, not 2, and does not clear the picture. Only an evade sets it to 0 ([`frame-rate.md`](frame-rate.md)) |
+| exe | `gOverlayBase` | `0x80010140` | `0x800100D8` | read: the address that each `Load_` function gives to `File_Load` |
+| exe | `gSeqIds` | `0x800922E8` | `0x80097DE0` | read: the result of `SsSeqOpen` for each sound slot |
+| exe | `gSndLoaded` | `0x80092118` | `0x800919C8` | read: the kind (0 a sound bank, 1 music) and the number of the data in each sound slot, or -1. The load functions return at once if it agrees |
+| exe | `gVabOpen` | `0x80092168` | `0x800959B8` | read: 1 when a slot has an open VAB. `Snd_Unload` tests it before `SsVabClose` |
+| exe | `gSeqOpen` | `0x8009216C` | `0x800959EC` | read: 1 when a slot has an open sequence. `Snd_Unload` tests it before `SsSeqClose` |
+| exe | `gXaPosition` | `0x80092060` | `0x8008E808` | read: `Snd_XaPositionCallback` stores the position of the disc in it, and `Snd_UpdateXa` compares it with the ends of the stream |
+| exe | `gModelPartCoords` | `0x8008D8F8` | `0x80060968` | read: 100 coordinate systems for each model. Their parent is `gModelCoords`, and the parts of the models point to them |
+| exe | `gHostPresent` | `0x8005193C` | `0x8004FDE0` | read: `Host_IsPresent` stores its result in it. -1 is "not tested" |
+| exe | `gOt2Point` | `0x8008A848` | `0x8009ADDC` | read: `Gfx_InitOts` and `Game_Main` give it to `GsClearOt` as the point of `gOt2`. Two functions of VS also use it to select a place in `gOt0` |
+| exe | `gDeviceSeparator` | `0x80010124` | `0x800100BC` | read: the character between the device and the path of a file name. `find` looks for it |
+| exe | `gCdVersionSuffix` | `0x8001012C` | `0x800100C4` | read: the version that ISO 9660 has at the end of a file name. The `Cd_` functions add it |
+| SM | `gPanelBox` | `0x8010DAE0` | `0x800FC448` | read: the box behind the panels of the two shops and the Clone Lab. Each user sets its place, size and color |
+| SM | `gShopStockList` | `0x8010D34C` | `0x800FC3E8` | read: which of the three lists of the weapon shop is shown ([`panels.md`](panels.md)). The junk shop sets it to 2 |
+| SM | `gShopGearIndex` | `0x8010D323` | `0x800FC228` | read: the selected gear: a row of the list in the weapon shop, and the number of the gear in the junk shop |
+| SM | `gShopSlideFrame` | `0x8010D322` | `0x800FC148` | read: the frame count that the shops give to `Shop_SlidePos` |
+| SM | `gJunkItemCursor` | `0x8010D380` | `0x800FB9D0` | read: the index into `gJunkDayItems`, 0 or 1 |
+| SM | `gShopDlgWindow` | `0x8010DAB8` | `0x800FC230` | read: `Shop_DrawHost` and `Lab_RunRoom` set it to the dialogue window. `Biobank_Cells` uses the same object for the cell frames |
+| SM | `gDlgNextIconSprite` | `0x8010DB20` | `0x800FC4A0` | read: the sprite of `Dlg_DrawNextIcon`. Some menus use it for a small arrow |
+| SM | `gShopPictureSprite` | `0x8010D328` | `0x800FC2C8` | inferred: a sprite of 104 by 104, which moves with the panel of a gear or an item |
+| SM | `gShopWeaponStock` | `0x800F8750` | `0x800EF550` | read: the weapons of each of the three lists ([`panels.md`](panels.md)) |
+| SM | `gShopReflectorStock` | `0x800F8768` | `0x800EF568` | read: the same for the reflectors |
+| SM | `gJunkItemsLeft` | `0x800FCEA4` | `0x800F2244` | read: 3 when the two items of the day are there, 1 or 2 when one is left, and 0 when both are sold |
+| SM | `gNameEntryX` | `0x80100BDC` | `0x800F4A5C` | read: `Breed_NameDragon` moves it from `0x240` to `0x140`, and gives it to `NameEntry_Update` as the x position |
+| SM | `gLabSlideFrame` | `0x8010DAA0` | `0x800FC0E0` | read: the frame count that the Clone Lab gives to `Shop_SlidePos` |
+| SM | `gShopWeaponPicBase` | `0x8009E0DC` | `0x8009C74C` | read: the first picture of each kind of weapon. The sum with `gShopWeaponStock` is the entry for `Tim_LoadEntryAt` |
+| SM | `gShopReflectorPicBase` | `0x8009E0E0` | `0x8009C750` | read: the same for the reflectors |
+| SM | `gPanelGlyphs` | `0x800E4680` | `0x800E026C` | read: single glyphs that the panels draw |
+| SM | `gModelForms` | `0x800E4694` | `0x800E0280` | read: the model of each kind and stage. The bytes are those of `gModelForms` of `JOB/VM.X` |
+| SM | `gTownPortraits` | `0x800E48E4` | `0x800E0460` | read: the argument of `Portrait_Load` for each place of the town |
+| SM | `gTownBackgrounds` | `0x800E48C4` | `0x800E0440` | read: the argument of `Tim_LoadBackground` for each place of the town |
+| SM | `gMuscleFlameSprites` | `0x8010DCC0` | `0x800FC2F0` | inferred: `MuscleGame_StepFlames` gives them a new picture each frame. The result of the muscle game draws them, and a cut candle moves its own one |
+| SM | `gMuscleTargetSprites` | `0x8010DFA8` | `0x800FC760` | read: `MuscleGame_DrawTarget` draws them. The first one has the digit of the target time |
+| SM | `gMuscleCoverSprites` | `0x8010DB78` | `0x800FC0F8` | read: `MuscleGame_DrawCover` draws them |
+| SM | `gMiniGameButtonIcons` | `0x8010DE18` | `0x800FC548` | read: the sprites of `MuscleGame_DrawSlashIcon`, `MuscleGame_DrawConfirmIcon`, `SpecialGame_DrawPickIcon` and `SpecialGame_DrawStartIcon` |
+| SM | `gMiniGameScoreSprites` | `0x8010DD30` | `0x800FC368` | inferred: the digit of a score and the sign after it, at the same place in the two games. Entry 2 is the first digit of a score of 10 |
+| SM | `gMiniGameScoreDigits` | `0x8010CDF0` | `0x800FB5D8` | inferred: the picture of each digit in `gMiniGameScoreSprites` |
+| SM | `gMuscleTargetDigits` | `0x8010CDFC` | `0x800FB5E4` | read: the picture of each digit in `gMuscleTargetSprites` |
+| VS | `gFighterStats` | `0x800EE5B8` | `0x800EC130` | read: the fixed values of the two fighters ([`battle.md`](battle.md)). The C of the exe uses it too |
+| VS | `gFxUvList` | `0x800EBEB0` | `0x800E9F80` | read: `Fx_ReadUv` and `Fx_ReadUvFace` fill it with texture places, and the `Fx_Init` functions copy them to the polygons |
+| VS | `gFxUvSingle` | `0x800EC040` | `0x800EA110` | read: the same for `Fx_ReadUvSingle`, with one place |
+| VS | `gFxRot` | `0x800ED028` | `0x800EB6C8` | read: each user writes three angles and gives it to `RotMatrixZYX` or `RotMatrixYXZ` |
+| VS | `gFxCurPrim` | `0x800EC6F0` | `0x800EA7EC` | read: the address of the polygon that an effect function fills |
+| VS | `gFighterModels` | `0x800EEE50` | `0x800ECB20` | read: `Fighter_InitModels` links the parts of the model of each fighter to it |
+| VS | `gShotRingPrims` | `0x800C9900` | `0x800C79B8` | read: the 48 polygons of three rings, for `Fx_DrawRing16` |
+| VS | `gShotRingVerts` | `0x800C9800` | `0x800C78B8` | read: `Fx_MakeRingUpright` makes the points of the ring here, and `Fx_DrawRing16` draws them |
+| VS | `gShotSmallRingVerts` | `0x800CA690` | `0x800C8748` | read: the same for the ring of 8 points and `Fx_DrawRing8` |
+| VS | `gShotSmallRingPrims` | `0x800CA380` | `0x800C8438` | read: the 8 polygons of that ring |
+| VS | `gShotRingUv` | `0x800C4A18` | `0x800C2B40` | read: the texture place of the polygons of the rings |
+| VS | `gCamSwing` | `0x800EDB80` | `0x800EAAC0` | read: the angle, height and distance of the slow camera movement. `Cam_StepOrbit` changes it |
+| VS | `gEvadeBits` | `0x800C7968` | `0x800C5A7C` | read: the bit of `gBattleFlags` that says that a fighter evades ([`battle.md`](battle.md)) |
+| VS | `gIdentityMatrix` | `0x800C4770` | `0x800C2898` | read: the diagonal is 1.0 (`0x1000`), and all else is 0. The effects copy it before they set a matrix |
+| VS | `gShotFrame` | `0x800ED67C` | `0x800ECA70` | read: the frame count of the shot of each fighter. 0 starts the shot |
+| VS | `gEndSprites` | `0x8009E404` | `0x8009C824` | read: the place, the size and the texture offset of each sprite of the four functions that end a battle |
+| VS | `gCamLine` | `0x800FBA10` | `0x800F9AC0` | read: the view point and the reference point of the camera, which `Cam_StoreView` copies from `gCamView` |
+| VS | `gShotStormPrims` | `0x800CB800` | `0x800C98B8` | read: the polygons that only the storm shots make |
+| VS | `gFighterPushSlots` | `0x800C8D44` | `0x800C6DF8` | read: the index in `gBattleState` of the distance that a fighter moves in the next frame |
+| VS | `gShotBeamVertCount` | `0x800C9D20` | `0x800C7DD8` | read: the argument of `Fx_DrawBeamMesh`: the count of the points |
+| VS | `gShotBeamVerts` | `0x800C9D30` | `0x800C7DE8` | read: the same: the points |
+| VS | `gShotBeamTriCount` | `0x800CA038` | `0x800C80F0` | read: the same: the count of the faces of 3 points |
+| VS | `gShotBeamTris` | `0x800CA040` | `0x800C80F8` | read: the same: the faces of 3 points |
+| VS | `gShotBeamTriPrims` | `0x800CA0A0` | `0x800C8158` | read: the same: the polygons of these faces |
+| VS | `gShotBeamQuadCount` | `0x800CA0B0` | `0x800C8168` | read: the same: the count of the faces of 4 points |
+| VS | `gShotBeamQuads` | `0x800CA0C0` | `0x800C8178` | read: the same: the faces of 4 points |
+| VS | `gShotBeamQuadPrims` | `0x800CA340` | `0x800C83F8` | read: the same: the polygons of these faces |
+| VS | `gShotGlowPrims` | `0x800C9910` | `0x800C79C8` | inferred: one flat polygon with its center on a point of the shot. "Glow" is a guess from its shape |
+| VS | `gShotGlowUvs` | `0x800C49C4` | `0x800C2AEC` | inferred: the texture place of that polygon for each of the three elements |
+| VS | `gFxReflectFrame` | `0x800EBEA8` | `0x800E9F68` | read: the frame count of effect 8, the burst of a reflector, from 0 to 23 |
+| TM | `gTmSubStep` | `0x800A8B10` | `0x800A60E8` | read: the step inside a step of `gTmStep`. Each step function starts it at 0 |
+| VM | `gVmSubStep` | `0x800AB140` | `0x800A89F0` | read: the same for `gVmStep` |
+
+These 15 objects keep the splat name:
+
+| Image | Object | Why |
+|---|---|---|
+| exe | `D_80092150`, `D_800863AC` | Each is a second name for a member of a struct ([`refactor-targets.md`](refactor-targets.md)). Remove it. Do not give it a name |
+| CM, TM, VM, VS | `D_8009D718` | It is the first address of each overlay, so each one has another object there |
+| SM | `D_8010D230` | Each scene uses these words for its own purpose |
+| SM | `D_8010DBC0`, `D_8010DC50`, `D_8010DDA0`, `D_8010DDF0`, `D_8010DE60`, `D_8010DEA8`, `D_8010DF18` | The two training games use these sprites for different pictures |
+| SM | `D_8010DB48`, `D_8010DAF8` | The shops, the Clone Lab and, for the first one, the ending use these sprites for different pictures |
+| SM (JP only) | `D_800E0318_jp` | One glyph for each unit of the date. `tools/rename.py` takes US names only |
+| VS | `D_800EB870` | Five functions write it. No C reads it |
 
 ## The owner's account
 

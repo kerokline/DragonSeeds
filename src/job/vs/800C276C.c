@@ -42,20 +42,20 @@ void Battle_DrawArena(void) {
     s32 v;
     /* REFACTOR(weight): retail keeps the strip x offset and the FT4 pointer of
        the last loop in one pseudo (s4 in both). Two plain locals put the offset
-       in t1 and move the D_800972FC base from s6 to s4 (10 rows). */
+       in t1 and move the gActiveBuffer base from s6 to s4 (10 rows). */
     union { s32 n; POLY_FT4 *q; } y;
     POLY_GT4 *p;
 
-    i = D_800FBA10.unkC;
-    x = D_800FBA10.unk14;
+    i = gCamLine.unkC;
+    x = gCamLine.unk14;
     j = 0x4B0;
     if (i < 0) {
         j = -0x4B0;
     }
     j = (i + j) / 0x960;
-    w = (D_8008D610[14] & 0xFFFF0000) + j;
+    w = (gBattleState[14] & 0xFFFF0000) + j;
     j = 0x4B0;
-    D_8008D610[14] = w;
+    gBattleState[14] = w;
     if (x < 0) {
         j = -0x4B0;
     }
@@ -63,7 +63,7 @@ void Battle_DrawArena(void) {
     v = (w & 0xFFFF) + (j << 16);
     i = (s16)v * 0x960;
     x = (v >> 16) * 0x960;
-    D_8008D610[14] = v;
+    gBattleState[14] = v;
     D_800F0520.coord.t[0] = i;
     D_800F0520.coord.t[1] = 0;
     D_800F0520.coord.t[2] = x;
@@ -88,7 +88,7 @@ void Battle_DrawArena(void) {
     }
 
     c = 0;
-    p = D_800F06B8[D_800972FC];
+    p = D_800F06B8[gActiveBuffer];
     for (k = 0; k < 2; k++) {
         for (j = 0; j < 21; j++) {
             for (i = c; i < 21; p += 2, i += 2) {
@@ -96,8 +96,8 @@ void Battle_DrawArena(void) {
                     ARENA_ROW(j)[i + 1].vx < -0xA0 && ARENA_ROW(j + 1)[i + 1].vx < -0xA0) {
                     continue;
                 }
-                if (ARENA_ROW(j)[i].vy < D_8008D610[7] && ARENA_ROW(j + 1)[i].vy < D_8008D610[7] &&
-                    ARENA_ROW(j)[i + 1].vy < D_8008D610[7] && ARENA_ROW(j + 1)[i + 1].vy < D_8008D610[7]) {
+                if (ARENA_ROW(j)[i].vy < gBattleState[7] && ARENA_ROW(j + 1)[i].vy < gBattleState[7] &&
+                    ARENA_ROW(j)[i + 1].vy < gBattleState[7] && ARENA_ROW(j + 1)[i + 1].vy < gBattleState[7]) {
                     continue;
                 }
                 if (ARENA_ROW(j)[i].vx > 0xA0 && ARENA_ROW(j + 1)[i].vx > 0xA0 &&
@@ -136,59 +136,59 @@ void Battle_DrawArena(void) {
                 x = ARENA_ROW(j + 1)[i + 1].vy;
                 p->x3 = ARENA_ROW(j + 1)[i + 1].vx;
                 p->y3 = x;
-                GsSortPoly(p, &gOt2[D_800972FC], 0);
+                GsSortPoly(p, &gOt2[gActiveBuffer], 0);
             }
             c ^= 1;
         }
         c = 1;
-        p = D_800F06B8[D_800972FC];
+        p = D_800F06B8[gActiveBuffer];
         p++;
     }
 
-    s = rsin(D_8008D610[5] - D_8008D610[10]);
-    D_8008D610[10] = D_8008D610[5];
-    D_8008D610[11] += s * 0x3000;
-    j = (D_8008D610[11] >> 17) & 0x1FF;
+    s = rsin(gBattleState[5] - gBattleState[10]);
+    gBattleState[10] = gBattleState[5];
+    gBattleState[11] += s * 0x3000;
+    j = (gBattleState[11] >> 17) & 0x1FF;
     y.n = j - 0x2A0;
-    h = D_8008D610[7] - 0xEC;
+    h = gBattleState[7] - 0xEC;
     if (h >= -0x78) {
         h = -0x78;
     }
     x = -0x78 - h;
-    Battle_DrawArenaStrip(x, 0xEF, -0x78, 0x78 - x, &D_800EE100[D_800972FC][0], c, y.n);
+    Battle_DrawArenaStrip(x, 0xEF, -0x78, 0x78 - x, &D_800EE100[gActiveBuffer][0], c, y.n);
     gModelRots[3].vy &= 0xFFF;
     switch (gArenaId) {
     case 1:
-        D_8008D610[13] += s * 0x2800;
-        j = (D_8008D610[13] >> 17) & 0x1FF;
+        gBattleState[13] += s * 0x2800;
+        j = (gBattleState[13] >> 17) & 0x1FF;
         y.n = j - 0x2A0;
-        h = D_8008D610[7] - 0x4C;
+        h = gBattleState[7] - 0x4C;
         if (h >= 0x28) {
             h = 0x28;
         }
-        Battle_DrawArenaStrip(0x40, 0x8F, h, h + 0x50, &D_800EE290[D_800972FC][0], 0, y.n);
+        Battle_DrawArenaStrip(0x40, 0x8F, h, h + 0x50, &D_800EE290[gActiveBuffer][0], 0, y.n);
         break;
     case 2:
 #ifdef VERSION_JP
-        D_8008D610[13] += 0x8000;
-        D_8008D610[13] += s << 13;
+        gBattleState[13] += 0x8000;
+        gBattleState[13] += s << 13;
 #else
-        D_8008D610[13] += s << 13;
+        gBattleState[13] += s << 13;
         if ((u8)gBattlePhase != 7 && !(gBattleFlags & 0x100000)) {
-            D_8008D610[13] += 0x8000;
+            gBattleState[13] += 0x8000;
         }
 #endif
-        j = (D_8008D610[13] >> 17) & 0x1FF;
+        j = (gBattleState[13] >> 17) & 0x1FF;
         GsInitCoordinate2(0, &coord);
-        coord.coord.t[0] = ((rcos(D_8008D610[5] + 0x800) * 0x7D0) >> 12) + D_800FBA10.unkC;
+        coord.coord.t[0] = ((rcos(gBattleState[5] + 0x800) * 0x7D0) >> 12) + gCamLine.unkC;
         coord.coord.t[1] = 0x104;
-        coord.coord.t[2] = ((rsin(D_8008D610[5] + 0x800) * 0x7D0) >> 12) + D_800FBA10.unk14;
+        coord.coord.t[2] = ((rsin(gBattleState[5] + 0x800) * 0x7D0) >> 12) + gCamLine.unk14;
         GsGetLs(&coord, &m0);
         y.n = j - 0x2A0;
         if (m0.t[2] != 0) {
             j = m0.t[1] * 500 / m0.t[2];
         } else {
-            j = D_8008D610[7];
+            j = gBattleState[7];
         }
         if (j < -0x78) {
             j = -0x78;
@@ -197,11 +197,11 @@ void Battle_DrawArena(void) {
             j = 0xA0;
         }
         h = j - 0x60;
-        Battle_DrawArenaStrip(0x90, D_8008D610[7] - h + 0x90, h, D_8008D610[7], &D_800EE290[D_800972FC][0], 1, y.n);
+        Battle_DrawArenaStrip(0x90, gBattleState[7] - h + 0x90, h, gBattleState[7], &D_800EE290[gActiveBuffer][0], 1, y.n);
         if (h > -0x78) {
             i = -0xA0;
             x = j + 0x18;
-            y.q = D_800EE290[D_800972FC];
+            y.q = D_800EE290[gActiveBuffer];
             y.q += 4;
             if (x > 0x90) {
                 x = 0x90;
@@ -227,7 +227,7 @@ void Battle_DrawArena(void) {
                 i = 0;
                 y.q->y2 = h;
                 y.q->y3 = h;
-                GsSortPoly(y.q, &gOt3[D_800972FC], 1);
+                GsSortPoly(y.q, &gOt3[gActiveBuffer], 1);
             }
         }
     }

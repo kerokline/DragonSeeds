@@ -11,17 +11,17 @@ void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 void Options_Run(void) {
     s32 i;
 
-    if (D_8008A778.s.unk2 != 0) {
+    if (gSmScene.s.unk2 != 0) {
         OptMenu_Run(0x80000000, 0, 0);
-        D_8008A778.s.unk2 = 0;
+        gSmScene.s.unk2 = 0;
     }
     OptMenu_Run(1, 0, 0);
     if (gOptMenuResult == 1) {
-        D_8008A778.w = 0x10002;
+        gSmScene.w = 0x10002;
     }
     Sprite_Set(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
     Sprite_Set(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
     for (i = 0; i < 2; i++) {
-        GsSortSprite(&gSprites[i + 8], &gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[i + 8], &gOt3[gActiveBuffer], 1);
     }
 }

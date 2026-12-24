@@ -55,7 +55,7 @@ void Ending_DrawPoster(s32 arg0) {
     p.y2 = (s16)(gEndingPosterZoom + 0x40) - gEndingPosterZoom / 2;
     p.x3 = (s16)((gEndingPosterZoom + 0x80) * 0x90 / 128 - 0x48) - gEndingPosterZoom / 2;
     p.y3 = (s16)(gEndingPosterZoom + 0x40) - gEndingPosterZoom / 2;
-    GsSortPoly(&p, &gOt3[D_800972FC], 0);
+    GsSortPoly(&p, &gOt3[gActiveBuffer], 0);
     if (gEndingPosterZoom != 0) {
         return;
     }

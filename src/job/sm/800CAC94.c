@@ -31,30 +31,30 @@ void JunkShop_DrawItems(void) {
     s32 v;
     s32 c;
 
-    D_8010DAE0.w = 0x68;
+    gPanelBox.w = 0x68;
     for (; i < 2; i++) {
-        D_8010D328.x = D_8010DAE0.x =
-            i * 0x98 + dir[i] * (D_8010D322 - 14) * (D_8010D322 - 14) - 0x80;
-        if (D_800FCEA4 - 1 == i || D_800FCEA4 == 3) {
-            switch (D_800FCEA4) {
+        gShopPictureSprite.x = gPanelBox.x =
+            i * 0x98 + dir[i] * (gShopSlideFrame - 14) * (gShopSlideFrame - 14) - 0x80;
+        if (gJunkItemsLeft - 1 == i || gJunkItemsLeft == 3) {
+            switch (gJunkItemsLeft) {
                 case 1:
                     t = (2 - i) << 6;
-                    D_8010D328.r = D_8010D328.g = D_8010D328.b = t;
+                    gShopPictureSprite.r = gShopPictureSprite.g = gShopPictureSprite.b = t;
                     break;
                 case 2:
                     t = (i + 1) << 6;
-                    D_8010D328.r = D_8010D328.g = D_8010D328.b = t;
+                    gShopPictureSprite.r = gShopPictureSprite.g = gShopPictureSprite.b = t;
                     break;
                 case 3:
-                    t = (2 - ((1 - i) * D_8010D380 + i * (1 - D_8010D380))) << 6;
-                    D_8010D328.r = D_8010D328.g = D_8010D328.b = t;
+                    t = (2 - ((1 - i) * gJunkItemCursor + i * (1 - gJunkItemCursor))) << 6;
+                    gShopPictureSprite.r = gShopPictureSprite.g = gShopPictureSprite.b = t;
                     break;
             }
-            D_8010D328.v = i * 0x68;
-            D_8010D328.cy = i + 0x1F9;
-            GsSortSprite(&D_8010D328, &gOt3[D_800972FC], 1);
+            gShopPictureSprite.v = i * 0x68;
+            gShopPictureSprite.cy = i + 0x1F9;
+            GsSortSprite(&gShopPictureSprite, &gOt3[gActiveBuffer], 1);
         }
-        switch (D_800FCEA4) {
+        switch (gJunkItemsLeft) {
             case 1:
                 c = (2 - i) << 6;
                 break;
@@ -62,7 +62,7 @@ void JunkShop_DrawItems(void) {
                 c = i * 64 + 0x40;
                 break;
             case 3:
-                c = ((1 - i) * (2 - D_8010D380) + i * (D_8010D380 + 1)) << 6;
+                c = ((1 - i) * (2 - gJunkItemCursor) + i * (gJunkItemCursor + 1)) << 6;
                 break;
             default:
                 c = 0x40;
@@ -72,14 +72,14 @@ void JunkShop_DrawItems(void) {
         for (j = 0; j < 2; j++) {
             if (j != 0) {
 #ifndef VERSION_JP
-                D_8010DAE0.x -= 8;
+                gPanelBox.x -= 8;
 #endif
                 for (k = 0; k < JS_NAME; k++) {
                     JS_STOP(D_800FCEA8[gJunkDayItems[i]][k])
                     Text_DrawGlyph(D_800FCEA8[gJunkDayItems[i]][k],
-                                   D_8010DAE0.x + (s16)(k * JS_STEP + 0xA0), 0x98, 0x20001);
+                                   gPanelBox.x + (s16)(k * JS_STEP + 0xA0), 0x98, 0x20001);
                 }
-                switch (D_800FCEA4) {
+                switch (gJunkItemsLeft) {
                     case 1:
                         c = (2 - i) << 6;
                         break;
@@ -91,21 +91,21 @@ void JunkShop_DrawItems(void) {
 #endif
                         break;
                     case 3:
-                        c = ((1 - i) * (2 - D_8010D380) + i * (D_8010D380 + 1)) << 6;
+                        c = ((1 - i) * (2 - gJunkItemCursor) + i * (gJunkItemCursor + 1)) << 6;
                         break;
                 }
                 Shop_DrawNumber(gJunkItemPrices[gJunkDayItems[i]],
-                              (s16)(D_8010DAE0.x + JS_PRICE_X), 0x98, c);
+                              (s16)(gPanelBox.x + JS_PRICE_X), 0x98, c);
 #ifndef VERSION_JP
-                D_8010DAE0.w = 0x78;
+                gPanelBox.w = 0x78;
             } else {
-                D_8010DAE0.w = 0x68;
+                gPanelBox.w = 0x68;
 #endif
             }
-            D_8010DAE0.y = j * 0x6C - 0x4C;
-            D_8010DAE0.h = 0x68 - j * 0x58;
-            D_8010DAE0.r = 0;
-            switch (D_800FCEA4) {
+            gPanelBox.y = j * 0x6C - 0x4C;
+            gPanelBox.h = 0x68 - j * 0x58;
+            gPanelBox.r = 0;
+            switch (gJunkItemsLeft) {
                 case 1:
 #ifdef VERSION_JP
                     v = 1 - i;
@@ -113,24 +113,24 @@ void JunkShop_DrawItems(void) {
                     v = i;
                     v = 1 - v;
 #endif
-                    D_8010DAE0.g = v * 0x32;
-                    D_8010DAE0.b = v * 0x96;
+                    gPanelBox.g = v * 0x32;
+                    gPanelBox.b = v * 0x96;
                     break;
                 case 2:
-                    D_8010DAE0.g = i * 0x32;
-                    D_8010DAE0.b = i * 0x96;
+                    gPanelBox.g = i * 0x32;
+                    gPanelBox.b = i * 0x96;
                     break;
                 case 3:
-                    v = (1 - i) * (1 - D_8010D380) + i * D_8010D380;
-                    D_8010DAE0.g = v * 0x32;
-                    D_8010DAE0.b = v * 0x96;
+                    v = (1 - i) * (1 - gJunkItemCursor) + i * gJunkItemCursor;
+                    gPanelBox.g = v * 0x32;
+                    gPanelBox.b = v * 0x96;
                     break;
                 default:
-                    D_8010DAE0.b = 0;
-                    D_8010DAE0.g = 0;
+                    gPanelBox.b = 0;
+                    gPanelBox.g = 0;
                     break;
             }
-            GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 1);
+            GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 1);
         }
     }
 }

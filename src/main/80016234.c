@@ -88,21 +88,21 @@ s32 File_StartLoadSectors(u8 *name, u8 *dst, s32 sector, s32 count) {
     s32 ret;
 
 retry:
-    if (D_8005193C == 0) {
+    if (gHostPresent == 0) {
         cd = 1;
-    } else if (find(name, D_80010124) > 0) {
+    } else if (find(name, gDeviceSeparator) > 0) {
         cd = name[0] == 'c';
     } else {
         cd = D_80051940 & 1;
     }
     if (cd) {
         memcpy(path, D_80010130, 7);
-        strcat(path, name + find(name, D_80010124));
-        strcat(path, D_8001012C);
+        strcat(path, name + find(name, gDeviceSeparator));
+        strcat(path, gCdVersionSuffix);
         ret = Cd_StartReadSectors(path, dst, sector, count);
     } else {
         memcpy(path, D_80010138, 5);
-        strcat(path, name + find(name, D_80010124));
+        strcat(path, name + find(name, gDeviceSeparator));
         ret = readsectors(path, dst, sector, count);
     }
     if (ret < 0) {
