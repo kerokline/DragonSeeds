@@ -123,8 +123,9 @@ the result in the doc it belongs to.
        and they can go at the same time: the memory card, and the
        sound, which needs a design first. Trap: a step number with a
        flag in bit 31 crashes as an index on a host. Use `PS1_INDEX`.
-       Six step tables of `JOB/SM.X` have this and are not changed yet
-       ("The 3D functions, and the battles").
+       Three places in the Lab of `JOB/SM.X` are still not correct on a
+       host ("The 3D functions, and the battles", "Found for the next
+       parts").
        Read the "Found for the next" lists in
        [`native-plan.md`](native-plan.md) first. Use the Debug build.
      - Milestone 3 used four lanes at the same time, one for each set of

@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "ps1_addr.h"
 
 /* Functions in the US exe. */
 void Tim_LoadBackground(s32 arg0);
@@ -22,5 +23,5 @@ void Lab_BreedRoom(void) {
         gShopMenuCursor = 0;
         gBreedStep = flag;
     }
-    gBreedSteps[gBreedStep]();
+    gBreedSteps[PS1_INDEX(gBreedStep)]();
 }

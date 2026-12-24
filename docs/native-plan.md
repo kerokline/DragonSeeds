@@ -1050,6 +1050,19 @@ python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
     so the flag falls out of it. A host address has 64 bits, and the program crashed. The
     macro `PS1_INDEX` (`include/ps1_addr.h`) takes the flag away on a host. On the PS1 it is
     the plain index.
+- **Six step tables of `JOB/SM.X` had the same index with bit 31**, and they use `PS1_INDEX`
+  now (the owner permitted it, 2026-12-23): `gWeaponShopSteps`, `gLabRoomFuncs`,
+  `gReceptionSteps`, `gBreedSteps`, `gBiobankSteps` and `gNurserySteps`. The 8 images are the
+  same on US and JP. The program before the change crashed after the first battle. Runs with
+  invented buttons used each table with the flag: the weapon shop on US, the Biobank and the
+  Nursery on JP, and the other three on the two discs. `gJunkShopSteps` had a mask already.
+- **The Lab after the first battle.** A record of PCSX-Redux to the pass 9,000 has 16,703,426
+  words in lists on JP and 20,645,978 on US. JP is the same, except for the high halves of the
+  last two texture words of some quads (1,112 words). The game never writes these halves, and
+  the GPU does not use them. `gpulog.py` counts them as differences. US is the same (2,832 such
+  words) only when `Reception_Menu` is corrected, see "Found for the next parts".
+- **`MoveImage` sent one word too many** (`0x01000000`). The library does not send it. This run
+  is the first one that found it.
 - **Other messages of the sanitizers, with no effect.** `8009FCE0.c` reads the entry -1 of a
   table for a point that it does not draw. `8009FCE0.c` and `800C0508.c` go from one row of a
   table to the next one.
@@ -1066,9 +1079,18 @@ python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
 
 **Found for the next parts.**
 
-- The same index with bit 31 is in the step tables of `JOB/SM.X`: `gWeaponShopSteps`,
-  `gLabRoomFuncs`, `gReceptionSteps`, `gBreedSteps`, `gBiobankSteps` and `gNurserySteps`. A
-  search found them. They were not run.
+- Three places in the Lab of `JOB/SM.X` are correct on a PS1 and not on a host. They are not
+  changed:
+  - `Reception_Menu` (`src/job/sm/800CC338.c`, US arm) reads the local `k`, which has no value.
+    With GCC in WSL the number of the next room is wrong, and the program crashes. With clang
+    on Windows the next room starts and does not load its pictures.
+  - `gNurseryBoosts` (`sm.h`) reads two objects as one array, and a host can put them apart.
+    The loop in `Nursery_MakeDragon` (`800D1F18.c`) also reads the entry 2 before its test of
+    the limit. GCC with `-O2` then removes the test, and the loop does not end (JP).
+  - `Nursery_MakeDragon` writes nine values to `float v[8]` (the two arms).
+
+  With these three corrected in a scratch copy, eight runs with invented buttons (four on each
+  disc) went to the pass 20,000 with no crash.
 - The square button goes on through the opening. Cross, circle, triangle, start, down and R1 do not.
 
 #### The sound functions with no effect

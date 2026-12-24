@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "ps1_addr.h"
 
 /* Functions in the US exe. */
 void GsSortPoly(void *arg0, void *arg1, s32 arg2);
@@ -129,7 +130,7 @@ void Lab_RunRoom(void) {
         D_8010DAB8.b3 = 0;
         GsSortPoly(&D_8010DAB8, &gOt3[D_800972FC], 0);
     }
-    gLabRoomFuncs[gLabRoom]();
+    gLabRoomFuncs[PS1_INDEX(gLabRoom)]();
     for (i = 0; i < 2; i++) {
         gSprites[6].tpage = i * 2 + 7;
         gSprites[6].w = 0x100 - i * 192;

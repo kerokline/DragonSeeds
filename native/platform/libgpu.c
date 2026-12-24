@@ -327,7 +327,6 @@ int Psx_MoveImage(RECT *rect, int x, int y)
     if (rect->w == 0 || rect->h == 0) {
         return -1;
     }
-    Gpu_Write(0x01000000);
     Gpu_Write(0x80000000);
     Gpu_Write(PlaceWord(rect->x, rect->y));
     Gpu_Write(PlaceWord(x, y));
