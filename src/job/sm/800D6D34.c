@@ -1,7 +1,7 @@
 #include "common.h"
 #include "exe.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Mem_Clear(void *arg0, s32 arg1);
 
 /* A 0x82-byte record. */

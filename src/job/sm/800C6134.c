@@ -1,9 +1,9 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
+void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
 /* US 0x800C6134 */
@@ -15,7 +15,7 @@ void Ending_DrawNumber(s32 arg0, s32 arg1, s32 arg2) {
     if (n >= 1000) {
         n = 999;
     }
-    func_800D6FCC(&sp, 0, 0x1D, 0, 0, 0x380, 0x1E5);
+    Sprite_Init(&sp, 0, 0x1D, 0, 0, 0x380, 0x1E5);
     sp.x = arg1 - 0xA0;
     sp.y = arg2 - 0x78;
     sp.w = 0x10;

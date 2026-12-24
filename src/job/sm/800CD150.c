@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Snd_PlaySe(s32 arg0);
 void Snd_StopSe(s32 arg0);
 void Text_DrawGlyph(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -11,7 +11,7 @@ void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 void Breed_DrawSpecies(void);
 void Dlg_DrawNextIcon(void);
 void Shop_DrawButtonHelp(s32 arg0);
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
+void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
 /* US 0x800CD150 */
@@ -52,7 +52,7 @@ void Breed_PickSpecies(void) {
     }
     if (gDlgText == D_80102B6C) {
         if (D_8010D38E == 47 || (gDlgTextDone != 0 && D_8010D38E != 0)) {
-            func_800D6FCC(&box, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
+            Sprite_Init(&box, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
             box.w = 16;
             box.h = 16;
             box.x = -80;

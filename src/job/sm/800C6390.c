@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void DrawSync(s32 arg0);
 void ResetGraph(s32 arg0);
 

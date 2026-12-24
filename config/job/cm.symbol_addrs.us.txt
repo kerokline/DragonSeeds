@@ -39,3 +39,5 @@ gWeaponStats = 0x800A2BE8;
 gReflectorStats = 0x800A30A4;
 gSpeciesNames = 0x800A3458;
 gTypeNames = 0x800A1B00;
+Unused_800A198C = 0x800A198C; // type:func
+Unused_800A1AF8 = 0x800A1AF8; // type:func

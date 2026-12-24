@@ -17,7 +17,7 @@ void Dragon_DrawStatusPanel(s32 arg0, s32 arg1, s32 arg2);
 void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2);
 void Dragon_CalcDamageEvasion(s32 arg0, s32 arg1);
 void Biobank_DrawRemake(void);
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
+void Sprite_Init(Unk24 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 
@@ -83,7 +83,7 @@ void Biobank_Cells(void) {
     if (gDlgText == D_8010A618 && D_8010D3D9 != 0 && gDlgLineDone == 1) {
 #ifdef VERSION_JP
         if (gDlgTextState.unk10 > 0 || gDlgTextDone != 0) {
-            func_800D6FCC(&sp, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
+            Sprite_Init(&sp, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
             sp.w = 0x10;
             sp.h = 0x10;
             sp.x = -0x98;
@@ -102,14 +102,14 @@ void Biobank_Cells(void) {
             D_8010D3DB = 0;
         }
         if (D_8010D3DB >= 0x39 || (D_8010D3DA == 0 && gDlgTextHasMore != 0)) {
-            func_800D6FCC(&sp, 0, 0x1C, 0xF0, 0xD0, 0x380, 0x1E4);
+            Sprite_Init(&sp, 0, 0x1C, 0xF0, 0xD0, 0x380, 0x1E4);
             sp.w = 0x10;
             sp.h = 0x10;
             sp.x = -0x48;
             sp.y = 0x4A;
             GsSortSprite(&sp, &gOt2[D_800972FC], 1);
         } else if (D_8010D3DA == 2 || gDlgTextDone != 0) {
-            func_800D6FCC(&sp, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
+            Sprite_Init(&sp, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
             sp.w = 0x10;
             sp.h = 0x10;
             sp.x = -0x98;
@@ -180,7 +180,7 @@ void Biobank_Cells(void) {
                         Text_DrawGlyph(D_8010ADB8[col][row], row * BC_GLYPH_W + 0x2C, col * 0x10 + 0xB0, 0);
                     }
                 }
-                func_800D6FCC(&sp, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
+                Sprite_Init(&sp, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
                 sp.w = 0x10;
                 sp.h = 0x10;
                 sp.x = -0x80;

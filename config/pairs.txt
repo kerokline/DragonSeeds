@@ -95,7 +95,7 @@ exe	game	0x8001A6DC	0x80017678	132	136	c-file	-	size	Snd_PlaySe	Snd_PlaySe
 exe	game	0x8001A760	0x80017700	56	56	c-file	-	-	Snd_StopSe	Snd_StopSe
 exe	game	0x8001A798	0x80017738	32	32	c-file	-	-	Snd_StopAllVoices	Snd_StopAllVoices
 exe	game	0x8001A7B8	0x80017758	56	44	c-file	-	size	Snd_PlayBgm	Snd_PlayBgm
-exe	game	0x8001A7F0	0x80017784	80	36	c-file	-	size	Snd_StopBgm	Snd_StopBgm
+exe	game	0x8001A7F0	0x80017784	80	36	c-file	-	size	Snd_PauseBgm	Snd_PauseBgm
 exe	game	0x8001A840	0x800177F0	164	128	c-file	-	size	Snd_FadeBgm	Snd_FadeBgm
 exe	game	0x8001A8E4	0x800177A8	84	72	c-file	-	size	Snd_ResumeBgm	Snd_ResumeBgm
 exe	game	0x8001A938	0x800181F8	104	92	c-file	-	size	Snd_StopXa	Snd_StopXa
@@ -1123,11 +1123,11 @@ cm	game	0x800A03D8	0x8009E7C8	1544	1536	c-file	-	size	Team_RunRoundPanel	Team_Ru
 cm	game	0x800A09E0	0x8009EDC8	824	828	c-file	-	size	Menu_DrawFrame	Menu_DrawFrame
 cm	game	0x800A0D18	0x8009F104	2240	2216	c-file	-	size	Team_Result	Team_Result
 cm	game	0x800A15D8	0x8009F9BC	948	932	c-file	-	size	Text_DrawNumber	Text_DrawNumber
-cm	game	0x800A198C	0x8009F9AC	8	8	c-file	-	-	func_800A198C	func_800A198C
+cm	game	0x800A198C	0x8009F9AC	8	8	c-file	-	-	Unused_800A198C	Unused_800A198C
 cm	game	0x800A1994	0x8009D590	76	76	c-file	-	-	Card_ResetPoll	Card_ResetPoll
 cm	game	0x800A19E0	0x8009FD60	180	184	c-file	-	size	Gear_Level	Gear_Level
 cm	game	0x800A1A94	0x8009BBF8	100	100	c-file	-	-	Team_Run	Team_Run
-cm	game	0x800A1AF8	0x8009F9B4	8	8	c-file	-	-	func_800A1AF8	func_800A1AF8
+cm	game	0x800A1AF8	0x8009F9B4	8	8	c-file	-	-	Unused_800A1AF8	Unused_800A1AF8
 dm	game	0x8009DD84	0x8009C3E4	460	464	c-file	-	size	Title_Load	Title_Load
 dm	game	0x8009DF50	0x8009C5BC	1108	1112	c-file	-	size	Demo_SetupBattle	Demo_SetupBattle
 dm	game	0x8009E3A4	0x8009CA14	1380	1504	c-file	-	size	Title_Run	Title_Run
@@ -1149,10 +1149,10 @@ dm	game	0x800A6DF0	0x800A5188	440	320	c-file	-	size	Movie_PlayLogo	Movie_PlayLog
 dm	game	0x800A6FA8	0x800A3908	48	48	c-file	-	-	Dlg_Reset	Dlg_Reset
 dm	game	0x800A6FD8	0x800A3CDC	152	152	c-file	-	-	Dlg_DrawPageIcon	Dlg_DrawPageIcon
 dm	game	0x800A7070	0x800A3D74	196	188	c-file	-	size	Dlg_AnimateFace	Dlg_AnimateFace
-dm	game	0x800A7134	0x800A5180	8	8	c-file	-	-	func_800A7134	func_800A7134
+dm	game	0x800A7134	0x800A5180	8	8	c-file	-	-	Unused_800A7134	Unused_800A7134
 dm	game	0x800A713C	0x8009FA14	64	64	c-file	-	-	Story_SelectStart	Story_SelectStart
-dm	game	0x800A717C	0x800A64A8	8	8	c-file	-	-	func_800A717C	func_800A717C
-dm	game	0x800A7184	0x800A64B0	8	8	c-file	-	-	func_800A7184	func_800A7184
+dm	game	0x800A717C	0x800A64A8	8	8	c-file	-	-	Unused_800A717C	Unused_800A717C
+dm	game	0x800A7184	0x800A64B0	8	8	c-file	-	-	Unused_800A7184	Unused_800A7184
 dm	game	0x800A718C	0x800A52C8	984	988	c-file	-	size	Prologue_Run	Prologue_Run
 dm	game	0x800A7564	0x800A56A4	228	232	c-file	-	size	Prologue_LoadText	Prologue_LoadText
 dm	game	0x800A7648	0x800A578C	688	692	c-file	-	size	Prologue_ScrollText	Prologue_ScrollText
@@ -1175,9 +1175,9 @@ dm	game	0x800A8814	0x800A6754	108	112	c-file	-	size	Movie_InitStream	Movie_InitS
 dm	game	0x800A8880	0x800A68F4	132	136	c-file	-	size	Movie_UnpackFrame	Movie_UnpackFrame
 dm	game	0x800A8904	0x800A6AA4	192	200	c-file	-	size	Movie_WaitFrame	Movie_WaitFrame
 dm	game	0x800A89C4	0x800A6B6C	112	116	c-file	-	size	Movie_StartRead	Movie_StartRead
-dm	game	0x800A8A34	0x800A6468	64	64	c-file	-	-	func_800A8A34	func_800A8A34
-dm	game	0x800A8A74	0x8009C5B4	8	8	c-file	-	-	func_800A8A74	func_800A8A74
-dm	game	0x800A8A7C	0x800A37A8	8	8	c-file	-	-	func_800A8A7C	func_800A8A7C
+dm	game	0x800A8A34	0x800A6468	64	64	c-file	-	-	Unused_CallStub	Unused_CallStub
+dm	game	0x800A8A74	0x8009C5B4	8	8	c-file	-	-	Unused_800A8A74	Unused_800A8A74
+dm	game	0x800A8A7C	0x800A37A8	8	8	c-file	-	-	Unused_800A8A7C	Unused_800A8A7C
 dm	game	0x800A8A84	0x800A6BE0	152	156	c-file	-	size	Movie_ShowFrame	Movie_ShowFrame
 dm	game	0x800A8B1C	0x800A6C7C	52	52	c-file	-	-	Mdec_Init	Mdec_Init
 dm	game	0x800A8B50	0x800A6CB0	140	140	c-file	-	-	Mdec_GetTables	Mdec_GetTables
@@ -1196,7 +1196,7 @@ dm	game	0x800A8FE8	0x800A7148	148	148	c-file	-	-	Mdec_WaitIn	Mdec_WaitIn
 dm	game	0x800A907C	0x800A71DC	148	148	c-file	-	-	Mdec_WaitOut	Mdec_WaitOut
 dm	game	0x800A9110	0x800A7270	24	24	c-file	-	-	Mdec_GetStatus	Mdec_GetStatus
 dm	game	0x800A9128	0x800A7288	124	124	c-file	-	-	Mdec_HandleTimeout	Mdec_HandleTimeout
-dm	asm	0x800A91AC	0x800A730C	48	48	opcodes-masked	1.000	-	Mdec_SetVlcSize	func_800A730C
+dm	asm	0x800A91AC	0x800A730C	48	48	opcodes-masked	1.000	-	Mdec_SetVlcSize	Mdec_SetVlcSize
 dm	asm	0x800A91DC	0x800A733C	868	868	opcodes-masked	1.000	-	Mdec_DecodeVlc	Mdec_DecodeVlc
 o1	game	0x8009D748	0x8009BB68	1980	1940	c-file	-	size	Story_RunAfterBattle	Story_RunAfterBattle
 o1	game	0x8009DF04	0x8009C32C	976	932	c-file	-	size	Dlg_DrawPages	Dlg_DrawPages
@@ -1327,7 +1327,7 @@ sm	game	0x800D6D34	0x800CF75C	264	268	c-file	-	size	Nursery_TakeDragon	Nursery_T
 sm	game	0x800D6E3C	0x800CF868	36	36	c-file	-	-	Nursery_Explain	Nursery_Explain
 sm	game	0x800D6E60	0x800D0CD0	132	132	c-file	-	-	Dlg_DrawNextIcon	Dlg_DrawNextIcon
 sm	game	0x800D6EE4	0x800D2100	232	236	c-file	-	size	Breed_DrawSpecialCount	Breed_DrawSpecialCount
-sm	game	0x800D6FCC	0x800D3F34	80	80	c-file	-	-	func_800D6FCC	func_800D6FCC
+sm	game	0x800D6FCC	0x800D3F34	80	80	c-file	-	-	Sprite_Init	Sprite_Init
 sm	game	0x800D701C	0x800D43DC	100	104	c-file	-	size	Shop_SlidePos	Shop_SlidePos
 sm	game	0x800D7080	0x800D4444	68	72	c-file	-	size	Shop_SlideDistance	Shop_SlideDistance
 sm	game	0x800D70C4	-	192	-	none	-	-	Shop_DrawButtonHelp	-
@@ -1459,7 +1459,7 @@ vs	game	0x800B82C0	0x800B671C	4168	4108	c-file	-	size	Fx_BuildPrims	Fx_BuildPrim
 vs	game	0x800B9308	0x800B7728	228	232	c-file	-	size	Fx_Init	Fx_Init
 vs	game	0x800B93EC	0x800AEA48	300	304	c-file	-	size	Fx_MakeRingLevel	Fx_MakeRingLevel
 vs	game	0x800B9518	0x800AEB78	300	304	c-file	-	size	Fx_MakeRingUpright	Fx_MakeRingUpright
-vs	game	0x800B9644	0x800B7810	624	328	c-file	-	size	func_800B9644	func_800B9644
+vs	game	0x800B9644	0x800B7810	624	328	c-file	-	size	Battle_RunFrame	Battle_RunFrame
 vs	game	0x800B98B4	0x800B7958	1724	1808	c-file	-	size	Battle_Load	Battle_Load
 vs	game	0x800B9F70	0x800B8068	1092	1096	c-file	-	size	Battle_Intro	Battle_Intro
 vs	game	0x800BA3B4	0x800B84B0	2924	3172	c-file	-	size	Battle_EnterCommands	Battle_EnterCommands

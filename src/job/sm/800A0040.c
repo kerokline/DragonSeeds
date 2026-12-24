@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Snd_Unload(s32 arg0);
 void Snd_LoadSeBank(s32 arg0, s32 arg1);
 void Snd_LoadBgm(s32 arg0);

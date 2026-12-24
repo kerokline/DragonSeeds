@@ -483,9 +483,9 @@ extern u8 D_800C28BC[0x64];
 #endif
 
 /* The functions in D_800B13C0. */
-void func_800A717C(void);
-void func_800A7184(void);
-void func_800A8A74(void);
-void func_800A8A7C(void);
+void Unused_800A717C(void);
+void Unused_800A7184(void);
+void Unused_800A8A74(void);
+void Unused_800A8A7C(void);
 
 #endif

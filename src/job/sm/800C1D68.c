@@ -6,7 +6,7 @@
  * map gives their US exe addresses.
  */
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Snd_PlaySe(s32 arg0);
 void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);

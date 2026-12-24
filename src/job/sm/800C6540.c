@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 s32 Rng_Range(s32 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Portrait_Load(s32 arg0);
@@ -13,7 +13,7 @@ void Text_Init(void);
 void GsSortSprite(void *arg0, void *arg1, s32 arg2);
 
 void Dlg_ResetText(void);
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
+void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 
 extern u8 gShopGearKind;
@@ -23,17 +23,17 @@ void JunkShop_Init(void) {
     s16 i;
     s32 n;
 
-    func_800D6FCC(&gSprites[7], 0x1000000, 0x17, 0, 0, 0x2C0, 0x1F2);
+    Sprite_Init(&gSprites[7], 0x1000000, 0x17, 0, 0, 0x2C0, 0x1F2);
     gSprites[7].w = 0xB0;
     gSprites[7].h = 0xE0;
     gSprites[7].x = 0x100;
     gSprites[7].y = -0x68;
-    func_800D6FCC(&gSprites[8], 0x1000000, 0x19, 0, 0, 0x2C0, 0x1F2);
+    Sprite_Init(&gSprites[8], 0x1000000, 0x19, 0, 0, 0x2C0, 0x1F2);
     gSprites[8].w = 0x80;
     gSprites[8].h = 0x20;
     gSprites[8].x = 0x100;
     gSprites[8].y = -0x30;
-    func_800D6FCC(&gSprites[9], 0x1000000, 0x19, 0, 0x20, 0x2C0, 0x1F2);
+    Sprite_Init(&gSprites[9], 0x1000000, 0x19, 0, 0x20, 0x2C0, 0x1F2);
     gSprites[9].w = 0x80;
     gSprites[9].h = 0x20;
     gSprites[9].x = 0x100;
@@ -44,16 +44,16 @@ void JunkShop_Init(void) {
     gSprites[3].my = 0xC;
     gSprites[3].scaley = 0;
     gSprites[2].scaley = 0;
-    func_800D6FCC(&D_8010DB20, 0, 0x1C, 0, 0, 0x380, 0x1E4);
+    Sprite_Init(&D_8010DB20, 0, 0x1C, 0, 0, 0x380, 0x1E4);
     D_8010DB20.w = 0x10;
     D_8010DB20.h = 0x10;
     D_8010DB20.x = -8;
     D_8010DB20.y = 0x58;
-    func_800D6FCC(&D_8010D328, 0x1000000, 0xA, 0, 0, 0x2C0, 0x1F9);
+    Sprite_Init(&D_8010D328, 0x1000000, 0xA, 0, 0, 0x2C0, 0x1F9);
     D_8010D328.w = 0x68;
     D_8010D328.h = 0x68;
     D_8010D328.y = -0x4C;
-    func_800D6FCC(&D_8010DB48, 0, 0x1B, 0, 0x70, 0x380, 0x1E9);
+    Sprite_Init(&D_8010DB48, 0, 0x1B, 0, 0x70, 0x380, 0x1E9);
     D_8010DB48.w = 0x40;
     D_8010DB48.h = 0x18;
     D_8010DB48.x = 0x30;

@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
 void Tim_LoadBackground(s32 arg0);
@@ -9,7 +9,7 @@ void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg11, s32 arg12);
 
 u8 Shop_DrawMenu(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_800D6FCC(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
+void Sprite_Init(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                    s32 arg5, s32 arg6);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 void Shop_DrawButtonHelp(s32 arg0);
@@ -34,7 +34,7 @@ void Reception_Menu(void) {
             Fade_Start(0x10000, 0x30, 0x60000000, 0);
         }
         p = &gSprites[6];
-        func_800D6FCC(p, 0x01000000, 0, 0, 0, 0x2C0, 0x1F0);
+        Sprite_Init(p, 0x01000000, 0, 0, 0, 0x2C0, 0x1F0);
         Tim_LoadBackground(0x10);
         if (!(gSave[0].unkC44 >> 15)) {
             gSave[0].unkC44 |= 0x8000;

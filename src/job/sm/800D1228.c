@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Gfx_InitView(void);
 s32 Rng_Range(s32 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);

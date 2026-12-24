@@ -12,7 +12,7 @@
 #define SM_800D6FCC_LINKAGE static inline
 #endif
 
-SM_800D6FCC_LINKAGE void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3,
+SM_800D6FCC_LINKAGE void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3,
                                        u8 arg4, s16 arg5, s16 arg6) {
     arg0->attribute = arg1;
     arg0->tpage = arg2;

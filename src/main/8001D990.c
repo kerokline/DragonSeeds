@@ -7,7 +7,7 @@ void Snd_PlaySe(s32 se);
 void Snd_PlayBgm(s32 arg);
 void Snd_ResumeXa(void);
 void Snd_ApplyOutputMode(void);
-void Snd_StopBgm(s32 arg);
+void Snd_PauseBgm(s32 arg);
 void Snd_StopXa(void);
 void Snd_ApplyBgmVolume(void);
 
@@ -154,7 +154,7 @@ void OptMenu_SoundConfig(void) {
             gOptMenuResult = 1;
             if (gOptMenuKind > 0) {
                 if (gOptMenuKind < 3) {
-                    Snd_StopBgm(0);
+                    Snd_PauseBgm(0);
                 } else if (gOptMenuKind < 5) {
                     Snd_StopXa();
                 }
@@ -201,7 +201,7 @@ void OptMenu_SoundConfig(void) {
         Snd_PlaySe(4);
         if (gOptMenuKind > 0) {
             if (gOptMenuKind < 3) {
-                Snd_StopBgm(0);
+                Snd_PauseBgm(0);
             } else if (gOptMenuKind < 5) {
                 Snd_StopXa();
             }

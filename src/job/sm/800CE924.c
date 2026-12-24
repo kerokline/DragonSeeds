@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 s32 Rng_Range(s32 arg0);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
@@ -13,7 +13,7 @@ u8 Menu_DrawChoices(s32 arg0, s32 arg1, s32 arg2);
 void Breed_DrawStats(void);
 void Breed_DrawTanks(s32 arg0);
 void Dlg_DrawNextIcon(void);
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
+void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 s16 Shop_SlidePos(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
@@ -51,7 +51,7 @@ void Breed_NameDragon(void) {
         D_8010D398 = 0;
         gBreedNameCategory = 0;
         gSave[0].unk320[17].unk1 = off.v[gBreedSpecies & 7] + (gBreedSpecies & 7);
-        func_800D6FCC(&D_8010D3A8, 0, 0x19, 0, 0xC8, 0x3A0, 0x1E2);
+        Sprite_Init(&D_8010D3A8, 0, 0x19, 0, 0xC8, 0x3A0, 0x1E2);
         D_8010D3A8.w = 0x70;
         D_8010D3A8.h = 0x20;
         D_8010D3A8.x = -0x14C;
@@ -93,13 +93,13 @@ void Breed_NameDragon(void) {
     if (D_8010D398 != 0) {
 #ifdef VERSION_JP
         for (i = 0; i < 5; i++) {
-            func_800D6FCC(&spr, 0, 0x1C, 0xE0, 0x80, 0x380, 0x1E4);
+            Sprite_Init(&spr, 0, 0x1C, 0xE0, 0x80, 0x380, 0x1E4);
             spr.h = 0x10;
             spr.w = 0x10;
             spr.x = i * 14 - 0x6C;
 #else
         for (i = 0; i < 10; i++) {
-            func_800D6FCC(&spr, 0, 0x1C, 0xE0, 0x80, 0x380, 0x1E4);
+            Sprite_Init(&spr, 0, 0x1C, 0xE0, 0x80, 0x380, 0x1E4);
             spr.w = 7;
             spr.h = 0x10;
             spr.x = i * 8 - 0x7B;

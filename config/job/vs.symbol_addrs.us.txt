@@ -155,3 +155,4 @@ gFlashLevel = 0x800EDB5C;
 gSeRequest = 0x800EF890;
 gVibration = 0x800EDBA8;
 gArenaId = 0x800FB9E0;
+Battle_RunFrame = 0x800B9644; // type:func

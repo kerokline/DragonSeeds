@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_StopSe(s32 arg0);
@@ -13,7 +13,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
 void Dlg_ResetText(void);
 void Dlg_DrawPageIcon(s32 arg0);
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
+void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 void MuscleGame_Reset(void);
 void MuscleGame_Init(void);
@@ -449,7 +449,7 @@ void MuscleTraining_Run(void) {
             D_8008A778.s.unk2 = 0;
         }
         D_8010DB70 = 0;
-        func_800D6FCC(&D_8010DB20, 0, 0x1C, 0, 0, 0x380, 0x1E4);
+        Sprite_Init(&D_8010DB20, 0, 0x1C, 0, 0, 0x380, 0x1E4);
         D_8010DB20.w = 8;
         D_8010DB20.h = 8;
         D_8010DB20.u = 0xD8;

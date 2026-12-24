@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void File_Load(void *arg0, void *arg1);
 

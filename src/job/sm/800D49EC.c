@@ -1,6 +1,6 @@
 #include "sm.h"
 
-void func_800D6FCC(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
+void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 void Snd_StopSe(s32 arg0);
 void Tim_LoadEntryAt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
@@ -56,13 +56,13 @@ void Breed_DrawTanks(u8 mode) {
     sp48 = (u8)(mode >> 8);
     if (D_80100BDA == 0) {
         D_80100BDA = 1;
-        func_800D6FCC(&D_8010D878, 0x51000000, 9, 0x40, 0x60, 0x2C0, 0x1F8);
+        Sprite_Init(&D_8010D878, 0x51000000, 9, 0x40, 0x60, 0x2C0, 0x1F8);
         D_8010D878.w = 0x40;
         D_8010D878.h = 0x90;
         D_8010D878.x = -0x90;
         D_8010D878.y = -0x68;
         D_8010D878.r = D_8010D878.g = D_8010D878.b = 0;
-        func_800D6FCC(&D_8010D8A8, 0x1000000, 0xB, 0, 0, 0x2C0, 0x1F9);
+        Sprite_Init(&D_8010D8A8, 0x1000000, 0xB, 0, 0, 0x2C0, 0x1F9);
         D_8010D8A8.h = 0x50;
         D_8010D8A8.x = -0xA0;
         D_8010D8A8.r = D_8010D8A8.g = D_8010D8A8.b = 0;
@@ -71,9 +71,9 @@ void Breed_DrawTanks(u8 mode) {
         i = sp48;
         do {
             if (i < 2) {
-                func_800D6FCC(&D_8010D8D8[i], 0x1000000, 0xC, (i & 1) << 6, 0, 0x2C0, 0x1FA + i);
+                Sprite_Init(&D_8010D8D8[i], 0x1000000, 0xC, (i & 1) << 6, 0, 0x2C0, 0x1FA + i);
             } else {
-                func_800D6FCC(&D_8010D8D8[i], 0x1000000, 0xC, (i & 1) << 6, 0x70, 0x2C0, 0x1FA + i);
+                Sprite_Init(&D_8010D8D8[i], 0x1000000, 0xC, (i & 1) << 6, 0x70, 0x2C0, 0x1FA + i);
             }
             D_8010D8D8[i].w = 0x40;
             D_8010D8D8[i].r = D_8010D8D8[i].g = D_8010D8D8[i].b = 0;

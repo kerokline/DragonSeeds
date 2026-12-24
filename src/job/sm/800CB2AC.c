@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void GsSortPoly(void *arg0, void *arg1, s32 arg2);
 void GsSortFastSprite(void *arg0, void *arg1, s32 arg2);
 void ResetGraph(s32 arg0);

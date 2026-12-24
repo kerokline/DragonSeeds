@@ -1,6 +1,6 @@
 #include "sm.h"
 
-/* Functions in the US exe that are not named yet. */
+/* Functions in the US exe. */
 void File_Load(char *, void *);
 void Menu_MoveListCursor(s32 win, s32 pad, s32 total, s32 *cursor, s32 *top);
 void Menu_DrawChoiceBox(s32 arg0, s32 arg1, s32 arg2);

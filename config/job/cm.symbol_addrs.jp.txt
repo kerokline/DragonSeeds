@@ -2,11 +2,11 @@
 // with their JP addresses (JP disc). All seven overlays load at 0x8009BB38,
 // so each overlay has its own file. Names of exe objects are in
 // config/symbol_addrs.jp.txt.
-func_800A198C = 0x8009F9AC;
+Unused_800A198C = 0x8009F9AC;
 Card_ResetPoll = 0x8009D590;
 gCardPoll = 0x800A5178;
 gCardPollStep = 0x800A5120;
-func_800A1AF8 = 0x8009F9B4;
+Unused_800A1AF8 = 0x8009F9B4;
 Team_CalcStat = 0x8009D3A8;
 gRosterStats = 0x800A34B8;
 gRosterForms = 0x800A29D8;

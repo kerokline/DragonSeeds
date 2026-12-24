@@ -52,7 +52,7 @@ void NameEntry_Reset(void);
 s32 NameEntry_Run(s32, s32, s32, s32, s32);
 void Portrait_Load(s32);
 void Snd_FadeBgm(s32, s32, s32, s32);
-void Snd_StopBgm(s32);
+void Snd_PauseBgm(s32);
 void strcpy(void *, void *);
 void printf(char *, ...);
 void Gfx_InitView(void);
@@ -396,7 +396,7 @@ void NewGame_RunScenes(void) {
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, gDmVars[2], 0x30);
         if (gFade.unk6 == 0) {
-            Snd_StopBgm(0);
+            Snd_PauseBgm(0);
             gDmSteps[0]++;
         }
         break;
@@ -594,7 +594,7 @@ void NewGame_RunScenes(void) {
         GsSortPoly((GsSPRITE *)&D_80092078, &gOt0[D_800972FC], 4);
         AddPrim(gOt0[D_800972FC].org + 4, &D_80092158[D_800972FC]);
         if (gFade.unk6 == 0) {
-            Snd_StopBgm(0);
+            Snd_PauseBgm(0);
             gDmSteps[0]++;
         }
         break;

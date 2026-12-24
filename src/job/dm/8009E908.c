@@ -6,7 +6,7 @@ void Sprite_Set(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32)
 void Snd_FadeBgm(s32 mode, s16 id, s32 unused, s32 arg3);
 void Snd_StopXa(void);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void Snd_StopBgm(s32);
+void Snd_PauseBgm(s32);
 void Snd_PlaySe(s32);
 void Title_DrawItemFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void GsSortSprite(GsSPRITE *, GsOT *, s32);
@@ -50,7 +50,7 @@ void Title_Menu(void) {
         gDmSteps[1]++;
     case 3:
         if (gPadPressed & 0x820) {
-            Snd_StopBgm(0);
+            Snd_PauseBgm(0);
             Snd_PlaySe(1);
             Fade_Start(0x10001, 0x20, 0x60000000, 0);
             gDmSteps[1]++;
@@ -211,7 +211,7 @@ void Title_Menu(void) {
         gDmSteps[1]++;
     case 3:
         if (gPadPressed & 0x840) {
-            Snd_StopBgm(0);
+            Snd_PauseBgm(0);
             Snd_PlaySe(1);
             Fade_Start(0x10001, 0x20, 0x60000000, 0);
             gTitleCancelled = 0;

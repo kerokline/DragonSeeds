@@ -10,7 +10,10 @@ name of an overlay (`sm`). OLD is the splat name on the US disc
 For each line the tool:
 - adds `NEW = 0xADDRESS;` to the US symbol file of WHERE (or renames the
   line there if OLD has one),
-- renames the line of OLD in the JP region map of WHERE, and
+- renames the line of OLD in the JP region map of WHERE,
+- for an overlay name that exe code uses (the exe C declares it with
+  IN_IMAGE(WHERE)), renames it in those exe files, and in
+  config/overlay_funcs.symbol_addrs.<version>.txt, and
 - replaces OLD with NEW in the C: all of src/ for an exe name, and
   src/job/WHERE/ for an overlay name. All overlays load at one address,
   so an overlay name means something only in its own overlay.
@@ -38,6 +41,40 @@ def rename_key(path, old, new):
     if n:
         open(path, 'w', encoding='utf-8', newline='\n').write(out)
     return bool(n)
+
+
+def exe_use(where, old, new, line):
+    """Rename an overlay name in the exe C that uses it.
+
+    Only a file that declares OLD with IN_IMAGE(WHERE) changes: all overlays
+    load at one address, so OLD in another exe file can be a different thing.
+    Return the count of files that changed.
+    """
+    mark = re.compile(r'\b%s\b[^;{}]*\bIN_IMAGE\(%s\)'
+                      % (re.escape(old), re.escape(where)))
+    used = 0
+    for path in c_files('exe'):
+        if '/job/' in path.replace(os.sep, '/'):
+            continue
+        text = open(path, encoding='utf-8').read()
+        if mark.search(text):
+            used += 1
+            text = re.sub(r'\b%s\b' % re.escape(old), new, text)
+            open(path, 'w', encoding='utf-8', newline='\n').write(text)
+    path = 'config/overlay_funcs.symbol_addrs.%s.txt'
+    in_jp = rename_key(path % 'jp', old, new)
+    if used and not in_jp:
+        print('     %s: no line in %s: add one' % (new, path % 'jp'))
+    if used and not rename_key(path % 'us', old, new):
+        text = open(path % 'us', encoding='utf-8').read()
+        if not re.search(r'(?m)^%s\s*=' % re.escape(new), text):
+            # The exe split needs the name: splat knows only the address.
+            head = '// JOB/%s.X' % where.upper()
+            at = re.search(r'(?m)^%s.*\n' % re.escape(head), text)
+            text = (text[:at.end()] + line + text[at.end():] if at else
+                    text + head + ': exe code uses it.\n' + line)
+            open(path % 'us', 'w', encoding='utf-8', newline='\n').write(text)
+    return used
 
 
 def c_files(where):
@@ -74,15 +111,16 @@ def main():
         us = symfile(where, 'us')
         have = os.path.exists(us) and re.search(
             r'(?m)^%s\s*=' % re.escape(new), open(us, encoding='utf-8').read())
+        kind = ' // type:func' if old.startswith('func_') else ''
+        line = '%s = 0x%08X;%s\n' % (new, addr, kind)
         if have:
             pass                                 # a second run: no new line
         elif not rename_key(us, old, new):
-            kind = ' // type:func' if old.startswith('func_') else ''
             with open(us, 'a', encoding='utf-8', newline='\n') as f:
-                f.write('%s = 0x%08X;%s\n' % (new, addr, kind))
+                f.write(line)
         in_jp = rename_key(symfile(where, 'jp'), old, new)
         pat = re.compile(r'\b%s\b' % re.escape(old))
-        used = 0
+        used = 0 if where == 'exe' else exe_use(where, old, new, line)
         for path in c_files(where):
             text = open(path, encoding='utf-8').read()
             out, n = pat.subn(new, text)
