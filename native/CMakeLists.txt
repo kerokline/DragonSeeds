@@ -126,6 +126,8 @@ add_executable(${GAME_PROGRAM}
   platform/controller.c
   platform/input_file.c
   platform/libpad.c
+  platform/card_file.c
+  platform/card_bios.c
   platform/libmcrd.c
   platform/libapi.c
   platform/disc_image.c
@@ -385,6 +387,8 @@ add_executable(input-test
   platform/controller.c
   platform/input_file.c
   platform/libpad.c
+  platform/card_file.c
+  platform/card_bios.c
   platform/libmcrd.c)
 target_include_directories(input-test PRIVATE platform "${ROOT}/include")
 target_compile_options(input-test PRIVATE -std=gnu99 -Wall -Wextra)
@@ -409,6 +413,48 @@ if(PAD_RECORD)
 endif()
 if(DUALSHOCK_RECORD)
   add_test(NAME input-dualshock COMMAND input-test record dualshock "${DUALSHOCK_RECORD}")
+endif()
+
+# The test of the memory card part. The compare with the PS1 library needs the records and the
+# cards from the emulator, which tools/native/card_record.lua makes. Give their folder with
+# -DCARD_RECORDS=<folder>. For each case (a and b) it has the record card-<disc>-<case>.txt, and
+# the folder emu-<disc>-<case> with memcard1.mcd and memcard2.mcd as the emulator left them.
+set(CARD_RECORDS "" CACHE PATH "The folder of the memory card records from the emulator, for the test.")
+add_executable(card-test
+  tests/card_test.c
+  platform/stop.c
+  platform/interrupts.c
+  platform/frame_clock.c
+  platform/card_file.c
+  platform/card_bios.c
+  platform/libmcrd.c)
+target_include_directories(card-test PRIVATE platform "${ROOT}/include")
+target_compile_options(card-test PRIVATE -std=gnu99 -Wall -Wextra)
+target_compile_definitions(card-test PRIVATE VERSION_${VERSION_NAME})
+add_test(NAME card-state COMMAND card-test state card-state)
+# Each case has files of its own, because CTest can run them at the same time.
+function(add_card_stop case message)
+  add_test(NAME card-stop-${case} COMMAND card-test stop ${case} card-stop-${case})
+  set_property(TEST card-stop-${case} PROPERTY PASS_REGULAR_EXPRESSION "${message}")
+endfunction()
+add_card_stop(size "is not a memory card\\. A card file has 131072 bytes")
+add_card_stop(kind "is not a memory card\\. A card file has 131072 bytes")
+add_card_stop(same "The two slots have the same memory card file")
+add_card_stop(folder "The program cannot make the memory card file")
+add_card_stop(changed "Another program changed the memory card file")
+add_card_stop(removed "Another program changed the memory card file")
+add_card_stop(damaged "The directory of the memory card in slot 1 is damaged")
+add_card_stop(channel "used the memory card channel 0x1")
+add_card_stop(end "used the bytes 0x(1F80|2000) to 0x2080 of a memory card file\\. The file has 0x2000 bytes")
+add_card_stop(cut "gave a cut address for the data")
+add_card_stop(blocks "made a memory card file with 0 blocks")
+add_card_stop(interrupts-off "waited for a memory card while the interrupts were off")
+if(CARD_RECORDS)
+  foreach(case IN ITEMS a b)
+    add_test(NAME card-record-${case} COMMAND card-test record ${case}
+      "${CARD_RECORDS}/card-${GAME_VERSION}-${case}.txt" "${CARD_RECORDS}/emu-${GAME_VERSION}-${case}"
+      card-record-${case})
+  endforeach()
 endif()
 
 # The test of the window. It uses the drivers of SDL that need no screen and no controller.

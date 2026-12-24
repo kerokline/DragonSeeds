@@ -328,7 +328,7 @@ helpers.
 | Files | LIBCD, LIBDS: file reads from the disc of the player | The SHA-1 of each file that the program reads |
 | Input | LIBPAD (done, see below) | A recorded input gives the same menu states |
 | 3D | LIBGTE (17 functions), the GTE operations, the model functions of LIBGS | Vectors from PCSX-Redux for each GTE operation. The VRAM of one battle frame |
-| Memory card | LIBMCRD | A save file that the emulator loads, and the reverse |
+| Memory card | LIBMCRD (done, see below) | A save file that the emulator loads, and the reverse |
 | Overlay load | The CD read fills the data of a `JOB/*.X` (done, see below) | The first overlay function runs with its data |
 | Sound | LIBSND (28 functions): a sequence player and an SPU model | Not designed yet. A backend with no device is ready (below) |
 | Streams | The XA streams, and the movies of `JOB/DM.X` (MDEC) | The picture of the movie is done (below). The XA sound is not designed yet |
@@ -492,7 +492,8 @@ ctest --test-dir build/native/us/gcc -R picture
   input device is ready. `MemCardInit`, `MemCardStart` and `_bu_init` have empty
   bodies. They start a driver that works only after a command, and each function
   that gives a command stops the program. (Later on the same day the pads and the
-  empty card slots came: "The input, and the menus" below.)
+  empty card slots came: "The input, and the menus" below. The full library came with "The
+  memory card".)
 - **The evidence.** The functions were read in the library asm of the US disc, and
   the JP objects of LIBGS, LIBGPU and LIBGTE are the same.
   `tools/native/picture_record.lua` records the boot in PCSX-Redux, up to the
@@ -886,7 +887,8 @@ python3 tools/native/gpulog.py build/native/input-us.txt build/native/gpu-us.log
 - **The empty card slots** (`libmcrd.c`): the start button of the title makes the game look
   for a memory card. So the menus also need `MemCardExist`, `MemCardAccept` and
   `MemCardSync`. They are complete for a slot with no card. The functions that read or write
-  a card stop the program. 27 library functions stop now.
+  a card stop the program. 27 library functions stop now. (Later on the same day the full
+  library came: "The memory card" below.)
 - **The compare of the pads.** `input-test record` does the calls of a record again. In each
   vertical blank it compares the buffer of the game and 14 fields of each port. The DualShock
   records also have invented numbers for the motors.
@@ -914,8 +916,10 @@ python3 tools/native/gpulog.py build/native/input-us.txt build/native/gpu-us.log
   Cross does not.
 - **The time of an empty slot.** `MemCardExist` needs 15 vertical blanks in the emulator, and
   `MemCardAccept` needs 17. Some commands need one more: 1 of the 4 in each digital record,
-  and 3 of the 4 in each DualShock record. The native program always uses the smaller number.
-  The test accepts one more vertical blank for each command, and it prints how many there are.
+  and 3 of the 4 in each DualShock record. (The cause is known now: the driver goes to one
+  slot and then to the other, one in each vertical blank. The new model of the card has this.
+  The record does not show the slot of the first vertical blank, so the test tries the two
+  slots and uses the correct one. After that it accepts no difference.)
 - **How far the game goes.** A new game shows its first scenes and the entry of the name. Then
   it stops at `GsInitCoordinate2`, on the two discs. The options open. Continue, trade
   and the two VS modes open, and ask for a memory card.
@@ -1003,6 +1007,7 @@ python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
 
 - The demo battle runs, and a new game goes through the opening and the entry of the name to
   its first battle. 10 library functions stop now: 6 of the memory card, and 4 of the BIOS.
+  (The memory card came on the same day: "The memory card" below.)
 - **The GTE** (`native/platform/gte.c`) is a model of the registers and of 13 commands, with
   all flags. The 16 operations of `include/gte.h` and the library functions use it. A command
   that the model does not have stops the program.
@@ -1102,6 +1107,99 @@ python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
 **Found for the next parts.**
 
 - The square button goes on through the opening. Cross, circle, triangle, start, down and R1 do not.
+
+#### The memory card (done 2026-12-23, US and JP)
+
+```sh
+build/native/us/gcc/dragon-seeds-us --window --data build/us/native/data --disc <cue> --card1 <card file>
+DS_DISC=us DS_CALLS=native/tests/card-calls-a.txt DS_OUT=build/native/card-us-a.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -portable <settings folder> -iso <cue> -dofile tools/native/card_record.lua
+```
+
+- **The options `--card1` and `--card2`** give the card file of each slot. With no option, a
+  slot is empty, as before. If there is no such file, the program makes a new, empty card.
+- **The file** (`card_file.c`) is the plain image of a card, 131,072 bytes. PCSX-Redux uses
+  the same file. The program stops, and does not change the file, in these cases:
+  - The file is not a card, or its size is not correct.
+  - The two slots have the same file.
+  - Another program changed or removed the file after the start.
+- **A safe write.** The program puts the changes in the file at the end of each command. It
+  writes a second file, and then gives it the name of the card. So the card file always has
+  the state before a command or the state after it.
+- **The BIOS part** (`card_bios.c`) is our own model of the driver and of the file system. It
+  goes to one slot in each vertical blank. The model comes from OpenBIOS, the BIOS of
+  PCSX-Redux.
+- **LIBMCRD** (`libmcrd.c`) is complete for the functions that the game calls: the six new
+  ones, and the four from before for a slot with a card. 4 library functions stop now, all
+  of the BIOS.
+- **The two discs differ.** The US library gives a full read or write to the BIOS in one
+  call. The JP library gives it one sector at a time, so it is slower. On JP,
+  `MemCardGetDirentry` tests the card again when it finds no file.
+- **The compare of the calls.** The script calls the functions in the emulator, with invented
+  names and data. `card-test record` does the same calls. It compares each result, the state
+  of the library in each vertical blank, and the full card at the end. Case a has a card in
+  slot 1 only. Case b has a card with no format in slot 1, and a card in slot 2.
+
+| Disc | Case | Vertical blanks | Calls | Differences |
+|---|---|---|---|---|
+| US | a | 1,257 | 81 | 0 |
+| US | b | 749 | 41 | 0 |
+| JP | a | 1,667 | 81 | 0 |
+| JP | b | 867 | 41 | 0 |
+
+- The compare of the card does not include sector 63. The BIOS writes there only to test the
+  card, and the native program does not.
+- **The length of the commands** in vertical blanks, from these records:
+
+| Command | US | JP |
+|---|---|---|
+| `MemCardInit` | 76 or 77 | 76 or 77 |
+| `MemCardExist` | 4 | 4 |
+| `MemCardAccept`, a new card | 79 or 80 | 78 to 80 |
+| `MemCardFormat` | 71 or 72 | 71 or 72 |
+| `MemCardReadFile`, `0x1000` bytes | 71 | 133 |
+| `MemCardWriteFile`, `0x1000` bytes | 76 | 198 |
+
+- **A save of the game, in the two directions.** `DS_SCENE` of the script starts the save
+  scene of the game in the emulator, with invented data in the save block. The buttons then
+  save on a new card. The game writes its two copies, and the checksum is correct.
+  1. The native library loads the card of the emulator. `card-test game` does the calls of
+     Continue again, and the data is the same as the save block.
+  2. The native library writes a card. `card-test game` does the calls of the save scene
+     again on a new card. That card is the same as the card of the emulator.
+  3. The game in the emulator loads the card of step 2 with Continue. All `0x1000` bytes (US)
+     and `0xD80` bytes (JP) are the same as the save block, and the game goes on with no error.
+- `card-test game` accepts one vertical blank more or less for each command. The loads of the
+  game change which slot is the next one, and the test does not know that.
+- **The game itself loads and saves in the native program.** Continue loads the card of the
+  emulator and comes to the town. In the apartment, the save item saves over that file. The
+  same input file does the same in the emulator, with the same first card. The two cards at
+  the end are the same in all 1,024 sectors, on the two discs. The game in the emulator then
+  loads the card of the native game with Continue, and the data is the same.
+- **One change in the game C was necessary.** `Card_Update` (`src/main/80018218.c`) had the
+  type `s32` for the address of the data, and a host cut it. Now its argument has the type
+  `CardRequest`, as in its callers, and the prototypes have pointers. No statement changed.
+  `make` gives the retail bytes for all 8 images of each disc. The library still stops the
+  program with a message if it gets a cut address.
+- **Tests.** `card-test` has the states of the library, twelve stops and the two records
+  (`-DCARD_RECORDS=<folder>`). All 65 tests that need no record pass with GCC and clang in WSL.
+  All 72 tests pass with clang on Windows. The replays have no error with the sanitizers of
+  clang. The two menu files have 0 differences from the records, as before. All of this is for
+  the two discs.
+- **With the 3D part.** After the merge of the two parts, 74 tests pass with GCC and clang in
+  WSL, and 81 with clang on Windows. The menus and the demo battle have 0 different words to
+  the GPU, and the save of the game gives the same card as the emulator. All of this is for
+  the two discs.
+- **Not checked.** A real card or a real PS1: the answers and the times come from PCSX-Redux
+  and OpenBIOS. A program that stops in the middle of a write was not tried. A save from a
+  full play of the game: the data of the save block was invented. A new file that the game
+  itself makes in the native program: it saved over a file.
+
+**Found for the next parts.**
+
+- A save opens the town and its scenes with no new game. The town, the apartment and the
+  save scene do not stop the program.
+- The forest reads the cards of other games ([`forest.md`](forest.md)). It uses the same
+  functions, and it was not tried.
 
 #### The sound functions with no effect
 

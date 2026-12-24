@@ -26,6 +26,7 @@ int Psx_PadGetState(int port);
 int Psx_PadInfoMode(int port, int term, int offset);
 void Psx_PadSetAct(int port, u8 *data, int length);
 int Psx_PadSetActAlign(int port, const u8 *data);
+void Psx_MemCardInit(int shared);
 void Psx_MemCardStart(void);
 int Psx_MemCardExist(int channel);
 int Psx_MemCardAccept(int channel);
@@ -37,6 +38,7 @@ int Psx_ResetCallback(void);
 #define MOST_LINE 1000
 
 static int sErrors;
+static int sIsTrial; /* only the card calls of a record, with no message */
 static u8 sBuffers[CONTROLLER_PORTS][BUFFER];
 static u8 sMotors[2];
 
@@ -48,9 +50,19 @@ static void Expect(const char *name, int is, int expected)
     }
 }
 
-static void Start(ControllerType first, ControllerType second)
+/* The driver of the cards looks at the two slots in turn. BLANKS more vertical blanks before
+   the start change which slot is the next one. */
+static void Start(ControllerType first, ControllerType second, int blanks)
 {
     Psx_ResetCallback();
+    Psx_MemCardInit(1);
+    while (blanks-- > 0) {
+        Clock_Step();
+    }
+    if (sIsTrial) {
+        Psx_MemCardStart();
+        return;
+    }
     Controller_Connect(0, first);
     Controller_Connect(1, second);
     Psx_PadInitDirect(sBuffers[0], sBuffers[1]);
@@ -82,7 +94,7 @@ static void CheckPads(void)
     static const u8 align[6] = { 0, 1, 0xFF, 0xFF, 0xFF, 0xFF };
     int small, large;
 
-    Start(CONTROLLER_DUALSHOCK, CONTROLLER_DIGITAL);
+    Start(CONTROLLER_DUALSHOCK, CONTROLLER_DIGITAL, 0);
     Expect("the state before the first answer", Psx_PadGetState(0), 0);
     Controller_SetButtons(1, BUTTON_START | BUTTON_CROSS);
     Steps(20);
@@ -134,11 +146,11 @@ static void CheckCards(void)
 {
     int command = -1, result = -1;
 
-    Start(CONTROLLER_NONE, CONTROLLER_NONE);
+    Start(CONTROLLER_NONE, CONTROLLER_NONE, 0);
     Expect("MemCardSync with no command", Psx_MemCardSync(1, &command, &result), -1);
     Expect("MemCardExist", Psx_MemCardExist(0), 1);
     Expect("MemCardAccept during a command", Psx_MemCardAccept(0), 0);
-    Steps(14);
+    Steps(15);
     Expect("MemCardSync before the end", Psx_MemCardSync(1, &command, &result), 0);
     Steps(1);
     Expect("MemCardSync at the end", Psx_MemCardSync(1, &command, &result), 1);
@@ -153,7 +165,7 @@ static void CheckCards(void)
 
 static void CheckFile(const char *path)
 {
-    Start(CONTROLLER_NONE, CONTROLLER_NONE);
+    Start(CONTROLLER_NONE, CONTROLLER_NONE, 0);
     WriteFile(path, "# a comment\nport 1 digital\nport 2 dualshock # one more\n\n"
                     "2 cross+up square\n4 -\n5 out l1\n20 start\n40 end\n");
     Input_Open(path);
@@ -268,51 +280,14 @@ static void PrintPort(char *text, int number)
 static void Compare(int line, const char *name, const char *is, const char *expected)
 {
     if (strcmp(is, expected) != 0) {
-        if (sErrors++ < MOST_ERRORS) {
+        if (sErrors++ < MOST_ERRORS && !sIsTrial) {
             printf("ERROR: line %d: %s is\n  %s. It must be\n  %s.\n", line, name, is, expected);
         }
     }
 }
 
-/* The end of a card command can come one vertical blank later in the record (libmcrd.c).
-   The test accepts that one time for each command, and it counts them. */
-#define CARD_SLOT 7
-
-static int sCardBlanks, sCardWaits, sCardMustWait;
-
-static void CardVBlank(void)
-{
-    int command, result, isDone;
-
-    Card_GetState(&command, &result, &isDone);
-    if (command == 0) {
-        return;
-    }
-    sCardBlanks++;
-    if (sCardBlanks == (command == 1 ? 15 : 16) && sCardMustWait) {
-        sCardWaits++;
-        return;
-    }
-    Card_OnVBlank();
-}
-
-/* 1 if the card state of the next vertical blank in the record is still IS. */
-static int StaysInRecord(FILE *file, const char *is)
-{
-    static char text[MOST_LINE];
-    char card[16] = "";
-    long place = ftell(file);
-
-    while (fgets(text, sizeof(text), file) != NULL) {
-        if (sscanf(text, "read %*s %*s %15s", card) == 1) {
-            break;
-        }
-    }
-    fseek(file, place, SEEK_SET);
-    return strcmp(card, is) == 0;
-}
-
-static int Record(const char *type, const char *path)
+/* The record does not tell which slot is the next one at its start, so BLANKS is 0 or 1. */
+static int RecordFrom(const char *type, const char *path, int blanks)
 {
     static char text[MOST_LINE], is[MOST_LINE];
     FILE *file = fopen(path, "rb");
@@ -334,8 +309,8 @@ static int Record(const char *type, const char *path)
         }
         a = (int)strtoul(words[1], NULL, 16);
         if (strcmp(words[0], "start") == 0) {
-            Start(strcmp(type, "dualshock") == 0 ? CONTROLLER_DUALSHOCK : CONTROLLER_DIGITAL, CONTROLLER_NONE);
-            Clock_SetCallback(CARD_SLOT, CardVBlank);
+            Start(strcmp(type, "dualshock") == 0 ? CONTROLLER_DUALSHOCK : CONTROLLER_DIGITAL, CONTROLLER_NONE,
+                  blanks);
             hasStarted = 1;
             continue;
         }
@@ -349,12 +324,11 @@ static int Record(const char *type, const char *path)
             Card_GetState(&a, &b, &c);
             sprintf(is, "%02x,%02x,%02x", a, b, c);
             Compare(line, "the state of the card", is, words[3]);
-            sCardMustWait = StaysInRecord(file, is);
             Controller_SetButtons(0, ButtonsOf(words[1]));
             sMotors[0] = (u8)(act >> 8);
             sMotors[1] = (u8)act;
             Clock_Step();
-            for (a = 0; a < CONTROLLER_PORTS; a++) {
+            for (a = 0; a < CONTROLLER_PORTS && !sIsTrial; a++) {
                 PrintPort(is, a);
                 Compare(line, a == 0 ? "port 1" : "port 2", is, words[4 + a]);
             }
@@ -362,6 +336,9 @@ static int Record(const char *type, const char *path)
             continue;
         }
         calls++;
+        if (sIsTrial && (strcmp(words[0], "act") == 0 || strcmp(words[0], "get") == 0 || strcmp(words[0], "align") == 0)) {
+            continue;
+        }
         if (strcmp(words[0], "act") == 0) {
             Psx_PadSetAct(a, sMotors, atoi(words[2]));
             continue;
@@ -378,11 +355,9 @@ static int Record(const char *type, const char *path)
             sprintf(is, "%02x", Psx_PadSetActAlign(a, align));
             Compare(line, "PadSetActAlign", is, words[3]);
         } else if (strcmp(words[0], "exist") == 0) {
-            sCardBlanks = 0;
             sprintf(is, "%02x", Psx_MemCardExist(a));
             Compare(line, "MemCardExist", is, words[2]);
         } else if (strcmp(words[0], "accept") == 0) {
-            sCardBlanks = 0;
             sprintf(is, "%02x", Psx_MemCardAccept(a));
             Compare(line, "MemCardAccept", is, words[2]);
         } else if (strcmp(words[0], "sync") == 0) {
@@ -402,13 +377,25 @@ static int Record(const char *type, const char *path)
         }
     }
     fclose(file);
-    printf("%d vertical blanks and %d calls, %d differences. %d card commands were one vertical blank longer.\n", reads,
-           calls, sErrors, sCardWaits);
+    if (!sIsTrial) {
+        printf("%d vertical blanks and %d calls, %d differences.\n", reads, calls, sErrors);
+    }
     if (reads == 0 || calls == 0) {
         printf("ERROR: the record has no vertical blank or no call.\n");
         return 1;
     }
     return sErrors != 0;
+}
+
+static int Record(const char *type, const char *path)
+{
+    int blanks;
+
+    sIsTrial = 1;
+    blanks = RecordFrom(type, path, 0) != 0;
+    sIsTrial = 0;
+    sErrors = 0;
+    return RecordFrom(type, path, blanks);
 }
 
 int main(int argc, char **argv)

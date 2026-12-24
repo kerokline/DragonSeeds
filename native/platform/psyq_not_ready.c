@@ -19,11 +19,3 @@ NOT_READY(lseek)
 NOT_READY(read)
 NOT_READY(write)
 NOT_READY(close)
-
-/* LIBMCRD: the memory card */
-NOT_READY(MemCardReadFile)
-NOT_READY(MemCardWriteFile)
-NOT_READY(MemCardGetDirentry)
-NOT_READY(MemCardCreateFile)
-NOT_READY(MemCardDeleteFile)
-NOT_READY(MemCardFormat)

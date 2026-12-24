@@ -119,9 +119,10 @@ the result in the doc it belongs to.
        movie, the full prologue and the title, and runs the demo battle
        of `JOB/VS.X`. With an input file (`--input`) it starts a new
        game and goes to the first battle. With `--window` a person can
-       play it, with the keyboard or a controller. Two parts are left,
-       and they can go at the same time: the memory card, and the
-       sound, which needs a design first. Trap: a step number with a
+       play it, with the keyboard or a controller. The memory card is
+       done (`--card1`, `--card2`), and the game loads and saves ("The
+       memory card"). One part is left: the sound, which needs a design
+       first. Trap: a step number with a
        flag in bit 31 crashes as an index on a host. Use `PS1_INDEX`.
        Look also for locals with no value and for reads past an array:
        the sanitizers of clang find them ("The 3D functions, and the
