@@ -1352,6 +1352,36 @@ The third part, the picture and movie tests (2026-12-24, US and JP):
   above do not.
 - **Not checked.** The pixels of a battle (HANDOFF).
 
+The fourth part, the paths on Windows (2026-12-24, US and JP):
+
+- **The defect.** Windows changed each path to the code page of the computer (1252 here). A letter
+  that the page does not have became `?` or a similar letter. So `--disc Ω.cue` opened `O.cue`, and
+  `--wave Ω.wav` wrote over `O.wav`.
+- **The mechanism.** Each program of the native build has a manifest that sets its code page to
+  UTF-8 (`native/platform/windows_utf8.rc`). Then `argv`, `fopen`, `remove`, `opendir`,
+  `_fullpath` and `MoveFileExA` all use UTF-8, and the C code is the same as on Linux. A wrapper
+  over the wide functions must be in each place that uses a path. A new `fopen` with no wrapper
+  brings the defect back with no message.
+- **The cost.** The manifest needs Windows 10 version 1903. An older Windows ignores it, so the
+  program stops at its start there (`Platform_CheckHost`).
+- **SDL3** does not change the arguments. The program has its own `main`, and
+  `SDL_MAIN_HANDLED` keeps the `main` of SDL out. The message boxes of SDL use UTF-8, so they
+  now show these paths correctly by design.
+- **A `.cue` file** is UTF-8. If the name in it is not correct UTF-8, the program reads it in the
+  code page of the computer, because an old program can write it so. This is only on Windows.
+- **One card in two slots.** The compare of the two paths ignored only the case of A to Z. Now it
+  ignores the case of all letters, as the file system does.
+- **Checks.** The test `paths` needs no disc. It runs the program with Japanese, Greek and French
+  names, and with names for which only a similar file exists. The program from before the change
+  fails 29 of its 31 checks on Windows. The menus (`menus-us.txt`, `menus-jp.txt`) give the same
+  picture, GPU words, sound calls, WAV file, state and card with these names as with plain names.
+  With all records, all 99 tests pass with clang on Windows, and all 95 with GCC in WSL, for the two
+  discs.
+- **Not checked.** Windows before version 1903. A computer with another code page than 1252. A
+  message box with such a path on a screen. The Windows console can show wrong letters for these
+  paths in a message. A `.cue` file that starts with the UTF-8 mark (BOM) still stops the program,
+  on each host.
+
 ### 5. Ready for the compare
 
 Step 4 gives the same inputs to the retail game in the emulator and to the

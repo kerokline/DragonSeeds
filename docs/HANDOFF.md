@@ -82,8 +82,6 @@ the result in the doc it belongs to.
    - Correct the open defects of the code review (2026-12-24). A row
      with "read" was not seen in a run. Most need a seam and an entry in
      `DIVERGENCE.md`, not a change of the matching form:
-     - Windows paths with characters outside the ANSI code page do not work,
-       and Windows can select a file with a similar name.
      - The battles compare words, not pixels. A replay of four points of the
        demo battle gave 2,071 to 5,305 different pixels, 94 to 97 % of them
        from the known differences of the emulator.

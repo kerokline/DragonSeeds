@@ -5,6 +5,10 @@
 #include <stdio.h>
 #include <string.h>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include "disc_image.h"
 #include "platform.h"
 
@@ -50,6 +54,30 @@ static int IsAbsolute(const char *path)
     return path[0] == '/' || path[0] == '\\' || (path[0] != '\0' && path[1] == ':');
 }
 
+/* The paths of the program are UTF-8. On Windows, an old program can write a .cue file in the
+   code page of the computer. Change NAME to UTF-8 then. */
+static void MakeUtf8(char *name, const char *cue)
+{
+#ifdef _WIN32
+    static WCHAR wide[PATH_SIZE];
+    DWORD page = 0;
+
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, name, -1, wide, PATH_SIZE) != 0) {
+        return;
+    }
+    /* GetACP gives the code page of the program, not that of the computer. */
+    if (GetLocaleInfoEx(LOCALE_NAME_SYSTEM_DEFAULT, LOCALE_IDEFAULTANSICODEPAGE | LOCALE_RETURN_NUMBER, (WCHAR *)&page,
+                        sizeof(page) / sizeof(WCHAR)) == 0 ||
+        MultiByteToWideChar(page, MB_ERR_INVALID_CHARS, name, -1, wide, PATH_SIZE) == 0 ||
+        WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide, -1, name, PATH_SIZE, NULL, NULL) == 0) {
+        Platform_Stop("The disc file %s has a file name that the program cannot read. Save it as UTF-8.", cue);
+    }
+#else
+    (void)name;
+    (void)cue;
+#endif
+}
+
 /* Put the path of the .bin file that a .cue file names in sPath. */
 static void ReadCue(const char *cue)
 {
@@ -76,6 +104,7 @@ static void ReadCue(const char *cue)
         Platform_Stop("The disc file %s is not correct. It must name one file with one track, "
                       "and the track must be MODE2/2352.", cue);
     }
+    MakeUtf8(name, cue);
     while (folder > 0 && cue[folder - 1] != '/' && cue[folder - 1] != '\\') {
         folder--;
     }
