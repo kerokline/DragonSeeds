@@ -109,20 +109,18 @@ the result in the doc it belongs to.
        `tools/native/nativedata.py json` makes the data files, and
        `nativedata.py check` runs the write-back check. Milestone 3,
        pointer size and addresses, is done for both discs (2026-12-23),
-       and so are twelve parts of milestone 4: the Base part, the audio
-       backend with no device, the start of the picture, the Files
+       and so are the parts of milestone 4: the Base part, the start of the picture, the Files
        part, the main loop up to the first overlay load, the overlay
-       load, the logo movie with no sound, the sprites and polygons,
-       the CD audio with no sound, the input, the window, and the 3D
-       functions. The program reads the
+       load, the logo movie, the sprites and polygons, the CD audio, the
+       input, the window, the 3D functions, the memory card, and the
+       sound. The program reads the
        disc of the player (`--disc`). It loads `JOB/DM.X`, plays the
        movie, the full prologue and the title, and runs the demo battle
        of `JOB/VS.X`. With an input file (`--input`) it starts a new
        game and goes to the first battle. With `--window` a person can
-       play it, with the keyboard or a controller. The memory card is
-       done (`--card1`, `--card2`), and the game loads and saves ("The
-       memory card"). One part is left: the sound, which needs a design
-       first. Trap: a step number with a
+       play it with sound, with the keyboard or a controller. The game
+       loads and saves (`--card1`, `--card2`). Next: the compare of long
+       runs with the emulator (milestone 5). Trap: a step number with a
        flag in bit 31 crashes as an index on a host. Use `PS1_INDEX`.
        Look also for locals with no value and for reads past an array:
        the sanitizers of clang find them ("The 3D functions, and the

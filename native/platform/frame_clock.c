@@ -17,6 +17,7 @@ int Psx_VSync(int mode);
 
 static unsigned int sSteps;
 static ClockCallback sHostFrame;
+static ClockCallback sSoundFrame;
 static int sStarted;
 static ClockCallback sCallbacks[CLOCK_CALLBACK_COUNT];
 
@@ -55,6 +56,11 @@ void Clock_SetHostFrame(ClockCallback function)
     sHostFrame = function;
 }
 
+void Clock_SetSoundFrame(ClockCallback function)
+{
+    sSoundFrame = function;
+}
+
 void Clock_SetCallback(int slot, ClockCallback callback)
 {
     if (slot < 0 || slot >= CLOCK_CALLBACK_COUNT) {
@@ -75,6 +81,9 @@ unsigned int Clock_StepCount(void)
 void Clock_Step(void)
 {
     sSteps++;
+    if (sSoundFrame != NULL) {
+        sSoundFrame();
+    }
     if (sHostFrame != NULL) {
         sHostFrame();
     }

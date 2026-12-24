@@ -17,7 +17,8 @@ void Cd_SetReadListeners(CdReadListener starts, CdReadListener ends);
 
 /*
  * A stream: the drive reads from the last position and does not stop (the command
- * ReadS). The listener gets the data of each sector, and not the sectors with sound.
+ * ReadS). The listener gets the data of each sector. If MODE has the bit 0x40,
+ * the sectors with sound go to the decoder (xa.h).
  * Null: the sectors go nowhere. The command Pause ends the stream.
  */
 typedef void (*CdStreamListener)(const unsigned char *data);

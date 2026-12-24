@@ -38,6 +38,16 @@ int Disc_SectorCount(void);
 /* The bit of the submode for a sector with sound (XA). It has no data for the game. */
 #define DISC_SUBMODE_AUDIO 0x04
 
+/* The bytes of a whole sector, and the place of its data and of its submode there. */
+#define DISC_RAW_SIZE 2352
+#define DISC_RAW_DATA 24 /* after 12 bytes of sync, 4 of header and 8 of subheader */
+#define DISC_RAW_FILE 16
+#define DISC_RAW_CHANNEL 17
+#define DISC_RAW_SUBMODE 18
+
+/* Read all bytes of one sector. */
+void Disc_ReadRawSector(int sector, unsigned char *raw);
+
 /* Read the data of one sector. The result is the submode, a byte of its subheader. */
 int Disc_ReadSector(int sector, unsigned char *data);
 

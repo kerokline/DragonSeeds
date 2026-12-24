@@ -1,7 +1,7 @@
 #ifndef WINDOW_H
 #define WINDOW_H
 /*
- * The window of the player: the picture, the keyboard and the controllers of the host.
+ * The window of the player: the picture, the sound, the keyboard and the controllers of the host.
  * It is the only part of the program that uses SDL and the time of the host.
  *
  * The keys of port 1: the arrows, Z (cross), X (circle), A (square), S (triangle),

@@ -112,7 +112,11 @@ add_executable(${GAME_PROGRAM}
   platform/libc2.c
   platform/interrupts.c
   platform/frame_clock.c
-  platform/sound_no_device.c
+  platform/libsnd.c
+  platform/sound.c
+  platform/sound_log.c
+  platform/spu.c
+  platform/xa.c
   platform/gpu.c
   platform/libgpu.c
   platform/libgpu_font.c
@@ -209,7 +213,7 @@ if(RAND_RECORD)
   add_test(NAME base-rand COMMAND base-test rand "${RAND_RECORD}")
 endif()
 
-# The test of the sound functions with no audio device. It needs no game data,
+# The test of the sound functions and of the CD sound. It needs no game data,
 # because it makes its own VAB headers. The compare with the PS1 library needs a
 # record from the emulator. tools/native/sound_record.lua makes it. Give its
 # path with -DSOUND_RECORD=<file>.
@@ -220,10 +224,19 @@ add_executable(sound-test
   platform/interrupts.c
   platform/frame_clock.c
   platform/ps1_addr.c
-  platform/sound_no_device.c)
+  platform/libsnd.c
+  platform/sound.c
+  platform/sound_log.c
+  platform/spu.c
+  platform/xa.c)
 target_include_directories(sound-test PRIVATE platform "${ROOT}/include")
 target_compile_options(sound-test PRIVATE -std=gnu99 -Wall -Wextra)
+target_compile_definitions(sound-test PRIVATE VERSION_${VERSION_NAME})
+if(NOT WIN32)
+  target_link_libraries(sound-test PRIVATE m)
+endif()
 add_test(NAME sound-state COMMAND sound-test state)
+add_test(NAME sound-cd COMMAND sound-test cd)
 foreach(case IN ITEMS no-table wrong-sequence)
   add_test(NAME sound-stop-${case} COMMAND sound-test stop ${case})
   set_property(TEST sound-stop-${case} PROPERTY PASS_REGULAR_EXPRESSION "with the sequence [0-9-]+\\. The table has")
@@ -231,6 +244,44 @@ endforeach()
 if(SOUND_RECORD)
   add_test(NAME sound-record COMMAND sound-test record "${SOUND_RECORD}")
 endif()
+
+# The compare of the native LIBSND with the PS1 library: each write to the sound chip.
+# tools/native/spu_record.lua makes the records. Give them with
+# -DSPU_RECORDS=<file>;<file>. The program is also built with no record.
+set(SPU_RECORDS "" CACHE STRING "The records of the sound chip from the emulator, for the test.")
+add_executable(sound-replay
+  tests/sound_replay.c
+  platform/stop.c
+  platform/interrupts.c
+  platform/frame_clock.c
+  platform/ps1_addr.c
+  platform/libsnd.c
+  platform/sound_log.c)
+target_include_directories(sound-replay PRIVATE platform "${ROOT}/include")
+target_compile_options(sound-replay PRIVATE -std=gnu99 -Wall -Wextra)
+target_compile_definitions(sound-replay PRIVATE VERSION_${VERSION_NAME})
+if(NOT WIN32)
+  target_link_libraries(sound-replay PRIVATE m)
+endif()
+foreach(record IN LISTS SPU_RECORDS)
+  get_filename_component(name "${record}" NAME_WE)
+  add_test(NAME sound-replay-${name} COMMAND sound-replay "${record}")
+endforeach()
+
+# The test of the model of the sound chip. It needs no game data.
+add_executable(spu-test tests/spu_test.c platform/spu.c platform/stop.c)
+target_include_directories(spu-test PRIVATE platform)
+target_compile_options(spu-test PRIVATE -std=gnu99 -Wall -Wextra)
+add_test(NAME spu-state COMMAND spu-test state)
+function(add_spu_stop case message)
+  add_test(NAME spu-stop-${case} COMMAND spu-test stop ${case})
+  set_property(TEST spu-stop-${case} PROPERTY PASS_REGULAR_EXPRESSION "${message}")
+endfunction()
+add_spu_stop(off "but the sound chip is off")
+add_spu_stop(interrupt "The interrupt \\(bit 6\\)")
+add_spu_stop(register "It is not ready")
+add_spu_stop(memory "of the sound memory\\. It has")
+add_spu_stop(filter "The sound chip has the filters 0 to 4")
 
 # The test of the picture part: the model of the GPU, LIBGPU, and the start of
 # LIBGS and LIBGTE. The compare with the PS1 library needs a record from the
@@ -304,7 +355,10 @@ add_executable(files-test
   platform/libapi.c
   platform/overlay.c
   platform/ps1_addr.c
-  platform/sound_no_device.c
+  platform/sound.c
+  platform/sound_log.c
+  platform/spu.c
+  platform/xa.c
   platform/sha1.c)
 target_include_directories(files-test PRIVATE platform "${ROOT}/include" "${ROOT}/tools/native")
 target_compile_definitions(files-test PRIVATE VERSION_${VERSION_NAME})
@@ -353,7 +407,10 @@ add_executable(movie-test
   platform/libcd.c
   platform/cd_stream.c
   platform/libpress.c
-  platform/sound_no_device.c)
+  platform/sound.c
+  platform/sound_log.c
+  platform/spu.c
+  platform/xa.c)
 target_include_directories(movie-test PRIVATE platform "${ROOT}/include")
 target_compile_options(movie-test PRIVATE -std=gnu99 -Wall -Wextra)
 if(NOT WIN32)
@@ -464,7 +521,12 @@ add_executable(window-test
   platform/gpu.c
   platform/display.c
   platform/controller.c
-  platform/window.c)
+  platform/interrupts.c
+  platform/frame_clock.c
+  platform/window.c
+  platform/sound.c
+  platform/spu.c
+  platform/xa.c)
 target_include_directories(window-test PRIVATE platform "${ROOT}/include")
 target_link_libraries(window-test PRIVATE SDL3::SDL3-static)
 target_compile_options(window-test PRIVATE -std=gnu99 -Wall -Wextra)

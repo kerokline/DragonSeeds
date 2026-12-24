@@ -330,8 +330,8 @@ helpers.
 | 3D | LIBGTE (17 functions), the GTE operations, the model functions of LIBGS | Vectors from PCSX-Redux for each GTE operation. The VRAM of one battle frame |
 | Memory card | LIBMCRD (done, see below) | A save file that the emulator loads, and the reverse |
 | Overlay load | The CD read fills the data of a `JOB/*.X` (done, see below) | The first overlay function runs with its data |
-| Sound | LIBSND (28 functions): a sequence player and an SPU model | Not designed yet. A backend with no device is ready (below) |
-| Streams | The XA streams, and the movies of `JOB/DM.X` (MDEC) | The picture of the movie is done (below). The XA sound is not designed yet |
+| Sound | LIBSND (28 functions): a sequence player and an SPU model (done, see below) | Each write to the sound chip agrees with a record of the emulator |
+| Streams | The XA streams, and the movies of `JOB/DM.X` (MDEC) | The pictures of the movie agree with the emulator. The sound agrees with a recording of the emulator (done, see below) |
 
 The files for a compare (VRAM, vectors, saves) come from the disc of the
 player or from a run of the game. They stay in `build/` (CLAUDE.md, rule 1).
@@ -410,7 +410,8 @@ ctest --test-dir build/native/us/gcc
   This is from the asm, not from a JP run.
 
 **The audio backend with no device is done for US and JP (measured
-2026-12-23, US `SLUS_007.34`, JP `SLPS_015.14`).**
+2026-12-23, US `SLUS_007.34`, JP `SLPS_015.14`).** The sound part replaced it
+on the same day ("The sound" below): `libsnd.c` has its state of the VABs now.
 
 ```
 build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --sound-log sound.txt
@@ -426,7 +427,7 @@ ctest --test-dir build/native/us/gcc
   prints an error and loads no music when one of them gives the wrong number.
   `SsVabOpenHead` also gives each VAB its place in the sound memory, and it
   writes the same values to the VAB header as the library.
-- **21 functions have no effect.** The next section is the tracked list.
+- **21 functions had no effect** until the sound part.
 - **The log.** Each call is one line with the frame number of the frame clock,
   and a call that does nothing has the words "no effect". The log goes to
   stderr, or to the file of `--sound-log`.
@@ -674,7 +675,7 @@ python3 tools/native/gpulog.py build/native/movie-us.txt build/native/gpu-us.log
   them yet. The second load of DM, which comes after the logo movie. The game objects at
   that time against the emulator.
 
-**The logo movie is done for US and JP, with no sound (measured 2026-12-23, US
+**The logo movie is done for US and JP (its sound came later) (measured 2026-12-23, US
 `SLUS_007.34`, JP `SLPS_015.14`).**
 
 ```
@@ -820,8 +821,8 @@ python3 tools/native/gpulog.py build/native/full-us.txt <the file of --gpu-log>
   next vertical blank, and then its callback comes. The queue code of the two discs differs
   only in the number of a packet after the number 2^32 - 1.
 - **The position.** The drive goes through the sectors of the sound with the frame clock. The
-  game reads the position each 32 passes and finds the end of the track. There is no audio
-  device, so the sound itself is in the list below.
+  game reads the position each 32 passes and finds the end of the track. The sound
+  itself came later ("The sound" below).
 - **The speed.** The PS1 shows 59.826 frames in one second, not 60. The emulator gives 2.507
   sectors for each frame (103 intervals, US and JP), and the native drive does the same now.
   With 60 frames, the timer of the prologue ended it before the sound.
@@ -986,7 +987,7 @@ build/native/us/gcc/dragon-seeds-us --window --data build/us/native/data --disc 
 |---|---|---|
 | 3D | `libgte.c`, `libgs.c`, `gte_not_ready.c`. The GTE macros have users only in 13 files of `src/job/vs/`. | Nothing |
 | Memory card | `libmcrd.c`. Three exe files call it. | Nothing for the functions. A save in the game can need the 3D, because a new game stops there. |
-| Sound | `sound_no_device.c`, the XA part of `libcd.c` and `cd_stream.c`, and the audio device of SDL | A design first. The sounds of a battle need the 3D for a check in the game. |
+| Sound (done, next section) | `libsnd.c`, `sound.c`, `spu.c`, `xa.c`, the XA part of `libcd.c` and `cd_stream.c`, and the audio device of SDL | The sounds of a battle need the 3D for a check in the game. |
 
 - All three change `psyq_not_ready.c` or `native/CMakeLists.txt`, `main.c` for a new option,
   and the docs. These are small changes. Give each part its own worktree, and let one person
@@ -1201,23 +1202,86 @@ DS_DISC=us DS_CALLS=native/tests/card-calls-a.txt DS_OUT=build/native/card-us-a.
 - The forest reads the cards of other games ([`forest.md`](forest.md)). It uses the same
   functions, and it was not tried.
 
-#### The sound functions with no effect
+#### The sound (done 2026-12-23, US and JP)
 
-This is the tracked list of the exception to rule 4 (see "Decisions"). Remove a
-row when the function does its work. The exception ends when the list is empty.
+```sh
+build/native/us/gcc/dragon-seeds-us --window --data build/us/native/data --disc <cue>
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --input native/tests/menus-us.txt --wave build/native/us.wav
+DS_DISC=us DS_INPUT=native/tests/menus-us.txt DS_OUT=build/native/spu-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/spu_record.lua
+build/native/us/gcc/sound-replay build/native/spu-us.txt
+```
 
-| Functions | What is missing |
-|---|---|
-| `SsVabTransBody` | The copy of the sounds to the sound memory. Its result and the state of the VAB are correct. |
-| `SsSetTickMode`, `SsStart2`, `SsEnd`, `SsQuit` | The callback that plays the sequence, 60 times each second. |
-| `SsSeqPlay`, `SsSeqPause`, `SsSeqReplay` | The music: start, pause, continue. |
-| `SsSeqSetVol`, `SsSeqSetCrescendo`, `SsSeqSetDecrescendo` | The volume of the music, and its changes over time. |
-| `SsVoKeyOn`, `SsVoKeyOff`, `SsUtAllKeyOff` | The sound effects. |
-| `SsSetMVol`, `SsSetSerialVol`, `SsSetMono`, `SsSetStereo` | The main volume, the volume of the CD sound, and the output mode. |
-| `SsUtSetReverbType`, `SsUtSetReverbDepth`, `SsUtReverbOn` | The echo. |
-| `CdRead2` | The sound of the logo movie: 88 XA sectors, stereo. The picture is complete. |
-| `DsMix` | The volume of the CD sound. |
-| `DsCommand`, `DsPacket` with the command `0x1B` | The sound of an XA track, and its filter (`0x0D`). The position of the drive is correct. |
+- The window plays the sound effects, the music, the sound of the CD and the reverb. The
+  option `--wave` writes the sound to a WAV file, also with no window.
+- **The chip** (`native/platform/spu.c`) is a model of the SPU. It is a C port of the model
+  of BreathOfFire3PCPort. The owner gave that model to this project under the MIT license
+  (2026-12-23). A compare with the original, with random register writes, gave 6,582,408 equal
+  samples and 0 differences.
+- **The library** (`libsnd.c`) was written from the library asm of the two discs. It writes the
+  registers of the chip in the order of the PS1 library. LIBSND 4.3 (US) and 4.2 (JP) differ
+  in the pitch of a note, in the fades of the music, in the release with the damper, and in
+  the clear of the reverb memory at the start.
+- **The sound of the CD** (`xa.c`) is a new decoder, from psx-spx. All sound sectors of the two
+  discs have one form: 37,800 samples a second and 4 bits, stereo or mono.
+- **The time** (`sound.c`). In each step of the frame clock, the chip makes the samples of one
+  vertical blank, 737 or 738. The time of the host changes no sample. The window changes the
+  speed of the audio device by 0.5 % at most, so that the sound has no gaps.
+- **The compare of the library.** `spu_record.lua` records each call, each envelope that the
+  library reads, and each write to the chip. `sound-replay` makes the same calls and compares
+  the register, the value and the order of each write:
+
+| Record | Calls | Writes compared | Differences |
+|---|---|---|---|
+| US, the menus | 4,282 | 34,035 | 0 |
+| US, 14,000 frames with no input | 13,599 | 108,959 | 0 |
+| JP, the menus | 3,964 | 31,765 | 0 |
+| JP, 14,000 frames with no input | 13,708 | 109,799 | 0 |
+| US, the demo battle (`demo-us.txt`) | 8,218 | 65,717 | 0 |
+| JP, the demo battle (`demo-jp.txt`) | 7,229 | 57,945 | 0 |
+| US, a new game to the first battle (`story-us.txt`) | 14,661 | 121,955 | 0 |
+| JP, a new game to the first battle (`story-jp.txt`) | 14,620 | 120,785 | 0 |
+
+- It does not compare the transfers to the sound memory. In two records, a tick came in the
+  middle of a call (4 ticks). A call has no middle here, so for that tick and the next one the
+  test compares only the last value of each register.
+- **The sounds of the battles.** The native game ran the same four battle files. It makes the same
+  calls as the game in the emulator, with the same numbers and in the same order: effects, music
+  and volumes, 536 calls, 0 differences. The compare does not include the frame of each call.
+  The demo battles still give 0 different words to the GPU.
+- **The compare of the final sound**, with the WAV file of PCSX-Redux (`-wavdump`), for the menu
+  files. A window is 0.5 seconds with sound, and 1.0 is an equal wave. Before the music, most
+  windows give 0.999 or more: 60 of 71 on the two discs. The others give 0.979 or more, except
+  the window with the end of the title sound (below). The music gives these numbers:
+
+| Disc | Windows of music | Mean | Lowest |
+|---|---|---|---|
+| US | 18 | 0.994 | 0.979 |
+| JP | 17 | 0.907 | 0.680 |
+
+- After the merge with the memory card, the program starts 8 frames later, and the numbers are
+  almost the same: a mean of 0.995 on US and 0.919 on JP.
+- **The JP music in the emulator has almost no reverb.** The voices agree on the two discs, and
+  the registers are equal. PCSX-Redux reads the reverb bit of a voice only when the note starts.
+  LIBSND writes that bit after the key on. So the time of the two writes can decide if a note
+  has reverb there. In psx-spx the bit has its effect at all times, and the model here does that.
+  An experiment used the old bit at each key on. The mean of JP went up from 0.907 to 0.977, but
+  that of US went down from 0.994 to 0.912. So the explanation is **inferred**: the experiment
+  agrees with it on JP only, and nobody measured why US differs. A PS1 was not measured.
+- **The end of a CD sound.** When the game sets the volume of the CD to 0, the native sound stops
+  at once. The emulator plays 130 ms more. The behavior of a PS1 was not measured.
+- **Tests.** After the merge with the 3D part and the memory card, all 79 tests that need no
+  other record pass with GCC and clang in WSL, and with clang on Windows, for the two discs.
+  They include `spu-test`, `sound-test`, and `sound-replay` with the first four records above
+  (`-DSPU_RECORDS=<file>;<file>`). The replays of the battles ran on Windows only. The address and undefined-behavior checks of clang
+  report nothing for the three.
+- **Stops.** A tick mode that is not 1, more than one part for each sequence, controllers that
+  change a sound bank or call a function of the game, a CD sound in another form, and the interrupt
+  of the chip. The game does not use them in the records.
+- **By ear.** The owner played the US disc in the window on Windows, from the boot through the
+  name of the player and the first dialogue. The sound was good (2026-12-23).
+- **Not checked.** The JP sound by ear. The sounds of a battle by ear.
+  `SsSeqReplay`, `SsSeqSetCrescendo`, `SsSetMono`, `SsSetStereo`, `SsEnd` and `SsQuit` are
+  not in the records: they come only from the asm. The sound of a window on Linux.
 
 ### 5. Ready for the compare
 
@@ -1244,14 +1308,14 @@ The JP C has its own BSS files and its own text.
 | Host compiler | clang for Windows x64 first. GCC and clang on Linux as compile checks. | MSVC is not tested. It rejects a statement expression in one JP file ([`native-spike.md`](native-spike.md)). No effect on the check. |
 | Renderer | A software model of the PS1 GPU with the full VRAM. SDL3 for the window, the input and the audio device. | More work than a quick hardware renderer. In return, a VRAM compare with the emulator is direct. A hardware renderer can come later, checked against this one. |
 | Rule 4 and sound | Permit an audio backend with no device until the sound part. It logs each call, and a tracked list names each function that has no effect yet. | The boot calls the sound setup in mode 1, before the title. With no such backend, sound must come first. The backend bends rule 4, so the owner decides. The list keeps the gap visible. |
+| Sound | A full model of the sound chip, and our own LIBSND that writes its registers. The model is the one of BreathOfFire3PCPort. The owner gives it to this project under the MIT license. | A simple mixer is less work, but its sound cannot be compared with the PS1. With the chip, each register write has a check. |
 | Pointer casts | Do the correct fix (milestone 3). Do not keep the process below 2 GB as a shortcut. | The shortcut moves the same work to a later time, and it hides errors until step 4. |
 | The fill at a reset | Do not fill the exe objects at a soft reset. Change that line of the contract in [`native-data.md`](native-data.md). | The US soft reset (`gSoftReset`, `src/main/80012F08.c`) does not load the exe again. It sets named variables only, and JP has no soft reset. So exe data that the game changed keeps its value on PS1, and a fill there would differ from the retail game. This was read from the C, not measured in the emulator. |
 | LIBPRESS | The platform layer has the 5 functions of LIBPRESS that the game calls, as for each other PsyQ library. The 17 LIBPRESS files of `JOB/DM.X` are not in the native program. | The other way was to compile the 17 files with a model of the MDEC registers. That way adds a hardware model and matching work. The 17 files are library code, so a run of them proves nothing about the game. Both ways need our own movie decoder, and both have the same check: the picture against the emulator. |
 
-The audio backend with no device is an exception to rule 4 of CLAUDE.md for a
-limited time. It ends when the sound part of milestone 4 is done. Each call
-that has no effect is in the log, and the tracked list (milestone 4, "The sound
-functions with no effect") names each function.
+The audio backend with no device was an exception to rule 4 of CLAUDE.md for a
+limited time. It ended on 2026-12-23 with the sound part of milestone 4. No
+sound function is without effect now.
 
 **The renderer later.** A renderer for the graphics card (Vulkan or DX12) can
 come after the software model. The game gives the platform layer a list of
@@ -1263,7 +1327,6 @@ how the PS1 GPU works. It is not measured on this game.
 
 ## What this plan does not have
 
-- The design of the sound.
 - The launcher and its cache (PLAN, phase 6).
 - One program for the two discs, and the groups of objects. They are step 5
   of "The order of work".

@@ -1,8 +1,10 @@
 /*
- * The test of the sound functions with no audio device (sound_no_device.c).
+ * The test of the sound functions (libsnd.c) and of the CD sound (xa.c). The compare of the
+ * sound functions with the PS1 library is in sound_replay.c.
  *
  *   sound-test state        Check the results and the state with VAB headers
  *                           that this test makes. It uses no game data.
+ *   sound-test cd           Check the decoder with sectors that this test makes.
  *   sound-test stop CASE    Do something that must stop the program.
  *   sound-test record FILE  Do the calls of a record from the emulator
  *                           (tools/native/sound_record.lua), and compare each
@@ -15,6 +17,9 @@
 #include "interrupts.h"
 #include "platform.h"
 #include "sound_log.h"
+#include "spu.h"
+#include "disc_image.h"
+#include "xa.h"
 
 int Psx_EnterCriticalSection(void);
 void Psx_SsInit(void);
@@ -32,7 +37,7 @@ void Psx_SsSeqPlay(int sequence, int mode, int count);
 
 static int sErrors;
 static unsigned char sHead[HEAD_SIZE];
-static unsigned char sBody[16];
+static unsigned char sBody[SPU_RAM_SIZE];
 static FILE *sLog;
 
 static void Expect(const char *name, unsigned int is, unsigned int expected)
@@ -83,7 +88,7 @@ static unsigned int Address(void) { return Get16(0x20 + 0xC) << 3; }
 
 static int CheckState(void)
 {
-    static unsigned char sequence[16] = { 'p', 'Q', 'E', 'S', 0, 0, 0, 1 };
+    static unsigned char sequence[24] = { 'p', 'Q', 'E', 'S', 0, 0, 0, 1, 1, 0xE0, 7, 0xA1, 0x20, 4, 2 };
 
     Psx_EnterCriticalSection();
     Psx_SsInit();
@@ -157,9 +162,71 @@ static int CheckState(void)
     return sErrors != 0;
 }
 
+/* A mono sector: all parts have the range and the filter of HEADER, and all samples are BITS. */
+static void MakeSector(unsigned char *raw, int header, int bits)
+{
+    int part;
+
+    memset(raw, 0, DISC_RAW_SIZE);
+    for (part = 0; part < 18; part++) {
+        memset(raw + DISC_RAW_DATA + part * 128, header, 16);
+        memset(raw + DISC_RAW_DATA + part * 128 + 16, bits * 0x11, 112);
+    }
+}
+
+static int CheckCd(void)
+{
+    static unsigned char raw[DISC_RAW_SIZE];
+    static const unsigned char half[4] = { 0x40, 0, 0, 0x40 };
+    static short out[6000 * 2];
+    short samples[28];
+    int history[2] = { 0, 0 };
+
+    /* No filter: the four bits go to the top, and the range moves them down. */
+    MakeSector(raw, 0x03, 0x9);
+    Xa_DecodeUnit(raw + DISC_RAW_DATA, 0, samples, history);
+    Expect("a sample below 0", (unsigned int)samples[27], (unsigned int)(-7 * 0x1000 / 8));
+    MakeSector(raw, 0x0D, 0x7); /* the ranges 13 to 15 are 9 */
+    Xa_DecodeUnit(raw + DISC_RAW_DATA, 5, samples, history);
+    Expect("a wrong range", (unsigned int)samples[0], 7 * 0x1000 >> 9);
+    /* Filter 1 adds 60/64 of the last sample, and filter 2 uses two samples. */
+    history[0] = 1000;
+    MakeSector(raw, 0x1C, 0x1);
+    Xa_DecodeUnit(raw + DISC_RAW_DATA, 1, samples, history);
+    Expect("filter 1", (unsigned int)samples[0], 1 + ((1000 * 60 + 32) >> 6));
+    history[0] = 1000;
+    history[1] = -500;
+    MakeSector(raw, 0x2C, 0x0);
+    Xa_DecodeUnit(raw + DISC_RAW_DATA, 2, samples, history);
+    Expect("filter 2", (unsigned int)samples[0], (1000 * 115 + 500 * 52 + 32) >> 6);
+    history[0] = 0x7000;
+    MakeSector(raw, 0x10, 0x7);
+    Xa_DecodeUnit(raw + DISC_RAW_DATA, 0, samples, history);
+    Expect("the limit", (unsigned int)samples[0], 0x7FFF);
+
+    /* The rate: 4032 samples are 4704, after the silence of one vertical blank. */
+    Expect("the CD with no sound", (unsigned int)Xa_Read(out, 10), 0);
+    MakeSector(raw, 0x02, 0x4);
+    Xa_Start();
+    Xa_SetVolume(half);
+    Xa_PlaySector(raw);
+    Expect("the CD with sound", (unsigned int)Xa_Read(out, 6000), 1);
+    Expect("the silence", (unsigned int)out[737 * 2], 0);
+    /* The tables give 0.906 of a level that does not change. */
+    Expect("the level, left", (unsigned int)(out[3000 * 2] >= 0xF80 * 9 / 10 && out[3000 * 2] <= 0x1000 * 3 / 2 * 92 / 100), 1);
+    Expect("the level, right", (unsigned int)out[3000 * 2 + 1], 0);
+    Expect("the last sample", (unsigned int)(out[(738 + 4704 - 1) * 2] != 0), 1);
+    Expect("the end", (unsigned int)out[(738 + 4704) * 2], 0);
+    Expect("the CD after the sound", (unsigned int)Xa_Read(out, 10), 0);
+    if (sErrors == 0) {
+        printf("The sound of the CD is correct.\n");
+    }
+    return sErrors != 0;
+}
+
 static int CheckStop(const char *name)
 {
-    static unsigned char sequence[16] = { 'p', 'Q', 'E', 'S', 0, 0, 0, 1 };
+    static unsigned char sequence[24] = { 'p', 'Q', 'E', 'S', 0, 0, 0, 1, 1, 0xE0, 7, 0xA1, 0x20, 4, 2 };
 
     Psx_SsInit();
     if (strcmp(name, "no-table") == 0) {
@@ -189,7 +256,7 @@ static void ReadBytes(FILE *file, unsigned char *out, unsigned int count)
 static int CheckRecord(const char *path)
 {
     static unsigned char after[HEAD_SIZE];
-    static unsigned char start[16];
+    static unsigned char start[24] = { 0, 0, 0, 0, 0, 0, 0, 0, 1, 0xE0, 7, 0xA1, 0x20, 4, 2 };
     FILE *file = fopen(path, "r");
     char name[32];
     int argument, result, calls = 0, heads = 0;
@@ -226,7 +293,7 @@ static int CheckRecord(const char *path)
         } else if (strcmp(name, "SsVabTransCompleted") == 0) {
             is = Psx_SsVabTransCompleted(argument);
         } else if (strcmp(name, "SsSeqOpen") == 0) {
-            ReadBytes(file, start, 8);
+            ReadBytes(file, start, 8); /* the rest is a tempo and one event */
             is = Psx_SsSeqOpen(start, argument);
         } else if (strcmp(name, "SsVabClose") == 0) {
             Psx_SsVabClose(argument);
@@ -258,6 +325,9 @@ int main(int argc, char **argv)
     if (argc == 2 && strcmp(argv[1], "state") == 0) {
         return CheckState();
     }
+    if (argc == 2 && strcmp(argv[1], "cd") == 0) {
+        return CheckCd();
+    }
     if (argc == 3 && strcmp(argv[1], "stop") == 0) {
         return CheckStop(argv[2]);
     }
@@ -266,6 +336,7 @@ int main(int argc, char **argv)
     }
     fputs("Use one of these commands:\n"
           "    sound-test state\n"
+          "    sound-test cd\n"
           "    sound-test stop CASE\n"
           "    sound-test record FILE\n", stderr);
     return 2;

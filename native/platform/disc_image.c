@@ -8,9 +8,6 @@
 #include "disc_image.h"
 #include "platform.h"
 
-#define RAW_SIZE 2352
-#define RAW_DATA 24 /* after 12 bytes of sync, 4 of header and 8 of subheader */
-#define RAW_SUBMODE 18
 #define PATH_SIZE 4096
 
 /* The limits of CdSearchFile, read from the library code (LIBCD ISO9660). */
@@ -111,11 +108,11 @@ void Disc_Open(const char *path)
     if (sFile == NULL) {
         Platform_Stop("The program cannot open the disc file %s.", sPath);
     }
-    if (fseek(sFile, 0, SEEK_END) != 0 || (size = ftell(sFile)) <= 0 || size % RAW_SIZE != 0) {
+    if (fseek(sFile, 0, SEEK_END) != 0 || (size = ftell(sFile)) <= 0 || size % DISC_RAW_SIZE != 0) {
         Platform_Stop("The disc file %s is not correct. Its size must be a multiple of %d bytes. "
-                      "Use the .cue file or the .bin file of a raw dump.", sPath, RAW_SIZE);
+                      "Use the .cue file or the .bin file of a raw dump.", sPath, DISC_RAW_SIZE);
     }
-    sSectors = (int)(size / RAW_SIZE);
+    sSectors = (int)(size / DISC_RAW_SIZE);
 }
 
 static unsigned char Bcd(int value)
@@ -123,10 +120,9 @@ static unsigned char Bcd(int value)
     return (unsigned char)(value / 10 << 4 | value % 10);
 }
 
-int Disc_ReadSector(int sector, unsigned char *data)
+void Disc_ReadRawSector(int sector, unsigned char *raw)
 {
     static const unsigned char sync[12] = { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0 };
-    unsigned char raw[RAW_SIZE];
     int time = sector + DISC_START_GAP;
 
     if (sFile == NULL) {
@@ -135,7 +131,7 @@ int Disc_ReadSector(int sector, unsigned char *data)
     if (sector < 0 || sector >= sSectors) {
         Platform_Stop("The game read the sector %d. The disc file has %d sectors.", sector, sSectors);
     }
-    if (fseek(sFile, (long)sector * RAW_SIZE, SEEK_SET) != 0 || fread(raw, 1, RAW_SIZE, sFile) != RAW_SIZE) {
+    if (fseek(sFile, (long)sector * DISC_RAW_SIZE, SEEK_SET) != 0 || fread(raw, 1, DISC_RAW_SIZE, sFile) != DISC_RAW_SIZE) {
         Platform_Stop("The program cannot read the sector %d of the disc file %s.", sector, sPath);
     }
     /* The header has the position and the mode. LIBCD compares the position too. */
@@ -143,8 +139,15 @@ int Disc_ReadSector(int sector, unsigned char *data)
         raw[13] != Bcd(time / 75 % 60) || raw[14] != Bcd(time % 75) || raw[15] != 2) {
         Platform_Stop("The sector %d of the disc file %s is damaged: its header is not correct.", sector, sPath);
     }
-    memcpy(data, raw + RAW_DATA, DISC_SECTOR_SIZE);
-    return raw[RAW_SUBMODE];
+}
+
+int Disc_ReadSector(int sector, unsigned char *data)
+{
+    unsigned char raw[DISC_RAW_SIZE];
+
+    Disc_ReadRawSector(sector, raw);
+    memcpy(data, raw + DISC_RAW_DATA, DISC_SECTOR_SIZE);
+    return raw[DISC_RAW_SUBMODE];
 }
 
 static unsigned int Get32(const unsigned char *from)
