@@ -69,11 +69,11 @@ s32 D_8008A748 BSS;
 u32 gRngSeed BSS;
 FadeState gFade BSS8;
 u16 gUnused_8008A764 BSS;
-#ifdef PSX
+#if defined(PSX) && !defined(GENDATA_SCAN)
 /* GCC aligns each array to 4 bytes, and this one is at 4n + 2. */
 u16 bss_8008A766 __asm__("D_8008A766") BSS;
 #else
-u8 D_8008A766[2];
+u8 D_8008A766[2] BSS;
 #endif
 s32 D_8008A768 BSS;
 StepWord gCmStep BSS;

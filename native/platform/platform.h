@@ -58,4 +58,7 @@ void Ps1_SetPlace(unsigned int address, void *place);
    PS1_LINK_END and for a number that Ps1_LinkOf did not give. */
 void *Ps1_LinkTarget(unsigned int link);
 
+/* 1 if Ps1_LinkOf gave this number. */
+int Ps1_IsLink(unsigned int link);
+
 #endif

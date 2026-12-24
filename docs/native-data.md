@@ -1019,7 +1019,9 @@ game before the next step starts.
    one later. The method for that is to compile the game C one time for each
    disc and select a set at start. The matching C does not get run-time
    conditionals for the disc.
-4. **A compare with the emulator.** The retail game in the emulator and the
+4. **A compare with the emulator.** Done 2026-12-24 for the menus, a battle
+   and the Lab ([`native-plan.md`](native-plan.md), "The compare of the game
+   objects"). The retail game in the emulator and the
    native program get the same inputs, and a tool compares the game objects
    one by one. The names, addresses and types of the data definitions are
    the schema of this compare. Until this step, nothing checks that the

@@ -185,6 +185,7 @@ class Parser:
         self.types, self.tags = {}, {}
         self.declared = {}      # name -> Type
         self.defined = {}       # name with DISC_INIT -> its purpose tag, in order
+        self.bss = []           # names with BSS or BSS8 (include/bss.h), in order
         self.images = {}        # name -> the image of IN_IMAGE
 
     def error(self, what):
@@ -289,6 +290,10 @@ class Parser:
 
     def definition(self, name, storage):
         self.take("=")
+        if self.peek() == "GENDATA_BSS":
+            self.take()
+            self.bss.append(name)
+            return
         self.take("GENDATA_VALUE")
         self.take("(")
         args = [a.strip() for a in self.take().strip('"').split(",")]
@@ -509,8 +514,9 @@ class Source:
         parser = Parser(p.stdout.decode("utf-8"), read_tags(), version)
         parser.file()
         self.declared, self.defined, self.images = parser.declared, parser.defined, parser.images
-        if not self.defined:
-            raise Error(f"{self.path} defines no object with DISC_INIT")
+        self.bss = parser.bss
+        if bool(self.defined) == bool(self.bss):
+            raise Error(f"{self.path} must define objects with DISC_INIT, or BSS objects")
 
     def section(self, name):
         kind = self.declared[name]
@@ -649,6 +655,10 @@ class Image:
             names = self.others[other]
         if name in names:
             return names[name]
+        # A filler object of the BSS has its address in its name (include/bss.h).
+        m = re.fullmatch(r"gUnused_([0-9A-F]{8})(_jp)?", name)
+        if m and (m.group(2) is not None) == (self.version == "jp"):
+            return int(m.group(1), 16)
         # A name like D_8009E6AC has the US address in it.
         m = re.fullmatch(r"(?:D|func)_([0-9A-F]{8})", name)
         if m and self.version == "us":
@@ -915,6 +925,13 @@ def members(kind):
         offset = align_up(offset, field.align)
         yield name, field, offset
         offset += field.size
+
+
+def is_link(name, kind):
+    """A member with the link of a GPU packet in its low 24 bits: the tag of a packet."""
+    if kind.kind == "bits":
+        return name in ("p", "addr") and kind.width == 24 and kind.bit % 32 == 0
+    return name == "tag" and kind.kind == "int" and kind.size == 4
 
 
 def bit_mask(field):
@@ -1319,7 +1336,10 @@ def write_json(source, image, rows, text, tag=None):
 
 
 def write_table(source, image):
-    """The table for the loader. The host compiler gives each size and offset."""
+    """The table for the loader. The host compiler gives each size and offset.
+
+    A BSS file gives a table with the same form, and the loader does not use it.
+    state_file.c reads the PS1 sizes, offsets and addresses of the two."""
     out = [f"/* The table of {source.path}. tools/native/gendata.py wrote it.",
            "   It has no value from the disc. It includes the C file, so do not",
            "   compile that file a second time. */",
@@ -1351,7 +1371,8 @@ def write_table(source, image):
             code = "DATA_OPAQUE"
         else:
             code = "DATA_STRUCT"
-            rows = [(n, type_row(t, f"({expr}).{n}")) for n, t in kind.fields]
+            rows = [(n, type_row(t, f"({expr}).{n}"), at, t.bit % 8 if t.kind == "bits" else 0, int(is_link(n, t)))
+                    for n, t, at in members(kind)]
             count, fields = len(rows), f"fields_{len(seen)}"
             setters = {}        # a bit field has no address, so C code must write and read it
             for n, t in kind.fields:
@@ -1362,12 +1383,12 @@ def write_table(source, image):
                     out.append(f"static long long get_{len(seen)}_{n}(const void *at) "
                                f"{{ const __typeof__({expr}) *from = at; return from->{n}; }}")
             out.append(f"static const DataField {fields}[] = {{")
-            out.extend(f'    {{ "{n}", 0, &{t}, {setters[n]} }},' if n in setters else
-                       f'    {{ "{n}", __builtin_offsetof(__typeof__({expr}), {n}), &{t}, 0, 0 }},'
-                       for n, t in rows)
+            out.extend(f'    {{ "{n}", 0, &{t}, {setters[n]}, {at}, {bit}, {link} }},' if n in setters else
+                       f'    {{ "{n}", __builtin_offsetof(__typeof__({expr}), {n}), &{t}, 0, 0, {at}, {bit}, {link} }},'
+                       for n, t, at, bit, link in rows)
             out.append("};")
         name = seen[key] = f"type_{len(seen)}"
-        out.append(f"static const DataType {name} = {{ {code}, {size}, {count}, {elem}, {fields} }};")
+        out.append(f"static const DataType {name} = {{ {code}, {size}, {count}, {elem}, {fields}, {kind.size} }};")
         return name
 
     pointers = any(source.declared[n].has("ptr") for n in source.defined)
@@ -1375,23 +1396,29 @@ def write_table(source, image):
     objects, functions = [], []
     for name, kind in source.declared.items():
         fill = name in source.defined
-        if not fill and name not in image.where:
+        own = fill or name in source.bss
+        if source.bss and not own:
+            continue
+        if own and name not in image.where:
+            raise Error(f"{name} has no address on the {source.version.upper()} disc. Add it to {image.map}.")
+        if name not in image.where:
             continue            # it has no address, so no value can go to it
-        key = image.key if fill else image.where[name][0]
+        key = image.key if own else image.where[name][0]
+        address = f"0x{image.where[name][1]:08X}u"
         if kind.kind == "func":
             if calls:
-                functions.append(f'    {{ "{key}", "{name}", (void (*)(void)){name} }},')
-        elif fill or pointers:
-            if fill and kind.kind == "array" and kind.count is None:
+                functions.append(f'    {{ "{key}", "{name}", (void (*)(void)){name}, {address} }},')
+        elif own or pointers:
+            if own and kind.kind == "array" and kind.count is None:
                 raise Error(f"{name} has no length in the C, so the host cannot give it memory. "
                             f"Write the length.")
             row = type_row(kind, name)
             # A host can have another layout for a pointer and for a bit field.
-            if fill and not any(t.kind in ("ptr", "bits") for t in kind.leaves()):
+            if own and not any(t.kind in ("ptr", "bits") for t in kind.leaves()):
                 out.append(f"extern char layout_check[(sizeof({name}) == {kind.size}) ? 1 : -1];")
             tag = f'"{source.defined[name]}"' if fill else "0"
             objects.append(f'    {{ "{key}", "{name}", {tag}, "{layout_id(kind)}", (void *)&{name}, '
-                           f"&{row}, {int(fill)} }},")
+                           f"&{row}, {int(fill)}, {address} }},")
     ident = re.sub(r"\W", "_", source.path[4:-2])
     out += ["static const DataObject objects[] = {"] + objects + ["};"]
     if functions:

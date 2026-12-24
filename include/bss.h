@@ -33,7 +33,14 @@
  * psyq.h declares some of these labels with their C type. So the C name of a
  * block is lib_ and the label, and only the assembly has the name of the label.
  */
-#ifdef PSX
+#if defined(GENDATA_SCAN)
+/* tools/native/gendata.py reads this mark. */
+#define BSS = GENDATA_BSS
+#define BSS8 = GENDATA_BSS
+#define LIB_BSS(name, size) struct LibBssPs1Only
+#define LIB_BSS8(name, size) struct LibBssPs1Only
+#define LIB_LABEL(name, base, offset) struct LibBssPs1Only
+#elif defined(PSX)
 #define BSS __attribute__((section(".bss")))
 #define BSS8 __attribute__((section(".bss"), aligned(8)))
 #define LIB_BSS(name, size) u8 lib_##name[size] __asm__(#name) BSS

@@ -15,4 +15,8 @@
    game starts. */
 void Overlay_Start(void);
 
+/* The overlay that is in memory now: "sm", for example. Null before the first load, and
+   during a load. */
+const char *Overlay_Current(void);
+
 #endif

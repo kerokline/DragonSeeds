@@ -3,7 +3,7 @@
 
     python3 tools/native/nativedata.py json   --version us [--out FOLDER]
     python3 tools/native/nativedata.py check  --version us --program PROGRAM
-    python3 tools/native/nativedata.py tables --version us --cpp "gcc -E" --out FOLDER
+    python3 tools/native/nativedata.py tables --version us --cpp "gcc -E" --functions FILE --out FOLDER
 
 json    writes the data files, JSON, from your disc. Run `make extract` first.
         The default folder is build/<version>/native/data. Give this folder to
@@ -12,7 +12,9 @@ check   tests the loader of the program. The program loads the data files, and
         writes each object from its memory. This tool compares the two, and
         prints one line for each file and a total.
 tables  writes the loader tables, C files with no value from the disc. CMake
-        runs it (native/CMakeLists.txt). It needs no disc.
+        runs it (native/CMakeLists.txt). It needs no disc. It also writes a
+        table for each BSS file, and one for the functions of each image, from
+        the file functions.txt of names.py. --state uses them (state_file.h).
 
 The splat configs of the disc select the data files of the C, as in names.py.
 gendata.py does the work for each file. The data files are game data: keep them
@@ -40,6 +42,11 @@ def data_files(version):
     """{image: [data file]}: each C file with disc data that the configs name."""
     return {image: [f for f in names.files_of(version, image)[1] if os.path.basename(f).startswith("data")]
             for image in gendata.IMAGES}
+
+
+def bss_files(version):
+    """The BSS files of the exe. They have no data file, only a table."""
+    return [f for f in names.files_of(version, "exe")[1] if os.path.basename(f).startswith("bss")]
 
 
 def stem(path):
@@ -117,10 +124,42 @@ def table_file(path, version, cpp):
     return gendata.write_table(source, gendata.Image(source, read=False))
 
 
-def make_tables(version, cpp, folder):
+def function_table(version, image, functions):
+    """The table of all functions of one image, with their PS1 addresses."""
+    path = f"config/symbol_addrs.{version}.txt" if image == "exe" else \
+        f"config/job/{image}.symbol_addrs.{version}.txt"
+    # The exe calls some functions of the overlays. This map has their names too.
+    known = {} if image == "exe" else gendata.Image.read_map(f"config/overlay_funcs.symbol_addrs.{version}.txt")
+    known.update(gendata.Image.read_map(path))
+    rows = []
+    for name in functions:
+        m = re.fullmatch(r"func_([0-9A-F]{8})", name)
+        address = known.get(name) or (int(m.group(1), 16) if m and version == "us" else None)
+        if address is None:
+            raise Error(f"the function {name} has no address in {path}")
+        rows.append(f'    {{ "{image}", "{name}", {name}, 0x{address:08X}u }},')
+    return "\n".join(
+        ["/* tools/native/nativedata.py wrote this file: the functions of one image.",
+         "   Do not change it. */", '#include "gendata_table.h"', ""]
+        + [f"extern void {name}(void);" for name in functions]
+        + ["static const DataFunction functions[] = {"] + rows
+        + ["};", f"extern const DataTable gFunctionTable_{image};", f"const DataTable gFunctionTable_{image} = {{",
+           f'    {gendata.FORMAT_VERSION}, "{version}", "{image}", "", "{path}", 0, 0, functions, {len(rows)}', "};"]) + "\n"
+
+
+def make_tables(version, cpp, functions, folder):
     groups = data_files(version)
     files = [f for group in groups.values() for f in group]
-    for f, text in zip(files, run_all(table_file, [(os.path.join(ROOT, f), version, cpp) for f in files])):
+    bss = bss_files(version)
+    calls = {}
+    with open(functions, encoding="utf-8") as f:
+        for line in f:
+            image, name = line.split()
+            calls.setdefault(image, []).append(name)
+    for image, group in calls.items():
+        write(os.path.join(folder, f"functions_{image}.c"), function_table(version, image, group))
+    both = files + bss
+    for f, text in zip(both, run_all(table_file, [(os.path.join(ROOT, f), version, cpp) for f in both])):
         write(os.path.join(folder, f"table_{stem(f)}.c"), text)
     write(os.path.join(folder, "text_map.c"), text_map(version))
     idents = [f"gDataTable_{stem(f)}" for f in files]
@@ -132,13 +171,22 @@ def make_tables(version, cpp, folder):
         + ["const DataTable *const gDataTables[] = {"] + [f"    &{i}," for i in idents]
         + ["};", f"const size_t gDataTableCount = {len(idents)};",
            "const char *const gDataImages[] = { " + ", ".join(f'"{i}"' for i in images) + " };",
-           f"const size_t gDataImageCount = {len(images)};"]) + "\n")
-    lists = "# tools/native/nativedata.py wrote this file: the data files of the C, and their tables.\n"
+           f"const size_t gDataImageCount = {len(images)};"]
+        + [f"extern const DataTable gDataTable_{stem(f)};" for f in bss]
+        + ["const DataTable *const gBssTables[] = {"] + [f"    &gDataTable_{stem(f)}," for f in bss]
+        + ["};", f"const size_t gBssTableCount = {len(bss)};"]
+        + [f"extern const DataTable gFunctionTable_{image};" for image in calls]
+        + ["const DataTable *const gFunctionTables[] = {"] + [f"    &gFunctionTable_{image}," for image in calls]
+        + ["};", f"const size_t gFunctionTableCount = {len(calls)};"]) + "\n")
+    lists = "# tools/native/nativedata.py wrote this file: the data and BSS files of the C, and their tables.\n"
     for image, group in groups.items():
+        group = group + (bss if image == "exe" else [])
         lists += f"set(GAME_DATA_FILES_{image}\n" + "".join(f"  {f}\n" for f in group) + ")\n"
-        lists += f"set(GAME_TABLES_{image}\n" + "".join(f"  table_{stem(f)}.c\n" for f in group) + ")\n"
+        lists += f"set(GAME_TABLES_{image}\n" + "".join(f"  table_{stem(f)}.c\n" for f in group)
+        lists += (f"  functions_{image}.c\n" if image in calls else "") + ")\n"
     write(os.path.join(folder, "tables.cmake"), lists)
-    remove_other(folder, ".c", {f"table_{stem(f)}.c" for f in files} | {"text_map.c", "tables.c"})
+    remove_other(folder, ".c", {f"table_{stem(f)}.c" for f in both} | {f"functions_{i}.c" for i in calls}
+                 | {"text_map.c", "tables.c"})
     print(f"nativedata: {version}: {len(files)} loader tables")
 
 
@@ -265,19 +313,20 @@ def main():
     parser.add_argument("--cpp", default="cpp", help="the C preprocessor (default: cpp)")
     parser.add_argument("--out", help="the output folder, in build/")
     parser.add_argument("--data", help="check: the folder of the data files")
+    parser.add_argument("--functions", help="tables: the file functions.txt of names.py")
     parser.add_argument("--program", help="check: the native program")
     args = parser.parse_args()
     if (args.command == "check") != bool(args.program) or args.data and args.command != "check":
         parser.error("check needs --program. Only check uses --program and --data")
-    if args.command == "tables" and not args.out:
-        parser.error("tables needs --out")
+    if args.command == "tables" and not (args.out and args.functions):
+        parser.error("tables needs --functions and --out")
     base = os.path.join(ROOT, "build", args.version, "native")
     data = args.data or os.path.join(base, "data")
     try:
         if args.command == "json":
             make_json(args.version, args.cpp, args.out or data)
         elif args.command == "tables":
-            make_tables(args.version, args.cpp, args.out)
+            make_tables(args.version, args.cpp, args.functions, args.out)
         else:
             return check(args.version, args.cpp, args.program, data, args.out or os.path.join(base, "check"))
     except (Error, names.Error, ValueError) as e:
