@@ -320,7 +320,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
             gSave[save].unk320[slot].unk64 = w;
             printf(D_8009E0BC);
         }
-        w = c * 25 / ((d + e + f) * 10);
+        w = WEIGHT_QUOTIENT(c * 25, (d + e + f) * 10);
         if (w < 0) {
             w = 0;
         }
