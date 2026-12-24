@@ -4,9 +4,9 @@
  * The control registers of the GTE, and the functions of LIBGTE that other parts
  * of the platform layer call. A number is the number of the register on the PS1.
  *
- * The commands of the GTE are not ready (gte_not_ready.c). The functions here do
- * the same work in C, and they give the same bits. They do not set FLAG, which is
- * register 31, or the data registers: no code that is ready reads them.
+ * The commands of the GTE and its data registers are in gte_model.h. Gte_MulMatrix and
+ * Gte_ApplyMatrixLV do the work of the commands in C, and they give the same bits. They do
+ * not change the data registers and FLAG: no code reads these after them.
  */
 #include "psyq.h"
 
@@ -24,6 +24,7 @@ enum {
     GTE_DQB = 28,
     GTE_ZSF3 = 29,
     GTE_ZSF4 = 30,
+    GTE_FLAG = 31,
     GTE_CONTROL_COUNT = 32
 };
 extern int gGteControl[GTE_CONTROL_COUNT];
@@ -54,6 +55,26 @@ MATRIX *Psx_ScaleMatrix(MATRIX *matrix, VECTOR *scale);
 MATRIX *Psx_TransMatrix(MATRIX *matrix, VECTOR *place);
 void Psx_SetRotMatrix(MATRIX *matrix);
 void Psx_SetTransMatrix(MATRIX *matrix);
+
+MATRIX *Psx_RotMatrixYXZ(SVECTOR *rotation, MATRIX *matrix);
+MATRIX *Psx_RotMatrixZYX(SVECTOR *rotation, MATRIX *matrix);
+
+/* RESULT = the matrix * POINT. ApplyMatrix sets the matrix of the registers first. RotTrans
+   uses the one that is there, and adds the translation. FLAG gets the flags of the GTE. */
+VECTOR *Psx_ApplyMatrix(MATRIX *matrix, SVECTOR *point, VECTOR *result);
+void Psx_RotTrans(SVECTOR *point, VECTOR *result, s32 *flag);
+
+/* RESULT = the squares of the three numbers. Only the low 16 bits of each one count. */
+VECTOR *Psx_Square0(VECTOR *vector, VECTOR *result);
+
+/* The angle of the point (X, Y). */
+int Psx_ratan2(int y, int x);
+
+/* The fog starts at the distance NEAR and hides all at the distance FAR. */
+void Psx_SetFogNearFar(int near, int far, int distance);
+
+/* RESULT = COLOR, mixed with the far color. PART is 0 to 4096. The two are 4 bytes. */
+void Psx_DpqColor(const void *color, int part, void *result);
 
 int Psx_SquareRoot0(int value);
 void Psx_SetFarColor(int r, int g, int b);

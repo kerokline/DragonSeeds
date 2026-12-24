@@ -1,7 +1,8 @@
 #include "dm.h"
 
 void Lzss_Decode(void *src, void *dst, u8 *arg2);
-void Tim_LoadAt(void *dst, s16 x, s16 y, s16 w, s16 h);
+void Tim_LoadAt(void *dst, PS1_PARAM(s16, s32) x, PS1_PARAM(s16, s32) y,
+                PS1_PARAM(s16, s32) w, PS1_PARAM(s16, s32) h);
 void DrawSync(s32);
 void GsGetTimInfo(void *, GsIMAGE *);
 void Snd_Unload(s32);

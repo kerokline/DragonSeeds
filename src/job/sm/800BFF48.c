@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "ps1_addr.h"
 
 /* Functions in the US exe. */
 void DrawSync(s32 arg0);
@@ -62,7 +63,7 @@ void WeaponShop_RunStep(void) {
     }
 end:
     Shop_DrawHost();
-    gWeaponShopSteps[gWeaponShopStep]();
+    gWeaponShopSteps[PS1_INDEX(gWeaponShopStep)]();
     Shop_DrawMoney();
     Shop_DrawBackground();
     DrawSync(0);

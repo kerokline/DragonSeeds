@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "ps1_addr.h"
 
 /* Functions in the US exe. */
 void Tim_LoadBackground(s32 arg0);
@@ -19,5 +20,5 @@ void Lab_Nursery(void) {
         gShopSlideStep = 0;
         gShopMenuCursor = 0;
     }
-    gNurserySteps[gNurseryStep]();
+    gNurserySteps[PS1_INDEX(gNurseryStep)]();
 }

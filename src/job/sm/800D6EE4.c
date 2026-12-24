@@ -3,7 +3,7 @@
 /* Functions in the US exe. */
 void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
-void Breed_DrawNumber(u8 arg0, s16 arg1, s16 arg2, u8 arg3);
+void Breed_DrawNumber(PS1_PARAM(u8, s32) arg0, s16 arg1, s16 arg2, u8 arg3);
 void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
 

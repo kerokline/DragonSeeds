@@ -16,7 +16,7 @@ void GsSortFastSprite(void *arg0, void *arg1, s32 arg2);
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void Dlg_ResetText(void);
 void WeaponShop_DrawStock(s32 arg0);
-void Shop_DrawGearStats(u8 arg0);
+void Shop_DrawGearStats(PS1_PARAM(u8, s32) arg0);
 s32 Menu_DrawChoices(s32 sel, s32 row, s32 count);
 void Dlg_DrawNextIcon(void);
 s16 Shop_SlideDistance(s32 arg0, s32 arg1);
@@ -139,12 +139,12 @@ void WeaponShop_Buy(void) {
         if (D_8010D29C == 0) {
             switch (gShopGearKind & 1) {
             case 0:
-                Shop_DrawGearStats((D_800F8750[D_8010D34C][D_8010D323] +
-                               D_800F8920[0][D_8010D34C]) * 2);
+                Shop_DrawGearStats(PS1_ARG(u8, (D_800F8750[D_8010D34C][D_8010D323] +
+                               D_800F8920[0][D_8010D34C]) * 2));
                 break;
             case 1:
-                Shop_DrawGearStats((D_800F8768[D_8010D34C][D_8010D323] +
-                               PRICE_ADJ(D_8010D34C)) * 2);
+                Shop_DrawGearStats(PS1_ARG(u8, (D_800F8768[D_8010D34C][D_8010D323] +
+                               PRICE_ADJ(D_8010D34C)) * 2));
                 break;
             }
             if (gShopFrameCount & 8) {

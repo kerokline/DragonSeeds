@@ -8,7 +8,7 @@ void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
 void Box_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-void Text_DrawGlyphOt2(s16 arg0, s16 arg1, s16 arg2);
+void Text_DrawGlyphOt2(s16 arg0, PS1_PARAM(s16, s32) arg1, PS1_PARAM(s16, s32) arg2);
 void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8);
 s32 rsin(s32 arg0);
@@ -247,7 +247,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
         }
     }
     for (i = 0; i < 6; i++) {
-        Text_DrawGlyphOt2(gNameEntryText[i], arg3 + i * 14, arg4);
+        Text_DrawGlyphOt2(gNameEntryText[i], PS1_ARG(s16, arg3 + i * 14), PS1_ARG(s16, arg4));
     }
     for (i = 0; i < 6; i++) {
         if (gNameEntryState[2] == i) {
@@ -497,7 +497,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
         }
     }
     for (i = 0; i < 10; i++) {
-        Text_DrawGlyphOt2(gNameEntryText[i], arg3 + i * 8, arg4);
+        Text_DrawGlyphOt2(gNameEntryText[i], PS1_ARG(s16, arg3 + i * 8), PS1_ARG(s16, arg4));
     }
     for (i = 0; i < 10; i++) {
         if (gNameEntryState[2] == i) {

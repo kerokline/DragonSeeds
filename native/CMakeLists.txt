@@ -8,8 +8,8 @@
 # It makes one x86-64 program from the exe and the seven overlays of one disc.
 # The build needs Python 3.8, a C compiler (GCC or clang), json-c and SDL3, and
 # no disc. The program holds no game data: nativedata.py makes the data files from
-# your disc, and the program loads them (docs/native-data.md). Most library
-# functions are not ready, so the program stops at the first one of these.
+# your disc, and the program loads them (docs/native-data.md). Some library
+# functions are not ready (psyq_not_ready.c), and the program stops at these.
 #
 # json-c is the pinned release with our patch. tools/setup.sh installs it in
 # $DS_TOOLS/json-c on Linux. For another place, give -DJSONC_ROOT=<folder>. To
@@ -118,9 +118,11 @@ add_executable(${GAME_PROGRAM}
   platform/libgpu_font.c
   platform/display.c
   platform/window.c
+  platform/gte.c
   platform/libgte.c
   platform/libgs.c
   platform/libgs_2d.c
+  platform/libgs_3d.c
   platform/controller.c
   platform/input_file.c
   platform/libpad.c
@@ -136,8 +138,7 @@ add_executable(${GAME_PROGRAM}
   platform/sha1.c
   platform/ps1_addr.c
   platform/psyq_data.c
-  platform/psyq_not_ready.c
-  platform/gte_not_ready.c)
+  platform/psyq_not_ready.c)
 target_include_directories(${GAME_PROGRAM} PRIVATE platform "${ROOT}/include" "${ROOT}/tools/native")
 target_link_libraries(${GAME_PROGRAM} PRIVATE json-c::json-c SDL3::SDL3-static)
 if(NOT WIN32)
@@ -247,9 +248,11 @@ add_executable(picture-test
   platform/sha1.c
   platform/gpu.c
   platform/libgpu.c
+  platform/gte.c
   platform/libgte.c
   platform/libgs.c
-  platform/libgs_2d.c)
+  platform/libgs_2d.c
+  platform/libgs_3d.c)
 target_include_directories(picture-test PRIVATE platform "${ROOT}/include")
 target_compile_options(picture-test PRIVATE -std=gnu99 -Wall -Wextra)
 target_compile_definitions(picture-test PRIVATE VERSION_${VERSION_NAME})
@@ -467,3 +470,42 @@ target_link_libraries(window-test PRIVATE SDL3::SDL3-static)
 target_compile_options(window-test PRIVATE -std=gnu99 -Wall -Wextra)
 add_test(NAME window-state COMMAND window-test state)
 add_test(NAME window-close COMMAND window-test close)
+
+# The test of the 3D part: the GTE, the points of LIBGTE, and the models of LIBGS. The
+# compare needs a record from the emulator: tools/native/model_record.lua makes it. Give its
+# path with -DMODEL_RECORD=<file>.
+set(MODEL_RECORD "" CACHE FILEPATH "The record of the 3D functions from the emulator, for the test.")
+add_executable(model-test
+  tests/model_test.c
+  platform/stop.c
+  platform/interrupts.c
+  platform/frame_clock.c
+  platform/ps1_addr.c
+  platform/psyq_data.c
+  platform/gpu.c
+  platform/libgpu.c
+  platform/gte.c
+  platform/libgte.c
+  platform/libgs.c
+  platform/libgs_3d.c)
+target_include_directories(model-test PRIVATE platform "${ROOT}/include")
+target_compile_options(model-test PRIVATE -std=gnu99 -Wall -Wextra)
+if(NOT WIN32)
+  target_link_libraries(model-test PRIVATE m)
+endif()
+add_test(NAME model-state COMMAND model-test state)
+function(add_model_stop case message)
+  add_test(NAME model-stop-${case} COMMAND model-test stop ${case})
+  set_property(TEST model-stop-${case} PROPERTY PASS_REGULAR_EXPRESSION "${message}")
+endfunction()
+add_model_stop(command "sent the command 0x170000C to the GTE")
+add_model_stop(register "set the GTE register 28")
+add_model_stop(primitive "a primitive with the code 0x41")
+add_model_stop(memory "a model that is not in the memory of the PS1")
+add_model_stop(divide "a model with divided primitives")
+add_model_stop(depth "The ordering table has no entry for it")
+add_model_stop(not-linked "a model that GsLinkObject4 did not prepare")
+add_model_stop(path "more than 32 systems above it")
+if(MODEL_RECORD)
+  add_test(NAME model-record COMMAND model-test record "${MODEL_RECORD}")
+endif()
