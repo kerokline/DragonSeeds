@@ -95,13 +95,16 @@ so a wild dragon (marker 2) never sets it. These clear it:
 - `Nursery_MakeDragon` (`0x800D2014`).
 
 So the remake is possible only when slot 0 is empty for another reason.
-**guess**: the dragon died in battle. The code that clears slot 0 after a
-battle is not found yet.
+**measured** (native program, US and JP, 2026-12-24): a dragon that dies in a
+tournament match leaves slot 0 empty, and `gBiobankLastCell` keeps its value.
+The next visit offers the remake. The objects agree with PCSX-Redux
+(`native/tests/biobank-us.txt` and `biobank-jp.txt`).
 
 The remake:
 
 1. Confirm sets `gRemakePhase` (`0x8010D3D6`) to 1. For 65 frames the step calls
-   `Biobank_DrawRemake` (`0x800D6158`). **guess**: an effect.
+   `Biobank_DrawRemake` (`0x800D6158`). It draws an effect
+   of four strands of balls and lines of random glyphs.
 2. Then `gRemakeResult` (`0x8010D3D8`) = `Rng_Range(2)`.
 3. On 0, the step sets the cell offset `0x00` back to 1. The old data is
    still in the cell (action 1 does not clear it), so the dragon is in its
@@ -124,9 +127,8 @@ The remake:
 
 ## Not done
 
-- The code that empties slot 0 after a lost battle, and whether it leaves
-  `gBiobankLastCell` set. Read `JOB/VS.X` and the result code of `Tournament_Run`
-  and `Wager_Run`.
+- The code that empties slot 0 after a lost battle. The run above shows only the
+  result, and only for the tournament. The Wager Place is not tried.
 - `Biobank_DrawRemake`, `Shop_SlideDistance` (`0x800D7080`) and
   `Dragon_CalcDamageEvasion` (`0x800BF310`).
 - The help counter `D_8010D3DA` and `D_8010D3DB` (the step counts frames to

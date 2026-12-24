@@ -39,6 +39,7 @@ gives that same result, so play does not change.
 | `Fx_DrawShotLarge` (`SHOT_LARGE_*`, `src/job/vs/vs.h`) | US, JP | The shot number can be 6 to 8, and `D_800C7110`, `D_800C4A6C` and `D_800C4A78` have 6 entries. The PS1 reads the numbers in the object after each table. | The macros read the same bytes of the same objects. |
 | `Dlg_DrawText` (`DLG_NEXT_PAGE`, `src/job/sm/sm.h`) | US | It reads the first glyph of the next page. `D_800F1D74`, a text of the forest, has one page and no row after it. The PS1 reads two bytes between two objects, and they are 0. | The macro gives 0 there. |
 | `Dragon_ApplyGrowth` (`WEIGHT_QUOTIENT`, `src/job/sm/sm.h`) | US, JP | It divides by the weight of a dragon with its gear, also for the empty slot of the Nursery. After the player takes the dragon from there, that weight is 0. The `div` of the PS1 then gives -1, and the function changes it to 0. A host stops the program. | The macro gives the result of the PS1. |
+| `Biobank_DrawRemake` (`src/job/sm/800D6158.c`) | US, JP | It sets the tag and the code of the local polygon `p` only in its first call. On the PS1 the stack keeps them for the later calls. | The host sets them in each call. |
 | Two VS functions and six step tables of SM (`PS1_INDEX`, `include/ps1_addr.h`) | US, JP | A number with a flag in bit 31 is an index. A PS1 address of 32 bits drops the flag. | The macro removes the flag. |
 | Ten functions (`PS1_PARAM`, `PS1_ARG`, `include/ps1_addr.h`) | US, JP | A declaration is narrower than the function. | The host uses the type of the function, and cuts the value as the PS1 caller does. |
 
@@ -56,6 +57,10 @@ The evidence for the row of `SHOT_LARGE_*` is a run (2026-12-24): `wdc-us.txt` d
 from pass 1,924. In each pass from 1,915 to 1,990, all packets agree with PCSX-Redux. No run
 drew the shots 6 and 7, and no JP run went there. For them the evidence is the C and the
 addresses.
+
+The evidence for the row of `Biobank_DrawRemake` is a run (2026-12-24): the native program stopped
+in the remake on the two discs, with the GPU command `0xFF`. In PCSX-Redux (JP), all 7,008
+polygons of the effect had the tag `0x09000000` and the code `0x2C`, the values of the first call.
 
 The evidence for the row of `DLG_NEXT_PAGE` is the memory of PCSX-Redux (US, 2026-12-24): the
 two bytes at `0x800F1DE6` are 0 while the town is loaded (`shops-us.txt`). `forest-us.txt` shows

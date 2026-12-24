@@ -50,6 +50,12 @@ s32 Biobank_DrawRemake(void) {
         D_8010DA68 = 0;
         D_8010DA8C = 0;
     }
+#ifndef PSX
+    /* The game sets the tag and the code of the local `p` only in the first
+     * call. On the PS1, the stack keeps them for the later calls. */
+    SetPolyFT4(&p);
+    SetSemiTrans(&p, 0);
+#endif
     if (gSprites[6].r > 0x20) {
         gSprites[6].r -= 8;
         gSprites[6].g -= 8;
