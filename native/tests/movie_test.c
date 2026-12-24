@@ -18,6 +18,7 @@
 #include "disc_image.h"
 #include "interrupts.h"
 #include "platform.h"
+#include "sound.h"
 #include "sound_log.h"
 
 #define MOVIE "\\AV\\J_BF.STR;1"
@@ -191,6 +192,9 @@ static void StartMovie(const char *disc)
     DiscFile file;
 
     Disc_Open(disc);
+    /* The movie has sound. As in the program, the sound chip takes its samples in each vertical
+       blank. If not, they fill the buffer of xa.c, and the program stops. */
+    Sound_Start();
     Psx_DsInit();
     if (!Disc_FindFile(MOVIE, &file)) {
         Platform_Stop("The disc has no movie.");
