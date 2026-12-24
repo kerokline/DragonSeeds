@@ -13,8 +13,9 @@ and
 [`docs/native-data.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/native-data.md)
 on the `main` branch. Those files have the measurements.
 
-**The program has no picture, no input and no sound yet.** You cannot
-play it. This page tells how it is made and how far the work is.
+**The program runs the game in a window, with picture, sound and input.**
+It is not ready for players. You build it from the source, and most of the
+game is not tested in it. There is no download and no launcher.
 
 ## How it works
 
@@ -30,26 +31,32 @@ play it. This page tells how it is made and how far the work is.
   loads those files when it starts.
 - **Complete, or it stops.** A function of the platform layer does its
   full work, or it stops the program and prints its name. It never gives
-  an empty result. One exception has a time limit: sound calls go to a log
-  until the sound part is written.
+  an empty result.
 
 ## Where the work is
 
-Measured on 2026-12-23, on the North American disc (`SLUS_007.34`) and the
-Japanese disc (`SLPS_015.14`).
+Measured on 2026-12-23 and 2026-12-24, on the North American disc
+(`SLUS_007.34`) and the Japanese disc (`SLPS_015.14`).
 
 | Step | State |
 |---|---|
 | The game data in C | Done. All eight program files of each disc have their data in C. |
-| The link | Done. 579 C files (North American) or 571 (Japanese) link as one program, with GCC, with clang, and with clang on Windows. |
-| The data load | Done. The program loads the data of the disc and writes each object back. The result agrees for all 2,084 North American objects and all 2,064 Japanese objects. |
-| Pointer size and PlayStation addresses | Not started. |
-| The platform layer: picture, files, input, 3D, memory card, sound, movies | Not started. 14 of 177 library functions are complete. |
-| A compare with an emulator | Not started. |
-| One program for the two discs | Not started. |
+| The link | Done. 580 C files (North American) or 572 (Japanese) link as one program, with GCC, with clang, and with clang on Windows. |
+| The data load | Done. The program loads the data of the disc and writes each object back. The result agrees for all 2,082 North American objects and all 2,062 Japanese objects. |
+| Pointer size and PlayStation addresses | Done. |
+| The platform layer: picture, files, input, 3D, memory card, sound, movies | Done for the parts of the game that ran. Four file functions of the PlayStation BIOS are not ready, and they stop the program. |
+| A compare with an emulator | Started. The menus, the demo battle, a new game and the Lab agree. |
+| One program for the two discs | Not started. Each disc has its own program. |
 
-The program starts, loads the data, and stops at the first library
-function that is not ready.
+The program plays the logo movie and the prologue, and it shows the title.
+It runs the demo battle, and a new game goes to its first battle and then
+to the Lab. The game can save to a memory card file and load from it.
+
+### What is not tested
+
+- The shops, the breeding, the training and the tournament.
+- The two-player modes.
+- The forest with the cards of other games.
 
 ## Decisions
 
@@ -74,10 +81,15 @@ retail game.
 - The data files change back to the bytes of the disc.
 - The native program writes its loaded objects back, and a tool compares
   them with the data files.
-- Later, the retail game in an emulator and the native program get the
-  same inputs, and a tool compares their objects one by one. Until that
-  step, nothing proves that the native program does what the retail game
-  does.
+- The retail game in an emulator and the native program get the same
+  inputs, and a tool compares their objects one by one. The longest run
+  compares up to 2,101 objects at 250 points. Each difference that remains
+  has a known cause.
+- The emulator is PCSX-Redux. It is not a PlayStation, and it has small
+  differences of its own.
+
+A difference from the retail game is permitted only with an entry in
+[`docs/DIVERGENCE.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/DIVERGENCE.md).
 
 ## Try it
 

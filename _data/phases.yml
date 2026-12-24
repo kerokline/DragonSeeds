@@ -1,7 +1,7 @@
 # The project phases (docs/PLAN.md, section 3, on main) and their state.
 # docs/STATUS.md on main is the authoritative state. Update this file when
 # STATUS.md changes. state: done, active or not started.
-updated: 2026-12-23
+updated: 2026-12-24
 phases:
   - name: "0. Disc inventory"
     state: done
@@ -20,7 +20,7 @@ phases:
     note: "The Japanese disc builds from the same C. All 534 Japanese game functions match since round 15. 219 C files have a VERSION_JP conditional. The Japanese codes for kana, letters and digits are decoded. The kanji are not."
   - name: "5. Native build"
     state: active
-    note: "The game C of each disc links as one 64-bit program, and the program loads the game data of your disc. It has no picture, no input and no sound yet, so it stops at the first library function that is not ready. The game data is defined in C with no values in the repository. See the Native build page."
+    note: "The game C of each disc runs as a 64-bit program in a window, with picture, sound, input and memory card files. The menus, the demo battle, a new game and the Lab agree with an emulator on both discs. Most of the other parts are not tested. It is not ready for players. See the Native build page."
   - name: "6. Launcher"
     state: not started
     note: Finds your disc, checks it, and starts the game.
