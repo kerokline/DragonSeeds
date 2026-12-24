@@ -60,6 +60,9 @@ def main():
     chain = {packets: word(4 << 24 | 1) + color, packets + 20: word(5 << 24 | 2) + color,
              packets + 44: word(2 << 24 | 3)}
     quad = {packets: word(9 << 24 | 1) + word(0x2D808080)}
+    shaded = {packets: word(12 << 24 | 1) + word(0x3C808080)}
+    # One packet of 4 words, and then the end of an old triangle that looks like a line.
+    old_line = {packets: word(4 << 24 | 1) + color, packets + 20: word(1 << 24) + word(0x44000000)}
     # name, the native memory, the emulator memory, the exit code, a text of the output
     cases = [
         ("same", {}, {}, 0, "0 objects with a difference"),
@@ -75,6 +78,10 @@ def main():
         ("packet-free-half", quad, {**quad, packets + 30: b"\1\2"}, 0, "0 objects with a difference"),
         ("packet-texture", quad, {**quad, packets + 28: b"\1\2"}, 1, "DIFF  exe D_8005B2F8"),
         ("packet-page", quad, {**quad, packets + 22: b"\1\2"}, 1, "DIFF  exe D_8005B2F8"),
+        ("packet-free-half-shaded", shaded, {**shaded, packets + 38: b"\1\2", packets + 50: b"\1\2"}, 0,
+         "0 objects with a difference"),
+        ("packet-color-shaded", shaded, {**shaded, packets + 34: b"\1\2"}, 1, "DIFF  exe D_8005B2F8"),
+        ("packet-old-line", old_line, {**old_line, packets + 24: word(0x44000001)}, 0, "0 objects with a difference"),
         ("packet-old", chain, {**chain, packets + 52: word(1)}, 0, "0 objects with a difference"),
         ("packet-length", chain, {**chain, packets + 20: word(6 << 24 | 2) + color}, 1, "DIFF  exe D_8005B2F8"),
     ]
