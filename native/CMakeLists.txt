@@ -106,7 +106,10 @@ add_executable(${GAME_PROGRAM}
   platform/libgte.c
   platform/libgs.c
   platform/libgs_2d.c
+  platform/controller.c
+  platform/input_file.c
   platform/libpad.c
+  platform/libmcrd.c
   platform/libapi.c
   platform/disc_image.c
   platform/libcd.c
@@ -348,4 +351,44 @@ add_movie_stop(interrupts-off "called StGetNext while the interrupts were off")
 add_movie_stop(mode "called CdRead2 with the mode 0x80")
 if(DISC AND MOVIE_RECORD)
   add_test(NAME movie-record COMMAND movie-test record "${MOVIE_RECORD}" "${DISC}")
+endif()
+
+# The test of the input part: the controllers, LIBPAD, the input file, and the memory card
+# functions with no card. tools/native/pad_record.lua makes the records in PCSX-Redux, one with
+# each type of controller. Give their paths with -DPAD_RECORD=<file> (digital) and
+# -DDUALSHOCK_RECORD=<file>.
+set(PAD_RECORD "" CACHE FILEPATH "The record of a digital controller from the emulator, for the test.")
+set(DUALSHOCK_RECORD "" CACHE FILEPATH "The record of a DualShock from the emulator, for the test.")
+add_executable(input-test
+  tests/input_test.c
+  platform/stop.c
+  platform/interrupts.c
+  platform/frame_clock.c
+  platform/controller.c
+  platform/input_file.c
+  platform/libpad.c
+  platform/libmcrd.c)
+target_include_directories(input-test PRIVATE platform "${ROOT}/include")
+target_compile_options(input-test PRIVATE -std=gnu99 -Wall -Wextra)
+target_compile_definitions(input-test PRIVATE VERSION_${VERSION_NAME})
+add_test(NAME input-state COMMAND input-test state input-state.tmp)
+# Each case has a file of its own, because CTest can run them at the same time.
+function(add_input_stop case message)
+  add_test(NAME input-stop-${case} COMMAND input-test stop ${case} input-stop-${case}.tmp)
+  set_property(TEST input-stop-${case} PROPERTY PASS_REGULAR_EXPRESSION "${message}")
+endfunction()
+add_input_stop(missing "The program cannot read the input file")
+add_input_stop(button "The line 2 of the input file .* has a button that this program does not know")
+add_input_stop(order "The line 3 of the input file .* must be a number larger than the one before")
+add_input_stop(port "Give each port one time, before the first pass")
+add_input_stop(type "A controller is digital or dualshock")
+add_input_stop(no-controller "It has buttons for a port with no controller")
+add_input_stop(words "It has too many words")
+add_input_stop(after-end "The end must be the last line")
+add_input_stop(command "sent the command 0x44 to the controller")
+if(PAD_RECORD)
+  add_test(NAME input-digital COMMAND input-test record digital "${PAD_RECORD}")
+endif()
+if(DUALSHOCK_RECORD)
+  add_test(NAME input-dualshock COMMAND input-test record dualshock "${DUALSHOCK_RECORD}")
 endif()

@@ -9,7 +9,7 @@
 --       -interpreter -debugger -fastboot -run -iso <cue> ^
 --       -dofile tools/native/picture_record.lua -logfile build/native/picture-us.log
 --
--- The script presses no button, except with DS_END=title. At the first call of GsSetRefView2, and at the
+-- The script presses no button, except with DS_END=title and DS_END=input. At the first call of GsSetRefView2, and at the
 -- first call of GsSetFlatLight, it makes the game call the function again with
 -- invented arguments (DS_CALLS times). The real call comes last, so the state
 -- after it is the state of the game. The run ends at the first pass of the main
@@ -24,6 +24,8 @@
 -- Title_Run, and the run ends at the call number DS_PASSES of Title_Run. With DS_START=no too, it
 -- holds no button, so the prologue comes to its own end. That run takes some minutes and needs
 -- DS_FRAMES=12000.
+-- With DS_END=input, the script presses the buttons of the file DS_INPUT
+-- (tools/native/input_file.lua), and the run ends at the "end" line of that file.
 -- tools/native/gpulog.py compares such a record with the native program, and picture-test
 -- replay draws it again.
 --
@@ -44,7 +46,7 @@
 --   load X Y W H WORDS one call of LoadImage
 --   end Y WORDS        one line of the VRAM at the end
 --   overlay ADDRESS    the load of an overlay (DS_END=overlay only)
---   prologue PASSES, title PASSES  the end of a record with that DS_END
+--   prologue PASSES, title PASSES, input PASSES  the end of a record with that DS_END
 
 local ffi = require('ffi')
 local bit = require('bit')
@@ -56,7 +58,7 @@ local DISCS = {
     us = {
         ResetGraph = 0x800468F0, control = 0x800489CC, list = 0x80048A44, LoadImage = 0x80046F18,
         File_Load = 0x800168F4, overlay = 0x8009D718, Movie_Start = 0x800A8330, DecDCTin = 0x800A8C80,
-        Load_DrawNowLoading = 0x80014A8C, Title_Run = 0x8009E3A4, Prologue_Run = 0x800A718C,
+        Load_DrawNowLoading = 0x80014A8C, PadGetState = 0x8004E48C, Title_Run = 0x8009E3A4, Prologue_Run = 0x800A718C,
         GsSetRefView2 = 0x80037F40, GsSetFlatLight = 0x80037320, DsInit = 0x800311F0,
         env = 0x80097278, disp = 0x800972D8, bufferX = 0x80097260, bufferY = 0x80097264,
         packetX = 0x80097268, packetY = 0x8009726C, origin = 0x80097270, position = 0x800972EC,
@@ -68,7 +70,7 @@ local DISCS = {
     jp = {
         ResetGraph = 0x80044EE8, control = 0x80046FC4, list = 0x8004703C, LoadImage = 0x80045510,
         File_Load = 0x80015050, overlay = 0x8009BB38, Movie_Start = 0x800A64B8, DecDCTin = 0x800A6DE0,
-        Load_DrawNowLoading = 0x80013864, Title_Run = 0x8009CA14, Prologue_Run = 0x800A52C8,
+        Load_DrawNowLoading = 0x80013864, PadGetState = 0x8004CB04, Title_Run = 0x8009CA14, Prologue_Run = 0x800A52C8,
         GsSetRefView2 = 0x80036538, GsSetFlatLight = 0x80035918, DsInit = 0x8002F988,
         env = 0x80093198, disp = 0x80093208, bufferX = 0x80060374, bufferY = 0x80060378,
         packetX = 0x8008E80C, packetY = 0x8008E810, origin = 0x8008F4AC, position = 0x800958C0,
@@ -95,7 +97,8 @@ local at = assert(DISCS[os.getenv('DS_DISC') or 'us'], 'DS_DISC must be us or jp
 local toMovie = os.getenv('DS_END') == 'movie'
 local toTitle = os.getenv('DS_END') == 'title'
 local toPrologue = os.getenv('DS_END') == 'prologue'
-local toLoading = toTitle or toPrologue or os.getenv('DS_END') == 'loading'
+local toInputEnd = os.getenv('DS_END') == 'input'
+local toLoading = toInputEnd or toTitle or toPrologue or os.getenv('DS_END') == 'loading'
 local toOverlay = toMovie or toLoading or os.getenv('DS_END') == 'overlay'
 local extraCalls = toOverlay and 0 or tonumber(os.getenv('DS_CALLS') or '2000')
 local frameLimit = tonumber(os.getenv('DS_FRAMES') or '3600')
@@ -344,7 +347,7 @@ elseif toLoading then
         out:write(string.format('codes %x %s\n', count, bit.tohex(hash)))
     end)
     onAddress(at.Load_DrawNowLoading, function()
-        if inMovie and not toTitle and not toPrologue then
+        if inMovie and not toTitle and not toPrologue and not toInputEnd then
             writeVram('end')
             out:write('loading\n')
             finish()
@@ -380,6 +383,16 @@ elseif toLoading then
             countPass('title')
         end
     end)
+    if toInputEnd then
+        local input = dofile('tools/native/input_file.lua')(assert(os.getenv('DS_INPUT'), 'DS_INPUT must name a file'))
+        onAddress(at.PadGetState, function(gpr)
+            if tonumber(gpr.a0) == 0 and input.pass() then
+                writeVram('end')
+                out:write('input ' .. bit.tohex(input.passes) .. '\n')
+                finish()
+            end
+        end)
+    end
 elseif toOverlay then
     onAddress(at.File_Load, function(gpr)
         if tonumber(gpr.a1) == at.overlay then

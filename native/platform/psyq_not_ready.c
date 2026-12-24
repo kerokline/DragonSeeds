@@ -42,16 +42,9 @@ NOT_READY(RotMatrixZYX)
 NOT_READY(ratan2)
 
 /* LIBMCRD: the memory card */
-NOT_READY(MemCardExist)
-NOT_READY(MemCardAccept)
 NOT_READY(MemCardReadFile)
 NOT_READY(MemCardWriteFile)
 NOT_READY(MemCardGetDirentry)
-NOT_READY(MemCardSync)
 NOT_READY(MemCardCreateFile)
 NOT_READY(MemCardDeleteFile)
 NOT_READY(MemCardFormat)
-
-/* LIBPAD: the pads */
-NOT_READY(PadInfoMode)
-NOT_READY(PadSetActAlign)

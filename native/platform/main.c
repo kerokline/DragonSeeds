@@ -13,6 +13,8 @@
 #include "display.h"
 #include "frame_clock.h"
 #include "gpu.h"
+#include "input_file.h"
+#include "libpad.h"
 #include "overlay.h"
 #include "platform.h"
 #include "sound_log.h"
@@ -25,14 +27,17 @@ static void PrintHelp(FILE *out)
 {
     fprintf(out,
             "dragon-seeds-%s --data FOLDER --disc DISC [--sound-log FILE] [--gpu-log FILE]\n"
-            "                [--frames COUNT] [--picture FILE]\n"
+            "                [--input FILE] [--frames COUNT] [--picture FILE]\n"
             "    Start the game with the data files in FOLDER. DISC is the .cue file of your\n"
             "    disc, or its .bin file. The program has no sound yet.\n"
             "    It writes each call of a sound function to the file of --sound-log, or to\n"
             "    stderr. It writes each word for the GPU to the file of --gpu-log.\n"
             "    tools/native/gpulog.py compares that file with a record of the emulator.\n"
-            "    With --frames, the program ends after COUNT frames. With --picture, it then\n"
-            "    writes the picture of the screen to FILE, a BMP file.\n"
+            "    With --input, the controllers and their buttons come from FILE. If not, the\n"
+            "    ports have no controller. native/platform/input_file.h tells the format.\n"
+            "    With --frames, the program ends after COUNT frames. An input file can also\n"
+            "    end the program. With --picture, it then writes the picture of the screen\n"
+            "    to FILE, a BMP file.\n"
             "dragon-seeds-%s --check-data FOLDER --out OUTPUT\n"
             "    Load the data files in FOLDER, and write the objects of the program to\n"
             "    OUTPUT. nativedata.py check uses this option. The game does not start.\n"
@@ -55,7 +60,7 @@ static void LogGpuWord(int port, unsigned int word)
     fprintf(sGpuLog, "%d %08x\n", port, word);
 }
 
-/* The end of a run with --frames, and the file of --picture. */
+/* The end of a run with --frames or --input, and the file of --picture. */
 static unsigned int sLastFrame;
 static const char *sPicturePath;
 
@@ -63,7 +68,7 @@ static void EndAtLastFrame(void)
 {
     static DisplayPicture picture;
 
-    if (Clock_StepCount() < sLastFrame) {
+    if (!Input_HasEnded() && (sLastFrame == 0 || Clock_StepCount() < sLastFrame)) {
         return;
     }
     if (sPicturePath != NULL) {
@@ -83,7 +88,6 @@ static void SetLastFrame(const char *text)
         exit(EXIT_WRONG_OPTIONS);
     }
     sLastFrame = (unsigned int)count;
-    Clock_SetHostFrame(EndAtLastFrame);
 }
 
 static FILE *OpenLog(const char *path)
@@ -99,7 +103,7 @@ static FILE *OpenLog(const char *path)
 int main(int argc, char **argv)
 {
     const char *data = NULL, *check = NULL, *out = NULL, *soundLog = NULL, *disc = NULL, *gpuLog = NULL;
-    const char *frames = NULL;
+    const char *frames = NULL, *input = NULL;
     DiscFile boot;
     int i;
 
@@ -111,6 +115,7 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--gpu-log") == 0    ? &gpuLog
                              : strcmp(argv[i], "--disc") == 0       ? &disc
                              : strcmp(argv[i], "--frames") == 0     ? &frames
+                             : strcmp(argv[i], "--input") == 0      ? &input
                              : strcmp(argv[i], "--picture") == 0    ? &sPicturePath
                                                                     : NULL;
 
@@ -130,13 +135,13 @@ int main(int argc, char **argv)
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
-    if ((soundLog != NULL || gpuLog != NULL || disc != NULL || frames != NULL) && data == NULL) {
-        fputs("Use --sound-log, --gpu-log, --frames and --disc with --data.\n\n", stderr);
+    if ((soundLog != NULL || gpuLog != NULL || disc != NULL || frames != NULL || input != NULL) && data == NULL) {
+        fputs("Use --sound-log, --gpu-log, --input, --frames and --disc with --data.\n\n", stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
-    if (sPicturePath != NULL && frames == NULL) {
-        fputs("Use --picture with --frames.\n\n", stderr);
+    if (sPicturePath != NULL && frames == NULL && input == NULL) {
+        fputs("Use --picture with --frames or --input.\n\n", stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
@@ -163,6 +168,13 @@ int main(int argc, char **argv)
     }
     if (frames != NULL) {
         SetLastFrame(frames);
+    }
+    if (input != NULL) {
+        Input_Open(input);
+        Pad_SetPassFunction(Input_NextPass);
+    }
+    if (frames != NULL || input != NULL) {
+        Clock_SetHostFrame(EndAtLastFrame);
     }
     Disc_Open(disc);
     if (!Disc_FindFile(DISC_BOOT_FILE, &boot)) {

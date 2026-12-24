@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the GPU words of the native program with a record of the emulator.
 
-Make the record in PCSX-Redux with DS_END=overlay, movie, loading, prologue or title
+Make the record in PCSX-Redux with DS_END=overlay, movie, loading, prologue, title or input
 (tools/native/picture_record.lua). The native program must run to that end or further:
 the tool compares only as many words as the record has.
 Make the log with the option --gpu-log of the native program. Then:
@@ -65,10 +65,10 @@ def read_record(path):
                 loads.append([int(word, 16) for word in rest.split()])
             elif name == "codes":
                 movie = True
-            elif name in ("overlay", "movie", "loading", "prologue", "title"):
+            elif name in ("overlay", "movie", "loading", "prologue", "title", "input"):
                 ended = True
     if not ended:
-        stop("the record does not come to its end. Use DS_END=overlay, movie, loading, prologue or title.")
+        stop("the record does not come to its end. Use DS_END=overlay, movie, loading, prologue, title or input.")
     return control, lists, loads, movie
 
 
