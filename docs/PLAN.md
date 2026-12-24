@@ -17,7 +17,7 @@ The project has two products, and they have different invariants:
 The matching C comes first, and the native build is made from it. The
 native build never changes the matching C silently. A change it needs
 goes behind a seam (section 4), and every change in behavior gets an entry
-in `docs/DIVERGENCE.md`. That file is made when the first change happens.
+in [`DIVERGENCE.md`](DIVERGENCE.md).
 
 This is the model of the community *Breath of Fire III* decomp, where one
 `main` branch stays byte-matching on PS1 and also builds as portable 64-bit

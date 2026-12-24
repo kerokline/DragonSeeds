@@ -52,238 +52,116 @@ the result in the doc it belongs to.
    Round 14 added rows for 14 US functions and 4 JP twins. The rows for
    VS `0x8009FCE0` include the two local tables that the C reads through
    `extern` names, and four macros that select a variable for a register
-   choice on each disc. Also move the GTE macros that
-   `src/job/vs/8009FCE0.c` and the other VS effect files define for
-   themselves (`gte_ldv1`, `gte_ldv2`, `gte_stsxy0`, `gte_stsxy3_ft4`,
-   `gte_stsxy3_gt3`, `gte_stszotz`) into `include/gte.h`, and run `make`
-   for both discs. Start with the forms whose
-   source statement is not known (the dead statements), and with
-   `JOB/SM.X` `0x800CC338`, which reads a local with no value in its US
-   arm: find the real form, or plan a seam for the native build.
-4. **Start the native build (phase 5).** The compile spike
-   ([`native-spike.md`](native-spike.md), 2026-12-22) gives the kinds of
-   work and their size. Its order is an estimate. No decision is made
-   yet: the owner decides the order and the first step.
-   - **Move the game data from asm to C** (owner's choice of first
-     step, 2026-12-22). The method is in [`native-data.md`](native-data.md)
-     and the pilot is `JOB/O1.X`. The owner's direction: an install step
-     writes the disc data in a normalized form, and the native program
-     loads it. The owner decided the open points (2026-12-22,
-     [`native-data.md`](native-data.md), "Decisions"): JSON read with
-     json-c, one file for each group of objects, decoded text as the
-     record, one program for the two discs, a refill at each overlay
-     load, a seam macro for `const`, and one shared exe header first.
-     - The things that the data lanes of the images need are done
-       (2026-12-22): `include/exe.h`, the purpose tags, `DISC_CONST`,
-       the text codec, and the pointer cases in `gendata.py`. Step 2 of
-       "The order of work" is the data lanes of the images.
-       [`native-data.md`](native-data.md), "How to do the next image",
-       is the procedure.
-     - Step 2 is done for the initialized game data (2026-12-22): all
-       eight images have their data in C on both discs. Measured sizes
-       of the lanes, one Opus lane-run each: DM 20 minutes, the exe 13,
-       VS 30, and SM 55 (1,065 definitions). The SM lane wrote a
-       generator for its header, data files and configs.
-     - Left from step 2: the groups of objects over all images
-       ([`native-data.md`](native-data.md), "Decisions").
-     - `tools/native/datamap.py` reads the BSS files (2026-12-23):
-       `config/data-map.txt` has a row for each BSS object again
-       ([`data-map.md`](data-map.md), section 8). 13 US and 2 JP game
-       BSS objects have no pair there. To check by a person.
-     - `gendata.py` supports floats and bit fields (2026-12-22), and
-       the last four objects of SM are in C. No game object with a
-       value is asm now. The two PS1 compilers lay out a bit field in
-       different ways, and the tool uses the rule of each disc
-       ([`native-data.md`](native-data.md), "Floats and bit fields").
-       The format version of the JSON files is 3: write older files
-       again.
-     - Then step 3 of "The order of work": one native program for each
-       disc that runs. It needs the platform layer, the address macro
-       and the GTE work of the list below.
-       [`native-plan.md`](native-plan.md) has the milestones, the check
-       of each one, and the decisions of the owner.
-     - Milestone 1, the link, is done for US and JP (2026-12-23): `native/`
-       has the CMake project and the platform layer, and
-       `tools/native/names.py` writes the rename headers. Milestone
-       2, the data load, is done for both discs too:
-       `tools/native/nativedata.py json` makes the data files, and
-       `nativedata.py check` runs the write-back check. Milestone 3,
-       pointer size and addresses, is done for both discs (2026-12-23),
-       and so are the parts of milestone 4: the Base part, the start of the picture, the Files
-       part, the main loop up to the first overlay load, the overlay
-       load, the logo movie, the sprites and polygons, the CD audio, the
-       input, the window, the 3D functions, the memory card, and the
-       sound. The program reads the
-       disc of the player (`--disc`). It loads `JOB/DM.X`, plays the
-       movie, the full prologue and the title, and runs the demo battle
-       of `JOB/VS.X`. With an input file (`--input`) it starts a new
-       game and goes to the first battle. With `--window` a person can
-       play it with sound, with the keyboard or a controller. The game
-       loads and saves (`--card1`, `--card2`). Next: the compare of long
-       runs with the emulator (milestone 5). Trap: a step number with a
-       flag in bit 31 crashes as an index on a host. Use `PS1_INDEX`.
-       Look also for locals with no value and for reads past an array:
-       the sanitizers of clang find them ("The 3D functions, and the
-       battles").
-       Read the "Found for the next" lists in
-       [`native-plan.md`](native-plan.md) first. Use the Debug build.
-     - Milestone 3 used four lanes at the same time, one for each set of
-       images. Each lane changed only its own files and the headers of
-       its images, ran no `make`, and reported each change that it
-       needed in a shared file. The orchestrator made those changes
-       after the lanes stopped, and then ran `make` for both discs.
-     - A match with an integer sum of an address and an offset can need
-       the form `base + (offset + 4) - 4`, tagged `REFACTOR(order)`.
-       Where retail has the address as the second operand and no pointer
-       form matches, use the type `sptr` and add a row in
-       [`refactor-targets.md`](refactor-targets.md).
-     - `ps1_addr.c` has no memory for `0x80600000` (screenshot) and
-       `0x80700000` (reads from a development host). The `open` of the
-       platform layer fails in `Host_IsPresent`, so the game does not
-       use the second one.
-     - The pre-commit hook prints "unable to stream" for
-       `src/job/vs/8009FCE0.c` and then `ok`. The check passes: a pipe
-       closes before git writes all of that large file.
-     - In a PCSX-Redux script, keep each event listener in a Lua global.
-       If not, the frame events can stop after a time (seen by the Base
-       lane; the likely cause is the garbage collection of Lua).
-     - Trap: a prototype with `s32` for a pointer cuts the pointer on a
-       host, and no compiler gives a warning when the callee is in
-       another file. The Files part found this in `File_Load`. Compare
-       the prototypes with the definition before a new call path runs.
-     - The Windows toolchain of the owner's machine has no `ctest`. Run
-       the test programs directly there.
-     - PCSX-Redux writes the folder `.sentry-native/` where it starts. It
-       is the crash reporter of the emulator, and it can hold memory of
-       the game. Do not commit it.
-     - The sine table of LIBGTE, `D_8005509C`, is a data definition in
-       `src/main/data_trig.c`, because game C reads it. With a disc
-       prefix it gets the prefix too, so a `RotMatrix` of the platform
-       layer must use the name through the header.
-     - A new library function goes in `native/platform/`: write it
-       complete, and remove its line from `psyq_not_ready.c`. A new
-       GTE macro goes in `include/gte.h` with both forms, and in
-       `tools/native/shim.h`.
-     - Trap: splat writes `include/include_asm.h` again at each split,
-       so a change there does not stay. The host guard for it is in
-       `include/common.h`. Check a native change with `make clean` and a
-       new CMake folder.
-     - The 17 LIBPRESS files of DM are not in the native program
-       (decided). The platform layer gets their 5 entry functions.
-     - A name of an overlay that exe code uses goes in
-       `config/overlay_funcs.symbol_addrs.<version>.txt`, also when it
-       is an object. Do not give it a second name in the C for one disc.
-     - To check by a person in SM: the JP text objects have the names
-       of the US objects by their place in the pointer tables, which
-       shows the same role and not the same content. 32 objects have
-       the tag `UNKNOWN`. The lengths of `D_8010D230` and `gSceneState`
-       come from gaps of equal size on both discs. `Shop_DrawGearStats`
-       has a `u8` prototype in one file and `s32` in the others.
-     - How the DM and exe lanes ran at the same time: the DM lane
-       worked in the checkout and ran `make` there. The exe lane worked
-       in a copy on the WSL file system and gave a patch, because it
-       changed `include/exe.h` and the exe config. The orchestrator
-       applied the patch, deleted all objects and stamps, and built both
-       discs. VS and SM each ran as one lane in the checkout.
-     - To check by a person in VS: 67 objects on US and 74 on JP have
-       the tag `UNKNOWN`, most of them bytes that no C reads between
-       work variables. The ends of `D_800EB8F8`, `D_800C689C`,
-       `D_800C4ACC`, `D_800C8E1C` and `D_800C9108` have weak evidence.
-       The purpose tags come from the C, not from a run of the game.
-     - The US game BSS is in C (2026-12-22): `src/main/bss.c` and
-       `src/main/bss_shot.c` ([`native-data.md`](native-data.md), "The
-       BSS of the exe"). A native link of the US set has a definition
-       for each BSS object. The JP game BSS is in C too:
-       `src/main/bss_jp.c` and `src/main/bss_text_jp.c`. `bss_jp.c` also
-       defines 166 library labels for the PS1 only, because game and
-       library objects are mixed on JP. The same section has the list
-       of ends with weak evidence. A link of a full native set is not
-       tested on either disc. The comment "There are no C segments
-       yet" in `config/slps_015.14.yaml` is out of date. A
-       new BSS file must have a name that starts with `bss`, so that
-       the `Makefile` gives it `-fno-common`, and it must include
-       `exe.h` last.
-     - To check by a person: the 8 bytes at US `0x800523A0` (JP
-       `0x8005083C`) are counted as library data from their form only.
-       The tags of `D_80051948` and `D_8005228C`, and the ends of
-       `D_80051910`, `D_80051954` and `D_80051E94` (exe) and of
-       `D_800B00EC` and `D_800B011C` (DM) have weak evidence. 16 DM
-       objects on US and 17 on JP have the tag `UNKNOWN`. Some DM C
-       files keep a local struct type that `dm.h` does not have.
-     - From the first lane: on US, 5 functions read a `[2][4]` table
-       with a flat index from row 0, tagged `REFACTOR(view)`. A host
-       must use `[p][n]` there. `gendata.py` exits 1 for a data file
-       that has no object on one disc (CM `data_slot.c` is JP only).
-       `make` does not run it for that disc. `D_800A8B98_jp` in the TM
-       JP map has no user, and its address is not in the JP image. Some
-       older rows of [`refactor-targets.md`](refactor-targets.md) for
-       TM, VM and CM have line numbers that moved.
-     - For each lane: include `exe.h` in the overlay header, and do not
-       repeat its type names. Mark a fixed address with `PS1_FIXED`,
-       because the value alone does not tell a fixed address from a
-       place in an overlay. The name of an overlay object must not go in the exe map
-       `config/symbol_addrs.<version>.txt`: another overlay can have
-       data at that address.
-     - json-c is pinned (2026-12-22, [`native-data.md`](native-data.md),
-       "json-c"): release 0.19 with one patch of ours, because a release
-       build of 0.19 frees no tree. It reads all data files of both
-       discs in strict mode. Run `make setup` again after a pull that
-       adds the pin: the setup needs `cmake` and `cc` now. Remove the
-       patch when a json-c release has the fix (upstream issue 1041).
-       The O1 proof ran with the 0.18 library of the system: run the
-       loader with the pinned library before step 3. MSVC is not
-       tested.
-     - Second names stay for 8 places inside exe objects, where the
-       member access does not match or an overlay link has no symbol
-       for the parent (`include/exe.h`, "overlaps"). 16 functions read
-       a shared object through a local view, tagged `REFACTOR(view)`
-       ([`refactor-targets.md`](refactor-targets.md)).
-     - Do not trust the symbols of splat for pointers. On US, splat
-       marks 770 of 1,811 address words. The JP twin shows the others.
-       20 objects hold addresses with no pointer in a C declaration, and
-       address words point to 653 places with no label, most in lists
-       of strings. 30 words are fixed RAM addresses and need the address
-       macro. 19 exe words point into overlay memory.
-     - Not proven by the pilot: pointers on JP, pointers in structs on
-       the host, references between two data files, unions and enums
-       (`gendata.py` stops on them), and Windows.
-     - Run `tools/native/datamap.py --write` after each image moves.
-     - Possible ninth library data symbol that the game writes: US
-       `D_8009728E` (`src/main/8001365C.c`), inferred to be a member of
-       the library structure at `D_80097278`. On JP, LIBGS reads
-       `0x8009AEEC` where the region map has `D_800972FC` at
-       `0x8009B958`. Neither is examined.
-   - Give each symbol one declaration in shared headers. 134 of 440
-     shared functions and 269 of 695 shared objects have declarations
-     that disagree between files. Start with the 34 that mix a pointer
-     and an integer. Each change must keep the PS1 match.
-   - Write the platform layer. [`sdk.md`](sdk.md), "What the game code
-     calls (US)", is the list: 185 functions, or 171 without the 14
-     float helpers. The game also reads 8 library data symbols.
-   - Replace the GTE assembly: 249 macro uses and 11 asm statements, in
-     13 files.
-   - Separate the 56 names that two or more overlays use.
-   - Defects that the spike saw in the matched C. Each needs a seam or a
-     `DIVERGENCE.md` entry, not a change of the matching form:
-     `src/main/80016A44.c:12` (`Mem_Move` counts down with an unsigned
-     `i >= 0`; no caller found), `src/job/sm/800D1F18.c:577` (9 values
-     into an array of 8), `src/job/sm/800CC338.c:65` (US arm, a local
-     read with no value), `src/job/sm/800B4E2C.c:101` (JP, no defined
-     order), `src/job/sm/800ADF18.c` (a read of row 5 of a table of 4
-     rows), and `src/job/sm/800C2A50.c:116` and `800C6A84.c` (a compare
-     of an array address: the type of `gSave.unk344` is possibly wrong).
-   - Open from the library split ([`sdk.md`](sdk.md)): decide how to
-     count the library code in `JOB/DM.X` (the `Mdec_` functions are
-     LIBPRESS, and the two hand-written functions are the 4.2 `VLC`
-     object). `tools/progress.py` counts the `Mdec_` functions as game
-     code. `tools/match/pairs.py` can pair 19 more library functions by
-     name. The library rodata, data and BSS are not split by object.
-     One comment is out of date: `src/job/vs/8009FCE0.c:15`
-     (`RotMatrix`, the calls are `RotMatrixZYX`).
+   choice on each disc. Start with the forms whose source statement is
+   not known (the dead statements), and with `JOB/SM.X` `0x800CC338`,
+   which reads a local with no value in its US
+   arm: find the real form. A host has a seam there
+   ([`DIVERGENCE.md`](DIVERGENCE.md)).
+4. **Compare the native build with the emulator.** This is milestone 5 of
+   [`native-plan.md`](native-plan.md), and step 4 of "The order of work" in
+   [`native-data.md`](native-data.md). Milestones 1 to 4 are done on both
+   discs ([`STATUS.md`](STATUS.md), "Native build").
+   - The frame clock, the mode with no window and the input files are ready.
+     Missing: a tool that compares the game objects one by one. The data
+     definitions are its schema.
+   - The runs so far compare the words to the GPU, the card and the sound
+     registers, to the Lab after the first battle. Not tried in the native
+     program: the forest with the cards of other games, and a new save file
+     that the game itself makes. Not checked by ear: the JP sound, and the
+     sounds of a battle.
+   - Read the "Found for the next" and "Not checked" lists in
+     `native-plan.md` first. Use the Debug build.
+   - A difference from the retail game needs an entry in
+     [`DIVERGENCE.md`](DIVERGENCE.md).
+   - After the compare: the groups of objects over all images, and one
+     program for the two discs. Then the launcher (PLAN, phase 6).
+   - Correct the open defects of the code review (2026-12-24). A row
+     with "read" was not seen in a run. Most need a seam and an entry in
+     `DIVERGENCE.md`, not a change of the matching form:
+     - `native/platform/libcd.c`: the music does not go on after a pause.
+       `Snd_ResumeXa` (`src/main/80019060.c`) sends a position that is not
+       BCD (`0xC8`). `SetPosition` accepts it, and the drive goes past the end
+       of the disc. Also, `StartSound` starts at the last Setloc, not at the
+       place of the pause, so correct both. US run with `story-us.txt`: 114
+       frames with no music, and then the start of the track. PCSX-Redux
+       refuses the position and goes on from the pause. JP has the same code
+       and was not run. `native/tests/files_test.c:351` does not find this.
+     - `native/platform/window.c`: SDL destroys the texture when the graphics
+       device is lost, and the program then stops. It ignores
+       `SDL_EVENT_RENDER_DEVICE_RESET` (tested with the same SDL calls, not
+       with the program).
+     - `native/platform/sound.c`: the size in the header of `--wave` has 32
+       bits, so it is wrong after 6.8 hours (read).
+     - JP: `src/job/sm/800A1E58.c:32` and `800B816C.c:30` read
+       `D_800E0350_jp[2]` as 6 and 5 entries, into `D_800E0354_jp`. GCC puts
+       4 bytes between them, also in the Debug build. clang does not
+       (symbol addresses).
+     - `src/job/sm/800ADF18.c:1571` reads row 5 of a table of 4 rows, and
+       `src/job/sm/800A24F4.c:57` reads 8 entries of a table of 4. They are
+       correct in the Debug build, and not with GCC at `-O2` (symbol
+       addresses).
+     - `src/job/sm/800AAFC0.c:496` writes `gSprites[13]` to `[15]` of 10
+       entries. US `src/job/vs/800BE254.c:129` writes `gFxSeq[2]` or `[3]` of
+       2 entries. No visible effect is known.
+     - `native/CMakeLists.txt` permits a build that is not Debug, with no
+       message.
+     - `Card_Sync` (`src/main/8001A624.c`) is `void`, and its callers use a
+       result. It works because the register keeps the value.
+     - `src/main/80016A44.c:12`: `Mem_Move` counts down with an unsigned
+       `i >= 0`. No caller found.
+     - `native/platform/card_file.c`: a save stops the program if another
+       program holds the card file open. There is no second try.
+     - Windows paths with characters outside the ANSI code page do not work,
+       and Windows can select a file with a similar name.
+     - `tools/check-game-data.sh` accepts `JOB/*.X`, `DT/*.DAT`, a raw memory
+       dump below 1 MiB and the JSON data files. It also prints `ok` when git
+       fails. CI checks only the last tree of a pull request, and nothing
+       checks the `wiki` branch.
+     - `native/tests/picture_test.c` (`CheckDraw`) has no limit for the four
+       `open-*` kinds, so a wrong rule there passes. The battles compare
+       words, not pixels. A replay of four points of the demo battle gave
+       2,071 to 5,305 different pixels, 94 to 97 % of them from the known
+       differences of the emulator.
+   - Declarations still disagree between files: 108 of 555 shared functions
+     and 3 of 2,311 shared objects. 9 functions mix a pointer and an integer
+     (`tools/native/spike.py --version us --cc clang`, 2026-12-24). Each
+     change must keep the PS1 match.
+   - 55 names are used by two or more overlays for their own thing (same
+     run). The native build renames them (`tools/native/names.py`). They
+     matter again for the one program for the two discs.
+   - Not done from milestone 3: the check of the 17 struct types that have
+     another size on x86-64.
+   - Remove the json-c patch when a release has the fix (upstream issue
+     1041, [`native-data.md`](native-data.md), "json-c").
+   - To check by a person:
+     - 13 US and 2 JP game BSS objects have no pair
+       ([`data-map.md`](data-map.md), section 8).
+     - Tag `UNKNOWN`: 67 US and 74 JP objects in VS, 32 in SM, 16 US and 17
+       JP in DM.
+     - Ends with weak evidence: VS `D_800EB8F8`, `D_800C689C`, `D_800C4ACC`,
+       `D_800C8E1C`, `D_800C9108`; exe `D_80051910`, `D_80051954`,
+       `D_80051E94`; DM `D_800B00EC`, `D_800B011C`; SM `D_8010D230` and
+       `gSceneState`. The tags of exe `D_80051948` and `D_8005228C` are weak
+       too.
+     - The JP text objects of SM have the names of the US objects by their
+       place in the pointer tables. That shows the same role, not the same
+       content.
+     - `D_800A8B98_jp` in the TM JP map has no user, and its address is not in
+       the JP image. On JP, LIBGS reads `0x8009AEEC` where the region map has
+       `D_800972FC` at `0x8009B958`. Neither is examined.
+   - Out of date in comments: `config/slps_015.14.yaml` ("There are no C
+     segments yet"), and `src/job/vs/8009FCE0.c:14` (`RotMatrix`, the call is
+     `RotMatrixZYX`).
+   - Open from the library split ([`sdk.md`](sdk.md)): decide how to count
+     the library code in `JOB/DM.X`. `tools/progress.py` counts the `Mdec_`
+     functions, which are LIBPRESS, as game code. `tools/match/pairs.py` can
+     pair 19 more library functions by name. The library rodata, data and BSS
+     are not split by object.
    - 153 US and 146 JP static functions of the library have no name
      ([`sdk.md`](sdk.md), "What has no name"). They are the only functions
      with no name. Decide the form of the names before a pass on them.
-   - `WeaponShop_RunStep`, `JunkShop_RunStep` and `Lab_RunRoom` call `ResetGraph(1)`: no doc says why.
+   - `WeaponShop_RunStep`, `JunkShop_RunStep` and `Lab_RunRoom` call
+     `ResetGraph(1)`: no doc says why.
 5. **Prove the file edges in `0x80018218`-`0x8001BF7C`** (US,
    [`exe-files.md`](exe-files.md)). All 75 functions of that range are C
    now, so the edges can be tested with `-O3` builds of joined files.
@@ -388,6 +266,56 @@ the result in the doc it belongs to.
     step from `tools/setup.sh`.
 
 ## Traps
+
+### Native build
+
+- A step number with a flag in bit 31 crashes as an index on a host. Use
+  `PS1_INDEX`.
+- A prototype with `s32` for a pointer cuts the pointer on a host. No
+  compiler gives a warning when the callee is in another file. Compare the
+  prototypes with the definition before a new call path runs.
+- Look for locals with no value and for reads past an array: the sanitizers
+  of clang find them ([`native-plan.md`](native-plan.md), "The 3D functions,
+  and the battles").
+- Do not trust the symbols of splat for pointers. It marks 770 of 1,811
+  address words on US ([`data-map.md`](data-map.md)). Mark a fixed address
+  with `PS1_FIXED`.
+- An address sum can need the form `base + (offset + 4) - 4`, tagged
+  `REFACTOR(order)`. Where no pointer form matches, use the type `sptr` and
+  add a row in [`refactor-targets.md`](refactor-targets.md).
+- A new library function goes in `native/platform/`: write it complete, and
+  remove its line from `psyq_not_ready.c`. A new GTE macro goes in
+  `include/gte.h` with both forms, and in `tools/native/shim.h`.
+- `D_8005509C`, the sine table of LIBGTE, is in `src/main/data_trig.c`. With a
+  disc prefix it gets the prefix too, so the platform layer must use the name
+  through the header.
+- splat writes `include/include_asm.h` again at each split. Its host guard is
+  in `include/common.h`. Check a native change with `make clean` and a new
+  CMake folder.
+- `ps1_addr.c` has no memory for `0x80600000` (screenshot) and `0x80700000`
+  (reads from a development host). The `open` of the platform layer fails in
+  `Host_IsPresent`, so the game does not use the second one.
+- A name of an overlay that exe code uses goes in
+  `config/overlay_funcs.symbol_addrs.<version>.txt`, also when it is an
+  object. It must not go in the exe map: another overlay can have data at
+  that address.
+- A new BSS file must have a name that starts with `bss`, so that the
+  `Makefile` gives it `-fno-common`. It must include `exe.h` last.
+- `gendata.py` exits 1 for a data file that has no object on one disc (CM
+  `data_slot.c` is JP only). `make` does not run it for that disc.
+- Run `tools/native/datamap.py --write` after a data object moves.
+- The Windows toolchain of the owner's machine has no `ctest`. Run the test
+  programs directly there.
+- In a PCSX-Redux script, keep each event listener in a Lua global. If not,
+  the frame events can stop after a time (the likely cause is the garbage
+  collection of Lua).
+- PCSX-Redux writes the folder `.sentry-native/` where it starts. It can hold
+  memory of the game. Do not commit it.
+- The pre-commit hook prints "unable to stream" for `src/job/vs/8009FCE0.c`
+  and then `ok`. The check passes: a pipe closes before git writes all of
+  that large file.
+
+### Matching build
 
 - **`try.py` and `reloc.py` can give 0 when the link fails.** An overlay
   link has only the symbols that its retail code refers to. A C file that

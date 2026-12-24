@@ -1,13 +1,12 @@
 # The plan for the first native program
 
-Status: **a plan**, written 2026-12-23. It is not a measurement. Each number
-comes from the doc that the line names. A line that says **guess** has no
-measurement.
+Status: milestones 1 to 4 are **done and measured** on both discs
+(2026-12-23). Milestone 5 is **a plan**. Each number comes from the doc that
+the line names. A line that says **guess** has no measurement.
 
 This is step 3 of "The order of work" in [`native-data.md`](native-data.md):
-one native program for each disc that runs. The US disc (`SLUS_007.34`) comes
-first. The JP disc (`SLPS_015.14`) follows when the US program shows the
-title.
+one native program for each disc that runs. There is one for the US disc
+(`SLUS_007.34`) and one for the JP disc (`SLPS_015.14`).
 
 ## What "runs" means
 
@@ -1296,7 +1295,7 @@ milestone 4:
 
 ### 6. JP
 
-Milestone 1 is done for JP. Do milestones 2 to 4 again for the JP set. The platform layer is the same.
+Milestones 1 to 4 are done for JP too (2026-12-23). The platform layer is the same.
 The JP C has its own BSS files and its own text.
 
 ## Decisions
