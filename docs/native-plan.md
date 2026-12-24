@@ -1056,11 +1056,23 @@ python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
   same on US and JP. The program before the change crashed after the first battle. Runs with
   invented buttons used each table with the flag: the weapon shop on US, the Biobank and the
   Nursery on JP, and the other three on the two discs. `gJunkShopSteps` had a mask already.
-- **The Lab after the first battle.** A record of PCSX-Redux to the pass 9,000 has 16,703,426
-  words in lists on JP and 20,645,978 on US. JP is the same, except for the high halves of the
-  last two texture words of some quads (1,112 words). The game never writes these halves, and
-  the GPU does not use them. `gpulog.py` counts them as differences. US is the same (2,832 such
-  words) only when `Reception_Menu` is corrected, see "Found for the next parts".
+- **Three more places in the Lab were not correct on a host** (the owner permitted the change,
+  2026-12-23). They are behind `PSX`, and the 8 images are the same on US and JP:
+  - `Reception_Menu` (`src/job/sm/800CC338.c`, US arm) read the local `k`, which had no value.
+    With GCC the program crashed at the next room. With clang on Windows the room did not load
+    its pictures. A host sets `k` first.
+  - `gNurseryBoosts` (`sm.h`) reads two objects as one array, and a host can put them apart.
+    The loop in `Nursery_MakeDragon` (`800D1F18.c`) also reads the entry 2 before its test of
+    the limit. GCC with `-O2` removed the test, and the loop did not end. A host has one array
+    of three entries.
+  - `Nursery_MakeDragon` writes nine values to `float v[8]`. A host has nine entries.
+- **The Lab after the first battle.** `lab-us.txt` (to the pass 12,500) and `lab-jp.txt` (to the
+  pass 12,000) go to the Nursery and use the two boosts and the nine values. The words in lists
+  are the same as in PCSX-Redux with GCC and clang in WSL: 26,832,486 on US and 23,298,568 on
+  JP. The control words and the images are the same too. One type of difference stays: the high
+  halves of the last two texture words of some quads (some thousands of words, and the number
+  changes with the compiler). The game never writes these halves, and the GPU does not use
+  them. `gpulog.py` counts them as differences.
 - **`MoveImage` sent one word too many** (`0x01000000`). The library does not send it. This run
   is the first one that found it.
 - **Other messages of the sanitizers, with no effect.** `8009FCE0.c` reads the entry -1 of a
@@ -1079,18 +1091,14 @@ python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
 
 **Found for the next parts.**
 
-- Three places in the Lab of `JOB/SM.X` are correct on a PS1 and not on a host. They are not
-  changed:
-  - `Reception_Menu` (`src/job/sm/800CC338.c`, US arm) reads the local `k`, which has no value.
-    With GCC in WSL the number of the next room is wrong, and the program crashes. With clang
-    on Windows the next room starts and does not load its pictures.
-  - `gNurseryBoosts` (`sm.h`) reads two objects as one array, and a host can put them apart.
-    The loop in `Nursery_MakeDragon` (`800D1F18.c`) also reads the entry 2 before its test of
-    the limit. GCC with `-O2` then removes the test, and the loop does not end (JP).
-  - `Nursery_MakeDragon` writes nine values to `float v[8]` (the two arms).
-
-  With these three corrected in a scratch copy, eight runs with invented buttons (four on each
-  disc) went to the pass 20,000 with no crash.
+- **On Windows, the Lab draws too many digits in the panel of the numbers.** `800D6EE4.c`
+  declares `Breed_DrawNumber` with a `u8`, and the function takes an `s32`. Clang on Windows
+  gives only the low 8 bits, so the function reads other bits above them. The builds in WSL do
+  not have the difference. A search found ten functions with a declaration that is narrower than
+  the function: `Breed_DrawNumber`, `Shop_DrawGearStats`, `Text_DrawGlyphOt2`,
+  `Text_SetGlyphSprite`, `Tim_LoadAt`, `Mdec_StartDmaIn`, `Fx_DrawChargeAqua10`,
+  `Fx_DrawChargeFire10`, `Fx_DrawChargeStorm10` and `Fx_DrawCriticalArcs`. Only the first one
+  has a measured effect.
 - The square button goes on through the opening. Cross, circle, triangle, start, down and R1 do not.
 
 #### The sound functions with no effect

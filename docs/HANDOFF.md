@@ -123,9 +123,9 @@ the result in the doc it belongs to.
        and they can go at the same time: the memory card, and the
        sound, which needs a design first. Trap: a step number with a
        flag in bit 31 crashes as an index on a host. Use `PS1_INDEX`.
-       Three places in the Lab of `JOB/SM.X` are still not correct on a
-       host ("The 3D functions, and the battles", "Found for the next
-       parts").
+       Look also for locals with no value and for reads past an array:
+       the sanitizers of clang find them ("The 3D functions, and the
+       battles").
        Read the "Found for the next" lists in
        [`native-plan.md`](native-plan.md) first. Use the Debug build.
      - Milestone 3 used four lanes at the same time, one for each set of

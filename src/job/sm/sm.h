@@ -1663,6 +1663,13 @@ typedef struct {
     u8 v[2];
 } BoostPair;
 LAYOUT_SIZE(BoostPair, 2);
+#ifdef PSX
 #define gNurseryBoosts (((BoostPair *)&gNurseryBoost1)->v)
+#else
+/* A host can put the two objects apart, so it has one array (800CB8CC.c). Lab_Init
+   clears it. The loops of the Nursery also read the entry 2, before they stop at it. */
+extern u8 gNurseryBoostsHost[3];
+#define gNurseryBoosts gNurseryBoostsHost
+#endif
 
 #endif
