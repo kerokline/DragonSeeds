@@ -694,7 +694,7 @@ static void CompareState(void)
         { "position", gGs.position, 4, -1 },
         { "clip", &gGs.clip, 8, -1 },
         { "count", &gGs.frameCount, 4, -1 },
-        { "active", &D_800972FC, 2, -1 },
+        { "active", &gActiveBuffer, 2, -1 },
         { "gpuOffset", &gGs.offsetInGpu, 2, -1 },
         { "width", &gGs.width, 4, -1 },
         { "height", &gGs.height, 4, -1 },

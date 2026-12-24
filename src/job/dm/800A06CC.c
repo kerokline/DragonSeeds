@@ -158,5 +158,5 @@ void Debug_ViewDragons(void) {
         gDmModeState.w = 0;
         break;
     }
-    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[9], &gOt3[gActiveBuffer], 1);
 }

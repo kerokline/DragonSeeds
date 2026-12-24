@@ -41,7 +41,7 @@ s32 Prologue_DrawPicture1(s32 arg0) {
         for (j = 0; j < 2; j++) {
             gPrologueSprites[1].unkC = j + (0x19 - i * 2);
             gPrologueSprites[1].unk4 = ((j - i * 2) * (gPrologueSprites[1].unk1C << 7)) / 4096 + i * (1 - j);
-            GsSortSprite(&gPrologueSprites[1], &gOt3[D_800972FC], 1);
+            GsSortSprite(&gPrologueSprites[1], &gOt3[gActiveBuffer], 1);
         }
     }
     for (i = 0; i < 2; i++) {
@@ -68,7 +68,7 @@ s32 Prologue_DrawPicture1(s32 arg0) {
         if (i == 0) {
             gPrologueSprites[1].unk6 = -0x38;
         }
-        GsSortFastSprite(&gPrologueSprites[1], &gOt3[D_800972FC], 1);
+        GsSortFastSprite(&gPrologueSprites[1], &gOt3[gActiveBuffer], 1);
     }
     return done;
 }

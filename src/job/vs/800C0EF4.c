@@ -13,15 +13,15 @@ void Cam_StepOrbit(void) {
     m = gCamOrbitMotion;
     switch (m) {
     case 1:
-        a = (D_800EDB80.unk0 + 8) & 0xFFF;
-        D_800EDB80.unk0 = a;
+        a = (gCamSwing.unk0 + 8) & 0xFFF;
+        gCamSwing.unk0 = a;
         if (a == 0 || a == 0x800) {
             m = rand() & 3;
-            D_800EDB80.unk4 = D_800C9178[m];
+            gCamSwing.unk4 = D_800C9178[m];
         }
-        gCamOrbit.rot.vy = ((rcos(D_800EDB80.unk0) * 0x2E8 >> 12) + 0x400) & 0xFFF;
-        gCamOrbit.rot.vx = D_800EDB80.unk4 +
-                          (D_800EDB80.unk4 * rcos((D_800EDB80.unk0 * 2 + 0x800) & 0xFFE) >> 12);
+        gCamOrbit.rot.vy = ((rcos(gCamSwing.unk0) * 0x2E8 >> 12) + 0x400) & 0xFFF;
+        gCamOrbit.rot.vx = gCamSwing.unk4 +
+                          (gCamSwing.unk4 * rcos((gCamSwing.unk0 * 2 + 0x800) & 0xFFE) >> 12);
         break;
     case 4:
         gCamOrbit.rot.vy = (gCamOrbit.rot.vy + D_800C9188[gCamMode & 1]) & 0xFFF;

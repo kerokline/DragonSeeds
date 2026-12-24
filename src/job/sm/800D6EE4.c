@@ -17,5 +17,5 @@ void Breed_DrawSpecialCount(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4) {
     sp.x = arg2;
     sp.y = arg3;
     sp.r = sp.g = sp.b = arg4;
-    GsSortFastSprite(&sp, &gOt2[D_800972FC], 0);
+    GsSortFastSprite(&sp, &gOt2[gActiveBuffer], 0);
 }

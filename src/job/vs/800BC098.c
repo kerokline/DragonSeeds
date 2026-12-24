@@ -6,11 +6,11 @@ s32 rand(void);
 void Battle_CmdReflect(void) {
     s32 t;
 
-    if (gCommands[gCommandTarget][gBattleRound] == 4 && D_800EE5B8[gCommandTarget].unk4 > 0) {
+    if (gCommands[gCommandTarget][gBattleRound] == 4 && gFighterStats[gCommandTarget].unk4 > 0) {
         t = gPendingDamage[gCommandUser];
         gPendingDamage[gCommandUser] = -1;
-        if (D_800EE5B8[gCommandUser].unk2C > 0) {
-            t = t * ((((rand() & 0xFF) * 11) >> 8) - D_800EE5B8[gCommandUser].unk30 + 0x5F) / 100;
+        if (gFighterStats[gCommandUser].unk2C > 0) {
+            t = t * ((((rand() & 0xFF) * 11) >> 8) - gFighterStats[gCommandUser].unk30 + 0x5F) / 100;
             gPendingDamage[gCommandTarget] = t;
         }
     }

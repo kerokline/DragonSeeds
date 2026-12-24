@@ -41,12 +41,12 @@ s32 Snd_PlayXa(s32 arg) {
         pos = DsPosToInt(&file.pos);
         D_800922E0 = pos;
         D_80091DF0 = pos + D_80051D74[track][D_800931F0];
-        D_80092060 = pos;
-        D_800937C4.val1 = 0;
-        D_800937C4.val3 = 0;
-        D_800937C4.val0 = gSoundOptions.unk0[1] * 90 / 127;
-        D_800937C4.val2 = gSoundOptions.unk0[1] * 90 / 127;
-        DsMix(&D_800937C4.val0);
+        gXaPosition = pos;
+        gXaVolume.val1 = 0;
+        gXaVolume.val3 = 0;
+        gXaVolume.val0 = gSoundOptions.unk0[1] * 90 / 127;
+        gXaVolume.val2 = gSoundOptions.unk0[1] * 90 / 127;
+        DsMix(&gXaVolume.val0);
         DsPacket(0xC8, &file, 0x1B, 0, -1);
 #ifndef VERSION_JP
         gSndActive |= 1;

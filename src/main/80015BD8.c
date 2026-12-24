@@ -57,9 +57,9 @@ s32 Cd_StartReadFile(u8 *name, u32 *dst) {
     s32 sectors;
 
     path[0] = '\\';
-    strcpy(&path[1], name + find(name, D_80010124));
+    strcpy(&path[1], name + find(name, gDeviceSeparator));
     if (find(path, D_80010128) == 0) {
-        strcat(path, D_8001012C);
+        strcat(path, gCdVersionSuffix);
     }
 retry1:
     if (CdControlB(0xE, D_80051948, 0) == 0) {

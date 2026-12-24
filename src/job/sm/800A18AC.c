@@ -18,7 +18,7 @@ void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2) {
 
 #ifdef VERSION_JP
     /* JP glyphs are 16 pixels wide, and JP reads more glyph codes from
-     * D_800E4680. */
+     * gPanelGlyphs. */
     if (gSave[0].unk320[arg0].unk0 != 0) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 6; i++) {
@@ -57,7 +57,7 @@ void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2) {
         } else {
             Text_DrawGlyph(8, arg1 + 0x18, arg2 + 0x18, 3);
         }
-        Text_DrawGlyph(D_800E4680[0], arg1 + 0x28, arg2 + 0x18, 3);
+        Text_DrawGlyph(gPanelGlyphs[0], arg1 + 0x28, arg2 + 0x18, 3);
         d = &gSave[0];
         r = (SaveData *)((DragonRec *)d + arg0);
         i = r->unk320[0].unk36;
@@ -72,24 +72,24 @@ void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2) {
             i = 9;
         }
         Text_DrawNumber(i, arg1 + 0x88, arg2 + 0x18, 1);
-        Text_DrawGlyph(D_800E4680[5], arg1 + 0x48, arg2 + 0x18, 3);
-        Text_DrawGlyph(D_800E4680[6], arg1 + 0x58, arg2 + 0x18, 3);
-        Text_DrawGlyph(D_800E4680[1], arg1 + 0x90, arg2 + 0x18, 3);
+        Text_DrawGlyph(gPanelGlyphs[5], arg1 + 0x48, arg2 + 0x18, 3);
+        Text_DrawGlyph(gPanelGlyphs[6], arg1 + 0x58, arg2 + 0x18, 3);
+        Text_DrawGlyph(gPanelGlyphs[1], arg1 + 0x90, arg2 + 0x18, 3);
         i = r->unk320[0].unk3A;
         if (i >= 1000) {
             i = 999;
         }
         Text_DrawNumber(i, arg1 + 0xD0, arg2 + 0x18, 3);
-        Text_DrawGlyph(D_800E4680[2], arg1 + 0xA8, arg2 + 0x18, 3);
-        Text_DrawGlyph(D_800E4680[3], arg1 + 0xB8, arg2 + 0x18, 3);
+        Text_DrawGlyph(gPanelGlyphs[2], arg1 + 0xA8, arg2 + 0x18, 3);
+        Text_DrawGlyph(gPanelGlyphs[3], arg1 + 0xB8, arg2 + 0x18, 3);
         i = d->unk224;
         if (i > 999999) {
             i = 999999;
         }
         Text_DrawNumber(i, arg1 + 0xF8, arg2 + 0x18, 6);
-        Text_DrawGlyph(D_800E4680[4], arg1 + 0x128, arg2 + 0x18, 3);
+        Text_DrawGlyph(gPanelGlyphs[4], arg1 + 0x128, arg2 + 0x18, 3);
         Box_Set(0, 0x60000000, arg1 - 0xA0, arg2 - 0x74, 0x140, 0x34, 0x96, 0x32, 0);
-        GsSortBoxFill(gBoxes, &gOt0[D_800972FC], 4);
+        GsSortBoxFill(gBoxes, &gOt0[gActiveBuffer], 4);
     }
 #else
     if (gSave[0].unk320[arg0].unk0 != 0) {
@@ -147,7 +147,7 @@ void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2) {
             i = 9;
         }
         Text_DrawNumber(i, arg1 + 0x88, arg2 + 0x18, 1);
-        Text_DrawGlyph(D_800E4680[1], arg1 + 0x90, arg2 + 0x18, 3);
+        Text_DrawGlyph(gPanelGlyphs[1], arg1 + 0x90, arg2 + 0x18, 3);
         i = r->unk320[0].unk3A;
         if (i >= 1000) {
             i = 999;
@@ -160,9 +160,9 @@ void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2) {
             i = 999999;
         }
         Text_DrawNumber(i, arg1 + 0xF8, arg2 + 0x18, 6);
-        Text_DrawGlyph(D_800E4680[4], arg1 + 0x128, arg2 + 0x18, 3);
+        Text_DrawGlyph(gPanelGlyphs[4], arg1 + 0x128, arg2 + 0x18, 3);
         Box_Set(0, 0x60000000, arg1 - 0xA0, arg2 - 0x74, 0x140, 0x34, 0x96, 0x32, 0);
-        GsSortBoxFill(gBoxes, &gOt0[D_800972FC], 4);
+        GsSortBoxFill(gBoxes, &gOt0[gActiveBuffer], 4);
     }
 #endif
 }

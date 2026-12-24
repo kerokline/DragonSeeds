@@ -13,5 +13,5 @@ void Shop_DrawButtonHelp(s16 arg0) {
     sp.h = arg0 * 16;
     sp.x = -0x90;
     sp.y = 2;
-    GsSortFastSprite(&sp, &gOt3[D_800972FC], 0);
+    GsSortFastSprite(&sp, &gOt3[gActiveBuffer], 0);
 }

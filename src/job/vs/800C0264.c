@@ -16,15 +16,15 @@ void Battle_ClipFloorToHorizon(void) {
     s32 c;
 
     GsInitCoordinate2(0, &m);
-    c = rcos(D_8008D610[5] + 0x800);
+    c = rcos(gBattleState[5] + 0x800);
     m.coord.t[1] = 0x104;
-    m.coord.t[0] = ((c * 0x10CC) >> 12) + D_800FBA10.unkC;
-    m.coord.t[2] = ((rsin(D_8008D610[5] + 0x800) * 0x10CC) >> 12) + D_800FBA10.unk14;
+    m.coord.t[0] = ((c * 0x10CC) >> 12) + gCamLine.unkC;
+    m.coord.t[2] = ((rsin(gBattleState[5] + 0x800) * 0x10CC) >> 12) + gCamLine.unk14;
     GsGetLs(&m, &v);
     if (v.t[2] != 0) {
         a = v.t[1] * 500 / v.t[2];
     } else {
-        a = D_8008D610[7];
+        a = gBattleState[7];
     }
     if (a < -120) {
         a = -120;
@@ -32,29 +32,29 @@ void Battle_ClipFloorToHorizon(void) {
     if (a > 120) {
         a = 120;
     }
-    D_8008D610[7] = a;
+    gBattleState[7] = a;
     D_800EF0F0.x = 0;
 #ifdef VERSION_JP
     /* REFACTOR(view): a cast without const: with const, JP moves the load. */
-    D_800EF0F0.y = *(u16 *)&D_8009D778[D_800972FC][0] + a + 120;
+    D_800EF0F0.y = *(u16 *)&D_8009D778[gActiveBuffer][0] + a + 120;
 #endif
     D_800EF0F0.w = 320;
     D_800EF0F0.h = 120 - a;
 #ifndef VERSION_JP
-    D_800EF0F0.y = D_8009D778[D_800972FC][0] + a + 120;
+    D_800EF0F0.y = D_8009D778[gActiveBuffer][0] + a + 120;
 #endif
-    SetDrawArea(&D_800EF0D0[D_800972FC], &D_800EF0F0);
-    AddPrim((u32 *)gOt0[D_800972FC].org + D_8008A848 + 1, &D_800EF0D0[D_800972FC]);
+    SetDrawArea(&D_800EF0D0[gActiveBuffer], &D_800EF0F0);
+    AddPrim((u32 *)gOt0[gActiveBuffer].org + gOt2Point + 1, &D_800EF0D0[gActiveBuffer]);
     D_800EF0F0.x = 0;
 #ifdef VERSION_JP
     /* REFACTOR(view): a cast without const: with const, JP moves the load. */
-    D_800EF0F0.y = *(u16 *)&D_8009D778[D_800972FC][0];
+    D_800EF0F0.y = *(u16 *)&D_8009D778[gActiveBuffer][0];
 #endif
     D_800EF0F0.w = 320;
     D_800EF0F0.h = 240;
 #ifndef VERSION_JP
-    D_800EF0F0.y = D_8009D778[D_800972FC][0];
+    D_800EF0F0.y = D_8009D778[gActiveBuffer][0];
 #endif
-    SetDrawArea(&D_800FB9E8[D_800972FC], &D_800EF0F0);
-    AddPrim((u32 *)gOt0[D_800972FC].org + D_8008A848 - 1, &D_800FB9E8[D_800972FC]);
+    SetDrawArea(&D_800FB9E8[gActiveBuffer], &D_800EF0F0);
+    AddPrim((u32 *)gOt0[gActiveBuffer].org + gOt2Point - 1, &D_800FB9E8[gActiveBuffer]);
 }

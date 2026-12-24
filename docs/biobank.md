@@ -160,7 +160,7 @@ Globals, with proposed C types:
 | `D_8010D3D9` | `u8` | first-frame flag |
 | `D_8010D3DA`, `D_8010D3DB` | `u8`, `u8` | help counters |
 | `gChoiceCursor` | `u8` | yes/no cursor |
-| `D_8010DAB8` | `Unk24`-like sprite | cell frames |
+| `gShopDlgWindow` (`0x8010DAB8`) | `Unk24`-like sprite | cell frames |
 | `gDlgEmptyLine` (`0x8009FAB8`) | `u16[]` | an empty line: the grid shows when `gDlgText` points here |
 | `D_8010AD18` | `u16 *[2]` | the two remake results |
 | `D_8010ADB8` | `s16[3][10]` | the help labels |

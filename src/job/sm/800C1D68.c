@@ -49,9 +49,9 @@ void WeaponShop_Buy(void) {
 
     if (gWeaponShopStep < 0) {
         gWeaponShopStep &= 0x7FFFFFFF;
-        D_8010D322 = 0;
-        D_8010D328.x = 0xEC;
-        D_8010D323 = 0;
+        gShopSlideFrame = 0;
+        gShopPictureSprite.x = 0xEC;
+        gShopGearIndex = 0;
         D_8010D2A0.x = -0x90;
         D_8010D2A0.y = -0x50;
         D_8010D2A0.w = 0xA0;
@@ -59,22 +59,22 @@ void WeaponShop_Buy(void) {
         switch (gSave[0].unk320[0].unk28[0]) {
         case 0:
         case 1:
-            D_8010D34C = 0;
+            gShopStockList = 0;
             break;
         case 2:
-            D_8010D34C = 1;
+            gShopStockList = 1;
             break;
         default:
-            D_8010D34C = 2;
+            gShopStockList = 2;
             break;
         }
         switch (gShopGearKind & 1) {
         case 0:
-            Tim_LoadEntryAt(D_8009E0DC[D_8010D34C] + D_800F8750[D_8010D34C][D_8010D323], 0x280,
+            Tim_LoadEntryAt(gShopWeaponPicBase[gShopStockList] + gShopWeaponStock[gShopStockList][gShopGearIndex], 0x280,
                           0, 0x2C0, 0x1F8);
             break;
         case 1:
-            Tim_LoadEntryAt(D_8009E0E0[D_8010D34C] + D_800F8768[D_8010D34C][D_8010D323], 0x280,
+            Tim_LoadEntryAt(gShopReflectorPicBase[gShopStockList] + gShopReflectorStock[gShopStockList][gShopGearIndex], 0x280,
                           0, 0x2C0, 0x1F8);
             break;
         }
@@ -101,8 +101,8 @@ void WeaponShop_Buy(void) {
         gSprites[8].x = v;
         gSprites[7].x = v;
     } else if (gSprites[7].x == 0x100) {
-        if (D_8010D322 < 16) {
-            D_8010D322++;
+        if (gShopSlideFrame < 16) {
+            gShopSlideFrame++;
         } else {
             ok = 1;
         }
@@ -112,7 +112,7 @@ void WeaponShop_Buy(void) {
                 D_8010D2A0.x = -0x90;
                 D_8010D2A0.w = 0xA0;
                 D_8010D2A0.h = 0x10;
-                D_8010D2A0.y = D_8010D323 * 16 - 0x50;
+                D_8010D2A0.y = gShopGearIndex * 16 - 0x50;
                 t = gFrameCount * 8;
                 i = t & 0xF8;
                 /* REFACTOR(count): three pointers to one record give the
@@ -131,37 +131,37 @@ void WeaponShop_Buy(void) {
                 D_8010D2A0.g = 0x80;
                 D_8010D2A0.b = 0x80;
             }
-            GsSortBoxFill(&D_8010D2A0, &gOt3[D_800972FC], 0);
+            GsSortBoxFill(&D_8010D2A0, &gOt3[gActiveBuffer], 0);
         }
         WeaponShop_DrawStock(0);
     }
-    if (D_8010D328.x == 0x28) {
+    if (gShopPictureSprite.x == 0x28) {
         if (D_8010D29C == 0) {
             switch (gShopGearKind & 1) {
             case 0:
-                Shop_DrawGearStats(PS1_ARG(u8, (D_800F8750[D_8010D34C][D_8010D323] +
-                               D_800F8920[0][D_8010D34C]) * 2));
+                Shop_DrawGearStats(PS1_ARG(u8, (gShopWeaponStock[gShopStockList][gShopGearIndex] +
+                               D_800F8920[0][gShopStockList]) * 2));
                 break;
             case 1:
-                Shop_DrawGearStats(PS1_ARG(u8, (D_800F8768[D_8010D34C][D_8010D323] +
-                               PRICE_ADJ(D_8010D34C)) * 2));
+                Shop_DrawGearStats(PS1_ARG(u8, (gShopReflectorStock[gShopStockList][gShopGearIndex] +
+                               PRICE_ADJ(gShopStockList)) * 2));
                 break;
             }
             if (gShopFrameCount & 8) {
                 i = 0;
-                D_8010DB20.w = 8;
-                D_8010DB20.h = 8;
-                D_8010DB20.u = 0xD8;
-                D_8010DB20.y = -0x5C;
-                q = &D_8010DB20;
+                gDlgNextIconSprite.w = 8;
+                gDlgNextIconSprite.h = 8;
+                gDlgNextIconSprite.u = 0xD8;
+                gDlgNextIconSprite.y = -0x5C;
+                q = &gDlgNextIconSprite;
                 for (; i < 2; i++) {
                     q->v = i * 8 - 0x80;
                     q->x = i * 0x66 - 0x78;
-                    GsSortFastSprite(q, &gOt2[D_800972FC], 1);
+                    GsSortFastSprite(q, &gOt2[gActiveBuffer], 1);
                 }
             }
         }
-        GsSortPoly(&D_8010DAB8, &gOt3[D_800972FC], 0);
+        GsSortPoly(&gShopDlgWindow, &gOt3[gActiveBuffer], 0);
     }
 #ifdef VERSION_JP
     /* JP: the last argument depends on the text, and no next-line icon
@@ -204,10 +204,10 @@ void WeaponShop_Buy(void) {
         }
     }
 #endif
-    if (D_8010D29C == 0 && D_8010D328.x == 0x28) {
+    if (D_8010D29C == 0 && gShopPictureSprite.x == 0x28) {
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
-            if (gSave[0].unk320[0].unk28[0] <= D_8010D34C && gSave[0].unk320[0].unk0 != 0) {
+            if (gSave[0].unk320[0].unk28[0] <= gShopStockList && gSave[0].unk320[0].unk0 != 0) {
                 gDlgText = D_800FA4F8;
             } else {
                 gDlgText = D_800FA034;
@@ -223,27 +223,27 @@ void WeaponShop_Buy(void) {
             Snd_PlaySe(0);
             switch (gShopGearKind & 1) {
             case 0:
-                if (D_8010D323 != 0) {
-                    D_8010D323--;
+                if (gShopGearIndex != 0) {
+                    gShopGearIndex--;
                 } else {
-                    D_8010D323 = D_8010D2C8[D_8010D34C] + 1;
+                    gShopGearIndex = D_8010D2C8[gShopStockList] + 1;
                 }
                 break;
             case 1:
-                if (D_8010D323 != 0) {
-                    D_8010D323--;
+                if (gShopGearIndex != 0) {
+                    gShopGearIndex--;
                 } else {
-                    D_8010D323 = D_8010D2D0[D_8010D34C];
+                    gShopGearIndex = D_8010D2D0[gShopStockList];
                 }
                 break;
             }
             switch (gShopGearKind & 1) {
             case 0:
-                Tim_LoadEntryAt(D_8009E0DC[D_8010D34C] + D_800F8750[D_8010D34C][D_8010D323],
+                Tim_LoadEntryAt(gShopWeaponPicBase[gShopStockList] + gShopWeaponStock[gShopStockList][gShopGearIndex],
                               0x280, 0, 0x2C0, 0x1F8);
                 break;
             case 1:
-                Tim_LoadEntryAt(D_8009E0E0[D_8010D34C] + D_800F8768[D_8010D34C][D_8010D323],
+                Tim_LoadEntryAt(gShopReflectorPicBase[gShopStockList] + gShopReflectorStock[gShopStockList][gShopGearIndex],
                               0x280, 0, 0x2C0, 0x1F8);
                 break;
             }
@@ -251,63 +251,63 @@ void WeaponShop_Buy(void) {
             Snd_PlaySe(0);
             switch (gShopGearKind & 1) {
             case 0:
-                if (D_8010D323 < D_8010D2C8[D_8010D34C] + 1) {
-                    D_8010D323++;
+                if (gShopGearIndex < D_8010D2C8[gShopStockList] + 1) {
+                    gShopGearIndex++;
                 } else {
-                    D_8010D323 = 0;
+                    gShopGearIndex = 0;
                 }
                 break;
             case 1:
-                if (D_8010D323 < D_8010D2D0[D_8010D34C]) {
-                    D_8010D323++;
+                if (gShopGearIndex < D_8010D2D0[gShopStockList]) {
+                    gShopGearIndex++;
                 } else {
-                    D_8010D323 = 0;
+                    gShopGearIndex = 0;
                 }
                 break;
             }
             switch (gShopGearKind & 1) {
             case 0:
-                Tim_LoadEntryAt(D_8009E0DC[D_8010D34C] + D_800F8750[D_8010D34C][D_8010D323],
+                Tim_LoadEntryAt(gShopWeaponPicBase[gShopStockList] + gShopWeaponStock[gShopStockList][gShopGearIndex],
                               0x280, 0, 0x2C0, 0x1F8);
                 break;
             case 1:
-                Tim_LoadEntryAt(D_8009E0E0[D_8010D34C] + D_800F8768[D_8010D34C][D_8010D323],
+                Tim_LoadEntryAt(gShopReflectorPicBase[gShopStockList] + gShopReflectorStock[gShopStockList][gShopGearIndex],
                               0x280, 0, 0x2C0, 0x1F8);
                 break;
             }
         } else if (gPadRepeat & 0x8000) {
             Snd_PlaySe(0);
-            if (D_8010D34C != 0) {
-                D_8010D34C--;
+            if (gShopStockList != 0) {
+                gShopStockList--;
             } else {
-                D_8010D34C = 2;
+                gShopStockList = 2;
             }
-            D_8010D323 = 0;
+            gShopGearIndex = 0;
             switch (gShopGearKind & 1) {
             case 0:
-                Tim_LoadEntryAt(D_8009E0DC[D_8010D34C] + D_800F8750[D_8010D34C][D_8010D323],
+                Tim_LoadEntryAt(gShopWeaponPicBase[gShopStockList] + gShopWeaponStock[gShopStockList][gShopGearIndex],
                               0x280, 0, 0x2C0, 0x1F8);
                 break;
             case 1:
-                Tim_LoadEntryAt(D_8009E0E0[D_8010D34C] + D_800F8768[D_8010D34C][D_8010D323],
+                Tim_LoadEntryAt(gShopReflectorPicBase[gShopStockList] + gShopReflectorStock[gShopStockList][gShopGearIndex],
                               0x280, 0, 0x2C0, 0x1F8);
                 break;
             }
         } else if (gPadRepeat & 0x2000) {
             Snd_PlaySe(0);
-            if (D_8010D34C < 2) {
-                D_8010D34C++;
-            } else if (D_8010D34C == 2) {
-                D_8010D34C = 0;
+            if (gShopStockList < 2) {
+                gShopStockList++;
+            } else if (gShopStockList == 2) {
+                gShopStockList = 0;
             }
-            D_8010D323 = 0;
+            gShopGearIndex = 0;
             switch (gShopGearKind & 1) {
             case 0:
-                Tim_LoadEntryAt(D_8009E0DC[D_8010D34C] + D_800F8750[D_8010D34C][D_8010D323],
+                Tim_LoadEntryAt(gShopWeaponPicBase[gShopStockList] + gShopWeaponStock[gShopStockList][gShopGearIndex],
                               0x280, 0, 0x2C0, 0x1F8);
                 break;
             case 1:
-                Tim_LoadEntryAt(D_8009E0E0[D_8010D34C] + D_800F8768[D_8010D34C][D_8010D323],
+                Tim_LoadEntryAt(gShopReflectorPicBase[gShopStockList] + gShopReflectorStock[gShopStockList][gShopGearIndex],
                               0x280, 0, 0x2C0, 0x1F8);
                 break;
             }
@@ -317,16 +317,16 @@ void WeaponShop_Buy(void) {
             Snd_PlaySe(1);
             if (gChoiceCursor == 0) {
                 gShopSlideStep = 0;
-                D_8010D322 = 0;
-                if (gSave[0].unk320[0].unk28[0] > D_8010D34C) {
+                gShopSlideFrame = 0;
+                if (gSave[0].unk320[0].unk28[0] > gShopStockList) {
                     gWeaponShopStep = 0x80000007;
                 } else {
                     gWeaponShopStep = 0x80000009;
                     switch (gShopGearKind & 1) {
                     case 0:
                         have = gSave[0].unk224;
-                        tv = gShopWeaponStats[idx = (D_800F8750[D_8010D34C][D_8010D323] +
-                                               D_800F8920[0][D_8010D34C]) * 2].unk0;
+                        tv = gShopWeaponStats[idx = (gShopWeaponStock[gShopStockList][gShopGearIndex] +
+                                               D_800F8920[0][gShopStockList]) * 2].unk0;
                         if (have >= tv * D_8010D2B0) {
                             gSave[0].unk224 = have - tv * D_8010D2B0;
                             Snd_PlaySe(9);
@@ -337,8 +337,8 @@ void WeaponShop_Buy(void) {
                         break;
                     case 1:
                         have = gSave[0].unk224;
-                        tv = gShopReflectorStats[idx = (D_800F8768[D_8010D34C][D_8010D323] +
-                                               PRICE_ADJ(D_8010D34C)) * 2].unk0;
+                        tv = gShopReflectorStats[idx = (gShopReflectorStock[gShopStockList][gShopGearIndex] +
+                                               PRICE_ADJ(gShopStockList)) * 2].unk0;
                         if (have >= tv * D_8010D2B0) {
                             gSave[0].unk224 = have - tv * D_8010D2B0;
                             Snd_PlaySe(9);

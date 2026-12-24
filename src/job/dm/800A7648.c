@@ -34,7 +34,7 @@ s32 Prologue_ScrollText(u16 (*arg0)[2], s32 arg1) {
         }
         gPrologueSprites[0].unk14 = gPrologueSprites[0].unk15 = gPrologueSprites[0].unk16 = gPrologueRowLight[i];
         if ((u16)(gPrologueSprites[0].unk6 + 0x77) < 0xEF && arg0[i][0] != 0) {
-            GsSortFastSprite(gPrologueSprites, &gOt3[D_800972FC], 0);
+            GsSortFastSprite(gPrologueSprites, &gOt3[gActiveBuffer], 0);
         }
     }
     if (gPrologueSprites[0].unk6 < -0x57 || D_800C274C > HOLD_FRAMES) {

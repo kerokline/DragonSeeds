@@ -6,7 +6,7 @@ s32 Load_Vs(void);
 /* US 0x8001BBF0 */
 void VmMode_LoadBattle(void) {
     if (gVmModeState.s.unk2 != 0) {
-        D_8008A748 = 1;
+        gVsLoadPending = 1;
         gVmModeState.s.unk2 = 0;
     }
     if (Load_Vs() != 0) {

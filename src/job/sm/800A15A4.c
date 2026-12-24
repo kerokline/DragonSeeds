@@ -34,7 +34,7 @@ void TownMap_Enter(s32 place) {
         next = 0x1000C;
         break;
     case 5:
-        D_8008A778.w = 0x1000D;
+        gSmScene.w = 0x1000D;
         gSave[0].unk238 &= ~1;
         return;
     case 4:
@@ -55,7 +55,7 @@ void TownMap_Enter(s32 place) {
         next = 0x10009;
         break;
     case 6:
-        D_8008A778.w = 0x1000F;
+        gSmScene.w = 0x1000F;
         gSave[0].unk238 &= ~1;
         return;
     case 3:
@@ -71,7 +71,7 @@ void TownMap_Enter(s32 place) {
         Snd_LoadBgm(7);
         Snd_PlayBgm(0);
         File_Load(D_8009D8EC, PS1_ADDR(0x80160000));
-        Tim_LoadBackground(D_800E48C4[0]);
+        Tim_LoadBackground(gTownBackgrounds[0]);
         base = PS1_ADDR(0x80160000);
         Lzss_Decode(((s32 *)base)[2] + base, PS1_ADDR(0x80120000), 0);
         Tim_LoadAt(PS1_ADDR(0x80120000), 0x280, 0, 0x2C0, 0x1F1);
@@ -85,7 +85,7 @@ void TownMap_Enter(s32 place) {
         gTextures[0].y = 0x100;
         gTextures[0].cx = 0x280;
         gTextures[0].cy = 0x1C0;
-        D_8008A778.w = 0x10002;
+        gSmScene.w = 0x10002;
         return;
 #else
         gSave[0].unk238 &= ~1;
@@ -94,7 +94,7 @@ void TownMap_Enter(s32 place) {
         i = 0;
         Snd_PlayBgm(i);
         File_Load(D_8009D8EC, base);
-        Tim_LoadBackground(D_800E48C4[0]);
+        Tim_LoadBackground(gTownBackgrounds[0]);
         Lzss_Decode(((s32 *)base)[2] + base, PS1_ADDR(0x80120000), 0);
         Tim_LoadAt(PS1_ADDR(0x80120000), 0x280, i, 0x2C0, 0x1F1);
         DrawSync(i);
@@ -127,5 +127,5 @@ void TownMap_Enter(s32 place) {
         next = 0x10002;
         break;
     }
-    D_8008A778.w = next;
+    gSmScene.w = next;
 }

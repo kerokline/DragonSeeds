@@ -42,8 +42,8 @@ void Fx_DrawChargeFire10(s32 arg0) {
     s32 tz;
     s32 len;
 
-    idx = D_800972FC + arg0 * 2;
-    obj = D_800EEE50[arg0];
+    idx = gActiveBuffer + arg0 * 2;
+    obj = gFighterModels[arg0];
     if (gFxChargeTimer[arg0] == 0) {
         for (i = 0; i < 5; i++) {
             D_800C9290[arg0][i] = -1;
@@ -104,10 +104,10 @@ void Fx_DrawChargeFire10(s32 arg0) {
             scr[i] = 0;
         }
         for (i = 0; i < 8; i++) {
-            D_800ED028.vx = 0;
-            D_800ED028.vy = (i * 512 + age * 64 + gFxChargeTimer[arg0] * 32) & 0xFFF;
-            D_800ED028.vz = 0;
-            RotMatrixZYX(&D_800ED028, &m);
+            gFxRot.vx = 0;
+            gFxRot.vy = (i * 512 + age * 64 + gFxChargeTimer[arg0] * 32) & 0xFFF;
+            gFxRot.vz = 0;
+            RotMatrixZYX(&gFxRot, &m);
             obj->coord2->coord = m;
             obj->coord2->flg = 0;
             obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
@@ -137,12 +137,12 @@ void Fx_DrawChargeFire10(s32 arg0) {
         for (i = 0; i < 8; i++) {
             z = scr[i] >> 8;
             if ((u32)z < 0x400) {
-                setaddr(&D_800C9340[idx][i + base], getaddr(&gOt1[D_800972FC].org[z]));
-                setaddr(&gOt1[D_800972FC].org[z], PS1_LINK(&D_800C9340[idx][i + base]));
+                setaddr(&D_800C9340[idx][i + base], getaddr(&gOt1[gActiveBuffer].org[z]));
+                setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&D_800C9340[idx][i + base]));
             }
         }
     }
-    m = D_800C4770;
+    m = gIdentityMatrix;
     obj->coord2->coord = m;
     obj->coord2->flg = 0;
     obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
@@ -179,8 +179,8 @@ void Fx_DrawChargeFire10(s32 arg0) {
             *(u32 *)&D_800C9350[idx][i].r0 = 0x2E000000 | (sc << 16) | (sc << 8) | sc;
             z = a >> 6;
             if ((u32)z < 0x400) {
-                setaddr(&D_800C9350[idx][i], getaddr(&gOt1[D_800972FC].org[z]));
-                setaddr(&gOt1[D_800972FC].org[z], PS1_LINK(&D_800C9350[idx][i]));
+                setaddr(&D_800C9350[idx][i], getaddr(&gOt1[gActiveBuffer].org[z]));
+                setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&D_800C9350[idx][i]));
             }
         }
     }

@@ -14,7 +14,7 @@ GlyphS gJunkReflectorNames[78][GEAR_NAME_LEN]
     DISC_INIT(gJunkReflectorNames, NAMES);
 GearStats gJunkWeaponStats[101] DISC_INIT(gJunkWeaponStats, STATS);
 GearStats gJunkReflectorStats[79] DISC_INIT(gJunkReflectorStats, STATS);
-u8 D_800FCEA4 DISC_INIT(D_800FCEA4, STATE);
+u8 gJunkItemsLeft DISC_INIT(gJunkItemsLeft, STATE);
 GlyphS D_800FCEA8[10][JUNK_NAME_LEN] DISC_INIT(D_800FCEA8, NAMES);
 s16 gJunkItemPrices[10] DISC_INIT(gJunkItemPrices, STATS);
 void (*gJunkShopSteps[12])(void) DISC_INIT(gJunkShopSteps, FUNCTIONS);

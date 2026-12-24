@@ -15,10 +15,10 @@ void Cam_SelectMode(s32 arg0) {
         } else {
             for (i = 0; i < 2; i++) {
                 if (gCommands[i][gBattleRound] == 4) {
-                    if (D_8008D610[2] == 0 && gCommands[i ^ 1][gBattleRound] == 1) {
+                    if (gBattleState[2] == 0 && gCommands[i ^ 1][gBattleRound] == 1) {
                         gCamMode = i + 1;
                     }
-                    if (D_8008D610[2] == 1 && gCommands[i ^ 1][gBattleRound] == 2) {
+                    if (gBattleState[2] == 1 && gCommands[i ^ 1][gBattleRound] == 2) {
                         gCamMode = i + 13;
                     }
                 }
@@ -42,14 +42,14 @@ void Cam_SelectMode(s32 arg0) {
         break;
     case 3:
         for (i = 0; i < 2; i++) {
-            if (D_8008D610[2] == 1 && gCommands[i][gBattleRound] == 1) {
+            if (gBattleState[2] == 1 && gCommands[i][gBattleRound] == 1) {
                 gCamMode = i + 3;
             }
         }
         break;
     case 4:
         for (i = 0; i < 2; i++) {
-            if (D_8008D610[2] == 2 && gCommands[i][gBattleRound] == 2) {
+            if (gBattleState[2] == 2 && gCommands[i][gBattleRound] == 2) {
                 gCamMode = i + 3;
             }
         }

@@ -26,15 +26,15 @@ void Battle_EnterCommands(void) {
         gCommandInput[0][1] = -1;
         gCommandInput[1][0] = -1;
         gCommandInput[1][1] = -1;
-        D_800EE5B8[0].unk34 = -1;
-        D_800EE5B8[1].unk34 = -1;
+        gFighterStats[0].unk34 = -1;
+        gFighterStats[1].unk34 = -1;
         gBattlePhase &= 0x7FFFFFFF;
         gCamOrbitMotion = 0;
-        D_8008D610[1] = D_8009E3AC[D_800EE0E8[2]] * 30;
-        D_8008D610[26] = 30;
-        D_8008D610[17] = 0;
-        D_8008D610[27] = 0;
-        D_8008D610[15] = D_8008D610[2] + (D_8008D610[2] << 16);
+        gBattleState[1] = D_8009E3AC[D_800EE0E8[2]] * 30;
+        gBattleState[26] = 30;
+        gBattleState[17] = 0;
+        gBattleState[27] = 0;
+        gBattleState[15] = gBattleState[2] + (gBattleState[2] << 16);
     }
     n[1] = 0;
     n[0] = 0;
@@ -82,19 +82,19 @@ void Battle_EnterCommands(void) {
             gSeRequest[1] = 4;
         }
     }
-    if (--D_8008D610[26] < 0) {
+    if (--gBattleState[26] < 0) {
         p = gFighterStatus[0].unk0 < gFighterStatus[1].unk0;
         for (k = 0; k < 2; k++) {
             if (!(gBattleFlags & D_800C7F5C[p])) {
                 gAiMood[p] = 0;
-                i = gFighterStatus[p].unk0 * 100 / D_800EE5B8[p].unkC;
+                i = gFighterStatus[p].unk0 * 100 / gFighterStats[p].unkC;
                 if (gBattleSetup.unk2 == 0) {
-                    if (i < 80 || D_8008D610[0] < 1800) {
+                    if (i < 80 || gBattleState[0] < 1800) {
                         gAiMood[0] = 0;
                         gAiMood[1] = 1;
                     }
                 } else {
-                    j = gFighterStatus[p ^ 1].unk0 * 100 / D_800EE5B8[p ^ 1].unkC;
+                    j = gFighterStatus[p ^ 1].unk0 * 100 / gFighterStats[p ^ 1].unkC;
                     if (!(i - j < D_800C7F74[D_800EE0C0[0]])) {
                         gAiMood[p] = 2;
                     }
@@ -126,7 +126,7 @@ void Battle_EnterCommands(void) {
     if (pad & 0x01000100) {
         gBattleFlags ^= 4;
     }
-    if (D_8008D610[1] >= 0 && --D_8008D610[1] == 0) {
+    if (gBattleState[1] >= 0 && --gBattleState[1] == 0) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
                 if (gCommandInput[i][j] == -1) {
@@ -136,7 +136,7 @@ void Battle_EnterCommands(void) {
         }
     }
     if (gBattleSetup.unk2 == 0 && !(gBattleFlags & 0x20000)) {
-        i = D_8008D610[27] >> 16;
+        i = gBattleState[27] >> 16;
         Tex_SetSprite(D_8009E39C[gBattleTurn][i], &gSprites[0], 0, 0);
         gSprites[0].x = D_8009E33C[gBattleTurn][i].a.x;
         gSprites[0].y = D_8009E33C[gBattleTurn][i].a.y;
@@ -144,7 +144,7 @@ void Battle_EnterCommands(void) {
         gSprites[0].h = D_8009E33C[gBattleTurn][i].a.h;
         gSprites[0].u += D_8009E33C[gBattleTurn][i].a.u;
         gSprites[0].v += D_8009E33C[gBattleTurn][i].a.v;
-        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
         Tex_SetSprite(2, &gSprites[0], 0, 0);
         gSprites[0].x = D_8009E33C[gBattleTurn][i].b.x;
         gSprites[0].y = D_8009E33C[gBattleTurn][i].b.y;
@@ -152,10 +152,10 @@ void Battle_EnterCommands(void) {
         gSprites[0].h = D_8009E33C[gBattleTurn][i].b.h;
         gSprites[0].u += D_8009E33C[gBattleTurn][i].b.u;
         gSprites[0].v += D_8009E33C[gBattleTurn][i].b.v;
-        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
-        D_8008D610[27]++;
-        if ((D_8008D610[27] & 0xFFFF) >= 150) {
-            D_8008D610[27] = (D_8008D610[27] ^ 0x10000) & 0xF0000;
+        GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
+        gBattleState[27]++;
+        if ((gBattleState[27] & 0xFFFF) >= 150) {
+            gBattleState[27] = (gBattleState[27] ^ 0x10000) & 0xF0000;
         }
         if (gBattleTurn == 1 && i == 0) {
             Tex_SetSprite(0, &gSprites[0], 1, 0);
@@ -166,7 +166,7 @@ void Battle_EnterCommands(void) {
             gSprites[0].h = 0x18;
             gSprites[0].v = 0x80;
             gSprites[0].cy += 2;
-            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
+            GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 2);
             gSprites[0].attribute = 0x50000000;
             gSprites[0].u = 0x40;
             gSprites[0].x = -0x58;
@@ -174,7 +174,7 @@ void Battle_EnterCommands(void) {
             gSprites[0].w = 0x20;
             gSprites[0].h = 8;
             gSprites[0].v = 0x90;
-            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
+            GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 2);
             Tex_SetSprite(0, &gSprites[0], 1, 1);
             gSprites[0].x = -0x5E;
             gSprites[0].y = -0x1C;
@@ -183,14 +183,14 @@ void Battle_EnterCommands(void) {
             gSprites[0].u = 0xC0;
             gSprites[0].v = 0x70;
             gSprites[0].cy += 4;
-            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
+            GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
             gSprites[0].x = -0x43;
-            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
+            GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
         }
     }
     if (gBattleFlags & 4) {
-        Box_Set(D_800972FC, 0x60000000, -0x5F, 0x25, 0xBE, 0x3E, 0x96, 0x32, 0);
-        GsSortBoxFill(&gBoxes[D_800972FC], &gOt0[D_800972FC], 2);
+        Box_Set(gActiveBuffer, 0x60000000, -0x5F, 0x25, 0xBE, 0x3E, 0x96, 0x32, 0);
+        GsSortBoxFill(&gBoxes[gActiveBuffer], &gOt0[gActiveBuffer], 2);
         Tex_SetSprite(6, &gSprites[0], 0, 0);
         {
             u16 x = D_8009E324[D_800EDBF0].x;
@@ -207,7 +207,7 @@ void Battle_EnterCommands(void) {
             gSprites[0].u = u;
             gSprites[0].v = v;
         }
-        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
     }
     if (gCommandInput[0][1] > 0 && gCommandInput[1][1] > 0) {
         for (i = 0; i < 2; i++) {
@@ -219,21 +219,21 @@ void Battle_EnterCommands(void) {
                 gFighterStatus[i].unk1C = 0;
             }
         }
-        D_8008D610[1] = -1;
+        gBattleState[1] = -1;
         gBattlePhase = 0x80000004;
         gBattleTurn++;
         if (gBattleTurn >= 2) {
             gBattleFlags |= 0x20000;
         }
         if (gBattleSetup.unk2 == 1) {
-            D_800EDC08[D_800EE0CC].a = D_8008D610[0];
+            D_800EDC08[D_800EE0CC].a = gBattleState[0];
             D_800EDC08[D_800EE0CC].b = gFighterStatus[0].unk0;
             D_800EDC08[D_800EE0CC].c = gFighterStatus[1].unk0;
             D_800EDC08[D_800EE0CC].d = gCommands[0][0];
             D_800EDC08[D_800EE0CC].e = gCommands[0][1];
-            D_800EDC08[D_800EE0CC].f = D_8008D610[2];
-            D_800EDC08[D_800EE0CC].g = D_800EE5B8[0].unk4;
-            D_800EDC08[D_800EE0CC].h = D_800EE5B8[1].unk4;
+            D_800EDC08[D_800EE0CC].f = gBattleState[2];
+            D_800EDC08[D_800EE0CC].g = gFighterStats[0].unk4;
+            D_800EDC08[D_800EE0CC].h = gFighterStats[1].unk4;
             D_800EE0CC++;
             if (D_800EE0CC >= 100) {
                 D_800EE0CC = 0;
@@ -259,15 +259,15 @@ void Battle_EnterCommands(void) {
         gCommandInput[0][1] = -1;
         gCommandInput[1][0] = -1;
         gCommandInput[1][1] = -1;
-        D_800EE5B8[0].unk34 = -1;
-        D_800EE5B8[1].unk34 = -1;
+        gFighterStats[0].unk34 = -1;
+        gFighterStats[1].unk34 = -1;
         gBattlePhase &= 0x7FFFFFFF;
         gCamOrbitMotion = 0;
-        D_8008D610[26] = 30;
-        D_8008D610[17] = 0;
-        D_8008D610[27] = 0;
-        D_8008D610[1] = D_8009E3AC[D_800EE0E8[2]] * 30;
-        D_8008D610[15] = D_8008D610[2] + (D_8008D610[2] << 16);
+        gBattleState[26] = 30;
+        gBattleState[17] = 0;
+        gBattleState[27] = 0;
+        gBattleState[1] = D_8009E3AC[D_800EE0E8[2]] * 30;
+        gBattleState[15] = gBattleState[2] + (gBattleState[2] << 16);
     }
     n[1] = 0;
     n[0] = 0;
@@ -312,19 +312,19 @@ void Battle_EnterCommands(void) {
             gSeRequest[1] = 4;
         }
     }
-    if (--D_8008D610[26] < 0) {
+    if (--gBattleState[26] < 0) {
         p = gFighterStatus[0].unk0 < gFighterStatus[1].unk0;
         for (k = 0; k < 2; k++) {
             if (!(gBattleFlags & D_800C7F5C[p])) {
                 gAiMood[p] = 0;
-                i = gFighterStatus[p].unk0 * 100 / D_800EE5B8[p].unkC;
+                i = gFighterStatus[p].unk0 * 100 / gFighterStats[p].unkC;
                 if (gBattleSetup.unk2 == 0) {
-                    if (i < 80 || D_8008D610[0] < 1800) {
+                    if (i < 80 || gBattleState[0] < 1800) {
                         gAiMood[0] = 0;
                         gAiMood[1] = 1;
                     }
                 } else {
-                    hp2 = gFighterStatus[p ^ 1].unk0 * 100 / D_800EE5B8[p ^ 1].unkC;
+                    hp2 = gFighterStatus[p ^ 1].unk0 * 100 / gFighterStats[p ^ 1].unkC;
                     if (!(i - hp2 < D_800C7F74[D_800EE0C0[0]])) {
                         gAiMood[p] = 2;
                     }
@@ -343,12 +343,12 @@ void Battle_EnterCommands(void) {
         gAiMood[0] = -1;
         gAiMood[1] = -1;
         gBattlePhase = 0x80000007;
-        D_8008D610[19] = 3;
+        gBattleState[19] = 3;
         if (pad & 0x08000000) {
-            D_8008D610[19] = 4;
+            gBattleState[19] = 4;
         }
     }
-    if (D_8008D610[1] >= 0 && --D_8008D610[1] == 0) {
+    if (gBattleState[1] >= 0 && --gBattleState[1] == 0) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
                 if (gCommandInput[i][j] == -1) {
@@ -358,7 +358,7 @@ void Battle_EnterCommands(void) {
         }
     }
     if (gBattleSetup.unk2 == 0 && !(gBattleFlags & 0x20000)) {
-        i = D_8008D610[27] >> 16;
+        i = gBattleState[27] >> 16;
         Tex_SetSprite(D_8009E39C[gBattleTurn][i], &gSprites[0], 0, 0);
         gSprites[0].x = D_8009E33C[gBattleTurn][i].a.x;
         gSprites[0].y = D_8009E33C[gBattleTurn][i].a.y;
@@ -366,7 +366,7 @@ void Battle_EnterCommands(void) {
         gSprites[0].h = D_8009E33C[gBattleTurn][i].a.h;
         gSprites[0].u += D_8009E33C[gBattleTurn][i].a.u;
         gSprites[0].v += D_8009E33C[gBattleTurn][i].a.v;
-        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
         Tex_SetSprite(2, &gSprites[0], 0, 0);
         gSprites[0].x = D_8009E33C[gBattleTurn][i].b.x;
         gSprites[0].y = D_8009E33C[gBattleTurn][i].b.y;
@@ -374,10 +374,10 @@ void Battle_EnterCommands(void) {
         gSprites[0].h = D_8009E33C[gBattleTurn][i].b.h;
         gSprites[0].u += D_8009E33C[gBattleTurn][i].b.u;
         gSprites[0].v += D_8009E33C[gBattleTurn][i].b.v;
-        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
-        D_8008D610[27]++;
-        if ((D_8008D610[27] & 0xFFFF) >= 150) {
-            D_8008D610[27] = (D_8008D610[27] ^ 0x10000) & 0xF0000;
+        GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
+        gBattleState[27]++;
+        if ((gBattleState[27] & 0xFFFF) >= 150) {
+            gBattleState[27] = (gBattleState[27] ^ 0x10000) & 0xF0000;
         }
         if (gBattleTurn == 1 && i == 0) {
             Tex_SetSprite(0, &gSprites[0], 1, 0);
@@ -390,7 +390,7 @@ void Battle_EnterCommands(void) {
             gSprites[0].x = px + 0xC;
             gSprites[0].y = py;
             gSprites[0].cy += 2;
-            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
+            GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 2);
             gSprites[0].attribute = 0x50000000;
             gSprites[0].u = 0x40;
             gSprites[0].x = px + 0x1C;
@@ -398,7 +398,7 @@ void Battle_EnterCommands(void) {
             gSprites[0].w = 0x20;
             gSprites[0].h = 8;
             gSprites[0].v = 0x90;
-            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
+            GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 2);
             Tex_SetSprite(0, &gSprites[0], 1, 1);
             gSprites[0].x = px + 0x16;
             gSprites[0].w = 0x10;
@@ -407,9 +407,9 @@ void Battle_EnterCommands(void) {
             gSprites[0].y = py + 4;
             gSprites[0].v = 0x70;
             gSprites[0].cy += 4;
-            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
+            GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
             gSprites[0].x = px + 0x31;
-            GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
+            GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
         }
     }
     if (gCommandInput[0][1] > 0 && gCommandInput[1][1] > 0) {
@@ -422,21 +422,21 @@ void Battle_EnterCommands(void) {
                 gFighterStatus[i].unk1C = 0;
             }
         }
-        D_8008D610[1] = -1;
+        gBattleState[1] = -1;
         gBattlePhase = 0x80000004;
         gBattleTurn++;
         if (gBattleTurn >= 2) {
             gBattleFlags |= 0x20000;
         }
         if (gBattleSetup.unk2 == 1) {
-            D_800EDC08[D_800EE0CC].a = D_8008D610[0];
+            D_800EDC08[D_800EE0CC].a = gBattleState[0];
             D_800EDC08[D_800EE0CC].b = gFighterStatus[0].unk0;
             D_800EDC08[D_800EE0CC].c = gFighterStatus[1].unk0;
             D_800EDC08[D_800EE0CC].d = gCommands[0][0];
             D_800EDC08[D_800EE0CC].e = gCommands[0][1];
-            D_800EDC08[D_800EE0CC].f = D_8008D610[2];
-            D_800EDC08[D_800EE0CC].g = D_800EE5B8[0].unk4;
-            D_800EDC08[D_800EE0CC].h = D_800EE5B8[1].unk4;
+            D_800EDC08[D_800EE0CC].f = gBattleState[2];
+            D_800EDC08[D_800EE0CC].g = gFighterStats[0].unk4;
+            D_800EDC08[D_800EE0CC].h = gFighterStats[1].unk4;
             D_800EE0CC++;
             if (D_800EE0CC >= 100) {
                 D_800EE0CC = 0;

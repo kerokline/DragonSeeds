@@ -41,13 +41,13 @@ extern DISC_CONST u8 D_800100F4[9]; /* US 0x800100F4, JP 0x8001008C */
 extern DISC_CONST u8 D_80010100[9]; /* US 0x80010100, JP 0x80010098 */
 extern DISC_CONST u8 D_8001010C[9]; /* US 0x8001010C, JP 0x800100A4 */
 extern DISC_CONST u8 D_80010118[9]; /* US 0x80010118, JP 0x800100B0 */
-extern DISC_CONST u8 D_80010124[2]; /* US 0x80010124, JP 0x800100BC */
+extern DISC_CONST u8 gDeviceSeparator[2]; /* US 0x80010124, JP 0x800100BC */
 extern DISC_CONST u8 D_80010128[2]; /* US 0x80010128, JP 0x800100C0 */
-extern DISC_CONST u8 D_8001012C[3]; /* US 0x8001012C, JP 0x800100C4 */
+extern DISC_CONST u8 gCdVersionSuffix[3]; /* US 0x8001012C, JP 0x800100C4 */
 extern DISC_CONST u8 D_80010130[7] __attribute__((aligned(4))); /* US 0x80010130, JP 0x800100C8 */
 extern DISC_CONST u8 D_80010138[5] __attribute__((aligned(4))); /* US 0x80010138, JP 0x800100D0 */
 /* The load address of the overlays, not the address of an object. */
-extern DISC_CONST s32 D_80010140; /* US 0x80010140, JP 0x800100D8 */
+extern DISC_CONST s32 gOverlayBase; /* US 0x80010140, JP 0x800100D8 */
 extern DISC_CONST u8 D_80010144[6]; /* US 0x80010144, JP 0x800100DC */
 extern DISC_CONST u8 D_8001014C[6]; /* US 0x8001014C, JP 0x800100E4 */
 extern DISC_CONST u8 D_80010394[1638]; /* US 0x80010394, JP 0x8001032C. The names of D_80051B9C */
@@ -92,7 +92,7 @@ extern PanelRect D_800518C0[6]; /* US 0x800518C0, JP - */
 extern u8 D_80051908[6]; /* US 0x80051908, JP 0x8004FDAC */
 extern ScreenSize D_80051910[10]; /* US 0x80051910, JP 0x8004FDB4 */
 extern u8 *D_80051938; /* US 0x80051938, JP 0x8004FDDC */
-extern s32 D_8005193C; /* US 0x8005193C, JP 0x8004FDE0 */
+extern s32 gHostPresent; /* US 0x8005193C, JP 0x8004FDE0 */
 extern s32 D_80051940; /* US 0x80051940, JP 0x8004FDE4 */
 extern s32 gCdReadPending; /* US 0x80051944, JP 0x8004FDE8 */
 extern u8 D_80051948[4]; /* US 0x80051948, JP 0x8004FDEC */
@@ -147,13 +147,13 @@ extern BattleSetup gBattleSetup; /* US 0x80084340, JP 0x8008E7F8 */
 extern SaveData gSave[2]; /* US 0x80084350, JP 0x8008F600. One block for each card port */
 extern u8 D_80086350[3]; /* US 0x80086350, JP 0x800911CC */
 extern u8 D_80086358[8]; /* US 0x80086358, JP 0x800919E8 */
-extern SessionRec D_80086360[2]; /* US 0x80086360, JP 0x80091FE0 */
+extern SessionRec gSession[2]; /* US 0x80086360, JP 0x80091FE0 */
 #ifdef VERSION_US
 extern u32 D_80086430; /* US 0x80086430, JP - */
 extern u32 D_80086434; /* US 0x80086434, JP - */
 #endif
-extern s32 D_80086438; /* US 0x80086438, JP 0x800920B0 */
-extern s32 D_8008643C; /* US 0x8008643C, JP 0x800920B4 */
+extern s32 gScreenCenterX; /* US 0x80086438, JP 0x800920B0 */
+extern s32 gScreenCenterY; /* US 0x8008643C, JP 0x800920B4 */
 extern s32 D_80086440; /* US 0x80086440, JP 0x800920B8 */
 extern GsOT_TAG D_80086448[2][4]; /* US 0x80086448, JP 0x800920F8. The list of gOt0 */
 extern GsOT_TAG D_80086468[2][4]; /* US 0x80086468, JP 0x80092118. The list of gOt3 */
@@ -163,7 +163,7 @@ extern s32 gSoftReset; /* US 0x8008648C, JP - */
 #endif
 extern GameOptions gOptionSets[2]; /* US 0x80086490, JP 0x80093268 */
 extern u8 D_800864A0[0x2004]; /* US 0x800864A0, JP 0x80093278 */
-extern s32 D_800884A4; /* US 0x800884A4, JP 0x8009594C */
+extern s32 gNormalSpeed; /* US 0x800884A4, JP 0x8009594C */
 extern s32 D_800884A8; /* US 0x800884A8, JP 0x80095958 */
 extern GsBOXF D_800884B0; /* US 0x800884B0, JP 0x80095960 */
 extern u8 gNowLoading; /* US 0x800884C0, JP 0x80095998 */
@@ -186,14 +186,14 @@ extern u8 D_8008A730[6]; /* US 0x8008A730, JP 0x80097E0C */
 #ifdef VERSION_US
 extern PadPauseState D_8008A738; /* US 0x8008A738, JP - */
 #endif
-extern s32 D_8008A748; /* US 0x8008A748, JP 0x80098D68 */
+extern s32 gVsLoadPending; /* US 0x8008A748, JP 0x80098D68 */
 extern u32 gRngSeed; /* US 0x8008A74C, JP 0x80098E30 */
 extern FadeState gFade; /* US 0x8008A750, JP 0x80098FC0 */
 extern u8 D_8008A766[2]; /* US 0x8008A766, JP 0x80098FD6 */
 extern s32 D_8008A768; /* US 0x8008A768, JP 0x80098FE4 */
 extern StepWord gCmStep; /* US 0x8008A76C, JP 0x80098FEC */
 extern s32 gFrameCount; /* US 0x8008A774, JP 0x80099038 */
-extern StepWord D_8008A778; /* US 0x8008A778, JP 0x8009903C */
+extern StepWord gSmScene; /* US 0x8008A778, JP 0x8009903C */
 extern StepWord gTmStep; /* US 0x8008A77C, JP 0x80099040 */
 extern StepWord gMode; /* US 0x8008A780, JP 0x80099044 */
 extern StepWord gVmStep; /* US 0x8008A784, JP 0x80099048 */
@@ -208,13 +208,13 @@ extern s32 D_8008A828[2]; /* US 0x8008A828, JP 0x80099598 */
 extern s32 D_8008A830[2]; /* US 0x8008A830, JP 0x800995A8 */
 extern s32 D_8008A838[2]; /* US 0x8008A838, JP 0x800995B0 */
 extern s32 D_8008A840[2]; /* US 0x8008A840, JP 0x800995D0 */
-extern u16 D_8008A848; /* US 0x8008A848, JP 0x8009ADDC */
+extern u16 gOt2Point; /* US 0x8008A848, JP 0x8009ADDC */
 extern u16 D_8008A84A; /* US 0x8008A84A, JP 0x8009ADF0 */
 #ifdef VERSION_US
 extern s32 D_8008A84C; /* US 0x8008A84C, JP - */
 #endif
 extern s32 D_8008A850; /* US 0x8008A850, JP 0x8009AE00 */
-extern char D_8008A858[2][PLAYER_NAME_LEN]; /* US 0x8008A858, JP 0x8009AEC8. The name of the player as text */
+extern char gSaveTitleName[2][PLAYER_NAME_LEN]; /* US 0x8008A858, JP 0x8009AEC8. The name of the player as text */
 extern s32 gPadHeld; /* US 0x8008A89C, JP 0x8009B028 */
 extern s32 gPad2Held; /* US 0x8008A8A0, JP 0x8009B02C */
 extern s32 gPadPressed; /* US 0x8008A938, JP 0x8009B0C4 */
@@ -244,13 +244,13 @@ extern s32 D_8008AA0C; /* US 0x8008AA0C, JP 0x80060370 */
 extern u8 D_8008AA10[0x44]; /* US 0x8008AA10, JP 0x80093220 */
 extern PadVibrationPort D_8008AA58[2]; /* US 0x8008AA58, JP 0x80095978 */
 extern u8 *D_8008AA78; /* US 0x8008AA78, JP 0x8009595C */
-extern s32 D_8008AA80; /* US 0x8008AA80, JP 0x80092148 */
+extern s32 gLzssRemaining; /* US 0x8008AA80, JP 0x80092148 */
 extern u32 D_8008AA84; /* US 0x8008AA84, JP 0x8009214C */
 extern u8 *D_8008AA88; /* US 0x8008AA88, JP 0x80092150 */
-extern u8 *D_8008AA8C; /* US 0x8008AA8C, JP 0x80092154 */
+extern u8 *gLzssDest; /* US 0x8008AA8C, JP 0x80092154 */
 extern u8 *D_8008AA90; /* US 0x8008AA90, JP 0x80092158 */
 extern void (*D_8008AA94)(void); /* US 0x8008AA94, JP 0x8009215C */
-extern LzssWork D_8008AA98; /* US 0x8008AA98, JP 0x80092160 */
+extern LzssWork gLzssWork; /* US 0x8008AA98, JP 0x80092160 */
 extern u8 D_8008BAAD; /* US 0x8008BAAD, JP 0x80093175 */
 extern u16 D_8008BAAE; /* US 0x8008BAAE, JP 0x80093176 */
 extern u8 *D_8008BAB0; /* US 0x8008BAB0, JP 0x8006017C */
@@ -264,7 +264,7 @@ extern s32 D_8008BB50; /* US 0x8008BB50, JP 0x80064810 */
 extern GsDOBJ2 D_8008BB58[2][100]; /* US 0x8008BB58, JP 0x8008E828 */
 extern s32 *D_8008C7D8; /* US 0x8008C7D8, JP 0x8008F4A8 */
 extern SVECTOR D_8008C7E0[2][10]; /* US 0x8008C7E0, JP 0x8008F4B0 */
-extern VECTOR D_8008C880; /* US 0x8008C880, JP 0x8008F560 */
+extern VECTOR gModelScale; /* US 0x8008C880, JP 0x8008F560 */
 extern s32 D_8008C898; /* US 0x8008C898, JP 0x8008F588 */
 extern s32 D_8008C89C; /* US 0x8008C89C, JP 0x8008F5F4 */
 extern SVECTOR gModelHitPos[2]; /* US 0x8008C8A0, JP 0x80091108 */
@@ -274,7 +274,7 @@ extern s32 D_8008D210[2][60]; /* US 0x8008D210, JP 0x80091C20 */
 extern s32 D_8008D3F0[2][60]; /* US 0x8008D3F0, JP 0x80091E00 */
 extern s16 D_8008D5E8[2]; /* US 0x8008D5E8, JP 0x80095948 */
 extern u8 *D_8008D608; /* US 0x8008D608, JP 0x80097E54 */
-extern s32 D_8008D610[30]; /* US 0x8008D610, JP 0x80098D70. The battle state of the exe and VS */
+extern s32 gBattleState[30]; /* US 0x8008D610, JP 0x80098D70. The battle state of the exe and VS */
 extern s16 D_8008D688[2]; /* US 0x8008D688, JP 0x80098E2C */
 extern s16 D_8008D68C[2]; /* US 0x8008D68C, JP 0x80098FB8 */
 extern s32 D_8008D690; /* US 0x8008D690, JP 0x80098FE0 */
@@ -291,7 +291,7 @@ extern s32 D_8008D76C; /* US 0x8008D76C, JP 0x8009BA68 */
 extern CardPort gCardPort[2]; /* US 0x8008D770, JP 0x800600E8 */
 extern CardRequest gCardRequest; /* US 0x8008D800, JP 0x80060188 */
 extern TexInfo gTextures[20]; /* US 0x8008D830, JP 0x80060260 */
-extern GsCOORDINATE2 D_8008D8F8[2][100]; /* US 0x8008D8F8, JP 0x80060968 */
+extern GsCOORDINATE2 gModelPartCoords[2][100]; /* US 0x8008D8F8, JP 0x80060968 */
 extern SVECTOR D_80091778[2][100]; /* US 0x80091778, JP 0x80064840 */
 extern TeamRec gTeam[2]; /* US 0x80091DB8, JP 0x80064E88 */
 extern s32 D_80091DEC; /* US 0x80091DEC, JP 0x80064EBC */
@@ -299,22 +299,22 @@ extern s32 D_80091DF0; /* US 0x80091DF0, JP 0x80064ED8 */
 extern GsCOORDINATE2 gModelCoords[6]; /* US 0x80091DF8, JP 0x80064EE0 */
 extern SVECTOR gModelRots[6]; /* US 0x80092028, JP 0x80065128 */
 extern SVECTOR D_80092058; /* US 0x80092058, JP 0x80065798 */
-extern s32 D_80092060; /* US 0x80092060, JP 0x8008E808 */
+extern s32 gXaPosition; /* US 0x80092060, JP 0x8008E808 */
 extern s32 D_80092068[4]; /* US 0x80092068, JP 0x8008F550 */
-extern POLY_G4 D_80092078; /* US 0x80092078, JP 0x80091158 */
-extern s32 D_800920A0[2][15]; /* US 0x800920A0, JP 0x80091950 */
-extern IntPair D_80092118[4]; /* US 0x80092118, JP 0x800919C8 */
+extern POLY_G4 gDlgWindow; /* US 0x80092078, JP 0x80091158 */
+extern s32 gCardFileDirIndex[2][15]; /* US 0x800920A0, JP 0x80091950 */
+extern IntPair gSndLoaded[4]; /* US 0x80092118, JP 0x800919C8 */
 extern s32 gTitleItem[3]; /* US 0x80092138, JP 0x80092138 */
 extern ChoiceBox D_80092148; /* US 0x80092148, JP 0x800931F8 */
 extern s32 D_80092154; /* US 0x80092154, JP 0x80095928 */
 extern TpagePrim D_80092158[2]; /* US 0x80092158, JP 0x80095938 */
-extern u8 D_80092168[4]; /* US 0x80092168, JP 0x800959B8 */
-extern u8 D_8009216C[4]; /* US 0x8009216C, JP 0x800959EC */
+extern u8 gVabOpen[4]; /* US 0x80092168, JP 0x800959B8 */
+extern u8 gSeqOpen[4]; /* US 0x8009216C, JP 0x800959EC */
 extern GsSPRITE gSprites[10]; /* US 0x80092170, JP 0x800959F8 */
 extern s16 D_800922D8[4]; /* US 0x800922D8, JP 0x80095B68 */
 extern s32 D_800922E0; /* US 0x800922E0, JP 0x80097DD8 */
-extern s16 D_800922E8[4]; /* US 0x800922E8, JP 0x80097DE0 */
-extern CardFileInfo D_800922F0[2][15]; /* US 0x800922F0, JP 0x80097E68 */
+extern s16 gSeqIds[4]; /* US 0x800922E8, JP 0x80097DE0 */
+extern CardFileInfo gCardFileInfo[2][15]; /* US 0x800922F0, JP 0x80097E68 */
 extern s32 D_800931F0; /* US 0x800931F0, JP 0x80098FDC */
 extern GsBOXF gBoxes[4]; /* US 0x800931F8, JP 0x80098FF8 */
 extern ModelAnim gModelAnims[2]; /* US 0x80093238, JP 0x80099050 */
@@ -324,7 +324,7 @@ extern u8 D_80093708[0xB0]; /* US 0x80093708, JP 0x8009AE08 */
 extern s32 D_800937B8; /* US 0x800937B8, JP 0x8009AEC0 */
 extern s32 D_800937BC; /* US 0x800937BC, JP 0x8009AFA4 */
 extern s32 gXaDone; /* US 0x800937C0, JP 0x8009B968 */
-extern CdlATV D_800937C4; /* US 0x800937C4, JP 0x8009B984 */
+extern CdlATV gXaVolume; /* US 0x800937C4, JP 0x8009B984 */
 extern GsSPRITE gTextSpriteOt2; /* US 0x800937C8, JP 0x80058F90 */
 extern GsSPRITE gTextSprite; /* US 0x800937F8, JP 0x80058FC0 */
 extern VmWager gVmWager[2]; /* US 0x80093820, JP 0x80064818 */
@@ -343,9 +343,9 @@ extern s32 gOptMenuKind; /* US 0x80093878, JP 0x800911C8 */
 extern OptMenu gOptMenu; /* US 0x80093880, JP 0x80095908 */
 extern void (*D_800938A0)(void); /* US 0x800938A0, JP 0x80095B60 */
 extern u32 D_800938A4; /* US 0x800938A4, JP 0x80097E08 */
-extern u32 D_800938A8; /* US 0x800938A8, JP 0x80097E14 */
+extern u32 gOptMenuPad; /* US 0x800938A8, JP 0x80097E14 */
 extern s32 D_800938AC; /* US 0x800938AC, JP 0x80098E08 */
-extern s32 D_800938B0; /* US 0x800938B0, JP 0x80099590 */
+extern s32 gOptMenuTex; /* US 0x800938B0, JP 0x80099590 */
 #ifdef VERSION_US
 extern s32 D_800938B4; /* US 0x800938B4, JP - */
 #endif
@@ -384,13 +384,13 @@ extern s32 D_80092150; /* US 0x80092150, JP 0x80093200. D_80092148.unk8 */
 extern GsSPRITE D_80092248; /* US 0x80092248, JP 0x80095AD0. It is gSprites[6]. */
 extern GsSPRITE D_800922B4; /* US 0x800922B4, JP 0x80095B3C. It is gSprites[9]. */
 extern u8 D_80084670[]; /* US 0x80084670, JP 0x8008F910. It is gSave[0].unk320. */
-extern char D_800863AC[][0x68]; /* US 0x800863AC, JP 0x8009202C. It is D_80086360[].unk4C, with the step of the record. */
+extern char D_800863AC[][0x68]; /* US 0x800863AC, JP 0x8009202C. It is gSession[].unk4C, with the step of the record. */
 #else
 #define D_80092150 D_80092148.unk8
 #define D_80092248 gSprites[6]
 #define D_800922B4 gSprites[9]
 #define D_80084670 ((u8 *)gSave[0].unk320)
-#define D_800863AC ((char (*)[sizeof(SessionRec)])D_80086360[0].unk4C)
+#define D_800863AC ((char (*)[sizeof(SessionRec)])gSession[0].unk4C)
 #endif
 
 /* The exe itself uses the next three, and its C defines gFade. So the name in

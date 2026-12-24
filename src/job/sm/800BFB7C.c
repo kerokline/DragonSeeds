@@ -9,5 +9,5 @@ void Dlg_DrawPageIcon(s32 arg0) {
     gSprites[arg0].v = 0x90;
     gSprites[arg0].x = 8;
     gSprites[arg0].y = 0x58;
-    GsSortSprite(&gSprites[arg0], &gOt0[D_800972FC], 1);
+    GsSortSprite(&gSprites[arg0], &gOt0[gActiveBuffer], 1);
 }

@@ -37,7 +37,7 @@ void OptMenu_BattleConfig(void) {
         gOptMenu.v[7] = gOptions.unk0[3];
     }
     for (i = 0; i < C954_FIRST; i++) {
-        Tex_SetSprite(D_800938B0, &gSprites[i], 0, 0);
+        Tex_SetSprite(gOptMenuTex, &gSprites[i], 0, 0);
         gSprites[i].x = D_8001188C[i].x;
         gSprites[i].y = D_8001188C[i].y;
         gSprites[i].w = D_8001188C[i].w;
@@ -51,11 +51,11 @@ void OptMenu_BattleConfig(void) {
 #endif
             gSprites[i].cy++;
         }
-        GsSortFastSprite(&gSprites[i], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[i], &gOt0[gActiveBuffer], 2);
     }
 #ifndef VERSION_JP
     for (i = 9; i < 12; i++) {
-        Tex_SetSprite(D_800938B0, &gSprites[9], 0, 0);
+        Tex_SetSprite(gOptMenuTex, &gSprites[9], 0, 0);
         gSprites[9].x = D_8001188C[i].x;
         gSprites[9].y = D_8001188C[i].y;
         gSprites[9].w = D_8001188C[i].w;
@@ -63,10 +63,10 @@ void OptMenu_BattleConfig(void) {
         gSprites[9].u = D_8001188C[i].u;
         gSprites[9].v = D_8001188C[i].v;
         gSprites[9].cy += 2;
-        GsSortFastSprite(&gSprites[9], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[9], &gOt0[gActiveBuffer], 2);
     }
 #endif
-    if (D_800938A8 & 0x10001000) {
+    if (gOptMenuPad & 0x10001000) {
         gOptMenu.v[2]--;
         Snd_PlaySe(0);
 #ifdef VERSION_JP
@@ -80,7 +80,7 @@ void OptMenu_BattleConfig(void) {
             gOptMenu.v[2] = C954_ROW;
         }
     }
-    if (D_800938A8 & 0x40004000) {
+    if (gOptMenuPad & 0x40004000) {
         gOptMenu.v[2]++;
         Snd_PlaySe(0);
 #ifdef VERSION_JP
@@ -97,17 +97,17 @@ void OptMenu_BattleConfig(void) {
     switch (gOptMenu.v[2]) {
     case 0:
         gSprites[C954_ROW - 2].cy++;
-        GsSortFastSprite(&gSprites[C954_ROW - 2], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[C954_ROW - 2], &gOt0[gActiveBuffer], 1);
         gSprites[C954_ROW - 1].cy++;
-        GsSortFastSprite(&gSprites[C954_ROW - 1], &gOt0[D_800972FC], 1);
-        if (D_800938A8 & 0xA000) {
+        GsSortFastSprite(&gSprites[C954_ROW - 1], &gOt0[gActiveBuffer], 1);
+        if (gOptMenuPad & 0xA000) {
             gOptMenu.v[3] ^= 1;
             Snd_PlaySe(1);
         }
         if (gOptMenuKind == 1 || gOptMenuKind == 4) {
             gSprites[C954_ROW].cy++;
-            GsSortFastSprite(&gSprites[C954_ROW], &gOt0[D_800972FC], 1);
-            if (D_800938A8 & 0xA0000000) {
+            GsSortFastSprite(&gSprites[C954_ROW], &gOt0[gActiveBuffer], 1);
+            if (gOptMenuPad & 0xA0000000) {
                 gOptMenu.v[4] ^= 1;
                 Snd_PlaySe(1);
             }
@@ -116,13 +116,13 @@ void OptMenu_BattleConfig(void) {
     case 1:
     case 2:
         gSprites[gOptMenu.v[2] + C954_ROW].cy++;
-        GsSortFastSprite(&gSprites[gOptMenu.v[2] + C954_ROW], &gOt0[D_800972FC], 1);
-        if (D_800938A8 & 0x80008000) {
+        GsSortFastSprite(&gSprites[gOptMenu.v[2] + C954_ROW], &gOt0[gActiveBuffer], 1);
+        if (gOptMenuPad & 0x80008000) {
             C954_V4(gOptMenu.v[2])--;
             C954_V4(gOptMenu.v[2]) &= 3;
             Snd_PlaySe(1);
         }
-        if (D_800938A8 & 0x20002000) {
+        if (gOptMenuPad & 0x20002000) {
             C954_V4(gOptMenu.v[2])++;
             C954_V4(gOptMenu.v[2]) &= 3;
             Snd_PlaySe(1);
@@ -130,8 +130,8 @@ void OptMenu_BattleConfig(void) {
         break;
     case 3:
         gSprites[7].cy++;
-        GsSortFastSprite(&gSprites[7], &gOt0[D_800972FC], 1);
-        if (D_800938A8 & 0xA000A000) {
+        GsSortFastSprite(&gSprites[7], &gOt0[gActiveBuffer], 1);
+        if (gOptMenuPad & 0xA000A000) {
             gOptMenu.v[7] ^= 1;
             Snd_PlaySe(1);
         }
@@ -139,8 +139,8 @@ void OptMenu_BattleConfig(void) {
 #ifndef VERSION_JP
     case 4:
         gSprites[8].cy++;
-        GsSortFastSprite(&gSprites[8], &gOt0[D_800972FC], 1);
-        if (D_800938A8 & 0x400040) {
+        GsSortFastSprite(&gSprites[8], &gOt0[gActiveBuffer], 1);
+        if (gOptMenuPad & 0x400040) {
             Snd_PlaySe(1);
             gOptMenuResult = 1;
         }
@@ -148,14 +148,14 @@ void OptMenu_BattleConfig(void) {
 #endif
     }
     for (i = 0; i < 5; i++) {
-        Tex_SetSprite(D_800938B0, &gSprites[C954_SP], 0, 0);
+        Tex_SetSprite(gOptMenuTex, &gSprites[C954_SP], 0, 0);
         gSprites[C954_SP].x = D_8001191C[i][C954_V3(i)].x;
         gSprites[C954_SP].y = D_8001191C[i][0].y;
         gSprites[C954_SP].w = D_8001191C[i][C954_V3(i)].w;
         gSprites[C954_SP].h = D_8001191C[i][0].h;
         gSprites[C954_SP].u = D_8001191C[i][C954_V3(i)].u;
         gSprites[C954_SP].v = D_8001191C[i][C954_V3(i)].v;
-        GsSortFastSprite(&gSprites[C954_SP], &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[C954_SP], &gOt0[gActiveBuffer], 1);
     }
     {
     u8 t = gOptMenu.v[3] | (gOptMenu.v[4] << 4);
@@ -165,13 +165,13 @@ void OptMenu_BattleConfig(void) {
     gOptions.unk0[2] = gOptMenu.v[6];
     gOptions.unk0[3] = gOptMenu.v[7];
 #ifdef VERSION_JP
-    if (D_800938A8 & 0x08000800) {
+    if (gOptMenuPad & 0x08000800) {
         Snd_PlaySe(4);
         gOptMenuResult = 1;
     }
-    if (D_800938A8 & 0x400040) {
+    if (gOptMenuPad & 0x400040) {
 #else
-    if (D_800938A8 & 0x100010) {
+    if (gOptMenuPad & 0x100010) {
 #endif
         gOptMenu.v[1] = 0x80000000;
         Snd_PlaySe(4);

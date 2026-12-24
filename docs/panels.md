@@ -117,12 +117,12 @@ which places the window (as in `WeaponShop_OldGear`,
    So the shop sells at 20% off after that line.
 2. `gShopGearKind & 1` (`gShopGearKind` is `0x800F874D`) selects the list: 0
    weapons, 1 reflectors.
-3. `D_8010D34C` is the stock list, 0 to 2. `WeaponShop_Buy` sets it from
+3. `gShopStockList` (`0x8010D34C`) is the stock list, 0 to 2. `WeaponShop_Buy` sets it from
    the stage of the active dragon (see [`town.md`](town.md)).
 4. The row count is `D_8010D2C8[list] + 2` for weapons and
    `D_8010D2D0[list] + 1` for reflectors.
-5. Row `r` is the item `(D_800F8750[list][r] + D_800F8920[list]) * 2`
-   (weapons) or `(D_800F8768[list][r] + D_800F8920[list + 3]) * 2`
+5. Row `r` is the item `(gShopWeaponStock[list][r] + D_800F8920[list]) * 2`
+   (weapons) or `(gShopReflectorStock[list][r] + D_800F8920[list + 3]) * 2`
    (reflectors). The row
    tables have 8 bytes for each list.
 6. For each row it draws 12 glyphs of the name (`0x800F6E2C` or
@@ -145,7 +145,7 @@ Status: **measured** for the data, **inferred** for the animation.
 
 - The name: 10 glyphs of `0x800FCEA8`, row `gJunkDayItems[i]`.
 - The price: `gJunkItemPrices[gJunkDayItems[i]]`, drawn by `Shop_DrawNumber`.
-- `D_800FCEA4` (set to 3 by `JunkShop_Init`) and `D_8010D380` drive a
+- `gJunkItemsLeft` (`0x800FCEA4`) (set to 3 by `JunkShop_Init`) and `gJunkItemCursor` (`0x8010D380`) drive a
   slide or fade of the two rows (`0x800CAFD0`-`0x800CB058`).
 
 ### Breed_DrawTanks: a breeding room effect
@@ -259,7 +259,7 @@ their names: their purpose is not read well enough.
 - `Tournament_DrawPanel`: the meaning of most arguments.
 - `Breed_DrawTanks` and `Biobank_DrawRemake`: the full effect, and what `mode`
   changes.
-- `JunkShop_DrawItems`: the slide states of `D_800FCEA4`.
+- `JunkShop_DrawItems`: the slide states of `gJunkItemsLeft`.
 - The save block from `0x000` to `0x1FF`, and from `0x340` to `0xC53`
   except the records.
 - JP: the JP save block has shorter name fields (`breeding.md`). The JP
@@ -317,8 +317,8 @@ their names: their purpose is not read well enough.
 ### JunkShop_DrawItems `0x800CAC94`
 
 - 370 instructions. Frame `0x60`. Saves `$ra`, `$fp`, `$s0`-`$s7`.
-- Two rows, with `s16` counters. The slide uses `D_800FCEA4` (`u8`) and
-  `D_8010D380` (`s16`).
+- Two rows, with `s16` counters. The slide uses `gJunkItemsLeft` (`u8`) and
+  `gJunkItemCursor` (`s16`).
 - Callees: `GsSortSprite`, `GsSortBoxFill`, `Text_SetGlyphStyle`,
   `Text_DrawGlyph`, `Shop_DrawNumber`.
 - Start from: `JunkShop_BuyItem` (`src/job/sm/800C73E8.c`) and

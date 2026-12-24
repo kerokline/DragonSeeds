@@ -15,7 +15,7 @@ void Debug_SaveScreenshot(void) {
     u8 name[32];
     s32 fd;
 
-    if (D_800972FC == 0) {
+    if (gActiveBuffer == 0) {
         rect.x = 0;
         rect.y = 0;
         rect.w = 0x140;

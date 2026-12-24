@@ -125,11 +125,11 @@ void Title_Run(void) {
     gSprites[6].r = c;
     gSprites[6].g = c;
     gSprites[6].b = c;
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     Sprite_Set(6, 0, 0x340, 0xC0, 0, 0x50, TITLE_Y1, 0xA0, 0x18, 0, 0xC0, 0x3B0, 0x1EF);
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
 #ifdef VERSION_JP
-    GsSortSprite(&gSprites[7], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[7], &gOt3[gActiveBuffer], 1);
 #endif
     t = (gFrameCount * 4) & 0xFF;
     if (t & 0x80) {
@@ -140,6 +140,6 @@ void Title_Run(void) {
     gSprites[8].r = c;
     gSprites[8].g = c;
     gSprites[8].b = c;
-    GsSortSprite(&gSprites[8], &gOt3[D_800972FC], 1);
-    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[8], &gOt3[gActiveBuffer], 1);
+    GsSortSprite(&gSprites[9], &gOt3[gActiveBuffer], 1);
 }

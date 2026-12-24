@@ -18,28 +18,28 @@ void JunkShop_SendHome(void) {
         case 0:
             switch (gShopGearKind & 1) {
             case 0:
-                if (gSave[0].unk239[D_8010D323] >= 200) {
+                if (gSave[0].unk239[gShopGearIndex] >= 200) {
                     gDlgText = D_800FF60C;
-                    gSave[0].unk224 += gJunkWeaponStats[D_8010D323].unk0;
+                    gSave[0].unk224 += gJunkWeaponStats[gShopGearIndex].unk0;
                     if (gSave[0].unk224 > 99999999) {
                         gSave[0].unk224 = 99999999;
                     }
                     Snd_PlaySe(9);
                 } else {
-                    gSave[0].unk239[D_8010D323]++;
+                    gSave[0].unk239[gShopGearIndex]++;
                     gDlgText = D_800FFC5C;
                 }
                 break;
             case 1:
-                if (gSave[0].unk29D[D_8010D323] >= 200) {
+                if (gSave[0].unk29D[gShopGearIndex] >= 200) {
                     gDlgText = D_800FF60C;
-                    gSave[0].unk224 += gJunkReflectorStats[D_8010D323].unk0;
+                    gSave[0].unk224 += gJunkReflectorStats[gShopGearIndex].unk0;
                     if (gSave[0].unk224 > 99999999) {
                         gSave[0].unk224 = 99999999;
                     }
                     Snd_PlaySe(9);
                 } else {
-                    gSave[0].unk29D[D_8010D323]++;
+                    gSave[0].unk29D[gShopGearIndex]++;
                     gDlgText = D_800FFC5C;
                 }
                 break;
@@ -51,8 +51,8 @@ void JunkShop_SendHome(void) {
                 if (gSave[0].unk239[gSave[0].unk320[0].unk6F[0].unk0] < 200) {
                     gSave[0].unk239[gSave[0].unk320[0].unk6F[0].unk0]++;
                     gDlgText = D_800FFC5C;
-                    if (gSave[0].unk320[0].unk28[0] > D_8010D34C) {
-                        gSave[0].unk320[0].unk6F[0].unk0 = D_8010D323;
+                    if (gSave[0].unk320[0].unk28[0] > gShopStockList) {
+                        gSave[0].unk320[0].unk6F[0].unk0 = gShopGearIndex;
                     }
                 } else {
                     gDlgText = D_800FF60C;
@@ -64,8 +64,8 @@ void JunkShop_SendHome(void) {
                 } else {
                     gSave[0].unk29D[gSave[0].unk320[0].unk6F[1].unk0]++;
                     gDlgText = D_800FFC5C;
-                    if (gSave[0].unk320[0].unk28[0] > D_8010D34C) {
-                        gSave[0].unk320[0].unk6F[1].unk0 = D_8010D323;
+                    if (gSave[0].unk320[0].unk28[0] > gShopStockList) {
+                        gSave[0].unk320[0].unk6F[1].unk0 = gShopGearIndex;
                     }
                 }
                 break;
@@ -74,22 +74,22 @@ void JunkShop_SendHome(void) {
         }
         gDlgLineDone = 0;
     }
-    if (D_8010D322 < 32) {
-        D_8010D322++;
-        D_8010DAE0.g = 0x32;
-        D_8010DAE0.r = 0;
-        D_8010DAE0.b = 0x96;
-        if (gSave[0].unk320[0].unk28[0] > D_8010D34C) {
-            D_8010D328.x = D_8010DAE0.x =
-                (14 - D_8010D322) * (D_8010D322 - 14) - 0x70;
+    if (gShopSlideFrame < 32) {
+        gShopSlideFrame++;
+        gPanelBox.g = 0x32;
+        gPanelBox.r = 0;
+        gPanelBox.b = 0x96;
+        if (gSave[0].unk320[0].unk28[0] > gShopStockList) {
+            gShopPictureSprite.x = gPanelBox.x =
+                (14 - gShopSlideFrame) * (gShopSlideFrame - 14) - 0x70;
         } else {
-            D_8010D328.x = D_8010DAE0.x =
-                (16 - D_8010D322) * (D_8010D322 - 16) - 0x34;
+            gShopPictureSprite.x = gPanelBox.x =
+                (16 - gShopSlideFrame) * (gShopSlideFrame - 16) - 0x34;
         }
-        D_8010DAE0.y = -0x48;
-        D_8010DAE0.w = D_8010DAE0.h = 0x68;
-        GsSortFastSprite(&D_8010D328, &gOt2[D_800972FC], 1);
-        GsSortBoxFill(&D_8010DAE0, &gOt2[D_800972FC], 1);
+        gPanelBox.y = -0x48;
+        gPanelBox.w = gPanelBox.h = 0x68;
+        GsSortFastSprite(&gShopPictureSprite, &gOt2[gActiveBuffer], 1);
+        GsSortBoxFill(&gPanelBox, &gOt2[gActiveBuffer], 1);
     } else if (gSprites[7].x > 0) {
         if (gShopSlideStep < 16) {
             gShopSlideStep++;
@@ -110,7 +110,7 @@ void JunkShop_SendHome(void) {
 #endif
     if (gDlgTextDone != 0 && gSprites[7].x == 0 && (gPadPressed & SM_PAD_CLOSE)) {
         Snd_PlaySe(3);
-        D_800FCEA4 = 0;
+        gJunkItemsLeft = 0;
         gJunkShopStep = 0x80000004;
     }
 }

@@ -11,18 +11,18 @@ void Battle_CmdSpecial(void) {
     s32 b;
     s32 c;
 
-    if (D_800EE5B8[gCommandUser].unk4 <= 0) {
+    if (gFighterStats[gCommandUser].unk4 <= 0) {
         return;
     }
-    if (gCommands[gCommandTarget][gBattleRound] == 3 && D_8008D610[2] == 0 &&
-        !(gBattleFlags & D_800C7968[gCommandUser])) {
+    if (gCommands[gCommandTarget][gBattleRound] == 3 && gBattleState[2] == 0 &&
+        !(gBattleFlags & gEvadeBits[gCommandUser])) {
         return;
     }
     v = (((rand() & 0xFF) * 11) >> 8) - 5;
     v += gFighterStatus[gCommandUser].unk14;
-    switch (D_800EE5B8[gCommandUser].unk0) {
+    switch (gFighterStats[gCommandUser].unk0) {
         case 0:
-            a = D_800EE5B8[gCommandTarget].unk0;
+            a = gFighterStats[gCommandTarget].unk0;
             if (a == 1) {
                 v -= 10;
             }
@@ -31,7 +31,7 @@ void Battle_CmdSpecial(void) {
             }
             break;
         case 1:
-            b = D_800EE5B8[gCommandTarget].unk0;
+            b = gFighterStats[gCommandTarget].unk0;
             if (b == 2) {
                 v -= 10;
             }
@@ -40,7 +40,7 @@ void Battle_CmdSpecial(void) {
             }
             break;
         case 2:
-            c = D_800EE5B8[gCommandTarget].unk0;
+            c = gFighterStats[gCommandTarget].unk0;
             if (c == 0) {
                 v -= 10;
             }
@@ -49,7 +49,7 @@ void Battle_CmdSpecial(void) {
             }
             break;
     }
-    t = D_800EE5B8[gCommandUser].unk8 * (v + 100) / 100;
+    t = gFighterStats[gCommandUser].unk8 * (v + 100) / 100;
     gPendingDamage[gCommandTarget] = t;
     if (gCommands[gCommandTarget][gBattleRound] == 5) {
         return;
@@ -63,10 +63,10 @@ void Battle_CmdSpecial(void) {
     if (gAiMood[gCommandUser] == 2 || gAiMood[gCommandTarget] == 1) {
         t = r >> 9;
     }
-    if (D_800EE5B8[gCommandTarget].unk1C >= t) {
+    if (gFighterStats[gCommandTarget].unk1C >= t) {
         gEvadeState = 0x40000000;
-        gBattleFlags |= D_800C7968[gCommandTarget];
-        if ((gBattleFlags & D_800C7968[gCommandUser]) && gCommands[gCommandTarget][gBattleRound] == 3) {
+        gBattleFlags |= gEvadeBits[gCommandTarget];
+        if ((gBattleFlags & gEvadeBits[gCommandUser]) && gCommands[gCommandTarget][gBattleRound] == 3) {
             gPendingDamage[gCommandTarget] = -1;
             gFighterStatus[gCommandUser].unk10--;
         }

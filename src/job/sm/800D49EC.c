@@ -33,7 +33,7 @@ void Snd_PlaySe(s32 arg0);
         } else if (gSprites[6].r > 0x40) {                                        \
             (spr).r = (spr).g = (spr).b = gSprites[6].r;              \
         }                                                                      \
-        GsSortSprite(&(spr), &gOt3[D_800972FC], 1);                      \
+        GsSortSprite(&(spr), &gOt3[gActiveBuffer], 1);                      \
     }
 
 /* US 0x800D49EC, JP 0x800D21EC */
@@ -232,7 +232,7 @@ void Breed_DrawTanks(u8 mode) {
         } else if (D_8010D860[m] < -3) {
             D_8010D868[m] = 1;
         }
-        GsSortSprite(&D_8010D8D8[m], &gOt3[D_800972FC], 1);
+        GsSortSprite(&D_8010D8D8[m], &gOt3[gActiveBuffer], 1);
     }
     D_8010D8D8[0].x = sp38;
 
@@ -283,7 +283,7 @@ void Breed_DrawTanks(u8 mode) {
                 D_8010D968.x = D_8010D418[i + k * 3] + m * 0x82;
                 if (D_8010D968.y > D_8010D878.y + 8 &&
                     D_8010D968.y < D_8010D878.y + 0x90) {
-                    GsSortBoxFill(&D_8010D968, &gOt3[D_800972FC],
+                    GsSortBoxFill(&D_8010D968, &gOt3[gActiveBuffer],
                                   (u16)(((i + 1) * (k + 1)) % 2));
                 }
             }

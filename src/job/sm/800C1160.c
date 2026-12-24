@@ -20,10 +20,10 @@ void WeaponShop_Menu(void) {
         }
         gDlgText = D_800F9E6C;
         gDlgLineDone = 0;
-        D_8010D322 = 0;
+        gShopSlideFrame = 0;
         gShopMenuFrames = 0;
-        D_8010D323 = 0;
-        D_8010D34C = 0;
+        gShopGearIndex = 0;
+        gShopStockList = 0;
         gShopGearKind = 0;
         gShopMenuCursor = 0;
         gShopMenuOpen = 0;

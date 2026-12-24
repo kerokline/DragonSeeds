@@ -45,36 +45,36 @@ void WeaponShop_SendHome(void) {
         case 0:
             switch (gShopGearKind & 1) {
             case 0:
-                if (UNK239_PAIR(D_8009E0DC[D_8010D34C] +
-                            D_800F8750[D_8010D34C][D_8010D323] - 0x2C) >= 200) {
+                if (UNK239_PAIR(gShopWeaponPicBase[gShopStockList] +
+                            gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C) >= 200) {
                     gDlgText = D_800FA3EC;
                     gSave[0].unk224 +=
-                        gShopWeaponStats[idx = (D_8009E0DC[D_8010D34C] +
-                                          D_800F8750[D_8010D34C][D_8010D323] - 0x2C) * 2].unk0;
+                        gShopWeaponStats[idx = (gShopWeaponPicBase[gShopStockList] +
+                                          gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C) * 2].unk0;
                     if (gSave[0].unk224 > 99999999) {
                         gSave[0].unk224 = 99999999;
                     }
                     Snd_PlaySe(9);
                 } else {
-                    UNK239_PAIR(D_8009E0DC[D_8010D34C] +
-                            D_800F8750[D_8010D34C][D_8010D323] - 0x2C)++;
+                    UNK239_PAIR(gShopWeaponPicBase[gShopStockList] +
+                            gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C)++;
                     gDlgText = D_800FA2E0;
                 }
                 break;
             case 1:
-                if (UNK29D_PAIR(D_8009E0E0[D_8010D34C] +
-                            D_800F8768[D_8010D34C][D_8010D323] - 5) >= 200) {
+                if (UNK29D_PAIR(gShopReflectorPicBase[gShopStockList] +
+                            gShopReflectorStock[gShopStockList][gShopGearIndex] - 5) >= 200) {
                     gDlgText = D_800FA3EC;
                     gSave[0].unk224 +=
-                        gShopReflectorStats[idx = (D_8009E0E0[D_8010D34C] +
-                                          D_800F8768[D_8010D34C][D_8010D323] - 5) * 2].unk0;
+                        gShopReflectorStats[idx = (gShopReflectorPicBase[gShopStockList] +
+                                          gShopReflectorStock[gShopStockList][gShopGearIndex] - 5) * 2].unk0;
                     if (gSave[0].unk224 > 99999999) {
                         gSave[0].unk224 = 99999999;
                     }
                     Snd_PlaySe(9);
                 } else {
-                    UNK29D_PAIR(D_8009E0E0[D_8010D34C] +
-                            D_800F8768[D_8010D34C][D_8010D323] - 5)++;
+                    UNK29D_PAIR(gShopReflectorPicBase[gShopStockList] +
+                            gShopReflectorStock[gShopStockList][gShopGearIndex] - 5)++;
                     gDlgText = D_800FA2E0;
                 }
                 break;
@@ -85,22 +85,22 @@ void WeaponShop_SendHome(void) {
             case 0:
                 UNK239_AT(gSave[0].unk320[0].unk6F[0].unk0)++;
                 gDlgText = D_800FA2E0;
-                gSave[0].unk320[0].unk6F[0].unk0 = (D_8009E0DC[D_8010D34C] +
-                                     D_800F8750[D_8010D34C][D_8010D323] - 0x2C) * 2;
+                gSave[0].unk320[0].unk6F[0].unk0 = (gShopWeaponPicBase[gShopStockList] +
+                                     gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C) * 2;
                 break;
             case 1:
                 UNK29D_AT(gSave[0].unk320[0].unk6F[1].unk0)++;
                 gDlgText = D_800FA2E0;
-                gSave[0].unk320[0].unk6F[1].unk0 = (D_8009E0E0[D_8010D34C] +
-                                     D_800F8768[D_8010D34C][D_8010D323] - 5) * 2;
+                gSave[0].unk320[0].unk6F[1].unk0 = (gShopReflectorPicBase[gShopStockList] +
+                                     gShopReflectorStock[gShopStockList][gShopGearIndex] - 5) * 2;
                 break;
             }
             break;
         }
         gDlgLineDone = 0;
     }
-    if (D_8010DAE0.x < 0x128 && D_8010D322 < 16) {
-        D_8010D322++;
+    if (gPanelBox.x < 0x128 && gShopSlideFrame < 16) {
+        gShopSlideFrame++;
         WeaponShop_DrawStock(1);
     } else if (gSprites[7].x > 0) {
         if (gShopSlideStep < 16) {

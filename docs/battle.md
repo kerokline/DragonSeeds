@@ -58,18 +58,18 @@ code calls it. The five exe battle states call it once each frame:
 | `gBattlePhaseFuncs` | `void (*[9])(void)` | The phase table | `.data`, 9 function addresses |
 | `D_800EF0EC` | `void (*)(void)` | The phase function of this frame | `Battle_RunFrame` |
 | `gBattleFlags` | `s32` | Flags. See the next table | |
-| `D_8008D610` | `s32 [22]` (exe BSS) | Battle words. Index 2 is the distance. Index 21 (`D_8008D664`) is the step of phase 6 | `Battle_Init` (`0x800BEA9C`), `Battle_CmdAdvance` (`0x800BB788`), `Battle_End` |
+| `gBattleState` (`0x8008D610`) | `s32 [22]` (exe BSS) | Battle words. Index 2 is the distance. Index 21 (`D_8008D664`) is the step of phase 6 | `Battle_Init` (`0x800BEA9C`), `Battle_CmdAdvance` (`0x800BB788`), `Battle_End` |
 
 Bits of `gBattleFlags` that this pass read:
 
 | Bit | Set by | Used by |
 |---|---|---|
 | `0x1`, `0x2` | `Battle_Init` (start value `0x02000003`) | Cleared at the start of each turn (`Battle_ResolveRound`) |
-| `0x600` (bits 9, 10) | The evade bits of fighter 0 and 1: `D_800C7968[i]` (below) | Cleared by `Battle_ResolveRound`, `Battle_EvadeRealign` (`0x800BCB40`), `Battle_EvadeBoth` (`0x800C4478`) and `Battle_End`. `Fighter_DrawBoth` gives `(gBattleFlags >> 9) & 3` to `Fx_StartEffects` (`0x8009E698`) |
+| `0x600` (bits 9, 10) | The evade bits of fighter 0 and 1: `gEvadeBits[i]` (below) | Cleared by `Battle_ResolveRound`, `Battle_EvadeRealign` (`0x800BCB40`), `Battle_EvadeBoth` (`0x800C4478`) and `Battle_End`. `Fighter_DrawBoth` gives `(gBattleFlags >> 9) & 3` to `Fx_StartEffects` (`0x8009E698`) |
 | `0x10000` | `Battle_Intro` (`0x800B9F70`, phase 2) | `Battle_RunFrame` draws the battle only when it is set |
 | `0x100000` | `Battle_RunFrame`, while `gPadPaused` is not 0 | Effect timers stop (`gFxPaused` (`0x800EDAD0`)) |
 | `0x1000000`, `0x2000000` | `Battle_Init`, `Battle_End` | Extra draw calls in `Battle_RunFrame` |
-| `D_800C7968[i]` | A command handler, when fighter `i` evades | `Battle_PlayRound` (`0x800BC248`) does not apply damage to `i` (read) |
+| `gEvadeBits[i]` | A command handler, when fighter `i` evades | `Battle_PlayRound` (`0x800BC248`) does not apply damage to `i` (read) |
 | `D_800C8D54[i]` (`0x200000`, `0x400000`) | `Battle_CmdAttack` (`0x800BB920`), on a critical hit by fighter `i` | `Fx_SeqAttack` (`0x800C32E8`) |
 
 ### The phases
@@ -104,7 +104,7 @@ is the fighter, 0 or 1.
 at `0x80084348 + i * 2`. Record offsets are from
 [`breeding.md`](breeding.md).
 
-`D_800EE5B8`: the fixed values of a fighter, `0x40` bytes each. The C
+`gFighterStats` (`0x800EE5B8`): the fixed values of a fighter, `0x40` bytes each. The C
 type is in `src/job/vs/800BEA9C.c`.
 
 | Offset | Value | From the record | Used by |
@@ -138,7 +138,7 @@ and `0x7E` (the form).
 
 | Offset | Start value | Meaning |
 |---|---|---|
-| `0x00` | HP (`D_800EE5B8.0x0C`) | HP. Written back to `gBattleCtx` (above) |
+| `0x00` | HP (`gFighterStats.0x0C`) | HP. Written back to `gBattleCtx` (above) |
 | `0x04` | special power | A copy |
 | `0x08` | reflect value | A copy |
 | `0x0C` | 0 | Count of physical attacks made |
@@ -156,14 +156,14 @@ Other per-fighter values:
 | `gPendingDamage` | `s32 [2]` | The damage to fighter `i` this turn, -1 for none | The command handlers |
 | `gCommandUser` (`0x800EE5B0`), `gCommandTarget` (`0x800EF888`) | `s32` | The fighter that acts now, and the other fighter | `Battle_ResolveRound` |
 | `gAiMood` (`0x800EEE48`) | `s16 [2]` | The mood of a CPU fighter (`battle-systems.md`, "The CPU"). Values 1 and 2 change the evasion test. Set to -1 at the start | `Battle_CmdAttack`, `Battle_Init` |
-| `D_800EEE50` | `0x140` bytes each | The model of the fighter. **inferred**: 20 `GsDOBJ2` of 16 bytes, because `+0x04` is a `GsCOORDINATE2 *` and the effects use `+0x20`, `+0x30` and `+0x50` as more objects | `Fx_DrawAuraMotes` (`0x800B6B44`), `Fx_DrawFighterEffects` |
+| `gFighterModels` (`0x800EEE50`) | `0x140` bytes each | The model of the fighter. **inferred**: 20 `GsDOBJ2` of 16 bytes, because `+0x04` is a `GsCOORDINATE2 *` and the effects use `+0x20`, `+0x30` and `+0x50` as more objects | `Fx_DrawAuraMotes` (`0x800B6B44`), `Fx_DrawFighterEffects` |
 | `gFxSizeClass` (`0x800ECF30`) | `s16 [2]` | Size class from the form: 0 for forms 0-2, 1 for 3-4, 2 for 5-8, 4 for 9, 3 for 10 | `Fx_BuildPrims` (`0x800B82C0`), `0x800B8310` |
 | `gFxType` (`0x800EC0F8`) | `s16 [2]` | A copy of the type | `Fx_BuildPrims` |
 | `gFighterAnim` (`0x800EDBB8`) | `0x14` bytes each | `+0x00` animation number, `+0x04` frame. **inferred** from `Model_PoseAndDraw(anim, frame, ...)` in `Fighter_DrawBoth` | |
 
 ## The distance
 
-`D_8008D610[2]` (`0x8008D618`) is 0, 1 or 2. Phase 1 sets it to 1.
+`gBattleState[2]` (`0x8008D618`) is 0, 1 or 2. Phase 1 sets it to 1.
 **inferred**: it is the distance, because the move commands change it
 by 1 within 0 to 2, a physical attack hits only at 0, and
 `Fx_DrawFighterEffects` sets a depth of `0x8FC`, `0xAF0` or `0xCE4` from it.
@@ -230,7 +230,7 @@ the second test was for fighter 1.
 
 ### Special attack (command 4)
 
-1. The attacker needs a special left (`D_800EE5B8.0x04` above 0). If not,
+1. The attacker needs a special left (`gFighterStats.0x04` above 0). If not,
    nothing happens. The handler does not subtract 1. `battle-systems.md`
    finds the subtraction in phase 3 and in `Fx_SeqSpecial` (`0x800C3608`).
 2. When the target's command is 3, the distance is 0, and the attacker
@@ -295,7 +295,7 @@ costs 5. A wait with no damage gives 10. The limit is 50 either way.
    **inferred**: a form 10 dragon has a glow in the colour of its type.
 3. It calls `Fx_StartEffects` one time.
 4. It calls `Fx_DrawFighterEffects(i)` for each fighter, unless
-   `D_8008D610[18]` hides it.
+   `gBattleState[18]` hides it.
 
 ### The effect flags
 
@@ -322,7 +322,7 @@ Status: **measured** for the code shape, **inferred** for the meaning.
 - Then, for each fighter, it reads the state `gFxAction[i]` and the
   value `gFxFrame[i]`. At the values 37, 47, 50 and 74 it sets one or
   more flags of `gFxOn` to 1 or 2, and clears others with
-  `gFxDone`, `D_800ED67C`, `D_800EC1F8` and `D_800EC6F8`.
+  `gFxDone`, `gShotFrame` (`0x800ED67C`), `D_800EC1F8` and `D_800EC6F8`.
 
 **inferred**: this is the place where an action starts its effects at a
 fixed point of the action. `gFxFrame` (`0x800EC0FC`) is the frame of the
@@ -347,7 +347,7 @@ share the timer `gFxChargeTimer[i]` and stop after 37 frames.
 
 | Function | Instr. | Frame | Draws (**inferred** from the helpers) |
 |---|---|---|---|
-| `Fx_DrawChargeFire10` (`0x800B1B58`) | 781 | `0xD8` | Up to 5 parts in the slots `D_800C9290[i][5]` (-1 is a free slot). Three `rtps` each. Uses the object `D_800EEE50[i]` |
+| `Fx_DrawChargeFire10` (`0x800B1B58`) | 781 | `0xD8` | Up to 5 parts in the slots `D_800C9290[i][5]` (-1 is a free slot). Three `rtps` each. Uses the object `gFighterModels[i]` |
 | `Fx_DrawChargeAqua10` (`0x800B278C`) | 645 | `0xB0` | A ring of 8 quads (`Fx_DrawRing8` (`0x800B06F4`)) and a ring of 16 quads (`Fx_DrawRing16` (`0x800B0918`)), with a scale (`ScaleMatrix`) |
 | `Fx_DrawChargeStorm10` (`0x800B31A0`) | 1,137 | `0xC0` | A ring of 8 quads, with `rsin` and `rcos` (`Fx_DrawAuraMotes` uses the same pair) |
 
@@ -358,7 +358,7 @@ it with `k` from 18 to 26 and `n = k - 18`. 2,552 instructions, frame
 `0x1B8`.
 
 - It reads a value from `D_800C7110[n]`.
-- It keeps its state in `D_800ED67C[i]`. When the state is 0 it sets up
+- It keeps its state in `gShotFrame[i]`. When the state is 0 it sets up
   the effect: clears `D_800ED660`, `D_800ED678`, `D_800EDB00`,
   `D_800EC6F4` for the fighter, and sets `D_800ECA40[i]` to 13 when the
   flag of `k` is 1, or to 10. The state 26 (`0x1A`) has its own branch.
@@ -398,20 +398,20 @@ Notes for each:
   (`gFxSizeClass`, `gFxHitScale` (`0x800EC888`), `gFxAction`,
   `gFxActionPrev` (`0x800EC100`), `gFxOn`, `gFxChargeTimer` (`0x800ECF78`),
   `D_800EC1F8`, `D_800EC6F8`, `D_800EB870`, `gFxFrame`, `gFxDone`,
-  `D_800ED67C`). The loop counter is an `s16` (`sll 16`/`sra 16` pairs). It
+  `gShotFrame`). The loop counter is an `s16` (`sll 16`/`sra 16` pairs). It
   keeps many base addresses in registers, so the C probably has local
   pointers or GCC hoisted them. Start from `Fx_Init` (the same arrays as
   `s16 [][2]`).
 - `Fx_DrawChargeFire10`, `Fx_DrawChargeAqua10`, `Fx_DrawChargeStorm10`: the
   argument is stored to its home slot (`sw $a0, 0xD8($sp)` in
   `Fx_DrawChargeFire10`) and read again, as in `Fx_DrawFighterEffects`. Each
-  computes `D_800972FC + i * 2` at the start into an `s16` local. Each ends
+  computes `gActiveBuffer + i * 2` at the start into an `s16` local. Each ends
   with the same timer code (see "The effect flags"). Start from
   `Fx_DrawAuraMotes` and `Fx_DrawVirtualRing` (`0x800B7C54`).
 - `Fx_DrawShotLarge`: 43 `mult` and 14 `div`. The three arguments are all
   stored to their home slots. Start from `Fx_DrawAuraMotes` for the matrix
   part and from the matched mesh helpers for the calls.
-- `D_800EEE50` is indexed `i * 0x140` (`(i * 5) << 6`).
+- `gFighterModels` is indexed `i * 0x140` (`(i * 5) << 6`).
 - The exe calls are prototyped in `src/main/80017E1C.c` and
   `src/job/vs/800B6B44.c`. Their names are measured (2026-12-22, PsyQ object
   signatures, [`sdk.md`](sdk.md)): `RotMatrixZYX` (`0x80034DD0`),

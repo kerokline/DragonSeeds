@@ -62,8 +62,8 @@ void Fx_DrawChargeAqua10(s32 arg0) {
     s32 z;
     s32 sum;
 
-    idx = D_800972FC + arg0 * 2;
-    obj = D_800EEE50[arg0];
+    idx = gActiveBuffer + arg0 * 2;
+    obj = gFighterModels[arg0];
     if (gFxChargeTimer[arg0] == 0) {
         for (j = 0; j < 2; j++) {
             D_800C92C8[arg0][j] = 0;
@@ -93,19 +93,19 @@ void Fx_DrawChargeAqua10(s32 arg0) {
         b = ((s16)(0x25 - tu) << 6) / d5;
     }
     if (sc > 0) {
-        D_800ED028.vx = 0;
-        D_800ED028.vy = gFxChargeTimer[arg0] * 32 & 0xFFF;
-        D_800ED028.vz = 0;
-        RotMatrixZYX(&D_800ED028, &m);
+        gFxRot.vx = 0;
+        gFxRot.vy = gFxChargeTimer[arg0] * 32 & 0xFFF;
+        gFxRot.vz = 0;
+        RotMatrixZYX(&gFxRot, &m);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
         obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
         obj->coord2->coord.t[1] = gModelGroundPos[arg0].vy;
         obj->coord2->coord.t[2] = gModelGroundPos[arg0].vz;
-        D_8008C880.vy = a;
-        D_8008C880.vz = sc;
-        D_8008C880.vx = sc;
-        ScaleMatrix(&obj->coord2->coord, &D_8008C880);
+        gModelScale.vy = a;
+        gModelScale.vz = sc;
+        gModelScale.vx = sc;
+        ScaleMatrix(&obj->coord2->coord, &gModelScale);
         GsGetLw(obj->coord2, &lw);
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
@@ -154,14 +154,14 @@ void Fx_DrawChargeAqua10(s32 arg0) {
             fade = ((16 - kk) << 7) / 10;
         }
         col = 0x2E000000 | (fade << 16) | (fade << 8) | fade;
-        D_800ED028.vx = 0;
-        D_800ED028.vy = (i * 256 + gFxChargeTimer[arg0] * 8) & 0xFFF;
-        D_800ED028.vz = 0;
-        RotMatrixZYX(&D_800ED028, &m);
-        D_8008C880.vy = 0x1000;
-        D_8008C880.vz = (ku << 9) + 0x1000;
-        D_8008C880.vx = (ku << 9) + 0x1000;
-        ScaleMatrix(&m, &D_8008C880);
+        gFxRot.vx = 0;
+        gFxRot.vy = (i * 256 + gFxChargeTimer[arg0] * 8) & 0xFFF;
+        gFxRot.vz = 0;
+        RotMatrixZYX(&gFxRot, &m);
+        gModelScale.vy = 0x1000;
+        gModelScale.vz = (ku << 9) + 0x1000;
+        gModelScale.vx = (ku << 9) + 0x1000;
+        ScaleMatrix(&m, &gModelScale);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
         obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
@@ -204,10 +204,10 @@ void Fx_DrawChargeAqua10(s32 arg0) {
             sv[3].vy = 0;
             sv[3].vz = D_800C6E00[i].unk4;
             col = 0x3E000000 | (c << 16) | (c << 8) | c;
-            D_800ED028.vx = 0;
-            D_800ED028.vy = (D_800C6E00[i].unk6 + gFxChargeTimer[arg0] * 64) & 0xFFF;
-            D_800ED028.vz = 0;
-            RotMatrixZYX(&D_800ED028, &m);
+            gFxRot.vx = 0;
+            gFxRot.vy = (D_800C6E00[i].unk6 + gFxChargeTimer[arg0] * 64) & 0xFFF;
+            gFxRot.vz = 0;
+            RotMatrixZYX(&gFxRot, &m);
             obj->coord2->coord = m;
             obj->coord2->flg = 0;
             obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
@@ -226,13 +226,13 @@ void Fx_DrawChargeAqua10(s32 arg0) {
             gte_stsxy(&D_800C9610[idx][n].x3);
             gte_stsz(&sz[1]);
             sum = sz[0] * 3 + sz[1];
-            D_800EC6F0 = &D_800C9610[idx][n];
-            *(u32 *)&((POLY_GT4 *)D_800EC6F0)->r0 = *(u32 *)&((POLY_GT4 *)D_800EC6F0)->r1 = *(u32 *)&((POLY_GT4 *)D_800EC6F0)->r2 =
-                *(u32 *)&((POLY_GT4 *)D_800EC6F0)->r3 = col;
+            gFxCurPrim = &D_800C9610[idx][n];
+            *(u32 *)&((POLY_GT4 *)gFxCurPrim)->r0 = *(u32 *)&((POLY_GT4 *)gFxCurPrim)->r1 = *(u32 *)&((POLY_GT4 *)gFxCurPrim)->r2 =
+                *(u32 *)&((POLY_GT4 *)gFxCurPrim)->r3 = col;
             z = sum / 256;
             if ((u32)z < 0x400) {
-                setaddr(&D_800C9610[idx][n], getaddr(&gOt1[D_800972FC].org[z]));
-                setaddr(&gOt1[D_800972FC].org[z], PS1_LINK(&D_800C9610[idx][n]));
+                setaddr(&D_800C9610[idx][n], getaddr(&gOt1[gActiveBuffer].org[z]));
+                setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&D_800C9610[idx][n]));
             }
         }
     }

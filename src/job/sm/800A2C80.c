@@ -15,7 +15,7 @@ s32 Menu_OpenScale(s32 arg0, s32 arg1);
 void Home_Run(void) {
     s32 i;
 
-    if (D_8008A778.s.unk2 != 0) {
+    if (gSmScene.s.unk2 != 0) {
         Sprite_Set(2, 0, 0x300, 0x100, 0, 0, 0, 0x48, 0x10, 0, 0, 0x380, 0x1E4);
         Sprite_Set(3, 0, 0x380, 0x120, 0, 0, 0, 0x50, 0x18, 0, 0x20, 0x380, 0x1E6);
         Sprite_Set(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
@@ -27,7 +27,7 @@ void Home_Run(void) {
         gSprites[8].g = 0x80;
         gSprites[8].r = 0x80;
         Fade_Start(0x10000, 0x20, 0x50000000, 0);
-        D_8008A778.s.unk2 = 0;
+        gSmScene.s.unk2 = 0;
         gSceneState[1] = 0;
         gSceneState[3] = 0;
     }
@@ -64,7 +64,7 @@ void Home_Run(void) {
         case 3:
 #ifndef VERSION_JP
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0xF0, 0xB0, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
-            GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 2);
+            GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 2);
 #endif
             if (gPadRepeat & 0x1000) {
                 if (gSceneState[2] > 0) {
@@ -84,7 +84,7 @@ void Home_Run(void) {
             if (gPadPressed & SM_PAD_OK) {
                 if (gSceneState[2] != 6) {
                     Snd_PlaySe(1);
-                    D_8008A778.w = gSceneState[2] + 0x10003;
+                    gSmScene.w = gSceneState[2] + 0x10003;
                 } else {
                     Snd_PlaySe(1);
                     gSceneState[1] = 2;
@@ -108,7 +108,7 @@ void Home_Run(void) {
         }
         break;
     default:
-        D_8008A778.w = 0x10001;
+        gSmScene.w = 0x10001;
         break;
     }
     for (i = 0; i < 7; i++) {
@@ -117,7 +117,7 @@ void Home_Run(void) {
         gSprites[2].v = D_800E4E88[i][2];
         gSprites[2].x = -0x8C;
         gSprites[2].y = i * 0x18 - 0x54;
-        GsSortSprite(&gSprites[2], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
         if (gSceneState[2] == i && D_8010D230[1] != 0) {
             gSprites[3].cy = 0x1E7;
         } else {
@@ -125,9 +125,9 @@ void Home_Run(void) {
         }
         gSprites[3].y = i * 0x18 - 0x54;
         gSprites[3].x = -0x90;
-        GsSortSprite(&gSprites[3], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
     }
     for (i = 0; i < 2; i++) {
-        GsSortSprite(&gSprites[i + 8], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[i + 8], &gOt2[gActiveBuffer], 0);
     }
 }

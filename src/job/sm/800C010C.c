@@ -45,16 +45,16 @@ void WeaponShop_Init(void) {
     gSprites[3].my = 0xC;
     gSprites[3].scaley = 0;
     gSprites[2].scaley = 0;
-    Sprite_Init(&D_8010DB20, 0, 0x1C, 0, 0, 0x380, 0x1E4);
-    D_8010DB20.x = -8;
-    D_8010DB20.y = 0x58;
-    D_8010DB20.w = 0x10;
-    D_8010DB20.h = 0x10;
-    Sprite_Init(&D_8010D328, 0x1000000, 0xA, 0, 0, 0x2C0, 0x1F8);
-    D_8010D328.w = 0x68;
-    D_8010D328.h = 0x68;
-    D_8010D328.x = 0x128;
-    D_8010D328.y = -0x48;
+    Sprite_Init(&gDlgNextIconSprite, 0, 0x1C, 0, 0, 0x380, 0x1E4);
+    gDlgNextIconSprite.x = -8;
+    gDlgNextIconSprite.y = 0x58;
+    gDlgNextIconSprite.w = 0x10;
+    gDlgNextIconSprite.h = 0x10;
+    Sprite_Init(&gShopPictureSprite, 0x1000000, 0xA, 0, 0, 0x2C0, 0x1F8);
+    gShopPictureSprite.w = 0x68;
+    gShopPictureSprite.h = 0x68;
+    gShopPictureSprite.x = 0x128;
+    gShopPictureSprite.y = -0x48;
     Sprite_Init(&D_8010DAF8, 0, 0x1E, 0xB0, 0x38, 0x390, 0x1E5);
     D_8010DAF8.x = -0x168;
     D_8010DAF8.w = 0x50;
@@ -64,7 +64,7 @@ void WeaponShop_Init(void) {
     D_8010DB48.w = 0x40;
     D_8010DB48.h = 0x18;
     D_8010DB48.x = 0x30;
-    D_8010DAE0.attribute = 0x40000000;
+    gPanelBox.attribute = 0x40000000;
     Tim_LoadBackground(4);
     Portrait_Load(0);
     gSprites[8].y = -0x30;
@@ -75,13 +75,13 @@ void WeaponShop_Init(void) {
     gSprites[9].y = -0x10;
     Text_Init();
     gShopMenuFrames = 0;
-    D_8010D322 = 0;
+    gShopSlideFrame = 0;
     gShopSlideStep = 0;
     gShopFrameCount = 0;
     gShopMenuOpen = 1;
     gShopMenuCursor = 0;
-    D_8010D323 = 0;
-    D_8010D34C = 0;
+    gShopGearIndex = 0;
+    gShopStockList = 0;
     for (; i < 3; i++) {
         D_8010D2C8[i] = 0;
         D_8010D2D0[i] = 0;
@@ -89,13 +89,13 @@ void WeaponShop_Init(void) {
     if (D_8008A766[0] == 0) {
         for (i = 0; i < 6; i++) {
             if (D_8008A730[i] < 13) {
-                D_800F8750[0][D_8010D2C8[0] + 2] = D_8008A730[i];
+                gShopWeaponStock[0][D_8010D2C8[0] + 2] = D_8008A730[i];
                 D_8010D2C8[0]++;
             } else if (D_8008A730[i] < 26) {
-                D_800F8750[1][D_8010D2C8[1] + 2] = D_8008A730[i] - 13;
+                gShopWeaponStock[1][D_8010D2C8[1] + 2] = D_8008A730[i] - 13;
                 D_8010D2C8[1]++;
             } else {
-                D_800F8750[2][D_8010D2C8[2] + 2] = D_8008A730[i] - 26;
+                gShopWeaponStock[2][D_8010D2C8[2] + 2] = D_8008A730[i] - 26;
                 D_8010D2C8[2]++;
             }
         }
@@ -106,33 +106,33 @@ void WeaponShop_Init(void) {
             if (v < 7) {
                 for (j = 0; j < D_8010D2C8[0] + 2; j++) {
                     ok = 0;
-                    if (v == D_800F8750[0][j]) break;
+                    if (v == gShopWeaponStock[0][j]) break;
                     ok = 1;
                 }
                 if (ok) {
-                    D_800F8750[0][D_8010D2C8[0] + 2] = v;
+                    gShopWeaponStock[0][D_8010D2C8[0] + 2] = v;
                     i++;
                     D_8010D2C8[0]++;
                 }
             } else if (v < 14) {
                 for (j = 0; j < D_8010D2C8[1] + 2; j++) {
                     ok = 0;
-                    if (v - 7 == D_800F8750[1][j]) break;
+                    if (v - 7 == gShopWeaponStock[1][j]) break;
                     ok = 1;
                 }
                 if (ok) {
-                    D_800F8750[1][D_8010D2C8[1] + 2] = v - 7;
+                    gShopWeaponStock[1][D_8010D2C8[1] + 2] = v - 7;
                     i++;
                     D_8010D2C8[1]++;
                 }
             } else {
                 for (j = 0; j < D_8010D2C8[2] + 2; j++) {
                     ok = 0;
-                    if (v - 14 == D_800F8750[2][j]) break;
+                    if (v - 14 == gShopWeaponStock[2][j]) break;
                     ok = 1;
                 }
                 if (ok) {
-                    D_800F8750[2][D_8010D2C8[2] + 2] = v - 14;
+                    gShopWeaponStock[2][D_8010D2C8[2] + 2] = v - 14;
                     i++;
                     D_8010D2C8[2]++;
                 }
@@ -143,33 +143,33 @@ void WeaponShop_Init(void) {
             if (v < 6) {
                 for (j = 0; j < D_8010D2C8[0] + 2; j++) {
                     ok = 0;
-                    if (v + 7 == D_800F8750[0][j]) break;
+                    if (v + 7 == gShopWeaponStock[0][j]) break;
                     ok = 1;
                 }
                 if (ok) {
-                    D_800F8750[0][D_8010D2C8[0] + 2] = v + 7;
+                    gShopWeaponStock[0][D_8010D2C8[0] + 2] = v + 7;
                     i++;
                     D_8010D2C8[0]++;
                 }
             } else if (v < 12) {
                 for (j = 0; j < D_8010D2C8[1] + 2; j++) {
                     ok = 0;
-                    if (v + 1 == D_800F8750[1][j]) break;
+                    if (v + 1 == gShopWeaponStock[1][j]) break;
                     ok = 1;
                 }
                 if (ok) {
-                    D_800F8750[1][D_8010D2C8[1] + 2] = v + 1;
+                    gShopWeaponStock[1][D_8010D2C8[1] + 2] = v + 1;
                     i++;
                     D_8010D2C8[1]++;
                 }
             } else {
                 for (j = 0; j < D_8010D2C8[2] + 2; j++) {
                     ok = 0;
-                    if (v - 5 == D_800F8750[2][j]) break;
+                    if (v - 5 == gShopWeaponStock[2][j]) break;
                     ok = 1;
                 }
                 if (ok) {
-                    D_800F8750[2][D_8010D2C8[2] + 2] = v - 5;
+                    gShopWeaponStock[2][D_8010D2C8[2] + 2] = v - 5;
                     i++;
                     D_8010D2C8[2]++;
                 }
@@ -178,7 +178,7 @@ void WeaponShop_Init(void) {
         k = 0;
         for (i = 0; i < 3; i++) {
             for (j = 2; j < D_8010D2C8[i] + 2; j++) {
-                D_8008A730[k] = D_800F8750[i][j] + i * 13;
+                D_8008A730[k] = gShopWeaponStock[i][j] + i * 13;
                 k++;
             }
         }
@@ -186,13 +186,13 @@ void WeaponShop_Init(void) {
     if (D_8008A766[1] < 2) {
         for (i = 0; i < 7; i++) {
             if (D_8008A728[i] < 8) {
-                D_800F8768[0][D_8010D2D0[0] + 1] = D_8008A728[i];
+                gShopReflectorStock[0][D_8010D2D0[0] + 1] = D_8008A728[i];
                 D_8010D2D0[0]++;
             } else if (D_8008A728[i] < 18) {
-                D_800F8768[1][D_8010D2D0[1] + 1] = D_8008A728[i] - 8;
+                gShopReflectorStock[1][D_8010D2D0[1] + 1] = D_8008A728[i] - 8;
                 D_8010D2D0[1]++;
             } else {
-                D_800F8768[2][D_8010D2D0[2] + 1] = D_8008A728[i] - 18;
+                gShopReflectorStock[2][D_8010D2D0[2] + 1] = D_8008A728[i] - 18;
                 D_8010D2D0[2]++;
             }
         }
@@ -203,33 +203,33 @@ void WeaponShop_Init(void) {
             if (v < 8) {
                 for (j = 0; j < D_8010D2D0[0] + 1; j++) {
                     ok = 0;
-                    if (v == D_800F8768[0][j]) break;
+                    if (v == gShopReflectorStock[0][j]) break;
                     ok = 1;
                 }
                 if (ok) {
-                    D_800F8768[0][D_8010D2D0[0] + 1] = v;
+                    gShopReflectorStock[0][D_8010D2D0[0] + 1] = v;
                     i++;
                     D_8010D2D0[0]++;
                 }
             } else if (v < 18) {
                 for (j = 0; j < D_8010D2D0[1] + 1; j++) {
                     ok = 0;
-                    if (v - 8 == D_800F8768[1][j]) break;
+                    if (v - 8 == gShopReflectorStock[1][j]) break;
                     ok = 1;
                 }
                 if (ok) {
-                    D_800F8768[1][D_8010D2D0[1] + 1] = v - 8;
+                    gShopReflectorStock[1][D_8010D2D0[1] + 1] = v - 8;
                     i++;
                     D_8010D2D0[1]++;
                 }
             } else {
                 for (j = 0; j < D_8010D2D0[2] + 1; j++) {
                     ok = 0;
-                    if (v - 18 == D_800F8768[2][j]) break;
+                    if (v - 18 == gShopReflectorStock[2][j]) break;
                     ok = 1;
                 }
                 if (ok) {
-                    D_800F8768[2][D_8010D2D0[2] + 1] = v - 18;
+                    gShopReflectorStock[2][D_8010D2D0[2] + 1] = v - 18;
                     i++;
                     D_8010D2D0[2]++;
                 }
@@ -241,12 +241,12 @@ void WeaponShop_Init(void) {
                 if (i == 2) {
 #ifdef VERSION_JP
                     /* JP indexes the row with i, not with the constant 2. */
-                    D_8008A728[k] = D_800F8768[i][j] + 18;
+                    D_8008A728[k] = gShopReflectorStock[i][j] + 18;
 #else
-                    D_8008A728[k] = D_800F8768[2][j] + 18;
+                    D_8008A728[k] = gShopReflectorStock[2][j] + 18;
 #endif
                 } else {
-                    D_8008A728[k] = D_800F8768[i][j] + i * 8;
+                    D_8008A728[k] = gShopReflectorStock[i][j] + i * 8;
                 }
                 k++;
             }

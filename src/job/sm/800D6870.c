@@ -22,7 +22,7 @@ void Shop_DrawFace(Unk24 a, Unk24 b) {
     }
 #endif
     if (r == 0 || D_8010DA90 - D_8010DA94 < 7) {
-        GsSortFastSprite(&a, &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&a, &gOt0[gActiveBuffer], 1);
         if (r == 0) {
             D_8010DA94 = D_8010DA90;
         }
@@ -56,7 +56,7 @@ void Shop_DrawFace(Unk24 a, Unk24 b) {
         D_800922B4.scalex = 0x1000;
         D_800922B4.rotate = 0;
         D_800922B4.v = D_8010DA9C * 40 + 0x20;
-        GsSortFastSprite(&b, &gOt0[D_800972FC], 1);
+        GsSortFastSprite(&b, &gOt0[gActiveBuffer], 1);
     }
 #ifndef VERSION_JP
     if (gPadPaused == 0)

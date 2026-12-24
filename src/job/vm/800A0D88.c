@@ -33,37 +33,37 @@ void Duel_PlaceWagers(void) {
     if (gVmStep.s.unk2 != 0) {
         Duel_ResetWager(0);
         Duel_ResetWager(1);
-        D_800AB140.unk4 = 0;
+        gVmSubStep.unk4 = 0;
         gVmStep.s.unk2 = 0;
     }
-    switch (D_800AB140.unk4) {
+    switch (gVmSubStep.unk4) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
-        D_800AB140.unk4++;
+        gVmSubStep.unk4++;
     case 1:
         if (gFade.unk6 == 0) {
-            D_800AB140.unk4++;
+            gVmSubStep.unk4++;
         }
         Duel_RunWagerPanel(1, 0);
         Duel_RunWagerPanel(1, 1);
         break;
     case 2:
-        D_800AB140.unk4++;
+        gVmSubStep.unk4++;
     case 3:
         res[0] = Duel_RunWagerPanel(0, 0);
         res[1] = Duel_RunWagerPanel(0, 1);
         if (res[0] != 0 && res[1] != 0) {
-            D_800AB140.unk4++;
+            gVmSubStep.unk4++;
         }
         break;
     case 4:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
         Snd_FadeBgm(1, 0, 0x10E, 0x1E);
-        D_800AB140.unk4++;
+        gVmSubStep.unk4++;
     case 5:
         if (gFade.unk6 == 0) {
             gNowLoading = 1;
-            D_800AB140.unk4++;
+            gVmSubStep.unk4++;
         }
         Duel_RunWagerPanel(1, 0);
         Duel_RunWagerPanel(1, 1);
@@ -127,7 +127,7 @@ void Duel_PlaceWagers(void) {
     }
     Menu_DrawFrame(1, 0x20, 0x10, 1);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x10, 0x50, 0x38, 0, 0x38, 0x3A0, 0x1E0);
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < ROW_LEN; j++) {
@@ -141,7 +141,7 @@ void Duel_PlaceWagers(void) {
     i = 6;
     Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[i].x, gMenuButtons[i].y, gMenuButtons[i].w,
                   gMenuButtons[i].h, gMenuButtons[i].u, gMenuButtons[i].v, 0x3B0, 0x1E4);
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    GsSortSprite((u8 *)&gSprites[6] + 0x6C, &gOt3[D_800972FC], 1);
+    GsSortSprite((u8 *)&gSprites[6] + 0x6C, &gOt3[gActiveBuffer], 1);
 }

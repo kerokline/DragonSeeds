@@ -45,67 +45,67 @@ void WeaponShop_DrawStock(s32 arg0) {
     if (gWeaponShopSale != 0) {
         scale = 0.8f;
     }
-    D_8010DAE0.g = 0x32;
-    D_8010DAE0.r = 0;
-    D_8010DAE0.b = 0x96;
-    D_8010DAE0.x = Shop_SlidePos(arg0, 0, D_8010D322, -0x90);
+    gPanelBox.g = 0x32;
+    gPanelBox.r = 0;
+    gPanelBox.b = 0x96;
+    gPanelBox.x = Shop_SlidePos(arg0, 0, gShopSlideFrame, -0x90);
     Sprite_Init(&p, 0, 0x1C, 0, 0, 0x380, 0x1E4);
     p.u = 0x90;
     p.w = 0x48;
     p.h = 0x10;
     p.y = -0x60;
-    D_8010DAF8.x = p.x = D_8010DAE0.x + 0x28;
+    D_8010DAF8.x = p.x = gPanelBox.x + 0x28;
     p.v = (gShopGearKind & 1) * 32 + 0x60;
-    GsSortFastSprite(&p, &gOt2[D_800972FC], 1);
-    p.u = -0x10 - (D_8010D34C & 1) * 16;
-    if (D_8010D34C == 0) {
+    GsSortFastSprite(&p, &gOt2[gActiveBuffer], 1);
+    p.u = -0x10 - (gShopStockList & 1) * 16;
+    if (gShopStockList == 0) {
         p.v = 0x40;
     } else {
         p.v = 0x50;
     }
     p.w = 0x10;
     p.h = 0x10;
-    p.x = D_8010DAE0.x + 0x68;
-    GsSortFastSprite(&p, &gOt2[D_800972FC], 1);
+    p.x = gPanelBox.x + 0x68;
+    GsSortFastSprite(&p, &gOt2[gActiveBuffer], 1);
     Sprite_Init(&D_8010DAF8, 0, 0x1E, 0xB0, 0x38, 0x390, 0x1E5);
     D_8010DAF8.w = 0x50;
     D_8010DAF8.h = 0x10;
     D_8010DAF8.y = -0x60;
-    GsSortFastSprite(&D_8010DAF8, &gOt2[D_800972FC], 1);
+    GsSortFastSprite(&D_8010DAF8, &gOt2[gActiveBuffer], 1);
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     switch (gShopGearKind & 1) {
         case 0:
-            for (i = 0; i < D_8010D2C8[D_8010D34C] + 2; i++) {
+            for (i = 0; i < D_8010D2C8[gShopStockList] + 2; i++) {
                 for (j = 0; j < WS_NAME; j++) {
-                    WS_STOP(gShopWeaponNames[(D_800F8750[D_8010D34C][i] + D_800F8920[0][D_8010D34C]) * 2][j])
-                    Text_DrawGlyph(gShopWeaponNames[name = (D_800F8750[D_8010D34C][i] + D_800F8920[0][D_8010D34C]) * 2][j],
-                                  D_8010DAE0.x + (s16)(j * WS_STEP + 0xA4), i * 16 + 0x28, 0x20001);
+                    WS_STOP(gShopWeaponNames[(gShopWeaponStock[gShopStockList][i] + D_800F8920[0][gShopStockList]) * 2][j])
+                    Text_DrawGlyph(gShopWeaponNames[name = (gShopWeaponStock[gShopStockList][i] + D_800F8920[0][gShopStockList]) * 2][j],
+                                  gPanelBox.x + (s16)(j * WS_STEP + 0xA4), i * 16 + 0x28, 0x20001);
                 }
-                Shop_DrawNumber(gShopWeaponStats[price = (D_800F8750[D_8010D34C][i] + D_800F8920[0][D_8010D34C]) * 2].unk0 * scale,
-                              (s16)(D_8010DAE0.x + 0x134), (s16)(i * 16 + 0x28), 0x80);
+                Shop_DrawNumber(gShopWeaponStats[price = (gShopWeaponStock[gShopStockList][i] + D_800F8920[0][gShopStockList]) * 2].unk0 * scale,
+                              (s16)(gPanelBox.x + 0x134), (s16)(i * 16 + 0x28), 0x80);
             }
             break;
         case 1:
-            for (i = 0; i < D_8010D2D0[D_8010D34C] + 1; i++) {
+            for (i = 0; i < D_8010D2D0[gShopStockList] + 1; i++) {
                 for (j = 0; j < WS_NAME; j++) {
-                    WS_STOP(gShopReflectorNames[(D_800F8768[D_8010D34C][i] + REFLECTOR_ROW(D_8010D34C)) * 2][j])
-                    Text_DrawGlyph(gShopReflectorNames[name = (D_800F8768[D_8010D34C][i] + REFLECTOR_ROW(D_8010D34C)) * 2][j],
-                                  D_8010DAE0.x + (s16)(j * WS_STEP + 0xA4), i * 16 + 0x28, 0x20001);
+                    WS_STOP(gShopReflectorNames[(gShopReflectorStock[gShopStockList][i] + REFLECTOR_ROW(gShopStockList)) * 2][j])
+                    Text_DrawGlyph(gShopReflectorNames[name = (gShopReflectorStock[gShopStockList][i] + REFLECTOR_ROW(gShopStockList)) * 2][j],
+                                  gPanelBox.x + (s16)(j * WS_STEP + 0xA4), i * 16 + 0x28, 0x20001);
                 }
-                Shop_DrawNumber(gShopReflectorStats[price = (D_800F8768[D_8010D34C][i] + REFLECTOR_ROW(D_8010D34C)) * 2].unk0 * scale,
-                              (s16)(D_8010DAE0.x + 0x134), (s16)(i * 16 + 0x28), 0x80);
+                Shop_DrawNumber(gShopReflectorStats[price = (gShopReflectorStock[gShopStockList][i] + REFLECTOR_ROW(gShopStockList)) * 2].unk0 * scale,
+                              (s16)(gPanelBox.x + 0x134), (s16)(i * 16 + 0x28), 0x80);
             }
             break;
     }
-    r = &D_8010DAE0;
+    r = &gPanelBox;
     r->y = -0x58;
     r->w = 0xA0;
     r->h = 0x88;
-    GsSortBoxFill(r, &gOt3[D_800972FC], 0);
-    D_8010D328.x = r->x = Shop_SlidePos(arg0, 1, D_8010D322, 0x28);
-    GsSortFastSprite(&D_8010D328, &gOt2[D_800972FC], 1);
+    GsSortBoxFill(r, &gOt3[gActiveBuffer], 0);
+    gShopPictureSprite.x = r->x = Shop_SlidePos(arg0, 1, gShopSlideFrame, 0x28);
+    GsSortFastSprite(&gShopPictureSprite, &gOt2[gActiveBuffer], 1);
     r->y = -0x48;
     r->h = 0x68;
     r->w = 0x68;
-    GsSortBoxFill(r, &gOt3[D_800972FC], 0);
+    GsSortBoxFill(r, &gOt3[gActiveBuffer], 0);
 }

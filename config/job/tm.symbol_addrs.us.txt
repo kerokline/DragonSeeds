@@ -39,3 +39,4 @@ gMenuButtons = 0x800A824C;
 gModelForms = 0x800A817C;
 gPictureRects = 0x800A82D0;
 gPanelQuitFlags = 0x800A8B40;
+gTmSubStep = 0x800A8B10;

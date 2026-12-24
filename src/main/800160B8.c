@@ -61,8 +61,8 @@ s32 Cd_StartReadSectors(u8 *name, u32 *dst, s32 offset, s32 sectors) {
         return 0;
     }
     path[0] = '\\';
-    strcpy(&path[1], name + find(name, D_80010124));
-    strcat(path, D_8001012C);
+    strcpy(&path[1], name + find(name, gDeviceSeparator));
+    strcat(path, gCdVersionSuffix);
     if (CdControlB(0xE, D_80051948, 0) == 0) {
         return -1;
     }

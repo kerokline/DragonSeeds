@@ -212,7 +212,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         i = 0;
         for (j = 0; j < gCardPort[arg1].unk18; j++) {
             if (strncmp(&gCardDir[arg1][j], D_8009D754, 0xC) == 0) {
-                D_800920A0[arg1][i++] = j;
+                gCardFileDirIndex[arg1][i++] = j;
             }
         }
         gCardListCursors[arg1].unkC = i;
@@ -220,7 +220,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         n = 0;
         for (j = 0; j < gCardPort[arg1].unk18; j++) {
             if (strncmp(&gCardDir[arg1][j], D_8009D754, 0xC) == 0) {
-                D_800920A0[arg1][n++] = j;
+                gCardFileDirIndex[arg1][n++] = j;
             }
         }
         gCardListCursors[arg1].unkC = n;
@@ -244,8 +244,8 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
     case 12:
         gCardRequest.unk0 = arg1;
         strcpy(gCardRequest.unk4,
-                      (char *)&gCardDir[arg1][D_800920A0[arg1][gCardListCursors[arg1].unk4]]);
-        gCardRequest.unk20 = (u8 *)&D_800922F0[arg1][gCardListCursors[arg1].unk4];
+                      (char *)&gCardDir[arg1][gCardFileDirIndex[arg1][gCardListCursors[arg1].unk4]]);
+        gCardRequest.unk20 = (u8 *)&gCardFileInfo[arg1][gCardListCursors[arg1].unk4];
         gCardRequest.unk24 = 0x200;
         gCardRequest.unk28 = 0x80;
         gCardPort[arg1].unk1C = 3;
@@ -294,12 +294,12 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         for (i = gCardListCursors[arg1].unk4; i < gCardListCursors[arg1].unk4 + rows; i++) {
 #ifdef VERSION_JP
             for (j = 0; j < 6; j++) {
-                Text_DrawGlyph(D_800922F0[arg1][i].unk0[j], j * 16 + 0x20 + arg1 * 160,
+                Text_DrawGlyph(gCardFileInfo[arg1][i].unk0[j], j * 16 + 0x20 + arg1 * 160,
                               (i - gCardListCursors[arg1].unk4) * 16 + 0x68, 3);
             }
 #else
             for (j = 0; j < 10; j++) {
-                Text_DrawGlyph(D_800922F0[arg1][i].unk0[j], j * 8 + 0x28 + arg1 * 160,
+                Text_DrawGlyph(gCardFileInfo[arg1][i].unk0[j], j * 8 + 0x28 + arg1 * 160,
                               (i - gCardListCursors[arg1].unk4) * 16 + 0x68, 3);
             }
 #endif
@@ -307,11 +307,11 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         if ((j = gFrameCount & 8) == 0) {
             if (gCardListCursors[arg1].unk4 > 0) {
                 Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + 0x48, 0x60, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
-                GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
+                GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
             }
             if (gCardListCursors[arg1].unk4 + 4 <= gCardListCursors[arg1].unkC - 1) {
                 Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + 0x48, 0xA8, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-                GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
+                GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
             }
         }
 #ifdef VERSION_JP
@@ -319,38 +319,38 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
             Text_DrawGlyph(gMonthNames[j], j * 32 + 0x38 + arg1 * 160, 0xB0, 3);
         }
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        j = D_800922F0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk28;
+        j = gCardFileInfo[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk28;
         Num_SplitDigits(&j, buf);
         for (j = 0; j < 4; j++) {
             gSprites[0].y = 0x38;
             gSprites[0].x = j * 8 - 0x88 + arg1 * 160;
             gSprites[0].u = gDigitUv[buf[j + 4]].unk0;
             gSprites[0].v = gDigitUv[buf[j + 4]].unk2;
-            GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
+            GsSortSprite(&gSprites[0], &gOt0[gActiveBuffer], 3);
         }
-        j = D_800922F0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk2C;
+        j = gCardFileInfo[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk2C;
         Text_DrawNumber(j, arg1 * 160 + 0x48, 0xB0, 2);
         flags |= 0x80;
-        j = D_800922F0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk30;
+        j = gCardFileInfo[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk30;
         Text_DrawNumber(j, arg1 * 160 + 0x68, 0xB0, 2);
 #else
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-        j = D_800922F0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk2C - 1;
+        j = gCardFileInfo[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk2C - 1;
         for (i = 0; i < 9; i++) {
             Text_DrawGlyph(gMonthNames[j][i], i * 8 + 0x10 + arg1 * 160, 0xB1, 3);
         }
-        j = D_800922F0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk30;
+        j = gCardFileInfo[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk30;
         Text_DrawNumber(j, arg1 * 160 + 0x58, 0xB0, 2);
         Text_DrawGlyph(0x5AF, arg1 * 160 + 0x68, 0xAF, 3);
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        j = D_800922F0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk28;
+        j = gCardFileInfo[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4].unk28;
         Num_SplitDigits(&j, buf);
         for (j = 0; j < 4; j++) {
             gSprites[0].y = 0x38;
             gSprites[0].x = j * 8 - 0x30 + arg1 * 160;
             gSprites[0].u = gDigitUv[buf[j + 4]].unk0;
             gSprites[0].v = gDigitUv[buf[j + 4]].unk2;
-            GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
+            GsSortSprite(&gSprites[0], &gOt0[gActiveBuffer], 3);
         }
         flags |= 0x80;
 #endif
@@ -372,7 +372,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
             gBoxes[j].g = c;
             gBoxes[j].b = c;
         }
-        GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
+        GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         break;
     case 16:
         gPanelQuitFlags[arg1] = 0;
@@ -456,7 +456,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
     case 23:
         gCardRequest.unk0 = arg1;
         strcpy(gCardRequest.unk4,
-                      (char *)&gCardDir[arg1][D_800920A0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4]]);
+                      (char *)&gCardDir[arg1][gCardFileDirIndex[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4]]);
         gCardRequest.unk20 = (u8 *)&gSave[arg1];
         gCardRequest.unk24 = 0x1000;
         gCardRequest.unk28 = TM_SAVE_SIZE;
@@ -470,13 +470,13 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         switch (gCardPort[arg1].unk8) {
         case 0:
             strcpy(D_800863AC[arg1],
-                          (char *)&gCardDir[arg1][D_800920A0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4]]);
-            memcpy(D_8008A858[arg1], D_8009D764, TM_TITLE_LEN);
+                          (char *)&gCardDir[arg1][gCardFileDirIndex[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4]]);
+            memcpy(gSaveTitleName[arg1], D_8009D764, TM_TITLE_LEN);
             for (j = 0; j < TM_TITLE_N; j++) {
-                D_8008A858[arg1][j] = gSave[arg1].title[TM_TITLE_OFF + j];
+                gSaveTitleName[arg1][j] = gSave[arg1].title[TM_TITLE_OFF + j];
             }
             printf(D_8009D77C, D_800863AC[arg1]);
-            printf(D_8009D78C, D_8008A858[arg1]);
+            printf(D_8009D78C, gSaveTitleName[arg1]);
             sum = 0;
             p = (u8 *)&gSave[arg1];
             for (j = 0; j < gCardRequest.unk28 - 1; j++) {
@@ -501,7 +501,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
     case 25:
         gCardRequest.unk0 = arg1;
         strcpy(gCardRequest.unk4,
-                      (char *)&gCardDir[arg1][D_800920A0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4]]);
+                      (char *)&gCardDir[arg1][gCardFileDirIndex[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4]]);
         gCardRequest.unk20 = (u8 *)&gSave[arg1];
         gCardRequest.unk28 = TM_SAVE_SIZE;
         gCardRequest.unk24 = 0;
@@ -515,13 +515,13 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         switch (gCardPort[arg1].unk8) {
         case 0:
             strcpy(D_800863AC[arg1],
-                          (char *)&gCardDir[arg1][D_800920A0[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4]]);
-            memcpy(D_8008A858[arg1], D_8009D764, TM_TITLE_LEN);
+                          (char *)&gCardDir[arg1][gCardFileDirIndex[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4]]);
+            memcpy(gSaveTitleName[arg1], D_8009D764, TM_TITLE_LEN);
             for (j = 0; j < TM_TITLE_N; j++) {
-                D_8008A858[arg1][j] = gSave[arg1].title[TM_TITLE_OFF + j];
+                gSaveTitleName[arg1][j] = gSave[arg1].title[TM_TITLE_OFF + j];
             }
             printf(D_8009D7BC, D_800863AC[arg1]);
-            printf(D_8009D7CC, D_8008A858[arg1]);
+            printf(D_8009D7CC, gSaveTitleName[arg1]);
             sum = 0;
             p = (u8 *)&gSave[arg1];
             for (j = 0; j < gCardRequest.unk28 - 1; j++) {
@@ -630,7 +630,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
             }
             gSprites[1].y += c;
         }
-        GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 5);
+        GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 5);
         switch (gCardPanels[arg1].unk1C) {
         case 2:
             for (i = 0; i < 2; i++) {

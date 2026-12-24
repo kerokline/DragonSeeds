@@ -17,10 +17,10 @@ void Shop_DrawHost(void) {
         Shop_DrawFace(gSprites[8], gSprites[9]);
     }
     if (gSprites[7].x != 0x100) {
-        GsSortFastSprite(&gSprites[7], &gOt3[D_800972FC], 0);
+        GsSortFastSprite(&gSprites[7], &gOt3[gActiveBuffer], 0);
     }
     if (gSprites[7].x == 0) {
-        p = &D_8010DAB8;
+        p = &gShopDlgWindow;
         SetPolyG4(p);
         SetSemiTrans(p, 1);
         SetShadeTex(p, 1);
@@ -44,6 +44,6 @@ void Shop_DrawHost(void) {
         p->r3 = 0;
         p->g3 = 0;
         p->b3 = 0;
-        GsSortPoly(p, &gOt3[D_800972FC], 0);
+        GsSortPoly(p, &gOt3[gActiveBuffer], 0);
     }
 }

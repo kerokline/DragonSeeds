@@ -42,7 +42,7 @@ typedef struct {
 typedef struct {
     s16 unk0;
 } BufferNo;
-#define BUFFER_NO (((BufferNo *)&D_800972FC)->unk0)
+#define BUFFER_NO (((BufferNo *)&gActiveBuffer)->unk0)
 
 /* US 0x800B15B4 */
 void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], BeamGt3 *tp, s16 nquad,

@@ -61,8 +61,8 @@ static int Length(int x, int y, int z)
 /* GsSetDrawBuffClip: put the clip area in the active buffer. */
 static void SetClip(void)
 {
-    D_80097278.clip.x = (s16)(gGs.clip.x + D_80097260[D_800972FC]);
-    D_80097278.clip.y = (s16)(gGs.clip.y + D_80097264[D_800972FC]);
+    D_80097278.clip.x = (s16)(gGs.clip.x + D_80097260[gActiveBuffer]);
+    D_80097278.clip.y = (s16)(gGs.clip.y + D_80097264[gActiveBuffer]);
     D_80097278.clip.w = gGs.clip.w;
     D_80097278.clip.h = gGs.clip.h;
     LibGpu_PutDrawEnv(&D_80097278);
@@ -75,12 +75,12 @@ static void SetOffset(void)
     if (gGs.offsetInGpu != 0) {
         gGs.position[0] = 0;
         gGs.position[1] = 0;
-        D_80097278.ofs[0] = (s16)(gGs.origin[0] + D_80097260[D_800972FC]);
-        D_80097278.ofs[1] = (s16)(gGs.origin[1] + D_80097264[D_800972FC]);
+        D_80097278.ofs[0] = (s16)(gGs.origin[0] + D_80097260[gActiveBuffer]);
+        D_80097278.ofs[1] = (s16)(gGs.origin[1] + D_80097264[gActiveBuffer]);
         LibGpu_PutDrawEnv(&D_80097278);
     } else {
         /* The library uses the buffer that is not active in this mode. */
-        int buffer = D_800972FC == 0;
+        int buffer = gActiveBuffer == 0;
 
         gGs.position[0] = (s16)(gGs.origin[0] + D_80097260[buffer]);
         gGs.position[1] = (s16)(gGs.origin[1] + D_80097264[buffer]);
@@ -146,7 +146,7 @@ void Psx_GsInitGraph(int width, int height, int flags, int dither, int rgb24)
     Psx_SetFarColor(0, 0, 0);
     gGs.position[0] = 0;
     gGs.position[1] = 0;
-    D_800972FC = 0;
+    gActiveBuffer = 0;
     StartPicture(width, height);
     SetClip();
     SetOffset();
@@ -210,21 +210,21 @@ void Psx_GsSetOrign(int x, int y)
 
 int Psx_GsGetActiveBuff(void)
 {
-    return D_800972FC;
+    return gActiveBuffer;
 }
 
 /* Show the active buffer, and draw in the other one. */
 void Psx_GsSwapDispBuff(void)
 {
-    D_800972D8.disp.x = D_80097260[D_800972FC];
-    D_800972D8.disp.y = D_80097264[D_800972FC];
+    D_800972D8.disp.x = D_80097260[gActiveBuffer];
+    D_800972D8.disp.y = D_80097264[gActiveBuffer];
     Psx_PutDispEnv(&D_800972D8);
     Psx_SetDispMask(1);
     gGs.frameCount++;
     if (gGs.frameCount == 0) {
         gGs.frameCount = 1;
     }
-    D_800972FC = D_800972FC == 0;
+    gActiveBuffer = gActiveBuffer == 0;
     SetClip();
     SetOffset();
 }
@@ -279,13 +279,13 @@ GsOT *Psx_GsSortOt(GsOT *from, GsOT *to)
 /* Clear the active buffer before the packets of TABLE. */
 void Psx_GsSortClear(int r, int g, int b, GsOT *table)
 {
-    ClearPacket *packet = &gGs.clear[D_800972FC];
+    ClearPacket *packet = &gGs.clear[gActiveBuffer];
 
     packet->r = (u8)r;
     packet->g = (u8)g;
     packet->b = (u8)b;
-    packet->x = D_80097260[D_800972FC];
-    packet->y = D_80097264[D_800972FC];
+    packet->x = D_80097260[gActiveBuffer];
+    packet->y = D_80097264[gActiveBuffer];
     /* A pixel of 24 bits uses 1.5 pixels of the VRAM. */
     packet->w = (s16)(D_800972D8.isrgb24 ? gGs.width * 3 / 2 : gGs.width);
     packet->h = (s16)gGs.height;

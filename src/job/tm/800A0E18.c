@@ -133,11 +133,11 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
         if (i == 0) {
             if (gTradeOffers[arg1].cursor[1] > 0) {
                 Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + 0x48, 0x60, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
-                GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
+                GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
             }
             if (gTradeOffers[arg1].cursor[1] + 4 < 17) {
                 Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + 0x48, 0xA8, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-                GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
+                GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
             }
         }
         Box_Set(1, 0x50000000, arg1 * 160 - 0x80, -0x78, 0x60, 0x10, 0x96, 0x32, 0);
@@ -152,7 +152,7 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
         gBoxes[i].r = n;
         gBoxes[i].g = n;
         gBoxes[i].b = n;
-        GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
+        GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         break;
     case 3:
         gTradeOffers[arg1].slot = gTradeOffers[arg1].cursor[0] + gTradeOffers[arg1].cursor[1];
@@ -227,9 +227,9 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
             i = D_800A8AC0[arg1].unk0 * 16;
             x = i + 0x24;
             Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + x, 0x98, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
-            GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
+            GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
             Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + x, 0xB0, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-            GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
+            GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
         }
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
@@ -281,12 +281,12 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
             } else {
                 gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x30;
             }
-            GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
             Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[i + 2].x + arg1 * 160,
                           gMenuButtons[i + 2].y, gMenuButtons[i + 2].w, gMenuButtons[i + 2].h,
                           gMenuButtons[i + 2].u, gMenuButtons[i + 2].v, 0x3B0, 0x1E0);
             gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x40;
-            GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
         }
         break;
     default:

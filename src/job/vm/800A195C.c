@@ -83,11 +83,11 @@ void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
         gBoxes[j].g = n;                     \
         gBoxes[j].b = n;                     \
     }                                               \
-    GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4)
+    GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4)
 
 #define ARROW(x, y, v)                                                               \
     Sprite_Set(1, 0, 0x300, 0x100, 0, x, y, 8, 8, 0xD8, v, 0x380, 0x1E4);         \
-    GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3)
+    GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3)
 
 /* US 0x800A195C (JOB/VM.X) */
 s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
@@ -333,9 +333,9 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             Text_DrawGlyph(D_800AAEA0[gDuelCursors[arg1][4]], D_800AAE94[1] + arg1 * 160 + PARTS_MARK_X, 0x80, 3);
             if ((j = gFrameCount & 8) == 0) {
                 Sprite_Set(3, 0, 0x300, 0x100, 0, arg1 * 160 + 0x20, 0x84, 8, 8, 0xD8, 0x80, 0x380, 0x1E4);
-                GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
+                GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
                 Sprite_Set(3, 0, 0x300, 0x100, 0, arg1 * 160 + 0x78, 0x84, 8, 8, 0xD8, 0x88, 0x380, 0x1E4);
-                GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
+                GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
             }
             {
                 s32 t;
@@ -365,7 +365,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 }
                 if (gDuelCursors[arg1][1] + 4 <= gDuelCursors[arg1][3] - 1) {
                     Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + 0x48, 0xD8, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-                    GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
+                    GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
                 }
             }
             if (gDuelCursors[arg1][3] > 0) {
@@ -455,9 +455,9 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             Text_DrawGlyph(D_800AAEA0[gDuelCursors[arg1][4]], D_800AAE94[1] + arg1 * 160 + SKILL_MARK_X, 0x80, 3);
             if ((j = gFrameCount & 8) == 0) {
                 Sprite_Set(3, 0, 0x300, 0x100, 0, arg1 * 160 + SKILL_LEFT_X, 0x84, 8, 8, 0xD8, 0x80, 0x380, 0x1E4);
-                GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
+                GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
                 Sprite_Set(3, 0, 0x300, 0x100, 0, arg1 * 160 + SKILL_RIGHT_X, 0x84, 8, 8, 0xD8, 0x88, 0x380, 0x1E4);
-                GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
+                GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
             }
             {
                 s32 t;
@@ -487,7 +487,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 }
                 if (gDuelCursors[arg1][1] + 4 <= gDuelCursors[arg1][3] - 1) {
                     Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + 0x48, 0xD8, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
-                    GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
+                    GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
                 }
             }
             if (gDuelCursors[arg1][3] > 0) {
@@ -629,14 +629,14 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 gSprites[6].g = 0x30;
                 gSprites[6].r = 0x30;
             }
-            GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
             Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[j + 2].x + arg1 * 160, gMenuButtons[j + 2].y,
                           gMenuButtons[j + 2].w, gMenuButtons[j + 2].h, gMenuButtons[j + 2].u,
                           gMenuButtons[j + 2].v, 0x3B0, 0x1E0);
             gSprites[6].b = 0x40;
             gSprites[6].g = 0x40;
             gSprites[6].r = 0x40;
-            GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
         }
         Dragon_DrawName(arg1, gDuelWagers[arg1].unk18);
         if (gDuelWagers[arg1].unk24 & 1) {

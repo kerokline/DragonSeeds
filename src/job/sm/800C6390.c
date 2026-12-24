@@ -15,10 +15,10 @@ void JunkShop_RunStep(void) {
 #ifndef VERSION_JP
     if (gPadPaused == 0) {
         D_8010D350 = gShopSlideStep;
-        D_8010D351 = D_8010D322;
+        D_8010D351 = gShopSlideFrame;
     } else {
         gShopSlideStep = D_8010D350;
-        D_8010D322 = D_8010D351;
+        gShopSlideFrame = D_8010D351;
     }
 #endif
     if (gFade.unk6 == 0 && gFade.unk0 == 0) {

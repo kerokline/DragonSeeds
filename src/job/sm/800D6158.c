@@ -108,7 +108,7 @@ s32 Biobank_DrawRemake(void) {
             p.y2 = w + (s16)(y + 0x10);
             p.x3 = w + (s16)(x + 0x10);
             p.y3 = w + (s16)(y + 0x10);
-            GsSortPoly(&p, &gOt2[D_800972FC], side);
+            GsSortPoly(&p, &gOt2[gActiveBuffer], side);
         }
     }
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);

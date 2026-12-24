@@ -14,7 +14,7 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
     if (gCommandInput[arg0][arg1] == -1) {
         if (!(rand() & 0x1F) || gCommandInput[arg0 ^ 1][1] != -1) {
             r = rand() & 0x3FF;
-            level = (D_8008D610[15] >> (arg0 * 16)) & 0xFFFF;
+            level = (gBattleState[15] >> (arg0 * 16)) & 0xFFFF;
             j = 0;
             if ((s16)level < 0) {
                 level = 0;
@@ -22,8 +22,8 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
             if ((s16)level >= 3) {
                 level = 2;
             }
-            v = (D_800EE5B8[arg0 ^ 1].unk4 == 0) * 2;
-            if (D_800EE5B8[arg0].unk4 == 0) {
+            v = (gFighterStats[arg0 ^ 1].unk4 == 0) * 2;
+            if (gFighterStats[arg0].unk4 == 0) {
                 v++;
             }
             for (; gCommandInput[arg0][arg1] <= 0; j++) {
@@ -31,28 +31,28 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
                 if (r < 0) {
                     gCommandInput[arg0][arg1] = D_800C7F40[j];
                     if (j == 0) {
-                        D_8008D610[15] -= 1 << (arg0 * 16);
+                        gBattleState[15] -= 1 << (arg0 * 16);
                     }
                     if (j == 1) {
-                        D_8008D610[15] += 1 << (arg0 * 16);
+                        gBattleState[15] += 1 << (arg0 * 16);
                     }
                 }
             }
             if (arg1 != 0) {
                 if (gCommandInput[arg0][0] == 1 && gCommandInput[arg0][1] == 2) {
                     gCommandInput[arg0][1] = -1;
-                    D_8008D610[15] -= 1 << (arg0 * 16);
+                    gBattleState[15] -= 1 << (arg0 * 16);
                 }
                 if (gCommandInput[arg0][0] == 2 && gCommandInput[arg0][1] == 1) {
                     gCommandInput[arg0][1] = -1;
-                    D_8008D610[15] += 1 << (arg0 * 16);
+                    gBattleState[15] += 1 << (arg0 * 16);
                 }
                 if (gCommandInput[arg0][0] == 2 && gCommandInput[arg0][1] == 3) {
                     gCommandInput[arg0][1] = -1;
                 }
                 if (gCommandInput[arg0][0] == 3 && gCommandInput[arg0][1] == 1) {
                     gCommandInput[arg0][1] = -1;
-                    D_8008D610[15] += 1 << (arg0 * 16);
+                    gBattleState[15] += 1 << (arg0 * 16);
                 }
             }
         }
@@ -60,7 +60,7 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
     if (gBattleFlags & D_800C7F5C[arg0 ^ 1]) {
         if (arg2 == 0 && gCommandInput[arg0 ^ 1][1] != -1) {
             FighterStatus *hp = gFighterStatus;
-            FighterStats *stats = D_800EE5B8;
+            FighterStats *stats = gFighterStats;
 
             level = hp[arg0 ^ 1].unk0 * 100 / stats[arg0 ^ 1].unkC;
             if (D_800C8D20[D_800EE0C0[0]] < level && (rand() & 0xFF) < D_800C8D18[D_800EE0C0[0]]) {
@@ -70,13 +70,13 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
         }
     }
     if (arg2 != 0 && gCommandInput[arg0 ^ 1][1] != -1) {
-        D_8008D610[15] = D_8008D610[2] + (D_8008D610[2] << 16);
-        idx = (D_800EE5B8[arg0 ^ 1].unk4 == 0) * 2;
-        if (D_800EE5B8[arg0].unk4 == 0) {
+        gBattleState[15] = gBattleState[2] + (gBattleState[2] << 16);
+        idx = (gFighterStats[arg0 ^ 1].unk4 == 0) * 2;
+        if (gFighterStats[arg0].unk4 == 0) {
             idx++;
         }
-        level = (D_8008D610[15] >> (arg0 * 16)) & 0xFFFF;
-        if (gBattleSetup.unk2 == 0 && D_8008D610[0] < 900) {
+        level = (gBattleState[15] >> (arg0 * 16)) & 0xFFFF;
+        if (gBattleSetup.unk2 == 0 && gBattleState[0] < 900) {
             arg2 = 3;
         }
         for (k = 0; k < 2; k++) {
@@ -95,11 +95,11 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
                     gCommandInput[arg0][k] = D_800C7F40[j];
                     if (j == 0) {
                         level--;
-                        D_8008D610[15] -= 1 << (arg0 * 16);
+                        gBattleState[15] -= 1 << (arg0 * 16);
                     }
                     if (j == 1) {
                         level++;
-                        D_8008D610[15] += 1 << (arg0 * 16);
+                        gBattleState[15] += 1 << (arg0 * 16);
                     }
                 }
             }

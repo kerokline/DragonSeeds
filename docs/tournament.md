@@ -524,7 +524,7 @@ Globals and proposed C types:
 | `gWdcOpponents` | `s16[6][2][4]` |
 | `gTournamentStatSpread` | `s16[4][8]` |
 | `gTournamentLossDivisors`, `D_800F1334` | `u8[4]` |
-| `D_800E4694` | `u8[12][6]` |
+| `gModelForms` | `u8[12][6]` |
 | `gWeaponStats`, `gReflectorStats` | the 12-byte `Tbl` of `800BF310.c`, read as bytes at 2, 4 and `0xA` |
 | `D_800EEF60`, `D_800EC084`, `D_800ECB60`, `D_800EC404`, `D_800EB3F8`, `D_800F0008`, `D_800F0AFC` | `u16 *[]` (pointer tables of lines) |
 | `D_800EF040` | `s8[][2]` |
@@ -535,7 +535,7 @@ Look-alike matched code to start from:
   setup: `Snd_LoadBgm`, `File_Load`, the `D_8010D230` clear loop
   (15 words, from 14 down), `Box_Set`, `Dlg_InitWindow`, the
   `Sprite_Set` calls, and the `switch (gSceneState[1])` with
-  fall-through and a default that writes the map cursor and `D_8008A778`.
+  fall-through and a default that writes the map cursor and `gSmScene`.
   Its frame epilogue calls `Dlg_AnimateFace` and `Portrait_Draw` as the
   tournament does.
 - The dialogue steps (show a line with `Dlg_DrawText(line, 8, 0xB0, -1,

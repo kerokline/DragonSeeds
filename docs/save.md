@@ -32,7 +32,7 @@ PsyQ object signatures, [`sdk.md`](sdk.md)).
 |---|---|---|---|
 | `0x000` | 4 | the bytes `0x53`, `0x43`, `0x13`, `0x01` | constants |
 | `0x004` | 27 | a Shift-JIS title prefix (the bytes are `0x82xx` pairs) | `0x8009D9F8` |
-| after the prefix | | a title string, added with `strcat` (`0x80049DB0`) | `D_8008A858` |
+| after the prefix | | a title string, added with `strcat` (`0x80049DB0`) | `gSaveTitleName` (`0x8008A858`) |
 | `0x044` | `0x1C` | zero (`bzero`, `0x80049C60`) | |
 | `0x060` | `0x20` | 32 bytes | `0x800DD97C` |
 | `0x080` | `0x80` | 128 bytes | `0x800DD9A8` (`0x800DD97C + 0x2C`) |
@@ -49,7 +49,7 @@ are the three icon frames (16 by 16 pixels, 4 bits each). The sizes agree
 with this.
 
 TM reads the title back from the save block for its debug print
-(`src/job/tm/8009E1E8.c`, `D_8008A858` and `TM_TITLE_OFF`).
+(`src/job/tm/8009E1E8.c`, `gSaveTitleName` and `TM_TITLE_OFF`).
 
 The setup of `Save_Run` (`0x800A84C0`-`0x800A8508`) also copies 8 bytes
 from `0x80088690` to save offset `0xFE7` and 4 bytes from `0x8008A718` to
@@ -144,7 +144,7 @@ of each sum. DM `0x800A35B4` copies the sums in its state 21. Session offset
 `0x40` (`D_800863A0`) is 1 while the game has no file. A new game sets it to
 1. A load and a good save set it to 0.
 
-The title suffix `D_8008A858` is the player's name as two-byte characters
+The title suffix `gSaveTitleName` is the player's name as two-byte characters
 (`gPlayerNameString` `0x800C2698`).
 
 ## The state machine
@@ -167,7 +167,7 @@ Read so far:
 | 12, 13 | `0x800A964C` | Write the same block again, with command 2 and file offset `0x1000`, and wait. No error goes to state 100. An error goes to state 30 |
 | 20, 21 | | Format the card (command 4) and wait |
 | 30 | `0x800A9AA4` | Show an error message |
-| 31-39 | | List the files of this game (`D_800920A0`) by name, and select one |
+| 31-39 | | List the files of this game (`gCardFileDirIndex` (`0x800920A0`)) by name, and select one |
 | 40, 41 | | Delete the selected file (command 7). Then state 8 writes a new file |
 | 42 | | Show a message after a file list that could not be read |
 | 100 | `0x800AA32C` | Leave |
@@ -234,7 +234,7 @@ Globals, with proposed C types: `D_8010D180` and `D_8010D184` (`s32`),
 `D_8010D170` (`s32`, port), `D_8010D100` (`s32[4]`), `D_8010D0F8` (`u8`,
 the sum), `gCardRequest` (the request struct `D_8008D800_t` of
 `src/job/tm/8009E1E8.c`), `gCardPort` (`D_8008D770_t[2]` of the same file),
-`gCardDir` (`Entry28[2][15]`), `D_800920A0` (a list of file indexes for
+`gCardDir` (`Entry28[2][15]`), `gCardFileDirIndex` (a list of file indexes for
 each port), `gSave` (the save block).
 
 Siblings to start from: the TM load `src/job/tm/8009E1E8.c` has the same

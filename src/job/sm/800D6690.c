@@ -24,12 +24,12 @@ void Lab_Explain(s32 *arg0) {
     if (gFade.unk6 == 0 && gFade.unk0 == 0 && gDlgLineDone != 0) {
         if (gSprites[6].r == 0x80 && (gDlgTextDone != 0 || gDlgTextHasMore != 0)) {
 #endif
-            D_8010DB20.h = D_8010DB20.w = 0x10;
-            D_8010DB20.v = 0x90;
-            D_8010DB20.x = 8;
-            D_8010DB20.y = 0x58;
-            D_8010DB20.u = (gFrameCount * 2 & 0x10) - 0x20;
-            GsSortSprite(&D_8010DB20, &gOt1[D_800972FC], 1);
+            gDlgNextIconSprite.h = gDlgNextIconSprite.w = 0x10;
+            gDlgNextIconSprite.v = 0x90;
+            gDlgNextIconSprite.x = 8;
+            gDlgNextIconSprite.y = 0x58;
+            gDlgNextIconSprite.u = (gFrameCount * 2 & 0x10) - 0x20;
+            GsSortSprite(&gDlgNextIconSprite, &gOt1[gActiveBuffer], 1);
         }
         if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && gShopMenuOpen != 0) {
             Snd_PlaySe(3);

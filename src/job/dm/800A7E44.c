@@ -13,6 +13,6 @@ void Prologue_DrawPicture3(void) {
         gPrologueSprites[1].unk8 = 0x100 - i * 192;
         gPrologueSprites[1].unk4 = i * 256 - 0xA0;
         gPrologueSprites[1].unk6 = -0x78;
-        GsSortFastSprite(&gPrologueSprites[1], &gOt3[D_800972FC], 1);
+        GsSortFastSprite(&gPrologueSprites[1], &gOt3[gActiveBuffer], 1);
     }
 }

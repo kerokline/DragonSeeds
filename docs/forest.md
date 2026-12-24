@@ -54,7 +54,7 @@ The setup (when `D_8008A77A` is not 0) is the same as in
 | 20-21 | `0x800B6FE8`, `0x800B7008` | A line that asks the player to come back when ready | 4 |
 | 22 | `0x800B70B4` | `Forest_PickWildDragons(1, D_8010D258)` selects the three wild dragons | 23 |
 | 23 | `0x800B70EC` | The catch, with its own sub-states (below) | 4 |
-| 100 | `0x800B80C0` | Call `Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0)`: one 3-hour step. Then go to scene 1, the town map (`D_8008A778` = `0x10001`) | |
+| 100 | `0x800B80C0` | Call `Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0)`: one 3-hour step. Then go to scene 1, the town map (`gSmScene` (`0x8008A778`) = `0x10001`) | |
 
 In state 14, the function stores `Rng_Range(5)` to `D_8010D234`. No code
 in the function reads that value before state 2 sets it again.
@@ -358,7 +358,7 @@ conditions of the catch. It does not name the `0xC4E` flag.
 | Size | `0x2290` bytes, 2212 instructions (`nonmatching Forest_Run, 0x2290`) |
 | Frame | `0x60` bytes. Saves `$ra`, `$fp`, `$s7`-`$s0` at `0x5C` down to `0x38`. Stack arguments at `0x10`-`0x30` |
 | Jump tables | `jtbl_8009DE80` (24 cases, states 0-23), `jtbl_8009DEE0` (16 cases, catch sub-states), both in `sm_rodata_2D0.rodata.s` |
-| Shared exit | All states end at `.L800B80F0`-`.L800B813C`, a loop that calls `GsSortSprite(&D_80092290[i], gOt3[D_800972FC], 1)` (`gOt3` is `0x8008A7D8`) (`0x80035610`) for `i` 0 and 1, as in `ForestFarewell_Run` |
+| Shared exit | All states end at `.L800B80F0`-`.L800B813C`, a loop that calls `GsSortSprite(&D_80092290[i], gOt3[gActiveBuffer], 1)` (`gOt3` is `0x8008A7D8`) (`0x80035610`) for `i` 0 and 1, as in `ForestFarewell_Run` |
 
 Callees: `File_Load` (`0x800168F4`), `Box_Set` (`0x8001AF50`),
 `Dlg_InitWindow` (`0x800197AC`), `Sprite_Set` (`0x8001AE4C`) (9 calls),
@@ -392,7 +392,7 @@ Globals, with proposed C types:
 | `D_800DFD50` | `s16[464][10]` | the names, as in `Forest_DrawWildStatus` |
 | `gSpeciesNames` | `s16[][12]` | the species names, as in `Dragon_DrawSummary` (`0x800A18AC`) |
 | `gTypeNames` (`0x800DDBA8`) | `s16[][7]` | the attribute names, as in `Forest_DrawWildStatus` |
-| `D_800E4694` | `u8[12][6]` | the form table |
+| `gModelForms` | `u8[12][6]` | the form table |
 | `D_800F1938` | `u16 *[5]` | greetings |
 | `D_800F321C` | `u16 *[4]` | topics |
 | `D_800F3530`, `D_800F3540`, `D_800F3550` | `u8 *[4]`, `s32[4]`, `s32[4][4]` | the menus |

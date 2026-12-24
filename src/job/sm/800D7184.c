@@ -5,8 +5,8 @@ void Lab_RunRoom(void);
 
 /* US 0x800D7184 */
 void Lab_Run(void) {
-    if (D_8008A778.s.unk2 != 0) {
-        D_8008A778.s.unk2 = 0;
+    if (gSmScene.s.unk2 != 0) {
+        gSmScene.s.unk2 = 0;
         gLabRoom = 0x80000000;
     }
     Lab_RunRoom();

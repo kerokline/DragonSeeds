@@ -21,13 +21,13 @@ The main loop is `Game_Main` (`0x80012F08`, matched,
 `src/main/80012F08.c`). Each pass ends with a wait, then
 `GsSwapDispBuff`:
 
-- `D_800884A4` is not 0: the loop calls `VSync(2)`, and `GsSortClear`
+- `gNormalSpeed` (`0x800884A4`) is not 0: the loop calls `VSync(2)`, and `GsSortClear`
   clears the picture.
-- `D_800884A4` is 0: the loop calls `VSync(3)`. It does not clear the
+- `gNormalSpeed` is 0: the loop calls `VSync(3)`. It does not clear the
   picture. It sorts one box of 320 by 240 with the attribute `0x60000000`
   and the color `0x40`, `0x40`, `0x40`.
 
-Only `Battle_EvadeCircle` (VS `0x800BCDE0`, matched) sets `D_800884A4`
+Only `Battle_EvadeCircle` (VS `0x800BCDE0`, matched) sets `gNormalSpeed`
 to 0 in the matched C. It sets a count of 20 at the same time, and it
 sets the word to -1 again when the count is below 0. That is 21 passes.
 
@@ -45,15 +45,15 @@ The script counts the vblanks between two calls of `GsSwapDispBuff` from
 - 23 passes took more: from 8 to 1,201 vblanks, each one alone, at a
   change of scene. These are loads and movies (**inferred**: the movie
   code has its own loop, `VSync(3)` in `src/job/dm/800A89C4.c`).
-- `D_800884A4` was not 0 in any pass.
+- `gNormalSpeed` was not 0 in any pass.
 - The same sequence came again after about 15,800 vblanks.
 
 **Run 2: a window, a person played to a battle and one evade.**
 
 | Passes | Vblanks | Where |
 |---|---|---|
-| 653 | 2 | the battle overlay in memory, `D_800884A4` not 0 |
-| 21 | 3 | the battle overlay in memory, `D_800884A4` 0 |
+| 653 | 2 | the battle overlay in memory, `gNormalSpeed` not 0 |
+| 21 | 3 | the battle overlay in memory, `gNormalSpeed` 0 |
 | 2,419 | 2 | other scenes |
 | 2 | 3 | other scenes, each pass alone |
 
@@ -70,7 +70,7 @@ are 63 vblanks, about one second.
   vblanks in other scenes are not explained. The cause can be the game or
   the window of the emulator.
 - The script does not know which scene is on the screen. It knows the
-  mode word, one word of overlay code, and `D_800884A4`.
+  mode word, one word of overlay code, and `gNormalSpeed`.
 - The Training Center and the other scenes of `SM.X` are not measured.
   The open point in [`training.md`](training.md) (the unit of the muscle
   game) stays open.

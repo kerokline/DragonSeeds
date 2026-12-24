@@ -146,30 +146,30 @@ void Battle_Init(void) {
     for (i = 0; i < 2; i++) {
         /* REFACTOR(view): the setup as an array of s16. */
         q = (s16 *)&gBattleSetup + i;
-        D_800EE5B8[i].unk0 = RECI(i, q[4])->unk2;
-        D_800EE5B8[i].unkC = RECI(i, q[4])->unk3A;
-        D_800EE5B8[i].unk1C = (s16)((s16)RECI(i, q[4])->unk62 / 5);
-        D_800EE5B8[i].unk24 = RECI(i, q[4])->unk64;
-        D_800EE5B8[i].unk8 = (s16)((s16)RECI(i, q[4])->unk46 / 7);
-        D_800EE5B8[i].unk4 = RECI(i, q[4])->unk60;
-        D_800EE5B8[i].unk2C = RECI(i, q[4])->unk78;
-        D_800EE5B8[i].unk30 = 100 - RECI(i, q[4])->unk76;
-        D_800EE5B8[i].unk28 = RECI(i, q[4])->unk72;
-        D_800EE5B8[i].unk34 = -1;
-        D_800EE5B8[i].unk38 = RECI(i, q[4])->unk7C;
-        if (D_800EE5B8[i].unk38 >= 10) {
-            D_800EE5B8[i].unk38 -= 10;
+        gFighterStats[i].unk0 = RECI(i, q[4])->unk2;
+        gFighterStats[i].unkC = RECI(i, q[4])->unk3A;
+        gFighterStats[i].unk1C = (s16)((s16)RECI(i, q[4])->unk62 / 5);
+        gFighterStats[i].unk24 = RECI(i, q[4])->unk64;
+        gFighterStats[i].unk8 = (s16)((s16)RECI(i, q[4])->unk46 / 7);
+        gFighterStats[i].unk4 = RECI(i, q[4])->unk60;
+        gFighterStats[i].unk2C = RECI(i, q[4])->unk78;
+        gFighterStats[i].unk30 = 100 - RECI(i, q[4])->unk76;
+        gFighterStats[i].unk28 = RECI(i, q[4])->unk72;
+        gFighterStats[i].unk34 = -1;
+        gFighterStats[i].unk38 = RECI(i, q[4])->unk7C;
+        if (gFighterStats[i].unk38 >= 10) {
+            gFighterStats[i].unk38 -= 10;
         }
-        D_800EE5B8[i].unk3C = RECI(i, q[4])->unk7E;
+        gFighterStats[i].unk3C = RECI(i, q[4])->unk7E;
         gCommandInput[i][0] = -1;
         gCommandInput[i][1] = -1;
         gVibration[i].unk0 = -1;
         gVibration[i].unk4 = -1;
         gFxSeq[i] = -1;
         gAiMood[i] = -1;
-        gFighterStatus[i].unk0 = D_800EE5B8[i].unkC;
-        gFighterStatus[i].unk4 = D_800EE5B8[i].unk8;
-        gFighterStatus[i].unk8 = D_800EE5B8[i].unk2C;
+        gFighterStatus[i].unk0 = gFighterStats[i].unkC;
+        gFighterStatus[i].unk4 = gFighterStats[i].unk8;
+        gFighterStatus[i].unk8 = gFighterStats[i].unk2C;
         gFighterStatus[i].unkC = 0;
         gFighterStatus[i].unk10 = 0;
         gFighterStatus[i].unk14 = 0;
@@ -182,23 +182,23 @@ void Battle_Init(void) {
     }
     Fighter_InitModels();
     gBattleTurn = 0;
-    D_8008D610[2] = 1;
-    D_8008D610[3] = 0;
-    D_8008D610[4] = 0;
-    D_8008D610[15] = 0x10001;
-    D_8008D610[5] = 0xC80;
-    D_8008D610[6] = 0xDAC;
-    D_8008D610[10] = 0xC80;
+    gBattleState[2] = 1;
+    gBattleState[3] = 0;
+    gBattleState[4] = 0;
+    gBattleState[15] = 0x10001;
+    gBattleState[5] = 0xC80;
+    gBattleState[6] = 0xDAC;
+    gBattleState[10] = 0xC80;
     gCamMode = 0;
-    D_8008D610[11] = 0;
-    D_8008D610[12] = 0;
-    D_8008D610[13] = 0;
-    D_8008D610[14] = 0;
-    D_8008D610[16] = 0;
-    D_8008D610[17] = 0;
-    D_8008D610[18] = 0;
-    D_800EDB80.unk8 = 0xDAC;
-    D_800EDB80.unkC = 0;
+    gBattleState[11] = 0;
+    gBattleState[12] = 0;
+    gBattleState[13] = 0;
+    gBattleState[14] = 0;
+    gBattleState[16] = 0;
+    gBattleState[17] = 0;
+    gBattleState[18] = 0;
+    gCamSwing.unk8 = 0xDAC;
+    gCamSwing.unkC = 0;
     gCamOrbit.rot.vx = 0;
     gCamOrbit.rot.vy = 0x6E8;
     gCamOrbit.rot.vz = 0;
@@ -211,8 +211,8 @@ void Battle_Init(void) {
 #endif
     D_800EDBF8 = 0;
     gBattleFlags = 0x02000003;
-    D_8008D610[8] = gCamView.vrx;
-    D_8008D610[9] = gCamView.vrz;
+    gBattleState[8] = gCamView.vrx;
+    gBattleState[9] = gCamView.vrz;
     if (VS_MODE == 3) {
         gBattleFlags = 0x03000003;
         D_800EE0E8[0] = 0;
@@ -244,5 +244,5 @@ void Battle_Init(void) {
         gBattleFlags |= 4;
     }
 #endif
-    D_8008D610[0] = 0xE10;
+    gBattleState[0] = 0xE10;
 }

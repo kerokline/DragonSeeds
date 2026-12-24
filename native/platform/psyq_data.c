@@ -13,5 +13,5 @@ s16 D_80097260[2];          /* the drawing offset of each frame buffer, x */
 s16 D_80097264[2];          /* the drawing offset of each frame buffer, y */
 DRAWENV D_80097278;         /* the drawing environment of LIBGS */
 DISPENV D_800972D8;         /* the display environment of LIBGS */
-s16 D_800972FC;             /* the index of the active frame buffer */
+s16 gActiveBuffer;             /* the index of the active frame buffer */
 u8 *D_80097480;             /* the address of the next packet */

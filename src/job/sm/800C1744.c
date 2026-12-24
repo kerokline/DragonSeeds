@@ -54,7 +54,7 @@ check:
             }
         } else if (gDlgTextDone != 0) {
             Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);
-            D_8008A778.w = 0x10001;
+            gSmScene.w = 0x10001;
         }
     }
 }

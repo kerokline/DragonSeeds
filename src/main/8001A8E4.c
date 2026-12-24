@@ -8,7 +8,7 @@ void SsSeqReplay(s16 arg0);
 void Snd_ResumeBgm(s16 arg0) {
     u8 t = gSoundOptions.unk0[1];
 
-    SsSeqSetVol(D_800922E8[3], t, t);
+    SsSeqSetVol(gSeqIds[3], t, t);
     SsSeqReplay(arg0);
 #ifndef VERSION_JP
     gSndActive |= 2;

@@ -39,32 +39,32 @@ void Trade_Offer(void) {
     if (gTmStep.s.unk2 != 0) {
         Trade_ResetOffer(0);
         Trade_ResetOffer(1);
-        D_800A8B10.unk4 = 0;
+        gTmSubStep.unk4 = 0;
         gTmStep.s.unk2 = 0;
     }
-    switch (D_800A8B10.unk4) {
+    switch (gTmSubStep.unk4) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
         goto common;
     case 2:
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 3:
         res[0] = Trade_RunOfferPanel(0, 0);
         res[1] = Trade_RunOfferPanel(0, 1);
         if (res[0] != 0 && res[1] != 0) {
-            D_800A8B10.unk4++;
+            gTmSubStep.unk4++;
         }
         break;
     case 4:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
         Snd_FadeBgm(1, 0, 0x10E, 0x1E);
-        D_800A8B10.unk4++;
+        gTmSubStep.unk4++;
     case 1:
     case 5:
     common:
         if (gFade.unk6 == 0) {
-            D_800A8B10.unk4++;
+            gTmSubStep.unk4++;
         }
         Trade_RunOfferPanel(1, 0);
         Trade_RunOfferPanel(1, 1);
@@ -85,7 +85,7 @@ void Trade_Offer(void) {
     }
     Menu_DrawFrame(1, 0x20, 0x28, 0);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x28, 0x50, 0x18, 0x50, 0x30, 0x3A0, 0x1E0);
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < LINE_LEN; j++) {
@@ -99,5 +99,5 @@ void Trade_Offer(void) {
         Text_DrawGlyph(i + MARK_GLYPH, i * 0xA0 + MARK_X, 0x50, 3);
     }
     Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);
-    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[9], &gOt3[gActiveBuffer], 1);
 }

@@ -28,7 +28,7 @@
 --          is in memory, and the script does not know its meaning. A pass
 --          with flag 0 is always a battle pass, so its ovl value is the
 --          value of the battle overlay.
---   flag   0 when D_800884A4 is 0 (the main loop then waits 3 vblanks, not 2)
+--   flag   0 when gNormalSpeed is 0 (the main loop then waits 3 vblanks, not 2)
 --   delta  the vblanks from the pass before to this pass
 
 local ffi = require('ffi')

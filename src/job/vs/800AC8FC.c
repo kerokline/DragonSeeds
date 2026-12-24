@@ -43,11 +43,11 @@ void Fx_InitStrikeSparks(s16 arg0, u8 *arg1) {
                 D_800ECB90[arg0 * 2 + i][k][j].tag = 0x09000000;
                 p = (Prim *)&D_800ECB90[arg0 * 2 + i][k][j];
                 p->rgbc = 0x2C808080;
-                p->uv0 = D_800EBEB0[k].unk[2] + (D_800EBEB0[k].unk[3] << 8) + (D_800EBEB0[k].unk[0] << 16);
-                D_800EC6F0 = p;
-                p->uv1 = D_800EBEB0[k].unk[4] + (D_800EBEB0[k].unk[5] << 8) + ((D_800EBEB0[k].unk[1] + 0x20) << 16);
-                p->uv2 = D_800EBEB0[k].unk[6] + (D_800EBEB0[k].unk[7] << 8);
-                p->uv3 = D_800EBEB0[k].unk[8] + (D_800EBEB0[k].unk[9] << 8);
+                p->uv0 = gFxUvList[k].unk[2] + (gFxUvList[k].unk[3] << 8) + (gFxUvList[k].unk[0] << 16);
+                gFxCurPrim = p;
+                p->uv1 = gFxUvList[k].unk[4] + (gFxUvList[k].unk[5] << 8) + ((gFxUvList[k].unk[1] + 0x20) << 16);
+                p->uv2 = gFxUvList[k].unk[6] + (gFxUvList[k].unk[7] << 8);
+                p->uv3 = gFxUvList[k].unk[8] + (gFxUvList[k].unk[9] << 8);
             }
         }
     }

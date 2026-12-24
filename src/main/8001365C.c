@@ -32,8 +32,8 @@ void Gfx_InitDisplay(void) {
     D_8008A840[0] = D_80051910[1].h;
     D_8008A838[1] = D_80051910[1].w;
     D_8008A840[1] = D_80051910[1].h;
-    D_80086438 = D_8008A828[0] >> 1;
-    D_8008643C = D_8008A830[0] >> 1;
+    gScreenCenterX = D_8008A828[0] >> 1;
+    gScreenCenterY = D_8008A830[0] >> 1;
     D_8005AC38 = D_8008A830[0] / 480;
     GsInitGraph(D_8008A828[0], D_8008A830[0], D_8005AC38 + 4, 0, 0);
     if (D_8005AC38 == 0) {
@@ -42,7 +42,7 @@ void Gfx_InitDisplay(void) {
         GsDefDispBuff(D_8008A980[0], D_8008A980[0], D_8008A980[0], D_8008A990[0]);
     }
     GsInit3D();
-    GsSetOrign(D_80086438, D_8008643C);
+    GsSetOrign(gScreenCenterX, gScreenCenterY);
     D_80097278.dtd = 0;
     D_80086350[0] = 0;
     D_80086350[1] = 0;

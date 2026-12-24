@@ -19,7 +19,7 @@ void JunkShop_Leave(void) {
         }
         gJunkShopStep = t & 0x7FFFFFFF;
         if ((t & 0xF0) == 0) {
-            if (D_800FCEA4 == 0) {
+            if (gJunkItemsLeft == 0) {
                 gDlgText = D_800FEAA8;
             } else {
                 gDlgText = D_80100358[Rng_Range(5)];
@@ -56,7 +56,7 @@ check:
                 }
             } else if (gDlgTextDone != 0) {
                 Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);
-                D_8008A778.w = 0x10001;
+                gSmScene.w = 0x10001;
             }
             break;
         case 1:
@@ -68,7 +68,7 @@ check:
                 Snd_FadeBgm(1, 0, 0x10E, 0x1E);
             } else {
                 Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);
-                D_8008A778.w = 0x10001;
+                gSmScene.w = 0x10001;
             }
             break;
         }

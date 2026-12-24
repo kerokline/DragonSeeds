@@ -36,8 +36,8 @@ void Fx_DrawCriticalArcs(s32 arg0) {
         D_800C9328[arg0] = 0;
         gFxOn[27][arg0] = -1;
     }
-    obj = D_800EEE50[arg0];
-    obj->coord2->coord = D_800C4770;
+    obj = gFighterModels[arg0];
+    obj->coord2->coord = gIdentityMatrix;
     obj->coord2->coord.t[0] = gModelHitPos[arg0].vx;
     obj->coord2->coord.t[1] = gModelHitPos[arg0].vy;
     obj->coord2->coord.t[2] = gModelHitPos[arg0].vz;
@@ -152,7 +152,7 @@ void Fx_DrawCriticalArcs(s32 arg0) {
             *(u32 *)&p.r3 = col;
             sz = z[i >> 1] >> 6;
             if ((u32)sz < 0x400) {
-                GsSortPoly(&p, &gOt1[D_800972FC], sz);
+                GsSortPoly(&p, &gOt1[gActiveBuffer], sz);
             }
         }
     }

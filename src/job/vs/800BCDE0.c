@@ -18,9 +18,9 @@ void Battle_EvadeCircle(void) {
     }
     if (gEvadeState < 0) {
         gEvadeState &= 0x7FFFFFFF;
-        D_8008D610[22] = 20;
+        gBattleState[22] = 20;
         a = gModelRots[2].vy;
-        D_8008D610[21] = a;
+        gBattleState[21] = a;
         r = gModelCoords[s].coord.t[2];
         o = s ^ 1;
         gModelCoords[o].coord.t[2] -= r;
@@ -37,7 +37,7 @@ void Battle_EvadeCircle(void) {
         }
         gPendingDamage[s ^ 1] = -1;
         gCamMode = s + 13;
-        D_800884A4 = 0;
+        gNormalSpeed = 0;
 #ifdef VERSION_JP
         gBattleFlags |= 0x00100000;
 #endif
@@ -46,13 +46,13 @@ void Battle_EvadeCircle(void) {
         }
         gSeRequest[s] = D_800C8E14[s];
     }
-    if (D_8008D610[22] >= 0) {
-        D_8008D610[22]--;
+    if (gBattleState[22] >= 0) {
+        gBattleState[22]--;
         gModelRots[2].vy += D_800C8E3C[s];
     } else {
         gCamMode = 0;
         gCamOrbitMotion = 1;
-        D_800884A4 = -1;
+        gNormalSpeed = -1;
 #ifdef VERSION_JP
         gBattleFlags &= ~0x00100000;
 #endif
@@ -62,5 +62,5 @@ void Battle_EvadeCircle(void) {
         }
     }
     /* REFACTOR(view): retail reads the low half of the word. */
-    gModelRots[s].vy = *(u16 *)&D_8008D610[21] - gModelRots[2].vy + D_800C8E3C[s + 2];
+    gModelRots[s].vy = *(u16 *)&gBattleState[21] - gModelRots[2].vy + D_800C8E3C[s + 2];
 }

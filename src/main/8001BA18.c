@@ -6,7 +6,7 @@ s32 Load_Vs(void);
 /* US 0x8001BA18 */
 void StoryMode_LoadFirstBattle(void) {
     if (gStoryState.s.unk2 != 0) {
-        D_8008A748 = 1;
+        gVsLoadPending = 1;
         gStoryState.s.unk2 = 0;
     }
     if (Load_Vs() != 0) {

@@ -79,7 +79,7 @@ void Forest_Run(void) {
     void *text;
     s32 arg;
 
-    if (D_8008A778.s.unk2 != 0) {
+    if (gSmScene.s.unk2 != 0) {
         File_Load(D_8009DE74, PS1_ADDR(0x80160000));
         for (i = 14; i >= 0; i--) {
             D_8010D230[i] = 0;
@@ -93,13 +93,13 @@ void Forest_Run(void) {
         Sprite_Set(7, 1, 0x1C0, 0x100, 0x1000000, 0x90, 0x10, 0xB0, 0xE0, 0, 0, 0x2C0, 0x1F2);
         Sprite_Set(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
         Sprite_Set(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
-        Tim_LoadBackground(D_800E48C4[4]);
-        Portrait_Load(D_800E48E4[4]);
+        Tim_LoadBackground(gTownBackgrounds[4]);
+        Portrait_Load(gTownPortraits[4]);
         gSceneState[1] = 0;
         gCardPort[0].unk1C = 8;
         gCardPort[1].unk1C = 8;
         gNowLoading = 0;
-        D_8008A778.s.unk2 = 0;
+        gSmScene.s.unk2 = 0;
     }
     switch (gSceneState[1]) {
     case 0:
@@ -170,7 +170,7 @@ void Forest_Run(void) {
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&gDlgWindow, &gOt0[gActiveBuffer], 4);
         if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             gSceneState[1]++;
         }
@@ -223,7 +223,7 @@ void Forest_Run(void) {
         }
 #ifndef VERSION_JP
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
-        GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 2);
 #endif
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
@@ -254,7 +254,7 @@ void Forest_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&gDlgWindow, &gOt0[gActiveBuffer], 4);
         break;
     case 10:
         Dlg_ResetText();
@@ -278,7 +278,7 @@ void Forest_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&gDlgWindow, &gOt0[gActiveBuffer], 4);
         break;
     case 12:
         gSprites[2].scaley = 0x1000;
@@ -308,11 +308,11 @@ void Forest_Run(void) {
         }
 #ifndef VERSION_JP
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
-        GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 2);
 #endif
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&gDlgWindow, &gOt0[gActiveBuffer], 4);
         break;
     case 14:
         Dlg_ResetText();
@@ -324,7 +324,7 @@ void Forest_Run(void) {
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&gDlgWindow, &gOt0[gActiveBuffer], 4);
         if (gDlgTextDone != 0) {
             Dlg_DrawPageIcon(4);
             if (gPadPressed & SM_PAD_CLOSE) {
@@ -344,7 +344,7 @@ void Forest_Run(void) {
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&gDlgWindow, &gOt0[gActiveBuffer], 4);
         if (gDlgTextDone != 0) {
             if (D_80092150 != 0) {
                 if (gPadPressed & 0x5000) {
@@ -376,7 +376,7 @@ void Forest_Run(void) {
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&gDlgWindow, &gOt0[gActiveBuffer], 4);
         if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             gSceneState[1] = 4;
             Dragon_ClearRecord(0);
@@ -395,7 +395,7 @@ void Forest_Run(void) {
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
+        GsSortPoly(&gDlgWindow, &gOt0[gActiveBuffer], 4);
         if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             gSceneState[1] = 4;
         }
@@ -505,9 +505,9 @@ void Forest_Run(void) {
             gBoxes[1].g = c;
             gBoxes[1].r = c;
             gBoxes[1].y = y - 0x78 + D_8010D1E0[0] * 16;
-            GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
+            GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
             Box_Set(1, 0x60000000, x - 0xA4, y - 0x7C, 0x80, 0x38, 0x96, 0x32, 0);
-            GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
+            GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
             break;
         case 4:
             Fade_Start(0x10001, 0x20, 0x60000000, 0);
@@ -557,7 +557,7 @@ void Forest_Run(void) {
             D_8010D230[8] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][6];
             Gfx_InitView();
             Model_LoadDragon(0, gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].species,
-                          D_800E4694[gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].path]
+                          gModelForms[gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].path]
                                     [gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].stage]);
             Model_LoadGearFiles();
             Model_UnpackGear(0, gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].gear0,
@@ -573,7 +573,7 @@ void Forest_Run(void) {
             gModelCoords[0].coord.t[2] = 0x1400;
             form = gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].species;
             if (form == 8 || form == 0x12) {
-                n = D_800E4694[gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].path]
+                n = gModelForms[gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].path]
                               [gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].stage];
                 if (n != 0) {
                     if (n < 3) {
@@ -729,15 +729,15 @@ void Forest_Run(void) {
         }
         Dlg_AnimateFace(0);
         Portrait_Draw(D_8010D230[0] - 8, -0x68, D_8010D230[2], 0x40);
-        GsSortPoly(&D_80092078, &gOt0[D_800972FC], 4);
-        AddPrim(gOt0[D_800972FC].org + 4, &D_80092158[D_800972FC]);
+        GsSortPoly(&gDlgWindow, &gOt0[gActiveBuffer], 4);
+        AddPrim(gOt0[gActiveBuffer].org + 4, &D_80092158[gActiveBuffer]);
         break;
     default:
         Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);
-        D_8008A778.w = 0x10001;
+        gSmScene.w = 0x10001;
         break;
     }
     for (i = 0; i < 2; i++) {
-        GsSortSprite(&gSprites[i + 8], &gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[i + 8], &gOt3[gActiveBuffer], 1);
     }
 }

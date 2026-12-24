@@ -23,13 +23,13 @@ void Ending_DrawNumber(s32 arg0, s32 arg1, s32 arg2) {
     if (n == 0) {
         sp.u = 0x60;
         sp.v = 0x60;
-        GsSortFastSprite(&sp, &gOt2[D_800972FC], 1);
+        GsSortFastSprite(&sp, &gOt2[gActiveBuffer], 1);
     } else {
         while (n != 0) {
             d = n % 10;
             sp.v = 0x60;
             sp.u = d * 16 + 0x60;
-            GsSortFastSprite(&sp, &gOt2[D_800972FC], 1);
+            GsSortFastSprite(&sp, &gOt2[gActiveBuffer], 1);
             sp.x -= 12;
             n /= 10;
         }

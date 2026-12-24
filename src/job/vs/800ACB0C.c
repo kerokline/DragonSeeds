@@ -49,11 +49,11 @@ void Fx_InitChargeMeshMedium(s16 arg0, u8 *arg1) {
             p->rgb1 = 0x3E808080;
             p->rgb2 = 0x3E808080;
             p->rgb3 = 0x3E808080;
-            p->uv0 = D_800EBEB0[j].unk[2] + (D_800EBEB0[j].unk[3] << 8) + (D_800EBEB0[j].unk[1] << 16);
-            D_800EC6F0 = p;
-            p->uv1 = D_800EBEB0[j].unk[4] + (D_800EBEB0[j].unk[5] << 8) + ((D_800EBEB0[j].unk[0] + 0x20) << 16);
-            p->uv2 = D_800EBEB0[j].unk[6] + (D_800EBEB0[j].unk[7] << 8);
-            p->uv3 = D_800EBEB0[j].unk[8] + (D_800EBEB0[j].unk[9] << 8);
+            p->uv0 = gFxUvList[j].unk[2] + (gFxUvList[j].unk[3] << 8) + (gFxUvList[j].unk[1] << 16);
+            gFxCurPrim = p;
+            p->uv1 = gFxUvList[j].unk[4] + (gFxUvList[j].unk[5] << 8) + ((gFxUvList[j].unk[0] + 0x20) << 16);
+            p->uv2 = gFxUvList[j].unk[6] + (gFxUvList[j].unk[7] << 8);
+            p->uv3 = gFxUvList[j].unk[8] + (gFxUvList[j].unk[9] << 8);
         }
     }
 }

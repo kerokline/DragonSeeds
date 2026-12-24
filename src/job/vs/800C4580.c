@@ -8,12 +8,12 @@ void Cam_StoreView(void) {
     s32 x = gCamView.vpx;
 
     r = ratan2(gCamView.vpz - gCamView.vrz, x - gCamView.vrx);
-    D_8008D610[5] = r & 0xFFF;
+    gBattleState[5] = r & 0xFFF;
     gCamView.super = 0;
-    D_800FBA10.unk0 = gCamView.vpx;
-    D_800FBA10.unk4 = gCamView.vpy;
-    D_800FBA10.unk8 = gCamView.vpz;
-    D_800FBA10.unkC = gCamView.vrx;
-    D_800FBA10.unk10 = gCamView.vry;
-    D_800FBA10.unk14 = gCamView.vrz;
+    gCamLine.unk0 = gCamView.vpx;
+    gCamLine.unk4 = gCamView.vpy;
+    gCamLine.unk8 = gCamView.vpz;
+    gCamLine.unkC = gCamView.vrx;
+    gCamLine.unk10 = gCamView.vry;
+    gCamLine.unk14 = gCamView.vrz;
 }

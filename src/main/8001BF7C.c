@@ -16,7 +16,7 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
 
     D_80093870 = mode;
     gOptMenuKind = kind;
-    D_800938B0 = tex;
+    gOptMenuTex = tex;
     if (mode & 0x80000000) {
         D_80093870 = mode & 0xFF;
         gOptMenuResult = 0;
@@ -27,38 +27,38 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
         gOptMenu.s.flags = 0x80000000;
         Snd_PlaySe(2);
     }
-    D_800938A8 = gPadPressed;
+    gOptMenuPad = gPadPressed;
     D_800938A4 = gPadHeld;
     if (D_80093870 == 0) {
-        D_800938A8 = 0;
+        gOptMenuPad = 0;
         D_800938A4 = 0;
     }
     switch (gOptMenuKind) {
     case 0:
     case 2:
-        D_800938A8 &= 0xF7FF;
+        gOptMenuPad &= 0xF7FF;
         D_800938A4 &= 0xF7FF;
         break;
     case 1:
-        D_800938A8 &= 0xF7FFF7FF;
+        gOptMenuPad &= 0xF7FFF7FF;
         D_800938A4 &= 0xF7FFF7FF;
         break;
     case 3:
-        D_800938A8 = (u16)D_800938A8;
+        gOptMenuPad = (u16)gOptMenuPad;
         D_800938A4 = (u16)D_800938A4;
         break;
     }
-    Box_Set(D_800972FC, 0x60000000, -0x6F, -0x41, 0xDE, 0x8A, 0x96, 0x32, 0);
-    GsSortBoxFill(&gBoxes[D_800972FC], &gOt0[D_800972FC], 3);
+    Box_Set(gActiveBuffer, 0x60000000, -0x6F, -0x41, 0xDE, 0x8A, 0x96, 0x32, 0);
+    GsSortBoxFill(&gBoxes[gActiveBuffer], &gOt0[gActiveBuffer], 3);
     for (i = 0; i < 16; i++) {
-        Tex_SetSprite(D_800938B0, &gSprites[0], 0, 0);
+        Tex_SetSprite(gOptMenuTex, &gSprites[0], 0, 0);
         gSprites[0].x = D_800116D0[i].x;
         gSprites[0].y = D_800116D0[i].y;
         gSprites[0].w = D_800116D0[i].w;
         gSprites[0].h = D_800116D0[i].h;
         gSprites[0].u = D_800116D0[i].u;
         gSprites[0].v = D_800116D0[i].v;
-        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 2);
     }
     D_800938A0 = D_80052388[gOptMenu.s.flags & 0xF];
     D_800938A0();
@@ -70,7 +70,7 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
 
     D_80093870 = mode;
     gOptMenuKind = kind;
-    D_800938B0 = tex;
+    gOptMenuTex = tex;
     D_800938B4 = tex + 1;
     if (mode & 0x80000000) {
         D_80093870 = mode & 0xFF;
@@ -87,10 +87,10 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
             gOptMenu.s.flags = 0x80000001;
         }
     }
-    D_800938A8 = gPadPressed;
+    gOptMenuPad = gPadPressed;
     D_800938A4 = gPadHeld;
     if (D_80093870 == 0) {
-        D_800938A8 = 0;
+        gOptMenuPad = 0;
         D_800938A4 = 0;
     }
     switch (gOptMenuKind) {
@@ -98,29 +98,29 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
     case 2:
     case 3:
     case 5:
-        D_800938A8 = (u16)D_800938A8;
+        gOptMenuPad = (u16)gOptMenuPad;
         D_800938A4 = (u16)D_800938A4;
         break;
     case 4:
-        D_800938A8 &= 0xFFFF0000;
+        gOptMenuPad &= 0xFFFF0000;
         D_800938A4 &= 0xFFFF0000;
         break;
     }
-    Box_Set(D_800972FC, 0x60000000, -0x6F, -0x41, 0xDE, 0x92, 0x96, 0x32, 0);
-    GsSortBoxFill(&gBoxes[D_800972FC], &gOt0[D_800972FC], 3);
+    Box_Set(gActiveBuffer, 0x60000000, -0x6F, -0x41, 0xDE, 0x92, 0x96, 0x32, 0);
+    GsSortBoxFill(&gBoxes[gActiveBuffer], &gOt0[gActiveBuffer], 3);
     for (i = 0; i < 18; i++) {
-        Tex_SetSprite(D_800938B0, &gSprites[0], 0, 0);
+        Tex_SetSprite(gOptMenuTex, &gSprites[0], 0, 0);
         gSprites[0].x = D_800116D0[i].x;
         gSprites[0].y = D_800116D0[i].y;
         gSprites[0].w = D_800116D0[i].w;
         gSprites[0].h = D_800116D0[i].h;
         gSprites[0].u = D_800116D0[i].u;
         gSprites[0].v = D_800116D0[i].v;
-        GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2);
+        GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 2);
     }
     D_800938A0 = D_80052388[gOptMenu.s.flags & 0xF];
     D_800938A0();
-    if (D_800938A8 & 0x08000800) {
+    if (gOptMenuPad & 0x08000800) {
         Snd_PlaySe(4);
         gOptMenuResult = 1;
     }

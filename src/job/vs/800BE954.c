@@ -93,7 +93,7 @@ void Battle_PauseMenu(void) {
         gBattlePhase = 0x80000008;
         return;
     }
-    OptMenu_Run(flag, D_8008D610[19], 0);
+    OptMenu_Run(flag, gBattleState[19], 0);
     if (gOptMenuResult == 1) {
         gBattlePhase = 3;
         gOptMenuResult = 0;

@@ -15,9 +15,9 @@ static inline void Fx_InitShotRings(s32 arg0) {
     PrimUv *src2;
     s32 i;
 
-    Fx_MakeRingUpright(D_800C9800, 400, 300, -200, 16);
-    src = &D_800C4A18;
-    for (i = 0, p = (POLY_FT4 *)D_800C9900[arg0 * 2]; i < 48; i++, p++) {
+    Fx_MakeRingUpright(gShotRingVerts, 400, 300, -200, 16);
+    src = &gShotRingUv;
+    for (i = 0, p = (POLY_FT4 *)gShotRingPrims[arg0 * 2]; i < 48; i++, p++) {
         p->tag = 0x09000000;
         p->code = 0x2E;
         *(u32 *)&p->u0 = src->unk0;
@@ -25,8 +25,8 @@ static inline void Fx_InitShotRings(s32 arg0) {
         *(u16 *)&p->u2 = src->unk8;
         *(u16 *)&p->u3 = src->unkA;
     }
-    p2 = (POLY_FT4 *)D_800C9900[arg0 * 2 + 1];
-    src2 = &D_800C4A18;
+    p2 = (POLY_FT4 *)gShotRingPrims[arg0 * 2 + 1];
+    src2 = &gShotRingUv;
     for (i = 0; i < 48; i++, p2++) {
         p2->tag = 0x09000000;
         p2->code = 0x2E;
@@ -65,13 +65,13 @@ void Fx_InitShotStormLarge(s32 arg0, u8 *arg1) {
         D_800CB3C0[k] = base + 0x400 + i * 0x780;
         D_800CB650[k] = (POLY_FT3 *)(base + 0x1300 + i * 0x200);
         D_800CB7F0[k] = (POLY_FT4 *)(base + 0x1700 + i * 0x780);
-        D_800CA380[k] = (POLY_FT4 *)(base + 0x2600 + i * 0x140);
-        D_800C9900[k] = (POLY_FT4 *)(base + 0x2880 + i * 0x780);
-        D_800CB800[k] = (POLY_FT4 *)(base + 0x3780 + i * 0x280);
+        gShotSmallRingPrims[k] = (POLY_FT4 *)(base + 0x2600 + i * 0x140);
+        gShotRingPrims[k] = (POLY_FT4 *)(base + 0x2880 + i * 0x780);
+        gShotStormPrims[k] = (POLY_FT4 *)(base + 0x3780 + i * 0x280);
     }
     gFxPrimAlloc += 0x4180;
     Fx_InitShotRings(arg0);
-    Fx_MakeRingUpright(D_800CA690, 40, 40, 0x1000, 8);
+    Fx_MakeRingUpright(gShotSmallRingVerts, 40, 40, 0x1000, 8);
     vt = D_800CB3E0;
     vt->vx = 0;
     vt->vy = 0;
@@ -117,7 +117,7 @@ void Fx_InitShotStormLarge(s32 arg0, u8 *arg1) {
             *(u16 *)&p3->u2 = 0x88F7;
         }
         p = D_800CB7F0[k];
-        src = &D_800C4A18;
+        src = &gShotRingUv;
         for (m = 0; m < 48; m++, p++) {
             p->tag = 0x09000000;
             p->code = 0x2E;
@@ -126,7 +126,7 @@ void Fx_InitShotStormLarge(s32 arg0, u8 *arg1) {
             *(u16 *)&p->u2 = src->unk8;
             *(u16 *)&p->u3 = src->unkA;
         }
-        p2 = D_800CA380[k];
+        p2 = gShotSmallRingPrims[k];
         src2 = D_800C4A54;
         for (m = 0; m < 8; m++, p2++) {
             p2->tag = 0x09000000;
@@ -137,7 +137,7 @@ void Fx_InitShotStormLarge(s32 arg0, u8 *arg1) {
             *(u16 *)&p2->u3 = src2->unkA;
         }
         for (j = 0; j < 16; j++) {
-            p4 = &D_800CB800[k][j];
+            p4 = &gShotStormPrims[k][j];
             p4->tag = 0x09000000;
             p4->clut = 0x3CDE;
             p4->code = 0x2E;

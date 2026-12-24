@@ -41,7 +41,7 @@ void WeaponStorage_Run(void) {
     s32 w;
     s16 g;
 
-    if (D_8008A778.s.unk2 != 0) {
+    if (gSmScene.s.unk2 != 0) {
         File_Load(D_8009D928, PS1_ADDR(0x80160000));
         for (i = 14; i >= 0; i--) {
             D_8010D230[i] = 0;
@@ -49,7 +49,7 @@ void WeaponStorage_Run(void) {
         Sprite_Set(1, 1, 0x240, 0x100, 0x1000000, 0xC8, 0x30, 0x68, 0x68, 0, 0x80, 0x2C0, 0x1F4);
         D_8010D230[2] = 1;
         gSceneState[3] = 0;
-        D_8008A778.s.unk2 = 0;
+        gSmScene.s.unk2 = 0;
     }
     if (gSceneState[3] == 0) {
         if (gPadRepeat & 0x2000) {
@@ -79,7 +79,7 @@ void WeaponStorage_Run(void) {
     case 0:
         if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
-            D_8008A778.w = 0x10002;
+            gSmScene.w = 0x10002;
             break;
         }
         if (D_8010D230[3] != 0) {
@@ -113,9 +113,9 @@ void WeaponStorage_Run(void) {
         }
         D_8010D230[7] &= 1;
         Sprite_Set(4, 0, 0x2C0, 0x100, 0, 0x80, 0x68, 0x40, 0x18, 0x80, 0x70, 0x380, 0x1E9);
-        GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 2);
         Sprite_Set(4, 0, 0x2C0, 0x100, 0, 0x80, 0x89, 0x40, 0x18, 0xC0, 0x70, 0x380, 0x1E9);
-        GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 2);
         Sprite_Set(4, 0, 0x380, 0x138, 0, 0x78, 0x48, 0x50, 0x18, 0x60, 0x38, 0x390, 0x1E5);
         for (i = 0; i < 2; i++) {
             if (i == D_8010D230[7]) {
@@ -124,7 +124,7 @@ void WeaponStorage_Run(void) {
                 gSprites[4].cy = 0x1E6;
             }
             gSprites[4].y = i * 0x20 - 0x10;
-            GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 2);
+            GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 2);
         }
         if (gPadPressed & SM_PAD_OK) {
             if (D_8010D230[7] == 0) {
@@ -203,9 +203,9 @@ void WeaponStorage_Run(void) {
         break;
     case 3:
         Sprite_Set(4, 0, 0x2C0, 0x100, 0, 0x70, 0x6C, 0x60, 0x10, 0x48, 0xE0, 0x380, 0x1E9);
-        GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 2);
         Sprite_Set(4, 0, 0x380, 0x138, 0, 0x70, 0x68, 0x60, 0x18, 0, 0x38, 0x390, 0x1E5);
-        GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 2);
         if (gPadPressed & 0xF0F0)
 #endif
         {
@@ -256,9 +256,9 @@ void WeaponStorage_Run(void) {
 #ifndef VERSION_JP
     case 4:
         Sprite_Set(4, 0, 0x2C0, 0x100, 0, 0x74, 0x6C, 0x58, 0x10, 0xA8, 0xE0, 0x380, 0x1E9);
-        GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 2);
         Sprite_Set(4, 0, 0x380, 0x138, 0, 0x70, 0x68, 0x60, 0x18, 0, 0x38, 0x390, 0x1E5);
-        GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 2);
+        GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 2);
         if (gPadPressed & 0xF0F0) {
             gSceneState[3] = 100;
         }
@@ -346,7 +346,7 @@ void WeaponStorage_Run(void) {
             }
             Text_DrawNumber(gSave[0].unk239[k], 0x90, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
         }
-        GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
         Box_Set(1, 0x50000000, -0x88, -0x50, 0x90, 0x10, 0x96, 0x32, 0);
         i = 1;
         if (gSceneState[3] == 0) {
@@ -363,7 +363,7 @@ void WeaponStorage_Run(void) {
         gBoxes[i].r = k;
         gBoxes[i].g = k;
         gBoxes[i].b = k;
-        GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
+        GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         /* REFACTOR(weight): an empty loop. Its end note stops the first cse
          * pass here, so the full address of D_8010D230 is not kept across the
          * call above. The second cse pass then shares only the %hi. It may be
@@ -428,7 +428,7 @@ void WeaponStorage_Run(void) {
             Text_DrawGlyph(g, 0x80, 0xD0, 3);
             Text_DrawNumber(k / 100, 0x90, 0xD0, 2);
             Text_DrawNumber(k % 100 / 10, 0xA8, 0xD0, 1);
-            Text_DrawGlyph(D_800E4680[1], 0x68, 0xD0, 3);
+            Text_DrawGlyph(gPanelGlyphs[1], 0x68, 0xD0, 3);
             Text_DrawGlyph(D_800E4F08[0], 0x70, 0xD0, 3);
             Text_DrawGlyph(D_800E4F08[1], 0xB0, 0xD0, 3);
             Text_DrawGlyph(0x5A8, 0x58, 0xD0, 3);
@@ -461,48 +461,48 @@ void WeaponStorage_Run(void) {
                 Text_DrawGlyph(D_800E4F08[i + 2], i * 16 + 0xC0, 0xD0, 3);
             }
             Text_DrawNumber(gWeaponStats[w].unk0 / 4, 0xF8, 0xD0, 4);
-            Text_DrawGlyph(D_800E4680[4], 0x118, 0xD0, 3);
+            Text_DrawGlyph(gPanelGlyphs[4], 0x118, 0xD0, 3);
 #else
             for (i = 0; i < 5; i++) {
                 Text_DrawGlyph(D_800E4F08[i + 2], i * 8 + 0xB8, 0xD0, 3);
             }
             Text_DrawNumber(gWeaponStats[w].unk0 / 4, 0xF0, 0xD0, 4);
-            Text_DrawGlyph(D_800E4680[4], 0x110, 0xD0, 3);
+            Text_DrawGlyph(gPanelGlyphs[4], 0x110, 0xD0, 3);
 #endif
         }
     }
     Sprite_Set(4, 0, 0x2C0, 0x100, 0, 0xE4, 0x10, 0x40, 0x18, 0x40, 0x70, 0x380, 0x1E9);
-    GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 3);
+    GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 3);
     i = gSave[0].unk224;
     if (i > 999999) {
         i = 999999;
     }
     Text_DrawNumber(i, 0xE8, 0x10, 6);
     Sprite_Set(4, 0, 0x312, 0x100, 0, 0x118, 0x10, 8, 0x10, 0xF8, 0xA0, 0x380, 0x1E4);
-    GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 3);
+    GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 3);
     Sprite_Set(3, 0, 0x300, 0x100, 0, 0x38, 0x18, 0x48, 0x10, 0x90, 0x60, 0x380, 0x1E4);
-    GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
+    GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
     Sprite_Set(3, 0, 0x300, 0x100, 0, 0x78, 0x18, 0x10, 0x10, D_800E4F00[D_8010D230[4]][0],
                   D_800E4F00[D_8010D230[4]][1], 0x380, 0x1E4);
-    GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
+    GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
     Sprite_Set(4, 0, 0x380, 0x138, 0, 0x38, 0x18, 0x50, 0x10, 0xB0, 0x38, 0x390, 0x1E5);
-    GsSortSprite(&gSprites[4], &gOt0[D_800972FC], 4);
+    GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 4);
     i = gFrameCount & 8;
     if (i == 0) {
         Sprite_Set(3, 0, 0x300, 0x100, 0, 0x28, 0x1C, 8, 8, 0xD8, 0x80, 0x380, 0x1E4);
-        GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
+        GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
         Sprite_Set(3, 0, 0x300, 0x100, 0, 0x90, 0x1C, 8, 8, 0xD8, 0x88, 0x380, 0x1E4);
-        GsSortSprite(&gSprites[3], &gOt0[D_800972FC], 4);
+        GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
     }
     Box_Set(0, 0x60000000, -0xA0, 0x34, 0x140, 0x44, 0x96, 0x32, 0);
-    GsSortBoxFill(&gBoxes[0], &gOt0[D_800972FC], 4);
+    GsSortBoxFill(&gBoxes[0], &gOt0[gActiveBuffer], 4);
     Box_Set(2, 0x60000000, 0x28, -0x48, 0x68, 0x68, 0x96, 0x32, 0);
-    GsSortBoxFill(&gBoxes[2], &gOt0[D_800972FC], 4);
+    GsSortBoxFill(&gBoxes[2], &gOt0[gActiveBuffer], 4);
     Box_Set(3, 0x60000000, -0x90, -0x58, 0xA0, 0x88, 0x96, 0x32, 0);
-    GsSortBoxFill(&gBoxes[3], &gOt0[D_800972FC], 4);
+    GsSortBoxFill(&gBoxes[3], &gOt0[gActiveBuffer], 4);
     Box_Set(3, 0x60000000, 0x45, -0x67, 0x3E, 0xE, 0x96, 0x32, 0);
-    GsSortBoxFill(&gBoxes[3], &gOt0[D_800972FC], 4);
+    GsSortBoxFill(&gBoxes[3], &gOt0[gActiveBuffer], 4);
     for (i = 0; i < 2; i++) {
-        GsSortSprite(&gSprites[8 + i], &gOt3[D_800972FC], 1);
+        GsSortSprite(&gSprites[8 + i], &gOt3[gActiveBuffer], 1);
     }
 }

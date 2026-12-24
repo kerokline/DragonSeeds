@@ -46,7 +46,7 @@ void Title_Load(void) {
     }
     Tim_LoadEntryAt(0x13, 0x340, 0xC0, 0x3B0, 0x1EF);
     FntLoad(0x380, 0x100);
-    SetDumpFnt(FntOpen(0x10 - D_80086438, 0x10 - D_8008643C, 0x100, 0xC8, 0, 0x200));
+    SetDumpFnt(FntOpen(0x10 - gScreenCenterX, 0x10 - gScreenCenterY, 0x100, 0xC8, 0, 0x200));
     if (gAttractSkip.returnToTitleMenu != 0) {
         gAttractSkip.attractSkip = 0;
         gAttractSkip.returnToTitleMenu = 0;

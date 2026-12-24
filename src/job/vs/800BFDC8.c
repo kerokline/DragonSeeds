@@ -9,8 +9,8 @@ void Battle_PlaySeRequests(void) {
     if (gSeRequest[0] != -1 && gSeRequest[1] != -1 &&
         gSeRequest[0] - 0x1C == gSeRequest[1] - 0x30) {
         if (gSeRequest[0] < 0x2D ||
-            (D_800EE5B8[0].unk38 == D_800EE5B8[1].unk38 &&
-             D_800C9108[D_800EE5B8[0].unk3C] == D_800C9108[D_800EE5B8[1].unk3C])) {
+            (gFighterStats[0].unk38 == gFighterStats[1].unk38 &&
+             D_800C9108[gFighterStats[0].unk3C] == D_800C9108[gFighterStats[1].unk3C])) {
             gSeRequest[1] = -1;
         }
     }

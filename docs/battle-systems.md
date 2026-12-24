@@ -58,7 +58,7 @@ Measured transitions: 0 to 1 (`0x800B9F5C`), 1 to 2 (`800BEA9C.c`), 2 to
 | `0x8`, `0x10`, `0x2000` | HUD detail levels | `Battle_Init` sets them from option byte `gOptions[2]`. `Hud_Draw` tests `0x8` |
 | `0x20`, `0x40` | Player 1, player 2 uses the pad | `Battle_Init` sets them from bits 0 and 4 of `gOptions[0]`. `Battle_EnterCommands` reads the pad only with the bit, and runs the CPU only without it |
 | `0x80` | HUD on | Set at the end of the intro (`0x800BA29C`). `Hud_Draw` draws nothing without it |
-| `0x200`, `0x400` | Fighter 0, 1 evades | `D_800C7968`. Set by the attack handlers `Battle_CmdAttack` (`0x800BB920`) and `Battle_CmdSpecial` (`0x800BBC78`), cleared in `Battle_EvadeRealign` (`0x800BCB40`, read 2026-12-21) |
+| `0x200`, `0x400` | Fighter 0, 1 evades | `gEvadeBits` (`0x800C7968`). Set by the attack handlers `Battle_CmdAttack` (`0x800BB920`) and `Battle_CmdSpecial` (`0x800BBC78`), cleared in `Battle_EvadeRealign` (`0x800BCB40`, read 2026-12-21) |
 | `0x4000` | Player 1 wins | Set when player 2 has no HP (`0x800BC744`), or when player 1 has more HP at time out (`0x800BCA54`) |
 | `0x8000` | Draw | Set when both have no HP (`0x800BC738`) or the same HP at time out (`0x800BCA48`) |
 | `0x10000` | Draw the battle | Cleared in phase 0 (`0x800B9F60`), set in phase 2 (`0x800B9FBC`) |
@@ -108,7 +108,7 @@ name the same file (`JA`). Then come `JB`, `FA`, `FB`, `PA1`, `PA2`,
 
 **inferred**: record `0x7C` is a species value from 0 to 19, and record
 `0x7E` is the form number of the form tree in `breeding.md` (0 to 10).
-`Battle_Init` copies them to `D_800EE5B8[p].unk38` (less 10 when 10 or
+`Battle_Init` copies them to `gFighterStats[p].unk38` (less 10 when 10 or
 more) and `.unk3C`. The file names follow the tree: one file for stage 0
 and the `a = 0` form of stage 1, then two of stage 2 (`F`), four of stage
 3 (`P`, from `a` and `b`), and forms 9 (`M`) and 10 (`S`).
@@ -121,10 +121,10 @@ weapons and 78 reflectors (`names.md`). This agrees with the guess in
 ## Phase 1 and the fighter values
 
 `Battle_Init` (matched) copies these record fields into
-`D_800EE5B8[p]` (64 bytes for each player). Names in the right column
+`gFighterStats[p]` (64 bytes for each player). Names in the right column
 are from `breeding.md`.
 
-| `D_800EE5B8` field | Record | Meaning |
+| `gFighterStats` (`0x800EE5B8`) field | Record | Meaning |
 |---|---|---|
 | `unk0` | `0x02` | Type: 0 Fire, 1 Aqua, 2 Storm |
 | `unk4` | `0x60` | ATTACKS. Phase 3 and `Fx_SeqSpecial` subtract 1 for each special attack |
@@ -158,8 +158,8 @@ primitives of one effect.
 
 On entry it starts a fade-in (`Fade_Start(0x10000, 0x20, ...)`), sets
 bit `0x10000` (draw the battle), and puts the camera above the arena. A
-switch on the sub-step `D_8008D664` (`D_8008D610[21]`, 5 cases,
-`jtbl_8009E310`) then runs. `D_8008D610[20]` counts the frames of a step.
+switch on the sub-step `D_8008D664` (`gBattleState[21]`, 5 cases,
+`jtbl_8009E310`) then runs. `gBattleState[20]` counts the frames of a step.
 
 | Sub-step | Frames | What it does |
 |---|---|---|
@@ -183,8 +183,8 @@ Check: look at texture 3 in VRAM in an emulator.
 
 `gCommandInput[p]` (`gCommandInput` is `0x800EDB90`) holds two command slots
 for each player. A slot is -1 when it is empty. On entry the function
-empties all four slots, sets a CPU delay of 30 frames (`D_8008D610[26]`),
-and sets the turn time (`D_8008D610[1]`) to `D_8009E3AC[D_800EE0F0] * 30`
+empties all four slots, sets a CPU delay of 30 frames (`gBattleState[26]`),
+and sets the turn time (`gBattleState[1]`) to `D_8009E3AC[D_800EE0F0] * 30`
 frames. The four entries of `D_8009E3AC` are 10, 20, 30 and -1 (no limit).
 **inferred**: the HUD divides this time by 30 to show seconds
 (`0x800C19EC`), so the game counts 30 frames each second here.
@@ -203,7 +203,7 @@ A human player:
 4. The 7 buttons give the commands 1, 2, 3, 4, 5, 6 and 6.
 
 START on either pad (`gBattlePadPressed & 0x08000800` (`gBattlePadPressed`
-is `0x800F0570`)) starts phase 7, the pause menu. `D_8008D610[19]` is 3 for
+is `0x800F0570`)) starts phase 7, the pause menu. `gBattleState[19]` is 3 for
 player 1, 4 for player 2.
 
 When the turn time reaches 0, each empty slot gets command 6
@@ -227,14 +227,14 @@ From this pass only (the damage rules are in `battle.md`):
 
 | Command | Evidence | Meaning |
 |---|---|---|
-| 1 | `Battle_CmdAdvance` (`0x800BB788`): subtracts 1 from the range `D_8008D610[2]`, or becomes 6 at range 0 | Move forward |
+| 1 | `Battle_CmdAdvance` (`0x800BB788`): subtracts 1 from the range `gBattleState[2]`, or becomes 6 at range 0 | Move forward |
 | 2 | `Battle_CmdRetreat` (`0x800BB850`): adds 1 to the range, or becomes 6 at range 2 | Move back |
 | 3 | starts sequence 0 (`Fx_SeqAttack` (`0x800C32E8`)) at frame 19 of the round | **inferred**: weapon attack. The sound depends on `record[0x6F] / 2` (below 13, below 26, other) |
 | 4 | starts sequence 1 (`Fx_SeqSpecial`) at frame 1 | Special attack (see "Command 4") |
 | 5 | changes command 4 of the other player | **inferred**: reflect |
 | 6 | used for "no command" | Wait |
 
-The range `D_8008D610[2]` is 0, 1 or 2. Phase 1 sets it to 1.
+The range `gBattleState[2]` is 0, 1 or 2. Phase 1 sets it to 1.
 
 ### The CPU
 
@@ -261,7 +261,7 @@ delay. The loop starts with player 2 when player 1 has less HP (raw HP,
    ATTACKS left (4 cases), and by the range that it expects (0 to 2).
    The weights are 16-bit, and the command is `D_800C7F40[i]`.
 3. A forward command lowers the expected range by 1 and a back command
-   raises it by 1 (`D_8008D610[15]`, one halfword for each player).
+   raises it by 1 (`gBattleState[15]`, one halfword for each player).
 4. It removes some pairs: forward then back, back then forward, back then
    command 3, and command 3 then forward. The second slot is emptied, so
    it is picked again.
@@ -297,7 +297,7 @@ behind or late in the fight.
   table).
 - At the frame `D_800C8DB0[command]` it starts the sequence of the
   command (`D_800C8DF4`, see "Sequences").
-- When the clock `D_8008D610[0]` is 0 or less at the end of a round,
+- When the clock `gBattleState[0]` is 0 or less at the end of a round,
   phase 6 starts. The player with the more HP wins. The clock starts at
   3600 (`Battle_Init`). `Battle_PlayRound` takes 1 from it at the end of
   each frame, and stops at 0. No other phase takes from it, so the clock
@@ -384,7 +384,7 @@ z4) + (z1 - z5)) / 2`.
 |---|---|
 | 0 | Both fighters. Reference at the middle, at the middle height less `0x104`. The orbit distance grows with the gap between them |
 | 1 to 4 | Fighter `!(mode & 1)`. Pitch, yaw and height from `D_800C9120`, `D_800C9134`, `D_800C9148`. Distance 3500 |
-| 5, 6, and 24 or more | Keeps the angle when the arena turns: the yaw (`D_8008D610[5]`) follows `gModelRots[2].vy` (`gModelRots` is `0x80092028`) |
+| 5, 6, and 24 or more | Keeps the angle when the arena turns: the yaw (`gBattleState[5]`) follows `gModelRots[2].vy` (`gModelRots` is `0x80092028`) |
 | 7, 17 | As mode 0, with a fixed height (`-0x2B2`, `-0x104`) |
 | 8, 9 | One time: fighter `mode & 1`, at the height of `gModelHitPos[f]` (`gModelHitPos` is `0x8008C8A0`). Distance 3500 |
 | 10 | Turns around the arena: the view is at the center, 2000 high. The reference goes around a circle of radius 3000, 8 units each frame |
@@ -399,7 +399,7 @@ z4) + (z1 - z5)) / 2`.
 The orbit (`Cam_ApplyOrbit`, matched): `gCamOrbit` (`0x800EDBE0`) holds a
 rotation and an offset. The view is the reference plus the offset turned by
 the rotation. `Cam_StoreView` (`0x800C4580`, matched) stores the yaw of the
-view in `D_8008D624` and copies the view to `D_800FBA10`.
+view in `D_8008D624` and copies the view to `gCamLine` (`0x800FBA10`).
 
 `Cam_SelectMode(n)` (matched) selects the mode from the two commands of
 the round. For example, `n = 0` gives mode 1 or 2 when both players use
@@ -474,7 +474,7 @@ is critical (row 3 is 3) and the target did not evade (read 2026-12-21).
 
 - When the value is more than 0, it resets the frame `D_800C9328[p]` and
   sets the value to -1. So a positive value starts the effect.
-- It puts the coordinate of `D_800EEE50[p]` (320-byte rows) at the
+- It puts the coordinate of `gFighterModels[p]` (320-byte rows) at the
   point `gModelHitPos[p]` of the fighter, and gets the screen matrix.
 - It builds rings of 4 points with `rsin`/`rcos`, projects them with the
   GTE (`RTPT` and an average Z), and sorts quads.
@@ -584,9 +584,9 @@ fields in field order.
   `extern u16 D_8008D664`, as `800BCDE0.c` does. 5 cases,
   `jtbl_8009E310` (`.rodata`, `0x8009E310`), default goes to the end.
 - Callees: `Fade_Start`, `Tex_SetSprite(3, &gSprites[0], 0, 0)` (`gSprites`
-  is `0x80092170`), `GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 2)`
+  is `0x80092170`), `GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 2)`
   (`gOt0` is `0x8005AC58`) (`0x80035E30`).
-- Globals: `s32 D_8008D610[]` (indexes 20, 21, 23, 24), `GsRVIEW2
+- Globals: `s32 gBattleState[]` (indexes 20, 21, 23, 24), `GsRVIEW2
   gCamView`, `Struct_800EDBB8 gFighterAnim[2]` (20 bytes, `.unk10` used),
   `D_800EDBC8`/`D_800EDBDC` are the two `.unk10` read as their own
   symbols, `s32 gCamMode`, `s16 D_80084342`, a 12-byte row type for
@@ -605,10 +605,10 @@ fields in field order.
 - Globals: `s16 gFxSeq[2]`, `s16 gFxFrame[2]`, `s32 gFxSeqFighter`, `s16
   gFxAction[6][2]`, `s16 D_800EB870[2]`, `s32 gCommands[2][2]`, `s32
   gBattleRound` (`gBattleRound` is `0x800EDB78`), `Struct_800EE5B8
-  D_800EE5B8[2]` (64 bytes: `unk0`, `unk4`, `unk2C`), `s32 gSeRequest[2]`,
+  gFighterStats[2]` (64 bytes: `unk0`, `unk4`, `unk2C`), `s32 gSeRequest[2]`,
   `s32 D_800C91E8[][3]` (round 14: the second dimension is necessary for the
   match), `s32 gFlashMode`, `gFlashStep`, `gFlashLevel`, `gBattleFlags`,
-  `s32 D_800C7968[2]`, `Pair gVibration[2]`.
+  `s32 gEvadeBits[2]`, `Pair gVibration[2]`.
 - The code reloads `gFxSeqFighter` for each block. Index the globals with
   `gFxSeqFighter` each time, as `800C32E8.c` does. Do not keep it in a
   local.
@@ -679,7 +679,7 @@ the same code.
   `GsSortFastSprite` (6), `Ai_PickCommands`.
 - The CPU loop starts with `s0 = HP0 < HP1` and ends with `s0 ^= 1`.
 - Globals: `Pair gCommandInput[2]`, `gFighterStatus` (36-byte rows),
-  `D_800EE5B8` (64-byte rows), `s16 gAiMood[2]`, `s16 D_800EE0C0[3]`, `u8
+  `gFighterStats` (64-byte rows), `s16 gAiMood[2]`, `s16 D_800EE0C0[3]`, `u8
   D_800C7F64[]`, `D_800C7F6C[]`, `D_800C7F74[]`, `s32 D_800C7EC0[][8]`, `s32
   D_800C7F40[7]`, `s32 D_800C7F5C[2]`, the option bytes `gOptions`
   (`0x80088690`), `D_80088694`, `D_80088695`, and a 12-byte log row at

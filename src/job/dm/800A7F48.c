@@ -23,7 +23,7 @@ s32 Prologue_DrawPicture4(s32 arg0) {
         } else if (gPrologueSprites[1].unkA == 16) {
             gPrologueSprites[1].unkF = 0xF0;
         }
-        GsSortFastSprite(&gPrologueSprites[1], &gOt3[D_800972FC], 1);
+        GsSortFastSprite(&gPrologueSprites[1], &gOt3[gActiveBuffer], 1);
         Prologue_InitSprite(&gPrologueSprites[2], 0x1000000, i * 2 + 0x18, 0, 0, 0x2C0, 0x1F1);
         gPrologueSprites[2].unk8 = 0x100 - i * 192;
         gPrologueSprites[2].unk4 = i * 256 - 0xA0;
@@ -33,7 +33,7 @@ s32 Prologue_DrawPicture4(s32 arg0) {
                 gPrologueSprites[2].unk6--;
             }
         }
-        GsSortFastSprite(&gPrologueSprites[2], &gOt3[D_800972FC], 1);
+        GsSortFastSprite(&gPrologueSprites[2], &gOt3[gActiveBuffer], 1);
     }
     return gPrologueSprites[2].unkA == 0xF0;
 }

@@ -12,8 +12,8 @@ s32 printf(u8 *fmt, ...);
 void Snd_LoadSeBank(s32 id, s32 ch) {
     s16 r;
 
-    if (D_80092168[ch] == 1) {
-        if (D_80092118[ch].a == 0 && D_80092118[ch].b == id) {
+    if (gVabOpen[ch] == 1) {
+        if (gSndLoaded[ch].a == 0 && gSndLoaded[ch].b == id) {
             return;
         }
         Snd_Unload(1 << (ch - 1));
@@ -32,8 +32,8 @@ void Snd_LoadSeBank(s32 id, s32 ch) {
         return;
     }
     SsVabTransCompleted(1);
-    D_80092168[ch] = 1;
-    D_8009216C[ch] = 0;
-    D_80092118[ch].a = 0;
-    D_80092118[ch].b = id;
+    gVabOpen[ch] = 1;
+    gSeqOpen[ch] = 0;
+    gSndLoaded[ch].a = 0;
+    gSndLoaded[ch].b = id;
 }

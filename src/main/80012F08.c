@@ -116,7 +116,7 @@ void Game_Main(void) {
     for (i = 0; i < n; i++) {
         *p++ = 0;
     }
-    D_800884A4 = -1;
+    gNormalSpeed = -1;
     File_Load(D_80010000, PS1_ADDR(0x80160000));
     /* REFACTOR(count): reuses i to lengthen its life, so global allocation
      * ranks the clear-loop pointer above i (pointer v1, i a0) */
@@ -170,15 +170,15 @@ void Game_Main(void) {
 #endif
     while (1) {
         GsSetRefView2(&gCamView);
-        D_8008A95C = D_800972FC;
-        GsClearOt(0, D_8008A84A, &gOt3[D_800972FC]);
-        GsClearOt(0, D_8008A848, &gOt2[D_800972FC]);
-        GsClearOt(0, D_8005ACAE, &gOt1[D_800972FC]);
-        GsClearOt(0, D_8005ACAC, &gOt0[D_800972FC]);
-        GsSortOt(&gOt1[D_800972FC], &gOt0[D_800972FC]);
-        GsSortOt(&gOt2[D_800972FC], &gOt0[D_800972FC]);
-        GsSortOt(&gOt3[D_800972FC], &gOt0[D_800972FC]);
-        D_80097480 = D_8005B2F8[D_800972FC];
+        D_8008A95C = gActiveBuffer;
+        GsClearOt(0, D_8008A84A, &gOt3[gActiveBuffer]);
+        GsClearOt(0, gOt2Point, &gOt2[gActiveBuffer]);
+        GsClearOt(0, D_8005ACAE, &gOt1[gActiveBuffer]);
+        GsClearOt(0, D_8005ACAC, &gOt0[gActiveBuffer]);
+        GsSortOt(&gOt1[gActiveBuffer], &gOt0[gActiveBuffer]);
+        GsSortOt(&gOt2[gActiveBuffer], &gOt0[gActiveBuffer]);
+        GsSortOt(&gOt3[gActiveBuffer], &gOt0[gActiveBuffer]);
+        D_80097480 = D_8005B2F8[gActiveBuffer];
         Pad_SetupVibration(0, D_8008AA10);
         Pad_SetupVibration(0x10, D_8008AA10 + 0x22);
         Pad_Update(D_8008AA10, D_8008AA10 + 0x22);
@@ -245,13 +245,13 @@ void Game_Main(void) {
             gFrameCount++;
         }
 #endif
-        if (D_800884A4 != 0) {
+        if (gNormalSpeed != 0) {
             VSync(2);
         } else {
             VSync(3);
         }
         GsSwapDispBuff();
-        if (D_800884A4 != 0) {
+        if (gNormalSpeed != 0) {
             GsSortClear(D_80086350[0], D_80086350[1], D_80086350[2], &gOt0[D_8008A95C]);
         } else {
             D_800884B0.attribute = 0x60000000;

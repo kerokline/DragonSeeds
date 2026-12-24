@@ -36,7 +36,7 @@ void Biobank_Greet(void) {
         gShopSlideStep++;
     }
     if (gSprites[7].x > 0 && gSprites[6].r == 0x80 &&
-        D_80100BDC == 0x240) {
+        gNameEntryX == 0x240) {
         gSprites[7].x = gSprites[8].x = gSprites[9].x =
             Shop_SlideDistance(0, gShopSlideStep);
     }

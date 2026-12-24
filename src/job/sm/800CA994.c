@@ -25,52 +25,52 @@ void JunkShop_DrawGearOffer(void) {
     s32 off;
     s32 t;
 
-    D_8010DAE0.attribute = 0x40000000;
-    D_8010DAE0.g = 0x32;
-    D_8010DAE0.r = 0;
-    D_8010DAE0.b = 0x96;
+    gPanelBox.attribute = 0x40000000;
+    gPanelBox.g = 0x32;
+    gPanelBox.r = 0;
+    gPanelBox.b = 0x96;
     off = ((gSave[0].unk238 >> 2) != 0) << 6;
     for (i = 0; i < 2; i++) {
-        D_8010DAE0.w = i * 32 + 0x68;
-        t = (16 - D_8010D322) * (D_8010D322 - 16);
-        D_8010DAE0.y = i * 0x6C - 0x4C;
-        D_8010DAE0.h = 0x68 - i * 0x58;
-        D_8010DAE0.x = t - (s16)(i * 16 - 0x6C) - (s16)(off + 0xA0);
+        gPanelBox.w = i * 32 + 0x68;
+        t = (16 - gShopSlideFrame) * (gShopSlideFrame - 16);
+        gPanelBox.y = i * 0x6C - 0x4C;
+        gPanelBox.h = 0x68 - i * 0x58;
+        gPanelBox.x = t - (s16)(i * 16 - 0x6C) - (s16)(off + 0xA0);
         if (i != 0) {
             switch (gShopGearKind) {
             case 0:
                 for (j = 0; j < ITEM_LEN; j++) {
 #ifdef VERSION_JP
-                    if (gJunkWeaponNames[D_8010D323][j] == 0) {
+                    if (gJunkWeaponNames[gShopGearIndex][j] == 0) {
                         break;
                     }
 #endif
-                    Text_DrawGlyph(gJunkWeaponNames[D_8010D323][j],
-                                  (s16)(D_8010DAE0.x + (s16)(j * ITEM_W + 0xA0)), 0x98,
+                    Text_DrawGlyph(gJunkWeaponNames[gShopGearIndex][j],
+                                  (s16)(gPanelBox.x + (s16)(j * ITEM_W + 0xA0)), 0x98,
                                   0x20001);
                 }
-                Shop_DrawNumber(gJunkWeaponStats[D_8010D323].unk0,
-                              (s16)(D_8010DAE0.x + 0x120), 0x98, 0x80);
+                Shop_DrawNumber(gJunkWeaponStats[gShopGearIndex].unk0,
+                              (s16)(gPanelBox.x + 0x120), 0x98, 0x80);
                 break;
             case 1:
                 for (j = 0; j < ITEM_LEN; j++) {
 #ifdef VERSION_JP
-                    if (gJunkReflectorNames[D_8010D323][j] == 0) {
+                    if (gJunkReflectorNames[gShopGearIndex][j] == 0) {
                         break;
                     }
 #endif
-                    Text_DrawGlyph(gJunkReflectorNames[D_8010D323][j],
-                                  (s16)(D_8010DAE0.x + (s16)(j * ITEM_W + 0xA0)), 0x98,
+                    Text_DrawGlyph(gJunkReflectorNames[gShopGearIndex][j],
+                                  (s16)(gPanelBox.x + (s16)(j * ITEM_W + 0xA0)), 0x98,
                                   0x20001);
                 }
-                Shop_DrawNumber(gJunkReflectorStats[D_8010D323].unk0,
-                              (s16)(D_8010DAE0.x + 0x120), 0x98, 0x80);
+                Shop_DrawNumber(gJunkReflectorStats[gShopGearIndex].unk0,
+                              (s16)(gPanelBox.x + 0x120), 0x98, 0x80);
                 break;
             }
         } else {
-            D_8010D328.x = D_8010DAE0.x;
-            GsSortSprite(&D_8010D328, &gOt3[D_800972FC], 1);
+            gShopPictureSprite.x = gPanelBox.x;
+            GsSortSprite(&gShopPictureSprite, &gOt3[gActiveBuffer], 1);
         }
-        GsSortBoxFill(&D_8010DAE0, &gOt3[D_800972FC], 1);
+        GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 1);
     }
 }

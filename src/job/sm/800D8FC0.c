@@ -5,7 +5,7 @@ void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 /* US 0x800D8FC0 */
 void MuscleGame_DrawTarget(void) {
-    GsSortFastSprite(&gMiniGameRoundSprite, &gOt2[D_800972FC], 0);
-    GsSortFastSprite(&D_8010DFA8[0], &gOt2[D_800972FC], 0);
-    GsSortFastSprite(&D_8010DFA8[1], &gOt2[D_800972FC], 0);
+    GsSortFastSprite(&gMiniGameRoundSprite, &gOt2[gActiveBuffer], 0);
+    GsSortFastSprite(&gMuscleTargetSprites[0], &gOt2[gActiveBuffer], 0);
+    GsSortFastSprite(&gMuscleTargetSprites[1], &gOt2[gActiveBuffer], 0);
 }

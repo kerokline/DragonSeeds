@@ -38,6 +38,6 @@ void Load_DrawNowLoading(void) {
         sp.scalex = 0x1000;
         sp.scaley = 0x1000;
         sp.rotate = 0;
-        GsSortSprite(&sp, (u8 *)&gOt0[D_800972FC], 0);
+        GsSortSprite(&sp, (u8 *)&gOt0[gActiveBuffer], 0);
     }
 }

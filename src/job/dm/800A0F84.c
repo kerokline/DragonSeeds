@@ -150,8 +150,8 @@ void NewGame_CheckCard(void) {
     p = gTitleItemRects;
     Title_DrawItemFrame(1, 0x20, 0x28, p[0xE]);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x28, p[0xA], p[0xB], p[0xC], p[0xD], 0x3A0, 0x1E0);
-    GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
-    GsSortSprite(&gSprites[9], &gOt3[D_800972FC], 1);
+    GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
+    GsSortSprite(&gSprites[9], &gOt3[gActiveBuffer], 1);
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 #ifdef VERSION_JP
     /* JP draws 19 wider glyphs in each row from one of two texts, and 8

@@ -46,16 +46,16 @@ void Dlg_DrawPageIconIfMore(s32 arg0);
 /* JP 0x800D448C. An older screen: no pause tests, no skip button, no
  * cursor glyphs, and other tests for the dialog states. */
 void MuscleTraining_Run(void) {
-    if (D_8008A778.s.unk2 != 0) {
+    if (gSmScene.s.unk2 != 0) {
         Fade_Start(0x10000, 0x1E, 0x60000000, 0);
         MuscleGame_Reset();
         MuscleGame_Init();
         Dlg_ResetText();
         if (gFade.unk6 != 0) {
-            D_8008A778.s.unk2 = 0;
+            gSmScene.s.unk2 = 0;
         }
     }
-    if (D_8008A778.s.unk2 != 0) {
+    if (gSmScene.s.unk2 != 0) {
         goto done;
     }
     switch (gMuscleGameState) {
@@ -182,9 +182,9 @@ void MuscleTraining_Run(void) {
     case 4:
         gMiniGame.unk20++;
         Dlg_DrawText(D_8010C0C8, 8, 0xAC, -1, -1);
-        if (D_8010DB78[0].y >= -0x5E) {
-            D_8010DB78[0].y -= 0xC;
-            D_8010DB78[1].y -= 0xC;
+        if (gMuscleCoverSprites[0].y >= -0x5E) {
+            gMuscleCoverSprites[0].y -= 0xC;
+            gMuscleCoverSprites[1].y -= 0xC;
         } else if (gDlgTextDone != 0) {
             if (gPadPressed & 0x20) {
                 Snd_PlaySe(0xE);
@@ -297,7 +297,7 @@ void MuscleTraining_Run(void) {
         break;
     case 6:
         MuscleGame_CutOneCandle();
-        if (D_8010DCC0[2].r == 0x20) {
+        if (gMuscleFlameSprites[2].r == 0x20) {
             Snd_PlaySe(0xF);
         }
         gMiniGame.unk1C++;
@@ -322,7 +322,7 @@ void MuscleTraining_Run(void) {
         break;
     case 7:
         MuscleGame_CutTwoCandles();
-        if (D_8010DCC0[2].r == 0x20) {
+        if (gMuscleFlameSprites[2].r == 0x20) {
             Snd_PlaySe(0xF);
         }
         gMiniGame.unk1C++;
@@ -347,7 +347,7 @@ void MuscleTraining_Run(void) {
         break;
     case 8:
         MuscleGame_CutThreeCandles();
-        if (D_8010DCC0[2].r == 0x20) {
+        if (gMuscleFlameSprites[2].r == 0x20) {
             Snd_PlaySe(0xF);
         }
         gMiniGame.unk1C++;
@@ -423,7 +423,7 @@ void MuscleTraining_Run(void) {
                 }
             }
             Dragon_ApplyGrowth(1, 0, 0, 1, 0, 0, 0);
-            D_8008A778.w = 0x10001;
+            gSmScene.w = 0x10001;
         }
         Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[gMiniGame.unk8 % 30],
                       0x38);
@@ -440,21 +440,21 @@ done:
 void MuscleTraining_Run(void) {
     s32 i;
 
-    if (D_8008A778.s.unk2 != 0) {
+    if (gSmScene.s.unk2 != 0) {
         Fade_Start(0x10000, 0x1E, 0x60000000, 0);
         MuscleGame_Reset();
         MuscleGame_Init();
         Dlg_ResetText();
         if (gFade.unk6 != 0) {
-            D_8008A778.s.unk2 = 0;
+            gSmScene.s.unk2 = 0;
         }
         D_8010DB70 = 0;
-        Sprite_Init(&D_8010DB20, 0, 0x1C, 0, 0, 0x380, 0x1E4);
-        D_8010DB20.w = 8;
-        D_8010DB20.h = 8;
-        D_8010DB20.u = 0xD8;
-        D_8010DB20.x = -0x5C;
-        if (D_8008A778.s.unk2 != 0) {
+        Sprite_Init(&gDlgNextIconSprite, 0, 0x1C, 0, 0, 0x380, 0x1E4);
+        gDlgNextIconSprite.w = 8;
+        gDlgNextIconSprite.h = 8;
+        gDlgNextIconSprite.u = 0xD8;
+        gDlgNextIconSprite.x = -0x5C;
+        if (gSmScene.s.unk2 != 0) {
             goto done;
         }
     }
@@ -553,9 +553,9 @@ void MuscleTraining_Run(void) {
             }
             if (gMiniGame.unk18 & 8) {
                 for (i = 0; i < 2; i++) {
-                    D_8010DB20.v = -0x70 + i * 8;
-                    D_8010DB20.y = -0x26 + i * 0x30;
-                    GsSortSprite(&D_8010DB20, &gOt3[D_800972FC], 1);
+                    gDlgNextIconSprite.v = -0x70 + i * 8;
+                    gDlgNextIconSprite.y = -0x26 + i * 0x30;
+                    GsSortSprite(&gDlgNextIconSprite, &gOt3[gActiveBuffer], 1);
                 }
             }
         }
@@ -609,10 +609,10 @@ void MuscleTraining_Run(void) {
         if (gDlgTextHasMore != 0) {
             Dlg_DrawPageIcon(4);
         }
-        if (D_8010DB78[0].y >= -0x5E) {
+        if (gMuscleCoverSprites[0].y >= -0x5E) {
             if (gPadPaused == 0) {
-                D_8010DB78[0].y -= 0xC;
-                D_8010DB78[1].y -= 0xC;
+                gMuscleCoverSprites[0].y -= 0xC;
+                gMuscleCoverSprites[1].y -= 0xC;
             }
         } else if (gDlgTextDone != 0) {
             if (gPadPressed & 0x20) {
@@ -623,14 +623,14 @@ void MuscleTraining_Run(void) {
         }
         if (D_8010DB70 == 0) {
             if (gMiniGame.unk20 >= 0x16 || gDlgTextHasMore != 0) {
-                D_8010DE18[0].x = -0x48;
-                D_8010DE18[0].y = 0x36;
+                gMiniGameButtonIcons[0].x = -0x48;
+                gMiniGameButtonIcons[0].y = 0x36;
                 MuscleGame_DrawSlashIcon();
             }
         } else {
             if (gMiniGame.unk20 >= 0x38 || gDlgTextDone != 0) {
-                D_8010DE18[0].x = -0x78;
-                D_8010DE18[0].y = 0x56;
+                gMiniGameButtonIcons[0].x = -0x78;
+                gMiniGameButtonIcons[0].y = 0x56;
                 MuscleGame_DrawSlashIcon();
             }
         }
@@ -739,7 +739,7 @@ void MuscleTraining_Run(void) {
         break;
     case 6:
         MuscleGame_CutOneCandle();
-        if (D_8010DCC0[2].r == 0x20) {
+        if (gMuscleFlameSprites[2].r == 0x20) {
             Snd_PlaySe(0xF);
         }
         gMiniGame.unk1C++;
@@ -764,7 +764,7 @@ void MuscleTraining_Run(void) {
         break;
     case 7:
         MuscleGame_CutTwoCandles();
-        if (D_8010DCC0[2].r == 0x20) {
+        if (gMuscleFlameSprites[2].r == 0x20) {
             Snd_PlaySe(0xF);
         }
         gMiniGame.unk1C++;
@@ -789,7 +789,7 @@ void MuscleTraining_Run(void) {
         break;
     case 8:
         MuscleGame_CutThreeCandles();
-        if (D_8010DCC0[2].r == 0x20) {
+        if (gMuscleFlameSprites[2].r == 0x20) {
             Snd_PlaySe(0xF);
         }
         gMiniGame.unk1C++;
@@ -900,7 +900,7 @@ void MuscleTraining_Run(void) {
                 }
             }
             Dragon_ApplyGrowth(1, 0, 0, 1, 0, 0, 0);
-            D_8008A778.w = 0x10001;
+            gSmScene.w = 0x10001;
         }
         Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[gMiniGame.unk8 % 30],
                       0x38);

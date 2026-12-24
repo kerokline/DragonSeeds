@@ -103,7 +103,7 @@ void Nursery_ShowDragon(void) {
         D_80092158[0].code = 0xE1000000;
         D_80092158[1].len = 1;
         D_80092158[1].code = 0xE1000000;
-        AddPrim(gOt0[D_800972FC].org + 4, &D_80092158[D_800972FC],
+        AddPrim(gOt0[gActiveBuffer].org + 4, &D_80092158[gActiveBuffer],
                       rec);
         SetPolyFT4(&D_8010D3E8);
         SetSemiTrans(&D_8010D3E8, 0);
@@ -157,33 +157,33 @@ void Nursery_ShowDragon(void) {
             File_Load(D_8009FB9C, PS1_ADDR(0x80160000));
         }
     }
-    GsSortFastSprite(&gSprites[7], &gOt0[D_800972FC], 1);
+    GsSortFastSprite(&gSprites[7], &gOt0[gActiveBuffer], 1);
     if (D_8010D411 != 0) {
-        SetPolyG4(&D_8010DAB8);
-        SetSemiTrans(&D_8010DAB8, 1);
-        SetShadeTex(&D_8010DAB8, 1);
-        D_8010DAB8.x0 = -0xA0;
-        D_8010DAB8.y0 = 0x34;
-        D_8010DAB8.x1 = 0xA0;
-        D_8010DAB8.y1 = 0x34;
-        D_8010DAB8.x2 = -0xA0;
-        D_8010DAB8.y2 = 0x78;
-        D_8010DAB8.x3 = 0xA0;
-        D_8010DAB8.y3 = 0x78;
-        D_8010DAB8.r0 = 0;
-        D_8010DAB8.g0 = 0x32;
-        D_8010DAB8.b0 = 0x96;
-        D_8010DAB8.r1 = 0;
-        D_8010DAB8.g1 = 0x32;
-        D_8010DAB8.b1 = 0x96;
-        D_8010DAB8.r2 = 0;
-        D_8010DAB8.g2 = 0;
-        D_8010DAB8.b2 = 0;
-        D_8010DAB8.r3 = 0;
-        D_8010DAB8.g3 = 0;
-        D_8010DAB8.b3 = 0;
-        GsSortPoly(&D_8010DAB8, &gOt1[D_800972FC], 1);
+        SetPolyG4(&gShopDlgWindow);
+        SetSemiTrans(&gShopDlgWindow, 1);
+        SetShadeTex(&gShopDlgWindow, 1);
+        gShopDlgWindow.x0 = -0xA0;
+        gShopDlgWindow.y0 = 0x34;
+        gShopDlgWindow.x1 = 0xA0;
+        gShopDlgWindow.y1 = 0x34;
+        gShopDlgWindow.x2 = -0xA0;
+        gShopDlgWindow.y2 = 0x78;
+        gShopDlgWindow.x3 = 0xA0;
+        gShopDlgWindow.y3 = 0x78;
+        gShopDlgWindow.r0 = 0;
+        gShopDlgWindow.g0 = 0x32;
+        gShopDlgWindow.b0 = 0x96;
+        gShopDlgWindow.r1 = 0;
+        gShopDlgWindow.g1 = 0x32;
+        gShopDlgWindow.b1 = 0x96;
+        gShopDlgWindow.r2 = 0;
+        gShopDlgWindow.g2 = 0;
+        gShopDlgWindow.b2 = 0;
+        gShopDlgWindow.r3 = 0;
+        gShopDlgWindow.g3 = 0;
+        gShopDlgWindow.b3 = 0;
+        GsSortPoly(&gShopDlgWindow, &gOt1[gActiveBuffer], 1);
     }
-    GsSortPoly(&D_8010D3E8, &gOt1[D_800972FC], 1);
+    GsSortPoly(&D_8010D3E8, &gOt1[gActiveBuffer], 1);
     D_8010D411 = 1;
 }

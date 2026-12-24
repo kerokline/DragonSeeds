@@ -32,7 +32,7 @@ void GsSortObject4(GsDOBJ2 *obj, GsOT *ot, s32 shift, u32 *scratch);
 
 /* An object of JOB/VS.X. On JP the exe gets its address from
  * config/overlay_funcs.symbol_addrs.jp.txt. */
-extern S800EE5B8 D_800EE5B8[2] IN_IMAGE(vs);
+extern S800EE5B8 gFighterStats[2] IN_IMAGE(vs);
 
 static inline void Model_ResetCoord(GsDOBJ2 *obj) {
     MATRIX m;
@@ -43,10 +43,10 @@ static inline void Model_ResetCoord(GsDOBJ2 *obj) {
     rot.vy = 0;
     rot.vz = 0;
     RotMatrixZYX(&rot, &m);
-    D_8008C880.vx = 0x1000;
-    D_8008C880.vy = 0x1000;
-    D_8008C880.vz = 0x1000;
-    ScaleMatrix(&m, &D_8008C880);
+    gModelScale.vx = 0x1000;
+    gModelScale.vy = 0x1000;
+    gModelScale.vz = 0x1000;
+    ScaleMatrix(&m, &gModelScale);
     obj->coord2->coord = m;
     obj->coord2->flg = 0;
     obj->coord2->coord.t[0] = 0;
@@ -152,7 +152,7 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
         D_8008D210[arg4][b] = v70.vy;
         D_8008D3F0[arg4][b] = v70.vz;
         if (arg0 == 8) {
-            if (D_800EE5B8[arg4].unk3C == 9 && (D_800EE5B8[arg4].unk38 == 9 || D_800EE5B8[arg4].unk38 == 0x13)) {
+            if (gFighterStats[arg4].unk3C == 9 && (gFighterStats[arg4].unk38 == 9 || gFighterStats[arg4].unk38 == 0x13)) {
                 if (b == 0) {
                     a = 0;
                 } else if (b == 2) {
@@ -209,10 +209,10 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
                 D_8008D768[arg4] = D_8008D210[arg4][D_8008C89C];
             }
             s = ((0x6A4 - D_8008D210[arg4][D_8008C89C]) << 12) / (0x6A4 - D_8008D768[arg4]);
-            D_8008C880.vy = 0x1000;
-            D_8008C880.vx = (s16)s;
-            D_8008C880.vz = (s16)s;
-            ScaleMatrix(&m10, &D_8008C880);
+            gModelScale.vy = 0x1000;
+            gModelScale.vx = (s16)s;
+            gModelScale.vz = (s16)s;
+            ScaleMatrix(&m10, &gModelScale);
             obj->coord2->coord = m10;
             obj->coord2->flg = 0;
             D_8008BAB8 = (&D_8008D710[D_8008D76C * 2])[arg0 + 0x28];
@@ -227,7 +227,7 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
             GsSetLightMatrix(&m30);
             GsGetLs(obj->coord2, &m30);
             GsSetLsMatrix(&m30);
-            GsSortObject4(obj, &gOt1[D_800972FC], 3, PS1_ADDR(0x1F800000));
+            GsSortObject4(obj, &gOt1[gActiveBuffer], 3, PS1_ADDR(0x1F800000));
         } else {
             D_8008BAB0 = Model_At(hdr, D_8008D694) + i * D_8008C898 * 6;
             rot.vx = ((S16V3 *)D_8008BAB0)[arg1].x;
@@ -243,7 +243,7 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
             GsSetLightMatrix(&m30);
             GsGetLs(obj->coord2, &m30);
             GsSetLsMatrix(&m30);
-            GsSortObject4(obj, &gOt1[D_800972FC], 4, PS1_ADDR(0x1F800000));
+            GsSortObject4(obj, &gOt1[gActiveBuffer], 4, PS1_ADDR(0x1F800000));
         }
     }
 

@@ -39,14 +39,14 @@ void Breed_PickSpecies(void) {
     Breed_DrawSpecies();
     if (gDlgLineDone != 0 && (gDlgTextDone != 0 || gDlgText != D_80102B6C)) {
         if (gShopFrameCount & 8) {
-            D_8010DB20.w = 8;
-            D_8010DB20.h = 8;
-            D_8010DB20.u = 0xD8;
-            D_8010DB20.x = -0x34;
+            gDlgNextIconSprite.w = 8;
+            gDlgNextIconSprite.h = 8;
+            gDlgNextIconSprite.u = 0xD8;
+            gDlgNextIconSprite.x = -0x34;
             for (; i < 2; i++) {
-                D_8010DB20.v = i * 8 - 0x70;
-                D_8010DB20.y = i * 48 - 0x68;
-                GsSortSprite(&D_8010DB20, &gOt3[D_800972FC], 1);
+                gDlgNextIconSprite.v = i * 8 - 0x70;
+                gDlgNextIconSprite.y = i * 48 - 0x68;
+                GsSortSprite(&gDlgNextIconSprite, &gOt3[gActiveBuffer], 1);
             }
         }
     }
@@ -57,7 +57,7 @@ void Breed_PickSpecies(void) {
             box.h = 16;
             box.x = -80;
             box.y = 88;
-            GsSortSprite(&box, &gOt2[D_800972FC], 1);
+            GsSortSprite(&box, &gOt2[gActiveBuffer], 1);
         } else if (D_8010D38E < 47) {
             D_8010D38E++;
         }
@@ -157,14 +157,14 @@ void Breed_PickSpecies(void) {
     Breed_DrawSpecies();
     if (gDlgLineDone != 0 && (gDlgTextDone != 0 || gDlgText != D_80102B6C)) {
         if (gShopFrameCount & 8) {
-            D_8010DB20.w = 8;
-            D_8010DB20.h = 8;
-            D_8010DB20.u = 0xD8;
-            D_8010DB20.x = -0x34;
+            gDlgNextIconSprite.w = 8;
+            gDlgNextIconSprite.h = 8;
+            gDlgNextIconSprite.u = 0xD8;
+            gDlgNextIconSprite.x = -0x34;
             for (; i < 2; i++) {
-                D_8010DB20.v = i * 8 - 0x70;
-                D_8010DB20.y = i * 48 - 0x68;
-                GsSortSprite(&D_8010DB20, &gOt3[D_800972FC], 1);
+                gDlgNextIconSprite.v = i * 8 - 0x70;
+                gDlgNextIconSprite.y = i * 48 - 0x68;
+                GsSortSprite(&gDlgNextIconSprite, &gOt3[gActiveBuffer], 1);
             }
         }
         if (gShopMenuOpen != 0) {

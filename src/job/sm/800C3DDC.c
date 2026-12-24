@@ -16,6 +16,6 @@ void Shop_DrawBackground(void) {
         gSprites[6].h = 0xF0;
         gSprites[6].x = i * 256 - 0xA0;
         gSprites[6].y = -0x78;
-        GsSortFastSprite(&gSprites[6], &gOt3[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[6], &gOt3[gActiveBuffer], 1);
     }
 }

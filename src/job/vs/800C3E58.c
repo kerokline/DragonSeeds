@@ -5,7 +5,7 @@ void GsSortBoxFill(GsBOXF *arg0, GsOT *arg1, u16 arg2);
 
 /* US 0x800C3E58 */
 void Fx_UpdateScreenFlash(void) {
-    Box_Set(D_800972FC, 0, -0xA0, -0x78, 0x140, 0xF0, gFlashLevel, gFlashLevel, gFlashLevel);
+    Box_Set(gActiveBuffer, 0, -0xA0, -0x78, 0x140, 0xF0, gFlashLevel, gFlashLevel, gFlashLevel);
     switch (gFlashMode) {
     case 0:
         gFlashLevel += gFlashStep;
@@ -15,8 +15,8 @@ void Fx_UpdateScreenFlash(void) {
             gFlashMode = -1;
             gBattleFlags &= ~0x2000000;
         }
-        gBoxes[D_800972FC].attribute = 0x60000000;
-        GsSortBoxFill(&gBoxes[D_800972FC], &gOt0[D_800972FC], D_8008A848 - 2);
+        gBoxes[gActiveBuffer].attribute = 0x60000000;
+        GsSortBoxFill(&gBoxes[gActiveBuffer], &gOt0[gActiveBuffer], gOt2Point - 2);
         break;
     case 1:
         gBattleFlags |= 0x2000000;
@@ -26,8 +26,8 @@ void Fx_UpdateScreenFlash(void) {
             gFlashStep = 0;
             gFlashMode = -1;
         }
-        gBoxes[D_800972FC].attribute = 0x60000000;
-        GsSortBoxFill(&gBoxes[D_800972FC], &gOt0[D_800972FC], D_8008A848 - 2);
+        gBoxes[gActiveBuffer].attribute = 0x60000000;
+        GsSortBoxFill(&gBoxes[gActiveBuffer], &gOt0[gActiveBuffer], gOt2Point - 2);
         break;
     case 2:
     case 3:
@@ -44,8 +44,8 @@ void Fx_UpdateScreenFlash(void) {
             gFlashStep = 0;
             gFlashMode = -1;
         }
-        GsSortBoxFill(&gBoxes[D_800972FC], &gOt0[D_800972FC], 0);
-        gBoxes[D_800972FC].attribute = 0x50000000;
+        GsSortBoxFill(&gBoxes[gActiveBuffer], &gOt0[gActiveBuffer], 0);
+        gBoxes[gActiveBuffer].attribute = 0x50000000;
         break;
     }
 }

@@ -21,12 +21,12 @@ void Snd_LoadBgm(s32 idx) {
     u8 *base = PS1_ADDR(0x80160000);
     s32 off;
 
-    if (D_80092168[3] == 1 && D_80092118[3].a == 1 && D_80092118[3].b == idx) {
+    if (gVabOpen[3] == 1 && gSndLoaded[3].a == 1 && gSndLoaded[3].b == idx) {
         printf(D_80010B2C);
         return;
     }
     printf(D_80010B38);
-    if (D_80092168[3] == 1) {
+    if (gVabOpen[3] == 1) {
         Snd_Unload(4);
     }
     File_Load(D_80051D34[n], PS1_ADDR(0x80160000));
@@ -52,12 +52,12 @@ void Snd_LoadBgm(s32 idx) {
         return;
     }
     SsVabTransCompleted(1);
-    D_800922E8[3] = SsSeqOpen(PS1_ADDR(0x801FC000), D_800922D8[3]);
-    SsSeqSetVol(D_800922E8[3], gSoundOptions.unk0[1], gSoundOptions.unk0[1]);
-    D_80092168[3] = 1;
-    D_8009216C[3] = 1;
-    D_80092118[3].a = 1;
-    D_80092118[3].b = idx;
+    gSeqIds[3] = SsSeqOpen(PS1_ADDR(0x801FC000), D_800922D8[3]);
+    SsSeqSetVol(gSeqIds[3], gSoundOptions.unk0[1], gSoundOptions.unk0[1]);
+    gVabOpen[3] = 1;
+    gSeqOpen[3] = 1;
+    gSndLoaded[3].a = 1;
+    gSndLoaded[3].b = idx;
 #ifndef VERSION_JP
     /* JP does not have this statement (logic) */
     gSndActive &= 1;

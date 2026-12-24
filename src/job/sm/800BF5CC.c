@@ -52,6 +52,6 @@ void Text_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         gSprites[0].y = arg2 - 0x78;
         gSprites[0].u = gDigitRects[buf[v]][0];
         gSprites[0].v = gDigitRects[buf[v]][2];
-        GsSortSprite(&gSprites[0], &gOt0[D_800972FC], 3);
+        GsSortSprite(&gSprites[0], &gOt0[gActiveBuffer], 3);
     }
 }

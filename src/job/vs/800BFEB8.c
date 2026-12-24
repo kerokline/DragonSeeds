@@ -18,7 +18,7 @@ void Battle_UpdateDemo(void) {
     gSprites[0].y = 0x54;
     gSprites[0].w = 0x70;
     gSprites[0].h = 0x10;
-    GsSortFastSprite(&gSprites[0], &gOt0[D_800972FC], 1);
+    GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
 #ifdef VERSION_JP
     if (gPadPressed & 0x08000800) {
 #else
@@ -40,7 +40,7 @@ void Battle_UpdateDemo(void) {
     if (t >= 0x713) {
 #endif
         gBattleSetup.unk4 = -1;
-        D_800884A4 = -1;
+        gNormalSpeed = -1;
         Snd_StopXa();
         gVibration[0].unk0 = -1;
         gVibration[1].unk0 = -1;

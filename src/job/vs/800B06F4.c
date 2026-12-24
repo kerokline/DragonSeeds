@@ -24,7 +24,7 @@ typedef struct {
 typedef struct {
     s16 unk0;
 } BufferNo;
-#define BUFFER_NO (((BufferNo *)&D_800972FC)->unk0)
+#define BUFFER_NO (((BufferNo *)&gActiveBuffer)->unk0)
 
 /* US 0x800B06F4 */
 void Fx_DrawRing8(SVECTOR *arg0, Prim_800B06F4 *arg1, s32 arg2) {

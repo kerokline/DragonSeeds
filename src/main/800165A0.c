@@ -9,7 +9,7 @@ s32 Host_IsPresent(void) {
     s32 fd;
     s32 ok;
 
-    if (D_8005193C == -1) {
+    if (gHostPresent == -1) {
         fd = open(D_80051938, 1);
         if (fd >= 0) {
             close(fd);
@@ -17,7 +17,7 @@ s32 Host_IsPresent(void) {
         } else {
             ok = 0;
         }
-        D_8005193C = ok;
+        gHostPresent = ok;
     }
-    return D_8005193C;
+    return gHostPresent;
 }

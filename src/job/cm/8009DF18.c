@@ -224,7 +224,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
             }
             gSprites[1].y += id;
         }
-        GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 5);
+        GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 5);
     }
 
     x = p * 0xA0 + 0x10;
@@ -257,7 +257,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
         gBoxes[1].x = x - BAR_X;
         gBoxes[1].y = y + (s16)(gTeamPanels[p].unk14 * 16 - 0x70);
         gBoxes[1].r = gBoxes[1].g = gBoxes[1].b = id;
-        GsSortBoxFill(&gBoxes[1], &gOt0[D_800972FC], 4);
+        GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         for (j = 0; j < 3; j++) {
             for (i = 0; i < MENU_LEN; i++) {
                 Text_DrawGlyph(D_800A80FC[j][i], MENU_GLYPH_X(x, i), y + (s16)(j * 16 + 0x50), 3);
@@ -287,12 +287,12 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
             } else {
                 gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x30;
             }
-            GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
             Sprite_Set(6, 0, 0x280, 0, 0, gMenuButtons[i].x + p * 0xA0, gMenuButtons[i].y,
                           gMenuButtons[i].w, gMenuButtons[i].h, gMenuButtons[i].u, gMenuButtons[i].v,
                           0x3B0, 0x1E0);
             gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x40;
-            GsSortSprite(&gSprites[6], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
         }
     }
 

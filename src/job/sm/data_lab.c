@@ -16,7 +16,7 @@ s32 gChoiceFrames DISC_INIT(gChoiceFrames, STATE);
 u8 gChoiceCursor DISC_INIT(gChoiceCursor, STATE);
 u8 gBreedPhraseCursor DISC_INIT(gBreedPhraseCursor, STATE);
 u8 D_80100BDA DISC_INIT(D_80100BDA, STATE);
-s16 D_80100BDC DISC_INIT(D_80100BDC, STATE);
+s16 gNameEntryX DISC_INIT(gNameEntryX, STATE);
 u8 D_80100BDE DISC_INIT(D_80100BDE, STATE);
 s32 gBreedSpecies DISC_INIT(gBreedSpecies, STATE);
 u8 gBreedNameSum DISC_INIT(gBreedNameSum, STATE);
@@ -28,7 +28,7 @@ u8 D_80100BEC[4][4] DISC_INIT(D_80100BEC, SPRITE);
 u8 D_80100BFC[4][4] DISC_INIT(D_80100BFC, SPRITE);
 u8 D_80100C0C[4][4] DISC_INIT(D_80100C0C, SPRITE);
 u8 D_80100C1C[4][4] DISC_INIT(D_80100C1C, SPRITE);
-/* The model of each kind and stage again. The bytes are those of D_800E4694. */
+/* The model of each kind and stage again. The bytes are those of gModelForms. */
 u8 D_80100C2C[12][6] DISC_INIT(D_80100C2C, STATS);
 void (*gLabRoomFuncs[5])(void) DISC_INIT(gLabRoomFuncs, FUNCTIONS);
 void (*gReceptionSteps[4])(void) DISC_INIT(gReceptionSteps, FUNCTIONS);

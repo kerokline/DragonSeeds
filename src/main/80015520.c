@@ -24,13 +24,13 @@ void Gfx_SetScreenMode(u32 mode) {
         D_8008A828[1] = w;
         D_8008A838[0] = w;
         D_8008A838[1] = w;
-        D_80086438 = w / 2;
+        gScreenCenterX = w / 2;
         D_8008A830[0] = h;
         D_8008A830[1] = h;
         D_8008A840[0] = h;
         D_8008A840[1] = h;
         D_8008A990[1] = h;
-        D_8008643C = h / 2;
+        gScreenCenterY = h / 2;
     }
     if (D_80086488 == 0) {
         D_8005AC38 = D_8008A840[0] / 480;
@@ -43,7 +43,7 @@ void Gfx_SetScreenMode(u32 mode) {
         GsSetFlatLight(0, (u8 *)D_8008A9D8);
         GsSetFlatLight(1, (u8 *)D_8008A9D8 + 0x10);
         GsSetFlatLight(2, (u8 *)D_8008A9D8 + 0x20);
-        GsSetOrign(D_80086438, D_8008643C);
+        GsSetOrign(gScreenCenterX, gScreenCenterY);
     } else {
         D_80097278.isbg = 1;
         D_80097278.ofs[1] = 0;

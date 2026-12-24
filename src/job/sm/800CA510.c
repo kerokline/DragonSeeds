@@ -28,7 +28,7 @@ void JunkShop_SellTrophy(void) {
         D_8010D370 = 0;
         D_8010D36E = 0;
         D_8010D372 = 0;
-        D_8010D322 = 0;
+        gShopSlideFrame = 0;
         gChoiceFrames = 0;
     }
     if (gSprites[7].x > 0) {
@@ -48,11 +48,11 @@ void JunkShop_SellTrophy(void) {
     }
     if (gFade.unk6 == 0 && gFade.unk0 == 0 && D_8010D374 == 4) {
         if (D_8010D370 == 0) {
-            if (D_8010D322 < 16) {
-                D_8010D322++;
+            if (gShopSlideFrame < 16) {
+                gShopSlideFrame++;
             }
-        } else if (D_8010D322 != 0) {
-            D_8010D322--;
+        } else if (gShopSlideFrame != 0) {
+            gShopSlideFrame--;
         }
         JunkShop_DrawGearOffer();
     }

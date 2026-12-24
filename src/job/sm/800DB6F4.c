@@ -53,7 +53,7 @@ void SpecialGame_DrawStartIcon(void);
 
 /* US 0x800DB6F4 */
 void SpecialTraining_Run(void) {
-    if (D_8008A778.s.unk2 != 0) {
+    if (gSmScene.s.unk2 != 0) {
         Fade_Start(0x10000, 0x1E, 0x60000000, 0);
         SpecialGame_Reset();
         SpecialGame_Init();
@@ -61,13 +61,13 @@ void SpecialTraining_Run(void) {
         File_Load(D_8009FD74, PS1_ADDR(0x80160000));
         SpecialGame_LoadEffect();
         if (gFade.unk6 != 0) {
-            D_8008A778.s.unk2 = 0;
+            gSmScene.s.unk2 = 0;
         }
     }
     if (ST_UNPAUSED) {
         gMiniGame.unk8++;
     }
-    if (D_8008A778.s.unk2 == 0) {
+    if (gSmScene.s.unk2 == 0) {
         switch (gSpecialGameState) {
         case 0:
             if (ST_UNPAUSED) {
@@ -393,9 +393,9 @@ void SpecialTraining_Run(void) {
                 gTileCells[7]++;
             }
 #ifdef VERSION_JP
-            if (Shot_Update(&gOt0[D_800972FC], 4) == 0) {
+            if (Shot_Update(&gOt0[gActiveBuffer], 4) == 0) {
 #else
-            if (Shot_Update(&gOt0[D_800972FC], 4, gPadPaused) == 0) {
+            if (Shot_Update(&gOt0[gActiveBuffer], 4, gPadPaused) == 0) {
 #endif
                 Dlg_ResetText();
                 gSpecialGameState = 4;
@@ -592,7 +592,7 @@ void SpecialTraining_Run(void) {
                     }
                 }
                 Dragon_ApplyGrowth(1, 0, 0, 1, 0, 0, 0);
-                D_8008A778.w = 0x10001;
+                gSmScene.w = 0x10001;
             }
             Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[(u32)gMiniGame.unk8 % 30], 0x38);
             SpecialGame_DrawTiles();

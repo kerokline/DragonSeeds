@@ -16,6 +16,6 @@ void Cam_Init(void) {
     gCamView.super = 0;
     GsSetRefView2(&gCamView);
     gCamOrbitMotion = 0;
-    D_800EDB80.unk0 = 0;
-    D_800EDB80.unk4 = 0x80;
+    gCamSwing.unk0 = 0;
+    gCamSwing.unk4 = 0x80;
 }

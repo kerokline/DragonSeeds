@@ -41,9 +41,9 @@ void Fx_InitFireShotCore(s16 arg0, u8 *arg1) {
             p->rgb1 = 0x3E808080;
             p->rgb2 = 0x3E808080;
             p->rgb3 = 0x3E808080;
-            src = &D_800EBEB0[i];
+            src = &gFxUvList[i];
             p->uv0 = src->unk[2] + (src->unk[3] << 8) + (src->unk[0] << 16);
-            D_800EC6F0 = p;
+            gFxCurPrim = p;
             p->uv1 = src->unk[4] + (src->unk[5] << 8) + ((src->unk[1] + 0x20) << 16);
             p->uv2 = src->unk[6] + (src->unk[7] << 8);
             p->uv3 = src->unk[8] + (src->unk[9] << 8);

@@ -30,12 +30,12 @@ void WeaponShop_Browse(void) {
             D_8010D294 = 0;
         } else {
             D_8010D294 = 1;
-            D_8010D322 = 0;
+            gShopSlideFrame = 0;
         }
     }
     if (D_8010D294 != 0) {
-        if (D_8010D322 < 16) {
-            D_8010D322++;
+        if (gShopSlideFrame < 16) {
+            gShopSlideFrame++;
             WeaponShop_DrawStock(1);
         } else if (gSprites[7].x > 0) {
             if (gShopSlideStep < 16) {

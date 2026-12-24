@@ -231,7 +231,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
 #else
         memcpy(gSave[player].title, D_8009D93C, 27);
 #endif
-        strcat(gSave[player].title, D_8008A858[player]);
+        strcat(gSave[player].title, gSaveTitleName[player]);
         bzero(gSave[player].unk44, 0x1C);
         memcpy(gSave[player].clut, D_800A7E3C[0].clut, 0x20);
         memcpy(gSave[player].icon[0], D_800A7E3C[0].image, 0x80);
@@ -373,7 +373,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
             }
             gSprites[1].y += n;
         }
-        GsSortSprite(&gSprites[1], &gOt0[D_800972FC], 5);
+        GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 5);
         if (gCardPanels[player].unk8 < 10) {
             switch (gCardPanels[player].unk1C) {
             case 2:

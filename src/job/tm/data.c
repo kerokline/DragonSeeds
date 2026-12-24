@@ -68,7 +68,7 @@ s32 gCardBothReady[1] DISC_INIT(gCardBothReady, STATE);
 /* Type not known: no C reads it. */
 u8 D_800A8AE4[12] DISC_INIT(D_800A8AE4, UNKNOWN);
 ListCursor gCardListCursors[2] DISC_INIT(gCardListCursors, STATE);
-ModeStep D_800A8B10 DISC_INIT(D_800A8B10, STATE);
+ModeStep gTmSubStep DISC_INIT(gTmSubStep, STATE);
 /* Type not known: no C reads it. */
 u8 D_800A8B18[0x18] DISC_INIT(D_800A8B18, UNKNOWN);
 #ifndef VERSION_JP

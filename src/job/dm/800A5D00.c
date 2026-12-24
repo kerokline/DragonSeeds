@@ -218,11 +218,11 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (gNameEntryCursor.row < 9) {
         gSprites[0].y = gNameEntryCursor.row * 14 + (s16)(y - 0x78);
         gSprites[0].x = gNameEntryCursor.col * 14 + (s16)(x - 0xA0) + (s16)(i + 0x10);
-        GsSortSprite(&gSprites[0], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[0], &gOt2[gActiveBuffer], 0);
     } else {
         gSprites[0].x = x + (s16)(i - 0x14);
         gSprites[0].y = y + (s16)(gNameEntryCursor.row * 14 - 0x78);
-        GsSortSprite(&gSprites[0], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[0], &gOt2[gActiveBuffer], 0);
     }
     for (j = 0; j < 4; j++) {
         if (j == gNameEntryCursor.page) {
@@ -253,43 +253,43 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if (gNameEntryCursor.len == i) {
             gSprites[3].x = bx - 0xA0 + i * 14;
             gSprites[3].y = by - 0x76;
-            GsSortSprite(&gSprites[3], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
         } else {
             gSprites[2].x = bx - 0xA0 + i * 14;
             gSprites[2].y = by - 0x76;
-            GsSortSprite(&gSprites[2], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
         }
     }
     Sprite_Set(4, 0, 0x300, 0x100, 0, x, y - 4, 0x10, 8, 0xF0, 0x60, 0x380, 0x1E4);
     for (i = 0; i < 10; i++) {
         gSprites[4].x = x - 0xA0 + i * 14;
-        GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     }
     Sprite_Set(4, 0, 0x300, 0x100, 0, x - 4, y + 0xB0, 0x10, 8, 0xF0, 0x68, 0x380, 0x1E4);
     for (i = 0; i < 10; i++) {
         gSprites[4].x = x - 0xA0 + i * 14;
-        GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     }
     Sprite_Set(4, 0, 0x300, 0x100, 0, x - 4, y, 8, 0x10, 0xE0, 0x60, 0x380, 0x1E4);
     for (i = 0; i < 11; i++) {
         gSprites[4].y = y - 0x78 + i * 16;
-        GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     }
     Sprite_Set(4, 0, 0x300, 0x100, 0, x + 0x8C, y, 8, 0x10, 0xE8, 0x60, 0x380, 0x1E4);
     for (i = 0; i < 11; i++) {
         gSprites[4].y = y - 0x78 + i * 16;
-        GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     }
     Sprite_Set(4, 0, 0x300, 0x100, 0, x - 4, y - 4, 8, 8, 0xE0, 0x40, 0x380, 0x1E4);
-    GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     Sprite_Set(4, 0, 0x300, 0x100, 0, x + 0x8C, y - 4, 8, 8, 0xE8, 0x40, 0x380, 0x1E4);
-    GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     Sprite_Set(4, 0, 0x300, 0x100, 0, x - 4, y + 0xB0, 8, 8, 0xE0, 0x48, 0x380, 0x1E4);
-    GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     Sprite_Set(4, 0, 0x300, 0x100, 0, x + 0x8C, y + 0xB0, 8, 8, 0xE8, 0x48, 0x380, 0x1E4);
-    GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     Box_Set(3, 0x60000000, x - 0xA2, y - 0x7A, 0x92, 0xB8, 0x96, 0x32, 0);
-    GsSortBoxFill((GsSPRITE *)&gBoxes[3], &gOt2[D_800972FC], 0);
+    GsSortBoxFill((GsSPRITE *)&gBoxes[3], &gOt2[gActiveBuffer], 0);
     return ret;
 }
 #else
@@ -464,11 +464,11 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (gNameEntryCursor.row < 9) {
         gSprites[0].y = gNameEntryCursor.row * 14 + (s16)(y - 0x78);
         gSprites[0].x = gNameEntryCursor.col * 14 + (s16)(x - 0xA0) + (s16)(i + 0x10);
-        GsSortSprite(&gSprites[0], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[0], &gOt2[gActiveBuffer], 0);
     } else {
         gSprites[0].x = x + (s16)(i - 0x14);
         gSprites[0].y = y + (s16)(gNameEntryCursor.row * 14 - 0x70);
-        GsSortSprite(&gSprites[0], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[0], &gOt2[gActiveBuffer], 0);
     }
     for (j = 0; j < 1; j++) {
         w = j * 16 - j * 2 + 0x86;
@@ -496,43 +496,43 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if (gNameEntryCursor.len == i) {
             gSprites[3].x = bx - 0xA0 + i * 8 + 1;
             gSprites[3].y = by - 0x76;
-            GsSortSprite(&gSprites[3], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
         } else {
             gSprites[2].x = bx - 0xA0 + i * 8 + 1;
             gSprites[2].y = by - 0x76;
-            GsSortSprite(&gSprites[2], &gOt2[D_800972FC], 0);
+            GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
         }
     }
     Sprite_Set(4, 0, 0x300, 0x100, 0, x, y - 4, 0x10, 8, 0xF0, 0x60, 0x380, 0x1E4);
     for (i = 0; i < 10; i++) {
         gSprites[4].x = x - 0xA0 + i * 14;
-        GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     }
     Sprite_Set(4, 0, 0x300, 0x100, 0, x - 4, y + 0x90, 0x10, 8, 0xF0, 0x68, 0x380, 0x1E4);
     for (i = 0; i < 10; i++) {
         gSprites[4].x = x - 0xA0 + i * 14;
-        GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     }
     Sprite_Set(4, 0, 0x300, 0x100, 0, x - 4, y, 8, 0x10, 0xE0, 0x60, 0x380, 0x1E4);
     for (i = 0; i < 9; i++) {
         gSprites[4].y = y - 0x78 + i * 16;
-        GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     }
     Sprite_Set(4, 0, 0x300, 0x100, 0, x + 0x8C, y, 8, 0x10, 0xE8, 0x60, 0x380, 0x1E4);
     for (i = 0; i < 9; i++) {
         gSprites[4].y = y - 0x78 + i * 16;
-        GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+        GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     }
     Sprite_Set(4, 0, 0x300, 0x100, 0, x - 4, y - 4, 8, 8, 0xE0, 0x40, 0x380, 0x1E4);
-    GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     Sprite_Set(4, 0, 0x300, 0x100, 0, x + 0x8C, y - 4, 8, 8, 0xE8, 0x40, 0x380, 0x1E4);
-    GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     Sprite_Set(4, 0, 0x300, 0x100, 0, x - 4, y + 0x90, 8, 8, 0xE0, 0x48, 0x380, 0x1E4);
-    GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     Sprite_Set(4, 0, 0x300, 0x100, 0, x + 0x8C, y + 0x90, 8, 8, 0xE8, 0x48, 0x380, 0x1E4);
-    GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);
+    GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     Box_Set(3, 0x60000000, x - 0xA2, y - 0x7A, 0x92, 0x98, 0x96, 0x32, 0);
-    GsSortBoxFill((GsSPRITE *)&gBoxes[3], &gOt2[D_800972FC], 0);
+    GsSortBoxFill((GsSPRITE *)&gBoxes[3], &gOt2[gActiveBuffer], 0);
     return ret;
 }
 #endif

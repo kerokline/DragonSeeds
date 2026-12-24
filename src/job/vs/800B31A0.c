@@ -50,8 +50,8 @@ void Fx_DrawChargeStorm10(s32 arg0) {
     s16 peak;
     s16 tail;
 
-    idx = D_800972FC + arg0 * 2;
-    obj = D_800EEE50[arg0];
+    idx = gActiveBuffer + arg0 * 2;
+    obj = gFighterModels[arg0];
     q = (SVECTOR *)PS1_ADDR(0x1F800020);
     scr = (s32 *)PS1_ADDR(0x1F800000);
     if (gFxChargeTimer[arg0] == 0) {
@@ -114,9 +114,9 @@ void Fx_DrawChargeStorm10(s32 arg0) {
             fade = 0x80;
         }
         col = 0x2E000000 | (fade << 16) | (fade << 8) | fade;
-        D_800ED028.vy = (D_800C705C[k].unkE + d * D_800C705C[k].unkA) & 0xFFF;
-        D_800ED028.vx = D_800ED028.vz = 0;
-        RotMatrixZYX(&D_800ED028, &m);
+        gFxRot.vy = (D_800C705C[k].unkE + d * D_800C705C[k].unkA) & 0xFFF;
+        gFxRot.vx = gFxRot.vz = 0;
+        RotMatrixZYX(&gFxRot, &m);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
         obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
@@ -128,9 +128,9 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         vec.vy = D_800C705C[k].unk6 + (D_800C705C[k].unk4 * t) / 4096;
         vec.vz = (w / 8 * rsin(ang)) / 4096;
         TransMatrix(&obj->coord2->coord, &vec);
-        D_8008C880.vy = D_8008C880.vx = D_8008C880.vz =
+        gModelScale.vy = gModelScale.vx = gModelScale.vz =
             D_800C705C[k].unk4 + (D_800C705C[k].unk4 * d) / len;
-        ScaleMatrix(&obj->coord2->coord, &D_8008C880);
+        ScaleMatrix(&obj->coord2->coord, &gModelScale);
         GsGetLw(obj->coord2, &lw);
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
@@ -174,8 +174,8 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         for (i = 0; i < 7; i++) {
             z = scr[i] >> 8;
             if ((u32)z < 0x400) {
-                setaddr(&D_800C9400[idx][i + base], getaddr(&gOt1[D_800972FC].org[z]));
-                setaddr(&gOt1[D_800972FC].org[z], PS1_LINK(&D_800C9400[idx][i + base]));
+                setaddr(&D_800C9400[idx][i + base], getaddr(&gOt1[gActiveBuffer].org[z]));
+                setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&D_800C9400[idx][i + base]));
             }
         }
     }
@@ -211,10 +211,10 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         }
         i = gFxChargeTimer[arg0] - D_800C6E5C[k].unk0;
         sc3 = ((D_800C6E5C[k].unk1 - i) << 7) / D_800C6E5C[k].unk1;
-        D_800ED028.vx = 0;
-        D_800ED028.vy = D_800C6E5C[k].unkE;
-        D_800ED028.vz = 0;
-        RotMatrixZYX(&D_800ED028, &m);
+        gFxRot.vx = 0;
+        gFxRot.vy = D_800C6E5C[k].unkE;
+        gFxRot.vz = 0;
+        RotMatrixZYX(&gFxRot, &m);
         obj->coord2->coord = m;
         obj->coord2->flg = 0;
         obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
@@ -247,8 +247,8 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         *(u32 *)&p->r0 = 0x2E000000 | (sc3 << 16) | (sc3 << 8) | sc3;
         z = (sz0 * 3 + sz1) / 256;
         if ((u32)z < 0x400) {
-            setaddr(p, getaddr(&gOt1[D_800972FC].org[z]));
-            setaddr(&gOt1[D_800972FC].org[z], PS1_LINK(p));
+            setaddr(p, getaddr(&gOt1[gActiveBuffer].org[z]));
+            setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(p));
         }
     }
     for (i = 0; i < 2; i++) {
@@ -264,20 +264,20 @@ void Fx_DrawChargeStorm10(s32 arg0) {
             }
             fade = ((len - d) * 100) / len;
             col = 0x2E000000 | (fade << 16) | (fade << 8) | fade;
-            D_800ED028.vx = 0;
-            D_800ED028.vy = d * 32;
-            D_800ED028.vz = 0;
+            gFxRot.vx = 0;
+            gFxRot.vy = d * 32;
+            gFxRot.vz = 0;
             sc3 = (d << 12) / len;
-            RotMatrixZYX(&D_800ED028, &m);
+            RotMatrixZYX(&gFxRot, &m);
             obj->coord2->coord = m;
             obj->coord2->flg = 0;
             obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
             obj->coord2->coord.t[1] = gModelGroundPos[arg0].vy;
             obj->coord2->coord.t[2] = gModelGroundPos[arg0].vz;
-            D_8008C880.vy = sc2;
-            D_8008C880.vz = sc3;
-            D_8008C880.vx = sc3;
-            ScaleMatrix(&obj->coord2->coord, &D_8008C880);
+            gModelScale.vy = sc2;
+            gModelScale.vz = sc3;
+            gModelScale.vx = sc3;
+            ScaleMatrix(&obj->coord2->coord, &gModelScale);
             GsGetLw(obj->coord2, &lw);
             GsGetLs(obj->coord2, &lw);
             GsSetLsMatrix(&lw);

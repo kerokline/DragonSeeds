@@ -22,13 +22,13 @@ void Fx_ResetState(void) {
             D_800ECF38[i][j] = 0;
         }
         D_800EC1F8[i] = 0;
-        D_800ED67C[i] = 0;
+        gShotFrame[i] = 0;
         D_800EDAD4[i] = 0;
         D_800ECB48[i] = 0;
         gFxChargeTimer[i] = 0;
         D_800ED00C[i] = 0;
         D_800ED580[i] = 0;
-        D_800EBEA8[i] = 0;
+        gFxReflectFrame[i] = 0;
         D_800EB870[i] = 0;
         D_8008D688[i] = 0;
         D_800ECA10[i] = 0;

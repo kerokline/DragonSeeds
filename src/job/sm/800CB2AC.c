@@ -22,10 +22,10 @@ void Lab_RunRoom(void) {
 #ifndef VERSION_JP
     if (gPadPaused == 0) {
         D_8010D388 = gShopSlideStep;
-        D_8010D389 = D_8010DAA0;
+        D_8010D389 = gLabSlideFrame;
     } else {
         gShopSlideStep = D_8010D388;
-        D_8010DAA0 = D_8010D389;
+        gLabSlideFrame = D_8010D389;
     }
 #endif
     if (gFade.unk6 == 0) {
@@ -101,34 +101,34 @@ void Lab_RunRoom(void) {
     }
     if (gSprites[7].x != 0xC4 && gSprites[6].r == 0x80 && gDlgLineDone != 2 &&
         (gLabRoom != 4 || gNurseryStep != 3)) {
-        GsSortFastSprite(&gSprites[7], &gOt3[D_800972FC], 0);
+        GsSortFastSprite(&gSprites[7], &gOt3[gActiveBuffer], 0);
     }
     if (gSprites[7].x == 0 && gSprites[6].r == 0x80 && gDlgLineDone != 2 &&
         gNurseryStep != 3) {
-        SetPolyG4(&D_8010DAB8);
-        SetSemiTrans(&D_8010DAB8, 1);
-        SetShadeTex(&D_8010DAB8, 1);
-        D_8010DAB8.x0 = -0xA0;
-        D_8010DAB8.y0 = 0x34;
-        D_8010DAB8.x1 = 0xA0;
-        D_8010DAB8.y1 = 0x34;
-        D_8010DAB8.x2 = -0xA0;
-        D_8010DAB8.y2 = 0x78;
-        D_8010DAB8.x3 = 0xA0;
-        D_8010DAB8.y3 = 0x78;
-        D_8010DAB8.r0 = 0;
-        D_8010DAB8.g0 = 0x32;
-        D_8010DAB8.b0 = 0x96;
-        D_8010DAB8.r1 = 0;
-        D_8010DAB8.g1 = 0x32;
-        D_8010DAB8.b1 = 0x96;
-        D_8010DAB8.r2 = 0;
-        D_8010DAB8.g2 = 0;
-        D_8010DAB8.b2 = 0;
-        D_8010DAB8.r3 = 0;
-        D_8010DAB8.g3 = 0;
-        D_8010DAB8.b3 = 0;
-        GsSortPoly(&D_8010DAB8, &gOt3[D_800972FC], 0);
+        SetPolyG4(&gShopDlgWindow);
+        SetSemiTrans(&gShopDlgWindow, 1);
+        SetShadeTex(&gShopDlgWindow, 1);
+        gShopDlgWindow.x0 = -0xA0;
+        gShopDlgWindow.y0 = 0x34;
+        gShopDlgWindow.x1 = 0xA0;
+        gShopDlgWindow.y1 = 0x34;
+        gShopDlgWindow.x2 = -0xA0;
+        gShopDlgWindow.y2 = 0x78;
+        gShopDlgWindow.x3 = 0xA0;
+        gShopDlgWindow.y3 = 0x78;
+        gShopDlgWindow.r0 = 0;
+        gShopDlgWindow.g0 = 0x32;
+        gShopDlgWindow.b0 = 0x96;
+        gShopDlgWindow.r1 = 0;
+        gShopDlgWindow.g1 = 0x32;
+        gShopDlgWindow.b1 = 0x96;
+        gShopDlgWindow.r2 = 0;
+        gShopDlgWindow.g2 = 0;
+        gShopDlgWindow.b2 = 0;
+        gShopDlgWindow.r3 = 0;
+        gShopDlgWindow.g3 = 0;
+        gShopDlgWindow.b3 = 0;
+        GsSortPoly(&gShopDlgWindow, &gOt3[gActiveBuffer], 0);
     }
     gLabRoomFuncs[PS1_INDEX(gLabRoom)]();
     for (i = 0; i < 2; i++) {
@@ -137,7 +137,7 @@ void Lab_RunRoom(void) {
         gSprites[6].h = 0xF0;
         gSprites[6].x = i * 256 - 0xA0;
         gSprites[6].y = -0x78;
-        GsSortFastSprite(&gSprites[6], &gOt3[D_800972FC], 1);
+        GsSortFastSprite(&gSprites[6], &gOt3[gActiveBuffer], 1);
     }
     DrawSync(0);
     ResetGraph(1);

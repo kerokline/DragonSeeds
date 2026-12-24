@@ -6,12 +6,12 @@ void Battle_ResolveRound(void) {
     s32 i;
 
     if (gBattlePhase < 0) {
-        D_8008D610[20] = 0;
+        gBattleState[20] = 0;
         gBattlePhase &= 0x7FFFFFFF;
         gPendingDamage[0] = -1;
         gPendingDamage[1] = -1;
-        D_800EE5B8[0].unk34 = -1;
-        D_800EE5B8[1].unk34 = -1;
+        gFighterStats[0].unk34 = -1;
+        gFighterStats[1].unk34 = -1;
     }
     gBattleRound = 0;
     if (gCommands[0][0] == -1) {
