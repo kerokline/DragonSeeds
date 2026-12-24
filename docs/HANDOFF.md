@@ -62,9 +62,14 @@ the result in the doc it belongs to.
    of [`native-plan.md`](native-plan.md) are done on both discs.
    - `tools/native/state.py` compares the game objects one by one
      (`native-plan.md`, "The compare of the game objects"). The menus, the
-     demo battle, a new game and the Lab have no difference with no known
-     cause. Next: input files that go to the overlays CM, O1, TM and VM, and
-     to the shops, training, breeding and saving.
+     demo battle, a new game, the Lab (with O1), the three two-player modes,
+     the shops, the training, the breeding and a save at home have no
+     difference with no known cause. Next: the tournament, the forest, and
+     the other choices in the menus that these runs open.
+     `tools/native/card_make.py` makes a card with a save to start from.
+   - The two-player runs, and each US run with a memory card, differ in time
+     from the emulator, so `state.py` gives exit code 1 for them. Compare with the list in `native-plan.md`, "The
+     two-player modes".
    - A new row in `tools/native/state_expected.txt` hides an object, so it
      needs a cause that was measured or read in the code.
    - The runs so far go to the Lab after the first battle. Not tried in the native

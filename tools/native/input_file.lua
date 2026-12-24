@@ -1,8 +1,8 @@
 -- Read an input file for the recording scripts, and press its buttons in PCSX-Redux.
 --
 -- The native program reads the same file with --input. native/platform/input_file.h tells
--- the format. The emulator has the controller from its own settings, so a "port" line is
--- only for the native program. Set the same type in the emulator (docs/native-plan.md,
+-- the format. The emulator has the controllers from its own settings, so a "port" line is
+-- only for the native program. Set the same types in the emulator (docs/native-plan.md,
 -- "The input").
 --
 --   local input = dofile('tools/native/input_file.lua')(path)
@@ -14,36 +14,43 @@ local BUTTONS = {
 }
 
 return function(path)
-    local steps = {}
+    local steps, ports = {}, 0
     for line in io.lines(path) do
-        local word, value, more = line:gsub('#.*', ''):match('^%s*(%S+)%s+(%S+)%s*(%S*)')
-        if word and word ~= 'port' then
+        local word, value, second, more = line:gsub('#.*', ''):match('^%s*(%S+)%s+(%S+)%s*(%S*)%s*(%S*)')
+        if word == 'port' then
+            local port = assert(tonumber(value), 'a line of the input file is not correct: ' .. line)
+            ports = math.max(ports, port)
+        elseif word then
             local pass = assert(tonumber(word), 'a line of the input file is not correct: ' .. line)
-            assert(more == '', 'only port 1 has a controller in the emulator: ' .. line)
-            assert(value ~= 'out', 'the emulator cannot remove its controller: ' .. line)
-            steps[#steps + 1] = { pass = pass, value = value }
+            assert(more == '' and (second == '' or ports == 2), 'there are too many words in the line: ' .. line)
+            assert(value ~= 'out' and second ~= 'out', 'the emulator cannot remove its controller: ' .. line)
+            steps[#steps + 1] = { pass = pass, values = { value, second } }
         end
     end
-    local pad, held = PCSX.SIO0.slots[1].pads[1], {}
+    local held = { {}, {} }
     local input = { passes = 0, held = '-' }
     local at = 1
     function input.pass()
         input.passes = input.passes + 1
         while steps[at] and steps[at].pass == input.passes do
-            local value = steps[at].value
+            local values = steps[at].values
             at = at + 1
-            if value == 'end' then
+            if values[1] == 'end' then
                 return true
             end
-            for _, button in ipairs(held) do
-                pad.clearOverride(button)
-            end
-            held, input.held = {}, value
-            if value ~= '-' then
-                for name in value:gmatch('[^+]+') do
-                    local constant = assert(BUTTONS[name], 'there is no button ' .. name)
-                    held[#held + 1] = PCSX.CONSTS.PAD.BUTTON[constant]
-                    pad.setOverride(held[#held])
+            input.held = values[1]
+            for port = 1, ports do
+                local pad, value = PCSX.SIO0.slots[port].pads[1], values[port]
+                for _, button in ipairs(held[port]) do
+                    pad.clearOverride(button)
+                end
+                held[port] = {}
+                if value ~= '-' and value ~= '' then
+                    for name in value:gmatch('[^+]+') do
+                        local constant = assert(BUTTONS[name], 'there is no button ' .. name)
+                        held[port][#held[port] + 1] = PCSX.CONSTS.PAD.BUTTON[constant]
+                        pad.setOverride(held[port][#held[port]])
+                    end
                 end
             end
         end

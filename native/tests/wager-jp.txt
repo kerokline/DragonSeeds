@@ -1,0 +1,127 @@
+# JP: the wager battle (JOB/VM.X): a weapon and a reflector as the wagers, the battle, and the save.
+# The buttons are invented. It needs the two cards of tools/native/card_make.py.
+port 1 digital
+port 2 digital
+60 start
+62 -
+120 start
+122 -
+268 right
+270 -
+285 circle
+287 -
+587 circle circle
+589 -
+609 circle circle
+611 -
+791 circle down
+793 -
+805 circle circle
+807 -
+819 right down
+821 -
+833 left circle
+835 -
+847 circle down
+849 -
+861 circle circle
+863 -
+875 - circle
+877 -
+889 - circle
+891 -
+1218 up l1
+1221 -
+1248 circle l2
+1251 -
+1278 triangle l1
+1281 -
+1308 circle triangle
+1311 -
+1338 triangle l2
+1341 -
+1368 up square
+1371 -
+1398 circle circle
+1401 -
+1428 triangle l1
+1431 -
+1458 circle l2
+1461 -
+1488 triangle l1
+1491 -
+1518 up triangle
+1521 -
+1548 circle l2
+1551 -
+1578 triangle square
+1581 -
+1608 circle circle
+1611 -
+1638 triangle l1
+1641 -
+1668 up l2
+1671 -
+1698 circle l1
+1701 -
+1728 triangle triangle
+1731 -
+1758 circle l2
+1761 -
+1788 triangle square
+1791 -
+1818 up circle
+1821 -
+1848 circle l1
+1851 -
+1878 triangle l2
+1881 -
+1908 circle l1
+1911 -
+1938 triangle triangle
+1941 -
+1968 up l2
+1971 -
+1998 circle square
+2001 -
+2028 triangle circle
+2031 -
+2058 circle l1
+2061 -
+2088 triangle l2
+2091 -
+2118 up l1
+2121 -
+2148 circle triangle
+2151 -
+2178 triangle l2
+2181 -
+2208 circle square
+2211 -
+2238 triangle circle
+2241 -
+2268 up l1
+2271 -
+2298 circle l2
+2301 -
+2328 triangle l1
+2331 -
+2358 circle triangle
+2361 -
+2388 triangle l2
+2391 -
+2418 up square
+2421 -
+2448 circle circle
+2451 -
+2651 down
+2653 -
+2665 circle
+2667 -
+3067 circle circle
+3069 -
+3089 circle circle
+3091 -
+3271 circle circle
+3273 -
+3523 end

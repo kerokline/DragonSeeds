@@ -1,0 +1,91 @@
+# US: the wager battle (JOB/VM.X): a weapon and a reflector as the wagers, the battle, and the save.
+# The buttons are invented. It needs the two cards of tools/native/card_make.py.
+port 1 digital
+port 2 digital
+60 start
+62 -
+200 start
+202 -
+300 start
+302 -
+448 right
+450 -
+465 cross
+467 -
+767 cross cross
+769 -
+789 cross cross
+791 -
+971 cross down
+973 -
+985 cross cross
+987 -
+999 right down
+1001 -
+1013 left cross
+1015 -
+1027 cross down
+1029 -
+1041 cross cross
+1043 -
+1055 - cross
+1057 -
+1069 - cross
+1071 -
+1398 up l1
+1401 -
+1428 circle l2
+1431 -
+1458 cross l1
+1461 -
+1488 circle cross
+1491 -
+1518 cross l2
+1521 -
+1548 up square
+1551 -
+1578 circle circle
+1581 -
+1608 cross l1
+1611 -
+1638 circle l2
+1641 -
+1668 cross l1
+1671 -
+1698 up cross
+1701 -
+1728 circle l2
+1731 -
+1758 cross square
+1761 -
+1788 circle circle
+1791 -
+1818 cross l1
+1821 -
+1848 up l2
+1851 -
+1878 circle l1
+1881 -
+1908 cross cross
+1911 -
+1938 circle l2
+1941 -
+1968 cross square
+1971 -
+1998 up circle
+2001 -
+2028 circle l1
+2031 -
+2058 cross l2
+2061 -
+2088 circle l1
+2091 -
+2291 down
+2293 -
+2305 cross
+2307 -
+2707 cross cross
+2709 -
+2729 cross cross
+2731 -
+2981 end

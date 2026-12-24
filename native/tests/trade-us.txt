@@ -1,0 +1,49 @@
+# US: the trade (JOB/TM.X): two saves, two dragons and an amount of money, the exchange, and the save.
+# The buttons are invented. It needs the two cards of tools/native/card_make.py.
+port 1 digital
+port 2 digital
+60 start
+62 -
+200 start
+202 -
+300 start
+302 -
+448 down
+450 -
+465 cross
+467 -
+767 cross cross
+769 -
+789 cross cross
+791 -
+971 cross down
+973 -
+985 cross cross
+987 -
+999 up down
+1001 -
+1013 left down
+1015 -
+1027 up cross
+1029 -
+1041 cross triangle
+1043 -
+1055 down cross
+1057 -
+1069 cross cross
+1071 -
+1083 cross up
+1085 -
+1097 cross cross
+1099 -
+1111 - cross
+1113 -
+1733 down
+1735 -
+1747 - cross
+1749 -
+2149 cross cross
+2151 -
+2171 cross cross
+2173 -
+2423 end

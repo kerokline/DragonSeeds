@@ -1,0 +1,170 @@
+# JP: the team battle (JOB/CM.X): the teams of the two cards, one battle, and "give up" in the
+# second round, to the title.
+# The buttons are invented. It needs the two cards of tools/native/card_make.py.
+port 1 digital
+port 2 digital
+60 start
+62 -
+120 start
+122 -
+268 left
+270 -
+285 circle
+287 -
+547 down
+549 -
+561 circle
+563 -
+575 down
+577 -
+589 circle
+591 -
+611 circle
+613 -
+625 cross
+627 -
+639 up circle
+641 -
+653 circle
+655 -
+805 circle circle
+807 -
+1064 up l1
+1067 -
+1094 circle l2
+1097 -
+1124 triangle l1
+1127 -
+1154 circle triangle
+1157 -
+1184 triangle l2
+1187 -
+1214 up square
+1217 -
+1244 circle circle
+1247 -
+1274 triangle l1
+1277 -
+1304 circle l2
+1307 -
+1334 triangle l1
+1337 -
+1364 up triangle
+1367 -
+1394 circle l2
+1397 -
+1424 triangle square
+1427 -
+1454 circle circle
+1457 -
+1484 triangle l1
+1487 -
+1514 up l2
+1517 -
+1544 circle l1
+1547 -
+1574 triangle triangle
+1577 -
+1604 circle l2
+1607 -
+1634 triangle square
+1637 -
+1664 up circle
+1667 -
+1694 circle l1
+1697 -
+1724 triangle l2
+1727 -
+1754 circle l1
+1757 -
+1784 triangle triangle
+1787 -
+1814 up l2
+1817 -
+1844 circle square
+1847 -
+1874 triangle circle
+1877 -
+1904 circle l1
+1907 -
+1934 triangle l2
+1937 -
+1964 up l1
+1967 -
+1994 circle triangle
+1997 -
+2024 triangle l2
+2027 -
+2054 circle square
+2057 -
+2084 triangle circle
+2087 -
+2114 up l1
+2117 -
+2144 circle l2
+2147 -
+2174 triangle l1
+2177 -
+2204 circle triangle
+2207 -
+2234 triangle l2
+2237 -
+2264 up square
+2267 -
+2294 circle circle
+2297 -
+2324 triangle l1
+2327 -
+2354 circle l2
+2357 -
+2384 triangle l1
+2387 -
+2414 up triangle
+2417 -
+2444 circle l2
+2447 -
+2474 triangle square
+2477 -
+2504 circle circle
+2507 -
+2534 triangle l1
+2537 -
+2564 up l2
+2567 -
+2594 circle l1
+2597 -
+2624 triangle triangle
+2627 -
+2654 circle l2
+2657 -
+2684 triangle square
+2687 -
+2714 up circle
+2717 -
+2744 circle l1
+2747 -
+2774 triangle l2
+2777 -
+2804 circle l1
+2807 -
+2834 triangle triangle
+2837 -
+2864 up l2
+2867 -
+2894 circle square
+2897 -
+2924 triangle circle
+2927 -
+2954 circle l1
+2957 -
+2984 triangle l2
+2987 -
+3137 circle down
+3139 -
+3151 - circle
+3153 -
+3353 down
+3355 -
+3367 circle
+3369 -
+3569 end
