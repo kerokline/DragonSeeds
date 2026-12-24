@@ -47,4 +47,16 @@ unsigned int Ps1_LinkOf(const void *place);
 #define PS1_LINK(place) Ps1_LinkOf(place)
 #endif
 
+/*
+ * An index with a flag in bit 31. An address of the PS1 has 32 bits, so the flag falls out
+ * of the sum when the size of an entry is even. A host address has 64 bits and keeps it.
+ *
+ * PS1 build (PSX): the plain index. Host build: the index with no flag.
+ */
+#ifdef PSX
+#define PS1_INDEX(index) (index)
+#else
+#define PS1_INDEX(index) ((index) & 0x7FFFFFFF)
+#endif
+
 #endif

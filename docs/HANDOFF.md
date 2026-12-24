@@ -119,11 +119,12 @@ the result in the doc it belongs to.
        movie, the full prologue and the title, and runs the demo battle
        of `JOB/VS.X`. With an input file (`--input`) it starts a new
        game and goes to the first battle. With `--window` a person can
-       play it, with the keyboard or a controller. Next: three places
-       of the game C that are not correct on a host. Two of them crash
-       a story battle ("The 3D functions, and the battles"). Then two
-       parts are left, and they can go at the same time: the memory
-       card, and the sound, which needs a design first.
+       play it, with the keyboard or a controller. Two parts are left,
+       and they can go at the same time: the memory card, and the
+       sound, which needs a design first. Trap: a step number with a
+       flag in bit 31 crashes as an index on a host. Use `PS1_INDEX`.
+       Six step tables of `JOB/SM.X` have this and are not changed yet
+       ("The 3D functions, and the battles").
        Read the "Found for the next" lists in
        [`native-plan.md`](native-plan.md) first. Use the Debug build.
      - Milestone 3 used four lanes at the same time, one for each set of

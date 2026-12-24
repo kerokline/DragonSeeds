@@ -1,4 +1,5 @@
 #include "vs.h"
+#include "ps1_addr.h"
 
 /* US 0x800BD118 */
 void Battle_End(void) {
@@ -24,7 +25,7 @@ void Battle_End(void) {
             }
         }
     }
-    D_800EE0D0 = gBattleEndFuncs[D_8008D610[21]];
+    D_800EE0D0 = gBattleEndFuncs[PS1_INDEX(D_8008D610[21])];
     D_800EE0D0();
     for (i = 0; i < 2; i++) {
         if (gFighterAnim[i].unk0 == 8 &&

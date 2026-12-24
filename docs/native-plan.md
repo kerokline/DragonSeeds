@@ -1036,22 +1036,20 @@ python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
 |---|---|---|---|---|
 | US | `demo-us.txt`: the demo battle | 2,900 | 12,570,903 | 0 |
 | JP | `demo-jp.txt`: the demo battle | 2,400 | 9,604,335 | 0 |
-| US | `story-us.txt`: a new game to the first battle | 4,800 | 10,144,280 | 0 |
-| JP | `story-jp.txt`: a new game to the first battle | 4,800 | 6,037,781 | 0 |
+| US | `story-us.txt`: a new game to the first battle | 5,400 | 14,494,555 | 0 |
+| JP | `story-jp.txt`: a new game to the first battle | 5,400 | 10,512,457 | 0 |
 
-- The records of the story go to pass 5,400. The words after pass 4,800 also agree, but only
-  in a copy with the three changes of the next list (US 14,494,555 words, JP 10,512,457).
-- **Three places of the game C are not correct on a host.** The clang sanitizers found them.
-  They are not changed yet:
-  - `Battle_ClipFloorToHorizon` (`src/job/vs/800C0264.c`) has a local type of 0x50 bytes for a
-    `GsCOORDINATE2`, which has 96 bytes on a host. `GsInitCoordinate2` writes 16 bytes past
-    its end in each frame of a battle. The runs above show no effect of it.
+- **Three places of the game C were not correct on a host.** The clang sanitizers found them.
+  They are correct on a PS1. The owner permitted the change (2026-12-23), and `make` still
+  gives the same 8 images on US and JP:
+  - `Battle_ClipFloorToHorizon` (`src/job/vs/800C0264.c`) had a local type of 0x50 bytes for a
+    `GsCOORDINATE2`, which has 96 bytes on a host. That type was a guess of the decomp. The
+    function now uses `GsCOORDINATE2` and `MATRIX`.
   - `Battle_UpdateVibration` (`800C409C.c`) and `Battle_End` (`800BD118.c`) use a number with
-    a flag in bit 31 as an index. A PS1 address has 32 bits, so the flag falls out of it. A
-    host address has 64 bits, and the program crashes. This occurs at the first vibration
-    of a story battle, and at the end of that battle.
-  - In a copy, a change of the types and a macro for the index correct all three. `make` gives
-    the same 8 images there, on US and JP.
+    a flag in bit 31 as an index. The retail code does this too. A PS1 address has 32 bits,
+    so the flag falls out of it. A host address has 64 bits, and the program crashed. The
+    macro `PS1_INDEX` (`include/ps1_addr.h`) takes the flag away on a host. On the PS1 it is
+    the plain index.
 - **Other messages of the sanitizers, with no effect.** `8009FCE0.c` reads the entry -1 of a
   table for a point that it does not draw. `8009FCE0.c` and `800C0508.c` go from one row of a
   table to the next one.
@@ -1068,7 +1066,6 @@ python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
 
 **Found for the next parts.**
 
-- The three places above come first: a person cannot play a story battle to its end.
 - The same index with bit 31 is in the step tables of `JOB/SM.X`: `gWeaponShopSteps`,
   `gLabRoomFuncs`, `gReceptionSteps`, `gBreedSteps`, `gBiobankSteps` and `gNurserySteps`. A
   search found them. They were not run.
