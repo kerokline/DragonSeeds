@@ -563,6 +563,17 @@ extern u8 D_800C7100[4][2];
 extern SVECTOR D_800C7108;
 extern s16 D_800C7110[6];
 extern s32 D_800C711C[6];
+/* Fx_DrawShotLarge gets 0 to 8, and these three tables have 6 entries. The PS1 reads the numbers
+   for 6 to 8 in the object after each table, which a host can put in another place. */
+#ifdef PSX
+#define SHOT_LARGE_REACH(n) D_800C7110[n]
+#define SHOT_LARGE_COLOR(n) D_800C4A6C[n]
+#define SHOT_LARGE_COLOR2(n) D_800C4A78[n]
+#else
+#define SHOT_LARGE_REACH(n) ((n) < 6 ? D_800C7110[n] : ((const s16 *)D_800C711C)[(n) - 6])
+#define SHOT_LARGE_COLOR(n) ((n) < 6 ? D_800C4A6C[n] : D_800C4A78[(n) - 6])
+#define SHOT_LARGE_COLOR2(n) ((n) < 6 ? D_800C4A78[n] : ((const u16 *)D_800C4A84)[(n) - 6])
+#endif
 extern s16 D_800C7134[10];
 extern Rec14 D_800C7148[27];
 extern Rec14 D_800C72C4[16];

@@ -36,18 +36,30 @@ gives that same result, so play does not change.
 | `Wager_Run` (`WAGER_LOST_SPRITE`, `src/job/sm/sm.h`) | US, JP | It writes two colors of `gSprites[13]` to `[15]`, and the array has 10 entries. The bytes go into `gCardFileInfo` (`0x800922F0`), the list of the card files (US), or `D_80088500`, the table of contents of the disc (JP). | The macro writes the same bytes of the same object. |
 | `Battle_EndTwoPlayerWin` (`END_FX_SEQ`, `src/job/vs/vs.h`) | US | It writes `gFxSeq[2]` or `[3]`, and the array has 2 entries. The number goes into `gCamSwing.unk0`, an angle of the camera. | The macro writes the same half of `gCamSwing.unk0`. |
 | `Fx_DrawShotLarge` (`MESH_QP`, `src/job/vs/vs.h`) | US, JP | It reads `D_800C7564[4].qp[idx]`, and that pointer is null. The PS1 reads a word at the start of the RAM. The entry has 0 quads (`D_800C4838`), so nothing uses the word. | The macro gives 0 for a null pointer. |
+| `Fx_DrawShotLarge` (`SHOT_LARGE_*`, `src/job/vs/vs.h`) | US, JP | The shot number can be 6 to 8, and `D_800C7110`, `D_800C4A6C` and `D_800C4A78` have 6 entries. The PS1 reads the numbers in the object after each table. | The macros read the same bytes of the same objects. |
+| `Dlg_DrawText` (`DLG_NEXT_PAGE`, `src/job/sm/sm.h`) | US | It reads the first glyph of the next page. `D_800F1D74`, a text of the forest, has one page and no row after it. The PS1 reads two bytes between two objects, and they are 0. | The macro gives 0 there. |
 | `Dragon_ApplyGrowth` (`WEIGHT_QUOTIENT`, `src/job/sm/sm.h`) | US, JP | It divides by the weight of a dragon with its gear, also for the empty slot of the Nursery. After the player takes the dragon from there, that weight is 0. The `div` of the PS1 then gives -1, and the function changes it to 0. A host stops the program. | The macro gives the result of the PS1. |
 | Two VS functions and six step tables of SM (`PS1_INDEX`, `include/ps1_addr.h`) | US, JP | A number with a flag in bit 31 is an index. A PS1 address of 32 bits drops the flag. | The macro removes the flag. |
 | Ten functions (`PS1_PARAM`, `PS1_ARG`, `include/ps1_addr.h`) | US, JP | A declaration is narrower than the function. | The host uses the type of the function, and cuts the value as the PS1 caller does. |
 
 The evidence for the rows of `WDC_WEIGHT_SPREAD` and `WAGER_LOST_SPRITE` is the C and the
-addresses of the objects on each disc (2026-12-24). No input file goes to these two places,
-so no run was compared with the emulator there. The evidence for `END_FX_SEQ` was the same.
-Now the US team battle and the US wager battle go there, with `gFxSeq[2]`, and
+addresses of the objects on each disc (2026-12-24). Now `wdc-us.txt` and `wdc-jp.txt` go to
+the first place, and `bets-us.txt` and `bets-jp.txt` to the second. The objects agree with
+PCSX-Redux in each compared pass, except for differences of time (2026-12-24). The evidence for
+`END_FX_SEQ` was the C and the addresses too. Now the US team battle and the US wager battle go there, with `gFxSeq[2]`, and
 `gCamSwing` agrees with PCSX-Redux in each compared pass (2026-12-24).
 
 The evidence for the row of `MESH_QP` is a run (2026-12-24): the US team battle stopped the
 native program at this read. With the macro, the battle agrees with PCSX-Redux.
+
+The evidence for the row of `SHOT_LARGE_*` is a run (2026-12-24): `wdc-us.txt` draws the shot 8
+from pass 1,924. In each pass from 1,915 to 1,990, all packets agree with PCSX-Redux. No run
+drew the shots 6 and 7, and no JP run went there. For them the evidence is the C and the
+addresses.
+
+The evidence for the row of `DLG_NEXT_PAGE` is the memory of PCSX-Redux (US, 2026-12-24): the
+two bytes at `0x800F1DE6` are 0 while the town is loaded (`shops-us.txt`). `forest-us.txt` shows
+the text, and it agrees with PCSX-Redux. JP has one more row, so it has no such read.
 
 The evidence for the row of `WEIGHT_QUOTIENT` is a run too (2026-12-24): `nursery-us.txt` and
 `nursery-jp.txt` stopped the native program at this `div`. The retail code has no test and no
@@ -57,7 +69,7 @@ go to their end, and the card and the save agree with PCSX-Redux.
 The evidence for the other rows is in `native-plan.md`, "The 3D functions, and the
 battles". The runs there have the same GPU words as PCSX-Redux.
 
-**An open point.** The first two rows, and `STAT_SLOTS` above, use
+**An open point.** The first two rows, `STAT_SLOTS` above, and the later macros use
 `#ifdef PSX` in game code. The seam rules in `PLAN.md` (section 4) permit only
 `AVOID_UB` there. The owner permitted the three changes (2026-12-23), but
 not the name of the conditional.

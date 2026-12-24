@@ -87,7 +87,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
 
     idx = gActiveBuffer + i * 2;
     o = i ^ 1;
-    r = D_800C7110[n];
+    r = SHOT_LARGE_REACH(n);
     if (gShotFrame[i] == 0) {
         D_800ED660[i] = 0;
         D_800ED678[i] = 0;
@@ -138,8 +138,8 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
     gFxRot.vx = fp;
     gFxRot.vz = az;
     RotMatrixYXZ(&gFxRot, &mF8);
-    s3 = D_800C4A6C[n];
-    s4 = D_800C4A78[n];
+    s3 = SHOT_LARGE_COLOR(n);
+    s4 = SHOT_LARGE_COLOR2(n);
     if (gFxOn[k][i] == 2) {
         stv = gShotFrame[i];
         st = gShotFrame[i];

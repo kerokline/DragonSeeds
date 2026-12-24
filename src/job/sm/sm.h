@@ -745,6 +745,15 @@ extern GlyphS D_800F1BAC[4][DLG_COLS];
 extern GlyphS D_800F1C44[4][DLG_COLS];
 extern GlyphS D_800F1CDC[4][DLG_COLS];
 extern GlyphS D_800F1D74[BY_DISC(3, 4)][DLG_COLS];
+/* Dlg_DrawText reads the first glyph of the next page. The US text D_800F1D74 has one page and
+   no row after it. The PS1 reads the two bytes between it and the next object, which are 0. A
+   host can have other bytes there. */
+#if defined(PSX) || defined(VERSION_JP)
+#define DLG_NEXT_PAGE(text, at) (text)[at]
+#else
+#define DLG_NEXT_PAGE(text, at) \
+    ((const void *)&(text)[at] == (const void *)(D_800F1D74 + 3) ? 0 : (text)[at])
+#endif
 extern GlyphS D_800F1DE8[BY_DISC(58, 52)][DLG_COLS];
 extern GlyphS D_800F2684[22][DLG_COLS];
 extern GlyphS D_800F29C8[BY_DISC(31, 28)][DLG_COLS];
