@@ -1,5 +1,5 @@
 /*
- * LIBGTE: the control registers, and the functions of the camera and the lights.
+ * LIBGTE: the control registers, and the functions of the camera, the lights and the points.
  *
  * The behavior was read from the library code of the US exe. The JP code of these
  * objects is the same. The library reads two tables. The formulas here give all
@@ -7,7 +7,9 @@
  * no table. picture_test.c compares the results with a record from the emulator.
  */
 #include <math.h>
+#include <string.h>
 
+#include "gte_model.h"
 #include "libgte.h"
 #include "platform.h"
 
@@ -229,62 +231,159 @@ void Psx_SetTransMatrix(MATRIX *matrix)
     }
 }
 
-/* ---- The projection ---- */
-
-/*
- * The distance of the screen divided by Z, with 16 bits after the point. The GTE has a
- * table of 257 first results and makes two steps from there (psx-spx, "GTE Division
- * Inaccuracy"). The formula gives the numbers of the table.
- */
-static unsigned int Divide(unsigned int distance, unsigned int z)
+/* A matrix that turns about y, then x, then z. */
+MATRIX *Psx_RotMatrixYXZ(SVECTOR *rotation, MATRIX *matrix)
 {
-    int shift = 0;
-    unsigned int divisor;
-    int first;
-    long long factor;
-    unsigned long long result;
+    int sx = Psx_rsin(rotation->vx), cx = Psx_rcos(rotation->vx);
+    int sy = Psx_rsin(rotation->vy), cy = Psx_rcos(rotation->vy);
+    int sz = Psx_rsin(rotation->vz), cz = Psx_rcos(rotation->vz);
+    int a = Times(sy, sx), b = Times(cy, sx);
 
-    if (distance >= z * 2) {
-        return 0x1FFFF;
-    }
-    while ((z << shift & 0x8000) == 0) {
-        shift++;
-    }
-    divisor = z << shift;
-    first = (int)(0x40000 / ((divisor - 0x7FC0) / 0x80 + 0x100) + 1) / 2 - 0x101;
-    first = (first < 0 ? 0 : first) + 0x101;
-    factor = (0x2000080 - (long long)divisor * first) >> 8;
-    factor = (0x80 + factor * first) >> 8;
-    result = ((unsigned long long)(distance << shift) * (unsigned long long)factor + 0x8000) >> 16;
-    return result > 0x1FFFF ? 0x1FFFF : (unsigned int)result;
+    matrix->m[0][0] = (s16)(Times(cy, cz) + Times(a, sz));
+    matrix->m[0][1] = (s16)(Times(a, cz) - Times(cy, sz));
+    matrix->m[0][2] = (s16)Times(sy, cx);
+    matrix->m[1][0] = (s16)Times(sz, cx);
+    matrix->m[1][1] = (s16)Times(cz, cx);
+    matrix->m[1][2] = (s16)-sx;
+    matrix->m[2][0] = (s16)(Times(b, sz) - Times(sy, cz));
+    matrix->m[2][1] = (s16)(Times(sy, sz) + Times(b, cz));
+    matrix->m[2][2] = (s16)Times(cy, cx);
+    return matrix;
 }
 
-static int Limit(long long value, int low, int high)
+/* A matrix that turns about z, then y, then x. */
+MATRIX *Psx_RotMatrixZYX(SVECTOR *rotation, MATRIX *matrix)
 {
-    return value < low ? low : value > high ? high : (int)value;
+    int sx = Psx_rsin(rotation->vx), cx = Psx_rcos(rotation->vx);
+    int sy = Psx_rsin(rotation->vy), cy = Psx_rcos(rotation->vy);
+    int sz = Psx_rsin(rotation->vz), cz = Psx_rcos(rotation->vz);
+    int a = Times(sx, sy), b = Times(sy, cx);
+
+    matrix->m[0][0] = (s16)Times(cy, cz);
+    matrix->m[0][1] = (s16)(Times(a, cz) - Times(sz, cx));
+    matrix->m[0][2] = (s16)(Times(b, cz) + Times(sx, sz));
+    matrix->m[1][0] = (s16)Times(sz, cy);
+    matrix->m[1][1] = (s16)(Times(a, sz) + Times(cx, cz));
+    matrix->m[1][2] = (s16)(Times(b, sz) - Times(sx, cz));
+    matrix->m[2][0] = (s16)-sy;
+    matrix->m[2][1] = (s16)Times(sx, cy);
+    matrix->m[2][2] = (s16)Times(cx, cy);
+    return matrix;
+}
+
+/* ---- The points ---- */
+
+/* The three numbers MAC1 to MAC3. The member PAD does not change. */
+static void StoreMac(VECTOR *result)
+{
+    result->vx = (s32)gGteData[GTE_MAC0 + 1];
+    result->vy = (s32)gGteData[GTE_MAC0 + 2];
+    result->vz = (s32)gGteData[GTE_MAC0 + 3];
+}
+
+VECTOR *Psx_ApplyMatrix(MATRIX *matrix, SVECTOR *point, VECTOR *result)
+{
+    Gte_SetMatrix(GTE_ROTATION, matrix);
+    Gte_LoadPoint(0, point);
+    Gte_Command(GTE_MVMVA_VECTOR);
+    StoreMac(result);
+    return result;
+}
+
+void Psx_RotTrans(SVECTOR *point, VECTOR *result, s32 *flag)
+{
+    Gte_LoadPoint(0, point);
+    Gte_Command(GTE_MVMVA_POINT);
+    StoreMac(result);
+    *flag = (s32)Gte_Flag();
+}
+
+VECTOR *Psx_Square0(VECTOR *vector, VECTOR *result)
+{
+    Gte_SetData(GTE_IR0 + 1, (unsigned int)vector->vx);
+    Gte_SetData(GTE_IR0 + 2, (unsigned int)vector->vy);
+    Gte_SetData(GTE_IR0 + 3, (unsigned int)vector->vz);
+    Gte_Command(GTE_SQR0);
+    StoreMac(result);
+    return result;
 }
 
 unsigned int Gte_Project(const SVECTOR *point)
 {
-    long long sum[3];
-    long long scale;
-    int i;
+    Gte_LoadPoint(0, point);
+    Gte_Command(GTE_RTPS);
+    return gGteData[GTE_SXY2];
+}
 
-    for (i = 0; i < 3; i++) {
-        /* The nine numbers of the matrix are pairs of 16 bits in the registers. */
-        int part[3], k;
+/* ---- The angle of a point ---- */
 
-        for (k = 0; k < 3; k++) {
-            int index = i * 3 + k;
+/* The angle whose tangent is INDEX / 1024, 0 to 512. The library has a table, and this
+   formula gives its 1,025 numbers on the two discs. No result is nearer than 0.0008 to the
+   middle of two numbers, so each host gives the same. */
+static int ArcTangent(int index)
+{
+    return (int)floor(atan((index + 0.375) / 1024.0) * (2048.0 / 3.14159265358979323846) + 0.5);
+}
 
-            part[k] = (s16)((unsigned int)gGteControl[GTE_ROTATION + index / 2] >> index % 2 * 16);
-        }
-        sum[i] = ((long long)gGteControl[GTE_TRANSLATION + i] * 0x1000 + part[0] * point->vx + part[1] * point->vy +
-                  (long long)part[2] * point->vz) >> 12;
+/* SMALL / LARGE, with 10 bits after the point. A large number loses its low bits. */
+static int Ratio(int small, int large)
+{
+    if ((small & 0x7FE00000) != 0) {
+        return small / (large >> 10);
     }
-    scale = Divide((unsigned int)gGteControl[GTE_PROJECTION] & 0xFFFF, (unsigned int)Limit(sum[2], 0, 0xFFFF));
-    for (i = 0; i < 2; i++) {
-        sum[i] = Limit((gGteControl[GTE_OFFSET_X + i] + scale * Clamp16((int)sum[i])) >> 16, -0x400, 0x3FF);
+    if (large == 0) {
+        Platform_Stop("The game called ratan2 with a number that has no angle.");
     }
-    return ((unsigned int)sum[0] & 0xFFFF) | (unsigned int)sum[1] << 16;
+    return (int)((unsigned int)small << 10) / large;
+}
+
+int Psx_ratan2(int y, int x)
+{
+    int left = x < 0, below = y < 0;
+    int angle;
+
+    if (left) {
+        x = (int)(0u - (unsigned int)x);
+    }
+    if (below) {
+        y = (int)(0u - (unsigned int)y);
+    }
+    if (x == 0 && y == 0) {
+        return 0;
+    }
+    angle = y < x ? ArcTangent(Ratio(y, x)) : 1024 - ArcTangent(Ratio(x, y));
+    if (left) {
+        angle = 2048 - angle;
+    }
+    return below ? -angle : angle;
+}
+
+/* ---- The fog ---- */
+
+/* The registers do not change if FAR is less than 100 above NEAR. */
+void Psx_SetFogNearFar(int near, int far, int distance)
+{
+    int range = (int)((unsigned int)far - (unsigned int)near);
+    int slope;
+
+    if (range < 100) {
+        return;
+    }
+    if (distance == 0) {
+        Platform_Stop("The game called SetFogNearFar with the distance 0.");
+    }
+    slope = (int)((0u - (unsigned int)near) * (unsigned int)far) / range;
+    gGteControl[GTE_DQA] = Clamp16((int)((unsigned int)slope << 8) / distance);
+    gGteControl[GTE_DQB] = (int)((unsigned int)((int)((unsigned int)far << 12) / range) << 12);
+}
+
+void Psx_DpqColor(const void *color, int part, void *result)
+{
+    unsigned int word;
+
+    memcpy(&word, color, sizeof(word));
+    Gte_SetData(GTE_RGBC, word);
+    Gte_SetData(GTE_IR0, (unsigned int)part);
+    Gte_Command(GTE_DPCS);
+    memcpy(result, &gGteData[GTE_RGB2], sizeof(word));
 }

@@ -991,6 +991,89 @@ build/native/us/gcc/dragon-seeds-us --window --data build/us/native/data --disc 
   Their users are the file reads from a development host (`src/main/80015DB8.c`,
   `80016234.c`) and the screenshot (`80019890.c`).
 
+#### The 3D functions, and the battles (done 2026-12-23, US and JP)
+
+```sh
+DS_DISC=us DS_OUT=build/native/model-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/model_record.lua
+build/native/us/gcc/model-test record build/native/model-us.txt
+DS_DISC=us DS_END=input DS_FRAMES=20000 DS_INPUT=native/tests/demo-us.txt DS_OUT=build/native/demo-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -portable <settings folder> -iso <cue> -dofile tools/native/picture_record.lua
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --input native/tests/demo-us.txt --gpu-log build/native/demo-us.gpu
+python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
+```
+
+- The demo battle runs, and a new game goes through the opening and the entry of the name to
+  its first battle. 10 library functions stop now: 6 of the memory card, and 4 of the BIOS.
+- **The GTE** (`native/platform/gte.c`) is a model of the registers and of 13 commands, with
+  all flags. The 16 operations of `include/gte.h` and the library functions use it. A command
+  that the model does not have stops the program.
+- **The functions.** `libgte.c` has the 8 functions of the points, the angles and the fog.
+  `libgs_3d.c` has the coordinate systems, the TMD models and their drawing. The camera can
+  follow an object (`super` of `GsSetRefView2`), as in the battle.
+- **The table of `ratan2`.** The program needs no table. The entry `i` is the angle of
+  (i + 0.375) / 1024, rounded to the nearest number. This gives all 1,025 entries on the two discs.
+- **The record.** `model_record.lua` calls the functions of the game with invented arguments,
+  and does each command of the GTE with invented registers. Half of these registers go to the
+  limits. The records of the two discs are the same file. The native code has 0 differences:
+
+| Kind | Calls on each disc |
+|---|---|
+| Commands of the GTE, with FLAG | 5,200 (400 of each) |
+| The 8 functions of LIBGTE, `GsSetLsMatrix` and `GsSetLightMatrix` | 4,000 |
+| `GsGetLw`, `GsGetLs`, `GsGetLws` with trees of 1 to 6 systems | 1,025 |
+| `GsSetRefView2` with a parent | 575 |
+| Models, with 20 types of primitives | 800 |
+| `GsSortObject4` | 2,400 |
+
+- **An error of the library.** In a smooth quad with light, the library loads the normal of
+  the first corner too late. The GTE then uses x and y of the normal of the last corner, and
+  z of the first one. So the color of that corner is wrong on the PS1 too, and the native
+  build gives the same color. PCSX-Redux has a table of these delays, and its comments name
+  tests on a console.
+- **The battles.** All words to the GPU are the same as in PCSX-Redux, from the boot to the
+  last pass (GCC in WSL, or clang on Windows):
+
+| Disc | Input file | Last pass | Words in lists | Differences |
+|---|---|---|---|---|
+| US | `demo-us.txt`: the demo battle | 2,900 | 12,570,903 | 0 |
+| JP | `demo-jp.txt`: the demo battle | 2,400 | 9,604,335 | 0 |
+| US | `story-us.txt`: a new game to the first battle | 4,800 | 10,144,280 | 0 |
+| JP | `story-jp.txt`: a new game to the first battle | 4,800 | 6,037,781 | 0 |
+
+- The records of the story go to pass 5,400. The words after pass 4,800 also agree, but only
+  in a copy with the three changes of the next list (US 14,494,555 words, JP 10,512,457).
+- **Three places of the game C are not correct on a host.** The clang sanitizers found them.
+  They are not changed yet:
+  - `Battle_ClipFloorToHorizon` (`src/job/vs/800C0264.c`) has a local type of 0x50 bytes for a
+    `GsCOORDINATE2`, which has 96 bytes on a host. `GsInitCoordinate2` writes 16 bytes past
+    its end in each frame of a battle. The runs above show no effect of it.
+  - `Battle_UpdateVibration` (`800C409C.c`) and `Battle_End` (`800BD118.c`) use a number with
+    a flag in bit 31 as an index. A PS1 address has 32 bits, so the flag falls out of it. A
+    host address has 64 bits, and the program crashes. This occurs at the first vibration
+    of a story battle, and at the end of that battle.
+  - In a copy, a change of the types and a macro for the index correct all three. `make` gives
+    the same 8 images there, on US and JP.
+- **Other messages of the sanitizers, with no effect.** `8009FCE0.c` reads the entry -1 of a
+  table for a point that it does not draw. `8009FCE0.c` and `800C0508.c` go from one row of a
+  table to the next one.
+- **Tests.** `model-test` has the check with invented values, eight stops, and the compare
+  (`-DMODEL_RECORD=<file>`). All 69 tests pass with GCC and clang in WSL, with the sanitizers
+  of clang, and with clang on Windows, for the two discs.
+- **Stops.** Divided primitives (bits 9 to 11 of an attribute), a depth outside the ordering
+  table, a model outside the PS1 memory, a model with no `GsLinkObject4`, and more than 32
+  systems above an object.
+- **Not here.** `GsSortObject4` also writes numbers of its own to the scratchpad. The native
+  function does not.
+- **Not checked.** The time that the GTE needs: the model needs no time. A battle on a PS1. The
+  town after the first battle.
+
+**Found for the next parts.**
+
+- The three places above come first: a person cannot play a story battle to its end.
+- The same index with bit 31 is in the step tables of `JOB/SM.X`: `gWeaponShopSteps`,
+  `gLabRoomFuncs`, `gReceptionSteps`, `gBreedSteps`, `gBiobankSteps` and `gNurserySteps`. A
+  search found them. They were not run.
+- The square button goes on through the opening. Cross, circle, triangle, start, down and R1 do not.
+
 #### The sound functions with no effect
 
 This is the tracked list of the exception to rule 4 (see "Decisions"). Remove a
