@@ -25,6 +25,9 @@ void Platform_StopAtFunction(const char *name) PLATFORM_NORETURN;
 /* Print a message, and stop. The arguments are those of printf. */
 void Platform_Stop(const char *format, ...) PLATFORM_FORMAT(1, 2) PLATFORM_NORETURN;
 
+/* Set a function that also gets the message of a stop. The window shows it. */
+void Platform_SetStopFunction(void (*function)(const char *message));
+
 /* The state of the library function rand (libc2.c). A compare with the emulator
    can read it and set it. It is 0 when the program starts. */
 extern unsigned int gRandState;

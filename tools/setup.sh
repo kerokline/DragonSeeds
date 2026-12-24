@@ -57,6 +57,12 @@ JSONC_TAG=json-c-0.19-20260627
 JSONC_URL=https://github.com/json-c/json-c/archive/refs/tags/$JSONC_TAG.tar.gz
 JSONC_SHA256=f17a6d7d265cf840dfd8f0f46a606d98c6b5b26dc7cfe27275d1546a213086c8
 
+# SDL3 (libsdl-org/SDL), the window and the controllers of the native build
+# (docs/native-plan.md, "Decisions"). Hash from the release metadata.
+SDL3_VERSION=3.4.22
+SDL3_URL=https://github.com/libsdl-org/SDL/releases/download/release-$SDL3_VERSION/SDL3-$SDL3_VERSION.tar.gz
+SDL3_SHA256=60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427
+
 # uv makes the Python environment. It installs the pinned Python and then
 # tools/requirements.txt with --require-hashes.
 UV_URL=https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz
@@ -196,6 +202,25 @@ if [ ! -f "$TOOLS/json-c/.tag" ] || [ "$(cat "$TOOLS/json-c/.tag")" != "$JSONC_T
 	cmake --build "$TOOLS/json-c-src/build" >/dev/null
 	cmake --install "$TOOLS/json-c-src/build" >/dev/null
 	echo "$JSONC_TAG" >"$TOOLS/json-c/.tag"
+fi
+
+# --- SDL3 ---------------------------------------------------------------------
+# A static library for the host, in $TOOLS/sdl3. SDL finds the headers of X11 and
+# Wayland itself. With none of them, SDL_UNIX_CONSOLE_BUILD lets the build go on:
+# the program then runs, but it cannot open a window. XTEST sends false input to other
+# programs, so we do not use it.
+if [ ! -f "$TOOLS/sdl3/.tag" ] || [ "$(cat "$TOOLS/sdl3/.tag")" != "$SDL3_VERSION" ]; then
+	step "SDL3 ($SDL3_VERSION)"
+	fetch "$SDL3_URL" "$SDL3_SHA256" "$DL/SDL3-$SDL3_VERSION.tar.gz"
+	rm -rf -- "${TOOLS:?}/sdl3" "${TOOLS:?}/sdl3-src"
+	mkdir -p "$TOOLS/sdl3-src"
+	tar -xzf "$DL/SDL3-$SDL3_VERSION.tar.gz" -C "$TOOLS/sdl3-src" --strip-components=1
+	cmake -S "$TOOLS/sdl3-src" -B "$TOOLS/sdl3-src/build" -DCMAKE_BUILD_TYPE=Release \
+		-DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF -DSDL_UNIX_CONSOLE_BUILD=ON -DSDL_X11_XTEST=OFF \
+		-DCMAKE_INSTALL_PREFIX="$TOOLS/sdl3" >/dev/null
+	cmake --build "$TOOLS/sdl3-src/build" --parallel "$(nproc)" >/dev/null
+	cmake --install "$TOOLS/sdl3-src/build" >/dev/null
+	echo "$SDL3_VERSION" >"$TOOLS/sdl3/.tag"
 fi
 
 # --- Python environment -------------------------------------------------------

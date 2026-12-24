@@ -328,7 +328,7 @@ helpers.
 | Files | LIBCD, LIBDS: file reads from the disc of the player | The SHA-1 of each file that the program reads |
 | Input | LIBPAD (done, see below) | A recorded input gives the same menu states |
 | 3D | LIBGTE (17 functions), the GTE operations, the model functions of LIBGS | Vectors from PCSX-Redux for each GTE operation. The VRAM of one battle frame |
-| Memory card | LIBMCRD, and the BIOS file functions of LIBAPI | A save file that the emulator loads, and the reverse |
+| Memory card | LIBMCRD | A save file that the emulator loads, and the reverse |
 | Overlay load | The CD read fills the data of a `JOB/*.X` (done, see below) | The first overlay function runs with its data |
 | Sound | LIBSND (28 functions): a sequence player and an SPU model | Not designed yet. A backend with no device is ready (below) |
 | Streams | The XA streams, and the movies of `JOB/DM.X` (MDEC) | The picture of the movie is done (below). The XA sound is not designed yet |
@@ -935,6 +935,61 @@ python3 tools/native/gpulog.py build/native/input-us.txt build/native/gpu-us.log
   has no model yet: `Pad_Update` reads only the buttons.
 - The 3D functions of LIBGS, LIBGTE and the GTE now stop a new game and the demo battle.
 - A memory card opens the save, the load, the trade and the VS mode.
+
+#### The window, and the controllers of the host (done 2026-12-23, US and JP)
+
+```sh
+build/native/us/gcc/dragon-seeds-us --window --data build/us/native/data --disc <cue>
+```
+
+- **The option `--window`** opens a window (`native/platform/window.c`, SDL3 3.4.22). Without
+  it, the program has no window and runs as fast as it can, as before.
+- **The speed.** The window waits for the time of each vertical blank: 263 lines of 3,413
+  clocks at 53.693175 MHz (psx-spx), about 59.8 in one second. The game sees only the frame
+  clock, so the time of the host changes no result.
+- **The picture** has the shape of a television, 4 by 3. A smaller range of the display gives
+  a smaller picture in the center. The position that the game gives the range has no effect.
+- **The buttons.** The keyboard and the first controller of the host are port 1. The second
+  controller is port 2. The game sees a DualShock in its digital mode, and its motors run
+  the motors of the host. Port 1 always has a controller, because the keyboard is always
+  there. With `--input`, only the file gives the buttons.
+- **A stop** also shows its message in a dialog (`Platform_SetStopFunction`).
+- **The check.** Clang on Windows, the two menu files of `native/tests/`. The run with a
+  window and the run with no window give the same words to the GPU, the same sound log and the
+  same last picture. The words have 0 differences from the records of PCSX-Redux.
+
+| Disc | With no window | With a window |
+|---|---|---|
+| US | 4.3 s | 49.5 s |
+| JP | 4.1 s | 45.9 s |
+
+- A US run with no input file also went from the boot into a new game, with key messages to
+  the window. The pictures of the window were looked at.
+- **Tests.** `window-test` uses the drivers of SDL with no screen, and controllers that it
+  makes itself: the picture, the keys, two controllers, the motors, and the time of 60 frames.
+  All 48 tests that need no record pass with GCC and clang in WSL, for the two discs. On
+  Windows, the window test and the state test of each other part pass.
+- **A real controller.** The buttons work (the owner played with one, 2026-12-23).
+- **Not checked.** The motors of a real controller, two real controllers, the full screen,
+  and a window on Linux.
+
+**Found for the next parts.**
+
+- **The 3D, the memory card and the sound can go at the same time.** Read from the includes
+  and the callers, not tried:
+
+| Part | Its files | What it needs from the others |
+|---|---|---|
+| 3D | `libgte.c`, `libgs.c`, `gte_not_ready.c`. The GTE macros have users only in 13 files of `src/job/vs/`. | Nothing |
+| Memory card | `libmcrd.c`. Three exe files call it. | Nothing for the functions. A save in the game can need the 3D, because a new game stops there. |
+| Sound | `sound_no_device.c`, the XA part of `libcd.c` and `cd_stream.c`, and the audio device of SDL | A design first. The sounds of a battle need the 3D for a check in the game. |
+
+- All three change `psyq_not_ready.c` or `native/CMakeLists.txt`, `main.c` for a new option,
+  and the docs. These are small changes. Give each part its own worktree, and let one person
+  or one session join them.
+- The BIOS functions `lseek`, `read`, `write` and `close` are not part of the memory card.
+  Their users are the file reads from a development host (`src/main/80015DB8.c`,
+  `80016234.c`) and the screenshot (`80019890.c`).
 
 #### The sound functions with no effect
 

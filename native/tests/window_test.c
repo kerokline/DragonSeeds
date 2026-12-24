@@ -1,0 +1,254 @@
+/*
+ * The test of the window (window.h). It needs no screen and no controller: SDL has a video
+ * driver with no output, and a controller that the program makes itself.
+ *
+ *   window-test state     the picture, the keys, two controllers, the motors, the time
+ *   window-test stop      Platform_Stop with a window: the message goes to stderr too
+ *   window-test close     the program ends with the code 0 when the player closes the window
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define SDL_MAIN_HANDLED
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+
+#include "controller.h"
+#include "gpu.h"
+#include "platform.h"
+#include "window.h"
+
+static int sErrors;
+static int sLow, sHigh; /* the motors of the last controller that the program made */
+
+static void Check(const char *name, unsigned int is, unsigned int must)
+{
+    if (is != must) {
+        printf("ERROR: %s is %x, and it must be %x.\n", name, is, must);
+        sErrors++;
+    }
+}
+
+/* The buttons that the PS1 reads from a port. 0xFFFFFFFF: no controller. */
+static unsigned int Held(int port, int smallMotor)
+{
+    unsigned char parameters[CONTROLLER_PARAMETERS] = { 0 };
+    unsigned char answer[CONTROLLER_ANSWER];
+
+    if (smallMotor) {
+        parameters[0] = 0x40;
+        parameters[1] = 1;
+    }
+    if (Controller_Exchange(port, 0x42, parameters, answer) != 4) {
+        return 0xFFFFFFFF;
+    }
+    return ~(answer[2] | (unsigned int)answer[3] << 8) & 0xFFFF;
+}
+
+static void SendKey(SDL_Scancode code, bool down)
+{
+    SDL_Event event;
+
+    SDL_zero(event);
+    event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+    event.key.scancode = code;
+    event.key.down = down;
+    SDL_PushEvent(&event);
+}
+
+static bool SDLCALL Rumble(void *data, Uint16 low, Uint16 high)
+{
+    (void)data;
+    sLow = low;
+    sHigh = high;
+    return true;
+}
+
+static SDL_Joystick *AddController(void)
+{
+    SDL_VirtualJoystickDesc description;
+    SDL_Joystick *joystick;
+
+    SDL_INIT_INTERFACE(&description);
+    description.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+    description.naxes = SDL_GAMEPAD_AXIS_COUNT;
+    description.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+    description.Rumble = Rumble;
+    joystick = SDL_OpenJoystick(SDL_AttachVirtualJoystick(&description));
+    if (joystick == NULL) {
+        printf("ERROR: the test cannot make a controller: %s.\n", SDL_GetError());
+        exit(1);
+    }
+    SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
+    SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
+    return joystick;
+}
+
+static void RemoveController(SDL_Joystick *joystick)
+{
+    SDL_JoystickID id = SDL_GetJoystickID(joystick);
+
+    SDL_CloseJoystick(joystick);
+    SDL_DetachVirtualJoystick(id);
+}
+
+/* The color of the window at a place in parts of 100. */
+static unsigned int ColorAt(int x, int y)
+{
+    SDL_Window **windows = SDL_GetWindows(NULL);
+    SDL_Renderer *renderer = SDL_GetRenderer(windows[0]);
+    SDL_Surface *surface = SDL_RenderReadPixels(renderer, NULL);
+    Uint8 r = 1, g = 1, b = 1, a;
+
+    if (surface == NULL ||
+        !SDL_ReadSurfacePixel(surface, surface->w * x / 100, surface->h * y / 100, &r, &g, &b, &a)) {
+        printf("ERROR: the test cannot read the window: %s.\n", SDL_GetError());
+        sErrors++;
+    }
+    SDL_DestroySurface(surface);
+    SDL_free(windows);
+    return (unsigned int)r << 16 | (unsigned int)g << 8 | b;
+}
+
+static void CheckPicture(void)
+{
+    int x, y;
+
+    /* A picture of 320 by 240 at 0, 0: red on the left, and blue on the right. */
+    for (y = 0; y < 240; y++) {
+        for (x = 0; x < 320; x++) {
+            gGpuVram[y][x] = x < 160 ? 0x001F : 0x7C00;
+        }
+    }
+    Gpu_Control(0x05000000);
+    Gpu_Control(0x06000000 | 0x260 | (0x260 + 2560) << 12);
+    Gpu_Control(0x07000000 | 0x10 | (0x10 + 240) << 10);
+    Gpu_Control(0x08000001);
+    Window_NextFrame();
+    Check("the picture when the display is off", ColorAt(25, 50), 0);
+    Gpu_Control(0x03000000);
+    Window_NextFrame();
+    Check("the left side of the picture", ColorAt(25, 50), 0xFF0000);
+    Check("the right side of the picture", ColorAt(75, 50), 0x0000FF);
+    Check("the top of the picture", ColorAt(25, 1), 0xFF0000);
+    /* Half of the lines: the picture is in the center, with black above it. */
+    Gpu_Control(0x07000000 | 0x10 | (0x10 + 120) << 10);
+    Window_NextFrame();
+    Check("the center of the low picture", ColorAt(25, 50), 0xFF0000);
+    Check("the place above the low picture", ColorAt(25, 10), 0);
+}
+
+static void CheckKeys(void)
+{
+    Window_NextFrame();
+    Check("port 1 with no key", Held(0, 0), 0);
+    Check("port 2", Held(1, 0), 0xFFFFFFFF);
+    SendKey(SDL_SCANCODE_Z, true);
+    SendKey(SDL_SCANCODE_UP, true);
+    Window_NextFrame();
+    Check("port 1 with two keys", Held(0, 0), BUTTON_CROSS | BUTTON_UP);
+    SendKey(SDL_SCANCODE_Z, false);
+    Window_NextFrame();
+    Check("port 1 with one key", Held(0, 0), BUTTON_UP);
+    {
+        SDL_Event event;
+
+        SDL_zero(event);
+        event.type = SDL_EVENT_WINDOW_FOCUS_LOST;
+        SDL_PushEvent(&event);
+    }
+    Window_NextFrame();
+    Check("port 1 after another window is in front", Held(0, 0), 0);
+}
+
+static void CheckControllers(void)
+{
+    SDL_Joystick *first = AddController();
+    SDL_Joystick *second;
+
+    Window_NextFrame();
+    Check("port 2 with one controller", Held(1, 0), 0xFFFFFFFF);
+    SDL_SetJoystickVirtualButton(first, SDL_GAMEPAD_BUTTON_EAST, true);
+    SDL_SetJoystickVirtualAxis(first, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, SDL_JOYSTICK_AXIS_MAX);
+    SendKey(SDL_SCANCODE_RETURN, true);
+    Window_NextFrame();
+    Check("port 1 with a controller and a key", Held(0, 1), BUTTON_CIRCLE | BUTTON_R2 | BUTTON_START);
+    SendKey(SDL_SCANCODE_RETURN, false);
+    Window_NextFrame();
+    Check("the small motor", (unsigned int)sHigh, 0xFFFF);
+    Check("the large motor", (unsigned int)sLow, 0);
+    Held(0, 0);
+    Window_NextFrame();
+    Check("the small motor after its end", (unsigned int)sHigh, 0);
+
+    second = AddController();
+    SDL_SetJoystickVirtualButton(second, SDL_GAMEPAD_BUTTON_DPAD_LEFT, true);
+    Window_NextFrame();
+    Window_NextFrame();
+    Check("port 1 with two controllers", Held(0, 0), BUTTON_CIRCLE | BUTTON_R2);
+    Check("port 2 with two controllers", Held(1, 0), BUTTON_LEFT);
+    RemoveController(second);
+    Window_NextFrame();
+    Check("port 2 after its controller goes away", Held(1, 0), 0xFFFFFFFF);
+    RemoveController(first);
+    Window_NextFrame();
+    Check("port 1 after its controller goes away", Held(0, 0), 0);
+}
+
+/* 60 frames need about one second. A slow computer needs more, so the limit is wide. */
+static void CheckTime(void)
+{
+    Uint64 start;
+    unsigned int time;
+    int i;
+
+    Window_NextFrame();
+    start = SDL_GetTicksNS();
+    for (i = 0; i < 60; i++) {
+        Window_NextFrame();
+    }
+    time = (unsigned int)((SDL_GetTicksNS() - start) / 1000000);
+    printf("60 frames: %u milliseconds.\n", time);
+    if (time < 980 || time > 1500) {
+        printf("ERROR: this time must be about 1003.\n");
+        sErrors++;
+    }
+}
+
+int main(int argc, char **argv)
+{
+    if (argc != 2) {
+        printf("Usage: window-test state | stop | close\n");
+        return 2;
+    }
+    SDL_SetMainReady();
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
+    /* The controllers of the computer must not change the test. */
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    SDL_SetHint(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT, "0x0000/0x0000");
+    Window_Open(1);
+    if (strcmp(argv[1], "state") == 0) {
+        CheckPicture();
+        CheckKeys();
+        CheckControllers();
+        CheckTime();
+        printf("%d errors.\n", sErrors);
+        return sErrors != 0;
+    }
+    if (strcmp(argv[1], "stop") == 0) {
+        Platform_StopAtFunction("Test");
+    }
+    if (strcmp(argv[1], "close") == 0) {
+        SDL_Event event;
+
+        SDL_zero(event);
+        event.type = SDL_EVENT_QUIT;
+        SDL_PushEvent(&event);
+        Window_NextFrame();
+        printf("ERROR: the program did not end.\n");
+        return 1;
+    }
+    return 2;
+}

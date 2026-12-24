@@ -1,5 +1,5 @@
 /*
- * The two stop functions of the platform layer.
+ * The stop functions of the platform layer.
  */
 #include <stdarg.h>
 #include <stdio.h>
@@ -7,16 +7,31 @@
 
 #include "platform.h"
 
+#define MOST_MESSAGE 1024
+
+static void (*sStopFunction)(const char *message);
+
+void Platform_SetStopFunction(void (*function)(const char *message))
+{
+    sStopFunction = function;
+}
+
 void Platform_Stop(const char *format, ...)
 {
+    void (*function)(const char *message) = sStopFunction;
+    char message[MOST_MESSAGE];
     va_list args;
 
-    fflush(stdout);
-    fputs("Dragon Seeds stopped. ", stderr);
     va_start(args, format);
-    vfprintf(stderr, format, args);
+    vsnprintf(message, sizeof(message), format, args);
     va_end(args);
-    fputc('\n', stderr);
+    fflush(stdout);
+    fprintf(stderr, "Dragon Seeds stopped. %s\n", message);
+    if (function != NULL) {
+        /* One time only: the function can stop the program too. */
+        sStopFunction = NULL;
+        function(message);
+    }
     exit(PLATFORM_EXIT_NOT_READY);
 }
 
