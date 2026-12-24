@@ -15,7 +15,7 @@ static Spu sSpu;
 static int sPart; /* the part of a sample that is left, in 1/59826 */
 static SoundOutput sOutput;
 static FILE *sWave;
-static unsigned int sWaveSize;
+static unsigned long long sWaveSize;
 
 void Sound_Write(unsigned int offset, unsigned int value)
 {
@@ -41,19 +41,22 @@ static void Put32(unsigned char *place, unsigned int value)
     }
 }
 
-/* The header of the file, for the samples until now. */
+/* The header of the file, for the samples until now. Its sizes have 32 bits, which is enough for
+   6.7 hours. In a longer file the two are 0xFFFFFFFF: the sound goes to the end of the file. */
 static void WriteWaveHeader(void)
 {
     unsigned char header[44] = "RIFF....WAVEfmt ";
+    unsigned long long rest = sizeof(header) - 8;
+    int isLong = sWaveSize + rest > 0xFFFFFFFF;
 
-    Put32(&header[4], sWaveSize + sizeof(header) - 8);
+    Put32(&header[4], isLong ? 0xFFFFFFFF : (unsigned int)(sWaveSize + rest));
     Put32(&header[16], 16);
     Put32(&header[20], 2u << 16 | 1); /* two channels, and samples with no compression */
     Put32(&header[24], SPU_RATE);
     Put32(&header[28], SPU_RATE * 4);
     Put32(&header[32], 16u << 16 | 4);
     memcpy(&header[36], "data", 4);
-    Put32(&header[40], sWaveSize);
+    Put32(&header[40], isLong ? 0xFFFFFFFF : (unsigned int)sWaveSize);
     if (fwrite(header, sizeof(header), 1, sWave) != 1) {
         Platform_Stop("The program cannot write the sound file.");
     }
@@ -92,7 +95,7 @@ static void WriteWave(const short *samples, int frames)
     if (fwrite(bytes, 1, size, sWave) != size) {
         Platform_Stop("The program cannot write the sound file.");
     }
-    sWaveSize += (unsigned int)size;
+    sWaveSize += size;
 }
 
 /* The chip runs also when no part of the program gets its samples: the library reads the

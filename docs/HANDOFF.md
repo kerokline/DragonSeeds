@@ -82,21 +82,6 @@ the result in the doc it belongs to.
    - Correct the open defects of the code review (2026-12-24). A row
      with "read" was not seen in a run. Most need a seam and an entry in
      `DIVERGENCE.md`, not a change of the matching form:
-     - `native/platform/sound.c`: the size in the header of `--wave` has 32
-       bits, so it is wrong after 6.8 hours (read).
-     - `src/job/sm/800ADF18.c:1571` reads row 5 of a table of 4 rows, and
-       `src/job/sm/800A24F4.c:57` reads 8 entries of a table of 4. They are
-       correct in the Debug build, and not with GCC at `-O2` (symbol
-       addresses).
-     - `src/job/sm/800AAFC0.c:496` writes `gSprites[13]` to `[15]` of 10
-       entries. US `src/job/vs/800BE254.c:129` writes `gFxSeq[2]` or `[3]` of
-       2 entries. No visible effect is known.
-     - `native/CMakeLists.txt` permits a build that is not Debug, with no
-       message.
-     - `Card_Sync` (`src/main/8001A624.c`) is `void`, and its callers use a
-       result. It works because the register keeps the value.
-     - `src/main/80016A44.c:12`: `Mem_Move` counts down with an unsigned
-       `i >= 0`. No caller found.
      - Windows paths with characters outside the ANSI code page do not work,
        and Windows can select a file with a similar name.
      - `tools/check-game-data.sh` accepts `JOB/*.X`, `DT/*.DAT`, a raw memory
@@ -108,6 +93,10 @@ the result in the doc it belongs to.
        words, not pixels. A replay of four points of the demo battle gave
        2,071 to 5,305 different pixels, 94 to 97 % of them from the known
        differences of the emulator.
+     - The test `movie-record` (`-DMOVIE_RECORD=<file>`) stops with "The CD gives
+       more sound than the program plays" on both discs. The test does not take
+       the sound of the movie, so the buffer of `native/platform/xa.c` fills
+       (2026-12-24). The program itself plays the movie.
    - Declarations still disagree between files: 108 of 555 shared functions
      and 3 of 2,311 shared objects. 9 functions mix a pointer and an integer
      (`tools/native/spike.py --version us --cc clang`, 2026-12-24). Each

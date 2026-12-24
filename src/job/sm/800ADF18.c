@@ -1568,7 +1568,7 @@ void Tournament_Run(void) {
             SAME_MODEL(row)
         }
         PICK_PATH()
-        LOAD_OPPONENT(gWdcOpponents, gWdcOpponentStats, row, gTournamentStatSpread[5][1])
+        LOAD_OPPONENT(gWdcOpponents, gWdcOpponentStats, row, WDC_WEIGHT_SPREAD)
         D_8010D230[8] = gWdcOpponents[row][D_8010D270 * 4];
         if (D_8010D230[8] >= 10) {
             D_8010D230[8] -= 10;

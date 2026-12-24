@@ -709,6 +709,23 @@ extern OpponentStats gTournamentOpponentStats[45];
 extern OpponentStats gWdcOpponentStats[6];
 extern s16 gTournamentStatSpread[4][8];
 extern u8 D_800F1334[44];
+/* The WDC bout reads row 5 of a table of 4 rows. The number is in the object after the table,
+   which a host can put in another place. */
+#ifdef PSX
+#define WDC_WEIGHT_SPREAD gTournamentStatSpread[5][1]
+#else
+#define WDC_WEIGHT_SPREAD ((s16)(D_800F1334[18] | D_800F1334[19] << 8))
+#endif
+/* Wager_Run writes two colors of gSprites[13] to [15], and the array has 10 entries. On the PS1
+   that place is in the list of the card files (US), or in the table of contents of the disc
+   (JP). A host writes the same bytes of the same object. */
+#ifdef PSX
+#define WAGER_LOST_SPRITE(i) gSprites[13 + (i)]
+#elif defined(VERSION_JP)
+#define WAGER_LOST_SPRITE(i) ((GsSPRITE *)&D_80088500[0x34])[i]
+#else
+#define WAGER_LOST_SPRITE(i) ((GsSPRITE *)((u8 *)D_800922F0 + 0x54))[i]
+#endif
 extern u8 D_800F1360[8][4];
 extern u8 D_800F1380[8][2];
 
@@ -1318,8 +1335,7 @@ extern GlyphS D_800E0354_jp[4];
 extern GlyphS D_800E4780[4][RANK_LABEL_LEN];
 extern GlyphS D_800E47B0[4];
 extern GlyphS D_800E47B8[8][GEAR_LABEL_LEN];
-extern GlyphS D_800E4848[4];
-extern GlyphS D_800E4850[4];
+extern GlyphS D_800E4848[8];
 extern DrawPos D_800E4858[5];
 extern s16 D_800E486C[12];
 extern const char *D_800E4884[16];

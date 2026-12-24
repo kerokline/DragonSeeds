@@ -53,8 +53,8 @@ GlyphS D_800E0354_jp[4] DISC_INIT(D_800E0354_jp, TEXT);
 GlyphS D_800E4780[4][RANK_LABEL_LEN] DISC_INIT(D_800E4780, TEXT);
 GlyphS D_800E47B0[4] DISC_INIT(D_800E47B0, TEXT);
 GlyphS D_800E47B8[8][GEAR_LABEL_LEN] DISC_INIT(D_800E47B8, TEXT);
-GlyphS D_800E4848[4] DISC_INIT(D_800E4848, TEXT);
-GlyphS D_800E4850[4] DISC_INIT(D_800E4850, TEXT);
+/* The unit after each number of the gear panel. */
+GlyphS D_800E4848[8] DISC_INIT(D_800E4848, TEXT);
 /* The place of each number of the attribute panel. */
 DrawPos D_800E4858[5] DISC_INIT(D_800E4858, LAYOUT);
 /* The number of days of each month. */

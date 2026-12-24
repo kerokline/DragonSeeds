@@ -421,7 +421,7 @@ void ReflectorStorage_Run(void) {
             }
             Text_DrawGlyph(g, 0x80, 0xC0, 3);
             Text_DrawNumber(k, 0x90, 0xC0, 3);
-            Text_DrawGlyph(D_800E4850[0], 0x68, 0xC0, 3);
+            Text_DrawGlyph(D_800E4848[4], 0x68, 0xC0, 3);
             Text_DrawGlyph(D_800E4F08[0], 0x70, 0xC0, 3);
             Text_DrawGlyph(D_800E4F08[1], 0xA8, 0xC0, 3);
 #ifdef VERSION_JP

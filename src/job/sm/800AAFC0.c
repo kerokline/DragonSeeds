@@ -493,8 +493,8 @@ void Wager_Run(void) {
         for (i = 0; i < 3; i++) {
             Sprite_Set(4, 1, 0x280 + i * 0x40, 0, 0x1000000, 0x18 + i * 0x60, 0x28, 0x50, 0x80, 0, 0,
                           0x2C0, i + 0x1F3);
-            gSprites[13 + i].b = 0x80;
-            gSprites[13 + i].g = 0x80;
+            WAGER_LOST_SPRITE(i).b = 0x80;
+            WAGER_LOST_SPRITE(i).g = 0x80;
             gSprites[4].r = 0x80;
             gSprites[4].scalex = Menu_OpenScale(D_8010D230[3], 0);
             GsSortSprite(&gSprites[4], &gOt2[D_800972FC], 0);

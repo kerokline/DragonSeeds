@@ -1,9 +1,9 @@
 #include "common.h"
 #include "exe.h"
 
-void MemCardSync(s32 arg0, void *arg1, void *arg2);
+s32 MemCardSync(s32 mode, s32 *cmd, s32 *result);
 
 /* US 0x8001A624 */
-void Card_Sync(void) {
-    MemCardSync(1, &D_80093700, &D_800937BC);
+s32 Card_Sync(void) {
+    return MemCardSync(1, &D_80093700, &D_800937BC);
 }

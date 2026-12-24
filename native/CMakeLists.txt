@@ -41,6 +41,11 @@ endif()
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Debug CACHE STRING "The build type." FORCE)
 endif()
+if(CMAKE_CONFIGURATION_TYPES OR NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+  message(WARNING "Only the Debug build is compared with the PS1 game. The game C can read past the "
+                  "end of an object, and an optimized build can then give another result. "
+                  "Use -DCMAKE_BUILD_TYPE=Debug.")
+endif()
 
 get_filename_component(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 find_package(Python3 3.8 REQUIRED COMPONENTS Interpreter)

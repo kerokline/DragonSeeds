@@ -126,7 +126,7 @@ void Battle_EndTwoPlayerWin(void) {
                 gCamOrbit.rot.vy = 0x600;
                 gModelCoords[1].coord.t[2] += gModelCoords[4].coord.t[2];
             }
-            gFxSeq[n] = -0x7FFD;
+            END_FX_SEQ(n) = -0x7FFD;
             for (k = 8; k < 10; k++) {
                 Tex_SetSprite(3, &gSprites[k], 0, 0);
                 gSprites[k].x = D_8009E404[n].unk0;
