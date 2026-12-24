@@ -14,7 +14,10 @@ PsyQ object signatures, [`sdk.md`](sdk.md)).
   file itself. `Save_Run` fills its first `0x200` bytes with the card
   header and the icon, puts a checksum in the last byte, and writes all
   `0x1000` bytes from file offset 0. Then it writes the same block a second
-  time, from file offset `0x1000`. So the file holds two copies.
+  time, from file offset `0x1000`. So the file holds two copies. Measured on both discs
+  with a card that the game wrote in PCSX-Redux (2026-12-23, `tools/native/card_record.lua`):
+  each copy is the same as the save block, and its checksum is correct. The JP block has
+  `0xD80` bytes, and its second copy also starts at `0x1000`.
 - The checksum is the 8-bit sum of bytes `0x000` to `0xFFE`. It is in byte
   `0xFFF`. The TM and VM load code tests the same sum.
 - A new file name is `BASLUS-00734` and five more characters. Four come

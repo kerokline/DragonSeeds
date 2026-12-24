@@ -1,0 +1,41 @@
+# Calls of the memory card functions (card-calls-a.txt tells the format). Slot 1 (channel 00)
+# has a card that is all zero, with no format. Slot 2 (10) has a new card with no file.
+exist 00
+sync 0
+accept 00
+sync 0
+exist 00
+sync 0
+accept 00
+sync 0
+entries 00 * 0 f
+create 00 TEST-ONE 1
+delete 00 TEST-ONE
+read 00 TEST-ONE 0 80
+sync 0
+exist 10
+sync 0
+accept 10
+sync 0
+create 10 TEST-TWO 1
+write 10 TEST-TWO 0 200 55
+sync 0
+exist 00
+sync 0
+format 00
+accept 00
+sync 0
+create 00 TEST-ONE 1
+write 00 TEST-ONE 0 100 66
+sync 0
+read 10 TEST-TWO 0 200
+sync 0
+read 00 TEST-ONE 0 100
+sync 0
+entries 00 * 0 f
+entries 10 * 0 f
+format 10
+entries 10 * 0 f
+accept 10
+sync 0
+blanks 2

@@ -119,11 +119,14 @@ the result in the doc it belongs to.
        the demo battle. It stops there at `GsInitCoordinate2`. With an
        input file (`--input`) it opens the menus and starts a new game,
        to the same stop. With `--window` a person can play it, with
-       the keyboard or a controller. Three parts are left, and they
-       can go at the same time ("Found for the next parts" of the
-       window): the 3D functions of LIBGS and the GTE (the large one,
-       and it stops a new game), the memory card, and the sound,
-       which needs a design first.
+       the keyboard or a controller. The functions of the memory card
+       are complete (`--card1`, `--card2`). The game needs one change of
+       types in `Card_Update` (`src/main/80018218.c`) before it can load
+       or save. That change waits for the owner ("The memory card").
+       Two parts are left, and they can go at the same time ("Found
+       for the next parts" of the window): the 3D functions of LIBGS
+       and the GTE (the large one, and it stops a new game), and the
+       sound, which needs a design first.
        Read the "Found for the next" lists in
        [`native-plan.md`](native-plan.md) first. Use the Debug build.
      - Milestone 3 used four lanes at the same time, one for each set of

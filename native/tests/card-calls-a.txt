@@ -1,0 +1,93 @@
+# Calls of the memory card functions, for tools/native/card_record.lua. The names and the data
+# are invented. Slot 1 (channel 00) has a new card with no file, and slot 2 (10) has no card.
+#
+#   exist CHANNEL, accept CHANNEL, format CHANNEL
+#   sync 0                          wait for the end of the command. sync 1 does not wait.
+#   blanks COUNT                    (decimal) wait for so many vertical blanks
+#   create CHANNEL NAME BLOCKS, delete CHANNEL NAME
+#   read CHANNEL NAME OFFSET SIZE, write CHANNEL NAME OFFSET SIZE FIRST-BYTE
+#   entries CHANNEL NAME START COUNT
+sync 1
+exist 00
+sync 1
+exist 10
+sync 0
+exist 00
+sync 0
+accept 00
+sync 0
+exist 00
+sync 0
+sync 1
+entries 00 * 0 f
+create 00 TEST-ONE 1
+create 00 TEST-ONE 1
+write 00 TEST-ONE 0 1000 11
+sync 0
+write 00 TEST-ONE 1000 1000 22
+sync 0
+read 00 TEST-ONE 1000 80
+sync 0
+blanks 1
+read 00 TEST-ONE 0 1000
+sync 0
+read 00 NOT-THERE 0 80
+sync 0
+write 00 NOT-THERE 0 80 1
+sync 0
+# The library refuses these: a place or a size that is not a multiple of 80.
+read 00 TEST-ONE 40 80
+read 00 TEST-ONE 0 C0
+write 00 TEST-ONE 40 80 1
+# More than one block, and a file that goes around another one.
+create 00 TEST-TWO 2
+create 00 TEST-THREE 3
+write 00 TEST-THREE 1F00 300 33
+sync 0
+read 00 TEST-THREE 1F80 200
+sync 0
+entries 00 * 0 f
+entries 00 * 1 1
+entries 00 TEST-T* 0 f
+delete 00 TEST-TWO
+delete 00 TEST-TWO
+create 00 TEST-FOUR 4
+write 00 TEST-FOUR 3F80 100 44
+sync 0
+read 00 TEST-FOUR 0 100
+sync 0
+entries 00 * 0 f
+create 00 TEST-LARGE 8
+create 00 A-NAME-WITH-20-LETTR 7
+create 00 TEST-FULL 1
+entries 00 * 0 f
+delete 00 TEST-THREE
+create 00 TEST-SIX 1
+accept 00
+sync 0
+entries 00 * 0 f
+# During a command
+exist 00
+accept 00
+create 00 TEST-SEVEN 1
+delete 00 TEST-SIX
+format 00
+entries 00 * 0 f
+read 00 TEST-ONE 0 80
+sync 0
+# The slot with no card
+accept 10
+sync 0
+read 10 TEST-ONE 0 80
+sync 0
+write 10 TEST-ONE 0 80 1
+sync 0
+entries 10 * 0 f
+create 10 TEST-ONE 1
+delete 10 TEST-ONE
+format 10
+exist 00
+sync 0
+read 00 TEST-FOUR 3F80 100
+sync 0
+blanks 3
