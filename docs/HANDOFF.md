@@ -109,15 +109,16 @@ the result in the doc it belongs to.
        `tools/native/nativedata.py json` makes the data files, and
        `nativedata.py check` runs the write-back check. Milestone 3,
        pointer size and addresses, is done for both discs (2026-12-23),
-       and so are nine parts of milestone 4: the Base part, the audio
+       and so are ten parts of milestone 4: the Base part, the audio
        backend with no device, the start of the picture, the Files
        part, the main loop up to the first overlay load, the overlay
-       load, the logo movie with no sound, the sprites and polygons, and
-       the CD audio with no sound. The program reads the
+       load, the logo movie with no sound, the sprites and polygons,
+       the CD audio with no sound, and the input. The program reads the
        disc of the player (`--disc`). It loads `JOB/DM.X`, plays the
        movie, the full prologue and the title, and loads `JOB/VS.X` for
-       the demo battle. It stops there at `GsInitCoordinate2`. Next is
-       the input, and then the window. The 3D functions of LIBGS and the
+       the demo battle. It stops there at `GsInitCoordinate2`. With an
+       input file (`--input`) it opens the menus and starts a new game,
+       to the same stop. Next is the window, with a controller of the host. The 3D functions of LIBGS and the
        GTE are the large part after that.
        Read the "Found for the next" lists in
        [`native-plan.md`](native-plan.md) first. Use the Debug build.

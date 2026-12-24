@@ -326,7 +326,7 @@ helpers.
 | Base | LIBC2, LIBAPI, LIBETC: strings, `rand`, `VSync`, callbacks | `rand` gives the sequence of the PS1 library, from a run of the emulator |
 | Picture, 2D | LIBGPU (23 functions), the 2D functions of LIBGS, a GPU model with the full VRAM | The VRAM of one fixed frame of the title agrees with the VRAM of the emulator |
 | Files | LIBCD, LIBDS: file reads from the disc of the player | The SHA-1 of each file that the program reads |
-| Input | LIBPAD | A recorded input gives the same menu states |
+| Input | LIBPAD (done, see below) | A recorded input gives the same menu states |
 | 3D | LIBGTE (17 functions), the GTE operations, the model functions of LIBGS | Vectors from PCSX-Redux for each GTE operation. The VRAM of one battle frame |
 | Memory card | LIBMCRD, and the BIOS file functions of LIBAPI | A save file that the emulator loads, and the reverse |
 | Overlay load | The CD read fills the data of a `JOB/*.X` (done, see below) | The first overlay function runs with its data |
@@ -491,7 +491,8 @@ ctest --test-dir build/native/us/gcc -R picture
 - **LIBPAD and the cards** (`libpad.c`): each port has no controller, because no
   input device is ready. `MemCardInit`, `MemCardStart` and `_bu_init` have empty
   bodies. They start a driver that works only after a command, and each function
-  that gives a command stops the program.
+  that gives a command stops the program. (Later on the same day the pads and the
+  empty card slots came: "The input, and the menus" below.)
 - **The evidence.** The functions were read in the library asm of the US disc, and
   the JP objects of LIBGS, LIBGPU and LIBGTE are the same.
   `tools/native/picture_record.lua` records the boot in PCSX-Redux, up to the
@@ -721,7 +722,7 @@ build/native/us/gcc/movie-test frames <folder> <cue>
   clang, and with clang on Windows, for both discs.
 - **Stops.** Frames of version 3, pixels of 15 bits, a block with the scale 0, and a stream
   with no movie. No code of the two discs uses them in the movie.
-- **Not checked.** A button that ends the movie on US: there is no input yet. The time of
+- **Not checked.** A button that ends the movie on US. The time of
   each frame against the emulator.
 
 **The sprites and the polygons are done for US and JP (measured 2026-12-23, US
@@ -858,8 +859,82 @@ python3 tools/native/gpulog.py build/native/full-us.txt <the file of --gpu-log>
 **Found for the next parts.**
 
 - The demo battle needs the 3D functions of LIBGS, LIBGTE and the GTE. This is a large part.
-- The input is a small part, and it opens the menus after the title.
 - Other code can use a number with bit 31 set as an index. The sanitizers of clang find it.
+
+#### The input, and the menus (done 2026-12-23, US and JP)
+
+```sh
+DS_DISC=us DS_INPUT=native/tests/menus-us.txt DS_OUT=build/native/pad-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -portable <settings folder> -iso <cue> -dofile tools/native/pad_record.lua
+DS_DISC=us DS_END=input DS_FRAMES=12000 DS_INPUT=native/tests/menus-us.txt DS_OUT=build/native/input-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -portable <settings folder> -iso <cue> -dofile tools/native/picture_record.lua
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --input native/tests/menus-us.txt --gpu-log build/native/gpu-us.log
+python3 tools/native/gpulog.py build/native/input-us.txt build/native/gpu-us.log
+```
+
+- The settings folder has a `pcsx.json` of its own, so the settings of the player do not
+  change. It has a controller in port 1 (`DeviceType` 0 is digital, 1 is a DualShock), no
+  controller in port 2, and no memory cards.
+- **The input file.** The option `--input` reads the buttons from a text file.
+  `native/platform/input_file.h` tells the format. The file counts the passes of the main
+  loop, not the frames. The loads need a different time on the PS1, but the passes are the
+  same. So one file gives the same run in the emulator (`tools/native/input_file.lua`).
+- **The controllers** (`controller.c`): a model of a digital controller and of a DualShock
+  in its digital mode. It answers each command that LIBPAD sends. A controller of the host
+  can set the same buttons later, and `Controller_GetMotors` gives it the motors.
+- **LIBPAD** (`libpad.c`) is complete for the functions that the game calls. It has the
+  steps of the library, one command for each vertical blank. The two discs differ in two
+  places, which the code shows.
+- **The empty card slots** (`libmcrd.c`): the start button of the title makes the game look
+  for a memory card. So the menus also need `MemCardExist`, `MemCardAccept` and
+  `MemCardSync`. They are complete for a slot with no card. The functions that read or write
+  a card stop the program. 27 library functions stop now.
+- **The compare of the pads.** `input-test record` does the calls of a record again. In each
+  vertical blank it compares the buffer of the game and 14 fields of each port. The DualShock
+  records also have invented numbers for the motors.
+
+| Disc | Controller | Vertical blanks | Calls | Differences |
+|---|---|---|---|---|
+| US | digital | 4,110 | 3,485 | 0 |
+| US | DualShock | 4,109 | 3,486 | 0 |
+| JP | digital | 3,846 | 2,975 | 0 |
+| JP | DualShock | 3,846 | 2,976 | 0 |
+
+- **The compare of the menus.** The two files in `native/tests/` go to the title, through the
+  options, and into a new game with no memory card, to the first text. All words from the boot
+  to that place:
+
+| Disc | Passes | Words to the control port | Words in lists | Images | Differences |
+|---|---|---|---|---|---|
+| US | 1,150 | 5,747 | 203,321 | 1,184 | 0 |
+| JP | 980 | 5,197 | 154,019 | 1,258 | 0 |
+
+- As before, "Images" has only the places and the sizes for the parts of the logo movie.
+  `picture-test replay` draws the two records with 0 different pixels in the VRAM.
+- A second US run went on to the first person that speaks (1,320 passes, 240,389 words in
+  lists, 0 differences). It shows that Square moves the text of the US game on, and that
+  Cross does not.
+- **The time of an empty slot.** `MemCardExist` needs 15 vertical blanks in the emulator, and
+  `MemCardAccept` needs 17. Some commands need one more: 1 of the 4 in each digital record,
+  and 3 of the 4 in each DualShock record. The native program always uses the smaller number.
+  The test accepts one more vertical blank for each command, and it prints how many there are.
+- **How far the game goes.** A new game shows its first scenes and the entry of the name. Then
+  it stops at `GsInitCoordinate2`, on the two discs. The options open. Continue, trade
+  and the two VS modes open, and ask for a memory card.
+- **Tests.** `input-test` has invented input, nine stops and the two records
+  (`-DPAD_RECORD=<file>`, `-DDUALSHOCK_RECORD=<file>`). All 57 tests pass with GCC and clang
+  in WSL. The 55 tests that ran with clang on Windows pass too. The new test and a run
+  of the menus have no error with the sanitizers of clang. All of this is for the two discs.
+- **After an update of `main`,** run `nativedata.py json` again if a function has a new name.
+  The data files hold the names, and the program stops if it does not know one.
+- **Not checked.** A real controller or a real PS1: the answers and the times come from
+  PCSX-Redux. A controller in port 2 against the emulator. A controller that the player
+  removes, against the emulator. The menus with a DualShock, against the emulator.
+
+**Found for the next parts.**
+
+- The window can give its buttons to `Controller_SetButtons`. The analog mode of a DualShock
+  has no model yet: `Pad_Update` reads only the buttons.
+- The 3D functions of LIBGS, LIBGTE and the GTE now stop a new game and the demo battle.
+- A memory card opens the save, the load, the trade and the VS mode.
 
 #### The sound functions with no effect
 
