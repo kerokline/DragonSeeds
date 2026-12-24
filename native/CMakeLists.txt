@@ -101,12 +101,19 @@ add_executable(${GAME_PROGRAM}
   platform/sound_no_device.c
   platform/gpu.c
   platform/libgpu.c
+  platform/libgpu_font.c
+  platform/display.c
   platform/libgte.c
   platform/libgs.c
+  platform/libgs_2d.c
   platform/libpad.c
   platform/libapi.c
   platform/disc_image.c
   platform/libcd.c
+  platform/cd_stream.c
+  platform/libpress.c
+  platform/overlay.c
+  platform/sha1.c
   platform/ps1_addr.c
   platform/psyq_data.c
   platform/psyq_not_ready.c
@@ -216,10 +223,13 @@ add_executable(picture-test
   platform/frame_clock.c
   platform/ps1_addr.c
   platform/psyq_data.c
+  platform/disc_image.c
+  platform/sha1.c
   platform/gpu.c
   platform/libgpu.c
   platform/libgte.c
-  platform/libgs.c)
+  platform/libgs.c
+  platform/libgs_2d.c)
 target_include_directories(picture-test PRIVATE platform "${ROOT}/include")
 target_compile_options(picture-test PRIVATE -std=gnu99 -Wall -Wextra)
 target_compile_definitions(picture-test PRIVATE VERSION_${VERSION_NAME})
@@ -227,14 +237,30 @@ if(NOT WIN32)
   target_link_libraries(picture-test PRIVATE m)
 endif()
 add_test(NAME picture-state COMMAND picture-test state)
-foreach(case IN ITEMS command link-0 loop)
+foreach(case IN ITEMS command link-0 loop priority)
   add_test(NAME picture-stop-${case} COMMAND picture-test stop ${case})
 endforeach()
-set_property(TEST picture-stop-command PROPERTY PASS_REGULAR_EXPRESSION "sent the command 0x20 to the GPU")
+set_property(TEST picture-stop-command PROPERTY PASS_REGULAR_EXPRESSION "sent the command 0x48 to the GPU")
+set_property(TEST picture-stop-priority PROPERTY PASS_REGULAR_EXPRESSION "drew with the priority 9\\. The table has the priorities 0 to 3")
 set_property(TEST picture-stop-link-0 PROPERTY PASS_REGULAR_EXPRESSION "has the link 0")
 set_property(TEST picture-stop-loop PROPERTY PASS_REGULAR_EXPRESSION "ordering table has a loop")
 if(PICTURE_RECORD)
   add_test(NAME picture-record COMMAND picture-test record "${PICTURE_RECORD}")
+endif()
+# The drawing commands: tools/native/gpu_record.lua makes this record.
+set(GPU_RECORD "" CACHE FILEPATH "The record of the drawing commands from the emulator, for the test.")
+if(GPU_RECORD)
+  add_test(NAME picture-draw COMMAND picture-test draw "${GPU_RECORD}")
+endif()
+# The packets of the sprite functions: tools/native/sort_record.lua makes this record.
+set(SORT_RECORD "" CACHE FILEPATH "The record of the sprite functions from the emulator, for the test.")
+if(SORT_RECORD)
+  add_test(NAME picture-sort COMMAND picture-test sort "${SORT_RECORD}")
+endif()
+# The game from the boot to the title: picture_record.lua makes this record with DS_END=title.
+set(TITLE_RECORD "" CACHE FILEPATH "The record of the title from the emulator, for the test.")
+if(TITLE_RECORD)
+  add_test(NAME picture-replay COMMAND picture-test replay "${TITLE_RECORD}")
 endif()
 
 # The test of the CD part. The test makes a small disc with invented files. Two more
@@ -252,8 +278,13 @@ add_executable(files-test
   platform/frame_clock.c
   platform/disc_image.c
   platform/libcd.c
-  platform/libapi.c)
-target_include_directories(files-test PRIVATE platform "${ROOT}/include")
+  platform/libapi.c
+  platform/overlay.c
+  platform/ps1_addr.c
+  platform/sound_no_device.c
+  platform/sha1.c)
+target_include_directories(files-test PRIVATE platform "${ROOT}/include" "${ROOT}/tools/native")
+target_compile_definitions(files-test PRIVATE VERSION_${VERSION_NAME})
 target_compile_options(files-test PRIVATE -std=gnu99 -Wall -Wextra)
 add_test(NAME files-state COMMAND files-test state files-state.tmp)
 # Each case has a file of its own, because CTest can run them at the same time.
@@ -268,7 +299,14 @@ add_files_stop(no-disc "but the program has no disc")
 add_files_stop(in-read "the command 0x09 to the CD before the end of a read")
 add_files_stop(interrupts-off "called CdReadSync while the interrupts were off")
 add_files_stop(command "does not have this command yet")
+add_files_stop(stream "has this command only for sound")
+add_files_stop(packet "called DsPacket with the command 0x06")
+add_files_stop(queue-off "waited for the CD while the interrupts were off")
 add_files_stop(device "opened a file on the device bu")
+add_files_stop(overlay-sector "No overlay starts there")
+add_files_stop(overlay-part "loaded 1 sectors of the overlay dm\\. The file has 3000 bytes")
+add_files_stop(overlay-changed "The overlay o1 of this disc is not the one that this program knows")
+add_files_stop(overlay-address "used the PS1 address 0x")
 add_test(NAME files-stop-tracks COMMAND files-test stop tracks files-stop-tracks.cue)
 set_property(TEST files-stop-tracks PROPERTY PASS_REGULAR_EXPRESSION "It must name one file with one track")
 if(DISC AND FILES_RECORD)
@@ -276,4 +314,38 @@ if(DISC AND FILES_RECORD)
 endif()
 if(DISC AND DISC_LIST)
   add_test(NAME files-disc COMMAND files-test disc "${DISC_LIST}" "${DISC}")
+endif()
+
+# The test of the movie part. The compare needs the disc of the player (-DDISC=<file>) and
+# a record from the emulator: tools/native/picture_record.lua makes it with DS_END=loading.
+# Give its path with -DMOVIE_RECORD=<file>.
+set(MOVIE_RECORD "" CACHE FILEPATH "The record of the logo movie from the emulator, for the test.")
+add_executable(movie-test
+  tests/movie_test.c
+  platform/stop.c
+  platform/interrupts.c
+  platform/frame_clock.c
+  platform/ps1_addr.c
+  platform/disc_image.c
+  platform/libcd.c
+  platform/cd_stream.c
+  platform/libpress.c
+  platform/sound_no_device.c)
+target_include_directories(movie-test PRIVATE platform "${ROOT}/include")
+target_compile_options(movie-test PRIVATE -std=gnu99 -Wall -Wextra)
+if(NOT WIN32)
+  target_link_libraries(movie-test PRIVATE m)
+endif()
+add_test(NAME movie-state COMMAND movie-test state)
+function(add_movie_stop case message)
+  add_test(NAME movie-stop-${case} COMMAND movie-test stop ${case})
+  set_property(TEST movie-stop-${case} PROPERTY PASS_REGULAR_EXPRESSION "${message}")
+endfunction()
+add_movie_stop(version "a frame of version 3")
+add_movie_stop(damaged "A frame of the movie is damaged")
+add_movie_stop(no-codes "the movie decoder has no more codes")
+add_movie_stop(interrupts-off "called StGetNext while the interrupts were off")
+add_movie_stop(mode "called CdRead2 with the mode 0x80")
+if(DISC AND MOVIE_RECORD)
+  add_test(NAME movie-record COMMAND movie-test record "${MOVIE_RECORD}" "${DISC}")
 endif()

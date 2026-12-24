@@ -3,7 +3,7 @@
 void Lzss_Decode(void *src, void *dst, u8 *arg2);
 void Tim_LoadAt(void *dst, s16 x, s16 y, s16 w, s16 h);
 void DrawSync(s32);
-void GsGetTimInfo(void *, void *);
+void GsGetTimInfo(void *, GsIMAGE *);
 void Snd_Unload(s32);
 void Snd_LoadBgm(s32);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -20,7 +20,7 @@ void Title_Options(void) {
     s32 i;
     s32 sel;
     u8 *base;
-    s16 info[16];
+    GsIMAGE image;
 
     if (gDmModeState.s.unk2 != 0) {
         base = PS1_ADDR(0x80160000);
@@ -28,8 +28,8 @@ void Title_Options(void) {
         Lzss_Decode(i + base, PS1_ADDR(0x80120000), 0);
         Tim_LoadAt(PS1_ADDR(0x80120000), 0x280, 0x100, 0x280, 0x1C0);
         DrawSync(0);
-        GsGetTimInfo(PS1_ADDR(0x80120004), info);
-        gTextures[0].mode = info[0];
+        GsGetTimInfo(PS1_ADDR(0x80120004), &image);
+        gTextures[0].mode = image.pmode;
         gTextures[0].x = 0x280;
         gTextures[0].y = 0x100;
         gTextures[0].cx = 0x280;
@@ -131,7 +131,7 @@ void Title_Options(void) {
     s32 sel;
     u8 *base;
     s32 k;
-    s16 info[16];
+    GsIMAGE image;
 
     if (gDmModeState.s.unk2 != 0) {
         for (k = 0; k < 3; k++) {
@@ -140,8 +140,8 @@ void Title_Options(void) {
             Lzss_Decode(i + base, PS1_ADDR(0x80120000), 0);
             Tim_LoadAt(PS1_ADDR(0x80120000), D_800AFEFC[k].x, D_800AFEFC[k].y, D_800AFEFC[k].w, D_800AFEFC[k].h);
             DrawSync(0);
-            GsGetTimInfo(PS1_ADDR(0x80120004), info);
-            gTextures[k].mode = info[0];
+            GsGetTimInfo(PS1_ADDR(0x80120004), &image);
+            gTextures[k].mode = image.pmode;
             gTextures[k].x = D_800AFEFC[k].x;
             gTextures[k].y = D_800AFEFC[k].y;
             gTextures[k].cx = D_800AFEFC[k].w;

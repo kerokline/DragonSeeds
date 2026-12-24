@@ -72,7 +72,9 @@ void func_800B9644(void) {
         }
     }
 #endif
-    D_800EF0EC = *(gBattlePhaseFuncs + gBattlePhase);
+    /* Bit 31 of the phase means "first time". The PS1 address has 32 bits, so the bit
+       goes away in the product. The cast does the same on a 64-bit host. */
+    D_800EF0EC = *(void (**)(void))((u8 *)gBattlePhaseFuncs + (u32)(gBattlePhase * sizeof(gBattlePhaseFuncs[0])));
     D_800EF0EC();
     if (gBattleFlags & 0x10000) {
         Hud_Draw();

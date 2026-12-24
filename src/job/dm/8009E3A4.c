@@ -53,8 +53,8 @@ void Title_Run(void) {
         gTitleItem[0] = 0;
         gTitleItem[1] = 1;
         gTitleItem[2] = 1;
-        Mem_Clear(gSave[0].magic, FIGHTER_SIZE);
-        Mem_Clear(gSave[0].magic + FIGHTER_SIZE, FIGHTER_SIZE);
+        Mem_Clear(&gSave[0], FIGHTER_SIZE);
+        Mem_Clear(&gSave[1], FIGHTER_SIZE);
         Fade_Start(0x10000, 0x20, 0x60000000, 3);
         Snd_FadeBgm(1, 0, 0x10E, 0x1E);
         Snd_StopXa();

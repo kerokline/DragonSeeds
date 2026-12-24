@@ -148,6 +148,18 @@ typedef struct {
 } GsRVIEW2;
 LAYOUT_SIZE_PS1(GsRVIEW2, 0x20);
 
+/* What GsGetTimInfo finds in a TIM picture. */
+typedef struct {
+    u32 pmode;
+    s16 px, py;
+    u16 pw, ph;
+    u32 *pixel;
+    s16 cx, cy;
+    u16 cw, ch;
+    u32 *clut;
+} GsIMAGE;
+LAYOUT_SIZE_PS1(GsIMAGE, 0x1C);
+
 typedef struct {
     s32 vx, vy, vz;
     u8 r, g, b;

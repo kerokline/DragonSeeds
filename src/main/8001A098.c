@@ -19,16 +19,6 @@ typedef struct {
 #define RV(f) (rect.f)
 #endif
 
-typedef struct {
-    u32 pmode;
-    s16 px, py;
-    u16 pw, ph;
-    u32 *pixel;
-    s16 cx, cy;
-    u16 cw, ch;
-    u32 *clut;
-} GsIMAGE;
-
 void GsGetTimInfo(u32 *tim, GsIMAGE *im);
 void LoadImage(RECT *rect, u32 *p);
 /* REFACTOR(volatile): the same dead load of .x. */

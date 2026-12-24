@@ -195,7 +195,8 @@ python3 tools/native/nativedata.py check --version us --program build/native/us/
 
 **Not done, and why.**
 
-- **The fill at an overlay load.** The overlay fills ran only in the check
+- **The fill at an overlay load.** Done later (2026-12-23, milestone 4, "The
+  overlay load"). The text of that time: the overlay fills ran only in the check
   mode, because the CD functions are not ready. Proposal: the CD read of the
   platform layer fills the image when the file is a `JOB/*.X`. All seven
   loaders go through `File_Load`, `File_StartLoad` and `CdRead`, so no
@@ -328,9 +329,9 @@ helpers.
 | Input | LIBPAD | A recorded input gives the same menu states |
 | 3D | LIBGTE (17 functions), the GTE operations, the model functions of LIBGS | Vectors from PCSX-Redux for each GTE operation. The VRAM of one battle frame |
 | Memory card | LIBMCRD, and the BIOS file functions of LIBAPI | A save file that the emulator loads, and the reverse |
-| Overlay load | The CD read fills the data of a `JOB/*.X` (milestone 2, proposal) | The first overlay function runs with its data |
+| Overlay load | The CD read fills the data of a `JOB/*.X` (done, see below) | The first overlay function runs with its data |
 | Sound | LIBSND (28 functions): a sequence player and an SPU model | Not designed yet. A backend with no device is ready (below) |
-| Streams | The XA streams, and the movies of `JOB/DM.X` (MDEC) | Not designed yet |
+| Streams | The XA streams, and the movies of `JOB/DM.X` (MDEC) | The picture of the movie is done (below). The XA sound is not designed yet |
 
 The files for a compare (VRAM, vectors, saves) come from the disc of the
 player or from a run of the game. They stay in `build/` (CLAUDE.md, rule 1).
@@ -563,10 +564,10 @@ build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue>
 
 | Disc | Calls in the record | Reads with the same checksum | Calls left out | Files with the same SHA-1 | Bytes | Differences |
 |---|---|---|---|---|---|---|
-| US | 66 | 8 | 2 | 314 of 314 | 223,685,775 | 0 |
-| JP | 66 | 8 | 2 | 314 of 314 | 223,705,681 | 0 |
+| US | 66 | 8 | 1 | 314 of 314 | 223,685,775 | 0 |
+| JP | 66 | 8 | 1 | 314 of 314 | 223,705,681 | 0 |
 
-- The calls left out are for the streams: `CdRead2` and the filter command `0x0D`.
+- The call left out is for the stream of the movie: `CdRead2`.
 - One bit is not compared. On JP the status after the first read has bit `0x20`
   (the drive reads), because the PS1 needs time to stop. The game tests only bit `0x10`.
 - **A pointer that was cut.** `File_Load` had its target in an `s32`, and seven load
@@ -591,12 +592,273 @@ build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue>
 
 **Found for the next parts.**
 
-- `DsCommand`, `DsPacket` and `DsMix` are not ready. They are for the XA streams. When they
-  are written, `DsFlush` and `DsSystemStatus` need the real queue: they are correct now
-  only because the queue is always empty.
+- `DsCommand`, `DsPacket` and `DsMix` need the queue of LIBDS. The CD audio part below has
+  it, so `DsFlush` and `DsSystemStatus` use it too.
 - `CdSearchFile` finds only the first 64 files of a folder, as in the library. `CD` and
   `SND` have more. The game uses it only for `DRATOC.TBL`, and its own table for all
   other files.
+
+**The main loop up to the first overlay load is done for US and JP (measured
+2026-12-23, US `SLUS_007.34`, JP `SLPS_015.14`).**
+
+```
+DS_DISC=us DS_END=overlay DS_OUT=build/native/loop-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/picture_record.lua
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --gpu-log build/native/gpu-us.log
+python3 tools/native/gpulog.py build/native/loop-us.txt build/native/gpu-us.log
+```
+
+- The program runs through the rest of the start of `Game_Main`, and through modes 0
+  and 1. In mode 2 it stops at the first load of an overlay: `Load_Dm` uses the PS1
+  address of `JOB/DM.X`, and the platform layer has no memory there. 4 more library
+  functions are complete, and 70 stop now.
+- **The functions.** `GsGetTimInfo` finds the picture and the CLUT of a TIM. `FntFlush`
+  has no window to draw, because `FntOpen` is not ready. `PadGetState` tells that the
+  port has no controller, and `PadSetAct` has no motor to turn. They were read in the
+  library asm of the US disc. The JP code of all four is the same.
+- **The evidence.** `picture_record.lua` with `DS_END=overlay` records the words to the
+  GPU from the boot to the load of the overlay, with no input. The new option
+  `--gpu-log` writes the words of the native program, and `gpulog.py` compares the two.
+  This is the first compare of the full program with the emulator:
+
+| Disc | Words to the control port | Words in lists | Images | Differences |
+|---|---|---|---|---|
+| US | 12 | 93 | 4 | 0 |
+| JP | 12 | 93 | 2 | 0 |
+
+- **A buffer that was too small.** `Title_Options` (`src/job/dm/8009F658.c`) gave
+  `GsGetTimInfo` a buffer of 32 bytes. `GsIMAGE` has 28 bytes on PS1, but 40 on a host. So
+  the function wrote past the end of the buffer there. The buffer is a `GsIMAGE` now, and
+  the type is in `include/psyq.h`. The other callers have a buffer of the correct size.
+- **Not checked.** The game objects at the overlay load, for example `gRngSeed`. The
+  compare has only the words to the GPU.
+
+**The overlay load is done for US and JP (measured 2026-12-23, US `SLUS_007.34`, JP
+`SLPS_015.14`).**
+
+```
+DS_DISC=us DS_END=movie DS_OUT=build/native/movie-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/picture_record.lua
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --gpu-log build/native/gpu-us.log
+python3 tools/native/gpulog.py build/native/movie-us.txt build/native/gpu-us.log
+```
+
+- The program loads `JOB/DM.X`, and runs `Title_Load` and the start of `Movie_PlayLogo`.
+  It stops at `DecDCTReset`, which `Movie_InitStream` calls.
+- **How it works** (`native/platform/overlay.c`). The address of the overlays has a buffer
+  of its own. `CdRead` tells the overlay part when a read to that buffer starts and ends.
+  The sector gives the name of the overlay. At the end of the read, the objects of that
+  overlay get their values from the data files. No game C changed for this.
+- **The disc must have the same overlay.** The program compares the SHA-1 of the bytes
+  with `image_sha1` of the tables, and stops if it is different. The values come from the
+  data files, so a changed disc must not go on with the data of another one.
+- No C file of an overlay defines an object that has no table (`nm` of all objects, both
+  discs). So the fill gives each object of the overlay its first value.
+- **The evidence.** The new end `DS_END=movie` of `picture_record.lua` stops at the first
+  instruction of `Movie_Start`. The words to the GPU, from the boot to that place:
+
+| Disc | Words to the control port | Words in lists | Images | Differences |
+|---|---|---|---|---|
+| US | 22 | 139 | 4 | 0 |
+| JP | 22 | 139 | 2 | 0 |
+
+- `Movie_Start` finds its file by a name in the data of DM (`D_8009DD0C`). The program
+  comes to `DecDCTReset` only if that name is correct. So DM runs with its data.
+- `image_sha1` agrees with the SHA-1 of the file on the disc for the seven overlays of each
+  disc.
+- **Tests.** `files-test` also loads an invented overlay two times, and has four stops: a
+  wrong sector, a part of an overlay, a changed overlay, and an address after the start.
+  All 31 tests pass with GCC in WSL, with the sanitizers of clang, and with clang on
+  Windows, for both discs. `nativedata.py check` has 0 differences.
+- **Not checked.** The real load of the six other overlays: the program does not come to
+  them yet. The second load of DM, which comes after the logo movie. The game objects at
+  that time against the emulator.
+
+**The logo movie is done for US and JP, with no sound (measured 2026-12-23, US
+`SLUS_007.34`, JP `SLPS_015.14`).**
+
+```
+DS_DISC=us DS_END=loading DS_OUT=build/native/loading-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/picture_record.lua
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --gpu-log build/native/gpu-us.log
+python3 tools/native/gpulog.py build/native/loading-us.txt build/native/gpu-us.log
+build/native/us/gcc/movie-test frames <folder> <cue>
+```
+
+- The program plays the movie to its end. It stops at `GetTPage`, which
+  `Load_DrawNowLoading` calls (`src/main/80014A8C.c`). 13 more library functions are
+  complete, and 57 stop now. On JP no button ends the movie, so the program cannot come to
+  the title without it.
+- **The file.** `AV/J_BF.STR` is the only movie file, with the same SHA-1 on both discs. It
+  has 70 frames of 320 x 240, version 2.
+- **The game shows 59 of the 70 frames.** It stops when frame 60 comes. Frames 59 to 70 are
+  all black, so the game hides no picture (`movie-test frames`, US).
+- **The stream** (`native/platform/cd_stream.c`): the ring of `StSetRing` and the frames
+  in it. `StGetNext` lets one vertical blank go by when no frame is ready, because the
+  game calls it in a loop with no `VSync`.
+- **The decoder** (`native/platform/libpress.c`): `DecDCTvlc` makes the codes, and
+  `DecDCTin` and `DecDCTout` make the pixels. The tables come from the MPEG-1 standard and
+  from formulas. A script compared them with the tables on the JP disc: 131,072 of 131,072
+  bit patterns, 128 step sizes and 64 cosines are the same.
+- **The callback of `DecDCTout`** asks for the next part before it draws this one. The
+  interrupt part keeps the next handler until this one ends, so the two buffers stay
+  correct.
+- **The evidence.** The new end `DS_END=loading` stops at the first `Load_DrawNowLoading`
+  after the movie:
+
+| Disc | Frames with the same codes | Words to the control port | Words in lists | Images | Differences |
+|---|---|---|---|---|---|
+| US | 59 of 59 | 322 | 627 | 1,184 | 0 |
+| JP | 59 of 59 | 322 | 622 | 1,182 | 0 |
+
+- For the parts of the movie, "Images" has the places and the sizes. **The pixels are not
+  the same as in the emulator.** Of 13,593,600 bytes, 92.3 % are the same, 99.6 % differ by
+  2 at most, and the largest difference is 11.
+- The emulator uses a fast approximation. A compare of 10 frames with a decoder in
+  floating point shows which one is nearer. The native decoder differs by 3 at most, and the
+  emulator by 10 at most. The two are equal to it in 93.6 % and 93.7 % of the bytes.
+- **Not a proof against a PS1.** The rounding of the MDEC is not fully known (psx-spx,
+  "MDEC Decompression"). A record of the pixels from a PS1 can settle it.
+- **Tests.** `movie-test` has invented frames, five stops, and the compare of the codes
+  (`-DMOVIE_RECORD=<file>`). All 38 tests pass with GCC in WSL, with the sanitizers of
+  clang, and with clang on Windows, for both discs.
+- **Stops.** Frames of version 3, pixels of 15 bits, a block with the scale 0, and a stream
+  with no movie. No code of the two discs uses them in the movie.
+- **Not checked.** A button that ends the movie on US: there is no input yet. The time of
+  each frame against the emulator.
+
+**The sprites and the polygons are done for US and JP (measured 2026-12-23, US
+`SLUS_007.34`, JP `SLPS_015.14`).**
+
+```
+DS_DISC=us DS_END=title DS_PASSES=100 DS_OUT=build/native/title-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/picture_record.lua
+DS_DISC=us DS_SEED=1 DS_OUT=build/native/gpu-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/gpu_record.lua
+DS_DISC=us DS_OUT=build/native/sort-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/sort_record.lua
+build/native/us/gcc/picture-test replay build/native/title-us.txt
+build/native/us/gcc/picture-test draw build/native/gpu-us.txt
+build/native/us/gcc/picture-test sort build/native/sort-us.txt
+build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --frames 361 --picture build/native/screen.bmp
+```
+
+- The program draws "now loading", loads `JOB/DM.X` again, and does all of `Title_Load`. It
+  stops at `DsMix`, in the first frame of the prologue (`Snd_PlayXa`). 22 more library
+  functions are complete, and 35 stop now.
+- **The prologue comes before the title.** After the movie, `Title_Load` sets the DM state
+  2 (`Prologue_Run`). The title (`Title_Run`) comes at the end of the prologue, or when the
+  player presses a button ([`modes.md`](modes.md), "Mode 2").
+- **The GPU model** (`native/platform/gpu.c`) draws all polygons, rectangles and single
+  lines, with textures of 4, 8 and 15 bits, the texture window, the four ways to mix, the
+  mask and the dither.
+- **The functions.** `libgs_2d.c` has the five functions that put a sprite, a line, a box or
+  a polygon in an ordering table. `libgpu_font.c` has the debug font. Its picture comes from
+  the exe on the disc of the player, with a check of its SHA-1.
+- **`--frames COUNT`** ends the program after that number of frames. **`--picture FILE`**
+  then writes the screen to a BMP file.
+- **The replay.** `picture-test replay` gives all words of a record to the GPU model, from
+  the boot to the end of the record. Then it compares the full VRAM:
+
+| Disc | End | Lists | Images | Pixels with a difference |
+|---|---|---|---|---|
+| US | call 300 of `Prologue_Run` | 1,286 | 1,214 | 0 |
+| US | call 100 of `Title_Run` | 890 | 1,214 | 0 |
+| JP | call 300 of `Prologue_Run` | 1,285 | 1,212 | 0 |
+| JP | call 100 of `Title_Run` | 889 | 1,212 | 0 |
+
+- **The run.** All words that the native program sends before it stops are the same as in
+  the emulator: 337 to the control port on each disc, 713 (US) and 708 (JP) in lists, and
+  1,200 (US) and 1,198 (JP) images.
+- **The packets of LIBGS.** `sort_record.lua` calls the five functions of the game with
+  4,000 invented objects on each disc. The packets have 0 differences.
+- **Invented commands.** `gpu_record.lua` gives the GPU of the emulator 384 invented
+  commands, one for each cell of 32 x 32 pixels. The two discs used two different seeds:
+
+| Kind | Commands (US + JP) | Pixels with a difference |
+|---|---|---|
+| Polygons of one color, rectangles, sprites, lines, and textured polygons with right angles | 328 | 0 |
+| `near-*`: polygons with slopes that are not exact numbers | 224 | 66 of 229,376 |
+| `open-*`: the kinds with a known difference (below) | 216 | 7,684 of 221,184 |
+
+- **Known differences from the emulator.** In each case the native model uses the rule from
+  psx-spx, or the measurement that the comments of PCSX-Redux name. PCSX-Redux does not do
+  the same in all of its code:
+  - It does not dither lines, or textured polygons of one color.
+  - With no dither, it mixes a texture with a color before it drops the low bits. With
+    dither, it drops them first, and its comment names a measurement for that.
+  - With no dither, a shaded and textured polygon uses the color of one pixel for two
+    pixels. Its comment calls this an approximation.
+  - It makes the change for one pixel with fewer bits (`near-*`). The test fails if more
+    than 2 of 1,000 pixels have a difference.
+- **Not a proof against a PS1.** The records come from an emulator. A record from a PS1 can
+  settle the known differences.
+- **Tests.** All 42 tests pass with GCC in WSL, with the sanitizers of clang, and with clang
+  on Windows, for both discs.
+- **Stops.** Lists of lines (0x48 and 0x58), sprites that the GPU reverses (0xE1, bits 12
+  and 13), places below -1024, a priority outside the ordering table, and a font window with
+  a background.
+- **Not checked.** The time that the GPU needs for a command: the model needs no time. The
+  texture cache: the model has none.
+
+**Found for the next parts.**
+
+- The prologue plays an XA track. The CD audio part below has its functions.
+- A button is the short way to the title, so the input is useful before the window.
+- The display is in the mode of 24 bits in the movie. The window must read the VRAM in
+  that form then. `display.c` does this for `--picture`.
+
+#### The CD audio, and the prologue (done 2026-12-23, US and JP)
+
+```sh
+DS_DISC=us DS_OUT=build/native/audio-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/audio_record.lua
+DS_DISC=us DS_END=title DS_START=no DS_FRAMES=12000 DS_PASSES=100 DS_OUT=build/native/full-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/picture_record.lua
+python3 tools/native/gpulog.py build/native/full-us.txt <the file of --gpu-log>
+```
+
+- The native program plays the full prologue and shows the title with no input. After the
+  wait of the title, it loads `JOB/VS.X` for the demo battle. It stops there, at
+  `GsInitCoordinate2`. 32 library functions stop now.
+- **The queue.** `libcd.c` has the queue of LIBDS with 8 commands, from the library asm of
+  the two discs. `DsCommand` and `DsPacket` put commands there. A command is complete at the
+  next vertical blank, and then its callback comes. The queue code of the two discs differs
+  only in the number of a packet after the number 2^32 - 1.
+- **The position.** The drive goes through the sectors of the sound with the frame clock. The
+  game reads the position each 32 passes and finds the end of the track. There is no audio
+  device, so the sound itself is in the list below.
+- **The speed.** The PS1 shows 59.826 frames in one second, not 60. The emulator gives 2.507
+  sectors for each frame (103 intervals, US and JP), and the native drive does the same now.
+  With 60 frames, the timer of the prologue ended it before the sound.
+- **The compare.** The record has the full prologue and 100 passes of the title. The control
+  words (17,602) and the images (1,264 US, 1,262 JP) have 0 differences. The words in lists:
+
+| Disc | Words from the boot to the end of the prologue | Differences | Words of the title | Differences |
+|---|---|---|---|---|
+| US | 219,448 | 0 | 4,470 | 99, all colors of the glow |
+| JP | 220,212 | 0 | 4,965 | 99, all colors of the glow |
+
+- **A known difference in time.** The native prologue has 32 more passes, which is one
+  interval of the check for the end. The game code and the loads take less time than on the
+  PS1, so more passes fit in the same track. The track takes 6,769 frames in the native
+  program and 6,788 in the emulator. The glow of the title uses the frame count, so its
+  phase is different. `gpulog.py` counts all words after that place as different, because it
+  does not move the lists.
+- **The replay.** `picture-test replay` draws these two records (13,902 and 13,901 lists)
+  with 0 different pixels in the VRAM.
+- **Three changes in the game C.** All eight images still match on the two discs.
+  - `Snd_XaPositionCallback` had the pointer to the answer in an `s32`. It is an `sptr` now.
+  - `Title_Run` cleared the second save block through a field of the first one. It uses
+    `gSave[1]` now.
+  - `func_800B9644` (VS) uses a phase with bit 31 set as an index. The PS1 address drops that
+    bit. The product has a cast to 32 bits now, so a 64-bit host drops it too.
+- **Tests.** `files-test` has checks of the queue and of the sound, and three more stops. All
+  45 tests pass with GCC in WSL, with the sanitizers of clang, and with clang on Windows, for
+  the two discs.
+- **Stops.** `DsPacket` with a command that is not a seek or `ReadS`, `ReadS` with a mode that
+  has no sound, and a wait for the queue with the interrupts off.
+- **Not checked.** The time of a seek: the native drive needs none, and the emulator started
+  the sound 19 frames after the packet. A track that repeats (`D_80091DEC`): the prologue
+  does not use it. The result of an error of the drive: the native drive gives no error.
+
+**Found for the next parts.**
+
+- The demo battle needs the 3D functions of LIBGS, LIBGTE and the GTE. This is a large part.
+- The input is a small part, and it opens the menus after the title.
+- Other code can use a number with bit 31 set as an index. The sanitizers of clang find it.
 
 #### The sound functions with no effect
 
@@ -612,6 +874,9 @@ row when the function does its work. The exception ends when the list is empty.
 | `SsVoKeyOn`, `SsVoKeyOff`, `SsUtAllKeyOff` | The sound effects. |
 | `SsSetMVol`, `SsSetSerialVol`, `SsSetMono`, `SsSetStereo` | The main volume, the volume of the CD sound, and the output mode. |
 | `SsUtSetReverbType`, `SsUtSetReverbDepth`, `SsUtReverbOn` | The echo. |
+| `CdRead2` | The sound of the logo movie: 88 XA sectors, stereo. The picture is complete. |
+| `DsMix` | The volume of the CD sound. |
+| `DsCommand`, `DsPacket` with the command `0x1B` | The sound of an XA track, and its filter (`0x0D`). The position of the drive is correct. |
 
 ### 5. Ready for the compare
 
@@ -657,7 +922,7 @@ how the PS1 GPU works. It is not measured on this game.
 
 ## What this plan does not have
 
-- The design of the sound and of the movies.
+- The design of the sound.
 - The launcher and its cache (PLAN, phase 6).
 - One program for the two discs, and the groups of objects. They are step 5
   of "The order of work".

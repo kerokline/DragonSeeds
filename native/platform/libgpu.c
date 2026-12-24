@@ -1,8 +1,9 @@
 /*
- * LIBGPU: the packets, the copies of images, and the two environments.
+ * LIBGPU: the packets, the copies of images, and the two environments. The text is in
+ * libgpu_font.c.
  *
  * The behavior was read from the library code of the US exe: the objects SYS and
- * P00 of LIBGPU. The JP code of SYS is the same. tools/native/picture_record.lua
+ * P00 to P19 of LIBGPU. The JP code of these objects is the same. tools/native/picture_record.lua
  * records the words that the library sends, and picture_test.c compares them.
  *
  * On the PS1 the GPU works while the CPU goes on, and the library has a queue. Here
@@ -191,6 +192,17 @@ DISPENV *Psx_PutDispEnv(DISPENV *env)
         SendRanges(env, row);
     }
     sDisplay = *env;
+    return env;
+}
+
+/* Fill ENV with a part of the VRAM and the values that the library uses. */
+DISPENV *Psx_SetDefDispEnv(DISPENV *env, int x, int y, int w, int h)
+{
+    memset(env, 0, sizeof(*env));
+    env->disp.x = (short)x;
+    env->disp.y = (short)y;
+    env->disp.w = (short)w;
+    env->disp.h = (short)h;
     return env;
 }
 
@@ -384,4 +396,66 @@ void LibGpu_DrawOTag(const void *table)
         }
     }
     Platform_Stop("The ordering table has a loop. The list has no end.");
+}
+
+/* ---- The packets ---- */
+
+/* The number of a texture page. TYPE is 0 for 4 bits, 1 for 8 bits and 2 for 15 bits.
+   MIX is how a transparent pixel mixes with the picture. */
+u16 Psx_GetTPage(int type, int mix, int x, int y)
+{
+    return (u16)((type & 3) << 7 | (mix & 3) << 5 | (y & 0x100) >> 4 | (x & 0x3FF) >> 6 | (y & 0x200) << 2);
+}
+
+u16 Psx_GetClut(int x, int y)
+{
+    return (u16)((unsigned int)y << 6 | (x >> 4 & 0x3F));
+}
+
+/* The first bytes of a drawing packet. The length is the count of its words. */
+enum { PACKET_LENGTH = 3, PACKET_CODE = 7 };
+
+static void SetBit(u8 *packet, int bit, int on)
+{
+    packet[PACKET_CODE] = (u8)(on ? packet[PACKET_CODE] | bit : packet[PACKET_CODE] & ~bit);
+}
+
+void Psx_SetSemiTrans(void *packet, int on)
+{
+    SetBit(packet, 2, on);
+}
+
+/* ON: the picture of the texture, with no color of the packet. */
+void Psx_SetShadeTex(void *packet, int on)
+{
+    SetBit(packet, 1, on);
+}
+
+static void SetCode(u8 *packet, int length, int code)
+{
+    packet[PACKET_LENGTH] = (u8)length;
+    packet[PACKET_CODE] = (u8)code;
+}
+
+void Psx_SetPolyFT4(void *packet)
+{
+    SetCode(packet, 9, 0x2C);
+}
+
+void Psx_SetPolyG4(void *packet)
+{
+    SetCode(packet, 8, 0x38);
+}
+
+void Psx_SetPolyGT4(void *packet)
+{
+    SetCode(packet, 12, 0x3C);
+}
+
+/* Make a packet that sets the drawing area. */
+void Psx_SetDrawArea(unsigned int *packet, RECT *area)
+{
+    ((u8 *)packet)[PACKET_LENGTH] = 2;
+    packet[1] = AreaWord(0xE3, area->x, area->y);
+    packet[2] = AreaWord(0xE4, area->x + area->w - 1, area->y + area->h - 1);
 }

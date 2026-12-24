@@ -9,18 +9,25 @@
  * time. The movement of the head takes no time here. The game waits for the end of
  * each read, so it sees no difference.
  *
- * LIBDS puts commands in a queue, and does one in a vertical blank. Only DsCommand and
- * DsPacket put a command there and return before it is complete. They are not ready
- * (psyq_not_ready.c), so the queue is always empty.
+ * LIBDS has a queue of 8 commands. DsCommand and DsPacket put a command there and return
+ * before it is complete. The drive gets the first command at once if no other command
+ * waits. Here each command is complete at the next vertical blank. On the PS1 it is an
+ * interrupt of the drive, at some time in that frame.
+ *
+ * The sound of the CD (XA) has no audio device. The drive goes through its sectors at the
+ * correct speed, so the game reads the correct position and finds the end of a track.
  */
 #include <stddef.h>
+#include <stdio.h>
 #include <string.h>
 
+#include "cd_reads.h"
 #include "common.h"
 #include "disc_image.h"
 #include "frame_clock.h"
 #include "interrupts.h"
 #include "platform.h"
+#include "sound_log.h"
 
 typedef struct {
     u8 minute, second, sector, track; /* BCD */
@@ -32,28 +39,43 @@ typedef struct {
     u8 name[16];
 } CdlFILE;
 
+/* The library gives the first byte of the result of a command, and the 8 bytes of its
+   answer. */
+typedef void (*DsCallback)(u8 status, sptr answer);
+
 /* The commands that this file has. */
 enum {
     COMMAND_NOP = 0x01,
     COMMAND_SETLOC = 0x02,
     COMMAND_PAUSE = 0x09,
+    COMMAND_SETFILTER = 0x0D,
     COMMAND_SETMODE = 0x0E,
+    COMMAND_GET_LOC_P = 0x11,
     COMMAND_GET_TN = 0x13,
     COMMAND_GET_TD = 0x14,
-    COMMAND_SEEK = 0x15
+    COMMAND_SEEK = 0x15,
+    COMMAND_READ_STREAM = 0x1B
 };
 
 #define STATUS_MOTOR 0x02
 #define STATUS_READ 0x20
 #define MODE_DOUBLE_SPEED 0x80
+#define MODE_XA_SOUND 0x40
 #define MODE_SECTOR_SIZE 0x30 /* not 0: the read gives more than the 2048 bytes */
 
 #define ANSWER_SIZE 8
 #define SYNC_COMPLETE 2 /* CdlComplete */
 #define STATUS_READY 1  /* DslReady */
+#define STATUS_BUSY 2   /* DslBusy */
+
+#define QUEUE_SIZE 8
+#define SPEED_FRAMES 3 /* the library waits this time after a change of the speed */
 
 #define SECTORS_IN_SECOND 75
-#define FRAMES_IN_SECOND 60
+/* The PS1 shows 59.826 frames in one second (psx-spx, NTSC with 263 lines). PCSX-Redux gives
+   2.507 sectors for each frame at double speed, and this rate gives the same. */
+#define FRAMES_IN_1000_SECONDS 59826
+#define SECTORS_IN_1000_SECONDS (1000 * SECTORS_IN_SECOND)
 #define READ_TIMEOUT 1200 /* vertical blanks */
 
 /* The slot of LIBDS in the callbacks of the vertical blank. */
@@ -79,6 +101,9 @@ s32 Psx_DsControlB(s32 command, const u8 *param, u8 *result);
 s32 Psx_DsSystemStatus(void);
 s32 Psx_DsGetToc(CdlLOC *toc);
 void Psx_DsFlush(void);
+s32 Psx_DsCommand(s32 command, const u8 *param, DsCallback callback, s32 retries);
+s32 Psx_DsPacket(s32 mode, const CdlLOC *position, s32 command, DsCallback callback, s32 retries);
+s32 Psx_DsMix(const u8 *volume);
 
 /* The drive. */
 static CdlLOC sPosition;
@@ -89,10 +114,47 @@ static u8 sAnswer[ANSWER_SIZE];
 static s32 sLeft;        /* sectors */
 static s32 sNext;        /* the next sector */
 static u8 *sTarget;
-static s32 sPart;        /* the part of a sector that went by, in 1/60 */
+static s32 sPart;        /* the part of a sector that went by, in 1/59826 */
 static s32 sReadStart;   /* the count of the vertical blanks */
 
+/* The current read, for the listener. */
+static CdRead sRead;
+static CdReadListener sReadStarts, sReadEnds;
+
+/* The stream. */
+static int sStreaming;
+static CdStreamListener sStreamListener;
+static int sSound; /* the stream is a sound: no part of the program gets its sectors */
+static int sHasTarget; /* a position came after the start of the last stream */
+
+/* The queue of LIBDS. The commands of one packet have the same number. */
+typedef struct {
+    s32 number;
+    u8 command;
+    u8 hasParam;
+    u8 param[4];
+    DsCallback callback;
+} DsEntry;
+
+static DsEntry sQueue[QUEUE_SIZE];
+static s32 sQueueFirst;   /* the first command of the first packet */
+static s32 sQueueLength;  /* with the complete commands of the first packet */
+static s32 sQueueNext;    /* the complete commands of the first packet */
+static s32 sLastNumber;
+static u8 sLibraryMode;   /* the last mode that LIBDS knows */
+
+/* What LIBDS waits for. */
+static enum { WAIT_NONE, WAIT_COMMAND, WAIT_READ, WAIT_SPEED } sWait;
+static s32 sWaitFrames; /* WAIT_SPEED */
+static u8 sWaitAnswer[ANSWER_SIZE];
+
 static s32 sDebugLevel;
+
+void Cd_SetReadListeners(CdReadListener starts, CdReadListener ends)
+{
+    sReadStarts = starts;
+    sReadEnds = ends;
+}
 
 static u8 ToBcd(s32 value)
 {
@@ -134,7 +196,44 @@ s32 Psx_DsPosToInt(const CdlLOC *position)
 /* The library function SetLoc: the place of the next seek or read. */
 static void SetPosition(const u8 *param)
 {
-    memcpy(&sPosition, param, sizeof(sPosition));
+    memcpy(&sPosition, param, 3);
+    sHasTarget = 1;
+}
+
+/* The sector goes to the audio device, and there is none. */
+static void StartSound(void)
+{
+    char text[80];
+
+    if (!sStreaming || sHasTarget) {
+        sNext = Psx_CdPosToInt(&sPosition);
+        sPart = 0;
+    }
+    sHasTarget = 0;
+    sStreaming = 1;
+    sSound = 1;
+    snprintf(text, sizeof(text), "the sound of the CD from the sector %d", sNext);
+    Sound_LogNoEffect(text);
+}
+
+/* The number of bytes that the drive takes with a command. */
+static s32 ParamSize(s32 command)
+{
+    switch (command) {
+    case COMMAND_SETLOC:
+    case COMMAND_SEEK:
+    case COMMAND_READ_STREAM: return 3;
+    case COMMAND_SETFILTER: return 2;
+    case COMMAND_SETMODE:
+    case COMMAND_GET_TD: return 1;
+    default: return 0;
+    }
+}
+
+/* The library gives the position to the drive first for these, if there is one. */
+static int TakesPosition(s32 command)
+{
+    return command == COMMAND_SEEK || command == COMMAND_READ_STREAM;
 }
 
 /* Do one command, and put its answer in sAnswer. The first byte is the status. */
@@ -148,14 +247,46 @@ static void DoCommand(s32 command, const u8 *param)
         Platform_Stop("The game gave the command 0x%02X to the CD before the end of a read. "
                       "The native build does not permit this.", (unsigned int)command);
     }
-    if (param == NULL && (command == COMMAND_SETLOC || command == COMMAND_SETMODE || command == COMMAND_GET_TD)) {
+    if (param == NULL && (command == COMMAND_SETLOC || command == COMMAND_SETMODE || command == COMMAND_SETFILTER ||
+                          command == COMMAND_GET_TD)) {
         Platform_Stop("The game gave the command 0x%02X to the CD with no parameter.", (unsigned int)command);
     }
+    if (sStreaming && !sSound && command != COMMAND_NOP && command != COMMAND_PAUSE) {
+        Platform_Stop("The game gave the command 0x%02X to the CD in a stream. "
+                      "The native build does not permit this.", (unsigned int)command);
+    }
     memset(sAnswer, 0, sizeof(sAnswer));
-    sAnswer[0] = sLeft > 0 ? STATUS_MOTOR | STATUS_READ : STATUS_MOTOR;
+    sAnswer[0] = sLeft > 0 || sStreaming ? STATUS_MOTOR | STATUS_READ : STATUS_MOTOR;
     switch (command) {
     case COMMAND_NOP:
+        break;
     case COMMAND_PAUSE:
+        sStreaming = 0;
+        sSound = 0;
+        sAnswer[0] = STATUS_MOTOR; /* the drive answers again when it does not read */
+        break;
+    case COMMAND_SETFILTER:
+        break; /* the file and the channel of the sound: they are for the audio device */
+    case COMMAND_GET_LOC_P: {
+        CdlLOC place;
+
+        sAnswer[0] = 1; /* the track and the index. This answer has no status */
+        sAnswer[1] = 1;
+        Psx_CdIntToPos(sNext - DISC_START_GAP, &place); /* from the start of the track */
+        memcpy(&sAnswer[2], &place, 3);
+        Psx_CdIntToPos(sNext, &place);
+        memcpy(&sAnswer[5], &place, 3);
+        break;
+    }
+    case COMMAND_READ_STREAM:
+        if (param != NULL) {
+            SetPosition(param);
+        }
+        if (!(sMode & MODE_XA_SOUND)) {
+            Platform_Stop("The game started to read the CD with the mode 0x%02X. "
+                          "The native build has this command only for sound.", sMode);
+        }
+        StartSound();
         break;
     case COMMAND_SETLOC:
         SetPosition(param);
@@ -192,14 +323,178 @@ static void DoCommand(s32 command, const u8 *param)
     }
 }
 
+static void WaitForQueue(void);
+
 static s32 Control(s32 command, const u8 *param, u8 *result)
 {
+    WaitForQueue();
     DoCommand(command, param);
+    if ((command & 0xFF) == COMMAND_SETMODE) {
+        sLibraryMode = param[0];
+    }
     if (result != NULL) {
         memcpy(result, sAnswer, sizeof(sAnswer));
     }
     return 1;
 }
+
+/* ---- The queue of LIBDS ---- */
+
+static DsEntry *QueueEntry(s32 at)
+{
+    return &sQueue[(sQueueFirst + at) % QUEUE_SIZE];
+}
+
+/* The function DS_cw: give the next command of the queue to the drive. */
+static void SendNext(void)
+{
+    const DsEntry *entry = QueueEntry(sQueueNext);
+
+    if (sWait != WAIT_NONE || sQueueLength == 0) {
+        return;
+    }
+    DoCommand(entry->command, entry->hasParam ? entry->param : NULL);
+    memcpy(sWaitAnswer, sAnswer, sizeof(sWaitAnswer));
+    sWait = WAIT_COMMAND;
+}
+
+/* The drive has done the command. The callback of a packet comes after its last one. */
+static void EndCommand(void)
+{
+    DsEntry entry = *QueueEntry(sQueueNext);
+
+    sWait = WAIT_NONE;
+    if (entry.command == COMMAND_SETMODE) {
+        if ((entry.param[0] ^ sLibraryMode) & MODE_DOUBLE_SPEED) {
+            sWait = WAIT_SPEED;
+            sWaitFrames = SPEED_FRAMES;
+        }
+        sLibraryMode = entry.param[0];
+    } else if (entry.command == COMMAND_READ_STREAM) {
+        sWait = WAIT_READ;
+    }
+    sQueueNext++;
+    if (sQueueNext == sQueueLength || QueueEntry(sQueueNext)->number != entry.number) {
+        if (entry.callback != NULL) {
+            u8 answer[ANSWER_SIZE];
+
+            memcpy(answer, sWaitAnswer, sizeof(answer));
+            entry.callback(SYNC_COMPLETE, (sptr)answer);
+        }
+        /* The library removes the packet after the callback. */
+        sQueueFirst = (sQueueFirst + sQueueNext) % QUEUE_SIZE;
+        sQueueLength -= sQueueNext;
+        sQueueNext = 0;
+    }
+    SendNext();
+}
+
+/* One vertical blank goes by for the queue. */
+static void StepQueue(void)
+{
+    switch (sWait) {
+    case WAIT_NONE: break;
+    case WAIT_COMMAND: EndCommand(); return;
+    case WAIT_READ: sWait = WAIT_NONE; break; /* the status of the drive tells that it reads */
+    case WAIT_SPEED:
+        if (--sWaitFrames == 0) {
+            sWait = WAIT_NONE;
+        }
+        break;
+    }
+    SendNext();
+}
+
+/* A command that is complete when its function returns comes after the queue. */
+static void WaitForQueue(void)
+{
+    while (sWait != WAIT_NONE || sQueueLength > 0) {
+        if (!Interrupt_CanOccur()) {
+            Platform_Stop("The game waited for the CD while the interrupts were off. "
+                          "The end of the command cannot come.");
+        }
+        Clock_Step();
+    }
+}
+
+static void Enqueue(s32 command, const u8 *param, DsCallback callback)
+{
+    DsEntry *entry = QueueEntry(sQueueLength);
+
+    memset(entry, 0, sizeof(*entry));
+    entry->number = sLastNumber;
+    entry->command = (u8)command;
+    entry->hasParam = param != NULL;
+    if (param != NULL) {
+        memcpy(entry->param, param, (size_t)ParamSize(command));
+    }
+    entry->callback = callback;
+    sQueueLength++;
+}
+
+/*
+ * The result is the number of the command, or 0 if the queue is full. RETRIES is for a
+ * drive that gives an error. This drive gives none.
+ */
+s32 Psx_DsCommand(s32 command, const u8 *param, DsCallback callback, s32 retries)
+{
+    (void)retries;
+    command &= 0xFF;
+    if (param != NULL && TakesPosition(command)) {
+        if (sQueueLength == QUEUE_SIZE) {
+            return 0;
+        }
+        sLastNumber++;
+        Enqueue(COMMAND_SETLOC, param, NULL);
+        SendNext();
+    }
+    if (sQueueLength == QUEUE_SIZE) {
+        return 0;
+    }
+    sLastNumber++;
+    Enqueue(command, param, callback);
+    SendNext();
+    return sLastNumber;
+}
+
+/* Pause, set the mode, set the position, and then COMMAND. */
+s32 Psx_DsPacket(s32 mode, const CdlLOC *position, s32 command, DsCallback callback, s32 retries)
+{
+    u8 modeByte = (u8)mode;
+
+    (void)retries;
+    command &= 0xFF;
+    if (Psx_DsPosToInt(position) < 0) {
+        return 0;
+    }
+    if (command != COMMAND_SEEK && command != COMMAND_READ_STREAM) {
+        Platform_Stop("The game called DsPacket with the command 0x%02X. "
+                      "The native build does not have this yet.", (unsigned int)command);
+    }
+    if (sQueueLength + 4 > QUEUE_SIZE) {
+        return 0;
+    }
+    sLastNumber++;
+    Enqueue(COMMAND_PAUSE, NULL, NULL);
+    Enqueue(COMMAND_SETMODE, &modeByte, NULL);
+    Enqueue(COMMAND_SETLOC, (const u8 *)position, NULL);
+    Enqueue(command, NULL, callback);
+    SendNext();
+    return sLastNumber;
+}
+
+/* The volume of the CD sound: left to left, left to right, right to right, right to
+   left. */
+s32 Psx_DsMix(const u8 *volume)
+{
+    char text[80];
+
+    snprintf(text, sizeof(text), "DsMix(%d, %d, %d, %d)", volume[0], volume[1], volume[2], volume[3]);
+    Sound_LogNoEffect(text);
+    return 1;
+}
+
+/* The functions that wait for the end of a command. */
 
 s32 Psx_CdControl(s32 command, const u8 *param, u8 *result)
 {
@@ -242,7 +537,7 @@ s32 Psx_CdSearchFile(CdlFILE *file, const char *name)
 {
     DiscFile found;
 
-    if (sLeft > 0) {
+    if (sLeft > 0 || sStreaming) {
         Platform_Stop("The game called CdSearchFile before the end of a read. "
                       "The native build does not permit this.");
     }
@@ -256,20 +551,82 @@ s32 Psx_CdSearchFile(CdlFILE *file, const char *name)
     return 1;
 }
 
+void Cd_SetStreamListener(CdStreamListener listener)
+{
+    sStreamListener = listener;
+}
+
+void Cd_StartStream(int mode)
+{
+    if (!Disc_IsOpen()) {
+        Platform_Stop("The game used the CD, but the program has no disc.");
+    }
+    if (sLeft > 0 || sStreaming) {
+        Platform_Stop("The game started a stream before the end of the read before it. "
+                      "The native build does not permit this.");
+    }
+    sMode = (u8)mode;
+    sNext = Psx_CdPosToInt(&sPosition);
+    sPart = 0;
+    sStreaming = 1;
+}
+
+static void ReadStream(void)
+{
+    u8 data[DISC_SECTOR_SIZE];
+
+    sPart += sMode & MODE_DOUBLE_SPEED ? 2 * SECTORS_IN_1000_SECONDS : SECTORS_IN_1000_SECONDS;
+    while (sPart >= FRAMES_IN_1000_SECONDS && sStreaming) {
+        int submode = Disc_ReadSector(sNext, data);
+
+        sPart -= FRAMES_IN_1000_SECONDS;
+        sNext++;
+        if (!(submode & DISC_SUBMODE_AUDIO) && sStreamListener != NULL) {
+            sStreamListener(data);
+        }
+    }
+}
+
+/* The sectors of a sound go by. */
+static void PlaySound(void)
+{
+    sPart += sMode & MODE_DOUBLE_SPEED ? 2 * SECTORS_IN_1000_SECONDS : SECTORS_IN_1000_SECONDS;
+    sNext += sPart / FRAMES_IN_1000_SECONDS;
+    sPart %= FRAMES_IN_1000_SECONDS;
+}
+
 /* One vertical blank goes by: the drive gives the sectors of that time. */
 static void ReadSectors(void)
 {
+    if (sSound) {
+        PlaySound();
+        return;
+    }
+    if (sStreaming) {
+        ReadStream();
+        return;
+    }
     if (sLeft == 0) {
         return;
     }
-    sPart += sMode & MODE_DOUBLE_SPEED ? 2 * SECTORS_IN_SECOND : SECTORS_IN_SECOND;
-    while (sPart >= FRAMES_IN_SECOND && sLeft > 0) {
-        sPart -= FRAMES_IN_SECOND;
+    sPart += sMode & MODE_DOUBLE_SPEED ? 2 * SECTORS_IN_1000_SECONDS : SECTORS_IN_1000_SECONDS;
+    while (sPart >= FRAMES_IN_1000_SECONDS && sLeft > 0) {
+        sPart -= FRAMES_IN_1000_SECONDS;
         Disc_ReadSector(sNext, sTarget);
         sNext++;
         sTarget += DISC_SECTOR_SIZE;
         sLeft--;
     }
+    if (sLeft == 0 && sReadEnds != NULL) {
+        sReadEnds(&sRead);
+    }
+}
+
+/* One vertical blank goes by for the drive, and then for the queue. */
+static void StepDrive(void)
+{
+    ReadSectors();
+    StepQueue();
 }
 
 /* Start to read at the last position. The result is 1, or 0 for no sectors. */
@@ -278,7 +635,13 @@ s32 Psx_CdRead(s32 sectors, void *buffer, s32 mode)
     if (!Disc_IsOpen()) {
         Platform_Stop("The game used the CD, but the program has no disc.");
     }
-    if (sLeft > 0) {
+    WaitForQueue();
+    if (sSound) {
+        /* The drive goes to another place, so the sound ends. */
+        sStreaming = 0;
+        sSound = 0;
+    }
+    if (sLeft > 0 || sStreaming) {
         Platform_Stop("The game started a read before the end of the read before it. "
                       "The native build does not permit this.");
     }
@@ -294,6 +657,12 @@ s32 Psx_CdRead(s32 sectors, void *buffer, s32 mode)
     sNext = Psx_CdPosToInt(&sPosition);
     sTarget = buffer;
     sPart = 0;
+    sRead.buffer = buffer;
+    sRead.sector = sNext;
+    sRead.count = sectors;
+    if (sReadStarts != NULL) {
+        sReadStarts(&sRead);
+    }
     sLeft = sectors;
     return 1;
 }
@@ -337,7 +706,16 @@ s32 Psx_DsInit(void)
     memset(sAnswer, 0, sizeof(sAnswer));
     sMode = 0;
     sLeft = 0;
-    Clock_SetCallback(DS_CALLBACK_SLOT, ReadSectors);
+    sStreaming = 0;
+    sSound = 0;
+    sHasTarget = 0;
+    sNext = 0;
+    sQueueFirst = 0;
+    sQueueLength = 0;
+    sQueueNext = 0;
+    sWait = WAIT_NONE;
+    sLibraryMode = 0;
+    Clock_SetCallback(DS_CALLBACK_SLOT, StepDrive);
     return 1;
 }
 
@@ -350,10 +728,10 @@ s32 Psx_DsSetDebug(s32 level)
     return before;
 }
 
-/* The disc is always in the drive, and the queue is empty. */
+/* The disc is always in the drive. */
 s32 Psx_DsSystemStatus(void)
 {
-    return STATUS_READY;
+    return sWait == WAIT_NONE && sQueueLength == 0 ? STATUS_READY : STATUS_BUSY;
 }
 
 /* Entry 0 is the end of the disc, and entry N is the start of track N. The result is
@@ -362,6 +740,9 @@ s32 Psx_DsGetToc(CdlLOC *toc)
 {
     u8 track, answer[ANSWER_SIZE];
 
+    if (sQueueLength > 0) {
+        Psx_DsFlush();
+    }
     for (track = 0; track <= 1; track++) {
         Control(COMMAND_GET_TD, &track, answer);
         toc[track].minute = answer[1];
@@ -371,7 +752,17 @@ s32 Psx_DsGetToc(CdlLOC *toc)
     return 1;
 }
 
-/* The function removes all commands from the queue. The queue is empty. */
+/*
+ * The function removes all commands from the queue. The drive has a command that it got
+ * before, so that one has its effect, but its callback does not come. A command that did
+ * not go to the drive is lost. The wait after a change of the speed goes on.
+ */
 void Psx_DsFlush(void)
 {
+    sQueueFirst = 0;
+    sQueueLength = 0;
+    sQueueNext = 0;
+    if (sWait != WAIT_SPEED) {
+        sWait = WAIT_NONE;
+    }
 }

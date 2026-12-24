@@ -48,6 +48,9 @@ out/
 *.map
 *.d
 
+# PCSX-Redux writes its crash reports here. They can hold memory of the game.
+.sentry-native/
+
 # --- Python -----------------------------------------------------------------
 __pycache__/
 *.pyc

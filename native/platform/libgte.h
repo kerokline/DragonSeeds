@@ -44,6 +44,17 @@ void Gte_ApplyMatrixLV(const MATRIX *matrix, int x, int y, int z, s32 result[3])
 int Psx_rsin(int angle);
 int Psx_rcos(int angle);
 
+/* The point (VX, VY, VZ) on the screen, with the matrix and the projection of the
+   registers (RTPS). The result has x in the low 16 bits and y in the high ones. */
+unsigned int Gte_Project(const SVECTOR *point);
+
+/* The angles of ROTATION turn about x, y and z. The translation does not change. */
+MATRIX *Psx_RotMatrix(SVECTOR *rotation, MATRIX *matrix);
+MATRIX *Psx_ScaleMatrix(MATRIX *matrix, VECTOR *scale);
+MATRIX *Psx_TransMatrix(MATRIX *matrix, VECTOR *place);
+void Psx_SetRotMatrix(MATRIX *matrix);
+void Psx_SetTransMatrix(MATRIX *matrix);
+
 int Psx_SquareRoot0(int value);
 void Psx_SetFarColor(int r, int g, int b);
 

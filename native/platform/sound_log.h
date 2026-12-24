@@ -9,4 +9,7 @@
 /* Set the file for the log. Null: the log goes to stderr, as at the start. */
 void Sound_SetLog(FILE *file);
 
+/* Write one line for a sound that another part of the platform layer does not play. */
+void Sound_LogNoEffect(const char *what);
+
 #endif

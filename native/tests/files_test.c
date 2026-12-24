@@ -11,13 +11,19 @@
  *                                   its SHA-1 with LIST. This command makes LIST:
  *                                   python tools/disc.py ls --hash DISC
  */
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "data_load.h"
 #include "disc_image.h"
 #include "frame_clock.h"
+#include "overlay.h"
 #include "platform.h"
+#include "ps1_addr.h"
+#include "sha1.h"
+#include "sound_log.h"
 
 typedef struct {
     unsigned char position[4];
@@ -40,6 +46,11 @@ int Psx_DsInit(void);
 int Psx_DsControl(int command, const unsigned char *param, unsigned char *result);
 int Psx_DsControlB(int command, const unsigned char *param, unsigned char *result);
 int Psx_DsSystemStatus(void);
+typedef void (*DsCallback)(unsigned char status, intptr_t answer);
+int Psx_DsCommand(int command, const unsigned char *param, DsCallback callback, int retries);
+int Psx_DsPacket(int mode, const unsigned char *position, int command, DsCallback callback, int retries);
+int Psx_DsMix(const unsigned char *volume);
+void Psx_DsFlush(void);
 int Psx_DsGetToc(unsigned char *toc);
 
 #define SECTOR 2048
@@ -57,6 +68,31 @@ static void Expect(const char *name, int is, int expected)
         sErrors++;
     }
 }
+
+/* ------------------------------------------------------------ the invented overlays */
+
+/* This test has no game data. So it has the tables and the fill of data_load.h itself:
+   the fill keeps the name of the image. The SHA-1 of dm is that of the invented file. */
+static char sDmSha1[41];
+static const DataTable sDmTable = { .image = "dm", .image_sha1 = sDmSha1 };
+static const DataTable sO1Table = { .image = "o1", .image_sha1 = "0000000000000000000000000000000000000000" };
+const DataTable *const gDataTables[] = { &sDmTable, &sO1Table };
+const size_t gDataTableCount = 2;
+const char *const gDataImages[] = { "exe", "dm", "o1" };
+const size_t gDataImageCount = 3;
+
+static int sFills;
+static const char *sFilled = "";
+
+void Data_FillImage(const char *image)
+{
+    sFills++;
+    sFilled = image;
+}
+
+#define DM_SECTOR 160
+#define DM_SIZE 3000
+#define O1_SECTOR 170
 
 /* ------------------------------------------------------------ the invented disc */
 
@@ -94,10 +130,10 @@ static unsigned char *AddFolder(unsigned char *to, const char *name, size_t leng
 
 static unsigned char Pattern(int sector, int at) { return (unsigned char)(sector * 31 + at * 7 + (at >> 8)); }
 
-/* Sectors 16 to 20 hold the file system. Each other sector has a pattern. */
+/* Sectors 16 to 21 hold the file system. Each other sector has a pattern. */
 static void MakeDisc(const char *path)
 {
-    unsigned char *data[5], *at;
+    unsigned char *data[6], *at;
     FILE *file = fopen(path, "wb");
     int i, j;
 
@@ -110,18 +146,19 @@ static void MakeDisc(const char *path)
         sImage[i][14] = Bcd(time % 75);
         sImage[i][15] = 2;
         for (j = 0; j < SECTOR; j++) {
-            sImage[i][24 + j] = i >= 16 && i <= 20 ? 0 : Pattern(i, j);
+            sImage[i][24 + j] = i >= 16 && i <= 21 ? 0 : Pattern(i, j);
         }
     }
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < 6; i++) {
         data[i] = sImage[16 + i] + 24;
     }
     memcpy(data[0] + 1, "CD001", 5);
     Put32(data[0] + 0x8C, 17);
     at = AddFolder(data[1], "", 1, 18, 1);
     at = AddFolder(at, "ONE", 3, 19, 1);
-    AddFolder(at, "TWO", 3, 20, 2); /* in ONE */
-    for (i = 2; i < 5; i++) {
+    at = AddFolder(at, "TWO", 3, 20, 2); /* in ONE */
+    AddFolder(at, "JOB", 3, 21, 1);
+    for (i = 2; i < 6; i++) {
         at = AddEntry(data[i], "", 1, 16 + i, SECTOR);
         at = AddEntry(at, "\1", 1, 18, SECTOR);
         if (i == 2) {
@@ -129,8 +166,11 @@ static void MakeDisc(const char *path)
             AddEntry(at, "LONGNAME.DAT;1", 14, 40, 1);
         } else if (i == 3) {
             AddEntry(at, "B.DAT;1", 7, 50, 100 * SECTOR);
-        } else {
+        } else if (i == 4) {
             AddEntry(at, "C.DAT;1", 7, 60, 10);
+        } else {
+            at = AddEntry(at, "DM.X;1", 6, DM_SECTOR, DM_SIZE);
+            AddEntry(at, "O1.X;1", 6, O1_SECTOR, 10);
         }
     }
     if (file == NULL || fwrite(sImage, sizeof(sImage), 1, file) != 1 || fclose(file) != 0) {
@@ -173,6 +213,162 @@ static void Seek(int sector)
 
     Psx_CdIntToPos(sector, position);
     Expect("the result of the seek", Psx_CdControl(0x15, position, NULL), 1);
+}
+
+/* The overlay gets its values when the last sector is there, at each load. */
+static void CheckOverlay(void)
+{
+    unsigned char *place;
+    Sha1 sha;
+    int i;
+
+    Overlay_Start();
+    place = PS1_ADDR(OVERLAY_ADDRESS);
+    for (i = 0; i < DM_SIZE; i++) {
+        sBuffer[i] = Pattern(DM_SECTOR + i / SECTOR, i % SECTOR);
+    }
+    Sha1Start(&sha);
+    Sha1Add(&sha, sBuffer, DM_SIZE);
+    Sha1End(&sha, sDmSha1);
+    for (i = 1; i <= 2; i++) {
+        Seek(DM_SECTOR);
+        Expect("the read of an overlay", Psx_CdRead(2, place, 0x80), 1);
+        Expect("the fills before the end of the read", sFills, i - 1);
+        Expect("the wait for an overlay", Psx_CdReadSync(0, NULL), 0);
+        Expect("the fills after the read", sFills, i);
+        Expect("the image of the fill", strcmp(sFilled, "dm"), 0);
+        Expect("the bytes of the overlay", memcmp(place, sBuffer, DM_SIZE), 0);
+    }
+    /* The same file at another place is not a load of an overlay. */
+    Seek(DM_SECTOR);
+    Psx_CdRead(2, sBuffer, 0x80);
+    Psx_CdReadSync(0, NULL);
+    Expect("the fills after a read to another place", sFills, 2);
+}
+
+/* ---- The queue of LIBDS and the sound of the CD ---- */
+
+static int sAnswers, sPlace;
+static unsigned char sLastAnswer[8];
+
+static void TakeAnswer(unsigned char status, intptr_t answer)
+{
+    Expect("the status in a callback", status, 2);
+    memcpy(sLastAnswer, (const void *)answer, 8);
+    sPlace = Psx_CdPosToInt(sLastAnswer + 5);
+    sAnswers++;
+}
+
+static void Steps(int count)
+{
+    while (count-- > 0) {
+        Clock_Step();
+    }
+}
+
+static int StepsToReady(void)
+{
+    int count = 0;
+
+    while (Psx_DsSystemStatus() != 1 && count < 100) {
+        Clock_Step();
+        count++;
+    }
+    return count;
+}
+
+/* The position of the drive, from a command in the queue. */
+static int Place(void)
+{
+    int before = sAnswers;
+
+    Expect("the command for the position", Psx_DsCommand(0x11, NULL, TakeAnswer, 0) != 0, 1);
+    Expect("the callbacks at once", sAnswers, before);
+    Clock_Step();
+    Expect("the callbacks after a frame", sAnswers, before + 1);
+    return sPlace;
+}
+
+static void CheckSound(void)
+{
+    static const unsigned char filter[4] = { 1, 3 }, volume[4] = { 90, 0, 90, 0 }, mode[4] = { 0xC8 };
+    unsigned char position[4] = { 0 }, answer[8];
+    FILE *log = tmpfile();
+    char line[100] = "";
+    int i, first, number;
+
+    if (log != NULL) {
+        Sound_SetLog(log);
+    }
+    Expect("the state before the sound", Psx_DsSystemStatus(), 1);
+    Expect("the result of DsMix", Psx_DsMix(volume), 1);
+    if (log != NULL) {
+        rewind(log);
+        Expect("a line for DsMix", fgets(line, sizeof(line), log) != NULL && strstr(line, "DsMix(90, 0, 90, 0)") != NULL, 1);
+        fseek(log, 0, SEEK_END);
+    }
+    /* The queue has 8 places. A command that is not complete keeps its place. */
+    first = Psx_DsCommand(1, NULL, TakeAnswer, 0);
+    Expect("the state with a command", Psx_DsSystemStatus(), 2);
+    for (i = 1; i < 8; i++) {
+        Expect("the number of a command", Psx_DsCommand(1, NULL, TakeAnswer, 0), first + i);
+    }
+    Expect("a command for a full queue", Psx_DsCommand(1, NULL, TakeAnswer, 0), 0);
+    Steps(3);
+    Expect("the callbacks after three frames", sAnswers, 3);
+    Psx_CdIntToPos(100, position);
+    Expect("a packet with 3 free places", Psx_DsPacket(0xC8, position, 0x1B, NULL, -1), 0);
+    Clock_Step();
+    Expect("a packet with 4 free places", Psx_DsPacket(0xC8, position, 0x1B, NULL, -1) != 0, 1);
+    Psx_DsFlush();
+    Expect("the state after DsFlush", Psx_DsSystemStatus(), 1);
+    Steps(5);
+    Expect("the callbacks after DsFlush", sAnswers, 4);
+
+    /* The start of a track, as Snd_PlayXa does it. The speed goes from single (or no
+       speed) to double, so LIBDS waits. */
+    Psx_DsControl(0xE, (const unsigned char *)"\0", NULL);
+    Psx_DsControl(0xD, filter, NULL);
+    Expect("the packet for a sound", Psx_DsPacket(0xC8, position, 0x1B, NULL, -1) != 0, 1);
+    Expect("the frames to the start", StepsToReady(), 4 + 3 + 1);
+    first = Place();
+    Steps(29);
+    number = Place();
+    Expect("the sectors of 30 frames", number - first == 75 || number - first == 76, 1);
+    Psx_DsControl(1, NULL, answer);
+    Expect("the status in a sound", answer[0], 0x22);
+    /* A new packet goes back to the start. The speed does not change. */
+    Psx_DsPacket(0xC8, position, 0x1B, NULL, -1);
+    Expect("the frames to a new start", StepsToReady(), 4 + 1);
+    Expect("the place after a new start", Place() < first + 5, 1);
+    /* The end. The position does not move. */
+    Psx_DsCommand(9, NULL, NULL, -1);
+    Clock_Step();
+    first = Place();
+    Steps(10);
+    Expect("the place after a pause", Place(), first);
+    /* The sound goes on from the same place with no new position. */
+    Psx_DsCommand(0x1B, NULL, NULL, -1);
+    StepsToReady();
+    Expect("the place after the sound goes on", Place() - first <= 5, 1);
+    Psx_DsControl(9, NULL, answer);
+    Expect("the status after the end", answer[0], 0x02);
+    /* A pointer to a position puts it in the queue first. */
+    first = Psx_DsCommand(0x1B, position, NULL, -1);
+    Expect("the number after a position", Psx_DsCommand(9, NULL, NULL, -1), first + 1);
+    StepsToReady();
+    /* A file read ends a sound. */
+    Psx_DsControl(0xE, mode, NULL);
+    Psx_DsCommand(0x1B, position, NULL, -1);
+    StepsToReady();
+    Seek(50);
+    Psx_CdRead(5, sBuffer, 0x80);
+    Expect("the read after a sound", Psx_CdReadSync(0, NULL), 0);
+    ExpectData(50, 5);
+    Sound_SetLog(NULL);
+    if (log != NULL) {
+        fclose(log);
+    }
 }
 
 static int CheckState(const char *path)
@@ -259,6 +455,9 @@ static int CheckState(const char *path)
     Clock_Step();
     Expect("the wait after 1201 frames", Psx_CdReadSync(1, NULL), -1);
 
+    CheckOverlay();
+    CheckSound();
+
     Expect("a file on a device that is not there", Psx_open("dev:FILE", 1), -1);
     Expect("a file with no device", Psx_open("FILE", 1), -1);
 
@@ -313,9 +512,24 @@ static int CheckStop(const char *name, const char *path)
         Psx_EnterCriticalSection();
         Psx_CdReadSync(0, NULL);
     } else if (strcmp(name, "command") == 0) {
+        Psx_DsControl(0x06, NULL, NULL);
+    } else if (strcmp(name, "stream") == 0) {
         Psx_DsControl(0x1B, NULL, NULL);
+    } else if (strcmp(name, "packet") == 0) {
+        Psx_DsPacket(0x80, (const unsigned char *)"\0\2\0", 0x06, NULL, 0);
+    } else if (strcmp(name, "queue-off") == 0) {
+        Psx_DsCommand(1, NULL, NULL, 0);
+        Psx_EnterCriticalSection();
+        Psx_DsControl(1, NULL, NULL);
     } else if (strcmp(name, "device") == 0) {
         Psx_open("bu00:FILE", 1);
+    } else if (strncmp(name, "overlay-", 8) == 0) {
+        int address = strcmp(name, "overlay-address") == 0;
+
+        Overlay_Start();
+        Seek(strcmp(name, "overlay-sector") == 0 ? 50 : strcmp(name, "overlay-part") == 0 ? DM_SECTOR : O1_SECTOR);
+        Psx_CdRead(1, PS1_ADDR(OVERLAY_ADDRESS + (address ? 4u : 0u)), 0x80);
+        Psx_CdReadSync(0, NULL);
     }
     printf("ERROR: the program did not stop in the case %s.\n", name);
     return 1;
@@ -382,10 +596,6 @@ static int CheckRecord(const char *path, const char *disc)
             int command = (int)strtol(a, NULL, 16);
             const unsigned char *given = ReadHex(b, param, 4) == 4 ? param : NULL;
 
-            if (command == 0xD) { /* the filter of the XA streams: not ready */
-                skipped++;
-                continue;
-            }
             Expect(call, (strcmp(call, "DsControl") == 0    ? Psx_DsControl
                           : strcmp(call, "DsControlB") == 0 ? Psx_DsControlB
                           : strcmp(call, "CdControl") == 0  ? Psx_CdControl
@@ -456,81 +666,6 @@ static int CheckRecord(const char *path, const char *disc)
 }
 
 /* ------------------------------------------------------------ disc */
-
-typedef struct {
-    unsigned int state[5];
-    unsigned char block[64];
-    unsigned int length; /* the largest file is smaller than 512 MB */
-} Sha1;
-
-static unsigned int Left(unsigned int value, int bits) { return value << bits | value >> (32 - bits); }
-
-static void Sha1Block(Sha1 *sha)
-{
-    unsigned int w[80], a = sha->state[0], b = sha->state[1], c = sha->state[2], d = sha->state[3], e = sha->state[4];
-    int i;
-
-    for (i = 0; i < 80; i++) {
-        unsigned int f, next;
-
-        w[i] = i < 16 ? (unsigned int)sha->block[i * 4] << 24 | (unsigned int)sha->block[i * 4 + 1] << 16 |
-                            (unsigned int)sha->block[i * 4 + 2] << 8 | sha->block[i * 4 + 3]
-                      : Left(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
-        f = i < 20   ? ((b & c) | (~b & d)) + 0x5A827999u
-            : i < 40 ? (b ^ c ^ d) + 0x6ED9EBA1u
-            : i < 60 ? ((b & c) | (b & d) | (c & d)) + 0x8F1BBCDCu
-                     : (b ^ c ^ d) + 0xCA62C1D6u;
-        next = Left(a, 5) + f + e + w[i];
-        e = d;
-        d = c;
-        c = Left(b, 30);
-        b = a;
-        a = next;
-    }
-    sha->state[0] += a;
-    sha->state[1] += b;
-    sha->state[2] += c;
-    sha->state[3] += d;
-    sha->state[4] += e;
-}
-
-static void Sha1Start(Sha1 *sha)
-{
-    static const unsigned int start[5] = { 0x67452301u, 0xEFCDAB89u, 0x98BADCFEu, 0x10325476u, 0xC3D2E1F0u };
-
-    memcpy(sha->state, start, sizeof(start));
-    sha->length = 0;
-}
-
-static void Sha1Add(Sha1 *sha, const unsigned char *data, unsigned int count)
-{
-    while (count > 0) {
-        unsigned int at = sha->length % 64, part = count < 64 - at ? count : 64 - at;
-
-        memcpy(sha->block + at, data, part);
-        data += part;
-        count -= part;
-        sha->length += part;
-        if (sha->length % 64 == 0) {
-            Sha1Block(sha);
-        }
-    }
-}
-
-static void Sha1End(Sha1 *sha, char *text)
-{
-    static const unsigned char zero[64], one = 0x80;
-    unsigned int bits = sha->length * 8, i;
-    unsigned char end[8] = { 0, 0, 0, 0, (unsigned char)(bits >> 24), (unsigned char)(bits >> 16),
-                             (unsigned char)(bits >> 8), (unsigned char)bits };
-
-    Sha1Add(sha, &one, 1);
-    Sha1Add(sha, zero, (120 - sha->length % 64) % 64);
-    Sha1Add(sha, end, 8);
-    for (i = 0; i < 5; i++) {
-        sprintf(text + i * 8, "%08x", sha->state[i]);
-    }
-}
 
 static int CheckDisc(const char *path, const char *disc)
 {

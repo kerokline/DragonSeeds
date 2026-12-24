@@ -14,7 +14,11 @@
  * end of that image use the same RAM, one after the other. Here the objects of
  * an image are objects of the host, so the two do not share memory.
  *
- * Each other address stops the program: the images, the hardware registers,
+ * One more address can have host memory: the start of the overlays (Ps1_SetPlace,
+ * overlay.c). Only that address has it, and not the addresses after it. Data of the
+ * disc cannot name it, so Ps1_FindAddress does not know it.
+ *
+ * Each other address stops the program: the rest of the images, the hardware registers,
  * the other names of the same RAM (0x00000000 and 0xA0000000), and the RAM
  * above 2 MB of a development machine.
  *
@@ -63,9 +67,18 @@ void *Ps1_FindAddress(unsigned int address)
     return NULL;
 }
 
+static unsigned int sPlaceAddress;
+static void *sPlace;
+
+void Ps1_SetPlace(unsigned int address, void *place)
+{
+    sPlaceAddress = address;
+    sPlace = place;
+}
+
 void *Ps1_MapAddress(unsigned int address)
 {
-    void *place = Ps1_FindAddress(address);
+    void *place = sPlace != NULL && address == sPlaceAddress ? sPlace : Ps1_FindAddress(address);
 
     if (place == NULL) {
         Platform_Stop("The game used the PS1 address 0x%08X. "
