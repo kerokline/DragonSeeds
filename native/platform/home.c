@@ -13,6 +13,7 @@
 
 #include "data_load.h"
 #include "data_make.h"
+#include "disc_files.h"
 #include "disc_image.h"
 #include "disc_version.h"
 #include "platform.h"
@@ -21,8 +22,9 @@
 #define PATH_ROOM 1024
 
 /* The part of the work that is done when a step ends. The times are measured (docs/native-data.md). */
-#define DISC_CHECKED 0.75
-#define FILES_WRITTEN 0.95
+#define DISC_CHECKED 0.25
+#define GAME_FILES_WRITTEN 0.95
+#define FILES_WRITTEN 0.98
 
 static int sDiscIsCorrect;
 
@@ -231,10 +233,59 @@ static void WriteReady(const char *home, const char *part, const char *text)
     }
 }
 
-/* 1 if the data files of this disc are complete, and this version of the program made them. */
+/* The three places of the game files (disc_files.h). */
+typedef struct {
+    char index[PATH_ROOM], shared[PATH_ROOM], own[PATH_ROOM];
+} FilePlaces;
+
+static const FilePlaces *GetFilePlaces(const char *home)
+{
+    static FilePlaces places;
+
+    MakePath(places.index, home, "cache/%s/files.txt");
+    MakePath(places.shared, home, "cache/shared/files");
+    MakePath(places.own, home, "cache/%s/files");
+    return &places;
+}
+
+void Home_OpenFiles(const char *home)
+{
+    const FilePlaces *places = GetFilePlaces(home);
+
+    Disc_OpenFiles(places->index, places->shared, places->own);
+}
+
+const char *Home_LastDisc(const char *home)
+{
+    char path[PATH_ROOM], found[16] = "";
+    FILE *file;
+    size_t i;
+
+    if (snprintf(path, sizeof path, "%s/cache/ready.txt", home) >= (int)sizeof path) {
+        Platform_Stop("The name of the home folder is too long: %s.", home);
+    }
+    file = fopen(path, "rb");
+    if (file == NULL) {
+        return NULL;
+    }
+    if (fgets(found, sizeof found, file) == NULL) {
+        found[0] = 0;
+    }
+    fclose(file);
+    found[strcspn(found, "\r\n")] = 0;
+    for (i = 0; i < DISC_VERSION_COUNT; i++) {
+        if (strcmp(gDiscVersions[i].name, found) == 0) {
+            return gDiscVersions[i].name;
+        }
+    }
+    return NULL;
+}
+
+/* 1 if the data files and the game files of this disc are complete, and this version of the program made them. */
 static int IsReady(const char *home)
 {
     char path[PATH_ROOM], name[32], want[41], found[64] = "";
+    const FilePlaces *places = GetFilePlaces(home);
     FILE *file;
     size_t i;
 
@@ -267,7 +318,7 @@ static int IsReady(const char *home)
             return 0;
         }
     }
-    return 1;
+    return Disc_FilesAreComplete(places->index, places->shared, places->own);
 }
 
 /* Platform_Stop printed the message before this. */
@@ -299,12 +350,18 @@ static void DiscProgress(int part, int all)
 
 static void FileProgress(int part, int all)
 {
-    SayProgress(DISC_CHECKED + (FILES_WRITTEN - DISC_CHECKED) * part / all, "Making the game data");
+    SayProgress(GAME_FILES_WRITTEN + (FILES_WRITTEN - GAME_FILES_WRITTEN) * part / all, "Making the game data");
+}
+
+static void GameFileProgress(int part, int all)
+{
+    SayProgress(DISC_CHECKED + (GAME_FILES_WRITTEN - DISC_CHECKED) * part / all, "Copying the game files");
 }
 
 void Home_Prepare(const char *home)
 {
     char path[PATH_ROOM], build[41];
+    const FilePlaces *places = GetFilePlaces(home);
 
     CheckDisc(DiscProgress);
     sDiscIsCorrect = 1;
@@ -321,6 +378,7 @@ void Home_Prepare(const char *home)
     RemoveFile(path);
     MakePath(path, home, "cache/%s/ready.txt");
     RemoveFile(path);
+    Files_Make(places->index, places->shared, places->own, GameFileProgress);
     MakePath(path, home, "cache/%s/data");
     RemoveOldData(path);
     Data_Make(path, FileProgress);

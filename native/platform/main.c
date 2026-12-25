@@ -93,9 +93,10 @@ static void PrintHelp(FILE *out)
             "    such variable, it is a folder for your user:\n"
             "    Windows: %%APPDATA%%\\DragonSeeds\n"
             "    Linux: ~/.local/share/dragon-seeds\n"
-            "dragon-seeds --home HOME [--disc DISC] [--window] [the other options below]\n"
-            "    Start the game with the game data in HOME. The game also reads the disc file. Without\n"
-            "    --disc, it is the disc that you selected in the launcher. Your\n"
+            "dragon-seeds --home HOME [--game us|jp] [--window] [the other options below]\n"
+            "    Start the game with the game data in HOME. The game does not need the disc file. Without\n"
+            "    --game, it is the game of the last disc that you prepared. With --disc DISC in place of\n"
+            "    --game, the program reads the disc file and not the game files in HOME. Your\n"
             "    saves are in HOME, in the folder saves. Each save is one file. For the game, they are\n"
             "    on the memory card in slot 1.\n"
             "dragon-seeds --check-dump DISC\n"
@@ -244,7 +245,7 @@ int main(int argc, char **argv)
     const char *wave = NULL, *state = NULL, *statePasses = NULL, *media = NULL;
     const char *mediaPasses = NULL, *mediaTimes = NULL, *mediaLate = NULL;
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
-    const char *home = NULL, *dump = NULL, *steps = NULL;
+    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL;
     static Settings settings;
     int i, prepare = 0, given = 0;
 
@@ -274,6 +275,7 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--media-times") == 0 ? &mediaTimes
                              : strcmp(argv[i], "--media-late") == 0 ? &mediaLate
                              : strcmp(argv[i], "--disc") == 0       ? &disc
+                             : strcmp(argv[i], "--game") == 0       ? &game
                              : strcmp(argv[i], "--frames") == 0     ? &frames
                              : strcmp(argv[i], "--input") == 0      ? &input
                              : strcmp(argv[i], "--picture") == 0    ? &sPicturePath
@@ -340,6 +342,11 @@ int main(int argc, char **argv)
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
+    if (game != NULL && (disc != NULL || data != NULL || check != NULL)) {
+        fputs("Use --game without --disc, --data and --check-data.\n\n", stderr);
+        PrintHelp(stderr);
+        return EXIT_WRONG_OPTIONS;
+    }
     if (home == NULL && data == NULL && check == NULL) {
         home = Home_Default();
     }
@@ -393,20 +400,33 @@ int main(int argc, char **argv)
     if (home != NULL && (disc == NULL || sHasWindow)) {
         Settings_Load(&settings, home);
         Window_UseSettings(&settings);
-        if (disc == NULL && settings.disc[0] != 0) {
-            disc = settings.disc;
-        }
-    }
-    if (disc == NULL) {
-        fputs("The program has no disc. Select it in the launcher, or give its .cue file with --disc.\n\n", stderr);
-        PrintHelp(stderr);
-        return EXIT_WRONG_OPTIONS;
     }
     /* First, because the state file and the media file have the name of the disc. */
-    Disc_Open(disc);
-    SelectGameOfDisc(disc);
-    if (data == NULL) {
+    if (disc != NULL) {
+        Disc_Open(disc);
+        SelectGameOfDisc(disc);
+        if (data == NULL) {
+            data = Home_DataFolder(home);
+        }
+    } else {
+        if (home != NULL && game == NULL) {
+            game = Home_LastDisc(home);
+        }
+        if (game == NULL && settings.disc[0] != 0) {
+            fputs("The game data is not ready. Run the program one time with --prepare.\n", stderr);
+            return HOME_EXIT_NOT_READY;
+        }
+        if (game == NULL) {
+            fputs("The program has no disc. Select it in the launcher, or give its .cue file with --disc.\n\n", stderr);
+            PrintHelp(stderr);
+            return EXIT_WRONG_OPTIONS;
+        }
+        if (!SelectGame(game)) {
+            fprintf(stderr, "The game %s is not correct. Give us or jp.\n", game);
+            return EXIT_WRONG_OPTIONS;
+        }
         data = Home_DataFolder(home);
+        Home_OpenFiles(home);
     }
     if (soundLog != NULL) {
         Sound_SetLog(OpenLog(soundLog));

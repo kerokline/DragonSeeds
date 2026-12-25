@@ -28,6 +28,9 @@ The compare with the PS1 is not weaker: the launcher starts the same program wit
 - **Data that is not ready.** The game ends with the exit code 23 (`HOME_EXIT_NOT_READY`), for example
   after an update of the program. The launcher then prepares the disc and starts the game again, one
   time.
+- **No disc file for the game.** The preparation copies the game files of the disc to the cache
+  ([`native-data.md`](native-data.md), "The game files"). The launcher needs the disc file again only for
+  a new preparation.
 - **The end of the game.** After a normal end, the launcher ends too. After an error, it comes back
   and shows the cause.
 - **No console window.** `windows_utf8.manifest` has the policy `detached`, which Windows 11 24H2 and
@@ -50,7 +53,8 @@ immediately. A line that is not correct stops the program with its number.
   controller. The two controllers use the same buttons.
 - If the player selects a key that another button has, the two buttons exchange their keys.
 - Escape and F11 cannot be a control: Escape cancels, and F11 is for the full screen.
-- `--home` with no `--disc` uses the disc of this file. `--window` with `--home` uses its controls. With
+- `disc` is for the preparation. `--home` with no `--disc` plays the last disc that is ready, or the
+  one of `--game`. `--window` with `--home` uses its controls. With
   `--data`, the program does not read the file.
 
 ## The check
@@ -75,6 +79,14 @@ window on Linux, the console on a Windows before 11 24H2, and a screen that is s
 
 ## Later
 
+- **A selection of the language** (idea of the owner, 2026-12-25), in place of the selection of a disc.
+  - The list has only the discs that the player prepared: English (US) and Japanese (JP). With one disc,
+    there is no list.
+  - The cache is ready for this: `cache/<disc>/ready.txt` tells which discs are there, and `--game` selects
+    one. The settings need the selected game, and one disc file for each game, because a new version of
+    the program prepares again.
+  - This selects the whole US or JP game. The two differ in more than text: code, numbers, voices, and the
+    saves (each game shows only its own). One game with two languages of text is a much larger step.
 - `recomplauncher.json`, and a try with that launcher.
 - A page for the saves, and slot 2 of the memory card.
 - An icon for the program.

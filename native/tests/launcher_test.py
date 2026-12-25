@@ -160,7 +160,7 @@ def page_tests(t, version):
         see Play
         press Play
         wait
-        see The game stopped
+        see You cannot use this disc file
         see The program cannot open the disc file
         press Back
         press Configure
@@ -218,7 +218,9 @@ def disc_tests(t, version, disc):
         press Stop
         see Your disc file""")
     code, output = t.run("--home", home, "--frames", "60")
-    t.check("the game with the disc of the settings", code == OK, f"{code} {output}")
+    t.check("the game with the files of the launcher", code == OK, f"{code} {output}")
+    t.write_settings(home, b"disc = a disc that is not there.cue\n")
+    t.steps("the game with no disc file", home, "press Play\nwait\nend")
 
 
 def main():

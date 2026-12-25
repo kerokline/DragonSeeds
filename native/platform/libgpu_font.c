@@ -16,6 +16,7 @@
 #include "disc_image.h"
 #include "disc_version.h"
 #include "libgpu.h"
+#include "libgpu_font.h"
 #include "platform.h"
 #include "ps1_addr.h"
 #include "sha1.h"
@@ -28,7 +29,6 @@ unsigned int *Psx_FntFlush(int window);
 
 /* The CLUT and the picture in the exe. The two discs have the same bytes, at another address. */
 #define FONT_PICTURE 0x200 /* from the CLUT to the picture: 128 x 32 pixels of 4 bits */
-#define FONT_SIZE 0xA00
 #define FONT_SHA1 "526e0e80c1afdc5d0f07110d807eb33c8e594091"
 
 #define WINDOW_MAX 8
@@ -61,38 +61,51 @@ static char sText[LETTER_MAX + 1];
 static int sLetterCount;
 static u16 sPage, sClut;
 
+static void CopyFont(int sector, unsigned int from, unsigned char *font)
+{
+    unsigned char data[DISC_SECTOR_SIZE];
+    unsigned int i;
+
+    for (i = 0; i < FONT_SIZE; i++, from++) {
+        if (i == 0 || from % DISC_SECTOR_SIZE == 0) {
+            Disc_ReadSector(sector + (int)(from / DISC_SECTOR_SIZE), data);
+        }
+        font[i] = data[from % DISC_SECTOR_SIZE];
+    }
+}
+
 /* The start of an exe on a PS1 disc has one sector: the address of the code is there. */
-static void ReadFont(unsigned char font[FONT_SIZE])
+void Font_Read(unsigned char *font)
 {
     unsigned char sector[DISC_SECTOR_SIZE];
     char sum[41];
-    DiscFile exe;
+    DiscFile file;
     Sha1 sha;
-    const char *boot = Version_Get()->boot_file;
+    const char *name = Disc_IsCache() ? DISC_FONT_FILE : Version_Get()->boot_file;
     unsigned int address = Version_Get()->font_address;
-    unsigned int load, from, i;
+    unsigned int load, from = 0;
 
-    if (!Disc_FindFile(boot, &exe)) {
-        Platform_Stop("The disc does not have the file %s.", boot);
+    if (!Disc_FindFile(name, &file)) {
+        Platform_Stop("The disc does not have the file %s.", name);
     }
-    Disc_ReadSector(exe.sector, sector);
-    load = sector[0x18] | (unsigned int)sector[0x19] << 8 | (unsigned int)sector[0x1A] << 16 |
-           (unsigned int)sector[0x1B] << 24;
-    from = address - load + DISC_SECTOR_SIZE;
-    if (load > address || from + FONT_SIZE > exe.size) {
-        Platform_Stop("The file %s of this disc is not the one that this program knows.", boot);
-    }
-    for (i = 0; i < FONT_SIZE; i++, from++) {
-        if (i == 0 || from % DISC_SECTOR_SIZE == 0) {
-            Disc_ReadSector(exe.sector + (int)(from / DISC_SECTOR_SIZE), sector);
+    if (!Disc_IsCache()) {
+        Disc_ReadSector(file.sector, sector);
+        load = sector[0x18] | (unsigned int)sector[0x19] << 8 | (unsigned int)sector[0x1A] << 16 |
+               (unsigned int)sector[0x1B] << 24;
+        from = address - load + DISC_SECTOR_SIZE;
+        if (load > address) {
+            from = file.size;
         }
-        font[i] = sector[from % DISC_SECTOR_SIZE];
     }
+    if (from + FONT_SIZE > file.size) {
+        Platform_Stop("The file %s of this disc is not the one that this program knows.", name);
+    }
+    CopyFont(file.sector, from, font);
     Sha1Start(&sha);
     Sha1Add(&sha, font, FONT_SIZE);
     Sha1End(&sha, sum);
     if (strcmp(sum, FONT_SHA1) != 0) {
-        Platform_Stop("The file %s of this disc is not the one that this program knows.", boot);
+        Platform_Stop("The file %s of this disc is not the one that this program knows.", name);
     }
 }
 
@@ -106,7 +119,7 @@ void Psx_FntLoad(int x, int y)
     RECT clut = { (s16)x, (s16)(y + 0x80), 16, 1 };
     RECT picture = { (s16)x, (s16)y, 128 / 4, 32 };
 
-    ReadFont(font.bytes);
+    Font_Read(font.bytes);
     Psx_LoadImage(&clut, font.words);
     sClut = Psx_GetClut(x, y + 0x80);
     Psx_LoadImage(&picture, &font.words[FONT_PICTURE / 4]);

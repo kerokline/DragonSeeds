@@ -9,7 +9,8 @@
  *
  * The values come from the data files (data_load.h), not from the buffer. The SHA-1 of
  * the buffer shows that the data files come from the same overlay. If not, the program
- * stops: with a changed disc it would use other data than the disc has.
+ * stops: with a changed disc it would use other data than the disc has. The cache has no
+ * code, so there the read gives zeros, and the preparation did this check (disc_files.h).
  */
 #include <ctype.h>
 #include <stddef.h>
@@ -90,7 +91,7 @@ static void ReadEnds(const CdRead *read)
     Sha1Start(&sha);
     Sha1Add(&sha, sMemory, sSize);
     Sha1End(&sha, is);
-    for (i = 0; i < gGame->table_count; i++) {
+    for (i = 0; i < gGame->table_count && !Disc_IsCache(); i++) {
         if (strcmp(gGame->tables[i]->image, image) == 0 && strcmp(gGame->tables[i]->image_sha1, is) != 0) {
             Platform_Stop("The overlay %s of this disc is not the one that this program knows. "
                           "Its SHA-1 is %s. It must be %s.", image, is, gGame->tables[i]->image_sha1);

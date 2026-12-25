@@ -98,11 +98,16 @@ def small_tests(t):
     t.expect("a launcher and a user", NOT_READY, "", "--disc", short, launcher=home, user=user)
     t.check("  the launcher is first", ascii(home)[1:-1] in ascii(t.errors), t.errors)
     t.check("no folder after a stop", not os.path.exists(user))
+    t.expect("--game with no game data", NOT_READY, "", "--home", home, "--game", t.version)
+    t.expect("no disc and no game data", WRONG_OPTIONS, "", "--home", home, "--frames", "1")
     for name, options in {
             "no disc": ("--prepare", "--home", home), "no folder of the user": ("--prepare", "--disc", short),
             "one more option": ("--prepare", "--disc", short, "--home", home, "--frames", "1"),
             "two words for --prepare": ("--prepare=1", "--disc", short, "--home", home),
             "an empty value": ("--prepare", "--disc=", "--home", home),
+            "--game and --disc": ("--home", home, "--game", t.version, "--disc", short),
+            "--game and --data": ("--data", home, "--game", t.version),
+            "a wrong --game": ("--home", home, "--game", "eu"),
             "--home and --data": ("--home", home, "--data", home, "--disc", short),
             "--check-dump and --window": ("--check-dump", short, "--window")}.items():
         t.expect(f"options: {name}", WRONG_OPTIONS, "", *options)
@@ -185,18 +190,77 @@ def disc_tests(t, disc, cpp):
     t.expect("data files of another version", OK, "The game data is ready", *prepare)
     t.check("  the same files again", files_of(data) == want)
 
+    file_tests(t, disc, home, prepare)
+
     # The game must start with the home folder, and show the same picture as with --data. The home folder
     # gives a card in slot 1 (its saves), and the game starts later with a card, so --data gets one too.
     pictures = []
-    for name, options, launcher in (("home", ("--home", home), None), ("launcher", (), home),
-                                    ("data", ("--data", t.path("reference"), "--card1", t.path("empty.mcd")), None)):
+    for name, options, launcher in (("home", ("--home", home, "--disc", disc), None),
+                                    ("launcher", ("--disc", disc), home),
+                                    ("the game files", ("--home", home, "--game", version), None),
+                                    ("the game files, the last disc", ("--home", home), None),
+                                    ("data", ("--data", t.path("reference"), "--card1", t.path("empty.mcd"),
+                                              "--disc", disc), None)):
         picture = t.path(name + ".bmp")
-        t.expect(f"the game with the folder of {name}", OK, "", *options, "--disc", disc, "--frames", "600", "--picture",
-                 picture, launcher=launcher)
+        t.expect(f"the game with the folder of {name}", OK, "", *options, "--frames", "600", "--picture", picture,
+                 launcher=launcher)
         with open(picture, "rb") as f:
             pictures.append(f.read())
-    t.check("  the same picture", pictures[0] == pictures[1] == pictures[2])
+    t.check("  the same picture", len(set(pictures)) == 1)
     t.check("  the folder of saves", os.path.isdir(os.path.join(home, "saves")))
+
+
+def file_tests(t, disc, home, prepare):
+    """The game files of the cache. Each must have the bytes of the disc (tools/disc.py reads it)."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import disc as disc_tool
+    source = disc_tool.Disc(disc)
+    cache = os.path.join(home, "cache")
+    index = os.path.join(cache, t.version, "files.txt")
+    folders = {"shared": os.path.join(cache, "shared", "files"), "own": os.path.join(cache, t.version, "files")}
+    with open(index, encoding="ascii") as f:
+        lines = f.read().splitlines()
+    unlike, names, kept = [], set(), {folder: set() for folder in folders}
+    for line in lines[2:-1]:
+        sector, size, kind, folder, _, name = line.split()
+        names.add(name)
+        if kind == "code":
+            continue
+        kept[folder].add(name)
+        with open(os.path.join(folders[folder], name), "rb") as f:
+            data = f.read()
+        if name == "FONT.BIN":
+            want = source.file(source.boot())
+            good = data in want
+        elif kind == "stream":
+            start = int(sector)
+            good = data == b"".join(source.data[i * 2352 + 16:(i + 1) * 2352]
+                                    for i in range(start, start + (int(size) + 2047) // 2048))
+        else:
+            good = data == source.file(name)
+        if not good or name in source.files and source.files[name] != (int(sector), int(size)):
+            unlike.append(name)
+    t.check(f"the {len(names)} game files are the same as on the disc", not unlike, unlike)
+    t.check("  each file of the disc is there", set(source.files) - names == {"DUMMY.DAT"}, set(source.files) - names)
+    for folder, want in kept.items():
+        is_there = {os.path.relpath(os.path.join(at, name), folders[folder]).replace(os.sep, "/")
+                    for at, _, files in os.walk(folders[folder]) for name in files}
+        t.check(f"  no other file in the folder {folder}", is_there == want, is_there ^ want)
+
+    # A file that is not correct. The size is enough to find a copy that stopped in the middle.
+    path = os.path.join(folders["shared"], "CD", "RF.DAT")
+    with open(path, "rb") as f:
+        good = f.read()
+    cases = {"a game file is missing": lambda: os.remove(path),
+             "a game file is too short": lambda: t.write(path, good[:-1]),
+             "the index has no end": lambda: t.write(index, "\n".join(lines[:-1]).encode() + b"\n"),
+             "the index has another version": lambda: t.write(index, b"dragon-seeds-files 0\n")}
+    for name, damage in cases.items():
+        damage()
+        t.expect(name, NOT_READY, "", "--home", home, "--game", t.version, "--frames", "1")
+        t.expect("  prepare", OK, "The game data is ready", *prepare)
+        with open(path, "rb") as f:
+            t.check("  the same file again", f.read() == good)
 
 
 def main():

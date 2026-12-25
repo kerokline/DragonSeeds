@@ -8,6 +8,9 @@
  *     cache/ready.txt          the last disc that is ready: "us" or "jp"
  *     cache/<disc>/ready.txt   the build number of the data files of this disc
  *     cache/<disc>/data/       the data files
+ *     cache/<disc>/files.txt   the index of the game files (disc_files.h)
+ *     cache/<disc>/files/      the game files that only this disc has
+ *     cache/shared/files/      the game files that the two discs have
  *     saves/                   the saves of the player, one file for each (card_file.h)
  *     settings.txt             the settings of the player (settings.h)
  *
@@ -45,7 +48,7 @@ void Home_StartPrepare(void);
 void Home_CheckDisc(void);
 
 /*
- * Check the disc, and make its data files in HOME if they are not ready. The lines on the
+ * Check the disc, and make its data files and its game files in HOME if they are not ready. The lines on the
  * standard output are "progress <0 to 1> <text>". The disc must be open and selected.
  */
 void Home_Prepare(const char *home);
@@ -53,5 +56,11 @@ void Home_Prepare(const char *home);
 /* The folder with the data files of the selected disc. If they are not ready, the program stops
    with HOME_EXIT_NOT_READY. The caller keeps the result, and does not free it. */
 const char *Home_DataFolder(const char *home);
+
+/* Open the game files of the selected disc, in place of a disc file. Call Home_DataFolder first. */
+void Home_OpenFiles(const char *home);
+
+/* The last disc that is ready, "us" or "jp", or null if there is none. */
+const char *Home_LastDisc(const char *home);
 
 #endif

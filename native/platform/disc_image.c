@@ -4,6 +4,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -24,9 +25,31 @@ static FILE *sFile;
 static char sPath[PATH_SIZE];
 static int sSectors;
 
+/* A file of the cache. */
+typedef enum { ENTRY_FILE, ENTRY_STREAM, ENTRY_CODE } EntryKind;
+
+typedef struct {
+    int sector, count;
+    unsigned int size; /* the size on the disc */
+    EntryKind kind;
+    int isShared;
+    char path[32]; /* "CD/BG/BG1.DAT" */
+} Entry;
+
+#define ENTRY_MAX 400
+static Entry sEntries[ENTRY_MAX];
+static int sEntryCount, sIsCache;
+static const Entry *sOpenEntry; /* sFile is this file of the cache */
+static char sShared[PATH_SIZE], sOwn[PATH_SIZE];
+
 int Disc_IsOpen(void)
 {
-    return sFile != NULL;
+    return sFile != NULL || sIsCache;
+}
+
+int Disc_IsCache(void)
+{
+    return sIsCache;
 }
 
 int Disc_SectorCount(void)
@@ -122,7 +145,7 @@ void Disc_Open(const char *path)
 {
     long size;
 
-    if (sFile != NULL) {
+    if (Disc_IsOpen()) {
         Platform_Stop("The program opened a disc two times.");
     }
     if (HasEnd(path, ".cue")) {
@@ -149,10 +172,207 @@ static unsigned char Bcd(int value)
     return (unsigned char)(value / 10 << 4 | value % 10);
 }
 
+static const unsigned char sSync[12] = { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0 };
+
+/* ---------------------------------------------------------- the files of the cache */
+
+/* The path of a file of the cache on the host. The result is 0 if it is too long. */
+static int EntryPath(const Entry *entry, const char *shared, const char *own, char *path, size_t room)
+{
+    return (size_t)snprintf(path, room, "%s/%s", entry->isShared ? shared : own, entry->path) < room;
+}
+
+static unsigned int StoredSize(const Entry *entry)
+{
+    return entry->kind == ENTRY_STREAM ? (unsigned int)entry->count * DISC_STREAM_SIZE : entry->size;
+}
+
+/* Read the index (disc_files.c writes it) to sEntries. The result is 0 if it is not correct. */
+static int ReadIndex(const char *index)
+{
+    static const char *const kinds[] = { "file", "stream", "code" };
+    FILE *file = fopen(index, "rb");
+    char line[256], kind[8], layer[8], sum[41];
+    int isGood = 0, end = 0, count = 0;
+    Entry entry;
+    size_t i;
+
+    if (file == NULL) {
+        return 0;
+    }
+    sEntryCount = 0;
+    if (fgets(line, sizeof line, file) == NULL || strcmp(line, DISC_INDEX_START "\n") != 0 ||
+        fgets(line, sizeof line, file) == NULL || sscanf(line, "sectors %d", &sSectors) != 1) {
+        fclose(file);
+        return 0;
+    }
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (sscanf(line, "end %d", &count) == 1) {
+            isGood = count == sEntryCount && fgets(line, sizeof line, file) == NULL;
+            break;
+        }
+        memset(&entry, 0, sizeof entry);
+        if (sscanf(line, "%d %u %7s %7s %40s %31s", &entry.sector, &entry.size, kind, layer, sum, entry.path) != 6 ||
+            sEntryCount == ENTRY_MAX || entry.sector < end || entry.size > 0x10000000 || strstr(entry.path, "..") != NULL) {
+            break;
+        }
+        for (i = 0; i < 3 && strcmp(kind, kinds[i]) != 0; i++) {
+        }
+        if (i == 3 || (strcmp(layer, "shared") != 0 && strcmp(layer, "own") != 0)) {
+            break;
+        }
+        entry.kind = (EntryKind)i;
+        entry.isShared = strcmp(layer, "shared") == 0;
+        entry.count = (int)((entry.size + DISC_SECTOR_SIZE - 1) / DISC_SECTOR_SIZE);
+        end = entry.sector + entry.count;
+        sEntries[sEntryCount++] = entry;
+    }
+    fclose(file);
+    return isGood;
+}
+
+int Disc_FilesAreComplete(const char *index, const char *shared, const char *own)
+{
+    static char path[PATH_SIZE];
+    struct stat found;
+    int i;
+
+    if (!ReadIndex(index)) {
+        return 0;
+    }
+    for (i = 0; i < sEntryCount; i++) {
+        if (sEntries[i].kind == ENTRY_CODE) {
+            continue;
+        }
+        if (!EntryPath(&sEntries[i], shared, own, path, sizeof path) || stat(path, &found) != 0 ||
+            (unsigned long long)found.st_size != StoredSize(&sEntries[i])) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void Disc_OpenFiles(const char *index, const char *shared, const char *own)
+{
+    if (Disc_IsOpen()) {
+        Platform_Stop("The program opened a disc two times.");
+    }
+    if (!Disc_FilesAreComplete(index, shared, own)) {
+        Platform_Stop("The game files are not complete. Check your disc again in the launcher.");
+    }
+    if (strlen(shared) >= sizeof(sShared) || strlen(own) >= sizeof(sOwn) || strlen(index) >= sizeof(sPath)) {
+        Platform_Stop("The name of the folder %s is too long.", own);
+    }
+    strcpy(sPath, index);
+    strcpy(sShared, shared);
+    strcpy(sOwn, own);
+    sIsCache = 1;
+}
+
+static const Entry *EntryOfSector(int sector)
+{
+    int low = 0, high = sEntryCount;
+
+    while (low < high) {
+        int middle = (low + high) / 2;
+
+        if (sector >= sEntries[middle].sector + sEntries[middle].count) {
+            low = middle + 1;
+        } else {
+            high = middle;
+        }
+    }
+    return low < sEntryCount && sector >= sEntries[low].sector ? &sEntries[low] : NULL;
+}
+
+/* Make the sector as the disc has it, but with no checksum for a file. */
+static void ReadCacheSector(int sector, unsigned char *raw)
+{
+    static char path[PATH_SIZE];
+    const Entry *entry = EntryOfSector(sector);
+    int time = sector + DISC_START_GAP, at;
+    unsigned int from, want;
+
+    if (entry == NULL) {
+        Platform_Stop("The game read the sector %d. The game files do not have this sector.", sector);
+    }
+    memset(raw, 0, DISC_RAW_SIZE);
+    memcpy(raw, sSync, sizeof(sSync));
+    raw[12] = Bcd(time / (60 * 75));
+    raw[13] = Bcd(time / 75 % 60);
+    raw[14] = Bcd(time % 75);
+    raw[15] = 2;
+    at = sector - entry->sector;
+    /* The submode of a file: data, and the last sector has the bits for its end. */
+    raw[DISC_RAW_SUBMODE] = raw[DISC_RAW_SUBMODE + 4] = at == entry->count - 1 ? 0x89 : 0x08;
+    if (entry->kind == ENTRY_CODE) {
+        return;
+    }
+    if (sOpenEntry != entry) {
+        if (sFile != NULL) {
+            fclose(sFile);
+        }
+        sOpenEntry = NULL;
+        if (!EntryPath(entry, sShared, sOwn, path, sizeof path)) {
+            Platform_Stop("The name of the folder %s is too long.", sOwn);
+        }
+        sFile = fopen(path, "rb");
+        if (sFile == NULL) {
+            Platform_Stop("The program cannot open the game file %s.", path);
+        }
+        sOpenEntry = entry;
+    }
+    if (entry->kind == ENTRY_STREAM) {
+        from = (unsigned int)at * DISC_STREAM_SIZE;
+        want = DISC_STREAM_SIZE;
+    } else {
+        from = (unsigned int)at * DISC_SECTOR_SIZE;
+        want = entry->size - from < DISC_SECTOR_SIZE ? entry->size - from : DISC_SECTOR_SIZE;
+    }
+    if (fseek(sFile, (long)from, SEEK_SET) != 0 ||
+        fread(raw + (entry->kind == ENTRY_STREAM ? DISC_RAW_SUBHEADER : DISC_RAW_DATA), 1, want, sFile) != want) {
+        Platform_Stop("The program cannot read the game file %s.", entry->path);
+    }
+}
+
+/* PATH is "\\FOLDER\\NAME.EXT;1". */
+static int FindCacheFile(const char *path, DiscFile *file)
+{
+    char name[32];
+    const char *base;
+    size_t length = strcspn(path, ";"), i;
+    int n;
+
+    if (path[0] != '\\' || length > sizeof(name)) {
+        return 0;
+    }
+    for (i = 1; i < length; i++) {
+        name[i - 1] = path[i] == '\\' ? '/' : path[i];
+    }
+    name[length - 1] = '\0';
+    for (n = 0; n < sEntryCount; n++) {
+        if (strcmp(sEntries[n].path, name) == 0) {
+            base = strrchr(path, '\\') + 1;
+            file->sector = sEntries[n].sector;
+            file->size = sEntries[n].size;
+            memset(file->name, 0, sizeof(file->name));
+            strncpy(file->name, base, sizeof(file->name) - 1);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* ---------------------------------------------------------------- the sectors */
+
 void Disc_ReadRawSector(int sector, unsigned char *raw)
 {
-    static const unsigned char sync[12] = { 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0 };
     int time = sector + DISC_START_GAP;
+
+    if (sIsCache) {
+        ReadCacheSector(sector, raw);
+        return;
+    }
 
     if (sFile == NULL) {
         Platform_Stop("The program has no disc.");
@@ -164,7 +384,7 @@ void Disc_ReadRawSector(int sector, unsigned char *raw)
         Platform_Stop("The program cannot read the sector %d of the disc file %s.", sector, sPath);
     }
     /* The header has the position and the mode. LIBCD compares the position too. */
-    if (memcmp(raw, sync, sizeof(sync)) != 0 || raw[12] != Bcd(time / (60 * 75)) ||
+    if (memcmp(raw, sSync, sizeof(sSync)) != 0 || raw[12] != Bcd(time / (60 * 75)) ||
         raw[13] != Bcd(time / 75 % 60) || raw[14] != Bcd(time % 75) || raw[15] != 2) {
         Platform_Stop("The sector %d of the disc file %s is damaged: its header is not correct.", sector, sPath);
     }
@@ -213,6 +433,9 @@ int Disc_FindFile(const char *path, DiscFile *file)
     char part[32];
     int parent, sector = 0, level, entry, at = 0;
 
+    if (sIsCache) {
+        return FindCacheFile(path, file);
+    }
     Disc_ReadSector(16, folder);
     if (memcmp(folder + 1, "CD001", 5) != 0) {
         Platform_Stop("The disc file %s has no ISO 9660 file system.", sPath);
