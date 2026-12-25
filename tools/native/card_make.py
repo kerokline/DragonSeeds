@@ -96,6 +96,7 @@ NAMES = {1: "ANNA", 2: "BENNO", 3: "ANNA", 4: "ANNA", 5: "ANNA", 6: "ANNA", 7: "
 # The JP text has no Latin letters of this form. These names are kana, in the same order.
 JP_NAMES = {"ANNA": "アンナ", "BENNO": "ベンノ", "ALPHA": "アルハ", "BRAVO": "フラホ", "CEDAR": "シタル",
             "DELTA": "テルタ", "ECHO": "エコ", "FLINT": "フリント", "GRANIT": "クラニト", "HAZEL": "ヘセル"}
+SOUND_OPTIONS = (0, 0x7F, 0x7F, 0)     # as src/main/8001872C.c: the volume of the music and of the effects
 MONEY = {2: 23400, 13: POOR, 15: POOR}     # the others have 54300
 
 
@@ -134,6 +135,8 @@ def save_block(version, player):
     block.put(".unk224", MONEY.get(player, 54300))
     for i, value in enumerate((3, 5, 7 + player, 9)):
         block.put(f".unk228[{i}]", value)
+    for i, value in enumerate(SOUND_OPTIONS):
+        block.put(f".unkFE3.unk0[{i}]", value)
     for item in (2, 11, 33, 40, 57):
         block.put(f".unk239[{item + player}]", player)
     for item in (3, 25, 41):

@@ -16,6 +16,7 @@
 #include "gpu.h"
 #include "input_file.h"
 #include "libpad.h"
+#include "media_file.h"
 #include "overlay.h"
 #include "platform.h"
 #include "sound.h"
@@ -33,6 +34,7 @@ static void PrintHelp(FILE *out)
             "dragon-seeds-%s --data FOLDER --disc DISC [--sound-log FILE] [--gpu-log FILE]\n"
             "                [--window] [--input FILE] [--frames COUNT] [--picture FILE] [--wave FILE]\n"
             "                [--card1 FILE] [--card2 FILE] [--state FILE [--state-passes PASSES]]\n"
+            "                [--media FILE [--media-passes PASSES] [--media-times FILE [--media-late COUNT]]]\n"
             "    Start the game with the data files in FOLDER. DISC is the .cue file of your\n"
             "    disc, or its .bin file.\n"
             "    With --wave, the program writes its sound to FILE, a WAV file.\n"
@@ -43,6 +45,11 @@ static void PrintHelp(FILE *out)
             "    main loop. tools/native/state.py compares that file with a record of the\n"
             "    emulator. PASSES is FIRST-LAST/STEP. For example, 100-900/10 is each tenth pass\n"
             "    from 100 to 900. Without --state-passes, it is 1-999999/50.\n"
+            "    With --media, it writes a hash of the GPU words, the sound calls and some pictures to\n"
+            "    FILE. tools/native/media.py compares that file with a record of the emulator.\n"
+            "    --media-passes selects the pictures, as --state-passes. --media-times gives the record of\n"
+            "    the emulator, and the program then waits as long for the disc as the emulator did.\n"
+            "    COUNT is how late it can be before it waits, in quarters of a frame (6 if not given).\n"
             "    With --window, the game runs in a window with sound, at its normal speed. If not, it has no\n"
             "    window, and it runs as fast as it can. The keyboard is the controller in port 1:\n"
             "    the arrows, Z (cross), X (circle), A (square), S (triangle), Q (L1), W (R1),\n"
@@ -73,12 +80,15 @@ static void PrintHelp(FILE *out)
             gDataDisc, gDataDisc, gDataDisc, gDataDisc, gDataDisc, gDataDisc);
 }
 
-/* The log of the GPU: the port, 0 or 1, and the word. */
+/* The log of the GPU: the port, 0 or 1, and the word. The media file gets the words too. */
 static FILE *sGpuLog;
 
 static void LogGpuWord(int port, unsigned int word)
 {
-    fprintf(sGpuLog, "%d %08x\n", port, word);
+    if (sGpuLog != NULL) {
+        fprintf(sGpuLog, "%d %08x\n", port, word);
+    }
+    Media_AddGpuWord(port, word);
 }
 
 /* The end of a run with --frames or --input, and the file of --picture. */
@@ -91,6 +101,8 @@ static int sHasInput;
 /* The main loop starts a pass. */
 static void NextPass(void)
 {
+    /* First, because it can wait (--media-times), and the buttons of this pass must not come sooner. */
+    Media_NextPass();
     if (sHasInput) {
         Input_NextPass();
     }
@@ -108,6 +120,7 @@ static void NextHostFrame(void)
         return;
     }
     State_Close();
+    Media_Close();
     if (sPicturePath != NULL) {
         Display_Read(&picture);
         Display_WriteFile(&picture, sPicturePath);
@@ -140,7 +153,8 @@ static FILE *OpenLog(const char *path)
 int main(int argc, char **argv)
 {
     const char *data = NULL, *check = NULL, *out = NULL, *soundLog = NULL, *disc = NULL, *gpuLog = NULL;
-    const char *wave = NULL, *state = NULL, *statePasses = NULL;
+    const char *wave = NULL, *state = NULL, *statePasses = NULL, *media = NULL;
+    const char *mediaPasses = NULL, *mediaTimes = NULL, *mediaLate = NULL;
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
     DiscFile boot;
     int i;
@@ -155,6 +169,10 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--wave") == 0       ? &wave
                              : strcmp(argv[i], "--state") == 0      ? &state
                              : strcmp(argv[i], "--state-passes") == 0 ? &statePasses
+                             : strcmp(argv[i], "--media") == 0      ? &media
+                             : strcmp(argv[i], "--media-passes") == 0 ? &mediaPasses
+                             : strcmp(argv[i], "--media-times") == 0 ? &mediaTimes
+                             : strcmp(argv[i], "--media-late") == 0 ? &mediaLate
                              : strcmp(argv[i], "--disc") == 0       ? &disc
                              : strcmp(argv[i], "--frames") == 0     ? &frames
                              : strcmp(argv[i], "--input") == 0      ? &input
@@ -184,9 +202,10 @@ int main(int argc, char **argv)
         return EXIT_WRONG_OPTIONS;
     }
     if ((soundLog != NULL || gpuLog != NULL || wave != NULL || disc != NULL || frames != NULL || input != NULL ||
-         cards[0] != NULL || cards[1] != NULL || state != NULL || sHasWindow) &&
+         cards[0] != NULL || cards[1] != NULL || state != NULL || media != NULL || sHasWindow) &&
         data == NULL) {
-        fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames, --card1, --card2, --state and --disc with --data.\n\n",
+        fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames, --card1, --card2, --state, --media\n"
+              "and --disc with --data.\n\n",
               stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
@@ -198,6 +217,16 @@ int main(int argc, char **argv)
     }
     if (statePasses != NULL && state == NULL) {
         fputs("Use --state-passes with --state.\n\n", stderr);
+        PrintHelp(stderr);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (mediaLate != NULL && mediaTimes == NULL) {
+        fputs("Use --media-late with --media-times.\n\n", stderr);
+        PrintHelp(stderr);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if ((mediaPasses != NULL || mediaTimes != NULL) && media == NULL) {
+        fputs("Use --media-passes and --media-times with --media.\n\n", stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
@@ -223,6 +252,8 @@ int main(int argc, char **argv)
     }
     if (gpuLog != NULL) {
         sGpuLog = OpenLog(gpuLog);
+    }
+    if (gpuLog != NULL || media != NULL) {
         Gpu_SetListener(LogGpuWord);
     }
     if (frames != NULL) {
@@ -236,7 +267,15 @@ int main(int argc, char **argv)
         fprintf(stderr, "The passes %s are not correct. Give FIRST-LAST/STEP, for example 100-900/10.\n", statePasses);
         return EXIT_WRONG_OPTIONS;
     }
-    if (input != NULL || state != NULL) {
+    if (media != NULL && !Media_Open(media, mediaPasses)) {
+        fprintf(stderr, "The passes %s are not correct. Give FIRST-LAST/STEP, for example 100-900/10.\n", mediaPasses);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (mediaTimes != NULL && !Media_FollowTimes(mediaTimes, mediaLate)) {
+        fprintf(stderr, "The count %s of --media-late is not correct. Give a number from 1 to 100.\n", mediaLate);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (input != NULL || state != NULL || media != NULL) {
         Pad_SetPassFunction(NextPass);
     }
     if (frames != NULL || input != NULL || sHasWindow) {

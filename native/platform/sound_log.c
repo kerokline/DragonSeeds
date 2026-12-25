@@ -8,24 +8,35 @@
 #include "sound_log.h"
 
 static FILE *sLog; /* null: no log */
+static void (*sFunction)(const char *text);
 
 void Sound_SetLog(FILE *file)
 {
     sLog = file;
 }
 
+void Sound_SetLogFunction(void (*function)(const char *text))
+{
+    sFunction = function;
+}
+
 /* The number is the frame of the frame clock, so two runs with the same input give the
    same log. */
 void Sound_Log(const char *format, ...)
 {
+    char text[256];
     va_list args;
 
-    if (sLog == NULL) {
+    if (sLog == NULL && sFunction == NULL) {
         return;
     }
-    fprintf(sLog, "sound: frame %u: ", Clock_StepCount());
     va_start(args, format);
-    vfprintf(sLog, format, args);
+    vsnprintf(text, sizeof(text), format, args);
     va_end(args);
-    fputc('\n', sLog);
+    if (sLog != NULL) {
+        fprintf(sLog, "sound: frame %u: %s\n", Clock_StepCount(), text);
+    }
+    if (sFunction != NULL) {
+        sFunction(text);
+    }
 }
