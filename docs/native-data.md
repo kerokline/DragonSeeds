@@ -822,15 +822,20 @@ dragon-seeds --home=<folder> --disc=<cue> --window
 All that the program writes for the player goes in one folder, `--home`. Its form follows the
 guide of RecompLauncher (`recomplauncher-agent.md` in
 [RecompLauncher-SDK](https://github.com/elripalda/RecompLauncher-SDK), read 2026-12-24), and the
-notes of the owner's BoF3 PC port. With no `--home` and no `--data`, the program uses the folder
-in the variable `RECOMPLAUNCHER_DATA`, which that launcher sets.
+notes of the owner's BoF3 PC port. With no `--home` and no `--data`, the program uses the first of
+these folders that it finds a variable for (owner, 2026-12-24):
+
+1. The folder in `RECOMPLAUNCHER_DATA`, which that launcher sets.
+2. On Windows, `%APPDATA%\DragonSeeds`. On Linux, `$XDG_DATA_HOME/dragon-seeds`, or
+   `~/.local/share/dragon-seeds`.
 
 | Path | What it is |
 |---|---|
 | `cache/<disc>/data/*.json` | The data files of `us` or `jp`. The two discs can be there together. |
 | `cache/<disc>/ready.txt` | The build number of these files. |
 | `cache/ready.txt` | The last disc that is ready. It has one name for the two discs, so a launcher can look for it. |
-| `saves/`, the settings, the logs | Not made yet. They must not go in `cache/`: that launcher does not back it up. |
+| `saves/*.sav` | The saves of the player, one file for each ("The saves", below). |
+| The settings, the logs | Not made yet. They must not go in `cache/`: that launcher does not back it up. |
 
 - **The build number** is a SHA-1 of all that the files get from the program: the objects, their
   types and addresses, and the code map. A new version of the program with other tables makes the
@@ -854,7 +859,43 @@ this file yet, and nobody tried the program with that launcher:
 "start": { "args": ["--home={data}", "--disc={input:game}", "--window"] }
 ```
 
-`start` needs the disc too: the movies, the sound and the archives are not in the data files.
+`start` needs the disc too: the movies, the sound and the archives are not in the data files. The
+file also needs `saves`, with `{data}/saves/*.sav`.
+
+### The saves
+
+Decided (owner, 2026-12-24): the saves of the player are plain files in `saves/`, and not the image
+of a memory card. The owner's BoF3 PC port has one file for each save too.
+
+- **A file is one save.** It has the bytes that the game writes: 8,192 bytes, with the two copies
+  of the save block and their checksums ([`save.md`](save.md)). It has no directory and no other
+  part of a card. Its name is the name that the game gives, for example `BASLUS-00734` and five
+  more characters, with `.sav` after it.
+- **The game sees one card, in slot 1.** At the start, the program makes a card in memory from the
+  files, in the order of their names. After each command of the game, it writes the files that
+  changed, and removes the file of a save that the game deleted. The library and the BIOS model
+  are the same as for a card file, and the game C did not change.
+- **The two discs use the same folder.** The game shows only the files with its own product code.
+- **The limits of a card stay:** 15 saves. With more, the program stops at the start with a
+  message. A window that selects between more saves is a later step.
+- **The safe write is the same as for a card file:** a second file, then the change of its name. If
+  another program changed a save during the game, the program stops and does not write over it.
+- **Slot 2 is empty** without `--card2`. So the trade, the two-player battles with two cards and
+  the forest with a second card still need that option.
+- **`--card1`** uses a card file and not the folder. The compare with PCSX-Redux needs this form.
+  With `--data`, nothing changed: a slot is empty without its option.
+
+**The proof** (2026-12-24, US `SLUS_007.34` and JP `SLPS_015.14`). `native/tests/save_test.py` plays
+three runs two times with the same buttons, with a card file and with the folder: a save over an
+old one (`trophy`), the first save of a new game (`new-save`), and a new start of the program that
+continues with that save and saves again (`reload`). After each run, all saves are the same, byte
+for byte. The card file has a compare with PCSX-Redux for these runs ([`native-plan.md`](native-plan.md)).
+
+**Different from the BoF3 PC port.** Its files have one copy of the block, with no card header. Ours
+keep the header and the second copy, because the checksum includes the header and the game reads
+the file in this form. **Different from a card:** a card has its files in the order of their
+creation. After a new start, the folder has them in the order of their names
+([`DIVERGENCE.md`](DIVERGENCE.md)).
 
 ## json-c
 
@@ -1047,7 +1088,7 @@ list after the table gives the work that each decision adds.
 | Data that the game changes | The loader fills the objects of an overlay at each load of that overlay, as the PS1 does. It fills the exe objects at start. It does not fill them at a soft reset (changed 2026-12-23, [`native-plan.md`](native-plan.md)). |
 | `const` data | A seam macro: `const` on PS1, nothing on a host. |
 | Exe declarations | One shared header for the exe objects. It comes before the data lanes of DM, VS and SM. |
-| The launcher cache | One home folder in the form of RecompLauncher (owner, 2026-12-24): "The home folder". Not decided: the folder that the program uses when nobody gives one. |
+| The launcher cache | One home folder in the form of RecompLauncher (owner, 2026-12-24): "The home folder". With no option, it is a folder for the user, and the saves are plain files in it: "The saves" (owner, 2026-12-24). |
 
 Work that the decisions add:
 

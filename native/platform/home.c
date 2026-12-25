@@ -26,11 +26,40 @@
 
 static int sDiscIsCorrect;
 
-const char *Home_OfLauncher(void)
+/* A variable that is not empty, or null. */
+static const char *Variable(const char *name)
 {
-    const char *home = getenv("RECOMPLAUNCHER_DATA");
+    const char *value = getenv(name);
 
-    return home != NULL && *home != 0 ? home : NULL;
+    return value != NULL && *value != 0 ? value : NULL;
+}
+
+const char *Home_Default(void)
+{
+    static char path[PATH_ROOM];
+    const char *home = Variable("RECOMPLAUNCHER_DATA"), *part = "";
+
+    if (home != NULL) {
+        return home;
+    }
+#ifdef _WIN32
+    home = Variable("APPDATA");
+    part = "/DragonSeeds";
+#else
+    home = Variable("XDG_DATA_HOME");
+    part = "/dragon-seeds";
+    if (home == NULL || home[0] != '/') { /* its specification ignores a relative path */
+        home = Variable("HOME");
+        part = "/.local/share/dragon-seeds";
+    }
+#endif
+    if (home == NULL) {
+        return NULL;
+    }
+    if (snprintf(path, sizeof path, "%s%s", home, part) >= (int)sizeof path) {
+        Platform_Stop("The name of the home folder is too long: %s%s.", home, part);
+    }
+    return path;
 }
 
 /* --------------------------------------------------- the lines for a launcher */
@@ -142,6 +171,15 @@ static void MakeFolder(const char *folder)
     if (stat(folder, &found) != 0 || !S_ISDIR(found.st_mode)) {
         Platform_Stop("The program cannot make the folder %s: %s.", folder, strerror(errno));
     }
+}
+
+const char *Home_SavesFolder(const char *home)
+{
+    static char folder[PATH_ROOM];
+
+    MakePath(folder, home, "saves");
+    MakeFolder(folder);
+    return folder;
 }
 
 static void RemoveFile(const char *path)

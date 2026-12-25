@@ -93,9 +93,18 @@ the result in the doc it belongs to.
      program for the two discs"), and one data file for each group of objects ("8. The
      groups of objects"). The program also checks the
      disc and makes the data files (`--prepare`, [`native-data.md`](native-data.md), "The home folder").
-     Next: the window of the launcher (PLAN, phase 6). It selects the disc, runs the preparation, and
-     sets the controls and the memory cards. Decide these first: the home folder when nobody gives
-     one, and the place of the cards in it (`saves/` is the proposal).
+     The home folder has a default place, and the saves are plain files in its folder `saves/`
+     ("The saves"). Next, in this order:
+     1. A settings file in the home folder: the path of the disc, and the buttons. The buttons are
+        fixed in `native/platform/window.c` now.
+     2. The window of the launcher (PLAN, phase 6), with SDL3 (owner, 2026-12-24). It selects the
+        disc, runs the preparation, sets the controls and starts the game. The owner's BoF3 PC port is
+        the reference (`src/launcher/ui/`). It draws with Dear ImGui on SDL3: decide if we use that
+        library too. Its license is PolyForm Noncommercial, so copy no code without the word of
+        the owner.
+     3. `recomplauncher.json`, and a try with that launcher.
+     Later: a page for the saves (more than 15, or more than one set), and slot 2 for the trade and
+     the two-player battles. Slot 2 is empty without `--card2`.
    - Declarations still disagree between files: 108 of 555 shared functions
      and 3 of 2,311 shared objects. 9 functions mix a pointer and an integer
      (`tools/native/spike.py --version us --cc clang`, 2026-12-24). Each

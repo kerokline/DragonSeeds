@@ -4,6 +4,7 @@
  *   card-test state PREFIX         Check the functions with invented files. PREFIX is the
  *                                  start of the names of the files that the test can write.
  *   card-test busy PREFIX          Save while another program has the file open (Windows).
+ *   card-test saves PREFIX         Check the folder with one file for each save.
  *   card-test stop CASE PREFIX     Do something that must stop the program.
  *   card-test record CASE RECORD FOLDER PREFIX
  *                                  Do the calls of a record from the emulator
@@ -206,6 +207,114 @@ static void CheckState(void)
     Expect("the file after the format", memcmp(ReadData(sPaths[0]), old, 36 * CARD_SECTOR_SIZE), 0);
 }
 
+/* ------------------------------------------------------------------------- saves */
+
+static char sFolder[MOST_PATH];
+
+static void MakeTestFolder(const char *folder)
+{
+#ifdef _WIN32
+    CreateDirectoryA(folder, NULL);
+#else
+    mkdir(folder, 0777);
+#endif
+}
+
+static const char *InFolder(const char *name)
+{
+    static char path[MOST_PATH + 60];
+
+    snprintf(path, sizeof(path), "%s/%s", sFolder, name);
+    return path;
+}
+
+/* An empty folder: remove the files of the last run. */
+static void SetFolder(const char *prefix)
+{
+    static const char *const names[] = { "A.sav", "B.sav", "TEST.sav", "NEW.sav", "bad name.sav", "notes.txt" };
+    char name[20];
+    size_t i;
+
+    snprintf(sFolder, sizeof(sFolder), "%s-saves", prefix);
+    MakeTestFolder(sFolder);
+    for (i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        remove(InFolder(names[i]));
+    }
+    for (i = 0; i < 16; i++) {
+        snprintf(name, sizeof(name), "S%02d.sav", (int)i);
+        remove(InFolder(name));
+    }
+}
+
+/* The size of a file, or -1. Its first bytes go to sData. */
+static int ReadSaveFile(const char *name)
+{
+    FILE *file = fopen(InFolder(name), "rb");
+    int size;
+
+    if (file == NULL) {
+        return -1;
+    }
+    memset(sData, 0, sizeof(sData));
+    size = (int)fread(sData, 1, sizeof(sData), file);
+    fclose(file);
+    return size;
+}
+
+static void CheckSaves(void)
+{
+    static u8 before[MOST_DATA];
+    int count = -1;
+
+    Fill(1, 0x4000);
+    WriteData(InFolder("B.sav"), sData, 0x4000);
+    Fill(2, 0x2000);
+    WriteData(InFolder("A.sav"), sData, 0x2000);
+    WriteData(InFolder("notes.txt"), (const u8 *)"note", 4);
+    CardFile_InsertFolder(0, sFolder);
+    Start();
+    Expect("the card of the folder", (Psx_MemCardAccept(0), Wait()), 3);
+    Expect("MemCardGetDirentry", Psx_MemCardGetDirentry(0, "*", sEntries, &count, 0, 15), 0);
+    Expect("the number of saves", count, 2);
+    Expect("the first name", memcmp(sEntries, "A", 2), 0);
+    Expect("the second name", memcmp(sEntries + ENTRY_SIZE, "B", 2), 0);
+    Expect("the size of the second save", sEntries[ENTRY_SIZE + 0x18] | sEntries[ENTRY_SIZE + 0x19] << 8, 0x4000);
+    memset(sData, 0, sizeof(sData));
+    Expect("the read of two blocks", (Psx_MemCardReadFile(0, "B", sData, 0, 0x4000), Wait()), 0);
+    Expect("the data of two blocks", IsFilled(1, 0x4000), 1);
+
+    /* A new save, and a write in the second half of an old one. */
+    Expect("MemCardCreateFile", Psx_MemCardCreateFile(0, "NEW", 1), 0);
+    Expect("the size of the new file", ReadSaveFile("NEW.sav"), 0x2000);
+    Fill(3, 0x2000);
+    Expect("the write of the new save", (Psx_MemCardWriteFile(0, "NEW", sData, 0, 0x2000), Wait()), 0);
+    Expect("the new file", ReadSaveFile("NEW.sav") == 0x2000 && IsFilled(3, 0x2000), 1);
+    ReadSaveFile("A.sav");
+    memcpy(before, sData, 0x2000);
+    Fill(4, 0x1000);
+    memcpy(before + 0x1000, sData, 0x1000);
+    Expect("the write at 0x1000", (Psx_MemCardWriteFile(0, "A", sData, 0x1000, 0x1000), Wait()), 0);
+    Expect("the file after the write", ReadSaveFile("A.sav") == 0x2000 && memcmp(sData, before, 0x2000) == 0, 1);
+    Expect("the other file", ReadSaveFile("B.sav") == 0x4000 && IsFilled(1, 0x4000), 1);
+    Expect("no second file", ReadSaveFile("A.sav.dragon-seeds-tmp"), -1);
+
+    /* A delete removes one file, and only that one. */
+    Expect("MemCardDeleteFile", Psx_MemCardDeleteFile(0, "B"), 0);
+    Expect("the deleted file", ReadSaveFile("B.sav"), -1);
+    Expect("the file that stays", ReadSaveFile("A.sav"), 0x2000);
+    Expect("the file that is not a save", ReadSaveFile("notes.txt"), 4);
+
+    /* The next start of the program reads the same saves. */
+    CardFile_InsertFolder(1, sFolder);
+    Start();
+    Expect("the card of the second start", (Psx_MemCardAccept(0x10), Wait()), 3);
+    Expect("MemCardGetDirentry again", Psx_MemCardGetDirentry(0x10, "*", sEntries, &count, 0, 15), 0);
+    Expect("the number of saves again", count, 2);
+    memset(sData, 0, sizeof(sData));
+    Expect("the read again", (Psx_MemCardReadFile(0x10, "NEW", sData, 0, 0x2000), Wait()), 0);
+    Expect("the data again", IsFilled(3, 0x2000), 1);
+}
+
 /* -------------------------------------------------------------------------- busy */
 
 #ifdef _WIN32
@@ -290,6 +399,29 @@ static int Stop(const char *name)
         CardFile_Insert(1, again);
     } else if (strcmp(name, "folder") == 0) {
         CardFile_Insert(0, "a folder that is not there/card.mcd");
+    } else if (strncmp(name, "save-", 5) == 0) {
+        int i;
+
+        if (strcmp(name, "save-size") == 0) {
+            WriteData(InFolder("A.sav"), image, 0x2001);
+        } else if (strcmp(name, "save-name") == 0) {
+            WriteData(InFolder("bad name.sav"), image, 0x2000);
+        } else if (strcmp(name, "save-count") == 0) {
+            for (i = 0; i < 16; i++) {
+                char file[20];
+
+                snprintf(file, sizeof(file), "S%02d.sav", i);
+                WriteData(InFolder(file), image, 0x2000);
+            }
+        } else if (strcmp(name, "save-space") == 0) {
+            WriteData(InFolder("A.sav"), image, 0x2000 * 8);
+            WriteData(InFolder("B.sav"), image, 0x2000 * 8);
+        }
+        CardFile_InsertFolder(0, sFolder);
+        Start();
+        /* Another program makes a file with the name of the new save. */
+        WriteData(InFolder("TEST.sav"), image, 0x2000);
+        Psx_MemCardCreateFile(0, "TEST", 1);
     } else if (strcmp(name, "place") == 0) {
         /* A folder with the name of the second file: the program cannot make that file. */
         char temporary[MOST_PATH + 40];
@@ -658,8 +790,14 @@ int main(int argc, char **argv)
         return sErrors != 0;
     }
 #endif
+    if (argc == 3 && strcmp(argv[1], "saves") == 0) {
+        SetFolder(argv[2]);
+        CheckSaves();
+        return sErrors != 0;
+    }
     if (argc == 4 && strcmp(argv[1], "stop") == 0) {
         SetPaths(argv[3]);
+        SetFolder(argv[3]);
         return Stop(argv[2]);
     }
     if (argc == 6 && (strcmp(argv[1], "record") == 0 || strcmp(argv[1], "game") == 0)) {
@@ -667,6 +805,6 @@ int main(int argc, char **argv)
         SetPaths(argv[5]);
         return Record(argv[2], argv[3], argv[4]);
     }
-    printf("Usage: card-test us|jp state PREFIX | stop CASE PREFIX | record|game CASE RECORD FOLDER PREFIX\n");
+    printf("Usage: card-test us|jp state|saves PREFIX | stop CASE PREFIX | record|game CASE RECORD FOLDER PREFIX\n");
     return 2;
 }
