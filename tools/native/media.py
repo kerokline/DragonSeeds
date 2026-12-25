@@ -506,7 +506,7 @@ def main():
     parser.add_argument("--wave", nargs=2, metavar=("NATIVE", "EMULATOR"), help="the two WAV files")
     parser.add_argument("--sheet", help="write the pictures that differ most to this PNG file")
     parser.add_argument("--count", type=int, default=8, help="the pictures in the sheet (default: 8)")
-    parser.add_argument("--unlike", action="store_true", 
+    parser.add_argument("--unlike", action="store_true",
                         help="print only the count of the passes with another time, and the passes that differ")
     parser.add_argument("--agree", type=int, nargs="*", default=[], metavar="PASS",
                         help="these passes agree with the emulator in another try of the native program")
