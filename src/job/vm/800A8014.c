@@ -47,13 +47,13 @@ void Dragon_DrawName(s32 arg0, s32 arg1) {
         n -= 10;
     }
     n *= 3;
-    for (i = 0; i < D_800AA6AC[n].unk2; i++) {
-        Text_DrawGlyph(gSpeciesNames[n][i], D_800AA6AC[n].unk0 + 0x10 + i * 8 + arg0 * 160, 0x70, 3);
+    for (i = 0; i < gSpeciesNamePlaces[n].length; i++) {
+        Text_DrawGlyph(gSpeciesNames[n][i], gSpeciesNamePlaces[n].x + 0x10 + i * 8 + arg0 * 160, 0x70, 3);
     }
-    Text_DrawGlyph(0x5A7, D_800AA6AC[n].unk0 + (s16)(D_800AA6AC[n].unk2 * 8 + 0x10) + arg0 * 160, 0x70, 3);
+    Text_DrawGlyph(0x5A7, gSpeciesNamePlaces[n].x + (s16)(gSpeciesNamePlaces[n].length * 8 + 0x10) + arg0 * 160, 0x70, 3);
     v = gSave[arg0].unk320[arg1].unk2;
     for (i = 0; i < 4; i++) {
-        Text_DrawGlyph(gTypeNames[v][i], D_800AA6AC[n].unk0 + (s16)(D_800AA6AC[n].unk2 * 8 + 0x10) + (s16)(i * 8 + 8) + arg0 * 160, 0x70, 3);
+        Text_DrawGlyph(gTypeNames[v][i], gSpeciesNamePlaces[n].x + (s16)(gSpeciesNamePlaces[n].length * 8 + 0x10) + (s16)(i * 8 + 8) + arg0 * 160, 0x70, 3);
     }
 }
 #endif

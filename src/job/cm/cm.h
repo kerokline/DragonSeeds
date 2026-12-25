@@ -24,7 +24,7 @@ typedef struct {
     s16 h;
     s16 u;
     s16 v;
-    s16 unkC; /* 1 for a frame that is 0x20 higher (Menu_DrawFrame) */
+    s16 tall; /* 1 for a frame that is 0x20 higher (Menu_DrawFrame) */
     s16 unkE;
 } MenuButton;
 LAYOUT_SIZE(MenuButton, 0x10);
@@ -41,38 +41,57 @@ LAYOUT_SIZE(DigitUv, 4);
 #ifndef VERSION_JP
 /* How to draw one species name: the x offset and the number of glyphs. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
+    s16 x;
+    s16 length;
 } NamePlace;
 LAYOUT_SIZE(NamePlace, 4);
 #endif
 
-/* One row of the weapon and reflector tables. */
+/* One weapon. The sale price is a quarter of price. power goes in the damage,
+   and luck is the chance of a critical hit in percent (docs/battle.md). The
+   weight is weight and weightFrac / 100. type is a row of the type names. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} GearStats;
-LAYOUT_SIZE(GearStats, 0xC);
+    s16 price;
+    s16 power;
+    s16 luck;
+    s16 weight;
+    s16 weightFrac;
+    s16 type;
+} WeaponStats;
+LAYOUT_SIZE(WeaponStats, 0xC);
+
+/* One reflector. rate is the reflect percentage, and charges is how many
+   times it reflects in one battle. */
+typedef struct {
+    s16 price;
+    s16 rate;
+    s16 charges;
+    s16 weight;
+    s16 weightFrac;
+    s16 type;
+} ReflectorStats;
+LAYOUT_SIZE(ReflectorStats, 0xC);
 
 /* One dragon of the roster: its kind, its form and its gear. */
 typedef struct {
-    u8 unk0[6]; /* 4: the weapon, 5: the reflector */
+    u8 species;
+    u8 type;
+    u8 stage;
+    u8 path;
+    u8 weapon;
+    u8 reflector;
 } RosterForm;
 LAYOUT_SIZE(RosterForm, 6);
 
 /* The battle values of one dragon of the roster. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
+    s16 weight;
+    s16 weightFrac;
+    s16 hp;
+    s16 special;
+    s16 attacks;
+    s16 muscle;
+    s16 speed;
 } RosterStats;
 LAYOUT_SIZE(RosterStats, 0xE);
 
@@ -167,8 +186,8 @@ extern DISC_CONST char D_8009D7C8[8]; /* a string of 6 bytes, and 2 more */
 extern GlyphS gTypeNames[4][TYPE_NAME_LEN];
 extern GlyphS D_800A1B38[100][GEAR_NAME_LEN];
 extern GlyphS D_800A2498[78][GEAR_NAME_LEN];
-extern GearStats gWeaponStats[101];
-extern GearStats gReflectorStats[79];
+extern WeaponStats gWeaponStats[101];
+extern ReflectorStats gReflectorStats[79];
 extern GlyphS gSpeciesNames[30][SPECIES_NAME_LEN];
 extern s32 gRosterProductIds[32];
 extern GlyphS gRosterNames[ROSTER_LEN][ROSTER_NAME_LEN];
@@ -183,7 +202,7 @@ extern GlyphS D_800A80FC[3][PANEL_MENU_LEN];
 extern MenuButton gMenuButtons[10];
 extern u8 gModelForms[12][6];
 #ifndef VERSION_JP
-extern NamePlace D_800A8244[30];
+extern NamePlace gSpeciesNamePlaces[30];
 #endif
 extern void (*gTeamSteps[4])(void);
 extern Rect16 gPictureRects[7];
@@ -194,8 +213,8 @@ extern GlyphS D_800A83BC[PANEL_END_LEN];
 extern u8 D_800A83DC[3];
 extern u8 gMenuFramePalettes[14];
 extern DigitUv gDigitUv[10];
-extern s32 D_800A8418[3];
-extern s32 D_800A8424[3];
+extern s32 gWeaponGroupStarts[3];
+extern s32 gReflectorGroupStarts[3];
 #ifdef VERSION_JP
 extern u8 D_800A50BC_jp[4];
 #endif

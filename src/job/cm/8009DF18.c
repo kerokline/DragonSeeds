@@ -278,7 +278,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
                 on = 0;
                 id = 0x30;
             }
-            Menu_DrawFrame(on, gMenuButtons[i].x + p * 0xA0, gMenuButtons[i].y, gMenuButtons[i].unkC);
+            Menu_DrawFrame(on, gMenuButtons[i].x + p * 0xA0, gMenuButtons[i].y, gMenuButtons[i].tall);
             Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[i].x + p * 0xA0,
                           gMenuButtons[i].y, gMenuButtons[i].w, gMenuButtons[i].h, gMenuButtons[i].u,
                           gMenuButtons[i].v, 0x3B0, 0x1E0);
@@ -313,7 +313,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
         for (i = 0; i < NAME_LEN; i++) {
             Text_DrawGlyph(gRosterNames[n][i], x + (s16)(i * GLYPH_W + NAME_X), y, 3);
         }
-        id = gRosterForms[n].unk0[0];
+        id = gRosterForms[n].species;
         if (id >= 10) {
             id -= 10;
         }
@@ -323,29 +323,29 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
             Text_DrawGlyph(gSpeciesNames[id][i], x + i * 16, y + 0x10, 3);
         }
         Text_DrawGlyph(0x5A7, x + 0x50, y + 0x10, 3);
-        id = gRosterForms[n].unk0[1];
+        id = gRosterForms[n].type;
         Text_DrawGlyph(gTypeNames[id][0], x + 0x58, y + 0x10, 3);
         Text_DrawGlyph(0x4AB, x + 0x68, y + 0x10, 3);
 #else
-        for (i = 0; i < D_800A8244[id].unk2; i++) {
-            Text_DrawGlyph(gSpeciesNames[id][i], D_800A8244[id].unk0 + x + i * 8, y + 0x10, 3);
+        for (i = 0; i < gSpeciesNamePlaces[id].length; i++) {
+            Text_DrawGlyph(gSpeciesNames[id][i], gSpeciesNamePlaces[id].x + x + i * 8, y + 0x10, 3);
         }
-        Text_DrawGlyph(0x5A7, D_800A8244[id].unk0 + x + D_800A8244[id].unk2 * 8, y + 0x10, 3);
-        type = gRosterForms[n].unk0[1];
+        Text_DrawGlyph(0x5A7, gSpeciesNamePlaces[id].x + x + gSpeciesNamePlaces[id].length * 8, y + 0x10, 3);
+        type = gRosterForms[n].type;
         for (j = 0; j < 4; j++) {
             Text_DrawGlyph(gTypeNames[type][j],
-                           D_800A8244[id].unk0 + x + D_800A8244[id].unk2 * 8 + (s16)(j * 8 + 8),
+                           gSpeciesNamePlaces[id].x + x + gSpeciesNamePlaces[id].length * 8 + (s16)(j * 8 + 8),
                            y + 0x10, 3);
         }
 #endif
-        Text_DrawNumber(gRosterStats[n].unk4, x + STAT_X, y + 0x20, 3);
+        Text_DrawNumber(gRosterStats[n].hp, x + STAT_X, y + 0x20, 3);
         Text_DrawNumber(Team_CalcStat(0, n), x + STAT_X, y + 0x30, 3);
-        Text_DrawNumber(gRosterStats[n].unkC, x + STAT_X, y + 0x40, 3);
-        Text_DrawNumber(gRosterStats[n].unk6, x + STAT_X, y + 0x50, 3);
-        Text_DrawNumber(gRosterStats[n].unk8, x + STAT_X - 8, y + 0x60, 2);
-        j = gRosterForms[n].unk0[5];
-        Text_DrawNumber(gReflectorStats[j].unk2, x + STAT_X - 0x10, y + 0x70, 3);
-        Text_DrawNumber(gReflectorStats[j].unk4, x + STAT_X - 8, y + 0x80, 2);
+        Text_DrawNumber(gRosterStats[n].speed, x + STAT_X, y + 0x40, 3);
+        Text_DrawNumber(gRosterStats[n].special, x + STAT_X, y + 0x50, 3);
+        Text_DrawNumber(gRosterStats[n].attacks, x + STAT_X - 8, y + 0x60, 2);
+        j = gRosterForms[n].reflector;
+        Text_DrawNumber(gReflectorStats[j].rate, x + STAT_X - 0x10, y + 0x70, 3);
+        Text_DrawNumber(gReflectorStats[j].charges, x + STAT_X - 8, y + 0x80, 2);
     }
 
     if (flags & 0x20) {

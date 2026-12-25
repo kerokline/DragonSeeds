@@ -18,8 +18,8 @@ GlyphS D_800F6DF4[4][TYPE_NAME_LEN] DISC_INIT(D_800F6DF4, NAMES);
 GlyphS gShopWeaponNames[100][GEAR_NAME_LEN] DISC_INIT(gShopWeaponNames, NAMES);
 GlyphS gShopReflectorNames[78][GEAR_NAME_LEN]
     DISC_INIT(gShopReflectorNames, NAMES);
-GearStats gShopWeaponStats[101] DISC_INIT(gShopWeaponStats, STATS);
-GearStats gShopReflectorStats[79] DISC_INIT(gShopReflectorStats, STATS);
+WeaponStats gShopWeaponStats[101] DISC_INIT(gShopWeaponStats, STATS);
+ReflectorStats gShopReflectorStats[79] DISC_INIT(gShopReflectorStats, STATS);
 u8 gWeaponShopSale DISC_INIT(gWeaponShopSale, STATE);
 u8 gShopGearKind DISC_INIT(gShopGearKind, STATE);
 /* The gear that the shop sells: one row for each class. WeaponShop_Init
@@ -29,7 +29,7 @@ u8 gShopReflectorStock[3][8] DISC_INIT(gShopReflectorStock, STATE);
 GlyphS D_800F8780[3][34] DISC_INIT(D_800F8780, TEXT);
 GlyphS D_800F884C[3][GEAR_LINE_LEN] DISC_INIT(D_800F884C, TEXT);
 /* The first weapon and the first reflector of each class. */
-u8 D_800F8920[2][3] DISC_INIT(D_800F8920, STATS);
+u8 gShopRowStarts[2][3] DISC_INIT(gShopRowStarts, STATS);
 u8 gEndingStep DISC_INIT(gEndingStep, STATE);
 /* The lines of the ending: the file number and the picture number of each
    one (Ending_ScrollText). */

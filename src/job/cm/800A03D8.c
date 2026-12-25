@@ -106,10 +106,10 @@ s32 Team_RunRoundPanel(s32 p, s32 noInput) {
         for (j = 0; j < 2; j++) {
             if (j == gTeamPanels[p].unk10) {
                 Menu_DrawFrame(1, gMenuButtons[j + 2].x + p * 0xA0, gMenuButtons[j + 2].y,
-                              gMenuButtons[j + 2].unkC);
+                              gMenuButtons[j + 2].tall);
             } else {
                 Menu_DrawFrame(0, gMenuButtons[j + 2].x + p * 0xA0, gMenuButtons[j + 2].y,
-                              gMenuButtons[j + 2].unkC);
+                              gMenuButtons[j + 2].tall);
             }
             Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[j + 2].x + p * 0xA0, gMenuButtons[j + 2].y,
                           gMenuButtons[j + 2].w, gMenuButtons[j + 2].h, gMenuButtons[j + 2].u, gMenuButtons[j + 2].v, 0x3B0, 0x1E0);

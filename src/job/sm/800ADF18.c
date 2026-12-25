@@ -103,17 +103,17 @@ s32 Ending_Run(s32 arg0);
     gSave[1].unk320[0].unk2 = type; \
     gSave[1].unk320[0].unk28[0] = stage; \
     gSave[1].unk320[0].unk28[1] = path; \
-    gSave[1].unk320[0].unk36 = stats[row].unk0; \
-    gSave[1].unk320[0].unk38 = stats[row].unk2; \
-    gSave[1].unk320[0].unk3A = stats[row].unk4; \
+    gSave[1].unk320[0].unk36 = stats[row].weight; \
+    gSave[1].unk320[0].unk38 = stats[row].weightFrac; \
+    gSave[1].unk320[0].unk3A = stats[row].hp; \
     gSave[1].unk320[0].unk3C = 0; \
-    gSave[1].unk320[0].unk3E = stats[row].unk6; \
+    gSave[1].unk320[0].unk3E = stats[row].speed; \
     gSave[1].unk320[0].unk40 = 0; \
-    gSave[1].unk320[0].unk42 = stats[row].unk8; \
+    gSave[1].unk320[0].unk42 = stats[row].muscle; \
     gSave[1].unk320[0].unk44 = 0; \
-    gSave[1].unk320[0].unk46 = stats[row].unkA; \
+    gSave[1].unk320[0].unk46 = stats[row].special; \
     gSave[1].unk320[0].unk48 = 0; \
-    gSave[1].unk320[0].unk60 = stats[row].unkC; \
+    gSave[1].unk320[0].unk60 = stats[row].attacks; \
     weight = gSave[1].unk320[0].unk36 * 100 + gSave[1].unk320[0].unk38; \
     i = gTournamentStatSpread[gBattleCtx[2]][0] * 100 + spr; \
     weight += Rng_Range(i + 1); \
@@ -134,8 +134,8 @@ s32 Ending_Run(s32 arg0);
     gSave[1].unk320[0].unk46 += i; \
     i = Rng_Range(gTournamentStatSpread[gBattleCtx[2]][6] + 1); \
     gSave[1].unk320[0].unk60 += i; \
-    gSave[1].unk320[0].unk6F[0].unk0 = Tournament_PickGear(0, stats[row].unkE); \
-    gSave[1].unk320[0].unk6F[1].unk0 = Tournament_PickGear(1, stats[row].unkE); \
+    gSave[1].unk320[0].unk6F[0].unk0 = Tournament_PickGear(0, stats[row].gearTier); \
+    gSave[1].unk320[0].unk6F[1].unk0 = Tournament_PickGear(1, stats[row].gearTier); \
     Dragon_CalcDamageEvasion(1, 0); \
     switch (gModelForms[path][stage]) { \
     case 9: \
@@ -153,14 +153,14 @@ s32 Ending_Run(s32 arg0);
 #define SETUP_FIGHTER(n) \
     gSave[n].unk320[0].unk7C = gSave[n].unk320[0].unk1; \
     gSave[n].unk320[0].unk7E = gModelForms[gSave[n].unk320[0].unk28[1]][gSave[n].unk320[0].unk28[0]]; \
-    gSave[n].unk320[0].unk6F[0].unk1 = gWeaponStats[gSave[n].unk320[0].unk6F[0].unk0].unk2; \
-    gSave[n].unk320[0].unk6F[0].unk3 = gWeaponStats[gSave[n].unk320[0].unk6F[0].unk0].unk4; \
+    gSave[n].unk320[0].unk6F[0].unk1 = gWeaponStats[gSave[n].unk320[0].unk6F[0].unk0].power; \
+    gSave[n].unk320[0].unk6F[0].unk3 = gWeaponStats[gSave[n].unk320[0].unk6F[0].unk0].luck; \
     gSave[n].unk320[0].unk6F[0].unk4 = Gear_Level(0, gSave[n].unk320[0].unk6F[0].unk0); \
-    gSave[n].unk320[0].unk6F[0].unk5 = gWeaponStats[gSave[n].unk320[0].unk6F[0].unk0].unkA; \
-    gSave[n].unk320[0].unk6F[1].unk1 = gReflectorStats[gSave[n].unk320[0].unk6F[1].unk0].unk2; \
-    gSave[n].unk320[0].unk6F[1].unk3 = gReflectorStats[gSave[n].unk320[0].unk6F[1].unk0].unk4; \
+    gSave[n].unk320[0].unk6F[0].unk5 = gWeaponStats[gSave[n].unk320[0].unk6F[0].unk0].type; \
+    gSave[n].unk320[0].unk6F[1].unk1 = gReflectorStats[gSave[n].unk320[0].unk6F[1].unk0].rate; \
+    gSave[n].unk320[0].unk6F[1].unk3 = gReflectorStats[gSave[n].unk320[0].unk6F[1].unk0].charges; \
     gSave[n].unk320[0].unk6F[1].unk4 = Gear_Level(1, gSave[n].unk320[0].unk6F[1].unk0); \
-    gSave[n].unk320[0].unk6F[1].unk5 = gReflectorStats[gSave[n].unk320[0].unk6F[1].unk0].unkA;
+    gSave[n].unk320[0].unk6F[1].unk5 = gReflectorStats[gSave[n].unk320[0].unk6F[1].unk0].type;
 
 /* The battle context at the start of a match with no choice. */
 #define CTX_START(cls, rank, prize) \

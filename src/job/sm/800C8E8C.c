@@ -90,8 +90,8 @@ void JunkShop_BuyGear(void) {
                     gJunkShopStep = 0x8000000A;
                     switch (gShopGearKind & 1) {
                     case 0:
-                        if (gSave[0].unk224 >= gJunkWeaponStats[gShopGearIndex].unk0) {
-                            gSave[0].unk224 -= gJunkWeaponStats[gShopGearIndex].unk0;
+                        if (gSave[0].unk224 >= gJunkWeaponStats[gShopGearIndex].price) {
+                            gSave[0].unk224 -= gJunkWeaponStats[gShopGearIndex].price;
                             Snd_PlaySe(9);
                         } else {
                             gDlgText = D_800FEA10;
@@ -100,8 +100,8 @@ void JunkShop_BuyGear(void) {
                         }
                         break;
                     case 1:
-                        if (gSave[0].unk224 >= gJunkReflectorStats[gShopGearIndex].unk0) {
-                            gSave[0].unk224 -= gJunkReflectorStats[gShopGearIndex].unk0;
+                        if (gSave[0].unk224 >= gJunkReflectorStats[gShopGearIndex].price) {
+                            gSave[0].unk224 -= gJunkReflectorStats[gShopGearIndex].price;
                             Snd_PlaySe(9);
                         } else {
                             gDlgText = D_800FEA10;

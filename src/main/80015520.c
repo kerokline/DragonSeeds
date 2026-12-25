@@ -8,7 +8,7 @@ void GsSetOrign(s32 a, s32 b);
 void PutDispEnv(DISPENV *env);
 
 /* US 0x80015520: set the screen size for a mode from the table at
- * D_80051910, then set up the display. The height is read after the first
+ * gScreenSizes, then set up the display. The height is read after the first
  * store of the width: that order gives the retail schedule. */
 void Gfx_SetScreenMode(u32 mode) {
     s32 w;
@@ -18,9 +18,9 @@ void Gfx_SetScreenMode(u32 mode) {
         return;
     }
     if (mode < 10) {
-        w = D_80051910[mode].w;
+        w = gScreenSizes[mode].w;
         D_8008A828[0] = w;
-        h = D_80051910[mode].h;
+        h = gScreenSizes[mode].h;
         D_8008A828[1] = w;
         D_8008A838[0] = w;
         D_8008A838[1] = w;

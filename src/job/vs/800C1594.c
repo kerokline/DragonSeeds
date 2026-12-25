@@ -50,8 +50,8 @@ void Hud_Draw(void) {
         GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 2);
     }
     Tex_SetSprite(0, &gSprites[0], 1, 1);
-    gSprites[0].x = (D_8009E4E0[gBattleState[2]][1] * rsin(gBattleState[16]) >> 12) - 8;
-    gSprites[0].y = (D_8009E4E0[gBattleState[2]][0] * rcos(gBattleState[16]) >> 12) - 0x5C;
+    gSprites[0].x = (gRangeMarkOrbits[gBattleState[2]][1] * rsin(gBattleState[16]) >> 12) - 8;
+    gSprites[0].y = (gRangeMarkOrbits[gBattleState[2]][0] * rcos(gBattleState[16]) >> 12) - 0x5C;
     size = 0x10;
     gSprites[0].w = size;
     gSprites[0].h = size;
@@ -62,8 +62,8 @@ void Hud_Draw(void) {
     gSprites[0].b = (u32)(rsin(ANG_HI) + 0x1000) >> 6;
     gSprites[0].cy += 4;
     GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
-    gSprites[0].x = (D_8009E4E0[gBattleState[2]][1] * rsin(gBattleState[16] + 0x800) >> 12) - 8;
-    gSprites[0].y = (D_8009E4E0[gBattleState[2]][0] * rcos(gBattleState[16] + 0x800) >> 12) - 0x5C;
+    gSprites[0].x = (gRangeMarkOrbits[gBattleState[2]][1] * rsin(gBattleState[16] + 0x800) >> 12) - 8;
+    gSprites[0].y = (gRangeMarkOrbits[gBattleState[2]][0] * rcos(gBattleState[16] + 0x800) >> 12) - 0x5C;
     GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
     gBattleState[16] = (gBattleState[16] + 0xB00040) & 0xFFF0FFF;
     Tex_SetSprite(SPR_GAUGE, &gSprites[0], 1, 0);

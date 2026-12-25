@@ -831,31 +831,31 @@ void Training_Run(void) {
         case 2:
             gSave[0].unk320[0].unk7C = gSave[0].unk320[0].unk1;
             gSave[0].unk320[0].unk7E = gModelForms[gSave[0].unk320[0].unk28[1]][gSave[0].unk320[0].unk28[0]];
-            gSave[0].unk320[0].unk6F[0].unk1 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk2;
-            gSave[0].unk320[0].unk6F[0].unk3 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk4;
+            gSave[0].unk320[0].unk6F[0].unk1 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].power;
+            gSave[0].unk320[0].unk6F[0].unk3 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].luck;
             cls = 0;
             for (j = 1; j < 3; j++) {
-                if (gSave[0].unk320[0].unk6F[0].unk0 >= D_800E4F20[j]) {
+                if (gSave[0].unk320[0].unk6F[0].unk0 >= gWeaponGroupStarts[j]) {
                     cls++;
                 }
             }
             printf(D_8009DE64, cls);
             j = gSave[0].unk320[0].unk6F[1].unk0;
             gSave[0].unk320[0].unk6F[0].unk4 = cls;
-            gSave[0].unk320[0].unk6F[0].unk5 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unkA;
-            gSave[0].unk320[0].unk6F[1].unk1 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk2;
+            gSave[0].unk320[0].unk6F[0].unk5 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].type;
+            gSave[0].unk320[0].unk6F[1].unk1 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].rate;
             do { /* REFACTOR(layout) */
-                gSave[0].unk320[0].unk6F[1].unk3 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk4;
+                gSave[0].unk320[0].unk6F[1].unk3 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].charges;
                 cls = 0;
             } while (0);
             for (k = 1; k < 3; k++) {
-                if (j >= D_800E4F38[k]) {
+                if (j >= gReflectorGroupStarts[k]) {
                     cls++;
                 }
             }
             printf(D_8009DE6C, cls);
             gSave[0].unk320[0].unk6F[1].unk4 = cls;
-            gSave[0].unk320[0].unk6F[1].unk5 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unkA;
+            gSave[0].unk320[0].unk6F[1].unk5 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].type;
             gSave[1].unk320[0] = gSave[0].unk320[0];
             gBattleSetup.unk0 = 1;
             gBattleSetup.unk2 = 1;

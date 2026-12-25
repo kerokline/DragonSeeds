@@ -7,7 +7,7 @@ void GsInit3D(void);
 void GsSetOrign(s32 a, s32 b);
 
 /* US 0x8001365C: set the draw and display offsets of the two buffers and the
- * screen size from entry 1 of the table at D_80051910, then set up the
+ * screen size from entry 1 of the table at gScreenSizes, then set up the
  * display. Each store reads the table: an s32 local for the width gives
  * another schedule. */
 void Gfx_InitDisplay(void) {
@@ -19,19 +19,19 @@ void Gfx_InitDisplay(void) {
     D_8008A968[0] = 0;
     D_8008A978[0] = 0;
     D_8008A968[1] = 0;
-    D_8008A978[1] = D_80051910[1].h;
+    D_8008A978[1] = gScreenSizes[1].h;
     D_8008A980[0] = 0;
     D_8008A990[0] = 0;
     D_8008A980[1] = 0;
-    D_8008A990[1] = D_80051910[1].h;
-    D_8008A828[0] = D_80051910[1].w;
-    D_8008A830[0] = D_80051910[1].h;
-    D_8008A828[1] = D_80051910[1].w;
-    D_8008A830[1] = D_80051910[1].h;
-    D_8008A838[0] = D_80051910[1].w;
-    D_8008A840[0] = D_80051910[1].h;
-    D_8008A838[1] = D_80051910[1].w;
-    D_8008A840[1] = D_80051910[1].h;
+    D_8008A990[1] = gScreenSizes[1].h;
+    D_8008A828[0] = gScreenSizes[1].w;
+    D_8008A830[0] = gScreenSizes[1].h;
+    D_8008A828[1] = gScreenSizes[1].w;
+    D_8008A830[1] = gScreenSizes[1].h;
+    D_8008A838[0] = gScreenSizes[1].w;
+    D_8008A840[0] = gScreenSizes[1].h;
+    D_8008A838[1] = gScreenSizes[1].w;
+    D_8008A840[1] = gScreenSizes[1].h;
     gScreenCenterX = D_8008A828[0] >> 1;
     gScreenCenterY = D_8008A830[0] >> 1;
     D_8005AC38 = D_8008A830[0] / 480;

@@ -30,7 +30,7 @@ void Battle_EnterCommands(void) {
         gFighterStats[1].unk34 = -1;
         gBattlePhase &= 0x7FFFFFFF;
         gCamOrbitMotion = 0;
-        gBattleState[1] = D_8009E3AC[D_800EE0E8[2]] * 30;
+        gBattleState[1] = gBattleTimeLimits[D_800EE0E8[2]] * 30;
         gBattleState[26] = 30;
         gBattleState[17] = 0;
         gBattleState[27] = 0;
@@ -266,7 +266,7 @@ void Battle_EnterCommands(void) {
         gBattleState[26] = 30;
         gBattleState[17] = 0;
         gBattleState[27] = 0;
-        gBattleState[1] = D_8009E3AC[D_800EE0E8[2]] * 30;
+        gBattleState[1] = gBattleTimeLimits[D_800EE0E8[2]] * 30;
         gBattleState[15] = gBattleState[2] + (gBattleState[2] << 16);
     }
     n[1] = 0;

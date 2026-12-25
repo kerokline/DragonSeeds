@@ -360,15 +360,15 @@ void TownMap_Run(void) {
     D_8010D190[1] = 0;
     D_8010D190[0] = 0;
     Sprite_Set(1, 0, 0x2C0, 0x100, 0,
-                  D_800E4B6C[gSceneState[0]][0] + D_8010D190[0],
-                  D_800E4B6C[gSceneState[0]][1] + D_8010D190[1],
-                  D_800E4B6C[gSceneState[0]][2], D_800E4B6C[gSceneState[0]][3],
-                  D_800E4B6C[gSceneState[0]][4], D_800E4B6C[gSceneState[0]][5],
+                  gTownLabelSprites[gSceneState[0]][0] + D_8010D190[0],
+                  gTownLabelSprites[gSceneState[0]][1] + D_8010D190[1],
+                  gTownLabelSprites[gSceneState[0]][2], gTownLabelSprites[gSceneState[0]][3],
+                  gTownLabelSprites[gSceneState[0]][4], gTownLabelSprites[gSceneState[0]][5],
                   0x380, 0x1E8);
     GsSortSprite(&gSprites[1], &gOt3[gActiveBuffer], 0);
     for (i = 0; i < 8; i++) {
-        x = D_800E4BCC[i][0];
-        y = D_800E4BCC[i][1];
+        x = gTownMarkPos[i][0];
+        y = gTownMarkPos[i][1];
         if (i == gSceneState[0]) {
             Sprite_Set(2, 0, 0x380, TM_MARK_Y, 0, x, y, 8, 8, 0, TM_MARK_V, 0x380, 0x1EE);
         } else {

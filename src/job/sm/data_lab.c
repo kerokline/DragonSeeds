@@ -29,7 +29,7 @@ u8 D_80100BFC[4][4] DISC_INIT(D_80100BFC, SPRITE);
 u8 D_80100C0C[4][4] DISC_INIT(D_80100C0C, SPRITE);
 u8 D_80100C1C[4][4] DISC_INIT(D_80100C1C, SPRITE);
 /* The model of each kind and stage again. The bytes are those of gModelForms. */
-u8 D_80100C2C[12][6] DISC_INIT(D_80100C2C, STATS);
+u8 gBreedModelForms[12][6] DISC_INIT(gBreedModelForms, STATS);
 void (*gLabRoomFuncs[5])(void) DISC_INIT(gLabRoomFuncs, FUNCTIONS);
 void (*gReceptionSteps[4])(void) DISC_INIT(gReceptionSteps, FUNCTIONS);
 void (*gBreedSteps[8])(void) DISC_INIT(gBreedSteps, FUNCTIONS);

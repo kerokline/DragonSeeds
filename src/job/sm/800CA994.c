@@ -49,7 +49,7 @@ void JunkShop_DrawGearOffer(void) {
                                   (s16)(gPanelBox.x + (s16)(j * ITEM_W + 0xA0)), 0x98,
                                   0x20001);
                 }
-                Shop_DrawNumber(gJunkWeaponStats[gShopGearIndex].unk0,
+                Shop_DrawNumber(gJunkWeaponStats[gShopGearIndex].price,
                               (s16)(gPanelBox.x + 0x120), 0x98, 0x80);
                 break;
             case 1:
@@ -63,7 +63,7 @@ void JunkShop_DrawGearOffer(void) {
                                   (s16)(gPanelBox.x + (s16)(j * ITEM_W + 0xA0)), 0x98,
                                   0x20001);
                 }
-                Shop_DrawNumber(gJunkReflectorStats[gShopGearIndex].unk0,
+                Shop_DrawNumber(gJunkReflectorStats[gShopGearIndex].price,
                               (s16)(gPanelBox.x + 0x120), 0x98, 0x80);
                 break;
             }

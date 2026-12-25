@@ -10,14 +10,14 @@ s32 Gear_Level(s32 arg0, s32 arg1) {
 
     if (arg0 == 0) {
         for (i = 1; i < 3; i++) {
-            if (arg1 >= D_800E4F20[i]) {
+            if (arg1 >= gWeaponGroupStarts[i]) {
                 n++;
             }
         }
         printf(D_8009DE64, n);
     } else {
         for (i = 1; i < 3; i++) {
-            if (arg1 >= D_800E4F38[i]) {
+            if (arg1 >= gReflectorGroupStarts[i]) {
                 n++;
             }
         }

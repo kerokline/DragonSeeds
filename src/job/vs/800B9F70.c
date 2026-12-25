@@ -67,12 +67,12 @@ void Battle_Intro(void) {
         gCamMode = 0;
         s = gBattleState[20] >= 0x1E;
         Tex_SetSprite(3, &gSprites[0], 0, 0);
-        gSprites[0].x = D_8009E2F4[s].unk0;
-        gSprites[0].y = D_8009E2F4[s].unk2;
-        gSprites[0].w = D_8009E2F4[s].unk4;
-        gSprites[0].h = D_8009E2F4[s].unk6;
-        gSprites[0].u += D_8009E2F4[s].unk8;
-        gSprites[0].v += D_8009E2F4[s].unkA;
+        gSprites[0].x = gIntroPanels[s].x;
+        gSprites[0].y = gIntroPanels[s].y;
+        gSprites[0].w = gIntroPanels[s].w;
+        gSprites[0].h = gIntroPanels[s].h;
+        gSprites[0].u += gIntroPanels[s].u;
+        gSprites[0].v += gIntroPanels[s].v;
         GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 2);
         if (++gBattleState[20] >= 0x3C) {
             gBattlePhase = 0x80000003;

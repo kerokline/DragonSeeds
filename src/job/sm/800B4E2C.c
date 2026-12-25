@@ -51,7 +51,7 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
         GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 3);
     }
     if (arg6 < 3) {
-        Sprite_Set(5, 0, 0x340, 0x100, 0, arg1 + D_800F0C88[gBattleCtx[2]][0], arg2 + arg6 * 0x30 + arg7, D_800F0B54[gBattleCtx[2]][0], D_800F0B54[gBattleCtx[2]][1], D_800F0B54[gBattleCtx[2]][2], D_800F0B54[gBattleCtx[2]][3], 0x380, 0x1E5);
+        Sprite_Set(5, 0, 0x340, 0x100, 0, arg1 + gTournamentClassPlaces[gBattleCtx[2]][0], arg2 + arg6 * 0x30 + arg7, D_800F0B54[gBattleCtx[2]][0], D_800F0B54[gBattleCtx[2]][1], D_800F0B54[gBattleCtx[2]][2], D_800F0B54[gBattleCtx[2]][3], 0x380, 0x1E5);
         GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 3);
         if (gBattleCtx[2] == 0) {
             if (gBattleCtx[3] != 0) {
@@ -67,7 +67,7 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
                 GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 3);
             }
         } else {
-            Sprite_Set(5, 0, 0x340, 0x100, 0, arg1 + D_800F0C88[gBattleCtx[2]][0] + D_800F0C88[gBattleCtx[2]][1], arg2 + arg6 * 0x30 + arg7, 0x10, 0x18, D_800F0B54[5][2] + gBattleCtx[3] * 16, D_800F0B54[5][3], 0x380, 0x1E5);
+            Sprite_Set(5, 0, 0x340, 0x100, 0, arg1 + gTournamentClassPlaces[gBattleCtx[2]][0] + gTournamentClassPlaces[gBattleCtx[2]][1], arg2 + arg6 * 0x30 + arg7, 0x10, 0x18, D_800F0B54[5][2] + gBattleCtx[3] * 16, D_800F0B54[5][3], 0x380, 0x1E5);
             GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 3);
         }
     }
@@ -96,7 +96,7 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
            argument store before the load of D_8010D230[8], as retail does. */
         /* REFACTOR(sptr): retail adds the address of the row as the second
            operand. The row address is an integer of pointer size here. */
-        tb = D_800F0C4C;
+        tb = gOpponentNamePlaces;
         Sprite_Set(5, 0, w, 0x100, 0, arg1 + *(u8 *)(D_8010D230[7] * 2 + (sptr)(row1 = tb + D_8010D230[8])), arg2 + arg5 * 0x30 + 0x18,
                       D_800F0B54[D_8010D230[8] * 3 + (D_8010D230[7] + k)][0], D_800F0B54[D_8010D230[8] * 3 + (D_8010D230[7] + k)][1], D_800F0B54[D_8010D230[8] * 3 + (D_8010D230[7] + k)][2], D_800F0B54[D_8010D230[8] * 3 + (D_8010D230[7] + k)][3], 0x380, 0x1E5);
         GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 4);
@@ -178,10 +178,10 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
         GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 3);
     }
     if (arg6 < 3) {
-        Sprite_Set(5, 0, 0x340, 0x100, 0, arg1 + D_800F0C88[gBattleCtx[2]][0], arg2 + arg6 * 0x30 + arg7, D_800F0B54[gBattleCtx[2]][0], D_800F0B54[gBattleCtx[2]][1], D_800F0B54[gBattleCtx[2]][2], D_800F0B54[gBattleCtx[2]][3], 0x380, 0x1E5);
+        Sprite_Set(5, 0, 0x340, 0x100, 0, arg1 + gTournamentClassPlaces[gBattleCtx[2]][0], arg2 + arg6 * 0x30 + arg7, D_800F0B54[gBattleCtx[2]][0], D_800F0B54[gBattleCtx[2]][1], D_800F0B54[gBattleCtx[2]][2], D_800F0B54[gBattleCtx[2]][3], 0x380, 0x1E5);
         GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 3);
         if (gBattleCtx[2] != 0) {
-            Sprite_Set(5, 0, 0x340, 0x100, 0, arg1 + D_800F0C88[gBattleCtx[2]][0] + D_800F0B54[gBattleCtx[2]][0], arg2 + arg6 * 0x30 + arg7, 0x30, 0x18, 0x30, 0, 0x380, 0x1E5);
+            Sprite_Set(5, 0, 0x340, 0x100, 0, arg1 + gTournamentClassPlaces[gBattleCtx[2]][0] + D_800F0B54[gBattleCtx[2]][0], arg2 + arg6 * 0x30 + arg7, 0x30, 0x18, 0x30, 0, 0x380, 0x1E5);
             GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 3);
         }
         if (gBattleCtx[2] == 0) {
@@ -200,7 +200,7 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
                 GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 3);
             }
         } else {
-            Sprite_Set(5, 0, 0x340, 0x100, 0, arg1 + D_800F0C88[gBattleCtx[2]][0] + D_800F0B54[gBattleCtx[2]][0] + 0x30, arg2 + arg6 * 0x30 + arg7, 0x10, 0x18, D_800F0B54[5][2] + gBattleCtx[3] * 16, D_800F0B54[5][3], 0x380, 0x1E5);
+            Sprite_Set(5, 0, 0x340, 0x100, 0, arg1 + gTournamentClassPlaces[gBattleCtx[2]][0] + D_800F0B54[gBattleCtx[2]][0] + 0x30, arg2 + arg6 * 0x30 + arg7, 0x10, 0x18, D_800F0B54[5][2] + gBattleCtx[3] * 16, D_800F0B54[5][3], 0x380, 0x1E5);
             GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 3);
         }
     }
@@ -221,13 +221,13 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
         if (D_8010D230[8] < 8) {
             w = 0x340;
         }
-        Sprite_Set(5, 0, w, 0x100, 0, arg1 + D_800F0C4C[0][D_8010D230[8] * 3 + D_8010D230[7]][0], arg2 + arg5 * 0x30 + 0x18,
+        Sprite_Set(5, 0, w, 0x100, 0, arg1 + gOpponentNamePlaces[0][D_8010D230[8] * 3 + D_8010D230[7]][0], arg2 + arg5 * 0x30 + 0x18,
                       D_800F0B54[D_8010D230[8] * 3 + (D_8010D230[7] + k)][0], D_800F0B54[D_8010D230[8] * 3 + (D_8010D230[7] + k)][1], D_800F0B54[D_8010D230[8] * 3 + (D_8010D230[7] + k)][2], D_800F0B54[D_8010D230[8] * 3 + (D_8010D230[7] + k)][3], 0x380, 0x1E5);
         GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 4);
-        Sprite_Set(5, 0, 0x300, 0x100, 0, arg1 + ((u8 *)D_800F0C4C)[D_8010D230[8] * 6 + D_8010D230[7] * 2] + ((u8 *)D_800F0C4C)[(D_8010D230[8] * 6 + k1) + D_8010D230[7] * 2], arg2 + arg5 * 0x30 + 0x18,
+        Sprite_Set(5, 0, 0x300, 0x100, 0, arg1 + ((u8 *)gOpponentNamePlaces)[D_8010D230[8] * 6 + D_8010D230[7] * 2] + ((u8 *)gOpponentNamePlaces)[(D_8010D230[8] * 6 + k1) + D_8010D230[7] * 2], arg2 + arg5 * 0x30 + 0x18,
                       D_800F0B54[11][0], D_800F0B54[11][1], D_800F0B54[11][2], D_800F0B54[11][3], 0x380, 0x1E5);
         GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 4);
-        Sprite_Set(5, 0, 0x300, 0x100, 0, arg1 + ((u8 *)D_800F0C4C)[D_8010D230[8] * 6 + D_8010D230[7] * 2] + ((u8 *)D_800F0C4C)[(D_8010D230[8] * 6 + k1) + D_8010D230[7] * 2] + 0x10, arg2 + arg5 * 0x30 + 0x18,
+        Sprite_Set(5, 0, 0x300, 0x100, 0, arg1 + ((u8 *)gOpponentNamePlaces)[D_8010D230[8] * 6 + D_8010D230[7] * 2] + ((u8 *)gOpponentNamePlaces)[(D_8010D230[8] * 6 + k1) + D_8010D230[7] * 2] + 0x10, arg2 + arg5 * 0x30 + 0x18,
                       D_800F0B54[D_8010D230[9] + 12][0], D_800F0B54[D_8010D230[9] + 12][1], D_800F0B54[D_8010D230[9] + 12][2], D_800F0B54[D_8010D230[9] + 12][3], 0x380, 0x1E5);
         GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 4);
     }

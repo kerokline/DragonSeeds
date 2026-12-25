@@ -13,9 +13,9 @@ GlyphS gTypeNames[4][TYPE_NAME_LEN] DISC_INIT(gTypeNames, NAMES);
 GlyphS gWeaponNames[100][GEAR_NAME_LEN] DISC_INIT(gWeaponNames, NAMES);
 GlyphS gReflectorNames[78][GEAR_NAME_LEN] DISC_INIT(gReflectorNames, NAMES);
 /* No C of TM reads it. The bytes are those of gWeaponStats of JOB/VM.X. */
-GearStats D_800A72FC[101] DISC_INIT(D_800A72FC, STATS);
+WeaponStats gWeaponStats[101] DISC_INIT(gWeaponStats, STATS);
 /* No C of TM reads it. The bytes are those of gReflectorStats of JOB/VM.X. */
-GearStats D_800A77B8[79] DISC_INIT(D_800A77B8, STATS);
+ReflectorStats gReflectorStats[79] DISC_INIT(gReflectorStats, STATS);
 GlyphS gSpeciesNames[30][SPECIES_NAME_LEN] DISC_INIT(gSpeciesNames, NAMES);
 IconTim D_800A7E3C[3] DISC_INIT(D_800A7E3C, SPRITE);
 #ifdef VERSION_JP
@@ -26,7 +26,7 @@ GlyphS gMonthNames[12][9] DISC_INIT(gMonthNames, NAMES);
 DigitUv gDigitUv[10] DISC_INIT(gDigitUv, SPRITE);
 u8 gModelForms[12][6] DISC_INIT(gModelForms, MODEL);
 #ifndef VERSION_JP
-NamePlace D_800A81C4[30] DISC_INIT(D_800A81C4, LAYOUT);
+NamePlace gSpeciesNamePlaces[30] DISC_INIT(gSpeciesNamePlaces, LAYOUT);
 #endif
 s16 D_800A823C[2][4] DISC_INIT(D_800A823C, SPRITE);
 MenuButton gMenuButtons[7] DISC_INIT(gMenuButtons, LAYOUT);
@@ -51,7 +51,7 @@ GlyphS D_800A8800[2][PANEL_LEN] DISC_INIT(D_800A8800, TEXT);
 GlyphS D_800A8840[2][HEAD_OFFER_LEN] DISC_INIT(D_800A8840, TEXT);
 GlyphS D_800A88A0[OFFER_NONE_LEN] DISC_INIT(D_800A88A0, TEXT);
 GlyphS D_800A88C0[2][OFFER_LABEL_LEN] DISC_INIT(D_800A88C0, TEXT);
-s16 D_800A8900[2] DISC_INIT(D_800A8900, LAYOUT);
+s16 gTradeLabelX[2] DISC_INIT(gTradeLabelX, LAYOUT);
 GlyphS D_800A8904[OFFER_END_LEN] DISC_INIT(D_800A8904, TEXT);
 GlyphS D_800A8924[3][HEAD_OFFER_LEN] DISC_INIT(D_800A8924, TEXT);
 GlyphS D_800A89B4[2][PANEL_LEN] DISC_INIT(D_800A89B4, TEXT);

@@ -6,6 +6,6 @@
 #define DISC_DATA "job/vs/data_hud.h"
 #include "disc_data.h"
 
-DISC_CONST s32 D_8009E4E0[3][2] DISC_INIT(D_8009E4E0, LAYOUT);
+DISC_CONST s32 gRangeMarkOrbits[3][2] DISC_INIT(gRangeMarkOrbits, LAYOUT);
 DISC_CONST DigitSprite D_8009E4F8[3][10] DISC_INIT(D_8009E4F8, SPRITE);
-DISC_CONST s32 D_8009E660[3] DISC_INIT(D_8009E660, LAYOUT);
+DISC_CONST s32 gHudDigitPalettes[3] DISC_INIT(gHudDigitPalettes, LAYOUT);

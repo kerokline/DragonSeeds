@@ -51,7 +51,7 @@ void WeaponShop_AskEquip(void) {
         case 0:
             have = gSave[0].unk224;
             tv = gShopWeaponStats[idx = (gShopWeaponStock[gShopStockList][gShopGearIndex] +
-                                   D_800F8920[0][gShopStockList]) * 2].unk0;
+                                   gShopRowStarts[0][gShopStockList]) * 2].price;
             if (have >= tv * D_8010D2B8) {
                 gSave[0].unk224 = have - tv * D_8010D2B8;
                 Snd_PlaySe(9);
@@ -70,12 +70,12 @@ void WeaponShop_AskEquip(void) {
         case 1:
             have = gSave[0].unk224;
 #ifdef VERSION_JP
-            /* JP folds the row offset into the address of D_800F8920. */
+            /* JP folds the row offset into the address of gShopRowStarts. */
             tv = gShopReflectorStats[idx = (gShopReflectorStock[gShopStockList][gShopGearIndex] +
-                                   *(D_800F8920[1] + gShopStockList)) * 2].unk0;
+                                   *(gShopRowStarts[1] + gShopStockList)) * 2].price;
 #else
             tv = gShopReflectorStats[idx = (gShopReflectorStock[gShopStockList][gShopGearIndex] +
-                                   D_800F8920[1][gShopStockList]) * 2].unk0;
+                                   gShopRowStarts[1][gShopStockList]) * 2].price;
 #endif
             if (have >= tv * D_8010D2B8) {
                 gSave[0].unk224 = have - tv * D_8010D2B8;

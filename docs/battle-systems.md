@@ -80,13 +80,13 @@ Measured transitions: 0 to 1 (`0x800B9F5C`), 1 to 2 (`800BEA9C.c`), 2 to
 3. `CD\EC.DAT` and `CD\EF\EF.DAT`: each file is a count, then offsets. Each
    entry is LZSS data (`Lzss_Decode` (`0x80016AE0`)) to `0x80160000`, then a
    TIM that `Tex_Load` (`0x8001A098`) puts in VRAM.
-4. The arena: `D_800C7EB0[byte 0x80084346]` names one of `CD\BG\BG1.DAT`
+4. The arena: `gArenaFiles[byte 0x80084346]` names one of `CD\BG\BG1.DAT`
    to `BG4.DAT`. The arena number is also kept in `gArenaId` (`0x800FB9E0`).
-5. The dragon of each player: `D_800C7B40[species * 11 + form]`. Entry 1
+5. The dragon of each player: `gBattleDragonFiles[species * 11 + form]`. Entry 1
    goes to `0x80110000` (player 1) or `0x80158DA0` (player 2). Entry 2
    goes to `gFighterMotionData[p]` (`0x8011EFA0`, `0x80167D40`): the model and
-   animation block that `Fighter_SetAnim` reads. Entry 3 goes to
-   `0x801A2000`, for player 1 only. The other entries are TIMs, in VRAM
+   motion block that `Fighter_SetAnim` reads. Entry 3 is the effects block. It
+   goes to `0x801A2000`, for player 1 only ([`battle-files.md`](battle-files.md)). The other entries are TIMs, in VRAM
    page `p`.
 6. `CD\WP.DAT`, entry `record[0x6F] / 2`: two blocks to `D_800C7970`.
 7. `CD\RF.DAT`, entry `record[0x75] / 2`: one block to `D_800C7980[p]`,
@@ -100,11 +100,13 @@ second save block.
 
 ### The model file table
 
-`D_800C7B40` has 20 rows of 11 file names. Row `s` uses folder `DA` to
+`gBattleDragonFiles` has 20 rows of 11 file names. Row `s` uses folder `DA` to
 `DJ` for `s % 10`. The 11 columns are the forms. The first two columns
 name the same file (`JA`). Then come `JB`, `FA`, `FB`, `PA1`, `PA2`,
 `PB1`, `PB2`, `M` and `S`. Rows 10 to 19 have other files from form 3:
-`MFA` in place of `FA`, and so on.
+`MFA` in place of `FA`, and so on. The discs have no folder `DE` or `DH`, so
+the rows 4, 7, 14 and 17 name files that do not exist (listed on both discs,
+2026-12-25).
 
 **inferred**: record `0x7C` is a species value from 0 to 19, and record
 `0x7E` is the form number of the form tree in `breeding.md` (0 to 10).
@@ -165,7 +167,7 @@ switch on the sub-step `D_8008D664` (`gBattleState[21]`, 5 cases,
 |---|---|---|
 | 0 | 64 | The camera comes down. View and reference height move by a speed (`[23]`) in 1/64 units (`[24]`). Camera mode 11 |
 | 1 | 64 | The camera moves along x and z each frame, then stops at a fixed place looking at the middle height of the two fighters |
-| 2 | 60 | Camera mode 0. Draws a banner sprite from texture 3. Frames 0 to 29 use rectangle row 0 of `D_8009E2F4`, frames 30 to 59 use row 1. Then phase 3 starts and the HUD comes on (`0x80`) |
+| 2 | 60 | Camera mode 0. Draws a banner sprite from texture 3. Frames 0 to 29 use rectangle row 0 of `gIntroPanels`, frames 30 to 59 use row 1. Then phase 3 starts and the HUD comes on (`0x80`) |
 | 3 | 46 | Only when the mode `D_80084342` is 2: the camera looks at fighter 1 |
 | 4 | 16 | Then at fighter 2, then sub-step 1 |
 
@@ -184,8 +186,8 @@ Check: look at texture 3 in VRAM in an emulator.
 `gCommandInput[p]` (`gCommandInput` is `0x800EDB90`) holds two command slots
 for each player. A slot is -1 when it is empty. On entry the function
 empties all four slots, sets a CPU delay of 30 frames (`gBattleState[26]`),
-and sets the turn time (`gBattleState[1]`) to `D_8009E3AC[D_800EE0F0] * 30`
-frames. The four entries of `D_8009E3AC` are 10, 20, 30 and -1 (no limit).
+and sets the turn time (`gBattleState[1]`) to `gBattleTimeLimits[D_800EE0F0] * 30`
+frames. The four entries of `gBattleTimeLimits` are 10, 20, 30 and -1 (no limit).
 **inferred**: the HUD divides this time by 30 to show seconds
 (`0x800C19EC`), so the game counts 30 frames each second here.
 
@@ -590,7 +592,7 @@ fields in field order.
   gCamView`, `Struct_800EDBB8 gFighterAnim[2]` (20 bytes, `.unk10` used),
   `D_800EDBC8`/`D_800EDBDC` are the two `.unk10` read as their own
   symbols, `s32 gCamMode`, `s16 D_80084342`, a 12-byte row type for
-  `D_8009E2F4` (`s16 x, y, w, h; u8 u, pad, v, pad`).
+  `gIntroPanels` (`s16 x, y, w, h; u8 u, pad, v, pad`).
 - The banner code is the same shape as the mode-0 icons of
   `Battle_EnterCommands` and the result sprite in `800BDCD0.c` (`u += row.u`).
 - Look-alikes: `Battle_EvadeRealign`, `Battle_EvadeCircle` (`0x800BCDE0`),
@@ -619,7 +621,7 @@ fields in field order.
 
 Matched in round 14 (`src/job/vs/800B98B4.c`). Two corrections from the
 match: the header words at `0x801B1000` are not symbols, because the C
-reads them through a pointer. `D_800C7988` and `D_800C7B40` are tables
+reads them through a pointer. `D_800C7988` and `gBattleDragonFiles` are tables
 with rows of 11 entries. Each file loop is
 `while (n > 0) { p++; ...; n--; }`.
 
@@ -633,8 +635,8 @@ with rows of 11 entries. Each file loop is
   `Tex_Load` (6).
 - Globals: `gBattleSetup` as `s16[]` (indexes 1, 3, 4, 5), the record base
   `gSave` (offsets `0x39C`, `0x39E`, `0x38F`, `0x395` and `+0x1000`
-  for player 2), `s32 *D_800C7988[]`, `char *D_800C7B40[]`, `char
-  *D_800C7EB0[]`, `s32 D_800C7970[4]`, `s32 D_800C7980[2]`, `s32
+  for player 2), `s32 *D_800C7988[]`, `char *gBattleDragonFiles[]`, `char
+  *gArenaFiles[]`, `s32 D_800C7970[4]`, `s32 D_800C7980[2]`, `s32
   gArenaId`, and `D_801B1000`, `D_801B1004`, `D_801B1008` (the file
   header words, used as symbols).
 - The record offsets are written as a multiply by `0x82` (`(i << 6) + i`,

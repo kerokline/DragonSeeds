@@ -178,9 +178,9 @@ s32 Pad_DisconnectPause(void) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
                 Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000,
-                              D_80051890[i * 2 + j].x, D_80051890[i * 2 + j].y,
-                              D_80051890[i * 2 + j].w, D_80051890[i * 2 + j].h,
-                              D_80051890[i * 2 + j].u, D_80051890[i * 2 + j].v,
+                              gPauseItemRects[i * 2 + j].x, gPauseItemRects[i * 2 + j].y,
+                              gPauseItemRects[i * 2 + j].w, gPauseItemRects[i * 2 + j].h,
+                              gPauseItemRects[i * 2 + j].u, gPauseItemRects[i * 2 + j].v,
                               0x390, 0x1EA);
                 if (i == D_8008A738.cursor) {
                     s32 d;
@@ -226,9 +226,9 @@ s32 Pad_DisconnectPause(void) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 3; j++) {
                 Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000,
-                              D_800518C0[i * 3 + j].x, D_800518C0[i * 3 + j].y,
-                              D_800518C0[i * 3 + j].w, D_800518C0[i * 3 + j].h,
-                              D_800518C0[i * 3 + j].u, D_800518C0[i * 3 + j].v,
+                              gPauseConfirmRects[i * 3 + j].x, gPauseConfirmRects[i * 3 + j].y,
+                              gPauseConfirmRects[i * 3 + j].w, gPauseConfirmRects[i * 3 + j].h,
+                              gPauseConfirmRects[i * 3 + j].u, gPauseConfirmRects[i * 3 + j].v,
                               0x390, 0x1EA);
                 if (i == D_8008A738.confirm) {
                     s32 d;

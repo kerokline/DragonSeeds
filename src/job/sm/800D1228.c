@@ -44,7 +44,7 @@ void Nursery_Greet(void) {
                 }
                 Gfx_InitView();
                 Model_LoadDragon(0, gSave[0].unk320[17].unk1,
-                              D_80100C2C[gSave[0].unk320[17].unk28[1]][gSave[0].unk320[17].unk28[0]]);
+                              gBreedModelForms[gSave[0].unk320[17].unk28[1]][gSave[0].unk320[17].unk28[0]]);
                 Model_LoadGearFiles();
             }
         } else {

@@ -6,6 +6,7 @@
 | [`HANDOFF.md`](HANDOFF.md) | What to do next, and traps. |
 | [`PLAN.md`](PLAN.md) | What we intend, and why. |
 | [`DIVERGENCE.md`](DIVERGENCE.md) | Each place where the native build does not do what the retail game does. |
+| [`battle-files.md`](battle-files.md) | The files of `CD/`: the models, the motions, the effects, and the catalog tool. |
 | [`breeding.md`](breeding.md) | How the species, the phrase and the name become the values of a new dragon. |
 | [`discs.md`](discs.md) | The retail discs: hashes, layout, US/JP differences. |
 | [`exe-files.md`](exe-files.md) | The source-file edges in the US exe, and how they were found. |

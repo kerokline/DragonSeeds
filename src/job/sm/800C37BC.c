@@ -50,7 +50,7 @@ void WeaponShop_SendHome(void) {
                     gDlgText = D_800FA3EC;
                     gSave[0].unk224 +=
                         gShopWeaponStats[idx = (gShopWeaponPicBase[gShopStockList] +
-                                          gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C) * 2].unk0;
+                                          gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C) * 2].price;
                     if (gSave[0].unk224 > 99999999) {
                         gSave[0].unk224 = 99999999;
                     }
@@ -67,7 +67,7 @@ void WeaponShop_SendHome(void) {
                     gDlgText = D_800FA3EC;
                     gSave[0].unk224 +=
                         gShopReflectorStats[idx = (gShopReflectorPicBase[gShopStockList] +
-                                          gShopReflectorStock[gShopStockList][gShopGearIndex] - 5) * 2].unk0;
+                                          gShopReflectorStock[gShopStockList][gShopGearIndex] - 5) * 2].price;
                     if (gSave[0].unk224 > 99999999) {
                         gSave[0].unk224 = 99999999;
                     }

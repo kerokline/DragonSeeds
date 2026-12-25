@@ -405,7 +405,7 @@ Globals, with proposed C types:
 | `gModelForms` | `u8[12][6]` | the form table |
 | `D_800F1938` | `u16 *[5]` | greetings |
 | `D_800F321C` | `u16 *[4]` | topics |
-| `D_800F3530`, `D_800F3540`, `D_800F3550` | `u8 *[4]`, `s32[4]`, `s32[4][4]` | the menus |
+| `D_800F3530`, `gForestMenuCounts`, `D_800F3550` | `u8 *[4]`, `s32[4]`, `s32[4][4]` | the menus |
 | `gSave` | the save block | `0x320 + slot * 0x82` records, `0xC4A`, `0xC4E` |
 | `gBiobankLastCell` | `u8` (exe) | last Biobank cell |
 

@@ -119,7 +119,7 @@ the result in the doc it belongs to.
      - Tag `UNKNOWN`: 67 US and 74 JP objects in VS, 32 in SM, 16 US and 17
        JP in DM.
      - Ends with weak evidence: VS `D_800EB8F8`, `D_800C689C`, `D_800C4ACC`,
-       `D_800C8E1C`, `D_800C9108`; exe `D_80051910`, `D_80051954`,
+       `D_800C8E1C`, `D_800C9108`; exe `gScreenSizes`, `D_80051954`,
        `D_80051E94`; DM `D_800B00EC`, `D_800B011C`; SM `D_8010D230` and
        `gSceneState`. The tags of exe `D_80051948` and `D_8005228C` are weak
        too.

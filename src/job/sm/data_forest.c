@@ -38,7 +38,7 @@ u8 D_800F3528[2][4] DISC_INIT(D_800F3528, SPRITE);
 /* The items of each menu. */
 u8 (*D_800F3530[4])[4] DISC_INIT(D_800F3530, SPRITE);
 /* The number of items of each menu. */
-s32 D_800F3540[4] DISC_INIT(D_800F3540, STATS);
+s32 gForestMenuCounts[4] DISC_INIT(gForestMenuCounts, STATS);
 /* The step that each item starts. */
 s32 D_800F3550[4][4] DISC_INIT(D_800F3550, MODE);
 u8 D_800F3590[4][4] DISC_INIT(D_800F3590, SPRITE);

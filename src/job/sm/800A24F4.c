@@ -74,15 +74,15 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
             i = 100;
         }
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-        Text_DrawNumber(gWeaponStats[i].unk2, arg1 + 0x70, arg2 + 0x18, 3);
-        j = gWeaponStats[i].unk6;
+        Text_DrawNumber(gWeaponStats[i].power, arg1 + 0x70, arg2 + 0x18, 3);
+        j = gWeaponStats[i].weight;
         if (j < 0) {
             j = -j;
             Text_DrawGlyph(0x4DA, arg1 + 0x60, arg2 + 0x28, 3);
         }
         Text_DrawNumber(j, arg1 + 0x68, arg2 + 0x28, 2);
         Text_DrawGlyph(0x5A8, arg1 + 0x78, arg2 + 0x28, 3);
-        j = gWeaponStats[i].unk8;
+        j = gWeaponStats[i].weightFrac;
         j /= 10;
         Text_DrawNumber(j, arg1 + 0x80, arg2 + 0x28, 1);
         i = gSave[0].unk320[arg0].unk6F[1].unk0;
@@ -103,17 +103,17 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
         }
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         a78 = arg1 + 0x78;
-        Text_DrawNumber(gReflectorStats[i].unk4, a78, arg2 + 0x48, 2);
+        Text_DrawNumber(gReflectorStats[i].charges, a78, arg2 + 0x48, 2);
         a70 = arg1 + 0x70;
-        Text_DrawNumber(gReflectorStats[i].unk2, a70, arg2 + 0x58, 3);
-        j = gReflectorStats[i].unk6;
+        Text_DrawNumber(gReflectorStats[i].rate, a70, arg2 + 0x58, 3);
+        j = gReflectorStats[i].weight;
         if (j < 0) {
             j = -j;
             Text_DrawGlyph(0x4DA, arg1 + 0x60, arg2 + 0x68, 3);
         }
         Text_DrawNumber(j, arg1 + 0x68, arg2 + 0x68, 2);
         Text_DrawGlyph(0x5A8, a78, arg2 + 0x68, 3);
-        j = gReflectorStats[i].unk8;
+        j = gReflectorStats[i].weightFrac;
         j /= 10;
         Text_DrawNumber(j, arg1 + 0x80, arg2 + 0x68, 1);
         d = &gSave[0];

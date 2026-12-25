@@ -23,25 +23,25 @@ GlyphS D_800A9584[100][GEAR_NAME_LEN] DISC_INIT(D_800A9584, NAMES);
 /* No C of DM reads it. The bytes are those of gReflectorNames of JOB/VM.X. */
 GlyphS D_800A9EE4[78][GEAR_NAME_LEN] DISC_INIT(D_800A9EE4, NAMES);
 /* The bytes are those of gWeaponStats of JOB/VM.X. */
-GearStats D_800AA634[101] DISC_INIT(D_800AA634, STATS);
+WeaponStats gWeaponStats[101] DISC_INIT(gWeaponStats, STATS);
 /* The bytes are those of gReflectorStats of JOB/VM.X. */
-GearStats D_800AAAF0[79] DISC_INIT(D_800AAAF0, STATS);
+ReflectorStats gReflectorStats[79] DISC_INIT(gReflectorStats, STATS);
 /* The grids of the name entry. JP has one for each page. */
 GlyphS D_800AAEA4[NAME_GRIDS][9][10] DISC_INIT(D_800AAEA4, TEXT);
 /* The grid of each page. On US the three pages have the same grid. */
-GlyphS (*D_800AAF58[3])[10] DISC_INIT(D_800AAF58, LAYOUT);
+GlyphS (*gNameGridPages[3])[10] DISC_INIT(gNameGridPages, LAYOUT);
 /* The character of each cell: 3 pages of 9 rows of 10. */
 const char *D_800AAF64[270] DISC_INIT(D_800AAF64, STRING);
 /* The names of the pages. No C reads the last row of JP. */
 GlyphS D_800AB39C[NAME_PAGE_ROWS][4] DISC_INIT(D_800AB39C, TEXT);
 /* No C of DM reads it. The bytes are those of gRosterProductIds of JOB/CM.X. */
-s32 D_800AB3A4[32] DISC_INIT(D_800AB3A4, STATS);
+s32 gRosterProductIds[32] DISC_INIT(gRosterProductIds, STATS);
 /* The bytes are those of gRosterNames of JOB/CM.X. */
 GlyphS D_800AB424[ROSTER_LEN][ROSTER_NAME_LEN] DISC_INIT(D_800AB424, NAMES);
 /* The bytes are those of gRosterForms of JOB/CM.X. */
-RosterForm D_800AD864[ROSTER_LEN] DISC_INIT(D_800AD864, STATS);
+RosterForm gRosterForms[ROSTER_LEN] DISC_INIT(gRosterForms, STATS);
 /* The bytes are those of gRosterStats of JOB/CM.X. */
-RosterStats D_800AE344[ROSTER_LEN] DISC_INIT(D_800AE344, STATS);
+RosterStats gRosterStats[ROSTER_LEN] DISC_INIT(gRosterStats, STATS);
 /* The next values of gMode: the mode in the low half, and 1 in the high
    half. */
 s32 D_800AFCA4 DISC_INIT(D_800AFCA4, MODE);
@@ -75,7 +75,7 @@ s16 D_800AFF64[8] DISC_INIT(D_800AFF64, MODEL);
 GlyphS D_800AFF74[8][5] DISC_INIT(D_800AFF74, NAMES);
 GlyphS D_800AFFC4[20][5] DISC_INIT(D_800AFFC4, NAMES);
 /* The bytes are those of gModelForms of JOB/VM.X. */
-u8 D_800B008C[12][6] DISC_INIT(D_800B008C, MODEL);
+u8 gModelForms[12][6] DISC_INIT(gModelForms, MODEL);
 GlyphS D_800B00D4[4][2] DISC_INIT(D_800B00D4, TEXT);
 GlyphS D_800B00E4[4] DISC_INIT(D_800B00E4, TEXT);
 /* The C draws the first five rows. */
@@ -126,7 +126,7 @@ Glyph D_800B1288[TEXT_B1288_LEN] DISC_INIT(D_800B1288, TEXT);
 Glyph *D_800B12B0[5] DISC_INIT(D_800B12B0, TEXT);
 Glyph *D_800B12C4[5] DISC_INIT(D_800B12C4, TEXT);
 SceneBand D_800B12D8[3] DISC_INIT(D_800B12D8, SPRITE);
-s16 D_800B1308[5] DISC_INIT(D_800B1308, LAYOUT);
+s16 gDmChoiceLabelRows[5] DISC_INIT(gDmChoiceLabelRows, LAYOUT);
 u16 D_800B1314[ROWS_B1314][2] DISC_INIT(D_800B1314, SPRITE);
 u16 D_800B1358[ROWS_B1358][2] DISC_INIT(D_800B1358, SPRITE);
 u16 D_800B1364[ROWS_B1364][2] DISC_INIT(D_800B1364, SPRITE);

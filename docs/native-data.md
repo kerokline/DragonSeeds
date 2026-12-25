@@ -317,8 +317,8 @@ overlay object are correct only after the fill of that overlay, as on PS1.
   `0x800ADBDC`-`0x800BED5C`. Only the `Mdec_` functions read these objects. The
   two ranges have the same length and the same bytes on both discs.
 - The `Mdec_` files declare the library data themselves. `dm.h` does not.
-- The tables from `D_800A954C` to `D_800AAAF0` are those of VM, and the tables
-  from `D_800AB3A4` to `D_800AE344` are the roster of CM. Three of the VM and CM
+- The tables from `D_800A954C` to `gReflectorStats` are those of VM, and the tables
+  from `gRosterProductIds` to `gRosterStats` are the roster of CM. Three of the VM and CM
   tables had no label in DM, because no C of DM reads them.
 - `D_800AAF64` has 270 pointers, one for each cell of the name entry: 3 pages of
   9 rows of 10. Each one goes to the start of a string in `D_8009D718` or
@@ -353,7 +353,7 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 - All data of VS is in C. No float, bit field or union stopped an object.
   `gendata.py` gives no warning for VS.
 - VS has no glyph text and no library data.
-- `D_800C7B40` has 220 pointers: 20 rows of 11. `D_800C7EB0` has 4. Each one
+- `gBattleDragonFiles` has 220 pointers: 20 rows of 11. `gArenaFiles` has 4. Each one
   goes to the start of a string in `D_8009D780`. The strings are the names of
   model files, and the exe has the same list in `D_80010BC4`.
 - `D_800C7564` has 6 meshes. Their pointers go to the points, the faces and the
@@ -443,7 +443,7 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 - The compiler wrote the strings of each name table together. So each table has
   one object for all its names: `D_80010394`, `D_800109FC`, `D_80010AEC` and
   `D_80010BC4`. Each of their 298 strings is the target of a pointer.
-- `D_80051F1C` is a table of 20 by 11 pointers to file names. `Model_LoadDragon`
+- `gDragonFiles` is a table of 20 by 11 pointers to file names. `Model_LoadDragon`
   gives a word of it to `File_Load`.
 - `gOverlayBase` (`0x80010140`) is the load address of the overlays. It stays an `s32`, and
   `gendata.py` prints its warning.
@@ -718,7 +718,7 @@ the three tables. Each load ran two times, for one file and for one file for
 each tag. GCC 15 used `-fsanitize=address,undefined`. Clang 21 gave the same
 result.
 
-- With `s32` in place of the pointers of `D_80051F1C`, the tool gave the warning
+- With `s32` in place of the pointers of `gDragonFiles`, the tool gave the warning
   "It is an address" for all 220 words, on both discs. It also found the two
   addresses in the `u8` array `D_80051948`.
 - A pointer from an overlay to the exe has no real example. A test with a
@@ -828,13 +828,16 @@ Counted 2026-12-25 on US, after LZSS (JP has the same kinds):
 | Files | What is there |
 |---|---|
 | `DT/` (26) | 544 TIM pictures and 3 TMD models |
-| `CD/` (158) | The files of the battles: 1,874 TIM pictures, 150 TMD models, and 298 blocks that are not a TIM or a TMD. Nobody examined these blocks. There are two of them for each packed model. 89 more entries were not unpacked. |
+| `CD/` (158) | The files of the battles: the models, the motions and the effects of the dragons, the weapons, the reflectors, and the TIM pictures. [`battle-files.md`](battle-files.md) has each kind of block. |
 | `SND/` (114) | 12 songs (sequence and samples), and 51 sound banks |
 | `XA/` (4) | The streamed music and voices |
 | `AV/` (1) | The logo movie |
 
 The tables of the exe and the overlays (numbers, layouts, text) stay in the JSON files above. The C has
-only their types (CLAUDE.md, rule 1), so those files are necessary too.
+only their types (CLAUDE.md, rule 1), so those files are necessary too. They are in `cache/<disc>/data/`:
+`stats.json` has the numbers of the game, and `layout.json` has the places on the screen. Each object and each member has
+its name from the C. Since 2026-12-25 the tables of these two files have real names, for example
+`gWeaponStats` with `price` and `power` ([`names.md`](names.md), "Names of the data pass").
 
 | Path | What it is |
 |---|---|

@@ -26,9 +26,9 @@ extern u8 gShopGearKind;
 
 /* The first reflector of a class. The two forms give the two address codes. */
 #ifdef VERSION_JP
-#define REFLECTOR_ROW(n) (*(D_800F8920[1] + (n)))
+#define REFLECTOR_ROW(n) (*(gShopRowStarts[1] + (n)))
 #else
-#define REFLECTOR_ROW(n) (D_800F8920[0][(n) + 3])
+#define REFLECTOR_ROW(n) (gShopRowStarts[0][(n) + 3])
 #endif
 
 /* US 0x800C4228, JP 0x800C1B20 */
@@ -77,11 +77,11 @@ void WeaponShop_DrawStock(s32 arg0) {
         case 0:
             for (i = 0; i < D_8010D2C8[gShopStockList] + 2; i++) {
                 for (j = 0; j < WS_NAME; j++) {
-                    WS_STOP(gShopWeaponNames[(gShopWeaponStock[gShopStockList][i] + D_800F8920[0][gShopStockList]) * 2][j])
-                    Text_DrawGlyph(gShopWeaponNames[name = (gShopWeaponStock[gShopStockList][i] + D_800F8920[0][gShopStockList]) * 2][j],
+                    WS_STOP(gShopWeaponNames[(gShopWeaponStock[gShopStockList][i] + gShopRowStarts[0][gShopStockList]) * 2][j])
+                    Text_DrawGlyph(gShopWeaponNames[name = (gShopWeaponStock[gShopStockList][i] + gShopRowStarts[0][gShopStockList]) * 2][j],
                                   gPanelBox.x + (s16)(j * WS_STEP + 0xA4), i * 16 + 0x28, 0x20001);
                 }
-                Shop_DrawNumber(gShopWeaponStats[price = (gShopWeaponStock[gShopStockList][i] + D_800F8920[0][gShopStockList]) * 2].unk0 * scale,
+                Shop_DrawNumber(gShopWeaponStats[price = (gShopWeaponStock[gShopStockList][i] + gShopRowStarts[0][gShopStockList]) * 2].price * scale,
                               (s16)(gPanelBox.x + 0x134), (s16)(i * 16 + 0x28), 0x80);
             }
             break;
@@ -92,7 +92,7 @@ void WeaponShop_DrawStock(s32 arg0) {
                     Text_DrawGlyph(gShopReflectorNames[name = (gShopReflectorStock[gShopStockList][i] + REFLECTOR_ROW(gShopStockList)) * 2][j],
                                   gPanelBox.x + (s16)(j * WS_STEP + 0xA4), i * 16 + 0x28, 0x20001);
                 }
-                Shop_DrawNumber(gShopReflectorStats[price = (gShopReflectorStock[gShopStockList][i] + REFLECTOR_ROW(gShopStockList)) * 2].unk0 * scale,
+                Shop_DrawNumber(gShopReflectorStats[price = (gShopReflectorStock[gShopStockList][i] + REFLECTOR_ROW(gShopStockList)) * 2].price * scale,
                               (s16)(gPanelBox.x + 0x134), (s16)(i * 16 + 0x28), 0x80);
             }
             break;

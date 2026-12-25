@@ -191,13 +191,13 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             Text_DrawGlyph(gTypeNames[n][0], arg1 * 160 + 0x70, 0xC0, 3);
             Text_DrawGlyph(0x4AB, arg1 * 160 + 0x80, 0xC0, 3);
 #else
-            for (j = 0; j < D_800AA6AC[n].unk2; j++) {
-                Text_DrawGlyph(gSpeciesNames[n][j], D_800AA6AC[n].unk0 + 0x10 + j * 8 + arg1 * 160, 0xC0, 3);
+            for (j = 0; j < gSpeciesNamePlaces[n].length; j++) {
+                Text_DrawGlyph(gSpeciesNames[n][j], gSpeciesNamePlaces[n].x + 0x10 + j * 8 + arg1 * 160, 0xC0, 3);
             }
-            Text_DrawGlyph(0x5A7, D_800AA6AC[n].unk0 + (s16)(D_800AA6AC[n].unk2 * 8 + 0x10) + arg1 * 160, 0xC0, 3);
+            Text_DrawGlyph(0x5A7, gSpeciesNamePlaces[n].x + (s16)(gSpeciesNamePlaces[n].length * 8 + 0x10) + arg1 * 160, 0xC0, 3);
             rows = gSave[arg1].unk320[sel].unk2;
             for (j = 0; j < 4; j++) {
-                Text_DrawGlyph(gTypeNames[rows][j], D_800AA6AC[n].unk0 + (s16)(D_800AA6AC[n].unk2 * 8 + 0x10) + (s16)(j * 8 + 8) + arg1 * 160, 0xC0, 3);
+                Text_DrawGlyph(gTypeNames[rows][j], gSpeciesNamePlaces[n].x + (s16)(gSpeciesNamePlaces[n].length * 8 + 0x10) + (s16)(j * 8 + 8) + arg1 * 160, 0xC0, 3);
             }
 #endif
             break;
@@ -254,7 +254,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
         gDuelCursors[arg1][0] &= 3;
         for (i = 0; i < 4; i++) {
             for (j = 0; j < LABEL_LEN; j++) {
-                Text_DrawGlyph(D_800AAE38[i][j], D_800AAE94[i] + j * LABEL_GLYPH_W + arg1 * 160, i * 16 + 0x88, 3);
+                Text_DrawGlyph(D_800AAE38[i][j], gDuelLabelX[i] + j * LABEL_GLYPH_W + arg1 * 160, i * 16 + 0x88, 3);
             }
         }
         Box_Set(1, 0x50000000, arg1 * 160 - 0x80, -0x78, 0x60, 0x10, 0x96, 0x32, 0);
@@ -304,8 +304,8 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             gDuelCursors[arg1][0] = gDuelCursors[arg1][gDuelCursors[arg1][4] * 2 + 8];
             gDuelCursors[arg1][1] = gDuelCursors[arg1][gDuelCursors[arg1][4] * 2 + 9];
             gDuelCursors[arg1][3] = 0;
-            for (j = D_800AAF34[gDuelCursors[arg1][4]];
-                 j < D_800AAF34[gDuelCursors[arg1][4]] + D_800AAF1C[gDuelCursors[arg1][4]]; j++) {
+            for (j = gWeaponGroupStarts[gDuelCursors[arg1][4]];
+                 j < gWeaponGroupStarts[gDuelCursors[arg1][4]] + gWeaponGroupSizes[gDuelCursors[arg1][4]]; j++) {
                 if (gSave[arg1].unk239[j] != 0) {
                     list[gDuelCursors[arg1][3]] = j;
                     gDuelCursors[arg1][3]++;
@@ -328,9 +328,9 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             gDuelCursors[arg1][gDuelCursors[arg1][4] * 2 + 8] = gDuelCursors[arg1][0];
             gDuelCursors[arg1][gDuelCursors[arg1][4] * 2 + 9] = gDuelCursors[arg1][1];
             for (j = 0; j < LABEL_LEN; j++) {
-                Text_DrawGlyph(D_800AAE38[0][j], D_800AAE94[0] + PARTS_X + j * LABEL_GLYPH_W + arg1 * 160, 0x80, 3);
+                Text_DrawGlyph(D_800AAE38[0][j], gDuelLabelX[0] + PARTS_X + j * LABEL_GLYPH_W + arg1 * 160, 0x80, 3);
             }
-            Text_DrawGlyph(D_800AAEA0[gDuelCursors[arg1][4]], D_800AAE94[1] + arg1 * 160 + PARTS_MARK_X, 0x80, 3);
+            Text_DrawGlyph(D_800AAEA0[gDuelCursors[arg1][4]], gDuelLabelX[1] + arg1 * 160 + PARTS_MARK_X, 0x80, 3);
             if ((j = gFrameCount & 8) == 0) {
                 Sprite_Set(3, 0, 0x300, 0x100, 0, arg1 * 160 + 0x20, 0x84, 8, 8, 0xD8, 0x80, 0x380, 0x1E4);
                 GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
@@ -426,8 +426,8 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             gDuelCursors[arg1][0] = gDuelCursors[arg1][gDuelCursors[arg1][4] * 2 + 8];
             gDuelCursors[arg1][1] = gDuelCursors[arg1][gDuelCursors[arg1][4] * 2 + 9];
             gDuelCursors[arg1][3] = 0;
-            for (j = D_800AAF40[gDuelCursors[arg1][4]];
-                 j < D_800AAF40[gDuelCursors[arg1][4]] + D_800AAF28[gDuelCursors[arg1][4]]; j++) {
+            for (j = gReflectorGroupStarts[gDuelCursors[arg1][4]];
+                 j < gReflectorGroupStarts[gDuelCursors[arg1][4]] + gReflectorGroupSizes[gDuelCursors[arg1][4]]; j++) {
                 if (gSave[arg1].unk29D[j] != 0) {
                     list[gDuelCursors[arg1][3]] = j;
                     gDuelCursors[arg1][3]++;
@@ -450,9 +450,9 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             gDuelCursors[arg1][gDuelCursors[arg1][4] * 2 + 8] = gDuelCursors[arg1][0];
             gDuelCursors[arg1][gDuelCursors[arg1][4] * 2 + 9] = gDuelCursors[arg1][1];
             for (j = 0; j < LABEL_LEN; j++) {
-                Text_DrawGlyph(D_800AAE38[1][j], D_800AAE94[1] + SKILL_X + j * LABEL_GLYPH_W + arg1 * 160, 0x80, 3);
+                Text_DrawGlyph(D_800AAE38[1][j], gDuelLabelX[1] + SKILL_X + j * LABEL_GLYPH_W + arg1 * 160, 0x80, 3);
             }
-            Text_DrawGlyph(D_800AAEA0[gDuelCursors[arg1][4]], D_800AAE94[1] + arg1 * 160 + SKILL_MARK_X, 0x80, 3);
+            Text_DrawGlyph(D_800AAEA0[gDuelCursors[arg1][4]], gDuelLabelX[1] + arg1 * 160 + SKILL_MARK_X, 0x80, 3);
             if ((j = gFrameCount & 8) == 0) {
                 Sprite_Set(3, 0, 0x300, 0x100, 0, arg1 * 160 + SKILL_LEFT_X, 0x84, 8, 8, 0xD8, 0x80, 0x380, 0x1E4);
                 GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
@@ -562,10 +562,10 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 }
             }
             for (j = 0; j < LABEL_LEN; j++) {
-                Text_DrawGlyph(D_800AAE38[2][j], D_800AAE94[2] + LABEL_DX(j) + arg1 * 160, 0x88, 3);
+                Text_DrawGlyph(D_800AAE38[2][j], gDuelLabelX[2] + LABEL_DX(j) + arg1 * 160, 0x88, 3);
             }
             for (j = 0; j < LABEL_LEN; j++) {
-                Text_DrawGlyph(D_800AAE38[4][j], D_800AAE94[4] + LABEL_DX(j) + arg1 * 160, 0xB8, 3);
+                Text_DrawGlyph(D_800AAE38[4][j], gDuelLabelX[4] + LABEL_DX(j) + arg1 * 160, 0xB8, 3);
             }
             if ((j = gFrameCount & 8) == 0) {
                 j = gDuelCursors[arg1][3] * 16;
@@ -613,9 +613,9 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
         gDuelWagers[arg1].unk10 &= 1;
         for (j = 0; j < 2; j++) {
             if (j == gDuelWagers[arg1].unk10) {
-                Menu_DrawFrame(1, gMenuButtons[j + 2].x + arg1 * 160, gMenuButtons[j + 2].y, gMenuButtons[j + 2].unkC);
+                Menu_DrawFrame(1, gMenuButtons[j + 2].x + arg1 * 160, gMenuButtons[j + 2].y, gMenuButtons[j + 2].tall);
             } else {
-                Menu_DrawFrame(0, gMenuButtons[j + 2].x + arg1 * 160, gMenuButtons[j + 2].y, gMenuButtons[j + 2].unkC);
+                Menu_DrawFrame(0, gMenuButtons[j + 2].x + arg1 * 160, gMenuButtons[j + 2].y, gMenuButtons[j + 2].tall);
             }
             Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[j + 2].x + arg1 * 160, gMenuButtons[j + 2].y,
                           gMenuButtons[j + 2].w, gMenuButtons[j + 2].h, gMenuButtons[j + 2].u,

@@ -35,26 +35,26 @@ void Dragon_CalcDamageEvasion(s32 arg0, s32 arg1) {
     if (i > 100) {
         i = 100;
     }
-    b = gWeaponStats[i].unk2 * 100;
+    b = gWeaponStats[i].power * 100;
     c = gSave[OWNER].unk320[slot].unk3E * 100 + gSave[OWNER].unk320[slot].unk40;
     d = gSave[OWNER].unk320[slot].unk36 * 100 + gSave[OWNER].unk320[slot].unk38;
     i = gSave[OWNER].unk320[slot].unk6F[0].unk0;
     if (i > 100) {
         i = 100;
     }
-    e = gWeaponStats[i].unk6 * 100 + gWeaponStats[i].unk8;
+    e = gWeaponStats[i].weight * 100 + gWeaponStats[i].weightFrac;
     i = gSave[OWNER].unk320[slot].unk6F[1].unk0;
     if (i > 78) {
         i = 78;
     }
-    f = gReflectorStats[i].unk6 * 100 + gReflectorStats[i].unk8;
+    f = gReflectorStats[i].weight * 100 + gReflectorStats[i].weightFrac;
     v = (a + b * 3) / 2000;
     if (v >= 1000) {
         v = 999;
     }
     gSave[OWNER].unk320[slot].unk64 = v;
     i = gSave[OWNER].unk320[slot].unk6F[0].unk0;
-    if (i < 100 && gSave[OWNER].unk320[slot].unk2 == gWeaponStats[i].unkA) {
+    if (i < 100 && gSave[OWNER].unk320[slot].unk2 == gWeaponStats[i].type) {
         v = (s16)v;
         v += v / 10;
         if (v >= 1000) {

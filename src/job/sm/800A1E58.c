@@ -55,7 +55,7 @@ void Dragon_DrawStatusPanel(s32 arg0, s32 arg1, s32 arg2) {
             if (i >= 10000) {
                 i = 9999;
             }
-            Text_DrawNumber(i, arg1 + D_800E4858[j].x, arg2 + D_800E4858[j].y, 4);
+            Text_DrawNumber(i, arg1 + gStatusNumberPos[j].x, arg2 + gStatusNumberPos[j].y, 4);
         }
         i = gSave[0].unk320[arg0].unk2;
         Text_DrawGlyph(gTypeNames[i][0], arg1 + 0x78, arg2 + 0x38, 3);
@@ -99,7 +99,7 @@ void Dragon_DrawStatusPanel(s32 arg0, s32 arg1, s32 arg2) {
             if (i >= 10000) {
                 i = 9999;
             }
-            Text_DrawNumber(i, arg1 + D_800E4858[j].x, arg2 + D_800E4858[j].y, 4);
+            Text_DrawNumber(i, arg1 + gStatusNumberPos[j].x, arg2 + gStatusNumberPos[j].y, 4);
         }
         i = gSave[0].unk320[arg0].unk2;
         for (j = 0; j < 4; j++) {

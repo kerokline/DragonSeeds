@@ -29,10 +29,10 @@ void WeaponShop_OldGear(void) {
         if (D_8010D2C2 != 0) {
             switch (gShopGearKind & 1) {
             case 0:
-                D_8010D2BC = gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk0 / 4;
+                D_8010D2BC = gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].price / 4;
                 break;
             case 1:
-                D_8010D2BC = gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk0 / 4;
+                D_8010D2BC = gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].price / 4;
                 break;
             }
             D_8010D2BE = 0;

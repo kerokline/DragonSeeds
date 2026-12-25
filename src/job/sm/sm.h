@@ -133,16 +133,30 @@ typedef struct {
 
 /* ------------------------------------------------------- types of data */
 
-/* One row of the weapon and reflector tables. */
+/* One weapon. The sale price is a quarter of price. power goes in the damage,
+   and luck is the chance of a critical hit in percent (docs/battle.md). The
+   weight is weight and weightFrac / 100. type is a row of the type names. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} GearStats;
-LAYOUT_SIZE(GearStats, 0xC);
+    s16 price;
+    s16 power;
+    s16 luck;
+    s16 weight;
+    s16 weightFrac;
+    s16 type;
+} WeaponStats;
+LAYOUT_SIZE(WeaponStats, 0xC);
+
+/* One reflector. rate is the reflect percentage, and charges is how many
+   times it reflects in one battle. */
+typedef struct {
+    s16 price;
+    s16 rate;
+    s16 charges;
+    s16 weight;
+    s16 weightFrac;
+    s16 type;
+} ReflectorStats;
+LAYOUT_SIZE(ReflectorStats, 0xC);
 
 /* A 4-bit TIM picture of 16 by 16 pixels: one frame of the memory card icon. */
 typedef struct {
@@ -184,15 +198,15 @@ LAYOUT_SIZE(PanelSprite, 8);
 
 /* The base values of a tournament opponent. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    u8 unkC;
-    u8 unkD;
-    s16 unkE;
+    s16 weight;
+    s16 weightFrac;
+    s16 hp;
+    s16 speed;
+    s16 muscle;
+    s16 special;
+    u8 attacks;
+    u8 unused;
+    s16 gearTier; /* a row of gWeaponTiers and gReflectorTiers */
 } OpponentStats;
 LAYOUT_SIZE(OpponentStats, 0x10);
 
@@ -207,8 +221,8 @@ LAYOUT_SIZE(TexRect, 8);
 
 /* The place of one cell of the tile game. */
 typedef struct {
-    u16 unk0;
-    u16 unk2;
+    u16 x;
+    u16 y;
 } CellPos;
 LAYOUT_SIZE(CellPos, 4);
 
@@ -278,10 +292,22 @@ typedef struct {
     u8 type;
     u8 stage;
     u8 path;
-    u8 gear0;
-    u8 gear1;
+    u8 weapon;
+    u8 reflector;
 } WildForm;
 LAYOUT_SIZE(WildForm, 6);
+
+/* The values of one wild dragon. */
+typedef struct {
+    s16 weight;
+    s16 weightFrac;
+    s16 hp;
+    s16 special;
+    s16 attacks;
+    s16 muscle;
+    s16 speed;
+} WildStats;
+LAYOUT_SIZE(WildStats, 0xE);
 
 /* The name in the name entry as a Shift-JIS string, with the end byte. */
 typedef struct {
@@ -574,8 +600,8 @@ extern GlyphS *D_800EA2D0[7];
 extern GlyphS D_800EA2EC[4][DLG_COLS];
 extern GlyphS D_800EA384[BY_DISC(34, 37)][DLG_COLS];
 extern u8 D_800EA890[3][4];
-extern s32 D_800EA89C[3][2];
-extern u8 D_800EA8B4[10];
+extern s32 gWagerStakes[3][2];
+extern u8 gWagerSpecies[10];
 extern GlyphS D_800EA8C0[3][WAGER_LABEL_LEN];
 
 /* ------------------------------------------------- data_tournament.c */
@@ -584,7 +610,7 @@ extern DISC_CONST char D_8009DCB0[8];
 extern DISC_CONST char D_8009DCB8[12];
 extern DISC_CONST char D_8009DCC4[8];
 extern DISC_CONST char D_8009DCCC[10];
-extern u8 D_800EA8EC[3][2];
+extern u8 gWagerStrengths[3][2];
 extern GlyphS D_800EA8F4[BY_DISC(13, 16)][DLG_COLS];
 extern GlyphS D_800EAAE4[BY_DISC(43, 40)][DLG_COLS];
 extern GlyphS D_800EB148[4][DLG_COLS];
@@ -700,8 +726,8 @@ extern u8 D_800F0B38[3][4];
 extern PanelSprite D_800F0B44[2];
 extern u8 D_800F0B54[BY_DISC(52, 51)][4];
 extern s16 gTournamentPrizes[4][5];
-extern u8 D_800F0C4C[10][3][2];
-extern u8 D_800F0C88[4][2];
+extern u8 gOpponentNamePlaces[10][3][2];
+extern u8 gTournamentClassPlaces[4][2];
 extern u8 gTournamentLossDivisors[4];
 extern s16 gTournamentOpponents[45][8];
 extern s16 gWdcOpponents[6][8];
@@ -726,8 +752,8 @@ extern u8 D_800F1334[44];
 #else
 #define WAGER_LOST_SPRITE(i) ((GsSPRITE *)((u8 *)gCardFileInfo + 0x54))[i]
 #endif
-extern u8 D_800F1360[8][4];
-extern u8 D_800F1380[8][2];
+extern u8 gWeaponTiers[8][4];
+extern u8 gReflectorTiers[8][2];
 
 /* ----------------------------------------------------- data_forest.c */
 
@@ -768,7 +794,7 @@ extern u8 D_800F3510[3][4];
 extern u8 D_800F351C[3][4];
 extern u8 D_800F3528[2][4];
 extern u8 (*D_800F3530[4])[4];
-extern s32 D_800F3540[4];
+extern s32 gForestMenuCounts[4];
 extern s32 D_800F3550[4][4];
 extern u8 D_800F3590[4][4];
 extern GlyphS D_800F35A0[BY_DISC(10, 31)][DLG_COLS];
@@ -870,15 +896,15 @@ extern DISC_CONST u8 gShopReflectorPicBase[4];
 extern GlyphS D_800F6DF4[4][TYPE_NAME_LEN];
 extern GlyphS gShopWeaponNames[100][GEAR_NAME_LEN];
 extern GlyphS gShopReflectorNames[78][GEAR_NAME_LEN];
-extern GearStats gShopWeaponStats[101];
-extern GearStats gShopReflectorStats[79];
+extern WeaponStats gShopWeaponStats[101];
+extern ReflectorStats gShopReflectorStats[79];
 extern u8 gWeaponShopSale;
 extern u8 gShopGearKind;
 extern u8 gShopWeaponStock[3][8];
 extern u8 gShopReflectorStock[3][8];
 extern GlyphS D_800F8780[3][34];
 extern GlyphS D_800F884C[3][GEAR_LINE_LEN];
-extern u8 D_800F8920[2][3];
+extern u8 gShopRowStarts[2][3];
 extern u8 gEndingStep;
 extern s16 D_800F8928[12][2];
 extern s16 D_800F8958[13][2];
@@ -931,8 +957,8 @@ extern GlyphS D_800FB54C[4][TYPE_NAME_LEN];
 extern DISC_CONST char D_8009E0E4[11];
 extern GlyphS gJunkWeaponNames[100][GEAR_NAME_LEN];
 extern GlyphS gJunkReflectorNames[78][GEAR_NAME_LEN];
-extern GearStats gJunkWeaponStats[101];
-extern GearStats gJunkReflectorStats[79];
+extern WeaponStats gJunkWeaponStats[101];
+extern ReflectorStats gJunkReflectorStats[79];
 extern u8 gJunkItemsLeft;
 extern GlyphS D_800FCEA8[10][JUNK_NAME_LEN];
 extern s16 gJunkItemPrices[10];
@@ -1028,16 +1054,16 @@ extern GlyphS *D_80100BC0[4];
 
 /* ------------------------------------------------------ data_breed.c */
 
-extern DISC_CONST u8 D_8009E134[7];
+extern DISC_CONST u8 gNurseryBoostMarkX[7];
 extern DISC_CONST GlyphS gBreedWordsFirst[16][BREED_WORD_1];
 extern DISC_CONST GlyphS gBreedWordLink[BY_DISC(2, 6)];
 extern DISC_CONST GlyphS gBreedWordsSecond[16][BREED_WORD_2];
 #ifdef VERSION_JP
-extern DISC_CONST s16 D_8009C924_jp[365];
+extern DISC_CONST s16 gBreedRefusedPhrases[365];
 #endif
 extern DISC_CONST u8 gBreedPhraseStats[256][9];
 extern DISC_CONST s8 gBreedSpeciesStats[8][9];
-extern DISC_CONST u8 D_8009ED48[256][5];
+extern DISC_CONST u8 gBreedPhraseRates[256][5];
 extern DISC_CONST GlyphS D_8009F248[BY_DISC(11, 42)][BREED_NAME_LEN];
 extern DISC_CONST GlyphS D_8009F324[BY_DISC(11, 60)][BREED_NAME_LEN];
 extern DISC_CONST GlyphS D_8009F400[BY_DISC(11, 15)][BREED_NAME_LEN];
@@ -1047,7 +1073,7 @@ extern DISC_CONST GlyphS D_8009F75C[BY_DISC(21, 31)][BREED_NAME_LEN];
 extern DISC_CONST GlyphS D_8009F900[BY_DISC(11, 16)][BREED_NAME_LEN];
 extern DISC_CONST GlyphS D_8009F9DC[BY_DISC(11, 17)][BREED_NAME_LEN];
 extern DISC_CONST GlyphS gDlgEmptyLine[4][DLG_COLS];
-extern DISC_CONST SpeciesOffsets D_8009FB50;
+extern DISC_CONST SpeciesOffsets gBreedSpeciesIdOffsets;
 extern DISC_CONST NameLists D_8009FB58;
 extern GlyphS D_80101FD0[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_801020DC[BY_DISC(10, 7)][DLG_COLS];
@@ -1067,7 +1093,7 @@ extern GlyphS D_80103034[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_80103140[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_8010324C[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_80103358[BY_DISC(7, 4)][DLG_COLS];
-extern GlyphS (*D_80103464[8])[DLG_COLS];
+extern GlyphS (*gBreedSpeciesTexts[8])[DLG_COLS];
 extern GlyphS D_80103484[BY_DISC(10, 4)][DLG_COLS];
 extern GlyphS D_80103600[4][DLG_COLS];
 #ifdef VERSION_JP
@@ -1161,8 +1187,8 @@ extern GlyphS D_8010669C[BY_DISC(7, 4)][DLG_COLS];
 
 extern DISC_CONST char D_8009FB9C[12];
 extern DISC_CONST NurseryTypeNames D_8009FBA8;
-extern DISC_CONST u8 D_8009FBC0[8][5];
-extern DISC_CONST s8 D_8009FBE8[10][5];
+extern DISC_CONST u8 gBreedSpeciesRates[8][5];
+extern DISC_CONST s8 gBreedCategoryRates[10][5];
 extern GlyphS D_801067A8[BY_DISC(22, 19)][DLG_COLS];
 extern GlyphS D_80106AEC[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_80106BF8[BY_DISC(7, 4)][DLG_COLS];
@@ -1170,7 +1196,7 @@ extern GlyphS D_80106D04[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_80106E10[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_80106F1C[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_80107028[BY_DISC(7, 4)][DLG_COLS];
-extern GlyphS (*D_80107134[7])[DLG_COLS];
+extern GlyphS (*gNurseryBoostTexts[7])[DLG_COLS];
 extern GlyphS D_80107150[BY_DISC(10, 4)][DLG_COLS];
 extern GlyphS D_801072CC[4][DLG_COLS];
 extern GlyphS D_80107364[BY_DISC(16, 13)][DLG_COLS];
@@ -1220,7 +1246,7 @@ extern u8 D_80100BEC[4][4];
 extern u8 D_80100BFC[4][4];
 extern u8 D_80100C0C[4][4];
 extern u8 D_80100C1C[4][4];
-extern u8 D_80100C2C[12][6];
+extern u8 gBreedModelForms[12][6];
 extern void (*gLabRoomFuncs[5])(void);
 extern void (*gReceptionSteps[4])(void);
 extern void (*gBreedSteps[8])(void);
@@ -1309,8 +1335,8 @@ extern IconTim D_800DD968[3];
 extern GlyphS gTypeNames[4][TYPE_NAME_LEN];
 extern GlyphS gWeaponNames[100][GEAR_NAME_LEN];
 extern GlyphS gReflectorNames[78][GEAR_NAME_LEN];
-extern GearStats gWeaponStats[101];
-extern GearStats gReflectorStats[79];
+extern WeaponStats gWeaponStats[101];
+extern ReflectorStats gReflectorStats[79];
 /* The speed of a dragon divided by its weight with its gear. An empty slot with no gear has the
    weight 0. The PS1 then gives -1 for a number that is not negative, and does not stop. A host
    stops the program. */
@@ -1320,14 +1346,14 @@ extern GearStats gReflectorStats[79];
 #define WEIGHT_QUOTIENT(n, weight) ((weight) != 0 ? (n) / (weight) : (n) < 0 ? 1 : -1)
 #endif
 extern GlyphS D_800DF500[NAME_GRIDS][9][10];
-extern GlyphS (*D_800DF5B4[3])[10];
+extern GlyphS (*gNameGridPages[3])[10];
 extern const char *D_800DF5C0[270];
 extern GlyphS D_800DF9F8[NAME_PAGE_ROWS][4];
 extern GlyphS gSpeciesNames[30][SPECIES_NAME_LEN];
 extern s32 gForestProductIds[32];
 extern GlyphS D_800DFD50[464][FOREST_NAME_LEN];
 extern WildForm gWildDragonForms[464];
-extern s16 gWildDragonStats[464][7];
+extern WildStats gWildDragonStats[464];
 extern GlyphS gStageNames[8][STAGE_NAME_LEN];
 extern GlyphS gPanelGlyphs[9];
 extern u8 gModelForms[12][6];
@@ -1353,22 +1379,22 @@ extern GlyphS D_800E4780[4][RANK_LABEL_LEN];
 extern GlyphS D_800E47B0[4];
 extern GlyphS D_800E47B8[8][GEAR_LABEL_LEN];
 extern GlyphS D_800E4848[8];
-extern DrawPos D_800E4858[5];
-extern s16 D_800E486C[12];
+extern DrawPos gStatusNumberPos[5];
+extern s16 gMonthDays[12];
 extern const char *D_800E4884[16];
 extern s32 gTownBackgrounds[8];
 extern s32 gTownPortraits[8];
 extern s32 D_800E4904[8];
 extern s32 D_800E4924[10];
 extern GlyphS D_800E494C[10][WAGER_NAME_LEN];
-extern u16 D_800E49EC[10][2];
+extern u16 gWagerNameOffsets[10][2];
 extern void (*gSmSceneFuncs[20])(void);
-extern u8 D_800E4A64[10][4];
+extern u8 gWagerSpeciesTypes[10][4];
 extern RECT D_800E4A8C[11];
 extern s32 D_800E4AE4[6][4];
 extern u8 gDigitRects[10][4];
-extern s16 D_800E4B6C[8][6];
-extern s16 D_800E4BCC[8][2];
+extern s16 gTownLabelSprites[8][6];
+extern s16 gTownMarkPos[8][2];
 extern s32 D_800E4BEC[8][2];
 extern s32 D_800E4C2C[8][2];
 extern s32 D_800E4C6C[9][3];
@@ -1383,12 +1409,12 @@ extern GlyphS D_800E4E58[4][4];
 extern GlyphS D_800E4E78[BY_DISC(8, 4)];
 extern u8 D_800E4E88[7][4];
 extern Glyph D_800E4EA4[BY_DISC(40, 24)];
-extern s32 D_800E4EF4[3];
+extern s32 gWeaponGroupSizes[3];
 extern u8 D_800E4F00[3][2];
 extern GlyphS D_800E4F08[12];
-extern s32 D_800E4F20[3];
-extern s32 D_800E4F2C[3];
-extern s32 D_800E4F38[3];
+extern s32 gWeaponGroupStarts[3];
+extern s32 gReflectorGroupSizes[3];
+extern s32 gReflectorGroupStarts[3];
 
 /* ---------------------------------------------------- data_biobank.c */
 

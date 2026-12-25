@@ -119,13 +119,13 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
             Text_DrawGlyph(gTypeNames[n][0], arg1 * 160 + 0x70, 0xC0, 3);
             Text_DrawGlyph(0x4AB, arg1 * 160 + 0x80, 0xC0, 3);
 #else
-            for (i = 0; i < D_800A81C4[n].unk2; i++) {
-                Text_DrawGlyph(gSpeciesNames[n][i], D_800A81C4[n].unk0 + 0x10 + i * 8 + arg1 * 160, 0xC0, 3);
+            for (i = 0; i < gSpeciesNamePlaces[n].length; i++) {
+                Text_DrawGlyph(gSpeciesNames[n][i], gSpeciesNamePlaces[n].x + 0x10 + i * 8 + arg1 * 160, 0xC0, 3);
             }
-            Text_DrawGlyph(0x5A7, D_800A81C4[n].unk0 + (s16)(D_800A81C4[n].unk2 * 8 + 0x10) + arg1 * 160, 0xC0, 3);
+            Text_DrawGlyph(0x5A7, gSpeciesNamePlaces[n].x + (s16)(gSpeciesNamePlaces[n].length * 8 + 0x10) + arg1 * 160, 0xC0, 3);
             rows = gSave[arg1].unk320[slot].unk2;
             for (i = 0; i < 4; i++) {
-                Text_DrawGlyph(gTypeNames[rows][i], D_800A81C4[n].unk0 + (s16)(D_800A81C4[n].unk2 * 8 + 0x10) + (s16)(i * 8 + 8) + arg1 * 160, 0xC0, 3);
+                Text_DrawGlyph(gTypeNames[rows][i], gSpeciesNamePlaces[n].x + (s16)(gSpeciesNamePlaces[n].length * 8 + 0x10) + (s16)(i * 8 + 8) + arg1 * 160, 0xC0, 3);
             }
 #endif
         }
@@ -217,10 +217,10 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
             }
         }
         for (i = 0; i < LABEL_LEN; i++) {
-            Text_DrawGlyph(D_800A88C0[0][i], D_800A8900[0] + (s16)(i * LABEL_GLYPH_W - 8) + arg1 * 160, 0x88, 3);
+            Text_DrawGlyph(D_800A88C0[0][i], gTradeLabelX[0] + (s16)(i * LABEL_GLYPH_W - 8) + arg1 * 160, 0x88, 3);
         }
         for (i = 0; i < LABEL_LEN; i++) {
-            Text_DrawGlyph(D_800A88C0[1][i], D_800A8900[1] + (s16)(i * LABEL_GLYPH_W - 8) + arg1 * 160, 0xB8, 3);
+            Text_DrawGlyph(D_800A88C0[1][i], gTradeLabelX[1] + (s16)(i * LABEL_GLYPH_W - 8) + arg1 * 160, 0xB8, 3);
         }
         i = gFrameCount & 8;
         if (i == 0) {
@@ -268,10 +268,10 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
         for (i = 0; i < 2; i++) {
             if (i == D_800A8AC0[arg1].unk0) {
                 Menu_DrawFrame(1, gMenuButtons[i + 2].x + arg1 * 160,
-                              gMenuButtons[i + 2].y, gMenuButtons[i + 2].unkC);
+                              gMenuButtons[i + 2].y, gMenuButtons[i + 2].tall);
             } else {
                 Menu_DrawFrame(0, gMenuButtons[i + 2].x + arg1 * 160,
-                              gMenuButtons[i + 2].y, gMenuButtons[i + 2].unkC);
+                              gMenuButtons[i + 2].y, gMenuButtons[i + 2].tall);
             }
             Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[i + 2].x + arg1 * 160,
                           gMenuButtons[i + 2].y, gMenuButtons[i + 2].w, gMenuButtons[i + 2].h,

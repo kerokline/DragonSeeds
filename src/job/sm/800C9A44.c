@@ -38,10 +38,10 @@ void JunkShop_OldGear(void) {
             if (D_8010D36C != 0) {
                 switch (gShopGearKind & 1) {
                 case 0:
-                    D_8010D364 = gJunkWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk0 / 4;
+                    D_8010D364 = gJunkWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].price / 4;
                     break;
                 case 1:
-                    D_8010D364 = gJunkReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk0 / 4;
+                    D_8010D364 = gJunkReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].price / 4;
                     break;
                 }
                 D_8010D366 = 0;

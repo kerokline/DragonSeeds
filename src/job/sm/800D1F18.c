@@ -97,7 +97,7 @@ void Nursery_MakeDragon(void) {
         if (i >= 2) {
             break;
         }
-        D_8010DB48.x = D_8009E134[gNurseryBoosts[i] - 1] - 0x90;
+        D_8010DB48.x = gNurseryBoostMarkX[gNurseryBoosts[i] - 1] - 0x90;
         D_8010DB48.y = ((gNurseryBoosts[i] - 1) % 3) * 24 - 0x30;
         GsSortSprite(&D_8010DB48, &gOt3[gActiveBuffer], 0);
     }
@@ -161,7 +161,7 @@ void Nursery_MakeDragon(void) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (len = 0; len < 12; len++) {
-                Text_DrawGlyph(D_80107134[D_80100BDE][i][len], len * 12 + 8, i * 16 + 0xB0, 0);
+                Text_DrawGlyph(gNurseryBoostTexts[D_80100BDE][i][len], len * 12 + 8, i * 16 + 0xB0, 0);
             }
         }
     }
@@ -231,9 +231,9 @@ void Nursery_MakeDragon(void) {
                         gSave[0].unk320[17].unk69[i] = v[i + 7];
                     }
                     for (i = 0; i < 5; i++) {
-                        v[i] = D_8009ED48[gBreedPhrase][i];
-                        if (D_8009FBC0[gBreedSpecies & 7][i] != 0) {
-                            v[i] = D_8009FBC0[gBreedSpecies & 7][i];
+                        v[i] = gBreedPhraseRates[gBreedPhrase][i];
+                        if (gBreedSpeciesRates[gBreedSpecies & 7][i] != 0) {
+                            v[i] = gBreedSpeciesRates[gBreedSpecies & 7][i];
                         }
                     }
                     if (gBreedNameCategory == 1) {
@@ -242,11 +242,11 @@ void Nursery_MakeDragon(void) {
                          * the test in a saved register. Retail loads it again
                          * in each pass. */
                         for (i = 0; i < 5; i++) {
-                            v[i] = D_8009FBE8[*(volatile u8 *)&gBreedNameCategory][i];
+                            v[i] = gBreedCategoryRates[*(volatile u8 *)&gBreedNameCategory][i];
                         }
                     } else {
                         for (i = 0; i < 5; i++) {
-                            v[i] = v[i] + D_8009FBE8[gBreedNameCategory][i];
+                            v[i] = v[i] + gBreedCategoryRates[gBreedNameCategory][i];
                         }
                     }
                     gSave[0].unk320[17].unk4A = v[0] / 100;
@@ -484,7 +484,7 @@ void Nursery_MakeDragon(void) {
         if (i >= 2) {
             break;
         }
-        D_8010DB48.x = D_8009E134[gNurseryBoosts[i] - 1] - 0x90;
+        D_8010DB48.x = gNurseryBoostMarkX[gNurseryBoosts[i] - 1] - 0x90;
         D_8010DB48.y = ((gNurseryBoosts[i] - 1) % 3) * 24 - 0x30;
         GsSortSprite(&D_8010DB48, &gOt3[gActiveBuffer], 0);
     }
@@ -555,7 +555,7 @@ void Nursery_MakeDragon(void) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (len = 0; len < 18; len++) {
-                Text_DrawGlyph(D_80107134[D_80100BDE][D_8010D416 * 3 + i][len], len * 8 + 8,
+                Text_DrawGlyph(gNurseryBoostTexts[D_80100BDE][D_8010D416 * 3 + i][len], len * 8 + 8,
                                i * 16 + 0xB0, 0);
             }
         }
@@ -626,18 +626,18 @@ void Nursery_MakeDragon(void) {
                         gSave[0].unk320[17].unk69[i] = v[i + 7];
                     }
                     for (i = 0; i < 5; i++) {
-                        v[i] = D_8009ED48[gBreedPhrase][i];
-                        if (D_8009FBC0[gBreedSpecies & 7][i] != 0) {
-                            v[i] = D_8009FBC0[gBreedSpecies & 7][i];
+                        v[i] = gBreedPhraseRates[gBreedPhrase][i];
+                        if (gBreedSpeciesRates[gBreedSpecies & 7][i] != 0) {
+                            v[i] = gBreedSpeciesRates[gBreedSpecies & 7][i];
                         }
                     }
                     if (gBreedNameCategory == 1) {
                         for (i = 0; i < 5; i++) {
-                            v[i] = D_8009FBE8[gBreedNameCategory][i];
+                            v[i] = gBreedCategoryRates[gBreedNameCategory][i];
                         }
                     } else {
                         for (i = 0; i < 5; i++) {
-                            v[i] = v[i] + D_8009FBE8[gBreedNameCategory][i];
+                            v[i] = v[i] + gBreedCategoryRates[gBreedNameCategory][i];
                         }
                     }
                     gSave[0].unk320[17].unk4A = v[0] / 100;

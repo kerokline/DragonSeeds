@@ -12,7 +12,7 @@ DISC_CONST char D_8009DCC4[8] DISC_INIT(D_8009DCC4, STRING);
 DISC_CONST char D_8009DCCC[10] DISC_INIT(D_8009DCCC, STRING);
 
 /* The first value and the range of each wager opponent. */
-u8 D_800EA8EC[3][2] DISC_INIT(D_800EA8EC, STATS);
+u8 gWagerStrengths[3][2] DISC_INIT(gWagerStrengths, STATS);
 GlyphS D_800EA8F4[BY_DISC(13, 16)][DLG_COLS] DISC_INIT(D_800EA8F4, TEXT);
 GlyphS D_800EAAE4[BY_DISC(43, 40)][DLG_COLS] DISC_INIT(D_800EAAE4, TEXT);
 GlyphS D_800EB148[4][DLG_COLS] DISC_INIT(D_800EB148, TEXT);
@@ -132,8 +132,8 @@ PanelSprite D_800F0B44[2] DISC_INIT(D_800F0B44, SPRITE);
 /* The size and the place of each picture in the texture. */
 u8 D_800F0B54[BY_DISC(52, 51)][4] DISC_INIT(D_800F0B54, SPRITE);
 s16 gTournamentPrizes[4][5] DISC_INIT(gTournamentPrizes, STATS);
-u8 D_800F0C4C[10][3][2] DISC_INIT(D_800F0C4C, LAYOUT);
-u8 D_800F0C88[4][2] DISC_INIT(D_800F0C88, LAYOUT);
+u8 gOpponentNamePlaces[10][3][2] DISC_INIT(gOpponentNamePlaces, LAYOUT);
+u8 gTournamentClassPlaces[4][2] DISC_INIT(gTournamentClassPlaces, LAYOUT);
 u8 gTournamentLossDivisors[4] DISC_INIT(gTournamentLossDivisors, STATS);
 s16 gTournamentOpponents[45][8] DISC_INIT(gTournamentOpponents, STATS);
 s16 gWdcOpponents[6][8] DISC_INIT(gWdcOpponents, STATS);
@@ -142,5 +142,5 @@ OpponentStats gTournamentOpponentStats[45]
 OpponentStats gWdcOpponentStats[6] DISC_INIT(gWdcOpponentStats, STATS);
 s16 gTournamentStatSpread[4][8] DISC_INIT(gTournamentStatSpread, STATS);
 u8 D_800F1334[44] DISC_INIT(D_800F1334, UNKNOWN);
-u8 D_800F1360[8][4] DISC_INIT(D_800F1360, STATS);
-u8 D_800F1380[8][2] DISC_INIT(D_800F1380, STATS);
+u8 gWeaponTiers[8][4] DISC_INIT(gWeaponTiers, STATS);
+u8 gReflectorTiers[8][2] DISC_INIT(gReflectorTiers, STATS);

@@ -280,9 +280,9 @@ void Trade_Exchange(void) {
     if (gTmSubStep.unk4 >= 12) {
         for (j = 0; j < 2; j++) {
             if (j == D_800A8BD8) {
-                Menu_DrawFrame(1, gMenuButtons[j + 5].x, gMenuButtons[j + 5].y, gMenuButtons[j + 5].unkC);
+                Menu_DrawFrame(1, gMenuButtons[j + 5].x, gMenuButtons[j + 5].y, gMenuButtons[j + 5].tall);
             } else {
-                Menu_DrawFrame(0, gMenuButtons[j + 5].x, gMenuButtons[j + 5].y, gMenuButtons[j + 5].unkC);
+                Menu_DrawFrame(0, gMenuButtons[j + 5].x, gMenuButtons[j + 5].y, gMenuButtons[j + 5].tall);
             }
             Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[j + 5].x, gMenuButtons[j + 5].y,
                           gMenuButtons[j + 5].w, gMenuButtons[j + 5].h, gMenuButtons[j + 5].u,

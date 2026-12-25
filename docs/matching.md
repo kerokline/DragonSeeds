@@ -437,7 +437,7 @@ across them, so the block can fix or break a schedule (`JOB/SM.X`
 |---|---|---|
 | A jump table after strings that asm owns | Keep the strings in asm rodata, and split only the table. If the C object owns the strings, the image is 4 bytes short. | `JOB/TM.X` `0x800A35E8`; `JOB/VM.X` `0x800A5FB4` |
 | The image is 4 bytes short after a C jump table | A `[offset, pad]` subsegment after the `.rodata` entry | `JOB/TM.X` `0x8009E1E8`; `JOB/VM.X` `0x8009E290`; `JOB/SM.X` `0x800D3F18` |
-| A jump table at 4 mod 8, after a local initializer | GNU `as` aligns the table to 8 inside the object. Keep the initial values in asm rodata, and copy them as a struct: `Off8 off = D_8009FB50;`. | `JOB/SM.X` `0x800CE924` |
+| A jump table at 4 mod 8, after a local initializer | GNU `as` aligns the table to 8 inside the object. Keep the initial values in asm rodata, and copy them as a struct: `Off8 off = gBreedSpeciesIdOffsets;`. | `JOB/SM.X` `0x800CE924` |
 | `jal` to exe `0x8001E710`, `0x8001F550`, `0x8001F690` in float code | `__addsf3`, `__mulsf3` and `__nesf2`. Plain `float` C calls them. | `JOB/SM.X` `0x800C7BFC`, `0x800C2A50` |
 | `lui a0; jal; addiu a0`, or `jal; sw` with a volatile store in the slot | The file was assembled in reorder mode. Use `REORDER_FILES` ([`toolchain.md`](toolchain.md), section 6). | `JOB/DM.X` `0x800A8DDC`, `0x800A8FE8`, `0x800A907C` |
 | A compare script counts `s8` against `fp` | They are one register. Map one to the other. A round-3 count of 24 for `JOB/SM.X` `0x800BCA04` was 18. | Round-3 scripts in `~/ds-r3/` |
@@ -1673,7 +1673,7 @@ lines by hand.
 
 Traps of JP round 7: a `volatile` `s16` read gives `lhu`, also inside a
 statement expression. `tools/match/jpport.py syms` gave a wrong JP address
-for `D_800F0C88` while the body did not match: check each address that it
+for `gTournamentClassPlaces` while the body did not match: check each address that it
 proposes against the retail code.
 
 No JP twin: exe `0x8001D454`. The JP text and rodata have no space for it

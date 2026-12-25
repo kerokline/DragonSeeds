@@ -24,10 +24,10 @@ s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 #ifdef VERSION_JP
 
 /* JP adds the row before the index (text) */
-#define PRICE_ADJ(n) (*(D_800F8920[1] + (n)))
+#define PRICE_ADJ(n) (*(gShopRowStarts[1] + (n)))
 #else
 
-#define PRICE_ADJ(n) (D_800F8920[1][(n)])
+#define PRICE_ADJ(n) (gShopRowStarts[1][(n)])
 #endif
 
 extern u8 gShopGearKind;
@@ -140,7 +140,7 @@ void WeaponShop_Buy(void) {
             switch (gShopGearKind & 1) {
             case 0:
                 Shop_DrawGearStats(PS1_ARG(u8, (gShopWeaponStock[gShopStockList][gShopGearIndex] +
-                               D_800F8920[0][gShopStockList]) * 2));
+                               gShopRowStarts[0][gShopStockList]) * 2));
                 break;
             case 1:
                 Shop_DrawGearStats(PS1_ARG(u8, (gShopReflectorStock[gShopStockList][gShopGearIndex] +
@@ -326,7 +326,7 @@ void WeaponShop_Buy(void) {
                     case 0:
                         have = gSave[0].unk224;
                         tv = gShopWeaponStats[idx = (gShopWeaponStock[gShopStockList][gShopGearIndex] +
-                                               D_800F8920[0][gShopStockList]) * 2].unk0;
+                                               gShopRowStarts[0][gShopStockList]) * 2].price;
                         if (have >= tv * D_8010D2B0) {
                             gSave[0].unk224 = have - tv * D_8010D2B0;
                             Snd_PlaySe(9);
@@ -338,7 +338,7 @@ void WeaponShop_Buy(void) {
                     case 1:
                         have = gSave[0].unk224;
                         tv = gShopReflectorStats[idx = (gShopReflectorStock[gShopStockList][gShopGearIndex] +
-                                               PRICE_ADJ(gShopStockList)) * 2].unk0;
+                                               PRICE_ADJ(gShopStockList)) * 2].price;
                         if (have >= tv * D_8010D2B0) {
                             gSave[0].unk224 = have - tv * D_8010D2B0;
                             Snd_PlaySe(9);

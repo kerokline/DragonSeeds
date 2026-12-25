@@ -247,8 +247,8 @@ Globals and proposed C types:
 | `gWagerOpponents` | `struct { u8 who, pct, type, taunt; }[3]` (the matched C calls it `S4`) |
 | `gSceneState` (`0x8010D1F8`) | `s32[]`: `[1]` step, `[2]` sub-step, `[3]` opponent cursor |
 | `D_8010D230` | `s32[14]`; `[11..13]` are the wagers |
-| `D_800EA89C` | `s32[3][2]` |
-| `D_800EA8B4` | `u8[10]` |
+| `gWagerStakes` | `s32[3][2]` |
+| `gWagerSpecies` | `u8[10]` |
 | `gDragonClassTable` | `u8[3][6]` |
 | `gModelForms` | `u8[12][6]` |
 | `gBattleCtx` | `s32[13]` (the battle block) |

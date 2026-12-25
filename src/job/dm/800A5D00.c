@@ -30,7 +30,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     y = arg2;
     bx = arg3;
     by = arg4;
-    tbl = D_800AAF58[gNameEntryCursor.page];
+    tbl = gNameGridPages[gNameEntryCursor.page];
     ret = 0;
     if (active != 0) {
         if ((gPadRepeat & 0x8000) && gNameEntryCursor.row < 9) {
@@ -308,7 +308,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     y = arg2;
     bx = arg3;
     by = arg4;
-    tbl = D_800AAF58[0];
+    tbl = gNameGridPages[0];
     ret = 0;
     if (active != 0) {
         if ((gPadRepeat & 0x8000) && gNameEntryCursor.row < 9) {

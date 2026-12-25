@@ -185,7 +185,7 @@ void Forest_Run(void) {
         gSceneState[1]++;
     case 5:
         if (gFade.unk6 == 0) {
-            Menu_DrawList(D_800F3530[D_8010D228][0], D_800F3540[D_8010D228], -1, D_8010D230[3]);
+            Menu_DrawList(D_800F3530[D_8010D228][0], gForestMenuCounts[D_8010D228], -1, D_8010D230[3]);
             if (FR_UNPAUSED) {
                 D_8010D230[3]++;
             }
@@ -204,16 +204,16 @@ void Forest_Run(void) {
         if (gPadRepeat & 0x1000) {
             Snd_PlaySe(0);
             if (--gSceneState[2] < 0) {
-                gSceneState[2] = D_800F3540[D_8010D228] - 1;
+                gSceneState[2] = gForestMenuCounts[D_8010D228] - 1;
             }
         } else if (gPadRepeat & 0x4000) {
             Snd_PlaySe(0);
             gSceneState[2]++;
-            if (gSceneState[2] >= D_800F3540[D_8010D228]) {
+            if (gSceneState[2] >= gForestMenuCounts[D_8010D228]) {
                 gSceneState[2] = 0;
             }
         }
-        Menu_DrawList(D_800F3530[D_8010D228][0], D_800F3540[D_8010D228], gSceneState[2], D_8010D230[3]);
+        Menu_DrawList(D_800F3530[D_8010D228][0], gForestMenuCounts[D_8010D228], gSceneState[2], D_8010D230[3]);
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
             gSceneState[1] = D_800F3550[D_8010D228][gSceneState[2]];
@@ -549,19 +549,19 @@ void Forest_Run(void) {
             }
             break;
         case 6:
-            D_8010D230[3] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][0];
-            D_8010D230[4] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][2];
-            D_8010D230[5] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][3];
-            D_8010D230[6] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][4];
-            D_8010D230[7] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][5];
-            D_8010D230[8] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][6];
+            D_8010D230[3] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]].weight;
+            D_8010D230[4] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]].hp;
+            D_8010D230[5] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]].special;
+            D_8010D230[6] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]].attacks;
+            D_8010D230[7] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]].muscle;
+            D_8010D230[8] = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]].speed;
             Gfx_InitView();
             Model_LoadDragon(0, gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].species,
                           gModelForms[gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].path]
                                     [gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].stage]);
             Model_LoadGearFiles();
-            Model_UnpackGear(0, gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].gear0,
-                          gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].gear1);
+            Model_UnpackGear(0, gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].weapon,
+                          gWildDragonForms[gForestWildIds[D_8010D1E0[0]]].reflector);
             Model_InitCoords();
             Model_LinkObjects(0, 0, 0);
             Model_SetAnim(0, 0);
@@ -665,8 +665,8 @@ void Forest_Run(void) {
                     gSave[0].unk320[j].unk2 = gWildDragonForms[gForestWildIds[n]].type;
                     gSave[0].unk320[j].unk28[0] = gWildDragonForms[gForestWildIds[n]].stage;
                     gSave[0].unk320[j].unk28[1] = gWildDragonForms[gForestWildIds[n]].path;
-                    gSave[0].unk320[j].unk6F[0].unk0 = gWildDragonForms[gForestWildIds[n]].gear0;
-                    gSave[0].unk320[j].unk6F[1].unk0 = gWildDragonForms[gForestWildIds[n]].gear1;
+                    gSave[0].unk320[j].unk6F[0].unk0 = gWildDragonForms[gForestWildIds[n]].weapon;
+                    gSave[0].unk320[j].unk6F[1].unk0 = gWildDragonForms[gForestWildIds[n]].reflector;
 #ifdef VERSION_JP
                     gSave[0].unk320[j].unk2A[0] = 5;
 #else
@@ -675,7 +675,7 @@ void Forest_Run(void) {
 #endif
                     gSave[0].unk320[j].unk3 = 1;
                     gSave[0].unk320[j].unk36 = D_8010D230[3];
-                    gSave[0].unk320[j].unk38 = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]][1];
+                    gSave[0].unk320[j].unk38 = gWildDragonStats[gForestWildIds[D_8010D1E0[0]]].weightFrac;
                     gSave[0].unk320[j].unk3A = D_8010D230[4];
                     gSave[0].unk320[j].unk46 = D_8010D230[5];
                     gSave[0].unk320[j].unk60 = D_8010D230[6];
