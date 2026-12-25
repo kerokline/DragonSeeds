@@ -34,7 +34,11 @@ void Movie_PlayLogo(void) {
     while (1) {
 #ifdef VERSION_JP
         /* JP shows no text here and does not read the buttons. */
-        if (gMovieDone == 1) {
+        RULE_DO(RULE_SKIP_LOGO,
+                Pad_SetupVibration(0, D_8008AA10);
+                Pad_SetupVibration(0x10, D_8008AA10 + 0x22);
+                Pad_Update(D_8008AA10, D_8008AA10 + 0x22););
+        if (gMovieDone == 1 || RULE(RULE_SKIP_LOGO, gPadPressed & 0x820, 0)) {
 #else
         Pad_SetupVibration(0, D_8008AA10);
         Pad_SetupVibration(0x10, D_8008AA10 + 0x22);
@@ -65,6 +69,9 @@ void Movie_PlayLogo(void) {
     rect.w = 0x140;
     rect.h = 0x1E0;
     ClearImage(&rect, 0, 0, 0);
+#else
+    /* A skip leaves the last picture of the movie. */
+    RULE_DO(RULE_SKIP_LOGO, Rect rect = { 0, 0, 0x140, 0x1E0 }; ClearImage(&rect, 0, 0, 0););
 #endif
     gMode.w = 0x10002;
     gNowLoading = 1;

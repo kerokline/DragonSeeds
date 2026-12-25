@@ -9,6 +9,7 @@
 
 #include "controller.h"
 #include "platform.h"
+#include "rule_select.h"
 
 #define FILE_NAME "settings.txt"
 #define LINE_ROOM (SETTINGS_PATH_ROOM + 64)
@@ -70,6 +71,7 @@ void Settings_SetDefaultControls(Settings *settings)
 void Settings_SetDefaults(Settings *settings)
 {
     memset(settings, 0, sizeof *settings);
+    settings->rules = RULES_RECOMMENDED;
     Settings_SetDefaultControls(settings);
 }
 
@@ -139,6 +141,10 @@ static int SetValue(Settings *settings, const char *name, const char *value)
     if (strcmp(name, "full-screen") == 0) {
         settings->full_screen = strcmp(value, "yes") == 0;
         return settings->full_screen || strcmp(value, "no") == 0;
+    }
+    if (strcmp(name, "rules") == 0) {
+        settings->rules = Rules_FromName(value);
+        return settings->rules >= 0;
     }
     if (!isKey && strncmp(name, "pad.", 4) != 0) {
         return 0;
@@ -234,6 +240,7 @@ void Settings_Save(const Settings *settings, const char *home)
         fprintf(file, "disc = %s\n", settings->disc);
     }
     fprintf(file, "full-screen = %s\n", settings->full_screen ? "yes" : "no");
+    fprintf(file, "rules = %s\n", Rules_Name(settings->rules));
     for (i = 0; i < SETTINGS_BUTTONS; i++) {
         const char *key = Settings_KeyName(settings->keys[i]);
 

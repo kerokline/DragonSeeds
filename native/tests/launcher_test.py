@@ -77,6 +77,8 @@ def page_tests(t, version):
         see Use the default controls
         key Down
         key Down
+        focus Down key
+        key Right
         focus Down pad
         key Left
         focus Down key
@@ -139,8 +141,10 @@ def page_tests(t, version):
         press Triangle pad
         key A
         press Screen
-        press Start the game in full screen""")
-    want = {"full-screen": "yes", "key.cross": "K", "key.circle": "X", "key.l1": "W", "key.r1": "Q", "key.l2": "none",
+        press Start the game in full screen
+        press Rules
+        press Use the recommended rules""")
+    want = {"full-screen": "yes", "rules": "original", "key.cross": "K", "key.circle": "X", "key.l1": "W", "key.r1": "Q", "key.l2": "none",
             "key.start": "Return", "pad.square": "left-trigger", "pad.l2": "west", "pad.triangle": "north"}
     have = t.settings(home)
     t.check("  the settings file", {k: have.get(k) for k in want} == want and "disc" not in have, have)
@@ -152,7 +156,7 @@ def page_tests(t, version):
         see Backspace""")
     have = t.settings(home)
     t.check("  the default controls", have["key.cross"] == "Z" and have["pad.l2"] == "left-trigger" and
-            have["full-screen"] == "yes", have)
+            have["full-screen"] == "yes" and have["rules"] == "original", have)
 
     # A person can change the file: other line ends, a comment, and the first bytes of some editors.
     t.write_settings(home, f"\ufeff# A comment\r\ndisc=none {WORD}.cue\r\n\r\nkey.cross  =  Left Shift\r\n".encode())
@@ -167,7 +171,7 @@ def page_tests(t, version):
         press Controls
         see Left Shift""")
     for name, data in {"an unknown name": b"key.crosses = Z", "an unknown key": b"key.cross = Zz", "an unknown button": b"pad.cross = up2",
-                       "no value": b"disc", "a wrong word": b"full-screen = maybe", "a long line": b"disc = " + b"a" * 5000}.items():
+                       "no value": b"disc", "a wrong word": b"full-screen = maybe", "wrong rules": b"rules = new", "a long line": b"disc = " + b"a" * 5000}.items():
         t.write_settings(home, b"# One\n" + data + b"\n")
         t.steps(f"settings: {name}", home, "see Play", STOPPED, "The line 2 of the settings file")
 

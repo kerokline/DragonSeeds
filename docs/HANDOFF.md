@@ -244,6 +244,21 @@ the result in the doc it belongs to.
     Upstream has no fix. The owner decides whether to send the patch
     there. When upstream has it, pin that commit and remove the patch
     step from `tools/setup.sh`.
+12. **One game from two discs.** The rules of [`regions.md`](regions.md)
+    ("One set of rules") bring single things of one disc to the other. The
+    owner named two larger steps (2026-12-25). Each one needs a design first:
+    - **One set of names.** A name with an effect on breeding is in the list
+      of only one disc ([`breeding.md`](breeding.md)). The owner prefers
+      one list of names, each with an English form and a Japanese form, so
+      that a name has the same effect in the two games. One set of glyphs
+      for the two games is possible too, but it is probably too difficult.
+      The design is in [`shared-names.md`](shared-names.md). It has four open
+      decisions for the owner.
+    - **A new source for the forest dragons.** The numbers of
+      `gForestProductIds` are the product numbers of other PS1 games, and the
+      game looks for their saves on the memory card ([`forest.md`](forest.md)).
+      A player of the native build has no such saves. A new system must give
+      the same dragons, and it must be the same for the two games.
 
 ## Traps
 

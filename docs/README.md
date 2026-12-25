@@ -9,6 +9,8 @@
 | [`battle-files.md`](battle-files.md) | The files of `CD/`: the models, the motions, the effects, and the catalog tool. |
 | [`breeding.md`](breeding.md) | How the species, the phrase and the name become the values of a new dragon. |
 | [`discs.md`](discs.md) | The retail discs: hashes, layout, US/JP differences. |
+| [`regions.md`](regions.md) | What the JP game and the US game do differently: play, pause, buttons, text, saves and numbers. |
+| [`shared-names.md`](shared-names.md) | The design for one set of dragon names with an effect, for the two discs. |
 | [`exe-files.md`](exe-files.md) | The source-file edges in the US exe, and how they were found. |
 | [`names.md`](names.md) | How to name a function or an object, and the evidence for each name. |
 | [`overlays.md`](overlays.md) | The seven `JOB/*.X` code overlays: load base, loader, layout. |

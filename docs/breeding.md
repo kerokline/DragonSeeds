@@ -247,17 +247,17 @@ Special.
 What the comparison shows:
 
 - The two discs have the same eight lists with the same effects. JP has
-  more than two times the entries of US. About 190 of the JP entries are
-  different names, because a word in both kana sets is two entries.
+  more than two times the entries of US. 202 of the JP entries are
+  different names (measured 2026-12-25), because a word in both kana sets is
+  two entries. [`shared-names.md`](shared-names.md) is the design for one set.
 - Each US list keeps the idea of its JP list, but with names that a US
   player knows. Four company names are in list 3 of both discs.
 - On JP, Sony is in list 2 and Sega is in list 6. On US, both are in
   list 3.
 - The given names of list 2 are probably names of the staff, on both
   discs. This is a **guess**: compare them with the credits to check it.
-- Four of the dragon names of JP list 2 were found in the fixed list of
-  464 dragon names (JP `JOB/CM.X`, `JOB/DM.X` and `JOB/SM.X`). The other
-  seven were not searched.
+- Ten of the 11 dragon names of JP list 2 are in the fixed list of 464
+  dragon names (JP `JOB/SM.X`, `D_800DFD50`, measured 2026-12-25).
 - Two JP names are in list 2 and also in list 6. The check stops at the
   first list that has the name, so the entries of list 6 are never used.
   One JP name is in list 2 three times, and one is in list 8 two times.

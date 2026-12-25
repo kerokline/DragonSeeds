@@ -88,6 +88,7 @@ add_executable(${GAME_PROGRAM}
   platform/data_make.c
   platform/home.c
   platform/settings.c
+  platform/rule_select.c
   platform/launcher.c
   platform/ui.c
   platform/text_codes.c
@@ -570,6 +571,7 @@ add_executable(window-test
   platform/frame_clock.c
   platform/window.c
   platform/settings.c
+  platform/rule_select.c
   platform/sound.c
   platform/spu.c
   platform/xa.c)
@@ -678,6 +680,23 @@ foreach(disc IN LISTS GAME_DISCS)
       --out "${CMAKE_BINARY_DIR}/launcher-game-${disc}")
   else()
     message(STATUS "No test ${disc}-launcher-game: it needs -D${cue}=<file>")
+  endif()
+endforeach()
+
+# The test of the rules of play (include/rules.h). It needs the disc of the player. The ending of the JP
+# game is a test of its own, because the way to it is long.
+foreach(disc IN LISTS GAME_DISCS)
+  string(TOUPPER "DISC_${disc}" cue)
+  if(${cue})
+    set(test "${ROOT}/native/tests/rules_test.py" --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>"
+      --disc "${${cue}}" --cpp "\"${CMAKE_C_COMPILER}\" -E")
+    add_test(NAME ${disc}-rules COMMAND "${Python3_EXECUTABLE}" ${test} --out "${CMAKE_BINARY_DIR}/rules-${disc}")
+    if(disc STREQUAL "jp")
+      add_test(NAME jp-rules-ending COMMAND "${Python3_EXECUTABLE}" ${test} --ending
+        --out "${CMAKE_BINARY_DIR}/rules-ending-jp")
+    endif()
+  else()
+    message(STATUS "No test ${disc}-rules: it needs -D${cue}=<file>")
   endif()
 endforeach()
 

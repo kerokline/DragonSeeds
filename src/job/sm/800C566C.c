@@ -75,6 +75,34 @@ s32 Ending_Run(s32 arg0) {
         }
         break;
     }
+    /* The skips of US, with the confirm button of JP. */
+    RULE_DO(RULE_SKIP_ENDING,
+            static u8 skip; /* 1: go to the poster. 2: end */
+            if (gEndingStep < 4 && (gPadPressed & SM_PAD_OK)) {
+                Fade_Start(0x10001, 0x20, 0x50000000, 0);
+                skip = 1;
+            } else if (gEndingStep == 4 && (gPadPressed & 0x800)) {
+                Fade_Start(0x10001, 0x20, 0x50000000, 0);
+                gEndingStep = 5;
+            } else if (gEndingStep < 4 && (gPadPressed & 0x800)) {
+                Fade_Start(0x10001, 0x20, 0x50000000, 0);
+                skip = 2;
+                gEndingStep = 10;
+            } else if (gEndingStep == 4 && gEndingPosterZoom <= 0 && D_8010D2C4 < 0x90 && (gPadPressed & SM_PAD_OK)) {
+                D_8010D2C4 = 0x90;
+            }
+            if (skip != 0 && gFade.unk6 == 0) {
+                if (skip == 2) {
+                    done = 1;
+                } else {
+                    gEndingStep = 0;
+                    Fade_Start(0x10000, 0x20, 0x50000000, 0);
+                }
+                skip = 0;
+                if (done == 0) {
+                    return Ending_Run(1);
+                }
+            });
     return done;
 #else
     switch (gEndingStep) {

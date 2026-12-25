@@ -19,6 +19,7 @@
 
 #include "exe_types.h"
 #include "ps1_addr.h"
+#include "rules.h"
 
 /* ----------------------------------------------------------- .rodata */
 

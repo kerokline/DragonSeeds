@@ -1,12 +1,13 @@
 #ifndef SETTINGS_H
 #define SETTINGS_H
 /*
- * The settings of the player: the disc file, the screen, and the controls of port 1. They are in
- * the file settings.txt of the home folder (home.h). The launcher writes this file, and a person
+ * The settings of the player: the disc file, the screen, the rules of play, and the controls of
+ * port 1. They are in the file settings.txt of the home folder (home.h). The launcher writes this file, and a person
  * can change it with a text editor. Each line is "NAME = VALUE", or a comment with # at its start:
  *
  *     disc = D:/Games/my disc.cue
  *     full-screen = no
+ *     rules = recommended
  *     key.cross = Z
  *     pad.cross = south
  *
@@ -35,6 +36,7 @@ extern const SettingsButton gSettingsButtons[SETTINGS_BUTTONS];
 typedef struct {
     char disc[SETTINGS_PATH_ROOM]; /* empty if the player selected none */
     int full_screen;
+    int rules; /* RULES_ORIGINAL or RULES_RECOMMENDED (rule_select.h) */
     /* In the order of gSettingsButtons. */
     int keys[SETTINGS_BUTTONS]; /* SDL_Scancode, or SETTINGS_NONE */
     int pads[SETTINGS_BUTTONS]; /* SDL_GamepadButton, a trigger, or SETTINGS_NONE */

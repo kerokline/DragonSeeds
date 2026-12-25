@@ -175,6 +175,8 @@ localization change as "changed". JP round 1 measured both (next section).
 
 ### Why the functions differ (JP round 1)
 
+[`regions.md`](regions.md) tells what the differences do in the game.
+
 Status: **measured** 2026-12-18, both discs.
 
 **The compiler.** JP game code was built with Cygnus GCC

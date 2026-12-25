@@ -20,7 +20,7 @@ void Battle_UpdateDemo(void) {
     gSprites[0].h = 0x10;
     GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
 #ifdef VERSION_JP
-    if (gPadPressed & 0x08000800) {
+    if (RULE(RULE_SKIP_DEMO, gPadPressed, gPadPressed & 0x08000800)) {
 #else
     if (gPadPressed != 0) {
 #endif

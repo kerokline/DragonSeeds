@@ -23,6 +23,7 @@
 #include "media_file.h"
 #include "overlay.h"
 #include "platform.h"
+#include "rule_select.h"
 #include "settings.h"
 #include "sound.h"
 #include "sound_log.h"
@@ -127,6 +128,10 @@ static void PrintHelp(FILE *out)
             "    computer is also in port 1, and the second one is in port 2. F11 changes\n"
             "    between the window and the full screen. You can change the controls in the\n"
             "    launcher. With --data, the game always uses the controls above.\n"
+            "    With --rules original, the game plays as on its disc. With --rules recommended, it has\n"
+            "    our improvements, for example more skips. Without --rules, the launcher selects this.\n"
+            "    With --data or --input, it is then original. For a check, give names of single rules:\n"
+            "    caught-dragon, skip-logo, skip-demo, skip-ending, wdc-lines. Put a comma between them.\n"
             "    With --card1 and --card2, the file is the memory card in slot 1 and in slot 2.\n"
             "    The program saves in this file. If there is no such file, the program makes a\n"
             "    new, empty card. The file has 131072 bytes, as in most emulators (.mcd, .mcr).\n"
@@ -245,7 +250,7 @@ int main(int argc, char **argv)
     const char *wave = NULL, *state = NULL, *statePasses = NULL, *media = NULL;
     const char *mediaPasses = NULL, *mediaTimes = NULL, *mediaLate = NULL;
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
-    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL;
+    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL;
     static Settings settings;
     int i, prepare = 0, given = 0;
 
@@ -276,6 +281,7 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--media-late") == 0 ? &mediaLate
                              : strcmp(argv[i], "--disc") == 0       ? &disc
                              : strcmp(argv[i], "--game") == 0       ? &game
+                             : strcmp(argv[i], "--rules") == 0      ? &rules
                              : strcmp(argv[i], "--frames") == 0     ? &frames
                              : strcmp(argv[i], "--input") == 0      ? &input
                              : strcmp(argv[i], "--picture") == 0    ? &sPicturePath
@@ -356,10 +362,10 @@ int main(int argc, char **argv)
         return EXIT_WRONG_OPTIONS;
     }
     if ((soundLog != NULL || gpuLog != NULL || wave != NULL || disc != NULL || frames != NULL || input != NULL ||
-         cards[0] != NULL || cards[1] != NULL || state != NULL || media != NULL || sHasWindow) &&
+         cards[0] != NULL || cards[1] != NULL || state != NULL || media != NULL || rules != NULL || sHasWindow) &&
         data == NULL && home == NULL) {
-        fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames, --card1, --card2, --state, --media\n"
-              "and --disc with --home or --data.\n\n",
+        fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames, --card1, --card2, --state, --media,\n"
+              "--rules and --disc with --home or --data.\n\n",
               stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
@@ -400,6 +406,14 @@ int main(int argc, char **argv)
     if (home != NULL && (disc == NULL || sHasWindow)) {
         Settings_Load(&settings, home);
         Window_UseSettings(&settings);
+        /* The passes of an input file are those of the retail game. */
+        if (input == NULL) {
+            Rules_Select(settings.rules);
+        }
+    }
+    if (rules != NULL && !Rules_SelectText(rules)) {
+        fprintf(stderr, "The rules %s are not correct. Give original, recommended, or names of include/rules.h.\n", rules);
+        return EXIT_WRONG_OPTIONS;
     }
     /* First, because the state file and the media file have the name of the disc. */
     if (disc != NULL) {

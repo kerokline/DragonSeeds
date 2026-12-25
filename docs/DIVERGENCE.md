@@ -8,7 +8,7 @@ An entry gives the place, the disc, what the PS1 does, what the host does, the
 effect on play, and the evidence. If the effect is not measured, the entry
 says so.
 
-The matching C does not change: `make` gives the retail bytes for all 8 images
+The PS1 build does not change: `make` gives the retail bytes for all 8 images
 of each disc with each change below ([`native-plan.md`](native-plan.md)).
 
 ## 1. Differences in behavior
@@ -22,6 +22,23 @@ of each disc with each change below ([`native-plan.md`](native-plan.md)).
 | The time of a memory card command (`native/platform/libmcrd.c`) | US, JP | Which slot the driver visits next depends on the time of the loads. | The loads take less time, so a command can end one vertical blank sooner or later. | A menu that waits for the card can go on some passes sooner or later. The cards at the end are the same in all sectors but 63, which the format test writes. Measured against PCSX-Redux in the six two-player runs (`native-plan.md`, "The two-player modes"). |
 | The buttons of port 2 (`native/platform/libpad.c`) | US, JP | The library stores the buttons of port 2 one vertical blank after those of port 1. A pass has two vertical blanks, so the game sees this only when the driver loses one. | The two ports come in the same vertical blank. | A button of player 2 can come one pass sooner than on the PS1, and `gRngSeed` then has another value. Seen one time in six runs (JP, wager battle, pass 2,392), against PCSX-Redux. |
 | The order of the saves (`CardFile_InsertFolder`, `native/platform/card_file.c`) | US, JP | A card keeps its files in the order of their creation. | With the folder `saves/`, the files are in the order of their names at each start of the program. A card file (`--card1`) keeps its order. | A list of saves can have another order after a new start. The data of each save is the same (`native/tests/save_test.py`, 2026-12-24). |
+
+### The rules that the player selects
+
+These are intentional (the owner, 2026-12-25). Each one is off with the rules "original", which `--data`
+and `--input` use. The launcher has the rules "recommended", and then all of them are on.
+[`regions.md`](regions.md) ("One set of rules") has the design. The US game does not change.
+
+| Rule (`include/rules.h`) | Disc | On the PS1 | On the host, with the rule | Effect on play |
+|---|---|---|---|---|
+| `caught-dragon`: `Forest_Run`, JP `0x800B3EAC`, and `Biobank_Cells` | JP | A caught dragon gets division 5 and rank 0. The Biobank can remake it as a usual dragon, and its tournament match does not load. | It gets division 3 and rank 5, and a take-out of a wild dragon does not arm the remake, as on US. | A caught dragon has a correct rank. A lost wild dragon does not come back. |
+| `skip-logo`: `Movie_PlayLogo`, JP `0x800A5188` | JP | The movie plays to its end. | START or Circle ends it, and the screen is then clear, as on US. The movie reads the controller, so each of its frames is a pass of the main loop. | A shorter start. |
+| `skip-demo`: `Battle_UpdateDemo`, JP `0x800BE248` | JP | Only START ends the demo battle. | Each button ends it, as on US. | None in the game. |
+| `skip-ending`: `Ending_Run`, JP `0x800C2FCC` | JP | The ending has no skip. | Circle goes to the poster and completes it. START ends the scene. | None after the ending. |
+| `wdc-lines`: `Tournament_Run`, JP `0x800AC284` | JP | A lost title defense always shows the line `0x35`. | It shows one of the lines `0x35` to `0x37`, as on US. | Text only. It uses one more random number, so later random results differ. |
+
+The evidence is `native/tests/rules_test.py` (2026-12-25), and for the retail side of `caught-dragon`
+also PCSX-Redux ([`regions.md`](regions.md)).
 
 ## 2. Defects of the retail C that the host form avoids
 
