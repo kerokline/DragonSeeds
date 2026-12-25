@@ -28,9 +28,9 @@ static void ClearImage(const char *image)
 {
     size_t i, j;
 
-    for (i = 0; i < gDataTableCount; i++) {
-        for (j = 0; ImageHas(gDataTables[i], image) && j < gDataTables[i]->object_count; j++) {
-            const DataObject *object = &gDataTables[i]->objects[j];
+    for (i = 0; i < gGame->table_count; i++) {
+        for (j = 0; ImageHas(gGame->tables[i], image) && j < gGame->tables[i]->object_count; j++) {
+            const DataObject *object = &gGame->tables[i]->objects[j];
 
             if (object->fill) {
                 memset(object->address, NOT_WRITTEN, object->type->size);
@@ -47,9 +47,9 @@ static void ReportStop(void)
     if (gDataFilling == NULL) {
         return;
     }
-    for (i = 0; i < gDataTableCount; i++) {
-        for (j = 0; ImageHas(gDataTables[i], gDataFilling) && j < gDataTables[i]->object_count; j++) {
-            const DataObject *object = &gDataTables[i]->objects[j];
+    for (i = 0; i < gGame->table_count; i++) {
+        for (j = 0; ImageHas(gGame->tables[i], gDataFilling) && j < gGame->tables[i]->object_count; j++) {
+            const DataObject *object = &gGame->tables[i]->objects[j];
             const unsigned char *bytes = object->address;
 
             if (!object->fill) {
@@ -266,15 +266,15 @@ void Data_Check(const char *folder, const char *out)
     }
     Data_SetFolder(folder);
     for (pass = 0; pass < 2; pass++) {
-        for (i = 0; i < gDataImageCount; i++) {
-            ClearImage(gDataImages[i]);
-            Data_FillImage(gDataImages[i]);
+        for (i = 0; i < gGame->image_count; i++) {
+            ClearImage(gGame->images[i]);
+            Data_FillImage(gGame->images[i]);
         }
     }
     /* All fills are complete now, so a fill that writes to another image shows too. */
-    for (i = 0; i < gDataTableCount; i++) {
-        WriteTable(gDataTables[i], out);
+    for (i = 0; i < gGame->table_count; i++) {
+        WriteTable(gGame->tables[i], out);
     }
-    printf("The program filled %lu images two times and wrote %lu files.\n", (unsigned long)gDataImageCount,
-           (unsigned long)gDataTableCount);
+    printf("The program filled %lu images two times and wrote %lu files.\n", (unsigned long)gGame->image_count,
+           (unsigned long)gGame->table_count);
 }

@@ -35,6 +35,7 @@
 #include "interrupts.h"
 #include "libmcrd.h"
 #include "platform.h"
+#include "test_disc.h"
 
 void Psx_MemCardInit(int shared);
 void Psx_MemCardStart(void);
@@ -644,6 +645,7 @@ static int Record(const char *name, const char *path, const char *folder)
 
 int main(int argc, char **argv)
 {
+    TakeDisc(&argc, &argv);
     if (argc == 3 && strcmp(argv[1], "state") == 0) {
         SetPaths(argv[2]);
         CheckState();
@@ -665,6 +667,6 @@ int main(int argc, char **argv)
         SetPaths(argv[5]);
         return Record(argv[2], argv[3], argv[4]);
     }
-    printf("Usage: card-test state PREFIX | stop CASE PREFIX | record|game CASE RECORD FOLDER PREFIX\n");
+    printf("Usage: card-test us|jp state PREFIX | stop CASE PREFIX | record|game CASE RECORD FOLDER PREFIX\n");
     return 2;
 }

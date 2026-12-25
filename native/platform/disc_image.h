@@ -14,13 +14,6 @@
 /* The position 00:00:00 is this number of sectors before sector 0. */
 #define DISC_START_GAP 150
 
-/* The boot file tells which disc it is (docs/discs.md). */
-#ifdef VERSION_JP
-#define DISC_BOOT_FILE "\\SLPS_015.14;1"
-#else
-#define DISC_BOOT_FILE "\\SLUS_007.34;1"
-#endif
-
 typedef struct {
     int sector;
     unsigned int size;

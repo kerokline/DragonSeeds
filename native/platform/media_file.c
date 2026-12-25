@@ -271,7 +271,7 @@ int Media_FollowTimes(const char *path, const char *late)
     if (file == NULL) {
         Platform_Stop("The program cannot read the file %s: %s.", path, strerror(errno));
     }
-    if (fread(kind, 1, 16, file) != 16 || memcmp(kind, "DSMEDIA1", 8) != 0 || memcmp(kind + 8, gDataDisc, 2) != 0 ||
+    if (fread(kind, 1, 16, file) != 16 || memcmp(kind, "DSMEDIA1", 8) != 0 || memcmp(kind + 8, gGame->disc, 2) != 0 ||
         memcmp(kind + 12, "emu", 3) != 0) {
         Platform_Stop("The file %s is not a media file of the emulator for this disc.", path);
     }
@@ -399,7 +399,7 @@ int Media_Open(const char *path, const char *passes)
         Platform_Stop("The program cannot write the file %s: %s.", path, strerror(errno));
     }
     sListHash = sLoadHash = HASH_START;
-    memcpy(disc, gDataDisc, 2);
+    memcpy(disc, gGame->disc, 2);
     Write("DSMEDIA1", 8);
     Write(disc, 4);
     Write("nat", 4);

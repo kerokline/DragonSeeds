@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "disc_version.h"
 #include "interrupts.h"
 #include "libpad.h"
 
@@ -267,9 +268,8 @@ static int ReceiveAlign(PadPort *port)
 /* Select the next command. The command 0 is a read. */
 static void Send(PadPort *port)
 {
-#ifndef VERSION_JP
     /* The JP library clears the answer before this place, so it has no such check. */
-    if (port->answer[0] == TYPE_IN_SETTINGS) {
+    if (!Version_IsJp() && port->answer[0] == TYPE_IN_SETTINGS) {
         if (port->type == 0) {
             SetCommand(port, COMMAND_SETTINGS, 0);
             return;
@@ -278,7 +278,6 @@ static void Send(PadPort *port)
             Reset(port);
         }
     }
-#endif
     switch (port->step) {
     case STEP_FIND:
     case STEP_DONE:
@@ -330,11 +329,9 @@ static void Receive(PadPort *port)
     }
     switch (port->step) {
     case STEP_FIND:
-#ifdef VERSION_JP
-        if (port->type == 0) {
+        if (Version_IsJp() && port->type == 0) {
             break;
         }
-#endif
         port->state = STATE_FIND;
         port->step = STEP_ENTER;
         break;

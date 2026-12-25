@@ -1419,7 +1419,8 @@ def write_table(source, image):
             tag = f'"{source.defined[name]}"' if fill else "0"
             objects.append(f'    {{ "{key}", "{name}", {tag}, "{layout_id(kind)}", (void *)&{name}, '
                            f"&{row}, {int(fill)}, {address} }},")
-    ident = re.sub(r"\W", "_", source.path[4:-2])
+    # A native program has the tables of the two discs.
+    ident = f"{source.version}_" + re.sub(r"\W", "_", source.path[4:-2])
     out += ["static const DataObject objects[] = {"] + objects + ["};"]
     if functions:
         out += ["static const DataFunction functions[] = {"] + functions + ["};"]

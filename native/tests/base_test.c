@@ -15,6 +15,7 @@
 #include "frame_clock.h"
 #include "interrupts.h"
 #include "platform.h"
+#include "test_disc.h"
 
 int Psx_EnterCriticalSection(void);
 void Psx_ExitCriticalSection(void);
@@ -274,6 +275,7 @@ static int CheckRand(const char *path)
 
 int main(int argc, char **argv)
 {
+    TakeDisc(&argc, &argv);
     if (argc == 2 && strcmp(argv[1], "clock") == 0) {
         return CheckClock();
     }
@@ -284,8 +286,8 @@ int main(int argc, char **argv)
         return CheckRand(argv[2]);
     }
     fputs("Use one of these commands:\n"
-          "    base-test clock\n"
-          "    base-test stop CASE\n"
-          "    base-test rand FILE\n", stderr);
+          "    base-test us|jp clock\n"
+          "    base-test us|jp stop CASE\n"
+          "    base-test us|jp rand FILE\n", stderr);
     return 2;
 }

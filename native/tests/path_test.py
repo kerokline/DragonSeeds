@@ -107,7 +107,7 @@ def main():
     card = path(names["card1"])
     check("size of a new card", os.path.isfile(card) and os.path.getsize(card) == CARD_SIZE)
     # The saves: the second file takes the place of the card file.
-    done = subprocess.run([card_test, "state", path(folder, f"{WORD}-save")], stdout=subprocess.PIPE,
+    done = subprocess.run([card_test, args.version, "state", path(folder, f"{WORD}-save")], stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, timeout=60)
     check("saves", done.returncode == 0, done.stdout)
 

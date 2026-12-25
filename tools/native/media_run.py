@@ -21,7 +21,7 @@ pass that agrees in one of the tries is not a difference.
 It needs a run with --keep before it.
 
 The tool needs numpy, the two discs in inputs/discs/, PCSX-Redux in inputs/emu/pcsx-redux/, the
-data files of nativedata.py, and a native build. --program gives its path, with {v} for the disc.
+data files of nativedata.py, and a native build. --program gives its path.
 
 Exit code: 0 if nothing differs in all runs, 1 if something does, 2 if a run stopped, 3 if there are
 only parts with another time (media.py).
@@ -111,7 +111,7 @@ def run_one(name, args):
     folder = os.path.join(OUT, name)
     files = {k: os.path.join(OUT, name + "." + k) for k in ("nat", "emu", "nat.wav", "emu.wav", "txt", "png", "log")}
     disc = os.path.join(ROOT, "inputs", "discs", DISCS[version])
-    program = os.path.abspath(args.program.replace("{v}", version))
+    program = os.path.abspath(args.program)
     script = os.path.join("native", "tests", name + ".txt")
     cards, ports = read_needs(name)
     os.makedirs(folder, exist_ok=True)
@@ -191,8 +191,8 @@ def main():
     parser.add_argument("--jobs", type=int, default=4, help="the runs at one time (default: 4)")
     parser.add_argument("--passes", default="1-999999/50", help="the passes with a picture (default: 1-999999/50)")
     parser.add_argument("--program",
-                        default=os.path.join(ROOT, "build", "native", "{v}", "win", "dragon-seeds-{v}.exe"),
-                        help="the native program, with {v} for the disc")
+                        default=os.path.join(ROOT, "build", "native", "win", "dragon-seeds.exe"),
+                        help="the native program")
     parser.add_argument("--keep", action="store_true", help="keep the large files")
     parser.add_argument("--reuse", action="store_true", help="use the emulator files that are there")
     args = parser.parse_args()

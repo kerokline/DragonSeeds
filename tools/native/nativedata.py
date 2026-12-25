@@ -106,16 +106,15 @@ def text_map(version):
     """The code map of textcodec.py as C, for native/platform/text_codes.c."""
     codes = sorted((ord(char), code) for char, code in textcodec._ENCODE[version].items())
     lines = [f"/* tools/native/nativedata.py wrote this file from textcodec.py: the {version.upper()} code map.",
-             "   Do not change it. */", '#include "text_codes.h"', "", "const TextMapRow gTextMap[] = {"]
+             "   Do not change it. */", '#include "text_codes.h"', "", "static const TextMapRow map[] = {"]
     lines += [f"    {{ 0x{char:04X}, 0x{code:04X} }}," for char, code in codes]
-    lines += ["};", "const TextNameRow gTextNames[] = {"]
+    lines += ["};", "static const TextNameRow names[] = {"]
     lines += [f'    {{ "{name}", 0x{code:04X} }},' for code, name in textcodec.NAMED.items()]
-    lines += ["};", "const TextNameRow gTextPauses[] = {"]
+    lines += ["};", "static const TextNameRow pauses[] = {"]
     lines += [f'    {{ "{name}", 0x{number << 12:04X} }},' for number, name in textcodec.PAUSED.items()]
-    lines += ["};"]
-    for count, rows in (("gTextMapCount", "gTextMap"), ("gTextNameCount", "gTextNames"),
-                        ("gTextPauseCount", "gTextPauses")):
-        lines.append(f"const size_t {count} = sizeof {rows} / sizeof {rows}[0];")
+    lines += ["};", f"extern const TextMap gTextMap_{version};", f"const TextMap gTextMap_{version} = {{",
+              "    " + ", ".join(f"{rows}, sizeof {rows} / sizeof {rows}[0]" for rows in ("map", "names", "pauses")),
+              "};"]
     return "\n".join(lines) + "\n"
 
 
@@ -143,7 +142,8 @@ def function_table(version, image, functions):
          "   Do not change it. */", '#include "gendata_table.h"', ""]
         + [f"extern void {name}(void);" for name in functions]
         + ["static const DataFunction functions[] = {"] + rows
-        + ["};", f"extern const DataTable gFunctionTable_{image};", f"const DataTable gFunctionTable_{image} = {{",
+        + ["};", f"extern const DataTable gFunctionTable_{version}_{image};",
+           f"const DataTable gFunctionTable_{version}_{image} = {{",
            f'    {gendata.FORMAT_VERSION}, "{version}", "{image}", "", "{path}", 0, 0, functions, {len(rows)}', "};"]) + "\n"
 
 
@@ -162,22 +162,20 @@ def make_tables(version, cpp, functions, folder):
     for f, text in zip(both, run_all(table_file, [(os.path.join(ROOT, f), version, cpp) for f in both])):
         write(os.path.join(folder, f"table_{stem(f)}.c"), text)
     write(os.path.join(folder, "text_map.c"), text_map(version))
-    idents = [f"gDataTable_{stem(f)}" for f in files]
     images = [image for image, group in groups.items() if group]
-    write(os.path.join(folder, "tables.c"), "\n".join(
-        ["/* tools/native/nativedata.py wrote this file: the list of the loader tables.",
-         "   Do not change it. */", '#include "data_load.h"', "", f'const char gDataDisc[] = "{version}";']
-        + [f"extern const DataTable {i};" for i in idents]
-        + ["const DataTable *const gDataTables[] = {"] + [f"    &{i}," for i in idents]
-        + ["};", f"const size_t gDataTableCount = {len(idents)};",
-           "const char *const gDataImages[] = { " + ", ".join(f'"{i}"' for i in images) + " };",
-           f"const size_t gDataImageCount = {len(images)};"]
-        + [f"extern const DataTable gDataTable_{stem(f)};" for f in bss]
-        + ["const DataTable *const gBssTables[] = {"] + [f"    &gDataTable_{stem(f)}," for f in bss]
-        + ["};", f"const size_t gBssTableCount = {len(bss)};"]
-        + [f"extern const DataTable gFunctionTable_{image};" for image in calls]
-        + ["const DataTable *const gFunctionTables[] = {"] + [f"    &gFunctionTable_{image}," for image in calls]
-        + ["};", f"const size_t gFunctionTableCount = {len(calls)};"]) + "\n")
+    tables = {"tables": [f"gDataTable_{version}_{stem(f)}" for f in files],
+              "bss_tables": [f"gDataTable_{version}_{stem(f)}" for f in bss],
+              "function_tables": [f"gFunctionTable_{version}_{image}" for image in calls]}
+    lines = [f"/* tools/native/nativedata.py wrote this file: the game of the {version.upper()} disc.",
+             "   Do not change it. */", '#include "data_load.h"', "", f"extern const TextMap gTextMap_{version};"]
+    lines += [f"extern const DataTable {i};" for group in tables.values() for i in group]
+    for name, group in tables.items():
+        lines += [f"static const DataTable *const {name}[] = {{"] + [f"    &{i}," for i in group] + ["};"]
+    lines += ["static const char *const images[] = { " + ", ".join(f'"{i}"' for i in images) + " };",
+              f"const GameSet gGame_{version} = {{", f'    "{version}",',
+              *(f"    {name}, sizeof {name} / sizeof {name}[0]," for name in
+                ("tables", "images", "bss_tables", "function_tables")), f"    &gTextMap_{version}", "};"]
+    write(os.path.join(folder, "tables.c"), "\n".join(lines) + "\n")
     lists = "# tools/native/nativedata.py wrote this file: the data and BSS files of the C, and their tables.\n"
     for image, group in groups.items():
         group = group + (bss if image == "exe" else [])
@@ -287,7 +285,7 @@ def check(version, cpp, program, data, out):
     files = [f for group in data_files(version).values() for f in group]
     gendata.write_file(os.path.join(out, "README"), "Game data from the check of the loader. Do not commit it.\n")
     remove_other(out, ".json", ())
-    run = subprocess.run([os.path.abspath(program), "--check-data", data, "--out", out])
+    run = subprocess.run([os.path.abspath(program), "--check-data", data, "--check-disc", version, "--out", out])
     if run.returncode:
         raise Error(f"the program stopped with the exit code {run.returncode}")
     total, objects, bad = {}, 0, 0

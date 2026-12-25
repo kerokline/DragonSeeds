@@ -20,6 +20,7 @@
 #include "platform.h"
 #include "sound.h"
 #include "sound_log.h"
+#include "test_disc.h"
 
 #define MOVIE "\\AV\\J_BF.STR;1"
 #define FRAME_COUNT 70
@@ -294,6 +295,7 @@ static int WriteFrames(const char *folder, const char *disc)
 
 int main(int argc, char **argv)
 {
+    TakeDisc(&argc, &argv);
     if (argc == 2 && strcmp(argv[1], "state") == 0) {
         return CheckState();
     }
@@ -307,9 +309,9 @@ int main(int argc, char **argv)
         return WriteFrames(argv[2], argv[3]);
     }
     fputs("Use one of these commands:\n"
-          "    movie-test state\n"
-          "    movie-test stop CASE\n"
-          "    movie-test record RECORD DISC\n"
-          "    movie-test frames FOLDER DISC\n", stderr);
+          "    movie-test us|jp state\n"
+          "    movie-test us|jp stop CASE\n"
+          "    movie-test us|jp record RECORD DISC\n"
+          "    movie-test us|jp frames FOLDER DISC\n", stderr);
     return 2;
 }

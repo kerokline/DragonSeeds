@@ -24,6 +24,7 @@
 #include "ps1_addr.h"
 #include "sha1.h"
 #include "sound_log.h"
+#include "test_disc.h"
 
 typedef struct {
     unsigned char position[4];
@@ -76,10 +77,10 @@ static void Expect(const char *name, int is, int expected)
 static char sDmSha1[41];
 static const DataTable sDmTable = { .image = "dm", .image_sha1 = sDmSha1 };
 static const DataTable sO1Table = { .image = "o1", .image_sha1 = "0000000000000000000000000000000000000000" };
-const DataTable *const gDataTables[] = { &sDmTable, &sO1Table };
-const size_t gDataTableCount = 2;
-const char *const gDataImages[] = { "exe", "dm", "o1" };
-const size_t gDataImageCount = 3;
+static const DataTable *const sTables[] = { &sDmTable, &sO1Table };
+static const char *const sImages[] = { "exe", "dm", "o1" };
+static const GameSet sGame = { .tables = sTables, .table_count = 2, .images = sImages, .image_count = 3 };
+const GameSet *gGame = &sGame;
 
 static int sFills;
 static const char *sFilled = "";
@@ -223,7 +224,7 @@ static void CheckOverlay(void)
     int i;
 
     Overlay_Start();
-    place = PS1_ADDR(OVERLAY_ADDRESS);
+    place = PS1_ADDR(Version_Get()->overlay_address);
     for (i = 0; i < DM_SIZE; i++) {
         sBuffer[i] = Pattern(DM_SECTOR + i / SECTOR, i % SECTOR);
     }
@@ -543,7 +544,7 @@ static int CheckStop(const char *name, const char *path)
 
         Overlay_Start();
         Seek(strcmp(name, "overlay-sector") == 0 ? 50 : strcmp(name, "overlay-part") == 0 ? DM_SECTOR : O1_SECTOR);
-        Psx_CdRead(1, PS1_ADDR(OVERLAY_ADDRESS + (address ? 4u : 0u)), 0x80);
+        Psx_CdRead(1, PS1_ADDR(Version_Get()->overlay_address + (address ? 4u : 0u)), 0x80);
         Psx_CdReadSync(0, NULL);
     }
     printf("ERROR: the program did not stop in the case %s.\n", name);
@@ -744,6 +745,7 @@ static int CheckDisc(const char *path, const char *disc)
 
 int main(int argc, char **argv)
 {
+    TakeDisc(&argc, &argv);
     if (argc == 3 && strcmp(argv[1], "state") == 0) {
         return CheckState(argv[2]);
     }
@@ -757,9 +759,9 @@ int main(int argc, char **argv)
         return CheckDisc(argv[2], argv[3]);
     }
     fputs("Use one of these commands:\n"
-          "    files-test state FILE\n"
-          "    files-test stop CASE FILE\n"
-          "    files-test record RECORD DISC\n"
-          "    files-test disc LIST DISC\n", stderr);
+          "    files-test us|jp state FILE\n"
+          "    files-test us|jp stop CASE FILE\n"
+          "    files-test us|jp record RECORD DISC\n"
+          "    files-test us|jp disc LIST DISC\n", stderr);
     return 2;
 }

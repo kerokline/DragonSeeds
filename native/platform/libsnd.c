@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "disc_version.h"
 #include "frame_clock.h"
 #include "platform.h"
 #include "sound.h"
@@ -391,18 +392,16 @@ static void Flush(void)
 
 /* ---- The pitch ---- */
 
-#if defined(VERSION_JP)
-
 /* LIBSND 4.2 has 16 steps in a semitone, and one table: 0x1000 * 2^(i/192). */
-#define FINE_STEPS 16
-static unsigned int sPitches[12 * FINE_STEPS];
+#define FINE_STEPS_42 16
+static unsigned int sPitches[12 * FINE_STEPS_42];
 
-static void MakePitches(void)
+static void MakePitches42(void)
 {
     int i;
 
-    for (i = 0; i < 12 * FINE_STEPS; i++) {
-        sPitches[i] = (unsigned int)(0x1000 * pow(2.0, i / (12.0 * FINE_STEPS)));
+    for (i = 0; i < 12 * FINE_STEPS_42; i++) {
+        sPitches[i] = (unsigned int)(0x1000 * pow(2.0, i / (12.0 * FINE_STEPS_42)));
     }
 }
 
@@ -410,7 +409,7 @@ static void MakePitches(void)
 static unsigned int PitchOf(int key, int fine)
 {
     int octave = key / 12;
-    int index = (key - octave * 12) * FINE_STEPS + fine;
+    int index = (key - octave * 12) * FINE_STEPS_42 + fine;
 
     if (index < 0) {
         Platform_Stop("A note is too low: %d semitones.", key - 60);
@@ -419,50 +418,48 @@ static unsigned int PitchOf(int key, int fine)
     return (octave > 0 ? sPitches[index] << octave : sPitches[index] >> -octave) & 0xFFFF;
 }
 
-static unsigned int NotePitch(int note, const unsigned char *tone)
+static unsigned int NotePitch42(int note, const unsigned char *tone)
 {
     int shift = (signed char)tone[TONE_SHIFT];
     unsigned int fine = (unsigned int)(shift / 8) & 0xFFFF;
 
     return PitchOf((signed char)note - ((signed char)tone[TONE_CENTER] - 60),
-                   fine < FINE_STEPS ? (int)fine : FINE_STEPS - 1);
+                   fine < FINE_STEPS_42 ? (int)fine : FINE_STEPS_42 - 1);
 }
 
-static unsigned int BendPitch(int note, int fine, const unsigned char *tone)
+static unsigned int BendPitch42(int note, int fine, const unsigned char *tone)
 {
     fine = (fine + tone[TONE_SHIFT]) / 8;
-    if (fine >= FINE_STEPS) {
+    if (fine >= FINE_STEPS_42) {
         note++;
-        fine -= FINE_STEPS;
+        fine -= FINE_STEPS_42;
     }
     return PitchOf(note + 60 - tone[TONE_CENTER], fine);
 }
 
-#else
-
 /* LIBSND 4.3 has 128 steps in a semitone, and two tables: 0x8000 * 2^(i/12) and
    0x8000 * 2^(i/1536). It rounds the result. */
-#define FINE_STEPS 128
-static unsigned int sSemitones[12], sFine[FINE_STEPS];
+#define FINE_STEPS_43 128
+static unsigned int sSemitones[12], sFine[FINE_STEPS_43];
 
-static void MakePitches(void)
+static void MakePitches43(void)
 {
     int i;
 
     for (i = 0; i < 12; i++) {
         sSemitones[i] = (unsigned int)(0x8000 * pow(2.0, i / 12.0));
     }
-    for (i = 0; i < FINE_STEPS; i++) {
-        sFine[i] = (unsigned int)(0x8000 * pow(2.0, i / (12.0 * FINE_STEPS)));
+    for (i = 0; i < FINE_STEPS_43; i++) {
+        sFine[i] = (unsigned int)(0x8000 * pow(2.0, i / (12.0 * FINE_STEPS_43)));
     }
 }
 
-static unsigned int BendPitch(int note, int fine, const unsigned char *tone)
+static unsigned int BendPitch43(int note, int fine, const unsigned char *tone)
 {
     int key, octave, shift;
 
     fine += tone[TONE_SHIFT]; /* 0 or more, because a bend gives 0 or more */
-    key = note + fine / FINE_STEPS - tone[TONE_CENTER];
+    key = note + fine / FINE_STEPS_43 - tone[TONE_CENTER];
     octave = key / 12;
     key -= octave * 12;
     if (key < 0) {
@@ -476,15 +473,29 @@ static unsigned int BendPitch(int note, int fine, const unsigned char *tone)
     if (shift > 31) {
         Platform_Stop("A note is too low: the octave %d.", octave);
     }
-    return (((sSemitones[key] * sFine[fine % FINE_STEPS]) >> 16) + (1u << (shift - 1))) >> shift;
+    return (((sSemitones[key] * sFine[fine % FINE_STEPS_43]) >> 16) + (1u << (shift - 1))) >> shift;
+}
+
+static unsigned int NotePitch43(int note, const unsigned char *tone)
+{
+    return BendPitch43((signed char)note, 0, tone);
+}
+
+static void MakePitches(void)
+{
+    MakePitches42();
+    MakePitches43();
+}
+
+static unsigned int BendPitch(int note, int fine, const unsigned char *tone)
+{
+    return Version_IsJp() ? BendPitch42(note, fine, tone) : BendPitch43(note, fine, tone);
 }
 
 static unsigned int NotePitch(int note, const unsigned char *tone)
 {
-    return BendPitch((signed char)note, 0, tone);
+    return Version_IsJp() ? NotePitch42(note, tone) : NotePitch43(note, tone);
 }
-
-#endif
 
 /* ---- The volume ---- */
 
@@ -555,9 +566,7 @@ typedef struct {
     int wait, firstWait;
     /* The fade. */
     int fadeVolume, fadeTime, fadeAt, fadeDone;
-#if defined(VERSION_JP)
-    int fadeRate;
-#endif
+    int fadeRate; /* only LIBSND 4.2 */
 } Sequence;
 
 static Sequence sSequences[SEQUENCE_COUNT];
@@ -625,16 +634,16 @@ static void SetSound(int number, const unsigned char *tone)
         registers->start = Read16(ProgramAt((body - 1) / 2) + 0xE);
     }
     registers->adsr1 = Read16(&tone[TONE_ADSR1]);
-#if defined(VERSION_JP)
-    registers->adsr2 = (adsr2 + sDamper) & 0xFFFF;
-#else
-    /* LIBSND 4.3 keeps the release in its five bits. */
-    registers->adsr2 = (adsr2 & 0x1F) + sDamper;
-    if (registers->adsr2 > 0x1F) {
-        registers->adsr2 = 0x1F;
+    if (Version_IsJp()) {
+        registers->adsr2 = (adsr2 + sDamper) & 0xFFFF;
+    } else {
+        /* LIBSND 4.3 keeps the release in its five bits. */
+        registers->adsr2 = (adsr2 & 0x1F) + sDamper;
+        if (registers->adsr2 > 0x1F) {
+            registers->adsr2 = 0x1F;
+        }
+        registers->adsr2 |= adsr2 & 0xFFE0;
     }
-    registers->adsr2 |= adsr2 & 0xFFE0;
-#endif
     registers->changed |= CHANGED_START | CHANGED_ADSR;
 }
 
@@ -1293,11 +1302,9 @@ static void PlaySequence(int number)
 
 /* ---- The fades ---- */
 
-#if defined(VERSION_JP)
-
 /* LIBSND 4.2 changes the volume in steps: one step each "rate" ticks, or "-rate" steps
    each tick. */
-static void StartFade(Sequence *sequence, int volume, int time)
+static void StartFade42(Sequence *sequence, int volume, int time)
 {
     if ((sequence->flags & STOPS) || volume == 0) {
         return;
@@ -1313,7 +1320,7 @@ static void StartFade(Sequence *sequence, int volume, int time)
 }
 
 /* FLAG is RISES or FALLS. */
-static void Fade(int number, unsigned int flag)
+static void Fade42(int number, unsigned int flag)
 {
     Sequence *sequence = &sSequences[number];
     int direction = flag == RISES ? 1 : -1;
@@ -1365,7 +1372,7 @@ static void Fade(int number, unsigned int flag)
 }
 
 /* The library makes the volume smaller if the fade goes past the limit. */
-static int RiseVolume(const Sequence *sequence, int volume)
+static int RiseVolume42(const Sequence *sequence, int volume)
 {
     if (sequence->left + volume >= 128) {
         return 128 - sequence->left;
@@ -1373,7 +1380,7 @@ static int RiseVolume(const Sequence *sequence, int volume)
     return sequence->right + volume >= 128 ? 128 - sequence->right : volume;
 }
 
-static int FallVolume(const Sequence *sequence, int volume)
+static int FallVolume42(const Sequence *sequence, int volume)
 {
     if (sequence->left < volume) {
         return sequence->left;
@@ -1381,10 +1388,8 @@ static int FallVolume(const Sequence *sequence, int volume)
     return sequence->right < volume ? sequence->right : volume;
 }
 
-#else
-
 /* LIBSND 4.3 finds the volume from the time. */
-static void StartFade(Sequence *sequence, int volume, int time)
+static void StartFade43(Sequence *sequence, int volume, int time)
 {
     if ((sequence->flags & STOPS) || volume == 0) {
         return;
@@ -1402,7 +1407,7 @@ static int LimitVolume(int volume)
 
 /* The library has one function for the two directions. It clears only the flag of a rise,
    so the flag of a fall stays until the sequence stops. */
-static void Fade(int number, unsigned int flag)
+static void Fade43(int number, unsigned int flag)
 {
     Sequence *sequence = &sSequences[number];
     int change;
@@ -1426,19 +1431,45 @@ static void Fade(int number, unsigned int flag)
     }
 }
 
-static int RiseVolume(const Sequence *sequence, int volume)
+static int RiseVolume43(const Sequence *sequence, int volume)
 {
     (void)sequence;
     return volume;
 }
 
-static int FallVolume(const Sequence *sequence, int volume)
+static int FallVolume43(const Sequence *sequence, int volume)
 {
     (void)sequence;
     return (short)-volume;
 }
 
-#endif
+static void StartFade(Sequence *sequence, int volume, int time)
+{
+    if (Version_IsJp()) {
+        StartFade42(sequence, volume, time);
+    } else {
+        StartFade43(sequence, volume, time);
+    }
+}
+
+static void Fade(int number, unsigned int flag)
+{
+    if (Version_IsJp()) {
+        Fade42(number, flag);
+    } else {
+        Fade43(number, flag);
+    }
+}
+
+static int RiseVolume(const Sequence *sequence, int volume)
+{
+    return Version_IsJp() ? RiseVolume42(sequence, volume) : RiseVolume43(sequence, volume);
+}
+
+static int FallVolume(const Sequence *sequence, int volume)
+{
+    return Version_IsJp() ? FallVolume42(sequence, volume) : FallVolume43(sequence, volume);
+}
 
 /* ---- The tick ---- */
 
@@ -1859,10 +1890,10 @@ void Psx_SsInit(void)
     StartChip();
     TurnInterruptsOn();
     ResetLibrary();
-#if !defined(VERSION_JP)
-    /* LIBSND 4.3 clears the memory for the largest reverb. */
-    ClearReverbMemory(7);
-#endif
+    if (!Version_IsJp()) {
+        /* LIBSND 4.3 clears the memory for the largest reverb. */
+        ClearReverbMemory(7);
+    }
     Sound_Log("SsInit()");
 }
 

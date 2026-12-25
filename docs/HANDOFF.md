@@ -89,15 +89,17 @@ the result in the doc it belongs to.
      `native-plan.md` first. Use the Debug build.
    - A difference from the retail game needs an entry in
      [`DIVERGENCE.md`](DIVERGENCE.md).
-   - After the compare: the groups of objects over all images, and one
-     program for the two discs. Then the launcher (PLAN, phase 6).
+   - One program has the two discs since 2026-12-24 (`native-plan.md`, "7. One
+     program for the two discs"). Next: the groups of objects over all images.
+     Then the launcher (PLAN, phase 6). The player still needs Python, the repo
+     and `make extract` to make the data files: the program cannot make them from
+     the disc.
    - Declarations still disagree between files: 108 of 555 shared functions
      and 3 of 2,311 shared objects. 9 functions mix a pointer and an integer
      (`tools/native/spike.py --version us --cc clang`, 2026-12-24). Each
      change must keep the PS1 match.
    - 55 names are used by two or more overlays for their own thing (same
-     run). The native build renames them (`tools/native/names.py`). They
-     matter again for the one program for the two discs.
+     run). The native build renames them (`tools/native/names.py`).
    - Not done from milestone 3: the check of the 17 struct types that have
      another size on x86-64.
    - Remove the json-c patch when a release has the fix (upstream issue

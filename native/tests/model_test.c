@@ -19,6 +19,7 @@
 #include "libgte.h"
 #include "platform.h"
 #include "ps1_addr.h"
+#include "test_disc.h"
 
 void Psx_GsInitGraph(int width, int height, int flags, int dither, int rgb24);
 void Psx_GsInit3D(void);
@@ -657,6 +658,7 @@ static void CheckRecord(const char *path)
 
 int main(int argc, char **argv)
 {
+    TakeDisc(&argc, &argv);
     if (argc == 2 && strcmp(argv[1], "state") == 0) {
         CheckState();
     } else if (argc == 3 && strcmp(argv[1], "stop") == 0) {
@@ -665,7 +667,7 @@ int main(int argc, char **argv)
     } else if (argc == 3 && strcmp(argv[1], "record") == 0) {
         CheckRecord(argv[2]);
     } else {
-        printf("Use: model-test state | stop CASE | record FILE\n");
+        printf("Use: model-test us|jp state | stop CASE | record FILE\n");
         return 2;
     }
     printf("%d errors\n", sErrors);
