@@ -1236,7 +1236,7 @@ void Tournament_Run(void) {
             } else {
                 if (D_8010D230[5] != 0) {
 #ifdef VERSION_JP
-                    D_8010D230[1] = 0x35;
+                    D_8010D230[1] = RULE(RULE_WDC_LINES, Rng_Range(3) + 0x35, 0x35);
 #else
                     D_8010D230[1] = Rng_Range(3) + 0x35;
 #endif

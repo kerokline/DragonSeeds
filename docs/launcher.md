@@ -44,12 +44,18 @@ file name with other letters shows a box for each of them.** The file still work
 The arrow keys and the d-pad select a widget. Enter, Space and the lower button of the controller use
 it. Escape and the right button go back. The mouse works too.
 
+## The Rules page
+
+Configure has a tab "Rules" with one checkbox, "Use the recommended rules". It is on in a new home
+folder. [`regions.md`](regions.md), "One set of rules", tells what each rule does.
+
 ## The settings file
 
 `settings.txt` in the home folder. `settings.h` has the format. The launcher writes each change
 immediately. A line that is not correct stops the program with its number.
 
-- It has the disc file, the full screen, and one key and one controller button for each button of the PS1
+- It has the disc file, the full screen, the rules (`rules = recommended` or `original`,
+  [`regions.md`](regions.md), "One set of rules"), and one key and one controller button for each button of the PS1
   controller. The two controllers use the same buttons.
 - If the player selects a key that another button has, the two buttons exchange their keys.
 - Escape and F11 cannot be a control: Escape cancels, and F11 is for the full screen.

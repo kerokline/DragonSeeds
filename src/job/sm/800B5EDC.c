@@ -668,7 +668,8 @@ void Forest_Run(void) {
                     gSave[0].unk320[j].unk6F[0].unk0 = gWildDragonForms[gForestWildIds[n]].weapon;
                     gSave[0].unk320[j].unk6F[1].unk0 = gWildDragonForms[gForestWildIds[n]].reflector;
 #ifdef VERSION_JP
-                    gSave[0].unk320[j].unk2A[0] = 5;
+                    gSave[0].unk320[j].unk2A[0] = RULE(RULE_CAUGHT_DRAGON, 3, 5);
+                    RULE_DO(RULE_CAUGHT_DRAGON, gSave[0].unk320[j].unk2A[1] = 5;);
 #else
                     gSave[0].unk320[j].unk2A[0] = 3;
                     gSave[0].unk320[j].unk2A[1] = 5;

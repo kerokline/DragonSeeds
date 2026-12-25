@@ -359,6 +359,8 @@ void Biobank_Cells(void) {
                             gSave[0].unk320[gBiobankCursor + 1].unk6F[1].unk0 = 0x4E;
 #ifdef VERSION_JP
                             gBiobankLastCell = gBiobankCursor + 1;
+                            /* As US: only a dragon with the marker 1 can come back with the remake. */
+                            RULE_DO(RULE_CAUGHT_DRAGON, if (gSave[0].unk320[0].unk0 != 1) { gBiobankLastCell = 0; });
 #endif
                             break;
                         case 2:

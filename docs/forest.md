@@ -289,7 +289,9 @@ Compared with `Nursery_MakeDragon` ([`breeding.md`](breeding.md)):
 - The growth rates (`0x4A`-`0x5C`), WISDOM (`0x5F`) and the stage lengths
   (`0x69`-`0x6E`) stay 0.
 - `0x03` is 1, where the Nursery writes 0.
-- `0x2A` and `0x2B` are 3 and 5, as in the Nursery.
+- `0x2A` and `0x2B` are 3 and 5 on US, as in the Nursery. On JP they are 5 and
+  0, which is a defect ([`regions.md`](regions.md), "The division of a caught
+  dragon on JP").
 - The Nursery writes `0x6F` and `0x75` nowhere. The Biobank writes 100 and
   78 to them (see [`biobank.md`](biobank.md)). The weapon list of the save
   has 100 entries and the reflector list 78 (names.md, scenes 3 and 4).

@@ -86,7 +86,8 @@ described, not quoted.
 
 `gBiobankLastCell` (exe `.data`, one byte) holds the cell of the last dragon that
 action 1 took out, plus 1. Action 1 sets it only for a record with marker 1,
-so a wild dragon (marker 2) never sets it. These clear it:
+so a wild dragon (marker 2) never sets it. JP has no such test: each take-out
+sets it ([`regions.md`](regions.md)). These clear it:
 
 - Biobank actions 2 and 3, and the end of a remake.
 - The forest release ([`forest.md`](forest.md), state 18).

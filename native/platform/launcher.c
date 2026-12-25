@@ -17,6 +17,7 @@
 
 #include "home.h"
 #include "platform.h"
+#include "rule_select.h"
 #include "settings.h"
 #include "ui.h"
 
@@ -31,7 +32,7 @@
 #define MARGIN 12
 #define PAGE_WIDTH (UI_WIDTH - 2 * MARGIN)
 
-typedef enum { PAGE_TITLE, PAGE_DISC, PAGE_CONTROLS, PAGE_SCREEN, PAGE_CAPTURE, PAGE_PREPARE, PAGE_MESSAGE } Page;
+typedef enum { PAGE_TITLE, PAGE_DISC, PAGE_CONTROLS, PAGE_SCREEN, PAGE_RULES, PAGE_CAPTURE, PAGE_PREPARE, PAGE_MESSAGE } Page;
 
 static const char *sHome;
 static Settings sSettings;
@@ -420,14 +421,15 @@ static void ConfigureTop(void)
     static const struct {
         const char *name;
         Page page;
-    } tabs[] = { { "Disc", PAGE_DISC }, { "Controls", PAGE_CONTROLS }, { "Screen", PAGE_SCREEN } };
+    } tabs[] = { { "Disc", PAGE_DISC }, { "Controls", PAGE_CONTROLS }, { "Screen", PAGE_SCREEN },
+                 { "Rules", PAGE_RULES } };
     static const UiColor line = { 84, 98, 122 };
     Page now = sPage;
     size_t i;
 
     DrawPaper();
     for (i = 0; i < sizeof tabs / sizeof tabs[0]; i++) {
-        if (Ui_Tab(tabs[i].name, MARGIN + (int)i * 64, 10, 60, now == tabs[i].page) && now != tabs[i].page) {
+        if (Ui_Tab(tabs[i].name, MARGIN + (int)i * 58, 10, 55, now == tabs[i].page) && now != tabs[i].page) {
             Open(tabs[i].page, tabs[i].name);
         }
     }
@@ -572,6 +574,25 @@ static void ScreenPage(void)
     Ui_TextLines(MARGIN, 60, PAGE_WIDTH, "During the game, F11 changes between the window and the full screen.", gUiQuiet);
 }
 
+static void RulesPage(void)
+{
+    int isRecommended = sSettings.rules == RULES_RECOMMENDED, y;
+
+    ConfigureTop();
+    if (Ui_Check("Use the recommended rules", MARGIN, 42, &isRecommended)) {
+        sSettings.rules = isRecommended ? RULES_RECOMMENDED : RULES_ORIGINAL;
+        Save();
+    }
+    y = Ui_TextLines(MARGIN, 60, PAGE_WIDTH,
+                     "The US game and the Japanese game are different in some rules. The recommended rules use the "
+                     "better one in the two games:", gUiQuiet) + 4;
+    y = Ui_TextLines(MARGIN, y, PAGE_WIDTH, "- You can skip the logo, the demo battle and the ending.", gUiText);
+    y = Ui_TextLines(MARGIN, y, PAGE_WIDTH, "- A dragon that you catch in the forest has a correct rank.", gUiText);
+    y = Ui_TextLines(MARGIN, y, PAGE_WIDTH, "- A lost title defense has three possible result texts.", gUiText) + 4;
+    Ui_TextLines(MARGIN, y, PAGE_WIDTH, "Without them, the game plays as it does on your disc. A change starts with "
+                 "the next game.", gUiQuiet);
+}
+
 static void PreparePage(void)
 {
     int code;
@@ -610,6 +631,7 @@ static void DrawPage(void)
     case PAGE_DISC: DiscPage(); break;
     case PAGE_CONTROLS: ControlsPage(); break;
     case PAGE_SCREEN: ScreenPage(); break;
+    case PAGE_RULES: RulesPage(); break;
     case PAGE_CAPTURE: CapturePage(); break;
     case PAGE_PREPARE: PreparePage(); break;
     case PAGE_MESSAGE: MessagePage(); break;

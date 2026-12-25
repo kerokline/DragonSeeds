@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""The test of the rules of play (include/rules.h, native/platform/rule_select.h).
+
+    python3 native/tests/rules_test.py --version jp --program PROGRAM --disc CUE --out FOLDER [--ending]
+
+Each rule brings a thing of the US game to the JP game. For JP, the test plays the same buttons with no
+rule and with one rule, and it reads the RAM of the game from the state file (--state). Without the rule,
+the game must do what the JP disc does. For US, all rules together must change nothing: the two state files
+must be the same. --ending does the ending of the JP game only, because the way to it is long.
+"""
+import argparse
+import concurrent.futures
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools", "native"))
+import card_make  # noqa: E402
+import state  # noqa: E402
+
+LOGO, TITLE, DEMO = 0xD, 6, 5        # the low half of gDmModeState
+WAITS = range(0, 15, 3)
+FIRST_LINE, LINES = 0x35, {0x35, 0x36, 0x37}     # of a lost title defense
+
+
+def address(name):
+    for file in ("config/symbol_addrs.jp.txt", "config/job/sm.symbol_addrs.jp.txt", "config/job/dm.symbol_addrs.jp.txt"):
+        with open(os.path.join(ROOT, file), encoding="utf-8") as f:
+            found = re.search(rf"^{name} = 0x80(\w+)", f.read(), re.M)
+        if found:
+            return int(found.group(1), 16)
+    raise SystemExit(f"rules_test.py: no address for {name}")
+
+
+def presses(buttons):
+    """The lines of an input file for [(pass, button)]. Each button is down for three passes."""
+    return "".join(f"{at} {button}\n{at + 3} -\n" for at, button in buttons)
+
+
+def start_of(name, last):
+    """The input file NAME, up to the pass LAST. All buttons are up at its end."""
+    out = []
+    with open(os.path.join(ROOT, "native", "tests", name), encoding="utf-8") as f:
+        for line in f:
+            word = line.split()
+            if word and word[0].isdigit() and int(word[0]) >= last:
+                break
+            out.append(line)
+    return "".join(out) + f"{last} -\n"
+
+
+class Test:
+    def __init__(self, args):
+        self.args, self.out, self.bad = args, args.out, 0
+        shutil.rmtree(self.out, ignore_errors=True)
+        os.makedirs(self.out)
+        self.home = os.path.join(self.out, "home")
+        self.program("--prepare", "--home", self.home)
+        self.data = os.path.join(self.home, "cache", args.version, "data")
+        self.pool = concurrent.futures.ThreadPoolExecutor(4)
+
+    def program(self, *options):
+        done = subprocess.run([self.args.program, "--disc", self.args.disc, *options],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if done.returncode:
+            raise SystemExit(f"FAIL {options}: {done.returncode} {ascii(done.stdout[-500:])}")
+
+    def check(self, name, good, text=""):
+        print(f"{'ok  ' if good else 'FAIL'} {name}")
+        if not good:
+            self.bad += 1
+            print(ascii(text))
+
+    def play(self, name, rules, buttons, first, players=(), change=()):
+        """Play the text BUTTONS. The result is the path of the state file, from the pass FIRST."""
+        path = os.path.join(self.out, name)
+        with open(path + ".txt", "w", encoding="utf-8", newline="\n") as f:
+            f.write(buttons)
+        options = ["--data", self.data, "--rules", rules, "--input", path + ".txt", "--state", path + ".state",
+                   "--state-passes", f"{first}-999999/1"]
+        for slot, player in enumerate(players, 1):
+            card = f"{path}-{slot}.mcd"
+            subprocess.run([sys.executable, card_make.__file__, "--version", self.args.version, "--player", str(player),
+                            card], check=True)
+            if slot == 1 and change:
+                self.change_card(card, change)
+            options += [f"--card{slot}", card]
+        self.program(*options)
+        return path + ".state"
+
+    def change_card(self, card, change):
+        """Change bytes [(offset, value)] in the two copies of the save, which is the first file of the card."""
+        size = card_make.Block(self.args.version).kind.size
+        with open(card, "r+b") as f:
+            data = bytearray(f.read())
+            for copy in (card_make.BLOCK, card_make.BLOCK + card_make.SECOND_COPY):
+                for at, value in change:
+                    data[copy + at] = value
+                end = copy + size - 1
+                data[end] = 0
+                data[end] = sum(data[copy:end]) & 0xFF
+            f.seek(0)
+            f.write(data)
+
+    def read(self, path, **places):
+        """The last values, and {name: [(pass, value)]} of each change. A place is (address, size)."""
+        file, log, last = state.State(path, "nat"), {name: [] for name in places}, {}
+        while file.next():
+            for name, (at, size) in places.items():
+                value = int.from_bytes(file.memory[at:at + size], "little")
+                if last.get(name) != value:
+                    log[name].append((file.number, value))
+                    last[name] = value
+        file.file.close()
+        os.remove(path)
+        return last, log
+
+    def run(self, name, rules, buttons, first, places, players=(), change=()):
+        return self.pool.submit(lambda: self.read(self.play(name, rules, buttons, first, players, change), **places))
+
+
+def us_test(t):
+    with open(os.path.join(ROOT, "native", "tests", "menus-us.txt"), encoding="utf-8") as f:
+        text = f.read()
+    paths = list(t.pool.map(lambda rules: t.play(f"us-{rules}", rules, text, 1), ("original", "recommended")))
+    data = []
+    for path in paths:
+        with open(path, "rb") as f:
+            data.append(f.read())
+        os.remove(path)
+    t.check("US: the rules change nothing", len(data[0]) > 100000 and data[0] == data[1])
+
+
+def jp_tests(t):
+    save, kind = address("gSave"), card_make.Block("jp").kind
+
+    def member(path):
+        return card_make.gendata.part_of(kind, path)[1]
+
+    head = "port 1 digital\n"
+    mode = {"mode": (address("gDmModeState"), 2)}
+    caught = {name: (save + member(".unk320[2]." + path), 1) for name, path in
+              (("marker", "unk0"), ("division", "unk2A[0]"), ("rank", "unk2A[1]"))}
+    slot0 = (save + member(".unk320[0].unk0"), 1)
+    last_cell = {"cell": (address("gBiobankLastCell"), 1), "slot0": slot0}
+    line = {"line": (address("D_8010D230") + 4, 1), "slot0": slot0}
+    logo = head + presses([(30, "start")]) + "60 end\n"
+    demo = head + presses([(60, "start"), (1300, "circle")]) + "1400 end\n"
+    take_out = start_of("biobank-jp.txt", 2700) + "2701 end\n"
+    forest = start_of("forest-jp.txt", 3000) + "3001 end\n"
+    bout = start_of("defense-jp.txt", 1541)
+    wild = ((member(".unk320[2].unk0"), 2),)
+    runs = {}
+    for form in ("original", "rule"):
+        def play(name, rule, *rest):
+            return t.run(f"{name}-{form}", rule if form == "rule" else "original", *rest)
+
+        runs["logo", form] = play("logo", "skip-logo", logo, 1, mode)
+        runs["demo", form] = play("demo", "skip-demo", demo, 1000, mode)
+        runs["forest", form] = play("forest", "caught-dragon", forest, 2900, caught, (8, 11))
+        runs["biobank", form] = play("biobank", "caught-dragon", take_out, 2600, last_cell, (15,), wild)
+        # The player gives up. The time of the last button selects the random number.
+        for wait in WAITS:
+            buttons = [(1740, "start"), (1754, "circle"), (1768, "up"), (1782 + wait, "circle")]
+            runs["line", form, wait] = play(f"line-{wait}", "wdc-lines", bout + presses(buttons) + "2200 end\n", 1900,
+                                            line, (12,))
+    result = {key: run.result() for key, run in runs.items()}
+
+    def modes(key):
+        return [value for _pass, value in result[key][1]["mode"]]
+
+    # Without the rule, the movie is one pass of the main loop, because it does not read the buttons.
+    for form, good, text in (("original", range(1, 10), "JP: the logo does not read the buttons"),
+                             ("rule", range(30, 35), "  with the rule, START ends it")):
+        log = result["logo", form][1]["mode"]
+        begin = next(p for p, value in log if value == LOGO)
+        t.check(text, next(p for p, value in log if p > begin) in good, log)
+    t.check("JP: circle does not end the demo", modes(("demo", "original"))[-1] == DEMO, result["demo", "original"])
+    t.check("  with the rule, it does", modes(("demo", "rule"))[-1] == TITLE and DEMO in modes(("demo", "rule")),
+            result["demo", "rule"])
+    for rules, want in (("original", (2, 5, 0)), ("rule", (2, 3, 5))):
+        last = result["forest", rules][0]
+        t.check(f"JP: the rank of a caught dragon, {rules}", tuple(last.values()) == want, last)
+    for rules, want in (("original", (2, 2)), ("rule", (0, 2))):
+        last = result["biobank", rules][0]
+        t.check(f"JP: the cell of a wild dragon, {rules}", tuple(last.values()) == want, last)
+    for rules in ("original", "rule"):
+        lasts = [result["line", rules, wait][0] for wait in WAITS]
+        lines = {last["line"] for last in lasts}
+        good = lines == {FIRST_LINE} if rules == "original" else len(lines) > 1 and lines <= LINES
+        t.check(f"JP: the lines of a lost title defense, {rules}", good and all(last["slot0"] == 1 for last in lasts), lasts)
+
+
+def ending_test(t):
+    way = start_of("wdc-jp.txt", 8480)
+    places = {"step": (address("gEndingStep"), 1), "scene": (address("gSmScene"), 4)}
+    confirm = way + presses([(8650, "circle"), (8760, "circle"), (8800, "circle")]) + "8840 end\n"
+    runs = [t.run("ending-original", "original", confirm, 8486, places, (7,)),
+            t.run("ending-confirm", "skip-ending", confirm, 8486, places, (7,)),
+            t.run("ending-start", "skip-ending", way + presses([(8650, "start")]) + "8700 end\n", 8486, places, (7,))]
+    original, confirm, start = [run.result() for run in runs]
+    steps = [[value for _pass, value in log["step"]] for _last, log in (original, confirm, start)]
+    t.check("JP: circle does not skip the ending", steps[0][-1] == 1, original)
+    t.check("  with the rule, it goes to the poster, and then to the end", steps[1][-2:] == [4, 5] and
+            confirm[0]["scene"] == 1, confirm)
+    t.check("  with the rule, START ends it", 10 in steps[2] and 4 not in steps[2] and start[0]["scene"] == 1, start)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--version", choices=("us", "jp"), required=True)
+    p.add_argument("--program", required=True)
+    p.add_argument("--disc", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--ending", action="store_true")
+    p.add_argument("--cpp")
+    args = p.parse_args()
+    if args.cpp:
+        os.environ["CPP"] = args.cpp
+    args.program, args.disc, args.out = (os.path.abspath(p) for p in (args.program, args.disc, args.out))
+    os.chdir(ROOT)      # card_make.py gives the preprocessor paths from here
+    t = Test(args)
+    if args.version == "us":
+        us_test(t)
+    elif args.ending:
+        ending_test(t)
+    else:
+        jp_tests(t)
+    print(f"{t.bad} failed")
+    return 1 if t.bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
