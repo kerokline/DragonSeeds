@@ -790,6 +790,72 @@ objects. Time is the best of 10 runs, with the file in memory cache: WSL, GCC
 - **US and JP** have the same object names. Lengths and values differ, so each
   disc has its own files. A file has the disc and the SHA-1 of each image.
 
+## The data files from the program
+
+The native program makes the data files itself (2026-12-24, `native/platform/data_make.c`). A
+player needs the program and the disc, and no Python, repo or `make extract`:
+
+```
+dragon-seeds --prepare --disc=<cue> --home=<folder>
+dragon-seeds --home=<folder> --disc=<cue> --window
+```
+
+- **The disc check.** `--prepare` compares the SHA-1 of the whole dump with
+  [`discs.md`](discs.md). A dump that is not the same stops the program, also if only one byte
+  differs. The game reads the disc while it runs, so an error there would show later, in the
+  middle of a game. `--check-dump <cue>` does the check and makes nothing.
+- **The values.** The loader tables give the PS1 address and the PS1 layout of each object. So
+  the program reads the bytes of the eight images, and it never uses the memory of the game.
+  Each pointer type in a table has the id of its target type, because the text of a reference
+  depends on it (`Resolver.find` in `gendata.py`).
+- **The proof.** The 20 files of each disc are the same, byte for byte, as those of
+  `nativedata.py json` (measured 2026-12-24, 1,921,027 bytes on US and 1,997,799 on JP). The
+  tests `us-prepare` and `jp-prepare` compare them again. So `nativedata.py` stays: it is the
+  check of the program, and the PS1 build uses the same code.
+- **A limit of the proof.** No `float` and no bit field of the two discs has a value that is not
+  zero, so the code for these values was not compared with real data.
+- **The time.** 0.8 seconds for all, and 0.6 of them are the disc check (Debug build, clang on
+  Windows). `sha1.c` is compiled with `-O2` for this: without it, the check takes 4.5 seconds.
+
+### The home folder
+
+All that the program writes for the player goes in one folder, `--home`. Its form follows the
+guide of RecompLauncher (`recomplauncher-agent.md` in
+[RecompLauncher-SDK](https://github.com/elripalda/RecompLauncher-SDK), read 2026-12-24), and the
+notes of the owner's BoF3 PC port. With no `--home` and no `--data`, the program uses the folder
+in the variable `RECOMPLAUNCHER_DATA`, which that launcher sets.
+
+| Path | What it is |
+|---|---|
+| `cache/<disc>/data/*.json` | The data files of `us` or `jp`. The two discs can be there together. |
+| `cache/<disc>/ready.txt` | The build number of these files. |
+| `cache/ready.txt` | The last disc that is ready. It has one name for the two discs, so a launcher can look for it. |
+| `saves/`, the settings, the logs | Not made yet. They must not go in `cache/`: that launcher does not back it up. |
+
+- **The build number** is a SHA-1 of all that the files get from the program: the objects, their
+  types and addresses, and the code map. A new version of the program with other tables makes the
+  files again. Nobody has to change a number by hand, except `MAKE_VERSION` for a new form of the
+  files with the same tables.
+- **A preparation that stops in the middle** is not ready. The program removes the two
+  `ready.txt` files first, and writes them last. Before that, the loader reads all files again.
+- **Lines on the standard output:** `progress 0.4 <text>`. The last line is
+  `progress 1 Already built` if there was no work. For a wrong disc it is
+  `wrong-input game <cause>`.
+- **Exit codes:** 0 is ready, 2 is a wrong option, 20 is a wrong disc file, and 24 is another
+  stop of the preparation. 20 and 24 have the same meaning in the BoF3 PC port.
+
+For a release, the parts of `recomplauncher.json` that this supports are below. We do not have
+this file yet, and nobody tried the program with that launcher:
+
+```
+"inputs": [{ "id": "game", "label": "Your Dragon Seeds disc (.cue)", ...,
+             "check": { "ids": ["SLUS-00734", "SLPS-01514"] } }],
+"prepare": { "args": ["--prepare", "--disc={input:game}", "--home={data}"], "done": ["{data}/cache/ready.txt"] },
+"start": { "args": ["--home={data}", "--disc={input:game}", "--window"] }
+```
+
+`start` needs the disc too: the movies, the sound and the archives are not in the data files.
+
 ## json-c
 
 The pin is the release tag `json-c-0.19-20260627`, with one patch of ours
@@ -981,7 +1047,7 @@ list after the table gives the work that each decision adds.
 | Data that the game changes | The loader fills the objects of an overlay at each load of that overlay, as the PS1 does. It fills the exe objects at start. It does not fill them at a soft reset (changed 2026-12-23, [`native-plan.md`](native-plan.md)). |
 | `const` data | A seam macro: `const` on PS1, nothing on a host. |
 | Exe declarations | One shared header for the exe objects. It comes before the data lanes of DM, VS and SM. |
-| The launcher cache | Not decided. It is a decision of the launcher phase. The build writes to `build/` until then. |
+| The launcher cache | One home folder in the form of RecompLauncher (owner, 2026-12-24): "The home folder". Not decided: the folder that the program uses when nobody gives one. |
 
 Work that the decisions add:
 

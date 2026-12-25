@@ -52,7 +52,7 @@ not, the fallback above applies.
 | **3. Matching** | Functions are moved from asm to C one at a time, and each must still rebuild the retail bytes. Progress is measured per image and published. *(US game code: done in round 14, 2026-12-21. The SDK is asm: see "Open questions". The tagged forms in `refactor-targets.md` are the next work on this C.)* |
 | **4. JP** | The JP exe builds from the same tree with region conditionals. *(The JP exe and the seven JP overlays build. Each JP game function is C since round 15, 2026-12-22: `STATUS.md`.)* |
 | **5. Native build** | The same C builds as a 64-bit host program, with a platform layer for the PS1 hardware: GPU, SPU, CD and pad. The first target is Windows x64. |
-| **6. Launcher** | A launcher finds the player's disc, checks its hash against `discs.md`, extracts what the native build needs into a local cache (never into the repo), and starts the game. |
+| **6. Launcher** | A launcher finds the player's disc, checks its hash against `discs.md`, extracts what the native build needs into a local cache (never into the repo), and starts the game. *(The native program checks the disc and makes the data since 2026-12-24: [`native-data.md`](native-data.md), "The home folder". The window is not started.)* |
 
 Phases 3 and 5 overlap. Portability seams are cheapest when they are added
 as each function is matched.

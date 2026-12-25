@@ -55,6 +55,8 @@ struct DataType {
     const DataType *elem;
     const DataField *fields;
     size_t ps1_size; /* the size on the PS1. A pointer has 4 bytes there. */
+    const char *id;     /* the type with its member names. A long one is a hash of them. */
+    const char *target; /* only for DATA_PTR: the id of the type that it points to, or "void" */
 };
 
 typedef struct {
@@ -67,6 +69,7 @@ typedef struct {
     int fill; /* 1: the loader must fill it. 0: only a reference goes to it, or it
                  is BSS (gBssTables in data_load.h). */
     unsigned int ps1_address; /* on the disc of the table */
+    const char *label;        /* the short name of the type: "type" in the data file */
 } DataObject;
 
 typedef struct {

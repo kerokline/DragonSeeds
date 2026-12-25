@@ -1824,6 +1824,25 @@ This is the second half of step 5 of "The order of work" in [`native-data.md`](n
   entry -1, as before. `make` gives the retail bytes for all 8 images of each disc.
 - **Not checked.** The window by a person, and the 8 tests with no record (section 7).
 
+### 9. The data files from the disc
+
+This is the first step of the launcher (PLAN, phase 6; done 2026-12-24, US `SLUS_007.34` and JP
+`SLPS_015.14`). The program checks the disc and makes the data files itself.
+[`native-data.md`](native-data.md), "The data files from the program", has the method, the home
+folder, the proof and the times.
+
+- **Tests.** Four new tests: `us-prepare`, `jp-prepare` and the two `prepare-stop`. They test the
+  same files as `nativedata.py`, a dump with one changed byte, a missing data file, files of another
+  version, a folder that cannot be made, and wrong options. The game shows the same picture after 600
+  frames with `--home`, with `RECOMPLAUNCHER_DATA` and with `--data`.
+- **Results.** On Windows (clang), 189 of 190 tests pass, and with GCC in WSL, 185 of 186. CTest
+  skipped `media-compare` on both, because it needs a Python with numpy. It ran by itself and passed.
+  The preparation with the sanitizers of clang has no message on the two discs. `nativedata.py check`
+  has 0 differences, and `make` gives the retail bytes for all 8 images of each disc.
+- **Not checked.** RecompLauncher itself. A disc that is not one of the two known dumps, but is
+  correct in another way. The compare of the 54 saved runs was not run again: no game C and no
+  library function changed.
+
 ## Decisions
 
 **Decided (owner, 2026-12-23).**

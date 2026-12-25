@@ -2,13 +2,13 @@
 #
 #   cmake -S native -B build/native/gcc -G Ninja -DCMAKE_C_COMPILER=gcc
 #   cmake --build build/native/gcc
-#   python3 tools/native/nativedata.py json --version us
-#   build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue> --window
+#   build/native/gcc/dragon-seeds --prepare --disc <cue> --home build/native/home
+#   build/native/gcc/dragon-seeds --home build/native/home --disc <cue> --window
 #
 # It makes one x86-64 program for the two discs. The program has the exe and the seven
 # overlays of US and of JP, and the disc of the player selects the game.
 # The build needs Python 3.8, a C compiler (GCC or clang), json-c and SDL3, and
-# no disc. The program holds no game data: nativedata.py makes the data files from
+# no disc. The program holds no game data: --prepare makes the data files from
 # your disc, and the program loads them (docs/native-data.md). Some library
 # functions are not ready (psyq_not_ready.c), and the program stops at these.
 #
@@ -85,6 +85,8 @@ add_executable(${GAME_PROGRAM}
   platform/stop.c
   platform/data_load.c
   platform/data_check.c
+  platform/data_make.c
+  platform/home.c
   platform/text_codes.c
   platform/libc2.c
   platform/interrupts.c
@@ -129,6 +131,8 @@ if(NOT WIN32)
   target_link_libraries(${GAME_PROGRAM} PRIVATE m)
 endif()
 target_compile_options(${GAME_PROGRAM} PRIVATE -std=gnu99 -Wall -Wextra)
+# The check of the disc reads 257 MB. This file has no game C, so the compiler can optimize it.
+set_source_files_properties(platform/sha1.c PROPERTIES COMPILE_OPTIONS -O2)
 
 # Each image is one object library, because each one has its own rename header.
 #
@@ -620,6 +624,22 @@ foreach(disc IN LISTS GAME_DISCS)
   add_test(NAME ${disc}-paths COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/path_test.py"
     --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --card-test "$<TARGET_FILE:card-test>"
     --out "${CMAKE_BINARY_DIR}/path-test-${disc}")
+endforeach()
+
+# The test of the disc check and of the preparation of the game data. The first form makes its own
+# discs. The second one needs the disc of the player and `make extract`: it compares the data files of
+# the program with those of nativedata.py.
+foreach(disc IN LISTS GAME_DISCS)
+  set(test "${ROOT}/native/tests/prepare_test.py" --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>")
+  add_test(NAME ${disc}-prepare-stop COMMAND "${Python3_EXECUTABLE}" ${test}
+    --out "${CMAKE_BINARY_DIR}/prepare-stop-${disc}")
+  string(TOUPPER "DISC_${disc}" cue)
+  if(${cue})
+    add_test(NAME ${disc}-prepare COMMAND "${Python3_EXECUTABLE}" ${test} --disc "${${cue}}"
+      --cpp "\"${CMAKE_C_COMPILER}\" -E" --out "${CMAKE_BINARY_DIR}/prepare-${disc}")
+  else()
+    message(STATUS "No test ${disc}-prepare: it needs -D${cue}=<file>")
+  endif()
 endforeach()
 
 # Each program uses UTF-8 for its paths on Windows (platform/windows_utf8.rc).

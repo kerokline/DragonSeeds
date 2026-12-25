@@ -35,4 +35,14 @@ typedef struct {
  */
 const char *Text_ToCodes(const char *text, size_t length, unsigned short *codes, size_t count, size_t *at);
 
+/* The most bytes of text that one code gives: "{page:4095}". */
+#define TEXT_MOST_BYTES 11
+
+/*
+ * The opposite: change COUNT codes to decoded text, with a 0 at its end. TEXT needs
+ * COUNT * TEXT_MOST_BYTES + 1 bytes. The result is the length. Each code has a text, and the
+ * text is the same as that of decode in tools/native/textcodec.py.
+ */
+size_t Text_FromCodes(const unsigned short *codes, size_t count, char *text);
+
 #endif

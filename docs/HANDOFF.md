@@ -91,10 +91,11 @@ the result in the doc it belongs to.
      [`DIVERGENCE.md`](DIVERGENCE.md).
    - One program has the two discs since 2026-12-24 (`native-plan.md`, "7. One
      program for the two discs"), and one data file for each group of objects ("8. The
-     groups of objects"). Next: the launcher (PLAN, phase 6). The place of its cache
-     is not decided ([`native-data.md`](native-data.md), "Decisions"). The player still needs Python, the repo
-     and `make extract` to make the data files: the program cannot make them from
-     the disc.
+     groups of objects"). The program also checks the
+     disc and makes the data files (`--prepare`, [`native-data.md`](native-data.md), "The home folder").
+     Next: the window of the launcher (PLAN, phase 6). It selects the disc, runs the preparation, and
+     sets the controls and the memory cards. Decide these first: the home folder when nobody gives
+     one, and the place of the cards in it (`saves/` is the proposal).
    - Declarations still disagree between files: 108 of 555 shared functions
      and 3 of 2,311 shared objects. 9 functions mix a pointer and an integer
      (`tools/native/spike.py --version us --cc clang`, 2026-12-24). Each

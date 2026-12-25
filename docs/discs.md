@@ -14,6 +14,7 @@ tracks). The ISO9660 volume ID is `JALECO` on both.
 | Dump name | `Dragon Seeds (USA)` | `Dragon Seeds - Saishuu Shinka Keitai (Japan)` |
 | `.bin` bytes | 257,748,624 | 257,769,792 |
 | `.bin` SHA-1 | `227f9922f3aa78dde0b89c7a1e47910f1879616a` | `9bc6191d8fc844188626077188ccb17560113d5b` |
+| `.bin` CRC32 (measured 2026-12-24) | `53594d54` | `f44294fe` |
 | Boot exe | `SLUS_007.34` | `SLPS_015.14` |
 | Boot exe bytes | 581,632 | 331,776 |
 | Boot exe SHA-1 | `d0e439bd5c4b85c906bb5635dbe9e3dba486c9db` | `e04ef5f1b35bb87cfa2393b4f84cd3c8852bc3f6` |

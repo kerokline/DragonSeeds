@@ -36,7 +36,7 @@ static unsigned int sSize;
 static const char *sCurrent;
 
 /* "dm" becomes "\\JOB\\DM.X;1". */
-static int FindOverlay(const char *image, DiscFile *file)
+int Overlay_FindFile(const char *image, DiscFile *file)
 {
     char path[32];
     size_t i;
@@ -58,7 +58,7 @@ static void ReadStarts(const CdRead *read)
         return;
     }
     for (i = 0; i < gGame->image_count; i++) {
-        if (FindOverlay(gGame->images[i], &file) && file.sector == read->sector) {
+        if (Overlay_FindFile(gGame->images[i], &file) && file.sector == read->sector) {
             break;
         }
     }

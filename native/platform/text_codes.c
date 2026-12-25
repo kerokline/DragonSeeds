@@ -3,6 +3,7 @@
 
 #include "data_load.h"
 
+#include <stdio.h>
 #include <string.h>
 
 typedef struct {
@@ -182,4 +183,69 @@ const char *Text_ToCodes(const char *text, size_t length, unsigned short *codes,
         }
     }
     return out.used == count ? NULL : "The text gives fewer codes than the object has.";
+}
+
+static size_t PutCharacter(char *text, unsigned int character)
+{
+    if (character < 0x80) {
+        text[0] = (char)character;
+        return 1;
+    }
+    if (character < 0x800) {
+        text[0] = (char)(0xC0 | character >> 6);
+        text[1] = (char)(0x80 | (character & 0x3F));
+        return 2;
+    }
+    /* The maps have no character after U+FFFF. */
+    text[0] = (char)(0xE0 | character >> 12);
+    text[1] = (char)(0x80 | (character >> 6 & 0x3F));
+    text[2] = (char)(0x80 | (character & 0x3F));
+    return 3;
+}
+
+/* The text of one code that is not 0. */
+static size_t PutCode(char *text, unsigned int code)
+{
+    const TextMap *map = gGame->text;
+    size_t i;
+
+    for (i = 0; i < map->map_count; i++) {
+        if (map->map[i].code == code) {
+            return PutCharacter(text, map->map[i].character);
+        }
+    }
+    for (i = 0; i < map->name_count; i++) {
+        if (map->names[i].code == code) {
+            return (size_t)sprintf(text, "{%s}", map->names[i].name);
+        }
+    }
+    for (i = 0; i < map->pause_count; i++) {
+        if (map->pauses[i].code == (code & 0xF000)) {
+            return (size_t)sprintf(text, "{%s:%u}", map->pauses[i].name, code & 0xFFF);
+        }
+    }
+    return (size_t)sprintf(text, "{%04X}", code);
+}
+
+size_t Text_FromCodes(const unsigned short *codes, size_t count, char *text)
+{
+    size_t i, used = 0;
+
+    for (i = 0; i < count; i++) {
+        size_t zeros = 0;
+
+        while (i + zeros < count && codes[i + zeros] == 0) {
+            zeros++;
+        }
+        if (zeros > 1) {
+            used += (size_t)sprintf(text + used, "{0*%lu}", (unsigned long)zeros);
+            i += zeros - 1;
+        } else if (zeros == 1) {
+            used += (size_t)sprintf(text + used, "{0}");
+        } else {
+            used += PutCode(text + used, codes[i]);
+        }
+    }
+    text[used] = 0;
+    return used;
 }

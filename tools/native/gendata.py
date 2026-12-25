@@ -544,6 +544,12 @@ def layout_id(kind):
     return hashlib.sha256(kind.text(True).encode()).hexdigest()[:12]
 
 
+def type_id(kind):
+    """The type for the loader table: two types with one id are the same type."""
+    text = kind.text()
+    return text if len(text) <= 24 else hashlib.sha256(text.encode()).hexdigest()[:12]
+
+
 # ---------------------------------------------------------------- the image
 
 class Image:
@@ -1416,11 +1422,11 @@ def write_table(source, image):
     seen = {}
 
     def type_row(kind, expr):
-        key = "*" + str(kind.elem.kind == "func") + str(kind.fixed) if kind.kind == "ptr" else \
-            kind.text(True)
+        # A pointer keeps the type of its target: data_make.c finds the part with that type.
+        key = f"*{kind.fixed} {kind.elem.text()}" if kind.kind == "ptr" else kind.text(True)
         if key in seen:
             return seen[key]
-        size, count, elem, fields = f"sizeof({expr})", 0, "0", "0"
+        size, count, elem, fields, target = f"sizeof({expr})", 0, "0", "0", "0"
         if kind.kind == "int":
             code = "DATA_INT" if kind.signed else "DATA_UINT"
         elif kind.kind == "float":
@@ -1430,6 +1436,8 @@ def write_table(source, image):
         elif kind.kind == "ptr":
             code = "DATA_PS1_ADDR" if kind.fixed else \
                 "DATA_FUNC" if kind.elem.kind == "func" else "DATA_PTR"
+            if code == "DATA_PTR":
+                target = f'"{type_id(kind.elem)}"'
         elif kind.kind == "array":
             code = "DATA_TEXT" if kind.is_text() else "DATA_ARRAY"
             elem = "&" + type_row(kind.elem, f"({expr})[0]")
@@ -1456,7 +1464,8 @@ def write_table(source, image):
                        for n, t, at, bit, link in rows)
             out.append("};")
         name = seen[key] = f"type_{len(seen)}"
-        out.append(f"static const DataType {name} = {{ {code}, {size}, {count}, {elem}, {fields}, {kind.size} }};")
+        out.append(f"static const DataType {name} = {{ {code}, {size}, {count}, {elem}, {fields}, {kind.size}, "
+                   f'"{type_id(kind)}", {target} }};')
         return name
 
     pointers = any(source.declared[n].has("ptr") for n in source.defined)
@@ -1486,7 +1495,7 @@ def write_table(source, image):
                 out.append(f"extern char layout_check[(sizeof({name}) == {kind.size}) ? 1 : -1];")
             tag = f'"{source.defined[name]}"' if fill else "0"
             objects.append(f'    {{ "{key}", "{name}", {tag}, "{layout_id(kind)}", (void *)&{name}, '
-                           f"&{row}, {int(fill)}, {address} }},")
+                           f'&{row}, {int(fill)}, {address}, "{kind.label()}" }},')
     # A native program has the tables of the two discs.
     ident = f"{source.version}_" + re.sub(r"\W", "_", source.path[4:-2])
     out += ["static const DataObject objects[] = {"] + objects + ["};"]

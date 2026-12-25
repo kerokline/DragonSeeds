@@ -16,6 +16,7 @@
 #include "display.h"
 #include "frame_clock.h"
 #include "gpu.h"
+#include "home.h"
 #include "input_file.h"
 #include "libpad.h"
 #include "media_file.h"
@@ -78,13 +79,23 @@ static void SelectGameOfDisc(const char *path)
 static void PrintHelp(FILE *out)
 {
     fprintf(out,
+            "dragon-seeds --prepare --disc DISC --home HOME\n"
+            "    Check your disc, and make the game data from it. Do this one time before the first\n"
+            "    game. DISC is the .cue file of your disc, or its .bin file. It can be the US disc or\n"
+            "    the JP disc. HOME is the folder for all that the program makes. The program makes this\n"
+            "    folder if it is not there. If the game data is ready, the program does not make it\n"
+            "    again. The program does not change the disc file.\n"
+            "dragon-seeds --home HOME --disc DISC [--window] [the other options below]\n"
+            "    Start the game with the game data in HOME. The game also reads the disc file. If the\n"
+            "    variable RECOMPLAUNCHER_DATA gives a folder, --home is not necessary.\n"
+            "dragon-seeds --check-dump DISC\n"
+            "    Check your disc, and make nothing.\n"
             "dragon-seeds --data FOLDER --disc DISC [--sound-log FILE] [--gpu-log FILE]\n"
             "                [--window] [--input FILE] [--frames COUNT] [--picture FILE] [--wave FILE]\n"
             "                [--card1 FILE] [--card2 FILE] [--state FILE [--state-passes PASSES]]\n"
             "                [--media FILE [--media-passes PASSES] [--media-times FILE [--media-late COUNT]]]\n"
-            "    Start the game with the data files in FOLDER. DISC is the .cue file of your\n"
-            "    disc, or its .bin file. It can be the US disc or the JP disc. The data files must\n"
-            "    come from the same disc.\n"
+            "    Start the game with the data files in FOLDER. The data files must come from the same\n"
+            "    disc.\n"
             "    With --wave, the program writes its sound to FILE, a WAV file.\n"
             "    With --sound-log, it writes each call of a sound function to FILE.\n"
             "    With --gpu-log, it writes each word for the GPU to FILE.\n"
@@ -120,12 +131,8 @@ static void PrintHelp(FILE *out)
             "dragon-seeds --help\n"
             "    Show this text.\n"
             "\n"
-            "The data files come from your disc. The program does not include them.\n"
-            "To make them, run these commands in the folder of the repo. For the JP disc, write jp\n"
-            "in place of us:\n"
-            "    make extract VERSION=us\n"
-            "    python3 tools/native/nativedata.py json --version us\n"
-            "The second command writes them to build/us/native/data.\n");
+            "You can write an option and its value as one word: --disc=DISC.\n"
+            "The game data comes from your disc. The program does not include it.\n");
 }
 
 /* The log of the GPU: the port, 0 or 1, and the word. The media file gets the words too. */
@@ -188,6 +195,25 @@ static void SetLastFrame(const char *text)
     sLastFrame = (unsigned int)count;
 }
 
+/* --prepare and --check-dump: the game does not start. */
+static int PrepareData(const char *disc, const char *home)
+{
+    Home_StartPrepare();
+    Disc_Open(disc);
+    SelectGameOfDisc(disc);
+    Home_Prepare(home);
+    return 0;
+}
+
+static int CheckDump(const char *disc)
+{
+    Disc_Open(disc);
+    SelectGameOfDisc(disc);
+    Home_CheckDisc();
+    printf("The disc is correct: it is the %s disc, %s.\n", Version_IsJp() ? "JP" : "US", Version_Get()->sha1);
+    return 0;
+}
+
 static FILE *OpenLog(const char *path)
 {
     FILE *file = fopen(path, "w");
@@ -204,11 +230,21 @@ int main(int argc, char **argv)
     const char *wave = NULL, *state = NULL, *statePasses = NULL, *media = NULL;
     const char *mediaPasses = NULL, *mediaTimes = NULL, *mediaLate = NULL;
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
-    int i;
+    const char *home = NULL, *dump = NULL;
+    int i, prepare = 0, given = 0;
 
     Platform_CheckHost();
     for (i = 1; i < argc; i++) {
-        const char **value = strcmp(argv[i], "--data") == 0         ? &data
+        /* "--disc=FILE" is the same as "--disc FILE". A launcher needs the first form. */
+        char *equal = strncmp(argv[i], "--", 2) == 0 ? strchr(argv[i], '=') : NULL;
+        const char **value;
+
+        if (equal != NULL) {
+            *equal = '\0';
+        }
+        value = strcmp(argv[i], "--data") == 0                      ? &data
+                             : strcmp(argv[i], "--home") == 0       ? &home
+                             : strcmp(argv[i], "--check-dump") == 0 ? &dump
                              : strcmp(argv[i], "--check-data") == 0 ? &check
                              : strcmp(argv[i], "--check-disc") == 0 ? &checkDisc
                              : strcmp(argv[i], "--out") == 0        ? &out
@@ -229,20 +265,54 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--card2") == 0      ? &cards[1]
                                                                     : NULL;
 
-        if (strcmp(argv[i], "--help") == 0) {
+        if (equal == NULL && strcmp(argv[i], "--help") == 0) {
             PrintHelp(stdout);
             return 0;
         }
-        if (strcmp(argv[i], "--window") == 0) {
+        if (equal == NULL && strcmp(argv[i], "--window") == 0) {
             sHasWindow = 1;
             continue;
         }
-        if (value == NULL || i + 1 == argc || *value != NULL) {
+        if (equal == NULL && strcmp(argv[i], "--prepare") == 0) {
+            prepare = 1;
+            continue;
+        }
+        if (value == NULL || (equal == NULL && i + 1 == argc) || (equal != NULL && equal[1] == '\0') || *value != NULL) {
             fprintf(stderr, "The option %s is not correct.\n\n", argv[i]);
             PrintHelp(stderr);
             return EXIT_WRONG_OPTIONS;
         }
-        *value = argv[++i];
+        *value = equal != NULL ? equal + 1 : argv[++i];
+        given++;
+    }
+    if (dump != NULL) {
+        if (given != 1 || prepare || sHasWindow) {
+            fputs("Use --check-dump with no other option.\n\n", stderr);
+            PrintHelp(stderr);
+            return EXIT_WRONG_OPTIONS;
+        }
+        return CheckDump(dump);
+    }
+    if (prepare) {
+        if (disc == NULL || given != (home != NULL) + 1 || sHasWindow) {
+            fputs("Use --prepare with --disc and --home, and with no other option.\n\n", stderr);
+            PrintHelp(stderr);
+            return EXIT_WRONG_OPTIONS;
+        }
+        if (home == NULL && (home = Home_OfLauncher()) == NULL) {
+            fputs("The program has no folder for the game data. Give it with --home.\n\n", stderr);
+            PrintHelp(stderr);
+            return EXIT_WRONG_OPTIONS;
+        }
+        return PrepareData(disc, home);
+    }
+    if (home != NULL && (data != NULL || check != NULL)) {
+        fputs("Use --home without --data and --check-data.\n\n", stderr);
+        PrintHelp(stderr);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (home == NULL && data == NULL && check == NULL) {
+        home = Home_OfLauncher();
     }
     if ((check != NULL) != (out != NULL) || (check != NULL) != (checkDisc != NULL) || (check != NULL && data != NULL)) {
         fputs("Use --check-data, --check-disc and --out together, and without --data.\n\n", stderr);
@@ -251,9 +321,9 @@ int main(int argc, char **argv)
     }
     if ((soundLog != NULL || gpuLog != NULL || wave != NULL || disc != NULL || frames != NULL || input != NULL ||
          cards[0] != NULL || cards[1] != NULL || state != NULL || media != NULL || sHasWindow) &&
-        data == NULL) {
+        data == NULL && home == NULL) {
         fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames, --card1, --card2, --state, --media\n"
-              "and --disc with --data.\n\n",
+              "and --disc with --home or --data.\n\n",
               stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
@@ -286,8 +356,8 @@ int main(int argc, char **argv)
         Data_Check(check, out);
         return 0;
     }
-    if (data == NULL) {
-        fputs("The program has no game data. Give the folder of the data files with --data.\n\n", stderr);
+    if (data == NULL && home == NULL) {
+        fputs("The program has no game data. Give your home folder with --home.\n\n", stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
@@ -299,6 +369,9 @@ int main(int argc, char **argv)
     /* First, because the state file and the media file have the name of the disc. */
     Disc_Open(disc);
     SelectGameOfDisc(disc);
+    if (data == NULL) {
+        data = Home_DataFolder(home);
+    }
     if (soundLog != NULL) {
         Sound_SetLog(OpenLog(soundLog));
     }
