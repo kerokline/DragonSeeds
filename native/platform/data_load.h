@@ -4,8 +4,8 @@
  * The data of the disc in the native program (docs/native-data.md, "The
  * contract of the loader").
  *
- * The program holds no game data. tools/native/nativedata.py makes the data
- * files, JSON, from the disc of the player. The functions here write the values
+ * The program holds no game data. data_make.c makes the data files, JSON, from the
+ * disc of the player, and tools/native/nativedata.py makes the same files. The functions here write the values
  * to the objects of the game. If a check is not true, they stop the program
  * with a message. They never leave an object with no value.
  */

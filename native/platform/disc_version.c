@@ -7,8 +7,10 @@
 #include "platform.h"
 
 const DiscVersion gDiscVersions[DISC_VERSION_COUNT] = {
-    { "us", "\\SLUS_007.34;1", 0x8009D718u, 0x80059EA4u, 0 },
-    { "jp", "\\SLPS_015.14;1", 0x8009BB38u, 0x80058200u, 1 },
+    { "us", "\\SLUS_007.34;1", 0x8009D718u, 0x80059EA4u, 0, 257748624 / 2352,
+      "227f9922f3aa78dde0b89c7a1e47910f1879616a" },
+    { "jp", "\\SLPS_015.14;1", 0x8009BB38u, 0x80058200u, 1, 257769792 / 2352,
+      "9bc6191d8fc844188626077188ccb17560113d5b" },
 };
 
 static const DiscVersion *sVersion;

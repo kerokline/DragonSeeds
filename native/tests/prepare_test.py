@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""The test of --prepare, --check-dump and --home (native/platform/home.h).
+
+    python3 native/tests/prepare_test.py --version us --program PROGRAM --out FOLDER
+            [--disc CUE --cpp "clang -E"]
+
+With no --disc, it tests only the stops, with small invented discs. With the disc of the
+player, it also prepares the game data. The data files must be the same, byte for byte, as those
+of tools/native/nativedata.py, which needs `make extract` first. CTest runs the two forms.
+"""
+import argparse
+import concurrent.futures
+import os
+import shutil
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import path_test  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+WORD = path_test.WORD
+OK, WRONG_OPTIONS, STOPPED, WRONG_DISC, FAILED = 0, 2, 3, 20, 24
+
+
+class Test:
+    def __init__(self, args):
+        self.version, self.program, self.out = args.version, os.path.abspath(args.program), os.path.abspath(args.out)
+        self.bad = 0
+        shutil.rmtree(self.out, ignore_errors=True)
+        os.makedirs(self.out)
+
+    def path(self, *names):
+        return os.path.join(self.out, *names)
+
+    def write(self, name, data):
+        os.makedirs(os.path.dirname(self.path(name)), exist_ok=True)
+        with open(self.path(name), "wb") as f:
+            f.write(data)
+        return self.path(name)
+
+    def check(self, name, good, text=""):
+        print(f"{'ok  ' if good else 'FAIL'} {name}")
+        if not good:
+            self.bad += 1
+            print(ascii(text))
+
+    def run(self, *options, launcher=None):
+        """The exit code and the lines of the standard output."""
+        env = {k: v for k, v in os.environ.items() if k != "RECOMPLAUNCHER_DATA"}
+        if launcher:
+            env["RECOMPLAUNCHER_DATA"] = launcher
+        done = subprocess.run([self.program, *options], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
+                              timeout=120)
+        self.errors = done.stderr.decode("utf-8", "backslashreplace")
+        return done.returncode, done.stdout.decode("utf-8", "backslashreplace").splitlines()
+
+    def expect(self, name, code, last, *options, **more):
+        """The program must end with CODE, and its last line must have LAST."""
+        is_code, lines = self.run(*options, **more)
+        self.check(name, is_code == code and last in (lines[-1:] or [""])[0], f"{is_code} {lines[-2:]} {self.errors[:300]}")
+        return lines
+
+
+def files_of(folder):
+    out = {}
+    for name in os.listdir(folder):
+        with open(os.path.join(folder, name), "rb") as f:
+            out[name] = f.read()
+    return out
+
+
+def small_tests(t):
+    """The stops. They need no disc of the player."""
+    home = t.path(f"home-{WORD}")
+    other = t.write("other.bin", path_test.disc(b"SLUS_999.99;1"))
+    short = t.write("short.bin", path_test.disc(path_test.BOOT_FILES[t.version]))
+    wrong = "wrong-input game "
+    t.expect("no file", WRONG_DISC, wrong + "The program cannot open", "--prepare", "--disc", t.path("none.cue"), "--home", home)
+    t.expect("another game", WRONG_DISC, "is not a disc of Dragon Seeds", "--prepare", f"--disc={other}", f"--home={home}")
+    t.expect("a disc that is too small", WRONG_DISC, f"This is the {t.version.upper()} game, but",
+             "--prepare", f"--disc={short}", f"--home={home}")
+    t.check("no folder after a wrong disc", not os.path.exists(home))
+    t.expect("--check-dump", STOPPED, "", "--check-dump", short)
+    t.check("  its message", "Make the disc file again" in t.errors, t.errors)
+    t.expect("no game data in the home folder", STOPPED, "", "--home", home, "--disc", short)
+    t.check("  its message", "with --prepare" in t.errors, t.errors)
+    t.expect("the folder of a launcher", STOPPED, "", "--disc", short, launcher=home)
+    t.check("  its message", ascii(home)[1:-1] in ascii(t.errors), t.errors)
+    for name, options in {
+            "no disc": ("--prepare", "--home", home), "no home folder": ("--prepare", "--disc", short),
+            "one more option": ("--prepare", "--disc", short, "--home", home, "--frames", "1"),
+            "two words for --prepare": ("--prepare=1", "--disc", short, "--home", home),
+            "an empty value": ("--prepare", "--disc=", "--home", home),
+            "--home and --data": ("--home", home, "--data", home, "--disc", short),
+            "--check-dump and --window": ("--check-dump", short, "--window")}.items():
+        t.expect(f"options: {name}", WRONG_OPTIONS, "", *options)
+
+
+def disc_tests(t, disc, cpp):
+    """The preparation. The runs that do not need each other go at the same time."""
+    version = t.version
+    home = t.path(f"home-{WORD}")
+    data = os.path.join(home, "cache", version, "data")
+    ready, last = os.path.join(home, "cache", version, "ready.txt"), os.path.join(home, "cache", "ready.txt")
+    prepare = ("--prepare", f"--disc={disc}", f"--home={home}")
+
+    def reference():
+        done = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "native", "nativedata.py"), "json", "--version",
+                               version, "--cpp", cpp, "--out", t.path("reference")], stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT)
+        return done.returncode, done.stdout.decode("utf-8", "replace")[-500:]
+
+    def one(name, code, text, make):
+        """A test with its own output, for a run at the same time as others."""
+        part = Test.__new__(Test)
+        part.__dict__.update(t.__dict__)
+        part.bad = 0
+        make(part, name, code, text)
+        return part.bad
+
+    def damaged(part, name, code, text):
+        """One changed byte in the last sector, which no file of the disc has."""
+        source = disc
+        if disc.lower().endswith(".cue"):
+            with open(disc, encoding="utf-8") as f:
+                source = os.path.join(os.path.dirname(disc), f.read().split('"')[1])
+        copy = shutil.copyfile(source, part.path("damaged.bin"))
+        with open(copy, "r+b") as f:
+            f.seek(-1, os.SEEK_END)
+            byte = f.read(1)[0]
+            f.seek(-1, os.SEEK_END)
+            f.write(bytes([byte ^ 1]))
+        part.expect(name, code, text, "--prepare", f"--disc={copy}", f"--home={part.path('damaged')}")
+        os.remove(copy)
+
+    def blocked(part, name, code, text):
+        """The home folder cannot have the folder cache."""
+        part.write("blocked/cache", b"a file")
+        part.expect(name, code, text, "--prepare", f"--disc={disc}", f"--home={part.path('blocked')}")
+
+    def first(part, name, code, text):
+        lines = part.expect(name, code, text, *prepare)
+        numbers = [float(line.split()[1]) for line in lines if line.startswith("progress ")]
+        part.check("  each line is progress, and it goes from 0 to 1", len(numbers) == len(lines)
+                   and numbers == sorted(numbers) and numbers[0] == 0 and numbers[-1] == 1, lines)
+
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        made = pool.submit(reference)
+        runs = [pool.submit(one, *words) for words in (
+            ("prepare", OK, "progress 1 The game data is ready", first),
+            ("a damaged disc", WRONG_DISC, "has an error or a change", damaged),
+            ("a folder that cannot be made", FAILED, "cannot make the folder", blocked))]
+        t.bad += sum(run.result() for run in runs)
+        code, text = made.result()
+    t.check("nativedata.py json", code == 0, text)
+    if code or t.bad:
+        return
+    want, found = files_of(t.path("reference")), files_of(data)
+    t.check(f"the same {len(want)} files as nativedata.py", want == found,
+            sorted(n for n in want.keys() | found.keys() if want.get(n) != found.get(n)))
+    with open(last) as f:
+        t.check("ready.txt names the disc", f.read() == version + "\n")
+
+    t.expect("prepare again", OK, "progress 1 Already built", *prepare)
+    # Each of these makes the data files again: a file that is not there, and another program version.
+    os.remove(os.path.join(data, "text.json"))
+    t.write(os.path.join(data, "old.json"), b"{}")
+    t.expect("the game with a data file missing", STOPPED, "", "--home", home, "--disc", disc, "--frames", "1")
+    t.expect("a data file is missing", OK, "The game data is ready", *prepare)
+    t.check("  the same files again", files_of(data) == want)
+    with open(ready, "w") as f:
+        f.write("0" * 40 + "\n")
+    t.expect("data files of another version", OK, "The game data is ready", *prepare)
+    t.check("  the same files again", files_of(data) == want)
+
+    # The game must start with the home folder, and show the same picture as with --data.
+    pictures = []
+    for name, options, launcher in (("home", ("--home", home), None), ("launcher", (), home),
+                                    ("data", ("--data", t.path("reference")), None)):
+        picture = t.path(name + ".bmp")
+        t.expect(f"the game with the folder of {name}", OK, "", *options, "--disc", disc, "--frames", "600", "--picture",
+                 picture, launcher=launcher)
+        with open(picture, "rb") as f:
+            pictures.append(f.read())
+    t.check("  the same picture", pictures[0] == pictures[1] == pictures[2])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--version", choices=sorted(path_test.BOOT_FILES), required=True)
+    parser.add_argument("--program", required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--disc")
+    parser.add_argument("--cpp", default="cpp")
+    args = parser.parse_args()
+    t = Test(args)
+    if args.disc:
+        disc_tests(t, os.path.abspath(args.disc), args.cpp)
+        # These folders have game data.
+        shutil.rmtree(t.out, ignore_errors=True)
+    else:
+        small_tests(t)
+    print(f"{t.bad} errors")
+    return t.bad != 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

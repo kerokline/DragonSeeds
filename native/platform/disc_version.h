@@ -15,6 +15,8 @@ typedef struct {
     unsigned int overlay_address; /* where the game loads each overlay: gOverlayBase in src/main/data_load.c */
     unsigned int font_address;   /* the CLUT and the picture of the letters of LIBGPU, in the exe */
     int is_jp;
+    int sectors;                 /* the whole dump: its size and its SHA-1 (docs/discs.md) */
+    const char *sha1;
 } DiscVersion;
 
 #define DISC_VERSION_COUNT 2
