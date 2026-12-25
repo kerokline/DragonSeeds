@@ -264,10 +264,10 @@ void Duel_Result(void) {
             if (gDuelLoserBroke == 0 || j == 1) {
                 if (j == D_800AB2E0[0]) {
                     Menu_DrawFrame(1, gMenuButtons[j + 4].x, gMenuButtons[j + 4].y,
-                                  gMenuButtons[j + 4].unkC);
+                                  gMenuButtons[j + 4].tall);
                 } else {
                     Menu_DrawFrame(0, gMenuButtons[j + 4].x, gMenuButtons[j + 4].y,
-                                  gMenuButtons[j + 4].unkC);
+                                  gMenuButtons[j + 4].tall);
                 }
                 BOX(j + 4, 0, 0x1E0);
                 if (j == D_800AB2E0[0]) {

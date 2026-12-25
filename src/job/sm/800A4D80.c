@@ -69,7 +69,7 @@ void ReflectorStorage_Run(void) {
     D_8010D230[0] = D_8010D230[D_8010D230[4] * 2 + 8];
     D_8010D230[1] = D_8010D230[D_8010D230[4] * 2 + 9];
     D_8010D230[3] = 0;
-    for (i = D_800E4F38[D_8010D230[4]]; i < D_800E4F38[D_8010D230[4]] + D_800E4F2C[D_8010D230[4]]; i++) {
+    for (i = gReflectorGroupStarts[D_8010D230[4]]; i < gReflectorGroupStarts[D_8010D230[4]] + gReflectorGroupSizes[D_8010D230[4]]; i++) {
         if (gSave[0].unk29D[i] != 0) {
             buf[D_8010D230[3]] = i;
             D_8010D230[3]++;
@@ -136,7 +136,7 @@ void ReflectorStorage_Run(void) {
                 D_8010D230[5] = 1;
                 gSceneState[3] = RS_SELL;
                 i = buf[D_8010D230[0] + D_8010D230[1]];
-                D_8010D230[14] = gReflectorStats[i].unk0 / 4;
+                D_8010D230[14] = gReflectorStats[i].price / 4;
             }
         } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
@@ -160,13 +160,13 @@ void ReflectorStorage_Run(void) {
         if (gSave[0].unk320[0].unk28[0] < 3) {
             i = buf[D_8010D230[0] + D_8010D230[1]];
             if (gSave[0].unk320[0].unk28[0] < 2) {
-                if (i >= D_800E4F38[1]) {
+                if (i >= gReflectorGroupStarts[1]) {
                     Snd_PlaySe(4);
                     gSceneState[3] = 100;
                     break;
                 }
             } else {
-                if (i >= D_800E4F38[2]) {
+                if (i >= gReflectorGroupStarts[2]) {
                     Snd_PlaySe(4);
                     gSceneState[3] = 100;
                     break;
@@ -183,9 +183,9 @@ void ReflectorStorage_Run(void) {
             }
             i = buf[D_8010D230[0] + D_8010D230[1]];
             if (gSave[0].unk320[0].unk28[0] < 2) {
-                c = i < D_800E4F38[1];
+                c = i < gReflectorGroupStarts[1];
             } else {
-                c = i < D_800E4F38[2];
+                c = i < gReflectorGroupStarts[2];
             }
             if (c != 0) {
                 goto ok;
@@ -215,7 +215,7 @@ void ReflectorStorage_Run(void) {
                 if (gSave[0].unk29D[i] == 0) {
                     c = 0;
                     for (j = 0; j < 2; j++) {
-                        if (i >= D_800E4F38[j + 1]) {
+                        if (i >= gReflectorGroupStarts[j + 1]) {
                             c++;
                         }
                     }
@@ -387,8 +387,8 @@ void ReflectorStorage_Run(void) {
                 Text_DrawGlyph(D_800E47B8[3][i + 1], i * 8 + 8, 0xB0, 3);
             }
 #endif
-            Text_DrawNumber(gReflectorStats[w].unk4, 0x50, 0xB0, 3);
-            k = gReflectorStats[w].unk4 - gReflectorStats[lim].unk4;
+            Text_DrawNumber(gReflectorStats[w].charges, 0x50, 0xB0, 3);
+            k = gReflectorStats[w].charges - gReflectorStats[lim].charges;
             g = 0x4D7;
             if (k < 0) {
                 k = -k;
@@ -412,8 +412,8 @@ void ReflectorStorage_Run(void) {
                 Text_DrawGlyph(D_800E47B8[4][i + 1], i * 8 + 8, 0xC0, 3);
             }
 #endif
-            Text_DrawNumber(gReflectorStats[w].unk2, 0x50, 0xC0, 3);
-            k = gReflectorStats[w].unk2 - gReflectorStats[lim].unk2;
+            Text_DrawNumber(gReflectorStats[w].rate, 0x50, 0xC0, 3);
+            k = gReflectorStats[w].rate - gReflectorStats[lim].rate;
             g = 0x4D7;
             if (k < 0) {
                 k = -k;
@@ -433,14 +433,14 @@ void ReflectorStorage_Run(void) {
                 Text_DrawGlyph(D_800E47B8[5][i + 1], i * 8 + 8, 0xD0, 3);
             }
 #endif
-            k = gReflectorStats[w].unk6;
+            k = gReflectorStats[w].weight;
             if (k < 0) {
                 k = -k;
                 Text_DrawGlyph(0x4DA, 0x40, 0xD0, 3);
             }
             Text_DrawNumber(k, 0x48, 0xD0, 2);
-            Text_DrawNumber((s16)(gReflectorStats[w].unk8 / 10), 0x60, 0xD0, 1);
-            k = (gReflectorStats[w].unk6 * 100 + gReflectorStats[w].unk8) - (gReflectorStats[lim].unk6 * 100 + gReflectorStats[lim].unk8);
+            Text_DrawNumber((s16)(gReflectorStats[w].weightFrac / 10), 0x60, 0xD0, 1);
+            k = (gReflectorStats[w].weight * 100 + gReflectorStats[w].weightFrac) - (gReflectorStats[lim].weight * 100 + gReflectorStats[lim].weightFrac);
             if (k < 0) {
                 k = -k;
                 g = 0x4DA;
@@ -459,13 +459,13 @@ void ReflectorStorage_Run(void) {
             for (i = 0; i < 3; i++) {
                 Text_DrawGlyph(D_800E4F08[i + 2], i * 16 + 0xC0, 0xD0, 3);
             }
-            Text_DrawNumber(gReflectorStats[w].unk0 / 4, 0xF8, 0xD0, 4);
+            Text_DrawNumber(gReflectorStats[w].price / 4, 0xF8, 0xD0, 4);
             Text_DrawGlyph(gPanelGlyphs[4], 0x118, 0xD0, 3);
 #else
             for (i = 0; i < 5; i++) {
                 Text_DrawGlyph(D_800E4F08[i + 2], i * 8 + 0xB8, 0xD0, 3);
             }
-            Text_DrawNumber(gReflectorStats[w].unk0 / 4, 0xF0, 0xD0, 4);
+            Text_DrawNumber(gReflectorStats[w].price / 4, 0xF0, 0xD0, 4);
             Text_DrawGlyph(gPanelGlyphs[4], 0x110, 0xD0, 3);
 #endif
         }

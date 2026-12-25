@@ -19,10 +19,10 @@ void SpecialGame_ShuffleTiles(void) {
     gTileCells[0] = a;
     gTileCells[1] = b;
     gTileCells[2] = c;
-    D_8010DBC0[0].x = gTileCellPos[a].unk0;
-    D_8010DBC0[0].y = gTileCellPos[a].unk2;
-    D_8010DBC0[1].x = gTileCellPos[b].unk0;
-    D_8010DBC0[1].y = gTileCellPos[b].unk2;
-    D_8010DBC0[2].x = gTileCellPos[c].unk0;
-    D_8010DBC0[2].y = gTileCellPos[c].unk2;
+    D_8010DBC0[0].x = gTileCellPos[a].x;
+    D_8010DBC0[0].y = gTileCellPos[a].y;
+    D_8010DBC0[1].x = gTileCellPos[b].x;
+    D_8010DBC0[1].y = gTileCellPos[b].y;
+    D_8010DBC0[2].x = gTileCellPos[c].x;
+    D_8010DBC0[2].y = gTileCellPos[c].y;
 }

@@ -29,26 +29,26 @@ void Dragon_CalcBattleStats(s32 arg0, s32 arg1) {
     if (lv > 100) {
         lv = 100;
     }
-    b = gWeaponStats[lv].unk2 * 100;
+    b = gWeaponStats[lv].power * 100;
     lv = E.unk6F[0].unk0;
     c = E.unk3E * 100 + E.unk40;
     d = E.unk36 * 100 + E.unk38;
     if (lv > 100) {
         lv = 100;
     }
-    f = gWeaponStats[lv].unk6 * 100 + gWeaponStats[lv].unk8;
+    f = gWeaponStats[lv].weight * 100 + gWeaponStats[lv].weightFrac;
     lv = E.unk6F[1].unk0;
     if (lv > 78) {
         lv = 78;
     }
-    g = gReflectorStats[lv].unk6 * 100 + gReflectorStats[lv].unk8;
+    g = gReflectorStats[lv].weight * 100 + gReflectorStats[lv].weightFrac;
     v = (a + b * 3) / 2000;
     if (v >= 1000) {
         v = 999;
     }
     E.unk64 = v;
     lv = E.unk6F[0].unk0;
-    if (lv < 100 && E.unk2 == gWeaponStats[lv].unkA) {
+    if (lv < 100 && E.unk2 == gWeaponStats[lv].type) {
         v = E.unk64;
         v += v / 10;
         if (v >= 1000) {

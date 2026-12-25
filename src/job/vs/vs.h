@@ -80,12 +80,12 @@ LAYOUT_SIZE(Tbl30, 0x30);
 
 /* A panel of the battle intro. */
 typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
-    u16 unk8;
-    u16 unkA;
+    u16 x;
+    u16 y;
+    u16 w;
+    u16 h;
+    u16 u;
+    u16 v;
 } IntroPanel;
 LAYOUT_SIZE(IntroPanel, 0xC);
 
@@ -456,22 +456,22 @@ extern DISC_CONST u8 D_8009E2BC[13];
 extern DISC_CONST u8 D_8009E2CC[10];
 extern DISC_CONST u8 D_8009E2D8[10];
 extern DISC_CONST u8 D_8009E2E4[15];
-extern DISC_CONST IntroPanel D_8009E2F4[2];
+extern DISC_CONST IntroPanel gIntroPanels[2];
 
 /* ------------------------------------------------------- data_menu.c */
 
 extern DISC_CONST Row12 D_8009E324[2];
 extern DISC_CONST Row24 D_8009E33C[2][2];
 extern DISC_CONST s32 D_8009E39C[2][2];
-extern DISC_CONST s32 D_8009E3AC[4];
+extern DISC_CONST s32 gBattleTimeLimits[4];
 extern DISC_CONST Row12 D_8009E3BC[6];
 extern DISC_CONST EndSprite gEndSprites[END_SPRITES];
 
 /* -------------------------------------------------------- data_hud.c */
 
-extern DISC_CONST s32 D_8009E4E0[3][2];
+extern DISC_CONST s32 gRangeMarkOrbits[3][2];
 extern DISC_CONST DigitSprite D_8009E4F8[3][10];
-extern DISC_CONST s32 D_8009E660[3];
+extern DISC_CONST s32 gHudDigitPalettes[3];
 
 /* -------------------------------------------------- data_vibration.c */
 
@@ -601,8 +601,8 @@ extern s32 gEvadeBits[2];
 extern u32 *PS1_FIXED D_800C7970[4];
 extern u32 *PS1_FIXED D_800C7980[2];
 extern s32 D_800C7988[10][11];
-extern u8 *D_800C7B40[20][11];
-extern u8 *D_800C7EB0[4];
+extern u8 *gBattleDragonFiles[20][11];
+extern u8 *gArenaFiles[4];
 extern s32 D_800C7EC0[PAD_SETS][8];
 extern s32 D_800C7F40[7];
 extern s32 D_800C7F5C[2];

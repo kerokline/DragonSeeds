@@ -37,7 +37,7 @@ void Hud_DrawNumber(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         gSprites[0].h = D_8009E4F8[arg0][t].unk6;
         gSprites[0].u = D_8009E4F8[arg0][t].unk8;
         gSprites[0].v = D_8009E4F8[arg0][t].unkA;
-        gSprites[0].cy += D_8009E660[arg0];
+        gSprites[0].cy += gHudDigitPalettes[arg0];
         GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 3);
         arg1 /= 10;
         n--;

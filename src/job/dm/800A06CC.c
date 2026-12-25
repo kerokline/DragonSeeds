@@ -41,9 +41,9 @@ void Debug_ViewDragons(void) {
         case 0:
             gDmVars[0] = gDmVars[1];
             Gfx_InitView();
-            Model_LoadDragon(0, D_800AD864[gDmVars[0]].unk0[0], D_800B008C[D_800AD864[gDmVars[0]].unk0[3]][D_800AD864[gDmVars[0]].unk0[2]]);
+            Model_LoadDragon(0, gRosterForms[gDmVars[0]].species, gModelForms[gRosterForms[gDmVars[0]].path][gRosterForms[gDmVars[0]].stage]);
             Model_LoadGearFiles();
-            Model_UnpackGear(0, D_800AD864[gDmVars[0]].unk0[4], D_800AD864[gDmVars[0]].unk0[5]);
+            Model_UnpackGear(0, gRosterForms[gDmVars[0]].weapon, gRosterForms[gDmVars[0]].reflector);
             Model_InitCoords();
             Model_LinkObjects(0, 0, 0);
             Model_SetAnim(0, 0);
@@ -109,14 +109,14 @@ void Debug_ViewDragons(void) {
             for (k = 0; k < 6; k++) {
                 Text_DrawGlyph(D_800AB424[gDmVars[0]][k], x + 0x28 + k * 16, y, 3);
             }
-            Text_DrawNumber(D_800AE344[gDmVars[0]].unk0, x + 0x60, y + 0x20, 3);
-            Text_DrawNumber(D_800AE344[gDmVars[0]].unk4, x + 0x60, y + 0x30, 3);
-            Text_DrawGlyph(*D_800A954C[D_800AD864[gDmVars[0]].unk0[1]], x + 0x68, y + 0x40, 3);
+            Text_DrawNumber(gRosterStats[gDmVars[0]].weight, x + 0x60, y + 0x20, 3);
+            Text_DrawNumber(gRosterStats[gDmVars[0]].hp, x + 0x60, y + 0x30, 3);
+            Text_DrawGlyph(*D_800A954C[gRosterForms[gDmVars[0]].type], x + 0x68, y + 0x40, 3);
             Text_DrawGlyph(0x4AB, x + 0x78, y + 0x40, 3);
-            Text_DrawNumber(D_800AE344[gDmVars[0]].unk6, x + 0x60, y + 0x50, 3);
-            Text_DrawNumber(D_800AE344[gDmVars[0]].unk8, x + 0x68, y + 0x60, 2);
-            Text_DrawNumber(D_800AE344[gDmVars[0]].unkA, x + 0x60, y + 0x70, 3);
-            Text_DrawNumber(D_800AE344[gDmVars[0]].unkC, x + 0x60, y + 0x80, 3);
+            Text_DrawNumber(gRosterStats[gDmVars[0]].special, x + 0x60, y + 0x50, 3);
+            Text_DrawNumber(gRosterStats[gDmVars[0]].attacks, x + 0x68, y + 0x60, 2);
+            Text_DrawNumber(gRosterStats[gDmVars[0]].muscle, x + 0x60, y + 0x70, 3);
+            Text_DrawNumber(gRosterStats[gDmVars[0]].speed, x + 0x60, y + 0x80, 3);
             if (gPadRepeat & 0x8) {
                 if (++gDmVars[1] >= 0x1D0) {
                     gDmVars[1] = 0;

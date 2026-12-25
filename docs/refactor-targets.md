@@ -193,15 +193,15 @@ The seam rule is: never cast a pointer through `u32` or `s32`
 
 | Image | Function | File and line | What it does |
 |---|---|---|---|
-| `JOB/SM.X` | US `0x800ADDCC` | `src/job/sm/800ADDCC.c:16` | The US arm holds the addresses of `D_800EA8B4` and `D_800E4A64` as `sptr`. Retail adds each address as the second operand of an `addu`. About 50 pointer forms did not match, and the best one left 3 rows different. The JP arm uses pointers. |
-| `JOB/SM.X` | JP twin of US `0x800B4E2C` | `src/job/sm/800B4E2C.c:97` | The JP arm adds the address of a row of `D_800F0C4C` as the second operand, in 5 places. They were `s32` casts before. No pointer form was tried there. |
+| `JOB/SM.X` | US `0x800ADDCC` | `src/job/sm/800ADDCC.c:16` | The US arm holds the addresses of `gWagerSpecies` and `gWagerSpeciesTypes` as `sptr`. Retail adds each address as the second operand of an `addu`. About 50 pointer forms did not match, and the best one left 3 rows different. The JP arm uses pointers. |
+| `JOB/SM.X` | JP twin of US `0x800B4E2C` | `src/job/sm/800B4E2C.c:97` | The JP arm adds the address of a row of `gOpponentNamePlaces` as the second operand, in 5 places. They were `s32` casts before. No pointer form was tried there. |
 
 ## Other forms to look at again
 
 These have no tag. They are workarounds for the build, not for the
 compiler's choices.
 
-- `src/job/sm/800CE924.c`: two struct copies from `D_8009FB50` and `D_8009FB58`
+- `src/job/sm/800CE924.c`: two struct copies from `gBreedSpeciesIdOffsets` and `D_8009FB58`
   (`src/job/sm/data_breed.c`), so that the C rodata holds only the jump
   table (alignment, [`matching.md`](matching.md) round 4).
 - `src/job/sm/800C7BFC.c`: an `if` with an empty first arm.

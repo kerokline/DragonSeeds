@@ -28,11 +28,11 @@ s16 Shop_SlidePos(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Breed_NameDragon(void) {
 #ifdef VERSION_JP
     s16 n = 0;
-    SpeciesOffsets off = D_8009FB50;
+    SpeciesOffsets off = gBreedSpeciesIdOffsets;
     NameLists tbl = D_8009FB58;
     Unk24 spr;
 #else
-    SpeciesOffsets off = D_8009FB50;
+    SpeciesOffsets off = gBreedSpeciesIdOffsets;
     NameLists tbl = D_8009FB58;
     Unk24 spr;
     s16 n = 0;

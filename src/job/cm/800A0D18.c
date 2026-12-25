@@ -120,9 +120,9 @@ void Team_Result(void) {
     }
     for (i = 0; i < 2; i++) {
         if (i == D_800A8518[0]) {
-            Menu_DrawFrame(1, gMenuButtons[i + 4].x, gMenuButtons[i + 4].y, gMenuButtons[i + 4].unkC);
+            Menu_DrawFrame(1, gMenuButtons[i + 4].x, gMenuButtons[i + 4].y, gMenuButtons[i + 4].tall);
         } else {
-            Menu_DrawFrame(0, gMenuButtons[i + 4].x, gMenuButtons[i + 4].y, gMenuButtons[i + 4].unkC);
+            Menu_DrawFrame(0, gMenuButtons[i + 4].x, gMenuButtons[i + 4].y, gMenuButtons[i + 4].tall);
         }
         Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[i + 4].x, gMenuButtons[i + 4].y,
                       gMenuButtons[i + 4].w, gMenuButtons[i + 4].h, gMenuButtons[i + 4].u,

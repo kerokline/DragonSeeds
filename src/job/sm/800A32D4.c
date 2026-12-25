@@ -69,7 +69,7 @@ void WeaponStorage_Run(void) {
     D_8010D230[0] = D_8010D230[D_8010D230[4] * 2 + 8];
     D_8010D230[1] = D_8010D230[D_8010D230[4] * 2 + 9];
     D_8010D230[3] = 0;
-    for (i = D_800E4F20[D_8010D230[4]]; i < D_800E4F20[D_8010D230[4]] + D_800E4EF4[D_8010D230[4]]; i++) {
+    for (i = gWeaponGroupStarts[D_8010D230[4]]; i < gWeaponGroupStarts[D_8010D230[4]] + gWeaponGroupSizes[D_8010D230[4]]; i++) {
         if (gSave[0].unk239[i] != 0) {
             buf[D_8010D230[3]] = i;
             D_8010D230[3]++;
@@ -136,7 +136,7 @@ void WeaponStorage_Run(void) {
                 D_8010D230[5] = 1;
                 gSceneState[3] = WS_SELL;
                 i = buf[D_8010D230[0] + D_8010D230[1]];
-                D_8010D230[14] = gWeaponStats[i].unk0 / 4;
+                D_8010D230[14] = gWeaponStats[i].price / 4;
             }
         } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
@@ -163,13 +163,13 @@ void WeaponStorage_Run(void) {
         if (gSave[0].unk320[0].unk28[0] < 3) {
             i = buf[D_8010D230[0] + D_8010D230[1]];
             if (gSave[0].unk320[0].unk28[0] < 2) {
-                if (i >= D_800E4F20[1]) {
+                if (i >= gWeaponGroupStarts[1]) {
                     Snd_PlaySe(4);
                     gSceneState[3] = 100;
                     break;
                 }
             } else {
-                if (i >= D_800E4F20[2]) {
+                if (i >= gWeaponGroupStarts[2]) {
                     Snd_PlaySe(4);
                     gSceneState[3] = 100;
                     break;
@@ -186,9 +186,9 @@ void WeaponStorage_Run(void) {
             }
             i = buf[D_8010D230[0] + D_8010D230[1]];
             if (gSave[0].unk320[0].unk28[0] < 2) {
-                c = i < D_800E4F20[1];
+                c = i < gWeaponGroupStarts[1];
             } else {
-                c = i < D_800E4F20[2];
+                c = i < gWeaponGroupStarts[2];
             }
             if (c != 0) {
                 goto ok;
@@ -218,7 +218,7 @@ void WeaponStorage_Run(void) {
                 if (gSave[0].unk239[i] == 0) {
                     c = 0;
                     for (j = 0; j < 2; j++) {
-                        if (i >= D_800E4F20[j + 1]) {
+                        if (i >= gWeaponGroupStarts[j + 1]) {
                             c++;
                         }
                     }
@@ -386,8 +386,8 @@ void WeaponStorage_Run(void) {
                 Text_DrawGlyph(D_800E47B8[0][i + 1], i * 8 + 8, 0xB0, 3);
             }
 #endif
-            Text_DrawNumber(gWeaponStats[w].unk2, 0x50, 0xB0, 3);
-            k = gWeaponStats[w].unk2 - gWeaponStats[lim].unk2;
+            Text_DrawNumber(gWeaponStats[w].power, 0x50, 0xB0, 3);
+            k = gWeaponStats[w].power - gWeaponStats[lim].power;
             g = 0x4D7;
             if (k < 0) {
                 k = -k;
@@ -411,14 +411,14 @@ void WeaponStorage_Run(void) {
                 Text_DrawGlyph(D_800E47B8[5][i + 1], i * 8 + 8, 0xD0, 3);
             }
 #endif
-            k = gWeaponStats[w].unk6;
+            k = gWeaponStats[w].weight;
             if (k < 0) {
                 k = -k;
                 Text_DrawGlyph(0x4DA, 0x40, 0xD0, 3);
             }
             Text_DrawNumber(k, 0x48, 0xD0, 2);
-            Text_DrawNumber((s16)(gWeaponStats[w].unk8 / 10), 0x60, 0xD0, 1);
-            k = (gWeaponStats[w].unk6 * 100 + gWeaponStats[w].unk8) - (gWeaponStats[lim].unk6 * 100 + gWeaponStats[lim].unk8);
+            Text_DrawNumber((s16)(gWeaponStats[w].weightFrac / 10), 0x60, 0xD0, 1);
+            k = (gWeaponStats[w].weight * 100 + gWeaponStats[w].weightFrac) - (gWeaponStats[lim].weight * 100 + gWeaponStats[lim].weightFrac);
             if (k < 0) {
                 k = -k;
                 g = 0x4DA;
@@ -438,7 +438,7 @@ void WeaponStorage_Run(void) {
                 Text_DrawGlyph(D_800E472C[0][i], i * 16 + 0xC0, 0xB0, 3);
             }
             for (i = 0; i < 2; i++) {
-                Text_DrawGlyph(gTypeNames[gWeaponStats[w].unkA][i], i * 16 + 0x100, 0xB0, 3);
+                Text_DrawGlyph(gTypeNames[gWeaponStats[w].type][i], i * 16 + 0x100, 0xB0, 3);
             }
             for (i = 0; i < 7; i++) {
                 Text_DrawGlyph(D_800E4F08[i + 5], i * 8 + 0x10, 0xC0, 3);
@@ -448,25 +448,25 @@ void WeaponStorage_Run(void) {
                 Text_DrawGlyph(D_800E472C[0][i], i * 8 + 0xB8, 0xB0, 3);
             }
             for (i = 0; i < 7; i++) {
-                Text_DrawGlyph(gTypeNames[gWeaponStats[w].unkA][i], i * 8 + 0xF8, 0xB0, 3);
+                Text_DrawGlyph(gTypeNames[gWeaponStats[w].type][i], i * 8 + 0xF8, 0xB0, 3);
             }
             for (i = 0; i < 4; i++) {
                 Text_DrawGlyph(D_800E4F08[i + 7], i * 8 + 8, 0xC0, 3);
             }
 #endif
-            i = (gWeaponStats[w].unk4 - 1) >> 1;
+            i = (gWeaponStats[w].luck - 1) >> 1;
             Text_DrawGlyph(0x2F - i, 0x68, 0xC0, 3);
 #ifdef VERSION_JP
             for (i = 0; i < 3; i++) {
                 Text_DrawGlyph(D_800E4F08[i + 2], i * 16 + 0xC0, 0xD0, 3);
             }
-            Text_DrawNumber(gWeaponStats[w].unk0 / 4, 0xF8, 0xD0, 4);
+            Text_DrawNumber(gWeaponStats[w].price / 4, 0xF8, 0xD0, 4);
             Text_DrawGlyph(gPanelGlyphs[4], 0x118, 0xD0, 3);
 #else
             for (i = 0; i < 5; i++) {
                 Text_DrawGlyph(D_800E4F08[i + 2], i * 8 + 0xB8, 0xD0, 3);
             }
-            Text_DrawNumber(gWeaponStats[w].unk0 / 4, 0xF0, 0xD0, 4);
+            Text_DrawNumber(gWeaponStats[w].price / 4, 0xF0, 0xD0, 4);
             Text_DrawGlyph(gPanelGlyphs[4], 0x110, 0xD0, 3);
 #endif
         }

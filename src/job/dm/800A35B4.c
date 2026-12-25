@@ -523,7 +523,7 @@ void NewGame_RunScenes(void) {
                 if (D_800C26D8[1] < 4) {
                     n = 2;
                 }
-                Menu_DrawChoiceBox(D_800C254C, D_800B1308[D_800C26D8[1]], n);
+                Menu_DrawChoiceBox(D_800C254C, gDmChoiceLabelRows[D_800C26D8[1]], n);
             }
             break;
         case 2:

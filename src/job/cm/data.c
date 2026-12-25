@@ -14,8 +14,8 @@ GlyphS gTypeNames[4][TYPE_NAME_LEN] DISC_INIT(gTypeNames, NAMES);
 GlyphS D_800A1B38[100][GEAR_NAME_LEN] DISC_INIT(D_800A1B38, NAMES);
 /* No C of CM reads it. The bytes are those of gReflectorNames of JOB/VM.X. */
 GlyphS D_800A2498[78][GEAR_NAME_LEN] DISC_INIT(D_800A2498, NAMES);
-GearStats gWeaponStats[101] DISC_INIT(gWeaponStats, STATS);
-GearStats gReflectorStats[79] DISC_INIT(gReflectorStats, STATS);
+WeaponStats gWeaponStats[101] DISC_INIT(gWeaponStats, STATS);
+ReflectorStats gReflectorStats[79] DISC_INIT(gReflectorStats, STATS);
 GlyphS gSpeciesNames[30][SPECIES_NAME_LEN] DISC_INIT(gSpeciesNames, NAMES);
 s32 gRosterProductIds[32] DISC_INIT(gRosterProductIds, STATS);
 GlyphS gRosterNames[ROSTER_LEN][ROSTER_NAME_LEN] DISC_INIT(gRosterNames, NAMES);
@@ -30,7 +30,7 @@ GlyphS D_800A80FC[3][PANEL_MENU_LEN] DISC_INIT(D_800A80FC, TEXT);
 MenuButton gMenuButtons[10] DISC_INIT(gMenuButtons, LAYOUT);
 u8 gModelForms[12][6] DISC_INIT(gModelForms, MODEL);
 #ifndef VERSION_JP
-NamePlace D_800A8244[30] DISC_INIT(D_800A8244, LAYOUT);
+NamePlace gSpeciesNamePlaces[30] DISC_INIT(gSpeciesNamePlaces, LAYOUT);
 #endif
 void (*gTeamSteps[4])(void) DISC_INIT(gTeamSteps, FUNCTIONS);
 Rect16 gPictureRects[7] DISC_INIT(gPictureRects, SPRITE);
@@ -42,8 +42,8 @@ GlyphS D_800A83BC[PANEL_END_LEN] DISC_INIT(D_800A83BC, TEXT);
 u8 D_800A83DC[3] DISC_INIT(D_800A83DC, UNKNOWN);
 u8 gMenuFramePalettes[14] DISC_INIT(gMenuFramePalettes, ANIMATION);
 DigitUv gDigitUv[10] DISC_INIT(gDigitUv, SPRITE);
-s32 D_800A8418[3] DISC_INIT(D_800A8418, STATS);
-s32 D_800A8424[3] DISC_INIT(D_800A8424, STATS);
+s32 gWeaponGroupStarts[3] DISC_INIT(gWeaponGroupStarts, STATS);
+s32 gReflectorGroupStarts[3] DISC_INIT(gReflectorGroupStarts, STATS);
 #ifdef VERSION_JP
 /* Type not known: no C reads it. */
 u8 D_800A50BC_jp[4] DISC_INIT(D_800A50BC_jp, UNKNOWN);

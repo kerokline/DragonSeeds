@@ -121,8 +121,8 @@ which places the window (as in `WeaponShop_OldGear`,
    the stage of the active dragon (see [`town.md`](town.md)).
 4. The row count is `D_8010D2C8[list] + 2` for weapons and
    `D_8010D2D0[list] + 1` for reflectors.
-5. Row `r` is the item `(gShopWeaponStock[list][r] + D_800F8920[list]) * 2`
-   (weapons) or `(gShopReflectorStock[list][r] + D_800F8920[list + 3]) * 2`
+5. Row `r` is the item `(gShopWeaponStock[list][r] + gShopRowStarts[list]) * 2`
+   (weapons) or `(gShopReflectorStock[list][r] + gShopRowStarts[list + 3]) * 2`
    (reflectors). The row
    tables have 8 bytes for each list.
 6. For each row it draws 12 glyphs of the name (`0x800F6E2C` or
@@ -297,7 +297,7 @@ their names: their purpose is not read well enough.
   "12 differences from a match" spot named in the brief. It looks like
   `if (i == 0 && !d0) skip; if (i == 1 && !d1 && !d0) skip; ...`.
 - Callees: `Sprite_Set`, `GsSortSprite`, `Num_SplitDigits`.
-- Globals: `D_800F0B54` (`u8 [][4]`), `D_800F0C88`, `D_800F0C4C`,
+- Globals: `D_800F0B54` (`u8 [][4]`), `gTournamentClassPlaces`, `gOpponentNamePlaces`,
   `gBattleCtx`, `D_8010D244`, `D_8010D230`, `D_80092224` (`Unk24`).
 
 ### WeaponShop_DrawStock `0x800C4228`

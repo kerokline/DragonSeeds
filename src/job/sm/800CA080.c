@@ -20,7 +20,7 @@ void JunkShop_SendHome(void) {
             case 0:
                 if (gSave[0].unk239[gShopGearIndex] >= 200) {
                     gDlgText = D_800FF60C;
-                    gSave[0].unk224 += gJunkWeaponStats[gShopGearIndex].unk0;
+                    gSave[0].unk224 += gJunkWeaponStats[gShopGearIndex].price;
                     if (gSave[0].unk224 > 99999999) {
                         gSave[0].unk224 = 99999999;
                     }
@@ -33,7 +33,7 @@ void JunkShop_SendHome(void) {
             case 1:
                 if (gSave[0].unk29D[gShopGearIndex] >= 200) {
                     gDlgText = D_800FF60C;
-                    gSave[0].unk224 += gJunkReflectorStats[gShopGearIndex].unk0;
+                    gSave[0].unk224 += gJunkReflectorStats[gShopGearIndex].price;
                     if (gSave[0].unk224 > 99999999) {
                         gSave[0].unk224 = 99999999;
                     }

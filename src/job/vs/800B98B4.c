@@ -68,7 +68,7 @@ void Battle_Load(void) {
     }
 
     gArenaId = gBattleSetup.unk6;
-    File_Load(D_800C7EB0[gArenaId], BUF);
+    File_Load(gArenaFiles[gArenaId], BUF);
     p = BUF;
     n = *p;
     while (n > 0) {
@@ -78,7 +78,7 @@ void Battle_Load(void) {
         n--;
     }
 
-    File_Load((void *)D_800C7B40[gSave[0].unk320[gBattleSetup.unk8[0]].unk7C]
+    File_Load((void *)gBattleDragonFiles[gSave[0].unk320[gBattleSetup.unk8[0]].unk7C]
                                     [gSave[0].unk320[gBattleSetup.unk8[0]].unk7E], BUF);
     p = BUF;
     n = *p;
@@ -95,7 +95,7 @@ void Battle_Load(void) {
         n--;
     }
 
-    File_Load((void *)D_800C7B40[gSave[1].unk320[gBattleSetup.unk8[1]].unk7C]
+    File_Load((void *)gBattleDragonFiles[gSave[1].unk320[gBattleSetup.unk8[1]].unk7C]
                                     [gSave[1].unk320[gBattleSetup.unk8[1]].unk7E], BUF);
     p = BUF;
     n = *p;

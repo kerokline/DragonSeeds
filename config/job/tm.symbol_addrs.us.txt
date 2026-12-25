@@ -40,3 +40,7 @@ gModelForms = 0x800A817C;
 gPictureRects = 0x800A82D0;
 gPanelQuitFlags = 0x800A8B40;
 gTmSubStep = 0x800A8B10;
+gWeaponStats = 0x800A72FC;
+gReflectorStats = 0x800A77B8;
+gSpeciesNamePlaces = 0x800A81C4;
+gTradeLabelX = 0x800A8900;

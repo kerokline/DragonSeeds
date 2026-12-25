@@ -35,7 +35,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                 gSave[save].unk228[2]++;
                 D_8008A766[0]++;
                 D_8008A766[1]++;
-                if (gSave[save].unk228[2] >= D_800E486C[gSave[save].unk228[1] - 1] + 1) {
+                if (gSave[save].unk228[2] >= gMonthDays[gSave[save].unk228[1] - 1] + 1) {
                     gSave[save].unk228[2] = 1;
                     if (++gSave[save].unk228[1] >= 13) {
                         gSave[save].unk228[1] = 1;
@@ -292,26 +292,26 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
         if (r > 100) {
             r = 100;
         }
-        b = gWeaponStats[r].unk2 * 100;
+        b = gWeaponStats[r].power * 100;
         c = gSave[save].unk320[slot].unk3E * 100 + gSave[save].unk320[slot].unk40;
         d = gSave[save].unk320[slot].unk36 * 100 + gSave[save].unk320[slot].unk38;
         r = gSave[save].unk320[slot].unk6F[0].unk0;
         if (r > 100) {
             r = 100;
         }
-        e = gWeaponStats[r].unk6 * 100 + gWeaponStats[r].unk8;
+        e = gWeaponStats[r].weight * 100 + gWeaponStats[r].weightFrac;
         r = gSave[save].unk320[slot].unk6F[1].unk0;
         if (r > 78) {
             r = 78;
         }
-        f = gReflectorStats[r].unk6 * 100 + gReflectorStats[r].unk8;
+        f = gReflectorStats[r].weight * 100 + gReflectorStats[r].weightFrac;
         w = (a + b * 3) / 2000;
         if (w >= 1000) {
             w = 999;
         }
         gSave[save].unk320[slot].unk64 = w;
         r = gSave[save].unk320[slot].unk6F[0].unk0;
-        if (r < 100 && gSave[save].unk320[slot].unk2 == gWeaponStats[r].unkA) {
+        if (r < 100 && gSave[save].unk320[slot].unk2 == gWeaponStats[r].type) {
             w = (s16)w;
             w += w / 10;
             if (w >= 1000) {

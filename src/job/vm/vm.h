@@ -24,7 +24,7 @@ typedef struct {
     s16 h;
     s16 u;
     s16 v;
-    s16 unkC; /* 1 for a frame that is 0x20 higher (Menu_DrawFrame) */
+    s16 tall; /* 1 for a frame that is 0x20 higher (Menu_DrawFrame) */
     s16 unkE;
 } MenuButton;
 LAYOUT_SIZE(MenuButton, 0x10);
@@ -41,22 +41,36 @@ LAYOUT_SIZE(DigitUv, 4);
 #ifndef VERSION_JP
 /* How to draw one species name: the x offset and the number of glyphs. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
+    s16 x;
+    s16 length;
 } NamePlace;
 LAYOUT_SIZE(NamePlace, 4);
 #endif
 
-/* One row of the weapon and reflector tables. */
+/* One weapon. The sale price is a quarter of price. power goes in the damage,
+   and luck is the chance of a critical hit in percent (docs/battle.md). The
+   weight is weight and weightFrac / 100. type is a row of the type names. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} GearStats;
-LAYOUT_SIZE(GearStats, 0xC);
+    s16 price;
+    s16 power;
+    s16 luck;
+    s16 weight;
+    s16 weightFrac;
+    s16 type;
+} WeaponStats;
+LAYOUT_SIZE(WeaponStats, 0xC);
+
+/* One reflector. rate is the reflect percentage, and charges is how many
+   times it reflects in one battle. */
+typedef struct {
+    s16 price;
+    s16 rate;
+    s16 charges;
+    s16 weight;
+    s16 weightFrac;
+    s16 type;
+} ReflectorStats;
+LAYOUT_SIZE(ReflectorStats, 0xC);
 
 /* A 4-bit TIM picture of 16 by 16 pixels: one frame of the memory card icon. */
 typedef struct {
@@ -192,8 +206,8 @@ extern DISC_CONST char D_8009D960[4];
 extern GlyphS gTypeNames[4][TYPE_NAME_LEN];
 extern GlyphS gWeaponNames[100][GEAR_NAME_LEN];
 extern GlyphS gReflectorNames[78][GEAR_NAME_LEN];
-extern GearStats gWeaponStats[101];
-extern GearStats gReflectorStats[79];
+extern WeaponStats gWeaponStats[101];
+extern ReflectorStats gReflectorStats[79];
 extern GlyphS gSpeciesNames[30][SPECIES_NAME_LEN];
 extern IconTim D_800AA324[3];
 extern DigitUv gDigitUv[10];
@@ -204,7 +218,7 @@ extern GlyphS gMonthNames[12][9];
 #endif
 extern u8 gModelForms[12][6];
 #ifndef VERSION_JP
-extern NamePlace D_800AA6AC[30];
+extern NamePlace gSpeciesNamePlaces[30];
 #endif
 extern void (*gDuelSteps[5])(void);
 extern s16 D_800AA738[2][4];
@@ -232,16 +246,16 @@ extern GlyphS D_800AADD8[WAGER_EMPTY_LEN];
 extern GlyphS D_800AADF8[WAGER_EMPTY_LEN];
 extern GlyphS D_800AAE18[WAGER_EMPTY_LEN];
 extern GlyphS D_800AAE38[5][WAGER_LABEL_LEN];
-extern s16 D_800AAE94[5];
+extern s16 gDuelLabelX[5];
 extern GlyphS D_800AAEA0[3];
 extern GlyphS D_800AAEA8[WAGER_END_LEN];
 extern GlyphS D_800AAEBC[PANEL_LEN];
 extern GlyphS D_800AAEDC[SKILL_NONE_ROWS][PANEL_LEN];
 extern GlyphS D_800AAEFC[PANEL_LEN];
-extern s32 D_800AAF1C[3];
-extern s32 D_800AAF28[3];
-extern s32 D_800AAF34[3];
-extern s32 D_800AAF40[3];
+extern s32 gWeaponGroupSizes[3];
+extern s32 gReflectorGroupSizes[3];
+extern s32 gWeaponGroupStarts[3];
+extern s32 gReflectorGroupStarts[3];
 extern GlyphS D_800AAF4C[3][HEAD_RESULT_LEN];
 extern GlyphS D_800AAFDC[3][HEAD_RESULT_LEN];
 extern GlyphS D_800AB06C[2][PANEL_LEN];

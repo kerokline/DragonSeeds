@@ -357,8 +357,8 @@ void SpecialTraining_Run(void) {
                     break;
                 }
             }
-            D_8010DBC0[3].x = gTileCellPos[gTileCells[4]].unk0;
-            D_8010DBC0[3].y = gTileCellPos[gTileCells[4]].unk2;
+            D_8010DBC0[3].x = gTileCellPos[gTileCells[4]].x;
+            D_8010DBC0[3].y = gTileCellPos[gTileCells[4]].y;
             SpecialGame_DrawCursor();
             SpecialGame_DrawRound();
 #ifdef VERSION_JP
@@ -376,8 +376,8 @@ void SpecialTraining_Run(void) {
             break;
         case 3:
             if (gTileCells[7] == 0) {
-                s16 px = gTileCellPos[gTileCells[4]].unk0 + 0x14;
-                s16 py = gTileCellPos[gTileCells[4]].unk2 + 0x14;
+                s16 px = gTileCellPos[gTileCells[4]].x + 0x14;
+                s16 py = gTileCellPos[gTileCells[4]].y + 0x14;
                 Shot_Start(px, py, 0x3E8, px, py, -0x4E20, 0xF, PS1_ADDR(0x80120000));
                 switch (gSave[0].unk320[0].unk2) {
                 case 0:

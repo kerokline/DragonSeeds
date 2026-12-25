@@ -41,3 +41,6 @@ gSpeciesNames = 0x800A3458;
 gTypeNames = 0x800A1B00;
 Unused_800A198C = 0x800A198C; // type:func
 Unused_800A1AF8 = 0x800A1AF8; // type:func
+gWeaponGroupStarts = 0x800A8418;
+gReflectorGroupStarts = 0x800A8424;
+gSpeciesNamePlaces = 0x800A8244;

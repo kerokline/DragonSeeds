@@ -1118,6 +1118,91 @@ title screen well and did not play the two-player modes, so all questions
 on the title, the new game and the two-player modes need a test in the
 game.
 
+## Names of the data pass
+
+Status: **measured** 2026-12-25 where a row says "read" (the matched C). Addresses are US. The pass gave
+a name to each object with the tag `STATS`, and to most objects with the tag `LAYOUT`, that had none
+and that has evidence. The data files take their names from the C, so the names are also in
+`stats.json` and `layout.json` ([`native-data.md`](native-data.md)).
+
+| Name | Image | US address | Evidence |
+|---|---|---|---|
+| `gWeaponGroupStarts` | `JOB/CM.X` | `0x800A8418` | read: the first weapon of each level. `Gear_Level` or the gear list compares with it |
+| `gReflectorGroupStarts` | `JOB/CM.X` | `0x800A8424` | read: the same for the reflectors |
+| `gSpeciesNamePlaces` | `JOB/CM.X` | `0x800A8244` | read: US only. The x offset and the glyph count of each species name |
+| `gWeaponStats` | `JOB/DM.X` | `0x800AA634` | read: the bytes equal `gWeaponStats` in VM and SM |
+| `gReflectorStats` | `JOB/DM.X` | `0x800AAAF0` | read: the bytes equal `gReflectorStats` in VM and SM |
+| `gRosterProductIds` | `JOB/DM.X` | `0x800AB3A4` | read: the bytes equal `gRosterProductIds` in CM |
+| `gRosterForms` | `JOB/DM.X` | `0x800AD864` | read: the bytes equal `gRosterForms` in CM, and the team pages of DM load the model with it |
+| `gRosterStats` | `JOB/DM.X` | `0x800AE344` | read: the bytes equal `gRosterStats` in CM, and the team pages of DM draw it |
+| `gModelForms` | `JOB/DM.X` | `0x800B008C` | read: the bytes equal `gModelForms` in VM |
+| `gNameGridPages` | `JOB/DM.X` | `0x800AAF58` | read: the three character pages of the name entry |
+| `gDmChoiceLabelRows` | `JOB/DM.X` | `0x800B1308` | read: the text row that goes to `Menu_DrawChoiceBox`, by step |
+| `gWeaponStats` | `JOB/TM.X` | `0x800A72FC` | read: the bytes equal `gWeaponStats` in VM and SM |
+| `gReflectorStats` | `JOB/TM.X` | `0x800A77B8` | read: the bytes equal `gReflectorStats` in VM and SM |
+| `gSpeciesNamePlaces` | `JOB/TM.X` | `0x800A81C4` | read: US only. The x offset and the glyph count of each species name |
+| `gTradeLabelX` | `JOB/TM.X` | `0x800A8900` | read: the x of the two labels of the trade panel |
+| `gSpeciesNamePlaces` | `JOB/VM.X` | `0x800AA6AC` | read: US only. The x offset and the glyph count of each species name |
+| `gDuelLabelX` | `JOB/VM.X` | `0x800AAE94` | read: the x of the labels of the duel panel |
+| `gWeaponGroupSizes` | `JOB/VM.X` | `0x800AAF1C` | read: the number of weapons of each level. The gear list ends at start plus size |
+| `gReflectorGroupSizes` | `JOB/VM.X` | `0x800AAF28` | read: the same for the reflectors |
+| `gWeaponGroupStarts` | `JOB/VM.X` | `0x800AAF34` | read: the first weapon of each level. `Gear_Level` or the gear list compares with it |
+| `gReflectorGroupStarts` | `JOB/VM.X` | `0x800AAF40` | read: the same for the reflectors |
+| `gMonthDays` | `JOB/SM.X` | `0x800E486C` | read: the calendar step compares the day with the entry of the month |
+| `gWagerSpeciesTypes` | `JOB/SM.X` | `0x800E4A64` | read: `800ADDCC.c` reads it by wager opponent to make the type |
+| `gWeaponGroupSizes` | `JOB/SM.X` | `0x800E4EF4` | read: the number of weapons of each level. The gear list ends at start plus size |
+| `gWeaponGroupStarts` | `JOB/SM.X` | `0x800E4F20` | read: the first weapon of each level. `Gear_Level` or the gear list compares with it |
+| `gReflectorGroupSizes` | `JOB/SM.X` | `0x800E4F2C` | read: the same for the reflectors |
+| `gReflectorGroupStarts` | `JOB/SM.X` | `0x800E4F38` | read: the same for the reflectors |
+| `gBreedPhraseRates` | `JOB/SM.X` | `0x8009ED48` | read: the five growth rates of each phrase (`Nursery_MakeDragon`) |
+| `gBreedSpeciesIdOffsets` | `JOB/SM.X` | `0x8009FB50` | read: what `Breed_Combine` adds to a species number, because two of the numbers are not used |
+| `gBreedSpeciesRates` | `JOB/SM.X` | `0x8009FBC0` | read: the rates of a species. A value that is not zero replaces the rate of the phrase |
+| `gBreedCategoryRates` | `JOB/SM.X` | `0x8009FBE8` | read: the rates of a name category. Added, or used alone |
+| `gForestMenuCounts` | `JOB/SM.X` | `0x800F3540` | read: the number of rows that goes to `Menu_DrawList` |
+| `gBreedModelForms` | `JOB/SM.X` | `0x80100C2C` | read: an equal use as `gModelForms`: the model form by path and stage |
+| `gShopRowStarts` | `JOB/SM.X` | `0x800F8920` | read: the first item of each stock list, for weapons and for reflectors |
+| `gWagerStrengths` | `JOB/SM.X` | `0x800EA8EC` | read: `800ADDCC.c` takes the percentage of an opponent from it (**inferred**: base and range) |
+| `gWagerStakes` | `JOB/SM.X` | `0x800EA89C` | read: copied to the three wager words of `D_8010D230` |
+| `gWagerSpecies` | `JOB/SM.X` | `0x800EA8B4` | read: goes to record `0x7C`, the species of the wager opponent |
+| `gWeaponTiers` | `JOB/SM.X` | `0x800F1360` | read: `800BFD3C.c` picks a random weapon of a tier: two pairs of first and count |
+| `gReflectorTiers` | `JOB/SM.X` | `0x800F1380` | read: the same for the reflectors: one pair |
+| `gNameGridPages` | `JOB/SM.X` | `0x800DF5B4` | read: the three character pages of the name entry |
+| `gStatusNumberPos` | `JOB/SM.X` | `0x800E4858` | read: the place of each number of the status panel |
+| `gWagerNameOffsets` | `JOB/SM.X` | `0x800E49EC` | read: the x offset of each name on the wager page |
+| `gTownLabelSprites` | `JOB/SM.X` | `0x800E4B6C` | read: the place and texture of the label of each town place |
+| `gTownMarkPos` | `JOB/SM.X` | `0x800E4BCC` | read: the place of the mark of each town place |
+| `gNurseryBoostMarkX` | `JOB/SM.X` | `0x8009E134` | read: the x of the mark of a selected nursery boost |
+| `gBreedSpeciesTexts` | `JOB/SM.X` | `0x80103464` | read: the text lines of each species in the Clone Lab |
+| `gOpponentNamePlaces` | `JOB/SM.X` | `0x800F0C4C` | read: the x and width of the opponent names of the tournament panel |
+| `gTournamentClassPlaces` | `JOB/SM.X` | `0x800F0C88` | read: the x and width of the class label of the tournament panel |
+| `gBattleTimeLimits` | `JOB/VS.X` | `0x8009E3AC` | read: the battle clock is this value times 30 |
+| `gIntroPanels` | `JOB/VS.X` | `0x8009E2F4` | read: place, size and texture of the two panels of `Battle_Intro` |
+| `gRangeMarkOrbits` | `JOB/VS.X` | `0x8009E4E0` | read: the two radii of the mark that turns, by distance |
+| `gHudDigitPalettes` | `JOB/VS.X` | `0x8009E660` | read: added to the palette row of the battle digits |
+| `gBattleDragonFiles` | `JOB/VS.X` | `0x800C7B40` | read: the file names that `Battle_Load` gives to `File_Load`, by species and form |
+| `gArenaFiles` | `JOB/VS.X` | `0x800C7EB0` | read: the same for the arena, by `gArenaId` |
+| `gBreedRefusedPhrases` | `JOB/SM.X` | JP `0x8009C924` | read: JP only. 365 phrase numbers. If the phrase of the player is one of them, `Breed_PhraseSelect` of JP asks again |
+| `gPauseItemRects` | exe | `0x80051890` | read: place and size of the pause menu items |
+| `gPauseConfirmRects` | exe | `0x800518C0` | read: place and size of the parts of the confirm question of the pause menu |
+| `gScreenSizes` | exe | `0x80051910` | read: width and height of a screen mode. `8001365C.c` uses entry 1 |
+| `gDragonFiles` | exe | `0x80051F1C` | read: the file names that `Model_LoadDragon` gives to `File_Load` |
+| `gNurseryBoostTexts` | `JOB/SM.X` | `0x80107134` | read: the text of the nursery boost under the cursor |
+
+The members of the tables have names too:
+
+| Type | Members | Evidence |
+|---|---|---|
+| `WeaponStats` | `price`, `power`, `luck`, `weight`, `weightFrac`, `type` | read: the panels ([`panels.md`](panels.md), "The gear stat rows"). `price` and `luck` are **inferred** |
+| `ReflectorStats` | `price`, `rate`, `charges`, `weight`, `weightFrac`, `type` | read: the same. `price`, `rate` and `charges` are **inferred** |
+| `RosterForm`, `WildForm` | `species`, `type`, `stage`, `path`, `weapon`, `reflector` | read: the record fields that the code fills with them |
+| `RosterStats`, `WildStats` | `weight`, `weightFrac`, `hp`, `special`, `attacks`, `muscle`, `speed` | read: the same ([`forest.md`](forest.md)) |
+| `OpponentStats` | `weight`, `weightFrac`, `hp`, `speed`, `muscle`, `special`, `attacks`, `gearTier` | read: `LOAD_OPPONENT` in `800ADF18.c` |
+| `DemoDragon` | `species`, `form`, `type`, `statRow` | read: `Demo_SetupBattle` |
+| `DemoStats` | `hp`, `special`, `attacks`, `attackPower`, `evasion`, `gearFirst`, `gearCount` | read: `Demo_SetupBattle` |
+
+Tables that a loop reads as an array stay arrays: `gBreedPhraseRates`, `gBreedPhraseStats` and
+`gTournamentStatSpread` are examples. An index loop on a struct is a different program.
+
 ## Seen but not named yet
 
 - `0x80084350` + `0xBC6` is the dragon name in the save record

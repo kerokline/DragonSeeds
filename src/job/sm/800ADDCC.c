@@ -9,15 +9,15 @@ void Wager_PickOpponents(void) {
     s32 j = 0;
     s32 k;
 #ifdef VERSION_JP
-    u8 (*t2)[4] = D_800E4A64;
+    u8 (*t2)[4] = gWagerSpeciesTypes;
 #else
     /* REFACTOR(sptr): retail adds the address of each table as the second
        operand. No pointer form gives that order. */
-    sptr t1 = (sptr)D_800EA8B4;
-    sptr t2 = (sptr)D_800E4A64;
+    sptr t1 = (sptr)gWagerSpecies;
+    sptr t2 = (sptr)gWagerSpeciesTypes;
 #endif
     WagerOpponent *p = gWagerOpponents;
-    u8 *q = D_800EA8EC[0];
+    u8 *q = gWagerStrengths[0];
     s32 r;
 
 top:
@@ -43,8 +43,8 @@ done:
     r = Rng_Range(q[1]) + q[0];
     p->b1 = r;
 #ifdef VERSION_JP
-    /* JP loads D_800EA8B4 each pass, and keeps the address of the row. */
-    k = D_800EA8B4[p->b0];
+    /* JP loads gWagerSpecies each pass, and keeps the address of the row. */
+    k = gWagerSpecies[p->b0];
     q += 2;
     r = t2[k][0];
     r = Rng_Range(r + 1);

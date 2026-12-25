@@ -355,7 +355,7 @@ void Wager_Run(void) {
         k = gSave[0].unk224 > 1000;
         gSceneState[3] = 0;
         for (i = 0; i < 3; i++) {
-            D_8010D230[11 + i] = D_800EA89C[i][k];
+            D_8010D230[11 + i] = gWagerStakes[i][k];
         }
         gSceneState[1]++;
     case 15:
@@ -463,14 +463,14 @@ void Wager_Run(void) {
 #ifdef VERSION_JP
             for (k = 0; k < 6; k++) {
                 Text_DrawGlyph(D_800E494C[gWagerOpponents[i].b0][k],
-                               D_800E49EC[gWagerOpponents[i].b0][0] + (arg = i * 0x50 + 0x18) + i * 16 + k * 16,
+                               gWagerNameOffsets[gWagerOpponents[i].b0][0] + (arg = i * 0x50 + 0x18) + i * 16 + k * 16,
                                0x28, 3);
             }
 #else
             k = 0;
             p = &gWagerOpponents[i];
             for (; k < 8; k++) {
-                Text_DrawGlyph(D_800E494C[p->b0][k], D_800E49EC[p->b0][0] + (arg = i * 0x50 + 0x18) + i * 16 + k * 8, 0x28, 3);
+                Text_DrawGlyph(D_800E494C[p->b0][k], gWagerNameOffsets[p->b0][0] + (arg = i * 0x50 + 0x18) + i * 16 + k * 8, 0x28, 3);
             }
 #endif
             GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 4);
@@ -512,15 +512,15 @@ void Wager_Run(void) {
     case 20:
         gSave[0].unk320[0].unk7C = gSave[0].unk320[0].unk1;
         gSave[0].unk320[0].unk7E = gModelForms[gSave[0].unk320[0].unk28[1]][gSave[0].unk320[0].unk28[0]];
-        gSave[0].unk320[0].unk6F[0].unk1 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk2;
-        gSave[0].unk320[0].unk6F[0].unk3 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unk4;
+        gSave[0].unk320[0].unk6F[0].unk1 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].power;
+        gSave[0].unk320[0].unk6F[0].unk3 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].luck;
         gSave[0].unk320[0].unk6F[0].unk4 = Gear_Level(0, gSave[0].unk320[0].unk6F[0].unk0);
-        gSave[0].unk320[0].unk6F[0].unk5 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].unkA;
-        gSave[0].unk320[0].unk6F[1].unk1 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk2;
-        gSave[0].unk320[0].unk6F[1].unk3 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unk4;
+        gSave[0].unk320[0].unk6F[0].unk5 = gWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].type;
+        gSave[0].unk320[0].unk6F[1].unk1 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].rate;
+        gSave[0].unk320[0].unk6F[1].unk3 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].charges;
         gSave[0].unk320[0].unk6F[1].unk4 = Gear_Level(1, gSave[0].unk320[0].unk6F[1].unk0);
-        gSave[0].unk320[0].unk6F[1].unk5 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].unkA;
-        gSave[1].unk320[0].unk7C = D_800EA8B4[gWagerOpponents[gSceneState[3]].b0];
+        gSave[0].unk320[0].unk6F[1].unk5 = gReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].type;
+        gSave[1].unk320[0].unk7C = gWagerSpecies[gWagerOpponents[gSceneState[3]].b0];
         i = gSave[0].unk320[0].unk28[1];
         if (i < 6) {
             i += 6;
@@ -559,14 +559,14 @@ void Wager_Run(void) {
         sv[1].unk320[0].unk2 = w[q[3]].b2;
         sv[1].unk320[0].unk6F[0].unk0 = Wager_PickGear(0, sv[0].unk320[0].unk28[0]);
         sv[1].unk320[0].unk6F[1].unk0 = Wager_PickGear(1, sv[0].unk320[0].unk28[0]);
-        sv[1].unk320[0].unk6F[0].unk1 = gWeaponStats[sv[1].unk320[0].unk6F[0].unk0].unk2;
-        sv[1].unk320[0].unk6F[0].unk3 = gWeaponStats[sv[1].unk320[0].unk6F[0].unk0].unk4;
+        sv[1].unk320[0].unk6F[0].unk1 = gWeaponStats[sv[1].unk320[0].unk6F[0].unk0].power;
+        sv[1].unk320[0].unk6F[0].unk3 = gWeaponStats[sv[1].unk320[0].unk6F[0].unk0].luck;
         sv[1].unk320[0].unk6F[0].unk4 = Gear_Level(0, sv[1].unk320[0].unk6F[0].unk0);
-        sv[1].unk320[0].unk6F[0].unk5 = gWeaponStats[sv[1].unk320[0].unk6F[0].unk0].unkA;
-        sv[1].unk320[0].unk6F[1].unk1 = gReflectorStats[sv[1].unk320[0].unk6F[1].unk0].unk2;
-        sv[1].unk320[0].unk6F[1].unk3 = gReflectorStats[sv[1].unk320[0].unk6F[1].unk0].unk4;
+        sv[1].unk320[0].unk6F[0].unk5 = gWeaponStats[sv[1].unk320[0].unk6F[0].unk0].type;
+        sv[1].unk320[0].unk6F[1].unk1 = gReflectorStats[sv[1].unk320[0].unk6F[1].unk0].rate;
+        sv[1].unk320[0].unk6F[1].unk3 = gReflectorStats[sv[1].unk320[0].unk6F[1].unk0].charges;
         sv[1].unk320[0].unk6F[1].unk4 = Gear_Level(1, sv[1].unk320[0].unk6F[1].unk0);
-        sv[1].unk320[0].unk6F[1].unk5 = gReflectorStats[sv[1].unk320[0].unk6F[1].unk0].unkA;
+        sv[1].unk320[0].unk6F[1].unk5 = gReflectorStats[sv[1].unk320[0].unk6F[1].unk0].type;
         i = sv[0].unk320[0].unk3A * 100 + sv[0].unk320[0].unk3C;
         i = i * w[q[3]].b1 / 100;
         if (i > 99989) {
@@ -684,7 +684,7 @@ void Wager_Run(void) {
         }
 #endif
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-        k = D_800EA8B4[gWagerOpponents[gSceneState[3]].b0];
+        k = gWagerSpecies[gWagerOpponents[gSceneState[3]].b0];
         if (k >= 10) {
             k -= 10;
         }

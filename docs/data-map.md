@@ -168,7 +168,7 @@ address as the object and an offset.
 **The type hides the address.** 20 of the 99 US objects have addresses, but
 no declaration has a pointer (3,756 bytes). Most are `s32` arrays. On a 64-bit
 host each one is a defect. The largest are `D_800AAF64` (DM, 270 words),
-`D_80051F1C` (exe, 220 words) and `D_800C7B40` (VS, 220 words).
+`gDragonFiles` (exe, 220 words) and `gBattleDragonFiles` (VS, 220 words).
 
 ## 4. Types in the C
 

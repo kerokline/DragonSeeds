@@ -35,47 +35,75 @@ typedef struct {
 } DigitUv;
 LAYOUT_SIZE(DigitUv, 4);
 
-/* One row of the weapon and reflector tables, as in JOB/VM.X. */
+/* One weapon. The sale price is a quarter of price. power goes in the damage,
+   and luck is the chance of a critical hit in percent (docs/battle.md). The
+   weight is weight and weightFrac / 100. type is a row of the type names. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} GearStats;
-LAYOUT_SIZE(GearStats, 0xC);
+    s16 price;
+    s16 power;
+    s16 luck;
+    s16 weight;
+    s16 weightFrac;
+    s16 type;
+} WeaponStats;
+LAYOUT_SIZE(WeaponStats, 0xC);
+
+/* One reflector. rate is the reflect percentage, and charges is how many
+   times it reflects in one battle. */
+typedef struct {
+    s16 price;
+    s16 rate;
+    s16 charges;
+    s16 weight;
+    s16 weightFrac;
+    s16 type;
+} ReflectorStats;
+LAYOUT_SIZE(ReflectorStats, 0xC);
 
 /* One dragon of the roster: its kind, its form and its gear, as in
    JOB/CM.X. */
 typedef struct {
-    u8 unk0[6]; /* 4: the weapon, 5: the reflector */
+    u8 species;
+    u8 type;
+    u8 stage;
+    u8 path;
+    u8 weapon;
+    u8 reflector;
 } RosterForm;
 LAYOUT_SIZE(RosterForm, 6);
 
 /* The battle values of one dragon of the roster, as in JOB/CM.X. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
+    s16 weight;
+    s16 weightFrac;
+    s16 hp;
+    s16 special;
+    s16 attacks;
+    s16 muscle;
+    s16 speed;
 } RosterStats;
 LAYOUT_SIZE(RosterStats, 0xE);
 
-/* One dragon of the demo battle. unk3 is the row in gDemoStats. */
+/* One dragon of the demo battle. statRow is the row in gDemoStats. */
 typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
+    u8 species;
+    u8 form;
+    u8 type;
+    u8 statRow;
 } DemoDragon;
 LAYOUT_SIZE(DemoDragon, 4);
 
+/* The base values of a dragon of the demo battle. The gear is a random row of
+   gearCount rows from gearFirst. */
 typedef struct {
-    u8 unk0[8];
+    u8 hp;
+    u8 special;
+    u8 attacks;
+    u8 attackPower;
+    u8 evasion;
+    u8 gearFirst;
+    u8 gearCount;
+    u8 unused;
 } DemoStats;
 LAYOUT_SIZE(DemoStats, 8);
 
@@ -322,16 +350,16 @@ extern DISC_CONST char D_8009DD1C[24];
 extern GlyphS D_800A954C[4][TYPE_NAME_LEN];
 extern GlyphS D_800A9584[100][GEAR_NAME_LEN];
 extern GlyphS D_800A9EE4[78][GEAR_NAME_LEN];
-extern GearStats D_800AA634[101];
-extern GearStats D_800AAAF0[79];
+extern WeaponStats gWeaponStats[101];
+extern ReflectorStats gReflectorStats[79];
 extern GlyphS D_800AAEA4[NAME_GRIDS][9][10];
-extern GlyphS (*D_800AAF58[3])[10];
+extern GlyphS (*gNameGridPages[3])[10];
 extern const char *D_800AAF64[270];
 extern GlyphS D_800AB39C[NAME_PAGE_ROWS][4];
-extern s32 D_800AB3A4[32];
+extern s32 gRosterProductIds[32];
 extern GlyphS D_800AB424[ROSTER_LEN][ROSTER_NAME_LEN];
-extern RosterForm D_800AD864[ROSTER_LEN];
-extern RosterStats D_800AE344[ROSTER_LEN];
+extern RosterForm gRosterForms[ROSTER_LEN];
+extern RosterStats gRosterStats[ROSTER_LEN];
 extern s32 D_800AFCA4;
 extern s32 D_800AFCA8;
 extern s32 D_800AFCAC;
@@ -356,7 +384,7 @@ extern ModelPick D_800AFF14[20];
 extern s16 D_800AFF64[8];
 extern GlyphS D_800AFF74[8][5];
 extern GlyphS D_800AFFC4[20][5];
-extern u8 D_800B008C[12][6];
+extern u8 gModelForms[12][6];
 extern GlyphS D_800B00D4[4][2];
 extern GlyphS D_800B00E4[4];
 extern GlyphS D_800B00EC[6][4];
@@ -403,7 +431,7 @@ extern Glyph D_800B1288[TEXT_B1288_LEN];
 extern Glyph *D_800B12B0[5];
 extern Glyph *D_800B12C4[5];
 extern SceneBand D_800B12D8[3];
-extern s16 D_800B1308[5];
+extern s16 gDmChoiceLabelRows[5];
 extern u16 D_800B1314[ROWS_B1314][2];
 extern u16 D_800B1358[ROWS_B1358][2];
 extern u16 D_800B1364[ROWS_B1364][2];

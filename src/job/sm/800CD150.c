@@ -66,7 +66,7 @@ void Breed_PickSpecies(void) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 12; j++) {
-                Text_DrawGlyph(D_80103464[gBreedSpecies & 7][i][j], (s16)(j * 12 + 8),
+                Text_DrawGlyph(gBreedSpeciesTexts[gBreedSpecies & 7][i][j], (s16)(j * 12 + 8),
                               (s16)(i * 16 + 0xB0), 0);
             }
         }
@@ -175,7 +175,7 @@ void Breed_PickSpecies(void) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 18; j++) {
-                Text_DrawGlyph(D_80103464[gBreedSpecies & 7][D_8010D38E * 3 + i][j],
+                Text_DrawGlyph(gBreedSpeciesTexts[gBreedSpecies & 7][D_8010D38E * 3 + i][j],
                               (s16)(j * 8 + 8), (s16)(i * 16 + 0xB0), 0);
             }
         }

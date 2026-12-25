@@ -1442,3 +1442,7 @@ gHostPresent = 0x8005193C;
 gOt2Point = 0x8008A848;
 gDeviceSeparator = 0x80010124;
 gCdVersionSuffix = 0x8001012C;
+gPauseItemRects = 0x80051890;
+gPauseConfirmRects = 0x800518C0;
+gScreenSizes = 0x80051910;
+gDragonFiles = 0x80051F1C;

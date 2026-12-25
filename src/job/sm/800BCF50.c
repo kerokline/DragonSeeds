@@ -35,7 +35,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
     s32 c;
     s32 w;
 
-    tbl = D_800DF5B4[gNameEntryState[3]];
+    tbl = gNameGridPages[gNameEntryState[3]];
     if (arg0 != 0) {
         if ((gPadRepeat & 0x8000) && gNameEntryState[1] < 9) {
             Snd_PlaySe(0);
@@ -307,7 +307,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
     s32 ky;
     s32 c;
 
-    tbl = D_800DF5B4[gNameEntryState[3]];
+    tbl = gNameGridPages[gNameEntryState[3]];
     if (arg0 != 0) {
         if ((gPadRepeat & 0x8000) && gNameEntryState[1] < 9) {
             Snd_PlaySe(0);

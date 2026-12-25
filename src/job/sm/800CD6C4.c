@@ -217,7 +217,7 @@ void Breed_PhraseSelect(void) {
                 /* JP goes on only if the phrase is not in its list. */
                 D_800F9F62_jp = 1;
                 for (i = 0; i < 0x16D; i++) {
-                    if (gBreedPhrase == D_8009C924_jp[i]) {
+                    if (gBreedPhrase == gBreedRefusedPhrases[i]) {
                         Dlg_ResetText();
                         D_80100BE8 = 0;
                         gBreedPhraseCursor = 0;

@@ -11,24 +11,24 @@ s32 Team_CalcStat(s32 arg0, s32 arg1) {
     s32 lvl;
     s32 r;
 
-    a = gRosterStats[arg1].unkA * 100;
-    lvl = gRosterForms[arg1].unk0[4];
+    a = gRosterStats[arg1].muscle * 100;
+    lvl = gRosterForms[arg1].weapon;
     if (lvl > 100) {
         lvl = 100;
     }
-    b = gWeaponStats[lvl].unk2 * 100;
-    c = gRosterStats[arg1].unkC * 100;
-    d = gRosterStats[arg1].unk0 * 100 + gRosterStats[arg1].unk2;
-    lvl = gRosterForms[arg1].unk0[4];
+    b = gWeaponStats[lvl].power * 100;
+    c = gRosterStats[arg1].speed * 100;
+    d = gRosterStats[arg1].weight * 100 + gRosterStats[arg1].weightFrac;
+    lvl = gRosterForms[arg1].weapon;
     if (lvl > 100) {
         lvl = 100;
     }
-    e = gWeaponStats[lvl].unk6 * 100 + gWeaponStats[lvl].unk8;
-    lvl = gRosterForms[arg1].unk0[5];
+    e = gWeaponStats[lvl].weight * 100 + gWeaponStats[lvl].weightFrac;
+    lvl = gRosterForms[arg1].reflector;
     if (lvl > 78) {
         lvl = 78;
     }
-    f = gReflectorStats[lvl].unk6 * 100 + gReflectorStats[lvl].unk8;
+    f = gReflectorStats[lvl].weight * 100 + gReflectorStats[lvl].weightFrac;
     if (arg0 == 0) {
         r = (a + b * 3) / 2000;
         if (r > 999) {

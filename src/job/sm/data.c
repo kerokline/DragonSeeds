@@ -14,12 +14,12 @@ IconTim D_800DD968[3] DISC_INIT(D_800DD968, SPRITE);
 GlyphS gTypeNames[4][TYPE_NAME_LEN] DISC_INIT(gTypeNames, NAMES);
 GlyphS gWeaponNames[100][GEAR_NAME_LEN] DISC_INIT(gWeaponNames, NAMES);
 GlyphS gReflectorNames[78][GEAR_NAME_LEN] DISC_INIT(gReflectorNames, NAMES);
-GearStats gWeaponStats[101] DISC_INIT(gWeaponStats, STATS);
-GearStats gReflectorStats[79] DISC_INIT(gReflectorStats, STATS);
+WeaponStats gWeaponStats[101] DISC_INIT(gWeaponStats, STATS);
+ReflectorStats gReflectorStats[79] DISC_INIT(gReflectorStats, STATS);
 /* The grids of the name entry. JP has one for each page. */
 GlyphS D_800DF500[NAME_GRIDS][9][10] DISC_INIT(D_800DF500, TEXT);
 /* The grid of each page. On US the three pages have the same grid. */
-GlyphS (*D_800DF5B4[3])[10] DISC_INIT(D_800DF5B4, LAYOUT);
+GlyphS (*gNameGridPages[3])[10] DISC_INIT(gNameGridPages, LAYOUT);
 /* The character of each cell: 3 pages of 9 rows of 10. */
 const char *D_800DF5C0[270] DISC_INIT(D_800DF5C0, STRING);
 /* The names of the pages. */
@@ -30,7 +30,7 @@ s32 gForestProductIds[32] DISC_INIT(gForestProductIds, STATS);
    JOB/CM.X. */
 GlyphS D_800DFD50[464][FOREST_NAME_LEN] DISC_INIT(D_800DFD50, NAMES);
 WildForm gWildDragonForms[464] DISC_INIT(gWildDragonForms, STATS);
-s16 gWildDragonStats[464][7] DISC_INIT(gWildDragonStats, STATS);
+WildStats gWildDragonStats[464] DISC_INIT(gWildDragonStats, STATS);
 GlyphS gStageNames[8][STAGE_NAME_LEN] DISC_INIT(gStageNames, NAMES);
 /* Single glyphs of the panels. */
 GlyphS gPanelGlyphs[9] DISC_INIT(gPanelGlyphs, TEXT);
@@ -56,9 +56,9 @@ GlyphS D_800E47B8[8][GEAR_LABEL_LEN] DISC_INIT(D_800E47B8, TEXT);
 /* The unit after each number of the gear panel. */
 GlyphS D_800E4848[8] DISC_INIT(D_800E4848, TEXT);
 /* The place of each number of the attribute panel. */
-DrawPos D_800E4858[5] DISC_INIT(D_800E4858, LAYOUT);
+DrawPos gStatusNumberPos[5] DISC_INIT(gStatusNumberPos, LAYOUT);
 /* The number of days of each month. */
-s16 D_800E486C[12] DISC_INIT(D_800E486C, STATS);
+s16 gMonthDays[12] DISC_INIT(gMonthDays, STATS);
 const char *D_800E4884[16] DISC_INIT(D_800E4884, STRING);
 /* The next three tables have one word for each place of the town. */
 /* The background picture (Tim_LoadBackground). */
@@ -73,17 +73,17 @@ s32 D_800E4924[10] DISC_INIT(D_800E4924, SPRITE);
 /* The names of the wager opponents. */
 GlyphS D_800E494C[10][WAGER_NAME_LEN] DISC_INIT(D_800E494C, NAMES);
 /* The x offset of each of these names. */
-u16 D_800E49EC[10][2] DISC_INIT(D_800E49EC, LAYOUT);
+u16 gWagerNameOffsets[10][2] DISC_INIT(gWagerNameOffsets, LAYOUT);
 void (*gSmSceneFuncs[20])(void) DISC_INIT(gSmSceneFuncs, FUNCTIONS);
 /* The values of each wager opponent (Wager_PickOpponents). */
-u8 D_800E4A64[10][4] DISC_INIT(D_800E4A64, STATS);
+u8 gWagerSpeciesTypes[10][4] DISC_INIT(gWagerSpeciesTypes, STATS);
 RECT D_800E4A8C[11] DISC_INIT(D_800E4A8C, SPRITE);
 /* The attribute and the color of each box. */
 s32 D_800E4AE4[6][4] DISC_INIT(D_800E4AE4, COLOR);
 /* The place of each digit in the texture: 0 is u, and 2 is v. */
 u8 gDigitRects[10][4] DISC_INIT(gDigitRects, SPRITE);
-s16 D_800E4B6C[8][6] DISC_INIT(D_800E4B6C, LAYOUT);
-s16 D_800E4BCC[8][2] DISC_INIT(D_800E4BCC, LAYOUT);
+s16 gTownLabelSprites[8][6] DISC_INIT(gTownLabelSprites, LAYOUT);
+s16 gTownMarkPos[8][2] DISC_INIT(gTownMarkPos, LAYOUT);
 s32 D_800E4BEC[8][2] DISC_INIT(D_800E4BEC, INPUT);
 s32 D_800E4C2C[8][2] DISC_INIT(D_800E4C2C, INPUT);
 s32 D_800E4C6C[9][3] DISC_INIT(D_800E4C6C, SPRITE);
@@ -99,12 +99,12 @@ GlyphS D_800E4E78[BY_DISC(8, 4)] DISC_INIT(D_800E4E78, TEXT);
 u8 D_800E4E88[7][4] DISC_INIT(D_800E4E88, SPRITE);
 Glyph D_800E4EA4[BY_DISC(40, 24)] DISC_INIT(D_800E4EA4, TEXT);
 /* The number of weapons of each class. */
-s32 D_800E4EF4[3] DISC_INIT(D_800E4EF4, STATS);
+s32 gWeaponGroupSizes[3] DISC_INIT(gWeaponGroupSizes, STATS);
 u8 D_800E4F00[3][2] DISC_INIT(D_800E4F00, SPRITE);
 GlyphS D_800E4F08[12] DISC_INIT(D_800E4F08, TEXT);
 /* The first weapon of each class. */
-s32 D_800E4F20[3] DISC_INIT(D_800E4F20, STATS);
+s32 gWeaponGroupStarts[3] DISC_INIT(gWeaponGroupStarts, STATS);
 /* The number of reflectors of each class. */
-s32 D_800E4F2C[3] DISC_INIT(D_800E4F2C, STATS);
+s32 gReflectorGroupSizes[3] DISC_INIT(gReflectorGroupSizes, STATS);
 /* The first reflector of each class. */
-s32 D_800E4F38[3] DISC_INIT(D_800E4F38, STATS);
+s32 gReflectorGroupStarts[3] DISC_INIT(gReflectorGroupStarts, STATS);

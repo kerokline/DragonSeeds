@@ -10,7 +10,7 @@ void Model_LoadDragon(s32 arg0, s32 arg1, s32 arg2) {
     s32 *p;
     s32 n;
 
-    File_Load(D_80051F1C[arg1][arg2], PS1_ADDR(0x80160000));
+    File_Load(gDragonFiles[arg1][arg2], PS1_ADDR(0x80160000));
     p = PS1_ADDR(0x80160000);
     n = *p;
     Lzss_Decode((u8 *)PS1_ADDR(0x80160000) + *++p, (u8 *)D_80051EF4[arg0], 0);

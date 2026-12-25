@@ -8,7 +8,7 @@
 #include "disc_data.h"
 
 /* The x place of the mark of each boost. */
-DISC_CONST u8 D_8009E134[7] DISC_INIT(D_8009E134, LAYOUT);
+DISC_CONST u8 gNurseryBoostMarkX[7] DISC_INIT(gNurseryBoostMarkX, LAYOUT);
 DISC_CONST GlyphS gBreedWordsFirst[16][BREED_WORD_1]
     DISC_INIT(gBreedWordsFirst, NAMES);
 /* The text between the two words. */
@@ -18,12 +18,12 @@ DISC_CONST GlyphS gBreedWordsSecond[16][BREED_WORD_2]
     DISC_INIT(gBreedWordsSecond, NAMES);
 #ifdef VERSION_JP
 /* The phrases that JP refuses. */
-DISC_CONST s16 D_8009C924_jp[365] DISC_INIT(D_8009C924_jp, STATS);
+DISC_CONST s16 gBreedRefusedPhrases[365] DISC_INIT(gBreedRefusedPhrases, STATS);
 #endif
 DISC_CONST u8 gBreedPhraseStats[256][9] DISC_INIT(gBreedPhraseStats, STATS);
 DISC_CONST s8 gBreedSpeciesStats[8][9] DISC_INIT(gBreedSpeciesStats, STATS);
 /* The boosts of each phrase. */
-DISC_CONST u8 D_8009ED48[256][5] DISC_INIT(D_8009ED48, STATS);
+DISC_CONST u8 gBreedPhraseRates[256][5] DISC_INIT(gBreedPhraseRates, STATS);
 /* The eight name lists of the name check. D_8009FB58 points to them. */
 DISC_CONST GlyphS D_8009F248[BY_DISC(11, 42)][BREED_NAME_LEN]
     DISC_INIT(D_8009F248, NAMES);
@@ -44,7 +44,7 @@ DISC_CONST GlyphS D_8009F9DC[BY_DISC(11, 17)][BREED_NAME_LEN]
 /* A text with no glyph. */
 DISC_CONST GlyphS gDlgEmptyLine[4][DLG_COLS] DISC_INIT(gDlgEmptyLine, TEXT);
 /* The first values of a table of Breed_NameDragon. */
-DISC_CONST SpeciesOffsets D_8009FB50 DISC_INIT(D_8009FB50, STATS);
+DISC_CONST SpeciesOffsets gBreedSpeciesIdOffsets DISC_INIT(gBreedSpeciesIdOffsets, STATS);
 /* The same: the eight name lists. */
 DISC_CONST NameLists D_8009FB58 DISC_INIT(D_8009FB58, NAMES);
 
@@ -67,7 +67,7 @@ GlyphS D_80103140[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(D_80103140, TEXT);
 GlyphS D_8010324C[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(D_8010324C, TEXT);
 GlyphS D_80103358[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(D_80103358, TEXT);
 /* The text of each species: rows of glyphs. */
-GlyphS (*D_80103464[8])[DLG_COLS] DISC_INIT(D_80103464, LAYOUT);
+GlyphS (*gBreedSpeciesTexts[8])[DLG_COLS] DISC_INIT(gBreedSpeciesTexts, LAYOUT);
 GlyphS D_80103484[BY_DISC(10, 4)][DLG_COLS] DISC_INIT(D_80103484, TEXT);
 GlyphS D_80103600[4][DLG_COLS] DISC_INIT(D_80103600, TEXT);
 #ifdef VERSION_JP
