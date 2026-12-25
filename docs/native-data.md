@@ -835,7 +835,8 @@ these folders that it finds a variable for (owner, 2026-12-24):
 | `cache/<disc>/ready.txt` | The build number of these files. |
 | `cache/ready.txt` | The last disc that is ready. It has one name for the two discs, so a launcher can look for it. |
 | `saves/*.sav` | The saves of the player, one file for each ("The saves", below). |
-| The settings, the logs | Not made yet. They must not go in `cache/`: that launcher does not back it up. |
+| `settings.txt` | The disc, the screen and the controls of the player ([`launcher.md`](launcher.md)). |
+| The logs | Not made yet. They must not go in `cache/`: that launcher does not back it up. |
 
 - **The build number** is a SHA-1 of all that the files get from the program: the objects, their
   types and addresses, and the code map. A new version of the program with other tables makes the
@@ -847,7 +848,7 @@ these folders that it finds a variable for (owner, 2026-12-24):
   `progress 1 Already built` if there was no work. For a wrong disc it is
   `wrong-input game <cause>`.
 - **Exit codes:** 0 is ready, 2 is a wrong option, 20 is a wrong disc file, and 24 is another
-  stop of the preparation. 20 and 24 have the same meaning in the BoF3 PC port.
+  stop of the preparation. A start of the game gives 23 if the data is not ready. 20 and 24 have the same meaning in the BoF3 PC port.
 
 For a release, the parts of `recomplauncher.json` that this supports are below. We do not have
 this file yet, and nobody tried the program with that launcher:

@@ -15,6 +15,7 @@
 #include "display.h"
 #include "gpu.h"
 #include "platform.h"
+#include "settings.h"
 #include "sound.h"
 #include "spu.h"
 #include "window.h"
@@ -45,39 +46,6 @@
 #define SOUND_CHANGE 0.005f
 #define SOUND_FRAME_BYTES 4 /* left and right */
 
-typedef struct {
-    int code;
-    unsigned int button;
-} ButtonMap;
-
-static const ButtonMap sKeys[] = {
-    { SDL_SCANCODE_UP, BUTTON_UP },        { SDL_SCANCODE_DOWN, BUTTON_DOWN },
-    { SDL_SCANCODE_LEFT, BUTTON_LEFT },    { SDL_SCANCODE_RIGHT, BUTTON_RIGHT },
-    { SDL_SCANCODE_Z, BUTTON_CROSS },      { SDL_SCANCODE_X, BUTTON_CIRCLE },
-    { SDL_SCANCODE_A, BUTTON_SQUARE },     { SDL_SCANCODE_S, BUTTON_TRIANGLE },
-    { SDL_SCANCODE_Q, BUTTON_L1 },         { SDL_SCANCODE_W, BUTTON_R1 },
-    { SDL_SCANCODE_1, BUTTON_L2 },         { SDL_SCANCODE_2, BUTTON_R2 },
-    { SDL_SCANCODE_RETURN, BUTTON_START }, { SDL_SCANCODE_BACKSPACE, BUTTON_SELECT },
-};
-
-/* The place of the button counts, not its name: the lower one is the cross. */
-static const ButtonMap sPadButtons[] = {
-    { SDL_GAMEPAD_BUTTON_DPAD_UP, BUTTON_UP },
-    { SDL_GAMEPAD_BUTTON_DPAD_DOWN, BUTTON_DOWN },
-    { SDL_GAMEPAD_BUTTON_DPAD_LEFT, BUTTON_LEFT },
-    { SDL_GAMEPAD_BUTTON_DPAD_RIGHT, BUTTON_RIGHT },
-    { SDL_GAMEPAD_BUTTON_SOUTH, BUTTON_CROSS },
-    { SDL_GAMEPAD_BUTTON_EAST, BUTTON_CIRCLE },
-    { SDL_GAMEPAD_BUTTON_WEST, BUTTON_SQUARE },
-    { SDL_GAMEPAD_BUTTON_NORTH, BUTTON_TRIANGLE },
-    { SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, BUTTON_L1 },
-    { SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, BUTTON_R1 },
-    { SDL_GAMEPAD_BUTTON_LEFT_STICK, BUTTON_L3 },
-    { SDL_GAMEPAD_BUTTON_RIGHT_STICK, BUTTON_R3 },
-    { SDL_GAMEPAD_BUTTON_START, BUTTON_START },
-    { SDL_GAMEPAD_BUTTON_BACK, BUTTON_SELECT },
-};
-
 /* A lost graphics device comes back after some frames. After this number, the program stops. */
 #define MOST_FAILURES 300
 
@@ -101,6 +69,8 @@ static SDL_AudioStream *sSound; /* null if the host has no audio device */
 static int sHasControllers;
 static HostPort sPorts[CONTROLLER_PORTS];
 static unsigned int sHeldKeys;
+static Settings sSettings;
+static int sHasSettings;
 
 static void Check(bool ok, const char *work)
 {
@@ -184,14 +154,25 @@ static void SetPictureSize(void)
           "set the size of the picture");
 }
 
+void Window_UseSettings(const Settings *settings)
+{
+    sSettings = *settings;
+    sHasSettings = 1;
+}
+
 void Window_Open(int hasControllers)
 {
+    if (!sHasSettings) {
+        Settings_SetDefaults(&sSettings);
+    }
     SDL_SetMainReady();
     SDL_SetHint(SDL_HINT_APP_NAME, TITLE);
     Check(SDL_Init(SDL_INIT_VIDEO | (hasControllers ? SDL_INIT_GAMEPAD : 0)), "start SDL");
     atexit(SDL_Quit);
     Check(SDL_CreateWindowAndRenderer(TITLE, SCREEN_WIDTH * 2, SCREEN_HEIGHT * 2,
-                                      SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY, &sWindow, &sRenderer),
+                                      SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY |
+                                          (sSettings.full_screen ? SDL_WINDOW_FULLSCREEN : 0),
+                                      &sWindow, &sRenderer),
           "open the window");
     SetPictureSize();
     Platform_SetStopFunction(ShowStop);
@@ -326,15 +307,17 @@ static void RemovePad(SDL_JoystickID id)
 
 static void ReadKey(const SDL_KeyboardEvent *key)
 {
-    size_t i;
+    int i;
 
     if (key->scancode == SDL_SCANCODE_F11 && key->down && !key->repeat) {
         /* If the host has no full screen, the window stays as it is. */
         SDL_SetWindowFullscreen(sWindow, !(SDL_GetWindowFlags(sWindow) & SDL_WINDOW_FULLSCREEN));
     }
-    for (i = 0; i < COUNT(sKeys); i++) {
-        if ((int)key->scancode == sKeys[i].code) {
-            sHeldKeys = key->down ? sHeldKeys | sKeys[i].button : sHeldKeys & ~sKeys[i].button;
+    for (i = 0; i < SETTINGS_BUTTONS; i++) {
+        if ((int)key->scancode == sSettings.keys[i]) {
+            unsigned int button = gSettingsButtons[i].button;
+
+            sHeldKeys = key->down ? sHeldKeys | button : sHeldKeys & ~button;
         }
     }
 }
@@ -372,21 +355,29 @@ static void ReadEvents(void)
     }
 }
 
+static int IsHeld(SDL_Gamepad *pad, int input)
+{
+    switch (input) {
+    case SETTINGS_NONE:
+        return 0;
+    case SETTINGS_PAD_LEFT_TRIGGER:
+        return SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > TRIGGER_HELD;
+    case SETTINGS_PAD_RIGHT_TRIGGER:
+        return SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > TRIGGER_HELD;
+    default:
+        return SDL_GetGamepadButton(pad, (SDL_GamepadButton)input);
+    }
+}
+
 static unsigned int ReadPad(SDL_Gamepad *pad)
 {
     unsigned int buttons = 0;
-    size_t i;
+    int i;
 
-    for (i = 0; i < COUNT(sPadButtons); i++) {
-        if (SDL_GetGamepadButton(pad, (SDL_GamepadButton)sPadButtons[i].code)) {
-            buttons |= sPadButtons[i].button;
+    for (i = 0; i < SETTINGS_BUTTONS; i++) {
+        if (IsHeld(pad, sSettings.pads[i])) {
+            buttons |= gSettingsButtons[i].button;
         }
-    }
-    if (SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > TRIGGER_HELD) {
-        buttons |= BUTTON_L2;
-    }
-    if (SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > TRIGGER_HELD) {
-        buttons |= BUTTON_R2;
     }
     return buttons;
 }

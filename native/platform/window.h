@@ -4,10 +4,14 @@
  * The window of the player: the picture, the sound, the keyboard and the controllers of the host.
  * It is the only part of the program that uses SDL and the time of the host.
  *
- * The keys of port 1: the arrows, Z (cross), X (circle), A (square), S (triangle),
- * Q (L1), W (R1), 1 (L2), 2 (R2), Enter (start), Backspace (select).
- * F11 changes between the window and the full screen.
+ * The settings of the player give the keys and the buttons (settings.h). F11 changes between the
+ * window and the full screen.
  */
+#include "settings.h"
+
+/* Use these settings from the start. Call it before Window_Open. Without it, the window uses the
+   default settings. */
+void Window_UseSettings(const Settings *settings);
 
 /*
  * Open the window. With HAS_CONTROLLERS, the host gives the buttons: the keyboard and the

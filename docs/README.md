@@ -15,6 +15,7 @@
 | [`sdk.md`](sdk.md) | The PsyQ library in the boot exe: objects, names, and the functions that the game calls. |
 | [`native-spike.md`](native-spike.md) | The compile spike for the native build: what fails for x86-64 and what a link needs. |
 | [`native-data.md`](native-data.md) | How the game data moves from asm to C: definitions in git, values from the disc. The pilot on `JOB/O1.X`. |
+| [`launcher.md`](launcher.md) | The launcher: its decisions, its pages, the settings file and its check. |
 | [`native-plan.md`](native-plan.md) | The plan for the first native program: the milestones of step 3, the check of each one, and the open decisions. |
 | [`data-map.md`](data-map.md) | The inventory of all data objects on both discs: size, owner, type, address words. |
 | [`text-codec.md`](text-codec.md) | The codec that changes glyph codes to text and back with no loss, and its proof on both discs. |

@@ -87,6 +87,9 @@ add_executable(${GAME_PROGRAM}
   platform/data_check.c
   platform/data_make.c
   platform/home.c
+  platform/settings.c
+  platform/launcher.c
+  platform/ui.c
   platform/text_codes.c
   platform/libc2.c
   platform/interrupts.c
@@ -565,6 +568,7 @@ add_executable(window-test
   platform/interrupts.c
   platform/frame_clock.c
   platform/window.c
+  platform/settings.c
   platform/sound.c
   platform/spu.c
   platform/xa.c)
@@ -572,6 +576,7 @@ target_include_directories(window-test PRIVATE platform "${ROOT}/include")
 target_link_libraries(window-test PRIVATE SDL3::SDL3-static)
 target_compile_options(window-test PRIVATE -std=gnu99 -Wall -Wextra)
 add_test(NAME window-state COMMAND window-test state)
+add_test(NAME window-controls COMMAND window-test controls)
 add_test(NAME window-stop COMMAND window-test stop)
 set_property(TEST window-stop PROPERTY PASS_REGULAR_EXPRESSION "The game called the library function Test")
 add_test(NAME window-close COMMAND window-test close)
@@ -658,6 +663,20 @@ foreach(disc IN LISTS GAME_DISCS)
       --out "${CMAKE_BINARY_DIR}/saves-${disc}")
   else()
     message(STATUS "No test ${disc}-saves: it needs -D${cue}=<file>")
+  endif()
+endforeach()
+
+# The test of the launcher and of the settings file. The first form makes its own disc. The second one
+# needs the disc of the player: it prepares the game data and starts the game from the launcher.
+foreach(disc IN LISTS GAME_DISCS)
+  set(test "${ROOT}/native/tests/launcher_test.py" --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>")
+  add_test(NAME ${disc}-launcher COMMAND "${Python3_EXECUTABLE}" ${test} --out "${CMAKE_BINARY_DIR}/launcher-${disc}")
+  string(TOUPPER "DISC_${disc}" cue)
+  if(${cue})
+    add_test(NAME ${disc}-launcher-game COMMAND "${Python3_EXECUTABLE}" ${test} --disc "${${cue}}"
+      --out "${CMAKE_BINARY_DIR}/launcher-game-${disc}")
+  else()
+    message(STATUS "No test ${disc}-launcher-game: it needs -D${cue}=<file>")
   endif()
 endforeach()
 

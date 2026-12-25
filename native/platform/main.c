@@ -18,10 +18,12 @@
 #include "gpu.h"
 #include "home.h"
 #include "input_file.h"
+#include "launcher.h"
 #include "libpad.h"
 #include "media_file.h"
 #include "overlay.h"
 #include "platform.h"
+#include "settings.h"
 #include "sound.h"
 #include "sound_log.h"
 #include "state_file.h"
@@ -79,6 +81,8 @@ static void SelectGameOfDisc(const char *path)
 static void PrintHelp(FILE *out)
 {
     fprintf(out,
+            "dragon-seeds [--home HOME]\n"
+            "    Open the launcher. It selects your disc, sets the controls and starts the game.\n"
             "dragon-seeds --prepare --disc DISC --home HOME\n"
             "    Check your disc, and make the game data from it. Do this one time before the first\n"
             "    game. DISC is the .cue file of your disc, or its .bin file. It can be the US disc or\n"
@@ -89,8 +93,9 @@ static void PrintHelp(FILE *out)
             "    such variable, it is a folder for your user:\n"
             "    Windows: %%APPDATA%%\\DragonSeeds\n"
             "    Linux: ~/.local/share/dragon-seeds\n"
-            "dragon-seeds --home HOME --disc DISC [--window] [the other options below]\n"
-            "    Start the game with the game data in HOME. The game also reads the disc file. Your\n"
+            "dragon-seeds --home HOME [--disc DISC] [--window] [the other options below]\n"
+            "    Start the game with the game data in HOME. The game also reads the disc file. Without\n"
+            "    --disc, it is the disc that you selected in the launcher. Your\n"
             "    saves are in HOME, in the folder saves. Each save is one file. For the game, they are\n"
             "    on the memory card in slot 1.\n"
             "dragon-seeds --check-dump DISC\n"
@@ -119,7 +124,8 @@ static void PrintHelp(FILE *out)
             "    the arrows, Z (cross), X (circle), A (square), S (triangle), Q (L1), W (R1),\n"
             "    1 (L2), 2 (R2), Enter (start), Backspace (select). The first controller of your\n"
             "    computer is also in port 1, and the second one is in port 2. F11 changes\n"
-            "    between the window and the full screen.\n"
+            "    between the window and the full screen. You can change the controls in the\n"
+            "    launcher. With --data, the game always uses the controls above.\n"
             "    With --card1 and --card2, the file is the memory card in slot 1 and in slot 2.\n"
             "    The program saves in this file. If there is no such file, the program makes a\n"
             "    new, empty card. The file has 131072 bytes, as in most emulators (.mcd, .mcr).\n"
@@ -134,6 +140,8 @@ static void PrintHelp(FILE *out)
             "dragon-seeds --check-data FOLDER --check-disc us|jp --out OUTPUT\n"
             "    Load the data files in FOLDER, and write the objects of the program to\n"
             "    OUTPUT. nativedata.py check uses this option. The game does not start.\n"
+            "dragon-seeds --launcher-steps FILE --home HOME\n"
+            "    A check of the launcher, with no window. native/platform/launcher.h tells the format of FILE.\n"
             "dragon-seeds --help\n"
             "    Show this text.\n"
             "\n"
@@ -236,7 +244,8 @@ int main(int argc, char **argv)
     const char *wave = NULL, *state = NULL, *statePasses = NULL, *media = NULL;
     const char *mediaPasses = NULL, *mediaTimes = NULL, *mediaLate = NULL;
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
-    const char *home = NULL, *dump = NULL;
+    const char *home = NULL, *dump = NULL, *steps = NULL;
+    static Settings settings;
     int i, prepare = 0, given = 0;
 
     Platform_CheckHost();
@@ -251,6 +260,7 @@ int main(int argc, char **argv)
         value = strcmp(argv[i], "--data") == 0                      ? &data
                              : strcmp(argv[i], "--home") == 0       ? &home
                              : strcmp(argv[i], "--check-dump") == 0 ? &dump
+                             : strcmp(argv[i], "--launcher-steps") == 0 ? &steps
                              : strcmp(argv[i], "--check-data") == 0 ? &check
                              : strcmp(argv[i], "--check-disc") == 0 ? &checkDisc
                              : strcmp(argv[i], "--out") == 0        ? &out
@@ -312,6 +322,19 @@ int main(int argc, char **argv)
         }
         return PrepareData(disc, home);
     }
+    if (steps != NULL && (home == NULL || given != 2 || sHasWindow)) {
+        fputs("Use --launcher-steps with --home, and with no other option.\n\n", stderr);
+        PrintHelp(stderr);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (given == (home != NULL) + (steps != NULL) && !sHasWindow) {
+        if (home == NULL && (home = Home_Default()) == NULL) {
+            fputs("The program has no folder for the game data. Give it with --home.\n\n", stderr);
+            PrintHelp(stderr);
+            return EXIT_WRONG_OPTIONS;
+        }
+        return Launcher_Run(home, steps);
+    }
     if (home != NULL && (data != NULL || check != NULL)) {
         fputs("Use --home without --data and --check-data.\n\n", stderr);
         PrintHelp(stderr);
@@ -367,8 +390,15 @@ int main(int argc, char **argv)
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
+    if (home != NULL && (disc == NULL || sHasWindow)) {
+        Settings_Load(&settings, home);
+        Window_UseSettings(&settings);
+        if (disc == NULL && settings.disc[0] != 0) {
+            disc = settings.disc;
+        }
+    }
     if (disc == NULL) {
-        fputs("The program has no disc. Give the .cue file of your disc with --disc.\n\n", stderr);
+        fputs("The program has no disc. Select it in the launcher, or give its .cue file with --disc.\n\n", stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }

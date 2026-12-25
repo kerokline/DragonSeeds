@@ -95,14 +95,9 @@ the result in the doc it belongs to.
      disc and makes the data files (`--prepare`, [`native-data.md`](native-data.md), "The home folder").
      The home folder has a default place, and the saves are plain files in its folder `saves/`
      ("The saves"). Next, in this order:
-     1. A settings file in the home folder: the path of the disc, and the buttons. The buttons are
-        fixed in `native/platform/window.c` now.
-     2. The window of the launcher (PLAN, phase 6), with SDL3 (owner, 2026-12-24). It selects the
-        disc, runs the preparation, sets the controls and starts the game. The owner's BoF3 PC port is
-        the reference (`src/launcher/ui/`). It draws with Dear ImGui on SDL3: decide if we use that
-        library too. Its license is PolyForm Noncommercial, so copy no code without the word of
-        the owner.
-     3. `recomplauncher.json`, and a try with that launcher.
+     1. `recomplauncher.json`, and a try with that launcher. The settings file and the window of our own
+        launcher are done (2026-12-24, [`launcher.md`](launcher.md)). Its "Not checked" list needs a
+        person: the file dialog and a real controller.
      Later: a page for the saves (more than 15, or more than one set), and slot 2 for the trade and
      the two-player battles. Slot 2 is empty without `--card2`.
    - Declarations still disagree between files: 108 of 555 shared functions
