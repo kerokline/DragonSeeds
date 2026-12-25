@@ -3,7 +3,8 @@
  *
  * Each DISC_INIT(name, TAG) has one tag from this list. A tag is the assumed
  * purpose of the object. It is not a proof, and a later pass can change it
- * without a change to the bytes. The JSON files are grouped by tag.
+ * without a change to the bytes. The native build has one
+ * JSON file for each tag, with the objects of all images.
  *
  * tools/native/gendata.py reads this list. A tag that is not here is an error.
  * To add a tag, add one line: capital letters, digits and `_`, then what it is

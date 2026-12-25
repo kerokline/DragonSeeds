@@ -146,7 +146,8 @@ python3 tools/native/nativedata.py check --version us --program build/native/gcc
 ```
 
 - `native/platform/data_load.c` is the loader of the contract. It reads all
-  files of an image and checks them before it writes to an object. It uses
+  files and checks them before it writes to an object. (Until 2026-12-24 it read
+  the files of one image at each fill: "8. The groups of objects".) It uses
   json-c in strict mode with the UTF-8 check.
 - CMake writes the tables with `gendata.py table` and links them in place of
   the data files. A data file with no table stops the compiler.
@@ -1753,7 +1754,7 @@ build/native/gcc/dragon-seeds --window --data build/jp/native/data --disc <JP cu
 ```
 
 This is the first half of step 5 of "The order of work" in [`native-data.md`](native-data.md)
-(done 2026-12-24, US and JP). The groups of objects are not done.
+(done 2026-12-24, US and JP). The second half is "8. The groups of objects".
 
 - **The game C** is compiled one time for each disc. `names.py --prefix` gives each name `us_` or
   `jp_`. No file of `src/` changed, and the game C has no run-time test for the disc.
@@ -1791,6 +1792,38 @@ This is the first half of step 5 of "The order of work" in [`native-data.md`](na
   and the invented GPU commands: those records are not on the disk now, so CMake
   left out 8 tests.
 
+### 8. The groups of objects
+
+This is the second half of step 5 of "The order of work" in [`native-data.md`](native-data.md)
+(done 2026-12-24, US `SLUS_007.34` and JP `SLPS_015.14`).
+
+- **The group is the purpose tag** of the C (`include/disc_tags.h`). `nativedata.py json` writes 20
+  files for each disc, `text.json`, `stats.json` and so on, in place of 52 (US) and 53 (JP). Each
+  file has the objects of all images. [`native-data.md`](native-data.md), "The file format", has
+  the form. The format version is 4, so make the data files again after this change.
+- **The program reads the files one time,** at start, and checks each value of all images there.
+  Before, it read the folder at each load of an overlay. So a wrong file now stops the program
+  before the game starts, and a change of the folder has no effect on a game that runs.
+- **The cost** (Debug build, clang on Windows, US): the start of the program takes 170 ms and not
+  55 ms. The peak of the memory is 50 MB and not 19 MB, because the files stay in memory.
+- **The check of the values.** The 2,082 US and 2,062 JP objects in the new files have the same
+  tag, type, image and value as in the files before. `nativedata.py check` has 0 differences on the
+  two discs.
+- **The check of the messages.** 31 wrong folders each stop the program with exit code 3 and a
+  message, before a write to an object. Examples: a missing group, a file of the other disc, an
+  object in two groups, an image with another SHA-1. This ran with the sanitizers of clang.
+- **The check of the game.** The program before this change and the program after it ran the 54
+  input files of `native/tests/`. These files are the same, byte for byte, in all 54 runs: the GPU
+  words and pictures, the sound calls, the sound, the last picture, and the memory cards. The state
+  files are the same in 32 runs. In the other 22, only the high half of a texture word in a GPU
+  packet differs, as in section 7.
+- **Tests.** On Windows (clang), all 186 tests pass. `media-compare` needs a Python with numpy, so
+  it ran by itself. With GCC in WSL, 181 of 182 pass, and CTest skipped `media-compare`. With the
+  sanitizers, the four `sound-replay` tests pass only with no leak check, as before. The menus have
+  no message of the sanitizers on the two discs. The demo battle stops them at the known read of the
+  entry -1, as before. `make` gives the retail bytes for all 8 images of each disc.
+- **Not checked.** The window by a person, and the 8 tests with no record (section 7).
+
 ## Decisions
 
 **Decided (owner, 2026-12-23).**
@@ -1820,4 +1853,3 @@ how the PS1 GPU works. It is not measured on this game.
 ## What this plan does not have
 
 - The launcher and its cache (PLAN, phase 6).
-- The groups of objects. They are in step 5 of "The order of work".

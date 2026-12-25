@@ -15,8 +15,8 @@ take the values from the disc in two forms.
 | | PS1 matching build | Native build |
 |---|---|---|
 | `DISC_INIT(name, TAG)` becomes | An initializer | Nothing: the object has memory only |
-| The values come from | C macros in `build/<version>/gen/` | A JSON file that a loader reads at start |
-| Written by | `gendata.py values`, from `make` | `gendata.py json`, at install |
+| The values come from | C macros in `build/<version>/gen/` | JSON files, one for each group, that a loader reads at start |
+| Written by | `gendata.py values`, from `make` | `nativedata.py json`, at install |
 | Game data in the program | Yes: it is the retail image | **No** |
 | Proof | The image has the retail SHA-1 | Each loaded field equals the disc |
 
@@ -49,7 +49,7 @@ the outputs together:
 - `make` proves each type, length and order against the retail bytes.
 - `gendata.py` calculates the address of each object from the C. It must be
   equal to the address in the symbol map.
-- `gendata.py check --data FILE.json` changes the JSON back to PS1 bytes and
+- `gendata.py check --data FOLDER/*.json` changes the JSON back to PS1 bytes and
   compares them with the image.
 - The JSON and the loader table have a short hash of each type. The loader
   must stop if they are different: the program and the file are then from
@@ -74,9 +74,10 @@ The JSON file and the loader table have it. The PS1 build does not see it.
   `INPUT`, `FUNCTIONS`, `MEMORY` and `STATE`. The VS lane added `MODE` and
   `FLAGS`. They come from the kinds in
   [`data-map.md`](data-map.md) and the trace docs (**inferred**).
-- `gendata.py json --by-tag --out FOLDER` writes one file for each tag, for
-  example `job_o1_data.sprite.json`. The C does not change. `check --data`
-  takes all these files together, and each object must be in one of them.
+- **The tag is the group.** `nativedata.py json` writes one file for each tag:
+  `text.json`, `stats.json` and so on ("The file format"). It has the objects
+  with that tag of all eight images. To move an object to another group, change
+  its tag in the C and make the data files again.
 
 ### Marks
 
@@ -220,8 +221,9 @@ only linked data. Its archive `DT\S2.DAT` is read with casts, not a struct.
 
 **What the table has.** `gendata_table.h` has the C types.
 
-- For the file: the format version, the disc, the image, the SHA-1 of the
-  image, and the C file.
+- For each C file: the format version, the disc, the image, the SHA-1 of the
+  image, and the name of the C file.
+- For the game of a disc: the list of its groups.
 - For each object: the image, the name, the tag, the hash of the type, the host
   address, the type, and `fill`.
 - A bit field has the kind `DATA_INT_BITS` or `DATA_UINT_BITS`. `count` is
@@ -236,10 +238,13 @@ only linked data. Its archive `DT\S2.DAT` is read with casts, not a struct.
 
 **What the loader must do.**
 
-1. Read all files of the image, and check them before it writes to an object.
-2. Compare `format`, `format_version`, `disc`, `image`, `image_sha1` and
-   `source` with the table.
-3. Find each object with `fill` 1 one time. Compare its `layout` and its `tag`.
+1. Read all group files at start, and check them before the game starts. Keep
+   them in memory: a load of an overlay reads no file.
+2. Compare `format`, `format_version`, `disc` and `group` with the program, and
+   the `image_sha1` of each image with the table.
+3. Find each object with `fill` 1 in the file of its tag, below its image.
+   Compare its `layout`. Each object of a file must be in the program, and in
+   the group of its tag.
 4. Check the range of each number, the length of each array, and the names of
    the members. Do not use the order of the members.
    - For a `float`, accept only a number with a decimal point or an exponent.
@@ -258,8 +263,8 @@ address with no map. The loader never leaves zeros in place of a value.
 **When it fills.** It fills the exe tables at start only (owner, 2026-12-23:
 the US soft reset does not load the exe again, so a fill there would differ
 from the retail game. [`native-plan.md`](native-plan.md), "Decisions"). It fills the
-tables of one overlay at each load of that overlay. The `image` member selects
-the tables. A fill writes all members, so the first values come back.
+tables of one overlay at each load of that overlay. The image selects the
+tables. A fill writes all members, so the first values come back.
 
 **References to another image.** The host address of each object and function
 is fixed when the program is linked. So the loader resolves `dm:Title_Run` when
@@ -632,9 +637,9 @@ at the end of this section.
 12. **Write the native files** and check them, on both discs:
 
     ```sh
-    python3 tools/native/gendata.py json  src/job/o1/data.c --version us --out build/us/native/o1.json
+    python3 tools/native/gendata.py json  src/job/o1/data.c --version us --out build/us/native/o1
     python3 tools/native/gendata.py table src/job/o1/data.c --version us --out build/us/native/o1_table.c
-    python3 tools/native/gendata.py check src/job/o1/data.c --version us --data build/us/native/o1.json
+    python3 tools/native/gendata.py check src/job/o1/data.c --version us --data build/us/native/o1/*.json
     gcc -std=gnu89 -DVERSION_US -Iinclude -Itools/native -I. -c build/us/native/o1_table.c -o build/us/native/o1_table.o
     ```
 
@@ -737,8 +742,25 @@ hash, and an output path in the repo that is not in `build/`.
 
 ## The file format
 
-**Recommendation: JSON, one file for each image.** The alternative was a binary
-file: name, type hash and packed values.
+**JSON, one file for each group of objects** (`format_version` 4, 2026-12-24). A
+group has the objects with one tag, of all images of one disc:
+
+```
+{
+  "format": "dragon-seeds-data", "format_version": 4, "disc": "us",
+  "group": "STATS", "text": "decoded",
+  "images": {
+    "cm": { "image_sha1": "...", "objects": { NAME: { "type", "layout", "value" } } },
+    "dm": ...
+  }
+}
+```
+
+An image with no object in the group is not in the file. An object name is unique
+in one image only: CM and VM both have `gWeaponStats`, for example. So a file keeps
+the images apart. No member names a C file, so a move of an object to
+another C file does not change the format. The alternative to JSON was a binary file: name, type hash and
+packed values.
 
 The numbers are for all 639,780 bytes of US asm data, cut into 1,612 objects of
 equal size. The real types are not known yet, so each row uses one type for all
@@ -760,13 +782,13 @@ objects. Time is the best of 10 runs, with the file in memory cache: WSL, GCC
 - **Dependency.** json-c (see "Decisions").
 - **Standard JSON.** The file is UTF-8 with no byte order mark. Each number is an
   integer from -2,147,483,648 to 4,294,967,295, or a `float` with a decimal
-  point or an exponent. `format_version` is 3. No meaning is in the order of
+  point or an exponent. No meaning is in the order of
   the members or in the white space. A file with sorted members and other white
   space passed `check` and the loader.
 - **A name that is there two times.** json-c keeps the last one with no message.
   `gendata.py check` stops at it.
 - **US and JP** have the same object names. Lengths and values differ, so each
-  disc has its own file. The file has the disc and the SHA-1 of its image.
+  disc has its own files. A file has the disc and the SHA-1 of each image.
 
 ## json-c
 
@@ -969,11 +991,9 @@ Work that the decisions add:
    native build: its README gives CMake and vcpkg for Windows and does not
    name MSVC. The test reader of the pilot stays a test tool.
 2. **Groups.** The order of the objects in a C data file is the order in the
-   image, because the PS1 build must match. So a group cannot be a C file. Each
-   definition needs a group name that `gendata.py` reads, and the tool writes
-   one JSON file for each group. The list of groups is not designed yet. At
-   each load of an overlay, the loader must find the objects of that overlay
-   in the group files.
+   image, because the PS1 build must match. So a group cannot be a C file. Done
+   2026-12-24: the purpose tag of each definition is its group ("Tags"), and
+   the 20 tags give 20 files for each disc.
 3. **Text.** Done for the codec (2026-12-22, [`text-codec.md`](text-codec.md)):
    `tools/native/textcodec.py` writes each known code as its character and
    each other code as an escape, so text to codes gives the bytes of the
@@ -995,11 +1015,10 @@ Work that the decisions add:
    declarations that disagree ([`data-map.md`](data-map.md)). Each function
    must still match after it takes the shared declaration.
 
-**What the tool does now (2026-12-22).** The purpose tag of item 2, and one file
-for each tag of one data file. The text of item 3, with the test in
-`check --data`. The macro of item 5, `DISC_CONST`. The table and the file have
-what a refill at each overlay load needs. Not done: the
-groups over all images.
+**What the tool does now (2026-12-24).** Items 1 to 5 are done. The text of item 3
+has its test in `check --data`, and the macro of item 5 is `DISC_CONST`. For
+item 6, the exe has one shared header. [`HANDOFF.md`](HANDOFF.md) counts the
+declarations that still disagree.
 
 ## The order of work
 
@@ -1010,8 +1029,8 @@ game before the next step starts.
 1. **The shared exe header.** The check is `make` on both discs.
 2. **The data lanes of the images.** The check is the round trip:
    `gendata.py check --data` changes the JSON back to PS1 bytes.
-   - Each definition gets a tag that names its assumed purpose. The files stay
-     one for each image for now. The groups are made from the tags later.
+   - Each definition gets a tag that names its assumed purpose. Step 5
+     makes the groups from the tags.
    - Text is decoded text, with an escape form for each code that the map
      does not know, for example `{1A2F}`. So the text codec is reversible
      from the start, and the JP text becomes more readable as the JP map
@@ -1027,6 +1046,6 @@ game before the next step starts.
    one by one. The names, addresses and types of the data definitions are
    the schema of this compare. Until this step, nothing checks that the
    native program does what the retail game does.
-5. **The groups and the one program for the two discs.** The one program is done
-   (2026-12-24, [`native-plan.md`](native-plan.md), "7. One program for the two
-   discs"). The groups are not done.
+5. **The groups and the one program for the two discs.** Done 2026-12-24
+   ([`native-plan.md`](native-plan.md), "7. One program for the two discs" and
+   "8. The groups of objects").

@@ -2,8 +2,7 @@
 """Take the values of the game's data objects from the disc image.
 
     python3 tools/native/gendata.py values FILE.c --version us --out OUT.h
-    python3 tools/native/gendata.py json   FILE.c --version us --out OUT.json
-    python3 tools/native/gendata.py json   FILE.c --version us --by-tag --out FOLDER
+    python3 tools/native/gendata.py json   FILE.c --version us --out FOLDER
     python3 tools/native/gendata.py table  FILE.c --version us --out OUT.c
     python3 tools/native/gendata.py check  FILE.c --version us [--data FILE.json ...]
 
@@ -13,12 +12,14 @@ types, the names and the purpose tags from this C file, so there is no second
 description.
 
     values  writes the C initializers for the PS1 build. `make` runs it.
-    json    writes the normalized data file for a native build. With --by-tag
-            it writes one file for each purpose tag to a folder.
+    json    writes the group files for a native build: one JSON file for each
+            purpose tag, with the objects of this C file only. nativedata.py
+            writes the full groups, with the objects of all images.
     table   writes the C table that a native loader needs. It needs no disc.
     check   reads the image, writes nothing, and tests each object. With
             --data it also changes the JSON files back to PS1 bytes and
-            compares them with the image. Give all files of --by-tag together.
+            compares them with the image. Give all group files together. They
+            can also have the objects of other C files.
 
 `check` and `json` also print a warning for each number that looks like an
 address. The image of the other disc gives the evidence, if it is there. A
@@ -49,7 +50,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXE_CONFIG = {"us": "config/slus_007.34.yaml", "jp": "config/slps_015.14.yaml"}
-FORMAT, FORMAT_VERSION = "dragon-seeds-data", 3     # DATA_FORMAT_VERSION in gendata_table.h
+FORMAT, FORMAT_VERSION = "dragon-seeds-data", 4     # DATA_FORMAT_VERSION in gendata_table.h
 IMAGES = ("exe", "cm", "dm", "o1", "sm", "tm", "vm", "vs")
 TAG_LIST = "include/disc_tags.h"
 
@@ -1316,23 +1317,90 @@ def json_text(kind, value):
     return "[\n      " + ",\n      ".join(lines) + "\n    ]"
 
 
-def json_head(source, image, text):
-    """The members at the start of each data file."""
-    return {"format": FORMAT, "format_version": FORMAT_VERSION, "disc": source.version,
-            "image": image.key, "image_sha1": image.sha1, "source": source.path, "text": text.mode}
+def json_rows(source, rows):
+    """ROWS are the (name, type, value in JSON form) of the objects. Return [(tag, text of the row)]."""
+    return [(source.defined[name], f'      {json.dumps(name)}: {{\n      "type": {json.dumps(kind.label())}, '
+             f'"layout": "{layout_id(kind)}",\n      "value": {json_text(kind, value)}\n      }}')
+            for name, kind, value in rows]
 
 
-def write_json(source, image, rows, text, tag=None):
-    """ROWS are the (name, type, value in JSON form) of the objects."""
-    head = json_head(source, image, text)
-    if tag:
-        head["tag"] = tag
-    out = ["{"] + [f"  {json.dumps(k)}: {json.dumps(v)}," for k, v in head.items()]
-    out.append('  "objects": {')
-    lines = [f'    {json.dumps(name)}: {{\n    "type": {json.dumps(kind.label())}, '
-             f'"layout": "{layout_id(kind)}", "tag": "{source.defined[name]}",\n    "value": '
-             f"{json_text(kind, value)}\n    }}" for name, kind, value in rows]
-    return "\n".join(out) + "\n" + ",\n".join(lines) + "\n  }\n}\n"
+def json_head(version, tag, mode):
+    """The members at the start of each group file."""
+    return {"format": FORMAT, "format_version": FORMAT_VERSION, "disc": version, "group": tag, "text": mode}
+
+
+def group_file(tag):
+    return tag.lower() + ".json"
+
+
+def group_files(version, mode, parts):
+    """The group files, {name: text}. A group has the objects with one tag, of all images.
+
+    PARTS has (image, SHA-1 of the image, json_rows()) for each C file, in the order of the output."""
+    files = {}
+    for tag in read_tags():
+        images = {}
+        for image, sha1, rows in parts:
+            found = [row for its_tag, row in rows if its_tag == tag]
+            if found:
+                images.setdefault(image, (sha1, []))[1].extend(found)
+        if not images:
+            continue
+        lines = [f"  {json.dumps(k)}: {json.dumps(v)}," for k, v in json_head(version, tag, mode).items()]
+        blocks = [f'    "{image}": {{\n    "image_sha1": "{sha1}",\n    "objects": {{\n' + ",\n".join(rows) + "\n    }\n    }"
+                  for image, (sha1, rows) in images.items()]
+        files[group_file(tag)] = "\n".join(["{"] + lines + ['  "images": {']) + "\n" + ",\n".join(blocks) + "\n  }\n}\n"
+    return files
+
+
+def unique(pairs):
+    """An object of a JSON file. JSON permits a name two times, and we do not."""
+    tree = dict(pairs)
+    if len(tree) != len(pairs):
+        names = [k for k, _v in pairs]
+        raise Error(f"the name {next(k for k in names if names.count(k) > 1)!r} is there two times")
+    return tree
+
+
+def read_groups(paths, version, mode):
+    """Read group files. Return {image: {object: (path, tag, SHA-1 of the image, row)}}."""
+    images = {}
+    for path in paths:
+        try:
+            with open(path, encoding="utf-8") as f:
+                tree = json.load(f, object_pairs_hook=unique)
+        except (OSError, ValueError, Error) as e:
+            raise Error(f"{path}: {e}") from e
+        tag = tree.get("group")
+        if tag not in read_tags():
+            raise Error(f"{path}: the group {tag!r} is not a tag of {TAG_LIST}")
+        for key, value in json_head(version, tag, mode).items():
+            if tree.get(key) != value:
+                hint = " (--text)" if key == "text" else ""
+                raise Error(f"{path}: {key} is {tree.get(key)!r}, not {value!r}{hint}")
+        for image, part in tree["images"].items():
+            for name, row in part["objects"].items():
+                if name in images.setdefault(image, {}):
+                    raise Error(f"{path}: {image}:{name} is in two files")
+                images[image][name] = path, tag, part["image_sha1"], row
+    return images
+
+
+def check_json(paths, source, image, placed, resolver, text):
+    """All files together must have each object of the C file one time."""
+    rows = read_groups(paths, source.version, text.mode).get(image.key, {})
+    for name, kind, addr in placed:
+        if name not in rows:
+            raise Error(f"{', '.join(paths)}: {name} has no value")
+        path, tag, sha1, row = rows[name]
+        if tag != source.defined[name]:
+            raise Error(f"{path}: the tag of {name} is not {source.defined[name]}")
+        if sha1 != image.sha1:
+            raise Error(f"{path}: the SHA-1 of the image {image.key} is {sha1}, not {image.sha1}")
+        if row["layout"] != layout_id(kind):
+            raise Error(f"{path}: the type of {name} is not the type in the C. Write the file again.")
+        if encode(kind, row["value"], resolver, name, text) != image.bytes(addr, kind.size):
+            raise Error(f"{path}: {name} does not have the bytes of the disc")
 
 
 def write_table(source, image):
@@ -1434,46 +1502,6 @@ def write_table(source, image):
 
 # ----------------------------------------------------------------- commands
 
-def unique(pairs):
-    """An object of a JSON file. JSON permits a name two times, and we do not."""
-    tree = dict(pairs)
-    if len(tree) != len(pairs):
-        names = [k for k, _v in pairs]
-        raise Error(f"the name {next(k for k in names if names.count(k) > 1)!r} is there two times")
-    return tree
-
-
-def check_json(paths, source, image, placed, resolver, text):
-    """All files together must have each object one time."""
-    rows = {}
-    for path in paths:
-        try:
-            with open(path, encoding="utf-8") as f:
-                tree = json.load(f, object_pairs_hook=unique)
-        except (OSError, ValueError, Error) as e:
-            raise Error(f"{path}: {e}") from e
-        for key, value in json_head(source, image, text).items():
-            if tree.get(key) != value:
-                hint = " (--text)" if key == "text" else ""
-                raise Error(f"{path}: {key} is {tree.get(key)!r}, not {value!r}{hint}")
-        for name, row in tree["objects"].items():
-            if name in rows:
-                raise Error(f"{path}: {name} is in two files")
-            if name not in source.defined:
-                raise Error(f"{path}: {name} is not an object of {source.path}")
-            if row["tag"] != source.defined[name] or tree.get("tag", row["tag"]) != row["tag"]:
-                raise Error(f"{path}: the tag of {name} is not {source.defined[name]}")
-            rows[name] = path, row
-    for name, kind, addr in placed:
-        if name not in rows:
-            raise Error(f"{', '.join(paths)}: {name} has no value")
-        path, row = rows[name]
-        if row["layout"] != layout_id(kind):
-            raise Error(f"{path}: the type of {name} is not the type in the C. Write the file again.")
-        if encode(kind, row["value"], resolver, name, text) != image.bytes(addr, kind.size):
-            raise Error(f"{path}: {name} does not have the bytes of the disc")
-
-
 def write_file(path, text):
     full, root = os.path.realpath(path), os.path.realpath(ROOT)
     if full.startswith(root + os.sep) and not full.startswith(os.path.join(root, "build", "")):
@@ -1483,16 +1511,41 @@ def write_file(path, text):
         f.write(text)
 
 
-def write_by_tag(folder, source, image, rows, text):
-    """One file for each tag: FOLDER/job_o1_data.sprite.json."""
-    stem = os.path.join(folder, re.sub(r"\W", "_", source.path[4:-2]))
-    paths = {tag: f"{stem}.{tag.lower()}.json" for tag in dict.fromkeys(source.defined.values())}
-    old = set(glob.glob(f"{glob.escape(stem)}.*.json")) - set(paths.values())
-    if old:
-        raise Error(f"{min(old)} is from an older run, and no object has that tag now. Remove it.")
-    for tag, path in paths.items():
-        write_file(path, write_json(source, image, [r for r in rows if source.defined[r[0]] == tag],
-                                    text, tag))
+class Reading:
+    """The objects of one C file, with their values from the image of the disc."""
+
+    def __init__(self, path, version, cpp, mode):
+        self.source = source = Source(path, version, cpp)
+        self.image = image = Image(source)
+        self.placed = place(source, image)
+        self.resolver = Resolver(source, image, self.placed)
+        self.text = Text(mode, version)
+        self.cpp = cpp
+        self.objects, self.rows = [], []
+        for name, kind, addr in self.placed:
+            data = image.bytes(addr, kind.size)
+            value = decode(kind, data, self.resolver, name)
+            row = json_value(kind, value, self.text, name)
+            if encode(kind, row, self.resolver, name, self.text) != data:
+                raise Error(f"{name} does not give its own bytes again")
+            self.objects.append((name, kind, value))
+            self.rows.append((name, kind, row))
+
+    def warnings(self):
+        """The number of words that look like addresses, and the messages about them."""
+        twin = Twin(self.source, self.resolver, self.cpp)
+        warnings = address_warnings(self.placed, self.image, twin)
+        lines = []
+        for (name, _group), found in warnings.items():
+            more = f" More words of {name} like this: {len(found) - 1}." * (len(found) > 1)
+            lines.append(f"gendata: warning: {found[0]}{more}")
+        if warnings and twin.why:
+            lines.append(f"gendata: warning: the {twin.disc} disc gives no evidence: {twin.why}")
+        return sum(map(len, warnings.values())), lines
+
+    def part(self):
+        """The part of this C file for group_files()."""
+        return self.image.key, self.image.sha1, json_rows(self.source, self.rows)
 
 
 def main():
@@ -1500,59 +1553,42 @@ def main():
     parser.add_argument("command", choices=("values", "json", "table", "check"))
     parser.add_argument("file", help="the data file, for example src/job/o1/data.c")
     parser.add_argument("--version", choices=("us", "jp"), default="us", help="the disc")
-    parser.add_argument("--out", help="the output file (not for check). With --by-tag: a folder")
-    parser.add_argument("--by-tag", action="store_true", help="json: one file for each purpose tag")
-    parser.add_argument("--data", nargs="+", help="check: also check these JSON files")
+    parser.add_argument("--out", help="the output file. For json: a folder. Not for check")
+    parser.add_argument("--data", nargs="+", help="check: also check these group files")
     parser.add_argument("--text", choices=("decoded", "raw"), default="decoded",
                         help="json and check: glyph text as decoded text (default), or as raw codes")
     parser.add_argument("--cpp", default="cpp", help="the C preprocessor (default: cpp)")
     args = parser.parse_args()
     if (args.command == "check") == bool(args.out):
         parser.error("give --out for values, json and table, and not for check")
-    if args.by_tag and args.command != "json":
-        parser.error("--by-tag is for json only")
     if args.data and args.command != "check":
         parser.error("--data is for check only")
     try:
-        source = Source(args.file, args.version, args.cpp)
         if args.command == "table":
+            source = Source(args.file, args.version, args.cpp)
             write_file(args.out, write_table(source, Image(source, read=False)))
             return 0
-        image = Image(source)
-        placed = place(source, image)
-        resolver = Resolver(source, image, placed)
         # The PS1 build needs no code map, so `values` does not change the text.
-        text = Text("raw" if args.command == "values" else args.text, source.version)
-        objects, rows = [], []
-        for name, kind, addr in placed:
-            data = image.bytes(addr, kind.size)
-            value = decode(kind, data, resolver, name)
-            row = json_value(kind, value, text, name)
-            if encode(kind, row, resolver, name, text) != data:
-                raise Error(f"{name} does not give its own bytes again")
-            objects.append((name, kind, value))
-            rows.append((name, kind, row))
+        read = Reading(args.file, args.version, args.cpp, "raw" if args.command == "values" else args.text)
         if args.command == "values":
-            write_file(args.out, write_values(source, image, objects))
+            write_file(args.out, write_values(read.source, read.image, read.objects))
             return 0
-        twin = Twin(source, resolver, args.cpp)
-        warnings = address_warnings(placed, image, twin)
-        for (name, _group), found in warnings.items():
-            more = f" More words of {name} like this: {len(found) - 1}." * (len(found) > 1)
-            print(f"gendata: warning: {found[0]}{more}", file=sys.stderr)
-        if warnings and twin.why:
-            print(f"gendata: warning: the {twin.disc} disc gives no evidence: {twin.why}", file=sys.stderr)
+        count, warnings = read.warnings()
+        for line in warnings:
+            print(line, file=sys.stderr)
         if args.command == "json":
-            if args.by_tag:
-                write_by_tag(args.out, source, image, rows, text)
-            else:
-                write_file(args.out, write_json(source, image, rows, text))
+            files = group_files(args.version, args.text, [read.part()])
+            old = {os.path.basename(p) for p in glob.glob(os.path.join(glob.escape(args.out), "*.json"))} - set(files)
+            if old:
+                raise Error(f"{min(old)} in {args.out} is from another run. Use an empty folder.")
+            for name, text in files.items():
+                write_file(os.path.join(args.out, name), text)
             return 0
         if args.data:
-            check_json(args.data, source, image, placed, resolver, text)
-        size = sum(kind.size for _n, kind, _a in placed)
-        print(f"ok: {source.path} ({source.version}): {len(placed)} objects, {size} bytes, "
-              f"{sum(map(len, warnings.values()))} words that look like addresses")
+            check_json(args.data, read.source, read.image, read.placed, read.resolver, read.text)
+        size = sum(kind.size for _n, kind, _a in read.placed)
+        print(f"ok: {read.source.path} ({args.version}): {len(read.placed)} objects, {size} bytes, "
+              f"{count} words that look like addresses")
         return 0
     except Error as e:
         print(f"gendata: {args.file}: {e}", file=sys.stderr)

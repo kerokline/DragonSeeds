@@ -20,11 +20,11 @@
 
 typedef struct json_object Json;
 
-/* One data file in memory. */
+/* The file of one group in memory: all objects with one tag, of all images. */
 typedef struct {
-    char *name;
-    const DataTable *table;
-    Json *root, *objects;
+    const char *group;
+    char name[32];
+    Json *root, *images;
 } File;
 
 /* A place in a data file, for a message. Each part knows the part around it. */
@@ -32,12 +32,15 @@ typedef struct Place {
     const struct Place *around; /* null: this is the object */
     const char *name;           /* the object or the member. Null: an element */
     size_t index;
-    const File *file; /* only for the object */
+    const File *file;  /* only for the object */
+    const char *image; /* the same */
 } Place;
 
 const GameSet *gGame;
 const char *gDataFilling;
 static const char *sFolder;
+/* One file for each group of the game, in the order of gGame->groups. */
+static File *sFiles;
 
 /* ------------------------------------------------------------- messages */
 
@@ -48,7 +51,7 @@ static size_t PlaceText(const Place *place, char *text, size_t size, const File 
 
     if (place->around == NULL) {
         *file = place->file;
-        length = snprintf(text, size, "%s", place->name);
+        length = snprintf(text, size, "%s:%s", place->image, place->name);
     } else {
         used = PlaceText(place->around, text, size, file);
         length = place->name != NULL ? snprintf(text + used, size - used, ".%s", place->name)
@@ -90,20 +93,17 @@ static void *Memory(size_t size)
 
 /* --------------------------------------------------- the tables and names */
 
-void Data_FileStem(const DataTable *table, char *stem, size_t size)
+void Data_GroupFile(const char *group, char *name, size_t size)
 {
-    const char *from = table->source;
-    size_t i, length = strlen(from);
+    size_t i, length = strlen(group);
 
-    /* "src/job/o1/data.c" gives "job_o1_data", as in gendata.py --by-tag. */
-    if (length < 7 || strncmp(from, "src/", 4) != 0 || strcmp(from + length - 2, ".c") != 0 || length - 6 >= size) {
-        Platform_Stop("The table of %s has a wrong name. This is an error of the build.", from);
+    if (length + sizeof ".json" > size) {
+        Platform_Stop("The group %s has a name that is too long. This is an error of the build.", group);
     }
-    length -= 6;
     for (i = 0; i < length; i++) {
-        stem[i] = from[4 + i] == '/' ? '_' : from[4 + i];
+        name[i] = group[i] >= 'A' && group[i] <= 'Z' ? (char)(group[i] - 'A' + 'a') : group[i];
     }
-    stem[length] = 0;
+    memcpy(name + length, ".json", sizeof ".json");
 }
 
 const DataObject *Data_FullObject(const DataObject *object)
@@ -134,24 +134,18 @@ const DataObject *Data_FullObject(const DataObject *object)
     return object;
 }
 
-/* The table of a data file with this name: STEM.json or STEM.<tag>.json. */
-static const DataTable *TableOfFile(const char *name)
+/* The object with a value from the disc that has this name, or null. */
+static const DataObject *FindFilled(const char *image, const char *name)
 {
-    char stem[128];
-    size_t i;
+    size_t i, j;
 
     for (i = 0; i < gGame->table_count; i++) {
-        size_t length;
-        const char *rest;
+        const DataTable *table = gGame->tables[i];
 
-        Data_FileStem(gGame->tables[i], stem, sizeof stem);
-        length = strlen(stem);
-        if (strncmp(name, stem, length) != 0 || name[length] != '.') {
-            continue;
-        }
-        rest = strchr(name + length + 1, '.');
-        if (rest == NULL ? strcmp(name + length, ".json") == 0 : strcmp(rest, ".json") == 0) {
-            return gGame->tables[i];
+        for (j = 0; strcmp(table->image, image) == 0 && j < table->object_count; j++) {
+            if (table->objects[j].fill && strcmp(table->objects[j].name, name) == 0) {
+                return &table->objects[j];
+            }
         }
     }
     return NULL;
@@ -282,12 +276,10 @@ static const char *TextMember(Json *tree, const char *name)
 
 static void CheckHead(const File *file)
 {
-    const DataTable *table = file->table;
     const struct {
         const char *name, *want;
     } head[] = {
-        { "format", "dragon-seeds-data" }, { "disc", table->disc },     { "image", table->image },
-        { "image_sha1", table->image_sha1 }, { "source", table->source }, { "text", "decoded" },
+        { "format", "dragon-seeds-data" }, { "disc", gGame->disc }, { "group", file->group }, { "text", "decoded" },
     };
     Json *version;
     size_t i;
@@ -296,8 +288,7 @@ static void CheckHead(const File *file)
         BadFile(file->name, "It does not have the members of a data file.");
     }
     if (!json_object_object_get_ex(file->root, "format_version", &version)
-        || !json_object_is_type(version, json_type_int) || json_object_get_int64(version) != table->format_version
-        || table->format_version != DATA_FORMAT_VERSION) {
+        || !json_object_is_type(version, json_type_int) || json_object_get_int64(version) != DATA_FORMAT_VERSION) {
         Platform_Stop("The data file %s does not have the format version %d of this program. Make the data files again.",
                       file->name, DATA_FORMAT_VERSION);
     }
@@ -311,23 +302,52 @@ static void CheckHead(const File *file)
     }
 }
 
-static int CompareNames(const void *a, const void *b)
+/* Each image of a file must be the image of the program. Each object must be one that the
+   program fills from this file. */
+static void CheckNames(const File *file)
 {
-    return strcmp(*(char *const *)a, *(char *const *)b);
+    json_object_object_foreach(file->images, image, part) {
+        const char *sha1 = TextMember(part, "image_sha1");
+        Json *objects;
+        size_t i;
+
+        for (i = 0; i < gGame->table_count && strcmp(gGame->tables[i]->image, image) != 0; i++) {
+        }
+        if (i == gGame->table_count) {
+            Platform_Stop("The data file %s has the image %s, and this program does not have it.", file->name, image);
+        }
+        if (sha1 == NULL || strcmp(sha1, gGame->tables[i]->image_sha1) != 0) {
+            Platform_Stop("The data file %s is not for this program. The \"image_sha1\" of its image %s is %s, and the "
+                          "program needs %s.", file->name, image, sha1 != NULL ? sha1 : "not there",
+                          gGame->tables[i]->image_sha1);
+        }
+        if (!json_object_object_get_ex(part, "objects", &objects) || !json_object_is_type(objects, json_type_object)) {
+            Platform_Stop("The data file %s is not correct. Its image %s has no objects.", file->name, image);
+        }
+        json_object_object_foreach(objects, name, unused) {
+            const DataObject *object = FindFilled(image, name);
+
+            (void)unused;
+            if (object == NULL) {
+                Platform_Stop("The data file %s has the object %s:%s, and this program does not have it.", file->name,
+                              image, name);
+            }
+            if (strcmp(object->tag, file->group) != 0) {
+                Platform_Stop("The data file %s has the object %s:%s. It must be in the group %s.", file->name, image,
+                              name, object->tag);
+            }
+        }
+    }
 }
 
-/* The names of all data files in the folder, in order. A JSON file that belongs
-   to no table stops the program: its objects are not in the program. */
-static char **ListFolder(size_t *count)
+/* Read each JSON file of the folder. A file that is no group of this program stops it: its
+   objects are not in the program. */
+static void ReadFolder(void)
 {
-    size_t space = 64, used = 0;
-    char **names = Memory(space * sizeof *names);
     struct dirent *entry;
     DIR *folder;
+    size_t i;
 
-    if (sFolder == NULL) {
-        Platform_Stop("The program has no folder with the game data.");
-    }
     folder = opendir(sFolder);
     if (folder == NULL) {
         Platform_Stop("The program cannot open the data folder %s: %s.", sFolder, strerror(errno));
@@ -338,25 +358,15 @@ static char **ListFolder(size_t *count)
         if (length < 5 || strcmp(entry->d_name + length - 5, ".json") != 0) {
             continue;
         }
-        if (TableOfFile(entry->d_name) == NULL) {
-            Platform_Stop("The data folder has the file %s, and this program has no objects for it. "
-                          "Is the folder for the other disc?", entry->d_name);
+        for (i = 0; i < gGame->group_count && strcmp(sFiles[i].name, entry->d_name) != 0; i++) {
         }
-        if (used == space) {
-            char **more = realloc(names, (space *= 2) * sizeof *names);
-
-            if (more == NULL) {
-                Platform_Stop("The computer has no more memory for the game data.");
-            }
-            names = more;
+        if (i == gGame->group_count) {
+            Platform_Stop("The data folder has the file %s, and this program does not use it. Make the data files again.",
+                          entry->d_name);
         }
-        names[used] = Memory(length + 1);
-        memcpy(names[used++], entry->d_name, length + 1);
+        sFiles[i].root = Parse(sFiles[i].name);
     }
     closedir(folder);
-    qsort(names, used, sizeof *names, CompareNames);
-    *count = used;
-    return names;
 }
 
 /* ------------------------------------------------------------ references */
@@ -498,8 +508,8 @@ static void CheckRange(const Place *place, const DataType *type, Json *value)
 }
 
 /*
- * Check VALUE against TYPE. If WRITE is 1, also write it to AT. The first pass
- * over an image has WRITE 0, so all checks are complete before the first write.
+ * Check VALUE against TYPE. If WRITE is 1, also write it to AT. Data_Open has WRITE 0
+ * for all objects, so all checks are complete before the first write.
  */
 static void Fill(const Place *place, const DataTable *table, const DataType *type, char *at, Json *value, int write)
 {
@@ -578,7 +588,7 @@ static void Fill(const Place *place, const DataTable *table, const DataType *typ
         return;
     }
     case DATA_ARRAY: {
-        Place element = { place, NULL, 0, NULL };
+        Place element = { place, NULL, 0, NULL, NULL };
 
         if (!json_object_is_type(value, json_type_array) || json_object_array_length(value) != type->count) {
             Bad(place, "The value is not an array of %lu elements.", (unsigned long)type->count);
@@ -605,7 +615,7 @@ static void Fill(const Place *place, const DataTable *table, const DataType *typ
         }
         for (i = 0; i < type->count; i++) {
             const DataField *field = &type->fields[i];
-            Place member = { place, field->name, 0, NULL };
+            Place member = { place, field->name, 0, NULL, NULL };
             Json *part;
 
             if (!json_object_object_get_ex(value, field->name, &part)) {
@@ -631,46 +641,35 @@ static void Fill(const Place *place, const DataTable *table, const DataType *typ
 }
 
 /* Check all objects of one table, or write them. */
-static void FillTable(const DataTable *table, const File *files, size_t file_count, int write)
+static void FillTable(const DataTable *table, int write)
 {
     size_t i, j;
 
     for (i = 0; i < table->object_count; i++) {
         const DataObject *object = &table->objects[i];
-        const File *found = NULL;
-        Place place = { NULL, object->name, 0, NULL };
-        Json *row = NULL, *other, *value;
+        Place place = { NULL, object->name, 0, NULL, table->image };
+        Json *part, *objects, *row, *value;
         const char *text;
 
         if (!object->fill) {
             continue;
         }
-        for (j = 0; j < file_count; j++) {
-            if (files[j].table == table && json_object_object_get_ex(files[j].objects, object->name, &other)) {
-                if (found != NULL) {
-                    Platform_Stop("The object %s is in two data files: %s and %s.", object->name, found->name,
-                                  files[j].name);
-                }
-                found = &files[j];
-                row = other;
-            }
+        for (j = 0; j < gGame->group_count && strcmp(sFiles[j].group, object->tag) != 0; j++) {
         }
-        if (found == NULL) {
-            Platform_Stop("No data file of %s has a value for the object %s.", table->source, object->name);
+        if (j == gGame->group_count) {
+            Platform_Stop("The object %s:%s has the group %s, and there is no such group. This is an error of the build.",
+                          table->image, object->name, object->tag);
         }
-        place.file = found;
+        if (!json_object_object_get_ex(sFiles[j].images, table->image, &part)
+            || !json_object_object_get_ex(part, "objects", &objects)
+            || !json_object_object_get_ex(objects, object->name, &row)) {
+            Platform_Stop("The data file %s has no value for the object %s:%s.", sFiles[j].name, table->image,
+                          object->name);
+        }
+        place.file = &sFiles[j];
         text = TextMember(row, "layout");
         if (text == NULL || strcmp(text, object->layout) != 0) {
             Bad(&place, "Its type is not the type in this program. Make the data files again.");
-        }
-        text = TextMember(row, "tag");
-        if (text == NULL || strcmp(text, object->tag) != 0) {
-            Bad(&place, "Its tag is not %s.", object->tag);
-        }
-        /* A file for one tag says so at its start. */
-        if (json_object_object_get_ex(found->root, "tag", &value)
-            && ((text = TextMember(found->root, "tag")) == NULL || strcmp(text, object->tag) != 0)) {
-            Bad(&place, "Its tag is not the tag of the file.");
         }
         if (!json_object_object_get_ex(row, "value", &value)) {
             Bad(&place, "It has no value.");
@@ -679,87 +678,51 @@ static void FillTable(const DataTable *table, const File *files, size_t file_cou
     }
 }
 
-/* Each object of a file must be an object that the table fills. */
-static void CheckNames(const File *file)
+void Data_Open(const char *folder)
 {
-    json_object_object_foreach(file->objects, name, unused) {
-        size_t i;
+    size_t i;
 
-        (void)unused;
-        for (i = 0; i < file->table->object_count; i++) {
-            if (file->table->objects[i].fill && strcmp(file->table->objects[i].name, name) == 0) {
-                break;
-            }
-        }
-        if (i == file->table->object_count) {
-            Platform_Stop("The data file %s has the object %s, and this program does not have it.", file->name, name);
-        }
-    }
-}
-
-void Data_SetFolder(const char *folder)
-{
     sFolder = folder;
+    sFiles = Memory(gGame->group_count * sizeof *sFiles);
+    for (i = 0; i < gGame->group_count; i++) {
+        sFiles[i].group = gGame->groups[i];
+        sFiles[i].root = NULL;
+        Data_GroupFile(gGame->groups[i], sFiles[i].name, sizeof sFiles[i].name);
+    }
+    ReadFolder();
+    for (i = 0; i < gGame->group_count; i++) {
+        if (sFiles[i].root == NULL) {
+            Platform_Stop("The data folder %s does not have the file %s.", sFolder, sFiles[i].name);
+        }
+        CheckHead(&sFiles[i]);
+        if (!json_object_object_get_ex(sFiles[i].root, "images", &sFiles[i].images)
+            || !json_object_is_type(sFiles[i].images, json_type_object)) {
+            BadFile(sFiles[i].name, "It has no images.");
+        }
+        CheckNames(&sFiles[i]);
+    }
+    /* Check each value of all images now, before the game starts. */
+    for (i = 0; i < gGame->table_count; i++) {
+        FillTable(gGame->tables[i], 0);
+    }
 }
 
 void Data_FillImage(const char *image)
 {
-    size_t name_count, i, j, table_count = 0, file_count = 0;
-    char **names = ListFolder(&name_count);
-    File *files = Memory(name_count * sizeof *files);
-    int write;
+    size_t i, table_count = 0;
 
-    gDataFilling = image;
-    for (i = 0; i < name_count; i++) {
-        const DataTable *table = TableOfFile(names[i]);
-        File *file = &files[file_count];
-
-        if (strcmp(table->image, image) != 0) {
-            continue;
-        }
-        file->name = names[i];
-        file->table = table;
-        file->root = Parse(names[i]);
-        CheckHead(file);
-        if (!json_object_object_get_ex(file->root, "objects", &file->objects)
-            || !json_object_is_type(file->objects, json_type_object)) {
-            BadFile(file->name, "It has no objects.");
-        }
-        CheckNames(file);
-        file_count++;
+    if (sFiles == NULL) {
+        Platform_Stop("The program has no folder with the game data.");
     }
+    gDataFilling = image;
     for (i = 0; i < gGame->table_count; i++) {
-        if (strcmp(gGame->tables[i]->image, image) != 0) {
-            continue;
-        }
-        table_count++;
-        for (j = 0; j < file_count && files[j].table != gGame->tables[i]; j++) {
-        }
-        if (j == file_count) {
-            char stem[128];
-
-            Data_FileStem(gGame->tables[i], stem, sizeof stem);
-            Platform_Stop("The data folder %s does not have the file %s.json.", sFolder, stem);
+        if (strcmp(gGame->tables[i]->image, image) == 0) {
+            table_count++;
+            FillTable(gGame->tables[i], 1);
         }
     }
     if (table_count == 0) {
         Platform_Stop("The program has no image with the name %s.", image);
     }
-    /* The first pass checks all files of the image. The second pass writes. */
-    for (write = 0; write <= 1; write++) {
-        for (i = 0; i < gGame->table_count; i++) {
-            if (strcmp(gGame->tables[i]->image, image) == 0) {
-                FillTable(gGame->tables[i], files, file_count, write);
-            }
-        }
-    }
-    for (i = 0; i < file_count; i++) {
-        json_object_put(files[i].root);
-    }
-    for (i = 0; i < name_count; i++) {
-        free(names[i]);
-    }
-    free(files);
-    free(names);
     gDataFilling = NULL;
 }

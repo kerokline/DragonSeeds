@@ -90,8 +90,9 @@ the result in the doc it belongs to.
    - A difference from the retail game needs an entry in
      [`DIVERGENCE.md`](DIVERGENCE.md).
    - One program has the two discs since 2026-12-24 (`native-plan.md`, "7. One
-     program for the two discs"). Next: the groups of objects over all images.
-     Then the launcher (PLAN, phase 6). The player still needs Python, the repo
+     program for the two discs"), and one data file for each group of objects ("8. The
+     groups of objects"). Next: the launcher (PLAN, phase 6). The place of its cache
+     is not decided ([`native-data.md`](native-data.md), "Decisions"). The player still needs Python, the repo
      and `make extract` to make the data files: the program cannot make them from
      the disc.
    - Declarations still disagree between files: 108 of 555 shared functions
