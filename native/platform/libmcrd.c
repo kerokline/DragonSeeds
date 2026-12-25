@@ -23,6 +23,7 @@
 
 #include "card_bios.h"
 #include "card_file.h"
+#include "disc_version.h"
 #include "frame_clock.h"
 #include "interrupts.h"
 #include "libmcrd.h"
@@ -238,11 +239,7 @@ enum { DATA_START, DATA_WAIT, DATA_BEFORE_START };
    for each sector, and it needs more time. */
 static int DataStep(int *state, void (*start)(int offset, u8 *data, int size))
 {
-#ifdef VERSION_JP
-    int size = CARD_SECTOR_SIZE;
-#else
-    int size = sSize;
-#endif
+    int size = Version_IsJp() ? CARD_SECTOR_SIZE : sSize;
     int event;
 
     if (*state == DATA_BEFORE_START) {
@@ -266,16 +263,16 @@ static int DataStep(int *state, void (*start)(int offset, u8 *data, int size))
         }
         return End(ResultOf(event));
     }
-#ifdef VERSION_JP
-    sDataTries = 0;
-    sOffset += CARD_SECTOR_SIZE;
-    sData += CARD_SECTOR_SIZE;
-    sSize -= CARD_SECTOR_SIZE;
-    if (sSize > 0) {
-        *state = DATA_START;
-        return 0;
+    if (Version_IsJp()) {
+        sDataTries = 0;
+        sOffset += CARD_SECTOR_SIZE;
+        sData += CARD_SECTOR_SIZE;
+        sSize -= CARD_SECTOR_SIZE;
+        if (sSize > 0) {
+            *state = DATA_START;
+            return 0;
+        }
     }
-#endif
     return End(RESULT_GOOD);
 }
 
@@ -307,11 +304,9 @@ static int FileStep(int *state, CardStep step)
         }
         sDataTries = 0;
         Push(step);
-#ifndef VERSION_JP
-        if (step == WriteStep) {
+        if (step == WriteStep && !Version_IsJp()) {
             sStack[sTop].state = DATA_BEFORE_START; /* the US library writes one step later */
         }
-#endif
         *state = FILE_CLOSE;
         return 0;
     default:
@@ -596,13 +591,12 @@ int Psx_MemCardGetDirentry(int channel, const char *pattern, u8 *entries, int *c
             }
             event = CardBios_TakeEvent(CARD_FROM_DRIVER);
             if (event == CARD_EVENT_END) {
-#ifdef VERSION_JP
-                /* The card has no file. The JP library reads the directory then, and it does
-                   not set COUNT. */
-                return AcceptAndWait(channel);
-#else
+                if (Version_IsJp()) {
+                    /* The card has no file. The JP library reads the directory then, and it does
+                       not set COUNT. */
+                    return AcceptAndWait(channel);
+                }
                 break;
-#endif
             }
             if (++tries >= WAIT_TRIES) {
                 return AcceptAndWait(channel);

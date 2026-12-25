@@ -19,6 +19,7 @@
 #include "cd_reads.h"
 #include "data_load.h"
 #include "disc_image.h"
+#include "disc_version.h"
 #include "overlay.h"
 #include "platform.h"
 #include "sha1.h"
@@ -56,20 +57,20 @@ static void ReadStarts(const CdRead *read)
     if (read->buffer != sMemory) {
         return;
     }
-    for (i = 0; i < gDataImageCount; i++) {
-        if (FindOverlay(gDataImages[i], &file) && file.sector == read->sector) {
+    for (i = 0; i < gGame->image_count; i++) {
+        if (FindOverlay(gGame->images[i], &file) && file.sector == read->sector) {
             break;
         }
     }
-    if (i == gDataImageCount) {
+    if (i == gGame->image_count) {
         Platform_Stop("The game loaded sector %d of the disc as an overlay. No overlay starts there.",
                       read->sector);
     }
     if (read->count != (int)((file.size + DISC_SECTOR_SIZE - 1) / DISC_SECTOR_SIZE) || file.size > OVERLAY_ROOM) {
         Platform_Stop("The game loaded %d sectors of the overlay %s. The file has %u bytes.", read->count,
-                      gDataImages[i], file.size);
+                      gGame->images[i], file.size);
     }
-    sImage = gDataImages[i];
+    sImage = gGame->images[i];
     sCurrent = NULL;
     sSize = file.size;
 }
@@ -89,10 +90,10 @@ static void ReadEnds(const CdRead *read)
     Sha1Start(&sha);
     Sha1Add(&sha, sMemory, sSize);
     Sha1End(&sha, is);
-    for (i = 0; i < gDataTableCount; i++) {
-        if (strcmp(gDataTables[i]->image, image) == 0 && strcmp(gDataTables[i]->image_sha1, is) != 0) {
+    for (i = 0; i < gGame->table_count; i++) {
+        if (strcmp(gGame->tables[i]->image, image) == 0 && strcmp(gGame->tables[i]->image_sha1, is) != 0) {
             Platform_Stop("The overlay %s of this disc is not the one that this program knows. "
-                          "Its SHA-1 is %s. It must be %s.", image, is, gDataTables[i]->image_sha1);
+                          "Its SHA-1 is %s. It must be %s.", image, is, gGame->tables[i]->image_sha1);
         }
     }
     Data_FillImage(image);
@@ -106,6 +107,6 @@ const char *Overlay_Current(void)
 
 void Overlay_Start(void)
 {
-    Ps1_SetPlace(OVERLAY_ADDRESS, sMemory);
+    Ps1_SetPlace(Version_Get()->overlay_address, sMemory);
     Cd_SetReadListeners(ReadStarts, ReadEnds);
 }

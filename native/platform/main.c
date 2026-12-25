@@ -1,8 +1,9 @@
 /*
  * The start of the native program.
  *
- * The build gives GAME_ENTRY: the name of the main function of the game, with
- * the prefix of its disc.
+ * The program has the game of the two discs. The build compiles the game C one time for
+ * each disc, and tools/native/names.py gives each name the prefix us_ or jp_. The disc of
+ * the player selects the game.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,6 +12,7 @@
 #include "card_file.h"
 #include "data_load.h"
 #include "disc_image.h"
+#include "disc_version.h"
 #include "display.h"
 #include "frame_clock.h"
 #include "gpu.h"
@@ -26,17 +28,63 @@
 
 #define EXIT_WRONG_OPTIONS 2
 
-void GAME_ENTRY(void);
+void us_Game_Main(void);
+void jp_Game_Main(void);
+
+/* In the order of gDiscVersions. */
+static const struct {
+    const GameSet *game;
+    void (*start)(void);
+} sGames[DISC_VERSION_COUNT] = {
+    { &gGame_us, us_Game_Main },
+    { &gGame_jp, jp_Game_Main },
+};
+static void (*sStart)(void);
+
+/* The result is 0 if there is no such disc. */
+static int SelectGame(const char *disc)
+{
+    size_t i;
+
+    if (!Version_Select(disc)) {
+        return 0;
+    }
+    for (i = 0; i < DISC_VERSION_COUNT; i++) {
+        if (strcmp(sGames[i].game->disc, disc) == 0) {
+            gGame = sGames[i].game;
+            sStart = sGames[i].start;
+            return 1;
+        }
+    }
+    Platform_Stop("The program has no game for the disc %s. This is an error of the build.", disc);
+}
+
+/* The boot file tells which disc it is (docs/discs.md). */
+static void SelectGameOfDisc(const char *path)
+{
+    DiscFile boot;
+    size_t i;
+
+    for (i = 0; i < DISC_VERSION_COUNT; i++) {
+        if (Disc_FindFile(gDiscVersions[i].boot_file, &boot)) {
+            SelectGame(gDiscVersions[i].name);
+            return;
+        }
+    }
+    Platform_Stop("The disc %s is not a disc of Dragon Seeds. The program needs the disc with the file %s (US)\n"
+                  "or the file %s (JP).", path, &gDiscVersions[0].boot_file[1], &gDiscVersions[1].boot_file[1]);
+}
 
 static void PrintHelp(FILE *out)
 {
     fprintf(out,
-            "dragon-seeds-%s --data FOLDER --disc DISC [--sound-log FILE] [--gpu-log FILE]\n"
+            "dragon-seeds --data FOLDER --disc DISC [--sound-log FILE] [--gpu-log FILE]\n"
             "                [--window] [--input FILE] [--frames COUNT] [--picture FILE] [--wave FILE]\n"
             "                [--card1 FILE] [--card2 FILE] [--state FILE [--state-passes PASSES]]\n"
             "                [--media FILE [--media-passes PASSES] [--media-times FILE [--media-late COUNT]]]\n"
             "    Start the game with the data files in FOLDER. DISC is the .cue file of your\n"
-            "    disc, or its .bin file.\n"
+            "    disc, or its .bin file. It can be the US disc or the JP disc. The data files must\n"
+            "    come from the same disc.\n"
             "    With --wave, the program writes its sound to FILE, a WAV file.\n"
             "    With --sound-log, it writes each call of a sound function to FILE.\n"
             "    With --gpu-log, it writes each word for the GPU to FILE.\n"
@@ -66,18 +114,18 @@ static void PrintHelp(FILE *out)
             "    With --frames, the program ends after COUNT frames. An input file can also\n"
             "    end the program. With --picture, it then writes the picture of the screen\n"
             "    to FILE, a BMP file.\n"
-            "dragon-seeds-%s --check-data FOLDER --out OUTPUT\n"
+            "dragon-seeds --check-data FOLDER --check-disc us|jp --out OUTPUT\n"
             "    Load the data files in FOLDER, and write the objects of the program to\n"
             "    OUTPUT. nativedata.py check uses this option. The game does not start.\n"
-            "dragon-seeds-%s --help\n"
+            "dragon-seeds --help\n"
             "    Show this text.\n"
             "\n"
             "The data files come from your disc. The program does not include them.\n"
-            "To make them, run these commands in the folder of the repo:\n"
-            "    make extract VERSION=%s\n"
-            "    python3 tools/native/nativedata.py json --version %s\n"
-            "The second command writes them to build/%s/native/data.\n",
-            gDataDisc, gDataDisc, gDataDisc, gDataDisc, gDataDisc, gDataDisc);
+            "To make them, run these commands in the folder of the repo. For the JP disc, write jp\n"
+            "in place of us:\n"
+            "    make extract VERSION=us\n"
+            "    python3 tools/native/nativedata.py json --version us\n"
+            "The second command writes them to build/us/native/data.\n");
 }
 
 /* The log of the GPU: the port, 0 or 1, and the word. The media file gets the words too. */
@@ -152,17 +200,17 @@ static FILE *OpenLog(const char *path)
 
 int main(int argc, char **argv)
 {
-    const char *data = NULL, *check = NULL, *out = NULL, *soundLog = NULL, *disc = NULL, *gpuLog = NULL;
+    const char *data = NULL, *check = NULL, *checkDisc = NULL, *out = NULL, *soundLog = NULL, *disc = NULL, *gpuLog = NULL;
     const char *wave = NULL, *state = NULL, *statePasses = NULL, *media = NULL;
     const char *mediaPasses = NULL, *mediaTimes = NULL, *mediaLate = NULL;
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
-    DiscFile boot;
     int i;
 
     Platform_CheckHost();
     for (i = 1; i < argc; i++) {
         const char **value = strcmp(argv[i], "--data") == 0         ? &data
                              : strcmp(argv[i], "--check-data") == 0 ? &check
+                             : strcmp(argv[i], "--check-disc") == 0 ? &checkDisc
                              : strcmp(argv[i], "--out") == 0        ? &out
                              : strcmp(argv[i], "--sound-log") == 0  ? &soundLog
                              : strcmp(argv[i], "--gpu-log") == 0    ? &gpuLog
@@ -196,8 +244,8 @@ int main(int argc, char **argv)
         }
         *value = argv[++i];
     }
-    if ((check != NULL) != (out != NULL) || (check != NULL && data != NULL)) {
-        fputs("Use --check-data and --out together, and without --data.\n\n", stderr);
+    if ((check != NULL) != (out != NULL) || (check != NULL) != (checkDisc != NULL) || (check != NULL && data != NULL)) {
+        fputs("Use --check-data, --check-disc and --out together, and without --data.\n\n", stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
@@ -231,6 +279,10 @@ int main(int argc, char **argv)
         return EXIT_WRONG_OPTIONS;
     }
     if (check != NULL) {
+        if (!SelectGame(checkDisc)) {
+            fprintf(stderr, "The disc %s is not correct. Give us or jp.\n", checkDisc);
+            return EXIT_WRONG_OPTIONS;
+        }
         Data_Check(check, out);
         return 0;
     }
@@ -244,6 +296,9 @@ int main(int argc, char **argv)
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
+    /* First, because the state file and the media file have the name of the disc. */
+    Disc_Open(disc);
+    SelectGameOfDisc(disc);
     if (soundLog != NULL) {
         Sound_SetLog(OpenLog(soundLog));
     }
@@ -281,11 +336,6 @@ int main(int argc, char **argv)
     if (frames != NULL || input != NULL || sHasWindow) {
         Clock_SetHostFrame(NextHostFrame);
     }
-    Disc_Open(disc);
-    if (!Disc_FindFile(DISC_BOOT_FILE, &boot)) {
-        Platform_Stop("The disc %s is not correct. This program needs the disc with the file %s.", disc,
-                      &DISC_BOOT_FILE[1]);
-    }
     if (sHasWindow) {
         Window_Open(input == NULL);
     }
@@ -297,6 +347,6 @@ int main(int argc, char **argv)
     Data_SetFolder(data);
     Data_FillImage("exe");
     Overlay_Start();
-    GAME_ENTRY();
+    sStart();
     Platform_Stop("The main function of the game returned. This is an error.");
 }

@@ -24,6 +24,7 @@
 #include "platform.h"
 #include "sound.h"
 #include "spu.h"
+#include "test_disc.h"
 
 void Psx_SsInit(void);
 void Psx_SsSetTableSize(void *table, int sequences, int parts);
@@ -376,8 +377,9 @@ int main(int argc, char **argv)
     char word[32];
     FILE *file;
 
+    TakeDisc(&argc, &argv);
     if (argc != 2) {
-        fputs("Use this command:\n    sound-replay FILE\n", stderr);
+        fputs("Use this command:\n    sound-replay us|jp FILE\n", stderr);
         return 2;
     }
     file = fopen(argv[1], "r");

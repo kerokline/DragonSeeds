@@ -5,8 +5,8 @@ Status: milestones 1 to 4 are **done and measured** on both discs
 the line names. A line that says **guess** has no measurement.
 
 This is step 3 of "The order of work" in [`native-data.md`](native-data.md):
-one native program for each disc that runs. There is one for the US disc
-(`SLUS_007.34`) and one for the JP disc (`SLPS_015.14`).
+one native program for each disc that runs. Since 2026-12-24 the two are one
+program ("7. One program for the two discs"), and the commands here are for it.
 
 ## What "runs" means
 
@@ -50,9 +50,9 @@ program stops at the first library call that is not complete. `make` and
 minutes.
 
 ```
-cmake -S native -B build/native/us/gcc -G Ninja -DCMAKE_C_COMPILER=gcc
-cmake --build build/native/us/gcc
-build/native/us/gcc/dragon-seeds-us
+cmake -S native -B build/native/gcc -G Ninja -DCMAKE_C_COMPILER=gcc
+cmake --build build/native/gcc
+build/native/gcc/dragon-seeds
 ```
 
 - The program links with GCC 15.2 and clang 21.1.8 in WSL, and with clang
@@ -96,8 +96,7 @@ Warnings of the host compilers (GCC): 147 casts of a pointer to an integer,
   functions that the game calls stop, with their PsyQ names. Decided: the
   platform layer gets these 5 functions. See "Decisions".
 
-**JP links too (measured 2026-12-23, JP `SLPS_015.14`).** Add
-`-DGAME_VERSION=jp` to the first `cmake` command. 571 C files: exe 148, CM
+**JP links too (measured 2026-12-23, JP `SLPS_015.14`).** 571 C files: exe 148, CM
 19, DM 59, O1 6, SM 184, TM 21, VM 22 and VS 112. The program links with the
 same three compilers, and it stops at `EnterCriticalSection` with exit code
 3. The cause of the first stop of `names.py` was a JP name for the VS object
@@ -142,8 +141,8 @@ agrees with the input for all 52 data files.
 
 ```
 python3 tools/native/nativedata.py json --version us
-build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue>
-python3 tools/native/nativedata.py check --version us --program build/native/us/gcc/dragon-seeds-us
+build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue>
+python3 tools/native/nativedata.py check --version us --program build/native/gcc/dragon-seeds
 ```
 
 - `native/platform/data_load.c` is the loader of the contract. It reads all
@@ -228,8 +227,8 @@ objects below.
 
 ```
 python3 tools/native/spike.py --version us --cc clang
-cmake -S native -B build/native/us/gcc -G Ninja -DCMAKE_C_COMPILER=gcc
-cmake --build build/native/us/gcc
+cmake -S native -B build/native/gcc -G Ninja -DCMAKE_C_COMPILER=gcc
+cmake --build build/native/gcc
 ```
 
 - `make` and `make VERSION=jp` print `OK` for all eight images. 82 C files
@@ -345,9 +344,9 @@ the first results.
 `SLUS_007.34`, JP `SLPS_015.14`).** One lane, 36 minutes.
 
 ```
-cmake -S native -B build/native/us/gcc -G Ninja -DCMAKE_C_COMPILER=gcc -DRAND_RECORD=build/native/rand-us.txt
-cmake --build build/native/us/gcc
-ctest --test-dir build/native/us/gcc
+cmake -S native -B build/native/gcc -G Ninja -DCMAKE_C_COMPILER=gcc -DRECORDS=$PWD/build/native
+cmake --build build/native/gcc
+ctest --test-dir build/native/gcc
 ```
 
 - The program runs past `EnterCriticalSection` and `ResetCallback`. It stops
@@ -371,8 +370,8 @@ ctest --test-dir build/native/us/gcc
 | US | 4,000 | 3,980 | 0 |
 | JP | 4,000 | 3,984 | 0 |
 
-- The records stay in `build/` (CLAUDE.md, rule 1). Give one to CMake with
-  `-DRAND_RECORD=<file>`. Without it, CTest does not have the `rand` test.
+- The records stay in `build/` (CLAUDE.md, rule 1). Give their folder to CMake with
+  `-DRECORDS=<folder>`. Without it, CTest does not have the `rand` test.
 - **The frame clock** (`native/platform/frame_clock.c`). Time passes only in
   `Clock_Step`, which is one vertical blank. The clock never reads the time
   of the host. `VSync` calls it until the frame that the game waits for. One
@@ -416,8 +415,8 @@ ctest --test-dir build/native/us/gcc
 on the same day ("The sound" below): `libsnd.c` has its state of the VABs now.
 
 ```
-build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --sound-log sound.txt
-ctest --test-dir build/native/us/gcc
+build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue> --sound-log sound.txt
+ctest --test-dir build/native/gcc
 ```
 
 - `native/platform/sound_no_device.c` has the 28 functions of LIBSND that the
@@ -447,8 +446,8 @@ ctest --test-dir build/native/us/gcc
 - The run goes from the boot to the load of the demo battle. The game closes
   the music there, and it loads three VABs after that. So the record also
   checks the use of sound memory that became free.
-- The records stay in `build/` (CLAUDE.md, rule 1). Give one to CMake with
-  `-DSOUND_RECORD=<file>`. Without it, CTest does not have the test
+- The records stay in `build/` (CLAUDE.md, rule 1). Give their folder to CMake with
+  `-DRECORDS=<folder>`. Without it, CTest does not have the test
   `sound-record`.
 - **A missing argument in the matched C.** `SsVabTransBody` has two parameters:
   the body and the number of the VAB. `Snd_LoadBgm` (`src/main/800187F4.c`) and
@@ -474,7 +473,7 @@ ctest --test-dir build/native/us/gcc
 US `SLUS_007.34`, JP `SLPS_015.14`).**
 
 ```
-ctest --test-dir build/native/us/gcc -R picture
+ctest --test-dir build/native/gcc -R picture
 ```
 
 - The program runs through the start of the pads, the cards and the display. It
@@ -511,7 +510,8 @@ ctest --test-dir build/native/us/gcc -R picture
 
 - The compare also has 21 objects of LIBGS, the GTE control registers, and each
   pixel of the VRAM at the end. The records stay in `build/` (CLAUDE.md, rule 1).
-  Give one to CMake with `-DPICTURE_RECORD=<file>`.
+  Give their folder to CMake with
+  `-DRECORDS=<folder>`.
 - **An object that was too small.** `D_800972D8` had the type `RECT` (8 bytes), and
   `PutDispEnv` reads and writes 0x14 bytes there. On a host that write goes into
   the next object. The type is `DISPENV` now, and `src/main/80015520.c` still
@@ -542,10 +542,10 @@ JP `SLPS_015.14`).**
 
 ```
 python tools/disc.py ls --hash <cue> > build/native/disc-us.txt
-cmake -S native -B build/native/us/gcc -G Ninja -DCMAKE_C_COMPILER=gcc -DDISC=<cue> -DDISC_LIST=build/native/disc-us.txt -DFILES_RECORD=build/native/files-us.txt
-cmake --build build/native/us/gcc
-ctest --test-dir build/native/us/gcc -R files
-build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue>
+cmake -S native -B build/native/gcc -G Ninja -DCMAKE_C_COMPILER=gcc -DDISC_US=<cue> -DRECORDS=$PWD/build/native
+cmake --build build/native/gcc
+ctest --test-dir build/native/gcc -R files
+build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue>
 ```
 
 - The program reads the disc of the player: `--disc` names the `.cue` file or the
@@ -608,7 +608,7 @@ build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue>
 
 ```
 DS_DISC=us DS_END=overlay DS_OUT=build/native/loop-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/picture_record.lua
-build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --gpu-log build/native/gpu-us.log
+build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue> --gpu-log build/native/gpu-us.log
 python3 tools/native/gpulog.py build/native/loop-us.txt build/native/gpu-us.log
 ```
 
@@ -642,7 +642,7 @@ python3 tools/native/gpulog.py build/native/loop-us.txt build/native/gpu-us.log
 
 ```
 DS_DISC=us DS_END=movie DS_OUT=build/native/movie-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/picture_record.lua
-build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --gpu-log build/native/gpu-us.log
+build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue> --gpu-log build/native/gpu-us.log
 python3 tools/native/gpulog.py build/native/movie-us.txt build/native/gpu-us.log
 ```
 
@@ -682,9 +682,9 @@ python3 tools/native/gpulog.py build/native/movie-us.txt build/native/gpu-us.log
 
 ```
 DS_DISC=us DS_END=loading DS_OUT=build/native/loading-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/picture_record.lua
-build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --gpu-log build/native/gpu-us.log
+build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue> --gpu-log build/native/gpu-us.log
 python3 tools/native/gpulog.py build/native/loading-us.txt build/native/gpu-us.log
-build/native/us/gcc/movie-test frames <folder> <cue>
+build/native/gcc/movie-test us frames <folder> <cue>
 ```
 
 - The program plays the movie to its end. It stops at `GetTPage`, which
@@ -722,7 +722,7 @@ build/native/us/gcc/movie-test frames <folder> <cue>
 - **Not a proof against a PS1.** The rounding of the MDEC is not fully known (psx-spx,
   "MDEC Decompression"). A record of the pixels from a PS1 can settle it.
 - **Tests.** `movie-test` has invented frames, five stops, and the compare of the codes
-  (`-DMOVIE_RECORD=<file>`). All 38 tests pass with GCC in WSL, with the sanitizers of
+  (`-DRECORDS=<folder>`). All 38 tests pass with GCC in WSL, with the sanitizers of
   clang, and with clang on Windows, for both discs.
 - **Stops.** Frames of version 3, pixels of 15 bits, a block with the scale 0, and a stream
   with no movie. No code of the two discs uses them in the movie.
@@ -736,10 +736,10 @@ build/native/us/gcc/movie-test frames <folder> <cue>
 DS_DISC=us DS_END=title DS_PASSES=100 DS_OUT=build/native/title-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/picture_record.lua
 DS_DISC=us DS_SEED=1 DS_OUT=build/native/gpu-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/gpu_record.lua
 DS_DISC=us DS_OUT=build/native/sort-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/sort_record.lua
-build/native/us/gcc/picture-test replay build/native/title-us.txt
-build/native/us/gcc/picture-test draw build/native/gpu-us.txt
-build/native/us/gcc/picture-test sort build/native/sort-us.txt
-build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --frames 361 --picture build/native/screen.bmp
+build/native/gcc/picture-test us replay build/native/title-us.txt
+build/native/gcc/picture-test us draw build/native/gpu-us.txt
+build/native/gcc/picture-test us sort build/native/sort-us.txt
+build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue> --frames 361 --picture build/native/screen.bmp
 ```
 
 - The program draws "now loading", loads `JOB/DM.X` again, and does all of `Title_Load`. It
@@ -888,7 +888,7 @@ python3 tools/native/gpulog.py build/native/full-us.txt <the file of --gpu-log>
 ```sh
 DS_DISC=us DS_INPUT=native/tests/menus-us.txt DS_OUT=build/native/pad-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -portable <settings folder> -iso <cue> -dofile tools/native/pad_record.lua
 DS_DISC=us DS_END=input DS_FRAMES=12000 DS_INPUT=native/tests/menus-us.txt DS_OUT=build/native/input-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -portable <settings folder> -iso <cue> -dofile tools/native/picture_record.lua
-build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --input native/tests/menus-us.txt --gpu-log build/native/gpu-us.log
+build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue> --input native/tests/menus-us.txt --gpu-log build/native/gpu-us.log
 python3 tools/native/gpulog.py build/native/input-us.txt build/native/gpu-us.log
 ```
 
@@ -945,7 +945,7 @@ python3 tools/native/gpulog.py build/native/input-us.txt build/native/gpu-us.log
   it stops at `GsInitCoordinate2`, on the two discs. The options open. Continue, trade
   and the two VS modes open, and ask for a memory card.
 - **Tests.** `input-test` has invented input, nine stops and the two records
-  (`-DPAD_RECORD=<file>`, `-DDUALSHOCK_RECORD=<file>`). All 57 tests pass with GCC and clang
+  (`-DRECORDS=<folder>`). All 57 tests pass with GCC and clang
   in WSL. The 55 tests that ran with clang on Windows pass too. The new test and a run
   of the menus have no error with the sanitizers of clang. All of this is for the two discs.
 - **After an update of `main`,** run `nativedata.py json` again if a function has a new name.
@@ -964,7 +964,7 @@ python3 tools/native/gpulog.py build/native/input-us.txt build/native/gpu-us.log
 #### The window, and the controllers of the host (done 2026-12-23, US and JP)
 
 ```sh
-build/native/us/gcc/dragon-seeds-us --window --data build/us/native/data --disc <cue>
+build/native/gcc/dragon-seeds --window --data build/us/native/data --disc <cue>
 ```
 
 - **The option `--window`** opens a window (`native/platform/window.c`, SDL3 3.4.22). Without
@@ -1020,9 +1020,9 @@ build/native/us/gcc/dragon-seeds-us --window --data build/us/native/data --disc 
 
 ```sh
 DS_DISC=us DS_OUT=build/native/model-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/model_record.lua
-build/native/us/gcc/model-test record build/native/model-us.txt
+build/native/gcc/model-test us record build/native/model-us.txt
 DS_DISC=us DS_END=input DS_FRAMES=20000 DS_INPUT=native/tests/demo-us.txt DS_OUT=build/native/demo-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -portable <settings folder> -iso <cue> -dofile tools/native/picture_record.lua
-build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --input native/tests/demo-us.txt --gpu-log build/native/demo-us.gpu
+build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue> --input native/tests/demo-us.txt --gpu-log build/native/demo-us.gpu
 python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
 ```
 
@@ -1115,7 +1115,7 @@ python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
   table for a point that it does not draw. `8009FCE0.c` and `800C0508.c` go from one row of a
   table to the next one.
 - **Tests.** `model-test` has the check with invented values, eight stops, and the compare
-  (`-DMODEL_RECORD=<file>`). All 69 tests pass with GCC and clang in WSL, with the sanitizers
+  (`-DRECORDS=<folder>`). All 69 tests pass with GCC and clang in WSL, with the sanitizers
   of clang, and with clang on Windows, for the two discs.
 - **Stops.** Divided primitives (bits 9 to 11 of an attribute), a depth outside the ordering
   table, a model outside the PS1 memory, a model with no `GsLinkObject4`, and more than 32
@@ -1132,7 +1132,7 @@ python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
 #### The memory card (done 2026-12-23, US and JP)
 
 ```sh
-build/native/us/gcc/dragon-seeds-us --window --data build/us/native/data --disc <cue> --card1 <card file>
+build/native/gcc/dragon-seeds --window --data build/us/native/data --disc <cue> --card1 <card file>
 DS_DISC=us DS_CALLS=native/tests/card-calls-a.txt DS_OUT=build/native/card-us-a.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -portable <settings folder> -iso <cue> -dofile tools/native/card_record.lua
 ```
 
@@ -1202,7 +1202,7 @@ DS_DISC=us DS_CALLS=native/tests/card-calls-a.txt DS_OUT=build/native/card-us-a.
   `make` gives the retail bytes for all 8 images of each disc. The library still stops the
   program with a message if it gets a cut address.
 - **Tests.** `card-test` has the states of the library, twelve stops and the two records
-  (`-DCARD_RECORDS=<folder>`). All 65 tests that need no record pass with GCC and clang in WSL.
+  (`-DRECORDS=<folder>`). All 65 tests that need no record pass with GCC and clang in WSL.
   All 72 tests pass with clang on Windows. The replays have no error with the sanitizers of
   clang. The two menu files have 0 differences from the records, as before. All of this is for
   the two discs.
@@ -1225,10 +1225,10 @@ DS_DISC=us DS_CALLS=native/tests/card-calls-a.txt DS_OUT=build/native/card-us-a.
 #### The sound (done 2026-12-23, US and JP)
 
 ```sh
-build/native/us/gcc/dragon-seeds-us --window --data build/us/native/data --disc <cue>
-build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --input native/tests/menus-us.txt --wave build/native/us.wav
+build/native/gcc/dragon-seeds --window --data build/us/native/data --disc <cue>
+build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue> --input native/tests/menus-us.txt --wave build/native/us.wav
 DS_DISC=us DS_INPUT=native/tests/menus-us.txt DS_OUT=build/native/spu-us.txt pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -iso <cue> -dofile tools/native/spu_record.lua
-build/native/us/gcc/sound-replay build/native/spu-us.txt
+build/native/gcc/sound-replay us build/native/spu-us.txt
 ```
 
 - The window plays the sound effects, the music, the sound of the CD and the reverb. The
@@ -1294,7 +1294,7 @@ build/native/us/gcc/sound-replay build/native/spu-us.txt
 - **Tests.** After the merge with the 3D part and the memory card, all 79 tests that need no
   other record pass with GCC and clang in WSL, and with clang on Windows, for the two discs.
   They include `spu-test`, `sound-test`, and `sound-replay` with the first four records above
-  (`-DSPU_RECORDS=<file>;<file>`). The replays of the battles ran on Windows only. The address and undefined-behavior checks of clang
+  (`-DRECORDS=<folder>`). The replays of the battles ran on Windows only. The address and undefined-behavior checks of clang
   report nothing for the three.
 - **Stops.** A tick mode that is not 1, more than one part for each sequence, controllers that
   change a sound bank or call a function of the game, a CD sound in another form, and the interrupt
@@ -1402,7 +1402,7 @@ The program has the four, and the tool for the compare is ready:
 
 ```sh
 DS_DISC=us DS_INPUT=native/tests/demo-us.txt DS_OUT=build/native/demo-us.emu pcsx-redux.exe -no-ui -interpreter -debugger -fastboot -run -portable <settings folder> -iso <cue> -dofile tools/native/state_record.lua
-build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --input native/tests/demo-us.txt --state build/native/demo-us.nat
+build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue> --input native/tests/demo-us.txt --state build/native/demo-us.nat
 python3 tools/native/state.py build/native/demo-us.nat build/native/demo-us.emu
 ```
 
@@ -1458,7 +1458,7 @@ python3 tools/native/state.py build/native/demo-us.nat build/native/demo-us.emu
 ```sh
 python3 tools/native/card_make.py --version us --player 1 build/native/card-us-1.mcd
 python3 tools/native/card_make.py --version us --player 2 build/native/card-us-2.mcd
-build/native/us/gcc/dragon-seeds-us --data build/us/native/data --disc <cue> --input native/tests/trade-us.txt --card1 <copy of card 1> --card2 <copy of card 2> --state build/native/trade-us.nat
+build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue> --input native/tests/trade-us.txt --card1 <copy of card 1> --card2 <copy of card 2> --state build/native/trade-us.nat
 ```
 
 - **The cards.** `card_make.py` makes a card with an invented save. The two sides write on their
@@ -1743,6 +1743,54 @@ The reports go to `build/native/media/`, with a picture of the largest differenc
 Milestones 1 to 5 are done for JP too (2026-12-24). The platform layer is the same.
 The JP C has its own BSS files and its own text.
 
+### 7. One program for the two discs
+
+```sh
+cmake -S native -B build/native/gcc -G Ninja -DCMAKE_C_COMPILER=gcc -DRECORDS=$PWD/build/native -DDISC_US=<cue> -DDISC_JP=<cue>
+cmake --build build/native/gcc
+build/native/gcc/dragon-seeds --window --data build/us/native/data --disc <US cue>
+build/native/gcc/dragon-seeds --window --data build/jp/native/data --disc <JP cue>
+```
+
+This is the first half of step 5 of "The order of work" in [`native-data.md`](native-data.md)
+(done 2026-12-24, US and JP). The groups of objects are not done.
+
+- **The game C** is compiled one time for each disc. `names.py --prefix` gives each name `us_` or
+  `jp_`. No file of `src/` changed, and the game C has no run-time test for the disc.
+- **The choice.** The boot file on the disc selects the game (`main.c`). The data files must come
+  from the same disc. If not, the program stops with a message.
+- **The platform layer** is compiled one time. The two PsyQ versions differ in LIBSND, LIBPAD and
+  LIBMCRD, and it asks `Version_IsJp` there (`disc_version.h`). It does not use `VERSION_JP`.
+- **No shared state.** The US game has 588 object files with 4,619 global names, and the JP game has
+  580 with 4,547 (`llvm-nm`, clang on Windows). No name is in the two games, and no game refers to
+  the other one. The two games use the same seven library objects of `psyq_data.c`. Only one game
+  runs in one start of the program.
+- **The tests** have the name of the disc: `us-sound-state` and `jp-sound-state`. The first word
+  of a test program is the disc.
+- **The check.** The programs of before this change, one for each disc, ran the 54 input files of
+  `native/tests/`, and so did the one program. These files are
+  the same, byte for byte, in all 54 runs: the GPU words and pictures (`--media`), the sound calls,
+  the sound (`--wave`), the last picture, and the memory cards at the end.
+- **The state files** are the same in 32 runs. In the other 22, only one kind of word differs: the high
+  half of a texture word in a GPU packet. The game does not write it and the GPU does not use it
+  (`FREE_HALVES` in `tools/native/state.py`), so it holds an old value of the host memory. A check
+  of each word that differs found no other place. So a compare of two programs byte for byte must
+  permit these halves.
+- **What this check proves.** The one program does the same as the two programs before it. So the
+  compares with the emulator (milestone 5) are true for it too, with the same known differences.
+  `media_run.py` ran again for three of them. `menus-us` and
+  `demo-jp` have no difference. `new-save-jp` has the same 1.5 seconds of reverb as before.
+- **Tests.** On Windows (clang), all 186 tests pass. `media-compare` needs a Python with numpy, so
+  it ran by itself. With GCC in WSL, 181 of 182 pass, and CTest skipped `media-compare`. With the
+  sanitizers of clang, the same 181 pass with no leak check. With it, the four `sound-replay` tests
+  report memory that the test program itself does not free. The menus have no message of
+  the sanitizers on the two discs. The demo battle stops them at the known read of the entry -1
+  ([`DIVERGENCE.md`](DIVERGENCE.md)), so they did not check the rest of it. `nativedata.py check` has
+  0 differences on the two discs. `make` gives the retail bytes for all 8 images of each disc.
+- **Not checked.** The window by a person. A record of the card functions, the 3D functions
+  and the invented GPU commands: those records are not on the disk now, so CMake
+  left out 8 tests.
+
 ## Decisions
 
 **Decided (owner, 2026-12-23).**
@@ -1772,5 +1820,4 @@ how the PS1 GPU works. It is not measured on this game.
 ## What this plan does not have
 
 - The launcher and its cache (PLAN, phase 6).
-- One program for the two discs, and the groups of objects. They are step 5
-  of "The order of work".
+- The groups of objects. They are in step 5 of "The order of work".

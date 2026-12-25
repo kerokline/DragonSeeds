@@ -19,6 +19,7 @@
 #include "input_file.h"
 #include "libmcrd.h"
 #include "libpad.h"
+#include "test_disc.h"
 
 void Psx_PadInitDirect(u8 *port0, u8 *port1);
 void Psx_PadStartCom(void);
@@ -400,6 +401,7 @@ static int Record(const char *type, const char *path)
 
 int main(int argc, char **argv)
 {
+    TakeDisc(&argc, &argv);
     if (argc == 3 && strcmp(argv[1], "state") == 0) {
         CheckPads();
         CheckCards();
@@ -412,6 +414,6 @@ int main(int argc, char **argv)
     if (argc == 4 && strcmp(argv[1], "record") == 0) {
         return Record(argv[2], argv[3]);
     }
-    printf("Usage: input-test state FILE | stop CASE FILE | record TYPE RECORD\n");
+    printf("Usage: input-test us|jp state FILE | stop CASE FILE | record TYPE RECORD\n");
     return 2;
 }

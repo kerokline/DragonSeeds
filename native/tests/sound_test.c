@@ -24,6 +24,7 @@
 #include "spu.h"
 #include "disc_image.h"
 #include "xa.h"
+#include "test_disc.h"
 
 int Psx_EnterCriticalSection(void);
 void Psx_SsInit(void);
@@ -170,11 +171,7 @@ static int CheckState(void)
 
 /* A bend of 21 of 64 parts of 12 semitones down. The library calculates 4 semitones down and 7/128
    up. LIBSND 4.2 (JP) has only 16 steps in a semitone, so there the 7/128 are 0. */
-#if defined(VERSION_JP)
-#define PITCH_DOWN 0x0CB2
-#else
-#define PITCH_DOWN 0x0CBD
-#endif
+#define PITCH_DOWN (Version_IsJp() ? 0x0CB2u : 0x0CBDu)
 
 /* The pitch of voice 0 after COUNT ticks. LIBSND 4.3 rounds a pitch, and 4.2 does not: one more is
    also correct. */
@@ -389,6 +386,7 @@ static int CheckRecord(const char *path)
 
 int main(int argc, char **argv)
 {
+    TakeDisc(&argc, &argv);
     sLog = tmpfile();
     Sound_SetLog(sLog);
     if (argc == 2 && strcmp(argv[1], "state") == 0) {
@@ -407,10 +405,10 @@ int main(int argc, char **argv)
         return CheckRecord(argv[2]);
     }
     fputs("Use one of these commands:\n"
-          "    sound-test state\n"
-          "    sound-test music\n"
-          "    sound-test cd\n"
-          "    sound-test stop CASE\n"
-          "    sound-test record FILE\n", stderr);
+          "    sound-test us|jp state\n"
+          "    sound-test us|jp music\n"
+          "    sound-test us|jp cd\n"
+          "    sound-test us|jp stop CASE\n"
+          "    sound-test us|jp record FILE\n", stderr);
     return 2;
 }

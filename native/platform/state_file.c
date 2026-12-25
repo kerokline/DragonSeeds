@@ -61,7 +61,7 @@ static size_t AddObjects(const DataTable *const *tables, size_t count, int fill,
 
 static size_t AddAll(void)
 {
-    return AddObjects(gBssTables, gBssTableCount, 0, AddObjects(gDataTables, gDataTableCount, 1, 0));
+    return AddObjects(gGame->bss_tables, gGame->bss_table_count, 0, AddObjects(gGame->tables, gGame->table_count, 1, 0));
 }
 
 static void FindObjects(void)
@@ -150,10 +150,10 @@ static unsigned int AddressOfFunction(void (*function)(void))
     if (function == NULL) {
         return 0;
     }
-    for (i = 0; i < gFunctionTableCount; i++) {
-        for (j = 0; j < gFunctionTables[i]->function_count; j++) {
-            if (gFunctionTables[i]->functions[j].address == function) {
-                return gFunctionTables[i]->functions[j].ps1_address;
+    for (i = 0; i < gGame->function_table_count; i++) {
+        for (j = 0; j < gGame->function_tables[i]->function_count; j++) {
+            if (gGame->function_tables[i]->functions[j].address == function) {
+                return gGame->function_tables[i]->functions[j].ps1_address;
             }
         }
     }
@@ -349,7 +349,7 @@ int State_Open(const char *path, const char *passes)
         Platform_Stop("The program cannot write the file %s: %s.", path, strerror(errno));
     }
     FindObjects();
-    memcpy(disc, gDataDisc, 2);
+    memcpy(disc, gGame->disc, 2);
     Write("DSSTATE1", 8);
     Write(disc, 4);
     Write("nat", 4);

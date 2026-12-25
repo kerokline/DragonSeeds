@@ -14,6 +14,7 @@
 #include <string.h>
 
 #include "disc_image.h"
+#include "disc_version.h"
 #include "libgpu.h"
 #include "platform.h"
 #include "ps1_addr.h"
@@ -25,12 +26,7 @@ void Psx_SetDumpFnt(int window);
 int Psx_FntPrint(const char *format, ...);
 unsigned int *Psx_FntFlush(int window);
 
-/* The CLUT and the picture in the exe: US 0x80059EA4, JP 0x80058200. */
-#ifdef VERSION_JP
-#define FONT_ADDRESS 0x80058200u
-#else
-#define FONT_ADDRESS 0x80059EA4u
-#endif
+/* The CLUT and the picture in the exe. The two discs have the same bytes, at another address. */
 #define FONT_PICTURE 0x200 /* from the CLUT to the picture: 128 x 32 pixels of 4 bits */
 #define FONT_SIZE 0xA00
 #define FONT_SHA1 "526e0e80c1afdc5d0f07110d807eb33c8e594091"
@@ -72,17 +68,19 @@ static void ReadFont(unsigned char font[FONT_SIZE])
     char sum[41];
     DiscFile exe;
     Sha1 sha;
+    const char *boot = Version_Get()->boot_file;
+    unsigned int address = Version_Get()->font_address;
     unsigned int load, from, i;
 
-    if (!Disc_FindFile(DISC_BOOT_FILE, &exe)) {
-        Platform_Stop("The disc does not have the file %s.", DISC_BOOT_FILE);
+    if (!Disc_FindFile(boot, &exe)) {
+        Platform_Stop("The disc does not have the file %s.", boot);
     }
     Disc_ReadSector(exe.sector, sector);
     load = sector[0x18] | (unsigned int)sector[0x19] << 8 | (unsigned int)sector[0x1A] << 16 |
            (unsigned int)sector[0x1B] << 24;
-    from = FONT_ADDRESS - load + DISC_SECTOR_SIZE;
-    if (load > FONT_ADDRESS || from + FONT_SIZE > exe.size) {
-        Platform_Stop("The file %s of this disc is not the one that this program knows.", DISC_BOOT_FILE);
+    from = address - load + DISC_SECTOR_SIZE;
+    if (load > address || from + FONT_SIZE > exe.size) {
+        Platform_Stop("The file %s of this disc is not the one that this program knows.", boot);
     }
     for (i = 0; i < FONT_SIZE; i++, from++) {
         if (i == 0 || from % DISC_SECTOR_SIZE == 0) {
@@ -94,7 +92,7 @@ static void ReadFont(unsigned char font[FONT_SIZE])
     Sha1Add(&sha, font, FONT_SIZE);
     Sha1End(&sha, sum);
     if (strcmp(sum, FONT_SHA1) != 0) {
-        Platform_Stop("The file %s of this disc is not the one that this program knows.", DISC_BOOT_FILE);
+        Platform_Stop("The file %s of this disc is not the one that this program knows.", boot);
     }
 }
 

@@ -10,21 +10,33 @@
  * with a message. They never leave an object with no value.
  */
 #include "gendata_table.h"
+#include "text_codes.h"
 
-/* tables.c, which tools/native/nativedata.py writes: one table for each data
-   file of the game C, and the images in the order exe, cm, dm... */
-extern const char gDataDisc[]; /* "us" or "jp" */
-extern const DataTable *const gDataTables[];
-extern const size_t gDataTableCount;
-extern const char *const gDataImages[];
-extern const size_t gDataImageCount;
+/*
+ * The game of one disc: the tables of its objects and functions. The program has one for
+ * each disc, gGame_us and gGame_jp (tables.c, which tools/native/nativedata.py writes).
+ */
+typedef struct {
+    const char *disc; /* "us" or "jp" */
+    /* One table for each data file of the game C. */
+    const DataTable *const *tables;
+    size_t table_count;
+    /* The images in the order exe, cm, dm... */
+    const char *const *images;
+    size_t image_count;
+    /* The tables of the BSS files, and of all functions of the game. The loader does not
+       fill them. state_file.c uses them. */
+    const DataTable *const *bss_tables;
+    size_t bss_table_count;
+    const DataTable *const *function_tables;
+    size_t function_table_count;
+    const TextMap *text;
+} GameSet;
 
-/* The tables of the BSS files, and of all functions of the game. The loader does not
-   fill them. state_file.c uses them. */
-extern const DataTable *const gBssTables[];
-extern const size_t gBssTableCount;
-extern const DataTable *const gFunctionTables[];
-extern const size_t gFunctionTableCount;
+extern const GameSet gGame_us, gGame_jp;
+
+/* The game of this run. main.c sets it one time, before all other functions here. */
+extern const GameSet *gGame;
 
 /* Set the folder of the data files. Call it one time, before the first fill.
    FOLDER must stay in memory. */

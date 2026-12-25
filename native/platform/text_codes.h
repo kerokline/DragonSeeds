@@ -18,16 +18,18 @@ typedef struct {
     unsigned short code;
 } TextNameRow;
 
-/* text_map.c, for the disc of this program. */
-extern const TextMapRow gTextMap[]; /* the characters, in ascending order */
-extern const size_t gTextMapCount;
-extern const TextNameRow gTextNames[]; /* {nl}: the code of a name */
-extern const size_t gTextNameCount;
-extern const TextNameRow gTextPauses[]; /* {nl:N}: the code of a name for N = 0 */
-extern const size_t gTextPauseCount;
+/* The code map of one disc (text_map.c). */
+typedef struct {
+    const TextMapRow *map; /* the characters, in ascending order */
+    size_t map_count;
+    const TextNameRow *names; /* {nl}: the code of a name */
+    size_t name_count;
+    const TextNameRow *pauses; /* {nl:N}: the code of a name for N = 0 */
+    size_t pause_count;
+} TextMap;
 
 /*
- * Change TEXT (UTF-8, LENGTH bytes) to exactly COUNT codes, and write them to
+ * With the code map of gGame (data_load.h), change TEXT (UTF-8, LENGTH bytes) to exactly COUNT codes, and write them to
  * CODES. The result is null. If the text is not correct, the result is a
  * sentence that tells the problem, and *AT is the byte of the text where it is.
  */

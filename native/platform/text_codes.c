@@ -1,6 +1,8 @@
 /* The change from decoded text to glyph codes (text_codes.h). */
 #include "text_codes.h"
 
+#include "data_load.h"
+
 #include <string.h>
 
 typedef struct {
@@ -46,18 +48,18 @@ static size_t Character(const unsigned char *s, size_t left, unsigned int *chara
 
 static const TextMapRow *Find(unsigned int character)
 {
-    size_t low = 0, high = gTextMapCount;
+    size_t low = 0, high = gGame->text->map_count;
 
     while (low < high) {
         size_t middle = low + (high - low) / 2;
 
-        if (gTextMap[middle].character < character) {
+        if (gGame->text->map[middle].character < character) {
             low = middle + 1;
         } else {
             high = middle;
         }
     }
-    return low < gTextMapCount && gTextMap[low].character == character ? &gTextMap[low] : NULL;
+    return low < gGame->text->map_count && gGame->text->map[low].character == character ? &gGame->text->map[low] : NULL;
 }
 
 static const TextNameRow *Name(const TextNameRow *rows, size_t count, const char *name, size_t length)
@@ -130,14 +132,14 @@ static const char *Item(Output *out, const char *s, size_t length)
     } else if (value < 0 && colon != NULL) {
         size_t name = (size_t)(colon - s);
 
-        row = Name(gTextPauses, gTextPauseCount, s, name);
+        row = Name(gGame->text->pauses, gGame->text->pause_count, s, name);
         value = Number(colon + 1, length - name - 1, 0xFFF);
         if (row == NULL || value < 0) {
             return "There is no control code with this name and count.";
         }
         value |= row->code;
     } else if (value < 0) {
-        row = Name(gTextNames, gTextNameCount, s, length);
+        row = Name(gGame->text->names, gGame->text->name_count, s, length);
         if (row == NULL) {
             return "There is no control code with this name.";
         }

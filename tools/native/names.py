@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the rename headers and the file lists of the native build.
 
-    python3 tools/native/names.py --version us --cc gcc --out build/native/us/names
+    python3 tools/native/names.py --version us --cc gcc --prefix us_ --out build/native/names-us
 
 All overlays of the game load at one address, so two overlays can use one name
 for two different things. A native program has all overlays in it. So each name
@@ -17,7 +17,8 @@ For each image the tool writes names_<image>.h:
   (include/disc_types.h). The exe uses this mark for the things of an overlay.
 
 A name of the exe has no prefix of its own. --prefix gives one more prefix to
-all names, also to those of the exe. It is for a program with the two discs.
+all names, also to those of the exe. The native program has the game of the two
+discs, so its build gives us_ and jp_ (native/CMakeLists.txt).
 
 The tool also writes files.cmake, the C files of each image from the splat
 configs, and functions.txt, the image and the name of each game function

@@ -984,9 +984,10 @@ Work that the decisions add:
    ([`data-map.md`](data-map.md)).
 4. **One program.** 219 C files have a `VERSION_JP` conditional, and array
    lengths differ between the discs. The matching C does not change for this
-   (PLAN, section 4). A proposal, not decided: compile the game C two times,
+   (PLAN, section 4). Done 2026-12-24 ([`native-plan.md`](native-plan.md), "7. One
+   program for the two discs"): compile the game C two times,
    one time for each disc, with a prefix on each name, and select one set at
-   start from the SHA-1 of the disc. The overlays need the same method,
+   start from the boot file of the disc. The overlays need the same method,
    because 56 names collide between them ([`native-spike.md`](native-spike.md)).
 5. **`const`.** Add the macro to the seam header. `gendata.py table` stops
    for a `const` object until then.
@@ -998,7 +999,7 @@ Work that the decisions add:
 for each tag of one data file. The text of item 3, with the test in
 `check --data`. The macro of item 5, `DISC_CONST`. The table and the file have
 what a refill at each overlay load needs. Not done: the
-groups over all images, item 4, and the loader of the game.
+groups over all images.
 
 ## The order of work
 
@@ -1026,4 +1027,6 @@ game before the next step starts.
    one by one. The names, addresses and types of the data definitions are
    the schema of this compare. Until this step, nothing checks that the
    native program does what the retail game does.
-5. **The groups and the one program for the two discs.**
+5. **The groups and the one program for the two discs.** The one program is done
+   (2026-12-24, [`native-plan.md`](native-plan.md), "7. One program for the two
+   discs"). The groups are not done.

@@ -35,6 +35,7 @@ typedef struct Place {
     const File *file; /* only for the object */
 } Place;
 
+const GameSet *gGame;
 const char *gDataFilling;
 static const char *sFolder;
 
@@ -112,8 +113,8 @@ const DataObject *Data_FullObject(const DataObject *object)
     if (object->fill) {
         return object;
     }
-    for (i = 0; i < gDataTableCount; i++) {
-        const DataTable *table = gDataTables[i];
+    for (i = 0; i < gGame->table_count; i++) {
+        const DataTable *table = gGame->tables[i];
 
         if (strcmp(table->image, object->image) != 0) {
             continue;
@@ -139,18 +140,18 @@ static const DataTable *TableOfFile(const char *name)
     char stem[128];
     size_t i;
 
-    for (i = 0; i < gDataTableCount; i++) {
+    for (i = 0; i < gGame->table_count; i++) {
         size_t length;
         const char *rest;
 
-        Data_FileStem(gDataTables[i], stem, sizeof stem);
+        Data_FileStem(gGame->tables[i], stem, sizeof stem);
         length = strlen(stem);
         if (strncmp(name, stem, length) != 0 || name[length] != '.') {
             continue;
         }
         rest = strchr(name + length + 1, '.');
         if (rest == NULL ? strcmp(name + length, ".json") == 0 : strcmp(rest, ".json") == 0) {
-            return gDataTables[i];
+            return gGame->tables[i];
         }
     }
     return NULL;
@@ -727,17 +728,17 @@ void Data_FillImage(const char *image)
         CheckNames(file);
         file_count++;
     }
-    for (i = 0; i < gDataTableCount; i++) {
-        if (strcmp(gDataTables[i]->image, image) != 0) {
+    for (i = 0; i < gGame->table_count; i++) {
+        if (strcmp(gGame->tables[i]->image, image) != 0) {
             continue;
         }
         table_count++;
-        for (j = 0; j < file_count && files[j].table != gDataTables[i]; j++) {
+        for (j = 0; j < file_count && files[j].table != gGame->tables[i]; j++) {
         }
         if (j == file_count) {
             char stem[128];
 
-            Data_FileStem(gDataTables[i], stem, sizeof stem);
+            Data_FileStem(gGame->tables[i], stem, sizeof stem);
             Platform_Stop("The data folder %s does not have the file %s.json.", sFolder, stem);
         }
     }
@@ -746,9 +747,9 @@ void Data_FillImage(const char *image)
     }
     /* The first pass checks all files of the image. The second pass writes. */
     for (write = 0; write <= 1; write++) {
-        for (i = 0; i < gDataTableCount; i++) {
-            if (strcmp(gDataTables[i]->image, image) == 0) {
-                FillTable(gDataTables[i], files, file_count, write);
+        for (i = 0; i < gGame->table_count; i++) {
+            if (strcmp(gGame->tables[i]->image, image) == 0) {
+                FillTable(gGame->tables[i], files, file_count, write);
             }
         }
     }
