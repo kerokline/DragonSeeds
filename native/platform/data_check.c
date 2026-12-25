@@ -3,7 +3,7 @@
  *
  * It writes each object from the memory of the program, through the tables, and
  * not from the data file. So a wrong value, a wrong place and a wrong reference
- * are all differences. The output is a data file with "text": "raw": the glyph
+ * are all differences. The output is a folder of group files with "text": "raw": the glyph
  * codes are numbers. So `gendata.py check --text raw` reads it too.
  */
 #include "data_load.h"
@@ -222,15 +222,47 @@ static void WriteValue(FILE *out, const DataTable *table, const DataObject *obje
     Platform_Stop("The object %s has a type that the program cannot write.", object->name);
 }
 
-static void WriteTable(const DataTable *table, const char *folder)
+/* Write the objects of one group and one image. The result is 0 if there are none. */
+static int WriteObjects(FILE *out, const char *group, const char *image, int first_image)
 {
-    char path[1024], stem[128];
+    size_t i, j;
+    int count = 0;
+
+    for (i = 0; i < gGame->table_count; i++) {
+        const DataTable *table = gGame->tables[i];
+
+        for (j = 0; ImageHas(table, image) && j < table->object_count; j++) {
+            const DataObject *object = &table->objects[j];
+
+            if (!object->fill || strcmp(object->tag, group) != 0) {
+                continue;
+            }
+            if (count++ == 0) {
+                fprintf(out, "%s\"%s\": {\"image_sha1\": \"%s\", \"objects\": {\n", first_image ? "" : ",\n", image,
+                        table->image_sha1);
+            } else {
+                fputs(",\n", out);
+            }
+            fprintf(out, "\"%s\": {\"layout\": \"%s\", \"value\": ", object->name, object->layout);
+            WriteValue(out, table, object, object->type, object->address);
+            fputc('}', out);
+        }
+    }
+    if (count != 0) {
+        fputs("\n}}", out);
+    }
+    return count != 0;
+}
+
+static void WriteGroup(const char *group, const char *folder)
+{
+    char path[1024], name[32];
     size_t i;
     int first = 1;
     FILE *out;
 
-    Data_FileStem(table, stem, sizeof stem);
-    if ((size_t)snprintf(path, sizeof path, "%s/%s.json", folder, stem) >= sizeof path) {
+    Data_GroupFile(group, name, sizeof name);
+    if ((size_t)snprintf(path, sizeof path, "%s/%s", folder, name) >= sizeof path) {
         Platform_Stop("The name of the output folder is too long.");
     }
     out = fopen(path, "wb");
@@ -238,16 +270,9 @@ static void WriteTable(const DataTable *table, const char *folder)
         Platform_Stop("The program cannot write the file %s: %s.", path, strerror(errno));
     }
     fprintf(out, "{\n\"format\": \"dragon-seeds-data\", \"format_version\": %d, \"disc\": \"%s\",\n"
-            "\"image\": \"%s\", \"image_sha1\": \"%s\",\n\"source\": \"%s\", \"text\": \"raw\",\n\"objects\": {\n",
-            table->format_version, table->disc, table->image, table->image_sha1, table->source);
-    for (i = 0; i < table->object_count; i++) {
-        const DataObject *object = &table->objects[i];
-
-        if (object->fill) {
-            fprintf(out, "%s\"%s\": {\"layout\": \"%s\", \"tag\": \"%s\", \"value\": ", first ? "" : ",\n",
-                    object->name, object->layout, object->tag);
-            WriteValue(out, table, object, object->type, object->address);
-            fputc('}', out);
+            "\"group\": \"%s\", \"text\": \"raw\",\n\"images\": {\n", DATA_FORMAT_VERSION, gGame->disc, group);
+    for (i = 0; i < gGame->image_count; i++) {
+        if (WriteObjects(out, group, gGame->images[i], first)) {
             first = 0;
         }
     }
@@ -264,7 +289,7 @@ void Data_Check(const char *folder, const char *out)
     if (atexit(ReportStop) != 0) {
         Platform_Stop("The program cannot start the check.");
     }
-    Data_SetFolder(folder);
+    Data_Open(folder);
     for (pass = 0; pass < 2; pass++) {
         for (i = 0; i < gGame->image_count; i++) {
             ClearImage(gGame->images[i]);
@@ -272,9 +297,9 @@ void Data_Check(const char *folder, const char *out)
         }
     }
     /* All fills are complete now, so a fill that writes to another image shows too. */
-    for (i = 0; i < gGame->table_count; i++) {
-        WriteTable(gGame->tables[i], out);
+    for (i = 0; i < gGame->group_count; i++) {
+        WriteGroup(gGame->groups[i], out);
     }
     printf("The program filled %lu images two times and wrote %lu files.\n", (unsigned long)gGame->image_count,
-           (unsigned long)gGame->table_count);
+           (unsigned long)gGame->group_count);
 }

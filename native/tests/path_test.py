@@ -18,7 +18,7 @@ import sys
 
 BOOT_FILES = {"us": b"SLUS_007.34;1", "jp": b"SLPS_015.14;1"}
 CARD_SIZE = 131072
-DATA_FILE = "main_data.json"     # a data file of the two discs. Here it is not complete
+DATA_FILE = "text.json"     # a data file of the two discs. Here it is not complete
 WORD = "\u7a2e\u03a9\u00e9"         # Japanese, Greek and French
 OMEGA, SIMILAR = "\u03a9", "O"      # Windows changes the first one to the second one
 IS_WINDOWS = os.name == "nt"

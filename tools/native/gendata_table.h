@@ -9,7 +9,7 @@
 #include <stddef.h>
 
 /* "format_version" in the data file must be equal to this number. */
-#define DATA_FORMAT_VERSION 3
+#define DATA_FORMAT_VERSION 4
 
 enum DataKind {
     DATA_INT,      /* a signed integer of `size` bytes */
@@ -60,7 +60,7 @@ struct DataType {
 typedef struct {
     const char *image;  /* the image that has the object: "exe", "o1"... */
     const char *name;
-    const char *tag;    /* the assumed purpose, or null if fill is 0 */
+    const char *tag;    /* the assumed purpose, and so the group. Null if fill is 0 */
     const char *layout; /* must be equal to "layout" in the data file */
     void *address;
     const DataType *type;
@@ -81,7 +81,7 @@ typedef struct {
     const char *disc;       /* "us" or "jp": "disc" in the data file */
     const char *image;      /* the image of the objects that the loader fills */
     const char *image_sha1; /* must be equal to "image_sha1" in the data file */
-    const char *source;     /* the C file, "source" in the data file */
+    const char *source;     /* the C file */
     const DataObject *objects;
     size_t object_count;
     const DataFunction *functions;

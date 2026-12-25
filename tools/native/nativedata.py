@@ -5,12 +5,14 @@
     python3 tools/native/nativedata.py check  --version us --program PROGRAM
     python3 tools/native/nativedata.py tables --version us --cpp "gcc -E" --functions FILE --out FOLDER
 
-json    writes the data files, JSON, from your disc. Run `make extract` first.
+json    writes the data files, JSON, from your disc: one file for each group of
+        objects, with all images in it. The group is the purpose tag of the C
+        (include/disc_tags.h): text.json, stats.json... Run `make extract` first.
         The default folder is build/<version>/native/data. Give this folder to
         the program with --data.
 check   tests the loader of the program. The program loads the data files, and
         writes each object from its memory. This tool compares the two, and
-        prints one line for each file and a total.
+        prints one line for each C file and a total.
 tables  writes the loader tables, C files with no value from the disc. CMake
         runs it (native/CMakeLists.txt). It needs no disc. It also writes a
         table for each BSS file, and one for the functions of each image, from
@@ -23,7 +25,6 @@ in build/. The tool needs Python 3.8 and a C preprocessor (--cpp).
 import argparse
 import concurrent.futures
 import glob
-import json
 import os
 import re
 import struct
@@ -50,7 +51,7 @@ def bss_files(version):
 
 
 def stem(path):
-    """The name of the data file with no ending: src/job/o1/data.c gives job_o1_data."""
+    """The name of the table of a data file: src/job/o1/data.c gives job_o1_data."""
     return re.sub(r"\W", "_", path[4:-2])
 
 
@@ -79,25 +80,32 @@ def run_all(function, jobs):
 
 # ------------------------------------------------------------------- json
 
-def json_file(path, version, cpp, out):
-    # One process for each file: this work is slow Python and not a wait.
-    p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "native", "gendata.py"), "json", path,
-                        "--version", version, "--cpp", cpp, "--out", out],
-                       cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    message = p.stderr.decode("utf-8", "replace").strip()
-    if p.returncode:
-        raise Error(message or f"gendata.py stopped for {path}")
-    return message
+def json_part(path, version, cpp):
+    read = gendata.Reading(os.path.join(ROOT, path), version, cpp, "decoded")
+    return read.part(), read.warnings()[1]
 
 
 def make_json(version, cpp, folder):
     files = [f for group in data_files(version).values() for f in group]
     folder = os.path.abspath(folder)
-    for message in run_all(json_file, [(f, version, cpp, os.path.join(folder, stem(f) + ".json")) for f in files]):
-        if message:
-            print(message, file=sys.stderr)
-    remove_other(folder, ".json", {stem(f) + ".json" for f in files})
-    print(f"nativedata: {version}: {len(files)} data files in {folder}")
+    parts = []
+    # Processes and not threads: this work is slow Python and not a wait.
+    with concurrent.futures.ProcessPoolExecutor(os.cpu_count() or 2) as pool:
+        jobs = [(f, pool.submit(json_part, f, version, cpp)) for f in files]
+        for path, job in jobs:
+            try:
+                part, warnings = job.result()
+            except Error as e:
+                raise Error(f"{path}: {e}") from e
+            parts.append(part)
+            for line in warnings:
+                print(line, file=sys.stderr)
+    groups = gendata.group_files(version, "decoded", parts)
+    for name, text in groups.items():
+        gendata.write_file(os.path.join(folder, name), text)
+    remove_other(folder, ".json", groups)
+    count = sum(len(rows) for _image, _sha1, rows in parts)
+    print(f"nativedata: {version}: {len(groups)} group files with {count} objects in {folder}")
 
 
 # ----------------------------------------------------------------- tables
@@ -120,7 +128,7 @@ def text_map(version):
 
 def table_file(path, version, cpp):
     source = gendata.Source(path, version, cpp)
-    return gendata.write_table(source, gendata.Image(source, read=False))
+    return gendata.write_table(source, gendata.Image(source, read=False)), set(source.defined.values())
 
 
 def function_table(version, image, functions):
@@ -159,7 +167,9 @@ def make_tables(version, cpp, functions, folder):
     for image, group in calls.items():
         write(os.path.join(folder, f"functions_{image}.c"), function_table(version, image, group))
     both = files + bss
-    for f, text in zip(both, run_all(table_file, [(os.path.join(ROOT, f), version, cpp) for f in both])):
+    used = set()
+    for f, (text, tags) in zip(both, run_all(table_file, [(os.path.join(ROOT, f), version, cpp) for f in both])):
+        used |= tags
         write(os.path.join(folder, f"table_{stem(f)}.c"), text)
     write(os.path.join(folder, "text_map.c"), text_map(version))
     images = [image for image, group in groups.items() if group]
@@ -172,9 +182,11 @@ def make_tables(version, cpp, functions, folder):
     for name, group in tables.items():
         lines += [f"static const DataTable *const {name}[] = {{"] + [f"    &{i}," for i in group] + ["};"]
     lines += ["static const char *const images[] = { " + ", ".join(f'"{i}"' for i in images) + " };",
+              "static const char *const groups[] = { "
+              + ", ".join(f'"{tag}"' for tag in gendata.read_tags() if tag in used) + " };",
               f"const GameSet gGame_{version} = {{", f'    "{version}",',
               *(f"    {name}, sizeof {name} / sizeof {name}[0]," for name in
-                ("tables", "images", "bss_tables", "function_tables")), f"    &gTextMap_{version}", "};"]
+                ("tables", "images", "groups", "bss_tables", "function_tables")), f"    &gTextMap_{version}", "};"]
     write(os.path.join(folder, "tables.c"), "\n".join(lines) + "\n")
     lists = "# tools/native/nativedata.py wrote this file: the data and BSS files of the C, and their tables.\n"
     for image, group in groups.items():
@@ -252,46 +264,41 @@ class Compare:
                 self.differ(where)
 
 
-def read_json(path):
-    try:
-        with open(path, encoding="utf-8") as f:
-            return json.load(f, object_pairs_hook=gendata.unique)
-    except (OSError, ValueError, Error) as e:
-        raise Error(f"{path}: {e}") from e
+def read_folder(folder, version, mode):
+    return gendata.read_groups(sorted(glob.glob(os.path.join(glob.escape(folder), "*.json"))), version, mode)
 
 
 def compare_file(path, version, cpp, before, after):
+    """Compare the objects of one C file. BEFORE and AFTER have all objects of its image."""
     source = gendata.Source(os.path.join(ROOT, path), version, cpp)
-    a, b = read_json(before), read_json(after)
     result = Compare(source)
-    for key in ("format", "format_version", "disc", "image", "image_sha1", "source"):
-        if a[key] != b[key]:
-            result.differ(key)
-    for name in sorted(set(a["objects"]) ^ set(b["objects"]) | set(source.defined) ^ set(a["objects"])):
-        result.differ(f"{name} (it is not in each file)")
-    for name in source.defined:
-        if name in a["objects"] and name in b["objects"]:
-            x, y = a["objects"][name], b["objects"][name]
-            if x["layout"] != y["layout"] or x["tag"] != y["tag"]:
-                result.differ(f"{name} (layout or tag)")
-            result.value(source.declared[name], x["value"], y["value"], name)
-    return len(source.defined), result.counts, result.differences
+    for name, tag in source.defined.items():
+        if name not in before or name not in after:
+            result.differ(f"{name} (it is not in each folder)")
+            continue
+        (_path, *head, x), (_path, *other, y) = before[name], after[name]
+        if head != other or head[0] != tag or x["layout"] != y["layout"]:
+            result.differ(f"{name} (group, image or layout)")
+        result.value(source.declared[name], x["value"], y["value"], name)
+    return set(source.defined), result.counts, result.differences
 
 
 def check(version, cpp, program, data, out):
     data, out = os.path.abspath(data), os.path.abspath(out)
     if not os.path.isfile(program):
         raise Error(f"the program {program} is not there. Build it first (native/CMakeLists.txt)")
-    files = [f for group in data_files(version).values() for f in group]
+    files = [(image, f) for image, group in data_files(version).items() for f in group]
     gendata.write_file(os.path.join(out, "README"), "Game data from the check of the loader. Do not commit it.\n")
     remove_other(out, ".json", ())
     run = subprocess.run([os.path.abspath(program), "--check-data", data, "--check-disc", version, "--out", out])
     if run.returncode:
         raise Error(f"the program stopped with the exit code {run.returncode}")
-    total, objects, bad = {}, 0, 0
-    jobs = [(f, version, cpp, os.path.join(data, stem(f) + ".json"), os.path.join(out, stem(f) + ".json"))
-            for f in files]
-    for path, (count, counts, differences) in zip(files, run_all(compare_file, jobs)):
+    before, after = read_folder(data, version, "decoded"), read_folder(out, version, "raw")
+    total, objects, bad, left = {}, 0, 0, {(i, name) for part in (before, after) for i in part for name in part[i]}
+    jobs = [(f, version, cpp, before.get(image, {}), after.get(image, {})) for image, f in files]
+    for (image, path), (names_of_file, counts, differences) in zip(files, run_all(compare_file, jobs)):
+        count = len(names_of_file)
+        left -= {(image, name) for name in names_of_file}
         text = ", ".join(f"{n} {name}" for name, n in counts.items() if n)
         first = f": the first is {differences[0]}" if differences else ""
         print(f"{'ok  ' if not differences else 'DIFF'} {path}: {count} objects, {text}, "
@@ -299,7 +306,10 @@ def check(version, cpp, program, data, out):
         objects += count
         bad += len(differences)
         total = {name: total.get(name, 0) + n for name, n in counts.items()}
-    print(f"nativedata: {version}: {len(files)} files, {objects} objects, "
+    for image, name in sorted(left):
+        print(f"DIFF {image}:{name}: no C file has this object")
+        bad += 1
+    print(f"nativedata: {version}: {len(files)} C files, {objects} objects, "
           + ", ".join(f"{n} {name}" for name, n in total.items()) + f", {bad} differences")
     return 1 if bad else 0
 

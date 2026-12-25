@@ -344,7 +344,7 @@ int main(int argc, char **argv)
             CardFile_Insert(i, cards[i]);
         }
     }
-    Data_SetFolder(data);
+    Data_Open(data);
     Data_FillImage("exe");
     Overlay_Start();
     sStart();
