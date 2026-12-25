@@ -57,8 +57,22 @@ Facts that shape the design:
 
 1. The official name in the other language, for a company, a hero or a game figure.
 2. The usual transliteration, for a given name or a dragon of this game.
-3. A usual short form, if the name is too long.
-4. No form. The record then says so, and the check counts it.
+3. No form. The record then says so, and the check counts it.
+
+**A name that is too long** (the owner decided this, 2026-12-25). Use the first line
+that applies:
+
+1. A known other spelling that fits. Example: Jefferson is ジェファーソン, and
+   ジェファソン is also usual.
+2. For an English form of two words, the name without the space.
+3. The full name, cut after 10 letters on US or 6 characters on JP. That is what a
+   player has when the name entry is full. Example: Spiderman is スパイダーマン, so
+   the JP form is スパイダーマ.
+
+We make no short forms of our own.
+
+**Characters.** The name entry of JP has no ヴ (measured on JP, `D_800DF500` in the
+US names). A name with that sound uses バ, ビ, ブ, ベ or ボ.
 
 A rude word gets a word of the same kind, not a transliteration. A form of address
 or a company rank gets its translation.
@@ -132,14 +146,24 @@ be the same for the two forms of a name. With the original rules, no byte change
 
 | Decision | Recommendation | Reason |
 |---|---|---|
-| The three names with two lists | Use the JP list | JP is the first version of the game |
-| The file with the forms in git | Yes: our own forms only, and no copy of a disc list | A player has one disc, so there is no other source |
-| Ignore capital letters and kana sets | Yes, with the recommended rules only | A player cannot know the exact spelling |
 | Real names for the 432 `WDC` dragons on US | Yes, as a separate rule and later | It needs the same work on names, but not the same code |
+
+The owner decided these on 2026-12-25:
+
+- The three names with two lists use the JP list, because JP is the first version of
+  the game. So this rule changes the result of these names on US. The original rules
+  keep the US result.
+- The file with our new forms is in git. It has no copy of a disc list.
+- The shared search ignores capital letters and kana sets, with the recommended
+  rules only.
 
 ## Not checked
 
-- How many names have no form that fits. The JP limit of 6 characters is the
-  difficult one.
+- The exact number of names that the limit cuts. A first count from memory gives 8
+  of the 93 US names on JP, and 1 JP name at most on US (**guess**: the records
+  must confirm it).
+- The English forms of the 432 `WDC` dragons. Their JP names have 2 to 6 characters,
+  and 110 of them have 6 (measured on JP). A mechanical romanization of 29 of the 432
+  is longer than 10 letters. The correct English form of many of these is shorter.
 - If a row of the 464 names is the same dragon in the two games. The code uses
   the same index on the two discs, but only the names were compared.
