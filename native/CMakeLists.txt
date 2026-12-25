@@ -519,6 +519,7 @@ add_executable(card-test
 target_include_directories(card-test PRIVATE platform "${ROOT}/include")
 target_compile_options(card-test PRIVATE -std=gnu99 -Wall -Wextra)
 add_disc_test(card-state card-test state card-state-@disc@)
+add_disc_test(card-saves card-test saves card-saves-@disc@)
 if(WIN32)
   # Another program that has the file open stops a write on Windows only.
   add_disc_test(card-busy card-test busy card-busy-@disc@)
@@ -539,6 +540,11 @@ if(WIN32)
   add_card_stop(busy "cannot write the memory card file .* The file has its old state")
 endif()
 add_card_stop(place "It needs this file to save the memory card")
+add_card_stop(save-size "is not a save\\. The size of a save file is 8192 bytes")
+add_card_stop(save-name "The name of the save file .* is not correct")
+add_card_stop(save-count "has more than 15 saves")
+add_card_stop(save-space "The saves in the folder .* are too large")
+add_card_stop(save-changed "Another program changed the save file")
 add_card_stop(channel "used the memory card channel 0x1")
 add_card_stop(end "used the bytes 0x(1F80|2000) to 0x2080 of a memory card file\\. The file has 0x2000 bytes")
 add_card_stop(cut "gave a cut address for the data")
@@ -639,6 +645,19 @@ foreach(disc IN LISTS GAME_DISCS)
       --cpp "\"${CMAKE_C_COMPILER}\" -E" --out "${CMAKE_BINARY_DIR}/prepare-${disc}")
   else()
     message(STATUS "No test ${disc}-prepare: it needs -D${cue}=<file>")
+  endif()
+endforeach()
+
+# The test of the folder of saves in the game itself. It plays to a save two times, with a memory
+# card file and with the folder, and it compares the saves.
+foreach(disc IN LISTS GAME_DISCS)
+  string(TOUPPER "DISC_${disc}" cue)
+  if(${cue})
+    add_test(NAME ${disc}-saves COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/save_test.py"
+      --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
+      --out "${CMAKE_BINARY_DIR}/saves-${disc}")
+  else()
+    message(STATUS "No test ${disc}-saves: it needs -D${cue}=<file>")
   endif()
 endforeach()
 

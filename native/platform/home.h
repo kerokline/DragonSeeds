@@ -8,6 +8,7 @@
  *     cache/ready.txt          the last disc that is ready: "us" or "jp"
  *     cache/<disc>/ready.txt   the build number of the data files of this disc
  *     cache/<disc>/data/       the data files
+ *     saves/                   the saves of the player, one file for each (card_file.h)
  *
  * The program can make all of cache/ again from the disc, so no backup needs it. The names agree
  * with the guide of RecompLauncher: that launcher gives its folder in RECOMPLAUNCHER_DATA.
@@ -17,8 +18,17 @@
 #define HOME_EXIT_WRONG_DISC 20 /* the disc file is not one that the program can use */
 #define HOME_EXIT_FAILED 24     /* the disc is correct, but the preparation stopped */
 
-/* The home folder of a launcher (RECOMPLAUNCHER_DATA), or null. */
-const char *Home_OfLauncher(void);
+/*
+ * The home folder when no option gives one: the folder of a launcher (RECOMPLAUNCHER_DATA), or
+ * the folder of this user. That is %APPDATA%\DragonSeeds on Windows. On other systems it is
+ * $XDG_DATA_HOME/dragon-seeds, or ~/.local/share/dragon-seeds. The result is null if the host
+ * does not tell the folder of the user. The function makes no folder.
+ */
+const char *Home_Default(void);
+
+/* The folder of the saves. The function makes it if it is not there. The caller keeps the
+   result, and does not free it. */
+const char *Home_SavesFolder(const char *home);
 
 /*
  * Call it before Disc_Open. Each stop then gives a line for a launcher on the standard output,

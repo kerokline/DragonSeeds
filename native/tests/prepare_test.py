@@ -45,9 +45,12 @@ class Test:
             self.bad += 1
             print(ascii(text))
 
-    def run(self, *options, launcher=None):
-        """The exit code and the lines of the standard output."""
-        env = {k: v for k, v in os.environ.items() if k != "RECOMPLAUNCHER_DATA"}
+    def run(self, *options, launcher=None, user=None):
+        """The exit code and the lines of the standard output. USER is the folder of the user."""
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("RECOMPLAUNCHER_DATA", "APPDATA", "XDG_DATA_HOME", "HOME")}
+        if user:
+            env["APPDATA" if os.name == "nt" else "HOME"] = user
         if launcher:
             env["RECOMPLAUNCHER_DATA"] = launcher
         done = subprocess.run([self.program, *options], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
@@ -87,8 +90,16 @@ def small_tests(t):
     t.check("  its message", "with --prepare" in t.errors, t.errors)
     t.expect("the folder of a launcher", STOPPED, "", "--disc", short, launcher=home)
     t.check("  its message", ascii(home)[1:-1] in ascii(t.errors), t.errors)
+    user = t.path(f"user-{WORD}")
+    default = os.path.join(user, *(("DragonSeeds",) if os.name == "nt" else (".local", "share", "dragon-seeds")))
+    t.expect("the folder of the user", STOPPED, "", "--disc", short, user=user)
+    t.check("  its message", ascii(default)[1:-1].replace("\\\\", "/") in ascii(t.errors).replace("\\\\", "/"), t.errors)
+    t.expect("--prepare with the folder of the user", WRONG_DISC, "This is the", "--prepare", f"--disc={short}", user=user)
+    t.expect("a launcher and a user", STOPPED, "", "--disc", short, launcher=home, user=user)
+    t.check("  the launcher is first", ascii(home)[1:-1] in ascii(t.errors), t.errors)
+    t.check("no folder after a stop", not os.path.exists(user))
     for name, options in {
-            "no disc": ("--prepare", "--home", home), "no home folder": ("--prepare", "--disc", short),
+            "no disc": ("--prepare", "--home", home), "no folder of the user": ("--prepare", "--disc", short),
             "one more option": ("--prepare", "--disc", short, "--home", home, "--frames", "1"),
             "two words for --prepare": ("--prepare=1", "--disc", short, "--home", home),
             "an empty value": ("--prepare", "--disc=", "--home", home),
@@ -174,16 +185,18 @@ def disc_tests(t, disc, cpp):
     t.expect("data files of another version", OK, "The game data is ready", *prepare)
     t.check("  the same files again", files_of(data) == want)
 
-    # The game must start with the home folder, and show the same picture as with --data.
+    # The game must start with the home folder, and show the same picture as with --data. The home folder
+    # gives a card in slot 1 (its saves), and the game starts later with a card, so --data gets one too.
     pictures = []
     for name, options, launcher in (("home", ("--home", home), None), ("launcher", (), home),
-                                    ("data", ("--data", t.path("reference")), None)):
+                                    ("data", ("--data", t.path("reference"), "--card1", t.path("empty.mcd")), None)):
         picture = t.path(name + ".bmp")
         t.expect(f"the game with the folder of {name}", OK, "", *options, "--disc", disc, "--frames", "600", "--picture",
                  picture, launcher=launcher)
         with open(picture, "rb") as f:
             pictures.append(f.read())
     t.check("  the same picture", pictures[0] == pictures[1] == pictures[2])
+    t.check("  the folder of saves", os.path.isdir(os.path.join(home, "saves")))
 
 
 def main():

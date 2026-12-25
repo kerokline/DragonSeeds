@@ -85,9 +85,14 @@ static void PrintHelp(FILE *out)
             "    the JP disc. HOME is the folder for all that the program makes. The program makes this\n"
             "    folder if it is not there. If the game data is ready, the program does not make it\n"
             "    again. The program does not change the disc file.\n"
+            "    Without --home, HOME is the folder in the variable RECOMPLAUNCHER_DATA. If there is no\n"
+            "    such variable, it is a folder for your user:\n"
+            "    Windows: %%APPDATA%%\\DragonSeeds\n"
+            "    Linux: ~/.local/share/dragon-seeds\n"
             "dragon-seeds --home HOME --disc DISC [--window] [the other options below]\n"
-            "    Start the game with the game data in HOME. The game also reads the disc file. If the\n"
-            "    variable RECOMPLAUNCHER_DATA gives a folder, --home is not necessary.\n"
+            "    Start the game with the game data in HOME. The game also reads the disc file. Your\n"
+            "    saves are in HOME, in the folder saves. Each save is one file. For the game, they are\n"
+            "    on the memory card in slot 1.\n"
             "dragon-seeds --check-dump DISC\n"
             "    Check your disc, and make nothing.\n"
             "dragon-seeds --data FOLDER --disc DISC [--sound-log FILE] [--gpu-log FILE]\n"
@@ -118,8 +123,9 @@ static void PrintHelp(FILE *out)
             "    With --card1 and --card2, the file is the memory card in slot 1 and in slot 2.\n"
             "    The program saves in this file. If there is no such file, the program makes a\n"
             "    new, empty card. The file has 131072 bytes, as in most emulators (.mcd, .mcr).\n"
-            "    Without these options, the slots are empty. Do not use the file in an emulator\n"
-            "    at the same time.\n"
+            "    With --card1, the game does not use the folder saves. Without --card2, slot 2 is\n"
+            "    empty. With --data, slot 1 is also empty without --card1. Do not use the file in an\n"
+            "    emulator at the same time.\n"
             "    With --input, the controllers and their buttons come only from FILE. With no\n"
             "    --input and no --window, the ports have no controller. native/platform/input_file.h tells the format.\n"
             "    With --frames, the program ends after COUNT frames. An input file can also\n"
@@ -299,7 +305,7 @@ int main(int argc, char **argv)
             PrintHelp(stderr);
             return EXIT_WRONG_OPTIONS;
         }
-        if (home == NULL && (home = Home_OfLauncher()) == NULL) {
+        if (home == NULL && (home = Home_Default()) == NULL) {
             fputs("The program has no folder for the game data. Give it with --home.\n\n", stderr);
             PrintHelp(stderr);
             return EXIT_WRONG_OPTIONS;
@@ -312,7 +318,7 @@ int main(int argc, char **argv)
         return EXIT_WRONG_OPTIONS;
     }
     if (home == NULL && data == NULL && check == NULL) {
-        home = Home_OfLauncher();
+        home = Home_Default();
     }
     if ((check != NULL) != (out != NULL) || (check != NULL) != (checkDisc != NULL) || (check != NULL && data != NULL)) {
         fputs("Use --check-data, --check-disc and --out together, and without --data.\n\n", stderr);
@@ -416,6 +422,9 @@ int main(int argc, char **argv)
         if (cards[i] != NULL) {
             CardFile_Insert(i, cards[i]);
         }
+    }
+    if (home != NULL && cards[0] == NULL) {
+        CardFile_InsertFolder(0, Home_SavesFolder(home));
     }
     Data_Open(data);
     Data_FillImage("exe");
