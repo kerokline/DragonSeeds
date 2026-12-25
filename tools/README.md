@@ -23,10 +23,12 @@
 | `native/nativedata.py COMMAND` | `json` makes the data files of the native program from your disc. `check` tests the loader of the program: it compares each data file with the objects in the memory of the program. `tables` writes the loader tables, and CMake runs it (`native/CMakeLists.txt`). |
 | `native/card_make.py --version V --player N OUT` | Makes a memory card with an invented save, for the runs of the two-player modes and of each place in the town ([`docs/native-plan.md`](../docs/native-plan.md), "The two-player modes" and the two sections after it). Give each side of a compare its own copy. |
 | `native/state.py NATIVE EMULATOR` | Compares the game objects of the native program (`--state`) with a record of PCSX-Redux (`native/state_record.lua`), member by member ([`docs/native-plan.md`](../docs/native-plan.md), "The compare of the game objects"). `native/state_expected.txt` has the known differences. |
+| `native/media_run.py NAME...`, or `--all` | Runs input files of `native/tests/` in PCSX-Redux and in the native program, with the cards that each one needs, and compares the picture and the sound of the two ([`docs/native-plan.md`](../docs/native-plan.md), "The compare of the picture and the sound"). It needs numpy. |
+| `native/media.py NATIVE EMULATOR` | The compare of `media_run.py` for one run: the GPU words of each pass, the pixels, the calls of the sound library, and the waves. `--sheet` writes a picture of the largest differences. It needs numpy. |
 | `native/textcodec.py` | Changes glyph codes to text and back with no loss. `selftest` needs no disc. `check --version us\|jp` proves the round trip on each data object of the built images ([`docs/text-codec.md`](../docs/text-codec.md)). `gendata.py` uses it for text objects. |
 | `rename.py LIST` | Gives names to functions and objects: it changes the US symbol file, the JP region map and the C (`docs/names.md`). Run `make` for both discs after it. |
 | `match/` | The matching tools: compile and compare one file, a relocation check, the US and JP pair table, RTL dumps, register priority, line-order and form search, twin search, JP port helpers and m2c ([`match/README.md`](match/README.md)). Run them in WSL or Linux after `make`. |
 | `pad_exe.py EXE` | Pads a built PS-X EXE with zeros to the size in its header. The build uses it. |
 
 `DISC` is a `.cue` (the first data track is read) or a cooked `.iso`. Python
-3.8 or later, standard library only.
+3.8 or later, standard library only, except the two `media` tools.

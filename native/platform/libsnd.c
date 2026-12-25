@@ -1250,8 +1250,8 @@ static void ReadEvent(int number)
         sequence->programs[sequence->channel] = byte;
         ReadWait(sequence);
         break;
-    case 0xE0:
-        Bend(number, byte);
+    case 0xE0: /* two bytes: the library skips the first one, the low bits of the bend */
+        Bend(number, *sequence->data++);
         ReadWait(sequence);
         break;
     case 0xF0:

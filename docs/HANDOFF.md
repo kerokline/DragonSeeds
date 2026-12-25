@@ -74,9 +74,15 @@ the result in the doc it belongs to.
    - The two-player runs, and each US run with a memory card, differ in time
      from the emulator, so `state.py` gives exit code 1 for them. Compare with the list in `native-plan.md`, "The
      two-player modes".
+   - `tools/native/media_run.py` compares the picture and the sound of each run
+     (`native-plan.md`, "The compare of the picture and the sound"). One run of 54 has a
+     difference: a reverb of 1.5 seconds (`new-save-jp`). Run it after each change
+     of the GPU, the sound or the clock. Open: 84 short parts of the sound, most at
+     the end of a fade. Nobody examined each one.
    - A new row in `tools/native/state_expected.txt` hides an object, so it
      needs a cause that was measured or read in the code.
-   - Not checked by ear: the JP sound, and the sounds of a battle.
+   - Not checked by ear: the JP sound, the sounds of a battle, and the songs with a
+     pitch bend after the correction of 2026-12-24.
    - The music after a pause was run on US only. Four tries with JP input
      files did not open the pause menu. The drive test runs for both discs.
    - Read the "Found for the next" and "Not checked" lists in
@@ -85,12 +91,6 @@ the result in the doc it belongs to.
      [`DIVERGENCE.md`](DIVERGENCE.md).
    - After the compare: the groups of objects over all images, and one
      program for the two discs. Then the launcher (PLAN, phase 6).
-   - Correct the open defects of the code review (2026-12-24). A row
-     with "read" was not seen in a run. Most need a seam and an entry in
-     `DIVERGENCE.md`, not a change of the matching form:
-     - The battles compare words, not pixels. A replay of four points of the
-       demo battle gave 2,071 to 5,305 different pixels, 94 to 97 % of them
-       from the known differences of the emulator.
    - Declarations still disagree between files: 108 of 555 shared functions
      and 3 of 2,311 shared objects. 9 functions mix a pointer and an integer
      (`tools/native/spike.py --version us --cc clang`, 2026-12-24). Each

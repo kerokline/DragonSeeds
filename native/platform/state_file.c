@@ -25,7 +25,8 @@ static unsigned char sInFile[PAGE_COUNT * PAGE_SIZE];
 
 static FILE *sFile;
 static const char *sPath;
-static unsigned int sPass, sFirst, sLast, sStep;
+static unsigned int sPass;
+static PassRange sRange;
 
 /* All objects of the game, in the order of their host addresses. */
 static const DataObject **sObjects;
@@ -318,20 +319,28 @@ static void WritePages(void)
     memcpy(sInFile, sNow, sizeof sInFile);
 }
 
-static int ReadPasses(const char *text)
+int State_ReadRange(const char *text, PassRange *range)
 {
     char more;
 
+    if (text == NULL) {
+        text = "1-999999/50";
+    }
     return text[strspn(text, "0123456789-/")] == '\0' &&
-           sscanf(text, "%7u-%7u/%7u%c", &sFirst, &sLast, &sStep, &more) == 3 && sFirst != 0 && sLast >= sFirst &&
-           sStep != 0;
+           sscanf(text, "%7u-%7u/%7u%c", &range->first, &range->last, &range->step, &more) == 3 &&
+           range->first != 0 && range->last >= range->first && range->step != 0;
+}
+
+int State_IsInRange(const PassRange *range, unsigned int pass)
+{
+    return pass >= range->first && pass <= range->last && (pass - range->first) % range->step == 0;
 }
 
 int State_Open(const char *path, const char *passes)
 {
     char disc[4] = { 0 };
 
-    if (!ReadPasses(passes != NULL ? passes : "1-999999/50")) {
+    if (!State_ReadRange(passes, &sRange)) {
         return 0;
     }
     sPath = path;
@@ -353,7 +362,7 @@ void State_NextPass(void)
     char name[4] = { 0 };
 
     sPass++;
-    if (sFile == NULL || sPass < sFirst || sPass > sLast || (sPass - sFirst) % sStep != 0) {
+    if (sFile == NULL || !State_IsInRange(&sRange, sPass)) {
         return;
     }
     PutFixed(RAM_ADDRESS, RAM_SIZE, sNow);

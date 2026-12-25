@@ -25,6 +25,15 @@
 
 #define STATE_NO_ADDRESS 0xBAD0BAD0u
 
+/* Some passes of the main loop. */
+typedef struct {
+    unsigned int first, last, step;
+} PassRange;
+
+/* Read FIRST-LAST/STEP. Null is 1-999999/50. The result is 0 if TEXT is not correct. */
+int State_ReadRange(const char *text, PassRange *range);
+int State_IsInRange(const PassRange *range, unsigned int pass);
+
 /* Open the file. PASSES is FIRST-LAST/STEP, or null for 1-999999/50. The result is 0 if
    PASSES is not correct. */
 int State_Open(const char *path, const char *passes);

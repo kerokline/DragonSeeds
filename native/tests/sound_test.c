@@ -4,6 +4,8 @@
  *
  *   sound-test state        Check the results and the state with VAB headers
  *                           that this test makes. It uses no game data.
+ *   sound-test music        Play a sequence that this test makes, and check the pitch of its
+ *                           note. The pitch bend has two bytes of data.
  *   sound-test cd           Check the decoder with sectors that this test makes.
  *   sound-test stop CASE    Do something that must stop the program.
  *   sound-test record FILE  Do the calls of a record from the emulator
@@ -14,8 +16,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "frame_clock.h"
 #include "interrupts.h"
 #include "platform.h"
+#include "sound.h"
 #include "sound_log.h"
 #include "spu.h"
 #include "disc_image.h"
@@ -31,6 +35,8 @@ void Psx_SsVabClose(int vab);
 short Psx_SsSeqOpen(unsigned char *data, int vab);
 void Psx_SsSeqClose(int sequence);
 void Psx_SsSeqPlay(int sequence, int mode, int count);
+void Psx_SsSetTickMode(int mode);
+void Psx_SsStart2(void);
 
 /* The largest VAB header: 128 programs, all with tones, and 256 body sizes. */
 #define HEAD_SIZE (0x20 + 128 * 0x10 + 128 * 0x200 + 0x200)
@@ -158,6 +164,69 @@ static int CheckState(void)
 
     if (sErrors == 0) {
         printf("The state of the sound functions is correct.\n");
+    }
+    return sErrors != 0;
+}
+
+/* A bend of 21 of 64 parts of 12 semitones down. The library calculates 4 semitones down and 7/128
+   up. LIBSND 4.2 (JP) has only 16 steps in a semitone, so there the 7/128 are 0. */
+#if defined(VERSION_JP)
+#define PITCH_DOWN 0x0CB2
+#else
+#define PITCH_DOWN 0x0CBD
+#endif
+
+/* The pitch of voice 0 after COUNT ticks. LIBSND 4.3 rounds a pitch, and 4.2 does not: one more is
+   also correct. */
+static void ExpectPitch(const char *name, int count, unsigned int expected)
+{
+    unsigned int is;
+
+    while (count-- > 0) {
+        Clock_Step();
+    }
+    is = Sound_Read(4);
+    Expect(name, is == expected + 1 ? expected : is, expected);
+}
+
+static int CheckMusic(void)
+{
+    /* 480 ticks in a quarter note, and 500,000 microseconds for it. A wait of 120 is 7.5 vertical
+       blanks. */
+    static unsigned char sequence[] = {
+        'p', 'Q', 'E', 'S', 0, 0, 0, 1, 1, 0xE0, 7, 0xA1, 0x20, 4, 2, 0,
+        0x90, 60, 127, 120,  /* the note with the normal pitch */
+        0xE0, 0x10, 85, 120, /* 21 of 63 parts of 12 semitones up: 4 semitones */
+        0x7F, 43, 120,       /* the same event with no first byte: 21 of 64 parts down */
+        0x00, 64, 120,       /* the normal pitch */
+        0x90, 60, 0, 120,    /* the end of the note */
+        0xFF, 0x2F, 0
+    };
+    unsigned char *program = &sHead[0x20], *tone = &sHead[0x20 + 128 * 0x10];
+
+    Psx_EnterCriticalSection();
+    Psx_SsInit();
+    Psx_SsSetTableSize(NULL, 1, 1);
+    Psx_SsSetTickMode(1);
+    Psx_SsStart2();
+    MakeHead(7, 0x10, 0, 0);
+    program[1] = 127;    /* the volume and the pan of the program */
+    program[4] = 64;
+    tone[2] = 127;       /* the volume, the pan and the note of the sound */
+    tone[3] = 64;
+    tone[4] = 60;
+    tone[7] = 127;       /* the highest note */
+    tone[0xC] = tone[0xD] = 12; /* the semitones of a full bend, down and up */
+    tone[0x16] = 1;      /* the body */
+    Load(0);
+    Expect("the sequence", (unsigned int)Psx_SsSeqOpen(sequence, 0), 0);
+    Psx_SsSeqPlay(0, 1, 1);
+    ExpectPitch("the pitch of the note", 5, 0x1000);
+    ExpectPitch("the pitch after a bend up", 7, 0x1428);
+    ExpectPitch("the pitch after a bend down", 8, PITCH_DOWN);
+    ExpectPitch("the pitch after the last bend", 7, 0x1000);
+    if (sErrors == 0) {
+        printf("The pitch of the music is correct.\n");
     }
     return sErrors != 0;
 }
@@ -325,6 +394,9 @@ int main(int argc, char **argv)
     if (argc == 2 && strcmp(argv[1], "state") == 0) {
         return CheckState();
     }
+    if (argc == 2 && strcmp(argv[1], "music") == 0) {
+        return CheckMusic();
+    }
     if (argc == 2 && strcmp(argv[1], "cd") == 0) {
         return CheckCd();
     }
@@ -336,6 +408,7 @@ int main(int argc, char **argv)
     }
     fputs("Use one of these commands:\n"
           "    sound-test state\n"
+          "    sound-test music\n"
           "    sound-test cd\n"
           "    sound-test stop CASE\n"
           "    sound-test record FILE\n", stderr);

@@ -149,6 +149,7 @@ add_executable(${GAME_PROGRAM}
   platform/libpress.c
   platform/overlay.c
   platform/state_file.c
+  platform/media_file.c
   platform/sha1.c
   platform/ps1_addr.c
   platform/psyq_data.c
@@ -246,6 +247,7 @@ if(NOT WIN32)
   target_link_libraries(sound-test PRIVATE m)
 endif()
 add_test(NAME sound-state COMMAND sound-test state)
+add_test(NAME sound-music COMMAND sound-test music)
 add_test(NAME sound-cd COMMAND sound-test cd)
 foreach(case IN ITEMS no-table wrong-sequence)
   add_test(NAME sound-stop-${case} COMMAND sound-test stop ${case})
@@ -597,6 +599,12 @@ endif()
 # files, so it needs no disc and no record.
 add_test(NAME state-compare COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/state_test.py"
   --version "${GAME_VERSION}" --cpp "\"${CMAKE_C_COMPILER}\" -E" --out "${CMAKE_BINARY_DIR}/state-test")
+
+# The test of the compare of the picture and the sound (tools/native/media.py). It makes its own
+# files, so it needs no disc. With no numpy, CTest skips it.
+add_test(NAME media-compare COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/media_test.py"
+  --out "${CMAKE_BINARY_DIR}/media-test")
+set_tests_properties(media-compare PROPERTIES SKIP_RETURN_CODE 77)
 
 # The test of file names with letters of other languages. It makes its own disc.
 add_test(NAME paths COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/path_test.py"

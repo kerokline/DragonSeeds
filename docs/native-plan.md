@@ -1261,6 +1261,8 @@ build/native/us/gcc/sound-replay build/native/spu-us.txt
 | US, a new game to the first battle (`story-us.txt`) | 14,661 | 121,955 | 0 |
 | JP, a new game to the first battle (`story-jp.txt`) | 14,620 | 120,785 | 0 |
 
+- These songs have no pitch bend, so the table did not show a defect that "The compare of the picture and the sound"
+  below found and corrected.
 - It does not compare the transfers to the sound memory. In two records, a tick came in the
   middle of a call (4 ticks). A call has no middle here, so for that tick and the next one the
   test compares only the last value of each register.
@@ -1606,7 +1608,7 @@ needs the card of `--player 11` in slot 2. The first lines of each input file gi
 - **All older runs** give the same results with the new program. All 91 tests pass with GCC and
   clang in WSL, and all 95 on Windows, for the two discs. `make` gives the retail bytes for all 8
   images of each disc.
-- **Not checked.** The passes between two samples, except in the dense runs. The pixels. The
+- **Not checked.** The passes between two samples, except in the dense runs. The
   higher divisions of the tournament.
 - **A long emulator run** needs a high `DS_FRAMES`. These runs used 90,000.
 
@@ -1664,9 +1666,77 @@ give the command. `reload-*.txt` needs the card that the run `new-save-*.txt` wr
   `8009FCE0.c`.
 - **Checks.** All 95 tests pass with clang on Windows, and all 91 with GCC and clang in WSL, for the two
   discs. `make` gives the retail bytes for all 8 images of each disc.
-- **Not checked.** The passes between two samples, except in the dense runs. The pixels. The sound.
-  The higher divisions of the tournament. A trade that a player refuses, a full card, and a card
+- **Not checked.** The passes between two samples, except in the dense runs. The higher divisions of the tournament. A trade that a player refuses, a full card, and a card
   that a player removes. The JP pause menu.
+
+#### The compare of the picture and the sound (done 2026-12-24, US and JP)
+
+```sh
+python tools/native/media_run.py --all --jobs 6 --keep
+python tools/native/media_run.py --all --jobs 6 --keep --reuse
+python tools/native/media_run.py menus-us shops-jp
+```
+
+`--reuse` runs only the native program, against the emulator files of the last run with `--keep`.
+The reports go to `build/native/media/`, with a picture of the largest differences for each run.
+
+- **The method.** BreathOfFire3PCPort compares pictures and sound that it selects by time. Here the
+  pass of the main loop is the clock of the two sides, as in the compare of the game objects. So
+  the tool compares four things, and it can name the pass of each difference:
+  - **The words.** A hash of all words and images for the GPU, in each pass.
+  - **The pixels** of the screen, in each 50th pass (`--passes`).
+  - **The calls** of the sound library: the name, the numbers, the order and the pass.
+  - **The waves**, in windows of 0.5 seconds.
+- **The time of a load.** The PS1 needs more time for a load, and the music goes on in that time.
+  With `--media-times`, the native program waits until the time that the emulator has for each
+  pass and each sound call. The music then has the same place on the two sides.
+- **The time of a card command.** It ends at a vertical blank, so a menu can go on one pass sooner
+  or later. For a run with a card, the tool tries up to six limits for the waits
+  (`--media-late`). A pass that agrees with the emulator in one try is a difference of time. A
+  defect differs in each try.
+- **The result**, with clang on Windows, for all 54 input files:
+
+| What | Compared | Result |
+|---|---|---|
+| Runs | 54 | 15 with no difference, 38 with only other times or short parts of the sound, 1 with a difference |
+| Passes | 256,688 (672,780,977 words) | 357 at another time, 35 differ, and each of these agrees in another try |
+| Pictures | 25,684 | 14,931 equal, 10,740 inside the limits of the GPU model, 13 at another time, 0 differ |
+| Sound calls | 16,977 equal | 0 on one side only |
+| Sound windows | 25,956 (9,219 silent) | 7,363 equal, 5,177 near, 4,110 with the same spectrum, 84 in short parts, 3 differ |
+
+- **A defect in the music, now correct.** `ReadEvent` of `libsnd.c` read a pitch bend as an event
+  with one byte. It has two: the PS1 library skips the first one and uses the second one (read in
+  `_SsGetSeqData` and `_SsSetPitchBend`). The note had a wrong pitch, and the rest of the song went
+  wrong, down to almost no sound. The songs of the older records have no pitch bend, so their
+  replays had 0 differences. In the sweep before the correction, 1,034 windows differed.
+  The test `sound-music` plays an invented song with two bends, and it fails with the old code.
+- **The writes to the sound chip.** 17 new records of `spu_record.lua` have 300,090 calls and
+  2,600,745 equal writes. 14 lines differ, 2 for each of 7 ticks that came inside `SsSeqPlay` on
+  the PS1. A call has no middle here. For these 7 the record was changed: the tick comes after the
+  call. With no such change, `sound-replay` reports more lines, because each later note is one tick
+  away.
+- **The one run with a difference** is `new-save-jp.txt`: 1.5 seconds of sound after `SsSeqPause`
+  (pass 5,918). The calls have the same times, and the writes to the chip are equal. The
+  notes stop there, and the reverb stays. So the cause is probably the JP reverb of the emulator
+  ("The sound" above). That is **inferred**.
+- **The short parts** are one or two windows alone, most at the end of a fade. On US, the emulator
+  loses ticks of the music during a load: 524 ticks in 537 vertical blanks in one load of
+  `trade-us.txt`. The JP game lost none in `trade-jp.txt`. So US music can be some vertical blanks
+  later there. The cause of each short part was not examined.
+- **The limits of the picture.** The emulator drops low bits sooner when it mixes a texture, and it
+  does not dither a flat textured polygon. Layers of light add this up. Up to 6 % of the pixels then
+  differ by more than 2 of 31 steps. A copy of the GPU model with the two rules of the emulator
+  gave pictures inside the old limits. The model of the program keeps the rules of psx-spx. So the
+  battles now have a compare of pixels, inside these limits.
+- **The cards had no sound.** `card_make.py` left the volumes of the save at 0, so the older runs
+  with a card were silent on the two sides. The cards now have the volumes of a new game.
+- **Tests.** `media-compare` makes invented files with 17 cases, and most have one fault. It needs numpy,
+  and CTest skips it if there is none. `state.py` gives the same numbers as before for the two demo runs.
+  With GCC and clang in WSL, 94 of 95 tests pass, and CTest skipped `media-compare`. On Windows,
+  96 of 97 pass, and `media-compare` did not run, because that Python has no numpy. Its 17 cases
+  pass with a Python that has it. No file of `src/` changed.
+- **Not checked.** The pixels between two samples: there, only the words. The sound by ear after the
+  correction. The window (`--window`) with the new songs.
 
 ### 6. JP
 
