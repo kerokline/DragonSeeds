@@ -1,0 +1,799 @@
+/* The launcher (launcher.h). The texts are for the player (CLAUDE.md, rule 8). */
+#include "launcher.h"
+
+#include <math.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <errno.h>
+#include <unistd.h>
+#endif
+
+#include <SDL3/SDL.h>
+
+#include "home.h"
+#include "platform.h"
+#include "settings.h"
+#include "ui.h"
+
+#define TITLE "Dragon Seeds"
+#define STOPPED "Dragon Seeds stopped. " /* the start of each message of Platform_Stop */
+#define GAME_CHECK_FRAMES "120"
+
+#define TEXT_ROOM 2048
+#define MOST_ARGUMENTS 8
+#define WAIT_LIMIT_MILLISECONDS 120000
+
+#define MARGIN 12
+#define PAGE_WIDTH (UI_WIDTH - 2 * MARGIN)
+
+typedef enum { PAGE_TITLE, PAGE_DISC, PAGE_CONTROLS, PAGE_SCREEN, PAGE_CAPTURE, PAGE_PREPARE, PAGE_MESSAGE } Page;
+
+static const char *sHome;
+static Settings sSettings;
+static Page sPage;
+static int sEnd; /* the player leaves, or the game ended */
+
+static char sNote[TEXT_ROOM]; /* a result, on the title page and on the disc page */
+static char sMessageTitle[64], sMessage[TEXT_ROOM];
+static int sMessageHasDisc; /* the message page has a button for another disc */
+static Page sMessageBack;
+
+/* The button of the PS1 that gets a new key or a new controller button. */
+static int sBindButton, sBindIsPad;
+static char sBindNote[128];
+
+/* The program that the launcher started. */
+static SDL_Process *sChild;
+static SDL_IOStream *sChildText;
+static int sChildIsGame;
+static char sLine[TEXT_ROOM], sChildMessage[TEXT_ROOM], sChildWork[128];
+static size_t sLineLength;
+static double sChildPart;
+
+/* The disc that the preparation checks. The settings get it only if it is correct. */
+static char sNewDisc[SETTINGS_PATH_ROOM];
+static int sPlayAfter;
+static Page sPrepareBack;
+
+static FILE *sSteps;
+static int sStepNumber;
+
+static void Set(char *to, size_t room, const char *format, ...) PLATFORM_FORMAT(3, 4);
+
+/* A longer text loses its end. */
+static void Set(char *to, size_t room, const char *format, ...)
+{
+    va_list args;
+
+    va_start(args, format);
+    vsnprintf(to, room, format, args);
+    va_end(args);
+}
+
+/* Each change goes to the file immediately, so no way to leave the launcher loses it. */
+static void Save(void)
+{
+    Home_MakeFolder(sHome);
+    Settings_Save(&sSettings, sHome);
+}
+
+static void ShowStop(const char *message)
+{
+    Ui_ErrorDialog("Dragon Seeds stopped", message);
+}
+
+static void Open(Page page, const char *widget)
+{
+    sPage = page;
+    Ui_NewPage(widget);
+}
+
+static void ShowMessage(const char *title, const char *message, int hasDisc, Page back)
+{
+    Set(sMessageTitle, sizeof sMessageTitle, "%s", title);
+    Set(sMessage, sizeof sMessage, "%s", message);
+    sMessageHasDisc = hasDisc;
+    sMessageBack = back;
+    Open(PAGE_MESSAGE, NULL);
+}
+
+static const char *FileName(const char *path)
+{
+    const char *name = path;
+
+    for (; *path != 0; path++) {
+        if (*path == '/' || *path == '\\') {
+            name = path + 1;
+        }
+    }
+    return name;
+}
+
+/* ------------------------------------------- the programs that it starts */
+
+/* The path of this program. */
+static const char *OwnPath(void)
+{
+    static char path[SETTINGS_PATH_ROOM];
+#ifdef _WIN32
+    /* The code page is UTF-8 (windows_utf8.rc). */
+    DWORD length = GetModuleFileNameA(NULL, path, sizeof path);
+
+    if (length == 0 || length >= sizeof path) {
+        Platform_Stop("The program cannot find its own file: error %lu.", GetLastError());
+    }
+#else
+    ssize_t length = readlink("/proc/self/exe", path, sizeof path);
+
+    if (length < 0 || (size_t)length >= sizeof path) {
+        Platform_Stop("The program cannot find its own file: %s.", strerror(errno));
+    }
+    path[length] = 0;
+#endif
+    return path;
+}
+
+/* ARGUMENTS ends with a null. The launcher reads the standard output of the preparation, and the
+   error output of the game. */
+static void StartChild(const char *const *arguments, int isGame)
+{
+    SDL_PropertiesID options = SDL_CreateProperties();
+
+    /* SDL gives no exit code for a "background" process, so this is a usual one. */
+    SDL_SetPointerProperty(options, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, (void *)arguments);
+    SDL_SetNumberProperty(options, SDL_PROP_PROCESS_CREATE_STDIN_NUMBER, SDL_PROCESS_STDIO_NULL);
+    SDL_SetNumberProperty(options, SDL_PROP_PROCESS_CREATE_STDOUT_NUMBER,
+                          isGame ? SDL_PROCESS_STDIO_NULL : SDL_PROCESS_STDIO_APP);
+    SDL_SetNumberProperty(options, SDL_PROP_PROCESS_CREATE_STDERR_NUMBER,
+                          isGame ? SDL_PROCESS_STDIO_APP : SDL_PROCESS_STDIO_NULL);
+    sChild = SDL_CreateProcessWithProperties(options);
+    SDL_DestroyProperties(options);
+    if (sChild == NULL) {
+        Platform_Stop("The launcher cannot start the program again: %s.", SDL_GetError());
+    }
+    sChildText = SDL_GetPointerProperty(SDL_GetProcessProperties(sChild),
+                                        isGame ? SDL_PROP_PROCESS_STDERR_POINTER : SDL_PROP_PROCESS_STDOUT_POINTER, NULL);
+    if (sChildText == NULL) {
+        Platform_Stop("The launcher cannot read the messages of the program that it started.");
+    }
+    sChildIsGame = isGame;
+    sChildMessage[0] = 0;
+    sChildPart = 0;
+    sLineLength = 0;
+    Set(sChildWork, sizeof sChildWork, "Checking your disc");
+}
+
+static void ChildLine(const char *line)
+{
+    double part;
+    int at = 0;
+
+    if (sChildIsGame) {
+        size_t length = strlen(sChildMessage);
+
+        fprintf(stderr, "%s\n", line);
+        if (strncmp(line, STOPPED, strlen(STOPPED)) == 0) {
+            Set(sChildMessage, sizeof sChildMessage, "%s", line + strlen(STOPPED));
+        } else if (length > 0) { /* the next line of the same message */
+            Set(sChildMessage + length, sizeof sChildMessage - length, "\n%s", line);
+        }
+    } else if (sscanf(line, "progress %lf %n", &part, &at) == 1 && at > 0) {
+        sChildPart = part;
+        Set(sChildWork, sizeof sChildWork, "%s", line + at);
+    } else { /* the cause of the stop (home.c) */
+        static const char wrong[] = "wrong-input game ";
+
+        Set(sChildMessage, sizeof sChildMessage, "%s",
+            strncmp(line, wrong, strlen(wrong)) == 0 ? line + strlen(wrong) : line);
+    }
+}
+
+static void ReadChild(void)
+{
+    char text[512];
+    size_t i, count;
+
+    while ((count = SDL_ReadIO(sChildText, text, sizeof text)) > 0) {
+        for (i = 0; i < count; i++) {
+            if (text[i] == '\n' || sLineLength == sizeof sLine - 1) {
+                sLine[sLineLength] = 0;
+                sLineLength = 0;
+                ChildLine(sLine);
+            }
+            if (text[i] != '\n' && text[i] != '\r') {
+                sLine[sLineLength++] = text[i];
+            }
+        }
+    }
+}
+
+/* 1 when the program ended. CODE gets its exit code. */
+static int ChildHasEnded(int *code)
+{
+    ReadChild();
+    if (!SDL_WaitProcess(sChild, false, code)) {
+        return 0;
+    }
+    ReadChild(); /* what it wrote before its end */
+    if (sLineLength > 0) {
+        sLine[sLineLength] = 0;
+        sLineLength = 0;
+        ChildLine(sLine);
+    }
+    SDL_DestroyProcess(sChild);
+    sChild = NULL;
+    return 1;
+}
+
+static void StopChild(void)
+{
+    int code;
+
+    if (sChild != NULL) {
+        SDL_KillProcess(sChild, true);
+        SDL_WaitProcess(sChild, true, &code);
+        SDL_DestroyProcess(sChild);
+        sChild = NULL;
+    }
+}
+
+/* A preparation that stops in the middle is not ready, so the next one starts again (home.c). */
+static void StartPrepare(const char *disc, int playAfter, Page back)
+{
+    const char *arguments[MOST_ARGUMENTS] = { OwnPath(), "--prepare", "--disc", disc, "--home", sHome, NULL };
+
+    if (disc != sNewDisc) {
+        Set(sNewDisc, sizeof sNewDisc, "%s", disc);
+    }
+    sPlayAfter = playAfter;
+    sPrepareBack = back;
+    sNote[0] = 0;
+    StartChild(arguments, 0);
+    Open(PAGE_PREPARE, NULL);
+}
+
+static void StartGame(void)
+{
+    const char *window[MOST_ARGUMENTS] = { OwnPath(), "--home", sHome, "--window", NULL };
+    const char *check[MOST_ARGUMENTS] = { OwnPath(), "--home", sHome, "--frames", GAME_CHECK_FRAMES, NULL };
+
+    sNote[0] = 0;
+    StartChild(sSteps != NULL ? check : window, 1);
+    Ui_Show(0);
+}
+
+static void PrepareEnded(int code)
+{
+    if (code != 0) {
+        ShowMessage(code == HOME_EXIT_WRONG_DISC ? "You cannot use this disc file" : "The game data is not ready",
+                    sChildMessage[0] != 0 ? sChildMessage : "The preparation stopped, and it gave no cause.", 1,
+                    sPrepareBack);
+        return;
+    }
+    if (strcmp(sSettings.disc, sNewDisc) != 0) {
+        Set(sSettings.disc, sizeof sSettings.disc, "%s", sNewDisc);
+        Save();
+    }
+    Set(sNote, sizeof sNote, "Your disc is correct. The game data is ready.");
+    Open(sPrepareBack, sPrepareBack == PAGE_TITLE ? "Play" : NULL);
+    if (sPlayAfter) {
+        StartGame();
+    }
+}
+
+static void GameEnded(int code)
+{
+    if (code == 0) {
+        sEnd = 1;
+        return;
+    }
+    Ui_Show(1);
+    if (code == HOME_EXIT_NOT_READY && !sPlayAfter) {
+        /* A new version of the program, or another disc: make the data, and start again one time. */
+        StartPrepare(sSettings.disc, 1, PAGE_TITLE);
+        return;
+    }
+    if (sChildMessage[0] == 0) {
+        Set(sChildMessage, sizeof sChildMessage,
+            "The game ended with an error, and it gave no cause. The exit code is 0x%X.", (unsigned int)code);
+    }
+    ShowMessage("The game stopped", sChildMessage, 0, PAGE_TITLE);
+}
+
+/* --------------------------------------------------------------- the pages */
+
+static void PickedDisc(void)
+{
+    char path[SETTINGS_PATH_ROOM], error[256];
+
+    /* On some hosts the player can use the window while the dialog is open. The answer then waits
+       for the end of the work, or of the capture. */
+    if (sChild != NULL || sPage == PAGE_CAPTURE || !Ui_Picked(path, sizeof path, error, sizeof error)) {
+        return;
+    }
+    if (error[0] != 0) {
+        ShowMessage("You cannot select a file", error, 0, sPage == PAGE_MESSAGE ? sMessageBack : sPage);
+    } else if (path[0] != 0) {
+        StartPrepare(path, 0, sPage == PAGE_MESSAGE ? sMessageBack : sPage);
+    }
+}
+
+static UiColor Mix(UiColor from, UiColor to, float part)
+{
+    UiColor color;
+
+    color.r = (unsigned char)((float)from.r + ((float)to.r - (float)from.r) * part);
+    color.g = (unsigned char)((float)from.g + ((float)to.g - (float)from.g) * part);
+    color.b = (unsigned char)((float)from.b + ((float)to.b - (float)from.b) * part);
+    return color;
+}
+
+/* Our own picture, from numbers only: the evening, some stars, the moon and three rows of hills. */
+static void DrawScene(void)
+{
+    static const UiColor top = { 14, 16, 42 }, middle = { 84, 48, 92 }, low = { 226, 122, 84 };
+    static const UiColor star = { 214, 214, 236 }, moon = { 250, 232, 190 };
+    static const struct {
+        UiColor color;
+        float base, high, wave, start;
+    } hills[] = {
+        { { 92, 50, 82 }, 158, 15, 0.031f, 0.6f },
+        { { 52, 32, 64 }, 184, 13, 0.043f, 2.4f },
+        { { 22, 18, 38 }, 212, 9, 0.027f, 4.1f },
+    };
+    unsigned int number = 7;
+    size_t row;
+    int x, y, i;
+
+    for (y = 0; y < UI_HEIGHT; y += 4) {
+        float part = (float)y / 170;
+
+        Ui_Fill(0, y, UI_WIDTH, 4, part < 0.6f ? Mix(top, middle, part / 0.6f)
+                                               : Mix(middle, low, part < 1 ? (part - 0.6f) / 0.4f : 1));
+    }
+    for (i = 0; i < 60; i++) {
+        number = number * 1103515245u + 12345u;
+        x = (int)(number >> 16) % UI_WIDTH;
+        number = number * 1103515245u + 12345u;
+        y = (int)(number >> 16) % 100;
+        Ui_Fill(x, y, 1, 1, Mix(star, middle, (float)y / 110));
+    }
+    for (y = -13; y <= 13; y++) {
+        int half = (int)sqrtf((float)(13 * 13 + 6 - y * y));
+
+        Ui_Fill(262 - half, 104 + y, 2 * half + 1, 1, moon);
+    }
+    for (row = 0; row < sizeof hills / sizeof hills[0]; row++) {
+        for (x = 0; x < UI_WIDTH; x += 2) {
+            float at = (float)x * hills[row].wave + hills[row].start;
+
+            y = (int)(hills[row].base + hills[row].high * (sinf(at) + 0.4f * sinf(at * 2.7f)));
+            Ui_Fill(x, y, 2, UI_HEIGHT - y, hills[row].color);
+        }
+    }
+}
+
+static void DrawPaper(void)
+{
+    static const UiColor paper = { 20, 24, 40 };
+
+    Ui_Fill(0, 0, UI_WIDTH, UI_HEIGHT, paper);
+}
+
+static void TitlePage(void)
+{
+    static const UiColor bright = { 255, 240, 176 }, deep = { 232, 104, 52 };
+    const int w = 124, x = (UI_WIDTH - w) / 2;
+    int hasDisc = sSettings.disc[0] != 0;
+
+    DrawScene();
+    Ui_Banner(36, 4, "DRAGON SEEDS", bright, deep);
+    if (Ui_Button("Play", hasDisc ? "Play" : "Select your disc", x, 126, w)) {
+        if (!hasDisc) {
+            Ui_PickDisc();
+        } else {
+            sPlayAfter = 0;
+            StartGame();
+            return;
+        }
+    }
+    if (Ui_Button("Configure", "Configure", x, 145, w)) {
+        Open(PAGE_DISC, NULL);
+    }
+    if (Ui_Button("Exit", "Exit", x, 164, w)) {
+        sEnd = 1;
+    }
+    Ui_TextCenter(206, hasDisc ? FileName(sSettings.disc) : "Select the .cue file of your Dragon Seeds disc.", gUiText);
+    if (hasDisc && sNote[0] != 0) {
+        Ui_TextCenter(219, sNote, gUiAccent);
+    }
+}
+
+/* The top of each page behind Configure. */
+static void ConfigureTop(void)
+{
+    static const struct {
+        const char *name;
+        Page page;
+    } tabs[] = { { "Disc", PAGE_DISC }, { "Controls", PAGE_CONTROLS }, { "Screen", PAGE_SCREEN } };
+    static const UiColor line = { 84, 98, 122 };
+    Page now = sPage;
+    size_t i;
+
+    DrawPaper();
+    for (i = 0; i < sizeof tabs / sizeof tabs[0]; i++) {
+        if (Ui_Tab(tabs[i].name, MARGIN + (int)i * 64, 10, 60, now == tabs[i].page) && now != tabs[i].page) {
+            Open(tabs[i].page, tabs[i].name);
+        }
+    }
+    if (Ui_Button("Back", "Back", UI_WIDTH - MARGIN - 60, 10, 60) || Ui_Back()) {
+        sNote[0] = 0;
+        Open(PAGE_TITLE, "Configure");
+    }
+    Ui_Fill(MARGIN, 28, PAGE_WIDTH, 1, line);
+}
+
+static void DiscPage(void)
+{
+    int y, hasDisc = sSettings.disc[0] != 0;
+
+    ConfigureTop();
+    Ui_Text(MARGIN, 38, 0, "Your disc file", gUiQuiet);
+    y = Ui_TextLines(MARGIN, 50, PAGE_WIDTH, hasDisc ? sSettings.disc : "You have not selected a disc file.", gUiText) + 4;
+    if (Ui_Button("Select disc", hasDisc ? "Select another disc" : "Select your disc", MARGIN, y, 124)) {
+        Ui_PickDisc();
+    }
+    if (hasDisc && Ui_Button("Check disc", "Check this disc", MARGIN + 132, y, 124)) {
+        StartPrepare(sSettings.disc, 0, PAGE_DISC);
+    }
+    y += 20;
+    if (sNote[0] != 0) {
+        Ui_Text(MARGIN, y, PAGE_WIDTH, sNote, gUiAccent);
+    }
+    y += 16;
+    y = Ui_TextLines(MARGIN, y, PAGE_WIDTH,
+                     "You can use the US disc or the Japanese disc. Select its .cue file. The game reads this file "
+                     "while you play. The program does not change it.", gUiQuiet) + 6;
+    Ui_Text(MARGIN, y, 0, "The folder of your saves and settings", gUiQuiet);
+    Ui_TextLines(MARGIN, y + 12, PAGE_WIDTH, sHome, gUiText);
+}
+
+static void StartBind(int button, int isPad)
+{
+    sBindButton = button;
+    sBindIsPad = isPad;
+    sBindNote[0] = 0;
+    Ui_StartCapture(isPad);
+    Open(PAGE_CAPTURE, NULL);
+}
+
+static void ControlsPage(void)
+{
+    const int rows = SETTINGS_BUTTONS / 2, column = 151, cell = 54, label = 37;
+    char name[48];
+    int i, side;
+
+    ConfigureTop();
+    for (side = 0; side < 2; side++) {
+        Ui_Text(MARGIN + side * column + label, 33, 0, "Keyboard", gUiQuiet);
+        Ui_Text(MARGIN + side * column + label + cell, 33, 0, "Controller", gUiQuiet);
+    }
+    for (i = 0; i < SETTINGS_BUTTONS; i++) {
+        const SettingsButton *button = &gSettingsButtons[i];
+        int x = MARGIN + i / rows * column, y = 44 + i % rows * 17;
+
+        Ui_Text(x, y + 4, label - 2, button->label, gUiText);
+        Set(name, sizeof name, "%s key", button->label);
+        if (Ui_Button(name, Settings_KeyName(sSettings.keys[i]), x + label, y, cell - 1)) {
+            StartBind(i, 0);
+        }
+        Set(name, sizeof name, "%s pad", button->label);
+        if (Ui_Button(name, Settings_PadLabel(sSettings.pads[i]), x + label + cell, y, cell - 1)) {
+            StartBind(i, 1);
+        }
+    }
+    if (Ui_Button("Default controls", "Use the default controls", MARGIN, 185, 140)) {
+        Settings_SetDefaultControls(&sSettings);
+        Save();
+    }
+    Ui_TextLines(MARGIN, 206, PAGE_WIDTH,
+                 "The keyboard and the first controller are player 1. The second controller is player 2, and it uses "
+                 "the same buttons.", gUiQuiet);
+}
+
+/* The button that had INPUT before gets the old one of this button. So no input has two uses. */
+static void Bind(int input)
+{
+    int *inputs = sBindIsPad ? sSettings.pads : sSettings.keys, i;
+
+    for (i = 0; i < SETTINGS_BUTTONS && input != SETTINGS_NONE; i++) {
+        if (inputs[i] == input) {
+            inputs[i] = inputs[sBindButton];
+        }
+    }
+    inputs[sBindButton] = input;
+    Save();
+}
+
+static void CapturePage(void)
+{
+    const SettingsButton *button = &gSettingsButtons[sBindButton];
+    char text[96];
+    int input, ends = 0;
+
+    DrawPaper();
+    Set(text, sizeof text, "Press a %s for %s.", sBindIsPad ? "controller button" : "key", button->label);
+    Ui_TextCenter(70, text, gUiAccent);
+    Ui_TextCenter(90, sBindIsPad ? "To cancel, press a key." : "To cancel, press Escape or a controller button.", gUiQuiet);
+    Ui_TextCenter(110, sBindNote, gUiError);
+    if (Ui_Button("Remove", sBindIsPad ? "Use no button" : "Use no key", 58, 140, 98)) {
+        Bind(SETTINGS_NONE);
+        ends = 1;
+    }
+    if (Ui_Button("Cancel", "Cancel", 164, 140, 98)) {
+        ends = 1;
+    }
+    switch (ends ? UI_CAPTURE_WAITS : Ui_Captured(&input)) {
+    case UI_CAPTURE_DONE:
+        if (!sBindIsPad && input == SDL_SCANCODE_F11) {
+            Set(sBindNote, sizeof sBindNote, "F11 is for the full screen. Press another key.");
+        } else if ((sBindIsPad ? Settings_PadLabel(input) : Settings_KeyName(input)) == NULL) {
+            Set(sBindNote, sizeof sBindNote, "The program cannot use this one. Press another %s.",
+                sBindIsPad ? "button" : "key");
+        } else {
+            Bind(input);
+            ends = 1;
+        }
+        break;
+    case UI_CAPTURE_CANCELED:
+        ends = 1;
+        break;
+    default:
+        break;
+    }
+    if (ends) {
+        Ui_StopCapture();
+        Set(text, sizeof text, "%s %s", button->label, sBindIsPad ? "pad" : "key");
+        Open(PAGE_CONTROLS, text);
+    }
+}
+
+static void ScreenPage(void)
+{
+    ConfigureTop();
+    if (Ui_Check("Start the game in full screen", MARGIN, 42, &sSettings.full_screen)) {
+        Save();
+    }
+    Ui_TextLines(MARGIN, 60, PAGE_WIDTH, "During the game, F11 changes between the window and the full screen.", gUiQuiet);
+}
+
+static void PreparePage(void)
+{
+    int code;
+
+    DrawPaper();
+    Ui_TextCenter(70, FileName(sNewDisc), gUiText);
+    Ui_TextCenter(92, sChildWork, gUiAccent);
+    Ui_Progress(60, 108, 200, sChildPart);
+    if (Ui_Button("Stop", "Stop", 110, 140, 100) || Ui_Back()) {
+        StopChild();
+        Open(sPrepareBack, NULL);
+        return;
+    }
+    if (ChildHasEnded(&code)) {
+        PrepareEnded(code);
+    }
+}
+
+static void MessagePage(void)
+{
+    DrawPaper();
+    Ui_TextCenter(30, sMessageTitle, gUiError);
+    Ui_TextLines(MARGIN + 8, 52, PAGE_WIDTH - 16, sMessage, gUiText);
+    if (sMessageHasDisc && Ui_Button("Select disc", "Select another disc", 32, 212, 124)) {
+        Ui_PickDisc();
+    }
+    if (Ui_Button("Back", "Back", sMessageHasDisc ? 164 : 98, 212, 124) || Ui_Back()) {
+        Open(sMessageBack, NULL);
+    }
+}
+
+static void DrawPage(void)
+{
+    switch (sPage) {
+    case PAGE_TITLE: TitlePage(); break;
+    case PAGE_DISC: DiscPage(); break;
+    case PAGE_CONTROLS: ControlsPage(); break;
+    case PAGE_SCREEN: ScreenPage(); break;
+    case PAGE_CAPTURE: CapturePage(); break;
+    case PAGE_PREPARE: PreparePage(); break;
+    case PAGE_MESSAGE: MessagePage(); break;
+    }
+}
+
+/* --------------------------------------------------------------- the check */
+
+static void StepFailed(const char *line, const char *cause) PLATFORM_NORETURN;
+
+static void StepFailed(const char *line, const char *cause)
+{
+    printf("The step %d (%s) failed: %s. The page has:\n", sStepNumber, line, cause);
+    Ui_TestPrint();
+    fflush(stdout);
+    StopChild();
+    exit(1);
+}
+
+static int PadOf(const char *label)
+{
+    int i;
+
+    for (i = 0; i <= SETTINGS_PAD_RIGHT_TRIGGER; i++) {
+        const char *is = Settings_PadLabel(i);
+
+        if (is != NULL && strcmp(is, label) == 0) {
+            return i;
+        }
+    }
+    return SETTINGS_NONE;
+}
+
+/* The next step: the result is 0 at the end of the file. The line stays for a message. */
+static int ReadStep(char *line, size_t room)
+{
+    while (fgets(line, (int)room, sSteps) != NULL) {
+        sStepNumber++;
+        line[strcspn(line, "\r\n")] = 0;
+        if (line[0] != 0 && line[0] != '#') {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Do one step in each second frame, because a page changes in the frame after its button. */
+static void NextStep(void)
+{
+    static char line[SETTINGS_PATH_ROOM + 16];
+    static int frame, waits;
+    static Uint64 start;
+    const char *rest;
+
+    if (waits) {
+        if (sChild != NULL) {
+            if (SDL_GetTicks() - start > WAIT_LIMIT_MILLISECONDS) {
+                StepFailed(line, "the program did not end");
+            }
+            return;
+        }
+        waits = 0;
+        frame = 0;
+    }
+    if (++frame % 2 != 0) {
+        return;
+    }
+    if (Ui_TestPressWaits()) {
+        StepFailed(line, "the page does not have this widget");
+    }
+    if (!ReadStep(line, sizeof line)) {
+        sEnd = 1;
+        return;
+    }
+    rest = strchr(line, ' ');
+    rest = rest != NULL ? rest + 1 : "";
+    if (strncmp(line, "press ", 6) == 0) {
+        Ui_TestPress(rest);
+    } else if (strncmp(line, "key ", 4) == 0) {
+        if (!Ui_TestKey(rest)) {
+            StepFailed(line, "there is no such key");
+        }
+    } else if (strncmp(line, "pad ", 4) == 0) {
+        if (PadOf(rest) == SETTINGS_NONE) {
+            StepFailed(line, "there is no such button");
+        }
+        Ui_TestPad(PadOf(rest));
+    } else if (strncmp(line, "click ", 6) == 0) {
+        int x, y;
+
+        if (sscanf(rest, "%d %d", &x, &y) != 2) {
+            StepFailed(line, "give two numbers");
+        }
+        Ui_TestClick(x, y);
+    } else if (strncmp(line, "pick", 4) == 0) {
+        if (!Ui_TestPicking()) {
+            StepFailed(line, "the file dialog is not open");
+        }
+        Ui_TestPick(rest);
+    } else if (strcmp(line, "wait") == 0) {
+        if (sChild == NULL) {
+            StepFailed(line, "no program runs");
+        }
+        waits = 1;
+        start = SDL_GetTicks();
+    } else if (strncmp(line, "see ", 4) == 0) {
+        if (!Ui_TestSaw(rest)) {
+            StepFailed(line, "the page does not have this text");
+        }
+    } else if (strncmp(line, "not ", 4) == 0) {
+        if (Ui_TestSaw(rest)) {
+            StepFailed(line, "the page has this text");
+        }
+    } else if (strncmp(line, "focus ", 6) == 0) {
+        if (strcmp(Ui_TestFocus(), rest) != 0) {
+            StepFailed(line, Ui_TestFocus());
+        }
+    } else if (strncmp(line, "shot ", 5) == 0) {
+        Ui_TestShot(rest);
+    } else if (strcmp(line, "print") == 0) {
+        Ui_TestPrint();
+    } else if (strcmp(line, "end") == 0) {
+        StepFailed(line, "the launcher did not end");
+    } else {
+        StepFailed(line, "there is no such step");
+    }
+}
+
+/* The launcher ended. All steps must be done, or the next one must be "end". */
+static void CheckLastStep(void)
+{
+    char line[SETTINGS_PATH_ROOM + 16];
+
+    if (ReadStep(line, sizeof line) && strcmp(line, "end") != 0) {
+        StepFailed(line, "the launcher ended before it");
+    }
+}
+
+/* ---------------------------------------------------------------- the loop */
+
+int Launcher_Run(const char *home, const char *steps)
+{
+    int code;
+
+    sHome = home;
+    if (steps != NULL) {
+        sSteps = fopen(steps, "rb");
+        if (sSteps == NULL) {
+            Platform_Stop("The program cannot read the file of steps %s.", steps);
+        }
+    }
+    if (sSteps == NULL) { /* before the window too: the settings file can have an error */
+        Platform_SetStopFunction(ShowStop);
+    }
+    Settings_Load(&sSettings, home);
+    Ui_Open(TITLE, steps != NULL);
+    while (!sEnd) {
+        if (sChild != NULL && sChildIsGame) { /* the window is not on the screen */
+            if (ChildHasEnded(&code)) {
+                GameEnded(code);
+            } else {
+                SDL_PumpEvents();
+                SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_GAMEPAD_ADDED - 1);
+                SDL_Delay(20);
+            }
+            if (sSteps != NULL && !sEnd) {
+                NextStep();
+            }
+            continue;
+        }
+        if (!Ui_FrameBegin()) {
+            break;
+        }
+        PickedDisc();
+        DrawPage();
+        Ui_FrameEnd();
+        if (sSteps != NULL && !sEnd) {
+            NextStep();
+        }
+    }
+    if (sSteps != NULL) {
+        CheckLastStep();
+    }
+    StopChild();
+    Ui_Close();
+    return 0;
+}

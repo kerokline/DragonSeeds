@@ -9,12 +9,14 @@
  *     cache/<disc>/ready.txt   the build number of the data files of this disc
  *     cache/<disc>/data/       the data files
  *     saves/                   the saves of the player, one file for each (card_file.h)
+ *     settings.txt             the settings of the player (settings.h)
  *
  * The program can make all of cache/ again from the disc, so no backup needs it. The names agree
  * with the guide of RecompLauncher: that launcher gives its folder in RECOMPLAUNCHER_DATA.
  */
 
-/* The exit codes of the preparation. PLATFORM_EXIT_NOT_READY (3) is for a stop of the game. */
+/* The exit codes of the preparation and of the check of its result. PLATFORM_EXIT_NOT_READY (3) is for a stop of the game. */
+#define HOME_EXIT_NOT_READY 23  /* the game cannot start, because its data is not ready */
 #define HOME_EXIT_WRONG_DISC 20 /* the disc file is not one that the program can use */
 #define HOME_EXIT_FAILED 24     /* the disc is correct, but the preparation stopped */
 
@@ -25,6 +27,9 @@
  * does not tell the folder of the user. The function makes no folder.
  */
 const char *Home_Default(void);
+
+/* Make a folder and each folder around it. A folder that is there is correct. */
+void Home_MakeFolder(const char *folder);
 
 /* The folder of the saves. The function makes it if it is not there. The caller keeps the
    result, and does not free it. */
@@ -45,8 +50,8 @@ void Home_CheckDisc(void);
  */
 void Home_Prepare(const char *home);
 
-/* The folder with the data files of the selected disc. The program stops if they are not ready.
-   The caller keeps the result, and does not free it. */
+/* The folder with the data files of the selected disc. If they are not ready, the program stops
+   with HOME_EXIT_NOT_READY. The caller keeps the result, and does not free it. */
 const char *Home_DataFolder(const char *home);
 
 #endif

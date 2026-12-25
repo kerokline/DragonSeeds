@@ -17,6 +17,7 @@
 #include "controller.h"
 #include "gpu.h"
 #include "platform.h"
+#include "settings.h"
 #include "window.h"
 
 static int sErrors;
@@ -233,6 +234,43 @@ static void CheckControllers(void)
     Check("port 1 after its controller goes away", Held(0, 0), 0);
 }
 
+/* The controls that the player changed: another key, no key, a trigger, and another button. */
+static void SetControls(void)
+{
+    Settings settings;
+    int i;
+
+    Settings_SetDefaults(&settings);
+    for (i = 0; i < SETTINGS_BUTTONS; i++) {
+        switch (gSettingsButtons[i].button) {
+        case BUTTON_CROSS: settings.keys[i] = SDL_SCANCODE_K; break;
+        case BUTTON_UP: settings.keys[i] = SETTINGS_NONE; break;
+        case BUTTON_SQUARE: settings.pads[i] = SETTINGS_PAD_LEFT_TRIGGER; break;
+        case BUTTON_L2: settings.pads[i] = SETTINGS_NONE; break;
+        default: break;
+        }
+    }
+    Window_UseSettings(&settings);
+}
+
+static void CheckChangedControls(void)
+{
+    SDL_Joystick *pad = AddController();
+
+    Window_NextFrame();
+    SendKey(SDL_SCANCODE_Z, true);
+    SendKey(SDL_SCANCODE_UP, true);
+    Window_NextFrame();
+    Check("the old keys", Held(0, 0), 0);
+    SendKey(SDL_SCANCODE_K, true);
+    Window_NextFrame();
+    Check("the new key", Held(0, 0), BUTTON_CROSS);
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MAX);
+    Window_NextFrame();
+    Check("the new use of a trigger", Held(0, 0), BUTTON_CROSS | BUTTON_SQUARE);
+    RemoveController(pad);
+}
+
 /* 60 frames need about one second. A slow computer needs more, so the limit is wide. */
 static void CheckTime(void)
 {
@@ -256,7 +294,7 @@ static void CheckTime(void)
 int main(int argc, char **argv)
 {
     if (argc != 2) {
-        printf("Usage: window-test state | stop | close\n");
+        printf("Usage: window-test state | controls | stop | close\n");
         return 2;
     }
     SDL_SetMainReady();
@@ -265,6 +303,9 @@ int main(int argc, char **argv)
     /* The controllers of the computer must not change the test. */
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     SDL_SetHint(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT, "0x0000/0x0000");
+    if (strcmp(argv[1], "controls") == 0) {
+        SetControls();
+    }
     Window_Open(1);
     if (strcmp(argv[1], "state") == 0) {
         CheckPicture();
@@ -272,6 +313,11 @@ int main(int argc, char **argv)
         CheckKeys();
         CheckControllers();
         CheckTime();
+        printf("%d errors.\n", sErrors);
+        return sErrors != 0;
+    }
+    if (strcmp(argv[1], "controls") == 0) {
+        CheckChangedControls();
         printf("%d errors.\n", sErrors);
         return sErrors != 0;
     }

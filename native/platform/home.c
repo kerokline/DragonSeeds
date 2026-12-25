@@ -145,8 +145,7 @@ static void MakePath(char *path, const char *home, const char *part)
     }
 }
 
-/* Make a folder and each folder around it. A folder that is there is correct. */
-static void MakeFolder(const char *folder)
+void Home_MakeFolder(const char *folder)
 {
     char path[PATH_ROOM];
     size_t i, length = strlen(folder);
@@ -178,7 +177,7 @@ const char *Home_SavesFolder(const char *home)
     static char folder[PATH_ROOM];
 
     MakePath(folder, home, "saves");
-    MakeFolder(folder);
+    Home_MakeFolder(folder);
     return folder;
 }
 
@@ -271,11 +270,19 @@ static int IsReady(const char *home)
     return 1;
 }
 
+/* Platform_Stop printed the message before this. */
+static void DataNotReady(const char *message)
+{
+    (void)message;
+    exit(HOME_EXIT_NOT_READY);
+}
+
 const char *Home_DataFolder(const char *home)
 {
     static char folder[PATH_ROOM];
 
     if (!IsReady(home)) {
+        Platform_SetStopFunction(DataNotReady);
         Platform_Stop("The game data of this disc is not ready in the folder %s. Run the program one time with "
                       "--prepare.", home);
     }
@@ -308,7 +315,7 @@ void Home_Prepare(const char *home)
         return;
     }
     MakePath(path, home, "cache/%s/data");
-    MakeFolder(path);
+    Home_MakeFolder(path);
     /* First, so that a preparation that stops in the middle is never ready. */
     MakePath(path, home, "cache/ready.txt");
     RemoveFile(path);

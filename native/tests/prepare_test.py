@@ -20,7 +20,7 @@ import path_test  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WORD = path_test.WORD
-OK, WRONG_OPTIONS, STOPPED, WRONG_DISC, FAILED = 0, 2, 3, 20, 24
+OK, WRONG_OPTIONS, STOPPED, WRONG_DISC, NOT_READY, FAILED = 0, 2, 3, 20, 23, 24
 
 
 class Test:
@@ -86,16 +86,16 @@ def small_tests(t):
     t.check("no folder after a wrong disc", not os.path.exists(home))
     t.expect("--check-dump", STOPPED, "", "--check-dump", short)
     t.check("  its message", "Make the disc file again" in t.errors, t.errors)
-    t.expect("no game data in the home folder", STOPPED, "", "--home", home, "--disc", short)
+    t.expect("no game data in the home folder", NOT_READY, "", "--home", home, "--disc", short)
     t.check("  its message", "with --prepare" in t.errors, t.errors)
-    t.expect("the folder of a launcher", STOPPED, "", "--disc", short, launcher=home)
+    t.expect("the folder of a launcher", NOT_READY, "", "--disc", short, launcher=home)
     t.check("  its message", ascii(home)[1:-1] in ascii(t.errors), t.errors)
     user = t.path(f"user-{WORD}")
     default = os.path.join(user, *(("DragonSeeds",) if os.name == "nt" else (".local", "share", "dragon-seeds")))
-    t.expect("the folder of the user", STOPPED, "", "--disc", short, user=user)
+    t.expect("the folder of the user", NOT_READY, "", "--disc", short, user=user)
     t.check("  its message", ascii(default)[1:-1].replace("\\\\", "/") in ascii(t.errors).replace("\\\\", "/"), t.errors)
     t.expect("--prepare with the folder of the user", WRONG_DISC, "This is the", "--prepare", f"--disc={short}", user=user)
-    t.expect("a launcher and a user", STOPPED, "", "--disc", short, launcher=home, user=user)
+    t.expect("a launcher and a user", NOT_READY, "", "--disc", short, launcher=home, user=user)
     t.check("  the launcher is first", ascii(home)[1:-1] in ascii(t.errors), t.errors)
     t.check("no folder after a stop", not os.path.exists(user))
     for name, options in {
@@ -177,7 +177,7 @@ def disc_tests(t, disc, cpp):
     # Each of these makes the data files again: a file that is not there, and another program version.
     os.remove(os.path.join(data, "text.json"))
     t.write(os.path.join(data, "old.json"), b"{}")
-    t.expect("the game with a data file missing", STOPPED, "", "--home", home, "--disc", disc, "--frames", "1")
+    t.expect("the game with a data file missing", NOT_READY, "", "--home", home, "--disc", disc, "--frames", "1")
     t.expect("a data file is missing", OK, "The game data is ready", *prepare)
     t.check("  the same files again", files_of(data) == want)
     with open(ready, "w") as f:
