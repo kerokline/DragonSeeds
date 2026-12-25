@@ -457,8 +457,8 @@ static void DiscPage(void)
     }
     y += 16;
     y = Ui_TextLines(MARGIN, y, PAGE_WIDTH,
-                     "You can use the US disc or the Japanese disc. Select its .cue file. The game reads this file "
-                     "while you play. The program does not change it.", gUiQuiet) + 6;
+                     "You can use the US disc or the Japanese disc. Select its .cue file. The program copies the "
+                     "game files from it one time. The program does not change your disc file.", gUiQuiet) + 6;
     Ui_Text(MARGIN, y, 0, "The folder of your saves and settings", gUiQuiet);
     Ui_TextLines(MARGIN, y + 12, PAGE_WIDTH, sHome, gUiText);
 }

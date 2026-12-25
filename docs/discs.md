@@ -51,7 +51,7 @@ The files that differ:
 - **All seven `JOB/*.X` files** (`CM`, `DM`, `O1`, `SM`, `TM`, `VM`,
   `VS`). They are code overlays that share one load address on each disc.
   See [`overlays.md`](overlays.md).
-- **13 of 26 `DT/*.DAT` files**, the root `DRATOC.TBL`, `SYSTEM.CNF`
+- **11 of 26 `DT/` files** (counted again 2026-12-25), the root `DRATOC.TBL`, `SYSTEM.CNF`
   (the boot name), two `XA` streams and the scene sound bank
   (`SND/SE/SCENE.VB`/`.VH`). This is what a localization would change.
 
@@ -211,7 +211,7 @@ inlines a helper: JP `JOB/VS.X` `0x800AD694` holds the body of US
 - The exe holds the glyph draw routines (US `0x8001B490`, `0x8001B7A4`),
   not text. Its ASCII strings are file paths and debug messages, and they
   are almost the same on both discs. Neither exe has Shift-JIS text.
-- 13 `DT/*.DAT` files and two `XA` streams also differ. The DT files are
+- 11 `DT/*.DAT` files and two `XA` streams also differ. The DT files are
   compressed, so their contents are not measured yet.
 
 The text tables are counted by a heuristic (the `classify` unit). The

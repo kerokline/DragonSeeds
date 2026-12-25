@@ -95,7 +95,10 @@ the result in the doc it belongs to.
      disc and makes the data files (`--prepare`, [`native-data.md`](native-data.md), "The home folder").
      The home folder has a default place, and the saves are plain files in its folder `saves/`
      ("The saves"). Next, in this order:
-     1. `recomplauncher.json`, and a try with that launcher. The settings file and the window of our own
+     1. The selection of the language in the launcher ([`launcher.md`](launcher.md), "Later"). The cache has
+        the game files of the two discs since 2026-12-25 ([`native-data.md`](native-data.md), "The game
+        files"), so the game runs with no disc file.
+     2. `recomplauncher.json`, and a try with that launcher. The settings file and the window of our own
         launcher are done (2026-12-24, [`launcher.md`](launcher.md)). Its "Not checked" list needs a
         person: the file dialog and a real controller.
      Later: a page for the saves (more than 15, or more than one set), and slot 2 for the trade and
@@ -222,7 +225,7 @@ the result in the doc it belongs to.
 8. **Check `gSndActive` (`0x800884DC`, US) in an emulator.**
    From the matched C, bit 0 is set while the CD stream plays and bit 1
    while the music sequence plays. The JP code does not have it.
-9. **Decompress the `DT/*.DAT` files.** 13 of them differ between the
+9. **Decompress the `DT/*.DAT` files.** 11 of them differ between the
     discs, and they can hold text. The decompressor is probably the LZSS
     file at US `0x80016AE0` ([`exe-files.md`](exe-files.md)). Entries 0
     to 2 of `DT/D0.DAT` are LZSS-packed TIM pictures of the font
@@ -281,6 +284,10 @@ the result in the doc it belongs to.
 - `gendata.py` exits 1 for a data file that has no object on one disc (CM
   `data_slot.c` is JP only). `make` does not run it for that disc.
 - Run `tools/native/datamap.py --write` after a data object moves.
+- `state.py` hides nothing here, but two runs of `breeding-*`, `training-*` or `lab-us` with the same buttons
+  give other words. In the breeding and the training (US), they are in the GPU packets: the unused half word after the third texture place of a
+  textured polygon. The game copies it from a local variable that it never set. The GPU does not use it
+  (measured 2026-12-25). The 35 words of `lab-us` were not examined.
 - The Windows toolchain of the owner's machine has no `ctest`. Run the test
   programs directly there.
 - `state.py` finds the end of the packets of a frame from their tags and commands. If it

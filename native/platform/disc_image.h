@@ -6,6 +6,9 @@
  * The two discs of Dragon Seeds have one data track with raw sectors of 2352
  * bytes (docs/discs.md). A function here that finds a fault in the dump stops the
  * program with a message. The program never writes to a dump.
+ *
+ * Disc_OpenFiles gives the same disc from the files of the cache (disc_files.h). The
+ * other functions do not change: each sector has the same number and the same data.
  */
 
 /* The bytes of a sector that hold data. */
@@ -23,8 +26,20 @@ typedef struct {
 /* Open a dump. Call it one time, before the game starts. */
 void Disc_Open(const char *path);
 
-/* 1 if Disc_Open was called. */
+/*
+ * Open the files of the cache in place of a dump. INDEX is the list of the files. SHARED is
+ * the folder of the files that the two discs have, and OWN is the folder of this disc.
+ */
+void Disc_OpenFiles(const char *index, const char *shared, const char *own);
+
+/* 1 if INDEX is correct and each of its files is there with its size. */
+int Disc_FilesAreComplete(const char *index, const char *shared, const char *own);
+
+/* 1 if a disc is open. */
 int Disc_IsOpen(void);
+
+/* 1 if Disc_OpenFiles was called. The files with the code of the game are then all zeros. */
+int Disc_IsCache(void);
 
 int Disc_SectorCount(void);
 
@@ -37,6 +52,16 @@ int Disc_SectorCount(void);
 #define DISC_RAW_FILE 16
 #define DISC_RAW_CHANNEL 17
 #define DISC_RAW_SUBMODE 18
+
+/* A stream in the cache has each sector from its subheader to its end. */
+#define DISC_RAW_SUBHEADER 16
+#define DISC_STREAM_SIZE (DISC_RAW_SIZE - DISC_RAW_SUBHEADER)
+
+/* The first line of the index. Change the number when the form of the cache changes. */
+#define DISC_INDEX_START "dragon-seeds-files 1"
+
+/* The letters of LIBGPU. They are a part of the exe on the disc, and a file in the cache. */
+#define DISC_FONT_FILE "\\FONT.BIN;1"
 
 /* Read all bytes of one sector. */
 void Disc_ReadRawSector(int sector, unsigned char *raw);

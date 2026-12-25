@@ -797,13 +797,13 @@ player needs the program and the disc, and no Python, repo or `make extract`:
 
 ```
 dragon-seeds --prepare --disc=<cue> --home=<folder>
-dragon-seeds --home=<folder> --disc=<cue> --window
+dragon-seeds --home=<folder> --window
 ```
 
 - **The disc check.** `--prepare` compares the SHA-1 of the whole dump with
   [`discs.md`](discs.md). A dump that is not the same stops the program, also if only one byte
-  differs. The game reads the disc while it runs, so an error there would show later, in the
-  middle of a game. `--check-dump <cue>` does the check and makes nothing.
+  differs. The game files come from it too ("The game files"), so an error there would show later,
+  in the middle of a game. `--check-dump <cue>` does the check and makes nothing.
 - **The values.** The loader tables give the PS1 address and the PS1 layout of each object. So
   the program reads the bytes of the eight images, and it never uses the memory of the game.
   Each pointer type in a table has the id of its target type, because the text of a reference
@@ -816,6 +816,59 @@ dragon-seeds --home=<folder> --disc=<cue> --window
   zero, so the code for these values was not compared with real data.
 - **The time.** 0.8 seconds for all, and 0.6 of them are the disc check (Debug build, clang on
   Windows). `sha1.c` is compiled with `-O2` for this: without it, the check takes 4.5 seconds.
+
+### The game files
+
+Decided (owner, 2026-12-25): the program has its own cache of the disc, in the form of the shared
+cache of the BoF3 PC port. After the preparation, the game does not need the disc file.
+
+**What the C does not have.** The disc has more than pictures, music and text that the C cannot give.
+Counted 2026-12-25 on US, after LZSS (JP has the same kinds):
+
+| Files | What is there |
+|---|---|
+| `DT/` (26) | 544 TIM pictures and 3 TMD models |
+| `CD/` (158) | The files of the battles: 1,874 TIM pictures, 150 TMD models, and 298 blocks that are not a TIM or a TMD. Nobody examined these blocks. There are two of them for each packed model. 89 more entries were not unpacked. |
+| `SND/` (114) | 12 songs (sequence and samples), and 51 sound banks |
+| `XA/` (4) | The streamed music and voices |
+| `AV/` (1) | The logo movie |
+
+The tables of the exe and the overlays (numbers, layouts, text) stay in the JSON files above. The C has
+only their types (CLAUDE.md, rule 1), so those files are necessary too.
+
+| Path | What it is |
+|---|---|
+| `cache/shared/files/` | The 287 files that are the same on the two discs, and `FONT.BIN` |
+| `cache/<disc>/files/` | The 18 files of this disc: 11 of `DT/`, 2 of `XA/`, 2 of `SND/SE/`, `EC.DAT`, and 2 small tables |
+| `cache/<disc>/files.txt` | The index: the sector, the size, the kind, the folder, the SHA-1 and the path of each file |
+
+- **The bytes do not change.** Each file has the bytes of the disc, still packed. The two discs have the
+  same path for the same file, so a later step can put another file in its place.
+- **A stream** (`XA/`, `AV/`) has 2,336 bytes for each sector, because the sound decoder needs the
+  subheader.
+- **No code.** The exe and the seven overlays have only a line in the index. A read of an overlay gives
+  zeros to a buffer that the game does not use. The preparation checked the SHA-1 of the overlay.
+- **The letters of LIBGPU** are a part of the exe. The preparation copies those 2,560 bytes to `FONT.BIN`.
+- **The filler file** `DUMMY.DAT` is not in the cache, and no code names it. A read of a sector that the
+  cache does not have stops the program with a message.
+- **The same sectors.** `disc_image.c` finds the file of each sector from the index. So the CD functions,
+  their times and the game C did not change.
+- **The two discs together.** The second preparation writes only the files of its own disc. It compares
+  each shared file, and it writes a file again only if the file is not correct.
+- **At each start,** the program checks that each file is there with its size. The preparation also
+  checks the SHA-1 of each file that it wrote.
+- **`--game us|jp`** selects the game. Without it, it is the last disc that you prepared. `--disc` still
+  reads the disc file: the compares with the emulator use it.
+
+**The size and the time** (2026-12-25, Debug build, clang on Windows): 214 MB for the two discs, with
+their data files. The first preparation takes 3.4 seconds, and the second disc takes 2.1.
+
+**The proof** (2026-12-25, US `SLUS_007.34` and JP `SLPS_015.14`). `prepare_test.py` compares each file
+with the disc, through `tools/disc.py`. `tools/native/cache_run.py` plays the runs of `native/tests/`
+two times, from the disc and from the cache, and compares the GPU words, the pictures, the sound, the
+objects and the cards. All 54 runs are the same (27 US, 27 JP). In five of them (`breeding-*`, `training-*`, `lab-us`),
+some words of the state differ, and the same words also differ between two runs from the disc
+([`HANDOFF.md`](HANDOFF.md), "Traps"). A run with no memory card got an empty one for this compare.
 
 ### The home folder
 
@@ -832,6 +885,7 @@ these folders that it finds a variable for (owner, 2026-12-24):
 | Path | What it is |
 |---|---|
 | `cache/<disc>/data/*.json` | The data files of `us` or `jp`. The two discs can be there together. |
+| `cache/shared/files/`, `cache/<disc>/files/`, `cache/<disc>/files.txt` | The game files ("The game files", above). |
 | `cache/<disc>/ready.txt` | The build number of these files. |
 | `cache/ready.txt` | The last disc that is ready. It has one name for the two discs, so a launcher can look for it. |
 | `saves/*.sav` | The saves of the player, one file for each ("The saves", below). |
@@ -857,11 +911,10 @@ this file yet, and nobody tried the program with that launcher:
 "inputs": [{ "id": "game", "label": "Your Dragon Seeds disc (.cue)", ...,
              "check": { "ids": ["SLUS-00734", "SLPS-01514"] } }],
 "prepare": { "args": ["--prepare", "--disc={input:game}", "--home={data}"], "done": ["{data}/cache/ready.txt"] },
-"start": { "args": ["--home={data}", "--disc={input:game}", "--window"] }
+"start": { "args": ["--home={data}", "--window"] }
 ```
 
-`start` needs the disc too: the movies, the sound and the archives are not in the data files. The
-file also needs `saves`, with `{data}/saves/*.sav`.
+`start` does not need the disc: the game files are in the cache. The file also needs `saves`, with `{data}/saves/*.sav`.
 
 ### The saves
 

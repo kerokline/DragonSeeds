@@ -3,13 +3,13 @@
 #   cmake -S native -B build/native/gcc -G Ninja -DCMAKE_C_COMPILER=gcc
 #   cmake --build build/native/gcc
 #   build/native/gcc/dragon-seeds --prepare --disc <cue> --home build/native/home
-#   build/native/gcc/dragon-seeds --home build/native/home --disc <cue> --window
+#   build/native/gcc/dragon-seeds --home build/native/home --window
 #
 # It makes one x86-64 program for the two discs. The program has the exe and the seven
 # overlays of US and of JP, and the disc of the player selects the game.
 # The build needs Python 3.8, a C compiler (GCC or clang), json-c and SDL3, and
-# no disc. The program holds no game data: --prepare makes the data files from
-# your disc, and the program loads them (docs/native-data.md). Some library
+# no disc. The program holds no game data: --prepare makes the data files and copies the
+# game files from your disc, and the program loads them (docs/native-data.md). Some library
 # functions are not ready (psyq_not_ready.c), and the program stops at these.
 #
 # json-c is the pinned release with our patch. tools/setup.sh installs it in
@@ -117,6 +117,7 @@ add_executable(${GAME_PROGRAM}
   platform/libmcrd.c
   platform/libapi.c
   platform/disc_image.c
+  platform/disc_files.c
   platform/disc_version.c
   platform/libcd.c
   platform/cd_stream.c
