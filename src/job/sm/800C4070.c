@@ -12,6 +12,7 @@ void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
 void Shop_DrawMoney(void) {
     s32 n = gSave[0].unk224;
 
+    WIDE_ANCHOR(WIDE_RIGHT);
     if (n > 999999) {
         Shop_DrawNumber(999999, 0x11C, 0x18, 0x80);
     } else {
@@ -37,4 +38,5 @@ void Shop_DrawMoney(void) {
     gPanelBox.w = 0x3C;
     gPanelBox.h = 0xC;
     GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 1);
+    WIDE_ANCHOR(WIDE_CENTER);
 }

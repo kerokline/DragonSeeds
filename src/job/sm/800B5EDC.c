@@ -79,6 +79,7 @@ void Forest_Run(void) {
     void *text;
     s32 arg;
 
+    WIDE_SCENE();
     if (gSmScene.s.unk2 != 0) {
         File_Load(gForestPicturesFile, PS1_ADDR(0x80160000));
         for (i = 14; i >= 0; i--) {
@@ -222,8 +223,10 @@ void Forest_Run(void) {
             gSceneState[1] = 8;
         }
 #ifndef VERSION_JP
+        WIDE_ANCHOR(WIDE_LEFT);
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 2);
+        WIDE_ANCHOR(WIDE_CENTER);
 #endif
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
@@ -307,8 +310,10 @@ void Forest_Run(void) {
             gSceneState[1] = 4;
         }
 #ifndef VERSION_JP
+        WIDE_ANCHOR(WIDE_LEFT);
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 2);
+        WIDE_ANCHOR(WIDE_CENTER);
 #endif
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
@@ -466,6 +471,7 @@ void Forest_Run(void) {
              * gSpeciesNames[row][i]. The address is the same, but loop.c then
              * has no row-multiply movables in the inner loop, so it keeps
              * the hoists of retail. Same form in sub-state 5. */
+            WIDE_ANCHOR(WIDE_LEFT);
             for (n = 0; n < 3; n++) {
                 c = gWildDragonForms[gForestWildIds[n]].species;
                 if (c >= 10) {
@@ -508,6 +514,7 @@ void Forest_Run(void) {
             GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
             Box_Set(1, 0x60000000, x - 0xA4, y - 0x7C, 0x80, 0x38, 0x96, 0x32, 0);
             GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
+            WIDE_ANCHOR(WIDE_CENTER);
             break;
         case 4:
             Fade_Start(0x10001, 0x20, 0x60000000, 0);
@@ -520,6 +527,7 @@ void Forest_Run(void) {
             Dlg_DrawText(gForestWildPickText, 8, 0xB0, arg, arg);
             x = 0x10;
             y = 0x38;
+            WIDE_ANCHOR(WIDE_LEFT);
             for (n = 0; n < 3; n++) {
                 c = gWildDragonForms[gForestWildIds[n]].species;
                 if (c >= 10) {
@@ -547,6 +555,7 @@ void Forest_Run(void) {
                 }
 #endif
             }
+            WIDE_ANCHOR(WIDE_CENTER);
             break;
         case 6:
             D_8010D230[3] = gWildDragonStats[gForestWildIds[gForestWildCursor[0]]].weight;

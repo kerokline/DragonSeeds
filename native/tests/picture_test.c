@@ -234,6 +234,15 @@ static void CheckSides(int columns)
         Display_ReadWide(&picture, columns);
         Expect("the width of the wide picture", (unsigned int)picture.width, 320 + 2 * (unsigned int)columns);
         Expect("the height of the wide picture", (unsigned int)picture.height, 240);
+        /* A scene with fewer sides than the picture is in the center. */
+        Display_ReadWide(&picture, columns + 8);
+        Expect("the width of a picture with more sides", (unsigned int)picture.width, 336 + 2 * (unsigned int)columns);
+        Expect("the column before the scene", picture.pixels[20][columns - 3][0], 0);
+        Expect("the first red column of the scene", picture.pixels[20][columns - 2][0], pass * 0xFF);
+        Expect("the first red column of the retail picture", picture.pixels[20][columns + 8][0], 0xFF);
+        Expect("the last red column of the scene", picture.pixels[20][columns + 337][0], pass * 0xFF);
+        Expect("the column after the scene", picture.pixels[20][columns + 338][0], 0);
+        Display_ReadWide(&picture, columns);
         Expect("the red of the column -10", picture.pixels[20][columns - 10][0], pass * 0xFF);
         Expect("the red of the column 0", picture.pixels[20][columns][0], 0xFF);
         Expect("the red of the column 319", picture.pixels[20][columns + 319][0], 0xFF);

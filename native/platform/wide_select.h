@@ -4,8 +4,8 @@
  * The selection of the wide picture. include/wide.h has its use in the game C.
  *
  * With no selection, the picture is the retail one, 320 x 240. So a compare with the PS1 game
- * needs no option. Only the battles use the more columns. All other parts of the game leave them
- * black.
+ * needs no option. Only the battles and the scenes of the town use the more columns. All other parts
+ * of the game leave them black.
  */
 enum { WIDE_4_3, WIDE_16_10, WIDE_16_9, WIDE_21_9, WIDE_RATIOS };
 

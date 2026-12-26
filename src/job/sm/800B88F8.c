@@ -29,6 +29,7 @@ void ForestFarewell_Run(void) {
     s32 i;
     GlyphS *arg;
 
+    WIDE_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Snd_LoadBgm(6);
         File_Load(gForestPicturesFile, PS1_ADDR(0x80160000));

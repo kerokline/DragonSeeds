@@ -104,7 +104,8 @@ static void PrintHelp(FILE *out)
             "dragon-seeds --check-dump DISC\n"
             "    Check your disc, and make nothing.\n"
             "dragon-seeds --data FOLDER --disc DISC [--sound-log FILE] [--gpu-log FILE]\n"
-            "                [--window] [--input FILE] [--frames COUNT] [--picture FILE] [--wave FILE]\n"
+            "                [--window] [--input FILE] [--frames COUNT] [--picture FILE [--picture-passes PASSES]]\n"
+            "                [--wave FILE]\n"
             "                [--card1 FILE] [--card2 FILE] [--state FILE [--state-passes PASSES]]\n"
             "                [--media FILE [--media-passes PASSES] [--media-times FILE [--media-late COUNT]]]\n"
             "    Start the game with the data files in FOLDER. The data files must come from the same\n"
@@ -134,8 +135,9 @@ static void PrintHelp(FILE *out)
             "    With --data or --input, it is then original. For a check, give names of single rules:\n"
             "    caught-dragon, skip-logo, skip-demo, skip-ending, wdc-lines, trade-music, dragon-names.\n"
             "    Put a comma between them.\n"
-            "    With --ratio 16:10, 16:9 or 21:9, the picture is wide in the battles. All other parts of the\n"
-            "    game keep their picture, and the two sides are black. Without --ratio, --window with --home\n"
+            "    With --ratio 16:10, 16:9 or 21:9, the picture is wide in the battles. In the town, the\n"
+            "    persons, the menus and the texts go to its edges. All other parts of the game keep their\n"
+            "    picture, and the two sides are black. Without --ratio, --window with --home\n"
             "    uses the ratio of the settings. With --data or --input, the ratio is then 4:3.\n"
             "    With --card1 and --card2, the file is the memory card in slot 1 and in slot 2.\n"
             "    The program saves in this file. If there is no such file, the program makes a\n"
@@ -147,7 +149,8 @@ static void PrintHelp(FILE *out)
             "    --input and no --window, the ports have no controller. native/platform/input_file.h tells the format.\n"
             "    With --frames, the program ends after COUNT frames. An input file can also\n"
             "    end the program. With --picture, it then writes the picture of the screen\n"
-            "    to FILE, a BMP file.\n"
+            "    to FILE, a BMP file. With --picture-passes, it writes a picture in each of these passes.\n"
+            "    PASSES is as for --state-passes, and the pass is at the end of the name of each file.\n"
             "dragon-seeds --check-data FOLDER --check-disc us|jp --out OUTPUT\n"
             "    Load the data files in FOLDER, and write the objects of the program to\n"
             "    OUTPUT. nativedata.py check uses this option. The game does not start.\n"
@@ -174,13 +177,44 @@ static void LogGpuWord(int port, unsigned int word)
 /* The end of a run with --frames or --input, and the file of --picture. */
 static unsigned int sLastFrame;
 static const char *sPicturePath;
+static PassRange sPictureRange; /* its step is 0 without --picture-passes */
 
 static int sHasWindow;
 static int sHasInput;
 
+static void WritePicture(const char *path)
+{
+    static DisplayPicture picture;
+
+    Display_ReadWide(&picture, Wide_PictureColumns());
+    Display_WriteFile(&picture, path);
+}
+
+/* --picture-passes: a.bmp gives a-100.bmp in the pass 100. */
+static void WritePassPicture(void)
+{
+    static unsigned int pass;
+    char path[1024];
+    const char *end;
+
+    pass++;
+    if (sPictureRange.step == 0 || !State_IsInRange(&sPictureRange, pass)) {
+        return;
+    }
+    end = strrchr(sPicturePath, '.');
+    if (end == NULL || strpbrk(end, "/\\") != NULL) {
+        end = sPicturePath + strlen(sPicturePath);
+    }
+    if (snprintf(path, sizeof(path), "%.*s-%u%s", (int)(end - sPicturePath), sPicturePath, pass, end) >= (int)sizeof(path)) {
+        Platform_Stop("The name of the file %s is too long.", sPicturePath);
+    }
+    WritePicture(path);
+}
+
 /* The main loop starts a pass. */
 static void NextPass(void)
 {
+    WritePassPicture();
     /* First, because it can wait (--media-times), and the buttons of this pass must not come sooner. */
     Media_NextPass();
     if (sHasInput) {
@@ -191,8 +225,6 @@ static void NextPass(void)
 
 static void NextHostFrame(void)
 {
-    static DisplayPicture picture;
-
     if (sHasWindow) {
         Window_NextFrame();
     }
@@ -201,9 +233,8 @@ static void NextHostFrame(void)
     }
     State_Close();
     Media_Close();
-    if (sPicturePath != NULL) {
-        Display_ReadWide(&picture, Wide_PictureColumns());
-        Display_WriteFile(&picture, sPicturePath);
+    if (sPicturePath != NULL && sPictureRange.step == 0) {
+        WritePicture(sPicturePath);
     }
     exit(0);
 }
@@ -254,6 +285,7 @@ int main(int argc, char **argv)
     const char *ratio = NULL;
     const char *data = NULL, *check = NULL, *checkDisc = NULL, *out = NULL, *soundLog = NULL, *disc = NULL, *gpuLog = NULL;
     const char *wave = NULL, *state = NULL, *statePasses = NULL, *media = NULL;
+    const char *picturePasses = NULL;
     const char *mediaPasses = NULL, *mediaTimes = NULL, *mediaLate = NULL;
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
     const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL;
@@ -292,6 +324,7 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--frames") == 0     ? &frames
                              : strcmp(argv[i], "--input") == 0      ? &input
                              : strcmp(argv[i], "--picture") == 0    ? &sPicturePath
+                             : strcmp(argv[i], "--picture-passes") == 0 ? &picturePasses
                              : strcmp(argv[i], "--card1") == 0      ? &cards[0]
                              : strcmp(argv[i], "--card2") == 0      ? &cards[1]
                                                                     : NULL;
@@ -381,6 +414,15 @@ int main(int argc, char **argv)
     if (sPicturePath != NULL && frames == NULL && input == NULL) {
         fputs("Use --picture with --frames or --input.\n\n", stderr);
         PrintHelp(stderr);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (picturePasses != NULL && sPicturePath == NULL) {
+        fputs("Use --picture-passes with --picture.\n\n", stderr);
+        PrintHelp(stderr);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (picturePasses != NULL && !State_ReadRange(picturePasses, &sPictureRange)) {
+        fprintf(stderr, "The passes %s are not correct. Give FIRST-LAST/STEP, for example 100-900/10.\n", picturePasses);
         return EXIT_WRONG_OPTIONS;
     }
     if (statePasses != NULL && state == NULL) {

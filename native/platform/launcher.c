@@ -697,7 +697,7 @@ static void ScreenPage(void)
         }
     }
     y = Ui_TextLines(MARGIN, y + 20, PAGE_WIDTH,
-                     "The game has 4:3. A wide picture shows more of the arena at the left and at the right. All other "
+                     "The game has 4:3. A wide picture shows more of the arena at the left and at the right. Most other "
                      "parts of the game keep 4:3, with black sides.", gUiQuiet) + 8;
     if (Ui_Check("Use only whole multiples of the picture", MARGIN, y, &sSettings.whole_multiples)) {
         Save();

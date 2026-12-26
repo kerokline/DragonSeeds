@@ -5,6 +5,8 @@ void GsSortFastSprite(void *arg0, void *arg1, s32 arg2);
 
 /* US 0x800D8924 */
 void MuscleGame_DrawResult(void) {
+    /* The candles can go past the right edge of the retail picture. */
+    WIDE_DO(Wide_CoverSides(&gOt2[gActiveBuffer], 1););
     GsSortFastSprite(&D_8010DDA0, &gOt2[gActiveBuffer], 1);
     GsSortFastSprite(&D_8010DDF0, &gOt2[gActiveBuffer], 1);
     GsSortFastSprite(&D_8010DEA8[0], &gOt2[gActiveBuffer], 1);

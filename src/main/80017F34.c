@@ -862,6 +862,7 @@ void Tim_LoadEntryAt(s32 i, s32 x, s32 y, s32 cx, s32 cy) {
 void Portrait_Draw(s32 x, s32 y, s32 flags, s32 dy) {
     s32 t;
 
+    WIDE_ANCHOR(WIDE_RIGHT);
     t = (flags >> 4) & 1;
     if (t) {
         gSprites[6].x = x;
@@ -887,6 +888,7 @@ void Portrait_Draw(s32 x, s32 y, s32 flags, s32 dy) {
     gSprites[7].x = x;
     gSprites[7].y = y;
     GsSortSprite(&gSprites[7], &gOt0[gActiveBuffer], 2);
+    WIDE_ANCHOR(WIDE_CENTER);
 }
 
 /* US 0x8001B324: split a number into eight decimal digits. */
@@ -1003,6 +1005,8 @@ void Dlg_InitWindow(s32 x, s32 y, s32 w, s32 h) {
     gDlgWindow.y2 = y - 120 + h;
     gDlgWindow.x3 = x - 160 + w;
     gDlgWindow.y3 = y - 120 + h;
+    WIDE_DO(gDlgWindow.x0 -= WIDE_COLUMNS; gDlgWindow.x1 += WIDE_COLUMNS;
+            gDlgWindow.x2 -= WIDE_COLUMNS; gDlgWindow.x3 += WIDE_COLUMNS;);
     gDlgWindow.r0 = 0;
     gDlgWindow.g0 = 0x32;
     gDlgWindow.b0 = 0x96;
@@ -1377,6 +1381,7 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
         cur = sel;
         break;
     }
+    WIDE_ANCHOR(WIDE_RIGHT);
     for (i = 0; i < n; i++) {
         Sprite_Set(5, 0, 0x2C0, 0x100, 0, 0xC8, i * 24 + 0xB0, 0x40, 0x18, 0, 0x70, 0x380, 0x1E9);
         gSprites[5].scaley = scale;
@@ -1398,6 +1403,7 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
         gBoxes[2].y = i * 24 + 0x3A + yoff;
         GsSortBoxFill(&gBoxes[2], &gOt0[gActiveBuffer], 1);
     }
+    WIDE_ANCHOR(WIDE_CENTER);
     gChoiceBox.unk8 = ret;
     return ret;
 }

@@ -29,6 +29,7 @@ s32 Shop_DrawMenu(Pos *arg0, s32 count, s32 sel, s32 lim) {
     s32 d;
     s16 y;
 
+    WIDE_ANCHOR(WIDE_LEFT);
     for (i = 0; i < count; i++) {
         SetPolyFT4(&p);
         SetSemiTrans(&p, 0);
@@ -126,5 +127,6 @@ s32 Shop_DrawMenu(Pos *arg0, s32 count, s32 sel, s32 lim) {
         }
         GsSortPoly(&p, &gOt3[gActiveBuffer], 0);
     }
+    WIDE_ANCHOR(WIDE_CENTER);
     return p.y3 - p.y0 == 0x18;
 }

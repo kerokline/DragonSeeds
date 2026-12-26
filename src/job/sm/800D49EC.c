@@ -203,6 +203,8 @@ void Breed_DrawTanks(u8 mode) {
         gTankBubbleBox.x += 0x82;
     }
 
+    /* The game takes a tank away at the left edge of the retail picture. */
+    WIDE_DO(Wide_CoverSides(&gOt3[gActiveBuffer], 0););
     sp28 = gTankSprite.x;
     sp30 = gTankBaseSprite.x;
     sp38 = gTankCreatureSprites[0].x;

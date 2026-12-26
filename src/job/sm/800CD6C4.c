@@ -71,7 +71,9 @@ void Breed_PhraseSelect(void) {
                 gDlgNextIconSprite.x = gBreedPhraseCursor * 60 - 0x70;
 #endif
                 if (!((gBreedPhraseFlags >> 9) & 1)) {
+                    WIDE_ANCHOR(WIDE_LEFT);
                     GsSortSprite(&gDlgNextIconSprite, &gOt3[gActiveBuffer], 1);
+                    WIDE_ANCHOR(WIDE_CENTER);
                 }
             }
         }
@@ -84,18 +86,23 @@ void Breed_PhraseSelect(void) {
 #ifdef VERSION_JP
     if (!((gBreedPhraseFlags >> 9) & 1)) {
         Text_SetGlyphStyle(0, 0xFF, 0xD7, 0, 0, 0, 0x1000, 0x1000, 0);
+        WIDE_ANCHOR(WIDE_LEFT);
         for (i = 0; i < 2; i++) {
             for (x = 0; x < 12; x++) {
                 Text_DrawGlyph(gBreedPhraseHelpText[i][x], x * 12 + 8, i * 16 + 0x88, 0);
             }
         }
+        WIDE_ANCHOR(WIDE_CENTER);
         Sprite_Init(&spr, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
         spr.h = spr.w = 0x10;
         spr.x = -0x68;
         spr.y = 0x20;
+        WIDE_ANCHOR(WIDE_LEFT);
         GsSortSprite(&spr, &gOt3[gActiveBuffer], 1);
+        WIDE_ANCHOR(WIDE_CENTER);
     }
 #endif
+    WIDE_ANCHOR(WIDE_LEFT);
     x = 0;
     k = (gBreedPhrase >> 8) & 0xF;
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -182,6 +189,7 @@ void Breed_PhraseSelect(void) {
 #endif
         GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
     }
+    WIDE_ANCHOR(WIDE_CENTER);
     if (gDlgLineDone != 0 && gDlgTextDone != 0 && !((gBreedPhraseFlags >> 9) & 1)) {
         if (BP_UNPAUSED) {
             if (!((gBreedPhraseFlags >> 8) & 1)) {

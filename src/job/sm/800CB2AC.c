@@ -97,24 +97,28 @@ void Lab_RunRoom(void) {
     }
     if (gSprites[7].x == 0 && gSprites[6].r == 0x80 && gDlgLineDone != 2 &&
         (gLabRoom != 4 || gNurseryStep != 3)) {
+        WIDE_ANCHOR(WIDE_RIGHT);
         Shop_DrawFace(gSprites[8], gSprites[9]);
+        WIDE_ANCHOR(WIDE_CENTER);
     }
     if (gSprites[7].x != 0xC4 && gSprites[6].r == 0x80 && gDlgLineDone != 2 &&
         (gLabRoom != 4 || gNurseryStep != 3)) {
+        WIDE_ANCHOR(WIDE_RIGHT);
         GsSortFastSprite(&gSprites[7], &gOt3[gActiveBuffer], 0);
+        WIDE_ANCHOR(WIDE_CENTER);
     }
     if (gSprites[7].x == 0 && gSprites[6].r == 0x80 && gDlgLineDone != 2 &&
         gNurseryStep != 3) {
         SetPolyG4(&gShopDlgWindow);
         SetSemiTrans(&gShopDlgWindow, 1);
         SetShadeTex(&gShopDlgWindow, 1);
-        gShopDlgWindow.x0 = -0xA0;
+        gShopDlgWindow.x0 = -0xA0 - WIDE_COLUMNS;
         gShopDlgWindow.y0 = 0x34;
-        gShopDlgWindow.x1 = 0xA0;
+        gShopDlgWindow.x1 = 0xA0 + WIDE_COLUMNS;
         gShopDlgWindow.y1 = 0x34;
-        gShopDlgWindow.x2 = -0xA0;
+        gShopDlgWindow.x2 = -0xA0 - WIDE_COLUMNS;
         gShopDlgWindow.y2 = 0x78;
-        gShopDlgWindow.x3 = 0xA0;
+        gShopDlgWindow.x3 = 0xA0 + WIDE_COLUMNS;
         gShopDlgWindow.y3 = 0x78;
         gShopDlgWindow.r0 = 0;
         gShopDlgWindow.g0 = 0x32;

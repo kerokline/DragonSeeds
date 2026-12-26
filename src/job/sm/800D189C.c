@@ -139,7 +139,9 @@ void Nursery_ShowDragon(void) {
                 if (gDlgTextHasMore != 0) {
                     Dlg_DrawNextIcon();
                 }
+                WIDE_ANCHOR(WIDE_RIGHT);
                 Shop_DrawFace(gSprites[8], gSprites[9]);
+                WIDE_ANCHOR(WIDE_CENTER);
                 if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && gNurseryShowLeaving == 0) {
                     Fade_Start(0x10001, 0x30, 0x60000000, 0);
                     gNurseryShowLeaving = 1;
@@ -157,18 +159,20 @@ void Nursery_ShowDragon(void) {
             File_Load(gNurseryLabPicturesFile, PS1_ADDR(0x80160000));
         }
     }
+    WIDE_ANCHOR(WIDE_RIGHT);
     GsSortFastSprite(&gSprites[7], &gOt0[gActiveBuffer], 1);
+    WIDE_ANCHOR(WIDE_CENTER);
     if (gNurseryShowDrawn != 0) {
         SetPolyG4(&gShopDlgWindow);
         SetSemiTrans(&gShopDlgWindow, 1);
         SetShadeTex(&gShopDlgWindow, 1);
-        gShopDlgWindow.x0 = -0xA0;
+        gShopDlgWindow.x0 = -0xA0 - WIDE_COLUMNS;
         gShopDlgWindow.y0 = 0x34;
-        gShopDlgWindow.x1 = 0xA0;
+        gShopDlgWindow.x1 = 0xA0 + WIDE_COLUMNS;
         gShopDlgWindow.y1 = 0x34;
-        gShopDlgWindow.x2 = -0xA0;
+        gShopDlgWindow.x2 = -0xA0 - WIDE_COLUMNS;
         gShopDlgWindow.y2 = 0x78;
-        gShopDlgWindow.x3 = 0xA0;
+        gShopDlgWindow.x3 = 0xA0 + WIDE_COLUMNS;
         gShopDlgWindow.y3 = 0x78;
         gShopDlgWindow.r0 = 0;
         gShopDlgWindow.g0 = 0x32;

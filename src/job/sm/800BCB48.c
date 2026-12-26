@@ -13,6 +13,7 @@ void GsSortBoxFill(Unk24 *arg0, void *arg1, s32 arg2);
 void Menu_DrawYesNo(s32 arg0) {
     s32 i;
 
+    WIDE_ANCHOR(WIDE_RIGHT);
     for (i = 0; i < 2; i++) {
         Sprite_Set(5, 0, 0x2C0, 0x100, 0, 0xC8, 0xB0 + i * 0x18, 0x40, 0x18,
                       0, 0x70, 0x380, 0x1E9);
@@ -29,4 +30,5 @@ void Menu_DrawYesNo(s32 arg0) {
         gBoxes[2].x = 0x2A;
         GsSortBoxFill((Unk24 *)&gBoxes[2], &gOt0[gActiveBuffer], 1);
     }
+    WIDE_ANCHOR(WIDE_CENTER);
 }

@@ -10,12 +10,14 @@ void MuscleGame_DrawConfirmIcon(void) {
         gMiniGameButtonIcons[1].x = -0x50;
         gMiniGameButtonIcons[1].y = 0x54;
 #else
-        gMiniGameButtonIcons[1].x = -0x58;
-        gMiniGameButtonIcons[1].y = 0x36;
+        gMiniGameButtonIcons[1].x = WIDE_TEXT_X(8, 0x40) - 0x98;
+        gMiniGameButtonIcons[1].y = WIDE_TEXT_Y(8, 0) + 0x36;
 #endif
     } else {
         gMiniGameButtonIcons[1].x = -0x98;
         gMiniGameButtonIcons[1].y = 0x34;
     }
+    WIDE_ANCHOR(WIDE_LEFT);
     GsSortFastSprite(&gMiniGameButtonIcons[1], &gOt2[gActiveBuffer], 1);
+    WIDE_ANCHOR(WIDE_CENTER);
 }

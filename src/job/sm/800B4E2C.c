@@ -15,6 +15,7 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
     s32 buf[8];
     s32 n;
 
+    WIDE_ANCHOR(WIDE_LEFT);
     if (arg10 < 3) {
         s32 y;
 
@@ -107,6 +108,7 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
         Sprite_Set(5, 0, 0x380, 0x1B0, 0, arg1, arg2 + n * 0x30, 0xA0, 0x30, 0, 0x1B0, 0x390, 0x1E4);
         GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 4);
     }
+    WIDE_ANCHOR(WIDE_CENTER);
 }
 #else
 /* US 0x800B4E2C */
@@ -115,6 +117,7 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
     s32 buf[8];
     s32 n;
 
+    WIDE_ANCHOR(WIDE_LEFT);
     if (arg10 < 3) {
         s32 y;
 
@@ -220,5 +223,6 @@ void Tournament_DrawPanel(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
         Sprite_Set(5, 0, 0x390, 0x170, 0, arg1, arg2 + n * 0x30, 0xA8, 0x30, 0x40, 0x70, 0x390, 0x1E4);
         GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 4);
     }
+    WIDE_ANCHOR(WIDE_CENTER);
 }
 #endif

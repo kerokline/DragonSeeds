@@ -15,6 +15,7 @@ void Forest_DrawWildStatus(s32 arg0, s32 arg1) {
     s32 m;
     s32 row;
 
+    WIDE_ANCHOR(WIDE_RIGHT);
 #ifdef VERSION_JP
     /* JP glyphs are 16 pixels wide, and the rows are shorter. */
     for (i = 0; i < 4; i++) {
@@ -72,4 +73,5 @@ void Forest_DrawWildStatus(s32 arg0, s32 arg1) {
     Text_DrawNumber(D_8010D230[8], arg0 + 0x60, arg1 + 0x80, 3);
     Box_Set(1, 0x60000000, arg0 - 0xA4, arg1 - 0x7C, 0x90, 0x98, 0x96, 0x32, 0);
     GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
+    WIDE_ANCHOR(WIDE_CENTER);
 }

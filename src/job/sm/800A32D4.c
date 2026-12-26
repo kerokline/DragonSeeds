@@ -40,6 +40,7 @@ void WeaponStorage_Run(void) {
     s32 lim;
     s32 w;
 
+    WIDE_SCENE();
     if (gSmScene.s.unk2 != 0) {
         File_Load(gWeaponStoragePicturesFile, PS1_ADDR(0x80160000));
         for (i = 14; i >= 0; i--) {
@@ -306,12 +307,14 @@ void WeaponStorage_Run(void) {
             D_8010D230[5] &= 1;
         }
         Menu_DrawChoiceBox(D_8010D230[5], 0, 2);
+        WIDE_ANCHOR(WIDE_LEFT);
 #ifdef VERSION_JP
         Text_DrawNumber(D_8010D230[14], 0x48, 0xB0, 4);
 #else
         Text_DrawNumber(D_8010D230[14], 0x18, 0xD0, 4);
 #endif
         Text_DrawLines(gStorageSellText, 8, 0xB0);
+        WIDE_ANCHOR(WIDE_CENTER);
         break;
     default:
         gSceneState[3] = 0;
@@ -319,6 +322,7 @@ void WeaponStorage_Run(void) {
     }
     if (D_8010D230[3] != 0) {
         n = 8;
+        WIDE_ANCHOR(WIDE_LEFT);
         if (D_8010D230[3] - D_8010D230[1] < 9) {
             n = D_8010D230[3] - D_8010D230[1];
         }
@@ -340,7 +344,9 @@ void WeaponStorage_Run(void) {
             }
             Text_DrawNumber(gSave[0].unk239[k], 0x90, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
         }
+        WIDE_ANCHOR(WIDE_RIGHT);
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
+        WIDE_ANCHOR(WIDE_LEFT);
         Box_Set(1, 0x50000000, -0x88, -0x50, 0x90, 0x10, 0x96, 0x32, 0);
         i = 1;
         if (gSceneState[3] == 0) {
@@ -422,28 +428,33 @@ void WeaponStorage_Run(void) {
             Text_DrawGlyph(0x5A8, 0x58, 0xD0, 3);
             Text_DrawGlyph(0x5A8, 0xA0, 0xD0, 3);
 #ifdef VERSION_JP
+            WIDE_ANCHOR(WIDE_RIGHT);
             for (i = 0; i < 2; i++) {
                 Text_DrawGlyph(gStatusLabels[0][i], i * 16 + 0xC0, 0xB0, 3);
             }
             for (i = 0; i < 2; i++) {
                 Text_DrawGlyph(gTypeNames[gWeaponStats[w].type][i], i * 16 + 0x100, 0xB0, 3);
             }
+            WIDE_ANCHOR(WIDE_LEFT);
             for (i = 0; i < 7; i++) {
                 Text_DrawGlyph(gStorageGlyphs[i + 5], i * 8 + 0x10, 0xC0, 3);
             }
 #else
+            WIDE_ANCHOR(WIDE_RIGHT);
             for (i = 0; i < 7; i++) {
                 Text_DrawGlyph(gStatusLabels[0][i], i * 8 + 0xB8, 0xB0, 3);
             }
             for (i = 0; i < 7; i++) {
                 Text_DrawGlyph(gTypeNames[gWeaponStats[w].type][i], i * 8 + 0xF8, 0xB0, 3);
             }
+            WIDE_ANCHOR(WIDE_LEFT);
             for (i = 0; i < 4; i++) {
                 Text_DrawGlyph(gStorageGlyphs[i + 7], i * 8 + 8, 0xC0, 3);
             }
 #endif
             i = (gWeaponStats[w].luck - 1) >> 1;
             Text_DrawGlyph(0x2F - i, 0x68, 0xC0, 3);
+            WIDE_ANCHOR(WIDE_RIGHT);
 #ifdef VERSION_JP
             for (i = 0; i < 3; i++) {
                 Text_DrawGlyph(gStorageGlyphs[i + 2], i * 16 + 0xC0, 0xD0, 3);
@@ -459,6 +470,7 @@ void WeaponStorage_Run(void) {
 #endif
         }
     }
+    WIDE_ANCHOR(WIDE_RIGHT);
     Sprite_Set(4, 0, 0x2C0, 0x100, 0, 0xE4, 0x10, 0x40, 0x18, 0x40, 0x70, 0x380, 0x1E9);
     GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 3);
     i = gSave[0].unk224;
@@ -468,6 +480,7 @@ void WeaponStorage_Run(void) {
     Text_DrawNumber(i, 0xE8, 0x10, 6);
     Sprite_Set(4, 0, 0x312, 0x100, 0, 0x118, 0x10, 8, 0x10, 0xF8, 0xA0, 0x380, 0x1E4);
     GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 3);
+    WIDE_ANCHOR(WIDE_LEFT);
     Sprite_Set(3, 0, 0x300, 0x100, 0, 0x38, 0x18, 0x48, 0x10, 0x90, 0x60, 0x380, 0x1E4);
     GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
     Sprite_Set(3, 0, 0x300, 0x100, 0, 0x78, 0x18, 0x10, 0x10, gStorageGroupUv[D_8010D230[4]][0],
@@ -482,14 +495,19 @@ void WeaponStorage_Run(void) {
         Sprite_Set(3, 0, 0x300, 0x100, 0, 0x90, 0x1C, 8, 8, 0xD8, 0x88, 0x380, 0x1E4);
         GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
     }
-    Box_Set(0, 0x60000000, -0xA0, 0x34, 0x140, 0x44, 0x96, 0x32, 0);
+    WIDE_ANCHOR(WIDE_CENTER);
+    Box_Set(0, 0x60000000, -0xA0 - WIDE_COLUMNS, 0x34, 0x140 + WIDE_COLUMNS * 2, 0x44, 0x96, 0x32, 0);
     GsSortBoxFill(&gBoxes[0], &gOt0[gActiveBuffer], 4);
+    WIDE_ANCHOR(WIDE_RIGHT);
     Box_Set(2, 0x60000000, 0x28, -0x48, 0x68, 0x68, 0x96, 0x32, 0);
     GsSortBoxFill(&gBoxes[2], &gOt0[gActiveBuffer], 4);
+    WIDE_ANCHOR(WIDE_LEFT);
     Box_Set(3, 0x60000000, -0x90, -0x58, 0xA0, 0x88, 0x96, 0x32, 0);
     GsSortBoxFill(&gBoxes[3], &gOt0[gActiveBuffer], 4);
+    WIDE_ANCHOR(WIDE_RIGHT);
     Box_Set(3, 0x60000000, 0x45, -0x67, 0x3E, 0xE, 0x96, 0x32, 0);
     GsSortBoxFill(&gBoxes[3], &gOt0[gActiveBuffer], 4);
+    WIDE_ANCHOR(WIDE_CENTER);
     for (i = 0; i < 2; i++) {
         GsSortSprite(&gSprites[8 + i], &gOt3[gActiveBuffer], 1);
     }

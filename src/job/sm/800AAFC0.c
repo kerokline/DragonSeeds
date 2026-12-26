@@ -54,6 +54,7 @@ void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
     Sprite_Set(4, 0, 0x300, 0x100, 0, 0xC0, 0xD0, 0x10, 0x10, 0, 0, 0x380, 0x1E4)
 
 #define MONEY_TAIL() \
+    WIDE_ANCHOR(WIDE_RIGHT); \
     Sprite_Set(4, 0, 0x2C0, 0x100, 0, 0xE4, 0x10, 0x40, 0x18, 0x40, 0x70, 0x380, 0x1E9); \
     GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 3); \
     i = gSave[0].unk224; \
@@ -63,6 +64,7 @@ void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
     Text_DrawNumber(i, 0xE8, 0x10, 6); \
     Sprite_Set(4, 0, 0x312, 0x100, 0, 0x118, 0x10, 8, 0x10, 0xF8, 0xA0, 0x380, 0x1E4); \
     GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 3); \
+    WIDE_ANCHOR(WIDE_CENTER); \
     GsSortPoly(&gDlgWindow, &gOt0[gActiveBuffer], 4)
 
 #define COUNT_UP(f) \
@@ -82,6 +84,7 @@ void Wager_Run(void) {
     WagerOpponent *p;
     s32 *q;
 
+    WIDE_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Snd_LoadBgm(9);
         File_Load(gWagerPicturesFile, PS1_ADDR(0x80160000));
@@ -289,8 +292,10 @@ void Wager_Run(void) {
             gSceneState[1] = 8;
         }
 #ifndef VERSION_JP
+        WIDE_ANCHOR(WIDE_LEFT);
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 2);
+        WIDE_ANCHOR(WIDE_CENTER);
 #endif
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x38);
@@ -418,6 +423,7 @@ void Wager_Run(void) {
                 gSceneStep = 0x12;
             }
         }
+        WIDE_ANCHOR(WIDE_RIGHT);
         Text_DrawNumber(D_8010D230[gSceneState[3] + 11], 0xF0, 0xC8, 4);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 #ifdef VERSION_JP
@@ -430,16 +436,21 @@ void Wager_Run(void) {
         Text_DrawGlyph(0x5C4, 0x100, 0xB8, 3);
         Text_DrawGlyph(0x5D3, 0x108, 0xB8, 3);
 #endif
+        WIDE_ANCHOR(WIDE_CENTER);
         i = gFrameCount & 8;
         if (i == 0) {
             if (gSceneState[3] == 2) {
                 if (WG_BET2(gSceneState[3]) < 9000) {
+                    WIDE_ANCHOR(WIDE_RIGHT);
                     Sprite_Set(1, 0, 0x300, 0x100, 0, 0xF0, 0xC0, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
                     GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
+                    WIDE_ANCHOR(WIDE_CENTER);
                 }
                 if (gSceneState[3] == 2 && WG_BET2(gSceneState[3]) > 1000) {
+                    WIDE_ANCHOR(WIDE_RIGHT);
                     Sprite_Set(1, 0, 0x300, 0x100, 0, 0xF0, 0xD8, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
                     GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
+                    WIDE_ANCHOR(WIDE_CENTER);
                 }
             }
         }
@@ -671,8 +682,10 @@ void Wager_Run(void) {
             Menu_DrawChoiceBox(D_8010D230[5], 0, 2);
         }
         i = gSceneState[3];
+        WIDE_ANCHOR(WIDE_LEFT);
         Sprite_Set(4, 1, i * 0x40 + 0x280, 0, 0x1000000, 0x18, 0x18, 0x50, 0x80, 0, 0, 0x2C0, i + 0x1F3);
         GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 4);
+        WIDE_ANCHOR(WIDE_RIGHT);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 #ifdef VERSION_JP
         for (k = 0; k < 6; k++) {
@@ -713,6 +726,7 @@ void Wager_Run(void) {
                 Text_DrawGlyph(gWagerLabels[k][i], 0xB0 + i * 16, 0x60 + k * 0x10, 3);
             }
         }
+        WIDE_ANCHOR(WIDE_LEFT);
         Text_DrawGlyph(gPanelGlyphs[7], 0x18, 0x98, 3);
         Text_DrawGlyph(gPanelGlyphs[8], 0x28, 0x98, 3);
         Text_DrawGlyph(gPanelGlyphs[4], 0x58, 0x98, 3);
@@ -722,12 +736,14 @@ void Wager_Run(void) {
                 Text_DrawGlyph(gWagerLabels[k][i], 0xB0 + i * 8, 0x60 + k * 0x10, 3);
             }
         }
+        WIDE_ANCHOR(WIDE_LEFT);
         Text_DrawGlyph(0x5C1, 0x18, 0x98, 3);
         Text_DrawGlyph(0x5C4, 0x20, 0x98, 3);
         Text_DrawGlyph(0x5D3, 0x28, 0x98, 3);
         Text_DrawGlyph(gPanelGlyphs[4], 0x58, 0x98, 3);
 #endif
         Text_DrawNumber(D_8010D230[gSceneState[3] + 11], 0x38, 0x98, 4);
+        WIDE_ANCHOR(WIDE_CENTER);
         MONEY_TAIL();
         break;
     case 22:

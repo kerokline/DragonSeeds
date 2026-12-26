@@ -40,6 +40,7 @@ int Psx_GsSetRefView2(GsRVIEW2 *view);
 void Psx_GsGetTimInfo(u32 *tim, GsIMAGE *image);
 
 GsState gGs;
+static void (*sSwapListener)(void);
 
 /* VALUE * 4096. The PS1 drops the bits above 32. */
 static int Fixed(int value)
@@ -227,6 +228,14 @@ void Psx_GsSwapDispBuff(void)
     gActiveBuffer = gActiveBuffer == 0;
     SetClip();
     SetOffset();
+    if (sSwapListener != NULL) {
+        sSwapListener();
+    }
+}
+
+void Gs_SetSwapListener(void (*listener)(void))
+{
+    sSwapListener = listener;
 }
 
 /* ---- The ordering tables ---- */

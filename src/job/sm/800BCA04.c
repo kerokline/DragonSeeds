@@ -15,6 +15,7 @@ void Menu_DrawList(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     last = arg3;
     count = arg1;
 
+    WIDE_ANCHOR(WIDE_LEFT);
     for (i = 0; i < count; i++) {
         v = 0;
         if (i <= last) {
@@ -40,4 +41,5 @@ void Menu_DrawList(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
         arg0 += 4;
     }
+    WIDE_ANCHOR(WIDE_CENTER);
 }

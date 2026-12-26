@@ -46,6 +46,7 @@ void Dlg_DrawPageIconIfMore(s32 arg0);
 /* JP 0x800D448C. An older screen: no pause tests, no skip button, no
  * cursor glyphs, and other tests for the dialog states. */
 void MuscleTraining_Run(void) {
+    WIDE_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Fade_Start(0x10000, 0x1E, 0x60000000, 0);
         MuscleGame_Reset();
@@ -440,6 +441,7 @@ done:
 void MuscleTraining_Run(void) {
     s32 i;
 
+    WIDE_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Fade_Start(0x10000, 0x1E, 0x60000000, 0);
         MuscleGame_Reset();
@@ -623,14 +625,14 @@ void MuscleTraining_Run(void) {
         }
         if (gMuscleTextPage == 0) {
             if (gMiniGame.unk20 >= 0x16 || gDlgTextHasMore != 0) {
-                gMiniGameButtonIcons[0].x = -0x48;
-                gMiniGameButtonIcons[0].y = 0x36;
+                gMiniGameButtonIcons[0].x = WIDE_TEXT_X(10, 0x50) - 0x98;
+                gMiniGameButtonIcons[0].y = WIDE_TEXT_Y(10, 0) + 0x36;
                 MuscleGame_DrawSlashIcon();
             }
         } else {
             if (gMiniGame.unk20 >= 0x38 || gDlgTextDone != 0) {
-                gMiniGameButtonIcons[0].x = -0x78;
-                gMiniGameButtonIcons[0].y = 0x56;
+                gMiniGameButtonIcons[0].x = WIDE_TEXT_X(42, 0x20) - 0x98;
+                gMiniGameButtonIcons[0].y = WIDE_TEXT_Y(42, 0x20) + 0x36;
                 MuscleGame_DrawSlashIcon();
             }
         }

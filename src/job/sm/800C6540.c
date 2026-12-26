@@ -57,10 +57,12 @@ void JunkShop_Init(void) {
     D_8010DB48.w = 0x40;
     D_8010DB48.h = 0x18;
     D_8010DB48.x = 0x30;
+    WIDE_ANCHOR(WIDE_RIGHT);
     for (i = 0; i < 2; i++) {
         D_8010DB48.y = i * 24 + 0x38;
         GsSortSprite(&D_8010DB48, &gOt2[gActiveBuffer], 1);
     }
+    WIDE_ANCHOR(WIDE_CENTER);
     gPanelBox.attribute = 0x40000000;
     Tim_LoadBackground(4);
     Portrait_Load(0);

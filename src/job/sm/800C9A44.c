@@ -109,8 +109,10 @@ void JunkShop_OldGear(void) {
         gPanelBox.h = 0x68;
         gPanelBox.w = 0x68;
         gShopPictureSprite.x = gPanelBox.x = (14 - gShopSlideFrame) * (gShopSlideFrame - 14) - 0x70;
+        WIDE_ANCHOR(WIDE_LEFT);
         GsSortFastSprite(&gShopPictureSprite, &gOt2[gActiveBuffer], 1);
         GsSortBoxFill(&gPanelBox, &gOt2[gActiveBuffer], 1);
+        WIDE_ANCHOR(WIDE_CENTER);
         if (gJunkCanEquip != 0) {
             if (gDlgTextDone != 0) {
                 ok = Menu_DrawChoices(gChoiceCursor, 0, 2);

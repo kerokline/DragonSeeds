@@ -56,6 +56,7 @@ void WeaponShop_DrawStock(s32 arg0) {
     p.y = -0x60;
     D_8010DAF8.x = p.x = gPanelBox.x + 0x28;
     p.v = (gShopGearKind & 1) * 32 + 0x60;
+    WIDE_ANCHOR(WIDE_LEFT);
     GsSortFastSprite(&p, &gOt2[gActiveBuffer], 1);
     p.u = -0x10 - (gShopStockList & 1) * 16;
     if (gShopStockList == 0) {
@@ -102,10 +103,13 @@ void WeaponShop_DrawStock(s32 arg0) {
     r->w = 0xA0;
     r->h = 0x88;
     GsSortBoxFill(r, &gOt3[gActiveBuffer], 0);
+    WIDE_ANCHOR(WIDE_CENTER);
     gShopPictureSprite.x = r->x = Shop_SlidePos(arg0, 1, gShopSlideFrame, 0x28);
+    WIDE_ANCHOR(WIDE_RIGHT);
     GsSortFastSprite(&gShopPictureSprite, &gOt2[gActiveBuffer], 1);
     r->y = -0x48;
     r->h = 0x68;
     r->w = 0x68;
     GsSortBoxFill(r, &gOt3[gActiveBuffer], 0);
+    WIDE_ANCHOR(WIDE_CENTER);
 }
