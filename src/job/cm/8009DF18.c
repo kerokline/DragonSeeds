@@ -10,8 +10,6 @@
 #define DIGIT_GLYPH 0x22
 #define WAIT_X 0x28
 #define WAIT_MARK_X 0x68
-/* 2D array on JP, flat array on US: the two forms compile differently. */
-#define WAIT_UV(p, k) D_800A8028[p][k]
 #define HEAD_LEN 7
 #define HEAD_X 0x10
 #define NAME_LEN 6
@@ -35,9 +33,6 @@
 #define DIGIT_GLYPH 0x5B7
 #define WAIT_X 0x38
 #define WAIT_MARK_X 0x60
-/* REFACTOR(view): D_800A8028[p][k]. Only a flat index into row 0 gives the
- * address code of the US exe. */
-#define WAIT_UV(p, k) D_800A8028[0][(p) * 4 + (k)]
 #define HEAD_LEN 15
 #define HEAD_X 8
 #define NAME_LEN 10
@@ -55,6 +50,9 @@
 #define END_LEN 16
 #define END_X 0x10
 #endif
+/* REFACTOR(view): D_800A8028[p][k]. Only a flat index into row 0 gives the
+ * address code of the US exe. JP matches with both forms. */
+#define WAIT_UV(p, k) D_800A8028[0][(p) * 4 + (k)]
 
 void Team_MakeFromCard(s32 arg0, s32 arg1);
 s32 Team_CalcStat(s32 arg0, s32 arg1);

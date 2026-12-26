@@ -132,7 +132,7 @@ PanelSprite D_800F0B44[2] DISC_INIT(D_800F0B44, SPRITE);
 /* The size and the place of each picture in the texture. */
 u8 D_800F0B54[BY_DISC(52, 51)][4] DISC_INIT(D_800F0B54, SPRITE);
 s16 gTournamentPrizes[4][5] DISC_INIT(gTournamentPrizes, STATS);
-u8 gOpponentNamePlaces[10][3][2] DISC_INIT(gOpponentNamePlaces, LAYOUT);
+u8 gOpponentNamePlaces[10][6] DISC_INIT(gOpponentNamePlaces, LAYOUT);
 u8 gTournamentClassPlaces[4][2] DISC_INIT(gTournamentClassPlaces, LAYOUT);
 u8 gTournamentLossDivisors[4] DISC_INIT(gTournamentLossDivisors, STATS);
 s16 gTournamentOpponents[45][8] DISC_INIT(gTournamentOpponents, STATS);

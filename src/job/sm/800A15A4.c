@@ -47,13 +47,9 @@ void TownMap_Enter(s32 place) {
         gSave[0].unk238 &= ~1;
         Snd_LoadBgm(4);
         Snd_PlayBgm(0);
-        /* REFACTOR(weight): a loop of one pass. It changes the use counts,
-         * so local allocation does not swap v0 and v1 here. */
-        do {
-            File_Load(D_8009D8D4, PS1_ADDR(0x80160000));
-        } while (0);
-        next = 0x10009;
-        break;
+        File_Load(D_8009D8D4, PS1_ADDR(0x80160000));
+        gSmScene.w = 0x10009;
+        return;
     case 6:
         gSmScene.w = 0x1000F;
         gSave[0].unk238 &= ~1;
@@ -117,12 +113,9 @@ void TownMap_Enter(s32 place) {
         gSave[0].unk238 &= ~1;
         Snd_LoadBgm(3);
         Snd_PlayBgm(0);
-        /* REFACTOR(weight): as in case 1. */
-        do {
-            File_Load(D_8009D8F8, PS1_ADDR(0x80160000));
-        } while (0);
-        next = 0x1000B;
-        break;
+        File_Load(D_8009D8F8, PS1_ADDR(0x80160000));
+        gSmScene.w = 0x1000B;
+        return;
     default:
         next = 0x10002;
         break;

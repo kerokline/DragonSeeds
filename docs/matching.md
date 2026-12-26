@@ -402,7 +402,7 @@ across them, so the block can fix or break a schedule (`JOB/SM.X`
 | `lh` and `lhu` of one field | Two locals: `s32 a = x.unk0; s16 ang = x.unk0;` | `JOB/VS.X` `0x800B6B44` |
 | A row index `(a*5+b)<<2` before the base is added | A 1-D table, `T[a * 5 + b]`. A 2-D table computes the two parts apart. | `JOB/VS.X` `0x800BEA9C` |
 | A row computed one time into a saved register | Declare the row index `s16`, and index a 2-D table `T[k][i]` | `JOB/SM.X` `0x800CD6C4` |
-| `addu` with the index first, for byte tables | Hold the bases as `s32` locals, and write `*(u8 *)(idx + t1)` | `JOB/SM.X` `0x800ADDCC` |
+| `addu` with the index first, for byte tables | Round 16: use a plain array in a real loop, with the invariants set in the inner loop. (Before: bases as `s32` locals.) | `JOB/SM.X` `0x800ADDCC` |
 | `addu v0, v0, a0` with the call result first | A temp: `r = f(q[1]) + q[0]; p->b1 = r;` | `JOB/SM.X` `0x800ADDCC` |
 | `sll a0, t2, 16` before a call, and no `sra` | The callee takes `void`. The `sll` is left from the loop exit. | `JOB/SM.X` `0x800C010C` |
 | Two libcalls with the same product, registers in the wrong order | Write the product two times. cse joins the calls. | `JOB/SM.X` `0x800C2A50` |
@@ -602,7 +602,7 @@ matched function, unless it says "near miss". All addresses are US.
 
 | Asm shows | Write | Where |
 |---|---|---|
-| `lui v1, 0x8000; addu` for `x + 0x80000000`, where our build has `subu` | Set a local `k = 0x80000000` in an earlier block, and read it in a later block. cse does not know `k` there, so it cannot fold the add. `k` gets a `REG_EQUIV` note, and reload loads the constant again. See the warning below. | `JOB/SM.X` `0x800CC338` |
+| `lui v1, 0x8000; addu` for `x + 0x80000000`, where our build has `subu` | Round 16: this is a fault in our `cc1`; the source is the plain sum. The workaround: set a local `k = 0x80000000` in an earlier block, and read it in a later block. cse does not know `k` there, so it cannot fold the add. `k` gets a `REG_EQUIV` note, and reload loads the constant again. See the warning below. | `JOB/SM.X` `0x800CC338` |
 | Constants in an index moved to another place by `fold()` | Assign the subterm inside the expression: `tail[(t = i - 4) - D]`, `(x >> 1) - (t = k * 39 - 0x37)` | `JOB/SM.X` `0x800C9A44` |
 | A field with its own `%hi` | A separate `extern` for the field (the round-3 row, measured again) | `JOB/SM.X` `0x800C9A44` |
 
@@ -822,8 +822,8 @@ The rule of the loader blocker (`local-alloc.c`: `block_alloc`,
 |---|---|---|
 | An archive header word in `v0` (the register of its `%hi`), and the sum in `a0` | One variable for all the header words, set again before each call | Exe `0x800187F4` |
 | `move a0,s0` before `addu a0,v0,a0`, where `s0` holds a constant | A local set to the constant at the top, and set again just before the use | Exe `0x800187F4` |
-| A loop-invariant address hoisted where retail keeps it in the loop | Add a move before it: at the top of the loop body, set a local to a value that the code already has before the loop (`yy = y + 0x18;`). `T` falls by 3, and cse2 deletes the copy. | `JOB/SM.X` `0x800B4E2C` |
-| A value that retail does not have (`arg1 + C`) hoisted out of a loop | Assign the variable part inside the expression: `arg1 + (x = n * 16 + C)` | `JOB/SM.X` `0x800B4E2C` |
+| A loop-invariant address hoisted where retail keeps it in the loop | Add a move before it: at the top of the loop body, set a local to a value that the code already has before the loop (`yy = y + 0x18;`). `T` falls by 3, and cse2 deletes the copy. Round 16: this function does not need it. Put the constant first: `y + 0x18 + n * 16`. | `JOB/SM.X` `0x800B4E2C` |
+| A value that retail does not have (`arg1 + C`) hoisted out of a loop | Assign the variable part inside the expression: `arg1 + (x = n * 16 + C)`. Round 16: `arg1 + C + n * 16` is the plain form. | `JOB/SM.X` `0x800B4E2C` |
 | `ori 0x40`, then `or` with two hoisted `lui` constants | Flags in locals, and `v = x \| 0x40; x = v \| f1 \| f2;`. Literal flags fold into one constant. | `JOB/SM.X` `0x800D9680` (near miss) |
 
 Not matched in round 7, US, with counts from `tools/match/try.py`:
@@ -875,8 +875,8 @@ empty in the release build: this is a guess.
 | Two calls to one function that differ only in constants, cross-jumped | A call in each arm of the `if`, not a variable for the constant | `JOB/SM.X` `0x800A32D4`, `0x800A0040` |
 | A loop store with a stepped value, made as a giv | Write the product in the store (`i * 0x20 - 0x10`), with no step variable | `JOB/SM.X` `0x800A32D4` |
 | A saved register that spreads from an index temporary to other blocks | A new index variable for that block. Do not use a variable again that has copies to other pseudos. | `JOB/SM.X` `0x800A32D4` |
-| An outer giv `C + 5i` with a copy, where ours puts the constant in the inner loop | The constant in a local: `k = 0xF0;` and `l + (i * 5 + k)` | `JOB/SM.X` `0x800A6804` |
-| `a * K + C` made before the add to x or y | Assign the term in the argument: `x + (t = a * 0x38 + 0x20)` | `JOB/SM.X` `0x800A6804` |
+| An outer giv `C + 5i` with a copy, where ours puts the constant in the inner loop | The constant in a local: `k = 0xF0;` and `l + (i * 5 + k)`. Round 16: `l + 0xF0 + i * 5` is the plain form. | `JOB/SM.X` `0x800A6804` |
+| `a * K + C` made before the add to x or y | Assign the term in the argument: `x + (t = a * 0x38 + 0x20)`. Round 16: `x + 0x20 + a * 0x38` is the plain form. | `JOB/SM.X` `0x800A6804` |
 | A byte store that shares an address with a halfword store, and a memory variable loaded again | The halfword store first. A byte store invalidates the memory variable, and a halfword store does not. | `JOB/SM.X` `0x800A6804` |
 | A clamp with `li` in the delay slot | `m = 8; if (a - b < 9) m = a - b;` | `JOB/SM.X` `0x800A6804` |
 | A compare tree `== 0`, `< 3`, `< 11`, `< 9` for four values | A `switch` with four cases. An `if` with two range tests folds into one. | `JOB/SM.X` `0x800A0040` |
@@ -1328,6 +1328,49 @@ dumps unless the line says not):
 - **One `nop` was not ours.** When one instruction is missing and no C
   form adds it, test the assembler step: here maspsx took a `lui` for a
   load through `$at` (`r14-ba.md`, `r14-cc.md`).
+
+### Round 16 (US and JP, 2026-12-25): the source of the tagged forms
+
+This round looked for the real source of the forms in
+[`refactor-targets.md`](refactor-targets.md). Each form below gives 0
+differences on both discs, unless the row gives a disc. Try these forms before
+a weight block or a local copy.
+
+| Old form | Real form | Where |
+|---|---|---|
+| A local for a base, a constant or a product in a sum | Put the constant before the scaled index: `x + 0x54 + i * 14`. `fold` joins the constant of `i * 14 + 0x54` with other terms, and `loop.c` then makes other givs. | `JOB/SM.X` `0x800A6804`, `0x800B4E2C`, `0x800BCF50` (JP) |
+| A cast, a pointer or a volatile read to index a table of pairs | A flat table: `u8 T[10][6]` with `T[a][b * 2 + 1]`, not `u8 T[10][3][2]` | `JOB/SM.X` `0x800B4E2C` |
+| Two arms, `T[p][k]` on JP and `T[0][p * 4 + k]` on US | The flat index matches on both discs | `JOB/CM.X` `0x8009DF18`; `JOB/TM.X` `0x8009E1E8`, `0x800A35E8`; `JOB/VM.X` `0x800A5FB4` |
+| A `goto` loop, or a weight block, to keep an address in a loop | A real `for` loop. Set the values that do not change in the inner loop. `loop.c` moves them first, and each move lowers its threshold by 3. The addresses then stay. | `JOB/SM.X` `0x800ADDCC`; `JOB/VS.X` `0x800AC548`, `0x800AC724` |
+| A weight block on a counter that two loops share | A full `for (i = 0; ...)` in each arm. `jump2` joins the two starts, but both count. | `JOB/SM.X` `0x800BCF50`, `JOB/DM.X` `0x800A5D00` (JP) |
+| A weight block, or base locals, before a shared tail | Write the full body in each case. Cross-jumping joins them. | `JOB/VS.X` `0x800BEA9C` |
+| A weight block that changes `v0` and `v1` in one case | End that case with its own store and `return;`, as other cases of the switch do | `JOB/SM.X` `0x800A15A4` |
+| A weight block as a schedule barrier for a constant | Try all orders of the stores. Here the colour goes before the tag. | `JOB/VS.X` `0x800B7C54` |
+| Three pointers to one record | `D.r = D.g = D.b = (t & 0x80) ? A : B;` | `JOB/SM.X` `0x800C1D68` |
+| A dead statement after a divide | Write the full divide in each expression: `8000 / (z / 4 + 500)`, then `32000 / (z / 4 + 500)`. cse joins the two, but the branch of the signed `z / 4` still ends a block. | `JOB/VS.X` `0x800B1B58` |
+| A dead load | The start value of a block local that is not used. The block before it has the same local. The source is inferred. | `JOB/VS.X` `0x800B4364` |
+
+Compare twins first. `NameEntry_Run` (`JOB/DM.X`) and `NameEntry_Update`
+(`JOB/SM.X`) are one function on JP. Each file had the plain form of a part
+that the other file had as a tagged form.
+
+**A fault in our GCC 2.8.0 and 2.8.1.** `x + 0x80000000` gives `subu` with our
+`cc1`, and retail US has `addu` (`JOB/SM.X` `0x800CC338`). `fold_rtx` in
+`cse.c` changes a PLUS of a negative constant to a MINUS only if
+`- INTVAL (const_arg1) >= 0`. For `0x80000000`, the negated value is still
+negative, so there is no change. But the host compiler of old-gcc can take
+signed overflow as impossible. It made the test `INTVAL <= 0`, which is true
+here. Read in the source, and in the code of the two `cc1` files.
+
+| `cc1` | File offset (decimal) | Bytes now | Correct bytes |
+|---|---|---|---|
+| gcc-2.8.0 | 861178 | `85 C0 0F 8F` (`test`, `jg`) | `F7 D8 0F 88` (`neg`, `js`) |
+| gcc-2.8.1 | 864595 | `85 C0 0F 8F` | `F7 D8 0F 88` |
+
+Measured with a private copy: with the corrected `cc1` and the plain form in
+`800CC338.c`, `make` prints OK for all 8 images on US and on JP. The setup does
+not make this change now. JP uses Cygnus 2.7.2, which has no such test, and
+gives `subu`, as retail JP does.
 
 ## Porting to JP
 

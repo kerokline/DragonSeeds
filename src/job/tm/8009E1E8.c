@@ -608,15 +608,10 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
     }
 #endif
     if (flags & 1) {
-#ifdef VERSION_JP
-        Sprite_Set(1, 0, 0x280, 0, 0, D_800A823C[arg1][0], D_800A823C[arg1][1], 0x30, 0x40,
-                      D_800A823C[arg1][2], D_800A823C[arg1][3], 0x3B0, 0x1E0);
-#else
-        /* REFACTOR(view): a flat index from row 0. With [arg1][n], t0 is not
-           used for the address and each block copy changes. */
+        /* REFACTOR(view): a flat index from row 0. With [arg1][n], the US block
+           copies change. JP matches with both forms. */
         Sprite_Set(1, 0, 0x280, 0, 0, D_800A823C[0][arg1 * 4], D_800A823C[0][arg1 * 4 + 1], 0x30, 0x40,
                       D_800A823C[0][arg1 * 4 + 2], D_800A823C[0][arg1 * 4 + 3], 0x3B0, 0x1E0);
-#endif
         if (gCardPanels[arg1].unk1C == 2 || gCardPanels[arg1].unk1C == 0) {
             s32 c;
             s32 t;

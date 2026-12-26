@@ -726,7 +726,7 @@ extern u8 D_800F0B38[3][4];
 extern PanelSprite D_800F0B44[2];
 extern u8 D_800F0B54[BY_DISC(52, 51)][4];
 extern s16 gTournamentPrizes[4][5];
-extern u8 gOpponentNamePlaces[10][3][2];
+extern u8 gOpponentNamePlaces[10][6];
 extern u8 gTournamentClassPlaces[4][2];
 extern u8 gTournamentLossDivisors[4];
 extern s16 gTournamentOpponents[45][8];

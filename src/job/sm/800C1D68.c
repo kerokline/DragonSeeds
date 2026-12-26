@@ -42,9 +42,6 @@ void WeaponShop_Buy(void) {
     s32 idx;
     s32 tv;
     s32 t;
-    GsBOXF *s;
-    GsBOXF *p;
-    GsBOXF *r;
     Unk24 *q;
 
     if (gWeaponShopStep < 0) {
@@ -115,17 +112,7 @@ void WeaponShop_Buy(void) {
                 D_8010D2A0.y = gShopGearIndex * 16 - 0x50;
                 t = gFrameCount * 8;
                 i = t & 0xF8;
-                /* REFACTOR(count): three pointers to one record give the
-                 * three base copies (v1, a1, a2) that retail uses. */
-                s = &D_8010D2A0;
-                p = &D_8010D2A0;
-                r = &D_8010D2A0;
-                if (t & 0x80) {
-                    s->b = 0x1F - i;
-                } else {
-                    s->b = i + 0x20;
-                }
-                s->r = p->g = r->b;
+                D_8010D2A0.r = D_8010D2A0.g = D_8010D2A0.b = (t & 0x80) ? 0x1F - i : i + 0x20;
             } else {
                 D_8010D2A0.r = 0x80;
                 D_8010D2A0.g = 0x80;

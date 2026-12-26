@@ -41,7 +41,6 @@ void Fx_DrawVirtualRing(void) {
     s32 r;
     s32 ok;
     s32 z;
-    s32 c;
     s16 a;
 
     p = ft4;
@@ -129,14 +128,10 @@ void Fx_DrawVirtualRing(void) {
         o = (i + 1) * 4;
         gte_stsxy3c((s32 *)((u8 *)sxy + o));
     }
-    /* REFACTOR(weight): loop notes keep the colour constant before z in sched1, and the tie in local allocation gives it v1 */
-    do {
-        c = 0x26808080;
-    } while (0);
-    z = 0x3F6;
+    *(u32 *)&ft3.r0 = 0x26808080;
     ft3.tag = 0x07000000;
-    *(u32 *)&ft3.r0 = c;
     ft3.code = 0x26;
+    z = 0x3F6;
     *(u32 *)&ft3.u0 = 0x3F9CE140;
     *(u32 *)&ft3.u1 = 0x27EF40;
     *(u16 *)&ft3.u2 = 0xE700;

@@ -265,9 +265,11 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
                       gShotBeamQuads, gShotBeamQuadPrims[idx], s4, s4, s4, hh, 0);
     }
     if (n == 5) {
+        /* Not used: this block does not turn the mesh as the block above does.
+         * Retail still has the i * 2 of this load before the calls. */
+        s32 rz = gShotFrame[i] << 7;
+
         m118 = mF8;
-        /* REFACTOR(weight): a dead load; its i * 2 is computed before the calls. */
-        sx = gShotFrame[i];
         SetRotMatrix(&m118);
         SetTransMatrix(&D_800C4750);
         if (gFxOn[k][i] == 2 && D_800EDB00[i] == 0) {
