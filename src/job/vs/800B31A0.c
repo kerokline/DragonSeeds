@@ -240,10 +240,10 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         gte_stsz(&sz1);
         i = (i + D_800C6E5C[k].unk3) % 5;
         p = &D_800C93F0[idx][j];
-        *(u16 *)&p->u0 = D_800C4790[i][3];
-        *(u16 *)&p->u1 = D_800C4790[i][1];
-        *(u16 *)&p->u2 = D_800C4790[i][2];
-        *(u16 *)&p->u3 = D_800C4790[i][0];
+        *(u16 *)&p->u0 = gStormUvFrames[i][3];
+        *(u16 *)&p->u1 = gStormUvFrames[i][1];
+        *(u16 *)&p->u2 = gStormUvFrames[i][2];
+        *(u16 *)&p->u3 = gStormUvFrames[i][0];
         *(u32 *)&p->r0 = 0x2E000000 | (sc3 << 16) | (sc3 << 8) | sc3;
         z = (sz0 * 3 + sz1) / 256;
         if ((u32)z < 0x400) {

@@ -27,24 +27,24 @@ void Fx_InitChargeMeshMedium(s16 arg0, u8 *arg1) {
     u16 *p16;
 
     gFxReadPtr = (u16 *)(arg1 + 0x442);
-    D_800EC060 = *gFxReadPtr++;
-    for (j = 0; j < (s16)D_800EC060; j++) {
-        D_800ECE30[j].vx = *gFxReadPtr++;
-        D_800ECE30[j].vy = *gFxReadPtr++;
-        D_800ECE30[j].vz = *gFxReadPtr++;
+    gChargeMediumVertCount = *gFxReadPtr++;
+    for (j = 0; j < (s16)gChargeMediumVertCount; j++) {
+        gChargeMediumVerts[j].vx = *gFxReadPtr++;
+        gChargeMediumVerts[j].vy = *gFxReadPtr++;
+        gChargeMediumVerts[j].vz = *gFxReadPtr++;
     }
     p16 = gFxReadPtr;
     p16++;
     gFxReadPtr = p16 + 1;
-    D_800EC05A = *gFxReadPtr++;
-    D_800ECA3C = gFxReadPtr;
-    for (j = 0; j < (s16)D_800EC05A; j++) {
+    gChargeMediumFaceCount = *gFxReadPtr++;
+    gChargeMediumFaces = gFxReadPtr;
+    for (j = 0; j < (s16)gChargeMediumFaceCount; j++) {
         Fx_ReadUvFace(j);
     }
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < (s16)D_800EC05A; j++) {
-            D_800ED638[arg0 * 2 + i][j].tag = 0x0C000000;
-            p = (PrimGT4 *)&D_800ED638[arg0 * 2 + i][j];
+        for (j = 0; j < (s16)gChargeMediumFaceCount; j++) {
+            gChargeMediumPrims[arg0 * 2 + i][j].tag = 0x0C000000;
+            p = (PrimGT4 *)&gChargeMediumPrims[arg0 * 2 + i][j];
             p->rgbc0 = 0x3E808080;
             p->rgb1 = 0x3E808080;
             p->rgb2 = 0x3E808080;

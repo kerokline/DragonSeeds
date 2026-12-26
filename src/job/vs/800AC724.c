@@ -35,8 +35,8 @@ void Fx_InitWaitParts(s32 arg0, u8 *arg1) {
         for (j = 0; j < 50; j++) {
             /* Set in the loop, as in Fx_InitShotPartsMedium. */
             m = (s16)n;
-            D_800EC7F8[(s16)arg0 * 2 + i][j].tag = 0x09000000;
-            p = (PrimFT4 *)&D_800EC7F8[(s16)arg0 * 2 + i][j];
+            gWaitPartPrims[(s16)arg0 * 2 + i][j].tag = 0x09000000;
+            p = (PrimFT4 *)&gWaitPartPrims[(s16)arg0 * 2 + i][j];
             p->rgbc0 = 0x2E808080;
             k = j - j / m * n;
             gFxCurPrim = p;

@@ -24,24 +24,24 @@ void Fx_InitReflectBurstStorm(s16 arg0, u8 *arg1) {
     u16 *p16;
 
     gFxReadPtr = (u16 *)(arg1 + 0xE02);
-    D_800ED770 = *gFxReadPtr++;
-    for (j = 0; j < (s16)D_800ED770; j++) {
-        D_800EC440[j].vx = *gFxReadPtr++;
-        D_800EC440[j].vy = *gFxReadPtr++;
-        D_800EC440[j].vz = *gFxReadPtr++;
+    gReflectStormVertCount = *gFxReadPtr++;
+    for (j = 0; j < (s16)gReflectStormVertCount; j++) {
+        gReflectStormVerts[j].vx = *gFxReadPtr++;
+        gReflectStormVerts[j].vy = *gFxReadPtr++;
+        gReflectStormVerts[j].vz = *gFxReadPtr++;
     }
     p16 = gFxReadPtr;
     p16++;
     gFxReadPtr = p16 + 1;
-    D_800EDAF8 = *gFxReadPtr++;
-    D_800EC1E4 = gFxReadPtr;
-    for (j = 0; j < (s16)D_800EDAF8; j++) {
+    gReflectStormFaceCount = *gFxReadPtr++;
+    gReflectStormFaces = gFxReadPtr;
+    for (j = 0; j < (s16)gReflectStormFaceCount; j++) {
         Fx_ReadUvFace(j);
     }
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < (s16)D_800EDAF8; j++) {
-            D_800ECA00[arg0 * 2 + i][j].tag = 0x09000000;
-            p = (PrimFT4 *)&D_800ECA00[arg0 * 2 + i][j];
+        for (j = 0; j < (s16)gReflectStormFaceCount; j++) {
+            gReflectStormPrims[arg0 * 2 + i][j].tag = 0x09000000;
+            p = (PrimFT4 *)&gReflectStormPrims[arg0 * 2 + i][j];
             p->rgbc = 0x2E808080;
             p->uv0 = gFxUvList[j].unk[2] + (gFxUvList[j].unk[3] << 8) + (gFxUvList[j].unk[1] << 16);
             gFxCurPrim = p;

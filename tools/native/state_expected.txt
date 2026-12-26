@@ -22,8 +22,8 @@ both  exe  gModelCoords[*].sub  Battle_ClipFloorToHorizon gives the address of a
 both  exe  D_80092158[*].unk0  The tag of a GPU packet in an array of bytes, so the state file keeps the native link.
 both  vs   D_800EF0D0[*].unk0[0]  The tag of a GPU packet in an array of numbers, so the state file keeps the native link.
 both  vs   D_800FB9E8[*].unk0[0]  The tag of a GPU packet in an array of numbers, so the state file keeps the native link.
-both  vs   D_800ECBD8  Effect 3 moves a dead point with the entry -1 of D_800C6944 (docs/DIVERGENCE.md). It does not draw it.
-both  vs   D_800ECCA0  Effect 3 moves a dead point with the entry -1 of D_800C6944 (docs/DIVERGENCE.md). It does not draw it.
-both  vs   D_800ECD68  Effect 3 moves a dead point with the entry -1 of D_800C6944 (docs/DIVERGENCE.md). It does not draw it.
+both  vs   gWaitPartX  Effect 3 moves a dead point with the entry -1 of gWaitPartSpeedScales (docs/DIVERGENCE.md). It does not draw it.
+both  vs   gWaitPartY  Effect 3 moves a dead point with the entry -1 of gWaitPartSpeedScales (docs/DIVERGENCE.md). It does not draw it.
+both  vs   gWaitPartZ  Effect 3 moves a dead point with the entry -1 of gWaitPartSpeedScales (docs/DIVERGENCE.md). It does not draw it.
 both  sm   gNurseryBoost1  A host has the two boosts in the array gNurseryBoostsHost (docs/DIVERGENCE.md, section 2).
 both  sm   gNurseryBoost2  A host has the two boosts in the array gNurseryBoostsHost (docs/DIVERGENCE.md, section 2).

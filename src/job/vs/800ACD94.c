@@ -27,24 +27,24 @@ void Fx_InitChargeMeshLarge(s16 arg0, u8 *arg1) {
     u16 *p16;
 
     gFxReadPtr = (u16 *)(arg1 + 0x142E);
-    D_800EC05C = *gFxReadPtr++;
-    for (j = 0; j < (s16)D_800EC05C; j++) {
-        D_800ECA48[j].vx = *gFxReadPtr++;
-        D_800ECA48[j].vy = *gFxReadPtr++;
-        D_800ECA48[j].vz = *gFxReadPtr++;
+    gChargeLargeVertCount = *gFxReadPtr++;
+    for (j = 0; j < (s16)gChargeLargeVertCount; j++) {
+        gChargeLargeVerts[j].vx = *gFxReadPtr++;
+        gChargeLargeVerts[j].vy = *gFxReadPtr++;
+        gChargeLargeVerts[j].vz = *gFxReadPtr++;
     }
     p16 = gFxReadPtr;
     p16++;
     gFxReadPtr = p16 + 1;
-    D_800EC058 = *gFxReadPtr++;
-    D_800EC998 = gFxReadPtr;
-    for (j = 0; j < (s16)D_800EC058; j++) {
+    gChargeLargeFaceCount = *gFxReadPtr++;
+    gChargeLargeFaces = gFxReadPtr;
+    for (j = 0; j < (s16)gChargeLargeFaceCount; j++) {
         Fx_ReadUvFace(j);
     }
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < (s16)D_800EC058; j++) {
-            D_800ECFF8[arg0 * 2 + i][j].tag = 0x0C000000;
-            p = (PrimGT4 *)&D_800ECFF8[arg0 * 2 + i][j];
+        for (j = 0; j < (s16)gChargeLargeFaceCount; j++) {
+            gChargeLargePrims[arg0 * 2 + i][j].tag = 0x0C000000;
+            p = (PrimGT4 *)&gChargeLargePrims[arg0 * 2 + i][j];
             p->rgbc0 = 0x3E808080;
             p->rgb1 = 0x3E808080;
             p->rgb2 = 0x3E808080;

@@ -31,8 +31,8 @@ void Fx_InitStormShotArcs(s16 arg0, u8 *arg1) {
     for (i = 0; i < 2; i++) {
         for (k = 0; k < 5; k++) {
             for (j = 0; j < 15; j++) {
-                D_800ECF98[arg0 * 2 + i][k][j].tag = 0x09000000;
-                p = (PrimFT4 *)&D_800ECF98[arg0 * 2 + i][k][j];
+                gStormArcPrims[arg0 * 2 + i][k][j].tag = 0x09000000;
+                p = (PrimFT4 *)&gStormArcPrims[arg0 * 2 + i][k][j];
                 p->rgbc = 0x2E44E4E4;
                 p->uv0 = gFxUvList[k].unk[2] + (gFxUvList[k].unk[3] << 8) + (gFxUvList[k].unk[0] << 16);
                 gFxCurPrim = p;
@@ -47,8 +47,8 @@ void Fx_InitStormShotArcs(s16 arg0, u8 *arg1) {
         while (k >= 5) {
             k -= 5;
         }
-        D_800ED598[arg0][j] = (j << 12) / 5;
-        D_800ED480[arg0][j] = k;
+        gStormArcAngles[arg0][j] = (j << 12) / 5;
+        gStormArcPhases[arg0][j] = k;
     }
     gFxChargeTimer[arg0] = 0;
 }

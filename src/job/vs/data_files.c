@@ -6,8 +6,8 @@
 #define DISC_DATA "job/vs/data_files.h"
 #include "disc_data.h"
 
-DISC_CONST Tbl30 D_8009D718 DISC_INIT(D_8009D718, MODEL);
-DISC_CONST Tbl30 D_8009D748 DISC_INIT(D_8009D748, MODEL);
+DISC_CONST Tbl30 gStormArcShapesMedium DISC_INIT(gStormArcShapesMedium, MODEL);
+DISC_CONST Tbl30 gStormArcShapesSmall DISC_INIT(gStormArcShapesSmall, MODEL);
 DISC_CONST u16 D_8009D778[2][2] DISC_INIT(D_8009D778, MODEL);
 /* The names of the model files of all dragons. gBattleDragonFiles and gArenaFiles
    point to them. The exe has the same names in D_80010BC4. */

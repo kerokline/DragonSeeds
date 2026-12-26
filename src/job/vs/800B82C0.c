@@ -76,30 +76,30 @@ void Fx_BuildPrims(u8 *arg0) {
         }
         gFxType[i] = gFighterStats[i].unk0;
     }
-    gFxPrimAlloc = D_800CB870;
+    gFxPrimAlloc = gFxPrimPool;
     for (i = 0; i < 2; i++) {
         if (gFxType[i] == 0) {
-            D_800C97F0[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+            gHitPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x4B0;
-            D_800C97F0[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+            gHitPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x4B0;
-            POLY_FILL(D_800C97F0, i, 0x1E, 0x3C1C, 0x27);
+            POLY_FILL(gHitPrims, i, 0x1E, 0x3C1C, 0x27);
         } else if (gFxType[i] == 1) {
-            D_800C97F0[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+            gHitPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x320;
-            D_800C97F0[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+            gHitPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x320;
-            POLY_FILL(D_800C97F0, i, 0x14, 0x3CDC, 0x29);
+            POLY_FILL(gHitPrims, i, 0x14, 0x3CDC, 0x29);
         } else {
-            D_800C97F0[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+            gHitPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x140;
-            D_800C97F0[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+            gHitPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x140;
-            POLY_FILL(D_800C97F0, i, 8, 0x3CDE, 0x29);
+            POLY_FILL(gHitPrims, i, 8, 0x3CDE, 0x29);
         }
         for (j = 0; j < 2; j++) {
             for (k = 0; k < 8; k++) {
-                D_800EC808[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
+                gHitBurstPrims[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0xF0;
             }
         }
@@ -107,74 +107,74 @@ void Fx_BuildPrims(u8 *arg0) {
         Fx_InitDefeatDome(i, arg0);
         for (j = 0; j < 2; j++) {
             for (k = 0; k < 4; k++) {
-                D_800ECB90[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
+                gStrikeSparkPrims[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0x280;
             }
         }
         Fx_InitStrikeSparks(i, arg0);
 
-        D_800EC0E8[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+        gReflectBurstPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x500;
-        D_800EC0E8[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+        gReflectBurstPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x500;
         Fx_InitReflectBurst(i, arg0);
 
-        D_800ECA00[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+        gReflectStormPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x500;
-        D_800ECA00[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+        gReflectStormPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x500;
         Fx_InitReflectBurstStorm(i, arg0);
 
-        D_800ED7A0[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+        gChargeGlowPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x28;
-        D_800ED7A0[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+        gChargeGlowPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x28;
         Fx_InitChargeGlow(i, arg0);
 
         for (j = 0; j < 2; j++) {
             for (k = 0; k < 2; k++) {
-                D_800ED720[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
+                gFireShotPrims[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0x7D0;
             }
         }
         Fx_InitFireShotParts(i, arg0);
 
-        D_800EC7F8[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+        gWaitPartPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x7D0;
-        D_800EC7F8[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+        gWaitPartPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
         gFxPrimAlloc += 0x7D0;
         Fx_InitWaitParts(i, arg0);
 
         if (gFxSizeClass[i] < 2) {
-            D_800ECA18[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+            gChargeRingPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
-            D_800ECA18[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+            gChargeRingPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
             Fx_InitChargeRings(i, arg0);
 
-            D_800ECA28[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+            gChargeRayPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
-            D_800ECA28[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+            gChargeRayPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
             Fx_InitChargeRays(i, arg0);
 
-            D_800ED740[i * 2] = (POLY_GT4 *)gFxPrimAlloc;
+            gFireShotCorePrims[i * 2] = (POLY_GT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x1A0;
-            D_800ED740[i * 2 + 1] = (POLY_GT4 *)gFxPrimAlloc;
+            gFireShotCorePrims[i * 2 + 1] = (POLY_GT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x1A0;
             Fx_InitFireShotCore(i, arg0);
 
             if (gFxSizeClass[i] == 0) {
-                D_800ED588[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+                gStrikeTrailSmallPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0xC8;
-                D_800ED588[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+                gStrikeTrailSmallPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0xC8;
                 Fx_InitStrikeTrailSmall(i, arg0);
 
                 if (gFxType[i] == 1) {
                     for (j = 0; j < 2; j++) {
                         for (k = 0; k < 2; k++) {
-                            D_800ED778[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
+                            gAquaShotPrims[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
                             gFxPrimAlloc += 0x7D0;
                         }
                     }
@@ -182,42 +182,42 @@ void Fx_BuildPrims(u8 *arg0) {
                 } else if (gFxType[i] == 2) {
                     for (j = 0; j < 2; j++) {
                         for (k = 0; k < 2; k++) {
-                            D_800ED750[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
+                            gStormShotPrims[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
                             gFxPrimAlloc += 0x7D0;
                         }
                     }
                     Fx_InitStormShotParts(i, arg0, 0x32);
                     for (j = 0; j < 2; j++) {
                         for (k = 0; k < 5; k++) {
-                            D_800ECF98[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
+                            gStormArcPrims[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
                             gFxPrimAlloc += 0x258;
                         }
                     }
                     Fx_InitStormShotArcs(i, arg0);
                 }
             } else {
-                D_800ED690[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+                gStrikeTrailLargePrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0xC8;
-                D_800ED690[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+                gStrikeTrailLargePrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0xC8;
                 Fx_InitStrikeTrailLarge(i, arg0);
 
-                D_800ED010[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+                gShotMediumPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0x320;
-                D_800ED010[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+                gShotMediumPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0x320;
                 Fx_InitShotPartsMedium(i, arg0);
 
-                D_800ED638[i * 2] = (POLY_GT4 *)gFxPrimAlloc;
+                gChargeMediumPrims[i * 2] = (POLY_GT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0x410;
-                D_800ED638[i * 2 + 1] = (POLY_GT4 *)gFxPrimAlloc;
+                gChargeMediumPrims[i * 2 + 1] = (POLY_GT4 *)gFxPrimAlloc;
                 gFxPrimAlloc += 0x410;
                 Fx_InitChargeMeshMedium(i, arg0);
 
                 if (gFxType[i] == 1) {
                     for (j = 0; j < 2; j++) {
                         for (k = 0; k < 2; k++) {
-                            D_800ED778[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
+                            gAquaShotPrims[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
                             gFxPrimAlloc += 0x7D0;
                         }
                     }
@@ -225,14 +225,14 @@ void Fx_BuildPrims(u8 *arg0) {
                 } else if (gFxType[i] == 2) {
                     for (j = 0; j < 2; j++) {
                         for (k = 0; k < 2; k++) {
-                            D_800ED750[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
+                            gStormShotPrims[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
                             gFxPrimAlloc += 0x7D0;
                         }
                     }
                     Fx_InitStormShotParts(i, arg0, 0x32);
                     for (j = 0; j < 2; j++) {
                         for (k = 0; k < 5; k++) {
-                            D_800ECF98[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
+                            gStormArcPrims[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
                             gFxPrimAlloc += 0x258;
                         }
                     }
@@ -240,27 +240,27 @@ void Fx_BuildPrims(u8 *arg0) {
                 }
             }
         } else if (gFxSizeClass[i] == 2 || gFxSizeClass[i] == 4) {
-            D_800ECFF8[i * 2] = (POLY_GT4 *)gFxPrimAlloc;
+            gChargeLargePrims[i * 2] = (POLY_GT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x410;
-            D_800ECFF8[i * 2 + 1] = (POLY_GT4 *)gFxPrimAlloc;
+            gChargeLargePrims[i * 2 + 1] = (POLY_GT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x410;
             Fx_InitChargeMeshLarge(i, arg0);
 
-            D_800ECA18[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+            gChargeRingPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
-            D_800ECA18[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+            gChargeRingPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
             Fx_InitChargeRings(i, arg0);
 
-            D_800ECA28[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+            gChargeRayPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
-            D_800ECA28[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+            gChargeRayPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0x280;
             Fx_InitChargeRays(i, arg0);
 
-            D_800ED690[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+            gStrikeTrailLargePrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0xC8;
-            D_800ED690[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+            gStrikeTrailLargePrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0xC8;
             Fx_InitStrikeTrailLarge(i, arg0);
 
@@ -277,7 +277,7 @@ void Fx_BuildPrims(u8 *arg0) {
             } else if (gFxType[i] == 1) {
                 for (j = 0; j < 2; j++) {
                     for (k = 0; k < 2; k++) {
-                        D_800ED778[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
+                        gAquaShotPrims[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
                         gFxPrimAlloc += 0x7D0;
                     }
                 }
@@ -294,7 +294,7 @@ void Fx_BuildPrims(u8 *arg0) {
             } else {
                 for (j = 0; j < 2; j++) {
                     for (k = 0; k < 2; k++) {
-                        D_800ED750[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
+                        gStormShotPrims[i * 2 + j][k] = (POLY_FT4 *)gFxPrimAlloc;
                         gFxPrimAlloc += 0x28;
                     }
                 }
@@ -306,9 +306,9 @@ void Fx_BuildPrims(u8 *arg0) {
                 }
             }
         } else {
-            D_800ED690[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+            gStrikeTrailLargePrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0xC8;
-            D_800ED690[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+            gStrikeTrailLargePrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
             gFxPrimAlloc += 0xC8;
             Fx_InitStrikeTrailLarge(i, arg0);
 

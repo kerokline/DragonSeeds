@@ -25,20 +25,20 @@ void Fx_InitHitBurst(s32 arg0, u8 *arg1) {
     PrimFT4 *p;
 
     gFxReadPtr = (u16 *)(arg1 + 0xA);
-    D_800ECBD4 = *gFxReadPtr++;
+    gHitBurstPictureCount = *gFxReadPtr++;
     gFxReadPtr++;
-    for (j = 0; j < D_800ECBD4; j++) {
+    for (j = 0; j < gHitBurstPictureCount; j++) {
         Fx_ReadUv(j);
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 8; j++) {
             for (k = 0; k < 6; k++) {
-                D_800EC808[arg0 * 2 + i][j][k].tag = 0x09000000;
+                gHitBurstPrims[arg0 * 2 + i][j][k].tag = 0x09000000;
                 c = 0x2E808080;
                 if (j < 4) {
                     c = 0x2C808080;
                 }
-                p = (PrimFT4 *)&D_800EC808[arg0 * 2 + i][j][k];
+                p = (PrimFT4 *)&gHitBurstPrims[arg0 * 2 + i][j][k];
                 p->rgbc0 = c;
                 gFxCurPrim = p;
                 p->uv0 = gFxUvList[j].unk[2] + (gFxUvList[j].unk[3] << 8) + (gFxUvList[j].unk[0] << 16);

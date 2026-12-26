@@ -10,27 +10,27 @@ void Fx_ResetState(void) {
             D_800ED520[i][j] = j;
             D_800EC798[i][j] = j * 128;
             D_800ED5D8[i][j] = j * 1024;
-            D_800EC938[i][j] = j;
-            D_800EC068[i][j] = j * 128;
-            D_800EC9A0[i][j] = j * 1024;
-            D_800ED350[i][j] = j;
-            D_800EC738[i][j] = j * 128;
-            D_800ED4C0[i][j] = j * 1024;
-            D_800EBE08[i][j] = j * 1024;
-            D_800EC898[i][j] = j * 128;
+            gAquaShotMediumSteps[i][j] = j;
+            gAquaShotAnglesY[i][j] = j * 128;
+            gAquaShotAnglesX[i][j] = j * 1024;
+            gStormShotMediumSteps[i][j] = j;
+            gStormShotAnglesY[i][j] = j * 128;
+            gStormShotAnglesX[i][j] = j * 1024;
+            gFireShotAnglesX[i][j] = j * 1024;
+            gFireShotAnglesY[i][j] = j * 128;
             D_800EC328[i][j] = 0;
             D_800ECF38[i][j] = 0;
         }
-        D_800EC1F8[i] = 0;
+        gHitBurstFrame[i] = 0;
         gShotFrame[i] = 0;
-        D_800EDAD4[i] = 0;
-        D_800ECB48[i] = 0;
+        gStrikeImpactFrame[i] = 0;
+        gStrikeFrame[i] = 0;
         gFxChargeTimer[i] = 0;
-        D_800ED00C[i] = 0;
-        D_800ED580[i] = 0;
+        gAquaShotFrame[i] = 0;
+        gStormShotFrame[i] = 0;
         gFxReflectFrame[i] = 0;
         D_800EB870[i] = 0;
         D_8008D688[i] = 0;
-        D_800ECA10[i] = 0;
+        gWaitFrame[i] = 0;
     }
 }

@@ -16,7 +16,7 @@ void Fx_Init(s32 arg0, u8 *arg1) {
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 5; j++) {
             gFxAction[j][i] = 0;
-            D_800EC6F8[j][i] = 1;
+            gFxActionDone[j][i] = 1;
         }
     }
     Fx_BuildPrims(arg1);
