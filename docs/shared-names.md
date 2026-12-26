@@ -1,7 +1,7 @@
 # One set of names for the two discs (design)
 
 Status: **design**, 2026-12-26. The names of the `WDC` dragons and their check are
-written. The rule `wdc-names` shows them (2026-12-26). The counts are **measured** on
+written. The rule `dragon-names` shows them (2026-12-26). The counts are **measured** on
 US `SLUS_007.34` and JP `SLPS_015.14`, from the `sm` objects that
 `tools/native/nativedata.py json` makes. The matches of names between the
 languages are **inferred** from the decoded text.
@@ -126,13 +126,17 @@ all 464 rows are equal (measured 2026-12-25, `gWildDragonForms` and
 
 [`native/data/wdc-names.json`](../native/data/wdc-names.json) has a name for each of the
 432 `WDC` rows (2026-12-26). The key is the US text, and `WDC431` is row 0. The other 32
-rows have words on US, and they do not change.
+rows have words on US, all in capitals.
 
-The rule `wdc-names` shows the names in the US game ([`regions.md`](regions.md)). It is one
+The rule `dragon-names` shows the names in the US game ([`regions.md`](regions.md)). It is one
 of the recommended rules. After the load of an overlay, `native/platform/wdc_names.c` puts
 them in the table of names. So the game C has no change, and a caught dragon gets the name
 in its record. The program has the names in it: the build makes a C file from the JSON file.
 The type and the growth rates of a dragon do not change.
+
+With the same rule, only the first letter of each word of the other 32 names is a capital
+letter (the owner, 2026-12-26). One of them is an abbreviation (row 455), and it stays in
+capitals. The program changes the names that it reads from the disc, so git does not hold them.
 
 **How a name was selected.** The first line that applies:
 

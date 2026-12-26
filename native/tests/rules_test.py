@@ -7,7 +7,7 @@ Most rules bring a thing of the US game to the JP game. For JP, the test plays t
 rule and with one rule, and it reads the RAM of the game from the state file (--state). Without the rule,
 the game must do what the JP disc does. For US, all rules together must change nothing in the menus: the two
 state files must be the same. Two rules are for US. The test of "trade-music" removes a controller during the
-exchange of a trade, and measures the music after it. The test of "wdc-names" catches a dragon in the forest,
+exchange of a trade, and measures the music after it. The test of "dragon-names" catches a dragon in the forest,
 and reads its name and the table of names, also in the team battle and at the title.
 --ending does the ending of the JP game only, because the way to it is long.
 """
@@ -37,7 +37,7 @@ FOREST_CAUGHT, TEAM_SHOWN, TITLE_SHOWN = 3150, 800, 60     # a pass after the ca
 FIRST_LINE, LINES = 0x35, {0x35, 0x36, 0x37}     # of a lost title defense
 
 
-# The rules that change nothing in the US menus. "wdc-names" changes the table of names.
+# The rules that change nothing in the US menus. "dragon-names" changes the table of names.
 US_NO_CHANGE = "caught-dragon,skip-logo,skip-demo,skip-ending,wdc-lines,trade-music"
 
 
@@ -208,7 +208,7 @@ def names_test(t):
         """COUNT names of the game."""
         data = value.to_bytes(count * size, "little")
         rows = [struct.unpack_from(f"<{size // 2}H", data, i * size) for i in range(count)]
-        return [textcodec.decode([code for code in row if code], "us") for row in rows]
+        return ["".join(textcodec.decode([code], "us") if code else " " for code in row).rstrip() for row in rows]
 
     def buttons(place, last):
         """The input file to the pass LAST. In the forest, with no move to the special dragon of the list."""
@@ -221,15 +221,18 @@ def names_test(t):
                                  last - 20, places, players)
             for place, last, places, players in (("forest", FOREST_CAUGHT, forest, (8, 11)), ("team", TEAM_SHOWN, team, (1, 2)),
                                                  ("menus", TITLE_SHOWN, viewer, ()))
-            for rule in ("original", "wdc-names")}
+            for rule in ("original", "dragon-names")}
     last = {key: run.result()[0] for key, run in runs.items()}
     for place in ("forest", "team", "menus"):
-        old, new = (text(last[place, rule]["table"], rows) for rule in ("original", "wdc-names"))
+        old, new = (text(last[place, rule]["table"], rows) for rule in ("original", "dragon-names"))
         t.check(f"US: the names of the {place}, original", old[:wdc_names.COUNT] == wdc_names.KEYS, old[:3])
         t.check("  with the rule, each WDC dragon has a name", new[:wdc_names.COUNT] == list(names.values()), new[:3])
-        t.check("  and the other 32 names do not change", old[wdc_names.COUNT:] == new[wdc_names.COUNT:], new[-3:])
-    print("     the caught dragon:", *(text(last["forest", rule]["name"], 1)[0] for rule in ("original", "wdc-names")))
-    old, new = (text(last["forest", rule]["name"], 1)[0] for rule in ("original", "wdc-names"))
+        old, new = old[wdc_names.COUNT:], new[wdc_names.COUNT:]
+        want = [name if name == "GTX" else " ".join(word.capitalize() for word in name.split()) for name in old]
+        t.check("  and the other 32 names have only the first letter of a word as a capital",
+                all(name.isupper() for name in old) and new == want, new)
+    print("     the caught dragon:", *(text(last["forest", rule]["name"], 1)[0] for rule in ("original", "dragon-names")))
+    old, new = (text(last["forest", rule]["name"], 1)[0] for rule in ("original", "dragon-names"))
     t.check("US: a caught dragon is WDC and a number", old in names, old)
     t.check("  with the rule, it has the name of the same row", new == names.get(old), new)
 

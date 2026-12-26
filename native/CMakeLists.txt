@@ -209,7 +209,7 @@ foreach(disc IN LISTS GAME_DISCS)
   add_game(${disc})
 endforeach()
 
-# The names of the WDC dragons, for the rule wdc-names (platform/wdc_names.h).
+# The names of the WDC dragons, for the rule dragon-names (platform/wdc_names.h).
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${ROOT}/native/data/wdc-names.json" "${ROOT}/tools/native/wdc_names.py")
 execute_process(

@@ -131,7 +131,7 @@ static void PrintHelp(FILE *out)
             "    With --rules original, the game plays as on its disc. With --rules recommended, it has\n"
             "    our improvements, for example more skips. Without --rules, the launcher selects this.\n"
             "    With --data or --input, it is then original. For a check, give names of single rules:\n"
-            "    caught-dragon, skip-logo, skip-demo, skip-ending, wdc-lines, trade-music, wdc-names.\n"
+            "    caught-dragon, skip-logo, skip-demo, skip-ending, wdc-lines, trade-music, dragon-names.\n"
             "    Put a comma between them.\n"
             "    With --card1 and --card2, the file is the memory card in slot 1 and in slot 2.\n"
             "    The program saves in this file. If there is no such file, the program makes a\n"

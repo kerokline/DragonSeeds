@@ -1,9 +1,11 @@
 #ifndef WDC_NAMES_H
 #define WDC_NAMES_H
 /*
- * The rule "wdc-names" (include/rules.h): on US, 432 dragons of the forest and of the team battle
+ * The rule "dragon-names" (include/rules.h): on US, 432 dragons of the forest and of the team battle
  * have only WDC and a number for a name. With the rule, they have the names of
- * native/data/wdc-names.json. JP has a real name in each row, so the rule does nothing there.
+ * native/data/wdc-names.json. The other 32 dragons keep their names from the disc, but only the
+ * first letter of each word is a capital letter. JP has a real name in each row, so the rule does
+ * nothing there.
  */
 #include "data_load.h"
 

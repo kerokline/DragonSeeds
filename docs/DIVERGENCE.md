@@ -27,7 +27,7 @@ of each disc with each change below ([`native-plan.md`](native-plan.md)).
 
 These are intentional (the owner, 2026-12-25). Each one is off with the rules "original", which `--data`
 and `--input` use. The launcher has the rules "recommended", and then all of them are on.
-[`regions.md`](regions.md) ("One set of rules") has the design. Only `trade-music` and `wdc-names` change
+[`regions.md`](regions.md) ("One set of rules") has the design. Only `trade-music` and `dragon-names` change
 the US game.
 
 | Rule (`include/rules.h`) | Disc | On the PS1 | On the host, with the rule | Effect on play |
@@ -38,7 +38,7 @@ the US game.
 | `skip-ending`: `Ending_Run`, JP `0x800C2FCC` | JP | The ending has no skip. | Circle goes to the poster and completes it. START ends the scene. | None after the ending. |
 | `wdc-lines`: `Tournament_Run`, JP `0x800AC284` | JP | A lost title defense always shows the line `0x35`. | It shows one of the lines `0x35` to `0x37`, as on US. | Text only. It uses one more random number, so later random results differ. |
 | `trade-music`: `Trade_Exchange`, US `0x800A20F8` | US | A controller-disconnect pause during the exchange of a trade stops the music. The fade-out before it cleared bit 1 of `gSndActive`, so the return from the pause does not start the music again. The trade screen then has no music. | The game starts the sequence again immediately before the fade-in. | Sound only. With no pause, the sound has the same bytes with and without the rule. |
-| `wdc-names`: `gRosterNames` of `JOB/SM.X` (US `0x800DFD50`) and `JOB/CM.X` (US `0x800A37A8`), and `D_800AB424` of `JOB/DM.X` | US | 432 dragons of the forest and of the team battle have only `WDC` and a number for a name. | The loader puts the names of `native/data/wdc-names.json` in the rows ([`shared-names.md`](shared-names.md)). The other 32 rows do not change. | Text only. A caught dragon keeps its name in the save, also with the original rules later. |
+| `dragon-names`: `gRosterNames` of `JOB/SM.X` (US `0x800DFD50`) and `JOB/CM.X` (US `0x800A37A8`), and `D_800AB424` of `JOB/DM.X` | US | 432 dragons of the forest and of the team battle have only `WDC` and a number for a name. The other 32 have names all in capitals. | The loader puts the names of `native/data/wdc-names.json` in the rows ([`shared-names.md`](shared-names.md)). In the other 32 rows, only the first letter of each word is a capital letter, except in one abbreviation. | Text only. A caught dragon keeps its name in the save, also with the original rules later. |
 
 The evidence is `native/tests/rules_test.py` (2026-12-25), and for the retail side of `caught-dragon`
 also PCSX-Redux ([`regions.md`](regions.md)).
