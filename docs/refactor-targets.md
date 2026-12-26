@@ -68,12 +68,7 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/DM.X` | `0x8009E908` | `src/job/dm/8009E908.c:157`, `:338` | `p += 4; p += 4;` for `p += 8;`. It replaced a weight block. |
 | Exe | `0x800187F4` | `src/main/800187F4.c:20` | `base` is set at the top, and that value is never read. It is set again before the third load, so cse keeps it as the head of its constant. Round 7. |
 | Exe | `0x800187F4` | `src/main/800187F4.c:36` | One variable `off` for the three archive header words. It dies three times, so it gets no `a0` hint in local allocation. Round 7. |
-| `JOB/SM.X` | `0x800A6804` | `src/job/sm/800A6804.c:59`, `:184` | `k = 0xF0` in a local, so that `fold()` does not join it with the row term. Round 8. |
-| `JOB/SM.X` | `0x800A6804` | `src/job/sm/800A6804.c:174`, `:285`, `:302`, `:327` | Assignments to the temporaries `t`, `u`, `v` and `w` inside an argument. They stop `fold()` or `loop.c` from moving a constant. Round 8. |
 | `JOB/SM.X` | `Save_Run` `0x800A82FC` | `src/job/sm/800A82FC.c:386` | In the name loop of state 10, the pointers `cpo` and `cp` always hold `gCardPort`. `cpo` is set before the outer loop, `cp = cpo` before the inner loop, and `cp = gCardPort` again in the inner loop. They give the first test of the inner loop a register of its own, and they keep the address of the card directory in the preheader of the inner loop. JP needs the form too: it gives 17 differences without it (round 15). Round 12. |
-| `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:210`, `:213` | `k = 16` and `k1 = 1` in locals keep two adds apart that `fold()` and cse join. Round 7. |
-| `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:243` | `yy = y + 0x18;` at the top of the digit loop. `loop.c` moves it, and that lowers the threshold by 3 for the next address. Round 7. |
-| `JOB/SM.X` | `0x800B4E2C` | `src/job/sm/800B4E2C.c:251` | `arg1 + (x = n * 16 + 0x18)`. The assignment stops `fold()` from making `arg1 + 0x18`. Round 7. |
 | `JOB/SM.X` | `0x800BCF50` | `src/job/sm/800BCF50.c:223` | `w = 0x1000` in a local keeps the constant in one saved register (`s7`) for the loop. Round 5, tagged in round 9. |
 | `JOB/SM.X` | `0x800BCA04` | `src/job/sm/800BCA04.c:12` | Copies of `arg3` and `arg1` to locals |
 | `JOB/SM.X` | `0x800BF310` | `src/job/sm/800BF310.c:30` | A copy of `arg1` to a local |
@@ -188,13 +183,12 @@ address and an integer.
 ## Pointers as integers
 
 The seam rule is: never cast a pointer through `u32` or `s32`
-([`PLAN.md`](PLAN.md), section 4). Two functions bend it, with the type
+([`PLAN.md`](PLAN.md), section 4). One function bends it, with the type
 `sptr`. Remove the row when a pointer form matches.
 
 | Image | Function | File and line | What it does |
 |---|---|---|---|
 | `JOB/SM.X` | US `0x800ADDCC` | `src/job/sm/800ADDCC.c:16` | The US arm holds the addresses of `gWagerSpecies` and `gWagerSpeciesTypes` as `sptr`. Retail adds each address as the second operand of an `addu`. About 50 pointer forms did not match, and the best one left 3 rows different. The JP arm uses pointers. |
-| `JOB/SM.X` | JP twin of US `0x800B4E2C` | `src/job/sm/800B4E2C.c:97` | The JP arm adds the address of a row of `gOpponentNamePlaces` as the second operand, in 5 places. They were `s32` casts before. No pointer form was tried there. |
 
 ## Other forms to look at again
 

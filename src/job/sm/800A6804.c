@@ -43,12 +43,7 @@ void Records_Run(void) {
     s32 y;
     s32 m;
     s32 idx;
-    s32 k;
     s32 l;
-    s32 t;
-    s32 u;
-    s32 v;
-    s32 w;
     u8 *base;
 #ifdef VERSION_JP
     u8 *p;
@@ -57,15 +52,12 @@ void Records_Run(void) {
 
     if (gSmScene.s.unk2 != 0) {
         File_Load(D_8009D978, PS1_ADDR(0x80160000));
-        /* REFACTOR(count): 0xF0 in a local. fold() cannot then join it with
-           the loop index, and loop.c reduces i * 5 + 0xF0 as one giv. */
-        k = 0xF0;
         for (i = 0; i < 3; i++) {
             for (l = 0; l < 5; l++) {
                 base = PS1_ADDR(0x80160000);
                 n = ((s32 *)(base + 4) + l)[i * 5];
                 Lzss_Decode(n + base, PS1_ADDR(0x80120000), 0);
-                Tim_LoadAt(PS1_ADDR(0x80120000), i * 32 + 0x1C0, l * 0x30 + 0x100, 0x1C0, l + (i * 5 + k));
+                Tim_LoadAt(PS1_ADDR(0x80120000), i * 32 + 0x1C0, l * 0x30 + 0x100, 0x1C0, l + 0xF0 + i * 5);
                 DrawSync(0);
             }
         }
@@ -171,18 +163,14 @@ void Records_Run(void) {
             Text_DrawGlyph(D_800E4DC8[D_8010D230[7] + 1][n], x + n * RR_TITLE_W, y + 0xB0, 3);
         }
         Text_DrawGlyph(D_8010D230[6] + 0x2B, x + RR_PAGE_X, y + 0xB0, 3);
-        /* REFACTOR(count): the assignments to t stop fold() from adding the
-           constant to y and x first. */
-        j = y + (t = D_8010D230[7] * 0x38 + 8);
-        n = x + (t = D_8010D230[6] * 0x38 + 0x20);
+        j = y + 8 + D_8010D230[7] * 0x38;
+        n = x + 0x20 + D_8010D230[6] * 0x38;
 #ifdef VERSION_JP
         Sprite_Set(1, 0, 0x380, 0x188, 0, n, j, 0x20, 0x20, 0, 0x88, 0x380, 0x1EC);
 #else
         Sprite_Set(1, 0, 0x3B0, 0x188, 0, n, j, 0x20, 0x20, 0xC0, 0, 0x380, 0x1EC);
 #endif
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 4);
-        /* REFACTOR(count): as in the setup loop. */
-        k = 0xF0;
         for (j = 0; j < 3; j++) {
             for (n = 0; n < 5; n++) {
 #ifdef VERSION_JP
@@ -197,7 +185,7 @@ void Records_Run(void) {
 #endif
                     i = j & 1;
                     Sprite_Set(3, 1, j * 32 + 0x1C0, 0x100, 0x1000000, x + n * 0x38, y + j * 0x38, 0x30, 0x30,
-                                  i << 6, n * 0x30, 0x1C0, n + (j * 5 + k));
+                                  i << 6, n * 0x30, 0x1C0, n + 0xF0 + j * 5);
                     GsSortSprite(&gSprites[3], &gOt3[gActiveBuffer], 1);
                 }
             }
@@ -227,7 +215,7 @@ void Records_Run(void) {
         } else {
             i = j + 0x20;
         }
-        gBoxes[n].y = y + (u = D_8010D230[0] * 16 - 0x70);
+        gBoxes[n].y = y - 0x70 + D_8010D230[0] * 16;
         gBoxes[n].r = i;
         gBoxes[n].g = i;
         gBoxes[n].b = i;
@@ -282,8 +270,7 @@ void Records_Run(void) {
         } else {
             i = j + 0x20;
         }
-        /* REFACTOR(count): the assignment to u stops fold() from making y - 0x70. */
-        gBoxes[n].y = y + (u = D_8010D230[0] * 16 - 0x70);
+        gBoxes[n].y = y - 0x70 + D_8010D230[0] * 16;
         gBoxes[n].r = i;
         gBoxes[n].g = i;
         gBoxes[n].b = i;
@@ -299,10 +286,8 @@ void Records_Run(void) {
             GsSortSprite(&gSprites[0], &gOt0[gActiveBuffer], 3);
         }
         n = gSave[0].unkC54[idx].unk24[1] - 1;
-        /* REFACTOR(count): the assignment to v keeps 0x48 in the giv and 0x140
-           outside it. */
         for (j = 0; j < 9; j++) {
-            Text_DrawGlyph(gMonthNames[n][j], x + (v = j * 8 + 0x48) + 0x140, y + 0x99, 3);
+            Text_DrawGlyph(gMonthNames[n][j], x + 0x48 + j * 8 + 0x140, y + 0x99, 3);
         }
         n = gSave[0].unkC54[idx].unk24[2];
         Text_DrawNumber(n, x + 0x1D8, y + 0x98, 2);
@@ -324,9 +309,8 @@ void Records_Run(void) {
         } else {
             Text_DrawGlyph(0x470, x + 0x218, y + 0xB8, 3);
         }
-        /* REFACTOR(count): the assignment to w stops loop.c from moving x + 0x1F8. */
         for (n = 0; n < 6; n++) {
-            Text_DrawGlyph(D_800E4780[1][n], x + (w = n * 8 + 0x1F8), y + 0xB8, 3);
+            Text_DrawGlyph(D_800E4780[1][n], x + 0x1F8 + n * 8, y + 0xB8, 3);
         }
 #endif
     }
