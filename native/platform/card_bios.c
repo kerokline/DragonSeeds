@@ -53,6 +53,7 @@ typedef struct {
     int sector;
     u8 *data;
     int isNew; /* the card tells this until the first write */
+    int isOut; /* the player removed the card */
     int work;
     int loadStep; /* the next sector of WORK_LOAD */
     u8 buffer[CARD_SECTOR_SIZE];
@@ -392,6 +393,10 @@ static void EndTransfer(void)
         return;
     }
     sHasTransfer = 0;
+    if (slot->isOut) {
+        sHasNoAnswer = 1; /* the card went out during the transfer, so its sector has no effect */
+        return;
+    }
     if (slot->isNew && !sAcceptsNew) {
         OnTransferError(slot, CARD_EVENT_NEW);
         return;
@@ -410,6 +415,15 @@ static void EndTransfer(void)
     sEvents[CARD_FROM_DRIVER] |= BitOf(CARD_EVENT_END);
 }
 
+void CardBios_SetOut(int slot, int isOut)
+{
+    if (!CardFile_IsInserted(slot)) {
+        Platform_Stop("The memory card slot %d has no card that can go out or come back.", slot + 1);
+    }
+    sSlots[slot].isOut = isOut;
+    sSlots[slot].isNew = 1;
+}
+
 void CardBios_OnVBlank(void)
 {
     EndTransfer();
@@ -422,7 +436,7 @@ void CardBios_OnVBlank(void)
     }
     sTurn = 1 - sTurn;
     if (sSlots[sTurn].transfer != TRANSFER_NONE) {
-        if (CardFile_IsInserted(sTurn)) {
+        if (CardFile_IsInserted(sTurn) && !sSlots[sTurn].isOut) {
             sHasTransfer = 1;
         } else {
             sHasNoAnswer = 1;

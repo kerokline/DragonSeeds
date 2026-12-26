@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "card_bios.h"
 #include "controller.h"
 #include "input_file.h"
 #include "platform.h"
@@ -19,6 +20,8 @@ typedef struct {
 typedef struct {
     unsigned int pass;
     int ends;
+    int cardSlot; /* 1 or 2: the line is for a card. 0: it is for the buttons */
+    int cardIsOut;
     Held held[CONTROLLER_PORTS];
 } Step;
 
@@ -98,7 +101,14 @@ static void ReadStep(const char *path, int line, char **words, int count)
         Wrong(path, line, "Give the buttons after the pass.");
     }
     step.ends = strcmp(words[1], "end") == 0;
-    for (port = 0; port < CONTROLLER_PORTS && !step.ends && port + 1 < count; port++) {
+    if (strcmp(words[1], "card1") == 0 || strcmp(words[1], "card2") == 0) {
+        if (count != 3 || (strcmp(words[2], "out") != 0 && strcmp(words[2], "in") != 0)) {
+            Wrong(path, line, "A card goes out or in.");
+        }
+        step.cardSlot = words[1][4] - '0';
+        step.cardIsOut = strcmp(words[2], "out") == 0;
+    }
+    for (port = 0; port < CONTROLLER_PORTS && !step.ends && step.cardSlot == 0 && port + 1 < count; port++) {
         if (sTypes[port] == CONTROLLER_NONE) {
             Wrong(path, line, "It has buttons for a port with no controller.");
         }
@@ -160,6 +170,8 @@ void Input_NextPass(void)
     }
     if (sSteps[sNext].ends) {
         sHasEnded = 1;
+    } else if (sSteps[sNext].cardSlot != 0) {
+        CardBios_SetOut(sSteps[sNext].cardSlot - 1, sSteps[sNext].cardIsOut);
     } else {
         for (port = 0; port < CONTROLLER_PORTS; port++) {
             const Held *held = &sSteps[sNext].held[port];

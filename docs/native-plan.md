@@ -1503,7 +1503,8 @@ build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue> --input n
   the same table (CM, TM and VM, US), and `&gModelCoords[gCamMode] - 9`
   (`src/job/vs/800C0508.c:158`), which is inside the array after the subtraction.
 - **Not checked.** The passes between two samples, except in the dense runs. The pixels. Another
-  choice in these menus: a trade that a player refuses, a full card, a card that a player removes.
+  choice in these menus: a card that a player removes. A refused trade is in "The higher divisions"
+  below, and a full card for a player alone is in the section after it.
 
 #### The shops, the training and the breeding (done 2026-12-24, US and JP)
 
@@ -1736,8 +1737,86 @@ controllers.
   `native/platform/` changed.
 - **Not checked.** The passes between two samples. The other ranks of the Junior and the Fighter
   division, and the ranks A, B and D of the WDC with these cards. The tournament with a dragon that
-  has no gear, a wild dragon or a cocoon. A full card, and a card that a player removes: an input
-  file has no line for that.
+  has no gear, a wild dragon or a cocoon, a full card, and a card that a player removes are in the
+  next section.
+
+#### A full card, a removed card and the refusals of the tournament (done 2026-12-26, US and JP)
+
+Each run has a file for each disc. It needs one card of `card_make.py`, in slot 1, and one digital
+controller. The first lines of each input file give the command.
+
+| Input files | `--player` | What the run does |
+|---|---|---|
+| `refused-gear-*.txt` | 20 | The tournament refuses a dragon with no weapon and no reflector. |
+| `refused-wild-*.txt` | 21 | The tournament refuses a wild dragon. |
+| `refused-cocoon-*.txt` | 22 | The tournament refuses a dragon in a cocoon. |
+| `refused-none-*.txt` | 4 | The tournament refuses a player with no active dragon. |
+| `card-out-*.txt` | 1 | The player removes the card six times: in the list of the saves, before the load, in the load, before the save, and in each of the two copies of the save. Then a save is a success. |
+| `full-card-*.txt` | 23 | A new game up to the first save. The card has 15 files of other games, and the game does not save. |
+| `full-saves-*.txt` | 24 | A new game up to the first save. The card is full, with 8 saves of this game. The player looks at the list, goes back, and then writes over the third save. |
+
+- **A new line in the input files.** `PASS card1 out` removes the card of slot 1, and
+  `PASS card1 in` puts it back (`card2` for slot 2). The buttons do not change.
+  `native/platform/input_file.h` has the rules. `CardBios_SetOut` does it in the native program, and
+  the setting `Mcd1Inserted` does it in PCSX-Redux. A card that comes back is a new card for the
+  game. A window has no control for this: only an input file can remove a card.
+- **A card that goes out in the middle of a save.** The sectors before that moment are new, and the
+  others are old, on the two sides. Short runs that end just after the removal show it, for each of
+  the two copies and each disc: the half-written cards are the same as in PCSX-Redux, in all sectors
+  but 63.
+- **The player keeps a save.** In each of these four cards, one copy has a wrong checksum and the
+  other is good. After a removal in the first copy, the good one is the old save. After a removal in
+  the second copy, it is the new save. The game loads all four cards, in PCSX-Redux and in the native
+  program, and the objects differ only in time.
+- **The result.** The card at the end is the same as in PCSX-Redux in each run, in all sectors
+  but 63. The objects, with clang on Windows:
+
+| Input file | Disc | Passes compared | Last pass | Objects | Compares | Objects with a known cause | Objects that differ in time |
+|---|---|---|---|---|---|---|---|
+| `refused-gear-us.txt` | US | 41 | 2,001 | 1,550 | 45,016 | 3 | 15 |
+| `refused-gear-jp.txt` | JP | 39 | 1,901 | 1,521 | 41,331 | 4 | 0 |
+| `refused-wild-us.txt` | US | 41 | 2,001 | 1,550 | 45,016 | 3 | 15 |
+| `refused-wild-jp.txt` | JP | 39 | 1,901 | 1,521 | 41,331 | 4 | 0 |
+| `refused-cocoon-us.txt` | US | 41 | 2,001 | 1,550 | 45,016 | 3 | 15 |
+| `refused-cocoon-jp.txt` | JP | 34 | 1,651 | 1,521 | 34,486 | 4 | 0 |
+| `refused-none-us.txt` | US | 41 | 2,001 | 1,550 | 45,016 | 3 | 15 |
+| `refused-none-jp.txt` | JP | 34 | 1,651 | 1,521 | 34,486 | 4 | 0 |
+| `card-out-us.txt` | US | 58 | 2,851 | 1,550 | 48,599 | 3 | 0 |
+| `card-out-jp.txt` | JP | 60 | 2,951 | 1,521 | 49,928 | 4 | 5 |
+| `full-card-us.txt` | US | 128 | 6,351 | 2,101 | 78,219 | 7 | 1 |
+| `full-card-jp.txt` | JP | 146 | 7,251 | 2,071 | 88,534 | 8 | 1 |
+| `full-saves-us.txt` | US | 146 | 7,251 | 2,101 | 103,257 | 7 | 2 |
+| `full-saves-jp.txt` | JP | 163 | 8,101 | 2,071 | 111,807 | 8 | 1 |
+
+- **The last column.** The 15 US objects are the same 15 as in the shops, and they are only time.
+  - `card-out-jp.txt`: two dense runs (passes 100 to 210, and 2,080 to 2,130) show the cause. A card
+    command ends one pass sooner here, at the passes 166 and 2,093. The title menu then starts one
+    pass sooner, so its glow stays one step away.
+  - `full-*.txt`: two words of the packet area in one pass after the title, and `gCardPort` in one
+    pass of the save (US). Probably a card command is the cause here too (**inferred**). No dense
+    run was made.
+- **The JP battle can go another way with another card.** The buttons of `new-save-jp.txt` gave
+  another first battle with the two full cards. Probably the check of the card at the title takes
+  another time, and the random numbers then change (**inferred**). So the two JP files have their
+  own buttons after that battle.
+- **The picture and the sound** of the 14 runs: 50,318 passes with 72,345,006 words. 31 passes
+  differ, 7 or 8 in each run with a new game, and each of them is at the title, where a card command
+  ends. Of 5,039 pictures, 3,321 are equal and 1,718 are inside the limits of the GPU model. All
+  2,696 sound calls are equal. Of 4,676 sound windows, 5 are in short parts and 6 differ.
+- **The six sound windows that differ** are 1.5 seconds in `full-card-jp.txt` and the same 1.5
+  seconds in `full-saves-jp.txt` (292.1 s, pass 6,805). It is the place of the difference in
+  `new-save-jp.txt`: the end of the first battle's dialogue. So the cause is probably the same
+  reverb (**inferred**). The run with a reverb depth of 0 was not made for these files.
+- **The sanitizers** of clang ran the 14 files to the end. They report only known places:
+  `8009FCE0.c` and `800C0508.c:158`.
+- **Checks.** On Windows, 218 tests for the two discs: all pass (`media-compare` with a Python that has
+  numpy). In WSL, 213 of 214 pass with GCC and with clang, and `media-compare` did not run, because
+  that Python has no numpy.
+- **No new row** in `state_expected.txt`, and no new entry in `DIVERGENCE.md`. No C file of the game
+  changed its code.
+- **Not checked.** The passes between two samples, except in the dense runs. A card that goes out in
+  slot 2, in a trade or in a two-player battle. A card that goes out while the game formats it or
+  deletes a file. A change to another card. The PS1 itself.
 
 #### The compare of the picture and the sound (done 2026-12-24, US and JP)
 

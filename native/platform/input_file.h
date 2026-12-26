@@ -11,6 +11,8 @@
  *
  *   PASS BUTTONS            from this pass, the player holds these buttons in port 1
  *   PASS BUTTONS BUTTONS    the same for port 1 and port 2
+ *   PASS card1 out          the player removes the card of slot 1. The buttons do not change
+ *   PASS card1 in           the player puts the same card back. card2 is slot 2
  *   PASS end                the end of the run
  *
  * BUTTONS is a list with "+", for example cross+up. "-" is no button, and "out" removes the
