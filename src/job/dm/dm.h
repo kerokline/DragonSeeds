@@ -222,48 +222,48 @@ LAYOUT_SIZE(MovieDispEnv, 0x14);
 /* The number of codes in one text of the dialogue window, with the end
    code. */
 #ifdef VERSION_JP
-#define TEXT_B0B1C_LEN 23
-#define TEXT_B0B7C_LEN 152
-#define TEXT_B0CD8_LEN 127
-#define TEXT_B0E20_LEN 38
-#define TEXT_B0EA0_LEN 166
-#define TEXT_B1004_LEN 25
-#define TEXT_B106C_LEN 23
-#define TEXT_B10C8_LEN 47
-#define TEXT_B117C_LEN 53
-#define TEXT_B1234_LEN 50
-#define TEXT_B1288_LEN 48
+#define NEW_GAME_TOWN_TEXT_LEN 23
+#define NEW_GAME_GREETING_TEXT_LEN 152
+#define NEW_GAME_AFTER_NAME_TEXT_LEN 127
+#define NEW_GAME_DRAGON_TEXT_LEN 38
+#define NEW_GAME_QUESTION1_TEXT_LEN 166
+#define NEW_GAME_ANSWER_EARLY_TEXT_LEN 25
+#define NEW_GAME_ANSWER_LATE_TEXT_LEN 23
+#define NEW_GAME_QUESTION2_TEXT_LEN 47
+#define NEW_GAME_QUESTION3_TEXT_LEN 53
+#define NEW_GAME_QUESTION4_TEXT_LEN 50
+#define NEW_GAME_QUESTION5_TEXT_LEN 48
 #else
-#define TEXT_B0B1C_LEN 47
-#define TEXT_B0B7C_LEN 173
-#define TEXT_B0CD8_LEN 164
-#define TEXT_B0E20_LEN 64
-#define TEXT_B0EA0_LEN 178
-#define TEXT_B1004_LEN 52
-#define TEXT_B106C_LEN 45
-#define TEXT_B10C8_LEN 90
-#define TEXT_B117C_LEN 92
-#define TEXT_B1234_LEN 42
-#define TEXT_B1288_LEN 20
+#define NEW_GAME_TOWN_TEXT_LEN 47
+#define NEW_GAME_GREETING_TEXT_LEN 173
+#define NEW_GAME_AFTER_NAME_TEXT_LEN 164
+#define NEW_GAME_DRAGON_TEXT_LEN 64
+#define NEW_GAME_QUESTION1_TEXT_LEN 178
+#define NEW_GAME_ANSWER_EARLY_TEXT_LEN 52
+#define NEW_GAME_ANSWER_LATE_TEXT_LEN 45
+#define NEW_GAME_QUESTION2_TEXT_LEN 90
+#define NEW_GAME_QUESTION3_TEXT_LEN 92
+#define NEW_GAME_QUESTION4_TEXT_LEN 42
+#define NEW_GAME_QUESTION5_TEXT_LEN 20
 #endif
 
 /* The rows of the prologue text: the picture and the line in it. The last row
    of each table is zero. */
 #ifdef VERSION_JP
-#define ROWS_B1314 13
-#define ROWS_B1358 4
-#define ROWS_B1364 9
-#define ROWS_B1380 9
-#define ROWS_B13A0 4
-#define ROWS_B13B0 5
+#define PROLOGUE_ROWS1_LEN 13
+#define PROLOGUE_ROWS2_LEN 4
+#define PROLOGUE_ROWS3_LEN 9
+#define PROLOGUE_ROWS4_LEN 9
+#define PROLOGUE_ROWS5_LEN 4
+#define PROLOGUE_ROWS6_LEN 5
 #define PROLOGUE_ROWS 12
 #else
-#define ROWS_B1314 17
-#define ROWS_B1358 3
-#define ROWS_B1364 7
-#define ROWS_B1380 8
-#define ROWS_B13A0 4
-#define ROWS_B13B0 2
+#define PROLOGUE_ROWS1_LEN 17
+#define PROLOGUE_ROWS2_LEN 3
+#define PROLOGUE_ROWS3_LEN 7
+#define PROLOGUE_ROWS4_LEN 8
+#define PROLOGUE_ROWS5_LEN 4
+#define PROLOGUE_ROWS6_LEN 2
 #define PROLOGUE_ROWS 17
 #endif
 
@@ -310,168 +310,168 @@ typedef struct {
 
 /* ----------------------------------------------------------- .rodata */
 
-extern DISC_CONST char D_8009D718[NAME_CHARS_1][4];
-extern DISC_CONST char D_8009D7E8[NAME_CHARS_2][4];
-extern DISC_CONST char D_8009D854[10];
-extern DISC_CONST char D_8009D900[7];
-extern DISC_CONST char D_8009D908[6];
-extern DISC_CONST char D_8009D910[6];
-extern DISC_CONST char D_8009D918[6];
-extern DISC_CONST char D_8009D920[6];
-extern DISC_CONST char D_8009D958[11];
-extern DISC_CONST char D_8009D964[13];
+extern DISC_CONST char gNameChars[NAME_CHARS_1][4];
+extern DISC_CONST char gNameCharsBlank[NAME_CHARS_2][4];
+extern DISC_CONST char gTitlePicturesFile[10];
+extern DISC_CONST char gDebugXaIndexFormat[7];
+extern DISC_CONST char gDebugXaStartFormat[6];
+extern DISC_CONST char gDebugXaPositionFormat[6];
+extern DISC_CONST char gDebugXaEndFormat[6];
+extern DISC_CONST char gDebugXaDoneFormat[6];
+extern DISC_CONST char gCardBlocksFormat[11];
+extern DISC_CONST char gSaveFilePrefix[13];
 #ifndef VERSION_JP
-extern DISC_CONST char D_8009D974[6];
-extern DISC_CONST char D_8009D97C[6];
+extern DISC_CONST char gCardHasSaveDebugText[6];
+extern DISC_CONST char gCardFullDebugText[6];
 #endif
-extern DISC_CONST char D_8009D9B0[10];
+extern DISC_CONST char gLoadGamePollFormat[10];
 #ifndef VERSION_JP
-extern DISC_CONST BlankTitle D_8009D9BC;
+extern DISC_CONST BlankTitle gBlankSaveTitle;
 #endif
-extern DISC_CONST char D_8009D9D4[14];
-extern DISC_CONST char D_8009D9E4[14];
-extern DISC_CONST char D_8009D9F4[13];
-extern DISC_CONST char D_8009DA04[9];
-extern DISC_CONST char D_8009DA10[14];
-extern DISC_CONST char D_8009DA20[14];
-extern DISC_CONST char D_8009DA30[13];
-extern DISC_CONST char D_8009DA40[9];
-extern DISC_CONST char D_8009DBE8[4];
-extern DISC_CONST char D_8009DBEC[4];
-extern DISC_CONST char D_8009DC94[10];
-extern DISC_CONST char D_8009DCA0[10];
-extern DISC_CONST NameString D_8009DCAC;
-extern DISC_CONST char D_8009DCCC[16];
-extern DISC_CONST char D_8009DD0C[13];
-extern DISC_CONST char D_8009DD1C[24];
+extern DISC_CONST char gLoadFirstFileFormat[14];
+extern DISC_CONST char gLoadFirstNameFormat[14];
+extern DISC_CONST char gLoadFirstSumFormat[13];
+extern DISC_CONST char gLoadFirstErrorText[9];
+extern DISC_CONST char gLoadSecondFileFormat[14];
+extern DISC_CONST char gLoadSecondNameFormat[14];
+extern DISC_CONST char gLoadSecondSumFormat[13];
+extern DISC_CONST char gLoadSecondErrorText[9];
+extern DISC_CONST char gNewGameNameFormat[4];
+extern DISC_CONST char gNewGameBattleDebugText[4];
+extern DISC_CONST char gNewGamePicturesFile[10];
+extern DISC_CONST char gNewGameScenesFile[10];
+extern DISC_CONST NameString gBlankNameString;
+extern DISC_CONST char gLogoMovieFile[16];
+extern DISC_CONST char gMovieFile[13];
+extern DISC_CONST char gMovieTimeoutText[24];
 
 /* ------------------------------------------------------------- .data */
 
-extern GlyphS D_800A954C[4][TYPE_NAME_LEN];
-extern GlyphS D_800A9584[100][GEAR_NAME_LEN];
-extern GlyphS D_800A9EE4[78][GEAR_NAME_LEN];
+extern GlyphS gTypeNames[4][TYPE_NAME_LEN];
+extern GlyphS gWeaponNames[100][GEAR_NAME_LEN];
+extern GlyphS gReflectorNames[78][GEAR_NAME_LEN];
 extern WeaponStats gWeaponStats[101];
 extern ReflectorStats gReflectorStats[79];
-extern GlyphS D_800AAEA4[NAME_GRIDS][9][10];
+extern GlyphS gNameGrids[NAME_GRIDS][9][10];
 extern GlyphS (*gNameGridPages[3])[10];
-extern const char *D_800AAF64[270];
-extern GlyphS D_800AB39C[NAME_PAGE_ROWS][4];
+extern const char *gNameCellChars[270];
+extern GlyphS gNamePageLabels[NAME_PAGE_ROWS][4];
 extern s32 gRosterProductIds[32];
-extern GlyphS D_800AB424[ROSTER_LEN][ROSTER_NAME_LEN];
+extern GlyphS gRosterNames[ROSTER_LEN][ROSTER_NAME_LEN];
 extern RosterForm gRosterForms[ROSTER_LEN];
 extern RosterStats gRosterStats[ROSTER_LEN];
-extern s32 D_800AFCA4;
+extern s32 gModeWordStory;
 extern s32 D_800AFCA8;
-extern s32 D_800AFCAC;
-extern s32 D_800AFCB0;
-extern s32 D_800AFCB4;
+extern s32 gModeWordVm;
+extern s32 gModeWordCm;
+extern s32 gModeWordTm;
 extern s32 D_800AFCB8[3];
-extern s32 D_800AFCC4[2];
-extern Rect32 D_800AFCCC[7];
-extern RECT D_800AFD3C[10];
+extern s32 gStoryStartWords[2];
+extern Rect32 gTitlePicturePlaces[7];
+extern RECT gNewGamePicturePlaces[10];
 extern u8 gDemoStages[3];
 extern DemoDragon gDemoDragons[12];
 extern DemoStats gDemoStats[2];
 extern u8 gTitleItemRects[56];
 extern u8 gTitleItemGrid[7][3];
-extern u8 D_800AFE20[14];
-extern s32 D_800AFE30[45];
-extern Rect16 D_800AFEE4[3];
+extern u8 gTitleGlowPalettes[14];
+extern s32 gDebugXaTracks[45];
+extern Rect16 gOptionsItemUvs[3];
 #ifndef VERSION_JP
-extern Rect16 D_800AFEFC[3];
+extern Rect16 gOptionsPicturePlaces[3];
 #endif
-extern ModelPick D_800AFF14[20];
-extern s16 D_800AFF64[8];
-extern GlyphS D_800AFF74[8][5];
-extern GlyphS D_800AFFC4[20][5];
+extern ModelPick gDebugForms[20];
+extern s16 gDebugSpecies[8];
+extern GlyphS gDebugSpeciesNames[8][5];
+extern GlyphS gDebugFormNames[20][5];
 extern u8 gModelForms[12][6];
-extern GlyphS D_800B00D4[4][2];
-extern GlyphS D_800B00E4[4];
-extern GlyphS D_800B00EC[6][4];
-extern GlyphS D_800B011C[6];
+extern GlyphS gDebugBodyLabels[4][2];
+extern GlyphS gDebugBodyUnits[4];
+extern GlyphS gDebugStatLabels[6][4];
+extern GlyphS gDebugStatUnits[6];
 #ifdef VERSION_JP
-extern GlyphS D_800ACFC0_jp[4][20];
-extern GlyphS D_800AD060_jp[4][20];
+extern GlyphS gNewGameCardText_jp[4][20];
+extern GlyphS gNewGameHasSaveText_jp[4][20];
 #else
-extern GlyphS D_800B0128[4][36];
-extern GlyphS D_800B0248[4][36];
-extern GlyphS D_800B0368[4][36];
-extern GlyphS *D_800B0488[4];
+extern GlyphS gNewGameNoCardText[4][36];
+extern GlyphS gNewGameCardFullText[4][36];
+extern GlyphS gNewGameHasSaveText[4][36];
+extern GlyphS *gNewGameCardTexts[4];
 #endif
-extern GlyphS D_800B0498[CARD_END_LEN];
-extern GlyphS D_800B04AC[3][MSG_LEN];
-extern GlyphS D_800B053C[3][MSG_LEN];
-extern GlyphS D_800B05CC[3][MSG_LEN];
-extern GlyphS D_800B065C[3][MSG_LEN];
-extern GlyphS D_800B06EC[3][MSG_LEN];
-extern GlyphS D_800B077C[3][MSG_LEN];
-extern GlyphS D_800B080C[3][MSG_LEN];
-extern GlyphS D_800B089C[3][MSG_LEN];
-extern GlyphS D_800B092C[2][HELP_LEN];
-extern GlyphS D_800B098C[2][ASK_LEN];
-extern GlyphS *D_800B09F4[8];
+extern GlyphS gNewGameYesNoText[CARD_END_LEN];
+extern GlyphS gLoadGameCheckText[3][MSG_LEN];
+extern GlyphS gLoadGameNoCardText[3][MSG_LEN];
+extern GlyphS gLoadGameReadErrorText[3][MSG_LEN];
+extern GlyphS gLoadGameNoSaveText[3][MSG_LEN];
+extern GlyphS gLoadGameFailedText[3][MSG_LEN];
+extern GlyphS gLoadGameSelectText[3][MSG_LEN];
+extern GlyphS gLoadGameConfirmText[3][MSG_LEN];
+extern GlyphS gLoadGameLoadingText[3][MSG_LEN];
+extern GlyphS gLoadGameKeepCardText[2][HELP_LEN];
+extern GlyphS gLoadGameSaveHelpText[2][ASK_LEN];
+extern GlyphS *gLoadGameTexts[8];
 #ifdef VERSION_JP
-extern GlyphS D_800B0A14[4]; /* one glyph for each unit of the date */
+extern GlyphS gMonthNames[4]; /* one glyph for each unit of the date */
 #else
-extern GlyphS D_800B0A14[12][9];
+extern GlyphS gMonthNames[12][9];
 #endif
-extern GlyphS D_800B0AEC[4];
-extern DigitUv D_800B0AF4[10];
-extern Glyph D_800B0B1C[TEXT_B0B1C_LEN];
-extern Glyph D_800B0B7C[TEXT_B0B7C_LEN];
-extern Glyph D_800B0CD8[TEXT_B0CD8_LEN];
-extern Glyph D_800B0E20[TEXT_B0E20_LEN];
-extern Glyph D_800B0EA0[TEXT_B0EA0_LEN];
-extern Glyph D_800B1004[TEXT_B1004_LEN];
-extern Glyph D_800B106C[TEXT_B106C_LEN];
-extern Glyph D_800B10C8[TEXT_B10C8_LEN];
-extern Glyph D_800B117C[TEXT_B117C_LEN];
-extern Glyph D_800B1234[TEXT_B1234_LEN];
-extern Glyph D_800B1288[TEXT_B1288_LEN];
-extern Glyph *D_800B12B0[5];
-extern Glyph *D_800B12C4[5];
-extern SceneBand D_800B12D8[3];
+extern GlyphS gCardSlotLabel[4];
+extern DigitUv gDigitUv[10];
+extern Glyph gNewGameTownText[NEW_GAME_TOWN_TEXT_LEN];
+extern Glyph gNewGameGreetingText[NEW_GAME_GREETING_TEXT_LEN];
+extern Glyph gNewGameAfterNameText[NEW_GAME_AFTER_NAME_TEXT_LEN];
+extern Glyph gNewGameDragonText[NEW_GAME_DRAGON_TEXT_LEN];
+extern Glyph gNewGameQuestion1Text[NEW_GAME_QUESTION1_TEXT_LEN];
+extern Glyph gNewGameAnswerEarlyText[NEW_GAME_ANSWER_EARLY_TEXT_LEN];
+extern Glyph gNewGameAnswerLateText[NEW_GAME_ANSWER_LATE_TEXT_LEN];
+extern Glyph gNewGameQuestion2Text[NEW_GAME_QUESTION2_TEXT_LEN];
+extern Glyph gNewGameQuestion3Text[NEW_GAME_QUESTION3_TEXT_LEN];
+extern Glyph gNewGameQuestion4Text[NEW_GAME_QUESTION4_TEXT_LEN];
+extern Glyph gNewGameQuestion5Text[NEW_GAME_QUESTION5_TEXT_LEN];
+extern Glyph *gNewGameAnswers[5];
+extern Glyph *gNewGameQuestions[5];
+extern SceneBand gNewGameBands[3];
 extern s16 gDmChoiceLabelRows[5];
-extern u16 D_800B1314[ROWS_B1314][2];
-extern u16 D_800B1358[ROWS_B1358][2];
-extern u16 D_800B1364[ROWS_B1364][2];
-extern u16 D_800B1380[ROWS_B1380][2];
-extern u16 D_800B13A0[ROWS_B13A0][2];
-extern u16 D_800B13B0[ROWS_B13B0][2];
+extern u16 gPrologueRows1[PROLOGUE_ROWS1_LEN][2];
+extern u16 gPrologueRows2[PROLOGUE_ROWS2_LEN][2];
+extern u16 gPrologueRows3[PROLOGUE_ROWS3_LEN][2];
+extern u16 gPrologueRows4[PROLOGUE_ROWS4_LEN][2];
+extern u16 gPrologueRows5[PROLOGUE_ROWS5_LEN][2];
+extern u16 gPrologueRows6[PROLOGUE_ROWS6_LEN][2];
 extern s32 gMovieWidth;
 extern s32 gMovieHeight;
-extern void (*D_800B13C0[2])(void);
+extern void (*gUnused_StubFuncs[2])(void);
 
 /* ------------------------------------- .data, the work variables (the order
    in the image is not the same on the two discs) */
 
 extern s32 gTitleGlowFrame;
-extern s32 D_800C254C;
+extern s32 gNewGameChoice;
 extern s32 gLoadGameMessage[LOAD_MESSAGE_LEN];
-extern s32 D_800C256C;
-extern s32 D_800C2570;
-extern s32 D_800C2588;
+extern s32 gLoadGameReadRetried;
+extern s32 gLoadGamePollCount;
+extern s32 gDebugXaIndex;
 extern s32 gDmSteps[4]; /* 1: the step of the mode, 2: its second step */
 extern DlgWork gDlgWork;
 extern NameCursor gNameEntryCursor;
 extern s32 gPlayerNameSums[2];
 extern NameString gPlayerNameString;
 extern s16 gPlayerNameCodes[NAME_CODES];
-extern s32 D_800C26D8[2];
-extern s32 D_800C26F0;
+extern s32 gNewGameQuestionState[2];
+extern s32 gNewGameCardResult;
 extern s32 gDmVars[15];
 extern s16 gPrologueStep;
-extern s32 D_800C274C;
+extern s32 gPrologueHoldFrames;
 extern PrologueSprite gPrologueSprites[5];
-extern s16 D_800C280C;
-extern s16 D_800C280E;
+extern s16 gPrologueFrontY;
+extern s16 gPrologueZoom;
 extern s16 gPrologueRowY[PROLOGUE_ROWS];
 extern s16 gPrologueRowLight[PROLOGUE_ROWS];
 extern s32 gPrologueTimer;
-extern s32 D_800C2870;
+extern s32 gPrologueFrontScroll;
 extern s32 gPrologueScroll;
 extern u32 gMovieLastFrame;
-extern u8 D_800C287E;
+extern u8 gUnused_StubIndex;
 extern MovieWork gMovie;
 extern s32 gMovieDone;
 extern MovieDispEnv gMovieDispEnv;
@@ -493,7 +493,7 @@ extern u8 D_800BF02C_jp[0xC];
 extern u8 D_800BF03C_jp[0x14];
 #else
 extern u8 D_800C2550[8];
-extern s32 D_800C2568;
+extern s32 gLoadGameDrawStep;
 extern u8 D_800C2574[0x14];
 extern u8 D_800C258C[0x14];
 extern u8 D_800C25B0[0xA0];
@@ -510,7 +510,7 @@ extern u8 D_800C287C[2];
 extern u8 D_800C28BC[0x64];
 #endif
 
-/* The functions in D_800B13C0. */
+/* The functions in gUnused_StubFuncs. */
 void Unused_800A717C(void);
 void Unused_800A7184(void);
 void Unused_800A8A74(void);

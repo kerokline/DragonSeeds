@@ -32,7 +32,7 @@ void NewGame_CheckCard(void) {
     u8 *p;
 
     if (gDmModeState.s.unk2 != 0) {
-        D_800C26F0 = 0;
+        gNewGameCardResult = 0;
         gDmVars[2] = 0;
         for (i = 3; i >= 0; i--) {
             gDmSteps[i] = 0;
@@ -72,27 +72,27 @@ void NewGame_CheckCard(void) {
                 gDmSteps[1]++;
             } else if (gCardPort[0].unk4 != 4) {
                 k = Card_CountBlocks(gCardPort[0].unk18, gCardDir[0]);
-                printf(D_8009D958, k);
+                printf(gCardBlocksFormat, k);
                 if (k >= 15) {
                     j = 0;
                     gDmVars[2] = 1;
                     for (i = 0; i < gCardPort[0].unk18; i++) {
-                        if (strncmp(&gCardDir[0][i], D_8009D964, 12) == 0) {
+                        if (strncmp(&gCardDir[0][i], gSaveFilePrefix, 12) == 0) {
                             j++;
                         }
                     }
 #ifdef VERSION_JP
                     /* JP has one result text and no debug prints here. */
                     if (j > 0) {
-                        D_800C26F0 = 1;
+                        gNewGameCardResult = 1;
                     }
 #else
                     if (j > 0) {
-                        D_800C26F0 = 2;
-                        printf(D_8009D974);
+                        gNewGameCardResult = 2;
+                        printf(gCardHasSaveDebugText);
                     } else {
-                        D_800C26F0 = 1;
-                        printf(D_8009D97C);
+                        gNewGameCardResult = 1;
+                        printf(gCardFullDebugText);
                     }
 #endif
                     gDmSteps[1]++;
@@ -109,7 +109,7 @@ void NewGame_CheckCard(void) {
     case 4:
         if (gDmVars[2] == 0) {
             gNowLoading = 1;
-            gMode.w = D_800AFCA4;
+            gMode.w = gModeWordStory;
             break;
         }
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
@@ -141,7 +141,7 @@ void NewGame_CheckCard(void) {
     default:
         if (gDmVars[3] == 0) {
             gNowLoading = 1;
-            gMode.w = D_800AFCA4;
+            gMode.w = gModeWordStory;
         } else {
             gDmModeState.w = 0x10007;
         }
@@ -156,24 +156,24 @@ void NewGame_CheckCard(void) {
 #ifdef VERSION_JP
     /* JP draws 19 wider glyphs in each row from one of two texts, and 8
        glyphs in the last line. */
-    if (D_800C26F0 == 0) {
+    if (gNewGameCardResult == 0) {
         for (j = 0; j < 4; j++) {
             for (i = 0; i < 19; i++) {
-                Text_DrawGlyph(D_800ACFC0_jp[j][i], i * 14 + 0x18, j * 16 + 0x70, 0x20001);
+                Text_DrawGlyph(gNewGameCardText_jp[j][i], i * 14 + 0x18, j * 16 + 0x70, 0x20001);
             }
         }
     } else {
         for (j = 0; j < 4; j++) {
             for (i = 0; i < 19; i++) {
-                Text_DrawGlyph(D_800AD060_jp[j][i], i * 14 + 0x18, j * 16 + 0x70, 0x20001);
+                Text_DrawGlyph(gNewGameHasSaveText_jp[j][i], i * 14 + 0x18, j * 16 + 0x70, 0x20001);
             }
         }
     }
     for (i = 0; i < 8; i++) {
-        Text_DrawGlyph(D_800B0498[i], i * 14 + 0xB0, 0xC0, 0x20001);
+        Text_DrawGlyph(gNewGameYesNoText[i], i * 14 + 0xB0, 0xC0, 0x20001);
     }
 #else
-    text = D_800B0488[D_800C26F0];
+    text = gNewGameCardTexts[gNewGameCardResult];
     for (j = 0; j < 4; j++) {
         y = j * 16 + 0x70;
         k = j * 0x24;
@@ -182,7 +182,7 @@ void NewGame_CheckCard(void) {
         }
     }
     for (i = 0; i < 10; i++) {
-        Text_DrawGlyph(D_800B0498[i], i * 8 + 0xB0, 0xC0, 0x20001);
+        Text_DrawGlyph(gNewGameYesNoText[i], i * 8 + 0xB0, 0xC0, 0x20001);
     }
 #endif
 }

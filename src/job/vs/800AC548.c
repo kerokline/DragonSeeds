@@ -26,19 +26,19 @@ void Fx_InitShotPartsMedium(s16 arg0, u8 *arg1) {
     PrimFT4 *p;
 
     gFxReadPtr = (u16 *)(arg1 + 0xAE);
-    D_800ECBD2 = *gFxReadPtr++;
+    gShotMediumPictureCount = *gFxReadPtr++;
     gFxReadPtr++;
-    for (j = 0; j < (s16)D_800ECBD2; j++) {
+    for (j = 0; j < (s16)gShotMediumPictureCount; j++) {
         Fx_ReadUv(j);
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 20; j++) {
             /* The two sets are in the loop, as in the source: loop.c moves
              * them out, and then moves less of the row address. */
-            n = D_800ECBD2;
-            m = (s16)D_800ECBD2;
-            D_800ED010[arg0 * 2 + i][j].tag = 0x09000000;
-            p = (PrimFT4 *)&D_800ED010[arg0 * 2 + i][j];
+            n = gShotMediumPictureCount;
+            m = (s16)gShotMediumPictureCount;
+            gShotMediumPrims[arg0 * 2 + i][j].tag = 0x09000000;
+            p = (PrimFT4 *)&gShotMediumPrims[arg0 * 2 + i][j];
             p->rgbc0 = 0x2E808080;
             k = j - j / m * n;
             gFxCurPrim = p;

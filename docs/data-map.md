@@ -161,13 +161,13 @@ each number in the RAM range with the same word of the JP twin.
 
 **Places with no label.** The address words of the US game data point to 653
 places inside an object. They are in 8 objects, and most are lists of short
-strings: `D_80010394` and `D_80010BB4` in the exe, and `D_8009D718` and
-`D_8009D7E8` in DM and SM. Give each string its own object, or write the
-address as the object and an offset.
+strings: `D_80010394` and `D_80010BB4` in the exe, `gNameChars` and
+`gNameCharsBlank` in DM, and `D_8009D718` and `D_8009D7E8` in SM. Give each
+string its own object, or write the address as the object and an offset.
 
 **The type hides the address.** 20 of the 99 US objects have addresses, but
 no declaration has a pointer (3,756 bytes). Most are `s32` arrays. On a 64-bit
-host each one is a defect. The largest are `D_800AAF64` (DM, 270 words),
+host each one is a defect. The largest are `gNameCellChars` (DM, 270 words),
 `gDragonFiles` (exe, 220 words) and `gBattleDragonFiles` (VS, 220 words).
 
 ## 4. Types in the C

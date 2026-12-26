@@ -123,7 +123,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             } else if ((gPadPressed & 0x20) && gNameEntryCursor.len < 6) {
                 Snd_PlaySe(0);
                 gPlayerNameCodes[gNameEntryCursor.len] = tbl[gNameEntryCursor.row][gNameEntryCursor.col];
-                strncpy(&gPlayerNameString.s[gNameEntryCursor.len * 2], (void *)D_800AAF64[gNameEntryCursor.page * 90 + gNameEntryCursor.row * 10 + gNameEntryCursor.col], 2);
+                strncpy(&gPlayerNameString.s[gNameEntryCursor.len * 2], (void *)gNameCellChars[gNameEntryCursor.page * 90 + gNameEntryCursor.row * 10 + gNameEntryCursor.col], 2);
                 if (++gNameEntryCursor.len >= 6) {
                     gNameEntryCursor.col = 6;
                     gNameEntryCursor.row = 12;
@@ -168,7 +168,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if ((gPadPressed & 0x40) && gNameEntryCursor.len > 0) {
             Snd_PlaySe(4);
             gPlayerNameCodes[--gNameEntryCursor.len] = 0;
-            strncpy(&gPlayerNameString.s[gNameEntryCursor.len * 2], (void *)D_8009D7E8, 2);
+            strncpy(&gPlayerNameString.s[gNameEntryCursor.len * 2], (void *)gNameCharsBlank, 2);
         }
         if ((gPadPressed & 0xA) && gNameEntryCursor.len < 6) {
             Snd_PlaySe(0);
@@ -214,7 +214,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         }
         for (i = 0; i < 4; i++) {
-            Text_DrawGlyph(D_800AB39C[j][i], x + 0x54 + i * 14, y + 0x7E + j * 14, 0x20000);
+            Text_DrawGlyph(gNamePageLabels[j][i], x + 0x54 + i * 14, y + 0x7E + j * 14, 0x20000);
         }
     }
     for (j = 0; j < 9; j++) {
@@ -386,7 +386,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             } else if ((gPadPressed & 0x40) && gNameEntryCursor.len < 10) {
                 Snd_PlaySe(0);
                 gPlayerNameCodes[gNameEntryCursor.len] = tbl[gNameEntryCursor.row][gNameEntryCursor.col];
-                strncpy(&gPlayerNameString.s[gNameEntryCursor.len * 2], (void *)D_800AAF64[gNameEntryCursor.page * 90 + gNameEntryCursor.row * 10 + gNameEntryCursor.col], 2);
+                strncpy(&gPlayerNameString.s[gNameEntryCursor.len * 2], (void *)gNameCellChars[gNameEntryCursor.page * 90 + gNameEntryCursor.row * 10 + gNameEntryCursor.col], 2);
                 if (++gNameEntryCursor.len >= 10) {
                     gNameEntryCursor.col = 6;
                     gNameEntryCursor.row = 9;
@@ -414,7 +414,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if ((gPadPressed & 0x10) && gNameEntryCursor.len > 0) {
             Snd_PlaySe(4);
             gPlayerNameCodes[--gNameEntryCursor.len] = 0;
-            strncpy(&gPlayerNameString.s[gNameEntryCursor.len * 2], (void *)D_8009D7E8, 2);
+            strncpy(&gPlayerNameString.s[gNameEntryCursor.len * 2], (void *)gNameCharsBlank, 2);
         }
         if ((gPadPressed & 0xA) && gNameEntryCursor.len < 10) {
             Snd_PlaySe(0);
@@ -457,7 +457,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         w = j * 16 - j * 2 + 0x86;
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
-            Text_DrawGlyph(D_800AB39C[j][i], x + 0x64 + i * 14, y + w, 0x20000);
+            Text_DrawGlyph(gNamePageLabels[j][i], x + 0x64 + i * 14, y + w, 0x20000);
         }
     }
     for (j = 0; j < 9; j++) {

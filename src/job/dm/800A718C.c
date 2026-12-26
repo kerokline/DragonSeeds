@@ -22,7 +22,7 @@ void Prologue_Run(void) {
         Fade_Start(0x10000, 0x20, 0x60000000, 1);
         gPrologueTimer = 0;
         gPrologueStep = 0;
-        D_800C2870 = 0;
+        gPrologueFrontScroll = 0;
         gPrologueScroll = 0;
         gDmModeState.s.unk2 = 0;
         Snd_StopXa();
@@ -43,7 +43,7 @@ void Prologue_Run(void) {
         break;
     case 2:
         Prologue_DrawPicture1(0);
-        if (Prologue_ScrollText(D_800B1314, 0) != 0) {
+        if (Prologue_ScrollText(gPrologueRows1, 0) != 0) {
             Fade_Start(0x10001, 0x20, 0x60000000, 1);
             gPrologueStep++;
         }
@@ -59,13 +59,13 @@ void Prologue_Run(void) {
         break;
     case 4:
         Prologue_DrawPicture2(0);
-        if (gFade.unk6 == 0 && Prologue_ScrollText(D_800B1358, 0) != 0) {
+        if (gFade.unk6 == 0 && Prologue_ScrollText(gPrologueRows2, 0) != 0) {
             Prologue_LoadText();
             gPrologueStep++;
         }
         break;
     case 5:
-        if (Prologue_DrawPicture2(1) != 0 && Prologue_ScrollText(D_800B1364, 0) != 0) {
+        if (Prologue_DrawPicture2(1) != 0 && Prologue_ScrollText(gPrologueRows3, 0) != 0) {
             Fade_Start(0x10001, 0x20, 0x60000000, 1);
             gPrologueStep++;
         }
@@ -81,7 +81,7 @@ void Prologue_Run(void) {
         break;
     case 7:
         Prologue_DrawPicture3();
-        if (gFade.unk6 == 0 && Prologue_ScrollText(D_800B1380, 0) != 0) {
+        if (gFade.unk6 == 0 && Prologue_ScrollText(gPrologueRows4, 0) != 0) {
             Fade_Start(0x10001, 0x20, 0x60000000, 1);
             gPrologueStep++;
         }
@@ -97,20 +97,20 @@ void Prologue_Run(void) {
         break;
     case 9:
         Prologue_DrawPicture4(0);
-        if (gFade.unk6 == 0 && Prologue_ScrollText(D_800B13A0, 0) != 0) {
+        if (gFade.unk6 == 0 && Prologue_ScrollText(gPrologueRows5, 0) != 0) {
             Prologue_LoadText();
             gPrologueStep++;
         }
         break;
     case 10:
-        if (Prologue_DrawPicture4(1) != 0 && Prologue_ScrollText(D_800B13B0, 1) != 0) {
+        if (Prologue_DrawPicture4(1) != 0 && Prologue_ScrollText(gPrologueRows6, 1) != 0) {
             Fade_Start(0x10001, 8, 0x50000000, 1);
             Snd_FadeBgm(1, 0, 0x10E, 0x1E);
             gPrologueStep++;
         }
         break;
     case 11:
-        Prologue_ScrollText(D_800B13B0, 1);
+        Prologue_ScrollText(gPrologueRows6, 1);
         Prologue_DrawPicture4(0);
         if (gFade.unk6 == 0 && (gXaDone != 0 || gPrologueTimer >= 0xD49)) {
             Snd_StopXa();

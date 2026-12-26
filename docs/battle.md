@@ -56,7 +56,7 @@ code calls it. The five exe battle states call it once each frame:
 |---|---|---|---|
 | `gBattlePhase` (`0x800F0518`) | `s32` | The phase: an index into `gBattlePhaseFuncs` (`0x800C793C`). Bit 31 is set when a phase starts, and the phase clears it after its setup | `Battle_RunFrame`, `Battle_ResolveRound` (`0x800BB5A0`), `Battle_End` (`0x800BD118`), `Battle_PauseMenu` (`0x800BE954`) |
 | `gBattlePhaseFuncs` | `void (*[9])(void)` | The phase table | `.data`, 9 function addresses |
-| `D_800EF0EC` | `void (*)(void)` | The phase function of this frame | `Battle_RunFrame` |
+| `gCurPhaseFunc` | `void (*)(void)` | The phase function of this frame | `Battle_RunFrame` |
 | `gBattleFlags` | `s32` | Flags. See the next table | |
 | `gBattleState` (`0x8008D610`) | `s32 [22]` (exe BSS) | Battle words. Index 2 is the distance. Index 21 (`D_8008D664`) is the step of phase 6 | `Battle_Init` (`0x800BEA9C`), `Battle_CmdAdvance` (`0x800BB788`), `Battle_End` |
 
@@ -70,7 +70,7 @@ Bits of `gBattleFlags` that this pass read:
 | `0x100000` | `Battle_RunFrame`, while `gPadPaused` is not 0 | Effect timers stop (`gFxPaused` (`0x800EDAD0`)) |
 | `0x1000000`, `0x2000000` | `Battle_Init`, `Battle_End` | Extra draw calls in `Battle_RunFrame` |
 | `gEvadeBits[i]` | A command handler, when fighter `i` evades | `Battle_PlayRound` (`0x800BC248`) does not apply damage to `i` (read) |
-| `D_800C8D54[i]` (`0x200000`, `0x400000`) | `Battle_CmdAttack` (`0x800BB920`), on a critical hit by fighter `i` | `Fx_SeqAttack` (`0x800C32E8`) |
+| `gCriticalBits[i]` (`0x200000`, `0x400000`) | `Battle_CmdAttack` (`0x800BB920`), on a critical hit by fighter `i` | `Fx_SeqAttack` (`0x800C32E8`) |
 
 ### The phases
 
@@ -322,7 +322,7 @@ Status: **measured** for the code shape, **inferred** for the meaning.
 - Then, for each fighter, it reads the state `gFxAction[i]` and the
   value `gFxFrame[i]`. At the values 37, 47, 50 and 74 it sets one or
   more flags of `gFxOn` to 1 or 2, and clears others with
-  `gFxDone`, `gShotFrame` (`0x800ED67C`), `D_800EC1F8` and `D_800EC6F8`.
+  `gFxDone`, `gShotFrame` (`0x800ED67C`), `gHitBurstFrame` and `gFxActionDone`.
 
 **inferred**: this is the place where an action starts its effects at a
 fixed point of the action. `gFxFrame` (`0x800EC0FC`) is the frame of the
@@ -347,7 +347,7 @@ share the timer `gFxChargeTimer[i]` and stop after 37 frames.
 
 | Function | Instr. | Frame | Draws (**inferred** from the helpers) |
 |---|---|---|---|
-| `Fx_DrawChargeFire10` (`0x800B1B58`) | 781 | `0xD8` | Up to 5 parts in the slots `D_800C9290[i][5]` (-1 is a free slot). Three `rtps` each. Uses the object `gFighterModels[i]` |
+| `Fx_DrawChargeFire10` (`0x800B1B58`) | 781 | `0xD8` | Up to 5 parts in the slots `gChargeFireRingAges[i][5]` (-1 is a free slot). Three `rtps` each. Uses the object `gFighterModels[i]` |
 | `Fx_DrawChargeAqua10` (`0x800B278C`) | 645 | `0xB0` | A ring of 8 quads (`Fx_DrawRing8` (`0x800B06F4`)) and a ring of 16 quads (`Fx_DrawRing16` (`0x800B0918`)), with a scale (`ScaleMatrix`) |
 | `Fx_DrawChargeStorm10` (`0x800B31A0`) | 1,137 | `0xC0` | A ring of 8 quads, with `rsin` and `rcos` (`Fx_DrawAuraMotes` uses the same pair) |
 
@@ -357,10 +357,10 @@ share the timer `gFxChargeTimer[i]` and stop after 37 frames.
 it with `k` from 18 to 26 and `n = k - 18`. 2,552 instructions, frame
 `0x1B8`.
 
-- It reads a value from `D_800C7110[n]`.
+- It reads a value from `gShotLargeReach[n]`.
 - It keeps its state in `gShotFrame[i]`. When the state is 0 it sets up
-  the effect: clears `D_800ED660`, `D_800ED678`, `D_800EDB00`,
-  `D_800EC6F4` for the fighter, and sets `D_800ECA40[i]` to 13 when the
+  the effect: clears `gShotReturnHitFrame`, `gShotHitFrame`, `gShotReturning`,
+  `gShotReturnFrame` for the fighter, and sets `gShotLength[i]` to 13 when the
   flag of `k` is 1, or to 10. The state 26 (`0x1A`) has its own branch.
 - It draws with the mesh helpers: `Fx_DrawMeshFlat` (`0x800B1114`) (flat
   triangles and quads), `Fx_DrawBeamMesh` (`0x800B15B4`, shaded triangles
@@ -397,7 +397,7 @@ Notes for each:
 - `Fx_StartEffects`: all globals are `s16 [2]` arrays read as `base + i * 2`
   (`gFxSizeClass`, `gFxHitScale` (`0x800EC888`), `gFxAction`,
   `gFxActionPrev` (`0x800EC100`), `gFxOn`, `gFxChargeTimer` (`0x800ECF78`),
-  `D_800EC1F8`, `D_800EC6F8`, `D_800EB870`, `gFxFrame`, `gFxDone`,
+  `gHitBurstFrame`, `gFxActionDone`, `D_800EB870`, `gFxFrame`, `gFxDone`,
   `gShotFrame`). The loop counter is an `s16` (`sll 16`/`sra 16` pairs). It
   keeps many base addresses in registers, so the C probably has local
   pointers or GCC hoisted them. Start from `Fx_Init` (the same arrays as

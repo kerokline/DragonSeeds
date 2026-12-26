@@ -66,7 +66,7 @@ void Fx_DrawChargeAqua10(s32 arg0) {
     obj = gFighterModels[arg0];
     if (gFxChargeTimer[arg0] == 0) {
         for (j = 0; j < 2; j++) {
-            D_800C92C8[arg0][j] = 0;
+            gChargeAquaRingAges[arg0][j] = 0;
         }
         D_800C92D0 = -1;
     }
@@ -111,15 +111,15 @@ void Fx_DrawChargeAqua10(s32 arg0) {
         GsSetLsMatrix(&lw);
         c = b;
         col = 0x2E000000 | (c << 16) | (c << 8) | c;
-        Fx_DrawRing8(D_800C9490, (Prim10 *)D_800C9630[idx], col);
+        Fx_DrawRing8(gChargeAquaWallVerts, (Prim10 *)gChargeAquaWallPrims[idx], col);
     }
     found = 0;
 #ifndef VERSION_JP
-    if (D_800C6E50[arg0] != gFxChargeTimer[arg0])
+    if (gChargeAquaLastFrame[arg0] != gFxChargeTimer[arg0])
 #endif
     {
         for (i = 0; i < 3; i++) {
-            if (gFxChargeTimer[arg0] == D_800C6E54[i]) {
+            if (gFxChargeTimer[arg0] == gChargeAquaRingFrames[i]) {
                 found = 1;
                 break;
             }
@@ -130,10 +130,10 @@ void Fx_DrawChargeAqua10(s32 arg0) {
         s16 ku;
         s16 fade;
 
-        if (D_800C92C8[arg0][i] >= 16) {
-            D_800C92C8[arg0][i] = 0;
+        if (gChargeAquaRingAges[arg0][i] >= 16) {
+            gChargeAquaRingAges[arg0][i] = 0;
         }
-        if (D_800C92C8[arg0][i] == 0) {
+        if (gChargeAquaRingAges[arg0][i] == 0) {
             if (found == 0) {
                 continue;
             }
@@ -144,10 +144,10 @@ void Fx_DrawChargeAqua10(s32 arg0) {
         if (gFxPaused == 0)
 #endif
         {
-            D_800C92C8[arg0][i]++;
+            gChargeAquaRingAges[arg0][i]++;
         }
-        ku = D_800C92C8[arg0][i];
-        kk = D_800C92C8[arg0][i];
+        ku = gChargeAquaRingAges[arg0][i];
+        kk = gChargeAquaRingAges[arg0][i];
         if (kk < 6) {
             fade = kk * 8;
         } else {
@@ -170,13 +170,13 @@ void Fx_DrawChargeAqua10(s32 arg0) {
         GsGetLw(obj->coord2, &lw);
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
-        Fx_DrawRing16(D_800C9510, (Prim10 *)&D_800C9620[idx][i * 16], col);
+        Fx_DrawRing16(gChargeAquaRingVerts, (Prim10 *)&gChargeAquaRingPrims[idx][i * 16], col);
     }
     for (i = 0; i < 10; i++) {
         n = i;
-        d = gFxChargeTimer[arg0] - D_800C6E00[i].unk0;
-        len = D_800C6E00[i].unk1;
-        mid = D_800C6E00[i].unk2;
+        d = gFxChargeTimer[arg0] - gChargeAquaUprightParts[i].unk0;
+        len = gChargeAquaUprightParts[i].unk1;
+        mid = gChargeAquaUprightParts[i].unk2;
         if (d > 0 && d < len) {
             h = d * 200;
             if (h > 3000) {
@@ -193,19 +193,19 @@ void Fx_DrawChargeAqua10(s32 arg0) {
             }
             sv[0].vx = -w;
             sv[0].vy = h;
-            sv[0].vz = D_800C6E00[i].unk4;
+            sv[0].vz = gChargeAquaUprightParts[i].unk4;
             sv[1].vx = w;
             sv[1].vy = h;
-            sv[1].vz = D_800C6E00[i].unk4;
+            sv[1].vz = gChargeAquaUprightParts[i].unk4;
             sv[2].vx = -w;
             sv[2].vy = 0;
-            sv[2].vz = D_800C6E00[i].unk4;
+            sv[2].vz = gChargeAquaUprightParts[i].unk4;
             sv[3].vx = w;
             sv[3].vy = 0;
-            sv[3].vz = D_800C6E00[i].unk4;
+            sv[3].vz = gChargeAquaUprightParts[i].unk4;
             col = 0x3E000000 | (c << 16) | (c << 8) | c;
             gFxRot.vx = 0;
-            gFxRot.vy = (D_800C6E00[i].unk6 + gFxChargeTimer[arg0] * 64) & 0xFFF;
+            gFxRot.vy = (gChargeAquaUprightParts[i].unk6 + gFxChargeTimer[arg0] * 64) & 0xFFF;
             gFxRot.vz = 0;
             RotMatrixZYX(&gFxRot, &m);
             obj->coord2->coord = m;
@@ -218,31 +218,31 @@ void Fx_DrawChargeAqua10(s32 arg0) {
             GsSetLsMatrix(&lw);
             gte_ldv3c(sv);
             gte_rtpt();
-            gte_stsxy3_gt3(&D_800C9610[idx][n]);
+            gte_stsxy3_gt3(&gChargeAquaUprightPrims[idx][n]);
             gte_avsz3();
             gte_stsz(&sz[0]);
             gte_ldv0(&sv[3]);
             gte_rtps();
-            gte_stsxy(&D_800C9610[idx][n].x3);
+            gte_stsxy(&gChargeAquaUprightPrims[idx][n].x3);
             gte_stsz(&sz[1]);
             sum = sz[0] * 3 + sz[1];
-            gFxCurPrim = &D_800C9610[idx][n];
+            gFxCurPrim = &gChargeAquaUprightPrims[idx][n];
             *(u32 *)&((POLY_GT4 *)gFxCurPrim)->r0 = *(u32 *)&((POLY_GT4 *)gFxCurPrim)->r1 = *(u32 *)&((POLY_GT4 *)gFxCurPrim)->r2 =
                 *(u32 *)&((POLY_GT4 *)gFxCurPrim)->r3 = col;
             z = sum / 256;
             if ((u32)z < 0x400) {
-                setaddr(&D_800C9610[idx][n], getaddr(&gOt1[gActiveBuffer].org[z]));
-                setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&D_800C9610[idx][n]));
+                setaddr(&gChargeAquaUprightPrims[idx][n], getaddr(&gOt1[gActiveBuffer].org[z]));
+                setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&gChargeAquaUprightPrims[idx][n]));
             }
         }
     }
 #ifndef VERSION_JP
-    D_800C6E50[arg0] = gFxChargeTimer[arg0];
+    gChargeAquaLastFrame[arg0] = gFxChargeTimer[arg0];
     if (gFxPaused == 0) {
         gFxChargeTimer[arg0]++;
     }
     if (gFxChargeTimer[arg0] >= 37) {
-        D_800C6E50[arg0] = -1;
+        gChargeAquaLastFrame[arg0] = -1;
         gFxOn[12][arg0] = 0;
         gFxDone[12][arg0] = 1;
     }

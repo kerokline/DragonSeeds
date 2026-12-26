@@ -6,4 +6,4 @@
 #define DISC_DATA "job/vs/data_vibration.h"
 #include "disc_data.h"
 
-DISC_CONST VibrationStep D_8009E674[3] DISC_INIT(D_8009E674, INPUT);
+DISC_CONST VibrationStep gVibrationPatterns[3] DISC_INIT(gVibrationPatterns, INPUT);

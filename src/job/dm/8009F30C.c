@@ -21,14 +21,14 @@ void Title_DrawItemFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Sprite_Set(6, 0, 0x340, 0, 0, arg1, arg2 + 0x10 + arg3 * 32, 0x50, 0x10, 0x50, 0x70, 0x3A0, 0x1E1);
     GsSortSprite((u8 *)&gSprites[6], &gOt2[gActiveBuffer], 0);
     if (arg3 == 0) {
-        Sprite_Set(6, 0, 0x340, 0, 0x50000000, arg1, arg2, 8, 0x18, 0xB0, 0, 0x3A0, D_800AFE20[idx] + 0x1E2);
+        Sprite_Set(6, 0, 0x340, 0, 0x50000000, arg1, arg2, 8, 0x18, 0xB0, 0, 0x3A0, gTitleGlowPalettes[idx] + 0x1E2);
         GsSortSprite((u8 *)&gSprites[6], &gOt2[gActiveBuffer], 0);
-        Sprite_Set(6, 0, 0x340, 0, 0x40000000, arg1 + 0x48, arg2, 8, 0x18, 0xB0, 0x18, 0x3A0, D_800AFE20[idx] + 0x1E2);
+        Sprite_Set(6, 0, 0x340, 0, 0x40000000, arg1 + 0x48, arg2, 8, 0x18, 0xB0, 0x18, 0x3A0, gTitleGlowPalettes[idx] + 0x1E2);
         GsSortSprite((u8 *)&gSprites[6], &gOt2[gActiveBuffer], 0);
     } else {
-        Sprite_Set(6, 0, 0x340, 0, 0x50000000, arg1, arg2, 8, 0x38, 0xA0, 0, 0x3A0, D_800AFE20[idx] + 0x1E2);
+        Sprite_Set(6, 0, 0x340, 0, 0x50000000, arg1, arg2, 8, 0x38, 0xA0, 0, 0x3A0, gTitleGlowPalettes[idx] + 0x1E2);
         GsSortSprite((u8 *)&gSprites[6], &gOt2[gActiveBuffer], 0);
-        Sprite_Set(6, 0, 0x340, 0, 0x40000000, arg1 + 0x48, arg2, 8, 0x38, 0xA8, 0, 0x3A0, D_800AFE20[idx] + 0x1E2);
+        Sprite_Set(6, 0, 0x340, 0, 0x40000000, arg1 + 0x48, arg2, 8, 0x38, 0xA8, 0, 0x3A0, gTitleGlowPalettes[idx] + 0x1E2);
         GsSortSprite((u8 *)&gSprites[6], &gOt2[gActiveBuffer], 0);
     }
 }

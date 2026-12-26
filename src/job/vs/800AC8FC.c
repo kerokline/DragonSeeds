@@ -40,8 +40,8 @@ void Fx_InitStrikeSparks(s16 arg0, u8 *arg1) {
     for (i = 0; i < 2; i++) {
         for (k = 0; k < 4; k++) {
             for (j = 0; j < 16; j++) {
-                D_800ECB90[arg0 * 2 + i][k][j].tag = 0x09000000;
-                p = (Prim *)&D_800ECB90[arg0 * 2 + i][k][j];
+                gStrikeSparkPrims[arg0 * 2 + i][k][j].tag = 0x09000000;
+                p = (Prim *)&gStrikeSparkPrims[arg0 * 2 + i][k][j];
                 p->rgbc = 0x2C808080;
                 p->uv0 = gFxUvList[k].unk[2] + (gFxUvList[k].unk[3] << 8) + (gFxUvList[k].unk[0] << 16);
                 gFxCurPrim = p;

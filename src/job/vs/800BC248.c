@@ -26,8 +26,8 @@ void Battle_PlayRound(void) {
     if (gBattlePhase < 0) {
         gBattleFlags |= 3;
         gBattlePhase &= 0x7FFFFFFF;
-        a = D_800C8D5C[gCommands[0][gBattleRound]];
-        b = D_800C8D5C[gCommands[1][gBattleRound]];
+        a = gCommandAnimFrames[gCommands[0][gBattleRound]];
+        b = gCommandAnimFrames[gCommands[1][gBattleRound]];
         if (b < a) {
             a = b;
         }
@@ -43,27 +43,27 @@ void Battle_PlayRound(void) {
             gSprites[0].x = s0;
 #ifndef VERSION_JP
             if (i == 1) {
-                gSprites[0].x = s0 - D_8009E3BC[gCommandInput[1][gBattleRound] - 1].w;
+                gSprites[0].x = s0 - gCommandLabelSprites[gCommandInput[1][gBattleRound] - 1].w;
             }
 #endif
             gSprites[0].y = -0x46;
-            gSprites[0].w = D_8009E3BC[gCommandInput[i][gBattleRound] - 1].w;
-            gSprites[0].h = D_8009E3BC[gCommandInput[i][gBattleRound] - 1].h;
-            gSprites[0].u += D_8009E3BC[gCommandInput[i][gBattleRound] - 1].u;
-            gSprites[0].v += D_8009E3BC[gCommandInput[i][gBattleRound] - 1].v;
+            gSprites[0].w = gCommandLabelSprites[gCommandInput[i][gBattleRound] - 1].w;
+            gSprites[0].h = gCommandLabelSprites[gCommandInput[i][gBattleRound] - 1].h;
+            gSprites[0].u += gCommandLabelSprites[gCommandInput[i][gBattleRound] - 1].u;
+            gSprites[0].v += gCommandLabelSprites[gCommandInput[i][gBattleRound] - 1].v;
             GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
             s0 = NAME_X2;
         }
     }
     for (i = 0; i < 2; i++) {
         if (!(gBattleFlags & gEvadeBits[i]) && gPendingDamage[i] != -1
-            && gBattleState[20] == D_800C8D78[gCommands[i ^ 1][gBattleRound]]) {
+            && gBattleState[20] == gCommandDamageFrames[gCommands[i ^ 1][gBattleRound]]) {
             gBattleFlags &= ~gEvadeBits[i];
             gModelCoords[i].coord.t[2] += gBattleState[gFighterPushSlots[i]];
             gBattleState[gFighterPushSlots[i]] = 0;
             s0 = rand() & 1;
-            Fighter_SetAnim(i, D_800C8DDC[s0]);
-            gVibration[i].unk0 = D_800C8D94[gCommands[i ^ 1][gBattleRound]];
+            Fighter_SetAnim(i, gHitAnims[s0]);
+            gVibration[i].unk0 = gCommandVibrations[gCommands[i ^ 1][gBattleRound]];
             b = gFighterStatus[i].unk0;
             gFighterStats[i].unk34 = gPendingDamage[i];
             gFighterStatus[i].unk0 -= gPendingDamage[i];
@@ -77,7 +77,7 @@ void Battle_PlayRound(void) {
             } else {
                 dmg = gPendingDamage[i] * 100;
             }
-            gBattleFlags |= D_800C8DCC[i];
+            gBattleFlags |= gDamageShownBits[i];
             a = dmg / s0;
             gPendingDamage[i] = a;
             h = gFighterStatus[0].unk0;
@@ -105,26 +105,26 @@ void Battle_PlayRound(void) {
     for (i = 0; i < 2; i++) {
         if (gFighterAnim[i].unk0 != 7 && gFighterAnim[i].unk0 != 10) {
             s0 = gCommands[i][gBattleRound];
-            if (gBattleState[20] == D_800C8D5C[s0]) {
+            if (gBattleState[20] == gCommandAnimFrames[s0]) {
                 if (s0 == 3) {
                     a = rand() & 1;
-                    s0 = D_800C8DE4[a];
+                    s0 = gStrikeAnims[a];
                 }
                 Fighter_SetAnim(i, s0);
                 if (gFighterAnim[i].unk0 == 6) {
-                    gSeRequest[i] = D_800C8DEC[i];
+                    gSeRequest[i] = gWaitSounds[i];
                     gFxSeq[i] = 0x8003;
                 }
             }
         }
     }
     for (i = 0; i < 2; i++) {
-        if (gBattleState[20] == D_800C8DB0[n = gCommands[i][gBattleRound]] && gFxSeq[i] == -1) {
-            gFxSeq[i] = D_800C8DF4[n];
+        if (gBattleState[20] == gCommandFxFrames[n = gCommands[i][gBattleRound]] && gFxSeq[i] == -1) {
+            gFxSeq[i] = gCommandFxSeqs[n];
         }
     }
-    a = D_800C8D5C[gCommands[0][gBattleRound]];
-    b = D_800C8D5C[gCommands[1][gBattleRound]];
+    a = gCommandAnimFrames[gCommands[0][gBattleRound]];
+    b = gCommandAnimFrames[gCommands[1][gBattleRound]];
     if (a < b) {
         a = b;
     }
@@ -153,7 +153,7 @@ void Battle_PlayRound(void) {
     }
     for (i = 0; i < 2; i++) {
         if ((gFighterAnim[i].unk0 == 7 || gFighterAnim[i].unk0 == 10) && gFighterAnim[i].unk4 == 10) {
-            gSeRequest[i] = D_800C8DD4[i];
+            gSeRequest[i] = gHitSounds[i];
         }
     }
     gBattleState[20]++;

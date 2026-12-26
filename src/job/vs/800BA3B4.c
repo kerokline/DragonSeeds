@@ -30,7 +30,7 @@ void Battle_EnterCommands(void) {
         gFighterStats[1].unk34 = -1;
         gBattlePhase &= 0x7FFFFFFF;
         gCamOrbitMotion = 0;
-        gBattleState[1] = gBattleTimeLimits[D_800EE0E8[2]] * 30;
+        gBattleState[1] = gBattleTimeLimits[gBattleOptions[2]] * 30;
         gBattleState[26] = 30;
         gBattleState[17] = 0;
         gBattleState[27] = 0;
@@ -49,13 +49,13 @@ void Battle_EnterCommands(void) {
             s32 key = (u16)gPadPressed;
 
             for (i = 0; i < 7; i++) {
-                if (key == D_800C7EC0[0][i]) {
-                    gCommandInput[0][n[0]] = D_800C7F40[i];
+                if (key == gCommandButtons[0][i]) {
+                    gCommandInput[0][n[0]] = gButtonCommands[i];
                     gSeRequest[0] = 1;
                 }
             }
         }
-        if (n[0] > 0 && gPadPressed == D_800C7EC0[0][7]) {
+        if (n[0] > 0 && gPadPressed == gCommandButtons[0][7]) {
             if (gCommandInput[0][1] == -1) {
                 n[0]--;
             }
@@ -68,13 +68,13 @@ void Battle_EnterCommands(void) {
             s32 key = gPadPressed & 0xFFFF0000;
 
             for (i = 0; i < 7; i++) {
-                if (key == (D_800C7EC0[0][i] << 16)) {
-                    gCommandInput[1][n[1]] = D_800C7F40[i];
+                if (key == (gCommandButtons[0][i] << 16)) {
+                    gCommandInput[1][n[1]] = gButtonCommands[i];
                     gSeRequest[1] = 1;
                 }
             }
         }
-        if (n[1] > 0 && gPadPressed == (D_800C7EC0[0][7] << 16)) {
+        if (n[1] > 0 && gPadPressed == (gCommandButtons[0][7] << 16)) {
             if (gCommandInput[1][1] == -1) {
                 n[1]--;
             }
@@ -85,7 +85,7 @@ void Battle_EnterCommands(void) {
     if (--gBattleState[26] < 0) {
         p = gFighterStatus[0].unk0 < gFighterStatus[1].unk0;
         for (k = 0; k < 2; k++) {
-            if (!(gBattleFlags & D_800C7F5C[p])) {
+            if (!(gBattleFlags & gPadControlBits[p])) {
                 gAiMood[p] = 0;
                 i = gFighterStatus[p].unk0 * 100 / gFighterStats[p].unkC;
                 if (gBattleSetup.unk2 == 0) {
@@ -95,10 +95,10 @@ void Battle_EnterCommands(void) {
                     }
                 } else {
                     j = gFighterStatus[p ^ 1].unk0 * 100 / gFighterStats[p ^ 1].unkC;
-                    if (!(i - j < D_800C7F74[D_800EE0C0[0]])) {
+                    if (!(i - j < gAiAheadGaps[gAiSettings[0]])) {
                         gAiMood[p] = 2;
                     }
-                    if (j - i >= D_800C7F64[D_800EE0C0[0]] || i < D_800C7F6C[D_800EE0C0[0]]
+                    if (j - i >= gAiBehindGaps[gAiSettings[0]] || i < gAiLowHpLimits[gAiSettings[0]]
                         || gFighterStatus[p].unk1C >= 3) {
                         gAiMood[p] = 1;
                     }
@@ -137,21 +137,21 @@ void Battle_EnterCommands(void) {
     }
     if (gBattleSetup.unk2 == 0 && !(gBattleFlags & 0x20000)) {
         i = gBattleState[27] >> 16;
-        Tex_SetSprite(D_8009E39C[gBattleTurn][i], &gSprites[0], 0, 0);
-        gSprites[0].x = D_8009E33C[gBattleTurn][i].a.x;
-        gSprites[0].y = D_8009E33C[gBattleTurn][i].a.y;
-        gSprites[0].w = D_8009E33C[gBattleTurn][i].a.w;
-        gSprites[0].h = D_8009E33C[gBattleTurn][i].a.h;
-        gSprites[0].u += D_8009E33C[gBattleTurn][i].a.u;
-        gSprites[0].v += D_8009E33C[gBattleTurn][i].a.v;
+        Tex_SetSprite(gHelpPanelTexIds[gBattleTurn][i], &gSprites[0], 0, 0);
+        gSprites[0].x = gHelpPanelSprites[gBattleTurn][i].a.x;
+        gSprites[0].y = gHelpPanelSprites[gBattleTurn][i].a.y;
+        gSprites[0].w = gHelpPanelSprites[gBattleTurn][i].a.w;
+        gSprites[0].h = gHelpPanelSprites[gBattleTurn][i].a.h;
+        gSprites[0].u += gHelpPanelSprites[gBattleTurn][i].a.u;
+        gSprites[0].v += gHelpPanelSprites[gBattleTurn][i].a.v;
         GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
         Tex_SetSprite(2, &gSprites[0], 0, 0);
-        gSprites[0].x = D_8009E33C[gBattleTurn][i].b.x;
-        gSprites[0].y = D_8009E33C[gBattleTurn][i].b.y;
-        gSprites[0].w = D_8009E33C[gBattleTurn][i].b.w;
-        gSprites[0].h = D_8009E33C[gBattleTurn][i].b.h;
-        gSprites[0].u += D_8009E33C[gBattleTurn][i].b.u;
-        gSprites[0].v += D_8009E33C[gBattleTurn][i].b.v;
+        gSprites[0].x = gHelpPanelSprites[gBattleTurn][i].b.x;
+        gSprites[0].y = gHelpPanelSprites[gBattleTurn][i].b.y;
+        gSprites[0].w = gHelpPanelSprites[gBattleTurn][i].b.w;
+        gSprites[0].h = gHelpPanelSprites[gBattleTurn][i].b.h;
+        gSprites[0].u += gHelpPanelSprites[gBattleTurn][i].b.u;
+        gSprites[0].v += gHelpPanelSprites[gBattleTurn][i].b.v;
         GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
         gBattleState[27]++;
         if ((gBattleState[27] & 0xFFFF) >= 150) {
@@ -226,17 +226,17 @@ void Battle_EnterCommands(void) {
             gBattleFlags |= 0x20000;
         }
         if (gBattleSetup.unk2 == 1) {
-            D_800EDC08[D_800EE0CC].a = gBattleState[0];
-            D_800EDC08[D_800EE0CC].b = gFighterStatus[0].unk0;
-            D_800EDC08[D_800EE0CC].c = gFighterStatus[1].unk0;
-            D_800EDC08[D_800EE0CC].d = gCommands[0][0];
-            D_800EDC08[D_800EE0CC].e = gCommands[0][1];
-            D_800EDC08[D_800EE0CC].f = gBattleState[2];
-            D_800EDC08[D_800EE0CC].g = gFighterStats[0].unk4;
-            D_800EDC08[D_800EE0CC].h = gFighterStats[1].unk4;
-            D_800EE0CC++;
-            if (D_800EE0CC >= 100) {
-                D_800EE0CC = 0;
+            gRoundLog[gRoundLogIndex].a = gBattleState[0];
+            gRoundLog[gRoundLogIndex].b = gFighterStatus[0].unk0;
+            gRoundLog[gRoundLogIndex].c = gFighterStatus[1].unk0;
+            gRoundLog[gRoundLogIndex].d = gCommands[0][0];
+            gRoundLog[gRoundLogIndex].e = gCommands[0][1];
+            gRoundLog[gRoundLogIndex].f = gBattleState[2];
+            gRoundLog[gRoundLogIndex].g = gFighterStats[0].unk4;
+            gRoundLog[gRoundLogIndex].h = gFighterStats[1].unk4;
+            gRoundLogIndex++;
+            if (gRoundLogIndex >= 100) {
+                gRoundLogIndex = 0;
             }
         }
     }
@@ -266,7 +266,7 @@ void Battle_EnterCommands(void) {
         gBattleState[26] = 30;
         gBattleState[17] = 0;
         gBattleState[27] = 0;
-        gBattleState[1] = gBattleTimeLimits[D_800EE0E8[2]] * 30;
+        gBattleState[1] = gBattleTimeLimits[gBattleOptions[2]] * 30;
         gBattleState[15] = gBattleState[2] + (gBattleState[2] << 16);
     }
     n[1] = 0;
@@ -281,13 +281,13 @@ void Battle_EnterCommands(void) {
         if (gCommandInput[0][1] == -1) {
             j = (u16)gPadPressed;
             for (i = 0; i < 7; i++) {
-                if (j == D_800C7EC0[gOptions.unk4[0]][i]) {
-                    gCommandInput[0][n[0]] = D_800C7F40[i];
+                if (j == gCommandButtons[gOptions.unk4[0]][i]) {
+                    gCommandInput[0][n[0]] = gButtonCommands[i];
                     gSeRequest[0] = 1;
                 }
             }
         }
-        if (n[0] > 0 && gPadPressed == D_800C7EC0[gOptions.unk4[0]][7]) {
+        if (n[0] > 0 && gPadPressed == gCommandButtons[gOptions.unk4[0]][7]) {
             if (gCommandInput[0][1] == -1) {
                 n[0]--;
             }
@@ -298,13 +298,13 @@ void Battle_EnterCommands(void) {
     if (gBattleFlags & 0x40) {
         if (gCommandInput[1][1] == -1) {
             for (i = 0; i < 7; i++) {
-                if ((gPadPressed & 0xFFFF0000) == (D_800C7EC0[gOptions.unk4[1]][i] << 16)) {
-                    gCommandInput[1][n[1]] = D_800C7F40[i];
+                if ((gPadPressed & 0xFFFF0000) == (gCommandButtons[gOptions.unk4[1]][i] << 16)) {
+                    gCommandInput[1][n[1]] = gButtonCommands[i];
                     gSeRequest[1] = 1;
                 }
             }
         }
-        if (n[1] > 0 && gPadPressed == (D_800C7EC0[gOptions.unk4[1]][7] << 16)) {
+        if (n[1] > 0 && gPadPressed == (gCommandButtons[gOptions.unk4[1]][7] << 16)) {
             if (gCommandInput[1][1] == -1) {
                 n[1]--;
             }
@@ -315,7 +315,7 @@ void Battle_EnterCommands(void) {
     if (--gBattleState[26] < 0) {
         p = gFighterStatus[0].unk0 < gFighterStatus[1].unk0;
         for (k = 0; k < 2; k++) {
-            if (!(gBattleFlags & D_800C7F5C[p])) {
+            if (!(gBattleFlags & gPadControlBits[p])) {
                 gAiMood[p] = 0;
                 i = gFighterStatus[p].unk0 * 100 / gFighterStats[p].unkC;
                 if (gBattleSetup.unk2 == 0) {
@@ -325,10 +325,10 @@ void Battle_EnterCommands(void) {
                     }
                 } else {
                     hp2 = gFighterStatus[p ^ 1].unk0 * 100 / gFighterStats[p ^ 1].unkC;
-                    if (!(i - hp2 < D_800C7F74[D_800EE0C0[0]])) {
+                    if (!(i - hp2 < gAiAheadGaps[gAiSettings[0]])) {
                         gAiMood[p] = 2;
                     }
-                    if (hp2 - i >= D_800C7F64[D_800EE0C0[0]] || i < D_800C7F6C[D_800EE0C0[0]]
+                    if (hp2 - i >= gAiBehindGaps[gAiSettings[0]] || i < gAiLowHpLimits[gAiSettings[0]]
                         || gFighterStatus[p].unk1C >= 3) {
                         gAiMood[p] = 1;
                     }
@@ -359,21 +359,21 @@ void Battle_EnterCommands(void) {
     }
     if (gBattleSetup.unk2 == 0 && !(gBattleFlags & 0x20000)) {
         i = gBattleState[27] >> 16;
-        Tex_SetSprite(D_8009E39C[gBattleTurn][i], &gSprites[0], 0, 0);
-        gSprites[0].x = D_8009E33C[gBattleTurn][i].a.x;
-        gSprites[0].y = D_8009E33C[gBattleTurn][i].a.y;
-        gSprites[0].w = D_8009E33C[gBattleTurn][i].a.w;
-        gSprites[0].h = D_8009E33C[gBattleTurn][i].a.h;
-        gSprites[0].u += D_8009E33C[gBattleTurn][i].a.u;
-        gSprites[0].v += D_8009E33C[gBattleTurn][i].a.v;
+        Tex_SetSprite(gHelpPanelTexIds[gBattleTurn][i], &gSprites[0], 0, 0);
+        gSprites[0].x = gHelpPanelSprites[gBattleTurn][i].a.x;
+        gSprites[0].y = gHelpPanelSprites[gBattleTurn][i].a.y;
+        gSprites[0].w = gHelpPanelSprites[gBattleTurn][i].a.w;
+        gSprites[0].h = gHelpPanelSprites[gBattleTurn][i].a.h;
+        gSprites[0].u += gHelpPanelSprites[gBattleTurn][i].a.u;
+        gSprites[0].v += gHelpPanelSprites[gBattleTurn][i].a.v;
         GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
         Tex_SetSprite(2, &gSprites[0], 0, 0);
-        gSprites[0].x = D_8009E33C[gBattleTurn][i].b.x;
-        gSprites[0].y = D_8009E33C[gBattleTurn][i].b.y;
-        gSprites[0].w = D_8009E33C[gBattleTurn][i].b.w;
-        gSprites[0].h = D_8009E33C[gBattleTurn][i].b.h;
-        gSprites[0].u += D_8009E33C[gBattleTurn][i].b.u;
-        gSprites[0].v += D_8009E33C[gBattleTurn][i].b.v;
+        gSprites[0].x = gHelpPanelSprites[gBattleTurn][i].b.x;
+        gSprites[0].y = gHelpPanelSprites[gBattleTurn][i].b.y;
+        gSprites[0].w = gHelpPanelSprites[gBattleTurn][i].b.w;
+        gSprites[0].h = gHelpPanelSprites[gBattleTurn][i].b.h;
+        gSprites[0].u += gHelpPanelSprites[gBattleTurn][i].b.u;
+        gSprites[0].v += gHelpPanelSprites[gBattleTurn][i].b.v;
         GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
         gBattleState[27]++;
         if ((gBattleState[27] & 0xFFFF) >= 150) {
@@ -381,8 +381,8 @@ void Battle_EnterCommands(void) {
         }
         if (gBattleTurn == 1 && i == 0) {
             Tex_SetSprite(0, &gSprites[0], 1, 0);
-            px = D_8009E33C[1][0].a.x;
-            py = D_8009E33C[1][0].a.y;
+            px = gHelpPanelSprites[1][0].a.x;
+            py = gHelpPanelSprites[1][0].a.y;
             gSprites[0].u = 0;
             gSprites[0].w = 0x40;
             gSprites[0].h = 0x18;
@@ -429,17 +429,17 @@ void Battle_EnterCommands(void) {
             gBattleFlags |= 0x20000;
         }
         if (gBattleSetup.unk2 == 1) {
-            D_800EDC08[D_800EE0CC].a = gBattleState[0];
-            D_800EDC08[D_800EE0CC].b = gFighterStatus[0].unk0;
-            D_800EDC08[D_800EE0CC].c = gFighterStatus[1].unk0;
-            D_800EDC08[D_800EE0CC].d = gCommands[0][0];
-            D_800EDC08[D_800EE0CC].e = gCommands[0][1];
-            D_800EDC08[D_800EE0CC].f = gBattleState[2];
-            D_800EDC08[D_800EE0CC].g = gFighterStats[0].unk4;
-            D_800EDC08[D_800EE0CC].h = gFighterStats[1].unk4;
-            D_800EE0CC++;
-            if (D_800EE0CC >= 100) {
-                D_800EE0CC = 0;
+            gRoundLog[gRoundLogIndex].a = gBattleState[0];
+            gRoundLog[gRoundLogIndex].b = gFighterStatus[0].unk0;
+            gRoundLog[gRoundLogIndex].c = gFighterStatus[1].unk0;
+            gRoundLog[gRoundLogIndex].d = gCommands[0][0];
+            gRoundLog[gRoundLogIndex].e = gCommands[0][1];
+            gRoundLog[gRoundLogIndex].f = gBattleState[2];
+            gRoundLog[gRoundLogIndex].g = gFighterStats[0].unk4;
+            gRoundLog[gRoundLogIndex].h = gFighterStats[1].unk4;
+            gRoundLogIndex++;
+            if (gRoundLogIndex >= 100) {
+                gRoundLogIndex = 0;
             }
         }
     }

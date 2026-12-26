@@ -117,9 +117,9 @@ the result in the doc it belongs to.
        ([`data-map.md`](data-map.md), section 8).
      - Tag `UNKNOWN`: 67 US and 74 JP objects in VS, 32 in SM, 16 US and 17
        JP in DM.
-     - Ends with weak evidence: VS `D_800EB8F8`, `D_800C689C`, `D_800C4ACC`,
-       `D_800C8E1C`, `D_800C9108`; exe `gScreenSizes`, `D_80051954`,
-       `D_80051E94`; DM `D_800B00EC`, `D_800B011C`; SM `D_8010D230` and
+     - Ends with weak evidence: VS `gFxVerts`, `gShotTrailSizes`, `gShotTrailDepths`,
+       `gEvadeStartFrames`, `gFormSoundClasses`; exe `gScreenSizes`, `D_80051954`,
+       `D_80051E94`; DM `gDebugStatLabels`, `gDebugStatUnits`; SM `D_8010D230` and
        `gSceneState`. The tags of exe `D_80051948` and `D_8005228C` are weak
        too.
      - The JP text objects of SM have the names of the US objects by their
@@ -145,10 +145,11 @@ the result in the doc it belongs to.
    one file or more, so it cannot prove a join. Join them only with other evidence.
 6. **Name the objects that remain.** Every game function has a name
    ([`names.md`](names.md)). The main members of `DragonRec` have names too.
-   - `JOB/VS.X` has about 475 objects with no name. Its systems are in
-     [`battle-systems.md`](battle-systems.md) and [`vs-split.md`](vs-split.md).
-     DM, VM, TM, CM and O1 have about 280 more. In SM about 670 remain, and
-     about 410 of them are single text lines that a pointer table reads.
+   - VM (60), TM (52), CM (25) and O1 (6) have objects with no name. In SM
+     about 670 remain, and about 410 of them are single text lines that a
+     pointer table reads. VS (132) and DM (31) are done: the objects that
+     remain have no clear role ([`names.md`](names.md), "Names of the VS
+     and DM pass").
    - The members of `DragonRec` with evidence but no name: the battle counts
      (`unk2C`), the values (`unk36` to `unk48`) and the growth rates
      ([`breeding.md`](breeding.md), "The dragon record").

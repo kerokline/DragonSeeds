@@ -22,7 +22,7 @@ void Battle_InitArenaPolys(void) {
     clut = GetClut(0x1C0, 0x1F1);
     clut2 = GetClut(0x1C0, 0x1F2);
     for (j = 0; j < 2; j++) {
-        g = D_800F06B8[j];
+        g = gArenaFloorPrims[j];
         for (k = 0; k < 220; k++) {
             SetPolyGT4(g);
             g->clut = clut;
@@ -55,7 +55,7 @@ void Battle_InitArenaPolys(void) {
     clut = GetClut(0x300, 0xF1);
     for (i = 0; i < 2; i++) {
         tpage = GetTPage(1, 0, 0x300, 0);
-        p = D_800EE100[i];
+        p = gArenaBackPrims[i];
         for (k = 0; k < 2; k++) {
             for (j = 0; j < 2; j++) {
                 SetPolyFT4(p);
@@ -65,14 +65,14 @@ void Battle_InitArenaPolys(void) {
                 p += 2;
             }
             tpage = GetTPage(1, 0, 0x380, 0);
-            p = D_800EE100[i];
+            p = gArenaBackPrims[i];
             p++;
         }
     }
     switch (gArenaId) {
     case 1:
         for (i = 0; i < 2; i++) {
-            p = D_800EE290[i];
+            p = gArenaNearPrims[i];
             tpage = GetTPage(0, 0, 0x1C0, 0x100);
             clut = GetClut(0x1C0, 0x1F5);
             for (k = 0; k < 2; k++) {
@@ -84,7 +84,7 @@ void Battle_InitArenaPolys(void) {
                     p += 2;
                 }
                 tpage = GetTPage(0, 0, 0x200, 0x100);
-                p = D_800EE290[i];
+                p = gArenaNearPrims[i];
                 p++;
             }
         }
@@ -92,7 +92,7 @@ void Battle_InitArenaPolys(void) {
     case 2:
         for (i = 0; i < 2; i++) {
             tpage = GetTPage(0, 0, 0x240, 0x100);
-            p = D_800EE290[i];
+            p = gArenaNearPrims[i];
             clut = GetClut(0x1C0, 0x1F9);
             for (k = 0; k < 2; k++) {
                 for (j = 0; j < 2; j++) {
@@ -103,10 +103,10 @@ void Battle_InitArenaPolys(void) {
                     p += 2;
                 }
                 tpage = GetTPage(0, 0, 0x280, 0x100);
-                p = D_800EE290[i];
+                p = gArenaNearPrims[i];
                 p++;
             }
-            p = D_800EE290[i];
+            p = gArenaNearPrims[i];
             p += 4;
             tpage = GetTPage(0, 0, 0x240, 0x100);
             clut = GetClut(0x1C0, 0x1F8);

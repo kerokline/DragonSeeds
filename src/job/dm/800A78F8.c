@@ -16,7 +16,7 @@ s32 Prologue_DrawPicture1(s32 arg0) {
 #ifndef VERSION_JP
     gPrologueSprites[1].unk14 = gPrologueSprites[1].unk15 = gPrologueSprites[1].unk16 = 0x80;
 #endif
-    v = D_800C280E;
+    v = gPrologueZoom;
     gPrologueSprites[1].unk8 = 0x80;
     gPrologueSprites[1].unkA = 0xE8;
     gPrologueSprites[1].unk4 = -0xA0;
@@ -28,7 +28,7 @@ s32 Prologue_DrawPicture1(s32 arg0) {
             done = v == 0x1000;
             gPrologueSprites[1].unk1C = v;
             gPrologueSprites[1].unk1E = v;
-            D_800C280E = v;
+            gPrologueZoom = v;
         } else {
             done = 1;
         }
@@ -53,11 +53,11 @@ s32 Prologue_DrawPicture1(s32 arg0) {
         gPrologueSprites[1].unkA = 0x78;
         gPrologueSprites[1].unk4 = i * 8 - 0x50;
         if (arg0 != 0) {
-            if (D_800C280C - (D_800C2870 >> 2) < -0x57) {
-                gPrologueSprites[1].unk6 = D_800C280C - (D_800C2870 >> 2);
+            if (gPrologueFrontY - (gPrologueFrontScroll >> 2) < -0x57) {
+                gPrologueSprites[1].unk6 = gPrologueFrontY - (gPrologueFrontScroll >> 2);
             } else {
-                D_800C2870++;
-                gPrologueSprites[1].unk6 = D_800C280C - (D_800C2870 >> 2);
+                gPrologueFrontScroll++;
+                gPrologueSprites[1].unk6 = gPrologueFrontY - (gPrologueFrontScroll >> 2);
                 if (i != 0 && done != 0) {
                     done = 0;
                 }

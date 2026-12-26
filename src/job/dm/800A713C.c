@@ -4,5 +4,5 @@ void Story_SelectStart(void) {
     s32 i;
     if (gStoryState.s.unk2 != 0) gStoryState.s.unk2 = 0;
     i = gTitleItem[0] & 1;
-    gStoryState.w = D_800AFCC4[i];
+    gStoryState.w = gStoryStartWords[i];
 }

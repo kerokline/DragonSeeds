@@ -32,17 +32,17 @@ void Fx_SeqAttack(void) {
             gFxAction[3][gFxSeqFighter] = 1;
         }
         D_800EB870[gFxSeqFighter] = 0;
-        if (gBattleFlags & D_800C8D54[gFxSeqFighter]) {
-            gSeRequest[gFxSeqFighter] = D_800C91B0[3][gFxSeqFighter];
+        if (gBattleFlags & gCriticalBits[gFxSeqFighter]) {
+            gSeRequest[gFxSeqFighter] = gStrikeSounds[3][gFxSeqFighter];
             gFxAction[3][gFxSeqFighter] = 3;
         } else {
             lv = gSave[gFxSeqFighter].unk320[gBattleSetup.unk8[gFxSeqFighter]].gear[0].unk0 >> 1;
             if (lv < 13) {
-                gSeRequest[gFxSeqFighter] = D_800C91B0[0][gFxSeqFighter];
+                gSeRequest[gFxSeqFighter] = gStrikeSounds[0][gFxSeqFighter];
             } else if (lv < 26) {
-                gSeRequest[gFxSeqFighter] = D_800C91B0[1][gFxSeqFighter];
+                gSeRequest[gFxSeqFighter] = gStrikeSounds[1][gFxSeqFighter];
             } else {
-                gSeRequest[gFxSeqFighter] = D_800C91B0[2][gFxSeqFighter];
+                gSeRequest[gFxSeqFighter] = gStrikeSounds[2][gFxSeqFighter];
             }
         }
     }
@@ -57,11 +57,11 @@ void Fx_SeqAttack(void) {
         }
         lv = gSave[gFxSeqFighter].unk320[gBattleSetup.unk8[gFxSeqFighter]].gear[0].unk0 >> 1;
         if (lv < 13) {
-            gSeRequest[gFxSeqFighter] = D_800C91B0[4][gFxSeqFighter];
+            gSeRequest[gFxSeqFighter] = gStrikeSounds[4][gFxSeqFighter];
         } else if (lv < 26) {
-            gSeRequest[gFxSeqFighter] = D_800C91B0[5][gFxSeqFighter];
+            gSeRequest[gFxSeqFighter] = gStrikeSounds[5][gFxSeqFighter];
         } else {
-            gSeRequest[gFxSeqFighter] = D_800C91B0[6][gFxSeqFighter];
+            gSeRequest[gFxSeqFighter] = gStrikeSounds[6][gFxSeqFighter];
         }
     }
     if (gFxAction[3][gFxSeqFighter] == 0) {

@@ -57,11 +57,11 @@ one delay slot).
 | Effect 3 | `0x800A30F0`-`0x800A3B4C` | 664 | `0x0C` (3) | Reads exe words `0x8008C7E0`, `0x8008D030`, `0x8008D210`, `0x8008D3F0`, `0x8008D5E8` |
 | Effect 4 | `0x800A3B50`-`0x800A536C` | 1,544 | `0x10` (4) | Same shape as effect 1 (scaled model and triangles) |
 | Effect 5 | `0x800A5370`-`0x800A7464` | 2,110 | `0x14` (5) | Same shape as effect 1. Uses the two local tables at `0x800A716C` |
-| Effect 6 | `0x800A7468`-`0x800A7C0C` | 490 | `0x18` (6) | Triangles. Timer `D_800EC1F8[i]` |
+| Effect 6 | `0x800A7468`-`0x800A7C0C` | 490 | `0x18` (6) | Triangles. Timer `gHitBurstFrame[i]` |
 | Effect 7 | `0x800A7C10`-`0x800A8050` | 272 | `0x1C` (7) | Quads (`POLY_FT4`): four projected points and `addPrim` |
 | Effect 8 | `0x800A8050`-`0x800A843C` | 251 | `0x20` (8) | Quads (`POLY_FT4`): four projected points and `addPrim` |
 | Effect 9 | `0x800A843C`-`0x800A8A18` | 376 | `0x24` (9) | Triangles. Tables `0x800C4DDC`-`0x800C5034` |
-| Effect 10 | `0x800A8A1C`-`0x800A9F0C` | 1,340 | `0x28` (10) | Triangles. Timer `D_800ECB48[i]`, length in `D_800ECBD0` |
+| Effect 10 | `0x800A8A1C`-`0x800A9F0C` | 1,340 | `0x28` (10) | Triangles. Timer `gStrikeFrame[i]`, length in `gStrikeLength` |
 | Effects 11-13 | `0x800A9F0C`-`0x800A9F70` | 25 | `0x2C`, `0x30`, `0x34` | Calls `Fx_DrawChargeFire10(i)`, `Fx_DrawChargeAqua10(i)`, `Fx_DrawChargeStorm10(i)` |
 | Effect 14 | `0x800A9F70`-`0x800AA7C0` | 533 | `0x38` (14) | Two rotated objects, two `GsSortPoly` (`0x80035440`) sorts, and a ring (`Fx_DrawRing8` (`0x800B06F4`)) |
 | Effect 15 | `0x800AA7C4`-`0x800AAE00` | 400 | `0x3C` (15) | One `rtps` per point. A negative flag value selects a second branch |
@@ -113,7 +113,7 @@ a controller is disconnected (`Pad_DisconnectPause`,
   a `[0x0, .rodata, 8009FCE0]` subsegment before `[0x60, rodata,
   vs_rodata_60]`. This is a proposal only. Check it with a rebuild.
   Round 14 did not do this: the matched C copies the two tables from
-  `extern` names (`D_8009D718`, `D_8009D748`), which gives the same
+  `extern` names (`gStormArcShapesMedium`, `gStormArcShapesSmall`), which gives the same
   code, and the tables stay in the asm data
   ([`refactor-targets.md`](refactor-targets.md)).
 - Callees, exe: `memset` (1), `RotMatrixZYX` (6), `ScaleMatrix` (5), `GsGetLw`
@@ -126,9 +126,9 @@ a controller is disconnected (`Pad_DisconnectPause`,
   (`0x800B31A0`), `Fx_DrawShotLarge` (`0x800B4364`, 9 calls),
   `Fx_DrawAuraMotes` (`0x800B6B44`), `Fx_DrawCriticalArcs` (`0x800B7264`),
   `Fx_DrawVirtualRing` (`0x800B7C54`).
-- Globals with the most uses: `D_800EC322` (73, an `s16`, set to
+- Globals with the most uses: `gFxBufferSet` (73, an `s16`, set to
   `gActiveBuffer + 2 * i` at the start), `gFxOn` (48), `gFxDone`
-  (53), `D_800EB8F8` (57), `gFxPaused` (46), `gActiveBuffer` (`0x800972FC`) (36, the exe
+  (53), `gFxVerts` (57), `gFxPaused` (46), `gActiveBuffer` (`0x800972FC`) (36, the exe
   buffer index), `gOt1` (`0x8005AC80`, 30, the exe ordering-table array),
   `gFxCurPrim` (`0x800EC6F0`) (26). Most per-fighter values are `s16 [2]` arrays,
   read as `base + i * 2`.
@@ -205,7 +205,7 @@ not changed.
   `gShotFrame` (`0x800ED67C`), the counter of effect 1, not the counter of the effect
   itself.
 - Effects 4 and 5 have no `POLY_GT4`. Effect 5 has one more part: a
-  counter `D_800ECA38`, 10 quads, and 4 quads from the two local tables.
+  counter `gStormArcPicture`, 10 quads, and 4 quads from the two local tables.
 - In the class-0 loop of effect 4, retail tests a value that only the
   class-1 loop sets. Two lanes measured this. **guess**: it is an error
   in the original source.

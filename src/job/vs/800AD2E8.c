@@ -35,8 +35,8 @@ void Fx_InitFireShotCore(s16 arg0, u8 *arg1) {
     }
     for (k = 0; k < 2; k++) {
         for (i = 0; i < 8; i++) {
-            D_800ED740[arg0 * 2 + k][i].tag = 0x0C000000;
-            p = (Prim4 *)&D_800ED740[arg0 * 2 + k][i];
+            gFireShotCorePrims[arg0 * 2 + k][i].tag = 0x0C000000;
+            p = (Prim4 *)&gFireShotCorePrims[arg0 * 2 + k][i];
             p->rgbc0 = 0x3E808080;
             p->rgb1 = 0x3E808080;
             p->rgb2 = 0x3E808080;
@@ -49,5 +49,5 @@ void Fx_InitFireShotCore(s16 arg0, u8 *arg1) {
             p->uv3 = src->unk[8] + (src->unk[9] << 8);
         }
     }
-    D_800ED798 = 0;
+    gFireShotCoreStep = 0;
 }

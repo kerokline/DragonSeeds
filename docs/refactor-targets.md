@@ -38,7 +38,7 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/CM.X` | `0x8009F43C` | `src/job/cm/8009F43C.c:33` | `do { total = 0; } while (0);` gives `total` one more reference. It then ranks between `i` and `arg0`, and gets `s2`. Round 5. Round 16 tried 140 forms of the entry of the loop and of the sums: the best is 22 on US and 21 on JP. |
 | `JOB/CM.X` | `0x8009F43C` | `src/job/cm/8009F43C.c:59` | A dead `n = i;`. It is not a block, but it has the weight tag. It makes the last use of `i` later than that of `total`, so cse2 keeps `i` in the loop entry test. 24 statement orders without it did not match. Round 5. |
 | `JOB/VS.X` | `0x800C276C` | `src/job/vs/800C276C.c:43` | A union `y` of an `s32` and a `POLY_FT4 *`. It is not a block, but it has the weight tag. Retail keeps the strip x offset and the sprite pointer of the last loop in one register (`s4`), so one object must hold both. Two plain locals give 10 differences. Round 10. Round 16: one `s32` with casts to `POLY_FT4 *` also gives 0 on both discs. The array form gives 283, and other locals of the function for the offset give 13 or more. |
-| `JOB/VS.X` | `0x800C276C` (JP) | `src/job/vs/800C276C.c:22` | The macro `ARENA_ROW(n)` has no tag. On JP it is a statement expression that puts the row address `D_800EE660[n]` in a local. On US it is the plain index, and the JP form gives 444 there. The JP compiler must see each row sum as a value of its own before it adds the column. Find one source form for both discs. Round 15. Round 16 tried nine other row forms: the best on JP is 154. |
+| `JOB/VS.X` | `0x800C276C` (JP) | `src/job/vs/800C276C.c:22` | The macro `ARENA_ROW(n)` has no tag. On JP it is a statement expression that puts the row address `gArenaPoints[n]` in a local. On US it is the plain index, and the JP form gives 444 there. The JP compiler must see each row sum as a value of its own before it adds the column. Find one source form for both discs. Round 15. Round 16 tried nine other row forms: the best on JP is 154. |
 | `JOB/SM.X` | `Forest_Run` `0x800B5EDC` | `src/job/sm/800B5EDC.c:464` | Not a block, but it has the weight tag. The form names of `gSpeciesNames` (`0x800DFA00`) are read through a byte offset, `c = row * 24`, in sub-states 3 and 5. Seven plainer index forms give 7 to 74 differences (`drafts/notes/r14-fr.md`). Round 14. |
 | `JOB/TM.X` | `0x800A20F8` | `src/job/tm/800A20F8.c:65`, `:95` | Two blocks that raise the references of `k`, so that it gets `s0`. Without one or both, the count is 48. Rounds 10 and 14. Round 16: a plain `switch` on the form in place of the second block also gives 48. In both cases one pseudo `k` needs more references. About 50 forms did not give less than 48. |
 | `JOB/VS.X` | `0x800BC248` | `src/job/vs/800BC248.c:89` | A dead `h = 0;` at the end of the player-0 KO block. It is not a block, but it has the weight tag. In the second CSE pass it removes `h` from the class of the memory value, so the next test loads again. flow then deletes the store. About 25 plainer forms give 4 to 16. Round 14. |
@@ -116,8 +116,8 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 | `JOB/VS.X` | `0x800BCDE0` | `src/job/vs/800BCDE0.c:64` | The same half-word read |
 | `JOB/VS.X` | `Battle_EndTwoPlayerWin` `0x800BE254` | `src/job/vs/800BE254.c:25` | `BattleResult` gives words 6 and 7 of `gBattleCtx` as a member array. The plain index adds two instructions. |
 | `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:120` | Reads `gBattleSetup` as an array of `s16` |
-| `JOB/VS.X` | `0x800C0264` (JP) | `src/job/vs/800C0264.c:38`, `:50` | A cast without `const` reads `D_8009D778`. With the plain index, JP moves the load over the stores. US uses the plain index. |
-| `JOB/VS.X` | `0x800AF0EC` | `src/job/vs/800AF0EC.c:110` | A cast reads the `void *` table `D_800CB650` as rows of `POLY_FT3` |
+| `JOB/VS.X` | `0x800C0264` (JP) | `src/job/vs/800C0264.c:38`, `:50` | A cast without `const` reads `gScreenBufferTops`. With the plain index, JP moves the load over the stores. US uses the plain index. |
+| `JOB/VS.X` | `0x800AF0EC` | `src/job/vs/800AF0EC.c:110` | A cast reads the `void *` table `gShotStormBallTriPrims` as rows of `POLY_FT3` |
 | `JOB/DM.X`, `JOB/SM.X` (US) | 8 functions | `src/job/dm/800A35B4.c`; `src/job/sm/800A32D4.c`, `800A4D80.c`, `800A82FC.c`, `800AAFC0.c`, `800ADF18.c`, `800B5EDC.c`, `800B8EF0.c` | `D_80092150` is a second name for `D_80092148.unk8`. The code matches with the member, but the US link of these overlays has no symbol for `D_80092148`. |
 | `JOB/TM.X`, `JOB/VM.X` (US) | 4 functions | The files that use `D_800863AC` | The same condition: a second name for `gSession[].unk4C` |
 | `JOB/TM.X` | `0x8009E1E8` | `src/job/tm/8009E1E8.c:611` | Reads `D_800A823C[2][4]` of `tm.h` as a flat array from row 0. With `[arg1][n]`, US uses other registers for the address and each block copy changes. JP matches with both forms, so one form is in the source. Also tried: a struct of four `s16` (US 594 and 791 differences, JP 0), and the type `s16 [8]` (US 0, JP 343 and 574). |
@@ -176,7 +176,7 @@ compiler's choices.
   table (alignment, [`matching.md`](matching.md) round 4).
 - `src/job/sm/800C7BFC.c`: an `if` with an empty first arm.
 - `src/job/vs/8009FCE0.c`: the two local tables `tblA` and `tblB` are
-  copied from the objects `D_8009D718` and `D_8009D748` (US; JP
+  copied from the objects `gStormArcShapesMedium` and `gStormArcShapesSmall` (US; JP
   `0x8009BB38` and `0x8009BB68`). The data is in `src/job/vs/data_files.c`.
   The retail code copies them with an alignment test, so the
   source probably has two local initialisers of a type with an

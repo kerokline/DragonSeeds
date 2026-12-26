@@ -89,35 +89,35 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
     o = i ^ 1;
     r = SHOT_LARGE_REACH(n);
     if (gShotFrame[i] == 0) {
-        D_800ED660[i] = 0;
-        D_800ED678[i] = 0;
-        D_800EDB00[i] = 0;
-        D_800EC6F4[i] = 0;
-        D_800ECA40[i] = (gFxOn[k][i] == 1) ? 13 : 10;
-        D_800EDB08[i].vx = gModelShotPos[i].vx;
-        D_800EDB08[i].vy = gModelShotPos[i].vy;
-        D_800EDB08[i].vz = gModelShotPos[i].vz;
+        gShotReturnHitFrame[i] = 0;
+        gShotHitFrame[i] = 0;
+        gShotReturning[i] = 0;
+        gShotReturnFrame[i] = 0;
+        gShotLength[i] = (gFxOn[k][i] == 1) ? 13 : 10;
+        gShotStartPos[i].vx = gModelShotPos[i].vx;
+        gShotStartPos[i].vy = gModelShotPos[i].vy;
+        gShotStartPos[i].vz = gModelShotPos[i].vz;
     } else if (gShotFrame[i] == 26) {
-        D_800EDB08[i].vx = -gModelReflectorPos[o].vx;
-        D_800EDB08[i].vy = gModelReflectorPos[o].vy;
-        D_800EDB08[i].vz = gModelReflectorPos[o].vz;
+        gShotStartPos[i].vx = -gModelReflectorPos[o].vx;
+        gShotStartPos[i].vy = gModelReflectorPos[o].vy;
+        gShotStartPos[i].vz = gModelReflectorPos[o].vz;
     }
-    tval = D_800C483C[gBattleState[2]];
+    tval = gShotLargeDistances[gBattleState[2]];
     if (gFxOn[k][i] == 1) {
-        vec[0] = -gModelHitPos[o].vx - D_800EDB08[i].vx;
+        vec[0] = -gModelHitPos[o].vx - gShotStartPos[i].vx;
         obj = gFighterModels[i];
-        vec[1] = gModelHitPos[o].vy - D_800EDB08[i].vy;
-        dz = (s16)tval - gModelHitPos[o].vz - D_800EDB08[i].vz;
-    } else if (D_800EDB00[i] == 0) {
-        vec[0] = gModelReflectorPos[o].vx - D_800EDB08[i].vx;
+        vec[1] = gModelHitPos[o].vy - gShotStartPos[i].vy;
+        dz = (s16)tval - gModelHitPos[o].vz - gShotStartPos[i].vz;
+    } else if (gShotReturning[i] == 0) {
+        vec[0] = gModelReflectorPos[o].vx - gShotStartPos[i].vx;
         obj = gFighterModels[i];
-        vec[1] = gModelReflectorPos[o].vy - D_800EDB08[i].vy;
-        dz = (s16)tval - gModelReflectorPos[o].vz - D_800EDB08[i].vz;
+        vec[1] = gModelReflectorPos[o].vy - gShotStartPos[i].vy;
+        dz = (s16)tval - gModelReflectorPos[o].vz - gShotStartPos[i].vz;
     } else {
-        vec[0] = -gModelHitPos[i].vx - D_800EDB08[i].vx;
+        vec[0] = -gModelHitPos[i].vx - gShotStartPos[i].vx;
         obj = gFighterModels[o];
-        vec[1] = gModelHitPos[i].vy - D_800EDB08[i].vy;
-        dz = (s16)tval - D_800EDB08[i].vz - gModelHitPos[i].vz;
+        vec[1] = gModelHitPos[i].vy - gShotStartPos[i].vy;
+        dz = (s16)tval - gShotStartPos[i].vz - gModelHitPos[i].vz;
     }
     if (dz < 0) {
         vec[2] = -dz;
@@ -180,18 +180,18 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         }
     }
     if (gFxOn[k][i] == 4) {
-        len = ((dist - r - r * sc170 / 4096) * (s16)s2) / D_800ECA40[i] + r;
-    } else if (gFxOn[k][i] == 2 && D_800EDB00[i] == 0) {
-        len = ((dist - r - r * sc170 / 4096) * (s16)s2) / D_800ECA40[i] + r;
+        len = ((dist - r - r * sc170 / 4096) * (s16)s2) / gShotLength[i] + r;
+    } else if (gFxOn[k][i] == 2 && gShotReturning[i] == 0) {
+        len = ((dist - r - r * sc170 / 4096) * (s16)s2) / gShotLength[i] + r;
     } else {
-        len = ((dist - r) * (s16)s2) / D_800ECA40[i] + r;
+        len = ((dist - r) * (s16)s2) / gShotLength[i] + r;
     }
 
     /* The main part: n < 6. */
     if (n < 6) {
         sx = gShotFrame[i];
         SetRotMatrix(&mF8);
-        SetTransMatrix(&D_800C4750);
+        SetTransMatrix(&gZeroTransMatrix);
         sv.vx = sv.vy = 0;
         sv.vz = len;
         RotTrans(&sv, &tr0, &flag);
@@ -200,22 +200,22 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         az = sx << 7;
         gFxRot.vz = az;
         RotMatrixYXZ(&gFxRot, &m118);
-        m118.t[0] = D_800EDB08[i].vx + tr0.vx;
-        m118.t[1] = D_800EDB08[i].vy + tr0.vy;
-        m118.t[2] = D_800EDB08[i].vz + tr0.vz;
-        scale.vx = scale.vy = D_800C711C[n];
-        scale.vz = D_800C711C[n] * sc170 / 4096;
+        m118.t[0] = gShotStartPos[i].vx + tr0.vx;
+        m118.t[1] = gShotStartPos[i].vy + tr0.vy;
+        m118.t[2] = gShotStartPos[i].vz + tr0.vz;
+        scale.vx = scale.vy = gShotLargeScales[n];
+        scale.vz = gShotLargeScales[n] * sc170 / 4096;
         ScaleMatrix(&m118, &scale);
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
         GsGetLw(obj->coord2, &lw);
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
-        e = &D_800C7564[n];
+        e = &gShotLargeMeshes[n];
         Fx_DrawMeshFlat(*e->pn, e->v, *e->pt, e->tri, e->tp[idx], *e->pq, e->quad, MESH_QP(e, idx), s3,
                       s3, s3);
         if (n < 3) {
-            gte_ldv0(&D_800C7108);
+            gte_ldv0(&gShotLargeOrigin);
             gte_rtps();
             gte_stsxy(xy);
             gte_stsz(&z);
@@ -248,16 +248,16 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         gFxRot.vx = -fp;
         gFxRot.vz = rz;
         RotMatrixYXZ(&gFxRot, &m118);
-        m118.t[0] = D_800EDB08[i].vx;
-        m118.t[1] = D_800EDB08[i].vy;
-        m118.t[2] = D_800EDB08[i].vz;
+        m118.t[0] = gShotStartPos[i].vx;
+        m118.t[1] = gShotStartPos[i].vy;
+        m118.t[2] = gShotStartPos[i].vz;
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
         GsGetLw(obj->coord2, &lw);
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
-        if (gFxOn[k][i] == 2 && D_800EDB00[i] == 0) {
-            hh = ((dist - r * 2) * (s16)s2) / D_800ECA40[i] - 600;
+        if (gFxOn[k][i] == 2 && gShotReturning[i] == 0) {
+            hh = ((dist - r * 2) * (s16)s2) / gShotLength[i] - 600;
         } else {
             hh = len - r - 600;
         }
@@ -271,17 +271,17 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
 
         m118 = mF8;
         SetRotMatrix(&m118);
-        SetTransMatrix(&D_800C4750);
-        if (gFxOn[k][i] == 2 && D_800EDB00[i] == 0) {
-            sv.vz = ((dist - r * 2) * (s16)s2) / D_800ECA40[i] + r;
+        SetTransMatrix(&gZeroTransMatrix);
+        if (gFxOn[k][i] == 2 && gShotReturning[i] == 0) {
+            sv.vz = ((dist - r * 2) * (s16)s2) / gShotLength[i] + r;
         } else {
             sv.vz = len;
         }
         sv.vx = sv.vy = 0;
         RotTrans(&sv, &tr0, &flag);
-        m118.t[0] = D_800EDB08[i].vx + tr0.vx;
-        m118.t[1] = D_800EDB08[i].vy + tr0.vy;
-        m118.t[2] = D_800EDB08[i].vz + tr0.vz;
+        m118.t[0] = gShotStartPos[i].vx + tr0.vx;
+        m118.t[1] = gShotStartPos[i].vy + tr0.vy;
+        m118.t[2] = gShotStartPos[i].vz + tr0.vz;
         scale.vx = scale.vy = scale.vz = 0x2000;
         ScaleMatrix(&m118, &scale);
         obj->coord2->coord = m118;
@@ -289,17 +289,17 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         GsGetLw(obj->coord2, &lw);
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
-        Fx_DrawMeshFlat(D_800CB3D0, D_800CB3E0, D_800CB5E8, D_800CB5F0, D_800CB650[idx], D_800CB660,
-                      D_800CB670, D_800CB7F0[idx], s4, s4, s4);
+        Fx_DrawMeshFlat(gShotStormBallVertCount, gShotStormBallVerts, gShotStormBallTriCount, gShotStormBallTris, gShotStormBallTriPrims[idx], gShotStormBallQuadCount,
+                      gShotStormBallQuads, gShotStormBallQuadPrims[idx], s4, s4, s4);
     }
     if (n >= 3 && n < 6) {
         m118 = mF8;
         scale.vx = scale.vy = 0x1000;
-        scale.vz = (s16)len - D_800C7624[n - 3] * sc170 / 4096;
+        scale.vz = (s16)len - gShotLargeInsets[n - 3] * sc170 / 4096;
         ScaleMatrix(&m118, &scale);
-        m118.t[0] = D_800EDB08[i].vx;
-        m118.t[1] = D_800EDB08[i].vy;
-        m118.t[2] = D_800EDB08[i].vz;
+        m118.t[0] = gShotStartPos[i].vx;
+        m118.t[1] = gShotStartPos[i].vy;
+        m118.t[2] = gShotStartPos[i].vz;
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
         GsGetLw(obj->coord2, &lw);
@@ -310,7 +310,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
     }
     if (n >= 3 && n < 5) {
         SetRotMatrix(&mD8);
-        SetTransMatrix(&D_800C4750);
+        SetTransMatrix(&gZeroTransMatrix);
         sv.vx = sv.vy = 0;
         sv.vz = len;
         RotTrans(&sv, &trA, &flag);
@@ -323,7 +323,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
             RotTrans(&sv, &trC, &flag);
         }
         m118 = mF8;
-        pos = &D_800EDB08[i];
+        pos = &gShotStartPos[i];
         m118.t[0] = pos->vx + trA.vx;
         m118.t[1] = pos->vy + trA.vy;
         m118.t[2] = pos->vz + trA.vz;
@@ -334,7 +334,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         GsSetLsMatrix(&lw);
         if (n == 3) {
             col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
-            Fx_DrawRing16(D_800CA390, D_800CA350[idx], col);
+            Fx_DrawRing16(gShotFireLargeRingVerts1, gShotLargeRingPrims1[idx], col);
             m118.t[0] = pos->vx + trB.vx;
             m118.t[1] = pos->vy + trB.vy;
             m118.t[2] = pos->vz + trB.vz;
@@ -343,7 +343,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
             GsGetLw(obj->coord2, &lw);
             GsGetLs(obj->coord2, &lw);
             GsSetLsMatrix(&lw);
-            Fx_DrawRing8(D_800CA490, D_800CA360[idx], col);
+            Fx_DrawRing8(gShotFireLargeRingVerts2, gShotLargeRingPrims2[idx], col);
             m118.t[0] = pos->vx + trC.vx;
             m118.t[1] = pos->vy + trC.vy;
             m118.t[2] = pos->vz + trC.vz;
@@ -352,28 +352,28 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
             GsGetLw(obj->coord2, &lw);
             GsGetLs(obj->coord2, &lw);
             GsSetLsMatrix(&lw);
-            Fx_DrawRing8(D_800CA590, D_800CA370[idx], col);
+            Fx_DrawRing8(gShotFireLargeRingVerts3, gShotLargeRingPrims3[idx], col);
         } else {
             col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
-            Fx_DrawRing8(D_800CAB10, D_800CA350[idx], col);
-            Fx_DrawRing8(D_800CAC10, D_800CA360[idx], col);
+            Fx_DrawRing8(gShotAquaLargeRingVerts1, gShotLargeRingPrims1[idx], col);
+            Fx_DrawRing8(gShotAquaLargeRingVerts2, gShotLargeRingPrims2[idx], col);
         }
     }
 
     /* Ring parts (loop 1). */
-    if (D_800C7134[n] != 0) {
-        cnt = D_800C7134[n];
+    if (gShotStormPartCounts[n] != 0) {
+        cnt = gShotStormPartCounts[n];
         if (n == 2) {
-            tab = D_800C7148;
+            tab = gShotStorm10Parts;
         } else if (n == 5) {
-            tab = D_800C72C4;
+            tab = gShotStormLargeParts;
         } else {
-            tab = D_800C73A4;
+            tab = gShotStorm9Parts;
         }
         m118 = mD8;
-        m118.t[0] = D_800EDB08[i].vx;
-        m118.t[1] = D_800EDB08[i].vy;
-        m118.t[2] = D_800EDB08[i].vz;
+        m118.t[0] = gShotStartPos[i].vx;
+        m118.t[1] = gShotStartPos[i].vy;
+        m118.t[2] = gShotStartPos[i].vz;
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
         GsGetLw(obj->coord2, &lw);
@@ -388,7 +388,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
                 u -= 26;
             }
             t3 = tab[j].b1;
-            t1 = (s16)(u - tab[j].b0 * D_800ECA40[i] / 13);
+            t1 = (s16)(u - tab[j].b0 * gShotLength[i] / 13);
             if (t1 >= 0 && t1 < t3) {
                 s3 = ((t3 - t1) << 7) / t3;
                 p = &gShotStormPrims[idx][j];
@@ -408,10 +408,10 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
                 gte_stsxy(&p->x3);
                 gte_stsz(&sz1);
                 ix = (t1 + tab[j].b3) % 5;
-                *(u16 *)&p->u0 = D_800C4790[ix][0];
-                *(u16 *)&p->u1 = D_800C4790[ix][1];
-                *(u16 *)&p->u2 = D_800C4790[ix][2];
-                *(u16 *)&p->u3 = D_800C4790[ix][3];
+                *(u16 *)&p->u0 = gStormUvFrames[ix][0];
+                *(u16 *)&p->u1 = gStormUvFrames[ix][1];
+                *(u16 *)&p->u2 = gStormUvFrames[ix][2];
+                *(u16 *)&p->u3 = gStormUvFrames[ix][3];
                 c4 = (s16)s3;
                 *(u32 *)&p->r0 = 0x2E000000 | (c4 << 16) | (c4 << 8) | c4;
                 z = (sz0 * 3 + sz1) / 256;
@@ -427,17 +427,17 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
     if (n - 6 < 2U || (n == 8 && gShotFrame[i] < 36)) {
         s16 st2;
 
-        D_800C9320 = D_800C78D4[n - 6];
+        gShot9CurPuffs = gShot9PuffTables[n - 6];
         st2 = gShotFrame[i];
         u = st2;
-        cnt = D_800C78E0[n - 6];
+        cnt = gShot9PuffCounts[n - 6];
         if (st2 >= 27) {
             u -= 26;
         }
         m118 = mD8;
-        m118.t[0] = D_800EDB08[i].vx;
-        m118.t[1] = D_800EDB08[i].vy;
-        m118.t[2] = D_800EDB08[i].vz;
+        m118.t[0] = gShotStartPos[i].vx;
+        m118.t[1] = gShotStartPos[i].vy;
+        m118.t[2] = gShotStartPos[i].vz;
         obj->coord2->coord = m118;
         obj->coord2->flg = 0;
         GsGetLw(obj->coord2, &lw);
@@ -446,30 +446,30 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         for (j = 0; j < cnt; j++) {
             s16 t0;
             s32 a2;
-            sx = u - (D_800C9320[j].b0 * D_800ECA40[i]) / 128;
-            if (D_800EDB00[i] != 0) {
-                t3 = (s16)D_800C9320[j].b2 / 8;
-                t0 = D_800C9320[j].b1 * 10 / 128;
+            sx = u - (gShot9CurPuffs[j].b0 * gShotLength[i]) / 128;
+            if (gShotReturning[i] != 0) {
+                t3 = (s16)gShot9CurPuffs[j].b2 / 8;
+                t0 = gShot9CurPuffs[j].b1 * 10 / 128;
             } else {
-                t3 = D_800C78E8[gFxOn[k][i] - 1] * D_800C9320[j].b2 / 128;
-                t0 = D_800C78E4[gFxOn[k][i] - 1] * D_800C9320[j].b1 / 128;
+                t3 = gShot9PuffLives[gFxOn[k][i] - 1] * gShot9CurPuffs[j].b2 / 128;
+                t0 = gShot9PuffFades[gFxOn[k][i] - 1] * gShot9CurPuffs[j].b1 / 128;
             }
             if (sx >= 0 && sx <= t3) {
-                p = &D_800CB810[idx][j];
-                sv.vx = D_800C9320[j].b6;
-                if (gFxOn[k][i] == 1 || D_800EDB00[i] == 1) {
-                    sv.vz = (dist * D_800C9320[j].e4) / 4096;
+                p = &gShot9PuffPrims[idx][j];
+                sv.vx = gShot9CurPuffs[j].b6;
+                if (gFxOn[k][i] == 1 || gShotReturning[i] == 1) {
+                    sv.vz = (dist * gShot9CurPuffs[j].e4) / 4096;
                 } else {
-                    sv.vz = ((dist - D_800C9320[j].b8 * 2) * D_800C9320[j].e4) / 4096;
+                    sv.vz = ((dist - gShot9CurPuffs[j].b8 * 2) * gShot9CurPuffs[j].e4) / 4096;
                 }
                 if (sx < t0) {
-                    sv.vy = D_800C9320[j].b7;
+                    sv.vy = gShot9CurPuffs[j].b7;
                     sc = 0x1000;
                     p->r0 = p->g0 = p->b0 = 0x80;
                 } else {
                     s32 q;
                     q = ((t3 - sx) << 7) / (t3 - t0);
-                    sv.vy = D_800C9320[j].b7 + D_800C9320[j].b9 * (sx - t0);
+                    sv.vy = gShot9CurPuffs[j].b7 + gShot9CurPuffs[j].b9 * (sx - t0);
                     sc = 0x1000 - ((sx - t0) << 7);
                     p->r0 = p->g0 = p->b0 = q;
                 }
@@ -477,7 +477,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
                 gte_rtps();
                 gte_stsxy(xy);
                 gte_stsz(&z);
-                a2 = (D_800C9320[j].b8 * 500) / (z / 4 + 500);
+                a2 = (gShot9CurPuffs[j].b8 * 500) / (z / 4 + 500);
                 if (n == 6) {
                     d2 = ((s16)a2 * sc) / 4096;
                     p->x0 = xy[0] - (s16)d2 / 2;
@@ -488,13 +488,13 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
                     p->y2 = xy[1] + d2;
                     p->x3 = xy[0] + d2;
                     p->y3 = xy[1] + d2;
-                    ix = (sx + D_800C9320[j].b3) % 8;
+                    ix = (sx + gShot9CurPuffs[j].b3) % 8;
                     p->clut = 0x3C1C;
                     p->tpage = 0x27;
-                    *(u16 *)&p->u0 = D_800C47F8[ix][0];
-                    *(u16 *)&p->u1 = D_800C47F8[ix][1];
-                    *(u16 *)&p->u2 = D_800C47F8[ix][2];
-                    *(u16 *)&p->u3 = D_800C47F8[ix][3];
+                    *(u16 *)&p->u0 = gFireUvFrames[ix][0];
+                    *(u16 *)&p->u1 = gFireUvFrames[ix][1];
+                    *(u16 *)&p->u2 = gFireUvFrames[ix][2];
+                    *(u16 *)&p->u3 = gFireUvFrames[ix][3];
                 } else if (n == 7) {
                     p->x0 = xy[0] - a2;
                     p->x1 = xy[0] + a2;
@@ -504,11 +504,11 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
                     p->y2 = xy[1] + a2;
                     p->x3 = xy[0] + a2;
                     p->y3 = xy[1] + a2;
-                    ix = (sx + D_800C9320[j].b3) % 8;
-                    *(u16 *)&p->u0 = D_800C47B8[ix][2];
-                    *(u16 *)&p->u1 = D_800C47B8[ix][3];
-                    *(u16 *)&p->u2 = D_800C47B8[ix][0];
-                    *(u16 *)&p->u3 = D_800C47B8[ix][1];
+                    ix = (sx + gShot9CurPuffs[j].b3) % 8;
+                    *(u16 *)&p->u0 = gAquaUvFrames[ix][2];
+                    *(u16 *)&p->u1 = gAquaUvFrames[ix][3];
+                    *(u16 *)&p->u2 = gAquaUvFrames[ix][0];
+                    *(u16 *)&p->u3 = gAquaUvFrames[ix][1];
                 } else {
                     p->x0 = xy[0] - a2;
                     p->x1 = xy[0] + a2;
@@ -518,11 +518,11 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
                     p->y2 = xy[1] + a2;
                     p->x3 = xy[0] + a2;
                     p->y3 = xy[1] + a2;
-                    ix = (sx * 7 + D_800C9320[j].b3) % 5;
-                    *(u16 *)&p->u0 = D_800C4790[ix][1];
-                    *(u16 *)&p->u1 = D_800C4790[ix][3];
-                    *(u16 *)&p->u2 = D_800C4790[ix][0];
-                    *(u16 *)&p->u3 = D_800C4790[ix][2];
+                    ix = (sx * 7 + gShot9CurPuffs[j].b3) % 5;
+                    *(u16 *)&p->u0 = gStormUvFrames[ix][1];
+                    *(u16 *)&p->u1 = gStormUvFrames[ix][3];
+                    *(u16 *)&p->u2 = gStormUvFrames[ix][0];
+                    *(u16 *)&p->u3 = gStormUvFrames[ix][2];
                 }
                 z = z >> 6;
                 if (gFxOn[k][i] == 1 || (gFxOn[k][i] == 2 && gShotFrame[i] >= 27)) {
@@ -541,32 +541,32 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
     /* Rings (loop 3). */
     if (n < 6) {
         for (j = 0; j < 3; j++) {
-            sx = (u16)gShotFrame[i] - (gShotFrame[i] < 26 ? D_800C7100[j][0] : (s16)(D_800C7100[j][0] + 26));
-            t3 = D_800C7100[j][1];
+            sx = (u16)gShotFrame[i] - (gShotFrame[i] < 26 ? gShotLargeRingTimes[j][0] : (s16)(gShotLargeRingTimes[j][0] + 26));
+            t3 = gShotLargeRingTimes[j][1];
             w = sx;
             if (w >= 0 && w < t3) {
                 SetRotMatrix(&mD8);
-                SetTransMatrix(&D_800C4750);
+                SetTransMatrix(&gZeroTransMatrix);
                 sv.vx = sv.vy = 0;
-                sv.vz = (dist * D_800C7100[j][0]) / D_800ECA40[i];
+                sv.vz = (dist * gShotLargeRingTimes[j][0]) / gShotLength[i];
                 RotTrans(&sv, &tr0, &flag);
                 d3 = (w * 3 * 2048) / t3;
                 m118 = mD8;
                 scale.vz = 0x1000;
                 scale.vx = scale.vy = d3 + 0x1000;
                 ScaleMatrix(&m118, &scale);
-                m118.t[0] = D_800EDB08[i].vx + tr0.vx;
-                m118.t[1] = D_800EDB08[i].vy + tr0.vy;
-                m118.t[2] = D_800EDB08[i].vz + tr0.vz;
+                m118.t[0] = gShotStartPos[i].vx + tr0.vx;
+                m118.t[1] = gShotStartPos[i].vy + tr0.vy;
+                m118.t[2] = gShotStartPos[i].vz + tr0.vz;
                 obj->coord2->coord = m118;
                 obj->coord2->flg = 0;
                 GsGetLw(obj->coord2, &lw);
                 GsGetLs(obj->coord2, &lw);
                 GsSetLsMatrix(&lw);
                 {
-                    s32 w1 = D_800C4A84[n][1] * (t3 - w) / t3;
-                    s32 w2 = D_800C4A84[n][2] * (t3 - w) / t3;
-                    s32 w0 = D_800C4A84[n][0] * (t3 - w) / t3;
+                    s32 w1 = gShotLargeRingColors[n][1] * (t3 - w) / t3;
+                    s32 w2 = gShotLargeRingColors[n][2] * (t3 - w) / t3;
+                    s32 w0 = gShotLargeRingColors[n][0] * (t3 - w) / t3;
                     col = 0x2E000000 | (w2 << 16) | (w1 << 8) | w0;
                 }
                 Fx_DrawRing16(gShotRingVerts, (u8 *)gShotRingPrims[idx] + j * 640, col);
@@ -581,11 +581,11 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
     {
         gShotFrame[i]++;
     }
-    if (gShotFrame[i] >= D_800C70F4[gFxOn[k][i]]) {
+    if (gShotFrame[i] >= gShotLargeEndFrames[gFxOn[k][i]]) {
         gFxOn[k][i] = 0;
         gFxDone[k][i] = 1;
     }
     if (gShotFrame[i] >= 26) {
-        D_800EDB00[i] = 1;
+        gShotReturning[i] = 1;
     }
 }

@@ -19,7 +19,7 @@ void NewGame_LoadPictures(void) {
 
     FntLoad(0x380, 0x100);
     SetDumpFnt(FntOpen(0x10 - gScreenCenterX, 0x10 - gScreenCenterY, 0x100, 0xC8, 0, 0x200));
-    File_Load(D_8009DC94, PS1_ADDR(0x80160000));
+    File_Load(gNewGamePicturesFile, PS1_ADDR(0x80160000));
     for (i = 0; i < 3; i++) {
         base = PS1_ADDR(0x80160000);
         ofs = ((s32 *)(base + 4))[i];
@@ -33,8 +33,8 @@ void NewGame_LoadPictures(void) {
         base = PS1_ADDR(0x80160000);
         ofs = ((s32 *)(base + 4))[i];
         Lzss_Decode(ofs + base, PS1_ADDR(0x80120000), 0);
-        Tim_LoadAt(PS1_ADDR(0x80120000), D_800AFD3C[i].x, D_800AFD3C[i].y, D_800AFD3C[i].w, D_800AFD3C[i].h);
+        Tim_LoadAt(PS1_ADDR(0x80120000), gNewGamePicturePlaces[i].x, gNewGamePicturePlaces[i].y, gNewGamePicturePlaces[i].w, gNewGamePicturePlaces[i].h);
         DrawSync(0);
     }
-    File_Load(D_8009DCA0, PS1_ADDR(0x80160000));
+    File_Load(gNewGameScenesFile, PS1_ADDR(0x80160000));
 }

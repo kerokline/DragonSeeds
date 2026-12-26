@@ -277,7 +277,7 @@ cmake --build build/native/gcc
   work is one struct now, `LzssWork` at `gLzssWork` (US `0x8008AA98`, JP
   `0x80092160`). A host test decoded 200 invented streams with the
   sanitizers, with 0 differences.
-- **`D_800C4750`** (VS, US `0x800C4750`, JP `0x800C2878`) is one `MATRIX` of
+- **`gZeroTransMatrix`** (VS, US `0x800C4750`, JP `0x800C2878`) is one `MATRIX` of
   0x20 bytes. It was a `VECTOR` and an object of unknown type.
   `SetTransMatrix` reads offsets 0x14 to 0x1C of it (US library asm,
   `psyq/libgte/mtx_12.s`).
@@ -666,7 +666,7 @@ python3 tools/native/gpulog.py build/native/movie-us.txt build/native/gpu-us.log
 | US | 22 | 139 | 4 | 0 |
 | JP | 22 | 139 | 2 | 0 |
 
-- `Movie_Start` finds its file by a name in the data of DM (`D_8009DD0C`). The program
+- `Movie_Start` finds its file by a name in the data of DM (`gMovieFile`). The program
   comes to `DecDCTReset` only if that name is correct. So DM runs with its data.
 - `image_sha1` agrees with the SHA-1 of the file on the disc for the seven overlays of each
   disc.
@@ -1438,7 +1438,7 @@ python3 tools/native/state.py build/native/demo-us.nat build/native/demo-us.emu
 
 - The two demo runs also have 0 such objects with GCC and with clang in WSL.
 - **A difference that the GPU words do not show.** Effect 3 of `JOB/VS.X` `0x8009FCE0` reads the
-  entry -1 of `D_800C6944` for a point that is dead. The PS1 and a host have different bytes
+  entry -1 of `gWaitPartSpeedScales` for a point that is dead. The PS1 and a host have different bytes
   there, so the dead points move differently. The game does not draw them.
   [`DIVERGENCE.md`](DIVERGENCE.md) has it.
 - **The filler objects of the BSS** (`gUnused_*`) are in the compare. They agree in all runs.
@@ -1601,12 +1601,12 @@ needs the card of `--player 11` in slot 2. The first lines of each input file gi
 - **Two reads past the end of a table** can give another result on a host. The sanitizers found
   them: `DLG_NEXT_PAGE` (the forest, US) and `SHOT_LARGE_*` (a large shot of a battle).
   [`DIVERGENCE.md`](DIVERGENCE.md), section 2, has them. The PS1 build still matches.
-- **One new rule in `state.py`.** The effect memory of VS (`D_800CB870`) can hold `POLY_GT3`
+- **One new rule in `state.py`.** The effect memory of VS (`gFxPrimPool`) can hold `POLY_GT3`
   packets, so the tool now knows their links. The test `state-compare` has cases for it.
 - **One new row in `state_expected.txt`**: one more byte after the zero of a file name of 16
   letters, in the directory of the card in slot 2.
 - **The other reports of the sanitizers** are known, or they stay inside the same table:
-  `800B4E2C.c:224`, `800A6804.c:196`, and `8009FCE0.c` (`D_800C5A8C`).
+  `800B4E2C.c:224`, `800A6804.c:196`, and `8009FCE0.c` (`gShotTrailPaths`).
 - **All older runs** give the same results with the new program. All 91 tests pass with GCC and
   clang in WSL, and all 95 on Windows, for the two discs. `make` gives the retail bytes for all 8
   images of each disc.

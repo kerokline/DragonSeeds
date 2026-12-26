@@ -33,8 +33,8 @@ void Fx_InitAquaShotParts(s16 arg0, u8 *arg1) {
         Fx_ReadUvSingle();
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 50; j++) {
-                D_800ED778[arg0 * 2 + i][k][j].tag = 0x09000000;
-                p = (Prim *)&D_800ED778[arg0 * 2 + i][k][j];
+                gAquaShotPrims[arg0 * 2 + i][k][j].tag = 0x09000000;
+                p = (Prim *)&gAquaShotPrims[arg0 * 2 + i][k][j];
                 p->rgbc = 0x2E808080;
                 gFxCurPrim = p;
                 p->uv0 = gFxUvSingle[2] + (gFxUvSingle[3] << 8) + (gFxUvSingle[0] << 16);

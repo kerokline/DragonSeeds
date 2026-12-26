@@ -145,7 +145,7 @@ State word `0x8008A960`. Table `D_8005232C`, 11 entries:
 
 | State | Function | What it is |
 |---|---|---|
-| 0 | DM `0x800A713C` | Sets state `D_800AFCC4[gTitleItem & 1]`: 6 when the title item was 0 (load), 1 when it was 1 (new game) |
+| 0 | DM `0x800A713C` | Sets state `gStoryStartWords[gTitleItem & 1]`: 6 when the title item was 0 (load), 1 when it was 1 (new game) |
 | 1 | DM `0x800A35B4` | The first scenes of a new game ([`game-start.md`](game-start.md)). Ends with state 2 |
 | 2 | `0x8001BA18` (exe) | Load `VS.X` |
 | 3 | `0x8001BA70` (exe) | Run the battle, then state 4 |

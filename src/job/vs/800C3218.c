@@ -5,8 +5,8 @@ void Fx_RunSequences(void) {
     for (gFxSeqFighter = 0; gFxSeqFighter < 2; gFxSeqFighter++) {
         if (gFxSeq[gFxSeqFighter] != -1) {
             gFxFrame[gFxSeqFighter]++;
-            D_800EE0C8 = gFxSeqFuncs[*(u8 *)&gFxSeq[gFxSeqFighter]];
-            D_800EE0C8();
+            gFxSeqFunc = gFxSeqFuncs[*(u8 *)&gFxSeq[gFxSeqFighter]];
+            gFxSeqFunc();
         }
     }
 }

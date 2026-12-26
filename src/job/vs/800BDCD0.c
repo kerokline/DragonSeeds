@@ -56,14 +56,14 @@ void Battle_EndTwoPlayerDraw(void) {
                 }
                 gCamOrbitMotion = 0;
 #ifdef VERSION_JP
-                gCamMode = D_800C8F14[gFighterStats[gBattleState[23]].unk38][gFighterStats[gBattleState[23]].unk3C] + gBattleState[23];
+                gCamMode = gDefeatCamModes[gFighterStats[gBattleState[23]].unk38][gFighterStats[gBattleState[23]].unk3C] + gBattleState[23];
 #else
-                gCamMode = D_800C8F14[0][gFighterStats[gBattleState[23]].unk3C + gFighterStats[gBattleState[23]].unk38 * 11] + gBattleState[23];
+                gCamMode = gDefeatCamModes[0][gFighterStats[gBattleState[23]].unk3C + gFighterStats[gBattleState[23]].unk38 * 11] + gBattleState[23];
 #endif
                 gCamOrbit.rot.vx = 0xC0;
-                gCamOrbit.rot.vy = D_800C8F84[gBattleState[23]];
+                gCamOrbit.rot.vy = gDefeatCamYaws[gBattleState[23]];
                 Fighter_SetAnim(gBattleState[23], 8);
-                gSeRequest[gBattleState[23]] = D_800C8E5C[gBattleState[23]];
+                gSeRequest[gBattleState[23]] = gDefeatSounds[gBattleState[23]];
             }
         }
         if (gBattleState[20] >= 5 && BDCD0_SKIP_PAD) {

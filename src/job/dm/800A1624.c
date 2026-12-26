@@ -12,7 +12,7 @@
 #define NAME_SIZE 0x10
 #define PAD_OK 0x20
 #define PAD_BACK 0x40
-#define BLANK_TEXT D_8009DCAC /* JP has one copy of this text, US has two */
+#define BLANK_TEXT gBlankNameString /* JP has one copy of this text, US has two */
 #define GLYPH_W 12
 #define ROW_X 0x80
 #define ASK_X 0x34
@@ -24,11 +24,11 @@
 #define NAME_SIZE 20
 #define PAD_OK 0x40
 #define PAD_BACK 0x10
-#define BLANK_TEXT D_8009D9BC
+#define BLANK_TEXT gBlankSaveTitle
 #define GLYPH_W 8
 #define ROW_X 0x78
 #define ASK_X 0x38
-#define DRAW_STATE D_800C2568
+#define DRAW_STATE gLoadGameDrawStep
 #endif
 
 s32 Card_Sync(void);
@@ -105,8 +105,8 @@ void LoadGame_Run(void) {
         }
         break;
     case 3:
-        D_800C2570 = 0;
-        D_800C256C = 0;
+        gLoadGamePollCount = 0;
+        gLoadGameReadRetried = 0;
         gDmSteps[0]++;
     case 4:
         Card_Update(gCardRequest);
@@ -167,7 +167,7 @@ void LoadGame_Run(void) {
         j = 0;
         gCardRequest.unk0 = port;
         for (i = 0; i < gCardPort[port].unk18; i++) {
-            if (strncmp(&gCardDir[port][i], D_8009D964, 12) == 0) {
+            if (strncmp(&gCardDir[port][i], gSaveFilePrefix, 12) == 0) {
                 gCardFileDirIndex[port][j] = i;
                 j++;
             }
@@ -179,13 +179,13 @@ void LoadGame_Run(void) {
     case 6:
         if (gDmVars[3] == 0) {
             Card_Update(gCardRequest);
-            if (D_800C2570 < 4) {
-                printf(D_8009D9B0, D_800C2570);
+            if (gLoadGamePollCount < 4) {
+                printf(gLoadGamePollFormat, gLoadGamePollCount);
                 gCardPort[port].unk1C = 5;
                 gDmSteps[0] = 4;
                 gLoadGameMessage[0] = 0;
                 gLoadGameMessage[1] = 0;
-                D_800C2570++;
+                gLoadGamePollCount++;
             } else {
                 gLoadGameMessage[0] = 3;
                 gLoadGameMessage[1] = 1;
@@ -221,8 +221,8 @@ void LoadGame_Run(void) {
         case 8:
             break;
         default:
-            if (D_800C256C == 0) {
-                D_800C256C = 1;
+            if (gLoadGameReadRetried == 0) {
+                gLoadGameReadRetried = 1;
                 gDmSteps[0] = 4;
             } else {
                 gDmSteps[0] = 0x11;
@@ -267,11 +267,11 @@ void LoadGame_Run(void) {
             }
         }
         for (i = 0; i < 4; i++) {
-            Text_DrawGlyph(D_800B0AEC[i], i * 8 + 0x30, 0x58, 3);
+            Text_DrawGlyph(gCardSlotLabel[i], i * 8 + 0x30, 0x58, 3);
         }
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        gSprites[0].u = D_800B0AF4[1].unk0;
-        gSprites[0].v = D_800B0AF4[1].unk2;
+        gSprites[0].u = gDigitUv[1].unk0;
+        gSprites[0].v = gDigitUv[1].unk2;
         GsSortSprite(&gSprites[0], &gOt0[gActiveBuffer], 3);
         if (gDmVars[1] > 0) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x40, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
@@ -364,15 +364,15 @@ void LoadGame_Run(void) {
             for (i = 0; i < NAME_SIZE; i++) {
                 gSaveTitleName[0][i] = gSave[0].title[i + NAME_OFFSET];
             }
-            printf(D_8009D9D4, gSession[0].unk4C);
-            printf(D_8009D9E4, gSaveTitleName);
+            printf(gLoadFirstFileFormat, gSession[0].unk4C);
+            printf(gLoadFirstNameFormat, gSaveTitleName);
             sum = 0;
             p = gSave[0].magic;
             for (i = 0; i < gCardRequest.unk28 - 1; i++) {
                 sum += *p++;
             }
             b = *p;
-            printf(D_8009D9F4, sum, b);
+            printf(gLoadFirstSumFormat, sum, b);
             if (sum == b) {
                 gDmSteps[0] = 0x64;
             } else {
@@ -382,7 +382,7 @@ void LoadGame_Run(void) {
         case 8:
             break;
         default:
-            printf(D_8009DA04);
+            printf(gLoadFirstErrorText);
             gDmSteps[0] = 0xF;
             break;
         }
@@ -416,15 +416,15 @@ void LoadGame_Run(void) {
             for (i = 0; i < NAME_SIZE; i++) {
                 gSaveTitleName[0][i] = gSave[0].title[i + NAME_OFFSET];
             }
-            printf(D_8009DA10, gSession[0].unk4C);
-            printf(D_8009DA20, gSaveTitleName);
+            printf(gLoadSecondFileFormat, gSession[0].unk4C);
+            printf(gLoadSecondNameFormat, gSaveTitleName);
             sum = 0;
             p = gSave[0].magic;
             for (i = 0; i < gCardRequest.unk28 - 1; i++) {
                 sum += *p++;
             }
             b = *p;
-            printf(D_8009DA30, sum, b);
+            printf(gLoadSecondSumFormat, sum, b);
             if (sum == b) {
                 gDmSteps[0] = 0x64;
             } else {
@@ -436,7 +436,7 @@ void LoadGame_Run(void) {
             gLoadGameMessage[1] = 0;
             break;
         default:
-            printf(D_8009DA40);
+            printf(gLoadSecondErrorText);
             gDmSteps[0] = 0x11;
             break;
         }
@@ -501,7 +501,7 @@ void LoadGame_Run(void) {
     default:
         gOptions = gSave[0].unkFE7;
         gSoundOptions = gSave[0].unkFE3;
-        gMode.w = D_800AFCA4;
+        gMode.w = gModeWordStory;
         break;
     }
     gTitleGlowFrame++;
@@ -511,7 +511,7 @@ void LoadGame_Run(void) {
     Title_DrawItemFrame(1, 0x20, 0x28, gTitleItemRects[6]);
     Sprite_Set(6, 0, 0x340, 0, 0x50000000, 0x20, 0x28, gTitleItemRects[2], gTitleItemRects[3], gTitleItemRects[4], gTitleItemRects[5], 0x3A0, 0x1E0);
     GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
-    tbl = D_800B09F4[gLoadGameMessage[0]];
+    tbl = gLoadGameTexts[gLoadGameMessage[0]];
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (j = 0; j < 3; j++) {
         for (i = 0; i < MSG_LEN; i++) {
@@ -521,19 +521,19 @@ void LoadGame_Run(void) {
     if (gLoadGameMessage[1] == 0) {
         for (j = 0; j < 2; j++) {
             for (i = 0; i < HELP_LEN; i++) {
-                Text_DrawGlyph(D_800B092C[j][i], i * GLYPH_W + ROW_X, j * 16 + 0x58, 0x20001);
+                Text_DrawGlyph(gLoadGameKeepCardText[j][i], i * GLYPH_W + ROW_X, j * 16 + 0x58, 0x20001);
             }
         }
     }
 #ifndef VERSION_JP
     if (gPadPaused == 0) {
-        D_800C2568 = gDmSteps[0];
+        gLoadGameDrawStep = gDmSteps[0];
     }
 #endif
     if (DRAW_STATE >= 11 && DRAW_STATE != 0x11 && DRAW_STATE != 0x14 && DRAW_STATE != 0x15 && DRAW_STATE != 0x16) {
         for (j = 0; j < 2; j++) {
             for (i = 0; i < ASK_LEN; i++) {
-                Text_DrawGlyph(D_800B098C[j][i], i * GLYPH_W + ASK_X, j * 16 + 0xC0, 0x20001);
+                Text_DrawGlyph(gLoadGameSaveHelpText[j][i], i * GLYPH_W + ASK_X, j * 16 + 0xC0, 0x20001);
             }
         }
     }
@@ -568,11 +568,11 @@ void LoadGame_Run(void) {
             }
         }
         for (i = 0; i < 4; i++) {
-            Text_DrawGlyph(D_800B0AEC[i], i * 8 + 0x28, 0x58, 3);
+            Text_DrawGlyph(gCardSlotLabel[i], i * 8 + 0x28, 0x58, 3);
         }
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
-        gSprites[0].u = D_800B0AF4[1].unk0;
-        gSprites[0].v = D_800B0AF4[1].unk2;
+        gSprites[0].u = gDigitUv[1].unk0;
+        gSprites[0].v = gDigitUv[1].unk2;
         GsSortSprite(&gSprites[0], &gOt0[gActiveBuffer], 3);
         if (gDmVars[1] > 0) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x3C, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);

@@ -56,7 +56,7 @@ void Battle_EndOnePlayerWin(void) {
         gModelCoords[0].coord.t[2] -= gModelCoords[5].coord.t[2];
     }
     if (gFighterAnim[0].unk0 == 9 && gFighterAnim[0].unk4 == 0x13) {
-        gSeRequest[0] = D_800C8E6C[0];
+        gSeRequest[0] = gVictorySounds[0];
     }
 #ifndef VERSION_JP
     GsSortFastSprite(&gSprites[8], &gOt0[gActiveBuffer], 1);

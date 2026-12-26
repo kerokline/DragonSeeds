@@ -61,10 +61,10 @@ void Fx_InitShotStormLarge(s32 arg0, u8 *arg1) {
     base = gFxPrimAlloc;
     for (i = 0; i < 2; i++) {
         k = arg0 * 2 + i;
-        D_800CB220[k] = base + i * 0x200;
-        D_800CB3C0[k] = base + 0x400 + i * 0x780;
-        D_800CB650[k] = (POLY_FT3 *)(base + 0x1300 + i * 0x200);
-        D_800CB7F0[k] = (POLY_FT4 *)(base + 0x1700 + i * 0x780);
+        gShotStormLargeTriPrims[k] = base + i * 0x200;
+        gShotStormLargeQuadPrims[k] = base + 0x400 + i * 0x780;
+        gShotStormBallTriPrims[k] = (POLY_FT3 *)(base + 0x1300 + i * 0x200);
+        gShotStormBallQuadPrims[k] = (POLY_FT4 *)(base + 0x1700 + i * 0x780);
         gShotSmallRingPrims[k] = (POLY_FT4 *)(base + 0x2600 + i * 0x140);
         gShotRingPrims[k] = (POLY_FT4 *)(base + 0x2880 + i * 0x780);
         gShotStormPrims[k] = (POLY_FT4 *)(base + 0x3780 + i * 0x280);
@@ -72,42 +72,42 @@ void Fx_InitShotStormLarge(s32 arg0, u8 *arg1) {
     gFxPrimAlloc += 0x4180;
     Fx_InitShotRings(arg0);
     Fx_MakeRingUpright(gShotSmallRingVerts, 40, 40, 0x1000, 8);
-    vt = D_800CB3E0;
+    vt = gShotStormBallVerts;
     vt->vx = 0;
     vt->vy = 0;
     vt->vz = 0x6C;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 16; j++) {
-            t = D_800C6D30[i] * rsin(j << 8);
+            t = gShotStormBallRadii[i] * rsin(j << 8);
             n = i * 16 + j + 1;
-            v = &D_800CB3E0[n];
+            v = &gShotStormBallVerts[n];
             v->vx = t / 4096;
-            v->vy = D_800C6D30[i] * rcos(j << 8) / 4096;
-            v->vz = D_800C6D28[i];
+            v->vy = gShotStormBallRadii[i] * rcos(j << 8) / 4096;
+            v->vz = gShotStormBallDepths[i];
         }
     }
-    D_800CB3D0 = 0x41;
-    D_800CB5E8 = 0x10;
-    D_800CB660 = 0x30;
+    gShotStormBallVertCount = 0x41;
+    gShotStormBallTriCount = 0x10;
+    gShotStormBallQuadCount = 0x30;
     for (i = 0; i < 16; i++) {
-        D_800CB5F0[i][2] = ((i + 1) & 0xF) + 1;
-        D_800CB5F0[i][0] = 0;
-        D_800CB5F0[i][1] = i + 1;
+        gShotStormBallTris[i][2] = ((i + 1) & 0xF) + 1;
+        gShotStormBallTris[i][0] = 0;
+        gShotStormBallTris[i][1] = i + 1;
     }
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 16; j++) {
-            D_800CB670[i * 16 + j][0] = i * 16 + j + 1;
-            D_800CB670[i * 16 + j][1] = i * 16 + ((j + 1) & 0xF) + 1;
-            D_800CB670[i * 16 + j][2] = (i + 1) * 16 + j + 1;
-            D_800CB670[i * 16 + j][3] = (i + 1) * 16 + ((j + 1) & 0xF) + 1;
+            gShotStormBallQuads[i * 16 + j][0] = i * 16 + j + 1;
+            gShotStormBallQuads[i * 16 + j][1] = i * 16 + ((j + 1) & 0xF) + 1;
+            gShotStormBallQuads[i * 16 + j][2] = (i + 1) * 16 + j + 1;
+            gShotStormBallQuads[i * 16 + j][3] = (i + 1) * 16 + ((j + 1) & 0xF) + 1;
         }
     }
     for (i = 0; i < 2; i++) {
         k = arg0 * 2 + i;
-        Fx_LoadMeshFlat(arg1 + 0x7CEE, &D_800CAFD0, D_800CAFE0, &D_800CB1B0, D_800CB1C0,
-                      D_800CB220[k], &D_800CB230, D_800CB240, D_800CB3C0[k]);
+        Fx_LoadMeshFlat(arg1 + 0x7CEE, &gShotStormLargeVertCount, gShotStormLargeVerts, &gShotStormLargeTriCount, gShotStormLargeTris,
+                      gShotStormLargeTriPrims[k], &gShotStormLargeQuadCount, gShotStormLargeQuads, gShotStormLargeQuadPrims[k]);
         for (j = 0; j < 16; j++) {
-            p3 = &((POLY_FT3 **)D_800CB650)[k][j]; /* REFACTOR(view): a typed read of the void table. */
+            p3 = &((POLY_FT3 **)gShotStormBallTriPrims)[k][j]; /* REFACTOR(view): a typed read of the void table. */
             p3->tag = 0x07000000;
             p3->clut = 0x3FDD;
             p3->code = 0x26;
@@ -116,7 +116,7 @@ void Fx_InitShotStormLarge(s32 arg0, u8 *arg1) {
             *(u16 *)&p3->u1 = 0x88C8;
             *(u16 *)&p3->u2 = 0x88F7;
         }
-        p = D_800CB7F0[k];
+        p = gShotStormBallQuadPrims[k];
         src = &gShotRingUv;
         for (m = 0; m < 48; m++, p++) {
             p->tag = 0x09000000;
@@ -127,7 +127,7 @@ void Fx_InitShotStormLarge(s32 arg0, u8 *arg1) {
             *(u16 *)&p->u3 = src->unkA;
         }
         p2 = gShotSmallRingPrims[k];
-        src2 = D_800C4A54;
+        src2 = gShotStormSmallRingUv;
         for (m = 0; m < 8; m++, p2++) {
             p2->tag = 0x09000000;
             p2->code = 0x2E;

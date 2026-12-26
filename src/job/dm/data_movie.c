@@ -7,5 +7,5 @@
 #define DISC_DATA "job/dm/data_movie.h"
 #include "disc_data.h"
 
-DISC_CONST char D_8009DD0C[13] DISC_INIT(D_8009DD0C, FILES);
-DISC_CONST char D_8009DD1C[24] DISC_INIT(D_8009DD1C, STRING);
+DISC_CONST char gMovieFile[13] DISC_INIT(gMovieFile, FILES);
+DISC_CONST char gMovieTimeoutText[24] DISC_INIT(gMovieTimeoutText, STRING);

@@ -24,39 +24,39 @@ void Fx_InitDefeatDome(s32 arg0) {
     b = gFxPrimAlloc;
     for (i = 0; i < 2; i++) {
         idx = i + arg0 * 2;
-        D_800C9640[idx] = (POLY_FT3 *)(b + i * 0x100);
-        D_800C9650[idx] = (POLY_FT4 *)(b + (i * 0x500 + 0x200));
+        gDefeatDomeTris[idx] = (POLY_FT3 *)(b + i * 0x100);
+        gDefeatDomeQuads[idx] = (POLY_FT4 *)(b + (i * 0x500 + 0x200));
     }
     gFxPrimAlloc += 0xC00;
     a = 3000;
-    Fx_MakeRingLevel(D_800C9770, 4000, a, 1200, 8);
-    D_800C9660[0].vz = 0;
-    D_800C9660[0].vx = 0;
-    D_800C9660[0].vy = a;
+    Fx_MakeRingLevel(gDefeatRingVerts, 4000, a, 1200, 8);
+    gDefeatDomeVerts[0].vz = 0;
+    gDefeatDomeVerts[0].vx = 0;
+    gDefeatDomeVerts[0].vy = a;
     for (i = 0; i < 8; i++) {
-        D_800C9660[i * 4 + 1].vy = a * rcos(0x100) / 4096;
+        gDefeatDomeVerts[i * 4 + 1].vy = a * rcos(0x100) / 4096;
         r = a * rsin(0x100) / 4096;
         s = rsin(i << 9);
         c = rcos(i << 9);
-        D_800C9660[i * 4 + 1].vx = r * s / 4096;
-        D_800C9660[i * 4 + 1].vz = r * c / 4096;
-        D_800C9660[i * 4 + 2].vy = a * rcos(0x200) / 4096;
+        gDefeatDomeVerts[i * 4 + 1].vx = r * s / 4096;
+        gDefeatDomeVerts[i * 4 + 1].vz = r * c / 4096;
+        gDefeatDomeVerts[i * 4 + 2].vy = a * rcos(0x200) / 4096;
         r = a * rsin(0x200) / 4096;
-        D_800C9660[i * 4 + 2].vx = r * s / 4096;
-        D_800C9660[i * 4 + 2].vz = r * c / 4096;
-        D_800C9660[i * 4 + 3].vy = a * rcos(0x300) / 4096;
+        gDefeatDomeVerts[i * 4 + 2].vx = r * s / 4096;
+        gDefeatDomeVerts[i * 4 + 2].vz = r * c / 4096;
+        gDefeatDomeVerts[i * 4 + 3].vy = a * rcos(0x300) / 4096;
         r = a * rsin(0x300) / 4096;
-        D_800C9660[i * 4 + 3].vx = r * s / 4096;
-        D_800C9660[i * 4 + 3].vz = r * c / 4096;
-        D_800C9660[i * 4 + 4].vy = 0;
-        D_800C9660[i * 4 + 4].vx = a * s / 4096;
-        D_800C9660[i * 4 + 4].vz = a * c / 4096;
+        gDefeatDomeVerts[i * 4 + 3].vx = r * s / 4096;
+        gDefeatDomeVerts[i * 4 + 3].vz = r * c / 4096;
+        gDefeatDomeVerts[i * 4 + 4].vy = 0;
+        gDefeatDomeVerts[i * 4 + 4].vx = a * s / 4096;
+        gDefeatDomeVerts[i * 4 + 4].vz = a * c / 4096;
     }
     for (i = 0; i < 2; i++) {
         idx = i + arg0 * 2;
         a = 31;
         for (j = 0; j < 8; j++) {
-            p3 = &D_800C9640[idx][j];
+            p3 = &gDefeatDomeTris[idx][j];
             p3->tag = 0x07000000;
             p3->clut = GetClut(0x1C0, 0xFC);
             p3->code = 0x26;
@@ -74,7 +74,7 @@ void Fx_InitDefeatDome(s32 arg0) {
         }
         for (k = 0; k < 8; k++) {
             for (j = 0; j < 3; j++) {
-                p4 = &D_800C9650[idx][k * 3 + j];
+                p4 = &gDefeatDomeQuads[idx][k * 3 + j];
                 p4->tag = 0x09000000;
                 p4->clut = GetClut(0x1C0, 0xFC);
                 p4->code = 0x2E;
@@ -96,7 +96,7 @@ void Fx_InitDefeatDome(s32 arg0) {
             }
         }
         for (j = 24; j < 32; j++) {
-            p4 = &D_800C9650[idx][j];
+            p4 = &gDefeatDomeQuads[idx][j];
             p4->tag = 0x09000000;
             p4->clut = 0x3F9D;
             p4->code = 0x2E;

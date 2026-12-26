@@ -7,9 +7,9 @@ void Battle_CmdAdvance(void) {
             gCommands[gCommandUser][gBattleRound] = 6;
         } else {
             gBattleState[2]--;
-            gBattleState[gFighterPushSlots[gCommandUser]] = D_800C8D4C[gCommandUser];
+            gBattleState[gFighterPushSlots[gCommandUser]] = gFighterStepDistances[gCommandUser];
         }
     } else {
-        gBattleState[gFighterPushSlots[gCommandUser]] = D_800C8D4C[gCommandUser];
+        gBattleState[gFighterPushSlots[gCommandUser]] = gFighterStepDistances[gCommandUser];
     }
 }

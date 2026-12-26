@@ -6,8 +6,8 @@
 #define DISC_DATA "job/dm/data_models.h"
 #include "disc_data.h"
 
-DISC_CONST char D_8009D900[7] DISC_INIT(D_8009D900, STRING);
-DISC_CONST char D_8009D908[6] DISC_INIT(D_8009D908, STRING);
-DISC_CONST char D_8009D910[6] DISC_INIT(D_8009D910, STRING);
-DISC_CONST char D_8009D918[6] DISC_INIT(D_8009D918, STRING);
-DISC_CONST char D_8009D920[6] DISC_INIT(D_8009D920, STRING);
+DISC_CONST char gDebugXaIndexFormat[7] DISC_INIT(gDebugXaIndexFormat, STRING);
+DISC_CONST char gDebugXaStartFormat[6] DISC_INIT(gDebugXaStartFormat, STRING);
+DISC_CONST char gDebugXaPositionFormat[6] DISC_INIT(gDebugXaPositionFormat, STRING);
+DISC_CONST char gDebugXaEndFormat[6] DISC_INIT(gDebugXaEndFormat, STRING);
+DISC_CONST char gDebugXaDoneFormat[6] DISC_INIT(gDebugXaDoneFormat, STRING);

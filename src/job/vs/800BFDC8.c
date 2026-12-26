@@ -10,7 +10,7 @@ void Battle_PlaySeRequests(void) {
         gSeRequest[0] - 0x1C == gSeRequest[1] - 0x30) {
         if (gSeRequest[0] < 0x2D ||
             (gFighterStats[0].unk38 == gFighterStats[1].unk38 &&
-             D_800C9108[gFighterStats[0].unk3C] == D_800C9108[gFighterStats[1].unk3C])) {
+             gFormSoundClasses[gFighterStats[0].unk3C] == gFormSoundClasses[gFighterStats[1].unk3C])) {
             gSeRequest[1] = -1;
         }
     }

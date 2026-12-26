@@ -13,9 +13,9 @@ void Fighter_DrawBoth(void) {
     gFxAuraType[1] = 0;
     for (i = 0; i < 2; i++) {
         Coord_SetRotation(&gModelRots[i], &gModelCoords[i]);
-        if (gBattleState[18] != D_800C790C[i] && gBattleState[18] != D_800C790C[i + 2] &&
-            (s16)gBattleState[18] != D_800C790C[i + 4] && (s16)gBattleState[18] != D_800C790C[i + 6] &&
-            (s16)gBattleState[18] != D_800C790C[i + 8] && (s16)gBattleState[18] != D_800C790C[i + 10]) {
+        if (gBattleState[18] != gCamHideFighterModes[i] && gBattleState[18] != gCamHideFighterModes[i + 2] &&
+            (s16)gBattleState[18] != gCamHideFighterModes[i + 4] && (s16)gBattleState[18] != gCamHideFighterModes[i + 6] &&
+            (s16)gBattleState[18] != gCamHideFighterModes[i + 8] && (s16)gBattleState[18] != gCamHideFighterModes[i + 10]) {
             Model_PoseAndDraw(gFighterAnim[i].unk0, gFighterAnim[i].unk4, gFighterMotionData[i], PS1_ADDR(0x801A2000), i);
             if (gFighterStats[i].unk3C == 10 && gFighterAnim[i].unk0 >= 0 &&
                 (gFighterAnim[i].unk0 < 3 || gFighterAnim[i].unk0 == 6)) {
@@ -25,7 +25,7 @@ void Fighter_DrawBoth(void) {
     }
     Fx_StartEffects((gBattleFlags >> 9) & 3);
     for (i = 0; i < 2; i++) {
-        if (gBattleState[18] != D_800C790C[i]) {
+        if (gBattleState[18] != gCamHideFighterModes[i]) {
             Fx_DrawFighterEffects(i);
         }
     }
