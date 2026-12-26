@@ -13,6 +13,7 @@
 
 #include "platform.h"
 #include "text_codes.h"
+#include "wdc_names.h"
 
 #if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ != __ORDER_LITTLE_ENDIAN__
 #error "The loader writes numbers for a little-endian machine only."
@@ -675,6 +676,9 @@ static void FillTable(const DataTable *table, int write)
             Bad(&place, "It has no value.");
         }
         Fill(&place, table, object->type, object->address, value, write);
+        if (write) {
+            WdcNames_Fill(table->image, object);
+        }
     }
 }
 

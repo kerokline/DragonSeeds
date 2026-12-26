@@ -200,8 +200,8 @@ the result in the doc it belongs to.
       one list of names, each with an English form and a Japanese form, so
       that a name has the same effect in the two games. One set of glyphs
       for the two games is possible too, but it is probably too difficult.
-      The design is in [`shared-names.md`](shared-names.md). It has one open
-      decision for the owner.
+      The design is in [`shared-names.md`](shared-names.md). The names of the
+      432 `WDC` dragons on US are done (the rule `wdc-names`).
     - **A new source for the forest dragons.** The numbers of
       `gForestProductIds` are the product numbers of other PS1 games, and the
       game looks for their saves on the memory card ([`forest.md`](forest.md)).
