@@ -263,7 +263,8 @@ difference in what the game does.
 
 The owner decided (2026-12-25): the native build keeps the retail game of each
 disc, and it can also use the better form of a difference on the two discs. The
-player selects this in the launcher.
+player selects this in the launcher. A rule can also correct a defect of one disc
+(owner, 2026-12-25): `trade-music` is the first one.
 
 - **Original**: each disc plays as it did on the PS1.
 - **Recommended**: all rules of the table are on. This is the default of the
@@ -276,6 +277,7 @@ player selects this in the launcher.
 | `skip-demo` | Each button ends the demo battle | `Battle_UpdateDemo` | No change |
 | `skip-ending` | The confirm button goes to the poster, and START ends the scene | `Ending_Run` | No change |
 | `wdc-lines` | A lost title defense shows one of three lines. JP has the texts of all three | `Tournament_Run` | No change |
+| `trade-music` | A controller-disconnect pause during the exchange of a trade does not end the music | No change: JP has no such pause | `Trade_Exchange` |
 
 The confirm button is Circle on JP and Cross on US.
 
@@ -286,7 +288,7 @@ retail value and `RULE_DO` is nothing, so `make` still gives the retail bytes.
 original, so a compare with PCSX-Redux needs no option.
 
 **measured** (2026-12-25): `native/tests/rules_test.py` plays the same buttons with
-and without each rule on JP. On US, all rules together change no byte of the game
+and without each rule of JP, and with and without `trade-music` on US. On US, all rules together change no byte of the game
 objects in the menus. With the original rules, no picture of the 54 saved runs differs
 from PCSX-Redux outside the limits of the compare. [`DIVERGENCE.md`](DIVERGENCE.md) has the entry of each rule.
 
