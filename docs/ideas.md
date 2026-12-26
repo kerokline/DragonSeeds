@@ -46,8 +46,8 @@ and the self-test of the text codec in `checks`.
 
 - **Idea:** a new push to a pull request stops the run of `checks` for the old push. The
   workflow `native` does this now.
-- **Value:** low. A run of `checks` takes 16 to 30 seconds (measured, 11 runs of
-  2026-12-25 or before).
+- **Value:** low. A run of `checks` takes 16 to 30 seconds (measured, the 8 newest runs of
+  2026-12-25).
 - **Cost:** very low. Four lines.
 - **Depends on:** nothing.
 - **Source:** CI review, 2026-12-25.
