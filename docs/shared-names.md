@@ -71,6 +71,10 @@ that applies:
 
 We make no short forms of our own.
 
+**Long vowels.** An English form of a Japanese name has two spellings, and the search
+accepts the two (the owner decided this, 2026-12-25): the short one (Yuji) and the
+doubled one (Yuuji), if it fits.
+
 **Characters.** The name entry of JP has no ヴ (measured on JP, `D_800DF500` in the
 US names). A name with that sound uses バ, ビ, ブ, ベ or ボ.
 
@@ -115,7 +119,9 @@ of the lists of the other disc.
 ## The names of the 464 dragons
 
 The same record can give US the real names in place of `WDC` and a number. The row
-is the key on the two discs. The JP names have 2 to 6 characters, so most
+is the key on the two discs: the species, the type, the form, the gear and the stats of
+all 464 rows are equal (measured 2026-12-25, `gWildDragonForms` and
+`gWildDragonStats`). The JP names have 2 to 6 characters, so most
 transliterations will probably fit in 10 letters (**guess**: write them to check).
 
 This is a separate rule, because it changes what the player sees. It belongs with the
@@ -165,5 +171,3 @@ The owner decided these on 2026-12-25:
 - The English forms of the 432 `WDC` dragons. Their JP names have 2 to 6 characters,
   and 110 of them have 6 (measured on JP). A mechanical romanization of 29 of the 432
   is longer than 10 letters. The correct English form of many of these is shorter.
-- If a row of the 464 names is the same dragon in the two games. The code uses
-  the same index on the two discs, but only the names were compared.
