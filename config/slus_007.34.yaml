@@ -140,7 +140,6 @@ segments:
       - [0x78BC, c, main/800170BC]
       - [0x78F4, c, main/800170F4]
       - [0x7904, c, main/80017104]
-      - [0x861C, c, main/80017E1C]
       - [0x8734, c, main/80017F34]
       # 0x80018218-0x8001BF7C may be more than one file (not proven yet).
       - [0xBBFC, c, main/8001B3FC]
