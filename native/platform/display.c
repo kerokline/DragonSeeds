@@ -36,6 +36,14 @@ static unsigned char VramByte(int column, int line)
     return (unsigned char)(column & 1 ? pair >> 8 : pair);
 }
 
+/* Part I of a pixel of 15 bits, with 8 bits. */
+static unsigned char ColorPart(unsigned int pixel, int i)
+{
+    unsigned int part = pixel >> i * 5 & 0x1F;
+
+    return (unsigned char)(part << 3 | part >> 2);
+}
+
 void Display_Read(DisplayPicture *picture)
 {
     const GpuDisplay *display = Gpu_GetDisplay();
@@ -59,11 +67,39 @@ void Display_Read(DisplayPicture *picture)
                                          [(display->x + x) & (GPU_VRAM_WIDTH - 1)];
 
             for (i = 0; i < 3; i++) {
-                unsigned int part = pixel >> i * 5 & 0x1F;
-
                 picture->pixels[y][x][i] = display->mode & MODE_24_BITS
                                                ? VramByte(display->x * 2 + x * 3 + i, display->y + y)
-                                               : (unsigned char)(part << 3 | part >> 2);
+                                               : ColorPart(pixel, i);
+            }
+        }
+    }
+}
+
+void Display_ReadWide(DisplayPicture *picture, int columns)
+{
+    const GpuDisplay *display = Gpu_GetDisplay();
+    int sides = Gpu_Sides();
+    int width, x, y, i;
+
+    Display_Read(picture);
+    width = picture->width;
+    if (columns == 0 || width == 0 || width + 2 * columns > DISPLAY_WIDTH_MAX) {
+        return;
+    }
+    picture->width += 2 * columns;
+    for (y = 0; y < picture->height; y++) {
+        unsigned char(*line)[3] = picture->pixels[y];
+
+        memmove(line[columns], line[0], (size_t)width * 3);
+        memset(line[0], 0, (size_t)columns * 3);
+        memset(line[columns + width], 0, (size_t)columns * 3);
+        if (sides != columns || width != GPU_PICTURE_WIDTH || !display->on || (display->mode & MODE_24_BITS)) {
+            continue;
+        }
+        for (x = 0; x < 2 * columns; x++) {
+            for (i = 0; i < 3; i++) {
+                line[x < columns ? x : x + width][i] =
+                    ColorPart(gGpuSides[(display->y + y) & (GPU_VRAM_HEIGHT - 1)][x], i);
             }
         }
     }

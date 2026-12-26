@@ -21,6 +21,7 @@
 #include "rule_select.h"
 #include "settings.h"
 #include "ui.h"
+#include "wide_select.h"
 
 #define TITLE "Dragon Seeds"
 #define STOPPED "Dragon Seeds stopped. " /* the start of each message of Platform_Stop */
@@ -679,11 +680,31 @@ static void CapturePage(void)
 
 static void ScreenPage(void)
 {
+    int i, y;
+
     ConfigureTop();
     if (Ui_Check("Start the game in full screen", MARGIN, 42, &sSettings.full_screen)) {
         Save();
     }
-    Ui_TextLines(MARGIN, 60, PAGE_WIDTH, "During the game, F11 changes between the window and the full screen.", gUiQuiet);
+    y = Ui_TextLines(MARGIN, 60, PAGE_WIDTH, "During the game, F11 changes between the window and the full screen.",
+                     gUiQuiet) + 8;
+    Ui_Text(MARGIN, y, 0, "The shape of the picture in a battle", gUiText);
+    y += 13;
+    for (i = 0; i < WIDE_RATIOS; i++) {
+        if (Ui_Tab(Wide_Name(i), MARGIN + i * 58, y, 55, sSettings.ratio == i) && sSettings.ratio != i) {
+            sSettings.ratio = i;
+            Save();
+        }
+    }
+    y = Ui_TextLines(MARGIN, y + 20, PAGE_WIDTH,
+                     "The game has 4:3. A wide picture shows more of the arena at the left and at the right. All other "
+                     "parts of the game keep 4:3, with black sides.", gUiQuiet) + 8;
+    if (Ui_Check("Use only whole multiples of the picture", MARGIN, y, &sSettings.whole_multiples)) {
+        Save();
+    }
+    Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH,
+                 "Each pixel of the game then has the same size, and the picture can have a black border. Without it, "
+                 "the picture fills the window.", gUiQuiet);
 }
 
 static void RulesPage(void)

@@ -13,6 +13,9 @@
    default settings. */
 void Window_UseSettings(const Settings *settings);
 
+/* Show the picture with COLUMNS more columns at each side (display.h). Call it before Window_Open. */
+void Window_UseSides(int columns);
+
 /*
  * Open the window. With HAS_CONTROLLERS, the host gives the buttons: the keyboard and the
  * first controller are port 1, and the second controller is port 2. Without it, this part

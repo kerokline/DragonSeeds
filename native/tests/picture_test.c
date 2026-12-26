@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "display.h"
 #include "gpu.h"
 #include "gs_state.h"
 #include "libgpu.h"
@@ -25,6 +26,7 @@
 #include "platform.h"
 #include "ps1_addr.h"
 #include "test_disc.h"
+#include "wide_select.h"
 
 void Psx_GsInitGraph(int width, int height, int flags, int dither, int rgb24);
 void Psx_GsInit3D(void);
@@ -170,6 +172,81 @@ static void CheckClear(void)
     Expect("the pixel (10, 21) after the mask", gGpuVram[21][10], 0x801F);
     Expect("the pixel (11, 21) after the mask", gGpuVram[21][11], 0x03E0);
     Gpu_Write(0xE6000000);
+}
+
+/* A box of one color. */
+static void Box(unsigned int color, int x, int y, int w, int h)
+{
+    Gpu_Write(0x60000000 | color);
+    Gpu_Write((unsigned int)y << 16 | ((unsigned int)x & 0xFFFF));
+    Gpu_Write((unsigned int)h << 16 | (unsigned int)w);
+}
+
+/* The sides of the wide picture, with COLUMNS at each side. The VRAM must be the same with the sides
+   and without them. */
+static void CheckSides(int columns)
+{
+    static unsigned short retail[GPU_VRAM_HEIGHT][GPU_VRAM_WIDTH];
+    static DisplayPicture picture;
+    int pass;
+
+    for (pass = 0; pass < 2; pass++) {
+        Gpu_Control(0);
+        Gpu_SetSides(pass * columns);
+        memset(gGpuVram, 0, sizeof(gGpuVram));
+        gGpuVram[250][320] = 0x7C00; /* a texture next to the picture */
+        Gpu_Write(0xE3000000 | 240 << 10);
+        Gpu_Write(0xE4000000 | 479 << 10 | 319);
+        /* The fill clears the picture. The box covers all of it. */
+        Gpu_Write(0x020000F8);
+        Gpu_Write(240 << 16);
+        Gpu_Write(240 << 16 | 320);
+        Expect("the left side after a fill", gGpuSides[479][0], pass * 0x001F);
+        Box(0x00F800, 0, 240, 320, 240);
+        Expect("the left side after a full box", gGpuSides[240][0], pass * 0x03E0);
+        Expect("the right side after a full box", gGpuSides[479][2 * columns - 1], pass * 0x03E0);
+        /* A box that is not full height goes to its own columns only. */
+        Box(0x0000F8, 0, 250, 320, 4);
+        Expect("the side next to a flat box", gGpuSides[250][columns - 1], pass * 0x03E0);
+        Box(0x0000F8, -10, 260, 340, 4);
+        Expect("the column -10", gGpuSides[260][columns - 10], pass * 0x001F);
+        Expect("the column -11", gGpuSides[260][columns - 11], pass * 0x03E0);
+        Expect("the column 329", gGpuSides[260][columns + 9], pass * 0x001F);
+        Expect("the column 330", gGpuSides[260][columns + 10], pass * 0x03E0);
+        /* A triangle from the first column to the column after the last one. */
+        Gpu_Write(0x20F80000);
+        Gpu_Write(300 << 16 | ((unsigned int)-columns & 0xFFFF));
+        Gpu_Write(300 << 16 | (unsigned int)(320 + columns));
+        Gpu_Write(340 << 16 | ((unsigned int)-columns & 0xFFFF));
+        Expect("the first column of a triangle", gGpuSides[300][0], pass * 0x7C00);
+        Expect("the last column of a triangle", gGpuSides[300][2 * columns - 1], pass * 0x7C00);
+        /* An area that is not as wide as the picture has no sides. */
+        Gpu_Write(0xE4000000 | 479 << 10 | 318);
+        Box(0x0000F8, -10, 270, 340, 4);
+        Expect("the side with a small area", gGpuSides[270][columns - 1], pass * 0x03E0);
+        Expect("the texture next to the picture", gGpuVram[250][320], 0x7C00);
+
+        Gpu_Control(0x03000000);
+        Gpu_Control(0x05000000 | 240 << 10);
+        Gpu_Control(0x06000000 | 0xC60260);
+        Gpu_Control(0x07000000 | 256 << 10 | 16);
+        Gpu_Control(0x08000001);
+        Display_ReadWide(&picture, columns);
+        Expect("the width of the wide picture", (unsigned int)picture.width, 320 + 2 * (unsigned int)columns);
+        Expect("the height of the wide picture", (unsigned int)picture.height, 240);
+        Expect("the red of the column -10", picture.pixels[20][columns - 10][0], pass * 0xFF);
+        Expect("the red of the column 0", picture.pixels[20][columns][0], 0xFF);
+        Expect("the red of the column 319", picture.pixels[20][columns + 319][0], 0xFF);
+        Expect("the red of the column 329", picture.pixels[20][columns + 329][0], pass * 0xFF);
+        Expect("the red of the column 330", picture.pixels[20][columns + 330][0], 0);
+        if (pass == 0) {
+            memcpy(retail, gGpuVram, sizeof(retail));
+        }
+    }
+    Expect("the VRAM is the same with the sides", memcmp(retail, gGpuVram, sizeof(retail)) == 0, 1);
+    Gpu_SetSides(0);
+    Gpu_Control(0);
+    memset(gGpuVram, 0, sizeof(gGpuVram));
 }
 
 /* Draw TABLE, and compare the first word of each packet that is not of the library. */
@@ -466,9 +543,14 @@ static void CheckSprites(void)
 
 static void CheckState(void)
 {
+    int i;
+
     Psx_ResetGraph(0);
     CheckImages();
     CheckClear();
+    for (i = WIDE_16_10; i < WIDE_RATIOS; i++) {
+        CheckSides(Wide_RatioColumns(i));
+    }
     CheckTables();
     CheckFrames();
     CheckTims();

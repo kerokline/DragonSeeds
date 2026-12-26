@@ -18,6 +18,8 @@
 #include "platform.h"
 
 unsigned short gGpuVram[GPU_VRAM_HEIGHT][GPU_VRAM_WIDTH];
+unsigned short gGpuSides[GPU_VRAM_HEIGHT][2 * GPU_SIDE_MAX];
+static int sSides;
 
 #define COMMAND_MAX 12 /* the words of the longest command that is ready */
 
@@ -60,12 +62,15 @@ static unsigned short ColorTo15Bits(unsigned int color)
     return (unsigned short)((color >> 3 & 0x1F) | (color >> 11 & 0x1F) << 5 | (color >> 19 & 0x1F) << 10);
 }
 
-/* Write one pixel with the mask settings. The VRAM has no edge: a place after
-   the last column or line is at the start again. */
-static void PutPixel(int x, int y, unsigned int pixel)
+/* The VRAM has no edge: a place after the last column or line is at the start again. */
+static unsigned short *VramPlace(int x, int y)
 {
-    unsigned short *place = &gGpuVram[y & (GPU_VRAM_HEIGHT - 1)][x & (GPU_VRAM_WIDTH - 1)];
+    return &gGpuVram[y & (GPU_VRAM_HEIGHT - 1)][x & (GPU_VRAM_WIDTH - 1)];
+}
 
+/* Write one pixel with the mask settings. */
+static void PutPixel(unsigned short *place, unsigned int pixel)
+{
     if ((sMask & 2) && (*place & 0x8000)) {
         return;
     }
@@ -74,7 +79,22 @@ static void PutPixel(int x, int y, unsigned int pixel)
 
 static unsigned int GetPixel(int x, int y)
 {
-    return gGpuVram[y & (GPU_VRAM_HEIGHT - 1)][x & (GPU_VRAM_WIDTH - 1)];
+    return *VramPlace(x, y);
+}
+
+/* 1 if the drawing area has the full width of the picture, and the picture has sides. */
+static int HasSides(void)
+{
+    return sSides != 0 && (sAreaStart & 0x3FF) == 0 && (sAreaEnd & 0x3FF) == GPU_PICTURE_WIDTH - 1;
+}
+
+/* The place of a drawn pixel: in the VRAM, or in the sides. */
+static unsigned short *DrawPlace(int x, int y)
+{
+    if ((x < 0 || x >= GPU_PICTURE_WIDTH) && HasSides()) {
+        return &gGpuSides[y & (GPU_VRAM_HEIGHT - 1)][x < 0 ? x + sSides : x - GPU_PICTURE_WIDTH + sSides];
+    }
+    return VramPlace(x, y);
 }
 
 /* Command 0x02. It has steps of 16 pixels, and it uses no mask, no area and no
@@ -90,7 +110,11 @@ static void Fill(void)
 
     for (row = 0; row < height; row++) {
         for (column = 0; column < width; column++) {
-            gGpuVram[(y + row) & (GPU_VRAM_HEIGHT - 1)][(x + column) & (GPU_VRAM_WIDTH - 1)] = color;
+            *VramPlace(x + column, y + row) = color;
+        }
+        /* A fill of the full width clears the sides too. */
+        for (column = 0; x == 0 && width == GPU_PICTURE_WIDTH && column < 2 * sSides; column++) {
+            gGpuSides[(y + row) & (GPU_VRAM_HEIGHT - 1)][column] = color;
         }
     }
 }
@@ -132,6 +156,10 @@ static Area DrawingArea(void)
     area.top = (int)(sAreaStart >> 10 & 0x1FF);
     area.right = (int)(sAreaEnd & 0x3FF);
     area.bottom = (int)(sAreaEnd >> 10 & 0x1FF);
+    if (HasSides()) {
+        area.left -= sSides;
+        area.right += sSides;
+    }
     return area;
 }
 
@@ -191,7 +219,8 @@ static int Mix(int back, int front)
 static void DrawPixel(int x, int y, const int color[3], int u, int v, const Paint *paint)
 {
     static const signed char dither[4][4] = { { -4, 0, -3, 1 }, { 2, -2, 3, -1 }, { -3, 1, -4, 0 }, { 3, -1, 2, -2 } };
-    unsigned int texel = 0, back = GetPixel(x, y), pixel = 0;
+    unsigned short *place = DrawPlace(x, y);
+    unsigned int texel = 0, back = *place, pixel = 0;
     int i;
 
     if (paint->textured) {
@@ -217,7 +246,7 @@ static void DrawPixel(int x, int y, const int color[3], int u, int v, const Pain
         }
         pixel |= (unsigned int)part << i * 5;
     }
-    PutPixel(x, y, pixel | (texel & 0x8000));
+    PutPixel(place, pixel | (texel & 0x8000));
 }
 
 /* ---- The rectangles: 0x60 to 0x7F ---- */
@@ -248,6 +277,12 @@ static void Rectangle(void)
 
         width = (int)(word & 0x3FF);
         height = (int)(word >> 16 & 0x1FF);
+    }
+    /* A box over all of the picture is a fade, a flash or a dim picture. It is over the sides too. */
+    if (HasSides() && !paint.textured && left <= 0 && left + width >= GPU_PICTURE_WIDTH && top <= area.top &&
+        top + height > area.bottom) {
+        left = area.left;
+        width = area.right + 1 - left;
     }
     for (y = top < area.top ? area.top : top; y < top + height && y <= area.bottom; y++) {
         for (x = left < area.left ? area.left : left; x < left + width && x <= area.right; x++) {
@@ -479,7 +514,7 @@ static void CopyInVram(void)
     Transfer to = MakeTransfer(sWords[2], sWords[3]);
 
     while (from.left > 0) {
-        PutPixel(to.x + from.column, to.y + from.row, GetPixel(from.x + from.column, from.y + from.row));
+        PutPixel(VramPlace(to.x + from.column, to.y + from.row), GetPixel(from.x + from.column, from.y + from.row));
         NextPixel(&from);
     }
 }
@@ -490,7 +525,7 @@ static void WriteTransfer(unsigned int word)
 
     /* The last word has one pixel that is not used if the count is odd. */
     for (half = 0; half < 2 && sToVram.left > 0; half++) {
-        PutPixel(sToVram.x + sToVram.column, sToVram.y + sToVram.row, word >> half * 16 & 0xFFFF);
+        PutPixel(VramPlace(sToVram.x + sToVram.column, sToVram.y + sToVram.row), word >> half * 16 & 0xFFFF);
         NextPixel(&sToVram);
     }
 }
@@ -662,6 +697,20 @@ unsigned int Gpu_DrawMode(void)
 const GpuDisplay *Gpu_GetDisplay(void)
 {
     return &sDisplay;
+}
+
+void Gpu_SetSides(int columns)
+{
+    if (columns < 0 || columns > GPU_SIDE_MAX) {
+        Platform_Stop("The picture cannot have %d more columns at each side. The most is %d.", columns, GPU_SIDE_MAX);
+    }
+    sSides = columns;
+    memset(gGpuSides, 0, sizeof(gGpuSides));
+}
+
+int Gpu_Sides(void)
+{
+    return sSides;
 }
 
 void Gpu_SetListener(GpuListener listener)

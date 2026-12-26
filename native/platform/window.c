@@ -24,10 +24,10 @@
 
 /* The full picture of an NTSC television: 4 by 3, and its ranges in clocks and lines
    (psx-spx, "GPU Display Control Commands"). */
-#define SCREEN_WIDTH 640
-#define SCREEN_HEIGHT 480
 #define SCREEN_CLOCKS 2560
 #define SCREEN_LINES 240
+/* The window starts with at most this number of lines for each line of the picture. */
+#define START_SCALE 4
 
 /* The time of one vertical blank: 263 lines of 3413 clocks, at 53.693175 MHz (psx-spx,
    "GPU Timings"). This is about 59.8 in one second. */
@@ -61,6 +61,7 @@ static SDL_Window *sWindow;
 static SDL_Renderer *sRenderer;
 static SDL_Texture *sTexture;
 static int sTextureWidth, sTextureHeight;
+static int sSides; /* the more columns at each side of the picture */
 static int sFailures; /* the frames that the program could not show, one after the other */
 static double sNextFrame; /* the time of the next vertical blank. 0: start now */
 
@@ -148,9 +149,32 @@ static void OpenSound(void)
     Sound_SetOutput(PlaySound);
 }
 
+/* The width of the picture with its sides. One unit is a column of the 320, or a line of the 240. */
+static int ScreenWidth(void)
+{
+    return GPU_PICTURE_WIDTH + 2 * sSides;
+}
+
+/* The largest whole multiple that goes on the screen of the player, but not more than START_SCALE. */
+static int StartScale(void)
+{
+    SDL_Rect screen;
+    int scale = START_SCALE;
+
+    if (SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &screen)) {
+        while (scale > 1 && (ScreenWidth() * scale > screen.w || SCREEN_LINES * scale > screen.h)) {
+            scale--;
+        }
+    }
+    return scale;
+}
+
 static void SetPictureSize(void)
 {
-    Check(SDL_SetRenderLogicalPresentation(sRenderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX),
+    /* A window that is smaller than the picture has no whole multiple. SDL then cuts the picture. */
+    Check(SDL_SetRenderLogicalPresentation(sRenderer, ScreenWidth(), SCREEN_LINES,
+                                           sSettings.whole_multiples ? SDL_LOGICAL_PRESENTATION_INTEGER_SCALE
+                                                                     : SDL_LOGICAL_PRESENTATION_LETTERBOX),
           "set the size of the picture");
 }
 
@@ -160,8 +184,15 @@ void Window_UseSettings(const Settings *settings)
     sHasSettings = 1;
 }
 
+void Window_UseSides(int columns)
+{
+    sSides = columns;
+}
+
 void Window_Open(int hasControllers)
 {
+    int scale;
+
     if (!sHasSettings) {
         Settings_SetDefaults(&sSettings);
     }
@@ -169,7 +200,8 @@ void Window_Open(int hasControllers)
     SDL_SetHint(SDL_HINT_APP_NAME, TITLE);
     Check(SDL_Init(SDL_INIT_VIDEO | (hasControllers ? SDL_INIT_GAMEPAD : 0)), "start SDL");
     atexit(SDL_Quit);
-    Check(SDL_CreateWindowAndRenderer(TITLE, SCREEN_WIDTH * 2, SCREEN_HEIGHT * 2,
+    scale = StartScale();
+    Check(SDL_CreateWindowAndRenderer(TITLE, ScreenWidth() * scale, SCREEN_LINES * scale,
                                       SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY |
                                           (sSettings.full_screen ? SDL_WINDOW_FULLSCREEN : 0),
                                       &sWindow, &sRenderer),
@@ -213,7 +245,7 @@ static bool DrawPicture(void)
     const GpuDisplay *display = Gpu_GetDisplay();
     SDL_FRect place;
 
-    Display_Read(&picture);
+    Display_ReadWide(&picture, sSides);
     if (!SDL_SetRenderDrawColor(sRenderer, 0, 0, 0, 255) || !SDL_RenderClear(sRenderer)) {
         return false;
     }
@@ -232,10 +264,11 @@ static bool DrawPicture(void)
             return false;
         }
         /* A smaller range is a smaller picture on a television. It is in the center here. */
-        place.w = (float)(display->right - display->left) * SCREEN_WIDTH / SCREEN_CLOCKS;
-        place.h = (float)(display->bottom - display->top) * SCREEN_HEIGHT / SCREEN_LINES;
-        place.x = (SCREEN_WIDTH - place.w) / 2;
-        place.y = (SCREEN_HEIGHT - place.h) / 2;
+        place.w = (float)(display->right - display->left) * GPU_PICTURE_WIDTH / SCREEN_CLOCKS;
+        place.w = place.w * (float)picture.width / (float)(picture.width - 2 * sSides);
+        place.h = (float)(display->bottom - display->top);
+        place.x = ((float)ScreenWidth() - place.w) / 2;
+        place.y = (SCREEN_LINES - place.h) / 2;
         return SDL_RenderTexture(sRenderer, sTexture, NULL, &place);
     }
     return true;

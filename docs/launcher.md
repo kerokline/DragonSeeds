@@ -66,13 +66,20 @@ The title page has a list of the languages below Play: English (US) and Japanese
 Configure has a tab "Rules" with one checkbox, "Use the recommended rules". It is on in a new home
 folder. [`regions.md`](regions.md), "One set of rules", tells what each rule does.
 
+## The Screen page
+
+- "Start the game in full screen".
+- "The shape of the picture in a battle": 4:3, 16:10, 16:9 or 21:9 ([`widescreen.md`](widescreen.md)). 4:3 is
+  the default.
+- "Use only whole multiples of the picture". It is off in a new home folder.
+
 ## The settings file
 
 `settings.txt` in the home folder. `settings.h` has the format. The launcher writes each change
 immediately. A line that is not correct stops the program with its number.
 
 - It has the selected game (`game = us` or `jp`), one disc file for each game (`disc.us`, `disc.jp`),
-  the full screen, the rules (`rules = recommended` or `original`,
+  the full screen, the ratio (`ratio`), the whole multiples (`whole-multiples`), the rules (`rules = recommended` or `original`,
   [`regions.md`](regions.md), "One set of rules"), and one key and one controller button for each button of the PS1
   controller. The two controllers use the same buttons.
 - If the player selects a key that another button has, the two buttons exchange their keys.

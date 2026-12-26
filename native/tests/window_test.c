@@ -3,6 +3,9 @@
  * driver with no output, and a controller that the program makes itself.
  *
  *   window-test state     the picture, the keys, two controllers, the motors, the time
+ *   window-test wide 16:9 the picture with more columns at each side, or 16:10, or 21:9
+ *   window-test whole     the picture with only whole multiples
+ *   window-test full      the picture with the full height of the window
  *   window-test stop      Platform_Stop with a window: the message goes to stderr too
  *   window-test close     the program ends with the code 0 when the player closes the window
  */
@@ -18,6 +21,7 @@
 #include "gpu.h"
 #include "platform.h"
 #include "settings.h"
+#include "wide_select.h"
 #include "window.h"
 
 static int sErrors;
@@ -138,6 +142,70 @@ static void CheckPicture(void)
     Window_NextFrame();
     Check("the center of the low picture", ColorAt(25, 50), 0xFF0000);
     Check("the place above the low picture", ColorAt(25, 10), 0);
+}
+
+/* The wide picture, with COLUMNS more columns at each side. The sides are green, and the center is red and blue. */
+static void CheckWidePicture(int columns)
+{
+    SDL_Window **windows = SDL_GetWindows(NULL);
+    int width = 0, height = 0, x, y;
+    int all = 320 + 2 * columns;
+    unsigned int scale = 4;
+    SDL_Rect screen;
+    int left = columns * 100 / all, right = (columns + 320) * 100 / all; /* the parts of 100 before an edge */
+
+    SDL_GetWindowSize(windows[0], &width, &height);
+    SDL_free(windows);
+    /* The largest whole multiple that goes on the screen of the dummy driver. */
+    Check("there is a screen", SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &screen), 1);
+    while (scale > 1 && (all * (int)scale > screen.w || 240 * (int)scale > screen.h)) {
+        scale--;
+    }
+    Check("the width of the wide window", (unsigned int)width, (unsigned int)all * scale);
+    Check("the height of the wide window", (unsigned int)height, 240 * scale);
+    Gpu_SetSides(columns);
+    for (y = 0; y < 240; y++) {
+        for (x = 0; x < 320; x++) {
+            gGpuVram[y][x] = x < 160 ? 0x001F : 0x7C00;
+        }
+        for (x = 0; x < 2 * columns; x++) {
+            gGpuSides[y][x] = 0x03E0;
+        }
+    }
+    Gpu_Control(0x05000000);
+    Gpu_Control(0x06000000 | 0x260 | (0x260 + 2560) << 12);
+    Gpu_Control(0x07000000 | 0x10 | (0x10 + 240) << 10);
+    Gpu_Control(0x08000001);
+    Gpu_Control(0x03000000);
+    Window_NextFrame();
+    Check("the left edge", ColorAt(0, 50), 0x00FF00);
+    Check("the end of the left side", ColorAt(left, 50), 0x00FF00);
+    Check("the start of the center", ColorAt(left + 1, 50), 0xFF0000);
+    Check("the end of the center", ColorAt(right, 50), 0x0000FF);
+    Check("the start of the right side", ColorAt(right + 1, 50), 0x00FF00);
+    Check("the right edge", ColorAt(99, 50), 0x00FF00);
+    Gpu_SetSides(0);
+    Window_NextFrame();
+    Check("the left side in a scene that is not wide", ColorAt(5, 50), 0);
+    Check("the center in a scene that is not wide", ColorAt(left + 1, 50), 0xFF0000);
+}
+
+/* The place of the picture in a window of 1000 x 700. A read of the pixels does not have the border. */
+static void CheckPlace(int whole, int x, int y, int w, int h)
+{
+    SDL_Window **windows = SDL_GetWindows(NULL);
+    SDL_FRect place = { 0, 0, 0, 0 };
+
+    CheckPicture();
+    Check("the window has another size", SDL_SetWindowSize(windows[0], 1000, 700) && SDL_SyncWindow(windows[0]), 1);
+    Window_NextFrame();
+    Check("SDL gives the place", SDL_GetRenderLogicalPresentationRect(SDL_GetRenderer(windows[0]), &place), 1);
+    SDL_free(windows);
+    printf("%s: %g x %g at %g, %g\n", whole ? "whole multiples" : "the full height", place.w, place.h, place.x, place.y);
+    Check("the left edge of the picture", (unsigned int)place.x, (unsigned int)x);
+    Check("the top of the picture", (unsigned int)place.y, (unsigned int)y);
+    Check("the width of the picture", (unsigned int)place.w, (unsigned int)w);
+    Check("the height of the picture", (unsigned int)place.h, (unsigned int)h);
 }
 
 static void SendEvent(Uint32 type)
@@ -293,8 +361,10 @@ static void CheckTime(void)
 
 int main(int argc, char **argv)
 {
-    if (argc != 2) {
-        printf("Usage: window-test state | controls | stop | close\n");
+    int ratio = argc == 3 && strcmp(argv[1], "wide") == 0 ? Wide_FromName(argv[2]) : -1;
+
+    if (argc != 2 && ratio < 0) {
+        printf("Usage: window-test state | wide RATIO | whole | full | controls | stop | close\n");
         return 2;
     }
     SDL_SetMainReady();
@@ -306,7 +376,32 @@ int main(int argc, char **argv)
     if (strcmp(argv[1], "controls") == 0) {
         SetControls();
     }
+    if (ratio >= 0) {
+        Window_UseSides(Wide_RatioColumns(ratio));
+    }
+    if (strcmp(argv[1], "whole") == 0) {
+        static Settings settings;
+
+        Settings_SetDefaults(&settings);
+        settings.whole_multiples = 1;
+        Window_UseSettings(&settings);
+    }
     Window_Open(1);
+    if (ratio >= 0) {
+        CheckWidePicture(Wide_RatioColumns(ratio));
+        printf("%d errors.\n", sErrors);
+        return sErrors != 0;
+    }
+    if (strcmp(argv[1], "whole") == 0) {
+        CheckPlace(1, 180, 110, 640, 480);
+        printf("%d errors.\n", sErrors);
+        return sErrors != 0;
+    }
+    if (strcmp(argv[1], "full") == 0) {
+        CheckPlace(0, 33, 0, 933, 700);
+        printf("%d errors.\n", sErrors);
+        return sErrors != 0;
+    }
     if (strcmp(argv[1], "state") == 0) {
         CheckPicture();
         CheckDevice();

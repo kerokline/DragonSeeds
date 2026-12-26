@@ -10,6 +10,7 @@
 #include "controller.h"
 #include "platform.h"
 #include "rule_select.h"
+#include "wide_select.h"
 
 #define FILE_NAME "settings.txt"
 #define LINE_ROOM (SETTINGS_PATH_ROOM + 64)
@@ -73,6 +74,7 @@ void Settings_SetDefaults(Settings *settings)
     memset(settings, 0, sizeof *settings);
     settings->game = SETTINGS_NONE;
     settings->rules = RULES_RECOMMENDED;
+    settings->ratio = WIDE_4_3;
     Settings_SetDefaultControls(settings);
 }
 
@@ -155,6 +157,14 @@ static int SetValue(Settings *settings, const char *name, const char *value)
     if (strcmp(name, "full-screen") == 0) {
         settings->full_screen = strcmp(value, "yes") == 0;
         return settings->full_screen || strcmp(value, "no") == 0;
+    }
+    if (strcmp(name, "whole-multiples") == 0) {
+        settings->whole_multiples = strcmp(value, "yes") == 0;
+        return settings->whole_multiples || strcmp(value, "no") == 0;
+    }
+    if (strcmp(name, "ratio") == 0) {
+        settings->ratio = Wide_FromName(value);
+        return settings->ratio >= 0;
     }
     if (strcmp(name, "rules") == 0) {
         settings->rules = Rules_FromName(value);
@@ -267,6 +277,8 @@ void Settings_Save(const Settings *settings, const char *home)
     }
     WriteDisc(file, "disc", "", settings->old_disc);
     fprintf(file, "full-screen = %s\n", settings->full_screen ? "yes" : "no");
+    fprintf(file, "ratio = %s\n", Wide_Name(settings->ratio));
+    fprintf(file, "whole-multiples = %s\n", settings->whole_multiples ? "yes" : "no");
     fprintf(file, "rules = %s\n", Rules_Name(settings->rules));
     for (i = 0; i < SETTINGS_BUTTONS; i++) {
         const char *key = Settings_KeyName(settings->keys[i]);
