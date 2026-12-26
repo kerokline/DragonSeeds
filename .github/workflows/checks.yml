@@ -42,5 +42,7 @@ jobs:
           python-version: "3.12"
       # The round trip of the glyph codes, on random codes. It needs no disc.
       - run: python tools/native/textcodec.py selftest
+      # The tests of the matching tools, on invented code words. They need no disc and no compiler.
+      - run: python tools/match/match_test.py
       - run: python -m py_compile tools/*.py
       - run: python tools/disc.py --help
