@@ -588,7 +588,7 @@ matched function, unless it says "near miss". All addresses are US.
 |---|---|---|
 | A pointer one saved register off, 55 references where 64 are needed | Step the pointer in its own statement before each call: `tmd += 2; f(tmd, ...);`, not `f(tmd + 2, ...)`. `floor_log2(refs)` goes from 5 to 6. This replaced six weight levels of the round-4 near miss. | `JOB/VS.X` `0x800BF9E8` |
 | `v0` and `v1` swapped for a parameter copy and a table load | One more reference on the pointer: `a = *e++; b = *e;`, not `e[0]` and `e[1]` (local allocation) | `JOB/VS.X` `0x800C4680` |
-| The loop entry test compares the wrong one of two variables that hold 0 | cse2 puts both in one quantity. The one whose last use is later becomes its head. Give the right one a later last use. Here only a dead `n = i;` did it. Then combine folds `i = 0` into the test (`blez`). | `JOB/CM.X` `0x8009F43C` |
+| The loop entry test compares the wrong one of two variables that hold 0 | cse2 puts both in one quantity. The one whose last use is later becomes its head. Give the right one a later last use. Here only a dead `n = i;` did it (round 17: a later use of `i` as an index does it too). Then combine folds `i = 0` into the test (`blez`). | `JOB/CM.X` `0x8009F43C` |
 | A constant placed after another constant, where both go to temp registers | A weight block around the first constant: `do { c = K; } while (0); z = ...;`. The loop notes hold the sched1 order. This use is a schedule barrier, not a count change. | `JOB/VS.X` `0x800B7C54` |
 
 **Loops**
@@ -871,7 +871,7 @@ empty in the release build: this is a guess.
 
 | Asm shows | Write | Where |
 |---|---|---|
-| The `%hi` of a global in a saved register across a call, and the `%lo` added again before a load after the call. Ours keeps the full address. | An empty `do { } while (0);` after the call (`REFACTOR(weight)`) | `JOB/SM.X` `0x800A32D4` |
+| The `%hi` of a global in a saved register across a call, and the `%lo` added again before a load after the call. Ours keeps the full address. | An empty `do { } while (0);` after the call (`REFACTOR(weight)`). Round 17: an `else` arm for the limit after the call is the plain form. | `JOB/SM.X` `0x800A32D4` |
 | Two calls to one function that differ only in constants, cross-jumped | A call in each arm of the `if`, not a variable for the constant | `JOB/SM.X` `0x800A32D4`, `0x800A0040` |
 | A loop store with a stepped value, made as a giv | Write the product in the store (`i * 0x20 - 0x10`), with no step variable | `JOB/SM.X` `0x800A32D4` |
 | A saved register that spreads from an index temporary to other blocks | A new index variable for that block. Do not use a variable again that has copies to other pseudos. | `JOB/SM.X` `0x800A32D4` |
@@ -937,7 +937,7 @@ The rules that closed `TownMap_Enter` (`sched.c`, then `reload1.c`):
 
 | Asm shows | Write | Where |
 |---|---|---|
-| One variable a saved register off from two givs of an inner loop, and the givs have fewer references | A `do { } while (0);` around the inner loop and the load before it (`REFACTOR(weight)`) | `JOB/SM.X` `0x800A4D80` |
+| One variable a saved register off from two givs of an inner loop, and the givs have fewer references | A `do { } while (0);` around the inner loop and the load before it (`REFACTOR(weight)`). Round 17: a call in each arm of the later sign tests is the plain form. | `JOB/SM.X` `0x800A4D80` |
 | The constant set of a pointer just above its first use, where retail has it earlier in the block | A second set of the pointer after its uses, as a copy back from another local (`REFACTOR(weight)`) | `JOB/SM.X` `0x800A15A4` |
 | A row of a scene that uses a new variable, where the twin scene uses one variable for all rows | One variable, as in the twin. `find_reg` could not give the new variable the retail register. | `JOB/SM.X` `0x800A4D80` |
 
@@ -1359,6 +1359,31 @@ has `addu` (`JOB/SM.X` `0x800CC338`). The setup corrects the two `cc1` files, an
 C has the plain sum. [`toolchain.md`](toolchain.md), section 9, has the evidence. The
 lesson: when a plain form differs in one instruction, and the GCC source says that it
 must not, look at the machine code of our `cc1` too.
+
+### Round 17 (US and JP, 2026-12-26): the storage scenes and the card twins
+
+Status: **measured**. Each form gives 0 differences on both discs, and `make`
+prints `OK` for all images. This round removed four tag lines. The empty loop of round 8 was not a
+macro, and no function of this round needs a loop that runs one time.
+
+| Old form | Real form | Where |
+|---|---|---|
+| An empty `do { } while (0);` after a call, so that a full address does not live across the call | An `if` with an `else` for the limit that comes after the call: `if (a < 100) { lim = a; } else { lim = 100; }`, not `lim = 100;` and then an `if`. The conditional operator gives the same code. The first cse pass then does not join the address on the two sides of the call. | `JOB/SM.X` `0x800A32D4`, `0x800A4D80` |
+| A weight block around a loop, to put its givs before a variable of other blocks | A full call in each arm: `if (k < 0) { k = -k; f(A, ...); } else { f(B, ...); }`, with no variable for `A` and `B`. Cross-jumping joins the calls after register allocation, so `k` has a longer life and a lower priority. | `JOB/SM.X` `0x800A4D80` (US) |
+| A weight block on a sum, to rank it above a parameter | Fewer copies of an equal `case` body. Each copy gives the parameter two more references. Here two or three bodies for `case 0`, `2`, `3`, `4` and `default` match, and four or five do not. With too few case groups, GCC makes no jump table. | `JOB/CM.X` `0x8009F43C` |
+| A dead `n = i;`, or a weight block on `i` | One later use of `i` as an index with a known value: `i = 2; T[i] = ...;`. This one is **inferred**, and it has the count tag. | `JOB/CM.X` `0x8009F43C`, `JOB/SM.X` `0x800B8558` |
+
+Lessons:
+
+- **Write twins as one body.** Each of the two card functions had a tag that the
+  other did not need. A script made both functions from one template, and gave
+  one sum for the two discs. The forms that both accept were then easy to see.
+- **A tag can hide a second fault.** In CM, the weight block on `total` made up
+  for the copies of the `case` body. Look for a parameter with too many
+  references before you give more to the variable that loses.
+- **Try the statement after the call too.** The tries of rounds 8 and 16 changed
+  the code before the address and at the call. The cause was in the code
+  after it.
 
 ## Porting to JP
 

@@ -47,12 +47,14 @@ the result in the doc it belongs to.
        ([`toolchain.md`](toolchain.md), section 7). The GCC source on
        the owner's machine (WSL `~/gcc-src/`) is 2.8.1: get the 2.8.0
        source before you trust a `combine.c` rule.
-3. **Remove rows from [`refactor-targets.md`](refactor-targets.md).** Round 16
-   (2026-12-25) removed 33 tag lines, and 101 remain. [`matching.md`](matching.md),
-   round 16, has the real forms: try them first on each row that is left. Next:
-   - Find the box macro of SM `0x800A32D4` and `0x800A4D80`.
-   - CM `0x8009F43C` and SM `0x800B8558`, which are twins.
-   - The dead statements in SM `0x800CCD78` and `0x800D6158`, and in VS `0x800BC248`.
+3. **Remove rows from [`refactor-targets.md`](refactor-targets.md).** Round 17
+   (2026-12-26) removed 4 tag lines, and 97 remain. [`matching.md`](matching.md),
+   rounds 16 and 17, has the real forms: try them first on each row that is left. Next:
+   - The empty loop in `LoadTim` (exe `0x80019130`). It acts on the same
+     pass as the one that SM `0x800A32D4` had, so try the round 17 forms on the code
+     after each load. Not tried yet.
+   - The dead statement in VS `0x800BC248`. Those in SM `0x800CCD78` and
+     `0x800D6158` stay after two tries: read their rows first.
    - VS `0x8009FCE0` last. Its rows include the two local tables that the C
      reads through `extern` names, and four macros that select a variable for
      a register choice on each disc.

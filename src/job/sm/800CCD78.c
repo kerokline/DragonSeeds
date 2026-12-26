@@ -27,7 +27,6 @@ void Shop_DrawButtonHelp(s32 arg0);
 /* US 0x800CCD78, JP 0x800CA590 */
 void Breed_Menu(void) {
     s32 v;
-    Unk24 *p;
 
     if (gBreedStep < 0 && gFade.unk6 == 0) {
         gBreedStep &= 0x7FFFFFFF;
@@ -53,11 +52,11 @@ void Breed_Menu(void) {
 #endif
         }
     } else if (gDlgLineDone != 0) {
-        /* REFACTOR(weight): dead code. jump2 deletes the two tests and the
-         * address load stays. The source statement is not known. */
-        p = gSprites;
-        if (p != 0 && p != &gSprites[1]) {
-            v = p->scaley;
+        /* REFACTOR(weight): dead code. The value of v is not used, so flow
+         * deletes the body. jump2 then deletes the two tests, and the load of
+         * the address of gSprites stays. The source of the body is not known. */
+        if (gSprites[3].scaley != 0 && gSprites[2].scaley != 0) {
+            v = 0;
         }
     }
     if (gFade.unk6 != 0 || gFade.unk0 != 0) {
