@@ -124,7 +124,7 @@ void JunkShop_UseItem(void) {
                     }
                 }
 #endif
-                gDlgText = D_8010095C[gJunkDayItems[gJunkItemCursor]];
+                gDlgText = gJunkEffectTexts[gJunkDayItems[gJunkItemCursor]];
                 gSave[0].unk224 -= gJunkItemPrices[gJunkDayItems[gJunkItemCursor]];
                 Snd_PlaySe(9);
                 break;
@@ -145,7 +145,7 @@ void JunkShop_UseItem(void) {
                                   gSave[0].unk320[0].unk54);
                     break;
                 }
-                gDlgText = D_8010095C[gJunkDayItems[gJunkItemCursor]];
+                gDlgText = gJunkEffectTexts[gJunkDayItems[gJunkItemCursor]];
                 gSave[0].unk224 -= gJunkItemPrices[gJunkDayItems[gJunkItemCursor]];
                 Snd_PlaySe(9);
                 break;
@@ -157,7 +157,7 @@ void JunkShop_UseItem(void) {
                     gSave[0].unk320[0].unk60++;
                     JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[3] = DIGIT_0 + 1;
                 }
-                gDlgText = D_8010095C[gJunkDayItems[gJunkItemCursor]];
+                gDlgText = gJunkEffectTexts[gJunkDayItems[gJunkItemCursor]];
                 gSave[0].unk224 -= gJunkItemPrices[gJunkDayItems[gJunkItemCursor]];
                 Snd_PlaySe(9);
                 break;
@@ -186,7 +186,7 @@ void JunkShop_UseItem(void) {
 #ifndef VERSION_JP
                 JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[1] = 0x5B0;
 #endif
-                gDlgText = D_8010095C[gJunkDayItems[gJunkItemCursor]];
+                gDlgText = gJunkEffectTexts[gJunkDayItems[gJunkItemCursor]];
                 gSave[0].unk224 -= gJunkItemPrices[gJunkDayItems[gJunkItemCursor]];
                 Snd_PlaySe(9);
                 break;
@@ -234,10 +234,10 @@ void JunkShop_UseItem(void) {
                         }
                     }
 #endif
-                    gDlgText = D_8010095C[gJunkDayItems[gJunkItemCursor]];
+                    gDlgText = gJunkEffectTexts[gJunkDayItems[gJunkItemCursor]];
                     break;
                 case 1:
-                    gDlgText = D_80100A1C;
+                    gDlgText = gJunkLimitText;
                     break;
                 }
                 break;
@@ -285,16 +285,16 @@ void JunkShop_UseItem(void) {
                         }
                     }
 #endif
-                    gDlgText = D_8010095C[gJunkDayItems[gJunkItemCursor]];
+                    gDlgText = gJunkEffectTexts[gJunkDayItems[gJunkItemCursor]];
                     break;
                 case 1:
-                    gDlgText = D_80100A1C;
+                    gDlgText = gJunkLimitText;
                     break;
                 }
                 break;
             }
         } else {
-            gDlgText = D_800FEA10;
+            gDlgText = gJunkNoMoneyText;
         }
         gDlgLineDone = 0;
         gShopSlideStep = 0;

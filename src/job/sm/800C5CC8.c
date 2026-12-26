@@ -71,7 +71,7 @@ void Ending_DrawPoster(s32 arg0) {
                       (s16)(p.y0 + 0x90), 1);
     }
     /* REFACTOR(view): the fade of the poster, read as a byte. */
-    Text_SetGlyphStyle(0, (u8)D_8010D300[0], (u8)D_8010D300[0], (u8)D_8010D300[0], 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, (u8)gEndingStripBright[0], (u8)gEndingStripBright[0], (u8)gEndingStripBright[0], 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         if (i >= ((s32)((u32)(arg0 & 0xFF) >> 3)) - (NAME_LEN + 2)) {
             break;

@@ -18,7 +18,7 @@ void WeaponShop_Menu(void) {
         if (!(gSave[0].unkC46 >> 15)) {
             gSave[0].unkC46 |= 0x8000;
         }
-        gDlgText = D_800F9E6C;
+        gDlgText = gWeaponMenuText;
         gDlgLineDone = 0;
         gShopSlideFrame = 0;
         gShopMenuFrames = 0;
@@ -29,7 +29,7 @@ void WeaponShop_Menu(void) {
         gShopMenuOpen = 0;
     }
     if (gDlgTextDone != 0) {
-        gShopMenuOpen = Shop_DrawMenu(D_800F89B4[0], 3, gShopMenuCursor, gShopMenuFrames);
+        gShopMenuOpen = Shop_DrawMenu(gWeaponMenuRects[0], 3, gShopMenuCursor, gShopMenuFrames);
 #ifdef VERSION_JP
         if (gShopMenuFrames < 12) {
             gShopMenuFrames++;

@@ -22,8 +22,8 @@ void Reception_Greet(void) {
         gShopSlideStep = 0;
         gChoiceFrames = 0;
         t = gSave[0].unkC44 >> 15;
-        D_8010D38A = t;
-        gDlgText = D_801014E8[t];
+        gReceptionVisited = t;
+        gDlgText = gReceptionGreetTexts[t];
     }
     if (gFade.unk6 != 0 || gFade.unk0 != 0) {
         return;
@@ -51,7 +51,7 @@ void Reception_Greet(void) {
 #ifdef VERSION_JP
     if (gPadPressed & SM_PAD_OK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
-            if (D_8010D38A == 0) {
+            if (gReceptionVisited == 0) {
                 if (ok) {
                     gReceptionStep = gChoiceCursor + 0x80000001;
                     Snd_PlaySe(1);
@@ -65,7 +65,7 @@ void Reception_Greet(void) {
         }
     } else if (gPadPressed & SM_PAD_BACK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
-            if (D_8010D38A == 0) {
+            if (gReceptionVisited == 0) {
                 if (ok) {
                     Snd_PlaySe(4);
                     gReceptionStep = 0x80000002;
@@ -78,26 +78,26 @@ void Reception_Greet(void) {
         }
 #else
     if (gPadPressed & 0x40) {
-        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && D_8010D38A == 0 && ok) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && gReceptionVisited == 0 && ok) {
             gReceptionStep = gChoiceCursor + 0x80000001;
             Snd_PlaySe(1);
             gChoiceCursor = 0;
             Dlg_ResetText();
         }
     } else if (gPadPressed & 0x10) {
-        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && D_8010D38A == 0 && ok) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && gReceptionVisited == 0 && ok) {
             Snd_PlaySe(4);
             gReceptionStep = 0x80000002;
             Dlg_ResetText();
         }
     } else if (gPadPressed & 0x80) {
-        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && D_8010D38A != 0) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && gReceptionVisited != 0) {
             Snd_PlaySe(3);
             gReceptionStep = 0x80000001;
         }
 #endif
     } else if (gPadRepeat & 0x5000) {
-        if (D_8010D38A == 0 && ok && gDlgTextDone != 0) {
+        if (gReceptionVisited == 0 && ok && gDlgTextDone != 0) {
             Snd_PlaySe(0);
             gChoiceCursor ^= 1;
         }

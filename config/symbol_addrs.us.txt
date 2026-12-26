@@ -1446,3 +1446,7 @@ gPauseItemRects = 0x80051890;
 gPauseConfirmRects = 0x800518C0;
 gScreenSizes = 0x80051910;
 gDragonFiles = 0x80051F1C;
+gWeaponShopStock = 0x8008A730;
+gReflectorShopStock = 0x8008A728;
+gShopStockAge = 0x8008A766;
+gDragonDeparted = 0x8009386C;

@@ -135,8 +135,8 @@ void Game_Main(void) {
 #endif
     gMoviePlaying = 0;
     gLogoShown = 0;
-    D_8008A766[0] = 3;
-    D_8008A766[1] = 3;
+    gShopStockAge[0] = 3;
+    gShopStockAge[1] = 3;
     gBiobankLastCell = 0;
 #ifdef VERSION_JP
     gOptionSets[0].unk0[0] = 1;
@@ -207,8 +207,8 @@ void Game_Main(void) {
             Snd_StopAllVoices(0);
             Snd_Unload(7);
             Snd_StopXa();
-            D_8008A766[0] = 3;
-            D_8008A766[1] = 3;
+            gShopStockAge[0] = 3;
+            gShopStockAge[1] = 3;
             gBiobankLastCell = 0;
             gOptionSets[0].unk0[0] = 1;
             gOptionSets[0].unk0[1] = 2;

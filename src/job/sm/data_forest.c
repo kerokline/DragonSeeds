@@ -36,11 +36,11 @@ u8 D_800F3510[3][4] DISC_INIT(D_800F3510, SPRITE);
 u8 D_800F351C[3][4] DISC_INIT(D_800F351C, SPRITE);
 u8 D_800F3528[2][4] DISC_INIT(D_800F3528, SPRITE);
 /* The items of each menu. */
-u8 (*D_800F3530[4])[4] DISC_INIT(D_800F3530, SPRITE);
+u8 (*gForestMenuLists[4])[4] DISC_INIT(gForestMenuLists, SPRITE);
 /* The number of items of each menu. */
 s32 gForestMenuCounts[4] DISC_INIT(gForestMenuCounts, STATS);
 /* The step that each item starts. */
-s32 D_800F3550[4][4] DISC_INIT(D_800F3550, MODE);
+s32 gForestMenuActions[4][4] DISC_INIT(gForestMenuActions, MODE);
 u8 D_800F3590[4][4] DISC_INIT(D_800F3590, SPRITE);
 GlyphS D_800F35A0[BY_DISC(10, 31)][DLG_COLS] DISC_INIT(D_800F35A0, TEXT);
 GlyphS D_800F371C[BY_DISC(4, 7)][DLG_COLS] DISC_INIT(D_800F371C, TEXT);

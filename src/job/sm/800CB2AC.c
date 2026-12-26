@@ -33,53 +33,53 @@ void Lab_RunRoom(void) {
             if (gDlgLineDone == 1 && gSprites[7].x == 0 &&
                 gSprites[6].r == 0x80) {
 #ifdef VERSION_JP
-                if (gDlgText == D_80107DA4 || gDlgText == D_80109DA0) {
+                if (gDlgText == gNurseryMakeText || gDlgText == gBiobankNoDragonReadyText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0, -1);
                 } else if (gDlgText == D_80101450) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0xD, -1);
-                } else if (gDlgText == D_801014F0 || gDlgText == D_801015FC ||
-                           gDlgText == D_801023FC || gDlgText == D_801061D4 ||
+                } else if (gDlgText == gReceptionDragonReadyText || gDlgText == gReceptionDragonWaitText ||
+                           gDlgText == gBreedIntroNoDragonWaitText || gDlgText == D_801061D4 ||
                            gDlgText == D_801045D4 || gDlgText == D_801048A8 ||
                            gDlgText == D_801051E8 || gDlgText == D_801052F4 ||
                            gDlgText == D_8010538C || gDlgText == D_80105B94) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110000);
-                } else if (gDlgText == D_80101B80) {
+                } else if (gDlgText == gReceptionCocoonText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 2);
-                } else if (gDlgText == D_80101FD0) {
+                } else if (gDlgText == gBreedIntroDragonReadyText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110003);
-                } else if (gDlgText == D_80101708) {
+                } else if (gDlgText == gReceptionDragonText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0xD);
-                } else if (gDlgText == D_801017A0) {
+                } else if (gDlgText == gReceptionNoDragonReadyText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110013);
                 } else if (gDlgText == D_801064A8) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x11000D);
-                } else if (gDlgText == D_801020DC) {
+                } else if (gDlgText == gBreedIntroDragonWaitText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x11002B);
-                } else if (gDlgText == D_801067A8) {
+                } else if (gDlgText == gNurseryMakeFirstText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0, 0x11005E);
                 } else {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
                 }
 #else
-                if (gDlgText == D_80101450 || gDlgText == D_80107DA4 ||
-                    gDlgText == D_80109DA0) {
+                if (gDlgText == D_80101450 || gDlgText == gNurseryMakeText ||
+                    gDlgText == gBiobankNoDragonReadyText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0x13, -1);
-                } else if (gDlgText == D_801023FC) {
+                } else if (gDlgText == gBreedIntroNoDragonWaitText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110007);
-                } else if (gDlgText == D_80101FD0 || gDlgText == D_801061D4 ||
+                } else if (gDlgText == gBreedIntroDragonReadyText || gDlgText == D_801061D4 ||
                            gDlgText == D_801045D4 || gDlgText == D_801048A8 ||
                            gDlgText == D_801051E8 || gDlgText == D_801052F4 ||
                            gDlgText == D_80105B94) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110000);
-                } else if (gDlgText == D_801014F0) {
+                } else if (gDlgText == gReceptionDragonReadyText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110013);
-                } else if (gDlgText == D_801015FC || gDlgText == D_801017A0) {
+                } else if (gDlgText == gReceptionDragonWaitText || gDlgText == gReceptionNoDragonReadyText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110026);
                 } else if (gDlgText == D_8010538C) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110039);
-                } else if (gDlgText == D_801020DC) {
+                } else if (gDlgText == gBreedIntroDragonWaitText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x11005F);
-                } else if (gDlgText == D_801067A8) {
+                } else if (gDlgText == gNurseryMakeFirstText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0x13, 0x1100AB);
                 } else {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);

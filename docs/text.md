@@ -167,8 +167,8 @@ breeding, naming, Biobank, Nursery, minigames.
 ## Next
 
 1. Done for the functions: each game function in the eight images has a name
-   ([`names.md`](names.md)). The objects that remain have the rename list
-   [`names3-sm.txt`](../drafts/notes/names3-sm.txt).
+   ([`names.md`](names.md)). Its "Names of the third SM pass" has the objects
+   that still have none.
 2. Done: [`breeding.md`](breeding.md) has the breeding code, the name check
    and the dragon record.
 3. Done: [`modes.md`](modes.md) has the mode that loads each overlay.

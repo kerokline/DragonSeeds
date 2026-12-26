@@ -119,8 +119,8 @@ which places the window (as in `WeaponShop_OldGear`,
    weapons, 1 reflectors.
 3. `gShopStockList` (`0x8010D34C`) is the stock list, 0 to 2. `WeaponShop_Buy` sets it from
    the stage of the active dragon (see [`town.md`](town.md)).
-4. The row count is `D_8010D2C8[list] + 2` for weapons and
-   `D_8010D2D0[list] + 1` for reflectors.
+4. The row count is `gShopWeaponExtra[list] + 2` for weapons and
+   `gShopReflectorExtra[list] + 1` for reflectors.
 5. Row `r` is the item `(gShopWeaponStock[list][r] + gShopRowStarts[list]) * 2`
    (weapons) or `(gShopReflectorStock[list][r] + gShopRowStarts[list + 3]) * 2`
    (reflectors). The row
@@ -152,10 +152,10 @@ Status: **measured** for the data, **inferred** for the animation.
 
 Status: **partly traced**.
 
-`Breed_DrawTanks(mode)`. The first call sets `D_80100BDA` to 1, makes the
-sprites of the effect (`D_8010D878`, `D_8010D8A8`, `D_8010D8D8`) with
-`Sprite_Init` (`0x800D6FCC`), clears `D_8010AE30`, sets `D_8010AE31` to 3,
-and stores `mode` in `D_8010D417`. Each call then moves the sprites. It
+`Breed_DrawTanks(mode)`. The first call sets `gBreedTanksReady` to 1, makes the
+sprites of the effect (`gTankSprite`, `gTankBaseSprite`, `gTankCreatureSprites`) with
+`Sprite_Init` (`0x800D6FCC`), clears `gTankFlashDir`, sets `gTankFlashCount` to 3,
+and stores `mode` in `gTankScrollStep`. Each call then moves the sprites. It
 takes random numbers with `Rng_Range(3)` and `Rng_Range(0x20)`
 (`0x800D59D0`). `mode` 1 comes from `Breed_Combine`, and 0 from the phrase
 and name steps. **guess**: mode 1 is the effect of the mixing.
@@ -165,13 +165,13 @@ and name steps. **guess**: mode 1 is the effect of the mixing.
 Status: **partly traced**. The function is matched since round 14
 (`src/job/sm/800D6158.c`), and the match adds two facts. Before the glyphs, it
 draws 4 rows of 24 textured quads (`GsSortPoly` (`0x80035440`)). The quads
-move with `D_8010DA8C`, and they turn back at x = -0x20 and 0x20. It returns 1
+move with `gRemakeTextFrames`, and they turn back at x = -0x20 and 0x20. It returns 1
 when `j` is 120 or more after the glyph loops, else 0. `j` is at most 24
 there, so the result is always 0, and `Biobank_Cells` uses no result.
 
 `Biobank_DrawRemake()` copies 12 bytes from `0x8009FC74` to the stack. The
-first call (`D_80100BE5` is 0) sets `D_80100BE5`, loads a picture
-(`Tim_LoadEntryAt` (`0x8001AD7C`)), and fills `D_8010D978` and `D_8010DA78`
+first call (`gRemakeReady` is 0) sets `gRemakeReady`, loads a picture
+(`Tim_LoadEntryAt` (`0x8001AD7C`)), and fills `gRemakeGlyphs` and `gRemakeLineStarts`
 with random values. Then it draws glyphs from those arrays (`Text_DrawGlyph`
 at `0x800D65F0`). `Biobank_Cells` calls it when `gDlgTextDone` is set and
 `gRemakePhase` (`0x8010D3D6`) is 1 or 2. **guess**: it shows a scramble of

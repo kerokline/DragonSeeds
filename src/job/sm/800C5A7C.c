@@ -31,16 +31,16 @@ s32 Ending_ScrollText(Unk4 *arg0) {
         D_8010DB48.w = 0x100;
         D_8010DB48.h = 0x18;
         D_8010DB48.x = -0x80;
-        D_8010DB48.y = D_8010D2E0[i] - (gEndingScroll >> 4);
+        D_8010DB48.y = gEndingStripY[i] - (gEndingScroll >> 4);
         if (STEP_ON) {
-            if (D_8010D2E0[i] - (gEndingScroll >> 4) < -0x18 && D_8010D300[i] != 0) {
-                D_8010D300[i]--;
-            } else if (D_8010D2E0[i] - (gEndingScroll >> 4) < 0x30 &&
-                       D_8010D300[i] < 0xFE) {
-                D_8010D300[i]++;
+            if (gEndingStripY[i] - (gEndingScroll >> 4) < -0x18 && gEndingStripBright[i] != 0) {
+                gEndingStripBright[i]--;
+            } else if (gEndingStripY[i] - (gEndingScroll >> 4) < 0x30 &&
+                       gEndingStripBright[i] < 0xFE) {
+                gEndingStripBright[i]++;
             }
         }
-        D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = D_8010D300[i];
+        D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = gEndingStripBright[i];
         if (D_8010DB48.y >= -0x77 && D_8010DB48.y < 0x78 && arg0[i].unk0 != 0) {
             GsSortFastSprite(&D_8010DB48, &gOt2[gActiveBuffer], 1);
         }

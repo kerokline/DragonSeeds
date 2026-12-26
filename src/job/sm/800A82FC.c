@@ -28,8 +28,8 @@ typedef struct {
 #else
 #define SV_PAUSED (gPadPaused != 0)
 #define SV_PANELS(a, b) \
-    D_8010D100[2] = a;  \
-    D_8010D100[3] = b;
+    gSaveMessages[2] = a;  \
+    gSaveMessages[3] = b;
 #define SV_PAD_ANY 0x50
 #define SV_SIZE 0x1000
 #define SV_TITLE_LEN 0x1B
@@ -94,13 +94,13 @@ void Save_Run(void) {
         gSprites[8].b = 0x40;
         gSprites[8].g = 0x40;
         gSprites[8].r = 0x40;
-        D_8010D180 = 0;
-        D_8010D184 = 0;
+        gSaveStep = 0;
+        gSaveCardDone = 0;
         D_8010D188 = 0;
-        D_8010D170 = 0;
+        gSavePort = 0;
         D_8010D174 = 0;
-        D_8010D100[0] = 0;
-        D_8010D100[1] = 0;
+        gSaveMessages[0] = 0;
+        gSaveMessages[1] = 0;
         SV_PANELS(0, 0)
         gSave[0].unkFE7 = gOptions;
         gSave[0].unkFE3 = gSoundOptions;
@@ -109,17 +109,17 @@ void Save_Run(void) {
         gSmScene.s.unk2 = 0;
         D_8010D1F0 = gSession[0].unk40;
     }
-    switch (D_8010D180) {
+    switch (gSaveStep) {
     case 0:
         D_8010D230[1] = 1;
         gSession[0].unk40 = D_8010D1F0;
         Menu_ResetChoiceBox(0);
-        D_8010D100[0] = 0;
-        D_8010D100[1] = 1;
+        gSaveMessages[0] = 0;
+        gSaveMessages[1] = 1;
         SV_PANELS(0, 0)
-        D_8010D180++;
+        gSaveStep++;
     case 1:
-        D_8010D100[0] = 0;
+        gSaveMessages[0] = 0;
         if (D_80092150 != 0) {
             if (gPadPressed & 0x5000) {
                 Snd_PlaySe(0);
@@ -127,7 +127,7 @@ void Save_Run(void) {
             } else if (gPadPressed & SM_PAD_OK) {
                 Snd_PlaySe(1);
                 if (D_8010D230[1] == 0) {
-                    D_8010D180++;
+                    gSaveStep++;
                 } else {
                     gSmScene.w = 0x10002;
                 }
@@ -140,67 +140,67 @@ void Save_Run(void) {
         Menu_DrawChoiceBox(D_8010D230[1], 0, 2);
         break;
     case 2:
-        D_8010D170 = 0;
+        gSavePort = 0;
         gCardPort[0].unk20[0] = 0;
-        D_8010D100[1] = 0;
-        D_8010D180++;
+        gSaveMessages[1] = 0;
+        gSaveStep++;
     case 3:
-        D_8010D100[0] = 4;
+        gSaveMessages[0] = 4;
         if (Card_Sync() == -1) {
-            gCardPort[D_8010D170].unk20[0] = 0;
-            gCardRequest.unk0 = D_8010D170;
-            D_8010D180++;
+            gCardPort[gSavePort].unk20[0] = 0;
+            gCardRequest.unk0 = gSavePort;
+            gSaveStep++;
         }
         break;
     case 4:
-        D_8010D100[1] = 0;
-        D_8010D180++;
+        gSaveMessages[1] = 0;
+        gSaveStep++;
     case 5:
-        D_8010D100[0] = 4;
+        gSaveMessages[0] = 4;
         Card_Update(gCardRequest);
-        if (gCardPort[D_8010D170].unk20[0] != 0) {
-            D_8010D180++;
+        if (gCardPort[gSavePort].unk20[0] != 0) {
+            gSaveStep++;
         }
         break;
     case 6:
         D_8010D230[1] = 1;
         Menu_ResetChoiceBox(0);
-        D_8010D180++;
+        gSaveStep++;
     case 7:
         Card_Update(gCardRequest);
         if (SV_PAUSED) {
             break;
         }
-        if (gCardPort[D_8010D170].unk0 == 3 || gCardPort[D_8010D170].unk20[2] != 0) {
-            D_8010D100[0] = 4;
-            D_8010D100[1] = 0;
+        if (gCardPort[gSavePort].unk0 == 3 || gCardPort[gSavePort].unk20[2] != 0) {
+            gSaveMessages[0] = 4;
+            gSaveMessages[1] = 0;
             SV_PANELS(0, 0)
             Menu_ResetChoiceBox(0);
             break;
         }
-        if (gCardPort[D_8010D170].unk0 == 1 && gCardPort[D_8010D170].unk18 == 0) {
-            D_8010D100[0] = 3;
-            D_8010D100[1] = 1;
-            SV_PANELS(0, 0)
-            Menu_ResetChoiceBox(0);
-            if (gPadPressed & SV_PAD_ANY) {
-                D_8010D180 = 0;
-            }
-            break;
-        }
-        if (gCardPort[D_8010D170].unk0 == 2) {
-            D_8010D100[0] = 6;
-            D_8010D100[1] = 1;
+        if (gCardPort[gSavePort].unk0 == 1 && gCardPort[gSavePort].unk18 == 0) {
+            gSaveMessages[0] = 3;
+            gSaveMessages[1] = 1;
             SV_PANELS(0, 0)
             Menu_ResetChoiceBox(0);
             if (gPadPressed & SV_PAD_ANY) {
-                D_8010D180 = 0;
+                gSaveStep = 0;
             }
             break;
         }
-        if (gCardPort[D_8010D170].unk4 == 4) {
-            D_8010D100[0] = 7;
-            D_8010D100[1] = 0;
+        if (gCardPort[gSavePort].unk0 == 2) {
+            gSaveMessages[0] = 6;
+            gSaveMessages[1] = 1;
+            SV_PANELS(0, 0)
+            Menu_ResetChoiceBox(0);
+            if (gPadPressed & SV_PAD_ANY) {
+                gSaveStep = 0;
+            }
+            break;
+        }
+        if (gCardPort[gSavePort].unk4 == 4) {
+            gSaveMessages[0] = 7;
+            gSaveMessages[1] = 0;
             SV_PANELS(0, 0)
             if (D_80092150 != 0) {
                 if (gPadPressed & 0x5000) {
@@ -209,13 +209,13 @@ void Save_Run(void) {
                 } else if (gPadPressed & SM_PAD_OK) {
                     Snd_PlaySe(1);
                     if (D_8010D230[1] == 0) {
-                        D_8010D180 = 0x14;
+                        gSaveStep = 0x14;
                     } else {
-                        D_8010D180 = 0;
+                        gSaveStep = 0;
                     }
                 } else if (gPadPressed & SM_PAD_BACK) {
                     Snd_PlaySe(4);
-                    D_8010D180 = 0;
+                    gSaveStep = 0;
                 }
             }
             D_8010D230[1] &= 1;
@@ -224,28 +224,28 @@ void Save_Run(void) {
         }
         if (gSession[0].unk40 == 0) {
             i = 0;
-            for (j = 0; j < gCardPort[D_8010D170].unk18; j++) {
-                if (strncmp(&gCardDir[D_8010D170][j], gSession[0].unk4C, 0x11) == 0) {
+            for (j = 0; j < gCardPort[gSavePort].unk18; j++) {
+                if (strncmp(&gCardDir[gSavePort][j], gSession[0].unk4C, 0x11) == 0) {
                     i++;
                 }
             }
             if (i == 0) {
-            D_8010D230[0] = Card_CountBlocks(gCardPort[D_8010D170].unk18, gCardDir[D_8010D170]);
+            D_8010D230[0] = Card_CountBlocks(gCardPort[gSavePort].unk18, gCardDir[gSavePort]);
             if (D_8010D230[0] >= 0xF) {
-                for (j = 0; j < gCardPort[D_8010D170].unk18; j++) {
-                    if (strncmp(&gCardDir[D_8010D170][j], D_8009D9E8, 0xC) == 0) {
+                for (j = 0; j < gCardPort[gSavePort].unk18; j++) {
+                    if (strncmp(&gCardDir[gSavePort][j], D_8009D9E8, 0xC) == 0) {
                         i++;
                     }
                 }
                 if (i > 0) {
-                    D_8010D180 = 0x1F;
+                    gSaveStep = 0x1F;
                     break;
                 }
-                D_8010D100[0] = 0xA;
-                D_8010D100[1] = 1;
+                gSaveMessages[0] = 0xA;
+                gSaveMessages[1] = 1;
                 if (gPadPressed & SV_PAD_ANY) {
                     Snd_PlaySe(4);
-                    D_8010D180 = 0;
+                    gSaveStep = 0;
                 }
                 break;
             }
@@ -258,51 +258,51 @@ void Save_Run(void) {
                     if (D_8010D230[1] == 0) {
                         t = gSession[0].unk40;
                         gSession[0].unk40 = 1;
-                        D_8010D180 = 8;
+                        gSaveStep = 8;
                         D_8010D1F0 = t;
                     } else {
-                        D_8010D180 = 0;
+                        gSaveStep = 0;
                     }
                 } else if (gPadPressed & SM_PAD_BACK) {
                     Snd_PlaySe(4);
-                    D_8010D180 = 0;
+                    gSaveStep = 0;
                 }
             }
-            D_8010D100[0] = 0x10;
-            D_8010D100[1] = 1;
+            gSaveMessages[0] = 0x10;
+            gSaveMessages[1] = 1;
             D_8010D230[1] &= 1;
             Menu_DrawChoiceBox(D_8010D230[1], 0, 2);
             break;
             } else {
-                D_8010D100[0] = 1;
-                D_8010D100[1] = 0;
+                gSaveMessages[0] = 1;
+                gSaveMessages[1] = 0;
             }
         } else {
-            D_8010D230[0] = Card_CountBlocks(gCardPort[D_8010D170].unk18, gCardDir[D_8010D170]);
+            D_8010D230[0] = Card_CountBlocks(gCardPort[gSavePort].unk18, gCardDir[gSavePort]);
             if (D_8010D230[0] >= 0xF) {
                 i = 0;
-                for (j = 0; j < gCardPort[D_8010D170].unk18; j++) {
-                    if (strncmp(&gCardDir[D_8010D170][j], D_8009D9E8, 0xC) == 0) {
+                for (j = 0; j < gCardPort[gSavePort].unk18; j++) {
+                    if (strncmp(&gCardDir[gSavePort][j], D_8009D9E8, 0xC) == 0) {
                         i++;
                     }
                 }
                 if (i > 0) {
-                    D_8010D180 = 0x1F;
+                    gSaveStep = 0x1F;
                     break;
                 }
-                D_8010D100[0] = 0xB;
-                D_8010D100[1] = 1;
+                gSaveMessages[0] = 0xB;
+                gSaveMessages[1] = 1;
                 Menu_ResetChoiceBox(0);
                 if (gPadPressed & SV_PAD_ANY) {
                     Snd_PlaySe(4);
-                    D_8010D180 = 0;
+                    gSaveStep = 0;
                 }
                 break;
             }
-            D_8010D100[0] = 2;
-            D_8010D100[1] = 0;
+            gSaveMessages[0] = 2;
+            gSaveMessages[1] = 0;
         }
-        if (gCardPort[D_8010D170].unk0 == 3) {
+        if (gCardPort[gSavePort].unk0 == 3) {
             break;
         }
         if (D_80092150 != 0) {
@@ -312,29 +312,29 @@ void Save_Run(void) {
             } else if (gPadPressed & SM_PAD_OK) {
                 Snd_PlaySe(1);
                 if (D_8010D230[1] == 0) {
-                    D_8010D180++;
+                    gSaveStep++;
                 } else {
-                    D_8010D180 = 0;
+                    gSaveStep = 0;
                 }
             } else if (gPadPressed & SM_PAD_BACK) {
                 Snd_PlaySe(4);
-                D_8010D180 = 0;
+                gSaveStep = 0;
             }
         }
         D_8010D230[1] &= 1;
         Menu_DrawChoiceBox(D_8010D230[1], 0, 2);
         break;
     case 8:
-        D_8010D100[0] = 0xC;
-        D_8010D100[1] = 0;
+        gSaveMessages[0] = 0xC;
+        gSaveMessages[1] = 0;
         D_8010D230[2] = 0;
-        D_8010D180++;
+        gSaveStep++;
     case 9:
         Card_Update(gCardRequest);
         if (++D_8010D230[2] < 2) {
             break;
         }
-        D_8010D180++;
+        gSaveStep++;
         break;
     case 10:
         gSave[0].magic[0] = 0x53;
@@ -353,23 +353,23 @@ void Save_Run(void) {
         *(W128 *)gSave[0].icon[1] = *(W128 *)D_800DD968[1].image;
         *(W128 *)gSave[0].icon[2] = *(W128 *)D_800DD968[2].image;
         if (gSession[0].unk40 == 0) {
-            gCardRequest.unk0 = D_8010D170;
+            gCardRequest.unk0 = gSavePort;
             strcpy(gCardRequest.unk4, (char *)gSession[0].unk0 + 0x4C);
             gCardRequest.unk20 = (u8 *)&gSave[0];
             gCardRequest.unk24 = 0;
             gCardRequest.unk28 = SV_SIZE;
-            gCardPort[D_8010D170].unk1C = 2;
-            gCardPort[D_8010D170].unk20[1] = 0;
+            gCardPort[gSavePort].unk1C = 2;
+            gCardPort[gSavePort].unk20[1] = 0;
             printf(D_8009DA14);
         } else {
-            gCardRequest.unk0 = D_8010D170;
+            gCardRequest.unk0 = gSavePort;
             if (D_8010D1F0 == 0) {
                 strcpy(gCardRequest.unk4, (char *)gSession[0].unk0 + 0x4C);
                 gCardRequest.unk20 = (u8 *)&gSave[0];
                 gCardRequest.unk24 = 0;
                 gCardRequest.unk28 = SV_SIZE;
-                gCardPort[D_8010D170].unk1C = 1;
-                gCardPort[D_8010D170].unk20[1] = 8;
+                gCardPort[gSavePort].unk1C = 1;
+                gCardPort[gSavePort].unk20[1] = 8;
                 printf(D_8009DA1C);
             } else {
                 memcpy(name, D_8009D9E8, 13);
@@ -394,9 +394,9 @@ void Save_Run(void) {
                     printf(D_8009DA28, name2);
                     n = 0;
                     cp = cpo;
-                    for (j = 0; j < cp[D_8010D170].unk18; j++) {
+                    for (j = 0; j < cp[gSavePort].unk18; j++) {
                         cp = gCardPort;
-                        if (strncmp(&gCardDir[D_8010D170][j], name2, 0x11) == 0) {
+                        if (strncmp(&gCardDir[gSavePort][j], name2, 0x11) == 0) {
                             n++;
                         }
                     }
@@ -410,40 +410,40 @@ void Save_Run(void) {
                 gCardRequest.unk20 = (u8 *)&gSave[0];
                 gCardRequest.unk28 = SV_SIZE;
                 gCardRequest.unk24 = 0;
-                gCardPort[D_8010D170].unk1C = 1;
-                gCardPort[D_8010D170].unk20[1] = 8;
+                gCardPort[gSavePort].unk1C = 1;
+                gCardPort[gSavePort].unk20[1] = 8;
                 strcpy(gSession[0].unk4C, name2);
                 printf(D_8009DA30);
             }
         }
         p = (u8 *)&gSave[0];
-        D_8010D0F8 = 0;
+        gSaveSum = 0;
         for (j = 0; j < gCardRequest.unk28 - 1; j++) {
-            D_8010D0F8 += *p++;
+            gSaveSum += *p++;
         }
-        *p = D_8010D0F8;
-        printf(D_8009DA3C, D_8010D0F8, *p);
+        *p = gSaveSum;
+        printf(D_8009DA3C, gSaveSum, *p);
         printf(D_8009DA28, gCardRequest.unk4);
         printf(D_8009DA2C, SV_SIZE);
-        D_8010D184 = 0;
-        gCardPort[D_8010D170].unkC = 8;
-        D_8010D180++;
+        gSaveCardDone = 0;
+        gCardPort[gSavePort].unkC = 8;
+        gSaveStep++;
     case 11:
         Card_Update(gCardRequest);
-        switch (gCardPort[D_8010D170].unk20[1]) {
+        switch (gCardPort[gSavePort].unk20[1]) {
         case 0:
-            switch (gCardPort[D_8010D170].unkC) {
+            switch (gCardPort[gSavePort].unkC) {
             case 0:
-                if (gCardPort[D_8010D170].unk20[2] == 0) {
-                    D_8010D184 = 1;
+                if (gCardPort[gSavePort].unk20[2] == 0) {
+                    gSaveCardDone = 1;
                 }
                 break;
             case 8:
-                D_8010D100[0] = 0xC;
-                D_8010D100[1] = 0;
+                gSaveMessages[0] = 0xC;
+                gSaveMessages[1] = 0;
                 break;
             default:
-                D_8010D184 = 1;
+                gSaveCardDone = 1;
                 break;
             }
             break;
@@ -452,219 +452,219 @@ void Save_Run(void) {
             D_8010D1F0 = 0;
             break;
         default:
-            D_8010D184 = 1;
+            gSaveCardDone = 1;
             break;
         }
-        if (D_8010D184 == 0) {
+        if (gSaveCardDone == 0) {
             break;
         }
-        if (gCardPort[D_8010D170].unkC != 0) {
-            D_8010D180 = 0x1E;
+        if (gCardPort[gSavePort].unkC != 0) {
+            gSaveStep = 0x1E;
             break;
         }
         gSession[0].unk40 = 0;
         D_8010D1F0 = 0;
-        D_8010D180++;
+        gSaveStep++;
         break;
     case 12:
-        gCardRequest.unk0 = D_8010D170;
+        gCardRequest.unk0 = gSavePort;
         strcpy(gCardRequest.unk4, gSession[0].unk4C);
         gCardRequest.unk20 = (u8 *)&gSave[0];
         gCardRequest.unk24 = 0x1000;
         gCardRequest.unk28 = SV_SIZE;
-        gCardPort[D_8010D170].unk1C = 2;
-        gCardPort[D_8010D170].unk20[1] = 0;
+        gCardPort[gSavePort].unk1C = 2;
+        gCardPort[gSavePort].unk20[1] = 0;
         p = (u8 *)&gSave[0];
-        D_8010D0F8 = 0;
+        gSaveSum = 0;
         for (j = 0; j < gCardRequest.unk28 - 1; j++) {
-            D_8010D0F8 += *p++;
+            gSaveSum += *p++;
         }
-        *p = D_8010D0F8;
-        printf(D_8009DA3C, D_8010D0F8, *p);
+        *p = gSaveSum;
+        printf(D_8009DA3C, gSaveSum, *p);
         printf(D_8009DA28, gCardRequest.unk4);
         printf(D_8009DA2C, SV_SIZE);
-        D_8010D184 = 0;
-        gCardPort[D_8010D170].unkC = 8;
-        D_8010D180++;
+        gSaveCardDone = 0;
+        gCardPort[gSavePort].unkC = 8;
+        gSaveStep++;
     case 13:
         Card_Update(gCardRequest);
-        switch (gCardPort[D_8010D170].unk20[1]) {
+        switch (gCardPort[gSavePort].unk20[1]) {
         case 0:
-            switch (gCardPort[D_8010D170].unkC) {
+            switch (gCardPort[gSavePort].unkC) {
             case 0:
-                if (gCardPort[D_8010D170].unk20[2] == 0) {
-                    D_8010D184 = 1;
+                if (gCardPort[gSavePort].unk20[2] == 0) {
+                    gSaveCardDone = 1;
                 }
                 break;
             case 8:
-                D_8010D100[0] = 0xC;
-                D_8010D100[1] = 0;
+                gSaveMessages[0] = 0xC;
+                gSaveMessages[1] = 0;
                 break;
             default:
-                D_8010D184 = 1;
+                gSaveCardDone = 1;
                 break;
             }
             break;
         case 8:
             break;
         default:
-            D_8010D184 = 1;
+            gSaveCardDone = 1;
             break;
         }
-        if (D_8010D184 == 0) {
+        if (gSaveCardDone == 0) {
             break;
         }
-        if (gCardPort[D_8010D170].unkC != 0) {
-            D_8010D180 = 0x1E;
+        if (gCardPort[gSavePort].unkC != 0) {
+            gSaveStep = 0x1E;
             break;
         }
-        D_8010D180 = 0x64;
+        gSaveStep = 0x64;
         gSession[0].unk40 = 0;
         break;
     case 20:
-        D_8010D184 = 0;
-        gCardPort[D_8010D170].unk1C = 4;
-        gCardPort[D_8010D170].unk10 = 8;
-        D_8010D180++;
+        gSaveCardDone = 0;
+        gCardPort[gSavePort].unk1C = 4;
+        gCardPort[gSavePort].unk10 = 8;
+        gSaveStep++;
     case 21:
         Card_Update(gCardRequest);
         if (SV_PAUSED) {
             break;
         }
-        switch (gCardPort[D_8010D170].unk10) {
+        switch (gCardPort[gSavePort].unk10) {
         case 0:
-            if (gCardPort[D_8010D170].unk20[2] == 0) {
-                D_8010D100[0] = 8;
-                D_8010D100[1] = 0;
-                D_8010D184 = 1;
+            if (gCardPort[gSavePort].unk20[2] == 0) {
+                gSaveMessages[0] = 8;
+                gSaveMessages[1] = 0;
+                gSaveCardDone = 1;
             }
             break;
         case 3:
         case 8:
-            D_8010D100[0] = 0xF;
-            D_8010D100[1] = 0;
+            gSaveMessages[0] = 0xF;
+            gSaveMessages[1] = 0;
             break;
         default:
-            D_8010D100[0] = 9;
-            D_8010D100[1] = 1;
-            D_8010D184 = 1;
+            gSaveMessages[0] = 9;
+            gSaveMessages[1] = 1;
+            gSaveCardDone = 1;
             break;
         }
-        if (D_8010D184 == 0) {
+        if (gSaveCardDone == 0) {
             break;
         }
-        if (gCardPort[D_8010D170].unk0 == 1 && gCardPort[D_8010D170].unk18 == 0) {
-            D_8010D180 = 6;
+        if (gCardPort[gSavePort].unk0 == 1 && gCardPort[gSavePort].unk18 == 0) {
+            gSaveStep = 6;
             break;
         }
         if (gPadPressed & SV_PAD_ANY) {
             Snd_PlaySe(1);
-            D_8010D180 = 2;
+            gSaveStep = 2;
         }
         break;
     case 30:
         if (SV_PAUSED) {
             break;
         }
-        D_8010D100[0] = 0xD;
-        D_8010D100[1] = 1;
+        gSaveMessages[0] = 0xD;
+        gSaveMessages[1] = 1;
         SV_PANELS(0, 0)
         if (gPadPressed & SV_PAD_ANY) {
             Snd_PlaySe(4);
-            D_8010D180 = 2;
+            gSaveStep = 2;
         }
         break;
     case 31:
-        D_8010D100[0] = 4;
-        D_8010D100[1] = 0;
-        D_8010D120 = 0;
-        D_8010D180++;
+        gSaveMessages[0] = 4;
+        gSaveMessages[1] = 0;
+        gSaveRetried = 0;
+        gSaveStep++;
         break;
     case 32:
         i = 0;
-        gCardRequest.unk0 = D_8010D170;
-        for (j = 0; j < gCardPort[D_8010D170].unk18; j++) {
-            if (strncmp(&gCardDir[D_8010D170][j], D_8009D9E8, 0xC) == 0) {
-                gCardFileDirIndex[D_8010D170][i++] = j;
+        gCardRequest.unk0 = gSavePort;
+        for (j = 0; j < gCardPort[gSavePort].unk18; j++) {
+            if (strncmp(&gCardDir[gSavePort][j], D_8009D9E8, 0xC) == 0) {
+                gCardFileDirIndex[gSavePort][i++] = j;
             }
         }
-        D_8010D284 = i;
-        D_8010D280 = 0;
-        D_8010D180++;
+        gSaveFileCount = i;
+        gSaveFileIndex = 0;
+        gSaveStep++;
     case 33:
-        if (D_8010D284 == 0) {
-            D_8010D180 = 6;
+        if (gSaveFileCount == 0) {
+            gSaveStep = 6;
             break;
         }
-        D_8010D180++;
+        gSaveStep++;
     case 34:
-        gCardRequest.unk0 = D_8010D170;
+        gCardRequest.unk0 = gSavePort;
         strcpy(gCardRequest.unk4,
-                      (char *)&gCardDir[D_8010D170][gCardFileDirIndex[D_8010D170][D_8010D280]]);
+                      (char *)&gCardDir[gSavePort][gCardFileDirIndex[gSavePort][gSaveFileIndex]]);
         gCardRequest.unk24 = 0x200;
         gCardRequest.unk28 = 0x80;
-        gCardRequest.unk20 = (u8 *)&gCardFileInfo[D_8010D170][D_8010D280];
-        gCardPort[D_8010D170].unk1C = 3;
-        gCardPort[D_8010D170].unk8 = 8;
-        D_8010D180++;
+        gCardRequest.unk20 = (u8 *)&gCardFileInfo[gSavePort][gSaveFileIndex];
+        gCardPort[gSavePort].unk1C = 3;
+        gCardPort[gSavePort].unk8 = 8;
+        gSaveStep++;
     case 35:
         Card_Update(gCardRequest);
-        switch (gCardPort[D_8010D170].unk8) {
+        switch (gCardPort[gSavePort].unk8) {
         case 0:
-            if (++D_8010D280 >= D_8010D284) {
-                D_8010D180++;
+            if (++gSaveFileIndex >= gSaveFileCount) {
+                gSaveStep++;
             } else {
-                D_8010D180 = 0x22;
+                gSaveStep = 0x22;
             }
             break;
         case 8:
             break;
         default:
-            if (D_8010D120 == 0) {
-                D_8010D120 = 1;
-                D_8010D180 = 0x20;
+            if (gSaveRetried == 0) {
+                gSaveRetried = 1;
+                gSaveStep = 0x20;
             } else {
-                D_8010D180 = 0x2A;
+                gSaveStep = 0x2A;
             }
             break;
         }
-        if (gCardPort[D_8010D170].unk0 == 3 || gCardPort[D_8010D170].unk0 == 1) {
-            D_8010D180 = 6;
+        if (gCardPort[gSavePort].unk0 == 3 || gCardPort[gSavePort].unk0 == 1) {
+            gSaveStep = 6;
         }
         break;
     case 36:
-        D_8010D100[0] = -1;
-        D_8010D100[1] = -1;
+        gSaveMessages[0] = -1;
+        gSaveMessages[1] = -1;
         gSaveListCursor[0] = 0;
         gSaveListCursor[1] = 0;
-        D_8010D180++;
+        gSaveStep++;
     case 37:
         Card_Update(gCardRequest);
-        if (gCardPort[D_8010D170].unk0 == 1 && gCardPort[D_8010D170].unk18 == 0) {
-            D_8010D180 = 6;
+        if (gCardPort[gSavePort].unk0 == 1 && gCardPort[gSavePort].unk18 == 0) {
+            gSaveStep = 6;
         } else if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
-            D_8010D180++;
+            gSaveStep++;
         } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
-            D_8010D180 = 0;
+            gSaveStep = 0;
         } else {
-            Menu_MoveListCursor(6, gPadRepeat, D_8010D284, &gSaveListCursor[0], &gSaveListCursor[1]);
+            Menu_MoveListCursor(6, gPadRepeat, gSaveFileCount, &gSaveListCursor[0], &gSaveListCursor[1]);
         }
 #ifdef VERSION_JP
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-        Save_DrawFileInfo(D_8010D170);
+        Save_DrawFileInfo(gSavePort);
         j = 2;
         Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x40, 0x40, 0x40);
         GsSortBoxFill(&gBoxes[j], &gOt0[gActiveBuffer], 4);
-        t2 = D_8010D284 - gSaveListCursor[1];
+        t2 = gSaveFileCount - gSaveListCursor[1];
         rows = 6;
         if (t2 < 7) {
             rows = t2;
         }
         for (i = gSaveListCursor[1]; i < gSaveListCursor[1] + rows; i++) {
             for (j = 0; j < 6; j++) {
-                Text_DrawGlyph(gCardFileInfo[D_8010D170][i].unk0[j], j * 12 + 0x20,
+                Text_DrawGlyph(gCardFileInfo[gSavePort][i].unk0[j], j * 12 + 0x20,
                                (i - gSaveListCursor[1]) * 16 + 0x70, 3);
             }
         }
@@ -679,7 +679,7 @@ void Save_Run(void) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x40, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
             GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
         }
-        if (gSaveListCursor[1] + 6 <= D_8010D284 - 1) {
+        if (gSaveListCursor[1] + 6 <= gSaveFileCount - 1) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x40, 0xD0, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
             GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
         }
@@ -718,22 +718,22 @@ void Save_Run(void) {
 #endif
     case 38:
 #ifndef VERSION_JP
-        D_8010D100[3] = 0;
+        gSaveMessages[3] = 0;
 #endif
-        D_8010D180++;
+        gSaveStep++;
     case 39:
         Card_Update(gCardRequest);
-        if (gCardPort[D_8010D170].unk0 == 3 || gCardPort[D_8010D170].unk0 == 1) {
-            D_8010D180 = 6;
+        if (gCardPort[gSavePort].unk0 == 3 || gCardPort[gSavePort].unk0 == 1) {
+            gSaveStep = 6;
         } else if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
-            D_8010D180++;
+            gSaveStep++;
         } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
-            D_8010D180 = 0x25;
+            gSaveStep = 0x25;
         }
 #ifdef VERSION_JP
-        Save_DrawFileInfo(D_8010D170);
+        Save_DrawFileInfo(gSavePort);
         Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x96, 0x32, 0);
         t1 = gFrameCount * 8;
         i = t1 & 0xFF;
@@ -762,56 +762,56 @@ void Save_Run(void) {
         GsSortBoxFill(&gBoxes[3], &gOt3[gActiveBuffer], 0);
         break;
 #else
-        D_8010D100[2] = 2;
+        gSaveMessages[2] = 2;
         break;
 #endif
     case 40:
-        gCardRequest.unk0 = D_8010D170;
+        gCardRequest.unk0 = gSavePort;
         strcpy(gCardRequest.unk4,
-                      (char *)&gCardDir[D_8010D170][gCardFileDirIndex[D_8010D170][gSaveListCursor[0] + gSaveListCursor[1]]]);
+                      (char *)&gCardDir[gSavePort][gCardFileDirIndex[gSavePort][gSaveListCursor[0] + gSaveListCursor[1]]]);
         gCardRequest.unk20 = (u8 *)&gSave[0];
         gCardRequest.unk24 = 0;
         gCardRequest.unk28 = SV_SIZE;
-        gCardPort[D_8010D170].unk1C = 7;
-        gCardPort[D_8010D170].unk20[1] = 8;
+        gCardPort[gSavePort].unk1C = 7;
+        gCardPort[gSavePort].unk20[1] = 8;
 #ifdef VERSION_JP
-        D_8010D100[0] = 0xC;
-        D_8010D100[1] = 0;
+        gSaveMessages[0] = 0xC;
+        gSaveMessages[1] = 0;
 #endif
-        D_8010D180++;
+        gSaveStep++;
     case 41:
         Card_Update(gCardRequest);
         if (SV_PAUSED) {
             break;
         }
 #ifndef VERSION_JP
-        D_8010D100[0] = 0xC;
-        D_8010D100[1] = 0;
+        gSaveMessages[0] = 0xC;
+        gSaveMessages[1] = 0;
         SV_PANELS(0, 0)
 #endif
-        if (gCardPort[D_8010D170].unk20[1] == 0) {
-            if (gCardPort[D_8010D170].unk20[2] != 0) {
+        if (gCardPort[gSavePort].unk20[1] == 0) {
+            if (gCardPort[gSavePort].unk20[2] != 0) {
                 break;
             }
             t = gSession[0].unk40;
             gSession[0].unk40 = 1;
-            D_8010D180 = 8;
+            gSaveStep = 8;
             D_8010D1F0 = t;
-        } else if (gCardPort[D_8010D170].unk20[1] != 8) {
+        } else if (gCardPort[gSavePort].unk20[1] != 8) {
             printf(D_8009DA48);
-            D_8010D180 = 0x1E;
+            gSaveStep = 0x1E;
         }
         break;
     case 42:
         if (SV_PAUSED) {
             break;
         }
-        D_8010D100[0] = 0x21;
-        D_8010D100[1] = 1;
+        gSaveMessages[0] = 0x21;
+        gSaveMessages[1] = 1;
         SV_PANELS(0, 0)
         if (gPadPressed & SV_PAD_ANY) {
             Snd_PlaySe(4);
-            D_8010D180 = 2;
+            gSaveStep = 2;
         }
         break;
     case 100:
@@ -822,10 +822,10 @@ void Save_Run(void) {
 #ifdef VERSION_JP
         Fade_Start(0x10001, 0x20, 0x60000000, 2);
 #endif
-        D_8010D180++;
+        gSaveStep++;
     default:
-        D_8010D100[0] = 0xE;
-        D_8010D100[1] = 1;
+        gSaveMessages[0] = 0xE;
+        gSaveMessages[1] = 1;
 #ifndef VERSION_JP
         if (gPadPressed & 0xC0) {
             Snd_PlaySe(1);
@@ -835,15 +835,15 @@ void Save_Run(void) {
         break;
     }
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-    if (D_8010D100[0] != -1) {
-        msg = D_800E5B1C[D_8010D100[0]];
+    if (gSaveMessages[0] != -1) {
+        msg = gSaveMessageTexts[gSaveMessages[0]];
         for (i = 0; i < 3; i++) {
             for (j = 0; j < SV_MSG_COLS; j++) {
                 Text_DrawGlyph(*(s16 *)((u8 *)msg + j * 2 + i * (SV_MSG_COLS * 2)), j * SV_COL_W + 8, i * 16 + 0x90, 3);
             }
         }
     }
-    if (D_8010D100[1] == 0) {
+    if (gSaveMessages[1] == 0) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < SV_COLS; j++) {
                 Text_DrawGlyph(D_800E5B64[i][j], j * SV_COL_W + 8, i * 16 + 0xC0, 3);
@@ -851,11 +851,11 @@ void Save_Run(void) {
         }
     }
 #ifndef VERSION_JP
-    if (D_8010D100[2] != 0) {
-        Save_DrawFileInfo(D_8010D170);
+    if (gSaveMessages[2] != 0) {
+        Save_DrawFileInfo(gSavePort);
         j = 2;
         Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x80, 0x80, 0x80);
-        if (D_8010D100[2] == j) {
+        if (gSaveMessages[2] == j) {
             t1 = gFrameCount * 8;
             i = t1 & 0xFF;
             if (t1 & 0x80) {
@@ -869,7 +869,7 @@ void Save_Run(void) {
         }
         GsSortBoxFill(&gBoxes[j], &gOt0[gActiveBuffer], 4);
     }
-    if (D_8010D100[2] == 2) {
+    if (gSaveMessages[2] == 2) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 0x16; j++) {
@@ -882,15 +882,15 @@ void Save_Run(void) {
             }
         }
     }
-    if (D_8010D100[3] != 0) {
-        t2 = D_8010D284 - gSaveListCursor[1];
+    if (gSaveMessages[3] != 0) {
+        t2 = gSaveFileCount - gSaveListCursor[1];
         rows = 6;
         if (t2 < 7) {
             rows = t2;
         }
         for (i = gSaveListCursor[1]; i < gSaveListCursor[1] + rows; i++) {
             for (j = 0; j < 10; j++) {
-                Text_DrawGlyph(gCardFileInfo[D_8010D170][i].unk0[j], j * 8 + 0x18,
+                Text_DrawGlyph(gCardFileInfo[gSavePort][i].unk0[j], j * 8 + 0x18,
                                (i - gSaveListCursor[1]) * 16 + 0x70, 3);
             }
         }
@@ -905,7 +905,7 @@ void Save_Run(void) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x3C, 0x68, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
             GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
         }
-        if (gSaveListCursor[1] + 6 <= D_8010D284 - 1) {
+        if (gSaveListCursor[1] + 6 <= gSaveFileCount - 1) {
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x3C, 0xD0, 8, 8, 0xD8, 0x98, 0x380, 0x1E4);
             GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
         }
@@ -935,7 +935,7 @@ void Save_Run(void) {
             }
         }
     }
-    if (D_8010D100[2] != 0 || D_8010D100[3] != 0) {
+    if (gSaveMessages[2] != 0 || gSaveMessages[3] != 0) {
         Box_Set(3, 0x60000000, -0xA0, -0x78, 0x140, 0x8C, 0x96, 0x32, 0);
         GsSortBoxFill(&gBoxes[3], &gOt3[gActiveBuffer], 0);
     }

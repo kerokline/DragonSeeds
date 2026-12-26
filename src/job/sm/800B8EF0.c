@@ -115,8 +115,8 @@ void Training_Run(void) {
             rp = PS1_ADDR(0x80160000);
             it = rp[i + 1];
             Lzss_Decode(it + (u8 *)rp, PS1_ADDR(0x80120000), 0);
-            Tim_LoadAt(PS1_ADDR(0x80120000), D_800F6DA4[i].x, D_800F6DA4[i].y, D_800F6DA4[i].w,
-                          D_800F6DA4[i].h);
+            Tim_LoadAt(PS1_ADDR(0x80120000), gTrainingTimRects[i].x, gTrainingTimRects[i].y, gTrainingTimRects[i].w,
+                          gTrainingTimRects[i].h);
             DrawSync(0);
         }
         S[1]++;
@@ -187,8 +187,8 @@ void Training_Run(void) {
             Dlg_ResetText();
             S[2]++;
         case 3:
-            ta = D_800F4C68[W[1]].x;
-            col = D_800F4C68[W[1]].y;
+            ta = gTrainingMapPos[W[1]].x;
+            col = gTrainingMapPos[W[1]].y;
             tx = D_800F4C28[W[1]];
             Dlg_DrawText(tx, 8, 0xB0, ta, col);
             Dlg_DrawPageIconIfMore(4);
@@ -211,8 +211,8 @@ void Training_Run(void) {
             Dlg_ResetText();
             S[2]++;
         case 5:
-            ta = D_800F4C68[D_8010D230[1]].x;
-            col = D_800F4C68[D_8010D230[1]].y;
+            ta = gTrainingMapPos[D_8010D230[1]].x;
+            col = gTrainingMapPos[D_8010D230[1]].y;
             tx = D_800F4C28[D_8010D230[1]];
             Dlg_DrawText(tx, 8, 0xB0, ta, col);
             Dlg_DrawPageIconIfMore(4);
@@ -603,8 +603,8 @@ void Training_Run(void) {
                         rp = PS1_ADDR(0x80160000);
                         it = rp[i + 1];
                         Lzss_Decode(it + (u8 *)rp, PS1_ADDR(0x80120000), 0);
-                        Tim_LoadAt(PS1_ADDR(0x80120000), D_800F6DA4[i].x, D_800F6DA4[i].y,
-                                      D_800F6DA4[i].w, D_800F6DA4[i].h);
+                        Tim_LoadAt(PS1_ADDR(0x80120000), gTrainingTimRects[i].x, gTrainingTimRects[i].y,
+                                      gTrainingTimRects[i].w, gTrainingTimRects[i].h);
                         DrawSync(0);
                     }
                     break;
@@ -615,8 +615,8 @@ void Training_Run(void) {
                         rp = PS1_ADDR(0x80160000);
                         it = rp[i + 1];
                         Lzss_Decode(it + (u8 *)rp, PS1_ADDR(0x80120000), 0);
-                        Tim_LoadAt(PS1_ADDR(0x80120000), D_800F6DA4[i].x, D_800F6DA4[i].y,
-                                      D_800F6DA4[i].w, D_800F6DA4[i].h);
+                        Tim_LoadAt(PS1_ADDR(0x80120000), gTrainingTimRects[i].x, gTrainingTimRects[i].y,
+                                      gTrainingTimRects[i].w, gTrainingTimRects[i].h);
                         DrawSync(0);
                     }
                     break;

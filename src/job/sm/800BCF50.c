@@ -194,14 +194,14 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
             gNameEntryState[0] = 6;
             gNameEntryState[1] = 12;
         }
-        D_8010D198[0] = 0;
-        D_8010D198[1] = 0;
+        gNameEntrySums[0] = 0;
+        gNameEntrySums[1] = 0;
         for (i = 0; i < 6; i++) {
             j = i % 2;
-            D_8010D198[j] += gNameEntryText[i];
+            gNameEntrySums[j] += gNameEntryText[i];
         }
-        D_8010D198[0] = (u8)D_8010D198[0];
-        D_8010D198[1] = (u8)D_8010D198[1];
+        gNameEntrySums[0] = (u8)gNameEntrySums[0];
+        gNameEntrySums[1] = (u8)gNameEntrySums[1];
     }
     i = (rsin((gFrameCount << 7) & 0xF80) * 2) >> 12;
     if (gNameEntryState[1] < 9) {
@@ -445,14 +445,14 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
             gNameEntryState[0] = 6;
             gNameEntryState[1] = 9;
         }
-        D_8010D198[0] = 0;
-        D_8010D198[1] = 0;
+        gNameEntrySums[0] = 0;
+        gNameEntrySums[1] = 0;
         for (i = 0; i < 10; i++) {
             j = i % 2;
-            D_8010D198[j] += gNameEntryText[i];
+            gNameEntrySums[j] += gNameEntryText[i];
         }
-        D_8010D198[0] = (u8)D_8010D198[0];
-        D_8010D198[1] = (u8)D_8010D198[1];
+        gNameEntrySums[0] = (u8)gNameEntrySums[0];
+        gNameEntrySums[1] = (u8)gNameEntrySums[1];
     }
     i = (rsin((gFrameCount << 7) & 0xF80) * 2) >> 12;
     if (gNameEntryState[1] < 9) {

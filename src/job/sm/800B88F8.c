@@ -47,7 +47,7 @@ void ForestFarewell_Run(void) {
         Tim_LoadBackground(gTownBackgrounds[4]);
         Portrait_Load(gTownPortraits[4]);
         Snd_PlayBgm(0);
-        D_8009386C = 0;
+        gDragonDeparted = 0;
         gSceneStep = 0;
         gSmScene.s.unk2 = 0;
         gSave[0].unkC4A |= 1;

@@ -33,7 +33,7 @@ void Reception_Menu(void) {
         if (!(gSave[0].unkC44 >> 15)) {
             gSave[0].unkC44 |= 0x8000;
         }
-        gDlgText = D_80101A50;
+        gDlgText = gReceptionMenuText;
         gDlgLineDone = 0;
         gBreedStep = flag;
         gBiobankStep = flag;
@@ -47,16 +47,16 @@ void Reception_Menu(void) {
         q[3].my = 0xC;
         q[3].scaley = 0;
         q[2].scaley = 0;
-        D_8010D38B = 0;
+        gReceptionRoom = 0;
     }
-    if (D_8010D38B != 0) {
+    if (gReceptionRoom != 0) {
         if (gFade.unk6 == 0 && gFade.unk0 != 0) {
-            gLabRoom = D_8010D38B + 0x80000000;
+            gLabRoom = gReceptionRoom + 0x80000000;
             gSprites[7].x = gSprites[8].x = gSprites[9].x =
                 Shop_SlideDistance(0, 0);
-            D_8010D38B = 0;
+            gReceptionRoom = 0;
         } else {
-            Shop_DrawMenu(D_80100BEC[0], 4, gShopMenuCursor, 0x10);
+            Shop_DrawMenu(gReceptionMenuRects[0], 4, gShopMenuCursor, 0x10);
         }
         return;
     }
@@ -72,7 +72,7 @@ void Reception_Menu(void) {
             Shop_SlideDistance(0, gShopSlideStep);
     }
     if (gDlgTextDone != 0) {
-        gShopMenuOpen = Shop_DrawMenu(D_80100BEC[0], 4, gShopMenuCursor, gShopMenuFrames);
+        gShopMenuOpen = Shop_DrawMenu(gReceptionMenuRects[0], 4, gShopMenuCursor, gShopMenuFrames);
 #ifdef VERSION_JP
         if (gShopMenuFrames < 12) {
             gShopMenuFrames++;
@@ -96,7 +96,7 @@ void Reception_Menu(void) {
                 if (gShopMenuCursor == i) {
                     Snd_PlaySe(1);
                     Fade_Start(0x10001, 0x30, 0x60000000, 0);
-                    D_8010D38B = i + 2;
+                    gReceptionRoom = i + 2;
                 }
             }
         }

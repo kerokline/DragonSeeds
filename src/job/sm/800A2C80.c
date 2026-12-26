@@ -113,8 +113,8 @@ void Home_Run(void) {
     }
     for (i = 0; i < 7; i++) {
         gSprites[2].scaley = gSprites[3].scaley = Menu_OpenScale(D_8010D230[0], i);
-        gSprites[2].u = D_800E4E88[i][0];
-        gSprites[2].v = D_800E4E88[i][2];
+        gSprites[2].u = gHomeMenuRects[i][0];
+        gSprites[2].v = gHomeMenuRects[i][2];
         gSprites[2].x = -0x8C;
         gSprites[2].y = i * 0x18 - 0x54;
         GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);

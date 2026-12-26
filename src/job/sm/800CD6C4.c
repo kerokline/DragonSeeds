@@ -44,10 +44,10 @@ void Breed_PhraseSelect(void) {
             return;
         }
         gBreedStep &= 0x7FFFFFFF;
-        gDlgText = D_80103484;
+        gDlgText = gBreedPhraseText;
         gDlgLineDone = 0;
         gBreedPhraseCursor = 0;
-        D_80100BE8 = 0;
+        gBreedPhraseFlags = 0;
 #ifdef VERSION_JP
         D_800F9F62_jp = 1;
 #endif
@@ -70,19 +70,19 @@ void Breed_PhraseSelect(void) {
 #else
                 gDlgNextIconSprite.x = gBreedPhraseCursor * 60 - 0x70;
 #endif
-                if (!((D_80100BE8 >> 9) & 1)) {
+                if (!((gBreedPhraseFlags >> 9) & 1)) {
                     GsSortSprite(&gDlgNextIconSprite, &gOt3[gActiveBuffer], 1);
                 }
             }
         }
 #ifndef VERSION_JP
-        if (gShopMenuOpen != 0 && !((D_80100BE8 >> 9) & 1)) {
+        if (gShopMenuOpen != 0 && !((gBreedPhraseFlags >> 9) & 1)) {
             Shop_DrawButtonHelp(3);
         }
 #endif
     }
 #ifdef VERSION_JP
-    if (!((D_80100BE8 >> 9) & 1)) {
+    if (!((gBreedPhraseFlags >> 9) & 1)) {
         Text_SetGlyphStyle(0, 0xFF, 0xD7, 0, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 2; i++) {
             for (x = 0; x < 12; x++) {
@@ -148,7 +148,7 @@ void Breed_PhraseSelect(void) {
     gPanelBox.attribute = 0x40000000;
     for (i = 0; i < 3; i++) {
         if (gBreedPhraseCursor == i) {
-            gPanelBox.r = gPanelBox.g = gPanelBox.b = D_80100BE8;
+            gPanelBox.r = gPanelBox.g = gPanelBox.b = gBreedPhraseFlags;
         } else {
             gPanelBox.r = gPanelBox.g = gPanelBox.b = 0;
         }
@@ -182,44 +182,44 @@ void Breed_PhraseSelect(void) {
 #endif
         GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
     }
-    if (gDlgLineDone != 0 && gDlgTextDone != 0 && !((D_80100BE8 >> 9) & 1)) {
+    if (gDlgLineDone != 0 && gDlgTextDone != 0 && !((gBreedPhraseFlags >> 9) & 1)) {
         if (BP_UNPAUSED) {
-            if (!((D_80100BE8 >> 8) & 1)) {
-                D_80100BE8 += 0x10;
-                if ((D_80100BE8 & 0xFF) == 0xF0) {
-                    D_80100BE8 += 0x100;
+            if (!((gBreedPhraseFlags >> 8) & 1)) {
+                gBreedPhraseFlags += 0x10;
+                if ((gBreedPhraseFlags & 0xFF) == 0xF0) {
+                    gBreedPhraseFlags += 0x100;
                 }
             } else {
-                D_80100BE8 -= 0x10;
-                if (!(D_80100BE8 & 0xFF)) {
-                    D_80100BE8 &= 0xE00;
+                gBreedPhraseFlags -= 0x10;
+                if (!(gBreedPhraseFlags & 0xFF)) {
+                    gBreedPhraseFlags &= 0xE00;
                 }
             }
         }
     } else {
-        D_80100BE8 &= 0xF00;
+        gBreedPhraseFlags &= 0xF00;
     }
     Breed_DrawSpecies();
     if (gDlgLineDone != 0 && gSprites[7].x == 0 &&
         gSprites[6].r == 0x80 && gDlgTextDone != 0 &&
-        ((D_80100BE8 >> 9) & 1)) {
+        ((gBreedPhraseFlags >> 9) & 1)) {
         ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
     }
 #ifndef VERSION_JP
-    if (gDlgText == D_80103484 && gDlgTextHasMore != 0) {
+    if (gDlgText == gBreedPhraseText && gDlgTextHasMore != 0) {
         Dlg_DrawNextIcon();
     }
 #endif
     if (gPadPressed & SM_PAD_OK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
-            if (!((D_80100BE8 >> 9) & 1)) {
+            if (!((gBreedPhraseFlags >> 9) & 1)) {
 #ifdef VERSION_JP
                 /* JP goes on only if the phrase is not in its list. */
                 D_800F9F62_jp = 1;
                 for (i = 0; i < 0x16D; i++) {
                     if (gBreedPhrase == gBreedRefusedPhrases[i]) {
                         Dlg_ResetText();
-                        D_80100BE8 = 0;
+                        gBreedPhraseFlags = 0;
                         gBreedPhraseCursor = 0;
                         D_800F9F62_jp = 0;
                         break;
@@ -232,7 +232,7 @@ void Breed_PhraseSelect(void) {
                     break;
                 case 1:
                     Snd_PlaySe(1);
-                    D_80100BE8 |= 0x200;
+                    gBreedPhraseFlags |= 0x200;
                     gDlgText = D_800F6094_jp;
                     break;
                 }
@@ -241,17 +241,17 @@ void Breed_PhraseSelect(void) {
                 Snd_PlaySe(1);
                 gDlgText = D_80103600;
                 gDlgLineDone = 0;
-                D_80100BE8 |= 0x200;
+                gBreedPhraseFlags |= 0x200;
 #endif
-            } else if (!((D_80100BE8 >> 10) & 1) && ok) {
+            } else if (!((gBreedPhraseFlags >> 10) & 1) && ok) {
                 Snd_PlaySe(1);
                 if (gChoiceCursor == 0) {
-                    D_80100BE8 |= 0x400;
+                    gBreedPhraseFlags |= 0x400;
                 } else {
                     gBreedStep = 0x80000003;
                 }
             }
-            if ((D_80100BE8 >> 10) & 1) {
+            if ((gBreedPhraseFlags >> 10) & 1) {
                 /* Retail keeps this loop, but nothing reads its result. */
                 t = gBreedSpecies & 7;
                 while (t >= 2) {
@@ -262,53 +262,53 @@ void Breed_PhraseSelect(void) {
         }
     } else if (gPadPressed & SM_PAD_BACK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
-            if (!((D_80100BE8 >> 9) & 1)) {
+            if (!((gBreedPhraseFlags >> 9) & 1)) {
                 Snd_PlaySe(4);
                 gBreedPhrase = 0;
                 gBreedStep = 0x80000002;
-            } else if (!((D_80100BE8 >> 10) & 1) && ok) {
+            } else if (!((gBreedPhraseFlags >> 10) & 1) && ok) {
                 Snd_PlaySe(4);
                 gBreedStep = 0x80000003;
             }
         }
     } else if (gPadRepeat & 0x1000) {
         if (gDlgTextDone != 0) {
-            if (!((D_80100BE8 >> 9) & 1)) {
+            if (!((gBreedPhraseFlags >> 9) & 1)) {
                 if ((gBreedPhrase >> (8 - gBreedPhraseCursor * 4)) & 0xF) {
-                    if (!((D_80100BE8 >> (11 - gBreedPhraseCursor)) & 1)) {
+                    if (!((gBreedPhraseFlags >> (11 - gBreedPhraseCursor)) & 1)) {
                         Snd_PlaySe(0);
-                        gBreedPhrase -= D_8010ADF4[gBreedPhraseCursor];
+                        gBreedPhrase -= gBreedPhraseSteps[gBreedPhraseCursor];
                     }
-                } else if (!((D_80100BE8 >> (11 - gBreedPhraseCursor)) & 1)) {
+                } else if (!((gBreedPhraseFlags >> (11 - gBreedPhraseCursor)) & 1)) {
                     Snd_PlaySe(0);
-                    gBreedPhrase &= D_8010ADFC[gBreedPhraseCursor];
-                    gBreedPhrase |= D_8010ADFC[gBreedPhraseCursor + 3];
+                    gBreedPhrase &= gBreedPhraseMasks[gBreedPhraseCursor];
+                    gBreedPhrase |= gBreedPhraseMasks[gBreedPhraseCursor + 3];
                 }
-            } else if (!((D_80100BE8 >> 10) & 1) && ok) {
+            } else if (!((gBreedPhraseFlags >> 10) & 1) && ok) {
                 Snd_PlaySe(0);
                 gChoiceCursor ^= 1;
             }
         }
     } else if (gPadRepeat & 0x4000) {
         if (gDlgTextDone != 0) {
-            if (!((D_80100BE8 >> 9) & 1)) {
+            if (!((gBreedPhraseFlags >> 9) & 1)) {
                 if (((gBreedPhrase >> (8 - gBreedPhraseCursor * 4)) & 0xF) !=
-                    D_8010AE08[gBreedPhraseCursor]) {
-                    if (!((D_80100BE8 >> (11 - gBreedPhraseCursor)) & 1)) {
+                    gBreedPhraseLast[gBreedPhraseCursor]) {
+                    if (!((gBreedPhraseFlags >> (11 - gBreedPhraseCursor)) & 1)) {
                         Snd_PlaySe(0);
-                        gBreedPhrase += D_8010ADF4[gBreedPhraseCursor];
+                        gBreedPhrase += gBreedPhraseSteps[gBreedPhraseCursor];
                     }
-                } else if (!((D_80100BE8 >> (11 - gBreedPhraseCursor)) & 1)) {
+                } else if (!((gBreedPhraseFlags >> (11 - gBreedPhraseCursor)) & 1)) {
                     Snd_PlaySe(0);
-                    gBreedPhrase &= D_8010ADFC[gBreedPhraseCursor];
+                    gBreedPhrase &= gBreedPhraseMasks[gBreedPhraseCursor];
                 }
-            } else if (!((D_80100BE8 >> 10) & 1) && ok) {
+            } else if (!((gBreedPhraseFlags >> 10) & 1) && ok) {
                 Snd_PlaySe(0);
                 gChoiceCursor ^= 1;
             }
         }
     } else if (gPadRepeat & 0x8000) {
-        if (!((D_80100BE8 >> 9) & 1) && gDlgTextDone != 0) {
+        if (!((gBreedPhraseFlags >> 9) & 1) && gDlgTextDone != 0) {
             Snd_PlaySe(0);
             if (gBreedPhraseCursor != 0) {
 #ifdef VERSION_JP
@@ -321,7 +321,7 @@ void Breed_PhraseSelect(void) {
             }
         }
     } else if (gPadRepeat & 0x2000) {
-        if (!((D_80100BE8 >> 9) & 1) && gDlgTextDone != 0) {
+        if (!((gBreedPhraseFlags >> 9) & 1) && gDlgTextDone != 0) {
             Snd_PlaySe(0);
             if (gBreedPhraseCursor < 2) {
 #ifdef VERSION_JP

@@ -24,14 +24,14 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
         p.r0 = 0x80;
         p.g0 = 0x80;
         p.b0 = 0x80;
-        p.u0 = D_8010AE10[row][i * 2];
-        p.v0 = D_8010AE10[row][i * 2 + 1];
-        p.u1 = D_8010AE10[row][i * 2] + 0x30;
-        p.v1 = D_8010AE10[row][i * 2 + 1];
-        p.u2 = D_8010AE10[row][i * 2];
-        p.v2 = D_8010AE10[row][i * 2 + 1] + 0x10;
-        p.u3 = D_8010AE10[row][i * 2] + 0x30;
-        p.v3 = D_8010AE10[row][i * 2 + 1] + 0x10;
+        p.u0 = gChoiceRects[row][i * 2];
+        p.v0 = gChoiceRects[row][i * 2 + 1];
+        p.u1 = gChoiceRects[row][i * 2] + 0x30;
+        p.v1 = gChoiceRects[row][i * 2 + 1];
+        p.u2 = gChoiceRects[row][i * 2];
+        p.v2 = gChoiceRects[row][i * 2 + 1] + 0x10;
+        p.u3 = gChoiceRects[row][i * 2] + 0x30;
+        p.v3 = gChoiceRects[row][i * 2 + 1] + 0x10;
         p.tpage = 0x1C;
         p.clut = GetClut(0x380, 0x1E4);
         if (gChoiceFrames < i + 8) {

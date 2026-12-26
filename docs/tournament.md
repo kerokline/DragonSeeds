@@ -19,7 +19,7 @@ place 5. It is one function with a `switch` of 40 cases on the scene step.
 | Map cursor | `gSceneState` (`0x8010D1F8`) | The default case writes 5 (the tournament place) |
 | Scene step | `D_8010D1FC` (`gSceneState[1]`) | The state of the `switch`. `Town_Load` copies `gBattleCtx[1]` to it |
 | Sub-step | `D_8010D200` (`gSceneState[2]`) | The state of the inner `switch` in steps 17, 19, 21, 27, 29, 33 and 35 |
-| Sub-step of steps 3 and 5 | `D_8010D1E0`, `D_8010D1E4` | Used only by the greeting steps |
+| Sub-step of steps 3 and 5 | `gForestWildCursor`, `D_8010D1E4` | Used only by the greeting steps |
 | Work words | `D_8010D230[0..16]` | The setup clears words 0 to 14. See "Work words" |
 
 When the scene starts (`D_8008A77A` not 0), the function loads
@@ -513,7 +513,7 @@ Globals and proposed C types:
 | Global | Type |
 |---|---|
 | `gSceneState` | `s32[]`: `[0]` cursor, `[1]` step, `[2]` sub-step. The matched C also declares `D_8010D1FC` and `D_8010D200` as their own symbols |
-| `D_8010D1E0` | `s32[2]` |
+| `gForestWildCursor` | `s32[2]` |
 | `D_8010D230` | `s32[17]` |
 | `gBattleCtx` | `s32[13]` (the battle block) |
 | `gSave` | the save blocks, `0x1000` bytes each. Use the `Unk84350`/`Rec` layout of `src/job/sm/800BF310.c`, and add `+0x224` money, `+0x228`-`+0x234` calendar, `+0xC4E` flags (`u16`), `+0xC54` list (`[16]` of `0x38` bytes), `+0xFD4` trophies (`u8[15]`) |
@@ -527,7 +527,7 @@ Globals and proposed C types:
 | `gModelForms` | `u8[12][6]` |
 | `gWeaponStats`, `gReflectorStats` | the 12-byte `Tbl` of `800BF310.c`, read as bytes at 2, 4 and `0xA` |
 | `D_800EEF60`, `D_800EC084`, `D_800ECB60`, `D_800EC404`, `D_800EB3F8`, `D_800F0008`, `D_800F0AFC` | `u16 *[]` (pointer tables of lines) |
-| `D_800EF040` | `s8[][2]` |
+| `gTournamentMapPos` | `s8[][2]` |
 
 Look-alike matched code to start from:
 

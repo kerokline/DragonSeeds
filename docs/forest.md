@@ -64,7 +64,7 @@ in the function reads that value before state 2 sets it again.
 | Sub-state | Address | What it does |
 |---|---|---|
 | 0-1 | `0x800B7150`, `0x800B7170` | A line about attracting dragons |
-| 2-3 | `0x800B71E8`, `0x800B7224` | Fade in to the three dragons. Draw a panel for each: the species name, and the type name. The cursor `D_8010D1E0` (0 to 2) moves with the pad and wraps. Confirm goes to 4. Cancel sets the state to 4 (the menu) |
+| 2-3 | `0x800B71E8`, `0x800B7224` | Fade in to the three dragons. Draw a panel for each: the species name, and the type name. The cursor `gForestWildCursor` (0 to 2) moves with the pad and wraps. Confirm goes to 4. Cancel sets the state to 4 (the menu) |
 | 4-5 | `0x800B75A8`, `0x800B75D8` | Fade out |
 | 6 | `0x800B7770` | Copy the six values of the selected dragon to `D_8010D23C`-`D_8010D250`. Load the model (see "The model"). Fade in |
 | 7 | `0x800B7A30` | Wait for the fade. Draw the status panel `Forest_DrawWildStatus(0xA0, 0x18)` |
@@ -203,7 +203,7 @@ index from `Forest_PickWildDragons`.
 
 | Table | US address | Shape | Use |
 |---|---|---|---|
-| `D_800DFD50` | `0x800DFD50` | 464 rows of 10 glyph codes (20 bytes) | The name of the dragon |
+| `gRosterNames` | `0x800DFD50` | 464 rows of 10 glyph codes (20 bytes) | The name of the dragon |
 | `gWildDragonForms` | `0x800E2190` | 464 rows of 6 bytes | Species, type, stage, path, two gear indexes |
 | `gWildDragonStats` | `0x800E2C70` | 464 rows of 7 signed halfwords (14 bytes) | The six values of the status panel |
 
@@ -272,7 +272,7 @@ first of slots 1 to 16 with offset `0x00` equal to 0.
 | `0x01` | species, from `gWildDragonForms` byte 0 |
 | `0x02` | type, byte 1 |
 | `0x03` | 1 |
-| `0x04`-`0x17` | the 10 codes of the name from `D_800DFD50` |
+| `0x04`-`0x17` | the 10 codes of the name from `gRosterNames` |
 | `0x28`, `0x29` | stage and path, bytes 2 and 3 |
 | `0x2A`, `0x2B` | 3 and 5 |
 | `0x36`, `0x38`, `0x3A`, `0x3E`, `0x42`, `0x46`, `0x60` | the six values of `gWildDragonStats` (table above) |
@@ -397,17 +397,17 @@ Globals, with proposed C types:
 | `gSceneState` (`0x8010D1F8`) | `s32[4]` | `[0]` map cursor, `[1]` state (`D_8010D1FC`), `[2]` menu cursor, `[3]` sub-state or topic cursor (`D_8010D204`) |
 | `D_8010D230` | `s32[15]` | `[0]` host slide, `[1]` greeting index and yes/no (`D_8010D234`), `[2]` draw value, `[3]` open counter, then weight; `[4]` frame counter, then HP; `[5]` release yes/no, then SPECIAL; `[6..8]` the other values; `[10]` card result (`D_8010D258`); `[11]` decline flag (`D_8010D25C`) |
 | `D_8010D228` | `s32` | menu kind bits |
-| `D_8010D1E0` | `s32` | wild dragon cursor, 0 to 2 |
+| `gForestWildCursor` | `s32` | wild dragon cursor, 0 to 2 |
 | `gForestWildIds` | `s32[3]` | the three wild dragon indexes |
 | `gWildDragonForms` | `struct { u8 species, type, stage, path, gear0, gear1; }[464]` | |
 | `gWildDragonStats` | `s16[464][7]` | |
-| `D_800DFD50` | `s16[464][10]` | the names, as in `Forest_DrawWildStatus` |
+| `gRosterNames` | `s16[464][10]` | the names, as in `Forest_DrawWildStatus` |
 | `gSpeciesNames` | `s16[][12]` | the species names, as in `Dragon_DrawSummary` (`0x800A18AC`) |
 | `gTypeNames` (`0x800DDBA8`) | `s16[][7]` | the attribute names, as in `Forest_DrawWildStatus` |
 | `gModelForms` | `u8[12][6]` | the form table |
 | `D_800F1938` | `u16 *[5]` | greetings |
 | `D_800F321C` | `u16 *[4]` | topics |
-| `D_800F3530`, `gForestMenuCounts`, `D_800F3550` | `u8 *[4]`, `s32[4]`, `s32[4][4]` | the menus |
+| `gForestMenuLists`, `gForestMenuCounts`, `gForestMenuActions` | `u8 *[4]`, `s32[4]`, `s32[4][4]` | the menus |
 | `gSave` | the save block | `0x320 + slot * 0x82` records, `0xC4A`, `0xC4E` |
 | `gBiobankLastCell` | `u8` (exe) | last Biobank cell |
 

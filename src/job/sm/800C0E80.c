@@ -13,11 +13,11 @@ void WeaponShop_Greet(void) {
         gWeaponShopStep &= 0x7FFFFFFF;
         if (gSave[0].unkC46 >> 15) {
             if (gSave[0].unk320[0].unk0 == 0) {
-                gDlgText = D_800F97FC;
+                gDlgText = gWeaponNoDragonText;
             } else if (gSave[0].unk320[0].unk2A[1] == 0 && gSave[0].unk320[0].unk2A[0] != 0 &&
                        (gSave[0].unk320[0].unk5E & 0x20)) {
                 gSave[0].unk320[0].unk5E &= ~0x20;
-                gDlgText = D_800F9E60[gSave[0].unk320[0].unk2A[0] - 1];
+                gDlgText = gWeaponTitleTexts[gSave[0].unk320[0].unk2A[0] - 1];
                 {
                     /* REFACTOR(volatile): retail reads the byte again. */
                     u8 t = *(volatile u8 *)&gSave[0].unk320[0].unk2A[0];
@@ -29,20 +29,20 @@ void WeaponShop_Greet(void) {
                 }
             } else {
 #ifdef VERSION_JP
-                gDlgText = D_800F97D4[Rng_Range(10)];
+                gDlgText = gWeaponGreetTexts[Rng_Range(10)];
                 gWeaponShopSale = 0;
 #else
-                GlyphS **tbl = D_800F97D4;
+                GlyphS **tbl = gWeaponGreetTexts;
                 GlyphS **t = &tbl[Rng_Range(10)];
                 gWeaponShopSale = 0;
                 gDlgText = *t;
 #endif
             }
         } else {
-            gDlgText = D_800F89D4;
+            gDlgText = gWeaponFirstText;
         }
         gDlgLineDone = 0;
-        D_8010D292 = 0;
+        gWeaponGreetCount = 0;
     }
     if (gSprites[7].x > 0) {
         if (gFade.unk6 == 0 && gFade.unk0 == 0) {
@@ -59,7 +59,7 @@ void WeaponShop_Greet(void) {
         if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0) {
             Snd_PlaySe(3);
             if (!(gSave[0].unkC46 >> 15)) {
-                switch (D_8010D292) {
+                switch (gWeaponGreetCount) {
                 case 0:
 #ifdef VERSION_JP
                     /* JP tests only unk323, and reads unk320 through the struct. */
@@ -69,12 +69,12 @@ void WeaponShop_Greet(void) {
                     if (gSave[0].unk320[0].unk0 == 0 || gSave[0].unk320[0].unk3 != 0) {
                         if (D_80084670[0] == 0) {
 #endif
-                            gDlgText = D_800F8B50;
+                            gDlgText = gWeaponFirstNoDragonText;
                         } else {
-                            gDlgText = D_800F8D40;
+                            gDlgText = gWeaponFirstDragonText;
                         }
                         gDlgLineDone = 0;
-                        D_8010D292 = 1;
+                        gWeaponGreetCount = 1;
                     } else {
                         gWeaponShopStep = 0x80000002;
                     }

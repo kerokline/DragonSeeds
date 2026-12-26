@@ -35,14 +35,14 @@ void Nursery_ShowDragon(void) {
             switch ((gSave[0].unkC44 >> 11) & 1) {
             case 0:
                 gSave[0].unkC44 |= 0x800;
-                gDlgText = D_8010877C;
+                gDlgText = gNurseryShowFirstText;
                 break;
             case 1:
-                gDlgText = D_80109648[Rng_Range(4)];
+                gDlgText = gNurseryShowTexts[Rng_Range(4)];
                 break;
             }
         } else {
-            gDlgText = D_80109764;
+            gDlgText = gNurseryShowLateText;
             if (!((gSave[0].unkC44 >> 11) & 1)) {
                 gSave[0].unkC44 |= 0x800;
             }
@@ -105,47 +105,47 @@ void Nursery_ShowDragon(void) {
         D_80092158[1].code = 0xE1000000;
         AddPrim(gOt0[gActiveBuffer].org + 4, &D_80092158[gActiveBuffer],
                       rec);
-        SetPolyFT4(&D_8010D3E8);
-        SetSemiTrans(&D_8010D3E8, 0);
-        SetShadeTex(&D_8010D3E8, 1);
-        D_8010D3E8.r0 = 0x80;
-        D_8010D3E8.g0 = 0x80;
-        D_8010D3E8.b0 = 0x80;
-        D_8010D3E8.u0 = 0;
-        D_8010D3E8.v0 = 0;
-        D_8010D3E8.u1 = 0;
-        D_8010D3E8.v1 = 0;
-        D_8010D3E8.u2 = 0;
-        D_8010D3E8.v2 = 0;
-        D_8010D3E8.u3 = 0;
-        D_8010D3E8.v3 = 0;
-        D_8010D3E8.tpage = 7;
-        D_8010D3E8.clut = GetClut(0x380, 0x1E4);
-        D_8010D3E8.x0 = 0xA0;
-        D_8010D3E8.y0 = 0x78;
-        D_8010D3E8.x1 = 0xA0;
-        D_8010D3E8.y1 = 0x78;
-        D_8010D3E8.x2 = 0xA0;
-        D_8010D3E8.y2 = 0x78;
-        D_8010D3E8.x3 = 0xA0;
-        D_8010D3E8.y3 = 0x78;
-        D_8010D410 = 0;
-        D_8010D411 = 0;
+        SetPolyFT4(&gNurseryShowPoly);
+        SetSemiTrans(&gNurseryShowPoly, 0);
+        SetShadeTex(&gNurseryShowPoly, 1);
+        gNurseryShowPoly.r0 = 0x80;
+        gNurseryShowPoly.g0 = 0x80;
+        gNurseryShowPoly.b0 = 0x80;
+        gNurseryShowPoly.u0 = 0;
+        gNurseryShowPoly.v0 = 0;
+        gNurseryShowPoly.u1 = 0;
+        gNurseryShowPoly.v1 = 0;
+        gNurseryShowPoly.u2 = 0;
+        gNurseryShowPoly.v2 = 0;
+        gNurseryShowPoly.u3 = 0;
+        gNurseryShowPoly.v3 = 0;
+        gNurseryShowPoly.tpage = 7;
+        gNurseryShowPoly.clut = GetClut(0x380, 0x1E4);
+        gNurseryShowPoly.x0 = 0xA0;
+        gNurseryShowPoly.y0 = 0x78;
+        gNurseryShowPoly.x1 = 0xA0;
+        gNurseryShowPoly.y1 = 0x78;
+        gNurseryShowPoly.x2 = 0xA0;
+        gNurseryShowPoly.y2 = 0x78;
+        gNurseryShowPoly.x3 = 0xA0;
+        gNurseryShowPoly.y3 = 0x78;
+        gNurseryShowLeaving = 0;
+        gNurseryShowDrawn = 0;
     }
     Model_Draw(0, 0);
     if (gFade.unk6 == 0) {
         if (gFade.unk0 == 0) {
-            if (D_8010D410 == 0) {
+            if (gNurseryShowLeaving == 0) {
                 if (gDlgTextHasMore != 0) {
                     Dlg_DrawNextIcon();
                 }
                 Shop_DrawFace(gSprites[8], gSprites[9]);
-                if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && D_8010D410 == 0) {
+                if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && gNurseryShowLeaving == 0) {
                     Fade_Start(0x10001, 0x30, 0x60000000, 0);
-                    D_8010D410 = 1;
+                    gNurseryShowLeaving = 1;
                 }
             }
-        } else if (D_8010D410 != 0) {
+        } else if (gNurseryShowLeaving != 0) {
             gShopSlideStep = 0;
             v = Shop_SlideDistance(0, 0);
             gSprites[9].x = v;
@@ -158,7 +158,7 @@ void Nursery_ShowDragon(void) {
         }
     }
     GsSortFastSprite(&gSprites[7], &gOt0[gActiveBuffer], 1);
-    if (D_8010D411 != 0) {
+    if (gNurseryShowDrawn != 0) {
         SetPolyG4(&gShopDlgWindow);
         SetSemiTrans(&gShopDlgWindow, 1);
         SetShadeTex(&gShopDlgWindow, 1);
@@ -184,6 +184,6 @@ void Nursery_ShowDragon(void) {
         gShopDlgWindow.b3 = 0;
         GsSortPoly(&gShopDlgWindow, &gOt1[gActiveBuffer], 1);
     }
-    GsSortPoly(&D_8010D3E8, &gOt1[gActiveBuffer], 1);
-    D_8010D411 = 1;
+    GsSortPoly(&gNurseryShowPoly, &gOt1[gActiveBuffer], 1);
+    gNurseryShowDrawn = 1;
 }

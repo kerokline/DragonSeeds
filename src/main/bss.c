@@ -61,9 +61,9 @@ GsOT_TAG D_80088718[2][1024] BSS8;
 SoundOptions gSoundOptions BSS;
 u8 gUnused_8008A720[8] BSS8;
 /* The C uses 7 bytes. */
-u8 D_8008A728[7] BSS;
+u8 gReflectorShopStock[7] BSS;
 /* The C uses 6 bytes. On JP it is at 4n, so it has less than 8 bytes. */
-u8 D_8008A730[6] BSS;
+u8 gWeaponShopStock[6] BSS;
 PadPauseState D_8008A738 BSS8;
 s32 gVsLoadPending BSS;
 u32 gRngSeed BSS;
@@ -71,9 +71,9 @@ FadeState gFade BSS8;
 u16 gUnused_8008A764 BSS;
 #if defined(PSX) && !defined(GENDATA_SCAN)
 /* GCC aligns each array to 4 bytes, and this one is at 4n + 2. */
-u16 bss_8008A766 __asm__("D_8008A766") BSS;
+u16 bss_8008A766 __asm__("gShopStockAge") BSS;
 #else
-u8 D_8008A766[2] BSS;
+u8 gShopStockAge[2] BSS;
 #endif
 s32 D_8008A768 BSS;
 StepWord gCmStep BSS;
@@ -239,7 +239,7 @@ void (*D_80093850)(void) BSS;
 u8 gAttractToggle BSS;
 AttractExit gAttractSkip BSS8;
 WagerOpponent gWagerOpponents[3] BSS8;
-u8 D_8009386C BSS;
+u8 gDragonDeparted BSS;
 s32 D_80093870 BSS;
 s32 gOptMenuResult BSS;
 s32 gOptMenuKind BSS;

@@ -33,9 +33,9 @@ void Breed_DrawStats(void) {
 #endif
         D_8010DB48.x = D_8010DAF8.x + (s16)((s16)(i / 3) * 0x38 + 8);
         if (gLabRoom == 4) {
-            if ((D_80100BDE == i + 1 || gNurseryBoosts[0] == i + 1 || gNurseryBoosts[1] == i + 1) &&
-                gDlgText != D_801067A8 && gDlgText != D_80107150 &&
-                gDlgText != D_80107DA4) {
+            if ((gNurseryBoostCursor == i + 1 || gNurseryBoosts[0] == i + 1 || gNurseryBoosts[1] == i + 1) &&
+                gDlgText != gNurseryMakeFirstText && gDlgText != gNurseryMakeAgainText &&
+                gDlgText != gNurseryMakeText) {
                 D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = 0x80;
             } else {
                 D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = 0x40;
@@ -50,7 +50,7 @@ void Breed_DrawStats(void) {
     D_8010DB48.u = 0xE0;
     D_8010DB48.w = 0x10;
     if (gLabRoom == 4) {
-        if ((D_80100BDE == 1 && gDlgText != D_80107150) || gNurseryBoosts[0] == 1 ||
+        if ((gNurseryBoostCursor == 1 && gDlgText != gNurseryMakeAgainText) || gNurseryBoosts[0] == 1 ||
             gNurseryBoosts[1] == 1) {
             D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = 0x80;
         } else {
@@ -70,7 +70,7 @@ void Breed_DrawStats(void) {
     D_8010DB48.h = 0x10;
     n = gBreedPhraseStats[gBreedPhrase][0] + gBreedSpeciesStats[gBreedSpecies & 7][0];
     if (gLabRoom == 4) {
-        if ((D_80100BDE == 1 && gDlgText != D_80107150) || gNurseryBoosts[0] == 1 ||
+        if ((gNurseryBoostCursor == 1 && gDlgText != gNurseryMakeAgainText) || gNurseryBoosts[0] == 1 ||
             gNurseryBoosts[1] == 1) {
             D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = 0x80;
         } else {
@@ -101,7 +101,7 @@ void Breed_DrawStats(void) {
     D_8010DB48.v = 0x40;
     D_8010DB48.x = D_8010DAF8.x + 0x38;
     if (gLabRoom == 4) {
-        if ((D_80100BDE == 1 && gDlgText != D_80107150) || gNurseryBoosts[0] == 1 ||
+        if ((gNurseryBoostCursor == 1 && gDlgText != gNurseryMakeAgainText) || gNurseryBoosts[0] == 1 ||
             gNurseryBoosts[1] == 1) {
             D_8010DB48.r = D_8010DB48.g = D_8010DB48.b = 0x80;
         } else {
@@ -116,7 +116,7 @@ void Breed_DrawStats(void) {
     for (i = 1; i < 6; i++) {
         n = gBreedPhraseStats[gBreedPhrase][i] + gBreedSpeciesStats[gBreedSpecies & 7][i];
         if (gLabRoom == 4) {
-            if ((D_80100BDE == i + 1 && gDlgText != D_80107150) ||
+            if ((gNurseryBoostCursor == i + 1 && gDlgText != gNurseryMakeAgainText) ||
                 gNurseryBoosts[0] == i + 1 || gNurseryBoosts[1] == i + 1) {
                 Breed_DrawNumber(n, D_8010DAF8.x + ((s16)(i / 3) + 1) * 0x38 - (s16)(i / 5) * 0x14,
                               (s16)(i % 3) * 0x18 - 0x28, 0x80);

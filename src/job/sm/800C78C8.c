@@ -20,9 +20,9 @@ void JunkShop_Leave(void) {
         gJunkShopStep = t & 0x7FFFFFFF;
         if ((t & 0xF0) == 0) {
             if (gJunkItemsLeft == 0) {
-                gDlgText = D_800FEAA8;
+                gDlgText = gJunkSoldOutText;
             } else {
-                gDlgText = D_80100358[Rng_Range(5)];
+                gDlgText = gJunkLeaveTexts[Rng_Range(5)];
             }
             gDlgLineDone = 0;
             D_8010D35C = 0;

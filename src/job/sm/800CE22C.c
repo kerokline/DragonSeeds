@@ -25,10 +25,10 @@ void Breed_Combine(void) {
     if (gBreedStep < 0 && gFade.unk6 == 0) {
         gBreedStep &= 0x7FFFFFFF;
         gShopSlideStep = 0;
-        D_80100BDA = 0;
+        gBreedTanksReady = 0;
         Snd_StopXa();
-        D_8010D38F = 0;
-        D_8010D390 = gBreedPhrase;
+        gBreedCombineFrames = 0;
+        gBreedChosenPhrase = gBreedPhrase;
         v = (gBreedPhrase >> 4) & 0xF0;
         gBreedPhrase = (gBreedPhrase & 0xF) | v;
         if (Rng_Range(4) > 0) {
@@ -43,33 +43,33 @@ void Breed_Combine(void) {
     }
     Snd_UpdateXa();
     if (gSprites[6].r == 0x10) {
-        if (D_8010D38F <= 60) {
-            if (D_8010D38F == 60) {
+        if (gBreedCombineFrames <= 60) {
+            if (gBreedCombineFrames == 60) {
                 Snd_StopXa();
-                Snd_PlayXa(((D_8010D390 & 0xF00) << 8) | 2);
+                Snd_PlayXa(((gBreedChosenPhrase & 0xF00) << 8) | 2);
             }
             if (STEP_ON) {
-                D_8010D38F++;
+                gBreedCombineFrames++;
             }
         } else if (gXaDone == 1) {
-            if (D_8010D38F < 90) {
-                if (D_8010D38F == 61) {
+            if (gBreedCombineFrames < 90) {
+                if (gBreedCombineFrames == 61) {
                     Snd_StopXa();
-                    Snd_PlaySe(((u8)D_8010D390 >> 4) + 20);
+                    Snd_PlaySe(((u8)gBreedChosenPhrase >> 4) + 20);
                 }
                 if (STEP_ON) {
-                    D_8010D38F++;
+                    gBreedCombineFrames++;
                 }
-            } else if (D_8010D38F == 90) {
+            } else if (gBreedCombineFrames == 90) {
                 Snd_StopXa();
-                Snd_PlayXa(((D_8010D390 & 0xF) << 16) | 3);
+                Snd_PlayXa(((gBreedChosenPhrase & 0xF) << 16) | 3);
                 if (STEP_ON) {
-                    D_8010D38F++;
+                    gBreedCombineFrames++;
                 }
-            } else if (D_8010D38F == 91) {
+            } else if (gBreedCombineFrames == 91) {
                 Snd_StopXa();
                 if (STEP_ON) {
-                    D_8010D38F++;
+                    gBreedCombineFrames++;
                 }
             }
         }

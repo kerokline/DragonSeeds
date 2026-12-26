@@ -15,11 +15,11 @@ void Shop_DrawBackground(void);
 void WeaponShop_RunStep(void) {
 #ifndef VERSION_JP
     if (gPadPaused == 0) {
-        D_8010D290 = gShopSlideStep;
-        D_8010D291 = gShopSlideFrame;
+        gWeaponPausedStep = gShopSlideStep;
+        gWeaponPausedFrame = gShopSlideFrame;
     } else {
-        gShopSlideStep = D_8010D290;
-        gShopSlideFrame = D_8010D291;
+        gShopSlideStep = gWeaponPausedStep;
+        gShopSlideFrame = gWeaponPausedFrame;
     }
 #endif
     if (gFade.unk6 == 0 && gFade.unk0 == 0) {

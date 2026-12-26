@@ -169,7 +169,7 @@ table on the stage (`0x8009E0C8`, 5 cases) sets the path:
 | 2 | `b`: with `n` = record `0x2C` and `age` = record `0x24`, `b` is 1 when `n * 100 / (age * 6)` is more than 40, and 0 when not, or when `n` is 0. A debug print calls the two results "A TYPE" and "B TYPE". The path grows by `3 * b` |
 | 3 | `c`: see below. The path grows by `c` |
 | 4 | No change to the path |
-| 5 or more | The step sets the record offset `0x00` to 0, but not for slot 17. It also sets `D_8009386C`, and the town map then runs scene 18 (`0x800B88F8`), which shows a line of the forest keeper. **inferred**: the dragon leaves for the forest. A debug string calls this "DRAGON DIE". The owner's account (not measured): an old dragon is sent to the forest, and only a dragon that dies in combat is dead |
+| 5 or more | The step sets the record offset `0x00` to 0, but not for slot 17. It also sets `gDragonDeparted`, and the town map then runs scene 18 (`0x800B88F8`), which shows a line of the forest keeper. **inferred**: the dragon leaves for the forest. A debug string calls this "DRAGON DIE". The owner's account (not measured): an old dragon is sent to the forest, and only a dragon that dies in combat is dead |
 
 The value `c` of the fourth step:
 
@@ -365,7 +365,7 @@ What the comparison shows:
 - The given names of list 2 are probably names of the staff, on both
   discs. This is a **guess**: compare them with the credits to check it.
 - Ten of the 11 dragon names of JP list 2 are in the fixed list of 464
-  dragon names (JP `JOB/SM.X`, `D_800DFD50`, measured 2026-12-25).
+  dragon names (JP `JOB/SM.X`, `gRosterNames`, measured 2026-12-25).
 - Two JP names are in list 2 and also in list 6. The check stops at the
   first list that has the name, so the entries of list 6 are never used.
   One JP name is in list 2 three times, and one is in list 8 two times.
@@ -411,7 +411,7 @@ Only `0x800BB760` and the two at `0x800D8704` and `0x800DCA74` give mode
 
 For each step, the function adds 3 to the hour (save offset `0x234`). At
 24, the hour becomes 6 and the day (`0x230`) goes up by 1. The two bytes
-`D_8008A766[0]` and `[1]` also go up by 1. They are the age in days of the
+`gShopStockAge[0]` and `[1]` also go up by 1. They are the age in days of the
 weapon stock and the reflector stock of the weapon shop (see below). When
 the day is more than the length of the month, the day becomes 1 and the
 month (`0x22C`) goes up by 1. After month 12 comes month 1 of the next
@@ -423,9 +423,9 @@ the second is 28. So the year has no leap day.
 `WeaponShop_Init` (`0x800C010C`, read) uses the two bytes:
 
 - When byte 0 is not 0, the shop takes three new random weapons and sets
-  the byte to 0. If not, it reads the old ones from `D_8008A730`.
+  the byte to 0. If not, it reads the old ones from `gWeaponShopStock`.
 - When byte 1 is 2 or more, the shop takes seven new random reflectors
-  and sets the byte to 0. If not, it reads the old ones from `D_8008A728`.
+  and sets the byte to 0. If not, it reads the old ones from `gReflectorShopStock`.
 
 A new game sets both bytes to 3 (`src/main/80012F08.c`).
 
@@ -446,7 +446,7 @@ It does them only when record offset `0x00` is 1 and the class from
    WISDOM.
 4. At the sums of 4 and 5 bytes, when the class from `0x800E46F0` is 4,
    it also clears the record (`0x00` = 0). For a slot that is not 17 it
-   sets `D_8009386C`, as the stage step of stage 5 does.
+   sets `gDragonDeparted`, as the stage step of stage 5 does.
 5. On a day step, when the class from `0x800E46F0` is 4, MUSCLE, HP and
    SPECIAL each lose 10%: `v = v - v / 10`, in hundredths. **inferred**:
    this is the decline of an old dragon.
@@ -595,10 +595,7 @@ matched since round 14 (`src/job/sm/800CCD78.c`).
 
 ## Next
 
-1. Apply the rename list
-   [`names3-sm.txt`](../drafts/notes/names3-sm.txt). It names the state,
-   the tables and the text of the Clone Lab and the two shops. The evidence
-   is in [`names3-sm.md`](../drafts/notes/names3-sm.md). This doc uses the
-   names that are in the source now.
+1. Done: the state, the tables and the text of the Clone Lab and the two
+   shops have names ([`names.md`](names.md), "Names of the third SM pass").
 2. Check in an emulator that a dragon of class 6 does not grow (see
    "The classes"). The code says so, but no play shows it yet.

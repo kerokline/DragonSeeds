@@ -15,27 +15,27 @@ void Reception_Talk(void) {
         gReceptionStep &= 0x7FFFFFFF;
         switch (gSave[0].unkC44 >> 15) {
         case 0:
-            gDlgText = D_80100ED0;
+            gDlgText = gReceptionFirstTalkText;
             break;
         case 1:
             if (gSave[0].unk320[0].unk0 == 0) {
                 if (gSave[0].unk320[17].unk0 == 0) {
-                    gDlgText = D_801019B8;
+                    gDlgText = gReceptionNoDragonText;
                 } else if (gSave[0].unk320[17].unk24[0] == 0) {
-                    gDlgText = D_801018AC;
+                    gDlgText = gReceptionNoDragonWaitText;
                 } else {
-                    gDlgText = D_801017A0;
+                    gDlgText = gReceptionNoDragonReadyText;
                 }
             } else if (gSave[0].unk320[17].unk0 == 0) {
                 if (gSave[0].unk320[0].unk3 == 0) {
-                    gDlgText = D_80101B80;
+                    gDlgText = gReceptionCocoonText;
                 } else {
-                    gDlgText = D_80101708;
+                    gDlgText = gReceptionDragonText;
                 }
             } else if (gSave[0].unk320[17].unk24[0] == 0) {
-                gDlgText = D_801015FC;
+                gDlgText = gReceptionDragonWaitText;
             } else {
-                gDlgText = D_801014F0;
+                gDlgText = gReceptionDragonReadyText;
             }
             break;
         }

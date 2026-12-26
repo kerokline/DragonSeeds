@@ -351,13 +351,13 @@ for SM, and the exe. The exe lane must own each declaration of an exe object.
 1. The exe BSS: 57 objects with no clear type, and 63 with an end that is not
    sure. `gSave` is here.
 2. The four tables of SM with the weapon and reflector values, and
-   `D_800DFD50` (9,280 bytes). Their files declare different types.
+   `gRosterNames` (9,280 bytes). Their files declare different types.
 3. The string lists that 653 places point into (section 3).
 4. The five exe tables that point into the overlays: `D_800522F4`,
    `D_8005232C`, `D_80052358`, `D_8005236C` and `D_80052380`. The step number of
    a mode selects the entry. `D_8005232C` has functions of DM, O1 and SM. All
    overlays load at one address, so an address alone does not name a function.
-5. The 4 definitions in the last column: `gOverlayBase` (`0x80010140`) (exe), `D_8009FB58` and
+5. The 4 definitions in the last column: `gOverlayBase` (`0x80010140`) (exe), `gBreedNameLists` and
    `D_80106590` (SM), and one in DM.
 
 **A limit of the file order.** The game `.rodata` that is still asm is between

@@ -53,13 +53,13 @@ void Nursery_MakeDragon(void) {
         Snd_StopSe(5);
         gBiobankLastCell = 0;
         if ((gSave[0].unkC44 >> 12) & 1) {
-            gDlgText = D_80107DA4;
+            gDlgText = gNurseryMakeText;
         } else {
-            gDlgText = D_801067A8;
+            gDlgText = gNurseryMakeFirstText;
         }
         gDlgLineDone = 0;
-        D_8010D414 = 0;
-        D_8010D412 = 1;
+        gNurseryMakePhase = 0;
+        gNurseryMakeTalk = 1;
         gChoiceFrames = 0;
         gSave[0].unk320[17].unk0 = 1;
         for (i = 0; i < 2; i++) {
@@ -81,10 +81,10 @@ void Nursery_MakeDragon(void) {
             Shop_SlideDistance(0, gShopSlideStep);
     }
     if (gDlgLineDone != 0 && gSprites[7].x == 0 && gSprites[6].r == 0x80) {
-        if (gDlgTextDone != 0 && D_8010D414 == 2 && gNurseryBoosts[1] != 0) {
+        if (gDlgTextDone != 0 && gNurseryMakePhase == 2 && gNurseryBoosts[1] != 0) {
             ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
-        } else if (((gDlgTextDone != 0 || gDlgTextHasMore != 0) && D_8010D414 == 0) ||
-                   (gDlgTextHasMore != 0 && D_8010D414 == 3)) {
+        } else if (((gDlgTextDone != 0 || gDlgTextHasMore != 0) && gNurseryMakePhase == 0) ||
+                   (gDlgTextHasMore != 0 && gNurseryMakePhase == 3)) {
             Dlg_DrawNextIcon();
         }
     }
@@ -157,11 +157,11 @@ void Nursery_MakeDragon(void) {
     gPanelBox.h = 0x18;
     GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
     Breed_DrawSpecies();
-    if (D_8010D414 == 1 && gDlgText == gDlgEmptyLine) {
+    if (gNurseryMakePhase == 1 && gDlgText == gDlgEmptyLine) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (len = 0; len < 12; len++) {
-                Text_DrawGlyph(gNurseryBoostTexts[D_80100BDE][i][len], len * 12 + 8, i * 16 + 0xB0, 0);
+                Text_DrawGlyph(gNurseryBoostTexts[gNurseryBoostCursor][i][len], len * 12 + 8, i * 16 + 0xB0, 0);
             }
         }
     }
@@ -175,16 +175,16 @@ void Nursery_MakeDragon(void) {
     }
     if (gPadPressed & SM_PAD_OK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
-            if (ok != 0 && D_8010D414 == 2) {
+            if (ok != 0 && gNurseryMakePhase == 2) {
                 if (gChoiceCursor == 0) {
                     if (((gSave[0].unkC44 >> 12) & 1) == 0) {
-                        gDlgText = D_80107364;
+                        gDlgText = gNurseryMakeFirstEndText;
                     } else {
-                        gDlgText = D_80107EB0;
+                        gDlgText = gNurseryMakeEndText;
                     }
                     gDlgLineDone = 0;
-                    D_8010D414 = 3;
-                    D_8010D412 = 1;
+                    gNurseryMakePhase = 3;
+                    gNurseryMakeTalk = 1;
                     for (i = 0; i < 9; i++) {
                         v[i] = gBreedPhraseStats[gBreedPhrase][i] +
                                gBreedSpeciesStats[gBreedSpecies & 7][i];
@@ -272,12 +272,12 @@ void Nursery_MakeDragon(void) {
                         gSave[0].unk320[17].unk66 = 2;
                     }
                 } else {
-                    gDlgText = D_80107150;
+                    gDlgText = gNurseryMakeAgainText;
                     gDlgLineDone = 0;
-                    D_8010D414 = 0;
-                    D_8010D412 = 1;
+                    gNurseryMakePhase = 0;
+                    gNurseryMakeTalk = 1;
                     gNurseryBoosts[1] = 0;
-                    D_80100BDE = 1;
+                    gNurseryBoostCursor = 1;
                     gNurseryBoosts[0] = 0;
                     gChoiceCursor = 0;
                     gChoiceFrames = 0;
@@ -285,28 +285,28 @@ void Nursery_MakeDragon(void) {
                 Snd_PlaySe(1);
                 gChoiceCursor = 0;
                 Dlg_ResetText();
-            } else if (D_8010D414 == 3) {
+            } else if (gNurseryMakePhase == 3) {
                 gSave[0].unkC44 |= 0x1000;
                 Fade_Start(0x10001, 0x30, 0x60000000, 0);
-            } else if (gSprites[7].x == 0 && D_8010D414 == 0) {
+            } else if (gSprites[7].x == 0 && gNurseryMakePhase == 0) {
                 Snd_PlaySe(3);
                 gDlgText = gDlgEmptyLine;
                 gDlgLineDone = 0;
-                D_8010D414 = 1;
-                D_8010D412 = 0;
-                D_80100BDE = 1;
-            } else if (D_8010D414 == 1) {
+                gNurseryMakePhase = 1;
+                gNurseryMakeTalk = 0;
+                gNurseryBoostCursor = 1;
+            } else if (gNurseryMakePhase == 1) {
                 if (gNurseryBoosts[0] == 0) {
-                    gNurseryBoosts[0] = D_80100BDE;
+                    gNurseryBoosts[0] = gNurseryBoostCursor;
                     Snd_PlaySe(1);
                 } else if (gNurseryBoosts[1] == 0) {
-                    if (D_80100BDE != gNurseryBoosts[0]) {
-                        gNurseryBoosts[1] = D_80100BDE;
+                    if (gNurseryBoostCursor != gNurseryBoosts[0]) {
+                        gNurseryBoosts[1] = gNurseryBoostCursor;
                         Snd_PlaySe(1);
-                        gDlgText = D_801072CC;
+                        gDlgText = gNurseryMakeConfirmText;
                         gDlgLineDone = 0;
-                        D_8010D414 = 2;
-                        D_8010D412 = 1;
+                        gNurseryMakePhase = 2;
+                        gNurseryMakeTalk = 1;
                     } else {
                         Snd_PlaySe(4);
                         gNurseryBoosts[0] = 0;
@@ -316,101 +316,101 @@ void Nursery_MakeDragon(void) {
         }
     } else if (gPadPressed & SM_PAD_BACK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
-            if (gSprites[7].x == 0 && D_8010D414 == 0) {
+            if (gSprites[7].x == 0 && gNurseryMakePhase == 0) {
                 Snd_PlaySe(3);
                 gDlgText = gDlgEmptyLine;
                 gDlgLineDone = 0;
-                D_8010D414 = 1;
-                D_8010D412 = 0;
-                D_80100BDE = 1;
-            } else if (D_8010D414 == 3) {
+                gNurseryMakePhase = 1;
+                gNurseryMakeTalk = 0;
+                gNurseryBoostCursor = 1;
+            } else if (gNurseryMakePhase == 3) {
                 gSave[0].unkC44 |= 0x1000;
                 Fade_Start(0x10001, 0x30, 0x60000000, 0);
-            } else if (ok != 0 && D_8010D414 == 2) {
+            } else if (ok != 0 && gNurseryMakePhase == 2) {
                 Snd_PlaySe(4);
-                gDlgText = D_80107150;
+                gDlgText = gNurseryMakeAgainText;
                 gDlgLineDone = 0;
-                D_8010D412 = 1;
-                D_8010D414 = 0;
+                gNurseryMakeTalk = 1;
+                gNurseryMakePhase = 0;
                 gNurseryBoosts[1] = 0;
-                D_80100BDE = 1;
+                gNurseryBoostCursor = 1;
                 gNurseryBoosts[0] = 0;
                 gChoiceCursor = 0;
                 gChoiceFrames = 0;
-            } else if (D_8010D414 == 1 && D_80100BDE == gNurseryBoosts[0]) {
+            } else if (gNurseryMakePhase == 1 && gNurseryBoostCursor == gNurseryBoosts[0]) {
                 Snd_PlaySe(4);
                 gNurseryBoosts[0] = 0;
             }
         }
     } else if (gPadRepeat & 0x1000) {
-        if (ok != 0 && gDlgTextDone != 0 && D_8010D414 == 2) {
+        if (ok != 0 && gDlgTextDone != 0 && gNurseryMakePhase == 2) {
             Snd_PlaySe(0);
             gChoiceCursor ^= 1;
-        } else if (gDlgTextDone != 0 && D_8010D414 == 0) {
+        } else if (gDlgTextDone != 0 && gNurseryMakePhase == 0) {
             Snd_PlaySe(3);
             gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
-            D_8010D414 = 1;
-            D_8010D412 = 0;
-            D_80100BDE = 1;
-        } else if (D_8010D414 == 1) {
+            gNurseryMakePhase = 1;
+            gNurseryMakeTalk = 0;
+            gNurseryBoostCursor = 1;
+        } else if (gNurseryMakePhase == 1) {
             Snd_PlaySe(0);
-            if (D_80100BDE == 1) {
-                D_80100BDE = 3;
-            } else if (D_80100BDE == 4) {
-                D_80100BDE = 6;
+            if (gNurseryBoostCursor == 1) {
+                gNurseryBoostCursor = 3;
+            } else if (gNurseryBoostCursor == 4) {
+                gNurseryBoostCursor = 6;
             } else {
-                D_80100BDE--;
+                gNurseryBoostCursor--;
             }
             gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
-            D_8010D414 = 1;
-            D_8010D412 = 0;
+            gNurseryMakePhase = 1;
+            gNurseryMakeTalk = 0;
         }
     } else if (gPadRepeat & 0x4000) {
-        if (ok != 0 && gDlgTextDone != 0 && D_8010D414 == 2) {
+        if (ok != 0 && gDlgTextDone != 0 && gNurseryMakePhase == 2) {
             Snd_PlaySe(0);
             gChoiceCursor ^= 1;
-        } else if (gDlgTextDone != 0 && D_8010D414 == 0) {
+        } else if (gDlgTextDone != 0 && gNurseryMakePhase == 0) {
             Snd_PlaySe(3);
             gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
-            D_8010D414 = 1;
-            D_8010D412 = 0;
-            D_80100BDE = 1;
-        } else if (D_8010D414 == 1) {
+            gNurseryMakePhase = 1;
+            gNurseryMakeTalk = 0;
+            gNurseryBoostCursor = 1;
+        } else if (gNurseryMakePhase == 1) {
             Snd_PlaySe(0);
-            if (D_80100BDE == 3) {
-                D_80100BDE = 1;
-            } else if (D_80100BDE == 6) {
-                D_80100BDE = 4;
+            if (gNurseryBoostCursor == 3) {
+                gNurseryBoostCursor = 1;
+            } else if (gNurseryBoostCursor == 6) {
+                gNurseryBoostCursor = 4;
             } else {
-                D_80100BDE++;
+                gNurseryBoostCursor++;
             }
             gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
-            D_8010D414 = 1;
-            D_8010D412 = 0;
+            gNurseryMakePhase = 1;
+            gNurseryMakeTalk = 0;
         }
     } else if (gPadRepeat & 0xA000) {
-        if (gDlgTextDone != 0 && D_8010D414 == 0) {
+        if (gDlgTextDone != 0 && gNurseryMakePhase == 0) {
             Snd_PlaySe(3);
             gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
-            D_8010D414 = 1;
-            D_8010D412 = 0;
-            D_80100BDE = 1;
-        } else if (D_8010D414 == 1) {
+            gNurseryMakePhase = 1;
+            gNurseryMakeTalk = 0;
+            gNurseryBoostCursor = 1;
+        } else if (gNurseryMakePhase == 1) {
             Snd_PlaySe(0);
-            if (D_80100BDE < 4) {
-                D_80100BDE += 3;
+            if (gNurseryBoostCursor < 4) {
+                gNurseryBoostCursor += 3;
             } else {
-                D_80100BDE -= 3;
+                gNurseryBoostCursor -= 3;
             }
             gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
-            D_8010D414 = 1;
-            D_8010D412 = 0;
+            gNurseryMakePhase = 1;
+            gNurseryMakeTalk = 0;
         }
     }
 }
@@ -435,13 +435,13 @@ void Nursery_MakeDragon(void) {
         Snd_StopSe(5);
         gBiobankLastCell = 0;
         if ((gSave[0].unkC44 >> 12) & 1) {
-            gDlgText = D_80107DA4;
+            gDlgText = gNurseryMakeText;
         } else {
-            gDlgText = D_801067A8;
+            gDlgText = gNurseryMakeFirstText;
         }
         gDlgLineDone = 0;
-        D_8010D414 = 0;
-        D_8010D412 = 1;
+        gNurseryMakePhase = 0;
+        gNurseryMakeTalk = 1;
         gChoiceFrames = 0;
         gSave[0].unk320[17].unk0 = 1;
         for (i = 0; i < 2; i++) {
@@ -454,7 +454,7 @@ void Nursery_MakeDragon(void) {
             gSave[0].unk320[17].unk2C[i] = 0;
         }
         gShopSlideStep = 0;
-        D_8010D416 = 0;
+        gNurseryBoostPage = 0;
     }
     if (gShopSlideStep < 16 && gFade.unk6 == 0 && gFade.unk0 == 0) {
         gShopSlideStep++;
@@ -464,12 +464,12 @@ void Nursery_MakeDragon(void) {
             Shop_SlideDistance(0, gShopSlideStep);
     }
     if (gDlgLineDone != 0 && gSprites[7].x == 0 && gSprites[6].r == 0x80) {
-        if (gDlgTextDone != 0 && D_8010D414 == 2 && gNurseryBoosts[1] != 0) {
+        if (gDlgTextDone != 0 && gNurseryMakePhase == 2 && gNurseryBoosts[1] != 0) {
             ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
-        } else if (((gDlgTextDone != 0 || gDlgTextHasMore != 0) && D_8010D414 == 0) ||
-                   (D_8010D416 == 0 && D_8010D414 == 1) ||
+        } else if (((gDlgTextDone != 0 || gDlgTextHasMore != 0) && gNurseryMakePhase == 0) ||
+                   (gNurseryBoostPage == 0 && gNurseryMakePhase == 1) ||
                    (gDlgTextHasMore != 0 &&
-                    ((D_8010D414 == 2 && gNurseryBoosts[1] != 0) || D_8010D414 == 3))) {
+                    ((gNurseryMakePhase == 2 && gNurseryBoosts[1] != 0) || gNurseryMakePhase == 3))) {
             Dlg_DrawNextIcon();
         }
     }
@@ -551,11 +551,11 @@ void Nursery_MakeDragon(void) {
     gPanelBox.h = 0x18;
     GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
     Breed_DrawSpecies();
-    if (D_8010D414 == 1 && gDlgText == gDlgEmptyLine) {
+    if (gNurseryMakePhase == 1 && gDlgText == gDlgEmptyLine) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (len = 0; len < 18; len++) {
-                Text_DrawGlyph(gNurseryBoostTexts[D_80100BDE][D_8010D416 * 3 + i][len], len * 8 + 8,
+                Text_DrawGlyph(gNurseryBoostTexts[gNurseryBoostCursor][gNurseryBoostPage * 3 + i][len], len * 8 + 8,
                                i * 16 + 0xB0, 0);
             }
         }
@@ -570,16 +570,16 @@ void Nursery_MakeDragon(void) {
     }
     if (gPadPressed & SM_PAD_OK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
-            if (ok != 0 && D_8010D414 == 2) {
+            if (ok != 0 && gNurseryMakePhase == 2) {
                 if (gChoiceCursor == 0) {
                     if (((gSave[0].unkC44 >> 12) & 1) == 0) {
-                        gDlgText = D_80107364;
+                        gDlgText = gNurseryMakeFirstEndText;
                     } else {
-                        gDlgText = D_80107EB0;
+                        gDlgText = gNurseryMakeEndText;
                     }
                     gDlgLineDone = 0;
-                    D_8010D414 = 3;
-                    D_8010D412 = 1;
+                    gNurseryMakePhase = 3;
+                    gNurseryMakeTalk = 1;
                     for (i = 0; i < 9; i++) {
                         v[i] = gBreedPhraseStats[gBreedPhrase][i] +
                                gBreedSpeciesStats[gBreedSpecies & 7][i];
@@ -663,33 +663,33 @@ void Nursery_MakeDragon(void) {
                         gSave[0].unk320[17].unk66 = 2;
                     }
                 } else {
-                    gDlgText = D_80107150;
+                    gDlgText = gNurseryMakeAgainText;
                     gDlgLineDone = 0;
-                    D_8010D414 = 0;
-                    D_8010D412 = 1;
+                    gNurseryMakePhase = 0;
+                    gNurseryMakeTalk = 1;
                     gNurseryBoosts[1] = 0;
-                    D_80100BDE = 1;
+                    gNurseryBoostCursor = 1;
                     gNurseryBoosts[0] = 0;
                     gChoiceFrames = 0;
                     gChoiceCursor = 0;
-                    D_8010D416 = 0;
+                    gNurseryBoostPage = 0;
                 }
                 Snd_PlaySe(1);
                 gChoiceCursor = 0;
                 Dlg_ResetText();
-            } else if (D_8010D414 != 3 && (gSprites[7].x != 0 || D_8010D414 != 0) &&
-                       D_8010D414 == 1) {
+            } else if (gNurseryMakePhase != 3 && (gSprites[7].x != 0 || gNurseryMakePhase != 0) &&
+                       gNurseryMakePhase == 1) {
                 if (gNurseryBoosts[0] == 0) {
-                    gNurseryBoosts[0] = D_80100BDE;
+                    gNurseryBoosts[0] = gNurseryBoostCursor;
                     Snd_PlaySe(1);
                 } else if (gNurseryBoosts[1] == 0) {
-                    if (D_80100BDE != gNurseryBoosts[0]) {
-                        gNurseryBoosts[1] = D_80100BDE;
+                    if (gNurseryBoostCursor != gNurseryBoosts[0]) {
+                        gNurseryBoosts[1] = gNurseryBoostCursor;
                         Snd_PlaySe(1);
-                        gDlgText = D_801072CC;
+                        gDlgText = gNurseryMakeConfirmText;
                         gDlgLineDone = 0;
-                        D_8010D414 = 2;
-                        D_8010D412 = 1;
+                        gNurseryMakePhase = 2;
+                        gNurseryMakeTalk = 1;
                     } else {
                         Snd_PlaySe(4);
                         gNurseryBoosts[0] = 0;
@@ -698,114 +698,114 @@ void Nursery_MakeDragon(void) {
             }
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && (gSprites[7].x != 0 || D_8010D414 != 0) &&
-            D_8010D414 != 3) {
-            if (ok != 0 && D_8010D414 == 2) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && (gSprites[7].x != 0 || gNurseryMakePhase != 0) &&
+            gNurseryMakePhase != 3) {
+            if (ok != 0 && gNurseryMakePhase == 2) {
                 Snd_PlaySe(4);
-                gDlgText = D_80107150;
+                gDlgText = gNurseryMakeAgainText;
                 gDlgLineDone = 0;
-                D_8010D412 = 1;
-                D_8010D414 = 0;
+                gNurseryMakeTalk = 1;
+                gNurseryMakePhase = 0;
                 gNurseryBoosts[1] = 0;
-                D_80100BDE = 1;
+                gNurseryBoostCursor = 1;
                 gNurseryBoosts[0] = 0;
                 gChoiceCursor = 0;
                 gChoiceFrames = 0;
-                D_8010D416 = 0;
-            } else if (D_8010D414 == 1 && D_80100BDE == gNurseryBoosts[0]) {
+                gNurseryBoostPage = 0;
+            } else if (gNurseryMakePhase == 1 && gNurseryBoostCursor == gNurseryBoosts[0]) {
                 Snd_PlaySe(4);
                 gNurseryBoosts[0] = 0;
             }
         }
     } else if (gPadPressed & SM_PAD_CLOSE) {
         if (gDlgTextDone != 0) {
-            if (gSprites[7].x == 0 && D_8010D414 == 0) {
+            if (gSprites[7].x == 0 && gNurseryMakePhase == 0) {
                 Snd_PlaySe(3);
                 gDlgText = gDlgEmptyLine;
                 gDlgLineDone = 0;
-                D_8010D414 = 1;
-                D_8010D412 = 0;
-                D_80100BDE = 1;
-            } else if (D_8010D414 == 1 && D_8010D416 == 0) {
+                gNurseryMakePhase = 1;
+                gNurseryMakeTalk = 0;
+                gNurseryBoostCursor = 1;
+            } else if (gNurseryMakePhase == 1 && gNurseryBoostPage == 0) {
                 Snd_PlaySe(3);
-                D_8010D416 = 1;
-            } else if (D_8010D414 == 3) {
+                gNurseryBoostPage = 1;
+            } else if (gNurseryMakePhase == 3) {
                 gSave[0].unkC44 |= 0x1000;
                 Fade_Start(0x10001, 0x30, 0x60000000, 0);
             }
         }
     } else if (gPadRepeat & 0x1000) {
-        if (ok != 0 && gDlgTextDone != 0 && D_8010D414 == 2) {
+        if (ok != 0 && gDlgTextDone != 0 && gNurseryMakePhase == 2) {
             Snd_PlaySe(0);
             gChoiceCursor ^= 1;
-        } else if (gDlgTextDone != 0 && D_8010D414 == 0) {
+        } else if (gDlgTextDone != 0 && gNurseryMakePhase == 0) {
             Snd_PlaySe(3);
             gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
-            D_8010D414 = 1;
-            D_8010D412 = 0;
-            D_80100BDE = 1;
-        } else if (D_8010D414 == 1) {
+            gNurseryMakePhase = 1;
+            gNurseryMakeTalk = 0;
+            gNurseryBoostCursor = 1;
+        } else if (gNurseryMakePhase == 1) {
             Snd_PlaySe(0);
-            if (D_80100BDE == 1) {
-                D_80100BDE = 3;
-            } else if (D_80100BDE == 4) {
-                D_80100BDE = 6;
+            if (gNurseryBoostCursor == 1) {
+                gNurseryBoostCursor = 3;
+            } else if (gNurseryBoostCursor == 4) {
+                gNurseryBoostCursor = 6;
             } else {
-                D_80100BDE--;
+                gNurseryBoostCursor--;
             }
             gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
-            D_8010D414 = 1;
-            D_8010D412 = 0;
-            D_8010D416 = 0;
+            gNurseryMakePhase = 1;
+            gNurseryMakeTalk = 0;
+            gNurseryBoostPage = 0;
         }
     } else if (gPadRepeat & 0x4000) {
-        if (ok != 0 && gDlgTextDone != 0 && D_8010D414 == 2) {
+        if (ok != 0 && gDlgTextDone != 0 && gNurseryMakePhase == 2) {
             Snd_PlaySe(0);
             gChoiceCursor ^= 1;
-        } else if (gDlgTextDone != 0 && D_8010D414 == 0) {
+        } else if (gDlgTextDone != 0 && gNurseryMakePhase == 0) {
             Snd_PlaySe(3);
             gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
-            D_8010D414 = 1;
-            D_8010D412 = 0;
-            D_80100BDE = 1;
-        } else if (D_8010D414 == 1) {
+            gNurseryMakePhase = 1;
+            gNurseryMakeTalk = 0;
+            gNurseryBoostCursor = 1;
+        } else if (gNurseryMakePhase == 1) {
             Snd_PlaySe(0);
-            if (D_80100BDE == 3) {
-                D_80100BDE = 1;
-            } else if (D_80100BDE == 6) {
-                D_80100BDE = 4;
+            if (gNurseryBoostCursor == 3) {
+                gNurseryBoostCursor = 1;
+            } else if (gNurseryBoostCursor == 6) {
+                gNurseryBoostCursor = 4;
             } else {
-                D_80100BDE++;
+                gNurseryBoostCursor++;
             }
             gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
-            D_8010D414 = 1;
-            D_8010D412 = 0;
-            D_8010D416 = 0;
+            gNurseryMakePhase = 1;
+            gNurseryMakeTalk = 0;
+            gNurseryBoostPage = 0;
         }
     } else if (gPadRepeat & 0xA000) {
-        if (gDlgTextDone != 0 && D_8010D414 == 0) {
+        if (gDlgTextDone != 0 && gNurseryMakePhase == 0) {
             Snd_PlaySe(3);
             gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
-            D_8010D414 = 1;
-            D_8010D412 = 0;
-            D_80100BDE = 1;
-        } else if (D_8010D414 == 1) {
+            gNurseryMakePhase = 1;
+            gNurseryMakeTalk = 0;
+            gNurseryBoostCursor = 1;
+        } else if (gNurseryMakePhase == 1) {
             Snd_PlaySe(0);
-            if (D_80100BDE < 4) {
-                D_80100BDE += 3;
+            if (gNurseryBoostCursor < 4) {
+                gNurseryBoostCursor += 3;
             } else {
-                D_80100BDE -= 3;
+                gNurseryBoostCursor -= 3;
             }
             gDlgText = gDlgEmptyLine;
             gDlgLineDone = 0;
-            D_8010D414 = 1;
-            D_8010D412 = 0;
-            D_8010D416 = 0;
+            gNurseryMakePhase = 1;
+            gNurseryMakeTalk = 0;
+            gNurseryBoostPage = 0;
         }
     }
 }

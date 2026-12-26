@@ -14,11 +14,11 @@ void Shop_DrawBackground(void);
 void JunkShop_RunStep(void) {
 #ifndef VERSION_JP
     if (gPadPaused == 0) {
-        D_8010D350 = gShopSlideStep;
-        D_8010D351 = gShopSlideFrame;
+        gJunkPausedStep = gShopSlideStep;
+        gJunkPausedFrame = gShopSlideFrame;
     } else {
-        gShopSlideStep = D_8010D350;
-        gShopSlideFrame = D_8010D351;
+        gShopSlideStep = gJunkPausedStep;
+        gShopSlideFrame = gJunkPausedFrame;
     }
 #endif
     if (gFade.unk6 == 0 && gFade.unk0 == 0) {

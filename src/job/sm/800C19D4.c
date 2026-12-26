@@ -11,30 +11,30 @@ void Shop_DrawButtonHelp(s32 arg0);
 void WeaponShop_Explain(void) {
     if (gWeaponShopStep < 0) {
         gWeaponShopStep &= 0x7FFFFFFF;
-        gDlgText = D_800FA604;
+        gDlgText = gWeaponExplainText;
         gDlgLineDone = 0;
-        D_8010D29A = 0;
+        gWeaponExplainPicked = 0;
         gShopMenuCursor = 0;
         gShopMenuOpen = 0;
         gShopMenuFrames = 0;
     }
     if (gDlgLineDone != 0 && gSprites[7].x == 0 &&
-        (gDlgTextDone != 0 || gDlgTextHasMore != 0) && D_8010D29A != 0) {
+        (gDlgTextDone != 0 || gDlgTextHasMore != 0) && gWeaponExplainPicked != 0) {
         Dlg_DrawNextIcon();
     }
 #ifdef VERSION_JP
-    gShopMenuOpen = Shop_DrawMenu(D_800F89C4[0], 2, gShopMenuCursor, gShopMenuFrames);
+    gShopMenuOpen = Shop_DrawMenu(gWeaponKindRects[0], 2, gShopMenuCursor, gShopMenuFrames);
     if (gShopMenuFrames < 12) {
         gShopMenuFrames++;
     }
     if (gPadPressed & SM_PAD_OK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
-            if (D_8010D29A == 0) {
+            if (gWeaponExplainPicked == 0) {
                 if (gSprites[7].x == 0) {
                     Snd_PlaySe(1);
                     gDlgLineDone = 0;
-                    D_8010D29A = 1;
-                    gDlgText = D_800FAFD0[gShopMenuCursor];
+                    gWeaponExplainPicked = 1;
+                    gDlgText = gWeaponExplainTexts[gShopMenuCursor];
                 }
             } else {
                 Snd_PlaySe(3);
@@ -44,7 +44,7 @@ void WeaponShop_Explain(void) {
         }
     } else if (gPadPressed & SM_PAD_BACK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
-            if (D_8010D29A == 0) {
+            if (gWeaponExplainPicked == 0) {
                 Snd_PlaySe(4);
             } else {
                 Snd_PlaySe(3);
@@ -53,7 +53,7 @@ void WeaponShop_Explain(void) {
             gWeaponShopStep = 0x80000002;
         }
     } else if (gPadRepeat & 0x5000) {
-        if (gDlgTextDone != 0 && D_8010D29A == 0) {
+        if (gDlgTextDone != 0 && gWeaponExplainPicked == 0) {
             Snd_PlaySe(0);
             if (gShopMenuCursor == 0) {
                 gShopMenuCursor = 1;
@@ -63,38 +63,38 @@ void WeaponShop_Explain(void) {
         }
     }
 #else
-    if (gDlgTextDone != 0 || gDlgText != D_800FA604) {
-        gShopMenuOpen = Shop_DrawMenu(D_800F89C4[0], 2, gShopMenuCursor, gShopMenuFrames);
+    if (gDlgTextDone != 0 || gDlgText != gWeaponExplainText) {
+        gShopMenuOpen = Shop_DrawMenu(gWeaponKindRects[0], 2, gShopMenuCursor, gShopMenuFrames);
         if (gShopMenuFrames < 12 && gPadPaused == 0) {
             gShopMenuFrames++;
         }
     }
-    if (gShopMenuOpen != 0 && gDlgText == D_800FA604 && gDlgTextDone != 0) {
+    if (gShopMenuOpen != 0 && gDlgText == gWeaponExplainText && gDlgTextDone != 0) {
         Shop_DrawButtonHelp(3);
     }
     if (gPadPressed & SM_PAD_OK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0 && gDlgLineDone != 0 &&
-            D_8010D29A == 0 && gSprites[7].x == 0) {
+            gWeaponExplainPicked == 0 && gSprites[7].x == 0) {
             Snd_PlaySe(1);
-            D_8010D29A = 1;
+            gWeaponExplainPicked = 1;
             gDlgLineDone = 0;
-            gDlgText = D_800FAFD0[gShopMenuCursor];
+            gDlgText = gWeaponExplainTexts[gShopMenuCursor];
         }
     } else if (gPadPressed & SM_PAD_BACK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0 && gDlgLineDone != 0 &&
-            D_8010D29A == 0) {
+            gWeaponExplainPicked == 0) {
             Snd_PlaySe(4);
             gWeaponShopStep = 0x80000002;
         }
     } else if (gPadPressed & SM_PAD_CLOSE) {
-        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && D_8010D29A != 0 &&
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && gWeaponExplainPicked != 0 &&
             gDlgLineDone != 0) {
             Snd_PlaySe(3);
             gShopMenuCursor = 2;
             gWeaponShopStep = 0x80000002;
         }
     } else if (gPadRepeat & 0x5000) {
-        if (gDlgTextDone != 0 && D_8010D29A == 0 && gDlgLineDone != 0) {
+        if (gDlgTextDone != 0 && gWeaponExplainPicked == 0 && gDlgLineDone != 0) {
             Snd_PlaySe(0);
             if (gShopMenuCursor == 0) {
                 gShopMenuCursor = 1;

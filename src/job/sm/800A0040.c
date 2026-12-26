@@ -97,8 +97,8 @@ void TownMap_Run(void) {
         Tim_LoadBackground(0);
         if (gSave[0].unk320[0].unk0 != 0) {
             for (i = 0; i < 9; i++) {
-                Tim_LoadEntryAt(i + 2, D_800E4C6C[i][0] + D_800E4C6C[i][1],
-                              D_800E4C6C[i][2] + 0x100, i * 16 + 0x2C0, 0x1F2);
+                Tim_LoadEntryAt(i + 2, gTownPlacePos[i][0] + gTownPlacePos[i][1],
+                              gTownPlacePos[i][2] + 0x100, i * 16 + 0x2C0, 0x1F2);
             }
             if (gSave[0].unk320[0].unk0 != 0) {
                 if (gSave[0].unk320[0].unk3 != 0) {
@@ -194,12 +194,12 @@ void TownMap_Run(void) {
                 if (gSave[0].unk320[0].unk0 != 0) {
                     D_8010D228 = 1;
                 }
-            } else if ((gPadRepeat & D_800E4BEC[gSceneState[0]][0]) ||
-                       (gPadRepeat & D_800E4BEC[gSceneState[0]][1])) {
+            } else if ((gPadRepeat & gTownNextMasks[gSceneState[0]][0]) ||
+                       (gPadRepeat & gTownNextMasks[gSceneState[0]][1])) {
                 Snd_PlaySe(0);
                 gSceneState[0]++;
-            } else if ((gPadRepeat & D_800E4C2C[gSceneState[0]][0]) ||
-                       (gPadRepeat & D_800E4C2C[gSceneState[0]][1])) {
+            } else if ((gPadRepeat & gTownPrevMasks[gSceneState[0]][0]) ||
+                       (gPadRepeat & gTownPrevMasks[gSceneState[0]][1])) {
                 Snd_PlaySe(0);
                 gSceneState[0]--;
             }
@@ -286,11 +286,11 @@ void TownMap_Run(void) {
 #endif
     if (gTownMapStep < 5) {
         if (gSave[0].unk320[0].unk0 != 0 && (gSave[0].unk320[0].unk3 == 0 || D_8010D228 == 0)) {
-            Sprite_Set(7, 0, D_800E4C6C[8][0], 0x100, 0, 8, 0x38, 0x58, 0x70,
-                          D_800E4C6C[8][1] * 4, D_800E4C6C[8][2], 0x340, 0x1F2);
+            Sprite_Set(7, 0, gTownPlacePos[8][0], 0x100, 0, 8, 0x38, 0x58, 0x70,
+                          gTownPlacePos[8][1] * 4, gTownPlacePos[8][2], 0x340, 0x1F2);
             GsSortSprite(&gSprites[7], &gOt0[gActiveBuffer], 4);
-            Sprite_Set(7, 0, D_800E4C6C[gSceneState[0]][0], 0x100, 0, 8, 0x38, 0x58, 0x70,
-                          D_800E4C6C[gSceneState[0]][1] * 4, D_800E4C6C[gSceneState[0]][2],
+            Sprite_Set(7, 0, gTownPlacePos[gSceneState[0]][0], 0x100, 0, 8, 0x38, 0x58, 0x70,
+                          gTownPlacePos[gSceneState[0]][1] * 4, gTownPlacePos[gSceneState[0]][2],
                           gSceneState[0] * 16 + 0x2C0, 0x1F2);
             GsSortSprite(&gSprites[7], &gOt2[gActiveBuffer], 0);
         }

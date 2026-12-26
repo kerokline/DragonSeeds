@@ -21,18 +21,18 @@ void WeaponShop_Leave(void) {
                  gSave[0].unk320[0].unk6F[1].unk0 == 78) ||
                 (gSave[0].unk224 < 10 && gSave[0].unk320[0].unk6F[0].unk0 == 100) ||
                 (gSave[0].unk224 < 30 && gSave[0].unk320[0].unk6F[1].unk0 == 78)) {
-                gDlgText = D_800FB42C;
+                gDlgText = gWeaponPoorLeaveText;
             } else {
-                D_8010D298 = Rng_Range((gSave[0].unkC48 >> 15) | 4);
-                gDlgText = D_800FB538[D_8010D298];
-                if (D_8010D298 == 4 && gSave[0].unk238 < 2) {
+                gWeaponLeaveLine = Rng_Range((gSave[0].unkC48 >> 15) | 4);
+                gDlgText = gWeaponLeaveTexts[gWeaponLeaveLine];
+                if (gWeaponLeaveLine == 4 && gSave[0].unk238 < 2) {
                     gSave[0].unk238 |= 1;
                 } else {
                     gSave[0].unk238 &= 0xFE;
                 }
             }
         } else {
-            gDlgText = D_800FB538[0];
+            gDlgText = gWeaponLeaveTexts[0];
         }
         gDlgLineDone = 0;
     }

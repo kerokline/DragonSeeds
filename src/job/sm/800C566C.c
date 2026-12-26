@@ -18,7 +18,7 @@ s32 Ending_Run(s32 arg0) {
     s32 done = 0;
 
 #ifdef VERSION_JP
-    /* JP has no skip request (D_8010D2C5), no gPadPaused tests, and the
+    /* JP has no skip request (gEndingSkip), no gPadPaused tests, and the
      * text runs to 0x90, not 0xD0. */
     switch (gEndingStep) {
     case 0:
@@ -26,9 +26,9 @@ s32 Ending_Run(s32 arg0) {
         Tim_LoadEntryAt(5, 0x240, 0x100, 0x2C0, 0x1F8);
         Ending_ResetScroll();
         gEndingPosterZoom = 0x100;
-        D_8010D2C4 = 0;
+        gEndingPosterCount = 0;
         if (a != 0) {
-            Ending_DrawPoster(D_8010D2C4);
+            Ending_DrawPoster(gEndingPosterCount);
             Tim_LoadBackground(1);
             gEndingStep = 4;
         } else {
@@ -39,7 +39,7 @@ s32 Ending_Run(s32 arg0) {
         }
         break;
     case 1:
-        if (gFade.unk6 == 0 && Ending_ScrollText(D_800F8928) != 0) {
+        if (gFade.unk6 == 0 && Ending_ScrollText(gEndingStrips1) != 0) {
             Fade_Start(0x10001, 0x20, 0x50000000, 0);
             gEndingStep++;
         }
@@ -53,23 +53,23 @@ s32 Ending_Run(s32 arg0) {
         }
         break;
     case 3:
-        if (gFade.unk6 == 0 && Ending_ScrollText(D_800F8958) != 0) {
+        if (gFade.unk6 == 0 && Ending_ScrollText(gEndingStrips2) != 0) {
             gEndingStep++;
         }
         break;
     case 4:
         if (gEndingPosterZoom > 0) {
             gEndingPosterZoom -= 0x10;
-        } else if (D_8010D2C4 < 0x90) {
-            D_8010D2C4++;
+        } else if (gEndingPosterCount < 0x90) {
+            gEndingPosterCount++;
         } else if (gPadPressed & SM_PAD_OK) {
             Fade_Start(0x10001, 0x20, 0x50000000, 0);
             gEndingStep++;
         }
-        Ending_DrawPoster(D_8010D2C4);
+        Ending_DrawPoster(gEndingPosterCount);
         break;
     case 5:
-        Ending_DrawPoster(D_8010D2C4);
+        Ending_DrawPoster(gEndingPosterCount);
         if (gFade.unk6 == 0) {
             done = 1;
         }
@@ -88,8 +88,8 @@ s32 Ending_Run(s32 arg0) {
                 Fade_Start(0x10001, 0x20, 0x50000000, 0);
                 skip = 2;
                 gEndingStep = 10;
-            } else if (gEndingStep == 4 && gEndingPosterZoom <= 0 && D_8010D2C4 < 0x90 && (gPadPressed & SM_PAD_OK)) {
-                D_8010D2C4 = 0x90;
+            } else if (gEndingStep == 4 && gEndingPosterZoom <= 0 && gEndingPosterCount < 0x90 && (gPadPressed & SM_PAD_OK)) {
+                gEndingPosterCount = 0x90;
             }
             if (skip != 0 && gFade.unk6 == 0) {
                 if (skip == 2) {
@@ -111,10 +111,10 @@ s32 Ending_Run(s32 arg0) {
         Tim_LoadEntryAt(5, 0x240, 0x100, 0x2C0, 0x1F8);
         Ending_ResetScroll();
         gEndingPosterZoom = 0x100;
-        D_8010D2C4 = 0;
-        if (a != 0 || D_8010D2C5 == 1) {
+        gEndingPosterCount = 0;
+        if (a != 0 || gEndingSkip == 1) {
             Fade_Start(0x10000, 0x20, 0x50000000, 0);
-            Ending_DrawPoster(D_8010D2C4);
+            Ending_DrawPoster(gEndingPosterCount);
             Tim_LoadBackground(1);
             gEndingStep = 4;
         } else {
@@ -123,10 +123,10 @@ s32 Ending_Run(s32 arg0) {
             Tim_LoadEntryAt(4, 0x300, 0, 0x3A0, 0x1E0);
             gEndingStep++;
         }
-        D_8010D2C5 = 0;
+        gEndingSkip = 0;
         break;
     case 1:
-        if (gFade.unk6 == 0 && Ending_ScrollText(D_800F8928) != 0) {
+        if (gFade.unk6 == 0 && Ending_ScrollText(gEndingStrips1) != 0) {
             Fade_Start(0x10001, 0x20, 0x50000000, 0);
             gEndingStep++;
         }
@@ -140,26 +140,26 @@ s32 Ending_Run(s32 arg0) {
         }
         break;
     case 3:
-        if (gFade.unk6 == 0 && Ending_ScrollText(D_800F8958) != 0) {
+        if (gFade.unk6 == 0 && Ending_ScrollText(gEndingStrips2) != 0) {
             gEndingStep++;
         }
         break;
     case 4:
         if (gEndingPosterZoom > 0 && gPadPaused == 0) {
             gEndingPosterZoom -= 0x10;
-        } else if (D_8010D2C4 < 0xD0 && gPadPaused == 0) {
-            D_8010D2C4++;
+        } else if (gEndingPosterCount < 0xD0 && gPadPaused == 0) {
+            gEndingPosterCount++;
             if (gPadPressed & 0x40) {
-                D_8010D2C4 = 0xD0;
+                gEndingPosterCount = 0xD0;
             }
         } else if (gPadPressed & 0x40) {
             Fade_Start(0x10001, 0x20, 0x50000000, 0);
             gEndingStep++;
         }
-        Ending_DrawPoster(D_8010D2C4);
+        Ending_DrawPoster(gEndingPosterCount);
         break;
     case 5:
-        Ending_DrawPoster(D_8010D2C4);
+        Ending_DrawPoster(gEndingPosterCount);
         if (gFade.unk6 == 0) {
             done = 1;
         }
@@ -167,21 +167,21 @@ s32 Ending_Run(s32 arg0) {
     }
     if ((gPadPressed & 0x40) && gEndingStep < 4) {
         Fade_Start(0x10001, 0x20, 0x50000000, 0);
-        D_8010D2C5 = 1;
+        gEndingSkip = 1;
     } else if (gPadPressed & 0x800) {
         Fade_Start(0x10001, 0x20, 0x50000000, 0);
         if (gEndingStep == 4) {
             gEndingStep = 5;
         } else {
-            D_8010D2C5 = 2;
+            gEndingSkip = 2;
             gEndingStep = 10;
         }
     }
-    if (D_8010D2C5 == 1 && gFade.unk6 == 0) {
+    if (gEndingSkip == 1 && gFade.unk6 == 0) {
         gEndingStep = 0;
         return done;
     }
-    if (D_8010D2C5 == 2 && gFade.unk6 == 0) {
+    if (gEndingSkip == 2 && gFade.unk6 == 0) {
         done = 1;
     }
     return done;

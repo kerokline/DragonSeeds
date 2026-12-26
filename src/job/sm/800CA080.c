@@ -19,7 +19,7 @@ void JunkShop_SendHome(void) {
             switch (gShopGearKind & 1) {
             case 0:
                 if (gSave[0].unk239[gShopGearIndex] >= 200) {
-                    gDlgText = D_800FF60C;
+                    gDlgText = gJunkStorageFullText;
                     gSave[0].unk224 += gJunkWeaponStats[gShopGearIndex].price;
                     if (gSave[0].unk224 > 99999999) {
                         gSave[0].unk224 = 99999999;
@@ -27,12 +27,12 @@ void JunkShop_SendHome(void) {
                     Snd_PlaySe(9);
                 } else {
                     gSave[0].unk239[gShopGearIndex]++;
-                    gDlgText = D_800FFC5C;
+                    gDlgText = gJunkSentHomeText;
                 }
                 break;
             case 1:
                 if (gSave[0].unk29D[gShopGearIndex] >= 200) {
-                    gDlgText = D_800FF60C;
+                    gDlgText = gJunkStorageFullText;
                     gSave[0].unk224 += gJunkReflectorStats[gShopGearIndex].price;
                     if (gSave[0].unk224 > 99999999) {
                         gSave[0].unk224 = 99999999;
@@ -40,7 +40,7 @@ void JunkShop_SendHome(void) {
                     Snd_PlaySe(9);
                 } else {
                     gSave[0].unk29D[gShopGearIndex]++;
-                    gDlgText = D_800FFC5C;
+                    gDlgText = gJunkSentHomeText;
                 }
                 break;
             }
@@ -50,20 +50,20 @@ void JunkShop_SendHome(void) {
             case 0:
                 if (gSave[0].unk239[gSave[0].unk320[0].unk6F[0].unk0] < 200) {
                     gSave[0].unk239[gSave[0].unk320[0].unk6F[0].unk0]++;
-                    gDlgText = D_800FFC5C;
+                    gDlgText = gJunkSentHomeText;
                     if (gSave[0].unk320[0].unk28[0] > gShopStockList) {
                         gSave[0].unk320[0].unk6F[0].unk0 = gShopGearIndex;
                     }
                 } else {
-                    gDlgText = D_800FF60C;
+                    gDlgText = gJunkStorageFullText;
                 }
                 break;
             case 1:
                 if (gSave[0].unk29D[gSave[0].unk320[0].unk6F[1].unk0] >= 200) {
-                    gDlgText = D_800FF60C;
+                    gDlgText = gJunkStorageFullText;
                 } else {
                     gSave[0].unk29D[gSave[0].unk320[0].unk6F[1].unk0]++;
-                    gDlgText = D_800FFC5C;
+                    gDlgText = gJunkSentHomeText;
                     if (gSave[0].unk320[0].unk28[0] > gShopStockList) {
                         gSave[0].unk320[0].unk6F[1].unk0 = gShopGearIndex;
                     }
@@ -103,7 +103,7 @@ void JunkShop_SendHome(void) {
     }
 #else
     if (gDlgLineDone != 0 && gSprites[7].x == 0) {
-        if (gDlgTextDone != 0 || (gDlgTextHasMore != 0 && gDlgText == D_800FF60C)) {
+        if (gDlgTextDone != 0 || (gDlgTextHasMore != 0 && gDlgText == gJunkStorageFullText)) {
             Dlg_DrawNextIcon();
         }
     }

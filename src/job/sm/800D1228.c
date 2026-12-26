@@ -21,26 +21,26 @@ void Nursery_Greet(void) {
         if (gFade.unk0 != 0) {
             Fade_Start(0x10000, 0x30, 0x60000000, 0);
         }
-        D_8010D3DC = 0;
+        gNurseryDragonReady = 0;
         if (gSave[0].unk320[0].unk0 == 0) {
             if (gSave[0].unk320[17].unk0 == 0) {
-                gDlgText = D_801085D8;
+                gDlgText = gNurseryNoneText;
             } else if (gSave[0].unk320[17].unk24[0] == 0) {
-                gDlgText = D_80108540;
+                gDlgText = gNurseryWaitText;
             } else {
                 if (gSave[0].unk320[17].unk24[0] < 4) {
                     switch ((gSave[0].unkC44 >> 11) & 1) {
                     case 0:
-                        gDlgText = D_80108670;
+                        gDlgText = gNurseryFirstPickupText;
                         break;
                     case 1:
-                        gDlgText = D_80108E08[Rng_Range(4)];
+                        gDlgText = gNurseryPickupTexts[Rng_Range(4)];
                         break;
                     }
-                    D_8010D3DC = 1;
+                    gNurseryDragonReady = 1;
                 } else {
-                    gDlgText = D_80109658;
-                    D_8010D3DC = 1;
+                    gDlgText = gNurseryLatePickupText;
+                    gNurseryDragonReady = 1;
                 }
                 Gfx_InitView();
                 Model_LoadDragon(0, gSave[0].unk320[17].unk1,
@@ -49,11 +49,11 @@ void Nursery_Greet(void) {
             }
         } else {
             if (gSave[0].unk320[17].unk0 == 0) {
-                gDlgText = D_80108434;
+                gDlgText = gNurseryDragonNoneText;
             } else if (gSave[0].unk320[17].unk24[0] == 0) {
-                gDlgText = D_80108244;
+                gDlgText = gNurseryDragonWaitText;
             } else {
-                gDlgText = D_80108054;
+                gDlgText = gNurseryDragonReadyText;
             }
         }
         gDlgLineDone = 0;
@@ -78,7 +78,7 @@ void Nursery_Greet(void) {
     }
     if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0) {
         Snd_PlaySe(3);
-        switch (D_8010D3DC) {
+        switch (gNurseryDragonReady) {
         case 0:
             gNurseryStep = 0x80000001;
             break;

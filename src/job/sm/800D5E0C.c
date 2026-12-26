@@ -38,7 +38,7 @@ void Breed_DrawSpecies(void) {
         D_8010DB48.y = -0x58;
         GsSortSprite(&D_8010DB48, &gOt3[gActiveBuffer], 0);
         if (gDlgLineDone != 0 &&
-            (gDlgTextDone != 0 || gDlgText != D_80102B6C) &&
+            (gDlgTextDone != 0 || gDlgText != gBreedPickSpeciesText) &&
             gLabRoom == 2 && gBreedStep == 2) {
             gPanelBox.attribute = 0x40000000;
             gPanelBox.x = -0x5E;

@@ -47,7 +47,7 @@ void WeaponShop_SendHome(void) {
             case 0:
                 if (UNK239_PAIR(gShopWeaponPicBase[gShopStockList] +
                             gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C) >= 200) {
-                    gDlgText = D_800FA3EC;
+                    gDlgText = gWeaponStorageFullText;
                     gSave[0].unk224 +=
                         gShopWeaponStats[idx = (gShopWeaponPicBase[gShopStockList] +
                                           gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C) * 2].price;
@@ -58,13 +58,13 @@ void WeaponShop_SendHome(void) {
                 } else {
                     UNK239_PAIR(gShopWeaponPicBase[gShopStockList] +
                             gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C)++;
-                    gDlgText = D_800FA2E0;
+                    gDlgText = gWeaponSentHomeText;
                 }
                 break;
             case 1:
                 if (UNK29D_PAIR(gShopReflectorPicBase[gShopStockList] +
                             gShopReflectorStock[gShopStockList][gShopGearIndex] - 5) >= 200) {
-                    gDlgText = D_800FA3EC;
+                    gDlgText = gWeaponStorageFullText;
                     gSave[0].unk224 +=
                         gShopReflectorStats[idx = (gShopReflectorPicBase[gShopStockList] +
                                           gShopReflectorStock[gShopStockList][gShopGearIndex] - 5) * 2].price;
@@ -75,7 +75,7 @@ void WeaponShop_SendHome(void) {
                 } else {
                     UNK29D_PAIR(gShopReflectorPicBase[gShopStockList] +
                             gShopReflectorStock[gShopStockList][gShopGearIndex] - 5)++;
-                    gDlgText = D_800FA2E0;
+                    gDlgText = gWeaponSentHomeText;
                 }
                 break;
             }
@@ -84,13 +84,13 @@ void WeaponShop_SendHome(void) {
             switch (gShopGearKind & 1) {
             case 0:
                 UNK239_AT(gSave[0].unk320[0].unk6F[0].unk0)++;
-                gDlgText = D_800FA2E0;
+                gDlgText = gWeaponSentHomeText;
                 gSave[0].unk320[0].unk6F[0].unk0 = (gShopWeaponPicBase[gShopStockList] +
                                      gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C) * 2;
                 break;
             case 1:
                 UNK29D_AT(gSave[0].unk320[0].unk6F[1].unk0)++;
-                gDlgText = D_800FA2E0;
+                gDlgText = gWeaponSentHomeText;
                 gSave[0].unk320[0].unk6F[1].unk0 = (gShopReflectorPicBase[gShopStockList] +
                                      gShopReflectorStock[gShopStockList][gShopGearIndex] - 5) * 2;
                 break;
