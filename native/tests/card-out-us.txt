@@ -1,0 +1,77 @@
+# The player removes the memory card and puts it back: in the list of the saves, before the load,
+# in the load, before the save, and in each of the two copies of the save. Then the save is a
+# success. US disc.
+# Card 1 is the card that this command makes:
+#   python3 tools/native/card_make.py --version us --player 1 CARD
+port 1 digital
+60 start
+63 -
+200 start
+203 -
+300 start
+303 -
+440 cross
+443 -
+540 card1 out
+640 card1 in
+760 cross
+763 -
+780 card1 out
+860 card1 in
+980 cross
+983 -
+1000 cross
+1003 -
+1015 card1 out
+1200 card1 in
+1300 cross
+1303 -
+1400 cross
+1403 -
+1530 cross
+1533 -
+1650 cross
+1653 -
+1770 cross
+1773 -
+1810 down
+1813 -
+1824 down
+1827 -
+1838 down
+1841 -
+1852 down
+1855 -
+1866 down
+1869 -
+1880 cross
+1883 -
+1910 up
+1913 -
+1925 card1 out
+1940 cross
+1943 -
+2050 card1 in
+2140 up
+2143 -
+2160 cross
+2163 -
+2180 card1 out
+2260 card1 in
+2300 cross
+2303 -
+2380 up
+2383 -
+2400 cross
+2403 -
+2470 card1 out
+2540 card1 in
+2580 cross
+2583 -
+2660 up
+2663 -
+2680 cross
+2683 -
+2800 cross
+2803 -
+2900 end

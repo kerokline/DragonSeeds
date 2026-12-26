@@ -31,6 +31,10 @@ int CardBios_HasEvent(int source);
 /* The event, or the sum of the events. It clears the events of the source. */
 int CardBios_TakeEvent(int source);
 
+/* The player removes the card of a slot (IS_OUT is 1), or puts it back. The slot must have a
+   card. A card that comes back is new: it gets its power again. */
+void CardBios_SetOut(int slot, int isOut);
+
 /* _bu_init: read the directories of the two slots. It waits. */
 void CardBios_Init(void);
 

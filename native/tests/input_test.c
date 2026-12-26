@@ -4,6 +4,8 @@
  *
  *   input-test state FILE           Check the functions with invented input. FILE is a file
  *                                   that the test can write.
+ *   input-test cards FILE           Check the lines of an input file for a memory card. FILE
+ *                                   is the same, and the test makes FILE.mcd too.
  *   input-test stop CASE FILE       Do something that must stop the program.
  *   input-test record TYPE RECORD   Do the calls of a record from the emulator
  *                                   (tools/native/pad_record.lua), and compare each result
@@ -14,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "card_file.h"
 #include "controller.h"
 #include "frame_clock.h"
 #include "input_file.h"
@@ -197,6 +200,37 @@ static void CheckFile(const char *path)
     Pad_SetPassFunction(NULL);
 }
 
+/* The lines for a memory card. The card is a file with a name of its own. */
+static void CheckCardLines(const char *path)
+{
+    char card[MOST_LINE];
+    int command, result;
+
+    snprintf(card, sizeof(card), "%s.mcd", path);
+    remove(card);
+    CardFile_Insert(1, card);
+    Start(CONTROLLER_NONE, CONTROLLER_NONE, 0);
+    WriteFile(path, "port 1 digital\n1 cross\n2 card2 out\n3 card2 in\n4 end\n");
+    Input_Open(path);
+    Pad_SetPassFunction(Input_NextPass);
+    Psx_PadGetState(0);
+    Steps(20);
+    Psx_MemCardAccept(0x10);
+    Psx_MemCardSync(0, &command, &result);
+    Expect("the card before its lines", result, 3);
+    Psx_PadGetState(0);
+    Steps(2);
+    Expect("the buttons after the line of a card", sBuffers[0][3], 0xFF & ~(BUTTON_CROSS >> 8));
+    Psx_MemCardExist(0x10);
+    Psx_MemCardSync(0, &command, &result);
+    Expect("the card that is out", result, 1);
+    Psx_PadGetState(0);
+    Psx_MemCardExist(0x10);
+    Psx_MemCardSync(0, &command, &result);
+    Expect("the card that is back", result, 3);
+    Pad_SetPassFunction(NULL);
+}
+
 /* -------------------------------------------------------------------------- stop */
 
 static int Stop(const char *name, const char *path)
@@ -209,6 +243,7 @@ static int Stop(const char *name, const char *path)
         { "no-controller", "port 1 digital\n5 up down\n" },
         { "words", "port 1 digital\n5 up down left\n" },
         { "after-end", "port 1 digital\n5 end\n6 up\n" },
+        { "card", "port 1 digital\n5 card1 up\n" },
     };
     static const u8 parameters[CONTROLLER_PARAMETERS] = { 1 };
     u8 answer[CONTROLLER_ANSWER];
@@ -216,6 +251,12 @@ static int Stop(const char *name, const char *path)
 
     if (strcmp(name, "missing") == 0) {
         Input_Open("a folder that is not there/input.txt");
+        return 1;
+    }
+    if (strcmp(name, "no-card") == 0) {
+        WriteFile(path, "port 1 digital\n1 card1 out\n");
+        Input_Open(path);
+        Input_NextPass();
         return 1;
     }
     if (strcmp(name, "command") == 0) {
@@ -406,6 +447,10 @@ int main(int argc, char **argv)
         CheckPads();
         CheckCards();
         CheckFile(argv[2]);
+        return sErrors != 0;
+    }
+    if (argc == 3 && strcmp(argv[1], "cards") == 0) {
+        CheckCardLines(argv[2]);
         return sErrors != 0;
     }
     if (argc == 4 && strcmp(argv[1], "stop") == 0) {

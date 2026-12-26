@@ -115,6 +115,14 @@ reflector (78 = none). This confirms the guess in `breeding.md` that these
 two bytes select the two items of the gear tables `0x800DEC90` (101 rows)
 and `0x800DF14C` (79 rows).
 
+**Measured** 2026-12-26 on both discs, in PCSX-Redux and in the native
+program, with invented saves (`native/tests/refused-*.txt`,
+[`native-plan.md`](native-plan.md), "A full card, a removed card and the
+refusals of the tournament"): record `0x00` = 2 gives the refusal of a wild
+dragon, `0x03` = 0 the refusal of a cocoon, and `0x6F` = 100 with `0x75` = 78
+the refusal of a dragon with no gear. A player with no active dragon gets line
+1. After each refusal, the player can go back to the map.
+
 The hours of the calendar are 6, 9, 12, 15, 18 and 21. So a player can
 enter until the 15:00 step.
 

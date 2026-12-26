@@ -68,16 +68,16 @@ the result in the doc it belongs to.
      trophy, a player with no money, the Biobank with its remake, a new save
      file that the game itself makes, the Junior and the Fighter tournament, a defeat with and
      without a death, a refused trade, and the pause menu of a battle. Each place of the town
-     has a run. Next: a full card, a card that a player
-     removes (the input files need a new line for it), and the tournament refusals (no gear, a wild
-     dragon, a cocoon).
+     has a run. A full card, a card that a player removes, and the tournament refusals have runs since
+     2026-12-26. Next: a card that goes out in a trade, in a two-player battle or in slot 2, and a
+     change to another card.
      `tools/native/card_make.py` makes a card with a save to start from.
    - The two-player runs, and each US run with a memory card, differ in time
      from the emulator, so `state.py` gives exit code 1 for them. Compare with the list in `native-plan.md`, "The
      two-player modes".
    - `tools/native/media_run.py` compares the picture and the sound of each run
-     (`native-plan.md`, "The compare of the picture and the sound"). Three runs have a
-     difference with a known cause: `new-save-jp` (reverb), and `junior-us` and `trade-refused-us` (time). Run it after each change
+     (`native-plan.md`, "The compare of the picture and the sound"). Five runs have a
+     difference with a known cause: `new-save-jp`, `full-card-jp` and `full-saves-jp` (reverb, for the last two inferred), and `junior-us` and `trade-refused-us` (time). Run it after each change
      of the GPU, the sound or the clock. The short parts of the sound have
      three causes: the reverb bit in PCSX-Redux, the ticks that the US music loses in `CD_sync`, and
      the time of the CD drive (`native-plan.md`, "The causes of the short parts"). Open: 25 runs with

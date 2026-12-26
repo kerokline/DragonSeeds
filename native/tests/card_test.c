@@ -31,6 +31,7 @@
 #include <sys/stat.h>
 #endif
 
+#include "card_bios.h"
 #include "card_file.h"
 #include "frame_clock.h"
 #include "interrupts.h"
@@ -205,6 +206,59 @@ static void CheckState(void)
     /* The format writes the directory, and the data of the old files stays. */
     CardFile_MakeEmpty(old);
     Expect("the file after the format", memcmp(ReadData(sPaths[0]), old, 36 * CARD_SECTOR_SIZE), 0);
+}
+
+/* The player removes the card, also in the middle of a command, and puts it back. */
+static void CheckRemoval(void)
+{
+    static u8 before[CARD_SIZE];
+    const u8 *card;
+    int i, changed = 0;
+
+    Expect("a file for the removal", Psx_MemCardCreateFile(0, "TEST", 1), 0);
+    Fill(5, 0x2000);
+    Expect("a write", (Psx_MemCardWriteFile(0, "TEST", sData, 0, 0x2000), Wait()), 0);
+    memcpy(before, ReadData(sPaths[0]), CARD_SIZE);
+
+    CardBios_SetOut(0, 1);
+    Expect("MemCardExist with no card", (Psx_MemCardExist(0), Wait()), 1);
+    Expect("MemCardAccept with no card", (Psx_MemCardAccept(0), Wait()), 1);
+    Expect("MemCardCreateFile with no card", Psx_MemCardCreateFile(0, "OTHER", 1), 1);
+    Expect("the file with no card", HasOldState(before), 1);
+    CardBios_SetOut(0, 0);
+    Expect("MemCardExist after the card came back", (Psx_MemCardExist(0), Wait()), 3);
+    Expect("MemCardAccept after the card came back", (Psx_MemCardAccept(0), Wait()), 3);
+    Expect("MemCardExist after the accept", (Psx_MemCardExist(0), Wait()), 0);
+
+    Fill(9, 0x2000);
+    Expect("a write that the removal stops", Psx_MemCardWriteFile(0, "TEST", sData, 0, 0x2000), 1);
+    for (i = 0; i < 40; i++) {
+        Clock_Step();
+    }
+    CardBios_SetOut(0, 1);
+    Expect("the result of that write", Wait(), 1);
+    /* As on a real card: the sectors before the removal are new, and the others are old. */
+    card = ReadData(sPaths[0]);
+    for (i = 0; i < CARD_SECTORS; i++) {
+        if (memcmp(card + i * CARD_SECTOR_SIZE, before + i * CARD_SECTOR_SIZE, CARD_SECTOR_SIZE) != 0) {
+            Expect("the place of a changed sector", i, 0x2000 / CARD_SECTOR_SIZE + changed++);
+        }
+    }
+    Expect("some sectors changed, and not all", changed > 0 && changed < 0x2000 / CARD_SECTOR_SIZE, 1);
+    CardBios_SetOut(0, 0);
+    Expect("MemCardAccept after the write", (Psx_MemCardAccept(0), Wait()), 3);
+    Expect("the write again", (Psx_MemCardWriteFile(0, "TEST", sData, 0, 0x2000), Wait()), 0);
+    memset(sData, 0, sizeof(sData));
+    Expect("the read", (Psx_MemCardReadFile(0, "TEST", sData, 0, 0x2000), Wait()), 0);
+    Expect("the data after the second write", IsFilled(9, 0x2000), 1);
+
+    Expect("a read that the removal stops", Psx_MemCardReadFile(0, "TEST", sData, 0, 0x2000), 1);
+    for (i = 0; i < 40; i++) {
+        Clock_Step();
+    }
+    CardBios_SetOut(0, 1);
+    Expect("the result of that read", Wait(), 1);
+    CardBios_SetOut(0, 0);
 }
 
 /* ------------------------------------------------------------------------- saves */
@@ -781,6 +835,7 @@ int main(int argc, char **argv)
     if (argc == 3 && strcmp(argv[1], "state") == 0) {
         SetPaths(argv[2]);
         CheckState();
+        CheckRemoval();
         return sErrors != 0;
     }
 #ifdef _WIN32

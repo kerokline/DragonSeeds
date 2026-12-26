@@ -1,0 +1,73 @@
+# The player removes the memory card and puts it back: in the list of the saves, before the load,
+# in the load, before the save, and in each of the two copies of the save. Then the save is a
+# success. JP disc.
+# Card 1 is the card that this command makes:
+#   python3 tools/native/card_make.py --version jp --player 1 CARD
+port 1 digital
+60 start
+63 -
+120 start
+123 -
+440 circle
+443 -
+540 card1 out
+640 card1 in
+760 circle
+763 -
+780 card1 out
+860 card1 in
+980 circle
+983 -
+1000 circle
+1003 -
+1015 card1 out
+1200 card1 in
+1300 circle
+1303 -
+1400 circle
+1403 -
+1530 circle
+1533 -
+1650 circle
+1653 -
+1770 circle
+1773 -
+1810 down
+1813 -
+1824 down
+1827 -
+1838 down
+1841 -
+1852 down
+1855 -
+1866 down
+1869 -
+1880 circle
+1883 -
+1910 up
+1913 -
+1925 card1 out
+1940 circle
+1943 -
+2050 card1 in
+2140 up
+2143 -
+2160 circle
+2163 -
+2180 card1 out
+2260 card1 in
+2300 circle
+2303 -
+2380 up
+2383 -
+2400 circle
+2403 -
+2520 card1 out
+2590 card1 in
+2630 circle
+2633 -
+2710 up
+2713 -
+2730 circle
+2733 -
+3000 end

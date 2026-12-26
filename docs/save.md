@@ -202,10 +202,31 @@ This table collects what other docs and this trace have measured about the
 | `0xFE3`-`0xFEE` | 12 | the options, copied in by `Save_Run` | this doc |
 | `0xFFF` | 1 | checksum | this doc |
 
+## A full card and a removed card
+
+**Measured** 2026-12-26 on both discs, in PCSX-Redux and in the native program
+(`native/tests/full-card-*.txt`, `full-saves-*.txt` and `card-out-*.txt`,
+[`native-plan.md`](native-plan.md), "A full card, a removed card and the
+refusals of the tournament"):
+
+- **A full card with no save of this game.** The game tells that the card has
+  no space, and goes back to the question. It does not change the card.
+- **A full card with saves of this game.** The game shows a list of them, by
+  the name of the player. The player selects one, and the game asks before it
+  writes over it. The list shows 6 names at a time, and it moves.
+- **No card at the start of a save.** The game tells that there is no card, and
+  the player can try again.
+- **A card that goes out during a save.** The game tells that the save failed,
+  and the player can try again. A save after the card is back is a success.
+- **After such a removal, one copy of the file is still good.** A removal in the
+  first copy leaves the old save in the second copy. A removal in the second
+  copy leaves the new save in the first copy. The game loads the file in the two
+  cases. The checksum of the cut copy is wrong.
+
 ## Not done
 
-- The per-state flow of `Save_Run`: which message each state shows, the
-  and the yes/no choices. The message tables
+- The per-state flow of `Save_Run`: which message each state shows, and
+  the yes/no choices. The message tables
   are `0x800E4F44`-`0x800E5B64` ([`text.md`](text.md)).
 - A JP section in this doc. The matched C of `Save_Run` shows the JP
   differences, and `drafts/notes/r15-jp-save.md` lists them: the pad

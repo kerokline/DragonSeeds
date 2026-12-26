@@ -20,6 +20,10 @@ return function(path)
         if word == 'port' then
             local port = assert(tonumber(value), 'a line of the input file is not correct: ' .. line)
             ports = math.max(ports, port)
+        elseif value == 'card1' or value == 'card2' then
+            local pass = assert(tonumber(word), 'a line of the input file is not correct: ' .. line)
+            assert(more == '' and (second == 'out' or second == 'in'), 'a card goes out or in: ' .. line)
+            steps[#steps + 1] = { pass = pass, card = value:sub(-1), isIn = second == 'in' }
         elseif word then
             local pass = assert(tonumber(word), 'a line of the input file is not correct: ' .. line)
             assert(more == '' and (second == '' or ports == 2), 'there are too many words in the line: ' .. line)
@@ -33,8 +37,13 @@ return function(path)
     function input.pass()
         input.passes = input.passes + 1
         while steps[at] and steps[at].pass == input.passes do
-            local values = steps[at].values
+            local step = steps[at]
+            local values = step.values or {}
             at = at + 1
+            if step.card then
+                PCSX.settings.emulator['Mcd' .. step.card .. 'Inserted'] = step.isIn
+                return false
+            end
             if values[1] == 'end' then
                 return true
             end
