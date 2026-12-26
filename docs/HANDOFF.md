@@ -105,11 +105,11 @@ the result in the doc it belongs to.
         person: the file dialog and a real controller.
      Later: a page for the saves (more than 15, or more than one set), and slot 2 for the trade and
      the two-player battles. Slot 2 is empty without `--card2`.
-   - Declarations still disagree between files: 108 of 555 shared functions
-     and 3 of 2,311 shared objects. 9 functions mix a pointer and an integer
-     (`tools/native/spike.py --version us --cc clang`, 2026-12-24). Each
+   - Declarations still disagree between files: 91 of 532 shared functions
+     and 3 of 2,310 shared objects. 7 functions mix a pointer and an integer
+     (`tools/native/spike.py --version us --cc clang`, 2026-12-26). Each
      change must keep the PS1 match.
-   - 55 names are used by two or more overlays for their own thing (same
+   - 64 names are used by two or more overlays for their own thing (same
      run). The native build renames them (`tools/native/names.py`).
    - Not done from milestone 3: the check of the 17 struct types that have
      another size on x86-64.
@@ -131,9 +131,6 @@ the result in the doc it belongs to.
      - `D_800A8B98_jp` in the TM JP map has no user, and its address is not in
        the JP image. On JP, LIBGS reads `0x8009AEEC` where the region map has
        `gActiveBuffer` (`0x800972FC`) at `0x8009B958`. Neither is examined.
-   - Out of date in comments: `config/slps_015.14.yaml` ("There are no C
-     segments yet"), and `src/job/vs/8009FCE0.c:14` (`RotMatrix`, the call is
-     `RotMatrixZYX`).
    - Open from the library split ([`sdk.md`](sdk.md)): decide how to count
      the library code in `JOB/DM.X`. `tools/progress.py` counts the `Mdec_`
      functions, which are LIBPRESS, as game code. `tools/match/pairs.py` can

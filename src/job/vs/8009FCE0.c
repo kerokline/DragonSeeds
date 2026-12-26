@@ -11,7 +11,7 @@
  *
  * US frame (measured from the retail offsets, see drafts/notes/r8-vs.md):
  *   0x010 MATRIX  ls      (GsGetLw / GsGetLs output)
- *   0x030 MATRIX  rot     (RotMatrix / ScaleMatrix output, copied to coord)
+ *   0x030 MATRIX  rot     (RotMatrixZYX / ScaleMatrix output, copied to coord)
  *   0x050 s16     big[2]  (memset(big, 0, 4), indexed by i)
  *   0x058 Tbl30   tblA    (copy of a 0x30-byte .rodata table)
  *   0x088 Tbl30   tblB    (copy of a 0x30-byte .rodata table)

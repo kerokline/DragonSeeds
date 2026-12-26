@@ -61,6 +61,8 @@ Each tool prints its full help with `--help`.
 
 ## Examples
 
+`drafts/` holds no draft now, so the draft paths below only show the form.
+
 Compare a matched file. The tool prints 0:
 
 ```sh

@@ -1500,9 +1500,8 @@ same.
 | A missing statement that updates `gSndActive` | `#ifndef VERSION_JP` around it | Exe `0x800187F4` |
 | A row address, then the column offset added first, where `fold` joins the two | One row local for each use, set inside an integer sum | `JOB/SM.X` `0x800B4E2C` (draft) |
 
-Open JP ports after round 7. Each draft is in
-[`drafts/jp/`](../drafts/jp/), and [`drafts/README.md`](../drafts/README.md)
-has the counts. They replace the file paths in the tables above.
+Open JP ports after round 7. All of them are matched since round 15, so
+[`drafts/`](../drafts/README.md) has no draft now.
 
 | US | JP | Left | First difference |
 |---|---|---|---|
@@ -1621,7 +1620,7 @@ and no panel calls in two states. Two are open:
 
 - `Training_Run` (JP `0x800B6C74`) is 4 rows off: one order of three
   loads before a `Dlg_DrawText` call. About 120 forms did not move it.
-  The draft is `drafts/jp/sm/800B8EF0.c`.
+  Round 14 ported it.
 - `Save_Run` (JP `0x800A68EC`) is an older screen. The US C has 1,009
   differences at the JP address, so it needs a JP body of its own. It
   has no draft.

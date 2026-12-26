@@ -153,9 +153,9 @@ a controller is disconnected (`Pad_DisconnectPause`,
 
 ## Corrections and additions of round 8 (US)
 
-The VS lane of round 8 wrote a skeleton draft of the function
-([`drafts/us/vs/8009FCE0.c`](../drafts/us/vs/8009FCE0.c)) and measured
-these facts. Its notes are in
+The VS lane of round 8 wrote a skeleton draft of the function and measured
+these facts. The matched C is
+[`src/job/vs/8009FCE0.c`](../src/job/vs/8009FCE0.c). Its notes are in
 [`drafts/notes/r8-vs.md`](../drafts/notes/r8-vs.md).
 
 - `sp+0x1F0` is the first reload spill slot. It is not a home of the

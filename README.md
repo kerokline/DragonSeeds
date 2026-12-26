@@ -17,10 +17,10 @@ Fan project. It is not affiliated with or endorsed by the rights holders of
 
 ## Status
 
-The two retail discs (North American and Japanese) are compared. Each game
-function of the North American disc builds byte for byte from C. The
-Japanese disc has two game functions that are not C yet. The library code
-of both discs is not C. [`docs/STATUS.md`](docs/STATUS.md) is the
+Each game function of the two retail discs (North American and Japanese)
+builds byte for byte from C. The library code of both discs is not C. The
+native build runs the game in a window, with picture, sound and input. There
+is no release for players yet. [`docs/STATUS.md`](docs/STATUS.md) is the
 authoritative state, and [`docs/HANDOFF.md`](docs/HANDOFF.md) says what comes
 next.
 
@@ -49,10 +49,11 @@ Build in WSL or Linux on x86-64. You need `make`, `curl`, `unzip`, `patch` and
 ```sh
 sh tools/setup.sh   # get the pinned tools, once
 make extract        # copy the boot exe from your disc
-make                # build build/us/SLUS_007.34 and check its SHA-1
+make                # build the US exe and its seven overlays, and check each SHA-1
+make VERSION=jp     # do the same for the Japanese disc
 ```
 
-A correct build prints `build/us/SLUS_007.34: OK`.
+A correct build prints `OK` for each of the eight images of a disc.
 [`docs/toolchain.md`](docs/toolchain.md) lists the tools and their versions.
 
 ## Documentation
