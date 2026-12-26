@@ -120,7 +120,7 @@ a controller is disconnected (`Pad_DisconnectPause`,
   (`0x800385E0`, 8), `GsSetLightMatrix` (`0x80036858`, 3), `GsGetLs`
   (`0x800388A0`, 8), `GsSetLsMatrix` (`0x8003682C`, 8), `GsSortObject4` (3),
   `Model_SetObjPos` (`0x80017E1C`, 11), `GsSortPoly` (2). The prototypes are in
-  `src/main/80017E1C.c` and `src/job/vs/800B6B44.c`.
+  `src/main/80017104.c` and `src/job/vs/800B6B44.c`.
 - Callees, VS: `Fx_DrawRing8`, `Fx_DrawChargeFire10` (`0x800B1B58`),
   `Fx_DrawChargeAqua10` (`0x800B278C`), `Fx_DrawChargeStorm10`
   (`0x800B31A0`), `Fx_DrawShotLarge` (`0x800B4364`, 9 calls),

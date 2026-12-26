@@ -1184,7 +1184,7 @@ and that has evidence. The data files take their names from the C, so the names 
 | `gBreedRefusedPhrases` | `JOB/SM.X` | JP `0x8009C924` | read: JP only. 365 phrase numbers. If the phrase of the player is one of them, `Breed_PhraseSelect` of JP asks again |
 | `gPauseItemRects` | exe | `0x80051890` | read: place and size of the pause menu items |
 | `gPauseConfirmRects` | exe | `0x800518C0` | read: place and size of the parts of the confirm question of the pause menu |
-| `gScreenSizes` | exe | `0x80051910` | read: width and height of a screen mode. `8001365C.c` uses entry 1 |
+| `gScreenSizes` | exe | `0x80051910` | read: width and height of a screen mode. `Gfx_InitDisplay` uses entry 1 |
 | `gDragonFiles` | exe | `0x80051F1C` | read: the file names that `Model_LoadDragon` gives to `File_Load` |
 | `gNurseryBoostTexts` | `JOB/SM.X` | `0x80107134` | read: the text of the nursery boost under the cursor |
 

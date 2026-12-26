@@ -111,7 +111,7 @@ disc. No game object is in it.
 **Library data that game code reads.** The tool finds the 8 symbols of
 [`sdk.md`](sdk.md) and two more names:
 
-- `D_8009728E` (US). Only `src/main/8001365C.c` writes it. It is between
+- `D_8009728E` (US). Only `Gfx_InitDisplay` (`src/main/80012F08.c`) writes it. It is between
   library objects, `0x16` bytes after `D_80097278`. **inferred**: it is a field
   of the library structure at `D_80097278`.
 - `D_80010000` (US). The library start code (LIBSN `SNMAIN`) uses the address

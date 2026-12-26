@@ -138,13 +138,11 @@ the result in the doc it belongs to.
      with no name. Decide the form of the names before a pass on them.
    - `WeaponShop_RunStep`, `JunkShop_RunStep` and `Lab_RunRoom` call
      `ResetGraph(1)`: no doc says why.
-5. **Join the other source files of the exe** ([`exe-files.md`](exe-files.md)).
-   The three files of US `0x80017F34`-`0x8001BF7C` are joined (2026-12-25).
-   `80017E1C.c` and `80017104.c` are one file (measured in a scratch build, in
-   that source order). Then test the files before `0x80017104`, the file of
-   `0x8001BF7C` and the file of `0x80051090` in the same way: put the functions
-   in the JP order, and compare the US order at `-O3`. A join in which each
-   function matches is not a proof. The US order is the test.
+5. **Find evidence for the last two source files of the exe**
+   ([`exe-files.md`](exe-files.md)). All other game files of the exe are joined
+   (2026-12-26). The LZSS file (US `0x80016AE0`-`0x80017104`) and the option menu
+   (`0x8001BF7C`-`0x8001E2E0`) are still in parts. The function order is the same with
+   one file or more, so it cannot prove a join. Join them only with other evidence.
 6. **Name the objects that remain.** Every game function has a name
    ([`names.md`](names.md)). The main members of `DragonRec` have names too.
    - `JOB/VS.X` has about 475 objects with no name. Its systems are in
@@ -271,8 +269,8 @@ the result in the doc it belongs to.
   `warning: ... is not in the last link` for such a symbol. Read the warnings,
   also with `-q`. Only `make` proves the link.
 - **Do not sort the functions or the prototypes of a joined file**
-  (`src/main/80017F34.c`, `8001B3FC.c`, `8001B878.c`). The two orders make the
-  US text order.
+  (`src/main/80017F34.c`, `80012F08.c` and the others in
+  [`exe-files.md`](exe-files.md)). The two orders make the US text order.
 - **Run `make setup` again after a pull that changes `tools/setup.sh`.** With an
   old `cc1`, `make` stops and says so (2026-12-25).
 - **A change to a header in `include/` builds all of `src/` again.** Each

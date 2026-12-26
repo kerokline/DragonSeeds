@@ -362,7 +362,7 @@ are the same species and sound class (`D_800C9108[form]`).
 
 ## The camera
 
-`gCamView` (exe) is a `GsRVIEW2` (matched exe C, `800139F8.c`):
+`gCamView` (exe) is a `GsRVIEW2` (matched exe C, `80012F08.c`):
 `vpx, vpy, vpz` at 0-8, `vrx, vry, vrz` at `0xC`-`0x14`. The y axis points
 down, so a height is a negative y.
 

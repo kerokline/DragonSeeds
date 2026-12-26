@@ -412,7 +412,7 @@ Notes for each:
   stored to their home slots. Start from `Fx_DrawAuraMotes` for the matrix
   part and from the matched mesh helpers for the calls.
 - `gFighterModels` is indexed `i * 0x140` (`(i * 5) << 6`).
-- The exe calls are prototyped in `src/main/80017E1C.c` and
+- The exe calls are prototyped in `src/main/80017104.c` and
   `src/job/vs/800B6B44.c`. Their names are measured (2026-12-22, PsyQ object
   signatures, [`sdk.md`](sdk.md)): `RotMatrixZYX` (`0x80034DD0`),
   `ScaleMatrix` (`0x80034460`), `GsGetLw` (`0x800385E0`), `GsGetLs`

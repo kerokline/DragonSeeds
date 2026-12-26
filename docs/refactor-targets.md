@@ -54,7 +54,7 @@ A comment on the line above the form gives its kind. Find all of them with
 
 | Image (US) | Function | File and line | What it does |
 |---|---|---|---|
-| Exe | `0x80012F08` | `src/main/80012F08.c:121`, `:128` | Uses the counter `i` again for two archive header words. The longer life puts the clear-loop pointer first. |
+| Exe | `0x80012F08` | `src/main/80012F08.c:159`, `:166` | Uses the counter `i` again for two archive header words. The longer life puts the clear-loop pointer first. |
 | `JOB/DM.X` | `0x8009E908` | `src/job/dm/8009E908.c:157`, `:338` | `p += 4; p += 4;` for `p += 8;`. It replaced a weight block. Round 16 tried 12 forms with a real loop: the best is 59 on US and 57 on JP. |
 | Exe | `0x800187F4` | `src/main/80017F34.c:523` | `base` is set at the top, and that value is never read. It is set again before the third load, so cse keeps it as the head of its constant. Round 7. |
 | Exe | `0x800187F4` | `src/main/80017F34.c:539` | One variable `off` for the three archive header words. It dies three times, so it gets no `a0` hint in local allocation. Round 7. |
@@ -85,7 +85,6 @@ A comment on the line above the form gives its kind. Find all of them with
 
 | Image (US) | Function | File and line | What it does |
 |---|---|---|---|
-| Exe | `0x80016780` | `src/main/80016780.c:25` | A `do { } while (0);` around the entry tests. `loop.c` then does not move the read-error return, and the reload pass keeps `move a2, zero`. |
 | `JOB/SM.X` | `Training_Run` `0x800B8EF0` | `src/job/sm/800B8EF0.c:847` | In step 29, a `do { } while (0);` around the store to record offset `0x78` and `cls = 0`. Without it, sched1 moves them, `k = 1` and a table base above the stores to the record. Round 12. Round 16 tried 8 forms: the best is 23. |
 
 ## Views of the shared exe objects
@@ -96,9 +95,9 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 
 | Image (US) | Function | File and line | What it does |
 |---|---|---|---|
-| Exe | `0x80012F08` | `src/main/80012F08.c:86` | `*(s32 *)&gFade.unk0 = 0`. One store clears `unk0` and `unk2`, and all other files use the two halves. |
-| Exe | `Fade_Start` `0x80014A68` | `src/main/80014A68.c:6` | The same word store, with the argument |
-| Exe | `Fade_Update` `0x80014790` | `src/main/80014790.c` | `D_8008A756`, `D_8008A75C` and `D_8008A760` are second names for `gFade.unk6`, `.unkC` and `.unk10`. With the members, cse joins the address with the pointer `f`, and the code is one instruction shorter. Since the BSS lane, each name is an `__asm__` name for a place in `gFade` on PS1 and a macro for the member on a host (`include/exe.h`). |
+| Exe | `0x80012F08` | `src/main/80012F08.c:124` | `*(s32 *)&gFade.unk0 = 0`. One store clears `unk0` and `unk2`, and all other files use the two halves. |
+| Exe | `Fade_Start` `0x80014A68` | `src/main/80012F08.c:832` | The same word store, with the argument |
+| Exe | `Fade_Update` `0x80014790` | `src/main/80012F08.c` | `D_8008A756`, `D_8008A75C` and `D_8008A760` are second names for `gFade.unk6`, `.unkC` and `.unk10`. With the members, cse joins the address with the pointer `f`, and the code is one instruction shorter. Since the BSS lane, each name is an `__asm__` name for a place in `gFade` on PS1 and a macro for the member on a host (`include/exe.h`). |
 | Exe | `Tex_Load` `0x8001A098` | `src/main/80017F34.c:1301` | `TEX(i)` reads `gTextures` as volatile, for the dead loads of retail. The tag is `volatile`. |
 | `JOB/DM.X` | `0x800A1624` | `src/job/dm/800A1624.c:362`, `:414` | A struct copy of the blank text into `gSaveTitleName` (`0x8008A858`) |
 | `JOB/DM.X` | `0x800A35B4` | `src/job/dm/800A35B4.c:325` | The same struct copy |
@@ -156,7 +155,7 @@ address and an integer.
 | Image | Function | File and line | What it does |
 |---|---|---|---|
 | Exe | `Lzss_DecodeChunk`, `Lzss_DecodeAll` | `src/main/80016B78.c:7`, `src/main/80016E48.c:6` | The ring store is `*(ring + (r + 4) - 4)`. With `ring[r]`, GCC puts the operands of the `addu` the other way. |
-| Exe | US `0x80017104` | `src/main/80017104.c:62` | The inline function `Model_At(hdr, offset)` has the same form, for 7 places. |
+| Exe | US `0x80017104` | `src/main/80017104.c:67` | The inline function `Model_At(hdr, offset)` has the same form, for 7 places. |
 | `JOB/VS.X` | `Cam_Update` | `src/job/vs/800C0508.c:39` | Two sums of the form `base + (offset + 4) - 4`. Plain pointer forms, a local base and a union each left 1 or more rows different. |
 
 ## Pointers as integers
