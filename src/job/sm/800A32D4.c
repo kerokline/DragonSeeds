@@ -39,7 +39,6 @@ void WeaponStorage_Run(void) {
     s32 k;
     s32 lim;
     s32 w;
-    s16 g;
 
     if (gSmScene.s.unk2 != 0) {
         File_Load(D_8009D928, PS1_ADDR(0x80160000));
@@ -364,16 +363,11 @@ void WeaponStorage_Run(void) {
         gBoxes[i].g = k;
         gBoxes[i].b = k;
         GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
-        /* REFACTOR(weight): an empty loop. Its end note stops the first cse
-         * pass here, so the full address of D_8010D230 is not kept across the
-         * call above. The second cse pass then shares only the %hi. It may be
-         * a debug macro that expands to nothing in the release build. */
-        do {
-        } while (0);
         if (gSceneState[3] != WS_SELL) {
-            lim = 100;
             if (gSave[0].unk320[0].gear[0].unk0 < 100) {
                 lim = gSave[0].unk320[0].gear[0].unk0;
+            } else {
+                lim = 100;
             }
             w = buf[D_8010D230[0] + D_8010D230[1]];
             Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -388,12 +382,12 @@ void WeaponStorage_Run(void) {
 #endif
             Text_DrawNumber(gWeaponStats[w].power, 0x50, 0xB0, 3);
             k = gWeaponStats[w].power - gWeaponStats[lim].power;
-            g = 0x4D7;
             if (k < 0) {
                 k = -k;
-                g = 0x4DA;
+                Text_DrawGlyph(0x4DA, 0x80, 0xB0, 3);
+            } else {
+                Text_DrawGlyph(0x4D7, 0x80, 0xB0, 3);
             }
-            Text_DrawGlyph(g, 0x80, 0xB0, 3);
             Text_DrawNumber(k, 0x90, 0xB0, 3);
 #ifdef VERSION_JP
             Text_DrawGlyph(D_800E0350_jp[1], 0x68, 0xB0, 3);
@@ -421,11 +415,10 @@ void WeaponStorage_Run(void) {
             k = (gWeaponStats[w].weight * 100 + gWeaponStats[w].weightFrac) - (gWeaponStats[lim].weight * 100 + gWeaponStats[lim].weightFrac);
             if (k < 0) {
                 k = -k;
-                g = 0x4DA;
+                Text_DrawGlyph(0x4DA, 0x80, 0xD0, 3);
             } else {
-                g = 0x4D7;
+                Text_DrawGlyph(0x4D7, 0x80, 0xD0, 3);
             }
-            Text_DrawGlyph(g, 0x80, 0xD0, 3);
             Text_DrawNumber(k / 100, 0x90, 0xD0, 2);
             Text_DrawNumber(k % 100 / 10, 0xA8, 0xD0, 1);
             Text_DrawGlyph(gPanelGlyphs[1], 0x68, 0xD0, 3);
