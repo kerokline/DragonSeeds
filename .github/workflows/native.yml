@@ -30,7 +30,7 @@ jobs:
       # The list of the image names ninja, but not patch. Install them only if they are not there.
       - name: Host tools
         run: |
-          command -v ninja patch >/dev/null ||
+          { command -v ninja && command -v patch; } >/dev/null ||
             { sudo apt-get update -q && sudo apt-get install -y -q ninja-build patch; }
       # Only json-c and SDL3, built from the pinned releases. tools/setup.sh has the
       # versions and the hashes, so a change of a pin makes a new cache.
