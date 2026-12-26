@@ -396,7 +396,7 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 
 - No object of SM is asm. Four objects came last, when `gendata.py` got
   floats and bit fields: `D_8010D0C0` and `D_8010D0E0` are two `Prim0C` each,
-  one draw area for each frame buffer, and `D_8010D2B0` and `D_8010D2B8` are
+  one draw area for each frame buffer, and `gWeaponBuyRate` and `gWeaponEquipRate` are
   the price factors of the weapon shop. `D_8010D0D8` is 8 bytes between the
   first two, and no C reads it.
 - A dialogue text is `GlyphS name[rows][DLG_COLS]`. `DLG_COLS` is 19 on US and

@@ -254,7 +254,7 @@ Globals and proposed C types:
 | `gBattleCtx` | `s32[13]` (the battle block) |
 | `gSave` | the save blocks. Money at `+0x224` (`D_80084574`) is read as its own symbol in step 17 |
 | `D_800856D2` | the `0x62` field of the opponent, used as its own symbol |
-| `D_800E6B90`, `D_800E7844`, `D_800E918C`, `D_800E9DE4`, `D_800EA2D0` | `u16 *[]` (pointer tables of lines) |
+| `gWagerGreetTexts`, `gWagerTauntTexts`, `gWagerWinTexts`, `gWagerLossTexts`, `gWagerAfterTexts` | `u16 *[]` (pointer tables of lines) |
 
 Look-alike matched code to start from:
 

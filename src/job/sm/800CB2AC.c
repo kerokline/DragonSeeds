@@ -21,11 +21,11 @@ void Lab_RunRoom(void) {
 
 #ifndef VERSION_JP
     if (gPadPaused == 0) {
-        D_8010D388 = gShopSlideStep;
-        D_8010D389 = gLabSlideFrame;
+        gLabPausedStep = gShopSlideStep;
+        gLabPausedFrame = gLabSlideFrame;
     } else {
-        gShopSlideStep = D_8010D388;
-        gLabSlideFrame = D_8010D389;
+        gShopSlideStep = gLabPausedStep;
+        gLabSlideFrame = gLabPausedFrame;
     }
 #endif
     if (gFade.unk6 == 0) {
@@ -35,13 +35,13 @@ void Lab_RunRoom(void) {
 #ifdef VERSION_JP
                 if (gDlgText == gNurseryMakeText || gDlgText == gBiobankNoDragonReadyText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0, -1);
-                } else if (gDlgText == D_80101450) {
+                } else if (gDlgText == gReceptionGreetNameText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0xD, -1);
                 } else if (gDlgText == gReceptionDragonReadyText || gDlgText == gReceptionDragonWaitText ||
-                           gDlgText == gBreedIntroNoDragonWaitText || gDlgText == D_801061D4 ||
-                           gDlgText == D_801045D4 || gDlgText == D_801048A8 ||
-                           gDlgText == D_801051E8 || gDlgText == D_801052F4 ||
-                           gDlgText == D_8010538C || gDlgText == D_80105B94) {
+                           gDlgText == gBreedIntroNoDragonWaitText || gDlgText == gBreedNamePowerfulText ||
+                           gDlgText == gBreedNameEvolutionText || gDlgText == gBreedNameAbilityText ||
+                           gDlgText == gBreedNameFortuneText || gDlgText == gBreedNameGoodText ||
+                           gDlgText == gBreedNameTasteText || gDlgText == gBreedNameHopeText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110000);
                 } else if (gDlgText == gReceptionCocoonText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 2);
@@ -51,7 +51,7 @@ void Lab_RunRoom(void) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0xD);
                 } else if (gDlgText == gReceptionNoDragonReadyText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110013);
-                } else if (gDlgText == D_801064A8) {
+                } else if (gDlgText == gBreedNameChampionText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x11000D);
                 } else if (gDlgText == gBreedIntroDragonWaitText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x11002B);
@@ -61,21 +61,21 @@ void Lab_RunRoom(void) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
                 }
 #else
-                if (gDlgText == D_80101450 || gDlgText == gNurseryMakeText ||
+                if (gDlgText == gReceptionGreetNameText || gDlgText == gNurseryMakeText ||
                     gDlgText == gBiobankNoDragonReadyText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0x13, -1);
                 } else if (gDlgText == gBreedIntroNoDragonWaitText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110007);
-                } else if (gDlgText == gBreedIntroDragonReadyText || gDlgText == D_801061D4 ||
-                           gDlgText == D_801045D4 || gDlgText == D_801048A8 ||
-                           gDlgText == D_801051E8 || gDlgText == D_801052F4 ||
-                           gDlgText == D_80105B94) {
+                } else if (gDlgText == gBreedIntroDragonReadyText || gDlgText == gBreedNamePowerfulText ||
+                           gDlgText == gBreedNameEvolutionText || gDlgText == gBreedNameAbilityText ||
+                           gDlgText == gBreedNameFortuneText || gDlgText == gBreedNameGoodText ||
+                           gDlgText == gBreedNameHopeText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110000);
                 } else if (gDlgText == gReceptionDragonReadyText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110013);
                 } else if (gDlgText == gReceptionDragonWaitText || gDlgText == gReceptionNoDragonReadyText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110026);
-                } else if (gDlgText == D_8010538C) {
+                } else if (gDlgText == gBreedNameTasteText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x110039);
                 } else if (gDlgText == gBreedIntroDragonWaitText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x11005F);

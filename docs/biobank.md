@@ -160,7 +160,7 @@ Globals, with proposed C types:
 | `gBiobankAction` | `u8` | action, 0 to 4 |
 | `gRemakePhase`, `gRemakeFrames` (`0x8010D3D7`) | `u8`, `u8` | remake phase, remake frame count |
 | `gRemakeResult` | `u8` | remake result |
-| `D_8010D3D9` | `u8` | first-frame flag |
+| `gBiobankCellsReady` | `u8` | first-frame flag |
 | `gBiobankHelpPage`, `gBiobankHelpFrames` | `u8`, `u8` | help counters |
 | `gChoiceCursor` | `u8` | yes/no cursor |
 | `gShopDlgWindow` (`0x8010DAB8`) | `Unk24`-like sprite | cell frames |

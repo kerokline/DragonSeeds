@@ -84,9 +84,9 @@ void WeaponShop_Buy(void) {
         D_8010D29E = 1;
         gShopSlideStep = 0;
         if (gWeaponShopSale != 0) {
-            D_8010D2B0 = 0.8f;
+            gWeaponBuyRate = 0.8f;
         } else {
-            D_8010D2B0 = 1.0f;
+            gWeaponBuyRate = 1.0f;
         }
     }
     if (gSprites[7].x < 0x100) {
@@ -314,8 +314,8 @@ void WeaponShop_Buy(void) {
                         have = gSave[0].unk224;
                         tv = gShopWeaponStats[idx = (gShopWeaponStock[gShopStockList][gShopGearIndex] +
                                                gShopRowStarts[0][gShopStockList]) * 2].price;
-                        if (have >= tv * D_8010D2B0) {
-                            gSave[0].unk224 = have - tv * D_8010D2B0;
+                        if (have >= tv * gWeaponBuyRate) {
+                            gSave[0].unk224 = have - tv * gWeaponBuyRate;
                             Snd_PlaySe(9);
                         } else {
                             gDlgText = gWeaponNoMoneyText;
@@ -326,8 +326,8 @@ void WeaponShop_Buy(void) {
                         have = gSave[0].unk224;
                         tv = gShopReflectorStats[idx = (gShopReflectorStock[gShopStockList][gShopGearIndex] +
                                                PRICE_ADJ(gShopStockList)) * 2].price;
-                        if (have >= tv * D_8010D2B0) {
-                            gSave[0].unk224 = have - tv * D_8010D2B0;
+                        if (have >= tv * gWeaponBuyRate) {
+                            gSave[0].unk224 = have - tv * gWeaponBuyRate;
                             Snd_PlaySe(9);
                         } else {
                             gDlgText = gWeaponNoMoneyText;

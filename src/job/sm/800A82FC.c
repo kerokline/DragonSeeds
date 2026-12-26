@@ -107,12 +107,12 @@ void Save_Run(void) {
         gCardPort[0].unk1C = 8;
         gCardPort[1].unk1C = 8;
         gSmScene.s.unk2 = 0;
-        D_8010D1F0 = gSession[0].unk40;
+        gSaveNeedsName = gSession[0].unk40;
     }
     switch (gSaveStep) {
     case 0:
         D_8010D230[1] = 1;
-        gSession[0].unk40 = D_8010D1F0;
+        gSession[0].unk40 = gSaveNeedsName;
         Menu_ResetChoiceBox(0);
         gSaveMessages[0] = 0;
         gSaveMessages[1] = 1;
@@ -233,7 +233,7 @@ void Save_Run(void) {
             D_8010D230[0] = Card_CountBlocks(gCardPort[gSavePort].unk18, gCardDir[gSavePort]);
             if (D_8010D230[0] >= 0xF) {
                 for (j = 0; j < gCardPort[gSavePort].unk18; j++) {
-                    if (strncmp(&gCardDir[gSavePort][j], D_8009D9E8, 0xC) == 0) {
+                    if (strncmp(&gCardDir[gSavePort][j], gSaveFilePrefix, 0xC) == 0) {
                         i++;
                     }
                 }
@@ -259,7 +259,7 @@ void Save_Run(void) {
                         t = gSession[0].unk40;
                         gSession[0].unk40 = 1;
                         gSaveStep = 8;
-                        D_8010D1F0 = t;
+                        gSaveNeedsName = t;
                     } else {
                         gSaveStep = 0;
                     }
@@ -282,7 +282,7 @@ void Save_Run(void) {
             if (D_8010D230[0] >= 0xF) {
                 i = 0;
                 for (j = 0; j < gCardPort[gSavePort].unk18; j++) {
-                    if (strncmp(&gCardDir[gSavePort][j], D_8009D9E8, 0xC) == 0) {
+                    if (strncmp(&gCardDir[gSavePort][j], gSaveFilePrefix, 0xC) == 0) {
                         i++;
                     }
                 }
@@ -341,17 +341,17 @@ void Save_Run(void) {
         gSave[0].magic[1] = 0x43;
         gSave[0].magic[2] = 0x13;
         gSave[0].magic[3] = 1;
-        memcpy(gSave[0].title, D_8009D9F8, SV_TITLE_LEN);
+        memcpy(gSave[0].title, gSaveTitleStart, SV_TITLE_LEN);
 #ifdef VERSION_JP
-        strcat(gSave[0].title, D_8009C07C_jp);
+        strcat(gSave[0].title, gSaveTitleEnd);
 #endif
         strcat(gSave[0].title, gSaveTitleName[0]);
         bzero(gSave[0].unk44, 0x1C);
         /* REFACTOR(view): struct copies into the header of the save file. */
-        *(W32 *)gSave[0].clut = *(W32 *)D_800DD968[0].clut;
-        *(W128 *)gSave[0].icon[0] = *(W128 *)D_800DD968[0].image;
-        *(W128 *)gSave[0].icon[1] = *(W128 *)D_800DD968[1].image;
-        *(W128 *)gSave[0].icon[2] = *(W128 *)D_800DD968[2].image;
+        *(W32 *)gSave[0].clut = *(W32 *)gSaveIcons[0].clut;
+        *(W128 *)gSave[0].icon[0] = *(W128 *)gSaveIcons[0].image;
+        *(W128 *)gSave[0].icon[1] = *(W128 *)gSaveIcons[1].image;
+        *(W128 *)gSave[0].icon[2] = *(W128 *)gSaveIcons[2].image;
         if (gSession[0].unk40 == 0) {
             gCardRequest.unk0 = gSavePort;
             strcpy(gCardRequest.unk4, (char *)gSession[0].unk0 + 0x4C);
@@ -360,29 +360,29 @@ void Save_Run(void) {
             gCardRequest.unk28 = SV_SIZE;
             gCardPort[gSavePort].unk1C = 2;
             gCardPort[gSavePort].unk20[1] = 0;
-            printf(D_8009DA14);
+            printf(gSaveContinueDebugText);
         } else {
             gCardRequest.unk0 = gSavePort;
-            if (D_8010D1F0 == 0) {
+            if (gSaveNeedsName == 0) {
                 strcpy(gCardRequest.unk4, (char *)gSession[0].unk0 + 0x4C);
                 gCardRequest.unk20 = (u8 *)&gSave[0];
                 gCardRequest.unk24 = 0;
                 gCardRequest.unk28 = SV_SIZE;
                 gCardPort[gSavePort].unk1C = 1;
                 gCardPort[gSavePort].unk20[1] = 8;
-                printf(D_8009DA1C);
+                printf(gSaveNewContinueDebugText);
             } else {
-                memcpy(name, D_8009D9E8, 13);
+                memcpy(name, gSaveFilePrefix, 13);
                 j = (u8)gSession[0].unk44 >> 4;
-                strcat(name, D_800E4884[j]);
+                strcat(name, gSaveNameDigits[j]);
                 j = gSession[0].unk44;
                 j &= 0xF;
-                strcat(name, D_800E4884[j]);
+                strcat(name, gSaveNameDigits[j]);
                 j = (u8)gSession[0].unk48 >> 4;
-                strcat(name, D_800E4884[j]);
+                strcat(name, gSaveNameDigits[j]);
                 j = gSession[0].unk48;
                 j &= 0xF;
-                strcat(name, D_800E4884[j]);
+                strcat(name, gSaveNameDigits[j]);
                 /* REFACTOR(count): cpo, the copy cp = cpo and the reassignment
                    cp = gCardPort in the inner loop all hold gCardPort. They give
                    retail's registers (initial test in fp, inner test in s5) and
@@ -390,8 +390,8 @@ void Save_Run(void) {
                 cpo = gCardPort;
                 for (i = 0; i < 0xF; i++) {
                     strcpy(name2, name);
-                    strncat(name2, D_800E4884[i], 1);
-                    printf(D_8009DA28, name2);
+                    strncat(name2, gSaveNameDigits[i], 1);
+                    printf(gSaveFileNameFormat, name2);
                     n = 0;
                     cp = cpo;
                     for (j = 0; j < cp[gSavePort].unk18; j++) {
@@ -400,12 +400,12 @@ void Save_Run(void) {
                             n++;
                         }
                     }
-                    printf(D_8009DA2C, n);
+                    printf(gSaveNameCountFormat, n);
                     if (n == 0) {
                         break;
                     }
                 }
-                printf(D_8009DA28, name2);
+                printf(gSaveFileNameFormat, name2);
                 strcpy(gCardRequest.unk4, name2);
                 gCardRequest.unk20 = (u8 *)&gSave[0];
                 gCardRequest.unk28 = SV_SIZE;
@@ -413,7 +413,7 @@ void Save_Run(void) {
                 gCardPort[gSavePort].unk1C = 1;
                 gCardPort[gSavePort].unk20[1] = 8;
                 strcpy(gSession[0].unk4C, name2);
-                printf(D_8009DA30);
+                printf(gSaveNewNewDebugText);
             }
         }
         p = (u8 *)&gSave[0];
@@ -422,9 +422,9 @@ void Save_Run(void) {
             gSaveSum += *p++;
         }
         *p = gSaveSum;
-        printf(D_8009DA3C, gSaveSum, *p);
-        printf(D_8009DA28, gCardRequest.unk4);
-        printf(D_8009DA2C, SV_SIZE);
+        printf(gSaveSumFormat, gSaveSum, *p);
+        printf(gSaveFileNameFormat, gCardRequest.unk4);
+        printf(gSaveNameCountFormat, SV_SIZE);
         gSaveCardDone = 0;
         gCardPort[gSavePort].unkC = 8;
         gSaveStep++;
@@ -449,7 +449,7 @@ void Save_Run(void) {
             break;
         case 8:
             gSession[0].unk40 = 0;
-            D_8010D1F0 = 0;
+            gSaveNeedsName = 0;
             break;
         default:
             gSaveCardDone = 1;
@@ -463,7 +463,7 @@ void Save_Run(void) {
             break;
         }
         gSession[0].unk40 = 0;
-        D_8010D1F0 = 0;
+        gSaveNeedsName = 0;
         gSaveStep++;
         break;
     case 12:
@@ -480,9 +480,9 @@ void Save_Run(void) {
             gSaveSum += *p++;
         }
         *p = gSaveSum;
-        printf(D_8009DA3C, gSaveSum, *p);
-        printf(D_8009DA28, gCardRequest.unk4);
-        printf(D_8009DA2C, SV_SIZE);
+        printf(gSaveSumFormat, gSaveSum, *p);
+        printf(gSaveFileNameFormat, gCardRequest.unk4);
+        printf(gSaveNameCountFormat, SV_SIZE);
         gSaveCardDone = 0;
         gCardPort[gSavePort].unkC = 8;
         gSaveStep++;
@@ -584,7 +584,7 @@ void Save_Run(void) {
         i = 0;
         gCardRequest.unk0 = gSavePort;
         for (j = 0; j < gCardPort[gSavePort].unk18; j++) {
-            if (strncmp(&gCardDir[gSavePort][j], D_8009D9E8, 0xC) == 0) {
+            if (strncmp(&gCardDir[gSavePort][j], gSaveFilePrefix, 0xC) == 0) {
                 gCardFileDirIndex[gSavePort][i++] = j;
             }
         }
@@ -669,7 +669,7 @@ void Save_Run(void) {
             }
         }
         for (j = 0; j < 4; j++) {
-            Text_DrawGlyph(D_800E5BBC[j], j * 8 + 0x30, 0x58, 3);
+            Text_DrawGlyph(gSaveSlotLabel[j], j * 8 + 0x30, 0x58, 3);
         }
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
         gSprites[0].u = gDigitRects[1][0];
@@ -700,12 +700,12 @@ void Save_Run(void) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 0xF; j++) {
-                Text_DrawGlyph(D_800E5964[i][j], j * 12 + 0x80, i * 16 + 0x20, 0x20001);
+                Text_DrawGlyph(gSaveNoSpaceText[i][j], j * 12 + 0x80, i * 16 + 0x20, 0x20001);
             }
         }
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 0xF; j++) {
-                Text_DrawGlyph(D_800E59E8[i][j], j * 12 + 0x80, i * 16 + 0x58, 0x20001);
+                Text_DrawGlyph(gSavePickFileText[i][j], j * 12 + 0x80, i * 16 + 0x58, 0x20001);
             }
         }
         Box_Set(3, 0x60000000, -0xA0, -0x78, 0x140, 0x8C, 0x96, 0x32, 0);
@@ -750,12 +750,12 @@ void Save_Run(void) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 0xF; j++) {
-                Text_DrawGlyph(D_800E5A40[i][j], j * 12 + 0x80, i * 16 + 0x20, 0x20001);
+                Text_DrawGlyph(gSaveOverwriteText[i][j], j * 12 + 0x80, i * 16 + 0x20, 0x20001);
             }
         }
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 0xF; j++) {
-                Text_DrawGlyph(D_800E5AC4[i][j], j * 12 + 0x80, i * 16 + 0x58, 0x20001);
+                Text_DrawGlyph(gSaveOverwriteKeepCardText[i][j], j * 12 + 0x80, i * 16 + 0x58, 0x20001);
             }
         }
         Box_Set(3, 0x60000000, -0xA0, -0x78, 0x140, 0x8C, 0x96, 0x32, 0);
@@ -796,9 +796,9 @@ void Save_Run(void) {
             t = gSession[0].unk40;
             gSession[0].unk40 = 1;
             gSaveStep = 8;
-            D_8010D1F0 = t;
+            gSaveNeedsName = t;
         } else if (gCardPort[gSavePort].unk20[1] != 8) {
-            printf(D_8009DA48);
+            printf(gSaveDeleteFailedDebugText);
             gSaveStep = 0x1E;
         }
         break;
@@ -846,7 +846,7 @@ void Save_Run(void) {
     if (gSaveMessages[1] == 0) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < SV_COLS; j++) {
-                Text_DrawGlyph(D_800E5B64[i][j], j * SV_COL_W + 8, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(gSaveKeepCardText[i][j], j * SV_COL_W + 8, i * 16 + 0xC0, 3);
             }
         }
     }
@@ -873,12 +873,12 @@ void Save_Run(void) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 0x16; j++) {
-                Text_DrawGlyph(D_800E5A40[i][j], j * 8 + 0x78, i * 16 + 0x20, 0x20001);
+                Text_DrawGlyph(gSaveOverwriteText[i][j], j * 8 + 0x78, i * 16 + 0x20, 0x20001);
             }
         }
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 0x16; j++) {
-                Text_DrawGlyph(D_800E5AC4[i][j], j * 8 + 0x78, i * 16 + 0x58, 0x20001);
+                Text_DrawGlyph(gSaveOverwriteKeepCardText[i][j], j * 8 + 0x78, i * 16 + 0x58, 0x20001);
             }
         }
     }
@@ -895,7 +895,7 @@ void Save_Run(void) {
             }
         }
         for (j = 0; j < 4; j++) {
-            Text_DrawGlyph(D_800E5BBC[j], j * 8 + 0x28, 0x58, 3);
+            Text_DrawGlyph(gSaveSlotLabel[j], j * 8 + 0x28, 0x58, 3);
         }
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0x50, 0x58, 8, 0x10, 0, 0, 0x380, 0x1E4);
         gSprites[0].u = gDigitRects[1][0];
@@ -926,12 +926,12 @@ void Save_Run(void) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 0x16; j++) {
-                Text_DrawGlyph(D_800E5964[i][j], j * 8 + 0x78, i * 16 + 0x20, 0x20001);
+                Text_DrawGlyph(gSaveNoSpaceText[i][j], j * 8 + 0x78, i * 16 + 0x20, 0x20001);
             }
         }
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 0x16; j++) {
-                Text_DrawGlyph(D_800E59E8[i][j], j * 8 + 0x78, i * 16 + 0x58, 0x20001);
+                Text_DrawGlyph(gSavePickFileText[i][j], j * 8 + 0x78, i * 16 + 0x58, 0x20001);
             }
         }
     }

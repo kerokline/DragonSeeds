@@ -6,7 +6,7 @@
 #define DISC_DATA "job/sm/data_lab.h"
 #include "disc_data.h"
 
-DISC_CONST LabSteps D_8009FC80 DISC_INIT(D_8009FC80, MODE);
+DISC_CONST LabSteps gLabExplainSteps DISC_INIT(gLabExplainSteps, MODE);
 
 /* The state of the menus of the shops and of the lab. */
 u8 gShopSlideStep DISC_INIT(gShopSlideStep, STATE);
@@ -39,7 +39,7 @@ u8 gBreedNameCategory DISC_INIT(gBreedNameCategory, STATE);
 u8 gDlgLineDone DISC_INIT(gDlgLineDone, STATE);
 GlyphS D_80100CE0[BY_DISC(13, 10)][DLG_COLS] DISC_INIT(D_80100CE0, TEXT);
 GlyphS gReceptionFirstTalkText[BY_DISC(37, 22)][DLG_COLS] DISC_INIT(gReceptionFirstTalkText, TEXT);
-GlyphS D_80101450[4][DLG_COLS] DISC_INIT(D_80101450, TEXT);
+GlyphS gReceptionGreetNameText[4][DLG_COLS] DISC_INIT(gReceptionGreetNameText, TEXT);
 GlyphS *gReceptionGreetTexts[2] DISC_INIT(gReceptionGreetTexts, TEXT);
 GlyphS gReceptionDragonReadyText[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(gReceptionDragonReadyText, TEXT);
 GlyphS gReceptionDragonWaitText[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(gReceptionDragonWaitText, TEXT);

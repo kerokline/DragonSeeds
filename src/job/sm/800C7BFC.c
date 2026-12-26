@@ -20,7 +20,7 @@ s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 typedef struct {
     s16 v[5];
 } Tail5;
-const Tail5 D_8009C784_jp = {{0x042C, 0x006A, 0x0081, 0x007D, 0x007A}};
+const Tail5 gJunkUnitTail = {{0x042C, 0x006A, 0x0081, 0x007D, 0x007A}};
 #endif
 
 /* JP digit glyphs start at 0x21, US digit glyphs at 0x5B6. Case 7 writes
@@ -42,7 +42,7 @@ void JunkShop_UseItem(void) {
     s16 q;
     s16 i;
 #ifdef VERSION_JP
-    Tail5 b1 = D_8009C784_jp;
+    Tail5 b1 = gJunkUnitTail;
     s16 b2[4] = {0x00B3, 0x00D4, 0x00E8, 0x007E};
 #endif
 
@@ -192,7 +192,7 @@ void JunkShop_UseItem(void) {
                 break;
             case 8:
                 if (gSave[0].unk320[0].gear[0].unk0 == 100) {
-                    gDlgText = D_80100984;
+                    gDlgText = gJunkNoGearText;
                     break;
                 }
                 switch (gSave[0].unk320[0].gear[0].unk0 & 1) {
@@ -206,31 +206,31 @@ void JunkShop_UseItem(void) {
                     q = f / 10.0f;
 #ifdef VERSION_JP
                     if (q == 0) {
-                        D_8010082C[JUNK_PRICE_ROW][6] = f + 33.0f;
+                        gJunkWeaponEffectText[JUNK_PRICE_ROW][6] = f + 33.0f;
                         for (i = 7; i < 11; i++) {
-                            D_8010082C[JUNK_PRICE_ROW][i] = b2[i - 7];
+                            gJunkWeaponEffectText[JUNK_PRICE_ROW][i] = b2[i - 7];
                         }
-                        D_8010082C[JUNK_PRICE_ROW][11] = 0;
+                        gJunkWeaponEffectText[JUNK_PRICE_ROW][11] = 0;
                     } else {
-                        D_8010082C[JUNK_PRICE_ROW][6] = q + 0x21;
-                        D_8010082C[JUNK_PRICE_ROW][7] = (f - q * 10) + 33.0f;
+                        gJunkWeaponEffectText[JUNK_PRICE_ROW][6] = q + 0x21;
+                        gJunkWeaponEffectText[JUNK_PRICE_ROW][7] = (f - q * 10) + 33.0f;
                         for (i = 8; i < 12; i++) {
-                            D_8010082C[JUNK_PRICE_ROW][i] = b2[i - 8];
+                            gJunkWeaponEffectText[JUNK_PRICE_ROW][i] = b2[i - 8];
                         }
                     }
 #else
                     if (q == 0) {
-                        D_8010082C[JUNK_PRICE_ROW][0] = f + 1462.0f;
-                        D_8010082C[JUNK_PRICE_ROW][1] = 0x5B0;
+                        gJunkWeaponEffectText[JUNK_PRICE_ROW][0] = f + 1462.0f;
+                        gJunkWeaponEffectText[JUNK_PRICE_ROW][1] = 0x5B0;
                         for (i = 2; i < 18; i++) {
-                            D_8010082C[JUNK_PRICE_ROW][i] = 0;
+                            gJunkWeaponEffectText[JUNK_PRICE_ROW][i] = 0;
                         }
                     } else {
-                        D_8010082C[JUNK_PRICE_ROW][0] = q + 0x5B6;
-                        D_8010082C[JUNK_PRICE_ROW][1] = (f - q * 10) + 1462.0f;
-                        D_8010082C[JUNK_PRICE_ROW][2] = 0x5B0;
+                        gJunkWeaponEffectText[JUNK_PRICE_ROW][0] = q + 0x5B6;
+                        gJunkWeaponEffectText[JUNK_PRICE_ROW][1] = (f - q * 10) + 1462.0f;
+                        gJunkWeaponEffectText[JUNK_PRICE_ROW][2] = 0x5B0;
                         for (i = 3; i < 19; i++) {
-                            D_8010082C[JUNK_PRICE_ROW][i] = 0;
+                            gJunkWeaponEffectText[JUNK_PRICE_ROW][i] = 0;
                         }
                     }
 #endif
@@ -243,7 +243,7 @@ void JunkShop_UseItem(void) {
                 break;
             case 9:
                 if (gSave[0].unk320[0].gear[1].unk0 == 0x4E) {
-                    gDlgText = D_80100984;
+                    gDlgText = gJunkNoGearText;
                     break;
                 }
                 switch (gSave[0].unk320[0].gear[1].unk0 & 1) {
@@ -257,31 +257,31 @@ void JunkShop_UseItem(void) {
                     q = f / 10.0f;
 #ifdef VERSION_JP
                     if (q == 0) {
-                        D_801008C4[JUNK_PRICE_ROW][4] = f + 33.0f;
+                        gJunkReflectorEffectText[JUNK_PRICE_ROW][4] = f + 33.0f;
                         for (i = 5; i < 10; i++) {
-                            D_801008C4[JUNK_PRICE_ROW][i] = b1.v[i - 5];
+                            gJunkReflectorEffectText[JUNK_PRICE_ROW][i] = b1.v[i - 5];
                         }
-                        D_801008C4[JUNK_PRICE_ROW][10] = 0;
+                        gJunkReflectorEffectText[JUNK_PRICE_ROW][10] = 0;
                     } else {
-                        D_801008C4[JUNK_PRICE_ROW][4] = q + 0x21;
-                        D_801008C4[JUNK_PRICE_ROW][5] = (f - q * 10) + 33.0f;
+                        gJunkReflectorEffectText[JUNK_PRICE_ROW][4] = q + 0x21;
+                        gJunkReflectorEffectText[JUNK_PRICE_ROW][5] = (f - q * 10) + 33.0f;
                         for (i = 6; i < 11; i++) {
-                            D_801008C4[JUNK_PRICE_ROW][i] = b1.v[i - 6];
+                            gJunkReflectorEffectText[JUNK_PRICE_ROW][i] = b1.v[i - 6];
                         }
                     }
 #else
                     if (q == 0) {
-                        D_801008C4[JUNK_PRICE_ROW][0] = f + 1462.0f;
-                        D_801008C4[JUNK_PRICE_ROW][1] = 0x5B0;
+                        gJunkReflectorEffectText[JUNK_PRICE_ROW][0] = f + 1462.0f;
+                        gJunkReflectorEffectText[JUNK_PRICE_ROW][1] = 0x5B0;
                         for (i = 2; i < 18; i++) {
-                            D_801008C4[JUNK_PRICE_ROW][i] = 0;
+                            gJunkReflectorEffectText[JUNK_PRICE_ROW][i] = 0;
                         }
                     } else {
-                        D_801008C4[JUNK_PRICE_ROW][0] = q + 0x5B6;
-                        D_801008C4[JUNK_PRICE_ROW][1] = (f - q * 10) + 1462.0f;
-                        D_801008C4[JUNK_PRICE_ROW][2] = 0x5B0;
+                        gJunkReflectorEffectText[JUNK_PRICE_ROW][0] = q + 0x5B6;
+                        gJunkReflectorEffectText[JUNK_PRICE_ROW][1] = (f - q * 10) + 1462.0f;
+                        gJunkReflectorEffectText[JUNK_PRICE_ROW][2] = 0x5B0;
                         for (i = 3; i < 19; i++) {
-                            D_801008C4[JUNK_PRICE_ROW][i] = 0;
+                            gJunkReflectorEffectText[JUNK_PRICE_ROW][i] = 0;
                         }
                     }
 #endif

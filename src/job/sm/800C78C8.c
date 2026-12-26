@@ -25,9 +25,9 @@ void JunkShop_Leave(void) {
                 gDlgText = gJunkLeaveTexts[Rng_Range(5)];
             }
             gDlgLineDone = 0;
-            D_8010D35C = 0;
+            gJunkLeavePhase = 0;
         } else {
-            D_8010D35C = 1;
+            gJunkLeavePhase = 1;
         }
         if (gSave[0].unk238 & 1) {
             gSave[0].unk238 &= 0xFE;
@@ -37,7 +37,7 @@ check:
 #ifndef VERSION_JP
     if (gDlgLineDone != 0) {
 #endif
-        switch (D_8010D35C) {
+        switch (gJunkLeavePhase) {
         case 0:
             if (gFade.unk6 != 0) {
                 break;

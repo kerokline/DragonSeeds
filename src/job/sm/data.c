@@ -8,7 +8,7 @@
 
 /* The three frames of the memory card icon. The bytes are those of
    D_800AA324 of JOB/VM.X. */
-IconTim D_800DD968[3] DISC_INIT(D_800DD968, SPRITE);
+IconTim gSaveIcons[3] DISC_INIT(gSaveIcons, SPRITE);
 /* The names and the values of the gear. The shops have two more copies of
    the five tables. The bytes are those of the tables of JOB/VM.X. */
 GlyphS gTypeNames[4][TYPE_NAME_LEN] DISC_INIT(gTypeNames, NAMES);
@@ -17,13 +17,13 @@ GlyphS gReflectorNames[78][GEAR_NAME_LEN] DISC_INIT(gReflectorNames, NAMES);
 WeaponStats gWeaponStats[101] DISC_INIT(gWeaponStats, STATS);
 ReflectorStats gReflectorStats[79] DISC_INIT(gReflectorStats, STATS);
 /* The grids of the name entry. JP has one for each page. */
-GlyphS D_800DF500[NAME_GRIDS][9][10] DISC_INIT(D_800DF500, TEXT);
+GlyphS gNameGrids[NAME_GRIDS][9][10] DISC_INIT(gNameGrids, TEXT);
 /* The grid of each page. On US the three pages have the same grid. */
 GlyphS (*gNameGridPages[3])[10] DISC_INIT(gNameGridPages, LAYOUT);
 /* The character of each cell: 3 pages of 9 rows of 10. */
-const char *D_800DF5C0[270] DISC_INIT(D_800DF5C0, STRING);
+const char *gNameCellChars[270] DISC_INIT(gNameCellChars, STRING);
 /* The names of the pages. */
-GlyphS D_800DF9F8[NAME_PAGE_ROWS][4] DISC_INIT(D_800DF9F8, TEXT);
+GlyphS gNamePageLabels[NAME_PAGE_ROWS][4] DISC_INIT(gNamePageLabels, TEXT);
 GlyphS gSpeciesNames[30][SPECIES_NAME_LEN] DISC_INIT(gSpeciesNames, NAMES);
 s32 gForestProductIds[32] DISC_INIT(gForestProductIds, STATS);
 /* The names of the wild dragons. The bytes are those of gRosterNames of
@@ -43,23 +43,23 @@ u8 gStageNameIndex[3][6] DISC_INIT(gStageNameIndex, NAMES);
 s32 D_800E4704[10] DISC_INIT(D_800E4704, UNKNOWN);
 #ifdef VERSION_JP
 /* One glyph for each unit of the date. */
-GlyphS D_800E0318_jp[4] DISC_INIT(D_800E0318_jp, TEXT);
+GlyphS gDateUnits[4] DISC_INIT(gDateUnits, TEXT);
 #endif
-GlyphS D_800E472C[6][STAT_LABEL_LEN] DISC_INIT(D_800E472C, TEXT);
+GlyphS gStatusLabels[6][STAT_LABEL_LEN] DISC_INIT(gStatusLabels, TEXT);
 #ifdef VERSION_JP
-GlyphS D_800E0350_jp[2] DISC_INIT(D_800E0350_jp, TEXT);
-GlyphS D_800E0354_jp[4] DISC_INIT(D_800E0354_jp, TEXT);
+GlyphS gStatusUnits[2] DISC_INIT(gStatusUnits, TEXT);
+GlyphS gStatusUnitsRest[4] DISC_INIT(gStatusUnitsRest, TEXT);
 #endif
-GlyphS D_800E4780[4][RANK_LABEL_LEN] DISC_INIT(D_800E4780, TEXT);
-GlyphS D_800E47B0[4] DISC_INIT(D_800E47B0, TEXT);
-GlyphS D_800E47B8[8][GEAR_LABEL_LEN] DISC_INIT(D_800E47B8, TEXT);
+GlyphS gStatusHeadLabels[4][RANK_LABEL_LEN] DISC_INIT(gStatusHeadLabels, TEXT);
+GlyphS gStatusHeadUnits[4] DISC_INIT(gStatusHeadUnits, TEXT);
+GlyphS gGearLabels[8][GEAR_LABEL_LEN] DISC_INIT(gGearLabels, TEXT);
 /* The unit after each number of the gear panel. */
-GlyphS D_800E4848[8] DISC_INIT(D_800E4848, TEXT);
+GlyphS gGearUnits[8] DISC_INIT(gGearUnits, TEXT);
 /* The place of each number of the attribute panel. */
 DrawPos gStatusNumberPos[5] DISC_INIT(gStatusNumberPos, LAYOUT);
 /* The number of days of each month. */
 s16 gMonthDays[12] DISC_INIT(gMonthDays, STATS);
-const char *D_800E4884[16] DISC_INIT(D_800E4884, STRING);
+const char *gSaveNameDigits[16] DISC_INIT(gSaveNameDigits, STRING);
 /* The next three tables have one word for each place of the town. */
 /* The background picture (Tim_LoadBackground). */
 s32 gTownBackgrounds[8] DISC_INIT(gTownBackgrounds, SPRITE);
@@ -77,9 +77,9 @@ u16 gWagerNameOffsets[10][2] DISC_INIT(gWagerNameOffsets, LAYOUT);
 void (*gSmSceneFuncs[20])(void) DISC_INIT(gSmSceneFuncs, FUNCTIONS);
 /* The values of each wager opponent (Wager_PickOpponents). */
 u8 gWagerSpeciesTypes[10][4] DISC_INIT(gWagerSpeciesTypes, STATS);
-RECT D_800E4A8C[11] DISC_INIT(D_800E4A8C, SPRITE);
+RECT gTownPictureRects[11] DISC_INIT(gTownPictureRects, SPRITE);
 /* The attribute and the color of each box. */
-s32 D_800E4AE4[6][4] DISC_INIT(D_800E4AE4, COLOR);
+s32 gTownLightColors[6][4] DISC_INIT(gTownLightColors, COLOR);
 /* The place of each digit in the texture: 0 is u, and 2 is v. */
 u8 gDigitRects[10][4] DISC_INIT(gDigitRects, SPRITE);
 s16 gTownLabelSprites[8][6] DISC_INIT(gTownLabelSprites, LAYOUT);
@@ -89,19 +89,19 @@ s32 gTownPrevMasks[8][2] DISC_INIT(gTownPrevMasks, INPUT);
 s32 gTownPlacePos[9][3] DISC_INIT(gTownPlacePos, SPRITE);
 #ifndef VERSION_JP
 GlyphS gMonthNames[12][9] DISC_INIT(gMonthNames, NAMES);
-RECT D_800E4DB0[3] DISC_INIT(D_800E4DB0, SPRITE);
+RECT gHomePictureRects[3] DISC_INIT(gHomePictureRects, SPRITE);
 #endif
-GlyphS D_800E4DC8[6][RANK_TITLE_LEN] DISC_INIT(D_800E4DC8, TEXT);
+GlyphS gRankTitles[6][RANK_TITLE_LEN] DISC_INIT(gRankTitles, TEXT);
 #ifndef VERSION_JP
-GlyphS D_800E4E58[4][4] DISC_INIT(D_800E4E58, TEXT);
+GlyphS gRecordLabels[4][4] DISC_INIT(gRecordLabels, TEXT);
 #endif
-GlyphS D_800E4E78[BY_DISC(8, 4)] DISC_INIT(D_800E4E78, TEXT);
+GlyphS gGearNoneText[BY_DISC(8, 4)] DISC_INIT(gGearNoneText, TEXT);
 u8 gHomeMenuRects[7][4] DISC_INIT(gHomeMenuRects, SPRITE);
-Glyph D_800E4EA4[BY_DISC(40, 24)] DISC_INIT(D_800E4EA4, TEXT);
+Glyph gStorageSellText[BY_DISC(40, 24)] DISC_INIT(gStorageSellText, TEXT);
 /* The number of weapons of each class. */
 s32 gWeaponGroupSizes[3] DISC_INIT(gWeaponGroupSizes, STATS);
-u8 D_800E4F00[3][2] DISC_INIT(D_800E4F00, SPRITE);
-GlyphS D_800E4F08[12] DISC_INIT(D_800E4F08, TEXT);
+u8 gStorageGroupUv[3][2] DISC_INIT(gStorageGroupUv, SPRITE);
+GlyphS gStorageGlyphs[12] DISC_INIT(gStorageGlyphs, TEXT);
 /* The first weapon of each class. */
 s32 gWeaponGroupStarts[3] DISC_INIT(gWeaponGroupStarts, STATS);
 /* The number of reflectors of each class. */

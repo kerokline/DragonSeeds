@@ -47,7 +47,7 @@ void TownMap_Enter(s32 place) {
         gSave[0].unk238 &= ~1;
         Snd_LoadBgm(4);
         Snd_PlayBgm(0);
-        File_Load(D_8009D8D4, PS1_ADDR(0x80160000));
+        File_Load(gWeaponShopPicturesFile, PS1_ADDR(0x80160000));
         gSmScene.w = 0x10009;
         return;
     case 6:
@@ -57,7 +57,7 @@ void TownMap_Enter(s32 place) {
     case 3:
         Snd_LoadBgm(5);
         Snd_PlayBgm(0);
-        File_Load(D_8009D8E0, PS1_ADDR(0x80160000));
+        File_Load(gJunkShopPicturesFile, PS1_ADDR(0x80160000));
         next = 0x1000A;
         break;
     case 0:
@@ -66,7 +66,7 @@ void TownMap_Enter(s32 place) {
         gSave[0].unk238 &= ~1;
         Snd_LoadBgm(7);
         Snd_PlayBgm(0);
-        File_Load(D_8009D8EC, PS1_ADDR(0x80160000));
+        File_Load(gHomePicturesFile, PS1_ADDR(0x80160000));
         Tim_LoadBackground(gTownBackgrounds[0]);
         base = PS1_ADDR(0x80160000);
         Lzss_Decode(((s32 *)base)[2] + base, PS1_ADDR(0x80120000), 0);
@@ -89,7 +89,7 @@ void TownMap_Enter(s32 place) {
         base = PS1_ADDR(0x80160000);
         i = 0;
         Snd_PlayBgm(i);
-        File_Load(D_8009D8EC, base);
+        File_Load(gHomePicturesFile, base);
         Tim_LoadBackground(gTownBackgrounds[0]);
         Lzss_Decode(((s32 *)base)[2] + base, PS1_ADDR(0x80120000), 0);
         Tim_LoadAt(PS1_ADDR(0x80120000), 0x280, i, 0x2C0, 0x1F1);
@@ -97,14 +97,14 @@ void TownMap_Enter(s32 place) {
         for (; i < 3; i++) {
             base = PS1_ADDR(0x80160000);
             Lzss_Decode(((s32 *)base)[i + 3] + base, PS1_ADDR(0x80120000), 0);
-            Tim_LoadAt(PS1_ADDR(0x80120000), D_800E4DB0[i].x, D_800E4DB0[i].y, D_800E4DB0[i].w, D_800E4DB0[i].h);
+            Tim_LoadAt(PS1_ADDR(0x80120000), gHomePictureRects[i].x, gHomePictureRects[i].y, gHomePictureRects[i].w, gHomePictureRects[i].h);
             DrawSync(0);
             GsGetTimInfo(PS1_ADDR(0x80120004), &image);
             gTextures[i].mode = image.pmode;
-            gTextures[i].x = D_800E4DB0[i].x;
-            gTextures[i].y = D_800E4DB0[i].y;
-            gTextures[i].cx = D_800E4DB0[i].w;
-            gTextures[i].cy = D_800E4DB0[i].h;
+            gTextures[i].x = gHomePictureRects[i].x;
+            gTextures[i].y = gHomePictureRects[i].y;
+            gTextures[i].cx = gHomePictureRects[i].w;
+            gTextures[i].cy = gHomePictureRects[i].h;
         }
         next = 0x10002;
         break;
@@ -113,7 +113,7 @@ void TownMap_Enter(s32 place) {
         gSave[0].unk238 &= ~1;
         Snd_LoadBgm(3);
         Snd_PlayBgm(0);
-        File_Load(D_8009D8F8, PS1_ADDR(0x80160000));
+        File_Load(gLabPicturesFile, PS1_ADDR(0x80160000));
         gSmScene.w = 0x1000B;
         return;
     default:

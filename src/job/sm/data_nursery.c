@@ -6,8 +6,8 @@
 #define DISC_DATA "job/sm/data_nursery.h"
 #include "disc_data.h"
 
-DISC_CONST char D_8009FB9C[12] DISC_INIT(D_8009FB9C, FILES);
-DISC_CONST NurseryTypeNames D_8009FBA8 DISC_INIT(D_8009FBA8, NAMES);
+DISC_CONST char gNurseryLabPicturesFile[12] DISC_INIT(gNurseryLabPicturesFile, FILES);
+DISC_CONST NurseryTypeNames gNurseryTypeNames DISC_INIT(gNurseryTypeNames, NAMES);
 DISC_CONST u8 gBreedSpeciesRates[8][5] DISC_INIT(gBreedSpeciesRates, STATS);
 DISC_CONST s8 gBreedCategoryRates[10][5] DISC_INIT(gBreedCategoryRates, STATS);
 

@@ -14,7 +14,7 @@ void Snd_PlaySe(s32 arg0);
 typedef struct {
     s16 v[5];
 } Tail5;
-extern Tail5 D_8009C784_jp;
+extern Tail5 gJunkUnitTail;
 #endif
 
 /* US 0x800C8AEC */
@@ -27,7 +27,7 @@ void Item_RaiseStat(s16 *p, s16 a, s16 b) {
 #ifdef VERSION_JP
     /* JP writes the number into a text line, then a fixed tail of five
      * glyphs. The line slot moves with the record index (n / 5). */
-    Tail5 tail = D_8009C784_jp;
+    Tail5 tail = gJunkUnitTail;
 #endif
 
     f = ((p[0] + p[0] * 0.01 + 1.0) * 0.04) * (a + b * 0.01);

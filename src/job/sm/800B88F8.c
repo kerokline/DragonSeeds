@@ -31,7 +31,7 @@ void ForestFarewell_Run(void) {
 
     if (gSmScene.s.unk2 != 0) {
         Snd_LoadBgm(6);
-        File_Load(D_8009DE74, PS1_ADDR(0x80160000));
+        File_Load(gForestPicturesFile, PS1_ADDR(0x80160000));
         for (i = 14; i >= 0; i--) {
             D_8010D230[i] = 0;
         }
@@ -71,7 +71,7 @@ void ForestFarewell_Run(void) {
         gSave[0].unkC4A |= 0x10;
         gSceneState[1]++;
     case 3:
-        arg = D_800F37B4[D_8010D230[1]];
+        arg = gForestDepartedTexts[D_8010D230[1]];
         Dlg_DrawText(arg, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
@@ -87,7 +87,7 @@ void ForestFarewell_Run(void) {
         if (gFade.unk6 == 0) {
             gSceneState[1]++;
         }
-        arg = D_800F37B4[D_8010D230[1]];
+        arg = gForestDepartedTexts[D_8010D230[1]];
         Dlg_DrawText(arg, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         break;

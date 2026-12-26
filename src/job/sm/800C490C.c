@@ -6,7 +6,7 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 void Shop_DrawNumber(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
 /* JP draws the rows 8 pixels to the right, uses other sign glyphs and
- * other columns, and draws the name of D_800F6DF4 as wide glyphs. */
+ * other columns, and draws the name of gShopTypeNames as wide glyphs. */
 #ifdef VERSION_JP
 #define ROW_X 0x10
 #define COLS_1 34
@@ -49,7 +49,7 @@ void Shop_DrawGearStats(s32 arg0) {
     case 0:
         for (; i < 3; i++) {
             for (j = 0; j < 34; j++) {
-                Text_DrawGlyph(D_800F8780[i][j], j * 8 + ROW_X, i * 16 + 0xB0, 0x30000);
+                Text_DrawGlyph(gShopWeaponLabels[i][j], j * 8 + ROW_X, i * 16 + 0xB0, 0x30000);
             }
         }
         Shop_DrawNumber(gShopWeaponStats[(u8)id].power, 0x60, 0xB0, 0x80);
@@ -67,11 +67,11 @@ void Shop_DrawGearStats(s32 arg0) {
         }
 #ifdef VERSION_JP
         for (i = 0; i < gShopWeaponStats[(u8)id].type / 3 + 1; i++) {
-            Text_DrawGlyph(D_800F6DF4[gShopWeaponStats[(u8)id].type][i], i * 16 + 0x100, 0xB0, 0x30000);
+            Text_DrawGlyph(gShopTypeNames[gShopWeaponStats[(u8)id].type][i], i * 16 + 0x100, 0xB0, 0x30000);
         }
 #else
-        for (i = 0; D_800F6DF4[gShopWeaponStats[(u8)id].type][i] != 0 && i < 7; i++) {
-            Text_DrawGlyph(D_800F6DF4[gShopWeaponStats[(u8)id].type][i], i * 8 + 0xF8, 0xB0, 0x30000);
+        for (i = 0; gShopTypeNames[gShopWeaponStats[(u8)id].type][i] != 0 && i < 7; i++) {
+            Text_DrawGlyph(gShopTypeNames[gShopWeaponStats[(u8)id].type][i], i * 8 + 0xF8, 0xB0, 0x30000);
         }
 #endif
         Text_DrawGlyph(0x2F - (gShopWeaponStats[(u8)id].luck - 1) / 2, 0x68, 0xC0, 0x30000);
@@ -118,7 +118,7 @@ void Shop_DrawGearStats(s32 arg0) {
     case 1:
         for (; i < 3; i++) {
             for (j = 0; j < COLS_1; j++) {
-                Text_DrawGlyph(D_800F884C[i][j], j * 8 + ROW_X, i * 16 + 0xB0, 0x30000);
+                Text_DrawGlyph(gShopReflectorLabels[i][j], j * 8 + ROW_X, i * 16 + 0xB0, 0x30000);
             }
         }
         Shop_DrawNumber(gShopReflectorStats[(u8)id].charges, 0x60, 0xB0, 0x80);

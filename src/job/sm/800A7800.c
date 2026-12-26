@@ -102,7 +102,7 @@ void Rest_Run(void) {
     /* JP shows the date as numbers: year, month, and the two fields of
      * gSave, with no leading zero. */
     for (i = 0; i < 4; i++) {
-        Text_DrawGlyph(D_800E0318_jp[i], i * 32 + 0xB8, 0x10, 3);
+        Text_DrawGlyph(gDateUnits[i], i * 32 + 0xB8, 0x10, 3);
     }
     i = gSave[0].unk228[0];
     Num_SplitDigits(&i, buf);

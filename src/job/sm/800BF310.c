@@ -61,7 +61,7 @@ void Dragon_CalcDamageEvasion(s32 arg0, s32 arg1) {
             v = 999;
         }
         gSave[OWNER].unk320[slot].unk64 = v;
-        printf(D_8009E0BC);
+        printf(gGrowthAttackUpDebugText);
     }
     v = c * 25 / ((d + e + f) * 10);
     if (v < 0) {

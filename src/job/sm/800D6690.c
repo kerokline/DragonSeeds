@@ -6,7 +6,7 @@ void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
 /* US 0x800D6690 */
 void Lab_Explain(s32 *arg0) {
-    LabSteps tbl = D_8009FC80;
+    LabSteps tbl = gLabExplainSteps;
 
     if (*arg0 < 0) {
         if (gFade.unk6 != 0) {

@@ -27,13 +27,13 @@ void WeaponShop_Browse(void) {
         gShopMenuOpen = 0;
         gShopMenuFrames = 0;
         if (gSprites[7].x == 0) {
-            D_8010D294 = 0;
+            gWeaponSlideNeeded = 0;
         } else {
-            D_8010D294 = 1;
+            gWeaponSlideNeeded = 1;
             gShopSlideFrame = 0;
         }
     }
-    if (D_8010D294 != 0) {
+    if (gWeaponSlideNeeded != 0) {
         if (gShopSlideFrame < 16) {
             gShopSlideFrame++;
             WeaponShop_DrawStock(1);

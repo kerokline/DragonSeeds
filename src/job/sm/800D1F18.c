@@ -36,7 +36,7 @@ s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 /* JP has a one-glyph TYPE label, six-glyph names, one page of help text
  * and no CLOSE button here. OK and BACK also open the help and leave. */
 void Nursery_MakeDragon(void) {
-    NurseryTypeNames t = D_8009FBA8;
+    NurseryTypeNames t = gNurseryTypeNames;
     /* Nine values are written, but the retail array has eight. v[8] is in
      * the stack slot where this function saves $s0. */
     float v[STAT_SLOTS];
@@ -105,7 +105,7 @@ void Nursery_MakeDragon(void) {
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     /* In cases 4 and 5 retail has the glyphs of t.v[1] and t.v[2] (0x457
      * and 0x492) as numbers. A local const array could give that, but its
-     * rodata would not be at D_8009FBA8: two other tables are between it
+     * rodata would not be at gNurseryTypeNames: two other tables are between it
      * and the jump tables. */
     switch (gBreedSpecies & 7) {
     case 0:
@@ -416,7 +416,7 @@ void Nursery_MakeDragon(void) {
 }
 #else
 void Nursery_MakeDragon(void) {
-    NurseryTypeNames t = D_8009FBA8;
+    NurseryTypeNames t = gNurseryTypeNames;
     /* Nine values are written, but the retail array has eight. v[8] is in
      * the stack slot where this function saves $s0. */
     float v[STAT_SLOTS];

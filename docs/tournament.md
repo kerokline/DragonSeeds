@@ -531,10 +531,10 @@ Globals and proposed C types:
 | `gTournamentOpponentStats`, `gWdcOpponentStats` | 16-byte rows: `s16` at 0 to `0xA`, `u8` at `0xC`, `s16` at `0xE` |
 | `gWdcOpponents` | `s16[6][2][4]` |
 | `gTournamentStatSpread` | `s16[4][8]` |
-| `gTournamentLossDivisors`, `D_800F1334` | `u8[4]` |
+| `gTournamentLossDivisors`, `gTournamentArenas` | `u8[4]` |
 | `gModelForms` | `u8[12][6]` |
 | `gWeaponStats`, `gReflectorStats` | the 12-byte `Tbl` of `800BF310.c`, read as bytes at 2, 4 and `0xA` |
-| `D_800EEF60`, `D_800EC084`, `D_800ECB60`, `D_800EC404`, `D_800EB3F8`, `D_800F0008`, `D_800F0AFC` | `u16 *[]` (pointer tables of lines) |
+| `gTournamentCommentTexts`, `gTournamentRefusedTexts`, `gTournamentRankTexts`, `gTournamentChampionTexts`, `gTournamentGreetTexts`, `gWdcFirstEventTexts`, `gWdcSecondEventTexts` | `u16 *[]` (pointer tables of lines) |
 | `gTournamentMapPos` | `s8[][2]` |
 
 Look-alike matched code to start from:

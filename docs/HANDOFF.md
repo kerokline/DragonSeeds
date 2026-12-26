@@ -147,11 +147,13 @@ the result in the doc it belongs to.
    one file or more, so it cannot prove a join. Join them only with other evidence.
 6. **Name the objects that remain.** Every game function has a name
    ([`names.md`](names.md)). The main members of `DragonRec` have names too.
-   - VM (60), TM (52), CM (25) and O1 (6) have objects with no name. In SM
-     about 670 remain, and about 410 of them are single text lines that a
-     pointer table reads. VS (132) and DM (31) are done: the objects that
-     remain have no clear role ([`names.md`](names.md), "Names of the VS
-     and DM pass").
+   - VM (60), TM (52) and O1 (6) have objects with no name. VS (132), DM
+     (31), CM (6) and SM (491) are done: the objects that remain have no
+     clear role, or are one of the 409 single text lines of SM that a named
+     pointer table reads ([`names.md`](names.md), "Names of the VS and DM
+     pass" and "Names of the CM and SM pass").
+   - Two exe objects that SM code reads have no name: `D_80088500` and
+     `D_80092158`.
    - The members of `DragonRec` with evidence but no name: the battle counts
      (`unk2C`), the values (`unk36` to `unk48`) and the growth rates
      ([`breeding.md`](breeding.md), "The dragon record").

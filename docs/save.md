@@ -99,7 +99,7 @@ Then it sets the command in `gCardPort[port].unk1C` (the port record is
 | Case | Name | Command | `unk24` | Debug print |
 |---|---|---|---|---|
 | The session record `0x80086360 + 0x40` is 0 | the name at `0x80086360 + 0x4C` | 2 | 0 | |
-| `D_8010D1F0` is 0 | the name at `0x80086360 + 0x4C` | 1 | 8 | `"NEW CONT\n"` |
+| `gSaveNeedsName` is 0 | the name at `0x80086360 + 0x4C` | 1 | 8 | `"NEW CONT\n"` |
 | other | a new name (below) | 1 | 8 | `"NEW NEW\n"` |
 
 The last-but-one column, `unk24`, is the start value of the result word of the
@@ -158,8 +158,8 @@ Read so far:
 
 | State | Address | What it does |
 |---|---|---|
-| setup | `0x800A8334` | Clear `D_8010D230[0..14]`, set the sprites, copy the 12 bytes to `0xFE3`, set both `gCardPort[n].unk1C` to 8, copy `D_800863A0` to `D_8010D1F0` |
-| 0 | `0x800A856C` | Put `D_8010D1F0` back in `D_800863A0`, clear the request port |
+| setup | `0x800A8334` | Clear `D_8010D230[0..14]`, set the sprites, copy the 12 bytes to `0xFE3`, set both `gCardPort[n].unk1C` to 8, copy `D_800863A0` to `gSaveNeedsName` |
+| 0 | `0x800A856C` | Put `gSaveNeedsName` back in `D_800863A0`, clear the request port |
 | 5, 7, 9, 11, 13, 21, 35, 37, 39, 41 | | Call `Card_Update` and wait for the card |
 | 7 | `0x800A8794` | Compare the names in the directory with the loaded file name (`D_800863AC`) and with `"BASLUS-00734"`. It has nine stores to the state word, and five of them store 0 |
 | 10 | `0x800A8F4C` | Build the header, select the name and command, compute the checksum, and start the write |

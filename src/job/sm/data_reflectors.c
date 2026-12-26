@@ -6,4 +6,4 @@
 #define DISC_DATA "job/sm/data_reflectors.h"
 #include "disc_data.h"
 
-DISC_CONST char D_8009D950[13] DISC_INIT(D_8009D950, FILES);
+DISC_CONST char gReflectorStoragePicturesFile[13] DISC_INIT(gReflectorStoragePicturesFile, FILES);

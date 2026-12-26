@@ -18,11 +18,11 @@ void Town_Load(void) {
     s32 ofs;
     u8 *dst;
 
-    printf(D_8009D894);
+    printf(gTownLoadDebugText);
     if (gSmScene.s.unk2 != 0) {
         FntLoad(0x380, 0x100);
         SetDumpFnt(FntOpen(0x10 - gScreenCenterX, 0x10 - gScreenCenterY, 0x100, 0xC8, 0, 0x200));
-        File_Load(D_8009D898, PS1_ADDR(0x80160000));
+        File_Load(gTownPicturesFile, PS1_ADDR(0x80160000));
         for (i = 0; i < 3; i++) {
             base = PS1_ADDR(0x80160000);
             ofs = ((s32 *)(base + 4))[i];
@@ -36,7 +36,7 @@ void Town_Load(void) {
             base = PS1_ADDR(0x80160000);
             ofs = ((s32 *)(base + 4))[i];
             Lzss_Decode(ofs + base, PS1_ADDR(0x80120000), 0);
-            Tim_LoadAt(PS1_ADDR(0x80120000), D_800E4A8C[i].x, D_800E4A8C[i].y, D_800E4A8C[i].w, D_800E4A8C[i].h);
+            Tim_LoadAt(PS1_ADDR(0x80120000), gTownPictureRects[i].x, gTownPictureRects[i].y, gTownPictureRects[i].w, gTownPictureRects[i].h);
             DrawSync(0);
         }
         gSmScene.s.unk2 = 0;

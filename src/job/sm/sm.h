@@ -422,46 +422,46 @@ void Nursery_MakeDragon(void);
 
 /* ------------------------------------------------------ data_entry.c */
 
-extern DISC_CONST char D_8009D718[NAME_CHARS_1][4];
-extern DISC_CONST char D_8009D7E8[NAME_CHARS_2][4];
-extern DISC_CONST char D_8009D894[4];
-extern DISC_CONST char D_8009D898[10];
-extern DISC_CONST char D_8009D8A4[12];
-extern DISC_CONST char D_8009D8B0[12];
+extern DISC_CONST char gNameChars[NAME_CHARS_1][4];
+extern DISC_CONST char gNameCharsBlank[NAME_CHARS_2][4];
+extern DISC_CONST char gTownLoadDebugText[4];
+extern DISC_CONST char gTownPicturesFile[10];
+extern DISC_CONST char gTownMapPicturesFile[12];
+extern DISC_CONST char gTownMapGearDebugFormat[12];
 
 /* ------------------------------------------------------ data_scene.c */
 
-extern DISC_CONST char D_8009D8D4[12];
-extern DISC_CONST char D_8009D8E0[12];
-extern DISC_CONST char D_8009D8EC[12];
-extern DISC_CONST char D_8009D8F8[12];
+extern DISC_CONST char gWeaponShopPicturesFile[12];
+extern DISC_CONST char gJunkShopPicturesFile[12];
+extern DISC_CONST char gHomePicturesFile[12];
+extern DISC_CONST char gLabPicturesFile[12];
 
 /* ---------------------------------------------------- data_weapons.c */
 
-extern DISC_CONST char D_8009D928[13];
+extern DISC_CONST char gWeaponStoragePicturesFile[13];
 
 /* ------------------------------------------------- data_reflectors.c */
 
-extern DISC_CONST char D_8009D950[13];
+extern DISC_CONST char gReflectorStoragePicturesFile[13];
 
 /* ------------------------------------------------------ data_ranks.c */
 
-extern DISC_CONST char D_8009D978[13];
+extern DISC_CONST char gRecordsPicturesFile[13];
 
 /* ------------------------------------------------------- data_save.c */
 
-extern DISC_CONST char D_8009D9E8[13] DISC_ALIGNED;
-extern DISC_CONST char D_8009D9F8[SAVE_TITLE_SIZE] DISC_ALIGNED;
+extern DISC_CONST char gSaveFilePrefix[13] DISC_ALIGNED;
+extern DISC_CONST char gSaveTitleStart[SAVE_TITLE_SIZE] DISC_ALIGNED;
 #ifdef VERSION_JP
-extern DISC_CONST char D_8009C07C_jp[19];
+extern DISC_CONST char gSaveTitleEnd[19];
 #endif
-extern DISC_CONST char D_8009DA14[6];
-extern DISC_CONST char D_8009DA1C[10];
-extern DISC_CONST char D_8009DA28[4];
-extern DISC_CONST char D_8009DA2C[4];
-extern DISC_CONST char D_8009DA30[9];
-extern DISC_CONST char D_8009DA3C[11];
-extern DISC_CONST char D_8009DA48[10];
+extern DISC_CONST char gSaveContinueDebugText[6];
+extern DISC_CONST char gSaveNewContinueDebugText[10];
+extern DISC_CONST char gSaveFileNameFormat[4];
+extern DISC_CONST char gSaveNameCountFormat[4];
+extern DISC_CONST char gSaveNewNewDebugText[9];
+extern DISC_CONST char gSaveSumFormat[11];
+extern DISC_CONST char gSaveDeleteFailedDebugText[10];
 extern GlyphS D_800E4F44[3][SAVE_MSG_COLS];
 extern GlyphS D_800E4FD4[3][SAVE_MSG_COLS];
 extern GlyphS D_800E5064[3][SAVE_MSG_COLS];
@@ -480,17 +480,17 @@ extern GlyphS D_800E5724[3][SAVE_MSG_COLS];
 extern GlyphS D_800E57B4[3][SAVE_MSG_COLS];
 extern GlyphS D_800E5844[3][SAVE_MSG_COLS];
 extern GlyphS D_800E58D4[3][SAVE_MSG_COLS];
-extern GlyphS D_800E5964[3][SAVE_COLS];
-extern GlyphS D_800E59E8[2][SAVE_COLS];
-extern GlyphS D_800E5A40[3][SAVE_COLS];
-extern GlyphS D_800E5AC4[2][SAVE_COLS];
+extern GlyphS gSaveNoSpaceText[3][SAVE_COLS];
+extern GlyphS gSavePickFileText[2][SAVE_COLS];
+extern GlyphS gSaveOverwriteText[3][SAVE_COLS];
+extern GlyphS gSaveOverwriteKeepCardText[2][SAVE_COLS];
 extern GlyphS *gSaveMessageTexts[18];
-extern GlyphS D_800E5B64[2][SAVE_COLS];
-extern GlyphS D_800E5BBC[8];
+extern GlyphS gSaveKeepCardText[2][SAVE_COLS];
+extern GlyphS gSaveSlotLabel[8];
 
 /* ------------------------------------------------------ data_wager.c */
 
-extern DISC_CONST char D_8009DBEC[12];
+extern DISC_CONST char gWagerPicturesFile[12];
 extern GlyphS D_800E5BCC[BY_DISC(22, 34)][DLG_COLS];
 extern GlyphS D_800E5F10[BY_DISC(14, 7)][DLG_COLS];
 extern GlyphS D_800E6124[BY_DISC(10, 7)][DLG_COLS];
@@ -503,8 +503,8 @@ extern GlyphS D_800E6680[4][DLG_COLS];
 extern GlyphS D_800E6718[7][DLG_COLS];
 extern GlyphS D_800E6824[BY_DISC(13, 37)][DLG_COLS];
 extern GlyphS D_800E6A14[BY_DISC(10, 7)][DLG_COLS];
-extern GlyphS *D_800E6B90[15];
-extern GlyphS D_800E6BCC[4][DLG_COLS];
+extern GlyphS *gWagerGreetTexts[15];
+extern GlyphS gWagerPickText[4][DLG_COLS];
 extern GlyphS D_800E6C64[4][DLG_COLS];
 extern GlyphS D_800E6CFC[4][DLG_COLS];
 extern GlyphS D_800E6D94[4][DLG_COLS];
@@ -525,7 +525,7 @@ extern GlyphS D_800E75E4[4][DLG_COLS];
 extern GlyphS D_800E767C[4][DLG_COLS];
 extern GlyphS D_800E7714[4][DLG_COLS];
 extern GlyphS D_800E77AC[4][DLG_COLS];
-extern GlyphS *D_800E7844[20];
+extern GlyphS *gWagerTauntTexts[20];
 extern GlyphS D_800E7894[4][DLG_COLS];
 extern GlyphS D_800E792C[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800E7A38[4][DLG_COLS];
@@ -546,7 +546,7 @@ extern GlyphS D_800E8288[4][DLG_COLS];
 extern GlyphS D_800E8320[4][DLG_COLS];
 extern GlyphS D_800E83B8[4][DLG_COLS];
 extern GlyphS D_800E8450[4][DLG_COLS];
-extern GlyphS *D_800E84E8[20];
+extern GlyphS *gWagerChallengeTexts[20];
 extern GlyphS D_800E8538[4][DLG_COLS];
 extern GlyphS D_800E85D0[4][DLG_COLS];
 extern GlyphS D_800E8668[4][DLG_COLS];
@@ -567,7 +567,7 @@ extern GlyphS D_800E8F2C[4][DLG_COLS];
 extern GlyphS D_800E8FC4[4][DLG_COLS];
 extern GlyphS D_800E905C[4][DLG_COLS];
 extern GlyphS D_800E90F4[4][DLG_COLS];
-extern GlyphS *D_800E918C[20];
+extern GlyphS *gWagerWinTexts[20];
 extern GlyphS D_800E91DC[4][DLG_COLS];
 extern GlyphS D_800E9274[4][DLG_COLS];
 extern GlyphS D_800E930C[BY_DISC(5, 4)][DLG_COLS];
@@ -588,7 +588,7 @@ extern GlyphS D_800E9B84[4][DLG_COLS];
 extern GlyphS D_800E9C1C[4][DLG_COLS];
 extern GlyphS D_800E9CB4[4][DLG_COLS];
 extern GlyphS D_800E9D4C[4][DLG_COLS];
-extern GlyphS *D_800E9DE4[20];
+extern GlyphS *gWagerLossTexts[20];
 extern GlyphS D_800E9E34[4][DLG_COLS];
 extern GlyphS D_800E9ECC[4][DLG_COLS];
 extern GlyphS D_800E9F64[4][DLG_COLS];
@@ -596,47 +596,47 @@ extern GlyphS D_800E9FFC[4][DLG_COLS];
 extern GlyphS D_800EA094[4][DLG_COLS];
 extern GlyphS D_800EA12C[4][DLG_COLS];
 extern GlyphS D_800EA1C4[7][DLG_COLS];
-extern GlyphS *D_800EA2D0[7];
-extern GlyphS D_800EA2EC[4][DLG_COLS];
-extern GlyphS D_800EA384[BY_DISC(34, 37)][DLG_COLS];
-extern u8 D_800EA890[3][4];
+extern GlyphS *gWagerAfterTexts[7];
+extern GlyphS gWagerLeaveText[4][DLG_COLS];
+extern GlyphS gWagerRulesText[BY_DISC(34, 37)][DLG_COLS];
+extern u8 gWagerMenuUv[3][4];
 extern s32 gWagerStakes[3][2];
 extern u8 gWagerSpecies[10];
-extern GlyphS D_800EA8C0[3][WAGER_LABEL_LEN];
+extern GlyphS gWagerLabels[3][WAGER_LABEL_LEN];
 
 /* ------------------------------------------------- data_tournament.c */
 
-extern DISC_CONST char D_8009DCB0[8];
-extern DISC_CONST char D_8009DCB8[12];
-extern DISC_CONST char D_8009DCC4[8];
-extern DISC_CONST char D_8009DCCC[10];
+extern DISC_CONST char gWagerPickedDebugText[8];
+extern DISC_CONST char gTournamentPicturesFile[12];
+extern DISC_CONST char gTournamentChampionDebugFormat[8];
+extern DISC_CONST char gTournamentModelDebugFormat[10];
 extern u8 gWagerStrengths[3][2];
-extern GlyphS D_800EA8F4[BY_DISC(13, 16)][DLG_COLS];
-extern GlyphS D_800EAAE4[BY_DISC(43, 40)][DLG_COLS];
+extern GlyphS gTournamentFirstText[BY_DISC(13, 16)][DLG_COLS];
+extern GlyphS gTournamentIntroText[BY_DISC(43, 40)][DLG_COLS];
 extern GlyphS D_800EB148[4][DLG_COLS];
 extern GlyphS D_800EB1E0[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800EB2EC[BY_DISC(7, 4)][DLG_COLS];
-extern GlyphS *D_800EB3F8[3];
-extern GlyphS D_800EB404[4][DLG_COLS];
-extern GlyphS D_800EB49C[4][DLG_COLS];
-extern GlyphS D_800EB534[BY_DISC(47, 46)][DLG_COLS];
+extern GlyphS *gTournamentGreetTexts[3];
+extern GlyphS gTournamentMenuText[4][DLG_COLS];
+extern GlyphS gTournamentLeaveText[4][DLG_COLS];
+extern GlyphS gTournamentRulesText[BY_DISC(47, 46)][DLG_COLS];
 extern GlyphS D_800EBC30[4][DLG_COLS];
 extern GlyphS D_800EBCC8[4][DLG_COLS];
 extern GlyphS D_800EBD60[7][DLG_COLS];
 extern GlyphS D_800EBE6C[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800EBF78[7][DLG_COLS];
-extern GlyphS *D_800EC084[5];
+extern GlyphS *gTournamentRefusedTexts[5];
 extern GlyphS D_800EC098[BY_DISC(13, 7)][DLG_COLS];
 extern GlyphS D_800EC288[BY_DISC(10, 7)][DLG_COLS];
-extern GlyphS *D_800EC404[4];
-extern GlyphS D_800EC414[BY_DISC(10, 7)][DLG_COLS];
+extern GlyphS *gTournamentChampionTexts[4];
+extern GlyphS gTournamentRankPickText[BY_DISC(10, 7)][DLG_COLS];
 extern GlyphS D_800EC590[7][DLG_COLS];
 extern GlyphS D_800EC69C[BY_DISC(4, 7)][DLG_COLS];
 extern GlyphS D_800EC734[7][DLG_COLS];
 extern GlyphS D_800EC840[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800EC94C[4][DLG_COLS];
 extern GlyphS D_800EC9E4[BY_DISC(10, 4)][DLG_COLS];
-extern GlyphS *D_800ECB60[7];
+extern GlyphS *gTournamentRankTexts[7];
 extern GlyphS D_800ECB7C[4][DLG_COLS];
 extern GlyphS D_800ECC14[4][DLG_COLS];
 extern GlyphS D_800ECCAC[BY_DISC(7, 4)][DLG_COLS];
@@ -684,9 +684,9 @@ extern GlyphS D_800EED24[BY_DISC(4, 7)][DLG_COLS];
 extern GlyphS D_800EEDBC[BY_DISC(4, 7)][DLG_COLS];
 extern GlyphS D_800EEE54[BY_DISC(4, 7)][DLG_COLS];
 extern GlyphS D_800EEEEC[BY_DISC(3, 6)][DLG_COLS];
-extern GlyphS *D_800EEF60[56];
+extern GlyphS *gTournamentCommentTexts[56];
 extern DlgMarks gTournamentMapPos[56];
-extern GlyphS D_800EF0B0[8][DLG_COLS];
+extern GlyphS gTournamentGoodLuckText[8][DLG_COLS];
 extern GlyphS D_800EF1E0[BY_DISC(7, 16)][DLG_COLS];
 extern GlyphS D_800EF2EC[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800EF3F8[4][DLG_COLS];
@@ -698,13 +698,13 @@ extern GlyphS D_800EF84C[7][DLG_COLS];
 extern GlyphS D_800EF958[4][DLG_COLS];
 extern GlyphS D_800EF9F0[4][DLG_COLS];
 extern GlyphS D_800EFA88[BY_DISC(13, 34)][DLG_COLS];
-extern GlyphS D_800EFC78[BY_DISC(4, 7)][DLG_COLS];
+extern GlyphS gWdcFirstEventWinText[BY_DISC(4, 7)][DLG_COLS];
 extern GlyphS D_800EFD10[BY_DISC(4, 7)][DLG_COLS];
 extern GlyphS D_800EFDA8[BY_DISC(4, 10)][DLG_COLS];
 extern GlyphS D_800EFE40[BY_DISC(4, 7)][DLG_COLS];
 extern GlyphS D_800EFED8[BY_DISC(4, 7)][DLG_COLS];
-extern GlyphS D_800EFF70[BY_DISC(4, 7)][DLG_COLS];
-extern GlyphS *D_800F0008[15];
+extern GlyphS gWdcFirstEventLossText[BY_DISC(4, 7)][DLG_COLS];
+extern GlyphS *gWdcFirstEventTexts[15];
 extern GlyphS D_800F0044[BY_DISC(4, 13)][DLG_COLS];
 extern GlyphS D_800F00DC[BY_DISC(10, 31)][DLG_COLS];
 extern GlyphS D_800F0258[BY_DISC(7, 10)][DLG_COLS];
@@ -717,14 +717,14 @@ extern GlyphS D_800F0828[7][DLG_COLS];
 extern GlyphS D_800F0934[BY_DISC(4, 7)][DLG_COLS];
 extern GlyphS D_800F09CC[BY_DISC(4, 7)][DLG_COLS];
 extern GlyphS D_800F0A64[BY_DISC(4, 7)][DLG_COLS];
-extern GlyphS *D_800F0AFC[15];
+extern GlyphS *gWdcSecondEventTexts[15];
 #ifdef VERSION_JP
-extern DlgMarks D_800E9CD8_jp[4];
+extern DlgMarks gWdcSecondEventMarks[4];
 extern GlyphS D_800E9CE0_jp[8][DLG_COLS];
 #endif
-extern u8 D_800F0B38[3][4];
-extern PanelSprite D_800F0B44[2];
-extern u8 D_800F0B54[BY_DISC(52, 51)][4];
+extern u8 gTournamentMenuUv[3][4];
+extern PanelSprite gTournamentPanelSprites[2];
+extern u8 gTournamentPanelRects[BY_DISC(52, 51)][4];
 extern s16 gTournamentPrizes[4][5];
 extern u8 gOpponentNamePlaces[10][6];
 extern u8 gTournamentClassPlaces[4][2];
@@ -734,13 +734,13 @@ extern s16 gWdcOpponents[6][8];
 extern OpponentStats gTournamentOpponentStats[45];
 extern OpponentStats gWdcOpponentStats[6];
 extern s16 gTournamentStatSpread[4][8];
-extern u8 D_800F1334[44];
+extern u8 gTournamentArenas[44];
 /* The WDC bout reads row 5 of a table of 4 rows. The number is in the object after the table,
    which a host can put in another place. */
 #ifdef PSX
 #define WDC_WEIGHT_SPREAD gTournamentStatSpread[5][1]
 #else
-#define WDC_WEIGHT_SPREAD ((s16)(D_800F1334[18] | D_800F1334[19] << 8))
+#define WDC_WEIGHT_SPREAD ((s16)(gTournamentArenas[18] | gTournamentArenas[19] << 8))
 #endif
 /* Wager_Run writes two colors of gSprites[13] to [15], and the array has 10 entries. On the PS1
    that place is in the list of the card files (US), or in the table of contents of the disc
@@ -757,57 +757,57 @@ extern u8 gReflectorTiers[8][2];
 
 /* ----------------------------------------------------- data_forest.c */
 
-extern DISC_CONST char D_8009DE64[6];
-extern DISC_CONST char D_8009DE6C[6];
-extern DISC_CONST char D_8009DE74[12];
+extern DISC_CONST char gGearWeaponLevelFormat[6];
+extern DISC_CONST char gGearReflectorLevelFormat[6];
+extern DISC_CONST char gForestPicturesFile[12];
 extern GlyphS D_800F1390[BY_DISC(7, 22)][DLG_COLS];
 extern GlyphS D_800F149C[4][DLG_COLS];
 extern GlyphS D_800F1534[BY_DISC(10, 7)][DLG_COLS];
 extern GlyphS D_800F16B0[7][DLG_COLS];
 extern GlyphS D_800F17BC[BY_DISC(10, 7)][DLG_COLS];
-extern GlyphS *D_800F1938[5];
-extern GlyphS D_800F194C[BY_DISC(16, 10)][DLG_COLS];
-extern GlyphS D_800F1BAC[4][DLG_COLS];
-extern GlyphS D_800F1C44[4][DLG_COLS];
-extern GlyphS D_800F1CDC[4][DLG_COLS];
-extern GlyphS D_800F1D74[BY_DISC(3, 4)][DLG_COLS];
-/* Dlg_DrawText reads the first glyph of the next page. The US text D_800F1D74 has one page and
+extern GlyphS *gForestGreetTexts[5];
+extern GlyphS gForestReleaseText[BY_DISC(16, 10)][DLG_COLS];
+extern GlyphS gForestReleasedText[4][DLG_COLS];
+extern GlyphS gForestReleaseCancelText[4][DLG_COLS];
+extern GlyphS gForestLeaveText[4][DLG_COLS];
+extern GlyphS gForestTopicText[BY_DISC(3, 4)][DLG_COLS];
+/* Dlg_DrawText reads the first glyph of the next page. The US text gForestTopicText has one page and
    no row after it. The PS1 reads the two bytes between it and the next object, which are 0. A
    host can have other bytes there. */
 #if defined(PSX) || defined(VERSION_JP)
 #define DLG_NEXT_PAGE(text, at) (text)[at]
 #else
 #define DLG_NEXT_PAGE(text, at) \
-    ((const void *)&(text)[at] == (const void *)(D_800F1D74 + 3) ? 0 : (text)[at])
+    ((const void *)&(text)[at] == (const void *)(gForestTopicText + 3) ? 0 : (text)[at])
 #endif
 extern GlyphS D_800F1DE8[BY_DISC(58, 52)][DLG_COLS];
 extern GlyphS D_800F2684[22][DLG_COLS];
 extern GlyphS D_800F29C8[BY_DISC(31, 28)][DLG_COLS];
 extern GlyphS D_800F2E64[BY_DISC(25, 22)][DLG_COLS];
-extern GlyphS *D_800F321C[4];
-extern GlyphS D_800F322C[4][DLG_COLS];
-extern GlyphS D_800F32C4[4][DLG_COLS];
-extern GlyphS D_800F335C[4][DLG_COLS];
-extern GlyphS D_800F33F4[BY_DISC(7, 10)][DLG_COLS];
-extern u8 D_800F3500[4][4];
-extern u8 D_800F3510[3][4];
-extern u8 D_800F351C[3][4];
-extern u8 D_800F3528[2][4];
+extern GlyphS *gForestTopicTexts[4];
+extern GlyphS gForestWildIntroText[4][DLG_COLS];
+extern GlyphS gForestWildPickText[4][DLG_COLS];
+extern GlyphS gForestWildConfirmText[4][DLG_COLS];
+extern GlyphS gForestWildCaughtText[BY_DISC(7, 10)][DLG_COLS];
+extern u8 gForestMenuUv0[4][4];
+extern u8 gForestMenuUv1[3][4];
+extern u8 gForestMenuUv2[3][4];
+extern u8 gForestMenuUv3[2][4];
 extern u8 (*gForestMenuLists[4])[4];
 extern s32 gForestMenuCounts[4];
 extern s32 gForestMenuActions[4][4];
-extern u8 D_800F3590[4][4];
+extern u8 gForestTopicMenuUv[4][4];
 extern GlyphS D_800F35A0[BY_DISC(10, 31)][DLG_COLS];
 extern GlyphS D_800F371C[BY_DISC(4, 7)][DLG_COLS];
-extern GlyphS *D_800F37B4[2];
+extern GlyphS *gForestDepartedTexts[2];
 
 /* --------------------------------------------------- data_training.c */
 
-extern DISC_CONST char D_8009DF50[12];
-extern DISC_CONST char D_8009DF5C[10];
-extern DISC_CONST char D_8009DF68[4];
-extern DISC_CONST char D_8009DF6C[4];
-extern GlyphS D_800F37BC[BY_DISC(13, 10)][DLG_COLS];
+extern DISC_CONST char gTrainingPicturesFile[12];
+extern DISC_CONST char gTrainingProgramPicturesFile[10];
+extern DISC_CONST char gTrainingGrowDebugText[4];
+extern DISC_CONST char gTrainingNoGrowDebugText[4];
+extern GlyphS gTrainingFirstText[BY_DISC(13, 10)][DLG_COLS];
 extern GlyphS D_800F39AC[4][DLG_COLS];
 extern GlyphS D_800F3A44[BY_DISC(19, 13)][DLG_COLS];
 extern GlyphS D_800F3D18[10][DLG_COLS];
@@ -824,20 +824,20 @@ extern GlyphS D_800F4788[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800F4894[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800F49A0[7][DLG_COLS];
 extern GlyphS D_800F4AAC[BY_DISC(10, 7)][DLG_COLS];
-extern GlyphS *D_800F4C28[16];
+extern GlyphS *gTrainingGreetTexts[16];
 extern DlgMarks gTrainingMapPos[16];
-extern GlyphS D_800F4C88[4][DLG_COLS];
-extern GlyphS D_800F4D20[4][DLG_COLS];
-extern GlyphS D_800F4DB8[BY_DISC(10, 16)][DLG_COLS];
+extern GlyphS gTrainingMenuText[4][DLG_COLS];
+extern GlyphS gTrainingLeaveText[4][DLG_COLS];
+extern GlyphS gTrainingRulesText[BY_DISC(10, 16)][DLG_COLS];
 extern GlyphS D_800F4F34[4][DLG_COLS];
 extern GlyphS D_800F4FCC[4][DLG_COLS];
 extern GlyphS D_800F5064[4][DLG_COLS];
 extern GlyphS D_800F50FC[4][DLG_COLS];
-extern GlyphS *D_800F5194[7];
+extern GlyphS *gTrainingFeeTexts[7];
 extern GlyphS D_800F51B0[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800F52BC[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800F53C8[BY_DISC(13, 4)][DLG_COLS];
-extern GlyphS *D_800F55B8[3];
+extern GlyphS *gTrainingProgramRulesTexts[3];
 #ifndef VERSION_JP
 extern GlyphS D_800F55C4[4][DLG_COLS];
 extern GlyphS D_800F565C[4][DLG_COLS];
@@ -860,9 +860,9 @@ extern GlyphS D_800ED99C_jp[4][DLG_COLS];
 extern GlyphS D_800EDA04_jp[4][DLG_COLS];
 extern GlyphS D_800EDA6C_jp[25][DLG_COLS];
 #endif
-extern GlyphS *D_800F6644[9];
-extern GlyphS D_800F6668[3][DLG_COLS];
-extern GlyphS D_800F66DC[4][DLG_COLS];
+extern GlyphS *gTrainingProgramTexts[9];
+extern GlyphS gTrainingResultWaitText[3][DLG_COLS];
+extern GlyphS gTrainingResultText[4][DLG_COLS];
 extern GlyphS D_800F6774[4][DLG_COLS];
 extern GlyphS D_800F680C[4][DLG_COLS];
 extern GlyphS D_800F68A4[4][DLG_COLS];
@@ -871,29 +871,29 @@ extern GlyphS D_800F69D4[4][DLG_COLS];
 extern GlyphS D_800F6A6C[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800F6B78[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800F6C84[BY_DISC(5, 3)][DLG_COLS];
-extern GlyphS *D_800F6D44[8];
-extern u8 D_800F6D64[3][4];
-extern u8 D_800F6D70[3][4];
-extern u8 D_800F6D7C[3][4];
+extern GlyphS *gTrainingCommentTexts[8];
+extern u8 gTrainingMenuUv[3][4];
+extern u8 gTrainingProgramMenuUv[3][4];
+extern u8 gTrainingStartMenuUv[3][4];
 extern s32 gTrainingFees[7];
 extern RECT gTrainingTimRects[10];
 
 /* ----------------------------------------------------- data_growth.c */
 
-extern DISC_CONST NameString D_8009E050;
-extern DISC_CONST char D_8009E070[7];
-extern DISC_CONST char D_8009E078[8];
-extern DISC_CONST char D_8009E080[8];
-extern DISC_CONST char D_8009E088[20];
-extern DISC_CONST char D_8009E09C[19];
-extern DISC_CONST char D_8009E0B0[12];
-extern DISC_CONST char D_8009E0BC[9];
+extern DISC_CONST NameString gBlankNameString;
+extern DISC_CONST char gGrowthAgeDebugFormat[7];
+extern DISC_CONST char gGrowthPath0DebugText[8];
+extern DISC_CONST char gGrowthPath3DebugText[8];
+extern DISC_CONST char gGrowthOddsDebugFormat[20];
+extern DISC_CONST char gGrowthDepartEndDebugText[19];
+extern DISC_CONST char gGrowthDepartStageDebugText[12];
+extern DISC_CONST char gGrowthAttackUpDebugText[9];
 
 /* ------------------------------------------------------- data_shop.c */
 
 extern DISC_CONST u8 gShopWeaponPicBase[4];
 extern DISC_CONST u8 gShopReflectorPicBase[4];
-extern GlyphS D_800F6DF4[4][TYPE_NAME_LEN];
+extern GlyphS gShopTypeNames[4][TYPE_NAME_LEN];
 extern GlyphS gShopWeaponNames[100][GEAR_NAME_LEN];
 extern GlyphS gShopReflectorNames[78][GEAR_NAME_LEN];
 extern WeaponStats gShopWeaponStats[101];
@@ -902,8 +902,8 @@ extern u8 gWeaponShopSale;
 extern u8 gShopGearKind;
 extern u8 gShopWeaponStock[3][8];
 extern u8 gShopReflectorStock[3][8];
-extern GlyphS D_800F8780[3][34];
-extern GlyphS D_800F884C[3][GEAR_LINE_LEN];
+extern GlyphS gShopWeaponLabels[3][34];
+extern GlyphS gShopReflectorLabels[3][GEAR_LINE_LEN];
 extern u8 gShopRowStarts[2][3];
 extern u8 gEndingStep;
 extern s16 gEndingStrips1[12][2];
@@ -914,20 +914,20 @@ extern u8 gWeaponKindRects[4][4];
 extern GlyphS gWeaponFirstText[BY_DISC(10, 7)][DLG_COLS];
 extern GlyphS gWeaponFirstNoDragonText[13][DLG_COLS];
 extern GlyphS gWeaponFirstDragonText[7][DLG_COLS];
-extern GlyphS D_800F8E4C[BY_DISC(7, 4)][DLG_COLS];
+extern GlyphS gWeaponGreetBrowseText[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800F8F58[4][DLG_COLS];
 extern GlyphS D_800F8FF0[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800F90FC[4][DLG_COLS];
 extern GlyphS D_800F9194[4][DLG_COLS];
 extern GlyphS D_800F922C[4][DLG_COLS];
-extern GlyphS D_800F92C4[BY_DISC(13, 7)][DLG_COLS];
+extern GlyphS gWeaponGreetFinestText[BY_DISC(13, 7)][DLG_COLS];
 extern GlyphS D_800F94B4[7][DLG_COLS];
-extern GlyphS D_800F95C0[BY_DISC(10, 4)][DLG_COLS];
+extern GlyphS gWeaponGreetOftenText[BY_DISC(10, 4)][DLG_COLS];
 extern GlyphS D_800F973C[4][DLG_COLS];
 extern GlyphS *gWeaponGreetTexts[10];
 extern GlyphS gWeaponNoDragonText[BY_DISC(10, 7)][DLG_COLS];
 extern GlyphS D_800F9978[BY_DISC(7, 4)][DLG_COLS];
-extern GlyphS D_800F9A84[BY_DISC(10, 7)][DLG_COLS];
+extern GlyphS gWeaponTitleAutographText[BY_DISC(10, 7)][DLG_COLS];
 extern GlyphS D_800F9C00[BY_DISC(16, 7)][DLG_COLS];
 extern GlyphS *gWeaponTitleTexts[3];
 extern GlyphS gWeaponMenuText[4][DLG_COLS];
@@ -945,8 +945,8 @@ extern GlyphS D_800FAAC4[BY_DISC(34, 25)][DLG_COLS];
 extern GlyphS *gWeaponExplainTexts[2];
 extern GlyphS D_800FAFD8[4][DLG_COLS];
 extern GlyphS D_800FB070[4][DLG_COLS];
-extern GlyphS D_800FB108[BY_DISC(7, 4)][DLG_COLS];
-extern GlyphS D_800FB214[BY_DISC(7, 4)][DLG_COLS];
+extern GlyphS gWeaponLeaveCareText[BY_DISC(7, 4)][DLG_COLS];
+extern GlyphS gWeaponLeavePairText[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800FB320[7][DLG_COLS];
 extern GlyphS gWeaponPoorLeaveText[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS *gWeaponLeaveTexts[5];
@@ -954,7 +954,7 @@ extern GlyphS D_800FB54C[4][TYPE_NAME_LEN];
 
 /* ------------------------------------------------------- data_junk.c */
 
-extern DISC_CONST char D_8009E0E4[11];
+extern DISC_CONST char gEndingPicturesFile[11];
 extern GlyphS gJunkWeaponNames[100][GEAR_NAME_LEN];
 extern GlyphS gJunkReflectorNames[78][GEAR_NAME_LEN];
 extern WeaponStats gJunkWeaponStats[101];
@@ -968,22 +968,22 @@ extern GlyphS gJunkFirstText[22][DLG_COLS];
 extern GlyphS D_800FD308[BY_DISC(10, 7)][DLG_COLS];
 extern GlyphS D_800FD484[7][DLG_COLS];
 extern GlyphS D_800FD590[4][DLG_COLS];
-extern GlyphS D_800FD628[BY_DISC(7, 4)][DLG_COLS];
+extern GlyphS gJunkClosedNameText[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800FD734[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800FD840[BY_DISC(4, 7)][DLG_COLS];
 extern GlyphS *gJunkClosedTexts[4];
-extern GlyphS D_800FD8E8[BY_DISC(7, 4)][DLG_COLS];
+extern GlyphS gJunkGreetTimingText[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_800FD9F4[4][DLG_COLS];
 extern GlyphS D_800FDA8C[4][DLG_COLS];
 extern GlyphS D_800FDB24[4][DLG_COLS];
-extern GlyphS D_800FDBBC[4][DLG_COLS];
-extern GlyphS D_800FDC54[4][DLG_COLS];
+extern GlyphS gJunkGreetCashText[4][DLG_COLS];
+extern GlyphS gJunkGreetBrowseText[4][DLG_COLS];
 extern GlyphS D_800FDCEC[4][DLG_COLS];
 extern GlyphS *gJunkGreetTexts[7];
 extern GlyphS D_800FDDA0[4][DLG_COLS];
 extern GlyphS *gJunkSecondTexts[4];
 extern GlyphS gJunkGiftText[BY_DISC(4, 7)][DLG_COLS];
-extern GlyphS D_800FDEE0[4][DLG_COLS];
+extern GlyphS gJunkTitleSmallText[4][DLG_COLS];
 #ifdef VERSION_JP
 extern GlyphS D_800F2D38_jp[4][DLG_COLS];
 #endif
@@ -1044,10 +1044,10 @@ extern GlyphS D_801005CC[4][DLG_COLS];
 extern GlyphS D_80100664[4][DLG_COLS];
 extern GlyphS D_801006FC[4][DLG_COLS];
 extern GlyphS D_80100794[4][DLG_COLS];
-extern GlyphS D_8010082C[4][DLG_COLS];
-extern GlyphS D_801008C4[4][DLG_COLS];
+extern GlyphS gJunkWeaponEffectText[4][DLG_COLS];
+extern GlyphS gJunkReflectorEffectText[4][DLG_COLS];
 extern GlyphS *gJunkEffectTexts[10];
-extern GlyphS D_80100984[4][DLG_COLS];
+extern GlyphS gJunkNoGearText[4][DLG_COLS];
 extern GlyphS gJunkLimitText[4][DLG_COLS];
 extern GlyphS gJunkWrongTypeText[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS *gJunkTrophyRefusedTexts[4];
@@ -1097,9 +1097,9 @@ extern GlyphS (*gBreedSpeciesTexts[8])[DLG_COLS];
 extern GlyphS gBreedPhraseText[BY_DISC(10, 4)][DLG_COLS];
 extern GlyphS D_80103600[4][DLG_COLS];
 #ifdef VERSION_JP
-extern GlyphS D_800F6094_jp[4][DLG_COLS];
+extern GlyphS gBreedPhraseAcceptText[4][DLG_COLS];
 #endif
-extern GlyphS D_80103698[4][DLG_COLS];
+extern GlyphS gBreedPhraseCellText[4][DLG_COLS];
 extern GlyphS D_80103730[BY_DISC(10, 7)][DLG_COLS];
 extern GlyphS D_801038AC[BY_DISC(22, 7)][DLG_COLS];
 extern GlyphS D_80103BF0[BY_DISC(16, 7)][DLG_COLS];
@@ -1119,11 +1119,11 @@ extern GlyphS D_800F65F4_jp[4][DLG_COLS];
 extern GlyphS D_800F665C_jp[4][DLG_COLS];
 extern GlyphS D_800F66C4_jp[4][DLG_COLS];
 #endif
-extern GlyphS D_801045D4[BY_DISC(7, 4)][DLG_COLS];
+extern GlyphS gBreedNameEvolutionText[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_801046E0[4][DLG_COLS];
 extern GlyphS D_80104778[4][DLG_COLS];
 extern GlyphS D_80104810[4][DLG_COLS];
-extern GlyphS D_801048A8[BY_DISC(7, 4)][DLG_COLS];
+extern GlyphS gBreedNameAbilityText[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_801049B4[4][DLG_COLS];
 #ifndef VERSION_JP
 extern GlyphS D_80104A4C[7][DLG_COLS];
@@ -1143,9 +1143,9 @@ extern GlyphS D_80104F14[4][DLG_COLS];
 extern GlyphS D_80104FAC[4][DLG_COLS];
 extern GlyphS D_80105044[4][DLG_COLS];
 extern GlyphS D_801050DC[BY_DISC(7, 4)][DLG_COLS];
-extern GlyphS D_801051E8[BY_DISC(7, 4)][DLG_COLS];
-extern GlyphS D_801052F4[4][DLG_COLS];
-extern GlyphS D_8010538C[BY_DISC(7, 4)][DLG_COLS];
+extern GlyphS gBreedNameFortuneText[BY_DISC(7, 4)][DLG_COLS];
+extern GlyphS gBreedNameGoodText[4][DLG_COLS];
+extern GlyphS gBreedNameTasteText[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_80105498[4][DLG_COLS];
 extern GlyphS D_80105530[4][DLG_COLS];
 extern GlyphS D_801055C8[4][DLG_COLS];
@@ -1157,7 +1157,7 @@ extern GlyphS D_801058C0[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_801059CC[4][DLG_COLS];
 extern GlyphS D_80105A64[4][DLG_COLS];
 extern GlyphS D_80105AFC[4][DLG_COLS];
-extern GlyphS D_80105B94[4][DLG_COLS];
+extern GlyphS gBreedNameHopeText[4][DLG_COLS];
 extern GlyphS D_80105C2C[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_80105D38[4][DLG_COLS];
 extern GlyphS D_80105DD0[4][DLG_COLS];
@@ -1166,11 +1166,11 @@ extern GlyphS D_80105F00[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS D_8010600C[4][DLG_COLS];
 extern GlyphS D_801060A4[4][DLG_COLS];
 extern GlyphS D_8010613C[4][DLG_COLS];
-extern GlyphS D_801061D4[4][DLG_COLS];
+extern GlyphS gBreedNamePowerfulText[4][DLG_COLS];
 extern GlyphS D_8010626C[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS gBreedNameFirstLetterText[4][DLG_COLS];
 extern GlyphS gBreedNameLastLetterText[4][DLG_COLS];
-extern GlyphS D_801064A8[4][DLG_COLS];
+extern GlyphS gBreedNameChampionText[4][DLG_COLS];
 extern GlyphS *gBreedNameComments1[7];
 extern GlyphS *gBreedNameComments2[5];
 extern GlyphS *gBreedNameComments3[5];
@@ -1185,8 +1185,8 @@ extern GlyphS gBreedNameSentText[BY_DISC(7, 4)][DLG_COLS];
 
 /* ---------------------------------------------------- data_nursery.c */
 
-extern DISC_CONST char D_8009FB9C[12];
-extern DISC_CONST NurseryTypeNames D_8009FBA8;
+extern DISC_CONST char gNurseryLabPicturesFile[12];
+extern DISC_CONST NurseryTypeNames gNurseryTypeNames;
 extern DISC_CONST u8 gBreedSpeciesRates[8][5];
 extern DISC_CONST s8 gBreedCategoryRates[10][5];
 extern GlyphS gNurseryMakeFirstText[BY_DISC(22, 19)][DLG_COLS];
@@ -1227,7 +1227,7 @@ extern GlyphS gNurseryShowLateText[BY_DISC(10, 7)][DLG_COLS];
 
 /* -------------------------------------------------------- data_lab.c */
 
-extern DISC_CONST LabSteps D_8009FC80;
+extern DISC_CONST LabSteps gLabExplainSteps;
 extern u8 gShopSlideStep;
 extern u8 gShopMenuOpen;
 extern u8 gShopMenuCursor;
@@ -1256,7 +1256,7 @@ extern u8 gBreedNameCategory;
 extern u8 gDlgLineDone;
 extern GlyphS D_80100CE0[BY_DISC(13, 10)][DLG_COLS];
 extern GlyphS gReceptionFirstTalkText[BY_DISC(37, 22)][DLG_COLS];
-extern GlyphS D_80101450[4][DLG_COLS];
+extern GlyphS gReceptionGreetNameText[4][DLG_COLS];
 extern GlyphS *gReceptionGreetTexts[2];
 extern GlyphS gReceptionDragonReadyText[BY_DISC(7, 4)][DLG_COLS];
 extern GlyphS gReceptionDragonWaitText[BY_DISC(7, 4)][DLG_COLS];
@@ -1271,57 +1271,57 @@ extern GlyphS gBreedIntroFirstText[BY_DISC(22, 25)][DLG_COLS];
 
 /* --------------------------------------------- data_training_games.c */
 
-extern DISC_CONST char D_8009FD74[7];
+extern DISC_CONST char gSpecialTrainingEffectsFile[7];
 extern UnkAE40 gMiniGame;
 extern s32 gMuscleGameState;
-extern GlyphS D_8010AE68[BY_DISC(10, 4)][DLG_COLS];
-extern GlyphS D_8010AFE4[4][DLG_COLS];
-extern GlyphS D_8010B07C[4][DLG_COLS];
-extern GlyphS D_8010B114[7][DLG_COLS];
-extern GlyphS D_8010B220[7][DLG_COLS];
-extern GlyphS D_8010B32C[7][DLG_COLS];
-extern GlyphS D_8010B438[7][DLG_COLS];
-extern GlyphS D_8010B544[7][DLG_COLS];
-extern GlyphS D_8010B650[7][DLG_COLS];
-extern GlyphS D_8010B75C[7][DLG_COLS];
-extern GlyphS D_8010B868[7][DLG_COLS];
-extern GlyphS D_8010B974[7][DLG_COLS];
-extern GlyphS D_8010BA80[7][DLG_COLS];
-extern GlyphS D_8010BB8C[7][DLG_COLS];
-extern GlyphS D_8010BC98[7][DLG_COLS];
-extern GlyphS D_8010BDA4[7][DLG_COLS];
-extern GlyphS D_8010BEB0[7][DLG_COLS];
-extern GlyphS D_8010BFBC[7][DLG_COLS];
-extern GlyphS D_8010C0C8[BY_DISC(7, 5)][DLG_COLS];
-extern GlyphS D_8010C1D4[4][DLG_COLS];
-extern GlyphS D_8010C26C[4][DLG_COLS];
-extern GlyphS D_8010C304[4][DLG_COLS];
-extern GlyphS D_8010C39C[4][DLG_COLS];
-extern GlyphS D_8010C434[4][DLG_COLS];
-extern GlyphS D_8010C4CC[4][DLG_COLS];
-extern GlyphS D_8010C564[4][DLG_COLS];
-extern GlyphS D_8010C5FC[7][DLG_COLS];
-extern GlyphS D_8010C708[BY_DISC(4, 7)][DLG_COLS];
-extern GlyphS D_8010C7A0[BY_DISC(4, 7)][DLG_COLS];
-extern GlyphS D_8010C838[BY_DISC(7, 10)][DLG_COLS];
-extern GlyphS D_8010C944[4][DLG_COLS];
-extern GlyphS D_8010C9DC[4][DLG_COLS];
-extern GlyphS D_8010CA74[4][DLG_COLS];
-extern GlyphS D_8010CB0C[BY_DISC(7, 4)][DLG_COLS];
+extern GlyphS gMuscleIntroText[BY_DISC(10, 4)][DLG_COLS];
+extern GlyphS gMuscleReadyText[4][DLG_COLS];
+extern GlyphS gMuscleGain0Text[4][DLG_COLS];
+extern GlyphS gMuscleGain3Text[7][DLG_COLS];
+extern GlyphS gMuscleGain5Text[7][DLG_COLS];
+extern GlyphS gMuscleGain6Text[7][DLG_COLS];
+extern GlyphS gMuscleGain8Text[7][DLG_COLS];
+extern GlyphS gMuscleGain9Text[7][DLG_COLS];
+extern GlyphS gMuscleGain10Text[7][DLG_COLS];
+extern GlyphS gMuscleGain11Text[7][DLG_COLS];
+extern GlyphS gMuscleGain13Text[7][DLG_COLS];
+extern GlyphS gMuscleGain15Text[7][DLG_COLS];
+extern GlyphS gMuscleGain16Text[7][DLG_COLS];
+extern GlyphS gMuscleGain18Text[7][DLG_COLS];
+extern GlyphS gMuscleGain20Text[7][DLG_COLS];
+extern GlyphS gMuscleGain23Text[7][DLG_COLS];
+extern GlyphS gMuscleGain25Text[7][DLG_COLS];
+extern GlyphS gMuscleGain30Text[7][DLG_COLS];
+extern GlyphS gMuscleStartText[BY_DISC(7, 5)][DLG_COLS];
+extern GlyphS gSpecialStartText[4][DLG_COLS];
+extern GlyphS gSpecialRight0Text[4][DLG_COLS];
+extern GlyphS gSpecialRight1Text[4][DLG_COLS];
+extern GlyphS gSpecialRight2Text[4][DLG_COLS];
+extern GlyphS gSpecialWrong0Text[4][DLG_COLS];
+extern GlyphS gSpecialWrong1Text[4][DLG_COLS];
+extern GlyphS gSpecialWrong2Text[4][DLG_COLS];
+extern GlyphS gSpecialGain0Text[7][DLG_COLS];
+extern GlyphS gSpecialGain5Text[BY_DISC(4, 7)][DLG_COLS];
+extern GlyphS gSpecialGain10Text[BY_DISC(4, 7)][DLG_COLS];
+extern GlyphS gSpecialGain20Text[BY_DISC(7, 10)][DLG_COLS];
+extern GlyphS gSpecialPickRedText[4][DLG_COLS];
+extern GlyphS gSpecialPickBlueText[4][DLG_COLS];
+extern GlyphS gSpecialPickYellowText[4][DLG_COLS];
+extern GlyphS gMiniGameMaxedText[BY_DISC(7, 4)][DLG_COLS];
 extern TexRect gMiniGameRects[47];
 extern TexRect gCandleRects[12];
 extern u16 gMiniGameScoreDigits[6];
 extern u16 gMuscleTargetDigits[10];
-extern u16 D_8010CE10[10];
-extern u16 D_8010CE24[10];
+extern u16 gMuscleTimeTenthDigits[10];
+extern u16 gMuscleTimeSecondDigits[10];
 extern u16 gMuscleFlameFrames0[24];
 extern u16 gMuscleFlameFrames1[24];
 extern u16 gMuscleFlameFrames2[24];
-extern u16 D_8010CEC8[24];
-extern u16 D_8010CEF8[24];
-extern u16 D_8010CF28[24];
-extern u16 D_8010CF58[60];
-extern u16 D_8010CFD0[30];
+extern u16 gCandleFlameFrames2[24];
+extern u16 gCandleFlameFrames1[24];
+extern u16 gCandleFlameFrames0[24];
+extern u16 gMiniGameTalkFaces[60];
+extern u16 gMiniGameQuietFaces[30];
 extern TexRect gTileGameRects[10];
 extern CellPos gTileCellPos[15];
 extern u8 gTrainingClassTable[3][6];
@@ -1331,7 +1331,7 @@ extern u16 gTileCells[8];
 
 /* ------------------------------------------------------------ data.c */
 
-extern IconTim D_800DD968[3];
+extern IconTim gSaveIcons[3];
 extern GlyphS gTypeNames[4][TYPE_NAME_LEN];
 extern GlyphS gWeaponNames[100][GEAR_NAME_LEN];
 extern GlyphS gReflectorNames[78][GEAR_NAME_LEN];
@@ -1345,10 +1345,10 @@ extern ReflectorStats gReflectorStats[79];
 #else
 #define WEIGHT_QUOTIENT(n, weight) ((weight) != 0 ? (n) / (weight) : (n) < 0 ? 1 : -1)
 #endif
-extern GlyphS D_800DF500[NAME_GRIDS][9][10];
+extern GlyphS gNameGrids[NAME_GRIDS][9][10];
 extern GlyphS (*gNameGridPages[3])[10];
-extern const char *D_800DF5C0[270];
-extern GlyphS D_800DF9F8[NAME_PAGE_ROWS][4];
+extern const char *gNameCellChars[270];
+extern GlyphS gNamePageLabels[NAME_PAGE_ROWS][4];
 extern GlyphS gSpeciesNames[30][SPECIES_NAME_LEN];
 extern s32 gForestProductIds[32];
 extern GlyphS gRosterNames[464][FOREST_NAME_LEN];
@@ -1361,27 +1361,27 @@ extern u8 gDragonClassTable[3][6];
 extern u8 gStageNameIndex[3][6];
 extern s32 D_800E4704[10];
 #ifdef VERSION_JP
-extern GlyphS D_800E0318_jp[4];
+extern GlyphS gDateUnits[4];
 #endif
-extern GlyphS D_800E472C[6][STAT_LABEL_LEN];
+extern GlyphS gStatusLabels[6][STAT_LABEL_LEN];
 #ifdef VERSION_JP
-extern GlyphS D_800E0350_jp[2];
-extern GlyphS D_800E0354_jp[4];
+extern GlyphS gStatusUnits[2];
+extern GlyphS gStatusUnitsRest[4];
 /* Six labels of the status panels. Retail reads them as one table, but they are two objects. A
    host can put the two objects apart. */
 #ifdef PSX
-#define STATUS_LABEL_JP(i) D_800E0350_jp[i]
+#define STATUS_LABEL_JP(i) gStatusUnits[i]
 #else
-#define STATUS_LABEL_JP(i) ((i) < 2 ? D_800E0350_jp[i] : D_800E0354_jp[(i) - 2])
+#define STATUS_LABEL_JP(i) ((i) < 2 ? gStatusUnits[i] : gStatusUnitsRest[(i) - 2])
 #endif
 #endif
-extern GlyphS D_800E4780[4][RANK_LABEL_LEN];
-extern GlyphS D_800E47B0[4];
-extern GlyphS D_800E47B8[8][GEAR_LABEL_LEN];
-extern GlyphS D_800E4848[8];
+extern GlyphS gStatusHeadLabels[4][RANK_LABEL_LEN];
+extern GlyphS gStatusHeadUnits[4];
+extern GlyphS gGearLabels[8][GEAR_LABEL_LEN];
+extern GlyphS gGearUnits[8];
 extern DrawPos gStatusNumberPos[5];
 extern s16 gMonthDays[12];
-extern const char *D_800E4884[16];
+extern const char *gSaveNameDigits[16];
 extern s32 gTownBackgrounds[8];
 extern s32 gTownPortraits[8];
 extern s32 D_800E4904[8];
@@ -1390,8 +1390,8 @@ extern GlyphS gWagerOpponentNames[10][WAGER_NAME_LEN];
 extern u16 gWagerNameOffsets[10][2];
 extern void (*gSmSceneFuncs[20])(void);
 extern u8 gWagerSpeciesTypes[10][4];
-extern RECT D_800E4A8C[11];
-extern s32 D_800E4AE4[6][4];
+extern RECT gTownPictureRects[11];
+extern s32 gTownLightColors[6][4];
 extern u8 gDigitRects[10][4];
 extern s16 gTownLabelSprites[8][6];
 extern s16 gTownMarkPos[8][2];
@@ -1400,18 +1400,18 @@ extern s32 gTownPrevMasks[8][2];
 extern s32 gTownPlacePos[9][3];
 #ifndef VERSION_JP
 extern GlyphS gMonthNames[12][9];
-extern RECT D_800E4DB0[3];
+extern RECT gHomePictureRects[3];
 #endif
-extern GlyphS D_800E4DC8[6][RANK_TITLE_LEN];
+extern GlyphS gRankTitles[6][RANK_TITLE_LEN];
 #ifndef VERSION_JP
-extern GlyphS D_800E4E58[4][4];
+extern GlyphS gRecordLabels[4][4];
 #endif
-extern GlyphS D_800E4E78[BY_DISC(8, 4)];
+extern GlyphS gGearNoneText[BY_DISC(8, 4)];
 extern u8 gHomeMenuRects[7][4];
-extern Glyph D_800E4EA4[BY_DISC(40, 24)];
+extern Glyph gStorageSellText[BY_DISC(40, 24)];
 extern s32 gWeaponGroupSizes[3];
-extern u8 D_800E4F00[3][2];
-extern GlyphS D_800E4F08[12];
+extern u8 gStorageGroupUv[3][2];
+extern GlyphS gStorageGlyphs[12];
 extern s32 gWeaponGroupStarts[3];
 extern s32 gReflectorGroupSizes[3];
 extern s32 gReflectorGroupStarts[3];
@@ -1440,11 +1440,11 @@ extern GlyphS D_8010AC0C[7][DLG_COLS];
 extern GlyphS *gRemakeResultTexts[2];
 extern GlyphS gBiobankCocoonText[4][DLG_COLS];
 #ifdef VERSION_JP
-extern GlyphS D_800F9EE0_jp[2][DLG_COLS];
+extern GlyphS gBreedPhraseHelpText[2][DLG_COLS];
 #endif
 extern GlyphS gBiobankButtonLabels[3][BY_DISC(10, 13)];
 #ifdef VERSION_JP
-extern u8 D_800F9F62_jp;
+extern u8 gBreedPhraseAccepted;
 #endif
 extern u16 gBreedPhraseSteps[3];
 extern u16 gBreedPhraseMasks[6];
@@ -1464,7 +1464,7 @@ extern u8 gSaveSum;
 extern s32 gSaveMessages[4];
 extern s32 gForestWildIds[3];
 extern u8 gWeaponGreetCount;
-extern s32 D_8010D294;
+extern s32 gWeaponSlideNeeded;
 extern s16 gWeaponLeaveLine;
 extern u8 gWeaponExplainPicked;
 extern s16 gWeaponBuyAsk;
@@ -1494,10 +1494,10 @@ extern s32 D_8010D188;
 extern u8 D_8010D18C[4];
 extern s32 D_8010D190[2];
 extern s32 gNameEntrySums[2];
-extern NameString D_8010D1A0;
+extern NameString gNameEntryString;
 extern s16 gNameEntryText[BY_DISC(16, 8)];
 extern s32 gForestWildCursor[4];
-extern s32 D_8010D1F0;
+extern s32 gSaveNeedsName;
 extern u8 D_8010D1F4[4];
 extern s32 gSceneState[12];
 extern s32 D_8010D228;
@@ -1513,12 +1513,12 @@ extern u8 gWeaponPausedStep;
 extern u8 gWeaponPausedFrame;
 #endif
 
-extern float D_8010D2B0;
+extern float gWeaponBuyRate;
 extern u8 gWeaponPaid;
-extern float D_8010D2B8;
+extern float gWeaponEquipRate;
 extern s16 gWeaponOldPrice;
 extern s16 gWeaponOldPriceDigits;
-extern s16 D_8010D2C0;
+extern s16 gWeaponOldPriceRest;
 extern s16 gWeaponHasOld;
 extern u8 gEndingPosterCount;
 extern s16 gShopWeaponExtra[3];
@@ -1533,20 +1533,20 @@ extern u8 gShopGearIndex;
 extern GsSPRITE gShopPictureSprite;
 extern u8 gShopStockList;
 extern u8 gJunkShopOpen;
-extern u8 D_8010D353;
+extern u8 gJunkSecondText;
 extern u8 gJunkHostReady;
-extern u8 D_8010D355;
+extern u8 gJunkTitlePictureShown;
 extern u8 gJunkGiftGiven;
 extern s16 gJunkItemAsk;
 extern s16 gJunkItemSlideDone;
-extern u8 D_8010D35C;
+extern u8 gJunkLeavePhase;
 extern s16 gJunkGearPhase;
 extern s16 gJunkGearSlideDone;
 extern u8 gJunkEquipPaid;
 extern u8 gJunkEquipPhase;
 extern s16 gJunkOldPrice;
 extern s16 gJunkOldPriceDigits;
-extern s16 D_8010D368;
+extern s16 gJunkOldPriceRest;
 extern s16 gJunkCanEquip;
 extern s16 gJunkHasOld;
 extern s16 gJunkTrophyHostReady;
@@ -1573,7 +1573,7 @@ extern u8 gBiobankAction;
 extern u8 gRemakePhase;
 extern u8 gRemakeFrames;
 extern u8 gRemakeResult;
-extern u8 D_8010D3D9;
+extern u8 gBiobankCellsReady;
 extern s16 gNurseryDragonReady;
 extern s16 gNurseryMenuLeaving;
 extern POLY_FT4 gNurseryShowPoly;
@@ -1662,12 +1662,12 @@ extern s32 D_8010D188;
 extern s32 D_8010D190[2];
 extern u8 D_800FC3EC_jp[4];
 extern s32 gNameEntrySums[2];
-extern NameString D_8010D1A0;
+extern NameString gNameEntryString;
 extern u8 D_800FC40C_jp[4];
 extern s16 gNameEntryText[BY_DISC(16, 8)];
 extern u8 D_800FC444_jp[4];
 extern s32 gForestWildCursor[4];
-extern s32 D_8010D1F0;
+extern s32 gSaveNeedsName;
 extern u8 D_800FC474_jp[4];
 extern u8 D_800FC49C_jp[4];
 extern u8 D_800FC4C4_jp[4];
@@ -1691,8 +1691,8 @@ extern u8 D_8010D2D8[8];
 extern u8 D_8010D324[4];
 extern u8 gJunkPausedStep DISC_ALIGNED;
 extern u8 gJunkPausedFrame;
-extern u8 D_8010D388;
-extern u8 D_8010D389;
+extern u8 gLabPausedStep;
+extern u8 gLabPausedFrame;
 extern u8 D_8010D39C[0xC];
 extern u8 gBiobankHelpPage;
 extern u8 gBiobankHelpFrames;
@@ -1705,7 +1705,7 @@ extern u8 D_8010DAA1;
 extern u8 D_8010DADC[4];
 extern u8 D_8010DB1C[4];
 extern u8 D_8010DB6C[4];
-extern u8 D_8010DB70;
+extern u8 gMuscleTextPage;
 extern u8 D_8010DB74[4];
 extern u8 D_8010DCBC[4];
 extern u8 D_8010DD2C[4];

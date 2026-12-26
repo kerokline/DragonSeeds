@@ -25,20 +25,20 @@ void JunkShop_RunStep(void) {
         if (gDlgLineDone != 0) {
             if (gSprites[7].x == 0) {
 #ifdef VERSION_JP
-                if (gDlgText == D_800FD628 || gDlgText == D_800FDBBC) {
+                if (gDlgText == gJunkClosedNameText || gDlgText == gJunkGreetCashText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0, -1);
-                } else if (gDlgText == D_800FD8E8) {
+                } else if (gDlgText == gJunkGreetTimingText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 3, -1);
-                } else if (gDlgText == D_800FDC54) {
+                } else if (gDlgText == gJunkGreetBrowseText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 2, -1);
                 } else {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
                 }
 #else
-                if (gDlgText == D_800FD8E8 || gDlgText == D_800FDBBC ||
-                    gDlgText == D_800FDC54) {
+                if (gDlgText == gJunkGreetTimingText || gDlgText == gJunkGreetCashText ||
+                    gDlgText == gJunkGreetBrowseText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0, -1);
-                } else if (gDlgText == D_800FD628) {
+                } else if (gDlgText == gJunkClosedNameText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0x13, -1);
                 } else {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);

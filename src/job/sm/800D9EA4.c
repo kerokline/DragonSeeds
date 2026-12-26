@@ -213,10 +213,10 @@ void MuscleGame_InitResult(void) {
     D_8010DBC0[1].y = 0;
     D_8010DBC0[1].cx = 0x3A0;
     D_8010DBC0[1].cy = 0x1E2;
-    D_8010DBC0[1].u = gMiniGameRects[D_8010CE10[(u16)gMiniGame.unkC]].x;
-    D_8010DBC0[1].v = gMiniGameRects[D_8010CE10[(u16)gMiniGame.unkC]].y;
-    D_8010DBC0[1].w = gMiniGameRects[D_8010CE10[(u16)gMiniGame.unkC]].w;
-    D_8010DBC0[1].h = gMiniGameRects[D_8010CE10[(u16)gMiniGame.unkC]].h;
+    D_8010DBC0[1].u = gMiniGameRects[gMuscleTimeTenthDigits[(u16)gMiniGame.unkC]].x;
+    D_8010DBC0[1].v = gMiniGameRects[gMuscleTimeTenthDigits[(u16)gMiniGame.unkC]].y;
+    D_8010DBC0[1].w = gMiniGameRects[gMuscleTimeTenthDigits[(u16)gMiniGame.unkC]].w;
+    D_8010DBC0[1].h = gMiniGameRects[gMuscleTimeTenthDigits[(u16)gMiniGame.unkC]].h;
     D_8010DBC0[0].attribute |= 0x40;
     D_8010DBC0[0].attribute |= 0x8000000;
     D_8010DBC0[0].tpage = 0xB;
@@ -224,10 +224,10 @@ void MuscleGame_InitResult(void) {
     D_8010DBC0[0].y = 0;
     D_8010DBC0[0].cx = 0x3A0;
     D_8010DBC0[0].cy = 0x1E2;
-    D_8010DBC0[0].u = gMiniGameRects[D_8010CE24[(u16)gMiniGame.unk2]].x;
-    D_8010DBC0[0].v = gMiniGameRects[D_8010CE24[(u16)gMiniGame.unk2]].y;
-    D_8010DBC0[0].w = gMiniGameRects[D_8010CE24[(u16)gMiniGame.unk2]].w;
-    D_8010DBC0[0].h = gMiniGameRects[D_8010CE24[(u16)gMiniGame.unk2]].h;
+    D_8010DBC0[0].u = gMiniGameRects[gMuscleTimeSecondDigits[(u16)gMiniGame.unk2]].x;
+    D_8010DBC0[0].v = gMiniGameRects[gMuscleTimeSecondDigits[(u16)gMiniGame.unk2]].y;
+    D_8010DBC0[0].w = gMiniGameRects[gMuscleTimeSecondDigits[(u16)gMiniGame.unk2]].w;
+    D_8010DBC0[0].h = gMiniGameRects[gMuscleTimeSecondDigits[(u16)gMiniGame.unk2]].h;
 
     gMuscleFlameSprites[0].attribute |= 0x8000000;
     gMuscleFlameSprites[0].attribute |= 0x40000000;

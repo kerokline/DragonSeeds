@@ -51,7 +51,7 @@ void Records_Run(void) {
 #endif
 
     if (gSmScene.s.unk2 != 0) {
-        File_Load(D_8009D978, PS1_ADDR(0x80160000));
+        File_Load(gRecordsPicturesFile, PS1_ADDR(0x80160000));
         for (i = 0; i < 3; i++) {
             for (l = 0; l < 5; l++) {
                 base = PS1_ADDR(0x80160000);
@@ -160,7 +160,7 @@ void Records_Run(void) {
     }
     if (x >= -0x127) {
         for (n = 0; n < RR_TITLE_LEN; n++) {
-            Text_DrawGlyph(D_800E4DC8[D_8010D230[7] + 1][n], x + n * RR_TITLE_W, y + 0xB0, 3);
+            Text_DrawGlyph(gRankTitles[D_8010D230[7] + 1][n], x + n * RR_TITLE_W, y + 0xB0, 3);
         }
         Text_DrawGlyph(D_8010D230[6] + 0x2B, x + RR_PAGE_X, y + 0xB0, 3);
         j = y + 8 + D_8010D230[7] * 0x38;
@@ -195,7 +195,7 @@ void Records_Run(void) {
         Sprite_Set(3, 1, 0x240, 0x100, 0x1000000, x + 0x140, y + 0x20, 0x70, 0x70, 0, 0, 0x1C0, 0xFF);
         GsSortSprite(&gSprites[3], &gOt3[gActiveBuffer], 1);
         for (n = 0; n < RR_TITLE_LEN; n++) {
-            Text_DrawGlyph(D_800E4DC8[4][n], x + n * RR_TITLE_W + 0x140, y + 0x18, 3);
+            Text_DrawGlyph(gRankTitles[4][n], x + n * RR_TITLE_W + 0x140, y + 0x18, 3);
         }
 #ifdef VERSION_JP
         m = 8;
@@ -222,7 +222,7 @@ void Records_Run(void) {
         GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         idx = D_8010D230[0] + D_8010D230[1];
         for (n = 0; n < 3; n++) {
-            Text_DrawGlyph(D_800E0318_jp[n], n * 32 + x + 0x1A8, y + 0x98, 3);
+            Text_DrawGlyph(gDateUnits[n], n * 32 + x + 0x1A8, y + 0x98, 3);
         }
         Sprite_Set(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
         n = gSave[0].unkC54[idx].unk24[0];
@@ -310,7 +310,7 @@ void Records_Run(void) {
             Text_DrawGlyph(0x470, x + 0x218, y + 0xB8, 3);
         }
         for (n = 0; n < 6; n++) {
-            Text_DrawGlyph(D_800E4780[1][n], x + 0x1F8 + n * 8, y + 0xB8, 3);
+            Text_DrawGlyph(gStatusHeadLabels[1][n], x + 0x1F8 + n * 8, y + 0xB8, 3);
         }
 #endif
     }

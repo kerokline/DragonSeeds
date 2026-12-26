@@ -84,7 +84,7 @@ void Wager_Run(void) {
 
     if (gSmScene.s.unk2 != 0) {
         Snd_LoadBgm(9);
-        File_Load(D_8009DBEC, PS1_ADDR(0x80160000));
+        File_Load(gWagerPicturesFile, PS1_ADDR(0x80160000));
         for (i = 14; i >= 0; i--) {
             D_8010D230[i] = 0;
         }
@@ -174,7 +174,7 @@ void Wager_Run(void) {
             Dlg_ResetText();
             gSceneState[2]++;
         case 1:
-            text = D_800E6B90[D_8010D230[1]];
+            text = gWagerGreetTexts[D_8010D230[1]];
             Dlg_DrawText(text, 8, 0xB0, -1, -1);
             PANEL_DLG();
             Dlg_DrawPageIconIfMore(4);
@@ -199,7 +199,7 @@ void Wager_Run(void) {
             D_8010D230[1] += 4;
             gSceneState[2]++;
         case 3:
-            text = D_800E6B90[D_8010D230[1]];
+            text = gWagerGreetTexts[D_8010D230[1]];
             Dlg_DrawText(text, 8, 0xB0, -1, -1);
             PANEL_DLG();
             Dlg_DrawPageIconIfMore(4);
@@ -216,7 +216,7 @@ void Wager_Run(void) {
             Snd_FadeBgm(1, 0, 0x10E, 0x1E);
             gSceneState[2]++;
         case 5:
-            text = D_800E6B90[D_8010D230[1]];
+            text = gWagerGreetTexts[D_8010D230[1]];
             Dlg_DrawText(text, 8, 0xB0, -1, -1);
             if (gFade.unk6 == 0) {
                 Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);
@@ -224,7 +224,7 @@ void Wager_Run(void) {
             }
             break;
         default:
-            text = D_800E6B90[D_8010D230[1]];
+            text = gWagerGreetTexts[D_8010D230[1]];
             Dlg_DrawText(text, 8, 0xB0, -1, -1);
             gSceneState[1]++;
             break;
@@ -241,7 +241,7 @@ void Wager_Run(void) {
         D_8010D230[3] = 0;
         gSceneState[1]++;
     case 5:
-        Menu_DrawList(D_800EA890[0], 3, -1, D_8010D230[3]);
+        Menu_DrawList(gWagerMenuUv[0], 3, -1, D_8010D230[3]);
         if (WG_UNPAUSED) {
             D_8010D230[3]++;
         }
@@ -268,7 +268,7 @@ void Wager_Run(void) {
                 gSceneState[2] = 0;
             }
         }
-        Menu_DrawList(D_800EA890[0], 3, gSceneState[2], 0x1E);
+        Menu_DrawList(gWagerMenuUv[0], 3, gSceneState[2], 0x1E);
         if (gPadPressed & SM_PAD_OK) {
             if (gSceneState[2] == 0) {
                 Snd_PlaySe(1);
@@ -300,7 +300,7 @@ void Wager_Run(void) {
         D_8010D230[0] = 0;
         gSceneState[1]++;
     case 9:
-        Dlg_DrawText(D_800EA2EC, 8, 0xB0, -1, -1);
+        Dlg_DrawText(gWagerLeaveText, 8, 0xB0, -1, -1);
         switch (D_8010D230[0]) {
         case 0:
             if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
@@ -326,7 +326,7 @@ void Wager_Run(void) {
         Dlg_ResetText();
         gSceneState[1]++;
     case 11:
-        Dlg_DrawText(D_800EA384, 8, 0xB0, -1, -1);
+        Dlg_DrawText(gWagerRulesText, 8, 0xB0, -1, -1);
         PANEL_DLG();
         Dlg_DrawPageIconIfMore(4);
         if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
@@ -340,7 +340,7 @@ void Wager_Run(void) {
         Dlg_ResetText();
         gSceneState[1]++;
     case 13:
-        Dlg_DrawText(D_800E6BCC, 8, 0xB0, -1, -1);
+        Dlg_DrawText(gWagerPickText, 8, 0xB0, -1, -1);
         if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             gSceneState[1]++;
         }
@@ -444,7 +444,7 @@ void Wager_Run(void) {
             }
         }
         i = gWagerOpponents[gSceneState[3]].b3;
-        text = D_800E7844[gWagerOpponents[gSceneState[3]].b0 * 2 + i];
+        text = gWagerTauntTexts[gWagerOpponents[gSceneState[3]].b0 * 2 + i];
         Dlg_DrawText(text, 8, 0xB0, -1, -1);
         for (i = 0; i < 3; i++) {
             Sprite_Set(4, 1, 0x280 + i * 0x40, 0, 0x1000000, 0x18 + i * 0x60, 0x28, 0x50, 0x80, 0, 0,
@@ -607,7 +607,7 @@ void Wager_Run(void) {
         gSceneState[1]++;
     case 21:
         i = gWagerOpponents[gSceneState[3]].b3;
-        text = D_800E84E8[gWagerOpponents[gSceneState[3]].b0 * 2 + i];
+        text = gWagerChallengeTexts[gWagerOpponents[gSceneState[3]].b0 * 2 + i];
         Dlg_DrawText(text, 8, 0xB0, -1, -1);
 #ifndef VERSION_JP
         PANEL_DLG();
@@ -710,7 +710,7 @@ void Wager_Run(void) {
 #ifdef VERSION_JP
         for (k = 0; k < 3; k++) {
             for (i = 0; i < 4; i++) {
-                Text_DrawGlyph(D_800EA8C0[k][i], 0xB0 + i * 16, 0x60 + k * 0x10, 3);
+                Text_DrawGlyph(gWagerLabels[k][i], 0xB0 + i * 16, 0x60 + k * 0x10, 3);
             }
         }
         Text_DrawGlyph(gPanelGlyphs[7], 0x18, 0x98, 3);
@@ -719,7 +719,7 @@ void Wager_Run(void) {
 #else
         for (k = 0; k < 3; k++) {
             for (i = 0; i < 7; i++) {
-                Text_DrawGlyph(D_800EA8C0[k][i], 0xB0 + i * 8, 0x60 + k * 0x10, 3);
+                Text_DrawGlyph(gWagerLabels[k][i], 0xB0 + i * 8, 0x60 + k * 0x10, 3);
             }
         }
         Text_DrawGlyph(0x5C1, 0x18, 0x98, 3);
@@ -739,9 +739,9 @@ void Wager_Run(void) {
     case 23:
         if (gFade.unk6 == 0) {
             if (gBattleCtx[6] == 0) {
-                text = D_800E918C[D_8010D230[5]];
+                text = gWagerWinTexts[D_8010D230[5]];
             } else {
-                text = D_800E9DE4[D_8010D230[5]];
+                text = gWagerLossTexts[D_8010D230[5]];
             }
             Dlg_DrawText(text, 8, 0xB0, -1, -1);
             PANEL_DLG();
@@ -812,7 +812,7 @@ void Wager_Run(void) {
         }
         gSceneState[1]++;
     case 27:
-        text = D_800EA2D0[D_8010D230[5]];
+        text = gWagerAfterTexts[D_8010D230[5]];
         PANEL_DLG();
         Dlg_DrawPageIconIfMore(4);
         Dlg_DrawText(text, 8, 0xB0, -1, -1);
