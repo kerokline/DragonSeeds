@@ -11,7 +11,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
 void Reception_Leave(void) {
     if (gReceptionStep < 0 && gFade.unk6 == 0) {
         gReceptionStep &= 0x7FFFFFFF;
-        gDlgText = D_80101AE8;
+        gDlgText = gReceptionLeaveText;
         gDlgLineDone = 0;
     }
 #ifdef VERSION_JP

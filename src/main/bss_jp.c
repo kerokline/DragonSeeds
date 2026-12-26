@@ -265,12 +265,12 @@ s32 D_800922E0 BSS;
 s16 gSeqIds[4] BSS8;
 u8 gUnused_80097DE8_jp[8] BSS8;
 /* The C uses 7 bytes. */
-u8 D_8008A728[7] BSS;
+u8 gReflectorShopStock[7] BSS;
 s32 D_80097DF8_jp BSS;
 s16 D_8009D708[4] BSS8;
 u32 D_800938A4 BSS;
 /* The C uses 6 bytes. */
-u8 D_8008A730[6] BSS;
+u8 gWeaponShopStock[6] BSS;
 u32 gOptMenuPad BSS;
 LIB_BSS8(D_80097E18, 0x10);
 s16 D_8009D710[4] BSS8;
@@ -314,9 +314,9 @@ FadeState gFade BSS8;
 u16 gUnused_80098FD4_jp BSS;
 #if defined(PSX) && !defined(GENDATA_SCAN)
 /* GCC aligns each array to 4 bytes, and this one is at 4n + 2. */
-u16 bss_8008A766 __asm__("D_8008A766") BSS;
+u16 bss_8008A766 __asm__("gShopStockAge") BSS;
 #else
-u8 D_8008A766[2] BSS;
+u8 gShopStockAge[2] BSS;
 #endif
 LIB_BSS8(D_80098FD8, 4);
 s32 D_800931F0 BSS;
@@ -417,7 +417,7 @@ s32 D_8008A990[2] BSS8;
 s32 D_8008D76C BSS;
 s32 gBattleCtx[15] BSS8;
 LIB_BSS(D_8009BAAC, 4);
-u8 D_8009386C BSS;
+u8 gDragonDeparted BSS;
 LIB_BSS8(D_8009BAB8, 0x48);
 LIB_LABEL(D_8009BAF8, D_8009BAB8, 0x40);
 GsF_LIGHT D_8008A9D8[3] BSS8;

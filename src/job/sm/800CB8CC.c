@@ -75,13 +75,13 @@ void Lab_Init(void) {
     gShopMenuOpen = 1;
     gShopMenuCursor = 0;
     gBreedPhrase = 0;
-    D_80100BE8 = 0;
+    gBreedPhraseFlags = 0;
     Dlg_ResetText();
-    D_80100BDA = 0;
-    D_80100BE5 = 0;
+    gBreedTanksReady = 0;
+    gRemakeReady = 0;
     gNurseryBoosts[1] = 0;
     gNurseryBoosts[0] = 0;
-    D_80100BDE = 0;
+    gNurseryBoostCursor = 0;
     gNameEntryX = 0x240;
     gBreedNameSum = 0;
     gBreedSpecies = 0;

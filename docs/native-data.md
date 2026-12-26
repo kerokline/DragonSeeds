@@ -495,8 +495,8 @@ at the end of this section.
   each definition with its declaration. The types of `exe.h` moved to
   `exe_types.h` for this.
 - **Arrays.** GCC aligns each array and struct to 4 bytes or more.
-  `D_8008A766` is a `u8[2]` at `4n + 2`. On PS1, `bss.c` defines a `u16` with
-  the assembly name `D_8008A766`. On a host it is the `u8[2]`.
+  `gShopStockAge` is a `u8[2]` at `4n + 2`. On PS1, `bss.c` defines a `u16` with
+  the assembly name `gShopStockAge`. On a host it is the `u8[2]`.
 - **Filler objects.** 21 objects with the name `gUnused_<US address>` hold
   2,171 bytes that no code uses (`grep -c gUnused_ src/main/bss.c`). Each is a
   guess: it can be more than one object, or the end of the object before it.
@@ -532,7 +532,7 @@ at the end of this section.
   limit check. The next object permits 2 on US. JP has space for 100.
 - `gTextures[20]`: from the distance on US only. On JP the next object is
   `0x20` bytes after its end.
-- `D_8008A728[7]`: from the use only. `D_8008A730[6]` is at `4n` on JP, so it
+- `gReflectorShopStock[7]`: from the use only. `gWeaponShopStock[6]` is at `4n` on JP, so it
   has less than 8 bytes.
 - `D_8008C8B0[60]`: no C gives 60. The distance is `0x780` on both discs, and
   three tables near it have 60.

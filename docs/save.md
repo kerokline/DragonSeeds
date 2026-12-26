@@ -66,8 +66,8 @@ offset `0xFE3`. These 12 bytes are the options (read in the matched C,
 The code at `0x800A9418`-`0x800A9470` (and the same code at
 `0x800A96BC`):
 
-1. `D_8010D0F8` (one byte) = 0.
-2. For each byte from offset 0 to `size - 2`, add it to `D_8010D0F8`. The
+1. `gSaveSum` (one byte) = 0.
+2. For each byte from offset 0 to `size - 2`, add it to `gSaveSum`. The
    size is the request size at `D_8008D828` (`gCardRequest + 0x28`), which is
    `0x1000`.
 3. Store the sum at offset `size - 1`.
@@ -87,7 +87,7 @@ frame, as TM does:
 
 | Field | Offset | Value for a save |
 |---|---|---|
-| port | `0x00` | `D_8010D170` |
+| port | `0x00` | `gSavePort` |
 | file name | `0x04` | 28 bytes |
 | buffer | `0x20` | `0x80084350` |
 | file offset | `0x24` | 0, then `0x1000` for the second copy |
@@ -149,10 +149,10 @@ The title suffix `gSaveTitleName` is the player's name as two-byte characters
 
 ## The state machine
 
-The state word is `D_8010D180`. The jump table `jtbl_8009DA58` has 101
+The state word is `gSaveStep`. The jump table `jtbl_8009DA58` has 101
 entries. 30 of them are states: 0-13, 20, 21, 30-42 and 100. The others go
-to `0x800AA360`. A second word `D_8010D184` holds the result of a card
-step. `D_8010D170` is the port.
+to `0x800AA360`. A second word `gSaveCardDone` holds the result of a card
+step. `gSavePort` is the port.
 
 Read so far:
 
@@ -230,8 +230,8 @@ Callees: `Card_Update` (10), `printf` (`0x8004A140`, 11, the debug print),
 `Text_SetGlyphStyle`, `Snd_PlaySe`, `Dlg_ResetText` (`0x800BF980`),
 `Save_DrawFileInfo` (`0x800AACB0`), `Menu_MoveListCursor` (`0x80019540`).
 
-Globals, with proposed C types: `D_8010D180` and `D_8010D184` (`s32`),
-`D_8010D170` (`s32`, port), `D_8010D100` (`s32[4]`), `D_8010D0F8` (`u8`,
+Globals, with proposed C types: `gSaveStep` and `gSaveCardDone` (`s32`),
+`gSavePort` (`s32`, port), `gSaveMessages` (`s32[4]`), `gSaveSum` (`u8`,
 the sum), `gCardRequest` (the request struct `D_8008D800_t` of
 `src/job/tm/8009E1E8.c`), `gCardPort` (`D_8008D770_t[2]` of the same file),
 `gCardDir` (`Entry28[2][15]`), `gCardFileDirIndex` (a list of file indexes for
@@ -244,7 +244,7 @@ comment explains why one `sum` variable serves both blocks. The VM twin is
 
 Odd things:
 
-- The checksum is kept in a global byte (`D_8010D0F8`), not in a register.
+- The checksum is kept in a global byte (`gSaveSum`), not in a register.
   The loop loads and stores it on each byte. The C must add to the global.
 - The header copies use `lwl`/`lwr` for the 4- and 8-byte copies to
   `0xFE3` and `0xFE7`: struct copies to unaligned offsets.

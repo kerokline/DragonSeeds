@@ -75,7 +75,7 @@ void WeaponShop_DrawStock(s32 arg0) {
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     switch (gShopGearKind & 1) {
         case 0:
-            for (i = 0; i < D_8010D2C8[gShopStockList] + 2; i++) {
+            for (i = 0; i < gShopWeaponExtra[gShopStockList] + 2; i++) {
                 for (j = 0; j < WS_NAME; j++) {
                     WS_STOP(gShopWeaponNames[(gShopWeaponStock[gShopStockList][i] + gShopRowStarts[0][gShopStockList]) * 2][j])
                     Text_DrawGlyph(gShopWeaponNames[name = (gShopWeaponStock[gShopStockList][i] + gShopRowStarts[0][gShopStockList]) * 2][j],
@@ -86,7 +86,7 @@ void WeaponShop_DrawStock(s32 arg0) {
             }
             break;
         case 1:
-            for (i = 0; i < D_8010D2D0[gShopStockList] + 1; i++) {
+            for (i = 0; i < gShopReflectorExtra[gShopStockList] + 1; i++) {
                 for (j = 0; j < WS_NAME; j++) {
                     WS_STOP(gShopReflectorNames[(gShopReflectorStock[gShopStockList][i] + REFLECTOR_ROW(gShopStockList)) * 2][j])
                     Text_DrawGlyph(gShopReflectorNames[name = (gShopReflectorStock[gShopStockList][i] + REFLECTOR_ROW(gShopStockList)) * 2][j],

@@ -30,9 +30,9 @@ void Forest_DrawWildStatus(s32 arg0, s32 arg1) {
         Text_DrawGlyph(STATUS_LABEL_JP(i), arg0 + 0x78, arg1 + 0x40 + i * 16, 3);
     }
     Text_DrawGlyph(8, arg0 + 0x68, arg1 + 0x10, 3);
-    i = D_8010D1E0[0];
+    i = gForestWildCursor[0];
     for (k = 0; k < 6; k++) {
-        Text_DrawGlyph(D_800DFD50[gForestWildIds[i]][k], arg0 + 0x28 + k * 16, arg1, 3);
+        Text_DrawGlyph(gRosterNames[gForestWildIds[i]][k], arg0 + 0x28 + k * 16, arg1, 3);
     }
     Text_DrawNumber(D_8010D230[3], arg0 + 0x60, arg1 + 0x20, 3);
     Text_DrawNumber(D_8010D230[4], arg0 + 0x60, arg1 + 0x30, 3);
@@ -55,9 +55,9 @@ void Forest_DrawWildStatus(s32 arg0, s32 arg1) {
         }
     }
     Text_DrawGlyph(8, arg0 + 0x68, arg1 + 0x10, 3);
-    i = D_8010D1E0[0];
+    i = gForestWildCursor[0];
     for (k = 0; k < 10; k++) {
-        Text_DrawGlyph(D_800DFD50[gForestWildIds[i]][k], arg0 + 0x28 + k * 8, arg1, 3);
+        Text_DrawGlyph(gRosterNames[gForestWildIds[i]][k], arg0 + 0x28 + k * 8, arg1, 3);
     }
     Text_DrawNumber(D_8010D230[3], arg0 + 0x60, arg1 + 0x20, 3);
     Text_DrawNumber(D_8010D230[4], arg0 + 0x60, arg1 + 0x30, 3);

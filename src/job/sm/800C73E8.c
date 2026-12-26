@@ -29,11 +29,11 @@ void JunkShop_BuyItem(void) {
         gDlgLineDone = 0;
         gShopSlideFrame = 0;
         gShopSlideStep = 0;
-        D_8010D358 = 0;
-        D_8010D35A = 0;
+        gJunkItemAsk = 0;
+        gJunkItemSlideDone = 0;
         gChoiceCursor = 0;
         gChoiceFrames = 0;
-        gDlgText = D_800FF374[gJunkDayItems[gJunkItemCursor]];
+        gDlgText = gJunkItemTexts[gJunkDayItems[gJunkItemCursor]];
         gSprites[7].x = 0;
     }
     if (gSprites[7].x < 0x100) {
@@ -46,11 +46,11 @@ void JunkShop_BuyItem(void) {
         if (gShopSlideFrame < 14) {
             gShopSlideFrame++;
         } else {
-            D_8010D35A = 1;
+            gJunkItemSlideDone = 1;
         }
         JunkShop_DrawItems();
     }
-    if (D_8010D35A != 0) {
+    if (gJunkItemSlideDone != 0) {
         GsSortPoly(&gShopDlgWindow, &gOt3[gActiveBuffer], 0);
         if (gDlgLineDone != 0) {
             Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
@@ -60,30 +60,30 @@ void JunkShop_BuyItem(void) {
         }
     }
 #ifdef VERSION_JP
-    if (D_8010D358 != 0 && gDlgTextDone != 0) {
+    if (gJunkItemAsk != 0 && gDlgTextDone != 0) {
         ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
     }
-    if (D_8010D358 == 0 && D_8010D35A != 0) {
+    if (gJunkItemAsk == 0 && gJunkItemSlideDone != 0) {
 #else
-    if (D_8010D358 != 0 && gDlgTextDone != 0) {
+    if (gJunkItemAsk != 0 && gDlgTextDone != 0) {
         ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
     } else if (gDlgTextHasMore != 0 && gSprites[7].x == 0x100) {
         Dlg_DrawNextIcon();
     }
-    if (D_8010D358 == 0) {
-        if (D_8010D35A == 0) {
+    if (gJunkItemAsk == 0) {
+        if (gJunkItemSlideDone == 0) {
             return;
         }
 #endif
         if ((gPadPressed & SM_PAD_OK) && gDlgTextDone != 0) {
             Snd_PlaySe(1);
             if (gJunkDayItems[gJunkItemCursor] == gSave[0].unk320[0].unk2 || gJunkDayItems[gJunkItemCursor] >= 3) {
-                gDlgText = D_800FF988;
+                gDlgText = gJunkBuyText;
             } else {
-                gDlgText = D_80100AB4;
+                gDlgText = gJunkWrongTypeText;
             }
             gDlgLineDone = 0;
-            D_8010D358 = 1;
+            gJunkItemAsk = 1;
         } else if ((gPadPressed & SM_PAD_BACK) && gDlgTextDone != 0) {
             Snd_PlaySe(4);
             gJunkShopStep = 0x80000002;
@@ -101,10 +101,10 @@ void JunkShop_BuyItem(void) {
                 break;
             }
             gDlgLineDone = 0;
-            gDlgText = D_800FF374[gJunkDayItems[gJunkItemCursor]];
+            gDlgText = gJunkItemTexts[gJunkDayItems[gJunkItemCursor]];
         }
 #ifdef VERSION_JP
-    } else if (D_8010D358 != 0 && gDlgTextDone != 0 && ok) {
+    } else if (gJunkItemAsk != 0 && gDlgTextDone != 0 && ok) {
 #else
     } else if (gDlgTextDone != 0 && ok) {
 #endif

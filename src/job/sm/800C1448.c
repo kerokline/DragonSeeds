@@ -21,7 +21,7 @@ extern u8 gShopGearKind;
 void WeaponShop_Browse(void) {
     if (gWeaponShopStep < 0) {
         gWeaponShopStep &= 0x7FFFFFFF;
-        gDlgText = D_800F9F9C;
+        gDlgText = gWeaponBrowseText;
         gDlgLineDone = 0;
         gShopMenuCursor = 0;
         gShopMenuOpen = 0;
@@ -46,7 +46,7 @@ void WeaponShop_Browse(void) {
         }
     }
     if (gSprites[7].x != 0x100 && gDlgTextDone != 0) {
-        gShopMenuOpen = Shop_DrawMenu(D_800F89C4[0], 2, gShopMenuCursor, gShopMenuFrames);
+        gShopMenuOpen = Shop_DrawMenu(gWeaponKindRects[0], 2, gShopMenuCursor, gShopMenuFrames);
 #ifdef VERSION_JP
         if (gShopMenuFrames < 12) {
             gShopMenuFrames++;

@@ -24,7 +24,7 @@ void Breed_PhraseConfirm(void) {
         gBreedStep &= 0x7FFFFFFF;
         gDlgText = D_80103698;
         gDlgLineDone = 0;
-        D_8010D394 = 0;
+        gBreedConfirmOpen = 0;
         gShopSlideStep = 0;
         Snd_StopSe(8);
         gChoiceFrames = 0;
@@ -36,7 +36,7 @@ void Breed_PhraseConfirm(void) {
         if (gDlgLineDone != 0 && gSprites[7].x == 0 &&
             gSprites[6].r == 0x80) {
             if (gDlgTextDone != 0) {
-                if (D_8010D394 == 1) {
+                if (gBreedConfirmOpen == 1) {
                     ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
                 } else {
                     Dlg_DrawNextIcon();
@@ -85,7 +85,7 @@ void Breed_PhraseConfirm(void) {
     }
 #ifdef VERSION_JP
     if (gPadPressed & SM_PAD_OK) {
-        if (D_8010D394 != 0) {
+        if (gBreedConfirmOpen != 0) {
             if (ok) {
                 if (gChoiceCursor == 0) {
                     gBreedStep = 0x80000006;
@@ -98,19 +98,19 @@ void Breed_PhraseConfirm(void) {
             }
         } else {
             Snd_PlaySe(3);
-            gDlgText = D_80104040[Rng_Range(4)];
+            gDlgText = gBreedOpinionTexts[Rng_Range(4)];
             gDlgLineDone = 0;
-            D_8010D394 = 1;
+            gBreedConfirmOpen = 1;
             Dlg_ResetText();
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (D_8010D394 == 0) {
+        if (gBreedConfirmOpen == 0) {
             Snd_PlaySe(3);
-            gDlgText = D_80104040[Rng_Range(4)];
+            gDlgText = gBreedOpinionTexts[Rng_Range(4)];
             gDlgLineDone = 0;
-            D_8010D394 = 1;
+            gBreedConfirmOpen = 1;
             Dlg_ResetText();
-        } else if (ok && D_8010D394 == 1) {
+        } else if (ok && gBreedConfirmOpen == 1) {
             Snd_PlaySe(4);
             gBreedStep = 0x80000002;
             gBreedPhrase = 0;
@@ -118,7 +118,7 @@ void Breed_PhraseConfirm(void) {
         }
 #else
     if (gPadPressed & SM_PAD_OK) {
-        if (D_8010D394 != 0 && ok) {
+        if (gBreedConfirmOpen != 0 && ok) {
             if (gChoiceCursor == 0) {
                 gBreedStep = 0x80000006;
             } else {
@@ -129,23 +129,23 @@ void Breed_PhraseConfirm(void) {
             gChoiceCursor = 0;
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (D_8010D394 != 0 && ok && D_8010D394 == 1) {
+        if (gBreedConfirmOpen != 0 && ok && gBreedConfirmOpen == 1) {
             Snd_PlaySe(4);
             gBreedStep = 0x80000002;
             gBreedPhrase = 0;
             gChoiceCursor = 0;
         }
     } else if (gPadPressed & SM_PAD_CLOSE) {
-        if (D_8010D394 == 0) {
+        if (gBreedConfirmOpen == 0) {
             Snd_PlaySe(3);
-            gDlgText = D_80104040[Rng_Range(4)];
+            gDlgText = gBreedOpinionTexts[Rng_Range(4)];
             gDlgLineDone = 0;
-            D_8010D394 = 1;
+            gBreedConfirmOpen = 1;
             Dlg_ResetText();
         }
 #endif
     } else if (gPadRepeat & 0x5000) {
-        if (ok && D_8010D394 != 0) {
+        if (ok && gBreedConfirmOpen != 0) {
             Snd_PlaySe(0);
             gChoiceCursor ^= 1;
         }

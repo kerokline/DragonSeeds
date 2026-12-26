@@ -100,7 +100,7 @@ void Wager_Run(void) {
         Tim_LoadBackground(gTownBackgrounds[2]);
         Portrait_Load(gTownPortraits[2]);
         for (i = 0; i < 3; i++) {
-            Tim_LoadEntryAt(D_800E4924[gWagerOpponents[i].b0], 0x280 + i * 0x40, 0, 0x2C0, i + 0x1F3);
+            Tim_LoadEntryAt(gWagerOpponentFiles[gWagerOpponents[i].b0], 0x280 + i * 0x40, 0, 0x2C0, i + 0x1F3);
         }
         Snd_PlayBgm(0);
         gSmScene.s.unk2 = 0;
@@ -462,7 +462,7 @@ void Wager_Run(void) {
             }
 #ifdef VERSION_JP
             for (k = 0; k < 6; k++) {
-                Text_DrawGlyph(D_800E494C[gWagerOpponents[i].b0][k],
+                Text_DrawGlyph(gWagerOpponentNames[gWagerOpponents[i].b0][k],
                                gWagerNameOffsets[gWagerOpponents[i].b0][0] + (arg = i * 0x50 + 0x18) + i * 16 + k * 16,
                                0x28, 3);
             }
@@ -470,7 +470,7 @@ void Wager_Run(void) {
             k = 0;
             p = &gWagerOpponents[i];
             for (; k < 8; k++) {
-                Text_DrawGlyph(D_800E494C[p->b0][k], gWagerNameOffsets[p->b0][0] + (arg = i * 0x50 + 0x18) + i * 16 + k * 8, 0x28, 3);
+                Text_DrawGlyph(gWagerOpponentNames[p->b0][k], gWagerNameOffsets[p->b0][0] + (arg = i * 0x50 + 0x18) + i * 16 + k * 8, 0x28, 3);
             }
 #endif
             GsSortSprite(&gSprites[4], &gOt0[gActiveBuffer], 4);
@@ -676,11 +676,11 @@ void Wager_Run(void) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 #ifdef VERSION_JP
         for (k = 0; k < 6; k++) {
-            Text_DrawGlyph(D_800E494C[gWagerOpponents[i].b0][k], 0xB0 + k * 12, 0x28, 3);
+            Text_DrawGlyph(gWagerOpponentNames[gWagerOpponents[i].b0][k], 0xB0 + k * 12, 0x28, 3);
         }
 #else
         for (k = 0; k < 8; k++) {
-            Text_DrawGlyph(D_800E494C[gWagerOpponents[i].b0][k], 0xB0 + k * 8, 0x28, 3);
+            Text_DrawGlyph(gWagerOpponentNames[gWagerOpponents[i].b0][k], 0xB0 + k * 8, 0x28, 3);
         }
 #endif
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);

@@ -21,7 +21,7 @@ void Shop_DrawButtonHelp(s32 arg0);
     }
 #else
 #define BM_UNPAUSED (gPadPaused == 0)
-#define BM_CAN_MOVE (D_8010D38C == 0)
+#define BM_CAN_MOVE (gBreedMenuLeaving == 0)
 #endif
 
 /* US 0x800CCD78, JP 0x800CA590 */
@@ -31,18 +31,18 @@ void Breed_Menu(void) {
 
     if (gBreedStep < 0 && gFade.unk6 == 0) {
         gBreedStep &= 0x7FFFFFFF;
-        gDlgText = D_801025A0;
+        gDlgText = gBreedMenuText;
         gDlgLineDone = 0;
         gShopMenuFrames = 0;
         gShopMenuCursor = 0;
         gShopMenuOpen = 0;
         gSprites[3].scaley = 0;
         gSprites[2].scaley = 0;
-        D_8010D38C = 0;
+        gBreedMenuLeaving = 0;
     }
-    if (D_8010D38C == 0) {
+    if (gBreedMenuLeaving == 0) {
         if (gDlgTextDone != 0) {
-            gShopMenuOpen = Shop_DrawMenu(D_80100BFC[0], 3, gShopMenuCursor, gShopMenuFrames);
+            gShopMenuOpen = Shop_DrawMenu(gBreedMenuRects[0], 3, gShopMenuCursor, gShopMenuFrames);
             if (gShopMenuFrames < 11 && BM_UNPAUSED) {
                 gShopMenuFrames++;
             }
@@ -65,7 +65,7 @@ void Breed_Menu(void) {
     }
     if (gPadPressed & SM_PAD_OK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0 && gSprites[7].x == 0) {
-            if (D_8010D38C == 0) {
+            if (gBreedMenuLeaving == 0) {
                 Snd_PlaySe(1);
                 switch (gShopMenuCursor) {
                 case 0:
@@ -73,8 +73,8 @@ void Breed_Menu(void) {
                     gBreedStep = v;
                     break;
                 case 1:
-                    D_8010D38C = 1;
-                    gDlgText = D_80102638;
+                    gBreedMenuLeaving = 1;
+                    gDlgText = gBreedMenuLeaveText;
                     gDlgLineDone = 0;
                     break;
                 case 2:
@@ -89,10 +89,10 @@ void Breed_Menu(void) {
         }
     } else if (gPadPressed & SM_PAD_BACK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
-            if (D_8010D38C == 0) {
+            if (gBreedMenuLeaving == 0) {
                 Snd_PlaySe(4);
-                D_8010D38C = 1;
-                gDlgText = D_80102638;
+                gBreedMenuLeaving = 1;
+                gDlgText = gBreedMenuLeaveText;
                 gDlgLineDone = 0;
             }
 #ifdef VERSION_JP
@@ -101,7 +101,7 @@ void Breed_Menu(void) {
         }
 #ifndef VERSION_JP
     } else if (gPadPressed & SM_PAD_CLOSE) {
-        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && D_8010D38C != 0) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && gBreedMenuLeaving != 0) {
             Fade_Start(0x10001, 0x30, 0x60000000, 0);
             gLabRoom = 0x80000001;
             gReceptionStep = 0x80000002;

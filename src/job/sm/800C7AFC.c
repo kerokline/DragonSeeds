@@ -9,7 +9,7 @@ void Dlg_DrawNextIcon(void);
 void JunkShop_Intro(void) {
     if (gJunkShopStep < 0) {
         gJunkShopStep &= 0x7FFFFFFF;
-        gDlgText = D_800FFD8C;
+        gDlgText = gJunkIntroText;
         gDlgLineDone = 0;
     }
     if (gDlgLineDone != 0 && gSprites[7].x == 0 &&

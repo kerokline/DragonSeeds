@@ -15,14 +15,14 @@ void Sm_Main(void) {
             gSceneState[0] = 7;
         }
         gSmScene.w = 0x10000;
-        D_8009386C = 0;
+        gDragonDeparted = 0;
         gStoryState.s.unk2 = 0;
     }
-    if (gSmScene.s.unk0 == 1 && D_8009386C != 0) {
-        D_8009386C = 0;
+    if (gSmScene.s.unk0 == 1 && gDragonDeparted != 0) {
+        gDragonDeparted = 0;
         gSmScene.w = 0x10012;
     }
     fn = gSmSceneFuncs[gSmScene.s.unk0];
-    D_8010D11C = fn;
+    gSmSceneFunc = fn;
     fn();
 }

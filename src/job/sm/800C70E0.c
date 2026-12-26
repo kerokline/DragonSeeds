@@ -16,7 +16,7 @@ void JunkShop_Menu(void) {
 
     if (gJunkShopStep < 0) {
         gJunkShopStep &= 0x7FFFFFFF;
-        gDlgText = D_800FE978;
+        gDlgText = gJunkMenuText;
         gDlgLineDone = 0;
         gShopMenuFrames = 0;
         gShopMenuCursor = 0;
@@ -38,7 +38,7 @@ void JunkShop_Menu(void) {
                 Shop_SlideDistance(0, gShopSlideStep);
         }
         if (gDlgTextDone != 0) {
-            gShopMenuOpen = Shop_DrawMenu(D_800FCFB4[0], 3, gShopMenuCursor, gShopMenuFrames);
+            gShopMenuOpen = Shop_DrawMenu(gJunkMenuRects[0], 3, gShopMenuCursor, gShopMenuFrames);
 #ifdef VERSION_JP
             if (gShopMenuFrames < 12) {
                 gShopMenuFrames++;

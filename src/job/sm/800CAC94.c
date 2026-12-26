@@ -75,8 +75,8 @@ void JunkShop_DrawItems(void) {
                 gPanelBox.x -= 8;
 #endif
                 for (k = 0; k < JS_NAME; k++) {
-                    JS_STOP(D_800FCEA8[gJunkDayItems[i]][k])
-                    Text_DrawGlyph(D_800FCEA8[gJunkDayItems[i]][k],
+                    JS_STOP(gJunkItemNames[gJunkDayItems[i]][k])
+                    Text_DrawGlyph(gJunkItemNames[gJunkDayItems[i]][k],
                                    gPanelBox.x + (s16)(k * JS_STEP + 0xA0), 0x98, 0x20001);
                 }
                 switch (gJunkItemsLeft) {

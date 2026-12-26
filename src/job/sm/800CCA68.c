@@ -19,25 +19,25 @@ void Breed_Intro(void) {
         }
         switch ((gSave[0].unkC44 >> 14) & 1) {
         case 0:
-            gDlgText = D_80101C8C;
+            gDlgText = gBreedIntroFirstText;
             gSave[0].unkC44 |= 0x4000;
             break;
         case 1:
             if (gSave[0].unk320[0].unk0 == 0) {
                 if (gSave[0].unk320[17].unk0 == 0) {
-                    gDlgText = D_80102494;
+                    gDlgText = gBreedIntroNoDragonText;
                 } else if (gSave[0].unk320[17].unk24[0] == 0) {
-                    gDlgText = D_801023FC;
+                    gDlgText = gBreedIntroNoDragonWaitText;
                 } else {
-                    gDlgText = D_801022F0;
+                    gDlgText = gBreedIntroNoDragonReadyText;
                 }
             } else {
                 if (gSave[0].unk320[17].unk0 == 0) {
-                    gDlgText = D_80102258;
+                    gDlgText = gBreedIntroDragonText;
                 } else if (gSave[0].unk320[17].unk24[0] == 0) {
-                    gDlgText = D_801020DC;
+                    gDlgText = gBreedIntroDragonWaitText;
                 } else {
-                    gDlgText = D_80101FD0;
+                    gDlgText = gBreedIntroDragonReadyText;
                 }
             }
             break;

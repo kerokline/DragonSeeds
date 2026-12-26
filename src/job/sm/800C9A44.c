@@ -28,62 +28,62 @@ void JunkShop_OldGear(void) {
     if (gJunkShopStep < 0) {
         gJunkShopStep &= 0x7FFFFFFF;
         if (gSave[0].unk320[0].unk28[0] <= gShopStockList) {
-            D_8010D36A = 0;
-            D_8010D36C = 1;
-            gDlgText = D_800FFBC4;
+            gJunkCanEquip = 0;
+            gJunkHasOld = 1;
+            gDlgText = gJunkCannotEquipText;
             gDlgLineDone = 0;
         } else {
-            D_8010D36A = 1;
-            D_8010D36C = (gShopGearKind >> 1) & 1;
-            if (D_8010D36C != 0) {
+            gJunkCanEquip = 1;
+            gJunkHasOld = (gShopGearKind >> 1) & 1;
+            if (gJunkHasOld != 0) {
                 switch (gShopGearKind & 1) {
                 case 0:
-                    D_8010D364 = gJunkWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].price / 4;
+                    gJunkOldPrice = gJunkWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].price / 4;
                     break;
                 case 1:
-                    D_8010D364 = gJunkReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].price / 4;
+                    gJunkOldPrice = gJunkReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].price / 4;
                     break;
                 }
-                D_8010D366 = 0;
+                gJunkOldPriceDigits = 0;
                 D_8010D368 = 1;
                 for (;;) {
                     s16 t = D_8010D368;
 
-                    if (D_8010D364 < t) {
+                    if (gJunkOldPrice < t) {
                         break;
                     }
                     D_8010D368 = t * 10;
-                    D_8010D366++;
+                    gJunkOldPriceDigits++;
                 }
-                D_8010D368 = D_8010D364;
+                D_8010D368 = gJunkOldPrice;
 #ifdef VERSION_JP
                 for (i = 0; i < 13; i++) {
-                    if (i < D_8010D366) {
-                        D_800FFAB8[JUNK_TOTAL_ROW][D_8010D366 - (i + 1)] = D_8010D368 % 10 + 0x21;
+                    if (i < gJunkOldPriceDigits) {
+                        gJunkOldGearText[JUNK_TOTAL_ROW][gJunkOldPriceDigits - (i + 1)] = D_8010D368 % 10 + 0x21;
                         D_8010D368 /= 10;
-                    } else if (i < D_8010D366 + 6) {
-                        D_800FFAB8[JUNK_TOTAL_ROW][i] = tail[i - D_8010D366];
+                    } else if (i < gJunkOldPriceDigits + 6) {
+                        gJunkOldGearText[JUNK_TOTAL_ROW][i] = tail[i - gJunkOldPriceDigits];
                     } else {
-                        D_800FFAB8[JUNK_TOTAL_ROW][i] = 0;
+                        gJunkOldGearText[JUNK_TOTAL_ROW][i] = 0;
                     }
                 }
 #else
                 for (i = 4; i < 19; i++) {
-                    if (i <= D_8010D366 + 3) {
+                    if (i <= gJunkOldPriceDigits + 3) {
                         s32 t = i - 7;
 
-                        D_800FFAB8[JUNK_TOTAL_ROW][D_8010D366 - t] = D_8010D368 % 10 + 0x5B6;
+                        gJunkOldGearText[JUNK_TOTAL_ROW][gJunkOldPriceDigits - t] = D_8010D368 % 10 + 0x5B6;
                         D_8010D368 /= 10;
-                    } else if (D_8010D366 + 5 >= i) {
+                    } else if (gJunkOldPriceDigits + 5 >= i) {
                         s32 t;
 
-                        D_800FFAB8[JUNK_TOTAL_ROW][i] = tail[(t = i - 4) - D_8010D366];
+                        gJunkOldGearText[JUNK_TOTAL_ROW][i] = tail[(t = i - 4) - gJunkOldPriceDigits];
                     } else {
-                        D_800FFAB8[JUNK_TOTAL_ROW][i] = 0;
+                        gJunkOldGearText[JUNK_TOTAL_ROW][i] = 0;
                     }
                 }
 #endif
-                gDlgText = D_800FFAB8;
+                gDlgText = gJunkOldGearText;
                 gDlgLineDone = 0;
                 gChoiceCursor = 0;
                 gChoiceFrames = 0;
@@ -98,8 +98,8 @@ void JunkShop_OldGear(void) {
             }
         }
     }
-    if (D_8010D36C != 0) {
-        if (D_8010D36A != 0 && gShopSlideFrame < 14) {
+    if (gJunkHasOld != 0) {
+        if (gJunkCanEquip != 0 && gShopSlideFrame < 14) {
             gShopSlideFrame++;
         }
         gPanelBox.g = 0x32;
@@ -111,14 +111,14 @@ void JunkShop_OldGear(void) {
         gShopPictureSprite.x = gPanelBox.x = (14 - gShopSlideFrame) * (gShopSlideFrame - 14) - 0x70;
         GsSortFastSprite(&gShopPictureSprite, &gOt2[gActiveBuffer], 1);
         GsSortBoxFill(&gPanelBox, &gOt2[gActiveBuffer], 1);
-        if (D_8010D36A != 0) {
+        if (gJunkCanEquip != 0) {
             if (gDlgTextDone != 0) {
                 ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
             }
         } else if (gDlgTextDone != 0 && gDlgLineDone != 0) {
             Dlg_DrawNextIcon();
         }
-        if (D_8010D36A != 0) {
+        if (gJunkCanEquip != 0) {
 #ifdef VERSION_JP
             if (gDlgTextDone != 0 && ok != 0) {
 #else
@@ -135,7 +135,7 @@ void JunkShop_OldGear(void) {
                     Snd_PlaySe(1);
                     if (gChoiceCursor == 0) {
                         gSave[0].unk320[0].unk6F[gShopGearKind & 1].unk0 = gShopGearIndex;
-                        gSave[0].unk224 += D_8010D364;
+                        gSave[0].unk224 += gJunkOldPrice;
                         if (gSave[0].unk224 > 99999999) {
                             gSave[0].unk224 = 99999999;
                         }
@@ -155,7 +155,7 @@ void JunkShop_OldGear(void) {
                 return;
             }
         }
-        if (D_8010D36A == 0 && gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
+        if (gJunkCanEquip == 0 && gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
             Snd_PlaySe(3);
             gJunkShopStep = 0x8000000A;
         }

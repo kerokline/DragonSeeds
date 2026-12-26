@@ -13,7 +13,7 @@ void Shop_DrawFace(Unk24 a, Unk24 b) {
     if (gPadPaused == 0)
 #endif
     {
-        D_8010DA90++;
+        gFaceFrames++;
     }
     r = Rng_Range(100);
 #ifndef VERSION_JP
@@ -21,29 +21,29 @@ void Shop_DrawFace(Unk24 a, Unk24 b) {
         r = 1;
     }
 #endif
-    if (r == 0 || D_8010DA90 - D_8010DA94 < 7) {
+    if (r == 0 || gFaceFrames - gFaceBlinkFrame < 7) {
         GsSortFastSprite(&a, &gOt0[gActiveBuffer], 1);
         if (r == 0) {
-            D_8010DA94 = D_8010DA90;
+            gFaceBlinkFrame = gFaceFrames;
         }
     }
 #ifdef VERSION_JP
-    if ((gDlgTextDone != 0 || gDlgTextHasMore != 0) && D_8010DA90 - D_8010DA98 >= 5) {
-        D_8010DA9E = 1;
+    if ((gDlgTextDone != 0 || gDlgTextHasMore != 0) && gFaceFrames - gFaceMouthFrame >= 5) {
+        gFaceSilent = 1;
     } else if (gDlgTextDone == 0 && gDlgTextHasMore == 0 && gDlgText != gDlgEmptyLine) {
-        D_8010DA9E = 0;
+        gFaceSilent = 0;
     }
 #else
-    if (((gDlgTextDone != 0 || gDlgTextHasMore != 0) && D_8010DA90 - D_8010DA98 >= 5) ||
+    if (((gDlgTextDone != 0 || gDlgTextHasMore != 0) && gFaceFrames - gFaceMouthFrame >= 5) ||
         gDlgText == gDlgEmptyLine) {
-        D_8010DA9E = 1;
+        gFaceSilent = 1;
     } else if (gDlgTextDone == 0 && gDlgTextHasMore == 0) {
-        D_8010DA9E = 0;
+        gFaceSilent = 0;
     }
 #endif
-    if (D_8010DA9E != 0) {
-        D_8010DA9C = 2;
-    } else if (D_8010DA9C != 2) {
+    if (gFaceSilent != 0) {
+        gFaceMouth = 2;
+    } else if (gFaceMouth != 2) {
         D_800922B4.attribute = 0x01000000;
         D_800922B4.tpage = 0x19;
         D_800922B4.cx = 0x2C0;
@@ -55,7 +55,7 @@ void Shop_DrawFace(Unk24 a, Unk24 b) {
         D_800922B4.scaley = 0x1000;
         D_800922B4.scalex = 0x1000;
         D_800922B4.rotate = 0;
-        D_800922B4.v = D_8010DA9C * 40 + 0x20;
+        D_800922B4.v = gFaceMouth * 40 + 0x20;
         GsSortFastSprite(&b, &gOt0[gActiveBuffer], 1);
     }
 #ifndef VERSION_JP
@@ -63,17 +63,17 @@ void Shop_DrawFace(Unk24 a, Unk24 b) {
 #endif
     {
         if (gDlgTextDone == 0 && gDlgTextHasMore == 0) {
-            if (D_8010DA90 - D_8010DA98 == 4) {
-                if (r < 0x46 - D_8010DA9C * 20) {
-                    D_8010DA9C = next[D_8010DA9C * 2];
+            if (gFaceFrames - gFaceMouthFrame == 4) {
+                if (r < 0x46 - gFaceMouth * 20) {
+                    gFaceMouth = next[gFaceMouth * 2];
                 } else {
-                    D_8010DA9C = next[D_8010DA9C * 2 + 1];
+                    gFaceMouth = next[gFaceMouth * 2 + 1];
                 }
                 goto set;
             }
-        } else if (D_8010DA9E != 0) {
+        } else if (gFaceSilent != 0) {
         set:
-            D_8010DA98 = D_8010DA90;
+            gFaceMouthFrame = gFaceFrames;
         }
     }
 }

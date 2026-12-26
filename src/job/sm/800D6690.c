@@ -14,7 +14,7 @@ void Lab_Explain(s32 *arg0) {
         }
         *arg0 &= 0x7FFFFFFF;
         gDlgLineDone = 0;
-        gDlgText = D_8010AE34[(gLabRoom & 0xF) - 2];
+        gDlgText = gLabExplainTexts[(gLabRoom & 0xF) - 2];
     }
 #ifdef VERSION_JP
     if (gFade.unk6 == 0 && gFade.unk0 == 0) {

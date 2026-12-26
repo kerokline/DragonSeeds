@@ -28,7 +28,7 @@ GlyphS gSpeciesNames[30][SPECIES_NAME_LEN] DISC_INIT(gSpeciesNames, NAMES);
 s32 gForestProductIds[32] DISC_INIT(gForestProductIds, STATS);
 /* The names of the wild dragons. The bytes are those of gRosterNames of
    JOB/CM.X. */
-GlyphS D_800DFD50[464][FOREST_NAME_LEN] DISC_INIT(D_800DFD50, NAMES);
+GlyphS gRosterNames[464][FOREST_NAME_LEN] DISC_INIT(gRosterNames, NAMES);
 WildForm gWildDragonForms[464] DISC_INIT(gWildDragonForms, STATS);
 WildStats gWildDragonStats[464] DISC_INIT(gWildDragonStats, STATS);
 GlyphS gStageNames[8][STAGE_NAME_LEN] DISC_INIT(gStageNames, NAMES);
@@ -69,9 +69,9 @@ s32 gTownPortraits[8] DISC_INIT(gTownPortraits, SPRITE);
 s32 D_800E4904[8] DISC_INIT(D_800E4904, UNKNOWN);
 /* The picture of each wager opponent. The bytes are those of a part of
    D_80051E94 of the exe. */
-s32 D_800E4924[10] DISC_INIT(D_800E4924, SPRITE);
+s32 gWagerOpponentFiles[10] DISC_INIT(gWagerOpponentFiles, SPRITE);
 /* The names of the wager opponents. */
-GlyphS D_800E494C[10][WAGER_NAME_LEN] DISC_INIT(D_800E494C, NAMES);
+GlyphS gWagerOpponentNames[10][WAGER_NAME_LEN] DISC_INIT(gWagerOpponentNames, NAMES);
 /* The x offset of each of these names. */
 u16 gWagerNameOffsets[10][2] DISC_INIT(gWagerNameOffsets, LAYOUT);
 void (*gSmSceneFuncs[20])(void) DISC_INIT(gSmSceneFuncs, FUNCTIONS);
@@ -84,9 +84,9 @@ s32 D_800E4AE4[6][4] DISC_INIT(D_800E4AE4, COLOR);
 u8 gDigitRects[10][4] DISC_INIT(gDigitRects, SPRITE);
 s16 gTownLabelSprites[8][6] DISC_INIT(gTownLabelSprites, LAYOUT);
 s16 gTownMarkPos[8][2] DISC_INIT(gTownMarkPos, LAYOUT);
-s32 D_800E4BEC[8][2] DISC_INIT(D_800E4BEC, INPUT);
-s32 D_800E4C2C[8][2] DISC_INIT(D_800E4C2C, INPUT);
-s32 D_800E4C6C[9][3] DISC_INIT(D_800E4C6C, SPRITE);
+s32 gTownNextMasks[8][2] DISC_INIT(gTownNextMasks, INPUT);
+s32 gTownPrevMasks[8][2] DISC_INIT(gTownPrevMasks, INPUT);
+s32 gTownPlacePos[9][3] DISC_INIT(gTownPlacePos, SPRITE);
 #ifndef VERSION_JP
 GlyphS gMonthNames[12][9] DISC_INIT(gMonthNames, NAMES);
 RECT D_800E4DB0[3] DISC_INIT(D_800E4DB0, SPRITE);
@@ -96,7 +96,7 @@ GlyphS D_800E4DC8[6][RANK_TITLE_LEN] DISC_INIT(D_800E4DC8, TEXT);
 GlyphS D_800E4E58[4][4] DISC_INIT(D_800E4E58, TEXT);
 #endif
 GlyphS D_800E4E78[BY_DISC(8, 4)] DISC_INIT(D_800E4E78, TEXT);
-u8 D_800E4E88[7][4] DISC_INIT(D_800E4E88, SPRITE);
+u8 gHomeMenuRects[7][4] DISC_INIT(gHomeMenuRects, SPRITE);
 Glyph D_800E4EA4[BY_DISC(40, 24)] DISC_INIT(D_800E4EA4, TEXT);
 /* The number of weapons of each class. */
 s32 gWeaponGroupSizes[3] DISC_INIT(gWeaponGroupSizes, STATS);

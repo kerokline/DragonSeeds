@@ -47,7 +47,7 @@ A comment on the line above the form gives its kind. Find all of them with
 | Exe | `0x80019130` | `src/main/80017F34.c:794` | An empty `do { } while (0);` in the `static inline` helper `LoadTim`, as in SM `0x800A32D4`. Its end note stops the first cse pass, so each load is a cse block of its own. Round 14 (`r14-x5.md`). |
 | `JOB/SM.X` | `Breed_Menu` `0x800CCD78` | `src/job/sm/800CCD78.c:56` | Dead code: `p = gSprites;` (`gSprites` is `0x80092170`) and two tests of `p`. It is not a block, but it has the weight tag. jump2 deletes the tests, and the address load stays with no use, as in retail. The source statement is not known. Round 14 (`r14-s4.md`). Round 16 tried 21 more forms: the best is 7 on both discs. |
 | `JOB/SM.X` | `0x800D49EC` | `src/job/sm/800D49EC.c:53` | `sp48 = (u8)(mode >> 8);`. It is not a block, but it has the weight tag. The value is always 0, because `mode` is a `u8`. cse does not know the value, so loop 1 reads `sp48` from its spill slot, as in retail. A plain `sp48 = 0` makes the loop start a constant. Round 14 (`r14-s5.md`). |
-| `JOB/SM.X` | `0x800D6158` | `src/job/sm/800D6158.c:41` | `if (j != 0) { j = 0; }` before `D_8010DA78[0] = 0`. It is not a block, but it has the weight tag. The test leaves no code. It keeps the first `j = 0` alive, as in retail. The JP port moved it into the first block, and both discs use that place. Round 14 (`r14-s6.md`, `r14-jp-sm2.md`). Round 16 tried 13 forms. `while (j != 0) { j = 0; }` also gives 0. `D_8010DA78[0] = j` gives 1. No statement gives 35. |
+| `JOB/SM.X` | `0x800D6158` | `src/job/sm/800D6158.c:41` | `if (j != 0) { j = 0; }` before `gRemakeLineStarts[0] = 0`. It is not a block, but it has the weight tag. The test leaves no code. It keeps the first `j = 0` alive, as in retail. The JP port moved it into the first block, and both discs use that place. Round 14 (`r14-s6.md`, `r14-jp-sm2.md`). Round 16 tried 13 forms. `while (j != 0) { j = 0; }` also gives 0. `gRemakeLineStarts[0] = j` gives 1. No statement gives 35. |
 | `JOB/VS.X` | `0x800C0508` | `src/job/vs/800C0508.c:33` | `do { x = *(s32 *)(p + 0x90); } while (0);` in the first loop. The loop notes keep the copy `q = p` after the load in sched1. About 100 scripted plain forms did not get below 5. Several places for the block give 0, so the code does not show the source form. Round 14 (`r14-v8.md`). |
 
 ## Count forms
@@ -110,7 +110,7 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 | `JOB/SM.X` | `WeaponShop_SendHome` `0x800C37BC` (JP) | `src/job/sm/800C37BC.c:11` | The same view |
 | `JOB/SM.X` | `Shop_DrawFace` `0x800D6870` | `src/job/sm/800D6870.c` | `D_800922B4` is a second name for `gSprites[9]`. The member gives 16 differences. |
 | `JOB/SM.X` | `Lab_Init`, `Nursery_MakeDragon`, `Breed_DrawStats` | `src/job/sm/sm.h` (`gNurseryBoosts`) | The two boosts are two `u8` objects, because GCC aligns an array to 4 bytes and they start at 2. The macro reads them as a struct with one array. A cast to an array gives 6 differences or more. |
-| `JOB/SM.X` | `Ending_DrawPoster` `0x800C5CC8` | `src/job/sm/800C5CC8.c:73` | A `(u8)` cast of `D_8010D300[0]`. The other functions read the table as `s16`. |
+| `JOB/SM.X` | `Ending_DrawPoster` `0x800C5CC8` | `src/job/sm/800C5CC8.c:73` | A `(u8)` cast of `gEndingStripBright[0]`. The other functions read the table as `s16`. |
 | `JOB/SM.X` | `Breed_DrawTanks` `0x800D49EC` | `src/job/sm/800D49EC.c:220`, `:224` | `(u32)gShopFrameCount`. The other functions read it as `s32`. |
 | `JOB/VS.X` | `0x800B06F4`, `0x800B0918`, `0x800B1114`, `0x800B15B4` | `src/job/vs/800B06F4.c:22`, `800B0918.c:26`, `800B1114.c:33`, `800B15B4.c:40` | `BUFFER_NO` reads the library value `gActiveBuffer` (`0x800972FC`) as a struct member, so the loop reads it again in each pass |
 | `JOB/VS.X` | `0x800B9F70` | `src/job/vs/800B9F70.c:31` | Reads the low half of the word `gBattleState[21]` |
@@ -136,7 +136,7 @@ function does not. Measured in JP rounds 4 to 14, JP disc.
 |---|---|---|---|---|
 | `JOB/SM.X` | `0x800BF310` (JP `0x800BD32C`) | `src/job/sm/800BF310.c:27` | count | A copy of `arg0` to a local puts it in `s2` |
 | `JOB/SM.X` | `0x800D1F18` (JP `0x800CF88C`) | `src/job/sm/800D1F18.c:240` | volatile | A volatile read of `gBreedNameCategory` in the first category loop. Seven plain forms did not match. Round 6. |
-| `JOB/SM.X` | `0x800C1D68` (JP `0x800BF694`) | `src/job/sm/800C1D68.c:157` | count | A block local `s16 on = D_8010D29C;` stops the jump threading past the second test. A `volatile` read gave `lhu`. Round 7. |
+| `JOB/SM.X` | `0x800C1D68` (JP `0x800BF694`) | `src/job/sm/800C1D68.c:157` | count | A block local `s16 on = gWeaponBuyAsk;` stops the jump threading past the second test. A `volatile` read gave `lhu`. Round 7. |
 | `JOB/VM.X` | `0x8009E290` (JP `0x8009C718`) | `src/job/vm/8009E290.c:701` | count | `(o = arg1 * 4, p = gCardPanels, ...)` (`gCardPanels` is `0x800AB290`) sets the order of expand: the index shift comes before the base address. Round 8. Round 16: a dead `o = arg1 * 4;` before the test also gives 0. About 40 plain forms give 2 or more on JP. |
 | `JOB/SM.X` | `0x800A32D4` (JP `0x800A1CC8`) | `src/job/sm/800A32D4.c:148` | no tag | Four copies of the refusal in case 2, one for each failed test. One shared refusal gives one instruction less. This can be the original form, so it has a comment and no tag. Round 8. |
 | `JOB/SM.X` | `0x800A6804` (JP `0x800A4CF4`) | `src/job/sm/800A6804.c:177` | count | `p = (u8 *)&gSave` set in the test of the inner loop. `loop.c` moves its two insns. The higher move count keeps the `y + j * 0x38` sum in the inner loop, and `0xD64` stays out of the giv start. Round 9. |
@@ -172,7 +172,7 @@ function must bend the rule, use the type `sptr` and add a table here.
 These have no tag. They are workarounds for the build, not for the
 compiler's choices.
 
-- `src/job/sm/800CE924.c`: two struct copies from `gBreedSpeciesIdOffsets` and `D_8009FB58`
+- `src/job/sm/800CE924.c`: two struct copies from `gBreedSpeciesIdOffsets` and `gBreedNameLists`
   (`src/job/sm/data_breed.c`), so that the C rodata holds only the jump
   table (alignment, [`matching.md`](matching.md) round 4).
 - `src/job/sm/800C7BFC.c`: an `if` with an empty first arm.

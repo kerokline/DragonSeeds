@@ -19,11 +19,11 @@ void JunkShop_Greet(void) {
 
     if (gJunkShopStep < 0 && gFade.unk6 == 0) {
         gJunkShopStep &= 0x7FFFFFFF;
-        D_8010D352 = Rng_Range(2);
+        gJunkShopOpen = Rng_Range(2);
         D_8010D353 = 0;
-        D_8010D354 = 0;
+        gJunkHostReady = 0;
         D_8010D355 = 0;
-        D_8010D356 = 0;
+        gJunkGiftGiven = 0;
         if (gSave[0].unkC48 >> 15) {
             if (gSave[0].unk320[0].unk0 != 0 &&
                 ((gSave[0].unk224 < 40 && gSave[0].unk320[0].unk6F[0].unk0 == 100 &&
@@ -32,17 +32,17 @@ void JunkShop_Greet(void) {
                  (gSave[0].unk224 < 30 && gSave[0].unk320[0].unk6F[1].unk0 == 78))) {
                 if (gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0) {
 #ifdef VERSION_JP
-                    gDlgText = D_800FD8D8[Rng_Range(4)];
+                    gDlgText = gJunkClosedTexts[Rng_Range(4)];
 #else
                     n = 4;
-                    t = D_800FD8D8;
+                    t = gJunkClosedTexts;
                     gDlgText = t[Rng_Range(n)];
 #endif
                 } else {
-                    D_8010D356 = 1;
-                    D_8010D352 = 0;
+                    gJunkGiftGiven = 1;
+                    gJunkShopOpen = 0;
                     gSave[0].unk238 = 0;
-                    gDlgText = D_800FDE48;
+                    gDlgText = gJunkGiftText;
                     if (gSave[0].unk320[0].unk6F[0].unk0 == 100) {
                         gSave[0].unk320[0].unk6F[0].unk0 = 22;
                     }
@@ -51,8 +51,8 @@ void JunkShop_Greet(void) {
                     }
                 }
             } else if (gSave[0].unk320[0].unk0 == 0) {
-                p = D_800FD8D8[Rng_Range(4)];
-                D_8010D352 = 0;
+                p = gJunkClosedTexts[Rng_Range(4)];
+                gJunkShopOpen = 0;
                 gSave[0].unk238 = 0;
                 gDlgText = p;
             } else if (gSave[0].unk320[0].unk2A[1] == 0 && gSave[0].unk320[0].unk2A[0] != 0 &&
@@ -62,21 +62,21 @@ void JunkShop_Greet(void) {
                     Tim_LoadEntryAt(5, 0x2C0, 0, 0x2C0, 0x1F8);
                 }
                 gSave[0].unk320[0].unk5E &= 0xBF;
-                gDlgText = D_800FE18C[gSave[0].unk320[0].unk2A[0] - 1];
-                if (D_8010D352 == 0 && gSave[0].unk238 == 0) {
+                gDlgText = gJunkTitleTexts[gSave[0].unk320[0].unk2A[0] - 1];
+                if (gJunkShopOpen == 0 && gSave[0].unk238 == 0) {
                     D_8010D353 = 3;
                 }
-            } else if ((D_8010D352 == 0 && gSave[0].unk238 == 0) ||
+            } else if ((gJunkShopOpen == 0 && gSave[0].unk238 == 0) ||
                        (gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0)) {
-                gDlgText = D_800FD8D8[Rng_Range(4)];
+                gDlgText = gJunkClosedTexts[Rng_Range(4)];
             } else {
-                gDlgText = D_800FDD84[Rng_Range(7)];
+                gDlgText = gJunkGreetTexts[Rng_Range(7)];
             }
         } else {
             gSave[0].unkC48 |= 0x8000;
-            D_8010D352 = 0;
+            gJunkShopOpen = 0;
             gSave[0].unk238 = 0;
-            gDlgText = D_800FCFC4;
+            gDlgText = gJunkFirstText;
             if (gSave[0].unk320[0].unk0 != 0) {
                 if (gSave[0].unk320[0].unk3 != 0) {
                     D_8010D353 = 2;
@@ -100,9 +100,9 @@ void JunkShop_Greet(void) {
             gSprites[7].x = v;
         }
         if (gSprites[7].x == 0) {
-            D_8010D354 = 1;
+            gJunkHostReady = 1;
         }
-    } else if (gDlgLineDone != 0 && D_8010D354 != 0) {
+    } else if (gDlgLineDone != 0 && gJunkHostReady != 0) {
         if (D_8010D355 != 0) {
             Sprite_Init(&gSprites[6], 0x01000000, 11, 0, 0, 0x2C0, 0x1F8);
             gSprites[6].h = 0x90;
@@ -115,14 +115,14 @@ void JunkShop_Greet(void) {
         /* JP has no test of unk323 and unk344 here. It reads unk238 as
          * D_80084588. */
         if ((gDlgTextDone != 0 &&
-             (D_8010D353 != 0 || D_8010D352 != 0 || gSave[0].unk238 != 0 ||
-              D_8010D356 != 0)) ||
+             (D_8010D353 != 0 || gJunkShopOpen != 0 || gSave[0].unk238 != 0 ||
+              gJunkGiftGiven != 0)) ||
             gDlgTextHasMore != 0) {
 #else
         if ((gDlgTextDone != 0 &&
              !(gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0) &&
-             (D_8010D353 != 0 || D_8010D352 != 0 || gSave[0].unk238 != 0 ||
-              D_8010D356 != 0)) ||
+             (D_8010D353 != 0 || gJunkShopOpen != 0 || gSave[0].unk238 != 0 ||
+              gJunkGiftGiven != 0)) ||
             gDlgTextHasMore != 0) {
 #endif
             Dlg_DrawNextIcon();
@@ -130,15 +130,15 @@ void JunkShop_Greet(void) {
         if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0) {
             if (D_8010D353 == 0) {
                 D_8010D355 = 0;
-                if ((D_8010D352 == 0 && gSave[0].unk238 == 0) ||
+                if ((gJunkShopOpen == 0 && gSave[0].unk238 == 0) ||
                     (gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0)) {
-                    if (D_8010D356 == 0) {
+                    if (gJunkGiftGiven == 0) {
                         gJunkShopStep = 0x80000014;
                     } else {
                         Snd_PlaySe(10);
                         Snd_PlaySe(3);
                         gDlgText = D_800FDEE0;
-                        D_8010D356 = 0;
+                        gJunkGiftGiven = 0;
                         gDlgLineDone = 0;
                     }
                 } else {
@@ -148,7 +148,7 @@ void JunkShop_Greet(void) {
             } else {
                 Snd_PlaySe(3);
                 gDlgLineDone = 0;
-                gDlgText = D_800FDE38[D_8010D353 - 1];
+                gDlgText = gJunkSecondTexts[D_8010D353 - 1];
                 D_8010D353 = 0;
             }
         }

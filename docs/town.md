@@ -450,8 +450,8 @@ Common to all five:
   `Dragon_DrawGearPanel`, `TownMap_Enter`, `GsSortSprite`, `Model_Draw`
   (`0x80019E44`), `Text_SetGlyphStyle`, `Num_SplitDigits`, `Text_DrawGlyph`,
   `Text_DrawNumber`, `GsSortBoxFill`, `Dragon_DrawSummary`.
-- Data: `D_800E4C6C` (`s32 [9][3]`), `gModelForms` (`u8 [12][6]`),
-  `D_800E4BEC` and `D_800E4C2C` (`s32 [8][2]`), `gTownMarkPos` (`s16 [8][2]`),
+- Data: `gTownPlacePos` (`s32 [9][3]`), `gModelForms` (`u8 [12][6]`),
+  `gTownNextMasks` and `gTownPrevMasks` (`s32 [8][2]`), `gTownMarkPos` (`s16 [8][2]`),
   `gTownLabelSprites` (`s16 [8][6]`), `D_800E4AE4` (16-byte rows), `gDigitRects`
   (`0x800E4B44`, `u8 [][4]`, the digit sprites), `gMonthNames` (`s16
   [12][9]`).

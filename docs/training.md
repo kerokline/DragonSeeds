@@ -468,7 +468,7 @@ line shows when SPECIAL is 999.
   separate symbols today; the save block as `u8 gSave[]` with the
   record at `+0x320`; `s32 gBattleCtx[13]`; `s16 gBattleSetup[6]`;
   `GsSPRITE gSprites[]` (fields `x`, `y`, `u`, `v`, `cy`, `mx`, `my`,
-  `scaley` of elements 2 and 3); `u8 D_800F4C68[16][2]`; `u16 *D_800F4C28[16]`
+  `scaley` of elements 2 and 3); `u8 gTrainingMapPos[16][2]`; `u16 *D_800F4C28[16]`
   and the other line tables as pointer arrays; `s32 gTrainingFees[6]`;
   `u8 D_800F6D64[3][4]`.
 - Start from: `Home_Run` (`0x800A2C80`) and `ForestFarewell_Run`

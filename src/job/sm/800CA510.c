@@ -12,22 +12,22 @@ s16 Shop_SlideDistance(s32 arg0, s32 arg1);
 void JunkShop_SellTrophy(void) {
     if (gJunkShopStep < 0) {
         gJunkShopStep &= 0x7FFFFFFF;
-        D_8010D374 = gSave[0].unk238 >> 2;
-        switch (D_8010D374) {
+        gJunkTrophyRefusals = gSave[0].unk238 >> 2;
+        switch (gJunkTrophyRefusals) {
         case 0:
-            gDlgText = D_800FE198;
+            gDlgText = gJunkTrophyFirstText;
             break;
         case 4:
-            gDlgText = D_800FE8E0;
+            gDlgText = gJunkMadeGearText;
             break;
         default:
-            gDlgText = D_800FE314;
+            gDlgText = gJunkTrophyAgainText;
             break;
         }
         gDlgLineDone = 0;
-        D_8010D370 = 0;
-        D_8010D36E = 0;
-        D_8010D372 = 0;
+        gJunkTrophyAnswered = 0;
+        gJunkTrophyHostReady = 0;
+        gJunkTrophySold = 0;
         gShopSlideFrame = 0;
         gChoiceFrames = 0;
     }
@@ -40,14 +40,14 @@ void JunkShop_SellTrophy(void) {
                 Shop_SlideDistance(0, gShopSlideStep);
         }
         if (gSprites[7].x == 0) {
-            D_8010D36E = 1;
+            gJunkTrophyHostReady = 1;
         }
     }
-    if (gDlgTextHasMore != 0 && D_8010D374 != 4) {
+    if (gDlgTextHasMore != 0 && gJunkTrophyRefusals != 4) {
         Dlg_DrawNextIcon();
     }
-    if (gFade.unk6 == 0 && gFade.unk0 == 0 && D_8010D374 == 4) {
-        if (D_8010D370 == 0) {
+    if (gFade.unk6 == 0 && gFade.unk0 == 0 && gJunkTrophyRefusals == 4) {
+        if (gJunkTrophyAnswered == 0) {
             if (gShopSlideFrame < 16) {
                 gShopSlideFrame++;
             }
@@ -56,37 +56,37 @@ void JunkShop_SellTrophy(void) {
         }
         JunkShop_DrawGearOffer();
     }
-    if (D_8010D36E == 0 || gDlgTextDone == 0) {
+    if (gJunkTrophyHostReady == 0 || gDlgTextDone == 0) {
         return;
     }
-    if (D_8010D374 == 4) {
+    if (gJunkTrophyRefusals == 4) {
         Dlg_DrawNextIcon();
         if (gPadPressed & SM_PAD_CLOSE) {
             Snd_PlaySe(3);
             gJunkShopStep = 0x80000008;
         }
-    } else if (D_8010D370 == 0) {
+    } else if (gJunkTrophyAnswered == 0) {
         if (Menu_DrawChoices(gChoiceCursor, 0, 2) == 0) {
             return;
         }
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
             if (gChoiceCursor == 0) {
-                gDlgText = D_800FE3AC;
+                gDlgText = gJunkTrophySoldText;
                 gDlgLineDone = 0;
-                D_8010D372 = 1;
+                gJunkTrophySold = 1;
             } else {
                 gDlgLineDone = 0;
-                D_8010D372 = 0;
-                gDlgText = D_80100BC0[D_8010D374];
+                gJunkTrophySold = 0;
+                gDlgText = gJunkTrophyRefusedTexts[gJunkTrophyRefusals];
             }
-            D_8010D370 = 1;
+            gJunkTrophyAnswered = 1;
         } else if (gPadPressed & SM_PAD_BACK) {
             Snd_PlaySe(4);
             gDlgLineDone = 0;
-            D_8010D370 = 1;
-            D_8010D372 = 0;
-            gDlgText = D_80100BC0[D_8010D374];
+            gJunkTrophyAnswered = 1;
+            gJunkTrophySold = 0;
+            gDlgText = gJunkTrophyRefusedTexts[gJunkTrophyRefusals];
         } else if (gPadRepeat & 0x5000) {
             if (gDlgTextDone != 0) {
                 Snd_PlaySe(0);
@@ -97,7 +97,7 @@ void JunkShop_SellTrophy(void) {
         if (gDlgTextHasMore != 0) {
             Snd_PlaySe(0);
         }
-        if (D_8010D372 != 0) {
+        if (gJunkTrophySold != 0) {
             gSave[0].unk224 += 5000;
             if (gSave[0].unk224 > 99999999) {
                 gSave[0].unk224 = 99999999;
@@ -106,7 +106,7 @@ void JunkShop_SellTrophy(void) {
             gSave[0].unk238 = 0;
         } else {
             gSave[0].unk238 &= 3;
-            gSave[0].unk238 |= ++D_8010D374 << 2;
+            gSave[0].unk238 |= ++gJunkTrophyRefusals << 2;
         }
         gJunkShopStep = 0x80000014;
     }

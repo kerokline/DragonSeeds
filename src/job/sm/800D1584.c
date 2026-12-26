@@ -14,19 +14,19 @@ void Nursery_Menu(void) {
             return;
         }
         gNurseryStep &= 0x7FFFFFFF;
-        gDlgText = D_80107FBC;
+        gDlgText = gNurseryMenuText;
         gDlgLineDone = 0;
         gShopMenuFrames = 0;
         gShopMenuCursor = 0;
         gShopMenuOpen = 0;
         gSprites[2].scaley = gSprites[3].scaley = 0;
-        D_8010D3DE = 0;
+        gNurseryMenuLeaving = 0;
     }
     if (gFade.unk6 != 0 || gFade.unk0 != 0) {
         return;
     }
-    if (D_8010D3DE == 0 && gDlgTextDone != 0) {
-        gShopMenuOpen = Shop_DrawMenu(D_80100C1C[0], 2, gShopMenuCursor, gShopMenuFrames);
+    if (gNurseryMenuLeaving == 0 && gDlgTextDone != 0) {
+        gShopMenuOpen = Shop_DrawMenu(gNurseryMenuRects[0], 2, gShopMenuCursor, gShopMenuFrames);
 #ifdef VERSION_JP
         if (gShopMenuFrames < 10) {
             gShopMenuFrames++;
@@ -43,12 +43,12 @@ void Nursery_Menu(void) {
 #ifdef VERSION_JP
     if (gPadPressed & SM_PAD_OK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
-            if (D_8010D3DE == 0) {
+            if (gNurseryMenuLeaving == 0) {
                 Snd_PlaySe(1);
                 switch (gShopMenuCursor) {
                 case 0:
-                    D_8010D3DE = 1;
-                    gDlgText = D_801075C4;
+                    gNurseryMenuLeaving = 1;
+                    gDlgText = gNurseryLeaveText;
                     gDlgLineDone = 0;
                     break;
                 case 1:
@@ -64,15 +64,15 @@ void Nursery_Menu(void) {
         }
     } else if (gPadPressed & SM_PAD_BACK) {
         if (gDlgTextDone != 0 && gShopMenuOpen != 0) {
-            if (D_8010D3DE != 0) {
+            if (gNurseryMenuLeaving != 0) {
                 Fade_Start(0x10001, 0x30, 0x60000000, 0);
                 gLabRoom = 0x80000001;
                 gReceptionStep = 0x80000002;
                 gShopMenuCursor = 2;
             } else {
                 Snd_PlaySe(4);
-                D_8010D3DE = 1;
-                gDlgText = D_801075C4;
+                gNurseryMenuLeaving = 1;
+                gDlgText = gNurseryLeaveText;
                 gDlgLineDone = 0;
             }
         }
@@ -88,12 +88,12 @@ void Nursery_Menu(void) {
     }
 #else
     if (gPadPressed & SM_PAD_OK) {
-        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && D_8010D3DE == 0) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && gNurseryMenuLeaving == 0) {
             Snd_PlaySe(1);
             switch (gShopMenuCursor) {
             case 0:
-                D_8010D3DE = 1;
-                gDlgText = D_801075C4;
+                gNurseryMenuLeaving = 1;
+                gDlgText = gNurseryLeaveText;
                 gDlgLineDone = 0;
                 break;
             case 1:
@@ -102,21 +102,21 @@ void Nursery_Menu(void) {
             }
         }
     } else if (gPadPressed & SM_PAD_BACK) {
-        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && D_8010D3DE == 0) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && gNurseryMenuLeaving == 0) {
             Snd_PlaySe(4);
-            D_8010D3DE = 1;
-            gDlgText = D_801075C4;
+            gNurseryMenuLeaving = 1;
+            gDlgText = gNurseryLeaveText;
             gDlgLineDone = 0;
         }
     } else if (gPadPressed & SM_PAD_CLOSE) {
-        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && D_8010D3DE != 0) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && gNurseryMenuLeaving != 0) {
             Fade_Start(0x10001, 0x30, 0x60000000, 0);
             gLabRoom = 0x80000001;
             gReceptionStep = 0x80000002;
             gShopMenuCursor = 2;
         }
     } else if (gPadRepeat & 0x5000) {
-        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && D_8010D3DE == 0) {
+        if (gDlgTextDone != 0 && gShopMenuOpen != 0 && gNurseryMenuLeaving == 0) {
             Snd_PlaySe(0);
             if (gShopMenuCursor == 0) {
                 gShopMenuCursor = 1;

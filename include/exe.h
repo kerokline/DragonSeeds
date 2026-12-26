@@ -182,15 +182,15 @@ extern GameOptions gOptions; /* US 0x80088690, JP 0x80095D28 */
 extern GsOT_TAG D_80088698[2][16]; /* US 0x80088698, JP 0x80095D50 */
 extern GsOT_TAG D_80088718[2][1024]; /* US 0x80088718, JP 0x80095DD0 */
 extern SoundOptions gSoundOptions; /* US 0x8008A718, JP 0x80097DD0 */
-extern u8 D_8008A728[7]; /* US 0x8008A728, JP 0x80097DF0 */
-extern u8 D_8008A730[6]; /* US 0x8008A730, JP 0x80097E0C */
+extern u8 gReflectorShopStock[7]; /* US 0x8008A728, JP 0x80097DF0 */
+extern u8 gWeaponShopStock[6]; /* US 0x8008A730, JP 0x80097E0C */
 #ifdef VERSION_US
 extern PadPauseState D_8008A738; /* US 0x8008A738, JP - */
 #endif
 extern s32 gVsLoadPending; /* US 0x8008A748, JP 0x80098D68 */
 extern u32 gRngSeed; /* US 0x8008A74C, JP 0x80098E30 */
 extern FadeState gFade; /* US 0x8008A750, JP 0x80098FC0 */
-extern u8 D_8008A766[2]; /* US 0x8008A766, JP 0x80098FD6 */
+extern u8 gShopStockAge[2]; /* US 0x8008A766, JP 0x80098FD6 */
 extern s32 D_8008A768; /* US 0x8008A768, JP 0x80098FE4 */
 extern StepWord gCmStep; /* US 0x8008A76C, JP 0x80098FEC */
 extern s32 gFrameCount; /* US 0x8008A774, JP 0x80099038 */
@@ -337,7 +337,7 @@ extern void (*D_80093850)(void); /* US 0x80093850, JP 0x8008E81C */
 extern u8 gAttractToggle; /* US 0x80093854, JP 0x80093194 */
 extern AttractExit gAttractSkip; /* US 0x80093858, JP 0x8009B9D0 */
 extern WagerOpponent gWagerOpponents[3]; /* US 0x80093860, JP 0x8009BA28 */
-extern u8 D_8009386C; /* US 0x8009386C, JP 0x8009BAB0 */
+extern u8 gDragonDeparted; /* US 0x8009386C, JP 0x8009BAB0 */
 extern s32 D_80093870; /* US 0x80093870, JP 0x8008E820 */
 extern s32 gOptMenuResult; /* US 0x80093874, JP 0x80091180 */
 extern s32 gOptMenuKind; /* US 0x80093878, JP 0x800911C8 */

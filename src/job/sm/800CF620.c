@@ -18,13 +18,13 @@ void Biobank_Greet(void) {
             Fade_Start(0x10000, 0x30, 0x60000000, 0);
         }
         if ((gSave[0].unkC44 >> 13) & 1) {
-            gDlgText = D_80109B40;
+            gDlgText = gBiobankText;
             gDlgLineDone = 0;
-            D_8010D3D0 = 0;
+            gBiobankGreetDone = 0;
         } else {
-            gDlgText = D_801098E0;
+            gDlgText = gBiobankFirstText;
             gDlgLineDone = 0;
-            D_8010D3D0 = 1;
+            gBiobankGreetDone = 1;
             gSave[0].unkC44 |= 0x2000;
         }
         gShopSlideStep = 0;
@@ -46,25 +46,25 @@ void Biobank_Greet(void) {
             Dlg_DrawNextIcon();
         }
         if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0) {
-            if (D_8010D3D0 == 0) {
+            if (gBiobankGreetDone == 0) {
                 Snd_PlaySe(3);
                 if (gSave[0].unk320[0].unk0 == 0) {
                     if (gSave[0].unk320[17].unk0 == 0) {
-                        gDlgText = D_8010A028;
+                        gDlgText = gBiobankNoDragonText;
                     } else if (gSave[0].unk320[17].unk24[0] == 0) {
-                        gDlgText = D_80109F1C;
+                        gDlgText = gBiobankNoDragonWaitText;
                     } else {
-                        gDlgText = D_80109DA0;
+                        gDlgText = gBiobankNoDragonReadyText;
                     }
                 } else if (gSave[0].unk320[17].unk0 == 0) {
-                    gDlgText = D_80109D08;
+                    gDlgText = gBiobankDragonText;
                 } else if (gSave[0].unk320[17].unk24[0] == 0) {
-                    gDlgText = D_80109C70;
+                    gDlgText = gBiobankDragonWaitText;
                 } else {
-                    gDlgText = D_80109BD8;
+                    gDlgText = gBiobankDragonReadyText;
                 }
                 gDlgLineDone = 0;
-                D_8010D3D0 = 1;
+                gBiobankGreetDone = 1;
             } else {
                 Snd_PlaySe(3);
                 gBiobankStep = 0x80000001;

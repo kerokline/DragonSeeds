@@ -33,8 +33,8 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
             if (gSave[save].unk228[3] >= 24) {
                 gSave[save].unk228[3] = 6;
                 gSave[save].unk228[2]++;
-                D_8008A766[0]++;
-                D_8008A766[1]++;
+                gShopStockAge[0]++;
+                gShopStockAge[1]++;
                 if (gSave[save].unk228[2] >= gMonthDays[gSave[save].unk228[1] - 1] + 1) {
                     gSave[save].unk228[2] = 1;
                     if (++gSave[save].unk228[1] >= 13) {
@@ -157,7 +157,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         gSave[save].unk320[slot].unk0 = 0;
                         if (slot != 0x11) {
                             gBiobankLastCell = 0;
-                            D_8009386C = 1;
+                            gDragonDeparted = 1;
                             printf(D_8009E09C);
                         }
                         break;
@@ -191,7 +191,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         gSave[save].unk320[slot].unk0 = 0;
                         if (slot != 0x11) {
                             gBiobankLastCell = 0;
-                            D_8009386C = 1;
+                            gDragonDeparted = 1;
                             printf(D_8009E0B0);
                         }
                     }
@@ -202,7 +202,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         gSave[save].unk320[slot].unk0 = 0;
                         if (slot != 0x11) {
                             gBiobankLastCell = 0;
-                            D_8009386C = 1;
+                            gDragonDeparted = 1;
                             printf(D_8009E0B0);
                         }
                     }

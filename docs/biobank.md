@@ -110,8 +110,8 @@ The remake:
 3. On 0, the step sets the cell offset `0x00` back to 1. The old data is
    still in the cell (action 1 does not clear it), so the dragon is in its
    cell again, as it was when it was taken out, but with no gear. The
-   result line (`D_8010AD18[0]`) says that the resynthesis worked.
-4. On 1, nothing changes. The result line (`D_8010AD18[1]`) says that the
+   result line (`gRemakeResultTexts[0]`) says that the resynthesis worked.
+4. On 1, nothing changes. The result line (`gRemakeResultTexts[1]`) says that the
    data is damaged and the resynthesis failed.
 5. Both results end with `gBiobankLastCell` = 0. So there is one try.
 
@@ -132,7 +132,7 @@ The remake:
   result, and only for the tournament. The Wager Place is not tried.
 - `Biobank_DrawRemake`, `Shop_SlideDistance` (`0x800D7080`) and
   `Dragon_CalcDamageEvasion` (`0x800BF310`).
-- The help counter `D_8010D3DA` and `D_8010D3DB` (the step counts frames to
+- The help counter `gBiobankHelpPage` and `gBiobankHelpFrames` (the step counts frames to
   57 while the first line shows).
 - JP is not read.
 
@@ -143,7 +143,7 @@ The remake:
 | Size | `0x14C8` bytes, 1330 instructions (`nonmatching Biobank_Cells, 0x14C8`) |
 | Frame | `0x108` bytes. Saves `$ra`, `$fp`, `$s7`-`$s0` at `0x104` down to `0xE0`. A sprite struct on the stack at `0xB0` (passed to `Sprite_Init` (`0x800D6FCC`) and `GsSortSprite` (`0x80035610`)), a `0x82`-byte record buffer at `0x28` for the exchange |
 | Jump tables | None. The step is an `if` chain on the pad bits and `gBiobankAction` |
-| Start | `gBiobankStep < 0` and `D_8008A756 == 0`: clear bit 31, set `gDlgText` = `D_8010A618`, clear `gDlgLineDone` and the step bytes, as in the matched `Biobank_Menu` |
+| Start | `gBiobankStep < 0` and `D_8008A756 == 0`: clear bit 31, set `gDlgText` = `gBiobankHelpText`, clear `gDlgLineDone` and the step bytes, as in the matched `Biobank_Menu` |
 
 Callees: `Sprite_Init` (3), `Fade_Start` (3), `Biobank_DrawRemake` (2),
 `GsSortSprite` (2), `Text_DrawGlyphOt2` (2), `Dlg_DrawNextIcon` (2),
@@ -161,12 +161,12 @@ Globals, with proposed C types:
 | `gRemakePhase`, `gRemakeFrames` (`0x8010D3D7`) | `u8`, `u8` | remake phase, remake frame count |
 | `gRemakeResult` | `u8` | remake result |
 | `D_8010D3D9` | `u8` | first-frame flag |
-| `D_8010D3DA`, `D_8010D3DB` | `u8`, `u8` | help counters |
+| `gBiobankHelpPage`, `gBiobankHelpFrames` | `u8`, `u8` | help counters |
 | `gChoiceCursor` | `u8` | yes/no cursor |
 | `gShopDlgWindow` (`0x8010DAB8`) | `Unk24`-like sprite | cell frames |
 | `gDlgEmptyLine` (`0x8009FAB8`) | `u16[]` | an empty line: the grid shows when `gDlgText` points here |
-| `D_8010AD18` | `u16 *[2]` | the two remake results |
-| `D_8010ADB8` | `s16[3][10]` | the help labels |
+| `gRemakeResultTexts` | `u16 *[2]` | the two remake results |
+| `gBiobankButtonLabels` | `s16[3][10]` | the help labels |
 | `gSave` | save block | records at `0x320 + slot * 0x82` |
 | `gBiobankLastCell` | `u8` | last cell taken out, plus 1 |
 

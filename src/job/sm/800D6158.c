@@ -24,18 +24,18 @@ s32 Biobank_DrawRemake(void) {
     s32 r;
     s16 t;
 
-    if (D_80100BE5 == 0) {
-        D_80100BE5 = 1;
+    if (gRemakeReady == 0) {
+        gRemakeReady = 1;
         Tim_LoadEntryAt(0x21, 0x280, 0x100, 0, 0x1F4);
         SetPolyFT4(&p);
         SetSemiTrans(&p, 0);
         for (i = 0; i < 120; i++) {
             r = Rng_Range(0x29);
-            D_8010D978[i] = r + 0x45;
-            if (D_8010D978[i] >= 100) {
-                D_8010D978[i] = r + 2;
-            } else if (D_8010D978[i] >= 0x5F) {
-                D_8010D978[i] = 0;
+            gRemakeGlyphs[i] = r + 0x45;
+            if (gRemakeGlyphs[i] >= 100) {
+                gRemakeGlyphs[i] = r + 2;
+            } else if (gRemakeGlyphs[i] >= 0x5F) {
+                gRemakeGlyphs[i] = 0;
             }
         }
         /* REFACTOR(weight): this test leaves no code. It keeps the first
@@ -43,12 +43,12 @@ s32 Biobank_DrawRemake(void) {
         if (j != 0) {
             j = 0;
         }
-        D_8010DA78[0] = 0;
+        gRemakeLineStarts[0] = 0;
         for (i = 1; i < 10; i++) {
-            D_8010DA78[i] = D_8010DA78[i - 1] + Rng_Range(6) + 10;
+            gRemakeLineStarts[i] = gRemakeLineStarts[i - 1] + Rng_Range(6) + 10;
         }
-        D_8010DA68 = 0;
-        D_8010DA8C = 0;
+        gRemakeGlyphCount = 0;
+        gRemakeTextFrames = 0;
     }
 #ifndef PSX
     /* The game sets the tag and the code of the local `p` only in the first
@@ -62,7 +62,7 @@ s32 Biobank_DrawRemake(void) {
         gSprites[6].b -= 8;
     }
 
-    D_8010DA8C++;
+    gRemakeTextFrames++;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 24; j++) {
             p.r0 = col[i * 3];
@@ -78,8 +78,8 @@ s32 Biobank_DrawRemake(void) {
             p.u2 = 0;
             p.tpage = 0x1A;
             p.clut = GetClut(0, 0x1F4);
-            x = i * 16 + (s16)(j * 24 + 0x60) + (s16)(D_8010DA8C - 0xA0);
-            y = D_8010DA8C + ((s16)(j * 24 + 0x10) - i * 16) - 0xF8;
+            x = i * 16 + (s16)(j * 24 + 0x60) + (s16)(gRemakeTextFrames - 0xA0);
+            y = gRemakeTextFrames + ((s16)(j * 24 + 0x10) - i * 16) - 0xF8;
             for (;;) {
                 if (x < -0x20) {
                     t = x + 0xA0;
@@ -118,15 +118,15 @@ s32 Biobank_DrawRemake(void) {
         }
     }
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-    for (i = 0; i < D_8010DA68; i++) {
+    for (i = 0; i < gRemakeGlyphCount; i++) {
         for (j = 0; j < 6; j++) {
-            if (i >= D_8010DA78[j] && i < D_8010DA78[j + 1]) {
-                Text_DrawGlyph(D_8010D978[i], (i - D_8010DA78[j]) * 10 + 0x50, j * 32 + 0x20, 2);
+            if (i >= gRemakeLineStarts[j] && i < gRemakeLineStarts[j + 1]) {
+                Text_DrawGlyph(gRemakeGlyphs[i], (i - gRemakeLineStarts[j]) * 10 + 0x50, j * 32 + 0x20, 2);
             }
         }
     }
     if (j < 120) {
-        D_8010DA68++;
+        gRemakeGlyphCount++;
         return 0;
     }
     return 1;
