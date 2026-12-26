@@ -166,9 +166,9 @@ breeding, naming, Biobank, Nursery, minigames.
 
 ## Next
 
-1. Name the functions and tables above. Put each name in the US symbol
-   file and its JP twin in the region map, and run `make` for both discs.
-2. Read the breeding code (`0x800CD6C4`, `0x800CE514`) and the name check
-   (`0x800CE924`): they index the two word lists, so they give the layout
-   of the dragon record.
+1. Done for the functions: each game function in the eight images has a name
+   ([`names.md`](names.md)). The objects that remain have the rename list
+   [`names3-sm.txt`](../drafts/notes/names3-sm.txt).
+2. Done: [`breeding.md`](breeding.md) has the breeding code, the name check
+   and the dragon record.
 3. Done: [`modes.md`](modes.md) has the mode that loads each overlay.
