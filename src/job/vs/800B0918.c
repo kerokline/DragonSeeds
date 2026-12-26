@@ -6,38 +6,18 @@ typedef struct {
     u32 len : 8;
 } P_TAG;
 
-typedef struct {
-    P_TAG tag;
-    s32 code;
-    s16 x0;
-    s16 y0;
-    s32 uv0;
-    s16 x1;
-    s16 y1;
-    s32 uv1;
-    s16 x2;
-    s16 y2;
-    s32 uv2;
-    s16 x3;
-    s16 y3;
-    s32 uv3;
-} Prim_800B0918;
-
-/* REFACTOR(view): the number of the active buffer, read as a member of a
-   struct. The compiler then reads it again in each pass of the loop. */
-typedef struct {
-    s16 unk0;
-} BufferNo;
-#define BUFFER_NO (((BufferNo *)&gActiveBuffer)->unk0)
+#define setaddr(_p0, _link) (((P_TAG *)(_p0))->addr = (_link))
+#define getaddr(_p) (((P_TAG *)(_p))->addr)
+#define addPrim(_ot, _p) setaddr(_p, getaddr(_ot)), setaddr(_ot, PS1_LINK(_p))
 
 /* US 0x800B0918 */
-void Fx_DrawRing16(SVECTOR *arg0, Prim_800B0918 *arg1, s32 arg2) {
+void Fx_DrawRing16(SVECTOR *arg0, POLY_FT4 *arg1, s32 arg2) {
     DVECTOR sxy[32];
     s32 sz[32];
     s32 i;
     s32 z;
     s32 n;
-    Prim_800B0918 *p;
+    POLY_FT4 *p;
     GsOT *ot;
 
     for (i = 0; i < 29; i += 3) {
@@ -73,12 +53,11 @@ void Fx_DrawRing16(SVECTOR *arg0, Prim_800B0918 *arg1, s32 arg2) {
             p->y3 = sxy[1].vy;
             z += sz[0] + sz[1];
         }
-        p->code = arg2;
+        *(u32 *)&p->r0 = arg2;
         n = z >> 8;
         if ((u32)n < 0x400) {
-            ot = &gOt1[BUFFER_NO];
-            p->tag.addr = ot->org[n].p;
-            ot->org[n].p = PS1_LINK(p);
+            ot = &gOt1[gActiveBuffer];
+            addPrim(&ot->org[n], p);
         }
     }
 }

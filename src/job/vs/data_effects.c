@@ -146,7 +146,7 @@ s16 gShotStormBallTriCount DISC_INIT(gShotStormBallTriCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800CB5EC[4] DISC_INIT(D_800CB5EC, UNKNOWN);
 s16 gShotStormBallTris[16][3] DISC_INIT(gShotStormBallTris, MODEL);
-void *gShotStormBallTriPrims[4] DISC_INIT(gShotStormBallTriPrims, MODEL);
+POLY_FT3 *gShotStormBallTriPrims[4] DISC_INIT(gShotStormBallTriPrims, MODEL);
 s16 gShotStormBallQuadCount DISC_INIT(gShotStormBallQuadCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800CB664[0xC] DISC_INIT(D_800CB664, UNKNOWN);

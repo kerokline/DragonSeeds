@@ -47,8 +47,7 @@ void Nursery_MakeDragon(void) {
     if (gNurseryStep < 0 && gFade.unk6 == 0) {
         gNurseryStep &= 0x7FFFFFFF;
         if (gFade.unk0 != 0) {
-            /* REFACTOR(count): ok is 0 here. Retail passes the register of ok, not $zero. */
-            Fade_Start(0x10000, 0x30, 0x60000000, ok);
+            Fade_Start(0x10000, 0x30, 0x60000000, 0);
         }
         Snd_StopSe(5);
         gBiobankLastCell = 0;
@@ -429,8 +428,7 @@ void Nursery_MakeDragon(void) {
     if (gNurseryStep < 0 && gFade.unk6 == 0) {
         gNurseryStep &= 0x7FFFFFFF;
         if (gFade.unk0 != 0) {
-            /* REFACTOR(count): ok is 0 here. Retail passes the register of ok, not $zero. */
-            Fade_Start(0x10000, 0x30, 0x60000000, ok);
+            Fade_Start(0x10000, 0x30, 0x60000000, 0);
         }
         Snd_StopSe(5);
         gBiobankLastCell = 0;

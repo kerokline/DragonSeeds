@@ -9,6 +9,11 @@
  *                                   can fill it. Do not write a bare `const`
  *                                   on an object that has DISC_INIT.
  *
+ *   DISC_RODATA u16 gTops[4]        The object goes to .rodata on PS1, but the
+ *                                   type is not `const`. The compiler can move
+ *                                   a load of a `const` object across a store,
+ *                                   and some retail code does not do that.
+ *
  *   Glyph gText[293]                An array of glyph codes. The JSON file has
  *   GlyphS gLine[72]                it as decoded text. Glyph is a u16, and
  *                                   GlyphS is an s16: keep the sign that the
@@ -29,13 +34,16 @@
 #if defined(GENDATA_SCAN)
 /* tools/native/gendata.py reads these marks. */
 #define DISC_CONST gendata_const
+#define DISC_RODATA gendata_const
 #define PS1_FIXED gendata_fixed
 #define IN_IMAGE(image) gendata_image(#image)
 #else
 #ifdef PSX
 #define DISC_CONST const
+#define DISC_RODATA __attribute__((section(".rodata")))
 #else
 #define DISC_CONST
+#define DISC_RODATA
 #endif
 #define PS1_FIXED
 #define IN_IMAGE(image)

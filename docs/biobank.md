@@ -143,7 +143,7 @@ The remake:
 | Size | `0x14C8` bytes, 1330 instructions (`nonmatching Biobank_Cells, 0x14C8`) |
 | Frame | `0x108` bytes. Saves `$ra`, `$fp`, `$s7`-`$s0` at `0x104` down to `0xE0`. A sprite struct on the stack at `0xB0` (passed to `Sprite_Init` (`0x800D6FCC`) and `GsSortSprite` (`0x80035610`)), a `0x82`-byte record buffer at `0x28` for the exchange |
 | Jump tables | None. The step is an `if` chain on the pad bits and `gBiobankAction` |
-| Start | `gBiobankStep < 0` and `D_8008A756 == 0`: clear bit 31, set `gDlgText` = `gBiobankHelpText`, clear `gDlgLineDone` and the step bytes, as in the matched `Biobank_Menu` |
+| Start | `gBiobankStep < 0` and `gFade.unk6 == 0`: clear bit 31, set `gDlgText` = `gBiobankHelpText`, clear `gDlgLineDone` and the step bytes, as in the matched `Biobank_Menu` |
 
 Callees: `Sprite_Init` (3), `Fade_Start` (3), `Biobank_DrawRemake` (2),
 `GsSortSprite` (2), `Text_DrawGlyphOt2` (2), `Dlg_DrawNextIcon` (2),

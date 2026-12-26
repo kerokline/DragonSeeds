@@ -64,10 +64,10 @@ The state word is `gTownMapStep`. The jump table is `0x8009D8C0` (5 cases,
 | State | What it does | Next |
 |---|---|---|
 | 0 | Starts the fade-in (`Fade_Start(0x10000, ...)`) | 1, then the code of state 1 runs in the same frame |
-| 1 | Waits until `D_8008A756` is 0 (the fade is done) | 2 |
+| 1 | Waits until `gFade.unk6` is 0 (the fade is done) | 2 |
 | 2 | The map. See "The cursor" | 3 on OK |
 | 3 | Starts the fade-out (`Fade_Start(0x10001, ...)`, `Snd_FadeBgm` (`0x8001A840`)) | 4, then the code of state 4 runs |
-| 4 | Waits until `D_8008A756` is 0 | 5 |
+| 4 | Waits until `gFade.unk6` is 0 | 5 |
 | 5 or more | Calls `TownMap_Enter(cursor)` | (the scene changes) |
 
 ### The cursor

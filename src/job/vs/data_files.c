@@ -11,7 +11,7 @@
 DISC_CONST Tbl30 gStormArcShapesMedium DISC_INIT(gStormArcShapesMedium, MODEL);
 DISC_CONST Tbl30 gStormArcShapesSmall DISC_INIT(gStormArcShapesSmall, MODEL);
 #endif
-DISC_CONST u16 gScreenBufferTops[2][2] DISC_INIT(gScreenBufferTops, MODEL);
+DISC_RODATA u16 gScreenBufferTops[2][2] DISC_INIT(gScreenBufferTops, MODEL);
 /* The names of the model files of all dragons. gBattleDragonFiles and gArenaFiles
    point to them. The exe has the same names in gDragonFileNames. */
 DISC_CONST u8 gModelFileNames[2862] DISC_INIT(gModelFileNames, FILES);

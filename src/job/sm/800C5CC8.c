@@ -13,8 +13,8 @@
 
 /* Functions in the US exe. */
 void Text_DrawGlyph(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void Text_SetGlyphStyle(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
-                   s32 arg6, s32 arg7, s32 arg8);
+void Text_SetGlyphStyle(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5,
+                   s16 arg6, s16 arg7, s32 arg8);
 void GsSortPoly(void *arg0, void *arg1, s32 arg2);
 u16 GetTPage(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 u16 GetClut(s32 arg0, s32 arg1);
@@ -70,8 +70,7 @@ void Ending_DrawPoster(s32 arg0) {
         Text_DrawGlyph(gSave[0].unk320[0].name[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
                       (s16)(p.y0 + 0x90), 1);
     }
-    /* REFACTOR(view): the fade of the poster, read as a byte. */
-    Text_SetGlyphStyle(0, (u8)gEndingStripBright[0], (u8)gEndingStripBright[0], (u8)gEndingStripBright[0], 0, 0, 0x1000, 0x1000, 0);
+    Text_SetGlyphStyle(0, gEndingStripBright[0], gEndingStripBright[0], gEndingStripBright[0], 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         if (i >= ((s32)((u32)(arg0 & 0xFF) >> 3)) - (NAME_LEN + 2)) {
             break;

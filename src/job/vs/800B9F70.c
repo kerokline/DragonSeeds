@@ -28,8 +28,7 @@ void Battle_Intro(void) {
             gBattleState[24] = (0x104 - gFighterAnim[1].unk10) << 6;
         }
     }
-    /* REFACTOR(view): retail reads the low half of the word. */
-    switch (*(u16 *)&gBattleState[21]) {
+    switch (gBattleState[21] & 0xFFFF) {
     case 0: {
         s32 t0;
 

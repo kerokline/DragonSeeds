@@ -33,7 +33,7 @@ Rect16 gPictureRects[11] DISC_INIT(gPictureRects, SPRITE);
 | `src/job/o1/o1.h` | The types, the layout checks, and one declaration for each object and function of O1 |
 | `include/disc_data.h` | The seam: the two forms of `DISC_INIT` |
 | `include/disc_tags.h` | The list of the purpose tags |
-| `include/disc_types.h` | The marks: `DISC_CONST`, `Glyph`, `GlyphS`, `PS1_FIXED` and `IN_IMAGE` |
+| `include/disc_types.h` | The marks: `DISC_CONST`, `DISC_RODATA`, `Glyph`, `GlyphS`, `PS1_FIXED` and `IN_IMAGE` |
 | `include/ps1_addr.h` | The seam for a fixed PS1 address: `PS1_ADDR` |
 | `include/layout.h` | The seam: size and offset checks at compile time |
 | `tools/native/gendata.py` | The generator |
@@ -88,6 +88,7 @@ the same mark in the header and in the data file.
 |---|---|---|---|
 | `DISC_CONST u8 gTable[12]` | An object of `.rodata` | `const` | Nothing |
 | `s16 *DISC_CONST gLines[4]` | The same, for a table of pointers | `const` | Nothing |
+| `DISC_RODATA u16 gTops[4]` | An object of `.rodata` whose type is not `const` | A section attribute | Nothing |
 | `Glyph gText[293]`, `GlyphS gLine[72]` | Glyph text | `u16`, `s16` | The same |
 | `u8 *PS1_FIXED gBuffers[4]` | A pointer that holds a fixed address | Nothing | Nothing |
 | `void Title_Run(void) IN_IMAGE(dm);` | A target in another image | Nothing | Nothing |
@@ -519,10 +520,9 @@ at the end of this section.
 - **The config.** The US config has five BSS parts. The last one,
   `main_bss_end` at `0x8009D718`, has the end label that the start-up code
   uses and the overlay functions of the exe tables.
-- **Second names.** `D_8008A756`, `D_8008A75C` and `D_8008A760` are places in
-  `gFade`. On PS1 they have the assembly names `gFade+6`, `gFade+12` and
-  `gFade+16`. On a host they are macros for the members. Only `Fade_Update`
-  uses them ([`refactor-targets.md`](refactor-targets.md)).
+- **Second names.** `D_80084670` is a place in `gSave`. On PS1 it has the assembly name
+  `gSave+0x320`. On a host it is a macro for the member. Only `WeaponShop_Greet`
+  uses it ([`refactor-targets.md`](refactor-targets.md)).
 - `gPacketAreas` and `D_8006FB18` are one object now, `gPacketAreas[2][0x14820]`:
   one packet area for each frame buffer. `Game_Main` and `Gfx_InitOts`
   changed, and they match.

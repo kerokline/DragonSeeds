@@ -35,8 +35,7 @@ void Battle_ClipFloorToHorizon(void) {
     gBattleState[7] = a;
     gClipRect.x = 0;
 #ifdef VERSION_JP
-    /* REFACTOR(view): a cast without const: with const, JP moves the load. */
-    gClipRect.y = *(u16 *)&gScreenBufferTops[gActiveBuffer][0] + a + 120;
+    gClipRect.y = gScreenBufferTops[gActiveBuffer][0] + a + 120;
 #endif
     gClipRect.w = 320;
     gClipRect.h = 120 - a;
@@ -47,8 +46,7 @@ void Battle_ClipFloorToHorizon(void) {
     AddPrim((u32 *)gOt0[gActiveBuffer].org + gOt2Point + 1, &gHorizonClipPrims[gActiveBuffer]);
     gClipRect.x = 0;
 #ifdef VERSION_JP
-    /* REFACTOR(view): a cast without const: with const, JP moves the load. */
-    gClipRect.y = *(u16 *)&gScreenBufferTops[gActiveBuffer][0];
+    gClipRect.y = gScreenBufferTops[gActiveBuffer][0];
 #endif
     gClipRect.w = 320;
     gClipRect.h = 240;

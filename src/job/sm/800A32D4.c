@@ -147,14 +147,9 @@ void WeaponStorage_Run(void) {
         /* JP swaps at once, with no confirm dialog. Each failed test has its
          * own copy of the refusal, so each copy is on a cse path from the
          * switch and stores through the switch's address register. Jump2
-         * then cross-jumps the four copies into one. One shared refusal
+         * then cross-jumps the three copies into one. One shared refusal
          * (the US form) gives a fresh %hi/%lo and one instruction less. */
-        if (gSave[0].unk320[0].kind == 0) {
-            Snd_PlaySe(4);
-            gSceneState[3] = 100;
-            break;
-        }
-        if (gSave[0].unk320[0].awake == 0) {
+        if (gSave[0].unk320[0].kind == 0 || gSave[0].unk320[0].awake == 0) {
             Snd_PlaySe(4);
             gSceneState[3] = 100;
             break;

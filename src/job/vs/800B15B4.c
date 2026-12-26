@@ -6,47 +6,13 @@ typedef struct {
     u32 len : 8;
 } P_TAG;
 
-/* A PsyQ POLY_GT3 (libgpu.h layout), with the colors as words. */
-typedef struct {
-    P_TAG tag;
-    u32 rgb0;
-    s32 xy0;
-    s32 uv0;
-    u32 rgb1;
-    s32 xy1;
-    s32 uv1;
-    u32 rgb2;
-    s32 xy2;
-    s32 uv2;
-} BeamGt3;
-
-/* A PsyQ POLY_GT4 (libgpu.h layout), with the colors as words. */
-typedef struct {
-    P_TAG tag;
-    u32 rgb0;
-    s32 xy0;
-    s32 uv0;
-    u32 rgb1;
-    s32 xy1;
-    s32 uv1;
-    u32 rgb2;
-    s32 xy2;
-    s32 uv2;
-    u32 rgb3;
-    s32 xy3;
-    s32 uv3;
-} BeamGt4;
-
-/* REFACTOR(view): the number of the active buffer, read as a member of a
-   struct. The compiler then reads it again in each pass of the loop. */
-typedef struct {
-    s16 unk0;
-} BufferNo;
-#define BUFFER_NO (((BufferNo *)&gActiveBuffer)->unk0)
+#define setaddr(_p0, _link) (((P_TAG *)(_p0))->addr = (_link))
+#define getaddr(_p) (((P_TAG *)(_p))->addr)
+#define addPrim(_ot, _p) setaddr(_p, getaddr(_ot)), setaddr(_ot, PS1_LINK(_p))
 
 /* US 0x800B15B4 */
-void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], BeamGt3 *tp, s16 nquad,
-                   s16 (*quad)[4], BeamGt4 *qp, u8 r, u8 g, u8 b, s32 h, s32 h2) {
+void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], POLY_GT3 *tp, s16 nquad,
+                   s16 (*quad)[4], POLY_GT4 *qp, u8 r, u8 g, u8 b, s32 h, s32 h2) {
     SVECTOR off;
     SVECTOR v0;
     SVECTOR buf[3];
@@ -57,8 +23,8 @@ void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], BeamGt3 *tp
     u32 black;
     GsOT *ot;
     GsOT *ot2;
-    BeamGt3 *p;
-    BeamGt4 *q;
+    POLY_GT3 *p;
+    POLY_GT4 *q;
     s16 (*t)[3];
     s16 (*u)[4];
     s32 *SZ;
@@ -105,16 +71,15 @@ void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], BeamGt3 *tp
     for (i = 0; i < ntri; i++) {
         p = &tp[i];
         t = &tri[i];
-        p->xy0 = SXY[(*t)[0]];
-        p->xy1 = SXY[(*t)[1]];
-        p->xy2 = SXY[(*t)[2]];
+        *(u32 *)&p->x0 = SXY[(*t)[0]];
+        *(u32 *)&p->x1 = SXY[(*t)[1]];
+        *(u32 *)&p->x2 = SXY[(*t)[2]];
         z = (SZ[(*t)[0]] + SZ[(*t)[1]] + SZ[(*t)[2]]) / 3;
         z >>= 6;
-        p->rgb0 = p->rgb1 = p->rgb2 = c;
+        *(u32 *)&p->r0 = *(u32 *)&p->r1 = *(u32 *)&p->r2 = c;
         if ((u32)z < 0x400) {
-            ot = &gOt1[BUFFER_NO];
-            p->tag.addr = ot->org[z].p;
-            ot->org[z].p = PS1_LINK(p);
+            ot = &gOt1[gActiveBuffer];
+            addPrim(&ot->org[z], p);
         }
     }
     c &= 0xFFFFFF;
@@ -123,22 +88,21 @@ void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], BeamGt3 *tp
     for (i = 0; i < nquad; i++) {
         q = &qp[i];
         u = &quad[i];
-        q->xy0 = SXY[(*u)[0]];
-        q->xy1 = SXY[(*u)[1]];
-        q->xy2 = SXY[(*u)[2]];
-        q->xy3 = SXY[(*u)[3]];
+        *(u32 *)&q->x0 = SXY[(*u)[0]];
+        *(u32 *)&q->x1 = SXY[(*u)[1]];
+        *(u32 *)&q->x2 = SXY[(*u)[2]];
+        *(u32 *)&q->x3 = SXY[(*u)[3]];
         z = (SZ[(*u)[0]] + SZ[(*u)[1]] + SZ[(*u)[2]] + SZ[(*u)[3]]) / 4;
         if (i % 5 == 4) {
-            q->rgb0 = q->rgb1 = black;
-            q->rgb2 = q->rgb3 = c;
+            *(u32 *)&q->r0 = *(u32 *)&q->r1 = black;
+            *(u32 *)&q->r2 = *(u32 *)&q->r3 = c;
         } else {
-            q->rgb0 = q->rgb1 = q->rgb2 = q->rgb3 = c;
+            *(u32 *)&q->r0 = *(u32 *)&q->r1 = *(u32 *)&q->r2 = *(u32 *)&q->r3 = c;
         }
         z >>= 6;
         if ((u32)z < 0x400) {
-            ot2 = &gOt1[BUFFER_NO];
-            q->tag.addr = ot2->org[z].p;
-            ot2->org[z].p = PS1_LINK(q);
+            ot2 = &gOt1[gActiveBuffer];
+            addPrim(&ot2->org[z], q);
         }
     }
 }

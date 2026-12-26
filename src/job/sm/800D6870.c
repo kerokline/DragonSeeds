@@ -8,6 +8,7 @@ void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
 void Shop_DrawFace(Unk24 a, Unk24 b) {
     u16 next[6] = {1, 2, 0, 2, 0, 1};
     u16 r;
+    GsSPRITE *q;
 
 #ifndef VERSION_JP
     if (gPadPaused == 0)
@@ -44,19 +45,19 @@ void Shop_DrawFace(Unk24 a, Unk24 b) {
     if (gFaceSilent != 0) {
         gFaceMouth = 2;
     } else if (gFaceMouth != 2) {
-        /* REFACTOR(view): a second name for gSprites[9]. With the member, 16 instructions differ. */
-        D_800922B4.attribute = 0x01000000;
-        D_800922B4.tpage = 0x19;
-        D_800922B4.cx = 0x2C0;
-        D_800922B4.cy = 0x1F2;
-        D_800922B4.r = D_800922B4.g = D_800922B4.b = 0x80;
-        D_800922B4.u = 0;
-        D_800922B4.my = 0;
-        D_800922B4.mx = 0;
-        D_800922B4.scaley = 0x1000;
-        D_800922B4.scalex = 0x1000;
-        D_800922B4.rotate = 0;
-        D_800922B4.v = gFaceMouth * 40 + 0x20;
+        q = &gSprites[9];
+        q->attribute = 0x01000000;
+        q->tpage = 0x19;
+        q->cx = 0x2C0;
+        q->cy = 0x1F2;
+        q->r = q->g = q->b = 0x80;
+        q->u = 0;
+        q->my = 0;
+        q->mx = 0;
+        q->scaley = 0x1000;
+        q->scalex = 0x1000;
+        q->rotate = 0;
+        q->v = gFaceMouth * 40 + 0x20;
         GsSortFastSprite(&b, &gOt0[gActiveBuffer], 1);
     }
 #ifndef VERSION_JP

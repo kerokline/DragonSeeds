@@ -163,10 +163,7 @@ void Game_Main(void) {
     Tim_LoadAt(PS1_ADDR(0x80120000), 0x3A0, MAIN_LOGO_Y, 0x380, 0x1ED);
     DrawSync(0);
 #ifndef VERSION_JP
-    /* REFACTOR(count): reuses i to lengthen its life, so global allocation
-     * ranks the clear-loop pointer above i (pointer v1, i a0) */
-    i = *(s32 *)PS1_ADDR(0x80160008);
-    Lzss_Decode(i + (u8 *)PS1_ADDR(0x80160000), PS1_ADDR(0x80120000), 0);
+    Lzss_Decode(*(s32 *)PS1_ADDR(0x80160008) + (u8 *)PS1_ADDR(0x80160000), PS1_ADDR(0x80120000), 0);
     Tim_LoadAt(PS1_ADDR(0x80120000), 0x380, 0x1A0, 0x390, 0x1EA);
     DrawSync(0);
     n = 1;
@@ -748,7 +745,7 @@ done:
 #endif
 
 /* US 0x80014790: step the screen fade. The case 1 test of unk6 jumps past
- * the D_8008A756 test after the switch: retail does this jump, and GCC
+ * the second test of unk6 after the switch: retail does this jump, and GCC
  * does not find it from an if/else. */
 void Fade_Update(void) {
     GsBOXF *p = &gFadeBox;
@@ -796,13 +793,12 @@ void Fade_Update(void) {
     case 2:
         f->unk6 = 0;
         f->unk10 = 0;
-        D_8008A760 = 0;
-        break;
+        /* fall through */
     default:
-        D_8008A760 = 0;
+        gFade.unk10 = 0;
         break;
     }
-    if (D_8008A756 == 0) {
+    if (gFade.unk6 == 0) {
     chk:
         if (gFade.unk0 == 0) {
             return;
@@ -811,7 +807,7 @@ void Fade_Update(void) {
     p->r = gFadeLevel;
     p->g = gFadeLevel;
     p->b = gFadeLevel;
-    switch (D_8008A75C) {
+    switch (gFade.unkC) {
     case 0:
         GsSortBoxFill(p, &gOt0[gDrawBuffer], 0);
         break;

@@ -1615,7 +1615,7 @@ extern void *gDlgText;
 extern u8 gShopMenuFrames;
 extern GsSPRITE D_8010DAF8;
 extern GsSPRITE gDlgNextIconSprite;
-extern s32 gShopFrameCount;
+extern u32 gShopFrameCount;
 extern GsSPRITE D_8010DB48;
 extern GsSPRITE gMuscleCoverSprites[2];
 extern GsSPRITE D_8010DBC0[4];

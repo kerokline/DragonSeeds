@@ -1531,7 +1531,7 @@ The other addresses are in `JOB/SM.X`.
 ### Not named yet
 
 - `JOB/VM.X` (11), `JOB/TM.X` (7) and `JOB/O1.X` (3) have only objects with no clear role, and the first address of VM and TM ([`names-vm-tm-o1.md`](names-vm-tm-o1.md)). The counts include the 2 objects of VM that only JP has.
-- The exe (177) has only objects with no clear role, second names and labels of the JP library ([`names-exe.md`](names-exe.md)).
+- The exe (172) has only objects with no clear role, second names and labels of the JP library ([`names-exe.md`](names-exe.md)).
 - `JOB/VS.X` (132) and `JOB/DM.X` (31) have only objects with no clear role ("Objects of VS and DM that keep the splat name"). The counts include the 49 and 15 objects that only JP has.
 - `JOB/CM.X` (6) and `JOB/SM.X` (491) have only objects with no clear role and single text lines ("Objects of CM and SM that keep the splat name"). The counts include the 1 and 47 objects that only JP has.
 

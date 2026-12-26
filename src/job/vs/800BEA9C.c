@@ -66,7 +66,6 @@ void Fighter_InitModels(void);
 /* US 0x800BEA9C */
 void Battle_Init(void) {
     s32 i;
-    s16 *q;
 
     switch (gBattleSetup.unk2) {
     case 0:
@@ -117,23 +116,21 @@ void Battle_Init(void) {
     gBattleOptions[3] = gOptions.unk0[2];
     gBattleOptions[4] = gOptions.unk0[3];
     for (i = 0; i < 2; i++) {
-        /* REFACTOR(view): the setup as an array of s16. */
-        q = (s16 *)&gBattleSetup + i;
-        gFighterStats[i].unk0 = RECI(i, q[4])->unk2;
-        gFighterStats[i].unkC = RECI(i, q[4])->unk3A;
-        gFighterStats[i].unk1C = (s16)((s16)RECI(i, q[4])->unk62 / 5);
-        gFighterStats[i].unk24 = RECI(i, q[4])->unk64;
-        gFighterStats[i].unk8 = (s16)((s16)RECI(i, q[4])->unk46 / 7);
-        gFighterStats[i].unk4 = RECI(i, q[4])->unk60;
-        gFighterStats[i].unk2C = RECI(i, q[4])->unk78;
-        gFighterStats[i].unk30 = 100 - RECI(i, q[4])->unk76;
-        gFighterStats[i].unk28 = RECI(i, q[4])->unk72;
+        gFighterStats[i].unk0 = RECI(i, gBattleSetup.unk8[i])->unk2;
+        gFighterStats[i].unkC = RECI(i, gBattleSetup.unk8[i])->unk3A;
+        gFighterStats[i].unk1C = (s16)((s16)RECI(i, gBattleSetup.unk8[i])->unk62 / 5);
+        gFighterStats[i].unk24 = RECI(i, gBattleSetup.unk8[i])->unk64;
+        gFighterStats[i].unk8 = (s16)((s16)RECI(i, gBattleSetup.unk8[i])->unk46 / 7);
+        gFighterStats[i].unk4 = RECI(i, gBattleSetup.unk8[i])->unk60;
+        gFighterStats[i].unk2C = RECI(i, gBattleSetup.unk8[i])->unk78;
+        gFighterStats[i].unk30 = 100 - RECI(i, gBattleSetup.unk8[i])->unk76;
+        gFighterStats[i].unk28 = RECI(i, gBattleSetup.unk8[i])->unk72;
         gFighterStats[i].unk34 = -1;
-        gFighterStats[i].unk38 = RECI(i, q[4])->unk7C;
+        gFighterStats[i].unk38 = RECI(i, gBattleSetup.unk8[i])->unk7C;
         if (gFighterStats[i].unk38 >= 10) {
             gFighterStats[i].unk38 -= 10;
         }
-        gFighterStats[i].unk3C = RECI(i, q[4])->unk7E;
+        gFighterStats[i].unk3C = RECI(i, gBattleSetup.unk8[i])->unk7E;
         gCommandInput[i][0] = -1;
         gCommandInput[i][1] = -1;
         gVibration[i].unk0 = -1;

@@ -63,7 +63,7 @@ When the scene starts (`D_8008A77A` not 0), the function loads
 | Step | Address | What it does | Next |
 |---|---|---|---|
 | 0 | `0x800B91D0` | Starts a fade-in and loads `DT\AK.DAT`. Puts one picture of it in VRAM | 1 |
-| 1 | `0x800B9270` | Waits for the fade (`D_8008A756` = 0) | 2 |
+| 1 | `0x800B9270` | Waits for the fade (`gFade.unk6` = 0) | 2 |
 | 2 | `0x800B929C` | Selects the first line (see "The greeting"). Sets the visit flag and clears bit 4 of record `0x5E` | 3 |
 | 3 | `0x800B9418` | The greeting. Sub-steps (table `0x8009DFF0`, 8 cases) show the welcome block `0x800F37BC` on the first visit, then the line of step 2 | 4, or leave |
 | 4 | `0x800B9740` | Sets up the menu sprites | 5 |

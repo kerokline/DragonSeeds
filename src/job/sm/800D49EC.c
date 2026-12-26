@@ -217,11 +217,10 @@ void Breed_DrawTanks(u8 mode) {
     for (m = 0; m < 4; m++) {
         gTankCreatureSprites[0].x = sp38 + m * 0x82;
         if (BF_UNPAUSED) {
-            /* REFACTOR(view): the frame count, read without a sign. */
-            if (!((u32)gShopFrameCount & 1) && gTankBobDir[m] == 0) {
+            if (!(gShopFrameCount & 1) && gTankBobDir[m] == 0) {
                 gTankBobOffset[m]--;
             }
-            if ((u32)gShopFrameCount % 5 == 0 && gTankBobDir[m] == 1) {
+            if (gShopFrameCount % 5 == 0 && gTankBobDir[m] == 1) {
                 gTankBobOffset[m]++;
             }
         }
