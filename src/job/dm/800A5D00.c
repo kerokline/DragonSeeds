@@ -24,7 +24,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s16 (*tbl)[10];
     s32 i;
     s32 j;
-    s32 w;
+    s32 c;
 
     x = arg1;
     y = arg2;
@@ -57,9 +57,8 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
         if (gPadRepeat & 0x1000) {
             Snd_PlaySe(0);
-            i = 0;
             if (gNameEntryCursor.col < 6) {
-                for (; i < 9; i++) {
+                for (i = 0; i < 9; i++) {
                     if (--gNameEntryCursor.row < 0) {
                         gNameEntryCursor.row = 8;
                     }
@@ -68,7 +67,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                     }
                 }
             } else {
-                for (; i < 13; i++) {
+                for (i = 0; i < 13; i++) {
                     if (--gNameEntryCursor.row < 0) {
                         gNameEntryCursor.row = 12;
                     }
@@ -83,9 +82,8 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
         if (gPadRepeat & 0x4000) {
             Snd_PlaySe(0);
-            i = 0;
             if (gNameEntryCursor.col < 6) {
-                for (; i < 13; i++) {
+                for (i = 0; i < 13; i++) {
                     if (++gNameEntryCursor.row >= 9) {
                         gNameEntryCursor.row = 0;
                     }
@@ -94,7 +92,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                     }
                 }
             } else {
-                for (; i < 9; i++) {
+                for (i = 0; i < 9; i++) {
                     if (++gNameEntryCursor.row >= 13) {
                         gNameEntryCursor.row = 0;
                     }
@@ -109,24 +107,16 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
         switch (gNameEntryCursor.row) {
         default:
-            /* REFACTOR(weight): three empty loops raise the use count of i, so
-               that i gets s1 as on JP. */
-            do {
-                do {
-                    do {
-                        i = tbl[gNameEntryCursor.row][gNameEntryCursor.col];
-                    } while (0);
-                } while (0);
-            } while (0);
-            if (i == 0x4D5 || i == 0x4D6) {
-                if ((gPadPressed & 0x20) && i == 0x4D6 && gNameEntryCursor.len < 6) {
+            c = tbl[gNameEntryCursor.row][gNameEntryCursor.col];
+            if (c == 0x4D5 || c == 0x4D6) {
+                if ((gPadPressed & 0x20) && c == 0x4D6 && gNameEntryCursor.len < 6) {
                     Snd_PlaySe(0);
                     if (++gNameEntryCursor.len >= 6) {
                         gNameEntryCursor.col = 6;
                         gNameEntryCursor.row = 12;
                     }
                 }
-                if ((gPadPressed & 0x20) && i == 0x4D5 && gNameEntryCursor.len > 0) {
+                if ((gPadPressed & 0x20) && c == 0x4D5 && gNameEntryCursor.len > 0) {
                     Snd_PlaySe(0);
                     gNameEntryCursor.len--;
                 }
@@ -207,14 +197,7 @@ s32 NameEntry_Run(s32 active, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         gPlayerNameSums[0] &= 0xFF;
         gPlayerNameSums[1] &= 0xFF;
     }
-    /* REFACTOR(weight): two empty loops raise the use count of i.
-       REFACTOR(count): the split statement adds a use of i. */
-    do {
-        do {
-            i = rsin((gFrameCount << 7) & 0xF80);
-        } while (0);
-    } while (0);
-    i = (i * 2) >> 12;
+    i = (rsin((gFrameCount << 7) & 0xF80) * 2) >> 12;
     if (gNameEntryCursor.row < 9) {
         gSprites[0].y = gNameEntryCursor.row * 14 + (s16)(y - 0x78);
         gSprites[0].x = gNameEntryCursor.col * 14 + (s16)(x - 0xA0) + (s16)(i + 0x10);

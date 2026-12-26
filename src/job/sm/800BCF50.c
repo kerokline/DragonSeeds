@@ -30,10 +30,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
     s32 i;
     s32 j;
     s32 n;
-    s32 kx;
-    s32 ky;
     s32 c;
-    s32 w;
 
     tbl = gNameGridPages[gNameEntryState[3]];
     if (arg0 != 0) {
@@ -216,18 +213,14 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
         gSprites[0].y = arg2 + (s16)(gNameEntryState[1] * 14 - 0x78);
         GsSortSprite(&gSprites[0], &gOt2[gActiveBuffer], 0);
     }
-    /* REFACTOR(count): 0x1000 in the local w keeps it in one saved
-       register (s7) for the loop, as retail does. */
-    for (j = 0, w = 0x1000, ky = 0x7E; j < 4; ky += 14, j++) {
+    for (j = 0; j < 4; j++) {
         if (j == gNameEntryState[3]) {
-            Text_SetGlyphStyle(0, 0x80, 0x28, 0x28, 0, 0, w, w, 0);
+            Text_SetGlyphStyle(0, 0x80, 0x28, 0x28, 0, 0, 0x1000, 0x1000, 0);
         } else {
-            Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, w, w, 0);
+            Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         }
-        /* kx as a giv of i, not a counter of its own: loop.c then sets
-           its start after the hoisted arg2 + ky, as retail does. */
         for (i = 0; i < 4; i++) {
-            Text_DrawGlyph(D_800DF9F8[j][i], arg1 + (kx = i * 14 + 0x54), arg2 + ky, 0x20000);
+            Text_DrawGlyph(D_800DF9F8[j][i], arg1 + 0x54 + i * 14, arg2 + 0x7E + j * 14, 0x20000);
         }
     }
     for (j = 0; j < 9; j++) {

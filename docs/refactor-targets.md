@@ -59,12 +59,10 @@ A comment on the line above the form gives its kind. Find all of them with
 | Exe | `0x800187F4` | `src/main/800187F4.c:20` | `base` is set at the top, and that value is never read. It is set again before the third load, so cse keeps it as the head of its constant. Round 7. |
 | Exe | `0x800187F4` | `src/main/800187F4.c:36` | One variable `off` for the three archive header words. It dies three times, so it gets no `a0` hint in local allocation. Round 7. |
 | `JOB/SM.X` | `Save_Run` `0x800A82FC` | `src/job/sm/800A82FC.c:386` | In the name loop of state 10, the pointers `cpo` and `cp` always hold `gCardPort`. `cpo` is set before the outer loop, `cp = cpo` before the inner loop, and `cp = gCardPort` again in the inner loop. They give the first test of the inner loop a register of its own, and they keep the address of the card directory in the preheader of the inner loop. JP needs the form too: it gives 17 differences without it (round 15). Round 12. |
-| `JOB/SM.X` | `0x800BCF50` | `src/job/sm/800BCF50.c:219` | `w = 0x1000` in a local keeps the constant in one saved register (`s7`) for the loop. Round 5, tagged in round 9. |
 | `JOB/SM.X` | `0x800BCA04` | `src/job/sm/800BCA04.c:12` | Copies of `arg3` and `arg1` to locals |
 | `JOB/SM.X` | `0x800BF310` | `src/job/sm/800BF310.c:30` | A copy of `arg1` to a local |
 | `JOB/SM.X` | `0x800BE048` | `src/job/sm/800BE048.c:28` | A copy of `arg1` to a local. It goes to `t2`. Round 6. |
 | `JOB/SM.X` | `0x800BE048` | `src/job/sm/800BE048.c:78` | The loop counter `k` used again for record offset `0x2C`, which is then passed in `a1`. So `k` takes `a1` before `arg1`. Round 6. |
-| `JOB/SM.X` | `0x800C1D68` | `src/job/sm/800C1D68.c:119` | Three pointers to one record |
 | `JOB/SM.X` | `0x800C490C` | `src/job/sm/800C490C.c:45` | A copy of `arg0` to a local, after `i = 0` |
 | `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:425` (JP arm `:43`) | A call passes `ok`, which is always 0 there. Retail passes the register of `ok`, not `$zero`. Round 6. |
 | `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:526` (JP arm `:132`) | The name length `len` used again as the inner glyph counter. Round 6. |
@@ -136,11 +134,9 @@ function does not. Measured in JP rounds 4 to 14, JP disc.
 
 | Image (JP) | Function (US address) | File and line | Tag | What it does |
 |---|---|---|---|---|
-| `JOB/DM.X` | `0x800A5D00` (JP `0x800A3FD0`) | `src/job/dm/800A5D00.c:112` | weight | Three empty loops raise the count of `i`, so that it gets `s1` |
-| `JOB/DM.X` | `0x800A5D00` | `src/job/dm/800A5D00.c:210` | weight, count | Two empty loops and a split statement for the same `i` |
 | `JOB/SM.X` | `0x800BF310` (JP `0x800BD32C`) | `src/job/sm/800BF310.c:27` | count | A copy of `arg0` to a local puts it in `s2` |
 | `JOB/SM.X` | `0x800D1F18` (JP `0x800CF88C`) | `src/job/sm/800D1F18.c:233` | volatile | A volatile read of `gBreedNameCategory` in the first category loop. Seven plain forms did not match. Round 6. |
-| `JOB/SM.X` | `0x800C1D68` (JP `0x800BF694`) | `src/job/sm/800C1D68.c:171` | count | A block local `s16 on = D_8010D29C;` stops the jump threading past the second test. A `volatile` read gave `lhu`. Round 7. |
+| `JOB/SM.X` | `0x800C1D68` (JP `0x800BF694`) | `src/job/sm/800C1D68.c:157` | count | A block local `s16 on = D_8010D29C;` stops the jump threading past the second test. A `volatile` read gave `lhu`. Round 7. |
 | `JOB/VM.X` | `0x8009E290` (JP `0x8009C718`) | `src/job/vm/8009E290.c:780` | count | `(o = arg1 * 4, p = gCardPanels, ...)` (`gCardPanels` is `0x800AB290`) sets the order of expand: the index shift comes before the base address. Round 8. |
 | `JOB/SM.X` | `0x800A32D4` (JP `0x800A1CC8`) | `src/job/sm/800A32D4.c:148` | no tag | Four copies of the refusal in case 2, one for each failed test. One shared refusal gives one instruction less. This can be the original form, so it has a comment and no tag. Round 8. |
 | `JOB/SM.X` | `0x800A6804` (JP `0x800A4CF4`) | `src/job/sm/800A6804.c:189` | count | `p = (u8 *)&gSave` set in the test of the inner loop. `loop.c` moves its two insns. The higher move count keeps the `y + j * 0x38` sum in the inner loop, and `0xD64` stays out of the giv start. Round 9. |
