@@ -44,6 +44,8 @@ void WideText_Flow(const short *glyphs, int columns, int width, TextPlace *place
                 column = 0;
             } else if (column != 0) {
                 column += spaces;
+            } else if (!hasWord && i < columns) {
+                column = spaces; /* the free cells at the start of a page: the game draws a button there */
             }
             for (; i < k; i++) {
                 places[i].column = (short)column;
@@ -55,6 +57,9 @@ void WideText_Flow(const short *glyphs, int columns, int width, TextPlace *place
             emptyRows = 0;
             hasWord = 1;
         } else {
+            /* The game can draw a button in the free cells between two words. */
+            places[i].column = (short)(column + spaces < width ? column + spaces : width - 1);
+            places[i].row = (short)row;
             spaces += glyphs[i] != -1;
             i++;
         }

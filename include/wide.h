@@ -12,6 +12,7 @@
  *   WIDE_SCENE();                          this scene uses the sides in this pass of the main loop
  *   WIDE_ANCHOR(WIDE_LEFT);                the next sprites, boxes and polygons go to the left edge
  *   WIDE_ANCHOR(WIDE_CENTER);              the next ones stay at their place
+ *   WIDE_DO(Wide_CoverSides(...);)         the two sides are black over what the game draws next
  *   WIDE_TEXT(page, ...);                  the words of this page of a dialogue flow into longer rows
  *   WIDE_TEXT_X(cell, x), WIDE_TEXT_Y      the place of one glyph of the page. X is the retail place.
  *   WIDE_TEXT_MORE                         the more columns of the picture that a row has
@@ -42,6 +43,12 @@ int Wide_Columns(void);
  */
 void Wide_SortStrip(const void *pages, int start, int top, int bottom, int vTop, int vBottom, void *table,
                     int priority);
+
+/*
+ * Make the two sides black again, over all that the game draws after this call with the same or a
+ * lower priority. For a picture that the game cuts at the edges of the retail picture. TABLE is a GsOT.
+ */
+void Wide_CoverSides(void *table, int priority);
 
 /*
  * A scene of the town has sides only if it asks for them in each pass. The battles have them always.

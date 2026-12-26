@@ -15,6 +15,7 @@ s32 Menu_OpenScale(s32 arg0, s32 arg1);
 void Home_Run(void) {
     s32 i;
 
+    WIDE_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Sprite_Set(2, 0, 0x300, 0x100, 0, 0, 0, 0x48, 0x10, 0, 0, 0x380, 0x1E4);
         Sprite_Set(3, 0, 0x380, 0x120, 0, 0, 0, 0x50, 0x18, 0, 0x20, 0x380, 0x1E6);
@@ -63,8 +64,10 @@ void Home_Run(void) {
             gSceneState[3] = 3;
         case 3:
 #ifndef VERSION_JP
+            WIDE_ANCHOR(WIDE_RIGHT);
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0xF0, 0xB0, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
             GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 2);
+            WIDE_ANCHOR(WIDE_CENTER);
 #endif
             if (gPadRepeat & 0x1000) {
                 if (gSceneState[2] > 0) {
@@ -115,6 +118,7 @@ void Home_Run(void) {
         gSprites[2].scaley = gSprites[3].scaley = Menu_OpenScale(D_8010D230[0], i);
         gSprites[2].u = gHomeMenuRects[i][0];
         gSprites[2].v = gHomeMenuRects[i][2];
+        WIDE_ANCHOR(WIDE_LEFT);
         gSprites[2].x = -0x8C;
         gSprites[2].y = i * 0x18 - 0x54;
         GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
@@ -126,6 +130,7 @@ void Home_Run(void) {
         gSprites[3].y = i * 0x18 - 0x54;
         gSprites[3].x = -0x90;
         GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
+        WIDE_ANCHOR(WIDE_CENTER);
     }
     for (i = 0; i < 2; i++) {
         GsSortSprite(&gSprites[i + 8], &gOt2[gActiveBuffer], 0);

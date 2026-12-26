@@ -43,11 +43,13 @@ void Breed_PickSpecies(void) {
             gDlgNextIconSprite.h = 8;
             gDlgNextIconSprite.u = 0xD8;
             gDlgNextIconSprite.x = -0x34;
+            WIDE_ANCHOR(WIDE_LEFT);
             for (; i < 2; i++) {
                 gDlgNextIconSprite.v = i * 8 - 0x70;
                 gDlgNextIconSprite.y = i * 48 - 0x68;
                 GsSortSprite(&gDlgNextIconSprite, &gOt3[gActiveBuffer], 1);
             }
+            WIDE_ANCHOR(WIDE_CENTER);
         }
     }
     if (gDlgText == gBreedPickSpeciesText) {
@@ -57,19 +59,23 @@ void Breed_PickSpecies(void) {
             box.h = 16;
             box.x = -80;
             box.y = 88;
+            WIDE_ANCHOR(WIDE_LEFT);
             GsSortSprite(&box, &gOt2[gActiveBuffer], 1);
+            WIDE_ANCHOR(WIDE_CENTER);
         } else if (D_8010D38E < 47) {
             D_8010D38E++;
         }
     }
     if (gDlgText == gDlgEmptyLine) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
+        WIDE_ANCHOR(WIDE_LEFT);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 12; j++) {
                 Text_DrawGlyph(gBreedSpeciesTexts[gBreedSpecies & 7][i][j], (s16)(j * 12 + 8),
                               (s16)(i * 16 + 0xB0), 0);
             }
         }
+        WIDE_ANCHOR(WIDE_CENTER);
     }
     if (gPadPressed & SM_PAD_OK) {
         if ((gDlgTextHasMore != 0 || gDlgTextDone != 0) && gShopMenuOpen != 0) {
@@ -161,11 +167,13 @@ void Breed_PickSpecies(void) {
             gDlgNextIconSprite.h = 8;
             gDlgNextIconSprite.u = 0xD8;
             gDlgNextIconSprite.x = -0x34;
+            WIDE_ANCHOR(WIDE_LEFT);
             for (; i < 2; i++) {
                 gDlgNextIconSprite.v = i * 8 - 0x70;
                 gDlgNextIconSprite.y = i * 48 - 0x68;
                 GsSortSprite(&gDlgNextIconSprite, &gOt3[gActiveBuffer], 1);
             }
+            WIDE_ANCHOR(WIDE_CENTER);
         }
         if (gShopMenuOpen != 0) {
             Shop_DrawButtonHelp(D_8010D38E * 2 | 1);
@@ -173,12 +181,14 @@ void Breed_PickSpecies(void) {
     }
     if (gDlgText == gDlgEmptyLine) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
+        WIDE_ANCHOR(WIDE_LEFT);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 18; j++) {
                 Text_DrawGlyph(gBreedSpeciesTexts[gBreedSpecies & 7][D_8010D38E * 3 + i][j],
                               (s16)(j * 8 + 8), (s16)(i * 16 + 0xB0), 0);
             }
         }
+        WIDE_ANCHOR(WIDE_CENTER);
     }
     if ((D_8010D38E == 0 && gDlgText != gBreedPickSpeciesText) ||
         (gDlgTextDone != 0 && gDlgText == gBreedPickSpeciesText && gDlgLineDone == 1)) {

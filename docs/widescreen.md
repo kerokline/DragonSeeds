@@ -42,9 +42,8 @@ columns, with each ratio.
 - **A box over all of the picture goes over the sides too.** This is a rule of the GPU model. It covers the
   fades, the flash and the dim picture, with no change of the game C. A clear of the full width clears the
   sides.
-- **The sides are on only while `JOB/VS.X` is loaded, and in the junk shop** (`native/platform/wide.c`). The
-  other scenes are pictures of 320 columns, and some panels wait outside the picture. There the sides are
-  black.
+- **The sides are on only while `JOB/VS.X` is loaded, and in the scenes of the
+  town that ask for them** (`native/platform/wide.c`). In all other parts, the sides are black.
 - **The floor.** `Battle_DrawArena` (US `0x800C276C`) drops each floor quad outside the picture.
   `WIDE_COLUMNS` (`include/wide.h`) moves the two limits. It is 0 on the PS1.
 - **The background.** `Battle_DrawArenaStrip` (US `0x800C4318`) cuts its quads at the two edges. The retail
@@ -56,14 +55,14 @@ columns, with each ratio.
   (`WIDE_STRIP_MORE`). The near strip of arena 1 has the same. We saw no such space with 16:10 and 16:9.
 - The models and the effects need no change: they have no test of the left and the right edge.
 
-## The junk shop: persons, menus and texts at the edges
+## The town: persons, menus and texts at the edges
 
 **Decided (owner, 2026-12-26):** outside the battles, the persons, the menus and the texts go to the edges of
 the wide picture. The background stays 320 columns, and the sides behind them are black. No picture is
-changed or added. The junk shop is the trial.
+changed or added. The junk shop was the trial, and then the owner selected the other scenes.
 
-- **A scene asks for the sides in each pass.** `JunkShop_Run` (US `0x800CB25C`) has `WIDE_SCENE()`. In a pass
-  with no such call, the sides are off. So the map stays as it was.
+- **A scene asks for the sides in each pass** with `WIDE_SCENE()` in its `_Run` function. In a pass with no
+  such call, the sides are off.
 - **An anchor moves what the game draws next.** `WIDE_ANCHOR(WIDE_LEFT)` moves the lines, boxes, polygons and
   sprites of LIBGS by the columns of one side (`Gs_MoveDrawing`, `native/platform/libgs_2d.c`). The numbers of
   the game do not change, because the scenes test them: the shop waits for `gSprites[7].x == 0`.
@@ -71,12 +70,28 @@ changed or added. The junk shop is the trial.
 - **A panel that comes in from its own edge needs nothing more.** It starts outside the wide picture, as it
   starts outside the picture on the PS1.
 
-| Goes to the left | Goes to the right | Is wider |
-|---|---|---|
-| The dialogue and its arrow, the menu, the help for the buttons, the offered gear and its numbers, the old gear, the first item | The person, the money, YES and NO, the second item | The blue band of the dialogue |
+| Scene | Goes to the left | Goes to the right | Stays in the center |
+|---|---|---|---|
+| All scenes with a dialogue | The text and its arrow, the menu, the help for the buttons | The person, the money, YES and NO | The background. The blue band goes over the full width. |
+| Junk shop | The offered gear and its numbers, the old gear, the first item | The second item | |
+| Weapon shop | The list and the numbers of the gear | The picture of the gear | |
+| Clone Lab | The species, the words, the panels of the dragon, the cells of the Biobank, the name | The keyboard, the gear panel of the Biobank | The tanks, the remake |
+| Training Center, muscle and special games | The text | The trainer | The games |
+| Tournament | The panels of the class, the rank and the opponent | | |
+| Forest | The list of the wild dragons | The numbers of a wild dragon | |
+| Wager Place | The card of the selected opponent | The bet, the numbers of the opponent | The three cards |
+| Home | The menu | The help for the buttons | |
+| Storages of the home | The list, the first numbers | The picture, the other numbers, the money | EQUIP and DISCARD |
 
-The weapon shop and other scenes use some of these functions too. The anchors do nothing there, because those
-scenes do not ask for the sides.
+These parts keep the picture of 320 columns and black sides: the map, the records, the options, the rest
+menu, the save, the title and the movies. Their boxes are in the center, or their art fills the picture.
+
+- **The tanks and the candles.** The game takes a tank away at the left edge of the retail picture, and the
+  candles come in from the right edge. `Wide_CoverSides` draws the two sides black over them.
+- **The picture of a training program** comes in from behind the trainer. It moves by the columns of one side
+  more, so it starts behind the trainer at the new place too.
+- **Some blue panels are not visible over black.** The PS1 game subtracts red and green from the background
+  there (the storages, the data of the Biobank and the list of the wild dragons). Black stays black. The texts are easy to read.
 
 **21:9 has the places of 16:9** (owner, 2026-12-26). With the full 120 columns, the person stood over black
 and the picture was not in balance. So a scene has at most 53 columns at each side (`SetSides`), and the window
@@ -100,16 +115,23 @@ the rows longer, in full glyphs of 8 columns. The other half is free space betwe
 - **The JP disc keeps its rows.** They have no spaces and often no full stop between two sentences, and some
   rows cut a word. The game cannot know where to put a space.
 
-`native/tests/wide_shops_test.py` compares each word for the GPU with 4:3 (2026-12-26, on Windows). The
-number of words is the same: 6,551,757 on US and 6,198,878 on JP. The words that differ are places. Each one
-moves by exactly one side, or, on US, is a glyph of a dialogue that goes to a longer row. The passes, their
-times, the sound calls and the memory card are the same. `native/tests/wide_text_test.c` tests the flow of the
-words with invented texts, and it needs no disc.
+**A button in a text.** Some US texts have free cells, and the game draws the picture of a button there: the
+help of the Biobank and the two games of the training. These cells have a place in the longer rows, and the
+button uses it (`WIDE_TEXT_X`).
 
-We looked at the junk shop with 16:10, 16:9 and 21:9 on US, and with 16:9 on JP: the dialogue, the menu, the
-offered gear, the two items, YES and NO, and the fades.
+`native/tests/wide_shops_test.py` compares each word for the GPU with 4:3, for ten inputs on each disc. It
+passes for all of them (2026-12-26, on Windows). `shops` uses the three ratios, and the other inputs use 16:9. An input with a
+battle ends before the battle. The number of words is the same, except for the black boxes of
+`Wide_CoverSides`. Each word that differs is a place that moves by one side, the width of a box that goes to
+the two edges, a glyph or a button in a longer row (US), or the picture of a training program. The passes,
+their times, the sound calls and the memory card are the same. `native/tests/wide_text_test.c` tests the flow
+of the words with invented texts, and it needs no disc.
 
-**The fades.** The map keeps black sides when it fades to white, and the junk shop fades from white with its
+We looked at each scene in the table with 16:9 on US. We looked at the training and the junk shop with 21:9.
+On JP, we looked at the junk shop, the Clone Lab, the training and the tournament with 16:9.
+`--picture FILE --picture-passes FIRST-LAST/STEP` writes the pictures of a run.
+
+**The fades.** The map keeps black sides when it fades to white, and a scene fades from white with its
 sides. So the sides change from black to white in one pass when the player goes in, and back when the player
 goes out.
 

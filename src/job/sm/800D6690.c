@@ -26,10 +26,12 @@ void Lab_Explain(s32 *arg0) {
 #endif
             gDlgNextIconSprite.h = gDlgNextIconSprite.w = 0x10;
             gDlgNextIconSprite.v = 0x90;
-            gDlgNextIconSprite.x = 8;
+            gDlgNextIconSprite.x = 8 + WIDE_TEXT_MORE;
             gDlgNextIconSprite.y = 0x58;
             gDlgNextIconSprite.u = (gFrameCount * 2 & 0x10) - 0x20;
+            WIDE_ANCHOR(WIDE_LEFT);
             GsSortSprite(&gDlgNextIconSprite, &gOt1[gActiveBuffer], 1);
+            WIDE_ANCHOR(WIDE_CENTER);
         }
         if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && gShopMenuOpen != 0) {
             Snd_PlaySe(3);

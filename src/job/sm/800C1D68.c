@@ -118,7 +118,9 @@ void WeaponShop_Buy(void) {
                 gWeaponCursorBox.g = 0x80;
                 gWeaponCursorBox.b = 0x80;
             }
+            WIDE_ANCHOR(WIDE_LEFT);
             GsSortBoxFill(&gWeaponCursorBox, &gOt3[gActiveBuffer], 0);
+            WIDE_ANCHOR(WIDE_CENTER);
         }
         WeaponShop_DrawStock(0);
     }
@@ -141,11 +143,13 @@ void WeaponShop_Buy(void) {
                 gDlgNextIconSprite.u = 0xD8;
                 gDlgNextIconSprite.y = -0x5C;
                 q = &gDlgNextIconSprite;
+                WIDE_ANCHOR(WIDE_LEFT);
                 for (; i < 2; i++) {
                     q->v = i * 8 - 0x80;
                     q->x = i * 0x66 - 0x78;
                     GsSortFastSprite(q, &gOt2[gActiveBuffer], 1);
                 }
+                WIDE_ANCHOR(WIDE_CENTER);
             }
         }
         GsSortPoly(&gShopDlgWindow, &gOt3[gActiveBuffer], 0);

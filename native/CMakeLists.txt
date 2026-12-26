@@ -735,8 +735,16 @@ foreach(disc IN LISTS GAME_DISCS)
   if(${cue})
     add_test(NAME ${disc}-wide COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/wide_test.py" --version ${disc}
       --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/wide-${disc}")
-    add_test(NAME ${disc}-wide-shops COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/wide_shops_test.py" --version ${disc}
-      --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/wide-shops-${disc}")
+    # The scenes of the town. 21:9 has the places of 16:9 there, so only the shops play all ratios.
+    foreach(input shops shops-poor breeding nursery biobank training tournament bets forest home)
+      set(ratios --ratios 16:9)
+      if(input STREQUAL "shops")
+        set(ratios)
+      endif()
+      add_test(NAME ${disc}-wide-${input} COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/wide_shops_test.py"
+        --input ${input} ${ratios} --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
+        --out "${CMAKE_BINARY_DIR}/wide-${input}-${disc}")
+    endforeach()
   else()
     message(STATUS "No test ${disc}-wide: it needs -D${cue}=<file>")
   endif()

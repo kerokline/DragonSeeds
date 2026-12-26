@@ -11,6 +11,8 @@ void Training_DrawProgramPicture(s32 arg0, s32 arg1, s32 arg2) {
     s32 i;
     s32 f;
 
+    /* The picture comes in from behind the trainer, who is at the right edge. */
+    WIDE_DO(arg1 += arg1 * WIDE_COLUMNS / 200;);
     switch (arg0) {
     case 0:
         arg1 += 0x78;

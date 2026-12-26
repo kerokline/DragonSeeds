@@ -98,7 +98,9 @@ void Nursery_MakeDragon(void) {
         }
         D_8010DB48.x = gNurseryBoostMarkX[gNurseryBoosts[i] - 1] - 0x90;
         D_8010DB48.y = ((gNurseryBoosts[i] - 1) % 3) * 24 - 0x30;
+        WIDE_ANCHOR(WIDE_LEFT);
         GsSortSprite(&D_8010DB48, &gOt3[gActiveBuffer], 0);
+        WIDE_ANCHOR(WIDE_CENTER);
     }
     Breed_DrawStats();
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -106,6 +108,7 @@ void Nursery_MakeDragon(void) {
      * and 0x492) as numbers. A local const array could give that, but its
      * rodata would not be at gNurseryTypeNames: two other tables are between it
      * and the jump tables. */
+    WIDE_ANCHOR(WIDE_LEFT);
     switch (gBreedSpecies & 7) {
     case 0:
     case 1:
@@ -155,14 +158,17 @@ void Nursery_MakeDragon(void) {
     gPanelBox.w = len * 16 + 8;
     gPanelBox.h = 0x18;
     GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
+    WIDE_ANCHOR(WIDE_CENTER);
     Breed_DrawSpecies();
     if (gNurseryMakePhase == 1 && gDlgText == gDlgEmptyLine) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
+        WIDE_ANCHOR(WIDE_LEFT);
         for (i = 0; i < 3; i++) {
             for (len = 0; len < 12; len++) {
                 Text_DrawGlyph(gNurseryBoostTexts[gNurseryBoostCursor][i][len], len * 12 + 8, i * 16 + 0xB0, 0);
             }
         }
+        WIDE_ANCHOR(WIDE_CENTER);
     }
     if (gFade.unk6 != 0) {
         return;
@@ -484,10 +490,13 @@ void Nursery_MakeDragon(void) {
         }
         D_8010DB48.x = gNurseryBoostMarkX[gNurseryBoosts[i] - 1] - 0x90;
         D_8010DB48.y = ((gNurseryBoosts[i] - 1) % 3) * 24 - 0x30;
+        WIDE_ANCHOR(WIDE_LEFT);
         GsSortSprite(&D_8010DB48, &gOt3[gActiveBuffer], 0);
+        WIDE_ANCHOR(WIDE_CENTER);
     }
     Breed_DrawStats();
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
+    WIDE_ANCHOR(WIDE_LEFT);
     switch (gBreedSpecies & 7) {
     case 0:
     case 1:
@@ -548,15 +557,18 @@ void Nursery_MakeDragon(void) {
     gPanelBox.w = len * 8 + 8;
     gPanelBox.h = 0x18;
     GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
+    WIDE_ANCHOR(WIDE_CENTER);
     Breed_DrawSpecies();
     if (gNurseryMakePhase == 1 && gDlgText == gDlgEmptyLine) {
         Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
+        WIDE_ANCHOR(WIDE_LEFT);
         for (i = 0; i < 3; i++) {
             for (len = 0; len < 18; len++) {
                 Text_DrawGlyph(gNurseryBoostTexts[gNurseryBoostCursor][gNurseryBoostPage * 3 + i][len], len * 8 + 8,
                                i * 16 + 0xB0, 0);
             }
         }
+        WIDE_ANCHOR(WIDE_CENTER);
     }
     if (gFade.unk6 != 0) {
         return;

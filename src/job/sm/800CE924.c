@@ -105,7 +105,9 @@ void Breed_NameDragon(void) {
             spr.x = i * 8 - 0x7B;
 #endif
             spr.y = 0x12;
+            WIDE_ANCHOR(WIDE_LEFT);
             GsSortSprite(&spr, &gOt2[gActiveBuffer], 0);
+            WIDE_ANCHOR(WIDE_CENTER);
         }
     }
     if (gSprites[7].x == 0x100) {
@@ -124,7 +126,9 @@ void Breed_NameDragon(void) {
         }
         gNameEntryX = Shop_SlidePos(gBreedNameDone, 1, gLabSlideFrame, 0x140);
     }
+    WIDE_ANCHOR(WIDE_LEFT);
     GsSortSprite(&gBreedNamePanel, &gOt3[gActiveBuffer], 0);
+    WIDE_ANCHOR(WIDE_CENTER);
     if (gNameEntryX == 0x140) {
         r = NameEntry_Update(1, 0xA0, 0x18, gBreedNamePanel.x + 0xAE, 0x88);
         gBreedNameDone = r;

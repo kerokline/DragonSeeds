@@ -64,6 +64,8 @@ int main(void)
     Check("an empty page", "........................", 12, "//");
     Check("a short name", "Bob###,.you_ok?.........", 12, "Bob, you ok?//");
     Check("an empty cell in a row", "by......2x..5...........", 12, "by 2x  5//");
+    Check("free cells at the start of a page", "__go_up.now.............", 12, "  go up now//");
+    Check("free cells in a row", "a_cat...hit__a_b........", 12, "a cat hit  a/b/");
     if (sBad == 0) {
         printf("ok   the flow of the words\n");
     }

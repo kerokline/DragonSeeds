@@ -21,7 +21,9 @@ void Breed_DrawSpecies(void) {
     m = gBreedSpecies & 7;
     D_8010DB48.u = (m % 3) * 80;
     D_8010DB48.v = (m / 3) * 24 - 0x78;
+    WIDE_ANCHOR(WIDE_LEFT);
     GsSortSprite(&D_8010DB48, &gOt3[gActiveBuffer], 0);
+    WIDE_ANCHOR(WIDE_CENTER);
     if (gLabRoom == 4) {
         gPanelBox.attribute = 0x40000000;
         gPanelBox.r = gPanelBox.g = gPanelBox.b = 0;
@@ -29,14 +31,18 @@ void Breed_DrawSpecies(void) {
         gPanelBox.y = -0x60;
         gPanelBox.w = 0x68;
         gPanelBox.h = 0x18;
+        WIDE_ANCHOR(WIDE_LEFT);
         GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
+        WIDE_ANCHOR(WIDE_CENTER);
     } else {
         Sprite_Init(&D_8010DB48, 0x40000000, 0x1B, 0xA0, 0xB8, 0x380, 0x1E9);
         D_8010DB48.w = 0x60;
         D_8010DB48.h = 0x18;
         D_8010DB48.x = -0x60;
         D_8010DB48.y = -0x58;
+        WIDE_ANCHOR(WIDE_LEFT);
         GsSortSprite(&D_8010DB48, &gOt3[gActiveBuffer], 0);
+        WIDE_ANCHOR(WIDE_CENTER);
         if (gDlgLineDone != 0 &&
             (gDlgTextDone != 0 || gDlgText != gBreedPickSpeciesText) &&
             gLabRoom == 2 && gBreedStep == 2) {
@@ -47,7 +53,9 @@ void Breed_DrawSpecies(void) {
             gPanelBox.h = 0x14;
             gPanelBox.r = gPanelBox.g = gPanelBox.b =
                 gBreedSpecies >> 4;
+            WIDE_ANCHOR(WIDE_LEFT);
             GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
+            WIDE_ANCHOR(WIDE_CENTER);
 #ifdef VERSION_JP
             if (!((gBreedSpecies >> 3) & 1)) {
                 gBreedSpecies += 0x100;

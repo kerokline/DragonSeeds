@@ -88,12 +88,16 @@ void Biobank_Cells(void) {
             sp.h = 0x10;
             sp.x = -0x98;
             sp.y = 0x48;
+            WIDE_ANCHOR(WIDE_LEFT);
             GsSortSprite(&sp, &gOt2[gActiveBuffer], 1);
+            WIDE_ANCHOR(WIDE_CENTER);
         }
         if (gDlgTextState.unk10 >= 2 || gDlgTextDone != 0) {
             sp.v = 0xC0;
             sp.y = 0x58;
+            WIDE_ANCHOR(WIDE_LEFT);
             GsSortSprite(&sp, &gOt2[gActiveBuffer], 1);
+            WIDE_ANCHOR(WIDE_CENTER);
         }
 #else
         if (gBiobankHelpPage == 0 && gDlgTextHasMore == 0) {
@@ -105,16 +109,21 @@ void Biobank_Cells(void) {
             Sprite_Init(&sp, 0, 0x1C, 0xF0, 0xD0, 0x380, 0x1E4);
             sp.w = 0x10;
             sp.h = 0x10;
-            sp.x = -0x48;
-            sp.y = 0x4A;
+            /* The button is in the text: the cell 29 of the page. */
+            sp.x = WIDE_TEXT_X(29, 0x50) - 0x98;
+            sp.y = WIDE_TEXT_Y(29, 0x10) + 0x3A;
+            WIDE_ANCHOR(WIDE_LEFT);
             GsSortSprite(&sp, &gOt2[gActiveBuffer], 1);
+            WIDE_ANCHOR(WIDE_CENTER);
         } else if (gBiobankHelpPage == 2 || gDlgTextDone != 0) {
             Sprite_Init(&sp, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
             sp.w = 0x10;
             sp.h = 0x10;
             sp.x = -0x98;
             sp.y = 0x3A;
+            WIDE_ANCHOR(WIDE_LEFT);
             GsSortSprite(&sp, &gOt2[gActiveBuffer], 1);
+            WIDE_ANCHOR(WIDE_CENTER);
         }
 #endif
     }
@@ -123,6 +132,7 @@ void Biobank_Cells(void) {
     }
     if (gDlgLineDone != 2) {
         if (gSprites[6].r == 0x80) {
+            WIDE_ANCHOR(WIDE_LEFT);
             for (col = 0; col < 2; col++) {
                 for (row = 0; row < 8; row++) {
                     gShopDlgWindow.x0 = col * 0x60 + BC_CELL_X0;
@@ -174,13 +184,16 @@ void Biobank_Cells(void) {
                     GsSortPoly(&gShopDlgWindow, &gOt3[gActiveBuffer], 1);
                 }
             }
+            WIDE_ANCHOR(WIDE_CENTER);
             if (gDlgText == gDlgEmptyLine && gRemakePhase == 0) {
                 Text_SetGlyphStyle(0, 0xFF, 0xFF, 0xFF, 0, 0, 0x1000, 0x1000, 0);
+                WIDE_ANCHOR(WIDE_LEFT);
                 for (col = 0; col < 3; col++) {
                     for (row = 0; row < BC_HELP_LEN; row++) {
                         Text_DrawGlyph(gBiobankButtonLabels[col][row], row * BC_GLYPH_W + 0x2C, col * 0x10 + 0xB0, 0);
                     }
                 }
+                WIDE_ANCHOR(WIDE_CENTER);
                 Sprite_Init(&sp, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
                 sp.w = 0x10;
                 sp.h = 0x10;
@@ -188,7 +201,9 @@ void Biobank_Cells(void) {
                 for (col = 0; col < 3; col++) {
                     sp.v = BC_HELP_V(col);
                     sp.y = col * 0x10 + BC_HELP_Y;
+                    WIDE_ANCHOR(WIDE_LEFT);
                     GsSortSprite(&sp, &gOt2[gActiveBuffer], 1);
+                    WIDE_ANCHOR(WIDE_CENTER);
                 }
                 gChoiceFrames = 0;
             }
@@ -196,8 +211,11 @@ void Biobank_Cells(void) {
     }
     if (gDlgLineDone == 2) {
         Dragon_DrawSummary(gBiobankCursor + 1, 0, 0xB8);
+        WIDE_ANCHOR(WIDE_LEFT);
         Dragon_DrawStatusPanel(gBiobankCursor + 1, -4, 0x10);
+        WIDE_ANCHOR(WIDE_RIGHT);
         Dragon_DrawGearPanel(gBiobankCursor + 1, 0xA4, 0x10);
+        WIDE_ANCHOR(WIDE_CENTER);
     }
     if (gDlgTextDone != 0 || gDlgTextHasMore != 0) {
         if (gDlgText != gDlgEmptyLine) {

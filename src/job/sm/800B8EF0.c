@@ -87,6 +87,7 @@ void Training_Run(void) {
     u16 buf[4][TR_ROW];
     s32 digits[8];
 
+    WIDE_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Snd_LoadBgm(8);
         File_Load(gTrainingPicturesFile, PS1_ADDR(0x80160000));
@@ -260,6 +261,7 @@ void Training_Run(void) {
                 gSprites[2].scaley = gSprites[3].scaley = Menu_OpenScale(W[3], it);
                 gSprites[2].u = gTrainingMenuUv[it][0];
                 gSprites[2].v = gTrainingMenuUv[it][2];
+                WIDE_ANCHOR(WIDE_LEFT);
                 gSprites[2].x = -0x8C;
                 gSprites[2].y = it * 0x18 - 0x54;
                 GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
@@ -267,6 +269,7 @@ void Training_Run(void) {
                 gSprites[3].x = -0x90;
                 gSprites[3].y = it * 0x18 - 0x54;
                 GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
+                WIDE_ANCHOR(WIDE_CENTER);
             }
             if (TR_UNPAUSED) {
                 W[3]++;
@@ -288,8 +291,10 @@ void Training_Run(void) {
         S[1]++;
     case 7:
 #ifndef VERSION_JP
+        WIDE_ANCHOR(WIDE_LEFT);
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 2);
+        WIDE_ANCHOR(WIDE_CENTER);
 #endif
         Dlg_DrawText(gTrainingMenuText, 8, 0xB0, -1, -1);
         if (gPadRepeat & 0x1000) {
@@ -308,6 +313,7 @@ void Training_Run(void) {
         for (it = 0; it < 3; it++) {
             gSprites[2].u = gTrainingMenuUv[it][0];
             gSprites[2].v = gTrainingMenuUv[it][2];
+            WIDE_ANCHOR(WIDE_LEFT);
             gSprites[2].x = -0x8C;
             gSprites[2].y = it * 0x18 - 0x5C;
             GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
@@ -319,6 +325,7 @@ void Training_Run(void) {
             gSprites[3].x = -0x90;
             gSprites[3].y = it * 0x18 - 0x60;
             GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
+            WIDE_ANCHOR(WIDE_CENTER);
         }
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
@@ -500,6 +507,7 @@ void Training_Run(void) {
                 gSprites[2].scaley = gSprites[3].scaley = Menu_OpenScale(W[3], it);
                 gSprites[2].u = gTrainingProgramMenuUv[it][0];
                 gSprites[2].v = gTrainingProgramMenuUv[it][2];
+                WIDE_ANCHOR(WIDE_LEFT);
                 gSprites[2].x = -0x8C;
                 gSprites[2].y = it * 0x18 - 0x54;
                 GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
@@ -507,6 +515,7 @@ void Training_Run(void) {
                 gSprites[3].x = -0x90;
                 gSprites[3].y = it * 0x18 - 0x54;
                 GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
+                WIDE_ANCHOR(WIDE_CENTER);
             }
             if (TR_UNPAUSED) {
                 W[3]++;
@@ -544,8 +553,10 @@ void Training_Run(void) {
         S[1]++;
     case 17:
 #ifndef VERSION_JP
+        WIDE_ANCHOR(WIDE_LEFT);
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x8A, 0x38, 0x10, 0xB8, 0xA0, 0x380, 0x1E4);
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 2);
+        WIDE_ANCHOR(WIDE_CENTER);
 #endif
         if (gPadRepeat & 0x1000) {
             Dlg_ResetText();
@@ -565,6 +576,7 @@ void Training_Run(void) {
         for (it = 0; it < 3; it++) {
             gSprites[2].u = gTrainingProgramMenuUv[it][0];
             gSprites[2].v = gTrainingProgramMenuUv[it][2];
+            WIDE_ANCHOR(WIDE_LEFT);
             gSprites[2].x = -0x8C;
             gSprites[2].y = it * 0x18 - 0x5C;
             GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
@@ -576,6 +588,7 @@ void Training_Run(void) {
             gSprites[3].x = -0x90;
             gSprites[3].y = it * 0x18 - 0x60;
             GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
+            WIDE_ANCHOR(WIDE_CENTER);
         }
 #ifdef VERSION_JP
         tx = gTrainingProgramRulesTexts[D_8010D230[1]];
@@ -590,8 +603,10 @@ void Training_Run(void) {
 #endif
         if (gDlgTextDone) {
 #ifndef VERSION_JP
+            WIDE_ANCHOR(WIDE_LEFT);
             Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x9A, 0x38, 0x10, 0xB8, 0xB0, 0x380, 0x1E4);
             GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 2);
+            WIDE_ANCHOR(WIDE_CENTER);
 #endif
             if (gPadPressed & SM_PAD_OK) {
                 Snd_PlaySe(1);
@@ -651,6 +666,7 @@ void Training_Run(void) {
                 gSprites[2].scaley = gSprites[3].scaley = Menu_OpenScale(W[3], it);
                 gSprites[2].u = gTrainingStartMenuUv[it][0];
                 gSprites[2].v = gTrainingStartMenuUv[it][2];
+                WIDE_ANCHOR(WIDE_LEFT);
                 gSprites[2].x = -0x8C;
                 gSprites[2].y = it * 0x18 - 0x54;
                 GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
@@ -658,6 +674,7 @@ void Training_Run(void) {
                 gSprites[3].x = -0x90;
                 gSprites[3].y = it * 0x18 - 0x54;
                 GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
+                WIDE_ANCHOR(WIDE_CENTER);
             }
             if (TR_UNPAUSED) {
                 W[3]++;
@@ -686,8 +703,10 @@ void Training_Run(void) {
         S[1]++;
     case 21:
 #ifndef VERSION_JP
+        WIDE_ANCHOR(WIDE_LEFT);
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 2);
+        WIDE_ANCHOR(WIDE_CENTER);
 #endif
         tx = gTrainingProgramTexts[gSceneState[3]];
         Dlg_DrawText(tx, 8, 0xB0, -1, -1);
@@ -707,6 +726,7 @@ void Training_Run(void) {
         for (it = 0; it < 3; it++) {
             gSprites[2].u = gTrainingStartMenuUv[it][0];
             gSprites[2].v = gTrainingStartMenuUv[it][2];
+            WIDE_ANCHOR(WIDE_LEFT);
             gSprites[2].x = -0x8C;
             gSprites[2].y = it * 0x18 - 0x5C;
             GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
@@ -718,6 +738,7 @@ void Training_Run(void) {
             gSprites[3].x = -0x90;
             gSprites[3].y = it * 0x18 - 0x60;
             GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
+            WIDE_ANCHOR(WIDE_CENTER);
         }
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);

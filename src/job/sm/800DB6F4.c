@@ -53,6 +53,7 @@ void SpecialGame_DrawStartIcon(void);
 
 /* US 0x800DB6F4 */
 void SpecialTraining_Run(void) {
+    WIDE_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Fade_Start(0x10000, 0x1E, 0x60000000, 0);
         SpecialGame_Reset();

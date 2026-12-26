@@ -5,6 +5,7 @@ void WeaponShop_RunStep(void);
 
 /* US 0x800C62E8 */
 void WeaponShop_Run(void) {
+    WIDE_SCENE();
     if (gSmScene.s.unk2 != 0) {
         gWeaponShopStep = 0x80000000;
         gSmScene.s.unk2 = 0;

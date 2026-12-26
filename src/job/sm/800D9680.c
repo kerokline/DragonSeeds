@@ -25,13 +25,13 @@ void MuscleGame_Init(void) {
     SetPolyG4(&gMiniGameTextBox);
     SetSemiTrans(&gMiniGameTextBox, 1);
     SetShadeTex(&gMiniGameTextBox, 1);
-    gMiniGameTextBox.x0 = -0xA0;
+    gMiniGameTextBox.x0 = -0xA0 - WIDE_COLUMNS;
     gMiniGameTextBox.y0 = 0x34;
-    gMiniGameTextBox.x1 = 0xA0;
+    gMiniGameTextBox.x1 = 0xA0 + WIDE_COLUMNS;
     gMiniGameTextBox.y1 = 0x34;
-    gMiniGameTextBox.x2 = -0xA0;
+    gMiniGameTextBox.x2 = -0xA0 - WIDE_COLUMNS;
     gMiniGameTextBox.y2 = 0x78;
-    gMiniGameTextBox.x3 = 0xA0;
+    gMiniGameTextBox.x3 = 0xA0 + WIDE_COLUMNS;
     gMiniGameTextBox.y3 = 0x78;
     gMiniGameTextBox.r0 = 0;
     gMiniGameTextBox.g0 = 0x32;

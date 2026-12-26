@@ -108,8 +108,10 @@ void WeaponShop_OldGear(void) {
         gPanelBox.y = -0x48;
         gPanelBox.h = 0x68;
         gPanelBox.w = 0x68;
+        WIDE_ANCHOR(WIDE_LEFT);
         GsSortFastSprite(&gShopPictureSprite, &gOt2[gActiveBuffer], 1);
         GsSortBoxFill(&gPanelBox, &gOt2[gActiveBuffer], 1);
+        WIDE_ANCHOR(WIDE_CENTER);
         if (gDlgTextDone != 0) {
             ok = Menu_DrawChoices(gChoiceCursor, 0, 2);
         }

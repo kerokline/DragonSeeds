@@ -12,9 +12,11 @@
 #include "wide_select.h"
 #include "wide_text.h"
 
+void Psx_GsSortBoxFill(GsBOXF *box, GsOT *table, int priority);
 void Psx_GsSortPoly(void *polygon, GsOT *table, int priority);
 
 #define PICTURE_HALF 160
+#define PICTURE_LINES 240
 #define PAGE_COLUMNS 256
 #define STRIP_COLUMNS (2 * PAGE_COLUMNS)
 
@@ -190,5 +192,20 @@ void Wide_SortStrip(const void *pages, int start, int top, int bottom, int vTop,
             SortPart(page + column / PAGE_COLUMNS * POLYGON_WORDS, x, next, u, y, v, table, priority);
             x = next;
         }
+    }
+}
+
+void Wide_CoverSides(void *table, int priority)
+{
+    GsBOXF box;
+    int side;
+
+    memset(&box, 0, sizeof(box));
+    box.y = -PICTURE_LINES / 2;
+    box.w = (unsigned short)sNow;
+    box.h = PICTURE_LINES;
+    for (side = 0; side < 2; side++) {
+        box.x = (short)(side == 0 ? -PICTURE_HALF - sNow : PICTURE_HALF);
+        Psx_GsSortBoxFill(&box, table, priority);
     }
 }
