@@ -20,8 +20,9 @@ void Team_MakeFromCard(s32 arg0, s32 arg1) {
     s32 k;
     s32 total;
     s32 mod;
+    s32 v;
 
-    for (k = 31; k >= 0; k--) {
+    for (k = 0; k < 32; k++) {
         counts[k] = 0;
     }
     switch (arg1) {
@@ -30,15 +31,11 @@ void Team_MakeFromCard(s32 arg0, s32 arg1) {
             sums[0] = 0;
             sums[1] = 0;
             sums[2] = 0;
-            /* REFACTOR(weight): one more reference for total. It then ranks
-             * above arg0 in global allocation, and gets s2. */
-            do { total = 0; } while (0);
+            total = 0;
             for (i = 0; i < gCardPort[arg0].unk18; i++) {
-                s32 v;
-
                 for (n = j = 0; n < 5; n++) {
                     buf[j] = F43C_CHAR(i, n);
-                    if (j != 0 || buf[0] != 0x30 || n >= 4) {
+                    if (j != 0 || buf[0] != '0' || n >= 4) {
                         j++;
                     }
                 }
@@ -56,10 +53,6 @@ void Team_MakeFromCard(s32 arg0, s32 arg1) {
                 }
             }
             mod = total % 429 + 3;
-            /* REFACTOR(weight): a dead use of i after the last use of total.
-             * cse2 then keeps i, not total, in the loop entry test, and combine
-             * folds it to blez. */
-            n = i;
             gTeamIds[arg0][0] = sums[0] % mod;
             gTeamIds[arg0][1] = sums[1] % mod;
             gTeamIds[arg0][2] = sums[2] % mod;
@@ -83,35 +76,28 @@ void Team_MakeFromCard(s32 arg0, s32 arg1) {
             }
             for (k = 0; k < 32; k++) {
                 if (counts[k] != 0) {
-                    gTeamIds[arg0][2] = k + 0x1B0;
+                    /* REFACTOR(count): i, and not the constant 2. This use of
+                     * i after the last use of total makes cse2 keep i in the
+                     * entry test of the card loop, so i gets one more
+                     * reference. Any constant in i after the loop does it. */
+                    i = 2;
+                    gTeamIds[arg0][i] = k + 0x1B0;
                     break;
                 }
             }
             break;
         }
     case 0:
-        gTeamIds[arg0][1] = 1;
-        gTeamIds[arg0][0] = 0;
-        gTeamIds[arg0][2] = 2;
-        break;
     case 2:
-        gTeamIds[arg0][1] = 1;
         gTeamIds[arg0][0] = 0;
+        gTeamIds[arg0][1] = 1;
         gTeamIds[arg0][2] = 2;
         break;
     case 3:
-        gTeamIds[arg0][1] = 1;
-        gTeamIds[arg0][0] = 0;
-        gTeamIds[arg0][2] = 2;
-        break;
     case 4:
-        gTeamIds[arg0][1] = 1;
-        gTeamIds[arg0][0] = 0;
-        gTeamIds[arg0][2] = 2;
-        break;
     default:
-        gTeamIds[arg0][1] = 1;
         gTeamIds[arg0][0] = 0;
+        gTeamIds[arg0][1] = 1;
         gTeamIds[arg0][2] = 2;
         break;
     }
