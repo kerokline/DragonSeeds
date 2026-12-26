@@ -309,7 +309,7 @@ cmake --build build/native/gcc
   (`src/main/80016B78.c`) does not end when `D_8008BAAD` is 1 and a stop flag
   is set: its clear loop saves the wrong counter. No C calls the function.
   Read from the C, not measured.
-- **A second one.** The backward copy of `Mem_Move` (`src/main/80016A44.c`) does
+- **A second one.** The backward copy of `Mem_Move` (`src/main/800158AC.c`) does
   not end, because its counter is unsigned and the test is `i >= 0`. No C calls
   the function, so it has no host form. Read from the C, not measured.
 - Not done: the check of the 17 struct types that have another size on
@@ -515,7 +515,7 @@ ctest --test-dir build/native/gcc -R picture
   `-DRECORDS=<folder>`.
 - **An object that was too small.** `D_800972D8` had the type `RECT` (8 bytes), and
   `PutDispEnv` reads and writes 0x14 bytes there. On a host that write goes into
-  the next object. The type is `DISPENV` now, and `src/main/80015520.c` still
+  the next object. The type is `DISPENV` now, and `src/main/80015388.c` still
   matches on both discs.
 - **Tests.** `picture-test` also has a check with invented values and three stops.
   All pass with GCC and clang in WSL and with clang on Windows, for both discs.
@@ -689,7 +689,7 @@ build/native/gcc/movie-test us frames <folder> <cue>
 ```
 
 - The program plays the movie to its end. It stops at `GetTPage`, which
-  `Load_DrawNowLoading` calls (`src/main/80014A8C.c`). 13 more library functions are
+  `Load_DrawNowLoading` calls (`src/main/80012F08.c`). 13 more library functions are
   complete, and 57 stop now. On JP no button ends the movie, so the program cannot come to
   the title without it.
 - **The file.** `AV/J_BF.STR` is the only movie file, with the same SHA-1 on both discs. It
@@ -1014,8 +1014,7 @@ build/native/gcc/dragon-seeds --window --data build/us/native/data --disc <cue>
   and the docs. These are small changes. Give each part its own worktree, and let one person
   or one session join them.
 - The BIOS functions `lseek`, `read`, `write` and `close` are not part of the memory card.
-  Their users are the file reads from a development host (`src/main/80015DB8.c`,
-  `80016234.c`) and the screenshot (`80017F34.c`).
+  Their users are the file reads from a development host (`src/main/800158AC.c`) and the screenshot (`80017F34.c`).
 
 #### The 3D functions, and the battles (done 2026-12-23, US and JP)
 

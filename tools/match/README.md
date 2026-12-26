@@ -231,7 +231,7 @@ the table. A wrong branch target does not count. Only `make` proves a match.
 Run `reloc.py` when `try.py` prints 0:
 
 ```sh
-python3 tools/match/reloc.py src/main/80013B54.c
+python3 tools/match/reloc.py src/main/80012F08.c
 python3 tools/match/reloc.py src/job/tm/8009E1E8.c --version jp -q
 ```
 
@@ -260,7 +260,7 @@ Use `--aligned` to check the symbols of a draft that does not have the retail
 length:
 
 ```sh
-python3 tools/match/reloc.py src/main/80013B54.c --aligned
+python3 tools/match/reloc.py src/main/80012F08.c --aligned
 ```
 
 The tool aligns the two functions on the opcodes and the constants. Then it
