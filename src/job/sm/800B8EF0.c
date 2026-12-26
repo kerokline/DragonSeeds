@@ -409,7 +409,7 @@ void Training_Run(void) {
                 S[2] = 1;
             case 1:
                 if (W[1] < 6) {
-                    if (D_80092150 != 0) {
+                    if (gChoiceBox.unk8 != 0) {
                         if (gPadPressed & 0x5000) {
                             Snd_PlaySe(0);
                             W[5]++;

@@ -67,6 +67,8 @@ void WeaponShop_Greet(void) {
                         if (gSave[0].unk320[0].kind == 0) {
 #else
                     if (gSave[0].unk320[0].kind == 0 || gSave[0].unk320[0].awake != 0) {
+                        /* REFACTOR(view): a second name for gSave[0].unk320. With the member, GCC joins
+                           this test with the first one. */
                         if (D_80084670[0] == 0) {
 #endif
                             gDlgText = gWeaponFirstNoDragonText;

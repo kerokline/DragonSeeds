@@ -197,7 +197,7 @@ s32 Ending_Run(s32 arg0);
     gStoryState.w = 0x10009;
 
 #define CHOICE_YESNO() \
-    if (D_80092150 != 0) { \
+    if (gChoiceBox.unk8 != 0) { \
         if (gPadPressed & 0x5000) { \
             Snd_PlaySe(0); \
             D_8010D230[4]++; \
@@ -340,7 +340,7 @@ void Tournament_Run(void) {
             Dlg_DrawText(gTournamentFirstText, 8, 0xB0, -1, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0) {
-                if (D_80092150 != 0) {
+                if (gChoiceBox.unk8 != 0) {
                     if (gPadPressed & 0x5000) {
                         Snd_PlaySe(0);
                         D_8010D230[5]++;
@@ -726,7 +726,7 @@ void Tournament_Run(void) {
             Dlg_DrawText(tx, 8, 0xB0, -1, my);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0) {
-                if (D_80092150 != 0) {
+                if (gChoiceBox.unk8 != 0) {
                     if (gPadPressed & 0x5000) {
                         Snd_PlaySe(0);
                         D_8010D230[5]++;
@@ -1060,7 +1060,7 @@ void Tournament_Run(void) {
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone != 0) {
                 if (D_8010D230[5] == 0) {
-                    if (D_80092150 != 0) {
+                    if (gChoiceBox.unk8 != 0) {
                         if (gPadPressed & 0x5000) {
                             Snd_PlaySe(0);
                             D_8010D230[4]++;

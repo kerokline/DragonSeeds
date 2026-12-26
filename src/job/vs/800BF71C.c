@@ -21,20 +21,20 @@ void Battle_InitCoords(void) {
         GsInitCoordinate2(&gModelCoords[0], &gFighterEffectCoords[0][i]);
         GsInitCoordinate2(&gModelCoords[1], &gFighterEffectCoords[1][i]);
     }
-    D_80092058.vz = 0;
-    D_80092058.vy = 0;
-    D_80092058.vx = 0;
-    gModelRots[0] = D_80092058;
-    gModelRots[1] = D_80092058;
-    gModelRots[2] = D_80092058;
-    gModelRots[3] = D_80092058;
-    gArenaFloorRot = D_80092058;
+    gModelStartRot.vz = 0;
+    gModelStartRot.vy = 0;
+    gModelStartRot.vx = 0;
+    gModelRots[0] = gModelStartRot;
+    gModelRots[1] = gModelStartRot;
+    gModelRots[2] = gModelStartRot;
+    gModelRots[3] = gModelStartRot;
+    gArenaFloorRot = gModelStartRot;
     for (i = 0; i < 100; i++) {
-        D_80091778[0][i] = D_80092058;
-        D_80091778[1][i] = D_80092058;
+        D_80091778[0][i] = gModelStartRot;
+        D_80091778[1][i] = gModelStartRot;
     }
     for (i = 0; i < 20; i++) {
-        D_800F0578[0][i] = D_80092058;
-        D_800F0578[1][i] = D_80092058;
+        D_800F0578[0][i] = gModelStartRot;
+        D_800F0578[1][i] = gModelStartRot;
     }
 }

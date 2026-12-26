@@ -40,12 +40,12 @@ void OptMenu_Surrender(void) {
     GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
     for (i = 0, j = 1; i < C654_ITEMS; i++, j++) {
         Tex_SetSprite(gOptMenuTex, &gSprites[j], 0, 0);
-        gSprites[j].x = D_80011838[i].x;
-        gSprites[j].y = D_80011838[i].y;
-        gSprites[j].w = D_80011838[i].w;
-        gSprites[j].h = D_80011838[i].h;
-        gSprites[j].u = D_80011838[i].u;
-        gSprites[j].v = D_80011838[i].v;
+        gSprites[j].x = gOptSurrenderRects[i].x;
+        gSprites[j].y = gOptSurrenderRects[i].y;
+        gSprites[j].w = gOptSurrenderRects[i].w;
+        gSprites[j].h = gOptSurrenderRects[i].h;
+        gSprites[j].u = gOptSurrenderRects[i].u;
+        gSprites[j].v = gOptSurrenderRects[i].v;
 #ifndef VERSION_JP
         if (i >= 4) {
             gSprites[j].cy += 2;

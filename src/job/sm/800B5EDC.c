@@ -346,7 +346,7 @@ void Forest_Run(void) {
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
         GsSortPoly(&gDlgWindow, &gOt0[gActiveBuffer], 4);
         if (gDlgTextDone != 0) {
-            if (D_80092150 != 0) {
+            if (gChoiceBox.unk8 != 0) {
                 if (gPadPressed & 0x5000) {
                     Snd_PlaySe(0);
                     D_8010D230[5]++;
@@ -598,10 +598,10 @@ void Forest_Run(void) {
             break;
         case 8:
             Dlg_ResetText();
-            D_80092158[0].len = 1;
-            D_80092158[0].code = 0xE1000000;
-            D_80092158[1].len = 1;
-            D_80092158[1].code = 0xE1000000;
+            gTpagePackets[0].len = 1;
+            gTpagePackets[0].code = 0xE1000000;
+            gTpagePackets[1].len = 1;
+            gTpagePackets[1].code = 0xE1000000;
             D_8010D230[1] = 0;
             Menu_ResetChoiceBox(0);
             gSceneState[3]++;
@@ -609,7 +609,7 @@ void Forest_Run(void) {
             text = gForestWildConfirmText;
             Dlg_DrawText(text, 8, 0xB0, -1, -1);
             if (gDlgTextDone != 0) {
-                if (D_80092150 != 0) {
+                if (gChoiceBox.unk8 != 0) {
                     if (gPadPressed & 0x5000) {
                         Snd_PlaySe(0);
                         D_8010D230[1]++;
@@ -731,7 +731,7 @@ void Forest_Run(void) {
         Dlg_AnimateFace(0);
         Portrait_Draw(D_8010D230[0] - 8, -0x68, D_8010D230[2], 0x40);
         GsSortPoly(&gDlgWindow, &gOt0[gActiveBuffer], 4);
-        AddPrim(gOt0[gActiveBuffer].org + 4, &D_80092158[gActiveBuffer]);
+        AddPrim(gOt0[gActiveBuffer].org + 4, &gTpagePackets[gActiveBuffer]);
         break;
     default:
         Dragon_ApplyGrowth(0, 0, 0, 1, 0, 0, 0);

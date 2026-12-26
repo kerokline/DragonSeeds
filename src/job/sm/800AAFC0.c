@@ -616,7 +616,7 @@ void Wager_Run(void) {
         if (gDlgTextDone != 0) {
             switch (D_8010D230[0]) {
             case 0:
-                if (D_80092150 != 0) {
+                if (gChoiceBox.unk8 != 0) {
                     if (gPadPressed & 0x5000) {
                         Snd_PlaySe(0);
                         D_8010D230[5]++;

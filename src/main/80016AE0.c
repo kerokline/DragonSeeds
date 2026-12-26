@@ -14,13 +14,13 @@ u8 Lzss_Decode(s32 *arg0, u8 *arg1, u8 *arg2) {
     for (i = 0; i < 0x400; i++) {
         *p++ = 0;
     }
-    D_8008AA84 = 0;
+    gLzssFlags = 0;
     gLzssWork.pos = 0xFEE;
     n = *arg0;
-    D_8008AA88 = (u8 *)(arg0 + 1);
+    gLzssSrc = (u8 *)(arg0 + 1);
     gLzssDest = arg1;
     gLzssWork.active = 1;
-    D_8008AA90 = arg2;
+    gLzssStop = arg2;
     gLzssRemaining = n;
     if (arg2 == 0) {
         Lzss_DecodeAll();

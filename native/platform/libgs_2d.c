@@ -36,7 +36,7 @@ void Psx_GsSortFastSprite(GsSPRITE *sprite, GsOT *table, int priority);
 /* The words of the next packet. The word 0 is its tag. */
 static unsigned int *NextPacket(void)
 {
-    return (unsigned int *)(void *)D_80097480;
+    return (unsigned int *)(void *)GsOUT_PACKET_P;
 }
 
 /* Put the next packet, with COUNT words after its tag, in the table. */
@@ -54,7 +54,7 @@ static void EndPacket(GsOT *table, int priority, int count)
     place = (unsigned int *)(void *)&table->org[entry];
     packet[0] = (unsigned int)count << 24 | PACKET_LINK(*place);
     *place = PACKET_LINK(PS1_LINK(packet));
-    D_80097480 = (u8 *)&packet[count + 1];
+    GsOUT_PACKET_P = (u8 *)&packet[count + 1];
 }
 
 static int IsHidden(u32 attribute)

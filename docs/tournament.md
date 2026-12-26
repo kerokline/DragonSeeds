@@ -286,7 +286,7 @@ no gains). Then the step goes to 100.
 
 ### How the battle starts
 
-`gStoryState` is the game mode. The exe calls `D_8005232C[mode]` each frame
+`gStoryState` is the game mode. The exe calls `gStoryModeFuncs[mode]` each frame
 (`StoryMode_Run` (`0x8001BDC8`), matched). Mode 9 is `StoryMode_LoadBattle`
 (`0x8001BAFC`). It calls `Load_Vs`, which loads `JOB\VS.X` (string
 `0x80010118`). Then mode 10 (`StoryMode_RunBattle` (`0x8001BB54`)) runs

@@ -30,10 +30,10 @@ MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);
 /* JP keeps the second mode byte apart from the first, and its own frame counter
  * in place of hold. */
 #ifdef VERSION_JP
-#define MODE_Y D_80060200_jp
-#define HOLD D_80097DF8_jp
+#define MODE_Y gShotDirY
+#define HOLD gShotPathFrame
 #else
-#define MODE_Y D_8009D650[1]
+#define MODE_Y gShotDirs[1]
 #define HOLD hold
 #endif
 
@@ -43,7 +43,7 @@ void Shot_Start(s16 a0, s16 a1, s16 a2, s16 a3, s16 a4, s16 a5, u16 a6, u32 *dat
     Shot_LinkModel(data);
     Shot_InitView(a0, a1, a2);
 #ifdef VERSION_JP
-    D_80097DF8_jp = 0; /* JP clears its frame counter (JP 0x80097DF8). */
+    gShotPathFrame = 0; /* JP clears its frame counter (JP 0x80097DF8). */
 #endif
 }
 
@@ -53,13 +53,13 @@ s32 Shot_Update(void *ot, u16 shift, s32 hold) {
     s32 i;
     GsDOBJ2 *obj;
 
-    if (D_8009D6D8 == 0 || Shot_Step(HOLD) == 0) {
+    if (gShotFramesLeft == 0 || Shot_Step(HOLD) == 0) {
         return 0;
     }
-    GsSetRefView2(&D_8009D658);
-    obj = D_8009D6E0;
-    for (i = 0; i < D_8009D700; obj++, i++) {
-        if (D_8009D6D8 == 0) {
+    GsSetRefView2(&gShotView);
+    obj = gShotObjs;
+    for (i = 0; i < gShotObjCount; obj++, i++) {
+        if (gShotFramesLeft == 0) {
             GsGetLw(obj->coord2, &m);
         }
         GsSetLightMatrix(&m);
@@ -68,13 +68,13 @@ s32 Shot_Update(void *ot, u16 shift, s32 hold) {
         GsSortObject4(obj, ot, 14 - shift, PS1_ADDR(0x1F800000));
     }
 #ifdef VERSION_JP
-    D_80097DF8_jp++;
-    if (D_8009D6D8 != 0) {
-        D_8009D6D8--;
+    gShotPathFrame++;
+    if (gShotFramesLeft != 0) {
+        gShotFramesLeft--;
     }
 #else
-    if (D_8009D6D8 != 0 && hold == 0) {
-        D_8009D6D8--;
+    if (gShotFramesLeft != 0 && hold == 0) {
+        gShotFramesLeft--;
     }
 #endif
     return 1;
@@ -83,47 +83,47 @@ s32 Shot_Update(void *ot, u16 shift, s32 hold) {
 /* US 0x80051688 */
 void Shot_InitView(s16 x, s16 y, s16 z) {
     GsSetProjection(1000);
-    D_8009D658.vpx = 0;
-    D_8009D658.vpy = 0;
-    D_8009D658.vpz = 2000;
-    D_8009D658.vrx = x;
-    D_8009D658.vry = -y;
-    D_8009D658.vrz = z;
-    D_8009D658.rz = 0;
-    D_8009D658.super = 0;
-    GsSetRefView2(&D_8009D658);
+    gShotView.vpx = 0;
+    gShotView.vpy = 0;
+    gShotView.vpz = 2000;
+    gShotView.vrx = x;
+    gShotView.vry = -y;
+    gShotView.vrz = z;
+    gShotView.rz = 0;
+    gShotView.super = 0;
+    GsSetRefView2(&gShotView);
 }
 
 /* US 0x80051090 */
 void Shot_SetPath(s16 x0, s16 y0, s16 z0, s16 x1, s16 y1, s16 z1, u16 frames) {
-    D_8009D710[0] = x0;
-    D_8009D710[1] = -y0;
-    D_8009D710[2] = z0;
-    D_8009D708[0] = x1;
-    D_8009D708[1] = -y1;
-    D_8009D708[2] = z1;
-    D_8009D6D8 = frames;
-    GsInitCoordinate2(0, &D_8009D680);
-    D_8009D6D0.vx = D_8009D6D0.vy = D_8009D6D0.vz = 0;
-    D_8009D680.coord.t[2] = D_8009D710[2];
-    if (D_8009D708[0] < D_8009D710[0]) {
-        D_8009D678[0] = (D_8009D710[0] - D_8009D708[0]) / D_8009D6D8 + 1;
-        D_8009D650[0] = 0;
+    gShotStart[0] = x0;
+    gShotStart[1] = -y0;
+    gShotStart[2] = z0;
+    gShotEnd[0] = x1;
+    gShotEnd[1] = -y1;
+    gShotEnd[2] = z1;
+    gShotFramesLeft = frames;
+    GsInitCoordinate2(0, &gShotCoord);
+    gShotRot.vx = gShotRot.vy = gShotRot.vz = 0;
+    gShotCoord.coord.t[2] = gShotStart[2];
+    if (gShotEnd[0] < gShotStart[0]) {
+        gShotSteps[0] = (gShotStart[0] - gShotEnd[0]) / gShotFramesLeft + 1;
+        gShotDirs[0] = 0;
     } else {
-        D_8009D678[0] = (D_8009D708[0] - D_8009D710[0]) / D_8009D6D8 + 1;
-        D_8009D650[0] = 1;
+        gShotSteps[0] = (gShotEnd[0] - gShotStart[0]) / gShotFramesLeft + 1;
+        gShotDirs[0] = 1;
     }
-    if (D_8009D708[1] < D_8009D710[1]) {
-        D_8009D678[1] = (D_8009D710[1] - D_8009D708[1]) / D_8009D6D8 + 1;
+    if (gShotEnd[1] < gShotStart[1]) {
+        gShotSteps[1] = (gShotStart[1] - gShotEnd[1]) / gShotFramesLeft + 1;
         MODE_Y = 0;
     } else {
-        D_8009D678[1] = (D_8009D708[1] - D_8009D710[1]) / D_8009D6D8 + 1;
+        gShotSteps[1] = (gShotEnd[1] - gShotStart[1]) / gShotFramesLeft + 1;
         MODE_Y = 1;
     }
-    if (D_8009D708[2] > D_8009D710[2]) {
-        D_8009D678[2] = (D_8009D708[2] - D_8009D710[2]) / D_8009D6D8;
+    if (gShotEnd[2] > gShotStart[2]) {
+        gShotSteps[2] = (gShotEnd[2] - gShotStart[2]) / gShotFramesLeft;
     } else {
-        D_8009D678[2] = (D_8009D710[2] - D_8009D708[2]) / D_8009D6D8;
+        gShotSteps[2] = (gShotStart[2] - gShotEnd[2]) / gShotFramesLeft;
     }
 }
 
@@ -133,45 +133,45 @@ s32 Shot_Step(s32 hold) {
     if (hold == 0)
 #endif
     {
-        D_8009D6D0.vx += 0x38;
-        D_8009D6D0.vz += 0x71;
-        if (D_8009D6D8 != 0) {
-            switch (D_8009D650[0]) {
+        gShotRot.vx += 0x38;
+        gShotRot.vz += 0x71;
+        if (gShotFramesLeft != 0) {
+            switch (gShotDirs[0]) {
             case 0:
-                D_8009D658.vrx -= D_8009D678[0];
-                if (D_8009D658.vrx < D_8009D708[0]) {
-                    D_8009D658.vrx = D_8009D708[0];
+                gShotView.vrx -= gShotSteps[0];
+                if (gShotView.vrx < gShotEnd[0]) {
+                    gShotView.vrx = gShotEnd[0];
                 }
                 break;
             case 1:
-                D_8009D658.vrx += D_8009D678[0];
-                if (D_8009D708[0] < D_8009D658.vrx) {
-                    D_8009D658.vrx = D_8009D708[0];
+                gShotView.vrx += gShotSteps[0];
+                if (gShotEnd[0] < gShotView.vrx) {
+                    gShotView.vrx = gShotEnd[0];
                 }
                 break;
             }
             switch (MODE_Y) {
             case 0:
-                D_8009D658.vry -= D_8009D678[1];
-                if (D_8009D658.vry < D_8009D708[1]) {
-                    D_8009D658.vry = D_8009D708[1];
+                gShotView.vry -= gShotSteps[1];
+                if (gShotView.vry < gShotEnd[1]) {
+                    gShotView.vry = gShotEnd[1];
                 }
                 break;
             case 1:
-                D_8009D658.vry += D_8009D678[1];
-                if (D_8009D708[1] < D_8009D658.vry) {
-                    D_8009D658.vry = D_8009D708[1];
+                gShotView.vry += gShotSteps[1];
+                if (gShotEnd[1] < gShotView.vry) {
+                    gShotView.vry = gShotEnd[1];
                 }
                 break;
             }
-            if (D_8009D658.vrz > D_8009D708[2]) {
-                D_8009D680.coord.t[2] -= D_8009D678[2];
+            if (gShotView.vrz > gShotEnd[2]) {
+                gShotCoord.coord.t[2] -= gShotSteps[2];
             } else {
-                D_8009D680.coord.t[2] += D_8009D678[2];
+                gShotCoord.coord.t[2] += gShotSteps[2];
             }
         }
     }
-    Shot_SetRotation(&D_8009D6D0, &D_8009D680);
+    Shot_SetRotation(&gShotRot, &gShotCoord);
     return 1;
 }
 
@@ -195,14 +195,14 @@ void Shot_LinkModel(u32 *data) {
     data++;
     GsMapModelingData(data);
     data++;
-    D_8009D700 = *data;
+    gShotObjCount = *data;
     data++;
-    for (i = 0; i < D_8009D700; i++) {
-        GsLinkObject4(data, &D_8009D6E0[i], i);
+    for (i = 0; i < gShotObjCount; i++) {
+        GsLinkObject4(data, &gShotObjs[i], i);
     }
-    obj = D_8009D6E0;
-    for (i = 0; i < D_8009D700; i++) {
-        obj->coord2 = &D_8009D680;
+    obj = gShotObjs;
+    for (i = 0; i < gShotObjCount; i++) {
+        obj->coord2 = &gShotCoord;
         obj->attribute = 0;
         obj++;
     }

@@ -92,7 +92,7 @@ s32 Host_IsPresent(void) {
     s32 ok;
 
     if (gHostPresent == -1) {
-        fd = open(D_80051938, 1);
+        fd = open(gHostProbeFile, 1);
         if (fd >= 0) {
             close(fd);
             ok = 1;
@@ -199,7 +199,7 @@ s32 Cd_FindFile(CdlFILE *fp, u8 *path) {
         }
         n++;
     }
-    ARG = D_8008AA78;
+    ARG = gCdFileTablePtr;
     for (i = 0; i < n; i++) {
         *fp = Cd_FindTocEntry(dirs[i], i + 1, ARG_PTR);
         if (fp->pos.track == 0) {
@@ -233,11 +233,11 @@ s32 Cd_StartReadFile(u8 *name, u8 *dst) {
 
     path[0] = '\\';
     strcpy(&path[1], name + Str_Find(name, gDeviceSeparator));
-    if (Str_Find(path, D_80010128) == 0) {
+    if (Str_Find(path, gCdVersionMark) == 0) {
         strcat(path, gCdVersionSuffix);
     }
 retry1:
-    if (CdControlB(0xE, D_80051948, 0) == 0) {
+    if (CdControlB(0xE, gCdReadMode, 0) == 0) {
         goto retry1;
     }
     if (Cd_FindFile(&fp, path) == 0) {
@@ -295,15 +295,15 @@ s32 File_StartLoad(u8 *name, u8 *dst) {
     } else if (Str_Find(name, gDeviceSeparator) > 0) {
         cd = name[0] == 'c';
     } else {
-        cd = D_80051940 & 1;
+        cd = gLoadFromCd & 1;
     }
     if (cd) {
-        memcpy(path, D_80010130, 7);
+        memcpy(path, gCdDeviceName, 7);
         strcat(path, name + Str_Find(name, gDeviceSeparator));
         strcat(path, gCdVersionSuffix);
         return Cd_StartReadFile(path, dst);
     }
-    memcpy(path, D_80010138, 5);
+    memcpy(path, gHostDeviceName, 5);
     strcat(path, name + Str_Find(name, gDeviceSeparator));
     return Host_ReadFile(path, dst);
 }
@@ -339,7 +339,7 @@ s32 Cd_StartReadSectors(u8 *name, u8 *dst, s32 offset, s32 sectors) {
     path[0] = '\\';
     strcpy(&path[1], name + Str_Find(name, gDeviceSeparator));
     strcat(path, gCdVersionSuffix);
-    if (CdControlB(0xE, D_80051948, 0) == 0) {
+    if (CdControlB(0xE, gCdReadMode, 0) == 0) {
         return -1;
     }
     if (Cd_FindFile(&fp, path) == 0) {
@@ -406,15 +406,15 @@ retry:
     } else if (Str_Find(name, gDeviceSeparator) > 0) {
         cd = name[0] == 'c';
     } else {
-        cd = D_80051940 & 1;
+        cd = gLoadFromCd & 1;
     }
     if (cd) {
-        memcpy(path, D_80010130, 7);
+        memcpy(path, gCdDeviceName, 7);
         strcat(path, name + Str_Find(name, gDeviceSeparator));
         strcat(path, gCdVersionSuffix);
         ret = Cd_StartReadSectors(path, dst, sector, count);
     } else {
-        memcpy(path, D_80010138, 5);
+        memcpy(path, gHostDeviceName, 5);
         strcat(path, name + Str_Find(name, gDeviceSeparator));
         ret = Host_ReadSectors(path, dst, sector, count);
     }
@@ -451,7 +451,7 @@ s32 Cd_ReadFileNoToc(u8 *name, u8 *dest) {
     strcpy(path + 1, name);
     strcat(path, gCdVersionSuffix);
 retry:
-    if (CdControlB(0xE, D_80051948, 0) == 0) {
+    if (CdControlB(0xE, gCdReadMode, 0) == 0) {
         goto retry;
     }
     VSync(3);

@@ -2,8 +2,8 @@
 #include "exe.h"
 
 /* US 0x80016B78: decode the LZSS stream that 0x80016AE0 started, one
- * chunk at a time. It stops after each chunk when *D_8008AA90 is set, and
- * returns 1. At the end it calls D_8008AA94 and returns the active flag.
+ * chunk at a time. It stops after each chunk when *gLzssStop is set, and
+ * returns 1. At the end it calls gLzssCallback and returns the active flag.
  * REFACTOR(order): + 4 - 4 in the ring store changes no value. With ring[r],
  * GCC puts the operands of the addu the other way. */
 u8 Lzss_DecodeChunk(void) {
@@ -24,24 +24,24 @@ u8 Lzss_DecodeChunk(void) {
     u8 *act;
     void (*cb)(void);
 
-    if (D_8008BAAD == 1) {
+    if (gLzssClearPending == 1) {
         p = (s32 *)gLzssWork.ring;
-        if (D_8008AA90 == 0) {
-            for (i = D_8008BAAE; i < 0x400; i++) {
+        if (gLzssStop == 0) {
+            for (i = gLzssClearPos; i < 0x400; i++) {
                 *p++ = 0;
             }
         } else {
-            for (i = D_8008BAAE; i < 0x400; i++) {
+            for (i = gLzssClearPos; i < 0x400; i++) {
                 *p++ = 0;
-                if (D_8008AA90 != 0) {
-                    D_8008BAAE = i;
+                if (gLzssStop != 0) {
+                    gLzssClearPos = i;
                     stop = 1;
                     goto end;
                 }
             }
         }
-        D_8008BAAD = 0;
-        D_8008BAAE = 0;
+        gLzssClearPending = 0;
+        gLzssClearPos = 0;
     }
     stop = 0;
 end:
@@ -52,11 +52,11 @@ end:
         return 0;
     }
     ring = gLzssWork.ring;
-    flags = D_8008AA84;
+    flags = gLzssFlags;
     remain = gLzssRemaining;
     r = gLzssWork.pos;
     chunk = gLzssWork.chunk;
-    src = D_8008AA88;
+    src = gLzssSrc;
     dst = gLzssDest;
     while (1) {
         flags >>= 1;
@@ -89,11 +89,11 @@ end:
             }
         }
         if (--chunk == 0) {
-            if (*D_8008AA90 != 0) {
-                D_8008AA84 = flags;
+            if (*gLzssStop != 0) {
+                gLzssFlags = flags;
                 gLzssRemaining = remain;
                 gLzssWork.pos = r;
-                D_8008AA88 = src;
+                gLzssSrc = src;
                 gLzssDest = dst;
                 return 1;
             }
@@ -102,9 +102,9 @@ end:
     }
     act = &gLzssWork.active;
     *act = 0;
-    cb = D_8008AA94;
+    cb = gLzssCallback;
     gLzssDest = dst;
-    D_8008BAAD = 1;
+    gLzssClearPending = 1;
     if (cb != 0) {
         cb();
     }

@@ -41,7 +41,7 @@ The main loop, the fighter structure and the damage rules are in
 | 3 | `Battle_EnterCommands` | yes | Command entry for both players, and the CPU (see "Phase 3") |
 | 4 | `Battle_ResolveRound` (`0x800BB5A0`) | yes | Starts the two commands of the round through `gCommandFuncs` (`0x800C8D28`) |
 | 5 | `Battle_PlayRound` | yes | Plays the round: hits, HP, KO and time out (see "Phase 5") |
-| 6 | `Battle_End` (`0x800BD118`) | yes | The end of the battle. Runs sub-steps from `gBattleEndFuncs[D_8008D664]` (`gBattleEndFuncs` is `0x800C8E4C`) |
+| 6 | `Battle_End` (`0x800BD118`) | yes | The end of the battle. Runs sub-steps from `gBattleEndFuncs[gBattleState[21]]` (`gBattleEndFuncs` is `0x800C8E4C`) |
 | 7 | `Battle_PauseMenu` | yes | The pause menu. It opens the exe menu `0x8001BF7C` |
 | 8 | `Battle_PadPause` | yes | Calls `Pad_SetVibration` (`0x80015810`) four times, to stop both motors of both pads. `Battle_RunFrame` sets this phase while `gPadPaused` is not 0, so it is the phase of the controller-disconnect pause ([`battle.md`](battle.md), [`modes.md`](modes.md)) |
 
@@ -160,7 +160,7 @@ primitives of one effect.
 
 On entry it starts a fade-in (`Fade_Start(0x10000, 0x20, ...)`), sets
 bit `0x10000` (draw the battle), and puts the camera above the arena. A
-switch on the sub-step `D_8008D664` (`gBattleState[21]`, 5 cases,
+switch on the sub-step `gBattleState[21]` (5 cases,
 `jtbl_8009E310`) then runs. `gBattleState[20]` counts the frames of a step.
 
 | Sub-step | Frames | What it does |
@@ -168,7 +168,7 @@ switch on the sub-step `D_8008D664` (`gBattleState[21]`, 5 cases,
 | 0 | 64 | The camera comes down. View and reference height move by a speed (`[23]`) in 1/64 units (`[24]`). Camera mode 11 |
 | 1 | 64 | The camera moves along x and z each frame, then stops at a fixed place looking at the middle height of the two fighters |
 | 2 | 60 | Camera mode 0. Draws a banner sprite from texture 3. Frames 0 to 29 use rectangle row 0 of `gIntroPanels`, frames 30 to 59 use row 1. Then phase 3 starts and the HUD comes on (`0x80`) |
-| 3 | 46 | Only when the mode `D_80084342` is 2: the camera looks at fighter 1 |
+| 3 | 46 | Only when the mode `gBattleSetup.unk2` is 2: the camera looks at fighter 1 |
 | 4 | 16 | Then at fighter 2, then sub-step 1 |
 
 `gFighterAnim[p]` (20 bytes) is the animation of fighter `p`: `unk0` the
@@ -288,14 +288,14 @@ behind or late in the fight.
 
 - On entry it sets bits `0x1` and `0x2`, selects the camera with
   `Cam_SelectMode(0)`, and keeps each HP in `gFighterStatus[p].unk20`. It
-  also sets `D_8008D660` to the lower of `gCommandAnimFrames[command]` for the
+  also sets `gBattleState[20]` to the lower of `gCommandAnimFrames[command]` for the
   two commands of the round.
 - In mode 0 it draws the two commands of the round as icons.
 - At the frame `gCommandDamageFrames[command of the other player]` of the round,
   a pending damage `gPendingDamage[p]` is subtracted from the HP of `p`.
 - When the HP of player 1 is 0 or less: the HP becomes 0, phase 6 starts,
-  and the exe byte `D_8008A9B8` is set to 1. For player 2 the byte is
-  `D_8008A9BC`. Then bit `0x4000` or `0x8000` is set (see the flag
+  and the exe byte `gBattleCtx[8]` is set to 1. For player 2 the byte is
+  `gBattleCtx[9]`. Then bit `0x4000` or `0x8000` is set (see the flag
   table).
 - At the frame `gCommandFxFrames[command]` it starts the sequence of the
   command (`gCommandFxSeqs`, see "Sequences").
@@ -401,7 +401,7 @@ z4) + (z1 - z5)) / 2`.
 The orbit (`Cam_ApplyOrbit`, matched): `gCamOrbit` (`0x800EDBE0`) holds a
 rotation and an offset. The view is the reference plus the offset turned by
 the rotation. `Cam_StoreView` (`0x800C4580`, matched) stores the yaw of the
-view in `D_8008D624` and copies the view to `gCamLine` (`0x800FBA10`).
+view in `gBattleState[5]` and copies the view to `gCamLine` (`0x800FBA10`).
 
 `Cam_SelectMode(n)` (matched) selects the mode from the two commands of
 the round. For example, `n = 0` gives mode 1 or 2 when both players use
@@ -433,7 +433,7 @@ part.
 1. A floor of quads. It projects a grid of 22 by 22 points with GTE code in
    the function itself, and keeps the screen position and the depth-cue
    value of each point. It drops a quad when all four corners are off one
-   side of the screen or above the horizon line `D_8008D62C`.
+   side of the screen or above the horizon line `gBattleState[7]`.
    `Battle_ClipFloorToHorizon` (`0x800C0264`) (matched) computes that line
    from the camera. Then `DpqColor` (`0x80034744`) gives each corner its
    colour: it mixes the base colour with the far colour by the depth-cue
@@ -692,7 +692,7 @@ the same code.
 
 - 416 instructions. Frame `0x38`. Saves `ra`, `fp`, `s0`-`s7`. Three
   arguments: player, slot, mood.
-- The expected range is a `u16` read from `D_8008D64C >> (p * 16)` and
+- The expected range is a `u16` read from `gBattleState[15] >> (p * 16)` and
   clamped to 0..2 as `s16`.
 - Tables: `u16 gAiCommandWeights[6][4][3][6]`, `u16 gAiCounterWeights[3][4][3][6][6]`,
   `s32 gAiRangeSteps[7]`, `u8 gAiCounterChances[]`, `u8 gAiCounterHpLimits[]`.

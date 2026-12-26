@@ -4,9 +4,9 @@
 # have a member after it, and "*" is any text: gSave[*].name. A row hides a real error in
 # the same place, so name the smallest part, and give a cause that was measured or read in
 # the code. A difference in behavior also needs an entry in docs/DIVERGENCE.md.
-both  exe  D_80093708      LIBSND of the PS1 keeps its sequence table here. The native library has its own memory.
+both  exe  gSeqTable      LIBSND of the PS1 keeps its sequence table here. The native library has its own memory.
 both  exe  gXaPosition      The position of the CD. It follows the time, and the loads take less time here.
-both  exe  D_80086358[0]   The status of the CD drive. It has the bit of an active read, which follows the time.
+both  exe  gCdStatus[0]   The status of the CD drive. It has the bit of an active read, which follows the time.
 both  exe  gCardDir[*].unk0[17]  The end of the name field of struct DIRENTRY, after the zero of a name of 16 letters (the files of card_make.py --player 11). The BIOS does not set it.
 both  exe  gCardDir[*].unk0[18]  The end of the name field of struct DIRENTRY, after the zero of the name. The BIOS does not set it.
 both  exe  gCardDir[*].unk0[19]  The end of the name field of struct DIRENTRY, after the zero of the name. The BIOS does not set it.
@@ -19,7 +19,7 @@ both  exe  gCardDir[*].unk0[37]  The system field of struct DIRENTRY. The BIOS d
 both  exe  gCardDir[*].unk0[38]  The system field of struct DIRENTRY. The BIOS does not set it, and the game does not read it.
 both  exe  gCardDir[*].unk0[39]  The system field of struct DIRENTRY. The BIOS does not set it, and the game does not read it.
 both  exe  gModelCoords[*].sub  Battle_ClipFloorToHorizon gives the address of a local. It is a place in the stack. No code reads this member.
-both  exe  D_80092158[*].unk0  The tag of a GPU packet in an array of bytes, so the state file keeps the native link.
+both  exe  gTpagePackets[*].unk0  The tag of a GPU packet in an array of bytes, so the state file keeps the native link.
 both  vs   gHorizonClipPrims[*].unk0[0]  The tag of a GPU packet in an array of numbers, so the state file keeps the native link.
 both  vs   gScreenClipPrims[*].unk0[0]  The tag of a GPU packet in an array of numbers, so the state file keeps the native link.
 both  vs   gWaitPartX  Effect 3 moves a dead point with the entry -1 of gWaitPartSpeedScales (docs/DIVERGENCE.md). It does not draw it.

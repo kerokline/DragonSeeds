@@ -945,8 +945,8 @@ Not matched in round 9, US (each a bounded try after a match):
 
 - Exe `0x8001365C` (2, not changed). 577 single-line moves and 16
   combinations of store orders did not close it. Next idea: a form where
-  the first user of the `%hi` of `D_8008A828` in sched1 is the address
-  of `D_8008A828[1]`, not a store.
+  the first user of the `%hi` of `gDrawWidths` in sched1 is the address
+  of `gDrawWidths[1]`, not a store.
 - `Breed_Menu` `0x800CCD78` (7, not changed). Seven loop forms for the
   dead address load. Next idea: the dead set can be one whose only use a
   later pass deleted, as post-reload cse does in `TownMap_Enter`.

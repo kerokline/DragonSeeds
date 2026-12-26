@@ -61,11 +61,11 @@ static int Length(int x, int y, int z)
 /* GsSetDrawBuffClip: put the clip area in the active buffer. */
 static void SetClip(void)
 {
-    D_80097278.clip.x = (s16)(gGs.clip.x + D_80097260[gActiveBuffer]);
-    D_80097278.clip.y = (s16)(gGs.clip.y + D_80097264[gActiveBuffer]);
-    D_80097278.clip.w = gGs.clip.w;
-    D_80097278.clip.h = gGs.clip.h;
-    LibGpu_PutDrawEnv(&D_80097278);
+    GsDRAWENV.clip.x = (s16)(gGs.clip.x + PSDBASEX[gActiveBuffer]);
+    GsDRAWENV.clip.y = (s16)(gGs.clip.y + PSDBASEY[gActiveBuffer]);
+    GsDRAWENV.clip.w = gGs.clip.w;
+    GsDRAWENV.clip.h = gGs.clip.h;
+    LibGpu_PutDrawEnv(&GsDRAWENV);
 }
 
 /* GsSetDrawBuffOffset: put the center of the picture in the active buffer. The GPU
@@ -75,15 +75,15 @@ static void SetOffset(void)
     if (gGs.offsetInGpu != 0) {
         gGs.position[0] = 0;
         gGs.position[1] = 0;
-        D_80097278.ofs[0] = (s16)(gGs.origin[0] + D_80097260[gActiveBuffer]);
-        D_80097278.ofs[1] = (s16)(gGs.origin[1] + D_80097264[gActiveBuffer]);
-        LibGpu_PutDrawEnv(&D_80097278);
+        GsDRAWENV.ofs[0] = (s16)(gGs.origin[0] + PSDBASEX[gActiveBuffer]);
+        GsDRAWENV.ofs[1] = (s16)(gGs.origin[1] + PSDBASEY[gActiveBuffer]);
+        LibGpu_PutDrawEnv(&GsDRAWENV);
     } else {
         /* The library uses the buffer that is not active in this mode. */
         int buffer = gActiveBuffer == 0;
 
-        gGs.position[0] = (s16)(gGs.origin[0] + D_80097260[buffer]);
-        gGs.position[1] = (s16)(gGs.origin[1] + D_80097264[buffer]);
+        gGs.position[0] = (s16)(gGs.origin[0] + PSDBASEX[buffer]);
+        gGs.position[1] = (s16)(gGs.origin[1] + PSDBASEY[buffer]);
         Gte_SetOffset(gGs.position[0], gGs.position[1]);
     }
 }
@@ -130,17 +130,17 @@ void Psx_GsInitGraph(int width, int height, int flags, int dither, int rgb24)
     width = (u16)width;
     height = (u16)height;
     Psx_ResetGraph((flags >> 4 & 3) == 3 ? 3 : 0);
-    memset(&D_80097278, 0, sizeof(D_80097278));
-    D_80097278.dtd = (u8)dither;
-    LibGpu_PutDrawEnv(&D_80097278);
+    memset(&GsDRAWENV, 0, sizeof(GsDRAWENV));
+    GsDRAWENV.dtd = (u8)dither;
+    LibGpu_PutDrawEnv(&GsDRAWENV);
 
-    memset(&D_800972D8, 0, sizeof(D_800972D8));
-    D_800972D8.disp.w = (s16)width;
-    D_800972D8.disp.h = (s16)height;
-    D_800972D8.isinter = flags & 1;
-    D_800972D8.isrgb24 = (u8)rgb24;
+    memset(&GsDISPENV, 0, sizeof(GsDISPENV));
+    GsDISPENV.disp.w = (s16)width;
+    GsDISPENV.disp.h = (s16)height;
+    GsDISPENV.isinter = flags & 1;
+    GsDISPENV.isrgb24 = (u8)rgb24;
     gGs.offsetInGpu = flags & 4;
-    Psx_PutDispEnv(&D_800972D8);
+    Psx_PutDispEnv(&GsDISPENV);
 
     Gte_Start();
     Psx_SetFarColor(0, 0, 0);
@@ -157,14 +157,14 @@ void Psx_GsInitGraph2(int width, int height, int flags, int dither, int rgb24)
 {
     width = (u16)width;
     height = (u16)height;
-    D_80097278.tpage = 0;
-    D_80097278.dtd = (u8)dither;
-    D_80097278.dfe = 0;
-    D_80097278.isbg = 0;
-    D_800972D8.disp.w = (s16)width;
-    D_800972D8.disp.h = (s16)height;
-    D_800972D8.isinter = flags & 1;
-    D_800972D8.isrgb24 = (u8)rgb24;
+    GsDRAWENV.tpage = 0;
+    GsDRAWENV.dtd = (u8)dither;
+    GsDRAWENV.dfe = 0;
+    GsDRAWENV.isbg = 0;
+    GsDISPENV.disp.w = (s16)width;
+    GsDISPENV.disp.h = (s16)height;
+    GsDISPENV.isinter = flags & 1;
+    GsDISPENV.isrgb24 = (u8)rgb24;
     gGs.offsetInGpu = flags & 4;
     StartPicture(width, height);
 }
@@ -184,13 +184,13 @@ void Psx_GsDefDispBuff2(int x0, int y0, int x1, int y1)
 {
     int i;
 
-    D_80097260[0] = (s16)x0;
-    D_80097260[1] = (s16)x1;
-    D_80097264[0] = (s16)y0;
-    D_80097264[1] = (s16)y1;
+    PSDBASEX[0] = (s16)x0;
+    PSDBASEX[1] = (s16)x1;
+    PSDBASEY[0] = (s16)y0;
+    PSDBASEY[1] = (s16)y1;
     for (i = 0; i < 2; i++) {
-        gGs.packetX[i] = gGs.offsetInGpu != 0 ? 0 : D_80097260[i];
-        gGs.packetY[i] = gGs.offsetInGpu != 0 ? 0 : D_80097264[i];
+        gGs.packetX[i] = gGs.offsetInGpu != 0 ? 0 : PSDBASEX[i];
+        gGs.packetY[i] = gGs.offsetInGpu != 0 ? 0 : PSDBASEY[i];
     }
 }
 
@@ -216,9 +216,9 @@ int Psx_GsGetActiveBuff(void)
 /* Show the active buffer, and draw in the other one. */
 void Psx_GsSwapDispBuff(void)
 {
-    D_800972D8.disp.x = D_80097260[gActiveBuffer];
-    D_800972D8.disp.y = D_80097264[gActiveBuffer];
-    Psx_PutDispEnv(&D_800972D8);
+    GsDISPENV.disp.x = PSDBASEX[gActiveBuffer];
+    GsDISPENV.disp.y = PSDBASEY[gActiveBuffer];
+    Psx_PutDispEnv(&GsDISPENV);
     Psx_SetDispMask(1);
     gGs.frameCount++;
     if (gGs.frameCount == 0) {
@@ -233,7 +233,7 @@ void Psx_GsSwapDispBuff(void)
 
 void Psx_GsSetWorkBase(u8 *base)
 {
-    D_80097480 = base;
+    GsOUT_PACKET_P = base;
 }
 
 /* The tags of the table are words here. GsOT_TAG has the same 32 bits. */
@@ -284,10 +284,10 @@ void Psx_GsSortClear(int r, int g, int b, GsOT *table)
     packet->r = (u8)r;
     packet->g = (u8)g;
     packet->b = (u8)b;
-    packet->x = D_80097260[gActiveBuffer];
-    packet->y = D_80097264[gActiveBuffer];
+    packet->x = PSDBASEX[gActiveBuffer];
+    packet->y = PSDBASEY[gActiveBuffer];
     /* A pixel of 24 bits uses 1.5 pixels of the VRAM. */
-    packet->w = (s16)(D_800972D8.isrgb24 ? gGs.width * 3 / 2 : gGs.width);
+    packet->w = (s16)(GsDISPENV.isrgb24 ? gGs.width * 3 / 2 : gGs.width);
     packet->h = (s16)gGs.height;
     Psx_AddPrim(table->tag, packet);
 }

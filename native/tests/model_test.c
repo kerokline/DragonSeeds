@@ -575,7 +575,7 @@ static void DoDraw(const char *text)
     Psx_GsSetWorkBase(PS1_ADDR(PACKETS));
     Psx_GsSortObject4(&sObject, &table, shift, PS1_ADDR(0x1F800000));
     count = (int)NeedWord(&text);
-    Expect("the size of the packets", (u32)(D_80097480 - (const u8 *)packets) / 4, (u32)count);
+    Expect("the size of the packets", (u32)(GsOUT_PACKET_P - (const u8 *)packets) / 4, (u32)count);
     for (i = 0; i < count; i++) {
         u32 word = NeedWord(&text);
         char name[48];

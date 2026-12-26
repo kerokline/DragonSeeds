@@ -18,33 +18,33 @@ u8 Lzss_DecodeAll(void) {
     s32 k;
     u8 c;
 
-    if (D_8008BAAD == 1) {
+    if (gLzssClearPending == 1) {
         p = (s32 *)gLzssWork.ring;
-        if (D_8008AA90 == 0) {
-            for (i = D_8008BAAE; i < 0x400; i++) {
+        if (gLzssStop == 0) {
+            for (i = gLzssClearPos; i < 0x400; i++) {
                 *p++ = 0;
             }
         } else {
-            for (i = D_8008BAAE; i < 0x400; i++) {
+            for (i = gLzssClearPos; i < 0x400; i++) {
                 *p++ = 0;
-                if (D_8008AA90 != 0) {
-                    D_8008BAAE = i;
+                if (gLzssStop != 0) {
+                    gLzssClearPos = i;
                     goto end;
                 }
             }
         }
-        D_8008BAAD = 0;
-        D_8008BAAE = 0;
+        gLzssClearPending = 0;
+        gLzssClearPos = 0;
     }
 end:
     if (gLzssWork.active == 0) {
         return 0;
     }
     ring = gLzssWork.ring;
-    flags = D_8008AA84;
+    flags = gLzssFlags;
     remain = gLzssRemaining;
     r = gLzssWork.pos;
-    src = D_8008AA88;
+    src = gLzssSrc;
     dst = gLzssDest;
     while (1) {
         flags >>= 1;
@@ -78,7 +78,7 @@ end:
         }
     }
     gLzssDest = dst;
-    D_8008BAAD = 1;
+    gLzssClearPending = 1;
     gLzssWork.active = 0;
     return 0;
 }
