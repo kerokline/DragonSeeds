@@ -12,22 +12,10 @@
 # game files from your disc, and the program loads them (docs/native-data.md). Some library
 # functions are not ready (psyq_not_ready.c), and the program stops at these.
 #
-# json-c is the pinned release with our patch. tools/setup.sh installs it in
-# $DS_TOOLS/json-c on Linux. For another place, give -DJSONC_ROOT=<folder>. To
-# make it for Windows, unpack the release that tools/setup.sh names, and apply
-# tools/patches/json-c-put.patch. Then run:
-#
-#   cmake -S <source> -B <build> -G Ninja -DCMAKE_BUILD_TYPE=Release ^
-#         -DCMAKE_C_COMPILER=clang -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF ^
-#         -DBUILD_APPS=OFF -DCMAKE_INSTALL_PREFIX=<folder>
-#   cmake --build <build> --target install
-#
-# SDL3 is the pinned release too, with no patch: $DS_TOOLS/sdl3, or -DSDL3_ROOT=<folder>.
-# For Windows, unpack the release that tools/setup.sh names, and run the two commands with
-# these options:
-#
-#   -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
-#   -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF -DCMAKE_INSTALL_PREFIX=<folder>
+# json-c is the pinned release with our patch, and SDL3 is the pinned release. On Linux and on
+# Windows, "sh tools/setup.sh native" makes them in $DS_TOOLS/json-c and $DS_TOOLS/sdl3. For
+# another place, give -DJSONC_ROOT=<folder> and -DSDL3_ROOT=<folder>. On Windows it also gets the
+# compiler (docs/windows-build.md).
 
 cmake_minimum_required(VERSION 3.20)
 project(DragonSeeds C)
@@ -69,14 +57,12 @@ set(JSONC_DEFAULT "${TOOLS_DEFAULT}/json-c")
 set(JSONC_ROOT "${JSONC_DEFAULT}" CACHE PATH "The folder where the pinned json-c is installed.")
 find_package(json-c CONFIG PATHS "${JSONC_ROOT}" NO_DEFAULT_PATH)
 if(NOT json-c_FOUND)
-  message(FATAL_ERROR "json-c is not in ${JSONC_ROOT}. Run tools/setup.sh, or give -DJSONC_ROOT=<folder>. "
-                      "The start of native/CMakeLists.txt tells how to make json-c.")
+  message(FATAL_ERROR "json-c is not in ${JSONC_ROOT}. Run: sh tools/setup.sh native. Or give -DJSONC_ROOT=<folder>.")
 endif()
 set(SDL3_ROOT "${TOOLS_DEFAULT}/sdl3" CACHE PATH "The folder where the pinned SDL3 is installed.")
 find_package(SDL3 CONFIG COMPONENTS SDL3-static PATHS "${SDL3_ROOT}" NO_DEFAULT_PATH)
 if(NOT SDL3_FOUND)
-  message(FATAL_ERROR "SDL3 is not in ${SDL3_ROOT}. Run tools/setup.sh, or give -DSDL3_ROOT=<folder>. "
-                      "The start of native/CMakeLists.txt tells how to make SDL3.")
+  message(FATAL_ERROR "SDL3 is not in ${SDL3_ROOT}. Run: sh tools/setup.sh native. Or give -DSDL3_ROOT=<folder>.")
 endif()
 
 set(GAME_PROGRAM dragon-seeds)
@@ -736,4 +722,17 @@ if(WIN32)
   endforeach()
   set_property(SOURCE platform/windows_utf8.rc APPEND PROPERTY OBJECT_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/platform/windows_utf8.manifest")
+endif()
+
+# The icon of the program on Windows (tools/native/icon.py).
+if(WIN32)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/tools/native/icon.py")
+  execute_process(COMMAND "${Python3_EXECUTABLE}" "${ROOT}/tools/native/icon.py" --out "${CMAKE_BINARY_DIR}/dragon-seeds.ico"
+    RESULT_VARIABLE result)
+  if(NOT result EQUAL 0)
+    message(FATAL_ERROR "tools/native/icon.py stopped. Read its message above.")
+  endif()
+  file(WRITE "${CMAKE_BINARY_DIR}/icon.rc" "1 ICON \"${CMAKE_BINARY_DIR}/dragon-seeds.ico\"\n")
+  set_property(SOURCE "${CMAKE_BINARY_DIR}/icon.rc" APPEND PROPERTY OBJECT_DEPENDS "${CMAKE_BINARY_DIR}/dragon-seeds.ico")
+  target_sources(${GAME_PROGRAM} PRIVATE "${CMAKE_BINARY_DIR}/icon.rc")
 endif()

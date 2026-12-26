@@ -115,4 +115,5 @@ and the milestones.
 - **Answered:** the game mode that loads each `JOB/*.X` overlay is in [`modes.md`](modes.md).
 - **Answered:** the US and JP game code is one code base. One source tree builds both discs, and each of the 534 JP game functions has a US twin ([`regions.md`](regions.md)).
 - Where should native builds be distributed, and in what form? This is a
-  decision for the owner. Builds never include game data.
+  decision for the owner. Builds never include game data. The Windows `.zip` file is ready and
+  not published ([`windows-build.md`](windows-build.md)).

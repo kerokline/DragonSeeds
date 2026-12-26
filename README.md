@@ -56,6 +56,9 @@ make VERSION=jp     # do the same for the Japanese disc
 A correct build prints `OK` for each of the eight images of a disc.
 [`docs/toolchain.md`](docs/toolchain.md) lists the tools and their versions.
 
+To build the native program on Windows, read
+[`docs/windows-build.md`](docs/windows-build.md).
+
 ## Documentation
 
 - [`docs/PLAN.md`](docs/PLAN.md): what we intend and why.

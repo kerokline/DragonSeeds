@@ -45,3 +45,36 @@ jobs:
         run: sh tools/setup.sh native
       - name: Build, and run the tests
         run: bash tools/native-tests.sh
+
+  # The same tests with the pinned clang on Windows, and the .zip file for players.
+  # The job makes and checks the .zip file, and then the file goes away with the runner. Do not
+  # upload it: each person with a GitHub account can download an artifact of a public repo,
+  # and the owner has not decided to publish a build (docs/PLAN.md, "Open questions").
+  windows:
+    name: Native tests and package (Windows)
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        # Git Bash. It has curl, unzip and patch.
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Cache the tools
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.local/share/dragonseeds/tools/llvm-mingw
+            ~/.local/share/dragonseeds/tools/cmake
+            ~/.local/share/dragonseeds/tools/ninja
+            ~/.local/share/dragonseeds/tools/json-c
+            ~/.local/share/dragonseeds/tools/sdl3
+          key: native-tools-windows-2025-${{ hashFiles('tools/setup.sh', 'tools/patches/json-c-put.patch') }}
+      - name: Get the compiler, CMake, Ninja, json-c and SDL3
+        run: sh tools/setup.sh native
+      - name: Build, and run the tests
+        run: bash tools/native-tests.sh
+      - name: Make the .zip file, and check it
+        run: python tools/native/package.py
