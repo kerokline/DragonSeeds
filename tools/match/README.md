@@ -55,7 +55,7 @@ its image, and an include path for the folder of that image.
 | `m2c.py NAME` | Runs the pinned m2c on the asm of a function and prints a first draft of the C. |
 | `align.py` | Holds the edit distance, the register map and the block edges for `try.py`. Do not run it. |
 | `common.py` | Holds the shared code. Do not run it. |
-| `match_test.py` | Tests the tools. It needs no disc and no build. Run it after a change to a tool. |
+| `match_test.py` | Tests the tools. It needs no disc and no build. Run it after a change to a tool. CI runs it too. |
 
 Each tool prints its full help with `--help`.
 

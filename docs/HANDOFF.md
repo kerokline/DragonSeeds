@@ -181,7 +181,7 @@ the result in the doc it belongs to.
    - Tell each lane to run `reloc.py` when `try.py` prints 0, to use
      `reloc.py --aligned` for a draft with another length, and to use
      `try.py --blocks` for a very large function. After a change to a tool,
-     run `tools/match/match_test.py`. CI does not run it yet.
+     run `tools/match/match_test.py`. CI runs it on each pull request.
    - The drafts of rounds 3 and 4 for functions that have a newer draft,
      and the variant files of a lane (`_n4`, `_i1`, `_h1`), are in the WSL
      scratch folders of the owner's machine only.
