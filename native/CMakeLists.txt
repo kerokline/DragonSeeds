@@ -93,6 +93,7 @@ add_executable(${GAME_PROGRAM}
   platform/libgpu_font.c
   platform/display.c
   platform/wide.c
+  platform/wide_text.c
   platform/window.c
   platform/gte.c
   platform/libgte.c
@@ -378,6 +379,12 @@ if(NOT WIN32)
   target_link_libraries(picture-test PRIVATE m)
 endif()
 add_disc_test(picture-state picture-test state)
+
+# The test of the flow of the words of a dialogue in the wide picture (platform/wide_text.h).
+add_executable(wide-text-test tests/wide_text_test.c platform/wide_text.c)
+target_include_directories(wide-text-test PRIVATE platform)
+target_compile_options(wide-text-test PRIVATE -std=gnu99 -Wall -Wextra)
+add_test(NAME wide-text COMMAND wide-text-test)
 foreach(case IN ITEMS command link-0 loop priority)
   add_disc_test(picture-stop-${case} picture-test stop ${case})
 endforeach()

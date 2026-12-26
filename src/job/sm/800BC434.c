@@ -115,6 +115,8 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         gDlgTextDone = 1;
         break;
     }
+    WIDE_TEXT(text + gDlgTextState.unk4, playerAt - gDlgTextState.unk4, playerAt != -1 ? gSave[0].unk200 : 0,
+              dragonCol - gDlgTextState.unk4, dragonAt != -1 ? gSave[0].unk320[dragonRec].name : 0);
     WIDE_ANCHOR(WIDE_LEFT);
     x = 0;
     col = x;
@@ -126,7 +128,8 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 for (j = 0; j < DT_NAME; j++) {
                     if (playerAt + j == i) {
                         Text_SetGlyphStyle(0, 0x80, 0x28, 0x28, 0, 0, 0x1000, 0x1000, 0);
-                        Text_DrawGlyph(gSave[0].unk200[j], x0 + x, arg2 + y, 3);
+                        Text_DrawGlyph(gSave[0].unk200[j], x0 + WIDE_TEXT_X(i - gDlgTextState.unk4, x),
+                                       arg2 + WIDE_TEXT_Y(i - gDlgTextState.unk4, y), 3);
                         break;
                     }
                 }
@@ -142,7 +145,8 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 for (j = 0; j < DT_NAME; j++) {
                     if (dragonCol + j == i) {
                         Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
-                        Text_DrawGlyph(gSave[0].unk320[dragonRec].name[j], x0 + x, arg2 + y, 3);
+                        Text_DrawGlyph(gSave[0].unk320[dragonRec].name[j], x0 + WIDE_TEXT_X(i - gDlgTextState.unk4, x),
+                                       arg2 + WIDE_TEXT_Y(i - gDlgTextState.unk4, y), 3);
                         break;
                     }
                 }
@@ -159,7 +163,8 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 v = 0;
             }
             Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-            Text_DrawGlyph(v, x0 + x, arg2 + y, 3);
+            Text_DrawGlyph(v, x0 + WIDE_TEXT_X(i - gDlgTextState.unk4, x),
+                           arg2 + WIDE_TEXT_Y(i - gDlgTextState.unk4, y), 3);
         }
         col++;
         x += DT_STEP;

@@ -9,7 +9,7 @@ void Dlg_DrawNextIcon(void) {
 
     p->h = p->w = 0x10;
     p->v = 0x90;
-    p->x = 8;
+    p->x = 8 + WIDE_TEXT_MORE;
     p->y = 0x58;
     p->u = (gFrameCount * 2 & 0x10) - 0x20;
     WIDE_ANCHOR(WIDE_LEFT);

@@ -10,6 +10,7 @@
 #include "platform.h"
 #include "wide.h"
 #include "wide_select.h"
+#include "wide_text.h"
 
 void Psx_GsSortPoly(void *polygon, GsOT *table, int priority);
 
@@ -31,9 +32,21 @@ static int sIsBattle;
 static int sIsScene; /* a scene asked for the sides in this pass */
 static int sAnchor;
 
+/* The page of the dialogue that the game draws now. */
+#define TEXT_COLUMNS 19
+#define TEXT_GLYPH_WIDTH 8
+#define TEXT_ROW_HEIGHT 16
+#define NAME_LENGTH 10
+static TextPlace sText[TEXT_CELLS_MAX];
+
 static void SetSides(int isOn)
 {
     int columns = isOn ? sSelected : 0;
+
+    /* The town with 21:9 has the places of 16:9 (docs/widescreen.md). */
+    if (!sIsBattle && columns > Wide_RatioColumns(WIDE_16_9)) {
+        columns = Wide_RatioColumns(WIDE_16_9);
+    }
 
     /* Gpu_SetSides makes the sides black. */
     if (columns != sNow) {
@@ -69,6 +82,54 @@ void Wide_Anchor(int side)
 {
     sAnchor = side;
     Gs_MoveDrawing(side * sNow);
+}
+
+/* Write a name of the save over the cells of the page. The game does not draw the cells after its end. */
+static void PutName(short *glyphs, int cell, const short *name)
+{
+    int length = NAME_LENGTH, i;
+
+    while (length > 0 && name[length - 1] == 0) {
+        length--;
+    }
+    for (i = 0; i < NAME_LENGTH; i++) {
+        if (cell + i >= 0 && cell + i < TEXT_ROWS * TEXT_COLUMNS) {
+            glyphs[cell + i] = i < length ? name[i] : -1;
+        }
+    }
+}
+
+void Wide_Text(const short *page, int player, const short *playerName, int dragon, const short *dragonName)
+{
+    short glyphs[TEXT_ROWS * TEXT_COLUMNS];
+
+    if (sNow == 0) {
+        return;
+    }
+    memcpy(glyphs, page, sizeof(glyphs));
+    if (dragonName != NULL) {
+        PutName(glyphs, dragon, dragonName);
+    }
+    if (playerName != NULL) {
+        PutName(glyphs, player, playerName);
+    }
+    WideText_Flow(glyphs, TEXT_COLUMNS, TEXT_COLUMNS + Wide_TextMore() / TEXT_GLYPH_WIDTH, sText);
+}
+
+int Wide_TextX(int cell, int x)
+{
+    return sNow == 0 ? x : sText[cell].column * TEXT_GLYPH_WIDTH;
+}
+
+int Wide_TextY(int cell, int y)
+{
+    return sNow == 0 ? y : sText[cell].row * TEXT_ROW_HEIGHT;
+}
+
+/* One half of the 2 * sNow more columns, in full glyphs. */
+int Wide_TextMore(void)
+{
+    return sNow / TEXT_GLYPH_WIDTH * TEXT_GLYPH_WIDTH;
 }
 
 void Wide_Select(int ratio)

@@ -5,8 +5,8 @@
 
 It plays the input of the shops with 4:3 and with each wide ratio, and compares each word for the GPU.
 The number of the words must be the same. A word can differ only if it is the place of a corner or of a
-sprite: then its line is the same, and its column moves by the columns of one side. So nothing is drawn
-more, or less, or at another height. The passes, their times, the sound calls and the memory card must be the
+sprite: then its line is the same, and its column moves by the columns of one side. On the US disc, a glyph
+of a dialogue can also go up to the end of a row before it. So nothing is drawn more or less. The passes, their times, the sound calls and the memory card must be the
 same too. The sides must have a picture in the junk shop, and they must be black on the map. FOLDER then holds
 pictures from the disc of the player (CLAUDE.md, rule 1).
 """
@@ -25,6 +25,10 @@ import media  # noqa: E402
 from wide_test import RATIOS, read_bmp  # noqa: E402
 
 MAP_PASS, SHOP_PASS = 700, 820      # the map, and a text of the junk shop, on the two discs
+SCENE_MAX = 53                      # with 21:9, the shop has the places of 16:9 (platform/wide.c)
+# The dialogue of the US disc, from the place of its first glyph: the glyph, its row, and the rows of a page
+GLYPH_WIDTH, ROW_HEIGHT, ROWS, ROW_GLYPHS = 8, 16, 3, 19
+GLYPH_LOW = 2                       # Text_DrawGlyph draws some small letters 2 lines lower
 POLY_FT4 = 0x2C                     # the code of the packet. The game sets no value in a half of two of its words
 POLY_FT4_HALVES = (7, 9)            # the places of these words after the word of the code
 
@@ -45,6 +49,23 @@ def is_unused(words, others, at):
 
 def column(words):
     return ((words & 0xFFFF) ^ 0x8000) - 0x8000
+
+
+def row(words):
+    return ((words >> 16) ^ 0x8000) - 0x8000
+
+
+def is_text(words, others, columns):
+    """The places that are glyphs of a dialogue in a longer row, or the arrow after it."""
+    more = columns // GLYPH_WIDTH * GLYPH_WIDTH
+    # From the first glyph of the page: the center of the picture is the column 160 and the line 120.
+    old, new = column(words) - (8 - 160), column(others) - (8 - 160 - columns)
+    old_row, new_row = row(words) - (0xB0 - 120), row(others) - (0xB0 - 120)
+    glyph = ((old >= 0) & (old < ROW_GLYPHS * GLYPH_WIDTH) & (new >= 0) & (new < ROW_GLYPHS * GLYPH_WIDTH + more)
+             & (old % GLYPH_WIDTH == 0) & (new % GLYPH_WIDTH == 0) & (old_row >= 0) & (old_row < ROWS * ROW_HEIGHT)
+             & np.isin(old_row % ROW_HEIGHT, (0, GLYPH_LOW)) & (new_row % ROW_HEIGHT == old_row % ROW_HEIGHT)
+             & (new_row >= 0) & (new_row <= old_row))
+    return glyph | ((old == 160) & (new == 160 + more) & (row(words) == 0x58) & (new_row == old_row))
 
 
 def main():
@@ -101,8 +122,10 @@ def main():
     a = media.Media(retail + ".media", "nat")
     with open(retail + ".mcd", "rb") as f:
         card = f.read()
-    for ratio, columns in RATIOS.items():
+    for ratio, picture_columns in RATIOS.items():
         print(ratio)
+        columns = min(picture_columns, SCENE_MAX)
+        outside = picture_columns - columns     # black columns next to the scene
         wide = runs[ratio].result()
         wide_ports, wide_words = read_words(wide + ".gpu")
         b = media.Media(wide + ".media", "nat")
@@ -112,9 +135,14 @@ def main():
             at = np.flatnonzero(words != wide_words)
             at = at[[not is_unused(words, wide_words, i) for i in at]]
             moves = column(wide_words[at]) - column(words[at])
-            wrong = at[(np.abs(moves) != columns) | (words[at] >> 16 != wide_words[at] >> 16)]
-            check("each other word is a place that moves by one side", not len(wrong), f"{len(wrong)} are not {wrong[:5]}")
-            left, right = int((moves < 0).sum()), int((moves > 0).sum())
+            side = (np.abs(moves) == columns) & (words[at] >> 16 == wide_words[at] >> 16)
+            text = is_text(words[at], wide_words[at], columns) & ~side
+            wrong = at[~side & ~text]
+            check("each other word is a place that moves by one side, or a glyph", not len(wrong),
+                  f"{len(wrong)} are not {[(hex(words[i]), hex(wide_words[i])) for i in wrong[:5]]}")
+            check("the glyphs go to longer rows only on the US disc", bool(text.sum()) == (args.version == "us"),
+                  f"{int(text.sum())}")
+            left, right = int((side & (moves < 0)).sum()), int((side & (moves > 0)).sum())
             check("places move to the two sides", left and right, f"{left} to the left, {right} to the right")
         check("the passes and their times are the same", a.ended and b.ended and a.times == b.times)
         check("the sound calls are the same", a.calls == b.calls)
@@ -122,9 +150,14 @@ def main():
             check("the memory card is the same", f.read() == card)
         for end, name in ((MAP_PASS, "black on the map"), (SHOP_PASS, "not black in the junk shop")):
             rows = pictures[ratio, end].result()
-            for side in (slice(None, columns), slice(-columns, None)):
-                black = all(pixel == b"\0\0\0" for row in rows for pixel in row[side])
-                check(f"a side is {name}", black == (end == MAP_PASS))
+            width = 320 + 2 * picture_columns
+
+            def is_black(start, stop):
+                return all(pixel == b"\0\0\0" for line in rows for pixel in line[start:stop])
+
+            for start in (outside, width - outside - columns):
+                check(f"a side is {name}", is_black(start, start + columns) == (end == MAP_PASS))
+            check("the columns next to the scene are black", is_black(0, outside) and is_black(width - outside, width))
     for path in [retail] + [run.result() for run in runs.values()]:
         if os.path.exists(path + ".gpu"):
             os.remove(path + ".gpu")    # 80 MB each

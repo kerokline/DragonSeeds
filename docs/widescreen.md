@@ -78,14 +78,36 @@ changed or added. The junk shop is the trial.
 The weapon shop and other scenes use some of these functions too. The anchors do nothing there, because those
 scenes do not ask for the sides.
 
-`native/tests/wide_shops_test.py` compares each word for the GPU with 4:3 (2026-12-26, on Windows). The
-number of words is the same: 6,551,757 on US and 6,198,878 on JP. The words that differ are places, and each
-one moves by exactly one side: 39,647 to the left and 15,292 to the right on US, 21,487 and 10,356 on JP. The
-passes, their times, the sound calls and the memory card are the same. With 4:3, the file of `--media` for the
-US shops is the same as before this change, byte for byte.
+**21:9 has the places of 16:9** (owner, 2026-12-26). With the full 120 columns, the person stood over black
+and the picture was not in balance. So a scene has at most 53 columns at each side (`SetSides`), and the window
+shows black columns next to it. Panels come in from the edge of this 16:9 scene. The battles use all of 21:9.
 
-We looked at the junk shop with 16:9 on both discs, and with 21:9 on US: the dialogue, the menu, the offered
-gear, the two items, YES and NO, and the fades.
+**The rows of the dialogue are longer on the US disc** (owner, 2026-12-26). One half of the more columns makes
+the rows longer, in full glyphs of 8 columns. The other half is free space between the text and the person.
+
+| Ratio | More columns | Glyphs in a row |
+|---|---|---|
+| 4:3 | 0 | 19 |
+| 16:10 | 64 | 23 |
+| 16:9 and 21:9 | 106 | 25 |
+
+- **The words of one page flow into the longer rows** when the game draws them (`WIDE_TEXT` in `Dlg_DrawText`,
+  US `0x800BC434`, and `native/platform/wide_text.c`). The stored texts and the state of the dialogue do not
+  change. So each page has the same words, the same time and the same button as on the PS1.
+- **A page never has more rows than before**, because no row is shorter. Many pages now have two rows and not
+  three. A sentence that the PS1 game cuts at the end of a page still has that cut.
+- **The arrow** goes to the right with the end of the rows (`Dlg_DrawNextIcon`).
+- **The JP disc keeps its rows.** They have no spaces and often no full stop between two sentences, and some
+  rows cut a word. The game cannot know where to put a space.
+
+`native/tests/wide_shops_test.py` compares each word for the GPU with 4:3 (2026-12-26, on Windows). The
+number of words is the same: 6,551,757 on US and 6,198,878 on JP. The words that differ are places. Each one
+moves by exactly one side, or, on US, is a glyph of a dialogue that goes to a longer row. The passes, their
+times, the sound calls and the memory card are the same. `native/tests/wide_text_test.c` tests the flow of the
+words with invented texts, and it needs no disc.
+
+We looked at the junk shop with 16:10, 16:9 and 21:9 on US, and with 16:9 on JP: the dialogue, the menu, the
+offered gear, the two items, YES and NO, and the fades.
 
 **The fades.** The map keeps black sides when it fades to white, and the junk shop fades from white with its
 sides. So the sides change from black to white in one pass when the player goes in, and back when the player
@@ -127,4 +149,4 @@ wide picture.
 - The scene after a battle can start with a copy of the last picture (`MoveImage`, US `0x800BD314`). The
   copy has 320 columns, so the sides go black there.
 
-**Not checked.** The gift and the title picture of the junk shop, by eye. The two sizes on a real screen, arena 2 with 21:9, the WDC before its last match, and most weapons and effects by eye. Nobody has played with it yet.
+**Not checked.** The pictures of the gift and of a title in the junk shop, by eye. The two sizes on a real screen, arena 2 with 21:9, the WDC before its last match, and most weapons and effects by eye. Nobody has played with it yet.

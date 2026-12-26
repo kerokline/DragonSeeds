@@ -12,6 +12,9 @@
  *   WIDE_SCENE();                          this scene uses the sides in this pass of the main loop
  *   WIDE_ANCHOR(WIDE_LEFT);                the next sprites, boxes and polygons go to the left edge
  *   WIDE_ANCHOR(WIDE_CENTER);              the next ones stay at their place
+ *   WIDE_TEXT(page, ...);                  the words of this page of a dialogue flow into longer rows
+ *   WIDE_TEXT_X(cell, x), WIDE_TEXT_Y      the place of one glyph of the page. X is the retail place.
+ *   WIDE_TEXT_MORE                         the more columns of the picture that a row has
  *
  * PS1 build (PSX): WIDE_COLUMNS is 0, and the other macros are nothing. So the retail code stays.
  *
@@ -22,6 +25,10 @@
 #define WIDE_DO(...)
 #define WIDE_SCENE()
 #define WIDE_ANCHOR(side)
+#define WIDE_TEXT(page, player, playerName, dragon, dragonName)
+#define WIDE_TEXT_X(cell, x) (x)
+#define WIDE_TEXT_Y(cell, y) (y)
+#define WIDE_TEXT_MORE 0
 #else
 /* The columns at each side now. It is 0 if the picture is not wide. */
 int Wide_Columns(void);
@@ -38,7 +45,8 @@ void Wide_SortStrip(const void *pages, int start, int top, int bottom, int vTop,
 
 /*
  * A scene of the town has sides only if it asks for them in each pass. The battles have them always.
- * A scene that does not ask has black sides, so its panels can wait outside the picture.
+ * A scene that does not ask has black sides, so its panels can wait outside the picture. A scene is
+ * never wider than 16:9. With 21:9, it has the places of 16:9, and black columns at its two sides.
  */
 void Wide_Scene(void);
 
@@ -50,6 +58,30 @@ void Wide_Scene(void);
  */
 enum { WIDE_LEFT = -1, WIDE_CENTER, WIDE_RIGHT };
 void Wide_Anchor(int side);
+
+/*
+ * The rows of a dialogue. The picture has WIDE_COLUMNS more at each side. One half of these columns
+ * makes the rows longer, and the other half is free space at the right of the text. PAGE is the first
+ * glyph of the 3 rows. PLAYER and DRAGON are the cells of the page where a name starts. A name that is
+ * null is not in the text. Only the US disc has this. The rows of the JP disc have no spaces and no
+ * full stops between their parts, so the game cannot join them.
+ */
+void Wide_Text(const short *page, int player, const short *playerName, int dragon, const short *dragonName);
+int Wide_TextX(int cell, int x);
+int Wide_TextY(int cell, int y);
+int Wide_TextMore(void);
+
+#ifdef VERSION_JP
+#define WIDE_TEXT(page, player, playerName, dragon, dragonName)
+#define WIDE_TEXT_X(cell, x) (x)
+#define WIDE_TEXT_Y(cell, y) (y)
+#define WIDE_TEXT_MORE 0
+#else
+#define WIDE_TEXT(page, player, playerName, dragon, dragonName) Wide_Text(page, player, playerName, dragon, dragonName)
+#define WIDE_TEXT_X(cell, x) Wide_TextX(cell, x)
+#define WIDE_TEXT_Y(cell, y) Wide_TextY(cell, y)
+#define WIDE_TEXT_MORE Wide_TextMore()
+#endif
 
 #define WIDE_SCENE() Wide_Scene()
 #define WIDE_ANCHOR(side) Wide_Anchor(side)

@@ -93,12 +93,13 @@ void Display_ReadWide(DisplayPicture *picture, int columns)
         memmove(line[columns], line[0], (size_t)width * 3);
         memset(line[0], 0, (size_t)columns * 3);
         memset(line[columns + width], 0, (size_t)columns * 3);
-        if (sides != columns || width != GPU_PICTURE_WIDTH || !display->on || (display->mode & MODE_24_BITS)) {
+        if (sides > columns || width != GPU_PICTURE_WIDTH || !display->on || (display->mode & MODE_24_BITS)) {
             continue;
         }
-        for (x = 0; x < 2 * columns; x++) {
+        /* A scene can have fewer sides than the picture. It is then in the center. */
+        for (x = 0; x < 2 * sides; x++) {
             for (i = 0; i < 3; i++) {
-                line[x < columns ? x : x + width][i] =
+                line[columns - sides + (x < sides ? x : x + width)][i] =
                     ColorPart(gGpuSides[(display->y + y) & (GPU_VRAM_HEIGHT - 1)][x], i);
             }
         }
