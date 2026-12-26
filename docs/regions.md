@@ -89,7 +89,8 @@ pass. It tests the controllers and can stop the game with a menu
   battle effects stop when `gPadPaused` is not 0. Many of the small conditionals
   are only this test.
 - `Snd_UpdatePause` stops the sound and starts it again. `gSndActive` records
-  what played, so the sound functions have more statements on US.
+  what played, so the sound functions have more statements on US
+  ("What `gSndActive` records").
 - Each overlay loader writes `gPadCheckMode`, which tells the pause what to test.
 - `Card_RunLoadPanel` and `Card_RunSavePanel` keep the draw flags of the last
   frame in `gCardPanelFlags`, so the panel stays on the screen.
@@ -106,6 +107,54 @@ pass. It tests the controllers and can stop the game with a menu
 
 [`battle-systems.md`](battle-systems.md) has the modes. The demo battle has its own
 test for the buttons that stop it (`Battle_UpdateDemo`).
+
+### What `gSndActive` records
+
+Status: **measured** 2026-12-25 in PCSX-Redux on the US disc, with
+`tools/native/sound_state_record.lua`. The script compares `gSndActive`
+(`0x800884DC`) with the sequence in LIBSND, the notes that LIBSND starts, and the CD
+drive of the emulator. Six runs gave 4,902 samples, one each 15 vertical blanks: no
+input, `story-us`, `breeding-us`, and `trade-us` with and without a pause.
+
+Bit 0 is the CD stream, and bit 1 is the music. Each bit holds the last order of the
+game, and not the state of the sound. The two agree in these cases:
+
+- **A stream.** `Snd_PlayXa` sets bit 0. `Snd_StopXa` clears it, also when
+  `Snd_UpdateXa` finds the end of the stream (the prologue and the two words of the
+  breeding).
+- **The music.** `Snd_PlayBgm` sets bit 1. `Snd_PauseBgm` clears it.
+- **A pause.** It clears the two bits, and all sound stops. The return starts only the
+  parts that played: the stream, the music, or the two together.
+
+The music does not end by itself. `Snd_PlayBgm` is the only function that starts a new
+sequence, and it always asks for endless repeat (**read**).
+
+They differ in 706 samples:
+
+| Case | Flag | What plays | Samples |
+|---|---|---|---|
+| The opening movie | 0 | The movie has its own stream and does not use the `Snd_` functions | 97 |
+| A stream starts or stops | New value | The drive follows some vertical blanks later | 11 |
+| A fade-out of the music | Bit 1 clears when the fade starts | The music, until the fade ends. Then the sequence goes on with volume 0 | 16 |
+| The second prologue, after the demo battle | 3 | The stream only. `Title_Run` calls `Snd_ResumeBgm`, but the old fade-out in LIBSND is still on and sets the volume to 0 again | 438 |
+| After a pause in the exchange of a trade | 2 | Nothing | 144 |
+
+**The last case is a defect of the US game.** The exchange fades the music out, and bit 1
+clears. A pause then stops the sequence, and the return does not start it again. After
+the exchange, `Snd_FadeBgm` fades the music in and sets bit 1, but the sequence stays
+stopped. In the run, LIBSND started no note from there to the end of the trade screen.
+Without the pause, it started 1,128 notes there. The player hears only the sound
+effects. A second pause starts the music again. `Trade_Exchange` has the only
+fade-in of the game, so no other place has this defect (**read**).
+
+The script makes the pause: it writes "no controller" to `D_8005AC50` (`0x8005AC50`), and then
+presses START. No controller was removed in the emulator. The pause of START in the first battle
+(`story-us`) needs no write.
+
+**JP does not have the flag.** No JP code reads or writes it, because each use is in a US-only
+conditional (**read**). Only the pause of the full game reads it, and JP has no such
+pause. So the player of JP loses nothing more than that pause, and JP cannot have the
+defect of the trade.
 
 ## The option menu
 
