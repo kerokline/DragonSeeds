@@ -36,6 +36,7 @@ void Card_Update(CardRequest arg0);
 void printf(char *, ...);
 s32 strncmp(void *, char *, s32);
 void strcpy(char *, void *);
+void *memcpy(void *dst, const void *src, u32 n);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Mem_Clear(void *, s32);
 void Snd_PlaySe(s32);
@@ -359,8 +360,7 @@ void LoadGame_Run(void) {
         switch (gCardPort[port].unk8) {
         case 0:
             strcpy(gSession[0].unk4C, &gCardDir[port][gCardFileDirIndex[port][gDmVars[0] + gDmVars[1]]]);
-            /* REFACTOR(view): a struct copy into the text. */
-            *(BlankTitle *)&gSaveTitleName = BLANK_TEXT;
+            memcpy(gSaveTitleName, &BLANK_TEXT, sizeof(BLANK_TEXT));
             for (i = 0; i < NAME_SIZE; i++) {
                 gSaveTitleName[0][i] = gSave[0].title[i + NAME_OFFSET];
             }
@@ -411,8 +411,7 @@ void LoadGame_Run(void) {
         switch (gCardPort[port].unk8) {
         case 0:
             strcpy(gSession[0].unk4C, &gCardDir[port][gCardFileDirIndex[port][gDmVars[0] + gDmVars[1]]]);
-            /* REFACTOR(view): a struct copy into the text. */
-            *(BlankTitle *)&gSaveTitleName = BLANK_TEXT;
+            memcpy(gSaveTitleName, &BLANK_TEXT, sizeof(BLANK_TEXT));
             for (i = 0; i < NAME_SIZE; i++) {
                 gSaveTitleName[0][i] = gSave[0].title[i + NAME_OFFSET];
             }

@@ -54,6 +54,7 @@ void Portrait_Load(s32);
 void Snd_FadeBgm(s32, s32, s32, s32);
 void Snd_PauseBgm(s32);
 void strcpy(void *, void *);
+void *memcpy(void *dst, const void *src, u32 n);
 void printf(char *, ...);
 void Gfx_InitView(void);
 void Model_LoadDragon(s32, s32, s32);
@@ -322,8 +323,7 @@ void NewGame_RunScenes(void) {
             for (i = 0; i < NAME_LEN; i++) {
                 gSave[0].unk200[i] = gPlayerNameCodes[i];
             }
-            /* REFACTOR(view): a struct copy into the text. */
-            *(BlankTitle *)&gSaveTitleName = BLANK_TEXT;
+            memcpy(gSaveTitleName, &BLANK_TEXT, sizeof(BLANK_TEXT));
             strcpy(gSaveTitleName, gPlayerNameString.s);
             printf(gNewGameNameFormat, gSaveTitleName);
             {

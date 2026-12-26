@@ -45,10 +45,6 @@ void Records_Run(void) {
     s32 idx;
     s32 l;
     u8 *base;
-#ifdef VERSION_JP
-    u8 *p;
-    u8 *e;
-#endif
 
     if (gSmScene.s.unk2 != 0) {
         File_Load(gRecordsPicturesFile, PS1_ADDR(0x80160000));
@@ -173,16 +169,7 @@ void Records_Run(void) {
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 4);
         for (j = 0; j < 3; j++) {
             for (n = 0; n < 5; n++) {
-#ifdef VERSION_JP
-                /* REFACTOR(count): p set here is a movable of the inner
-                   loop, so loop.c moves its two insns, and the higher move
-                   count keeps the y + j * 0x38 sum in the inner loop. The
-                   outer giv is then &gSave + j * 5, and the set of e adds the
-                   0xD64 in each pass. */
-                if ((e = (p = (u8 *)&gSave[0]) + j * 5 + 0xD64)[n] != 0) {
-#else
-                if (gSave[0].unkFD4[0][n + j * 5] != 0) {
-#endif
+                if (gSave[0].unkFD4[j][n] != 0) {
                     i = j & 1;
                     Sprite_Set(3, 1, j * 32 + 0x1C0, 0x100, 0x1000000, x + n * 0x38, y + j * 0x38, 0x30, 0x30,
                                   i << 6, n * 0x30, 0x1C0, n + 0xF0 + j * 5);

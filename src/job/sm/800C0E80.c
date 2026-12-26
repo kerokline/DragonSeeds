@@ -18,14 +18,13 @@ void WeaponShop_Greet(void) {
                        (gSave[0].unk320[0].greetBits & 0x20)) {
                 gSave[0].unk320[0].greetBits &= ~0x20;
                 gDlgText = gWeaponTitleTexts[gSave[0].unk320[0].rank[0] - 1];
-                {
-                    /* REFACTOR(volatile): retail reads the byte again. */
-                    u8 t = *(volatile u8 *)&gSave[0].unk320[0].rank[0];
-                    if (t == 1) {
-                        gWeaponShopSale = t;
-                    } else {
-                        gWeaponShopSale = 0;
-                    }
+                switch (gSave[0].unk320[0].rank[0]) {
+                case 1:
+                    gWeaponShopSale = 1;
+                    break;
+                default:
+                    gWeaponShopSale = 0;
+                    break;
                 }
             } else {
 #ifdef VERSION_JP

@@ -209,7 +209,7 @@ GsSPRITE D_8010DDF0 DISC_INIT(D_8010DDF0, STATE);
 /* Type not known: no C reads it. */
 u8 D_800FC544_jp[4] DISC_INIT(D_800FC544_jp, UNKNOWN);
 GsSPRITE gMiniGameButtonIcons[2] DISC_INIT(gMiniGameButtonIcons, STATE);
-s32 gShopFrameCount DISC_INIT(gShopFrameCount, STATE);
+u32 gShopFrameCount DISC_INIT(gShopFrameCount, STATE);
 s32 D_8010D228 DISC_INIT(D_8010D228, STATE);
 GsSPRITE D_8010DE60[2] DISC_INIT(D_8010DE60, STATE);
 /* The work of the scene: each scene has its own use. */
@@ -430,7 +430,7 @@ GsSPRITE D_8010DAF8 DISC_INIT(D_8010DAF8, STATE);
 /* Type not known: no C reads it. */
 u8 D_8010DB1C[4] DISC_INIT(D_8010DB1C, UNKNOWN);
 GsSPRITE gDlgNextIconSprite DISC_INIT(gDlgNextIconSprite, STATE);
-s32 gShopFrameCount DISC_INIT(gShopFrameCount, STATE);
+u32 gShopFrameCount DISC_INIT(gShopFrameCount, STATE);
 GsSPRITE D_8010DB48 DISC_INIT(D_8010DB48, STATE);
 /* Type not known: no C reads it. */
 u8 D_8010DB6C[4] DISC_INIT(D_8010DB6C, UNKNOWN);

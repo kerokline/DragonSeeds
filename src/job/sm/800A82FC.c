@@ -6,14 +6,6 @@ typedef struct {
     u8 pad44[0x1BC];
 } SaveHead;
 
-typedef struct {
-    s32 w[8];
-} W32;
-
-typedef struct {
-    s32 w[32];
-} W128;
-
 /* JP is an older screen. It has no pause test, no switches for the file
  * panels (it draws them in states 37 and 39), and shorter rows of wider text. */
 #ifdef VERSION_JP
@@ -347,11 +339,10 @@ void Save_Run(void) {
 #endif
         strcat(gSave[0].title, gSaveTitleName[0]);
         bzero(gSave[0].unk44, 0x1C);
-        /* REFACTOR(view): struct copies into the header of the save file. */
-        *(W32 *)gSave[0].clut = *(W32 *)gSaveIcons[0].clut;
-        *(W128 *)gSave[0].icon[0] = *(W128 *)gSaveIcons[0].image;
-        *(W128 *)gSave[0].icon[1] = *(W128 *)gSaveIcons[1].image;
-        *(W128 *)gSave[0].icon[2] = *(W128 *)gSaveIcons[2].image;
+        memcpy(gSave[0].clut, gSaveIcons[0].clut, sizeof(gSave[0].clut));
+        memcpy(gSave[0].icon[0], gSaveIcons[0].image, sizeof(gSave[0].icon[0]));
+        memcpy(gSave[0].icon[1], gSaveIcons[1].image, sizeof(gSave[0].icon[1]));
+        memcpy(gSave[0].icon[2], gSaveIcons[2].image, sizeof(gSave[0].icon[2]));
         if (gSession[0].unk40 == 0) {
             gCardRequest.unk0 = gSavePort;
             strcpy(gCardRequest.unk4, (char *)gSession[0].unk0 + 0x4C);
