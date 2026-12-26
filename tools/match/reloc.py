@@ -2,7 +2,7 @@
 """Resolve the relocations of a compiled C file, and compare with retail.
 
     python3 tools/match/reloc.py FILE.c [--func NAME] [--addr ADDR] [-q]
-                                 [--rodata ADDR] [--all]
+                                 [--rodata ADDR] [--all] [--aligned]
                                  [--version us|jp] [--image NAME]
                                  [--cc1-flags="..."] [--as-file src/...]
 
@@ -30,6 +30,7 @@ the count is 0.
   --addr ADDR    the retail address of --func, when the ELF has no such name
   --rodata ADDR  the retail address of the .rodata of the object
   --all          print all relocations, not only the rows that differ
+  --aligned      align each function with the retail function first
 
 The tool compares .rodata too. It gets the retail position from the link
 map, if the function is in a C file of the build. If not, it calculates the
@@ -37,7 +38,15 @@ position from the retail code that uses the .rodata, and tells you. If it
 cannot find the position, it tells you, and the count is not 0.
 
 The length of each function must be the same as in retail. If it is not,
-the tool stops with an error.
+the tool stops with an error. With --aligned it does not stop: it aligns the
+two on the opcodes and constants, and compares the rows that both sides
+have. A jump or a branch to a shifted row is correct if the two rows are a
+pair. Each word that only one side has counts as one that differs, so the
+count is never 0 for a function with another length. The alignment can pair
+two rows that look the same, so check a wrong symbol by hand.
+
+The tool prints a warning if the object needs a symbol that the last link of
+the image does not have: `make` can fail, also when the count is 0.
 """
 import argparse
 import bisect
@@ -47,12 +56,11 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
+import align  # noqa: E402
 import common as c  # noqa: E402
 
 SHF_ALLOC = 2
-SHT_NOBITS = 8
 SHN_ABS, SHN_COMMON = 0xFFF1, 0xFFF2
-STT_FUNC, STT_SECTION = 2, 3
 R_TYPES = {2: 'R_MIPS_32', 4: 'R_MIPS_26', 5: 'R_MIPS_HI16', 6: 'R_MIPS_LO16'}
 FIELD = {2: 0xFFFFFFFF, 4: 0x03FFFFFF, 5: 0xFFFF, 6: 0xFFFF}
 # Sections that the linker script discards, or that hold no game data.
@@ -69,56 +77,6 @@ def sx16(v):
 
 def u32(v):
     return v & 0xFFFFFFFF
-
-
-class Elf:
-    """The sections, symbols and relocations of a 32-bit little-endian ELF."""
-
-    def __init__(self, path):
-        data = open(path, 'rb').read()
-        if data[:6] != b'\x7fELF\x01\x01':
-            c.die('%s is not a 32-bit little-endian ELF' % path)
-        shoff, = struct.unpack_from('<I', data, 32)
-        shentsize, shnum, shstrndx = struct.unpack_from('<HHH', data, 46)
-        raw = [struct.unpack_from('<10I', data, shoff + i * shentsize) for i in range(shnum)]
-
-        def text(table, off):
-            start = raw[table][4] + off
-            return data[start:data.index(b'\0', start)].decode('latin-1')
-
-        self.names = [text(shstrndx, s[0]) for s in raw]
-        self.flags = [s[2] for s in raw]
-        self.types = [s[1] for s in raw]
-        self.sizes = [s[5] for s in raw]
-        self.data = [b'' if s[1] == SHT_NOBITS else data[s[4]:s[4] + s[5]] for s in raw]
-        self.syms = []      # (name, value, binding, type, section index)
-        self.relocs = {}    # {section index: [(offset, type, symbol index)]}
-        for s in raw:
-            if s[1] == 2:
-                for off in range(s[4], s[4] + s[5], 16):
-                    n, value, _, info, _, shndx = struct.unpack_from('<IIIBBH', data, off)
-                    typ = info & 15
-                    name = self.names[shndx] if typ == STT_SECTION else text(s[6], n)
-                    self.syms.append((name, value, info >> 4, typ, shndx))
-            elif s[1] == 9:
-                self.relocs[s[7]] = [
-                    (o, info & 0xFF, info >> 8)
-                    for o, info in struct.iter_unpack('<II', data[s[4]:s[4] + s[5]])]
-            elif s[1] == 4:
-                c.die('%s has RELA relocations. This tool reads REL only.' % path)
-
-    def globals(self):
-        """{name: address} of each symbol that a link can use."""
-        return {n: v for n, v, bind, _, shndx in self.syms if bind and shndx and n and
-                not n.endswith('.NON_MATCHING')}     # a second splat name
-
-
-def load_elf(im):
-    path = os.path.join(c.ROOT, im.elf)
-    if not os.path.exists(path):
-        c.die('%s is missing: run `make%s` first' % (
-            im.elf, '' if im.version == 'us' else ' VERSION=jp'))
-    return Elf(path)
 
 
 def config_syms(im):
@@ -148,8 +106,8 @@ class Maps:
     def __init__(self, im):
         self.addrs = {}
         if im.name != 'exe':
-            self.addrs.update(load_elf(c.Image(im.version, 'exe')).globals())
-        self.addrs.update(load_elf(im).globals())
+            self.addrs.update(c.load_elf(c.Image(im.version, 'exe')).globals())
+        self.addrs.update(c.load_elf(im).globals())
         self.addrs.update(config_syms(im))
         best = {}
         for name, a in self.addrs.items():
@@ -186,17 +144,46 @@ def build_is_retail(im):
     return os.path.exists(built) and open(built, 'rb').read() == im.rom()
 
 
+class Rows:
+    """The retail row of each of our words, from the loose alignment.
+
+    PAIR holds the retail index of each of our words, or None for a word only
+    in ours. TO holds the retail index that a jump to our index reaches: the
+    first row at or after it that both sides have. If each word on both sides
+    has a pair, the pairs are 0-0, 1-1 and so on, and the compare is as strict
+    as without the alignment. If not, the count is not 0."""
+
+    def __init__(self, ours, retail):
+        self.pair, end = [None] * len(ours), len(retail)
+        for _, j, i in align.rows_of(ours, retail, c.loosekey):
+            if i is not None:
+                self.pair[i] = j
+        self.to = self.pair + [end]
+        for i in range(len(ours) - 1, -1, -1):
+            if self.to[i] is None:
+                self.to[i] = self.to[i + 1]
+        self.to[0] = 0
+        self.missing = end - sum(j is not None for j in self.pair)
+
+    def same_branch(self, i, w, rw):
+        """True if our branch W at index I goes to the row that RW goes to."""
+        j = self.pair[i]
+        a, b = align.branch_target(w, i), align.branch_target(rw, j)
+        return a is not None and b is not None and c.nobranch(w) == c.nobranch(rw) and \
+            0 <= a < len(self.to) and self.to[a] == b
+
+
 class Object:
     """The compiled object, with the retail position of each part."""
 
     def __init__(self, path, im, maps):
-        self.elf = e = Elf(path)
+        self.elf = e = c.Elf(path)
         self.im, self.maps = im, maps
         if '.text' not in e.names:
             c.die('the object has no .text')
         self.text = e.names.index('.text')
         code = e.data[self.text]
-        starts = sorted((v, n) for n, v, _, t, s in e.syms if s == self.text and t == STT_FUNC)
+        starts = sorted((v, n) for n, v, _, t, s in e.syms if s == self.text and t == c.STT_FUNC)
         if not starts or starts[0][0] != 0:
             c.die('the .text of the object does not start with a function')
         ends = [v for v, _ in starts[1:]] + [len(code)]
@@ -205,6 +192,14 @@ class Object:
                       for n, (a, b) in self.funcs.items()}
         self.func_addr = {}   # {name: retail address}
         self.sect_addr = {}   # {section index: retail address}
+        self.rows = {}        # {name: Rows}, with --aligned only
+
+    def align(self, name, retail, relocs):
+        """Pair the words of a function with the retail words."""
+        lo, hi = self.funcs[name]
+        by_off = {r[0]: (R_TYPES[r[1]], '') for r in relocs}
+        ours = [(w, '', by_off.get(o)) for o, w in zip(range(lo, hi, 4), self.words[name])]
+        self.rows[name] = Rows(ours, retail)
 
     def data_sections(self):
         """Indexes of the sections with data or BSS, other than .text."""
@@ -220,7 +215,10 @@ class Object:
         for name, (a, b) in self.funcs.items():
             if a <= off < b or off == b == self.elf.sizes[self.text]:
                 base = self.func_addr.get(name)
-                return None if base is None else u32(base + off - a)
+                if base is None:
+                    return None
+                rows = self.rows.get(name)
+                return u32(base + (4 * rows.to[(off - a) // 4] + (off & 3) if rows else off - a))
         return None
 
     def target(self, sym, addend):
@@ -231,7 +229,7 @@ class Object:
         if shndx in (0, SHN_COMMON):
             a = self.maps.addrs.get(name)
             return None if a is None else u32(a + addend)
-        if self.elf.syms[sym][3] == STT_SECTION:
+        if self.elf.syms[sym][3] == c.STT_SECTION:
             return self.place(shndx, value + addend)
         a = self.place(shndx, value)
         return None if a is None else u32(a + addend)
@@ -308,6 +306,17 @@ def retail_target(o, t, partner, addr, read):
     return u32(((hi & 0xFFFF) << 16) + sx16(lo))
 
 
+def reader(lo, retail, rows=None):
+    """A function that gives the retail word for an offset of our section, or
+    None. The part starts at offset LO."""
+    def read(o):
+        k = (o - lo) // 4
+        if rows:
+            k = rows.pair[k] if 0 <= k < len(rows.pair) else None
+        return retail[k] if k is not None and 0 <= k < len(retail) else None
+    return read
+
+
 class Report:
     def __init__(self, obj, args):
         self.obj, self.quiet, self.all = obj, args.q, args.all
@@ -322,20 +331,27 @@ class Report:
         self.count += 1
         self.say(text)
 
-    def part(self, sect, lo, base, ours, retail, relocs):
+    def part(self, sect, lo, base, ours, retail, relocs, rows=None):
         """Compare one part: words from offset LO of a section at retail
-        address BASE. Return (relocations, words that differ, words with a
-        different opcode, register or constant)."""
+        address BASE, row by row, or with the pairs of ROWS. Return
+        (relocations, words that differ, words with a different opcode,
+        register or constant)."""
         obj = self.obj
-        read = lambda o: retail[(o - lo) // 4] if 0 <= (o - lo) // 4 < len(retail) else None
+        read = reader(lo, retail, rows)
         by_off = {r[0]: r for r in relocs}
         name = obj.elf.names[sect]
-        n = other = 0
+        n = other = rows.missing if rows else 0
         for k, w in enumerate(ours):
-            o, addr, rw = lo + 4 * k, base + 4 * k, retail[k]
+            o, j = lo + 4 * k, rows.pair[k] if rows else k
+            if j is None:                       # a word only in ours
+                n, other = n + 1, other + 1
+                if o in by_off:
+                    self.say('- %s+0x%04X only in ours: %s' % (name, o, obj.label(*by_off[o][2:4])))
+                continue
+            addr, rw = base + 4 * j, retail[j]
             head = '%s+0x%04X %08X' % (name, o, addr)
             if o not in by_off:
-                if w != rw:
+                if w != rw and not (rows and rows.same_branch(k, w, rw)):
                     n, other = n + 1, other + 1
                     if sect != obj.text:
                         self.say('* %s no relocation: ours %08X, retail %08X' % (head, w, rw))
@@ -350,9 +366,9 @@ class Report:
                 n += 1
             theirs = retail_target(o, t, partner, addr, read) if same_op else None
             if target is None:
-                rows = self.undefined.setdefault(obj.elf.syms[s][0], {})
+                found = self.undefined.setdefault(obj.elf.syms[s][0], {})
                 key = u32(theirs - addend) if theirs is not None else None
-                rows[key] = rows.get(key, 0) + 1
+                found[key] = found.get(key, 0) + 1
             if ok and not self.all:
                 continue
             if not same_op:
@@ -383,14 +399,17 @@ def code_base(obj, sect, parts):
     """The set of retail addresses of a section that the retail code gives."""
     found = set()
     for name, lo, addr, retail in parts:
-        hi = lo + 4 * len(retail)
-        read = lambda o: retail[(o - lo) // 4] if lo <= o < hi else None
+        rows = obj.rows.get(name)
+        hi = lo + 4 * len(obj.words[name])
+        read = reader(lo, retail, rows)
         for o, t, s, addend, partner in obj.relocs(obj.text):
             if not lo <= o < hi or obj.elf.syms[s][4] != sect or t not in (2, 5):
                 continue
+            if read(o) is None:
+                continue
             if (obj.words[name][(o - lo) // 4] ^ read(o)) & ~FIELD[t] & 0xFFFFFFFF:
                 continue
-            theirs = retail_target(o, t, partner, addr + o - lo, read)
+            theirs = retail_target(o, t, partner, addr, read)
             if theirs is not None:
                 found.add(u32(theirs - obj.elf.syms[s][1] - addend))
     return found
@@ -434,7 +453,7 @@ def compare_section(obj, i, report):
     """Compare the words of one data section of the object."""
     e, im = obj.elf, obj.im
     name, size, base = e.names[i], e.sizes[i], obj.sect_addr[i]
-    if e.types[i] == SHT_NOBITS:
+    if e.types[i] == c.SHT_NOBITS:
         return
     off = im.offset(base)
     if base & 3 or off < 0 or off + size > len(im.rom()):
@@ -456,6 +475,7 @@ def main():
     ap.add_argument('--rodata')
     ap.add_argument('-q', action='store_true')
     ap.add_argument('--all', action='store_true')
+    ap.add_argument('--aligned', action='store_true')
     c.add_common_args(ap)
     args = ap.parse_args()
     if args.addr and not args.func:
@@ -466,23 +486,31 @@ def main():
     image = c.resolve_image(args, args.file) or c.build_image(args, args.file)
     if image is None:
         c.die('cannot tell the image of %s: give --image' % args.file)
-    base = os.path.splitext(os.path.basename(args.file))[0]
     args.image = image.name
     # A folder of its own, so that a run of try.py at the same time is safe.
-    path, image = c.build(args.file, args, outdir=c.scratch(args.version, 'reloc', image.name, base))
+    path, image = c.build(args.file, args, outdir=c.object_dir(args.version, image, args.file, 'reloc'))
     if not build_is_retail(image):
         print('warning: the last build of %s (%s) is not the retail image. Its ELF can give '
               'wrong addresses.' % (image.name, args.version), file=sys.stderr)
+    c.warn_link(path, image)
     obj = Object(path, image, Maps(image))
     report = Report(obj, args)
 
+    rel = obj.relocs(obj.text)
     parts = []      # (name, offset in .text, retail address, retail words)
     for name, _, addr, size in c.target_funcs(obj.words, args, image):
         retail = image.words(addr, size)
-        if len(retail) != len(obj.words[name]):
+        known = addr in [a for a, _ in image.funcs().values()]
+        if args.aligned:
+            obj.align(name, retail, rel)
+            if not known:
+                report.problem('NOT CHECKED: the length of %s. The ELF has no function at '
+                               '0x%08X (%s).' % (name, addr, args.version))
+        elif len(retail) != len(obj.words[name]):
             c.die('%s has %d instructions and retail has %d. The lengths must be the same. '
-                  'Use try.py --aligned first.' % (name, len(obj.words[name]), len(retail)))
-        if addr not in [a for a, _ in image.funcs().values()]:
+                  'Use try.py --aligned first, or give --aligned.' % (
+                      name, len(obj.words[name]), len(retail)))
+        elif not known:
             report.say('note: the ELF has no function at 0x%08X (%s). The tool cannot compare '
                        'the lengths.' % (addr, args.version))
         obj.func_addr[name] = addr
@@ -492,14 +520,18 @@ def main():
             obj.func_addr[name] = image.find(name)[0]
     place_sections(obj, args, parts, report)
 
-    rel = obj.relocs(obj.text)
     for name, lo, addr, retail in parts:
-        mine = [r for r in rel if lo <= r[0] < lo + 4 * len(retail)]
-        nrel, bad, other = report.part(obj.text, lo, addr, obj.words[name], retail, mine)
+        ours, rows = obj.words[name], obj.rows.get(name)
+        mine = [r for r in rel if lo <= r[0] < lo + 4 * len(ours)]
+        nrel, bad, other = report.part(obj.text, lo, addr, ours, retail, mine, rows)
         report.say('%s %s %s 0x%08X: %d words, %d relocations, %d words differ%s' % (
             args.version, image.name, name, addr, len(retail), nrel, bad,
             '. In %d of them, the difference is not in a relocated field: use try.py' % other
             if other else ''))
+        if rows and (rows.missing or None in rows.pair):
+            report.say('NOT A MATCH: %s has %d words, retail has %d. %d words are only in ours and '
+                       '%d only in retail.' % (name, len(ours), len(retail),
+                                               rows.pair.count(None), rows.missing))
     for i in obj.sect_addr:
         compare_section(obj, i, report)
     report.finish()

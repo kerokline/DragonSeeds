@@ -43,15 +43,16 @@ gives addresses and says what a table is about. It does not quote a table.
 | `0x564`, `0x568` | not known | in stat panels only |
 
 To check the inferred rows, find the font picture that the game loads to
-texture page `0x0E`, and look at the glyphs.
+texture page `0x0E`, and look at the glyphs. `tools/dt_files.py font` writes them
+([`dt-files.md`](dt-files.md)).
 
 ## The JP code map
 
 Status: **measured** 2026-12-21, JP disc. The source is the name-entry
 grid of `JOB/DM.X`, at file offset `0xCF14` (`0x800A8A4C`). It holds the
 codes of each page in the order of the kana table, then `A` to `Z`, `a`
-to `z` and `0` to `9`. No tool in `tools/` decodes JP text yet:
-`glyphtext.py` knows the US codes only.
+to `z` and `0` to `9`. `glyphtext.py` knows the US codes
+only, and `native/textcodec.py` decodes the text of both discs.
 
 | Codes | Glyphs | Rule |
 |---|---|---|
@@ -69,9 +70,10 @@ The check: the words of the first name list of the name check
 one time in each kana set. Each pair decodes to the same word with this
 map.
 
-The other JP codes (`0x001`-`0x020`, `0x106`-`0x4FF`) are not decoded.
-The grid has some of them after the digits, and `0x4D5` and `0x4D6` at
-the end of each kana page. Most are probably kanji and symbols.
+The other JP codes (`0x001`-`0x020`, `0x106`-`0x4FA`) are marks and kanji.
+They were read from the font picture (2026-12-25). The map and its proof are
+in [`text-codec.md`](text-codec.md), "The kanji of JP". `0x4D5` and `0x4D6`
+are the arrow keys at the end of each kana page.
 
 ## What each overlay is
 
@@ -164,9 +166,9 @@ breeding, naming, Biobank, Nursery, minigames.
 
 ## Next
 
-1. Name the functions and tables above. Put each name in the US symbol
-   file and its JP twin in the region map, and run `make` for both discs.
-2. Read the breeding code (`0x800CD6C4`, `0x800CE514`) and the name check
-   (`0x800CE924`): they index the two word lists, so they give the layout
-   of the dragon record.
+1. Done for the functions: each game function in the eight images has a name
+   ([`names.md`](names.md)). The objects that remain have the rename list
+   [`names3-sm.txt`](../drafts/notes/names3-sm.txt).
+2. Done: [`breeding.md`](breeding.md) has the breeding code, the name check
+   and the dragon record.
 3. Done: [`modes.md`](modes.md) has the mode that loads each overlay.

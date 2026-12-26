@@ -27,7 +27,7 @@ of each disc with each change below ([`native-plan.md`](native-plan.md)).
 
 These are intentional (the owner, 2026-12-25). Each one is off with the rules "original", which `--data`
 and `--input` use. The launcher has the rules "recommended", and then all of them are on.
-[`regions.md`](regions.md) ("One set of rules") has the design. The US game does not change.
+[`regions.md`](regions.md) ("One set of rules") has the design. Only `trade-music` changes the US game.
 
 | Rule (`include/rules.h`) | Disc | On the PS1 | On the host, with the rule | Effect on play |
 |---|---|---|---|---|
@@ -36,6 +36,7 @@ and `--input` use. The launcher has the rules "recommended", and then all of the
 | `skip-demo`: `Battle_UpdateDemo`, JP `0x800BE248` | JP | Only START ends the demo battle. | Each button ends it, as on US. | None in the game. |
 | `skip-ending`: `Ending_Run`, JP `0x800C2FCC` | JP | The ending has no skip. | Circle goes to the poster and completes it. START ends the scene. | None after the ending. |
 | `wdc-lines`: `Tournament_Run`, JP `0x800AC284` | JP | A lost title defense always shows the line `0x35`. | It shows one of the lines `0x35` to `0x37`, as on US. | Text only. It uses one more random number, so later random results differ. |
+| `trade-music`: `Trade_Exchange`, US `0x800A20F8` | US | A controller-disconnect pause during the exchange of a trade stops the music. The fade-out before it cleared bit 1 of `gSndActive`, so the return from the pause does not start the music again. The trade screen then has no music. | The game starts the sequence again immediately before the fade-in. | Sound only. With no pause, the sound has the same bytes with and without the rule. |
 
 The evidence is `native/tests/rules_test.py` (2026-12-25), and for the retail side of `caught-dragon`
 also PCSX-Redux ([`regions.md`](regions.md)).

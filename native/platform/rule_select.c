@@ -10,7 +10,7 @@ static const char *const sSets[] = { "original", "recommended" };
 
 static const char *const sRules[RULE_COUNT] = {
     [RULE_CAUGHT_DRAGON] = "caught-dragon", [RULE_SKIP_LOGO] = "skip-logo",     [RULE_SKIP_DEMO] = "skip-demo",
-    [RULE_SKIP_ENDING] = "skip-ending",     [RULE_WDC_LINES] = "wdc-lines",
+    [RULE_SKIP_ENDING] = "skip-ending",     [RULE_WDC_LINES] = "wdc-lines",     [RULE_TRADE_MUSIC] = "trade-music",
 };
 
 static int sIsOn[RULE_COUNT];

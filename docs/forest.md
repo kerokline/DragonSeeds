@@ -146,7 +146,7 @@ says so.
    are the channel, the pattern `"*"` (`0x80010154`), the address `gCardDir +
    port * 600`, the address of the count `gCardPort[port].unk18`, 0 and 15.
    The channel is `port << 4`, so it is `0x10` for port 1
-   (`src/main/80018218.c`). The name is measured (2026-12-22, PsyQ object
+   (`src/main/80017F34.c`). The name is measured (2026-12-22, PsyQ object
    signatures, [`sdk.md`](sdk.md)). **inferred**: the call fills up to 15
    40-byte directory entries, and the first 20 bytes of an entry are the file
    name.

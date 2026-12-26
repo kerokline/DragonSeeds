@@ -18,7 +18,7 @@
  *     pad LABEL      press a controller button ("Pad down", "L trigger")
  *     click X Y      click with the mouse at this place of the picture (320 by 240)
  *     pick PATH      the answer to the file dialog. With no path, the player closed it
- *     wait           wait until the program that the launcher started ends
+ *     wait           wait until the program that the launcher started ends. It can end before this step
  *     see TEXT       the page must have this text
  *     not TEXT       the page must not have it
  *     focus NAME     this widget must be the selected one

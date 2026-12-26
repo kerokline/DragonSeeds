@@ -14,7 +14,7 @@ SHA-1 (section 4).
 | Compiler | **GCC 2.8.0** for the US game code. The sample of 47 functions gave identical results for 2.8.0 and 2.8.1. Two record copies match only with 2.8.0 (section 7) | measured, US round 14 |
 | Compiler, JP disc | **Cygnus GCC `cygnus-2.7.2-970404`**, the SN Systems build for PS1 (old-gcc `gcc-2.7.2-cdk`), with the same flags and ASPSX 2.56 (section 5) | measured, 167 function pairs |
 | Not the compiler | GCC 2.6.3, 2.7.2 (they never split addresses); 2.91.66 and 2.95.2 (further from retail) | measured |
-| Optimization | **`-O3`** (`-O2 -finline-functions`). A file with one function compiles the same at `-O2` and `-O3`, so the sample did not decide it. The file layout decides it: in US `0x80014BAC`/`0x80013B54` and `0x80014FE8`/`0x80014E6C`, the rodata order is not the text order. GCC 2.8.1 `-O2` cannot make this, and `-O3` makes it (it writes small functions at the end of the file). `-O1` was further from retail | measured (round 1, `bounds` unit); the `Makefile` still uses `-O2`, which is correct for one-function files |
+| Optimization | **`-O3`** (`-O2 -finline-functions`). A file with one function compiles the same at `-O2` and `-O3`, so the sample did not decide it. The file layout decides it: in US `0x80014BAC`/`0x80013B54` and `0x80014FE8`/`0x80014E6C`, the rodata order is not the text order. GCC 2.8.1 `-O2` cannot make this, and `-O3` makes it (it writes small functions at the end of the file). `-O1` was further from retail | measured (round 1, `bounds` unit); the `Makefile` uses `-O3` for all C since 2026-12-25 ([`exe-files.md`](exe-files.md)) |
 | Small data | `-G0`: no `$gp`-based access in game code, and `gp=0` in both exe headers | measured |
 | Assembler | ASPSX, version 2.56 or later, for the game code. The US LZSS file needs 2.34 (section 6). 2.56 to 2.86 gave the same results; 2.21 and 2.34 were worse | measured, version open |
 | Division | No divide-by-zero traps. **Do not** pass `--expand-div` to `maspsx` | measured |
@@ -24,7 +24,7 @@ SHA-1 (section 4).
 The build line. The first byte-identical function confirmed it (section 4):
 
 ```
-cpp -P -undef -nostdinc  |  cc1 (GCC 2.8.0) -O2 -G0 -mcpu=3000 -mgas -msoft-float -fgnu-linker
+cpp -P -undef -nostdinc  |  cc1 (GCC 2.8.0) -O3 -G0 -mcpu=3000 -mgas -msoft-float -fgnu-linker
   ->  maspsx --aspsx-version=2.56  ->  as -EL -march=r3000 -mtune=r3000 -no-pad-sections -G0
 ```
 
@@ -183,7 +183,7 @@ overlays only.
 
 ## 4. The first byte-identical function
 
-US `0x8001A938` (26 words) is `src/main/8001A938.c`. The config puts it in
+US `0x8001A938` (26 words) was a C file of its own then (now in `src/main/80017F34.c`). The config put it in
 the split as a `c` segment between two `asm` segments. `make` builds the
 whole exe with it, and the result has the retail SHA-1
 (`d0e439bd5c4b85c906bb5635dbe9e3dba486c9db`). So the build line above makes

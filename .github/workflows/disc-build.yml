@@ -1,0 +1,45 @@
+# Build US and JP from the retail discs, on the owner's self-hosted runner.
+#
+# SECURITY. This repo is public, and this job runs on a personal computer.
+# - Never add pull_request, pull_request_target, workflow_run, issue_comment
+#   or another trigger that a person outside the project can start.
+# - Never upload an artifact or use a cache: the build folder holds game data.
+# - Never print the output of make: it can hold game data. Use tools/disc-build.sh.
+# The setup of the runner, and the settings that this needs: docs/disc-runner.md.
+name: disc build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One build at a time. A new push replaces a build that waits, not one that runs.
+concurrency:
+  group: disc-build
+  cancel-in-progress: false
+
+jobs:
+  disc-build:
+    name: Build both discs
+    # A push starts the build only if the repository variable DISC_RUNNER is "on".
+    # Without it, each push would wait 24 hours for a runner that does not exist,
+    # and then fail. A manual run does not need the variable.
+    if: >-
+      github.repository == 'kerokline/DragonSeeds' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || vars.DISC_RUNNER == 'on')
+    runs-on: [self-hosted, linux, x64, dragonseeds-disc]
+    timeout-minutes: 75
+    steps:
+      # Pinned to a commit, because a tag can move. This is v7.0.1.
+      # It removes build/ and asm/ of the last run (git clean -ffdx).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      # The .env file of the runner gives DS_DISCS, so no personal path is in git.
+      - name: Build US and JP, and check all 16 images
+        run: bash tools/disc-build.sh --clean

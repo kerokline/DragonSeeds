@@ -8,7 +8,7 @@ print `OK`.
 
 1. Read the function in `asm/us/`, its callers and its callees.
 2. Write the C in a file under `src/`. Make that range a `c` segment in
-   `config/slus_007.34.yaml` (example: `src/main/8001A938.c`).
+   `config/slus_007.34.yaml` (example: `src/main/80017F34.c`).
 3. Run `make`. A function that does not match changes the SHA-1, and the
    check fails.
 4. To see why, compare the compiler output (`build/us/src/<file>.s`) with
@@ -47,7 +47,7 @@ each lesson as a lead, not as a fact about this game.
 
 - **The pass rules probably carry over.** GCC 2.8.1 writes the same pass
   dumps as 2.7.2. Measured: `cc1 -dl -dg -dL -dS -dc -ds -dj` on
-  `src/main/8001A938.c` writes `.lreg`, `.greg`, `.loop`, `.sched`,
+  `src/main/80017F34.c` writes `.lreg`, `.greg`, `.loop`, `.sched`,
   `.combine`, `.cse` and `.jump`. The binary has no gcse pass, and it
   rejects `-fno-rerun-loop-opt`, as Frost found for 2.7.2.
 - **Global address lessons do not carry over directly.** GCC 2.7.2 writes

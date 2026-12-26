@@ -52,6 +52,7 @@ static char sBindNote[128];
 static SDL_Process *sChild;
 static SDL_IOStream *sChildText;
 static int sChildIsGame;
+static int sChildStarted; /* since the last step "wait" of the test */
 static char sLine[TEXT_ROOM], sChildMessage[TEXT_ROOM], sChildWork[128];
 static size_t sLineLength;
 static double sChildPart;
@@ -163,6 +164,7 @@ static void StartChild(const char *const *arguments, int isGame)
         Platform_Stop("The launcher cannot read the messages of the program that it started.");
     }
     sChildIsGame = isGame;
+    sChildStarted = 1;
     sChildMessage[0] = 0;
     sChildPart = 0;
     sLineLength = 0;
@@ -588,7 +590,8 @@ static void RulesPage(void)
                      "better one in the two games:", gUiQuiet) + 4;
     y = Ui_TextLines(MARGIN, y, PAGE_WIDTH, "- You can skip the logo, the demo battle and the ending.", gUiText);
     y = Ui_TextLines(MARGIN, y, PAGE_WIDTH, "- A dragon that you catch in the forest has a correct rank.", gUiText);
-    y = Ui_TextLines(MARGIN, y, PAGE_WIDTH, "- A lost title defense has three possible result texts.", gUiText) + 4;
+    y = Ui_TextLines(MARGIN, y, PAGE_WIDTH, "- A lost title defense has three possible result texts.", gUiText);
+    y = Ui_TextLines(MARGIN, y, PAGE_WIDTH, "- US: a pause during a trade does not stop the music.", gUiText) + 4;
     Ui_TextLines(MARGIN, y, PAGE_WIDTH, "Without them, the game plays as it does on your disc. A change starts with "
                  "the next game.", gUiQuiet);
 }
@@ -732,9 +735,11 @@ static void NextStep(void)
         }
         Ui_TestPick(rest);
     } else if (strcmp(line, "wait") == 0) {
-        if (sChild == NULL) {
-            StepFailed(line, "no program runs");
+        /* A short program can end before this step. */
+        if (sChild == NULL && !sChildStarted) {
+            StepFailed(line, "no program started");
         }
+        sChildStarted = 0;
         waits = 1;
         start = SDL_GetTicks();
     } else if (strncmp(line, "see ", 4) == 0) {

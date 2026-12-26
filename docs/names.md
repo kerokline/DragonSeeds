@@ -351,7 +351,7 @@ Exe:
 | `Snd_StopXa` | `0x8001A938` | read: sets the CD volume to 0 and gives the CD the pause command. |
 | `Snd_ResumeXa` | `0x80019060` | read: sets the CD volume and gives the CD the read command again, from the place where it stopped. |
 | `Snd_XaPositionCallback` | `0x8001B2E8` | read: `Snd_UpdateXa` gives it to the CD call. It stores the position in the track word that the end test reads. |
-| `Snd_UpdatePause` | `0x80014D7C` | read: when `gPadPaused` changes, stops all sound, or starts the parts that played before (bits of `0x8005AC48`). |
+| `Snd_UpdatePause` | `0x80014D7C` | measured (PCSX-Redux, 2026-12-25): when `gPadPaused` changes, stops all sound, or starts the parts that played before. `0x8005AC48` keeps the bits of `gSndActive` in the pause. |
 | `Snd_ApplyBgmVolume` | `0x8001A9A0` | read: sets the sequence volume and the CD volume from the music volume option. |
 | `Snd_ApplyOutputMode` | `0x8001AA58` | read: sets stereo (0) or mono (1) from the sound option. The options menu draws the word for each value. |
 | `Model_LoadDragon` | `0x8001B06C` | read: `(slot, species, form)`. Loads the file of a dragon and unpacks its model, its animations and its textures. |
@@ -435,7 +435,7 @@ Exe:
 | `gModelRots` | `0x80092028` | read: the rotation of each slot that `Model_Draw` applies. |
 | `gModelAnims` | `0x80093238` | read: animation, frame and length for each slot. |
 | `gCdReadPending` | `0x80051944` | read: set when a CD read starts, cleared when it is complete. |
-| `gSndActive` | `0x800884DC` | read: bit 0: the CD stream plays. Bit 1: the music sequence plays. US only. |
+| `gSndActive` | `0x800884DC` | measured (PCSX-Redux, 2026-12-25): bit 0: the game started a CD stream. Bit 1: the game started the music sequence. It holds the last order of the game and not the state of the sound. The two can differ ([`regions.md`](regions.md), "What `gSndActive` records"). US only. |
 | `gXaDone` | `0x800937C0` | read: 1 when the CD stream reached its end. The breeding effect and the first demo scene wait for it. |
 | `gCmStep` | `0x8008A76C` | read: The step word of CM (s16 step, s16 start flag). Only CM uses it. |
 | `gTmStep` | `0x8008A77C` | read: The step word of TM. |

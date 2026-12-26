@@ -89,7 +89,8 @@ pass. It tests the controllers and can stop the game with a menu
   battle effects stop when `gPadPaused` is not 0. Many of the small conditionals
   are only this test.
 - `Snd_UpdatePause` stops the sound and starts it again. `gSndActive` records
-  what played, so the sound functions have more statements on US.
+  what played, so the sound functions have more statements on US
+  ("What `gSndActive` records").
 - Each overlay loader writes `gPadCheckMode`, which tells the pause what to test.
 - `Card_RunLoadPanel` and `Card_RunSavePanel` keep the draw flags of the last
   frame in `gCardPanelFlags`, so the panel stays on the screen.
@@ -106,6 +107,54 @@ pass. It tests the controllers and can stop the game with a menu
 
 [`battle-systems.md`](battle-systems.md) has the modes. The demo battle has its own
 test for the buttons that stop it (`Battle_UpdateDemo`).
+
+### What `gSndActive` records
+
+Status: **measured** 2026-12-25 in PCSX-Redux on the US disc, with
+`tools/native/sound_state_record.lua`. The script compares `gSndActive`
+(`0x800884DC`) with the sequence in LIBSND, the notes that LIBSND starts, and the CD
+drive of the emulator. Six runs gave 4,902 samples, one each 15 vertical blanks: no
+input, `story-us`, `breeding-us`, and `trade-us` with and without a pause.
+
+Bit 0 is the CD stream, and bit 1 is the music. Each bit holds the last order of the
+game, and not the state of the sound. The two agree in these cases:
+
+- **A stream.** `Snd_PlayXa` sets bit 0. `Snd_StopXa` clears it, also when
+  `Snd_UpdateXa` finds the end of the stream (the prologue and the two words of the
+  breeding).
+- **The music.** `Snd_PlayBgm` sets bit 1. `Snd_PauseBgm` clears it.
+- **A pause.** It clears the two bits, and all sound stops. The return starts only the
+  parts that played: the stream, the music, or the two together.
+
+The music does not end by itself. `Snd_PlayBgm` is the only function that starts a new
+sequence, and it always asks for endless repeat (**read**).
+
+They differ in 706 samples:
+
+| Case | Flag | What plays | Samples |
+|---|---|---|---|
+| The opening movie | 0 | The movie has its own stream and does not use the `Snd_` functions | 97 |
+| A stream starts or stops | New value | The drive follows some vertical blanks later | 11 |
+| A fade-out of the music | Bit 1 clears when the fade starts | The music, until the fade ends. Then the sequence goes on with volume 0 | 16 |
+| The second prologue, after the demo battle | 3 | The stream only. `Title_Run` calls `Snd_ResumeBgm`, but the old fade-out in LIBSND is still on and sets the volume to 0 again | 438 |
+| After a pause in the exchange of a trade | 2 | Nothing | 144 |
+
+**The last case is a defect of the US game.** The exchange fades the music out, and bit 1
+clears. A pause then stops the sequence, and the return does not start it again. After
+the exchange, `Snd_FadeBgm` fades the music in and sets bit 1, but the sequence stays
+stopped. In the run, LIBSND started no note from there to the end of the trade screen.
+Without the pause, it started 1,128 notes there. The player hears only the sound
+effects. A second pause starts the music again. `Trade_Exchange` has the only
+fade-in of the game, so no other place has this defect (**read**).
+
+The script makes the pause: it writes "no controller" to `D_8005AC50` (`0x8005AC50`), and then
+presses START. No controller was removed in the emulator. The pause of START in the first battle
+(`story-us`) needs no write.
+
+**JP does not have the flag.** No JP code reads or writes it, because each use is in a US-only
+conditional (**read**). Only the pause of the full game reads it, and JP has no such
+pause. So the player of JP loses nothing more than that pause, and JP cannot have the
+defect of the trade.
 
 ## The option menu
 
@@ -142,7 +191,7 @@ and each x position differ in most functions that draw text.
 | Columns of the text box (`DLG_COLS`) | 19 | 13 |
 | Character grids for the entry of a name (`NAME_GRIDS`) | 1 | 3 |
 
-- `Text_DrawGlyph` ([source](../src/main/8001B490.c)) and `Text_DrawGlyphOt2`
+- `Text_DrawGlyph` ([source](../src/main/8001B3FC.c)) and `Text_DrawGlyphOt2`
   skip the code `0xFA0` on US, and draw codes from `0x5AD` 2 pixels lower. JP
   draws each code directly.
 - `Dlg_DrawText` gets a position in the text on JP, for a change of color. US
@@ -214,7 +263,8 @@ difference in what the game does.
 
 The owner decided (2026-12-25): the native build keeps the retail game of each
 disc, and it can also use the better form of a difference on the two discs. The
-player selects this in the launcher.
+player selects this in the launcher. A rule can also correct a defect of one disc
+(owner, 2026-12-25): `trade-music` is the first one.
 
 - **Original**: each disc plays as it did on the PS1.
 - **Recommended**: all rules of the table are on. This is the default of the
@@ -227,6 +277,7 @@ player selects this in the launcher.
 | `skip-demo` | Each button ends the demo battle | `Battle_UpdateDemo` | No change |
 | `skip-ending` | The confirm button goes to the poster, and START ends the scene | `Ending_Run` | No change |
 | `wdc-lines` | A lost title defense shows one of three lines. JP has the texts of all three | `Tournament_Run` | No change |
+| `trade-music` | A controller-disconnect pause during the exchange of a trade does not end the music | No change: JP has no such pause | `Trade_Exchange` |
 
 The confirm button is Circle on JP and Cross on US.
 
@@ -237,7 +288,7 @@ retail value and `RULE_DO` is nothing, so `make` still gives the retail bytes.
 original, so a compare with PCSX-Redux needs no option.
 
 **measured** (2026-12-25): `native/tests/rules_test.py` plays the same buttons with
-and without each rule on JP. On US, all rules together change no byte of the game
+and without each rule of JP, and with and without `trade-music` on US. On US, all rules together change no byte of the game
 objects in the menus. With the original rules, no picture of the 54 saved runs differs
 from PCSX-Redux outside the limits of the compare. [`DIVERGENCE.md`](DIVERGENCE.md) has the entry of each rule.
 

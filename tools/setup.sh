@@ -1,7 +1,8 @@
 #!/bin/sh
 # Fetch the pinned build tools and check each download's SHA-256.
 #
-#   sh tools/setup.sh
+#   sh tools/setup.sh           all tools
+#   sh tools/setup.sh native    only json-c and SDL3, for the native build
 #
 # Run it in WSL or Linux. The tools go to $DS_TOOLS, or by default to
 # ~/.local/share/dragonseeds/tools, on the Linux file system. Every pin is a
@@ -11,6 +12,15 @@
 # (docs/toolchain.md, "Pinning").
 set -eu
 cd "$(dirname "$0")/.."
+
+what=${1:-all}
+case $what in
+all | native) ;;
+*)
+	echo "setup: unknown argument: $what (use native, or nothing)" >&2
+	exit 1
+	;;
+esac
 
 TOOLS=${DS_TOOLS:-$HOME/.local/share/dragonseeds/tools}
 
@@ -121,6 +131,50 @@ fetch() {
 DL=$TOOLS/downloads
 mkdir -p "$DL"
 
+# --- json-c -------------------------------------------------------------------
+# A static library for the host, in $TOOLS/json-c. Release 0.19 has a call to
+# free memory inside assert(), so a release build frees no tree
+# (tools/patches/json-c-put.patch, upstream issue 1041). Upstream has the fix
+# after 0.19. Remove the patch when a release has it.
+if [ ! -f "$TOOLS/json-c/.tag" ] || [ "$(cat "$TOOLS/json-c/.tag")" != "$JSONC_TAG" ]; then
+	step "json-c ($JSONC_TAG)"
+	fetch "$JSONC_URL" "$JSONC_SHA256" "$DL/$JSONC_TAG.tar.gz"
+	rm -rf -- "${TOOLS:?}/json-c" "${TOOLS:?}/json-c-src"
+	mkdir -p "$TOOLS/json-c-src"
+	tar -xzf "$DL/$JSONC_TAG.tar.gz" -C "$TOOLS/json-c-src" --strip-components=1
+	patch -d "$TOOLS/json-c-src" -p1 <tools/patches/json-c-put.patch
+	cmake -S "$TOOLS/json-c-src" -B "$TOOLS/json-c-src/build" -DCMAKE_BUILD_TYPE=Release \
+		-DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF -DBUILD_APPS=OFF -DDISABLE_WERROR=ON \
+		-DCMAKE_INSTALL_PREFIX="$TOOLS/json-c" >/dev/null
+	cmake --build "$TOOLS/json-c-src/build" >/dev/null
+	cmake --install "$TOOLS/json-c-src/build" >/dev/null
+	echo "$JSONC_TAG" >"$TOOLS/json-c/.tag"
+fi
+
+# --- SDL3 ---------------------------------------------------------------------
+# A static library for the host, in $TOOLS/sdl3. SDL finds the headers of X11 and
+# Wayland itself. With none of them, SDL_UNIX_CONSOLE_BUILD lets the build go on:
+# the program then runs, but it cannot open a window. XTEST sends false input to other
+# programs, so we do not use it.
+if [ ! -f "$TOOLS/sdl3/.tag" ] || [ "$(cat "$TOOLS/sdl3/.tag")" != "$SDL3_VERSION" ]; then
+	step "SDL3 ($SDL3_VERSION)"
+	fetch "$SDL3_URL" "$SDL3_SHA256" "$DL/SDL3-$SDL3_VERSION.tar.gz"
+	rm -rf -- "${TOOLS:?}/sdl3" "${TOOLS:?}/sdl3-src"
+	mkdir -p "$TOOLS/sdl3-src"
+	tar -xzf "$DL/SDL3-$SDL3_VERSION.tar.gz" -C "$TOOLS/sdl3-src" --strip-components=1
+	cmake -S "$TOOLS/sdl3-src" -B "$TOOLS/sdl3-src/build" -DCMAKE_BUILD_TYPE=Release \
+		-DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF -DSDL_UNIX_CONSOLE_BUILD=ON -DSDL_X11_XTEST=OFF \
+		-DCMAKE_INSTALL_PREFIX="$TOOLS/sdl3" >/dev/null
+	cmake --build "$TOOLS/sdl3-src/build" --parallel "$(nproc)" >/dev/null
+	cmake --install "$TOOLS/sdl3-src/build" >/dev/null
+	echo "$SDL3_VERSION" >"$TOOLS/sdl3/.tag"
+fi
+
+if [ "$what" = native ]; then
+	step "done. json-c and SDL3 are in $TOOLS"
+	exit 0
+fi
+
 # --- GCC 2.8.1 ----------------------------------------------------------------
 if [ ! -x "$TOOLS/gcc-2.8.1/cc1" ]; then
 	step "GCC 2.8.1"
@@ -189,45 +243,6 @@ if ! grep -q 'l(?!ui' "$TOOLS/maspsx/maspsx/__init__.py"; then
 	patch -d "$TOOLS/maspsx" -p1 <tools/patches/maspsx-lui.patch
 fi
 extract_commit m2c "$M2C_URL" "$M2C_SHA256"
-
-# --- json-c -------------------------------------------------------------------
-# A static library for the host, in $TOOLS/json-c. Release 0.19 has a call to
-# free memory inside assert(), so a release build frees no tree
-# (tools/patches/json-c-put.patch, upstream issue 1041). Upstream has the fix
-# after 0.19. Remove the patch when a release has it.
-if [ ! -f "$TOOLS/json-c/.tag" ] || [ "$(cat "$TOOLS/json-c/.tag")" != "$JSONC_TAG" ]; then
-	step "json-c ($JSONC_TAG)"
-	fetch "$JSONC_URL" "$JSONC_SHA256" "$DL/$JSONC_TAG.tar.gz"
-	rm -rf -- "${TOOLS:?}/json-c" "${TOOLS:?}/json-c-src"
-	mkdir -p "$TOOLS/json-c-src"
-	tar -xzf "$DL/$JSONC_TAG.tar.gz" -C "$TOOLS/json-c-src" --strip-components=1
-	patch -d "$TOOLS/json-c-src" -p1 <tools/patches/json-c-put.patch
-	cmake -S "$TOOLS/json-c-src" -B "$TOOLS/json-c-src/build" -DCMAKE_BUILD_TYPE=Release \
-		-DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF -DBUILD_APPS=OFF -DDISABLE_WERROR=ON \
-		-DCMAKE_INSTALL_PREFIX="$TOOLS/json-c" >/dev/null
-	cmake --build "$TOOLS/json-c-src/build" >/dev/null
-	cmake --install "$TOOLS/json-c-src/build" >/dev/null
-	echo "$JSONC_TAG" >"$TOOLS/json-c/.tag"
-fi
-
-# --- SDL3 ---------------------------------------------------------------------
-# A static library for the host, in $TOOLS/sdl3. SDL finds the headers of X11 and
-# Wayland itself. With none of them, SDL_UNIX_CONSOLE_BUILD lets the build go on:
-# the program then runs, but it cannot open a window. XTEST sends false input to other
-# programs, so we do not use it.
-if [ ! -f "$TOOLS/sdl3/.tag" ] || [ "$(cat "$TOOLS/sdl3/.tag")" != "$SDL3_VERSION" ]; then
-	step "SDL3 ($SDL3_VERSION)"
-	fetch "$SDL3_URL" "$SDL3_SHA256" "$DL/SDL3-$SDL3_VERSION.tar.gz"
-	rm -rf -- "${TOOLS:?}/sdl3" "${TOOLS:?}/sdl3-src"
-	mkdir -p "$TOOLS/sdl3-src"
-	tar -xzf "$DL/SDL3-$SDL3_VERSION.tar.gz" -C "$TOOLS/sdl3-src" --strip-components=1
-	cmake -S "$TOOLS/sdl3-src" -B "$TOOLS/sdl3-src/build" -DCMAKE_BUILD_TYPE=Release \
-		-DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF -DSDL_UNIX_CONSOLE_BUILD=ON -DSDL_X11_XTEST=OFF \
-		-DCMAKE_INSTALL_PREFIX="$TOOLS/sdl3" >/dev/null
-	cmake --build "$TOOLS/sdl3-src/build" --parallel "$(nproc)" >/dev/null
-	cmake --install "$TOOLS/sdl3-src/build" >/dev/null
-	echo "$SDL3_VERSION" >"$TOOLS/sdl3/.tag"
-fi
 
 # --- Python environment -------------------------------------------------------
 if [ ! -x "$TOOLS/uv/uv" ]; then

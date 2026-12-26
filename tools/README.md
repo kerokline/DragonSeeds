@@ -6,14 +6,18 @@
 | `disc.py compare A B [--all]` | Compares two discs file by file. The boot exes are paired by role. |
 | `disc.py extract DISC FILE... --out DIR` | Copies files off a disc. Use an ignored `DIR` (`build/`). |
 | `battle_files.py DISC [--out FILE] [--unpack DIR]` | Reads each file of `CD/` and `DT/`, and catalogs the models, motions, effects and pictures ([`docs/battle-files.md`](../docs/battle-files.md)). It stops at a byte that it cannot explain. Write the output to `build/` only. |
+| `dt_files.py COMMAND DISC` | Reads the picture archives of `DT/`: `ls`, `compare` (two discs, entry by entry), `unpack` (TIM and PNG files), `font`, and `prove` (the decoder against the matched C) ([`docs/dt-files.md`](../docs/dt-files.md)). Write the pictures to `build/` only. |
 | `check-game-data.sh [--staged \| --history REV]` | Rejects game data in git: each binary file, splat output, generated data files, and text that holds a dump. The rules are in `check_game_data.py`. CI runs it on each commit of the history. The pre-commit hook runs it on staged files. It exits with 2 if it could not check. |
 | `check_game_data_test.py` | The tests of the game-data check. They need no disc. |
 | `codegen_fingerprint.py FILE [--raw --base ADDR] [--start A --end B]` | Counts how global addresses and divisions are compiled, to tell PS1 compilers apart (`docs/toolchain.md`). |
-| `setup.sh` | Fetches the pinned build tools and checks the SHA-256 of each download. It also applies `patches/maspsx-lui.patch` to maspsx, and runs `fix_cc1.py`. Runs in WSL or Linux. `make setup` runs it. |
+| `setup.sh [native]` | Fetches the pinned build tools and checks the SHA-256 of each download. With `native`, it gets only json-c and SDL3. It also applies `patches/maspsx-lui.patch` to maspsx, and runs `fix_cc1.py`. Runs in WSL or Linux. `make setup` runs it. |
 | `fix_cc1.py` | Corrects one fault in `cc1` of GCC 2.8.0 and 2.8.1 ([`docs/toolchain.md`](../docs/toolchain.md), section 9). `setup.sh` runs it. With `--check` it changes nothing, and the `Makefile` runs that before it compiles. |
 | `patches/` | Our patches for the pinned tools. `maspsx-lui.patch` makes maspsx keep a `nop` that ASPSX writes ([`docs/toolchain.md`](../docs/toolchain.md), section 8). |
+| `native-tests.sh` | Builds the native program in `build/native/ci` and runs the tests that need no disc. It fails if too few tests pass. CI runs it for each pull request (`.github/workflows/native.yml`). |
 | `requirements.txt` | The Python packages for the build, with exact versions and hashes. `setup.sh` installs them. |
 | `progress.py [--format yaml]` | Counts the matched functions and bytes in the built exe and in each `JOB/*.X` overlay. In the exe, game code and the PsyQ SDK are counted apart. Run it after `make` prints `OK`. The YAML form is the wiki's `_data/progress.yml`. |
+| `disc-build.sh [--clean] [us] [jp]` | Builds both discs, and fails unless all 8 images of each disc print `OK`. It prints no other output of `make`. `DS_DISCS` gives the folder of the discs ([`docs/disc-runner.md`](../docs/disc-runner.md)). |
+| `runner-guard.sh` | Refuses each job on the self-hosted runner that is not the disc build of `main` ([`docs/disc-runner.md`](../docs/disc-runner.md)). |
 | `publish-status.sh` | Runs `make`, and if the build matches, writes the progress to the wiki worktree and commits and pushes it when the counts changed. The `post-merge` hook runs it after you pull `main`. |
 | `glyphtext.py FILE`, or `--all DIR --out DIR` | Finds the glyph-code text tables of a US overlay and decodes them (`docs/text.md`). The output is game text: write it to `build/` only. |
 | `textxref.py OVERLAY [--by-func]` | Lists the functions that use each text table of a US overlay. Run it from the repo root after `make`. The output holds addresses only. |

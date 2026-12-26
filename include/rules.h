@@ -4,8 +4,8 @@
  * The rules of play that the player selects (docs/regions.md, "One set of rules").
  *
  * "Original" is the retail game of the disc: all rules are off. "Recommended" has the better
- * form of a thing that differs between the US and the JP disc, for the two discs. Each rule
- * is one such thing, and it has an entry in docs/DIVERGENCE.md.
+ * form of a thing that differs between the US and the JP disc, for the two discs, or it corrects
+ * a defect of one disc. Each rule is one such thing, and it has an entry in docs/DIVERGENCE.md.
  * native/platform/rule_select.c has the names of the rules for the option --rules.
  *
  *   x = RULE(RULE_WDC_LINES, Rng_Range(3) + 0x35, 0x35);    the first value with the rule
@@ -21,6 +21,7 @@ enum {
     RULE_SKIP_DEMO,     /* each button ends the demo battle, not only START */
     RULE_SKIP_ENDING,   /* the confirm button and START skip parts of the ending */
     RULE_WDC_LINES,     /* a lost WDC title defense has three possible lines, not one */
+    RULE_TRADE_MUSIC,   /* US: a pause during the exchange of a trade does not end the music */
     RULE_COUNT
 };
 

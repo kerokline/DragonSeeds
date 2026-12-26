@@ -5,8 +5,10 @@
 | [`STATUS.md`](STATUS.md) | What is true today. One table. |
 | [`HANDOFF.md`](HANDOFF.md) | What to do next, and traps. |
 | [`PLAN.md`](PLAN.md) | What we intend, and why. |
+| [`ideas.md`](ideas.md) | Ideas that nobody decided or scheduled. `HANDOFF.md` has the next work, and `PLAN.md` has the phases that we intend. An idea moves to one of them when the owner decides it. |
 | [`DIVERGENCE.md`](DIVERGENCE.md) | Each place where the native build does not do what the retail game does. |
 | [`battle-files.md`](battle-files.md) | The files of `CD/`: the models, the motions, the effects, and the catalog tool. |
+| [`dt-files.md`](dt-files.md) | The files of `DT/`: the archive format, the font, and the pictures that differ between the discs. |
 | [`breeding.md`](breeding.md) | How the species, the phrase and the name become the values of a new dragon. |
 | [`discs.md`](discs.md) | The retail discs: hashes, layout, US/JP differences. |
 | [`regions.md`](regions.md) | What the JP game and the US game do differently: play, pause, buttons, text, saves and numbers. |
@@ -22,6 +24,7 @@
 | [`native-plan.md`](native-plan.md) | The plan for the first native program: the milestones of step 3, the check of each one, and the open decisions. |
 | [`data-map.md`](data-map.md) | The inventory of all data objects on both discs: size, owner, type, address words. |
 | [`text-codec.md`](text-codec.md) | The codec that changes glyph codes to text and back with no loss, and its proof on both discs. |
+| [`disc-runner.md`](disc-runner.md) | The build of both discs on the owner's self-hosted runner: the script, the risks and the setup. |
 | [`toolchain.md`](toolchain.md) | The compiler, flags and SDK that built the game, and how that was measured. |
 | [`matching.md`](matching.md) | How to match a function, our lessons and traps, and where Frost's BoF3 lessons apply. |
 | [`refactor-targets.md`](refactor-targets.md) | Places where the matching C has a form that only steers the compiler. Each one is a place to look again. |

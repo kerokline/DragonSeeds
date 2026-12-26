@@ -178,6 +178,7 @@ def page_tests(t, version):
     home = t.path("steps")
     t.steps("a false step", home, "see No such text", FAILED_STEP, "the page does not have this text")
     t.steps("a widget that is not there", home, "press Jump\nsee Exit", FAILED_STEP, "does not have this widget")
+    t.steps("a wait for nothing", home, "wait", FAILED_STEP, "no program started")
     t.steps("no end", home, "end", FAILED_STEP, "the launcher did not end")
     t.steps("an early end", home, "press Exit\nsee Exit", FAILED_STEP, "the launcher ended before it")
     code, output = t.run("--home", home, "--window")
