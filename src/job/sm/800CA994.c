@@ -30,6 +30,7 @@ void JunkShop_DrawGearOffer(void) {
     gPanelBox.r = 0;
     gPanelBox.b = 0x96;
     off = ((gSave[0].unk238 >> 2) != 0) << 6;
+    WIDE_ANCHOR(WIDE_LEFT);
     for (i = 0; i < 2; i++) {
         gPanelBox.w = i * 32 + 0x68;
         t = (16 - gShopSlideFrame) * (gShopSlideFrame - 16);
@@ -73,4 +74,5 @@ void JunkShop_DrawGearOffer(void) {
         }
         GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 1);
     }
+    WIDE_ANCHOR(WIDE_CENTER);
 }

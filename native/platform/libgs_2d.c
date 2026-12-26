@@ -33,6 +33,19 @@ void Psx_GsSortFastSprite(GsSPRITE *sprite, GsOT *table, int priority);
 
 #define SCALE_ONE 0x1000
 
+static int sMove; /* the columns of Gs_MoveDrawing */
+
+void Gs_MoveDrawing(int columns)
+{
+    sMove = columns;
+}
+
+/* The place of the column 0 of the game in the drawing area. */
+static int Left(void)
+{
+    return gGs.position[0] + sMove;
+}
+
 /* The words of the next packet. The word 0 is its tag. */
 static unsigned int *NextPacket(void)
 {
@@ -111,8 +124,8 @@ void Psx_GsSortLine(GsLINE *line, GsOT *table, int priority)
     }
     packet[1] = ModeWord(line->attribute);
     packet[2] = ColorWord(0x40, line->attribute, line->r, line->g, line->b);
-    packet[3] = PlaceWord(line->x0 + gGs.position[0], line->y0 + gGs.position[1]);
-    packet[4] = PlaceWord(line->x1 + gGs.position[0], line->y1 + gGs.position[1]);
+    packet[3] = PlaceWord(line->x0 + Left(), line->y0 + gGs.position[1]);
+    packet[4] = PlaceWord(line->x1 + Left(), line->y1 + gGs.position[1]);
     EndPacket(table, priority, 4);
 }
 
@@ -126,7 +139,7 @@ void Psx_GsSortBoxFill(GsBOXF *box, GsOT *table, int priority)
     /* The library also has the type of a texture here. It has no effect on a box. */
     packet[1] = ModeWord(box->attribute) | (box->attribute >> 17 & 0x180);
     packet[2] = ColorWord(0x60, box->attribute, box->r, box->g, box->b);
-    packet[3] = PlaceWord(box->x + gGs.position[0], box->y + gGs.position[1]);
+    packet[3] = PlaceWord(box->x + Left(), box->y + gGs.position[1]);
     packet[4] = PlaceWord(box->w, box->h);
     EndPacket(table, priority, 4);
 }
@@ -148,7 +161,7 @@ void Psx_GsSortPoly(void *polygon, GsOT *table, int priority)
             packet[at] = from[at];
             at++;
         }
-        packet[at] = PlaceWord((int)(from[at] & 0xFFFF) + gGs.position[0], (int)(from[at] >> 16) + gGs.position[1]);
+        packet[at] = PlaceWord((int)(from[at] & 0xFFFF) + Left(), (int)(from[at] >> 16) + gGs.position[1]);
         at++;
         if (textured) {
             packet[at] = from[at];
@@ -167,10 +180,17 @@ static void SortRectangle(const GsSPRITE *sprite, int x, int y, GsOT *table, int
 
     packet[1] = SpriteModeWord(sprite);
     packet[2] = SpriteColorWord(0x64, sprite);
-    packet[3] = PlaceWord(x + gGs.position[0], y + gGs.position[1]);
+    packet[3] = PlaceWord(x + Left(), y + gGs.position[1]);
     packet[4] = TextureWord(sprite->u, sprite->v, ClutBits(sprite));
     packet[5] = PlaceWord(sprite->w, sprite->h);
     EndPacket(table, priority, 5);
+}
+
+static unsigned int ProjectCorner(const SVECTOR *corner)
+{
+    unsigned int place = Gte_Project(corner);
+
+    return PlaceWord((int)(place & 0xFFFF) + sMove, (int)(place >> 16));
 }
 
 /* A sprite with a scale, a rotation or a reversed side is a polygon with four corners.
@@ -219,13 +239,13 @@ static void SortTurned(const GsSPRITE *sprite, GsOT *table, int priority)
     }
     page = (sprite->tpage & 0x1Fu) << 16 | (attribute >> 1 & 0x1800000) | (attribute >> 7 & 0x600000);
     packet[1] = SpriteColorWord(0x2C, sprite);
-    packet[2] = Gte_Project(&corner[0]);
+    packet[2] = ProjectCorner(&corner[0]);
     packet[3] = TextureWord(left, top, ClutBits(sprite));
-    packet[4] = Gte_Project(&corner[1]);
+    packet[4] = ProjectCorner(&corner[1]);
     packet[5] = TextureWord(right, top, page);
-    packet[6] = Gte_Project(&corner[2]);
+    packet[6] = ProjectCorner(&corner[2]);
     packet[7] = TextureWord(left, bottom, 0);
-    packet[8] = Gte_Project(&corner[3]);
+    packet[8] = ProjectCorner(&corner[3]);
     packet[9] = TextureWord(right, bottom, 0);
     EndPacket(table, priority, 9);
 }

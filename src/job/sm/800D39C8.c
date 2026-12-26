@@ -17,6 +17,7 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
     s32 d;
     s16 y;
 
+    WIDE_ANCHOR(WIDE_RIGHT);
     for (i = 0; i < count; i++) {
         SetPolyFT4(&p);
         SetSemiTrans(&p, 0);
@@ -146,5 +147,6 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
 #endif
         gChoiceFrames++;
     }
+    WIDE_ANCHOR(WIDE_CENTER);
     return p.y3 - p.y0 == 0x18;
 }

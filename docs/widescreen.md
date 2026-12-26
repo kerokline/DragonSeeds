@@ -42,8 +42,9 @@ columns, with each ratio.
 - **A box over all of the picture goes over the sides too.** This is a rule of the GPU model. It covers the
   fades, the flash and the dim picture, with no change of the game C. A clear of the full width clears the
   sides.
-- **The sides are on only while `JOB/VS.X` is loaded** (`native/platform/wide.c`). The other scenes are
-  pictures of 320 columns, and some panels wait outside the picture. There the sides are black.
+- **The sides are on only while `JOB/VS.X` is loaded, and in the junk shop** (`native/platform/wide.c`). The
+  other scenes are pictures of 320 columns, and some panels wait outside the picture. There the sides are
+  black.
 - **The floor.** `Battle_DrawArena` (US `0x800C276C`) drops each floor quad outside the picture.
   `WIDE_COLUMNS` (`include/wide.h`) moves the two limits. It is 0 on the PS1.
 - **The background.** `Battle_DrawArenaStrip` (US `0x800C4318`) cuts its quads at the two edges. The retail
@@ -54,6 +55,41 @@ columns, with each ratio.
   we measured. Now the last line of the background goes on for 16 lines behind the floor, only in the sides
   (`WIDE_STRIP_MORE`). The near strip of arena 1 has the same. We saw no such space with 16:10 and 16:9.
 - The models and the effects need no change: they have no test of the left and the right edge.
+
+## The junk shop: persons, menus and texts at the edges
+
+**Decided (owner, 2026-12-26):** outside the battles, the persons, the menus and the texts go to the edges of
+the wide picture. The background stays 320 columns, and the sides behind them are black. No picture is
+changed or added. The junk shop is the trial.
+
+- **A scene asks for the sides in each pass.** `JunkShop_Run` (US `0x800CB25C`) has `WIDE_SCENE()`. In a pass
+  with no such call, the sides are off. So the map stays as it was.
+- **An anchor moves what the game draws next.** `WIDE_ANCHOR(WIDE_LEFT)` moves the lines, boxes, polygons and
+  sprites of LIBGS by the columns of one side (`Gs_MoveDrawing`, `native/platform/libgs_2d.c`). The numbers of
+  the game do not change, because the scenes test them: the shop waits for `gSprites[7].x == 0`.
+- **The program stops if an anchor stays set** at the end of a pass.
+- **A panel that comes in from its own edge needs nothing more.** It starts outside the wide picture, as it
+  starts outside the picture on the PS1.
+
+| Goes to the left | Goes to the right | Is wider |
+|---|---|---|
+| The dialogue and its arrow, the menu, the help for the buttons, the offered gear and its numbers, the old gear, the first item | The person, the money, YES and NO, the second item | The blue band of the dialogue |
+
+The weapon shop and other scenes use some of these functions too. The anchors do nothing there, because those
+scenes do not ask for the sides.
+
+`native/tests/wide_shops_test.py` compares each word for the GPU with 4:3 (2026-12-26, on Windows). The
+number of words is the same: 6,551,757 on US and 6,198,878 on JP. The words that differ are places, and each
+one moves by exactly one side: 39,647 to the left and 15,292 to the right on US, 21,487 and 10,356 on JP. The
+passes, their times, the sound calls and the memory card are the same. With 4:3, the file of `--media` for the
+US shops is the same as before this change, byte for byte.
+
+We looked at the junk shop with 16:9 on both discs, and with 21:9 on US: the dialogue, the menu, the offered
+gear, the two items, YES and NO, and the fades.
+
+**The fades.** The map keeps black sides when it fades to white, and the junk shop fades from white with its
+sides. So the sides change from black to white in one pass when the player goes in, and back when the player
+goes out.
 
 ## The size in the window
 
@@ -87,7 +123,8 @@ wide picture.
 
 ## Not done
 
+- The other scenes of the town, the home and the menus. The owner first looks at the junk shop.
 - The scene after a battle can start with a copy of the last picture (`MoveImage`, US `0x800BD314`). The
   copy has 320 columns, so the sides go black there.
 
-**Not checked.** The two sizes on a real screen, arena 2 with 21:9, the WDC before its last match, and most weapons and effects by eye. Nobody has played with it yet.
+**Not checked.** The gift and the title picture of the junk shop, by eye. The two sizes on a real screen, arena 2 with 21:9, the WDC before its last match, and most weapons and effects by eye. Nobody has played with it yet.

@@ -88,8 +88,10 @@ void JunkShop_SendHome(void) {
         }
         gPanelBox.y = -0x48;
         gPanelBox.w = gPanelBox.h = 0x68;
+        WIDE_ANCHOR(WIDE_LEFT);
         GsSortFastSprite(&gShopPictureSprite, &gOt2[gActiveBuffer], 1);
         GsSortBoxFill(&gPanelBox, &gOt2[gActiveBuffer], 1);
+        WIDE_ANCHOR(WIDE_CENTER);
     } else if (gSprites[7].x > 0) {
         if (gShopSlideStep < 16) {
             gShopSlideStep++;

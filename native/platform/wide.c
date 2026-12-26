@@ -7,6 +7,7 @@
 #include "gpu.h"
 #include "gs_state.h"
 #include "overlay.h"
+#include "platform.h"
 #include "wide.h"
 #include "wide_select.h"
 
@@ -26,18 +27,55 @@ void Psx_GsSortPoly(void *polygon, GsOT *table, int priority);
 
 static int sSelected;
 static int sNow;
+static int sIsBattle;
+static int sIsScene; /* a scene asked for the sides in this pass */
+static int sAnchor;
+
+static void SetSides(int isOn)
+{
+    int columns = isOn ? sSelected : 0;
+
+    /* Gpu_SetSides makes the sides black. */
+    if (columns != sNow) {
+        sNow = columns;
+        Gpu_SetSides(sNow);
+    }
+}
 
 /* The battles are the overlay VS. */
 static void OverlayChanged(const char *image)
 {
-    sNow = image != NULL && strcmp(image, "vs") == 0 ? sSelected : 0;
-    Gpu_SetSides(sNow);
+    sIsBattle = image != NULL && strcmp(image, "vs") == 0;
+    SetSides(sIsBattle);
+}
+
+/* The end of a pass of the main loop. The game then gives the GPU all that it drew in the pass. */
+static void PassEnds(void)
+{
+    if (sAnchor != WIDE_CENTER) {
+        Platform_Stop("A function did not set WIDE_CENTER before it ended.");
+    }
+    SetSides(sIsBattle || sIsScene);
+    sIsScene = 0;
+}
+
+void Wide_Scene(void)
+{
+    sIsScene = 1;
+    SetSides(1);
+}
+
+void Wide_Anchor(int side)
+{
+    sAnchor = side;
+    Gs_MoveDrawing(side * sNow);
 }
 
 void Wide_Select(int ratio)
 {
     sSelected = Wide_RatioColumns(ratio);
     Overlay_SetListener(OverlayChanged);
+    Gs_SetSwapListener(PassEnds);
 }
 
 int Wide_PictureColumns(void)

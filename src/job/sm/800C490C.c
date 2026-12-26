@@ -45,6 +45,7 @@ void Shop_DrawGearStats(s32 arg0) {
     /* REFACTOR(count): the copy of arg0 moves its register copy after
      * i = 0, as in retail. */
     id = arg0;
+    WIDE_ANCHOR(WIDE_LEFT);
     switch (gShopGearKind & 1) {
     case 0:
         for (; i < 3; i++) {
@@ -183,4 +184,5 @@ void Shop_DrawGearStats(s32 arg0) {
         Shop_DrawNumber(gShopReflectorStats[(u8)id].price / 4, LAST_X, 0xD0, 0x80);
         break;
     }
+    WIDE_ANCHOR(WIDE_CENTER);
 }

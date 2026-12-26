@@ -12,5 +12,7 @@ void Dlg_DrawNextIcon(void) {
     p->x = 8;
     p->y = 0x58;
     p->u = (gFrameCount * 2 & 0x10) - 0x20;
+    WIDE_ANCHOR(WIDE_LEFT);
     GsSortSprite(p, &gOt1[gActiveBuffer], 1);
+    WIDE_ANCHOR(WIDE_CENTER);
 }

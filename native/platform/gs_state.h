@@ -36,6 +36,12 @@ typedef struct {
 
 extern GsState gGs;
 
+/* Move the lines, boxes, polygons and sprites that come next by COLUMNS (wide.h). 0 is the PS1. */
+void Gs_MoveDrawing(int columns);
+
+/* A function that runs at the end of each GsSwapDispBuff. Null removes it. */
+void Gs_SetSwapListener(void (*listener)(void));
+
 /* Make the camera VIEW follow the system SUPER (GsSetRefView2, libgs_3d.c). */
 void Gs_FollowSystem(GsCOORDINATE2 *super);
 

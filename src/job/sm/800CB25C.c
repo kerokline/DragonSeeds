@@ -5,6 +5,7 @@ void JunkShop_RunStep(void);
 
 /* US 0x800CB25C */
 void JunkShop_Run(void) {
+    WIDE_SCENE();
     if (gSmScene.s.unk2 != 0) {
         gJunkShopStep = 0x80000000;
         gSmScene.s.unk2 = 0;

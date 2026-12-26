@@ -33,6 +33,8 @@ void JunkShop_DrawItems(void) {
 
     gPanelBox.w = 0x68;
     for (; i < 2; i++) {
+        /* The first item is at the left, and the second one at the right. */
+        WIDE_ANCHOR(i == 0 ? WIDE_LEFT : WIDE_RIGHT);
         gShopPictureSprite.x = gPanelBox.x =
             i * 0x98 + dir[i] * (gShopSlideFrame - 14) * (gShopSlideFrame - 14) - 0x80;
         if (gJunkItemsLeft - 1 == i || gJunkItemsLeft == 3) {
@@ -133,4 +135,5 @@ void JunkShop_DrawItems(void) {
             GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 1);
         }
     }
+    WIDE_ANCHOR(WIDE_CENTER);
 }

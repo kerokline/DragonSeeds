@@ -316,7 +316,9 @@ void JunkShop_UseItem(void) {
             Shop_SlideDistance(0, gShopSlideStep);
     } else if (gDlgTextDone != 0) {
         gDlgNextIconSprite.u = (gFrameCount * 2 & 0x10) - 0x20;
+        WIDE_ANCHOR(WIDE_LEFT);
         GsSortSprite(&gDlgNextIconSprite, &gOt2[gActiveBuffer], 1);
+        WIDE_ANCHOR(WIDE_CENTER);
     } else {
         return;
     }

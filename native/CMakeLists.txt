@@ -728,6 +728,8 @@ foreach(disc IN LISTS GAME_DISCS)
   if(${cue})
     add_test(NAME ${disc}-wide COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/wide_test.py" --version ${disc}
       --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/wide-${disc}")
+    add_test(NAME ${disc}-wide-shops COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/wide_shops_test.py" --version ${disc}
+      --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/wide-shops-${disc}")
   else()
     message(STATUS "No test ${disc}-wide: it needs -D${cue}=<file>")
   endif()

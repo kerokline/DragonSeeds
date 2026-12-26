@@ -115,6 +115,7 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         gDlgTextDone = 1;
         break;
     }
+    WIDE_ANCHOR(WIDE_LEFT);
     x = 0;
     col = x;
     y = 0;
@@ -168,4 +169,5 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             col = x;
         }
     }
+    WIDE_ANCHOR(WIDE_CENTER);
 }
