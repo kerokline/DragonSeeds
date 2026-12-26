@@ -1410,6 +1410,50 @@ Lessons:
   of references and the same life, so the lower number goes first. A plain form must
   change one of the two counts. None of about 170 did.
 
+### Round 19 (US and JP, 2026-12-26): `Portrait_Load` and `Battle_PlayRound`
+
+Status: **measured**, unless a line says other. Each form gives 0 differences on both discs,
+and `make` prints `OK` for all 16 images. This round removed three tag lines.
+
+| Old form | Real form | Where |
+|---|---|---|
+| An empty `do { } while (0);` before each `DrawSync`, with two names for the archive base and two for the entry pointer | Set the archive pointer again before each load: `arc = PS1_ADDR(0x80160000);`, then `(u8 *)PS1_ADDR(0x80160000) + arc[idx + 1]`. There is no second name and no loop. | Exe `0x80019130` |
+| A dead `h = 0;` at the end of a skipped block, so that the next test loads again | Two plain tests of `gFighterStatus[0].unk0`, with no local. The store in the skipped block must be a store to an array or a struct member (`gBattleCtx[8]`), not to a scalar. | `JOB/VS.X` `0x800BC248` |
+
+`Portrait_Load` (exe US `0x80019130`, JP `0x80018538`):
+
+- One cause explains both tags. The variable has a set before each load, so its life goes over
+  the loads. Retail has two registers for the base and two for the entry pointer. Loads 1 to 3 use
+  the later copies, and load 4 uses the first ones.
+- Two parts are necessary: the second set, and the constant as the base of the source address.
+  With one set of `arc`, the count is 43. With a set before each load and `(u8 *)arc` as the base, it is
+  also 43. Sets before loads 1 and 2 only give 0 too.
+- A local of a block or of a `static inline` helper gives 43 or more. About 75 forms with no loop (a
+  helper, a return value, an early return in the TIM part) gave no less. cse joins a copy that lives in
+  one load only.
+- Other files have the same statement in their loops: `base = PS1_ADDR(0x80160000);` before each
+  `Lzss_Decode` (`src/job/o1/8009D748.c`, `src/job/dm/800A55F8.c`). So the source form is
+  **inferred** from its neighbors, and not only from the count.
+- The round 17 cause (the code after the call) does not apply here.
+
+`Battle_PlayRound` (`JOB/VS.X` US `0x800BC248`, JP `0x800BA450`):
+
+- In round 14, the draft had `D_8008A9B8 = 1;`, a store to a scalar. The name `gBattleCtx[8]`
+  replaced it. Nobody compiled the plain form again after that.
+- A scalar store in that place (`*(s32 *)&gBattleCtx[8] = 1;`) gives 12 on US. That is the count of
+  round 14. On JP it gives 0, but there a scalar store to `gVibration[1]` gives 51.
+- The pass is **inferred** from `cse.c` (GCC 2.8.1). `true_dependence` says that a scalar at a fixed
+  address cannot change a struct member at a varying address. For a store to an array element, it cannot
+  say that, so cse forgets the value and the code loads it again.
+
+Lessons:
+
+- **Test the old tags again after a change of types.** A second name, or a scalar in place of
+  an array element, can be the only cause of a tag.
+- **Declare an object with its real type before you search for a form.** An `extern s32` in the middle
+  of an array gives the compiler alias facts that the source did not give.
+- **Put the set of the pointer in each copy of a block.** Pasted code sets it again each time.
+
 ## Porting to JP
 
 A US match is ported to JP with the same C file. Status: **measured**, JP

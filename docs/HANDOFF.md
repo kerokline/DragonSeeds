@@ -49,13 +49,14 @@ the result in the doc it belongs to.
        source before you trust a `combine.c` rule.
 3. **Remove rows from [`refactor-targets.md`](refactor-targets.md).** Round 17
    (2026-12-26) removed 4 tag lines, the join of the exe files removed one more, and the exe pass added
-   4 for second names that had a row but no tag. 100 remain. [`matching.md`](matching.md),
-   rounds 16 to 18, has the real forms: try them first on each row that is left. Next:
-   - The empty loop in `LoadTim` (exe `0x80019130`). It acts on the same
-     pass as the one that SM `0x800A32D4` had, so try the round 17 forms on the code
-     after each load. Not tried yet.
-   - The dead statement in VS `0x800BC248`. Those in SM `0x800CCD78` and
-     `0x800D6158` stay after two tries: read their rows first.
+   4 for second names that had a row but no tag. Round 19 removed 3. 97 remain. [`matching.md`](matching.md),
+   rounds 16 to 19, has the real forms: try them first on each row that is left. Next:
+   - Test each row again with the plain form first. The types of many objects changed after the tags
+     were written, and a type can make a tag useless (round 19, VS `0x800BC248`). A script can
+     do this for all rows.
+   - Exe `0x800187F4` sets `base` two times (`refactor-targets.md`). `Portrait_Load` needed the
+     same statement again before each load (round 19), so this one can be the source. Not tried yet.
+   - The dead statements in SM `0x800CCD78` and `0x800D6158` stay after two tries: read their rows first.
    - VS `0x8009FCE0` had its pass in round 18 (2026-12-26). The two local tables
      are initializers now. Two tags, three untagged forms and the four macros stay:
      read their rows first, because each has the forms that did not work.
