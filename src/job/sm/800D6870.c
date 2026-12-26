@@ -44,6 +44,7 @@ void Shop_DrawFace(Unk24 a, Unk24 b) {
     if (gFaceSilent != 0) {
         gFaceMouth = 2;
     } else if (gFaceMouth != 2) {
+        /* REFACTOR(view): a second name for gSprites[9]. With the member, 16 instructions differ. */
         D_800922B4.attribute = 0x01000000;
         D_800922B4.tpage = 0x19;
         D_800922B4.cx = 0x2C0;

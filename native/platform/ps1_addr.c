@@ -5,7 +5,7 @@
  *
  *   0x8010B000-0x801FFFFF  The RAM where the game loads files. 0x8010B000 is
  *                          the lowest fixed address in the data of the two
- *                          discs and in the game C (D_80051EF4 in
+ *                          discs and in the game C (gModelMeshes in
  *                          src/main/data.c). 0x80200000 is the end of the RAM.
  *   0x1F800000-0x1F8003FF  The scratchpad: 1 KB in the CPU.
  *

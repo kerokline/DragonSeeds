@@ -11,13 +11,13 @@ void Battle_InitLights(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        D_8008A9D8[i].vx = gBattleLights[i].vx;
-        D_8008A9D8[i].vy = gBattleLights[i].vy;
-        D_8008A9D8[i].vz = gBattleLights[i].vz;
-        D_8008A9D8[i].r = gBattleLights[i].r;
-        D_8008A9D8[i].g = gBattleLights[i].g;
-        D_8008A9D8[i].b = gBattleLights[i].b;
-        GsSetFlatLight(i, &D_8008A9D8[i]);
+        gLights[i].vx = gBattleLights[i].vx;
+        gLights[i].vy = gBattleLights[i].vy;
+        gLights[i].vz = gBattleLights[i].vz;
+        gLights[i].r = gBattleLights[i].r;
+        gLights[i].g = gBattleLights[i].g;
+        gLights[i].b = gBattleLights[i].b;
+        GsSetFlatLight(i, &gLights[i]);
     }
     GsSetAmbient(0x200, 0x200, 0x200);
     GsSetLightMode(1);

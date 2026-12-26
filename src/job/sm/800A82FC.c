@@ -120,7 +120,7 @@ void Save_Run(void) {
         gSaveStep++;
     case 1:
         gSaveMessages[0] = 0;
-        if (D_80092150 != 0) {
+        if (gChoiceBox.unk8 != 0) {
             if (gPadPressed & 0x5000) {
                 Snd_PlaySe(0);
                 D_8010D230[1]++;
@@ -202,7 +202,7 @@ void Save_Run(void) {
             gSaveMessages[0] = 7;
             gSaveMessages[1] = 0;
             SV_PANELS(0, 0)
-            if (D_80092150 != 0) {
+            if (gChoiceBox.unk8 != 0) {
                 if (gPadPressed & 0x5000) {
                     Snd_PlaySe(0);
                     D_8010D230[1]++;
@@ -249,7 +249,7 @@ void Save_Run(void) {
                 }
                 break;
             }
-            if (D_80092150 != 0) {
+            if (gChoiceBox.unk8 != 0) {
                 if (gPadPressed & 0x5000) {
                     Snd_PlaySe(0);
                     D_8010D230[1]++;
@@ -305,7 +305,7 @@ void Save_Run(void) {
         if (gCardPort[gSavePort].unk0 == 3) {
             break;
         }
-        if (D_80092150 != 0) {
+        if (gChoiceBox.unk8 != 0) {
             if (gPadPressed & 0x5000) {
                 Snd_PlaySe(0);
                 D_8010D230[1]++;

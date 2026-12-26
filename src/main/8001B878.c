@@ -53,8 +53,8 @@ void DmMode_Run(void) {
         gDmModeState.w = 0x10000;
         gMode.s.unk2 = 0;
     }
-    D_80093844 = D_800522F4[gDmModeState.s.unk0];
-    D_80093844();
+    gDmModeFunc = gDmModeFuncs[gDmModeState.s.unk0];
+    gDmModeFunc();
     if (gDmModeState.s.unk0 >= 2 && gDmModeState.s.unk0 < 6 && (gPadPressed & BUTTONS)) {
         gAttractSkip.attractSkip = 1;
     }
@@ -94,8 +94,8 @@ void StoryMode_Run(void) {
         gStoryState.w = 0x10000;
         gMode.s.unk2 = 0;
     }
-    D_80093848 = D_8005232C[gStoryState.s.unk0];
-    D_80093848();
+    gStoryModeFunc = gStoryModeFuncs[gStoryState.s.unk0];
+    gStoryModeFunc();
 }
 
 /* US 0x8001BA18 */
@@ -158,8 +158,8 @@ void VmMode_Run(void) {
         gVmModeState.w = 0x10000;
         gMode.s.unk2 = 0;
     }
-    D_80093850 = D_80052358[gVmModeState.s.unk0];
-    D_80093850();
+    gVmModeFunc = gVmModeFuncs[gVmModeState.s.unk0];
+    gVmModeFunc();
 }
 
 /* US 0x8001BBF0 */
@@ -200,8 +200,8 @@ void CmMode_Run(void) {
         gCmModeState.w = 0x10000;
         gMode.s.unk2 = 0;
     }
-    D_80093840 = D_8005236C[gCmModeState.s.unk0];
-    D_80093840();
+    gCmModeFunc = gCmModeFuncs[gCmModeState.s.unk0];
+    gCmModeFunc();
 }
 
 /* US 0x8001BCE0 */
@@ -241,8 +241,8 @@ void TmMode_Run(void) {
         gTmModeState.w = 0x10000;
         gMode.s.unk2 = 0;
     }
-    D_8009384C = D_80052380[gTmModeState.s.unk0];
-    D_8009384C();
+    gTmModeFunc = gTmModeFuncs[gTmModeState.s.unk0];
+    gTmModeFunc();
 }
 
 /* US 0x8001BF58 */

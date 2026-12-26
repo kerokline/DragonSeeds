@@ -77,7 +77,7 @@ discs.
 | `GsDrawOt` | `0x800379E0` | `GsDrawOtIO` | It calls `DrawOTag` |
 | `GsTMDdivF3L`, `GsTMDdivG3L`, `GsTMDdivTG3L` | `0x8003CA00`, `0x8003E0D0`, `0x8003EA50` | The `LFG` function of each | They call `RotAverageNclipColorCol3`, which has no fog |
 | `GsTMDdivF3LFG`, `GsTMDdivG3LFG`, `GsTMDdivTG3LFG` | `0x8003CD30`, `0x8003E310`, `0x8003ECD0` | The `L` function of each | They call a `RotAverageNclipColorDpq3` function, which has fog |
-| `GsSetWorkBase` | `0x80037EB0` | `GsSetNearClip`, `GsSetFarClip` | It sets `D_80097480`. The `GsSort` functions read the packet address from there |
+| `GsSetWorkBase` | `0x80037EB0` | `GsSetNearClip`, `GsSetFarClip` | It sets `GsOUT_PACKET_P`. The `GsSort` functions read the packet address from there |
 | `GsSortObject4` | `0x80039020` | `GsSortObject4J` | Its function table (`0x80059C0C`) has the draw functions at link time. **inferred**: the `J` function uses a table that the program fills |
 | `__nesf2` | `0x8001F690` | `__eqsf2` | The matched C of SM uses it, and the compiler writes this name for `!=` |
 | `_SsSetNrpnVabAttr15`, `17`, `18`, `19` | `0x80022940`, `0x800229A0`, `0x800229D0`, `0x80022A00` | The four are the same | **inferred** from the order. 0 to 14 come before them in order, and 16 has its own signature at its place |
@@ -411,12 +411,12 @@ data through a different symbol is not in it.
 | Symbol (US) | Library objects that use it | Game files |
 |---|---|---|
 | `gActiveBuffer` (`0x800972FC`) | LIBGS `GS_001`, `GS_002`, `GS_003`, `GS_010`, `GS_133` to `GS_135` | 173. The index of the active draw buffer |
-| `D_80097260`, `D_80097264` | LIBGS `GS_001`, `GS_002`, `GS_003`, `GS_010`, `GS_103`, `GS_127` | `src/main/80017F34.c` |
-| `D_80097278` | LIBGS `GS_003` | `src/main/80015388.c` |
-| `D_800972D8` | LIBGS `GS_001`, `GS_010` | `src/main/80015388.c` |
-| `D_80097480` | LIBGS `GS_124`, `OBJT2` and the `GsSort` objects | `src/main/80012F08.c`. The packet address that `GsSetWorkBase` sets |
-| `D_80094BE4` | LIBCD `C_002`, `C_011` | `src/job/dm/800A8468.c` |
-| `D_8005509C` | LIBGTE `FGO_01`, `FGO_02`, `FGO_03` | `src/job/vs/8009FCE0.c`. A table that the `RotMatrix` functions read |
+| `PSDBASEX`, `PSDBASEY` | LIBGS `GS_001`, `GS_002`, `GS_003`, `GS_010`, `GS_103`, `GS_127` | `src/main/80017F34.c` |
+| `GsDRAWENV` | LIBGS `GS_003` | `src/main/80015388.c` |
+| `GsDISPENV` | LIBGS `GS_001`, `GS_010` | `src/main/80015388.c` |
+| `GsOUT_PACKET_P` | LIBGS `GS_124`, `OBJT2` and the `GsSort` objects | `src/main/80012F08.c`. The packet address that `GsSetWorkBase` sets |
+| `StCdIntrFlag` | LIBCD `C_002`, `C_011` | `src/job/dm/800A8468.c` |
+| `rcossin_tbl` | LIBGTE `FGO_01`, `FGO_02`, `FGO_03` | `src/job/vs/8009FCE0.c`. A table that the `RotMatrix` functions read |
 
 ## Library code in `JOB/DM.X`
 

@@ -624,9 +624,9 @@ void Fx_DrawFighterEffects(s16 i) {
                     if (NOT_PAUSED) {
                         gFireShotAnglesY[i][K] += 0x50;
                     }
-                    SX = (u32)(D_8005509C[gFireShotAnglesX[i][K] & 0xFFF].c * C * T) >> 12;
+                    SX = (u32)(rcossin_tbl[gFireShotAnglesX[i][K] & 0xFFF].c * C * T) >> 12;
                     SZ = gShotTrailDepths[T];
-                    SY = (u32)(D_8005509C[gFireShotAnglesY[i][K] & 0xFFF].s * C * T) >> 13;
+                    SY = (u32)(rcossin_tbl[gFireShotAnglesY[i][K] & 0xFFF].s * C * T) >> 13;
                     if (gShotReturning[i] == 1) {
                         SZ = -SZ;
                     }
@@ -930,7 +930,7 @@ void Fx_DrawFighterEffects(s16 i) {
 #endif
                 s16 x_2d;
                 e2ang_2a = gChargeRingAngles[K] + gChargeRingTurns[i][K];
-                a_2d = *(s32 *)&D_8005509C[e2ang_2a & 0xFFF];
+                a_2d = *(s32 *)&rcossin_tbl[e2ang_2a & 0xFFF];
                 KS = a_2d >> 16;
 #ifdef VERSION_JP
                 c_2d = (s16)a_2d;
@@ -963,8 +963,8 @@ void Fx_DrawFighterEffects(s16 i) {
                 gFxVerts[1].vx = py_2d * KS >> 12;
                 gFxVerts[1].vy = py_2d * Q >> 12;
                 gFxVerts[1].vz = 0;
-                e2s_2a = D_8005509C[(e2ang_2a + 0x1E) & 0xFFF].c;
-                e2c_2a = D_8005509C[(e2ang_2a + 0x1E) & 0xFFF].s;
+                e2s_2a = rcossin_tbl[(e2ang_2a + 0x1E) & 0xFFF].c;
+                e2c_2a = rcossin_tbl[(e2ang_2a + 0x1E) & 0xFFF].s;
                 gFxVerts[2].vx = R_2D * e2s_2a >> 12;
                 gFxVerts[2].vy = R_2D * e2c_2a >> 12;
                 gFxVerts[2].vz = 0;
@@ -998,7 +998,7 @@ void Fx_DrawFighterEffects(s16 i) {
                 T = gFxChargeTimer[i];
                 for (K = 0; K < 16; K++) {
                     b_2a = gChargeRayAngles[K] + T * gChargeRaySpeeds[K];
-                    a_2f = *(s32 *)&D_8005509C[b_2a & 0xFFF];
+                    a_2f = *(s32 *)&rcossin_tbl[b_2a & 0xFFF];
                     gFxVerts[0].vx = 0;
                     gFxVerts[0].vy = 0;
                     gFxVerts[0].vz = 0;
@@ -1008,8 +1008,8 @@ void Fx_DrawFighterEffects(s16 i) {
                     Z = 0x12C;
                     gFxVerts[1].vz = Z;
                     b_2a += gChargeRayWidths[K];
-                    e2s_2b = D_8005509C[b_2a & 0xFFF].c;
-                    e2c_2b = D_8005509C[b_2a & 0xFFF].s;
+                    e2s_2b = rcossin_tbl[b_2a & 0xFFF].c;
+                    e2c_2b = rcossin_tbl[b_2a & 0xFFF].s;
                     W = 0x320;
                     gFxVerts[3].vz = Z;
                     gFxVerts[3].vx = e2s_2b * W >> 12;
@@ -1053,11 +1053,11 @@ e2_end:;
         s16 r_3a;
         POLY_FT4 *p_3a;
         if (gWaitFrame[i] == 0) {
-            if (D_8008D5E8[i] == 0) {
+            if (gModelPointCount[i] == 0) {
                 gWaitGroupMax[i] = 0;
                 goto e3end;
             }
-            T = 0x32 / D_8008D5E8[i];
+            T = 0x32 / gModelPointCount[i];
             if (T >= 10) {
                 T = 10;
             }
@@ -1069,20 +1069,20 @@ e2_end:;
         }
         Model_SetObjPos(obj, 0, 0, 0);
         if (gWaitFrame[i] > gWaitGroupCount[i] && gWaitGroupCount[i] < gWaitGroupMax[i]) {
-            K = gWaitGroupCount[i] * D_8008D5E8[i];
+            K = gWaitGroupCount[i] * gModelPointCount[i];
             Q = gWaitFrame[i] & 7;
-            for (T = 0; T < D_8008D5E8[i]; T++) {
-                gWaitPartX[i][K] = D_8008D030[i][D_8008D68C[i] + T];
-                gWaitPartY[i][K] = D_8008D210[i][D_8008D68C[i] + T];
-                gWaitPartZ[i][K] = D_8008D3F0[i][D_8008D68C[i] + T];
-                gWaitPartSpeedX[i][K] = D_8008C7E0[i][T].vx * gWaitPartStartScales[Q] >> 8;
-                gWaitPartSpeedY[i][K] = D_8008C7E0[i][T].vy * gWaitPartStartScales[Q] >> 8;
-                gWaitPartSpeedZ[i][K] = D_8008C7E0[i][T].vz * gWaitPartStartScales[Q] >> 8;
+            for (T = 0; T < gModelPointCount[i]; T++) {
+                gWaitPartX[i][K] = gModelPartX[i][gModelFirstPoint[i] + T];
+                gWaitPartY[i][K] = gModelPartY[i][gModelFirstPoint[i] + T];
+                gWaitPartZ[i][K] = gModelPartZ[i][gModelFirstPoint[i] + T];
+                gWaitPartSpeedX[i][K] = gModelPointDirs[i][T].vx * gWaitPartStartScales[Q] >> 8;
+                gWaitPartSpeedY[i][K] = gModelPointDirs[i][T].vy * gWaitPartStartScales[Q] >> 8;
+                gWaitPartSpeedZ[i][K] = gModelPointDirs[i][T].vz * gWaitPartStartScales[Q] >> 8;
                 K++;
             }
             gWaitGroupCount[i]++;
         }
-        w_3a = gWaitGroupCount[i] * D_8008D5E8[i];
+        w_3a = gWaitGroupCount[i] * gModelPointCount[i];
         for (K = 0; K < w_3a; K++) {
             if (NOT_PAUSED) {
                 gWaitPartX[i][K] += gWaitPartSpeedX[i][K] * gWaitPartSpeedScales[gWaitPartAges[i][K]] >> 8;
@@ -1094,13 +1094,13 @@ e2_end:;
             }
             if (gWaitPartAges[i][K] >= gWaitGroupMax[i]) {
                 a_3a = gWaitFrame[i] & 7;
-                n_3b = K - K / D_8008D5E8[i] * D_8008D5E8[i];
-                gWaitPartX[i][K] = D_8008D030[i][D_8008D68C[i] + n_3b];
-                gWaitPartY[i][K] = D_8008D210[i][D_8008D68C[i] + n_3b];
-                gWaitPartZ[i][K] = D_8008D3F0[i][D_8008D68C[i] + n_3b];
-                gWaitPartSpeedX[i][K] = D_8008C7E0[i][n_3b].vx * gWaitPartStartScales[a_3a] >> 8;
-                gWaitPartSpeedY[i][K] = D_8008C7E0[i][n_3b].vy * gWaitPartStartScales[a_3a] >> 8;
-                gWaitPartSpeedZ[i][K] = D_8008C7E0[i][n_3b].vz * gWaitPartStartScales[a_3a] >> 8;
+                n_3b = K - K / gModelPointCount[i] * gModelPointCount[i];
+                gWaitPartX[i][K] = gModelPartX[i][gModelFirstPoint[i] + n_3b];
+                gWaitPartY[i][K] = gModelPartY[i][gModelFirstPoint[i] + n_3b];
+                gWaitPartZ[i][K] = gModelPartZ[i][gModelFirstPoint[i] + n_3b];
+                gWaitPartSpeedX[i][K] = gModelPointDirs[i][n_3b].vx * gWaitPartStartScales[a_3a] >> 8;
+                gWaitPartSpeedY[i][K] = gModelPointDirs[i][n_3b].vy * gWaitPartStartScales[a_3a] >> 8;
+                gWaitPartSpeedZ[i][K] = gModelPointDirs[i][n_3b].vz * gWaitPartStartScales[a_3a] >> 8;
                 gWaitPartAges[i][K] = 0;
                 if (gWaitFrame[i] >= 0x1F) {
                     gWaitPartAges[i][K] = -1;
@@ -1469,9 +1469,9 @@ e2_end:;
                     if (NOT_PAUSED) {
                         gAquaShotAnglesY[i][K] += 0x50;
                     }
-                    SX = (u32)(D_8005509C[gAquaShotAnglesX[i][K] & 0xFFF].c * C * T) >> 12;
+                    SX = (u32)(rcossin_tbl[gAquaShotAnglesX[i][K] & 0xFFF].c * C * T) >> 12;
                     SZ = gShotTrailDepths[T];
-                    SY = (u32)(D_8005509C[gAquaShotAnglesY[i][K] & 0xFFF].s * C * T) >> 13;
+                    SY = (u32)(rcossin_tbl[gAquaShotAnglesY[i][K] & 0xFFF].s * C * T) >> 13;
                     if (gAquaShotReturning[i] == 1) {
                         SZ = -SZ;
                     }
@@ -1871,9 +1871,9 @@ e2_end:;
                     if (NOT_PAUSED) {
                         gStormShotAnglesY[i][K] += 0x50;
                     }
-                    SX = (u32)(D_8005509C[gStormShotAnglesX[i][K] & 0xFFF].c * C * T) >> 12;
+                    SX = (u32)(rcossin_tbl[gStormShotAnglesX[i][K] & 0xFFF].c * C * T) >> 12;
                     SZ = gStormShotTrailDepths[T];
-                    SY = (u32)(D_8005509C[gStormShotAnglesY[i][K] & 0xFFF].s * C * T) >> 13;
+                    SY = (u32)(rcossin_tbl[gStormShotAnglesY[i][K] & 0xFFF].s * C * T) >> 13;
                     if (gStormShotReturning[i] == 1) {
                         SZ = -SZ;
                     }
@@ -1981,16 +1981,16 @@ e2_end:;
                     gFxVerts[1].vz = zb_5a + 0x12C;
                 }
                 b_5c = gStormArcAngles[i][K] & 0xFFF;
-                x_5a = D_8005509C[b_5c].c;
-                y_5a = D_8005509C[b_5c].s;
+                x_5a = rcossin_tbl[b_5c].c;
+                y_5a = rcossin_tbl[b_5c].s;
                 gFxVerts[0].vx = R_5A * x_5a >> 10;
                 gFxVerts[1].vx = a_5f * x_5a >> 10;
                 h_5a = R_5A * y_5a;
                 gFxVerts[0].vy = h_5a >> 10;
                 gFxVerts[1].vy = a_5f * y_5a >> 10;
                 c_5d = (gStormArcAngles[i][K] + 0x334) & 0xFFF;
-                x_5b = D_8005509C[c_5d].c;
-                y_5b = D_8005509C[c_5d].s;
+                x_5b = rcossin_tbl[c_5d].c;
+                y_5b = rcossin_tbl[c_5d].s;
                 gFxVerts[2].vz = gFxVerts[0].vz;
                 gFxVerts[3].vz = gFxVerts[1].vz;
                 gFxVerts[2].vx = R_5A * x_5b >> 10;

@@ -748,7 +748,7 @@ extern u8 gTournamentArenas[44];
 #ifdef PSX
 #define WAGER_LOST_SPRITE(i) gSprites[13 + (i)]
 #elif defined(VERSION_JP)
-#define WAGER_LOST_SPRITE(i) ((GsSPRITE *)&D_80088500[0x34])[i]
+#define WAGER_LOST_SPRITE(i) ((GsSPRITE *)&gCdToc[0x34])[i]
 #else
 #define WAGER_LOST_SPRITE(i) ((GsSPRITE *)((u8 *)gCardFileInfo + 0x54))[i]
 #endif

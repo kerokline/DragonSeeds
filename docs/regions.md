@@ -147,7 +147,7 @@ Without the pause, it started 1,128 notes there. The player hears only the sound
 effects. A second pause starts the music again. `Trade_Exchange` has the only
 fade-in of the game, so no other place has this defect (**read**).
 
-The script makes the pause: it writes "no controller" to `D_8005AC50` (`0x8005AC50`), and then
+The script makes the pause: it writes "no controller" to `gPadTypes` (`0x8005AC50`), and then
 presses START. No controller was removed in the emulator. The pause of START in the first battle
 (`story-us`) needs no write.
 
@@ -158,7 +158,7 @@ defect of the trade.
 
 ## The option menu
 
-US has 6 pages and JP has 4 (`D_80052388`). The two pages of the button layouts,
+US has 6 pages and JP has 4 (`gOptMenuPageFuncs`). The two pages of the button layouts,
 `OptMenu_KeyPickPlayer` and `OptMenu_KeyConfig`, are on US only. The battle page
 and the sound page have a line to go back on US only. `OptMenu_Run`
 ([source](../src/main/8001BF7C.c)) and `OptMenu_Main`
@@ -240,7 +240,7 @@ The save of one disc does not have the layout of the other disc
 
 `ai.json` (8 objects) is also the same. The other groups were counted only.
 Most differences there are in the text, the names and the layout. Two sound
-objects also differ: `D_80051954` and `D_80051D74`.
+objects also differ: `gSeTones` and `gXaLengths`.
 
 ## The US-only functions
 

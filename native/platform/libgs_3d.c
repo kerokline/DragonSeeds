@@ -437,7 +437,7 @@ static void LinkPacket(const Drawing *drawing, const Layout *layout, unsigned in
 
 static void DrawPrimitive(const Drawing *drawing, const Layout *layout, const u8 *primitive)
 {
-    unsigned int *packet = (unsigned int *)(void *)D_80097480;
+    unsigned int *packet = (unsigned int *)(void *)GsOUT_PACKET_P;
     int lit = !(layout->code & CODE_NO_LIGHT) && drawing->mode != MODE_NO_LIGHT;
     int smooth = (layout->code & CODE_SMOOTH) != 0 || layout->gradation;
     u32 places[4], colors[4];
@@ -468,7 +468,7 @@ static void DrawPrimitive(const Drawing *drawing, const Layout *layout, const u8
         }
     }
     LinkPacket(drawing, layout, packet, count - 1);
-    D_80097480 = (u8 *)&packet[count];
+    GsOUT_PACKET_P = (u8 *)&packet[count];
 }
 
 /*

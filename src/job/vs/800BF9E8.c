@@ -23,36 +23,36 @@ void Fighter_InitModels(void) {
         tmd++;
         gModelPartCount = *tmd++;
         for (j = 0; j < gModelPartCount; j++) {
-            GsLinkObject4(tmd, &D_8008BB58[i][j], j);
+            GsLinkObject4(tmd, &gModelObjs[i][j], j);
         }
-        for (j = 0, o = D_8008BB58[i]; j <= gModelPartCount; j++) {
+        for (j = 0, o = gModelObjs[i]; j <= gModelPartCount; j++) {
             o->coord2 = &gModelPartCoords[i][j];
             o->attribute = 0x80000000;
             o++;
         }
         gFighterPartCounts[i] = gFighterModelData[i][2];
         for (j = 0; j < gFighterPartCounts[i]; j++) {
-            D_8008BB58[i][j].attribute &= 0x7FFFFFFF;
+            gModelObjs[i][j].attribute &= 0x7FFFFFFF;
         }
         if (gVirtualBattle == 1 && i == gVirtualBattle) {
-            D_8008BB58[i][j - 1].attribute = 0x80000000;
+            gModelObjs[i][j - 1].attribute = 0x80000000;
         }
         tmd = gWeaponModelData[i];
         tmd++;
         GsMapModelingData(tmd);
         /* REFACTOR(count): tmd is stepped in its own statement here and in the next two blocks. Each step is one more reference, and tmd then gets s1. */
         tmd += 2;
-        GsLinkObject4(tmd, &D_8008BB58[i][0], 0);
+        GsLinkObject4(tmd, &gModelObjs[i][0], 0);
         tmd = gWeaponModelData[i + 2];
         tmd++;
         GsMapModelingData(tmd);
         tmd += 2;
-        GsLinkObject4(tmd, &D_8008BB58[i][1], 0);
+        GsLinkObject4(tmd, &gModelObjs[i][1], 0);
         tmd = gReflectorModelData[i];
         tmd++;
         GsMapModelingData(tmd);
         tmd += 2;
-        GsLinkObject4(tmd, &D_8008BB58[i][2], 0);
+        GsLinkObject4(tmd, &gModelObjs[i][2], 0);
         gFighterAnim[i].unk0 = 0;
     }
     Fx_Init(0, PS1_ADDR(0x801A2000));

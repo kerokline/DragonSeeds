@@ -112,9 +112,9 @@ disc. No game object is in it.
 [`sdk.md`](sdk.md) and two more names:
 
 - `D_8009728E` (US). Only `Gfx_InitDisplay` (`src/main/80012F08.c`) writes it. It is between
-  library objects, `0x16` bytes after `D_80097278`. **inferred**: it is a field
-  of the library structure at `D_80097278`.
-- `D_80010000` (US). The library start code (LIBSN `SNMAIN`) uses the address
+  library objects, `0x16` bytes after `GsDRAWENV`. **inferred**: it is a field
+  of the library structure at `GsDRAWENV`.
+- `gBootPicturesFile` (US). The library start code (LIBSN `SNMAIN`) uses the address
   as a number. The object is game data.
 
 ## 3. Address words
@@ -161,7 +161,7 @@ each number in the RAM range with the same word of the JP twin.
 
 **Places with no label.** The address words of the US game data point to 653
 places inside an object. They are in 8 objects, and most are lists of short
-strings: `D_80010394` and `D_80010BB4` in the exe, `gNameChars` and
+strings: `gSeBankFileNames` and `gMemClearDebugFormat` in the exe, `gNameChars` and
 `gNameCharsBlank` in DM, and `gNameChars` and `gNameCharsBlank` in SM. Give each
 string its own object, or write the address as the object and an offset.
 
@@ -298,7 +298,7 @@ sufficient.
   has a pair. The JP filler objects have the owner `unclear`, because the
   JP rule for an object with no pair and no code is the place.
 - One name of the JP region map has no row now: `D_8009728E` at JP
-  `0x800931AE`. It is a place inside the library block `D_80097278`, and
+  `0x800931AE`. It is a place inside the library block `GsDRAWENV`, and
   `src/main/bss_jp.c` makes no label for it.
 - The US exe file stores the zeros of BSS. The JP file stops at `0x80060800`.
   `tools/pad_exe.py` writes the zeros that each file has (comments in
@@ -353,9 +353,9 @@ for SM, and the exe. The exe lane must own each declaration of an exe object.
 2. The four tables of SM with the weapon and reflector values, and
    `gRosterNames` (9,280 bytes). Their files declare different types.
 3. The string lists that 653 places point into (section 3).
-4. The five exe tables that point into the overlays: `D_800522F4`,
-   `D_8005232C`, `D_80052358`, `D_8005236C` and `D_80052380`. The step number of
-   a mode selects the entry. `D_8005232C` has functions of DM, O1 and SM. All
+4. The five exe tables that point into the overlays: `gDmModeFuncs`,
+   `gStoryModeFuncs`, `gVmModeFuncs`, `gCmModeFuncs` and `gTmModeFuncs`. The step number of
+   a mode selects the entry. `gStoryModeFuncs` has functions of DM, O1 and SM. All
    overlays load at one address, so an address alone does not name a function.
 5. The 4 definitions in the last column: `gOverlayBase` (`0x80010140`) (exe), `gBreedNameLists` and
    `D_80106590` (SM), and one in DM.

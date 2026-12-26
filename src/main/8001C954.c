@@ -38,12 +38,12 @@ void OptMenu_BattleConfig(void) {
     }
     for (i = 0; i < C954_FIRST; i++) {
         Tex_SetSprite(gOptMenuTex, &gSprites[i], 0, 0);
-        gSprites[i].x = D_8001188C[i].x;
-        gSprites[i].y = D_8001188C[i].y;
-        gSprites[i].w = D_8001188C[i].w;
-        gSprites[i].h = D_8001188C[i].h;
-        gSprites[i].u = D_8001188C[i].u;
-        gSprites[i].v = D_8001188C[i].v;
+        gSprites[i].x = gOptBattleRects[i].x;
+        gSprites[i].y = gOptBattleRects[i].y;
+        gSprites[i].w = gOptBattleRects[i].w;
+        gSprites[i].h = gOptBattleRects[i].h;
+        gSprites[i].u = gOptBattleRects[i].u;
+        gSprites[i].v = gOptBattleRects[i].v;
 #ifdef VERSION_JP
         if (i == 0) {
 #else
@@ -56,12 +56,12 @@ void OptMenu_BattleConfig(void) {
 #ifndef VERSION_JP
     for (i = 9; i < 12; i++) {
         Tex_SetSprite(gOptMenuTex, &gSprites[9], 0, 0);
-        gSprites[9].x = D_8001188C[i].x;
-        gSprites[9].y = D_8001188C[i].y;
-        gSprites[9].w = D_8001188C[i].w;
-        gSprites[9].h = D_8001188C[i].h;
-        gSprites[9].u = D_8001188C[i].u;
-        gSprites[9].v = D_8001188C[i].v;
+        gSprites[9].x = gOptBattleRects[i].x;
+        gSprites[9].y = gOptBattleRects[i].y;
+        gSprites[9].w = gOptBattleRects[i].w;
+        gSprites[9].h = gOptBattleRects[i].h;
+        gSprites[9].u = gOptBattleRects[i].u;
+        gSprites[9].v = gOptBattleRects[i].v;
         gSprites[9].cy += 2;
         GsSortFastSprite(&gSprites[9], &gOt0[gActiveBuffer], 2);
     }
@@ -149,12 +149,12 @@ void OptMenu_BattleConfig(void) {
     }
     for (i = 0; i < 5; i++) {
         Tex_SetSprite(gOptMenuTex, &gSprites[C954_SP], 0, 0);
-        gSprites[C954_SP].x = D_8001191C[i][C954_V3(i)].x;
-        gSprites[C954_SP].y = D_8001191C[i][0].y;
-        gSprites[C954_SP].w = D_8001191C[i][C954_V3(i)].w;
-        gSprites[C954_SP].h = D_8001191C[i][0].h;
-        gSprites[C954_SP].u = D_8001191C[i][C954_V3(i)].u;
-        gSprites[C954_SP].v = D_8001191C[i][C954_V3(i)].v;
+        gSprites[C954_SP].x = gOptBattleValueRects[i][C954_V3(i)].x;
+        gSprites[C954_SP].y = gOptBattleValueRects[i][0].y;
+        gSprites[C954_SP].w = gOptBattleValueRects[i][C954_V3(i)].w;
+        gSprites[C954_SP].h = gOptBattleValueRects[i][0].h;
+        gSprites[C954_SP].u = gOptBattleValueRects[i][C954_V3(i)].u;
+        gSprites[C954_SP].v = gOptBattleValueRects[i][C954_V3(i)].v;
         GsSortFastSprite(&gSprites[C954_SP], &gOt0[gActiveBuffer], 1);
     }
     {

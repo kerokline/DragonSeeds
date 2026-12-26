@@ -8,4 +8,4 @@
 #define DISC_DATA "main/data_trig.h"
 #include "disc_data.h"
 
-SinCos D_8005509C[4096] DISC_INIT(D_8005509C, LIBRARY);
+SinCos rcossin_tbl[4096] DISC_INIT(rcossin_tbl, LIBRARY);

@@ -107,7 +107,7 @@ function `Battle_RunFrame`.
 **Found for the next milestones.**
 
 - **Objects with no value.** The data objects and the library sine table
-  `D_8005509C` are zero now, and nothing tells it. Milestone 2 must fill
+  `rcossin_tbl` are zero now, and nothing tells it. Milestone 2 must fill
   them or stop. `gendata.py` does not write the sine table, because it is
   library data.
 - **Declarations that disagree.** A link with `-flto` reports 202 names: 142
@@ -181,10 +181,10 @@ python3 tools/native/nativedata.py check --version us --program build/native/gcc
 - **Fixed addresses.** `native/platform/ps1_addr.c` has host memory for PS1
   `0x8010B000`-`0x801FFFFF` and for the scratchpad, `0x1F800000`-`0x1F8003FF`.
   Each other address stops the program. `0x8010B000` is the lowest fixed
-  address in the data of both discs (`D_80051EF4[1]`). US `JOB/SM.X` ends at
+  address in the data of both discs (`gModelMeshes[1]`). US `JOB/SM.X` ends at
   `0x8010DFF0`, above that start. On PS1 the two uses share that RAM. On a
   host they do not, because the SM objects are host objects.
-- **The sine table.** `D_8005509C` (US `0x8005509C`, JP `0x800533F8`) is
+- **The sine table.** `rcossin_tbl` (US `0x8005509C`, JP `0x800533F8`) is
   library data that `src/job/vs/8009FCE0.c` reads. It is a data definition
   now, `src/main/data_trig.c`, with the tag `LIBRARY`. Its values come from
   the disc as for game data. The library data before it and after it stays
@@ -306,7 +306,7 @@ cmake --build build/native/gcc
   `Movie_Start` in `src/job/dm/800A6DF0.c:10`, and `Shot_Start` in
   `src/job/sm/800DB6F4.c`.
 - **A retail defect with no caller.** `Lzss_DecodeChunk`
-  (`src/main/80016B78.c`) does not end when `D_8008BAAD` is 1 and a stop flag
+  (`src/main/80016B78.c`) does not end when `gLzssClearPending` is 1 and a stop flag
   is set: its clear loop saves the wrong counter. No C calls the function.
   Read from the C, not measured.
 - **A second one.** The backward copy of `Mem_Move` (`src/main/800158AC.c`) does
@@ -466,7 +466,7 @@ ctest --test-dir build/native/gcc
 - **Not checked.** The time of a transfer to the sound memory: here it takes no
   frame. The native calls after the boot: the program stops before it loads a
   sound file, so only the test makes these calls.
-- `D_80093708`, the table that the game gives to `SsSetTableSize`, stays zero.
+- `gSeqTable`, the table that the game gives to `SsSetTableSize`, stays zero.
   The library keeps PS1 addresses in it. A compare of memory with the emulator
   (milestone 5) must leave it out.
 
@@ -513,7 +513,7 @@ ctest --test-dir build/native/gcc -R picture
   pixel of the VRAM at the end. The records stay in `build/` (CLAUDE.md, rule 1).
   Give their folder to CMake with
   `-DRECORDS=<folder>`.
-- **An object that was too small.** `D_800972D8` had the type `RECT` (8 bytes), and
+- **An object that was too small.** `GsDISPENV` had the type `RECT` (8 bytes), and
   `PutDispEnv` reads and writes 0x14 bytes there. On a host that write goes into
   the next object. The type is `DISPENV` now, and `src/main/80015388.c` still
   matches on both discs.
@@ -876,7 +876,7 @@ python3 tools/native/gpulog.py build/native/full-us.txt <the file of --gpu-log>
 - **Stops.** `DsPacket` with a command that is not a seek or `ReadS`, `ReadS` with a mode that
   has no sound, and a wait for the queue with the interrupts off.
 - **Not checked.** The time of a seek: the native drive needs none, and the emulator started
-  the sound 19 frames after the packet. A track that repeats (`D_80091DEC`): the prologue
+  the sound 19 frames after the packet. A track that repeats (`gXaLoop`): the prologue
   does not use it. The result of an error of the drive: the native drive gives no error.
 
 **Found for the next parts.**
@@ -1494,7 +1494,7 @@ build/native/gcc/dragon-seeds --data build/us/native/data --disc <cue> --input n
     later in the emulator. A trace of the pad buffers shows the cause: port 2 is one vertical
     blank late, and the driver lost one vertical blank before pass 2,392. That occurred in 1 of
     2,406 passes. Only the seed and the repeat counter of port 2 differ after it.
-  - Three words of `D_8005B2F8` in the JP trade, passes 1,100 and 1,101: they are after the last
+  - Three words of `gPacketAreas` in the JP trade, passes 1,100 and 1,101: they are after the last
     packet. LIBGS writes three texture words before it rejects a polygon. An old packet was
     there, so the tool read too far.
 - **The sanitizers** of clang (address and undefined) ran all six files to the end. They report
@@ -1536,7 +1536,7 @@ of each input file give the command.
 
 - **The 15 US objects are only time.** They are the same 15 as in the US team battle: the title
   menu waits for the card, and goes on one pass later here. The differences are at the passes 351
-  to 601. After them only the counter `D_8008A954` differs, by 1 in each pass.
+  to 601. After them only the counter `gPadPauseFrames` differs, by 1 in each pass.
 - **Two new rules in `state.py`** for the packet areas. The words that the game does not write are
   now known for `POLY_FT3`, `POLY_GT3` and `POLY_GT4` too, and only at a real tag. The codes 0x44
   to 0x47 and 0x54 to 0x57 are not commands, so the tool does not read too far there. The runs of

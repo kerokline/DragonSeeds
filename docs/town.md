@@ -211,7 +211,7 @@ code uses 100 for "back to the list".
 | 2 | The equip test. See "Who can equip what" | 3 (sound `0xA`) or 4 (sound 4) |
 | 3 | Does the equip and shows a box until any button (`0xF0F0`) | 100 |
 | 4 | Shows the refusal box until any button | 100 |
-| 5 | The sale. Shows a text line (`0x800E4EA4`) and the price, and a yes or no choice (`D_8010D230[5]`). It waits until `D_80092150` is not 0. OK on yes sells the item (sound 9). OK on no, or BACK, goes to 1 | 100 after a sale |
+| 5 | The sale. Shows a text line (`0x800E4EA4`) and the price, and a yes or no choice (`D_8010D230[5]`). It waits until `gChoiceBox.unk8` is not 0. OK on yes sells the item (sound 9). OK on no, or BACK, goes to 1 | 100 after a sale |
 
 When state 1 goes to 5, it calls `Dlg_ResetText()` and
 `Menu_ResetChoiceBox(0)`, and stores the price in `D_8010D230[14]`.

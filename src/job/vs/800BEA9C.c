@@ -71,17 +71,17 @@ void Battle_Init(void) {
     switch (gBattleSetup.unk2) {
     case 0:
         Snd_PlayXa(0x150000);
-        D_800938AC = 0x150000;
+        gBattleXaTrack = 0x150000;
         break;
     case 1:
-        D_800938AC = gBattleMusic[gBattleCtx[2]][gBattleCtx[3]];
-        Snd_PlayXa(D_800938AC);
+        gBattleXaTrack = gBattleMusic[gBattleCtx[2]][gBattleCtx[3]];
+        Snd_PlayXa(gBattleXaTrack);
         break;
     case 2:
     case 3:
         i = rand() & 3;
-        D_800938AC = gVersusMusic[i];
-        Snd_PlayXa(D_800938AC);
+        gBattleXaTrack = gVersusMusic[i];
+        Snd_PlayXa(gBattleXaTrack);
         break;
     }
     Battle_InitCoords();

@@ -4,11 +4,8 @@
 /* The JP exe has a shorter layout of this struct: the fields are 0x10
    lower, and an element is 0xD80 bytes, not 0x1000 (JP disc). */
 #ifdef VERSION_JP
-#define O1_SAVE gSave
 #define O1_TEXT_ARG 0x72
 #else
-/* O1 has no symbol for the array base; retail references 0x80084670 (base + 0x320). */
-#define O1_SAVE ((SaveData *)(D_80084670 - 0x320))
 #define O1_TEXT_ARG 0x82
 #endif
 
@@ -77,13 +74,13 @@ void Story_RunAfterBattle(void) {
             Tim_LoadAt(PS1_ADDR(0x80120000), D_8009E6AC[i].x, D_8009E6AC[i].y, D_8009E6AC[i].w, D_8009E6AC[i].h);
             DrawSync(0);
         }
-        Mem_Clear(O1_SAVE[0].unk320, O1_TEXT_ARG);
-        Mem_Clear(O1_SAVE[1].unk320, O1_TEXT_ARG);
-        O1_SAVE[0].unk228[0] = 0xC9;
-        O1_SAVE[0].unk228[1] = 1;
-        O1_SAVE[0].unk228[2] = 1;
-        O1_SAVE[0].unk228[3] = 6;
-        O1_SAVE[0].unk224 = 0xC8;
+        Mem_Clear(gSave[0].unk320, O1_TEXT_ARG);
+        Mem_Clear(gSave[1].unk320, O1_TEXT_ARG);
+        gSave[0].unk228[0] = 0xC9;
+        gSave[0].unk228[1] = 1;
+        gSave[0].unk228[2] = 1;
+        gSave[0].unk228[3] = 6;
+        gSave[0].unk224 = 0xC8;
         gStoryState.s.unk2 = 0;
     }
     switch (gStorySceneStep) {

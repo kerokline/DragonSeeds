@@ -3,7 +3,7 @@
 void Lzss_Init(void) {
     gLzssWork.chunk = 0xFF;
     gLzssWork.active = 0;
-    D_8008AA94 = 0;
-    D_8008BAAD = 1;
-    D_8008BAAE = 0;
+    gLzssCallback = 0;
+    gLzssClearPending = 1;
+    gLzssClearPos = 0;
 }

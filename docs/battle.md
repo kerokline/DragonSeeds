@@ -58,7 +58,7 @@ code calls it. The five exe battle states call it once each frame:
 | `gBattlePhaseFuncs` | `void (*[9])(void)` | The phase table | `.data`, 9 function addresses |
 | `gCurPhaseFunc` | `void (*)(void)` | The phase function of this frame | `Battle_RunFrame` |
 | `gBattleFlags` | `s32` | Flags. See the next table | |
-| `gBattleState` (`0x8008D610`) | `s32 [22]` (exe BSS) | Battle words. Index 2 is the distance. Index 21 (`D_8008D664`) is the step of phase 6 | `Battle_Init` (`0x800BEA9C`), `Battle_CmdAdvance` (`0x800BB788`), `Battle_End` |
+| `gBattleState` (`0x8008D610`) | `s32 [22]` (exe BSS) | Battle words. Index 2 is the distance. Index 21 is the step of phase 6 | `Battle_Init` (`0x800BEA9C`), `Battle_CmdAdvance` (`0x800BB788`), `Battle_End` |
 
 Bits of `gBattleFlags` that this pass read:
 
@@ -82,7 +82,7 @@ Bits of `gBattleFlags` that this pass read:
 | 3 | `Battle_EnterCommands` (`0x800BA3B4`) | yes | Not traced here. It has the jump table `0x8009E310` (5 cases). See `battle-systems.md` (command entry and the CPU) |
 | 4 | `Battle_ResolveRound` | yes | Resolves the turn (see "The turn"). Then phase 5 |
 | 5 | `Battle_PlayRound` | yes | Reads `gPendingDamage` (`0x800EDB38`) at `0x800BC4E4` and `0x800BC984`. See `battle-systems.md` (the round, where the damage is subtracted from the HP) |
-| 6 | `Battle_End` | yes | Runs one of 4 steps from `gBattleEndFuncs[D_8008D664]` (`gBattleEndFuncs` is `0x800C8E4C`) |
+| 6 | `Battle_End` | yes | Runs one of 4 steps from `gBattleEndFuncs[gBattleState[21]]` (`gBattleEndFuncs` is `0x800C8E4C`) |
 | 7 | `Battle_PauseMenu` | yes | The START menu. Opens the exe menu `OptMenu_Run` (`0x8001BF7C`), the menu that SM scene 7 opens. In battle mode 0 it opens the menu of the disconnect pause (`0x80014E48(0)`) and starts phase 8, with phase 3 as the phase to go back to |
 | 8 | `Battle_PadPause` (`0x800C46F4`) | yes | The disconnect pause. Calls `Pad_SetVibration` (`0x80015810`) four times, to stop both motors of both pads. `Battle_RunFrame` sets this phase while `gPadPaused` is not 0 |
 

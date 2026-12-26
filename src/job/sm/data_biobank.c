@@ -39,7 +39,7 @@ u8 gBreedPhraseAccepted DISC_INIT(gBreedPhraseAccepted, STATE);
 u16 gBreedPhraseSteps[3] DISC_INIT(gBreedPhraseSteps, MODE);
 u16 gBreedPhraseMasks[6] DISC_INIT(gBreedPhraseMasks, MODE);
 s16 gBreedPhraseLast[3] DISC_INIT(gBreedPhraseLast, MODE);
-/* The place of each choice in the texture. The bytes are those of D_8005228C
+/* The place of each choice in the texture. The bytes are those of gChoiceTextUv
    of the exe. */
 u16 gChoiceRects[4][4] DISC_INIT(gChoiceRects, SPRITE);
 u8 gTankFlashDir DISC_INIT(gTankFlashDir, STATE);

@@ -30,7 +30,7 @@ The mode is the s16 at `0x8008A780` (exe). The s16 after it
 its setup. The code writes both at one time, as `0x10000 + mode`.
 Each other state word in this doc has the same shape.
 
-The main loop (`0x80012F08`, matched) calls `D_8005186C[mode]` each
+The main loop (`0x80012F08`, matched) calls `gModeFuncs[mode]` each
 frame. The table has 8 entries:
 
 | Mode | Function (exe) | What it does |
@@ -84,7 +84,7 @@ the s16 `0x80084344` is not 0. These states are `0x8001B9A0` (DM),
 
 ## Mode 2: the DM table
 
-State word `0x8008A950`. Table `D_800522F4`, 14 entries:
+State word `0x8008A950`. Table `gDmModeFuncs`, 14 entries:
 
 | State | Function | What it is |
 |---|---|---|
@@ -141,7 +141,7 @@ only at the first start (read in `0x8009E908`, 2026-12-21).
 
 ## Mode 3: the story table
 
-State word `0x8008A960`. Table `D_8005232C`, 11 entries:
+State word `0x8008A960`. Table `gStoryModeFuncs`, 11 entries:
 
 | State | Function | What it is |
 |---|---|---|
@@ -164,9 +164,9 @@ A loaded game goes to the town map at once.
 
 | Mode | State word | Table | States |
 |---|---|---|---|
-| 4 | `0x8008A988` | `D_80052358` | 0 `0x8001BBC0` (`0x8008A998[0] = 0x10001`), 1 load `VM.X`, 2 VM `0x800A8698`, 3 load `VS.X`, 4 run the battle, then 1 |
-| 5 | `0x8008A94C` | `D_8005236C` | 0 `0x8001BCBC` (`0x8008A998[0] = 0x10001`), 1 load `CM.X`, 2 CM `0x800A1A94`, 3 load `VS.X`, 4 run the battle, then 1 |
-| 6 | `0x8008A970` | `D_80052380` | 0 load `TM.X`, 1 TM `0x800A61B0` |
+| 4 | `0x8008A988` | `gVmModeFuncs` | 0 `0x8001BBC0` (`0x8008A998[0] = 0x10001`), 1 load `VM.X`, 2 VM `0x800A8698`, 3 load `VS.X`, 4 run the battle, then 1 |
+| 5 | `0x8008A94C` | `gCmModeFuncs` | 0 `0x8001BCBC` (`0x8008A998[0] = 0x10001`), 1 load `CM.X`, 2 CM `0x800A1A94`, 3 load `VS.X`, 4 run the battle, then 1 |
+| 6 | `0x8008A970` | `gTmModeFuncs` | 0 load `TM.X`, 1 TM `0x800A61B0` |
 
 After each battle the exe loads the overlay again. The overlay's step 0
 then copies the step from `0x8008A998[0]`, so the overlay goes on where
@@ -182,8 +182,8 @@ To go back to the title, an overlay writes mode 2 and DM state 0
 ### 0x80015388: the pad update
 
 `Pad_Update`, proposed. A leaf, 102 instructions. The main loop calls it
-each frame with the two receive buffers `D_8008AA10` (port 1) and
-`D_8008AA10 + 0x22` (port 2). DM `0x800A6DF0` also calls it.
+each frame with the two receive buffers `gPadBuffers` (port 1) and
+`gPadBuffers + 0x22` (port 2). DM `0x800A6DF0` also calls it.
 
 For each port, when byte 0 of the buffer (the status) is 0, the held
 word is the inverted bytes 2 and 3 (`~(b2 << 8 | b3) & 0xFFFF`). When the

@@ -7,4 +7,4 @@
 #define DISC_DATA "main/data_menu.h"
 #include "disc_data.h"
 
-DISC_CONST SpriteRect D_800116D0[OPT_MENU_SPRITES] DISC_INIT(D_800116D0, SPRITE);
+DISC_CONST SpriteRect gOptMenuRects[OPT_MENU_SPRITES] DISC_INIT(gOptMenuRects, SPRITE);

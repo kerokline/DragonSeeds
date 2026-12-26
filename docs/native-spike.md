@@ -137,7 +137,7 @@ One symbol can be in more than one row:
 | Struct against another struct | 39 | 39 | `gWeaponStats` |
 | Array against one object, or other bounds | 31 | 29 | `gTeamResultCursor` |
 | Integer of another width | 20 | 20 | `gSave` |
-| **Pointer against integer** | 6 | 6 | `D_80051938` |
+| **Pointer against integer** | 6 | 6 | `gHostProbeFile` |
 
 The two "pointer against integer" rows are 64-bit defects. The caller cuts
 the pointer to 32 bits, or reads half of it.

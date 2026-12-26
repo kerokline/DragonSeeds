@@ -175,7 +175,7 @@ functions. JP alone cannot show these edges.
   | `8001B878.c` | `0x80093840`-`0x80093858` |
   | the file of `0x8001BF7C` | `0x80093870`-`0x800938B4` |
 
-  Some variables with one user are not in these blocks: `D_8005AC40`, `0x80084340`,
+  Some variables with one user are not in these blocks: `gXaCdMode`, `0x80084340`,
   `0x8008A998`, `0x80088690`, and two variables of LIBGS (`0x80097260`,
   `0x80097264`). In the first block, some variables have other users too. So
   this agrees with the edges, but it is not a proof.

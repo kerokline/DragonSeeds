@@ -35,14 +35,14 @@ void Movie_PlayLogo(void) {
 #ifdef VERSION_JP
         /* JP shows no text here and does not read the buttons. */
         RULE_DO(RULE_SKIP_LOGO,
-                Pad_SetupVibration(0, D_8008AA10);
-                Pad_SetupVibration(0x10, D_8008AA10 + 0x22);
-                Pad_Update(D_8008AA10, D_8008AA10 + 0x22););
+                Pad_SetupVibration(0, gPadBuffers);
+                Pad_SetupVibration(0x10, gPadBuffers + 0x22);
+                Pad_Update(gPadBuffers, gPadBuffers + 0x22););
         if (gMovieDone == 1 || RULE(RULE_SKIP_LOGO, gPadPressed & 0x820, 0)) {
 #else
-        Pad_SetupVibration(0, D_8008AA10);
-        Pad_SetupVibration(0x10, D_8008AA10 + 0x22);
-        Pad_Update(D_8008AA10, D_8008AA10 + 0x22);
+        Pad_SetupVibration(0, gPadBuffers);
+        Pad_SetupVibration(0x10, gPadBuffers + 0x22);
+        Pad_Update(gPadBuffers, gPadBuffers + 0x22);
         if ((gPadPressed & 0x840) || gMovieDone == 1) {
 #endif
             DrawSync(0);
@@ -58,7 +58,7 @@ void Movie_PlayLogo(void) {
             Movie_ShowFrame();
         }
         DrawSync(0);
-        GsDrawOt(&gOt0[D_8008A95C]);
+        GsDrawOt(&gOt0[gDrawBuffer]);
     }
     SsSetMVol(0x7F, 0x7F);
     SsSetSerialVol(0, 0x7F, 0x7F);

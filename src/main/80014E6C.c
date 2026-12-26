@@ -51,7 +51,7 @@ void Load_Dm(void) {
 #ifndef VERSION_JP
         gPadCheckMode = 0; /* JP does not set this. */
 #endif
-        File_Load(D_800100C0, PS1_ADDR(gOverlayBase));
+        File_Load(gDmFile, PS1_ADDR(gOverlayBase));
         gDmModeState.s.unk2 = 0;
     }
     if (File_ReadSync(1) == 0) {
@@ -72,7 +72,7 @@ void Load_O1(void) {
 #ifndef VERSION_JP
         gPadCheckMode = 1; /* JP does not set this flag. */
 #endif
-        File_Load(D_800100CC, PS1_ADDR(gOverlayBase));
+        File_Load(gO1File, PS1_ADDR(gOverlayBase));
         gStoryState.s.unk2 = 0;
     }
     if (File_ReadSync(1) == 0) {
@@ -92,12 +92,12 @@ void Load_Sm(void) {
 #ifndef VERSION_JP
         gPadCheckMode = 1; /* JP does not set this. */
 #endif
-        File_Load(D_800100D8, PS1_ADDR(gOverlayBase));
+        File_Load(gSmFile, PS1_ADDR(gOverlayBase));
         gStoryState.s.unk2 = 0;
     }
     if (File_ReadSync(1) == 0) {
         gStoryState.w = 0x10008;
-        printf(D_800100E4, gMode.w, 0x10008);
+        printf(gSmLoadedDebugFormat, gMode.w, 0x10008);
     }
 }
 
@@ -110,7 +110,7 @@ void Load_Vm(void) {
 #ifndef VERSION_JP
         gPadCheckMode = 2; /* JP does not set this. */
 #endif
-        File_Load(D_800100F4, PS1_ADDR(gOverlayBase));
+        File_Load(gVmFile, PS1_ADDR(gOverlayBase));
         gVmModeState.s.unk2 = 0;
     }
     if (File_ReadSync(1) == 0) {
@@ -127,7 +127,7 @@ void Load_Cm(void) {
 #ifndef VERSION_JP
         gPadCheckMode = 3; /* JP does not set this. */
 #endif
-        File_Load(D_80010100, PS1_ADDR(gOverlayBase));
+        File_Load(gCmFile, PS1_ADDR(gOverlayBase));
         gCmModeState.s.unk2 = 0;
     }
     if (File_ReadSync(1) == 0) {
@@ -144,7 +144,7 @@ void Load_Tm(void) {
 #ifndef VERSION_JP
         gPadCheckMode = 4; /* JP does not set this. */
 #endif
-        File_Load(D_8001010C, PS1_ADDR(gOverlayBase));
+        File_Load(gTmFile, PS1_ADDR(gOverlayBase));
         gTmModeState.s.unk2 = 0;
     }
     if (File_ReadSync(1) == 0) {
@@ -160,7 +160,7 @@ s32 Load_Vs(void) {
         if (File_ReadSync(1) != 0) {
             return ok;
         }
-        File_Load(D_80010118, PS1_ADDR(gOverlayBase));
+        File_Load(gVsFile, PS1_ADDR(gOverlayBase));
         gVsLoadPending = 0;
     }
     if (File_ReadSync(1) == 0) {

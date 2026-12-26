@@ -250,8 +250,8 @@ static void CheckFrames(void)
     Expect("the active buffer", (unsigned int)Psx_GsGetActiveBuff(), 1);
     Expect("the display after GsSwapDispBuff", (unsigned int)display->on, 1);
     Expect("the x of the display", (unsigned int)display->x, 0);
-    Expect("the x of the drawing offset", (unsigned int)D_80097278.ofs[0], 480);
-    Expect("the y of the clip area", (unsigned int)D_80097278.clip.y, 240);
+    Expect("the x of the drawing offset", (unsigned int)GsDRAWENV.ofs[0], 480);
+    Expect("the y of the clip area", (unsigned int)GsDRAWENV.clip.y, 240);
     Psx_GsClearOt(0, 0, &table);
     Psx_GsSortClear(0xFF, 0, 0, &table);
     Psx_GsDrawOt(&table);
@@ -685,10 +685,10 @@ static void CompareState(void)
         int size;
         int skip;
     } objects[] = {
-        { "env", &D_80097278, 0x5C, -1 },
-        { "disp", &D_800972D8, 0x14, -1 },
-        { "bufferX", D_80097260, 4, -1 },
-        { "bufferY", D_80097264, 4, -1 },
+        { "env", &GsDRAWENV, 0x5C, -1 },
+        { "disp", &GsDISPENV, 0x14, -1 },
+        { "bufferX", PSDBASEX, 4, -1 },
+        { "bufferY", PSDBASEY, 4, -1 },
         { "packetX", gGs.packetX, 4, -1 },
         { "packetY", gGs.packetY, 4, -1 },
         { "origin", gGs.origin, 4, -1 },
@@ -1141,7 +1141,7 @@ static void CheckSort(const char *path)
         case 'l': Psx_GsSortLine(object, &table, 0); break;
         default: Psx_GsSortPoly(object, &table, 0); break;
         }
-        count = (int)((unsigned int *)(void *)D_80097480 - work);
+        count = (int)((unsigned int *)(void *)GsOUT_PACKET_P - work);
         for (i = 1; NextWord(&text, &word); i++) {
             if (i < count) {
                 Expect("a word of a packet", work[i], word);

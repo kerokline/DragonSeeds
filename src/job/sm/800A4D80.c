@@ -265,7 +265,7 @@ void ReflectorStorage_Run(void) {
             Snd_PlaySe(0);
             D_8010D230[5]++;
         } else {
-            if (D_80092150 != 0) {
+            if (gChoiceBox.unk8 != 0) {
                 if (gPadPressed & SM_PAD_OK) {
                     if (D_8010D230[5] == 0) {
                         Snd_PlaySe(9);

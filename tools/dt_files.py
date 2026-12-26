@@ -259,8 +259,8 @@ HARNESS = r'''
 #include "exe.h"
 #include <stdio.h>
 #include <stdlib.h>
-s32 gLzssRemaining; u32 D_8008AA84; u8 *D_8008AA88, *gLzssDest, *D_8008AA90;
-LzssWork gLzssWork; u8 D_8008BAAD; u16 D_8008BAAE;
+s32 gLzssRemaining; u32 gLzssFlags; u8 *gLzssSrc, *gLzssDest, *gLzssStop;
+LzssWork gLzssWork; u8 gLzssClearPending; u16 gLzssClearPos;
 u8 Lzss_Decode(s32 *, u8 *, u8 *);
 /* Input: the blocks, each with its own size word. Output: a size, then the bytes. */
 int main(void) {

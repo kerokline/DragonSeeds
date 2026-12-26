@@ -370,7 +370,7 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 - VS has no glyph text and no library data.
 - `gBattleDragonFiles` has 220 pointers: 20 rows of 11. `gArenaFiles` has 4. Each one
   goes to the start of a string in `gModelFileNames`. The strings are the names of
-  model files, and the exe has the same list in `D_80010BC4`.
+  model files, and the exe has the same list in `gDragonFileNames`.
 - `gShotLargeMeshes` has 6 meshes. Their pointers go to the points, the faces and the
   counts. A mesh with no faces of one type has a null pointer.
 - 10 words are fixed PS1 addresses: `gFighterMotionData`, `gWeaponModelData`,
@@ -456,13 +456,13 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 - On US, C jump tables are between the `.rodata` parts. On JP, some of the parts
   are together, and the same six files are correct.
 - The compiler wrote the strings of each name table together. So each table has
-  one object for all its names: `D_80010394`, `D_800109FC`, `D_80010AEC` and
-  `D_80010BC4`. Each of their 298 strings is the target of a pointer.
+  one object for all its names: `gSeBankFileNames`, `gBgmFileNames`, `gXaFileNames` and
+  `gDragonFileNames`. Each of their 298 strings is the target of a pointer.
 - `gDragonFiles` is a table of 20 by 11 pointers to file names. `Model_LoadDragon`
   gives a word of it to `File_Load`.
 - `gOverlayBase` (`0x80010140`) is the load address of the overlays. It stays an `s32`, and
   `gendata.py` prints its warning.
-- `D_80051948` is a parameter of 4 bytes. The two pointers after it are another
+- `gCdReadMode` is a parameter of 4 bytes. The two pointers after it are another
   object, `D_8005194C`. No C reads that object.
 - The names of the overlay functions are in
   `config/overlay_funcs.symbol_addrs.<version>.txt`. Only the exe config lists
@@ -523,7 +523,7 @@ at the end of this section.
   `gFade`. On PS1 they have the assembly names `gFade+6`, `gFade+12` and
   `gFade+16`. On a host they are macros for the members. Only `Fade_Update`
   uses them ([`refactor-targets.md`](refactor-targets.md)).
-- `D_8005B2F8` and `D_8006FB18` are one object now, `D_8005B2F8[2][0x14820]`:
+- `gPacketAreas` and `D_8006FB18` are one object now, `gPacketAreas[2][0x14820]`:
   one packet area for each frame buffer. `Game_Main` and `Gfx_InitOts`
   changed, and they match.
 - The proof is the address of each object: `nm` of the US ELF against
@@ -537,22 +537,22 @@ at the end of this section.
 
 **Weak evidence, to check by a person (US addresses):**
 
-- `D_800864A0[0x2004]`: the length is the distance to the next object. The C
+- `gCdFileTable[0x2004]`: the length is the distance to the next object. The C
   loads `DRATOC.TBL` there (4,920 bytes on US, 4,930 on JP).
-- `D_80092068[4]`: the C uses `[0]` and `[1]`. The distance is `0x10` on both
+- `gModelObjCounts[4]`: the C uses `[0]` and `[1]`. The distance is `0x10` on both
   discs.
-- `D_8005AC40[4]`: on JP a library label is 4 bytes after it. On US the length
+- `gXaCdMode[4]`: on JP a library label is 4 bytes after it. On US the length
   could be 8, without `gUnused_8005AC44`.
-- `D_8009D6E0[SHOT_OBJS]`: the model file gives the count, and the loop has no
+- `gShotObjs[SHOT_OBJS]`: the model file gives the count, and the loop has no
   limit check. The next object permits 2 on US. JP has space for 100.
 - `gTextures[20]`: from the distance on US only. On JP the next object is
   `0x20` bytes after its end.
 - `gReflectorShopStock[7]`: from the use only. `gWeaponShopStock[6]` is at `4n` on JP, so it
   has less than 8 bytes.
-- `D_8008C8B0[60]`: no C gives 60. The distance is `0x780` on both discs, and
+- `gPoseMatrices[60]`: no C gives 60. The distance is `0x780` on both discs, and
   three tables near it have 60.
-- `D_8009D678`, `D_8009D708` and `D_8009D710` are `s16[4]`, and the C uses
-  three elements. `D_8009D708` is at a multiple of 8 on both discs, where an
+- `gShotSteps`, `gShotEnd` and `gShotStart` are `s16[4]`, and the C uses
+  three elements. `gShotEnd` is at a multiple of 8 on both discs, where an
   object of 6 bytes would start 4 bytes earlier. The other two follow by
   analogy.
 
@@ -596,7 +596,7 @@ at the end of this section.
   time each, and no library label. A link of a full native JP set is not
   tested.
 - The 8 JP objects that had no owner in [`data-map.md`](data-map.md) are
-  explained. Seven are places inside `D_8005B2F8`, `gLzssWork`, `D_800864A0`
+  explained. Seven are places inside `gPacketAreas`, `gLzssWork`, `gCdFileTable`
   and `gSeqIds` (`0x800922E8`). The last, JP `0x8005AC58`, is in the library range and
   stays asm. No JP asm refers to it.
 
@@ -735,7 +735,7 @@ result.
 
 - With `s32` in place of the pointers of `gDragonFiles`, the tool gave the warning
   "It is an address" for all 220 words, on both discs. It also found the two
-  addresses in the `u8` array `D_80051948`.
+  addresses in the `u8` array `gCdReadMode`.
 - A pointer from an overlay to the exe has no real example. A test with a
   declaration that the game does not have gave the correct names on both discs.
 - The tool reads `include/exe.h` and `include/psyq.h` of the exe lane. The sizes
@@ -1072,8 +1072,8 @@ and the Cygnus compiler gave the same 200,000 bytes for both, in less than
 - A structure copy from a string needs an object with a struct type
   (`NameString` in DM). A `char` array needs a cast.
 - An `extern` array with rows of a fixed length can be wrong on one disc.
-  `D_800117C0` of the exe has 1 row of 10 on US and 2 rows of 6 on JP.
-- A `.rodata` object of the map can hold two strings. `D_80010000` was one
+  `gOptMainRects` of the exe has 1 row of 10 on US and 2 rows of 6 on JP.
+- A `.rodata` object of the map can hold two strings. `gBootPicturesFile` was one
   object of `0x18` bytes, and on US it is two strings.
 - `gendata.py` reads the address of an `IN_IMAGE` function from the map of
   its overlay. The function must be in that map on both discs.

@@ -99,11 +99,11 @@ void Nursery_ShowDragon(void) {
                 }
             }
         }
-        D_80092158[0].len = 1;
-        D_80092158[0].code = 0xE1000000;
-        D_80092158[1].len = 1;
-        D_80092158[1].code = 0xE1000000;
-        AddPrim(gOt0[gActiveBuffer].org + 4, &D_80092158[gActiveBuffer],
+        gTpagePackets[0].len = 1;
+        gTpagePackets[0].code = 0xE1000000;
+        gTpagePackets[1].len = 1;
+        gTpagePackets[1].code = 0xE1000000;
+        AddPrim(gOt0[gActiveBuffer].org + 4, &gTpagePackets[gActiveBuffer],
                       rec);
         SetPolyFT4(&gNurseryShowPoly);
         SetSemiTrans(&gNurseryShowPoly, 0);

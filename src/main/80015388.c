@@ -54,25 +54,25 @@ void Pad_Update(u8 *pad0, u8 *pad1) {
     x = gPadPressed;
     if (x != 0) {
         gPadRepeat = x;
-        D_8008AA08 = 20;
+        gPadRepeatTimer = 20;
     }
     x = gPadHeld;
     if (x != 0) {
-        if (--D_8008AA08 == 0) {
+        if (--gPadRepeatTimer == 0) {
             gPadRepeat = x;
-            D_8008AA08 = 4;
+            gPadRepeatTimer = 4;
         }
     }
     x = gPad2Pressed;
     if (x != 0) {
         gPad2Repeat = x;
-        D_8008AA0C = 20;
+        gPad2RepeatTimer = 20;
     }
     x = gPad2Held;
     if (x != 0) {
-        if (--D_8008AA0C == 0) {
+        if (--gPad2RepeatTimer == 0) {
             gPad2Repeat = x;
-            D_8008AA0C = 4;
+            gPad2RepeatTimer = 4;
         }
     }
     gPadRepeat |= gPad2Repeat << 16;
@@ -83,14 +83,14 @@ void Pad_SetupVibration(s32 port) {
     PadVibration *p;
     s32 r;
 
-    p = &D_8008AA58[port >> 4].e[port & 3];
+    p = &gPadVibration[port >> 4].e[port & 3];
     r = PadGetState(port);
     if (r == 1) {
         p->b[3] = 0;
     }
     if (p->b[3] == 0) {
         PadSetAct(port, &p->b[1], 2);
-        if (r == 2 || (r == 6 && PadSetActAlign(port, D_80051908) != 0)) {
+        if (r == 2 || (r == 6 && PadSetActAlign(port, gPadActAlign) != 0)) {
             p->b[3] = 1;
         }
     }
@@ -100,14 +100,14 @@ void Pad_SetupVibration(s32 port) {
 void Pad_SetVibration(s32 ch, s32 mode, s32 val) {
     if (PadInfoMode(ch * 16, 2, 0) != 0) {
         if (mode == 0) {
-            D_8008AA58[ch].e[0].b[1] = val;
+            gPadVibration[ch].e[0].b[1] = val;
         }
         if (mode == 1) {
-            D_8008AA58[ch].e[0].b[2] = val;
+            gPadVibration[ch].e[0].b[2] = val;
         }
     } else if (mode == 0) {
-        D_8008AA58[ch].e[0].b[1] = 0x40;
-        D_8008AA58[ch].e[0].b[2] = val;
+        gPadVibration[ch].e[0].b[1] = 0x40;
+        gPadVibration[ch].e[0].b[2] = val;
     }
 }
 
@@ -118,45 +118,45 @@ void Gfx_SetScreenMode(u32 mode) {
     s32 w;
     s32 h;
 
-    if (D_800884A8 == 0 && D_80086488 == 0) {
+    if (gScreenModePending == 0 && gDispEnvOnly == 0) {
         return;
     }
     if (mode < 10) {
         w = gScreenSizes[mode].w;
-        D_8008A828[0] = w;
+        gDrawWidths[0] = w;
         h = gScreenSizes[mode].h;
-        D_8008A828[1] = w;
-        D_8008A838[0] = w;
-        D_8008A838[1] = w;
+        gDrawWidths[1] = w;
+        gDispWidths[0] = w;
+        gDispWidths[1] = w;
         gScreenCenterX = w / 2;
-        D_8008A830[0] = h;
-        D_8008A830[1] = h;
-        D_8008A840[0] = h;
-        D_8008A840[1] = h;
-        D_8008A990[1] = h;
+        gDrawHeights[0] = h;
+        gDrawHeights[1] = h;
+        gDispHeights[0] = h;
+        gDispHeights[1] = h;
+        gDispY[1] = h;
         gScreenCenterY = h / 2;
     }
-    if (D_80086488 == 0) {
-        D_8005AC38 = D_8008A840[0] / 480;
-        GsInitGraph2(D_8008A838[0], D_8008A840[0], D_8005AC38 + 4, 0, 0);
-        if (D_8005AC38 == 0) {
-            GsDefDispBuff2(D_8008A980[1], D_8008A990[1], D_8008A980[0], D_8008A990[0]);
+    if (gDispEnvOnly == 0) {
+        gDisplayInterlaced = gDispHeights[0] / 480;
+        GsInitGraph2(gDispWidths[0], gDispHeights[0], gDisplayInterlaced + 4, 0, 0);
+        if (gDisplayInterlaced == 0) {
+            GsDefDispBuff2(gDispX[1], gDispY[1], gDispX[0], gDispY[0]);
         } else {
-            GsDefDispBuff2(D_8008A980[0], D_8008A990[0], D_8008A980[0], D_8008A990[0]);
+            GsDefDispBuff2(gDispX[0], gDispY[0], gDispX[0], gDispY[0]);
         }
-        GsSetFlatLight(0, (u8 *)D_8008A9D8);
-        GsSetFlatLight(1, (u8 *)D_8008A9D8 + 0x10);
-        GsSetFlatLight(2, (u8 *)D_8008A9D8 + 0x20);
+        GsSetFlatLight(0, (u8 *)gLights);
+        GsSetFlatLight(1, (u8 *)gLights + 0x10);
+        GsSetFlatLight(2, (u8 *)gLights + 0x20);
         GsSetOrign(gScreenCenterX, gScreenCenterY);
     } else {
-        D_80097278.isbg = 1;
-        D_80097278.ofs[1] = 0;
-        D_80097278.ofs[0] = 0;
-        D_800972D8.disp.x = D_8008A980[0];
-        D_800972D8.disp.y = D_8008A990[0];
-        D_800972D8.disp.w = D_8008A838[0];
-        D_800972D8.disp.h = D_8008A840[0];
-        PutDispEnv(&D_800972D8);
+        GsDRAWENV.isbg = 1;
+        GsDRAWENV.ofs[1] = 0;
+        GsDRAWENV.ofs[0] = 0;
+        GsDISPENV.disp.x = gDispX[0];
+        GsDISPENV.disp.y = gDispY[0];
+        GsDISPENV.disp.w = gDispWidths[0];
+        GsDISPENV.disp.h = gDispHeights[0];
+        PutDispEnv(&GsDISPENV);
     }
-    D_800884A8 = 0;
+    gScreenModePending = 0;
 }

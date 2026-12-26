@@ -15,12 +15,12 @@ void OptMenu_KeyPickPlayer(void) {
     }
     for (i = 0; i < 8; i++) {
         Tex_SetSprite(gOptMenuTex, &gSprites[i], 0, 0);
-        gSprites[i].x = D_80011A9C[i].x;
-        gSprites[i].y = D_80011A9C[i].y;
-        gSprites[i].w = D_80011A9C[i].w;
-        gSprites[i].h = D_80011A9C[i].h;
-        gSprites[i].u = D_80011A9C[i].u;
-        gSprites[i].v = D_80011A9C[i].v;
+        gSprites[i].x = gOptKeyPickRects[i].x;
+        gSprites[i].y = gOptKeyPickRects[i].y;
+        gSprites[i].w = gOptKeyPickRects[i].w;
+        gSprites[i].h = gOptKeyPickRects[i].h;
+        gSprites[i].u = gOptKeyPickRects[i].u;
+        gSprites[i].v = gOptKeyPickRects[i].v;
         if (i < 2) {
             gSprites[i].cy++;
         }

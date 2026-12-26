@@ -16,7 +16,7 @@
 -- "end" line. With no DS_INPUT, the script presses nothing. DS_FRAMES (14000) is the limit.
 -- DS_PAUSE is a list of passes, for example 1200,1500. At each one the script makes the game
 -- see no controller for 90 passes, and then presses START for "go on". The input file waits
--- for the end of the pause. The script does it with a write to D_8005AC50 (US 0x8005AC50),
+-- for the end of the pause. The script does it with a write to gPadTypes (US 0x8005AC50),
 -- the type of the controller that the main loop read immediately before.
 --
 -- The record has no data from the disc. Each line starts with the vertical blank and the pass
