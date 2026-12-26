@@ -6,34 +6,18 @@ typedef struct {
     u32 len : 8;
 } P_TAG;
 
-typedef struct {
-    P_TAG tag;
-    s32 code;
-    s32 xy0;
-    s32 uv0;
-    s32 xy1;
-    s32 uv1;
-    s32 xy2;
-    s32 uv2;
-    s32 xy3;
-    s32 uv3;
-} Prim_800B06F4;
-
-/* REFACTOR(view): the number of the active buffer, read as a member of a
-   struct. The compiler then reads it again in each pass of the loop. */
-typedef struct {
-    s16 unk0;
-} BufferNo;
-#define BUFFER_NO (((BufferNo *)&gActiveBuffer)->unk0)
+#define setaddr(_p0, _link) (((P_TAG *)(_p0))->addr = (_link))
+#define getaddr(_p) (((P_TAG *)(_p))->addr)
+#define addPrim(_ot, _p) setaddr(_p, getaddr(_ot)), setaddr(_ot, PS1_LINK(_p))
 
 /* US 0x800B06F4 */
-void Fx_DrawRing8(SVECTOR *arg0, Prim_800B06F4 *arg1, s32 arg2) {
+void Fx_DrawRing8(SVECTOR *arg0, POLY_FT4 *arg1, s32 arg2) {
     s32 sxy[16];
     s32 sz[16];
     s16 i;
     s32 z;
     s32 n;
-    Prim_800B06F4 *p;
+    POLY_FT4 *p;
     GsOT *ot;
 
     for (i = 0; i < 13; i += 3) {
@@ -49,24 +33,23 @@ void Fx_DrawRing8(SVECTOR *arg0, Prim_800B06F4 *arg1, s32 arg2) {
 
     for (i = 0; i < 8; i++) {
         p = &arg1[i];
-        p->xy0 = sxy[i * 2];
-        p->xy2 = sxy[i * 2 + 1];
+        *(u32 *)&p->x0 = sxy[i * 2];
+        *(u32 *)&p->x2 = sxy[i * 2 + 1];
         z = sz[i * 2] + sz[i * 2 + 1];
         if (i != 7) {
-            p->xy1 = sxy[i * 2 + 2];
-            p->xy3 = sxy[i * 2 + 3];
+            *(u32 *)&p->x1 = sxy[i * 2 + 2];
+            *(u32 *)&p->x3 = sxy[i * 2 + 3];
             z += sz[i * 2 + 2] + sz[i * 2 + 3];
         } else {
-            p->xy1 = sxy[0];
-            p->xy3 = sxy[1];
+            *(u32 *)&p->x1 = sxy[0];
+            *(u32 *)&p->x3 = sxy[1];
             z += sz[0] + sz[1];
         }
-        p->code = arg2;
+        *(u32 *)&p->r0 = arg2;
         n = z >> 8;
         if ((u32)n < 0x400) {
-            ot = &gOt1[BUFFER_NO];
-            p->tag.addr = ot->org[n].p;
-            ot->org[n].p = PS1_LINK(p);
+            ot = &gOt1[gActiveBuffer];
+            addPrim(&ot->org[n], p);
         }
     }
 }

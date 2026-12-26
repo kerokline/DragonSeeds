@@ -107,7 +107,7 @@ void Fx_InitShotStormLarge(s32 arg0, u8 *arg1) {
         Fx_LoadMeshFlat(arg1 + 0x7CEE, &gShotStormLargeVertCount, gShotStormLargeVerts, &gShotStormLargeTriCount, gShotStormLargeTris,
                       gShotStormLargeTriPrims[k], &gShotStormLargeQuadCount, gShotStormLargeQuads, gShotStormLargeQuadPrims[k]);
         for (j = 0; j < 16; j++) {
-            p3 = &((POLY_FT3 **)gShotStormBallTriPrims)[k][j]; /* REFACTOR(view): a typed read of the void table. */
+            p3 = &gShotStormBallTriPrims[k][j];
             p3->tag = 0x07000000;
             p3->clut = 0x3FDD;
             p3->code = 0x26;

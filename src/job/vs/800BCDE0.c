@@ -61,6 +61,5 @@ void Battle_EvadeCircle(void) {
             gFlashMode = -1;
         }
     }
-    /* REFACTOR(view): retail reads the low half of the word. */
-    gModelRots[s].vy = *(u16 *)&gBattleState[21] - gModelRots[2].vy + gEvadeTurns[s + 2];
+    gModelRots[s].vy = gBattleState[21] - gModelRots[2].vy + gEvadeTurns[s + 2];
 }
