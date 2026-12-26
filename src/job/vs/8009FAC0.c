@@ -30,7 +30,7 @@ void Fx_ResetState(void) {
         gStormShotFrame[i] = 0;
         gFxReflectFrame[i] = 0;
         D_800EB870[i] = 0;
-        D_8008D688[i] = 0;
+        gModelBaseHeightSet[i] = 0;
         gWaitFrame[i] = 0;
     }
 }

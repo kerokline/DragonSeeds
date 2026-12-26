@@ -10,7 +10,7 @@
  * frame starts at slot 0. The first two bytes of a header are the state of the slot.
  *
  * On the PS1 the copy of a sector takes time, and StCdInterrupt ends later. Here it
- * is complete at once. So D_80094BE4, which tells that a sector had to wait for the
+ * is complete at once. So StCdIntrFlag, which tells that a sector had to wait for the
  * movie decoder, is always 0.
  */
 #include <stddef.h>

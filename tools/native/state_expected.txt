@@ -19,7 +19,7 @@ both  exe  gCardDir[*].unk0[37]  The system field of struct DIRENTRY. The BIOS d
 both  exe  gCardDir[*].unk0[38]  The system field of struct DIRENTRY. The BIOS does not set it, and the game does not read it.
 both  exe  gCardDir[*].unk0[39]  The system field of struct DIRENTRY. The BIOS does not set it, and the game does not read it.
 both  exe  gModelCoords[*].sub  Battle_ClipFloorToHorizon gives the address of a local. It is a place in the stack. No code reads this member.
-both  exe  D_80092158[*].unk0  The tag of a GPU packet in an array of bytes, so the state file keeps the native link.
+both  exe  gTpagePackets[*].unk0  The tag of a GPU packet in an array of bytes, so the state file keeps the native link.
 both  vs   gHorizonClipPrims[*].unk0[0]  The tag of a GPU packet in an array of numbers, so the state file keeps the native link.
 both  vs   gScreenClipPrims[*].unk0[0]  The tag of a GPU packet in an array of numbers, so the state file keeps the native link.
 both  vs   gWaitPartX  Effect 3 moves a dead point with the entry -1 of gWaitPartSpeedScales (docs/DIVERGENCE.md). It does not draw it.

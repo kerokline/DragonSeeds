@@ -438,17 +438,17 @@ void NewGame_RunScenes(void) {
         break;
     case 32:
         Dlg_Reset();
-        D_80092158[0].len = 1;
-        D_80092158[0].code = 0xE1000000;
-        D_80092158[1].len = 1;
-        D_80092158[1].code = 0xE1000000;
+        gTpagePackets[0].len = 1;
+        gTpagePackets[0].code = 0xE1000000;
+        gTpagePackets[1].len = 1;
+        gTpagePackets[1].code = 0xE1000000;
         gDmSteps[0]++;
     case 33:
         Model_Draw(0, 0);
         Dlg_DrawPages(gNewGameDragonText, 8, 0xB0);
         Dlg_DrawPageIcon(4);
         GsSortPoly((GsSPRITE *)&gDlgWindow, &gOt0[gActiveBuffer], 4);
-        AddPrim(gOt0[gActiveBuffer].org + 4, &D_80092158[gActiveBuffer]);
+        AddPrim(gOt0[gActiveBuffer].org + 4, &gTpagePackets[gActiveBuffer]);
         if (gDlgWork.unk18 == -1) {
             gDmSteps[0]++;
         }
@@ -543,7 +543,7 @@ void NewGame_RunScenes(void) {
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, gDmVars[2], 0x38);
         GsSortPoly((GsSPRITE *)&gDlgWindow, &gOt0[gActiveBuffer], 4);
-        AddPrim(gOt0[gActiveBuffer].org + 4, &D_80092158[gActiveBuffer]);
+        AddPrim(gOt0[gActiveBuffer].org + 4, &gTpagePackets[gActiveBuffer]);
         break;
     case 38:
         gOptions = gOptionSets[0];
@@ -592,7 +592,7 @@ void NewGame_RunScenes(void) {
         Dlg_AnimateFace(0);
         Portrait_Draw(-8, -0x68, gDmVars[2], 0x38);
         GsSortPoly((GsSPRITE *)&gDlgWindow, &gOt0[gActiveBuffer], 4);
-        AddPrim(gOt0[gActiveBuffer].org + 4, &D_80092158[gActiveBuffer]);
+        AddPrim(gOt0[gActiveBuffer].org + 4, &gTpagePackets[gActiveBuffer]);
         if (gFade.unk6 == 0) {
             Snd_PauseBgm(0);
             gDmSteps[0]++;

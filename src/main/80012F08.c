@@ -107,7 +107,7 @@ void Game_Main(void) {
     EnterCriticalSection();
     ResetCallback();
     Snd_Init();
-    PadInitDirect(D_8008AA10, D_8008AA10 + 0x22);
+    PadInitDirect(gPadBuffers, gPadBuffers + 0x22);
     MemCardInit(0);
     MemCardStart();
     _bu_init();
@@ -131,13 +131,13 @@ void Game_Main(void) {
     gFade.unk10 = 0;
     ExitCriticalSection();
     SetDispMask(0);
-    D_8008A95C = GsGetActiveBuff();
-    GsSortClear(D_80086350[0], D_80086350[1], D_80086350[2], &gOt0[D_8008A95C]);
+    gDrawBuffer = GsGetActiveBuff();
+    GsSortClear(D_80086350[0], D_80086350[1], D_80086350[2], &gOt0[gDrawBuffer]);
     DrawSync(0);
 #ifndef VERSION_JP
     n = 0x800;
 #endif
-    GsDrawOt(&gOt0[D_8008A95C]);
+    GsDrawOt(&gOt0[gDrawBuffer]);
     D_800884F0.attribute = 0x50000000;
     D_800884F0.x = -0xA0;
     D_800884F0.y = -0x78;
@@ -208,7 +208,7 @@ void Game_Main(void) {
 #endif
     while (1) {
         GsSetRefView2(&gCamView);
-        D_8008A95C = gActiveBuffer;
+        gDrawBuffer = gActiveBuffer;
         GsClearOt(0, D_8008A84A, &gOt3[gActiveBuffer]);
         GsClearOt(0, gOt2Point, &gOt2[gActiveBuffer]);
         GsClearOt(0, D_8005ACAE, &gOt1[gActiveBuffer]);
@@ -216,12 +216,12 @@ void Game_Main(void) {
         GsSortOt(&gOt1[gActiveBuffer], &gOt0[gActiveBuffer]);
         GsSortOt(&gOt2[gActiveBuffer], &gOt0[gActiveBuffer]);
         GsSortOt(&gOt3[gActiveBuffer], &gOt0[gActiveBuffer]);
-        D_80097480 = D_8005B2F8[gActiveBuffer];
-        Pad_SetupVibration(0, D_8008AA10);
-        Pad_SetupVibration(0x10, D_8008AA10 + 0x22);
-        Pad_Update(D_8008AA10, D_8008AA10 + 0x22);
-        D_8005AC50[0] = D_8008AA10[1] >> 4;
-        D_8005AC50[1] = D_8008AA10[0x23] >> 4;
+        GsOUT_PACKET_P = D_8005B2F8[gActiveBuffer];
+        Pad_SetupVibration(0, gPadBuffers);
+        Pad_SetupVibration(0x10, gPadBuffers + 0x22);
+        Pad_Update(gPadBuffers, gPadBuffers + 0x22);
+        D_8005AC50[0] = gPadBuffers[1] >> 4;
+        D_8005AC50[1] = gPadBuffers[0x23] >> 4;
         Rng_Step();
 #ifndef VERSION_JP
         gPadPaused = Pad_DisconnectPause();
@@ -290,7 +290,7 @@ void Game_Main(void) {
         }
         GsSwapDispBuff();
         if (gNormalSpeed != 0) {
-            GsSortClear(D_80086350[0], D_80086350[1], D_80086350[2], &gOt0[D_8008A95C]);
+            GsSortClear(D_80086350[0], D_80086350[1], D_80086350[2], &gOt0[gDrawBuffer]);
         } else {
             D_800884B0.attribute = 0x60000000;
             D_800884B0.x = -0xA0;
@@ -300,9 +300,9 @@ void Game_Main(void) {
             D_800884B0.r = 0x40;
             D_800884B0.g = 0x40;
             D_800884B0.b = 0x40;
-            GsSortBoxFill(&D_800884B0, &gOt1[D_8008A95C], 0x3FF);
+            GsSortBoxFill(&D_800884B0, &gOt1[gDrawBuffer], 0x3FF);
         }
-        GsDrawOt(&gOt0[D_8008A95C]);
+        GsDrawOt(&gOt0[gDrawBuffer]);
         Gfx_SetScreenMode(D_80086440);
     }
 }
@@ -344,7 +344,7 @@ void Gfx_InitDisplay(void) {
     }
     GsInit3D();
     GsSetOrign(gScreenCenterX, gScreenCenterY);
-    D_80097278.dtd = 0;
+    GsDRAWENV.dtd = 0;
     D_80086350[0] = 0;
     D_80086350[1] = 0;
     D_80086350[2] = 0;
@@ -398,27 +398,27 @@ void Gfx_InitView(void) {
     gCamView.rz = 0;
     gCamView.super = 0;
     GsSetRefView2(&gCamView);
-    D_8008A9D8[0].vx = 0;
-    D_8008A9D8[0].vy = 100;
-    D_8008A9D8[0].vz = 0;
-    D_8008A9D8[0].r = 0x80;
-    D_8008A9D8[0].g = 0x80;
-    D_8008A9D8[0].b = 0x80;
-    GsSetFlatLight(0, &D_8008A9D8[0]);
-    D_8008A9D8[1].vx = 0;
-    D_8008A9D8[1].vy = 0;
-    D_8008A9D8[1].vz = 100;
-    D_8008A9D8[1].r = 0x80;
-    D_8008A9D8[1].g = 0x80;
-    D_8008A9D8[1].b = 0x80;
-    GsSetFlatLight(1, &D_8008A9D8[1]);
-    D_8008A9D8[2].vx = 1;
-    D_8008A9D8[2].vy = 1;
-    D_8008A9D8[2].vz = 1;
-    D_8008A9D8[2].r = 0;
-    D_8008A9D8[2].g = 0;
-    D_8008A9D8[2].b = 0;
-    GsSetFlatLight(2, &D_8008A9D8[2]);
+    gLights[0].vx = 0;
+    gLights[0].vy = 100;
+    gLights[0].vz = 0;
+    gLights[0].r = 0x80;
+    gLights[0].g = 0x80;
+    gLights[0].b = 0x80;
+    GsSetFlatLight(0, &gLights[0]);
+    gLights[1].vx = 0;
+    gLights[1].vy = 0;
+    gLights[1].vz = 100;
+    gLights[1].r = 0x80;
+    gLights[1].g = 0x80;
+    gLights[1].b = 0x80;
+    GsSetFlatLight(1, &gLights[1]);
+    gLights[2].vx = 1;
+    gLights[2].vy = 1;
+    gLights[2].vz = 1;
+    gLights[2].r = 0;
+    gLights[2].g = 0;
+    gLights[2].b = 0;
+    GsSetFlatLight(2, &gLights[2]);
     GsSetAmbient(0x80, 0x80, 0x80);
     GsSetLightMode(0);
     D_800884C8.dqa = -D_8008A788 * 64 * 100 / D_8008A788;
@@ -445,7 +445,7 @@ void Cd_Init(void) {
         while (DsSystemStatus() != 1) {
         }
     }
-    r = DsGetToc(D_80088500);
+    r = DsGetToc(gCdToc);
     D_8008A850 = r;
     if (r == 0) {
         printf(D_80010038);
@@ -813,16 +813,16 @@ void Fade_Update(void) {
     p->b = D_800884E4;
     switch (D_8008A75C) {
     case 0:
-        GsSortBoxFill(p, &gOt0[D_8008A95C], 0);
+        GsSortBoxFill(p, &gOt0[gDrawBuffer], 0);
         break;
     case 1:
-        GsSortBoxFill(p, &gOt1[D_8008A95C], 0);
+        GsSortBoxFill(p, &gOt1[gDrawBuffer], 0);
         break;
     case 2:
-        GsSortBoxFill(p, &gOt2[D_8008A95C], 0);
+        GsSortBoxFill(p, &gOt2[gDrawBuffer], 0);
         break;
     case 3:
-        GsSortBoxFill(p, &gOt3[D_8008A95C], 0);
+        GsSortBoxFill(p, &gOt3[gDrawBuffer], 0);
         break;
     }
 }

@@ -144,19 +144,19 @@ void Gfx_SetScreenMode(u32 mode) {
         } else {
             GsDefDispBuff2(D_8008A980[0], D_8008A990[0], D_8008A980[0], D_8008A990[0]);
         }
-        GsSetFlatLight(0, (u8 *)D_8008A9D8);
-        GsSetFlatLight(1, (u8 *)D_8008A9D8 + 0x10);
-        GsSetFlatLight(2, (u8 *)D_8008A9D8 + 0x20);
+        GsSetFlatLight(0, (u8 *)gLights);
+        GsSetFlatLight(1, (u8 *)gLights + 0x10);
+        GsSetFlatLight(2, (u8 *)gLights + 0x20);
         GsSetOrign(gScreenCenterX, gScreenCenterY);
     } else {
-        D_80097278.isbg = 1;
-        D_80097278.ofs[1] = 0;
-        D_80097278.ofs[0] = 0;
-        D_800972D8.disp.x = D_8008A980[0];
-        D_800972D8.disp.y = D_8008A990[0];
-        D_800972D8.disp.w = D_8008A838[0];
-        D_800972D8.disp.h = D_8008A840[0];
-        PutDispEnv(&D_800972D8);
+        GsDRAWENV.isbg = 1;
+        GsDRAWENV.ofs[1] = 0;
+        GsDRAWENV.ofs[0] = 0;
+        GsDISPENV.disp.x = D_8008A980[0];
+        GsDISPENV.disp.y = D_8008A990[0];
+        GsDISPENV.disp.w = D_8008A838[0];
+        GsDISPENV.disp.h = D_8008A840[0];
+        PutDispEnv(&GsDISPENV);
     }
     D_800884A8 = 0;
 }

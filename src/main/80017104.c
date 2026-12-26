@@ -90,14 +90,14 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
 
     D_8008D710 = hdr;
     D_8008D76C = hdr[0x25] + 1;
-    D_8008D5E8[arg4] = hdr[D_8008D76C * 2 + 0x4C];
+    gModelPointCount[arg4] = hdr[D_8008D76C * 2 + 0x4C];
     D_8008BAB8 = hdr[D_8008D76C * 2 + 0x26];
     D_8008D6E8 = (s16 *)((u8 *)hdr + D_8008BAB8);
     D_8008D690 = hdr[D_8008D76C * 2 + 0x27];
     D_8008C89C = *D_8008D6E8++;
     D_8008C898 = hdr[arg0 * 2 + 1];
     D_8008D694 = hdr[arg0 * 2];
-    D_8008D68C[arg4] = D_8008C89C + D_8008D76C + 1;
+    gModelFirstPoint[arg4] = D_8008C89C + D_8008D76C + 1;
     D_8008BAB4 = hdr[0x24];
     D_8008C7D8 = (s32 *)Model_At(hdr, D_8008BAB4) + arg0;
     D_8008BAB4 = *D_8008C7D8;
@@ -108,9 +108,9 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
     tr.vx = ((RootPose *)D_8008D608)[arg1].t.x;
     tr.vy = ((RootPose *)D_8008D608)[arg1].t.y;
     tr.vz = ((RootPose *)D_8008D608)[arg1].t.z;
-    D_8008D030[arg4][D_8008C89C] = tr.vx;
-    D_8008D210[arg4][D_8008C89C] = tr.vy;
-    D_8008D3F0[arg4][D_8008C89C] = tr.vz;
+    gModelPartX[arg4][D_8008C89C] = tr.vx;
+    gModelPartY[arg4][D_8008C89C] = tr.vy;
+    gModelPartZ[arg4][D_8008C89C] = tr.vz;
     D_8008BB50 = ((RootPose *)D_8008D608)->t.z - tr.vz;
     RotMatrixZYX(&rot, &D_8008C8B0[D_8008C89C]);
     TransMatrix(&D_8008C8B0[D_8008C89C], &tr);
@@ -136,9 +136,9 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
         c = D_8008D6E8[D_8008D6C0 + 5];
         D_8008D6C0 += 6;
         if (D_8008C89C < a && a < D_8008C89C + D_8008D76C + 1) {
-            tr.vx = D_8008D030[arg4][c];
-            tr.vy = D_8008D210[arg4][c];
-            tr.vz = D_8008D3F0[arg4][c];
+            tr.vx = gModelPartX[arg4][c];
+            tr.vy = gModelPartY[arg4][c];
+            tr.vz = gModelPartZ[arg4][c];
             TransMatrix(&D_8008C8B0[a], &tr);
         } else if (a != D_8008C89C) {
             D_8008BAB0 = Model_At(hdr, D_8008D694) + a * D_8008C898 * 6;
@@ -146,17 +146,17 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
             rot.vy = ((S16V3 *)D_8008BAB0)[arg1].y;
             rot.vz = ((S16V3 *)D_8008BAB0)[arg1].z;
             RotMatrixZYX(&rot, &D_8008C8B0[a]);
-            tr.vx = D_8008D030[arg4][c];
-            tr.vy = D_8008D210[arg4][c];
-            tr.vz = D_8008D3F0[arg4][c];
+            tr.vx = gModelPartX[arg4][c];
+            tr.vy = gModelPartY[arg4][c];
+            tr.vz = gModelPartZ[arg4][c];
             TransMatrix(&D_8008C8B0[a], &tr);
         }
         SetRotMatrix(&D_8008C8B0[a]);
         SetTransMatrix(&D_8008C8B0[a]);
         RotTrans(&v50, &v70, &flag);
-        D_8008D030[arg4][b] = v70.vx;
-        D_8008D210[arg4][b] = v70.vy;
-        D_8008D3F0[arg4][b] = v70.vz;
+        gModelPartX[arg4][b] = v70.vx;
+        gModelPartY[arg4][b] = v70.vy;
+        gModelPartZ[arg4][b] = v70.vz;
         if (arg0 == 8) {
             if (gFighterStats[arg4].unk3C == 9 && (gFighterStats[arg4].unk38 == 9 || gFighterStats[arg4].unk38 == 0x13)) {
                 if (b == 0) {
@@ -171,9 +171,9 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
                     continue;
                 }
                 D_8008BAB0 = (u8 *)hdr + (a + 0x251E2);
-                D_8008D030[arg4][b] = ((S16V3 *)D_8008BAB0)[arg1].x;
-                D_8008D210[arg4][b] = ((S16V3 *)D_8008BAB0)[arg1].y;
-                D_8008D3F0[arg4][b] = ((S16V3 *)D_8008BAB0)[arg1].z;
+                gModelPartX[arg4][b] = ((S16V3 *)D_8008BAB0)[arg1].x;
+                gModelPartY[arg4][b] = ((S16V3 *)D_8008BAB0)[arg1].y;
+                gModelPartZ[arg4][b] = ((S16V3 *)D_8008BAB0)[arg1].z;
             }
         }
     }
@@ -188,33 +188,33 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
     gModelHitPos[arg4].vx = D_8008BAD8[0];
     gModelHitPos[arg4].vy = D_8008BAD8[1];
     gModelHitPos[arg4].vz = D_8008BAD8[2];
-    for (i = 0; i < D_8008D5E8[arg4]; i++) {
+    for (i = 0; i < gModelPointCount[arg4]; i++) {
         k = i * 48;
         D_8008BAB8 = ((s32 *)((u8 *)&D_8008D710[D_8008D76C * 2] + k))[arg0 + 0x4D];
         D_8008BABC = (s16 *)((u8 *)hdr + D_8008BAB8 + arg1 * 6);
-        D_8008C7E0[arg4][i].vx = *D_8008BABC++;
-        D_8008C7E0[arg4][i].vy = -*D_8008BABC++;
-        D_8008C7E0[arg4][i].vz = *D_8008BABC;
+        gModelPointDirs[arg4][i].vx = *D_8008BABC++;
+        gModelPointDirs[arg4][i].vy = -*D_8008BABC++;
+        gModelPointDirs[arg4][i].vz = *D_8008BABC;
     }
 
-    gModelWeaponPos[arg4].vx = D_8008D030[arg4][0];
-    gModelWeaponPos[arg4].vy = D_8008D210[arg4][0];
-    gModelWeaponPos[arg4].vz = D_8008D3F0[arg4][0];
-    gModelReflectorPos[arg4].vx = -D_8008D030[arg4][2];
-    gModelReflectorPos[arg4].vy = D_8008D210[arg4][2];
-    gModelReflectorPos[arg4].vz = D_8008D3F0[arg4][2];
+    gModelWeaponPos[arg4].vx = gModelPartX[arg4][0];
+    gModelWeaponPos[arg4].vy = gModelPartY[arg4][0];
+    gModelWeaponPos[arg4].vz = gModelPartZ[arg4][0];
+    gModelReflectorPos[arg4].vx = -gModelPartX[arg4][2];
+    gModelReflectorPos[arg4].vy = gModelPartY[arg4][2];
+    gModelReflectorPos[arg4].vz = gModelPartZ[arg4][2];
 
-    for (i = 0, obj = D_8008BB58[arg4]; i <= D_8008C89C; obj++, i++) {
+    for (i = 0, obj = gModelObjs[arg4]; i <= D_8008C89C; obj++, i++) {
         if (i == D_8008C89C) {
             rot.vx = 0;
             rot.vy = 0;
             rot.vz = 0;
             RotMatrixZYX(&rot, &m10);
-            if (D_8008D688[arg4] == 0) {
-                D_8008D688[arg4] = 1;
-                D_8008D768[arg4] = D_8008D210[arg4][D_8008C89C];
+            if (gModelBaseHeightSet[arg4] == 0) {
+                gModelBaseHeightSet[arg4] = 1;
+                D_8008D768[arg4] = gModelPartY[arg4][D_8008C89C];
             }
-            s = ((0x6A4 - D_8008D210[arg4][D_8008C89C]) << 12) / (0x6A4 - D_8008D768[arg4]);
+            s = ((0x6A4 - gModelPartY[arg4][D_8008C89C]) << 12) / (0x6A4 - D_8008D768[arg4]);
             gModelScale.vy = 0x1000;
             gModelScale.vx = (s16)s;
             gModelScale.vz = (s16)s;
@@ -242,9 +242,9 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
             RotMatrixZYX(&rot, &m10);
             obj->coord2->coord = m10;
             obj->coord2->flg = 0;
-            obj->coord2->coord.t[0] = D_8008D030[arg4][i];
-            obj->coord2->coord.t[1] = D_8008D210[arg4][i];
-            obj->coord2->coord.t[2] = D_8008D3F0[arg4][i];
+            obj->coord2->coord.t[0] = gModelPartX[arg4][i];
+            obj->coord2->coord.t[1] = gModelPartY[arg4][i];
+            obj->coord2->coord.t[2] = gModelPartZ[arg4][i];
             GsGetLw(obj->coord2, &m30);
             GsSetLightMatrix(&m30);
             GsGetLs(obj->coord2, &m30);

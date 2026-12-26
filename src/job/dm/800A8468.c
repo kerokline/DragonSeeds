@@ -9,9 +9,9 @@ void Movie_OnSliceDone(void) {
     RECT rect;
     s32 id;
 
-    if (D_80094BE4 != 0) {
+    if (StCdIntrFlag != 0) {
         StCdInterrupt();
-        D_80094BE4 = 0;
+        StCdIntrFlag = 0;
     }
     id = gMovie.unk14;
     rect = gMovie.unk2C;

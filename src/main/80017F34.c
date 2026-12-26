@@ -641,8 +641,8 @@ s32 Snd_PlayXa(s32 arg) {
         param[1] = D_800931F0;
         DsControl(0xD, param, 0);
         pos = DsPosToInt(&file.pos);
-        D_800922E0 = pos;
-        D_80091DF0 = pos + D_80051D74[track][D_800931F0];
+        gXaStart = pos;
+        gXaEnd = pos + D_80051D74[track][D_800931F0];
         gXaPosition = pos;
         gXaVolume.val1 = 0;
         gXaVolume.val3 = 0;
@@ -662,15 +662,15 @@ s32 Snd_UpdateXa(void) {
     CdlLOC loc;
 
     if (gXaDone == 0 && (gFrameCount & 0x1F) == 0) {
-        if (gXaPosition > D_80091DF0 || gXaPosition < D_800922E0 - 300) {
+        if (gXaPosition > gXaEnd || gXaPosition < gXaStart - 300) {
             if (D_80091DEC != 0) {
                 gXaVolume.val0 = 0;
                 gXaVolume.val1 = 0;
                 gXaVolume.val2 = 0;
                 gXaVolume.val3 = 0;
                 DsMix(&gXaVolume);
-                gXaPosition = D_800922E0;
-                DsIntToPos(D_800922E0, &loc);
+                gXaPosition = gXaStart;
+                DsIntToPos(gXaStart, &loc);
                 gXaVolume.val0 = gSoundOptions.unk0[1] * 90 / 127;
                 gXaVolume.val1 = 0;
                 gXaVolume.val2 = gSoundOptions.unk0[1] * 90 / 127;
@@ -743,8 +743,8 @@ void Gfx_SetClipAreas(Unk0C *arg0, s16 x0, s16 y0, s16 x1, s16 y1) {
     w = x1 - x0;
     h = y1 - y0;
     for (i = 0; i < 2; i++) {
-        rect.x = D_80097260[1 - i] + x0;
-        rect.y = D_80097264[1 - i] + y0;
+        rect.x = PSDBASEX[1 - i] + x0;
+        rect.y = PSDBASEY[1 - i] + y0;
         rect.w = w;
         rect.h = h;
         SetDrawArea(&arg0[i], &rect);
@@ -1165,10 +1165,10 @@ void Model_LinkObjects(s32 pl, s32 hide0, s32 hide2) {
     n = *p;
     p++;
     for (; i < n; i++) {
-        GsLinkObject4(p, &D_8008BB58[pl][i], i);
+        GsLinkObject4(p, &gModelObjs[pl][i], i);
     }
     i = 0;
-    o = D_8008BB58[pl];
+    o = gModelObjs[pl];
     for (; i <= n; i++) {
         o->coord2 = &gModelPartCoords[pl][i];
         o->attribute = 0x80000000;
@@ -1178,26 +1178,26 @@ void Model_LinkObjects(s32 pl, s32 hide0, s32 hide2) {
     cnt = D_80051EF4[pl][2];
     D_80092068[pl] = cnt;
     for (; i < D_80092068[pl]; i++) {
-        D_8008BB58[pl][i].attribute &= 0x7FFFFFFF;
+        gModelObjs[pl][i].attribute &= 0x7FFFFFFF;
     }
     p = D_80051F04[pl];
     p++;
     GsMapModelingData(p);
-    GsLinkObject4(p + 2, &D_8008BB58[pl][0], 0);
+    GsLinkObject4(p + 2, &gModelObjs[pl][0], 0);
     p = D_80051F04[pl + 2];
     p++;
     GsMapModelingData(p);
-    GsLinkObject4(p + 2, &D_8008BB58[pl][1], 0);
+    GsLinkObject4(p + 2, &gModelObjs[pl][1], 0);
     if (hide0) {
-        D_8008BB58[pl][0].attribute = 0x80000000;
-        D_8008BB58[pl][1].attribute = 0x80000000;
+        gModelObjs[pl][0].attribute = 0x80000000;
+        gModelObjs[pl][1].attribute = 0x80000000;
     }
     p = D_80051F14[pl];
     p++;
     GsMapModelingData(p);
-    GsLinkObject4(p + 2, &D_8008BB58[pl][2], 0);
+    GsLinkObject4(p + 2, &gModelObjs[pl][2], 0);
     if (hide2) {
-        D_8008BB58[pl][2].attribute = 0x80000000;
+        gModelObjs[pl][2].attribute = 0x80000000;
     }
 }
 
@@ -1229,13 +1229,13 @@ void Model_InitCoords(void) {
         GsInitCoordinate2(&gModelCoords[0], &gModelPartCoords[0][i]);
         GsInitCoordinate2(&gModelCoords[1], &gModelPartCoords[1][i]);
     }
-    D_80092058.vz = 0;
-    D_80092058.vy = 0;
-    D_80092058.vx = 0;
-    gModelRots[0] = D_80092058;
-    gModelRots[1] = D_80092058;
-    gModelRots[2] = D_80092058;
-    gModelRots[3] = D_80092058;
+    gModelStartRot.vz = 0;
+    gModelStartRot.vy = 0;
+    gModelStartRot.vx = 0;
+    gModelRots[0] = gModelStartRot;
+    gModelRots[1] = gModelStartRot;
+    gModelRots[2] = gModelStartRot;
+    gModelRots[3] = gModelStartRot;
 }
 
 /* US 0x8001B1A4 */
