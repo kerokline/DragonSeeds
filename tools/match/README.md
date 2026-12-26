@@ -57,7 +57,7 @@ Each tool prints its full help with `--help`.
 Compare a matched file. The tool prints 0:
 
 ```sh
-python3 tools/match/try.py src/main/8001AF98.c -q
+python3 tools/match/try.py src/main/80017F34.c -q
 ```
 
 Compare a draft and align the rows:
@@ -69,7 +69,7 @@ python3 tools/match/try.py drafts/us/sm/800CCD78.c --aligned
 Write the RTL dumps:
 
 ```sh
-python3 tools/match/dump.py src/main/8001AF98.c
+python3 tools/match/dump.py src/main/80017F34.c
 ```
 
 Show the saved registers and their priority:

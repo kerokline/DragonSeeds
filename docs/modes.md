@@ -329,7 +329,7 @@ block and the box block are both inlined helpers
 | `0x80015388` | 102 | none (leaf) | none | none | Best scores 20 and 23 differences ([`matching.md`](matching.md)). JP twin `0x80014140` |
 | `0x80013B54` | 783 | `0x68` | `ra`, `fp`, `s7`-`s0` | `0x80010068` (8), `0x80010088` (6), both in `asm/us/data/main/80010000.rodata.s` | `src/main/80014E48.c` (the struct), `80014C84.c`, `80014D7C.c`. No JP twin |
 | `0x80017104` | 838 | `0x100` | `ra`, `fp`, `s7`-`s0` | none | `src/main/80017E1C.c`. Last score 367. JP twin `0x80016004` |
-| `0x8001A1E4` | 272 | `0x58` | `ra`, `fp`, `s7`-`s0` | none | `src/main/8001ACAC.c`. JP twin `0x80019D24` (paired by callees, not in the JP map) |
+| `0x8001A1E4` | 272 | `0x58` | `ra`, `fp`, `s7`-`s0` | none | `src/main/80017F34.c`. JP twin `0x80019D24` (paired by callees, not in the JP map) |
 
 `0x80013B54`:
 

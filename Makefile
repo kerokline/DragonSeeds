@@ -111,7 +111,7 @@ OBJCOPY := $(CROSS)objcopy
 # Flags measured in docs/toolchain.md. The C goes through the pinned cpp and
 # into cc1 on a pipe: the 32-bit cc1 cannot open files on /mnt/c (HANDOFF).
 CPPFLAGS    := -P -undef -nostdinc -Iinclude -I$(BUILD)/gen $(VERSION_DEFINE) -D_LANGUAGE_C -DPSX
-CC1FLAGS    := -quiet -O2 -G0 -mcpu=3000 -mgas -msoft-float -fgnu-linker
+CC1FLAGS    := -quiet -O3 -G0 -mcpu=3000 -mgas -msoft-float -fgnu-linker
 MASPSXFLAGS := --aspsx-version=2.56
 ASFLAGS     := -EL -march=r3000 -mtune=r3000 -no-pad-sections -G0 -Iinclude -I.
 LDFLAGS     := -EL --no-check-sections -nostdlib -Map $(BUILD)/$(BASENAME).map \

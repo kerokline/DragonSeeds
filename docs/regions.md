@@ -142,7 +142,7 @@ and each x position differ in most functions that draw text.
 | Columns of the text box (`DLG_COLS`) | 19 | 13 |
 | Character grids for the entry of a name (`NAME_GRIDS`) | 1 | 3 |
 
-- `Text_DrawGlyph` ([source](../src/main/8001B490.c)) and `Text_DrawGlyphOt2`
+- `Text_DrawGlyph` ([source](../src/main/8001B3FC.c)) and `Text_DrawGlyphOt2`
   skip the code `0xFA0` on US, and draw codes from `0x5AD` 2 pixels lower. JP
   draws each code directly.
 - `Dlg_DrawText` gets a position in the text on JP, for a change of color. US

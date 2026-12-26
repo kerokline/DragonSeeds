@@ -276,7 +276,7 @@ Then the default case sets story state 2, and the battle starts.
 - The meaning of card statuses 1, 2, 3 and `+0x04 == 4`. The messages give the
   subjects only. The first word is the result of `MemCardExist`, and `+0x04`
   is the result of `MemCardAccept` (**inferred** from the order of the calls
-  in `src/main/80018218.c`). The result codes of the library would give the
+  in `src/main/80017F34.c`). The result codes of the library would give the
   meaning.
 - The DM dialogue and picture helpers are named, but not described here:
   `NewGame_LoadPictures` `0x800A55F8`, `Dlg_DrawPages` `0x800A574C`,

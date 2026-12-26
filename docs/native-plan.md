@@ -288,7 +288,7 @@ cmake --build build/native/gcc
 **Found for the next milestones.**
 
 - **Two addresses with no host memory.** `0x80600000` is the buffer of the
-  screenshot function (`src/main/80019890.c`). `0x80700000` is the buffer for
+  screenshot function (`src/main/80017F34.c`). `0x80700000` is the buffer for
   reads from a development host (4 exe files). `ps1_addr.c` stops the
   program there. The second is reached only when `Host_IsPresent` finds a
   host, so the `open` of the platform layer must fail there.
@@ -351,7 +351,7 @@ ctest --test-dir build/native/gcc
 ```
 
 - The program runs past `EnterCriticalSection` and `ResetCallback`. It stops
-  at `SsInit` of LIBSND, which `Snd_Init` calls (`src/main/8001872C.c:15`).
+  at `SsInit` of LIBSND, which `Snd_Init` calls (`src/main/80017F34.c:396`).
   The exit code is 3. So the audio backend with no device is the next part.
 - 20 library functions are complete and 157 stop. The new ones are `rand`,
   `EnterCriticalSection`, `ExitCriticalSection`, `ResetCallback`,
@@ -451,8 +451,8 @@ ctest --test-dir build/native/gcc
   `-DRECORDS=<folder>`. Without it, CTest does not have the test
   `sound-record`.
 - **A missing argument in the matched C.** `SsVabTransBody` has two parameters:
-  the body and the number of the VAB. `Snd_LoadBgm` (`src/main/800187F4.c`) and
-  `Snd_LoadSeBank` (`src/main/800189FC.c`) gave one. On PS1 the number was in
+  the body and the number of the VAB. `Snd_LoadBgm` (`src/main/80017F34.c`) and
+  `Snd_LoadSeBank` (`src/main/80017F34.c`) gave one. On PS1 the number was in
   `$a1` from the line before, so the bytes matched. On a host the second
   parameter has no defined value. The C gives both now. The prototypes of
   `SsSeqSetVol`, `SsSeqSetCrescendo` and `SsSeqSetDecrescendo` are those of the
@@ -1015,7 +1015,7 @@ build/native/gcc/dragon-seeds --window --data build/us/native/data --disc <cue>
   or one session join them.
 - The BIOS functions `lseek`, `read`, `write` and `close` are not part of the memory card.
   Their users are the file reads from a development host (`src/main/80015DB8.c`,
-  `80016234.c`) and the screenshot (`80019890.c`).
+  `80016234.c`) and the screenshot (`80017F34.c`).
 
 #### The 3D functions, and the battles (done 2026-12-23, US and JP)
 
@@ -1197,7 +1197,7 @@ DS_DISC=us DS_CALLS=native/tests/card-calls-a.txt DS_OUT=build/native/card-us-a.
   same input file does the same in the emulator, with the same first card. The two cards at
   the end are the same in all 1,024 sectors, on the two discs. The game in the emulator then
   loads the card of the native game with Continue, and the data is the same.
-- **One change in the game C was necessary.** `Card_Update` (`src/main/80018218.c`) had the
+- **One change in the game C was necessary.** `Card_Update` (`src/main/80017F34.c`) had the
   type `s32` for the address of the data, and a host cut it. Now its argument has the type
   `CardRequest`, as in its callers, and the prototypes have pointers. No statement changed.
   `make` gives the retail bytes for all 8 images of each disc. The library still stops the

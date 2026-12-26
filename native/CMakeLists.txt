@@ -144,7 +144,7 @@ set_source_files_properties(platform/sha1.c PROPERTIES COMPILE_OPTIONS -O2)
 # -fno-strict-aliasing and -fwrapv: the PS1 compilers did not use these two
 # rules of C to change the code, and the game C can break them.
 # -fno-common: two definitions of one object are an error of the link.
-# -Wno-error=...: clang 22 makes this warning an error, and src/main/80018218.c
+# -Wno-error=...: clang 22 makes this warning an error, and src/main/80017F34.c
 # has it. It stays a warning here, as in the other compilers.
 #
 # The game C is compiled one time for each disc. Each name gets the prefix of its disc, so

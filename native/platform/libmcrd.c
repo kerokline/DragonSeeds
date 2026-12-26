@@ -415,7 +415,7 @@ static int StartFile(int command, int channel, const char *name, u8 *data, int o
        its data are above 4 GB. */
     if (sizeof(data) > 4 && (uintptr_t)data <= 0xFFFFFFFFu) {
         Platform_Stop("The game gave a cut address for the data of a memory card file. "
-                      "Card_Update (src/main/80018218.c) must keep each pointer at its full size.");
+                      "Card_Update (src/main/80017F34.c) must keep each pointer at its full size.");
     }
     if (sCommand != COMMAND_NONE || offset % CARD_SECTOR_SIZE != 0 || size % CARD_SECTOR_SIZE != 0) {
         return 0;
