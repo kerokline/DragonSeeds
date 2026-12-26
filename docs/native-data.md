@@ -892,7 +892,7 @@ these folders that it finds a variable for (owner, 2026-12-24):
 | `cache/<disc>/ready.txt` | The build number of these files. |
 | `cache/ready.txt` | The last disc that is ready. It has one name for the two discs, so a launcher can look for it. |
 | `saves/*.sav` | The saves of the player, one file for each ("The saves", below). |
-| `settings.txt` | The disc, the screen and the controls of the player ([`launcher.md`](launcher.md)). |
+| `settings.txt` | The selected game, the disc files, the screen and the controls of the player ([`launcher.md`](launcher.md)). |
 | The logs | Not made yet. They must not go in `cache/`: that launcher does not back it up. |
 
 - **The build number** is a SHA-1 of all that the files get from the program: the objects, their

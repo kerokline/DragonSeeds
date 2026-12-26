@@ -259,7 +259,7 @@ const char *Home_LastDisc(const char *home)
 {
     char path[PATH_ROOM], found[16] = "";
     FILE *file;
-    size_t i;
+    int i;
 
     if (snprintf(path, sizeof path, "%s/cache/ready.txt", home) >= (int)sizeof path) {
         Platform_Stop("The name of the home folder is too long: %s.", home);
@@ -273,12 +273,19 @@ const char *Home_LastDisc(const char *home)
     }
     fclose(file);
     found[strcspn(found, "\r\n")] = 0;
-    for (i = 0; i < DISC_VERSION_COUNT; i++) {
-        if (strcmp(gDiscVersions[i].name, found) == 0) {
-            return gDiscVersions[i].name;
-        }
+    i = Version_Find(found);
+    return i >= 0 ? gDiscVersions[i].name : NULL;
+}
+
+int Home_WasPrepared(const char *home, const char *name)
+{
+    char path[PATH_ROOM];
+    struct stat status;
+
+    if (snprintf(path, sizeof path, "%s/cache/%s/ready.txt", home, name) >= (int)sizeof path) {
+        Platform_Stop("The name of the home folder is too long: %s.", home);
     }
-    return NULL;
+    return stat(path, &status) == 0;
 }
 
 /* 1 if the data files and the game files of this disc are complete, and this version of the program made them. */

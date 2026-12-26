@@ -44,6 +44,23 @@ file name with other letters shows a box for each of them.** The file still work
 The arrow keys and the d-pad select a widget. Enter, Space and the lower button of the controller use
 it. Escape and the right button go back. The mouse works too.
 
+## The selection of the language
+
+The title page has a list of the languages below Play: English (US) and Japanese (JP) (idea of the owner,
+2026-12-25; done 2026-12-26).
+
+- **The list is there only with two games.** The player selects the second disc on the page "Disc" of
+  Configure. A new disc also becomes the selected game.
+- **A game is there** if the settings have its disc file, or if `cache/<disc>/ready.txt` is there. So a
+  game does not go out of the list when a new preparation of it stops in the middle.
+- **This selects the whole US or JP game.** The two differ in more than text: code, numbers, voices, and
+  the saves (each game shows only its own). One game with two languages of text is a much larger step.
+- **Only the launcher uses the selection.** It starts the game with `--game`. A start by hand or by
+  another launcher, with `--home` and no `--game`, plays the last disc that was prepared, as before.
+- **A game with no disc file.** The settings of an older version have one disc file for the two games. The
+  launcher gives it to the last disc that was prepared. The other game plays from the cache. If its data
+  must be made again, the launcher asks for its disc file.
+
 ## The Rules page
 
 Configure has a tab "Rules" with one checkbox, "Use the recommended rules". It is on in a new home
@@ -54,12 +71,14 @@ folder. [`regions.md`](regions.md), "One set of rules", tells what each rule doe
 `settings.txt` in the home folder. `settings.h` has the format. The launcher writes each change
 immediately. A line that is not correct stops the program with its number.
 
-- It has the disc file, the full screen, the rules (`rules = recommended` or `original`,
+- It has the selected game (`game = us` or `jp`), one disc file for each game (`disc.us`, `disc.jp`),
+  the full screen, the rules (`rules = recommended` or `original`,
   [`regions.md`](regions.md), "One set of rules"), and one key and one controller button for each button of the PS1
   controller. The two controllers use the same buttons.
 - If the player selects a key that another button has, the two buttons exchange their keys.
 - Escape and F11 cannot be a control: Escape cancels, and F11 is for the full screen.
-- `disc` is for the preparation. `--home` with no `--disc` plays the last disc that is ready, or the
+- The program still reads `disc`, the one disc file of an older version.
+- The disc files are for the preparation. `--home` with no `--disc` plays the last disc that is ready, or the
   one of `--game`. `--window` with `--home` uses its controls. With
   `--data`, the program does not read the file.
 
@@ -68,9 +87,10 @@ immediately. A line that is not correct stops the program with its number.
 `--launcher-steps FILE --home HOME` does the steps of a file with no window on the screen
 (`launcher.h` has the steps). `native/tests/launcher_test.py` uses it:
 
-- `us-launcher` and `jp-launcher` need no disc: the pages, the mouse, a controller, a wrong disc, and
-  the errors of the settings file.
+- `us-launcher` and `jp-launcher` need no disc: the pages, the mouse, a controller, a wrong disc,
+  the errors of the settings file, and the list of the languages with invented `ready.txt` files.
 - `us-launcher-game` and `jp-launcher-game` need the disc: they prepare the data and start the game.
+- `launcher-languages` needs the two discs: it prepares them, and it plays each game from the list.
 - `window-controls` checks changed controls in the window of the game.
 
 To look at a page, use the step `shot FILE.png`.
@@ -80,19 +100,15 @@ pass. In WSL, the 10 tests of the launcher, the window and the disc stops pass w
 its checks for memory and undefined behavior. On Windows 11 (build 26300), the launcher also ran in a real window: a key
 message on Play started the game with no console window, and the end of the game ended the two programs.
 
+**The results of the list of the languages (2026-12-26, US and JP).** The tests of the launcher and the
+window pass on Windows with clang, and in WSL with GCC and with clang and its checks for memory and
+undefined behavior. Nobody used the list in a real window up to now.
+
 **Not checked.** The file dialog of the host with a person, a real controller in the launcher, a
 window on Linux, the console on a Windows before 11 24H2, and a screen that is smaller than the window.
 
 ## Later
 
-- **A selection of the language** (idea of the owner, 2026-12-25), in place of the selection of a disc.
-  - The list has only the discs that the player prepared: English (US) and Japanese (JP). With one disc,
-    there is no list.
-  - The cache is ready for this: `cache/<disc>/ready.txt` tells which discs are there, and `--game` selects
-    one. The settings need the selected game, and one disc file for each game, because a new version of
-    the program prepares again.
-  - This selects the whole US or JP game. The two differ in more than text: code, numbers, voices, and the
-    saves (each game shows only its own). One game with two languages of text is a much larger step.
 - `recomplauncher.json`, and a try with that launcher.
 - A page for the saves, and slot 2 of the memory card.
 - An icon for the program.

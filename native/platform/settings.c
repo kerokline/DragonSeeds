@@ -71,6 +71,7 @@ void Settings_SetDefaultControls(Settings *settings)
 void Settings_SetDefaults(Settings *settings)
 {
     memset(settings, 0, sizeof *settings);
+    settings->game = SETTINGS_NONE;
     settings->rules = RULES_RECOMMENDED;
     Settings_SetDefaultControls(settings);
 }
@@ -131,12 +132,25 @@ static int SetPad(int *pad, const char *value)
     return 0;
 }
 
+static int SetPath(char *path, const char *value)
+{
+    return snprintf(path, SETTINGS_PATH_ROOM, "%s", value) < SETTINGS_PATH_ROOM;
+}
+
 static int SetValue(Settings *settings, const char *name, const char *value)
 {
     int i, isKey = strncmp(name, "key.", 4) == 0;
 
     if (strcmp(name, "disc") == 0) {
-        return (size_t)snprintf(settings->disc, sizeof settings->disc, "%s", value) < sizeof settings->disc;
+        return SetPath(settings->old_disc, value);
+    }
+    if (strncmp(name, "disc.", 5) == 0) {
+        i = Version_Find(name + 5);
+        return i >= 0 && SetPath(settings->discs[i], value);
+    }
+    if (strcmp(name, "game") == 0) {
+        settings->game = Version_Find(value);
+        return settings->game >= 0;
     }
     if (strcmp(name, "full-screen") == 0) {
         settings->full_screen = strcmp(value, "yes") == 0;
@@ -219,14 +233,23 @@ static const char *PadName(int pad)
     Platform_Stop("The settings have the controller button %d, which has no name. This is an error of the program.", pad);
 }
 
+static void WriteDisc(FILE *file, const char *name, const char *end, const char *disc)
+{
+    if (disc[0] != 0) {
+        fprintf(file, "%s%s = %s\n", name, end, disc);
+    }
+}
+
 void Settings_Save(const Settings *settings, const char *home)
 {
     char path[SETTINGS_PATH_ROOM], part[SETTINGS_PATH_ROOM];
     FILE *file;
     int i;
 
-    if (strpbrk(settings->disc, "\r\n") != NULL) {
-        Platform_Stop("The name of the disc file has a line end. The program cannot use this name.");
+    for (i = 0; i < DISC_VERSION_COUNT; i++) {
+        if (strpbrk(settings->discs[i], "\r\n") != NULL) {
+            Platform_Stop("The name of the disc file has a line end. The program cannot use this name.");
+        }
     }
     MakePath(path, sizeof path, home, "");
     /* A second file first, so that a write that fails does not damage the settings. */
@@ -236,9 +259,13 @@ void Settings_Save(const Settings *settings, const char *home)
         Platform_Stop("The program cannot write the settings file %s: %s.", part, strerror(errno));
     }
     fprintf(file, "# The settings of Dragon Seeds. The launcher writes this file.\n");
-    if (settings->disc[0] != 0) {
-        fprintf(file, "disc = %s\n", settings->disc);
+    if (settings->game != SETTINGS_NONE) {
+        fprintf(file, "game = %s\n", gDiscVersions[settings->game].name);
     }
+    for (i = 0; i < DISC_VERSION_COUNT; i++) {
+        WriteDisc(file, "disc.", gDiscVersions[i].name, settings->discs[i]);
+    }
+    WriteDisc(file, "disc", "", settings->old_disc);
     fprintf(file, "full-screen = %s\n", settings->full_screen ? "yes" : "no");
     fprintf(file, "rules = %s\n", Rules_Name(settings->rules));
     for (i = 0; i < SETTINGS_BUTTONS; i++) {

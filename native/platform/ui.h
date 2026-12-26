@@ -60,6 +60,10 @@ void Ui_Progress(int x, int y, int w, double part);
 
 /* The result is 1 in the frame when the player uses it. LABEL is the text, and NAME is the name. */
 int Ui_Button(const char *name, const char *label, int x, int y, int w);
+/* The same, with an arrow that shows that it opens a list, or closes it. */
+int Ui_ListButton(const char *name, const char *label, int x, int y, int w, int isOpen);
+/* 1 in the frame when the player clicked beside all widgets. Call it after the widgets of the page. */
+int Ui_ClickedOutside(void);
 /* A button that shows which page is open. */
 int Ui_Tab(const char *name, int x, int y, int w, int isOpen);
 /* The player changes *on. The result is 1 in the frame of a change. */

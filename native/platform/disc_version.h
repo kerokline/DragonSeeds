@@ -22,6 +22,9 @@ typedef struct {
 #define DISC_VERSION_COUNT 2
 extern const DiscVersion gDiscVersions[DISC_VERSION_COUNT];
 
+/* The place of this disc in gDiscVersions, or -1 if there is no such disc. */
+int Version_Find(const char *name);
+
 /* Select the disc: "us" or "jp". Call it one time, before the game starts. The result is 0
    if there is no such disc. */
 int Version_Select(const char *name);

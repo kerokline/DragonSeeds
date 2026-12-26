@@ -15,20 +15,30 @@ const DiscVersion gDiscVersions[DISC_VERSION_COUNT] = {
 
 static const DiscVersion *sVersion;
 
-int Version_Select(const char *name)
+int Version_Find(const char *name)
 {
-    size_t i;
+    int i;
 
     for (i = 0; i < DISC_VERSION_COUNT; i++) {
         if (strcmp(gDiscVersions[i].name, name) == 0) {
-            if (sVersion != NULL && sVersion != &gDiscVersions[i]) {
-                Platform_Stop("The program selected two discs. This is an error of the program.");
-            }
-            sVersion = &gDiscVersions[i];
-            return 1;
+            return i;
         }
     }
-    return 0;
+    return -1;
+}
+
+int Version_Select(const char *name)
+{
+    int i = Version_Find(name);
+
+    if (i < 0) {
+        return 0;
+    }
+    if (sVersion != NULL && sVersion != &gDiscVersions[i]) {
+        Platform_Stop("The program selected two discs. This is an error of the program.");
+    }
+    sVersion = &gDiscVersions[i];
+    return 1;
 }
 
 const DiscVersion *Version_Get(void)

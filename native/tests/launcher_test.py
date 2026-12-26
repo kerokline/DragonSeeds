@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import path_test  # noqa: E402
 
 WORD = path_test.WORD
+LANGUAGES = {"us": "English (US)", "jp": "Japanese (JP)"}
 OK, FAILED_STEP, WRONG_OPTIONS, STOPPED = 0, 1, 2, 3
 
 
@@ -52,10 +53,92 @@ class Test:
         with open(os.path.join(home, "settings.txt"), encoding="utf-8") as f:
             return dict(line.rstrip("\n").split(" = ", 1) for line in f if not line.startswith("#"))
 
+    def write_ready(self, home, *versions):
+        """Files as after a preparation of VERSIONS by an older program. The last one is the last disc."""
+        for version in versions:
+            os.makedirs(os.path.join(home, "cache", version), exist_ok=True)
+            for folder, text in ((version, "an older version"), ("", version)):
+                with open(os.path.join(home, "cache", folder, "ready.txt"), "w", encoding="utf-8") as f:
+                    f.write(text + "\n")
+
     def write_settings(self, home, data):
         os.makedirs(home, exist_ok=True)
         with open(os.path.join(home, "settings.txt"), "wb") as f:
             f.write(data)
+
+
+def language_tests(t, version):
+    other = "jp" if version == "us" else "us"
+    here, there = LANGUAGES[version], LANGUAGES[other]
+
+    home = t.path("one language")
+    t.write_ready(home, version)
+    t.steps("one game has no list", home, f"""
+        see Play
+        not {LANGUAGES["us"]}
+        not {LANGUAGES["jp"]}
+        press Configure
+        see Your disc file: {here}""")
+
+    home = t.path("two languages")
+    t.write_ready(home, other, version)
+    t.steps("the list of the languages", home, f"""
+        see {here}
+        not {there}
+        key Down
+        focus Language
+        key Return
+        focus {here}
+        see {there}
+        not Configure
+        key Escape
+        focus Language
+        see Configure
+        not {there}
+        click 160 152
+        see {there}
+        click 5 5
+        not {there}
+        press Language
+        press {here}
+        not {there}
+        press Language
+        press Language
+        not {there}""")
+    t.check("  no settings with no change", not os.path.exists(os.path.join(home, "settings.txt")))
+    t.steps("another language", home, f"""
+        press Language
+        press {there}
+        focus Language
+        see {there}
+        not {here}
+        press Configure
+        see Your disc file: {there}""")
+    t.check("  the settings file", t.settings(home).get("game") == other, t.settings(home))
+    t.steps("the language comes back, and its game starts", home, f"""
+        see {there}
+        press Play
+        wait
+        see The game data is not ready
+        see it does not know your disc file
+        see {there}
+        press Back
+        see Play""")
+
+    # The settings of an older version: one disc file, of the last disc that it prepared.
+    t.write_settings(home, f"disc = old {WORD}.cue\n".encode())
+    t.steps("the disc file of an older version", home, f"""
+        press Configure
+        see Your disc file: {here}
+        see old {WORD}.cue
+        press Back
+        press Language
+        press {there}
+        press Configure
+        see You have not selected a disc file.""")
+    have = t.settings(home)
+    t.check("  the settings file", have.get("disc." + version) == f"old {WORD}.cue" and "disc" not in have and
+            "disc." + other not in have, have)
 
 
 def page_tests(t, version):
@@ -147,7 +230,7 @@ def page_tests(t, version):
     want = {"full-screen": "yes", "rules": "original", "key.cross": "K", "key.circle": "X", "key.l1": "W", "key.r1": "Q", "key.l2": "none",
             "key.start": "Return", "pad.square": "left-trigger", "pad.l2": "west", "pad.triangle": "north"}
     have = t.settings(home)
-    t.check("  the settings file", {k: have.get(k) for k in want} == want and "disc" not in have, have)
+    t.check("  the settings file", {k: have.get(k) for k in want} == want and not any(k == "game" or k.startswith("disc") for k in have), have)
     t.steps("the settings come back", home, """
         press Configure
         press Controls
@@ -171,7 +254,8 @@ def page_tests(t, version):
         press Controls
         see Left Shift""")
     for name, data in {"an unknown name": b"key.crosses = Z", "an unknown key": b"key.cross = Zz", "an unknown button": b"pad.cross = up2",
-                       "no value": b"disc", "a wrong word": b"full-screen = maybe", "wrong rules": b"rules = new", "a long line": b"disc = " + b"a" * 5000}.items():
+                       "no value": b"disc", "a wrong word": b"full-screen = maybe", "wrong rules": b"rules = new", "a wrong game": b"game = eu", "a disc of a wrong game": b"disc.eu = a.cue",
+                       "a long line": b"disc = " + b"a" * 5000}.items():
         t.write_settings(home, b"# One\n" + data + b"\n")
         t.steps(f"settings: {name}", home, "see Play", STOPPED, "The line 2 of the settings file")
 
@@ -195,7 +279,8 @@ def disc_tests(t, version, disc):
         press Play
         wait
         end""")
-    t.check("  the disc", t.settings(home).get("disc") == os.path.abspath(disc), "")
+    t.check("  the disc", t.settings(home).get("disc." + version) == os.path.abspath(disc) and
+            t.settings(home).get("game") == version, t.settings(home))
     ready = os.path.join(home, "cache", version, "ready.txt")
     with open(ready, "w", encoding="utf-8") as f:
         f.write("an older version\n")
@@ -228,18 +313,60 @@ def disc_tests(t, version, disc):
     t.steps("the game with no disc file", home, "press Play\nwait\nend")
 
 
+def two_disc_tests(t, discs):
+    """Prepare the two discs in the launcher, and play each game. An old version number of one game at a
+    time shows which game started: the launcher prepares only that one again."""
+    home = t.path(f"two games {WORD}")
+    first, second = discs
+    t.steps("the two discs", home, f"""
+        press Play
+        pick {os.path.abspath(discs[first])}
+        wait
+        see The game data is ready.
+        not {LANGUAGES[first]}
+        press Configure
+        press Select disc
+        pick {os.path.abspath(discs[second])}
+        wait
+        see Your disc file: {LANGUAGES[second]}
+        press Back
+        see {LANGUAGES[second]}""")
+    have = t.settings(home)
+    t.check("  the settings file", all(have.get("disc." + v) == os.path.abspath(discs[v]) for v in discs) and
+            have.get("game") == second, have)
+    for version, other in ((first, second), (second, first)):
+        for name in discs:
+            with open(os.path.join(home, "cache", name, "ready.txt"), "w", encoding="utf-8") as f:
+                f.write("an older version\n")
+        t.steps(f"play {version}", home, f"""
+            press Language
+            press {LANGUAGES[version]}
+            press Play
+            wait
+            end""")
+        lines = {}
+        for name in discs:
+            with open(os.path.join(home, "cache", name, "ready.txt"), encoding="utf-8") as f:
+                lines[name] = f.read().strip()
+        t.check("  only this game is new", len(lines[version]) == 40 and lines[other] == "an older version", lines)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--version", choices=("us", "jp"), required=True)
     p.add_argument("--program", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--disc")
+    p.add_argument("--other-disc", help="the disc of the other version: test the change of the language")
     args = p.parse_args()
     t = Test(args)
-    if args.disc:
+    if args.disc and args.other_disc:
+        two_disc_tests(t, {args.version: args.disc, "jp" if args.version == "us" else "us": args.other_disc})
+    elif args.disc:
         disc_tests(t, args.version, args.disc)
     else:
         page_tests(t, args.version)
+        language_tests(t, args.version)
     print(f"{t.bad} failed")
     return 1 if t.bad else 0
 

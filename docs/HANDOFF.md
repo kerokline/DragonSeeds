@@ -96,13 +96,10 @@ the result in the doc it belongs to.
      groups of objects"). The program also checks the
      disc and makes the data files (`--prepare`, [`native-data.md`](native-data.md), "The home folder").
      The home folder has a default place, and the saves are plain files in its folder `saves/`
-     ("The saves"). Next, in this order:
-     1. The selection of the language in the launcher ([`launcher.md`](launcher.md), "Later"). The cache has
-        the game files of the two discs since 2026-12-25 ([`native-data.md`](native-data.md), "The game
-        files"), so the game runs with no disc file.
-     2. `recomplauncher.json`, and a try with that launcher. The settings file and the window of our own
-        launcher are done (2026-12-24, [`launcher.md`](launcher.md)). Its "Not checked" list needs a
-        person: the file dialog and a real controller.
+     ("The saves"). The launcher selects the language since 2026-12-26. Next:
+     - `recomplauncher.json`, and a try with that launcher. The settings file and the window of our own
+       launcher are done (2026-12-24, [`launcher.md`](launcher.md)). Its "Not checked" list needs a
+       person: the file dialog and a real controller.
      Later: a page for the saves (more than 15, or more than one set), and slot 2 for the trade and
      the two-player battles. Slot 2 is empty without `--card2`.
    - Declarations still disagree between files: 91 of 532 shared functions

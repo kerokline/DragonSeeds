@@ -566,6 +566,7 @@ endforeach()
 # The test of the window. It uses the drivers of SDL that need no screen and no controller.
 add_executable(window-test
   tests/window_test.c
+  platform/disc_version.c
   platform/stop.c
   platform/gpu.c
   platform/display.c
@@ -687,6 +688,13 @@ foreach(disc IN LISTS GAME_DISCS)
     message(STATUS "No test ${disc}-launcher-game: it needs -D${cue}=<file>")
   endif()
 endforeach()
+
+# The change of the language in the launcher needs the two discs.
+if(DISC_US AND DISC_JP)
+  add_test(NAME launcher-languages COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/launcher_test.py" --version us
+    --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${DISC_US}" --other-disc "${DISC_JP}"
+    --out "${CMAKE_BINARY_DIR}/launcher-languages")
+endif()
 
 # The test of the rules of play (include/rules.h). It needs the disc of the player. The ending of the JP
 # game is a test of its own, because the way to it is long.

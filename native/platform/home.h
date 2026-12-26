@@ -63,4 +63,8 @@ void Home_OpenFiles(const char *home);
 /* The last disc that is ready, "us" or "jp", or null if there is none. */
 const char *Home_LastDisc(const char *home);
 
+/* 1 if a preparation of the disc NAME ("us" or "jp") ended with no error. After an update of the
+   program, the data can need a new preparation (HOME_EXIT_NOT_READY). */
+int Home_WasPrepared(const char *home, const char *name);
+
 #endif

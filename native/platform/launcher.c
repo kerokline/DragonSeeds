@@ -15,6 +15,7 @@
 
 #include <SDL3/SDL.h>
 
+#include "disc_version.h"
 #include "home.h"
 #include "platform.h"
 #include "rule_select.h"
@@ -37,6 +38,9 @@ typedef enum { PAGE_TITLE, PAGE_DISC, PAGE_CONTROLS, PAGE_SCREEN, PAGE_RULES, PA
 static const char *sHome;
 static Settings sSettings;
 static Page sPage;
+static int sGame; /* the game to play: its place in gDiscVersions, or SETTINGS_NONE */
+static int sIsThere[DISC_VERSION_COUNT]; /* the games that the player prepared */
+static int sListIsOpen; /* the list of the languages, on the title page */
 static int sEnd; /* the player leaves, or the game ended */
 
 static char sNote[TEXT_ROOM]; /* a result, on the title page and on the disc page */
@@ -82,6 +86,41 @@ static void Save(void)
 {
     Home_MakeFolder(sHome);
     Settings_Save(&sSettings, sHome);
+}
+
+/* For the player, a game is its language. In the order of gDiscVersions. */
+static const char *const sLanguages[DISC_VERSION_COUNT] = { "English (US)", "Japanese (JP)" };
+
+/* Find the games that are there, and the one to play. The settings have a disc file only after its
+   preparation. So a game with a disc file is there, also if a later preparation stopped in the middle. */
+static void FindGames(void)
+{
+    const char *name = Home_LastDisc(sHome);
+    int i, last = name != NULL ? Version_Find(name) : SETTINGS_NONE;
+
+    /* An older version kept only the file of the last disc that it prepared. */
+    if (last != SETTINGS_NONE && sSettings.old_disc[0] != 0) {
+        if (sSettings.discs[last][0] == 0) {
+            Set(sSettings.discs[last], sizeof sSettings.discs[last], "%s", sSettings.old_disc);
+        }
+        sSettings.old_disc[0] = 0;
+    }
+    for (i = 0; i < DISC_VERSION_COUNT; i++) {
+        sIsThere[i] = sSettings.discs[i][0] != 0 || Home_WasPrepared(sHome, gDiscVersions[i].name);
+    }
+    sGame = sSettings.game;
+    if (sGame == SETTINGS_NONE || !sIsThere[sGame]) {
+        sGame = last;
+    }
+    for (i = 0; i < DISC_VERSION_COUNT && (sGame == SETTINGS_NONE || !sIsThere[sGame]); i++) {
+        sGame = sIsThere[i] ? i : SETTINGS_NONE;
+    }
+}
+
+/* The disc file of the game to play. It is empty if the program does not know it. */
+static const char *GameDisc(void)
+{
+    return sGame != SETTINGS_NONE ? sSettings.discs[sGame] : sSettings.old_disc;
 }
 
 static void ShowStop(const char *message)
@@ -262,8 +301,9 @@ static void StartPrepare(const char *disc, int playAfter, Page back)
 
 static void StartGame(void)
 {
-    const char *window[MOST_ARGUMENTS] = { OwnPath(), "--home", sHome, "--window", NULL };
-    const char *check[MOST_ARGUMENTS] = { OwnPath(), "--home", sHome, "--frames", GAME_CHECK_FRAMES, NULL };
+    const char *game = gDiscVersions[sGame].name;
+    const char *window[MOST_ARGUMENTS] = { OwnPath(), "--home", sHome, "--game", game, "--window", NULL };
+    const char *check[MOST_ARGUMENTS] = { OwnPath(), "--home", sHome, "--game", game, "--frames", GAME_CHECK_FRAMES, NULL };
 
     sNote[0] = 0;
     StartChild(sSteps != NULL ? check : window, 1);
@@ -272,16 +312,32 @@ static void StartGame(void)
 
 static void PrepareEnded(int code)
 {
+    const char *name;
+    int i, game;
+
     if (code != 0) {
         ShowMessage(code == HOME_EXIT_WRONG_DISC ? "You cannot use this disc file" : "The game data is not ready",
                     sChildMessage[0] != 0 ? sChildMessage : "The preparation stopped, and it gave no cause.", 1,
                     sPrepareBack);
         return;
     }
-    if (strcmp(sSettings.disc, sNewDisc) != 0) {
-        Set(sSettings.disc, sizeof sSettings.disc, "%s", sNewDisc);
+    name = Home_LastDisc(sHome); /* the preparation wrote which game it is */
+    if (name == NULL) {
+        Platform_Stop("The preparation did not tell the game of the disc. This is an error of the program.");
+    }
+    game = Version_Find(name);
+    if (sSettings.game != game || strcmp(sSettings.discs[game], sNewDisc) != 0) {
+        for (i = 0; i < DISC_VERSION_COUNT; i++) { /* the file can have another disc now */
+            if (strcmp(sSettings.discs[i], sNewDisc) == 0) {
+                sSettings.discs[i][0] = 0;
+            }
+        }
+        Set(sSettings.discs[game], sizeof sSettings.discs[game], "%s", sNewDisc);
+        sSettings.old_disc[0] = 0;
+        sSettings.game = game;
         Save();
     }
+    FindGames();
     Set(sNote, sizeof sNote, "Your disc is correct. The game data is ready.");
     Open(sPrepareBack, sPrepareBack == PAGE_TITLE ? "Play" : NULL);
     if (sPlayAfter) {
@@ -298,7 +354,14 @@ static void GameEnded(int code)
     Ui_Show(1);
     if (code == HOME_EXIT_NOT_READY && !sPlayAfter) {
         /* A new version of the program, or another disc: make the data, and start again one time. */
-        StartPrepare(sSettings.disc, 1, PAGE_TITLE);
+        if (GameDisc()[0] != 0) {
+            StartPrepare(GameDisc(), 1, PAGE_TITLE);
+        } else {
+            Set(sChildMessage, sizeof sChildMessage,
+                "The program must make the game data again, and it does not know your disc file. Select the .cue file "
+                "of this game: %s.", sLanguages[sGame]);
+            ShowMessage("The game data is not ready", sChildMessage, 1, PAGE_TITLE);
+        }
         return;
     }
     if (sChildMessage[0] == 0) {
@@ -388,30 +451,71 @@ static void DrawPaper(void)
     Ui_Fill(0, 0, UI_WIDTH, UI_HEIGHT, paper);
 }
 
+/* The list covers the buttons below it, so the page does not have them while it is open. */
+static void LanguageList(int x, int y, int w)
+{
+    int i, closes = Ui_ListButton("Language", sLanguages[sGame], x, y, w, sListIsOpen);
+
+    if (!sListIsOpen) {
+        if (closes) {
+            sListIsOpen = 1;
+            Ui_NewPage(sLanguages[sGame]);
+        }
+        return;
+    }
+    for (i = 0; i < DISC_VERSION_COUNT; i++) {
+        if (sIsThere[i] && Ui_Button(sLanguages[i], sLanguages[i], x, y + 15 + i * 13, w)) {
+            closes = 1;
+            if (i != sGame) {
+                sGame = sSettings.game = i;
+                sNote[0] = 0;
+                Save();
+            }
+        }
+    }
+    if (closes || Ui_Back() || Ui_ClickedOutside()) {
+        sListIsOpen = 0;
+        Ui_NewPage("Language");
+    }
+}
+
 static void TitlePage(void)
 {
     static const UiColor bright = { 255, 240, 176 }, deep = { 232, 104, 52 };
     const int w = 124, x = (UI_WIDTH - w) / 2;
-    int hasDisc = sSettings.disc[0] != 0;
+    const char *disc = GameDisc();
+    int i, y = 126, games = 0, hasDisc = sGame != SETTINGS_NONE || disc[0] != 0;
 
+    for (i = 0; i < DISC_VERSION_COUNT; i++) {
+        games += sIsThere[i];
+    }
     DrawScene();
     Ui_Banner(36, 4, "DRAGON SEEDS", bright, deep);
-    if (Ui_Button("Play", hasDisc ? "Play" : "Select your disc", x, 126, w)) {
+    if (Ui_Button("Play", hasDisc ? "Play" : "Select your disc", x, y, w)) {
+        sListIsOpen = 0;
         if (!hasDisc) {
             Ui_PickDisc();
+        } else if (sGame == SETTINGS_NONE) { /* the settings of an older version, and no game data */
+            StartPrepare(disc, 1, PAGE_TITLE);
+            return;
         } else {
             sPlayAfter = 0;
             StartGame();
             return;
         }
     }
-    if (Ui_Button("Configure", "Configure", x, 145, w)) {
-        Open(PAGE_DISC, NULL);
+    if (games > 1) {
+        LanguageList(x, y += 19, w);
     }
-    if (Ui_Button("Exit", "Exit", x, 164, w)) {
-        sEnd = 1;
+    if (!sListIsOpen) {
+        if (Ui_Button("Configure", "Configure", x, y += 19, w)) {
+            Open(PAGE_DISC, NULL);
+        }
+        if (Ui_Button("Exit", "Exit", x, y += 19, w)) {
+            sEnd = 1;
+        }
     }
-    Ui_TextCenter(206, hasDisc ? FileName(sSettings.disc) : "Select the .cue file of your Dragon Seeds disc.", gUiText);
+    Ui_TextCenter(206, hasDisc ? FileName(disc) : "Select the .cue file of your Dragon Seeds disc.", gUiText);
     if (hasDisc && sNote[0] != 0) {
         Ui_TextCenter(219, sNote, gUiAccent);
     }
@@ -444,16 +548,21 @@ static void ConfigureTop(void)
 
 static void DiscPage(void)
 {
-    int y, hasDisc = sSettings.disc[0] != 0;
+    const char *disc = GameDisc();
+    char text[64] = "Your disc file";
+    int y, hasDisc = disc[0] != 0;
 
     ConfigureTop();
-    Ui_Text(MARGIN, 38, 0, "Your disc file", gUiQuiet);
-    y = Ui_TextLines(MARGIN, 50, PAGE_WIDTH, hasDisc ? sSettings.disc : "You have not selected a disc file.", gUiText) + 4;
+    if (sGame != SETTINGS_NONE) {
+        Set(text, sizeof text, "Your disc file: %s", sLanguages[sGame]);
+    }
+    Ui_Text(MARGIN, 38, 0, text, gUiQuiet);
+    y = Ui_TextLines(MARGIN, 50, PAGE_WIDTH, hasDisc ? disc : "You have not selected a disc file.", gUiText) + 4;
     if (Ui_Button("Select disc", hasDisc ? "Select another disc" : "Select your disc", MARGIN, y, 124)) {
         Ui_PickDisc();
     }
     if (hasDisc && Ui_Button("Check disc", "Check this disc", MARGIN + 132, y, 124)) {
-        StartPrepare(sSettings.disc, 0, PAGE_DISC);
+        StartPrepare(disc, 0, PAGE_DISC);
     }
     y += 20;
     if (sNote[0] != 0) {
@@ -462,7 +571,8 @@ static void DiscPage(void)
     y += 16;
     y = Ui_TextLines(MARGIN, y, PAGE_WIDTH,
                      "You can use the US disc or the Japanese disc. Select its .cue file. The program copies the "
-                     "game files from it one time. The program does not change your disc file.", gUiQuiet) + 6;
+                     "game files from it one time. The program does not change your disc file. If you select the "
+                     "two discs, one after the other, you can select the language on the title page.", gUiQuiet) + 6;
     Ui_Text(MARGIN, y, 0, "The folder of your saves and settings", gUiQuiet);
     Ui_TextLines(MARGIN, y + 12, PAGE_WIDTH, sHome, gUiText);
 }
@@ -792,6 +902,7 @@ int Launcher_Run(const char *home, const char *steps)
         Platform_SetStopFunction(ShowStop);
     }
     Settings_Load(&sSettings, home);
+    FindGames();
     Ui_Open(TITLE, steps != NULL);
     while (!sEnd) {
         if (sChild != NULL && sChildIsGame) { /* the window is not on the screen */

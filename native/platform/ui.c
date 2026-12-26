@@ -674,6 +674,23 @@ int Ui_Button(const char *name, const char *label, int x, int y, int w)
     return isUsed;
 }
 
+int Ui_ListButton(const char *name, const char *label, int x, int y, int w, int isOpen)
+{
+    int isUsed = Ui_Button(name, label, x, y, w), row;
+
+    for (row = 0; row < 3; row++) {
+        int half = isOpen ? row : 2 - row;
+
+        Ui_Fill(x + w - 9 - half, y + 6 + row, 2 * half + 1, 1, gUiAccent);
+    }
+    return isUsed;
+}
+
+int Ui_ClickedOutside(void)
+{
+    return sMouseUp && sMouseWidget[0] == 0 && WidgetAt(sMouseX, sMouseY) == NULL;
+}
+
 int Ui_Tab(const char *name, int x, int y, int w, int isOpen)
 {
     int isUsed = Ui_Button(name, name, x, y, w);
