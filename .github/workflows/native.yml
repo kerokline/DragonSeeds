@@ -1,0 +1,47 @@
+# Build the native program and run its tests that need no disc.
+#
+# The build and these tests hold no game data, so a runner of GitHub is enough.
+# The tests that need a disc or a record of the emulator run on the owner's machine.
+name: native
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request stops the run of the old one.
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  linux:
+    name: Native tests (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The list of the image names ninja, but not patch. Install them only if they are not there.
+      - name: Host tools
+        run: |
+          { command -v ninja && command -v patch; } >/dev/null ||
+            { sudo apt-get update -q && sudo apt-get install -y -q ninja-build patch; }
+      # Only json-c and SDL3, built from the pinned releases. tools/setup.sh has the
+      # versions and the hashes, so a change of a pin makes a new cache.
+      - name: Cache json-c and SDL3
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.local/share/dragonseeds/tools/json-c
+            ~/.local/share/dragonseeds/tools/sdl3
+          key: native-libs-ubuntu-24.04-${{ hashFiles('tools/setup.sh', 'tools/patches/json-c-put.patch') }}
+      - name: Get json-c and SDL3
+        run: sh tools/setup.sh native
+      - name: Build, and run the tests
+        run: bash tools/native-tests.sh

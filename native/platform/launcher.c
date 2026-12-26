@@ -52,6 +52,7 @@ static char sBindNote[128];
 static SDL_Process *sChild;
 static SDL_IOStream *sChildText;
 static int sChildIsGame;
+static int sChildStarted; /* since the last step "wait" of the test */
 static char sLine[TEXT_ROOM], sChildMessage[TEXT_ROOM], sChildWork[128];
 static size_t sLineLength;
 static double sChildPart;
@@ -163,6 +164,7 @@ static void StartChild(const char *const *arguments, int isGame)
         Platform_Stop("The launcher cannot read the messages of the program that it started.");
     }
     sChildIsGame = isGame;
+    sChildStarted = 1;
     sChildMessage[0] = 0;
     sChildPart = 0;
     sLineLength = 0;
@@ -732,9 +734,11 @@ static void NextStep(void)
         }
         Ui_TestPick(rest);
     } else if (strcmp(line, "wait") == 0) {
-        if (sChild == NULL) {
-            StepFailed(line, "no program runs");
+        /* A short program can end before this step. */
+        if (sChild == NULL && !sChildStarted) {
+            StepFailed(line, "no program started");
         }
+        sChildStarted = 0;
         waits = 1;
         start = SDL_GetTicks();
     } else if (strncmp(line, "see ", 4) == 0) {

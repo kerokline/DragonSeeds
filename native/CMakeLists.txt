@@ -579,6 +579,8 @@ target_include_directories(window-test PRIVATE platform "${ROOT}/include")
 target_link_libraries(window-test PRIVATE SDL3::SDL3-static)
 target_compile_options(window-test PRIVATE -std=gnu99 -Wall -Wextra)
 add_test(NAME window-state COMMAND window-test state)
+# It measures the time of 60 frames, so no other test runs at the same time.
+set_tests_properties(window-state PROPERTIES RUN_SERIAL TRUE)
 add_test(NAME window-controls COMMAND window-test controls)
 add_test(NAME window-stop COMMAND window-test stop)
 set_property(TEST window-stop PROPERTY PASS_REGULAR_EXPRESSION "The game called the library function Test")

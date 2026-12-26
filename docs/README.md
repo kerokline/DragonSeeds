@@ -5,6 +5,7 @@
 | [`STATUS.md`](STATUS.md) | What is true today. One table. |
 | [`HANDOFF.md`](HANDOFF.md) | What to do next, and traps. |
 | [`PLAN.md`](PLAN.md) | What we intend, and why. |
+| [`ideas.md`](ideas.md) | Ideas that nobody decided or scheduled. `HANDOFF.md` has the next work, and `PLAN.md` has the phases that we intend. An idea moves to one of them when the owner decides it. |
 | [`DIVERGENCE.md`](DIVERGENCE.md) | Each place where the native build does not do what the retail game does. |
 | [`battle-files.md`](battle-files.md) | The files of `CD/`: the models, the motions, the effects, and the catalog tool. |
 | [`breeding.md`](breeding.md) | How the species, the phrase and the name become the values of a new dragon. |

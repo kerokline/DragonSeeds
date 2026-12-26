@@ -9,8 +9,9 @@
 | `check-game-data.sh [--staged \| --history REV]` | Rejects game data in git: each binary file, splat output, generated data files, and text that holds a dump. The rules are in `check_game_data.py`. CI runs it on each commit of the history. The pre-commit hook runs it on staged files. It exits with 2 if it could not check. |
 | `check_game_data_test.py` | The tests of the game-data check. They need no disc. |
 | `codegen_fingerprint.py FILE [--raw --base ADDR] [--start A --end B]` | Counts how global addresses and divisions are compiled, to tell PS1 compilers apart (`docs/toolchain.md`). |
-| `setup.sh` | Fetches the pinned build tools and checks the SHA-256 of each download. It also applies `patches/maspsx-lui.patch` to maspsx. Runs in WSL or Linux. `make setup` runs it. |
+| `setup.sh [native]` | Fetches the pinned build tools and checks the SHA-256 of each download. With `native`, it gets only json-c and SDL3. It also applies `patches/maspsx-lui.patch` to maspsx. Runs in WSL or Linux. `make setup` runs it. |
 | `patches/` | Our patches for the pinned tools. `maspsx-lui.patch` makes maspsx keep a `nop` that ASPSX writes ([`docs/toolchain.md`](../docs/toolchain.md), section 8). |
+| `native-tests.sh` | Builds the native program in `build/native/ci` and runs the tests that need no disc. It fails if too few tests pass. CI runs it for each pull request (`.github/workflows/native.yml`). |
 | `requirements.txt` | The Python packages for the build, with exact versions and hashes. `setup.sh` installs them. |
 | `progress.py [--format yaml]` | Counts the matched functions and bytes in the built exe and in each `JOB/*.X` overlay. In the exe, game code and the PsyQ SDK are counted apart. Run it after `make` prints `OK`. The YAML form is the wiki's `_data/progress.yml`. |
 | `publish-status.sh` | Runs `make`, and if the build matches, writes the progress to the wiki worktree and commits and pushes it when the counts changed. The `post-merge` hook runs it after you pull `main`. |
