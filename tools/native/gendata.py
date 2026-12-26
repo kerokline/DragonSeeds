@@ -672,7 +672,7 @@ class Image:
         m = re.fullmatch(r"gUnused_([0-9A-F]{8})(_jp)?", name)
         if m and (m.group(2) is not None) == (self.version == "jp"):
             return int(m.group(1), 16)
-        # A name like D_8009E6AC has the US address in it.
+        # A name like D_8009E704 has the US address in it.
         m = re.fullmatch(r"(?:D|func)_([0-9A-F]{8})", name)
         if m and self.version == "us":
             return int(m.group(1), 16)

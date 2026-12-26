@@ -17,7 +17,7 @@ WeaponStats gWeaponStats[101] DISC_INIT(gWeaponStats, STATS);
 /* No C of TM reads it. The bytes are those of gReflectorStats of JOB/VM.X. */
 ReflectorStats gReflectorStats[79] DISC_INIT(gReflectorStats, STATS);
 GlyphS gSpeciesNames[30][SPECIES_NAME_LEN] DISC_INIT(gSpeciesNames, NAMES);
-IconTim D_800A7E3C[3] DISC_INIT(D_800A7E3C, SPRITE);
+IconTim gSaveIcons[3] DISC_INIT(gSaveIcons, SPRITE);
 #ifdef VERSION_JP
 GlyphS gMonthNames[4] DISC_INIT(gMonthNames, NAMES);
 #else
@@ -28,42 +28,42 @@ u8 gModelForms[12][6] DISC_INIT(gModelForms, MODEL);
 #ifndef VERSION_JP
 NamePlace gSpeciesNamePlaces[30] DISC_INIT(gSpeciesNamePlaces, LAYOUT);
 #endif
-s16 D_800A823C[2][4] DISC_INIT(D_800A823C, SPRITE);
+s16 gCardWaitPictures[2][4] DISC_INIT(gCardWaitPictures, SPRITE);
 MenuButton gMenuButtons[7] DISC_INIT(gMenuButtons, LAYOUT);
 void (*gTradeSteps[5])(void) DISC_INIT(gTradeSteps, FUNCTIONS);
 Rect16 gPictureRects[7] DISC_INIT(gPictureRects, SPRITE);
-GlyphS D_800A8308[3][HEAD_LEN] DISC_INIT(D_800A8308, TEXT);
-GlyphS D_800A8398[3][HEAD_LEN] DISC_INIT(D_800A8398, TEXT);
-GlyphS D_800A8428[4] DISC_INIT(D_800A8428, TEXT);
-GlyphS D_800A8430[3][HEAD_LEN] DISC_INIT(D_800A8430, TEXT);
-GlyphS D_800A84C0[2][PANEL_LEN] DISC_INIT(D_800A84C0, TEXT);
-GlyphS D_800A8500[2][PANEL_LEN] DISC_INIT(D_800A8500, TEXT);
-GlyphS D_800A8540[2][PANEL_LEN] DISC_INIT(D_800A8540, TEXT);
-GlyphS D_800A8580[2][PANEL_LEN] DISC_INIT(D_800A8580, TEXT);
-GlyphS D_800A85C0[4][PANEL_LEN] DISC_INIT(D_800A85C0, TEXT);
-GlyphS D_800A8640[2][PANEL_SHORT_LEN] DISC_INIT(D_800A8640, TEXT);
-GlyphS D_800A8680[2][PANEL_SHORT_LEN] DISC_INIT(D_800A8680, TEXT);
-GlyphS D_800A86C0[2][PANEL_SHORT_LEN] DISC_INIT(D_800A86C0, TEXT);
-GlyphS D_800A8700[2][PANEL_LEN] DISC_INIT(D_800A8700, TEXT);
-GlyphS D_800A8740[2][PANEL_SHORT_LEN] DISC_INIT(D_800A8740, TEXT);
-GlyphS D_800A8780[4][PANEL_LEN] DISC_INIT(D_800A8780, TEXT);
-GlyphS D_800A8800[2][PANEL_LEN] DISC_INIT(D_800A8800, TEXT);
-GlyphS D_800A8840[2][HEAD_OFFER_LEN] DISC_INIT(D_800A8840, TEXT);
-GlyphS D_800A88A0[OFFER_NONE_LEN] DISC_INIT(D_800A88A0, TEXT);
-GlyphS D_800A88C0[2][OFFER_LABEL_LEN] DISC_INIT(D_800A88C0, TEXT);
+GlyphS gCardLoadHeadText[3][HEAD_LEN] DISC_INIT(gCardLoadHeadText, TEXT);
+GlyphS gCardKeepHeadText[3][HEAD_LEN] DISC_INIT(gCardKeepHeadText, TEXT);
+GlyphS gCardSlotLabel[4] DISC_INIT(gCardSlotLabel, TEXT);
+GlyphS gCardSaveHeadText[3][HEAD_LEN] DISC_INIT(gCardSaveHeadText, TEXT);
+GlyphS gCardNoDataText[2][PANEL_LEN] DISC_INIT(gCardNoDataText, TEXT);
+GlyphS gCardNoDragonText[2][PANEL_LEN] DISC_INIT(gCardNoDragonText, TEXT);
+GlyphS gCardLoadFailedText[2][PANEL_LEN] DISC_INIT(gCardLoadFailedText, TEXT);
+GlyphS gCardLoadDoneText[2][PANEL_LEN] DISC_INIT(gCardLoadDoneText, TEXT);
+GlyphS gCardLoadAskText[4][PANEL_LEN] DISC_INIT(gCardLoadAskText, TEXT);
+GlyphS gCardInsertText[2][PANEL_SHORT_LEN] DISC_INIT(gCardInsertText, TEXT);
+GlyphS gCardCheckText[2][PANEL_SHORT_LEN] DISC_INIT(gCardCheckText, TEXT);
+GlyphS gCardLoadingText[2][PANEL_SHORT_LEN] DISC_INIT(gCardLoadingText, TEXT);
+GlyphS gCardSelectText[2][PANEL_LEN] DISC_INIT(gCardSelectText, TEXT);
+GlyphS gCardWaitText[2][PANEL_SHORT_LEN] DISC_INIT(gCardWaitText, TEXT);
+GlyphS gCardMissingText[4][PANEL_LEN] DISC_INIT(gCardMissingText, TEXT);
+GlyphS gCardRemovedText[2][PANEL_LEN] DISC_INIT(gCardRemovedText, TEXT);
+GlyphS gTradeOfferHeadText[2][HEAD_OFFER_LEN] DISC_INIT(gTradeOfferHeadText, TEXT);
+GlyphS gTradeEmptySlotText[OFFER_NONE_LEN] DISC_INIT(gTradeEmptySlotText, TEXT);
+GlyphS gTradeLabels[2][OFFER_LABEL_LEN] DISC_INIT(gTradeLabels, TEXT);
 s16 gTradeLabelX[2] DISC_INIT(gTradeLabelX, LAYOUT);
-GlyphS D_800A8904[OFFER_END_LEN] DISC_INIT(D_800A8904, TEXT);
-GlyphS D_800A8924[3][HEAD_OFFER_LEN] DISC_INIT(D_800A8924, TEXT);
-GlyphS D_800A89B4[2][PANEL_LEN] DISC_INIT(D_800A89B4, TEXT);
-GlyphS D_800A89F4[2][PANEL_LEN] DISC_INIT(D_800A89F4, TEXT);
-GlyphS D_800A8A34[2][PANEL_LEN] DISC_INIT(D_800A8A34, TEXT);
+GlyphS gTradeWaitText[OFFER_END_LEN] DISC_INIT(gTradeWaitText, TEXT);
+GlyphS gTradeDoneText[3][HEAD_OFFER_LEN] DISC_INIT(gTradeDoneText, TEXT);
+GlyphS gCardSavingText[2][PANEL_LEN] DISC_INIT(gCardSavingText, TEXT);
+GlyphS gCardSaveFailedText[2][PANEL_LEN] DISC_INIT(gCardSaveFailedText, TEXT);
+GlyphS gCardSaveDoneText[2][PANEL_LEN] DISC_INIT(gCardSaveDoneText, TEXT);
 u8 gMenuFramePalettes[14] DISC_INIT(gMenuFramePalettes, ANIMATION);
-GlyphS D_800A8A84[4][STAT_NAME_LEN] DISC_INIT(D_800A8A84, TEXT);
+GlyphS gTradeStatLabels[4][STAT_NAME_LEN] DISC_INIT(gTradeStatLabels, TEXT);
 #ifndef VERSION_JP
 /* Type not known: no C reads it. */
 u8 D_800A8ABC[4] DISC_INIT(D_800A8ABC, UNKNOWN);
 #endif
-TradeWork D_800A8AC0[2] DISC_INIT(D_800A8AC0, STATE);
+TradeWork gTradeWork[2] DISC_INIT(gTradeWork, STATE);
 s32 gCardBothReady[1] DISC_INIT(gCardBothReady, STATE);
 /* Type not known: no C reads it. */
 u8 D_800A8AE4[12] DISC_INIT(D_800A8AE4, UNKNOWN);
@@ -78,11 +78,11 @@ s32 gMenuFrameTimer DISC_INIT(gMenuFrameTimer, STATE);
 /* Type not known: no C reads it. */
 u8 D_800A8B3C[4] DISC_INIT(D_800A8B3C, UNKNOWN);
 s32 gPanelQuitFlags[2] DISC_INIT(gPanelQuitFlags, STATE);
-void (*D_800A8B48)(void) DISC_INIT(D_800A8B48, STATE);
+void (*gTradeStepFunc)(void) DISC_INIT(gTradeStepFunc, STATE);
 /* Type not known: no C reads it. */
 u8 D_800A8B4C[4] DISC_INIT(D_800A8B4C, UNKNOWN);
 TradeOffer gTradeOffers[2] DISC_INIT(gTradeOffers, STATE);
 CardPanel gCardPanels[2] DISC_INIT(gCardPanels, STATE);
-s32 D_800A8BD8 DISC_INIT(D_800A8BD8, STATE);
+s32 gTradeResultCursor DISC_INIT(gTradeResultCursor, STATE);
 /* Type not known: no C reads it. */
 u8 D_800A8BDC[12] DISC_INIT(D_800A8BDC, UNKNOWN);

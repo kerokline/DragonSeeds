@@ -42,7 +42,7 @@ void Card_LoadBoth(void) {
 
     if (gVmStep.s.unk2 != 0) {
         for (j = 9; j >= 0; j--) {
-            D_800AB2E0[j] = 0;
+            gDuelResultVars[j] = 0;
         }
         Card_ResetLoadPanel(0);
         Card_ResetLoadPanel(1);
@@ -140,7 +140,7 @@ void Card_LoadBoth(void) {
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            Text_DrawGlyph(D_800AA940[j], (s16)(i * 0xA0 + LABEL_X) + j * LABEL_GLYPH_W, 0x50, 3);
+            Text_DrawGlyph(gCardSlotLabel[j], (s16)(i * 0xA0 + LABEL_X) + j * LABEL_GLYPH_W, 0x50, 3);
         }
         Text_DrawGlyph(i + MARK_GLYPH, i * 0xA0 + MARK_X, 0x50, 3);
     }
@@ -151,13 +151,13 @@ void Card_LoadBoth(void) {
     if (gCardBothReady[0] == 0) {
         for (i = 0; i < 3; i++) {
             for (j = 0; j < ROW_LEN; j++) {
-                Text_DrawGlyph(D_800AA820[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
+                Text_DrawGlyph(gCardLoadHeadText[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
             }
         }
     } else {
         for (i = 0; i < 3; i++) {
             for (j = 0; j < ROW_LEN; j++) {
-                Text_DrawGlyph(D_800AA8B0[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
+                Text_DrawGlyph(gCardKeepHeadText[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
             }
         }
     }

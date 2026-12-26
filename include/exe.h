@@ -386,12 +386,10 @@ extern GsSPRITE D_800922B4; /* US 0x800922B4, JP 0x80095B3C. It is gSprites[9]. 
 #ifdef VERSION_US
 extern u8 D_80084670[] __asm__("gSave+0x320"); /* US 0x80084670, JP -. It is gSave[0].unk320. */
 #endif
-extern char D_800863AC[][0x68]; /* US 0x800863AC, JP 0x8009202C. It is gSession[].unk4C, with the step of the record. */
 #else
 #define D_80092248 gSprites[6]
 #define D_800922B4 gSprites[9]
 #define D_80084670 ((u8 *)gSave[0].unk320)
-#define D_800863AC ((char (*)[sizeof(SessionRec)])gSession[0].unk4C)
 #endif
 
 /* The exe itself uses the next three, and its C defines gFade. So the name in

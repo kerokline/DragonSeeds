@@ -113,11 +113,10 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 | `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:120` | Reads `gBattleSetup` as an array of `s16` |
 | `JOB/VS.X` | `0x800C0264` (JP) | `src/job/vs/800C0264.c:38`, `:50` | A cast without `const` reads `gScreenBufferTops`. With the plain index, JP moves the load over the stores. US uses the plain index. |
 | `JOB/VS.X` | `0x800AF0EC` | `src/job/vs/800AF0EC.c:110` | A cast reads the `void *` table `gShotStormBallTriPrims` as rows of `POLY_FT3` |
-| `JOB/TM.X`, `JOB/VM.X` (US) | 4 functions | The files that use `D_800863AC` | A second name for `gSession[].unk4C`. The US link of these overlays has no symbol for `gSession`. The exe pass removed `D_80092150` with a size for `gChoiceBox` in the US symbol file. The same is possible here, and nobody tried it |
-| `JOB/TM.X` | `0x8009E1E8` | `src/job/tm/8009E1E8.c:611` | Reads `D_800A823C[2][4]` of `tm.h` as a flat array from row 0. With `[arg1][n]`, US uses other registers for the address and each block copy changes. JP matches with both forms, so one form is in the source. Also tried: a struct of four `s16` (US 594 and 791 differences, JP 0), and the type `s16 [8]` (US 0, JP 343 and 574). |
-| `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:357` | The same view of `D_800A823C` |
-| `JOB/VM.X` (US) | `0x8009E290` | `src/job/vm/8009E290.c:695` | The same view, of `D_800AA738[2][4]` of `vm.h` |
-| `JOB/VM.X` | `0x800A5FB4` | `src/job/vm/800A5FB4.c:377` | The same view of `D_800AA738` |
+| `JOB/TM.X` | `0x8009E1E8` | `src/job/tm/8009E1E8.c:611` | Reads `gCardWaitPictures[2][4]` of `tm.h` as a flat array from row 0. With `[arg1][n]`, US uses other registers for the address and each block copy changes. JP matches with both forms, so one form is in the source. Also tried: a struct of four `s16` (US 594 and 791 differences, JP 0), and the type `s16 [8]` (US 0, JP 343 and 574). |
+| `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:357` | The same view of `gCardWaitPictures` |
+| `JOB/VM.X` (US) | `0x8009E290` | `src/job/vm/8009E290.c:695` | The same view, of `gCardWaitPictures[2][4]` of `vm.h` |
+| `JOB/VM.X` | `0x800A5FB4` | `src/job/vm/800A5FB4.c:377` | The same view of `gCardWaitPictures` |
 | `JOB/CM.X` | `0x8009DF18` | `src/job/cm/8009DF18.c:53` | The same view, of `gTeamWaitPictures[2][4]` of `cm.h`, in the macro `WAIT_UV` |
 
 ## JP-only forms

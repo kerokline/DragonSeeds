@@ -162,17 +162,17 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
         switch (empty) {
         case 1:
             for (j = 0; j < EMPTY_LEN; j++) {
-                Text_DrawGlyph(D_800AADD8[j], j * LINE_GLYPH_W + EMPTY_X + arg1 * 160, 0xC0, 3);
+                Text_DrawGlyph(gDuelEmptySlotText[j], j * LINE_GLYPH_W + EMPTY_X + arg1 * 160, 0xC0, 3);
             }
             break;
         case 2:
             for (j = 0; j < EMPTY_LEN; j++) {
-                Text_DrawGlyph(D_800AADF8[j], j * LINE_GLYPH_W + EMPTY_X + arg1 * 160, 0xC0, 3);
+                Text_DrawGlyph(gDuelNoGearText[j], j * LINE_GLYPH_W + EMPTY_X + arg1 * 160, 0xC0, 3);
             }
             break;
         case 3:
             for (j = 0; j < EMPTY_LEN; j++) {
-                Text_DrawGlyph(D_800AAE18[j], j * LINE_GLYPH_W + EMPTY_X + arg1 * 160, 0xC0, 3);
+                Text_DrawGlyph(gDuelCocoonText[j], j * LINE_GLYPH_W + EMPTY_X + arg1 * 160, 0xC0, 3);
             }
             break;
         case 0:
@@ -254,7 +254,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
         gDuelCursors[arg1][0] &= 3;
         for (i = 0; i < 4; i++) {
             for (j = 0; j < LABEL_LEN; j++) {
-                Text_DrawGlyph(D_800AAE38[i][j], gDuelLabelX[i] + j * LABEL_GLYPH_W + arg1 * 160, i * 16 + 0x88, 3);
+                Text_DrawGlyph(gDuelLabels[i][j], gDuelLabelX[i] + j * LABEL_GLYPH_W + arg1 * 160, i * 16 + 0x88, 3);
             }
         }
         Box_Set(1, 0x50000000, arg1 * 160 - 0x80, -0x78, 0x60, 0x10, 0x96, 0x32, 0);
@@ -281,7 +281,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
     case 7:
         if (gDuelWagers[arg1].unk24 < 0) {
             for (j = 0; j < NONE_LEN; j++) {
-                Text_DrawGlyph(D_800AAEBC[j], j * LINE_GLYPH_W + 0x1C + arg1 * 160, 0xC0, 3);
+                Text_DrawGlyph(gDuelNoWeaponText[j], j * LINE_GLYPH_W + 0x1C + arg1 * 160, 0xC0, 3);
             }
             if (pad & (PAD_OK | PAD_BACK)) {
                 Snd_PlaySe(4);
@@ -328,9 +328,9 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             gDuelCursors[arg1][gDuelCursors[arg1][4] * 2 + 8] = gDuelCursors[arg1][0];
             gDuelCursors[arg1][gDuelCursors[arg1][4] * 2 + 9] = gDuelCursors[arg1][1];
             for (j = 0; j < LABEL_LEN; j++) {
-                Text_DrawGlyph(D_800AAE38[0][j], gDuelLabelX[0] + PARTS_X + j * LABEL_GLYPH_W + arg1 * 160, 0x80, 3);
+                Text_DrawGlyph(gDuelLabels[0][j], gDuelLabelX[0] + PARTS_X + j * LABEL_GLYPH_W + arg1 * 160, 0x80, 3);
             }
-            Text_DrawGlyph(D_800AAEA0[gDuelCursors[arg1][4]], gDuelLabelX[1] + arg1 * 160 + PARTS_MARK_X, 0x80, 3);
+            Text_DrawGlyph(gGearGroupGlyphs[gDuelCursors[arg1][4]], gDuelLabelX[1] + arg1 * 160 + PARTS_MARK_X, 0x80, 3);
             if ((j = gFrameCount & 8) == 0) {
                 Sprite_Set(3, 0, 0x300, 0x100, 0, arg1 * 160 + 0x20, 0x84, 8, 8, 0xD8, 0x80, 0x380, 0x1E4);
                 GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
@@ -397,12 +397,12 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
 #ifdef VERSION_JP
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < NONE_LEN; j++) {
-                    Text_DrawGlyph(D_800AAEDC[i][j], j * LINE_GLYPH_W + 0x1C + arg1 * 160, i * 16 + 0xB0, 3);
+                    Text_DrawGlyph(gDuelNoReflectorText[i][j], j * LINE_GLYPH_W + 0x1C + arg1 * 160, i * 16 + 0xB0, 3);
                 }
             }
 #else
             for (j = 0; j < 16; j++) {
-                Text_DrawGlyph(D_800AAEDC[0][j], j * 8 + 0x1C + arg1 * 160, 0xB0, 3);
+                Text_DrawGlyph(gDuelNoReflectorText[0][j], j * 8 + 0x1C + arg1 * 160, 0xB0, 3);
             }
 #endif
             if (pad & (PAD_OK | PAD_BACK)) {
@@ -450,9 +450,9 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             gDuelCursors[arg1][gDuelCursors[arg1][4] * 2 + 8] = gDuelCursors[arg1][0];
             gDuelCursors[arg1][gDuelCursors[arg1][4] * 2 + 9] = gDuelCursors[arg1][1];
             for (j = 0; j < LABEL_LEN; j++) {
-                Text_DrawGlyph(D_800AAE38[1][j], gDuelLabelX[1] + SKILL_X + j * LABEL_GLYPH_W + arg1 * 160, 0x80, 3);
+                Text_DrawGlyph(gDuelLabels[1][j], gDuelLabelX[1] + SKILL_X + j * LABEL_GLYPH_W + arg1 * 160, 0x80, 3);
             }
-            Text_DrawGlyph(D_800AAEA0[gDuelCursors[arg1][4]], gDuelLabelX[1] + arg1 * 160 + SKILL_MARK_X, 0x80, 3);
+            Text_DrawGlyph(gGearGroupGlyphs[gDuelCursors[arg1][4]], gDuelLabelX[1] + arg1 * 160 + SKILL_MARK_X, 0x80, 3);
             if ((j = gFrameCount & 8) == 0) {
                 Sprite_Set(3, 0, 0x300, 0x100, 0, arg1 * 160 + SKILL_LEFT_X, 0x84, 8, 8, 0xD8, 0x80, 0x380, 0x1E4);
                 GsSortSprite(&gSprites[3], &gOt0[gActiveBuffer], 4);
@@ -514,7 +514,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
     case 11:
         if (gDuelWagers[arg1].unk24 < 0) {
             for (j = 0; j < NONE_LEN; j++) {
-                Text_DrawGlyph(D_800AAEFC[j], j * LINE_GLYPH_W + 0x1C + arg1 * 160, 0xC0, 3);
+                Text_DrawGlyph(gDuelNoMoneyText[j], j * LINE_GLYPH_W + 0x1C + arg1 * 160, 0xC0, 3);
             }
             if (pad & (PAD_OK | PAD_BACK)) {
                 Snd_PlaySe(4);
@@ -562,10 +562,10 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 }
             }
             for (j = 0; j < LABEL_LEN; j++) {
-                Text_DrawGlyph(D_800AAE38[2][j], gDuelLabelX[2] + LABEL_DX(j) + arg1 * 160, 0x88, 3);
+                Text_DrawGlyph(gDuelLabels[2][j], gDuelLabelX[2] + LABEL_DX(j) + arg1 * 160, 0x88, 3);
             }
             for (j = 0; j < LABEL_LEN; j++) {
-                Text_DrawGlyph(D_800AAE38[4][j], gDuelLabelX[4] + LABEL_DX(j) + arg1 * 160, 0xB8, 3);
+                Text_DrawGlyph(gDuelLabels[4][j], gDuelLabelX[4] + LABEL_DX(j) + arg1 * 160, 0xB8, 3);
             }
             if ((j = gFrameCount & 8) == 0) {
                 j = gDuelCursors[arg1][3] * 16;
@@ -665,7 +665,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
     default:
         Dragon_DrawName(arg1, gDuelWagers[arg1].unk18);
         for (j = 0; j < END_LEN; j++) {
-            Text_DrawGlyph(D_800AAEA8[j], j * END_GLYPH_W + 0x20 + arg1 * 160, 0xC0, 3);
+            Text_DrawGlyph(gDuelWaitText[j], j * END_GLYPH_W + 0x20 + arg1 * 160, 0xC0, 3);
         }
         if (gDuelWagers[arg1].unk24 & 1) {
             Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);

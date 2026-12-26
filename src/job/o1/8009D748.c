@@ -41,7 +41,7 @@ void Story_RunAfterBattle(void) {
 
     if (gStoryState.s.unk2 != 0) {
         for (n = 14; n >= 0; n--) {
-            D_8009E738[n] = 0;
+            gStoryVars[n] = 0;
         }
         gStorySceneStep = 0;
         Box_Set(0, 0x60000000, -0xA0, 0x34, 0x140, 0x44, 0x96, 0x32, 0);
@@ -71,7 +71,7 @@ void Story_RunAfterBattle(void) {
             base = PS1_ADDR(0x80160000);
             n = ((s32 *)(base + 4))[i];
             Lzss_Decode(n + base, PS1_ADDR(0x80120000), 0);
-            Tim_LoadAt(PS1_ADDR(0x80120000), D_8009E6AC[i].x, D_8009E6AC[i].y, D_8009E6AC[i].w, D_8009E6AC[i].h);
+            Tim_LoadAt(PS1_ADDR(0x80120000), gPictureRects[i].x, gPictureRects[i].y, gPictureRects[i].w, gPictureRects[i].h);
             DrawSync(0);
         }
         Mem_Clear(gSave[0].unk320, O1_TEXT_ARG);
@@ -97,32 +97,32 @@ void Story_RunAfterBattle(void) {
         }
         break;
     case 2:
-        D_8009E738[4] = 0;
-        D_8009E738[6] = 0xB0;
+        gStoryVars[4] = 0;
+        gStoryVars[6] = 0xB0;
         gSprites[5].x = -0xA0;
         gSprites[6].x = 0x60;
         gStorySceneStep++;
     case 3:
-        if (D_8009E738[6] > 0) {
+        if (gStoryVars[6] > 0) {
 #ifndef VERSION_JP
             /* JP has no test of gPadPaused. */
             if (gPadPaused == 0)
 #endif
             {
-                D_8009E738[6] -= 0x10;
+                gStoryVars[6] -= 0x10;
             }
         } else {
-            D_8009E738[6] = 0;
+            gStoryVars[6] = 0;
         }
         Dlg_AnimateFace(0);
-        Portrait_Draw(D_8009E738[6] - 8, -0x68, D_8009E738[2], 0x38);
+        Portrait_Draw(gStoryVars[6] - 8, -0x68, gStoryVars[2], 0x38);
 #ifndef VERSION_JP
         if (gPadPaused == 0)
 #endif
         {
-            D_8009E738[4]++;
+            gStoryVars[4]++;
         }
-        if (D_8009E738[4] >= 30) {
+        if (gStoryVars[4] >= 30) {
             gStorySceneStep++;
         }
         break;
@@ -136,7 +136,7 @@ void Story_RunAfterBattle(void) {
         Dlg_DrawPages(gStoryText, 8, 0xB0);
         Dlg_DrawPageIcon(4);
         Dlg_AnimateFace(0);
-        Portrait_Draw(-8, -0x68, D_8009E738[2], 0x38);
+        Portrait_Draw(-8, -0x68, gStoryVars[2], 0x38);
         GsSortPoly((GsSPRITE *)&gDlgWindow, &gOt0[gActiveBuffer], 4);
         if (gDlgWork.unk18 == -1) {
             gStorySceneStep++;
@@ -148,7 +148,7 @@ void Story_RunAfterBattle(void) {
         gStorySceneStep++;
     case 7:
         Dlg_AnimateFace(0);
-        Portrait_Draw(-8, -0x68, D_8009E738[2], 0x38);
+        Portrait_Draw(-8, -0x68, gStoryVars[2], 0x38);
         if (gFade.unk6 == 0) {
             Snd_PauseBgm(0);
             gNowLoading = 1;

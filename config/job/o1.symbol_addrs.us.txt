@@ -11,3 +11,5 @@ Dlg_AnimateFace = 0x8009E39C; // type:func
 gDlgWork = 0x8009E708;
 gStorySceneStep = 0x8009E730;
 gStoryText = 0x8009E460;
+gPictureRects = 0x8009E6AC;
+gStoryVars = 0x8009E738;

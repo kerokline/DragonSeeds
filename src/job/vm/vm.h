@@ -183,23 +183,23 @@ LAYOUT_SIZE(DuelWager, 0x28);
 /* ----------------------------------------------------------- .rodata */
 
 extern DISC_CONST u8 D_8009D718[10];
-extern DISC_CONST char D_8009D754[13];
-extern DISC_CONST char D_8009D764[BLANK_TITLE_SIZE];
-extern DISC_CONST char D_8009D77C[14];
-extern DISC_CONST char D_8009D78C[14];
-extern DISC_CONST char D_8009D79C[20];
-extern DISC_CONST char D_8009D7B0[9];
-extern DISC_CONST char D_8009D7BC[14];
-extern DISC_CONST char D_8009D7CC[14];
-extern DISC_CONST char D_8009D7DC[13];
-extern DISC_CONST char D_8009D7EC[7];
-extern DISC_CONST char D_8009D934[SAVE_TITLE_SIZE];
+extern DISC_CONST char gSaveFilePrefix[13];
+extern DISC_CONST char gBlankSaveTitle[BLANK_TITLE_SIZE];
+extern DISC_CONST char gLoadFirstFileFormat[14];
+extern DISC_CONST char gLoadFirstNameFormat[14];
+extern DISC_CONST char gLoadFirstSumFormat[20];
+extern DISC_CONST char gLoadFirstErrorText[9];
+extern DISC_CONST char gLoadSecondFileFormat[14];
+extern DISC_CONST char gLoadSecondNameFormat[14];
+extern DISC_CONST char gLoadSecondSumFormat[13];
+extern DISC_CONST char gLoadDragonCountFormat[7];
+extern DISC_CONST char gSaveTitleStart[SAVE_TITLE_SIZE];
 #ifdef VERSION_JP
-extern DISC_CONST char D_8009BD60_jp[19];
+extern DISC_CONST char gSaveTitleEnd[19];
 #endif
-extern DISC_CONST char D_8009D950[11];
-extern DISC_CONST char D_8009D95C[4];
-extern DISC_CONST char D_8009D960[4];
+extern DISC_CONST char gSaveSumFormat[11];
+extern DISC_CONST char gSaveFileNameFormat[4];
+extern DISC_CONST char gSaveSizeFormat[4];
 
 /* ------------------------------------------------------------- .data */
 
@@ -209,7 +209,7 @@ extern GlyphS gReflectorNames[78][GEAR_NAME_LEN];
 extern WeaponStats gWeaponStats[101];
 extern ReflectorStats gReflectorStats[79];
 extern GlyphS gSpeciesNames[30][SPECIES_NAME_LEN];
-extern IconTim D_800AA324[3];
+extern IconTim gSaveIcons[3];
 extern DigitUv gDigitUv[10];
 #ifdef VERSION_JP
 extern GlyphS gMonthNames[4]; /* one glyph for each unit of the date */
@@ -221,46 +221,46 @@ extern u8 gModelForms[12][6];
 extern NamePlace gSpeciesNamePlaces[30];
 #endif
 extern void (*gDuelSteps[5])(void);
-extern s16 D_800AA738[2][4];
+extern s16 gCardWaitPictures[2][4];
 extern MenuButton gMenuButtons[10];
 extern Rect16 gPictureRects[7];
-extern GlyphS D_800AA820[3][HEAD_LEN];
-extern GlyphS D_800AA8B0[3][HEAD_LEN];
-extern GlyphS D_800AA940[4];
-extern GlyphS D_800AA948[3][HEAD_LEN];
-extern GlyphS D_800AA9D8[2][PANEL_LEN];
-extern GlyphS D_800AAA18[2][PANEL_LEN];
-extern GlyphS D_800AAA58[2][PANEL_LEN];
-extern GlyphS D_800AAA98[2][PANEL_LEN];
-extern GlyphS D_800AAAD8[4][PANEL_LEN];
-extern GlyphS D_800AAB58[2][PANEL_SHORT_LEN];
-extern GlyphS D_800AAB98[2][PANEL_SHORT_LEN];
-extern GlyphS D_800AABD8[2][PANEL_SHORT_LEN];
-extern GlyphS D_800AAC18[2][PANEL_LEN];
-extern GlyphS D_800AAC58[CARD_POOR_ROWS][PANEL_LEN];
-extern GlyphS D_800AAC98[2][PANEL_SHORT_LEN];
-extern GlyphS D_800AACD8[4][PANEL_LEN];
-extern GlyphS D_800AAD58[2][PANEL_LEN];
-extern GlyphS D_800AAD98[2][HEAD_WAGER_LEN];
-extern GlyphS D_800AADD8[WAGER_EMPTY_LEN];
-extern GlyphS D_800AADF8[WAGER_EMPTY_LEN];
-extern GlyphS D_800AAE18[WAGER_EMPTY_LEN];
-extern GlyphS D_800AAE38[5][WAGER_LABEL_LEN];
+extern GlyphS gCardLoadHeadText[3][HEAD_LEN];
+extern GlyphS gCardKeepHeadText[3][HEAD_LEN];
+extern GlyphS gCardSlotLabel[4];
+extern GlyphS gCardSaveHeadText[3][HEAD_LEN];
+extern GlyphS gCardNoDataText[2][PANEL_LEN];
+extern GlyphS gCardNoDragonText[2][PANEL_LEN];
+extern GlyphS gCardLoadFailedText[2][PANEL_LEN];
+extern GlyphS gCardLoadDoneText[2][PANEL_LEN];
+extern GlyphS gCardLoadAskText[4][PANEL_LEN];
+extern GlyphS gCardInsertText[2][PANEL_SHORT_LEN];
+extern GlyphS gCardCheckText[2][PANEL_SHORT_LEN];
+extern GlyphS gCardLoadingText[2][PANEL_SHORT_LEN];
+extern GlyphS gCardSelectText[2][PANEL_LEN];
+extern GlyphS gCardNoWagerText[CARD_POOR_ROWS][PANEL_LEN];
+extern GlyphS gCardWaitText[2][PANEL_SHORT_LEN];
+extern GlyphS gCardMissingText[4][PANEL_LEN];
+extern GlyphS gCardRemovedText[2][PANEL_LEN];
+extern GlyphS gDuelWagerHeadText[2][HEAD_WAGER_LEN];
+extern GlyphS gDuelEmptySlotText[WAGER_EMPTY_LEN];
+extern GlyphS gDuelNoGearText[WAGER_EMPTY_LEN];
+extern GlyphS gDuelCocoonText[WAGER_EMPTY_LEN];
+extern GlyphS gDuelLabels[5][WAGER_LABEL_LEN];
 extern s16 gDuelLabelX[5];
-extern GlyphS D_800AAEA0[3];
-extern GlyphS D_800AAEA8[WAGER_END_LEN];
-extern GlyphS D_800AAEBC[PANEL_LEN];
-extern GlyphS D_800AAEDC[SKILL_NONE_ROWS][PANEL_LEN];
-extern GlyphS D_800AAEFC[PANEL_LEN];
+extern GlyphS gGearGroupGlyphs[3];
+extern GlyphS gDuelWaitText[WAGER_END_LEN];
+extern GlyphS gDuelNoWeaponText[PANEL_LEN];
+extern GlyphS gDuelNoReflectorText[SKILL_NONE_ROWS][PANEL_LEN];
+extern GlyphS gDuelNoMoneyText[PANEL_LEN];
 extern s32 gWeaponGroupSizes[3];
 extern s32 gReflectorGroupSizes[3];
 extern s32 gWeaponGroupStarts[3];
 extern s32 gReflectorGroupStarts[3];
-extern GlyphS D_800AAF4C[3][HEAD_RESULT_LEN];
-extern GlyphS D_800AAFDC[3][HEAD_RESULT_LEN];
-extern GlyphS D_800AB06C[2][PANEL_LEN];
-extern GlyphS D_800AB0AC[2][PANEL_LEN];
-extern GlyphS D_800AB0EC[2][PANEL_LEN];
+extern GlyphS gDuelRematchText[3][HEAD_RESULT_LEN];
+extern GlyphS gDuelEndText[3][HEAD_RESULT_LEN];
+extern GlyphS gCardSavingText[2][PANEL_LEN];
+extern GlyphS gCardSaveFailedText[2][PANEL_LEN];
+extern GlyphS gCardSaveDoneText[2][PANEL_LEN];
 extern u8 gMenuFramePalettes[14];
 extern u8 D_800AB13C[4];
 extern ModeStep gVmSubStep;
@@ -285,7 +285,7 @@ extern s32 gDuelWinner;
 #ifdef VERSION_JP
 extern u8 D_800A8AE4_jp[4];
 #endif
-extern void (*D_800AB234)(void);
+extern void (*gDuelStepFunc)(void);
 #ifdef VERSION_JP
 extern u8 D_800A8AEC_jp[4];
 #endif
@@ -293,7 +293,7 @@ extern DuelWager gDuelWagers[2];
 extern s32 gDuelLoserBroke;
 extern u8 D_800AB28C[4];
 extern CardPanel gCardPanels[2];
-extern s32 D_800AB2E0[10];
+extern s32 gDuelResultVars[10];
 extern u8 D_800AB308[0x14];
 
 /* The steps of the mode, in gDuelSteps. */
