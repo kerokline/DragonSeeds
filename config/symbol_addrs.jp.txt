@@ -129,7 +129,6 @@ gTmModeFunc = 0x8008E818;
 gCardPort = 0x800600E8;
 gCardRequest = 0x80060188;
 Card_Update = 0x80017044;
-D_80092248 = 0x80095AD0;
 Num_SplitDigits = 0x80018ADC;
 gCmStep = 0x80098FEC;
 Text_DrawGlyph = 0x8001A338;

@@ -19,7 +19,6 @@ void Title_Menu(void) {
     s32 i;
     s32 sel;
     u8 *p;
-    GsSPRITE *spr;
 
     if (gDmModeState.s.unk2 != 0) {
         for (i = 9; i >= 0; i--) {
@@ -133,34 +132,25 @@ void Title_Menu(void) {
         }
         break;
     }
-    i = 0;
-    spr = gSprites;
-    p = gTitleItemRects;
     sel = gTitleItemGrid[gDmVars[1]][gDmVars[0]];
-loop:
-    if (i == sel) {
-        Title_DrawItemFrame(1, p[0], p[1], p[6]);
-    } else {
-        Title_DrawItemFrame(0, p[0], p[1], p[6]);
-    }
-    Sprite_Set(6, 0, 0x340, 0, 0x50000000, p[0], p[1], p[2], p[3], p[4], p[5], 0x3A0, 0x1E0);
-    if (i == sel) {
-        spr[6].b = 0xA0;
-        spr[6].g = 0xA0;
-        spr[6].r = 0xA0;
-    } else {
-        spr[6].b = 0x30;
-        spr[6].g = 0x30;
-        spr[6].r = 0x30;
-    }
-    /* REFACTOR(view): a second name for gSprites[6]. With the member, the registers differ. */
-    GsSortSprite(&D_80092248, &gOt2[gActiveBuffer], 0);
-    /* REFACTOR(count): two steps give p one more reference, so it outranks i in global allocation */
-    p += 4;
-    p += 4;
-    i++;
-    if (i < 6) {
-        goto loop;
+    for (i = 0; i < 6; i++) {
+        p = &gTitleItemRects[i * 8];
+        if (i == sel) {
+            Title_DrawItemFrame(1, p[0], p[1], p[6]);
+        } else {
+            Title_DrawItemFrame(0, p[0], p[1], p[6]);
+        }
+        Sprite_Set(6, 0, 0x340, 0, 0x50000000, p[0], p[1], p[2], p[3], p[4], p[5], 0x3A0, 0x1E0);
+        if (i == sel) {
+            gSprites[6].b = 0xA0;
+            gSprites[6].g = 0xA0;
+            gSprites[6].r = 0xA0;
+        } else {
+            gSprites[6].b = 0x30;
+            gSprites[6].g = 0x30;
+            gSprites[6].r = 0x30;
+        }
+        GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     }
     Sprite_Set(6, 0, 0x340, 0, 0, gTitleItemRects[0x20], gTitleItemRects[0x21], gTitleItemRects[0x22], gTitleItemRects[0x23], gTitleItemRects[0x24], gTitleItemRects[0x25], 0x3A0, 0x1E0);
     gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x40;
@@ -178,7 +168,6 @@ void Title_Menu(void) {
     s32 i;
     s32 sel;
     u8 *p;
-    GsSPRITE *spr;
     s32 c;
 
     if (gDmModeState.s.unk2 != 0) {
@@ -315,34 +304,25 @@ void Title_Menu(void) {
         }
         break;
     }
-    i = 0;
-    spr = gSprites;
-    p = gTitleItemRects;
     sel = gTitleItemGrid[gDmVars[1]][gDmVars[0]];
-loop:
-    if (i == sel) {
-        Title_DrawItemFrame(1, p[0], p[1], p[6]);
-    } else {
-        Title_DrawItemFrame(0, p[0], p[1], p[6]);
-    }
-    Sprite_Set(6, 0, 0x340, 0, 0x50000000, p[0], p[1], p[2], p[3], p[4], p[5], 0x3A0, 0x1E0);
-    if (i == sel) {
-        spr[6].b = 0xA0;
-        spr[6].g = 0xA0;
-        spr[6].r = 0xA0;
-    } else {
-        spr[6].b = 0x30;
-        spr[6].g = 0x30;
-        spr[6].r = 0x30;
-    }
-    /* REFACTOR(view): a second name for gSprites[6]. With the member, the registers differ. */
-    GsSortSprite(&D_80092248, &gOt2[gActiveBuffer], 0);
-    /* REFACTOR(count): two steps give p one more reference, so it outranks i in global allocation */
-    p += 4;
-    p += 4;
-    i++;
-    if (i < 6) {
-        goto loop;
+    for (i = 0; i < 6; i++) {
+        p = &gTitleItemRects[i * 8];
+        if (i == sel) {
+            Title_DrawItemFrame(1, p[0], p[1], p[6]);
+        } else {
+            Title_DrawItemFrame(0, p[0], p[1], p[6]);
+        }
+        Sprite_Set(6, 0, 0x340, 0, 0x50000000, p[0], p[1], p[2], p[3], p[4], p[5], 0x3A0, 0x1E0);
+        if (i == sel) {
+            gSprites[6].b = 0xA0;
+            gSprites[6].g = 0xA0;
+            gSprites[6].r = 0xA0;
+        } else {
+            gSprites[6].b = 0x30;
+            gSprites[6].g = 0x30;
+            gSprites[6].r = 0x30;
+        }
+        GsSortSprite(&gSprites[6], &gOt2[gActiveBuffer], 0);
     }
     Sprite_Set(6, 0, 0x340, 0, 0, gTitleItemRects[0x20], gTitleItemRects[0x21], gTitleItemRects[0x22], gTitleItemRects[0x23], gTitleItemRects[0x24], gTitleItemRects[0x25], 0x3A0, 0x1E0);
     gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x40;
