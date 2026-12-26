@@ -61,11 +61,8 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
         }
         if (gPadRepeat & 0x1000) {
             Snd_PlaySe(0);
-            /* REFACTOR(weight): two levels give i the references that put it
-               in s1 before the kx giv of the panel loop. */
-            do { do { i = 0; } while (0); } while (0);
             if (gNameEntryState[0] < 6) {
-                for (; i < 9; i++) {
+                for (i = 0; i < 9; i++) {
                     if (--gNameEntryState[1] < 0) {
                         gNameEntryState[1] = 8;
                     }
@@ -74,7 +71,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
                     }
                 }
             } else {
-                for (; i < 13; i++) {
+                for (i = 0; i < 13; i++) {
                     if (--gNameEntryState[1] < 0) {
                         gNameEntryState[1] = 12;
                     }
@@ -89,9 +86,8 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
         }
         if (gPadRepeat & 0x4000) {
             Snd_PlaySe(0);
-            i = 0;
             if (gNameEntryState[0] < 6) {
-                for (; i < 13; i++) {
+                for (i = 0; i < 13; i++) {
                     if (++gNameEntryState[1] >= 9) {
                         gNameEntryState[1] = 0;
                     }
@@ -100,7 +96,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
                     }
                 }
             } else {
-                for (; i < 9; i++) {
+                for (i = 0; i < 9; i++) {
                     if (++gNameEntryState[1] >= 13) {
                         gNameEntryState[1] = 0;
                     }
