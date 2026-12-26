@@ -50,7 +50,8 @@ pull request can bring a new workflow file with `on: pull_request` and
 | Triggers: a push to `main`, and a manual run | An outside person can start neither of them. A pull request must be merged first. |
 | A push needs the repository variable `DISC_RUNNER` = `on` | With no runner, a job waits 24 hours and then fails. With the variable off, GitHub skips the job. A manual run does not need the variable, so you can test the runner first. |
 | A push that changes only docs starts no build | The build reads no docs. |
-| The runner is in WSL, not in Windows | `make` and the pinned tools run in Linux only. |
+| **Decided (owner, 2026-12-25):** the runner has a WSL distribution of its own, with no Windows drives | `make` and the pinned tools run in Linux only. In the distribution for daily work, a bad job could read all of `C:`. |
+| **Decided (owner, 2026-12-25):** the owner starts the runner by hand. It is not a service | A runner that is off cannot run a bad job. |
 | `DS_DISCS` is in the `.env` file of the runner | No personal path is in git. |
 | The guard kills the runner, and does not only fail | The runner treats the guard as a step. After a failed step, a step with `if: always()` still runs (read in `StepsRunner.cs` and `JobExtension.cs` of `actions/runner`, 2026-12-25). |
 
@@ -193,8 +194,7 @@ The token is a secret and expires after one hour. Do not write it in a file.
 ## Use it
 
 - The runner works only while `./run.sh` runs. Start it when you want builds, and
-  stop it with Ctrl+C. A runner that is off cannot run a bad job. We do not advise a
-  service.
+  stop it with Ctrl+C. Do not install it as a service (`svc.sh`).
 - If the machine is off for a long time, set `DISC_RUNNER` to `off`. If not, a push
   waits 24 hours and then fails.
 - If a build fails, read `build/disc-build-<disc>.log` in the work folder of the
