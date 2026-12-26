@@ -485,13 +485,13 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         Card_Update(gCardRequest);
         switch (gCardPort[arg1].unk8) {
         case 0:
-            strcpy(D_800863AC[arg1],
+            strcpy(gSession[arg1].unk4C,
                           (char *)&gCardDir[arg1][gCardFileDirIndex[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4]]);
             memcpy(gSaveTitleName[arg1], gBlankSaveTitle, TM_TITLE_LEN);
             for (j = 0; j < TM_TITLE_N; j++) {
                 gSaveTitleName[arg1][j] = gSave[arg1].title[TM_TITLE_OFF + j];
             }
-            printf(gLoadFirstFileFormat, D_800863AC[arg1]);
+            printf(gLoadFirstFileFormat, gSession[arg1].unk4C);
             printf(gLoadFirstNameFormat, gSaveTitleName[arg1]);
             sum = 0;
             p = (u8 *)&gSave[arg1];
@@ -530,13 +530,13 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         Card_Update(gCardRequest);
         switch (gCardPort[arg1].unk8) {
         case 0:
-            strcpy(D_800863AC[arg1],
+            strcpy(gSession[arg1].unk4C,
                           (char *)&gCardDir[arg1][gCardFileDirIndex[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4]]);
             memcpy(gSaveTitleName[arg1], gBlankSaveTitle, TM_TITLE_LEN);
             for (j = 0; j < TM_TITLE_N; j++) {
                 gSaveTitleName[arg1][j] = gSave[arg1].title[TM_TITLE_OFF + j];
             }
-            printf(gLoadSecondFileFormat, D_800863AC[arg1]);
+            printf(gLoadSecondFileFormat, gSession[arg1].unk4C);
             printf(gLoadSecondNameFormat, gSaveTitleName[arg1]);
             sum = 0;
             p = (u8 *)&gSave[arg1];

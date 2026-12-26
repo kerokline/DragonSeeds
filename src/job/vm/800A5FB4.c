@@ -143,7 +143,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
                 } else {
                     i = 0;
                     for (j = 0; j < gCardPort[player].unk18; j++) {
-                        if (strncmp(&gCardDir[player][j], D_800863AC[player], 0x11) == 0) {
+                        if (strncmp(&gCardDir[player][j], gSession[player].unk4C, 0x11) == 0) {
                             i++;
                         }
                     }
@@ -257,7 +257,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
         memcpy(gSave[player].icon[1], gSaveIcons[1].image, 0x80);
         memcpy(gSave[player].icon[2], gSaveIcons[2].image, 0x80);
         gCardRequest.unk0 = player;
-        strcpy(gCardRequest.unk4, D_800863AC[player]);
+        strcpy(gCardRequest.unk4, gSession[player].unk4C);
         sum = 0;
 #ifdef VERSION_JP
         gCardRequest.unk28 = TM_SAVE_SIZE;
@@ -304,7 +304,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
         u8 *p;
 #endif
         gCardRequest.unk0 = player;
-        strcpy(gCardRequest.unk4, D_800863AC[player]);
+        strcpy(gCardRequest.unk4, gSession[player].unk4C);
         sum = 0;
 #ifdef VERSION_JP
         gCardRequest.unk24 = 0x1000;
