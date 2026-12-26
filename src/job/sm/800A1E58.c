@@ -15,7 +15,7 @@ void Dragon_DrawStatusPanel(s32 arg0, s32 arg1, s32 arg2) {
     SaveData *d;
     SaveData *r;
 
-    if (gSave[0].unk320[arg0].unk0 != 0) {
+    if (gSave[0].unk320[arg0].kind != 0) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 #ifdef VERSION_JP
         /* JP glyphs are 16 pixels wide, and the rows are shorter. */
@@ -31,23 +31,23 @@ void Dragon_DrawStatusPanel(s32 arg0, s32 arg1, s32 arg2) {
         for (j = 1; j < 6; j++) {
             Text_DrawGlyph(STATUS_LABEL_JP(j), arg1 + 0x88, arg2 + 0x38 + j * 16, 3);
         }
-        if (gSave[0].unk320[arg0].unk2A[1] == 5) {
+        if (gSave[0].unk320[arg0].rank[1] == 5) {
             for (j = 0; j < 9; j++) {
                 Text_DrawGlyph(D_800E4DC8[5][j], arg1 + 8 + j * 16, arg2 + 8, 3);
             }
-        } else if (gSave[0].unk320[arg0].unk2A[0] == 0 && gSave[0].unk320[arg0].unk2A[1] == 0) {
+        } else if (gSave[0].unk320[arg0].rank[0] == 0 && gSave[0].unk320[arg0].rank[1] == 0) {
             for (j = 0; j < 9; j++) {
                 Text_DrawGlyph(D_800E4DC8[4][j], arg1 + 8 + j * 16, arg2 + 8, 3);
             }
         } else {
-            i = gSave[0].unk320[arg0].unk2A[0];
+            i = gSave[0].unk320[arg0].rank[0];
             for (j = 0; j < 9; j++) {
                 Text_DrawGlyph(D_800E4DC8[i][j], arg1 + 8 + j * 16, arg2 + 8, 3);
             }
-            if (gSave[0].unk320[arg0].unk2A[0] == 0) {
-                Text_DrawGlyph(gSave[0].unk320[arg0].unk2A[1] + 0x21, arg1 + 0x80, arg2 + 8, 3);
+            if (gSave[0].unk320[arg0].rank[0] == 0) {
+                Text_DrawGlyph(gSave[0].unk320[arg0].rank[1] + 0x21, arg1 + 0x80, arg2 + 8, 3);
             } else {
-                Text_DrawGlyph(gSave[0].unk320[arg0].unk2A[1] + 0x2B, arg1 + 0x58, arg2 + 8, 3);
+                Text_DrawGlyph(gSave[0].unk320[arg0].rank[1] + 0x2B, arg1 + 0x58, arg2 + 8, 3);
             }
         }
         for (j = 1; j < 5; j++) {
@@ -57,7 +57,7 @@ void Dragon_DrawStatusPanel(s32 arg0, s32 arg1, s32 arg2) {
             }
             Text_DrawNumber(i, arg1 + gStatusNumberPos[j].x, arg2 + gStatusNumberPos[j].y, 4);
         }
-        i = gSave[0].unk320[arg0].unk2;
+        i = gSave[0].unk320[arg0].type;
         Text_DrawGlyph(gTypeNames[i][0], arg1 + 0x78, arg2 + 0x38, 3);
         Text_DrawGlyph(0x4AB, arg1 + 0x88, arg2 + 0x38, 3);
 #else
@@ -75,23 +75,23 @@ void Dragon_DrawStatusPanel(s32 arg0, s32 arg1, s32 arg2) {
         for (j = 1; j < 6; j++) {
             Text_DrawGlyph(0x54, arg1 + 0x88, arg2 + 0x38 + j * 16, 3);
         }
-        if (gSave[0].unk320[arg0].unk2A[1] == 5) {
+        if (gSave[0].unk320[arg0].rank[1] == 5) {
             for (j = 0; j < 12; j++) {
                 Text_DrawGlyph(D_800E4DC8[5][j], arg1 + 8 + j * 8, arg2 + 8, 3);
             }
-        } else if (gSave[0].unk320[arg0].unk2A[0] == 0 && gSave[0].unk320[arg0].unk2A[1] == 0) {
+        } else if (gSave[0].unk320[arg0].rank[0] == 0 && gSave[0].unk320[arg0].rank[1] == 0) {
             for (j = 0; j < 12; j++) {
                 Text_DrawGlyph(D_800E4DC8[4][j], arg1 + 8 + j * 8, arg2 + 8, 3);
             }
         } else {
-            i = gSave[0].unk320[arg0].unk2A[0];
+            i = gSave[0].unk320[arg0].rank[0];
             for (j = 0; j < 12; j++) {
                 Text_DrawGlyph(D_800E4DC8[i][j], arg1 + 8 + j * 8, arg2 + 8, 3);
             }
-            if (gSave[0].unk320[arg0].unk2A[0] == 0) {
-                Text_DrawGlyph(gSave[0].unk320[arg0].unk2A[1] + 0x21, arg1 + 0x48, arg2 + 8, 3);
+            if (gSave[0].unk320[arg0].rank[0] == 0) {
+                Text_DrawGlyph(gSave[0].unk320[arg0].rank[1] + 0x21, arg1 + 0x48, arg2 + 8, 3);
             } else {
-                Text_DrawGlyph(gSave[0].unk320[arg0].unk2A[1] + 0x2B, arg1 + 0x70, arg2 + 8, 3);
+                Text_DrawGlyph(gSave[0].unk320[arg0].rank[1] + 0x2B, arg1 + 0x70, arg2 + 8, 3);
             }
         }
         for (j = 1; j < 5; j++) {
@@ -101,7 +101,7 @@ void Dragon_DrawStatusPanel(s32 arg0, s32 arg1, s32 arg2) {
             }
             Text_DrawNumber(i, arg1 + gStatusNumberPos[j].x, arg2 + gStatusNumberPos[j].y, 4);
         }
-        i = gSave[0].unk320[arg0].unk2;
+        i = gSave[0].unk320[arg0].type;
         for (j = 0; j < 4; j++) {
             Text_DrawGlyph(gTypeNames[i][j], arg1 + 0x78 + j * 8, arg2 + 0x38, 3);
         }
@@ -113,7 +113,7 @@ void Dragon_DrawStatusPanel(s32 arg0, s32 arg1, s32 arg2) {
             i = 999;
         }
         Text_DrawNumber(i, arg1 + 0x70, arg2 + 0x48, 3);
-        i = r->unk320[0].unk60;
+        i = r->unk320[0].attacks;
         if (i >= 100) {
             i = 99;
         }
@@ -128,8 +128,8 @@ void Dragon_DrawStatusPanel(s32 arg0, s32 arg1, s32 arg2) {
             i = 999;
         }
         Text_DrawNumber(i, arg1 + 0x70, arg2 + 0x78, 3);
-        if (r->unk320[0].unk0 != 2) {
-            i = r->unk320[0].unk5F;
+        if (r->unk320[0].kind != 2) {
+            i = r->unk320[0].wisdom;
             if (i >= 100) {
                 i = 99;
             }

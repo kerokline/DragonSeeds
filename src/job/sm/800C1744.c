@@ -16,11 +16,11 @@ void WeaponShop_Leave(void) {
             goto check;
         }
         gWeaponShopStep &= 0x7FFFFFFF;
-        if (gSave[0].unk320[0].unk0 != 0) {
-            if ((gSave[0].unk224 < 40 && gSave[0].unk320[0].unk6F[0].unk0 == 100 &&
-                 gSave[0].unk320[0].unk6F[1].unk0 == 78) ||
-                (gSave[0].unk224 < 10 && gSave[0].unk320[0].unk6F[0].unk0 == 100) ||
-                (gSave[0].unk224 < 30 && gSave[0].unk320[0].unk6F[1].unk0 == 78)) {
+        if (gSave[0].unk320[0].kind != 0) {
+            if ((gSave[0].unk224 < 40 && gSave[0].unk320[0].gear[0].unk0 == 100 &&
+                 gSave[0].unk320[0].gear[1].unk0 == 78) ||
+                (gSave[0].unk224 < 10 && gSave[0].unk320[0].gear[0].unk0 == 100) ||
+                (gSave[0].unk224 < 30 && gSave[0].unk320[0].gear[1].unk0 == 78)) {
                 gDlgText = gWeaponPoorLeaveText;
             } else {
                 gWeaponLeaveLine = Rng_Range((gSave[0].unkC48 >> 15) | 4);

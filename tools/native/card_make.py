@@ -89,7 +89,7 @@ JUNK_SHOP_WANTS_TROPHY = 2  # SaveData.unk238: the tournament sets it for the ch
 DIVISION_AND_RANK = {6: (3, 1), 7: (0, 2), 8: (0, 1), 10: (3, 5), 12: (0, 0), 14: (1, 0)}   # docs/tournament.md
 SEEN_THE_WDC_EVENTS = 0x3F  # SaveData.unkC4E: the first visit and the two events
 STAGE_LENGTHS = (5, 5, 5, 6)    # the dragon of 9 leaves at the age 21
-LAST_STEP_OF_THE_DAY = 5    # DragonRec.unk24[1]: 6 steps of 3 hours are one day of age
+LAST_STEP_OF_THE_DAY = 5    # DragonRec.age[1]: 6 steps of 3 hours are one day of age
 CHAMPIONS = 10
 NAMES = {1: "ANNA", 2: "BENNO", 3: "ANNA", 4: "ANNA", 5: "ANNA", 6: "ANNA", 7: "ANNA", 8: "ANNA",
          9: "ANNA", 10: "ANNA", 12: "ANNA", 13: "ANNA", 14: "ANNA", 15: "ANNA"}
@@ -143,15 +143,15 @@ def save_block(version, player):
         block.put(f".unk29D[{item + player}]", 1)
     for slot, name, species, kind, stage, path, weapon, reflector, hp, muscle, speed, special in DRAGONS[player]:
         d = f".unk320[{slot}]"
-        block.text(d + ".unk4", name)
+        block.text(d + ".name", name)
         for member, value in (
-                ("unk0", 1), ("unk1", species), ("unk2", kind), ("unk3", 1), ("unk24[0]", 20 + slot),
-                ("unk28[0]", stage), ("unk28[1]", path), ("unk2A[0]", slot % 3), ("unk2A[1]", 1),
+                ("kind", 1), ("species", species), ("type", kind), ("awake", 1), ("age[0]", 20 + slot),
+                ("stage[0]", stage), ("stage[1]", path), ("rank[0]", slot % 3), ("rank[1]", 1),
                 ("unk2C[0]", 9), ("unk2C[1]", 5), ("unk2C[2]", 3), ("unk2C[3]", 2), ("unk2C[4]", 1),
                 ("unk36", 40), ("unk38", 25), ("unk3A", hp), ("unk3E", speed), ("unk42", muscle),
                 ("unk46", special), ("unk4A", 1), ("unk4E", 1), ("unk52", 1), ("unk56", 1), ("unk5A", 1),
-                ("unk5E", 1), ("unk5F", 30), ("unk60", 6), ("unk66", slot % 3),
-                ("unk6F[0].unk0", weapon), ("unk6F[1].unk0", reflector)):
+                ("greetBits", 1), ("wisdom", 30), ("attacks", 6), ("unk66", slot % 3),
+                ("gear[0].unk0", weapon), ("gear[1].unk0", reflector)):
             block.put(f"{d}.{member}", value)
     if player in (3, 13):
         block.put(".unk238", JUNK_SHOP_HAS_GEAR)
@@ -165,20 +165,20 @@ def save_block(version, player):
     if player == 15:
         block.put(".unkC48", SEEN_THE_JUNK_SHOP)
         for i, value in enumerate(DIVISION_AND_RANK[10]):
-            block.put(f".unk320[{WEAK_CELL}].unk2A[{i}]", value)
+            block.put(f".unk320[{WEAK_CELL}].rank[{i}]", value)
     if player in (4, 5):
         block.put(".unkC44", SEEN_THE_LAB)
     if player == 5:
-        block.put(f".unk320[{NURSERY}].unk24[0]", DAYS_IN_NURSERY)
+        block.put(f".unk320[{NURSERY}].age[0]", DAYS_IN_NURSERY)
     if player in DIVISION_AND_RANK:
         for i, value in enumerate(DIVISION_AND_RANK[player]):
-            block.put(f".unk320[0].unk2A[{i}]", value)
+            block.put(f".unk320[0].rank[{i}]", value)
     if player in (8, 12):
         block.put(".unkC4E", SEEN_THE_WDC_EVENTS)
     if player == 9:
-        block.put(".unk320[0].unk24[1]", LAST_STEP_OF_THE_DAY)
+        block.put(".unk320[0].age[1]", LAST_STEP_OF_THE_DAY)
         for i, value in enumerate(STAGE_LENGTHS):
-            block.put(f".unk320[0].unk69[{i}]", value)
+            block.put(f".unk320[0].stageDays[{i}]", value)
         for i in range(0, 15, 2):
             block.put(f".unkFD4[{i // 5}][{i % 5}]", 1)
         names = [name for _slot, name, *_rest in DRAGONS[1] + DRAGONS[2]]

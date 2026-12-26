@@ -20,12 +20,12 @@ void Dragon_DrawStats(s32 arg0, s32 arg1) {
 
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 6; i++) {
-        Text_DrawGlyph(gSave[arg0].unk320[arg1].unk4[i], i * 16 + 0x20 + arg0 * 160, 0x60, 3);
+        Text_DrawGlyph(gSave[arg0].unk320[arg1].name[i], i * 16 + 0x20 + arg0 * 160, 0x60, 3);
     }
     /* REFACTOR(weight): a loop that runs once raises the use count of i. It then
        ranks between the two values of the row loop below, and gets s2. */
     do {
-        n = gSave[arg0].unk320[arg1].unk1;
+        n = gSave[arg0].unk320[arg1].species;
         if (n >= 10) {
             n -= 10;
         }
@@ -35,7 +35,7 @@ void Dragon_DrawStats(s32 arg0, s32 arg1) {
         }
     } while (0);
     Text_DrawGlyph(0x5A7, arg0 * 160 + 0x60, 0x70, 3);
-    n = gSave[arg0].unk320[arg1].unk2;
+    n = gSave[arg0].unk320[arg1].type;
     Text_DrawGlyph(gTypeNames[n][0], arg0 * 160 + 0x70, 0x70, 3);
     Text_DrawGlyph(0x4AB, arg0 * 160 + 0x80, 0x70, 3);
     for (j = 0; j < 4; j++) {
@@ -47,9 +47,9 @@ void Dragon_DrawStats(s32 arg0, s32 arg1) {
     Text_DrawNumber(gSave[arg0].unk320[arg1].unk42, arg0 * 160 + 0x58, 0x90, 3);
     Text_DrawNumber(gSave[arg0].unk320[arg1].unk46, arg0 * 160 + 0x58, 0xA0, 3);
     Text_DrawGlyph(0x5A7, arg0 * 160 + 0x74, 0xA0, 3);
-    Text_DrawNumber(gSave[arg0].unk320[arg1].unk60, arg0 * 160 + 0x80, 0xA0, 2);
+    Text_DrawNumber(gSave[arg0].unk320[arg1].attacks, arg0 * 160 + 0x80, 0xA0, 2);
     Text_DrawNumber(gSave[arg0].unk320[arg1].unk3E, arg0 * 160 + 0x58, 0xB0, 3);
-    v = gSave[arg0].unk320[arg1].unk6F[0].unk0;
+    v = gSave[arg0].unk320[arg1].gear[0].unk0;
     if (v < 100) {
         if (v & 1) {
             Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
@@ -60,7 +60,7 @@ void Dragon_DrawStats(s32 arg0, s32 arg1) {
             Text_DrawGlyph(gWeaponNames[v][d], d * 12 + 0x20 + arg0 * 160, 0xC0, 3);
         }
     }
-    v = gSave[arg0].unk320[arg1].unk6F[1].unk0;
+    v = gSave[arg0].unk320[arg1].gear[1].unk0;
     if (v < 78) {
         if (v & 1) {
             Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
@@ -83,9 +83,9 @@ void Dragon_DrawStats(s32 arg0, s32 arg1) {
 
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 10; i++) {
-        Text_DrawGlyph(gSave[arg0].unk320[arg1].unk4[i], i * 8 + 0x28 + arg0 * 160, 0x60, 3);
+        Text_DrawGlyph(gSave[arg0].unk320[arg1].name[i], i * 8 + 0x28 + arg0 * 160, 0x60, 3);
     }
-    n = gSave[arg0].unk320[arg1].unk1;
+    n = gSave[arg0].unk320[arg1].species;
     if (n >= 10) {
         n -= 10;
     }
@@ -94,7 +94,7 @@ void Dragon_DrawStats(s32 arg0, s32 arg1) {
         Text_DrawGlyph(gSpeciesNames[n][i], gSpeciesNamePlaces[n].x + 0x10 + i * 8 + arg0 * 160, 0x70, 3);
     }
     Text_DrawGlyph(0x5A7, gSpeciesNamePlaces[n].x + (s16)(gSpeciesNamePlaces[n].length * 8 + 0x10) + arg0 * 160, 0x70, 3);
-    w = gSave[arg0].unk320[arg1].unk2;
+    w = gSave[arg0].unk320[arg1].type;
     for (i = 0; i < 4; i++) {
         Text_DrawGlyph(gTypeNames[w][i], gSpeciesNamePlaces[n].x + (s16)(gSpeciesNamePlaces[n].length * 8 + 0x10) + (s16)(i * 8 + 8) + arg0 * 160, 0x70, 3);
     }
@@ -107,9 +107,9 @@ void Dragon_DrawStats(s32 arg0, s32 arg1) {
     Text_DrawNumber(gSave[arg0].unk320[arg1].unk42, arg0 * 160 + 0x58, 0x90, 3);
     Text_DrawNumber(gSave[arg0].unk320[arg1].unk46, arg0 * 160 + 0x58, 0xA0, 3);
     Text_DrawGlyph(0x5A7, arg0 * 160 + 0x74, 0xA0, 3);
-    Text_DrawNumber(gSave[arg0].unk320[arg1].unk60, arg0 * 160 + 0x80, 0xA0, 2);
+    Text_DrawNumber(gSave[arg0].unk320[arg1].attacks, arg0 * 160 + 0x80, 0xA0, 2);
     Text_DrawNumber(gSave[arg0].unk320[arg1].unk3E, arg0 * 160 + 0x58, 0xB0, 3);
-    v = gSave[arg0].unk320[arg1].unk6F[0].unk0;
+    v = gSave[arg0].unk320[arg1].gear[0].unk0;
     if (v < 100) {
         if (v & 1) {
             Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
@@ -120,7 +120,7 @@ void Dragon_DrawStats(s32 arg0, s32 arg1) {
             Text_DrawGlyph(gWeaponNames[v][i], i * 8 + 0x20 + arg0 * 160, 0xC0, 3);
         }
     }
-    v = gSave[arg0].unk320[arg1].unk6F[1].unk0;
+    v = gSave[arg0].unk320[arg1].gear[1].unk0;
     if (v < 78) {
         if (v & 1) {
             Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);

@@ -15,7 +15,7 @@ void Dragon_ClearRecord(s32 arg0) {
        the loop keeps it in a register and is not reversed. */
     s32 n = REC_SIZE;
     s32 i;
-    u8 *p = &gSave[0].unk320[arg0].unk0;
+    u8 *p = &gSave[0].unk320[arg0].kind;
 
     for (i = 0; i < n; i++) {
         *p++ = 0;

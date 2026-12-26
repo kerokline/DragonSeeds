@@ -59,7 +59,7 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     if (dragonAt != -1) {
         for (j = 0; j < DT_NAME; j++) {
-            if (gSave[0].unk320[dragonRec].unk4[DT_NAME - 1 - j] != 0) {
+            if (gSave[0].unk320[dragonRec].name[DT_NAME - 1 - j] != 0) {
                 break;
             }
             dragonPad++;
@@ -141,7 +141,7 @@ void Dlg_DrawText(s16 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 for (j = 0; j < DT_NAME; j++) {
                     if (dragonCol + j == i) {
                         Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
-                        Text_DrawGlyph(gSave[0].unk320[dragonRec].unk4[j], x0 + x, arg2 + y, 3);
+                        Text_DrawGlyph(gSave[0].unk320[dragonRec].name[j], x0 + x, arg2 + y, 3);
                         break;
                     }
                 }

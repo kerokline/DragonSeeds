@@ -23,18 +23,18 @@ void Breed_Intro(void) {
             gSave[0].unkC44 |= 0x4000;
             break;
         case 1:
-            if (gSave[0].unk320[0].unk0 == 0) {
-                if (gSave[0].unk320[17].unk0 == 0) {
+            if (gSave[0].unk320[0].kind == 0) {
+                if (gSave[0].unk320[17].kind == 0) {
                     gDlgText = gBreedIntroNoDragonText;
-                } else if (gSave[0].unk320[17].unk24[0] == 0) {
+                } else if (gSave[0].unk320[17].age[0] == 0) {
                     gDlgText = gBreedIntroNoDragonWaitText;
                 } else {
                     gDlgText = gBreedIntroNoDragonReadyText;
                 }
             } else {
-                if (gSave[0].unk320[17].unk0 == 0) {
+                if (gSave[0].unk320[17].kind == 0) {
                     gDlgText = gBreedIntroDragonText;
-                } else if (gSave[0].unk320[17].unk24[0] == 0) {
+                } else if (gSave[0].unk320[17].age[0] == 0) {
                     gDlgText = gBreedIntroDragonWaitText;
                 } else {
                     gDlgText = gBreedIntroDragonReadyText;
@@ -58,12 +58,12 @@ void Breed_Intro(void) {
     }
     if (gDlgLineDone != 0 && gSprites[7].x == 0 &&
         gSprites[6].r == 0x80) {
-        if ((gDlgTextDone != 0 && gSave[0].unk320[17].unk0 == 0) || gDlgTextHasMore != 0) {
+        if ((gDlgTextDone != 0 && gSave[0].unk320[17].kind == 0) || gDlgTextHasMore != 0) {
             Dlg_DrawNextIcon();
         }
     }
     if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0 && gSprites[7].x == 0) {
-        if (gSave[0].unk320[17].unk0 != 0) {
+        if (gSave[0].unk320[17].kind != 0) {
 #ifdef VERSION_JP
             Snd_PlaySe(3);
 #endif

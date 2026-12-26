@@ -22,13 +22,13 @@ void Nursery_Greet(void) {
             Fade_Start(0x10000, 0x30, 0x60000000, 0);
         }
         gNurseryDragonReady = 0;
-        if (gSave[0].unk320[0].unk0 == 0) {
-            if (gSave[0].unk320[17].unk0 == 0) {
+        if (gSave[0].unk320[0].kind == 0) {
+            if (gSave[0].unk320[17].kind == 0) {
                 gDlgText = gNurseryNoneText;
-            } else if (gSave[0].unk320[17].unk24[0] == 0) {
+            } else if (gSave[0].unk320[17].age[0] == 0) {
                 gDlgText = gNurseryWaitText;
             } else {
-                if (gSave[0].unk320[17].unk24[0] < 4) {
+                if (gSave[0].unk320[17].age[0] < 4) {
                     switch ((gSave[0].unkC44 >> 11) & 1) {
                     case 0:
                         gDlgText = gNurseryFirstPickupText;
@@ -43,14 +43,14 @@ void Nursery_Greet(void) {
                     gNurseryDragonReady = 1;
                 }
                 Gfx_InitView();
-                Model_LoadDragon(0, gSave[0].unk320[17].unk1,
-                              gBreedModelForms[gSave[0].unk320[17].unk28[1]][gSave[0].unk320[17].unk28[0]]);
+                Model_LoadDragon(0, gSave[0].unk320[17].species,
+                              gBreedModelForms[gSave[0].unk320[17].stage[1]][gSave[0].unk320[17].stage[0]]);
                 Model_LoadGearFiles();
             }
         } else {
-            if (gSave[0].unk320[17].unk0 == 0) {
+            if (gSave[0].unk320[17].kind == 0) {
                 gDlgText = gNurseryDragonNoneText;
-            } else if (gSave[0].unk320[17].unk24[0] == 0) {
+            } else if (gSave[0].unk320[17].age[0] == 0) {
                 gDlgText = gNurseryDragonWaitText;
             } else {
                 gDlgText = gNurseryDragonReadyText;

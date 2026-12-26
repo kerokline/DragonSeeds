@@ -77,7 +77,7 @@ void JunkShop_BuyItem(void) {
 #endif
         if ((gPadPressed & SM_PAD_OK) && gDlgTextDone != 0) {
             Snd_PlaySe(1);
-            if (gJunkDayItems[gJunkItemCursor] == gSave[0].unk320[0].unk2 || gJunkDayItems[gJunkItemCursor] >= 3) {
+            if (gJunkDayItems[gJunkItemCursor] == gSave[0].unk320[0].type || gJunkDayItems[gJunkItemCursor] >= 3) {
                 gDlgText = gJunkBuyText;
             } else {
                 gDlgText = gJunkWrongTypeText;

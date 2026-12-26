@@ -70,14 +70,14 @@ LAYOUT_SIZE(GearSlot, 6);
 
 /* The dragon record. */
 typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    s16 unk4[SAVE_NAME_LEN];
-    s16 unk24[2];
-    u8 unk28[2]; /* 0: the stage, 1: the kind */
-    u8 unk2A[2];
+    u8 kind; /* 0: an empty record, 1: a dragon, 2: a wild dragon */
+    u8 species;
+    u8 type;
+    u8 awake; /* 0 while a stage step is pending */
+    s16 name[SAVE_NAME_LEN];
+    s16 age[2]; /* 0: the days, 1: the steps of 3 hours of this day */
+    u8 stage[2]; /* 0: the stage, 1: the path */
+    u8 rank[2]; /* 0: the division, 1: the best rank in it */
     s16 unk2C[5];
     s16 unk36;
     s16 unk38;
@@ -99,20 +99,20 @@ typedef struct {
     s16 unk58;
     s16 unk5A;
     s16 unk5C;
-    u8 unk5E;
-    u8 unk5F;
-    u8 unk60;
+    u8 greetBits;
+    u8 wisdom;
+    u8 attacks;
     u8 unk61;
     s16 unk62;
     s16 unk64;
     u8 unk66;
     u8 unk67;
     u8 unk68;
-    u8 unk69[6];
-    GearSlot unk6F[2]; /* 0: the weapon, 1: the reflector */
+    u8 stageDays[6];
+    GearSlot gear[2]; /* 0: the weapon, 1: the reflector */
     u8 unk7B;
-    s16 unk7C;
-    s16 unk7E;
+    s16 battleSpecies;
+    s16 battleForm;
     s16 unk80;
 } DragonRec;
 
@@ -168,7 +168,7 @@ typedef struct {
 
 #ifdef VERSION_JP
 LAYOUT_SIZE(DragonRec, 0x72);
-LAYOUT_OFFSET(DragonRec, unk6F, 0x5F);
+LAYOUT_OFFSET(DragonRec, gear, 0x5F);
 LAYOUT_SIZE(ChampRec, 0x24);
 LAYOUT_OFFSET(SaveData, unk224, 0x214);
 LAYOUT_OFFSET(SaveData, unk320, 0x310);
@@ -177,7 +177,7 @@ LAYOUT_OFFSET(SaveData, unkFD4, 0xD64);
 LAYOUT_SIZE(SaveData, 0xD80);
 #else
 LAYOUT_SIZE(DragonRec, 0x82);
-LAYOUT_OFFSET(DragonRec, unk6F, 0x6F);
+LAYOUT_OFFSET(DragonRec, gear, 0x6F);
 LAYOUT_SIZE(ChampRec, 0x38);
 LAYOUT_OFFSET(SaveData, unk224, 0x224);
 LAYOUT_OFFSET(SaveData, unk320, 0x320);

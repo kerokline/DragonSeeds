@@ -48,24 +48,24 @@ void JunkShop_SendHome(void) {
         case 1:
             switch (gShopGearKind & 1) {
             case 0:
-                if (gSave[0].unk239[gSave[0].unk320[0].unk6F[0].unk0] < 200) {
-                    gSave[0].unk239[gSave[0].unk320[0].unk6F[0].unk0]++;
+                if (gSave[0].unk239[gSave[0].unk320[0].gear[0].unk0] < 200) {
+                    gSave[0].unk239[gSave[0].unk320[0].gear[0].unk0]++;
                     gDlgText = gJunkSentHomeText;
-                    if (gSave[0].unk320[0].unk28[0] > gShopStockList) {
-                        gSave[0].unk320[0].unk6F[0].unk0 = gShopGearIndex;
+                    if (gSave[0].unk320[0].stage[0] > gShopStockList) {
+                        gSave[0].unk320[0].gear[0].unk0 = gShopGearIndex;
                     }
                 } else {
                     gDlgText = gJunkStorageFullText;
                 }
                 break;
             case 1:
-                if (gSave[0].unk29D[gSave[0].unk320[0].unk6F[1].unk0] >= 200) {
+                if (gSave[0].unk29D[gSave[0].unk320[0].gear[1].unk0] >= 200) {
                     gDlgText = gJunkStorageFullText;
                 } else {
-                    gSave[0].unk29D[gSave[0].unk320[0].unk6F[1].unk0]++;
+                    gSave[0].unk29D[gSave[0].unk320[0].gear[1].unk0]++;
                     gDlgText = gJunkSentHomeText;
-                    if (gSave[0].unk320[0].unk28[0] > gShopStockList) {
-                        gSave[0].unk320[0].unk6F[1].unk0 = gShopGearIndex;
+                    if (gSave[0].unk320[0].stage[0] > gShopStockList) {
+                        gSave[0].unk320[0].gear[1].unk0 = gShopGearIndex;
                     }
                 }
                 break;
@@ -79,7 +79,7 @@ void JunkShop_SendHome(void) {
         gPanelBox.g = 0x32;
         gPanelBox.r = 0;
         gPanelBox.b = 0x96;
-        if (gSave[0].unk320[0].unk28[0] > gShopStockList) {
+        if (gSave[0].unk320[0].stage[0] > gShopStockList) {
             gShopPictureSprite.x = gPanelBox.x =
                 (14 - gShopSlideFrame) * (gShopSlideFrame - 14) - 0x70;
         } else {

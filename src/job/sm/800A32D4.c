@@ -150,19 +150,19 @@ void WeaponStorage_Run(void) {
          * switch and stores through the switch's address register. Jump2
          * then cross-jumps the four copies into one. One shared refusal
          * (the US form) gives a fresh %hi/%lo and one instruction less. */
-        if (gSave[0].unk320[0].unk0 == 0) {
+        if (gSave[0].unk320[0].kind == 0) {
             Snd_PlaySe(4);
             gSceneState[3] = 100;
             break;
         }
-        if (gSave[0].unk320[0].unk3 == 0) {
+        if (gSave[0].unk320[0].awake == 0) {
             Snd_PlaySe(4);
             gSceneState[3] = 100;
             break;
         }
-        if (gSave[0].unk320[0].unk28[0] < 3) {
+        if (gSave[0].unk320[0].stage[0] < 3) {
             i = buf[D_8010D230[0] + D_8010D230[1]];
-            if (gSave[0].unk320[0].unk28[0] < 2) {
+            if (gSave[0].unk320[0].stage[0] < 2) {
                 if (i >= gWeaponGroupStarts[1]) {
                     Snd_PlaySe(4);
                     gSceneState[3] = 100;
@@ -178,14 +178,14 @@ void WeaponStorage_Run(void) {
         }
         Snd_PlaySe(10);
 #else
-        if (gSave[0].unk320[0].unk0 != 0 && gSave[0].unk320[0].unk3 != 0) {
+        if (gSave[0].unk320[0].kind != 0 && gSave[0].unk320[0].awake != 0) {
             s32 c;
 
-            if (gSave[0].unk320[0].unk28[0] >= 3) {
+            if (gSave[0].unk320[0].stage[0] >= 3) {
                 goto ok;
             }
             i = buf[D_8010D230[0] + D_8010D230[1]];
-            if (gSave[0].unk320[0].unk28[0] < 2) {
+            if (gSave[0].unk320[0].stage[0] < 2) {
                 c = i < gWeaponGroupStarts[1];
             } else {
                 c = i < gWeaponGroupStarts[2];
@@ -213,8 +213,8 @@ void WeaponStorage_Run(void) {
             s32 c;
 
             m = D_8010D230[3];
-            if (gSave[0].unk320[0].unk6F[0].unk0 < 100) {
-                i = gSave[0].unk320[0].unk6F[0].unk0;
+            if (gSave[0].unk320[0].gear[0].unk0 < 100) {
+                i = gSave[0].unk320[0].gear[0].unk0;
                 if (gSave[0].unk239[i] == 0) {
                     c = 0;
                     for (j = 0; j < 2; j++) {
@@ -229,7 +229,7 @@ void WeaponStorage_Run(void) {
                 gSave[0].unk239[i]++;
             }
             i = buf[D_8010D230[0] + D_8010D230[1]];
-            gSave[0].unk320[0].unk6F[0].unk0 = i;
+            gSave[0].unk320[0].gear[0].unk0 = i;
             if (--gSave[0].unk239[i] < 2) {
                 m--;
             }
@@ -372,8 +372,8 @@ void WeaponStorage_Run(void) {
         } while (0);
         if (gSceneState[3] != WS_SELL) {
             lim = 100;
-            if (gSave[0].unk320[0].unk6F[0].unk0 < 100) {
-                lim = gSave[0].unk320[0].unk6F[0].unk0;
+            if (gSave[0].unk320[0].gear[0].unk0 < 100) {
+                lim = gSave[0].unk320[0].gear[0].unk0;
             }
             w = buf[D_8010D230[0] + D_8010D230[1]];
             Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);

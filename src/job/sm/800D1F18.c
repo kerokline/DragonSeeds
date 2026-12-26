@@ -61,13 +61,13 @@ void Nursery_MakeDragon(void) {
         gNurseryMakePhase = 0;
         gNurseryMakeTalk = 1;
         gChoiceFrames = 0;
-        gSave[0].unk320[17].unk0 = 1;
+        gSave[0].unk320[17].kind = 1;
         for (i = 0; i < 2; i++) {
-            gSave[0].unk320[17].unk24[i] = 0;
-            gSave[0].unk320[17].unk28[i] = 0;
-            gSave[0].unk320[17].unk2A[i] = i * 2 + 3;
+            gSave[0].unk320[17].age[i] = 0;
+            gSave[0].unk320[17].stage[i] = 0;
+            gSave[0].unk320[17].rank[i] = i * 2 + 3;
         }
-        gSave[0].unk320[17].unk3 = 0;
+        gSave[0].unk320[17].awake = 0;
         for (i = 0; i < 5; i++) {
             gSave[0].unk320[17].unk2C[i] = 0;
         }
@@ -111,28 +111,28 @@ void Nursery_MakeDragon(void) {
     case 0:
     case 1:
         Text_DrawGlyph(t.v[gBreedNameSum / 2], 0x8A, 0x1C, 0x31);
-        gSave[0].unk320[17].unk2 = gBreedNameSum / 2;
+        gSave[0].unk320[17].type = gBreedNameSum / 2;
         break;
     case 2:
     case 7:
         Text_DrawGlyph(t.v[gBreedNameSum / 3 * 2], 0x8A, 0x1C, 0x31);
-        gSave[0].unk320[17].unk2 = gBreedNameSum / 3 * 2;
+        gSave[0].unk320[17].type = gBreedNameSum / 3 * 2;
         break;
     case 3:
         Text_DrawGlyph(t.v[gBreedNameSum / 3 + 1], 0x8A, 0x1C, 0x31);
-        gSave[0].unk320[17].unk2 = gBreedNameSum / 3 + 1;
+        gSave[0].unk320[17].type = gBreedNameSum / 3 + 1;
         break;
     case 4:
         Text_DrawGlyph(0x457, 0x8A, 0x1C, 0x31);
-        gSave[0].unk320[17].unk2 = 1;
+        gSave[0].unk320[17].type = 1;
         break;
     case 5:
         Text_DrawGlyph(0x492, 0x8A, 0x1C, 0x31);
-        gSave[0].unk320[17].unk2 = 2;
+        gSave[0].unk320[17].type = 2;
         break;
     case 6:
         Text_DrawGlyph(t.v[gBreedNameSum / 3], 0x8A, 0x1C, 0x31);
-        gSave[0].unk320[17].unk2 = gBreedNameSum / 3;
+        gSave[0].unk320[17].type = gBreedNameSum / 3;
         break;
     }
     Text_DrawGlyph(0x4AB, 0x98, 0x1C, 0x31);
@@ -197,7 +197,7 @@ void Nursery_MakeDragon(void) {
                             v[i] = v[i] * 1.1;
                         }
                     }
-                    gSave[0].unk320[17].unk5F = (s8)v[3];
+                    gSave[0].unk320[17].wisdom = (s8)v[3];
                     switch (gBreedPhrase) {
                     case 0x20:
                     case 0x23:
@@ -226,9 +226,9 @@ void Nursery_MakeDragon(void) {
                     gSave[0].unk320[17].unk44 = v[2] * 100;
                     gSave[0].unk320[17].unk40 = v[4] * 100;
                     gSave[0].unk320[17].unk48 = v[5] * 100;
-                    gSave[0].unk320[17].unk60 = v[6];
+                    gSave[0].unk320[17].attacks = v[6];
                     for (i = 0; i < 2; i++) {
-                        gSave[0].unk320[17].unk69[i] = v[i + 7];
+                        gSave[0].unk320[17].stageDays[i] = v[i + 7];
                     }
                     for (i = 0; i < 5; i++) {
                         v[i] = gBreedPhraseRates[gBreedPhrase][i];
@@ -443,13 +443,13 @@ void Nursery_MakeDragon(void) {
         gNurseryMakePhase = 0;
         gNurseryMakeTalk = 1;
         gChoiceFrames = 0;
-        gSave[0].unk320[17].unk0 = 1;
+        gSave[0].unk320[17].kind = 1;
         for (i = 0; i < 2; i++) {
-            gSave[0].unk320[17].unk24[i] = 0;
-            gSave[0].unk320[17].unk28[i] = 0;
-            gSave[0].unk320[17].unk2A[i] = i * 2 + 3;
+            gSave[0].unk320[17].age[i] = 0;
+            gSave[0].unk320[17].stage[i] = 0;
+            gSave[0].unk320[17].rank[i] = i * 2 + 3;
         }
-        gSave[0].unk320[17].unk3 = 0;
+        gSave[0].unk320[17].awake = 0;
         for (i = 0; i < 5; i++) {
             gSave[0].unk320[17].unk2C[i] = 0;
         }
@@ -496,38 +496,38 @@ void Nursery_MakeDragon(void) {
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(t.v[gBreedNameSum / 2][i], i * 8 + 0x8A, 0x1C, 0x31);
         }
-        gSave[0].unk320[17].unk2 = gBreedNameSum / 2;
+        gSave[0].unk320[17].type = gBreedNameSum / 2;
         break;
     case 2:
     case 7:
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(t.v[gBreedNameSum / 3 * 2][i], i * 8 + 0x8A, 0x1C, 0x31);
         }
-        gSave[0].unk320[17].unk2 = gBreedNameSum / 3 * 2;
+        gSave[0].unk320[17].type = gBreedNameSum / 3 * 2;
         break;
     case 3:
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(t.v[gBreedNameSum / 3 + 1][i], i * 8 + 0x8A, 0x1C, 0x31);
         }
-        gSave[0].unk320[17].unk2 = gBreedNameSum / 3 + 1;
+        gSave[0].unk320[17].type = gBreedNameSum / 3 + 1;
         break;
     case 4:
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(t.v[1][i], i * 8 + 0x8A, 0x1C, 0x31);
         }
-        gSave[0].unk320[17].unk2 = 1;
+        gSave[0].unk320[17].type = 1;
         break;
     case 5:
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(t.v[2][i], i * 8 + 0x8A, 0x1C, 0x31);
         }
-        gSave[0].unk320[17].unk2 = 2;
+        gSave[0].unk320[17].type = 2;
         break;
     case 6:
         for (i = 0; i < 4; i++) {
             Text_DrawGlyph(t.v[gBreedNameSum / 3][i], i * 8 + 0x8A, 0x1C, 0x31);
         }
-        gSave[0].unk320[17].unk2 = gBreedNameSum / 3;
+        gSave[0].unk320[17].type = gBreedNameSum / 3;
         break;
     }
     /* REFACTOR(count): len is used again as the inner glyph counter. */
@@ -592,7 +592,7 @@ void Nursery_MakeDragon(void) {
                             v[i] = v[i] * 1.1;
                         }
                     }
-                    gSave[0].unk320[17].unk5F = (s8)v[3];
+                    gSave[0].unk320[17].wisdom = (s8)v[3];
                     switch (gBreedPhrase) {
                     case 0x20:
                     case 0x23:
@@ -621,9 +621,9 @@ void Nursery_MakeDragon(void) {
                     gSave[0].unk320[17].unk44 = v[2] * 100;
                     gSave[0].unk320[17].unk40 = v[4] * 100;
                     gSave[0].unk320[17].unk48 = v[5] * 100;
-                    gSave[0].unk320[17].unk60 = v[6];
+                    gSave[0].unk320[17].attacks = v[6];
                     for (i = 0; i < 2; i++) {
-                        gSave[0].unk320[17].unk69[i] = v[i + 7];
+                        gSave[0].unk320[17].stageDays[i] = v[i + 7];
                     }
                     for (i = 0; i < 5; i++) {
                         v[i] = gBreedPhraseRates[gBreedPhrase][i];

@@ -78,7 +78,7 @@ void JunkShop_Init(void) {
     gShopMenuOpen = 1;
     gShopMenuCursor = 0;
     gJunkItemsLeft = 3;
-    if (!((gSave[0].unk238 & 2) && gSave[0].unk320[0].unk2A[0] == 1 && gSave[0].unk320[0].unk2A[1] == 0) &&
+    if (!((gSave[0].unk238 & 2) && gSave[0].unk320[0].rank[0] == 1 && gSave[0].unk320[0].rank[1] == 0) &&
         gSave[0].unk238 >= 2) {
         gSave[0].unk238 = 0;
     }
@@ -100,7 +100,7 @@ void JunkShop_Init(void) {
     }
     Dlg_ResetText();
     gChoiceCursor = 0;
-    if ((gSave[0].unk238 & 2) && gSave[0].unk320[0].unk2A[0] == 1 && gSave[0].unk320[0].unk2A[1] == 0) {
+    if ((gSave[0].unk238 & 2) && gSave[0].unk320[0].rank[0] == 1 && gSave[0].unk320[0].rank[1] == 0) {
         gJunkShopStep = 0x8000000B;
     } else {
         gJunkShopStep = 0x80000001;

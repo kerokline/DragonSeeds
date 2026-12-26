@@ -27,7 +27,7 @@ void JunkShop_OldGear(void) {
     ok = 0;
     if (gJunkShopStep < 0) {
         gJunkShopStep &= 0x7FFFFFFF;
-        if (gSave[0].unk320[0].unk28[0] <= gShopStockList) {
+        if (gSave[0].unk320[0].stage[0] <= gShopStockList) {
             gJunkCanEquip = 0;
             gJunkHasOld = 1;
             gDlgText = gJunkCannotEquipText;
@@ -38,10 +38,10 @@ void JunkShop_OldGear(void) {
             if (gJunkHasOld != 0) {
                 switch (gShopGearKind & 1) {
                 case 0:
-                    gJunkOldPrice = gJunkWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].price / 4;
+                    gJunkOldPrice = gJunkWeaponStats[gSave[0].unk320[0].gear[0].unk0].price / 4;
                     break;
                 case 1:
-                    gJunkOldPrice = gJunkReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].price / 4;
+                    gJunkOldPrice = gJunkReflectorStats[gSave[0].unk320[0].gear[1].unk0].price / 4;
                     break;
                 }
                 gJunkOldPriceDigits = 0;
@@ -88,11 +88,11 @@ void JunkShop_OldGear(void) {
                 gChoiceCursor = 0;
                 gChoiceFrames = 0;
                 gShopSlideFrame = 0;
-                Tim_LoadEntryAt((gSave[0].unk320[0].unk6F[gShopGearKind & 1].unk0 >> 1) -
+                Tim_LoadEntryAt((gSave[0].unk320[0].gear[gShopGearKind & 1].unk0 >> 1) -
                                   (t = (gShopGearKind & 1) * 39 - 0x37),
                               0x280, 0, 0x2C0, 0x1F9);
             } else {
-                gSave[0].unk320[0].unk6F[gShopGearKind & 1].unk0 = gShopGearIndex;
+                gSave[0].unk320[0].gear[gShopGearKind & 1].unk0 = gShopGearIndex;
                 gJunkShopStep = 0x80000004;
                 gJunkItemsLeft = 0;
             }
@@ -134,7 +134,7 @@ void JunkShop_OldGear(void) {
                 if (gPadPressed & SM_PAD_OK) {
                     Snd_PlaySe(1);
                     if (gChoiceCursor == 0) {
-                        gSave[0].unk320[0].unk6F[gShopGearKind & 1].unk0 = gShopGearIndex;
+                        gSave[0].unk320[0].gear[gShopGearKind & 1].unk0 = gShopGearIndex;
                         gSave[0].unk224 += gJunkOldPrice;
                         if (gSave[0].unk224 > 99999999) {
                             gSave[0].unk224 = 99999999;

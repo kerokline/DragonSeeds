@@ -59,7 +59,7 @@ void Ending_DrawPoster(s32 arg0) {
     if (gEndingPosterZoom != 0) {
         return;
     }
-    while (gSave[0].unk320[0].unk4[n] == 0) {
+    while (gSave[0].unk320[0].name[n] == 0) {
         n--;
     }
     Text_SetGlyphStyle(0, 0x1E, 0x60, 0x1E, 0, 0, 0x1000, 0x1000, 0);
@@ -67,7 +67,7 @@ void Ending_DrawPoster(s32 arg0) {
         if (i >= (s32)((u32)(arg0 & 0xFF) >> 3)) {
             break;
         }
-        Text_DrawGlyph(gSave[0].unk320[0].unk4[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
+        Text_DrawGlyph(gSave[0].unk320[0].name[i], (s16)(p.x0 + (s16)(i * GLYPH_W + 0x40) - n * (GLYPH_W / 2) + NAME_X),
                       (s16)(p.y0 + 0x90), 1);
     }
     /* REFACTOR(view): the fade of the poster, read as a byte. */

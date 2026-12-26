@@ -56,7 +56,7 @@ void WeaponShop_AskEquip(void) {
                 gSave[0].unk224 = have - tv * D_8010D2B8;
                 Snd_PlaySe(9);
                 gWeaponPaid = 1;
-                if (gSave[0].unk320[0].unk0 != 0) {
+                if (gSave[0].unk320[0].kind != 0) {
                     gDlgText = gWeaponEquipText;
                 }
             } else {
@@ -81,7 +81,7 @@ void WeaponShop_AskEquip(void) {
                 gSave[0].unk224 = have - tv * D_8010D2B8;
                 Snd_PlaySe(9);
                 gWeaponPaid = 1;
-                if (gSave[0].unk320[0].unk0 != 0) {
+                if (gSave[0].unk320[0].kind != 0) {
                     gDlgText = gWeaponEquipText;
                 }
             } else {
@@ -111,8 +111,8 @@ void WeaponShop_AskEquip(void) {
         gSprites[8].x = v;
         gSprites[7].x = v;
         if (v == 0) {
-            if ((gSave[0].unk320[0].unk0 == 0 ||
-                 (gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0)) &&
+            if ((gSave[0].unk320[0].kind == 0 ||
+                 (gSave[0].unk320[0].awake == 0 && (u8 *)gSave[0].unk320[0].age != 0)) &&
                 gWeaponPaid == 1) {
                 gDlgText = gDlgEmptyLine;
                 gWeaponShopStep = 0x80000009;
@@ -159,12 +159,12 @@ void WeaponShop_AskEquip(void) {
                     Snd_PlaySe(10);
                     switch (gShopGearKind & 1) {
                     case 0:
-                        if (gSave[0].unk320[0].unk6F[0].unk0 != 100) {
+                        if (gSave[0].unk320[0].gear[0].unk0 != 100) {
                             gShopGearKind |= 2;
                         }
                         break;
                     case 1:
-                        if (gSave[0].unk320[0].unk6F[1].unk0 != 78) {
+                        if (gSave[0].unk320[0].gear[1].unk0 != 78) {
                             gShopGearKind |= 2;
                         }
                         break;

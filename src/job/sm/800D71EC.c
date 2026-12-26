@@ -374,8 +374,8 @@ void MuscleTraining_Run(void) {
         if (gMiniGame.unk16 >= -7) {
             gMiniGame.unk16 -= 10;
         }
-        if (gTrainingClassTable[gSave[0].unk320[0].unk28[1] % 3][gSave[0].unk320[0].unk28[0]] == 6 ||
-            gSave[0].unk320[0].unk0 == 2 || gSave[0].unk320[0].unk42 == 0x3E7) {
+        if (gTrainingClassTable[gSave[0].unk320[0].stage[1] % 3][gSave[0].unk320[0].stage[0]] == 6 ||
+            gSave[0].unk320[0].kind == 2 || gSave[0].unk320[0].unk42 == 0x3E7) {
             Dlg_DrawText(D_8010CB0C, 8, 0xAC, -1, -1);
         } else if (gMiniGame.unk16 == -8) {
             switch (gMiniGame.unk14) {
@@ -415,8 +415,8 @@ void MuscleTraining_Run(void) {
         break;
     case 10:
         if (gFade.unk6 == 0) {
-            if (gTrainingClassTable[gSave[0].unk320[0].unk28[1] % 3][gSave[0].unk320[0].unk28[0]] != 6 &&
-                gSave[0].unk320[0].unk0 != 2) {
+            if (gTrainingClassTable[gSave[0].unk320[0].stage[1] % 3][gSave[0].unk320[0].stage[0]] != 6 &&
+                gSave[0].unk320[0].kind != 2) {
                 gSave[0].unk320[0].unk42 += gMiniGame.unk14;
                 if (gSave[0].unk320[0].unk42 >= 0x3E8) {
                     gSave[0].unk320[0].unk42 = 0x3E7;
@@ -816,8 +816,8 @@ void MuscleTraining_Run(void) {
         if (gMiniGame.unk16 >= -7 && gPadPaused == 0) {
             gMiniGame.unk16 -= 10;
         }
-        if (gTrainingClassTable[gSave[0].unk320[0].unk28[1] % 3][gSave[0].unk320[0].unk28[0]] == 6 ||
-            gSave[0].unk320[0].unk0 == 2 || gSave[0].unk320[0].unk42 == 0x3E7) {
+        if (gTrainingClassTable[gSave[0].unk320[0].stage[1] % 3][gSave[0].unk320[0].stage[0]] == 6 ||
+            gSave[0].unk320[0].kind == 2 || gSave[0].unk320[0].unk42 == 0x3E7) {
             Dlg_DrawText(D_8010CB0C, 8, 0xAC, -1, -1);
         } else if (gMiniGame.unk16 == -8) {
             switch (gMiniGame.unk14) {
@@ -892,8 +892,8 @@ void MuscleTraining_Run(void) {
         break;
     case 10:
         if (gFade.unk6 == 0) {
-            if (gTrainingClassTable[gSave[0].unk320[0].unk28[1] % 3][gSave[0].unk320[0].unk28[0]] != 6 &&
-                gSave[0].unk320[0].unk0 != 2) {
+            if (gTrainingClassTable[gSave[0].unk320[0].stage[1] % 3][gSave[0].unk320[0].stage[0]] != 6 &&
+                gSave[0].unk320[0].kind != 2) {
                 gSave[0].unk320[0].unk42 += gMiniGame.unk14;
                 if (gSave[0].unk320[0].unk42 >= 0x3E8) {
                     gSave[0].unk320[0].unk42 = 0x3E7;

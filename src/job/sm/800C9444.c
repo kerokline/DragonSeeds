@@ -81,7 +81,7 @@ void JunkShop_AskEquip(void) {
                 gDlgLineDone = 0;
                 gJunkEquipPhase = 2;
             } else {
-                if (gSave[0].unk320[0].unk0 == 0) {
+                if (gSave[0].unk320[0].kind == 0) {
                     gJunkShopStep = 0x8000000A;
                 } else {
                     gDlgText = gJunkBoughtTexts[Rng_Range(4)];
@@ -122,15 +122,15 @@ check:
                     if (gChoiceCursor == 0) {
                         switch (gShopGearKind & 1) {
                         case 0:
-                            if (gSave[0].unk320[0].unk6F[0].unk0 != 100 &&
-                                gSave[0].unk320[0].unk28[0] > gShopStockList) {
+                            if (gSave[0].unk320[0].gear[0].unk0 != 100 &&
+                                gSave[0].unk320[0].stage[0] > gShopStockList) {
                                 gShopGearKind |= 2;
                             }
                             gJunkShopStep = 0x80000009;
                             break;
                         case 1:
-                            if (gSave[0].unk320[0].unk6F[1].unk0 != 0x4E &&
-                                gSave[0].unk320[0].unk28[0] > gShopStockList) {
+                            if (gSave[0].unk320[0].gear[1].unk0 != 0x4E &&
+                                gSave[0].unk320[0].stage[0] > gShopStockList) {
                                 gShopGearKind |= 2;
                             }
                             gJunkShopStep = 0x80000009;

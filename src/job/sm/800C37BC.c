@@ -83,15 +83,15 @@ void WeaponShop_SendHome(void) {
         case 1:
             switch (gShopGearKind & 1) {
             case 0:
-                UNK239_AT(gSave[0].unk320[0].unk6F[0].unk0)++;
+                UNK239_AT(gSave[0].unk320[0].gear[0].unk0)++;
                 gDlgText = gWeaponSentHomeText;
-                gSave[0].unk320[0].unk6F[0].unk0 = (gShopWeaponPicBase[gShopStockList] +
+                gSave[0].unk320[0].gear[0].unk0 = (gShopWeaponPicBase[gShopStockList] +
                                      gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C) * 2;
                 break;
             case 1:
-                UNK29D_AT(gSave[0].unk320[0].unk6F[1].unk0)++;
+                UNK29D_AT(gSave[0].unk320[0].gear[1].unk0)++;
                 gDlgText = gWeaponSentHomeText;
-                gSave[0].unk320[0].unk6F[1].unk0 = (gShopReflectorPicBase[gShopStockList] +
+                gSave[0].unk320[0].gear[1].unk0 = (gShopReflectorPicBase[gShopStockList] +
                                      gShopReflectorStock[gShopStockList][gShopGearIndex] - 5) * 2;
                 break;
             }

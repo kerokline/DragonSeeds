@@ -136,18 +136,18 @@ void Forest_Run(void) {
 #endif
         gSceneState[1]++;
         D_8010D228 = 0;
-        if (gSave[0].unk320[0].unk0 == 0 || gSave[0].unk320[0].unk3 == 0) {
+        if (gSave[0].unk320[0].kind == 0 || gSave[0].unk320[0].awake == 0) {
             D_8010D228 = 1;
         }
         j = 0;
         for (i = 1; i < 0x11; i++) {
-            if (gSave[0].unk320[i].unk0 == 0) {
+            if (gSave[0].unk320[i].kind == 0) {
                 j = 1;
                 break;
             }
         }
         if (D_8010D230[10] == 1 && j != 0 &&
-            ((gSave[0].unkC4E & 8) || (gSave[0].unk320[0].unk3 != 0 && gSave[0].unk320[0].unk28[0] == 3))) {
+            ((gSave[0].unkC4E & 8) || (gSave[0].unk320[0].awake != 0 && gSave[0].unk320[0].stage[0] == 3))) {
         } else {
             D_8010D228 |= 2;
         }
@@ -650,41 +650,41 @@ void Forest_Run(void) {
                 if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
                     j = 0;
                     for (i = 1; i < 0x11; i++) {
-                        if (gSave[0].unk320[i].unk0 == 0) {
+                        if (gSave[0].unk320[i].kind == 0) {
                             j = i;
                             break;
                         }
                     }
                     Mem_Clear(&gSave[0].unk320[j], sizeof(DragonRec));
                     n = gForestWildCursor[0];
-                    gSave[0].unk320[j].unk0 = 2;
+                    gSave[0].unk320[j].kind = 2;
                     for (i = 0; i < FR_NAME_LEN; i++) {
-                        gSave[0].unk320[j].unk4[i] = gRosterNames[gForestWildIds[n]][i];
+                        gSave[0].unk320[j].name[i] = gRosterNames[gForestWildIds[n]][i];
                     }
-                    gSave[0].unk320[j].unk1 = gWildDragonForms[gForestWildIds[n]].species;
-                    gSave[0].unk320[j].unk2 = gWildDragonForms[gForestWildIds[n]].type;
-                    gSave[0].unk320[j].unk28[0] = gWildDragonForms[gForestWildIds[n]].stage;
-                    gSave[0].unk320[j].unk28[1] = gWildDragonForms[gForestWildIds[n]].path;
-                    gSave[0].unk320[j].unk6F[0].unk0 = gWildDragonForms[gForestWildIds[n]].weapon;
-                    gSave[0].unk320[j].unk6F[1].unk0 = gWildDragonForms[gForestWildIds[n]].reflector;
+                    gSave[0].unk320[j].species = gWildDragonForms[gForestWildIds[n]].species;
+                    gSave[0].unk320[j].type = gWildDragonForms[gForestWildIds[n]].type;
+                    gSave[0].unk320[j].stage[0] = gWildDragonForms[gForestWildIds[n]].stage;
+                    gSave[0].unk320[j].stage[1] = gWildDragonForms[gForestWildIds[n]].path;
+                    gSave[0].unk320[j].gear[0].unk0 = gWildDragonForms[gForestWildIds[n]].weapon;
+                    gSave[0].unk320[j].gear[1].unk0 = gWildDragonForms[gForestWildIds[n]].reflector;
 #ifdef VERSION_JP
-                    gSave[0].unk320[j].unk2A[0] = RULE(RULE_CAUGHT_DRAGON, 3, 5);
-                    RULE_DO(RULE_CAUGHT_DRAGON, gSave[0].unk320[j].unk2A[1] = 5;);
+                    gSave[0].unk320[j].rank[0] = RULE(RULE_CAUGHT_DRAGON, 3, 5);
+                    RULE_DO(RULE_CAUGHT_DRAGON, gSave[0].unk320[j].rank[1] = 5;);
 #else
-                    gSave[0].unk320[j].unk2A[0] = 3;
-                    gSave[0].unk320[j].unk2A[1] = 5;
+                    gSave[0].unk320[j].rank[0] = 3;
+                    gSave[0].unk320[j].rank[1] = 5;
 #endif
-                    gSave[0].unk320[j].unk3 = 1;
+                    gSave[0].unk320[j].awake = 1;
                     gSave[0].unk320[j].unk36 = D_8010D230[3];
                     gSave[0].unk320[j].unk38 = gWildDragonStats[gForestWildIds[gForestWildCursor[0]]].weightFrac;
                     gSave[0].unk320[j].unk3A = D_8010D230[4];
                     gSave[0].unk320[j].unk46 = D_8010D230[5];
-                    gSave[0].unk320[j].unk60 = D_8010D230[6];
+                    gSave[0].unk320[j].attacks = D_8010D230[6];
                     gSave[0].unk320[j].unk42 = D_8010D230[7];
                     gSave[0].unk320[j].unk3E = D_8010D230[8];
                     j = 0;
                     for (i = 1; i < 0x11; i++) {
-                        if (gSave[0].unk320[i].unk0 == 0) {
+                        if (gSave[0].unk320[i].kind == 0) {
                             j = 1;
                             break;
                         }

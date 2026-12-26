@@ -219,15 +219,15 @@ void Trade_Exchange(void) {
         gSave[0].unk320[i] = gSave[1].unk320[j];
         Mem_Clear(&gSave[1].unk320[j], REC_SIZE);
         gSave[1].unk320[j] = tmp;
-        if (gSave[0].unk320[i].unk2A[0] == 0) {
-            gSave[0].unk320[i].unk2A[0] = 1;
-            gSave[0].unk320[i].unk2A[1] = 0;
-            gSave[0].unk320[i].unk5E = 0;
+        if (gSave[0].unk320[i].rank[0] == 0) {
+            gSave[0].unk320[i].rank[0] = 1;
+            gSave[0].unk320[i].rank[1] = 0;
+            gSave[0].unk320[i].greetBits = 0;
         }
-        if (gSave[1].unk320[j].unk2A[0] == 0) {
-            gSave[1].unk320[j].unk2A[0] = 1;
-            gSave[1].unk320[j].unk2A[1] = 0;
-            gSave[1].unk320[j].unk5E = 0;
+        if (gSave[1].unk320[j].rank[0] == 0) {
+            gSave[1].unk320[j].rank[0] = 1;
+            gSave[1].unk320[j].rank[1] = 0;
+            gSave[1].unk320[j].greetBits = 0;
         }
         gSave[0].unk224 += gTradeOffers[1].money;
         gSave[1].unk224 += gTradeOffers[0].money;

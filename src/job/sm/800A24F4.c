@@ -39,7 +39,7 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
     SaveData *d;
     SaveData *r;
 
-    if (gSave[0].unk320[arg0].unk0 != 0) {
+    if (gSave[0].unk320[arg0].kind != 0) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 8; i++) {
             if (i >= 6) {
@@ -57,7 +57,7 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
             Text_DrawGlyph(D_800E4848[i], arg1 + 0x88, arg2 + 0x18 + i * 16, 3);
         }
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
-        i = gSave[0].unk320[arg0].unk6F[0].unk0;
+        i = gSave[0].unk320[arg0].gear[0].unk0;
         if (i < 100) {
             if (i & 1) {
                 Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);
@@ -85,7 +85,7 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
         j = gWeaponStats[i].weightFrac;
         j /= 10;
         Text_DrawNumber(j, arg1 + 0x80, arg2 + 0x28, 1);
-        i = gSave[0].unk320[arg0].unk6F[1].unk0;
+        i = gSave[0].unk320[arg0].gear[1].unk0;
         if (i < 78) {
             if (i & 1) {
                 Text_SetGlyphStyle(0, 0x28, 0x80, 0x28, 0, 0, 0x1000, 0x1000, 0);

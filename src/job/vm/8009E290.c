@@ -581,8 +581,8 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         n = 0;
         gCardPanels[arg1].unk0 = 0;
         for (j = 0; j < 17; j++) {
-            if (gSave[arg1].unk320[j].unk0 != 0 && gSave[arg1].unk320[j].unk3 != 0 &&
-                gSave[arg1].unk320[j].unk6F[0].unk0 < 100 && gSave[arg1].unk320[j].unk6F[1].unk0 < 78) {
+            if (gSave[arg1].unk320[j].kind != 0 && gSave[arg1].unk320[j].awake != 0 &&
+                gSave[arg1].unk320[j].gear[0].unk0 < 100 && gSave[arg1].unk320[j].gear[1].unk0 < 78) {
                 n++;
             }
         }

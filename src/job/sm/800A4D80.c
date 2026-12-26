@@ -147,19 +147,19 @@ void ReflectorStorage_Run(void) {
 #ifdef VERSION_JP
         /* JP swaps at once, with no confirm dialog. One copy of the refusal
          * for each failed test, as in src/job/sm/800A32D4.c. */
-        if (gSave[0].unk320[0].unk0 == 0) {
+        if (gSave[0].unk320[0].kind == 0) {
             Snd_PlaySe(4);
             gSceneState[3] = 100;
             break;
         }
-        if (gSave[0].unk320[0].unk3 == 0) {
+        if (gSave[0].unk320[0].awake == 0) {
             Snd_PlaySe(4);
             gSceneState[3] = 100;
             break;
         }
-        if (gSave[0].unk320[0].unk28[0] < 3) {
+        if (gSave[0].unk320[0].stage[0] < 3) {
             i = buf[D_8010D230[0] + D_8010D230[1]];
-            if (gSave[0].unk320[0].unk28[0] < 2) {
+            if (gSave[0].unk320[0].stage[0] < 2) {
                 if (i >= gReflectorGroupStarts[1]) {
                     Snd_PlaySe(4);
                     gSceneState[3] = 100;
@@ -175,14 +175,14 @@ void ReflectorStorage_Run(void) {
         }
         Snd_PlaySe(10);
 #else
-        if (gSave[0].unk320[0].unk0 != 0 && gSave[0].unk320[0].unk3 != 0) {
+        if (gSave[0].unk320[0].kind != 0 && gSave[0].unk320[0].awake != 0) {
             s32 c;
 
-            if (gSave[0].unk320[0].unk28[0] >= 3) {
+            if (gSave[0].unk320[0].stage[0] >= 3) {
                 goto ok;
             }
             i = buf[D_8010D230[0] + D_8010D230[1]];
-            if (gSave[0].unk320[0].unk28[0] < 2) {
+            if (gSave[0].unk320[0].stage[0] < 2) {
                 c = i < gReflectorGroupStarts[1];
             } else {
                 c = i < gReflectorGroupStarts[2];
@@ -210,8 +210,8 @@ void ReflectorStorage_Run(void) {
             s32 c;
 
             m = D_8010D230[3];
-            if (gSave[0].unk320[0].unk6F[1].unk0 < 78) {
-                i = gSave[0].unk320[0].unk6F[1].unk0;
+            if (gSave[0].unk320[0].gear[1].unk0 < 78) {
+                i = gSave[0].unk320[0].gear[1].unk0;
                 if (gSave[0].unk29D[i] == 0) {
                     c = 0;
                     for (j = 0; j < 2; j++) {
@@ -226,7 +226,7 @@ void ReflectorStorage_Run(void) {
                 gSave[0].unk29D[i]++;
             }
             i = buf[D_8010D230[0] + D_8010D230[1]];
-            gSave[0].unk320[0].unk6F[1].unk0 = i;
+            gSave[0].unk320[0].gear[1].unk0 = i;
             if (--gSave[0].unk29D[i] < 2) {
                 m--;
             }
@@ -373,8 +373,8 @@ void ReflectorStorage_Run(void) {
         } while (0);
         if (gSceneState[3] != RS_SELL) {
             lim = 78;
-            if (gSave[0].unk320[0].unk6F[1].unk0 < 78) {
-                lim = gSave[0].unk320[0].unk6F[1].unk0;
+            if (gSave[0].unk320[0].gear[1].unk0 < 78) {
+                lim = gSave[0].unk320[0].gear[1].unk0;
             }
             w = buf[D_8010D230[0] + D_8010D230[1]];
             Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);

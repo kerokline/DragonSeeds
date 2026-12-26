@@ -29,10 +29,10 @@ void WeaponShop_OldGear(void) {
         if (gWeaponHasOld != 0) {
             switch (gShopGearKind & 1) {
             case 0:
-                gWeaponOldPrice = gShopWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].price / 4;
+                gWeaponOldPrice = gShopWeaponStats[gSave[0].unk320[0].gear[0].unk0].price / 4;
                 break;
             case 1:
-                gWeaponOldPrice = gShopReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].price / 4;
+                gWeaponOldPrice = gShopReflectorStats[gSave[0].unk320[0].gear[1].unk0].price / 4;
                 break;
             }
             gWeaponOldPriceDigits = 0;
@@ -77,20 +77,20 @@ void WeaponShop_OldGear(void) {
             gShopSlideFrame = 0;
             switch (gShopGearKind & 1) {
             case 0:
-                Tim_LoadEntryAt((gSave[0].unk320[0].unk6F[0].unk0 >> 1) + 0x2C, 0x280, 0, 0x2C0, 0x1F8);
+                Tim_LoadEntryAt((gSave[0].unk320[0].gear[0].unk0 >> 1) + 0x2C, 0x280, 0, 0x2C0, 0x1F8);
                 break;
             case 1:
-                Tim_LoadEntryAt((gSave[0].unk320[0].unk6F[1].unk0 >> 1) + 5, 0x280, 0, 0x2C0, 0x1F8);
+                Tim_LoadEntryAt((gSave[0].unk320[0].gear[1].unk0 >> 1) + 5, 0x280, 0, 0x2C0, 0x1F8);
                 break;
             }
         } else {
             switch (gShopGearKind & 1) {
             case 0:
-                gSave[0].unk320[0].unk6F[0].unk0 = (gShopWeaponPicBase[gShopStockList] +
+                gSave[0].unk320[0].gear[0].unk0 = (gShopWeaponPicBase[gShopStockList] +
                                      gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C) * 2;
                 break;
             case 1:
-                gSave[0].unk320[0].unk6F[1].unk0 = (gShopReflectorPicBase[gShopStockList] +
+                gSave[0].unk320[0].gear[1].unk0 = (gShopReflectorPicBase[gShopStockList] +
                                      gShopReflectorStock[gShopStockList][gShopGearIndex] - 5) * 2;
                 break;
             }
@@ -125,11 +125,11 @@ void WeaponShop_OldGear(void) {
                 if (gChoiceCursor == 0) {
                     switch (gShopGearKind & 1) {
                     case 0:
-                        gSave[0].unk320[0].unk6F[0].unk0 = (gShopWeaponPicBase[gShopStockList] +
+                        gSave[0].unk320[0].gear[0].unk0 = (gShopWeaponPicBase[gShopStockList] +
                                              gShopWeaponStock[gShopStockList][gShopGearIndex] - 0x2C) * 2;
                         break;
                     case 1:
-                        gSave[0].unk320[0].unk6F[1].unk0 = (gShopReflectorPicBase[gShopStockList] +
+                        gSave[0].unk320[0].gear[1].unk0 = (gShopReflectorPicBase[gShopStockList] +
                                              gShopReflectorStock[gShopStockList][gShopGearIndex] - 5) * 2;
                         break;
                     }

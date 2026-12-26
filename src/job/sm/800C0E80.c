@@ -12,15 +12,15 @@ void WeaponShop_Greet(void) {
     if (gWeaponShopStep < 0 && gFade.unk6 == 0) {
         gWeaponShopStep &= 0x7FFFFFFF;
         if (gSave[0].unkC46 >> 15) {
-            if (gSave[0].unk320[0].unk0 == 0) {
+            if (gSave[0].unk320[0].kind == 0) {
                 gDlgText = gWeaponNoDragonText;
-            } else if (gSave[0].unk320[0].unk2A[1] == 0 && gSave[0].unk320[0].unk2A[0] != 0 &&
-                       (gSave[0].unk320[0].unk5E & 0x20)) {
-                gSave[0].unk320[0].unk5E &= ~0x20;
-                gDlgText = gWeaponTitleTexts[gSave[0].unk320[0].unk2A[0] - 1];
+            } else if (gSave[0].unk320[0].rank[1] == 0 && gSave[0].unk320[0].rank[0] != 0 &&
+                       (gSave[0].unk320[0].greetBits & 0x20)) {
+                gSave[0].unk320[0].greetBits &= ~0x20;
+                gDlgText = gWeaponTitleTexts[gSave[0].unk320[0].rank[0] - 1];
                 {
                     /* REFACTOR(volatile): retail reads the byte again. */
-                    u8 t = *(volatile u8 *)&gSave[0].unk320[0].unk2A[0];
+                    u8 t = *(volatile u8 *)&gSave[0].unk320[0].rank[0];
                     if (t == 1) {
                         gWeaponShopSale = t;
                     } else {
@@ -63,10 +63,10 @@ void WeaponShop_Greet(void) {
                 case 0:
 #ifdef VERSION_JP
                     /* JP tests only unk323, and reads unk320 through the struct. */
-                    if (gSave[0].unk320[0].unk3 != 0) {
-                        if (gSave[0].unk320[0].unk0 == 0) {
+                    if (gSave[0].unk320[0].awake != 0) {
+                        if (gSave[0].unk320[0].kind == 0) {
 #else
-                    if (gSave[0].unk320[0].unk0 == 0 || gSave[0].unk320[0].unk3 != 0) {
+                    if (gSave[0].unk320[0].kind == 0 || gSave[0].unk320[0].awake != 0) {
                         if (D_80084670[0] == 0) {
 #endif
                             gDlgText = gWeaponFirstNoDragonText;
