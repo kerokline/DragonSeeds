@@ -105,7 +105,7 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 | `JOB/DM.X` | `Title_Menu` `0x8009E908` | `src/job/dm/8009E908.c` | `D_80092248` is a second name for `gSprites[6]`. With the member, the registers and one instruction differ. |
 | `JOB/DM.X` | `NameEntry_Reset` `0x800A5B1C` | `src/job/dm/800A5B1C.c:20` | A loop clears the four members of `gNameEntryCursor` as an array of `s32` |
 | `JOB/SM.X` | `Save_Run` `0x800A82FC` | `src/job/sm/800A82FC.c:350` | Struct copies into the CLUT and the icons of `gSave` |
-| `JOB/SM.X` | `WeaponShop_Greet` `0x800C0E80` | `src/job/sm/800C0E80.c:22` | A volatile read of `gSave[0].unk320[0].unk2A[0]`. The tag is `volatile`. The US arm also uses the second name `D_80084670`. |
+| `JOB/SM.X` | `WeaponShop_Greet` `0x800C0E80` | `src/job/sm/800C0E80.c:22` | A volatile read of `gSave[0].unk320[0].rank[0]`. The tag is `volatile`. The US arm also uses the second name `D_80084670`. |
 | `JOB/SM.X` | `WeaponShop_AskEquip` `0x800C2A50` (JP) | `src/job/sm/800C2A50.c:19` | JP reads the stock table as byte pairs from `SavePairs`. The shared type gives 172 differences or more on JP. |
 | `JOB/SM.X` | `WeaponShop_SendHome` `0x800C37BC` (JP) | `src/job/sm/800C37BC.c:11` | The same view |
 | `JOB/SM.X` | `Shop_DrawFace` `0x800D6870` | `src/job/sm/800D6870.c` | `D_800922B4` is a second name for `gSprites[9]`. The member gives 16 differences. |

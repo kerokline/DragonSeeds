@@ -49,57 +49,57 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
     }
     slot = arg2;
     for (n = 0; n < 2; n++) {
-        if (gSave[save].unk320[slot].unk0 == 1 &&
-            gDragonClassTable[(u8)(gSave[save].unk320[slot].unk28[1] % 3)][gSave[save].unk320[slot].unk28[0]] != 6) {
-            gSave[save].unk320[slot].unk24[1] += arg3;
-            if (gSave[save].unk320[slot].unk24[1] >= 6) {
-                gSave[save].unk320[slot].unk24[1] -= 6;
-                if (++gSave[save].unk320[slot].unk24[0] >= 1000) {
-                    gSave[save].unk320[slot].unk24[0] = 999;
+        if (gSave[save].unk320[slot].kind == 1 &&
+            gDragonClassTable[(u8)(gSave[save].unk320[slot].stage[1] % 3)][gSave[save].unk320[slot].stage[0]] != 6) {
+            gSave[save].unk320[slot].age[1] += arg3;
+            if (gSave[save].unk320[slot].age[1] >= 6) {
+                gSave[save].unk320[slot].age[1] -= 6;
+                if (++gSave[save].unk320[slot].age[0] >= 1000) {
+                    gSave[save].unk320[slot].age[0] = 999;
                 }
-                if (gSave[save].unk320[slot].unk3 == 0) {
-                    st = gSave[save].unk320[slot].unk28[0];
-                    gSave[save].unk320[slot].unk3 = 1;
+                if (gSave[save].unk320[slot].awake == 0) {
+                    st = gSave[save].unk320[slot].stage[0];
+                    gSave[save].unk320[slot].awake = 1;
                     switch (st) {
                     case 0:
                         x = gSave[save].unk320[slot].unk66;
                         if (x >= 2) {
-                            gSave[save].unk320[slot].unk28[1] = Rng_Range(2) * 6;
+                            gSave[save].unk320[slot].stage[1] = Rng_Range(2) * 6;
                         } else {
-                            gSave[save].unk320[slot].unk28[1] = x * 6;
+                            gSave[save].unk320[slot].stage[1] = x * 6;
                         }
                         break;
                     case 1:
                         for (k = 2; k < 6; k++) {
-                            gSave[save].unk320[slot].unk69[k] = 2;
+                            gSave[save].unk320[slot].stageDays[k] = 2;
                         }
                         break;
                     case 2:
                         /* REFACTOR(count): k used again. It is then passed in a1, so it takes a1 before arg1. */
                         k = gSave[save].unk320[slot].unk2C[0];
                         if (k == 0) {
-                            gSave[save].unk320[slot].unk28[1] += 0;
-                            gSave[save].unk320[slot].unk69[st] = 8;
+                            gSave[save].unk320[slot].stage[1] += 0;
+                            gSave[save].unk320[slot].stageDays[st] = 8;
                         } else {
-                            printf(D_8009E070, k, gSave[save].unk320[slot].unk24[0]);
-                            if (gSave[save].unk320[slot].unk2C[0] * 100 / (gSave[save].unk320[slot].unk24[0] * 6) < 41) {
+                            printf(D_8009E070, k, gSave[save].unk320[slot].age[0]);
+                            if (gSave[save].unk320[slot].unk2C[0] * 100 / (gSave[save].unk320[slot].age[0] * 6) < 41) {
                                 printf(D_8009E078);
-                                gSave[save].unk320[slot].unk28[1] += 0;
+                                gSave[save].unk320[slot].stage[1] += 0;
                             } else {
                                 printf(D_8009E080);
-                                gSave[save].unk320[slot].unk28[1] += 3;
+                                gSave[save].unk320[slot].stage[1] += 3;
                             }
                             q = gSave[save].unk320[slot].unk2C[1] * 100 / gSave[save].unk320[slot].unk2C[0];
                             if (q < 50) {
-                                gSave[save].unk320[slot].unk69[st] = 8;
+                                gSave[save].unk320[slot].stageDays[st] = 8;
                             } else if (q < 75) {
-                                gSave[save].unk320[slot].unk69[st] = 9;
+                                gSave[save].unk320[slot].stageDays[st] = 9;
                             } else if (q < 90) {
-                                gSave[save].unk320[slot].unk69[st] = 10;
+                                gSave[save].unk320[slot].stageDays[st] = 10;
                             } else if (q < 95) {
-                                gSave[save].unk320[slot].unk69[st] = 11;
+                                gSave[save].unk320[slot].stageDays[st] = 11;
                             } else {
-                                gSave[save].unk320[slot].unk69[st] = 12;
+                                gSave[save].unk320[slot].stageDays[st] = 12;
                             }
                         }
                         gSave[save].unk220 |= 1;
@@ -114,7 +114,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                             if (gSave[save].unk320[slot].unk2C[2] == 0) {
                                 pr[2] = 10;
                             } else {
-                                pr[2] = gSave[save].unk320[slot].unk5F >> 2;
+                                pr[2] = gSave[save].unk320[slot].wisdom >> 2;
                                 if (pr[2] > 25) {
                                     pr[2] = 25;
                                 }
@@ -139,22 +139,22 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         printf(D_8009E088, pr[0], pr[1], pr[2], r);
                         switch (r) {
                         case 0:
-                            gSave[save].unk320[slot].unk28[1] += 2;
+                            gSave[save].unk320[slot].stage[1] += 2;
                             break;
                         case 1:
-                            gSave[save].unk320[slot].unk28[1] += 1;
-                            gSave[save].unk320[slot].unk69[st] = Rng_Range(3) + 4;
+                            gSave[save].unk320[slot].stage[1] += 1;
+                            gSave[save].unk320[slot].stageDays[st] = Rng_Range(3) + 4;
                             break;
                         default:
-                            gSave[save].unk320[slot].unk69[st] = Rng_Range(3) + 4;
+                            gSave[save].unk320[slot].stageDays[st] = Rng_Range(3) + 4;
                             break;
                         }
                         break;
                     case 4:
-                        gSave[save].unk320[slot].unk69[st] = 3;
+                        gSave[save].unk320[slot].stageDays[st] = 3;
                         break;
                     default:
-                        gSave[save].unk320[slot].unk0 = 0;
+                        gSave[save].unk320[slot].kind = 0;
                         if (slot != 0x11) {
                             gBiobankLastCell = 0;
                             gDragonDeparted = 1;
@@ -163,32 +163,32 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         break;
                     }
                     if (st != 0) {
-                        gSave[save].unk320[slot].unk5F += gSave[save].unk320[slot].unk69[st - 1];
-                        if (gSave[save].unk320[slot].unk5F >= 100) {
-                            gSave[save].unk320[slot].unk5F = 99;
+                        gSave[save].unk320[slot].wisdom += gSave[save].unk320[slot].stageDays[st - 1];
+                        if (gSave[save].unk320[slot].wisdom >= 100) {
+                            gSave[save].unk320[slot].wisdom = 99;
                         }
                         if (gSave[save].unk320[slot].unk2C[0] > 0) {
-                            gSave[save].unk320[slot].unk60 += (100 - gSave[save].unk320[slot].unk2C[1] * 100 / gSave[save].unk320[slot].unk2C[0]) / 20;
+                            gSave[save].unk320[slot].attacks += (100 - gSave[save].unk320[slot].unk2C[1] * 100 / gSave[save].unk320[slot].unk2C[0]) / 20;
                         }
-                        if (gSave[save].unk320[slot].unk60 >= 100) {
-                            gSave[save].unk320[slot].unk60 = 99;
+                        if (gSave[save].unk320[slot].attacks >= 100) {
+                            gSave[save].unk320[slot].attacks = 99;
                         }
                     }
-                    gSave[save].unk320[slot].unk28[0]++;
+                    gSave[save].unk320[slot].stage[0]++;
                 }
-                if (gSave[save].unk320[slot].unk69[0] == gSave[save].unk320[slot].unk24[0]) {
-                    gSave[save].unk320[slot].unk3 = 0;
+                if (gSave[save].unk320[slot].stageDays[0] == gSave[save].unk320[slot].age[0]) {
+                    gSave[save].unk320[slot].awake = 0;
                 }
-                if (gSave[save].unk320[slot].unk69[0] + gSave[save].unk320[slot].unk69[1] == gSave[save].unk320[slot].unk24[0]) {
-                    gSave[save].unk320[slot].unk3 = 0;
+                if (gSave[save].unk320[slot].stageDays[0] + gSave[save].unk320[slot].stageDays[1] == gSave[save].unk320[slot].age[0]) {
+                    gSave[save].unk320[slot].awake = 0;
                 }
-                if (gSave[save].unk320[slot].unk69[0] + gSave[save].unk320[slot].unk69[1] + gSave[save].unk320[slot].unk69[2] == gSave[save].unk320[slot].unk24[0]) {
-                    gSave[save].unk320[slot].unk3 = 0;
+                if (gSave[save].unk320[slot].stageDays[0] + gSave[save].unk320[slot].stageDays[1] + gSave[save].unk320[slot].stageDays[2] == gSave[save].unk320[slot].age[0]) {
+                    gSave[save].unk320[slot].awake = 0;
                 }
-                if (gSave[save].unk320[slot].unk69[0] + gSave[save].unk320[slot].unk69[1] + gSave[save].unk320[slot].unk69[2] + gSave[save].unk320[slot].unk69[3] == gSave[save].unk320[slot].unk24[0]) {
-                    gSave[save].unk320[slot].unk3 = 0;
-                    if (gStageNameIndex[(u8)(gSave[save].unk320[slot].unk28[1] % 3)][gSave[save].unk320[slot].unk28[0]] == 4) {
-                        gSave[save].unk320[slot].unk0 = 0;
+                if (gSave[save].unk320[slot].stageDays[0] + gSave[save].unk320[slot].stageDays[1] + gSave[save].unk320[slot].stageDays[2] + gSave[save].unk320[slot].stageDays[3] == gSave[save].unk320[slot].age[0]) {
+                    gSave[save].unk320[slot].awake = 0;
+                    if (gStageNameIndex[(u8)(gSave[save].unk320[slot].stage[1] % 3)][gSave[save].unk320[slot].stage[0]] == 4) {
+                        gSave[save].unk320[slot].kind = 0;
                         if (slot != 0x11) {
                             gBiobankLastCell = 0;
                             gDragonDeparted = 1;
@@ -196,10 +196,10 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         }
                     }
                 }
-                if (gSave[save].unk320[slot].unk69[0] + gSave[save].unk320[slot].unk69[1] + gSave[save].unk320[slot].unk69[2] + gSave[save].unk320[slot].unk69[3] + gSave[save].unk320[slot].unk69[4] == gSave[save].unk320[slot].unk24[0]) {
-                    gSave[save].unk320[slot].unk3 = 0;
-                    if (gStageNameIndex[(u8)(gSave[save].unk320[slot].unk28[1] % 3)][gSave[save].unk320[slot].unk28[0]] == 4) {
-                        gSave[save].unk320[slot].unk0 = 0;
+                if (gSave[save].unk320[slot].stageDays[0] + gSave[save].unk320[slot].stageDays[1] + gSave[save].unk320[slot].stageDays[2] + gSave[save].unk320[slot].stageDays[3] + gSave[save].unk320[slot].stageDays[4] == gSave[save].unk320[slot].age[0]) {
+                    gSave[save].unk320[slot].awake = 0;
+                    if (gStageNameIndex[(u8)(gSave[save].unk320[slot].stage[1] % 3)][gSave[save].unk320[slot].stage[0]] == 4) {
+                        gSave[save].unk320[slot].kind = 0;
                         if (slot != 0x11) {
                             gBiobankLastCell = 0;
                             gDragonDeparted = 1;
@@ -207,7 +207,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         }
                     }
                 }
-                if (gStageNameIndex[(u8)(gSave[save].unk320[slot].unk28[1] % 3)][gSave[save].unk320[slot].unk28[0]] == 4) {
+                if (gStageNameIndex[(u8)(gSave[save].unk320[slot].stage[1] % 3)][gSave[save].unk320[slot].stage[0]] == 4) {
                     v = gSave[save].unk320[slot].unk42 * 100 + gSave[save].unk320[slot].unk44;
                     v -= v / 10;
                     if (v > 99989) {
@@ -237,7 +237,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                     }
                 }
             }
-            if ((slot != 0x11 && arg0 == 0) || (slot == 0x11 && gSave[save].unk320[slot].unk28[0] != 0)) {
+            if ((slot != 0x11 && arg0 == 0) || (slot == 0x11 && gSave[save].unk320[slot].stage[0] != 0)) {
                 v = gSave[save].unk320[slot].unk36 * 100 + gSave[save].unk320[slot].unk38;
                 v += (gSave[save].unk320[slot].unk4A * 100 + gSave[save].unk320[slot].unk4C) * arg3 * 3 / 10;
                 if (v >= 9990) {
@@ -288,19 +288,19 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
             }
         }
         a = gSave[save].unk320[slot].unk42 * 100 + gSave[save].unk320[slot].unk44;
-        r = gSave[save].unk320[slot].unk6F[0].unk0;
+        r = gSave[save].unk320[slot].gear[0].unk0;
         if (r > 100) {
             r = 100;
         }
         b = gWeaponStats[r].power * 100;
         c = gSave[save].unk320[slot].unk3E * 100 + gSave[save].unk320[slot].unk40;
         d = gSave[save].unk320[slot].unk36 * 100 + gSave[save].unk320[slot].unk38;
-        r = gSave[save].unk320[slot].unk6F[0].unk0;
+        r = gSave[save].unk320[slot].gear[0].unk0;
         if (r > 100) {
             r = 100;
         }
         e = gWeaponStats[r].weight * 100 + gWeaponStats[r].weightFrac;
-        r = gSave[save].unk320[slot].unk6F[1].unk0;
+        r = gSave[save].unk320[slot].gear[1].unk0;
         if (r > 78) {
             r = 78;
         }
@@ -310,8 +310,8 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
             w = 999;
         }
         gSave[save].unk320[slot].unk64 = w;
-        r = gSave[save].unk320[slot].unk6F[0].unk0;
-        if (r < 100 && gSave[save].unk320[slot].unk2 == gWeaponStats[r].type) {
+        r = gSave[save].unk320[slot].gear[0].unk0;
+        if (r < 100 && gSave[save].unk320[slot].type == gWeaponStats[r].type) {
             w = (s16)w;
             w += w / 10;
             if (w >= 1000) {

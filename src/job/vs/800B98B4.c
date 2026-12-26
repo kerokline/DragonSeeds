@@ -36,16 +36,16 @@ void Battle_Load(void) {
     Fade_Start(0x10001, 0x7F, 0x60000000, 0);
     Snd_Unload(7);
     Snd_LoadSeBank(2, 1);
-    n = gSave[0].unk320[gBattleSetup.unk8[0]].unk7C;
+    n = gSave[0].unk320[gBattleSetup.unk8[0]].battleSpecies;
     if (n >= 10) {
         n -= 10;
     }
-    Snd_LoadSeBank(D_800C7988[n][gSave[0].unk320[gBattleSetup.unk8[0]].unk7E], 2);
-    n = gSave[1].unk320[gBattleSetup.unk8[1]].unk7C;
+    Snd_LoadSeBank(D_800C7988[n][gSave[0].unk320[gBattleSetup.unk8[0]].battleForm], 2);
+    n = gSave[1].unk320[gBattleSetup.unk8[1]].battleSpecies;
     if (n >= 10) {
         n -= 10;
     }
-    Snd_LoadSeBank(D_800C7988[n][gSave[1].unk320[gBattleSetup.unk8[1]].unk7E], 3);
+    Snd_LoadSeBank(D_800C7988[n][gSave[1].unk320[gBattleSetup.unk8[1]].battleForm], 3);
 
     File_Load((void *)D_8009E2B0, BUF);
     p = BUF;
@@ -78,8 +78,8 @@ void Battle_Load(void) {
         n--;
     }
 
-    File_Load((void *)gBattleDragonFiles[gSave[0].unk320[gBattleSetup.unk8[0]].unk7C]
-                                    [gSave[0].unk320[gBattleSetup.unk8[0]].unk7E], BUF);
+    File_Load((void *)gBattleDragonFiles[gSave[0].unk320[gBattleSetup.unk8[0]].battleSpecies]
+                                    [gSave[0].unk320[gBattleSetup.unk8[0]].battleForm], BUF);
     p = BUF;
     n = *p;
     p++;
@@ -95,8 +95,8 @@ void Battle_Load(void) {
         n--;
     }
 
-    File_Load((void *)gBattleDragonFiles[gSave[1].unk320[gBattleSetup.unk8[1]].unk7C]
-                                    [gSave[1].unk320[gBattleSetup.unk8[1]].unk7E], BUF);
+    File_Load((void *)gBattleDragonFiles[gSave[1].unk320[gBattleSetup.unk8[1]].battleSpecies]
+                                    [gSave[1].unk320[gBattleSetup.unk8[1]].battleForm], BUF);
     p = BUF;
     n = *p;
     p++;
@@ -116,7 +116,7 @@ void Battle_Load(void) {
         p = BUF;
         n = *p; /* the count, not used; JP needs the read */
         p++;
-        p += gSave[i].unk320[gBattleSetup.unk8[i]].unk6F[0].unk0 >> 1;
+        p += gSave[i].unk320[gBattleSetup.unk8[i]].gear[0].unk0 >> 1;
         q = BUF + (*p >> 2);
         p = q;
         q++;
@@ -128,7 +128,7 @@ void Battle_Load(void) {
     File_Load((void *)D_8009E2D8, BUF);
     for (i = 0; i < 2; i++) {
         p = BUF + 1;
-        p += gSave[i].unk320[gBattleSetup.unk8[i]].unk6F[1].unk0 >> 1;
+        p += gSave[i].unk320[gBattleSetup.unk8[i]].gear[1].unk0 >> 1;
         block = BUF + (*p >> 2);
         n = *block;
         q = block + 1;

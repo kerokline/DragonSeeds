@@ -19,17 +19,17 @@ void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2) {
 #ifdef VERSION_JP
     /* JP glyphs are 16 pixels wide, and JP reads more glyph codes from
      * gPanelGlyphs. */
-    if (gSave[0].unk320[arg0].unk0 != 0) {
+    if (gSave[0].unk320[arg0].kind != 0) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 6; i++) {
-            Text_DrawGlyph(gSave[0].unk320[arg0].unk4[i], arg1 + 0x10 + i * 16, arg2 + 8, 3);
+            Text_DrawGlyph(gSave[0].unk320[arg0].name[i], arg1 + 0x10 + i * 16, arg2 + 8, 3);
         }
-        k = gSave[0].unk320[arg0].unk1;
+        k = gSave[0].unk320[arg0].species;
         if (k >= 10) {
             k -= 10;
         }
         k *= 3;
-        t = gDragonClassTable[(u8)(gSave[0].unk320[arg0].unk28[1] % 3)][gSave[0].unk320[arg0].unk28[0]];
+        t = gDragonClassTable[(u8)(gSave[0].unk320[arg0].stage[1] % 3)][gSave[0].unk320[arg0].stage[0]];
         if (t == 5) {
             k += 1;
         }
@@ -39,16 +39,16 @@ void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2) {
         for (i = 0; i < 8; i++) {
             Text_DrawGlyph(gSpeciesNames[k][i], arg1 + 0x80 + i * 16, arg2 + 8, 3);
         }
-        if (gSave[0].unk320[arg0].unk0 != 2) {
-            k = gStageNameIndex[(u8)(gSave[0].unk320[arg0].unk28[1] % 3)][gSave[0].unk320[arg0].unk28[0]];
+        if (gSave[0].unk320[arg0].kind != 2) {
+            k = gStageNameIndex[(u8)(gSave[0].unk320[arg0].stage[1] % 3)][gSave[0].unk320[arg0].stage[0]];
         } else {
             k = 7;
         }
         for (i = 0; i < 3; i++) {
             Text_DrawGlyph(gStageNames[k][i], arg1 + 0x100 + i * 16, arg2 + 8, 3);
         }
-        if (gSave[0].unk320[arg0].unk0 != 2) {
-            i = gSave[0].unk320[arg0].unk24[0];
+        if (gSave[0].unk320[arg0].kind != 2) {
+            i = gSave[0].unk320[arg0].age[0];
             if (i < 100) {
                 Text_DrawNumber(i, arg1 + 0x10, arg2 + 0x18, 3);
             } else {
@@ -92,17 +92,17 @@ void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2) {
         GsSortBoxFill(gBoxes, &gOt0[gActiveBuffer], 4);
     }
 #else
-    if (gSave[0].unk320[arg0].unk0 != 0) {
+    if (gSave[0].unk320[arg0].kind != 0) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 10; i++) {
-            Text_DrawGlyph(gSave[0].unk320[arg0].unk4[i], arg1 + 0x10 + i * 8, arg2 + 8, 3);
+            Text_DrawGlyph(gSave[0].unk320[arg0].name[i], arg1 + 0x10 + i * 8, arg2 + 8, 3);
         }
-        k = gSave[0].unk320[arg0].unk1;
+        k = gSave[0].unk320[arg0].species;
         if (k >= 10) {
             k -= 10;
         }
         k *= 3;
-        t = gDragonClassTable[(u8)(gSave[0].unk320[arg0].unk28[1] % 3)][gSave[0].unk320[arg0].unk28[0]];
+        t = gDragonClassTable[(u8)(gSave[0].unk320[arg0].stage[1] % 3)][gSave[0].unk320[arg0].stage[0]];
         if (t == 5) {
             k += 1;
         }
@@ -112,16 +112,16 @@ void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2) {
         for (i = 0; i < 12; i++) {
             Text_DrawGlyph(gSpeciesNames[k][i], arg1 + 0x70 + i * 8, arg2 + 8, 3);
         }
-        if (gSave[0].unk320[arg0].unk0 != 2) {
-            k = gStageNameIndex[(u8)(gSave[0].unk320[arg0].unk28[1] % 3)][gSave[0].unk320[arg0].unk28[0]];
+        if (gSave[0].unk320[arg0].kind != 2) {
+            k = gStageNameIndex[(u8)(gSave[0].unk320[arg0].stage[1] % 3)][gSave[0].unk320[arg0].stage[0]];
         } else {
             k = 7;
         }
         for (i = 0; i < 11; i++) {
             Text_DrawGlyph(gStageNames[k][i], arg1 + 0xE0 + i * 8, arg2 + 8, 3);
         }
-        if (gSave[0].unk320[arg0].unk0 != 2) {
-            i = gSave[0].unk320[arg0].unk24[0];
+        if (gSave[0].unk320[arg0].kind != 2) {
+            i = gSave[0].unk320[arg0].age[0];
             if (i < 100) {
                 Text_DrawNumber(i, arg1 + 0x38, arg2 + 0x18, 3);
             } else {

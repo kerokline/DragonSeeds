@@ -8,7 +8,7 @@ void Lzss_Decode(void *arg0, void *arg1, void *stop);
 void SpecialGame_LoadEffect(void) {
     s32 *p = PS1_ADDR(0x80160004);
 
-    switch (gSave[0].unk320[0].unk2) {
+    switch (gSave[0].unk320[0].type) {
     case 0:
         Lzss_Decode(*p + (u8 *)PS1_ADDR(0x80160000), PS1_ADDR(0x80120000), 0);
         break;

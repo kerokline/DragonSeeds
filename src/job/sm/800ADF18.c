@@ -85,10 +85,10 @@ s32 Ending_Run(s32 arg0);
 /* Count the opponent with the same model. */
 #define SAME_MODEL(row) \
     species = gTournamentOpponents[row][i * 4]; \
-    if (gSave[0].unk320[0].unk1 == species && \
+    if (gSave[0].unk320[0].species == species && \
         gModelForms[gTournamentOpponents[row][i * 4 + 3]] \
                   [gTournamentOpponents[row][i * 4 + 2]] == \
-            gModelForms[gSave[0].unk320[0].unk28[1]][gSave[0].unk320[0].unk28[0]]) { \
+            gModelForms[gSave[0].unk320[0].stage[1]][gSave[0].unk320[0].stage[0]]) { \
         n = (i + 1) & 1; \
         printf(D_8009DCCC, i); \
     }
@@ -99,10 +99,10 @@ s32 Ending_Run(s32 arg0);
     type = tbl[row][gTournamentEntry * 4 + 1]; \
     stage = tbl[row][gTournamentEntry * 4 + 2]; \
     path = tbl[row][gTournamentEntry * 4 + 3]; \
-    gSave[1].unk320[0].unk1 = foeSpecies; \
-    gSave[1].unk320[0].unk2 = type; \
-    gSave[1].unk320[0].unk28[0] = stage; \
-    gSave[1].unk320[0].unk28[1] = path; \
+    gSave[1].unk320[0].species = foeSpecies; \
+    gSave[1].unk320[0].type = type; \
+    gSave[1].unk320[0].stage[0] = stage; \
+    gSave[1].unk320[0].stage[1] = path; \
     gSave[1].unk320[0].unk36 = stats[row].weight; \
     gSave[1].unk320[0].unk38 = stats[row].weightFrac; \
     gSave[1].unk320[0].unk3A = stats[row].hp; \
@@ -113,7 +113,7 @@ s32 Ending_Run(s32 arg0);
     gSave[1].unk320[0].unk44 = 0; \
     gSave[1].unk320[0].unk46 = stats[row].special; \
     gSave[1].unk320[0].unk48 = 0; \
-    gSave[1].unk320[0].unk60 = stats[row].attacks; \
+    gSave[1].unk320[0].attacks = stats[row].attacks; \
     weight = gSave[1].unk320[0].unk36 * 100 + gSave[1].unk320[0].unk38; \
     i = gTournamentStatSpread[gBattleCtx[2]][0] * 100 + spr; \
     weight += Rng_Range(i + 1); \
@@ -133,9 +133,9 @@ s32 Ending_Run(s32 arg0);
     i = Rng_Range(gTournamentStatSpread[gBattleCtx[2]][5] + 1); \
     gSave[1].unk320[0].unk46 += i; \
     i = Rng_Range(gTournamentStatSpread[gBattleCtx[2]][6] + 1); \
-    gSave[1].unk320[0].unk60 += i; \
-    gSave[1].unk320[0].unk6F[0].unk0 = Tournament_PickGear(0, stats[row].gearTier); \
-    gSave[1].unk320[0].unk6F[1].unk0 = Tournament_PickGear(1, stats[row].gearTier); \
+    gSave[1].unk320[0].attacks += i; \
+    gSave[1].unk320[0].gear[0].unk0 = Tournament_PickGear(0, stats[row].gearTier); \
+    gSave[1].unk320[0].gear[1].unk0 = Tournament_PickGear(1, stats[row].gearTier); \
     Dragon_CalcDamageEvasion(1, 0); \
     switch (gModelForms[path][stage]) { \
     case 9: \
@@ -151,16 +151,16 @@ s32 Ending_Run(s32 arg0);
 
 /* The battle values of the dragon in save block n. */
 #define SETUP_FIGHTER(n) \
-    gSave[n].unk320[0].unk7C = gSave[n].unk320[0].unk1; \
-    gSave[n].unk320[0].unk7E = gModelForms[gSave[n].unk320[0].unk28[1]][gSave[n].unk320[0].unk28[0]]; \
-    gSave[n].unk320[0].unk6F[0].unk1 = gWeaponStats[gSave[n].unk320[0].unk6F[0].unk0].power; \
-    gSave[n].unk320[0].unk6F[0].unk3 = gWeaponStats[gSave[n].unk320[0].unk6F[0].unk0].luck; \
-    gSave[n].unk320[0].unk6F[0].unk4 = Gear_Level(0, gSave[n].unk320[0].unk6F[0].unk0); \
-    gSave[n].unk320[0].unk6F[0].unk5 = gWeaponStats[gSave[n].unk320[0].unk6F[0].unk0].type; \
-    gSave[n].unk320[0].unk6F[1].unk1 = gReflectorStats[gSave[n].unk320[0].unk6F[1].unk0].rate; \
-    gSave[n].unk320[0].unk6F[1].unk3 = gReflectorStats[gSave[n].unk320[0].unk6F[1].unk0].charges; \
-    gSave[n].unk320[0].unk6F[1].unk4 = Gear_Level(1, gSave[n].unk320[0].unk6F[1].unk0); \
-    gSave[n].unk320[0].unk6F[1].unk5 = gReflectorStats[gSave[n].unk320[0].unk6F[1].unk0].type;
+    gSave[n].unk320[0].battleSpecies = gSave[n].unk320[0].species; \
+    gSave[n].unk320[0].battleForm = gModelForms[gSave[n].unk320[0].stage[1]][gSave[n].unk320[0].stage[0]]; \
+    gSave[n].unk320[0].gear[0].unk1 = gWeaponStats[gSave[n].unk320[0].gear[0].unk0].power; \
+    gSave[n].unk320[0].gear[0].unk3 = gWeaponStats[gSave[n].unk320[0].gear[0].unk0].luck; \
+    gSave[n].unk320[0].gear[0].unk4 = Gear_Level(0, gSave[n].unk320[0].gear[0].unk0); \
+    gSave[n].unk320[0].gear[0].unk5 = gWeaponStats[gSave[n].unk320[0].gear[0].unk0].type; \
+    gSave[n].unk320[0].gear[1].unk1 = gReflectorStats[gSave[n].unk320[0].gear[1].unk0].rate; \
+    gSave[n].unk320[0].gear[1].unk3 = gReflectorStats[gSave[n].unk320[0].gear[1].unk0].charges; \
+    gSave[n].unk320[0].gear[1].unk4 = Gear_Level(1, gSave[n].unk320[0].gear[1].unk0); \
+    gSave[n].unk320[0].gear[1].unk5 = gReflectorStats[gSave[n].unk320[0].gear[1].unk0].type;
 
 /* The battle context at the start of a match with no choice. */
 #define CTX_START(cls, rank, prize) \
@@ -410,8 +410,8 @@ void Tournament_Run(void) {
             }
             break;
         case 2:
-            if (gSave[0].unk320[0].unk2A[0] == 0 && gSave[0].unk320[0].unk2A[1] == 0 &&
-                gSave[0].unk320[0].unk0 == 1 && gSave[0].unk320[0].unk3 == 1 && gSave[0].unk228[3] < 0x10) {
+            if (gSave[0].unk320[0].rank[0] == 0 && gSave[0].unk320[0].rank[1] == 0 &&
+                gSave[0].unk320[0].kind == 1 && gSave[0].unk320[0].awake == 1 && gSave[0].unk228[3] < 0x10) {
                 Dlg_ResetText();
                 D_8010D230[6] = Rng_Range(3);
                 gForestWildCursor[0]++;
@@ -522,24 +522,24 @@ void Tournament_Run(void) {
                 gSceneState[1] = 0xE;
                 if (gSave[0].unk228[3] >= 0x12) {
                     D_8010D230[6] = 0;
-                } else if (gSave[0].unk320[0].unk0 == 0) {
+                } else if (gSave[0].unk320[0].kind == 0) {
                     D_8010D230[6] = 1;
-                } else if (gSave[0].unk320[0].unk0 == 2) {
+                } else if (gSave[0].unk320[0].kind == 2) {
                     D_8010D230[6] = 2;
-                } else if (gSave[0].unk320[0].unk3 == 0) {
+                } else if (gSave[0].unk320[0].awake == 0) {
                     D_8010D230[6] = 3;
-                } else if (gSave[0].unk320[0].unk6F[0].unk0 >= 0x64 || gSave[0].unk320[0].unk6F[1].unk0 >= 0x4E) {
+                } else if (gSave[0].unk320[0].gear[0].unk0 >= 0x64 || gSave[0].unk320[0].gear[1].unk0 >= 0x4E) {
                     D_8010D230[6] = 4;
-                } else if (gSave[0].unk320[0].unk2A[0] == 0) {
-                    if (gSave[0].unk320[0].unk2A[1] == 0) {
+                } else if (gSave[0].unk320[0].rank[0] == 0) {
+                    if (gSave[0].unk320[0].rank[1] == 0) {
                         gSceneState[1] = 0x14;
-                    } else if (gSave[0].unk320[0].unk2A[1] == 1) {
+                    } else if (gSave[0].unk320[0].rank[1] == 1) {
                         if (!(gSave[0].unkC4E & 8)) {
                             gSceneState[1] = 0x1E;
                         } else {
                             gSceneState[1] = 0x14;
                         }
-                    } else if (gSave[0].unk320[0].unk2A[1] == 2) {
+                    } else if (gSave[0].unk320[0].rank[1] == 2) {
                         if (!(gSave[0].unkC4E & 0x20)) {
                             gSceneState[1] = 0x18;
                         } else {
@@ -548,7 +548,7 @@ void Tournament_Run(void) {
                     } else {
                         gSceneState[1] = 0x14;
                     }
-                } else if (gSave[0].unk320[0].unk2A[0] == 1 && gSave[0].unk320[0].unk2A[1] == 0) {
+                } else if (gSave[0].unk320[0].rank[0] == 1 && gSave[0].unk320[0].rank[1] == 0) {
                     gSceneState[1] = 0x14;
                 } else {
                     gSceneState[1] = 0x10;
@@ -657,12 +657,12 @@ void Tournament_Run(void) {
         break;
     case 16:
         Box_Set(1, 0x50000000, -0xA0, -0x18, 0x10, 0x12, 0x96, 0x32, 0);
-        D_8010D230[7] = gSave[0].unk320[0].unk2A[0];
-        if (gSave[0].unk320[0].unk2A[1] == 0) {
+        D_8010D230[7] = gSave[0].unk320[0].rank[0];
+        if (gSave[0].unk320[0].rank[1] == 0) {
             D_8010D230[7]--;
             D_8010D230[6] = 4;
         } else {
-            D_8010D230[6] = gSave[0].unk320[0].unk2A[1] - 1;
+            D_8010D230[6] = gSave[0].unk320[0].rank[1] - 1;
         }
         gSceneState[2] = 0;
         gSceneState[1]++;
@@ -844,12 +844,12 @@ void Tournament_Run(void) {
                     if (gSave[0].unk224 > 99999999) {
                         gSave[0].unk224 = 99999999;
                     }
-                    if (gBattleCtx[2] < gSave[0].unk320[0].unk2A[0]) {
-                        gSave[0].unk320[0].unk2A[0] = gBattleCtx[2];
-                        gSave[0].unk320[0].unk2A[1] = gBattleCtx[3];
-                    } else if (gBattleCtx[3] < gSave[0].unk320[0].unk2A[1]) {
-                        gSave[0].unk320[0].unk2A[0] = gBattleCtx[2];
-                        gSave[0].unk320[0].unk2A[1] = gBattleCtx[3];
+                    if (gBattleCtx[2] < gSave[0].unk320[0].rank[0]) {
+                        gSave[0].unk320[0].rank[0] = gBattleCtx[2];
+                        gSave[0].unk320[0].rank[1] = gBattleCtx[3];
+                    } else if (gBattleCtx[3] < gSave[0].unk320[0].rank[1]) {
+                        gSave[0].unk320[0].rank[0] = gBattleCtx[2];
+                        gSave[0].unk320[0].rank[1] = gBattleCtx[3];
                     }
                     D_8010D230[3] = 1;
                     if (gBattleCtx[3] == 0) {
@@ -865,13 +865,13 @@ void Tournament_Run(void) {
                         gSave[0].unkFD4[gBattleCtx[2] - 1][gBattleCtx[3]] |= 1;
                     }
                     if (gBattleCtx[3] == 0) {
-                        gSave[0].unk320[0].unk5E |= 0x70;
+                        gSave[0].unk320[0].greetBits |= 0x70;
                     }
                 }
             } else {
                 COUNT_UP(unk2C[2])
                 if (gBattleCtx[8] == 1) {
-                    gSave[0].unk320[0].unk0 = 0;
+                    gSave[0].unk320[0].kind = 0;
                     D_8010D230[1] = 0x18;
                 } else if (gBattleCtx[5] < 3) {
                     D_8010D230[1] = 0x1B;
@@ -992,9 +992,9 @@ void Tournament_Run(void) {
         D_8010D230[6] = 0;
         D_8010D230[7] = 0;
         D_8010D230[5] = 0;
-        D_8010D230[7] = gSave[0].unk320[0].unk2A[0];
-        if (gSave[0].unk320[0].unk2A[1] == 0) {
-            if (gSave[0].unk320[0].unk2A[0] == 0) {
+        D_8010D230[7] = gSave[0].unk320[0].rank[0];
+        if (gSave[0].unk320[0].rank[1] == 0) {
+            if (gSave[0].unk320[0].rank[0] == 0) {
                 D_8010D230[7] = 0;
                 D_8010D230[6] = 0;
                 D_8010D230[5] = 1;
@@ -1003,7 +1003,7 @@ void Tournament_Run(void) {
                 D_8010D230[6] = 4;
             }
         } else {
-            D_8010D230[6] = gSave[0].unk320[0].unk2A[1] - 1;
+            D_8010D230[6] = gSave[0].unk320[0].rank[1] - 1;
         }
         if (D_8010D230[5] != 0) {
             D_8010D230[1] = 0x30;
@@ -1159,7 +1159,7 @@ void Tournament_Run(void) {
         break;
     case 22:
         D_8010D230[5] = 0;
-        if (gSave[0].unk320[0].unk2A[0] == 0 && gSave[0].unk320[0].unk2A[1] == 0) {
+        if (gSave[0].unk320[0].rank[0] == 0 && gSave[0].unk320[0].rank[1] == 0) {
             D_8010D230[5] = 1;
         }
         D_8010D230[4] = 0;
@@ -1186,14 +1186,14 @@ void Tournament_Run(void) {
             if (gSave[0].unk224 > 99999999) {
                 gSave[0].unk224 = 99999999;
             }
-            if (gBattleCtx[2] < gSave[0].unk320[0].unk2A[0]) {
-                gSave[0].unk320[0].unk2A[0] = gBattleCtx[2];
-                gSave[0].unk320[0].unk2A[1] = gBattleCtx[3];
-            } else if (gBattleCtx[3] < gSave[0].unk320[0].unk2A[1]) {
-                gSave[0].unk320[0].unk2A[0] = gBattleCtx[2];
-                gSave[0].unk320[0].unk2A[1] = gBattleCtx[3];
+            if (gBattleCtx[2] < gSave[0].unk320[0].rank[0]) {
+                gSave[0].unk320[0].rank[0] = gBattleCtx[2];
+                gSave[0].unk320[0].rank[1] = gBattleCtx[3];
+            } else if (gBattleCtx[3] < gSave[0].unk320[0].rank[1]) {
+                gSave[0].unk320[0].rank[0] = gBattleCtx[2];
+                gSave[0].unk320[0].rank[1] = gBattleCtx[3];
             }
-            if (gBattleCtx[2] == 0 && gBattleCtx[3] == 0 && !(gSave[0].unk320[0].unk5E & 1)) {
+            if (gBattleCtx[2] == 0 && gBattleCtx[3] == 0 && !(gSave[0].unk320[0].greetBits & 1)) {
                 slot = 16;
                 for (i = 0; i < 16; i++) {
                     if (gSave[0].unkC54[i].unk34 == 0) {
@@ -1208,22 +1208,22 @@ void Tournament_Run(void) {
                     slot = 15;
                 }
                 for (i = 0; i < TN_NAME_LEN; i++) {
-                    gSave[0].unkC54[slot].unk0[i] = gSave[0].unk320[0].unk4[i];
+                    gSave[0].unkC54[slot].unk0[i] = gSave[0].unk320[0].name[i];
                 }
-                gSave[0].unkC54[slot].unk20 = gSave[0].unk320[0].unk24[0];
-                gSave[0].unkC54[slot].unk22 = gSave[0].unk320[0].unk1;
+                gSave[0].unkC54[slot].unk20 = gSave[0].unk320[0].age[0];
+                gSave[0].unkC54[slot].unk22 = gSave[0].unk320[0].species;
                 for (i = 0; i < 4; i++) {
                     gSave[0].unkC54[slot].unk24[i] = gSave[0].unk228[i];
                 }
                 gSave[0].unkC54[slot].unk34 = 1;
                 D_8010D230[4] = 1;
-                gSave[0].unk320[0].unk5E |= 0x71;
+                gSave[0].unk320[0].greetBits |= 0x71;
             }
         } else {
             D_8010D230[3] = 2;
             COUNT_UP(unk2C[2])
             if (gBattleCtx[8] == 1) {
-                gSave[0].unk320[0].unk0 = 0;
+                gSave[0].unk320[0].kind = 0;
                 if (D_8010D230[5] != 0) {
                     D_8010D230[1] = 0x34;
                 } else if (D_8010D230[6] == 0) {
@@ -1248,8 +1248,8 @@ void Tournament_Run(void) {
                     D_8010D230[1] = Rng_Range(3) + 0x1B;
                 }
                 if (D_8010D230[5] != 0) {
-                    gSave[0].unk320[0].unk2A[0] = 0;
-                    gSave[0].unk320[0].unk2A[1] = 1;
+                    gSave[0].unk320[0].rank[0] = 0;
+                    gSave[0].unk320[0].rank[1] = 1;
                 }
             }
             gSave[0].unk224 += gBattleCtx[4] / 4;
@@ -1464,14 +1464,14 @@ void Tournament_Run(void) {
             if (gSave[0].unk224 > 99999999) {
                 gSave[0].unk224 = 99999999;
             }
-            gSave[0].unk320[0].unk2A[0] = gBattleCtx[2];
-            gSave[0].unk320[0].unk2A[1] = gBattleCtx[3];
+            gSave[0].unk320[0].rank[0] = gBattleCtx[2];
+            gSave[0].unk320[0].rank[1] = gBattleCtx[3];
             gSave[0].unkC4E |= 0x20;
         } else {
             D_8010D230[3] = 2;
             COUNT_UP(unk2C[2])
             if (gBattleCtx[8] == 1) {
-                gSave[0].unk320[0].unk0 = 0;
+                gSave[0].unk320[0].kind = 0;
                 D_8010D230[1] = 0xE;
             } else {
                 D_8010D230[1] = Rng_Range(3) + 0xB;
@@ -1740,10 +1740,10 @@ void Tournament_Run(void) {
             if (gSave[0].unk224 > 99999999) {
                 gSave[0].unk224 = 99999999;
             }
-            gSave[0].unk320[0].unk2A[0] = gBattleCtx[2];
-            gSave[0].unk320[0].unk2A[1] = gBattleCtx[3];
+            gSave[0].unk320[0].rank[0] = gBattleCtx[2];
+            gSave[0].unk320[0].rank[1] = gBattleCtx[3];
             gSave[0].unkC4E |= 8;
-            if (gBattleCtx[2] == 0 && gBattleCtx[3] == 0 && !(gSave[0].unk320[0].unk5E & 1)) {
+            if (gBattleCtx[2] == 0 && gBattleCtx[3] == 0 && !(gSave[0].unk320[0].greetBits & 1)) {
                 slot = 16;
                 for (i = 0; i < 16; i++) {
                     if (gSave[0].unkC54[i].unk34 == 0) {
@@ -1758,21 +1758,21 @@ void Tournament_Run(void) {
                     slot = 15;
                 }
                 for (i = 0; i < TN_NAME_LEN; i++) {
-                    gSave[0].unkC54[slot].unk0[i] = gSave[0].unk320[0].unk4[i];
+                    gSave[0].unkC54[slot].unk0[i] = gSave[0].unk320[0].name[i];
                 }
-                gSave[0].unkC54[slot].unk20 = gSave[0].unk320[0].unk24[0];
-                gSave[0].unkC54[slot].unk22 = gSave[0].unk320[0].unk1;
+                gSave[0].unkC54[slot].unk20 = gSave[0].unk320[0].age[0];
+                gSave[0].unkC54[slot].unk22 = gSave[0].unk320[0].species;
                 for (i = 0; i < 4; i++) {
                     gSave[0].unkC54[slot].unk24[i] = gSave[0].unk228[i];
                 }
                 gSave[0].unkC54[slot].unk34 = 1;
-                gSave[0].unk320[0].unk5E |= 0x71;
+                gSave[0].unk320[0].greetBits |= 0x71;
             }
         } else {
             D_8010D230[3] = 2;
             COUNT_UP(unk2C[2])
             if (gBattleCtx[8] == 1) {
-                gSave[0].unk320[0].unk0 = 0;
+                gSave[0].unk320[0].kind = 0;
                 D_8010D230[1] = 0xE;
             } else {
                 D_8010D230[1] = Rng_Range(3) + 0xB;

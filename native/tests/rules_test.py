@@ -191,8 +191,8 @@ def jp_tests(t):
     head = "port 1 digital\n"
     mode = {"mode": (address("gDmModeState"), 2)}
     caught = {name: (save + member(".unk320[2]." + path), 1) for name, path in
-              (("marker", "unk0"), ("division", "unk2A[0]"), ("rank", "unk2A[1]"))}
-    slot0 = (save + member(".unk320[0].unk0"), 1)
+              (("marker", "kind"), ("division", "rank[0]"), ("rank", "rank[1]"))}
+    slot0 = (save + member(".unk320[0].kind"), 1)
     last_cell = {"cell": (address("gBiobankLastCell"), 1), "slot0": slot0}
     line = {"line": (address("D_8010D230") + 4, 1), "slot0": slot0}
     logo = head + presses([(30, "start")]) + "60 end\n"
@@ -200,7 +200,7 @@ def jp_tests(t):
     take_out = start_of("biobank-jp.txt", 2700) + "2701 end\n"
     forest = start_of("forest-jp.txt", 3000) + "3001 end\n"
     bout = start_of("defense-jp.txt", 1541)
-    wild = ((member(".unk320[2].unk0"), 2),)
+    wild = ((member(".unk320[2].kind"), 2),)
     runs = {}
     for form in ("original", "rule"):
         def play(name, rule, *rest):

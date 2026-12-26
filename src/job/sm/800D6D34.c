@@ -9,9 +9,9 @@ void Mem_Clear(void *arg0, s32 arg1);
 /* US 0x800D6D34 */
 void Nursery_TakeDragon(void) {
     gSave[0].unk320[0] = gSave[0].unk320[17];
-    gSave[0].unk320[0].unk6F[0].unk0 = 100;
-    gSave[0].unk320[0].unk6F[1].unk0 = 78;
+    gSave[0].unk320[0].gear[0].unk0 = 100;
+    gSave[0].unk320[0].gear[1].unk0 = 78;
     Mem_Clear(&gSave[0].unk320[17], sizeof(DragonRec));
-    gSave[0].unk320[17].unk6F[0].unk0 = 100;
-    gSave[0].unk320[17].unk6F[1].unk0 = 78;
+    gSave[0].unk320[17].gear[0].unk0 = 100;
+    gSave[0].unk320[17].gear[1].unk0 = 78;
 }

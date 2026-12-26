@@ -95,23 +95,23 @@ void TownMap_Run(void) {
         D_8010D230[8] = gSceneState[0];
         File_Load(D_8009D8A4, PS1_ADDR(0x80160000));
         Tim_LoadBackground(0);
-        if (gSave[0].unk320[0].unk0 != 0) {
+        if (gSave[0].unk320[0].kind != 0) {
             for (i = 0; i < 9; i++) {
                 Tim_LoadEntryAt(i + 2, gTownPlacePos[i][0] + gTownPlacePos[i][1],
                               gTownPlacePos[i][2] + 0x100, i * 16 + 0x2C0, 0x1F2);
             }
-            if (gSave[0].unk320[0].unk0 != 0) {
-                if (gSave[0].unk320[0].unk3 != 0) {
+            if (gSave[0].unk320[0].kind != 0) {
+                if (gSave[0].unk320[0].awake != 0) {
                     Gfx_InitView();
-                    i = gSave[0].unk320[0].unk1;
-                    Model_LoadDragon(0, i, gModelForms[gSave[0].unk320[0].unk28[1]][gSave[0].unk320[0].unk28[0]]);
+                    i = gSave[0].unk320[0].species;
+                    Model_LoadDragon(0, i, gModelForms[gSave[0].unk320[0].stage[1]][gSave[0].unk320[0].stage[0]]);
                     Model_LoadGearFiles();
-                    i = gSave[0].unk320[0].unk6F[0].unk0;
-                    if (gSave[0].unk320[0].unk6F[0].unk0 >= 100) {
+                    i = gSave[0].unk320[0].gear[0].unk0;
+                    if (gSave[0].unk320[0].gear[0].unk0 >= 100) {
                         i = 0;
                     }
-                    j = gSave[0].unk320[0].unk6F[1].unk0;
-                    if (gSave[0].unk320[0].unk6F[1].unk0 >= 78) {
+                    j = gSave[0].unk320[0].gear[1].unk0;
+                    if (gSave[0].unk320[0].gear[1].unk0 >= 78) {
                         j = 0;
                     }
                     printf(D_8009D8B0, i, j);
@@ -119,10 +119,10 @@ void TownMap_Run(void) {
                     Model_InitCoords();
                     i = 0;
                     j = 0;
-                    if (gSave[0].unk320[0].unk6F[0].unk0 >= 100) {
+                    if (gSave[0].unk320[0].gear[0].unk0 >= 100) {
                         i = 1;
                     }
-                    if (gSave[0].unk320[0].unk6F[1].unk0 >= 78) {
+                    if (gSave[0].unk320[0].gear[1].unk0 >= 78) {
                         j = 1;
                     }
                     Model_LinkObjects(0, i, j);
@@ -139,8 +139,8 @@ void TownMap_Run(void) {
         rec->coord.t[0] = -0x4B0;
         rec->coord.t[1] = 0x240;
         rec->coord.t[2] = 0x2800;
-        if (gSave[0].unk320[0].unk1 == 8 || gSave[0].unk320[0].unk1 == 18) {
-            j = gModelForms[gSave[0].unk320[0].unk28[1]][gSave[0].unk320[0].unk28[0]];
+        if (gSave[0].unk320[0].species == 8 || gSave[0].unk320[0].species == 18) {
+            j = gModelForms[gSave[0].unk320[0].stage[1]][gSave[0].unk320[0].stage[0]];
             switch (j) {
             case 1:
             case 2:
@@ -191,7 +191,7 @@ void TownMap_Run(void) {
                 Snd_PlaySe(1);
                 gTownMapStep++;
             } else if (gPadPressed & TM_PAD_PANEL) {
-                if (gSave[0].unk320[0].unk0 != 0) {
+                if (gSave[0].unk320[0].kind != 0) {
                     D_8010D228 = 1;
                 }
             } else if ((gPadRepeat & gTownNextMasks[gSceneState[0]][0]) ||
@@ -254,14 +254,14 @@ void TownMap_Run(void) {
     }
 #ifdef VERSION_JP
     /* JP draws one help panel, and only on the map. */
-    if (gSave[0].unk320[0].unk0 != 0) {
+    if (gSave[0].unk320[0].kind != 0) {
         if (D_8010D228 == 0) {
             Sprite_Set(1, 0, 0x2C0, 0x100, 0, 0xC, 0xAC, 0x50, 0x10, 0, 0, 0x380, 0x1E9);
             GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 4);
         }
     }
 #else
-    if (gSave[0].unk320[0].unk0 != 0) {
+    if (gSave[0].unk320[0].kind != 0) {
         switch (D_8010D228) {
         case 0:
             Sprite_Set(1, 0, 0x2C0, 0x100, 0, 0xC, 0xAC, 0x50, 0x10, 0, 0, 0x380, 0x1E9);
@@ -285,7 +285,7 @@ void TownMap_Run(void) {
     }
 #endif
     if (gTownMapStep < 5) {
-        if (gSave[0].unk320[0].unk0 != 0 && (gSave[0].unk320[0].unk3 == 0 || D_8010D228 == 0)) {
+        if (gSave[0].unk320[0].kind != 0 && (gSave[0].unk320[0].awake == 0 || D_8010D228 == 0)) {
             Sprite_Set(7, 0, gTownPlacePos[8][0], 0x100, 0, 8, 0x38, 0x58, 0x70,
                           gTownPlacePos[8][1] * 4, gTownPlacePos[8][2], 0x340, 0x1F2);
             GsSortSprite(&gSprites[7], &gOt0[gActiveBuffer], 4);
@@ -294,8 +294,8 @@ void TownMap_Run(void) {
                           gSceneState[0] * 16 + 0x2C0, 0x1F2);
             GsSortSprite(&gSprites[7], &gOt2[gActiveBuffer], 0);
         }
-        if (gSave[0].unk320[0].unk0 != 0) {
-            if (gSave[0].unk320[0].unk3 != 0) {
+        if (gSave[0].unk320[0].kind != 0) {
+            if (gSave[0].unk320[0].awake != 0) {
                 if (D_8010D228 == 0) {
                     addPrim(gOt1[gActiveBuffer].org + 1, &D_8010D0E0[gActiveBuffer]);
                     addPrim(gOt2[gActiveBuffer].org, &D_8010D0C0[gActiveBuffer]);

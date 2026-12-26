@@ -242,6 +242,11 @@ The type is `DragonRec` in `include/exe_types.h`. The US record is `0x82`
 bytes. The JP record is `0x72` bytes, and its name has `0x10` bytes less.
 So each JP offset after the name is the US offset less `0x10`.
 
+These members have a name in the C: `kind`, `species`, `type`, `awake`, `name`, `age[2]`, `stage[2]`,
+`rank[2]`, `greetBits`, `wisdom`, `attacks`, `stageDays[6]`, `gear[2]`, `battleSpecies` and `battleForm`. `age`,
+`stage` and `rank` are arrays, because the matched C uses them with an index: `stage[1]` is the path, and
+`rank[0]` is the division. The other members have the US offset as their name (`unk36`).
+
 | US | JP | Meaning |
 |---|---|---|
 | `0x00` | `0x00` | 0 is an empty record, 1 is a dragon, 2 is a wild dragon |

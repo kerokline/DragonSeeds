@@ -36,7 +36,7 @@ void Fx_SeqAttack(void) {
             gSeRequest[gFxSeqFighter] = D_800C91B0[3][gFxSeqFighter];
             gFxAction[3][gFxSeqFighter] = 3;
         } else {
-            lv = gSave[gFxSeqFighter].unk320[gBattleSetup.unk8[gFxSeqFighter]].unk6F[0].unk0 >> 1;
+            lv = gSave[gFxSeqFighter].unk320[gBattleSetup.unk8[gFxSeqFighter]].gear[0].unk0 >> 1;
             if (lv < 13) {
                 gSeRequest[gFxSeqFighter] = D_800C91B0[0][gFxSeqFighter];
             } else if (lv < 26) {
@@ -55,7 +55,7 @@ void Fx_SeqAttack(void) {
             gFxAction[i][0] = 0;
             gFxAction[i][1] = 0;
         }
-        lv = gSave[gFxSeqFighter].unk320[gBattleSetup.unk8[gFxSeqFighter]].unk6F[0].unk0 >> 1;
+        lv = gSave[gFxSeqFighter].unk320[gBattleSetup.unk8[gFxSeqFighter]].gear[0].unk0 >> 1;
         if (lv < 13) {
             gSeRequest[gFxSeqFighter] = D_800C91B0[4][gFxSeqFighter];
         } else if (lv < 26) {

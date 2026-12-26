@@ -66,7 +66,7 @@ void JunkShop_BuyGear(void) {
     if (gJunkGearPhase == 0 && gJunkGearSlideDone != 0) {
         if ((gPadPressed & SM_PAD_OK) && gDlgTextDone != 0) {
             Snd_PlaySe(1);
-            if (gSave[0].unk320[0].unk28[0] > gShopStockList) {
+            if (gSave[0].unk320[0].stage[0] > gShopStockList) {
                 gDlgText = gJunkBuyText;
             } else {
                 gDlgText = gJunkCannotEquipBuyText;
@@ -84,7 +84,7 @@ void JunkShop_BuyGear(void) {
         if (gPadPressed & SM_PAD_OK) {
             if (gChoiceCursor == 0) {
                 Snd_PlaySe(1);
-                if (gSave[0].unk320[0].unk28[0] > gShopStockList) {
+                if (gSave[0].unk320[0].stage[0] > gShopStockList) {
                     gJunkShopStep = 0x80000008;
                 } else {
                     gJunkShopStep = 0x8000000A;

@@ -48,17 +48,17 @@ void Biobank_Greet(void) {
         if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0) {
             if (gBiobankGreetDone == 0) {
                 Snd_PlaySe(3);
-                if (gSave[0].unk320[0].unk0 == 0) {
-                    if (gSave[0].unk320[17].unk0 == 0) {
+                if (gSave[0].unk320[0].kind == 0) {
+                    if (gSave[0].unk320[17].kind == 0) {
                         gDlgText = gBiobankNoDragonText;
-                    } else if (gSave[0].unk320[17].unk24[0] == 0) {
+                    } else if (gSave[0].unk320[17].age[0] == 0) {
                         gDlgText = gBiobankNoDragonWaitText;
                     } else {
                         gDlgText = gBiobankNoDragonReadyText;
                     }
-                } else if (gSave[0].unk320[17].unk0 == 0) {
+                } else if (gSave[0].unk320[17].kind == 0) {
                     gDlgText = gBiobankDragonText;
-                } else if (gSave[0].unk320[17].unk24[0] == 0) {
+                } else if (gSave[0].unk320[17].age[0] == 0) {
                     gDlgText = gBiobankDragonWaitText;
                 } else {
                     gDlgText = gBiobankDragonReadyText;

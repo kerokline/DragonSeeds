@@ -50,9 +50,9 @@ void JunkShop_UseItem(void) {
         gJunkShopStep &= 0x7FFFFFFF;
         if (gSave[0].unk224 >= gJunkItemPrices[gJunkDayItems[gJunkItemCursor]]) {
             if ((gJunkDayItems[gJunkItemCursor] == 8 &&
-                 (gSave[0].unk320[0].unk6F[0].unk0 == 100 || gSave[0].unk320[0].unk6F[0].unk0 % 2)) ||
+                 (gSave[0].unk320[0].gear[0].unk0 == 100 || gSave[0].unk320[0].gear[0].unk0 % 2)) ||
                 (gJunkDayItems[gJunkItemCursor] == 9 &&
-                 (gSave[0].unk320[0].unk6F[1].unk0 == 0x4E || gSave[0].unk320[0].unk6F[1].unk0 % 2))) {
+                 (gSave[0].unk320[0].gear[1].unk0 == 0x4E || gSave[0].unk320[0].gear[1].unk0 % 2))) {
             } else if (gJunkItemsLeft == 3) {
                 gJunkItemsLeft = 2 - gJunkItemCursor;
             } else {
@@ -62,7 +62,7 @@ void JunkShop_UseItem(void) {
             case 0:
             case 1:
             case 2:
-                if (gJunkDayItems[gJunkItemCursor] == gSave[0].unk320[0].unk2) {
+                if (gJunkDayItems[gJunkItemCursor] == gSave[0].unk320[0].type) {
                     f = ((gSave[0].unk320[0].unk46 + gSave[0].unk320[0].unk48 * 0.01) * 0.04) *
                         (gSave[0].unk320[0].unk5A + gSave[0].unk320[0].unk5C * 0.01);
                     t = f;
@@ -150,11 +150,11 @@ void JunkShop_UseItem(void) {
                 Snd_PlaySe(9);
                 break;
             case 6:
-                if (gSave[0].unk320[0].unk60 >= 99 || gSave[0].unk320[0].unk0 == 2) {
+                if (gSave[0].unk320[0].attacks >= 99 || gSave[0].unk320[0].kind == 2) {
                     JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[3] = DIGIT_0;
                 } else {
                     Snd_PlaySe(11);
-                    gSave[0].unk320[0].unk60++;
+                    gSave[0].unk320[0].attacks++;
                     JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[3] = DIGIT_0 + 1;
                 }
                 gDlgText = gJunkEffectTexts[gJunkDayItems[gJunkItemCursor]];
@@ -163,10 +163,10 @@ void JunkShop_UseItem(void) {
                 break;
             case 7:
 
-                if (gSave[0].unk320[0].unk0 < 2) {
-                    if (gSave[0].unk320[0].unk5F >= 0x5F) {
-                        f = 99 - gSave[0].unk320[0].unk5F;
-                        gSave[0].unk320[0].unk5F = 99;
+                if (gSave[0].unk320[0].kind < 2) {
+                    if (gSave[0].unk320[0].wisdom >= 0x5F) {
+                        f = 99 - gSave[0].unk320[0].wisdom;
+                        gSave[0].unk320[0].wisdom = 99;
                         if (f >= 0.0f) {
                             JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[C7] = f + DIGIT_0F;
                         } else {
@@ -177,7 +177,7 @@ void JunkShop_UseItem(void) {
                         }
                     } else {
                         Snd_PlaySe(11);
-                        gSave[0].unk320[0].unk5F += 5;
+                        gSave[0].unk320[0].wisdom += 5;
                         JUNK_PRICE(gJunkDayItems[gJunkItemCursor])[C7] = DIGIT_0 + 5;
                     }
                 } else {
@@ -191,18 +191,18 @@ void JunkShop_UseItem(void) {
                 Snd_PlaySe(9);
                 break;
             case 8:
-                if (gSave[0].unk320[0].unk6F[0].unk0 == 100) {
+                if (gSave[0].unk320[0].gear[0].unk0 == 100) {
                     gDlgText = D_80100984;
                     break;
                 }
-                switch (gSave[0].unk320[0].unk6F[0].unk0 & 1) {
+                switch (gSave[0].unk320[0].gear[0].unk0 & 1) {
                 case 0:
                     Snd_PlaySe(11);
-                    gSave[0].unk320[0].unk6F[0].unk0++;
+                    gSave[0].unk320[0].gear[0].unk0++;
                     gSave[0].unk224 -= gJunkItemPrices[gJunkDayItems[gJunkItemCursor]];
                     Snd_PlaySe(9);
-                    f = gJunkWeaponStats[gSave[0].unk320[0].unk6F[0].unk0].power -
-                        gJunkWeaponStats[gSave[0].unk320[0].unk6F[0].unk0 - 1].power;
+                    f = gJunkWeaponStats[gSave[0].unk320[0].gear[0].unk0].power -
+                        gJunkWeaponStats[gSave[0].unk320[0].gear[0].unk0 - 1].power;
                     q = f / 10.0f;
 #ifdef VERSION_JP
                     if (q == 0) {
@@ -242,18 +242,18 @@ void JunkShop_UseItem(void) {
                 }
                 break;
             case 9:
-                if (gSave[0].unk320[0].unk6F[1].unk0 == 0x4E) {
+                if (gSave[0].unk320[0].gear[1].unk0 == 0x4E) {
                     gDlgText = D_80100984;
                     break;
                 }
-                switch (gSave[0].unk320[0].unk6F[1].unk0 & 1) {
+                switch (gSave[0].unk320[0].gear[1].unk0 & 1) {
                 case 0:
                     Snd_PlaySe(11);
-                    gSave[0].unk320[0].unk6F[1].unk0++;
+                    gSave[0].unk320[0].gear[1].unk0++;
                     gSave[0].unk224 -= gJunkItemPrices[gJunkDayItems[gJunkItemCursor]];
                     Snd_PlaySe(9);
-                    f = gJunkReflectorStats[gSave[0].unk320[0].unk6F[1].unk0].rate -
-                        gJunkReflectorStats[gSave[0].unk320[0].unk6F[1].unk0 - 1].rate;
+                    f = gJunkReflectorStats[gSave[0].unk320[0].gear[1].unk0].rate -
+                        gJunkReflectorStats[gSave[0].unk320[0].gear[1].unk0 - 1].rate;
                     q = f / 10.0f;
 #ifdef VERSION_JP
                     if (q == 0) {

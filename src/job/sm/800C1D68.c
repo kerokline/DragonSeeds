@@ -53,7 +53,7 @@ void WeaponShop_Buy(void) {
         gWeaponCursorBox.y = -0x50;
         gWeaponCursorBox.w = 0xA0;
         gWeaponCursorBox.h = 0x10;
-        switch (gSave[0].unk320[0].unk28[0]) {
+        switch (gSave[0].unk320[0].stage[0]) {
         case 0:
         case 1:
             gShopStockList = 0;
@@ -194,7 +194,7 @@ void WeaponShop_Buy(void) {
     if (gWeaponBuyAsk == 0 && gShopPictureSprite.x == 0x28) {
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
-            if (gSave[0].unk320[0].unk28[0] <= gShopStockList && gSave[0].unk320[0].unk0 != 0) {
+            if (gSave[0].unk320[0].stage[0] <= gShopStockList && gSave[0].unk320[0].kind != 0) {
                 gDlgText = gWeaponCannotEquipText;
             } else {
                 gDlgText = gWeaponBuyText;
@@ -305,7 +305,7 @@ void WeaponShop_Buy(void) {
             if (gChoiceCursor == 0) {
                 gShopSlideStep = 0;
                 gShopSlideFrame = 0;
-                if (gSave[0].unk320[0].unk28[0] > gShopStockList) {
+                if (gSave[0].unk320[0].stage[0] > gShopStockList) {
                     gWeaponShopStep = 0x80000007;
                 } else {
                     gWeaponShopStep = 0x80000009;

@@ -31,7 +31,7 @@ void Nursery_ShowDragon(void) {
 
     if (gNurseryStep < 0 && gFade.unk6 == 0) {
         gNurseryStep &= 0x7FFFFFFF;
-        if (gSave[0].unk320[17].unk24[0] < 4) {
+        if (gSave[0].unk320[17].age[0] < 4) {
             switch ((gSave[0].unkC44 >> 11) & 1) {
             case 0:
                 gSave[0].unkC44 |= 0x800;
@@ -60,41 +60,41 @@ void Nursery_ShowDragon(void) {
         rec->coord.t[0] = -0xF0;
         rec->coord.t[1] = 0x1A0;
         rec->coord.t[2] = 0x1500;
-        if (gSave[0].unk320[0].unk28[0] == 1) {
-            if (gSave[0].unk320[0].unk1 == 8) {
+        if (gSave[0].unk320[0].stage[0] == 1) {
+            if (gSave[0].unk320[0].species == 8) {
                 rec->coord.t[1] = 0x300;
             }
-        } else if (gSave[0].unk320[0].unk28[0] == 2) {
-            if (gSave[0].unk320[0].unk1 == 3) {
+        } else if (gSave[0].unk320[0].stage[0] == 2) {
+            if (gSave[0].unk320[0].species == 3) {
                 rec->coord.t[1] = 0x300;
             }
-        } else if (gSave[0].unk320[0].unk28[0] == 3) {
-            if (gSave[0].unk320[0].unk1 == 3) {
+        } else if (gSave[0].unk320[0].stage[0] == 3) {
+            if (gSave[0].unk320[0].species == 3) {
                 rec->coord.t[1] = 0x300;
             }
-        } else if (gSave[0].unk320[0].unk28[0] == 4) {
-            if (gSave[0].unk320[0].unk28[1] == 0) {
-                if (gSave[0].unk320[0].unk1 == 3) {
+        } else if (gSave[0].unk320[0].stage[0] == 4) {
+            if (gSave[0].unk320[0].stage[1] == 0) {
+                if (gSave[0].unk320[0].species == 3) {
                     rec->coord.t[1] = 0x300;
                 }
-            } else if (gSave[0].unk320[0].unk28[1] == 1) {
-                if (gSave[0].unk320[0].unk1 == 1 || gSave[0].unk320[0].unk1 == 5 ||
-                    gSave[0].unk320[0].unk1 == 8) {
+            } else if (gSave[0].unk320[0].stage[1] == 1) {
+                if (gSave[0].unk320[0].species == 1 || gSave[0].unk320[0].species == 5 ||
+                    gSave[0].unk320[0].species == 8) {
                     gModelCoords[0].coord.t[1] = 0x300;
                 }
-            } else if (gSave[0].unk320[0].unk28[1] == 2) {
-                if (gSave[0].unk320[0].unk1 == 8) {
+            } else if (gSave[0].unk320[0].stage[1] == 2) {
+                if (gSave[0].unk320[0].species == 8) {
                     rec->coord.t[1] = 0x300;
                 }
             }
-        } else if (gSave[0].unk320[0].unk28[0] == 5) {
-            if (gSave[0].unk320[0].unk28[1] < 2) {
-                if (gSave[0].unk320[0].unk1 == 1 || gSave[0].unk320[0].unk1 == 5 ||
-                    gSave[0].unk320[0].unk1 == 8) {
+        } else if (gSave[0].unk320[0].stage[0] == 5) {
+            if (gSave[0].unk320[0].stage[1] < 2) {
+                if (gSave[0].unk320[0].species == 1 || gSave[0].unk320[0].species == 5 ||
+                    gSave[0].unk320[0].species == 8) {
                     gModelCoords[0].coord.t[1] = 0x300;
                 }
-            } else if (gSave[0].unk320[0].unk28[1] == 2) {
-                if (gSave[0].unk320[0].unk1 == 8) {
+            } else if (gSave[0].unk320[0].stage[1] == 2) {
+                if (gSave[0].unk320[0].species == 8) {
                     rec->coord.t[1] = 0x300;
                 }
             }

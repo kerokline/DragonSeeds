@@ -25,12 +25,12 @@ void JunkShop_Greet(void) {
         D_8010D355 = 0;
         gJunkGiftGiven = 0;
         if (gSave[0].unkC48 >> 15) {
-            if (gSave[0].unk320[0].unk0 != 0 &&
-                ((gSave[0].unk224 < 40 && gSave[0].unk320[0].unk6F[0].unk0 == 100 &&
-                  gSave[0].unk320[0].unk6F[1].unk0 == 78) ||
-                 (gSave[0].unk224 < 10 && gSave[0].unk320[0].unk6F[0].unk0 == 100) ||
-                 (gSave[0].unk224 < 30 && gSave[0].unk320[0].unk6F[1].unk0 == 78))) {
-                if (gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0) {
+            if (gSave[0].unk320[0].kind != 0 &&
+                ((gSave[0].unk224 < 40 && gSave[0].unk320[0].gear[0].unk0 == 100 &&
+                  gSave[0].unk320[0].gear[1].unk0 == 78) ||
+                 (gSave[0].unk224 < 10 && gSave[0].unk320[0].gear[0].unk0 == 100) ||
+                 (gSave[0].unk224 < 30 && gSave[0].unk320[0].gear[1].unk0 == 78))) {
+                if (gSave[0].unk320[0].awake == 0 && (u8 *)gSave[0].unk320[0].age != 0) {
 #ifdef VERSION_JP
                     gDlgText = gJunkClosedTexts[Rng_Range(4)];
 #else
@@ -43,31 +43,31 @@ void JunkShop_Greet(void) {
                     gJunkShopOpen = 0;
                     gSave[0].unk238 = 0;
                     gDlgText = gJunkGiftText;
-                    if (gSave[0].unk320[0].unk6F[0].unk0 == 100) {
-                        gSave[0].unk320[0].unk6F[0].unk0 = 22;
+                    if (gSave[0].unk320[0].gear[0].unk0 == 100) {
+                        gSave[0].unk320[0].gear[0].unk0 = 22;
                     }
-                    if (gSave[0].unk320[0].unk6F[1].unk0 == 78) {
-                        gSave[0].unk320[0].unk6F[1].unk0 = 0;
+                    if (gSave[0].unk320[0].gear[1].unk0 == 78) {
+                        gSave[0].unk320[0].gear[1].unk0 = 0;
                     }
                 }
-            } else if (gSave[0].unk320[0].unk0 == 0) {
+            } else if (gSave[0].unk320[0].kind == 0) {
                 p = gJunkClosedTexts[Rng_Range(4)];
                 gJunkShopOpen = 0;
                 gSave[0].unk238 = 0;
                 gDlgText = p;
-            } else if (gSave[0].unk320[0].unk2A[1] == 0 && gSave[0].unk320[0].unk2A[0] != 0 &&
-                       (gSave[0].unk320[0].unk5E & 0x40)) {
-                if (gSave[0].unk320[0].unk2A[0] == 2) {
+            } else if (gSave[0].unk320[0].rank[1] == 0 && gSave[0].unk320[0].rank[0] != 0 &&
+                       (gSave[0].unk320[0].greetBits & 0x40)) {
+                if (gSave[0].unk320[0].rank[0] == 2) {
                     D_8010D355 = 1;
                     Tim_LoadEntryAt(5, 0x2C0, 0, 0x2C0, 0x1F8);
                 }
-                gSave[0].unk320[0].unk5E &= 0xBF;
-                gDlgText = gJunkTitleTexts[gSave[0].unk320[0].unk2A[0] - 1];
+                gSave[0].unk320[0].greetBits &= 0xBF;
+                gDlgText = gJunkTitleTexts[gSave[0].unk320[0].rank[0] - 1];
                 if (gJunkShopOpen == 0 && gSave[0].unk238 == 0) {
                     D_8010D353 = 3;
                 }
             } else if ((gJunkShopOpen == 0 && gSave[0].unk238 == 0) ||
-                       (gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0)) {
+                       (gSave[0].unk320[0].awake == 0 && (u8 *)gSave[0].unk320[0].age != 0)) {
                 gDlgText = gJunkClosedTexts[Rng_Range(4)];
             } else {
                 gDlgText = gJunkGreetTexts[Rng_Range(7)];
@@ -77,8 +77,8 @@ void JunkShop_Greet(void) {
             gJunkShopOpen = 0;
             gSave[0].unk238 = 0;
             gDlgText = gJunkFirstText;
-            if (gSave[0].unk320[0].unk0 != 0) {
-                if (gSave[0].unk320[0].unk3 != 0) {
+            if (gSave[0].unk320[0].kind != 0) {
+                if (gSave[0].unk320[0].awake != 0) {
                     D_8010D353 = 2;
                 } else {
                     D_8010D353 = 0;
@@ -120,7 +120,7 @@ void JunkShop_Greet(void) {
             gDlgTextHasMore != 0) {
 #else
         if ((gDlgTextDone != 0 &&
-             !(gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0) &&
+             !(gSave[0].unk320[0].awake == 0 && (u8 *)gSave[0].unk320[0].age != 0) &&
              (D_8010D353 != 0 || gJunkShopOpen != 0 || gSave[0].unk238 != 0 ||
               gJunkGiftGiven != 0)) ||
             gDlgTextHasMore != 0) {
@@ -131,7 +131,7 @@ void JunkShop_Greet(void) {
             if (D_8010D353 == 0) {
                 D_8010D355 = 0;
                 if ((gJunkShopOpen == 0 && gSave[0].unk238 == 0) ||
-                    (gSave[0].unk320[0].unk3 == 0 && (u8 *)gSave[0].unk320[0].unk24 != 0)) {
+                    (gSave[0].unk320[0].awake == 0 && (u8 *)gSave[0].unk320[0].age != 0)) {
                     if (gJunkGiftGiven == 0) {
                         gJunkShopStep = 0x80000014;
                     } else {

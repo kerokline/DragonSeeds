@@ -31,19 +31,19 @@ void Dragon_CalcDamageEvasion(s32 arg0, s32 arg1) {
      * global allocation puts slot in s1 ahead of f, as in retail. */
     slot = arg1;
     a = gSave[OWNER].unk320[slot].unk42 * 100 + gSave[OWNER].unk320[slot].unk44;
-    i = gSave[OWNER].unk320[slot].unk6F[0].unk0;
+    i = gSave[OWNER].unk320[slot].gear[0].unk0;
     if (i > 100) {
         i = 100;
     }
     b = gWeaponStats[i].power * 100;
     c = gSave[OWNER].unk320[slot].unk3E * 100 + gSave[OWNER].unk320[slot].unk40;
     d = gSave[OWNER].unk320[slot].unk36 * 100 + gSave[OWNER].unk320[slot].unk38;
-    i = gSave[OWNER].unk320[slot].unk6F[0].unk0;
+    i = gSave[OWNER].unk320[slot].gear[0].unk0;
     if (i > 100) {
         i = 100;
     }
     e = gWeaponStats[i].weight * 100 + gWeaponStats[i].weightFrac;
-    i = gSave[OWNER].unk320[slot].unk6F[1].unk0;
+    i = gSave[OWNER].unk320[slot].gear[1].unk0;
     if (i > 78) {
         i = 78;
     }
@@ -53,8 +53,8 @@ void Dragon_CalcDamageEvasion(s32 arg0, s32 arg1) {
         v = 999;
     }
     gSave[OWNER].unk320[slot].unk64 = v;
-    i = gSave[OWNER].unk320[slot].unk6F[0].unk0;
-    if (i < 100 && gSave[OWNER].unk320[slot].unk2 == gWeaponStats[i].type) {
+    i = gSave[OWNER].unk320[slot].gear[0].unk0;
+    if (i < 100 && gSave[OWNER].unk320[slot].type == gWeaponStats[i].type) {
         v = (s16)v;
         v += v / 10;
         if (v >= 1000) {

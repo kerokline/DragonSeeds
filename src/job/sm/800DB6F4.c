@@ -379,7 +379,7 @@ void SpecialTraining_Run(void) {
                 s16 px = gTileCellPos[gTileCells[4]].x + 0x14;
                 s16 py = gTileCellPos[gTileCells[4]].y + 0x14;
                 Shot_Start(px, py, 0x3E8, px, py, -0x4E20, 0xF, PS1_ADDR(0x80120000));
-                switch (gSave[0].unk320[0].unk2) {
+                switch (gSave[0].unk320[0].type) {
                 case 0:
                     Snd_PlaySe(0x44);
                     break;
@@ -406,7 +406,7 @@ void SpecialTraining_Run(void) {
         case 4:
             if (gTileCells[7] == 1) {
                 Fade_Start(0x10001, 0x1E, 0x50000000, 0);
-                switch (gSave[0].unk320[0].unk2) {
+                switch (gSave[0].unk320[0].type) {
                 case 0:
                     Snd_StopSe(0x44);
                     break;
@@ -542,7 +542,7 @@ void SpecialTraining_Run(void) {
                 Dlg_ResetText();
                 gTileCells[6]++;
             }
-            if (gTrainingClassTable[gSave[0].unk320[0].unk28[1] % 3][gSave[0].unk320[0].unk28[0]] == 6 || gSave[0].unk320[0].unk0 == 2 ||
+            if (gTrainingClassTable[gSave[0].unk320[0].stage[1] % 3][gSave[0].unk320[0].stage[0]] == 6 || gSave[0].unk320[0].kind == 2 ||
                 gSave[0].unk320[0].unk46 == 0x3E7) {
                 Dlg_DrawText(D_8010CB0C, 8, 0xAC, -1, -1);
             } else {
@@ -584,7 +584,7 @@ void SpecialTraining_Run(void) {
             break;
         case 9:
             if (gFade.unk6 == 0) {
-                if (gTrainingClassTable[gSave[0].unk320[0].unk28[1] % 3][gSave[0].unk320[0].unk28[0]] != 6 && gSave[0].unk320[0].unk0 != 2) {
+                if (gTrainingClassTable[gSave[0].unk320[0].stage[1] % 3][gSave[0].unk320[0].stage[0]] != 6 && gSave[0].unk320[0].kind != 2) {
                     s16 t = gSave[0].unk320[0].unk46 + gMiniGame.unk14;
                     gSave[0].unk320[0].unk46 = t;
                     if (t >= 0x3E8) {

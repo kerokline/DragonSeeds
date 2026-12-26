@@ -125,11 +125,11 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         Menu_MoveListCursor(4, pad2, 0x11, &gDuelCursors[arg1][0], &gDuelCursors[arg1][0] + 1);
         sel = gDuelCursors[arg1][0] + gDuelCursors[arg1][1];
-        if (gSave[arg1].unk320[sel].unk0 == 0) {
+        if (gSave[arg1].unk320[sel].kind == 0) {
             empty = 1;
-        } else if (gSave[arg1].unk320[sel].unk6F[0].unk0 >= 100 || gSave[arg1].unk320[sel].unk6F[1].unk0 >= 78) {
+        } else if (gSave[arg1].unk320[sel].gear[0].unk0 >= 100 || gSave[arg1].unk320[sel].gear[1].unk0 >= 78) {
             empty = 2;
-        } else if (gSave[arg1].unk320[sel].unk3 == 0) {
+        } else if (gSave[arg1].unk320[sel].awake == 0) {
             empty = 3;
         } else {
             empty = 0;
@@ -152,9 +152,9 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             }
         }
         for (i = gDuelCursors[arg1][1]; i < gDuelCursors[arg1][1] + rows; i++) {
-            if (gSave[arg1].unk320[i].unk0 != 0) {
+            if (gSave[arg1].unk320[i].kind != 0) {
                 for (j = 0; j < NAME_LEN; j++) {
-                    Text_DrawGlyph(gSave[arg1].unk320[i].unk4[j], j * NAME_GLYPH_W + NAME_X + arg1 * 160,
+                    Text_DrawGlyph(gSave[arg1].unk320[i].name[j], j * NAME_GLYPH_W + NAME_X + arg1 * 160,
                                    (i - gDuelCursors[arg1][1]) * 16 + 0x68, 3);
                 }
             }
@@ -177,7 +177,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
             break;
         case 0:
         default:
-            n = gSave[arg1].unk320[sel].unk1;
+            n = gSave[arg1].unk320[sel].species;
             if (n >= 10) {
                 n -= 10;
             }
@@ -187,7 +187,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 Text_DrawGlyph(gSpeciesNames[n][j], j * 16 + 0x10 + arg1 * 160, 0xC0, 3);
             }
             Text_DrawGlyph(0x5A7, arg1 * 160 + 0x60, 0xC0, 3);
-            n = gSave[arg1].unk320[sel].unk2;
+            n = gSave[arg1].unk320[sel].type;
             Text_DrawGlyph(gTypeNames[n][0], arg1 * 160 + 0x70, 0xC0, 3);
             Text_DrawGlyph(0x4AB, arg1 * 160 + 0x80, 0xC0, 3);
 #else
@@ -195,7 +195,7 @@ s32 Duel_RunWagerPanel(s32 arg0, s32 arg1) {
                 Text_DrawGlyph(gSpeciesNames[n][j], gSpeciesNamePlaces[n].x + 0x10 + j * 8 + arg1 * 160, 0xC0, 3);
             }
             Text_DrawGlyph(0x5A7, gSpeciesNamePlaces[n].x + (s16)(gSpeciesNamePlaces[n].length * 8 + 0x10) + arg1 * 160, 0xC0, 3);
-            rows = gSave[arg1].unk320[sel].unk2;
+            rows = gSave[arg1].unk320[sel].type;
             for (j = 0; j < 4; j++) {
                 Text_DrawGlyph(gTypeNames[rows][j], gSpeciesNamePlaces[n].x + (s16)(gSpeciesNamePlaces[n].length * 8 + 0x10) + (s16)(j * 8 + 8) + arg1 * 160, 0xC0, 3);
             }

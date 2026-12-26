@@ -82,7 +82,7 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         Menu_MoveListCursor(4, rep, 17, &gTradeOffers[arg1].cursor[0], &gTradeOffers[arg1].cursor[1]);
         slot = gTradeOffers[arg1].cursor[0] + gTradeOffers[arg1].cursor[1];
-        empty = gSave[arg1].unk320[slot].unk0 == 0;
+        empty = gSave[arg1].unk320[slot].kind == 0;
         if (pressed & PAD_OK) {
             if (empty == 0) {
                 Snd_PlaySe(1);
@@ -93,9 +93,9 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
         }
         if (17 - gTradeOffers[arg1].cursor[1] < 5) { rows = 17 - gTradeOffers[arg1].cursor[1]; } else { rows = 4; }
         for (k = gTradeOffers[arg1].cursor[1]; k < gTradeOffers[arg1].cursor[1] + rows; k++) {
-            if (gSave[arg1].unk320[k].unk0 != 0) {
+            if (gSave[arg1].unk320[k].kind != 0) {
                 for (i = 0; i < NAME_LEN; i++) {
-                    Text_DrawGlyph(gSave[arg1].unk320[k].unk4[i], i * NAME_GLYPH_W + NAME_X + arg1 * 160,
+                    Text_DrawGlyph(gSave[arg1].unk320[k].name[i], i * NAME_GLYPH_W + NAME_X + arg1 * 160,
                                    (k - gTradeOffers[arg1].cursor[1]) * 16 + 0x68, 3);
                 }
             }
@@ -105,7 +105,7 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
                 Text_DrawGlyph(D_800A88A0[i], i * LINE_GLYPH_W + EMPTY_X + arg1 * 160, 0xC0, 3);
             }
         } else {
-            n = gSave[arg1].unk320[slot].unk1;
+            n = gSave[arg1].unk320[slot].species;
             if (n >= 10) {
                 n -= 10;
             }
@@ -115,7 +115,7 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
                 Text_DrawGlyph(gSpeciesNames[n][i], i * 16 + 0x10 + arg1 * 160, 0xC0, 3);
             }
             Text_DrawGlyph(0x5A7, arg1 * 160 + 0x60, 0xC0, 3);
-            n = gSave[arg1].unk320[slot].unk2;
+            n = gSave[arg1].unk320[slot].type;
             Text_DrawGlyph(gTypeNames[n][0], arg1 * 160 + 0x70, 0xC0, 3);
             Text_DrawGlyph(0x4AB, arg1 * 160 + 0x80, 0xC0, 3);
 #else
@@ -123,7 +123,7 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
                 Text_DrawGlyph(gSpeciesNames[n][i], gSpeciesNamePlaces[n].x + 0x10 + i * 8 + arg1 * 160, 0xC0, 3);
             }
             Text_DrawGlyph(0x5A7, gSpeciesNamePlaces[n].x + (s16)(gSpeciesNamePlaces[n].length * 8 + 0x10) + arg1 * 160, 0xC0, 3);
-            rows = gSave[arg1].unk320[slot].unk2;
+            rows = gSave[arg1].unk320[slot].type;
             for (i = 0; i < 4; i++) {
                 Text_DrawGlyph(gTypeNames[rows][i], gSpeciesNamePlaces[n].x + (s16)(gSpeciesNamePlaces[n].length * 8 + 0x10) + (s16)(i * 8 + 8) + arg1 * 160, 0xC0, 3);
             }

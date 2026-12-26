@@ -50,7 +50,7 @@ void Breed_NameDragon(void) {
         NameEntry_Reset();
         gBreedNameDone = 0;
         gBreedNameCategory = 0;
-        gSave[0].unk320[17].unk1 = off.v[gBreedSpecies & 7] + (gBreedSpecies & 7);
+        gSave[0].unk320[17].species = off.v[gBreedSpecies & 7] + (gBreedSpecies & 7);
         Sprite_Init(&gBreedNamePanel, 0, 0x19, 0, 0xC8, 0x3A0, 0x1E2);
         gBreedNamePanel.w = 0x70;
         gBreedNamePanel.h = 0x20;
@@ -131,7 +131,7 @@ void Breed_NameDragon(void) {
         if (r != 0) {
             gBreedNameFirstLetterText[NAME_LETTER_ROW][NAME_LETTER_COL] = 0;
             for (i = 0; i < CODE_LEN; i++) {
-                gSave[0].unk320[17].unk4[i] = gNameEntryText[i];
+                gSave[0].unk320[17].name[i] = gNameEntryText[i];
                 if (gNameEntryText[i] != 0) {
                     gBreedNameLastLetterText[NAME_LETTER_ROW][NAME_LETTER_COL] = gNameEntryText[i];
                 }
@@ -234,7 +234,7 @@ void Breed_NameDragon(void) {
                     gDlgLineDone = 0;
                     gBreedNamePhase = 4;
                     for (i = 0; i < 6; i++) {
-                        gSave[0].unk320[17].unk4[i] = gNameEntryText[i];
+                        gSave[0].unk320[17].name[i] = gNameEntryText[i];
                         n += gNameEntryText[i];
                     }
                     gBreedNameSum = n % 6;
@@ -288,7 +288,7 @@ void Breed_NameDragon(void) {
                 gDlgLineDone = 0;
                 gBreedNamePhase = 4;
                 for (i = 0; i < 6; i++) {
-                    gSave[0].unk320[17].unk4[i] = gNameEntryText[i];
+                    gSave[0].unk320[17].name[i] = gNameEntryText[i];
                     n += gNameEntryText[i];
                 }
                 gBreedNameSum = n % 6;

@@ -18,21 +18,21 @@ void Reception_Talk(void) {
             gDlgText = gReceptionFirstTalkText;
             break;
         case 1:
-            if (gSave[0].unk320[0].unk0 == 0) {
-                if (gSave[0].unk320[17].unk0 == 0) {
+            if (gSave[0].unk320[0].kind == 0) {
+                if (gSave[0].unk320[17].kind == 0) {
                     gDlgText = gReceptionNoDragonText;
-                } else if (gSave[0].unk320[17].unk24[0] == 0) {
+                } else if (gSave[0].unk320[17].age[0] == 0) {
                     gDlgText = gReceptionNoDragonWaitText;
                 } else {
                     gDlgText = gReceptionNoDragonReadyText;
                 }
-            } else if (gSave[0].unk320[17].unk0 == 0) {
-                if (gSave[0].unk320[0].unk3 == 0) {
+            } else if (gSave[0].unk320[17].kind == 0) {
+                if (gSave[0].unk320[0].awake == 0) {
                     gDlgText = gReceptionCocoonText;
                 } else {
                     gDlgText = gReceptionDragonText;
                 }
-            } else if (gSave[0].unk320[17].unk24[0] == 0) {
+            } else if (gSave[0].unk320[17].age[0] == 0) {
                 gDlgText = gReceptionDragonWaitText;
             } else {
                 gDlgText = gReceptionDragonReadyText;
