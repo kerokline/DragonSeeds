@@ -235,7 +235,7 @@ The save of one disc does not have the layout of the other disc
 
 - 62 objects have the same values.
 - 3 objects differ, and all are lists of product numbers: `gForestProductIds`
-  (SM), `gRosterProductIds` (CM) and `D_800AB3A4` (DM).
+  (SM), and `gRosterProductIds` in CM and in DM.
 - 1 object is on JP only: `gBreedRefusedPhrases`.
 
 `ai.json` (8 objects) is also the same. The other groups were counted only.

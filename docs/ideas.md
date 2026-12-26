@@ -56,8 +56,8 @@ and the self-test of the text codec in `checks`.
 ### Counts that must not increase
 
 - **Idea:** keep a count of known problems in git. CI fails if the count increases. The
-  first count can be the shared functions with declarations that disagree: 108 of 555
-  (measured with `tools/native/spike.py`, 2026-12-24, [`HANDOFF.md`](HANDOFF.md)).
+  first count can be the shared functions with declarations that disagree: 91 of 532
+  (measured with `tools/native/spike.py`, 2026-12-26, [`HANDOFF.md`](HANDOFF.md)).
 - **Value:** medium. A new problem cannot come in with no notice.
 - **Cost:** medium. The tool needs a mode that compares with a file. Each correction must
   also change that file.

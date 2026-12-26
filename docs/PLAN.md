@@ -47,11 +47,11 @@ not, the fallback above applies.
 | Phase | Done when |
 |---|---|
 | **0. Disc inventory** | Both discs listed and compared. Which `JOB/*.X` files are code, and their load addresses. *(Done: `discs.md`, `overlays.md`.)* |
-| **1. Toolchain** | The compiler and flags are identified (GCC version, `-O` level, assembler, `maspsx` or not), and one small function builds byte-identical. *(Identified: `toolchain.md`. Byte-identical function: not yet.)* |
-| **2. Split** | A `splat` config splits `SLUS_007.34` into asm and data, and it rebuilds to the retail SHA-1 from asm alone (the "shiftable" build). Then the overlays. |
+| **1. Toolchain** | The compiler and flags are identified (GCC version, `-O` level, assembler, `maspsx` or not), and one small function builds byte-identical. *(Done: `toolchain.md`.)* |
+| **2. Split** | A `splat` config splits `SLUS_007.34` into asm and data, and it rebuilds to the retail SHA-1 from asm alone (the "shiftable" build). Then the overlays. *(Done for both exes and all 14 overlays: `STATUS.md`.)* |
 | **3. Matching** | Functions are moved from asm to C one at a time, and each must still rebuild the retail bytes. Progress is measured per image and published. *(US game code: done in round 14, 2026-12-21. The SDK is asm: see "Open questions". The tagged forms in `refactor-targets.md` are the next work on this C.)* |
 | **4. JP** | The JP exe builds from the same tree with region conditionals. *(The JP exe and the seven JP overlays build. Each JP game function is C since round 15, 2026-12-22: `STATUS.md`.)* |
-| **5. Native build** | The same C builds as a 64-bit host program, with a platform layer for the PS1 hardware: GPU, SPU, CD and pad. The first target is Windows x64. |
+| **5. Native build** | The same C builds as a 64-bit host program, with a platform layer for the PS1 hardware: GPU, SPU, CD and pad. The first target is Windows x64. *(One program runs the game of both discs since 2026-12-24. The compare with the emulator continues: [`native-plan.md`](native-plan.md).)* |
 | **6. Launcher** | A launcher finds the player's disc, checks its hash against `discs.md`, extracts what the native build needs into a local cache (never into the repo), and starts the game. *(The native program checks the disc and makes the data since 2026-12-24: [`native-data.md`](native-data.md), "The home folder". The window is there since 2026-12-24: [`launcher.md`](launcher.md).)* |
 
 Phases 3 and 5 overlap. Portability seams are cheapest when they are added
@@ -110,9 +110,9 @@ and the milestones.
 
 ## 5. Open questions
 
-- Which ASPSX version? The compiler is GCC 2.8.0 on US (`toolchain.md`, section 7). The exact ASPSX version is not measured.
+- Which ASPSX version? The compiler is GCC 2.8.0 on US (`toolchain.md`, section 7). ASPSX is 2.56 or later: 2.56 to 2.86 give the same result, so the exact version is not known.
 - **Decided (owner, 2026-12-22): the SDK stays asm.** The PS1 build keeps the library functions as asm. The native build replaces them with the platform layer (section 4). We do not match them now.
-- Which game mode does each `JOB/*.X` overlay run? (All seven are code, at one base: `overlays.md`.)
-- Are the US and JP exes the same source? `discs.md` says "probably".
+- **Answered:** the game mode that loads each `JOB/*.X` overlay is in [`modes.md`](modes.md).
+- **Answered:** the US and JP game code is one code base. One source tree builds both discs, and each of the 534 JP game functions has a US twin ([`regions.md`](regions.md)).
 - Where should native builds be distributed, and in what form? This is a
   decision for the owner. Builds never include game data.

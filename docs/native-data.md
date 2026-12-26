@@ -680,7 +680,7 @@ No two of the 18 functions have the same address on a disc.
 - The PS1 form of `data.c` stops with a message that tells you to run `make`.
 - `data.c` with no selected form also stops. It never gives zeros without a
   message.
-- CI does not change. It runs no `make` and no compiler.
+- CI did not change for this pilot. Since 2026-12-25 it builds the native program, but it does not run `make`.
 
 ## What was measured
 

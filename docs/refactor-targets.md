@@ -64,8 +64,8 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/SM.X` | `0x800BE048` | `src/job/sm/800BE048.c:28` | A copy of `arg1` to a local. It goes to `t2`. Round 6. |
 | `JOB/SM.X` | `0x800BE048` | `src/job/sm/800BE048.c:78` | The loop counter `k` used again for record offset `0x2C`, which is then passed in `a1`. So `k` takes `a1` before `arg1`. Round 6. |
 | `JOB/SM.X` | `0x800C490C` | `src/job/sm/800C490C.c:45` | A copy of `arg0` to a local, after `i = 0` Round 16: a `u8` parameter with no copy and no casts gives 4, all in the order of the prologue. The caller declares `u8`. |
-| `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:432` (JP arm `:43`) | A call passes `ok`, which is always 0 there. Retail passes the register of `ok`, not `$zero`. Round 6. |
-| `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:533` (JP arm `:132`) | The name length `len` used again as the inner glyph counter. Round 6. |
+| `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:432` (JP arm `:50`) | A call passes `ok`, which is always 0 there. Retail passes the register of `ok`, not `$zero`. Round 6. |
+| `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:533` (JP arm `:139`) | The name length `len` used again as the inner glyph counter. Round 6. |
 | `JOB/TM.X` | `0x8009E1E8` | `src/job/tm/8009E1E8.c:72` | One sum, byte and pointer for both checksum blocks |
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:52` | A copy of `arg1` to a local Round 16: narrow parameter types give 425 or more. |
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:170` | `case 7` as a separate copy of the `case 1` body. One body for both cases gives 22 differences on US and 21 on JP (VM: 96 and 75). TM `0x8009E1E8` has the same two bodies, so this can be the original form. |

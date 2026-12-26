@@ -10,7 +10,7 @@
 # code at 0x8002A4B8 zeroes. Unlike the US file, the JP file does not store
 # all of BSS: it stops at 0x80060800, the size in its header. That part of
 # BSS is zeros, and tools/pad_exe.py writes it, as for the US exe.
-# There are no C segments yet. The source tree follows the US exe (PLAN
+# Each game function is C. The source tree follows the US exe (PLAN
 # section 2), so src_path is src/, as in the US config.
 name: SLPS_015.14
 sha1: e04ef5f1b35bb87cfa2393b4f84cd3c8852bc3f6
