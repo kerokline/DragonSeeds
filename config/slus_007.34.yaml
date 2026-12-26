@@ -90,13 +90,6 @@ segments:
       # .text: game code.
       - [0x3708, c, main/80012F08]
       - [0x566C, c, main/80014E6C]
-      - [0x57E8, c, main/80014FE8]
-      - [0x5868, c, main/80015068]
-      - [0x58E8, c, main/800150E8]
-      - [0x5988, c, main/80015188]
-      - [0x5A0C, c, main/8001520C]
-      - [0x5A90, c, main/80015290]
-      - [0x5B14, c, main/80015314]
       - [0x5B88, c, main/80015388]
       - [0x5D20, c, main/80015520]
       - [0x5F58, c, main/80015758]
