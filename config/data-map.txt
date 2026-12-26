@@ -469,14 +469,14 @@ exe	.bss	game	0x80088698	0x80095D50	0x80	0x80	0	0	one	struct{0x4}[2][16]	-	D_800
 exe	.bss	game	0x80088718	0x80095DD0	0x2000	0x2000	0	0	one	struct{0x4}[2][1024]	-	D_80088718	D_80088718
 exe	.bss	game	0x8008A718	0x80097DD0	0x8	0x4	0	0	one	struct{0x4}	-	gSoundOptions	gSoundOptions
 exe	.bss	game	0x8008A720	-	0x8	-	0	-	none	-	-	gUnused_8008A720	-
-exe	.bss	game	0x8008A728	0x80097DF0	0x8	0x8	0	0	one	u8[7]	-	D_8008A728	D_8008A728
-exe	.bss	game	0x8008A730	0x80097E0C	0x8	0x8	0	0	one	u8[6]	-	D_8008A730	D_8008A730
+exe	.bss	game	0x8008A728	0x80097DF0	0x8	0x8	0	0	one	u8[7]	-	gReflectorShopStock	gReflectorShopStock
+exe	.bss	game	0x8008A730	0x80097E0C	0x8	0x8	0	0	one	u8[6]	-	gWeaponShopStock	gWeaponShopStock
 exe	.bss	game	0x8008A738	-	0x10	-	0	-	one	struct{0x10}	-	D_8008A738	-
 exe	.bss	game	0x8008A748	0x80098D68	0x4	0x8	0	0	one	s32	-	gVsLoadPending	gVsLoadPending
 exe	.bss	game	0x8008A74C	0x80098E30	0x4	0x8	0	0	one	u32	-	gRngSeed	gRngSeed
 exe	.bss	game	0x8008A750	0x80098FC0	0x14	0x14	0	0	one	struct{0x14}	-	gFade	gFade
 exe	.bss	game	0x8008A764	0x80098FD4	0x2	0x2	0	0	none	-	-	gUnused_8008A764	gUnused_80098FD4_jp
-exe	.bss	game	0x8008A766	0x80098FD6	0x2	0x2	0	0	one	u8[2]	-	D_8008A766	D_8008A766
+exe	.bss	game	0x8008A766	0x80098FD6	0x2	0x2	0	0	one	u8[2]	-	gShopStockAge	gShopStockAge
 exe	.bss	game	0x8008A768	0x80098FE4	0x4	0x4	0	0	one	s32	-	D_8008A768	D_8008A768
 exe	.bss	game	0x8008A76C	0x80098FEC	0x4	0x4	0	0	one	struct{0x4}	-	gCmStep	gCmStep
 exe	.bss	game	0x8008A770	-	0x4	-	0	-	none	-	-	gUnused_8008A770	-
@@ -631,7 +631,7 @@ exe	.bss	game	0x80093850	0x8008E81C	0x4	0x4	0	0	one	func*	-	D_80093850	D_8009385
 exe	.bss	game	0x80093854	0x80093194	0x4	0x4	0	0	one	u8	-	gAttractToggle	gAttractToggle
 exe	.bss	game	0x80093858	0x8009B9D0	0x8	0x8	0	0	one	struct{0x8}	-	gAttractSkip	gAttractSkip
 exe	.bss	game	0x80093860	0x8009BA28	0xC	0xC	0	0	one	struct{0x4}[3]	-	gWagerOpponents	gWagerOpponents
-exe	.bss	game	0x8009386C	0x8009BAB0	0x4	0x8	0	0	one	u8	-	D_8009386C	D_8009386C
+exe	.bss	game	0x8009386C	0x8009BAB0	0x4	0x8	0	0	one	u8	-	gDragonDeparted	gDragonDeparted
 exe	.bss	game	0x80093870	0x8008E820	0x4	0x8	0	0	one	s32	-	D_80093870	D_80093870
 exe	.bss	game	0x80093874	0x80091180	0x4	0x8	0	0	one	s32	-	gOptMenuResult	gOptMenuResult
 exe	.bss	game	0x80093878	0x800911C8	0x8	0x4	0	0	one	s32	-	gOptMenuKind	gOptMenuKind
