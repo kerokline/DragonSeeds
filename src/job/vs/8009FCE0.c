@@ -928,7 +928,6 @@ void Fx_DrawFighterEffects(s16 i) {
                 s32 c_2d;
 #endif
                 s16 x_2d;
-                s16 y_2d;
                 e2ang_2a = gChargeRingAngles[K] + gChargeRingTurns[i][K];
                 a_2d = *(s32 *)&D_8005509C[e2ang_2a & 0xFFF];
                 KS = a_2d >> 16;
@@ -957,26 +956,19 @@ void Fx_DrawFighterEffects(s16 i) {
                 Q = c_2d;
 #endif
                 x_2d = R_2D * KS >> 12;
-                y_2d = R_2D * Q >> 12;
                 gFxVerts[0].vx = x_2d;
-                gFxVerts[0].vy = y_2d;
+                gFxVerts[0].vy = R_2D * Q >> 12;
                 gFxVerts[0].vz = 0;
-                x_2d = py_2d * KS >> 12;
-                y_2d = py_2d * Q >> 12;
-                gFxVerts[1].vx = x_2d;
-                gFxVerts[1].vy = y_2d;
+                gFxVerts[1].vx = py_2d * KS >> 12;
+                gFxVerts[1].vy = py_2d * Q >> 12;
                 gFxVerts[1].vz = 0;
                 e2s_2a = D_8005509C[(e2ang_2a + 0x1E) & 0xFFF].c;
                 e2c_2a = D_8005509C[(e2ang_2a + 0x1E) & 0xFFF].s;
-                x_2d = R_2D * e2s_2a >> 12;
-                y_2d = R_2D * e2c_2a >> 12;
-                gFxVerts[2].vx = x_2d;
-                gFxVerts[2].vy = y_2d;
+                gFxVerts[2].vx = R_2D * e2s_2a >> 12;
+                gFxVerts[2].vy = R_2D * e2c_2a >> 12;
                 gFxVerts[2].vz = 0;
-                x_2d = py_2d * e2s_2a >> 12;
-                y_2d = py_2d * e2c_2a >> 12;
-                gFxVerts[3].vx = x_2d;
-                gFxVerts[3].vy = y_2d;
+                gFxVerts[3].vx = py_2d * e2s_2a >> 12;
+                gFxVerts[3].vy = py_2d * e2c_2a >> 12;
                 gFxVerts[3].vz = 0;
                 gte_ldv3c(gFxVerts);
                 gte_rtpt();
