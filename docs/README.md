@@ -7,6 +7,7 @@
 | [`PLAN.md`](PLAN.md) | What we intend, and why. |
 | [`DIVERGENCE.md`](DIVERGENCE.md) | Each place where the native build does not do what the retail game does. |
 | [`battle-files.md`](battle-files.md) | The files of `CD/`: the models, the motions, the effects, and the catalog tool. |
+| [`dt-files.md`](dt-files.md) | The files of `DT/`: the archive format, the font, and the pictures that differ between the discs. |
 | [`breeding.md`](breeding.md) | How the species, the phrase and the name become the values of a new dragon. |
 | [`discs.md`](discs.md) | The retail discs: hashes, layout, US/JP differences. |
 | [`regions.md`](regions.md) | What the JP game and the US game do differently: play, pause, buttons, text, saves and numbers. |

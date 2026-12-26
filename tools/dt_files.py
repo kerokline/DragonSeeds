@@ -9,7 +9,7 @@
 
 DISC is a .cue or an .iso (tools/disc.py). The LZSS decoder and the reader of
 the archive are those of battle_files.py. The formats and the results are in
-docs/text-codec.md ("The archives of DT/").
+docs/dt-files.md.
 
 ls       each entry: its size, its kind and its SHA-1. It stops at an entry that
          is not a TIM or a TMD, and at a byte that is in no entry.
@@ -155,7 +155,8 @@ def glyphs(entries):
         w, per = (8, 32) if narrow else (16, 16)
         for low in range(256):
             x, y = low % per * w, low // per * 16
-            if y + 16 <= len(rows):
+            # The picture has 255 rows, so the last glyphs have 15 rows.
+            if y < len(rows):
                 out[page * 256 + low] = [bytes(table[c] for c in r[x:x + w]) for r in rows[y:y + 16]]
     return out
 

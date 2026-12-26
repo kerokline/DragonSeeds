@@ -1,6 +1,6 @@
 # The text codec
 
-Status: **measured** 2026-12-22 on both discs (US `SLUS_007.34`, JP
+Status: **measured** 2026-12-25 on both discs (US `SLUS_007.34`, JP
 `SLPS_015.14`). A line that says **inferred** is not a measurement.
 
 `tools/native/textcodec.py` changes the glyph codes of the game to text, and
@@ -141,19 +141,23 @@ the character of each code in the grid.
 | Strings, `JOB/SM.X` | `0x800DF5C0` | `0x800DC17C` |
 | Codes that agree with the map | 78 of 78 | 238 of 238 |
 
-`check` compares the maps with these tables each time.
+`check` compares the maps with these tables each time. It fails if it cannot
+find them. Until 2026-12-25 it skipped them on a new build, because the grid
+had a new name (`gNameGridPages`).
 
 - **US** has 82 characters: the 78 codes of the grid, `:` `,` `%`, and the
   space. The font picture shows `:` (`0x5AD`), `,` (`0x5AF`) and `%` (`0x5FE`).
-- **JP** has 239 characters: the 238 codes of the grid and the wide space. They
-  are 160 kana, 62 letters and digits, and 16 marks. All other JP codes are escapes.
+- **JP** has 1,263 characters: the 238 codes of the grid, the wide space, and
+  1,024 characters from the font picture. Those are 994 kanji, 24 marks and 6
+  narrow marks.
 
 **The Unicode form.** US text uses ASCII letters, digits and marks, because
 each glyph is 8 pixels wide. The Shift-JIS table gives wide forms, and `check`
 changes them to narrow forms before it compares. JP text uses real kana, and
-the wide forms of letters, digits and marks (`U+FF01` to `U+FFE5`). Each JP
-glyph has the width of a kana, and the wide form is the one in the table of
-the game. No character changes in Unicode form NFC. Do not use NFKC or NFKD
+the wide forms of letters, digits and marks (`U+FF01` to `U+FFE5`). A JP
+glyph below `0x500` has the width of a kana, and the wide form is the one in
+the table of the game. The six marks `0x5A7`-`0x5AC` are 8 pixels wide, so
+they have the ASCII form. No character changes in Unicode form NFC. Do not use NFKC or NFKD
 on a data file: they change the wide forms, and then `encode` stops.
 
 ### Add a code to a map
@@ -176,30 +180,33 @@ Code 0 is known. The last column does not count code 0, so it tells more.
 
 | US | Text objects | Units | Zeros | Known | Escapes | Known, no zeros | Failures |
 |---|---|---|---|---|---|---|---|
-| CM | 11 | 7,414 | 2,747 | 100.00% | 0.00% | 100.00% | 0 |
-| DM | 30 | 9,094 | 3,062 | 99.93% | 0.07% | 99.90% | 0 |
+| CM | 13 | 7,414 | 2,747 | 100.00% | 0.00% | 100.00% | 0 |
+| DM | 32 | 9,094 | 3,062 | 99.93% | 0.07% | 99.90% | 0 |
 | O1 | 1 | 294 | 1 | 100.00% | 0.00% | 100.00% | 0 |
-| SM | 614 | 85,812 | 43,888 | 99.94% | 0.06% | 99.88% | 0 |
-| TM | 29 | 2,684 | 1,015 | 99.66% | 0.34% | 99.46% | 0 |
-| VM | 36 | 3,766 | 1,337 | 99.76% | 0.24% | 99.63% | 0 |
-| **Total** | **721** | **109,064** | **52,050** | **99.93%** | **0.07%** | **99.87%** | **0** |
+| SM | 614 | 85,800 | 43,886 | 99.95% | 0.05% | 99.90% | 0 |
+| TM | 30 | 3,608 | 1,279 | 99.92% | 0.08% | 99.87% | 0 |
+| VM | 36 | 3,756 | 1,333 | 99.92% | 0.08% | 99.88% | 0 |
+| **Total** | **726** | **109,966** | **52,308** | **99.95%** | **0.05%** | **99.91%** | **0** |
 
 | JP | Text objects | Units | Zeros | Known | Escapes | Known, no zeros | Failures |
 |---|---|---|---|---|---|---|---|
-| CM | 11 | 4,588 | 937 | 98.76% | 1.24% | 98.44% | 0 |
-| DM | 31 | 5,854 | 1,136 | 97.10% | 2.90% | 96.40% | 0 |
-| O1 | 1 | 236 | 1 | 85.59% | 14.41% | 85.53% | 0 |
-| SM | 615 | 56,532 | 25,793 | 91.49% | 8.51% | 84.36% | 0 |
-| TM | 29 | 1,666 | 465 | 95.02% | 4.98% | 93.09% | 0 |
-| VM | 36 | 2,408 | 584 | 96.18% | 3.82% | 94.96% | 0 |
-| **Total** | **723** | **71,284** | **28,916** | **92.64%** | **7.36%** | **87.62%** | **0** |
+| CM | 13 | 4,588 | 937 | 100.00% | 0.00% | 100.00% | 0 |
+| DM | 31 | 5,854 | 1,136 | 99.83% | 0.17% | 99.79% | 0 |
+| O1 | 1 | 236 | 1 | 100.00% | 0.00% | 100.00% | 0 |
+| SM | 617 | 56,838 | 25,999 | 99.96% | 0.04% | 99.93% | 0 |
+| TM | 30 | 2,280 | 529 | 100.00% | 0.00% | 100.00% | 0 |
+| VM | 36 | 2,398 | 580 | 100.00% | 0.00% | 100.00% | 0 |
+| **Total** | **728** | **72,194** | **29,182** | **99.96%** | **0.04%** | **99.93%** | **0** |
+
+Before the font picture was read, 92.69% of the JP units were known, and
+87.74% with no zeros.
 
 The exe and `JOB/VS.X` have no text object.
 
 **All data, text or not.** `check` also tests each object of `.data` and
-`.rodata` in all eight images, with the library data. US has 2,482 objects
-(644,637 bytes) and JP has 2,479 (568,939 bytes). 3 objects on each disc have
-an odd length. There are no failures.
+`.rodata` in all eight images, with the library data. US has 2,509 objects
+(644,485 bytes) and JP has 2,490 (568,826 bytes). 15 objects on US and 14 on JP
+have an odd length. There are no failures.
 
 **How the tool finds text.** On US it uses the content of the object, and the
 runs of codes that `glyphtext.py` finds. On JP it uses the US twin: the same
@@ -213,26 +220,59 @@ codes, which `datamap.py` does not know. On JP, `datamap.py` marks some objects
 as text whose US twins are numbers. They are not in the count, but they are in
 the test of all data.
 
-## The other JP codes
+## The kanji of JP
 
-The JP text has 853 different codes, without code 0. The map or the control
-codes know 244 of them. The other 609 come 5,245 times:
+The JP text has 848 different codes, without code 0. Before 2026-12-25, 604 of
+them were escapes, 5,274 times. Now 10 are, 32 times:
 
-| Codes | Different codes | Times |
-|---|---|---|
-| `0x001`-`0x020`, marks | 6 | 506 |
-| `0x106`-`0x4FA`, most are kanji | 586 | 4,701 |
-| Others | 17 | 38 |
+| Codes | Different codes | Times | What they are |
+|---|---|---|---|
+| `0x4D5`, `0x4D6` | 2 | 14 | The arrow keys of the name entry |
+| `0x50C`-`0x5A6` | 8 | 18 | Narrow kana. The wide kana have the characters |
 
-**The font picture is found.** It is entries 0 to 2 of `DT/D0.DAT` on each
-disc. `Title_Load` (US `JOB/DM.X` `0x8009DD84`) unpacks them, and
-`Text_LoadFont` (US `0x8001B710`) sends them to VRAM. Each of the first two
-pictures has 512 glyphs in two colour planes. These two are the same on both
-discs. The third picture has `0x400`-`0x4FF`, and the narrow glyphs from
-`0x500`. It is different: US has more narrow glyphs from `0x5AD`.
+`0x001` is the Japanese comma, and `0x015` is the three dots. These two were 481
+of the escapes.
 
-**The kanji are in the order of the Japanese school list** (**inferred**, read
-by eye in the picture, not compared with a published list):
+**The font picture** is entries 0 to 2 of `DT/D0.DAT` on each disc
+([`dt-files.md`](dt-files.md)). `Title_Load` (US `JOB/DM.X` `0x8009DD84`)
+unpacks them, and `Text_LoadFont` (US `0x8001B710`) sends them to VRAM. Each
+picture has two pages of glyphs in the same bits, and a palette for each page.
+The first two pictures have 512 glyphs each, and they are the same on both discs.
+The third picture has `0x400`-`0x4FF`, and the narrow glyphs from `0x500`. It is
+different: US has more narrow glyphs from `0x5AD`.
+
+`python tools/dt_files.py font DISC --out build/dt/font-jp` writes the glyphs, 64
+codes in one sheet.
+
+**How the map was made and checked:**
+
+1. A reader looked at each glyph in the sheets, and wrote the character (**read**).
+2. A script compared each kanji glyph with the MS Gothic font of Windows, at five
+   sizes. For 721 of the 994 kanji, the character of the map was the best of 6,381
+   characters. The other glyphs were looked at again at a larger size. The font of
+   the game has 11 by 11 pixels, so many kanji have a simpler form.
+3. The JP text was decoded. For each of the 594 new codes that the text uses, one
+   or two places were read. Each kanji makes a Japanese word there.
+
+Point 3 is the strongest. The other 430 codes are not in the text, so only points 1
+and 2 support them. For 92 of those kanji, only point 1 does. If a word looks wrong
+in new text, look at these first.
+
+**Codes that stay escapes on purpose:**
+
+| Code | Why |
+|---|---|
+| `0x016` | A second circle. The text uses `0x46F` |
+| `0x220` | A second form of the kanji at `0x494`. The text uses `0x494` |
+| `0x2E9` | The same glyph, pixel for pixel, as `0x3AE` |
+| `0x020`, `0x471` | A drop, and a triangle in a circle. No sure character |
+| `0x0AE` | An empty glyph |
+| `0x0AC`, `0x0AF`, `0x0F1`, `0x100`, `0x102`, `0x103`, `0x443`-`0x446`, `0x4FB`-`0x4FF` | A box with a line: no glyph |
+| `0x4D5`, `0x4D6` | The arrow keys. US has the same two escapes |
+| `0x500`-`0x5A6` | Narrow kana, and boxes |
+
+**The order of the kanji.** The kanji are in the order of a Japanese school list
+(**inferred** from the readings, not compared with a published list):
 
 | Codes | Glyphs |
 |---|---|
@@ -244,14 +284,12 @@ by eye in the picture, not compared with a published list):
 | `0x429`-`0x45F` | The other kanji of grade 1, with the numbers |
 | `0x460`-`0x4FA` | Kanji and symbols in no order |
 
-This is not the order of Shift-JIS or Unicode, so no formula gives the map. The
-fastest way to more coverage is to read the font picture, with the school list
-as a second source. Two codes, `0x001` and `0x015`, are 481 of the 5,245
-escapes. At least one kanji has two codes, so one of them must stay an escape.
+In this order, `0x2E9` is at the place of another kanji (`U+5074`) that looks almost
+the same. So the font probably has an error there (**guess**). No text uses the code.
 
 ## What is not known
 
-- **The meaning of 25 US codes that stay escapes** (75 times). Codes
+- **The meaning of some of the 14 US codes that stay escapes** (53 times). Codes
   `0x5A8`-`0x5AA` are a second `.`, `(` and `)` in the font picture. `0x5FF` is
   an empty glyph, and `glyphtext.py` prints it as a space. `0x4D5` and `0x4D6`
   are the arrow keys of the name entry. Some of the others are numbers, or a
@@ -259,8 +297,10 @@ escapes. At least one kanji has two codes, so one of them must stay an escape.
 - **Glyph codes in the C.** Many functions give a constant code to
   `Text_DrawGlyph`. These codes are not in the data, and the codec does not
   see them.
-- **Text in pictures.** Some words can be in pictures and not in codes. This
-  work did not look for them. `Text_DrawNumber` draws digits as sprites.
+- **Text in pictures.** The codec does not see it. Many labels, the prologue and
+  the ending are pictures ([`dt-files.md`](dt-files.md)). `Text_DrawNumber` draws
+  digits as sprites.
 - **ASCII and Shift-JIS strings.** The codec is not for them.
-- **The font in the other files.** Other modes load a font too. Only the font
-  in `DT/D0.DAT` was read.
+- **Other fonts.** The five files of `DT/` that hold the font have the same one
+  ([`dt-files.md`](dt-files.md)). The other files were not searched for a
+  different font.

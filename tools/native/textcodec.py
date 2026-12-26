@@ -108,6 +108,89 @@ JP = (
     (0x0104, "\u30F2\u30F3"),            # grid, WO and N
     (0x0428, "\uFF04"),                  # grid, the dollar sign
     (0x046A, "\u301C"),                  # grid, the wave dash
+    # The font picture (docs/text-codec.md, "The kanji of JP"). `check` cannot
+    # test these rows, because the game has no table for them.
+    (0x0001, "\u3001\u3002\uFF0E\uFF0C"), # the comma, the full stop and a wide dot
+    (0x000D, "\u2642\u2640"),            # male, female
+    (0x0010, "\u3005"),                  # the repeat mark
+    (0x0015, "\u2026"),                  # the dots
+    (0x0017, "\u25B3\u25A1\u00D7\u2192\u2190\u2191\u2193"), # a triangle, a square, a cross, 4 arrows
+    (0x001F, "\u2661"),                  # a heart
+    # Kanji, and some marks from 0x046F. A row is at most one row of 16 glyphs
+    # in the picture. Codes that are not here stay escapes on purpose: 0x016,
+    # 0x220 and 0x2E9 are second glyphs of a character, 0x4D5 and 0x4D6 are the
+    # arrow keys of the name entry, and 0x020 and 0x471 are not identified.
+    (0x0106, "村天気空雨花虫石本王"),
+    (0x0110, "音犬糸字車文夕力出入立見休正早引"),
+    (0x0120, "雲遠何夏家科歌画会海回貝絵外間顔"),
+    (0x0130, "汽記帰牛魚京教強玉近形計元原戸古"),
+    (0x0140, "午後語工光行考高広交黄合谷国黒今"),
+    (0x0150, "才作算思紙止市時寺自室社弱首秋春"),
+    (0x0160, "書少場色食心新親図数西声星晴切雪"),
+    (0x0170, "船前組走草多太体台池地知竹茶昼長"),
+    (0x0180, "鳥朝通弟店点電冬東刀当答頭道同読"),
+    (0x0190, "南馬買売麦半番父風分聞米歩母方北"),
+    (0x01A0, "毎妹明鳴毛門夜野友用曜来楽里理話"),
+    (0x01B0, "悪安暗意医育員院飲運泳駅園横屋温"),
+    (0x01C0, "化荷界開階角活寒感館岸岩起期客究"),
+    (0x01D0, "急級球宮去橋業局曲銀苦具君兄係軽"),
+    (0x01E0, "決血県研言庫湖公向幸港号根細祭仕"),
+    (0x01F0, "死使始指歯詩次事持式実者写主取守"),
+    (0x0200, "酒受終週集州拾習住重所暑助昭勝消"),
+    (0x0210, "商章乗植申身神深進世整線全送息族"),
+    (0x0221, "打待対第代題炭短着注柱帳調直追"),
+    (0x0230, "丁定庭鉄転都度投島湯登等動童内肉"),
+    (0x0240, "農波配畑発坂反板皮悲美鼻表氷病秒"),
+    (0x0250, "品負部服福物平返勉放万味命面問役"),
+    (0x0260, "薬油由遊有予葉様洋陽落流旅両緑礼"),
+    (0x0270, "列路和愛案衣以囲位委胃印英栄塩央"),
+    (0x0280, "億加貨課芽改械害覚各官関観完漢管"),
+    (0x0290, "願季喜旗器機希紀議求救給挙漁共協"),
+    (0x02A0, "鏡競極区郡軍景型芸結欠建健験固航"),
+    (0x02B0, "功候康告差菜最材昨刷察殺散産参残"),
+    (0x02C0, "士史司姉試氏辞失借種周宿順初唱照"),
+    (0x02D0, "焼省賞臣信真成清勢静席積節折説戦"),
+    (0x02E0, "選浅然争相倉想象速"),
+    (0x02EA, "続卒孫隊帯達"),
+    (0x02F0, "単談治置貯腸底停低的典伝徒努燈堂"),
+    (0x0300, "働毒熱念敗倍博飯飛費必筆票標不夫"),
+    (0x0310, "付府副粉兵別変辺便包法望牧末満脈"),
+    (0x0320, "民約勇要養浴利陸良料量輪類冷令例"),
+    (0x0330, "歴連練老労録圧移因永衛営液演往応"),
+    (0x0340, "恩仮果河過価快解格確額慣刊幹歓眼"),
+    (0x0350, "寄規基技義逆久旧居許興境均禁句群"),
+    (0x0360, "経件券険検絹限現減個故護厚講鉱効"),
+    (0x0370, "耕構混査際再災妻採在罪雑酸賛支示"),
+    (0x0380, "志師資似児識質舎謝授収修衆祝術述"),
+    (0x0390, "準序除承招証常情条状職性政精製制"),
+    (0x03A0, "責接設舌絶銭善祖素総造像増則測属"),
+    (0x03B0, "損貸退態団断張提程敵適統銅導特得"),
+    (0x03C0, "徳独任燃能破犯判版比非備俵評貧布"),
+    (0x03D0, "婦富武復複仏編弁保墓報豊防暴未務"),
+    (0x03E0, "無迷綿余預容率略留領異遺延可我革"),
+    (0x03F0, "拡勧貴疑供勤系敬兼権厳己誤皇済策"),
+    (0x0400, "至私視詞就従純処諸推是聖誠宣専創"),
+    (0x0410, "蔵俗存尊忠著賃展党討届難認納派否"),
+    (0x0420, "奮補盟訳欲律臨論"),
+    (0x0429, "土左右上下大中"),
+    (0x0430, "小目耳口手足人子女男先生学校年名"),
+    (0x0440, "赤青白"),
+    (0x0447, "一二三四五六七八九"),
+    (0x0450, "十百千円日月火水木金山川田森林町"),
+    (0x0460, "抜壊好邪冒影魔砂漠剣"),
+    (0x046B, "殊攻撃◎○"),
+    (0x0470, "∞"),
+    (0x0472, "浜彼夢閉頂爆弾危城段浮翁偽丈"),
+    (0x0480, "宝仲込戻諦源削廊割操装゛゜恐怖悔"),
+    (0x0490, "跡泣雷簡他伯乱姿甲没惜伸炎呼射織"),
+    (0x04A0, "援押忘姓昔羽昆項秩秘培竜潜幼賭誕"),
+    (0x04B0, "祈霊街溶殖若疲層歪突胞俺含映端彩"),
+    (0x04C0, "腕礎迎徴御施了遅鎖寿翼闘絡密耗換"),
+    (0x04D0, "塊爵雄賢獣"),
+    (0x04D7, "＋挑称－逃胸甘背値"),
+    (0x04E0, "傷違介払益途紹超捕獲輝蘇廻凍吹普"),
+    (0x04F0, "痺疾優較更／避晶磨剤砥"),
+    (0x05A7, "/.()+-"),                  # narrow marks, as on US
 )
 
 # ------------------------------------------------------- the control codes
@@ -321,7 +404,7 @@ def selftest():
 BASE = {"us": 0x8009D718, "jp": 0x8009BB38}     # the address of all overlays (docs/discs.md)
 EXE = {"us": "SLUS_007.34", "jp": "SLPS_015.14"}
 EXE_BASE = 0x80010000 - 0x800                   # the header of the exe is 0x800 bytes
-GRID = (("dm", "D_800AAF58", "D_800AAF64"), ("sm", "D_800DF5B4", "D_800DF5C0"))
+GRID = (("dm", "gNameGridPages", "D_800AAF64"), ("sm", "gNameGridPages", "D_800DF5C0"))
 
 
 class Image:
@@ -513,7 +596,8 @@ def check(version, tree):
     for name, grid, strings in GRID:
         image = images[name][side]
         if grid not in image.address or strings not in image.address:
-            print(f"{name}: SKIPPED: the symbols {grid} and {strings} are not in the ELF.")
+            failures.append(f"{name}: the symbols {grid} and {strings} are not both in the ELF. Build again, "
+                            "or correct GRID after a new name")
             continue
         good, bad = compare_grid(image, version, grid, strings)
         failures += bad
