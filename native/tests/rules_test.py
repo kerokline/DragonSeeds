@@ -3,18 +3,21 @@
 
     python3 native/tests/rules_test.py --version jp --program PROGRAM --disc CUE --out FOLDER [--ending]
 
-Each rule brings a thing of the US game to the JP game. For JP, the test plays the same buttons with no
+Most rules bring a thing of the US game to the JP game. For JP, the test plays the same buttons with no
 rule and with one rule, and it reads the RAM of the game from the state file (--state). Without the rule,
-the game must do what the JP disc does. For US, all rules together must change nothing: the two state files
-must be the same. --ending does the ending of the JP game only, because the way to it is long.
+the game must do what the JP disc does. For US, all rules together must change nothing in the menus: the two
+state files must be the same. One rule is for US: "trade-music". Its test removes a controller during the
+exchange of a trade, and measures the music after it. --ending does the ending of the JP game only, because the way to it is long.
 """
 import argparse
+import array
 import concurrent.futures
 import os
 import re
 import shutil
 import subprocess
 import sys
+import wave
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools", "native"))
@@ -23,6 +26,7 @@ import state  # noqa: E402
 
 LOGO, TITLE, DEMO = 0xD, 6, 5        # the low half of gDmModeState
 WAITS = range(0, 15, 3)
+MUSIC_SECONDS, QUIET, LOUD = 4, 50, 300        # the mean level of the samples at the end of the trade
 FIRST_LINE, LINES = 0x35, {0x35, 0x36, 0x37}     # of a lost title defense
 
 
@@ -74,13 +78,13 @@ class Test:
             self.bad += 1
             print(ascii(text))
 
-    def play(self, name, rules, buttons, first, players=(), change=()):
+    def play(self, name, rules, buttons, first, players=(), change=(), more=()):
         """Play the text BUTTONS. The result is the path of the state file, from the pass FIRST."""
         path = os.path.join(self.out, name)
         with open(path + ".txt", "w", encoding="utf-8", newline="\n") as f:
             f.write(buttons)
         options = ["--data", self.data, "--rules", rules, "--input", path + ".txt", "--state", path + ".state",
-                   "--state-passes", f"{first}-999999/1"]
+                   "--state-passes", f"{first}-999999/1", *more]
         for slot, player in enumerate(players, 1):
             card = f"{path}-{slot}.mcd"
             subprocess.run([sys.executable, card_make.__file__, "--version", self.args.version, "--player", str(player),
@@ -132,6 +136,50 @@ def us_test(t):
             data.append(f.read())
         os.remove(path)
     t.check("US: the rules change nothing", len(data[0]) > 100000 and data[0] == data[1])
+
+
+def level(path):
+    """The mean level of the last seconds of a WAV file."""
+    with wave.open(path, "rb") as f:
+        count = MUSIC_SECONDS * f.getframerate()
+        f.setpos(f.getnframes() - count)
+        samples = array.array("h", f.readframes(count))
+    return sum(map(abs, samples)) / len(samples)
+
+
+def trade_test(t):
+    """The exchange of a trade, with and without a pause, and with and without the rule."""
+    way = start_of("trade-us.txt", 1200)
+    # Player 2 loses the controller, connects it again, and goes on with START.
+    pause = "1201 - out\n1216 - -\n1260 - start\n1263 - -\n"
+
+    def play(name, rule, buttons):
+        path = os.path.join(t.out, name)
+        state_file = t.play(name, rule, way + buttons + "1900 end\n", 1900, (1, 2),
+                            more=("--wave", path + ".wav", "--sound-log", path + ".log"))
+        os.remove(state_file)
+        with open(path + ".log", encoding="utf-8") as f:
+            return path + ".wav", f.read()
+
+    runs = {(kind, rule): t.pool.submit(play, f"trade-{kind}-{rule}", rule, buttons)
+            for kind, buttons in (("plain", ""), ("pause", pause)) for rule in ("original", "trade-music")}
+    runs = {key: run.result() for key, run in runs.items()}
+    data = []
+    for rule in ("original", "trade-music"):
+        with open(runs["plain", rule][0], "rb") as f:
+            data.append(f.read())
+    t.check("US: with no pause, the rule does not change the sound of a trade",
+            len(data[0]) > 1000000 and data[0] == data[1])
+    levels = {key: level(path) for key, (path, _log) in runs.items()}
+    pauses = {key: log.count("SsSeqPause(") for key, (_path, log) in runs.items()}
+    t.check("US: the music plays after a trade with no pause", levels["plain", "original"] > LOUD, levels)
+    t.check("US: the controller pause comes in the exchange",
+            pauses["pause", "original"] == pauses["plain", "original"] + 1, pauses)
+    t.check("US: after a pause in the exchange there is no music", levels["pause", "original"] < QUIET, levels)
+    t.check("  with the rule, the music plays", levels["pause", "trade-music"] > LOUD, levels)
+    print("     levels:", {" ".join(key): round(value) for key, value in levels.items()})
+    for path, _log in runs.values():
+        os.remove(path)
 
 
 def jp_tests(t):
@@ -225,6 +273,7 @@ def main():
     t = Test(args)
     if args.version == "us":
         us_test(t)
+        trade_test(t)
     elif args.ending:
         ending_test(t)
     else:

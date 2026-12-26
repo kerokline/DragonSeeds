@@ -32,6 +32,7 @@ void Mem_Clear(void *, s32);
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_FadeBgm(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_PlaySe(s32 arg0);
+void SsSeqReplay(s16 arg0);
 void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                    s32 arg7, s32 arg8, s32 arg9, s32 argA, s32 argB, s32 argC);
@@ -241,6 +242,11 @@ void Trade_Exchange(void) {
         gTmSubStep.unk4++;
     case 13:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
+#ifndef VERSION_JP
+        /* The return from a pause does not start the music again, because its fade-out cleared bit 1 of
+           gSndActive. This starts it, and it does nothing to music that plays. */
+        RULE_DO(RULE_TRADE_MUSIC, SsSeqReplay(0););
+#endif
         Snd_FadeBgm(0, 0, 0x10E, 0x1E);
         gTmSubStep.unk4++;
     case 14:

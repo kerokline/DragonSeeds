@@ -590,7 +590,8 @@ static void RulesPage(void)
                      "better one in the two games:", gUiQuiet) + 4;
     y = Ui_TextLines(MARGIN, y, PAGE_WIDTH, "- You can skip the logo, the demo battle and the ending.", gUiText);
     y = Ui_TextLines(MARGIN, y, PAGE_WIDTH, "- A dragon that you catch in the forest has a correct rank.", gUiText);
-    y = Ui_TextLines(MARGIN, y, PAGE_WIDTH, "- A lost title defense has three possible result texts.", gUiText) + 4;
+    y = Ui_TextLines(MARGIN, y, PAGE_WIDTH, "- A lost title defense has three possible result texts.", gUiText);
+    y = Ui_TextLines(MARGIN, y, PAGE_WIDTH, "- US: a pause during a trade does not stop the music.", gUiText) + 4;
     Ui_TextLines(MARGIN, y, PAGE_WIDTH, "Without them, the game plays as it does on your disc. A change starts with "
                  "the next game.", gUiQuiet);
 }
