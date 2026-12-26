@@ -6,6 +6,7 @@
 | `disc.py compare A B [--all]` | Compares two discs file by file. The boot exes are paired by role. |
 | `disc.py extract DISC FILE... --out DIR` | Copies files off a disc. Use an ignored `DIR` (`build/`). |
 | `battle_files.py DISC [--out FILE] [--unpack DIR]` | Reads each file of `CD/` and `DT/`, and catalogs the models, motions, effects and pictures ([`docs/battle-files.md`](../docs/battle-files.md)). It stops at a byte that it cannot explain. Write the output to `build/` only. |
+| `dt_files.py COMMAND DISC` | Reads the picture archives of `DT/`: `ls`, `compare` (two discs, entry by entry), `unpack` (TIM and PNG files), `font`, and `prove` (the decoder against the matched C) ([`docs/dt-files.md`](../docs/dt-files.md)). Write the pictures to `build/` only. |
 | `check-game-data.sh [--staged \| --history REV]` | Rejects game data in git: each binary file, splat output, generated data files, and text that holds a dump. The rules are in `check_game_data.py`. CI runs it on each commit of the history. The pre-commit hook runs it on staged files. It exits with 2 if it could not check. |
 | `check_game_data_test.py` | The tests of the game-data check. They need no disc. |
 | `codegen_fingerprint.py FILE [--raw --base ADDR] [--start A --end B]` | Counts how global addresses and divisions are compiled, to tell PS1 compilers apart (`docs/toolchain.md`). |

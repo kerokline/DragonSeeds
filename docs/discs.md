@@ -213,8 +213,8 @@ inlines a helper: JP `JOB/VS.X` `0x800AD694` holds the body of US
 - The exe holds the glyph draw routines (US `0x8001B490`, `0x8001B7A4`),
   not text. Its ASCII strings are file paths and debug messages, and they
   are almost the same on both discs. Neither exe has Shift-JIS text.
-- 11 `DT/*.DAT` files and two `XA` streams also differ. The DT files are
-  compressed, so their contents are not measured yet.
+- 11 `DT/*.DAT` files and two `XA` streams also differ. The DT files hold
+  pictures, and many of them have words ([`dt-files.md`](dt-files.md)).
 
 The text tables are counted by a heuristic (the `classify` unit). The
 US count is exact. The JP count can include other data.
