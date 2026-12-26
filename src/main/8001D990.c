@@ -120,25 +120,25 @@ void OptMenu_SoundConfig(void) {
         j = gOptMenu.v[2] * 2;
         GsSortFastSprite(&gSprites[j + 1], &gOt0[gActiveBuffer], 1);
 #endif
-        if (D_800938A4 & 0x80008000) {
+        if (gOptMenuPadHeld & 0x80008000) {
             D990_V2(gOptMenu.v[2])--;
             if (D990_V2(gOptMenu.v[2]) < 0) {
                 D990_V2(gOptMenu.v[2]) = 0;
             }
         }
-        if (D_800938A4 & 0x20002000) {
+        if (gOptMenuPadHeld & 0x20002000) {
             D990_V2(gOptMenu.v[2])++;
             if (D990_V2(gOptMenu.v[2]) >= 0x80) {
                 D990_V2(gOptMenu.v[2]) = 0x7F;
             }
         }
-        if (D_800938A4 & 0x40004) {
+        if (gOptMenuPadHeld & 0x40004) {
             D990_V2(gOptMenu.v[2]) -= 2;
             if (D990_V2(gOptMenu.v[2]) < 0) {
                 D990_V2(gOptMenu.v[2]) = 0;
             }
         }
-        if (D_800938A4 & 0x80008) {
+        if (gOptMenuPadHeld & 0x80008) {
             D990_V2(gOptMenu.v[2]) += 2;
             if (D990_V2(gOptMenu.v[2]) >= 0x80) {
                 D990_V2(gOptMenu.v[2]) = 0x7F;

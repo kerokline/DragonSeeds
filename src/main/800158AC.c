@@ -199,7 +199,7 @@ s32 Cd_FindFile(CdlFILE *fp, u8 *path) {
         }
         n++;
     }
-    ARG = D_8008AA78;
+    ARG = gCdFileTablePtr;
     for (i = 0; i < n; i++) {
         *fp = Cd_FindTocEntry(dirs[i], i + 1, ARG_PTR);
         if (fp->pos.track == 0) {

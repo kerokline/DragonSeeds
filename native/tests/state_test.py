@@ -53,7 +53,7 @@ def main():
     library = base - 0x40               # after the last game object of the exe
     while any(o.address <= library < o.address + o.kind.size for o in schema["exe"]):
         library -= 4
-    packets, table, tables = at[state.PACKETS], at["D_80088718"], at["gOt0"]
+    packets, table, tables = at[state.PACKETS], at["gOt1Tags"], at["gOt0"]
     # One packet of 4 words, and one of 5.
     # After them, a word of an old packet has a high byte that looks like a tag.
     color = word(0x28808080)
@@ -70,20 +70,20 @@ def main():
         ("last-byte", {}, {at["gSave"] + size["gSave"] - 1: b"\1"}, None, ""),
         ("known", {}, {at["gXaPosition"]: word(9)}, 0, "1 objects with a known difference"),
         ("link-library", {table: link}, {table: word(library & 0xFFFFFF)}, 0, "memory of the library: 2"),
-        ("link-game", {table: link}, {table: word(packets & 0xFFFFFF)}, 1, "DIFF  exe D_80088718"),
+        ("link-game", {table: link}, {table: word(packets & 0xFFFFFF)}, 1, "DIFF  exe gOt1Tags"),
         ("pointer-library", {tables + 4: lost}, {tables + 4: word(library)}, 0, "memory of the library: 2"),
         ("pointer-game", {tables + 4: lost}, {tables + 4: word(table)}, 1, "DIFF  exe gOt0: .*org"),
         ("packet-tag", chain, {**chain, packets + 20: word(5 << 24 | 99) + color}, 0, "0 objects with a difference"),
-        ("packet-word", chain, {**chain, packets + 28: word(1)}, 1, "DIFF  exe D_8005B2F8"),
+        ("packet-word", chain, {**chain, packets + 28: word(1)}, 1, "DIFF  exe gPacketAreas"),
         ("packet-free-half", quad, {**quad, packets + 30: b"\1\2"}, 0, "0 objects with a difference"),
-        ("packet-texture", quad, {**quad, packets + 28: b"\1\2"}, 1, "DIFF  exe D_8005B2F8"),
-        ("packet-page", quad, {**quad, packets + 22: b"\1\2"}, 1, "DIFF  exe D_8005B2F8"),
+        ("packet-texture", quad, {**quad, packets + 28: b"\1\2"}, 1, "DIFF  exe gPacketAreas"),
+        ("packet-page", quad, {**quad, packets + 22: b"\1\2"}, 1, "DIFF  exe gPacketAreas"),
         ("packet-free-half-shaded", shaded, {**shaded, packets + 38: b"\1\2", packets + 50: b"\1\2"}, 0,
          "0 objects with a difference"),
-        ("packet-color-shaded", shaded, {**shaded, packets + 34: b"\1\2"}, 1, "DIFF  exe D_8005B2F8"),
+        ("packet-color-shaded", shaded, {**shaded, packets + 34: b"\1\2"}, 1, "DIFF  exe gPacketAreas"),
         ("packet-old-line", old_line, {**old_line, packets + 24: word(0x44000001)}, 0, "0 objects with a difference"),
         ("packet-old", chain, {**chain, packets + 52: word(1)}, 0, "0 objects with a difference"),
-        ("packet-length", chain, {**chain, packets + 20: word(6 << 24 | 2) + color}, 1, "DIFF  exe D_8005B2F8"),
+        ("packet-length", chain, {**chain, packets + 20: word(6 << 24 | 2) + color}, 1, "DIFF  exe gPacketAreas"),
     ]
     bad = 0
     # The pool of the effects: one packet, and its link differs. Then the count, the code and a color differ.

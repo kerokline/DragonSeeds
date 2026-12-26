@@ -85,7 +85,7 @@ void OptMenu_KeyConfig(void) {
     }
     i = gOptions.unk4[sel] >= 2;
     v = gOptions.unk4[sel] & 1;
-    Tex_SetSprite(D_800938B4 + i, &gSprites[0], 0, 0);
+    Tex_SetSprite(gOptMenuKeyTex + i, &gSprites[0], 0, 0);
     gSprites[0].x = D_80011B80[v].x;
     gSprites[0].y = D_80011B80[v].y;
     gSprites[0].w = D_80011B80[v].w;

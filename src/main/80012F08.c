@@ -124,7 +124,7 @@ void Game_Main(void) {
     /* REFACTOR(view): one store clears unk0 and unk2. */
     *(s32 *)&gFade.unk0 = 0;
     gFade.unk4 = 0x10;
-    D_800884E4 = 0;
+    gFadeLevel = 0;
     gFade.unk6 = 0;
     gFade.unk8 = 0x60000000;
     gFade.unkC = 0;
@@ -132,20 +132,20 @@ void Game_Main(void) {
     ExitCriticalSection();
     SetDispMask(0);
     gDrawBuffer = GsGetActiveBuff();
-    GsSortClear(D_80086350[0], D_80086350[1], D_80086350[2], &gOt0[gDrawBuffer]);
+    GsSortClear(gClearColor[0], gClearColor[1], gClearColor[2], &gOt0[gDrawBuffer]);
     DrawSync(0);
 #ifndef VERSION_JP
     n = 0x800;
 #endif
     GsDrawOt(&gOt0[gDrawBuffer]);
-    D_800884F0.attribute = 0x50000000;
-    D_800884F0.x = -0xA0;
-    D_800884F0.y = -0x78;
-    D_800884F0.w = 0x140;
-    D_800884F0.h = 0xF0;
-    D_800884F0.r = 0;
-    D_800884F0.g = 0;
-    D_800884F0.b = 0;
+    gFadeBox.attribute = 0x50000000;
+    gFadeBox.x = -0xA0;
+    gFadeBox.y = -0x78;
+    gFadeBox.w = 0x140;
+    gFadeBox.h = 0xF0;
+    gFadeBox.r = 0;
+    gFadeBox.g = 0;
+    gFadeBox.b = 0;
     Card_Init();
 #ifdef VERSION_JP
     n = 0x6C0;
@@ -202,32 +202,32 @@ void Game_Main(void) {
     gOptionSets[1].unk4[1] = 0;
     gOptionSets[1].unk4[2] = 0;
     gOptionSets[1].unk4[3] = 0;
-    D_8008A738.state = 0;
+    gPadPause.state = 0;
     gSoftReset = 0;
     gPadCheckMode = 0;
 #endif
     while (1) {
         GsSetRefView2(&gCamView);
         gDrawBuffer = gActiveBuffer;
-        GsClearOt(0, D_8008A84A, &gOt3[gActiveBuffer]);
+        GsClearOt(0, gOt3Point, &gOt3[gActiveBuffer]);
         GsClearOt(0, gOt2Point, &gOt2[gActiveBuffer]);
-        GsClearOt(0, D_8005ACAE, &gOt1[gActiveBuffer]);
-        GsClearOt(0, D_8005ACAC, &gOt0[gActiveBuffer]);
+        GsClearOt(0, gOt1Point, &gOt1[gActiveBuffer]);
+        GsClearOt(0, gOt0Point, &gOt0[gActiveBuffer]);
         GsSortOt(&gOt1[gActiveBuffer], &gOt0[gActiveBuffer]);
         GsSortOt(&gOt2[gActiveBuffer], &gOt0[gActiveBuffer]);
         GsSortOt(&gOt3[gActiveBuffer], &gOt0[gActiveBuffer]);
-        GsOUT_PACKET_P = D_8005B2F8[gActiveBuffer];
+        GsOUT_PACKET_P = gPacketAreas[gActiveBuffer];
         Pad_SetupVibration(0, gPadBuffers);
         Pad_SetupVibration(0x10, gPadBuffers + 0x22);
         Pad_Update(gPadBuffers, gPadBuffers + 0x22);
-        D_8005AC50[0] = gPadBuffers[1] >> 4;
-        D_8005AC50[1] = gPadBuffers[0x23] >> 4;
+        gPadTypes[0] = gPadBuffers[1] >> 4;
+        gPadTypes[1] = gPadBuffers[0x23] >> 4;
         Rng_Step();
 #ifndef VERSION_JP
         gPadPaused = Pad_DisconnectPause();
 #endif
-        D_8005AC3C = D_8005186C[gMode.s.unk0];
-        D_8005AC3C();
+        gModeFunc = D_8005186C[gMode.s.unk0];
+        gModeFunc();
         Load_DrawNowLoading();
         Fade_Update();
 #ifndef VERSION_JP
@@ -269,7 +269,7 @@ void Game_Main(void) {
             gSoundOptions.unk0[2] = 0x7F;
             gSoundOptions.unk0[3] = 0;
             gPadCheckMode = 0;
-            D_8008A738.state = 0;
+            gPadPause.state = 0;
             gSoftReset = 0;
         }
 #endif
@@ -290,20 +290,20 @@ void Game_Main(void) {
         }
         GsSwapDispBuff();
         if (gNormalSpeed != 0) {
-            GsSortClear(D_80086350[0], D_80086350[1], D_80086350[2], &gOt0[gDrawBuffer]);
+            GsSortClear(gClearColor[0], gClearColor[1], gClearColor[2], &gOt0[gDrawBuffer]);
         } else {
-            D_800884B0.attribute = 0x60000000;
-            D_800884B0.x = -0xA0;
-            D_800884B0.y = -0x78;
-            D_800884B0.w = 0x140;
-            D_800884B0.h = 0xF0;
-            D_800884B0.r = 0x40;
-            D_800884B0.g = 0x40;
-            D_800884B0.b = 0x40;
-            GsSortBoxFill(&D_800884B0, &gOt1[gDrawBuffer], 0x3FF);
+            gDimBox.attribute = 0x60000000;
+            gDimBox.x = -0xA0;
+            gDimBox.y = -0x78;
+            gDimBox.w = 0x140;
+            gDimBox.h = 0xF0;
+            gDimBox.r = 0x40;
+            gDimBox.g = 0x40;
+            gDimBox.b = 0x40;
+            GsSortBoxFill(&gDimBox, &gOt1[gDrawBuffer], 0x3FF);
         }
         GsDrawOt(&gOt0[gDrawBuffer]);
-        Gfx_SetScreenMode(D_80086440);
+        Gfx_SetScreenMode(gScreenMode);
     }
 }
 
@@ -314,80 +314,80 @@ void Game_Main(void) {
 void Gfx_InitDisplay(void) {
     D_8008A768 = 2;
     D_800884D4 = 0;
-    D_80086440 = 1;
-    D_80086488 = 0;
+    gScreenMode = 1;
+    gDispEnvOnly = 0;
     D_800884E0 = 0;
     D_8008A968[0] = 0;
     D_8008A978[0] = 0;
     D_8008A968[1] = 0;
     D_8008A978[1] = gScreenSizes[1].h;
-    D_8008A980[0] = 0;
-    D_8008A990[0] = 0;
-    D_8008A980[1] = 0;
-    D_8008A990[1] = gScreenSizes[1].h;
-    D_8008A828[0] = gScreenSizes[1].w;
-    D_8008A830[0] = gScreenSizes[1].h;
-    D_8008A828[1] = gScreenSizes[1].w;
-    D_8008A830[1] = gScreenSizes[1].h;
-    D_8008A838[0] = gScreenSizes[1].w;
-    D_8008A840[0] = gScreenSizes[1].h;
-    D_8008A838[1] = gScreenSizes[1].w;
-    D_8008A840[1] = gScreenSizes[1].h;
-    gScreenCenterX = D_8008A828[0] >> 1;
-    gScreenCenterY = D_8008A830[0] >> 1;
-    D_8005AC38 = D_8008A830[0] / 480;
-    GsInitGraph(D_8008A828[0], D_8008A830[0], D_8005AC38 + 4, 0, 0);
-    if (D_8005AC38 == 0) {
-        GsDefDispBuff(D_8008A980[1], D_8008A980[1], D_8008A980[0], D_8008A990[0]);
+    gDispX[0] = 0;
+    gDispY[0] = 0;
+    gDispX[1] = 0;
+    gDispY[1] = gScreenSizes[1].h;
+    gDrawWidths[0] = gScreenSizes[1].w;
+    gDrawHeights[0] = gScreenSizes[1].h;
+    gDrawWidths[1] = gScreenSizes[1].w;
+    gDrawHeights[1] = gScreenSizes[1].h;
+    gDispWidths[0] = gScreenSizes[1].w;
+    gDispHeights[0] = gScreenSizes[1].h;
+    gDispWidths[1] = gScreenSizes[1].w;
+    gDispHeights[1] = gScreenSizes[1].h;
+    gScreenCenterX = gDrawWidths[0] >> 1;
+    gScreenCenterY = gDrawHeights[0] >> 1;
+    gDisplayInterlaced = gDrawHeights[0] / 480;
+    GsInitGraph(gDrawWidths[0], gDrawHeights[0], gDisplayInterlaced + 4, 0, 0);
+    if (gDisplayInterlaced == 0) {
+        GsDefDispBuff(gDispX[1], gDispX[1], gDispX[0], gDispY[0]);
     } else {
-        GsDefDispBuff(D_8008A980[0], D_8008A980[0], D_8008A980[0], D_8008A990[0]);
+        GsDefDispBuff(gDispX[0], gDispX[0], gDispX[0], gDispY[0]);
     }
     GsInit3D();
     GsSetOrign(gScreenCenterX, gScreenCenterY);
     GsDRAWENV.dtd = 0;
-    D_80086350[0] = 0;
-    D_80086350[1] = 0;
-    D_80086350[2] = 0;
-    D_800884A8 = 1;
+    gClearColor[0] = 0;
+    gClearColor[1] = 0;
+    gClearColor[2] = 0;
+    gScreenModePending = 1;
 }
 
 /* US 0x80013844 */
 void Gfx_InitOts(void) {
     gOt0[0].length = 4;
-    gOt0[0].org = D_80088698[0];
+    gOt0[0].org = gOt0Tags[0];
     gOt0[1].length = 4;
-    gOt0[1].org = D_80088698[1];
+    gOt0[1].org = gOt0Tags[1];
     gOt1[0].length = 10;
-    gOt1[0].org = D_80088718[0];
+    gOt1[0].org = gOt1Tags[0];
     gOt1[1].length = 10;
-    gOt1[1].org = D_80088718[1];
+    gOt1[1].org = gOt1Tags[1];
     gOt2[0].length = 2;
-    gOt2[0].org = D_80086448[0];
+    gOt2[0].org = gOt2Tags[0];
     gOt2[1].length = 2;
-    gOt2[1].org = D_80086448[1];
+    gOt2[1].org = gOt2Tags[1];
     gOt3[0].length = 2;
-    gOt3[0].org = D_80086468[0];
+    gOt3[0].org = gOt3Tags[0];
     gOt3[1].length = 2;
-    gOt3[1].org = D_80086468[1];
-    D_8005ACAC = 0;
-    D_8005ACAE = 5;
+    gOt3[1].org = gOt3Tags[1];
+    gOt0Point = 0;
+    gOt1Point = 5;
     gOt2Point = 11;
-    D_8008A84A = 13;
-    GsSetWorkBase(D_8005B2F8[0]);
-    GsClearOt(0, D_8005ACAC, &gOt0[0]);
-    GsClearOt(0, D_8005ACAE, &gOt1[0]);
+    gOt3Point = 13;
+    GsSetWorkBase(gPacketAreas[0]);
+    GsClearOt(0, gOt0Point, &gOt0[0]);
+    GsClearOt(0, gOt1Point, &gOt1[0]);
     GsClearOt(0, gOt2Point, &gOt2[0]);
-    GsClearOt(0, D_8008A84A, &gOt3[0]);
-    GsSetWorkBase(D_8005B2F8[1]);
-    GsClearOt(0, D_8005ACAC, &gOt0[1]);
-    GsClearOt(0, D_8005ACAE, &gOt1[1]);
+    GsClearOt(0, gOt3Point, &gOt3[0]);
+    GsSetWorkBase(gPacketAreas[1]);
+    GsClearOt(0, gOt0Point, &gOt0[1]);
+    GsClearOt(0, gOt1Point, &gOt1[1]);
     GsClearOt(0, gOt2Point, &gOt2[1]);
-    GsClearOt(0, D_8008A84A, &gOt3[1]);
+    GsClearOt(0, gOt3Point, &gOt3[1]);
 }
 
 /* US 0x800139F8 */
 void Gfx_InitView(void) {
-    D_8008A788 = 1000;
+    gProjectionDistance = 1000;
     GsSetProjection(1000);
     gCamView.vpx = 0;
     gCamView.vpy = 0;
@@ -421,12 +421,12 @@ void Gfx_InitView(void) {
     GsSetFlatLight(2, &gLights[2]);
     GsSetAmbient(0x80, 0x80, 0x80);
     GsSetLightMode(0);
-    D_800884C8.dqa = -D_8008A788 * 64 * 100 / D_8008A788;
-    D_800884C8.dqb = 0x01400000;
-    D_800884C8.bfc = 0;
-    D_800884C8.gfc = 0;
-    D_800884C8.rfc = 0;
-    GsSetFogParam(&D_800884C8);
+    gFogParam.dqa = -gProjectionDistance * 64 * 100 / gProjectionDistance;
+    gFogParam.dqb = 0x01400000;
+    gFogParam.bfc = 0;
+    gFogParam.gfc = 0;
+    gFogParam.rfc = 0;
+    GsSetFogParam(&gFogParam);
 }
 
 /* US 0x80014BAC */
@@ -438,15 +438,15 @@ void Cd_Init(void) {
     gHostPresent = -1;
     D_80051938 = D_80010018;
     Host_IsPresent();
-    D_8008AA78 = D_800864A0;
-    Cd_ReadFileNoToc(D_8001002C, D_800864A0);
-    DsControl(1, 0, D_80086358);
-    if (D_80086358[0] & 0x10) {
+    gCdFileTablePtr = gCdFileTable;
+    Cd_ReadFileNoToc(D_8001002C, gCdFileTable);
+    DsControl(1, 0, gCdStatus);
+    if (gCdStatus[0] & 0x10) {
         while (DsSystemStatus() != 1) {
         }
     }
     r = DsGetToc(gCdToc);
-    D_8008A850 = r;
+    gCdTocResult = r;
     if (r == 0) {
         printf(D_80010038);
         DsControlB(9, 0, 0);
@@ -519,9 +519,9 @@ s32 Pad_DisconnectPause(void) {
     if (gNowLoading != 0) {
         goto done;
     }
-    D_8008A954++;
-    if (D_8005AC50[0] != 2 && D_8005AC50[0] != 4 && D_8005AC50[0] != 5 &&
-        D_8005AC50[0] != 7) {
+    gPadPauseFrames++;
+    if (gPadTypes[0] != 2 && gPadTypes[0] != 4 && gPadTypes[0] != 5 &&
+        gPadTypes[0] != 7) {
         bad[0] = 1;
     }
     if (gPadCheckMode == 1 || gPadCheckMode == 5 || gPadCheckMode == 6) {
@@ -532,8 +532,8 @@ s32 Pad_DisconnectPause(void) {
         x0 = 0x18;
         y0 = 0x50;
         count = 2;
-        if (D_8005AC50[1] != 2 && D_8005AC50[1] != 4 && D_8005AC50[1] != 5 &&
-            D_8005AC50[1] != 7) {
+        if (gPadTypes[1] != 2 && gPadTypes[1] != 4 && gPadTypes[1] != 5 &&
+            gPadTypes[1] != 7) {
             bad[1] = 1;
         }
 
@@ -541,79 +541,79 @@ s32 Pad_DisconnectPause(void) {
     if (bad[0] == 1 || bad[1] == 1) {
         anyBad = 1;
     }
-    if (bad[1] == 0 && D_80084338[1] != 0) {
+    if (bad[1] == 0 && gPadWasMissing[1] != 0) {
         if (bad[0] == 0) {
-            D_8008A738.padIndex = 1;
+            gPadPause.padIndex = 1;
         }
     }
-    if (bad[0] == 0 && D_80084338[0] != 0 && bad[1] == 0) {
-        D_8008A738.padIndex = 0;
+    if (bad[0] == 0 && gPadWasMissing[0] != 0 && bad[1] == 0) {
+        gPadPause.padIndex = 0;
     }
 
-    pressed = (gPad2Held ^ D_80086434) & gPad2Held;
-    D_8008A738.padIndex &= 1;
-    D_80086434 = gPad2Held;
-    p1 = (gPadHeld ^ D_80086430) & gPadHeld;
-    D_80086430 = gPadHeld;
-    if (D_8008A738.padIndex == 0) {
+    pressed = (gPad2Held ^ gPauseLastPad2) & gPad2Held;
+    gPadPause.padIndex &= 1;
+    gPauseLastPad2 = gPad2Held;
+    p1 = (gPadHeld ^ gPauseLastPad) & gPadHeld;
+    gPauseLastPad = gPadHeld;
+    if (gPadPause.padIndex == 0) {
         pressed = p1;
     }
-    D_80084338[0] = bad[0];
-    D_80084338[1] = bad[1];
+    gPadWasMissing[0] = bad[0];
+    gPadWasMissing[1] = bad[1];
 
-    switch (D_8008A738.state) {
+    switch (gPadPause.state) {
     case 0:
-        D_8008A738.cursor = 0;
-        D_8008A738.confirm = 1;
-        D_8008A738.state++;
+        gPadPause.cursor = 0;
+        gPadPause.confirm = 1;
+        gPadPause.state++;
     case 1:
         if (anyBad != 0) {
-            D_8008A738.state++;
+            gPadPause.state++;
         }
         break;
     case 2:
-        D_8008A738.state++;
+        gPadPause.state++;
     case 3:
         ret = 1;
         if (anyBad == 0) {
-            D_8008A738.state++;
+            gPadPause.state++;
         }
         break;
     case 4:
-        D_8008A738.cursor = 0;
-        D_8008A738.confirm = 1;
-        D_8008A738.state++;
+        gPadPause.cursor = 0;
+        gPadPause.confirm = 1;
+        gPadPause.state++;
     case 5:
         ret = 1;
         if (anyBad != 0) {
-            D_8008A738.state = 2;
+            gPadPause.state = 2;
         } else if (pressed & 0x5000) {
-            D_8008A738.cursor = (D_8008A738.cursor + 1) & 1;
+            gPadPause.cursor = (gPadPause.cursor + 1) & 1;
         } else if (pressed & 0x840) {
-            if (D_8008A738.cursor == 0) {
-                D_8008A738.state = 100;
+            if (gPadPause.cursor == 0) {
+                gPadPause.state = 100;
             } else {
-                D_8008A738.state++;
+                gPadPause.state++;
             }
         }
         break;
     case 6:
-        D_8008A738.cursor = 0;
-        D_8008A738.confirm = 1;
-        D_8008A738.state++;
+        gPadPause.cursor = 0;
+        gPadPause.confirm = 1;
+        gPadPause.state++;
     case 7:
         ret = 1;
         if (anyBad != 0) {
-            D_8008A738.state = 2;
+            gPadPause.state = 2;
         } else if (pressed & 0xA000) {
-            D_8008A738.confirm = (D_8008A738.confirm + 1) & 1;
+            gPadPause.confirm = (gPadPause.confirm + 1) & 1;
         } else if (pressed & 0x40) {
-            if (D_8008A738.confirm == 0) {
+            if (gPadPause.confirm == 0) {
                 gSoftReset = ret;
-                D_8005AC48 = 0;
-                D_8008A738.state = 100;
+                gPausedSounds = 0;
+                gPadPause.state = 100;
             } else {
-                D_8008A738.state = 4;
+                gPadPause.state = 4;
             }
         }
         break;
@@ -622,7 +622,7 @@ s32 Pad_DisconnectPause(void) {
         gPadPressed = 0;
         gPad2Repeat = 0;
         gPadRepeat = 0;
-        D_8008A738.state = 0;
+        gPadPause.state = 0;
         break;
     }
 
@@ -635,7 +635,7 @@ s32 Pad_DisconnectPause(void) {
         gPadRepeat = 0;
     }
 
-    switch (D_8008A738.state) {
+    switch (gPadPause.state) {
     case 2:
     case 3:
         for (i = 0; i < count; i++) {
@@ -643,27 +643,27 @@ s32 Pad_DisconnectPause(void) {
                 Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000,
                               x0 + i * 0x90 + 0x48, y0 + 0x30, 0x10, 0xC,
                               i * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
-                GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
+                GsSortSprite(&gPadPauseSprite, &gOt0[gActiveBuffer], 0);
                 Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, x0 + i * 0x90,
                               y0, 0x80, 0x40, 0, 0xA0, 0x390, 0x1EA);
-                GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
+                GsSortSprite(&gPadPauseSprite, &gOt0[gActiveBuffer], 0);
             }
         }
         break;
     case 4:
     case 5:
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x70, 0x54, 0x10, 0xC,
-                      D_8008A738.padIndex * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
+                      gPadPause.padIndex * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
+        GsSortSprite(&gPadPauseSprite, &gOt0[gActiveBuffer], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x80, 0x54, 0x10, 0xC,
                       0xF0, 0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
+        GsSortSprite(&gPadPauseSprite, &gOt0[gActiveBuffer], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x90, 0x54, 0x30, 0xC,
                       0x80, 0xB4, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
+        GsSortSprite(&gPadPauseSprite, &gOt0[gActiveBuffer], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x60, 0x50, 0x80, 0x14,
                       0x80, 0xA0, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
+        GsSortSprite(&gPadPauseSprite, &gOt0[gActiveBuffer], 0);
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
                 Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000,
@@ -671,45 +671,45 @@ s32 Pad_DisconnectPause(void) {
                               gPauseItemRects[i * 2 + j].w, gPauseItemRects[i * 2 + j].h,
                               gPauseItemRects[i * 2 + j].u, gPauseItemRects[i * 2 + j].v,
                               0x390, 0x1EA);
-                if (i == D_8008A738.cursor) {
+                if (i == gPadPause.cursor) {
                     s32 d;
-                    t = D_8008A954 << 3;
+                    t = gPadPauseFrames << 3;
                     low = t & 0xFF;
                     if (t & 0x80) {
                         d = 0x11F - low;
                     } else {
                         d = low + 0x20;
                     }
-                    D_8008A800.b = d;
-                    D_8008A800.g = d;
-                    D_8008A800.r = d;
+                    gPadPauseSprite.b = d;
+                    gPadPauseSprite.g = d;
+                    gPadPauseSprite.r = d;
                 } else {
-                    D_8008A800.b = 0x40;
-                    D_8008A800.g = 0x40;
-                    D_8008A800.r = 0x40;
+                    gPadPauseSprite.b = 0x40;
+                    gPadPauseSprite.g = 0x40;
+                    gPadPauseSprite.r = 0x40;
                 }
-                GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
+                GsSortSprite(&gPadPauseSprite, &gOt0[gActiveBuffer], 0);
             }
         }
         break;
     case 6:
     case 7:
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x70, 0x54, 0x10, 0xC,
-                      D_8008A738.padIndex * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
+                      gPadPause.padIndex * 16 + 0xD0, 0xCC, 0x390, 0x1EA);
+        GsSortSprite(&gPadPauseSprite, &gOt0[gActiveBuffer], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x80, 0x54, 0x10, 0xC,
                       0xF0, 0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
+        GsSortSprite(&gPadPauseSprite, &gOt0[gActiveBuffer], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x90, 0x54, 0x30, 0xC,
                       0x80, 0xB4, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
+        GsSortSprite(&gPadPauseSprite, &gOt0[gActiveBuffer], 0);
         Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x78, 0x68, 0x50, 0xC, 0x80,
                       0xCC, 0x390, 0x1EA);
-        GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
+        GsSortSprite(&gPadPauseSprite, &gOt0[gActiveBuffer], 0);
         for (i = 0, y0 = 0x50; i < 2; i++) {
             Pad_SetPauseSprite(0, 0x380, 0x1A0, 0x40000000, 0x60, y0, 0x80, 0x14,
                           0x80, 0xA0, 0x390, 0x1EA);
-            GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
+            GsSortSprite(&gPadPauseSprite, &gOt0[gActiveBuffer], 0);
             y0 += 0x14;
         }
         for (i = 0; i < 2; i++) {
@@ -719,24 +719,24 @@ s32 Pad_DisconnectPause(void) {
                               gPauseConfirmRects[i * 3 + j].w, gPauseConfirmRects[i * 3 + j].h,
                               gPauseConfirmRects[i * 3 + j].u, gPauseConfirmRects[i * 3 + j].v,
                               0x390, 0x1EA);
-                if (i == D_8008A738.confirm) {
+                if (i == gPadPause.confirm) {
                     s32 d;
-                    t = D_8008A954 << 3;
+                    t = gPadPauseFrames << 3;
                     low = t & 0xFF;
                     if (t & 0x80) {
                         d = 0x11F - low;
                     } else {
                         d = low + 0x20;
                     }
-                    D_8008A800.b = d;
-                    D_8008A800.g = d;
-                    D_8008A800.r = d;
+                    gPadPauseSprite.b = d;
+                    gPadPauseSprite.g = d;
+                    gPadPauseSprite.r = d;
                 } else {
-                    D_8008A800.b = 0x40;
-                    D_8008A800.g = 0x40;
-                    D_8008A800.r = 0x40;
+                    gPadPauseSprite.b = 0x40;
+                    gPadPauseSprite.g = 0x40;
+                    gPadPauseSprite.r = 0x40;
                 }
-                GsSortSprite(&D_8008A800, &gOt0[gActiveBuffer], 0);
+                GsSortSprite(&gPadPauseSprite, &gOt0[gActiveBuffer], 0);
             }
         }
         break;
@@ -751,12 +751,12 @@ done:
  * the D_8008A756 test after the switch: retail does this jump, and GCC
  * does not find it from an if/else. */
 void Fade_Update(void) {
-    GsBOXF *p = &D_800884F0;
+    GsBOXF *p = &gFadeBox;
     FadeState *f = &gFade;
 
     if (f->unk2 != 0) {
-        D_800884E4 = (u8)D_800884E4;
-        D_800884F0.attribute = f->unk8;
+        gFadeLevel = (u8)gFadeLevel;
+        gFadeBox.attribute = f->unk8;
         f->unk6 = 1;
         f->unk2 = 0;
         f->unk10 = 1;
@@ -774,22 +774,22 @@ void Fade_Update(void) {
             if (gPadPaused == 0)
 #endif
             {
-                D_800884E4 -= f->unk4;
+                gFadeLevel -= f->unk4;
             }
-            if (D_800884E4 <= 0) {
+            if (gFadeLevel <= 0) {
                 f->unk10 = 2;
-                D_800884E4 = 0;
+                gFadeLevel = 0;
             }
         } else {
 #ifndef VERSION_JP /* JP does not test gPadPaused. */
             if (gPadPaused == 0)
 #endif
             {
-                D_800884E4 += f->unk4;
+                gFadeLevel += f->unk4;
             }
-            if (D_800884E4 >= 0xFF) {
+            if (gFadeLevel >= 0xFF) {
                 f->unk10 = 2;
-                D_800884E4 = 0xFF;
+                gFadeLevel = 0xFF;
             }
         }
         break;
@@ -808,9 +808,9 @@ void Fade_Update(void) {
             return;
         }
     }
-    p->r = D_800884E4;
-    p->g = D_800884E4;
-    p->b = D_800884E4;
+    p->r = gFadeLevel;
+    p->g = gFadeLevel;
+    p->b = gFadeLevel;
     switch (D_8008A75C) {
     case 0:
         GsSortBoxFill(p, &gOt0[gDrawBuffer], 0);
@@ -873,56 +873,56 @@ void Pad_SetPauseSprite(s32 tp, s32 tx, s32 ty, s32 attribute, s32 x, s32 y,
     u16 t;
 
     t = GetTPage(tp, 0, tx, ty);
-    D_8008A800.attribute = attribute;
-    D_8008A800.tpage = t;
-    D_8008A800.r = 0x80;
-    D_8008A800.g = 0x80;
-    D_8008A800.b = 0x80;
-    D_8008A800.mx = 0;
-    D_8008A800.my = 0;
-    D_8008A800.scalex = 0x1000;
-    D_8008A800.scaley = 0x1000;
-    D_8008A800.rotate = 0;
-    D_8008A800.x = x - 0xA0;
-    D_8008A800.y = y - 0x78;
-    D_8008A800.w = w;
-    D_8008A800.h = h;
-    D_8008A800.u = u;
-    D_8008A800.v = v;
-    D_8008A800.cx = cx;
-    D_8008A800.cy = cy;
+    gPadPauseSprite.attribute = attribute;
+    gPadPauseSprite.tpage = t;
+    gPadPauseSprite.r = 0x80;
+    gPadPauseSprite.g = 0x80;
+    gPadPauseSprite.b = 0x80;
+    gPadPauseSprite.mx = 0;
+    gPadPauseSprite.my = 0;
+    gPadPauseSprite.scalex = 0x1000;
+    gPadPauseSprite.scaley = 0x1000;
+    gPadPauseSprite.rotate = 0;
+    gPadPauseSprite.x = x - 0xA0;
+    gPadPauseSprite.y = y - 0x78;
+    gPadPauseSprite.w = w;
+    gPadPauseSprite.h = h;
+    gPadPauseSprite.u = u;
+    gPadPauseSprite.v = v;
+    gPadPauseSprite.cx = cx;
+    gPadPauseSprite.cy = cy;
 }
 
 /* US 0x80014D7C */
 void Snd_UpdatePause(void) {
-    if (gPadPaused != D_8008A84C) {
+    if (gPadPaused != gPadWasPaused) {
         if (gPadPaused == 0) {
             printf(D_800100A0);
-            D_8005AC48 &= 3;
-            if (D_8005AC48 & 1) {
+            gPausedSounds &= 3;
+            if (gPausedSounds & 1) {
                 Snd_ResumeXa();
             }
-            if (D_8005AC48 & 2) {
+            if (gPausedSounds & 2) {
                 Snd_ResumeBgm(0);
             }
-            D_8005AC48 = 0;
+            gPausedSounds = 0;
         } else {
-            D_8005AC48 = gSndActive;
+            gPausedSounds = gSndActive;
             printf(D_800100B0);
             Snd_StopXa();
             Snd_PauseBgm(0);
             Snd_StopAllVoices();
         }
     }
-    D_8008A84C = gPadPaused;
+    gPadWasPaused = gPadPaused;
 }
 
 /* US 0x80014E48 */
 void Pad_OpenPauseMenu(s32 arg0) {
-    D_8008A738.confirm = 1;
-    D_8008A738.cursor = 0;
-    D_8008A738.state = 4;
-    D_8008A738.padIndex = arg0;
+    gPadPause.confirm = 1;
+    gPadPause.cursor = 0;
+    gPadPause.state = 4;
+    gPadPause.padIndex = arg0;
 }
 
 #endif

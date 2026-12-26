@@ -953,7 +953,7 @@ exe	.bss	unclear	-	0x8005AC58	-	0xD0	-	0	none	-	-	-	D_8005AC58_jp
 exe	.bss	library	-	0x8005FCEC	-	0x24	-	0	none	-	-	-	D_8005FCEC
 exe	.bss	unclear	-	0x800601BC	-	0x4	-	0	none	-	-	-	gUnused_800601BC_jp
 exe	.bss	unclear	-	0x800601D0	-	0x10	-	0	none	-	-	-	gUnused_800601D0_jp
-exe	.bss	game	-	0x80060200	-	0x4	-	0	one	u8	-	-	D_80060200_jp
+exe	.bss	game	-	0x80060200	-	0x4	-	0	one	u8	-	-	gShotDirY
 exe	.bss	library	-	0x80060258	-	0x8	-	0	none	-	-	-	D_80060258
 exe	.bss	unclear	-	0x80060328	-	0x20	-	0	none	-	-	-	gUnused_80060328_jp
 exe	.bss	library	-	0x800603C4	-	0x50	-	0	none	-	-	-	D_800603C4
@@ -967,7 +967,7 @@ exe	.bss	unclear	-	0x80095B70	-	0x8	-	0	none	-	-	-	gUnused_80095B70_jp
 exe	.bss	unclear	-	0x80095B88	-	0x10	-	0	none	-	-	-	gUnused_80095B88_jp
 exe	.bss	unclear	-	0x80097DD4	-	0x4	-	0	none	-	-	-	gUnused_80097DD4_jp
 exe	.bss	unclear	-	0x80097DE8	-	0x8	-	0	none	-	-	-	gUnused_80097DE8_jp
-exe	.bss	game	-	0x80097DF8	-	0x8	-	0	one	s32	-	-	D_80097DF8_jp
+exe	.bss	game	-	0x80097DF8	-	0x8	-	0	one	s32	-	-	gShotPathFrame
 exe	.bss	library	-	0x80098E00	-	0x2	-	0	none	-	-	-	D_80098E00
 exe	.bss	library	-	0x80098E04	-	0x4	-	0	none	-	-	-	D_80098E04
 exe	.bss	library	-	0x80098E3E	-	0x2	-	0	none	-	-	-	D_80098E3E

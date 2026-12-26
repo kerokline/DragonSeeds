@@ -149,7 +149,7 @@ s32 write(s32 fd, void *buf, s32 n);
 
 /* US 0x8001A6A8 */
 void Card_ResetProbe(void) {
-    D_800937B8 = 0;
+    gCardProbeStep = 0;
 }
 
 /* US 0x80017F34: a step of a three-state sequence for one port. The early
@@ -157,21 +157,21 @@ void Card_ResetProbe(void) {
 s32 Card_Probe(s32 port) {
     s32 ret = 0;
 
-    switch (D_800937B8) {
+    switch (gCardProbeStep) {
     case 0:
         if (Card_Sync() != -1) {
             break;
         }
         gCardPort[port].unk20[0] = 0;
         gCardRequest.unk0 = port;
-        D_800937B8++;
+        gCardProbeStep++;
         break;
     case 1:
         Card_Update(gCardRequest);
         if (gCardPort[port].unk20[0] == 0) {
             break;
         }
-        D_800937B8++;
+        gCardProbeStep++;
         break;
     case 2:
         Card_Update(gCardRequest);
@@ -221,7 +221,7 @@ void Card_Init(void) {
 
 /* US 0x8001A624 */
 s32 Card_Sync(void) {
-    return MemCardSync(1, &D_80093700, &D_800937BC);
+    return MemCardSync(1, &gCardCommand, &gCardResult);
 }
 
 /* US 0x80018218 */
@@ -234,7 +234,7 @@ s32 Card_Update(CardRequest name) {
     slot = name.unk0;
     ret = 0;
     chan = slot << 4;
-    switch (MemCardSync(1, &D_80093700, &D_800937BC)) {
+    switch (MemCardSync(1, &gCardCommand, &gCardResult)) {
     case 0:
         break;
     case -1:
@@ -329,10 +329,10 @@ s32 Card_Update(CardRequest name) {
         break;
     case 1:
         ret = 1;
-        switch (D_80093700) {
+        switch (gCardCommand) {
         case 1:
-            gCardPort[slot].unk0 = D_800937BC;
-            switch (D_800937BC) {
+            gCardPort[slot].unk0 = gCardResult;
+            switch (gCardResult) {
             case 0:
                 gCardPort[slot].unk20[0] = 1;
                 gCardPort[slot].unk20[2] = 0;
@@ -350,8 +350,8 @@ s32 Card_Update(CardRequest name) {
             break;
         case 2:
             gCardPort[slot].unk20[0] = 1;
-            gCardPort[slot].unk4 = D_800937BC;
-            if (D_800937BC == 0 || D_800937BC == 3) {
+            gCardPort[slot].unk4 = gCardResult;
+            if (gCardResult == 0 || gCardResult == 3) {
                 gCardPort[slot].unk18 = 0;
                 MemCardGetDirentry(chan, "*", &gCardDir[slot][0], &gCardPort[slot].unk18, 0, 15);
                 gCardPort[slot].unk20[2] = 0;
@@ -363,11 +363,11 @@ s32 Card_Update(CardRequest name) {
             break;
         case 3:
         case 5:
-            gCardPort[slot].unk8 = D_800937BC;
+            gCardPort[slot].unk8 = gCardResult;
             break;
         case 4:
         case 6:
-            gCardPort[slot].unkC = D_800937BC;
+            gCardPort[slot].unkC = gCardResult;
             break;
         }
         break;
@@ -394,7 +394,7 @@ void Snd_Init(void) {
     u8 *q;
 
     SsInit();
-    SsSetTableSize(D_80093708, 1, 1);
+    SsSetTableSize(gSeqTable, 1, 1);
     SsSetTickMode(1);
     SsStart2();
     gSoundOptions.unk0[0] = 0;
@@ -546,19 +546,19 @@ void Snd_LoadBgm(s32 idx) {
     base = PS1_ADDR(0x80160000);
     off = D_8016000C;
     Lzss_Decode(base + off, PS1_ADDR(0x801FC000), 0);
-    D_800922D8[3] = SsVabOpenHead(PS1_ADDR(0x801F8000), 3);
-    if (D_800922D8[3] < 0) {
-        D_80092154 = 1;
-        printf(D_80010B40, D_800922D8[3]);
+    gVabIds[3] = SsVabOpenHead(PS1_ADDR(0x801F8000), 3);
+    if (gVabIds[3] < 0) {
+        gSndLoadError = 1;
+        printf(D_80010B40, gVabIds[3]);
         return;
     }
-    if (SsVabTransBody(PS1_ADDR(0x80120000), D_800922D8[3]) != D_800922D8[3]) {
-        D_80092154 = 2;
+    if (SsVabTransBody(PS1_ADDR(0x80120000), gVabIds[3]) != gVabIds[3]) {
+        gSndLoadError = 2;
         printf(D_80010B50);
         return;
     }
     SsVabTransCompleted(1);
-    gSeqIds[3] = SsSeqOpen(PS1_ADDR(0x801FC000), D_800922D8[3]);
+    gSeqIds[3] = SsSeqOpen(PS1_ADDR(0x801FC000), gVabIds[3]);
     SsSeqSetVol(gSeqIds[3], gSoundOptions.unk0[1], gSoundOptions.unk0[1]);
     gVabOpen[3] = 1;
     gSeqOpen[3] = 1;
@@ -582,14 +582,14 @@ void Snd_LoadSeBank(s32 id, s32 ch) {
     }
     File_Load(D_80051B9C[id][0], D_80051E74[ch]);
     File_Load(D_80051B9C[id][1], D_80051E84[ch]);
-    r = D_800922D8[ch] = SsVabOpenHead(D_80051E74[ch], D_80051E94[ch]);
+    r = gVabIds[ch] = SsVabOpenHead(D_80051E74[ch], D_80051E94[ch]);
     if (r < 0) {
-        D_80092154 = 1;
+        gSndLoadError = 1;
         printf(D_80010B60, r);
         return;
     }
-    if (SsVabTransBody(D_80051E84[ch], r) != D_800922D8[ch]) {
-        D_80092154 = 2;
+    if (SsVabTransBody(D_80051E84[ch], r) != gVabIds[ch]) {
+        gSndLoadError = 2;
         printf(D_80010B6C);
         return;
     }
@@ -612,7 +612,7 @@ void Snd_Unload(s32 mask) {
             }
             if (gVabOpen[i + 1] != 0) {
                 gVabOpen[i + 1] = 0;
-                SsVabClose(D_800922D8[i + 1]);
+                SsVabClose(gVabIds[i + 1]);
             }
             gSndLoaded[i + 1].a = -1;
             gSndLoaded[i + 1].b = -1;
@@ -628,21 +628,21 @@ s32 Snd_PlayXa(s32 arg) {
     s32 track;
     s32 pos;
 
-    D_800931F0 = (arg >> 16) & 0xF;
-    D_80091DEC = (arg >> 20) & 1;
+    gXaChannel = (arg >> 16) & 0xF;
+    gXaLoop = (arg >> 20) & 1;
     gXaDone = 0;
     track = arg & 0xFFFF;
-    D_8005AC40[0] = 0xC8;
-    DsCommand(0xE, D_8005AC40, 0, -1);
+    gXaCdMode[0] = 0xC8;
+    DsCommand(0xE, gXaCdMode, 0, -1);
     if (Cd_FindFile(&file, D_80051D64[track]) == 0) {
         ret = 1;
     } else {
         param[0] = 1;
-        param[1] = D_800931F0;
+        param[1] = gXaChannel;
         DsControl(0xD, param, 0);
         pos = DsPosToInt(&file.pos);
         gXaStart = pos;
-        gXaEnd = pos + D_80051D74[track][D_800931F0];
+        gXaEnd = pos + D_80051D74[track][gXaChannel];
         gXaPosition = pos;
         gXaVolume.val1 = 0;
         gXaVolume.val3 = 0;
@@ -663,7 +663,7 @@ s32 Snd_UpdateXa(void) {
 
     if (gXaDone == 0 && (gFrameCount & 0x1F) == 0) {
         if (gXaPosition > gXaEnd || gXaPosition < gXaStart - 300) {
-            if (D_80091DEC != 0) {
+            if (gXaLoop != 0) {
                 gXaVolume.val0 = 0;
                 gXaVolume.val1 = 0;
                 gXaVolume.val2 = 0;
@@ -711,8 +711,8 @@ void Snd_StopXa(void) {
     gXaVolume.val2 = 0;
     gXaVolume.val3 = 0;
     DsMix(&gXaVolume);
-    D_8005AC40[0] = 0xC8;
-    DsCommand(9, D_8005AC40, 0, -1);
+    gXaCdMode[0] = 0xC8;
+    DsCommand(9, gXaCdMode, 0, -1);
     DsFlush();
 #ifndef VERSION_JP
     gSndActive &= 2;
@@ -726,8 +726,8 @@ void Snd_ResumeXa(void) {
     gXaVolume.val0 = gSoundOptions.unk0[1] * 90 / 127;
     gXaVolume.val2 = gSoundOptions.unk0[1] * 90 / 127;
     DsMix(&gXaVolume);
-    D_8005AC40[0] = 0xC8;
-    DsCommand(0x1B, D_8005AC40, 0, -1);
+    gXaCdMode[0] = 0xC8;
+    DsCommand(0x1B, gXaCdMode, 0, -1);
 #ifndef VERSION_JP
     gSndActive |= 1; /* JP does not set this flag. */
 #endif
@@ -1176,8 +1176,8 @@ void Model_LinkObjects(s32 pl, s32 hide0, s32 hide2) {
     }
     i = 0;
     cnt = D_80051EF4[pl][2];
-    D_80092068[pl] = cnt;
-    for (; i < D_80092068[pl]; i++) {
+    gModelObjCounts[pl] = cnt;
+    for (; i < gModelObjCounts[pl]; i++) {
         gModelObjs[pl][i].attribute &= 0x7FFFFFFF;
     }
     p = D_80051F04[pl];
@@ -1352,9 +1352,9 @@ void Coord_SetRotation(void *r, GsCOORDINATE2 *c) {
 
 /* US 0x8001ACAC */
 void Menu_ResetChoiceBox(s32 arg0) {
-    D_80092148.idx = 0;
-    D_80092148.state = arg0;
-    D_80092148.unk8 = 0;
+    gChoiceBox.idx = 0;
+    gChoiceBox.state = arg0;
+    gChoiceBox.unk8 = 0;
 }
 
 /* US 0x8001A1E4: Sprite_Set and Box_Set are inlined. */
@@ -1368,22 +1368,22 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
 
     cur = -1;
     ret = 0;
-    switch (D_80092148.state) {
+    switch (gChoiceBox.state) {
     case 0:
-        D_80092148.idx = 0;
-        D_80092148.state = 1;
+        gChoiceBox.idx = 0;
+        gChoiceBox.state = 1;
     case 1:
-        scale = D_800522AC[D_80092148.idx].scale;
-        h = D_800522AC[D_80092148.idx].h;
+        scale = D_800522AC[gChoiceBox.idx].scale;
+        h = D_800522AC[gChoiceBox.idx].h;
         yoff = 10 - (h - 4) / 2;
 #ifndef VERSION_JP /* JP does not test gPadPaused. */
         if (gPadPaused == 0)
 #endif
         {
-            D_80092148.idx++;
+            gChoiceBox.idx++;
         }
-        if (D_80092148.idx >= 9) {
-            D_80092148.state = 100;
+        if (gChoiceBox.idx >= 9) {
+            gChoiceBox.state = 100;
         }
         break;
     default:
@@ -1415,6 +1415,6 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
         gBoxes[2].y = i * 24 + 0x3A + yoff;
         GsSortBoxFill(&gBoxes[2], &gOt0[gActiveBuffer], 1);
     }
-    D_80092148.unk8 = ret;
+    gChoiceBox.unk8 = ret;
     return ret;
 }
