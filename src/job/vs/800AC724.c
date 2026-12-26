@@ -24,8 +24,6 @@ void Fx_InitWaitParts(s32 arg0, u8 *arg1) {
     s32 n;
     s32 m;
     PrimFT4 *p;
-    s32 t;
-    PrimFT4 **tbl;
 
     gFxReadPtr = (u16 *)(arg1 + 0xAE);
     n = *gFxReadPtr++;
@@ -33,23 +31,12 @@ void Fx_InitWaitParts(s32 arg0, u8 *arg1) {
     for (j = 0; j < (s16)n; j++) {
         Fx_ReadUv(j);
     }
-    i = 0;
-    m = (s16)n;
-#ifdef VERSION_JP
-    /* JP shifts the row before the goto loop, and loads the table in it. */
-    t = (arg0 << 16) >> 15;
-#define AC724_ROW(j) ((PrimFT4 **)D_800EC7F8)[t + i][j]
-#else
-    tbl = (PrimFT4 **)D_800EC7F8; /* REFACTOR(view): the table as flat rows of PrimFT4. */
-    t = arg0 << 16;
-#define AC724_ROW(j) tbl[(t >> 15) + i][j]
-#endif
-loop:
-    /* REFACTOR(weight): loop-depth weight for the inner loop without invariant motion, as in 0x800AC548 */
-    do {
+    for (i = 0; i < 2; i++) {
         for (j = 0; j < 50; j++) {
-            AC724_ROW(j).tag = 0x09000000;
-            p = &AC724_ROW(j);
+            /* Set in the loop, as in Fx_InitShotPartsMedium. */
+            m = (s16)n;
+            D_800EC7F8[(s16)arg0 * 2 + i][j].tag = 0x09000000;
+            p = (PrimFT4 *)&D_800EC7F8[(s16)arg0 * 2 + i][j];
             p->rgbc0 = 0x2E808080;
             k = j - j / m * n;
             gFxCurPrim = p;
@@ -58,9 +45,5 @@ loop:
             p->uv2 = gFxUvList[k].unk[6] + (gFxUvList[k].unk[7] << 8);
             p->uv3 = gFxUvList[k].unk[8] + (gFxUvList[k].unk[9] << 8);
         }
-    } while (0);
-    i++;
-    if (i < 2) {
-        goto loop;
     }
 }

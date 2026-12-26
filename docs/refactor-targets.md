@@ -36,14 +36,10 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/SM.X` | `0x800A4D80` | `src/job/sm/800A4D80.c:371` | An empty `do { } while (0);` after a call, as in `0x800A32D4`. Both discs need it. Rounds 8 and 9. |
 | `JOB/SM.X` | `0x800BCF50` | `src/job/sm/800BCF50.c:64` | Two levels around `i = 0;`. They put `i` in `s1` before the `kx` giv of the panel loop. The JP twin needs it: one level gives 134 differences. Not measured as necessary on US. Round 9. |
 | `JOB/SM.X` | `0x800B8558` | `src/job/sm/800B8558.c:39` | `do { i = 0; } while (0);` raises `i` above `total`. `i` has 7 references and needs 8. About 35 plain forms did not match. |
-| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:28` | Raises `mask` above `j` |
-| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:59` | Around `k++;` after a call. The loop notes keep the increment after the `jal`. |
-| `JOB/VS.X` | `0x800AC548` | `src/job/vs/800AC548.c:40` | `do { i = 0; } while (0);` raises `i` above `n` |
-| `JOB/VS.X` | `0x800AC548` | `src/job/vs/800AC548.c:51` | Around the inner loop. It adds loop depth with no invariant motion. |
+| `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:22` | Raises `mask` above `j` |
 | `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:102` | `do { k = i << 2; } while (0);` raises the scaled index above `w` in local allocation |
 | `JOB/CM.X` | `0x8009F43C` | `src/job/cm/8009F43C.c:42` | `do { total = 0; } while (0);` gives `total` one more reference. It then ranks between `i` and `arg0`, and gets `s2`. Round 5. |
 | `JOB/CM.X` | `0x8009F43C` | `src/job/cm/8009F43C.c:68` | A dead `n = i;`. It is not a block, but it has the weight tag. It makes the last use of `i` later than that of `total`, so cse2 keeps `i` in the loop entry test. 24 statement orders without it did not match. Round 5. |
-| `JOB/VS.X` | `0x800AC724` | `src/job/vs/800AC724.c:48` | Around the inner loop, as in `0x800AC548`. It adds loop depth with no invariant motion. About 24 plain forms did not match. Round 5. |
 | `JOB/VS.X` | `0x800C276C` | `src/job/vs/800C276C.c:47` | A union `y` of an `s32` and a `POLY_FT4 *`. It is not a block, but it has the weight tag. Retail keeps the strip x offset and the sprite pointer of the last loop in one register (`s4`), so one object must hold both. Two plain locals give 10 differences. Round 10. |
 | `JOB/VS.X` | `0x800C276C` (JP) | `src/job/vs/800C276C.c:26` | The macro `ARENA_ROW(n)` has no tag. On JP it is a statement expression that puts the row address `D_800EE660[n]` in a local. On US it is the plain index, and the JP form gives 444 there. The JP compiler must see each row sum as a value of its own before it adds the column. Find one source form for both discs. Round 15. |
 | `JOB/VS.X` | `0x800B7C54` | `src/job/vs/800B7C54.c:141` | `do { c = 0x26808080; } while (0);`. The loop notes keep the colour constant before `z` in sched1. It is a schedule barrier, not a count change. Round 5. |
@@ -131,7 +127,6 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 | `JOB/VS.X` | `Battle_EndTwoPlayerWin` `0x800BE254` | `src/job/vs/800BE254.c:25` | `BattleResult` gives words 6 and 7 of `gBattleCtx` as a member array. The plain index adds two instructions. |
 | `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:147` | Reads `gBattleSetup` as an array of `s16` |
 | `JOB/VS.X` | `0x800C0264` (JP) | `src/job/vs/800C0264.c:51`, `:63` | A cast without `const` reads `D_8009D778`. With the plain index, JP moves the load over the stores. US uses the plain index. |
-| `JOB/VS.X` | `0x800AC724` | `src/job/vs/800AC724.c:43` (US arm; the JP arm has the same cast in a macro, `:41`) | A cast reads `D_800EC7F8` as flat rows of `PrimFT4`, with an index past its 4 declared rows |
 | `JOB/VS.X` | `0x800AF0EC` | `src/job/vs/800AF0EC.c:110` | A cast reads the `void *` table `D_800CB650` as rows of `POLY_FT3` |
 | `JOB/DM.X`, `JOB/SM.X` (US) | 8 functions | `src/job/dm/800A35B4.c`; `src/job/sm/800A32D4.c`, `800A4D80.c`, `800A82FC.c`, `800AAFC0.c`, `800ADF18.c`, `800B5EDC.c`, `800B8EF0.c` | `D_80092150` is a second name for `D_80092148.unk8`. The code matches with the member, but the US link of these overlays has no symbol for `D_80092148`. |
 | `JOB/TM.X`, `JOB/VM.X` (US) | 4 functions | The files that use `D_800863AC` | The same condition: a second name for `gSession[].unk4C` |
@@ -151,7 +146,6 @@ function does not. Measured in JP rounds 4 to 14, JP disc.
 | `JOB/DM.X` | `0x800A5D00` (JP `0x800A3FD0`) | `src/job/dm/800A5D00.c:112` | weight | Three empty loops raise the count of `i`, so that it gets `s1` |
 | `JOB/DM.X` | `0x800A5D00` | `src/job/dm/800A5D00.c:210` | weight, count | Two empty loops and a split statement for the same `i` |
 | `JOB/SM.X` | `0x800BF310` (JP `0x800BD32C`) | `src/job/sm/800BF310.c:27` | count | A copy of `arg0` to a local puts it in `s2` |
-| `JOB/VS.X` | `0x800AC548` (JP `0x800AA3A8`) | `src/job/vs/800AC548.c:45` | count | A shifted copy of `arg0` before the loop keeps the `sll` out of the loop |
 | `JOB/SM.X` | `0x800D1F18` (JP `0x800CF88C`) | `src/job/sm/800D1F18.c:233` | volatile | A volatile read of `gBreedNameCategory` in the first category loop. Seven plain forms did not match. Round 6. |
 | `JOB/SM.X` | `0x800C1D68` (JP `0x800BF694`) | `src/job/sm/800C1D68.c:171` | count | A block local `s16 on = D_8010D29C;` stops the jump threading past the second test. A `volatile` read gave `lhu`. Round 7. |
 | `JOB/VM.X` | `0x8009E290` (JP `0x8009C718`) | `src/job/vm/8009E290.c:780` | count | `(o = arg1 * 4, p = gCardPanels, ...)` (`gCardPanels` is `0x800AB290`) sets the order of expand: the index shift comes before the base address. Round 8. |
@@ -183,12 +177,10 @@ address and an integer.
 ## Pointers as integers
 
 The seam rule is: never cast a pointer through `u32` or `s32`
-([`PLAN.md`](PLAN.md), section 4). One function bends it, with the type
-`sptr`. Remove the row when a pointer form matches.
-
-| Image | Function | File and line | What it does |
-|---|---|---|---|
-| `JOB/SM.X` | US `0x800ADDCC` | `src/job/sm/800ADDCC.c:16` | The US arm holds the addresses of `gWagerSpecies` and `gWagerSpeciesTypes` as `sptr`. Retail adds each address as the second operand of an `addu`. About 50 pointer forms did not match, and the best one left 3 rows different. The JP arm uses pointers. |
+([`PLAN.md`](PLAN.md), section 4). No matching function bends it now. Round 16
+found array forms for the last two, `Wager_PickOpponents` and
+`Tournament_DrawPanel` ([`matching.md`](matching.md), round 16). If a new
+function must bend the rule, use the type `sptr` and add a table here.
 
 ## Other forms to look at again
 
