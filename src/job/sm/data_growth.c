@@ -7,11 +7,11 @@
 #include "disc_data.h"
 
 /* An empty name. NameEntry_Reset copies it. */
-DISC_CONST NameString D_8009E050 DISC_INIT(D_8009E050, STRING);
-DISC_CONST char D_8009E070[7] DISC_INIT(D_8009E070, STRING);
-DISC_CONST char D_8009E078[8] DISC_INIT(D_8009E078, STRING);
-DISC_CONST char D_8009E080[8] DISC_INIT(D_8009E080, STRING);
-DISC_CONST char D_8009E088[20] DISC_INIT(D_8009E088, STRING);
-DISC_CONST char D_8009E09C[19] DISC_INIT(D_8009E09C, STRING);
-DISC_CONST char D_8009E0B0[12] DISC_INIT(D_8009E0B0, STRING);
-DISC_CONST char D_8009E0BC[9] DISC_INIT(D_8009E0BC, STRING);
+DISC_CONST NameString gBlankNameString DISC_INIT(gBlankNameString, STRING);
+DISC_CONST char gGrowthAgeDebugFormat[7] DISC_INIT(gGrowthAgeDebugFormat, STRING);
+DISC_CONST char gGrowthPath0DebugText[8] DISC_INIT(gGrowthPath0DebugText, STRING);
+DISC_CONST char gGrowthPath3DebugText[8] DISC_INIT(gGrowthPath3DebugText, STRING);
+DISC_CONST char gGrowthOddsDebugFormat[20] DISC_INIT(gGrowthOddsDebugFormat, STRING);
+DISC_CONST char gGrowthDepartEndDebugText[19] DISC_INIT(gGrowthDepartEndDebugText, STRING);
+DISC_CONST char gGrowthDepartStageDebugText[12] DISC_INIT(gGrowthDepartStageDebugText, STRING);
+DISC_CONST char gGrowthAttackUpDebugText[9] DISC_INIT(gGrowthAttackUpDebugText, STRING);

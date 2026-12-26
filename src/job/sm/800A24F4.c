@@ -46,7 +46,7 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
                 Text_SetGlyphStyle(0, LOW_R, LOW_G, LOW_B, 0, 0, 0x1000, 0x1000, 0);
             }
             for (j = 0; j < HEAD_COLS; j++) {
-                Text_DrawGlyph(D_800E47B8[i][j], arg1 + 8 + j * HEAD_W, arg2 + 0x18 + i * 16, 3);
+                Text_DrawGlyph(gGearLabels[i][j], arg1 + 8 + j * HEAD_W, arg2 + 0x18 + i * 16, 3);
             }
         }
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -54,7 +54,7 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
             if (i >= 6) {
                 Text_SetGlyphStyle(0, LOW_R, LOW_G, LOW_B, 0, 0, 0x1000, 0x1000, 0);
             }
-            Text_DrawGlyph(D_800E4848[i], arg1 + 0x88, arg2 + 0x18 + i * 16, 3);
+            Text_DrawGlyph(gGearUnits[i], arg1 + 0x88, arg2 + 0x18 + i * 16, 3);
         }
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         i = gSave[0].unk320[arg0].gear[0].unk0;
@@ -69,7 +69,7 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
             }
         } else {
             for (j = 0; j < NONE_COLS; j++) {
-                Text_DrawGlyph(D_800E4E78[j], arg1 + 8 + j * NAME_W, arg2 + 8, 3);
+                Text_DrawGlyph(gGearNoneText[j], arg1 + 8 + j * NAME_W, arg2 + 8, 3);
             }
             i = 100;
         }
@@ -97,7 +97,7 @@ void Dragon_DrawGearPanel(s32 arg0, s32 arg1, s32 arg2) {
             }
         } else {
             for (j = 0; j < NONE_COLS; j++) {
-                Text_DrawGlyph(D_800E4E78[j], arg1 + 8 + j * NAME_W, arg2 + 0x38, 3);
+                Text_DrawGlyph(gGearNoneText[j], arg1 + 8 + j * NAME_W, arg2 + 0x38, 3);
             }
             i = 78;
         }

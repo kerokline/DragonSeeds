@@ -58,7 +58,7 @@ void SpecialTraining_Run(void) {
         SpecialGame_Reset();
         SpecialGame_Init();
         Dlg_ResetText();
-        File_Load(D_8009FD74, PS1_ADDR(0x80160000));
+        File_Load(gSpecialTrainingEffectsFile, PS1_ADDR(0x80160000));
         SpecialGame_LoadEffect();
         if (gFade.unk6 != 0) {
             gSmScene.s.unk2 = 0;
@@ -73,7 +73,7 @@ void SpecialTraining_Run(void) {
             if (ST_UNPAUSED) {
                 gMiniGame.unk20++;
             }
-            Dlg_DrawText(D_8010C1D4, 8, 0xAC, -1, -1);
+            Dlg_DrawText(gSpecialStartText, 8, 0xAC, -1, -1);
             if (gMiniGame.unk16 < 0xA0) {
                 if (ST_UNPAUSED) {
                     gMiniGame.unk16 += 5;
@@ -85,7 +85,7 @@ void SpecialTraining_Run(void) {
                     gSpecialGameState = 1;
                 }
             }
-            Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[(u32)gMiniGame.unk8 % 30], 0x38);
+            Portrait_Draw(gMiniGame.unk16, -0x68, gMiniGameQuietFaces[(u32)gMiniGame.unk8 % 30], 0x38);
             SpecialGame_DrawTextBox();
             SpecialGame_DrawTiles();
             if ((u32)gMiniGame.unk20 >= ST_HELP_WAIT || gDlgTextDone != 0) {
@@ -140,13 +140,13 @@ void SpecialTraining_Run(void) {
         case 2:
             switch (gTileCells[3]) {
             case 0:
-                Dlg_DrawText(D_8010C944, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gSpecialPickRedText, 8, 0xAC, -1, -1);
                 break;
             case 1:
-                Dlg_DrawText(D_8010C9DC, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gSpecialPickBlueText, 8, 0xAC, -1, -1);
                 break;
             case 2:
-                Dlg_DrawText(D_8010CA74, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gSpecialPickYellowText, 8, 0xAC, -1, -1);
                 break;
             }
             if (gDlgTextDone != 0) {
@@ -468,9 +468,9 @@ void SpecialTraining_Run(void) {
                 gMiniGame.unk16 -= 10;
             }
             if (gDlgTextDone != 0) {
-                Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[(u32)gMiniGame.unk8 % 30], 0x38);
+                Portrait_Draw(gMiniGame.unk16, -0x68, gMiniGameQuietFaces[(u32)gMiniGame.unk8 % 30], 0x38);
             } else {
-                Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CF58[(u32)gMiniGame.unk8 % 30], 0x38);
+                Portrait_Draw(gMiniGame.unk16, -0x68, gMiniGameTalkFaces[(u32)gMiniGame.unk8 % 30], 0x38);
             }
             if (gDlgTextDone != 0 && gMiniGame.unk0 < 3) {
                 if (gPadPressed & ST_PAD_NEXT) {
@@ -487,13 +487,13 @@ void SpecialTraining_Run(void) {
             if (gMiniGame.unk16 == -8) {
                 switch (gTileCells[5]) {
                 case 0:
-                    Dlg_DrawText(D_8010C26C, 8, 0xAC, -1, -1);
+                    Dlg_DrawText(gSpecialRight0Text, 8, 0xAC, -1, -1);
                     break;
                 case 1:
-                    Dlg_DrawText(D_8010C304, 8, 0xAC, -1, -1);
+                    Dlg_DrawText(gSpecialRight1Text, 8, 0xAC, -1, -1);
                     break;
                 case 2:
-                    Dlg_DrawText(D_8010C39C, 8, 0xAC, -1, -1);
+                    Dlg_DrawText(gSpecialRight2Text, 8, 0xAC, -1, -1);
                     break;
                 }
             }
@@ -505,9 +505,9 @@ void SpecialTraining_Run(void) {
                 gMiniGame.unk16 -= 10;
             }
             if (gDlgTextDone != 0) {
-                Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[(u32)gMiniGame.unk8 % 30], 0x38);
+                Portrait_Draw(gMiniGame.unk16, -0x68, gMiniGameQuietFaces[(u32)gMiniGame.unk8 % 30], 0x38);
             } else {
-                Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CF58[(u32)gMiniGame.unk8 % 30], 0x38);
+                Portrait_Draw(gMiniGame.unk16, -0x68, gMiniGameTalkFaces[(u32)gMiniGame.unk8 % 30], 0x38);
             }
             if (gDlgTextDone != 0 && gMiniGame.unk0 < 3) {
                 if (gPadPressed & ST_PAD_NEXT) {
@@ -524,13 +524,13 @@ void SpecialTraining_Run(void) {
             if (gMiniGame.unk16 == -8) {
                 switch (gTileCells[5]) {
                 case 0:
-                    Dlg_DrawText(D_8010C434, 8, 0xAC, -1, -1);
+                    Dlg_DrawText(gSpecialWrong0Text, 8, 0xAC, -1, -1);
                     break;
                 case 1:
-                    Dlg_DrawText(D_8010C4CC, 8, 0xAC, -1, -1);
+                    Dlg_DrawText(gSpecialWrong1Text, 8, 0xAC, -1, -1);
                     break;
                 case 2:
-                    Dlg_DrawText(D_8010C564, 8, 0xAC, -1, -1);
+                    Dlg_DrawText(gSpecialWrong2Text, 8, 0xAC, -1, -1);
                     break;
                 }
             }
@@ -544,35 +544,35 @@ void SpecialTraining_Run(void) {
             }
             if (gTrainingClassTable[gSave[0].unk320[0].stage[1] % 3][gSave[0].unk320[0].stage[0]] == 6 || gSave[0].unk320[0].kind == 2 ||
                 gSave[0].unk320[0].unk46 == 0x3E7) {
-                Dlg_DrawText(D_8010CB0C, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMiniGameMaxedText, 8, 0xAC, -1, -1);
             } else {
                 switch ((u16)gMiniGame.unk4) {
                 case 0:
                     gMiniGame.unk14 = 0;
-                    Dlg_DrawText(D_8010C5FC, 8, 0xAC, -1, -1);
+                    Dlg_DrawText(gSpecialGain0Text, 8, 0xAC, -1, -1);
                     Dlg_DrawPageIconIfMore(0);
                     break;
                 case 1:
                     gMiniGame.unk14 = 5;
-                    Dlg_DrawText(D_8010C708, 8, 0xAC, -1, -1);
+                    Dlg_DrawText(gSpecialGain5Text, 8, 0xAC, -1, -1);
                     Dlg_DrawPageIconIfMore(0);
                     break;
                 case 2:
                     gMiniGame.unk14 = 10;
-                    Dlg_DrawText(D_8010C7A0, 8, 0xAC, -1, -1);
+                    Dlg_DrawText(gSpecialGain10Text, 8, 0xAC, -1, -1);
                     Dlg_DrawPageIconIfMore(0);
                     break;
                 case 3:
                     gMiniGame.unk14 = 20;
-                    Dlg_DrawText(D_8010C838, 8, 0xAC, -1, -1);
+                    Dlg_DrawText(gSpecialGain20Text, 8, 0xAC, -1, -1);
                     Dlg_DrawPageIconIfMore(0);
                     break;
                 }
             }
             if (gDlgTextDone != 0 || gDlgTextHasMore != 0) {
-                Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[(u32)gMiniGame.unk8 % 30], 0x38);
+                Portrait_Draw(gMiniGame.unk16, -0x68, gMiniGameQuietFaces[(u32)gMiniGame.unk8 % 30], 0x38);
             } else {
-                Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CF58[(u32)gMiniGame.unk8 % 30], 0x38);
+                Portrait_Draw(gMiniGame.unk16, -0x68, gMiniGameTalkFaces[(u32)gMiniGame.unk8 % 30], 0x38);
             }
             if (gDlgTextDone != 0 && (gPadPressed & ST_PAD_NEXT)) {
                 Fade_Start(0x10001, 0x20, 0x50000000, 0);
@@ -594,7 +594,7 @@ void SpecialTraining_Run(void) {
                 Dragon_ApplyGrowth(1, 0, 0, 1, 0, 0, 0);
                 gSmScene.w = 0x10001;
             }
-            Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[(u32)gMiniGame.unk8 % 30], 0x38);
+            Portrait_Draw(gMiniGame.unk16, -0x68, gMiniGameQuietFaces[(u32)gMiniGame.unk8 % 30], 0x38);
             SpecialGame_DrawTiles();
             SpecialGame_DrawTotal();
             break;

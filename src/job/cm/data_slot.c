@@ -7,5 +7,5 @@
 #include "disc_data.h"
 
 #ifdef VERSION_JP
-DISC_CONST char D_8009BB6C_jp[8] DISC_INIT(D_8009BB6C_jp, STRING);
+DISC_CONST char gTeamSlotFormat[8] DISC_INIT(gTeamSlotFormat, STRING);
 #endif

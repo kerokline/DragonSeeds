@@ -33,5 +33,5 @@ void NameEntry_Reset(void) {
     for (i = BUF_LEN - 1; i >= 0; i--) {
         gNameEntryText[i] = 0;
     }
-    D_8010D1A0 = D_8009E050;
+    gNameEntryString = gBlankNameString;
 }

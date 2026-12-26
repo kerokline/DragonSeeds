@@ -37,5 +37,5 @@ void Wager_PickOpponents(void) {
         gWagerOpponents[j].b2 = gWagerSpeciesTypes[k][r + 1];
         gWagerOpponents[j].b3 = Rng_Range(2);
     }
-    printf(D_8009DCB0);
+    printf(gWagerPickedDebugText);
 }

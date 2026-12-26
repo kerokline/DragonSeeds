@@ -64,7 +64,7 @@ void MuscleTraining_Run(void) {
             MuscleGame_ClearRound();
         }
         gMiniGame.unk18++;
-        Dlg_DrawText(D_8010AE68, 8, 0xAC, -1, -1);
+        Dlg_DrawText(gMuscleIntroText, 8, 0xAC, -1, -1);
         if (gMiniGame.unk16 < 0xA0) {
             gMiniGame.unk16 += 5;
         }
@@ -147,10 +147,10 @@ void MuscleTraining_Run(void) {
         }
         if (gDlgTextDone != 0 || gDlgTextHasMore != 0) {
             Portrait_Draw(gMiniGame.unk16, -0x68,
-                          D_8010CFD0[gMiniGame.unk8 % 30], 0x38);
+                          gMiniGameQuietFaces[gMiniGame.unk8 % 30], 0x38);
         } else {
             Portrait_Draw(gMiniGame.unk16, -0x68,
-                          D_8010CF58[gMiniGame.unk8 % 60], 0x38);
+                          gMiniGameTalkFaces[gMiniGame.unk8 % 60], 0x38);
         }
         if ((gDlgTextState.unk10 >= 2 && gMiniGame.unk18 >= 0x2C) ||
             gDlgTextDone != 0) {
@@ -163,7 +163,7 @@ void MuscleTraining_Run(void) {
         MuscleGame_DrawBackground();
         break;
     case 3:
-        Dlg_DrawText(D_8010AFE4, 8, 0xAC, -1, -1);
+        Dlg_DrawText(gMuscleReadyText, 8, 0xAC, -1, -1);
         if ((gPadPressed & 0x40) && gDlgTextDone != 0) {
             Snd_PlaySe(4);
             Dlg_ResetText();
@@ -181,7 +181,7 @@ void MuscleTraining_Run(void) {
         break;
     case 4:
         gMiniGame.unk20++;
-        Dlg_DrawText(D_8010C0C8, 8, 0xAC, -1, -1);
+        Dlg_DrawText(gMuscleStartText, 8, 0xAC, -1, -1);
         if (gMuscleCoverSprites[0].y >= -0x5E) {
             gMuscleCoverSprites[0].y -= 0xC;
             gMuscleCoverSprites[1].y -= 0xC;
@@ -376,33 +376,33 @@ void MuscleTraining_Run(void) {
         }
         if (gTrainingClassTable[gSave[0].unk320[0].stage[1] % 3][gSave[0].unk320[0].stage[0]] == 6 ||
             gSave[0].unk320[0].kind == 2 || gSave[0].unk320[0].unk42 == 0x3E7) {
-            Dlg_DrawText(D_8010CB0C, 8, 0xAC, -1, -1);
+            Dlg_DrawText(gMiniGameMaxedText, 8, 0xAC, -1, -1);
         } else if (gMiniGame.unk16 == -8) {
             switch (gMiniGame.unk14) {
-                MT_DLG_CASE(0, D_8010B07C)
-                MT_DLG_CASE(3, D_8010B114)
-                MT_DLG_CASE(5, D_8010B220)
-                MT_DLG_CASE(6, D_8010B32C)
-                MT_DLG_CASE(8, D_8010B438)
-                MT_DLG_CASE(9, D_8010B544)
-                MT_DLG_CASE(10, D_8010B650)
-                MT_DLG_CASE(11, D_8010B75C)
-                MT_DLG_CASE(13, D_8010B868)
-                MT_DLG_CASE(15, D_8010B974)
-                MT_DLG_CASE(16, D_8010BA80)
-                MT_DLG_CASE(18, D_8010BB8C)
-                MT_DLG_CASE(20, D_8010BC98)
-                MT_DLG_CASE(23, D_8010BDA4)
-                MT_DLG_CASE(25, D_8010BEB0)
-                MT_DLG_CASE(30, D_8010BFBC)
+                MT_DLG_CASE(0, gMuscleGain0Text)
+                MT_DLG_CASE(3, gMuscleGain3Text)
+                MT_DLG_CASE(5, gMuscleGain5Text)
+                MT_DLG_CASE(6, gMuscleGain6Text)
+                MT_DLG_CASE(8, gMuscleGain8Text)
+                MT_DLG_CASE(9, gMuscleGain9Text)
+                MT_DLG_CASE(10, gMuscleGain10Text)
+                MT_DLG_CASE(11, gMuscleGain11Text)
+                MT_DLG_CASE(13, gMuscleGain13Text)
+                MT_DLG_CASE(15, gMuscleGain15Text)
+                MT_DLG_CASE(16, gMuscleGain16Text)
+                MT_DLG_CASE(18, gMuscleGain18Text)
+                MT_DLG_CASE(20, gMuscleGain20Text)
+                MT_DLG_CASE(23, gMuscleGain23Text)
+                MT_DLG_CASE(25, gMuscleGain25Text)
+                MT_DLG_CASE(30, gMuscleGain30Text)
             }
         }
         if (gDlgTextDone != 0 || gDlgTextHasMore != 0) {
             Portrait_Draw(gMiniGame.unk16, -0x68,
-                          D_8010CFD0[gMiniGame.unk8 % 30], 0x38);
+                          gMiniGameQuietFaces[gMiniGame.unk8 % 30], 0x38);
         } else {
             Portrait_Draw(gMiniGame.unk16, -0x68,
-                          D_8010CF58[gMiniGame.unk8 % 30], 0x38);
+                          gMiniGameTalkFaces[gMiniGame.unk8 % 30], 0x38);
         }
         if (gDlgTextDone != 0 && (gPadPressed & 0x60)) {
             Fade_Start(0x10001, 0x20, 0x50000000, 0);
@@ -425,7 +425,7 @@ void MuscleTraining_Run(void) {
             Dragon_ApplyGrowth(1, 0, 0, 1, 0, 0, 0);
             gSmScene.w = 0x10001;
         }
-        Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[gMiniGame.unk8 % 30],
+        Portrait_Draw(gMiniGame.unk16, -0x68, gMiniGameQuietFaces[gMiniGame.unk8 % 30],
                       0x38);
         MuscleGame_StepFlames();
         MuscleGame_DrawCandles();
@@ -448,7 +448,7 @@ void MuscleTraining_Run(void) {
         if (gFade.unk6 != 0) {
             gSmScene.s.unk2 = 0;
         }
-        D_8010DB70 = 0;
+        gMuscleTextPage = 0;
         Sprite_Init(&gDlgNextIconSprite, 0, 0x1C, 0, 0, 0x380, 0x1E4);
         gDlgNextIconSprite.w = 8;
         gDlgNextIconSprite.h = 8;
@@ -466,7 +466,7 @@ void MuscleTraining_Run(void) {
         if (gPadPaused == 0) {
             gMiniGame.unk18++;
         }
-        Dlg_DrawText(D_8010AE68, 8, 0xAC, -1, -1);
+        Dlg_DrawText(gMuscleIntroText, 8, 0xAC, -1, -1);
         if (gDlgTextHasMore != 0) {
             Dlg_DrawPageIcon(4);
         }
@@ -561,17 +561,17 @@ void MuscleTraining_Run(void) {
         }
         if (gDlgTextDone != 0 || gDlgTextHasMore != 0) {
             Portrait_Draw(gMiniGame.unk16, -0x68,
-                          D_8010CFD0[gMiniGame.unk8 % 30], 0x38);
+                          gMiniGameQuietFaces[gMiniGame.unk8 % 30], 0x38);
         } else {
             Portrait_Draw(gMiniGame.unk16, -0x68,
-                          D_8010CF58[gMiniGame.unk8 % 60], 0x38);
+                          gMiniGameTalkFaces[gMiniGame.unk8 % 60], 0x38);
         }
-        if (D_8010DB70 == 2 && (gMiniGame.unk18 >= 0x10 || gDlgTextDone != 0)) {
+        if (gMuscleTextPage == 2 && (gMiniGame.unk18 >= 0x10 || gDlgTextDone != 0)) {
             MuscleGame_DrawConfirmIcon();
         }
         if ((gPadPressed & 0x80) && gDlgTextHasMore != 0) {
             gMiniGame.unk18 = 0;
-            D_8010DB70++;
+            gMuscleTextPage++;
         }
         MuscleGame_DrawTarget();
         MuscleGame_SetDigits();
@@ -580,9 +580,9 @@ void MuscleTraining_Run(void) {
         MuscleGame_DrawBackground();
         break;
     case 3:
-        D_8010DB70 = 0;
+        gMuscleTextPage = 0;
         gMiniGame.unk18 = 0;
-        Dlg_DrawText(D_8010AFE4, 8, 0xAC, -1, -1);
+        Dlg_DrawText(gMuscleReadyText, 8, 0xAC, -1, -1);
         if (gDlgTextDone != 0 || gDlgTextHasMore != 0) {
             Dlg_DrawPageIcon(4);
         }
@@ -605,7 +605,7 @@ void MuscleTraining_Run(void) {
         if (gPadPaused == 0) {
             gMiniGame.unk20++;
         }
-        Dlg_DrawText(D_8010C0C8, 8, 0xAC, -1, -1);
+        Dlg_DrawText(gMuscleStartText, 8, 0xAC, -1, -1);
         if (gDlgTextHasMore != 0) {
             Dlg_DrawPageIcon(4);
         }
@@ -621,7 +621,7 @@ void MuscleTraining_Run(void) {
                 gMuscleGameState = 1;
             }
         }
-        if (D_8010DB70 == 0) {
+        if (gMuscleTextPage == 0) {
             if (gMiniGame.unk20 >= 0x16 || gDlgTextHasMore != 0) {
                 gMiniGameButtonIcons[0].x = -0x48;
                 gMiniGameButtonIcons[0].y = 0x36;
@@ -636,7 +636,7 @@ void MuscleTraining_Run(void) {
         }
         if (gDlgTextHasMore != 0 && (gPadPressed & 0x80)) {
             gMiniGame.unk20 = 0;
-            D_8010DB70++;
+            gMuscleTextPage++;
         }
         MuscleGame_StepFlames();
         MuscleGame_DrawCandles();
@@ -645,7 +645,7 @@ void MuscleTraining_Run(void) {
         MuscleGame_DrawBackground();
         break;
     case 1:
-        D_8010DB70 = 0;
+        gMuscleTextPage = 0;
         MuscleGame_DrawCover();
         MuscleGame_DrawTarget();
         MuscleGame_DrawBackground();
@@ -818,56 +818,56 @@ void MuscleTraining_Run(void) {
         }
         if (gTrainingClassTable[gSave[0].unk320[0].stage[1] % 3][gSave[0].unk320[0].stage[0]] == 6 ||
             gSave[0].unk320[0].kind == 2 || gSave[0].unk320[0].unk42 == 0x3E7) {
-            Dlg_DrawText(D_8010CB0C, 8, 0xAC, -1, -1);
+            Dlg_DrawText(gMiniGameMaxedText, 8, 0xAC, -1, -1);
         } else if (gMiniGame.unk16 == -8) {
             switch (gMiniGame.unk14) {
             case 0:
-                Dlg_DrawText(D_8010B07C, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain0Text, 8, 0xAC, -1, -1);
                 break;
             case 3:
-                Dlg_DrawText(D_8010B114, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain3Text, 8, 0xAC, -1, -1);
                 break;
             case 5:
-                Dlg_DrawText(D_8010B220, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain5Text, 8, 0xAC, -1, -1);
                 break;
             case 6:
-                Dlg_DrawText(D_8010B32C, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain6Text, 8, 0xAC, -1, -1);
                 break;
             case 8:
-                Dlg_DrawText(D_8010B438, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain8Text, 8, 0xAC, -1, -1);
                 break;
             case 9:
-                Dlg_DrawText(D_8010B544, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain9Text, 8, 0xAC, -1, -1);
                 break;
             case 10:
-                Dlg_DrawText(D_8010B650, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain10Text, 8, 0xAC, -1, -1);
                 break;
             case 11:
-                Dlg_DrawText(D_8010B75C, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain11Text, 8, 0xAC, -1, -1);
                 break;
             case 13:
-                Dlg_DrawText(D_8010B868, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain13Text, 8, 0xAC, -1, -1);
                 break;
             case 15:
-                Dlg_DrawText(D_8010B974, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain15Text, 8, 0xAC, -1, -1);
                 break;
             case 16:
-                Dlg_DrawText(D_8010BA80, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain16Text, 8, 0xAC, -1, -1);
                 break;
             case 18:
-                Dlg_DrawText(D_8010BB8C, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain18Text, 8, 0xAC, -1, -1);
                 break;
             case 20:
-                Dlg_DrawText(D_8010BC98, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain20Text, 8, 0xAC, -1, -1);
                 break;
             case 23:
-                Dlg_DrawText(D_8010BDA4, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain23Text, 8, 0xAC, -1, -1);
                 break;
             case 25:
-                Dlg_DrawText(D_8010BEB0, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain25Text, 8, 0xAC, -1, -1);
                 break;
             case 30:
-                Dlg_DrawText(D_8010BFBC, 8, 0xAC, -1, -1);
+                Dlg_DrawText(gMuscleGain30Text, 8, 0xAC, -1, -1);
                 break;
             }
         }
@@ -876,10 +876,10 @@ void MuscleTraining_Run(void) {
         }
         if (gDlgTextDone != 0 || gDlgTextHasMore != 0) {
             Portrait_Draw(gMiniGame.unk16, -0x68,
-                          D_8010CFD0[gMiniGame.unk8 % 30], 0x38);
+                          gMiniGameQuietFaces[gMiniGame.unk8 % 30], 0x38);
         } else {
             Portrait_Draw(gMiniGame.unk16, -0x68,
-                          D_8010CF58[gMiniGame.unk8 % 30], 0x38);
+                          gMiniGameTalkFaces[gMiniGame.unk8 % 30], 0x38);
         }
         if (gDlgTextDone != 0 && (gPadPressed & 0x80)) {
             Fade_Start(0x10001, 0x20, 0x50000000, 0);
@@ -902,7 +902,7 @@ void MuscleTraining_Run(void) {
             Dragon_ApplyGrowth(1, 0, 0, 1, 0, 0, 0);
             gSmScene.w = 0x10001;
         }
-        Portrait_Draw(gMiniGame.unk16, -0x68, D_8010CFD0[gMiniGame.unk8 % 30],
+        Portrait_Draw(gMiniGame.unk16, -0x68, gMiniGameQuietFaces[gMiniGame.unk8 % 30],
                       0x38);
         MuscleGame_StepFlames();
         MuscleGame_DrawCandles();

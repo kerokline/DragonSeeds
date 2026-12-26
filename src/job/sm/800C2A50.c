@@ -43,17 +43,17 @@ void WeaponShop_AskEquip(void) {
     if (gWeaponShopStep < 0) {
         gWeaponShopStep &= 0x7FFFFFFF;
         if (gWeaponShopSale != 0) {
-            D_8010D2B8 = 0.8f;
+            gWeaponEquipRate = 0.8f;
         } else {
-            D_8010D2B8 = 1.0f;
+            gWeaponEquipRate = 1.0f;
         }
         switch (gShopGearKind & 1) {
         case 0:
             have = gSave[0].unk224;
             tv = gShopWeaponStats[idx = (gShopWeaponStock[gShopStockList][gShopGearIndex] +
                                    gShopRowStarts[0][gShopStockList]) * 2].price;
-            if (have >= tv * D_8010D2B8) {
-                gSave[0].unk224 = have - tv * D_8010D2B8;
+            if (have >= tv * gWeaponEquipRate) {
+                gSave[0].unk224 = have - tv * gWeaponEquipRate;
                 Snd_PlaySe(9);
                 gWeaponPaid = 1;
                 if (gSave[0].unk320[0].kind != 0) {
@@ -77,8 +77,8 @@ void WeaponShop_AskEquip(void) {
             tv = gShopReflectorStats[idx = (gShopReflectorStock[gShopStockList][gShopGearIndex] +
                                    gShopRowStarts[1][gShopStockList]) * 2].price;
 #endif
-            if (have >= tv * D_8010D2B8) {
-                gSave[0].unk224 = have - tv * D_8010D2B8;
+            if (have >= tv * gWeaponEquipRate) {
+                gSave[0].unk224 = have - tv * gWeaponEquipRate;
                 Snd_PlaySe(9);
                 gWeaponPaid = 1;
                 if (gSave[0].unk320[0].kind != 0) {

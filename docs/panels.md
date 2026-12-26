@@ -113,7 +113,7 @@ which places the window (as in `WeaponShop_OldGear`,
 
 1. The price factor is 1.0. When `gWeaponShopSale` is not 0 it is 0.8
    (`0x800C426C`). `WeaponShop_Greet` sets `gWeaponShopSale` to 1 with one
-   event line, and `WeaponShop_Buy` uses the same factor (`D_8010D2B0`).
+   event line, and `WeaponShop_Buy` uses the same factor (`gWeaponBuyRate`).
    So the shop sells at 20% off after that line.
 2. `gShopGearKind & 1` (`gShopGearKind` is `0x800F874D`) selects the list: 0
    weapons, 1 reflectors.
@@ -297,7 +297,7 @@ their names: their purpose is not read well enough.
   "12 differences from a match" spot named in the brief. It looks like
   `if (i == 0 && !d0) skip; if (i == 1 && !d1 && !d0) skip; ...`.
 - Callees: `Sprite_Set`, `GsSortSprite`, `Num_SplitDigits`.
-- Globals: `D_800F0B54` (`u8 [][4]`), `gTournamentClassPlaces`, `gOpponentNamePlaces`,
+- Globals: `gTournamentPanelRects` (`u8 [][4]`), `gTournamentClassPlaces`, `gOpponentNamePlaces`,
   `gBattleCtx`, `D_8010D244`, `D_8010D230`, `D_80092224` (`Unk24`).
 
 ### WeaponShop_DrawStock `0x800C4228`

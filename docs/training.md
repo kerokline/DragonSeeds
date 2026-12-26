@@ -468,9 +468,9 @@ line shows when SPECIAL is 999.
   separate symbols today; the save block as `u8 gSave[]` with the
   record at `+0x320`; `s32 gBattleCtx[13]`; `s16 gBattleSetup[6]`;
   `GsSPRITE gSprites[]` (fields `x`, `y`, `u`, `v`, `cy`, `mx`, `my`,
-  `scaley` of elements 2 and 3); `u8 gTrainingMapPos[16][2]`; `u16 *D_800F4C28[16]`
+  `scaley` of elements 2 and 3); `u8 gTrainingMapPos[16][2]`; `u16 *gTrainingGreetTexts[16]`
   and the other line tables as pointer arrays; `s32 gTrainingFees[6]`;
-  `u8 D_800F6D64[3][4]`.
+  `u8 gTrainingMenuUv[3][4]`.
 - Start from: `Home_Run` (`0x800A2C80`) and `ForestFarewell_Run`
   (`0x800B88F8`) for the step and sub-step `switch` and the fade calls;
   `WeaponShop_Greet` and the other matched `_Run` steps for the
@@ -507,8 +507,8 @@ line shows when SPECIAL is 999.
   `Snd_FadeBgm`, `Dragon_ApplyGrowth`.
 - Globals: `UnkAE40 gMiniGame` (`sm.h`), but the code also uses the fields
   as the separate symbols `D_8010AE44`, `D_8010AE4E`, `D_8010AE54`,
-  `D_8010AE58`, `D_8010AE60`. `s32 gMuscleGameState`. `u8 D_8010DB70` (help
-  page). `u16 D_8010CFD0[]`, `D_8010CF58[]` (host frames). The class table
+  `D_8010AE58`, `D_8010AE60`. `s32 gMuscleGameState`. `u8 gMuscleTextPage` (help
+  page). `u16 gMiniGameQuietFaces[]`, `gMiniGameTalkFaces[]` (host frames). The class table
   `u8 gTrainingClassTable[3][6]` (`gTrainingClassTable` is `0x8010D098`) has
   the same bytes as `0x800E46DC`.
 - Odd: the host frame index is `count % 30` in one place and `count % 60`

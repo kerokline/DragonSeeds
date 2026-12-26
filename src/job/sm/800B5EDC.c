@@ -80,7 +80,7 @@ void Forest_Run(void) {
     s32 arg;
 
     if (gSmScene.s.unk2 != 0) {
-        File_Load(D_8009DE74, PS1_ADDR(0x80160000));
+        File_Load(gForestPicturesFile, PS1_ADDR(0x80160000));
         for (i = 14; i >= 0; i--) {
             D_8010D230[i] = 0;
         }
@@ -165,7 +165,7 @@ void Forest_Run(void) {
         gSceneState[2] = 0;
         gSceneState[1]++;
     case 3:
-        text = D_800F1938[D_8010D230[1]];
+        text = gForestGreetTexts[D_8010D230[1]];
         Dlg_DrawText(text, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
@@ -233,7 +233,7 @@ void Forest_Run(void) {
         gSceneState[3] = 0;
         gSceneState[1]++;
     case 9:
-        text = D_800F1CDC;
+        text = gForestLeaveText;
         Dlg_DrawText(text, 8, 0xB0, -1, -1);
         switch (gSceneState[3]) {
         case 0:
@@ -265,10 +265,10 @@ void Forest_Run(void) {
         D_8010D230[3] = 0;
         gSceneState[1]++;
     case 11:
-        text = D_800F1D74;
+        text = gForestTopicText;
         Dlg_DrawText(text, 8, 0xB0, -1, -1);
         if (gDlgTextDone != 0) {
-            Menu_DrawList(D_800F3590[0], 4, -1, D_8010D230[3]);
+            Menu_DrawList(gForestTopicMenuUv[0], 4, -1, D_8010D230[3]);
             if (FR_UNPAUSED) {
                 D_8010D230[3]++;
             }
@@ -285,7 +285,7 @@ void Forest_Run(void) {
         gSprites[3].scaley = 0x1000;
         gSceneState[1]++;
     case 13:
-        text = D_800F1D74;
+        text = gForestTopicText;
         Dlg_DrawText(text, 8, 0xB0, -1, -1);
         if (gPadRepeat & 0x1000) {
             Snd_PlaySe(0);
@@ -298,7 +298,7 @@ void Forest_Run(void) {
                 gSceneState[3] = 0;
             }
         }
-        Menu_DrawList(D_800F3590[0], 4, gSceneState[3], 0x1E);
+        Menu_DrawList(gForestTopicMenuUv[0], 4, gSceneState[3], 0x1E);
         if (gPadPressed & SM_PAD_OK) {
             Snd_PlaySe(1);
             gSceneState[1]++;
@@ -319,7 +319,7 @@ void Forest_Run(void) {
         D_8010D230[1] = Rng_Range(5);
         gSceneState[1]++;
     case 15:
-        text = D_800F321C[gSceneState[3]];
+        text = gForestTopicTexts[gSceneState[3]];
         Dlg_DrawText(text, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
@@ -339,7 +339,7 @@ void Forest_Run(void) {
         Menu_ResetChoiceBox(0);
         gSceneState[1]++;
     case 17:
-        text = D_800F194C;
+        text = gForestReleaseText;
         Dlg_DrawText(text, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
@@ -371,7 +371,7 @@ void Forest_Run(void) {
         gBiobankLastCell = 0;
         gSceneState[1]++;
     case 19:
-        text = D_800F1BAC;
+        text = gForestReleasedText;
         Dlg_DrawText(text, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
@@ -390,7 +390,7 @@ void Forest_Run(void) {
         Dlg_ResetText();
         gSceneState[1]++;
     case 21:
-        text = D_800F1C44;
+        text = gForestReleaseCancelText;
         Dlg_DrawText(text, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         Dlg_AnimateFace(0);
@@ -413,7 +413,7 @@ void Forest_Run(void) {
             Dlg_ResetText();
             gSceneState[3]++;
         case 1:
-            text = D_800F322C;
+            text = gForestWildIntroText;
             Dlg_DrawText(text, 8, 0xB0, -1, -1);
             if (gDlgTextDone != 0) {
                 Dlg_DrawPageIcon(4);
@@ -430,7 +430,7 @@ void Forest_Run(void) {
             gSceneState[3]++;
         case 3:
             if (gFade.unk6 == 0) {
-                text = D_800F32C4;
+                text = gForestWildPickText;
                 Dlg_DrawText(text, 8, 0xB0, -1, -1);
                 if (gDlgTextDone != 0) {
                     if (gPadPressed & SM_PAD_OK) {
@@ -517,7 +517,7 @@ void Forest_Run(void) {
             if (gFade.unk6 == 0) {
                 gSceneState[3]++;
             }
-            Dlg_DrawText(D_800F32C4, 8, 0xB0, arg, arg);
+            Dlg_DrawText(gForestWildPickText, 8, 0xB0, arg, arg);
             x = 0x10;
             y = 0x38;
             for (n = 0; n < 3; n++) {
@@ -606,7 +606,7 @@ void Forest_Run(void) {
             Menu_ResetChoiceBox(0);
             gSceneState[3]++;
         case 9:
-            text = D_800F335C;
+            text = gForestWildConfirmText;
             Dlg_DrawText(text, 8, 0xB0, -1, -1);
             if (gDlgTextDone != 0) {
                 if (D_80092150 != 0) {
@@ -644,7 +644,7 @@ void Forest_Run(void) {
                 Forest_DrawWildStatus(0x150 - D_8010D230[0], 0x18);
             } else {
                 D_8010D230[0] = 0;
-                text = D_800F33F4;
+                text = gForestWildCaughtText;
                 Dlg_DrawText(text, 8, 0xB0, -1, -1);
                 Dlg_DrawPageIconIfMore(4);
                 if (gDlgTextDone != 0 && (gPadPressed & SM_PAD_CLOSE)) {
@@ -704,7 +704,7 @@ void Forest_Run(void) {
             if (gFade.unk6 == 0) {
                 gSceneState[3] = 0x64;
             }
-            text = D_800F33F4;
+            text = gForestWildCaughtText;
             Dlg_DrawText(text, 8, 0xB0, -1, -1);
             if (D_8010D230[11] != 0) {
                 Forest_DrawWildStatus(0xA0, 0x18);

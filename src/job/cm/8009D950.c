@@ -38,9 +38,9 @@ void Team_Setup(void) {
 
     if (gCmStep.s.unk2 != 0) {
         for (j = 9; j >= 0; j--) {
-            D_800A8518[j] = 0;
+            gTeamResultCursor[j] = 0;
         }
-        D_800A8480.unk4 = 0;
+        gTeamSubStep.unk4 = 0;
         gTeamPanels[0].unk0 = 0;
         gTeamPanels[1].unk0 = 0;
         gPanelQuitFlags[0] = 0;
@@ -50,52 +50,52 @@ void Team_Setup(void) {
         Card_ResetPoll();
         gCmStep.s.unk2 = 0;
     }
-    if (D_800A8480.unk4 < 6) {
+    if (gTeamSubStep.unk4 < 6) {
         Card_PollBoth();
     }
     k = 0;
-    switch (D_800A8480.unk4) {
+    switch (gTeamSubStep.unk4) {
     case 0:
-        D_800A8480.unk4++;
+        gTeamSubStep.unk4++;
     case 1:
         if (gCardPoll.unkC[0][3] != 0 && gCardPoll.unkC[1][3] != 0) {
-            D_800A8480.unk4++;
+            gTeamSubStep.unk4++;
         }
         break;
     case 2:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
-        D_800A8480.unk4++;
+        gTeamSubStep.unk4++;
         goto common;
     case 4:
-        D_800A8480.unk4++;
+        gTeamSubStep.unk4++;
     case 5:
         res[0] = Team_RunSetupPanel(0, k);
         res[1] = Team_RunSetupPanel(1, k);
         if (res[0] == 1 && res[1] == res[0]) {
-            D_800A8480.unk4 = 100;
+            gTeamSubStep.unk4 = 100;
         } else {
             if (gPanelQuitFlags[0] != 0 && (gPadPressed & CM_BUTTON)) {
                 if ((gPanelQuitFlags[0] & 1) || ((gPanelQuitFlags[0] & 2) && (gPanelQuitFlags[1] & 4))) {
                     Snd_PlaySe(4);
-                    D_800A8480.unk4 = 6;
+                    gTeamSubStep.unk4 = 6;
                 }
             }
             if (gPanelQuitFlags[1] != 0 && (gPad2Pressed & CM_BUTTON)) {
                 if ((gPanelQuitFlags[1] & 1) || ((gPanelQuitFlags[1] & 2) && (gPanelQuitFlags[0] & 4))) {
                     Snd_PlaySe(4);
-                    D_800A8480.unk4 = 6;
+                    gTeamSubStep.unk4 = 6;
                 }
             }
         }
         break;
     case 6:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
-        D_800A8480.unk4++;
+        gTeamSubStep.unk4++;
     case 3:
     case 7:
     common:
         if (gFade.unk6 == 0) {
-            D_800A8480.unk4++;
+            gTeamSubStep.unk4++;
         }
         res[0] = Team_RunSetupPanel(0, 1);
         res[1] = Team_RunSetupPanel(1, 1);
@@ -138,7 +138,7 @@ void Team_Setup(void) {
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 3; i++) {
         for (j = 0; j < CM_COLS; j++) {
-            Text_DrawGlyph(D_800A8304[i][j], j * CM_GLYPH_W + CM_X0, i * 16 + 0x18, 3);
+            Text_DrawGlyph(gTeamCardText[i][j], j * CM_GLYPH_W + CM_X0, i * 16 + 0x18, 3);
         }
     }
     Menu_DrawFrame(1, 0x20, 0x10, 1);

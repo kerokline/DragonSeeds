@@ -81,12 +81,12 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                             gSave[save].unk320[slot].stage[1] += 0;
                             gSave[save].unk320[slot].stageDays[st] = 8;
                         } else {
-                            printf(D_8009E070, k, gSave[save].unk320[slot].age[0]);
+                            printf(gGrowthAgeDebugFormat, k, gSave[save].unk320[slot].age[0]);
                             if (gSave[save].unk320[slot].unk2C[0] * 100 / (gSave[save].unk320[slot].age[0] * 6) < 41) {
-                                printf(D_8009E078);
+                                printf(gGrowthPath0DebugText);
                                 gSave[save].unk320[slot].stage[1] += 0;
                             } else {
-                                printf(D_8009E080);
+                                printf(gGrowthPath3DebugText);
                                 gSave[save].unk320[slot].stage[1] += 3;
                             }
                             q = gSave[save].unk320[slot].unk2C[1] * 100 / gSave[save].unk320[slot].unk2C[0];
@@ -136,7 +136,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                                 }
                             }
                         }
-                        printf(D_8009E088, pr[0], pr[1], pr[2], r);
+                        printf(gGrowthOddsDebugFormat, pr[0], pr[1], pr[2], r);
                         switch (r) {
                         case 0:
                             gSave[save].unk320[slot].stage[1] += 2;
@@ -158,7 +158,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         if (slot != 0x11) {
                             gBiobankLastCell = 0;
                             gDragonDeparted = 1;
-                            printf(D_8009E09C);
+                            printf(gGrowthDepartEndDebugText);
                         }
                         break;
                     }
@@ -192,7 +192,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         if (slot != 0x11) {
                             gBiobankLastCell = 0;
                             gDragonDeparted = 1;
-                            printf(D_8009E0B0);
+                            printf(gGrowthDepartStageDebugText);
                         }
                     }
                 }
@@ -203,7 +203,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                         if (slot != 0x11) {
                             gBiobankLastCell = 0;
                             gDragonDeparted = 1;
-                            printf(D_8009E0B0);
+                            printf(gGrowthDepartStageDebugText);
                         }
                     }
                 }
@@ -318,7 +318,7 @@ void Dragon_ApplyGrowth(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
                 w = 999;
             }
             gSave[save].unk320[slot].unk64 = w;
-            printf(D_8009E0BC);
+            printf(gGrowthAttackUpDebugText);
         }
         w = WEIGHT_QUOTIENT(c * 25, (d + e + f) * 10);
         if (w < 0) {

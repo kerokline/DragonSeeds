@@ -9,6 +9,6 @@ extern u8 gEndingStep;
 /* US 0x800C6350 */
 void Ending_Load(void) {
     Fade_Start(0x10000, 0x20, 0x50000000, 0);
-    File_Load(D_8009E0E4, PS1_ADDR(0x80160000));
+    File_Load(gEndingPicturesFile, PS1_ADDR(0x80160000));
     gEndingStep = 0;
 }

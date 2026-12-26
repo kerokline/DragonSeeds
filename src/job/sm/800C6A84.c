@@ -20,9 +20,9 @@ void JunkShop_Greet(void) {
     if (gJunkShopStep < 0 && gFade.unk6 == 0) {
         gJunkShopStep &= 0x7FFFFFFF;
         gJunkShopOpen = Rng_Range(2);
-        D_8010D353 = 0;
+        gJunkSecondText = 0;
         gJunkHostReady = 0;
-        D_8010D355 = 0;
+        gJunkTitlePictureShown = 0;
         gJunkGiftGiven = 0;
         if (gSave[0].unkC48 >> 15) {
             if (gSave[0].unk320[0].kind != 0 &&
@@ -58,13 +58,13 @@ void JunkShop_Greet(void) {
             } else if (gSave[0].unk320[0].rank[1] == 0 && gSave[0].unk320[0].rank[0] != 0 &&
                        (gSave[0].unk320[0].greetBits & 0x40)) {
                 if (gSave[0].unk320[0].rank[0] == 2) {
-                    D_8010D355 = 1;
+                    gJunkTitlePictureShown = 1;
                     Tim_LoadEntryAt(5, 0x2C0, 0, 0x2C0, 0x1F8);
                 }
                 gSave[0].unk320[0].greetBits &= 0xBF;
                 gDlgText = gJunkTitleTexts[gSave[0].unk320[0].rank[0] - 1];
                 if (gJunkShopOpen == 0 && gSave[0].unk238 == 0) {
-                    D_8010D353 = 3;
+                    gJunkSecondText = 3;
                 }
             } else if ((gJunkShopOpen == 0 && gSave[0].unk238 == 0) ||
                        (gSave[0].unk320[0].awake == 0 && (u8 *)gSave[0].unk320[0].age != 0)) {
@@ -79,12 +79,12 @@ void JunkShop_Greet(void) {
             gDlgText = gJunkFirstText;
             if (gSave[0].unk320[0].kind != 0) {
                 if (gSave[0].unk320[0].awake != 0) {
-                    D_8010D353 = 2;
+                    gJunkSecondText = 2;
                 } else {
-                    D_8010D353 = 0;
+                    gJunkSecondText = 0;
                 }
             } else {
-                D_8010D353 = 1;
+                gJunkSecondText = 1;
             }
         }
         gDlgLineDone = 0;
@@ -103,7 +103,7 @@ void JunkShop_Greet(void) {
             gJunkHostReady = 1;
         }
     } else if (gDlgLineDone != 0 && gJunkHostReady != 0) {
-        if (D_8010D355 != 0) {
+        if (gJunkTitlePictureShown != 0) {
             Sprite_Init(&gSprites[6], 0x01000000, 11, 0, 0, 0x2C0, 0x1F8);
             gSprites[6].h = 0x90;
             gSprites[6].w = 0x90;
@@ -115,21 +115,21 @@ void JunkShop_Greet(void) {
         /* JP has no test of unk323 and unk344 here. It reads unk238 as
          * D_80084588. */
         if ((gDlgTextDone != 0 &&
-             (D_8010D353 != 0 || gJunkShopOpen != 0 || gSave[0].unk238 != 0 ||
+             (gJunkSecondText != 0 || gJunkShopOpen != 0 || gSave[0].unk238 != 0 ||
               gJunkGiftGiven != 0)) ||
             gDlgTextHasMore != 0) {
 #else
         if ((gDlgTextDone != 0 &&
              !(gSave[0].unk320[0].awake == 0 && (u8 *)gSave[0].unk320[0].age != 0) &&
-             (D_8010D353 != 0 || gJunkShopOpen != 0 || gSave[0].unk238 != 0 ||
+             (gJunkSecondText != 0 || gJunkShopOpen != 0 || gSave[0].unk238 != 0 ||
               gJunkGiftGiven != 0)) ||
             gDlgTextHasMore != 0) {
 #endif
             Dlg_DrawNextIcon();
         }
         if ((gPadPressed & SM_PAD_CLOSE) && gDlgTextDone != 0) {
-            if (D_8010D353 == 0) {
-                D_8010D355 = 0;
+            if (gJunkSecondText == 0) {
+                gJunkTitlePictureShown = 0;
                 if ((gJunkShopOpen == 0 && gSave[0].unk238 == 0) ||
                     (gSave[0].unk320[0].awake == 0 && (u8 *)gSave[0].unk320[0].age != 0)) {
                     if (gJunkGiftGiven == 0) {
@@ -137,7 +137,7 @@ void JunkShop_Greet(void) {
                     } else {
                         Snd_PlaySe(10);
                         Snd_PlaySe(3);
-                        gDlgText = D_800FDEE0;
+                        gDlgText = gJunkTitleSmallText;
                         gJunkGiftGiven = 0;
                         gDlgLineDone = 0;
                     }
@@ -148,8 +148,8 @@ void JunkShop_Greet(void) {
             } else {
                 Snd_PlaySe(3);
                 gDlgLineDone = 0;
-                gDlgText = gJunkSecondTexts[D_8010D353 - 1];
-                D_8010D353 = 0;
+                gDlgText = gJunkSecondTexts[gJunkSecondText - 1];
+                gJunkSecondText = 0;
             }
         }
     }

@@ -21,7 +21,7 @@ void Save_DrawFileInfo(s32 arg0) {
     s32 v;
 
     for (v = 0; v < 4; v++) {
-        Text_DrawGlyph(D_800E0318_jp[v], (s16)(v * 32 + 0xA0), 0x80, 3);
+        Text_DrawGlyph(gDateUnits[v], (s16)(v * 32 + 0xA0), 0x80, 3);
     }
     Sprite_Set(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
     v = gCardFileInfo[arg0][gSaveListCursor[0] + gSaveListCursor[1]].unk28;

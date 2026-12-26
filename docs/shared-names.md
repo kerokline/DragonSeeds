@@ -76,7 +76,7 @@ We make no short forms of our own.
 accepts the two (the owner decided this, 2026-12-25): the short one (Yuji) and the
 doubled one (Yuuji), if it fits.
 
-**Characters.** The name entry of JP has no ヴ (measured on JP, `D_800DF500` in the
+**Characters.** The name entry of JP has no ヴ (measured on JP, `gNameGrids` in the
 US names). A name with that sound uses バ, ビ, ブ, ベ or ボ.
 
 A rude word gets a word of the same kind, not a transliteration. A form of address

@@ -6,4 +6,4 @@
 #define DISC_DATA "job/sm/data_weapons.h"
 #include "disc_data.h"
 
-DISC_CONST char D_8009D928[13] DISC_INIT(D_8009D928, FILES);
+DISC_CONST char gWeaponStoragePicturesFile[13] DISC_INIT(gWeaponStoragePicturesFile, FILES);

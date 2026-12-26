@@ -7,21 +7,21 @@
 #define DISC_DATA "job/sm/data_save.h"
 #include "disc_data.h"
 
-DISC_CONST char D_8009D9E8[13] DISC_ALIGNED DISC_INIT(D_8009D9E8, FILES);
+DISC_CONST char gSaveFilePrefix[13] DISC_ALIGNED DISC_INIT(gSaveFilePrefix, FILES);
 /* The title of the save file. */
-DISC_CONST char D_8009D9F8[SAVE_TITLE_SIZE] DISC_ALIGNED
-    DISC_INIT(D_8009D9F8, STRING);
+DISC_CONST char gSaveTitleStart[SAVE_TITLE_SIZE] DISC_ALIGNED
+    DISC_INIT(gSaveTitleStart, STRING);
 #ifdef VERSION_JP
 /* The second part of the title. */
-DISC_CONST char D_8009C07C_jp[19] DISC_INIT(D_8009C07C_jp, STRING);
+DISC_CONST char gSaveTitleEnd[19] DISC_INIT(gSaveTitleEnd, STRING);
 #endif
-DISC_CONST char D_8009DA14[6] DISC_INIT(D_8009DA14, STRING);
-DISC_CONST char D_8009DA1C[10] DISC_INIT(D_8009DA1C, STRING);
-DISC_CONST char D_8009DA28[4] DISC_INIT(D_8009DA28, STRING);
-DISC_CONST char D_8009DA2C[4] DISC_INIT(D_8009DA2C, STRING);
-DISC_CONST char D_8009DA30[9] DISC_INIT(D_8009DA30, STRING);
-DISC_CONST char D_8009DA3C[11] DISC_INIT(D_8009DA3C, STRING);
-DISC_CONST char D_8009DA48[10] DISC_INIT(D_8009DA48, STRING);
+DISC_CONST char gSaveContinueDebugText[6] DISC_INIT(gSaveContinueDebugText, STRING);
+DISC_CONST char gSaveNewContinueDebugText[10] DISC_INIT(gSaveNewContinueDebugText, STRING);
+DISC_CONST char gSaveFileNameFormat[4] DISC_INIT(gSaveFileNameFormat, STRING);
+DISC_CONST char gSaveNameCountFormat[4] DISC_INIT(gSaveNameCountFormat, STRING);
+DISC_CONST char gSaveNewNewDebugText[9] DISC_INIT(gSaveNewNewDebugText, STRING);
+DISC_CONST char gSaveSumFormat[11] DISC_INIT(gSaveSumFormat, STRING);
+DISC_CONST char gSaveDeleteFailedDebugText[10] DISC_INIT(gSaveDeleteFailedDebugText, STRING);
 
 /* The messages of the save screen: 3 rows each. */
 GlyphS D_800E4F44[3][SAVE_MSG_COLS] DISC_INIT(D_800E4F44, TEXT);
@@ -42,11 +42,11 @@ GlyphS D_800E5724[3][SAVE_MSG_COLS] DISC_INIT(D_800E5724, TEXT);
 GlyphS D_800E57B4[3][SAVE_MSG_COLS] DISC_INIT(D_800E57B4, TEXT);
 GlyphS D_800E5844[3][SAVE_MSG_COLS] DISC_INIT(D_800E5844, TEXT);
 GlyphS D_800E58D4[3][SAVE_MSG_COLS] DISC_INIT(D_800E58D4, TEXT);
-GlyphS D_800E5964[3][SAVE_COLS] DISC_INIT(D_800E5964, TEXT);
-GlyphS D_800E59E8[2][SAVE_COLS] DISC_INIT(D_800E59E8, TEXT);
-GlyphS D_800E5A40[3][SAVE_COLS] DISC_INIT(D_800E5A40, TEXT);
-GlyphS D_800E5AC4[2][SAVE_COLS] DISC_INIT(D_800E5AC4, TEXT);
+GlyphS gSaveNoSpaceText[3][SAVE_COLS] DISC_INIT(gSaveNoSpaceText, TEXT);
+GlyphS gSavePickFileText[2][SAVE_COLS] DISC_INIT(gSavePickFileText, TEXT);
+GlyphS gSaveOverwriteText[3][SAVE_COLS] DISC_INIT(gSaveOverwriteText, TEXT);
+GlyphS gSaveOverwriteKeepCardText[2][SAVE_COLS] DISC_INIT(gSaveOverwriteKeepCardText, TEXT);
 /* The message of each step of a save or a load. */
 GlyphS *gSaveMessageTexts[18] DISC_INIT(gSaveMessageTexts, TEXT);
-GlyphS D_800E5B64[2][SAVE_COLS] DISC_INIT(D_800E5B64, TEXT);
-GlyphS D_800E5BBC[8] DISC_INIT(D_800E5BBC, TEXT);
+GlyphS gSaveKeepCardText[2][SAVE_COLS] DISC_INIT(gSaveKeepCardText, TEXT);
+GlyphS gSaveSlotLabel[8] DISC_INIT(gSaveSlotLabel, TEXT);

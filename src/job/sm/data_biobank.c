@@ -28,11 +28,11 @@ GlyphS D_8010AC0C[7][DLG_COLS] DISC_INIT(D_8010AC0C, TEXT);
 GlyphS *gRemakeResultTexts[2] DISC_INIT(gRemakeResultTexts, TEXT);
 GlyphS gBiobankCocoonText[4][DLG_COLS] DISC_INIT(gBiobankCocoonText, TEXT);
 #ifdef VERSION_JP
-GlyphS D_800F9EE0_jp[2][DLG_COLS] DISC_INIT(D_800F9EE0_jp, TEXT);
+GlyphS gBreedPhraseHelpText[2][DLG_COLS] DISC_INIT(gBreedPhraseHelpText, TEXT);
 #endif
 GlyphS gBiobankButtonLabels[3][BY_DISC(10, 13)] DISC_INIT(gBiobankButtonLabels, TEXT);
 #ifdef VERSION_JP
-u8 D_800F9F62_jp DISC_INIT(D_800F9F62_jp, STATE);
+u8 gBreedPhraseAccepted DISC_INIT(gBreedPhraseAccepted, STATE);
 #endif
 /* The phrase of the breeding: the step, the masks and the last value of each
    digit. */

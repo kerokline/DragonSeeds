@@ -49,7 +49,7 @@ void Breed_PhraseSelect(void) {
         gBreedPhraseCursor = 0;
         gBreedPhraseFlags = 0;
 #ifdef VERSION_JP
-        D_800F9F62_jp = 1;
+        gBreedPhraseAccepted = 1;
 #endif
         gChoiceCursor = 0;
         gChoiceFrames = 0;
@@ -86,7 +86,7 @@ void Breed_PhraseSelect(void) {
         Text_SetGlyphStyle(0, 0xFF, 0xD7, 0, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 2; i++) {
             for (x = 0; x < 12; x++) {
-                Text_DrawGlyph(D_800F9EE0_jp[i][x], x * 12 + 8, i * 16 + 0x88, 0);
+                Text_DrawGlyph(gBreedPhraseHelpText[i][x], x * 12 + 8, i * 16 + 0x88, 0);
             }
         }
         Sprite_Init(&spr, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
@@ -215,17 +215,17 @@ void Breed_PhraseSelect(void) {
             if (!((gBreedPhraseFlags >> 9) & 1)) {
 #ifdef VERSION_JP
                 /* JP goes on only if the phrase is not in its list. */
-                D_800F9F62_jp = 1;
+                gBreedPhraseAccepted = 1;
                 for (i = 0; i < 0x16D; i++) {
                     if (gBreedPhrase == gBreedRefusedPhrases[i]) {
                         Dlg_ResetText();
                         gBreedPhraseFlags = 0;
                         gBreedPhraseCursor = 0;
-                        D_800F9F62_jp = 0;
+                        gBreedPhraseAccepted = 0;
                         break;
                     }
                 }
-                switch (D_800F9F62_jp) {
+                switch (gBreedPhraseAccepted) {
                 case 0:
                     Snd_PlaySe(4);
                     gDlgText = D_80103600;
@@ -233,7 +233,7 @@ void Breed_PhraseSelect(void) {
                 case 1:
                     Snd_PlaySe(1);
                     gBreedPhraseFlags |= 0x200;
-                    gDlgText = D_800F6094_jp;
+                    gDlgText = gBreedPhraseAcceptText;
                     break;
                 }
                 gDlgLineDone = 0;

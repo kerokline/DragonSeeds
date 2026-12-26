@@ -57,7 +57,7 @@ void Team_Round(void) {
 
     if (gCmStep.s.unk2 != 0) {
         gCmStep.s.unk2 = 0;
-        D_800A8480.unk0 = 0;
+        gTeamSubStep.unk0 = 0;
         gTeamPanels[0].unk0 = 0;
         gTeamPanels[1].unk0 = 0;
         gTeamCarryHp[0].unk0 = 0;
@@ -111,41 +111,41 @@ void Team_Round(void) {
         gTeamPanels[0].unk14 = gTeam[0].unk18;
         gTeamPanels[1].unk14 = gTeam[1].unk18;
     }
-    switch (D_800A8480.unk0) {
+    switch (gTeamSubStep.unk0) {
     case 1:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
-        D_800A8480.unk0++;
+        gTeamSubStep.unk0++;
         goto common;
     case 3:
-        D_800A8480.unk0++;
+        gTeamSubStep.unk0++;
     case 4:
         res[0] = Team_RunRoundPanel(0, 0);
         res[1] = Team_RunRoundPanel(1, 0);
         if (res[0] == 1 && res[1] == res[0]) {
-            D_800A8480.unk0++;
+            gTeamSubStep.unk0++;
         } else if (res[0] == 2) {
             gTeamWinner = 1;
-            D_800A8480.unk0 = 7;
+            gTeamSubStep.unk0 = 7;
         } else if (res[1] == 2) {
             gTeamWinner = 0;
-            D_800A8480.unk0 = 7;
+            gTeamSubStep.unk0 = 7;
         }
         break;
     case 5:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
         Snd_FadeBgm(1, 0, 0x10E, 0x1E);
-        D_800A8480.unk0++;
+        gTeamSubStep.unk0++;
     case 6:
         res[0] = Team_RunRoundPanel(0, 1);
         res[1] = Team_RunRoundPanel(1, 1);
         if (gFade.unk6 == 0) {
             gNowLoading = 1;
-            D_800A8480.unk0 = 100;
+            gTeamSubStep.unk0 = 100;
         }
         break;
     case 7:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
-        D_800A8480.unk0++;
+        gTeamSubStep.unk0++;
     case 2:
     case 8:
     common:
@@ -153,7 +153,7 @@ void Team_Round(void) {
         res[1] = Team_RunRoundPanel(1, 1);
         if (gFade.unk6 == 0) {
     case 0:
-            D_800A8480.unk0++;
+            gTeamSubStep.unk0++;
         }
         break;
     case 9:
@@ -220,7 +220,7 @@ void Team_Round(void) {
         gBattleSetup.unk2 = 2;
         gBattleSetup.unk4 = 0;
         id = Rng_Range(2);
-        gBattleSetup.unk6 = D_800A83DC[id];
+        gBattleSetup.unk6 = gTeamArenas[id];
         gBattleSetup.unk8[0] = 0;
         gBattleSetup.unk8[1] = 0;
         gBattleCtx[0] = 0x10002;
@@ -263,7 +263,7 @@ void Team_Round(void) {
         Text_DrawGlyph(buf[n + 5] + ROUND_GLYPH, n * GLYPH_W + ROUND_X, 0x28, 3);
     }
     for (n = 0; n < TITLE_LEN; n++) {
-        Text_DrawGlyph(D_800A80D0[n], n * GLYPH_W + TITLE_X, 0x28, 3);
+        Text_DrawGlyph(gTeamRoundText[n], n * GLYPH_W + TITLE_X, 0x28, 3);
     }
     id = 0x50;
     for (p = 0; p < 2; p++) {
@@ -271,7 +271,7 @@ void Team_Round(void) {
         Text_DrawGlyph(PLAYER_GLYPH + p, x, 0x50, 3);
         y = id << 16;
         for (n = 0; n < HEAD_LEN; n++) {
-            Text_DrawGlyph(D_800A80B0[n], x + (s16)(n * GLYPH_W + HEAD_X), y >> 16, 3);
+            Text_DrawGlyph(gTeamHeadText[n], x + (s16)(n * GLYPH_W + HEAD_X), y >> 16, 3);
         }
     }
     n = 6;

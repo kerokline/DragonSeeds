@@ -6,7 +6,7 @@
 #define DISC_DATA "job/sm/data_scene.h"
 #include "disc_data.h"
 
-DISC_CONST char D_8009D8D4[12] DISC_INIT(D_8009D8D4, FILES);
-DISC_CONST char D_8009D8E0[12] DISC_INIT(D_8009D8E0, FILES);
-DISC_CONST char D_8009D8EC[12] DISC_INIT(D_8009D8EC, FILES);
-DISC_CONST char D_8009D8F8[12] DISC_INIT(D_8009D8F8, FILES);
+DISC_CONST char gWeaponShopPicturesFile[12] DISC_INIT(gWeaponShopPicturesFile, FILES);
+DISC_CONST char gJunkShopPicturesFile[12] DISC_INIT(gJunkShopPicturesFile, FILES);
+DISC_CONST char gHomePicturesFile[12] DISC_INIT(gHomePicturesFile, FILES);
+DISC_CONST char gLabPicturesFile[12] DISC_INIT(gLabPicturesFile, FILES);

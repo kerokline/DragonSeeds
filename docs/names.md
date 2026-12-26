@@ -1066,16 +1066,15 @@ this one.
 | TM | `gTmSubStep` | `0x800A8B10` | `0x800A60E8` | read: the step inside a step of `gTmStep`. Each step function starts it at 0 |
 | VM | `gVmSubStep` | `0x800AB140` | `0x800A89F0` | read: the same for `gVmStep` |
 
-These 15 objects keep the splat name:
+These 14 objects keep the splat name:
 
 | Image | Object | Why |
 |---|---|---|
 | exe | `D_80092150`, `D_800863AC` | Each is a second name for a member of a struct ([`refactor-targets.md`](refactor-targets.md)). Remove it. Do not give it a name |
-| CM, TM, VM | `D_8009D718` | It is the first address of each overlay, so each one has another object there |
+| TM, VM | `D_8009D718` | It is the first address of each overlay, so each one has another object there |
 | SM | `D_8010D230` | Each scene uses these words for its own purpose |
 | SM | `D_8010DBC0`, `D_8010DC50`, `D_8010DDA0`, `D_8010DDF0`, `D_8010DE60`, `D_8010DEA8`, `D_8010DF18` | The two training games use these sprites for different pictures |
 | SM | `D_8010DB48`, `D_8010DAF8` | The shops, the Clone Lab and, for the first one, the ending use these sprites for different pictures |
-| SM (JP only) | `D_800E0318_jp` | One glyph for each unit of the date. `tools/rename.py` takes US names only |
 | VS | `D_800EB870` | Five functions write it. No C reads it |
 
 ## The owner's account
@@ -1520,7 +1519,7 @@ The other addresses are in `JOB/SM.X`.
 
 ### Objects that keep the splat name
 
-- `D_80103600`: on US it is the line that asks to accept the phrase. On JP the twin is the line for a refused phrase, and `D_800F6094_jp` asks to accept. One name cannot be correct on both discs.
+- `D_80103600`: on US it is the line that asks to accept the phrase. On JP the twin is the line for a refused phrase, and `gBreedPhraseAcceptText` asks to accept. One name cannot be correct on both discs.
 - `D_8010D228`: `TownMap_Run` uses it for the status panel, and `Forest_Run` uses it for the kind of menu. It has two meanings.
 - `D_8010D38E`: `Breed_PickSpecies` uses it as a page on US and as a frame count on JP.
 - `D_8010D29E`: `JOB/SM.X` only writes 1 to it. No reader is found.
@@ -1531,10 +1530,9 @@ The other addresses are in `JOB/SM.X`.
 
 ### Not named yet
 
-- `JOB/VM.X` (60 unnamed objects), `JOB/TM.X` (52), `JOB/CM.X` (25) and `JOB/O1.X` (6). The counts are `D_` names in the C files.
+- `JOB/VM.X` (60 unnamed objects), `JOB/TM.X` (52) and `JOB/O1.X` (6). The counts are `D_` names in the C files.
 - `JOB/VS.X` (132) and `JOB/DM.X` (31) have only objects with no clear role ("Objects of VS and DM that keep the splat name"). The counts include the 49 and 15 objects that only JP has.
-- In `JOB/SM.X`: about 670 objects remain. About 410 are single text lines that only a pointer table reads. A name for the pointer table is sufficient for them.
-- The mini-game tables of `JOB/SM.X`, except the flame frames.
+- `JOB/CM.X` (6) and `JOB/SM.X` (491) have only objects with no clear role and single text lines ("Objects of CM and SM that keep the splat name"). The counts include the 1 and 47 objects that only JP has.
 
 ## Names of the VS and DM pass
 
@@ -2178,6 +2176,30 @@ The MDEC library:
 - VS `D_800EB870`, `D_800C92D0`, `D_800EDBF8`, `D_800EC328`, `D_800ECF38`, `D_800ED520`, `D_800EC798`,
   `D_800ED5D8`, `D_800F0578`: the code only writes a start value to them.
 - VS `D_800EDAFA`, `D_800EDAFC`: counts that the code reads from a file. No reader was found.
+
+## Names of the CM and SM pass
+
+Status: **read** 2026-12-26 from the matched C, which is one source for the two discs, so a name has
+the same role on both. "and text" means that the text of the two discs was decoded too, and
+"measured" means that the bytes were compared. The rows give the subject of a text in our words. No
+name was checked in the running game. After the renames, `make` and `make VERSION=jp` rebuild all 16
+images to their retail SHA-1.
+
+The pass gave a name to 246 objects: 21 in `JOB/CM.X` and 225 in `JOB/SM.X`. "none" in a disc
+column means that the object is not on that disc. A name that ends in `Texts` is a table of
+pointers to texts, and one that ends in `Uv` holds texture places.
+
+The tables with the addresses and the evidence are in [`names-sm-cm.md`](names-sm-cm.md). They have
+their own page because `tools/check-game-data.sh` accepts no file over 256 KB.
+
+### Objects of CM and SM that keep the splat name
+
+- CM: `D_800A8434`, `D_800A845C`, `D_800A8488`, `D_800A8494`, `D_800A8514` and `D_800A50BC_jp`. No C reads them.
+- SM, texts: 409 texts that no C reads by name. A named table points to each of them, but no table points to `D_800E9CE0_jp`. The name of the table is sufficient.
+- SM, `D_800FB54C`: a second copy of the type names. No C reads it.
+- SM, 60 objects with the tag `UNKNOWN`: 32 of US, and 28 that only JP has. No C reads them.
+- SM, `D_8010D288` and `D_8010D150`: `TownMap_Run` writes them. No reader is found.
+- SM, the objects of "Objects that keep the splat name" and of the list after "The most-used objects". There is no new evidence for them.
 
 ## Seen but not named yet
 

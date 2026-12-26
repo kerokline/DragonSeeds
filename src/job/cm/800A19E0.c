@@ -14,14 +14,14 @@ s32 Gear_Level(s32 arg0, s32 arg1) {
                 n++;
             }
         }
-        printf(D_8009D7C0, n);
+        printf(gGearWeaponLevelFormat, n);
     } else {
         for (i = 1; i < 3; i++) {
             if (arg1 >= gReflectorGroupStarts[i]) {
                 n++;
             }
         }
-        printf(D_8009D7C8, n);
+        printf(gGearReflectorLevelFormat, n);
     }
     return n;
 }

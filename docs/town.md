@@ -452,7 +452,7 @@ Common to all five:
   `Text_DrawNumber`, `GsSortBoxFill`, `Dragon_DrawSummary`.
 - Data: `gTownPlacePos` (`s32 [9][3]`), `gModelForms` (`u8 [12][6]`),
   `gTownNextMasks` and `gTownPrevMasks` (`s32 [8][2]`), `gTownMarkPos` (`s16 [8][2]`),
-  `gTownLabelSprites` (`s16 [8][6]`), `D_800E4AE4` (16-byte rows), `gDigitRects`
+  `gTownLabelSprites` (`s16 [8][6]`), `gTownLightColors` (16-byte rows), `gDigitRects`
   (`0x800E4B44`, `u8 [][4]`, the digit sprites), `gMonthNames` (`s16
   [12][9]`).
 - Start from: `Home_Run` (`src/job/sm/800A2C80.c`) for the fade states,
@@ -470,7 +470,7 @@ Common to all five:
   (the other cases clear the bit first). The default and case 0 share
   `0x800A1880`.
 - The clear loop starts at `gSceneState[1]` with `i = 1` (`0x800A15B0`).
-- Case 0 copies 3 rows of `D_800E4DB0` (`s16 [3][4]`) to `gTextures`
+- Case 0 copies 3 rows of `gHomePictureRects` (`s16 [3][4]`) to `gTextures`
   (`0x8008D830`) (10-byte rows), with `Lzss_Decode` (`0x80016AE0`),
   `Tim_LoadAt` (`0x8001AC08`), `DrawSync` (`0x80046C6C`) and `GsGetTimInfo`
   (`0x80037CF0`). The O1 matched C (`src/job/o1/8009D748.c`) has the same
@@ -537,8 +537,8 @@ these facts.
   uses rows 0 and 5. The reflector scene uses rows 3, 4 and 5.
 - One more difference between the two scenes: one panel call has y
   `0x80` in the reflector scene and `0x60` in the weapon scene.
-- The file name string of the reflector scene is `D_8009D950`. The
-  weapon scene has `D_8009D928`.
+- The file name string of the reflector scene is `gReflectorStoragePicturesFile`. The
+  weapon scene has `gWeaponStoragePicturesFile`.
 - In `TownMap_Run`, the panel draw after the `switch` is a second
   `switch` on `D_8010D228` (0, then 1 and 2 together). The
   light-of-the-day block stores 2 to `i` and then indexes

@@ -6,7 +6,7 @@
 #define DISC_DATA "job/cm/data_level.h"
 #include "disc_data.h"
 
-DISC_CONST char D_8009D7C0[6] DISC_INIT(D_8009D7C0, STRING);
+DISC_CONST char gGearWeaponLevelFormat[6] DISC_INIT(gGearWeaponLevelFormat, STRING);
 /* The last 2 bytes are after the end of the string. They are not zero, and no
    C reads them. */
-DISC_CONST char D_8009D7C8[8] DISC_INIT(D_8009D7C8, STRING);
+DISC_CONST char gGearReflectorLevelFormat[8] DISC_INIT(gGearReflectorLevelFormat, STRING);

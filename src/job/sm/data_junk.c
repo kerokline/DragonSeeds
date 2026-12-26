@@ -6,7 +6,7 @@
 #define DISC_DATA "job/sm/data_junk.h"
 #include "disc_data.h"
 
-DISC_CONST char D_8009E0E4[11] DISC_INIT(D_8009E0E4, FILES);
+DISC_CONST char gEndingPicturesFile[11] DISC_INIT(gEndingPicturesFile, FILES);
 
 /* The names and the values of the gear again, for the junk shop. */
 GlyphS gJunkWeaponNames[100][GEAR_NAME_LEN] DISC_INIT(gJunkWeaponNames, NAMES);
@@ -24,22 +24,22 @@ GlyphS gJunkFirstText[22][DLG_COLS] DISC_INIT(gJunkFirstText, TEXT);
 GlyphS D_800FD308[BY_DISC(10, 7)][DLG_COLS] DISC_INIT(D_800FD308, TEXT);
 GlyphS D_800FD484[7][DLG_COLS] DISC_INIT(D_800FD484, TEXT);
 GlyphS D_800FD590[4][DLG_COLS] DISC_INIT(D_800FD590, TEXT);
-GlyphS D_800FD628[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(D_800FD628, TEXT);
+GlyphS gJunkClosedNameText[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(gJunkClosedNameText, TEXT);
 GlyphS D_800FD734[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(D_800FD734, TEXT);
 GlyphS D_800FD840[BY_DISC(4, 7)][DLG_COLS] DISC_INIT(D_800FD840, TEXT);
 GlyphS *gJunkClosedTexts[4] DISC_INIT(gJunkClosedTexts, TEXT);
-GlyphS D_800FD8E8[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(D_800FD8E8, TEXT);
+GlyphS gJunkGreetTimingText[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(gJunkGreetTimingText, TEXT);
 GlyphS D_800FD9F4[4][DLG_COLS] DISC_INIT(D_800FD9F4, TEXT);
 GlyphS D_800FDA8C[4][DLG_COLS] DISC_INIT(D_800FDA8C, TEXT);
 GlyphS D_800FDB24[4][DLG_COLS] DISC_INIT(D_800FDB24, TEXT);
-GlyphS D_800FDBBC[4][DLG_COLS] DISC_INIT(D_800FDBBC, TEXT);
-GlyphS D_800FDC54[4][DLG_COLS] DISC_INIT(D_800FDC54, TEXT);
+GlyphS gJunkGreetCashText[4][DLG_COLS] DISC_INIT(gJunkGreetCashText, TEXT);
+GlyphS gJunkGreetBrowseText[4][DLG_COLS] DISC_INIT(gJunkGreetBrowseText, TEXT);
 GlyphS D_800FDCEC[4][DLG_COLS] DISC_INIT(D_800FDCEC, TEXT);
 GlyphS *gJunkGreetTexts[7] DISC_INIT(gJunkGreetTexts, TEXT);
 GlyphS D_800FDDA0[4][DLG_COLS] DISC_INIT(D_800FDDA0, TEXT);
 GlyphS *gJunkSecondTexts[4] DISC_INIT(gJunkSecondTexts, TEXT);
 GlyphS gJunkGiftText[BY_DISC(4, 7)][DLG_COLS] DISC_INIT(gJunkGiftText, TEXT);
-GlyphS D_800FDEE0[4][DLG_COLS] DISC_INIT(D_800FDEE0, TEXT);
+GlyphS gJunkTitleSmallText[4][DLG_COLS] DISC_INIT(gJunkTitleSmallText, TEXT);
 #ifdef VERSION_JP
 GlyphS D_800F2D38_jp[4][DLG_COLS] DISC_INIT(D_800F2D38_jp, TEXT);
 #endif
@@ -100,11 +100,11 @@ GlyphS D_801005CC[4][DLG_COLS] DISC_INIT(D_801005CC, TEXT);
 GlyphS D_80100664[4][DLG_COLS] DISC_INIT(D_80100664, TEXT);
 GlyphS D_801006FC[4][DLG_COLS] DISC_INIT(D_801006FC, TEXT);
 GlyphS D_80100794[4][DLG_COLS] DISC_INIT(D_80100794, TEXT);
-GlyphS D_8010082C[4][DLG_COLS] DISC_INIT(D_8010082C, TEXT);
-GlyphS D_801008C4[4][DLG_COLS] DISC_INIT(D_801008C4, TEXT);
+GlyphS gJunkWeaponEffectText[4][DLG_COLS] DISC_INIT(gJunkWeaponEffectText, TEXT);
+GlyphS gJunkReflectorEffectText[4][DLG_COLS] DISC_INIT(gJunkReflectorEffectText, TEXT);
 /* The text of each item. JunkShop_BuyItem writes a price into it. */
 GlyphS *gJunkEffectTexts[10] DISC_INIT(gJunkEffectTexts, TEXT);
-GlyphS D_80100984[4][DLG_COLS] DISC_INIT(D_80100984, TEXT);
+GlyphS gJunkNoGearText[4][DLG_COLS] DISC_INIT(gJunkNoGearText, TEXT);
 GlyphS gJunkLimitText[4][DLG_COLS] DISC_INIT(gJunkLimitText, TEXT);
 GlyphS gJunkWrongTypeText[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(gJunkWrongTypeText, TEXT);
 GlyphS *gJunkTrophyRefusedTexts[4] DISC_INIT(gJunkTrophyRefusedTexts, TEXT);

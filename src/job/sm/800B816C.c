@@ -19,13 +19,13 @@ void Forest_DrawWildStatus(s32 arg0, s32 arg1) {
     /* JP glyphs are 16 pixels wide, and the rows are shorter. */
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 2; j++) {
-            Text_DrawGlyph(D_800E4780[i][j], arg0 + j * 16, arg1 + i * 16, 3);
+            Text_DrawGlyph(gStatusHeadLabels[i][j], arg0 + j * 16, arg1 + i * 16, 3);
         }
-        Text_DrawGlyph(D_800E47B0[i], arg0 + 0x78, arg1 + i * 16, 3);
+        Text_DrawGlyph(gStatusHeadUnits[i], arg0 + 0x78, arg1 + i * 16, 3);
     }
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 4; j++) {
-            Text_DrawGlyph(D_800E472C[i][j], arg0 + j * 16, arg1 + 0x40 + i * 16, 3);
+            Text_DrawGlyph(gStatusLabels[i][j], arg0 + j * 16, arg1 + 0x40 + i * 16, 3);
         }
         Text_DrawGlyph(STATUS_LABEL_JP(i), arg0 + 0x78, arg1 + 0x40 + i * 16, 3);
     }
@@ -42,13 +42,13 @@ void Forest_DrawWildStatus(s32 arg0, s32 arg1) {
 #else
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 6; j++) {
-            Text_DrawGlyph(D_800E4780[i][j], arg0 + j * 8, arg1 + i * 16, 3);
+            Text_DrawGlyph(gStatusHeadLabels[i][j], arg0 + j * 8, arg1 + i * 16, 3);
         }
-        Text_DrawGlyph(D_800E47B0[i], arg0 + 0x78, arg1 + i * 16, 3);
+        Text_DrawGlyph(gStatusHeadUnits[i], arg0 + 0x78, arg1 + i * 16, 3);
     }
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 7; j++) {
-            Text_DrawGlyph(D_800E472C[i][j], arg0 + j * 8, arg1 + 0x40 + i * 16, 3);
+            Text_DrawGlyph(gStatusLabels[i][j], arg0 + j * 8, arg1 + 0x40 + i * 16, 3);
         }
         if (i != 0) {
             Text_DrawGlyph(0x54, arg0 + 0x78, arg1 + 0x40 + i * 16, 3);

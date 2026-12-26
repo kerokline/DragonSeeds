@@ -15,6 +15,7 @@
 | [`shared-names.md`](shared-names.md) | The design for one set of dragon names with an effect, for the two discs. |
 | [`exe-files.md`](exe-files.md) | The source-file edges in the US exe, and how they were found. |
 | [`names.md`](names.md) | How to name a function or an object, and the evidence for each name. |
+| [`names-sm-cm.md`](names-sm-cm.md) | The names of the CM and SM pass, with the addresses and the evidence. |
 | [`overlays.md`](overlays.md) | The seven `JOB/*.X` code overlays: load base, loader, layout. |
 | [`text.md`](text.md) | The glyph-code text tables, the US and JP code maps, and the functions that use each table. |
 | [`sdk.md`](sdk.md) | The PsyQ library in the boot exe: objects, names, and the functions that the game calls. |

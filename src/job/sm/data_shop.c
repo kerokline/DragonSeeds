@@ -14,7 +14,7 @@ DISC_CONST u8 gShopReflectorPicBase[4] DISC_INIT(gShopReflectorPicBase, SPRITE);
 
 /* The names and the values of the gear again, for the weapon shop. The bytes
    are those of gTypeNames and of the tables after it. */
-GlyphS D_800F6DF4[4][TYPE_NAME_LEN] DISC_INIT(D_800F6DF4, NAMES);
+GlyphS gShopTypeNames[4][TYPE_NAME_LEN] DISC_INIT(gShopTypeNames, NAMES);
 GlyphS gShopWeaponNames[100][GEAR_NAME_LEN] DISC_INIT(gShopWeaponNames, NAMES);
 GlyphS gShopReflectorNames[78][GEAR_NAME_LEN]
     DISC_INIT(gShopReflectorNames, NAMES);
@@ -26,8 +26,8 @@ u8 gShopGearKind DISC_INIT(gShopGearKind, STATE);
    writes the last cells. */
 u8 gShopWeaponStock[3][8] DISC_INIT(gShopWeaponStock, STATE);
 u8 gShopReflectorStock[3][8] DISC_INIT(gShopReflectorStock, STATE);
-GlyphS D_800F8780[3][34] DISC_INIT(D_800F8780, TEXT);
-GlyphS D_800F884C[3][GEAR_LINE_LEN] DISC_INIT(D_800F884C, TEXT);
+GlyphS gShopWeaponLabels[3][34] DISC_INIT(gShopWeaponLabels, TEXT);
+GlyphS gShopReflectorLabels[3][GEAR_LINE_LEN] DISC_INIT(gShopReflectorLabels, TEXT);
 /* The first weapon and the first reflector of each class. */
 u8 gShopRowStarts[2][3] DISC_INIT(gShopRowStarts, STATS);
 u8 gEndingStep DISC_INIT(gEndingStep, STATE);
@@ -42,20 +42,20 @@ u8 gWeaponKindRects[4][4] DISC_INIT(gWeaponKindRects, SPRITE);
 GlyphS gWeaponFirstText[BY_DISC(10, 7)][DLG_COLS] DISC_INIT(gWeaponFirstText, TEXT);
 GlyphS gWeaponFirstNoDragonText[13][DLG_COLS] DISC_INIT(gWeaponFirstNoDragonText, TEXT);
 GlyphS gWeaponFirstDragonText[7][DLG_COLS] DISC_INIT(gWeaponFirstDragonText, TEXT);
-GlyphS D_800F8E4C[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(D_800F8E4C, TEXT);
+GlyphS gWeaponGreetBrowseText[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(gWeaponGreetBrowseText, TEXT);
 GlyphS D_800F8F58[4][DLG_COLS] DISC_INIT(D_800F8F58, TEXT);
 GlyphS D_800F8FF0[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(D_800F8FF0, TEXT);
 GlyphS D_800F90FC[4][DLG_COLS] DISC_INIT(D_800F90FC, TEXT);
 GlyphS D_800F9194[4][DLG_COLS] DISC_INIT(D_800F9194, TEXT);
 GlyphS D_800F922C[4][DLG_COLS] DISC_INIT(D_800F922C, TEXT);
-GlyphS D_800F92C4[BY_DISC(13, 7)][DLG_COLS] DISC_INIT(D_800F92C4, TEXT);
+GlyphS gWeaponGreetFinestText[BY_DISC(13, 7)][DLG_COLS] DISC_INIT(gWeaponGreetFinestText, TEXT);
 GlyphS D_800F94B4[7][DLG_COLS] DISC_INIT(D_800F94B4, TEXT);
-GlyphS D_800F95C0[BY_DISC(10, 4)][DLG_COLS] DISC_INIT(D_800F95C0, TEXT);
+GlyphS gWeaponGreetOftenText[BY_DISC(10, 4)][DLG_COLS] DISC_INIT(gWeaponGreetOftenText, TEXT);
 GlyphS D_800F973C[4][DLG_COLS] DISC_INIT(D_800F973C, TEXT);
 GlyphS *gWeaponGreetTexts[10] DISC_INIT(gWeaponGreetTexts, TEXT);
 GlyphS gWeaponNoDragonText[BY_DISC(10, 7)][DLG_COLS] DISC_INIT(gWeaponNoDragonText, TEXT);
 GlyphS D_800F9978[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(D_800F9978, TEXT);
-GlyphS D_800F9A84[BY_DISC(10, 7)][DLG_COLS] DISC_INIT(D_800F9A84, TEXT);
+GlyphS gWeaponTitleAutographText[BY_DISC(10, 7)][DLG_COLS] DISC_INIT(gWeaponTitleAutographText, TEXT);
 GlyphS D_800F9C00[BY_DISC(16, 7)][DLG_COLS] DISC_INIT(D_800F9C00, TEXT);
 GlyphS *gWeaponTitleTexts[3] DISC_INIT(gWeaponTitleTexts, TEXT);
 GlyphS gWeaponMenuText[4][DLG_COLS] DISC_INIT(gWeaponMenuText, TEXT);
@@ -73,8 +73,8 @@ GlyphS D_800FAAC4[BY_DISC(34, 25)][DLG_COLS] DISC_INIT(D_800FAAC4, TEXT);
 GlyphS *gWeaponExplainTexts[2] DISC_INIT(gWeaponExplainTexts, TEXT);
 GlyphS D_800FAFD8[4][DLG_COLS] DISC_INIT(D_800FAFD8, TEXT);
 GlyphS D_800FB070[4][DLG_COLS] DISC_INIT(D_800FB070, TEXT);
-GlyphS D_800FB108[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(D_800FB108, TEXT);
-GlyphS D_800FB214[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(D_800FB214, TEXT);
+GlyphS gWeaponLeaveCareText[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(gWeaponLeaveCareText, TEXT);
+GlyphS gWeaponLeavePairText[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(gWeaponLeavePairText, TEXT);
 GlyphS D_800FB320[7][DLG_COLS] DISC_INIT(D_800FB320, TEXT);
 GlyphS gWeaponPoorLeaveText[BY_DISC(7, 4)][DLG_COLS] DISC_INIT(gWeaponPoorLeaveText, TEXT);
 GlyphS *gWeaponLeaveTexts[5] DISC_INIT(gWeaponLeaveTexts, TEXT);

@@ -65,7 +65,7 @@ void Biobank_Cells(void) {
         gBiobankStep &= 0x7FFFFFFF;
         gDlgText = gBiobankHelpText;
         gDlgLineDone = 0;
-        D_8010D3D9 = 0;
+        gBiobankCellsReady = 0;
         gBiobankCursor = 0;
         gBiobankAction = 0;
         gRemakePhase = 0;
@@ -80,7 +80,7 @@ void Biobank_Cells(void) {
     if (gFade.unk6 != 0) {
         goto idle;
     }
-    if (gDlgText == gBiobankHelpText && D_8010D3D9 != 0 && gDlgLineDone == 1) {
+    if (gDlgText == gBiobankHelpText && gBiobankCellsReady != 0 && gDlgLineDone == 1) {
 #ifdef VERSION_JP
         if (gDlgTextState.unk10 > 0 || gDlgTextDone != 0) {
             Sprite_Init(&sp, 0, 0x1C, 0xF0, 0xB0, 0x380, 0x1E4);
@@ -118,8 +118,8 @@ void Biobank_Cells(void) {
         }
 #endif
     }
-    if (D_8010D3D9 == 0) {
-        D_8010D3D9 = 1;
+    if (gBiobankCellsReady == 0) {
+        gBiobankCellsReady = 1;
     }
     if (gDlgLineDone != 2) {
         if (gSprites[6].r == 0x80) {

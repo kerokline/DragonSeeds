@@ -154,7 +154,7 @@ void Nursery_ShowDragon(void) {
             gShopMenuCursor = 2;
             gLabRoom = 0x80000001;
             gReceptionStep = 0x80000002;
-            File_Load(D_8009FB9C, PS1_ADDR(0x80160000));
+            File_Load(gNurseryLabPicturesFile, PS1_ADDR(0x80160000));
         }
     }
     GsSortFastSprite(&gSprites[7], &gOt0[gActiveBuffer], 1);

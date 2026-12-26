@@ -6,4 +6,4 @@
 #define DISC_DATA "job/sm/data_ranks.h"
 #include "disc_data.h"
 
-DISC_CONST char D_8009D978[13] DISC_INIT(D_8009D978, FILES);
+DISC_CONST char gRecordsPicturesFile[13] DISC_INIT(gRecordsPicturesFile, FILES);

@@ -93,7 +93,7 @@ void TownMap_Run(void) {
         Sprite_Set(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
         Sprite_Set(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
         D_8010D230[8] = gSceneState[0];
-        File_Load(D_8009D8A4, PS1_ADDR(0x80160000));
+        File_Load(gTownMapPicturesFile, PS1_ADDR(0x80160000));
         Tim_LoadBackground(0);
         if (gSave[0].unk320[0].kind != 0) {
             for (i = 0; i < 9; i++) {
@@ -114,7 +114,7 @@ void TownMap_Run(void) {
                     if (gSave[0].unk320[0].gear[1].unk0 >= 78) {
                         j = 0;
                     }
-                    printf(D_8009D8B0, i, j);
+                    printf(gTownMapGearDebugFormat, i, j);
                     Model_UnpackGear(0, i, j);
                     Model_InitCoords();
                     i = 0;
@@ -310,7 +310,7 @@ void TownMap_Run(void) {
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 #ifdef VERSION_JP
     for (i = 0; i < 4; i++) {
-        Text_DrawGlyph(D_800E0318_jp[i], i * 32 + 0xB8, 0x10, 3);
+        Text_DrawGlyph(gDateUnits[i], i * 32 + 0xB8, 0x10, 3);
     }
     i = gSave[0].unk228[0];
     Num_SplitDigits(&i, buf);
@@ -379,10 +379,10 @@ void TownMap_Run(void) {
     j = gSave[0].unk228[3] / 3 - 2;
     if (j != 2 && j != 3) {
         i = 2;
-        gBoxes[i].attribute = D_800E4AE4[j][0];
-        gBoxes[i].r = D_800E4AE4[j][1];
-        gBoxes[i].g = D_800E4AE4[j][2];
-        gBoxes[i].b = D_800E4AE4[j][3];
+        gBoxes[i].attribute = gTownLightColors[j][0];
+        gBoxes[i].r = gTownLightColors[j][1];
+        gBoxes[i].g = gTownLightColors[j][2];
+        gBoxes[i].b = gTownLightColors[j][3];
         GsSortBoxFill(&gBoxes[i], &gOt3[gActiveBuffer], 1);
     }
     for (i = 0; i < 2; i++) {

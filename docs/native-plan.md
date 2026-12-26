@@ -1329,7 +1329,7 @@ build/native/gcc/sound-replay us build/native/spu-us.txt
 
 The second part of the corrections (2026-12-24, US and JP):
 
-- **Reads and writes past an array.** `D_800E4848` of SM is one table of 8 labels, not two of 4.
+- **Reads and writes past an array.** `gGearUnits` of SM is one table of 8 labels, not two of 4.
   Three other places have a seam ([`DIVERGENCE.md`](DIVERGENCE.md), section 2).
 - **`Card_Sync`** returns the result of `MemCardSync`. **`--wave`** writes the size `0xFFFFFFFF`
   for a file that is too long for 32 bits. CMake gives a warning for a build that is not Debug.

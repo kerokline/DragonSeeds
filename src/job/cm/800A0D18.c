@@ -37,41 +37,41 @@ void Team_Result(void) {
     s32 yy;
 
     if (gCmStep.s.unk2 != 0) {
-        D_800A8518[0] = 0;
-        D_800A8480.unk0 = 0;
+        gTeamResultCursor[0] = 0;
+        gTeamSubStep.unk0 = 0;
         gCmStep.s.unk2 = 0;
     }
-    switch (D_800A8480.unk0) {
+    switch (gTeamSubStep.unk0) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
-        D_800A8480.unk0++;
+        gTeamSubStep.unk0++;
         goto common;
     case 2:
-        D_800A8480.unk0++;
+        gTeamSubStep.unk0++;
     case 3:
         if ((gPadPressed & 0x5000) || (gPad2Pressed & 0x5000)) {
             Snd_PlaySe(0);
-            D_800A8518[0] = (D_800A8518[0] + 1) & 1;
+            gTeamResultCursor[0] = (gTeamResultCursor[0] + 1) & 1;
         } else if ((gPadPressed & PAD_OK) || (gPad2Pressed & PAD_OK)) {
             Snd_PlaySe(1);
-            D_800A8480.unk0++;
+            gTeamSubStep.unk0++;
         }
         break;
     case 4:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
-        if (D_800A8518[0] != 0) {
+        if (gTeamResultCursor[0] != 0) {
             Snd_FadeBgm(1, 0, 0x10E, 0x1E);
         }
-        D_800A8480.unk0++;
+        gTeamSubStep.unk0++;
     case 1:
     case 5:
     common:
         if (gFade.unk6 == 0) {
-            D_800A8480.unk0++;
+            gTeamSubStep.unk0++;
         }
         break;
     default:
-        if (D_800A8518[0] == 0) {
+        if (gTeamResultCursor[0] == 0) {
             gCmStep.w = 0x10001;
         } else {
             gAttractSkip.returnToTitleMenu = 1;
@@ -119,7 +119,7 @@ void Team_Result(void) {
         gMenuFrameTimer = 0;
     }
     for (i = 0; i < 2; i++) {
-        if (i == D_800A8518[0]) {
+        if (i == gTeamResultCursor[0]) {
             Menu_DrawFrame(1, gMenuButtons[i + 4].x, gMenuButtons[i + 4].y, gMenuButtons[i + 4].tall);
         } else {
             Menu_DrawFrame(0, gMenuButtons[i + 4].x, gMenuButtons[i + 4].y, gMenuButtons[i + 4].tall);
@@ -127,7 +127,7 @@ void Team_Result(void) {
         Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[i + 4].x, gMenuButtons[i + 4].y,
                       gMenuButtons[i + 4].w, gMenuButtons[i + 4].h, gMenuButtons[i + 4].u,
                       gMenuButtons[i + 4].v, 0x3B0, 0x1E0);
-        if (i == D_800A8518[0]) {
+        if (i == gTeamResultCursor[0]) {
             gSprites[6].r = gSprites[6].g = gSprites[6].b = 0xA0;
         } else {
             gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x30;
@@ -147,7 +147,7 @@ void Team_Result(void) {
         Text_DrawGlyph(j + DIGIT_GLYPH, x, yy, 3);
         yy = y - 0x10;
         for (i = 0; i < HEAD_LEN; i++) {
-            Text_DrawGlyph(D_800A80B0[i], x + (s16)(i * GLYPH_W + HEAD_X), yy, 3);
+            Text_DrawGlyph(gTeamHeadText[i], x + (s16)(i * GLYPH_W + HEAD_X), yy, 3);
         }
     }
     Menu_DrawFrame(1, 0x20, 0x10, 1);

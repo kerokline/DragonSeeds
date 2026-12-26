@@ -26,28 +26,28 @@ void WeaponShop_RunStep(void) {
         if (gDlgLineDone != 0) {
             if (gSprites[7].x == 0) {
 #ifdef VERSION_JP
-                if (gDlgText == D_800F95C0) {
+                if (gDlgText == gWeaponGreetOftenText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 2, -1);
-                } else if (gDlgText == D_800F92C4) {
+                } else if (gDlgText == gWeaponGreetFinestText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 4, -1);
-                } else if (gDlgText == D_800F8E4C) {
+                } else if (gDlgText == gWeaponGreetBrowseText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0xD, -1);
-                } else if (gDlgText == D_800FB108) {
+                } else if (gDlgText == gWeaponLeaveCareText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0);
-                } else if (gDlgText == D_800F9A84) {
+                } else if (gDlgText == gWeaponTitleAutographText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x38);
-                } else if (gDlgText == D_800FB214) {
+                } else if (gDlgText == gWeaponLeavePairText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 5, 0xD);
                 } else {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);
                 }
 #else
-                if (gDlgText == D_800F8E4C || gDlgText == D_800F92C4 ||
-                    gDlgText == D_800F95C0) {
+                if (gDlgText == gWeaponGreetBrowseText || gDlgText == gWeaponGreetFinestText ||
+                    gDlgText == gWeaponGreetOftenText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0x13, -1);
-                } else if (gDlgText == D_800F9A84) {
+                } else if (gDlgText == gWeaponTitleAutographText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, 0x85);
-                } else if (gDlgText == D_800FB214) {
+                } else if (gDlgText == gWeaponLeavePairText) {
                     Dlg_DrawText(gDlgText, 8, 0xB0, 0, 0x13);
                 } else {
                     Dlg_DrawText(gDlgText, 8, 0xB0, -1, -1);

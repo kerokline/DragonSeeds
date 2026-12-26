@@ -22,7 +22,7 @@ void Breed_PhraseConfirm(void) {
             return;
         }
         gBreedStep &= 0x7FFFFFFF;
-        gDlgText = D_80103698;
+        gDlgText = gBreedPhraseCellText;
         gDlgLineDone = 0;
         gBreedConfirmOpen = 0;
         gShopSlideStep = 0;

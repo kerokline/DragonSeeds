@@ -34,7 +34,7 @@ state of 24 or more leaves the scene. The catch has a second state word,
 entries). Out of that range, the catch goes back to state 4.
 
 The setup (when `D_8008A77A` is not 0) is the same as in
-`ForestFarewell_Run`. It loads the forest file `D_8009DE74`, clears
+`ForestFarewell_Run`. It loads the forest file `gForestPicturesFile`, clears
 `D_8010D230[0..14]`, sets the sprites, and sets `gCardPort[0].unk1C` and
 `gCardPort[1].unk1C` to 8. `ForestFarewell_Run` does not set these two.
 
@@ -405,8 +405,8 @@ Globals, with proposed C types:
 | `gSpeciesNames` | `s16[][12]` | the species names, as in `Dragon_DrawSummary` (`0x800A18AC`) |
 | `gTypeNames` (`0x800DDBA8`) | `s16[][7]` | the attribute names, as in `Forest_DrawWildStatus` |
 | `gModelForms` | `u8[12][6]` | the form table |
-| `D_800F1938` | `u16 *[5]` | greetings |
-| `D_800F321C` | `u16 *[4]` | topics |
+| `gForestGreetTexts` | `u16 *[5]` | greetings |
+| `gForestTopicTexts` | `u16 *[4]` | topics |
 | `gForestMenuLists`, `gForestMenuCounts`, `gForestMenuActions` | `u8 *[4]`, `s32[4]`, `s32[4][4]` | the menus |
 | `gSave` | the save block | `0x320 + slot * 0x82` records, `0xC4A`, `0xC4E` |
 | `gBiobankLastCell` | `u8` (exe) | last Biobank cell |

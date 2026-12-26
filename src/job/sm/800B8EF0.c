@@ -89,7 +89,7 @@ void Training_Run(void) {
 
     if (gSmScene.s.unk2 != 0) {
         Snd_LoadBgm(8);
-        File_Load(D_8009DF50, PS1_ADDR(0x80160000));
+        File_Load(gTrainingPicturesFile, PS1_ADDR(0x80160000));
         for (it = 0; it < 15; it++) {
             W[it] = 0;
         }
@@ -110,7 +110,7 @@ void Training_Run(void) {
     switch (S[1]) {
     case 0:
         Fade_Start(0x10000, 0x20, 0x50000000, 0);
-        File_Load(D_8009DF5C, PS1_ADDR(0x80160000));
+        File_Load(gTrainingProgramPicturesFile, PS1_ADDR(0x80160000));
         for (i = 0; i < 1; i++) {
             rp = PS1_ADDR(0x80160000);
             it = rp[i + 1];
@@ -172,7 +172,7 @@ void Training_Run(void) {
             Dlg_ResetText();
             S[2]++;
         case 1:
-            Dlg_DrawText(D_800F37BC, 8, 0xB0, -1, -1);
+            Dlg_DrawText(gTrainingFirstText, 8, 0xB0, -1, -1);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone) {
                 Dlg_DrawPageIcon(4);
@@ -189,7 +189,7 @@ void Training_Run(void) {
         case 3:
             ta = gTrainingMapPos[W[1]].x;
             col = gTrainingMapPos[W[1]].y;
-            tx = D_800F4C28[W[1]];
+            tx = gTrainingGreetTexts[W[1]];
             Dlg_DrawText(tx, 8, 0xB0, ta, col);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone) {
@@ -213,7 +213,7 @@ void Training_Run(void) {
         case 5:
             ta = gTrainingMapPos[D_8010D230[1]].x;
             col = gTrainingMapPos[D_8010D230[1]].y;
-            tx = D_800F4C28[D_8010D230[1]];
+            tx = gTrainingGreetTexts[D_8010D230[1]];
             Dlg_DrawText(tx, 8, 0xB0, ta, col);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone) {
@@ -231,7 +231,7 @@ void Training_Run(void) {
             if (gFade.unk6 == 0) {
                 S[2]++;
             }
-            tx = D_800F4C28[D_8010D230[1]];
+            tx = gTrainingGreetTexts[D_8010D230[1]];
             Dlg_DrawText(tx, 8, 0xB0, -1, -1);
             TAIL();
             break;
@@ -254,12 +254,12 @@ void Training_Run(void) {
         D_8010D230[3] = 0;
         S[1]++;
     case 5:
-        Dlg_DrawText(D_800F4C88, 8, 0xB0, -1, -1);
+        Dlg_DrawText(gTrainingMenuText, 8, 0xB0, -1, -1);
         if (gDlgTextDone) {
             for (it = 0; it < 3; it++) {
                 gSprites[2].scaley = gSprites[3].scaley = Menu_OpenScale(W[3], it);
-                gSprites[2].u = D_800F6D64[it][0];
-                gSprites[2].v = D_800F6D64[it][2];
+                gSprites[2].u = gTrainingMenuUv[it][0];
+                gSprites[2].v = gTrainingMenuUv[it][2];
                 gSprites[2].x = -0x8C;
                 gSprites[2].y = it * 0x18 - 0x54;
                 GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
@@ -291,7 +291,7 @@ void Training_Run(void) {
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 2);
 #endif
-        Dlg_DrawText(D_800F4C88, 8, 0xB0, -1, -1);
+        Dlg_DrawText(gTrainingMenuText, 8, 0xB0, -1, -1);
         if (gPadRepeat & 0x1000) {
             Snd_PlaySe(0);
             W[1]--;
@@ -306,8 +306,8 @@ void Training_Run(void) {
             }
         }
         for (it = 0; it < 3; it++) {
-            gSprites[2].u = D_800F6D64[it][0];
-            gSprites[2].v = D_800F6D64[it][2];
+            gSprites[2].u = gTrainingMenuUv[it][0];
+            gSprites[2].v = gTrainingMenuUv[it][2];
             gSprites[2].x = -0x8C;
             gSprites[2].y = it * 0x18 - 0x5C;
             GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
@@ -345,7 +345,7 @@ void Training_Run(void) {
         S[2] = 0;
         S[1]++;
     case 9:
-        Dlg_DrawText(D_800F4D20, 8, 0xB0, -1, -1);
+        Dlg_DrawText(gTrainingLeaveText, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         switch (S[2]) {
         case 0:
@@ -375,7 +375,7 @@ void Training_Run(void) {
         Dlg_ResetText();
         S[1]++;
     case 11:
-        Dlg_DrawText(D_800F4DB8, 8, 0xB0, -1, -1);
+        Dlg_DrawText(gTrainingRulesText, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         if (gDlgTextDone) {
             Dlg_DrawPageIcon(4);
@@ -400,7 +400,7 @@ void Training_Run(void) {
         S[2] = 0;
         S[1]++;
     case 13:
-        tx = D_800F5194[D_8010D230[1]];
+        tx = gTrainingFeeTexts[D_8010D230[1]];
         Dlg_DrawText(tx, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         if (gDlgTextDone) {
@@ -480,11 +480,11 @@ void Training_Run(void) {
             S[2]++;
         case 3:
 #ifdef VERSION_JP
-            tx = D_800F55B8[gSceneState[3]];
+            tx = gTrainingProgramRulesTexts[gSceneState[3]];
             TR_TEXT2(gSceneState[3], 0x10);
 #else
             col = -1;
-            tx = D_800F55B8[S[3]];
+            tx = gTrainingProgramRulesTexts[S[3]];
             Dlg_DrawText(tx, 8, 0xB0, col, col);
 #endif
             Dlg_DrawPageIconIfMore(4);
@@ -498,8 +498,8 @@ void Training_Run(void) {
         case 5:
             for (it = 0; it < 3; it++) {
                 gSprites[2].scaley = gSprites[3].scaley = Menu_OpenScale(W[3], it);
-                gSprites[2].u = D_800F6D70[it][0];
-                gSprites[2].v = D_800F6D70[it][2];
+                gSprites[2].u = gTrainingProgramMenuUv[it][0];
+                gSprites[2].v = gTrainingProgramMenuUv[it][2];
                 gSprites[2].x = -0x8C;
                 gSprites[2].y = it * 0x18 - 0x54;
                 GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
@@ -515,11 +515,11 @@ void Training_Run(void) {
                 S[1]++;
             }
 #ifdef VERSION_JP
-            tx = D_800F55B8[gSceneState[3]];
+            tx = gTrainingProgramRulesTexts[gSceneState[3]];
             TR_TEXT2(gSceneState[3], 0x10);
 #else
             col = -1;
-            tx = D_800F55B8[gSceneState[3]];
+            tx = gTrainingProgramRulesTexts[gSceneState[3]];
             Dlg_DrawText(tx, 8, 0xB0, col, col);
 #endif
 #ifndef VERSION_JP
@@ -563,8 +563,8 @@ void Training_Run(void) {
             }
         }
         for (it = 0; it < 3; it++) {
-            gSprites[2].u = D_800F6D70[it][0];
-            gSprites[2].v = D_800F6D70[it][2];
+            gSprites[2].u = gTrainingProgramMenuUv[it][0];
+            gSprites[2].v = gTrainingProgramMenuUv[it][2];
             gSprites[2].x = -0x8C;
             gSprites[2].y = it * 0x18 - 0x5C;
             GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
@@ -578,11 +578,11 @@ void Training_Run(void) {
             GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
         }
 #ifdef VERSION_JP
-        tx = D_800F55B8[D_8010D230[1]];
+        tx = gTrainingProgramRulesTexts[D_8010D230[1]];
         TR_TEXT2(D_8010D230[1], 0x10);
 #else
         col = -1;
-        tx = D_800F55B8[W[1]];
+        tx = gTrainingProgramRulesTexts[W[1]];
         Dlg_DrawText(tx, 8, 0xB0, col, col);
 #endif
 #ifndef VERSION_JP
@@ -643,14 +643,14 @@ void Training_Run(void) {
         D_8010D230[3] = 0;
         S[1]++;
     case 19:
-        tx = D_800F6644[gSceneState[3]];
+        tx = gTrainingProgramTexts[gSceneState[3]];
         Dlg_DrawText(tx, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         if (gDlgTextDone) {
             for (it = 0; it < 3; it++) {
                 gSprites[2].scaley = gSprites[3].scaley = Menu_OpenScale(W[3], it);
-                gSprites[2].u = D_800F6D7C[it][0];
-                gSprites[2].v = D_800F6D7C[it][2];
+                gSprites[2].u = gTrainingStartMenuUv[it][0];
+                gSprites[2].v = gTrainingStartMenuUv[it][2];
                 gSprites[2].x = -0x8C;
                 gSprites[2].y = it * 0x18 - 0x54;
                 GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
@@ -689,7 +689,7 @@ void Training_Run(void) {
         Sprite_Set(1, 0, 0x300, 0x100, 0, 0x10, 0x7A, 0x38, 0x30, 0xB8, 0xA0, 0x380, 0x1E4);
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 2);
 #endif
-        tx = D_800F6644[gSceneState[3]];
+        tx = gTrainingProgramTexts[gSceneState[3]];
         Dlg_DrawText(tx, 8, 0xB0, -1, -1);
         if (gPadRepeat & 0x1000) {
             Snd_PlaySe(0);
@@ -705,8 +705,8 @@ void Training_Run(void) {
             }
         }
         for (it = 0; it < 3; it++) {
-            gSprites[2].u = D_800F6D7C[it][0];
-            gSprites[2].v = D_800F6D7C[it][2];
+            gSprites[2].u = gTrainingStartMenuUv[it][0];
+            gSprites[2].v = gTrainingStartMenuUv[it][2];
             gSprites[2].x = -0x8C;
             gSprites[2].y = it * 0x18 - 0x5C;
             GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
@@ -746,7 +746,7 @@ void Training_Run(void) {
         D_8010D230[4] = 0x400;
         S[1]++;
     case 23:
-        tx = D_800F6644[S[3] + 3];
+        tx = gTrainingProgramTexts[S[3] + 3];
         Dlg_DrawText(tx, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         if (S[2] == 0) {
@@ -778,11 +778,11 @@ void Training_Run(void) {
         S[1]++;
     case 25:
 #ifdef VERSION_JP
-        tx = D_800F6644[gSceneState[3] + 6];
+        tx = gTrainingProgramTexts[gSceneState[3] + 6];
         TR_TEXT2(gSceneState[3], 0);
 #else
         col = -1;
-        tx = D_800F6644[S[3] + 6];
+        tx = gTrainingProgramTexts[S[3] + 6];
         Dlg_DrawText(tx, 8, 0xB0, col, col);
 #endif
         Dlg_DrawPageIconIfMore(4);
@@ -839,7 +839,7 @@ void Training_Run(void) {
                     cls++;
                 }
             }
-            printf(D_8009DE64, cls);
+            printf(gGearWeaponLevelFormat, cls);
             j = gSave[0].unk320[0].gear[1].unk0;
             gSave[0].unk320[0].gear[0].unk4 = cls;
             gSave[0].unk320[0].gear[0].unk5 = gWeaponStats[gSave[0].unk320[0].gear[0].unk0].type;
@@ -853,7 +853,7 @@ void Training_Run(void) {
                     cls++;
                 }
             }
-            printf(D_8009DE6C, cls);
+            printf(gGearReflectorLevelFormat, cls);
             gSave[0].unk320[0].gear[1].unk4 = cls;
             gSave[0].unk320[0].gear[1].unk5 = gReflectorStats[gSave[0].unk320[0].gear[1].unk0].type;
             gSave[1].unk320[0] = gSave[0].unk320[0];
@@ -884,10 +884,10 @@ void Training_Run(void) {
         break;
     case 30:
         if (gSave[0].unk320[0].kind == 1 && gDragonClassTable[gSave[0].unk320[0].stage[1] % 3][gSave[0].unk320[0].stage[0]] != 6) {
-            printf(D_8009DF68);
+            printf(gTrainingGrowDebugText);
             Dragon_ApplyGrowth(1, 0, 0, 1, gBattleCtx[10], gBattleCtx[11], gBattleCtx[12]);
         } else {
-            printf(D_8009DF6C);
+            printf(gTrainingNoGrowDebugText);
             gBattleCtx[10] = 0;
             gBattleCtx[11] = 0;
             gBattleCtx[12] = 0;
@@ -911,7 +911,7 @@ void Training_Run(void) {
             Dlg_ResetText();
             S[2]++;
         case 3:
-            Dlg_DrawText(D_800F6668, 8, 0xB0, -1, -1);
+            Dlg_DrawText(gTrainingResultWaitText, 8, 0xB0, -1, -1);
             if (gDlgTextDone) {
                 Dlg_DrawPageIcon(4);
                 if (gPadPressed & SM_PAD_CLOSE) {
@@ -930,7 +930,7 @@ void Training_Run(void) {
         case 5:
             for (i = 0; i < 4; i++) {
                 for (it = 0; it < TR_ROW; it++) {
-                    buf[i][it] = D_800F66DC[i][it];
+                    buf[i][it] = gTrainingResultText[i][it];
                 }
             }
             {
@@ -981,7 +981,7 @@ void Training_Run(void) {
             S[2]++;
         case 7:
             TR_LAST_COLOR(col);
-            tx = D_800F6D44[D_8010D230[1]];
+            tx = gTrainingCommentTexts[D_8010D230[1]];
             Dlg_DrawText(tx, 8, 0xB0, -1, col);
             Dlg_DrawPageIconIfMore(4);
             if (gDlgTextDone) {
@@ -999,7 +999,7 @@ void Training_Run(void) {
                 S[2]++;
             }
             TR_LAST_COLOR(col);
-            tx = D_800F6D44[D_8010D230[1]];
+            tx = gTrainingCommentTexts[D_8010D230[1]];
             Dlg_DrawText(tx, 8, 0xB0, -1, col);
             break;
         default:

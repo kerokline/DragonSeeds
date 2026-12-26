@@ -135,7 +135,7 @@ One symbol can be in more than one row:
 | Pointer to another type | 48 | 47 | `gMdecStatusReg` |
 | Signed against unsigned | 43 | 43 | `gMdecQuantPacket` |
 | Struct against another struct | 39 | 39 | `gWeaponStats` |
-| Array against one object, or other bounds | 31 | 29 | `D_800A8518` |
+| Array against one object, or other bounds | 31 | 29 | `gTeamResultCursor` |
 | Integer of another width | 20 | 20 | `gSave` |
 | **Pointer against integer** | 6 | 6 | `D_80051938` |
 

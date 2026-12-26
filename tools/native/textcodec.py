@@ -404,7 +404,7 @@ def selftest():
 BASE = {"us": 0x8009D718, "jp": 0x8009BB38}     # the address of all overlays (docs/discs.md)
 EXE = {"us": "SLUS_007.34", "jp": "SLPS_015.14"}
 EXE_BASE = 0x80010000 - 0x800                   # the header of the exe is 0x800 bytes
-GRID = (("dm", "gNameGridPages", "gNameCellChars"), ("sm", "gNameGridPages", "D_800DF5C0"))
+GRID = (("dm", "gNameGridPages", "gNameCellChars"), ("sm", "gNameGridPages", "gNameCellChars"))
 
 
 class Image:

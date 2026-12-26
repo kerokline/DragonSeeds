@@ -119,7 +119,7 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:357` | The same view of `D_800A823C` |
 | `JOB/VM.X` (US) | `0x8009E290` | `src/job/vm/8009E290.c:695` | The same view, of `D_800AA738[2][4]` of `vm.h` |
 | `JOB/VM.X` | `0x800A5FB4` | `src/job/vm/800A5FB4.c:377` | The same view of `D_800AA738` |
-| `JOB/CM.X` | `0x8009DF18` | `src/job/cm/8009DF18.c:53` | The same view, of `D_800A8028[2][4]` of `cm.h`, in the macro `WAIT_UV` |
+| `JOB/CM.X` | `0x8009DF18` | `src/job/cm/8009DF18.c:53` | The same view, of `gTeamWaitPictures[2][4]` of `cm.h`, in the macro `WAIT_UV` |
 
 ## JP-only forms
 
@@ -188,7 +188,7 @@ compiler's choices.
 - `src/job/sm/800D1F18.c`: the boost loop reads `gNurseryBoosts[2]`, the
   byte after the array, when both boosts are set.
 - `src/job/sm/800ADF18.c`: the WDC bout reads `gTournamentStatSpread[5]`, and
-  the table has 4 rows. So the read goes into `D_800F1334`. The seam is
+  the table has 4 rows. So the read goes into `gTournamentArenas`. The seam is
   `WDC_WEIGHT_SPREAD` (`src/job/sm/sm.h`).
 - `src/job/sm/800AAFC0.c`: `Wager_Run` writes `gSprites[13]` to `[15]`, and
   the array has 10 entries. The code near it uses `gSprites[4]`. The seam is

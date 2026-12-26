@@ -76,23 +76,23 @@ s32 Team_RunRoundPanel(s32 p, s32 noInput) {
     y = 0x60;
     for (i = 0; i < 3; i++) {
         if (i < gTeam[p].unk18) {
-            D_800A8460[0].unk0 = 0;
-            D_800A8460[0].x0 = x - 0xA0;
-            D_800A8460[0].y0 = y + (s16)(i * 16 - 0x70);
-            D_800A8460[0].x1 = x - 0x20;
-            D_800A8460[0].y1 = y + (s16)(i * 16 - 0x60);
-            D_800A8460[0].r = 0xF0;
-            D_800A8460[0].g = 0x80;
-            D_800A8460[0].b = 0x80;
-            D_800A8460[1].x0 = x - 0xA0;
-            D_800A8460[1].y0 = y + (s16)(i * 16 - 0x60);
-            D_800A8460[1].x1 = x - 0x20;
-            D_800A8460[1].y1 = y + (s16)(i * 16 - 0x70);
-            D_800A8460[1].r = 0xF0;
-            D_800A8460[1].g = 0x80;
-            D_800A8460[1].b = 0x80;
-            GsSortLine(&D_800A8460[0], &gOt0[gActiveBuffer], 3);
-            GsSortLine(&D_800A8460[1], &gOt0[gActiveBuffer], 3);
+            gTeamLostLines[0].unk0 = 0;
+            gTeamLostLines[0].x0 = x - 0xA0;
+            gTeamLostLines[0].y0 = y + (s16)(i * 16 - 0x70);
+            gTeamLostLines[0].x1 = x - 0x20;
+            gTeamLostLines[0].y1 = y + (s16)(i * 16 - 0x60);
+            gTeamLostLines[0].r = 0xF0;
+            gTeamLostLines[0].g = 0x80;
+            gTeamLostLines[0].b = 0x80;
+            gTeamLostLines[1].x0 = x - 0xA0;
+            gTeamLostLines[1].y0 = y + (s16)(i * 16 - 0x60);
+            gTeamLostLines[1].x1 = x - 0x20;
+            gTeamLostLines[1].y1 = y + (s16)(i * 16 - 0x70);
+            gTeamLostLines[1].r = 0xF0;
+            gTeamLostLines[1].g = 0x80;
+            gTeamLostLines[1].b = 0x80;
+            GsSortLine(&gTeamLostLines[0], &gOt0[gActiveBuffer], 3);
+            GsSortLine(&gTeamLostLines[1], &gOt0[gActiveBuffer], 3);
         }
         for (j = 0; j < NAME_LEN; j++) {
             Text_DrawGlyph(gRosterNames[gTeam[p].unk0[i].unk0][j], x + (s16)(j * GLYPH_W + NAME_X), y + (s16)(i * 16 + 8), 3);
@@ -127,7 +127,7 @@ s32 Team_RunRoundPanel(s32 p, s32 noInput) {
     }
     if (flags & 0x20) {
         for (j = 0; j < END_LEN; j++) {
-            Text_DrawGlyph(D_800A83BC[j], j * GLYPH_W + END_X + p * 0xA0, 0xC0, 3);
+            Text_DrawGlyph(gTeamRoundWaitText[j], j * GLYPH_W + END_X + p * 0xA0, 0xC0, 3);
         }
     }
     return ret;

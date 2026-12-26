@@ -45,22 +45,22 @@ void JunkShop_OldGear(void) {
                     break;
                 }
                 gJunkOldPriceDigits = 0;
-                D_8010D368 = 1;
+                gJunkOldPriceRest = 1;
                 for (;;) {
-                    s16 t = D_8010D368;
+                    s16 t = gJunkOldPriceRest;
 
                     if (gJunkOldPrice < t) {
                         break;
                     }
-                    D_8010D368 = t * 10;
+                    gJunkOldPriceRest = t * 10;
                     gJunkOldPriceDigits++;
                 }
-                D_8010D368 = gJunkOldPrice;
+                gJunkOldPriceRest = gJunkOldPrice;
 #ifdef VERSION_JP
                 for (i = 0; i < 13; i++) {
                     if (i < gJunkOldPriceDigits) {
-                        gJunkOldGearText[JUNK_TOTAL_ROW][gJunkOldPriceDigits - (i + 1)] = D_8010D368 % 10 + 0x21;
-                        D_8010D368 /= 10;
+                        gJunkOldGearText[JUNK_TOTAL_ROW][gJunkOldPriceDigits - (i + 1)] = gJunkOldPriceRest % 10 + 0x21;
+                        gJunkOldPriceRest /= 10;
                     } else if (i < gJunkOldPriceDigits + 6) {
                         gJunkOldGearText[JUNK_TOTAL_ROW][i] = tail[i - gJunkOldPriceDigits];
                     } else {
@@ -72,8 +72,8 @@ void JunkShop_OldGear(void) {
                     if (i <= gJunkOldPriceDigits + 3) {
                         s32 t = i - 7;
 
-                        gJunkOldGearText[JUNK_TOTAL_ROW][gJunkOldPriceDigits - t] = D_8010D368 % 10 + 0x5B6;
-                        D_8010D368 /= 10;
+                        gJunkOldGearText[JUNK_TOTAL_ROW][gJunkOldPriceDigits - t] = gJunkOldPriceRest % 10 + 0x5B6;
+                        gJunkOldPriceRest /= 10;
                     } else if (gJunkOldPriceDigits + 5 >= i) {
                         s32 t;
 
