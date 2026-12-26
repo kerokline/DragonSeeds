@@ -308,8 +308,8 @@ with `VERSION_JP` (`GAME_DISCS`, [`CMakeLists.txt`](../native/CMakeLists.txt)). 
 disc of the player, or `--game us|jp`, selects one. The platform layer asks
 `Version_IsJp()` when the program runs.
 
-So a selection of the language in the launcher ([`launcher.md`](launcher.md),
-"Later") also selects each difference on this page.
+So the selection of the language in the launcher ([`launcher.md`](launcher.md),
+"The selection of the language") also selects each difference on this page.
 
 ## Not checked
 

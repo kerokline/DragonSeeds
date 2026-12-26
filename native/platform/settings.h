@@ -1,19 +1,24 @@
 #ifndef SETTINGS_H
 #define SETTINGS_H
 /*
- * The settings of the player: the disc file, the screen, the rules of play, and the controls of
+ * The settings of the player: the disc files, the selected game, the screen, the rules of play, and the controls of
  * port 1. They are in the file settings.txt of the home folder (home.h). The launcher writes this file, and a person
  * can change it with a text editor. Each line is "NAME = VALUE", or a comment with # at its start:
  *
- *     disc = D:/Games/my disc.cue
+ *     game = us
+ *     disc.us = D:/Games/my disc.cue
  *     full-screen = no
  *     rules = recommended
  *     key.cross = Z
  *     pad.cross = south
  *
+ * An older version wrote one file, "disc = FILE", for the two games. The program still reads it.
+ *
  * A name that is not there keeps its default value. The value "none" is no key or no button. A line
  * that is not correct stops the program, and the message has its number.
  */
+
+#include "disc_version.h"
 
 #define SETTINGS_BUTTONS 16
 #define SETTINGS_PATH_ROOM 1024
@@ -34,7 +39,10 @@ typedef struct {
 extern const SettingsButton gSettingsButtons[SETTINGS_BUTTONS];
 
 typedef struct {
-    char disc[SETTINGS_PATH_ROOM]; /* empty if the player selected none */
+    int game; /* the place in gDiscVersions, or SETTINGS_NONE */
+    /* The disc file of each game, in the order of gDiscVersions. Empty if the player selected none. */
+    char discs[DISC_VERSION_COUNT][SETTINGS_PATH_ROOM];
+    char old_disc[SETTINGS_PATH_ROOM]; /* of an older version: the file does not tell its game */
     int full_screen;
     int rules; /* RULES_ORIGINAL or RULES_RECOMMENDED (rule_select.h) */
     /* In the order of gSettingsButtons. */

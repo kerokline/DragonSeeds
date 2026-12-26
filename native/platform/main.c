@@ -427,7 +427,7 @@ int main(int argc, char **argv)
         if (home != NULL && game == NULL) {
             game = Home_LastDisc(home);
         }
-        if (game == NULL && settings.disc[0] != 0) {
+        if (game == NULL && (settings.game != SETTINGS_NONE || settings.old_disc[0] != 0)) {
             fputs("The game data is not ready. Run the program one time with --prepare.\n", stderr);
             return HOME_EXIT_NOT_READY;
         }
