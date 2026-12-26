@@ -89,12 +89,12 @@ void Trade_Offer(void) {
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < LINE_LEN; j++) {
-            Text_DrawGlyph(D_800A8840[i][j], j * LINE_GLYPH_W + 0x78, i * 16 + 0x28, 3);
+            Text_DrawGlyph(gTradeOfferHeadText[i][j], j * LINE_GLYPH_W + 0x78, i * 16 + 0x28, 3);
         }
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            Text_DrawGlyph(D_800A8428[j], (s16)(i * 0xA0 + LABEL_X) + j * LABEL_GLYPH_W, 0x50, 3);
+            Text_DrawGlyph(gCardSlotLabel[j], (s16)(i * 0xA0 + LABEL_X) + j * LABEL_GLYPH_W, 0x50, 3);
         }
         Text_DrawGlyph(i + MARK_GLYPH, i * 0xA0 + MARK_X, 0x50, 3);
     }

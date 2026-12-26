@@ -124,33 +124,33 @@ void Trade_Exchange(void) {
         Model_Draw(0, 0);
         break;
     case 2:
-        D_800A8AC0[0].unk0 = 0xC00;
-        D_800A8AC0[0].unk4 = 0;
-        D_800A8AC0[0].unk8 = 0;
-        D_800A8AC0[0].unkC = 0;
+        gTradeWork[0].unk0 = 0xC00;
+        gTradeWork[0].unk4 = 0;
+        gTradeWork[0].unk8 = 0;
+        gTradeWork[0].unkC = 0;
         gTmSubStep.unk4++;
     case 3:
-        if (D_800A8AC0[0].unk8 < 0x11) {
-            D_800A8AC0[0].unk8++;
-        } else if (D_800A8AC0[0].unk4 < 0x7C1) {
+        if (gTradeWork[0].unk8 < 0x11) {
+            gTradeWork[0].unk8++;
+        } else if (gTradeWork[0].unk4 < 0x7C1) {
 #ifndef VERSION_JP
             if (gPadPaused == 0)
 #endif
             {
-                D_800A8AC0[0].unk4 += 0x40;
-                D_800A8AC0[0].unk0 = (D_800A8AC0[0].unk0 + 0x40) & 0xFFF;
+                gTradeWork[0].unk4 += 0x40;
+                gTradeWork[0].unk0 = (gTradeWork[0].unk0 + 0x40) & 0xFFF;
             }
-        } else if (D_800A8AC0[0].unkC < 0x11) {
+        } else if (gTradeWork[0].unkC < 0x11) {
 #ifndef VERSION_JP
             if (gPadPaused == 0)
 #endif
             {
-                D_800A8AC0[0].unkC++;
+                gTradeWork[0].unkC++;
             }
         } else {
             gTmSubStep.unk4++;
         }
-        t = (rsin(D_800A8AC0[0].unk0) << 10) >> 12; gModelCoords[0].coord.t[0] = t;
+        t = (rsin(gTradeWork[0].unk0) << 10) >> 12; gModelCoords[0].coord.t[0] = t;
         Model_Draw(0, 0);
         break;
     case 4:
@@ -172,33 +172,33 @@ void Trade_Exchange(void) {
         Model_Draw(1, 0);
         break;
     case 8:
-        D_800A8AC0[1].unk0 = 0x400;
-        D_800A8AC0[1].unk4 = 0;
-        D_800A8AC0[1].unk8 = 0;
-        D_800A8AC0[1].unkC = 0;
+        gTradeWork[1].unk0 = 0x400;
+        gTradeWork[1].unk4 = 0;
+        gTradeWork[1].unk8 = 0;
+        gTradeWork[1].unkC = 0;
         gTmSubStep.unk4++;
     case 9:
-        if (D_800A8AC0[1].unk8 < 0x11) {
-            D_800A8AC0[1].unk8++;
-        } else if (D_800A8AC0[1].unk4 < 0x7C1) {
+        if (gTradeWork[1].unk8 < 0x11) {
+            gTradeWork[1].unk8++;
+        } else if (gTradeWork[1].unk4 < 0x7C1) {
 #ifndef VERSION_JP
             if (gPadPaused == 0)
 #endif
             {
-                D_800A8AC0[1].unk4 += 0x40;
-                D_800A8AC0[1].unk0 = (D_800A8AC0[1].unk0 + 0x40) & 0xFFF;
+                gTradeWork[1].unk4 += 0x40;
+                gTradeWork[1].unk0 = (gTradeWork[1].unk0 + 0x40) & 0xFFF;
             }
-        } else if (D_800A8AC0[1].unkC < 0x11) {
+        } else if (gTradeWork[1].unkC < 0x11) {
 #ifndef VERSION_JP
             if (gPadPaused == 0)
 #endif
             {
-                D_800A8AC0[1].unkC++;
+                gTradeWork[1].unkC++;
             }
         } else {
             gTmSubStep.unk4++;
         }
-        t = (rsin(D_800A8AC0[1].unk0) << 10) >> 12; gModelCoords[1].coord.t[0] = t;
+        t = (rsin(gTradeWork[1].unk0) << 10) >> 12; gModelCoords[1].coord.t[0] = t;
         Model_Draw(1, 0);
         break;
     case 10:
@@ -255,17 +255,17 @@ void Trade_Exchange(void) {
         }
         break;
     case 15:
-        D_800A8BD8 = 0;
+        gTradeResultCursor = 0;
         gTmSubStep.unk4++;
     case 16:
         if ((gPadPressed & 0x5000) || (gPad2Pressed & 0x5000)) {
             Snd_PlaySe(0);
-            D_800A8BD8++;
+            gTradeResultCursor++;
         } else if ((gPadPressed & PAD_OK) || (gPad2Pressed & PAD_OK)) {
             Snd_PlaySe(1);
             gTmSubStep.unk4++;
         }
-        D_800A8BD8 &= 1;
+        gTradeResultCursor &= 1;
         break;
     case 17:
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
@@ -276,7 +276,7 @@ void Trade_Exchange(void) {
         }
         break;
     default:
-        if (D_800A8BD8 == 0) {
+        if (gTradeResultCursor == 0) {
             gTmStep.w = 0x10002;
         } else {
             gTmStep.w = 0x10004;
@@ -285,7 +285,7 @@ void Trade_Exchange(void) {
     }
     if (gTmSubStep.unk4 >= 12) {
         for (j = 0; j < 2; j++) {
-            if (j == D_800A8BD8) {
+            if (j == gTradeResultCursor) {
                 Menu_DrawFrame(1, gMenuButtons[j + 5].x, gMenuButtons[j + 5].y, gMenuButtons[j + 5].tall);
             } else {
                 Menu_DrawFrame(0, gMenuButtons[j + 5].x, gMenuButtons[j + 5].y, gMenuButtons[j + 5].tall);
@@ -293,7 +293,7 @@ void Trade_Exchange(void) {
             Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[j + 5].x, gMenuButtons[j + 5].y,
                           gMenuButtons[j + 5].w, gMenuButtons[j + 5].h, gMenuButtons[j + 5].u,
                           gMenuButtons[j + 5].v, 0x3B0, 0x1E0);
-            if (j == D_800A8BD8) {
+            if (j == gTradeResultCursor) {
                 gSprites[6].b = 0xA0;
                 gSprites[6].g = 0xA0;
                 gSprites[6].r = 0xA0;
@@ -326,7 +326,7 @@ void Trade_Exchange(void) {
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (k = 0; k < 3; k++) {
             for (j = 0; j < ROW_LEN; j++) {
-                Text_DrawGlyph(D_800A8924[k][j], j * ROW_GLYPH_W + 0x78, k * 16 + 0x18, 3);
+                Text_DrawGlyph(gTradeDoneText[k][j], j * ROW_GLYPH_W + 0x78, k * 16 + 0x18, 3);
             }
         }
         Sprite_Set(9, 1, 0x2C0, 0, 0x1000000, 0x20, 8, 0x100, 0xC0, 0, 0, 0x2C0, 0x1F6);

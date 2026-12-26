@@ -226,17 +226,17 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
         gSave[player].magic[2] = 0x13;
         gSave[player].magic[3] = 1;
 #ifdef VERSION_JP
-        memcpy(gSave[player].title, D_8009D93C, 19);
-        strcat(gSave[player].title, D_8009BD68_jp);
+        memcpy(gSave[player].title, gSaveTitleStart, 19);
+        strcat(gSave[player].title, gSaveTitleEnd);
 #else
-        memcpy(gSave[player].title, D_8009D93C, 27);
+        memcpy(gSave[player].title, gSaveTitleStart, 27);
 #endif
         strcat(gSave[player].title, gSaveTitleName[player]);
         bzero(gSave[player].unk44, 0x1C);
-        memcpy(gSave[player].clut, D_800A7E3C[0].clut, 0x20);
-        memcpy(gSave[player].icon[0], D_800A7E3C[0].image, 0x80);
-        memcpy(gSave[player].icon[1], D_800A7E3C[1].image, 0x80);
-        memcpy(gSave[player].icon[2], D_800A7E3C[2].image, 0x80);
+        memcpy(gSave[player].clut, gSaveIcons[0].clut, 0x20);
+        memcpy(gSave[player].icon[0], gSaveIcons[0].image, 0x80);
+        memcpy(gSave[player].icon[1], gSaveIcons[1].image, 0x80);
+        memcpy(gSave[player].icon[2], gSaveIcons[2].image, 0x80);
         gCardRequest.unk0 = player;
         strcpy(gCardRequest.unk4, D_800863AC[player]);
         sum = 0;
@@ -259,9 +259,9 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
             sum += *p++;
         }
         *p = sum;
-        printf(D_8009D958, sum, *p);
-        printf(D_8009D964, gCardRequest.unk4);
-        printf(D_8009D968, TM_SAVE_SIZE);
+        printf(gSaveSumFormat, sum, *p);
+        printf(gSaveFileNameFormat, gCardRequest.unk4);
+        printf(gSaveSizeFormat, TM_SAVE_SIZE);
         gCardPort[player].unkC = 8;
         gCardPanels[player].unk8++;
     }
@@ -306,9 +306,9 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
             sum += *p++;
         }
         *p = sum;
-        printf(D_8009D958, sum, *p);
-        printf(D_8009D964, gCardRequest.unk4);
-        printf(D_8009D968, TM_SAVE_SIZE);
+        printf(gSaveSumFormat, sum, *p);
+        printf(gSaveFileNameFormat, gCardRequest.unk4);
+        printf(gSaveSizeFormat, TM_SAVE_SIZE);
         gCardPort[player].unkC = 8;
         gCardPanels[player].unk8++;
     }
@@ -356,8 +356,8 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
     if (flags & 1) {
         /* REFACTOR(view): a flat index from row 0. With [player][n], the US block
            copies change. JP matches with both forms. */
-        Sprite_Set(1, 0, 0x280, 0, 0, D_800A823C[0][player * 4], D_800A823C[0][player * 4 + 1], 0x30, 0x40,
-                      D_800A823C[0][player * 4 + 2], D_800A823C[0][player * 4 + 3], 0x3B0, 0x1E0);
+        Sprite_Set(1, 0, 0x280, 0, 0, gCardWaitPictures[0][player * 4], gCardWaitPictures[0][player * 4 + 1], 0x30, 0x40,
+                      gCardWaitPictures[0][player * 4 + 2], gCardWaitPictures[0][player * 4 + 3], 0x3B0, 0x1E0);
         if (gCardPanels[player].unk1C == 2 && gCardPanels[player].unk8 < 10) {
             t = gFrameCount + player * 8;
             i = t & 0xF;
@@ -375,7 +375,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
                 for (i = 0; i < 2; i++) {
                     TM_ROW_FONT
                     for (j = 0; j < TM_N8; j++) {
-                        Text_DrawGlyph(D_800A8640[i][j], j * TM_STEP + TM_X8 + player * 160, i * 16 + 0xC0, TM_FONT);
+                        Text_DrawGlyph(gCardInsertText[i][j], j * TM_STEP + TM_X8 + player * 160, i * 16 + 0xC0, TM_FONT);
                     }
                 }
                 break;
@@ -384,7 +384,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
                 for (i = 0; i < 2; i++) {
                     TM_ROW_FONT
                     for (j = 0; j < TM_N8; j++) {
-                        Text_DrawGlyph(D_800A8680[i][j], j * TM_STEP + TM_X8 + player * 160, i * 16 + 0xC0, TM_FONT);
+                        Text_DrawGlyph(gCardCheckText[i][j], j * TM_STEP + TM_X8 + player * 160, i * 16 + 0xC0, TM_FONT);
                     }
                 }
                 break;
@@ -393,14 +393,14 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
                     for (i = 0; i < 2; i++) {
                         TM_ROW_FONT
                         for (j = 0; j < TM_N8; j++) {
-                            Text_DrawGlyph(D_800A8680[i][j], j * TM_STEP + TM_X8 + player * 160, i * 16 + 0xC0, TM_FONT);
+                            Text_DrawGlyph(gCardCheckText[i][j], j * TM_STEP + TM_X8 + player * 160, i * 16 + 0xC0, TM_FONT);
                         }
                     }
                 } else {
                     for (i = 0; i < 2; i++) {
                         TM_ROW_FONT
                         for (j = 0; j < TM_N8; j++) {
-                            Text_DrawGlyph(D_800A8740[i][j], j * TM_STEP + TM_X8 + player * 160, i * 16 + 0xC0, TM_FONT);
+                            Text_DrawGlyph(gCardWaitText[i][j], j * TM_STEP + TM_X8 + player * 160, i * 16 + 0xC0, TM_FONT);
                         }
                     }
                 }
@@ -408,7 +408,7 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
             default:
                 for (i = 0; i < 2; i++) {
                     for (j = 0; j < TM_N11; j++) {
-                        Text_DrawGlyph(D_800A84C0[i][j], j * TM_STEP + TM_X11 + player * 160, i * 16 + 0xC0, 3);
+                        Text_DrawGlyph(gCardNoDataText[i][j], j * TM_STEP + TM_X11 + player * 160, i * 16 + 0xC0, 3);
                     }
                 }
                 break;
@@ -418,21 +418,21 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
     if (flags & 4) {
         for (i = 0; i < 1; i++) {
             for (j = 0; j < TM_N11; j++) {
-                Text_DrawGlyph(D_800A89B4[i][j], j * TM_STEP + TM_X11 + player * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(gCardSavingText[i][j], j * TM_STEP + TM_X11 + player * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 8) {
         for (i = 0; i < 1; i++) {
             for (j = 0; j < TM_N11; j++) {
-                Text_DrawGlyph(D_800A89F4[i][j], j * TM_STEP + TM_X11 + player * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(gCardSaveFailedText[i][j], j * TM_STEP + TM_X11 + player * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 0x10) {
         for (i = 0; i < 1; i++) {
             for (j = 0; j < TM_N11; j++) {
-                Text_DrawGlyph(D_800A8A34[i][j], j * TM_STEP + TM_X11 + player * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(gCardSaveDoneText[i][j], j * TM_STEP + TM_X11 + player * 160, i * 16 + 0xC0, 3);
             }
         }
     }

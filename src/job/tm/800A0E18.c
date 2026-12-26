@@ -102,7 +102,7 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
         }
         if (empty != 0) {
             for (i = 0; i < EMPTY_LEN; i++) {
-                Text_DrawGlyph(D_800A88A0[i], i * LINE_GLYPH_W + EMPTY_X + arg1 * 160, 0xC0, 3);
+                Text_DrawGlyph(gTradeEmptySlotText[i], i * LINE_GLYPH_W + EMPTY_X + arg1 * 160, 0xC0, 3);
             }
         } else {
             n = gSave[arg1].unk320[slot].species;
@@ -173,17 +173,17 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
         gTradeOffers[arg1].digit[2] = 1;
         gTradeOffers[arg1].state++;
     case 6:
-        D_800A8AC0[arg1].unk0 = 2;
+        gTradeWork[arg1].unk0 = 2;
         gTradeOffers[arg1].state++;
     case 7:
         if (pressed & PAD_OK) {
-            D_800A8AC0[arg1].unk4 = 0;
-            D_800A8AC0[arg1].unk4 += gTradeOffers[arg1].digit[0] * 10000;
-            D_800A8AC0[arg1].unk4 += gTradeOffers[arg1].digit[1] * 1000;
-            D_800A8AC0[arg1].unk4 += gTradeOffers[arg1].digit[2] * 100;
-            if (gSave[arg1].unk224 >= D_800A8AC0[arg1].unk4) {
+            gTradeWork[arg1].unk4 = 0;
+            gTradeWork[arg1].unk4 += gTradeOffers[arg1].digit[0] * 10000;
+            gTradeWork[arg1].unk4 += gTradeOffers[arg1].digit[1] * 1000;
+            gTradeWork[arg1].unk4 += gTradeOffers[arg1].digit[2] * 100;
+            if (gSave[arg1].unk224 >= gTradeWork[arg1].unk4) {
                 Snd_PlaySe(1);
-                gTradeOffers[arg1].money = D_800A8AC0[arg1].unk4;
+                gTradeOffers[arg1].money = gTradeWork[arg1].unk4;
                 gTradeOffers[arg1].state++;
             } else {
                 Snd_PlaySe(4);
@@ -193,38 +193,38 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
             gTradeOffers[arg1].state = 1;
         } else if (rep & 0x2000) {
             Snd_PlaySe(0);
-            D_800A8AC0[arg1].unk0++;
-            if (D_800A8AC0[arg1].unk0 >= 3) {
-                D_800A8AC0[arg1].unk0 = 0;
+            gTradeWork[arg1].unk0++;
+            if (gTradeWork[arg1].unk0 >= 3) {
+                gTradeWork[arg1].unk0 = 0;
             }
         } else if (rep & 0x8000) {
             Snd_PlaySe(0);
-            D_800A8AC0[arg1].unk0--;
-            if (D_800A8AC0[arg1].unk0 < 0) {
-                D_800A8AC0[arg1].unk0 = 2;
+            gTradeWork[arg1].unk0--;
+            if (gTradeWork[arg1].unk0 < 0) {
+                gTradeWork[arg1].unk0 = 2;
             }
         } else if (rep & 0x1000) {
             Snd_PlaySe(0x13);
-            gTradeOffers[arg1].digit[D_800A8AC0[arg1].unk0]++;
-            if (gTradeOffers[arg1].digit[D_800A8AC0[arg1].unk0] >= 10) {
-                gTradeOffers[arg1].digit[D_800A8AC0[arg1].unk0] = 0;
+            gTradeOffers[arg1].digit[gTradeWork[arg1].unk0]++;
+            if (gTradeOffers[arg1].digit[gTradeWork[arg1].unk0] >= 10) {
+                gTradeOffers[arg1].digit[gTradeWork[arg1].unk0] = 0;
             }
         } else if (rep & 0x4000) {
             Snd_PlaySe(0x13);
-            gTradeOffers[arg1].digit[D_800A8AC0[arg1].unk0]--;
-            if (gTradeOffers[arg1].digit[D_800A8AC0[arg1].unk0] < 0) {
-                gTradeOffers[arg1].digit[D_800A8AC0[arg1].unk0] = 9;
+            gTradeOffers[arg1].digit[gTradeWork[arg1].unk0]--;
+            if (gTradeOffers[arg1].digit[gTradeWork[arg1].unk0] < 0) {
+                gTradeOffers[arg1].digit[gTradeWork[arg1].unk0] = 9;
             }
         }
         for (i = 0; i < LABEL_LEN; i++) {
-            Text_DrawGlyph(D_800A88C0[0][i], gTradeLabelX[0] + (s16)(i * LABEL_GLYPH_W - 8) + arg1 * 160, 0x88, 3);
+            Text_DrawGlyph(gTradeLabels[0][i], gTradeLabelX[0] + (s16)(i * LABEL_GLYPH_W - 8) + arg1 * 160, 0x88, 3);
         }
         for (i = 0; i < LABEL_LEN; i++) {
-            Text_DrawGlyph(D_800A88C0[1][i], gTradeLabelX[1] + (s16)(i * LABEL_GLYPH_W - 8) + arg1 * 160, 0xB8, 3);
+            Text_DrawGlyph(gTradeLabels[1][i], gTradeLabelX[1] + (s16)(i * LABEL_GLYPH_W - 8) + arg1 * 160, 0xB8, 3);
         }
         i = gFrameCount & 8;
         if (i == 0) {
-            i = D_800A8AC0[arg1].unk0 * 16;
+            i = gTradeWork[arg1].unk0 * 16;
             x = i + 0x24;
             Sprite_Set(1, 0, 0x300, 0x100, 0, arg1 * 160 + x, 0x98, 8, 8, 0xD8, 0x90, 0x380, 0x1E4);
             GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
@@ -244,15 +244,15 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
         Dragon_DrawName(arg1, gTradeOffers[arg1].slot);
         break;
     case 8:
-        D_800A8AC0[arg1].unk0 = 0;
+        gTradeWork[arg1].unk0 = 0;
         gTradeOffers[arg1].state++;
     case 9:
         if (pressed & 0x5000) {
             Snd_PlaySe(0);
-            D_800A8AC0[arg1].unk0++;
+            gTradeWork[arg1].unk0++;
         } else if (pressed & PAD_OK) {
             Snd_PlaySe(1);
-            if (D_800A8AC0[arg1].unk0 == 0) {
+            if (gTradeWork[arg1].unk0 == 0) {
                 gTradeOffers[arg1].state++;
             } else {
                 gTradeOffers[arg1].state = 6;
@@ -261,12 +261,12 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
             Snd_PlaySe(4);
             gTradeOffers[arg1].state = 6;
         }
-        D_800A8AC0[arg1].unk0 &= 1;
+        gTradeWork[arg1].unk0 &= 1;
         Dragon_DrawName(arg1, gTradeOffers[arg1].slot);
         Text_DrawNumberWide(gTradeOffers[arg1].money, arg1 * 160 + 0x20, 0x88, 5);
         Text_DrawGlyph(0x31, arg1 * 160 + 0x70, 0x88, 3);
         for (i = 0; i < 2; i++) {
-            if (i == D_800A8AC0[arg1].unk0) {
+            if (i == gTradeWork[arg1].unk0) {
                 Menu_DrawFrame(1, gMenuButtons[i + 2].x + arg1 * 160,
                               gMenuButtons[i + 2].y, gMenuButtons[i + 2].tall);
             } else {
@@ -276,7 +276,7 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
             Sprite_Set(6, 0, 0x280, 0, 0x50000000, gMenuButtons[i + 2].x + arg1 * 160,
                           gMenuButtons[i + 2].y, gMenuButtons[i + 2].w, gMenuButtons[i + 2].h,
                           gMenuButtons[i + 2].u, gMenuButtons[i + 2].v, 0x3B0, 0x1E0);
-            if (i == D_800A8AC0[arg1].unk0) {
+            if (i == gTradeWork[arg1].unk0) {
                 gSprites[6].r = gSprites[6].g = gSprites[6].b = 0xA0;
             } else {
                 gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x30;
@@ -292,7 +292,7 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
     default:
         Dragon_DrawName(arg1, gTradeOffers[arg1].slot);
         for (i = 0; i < END_LEN; i++) {
-            Text_DrawGlyph(D_800A8904[i], i * LINE_GLYPH_W + END_X + arg1 * 160, 0xC0, 3);
+            Text_DrawGlyph(gTradeWaitText[i], i * LINE_GLYPH_W + END_X + arg1 * 160, 0xC0, 3);
         }
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         Text_DrawNumberWide(gTradeOffers[arg1].money, arg1 * 160 + 0x20, 0x88, 5);

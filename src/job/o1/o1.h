@@ -37,13 +37,13 @@ LAYOUT_OFFSET(DlgWork, unk1C, 0x1C);
 #endif
 
 extern Glyph gStoryText[STORY_TEXT_LEN];
-extern Rect16 D_8009E6AC[11];
+extern Rect16 gPictureRects[11];
 extern u8 D_8009E704[4];
 extern DlgWork gDlgWork;
 extern u8 D_8009E72C[4];
 extern s32 gStorySceneStep;
 extern u8 D_8009E734[4];
-extern s32 D_8009E738[15];
+extern s32 gStoryVars[15];
 
 void Story_RunAfterBattle(void);
 void Dlg_DrawPages(u16 *text, s16 x, s16 y);

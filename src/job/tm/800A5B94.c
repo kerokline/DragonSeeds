@@ -40,7 +40,7 @@ void Dragon_DrawStats(s32 arg0, s32 arg1) {
     Text_DrawGlyph(0x4AB, arg0 * 160 + 0x80, 0x70, 3);
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 4; i++) {
-            Text_DrawGlyph(D_800A8A84[j][i], arg0 * 160 + (s16)(i * 16 + 0x10), j * 16 + 0x80, 3);
+            Text_DrawGlyph(gTradeStatLabels[j][i], arg0 * 160 + (s16)(i * 16 + 0x10), j * 16 + 0x80, 3);
         }
     }
     Text_DrawNumber(gSave[arg0].unk320[arg1].unk3A, arg0 * 160 + 0x58, 0x80, 3);
@@ -100,7 +100,7 @@ void Dragon_DrawStats(s32 arg0, s32 arg1) {
     }
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 7; i++) {
-            Text_DrawGlyph(D_800A8A84[j][i], arg0 * 160 + (s16)(i * 8 + 0x10), j * 16 + 0x80, 3);
+            Text_DrawGlyph(gTradeStatLabels[j][i], arg0 * 160 + (s16)(i * 8 + 0x10), j * 16 + 0x80, 3);
         }
     }
     Text_DrawNumber(gSave[arg0].unk320[arg1].unk3A, arg0 * 160 + 0x58, 0x80, 3);
