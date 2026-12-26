@@ -25,21 +25,20 @@ void Fx_DrawChargeFire10(s32 arg0) {
     s32 col;
     s32 sc;
     s32 age;
-    s32 a;
     s32 n;
     s16 idx;
     s16 base;
     s16 last;
     s32 i;
     s32 j;
-    s32 k;
     s32 s;
     s16 *pk;
     GsDOBJ2 *obj;
     GsOT *ot;
     BeamPart *e;
     POLY_FT4 *p;
-    s32 tz;
+    s32 w;
+    s32 h;
     s32 len;
 
     idx = gActiveBuffer + arg0 * 2;
@@ -163,21 +162,17 @@ void Fx_DrawChargeFire10(s32 arg0) {
             gte_rtps();
             gte_stsxy(&D_800C9350[idx][i].x0);
             gte_stsz(&z);
-            a = z;
-            tz = a / 4 + 500;
-            k = 8000 / tz;
-            /* REFACTOR(weight): a dead statement, sc is set again below. Its branch
-               splits the basic block after the first divide. */
-            sc = age / 8;
-            D_800C9350[idx][i].x1 = D_800C9350[idx][i].x0 + k;
+            w = 8000 / (z / 4 + 500);
+            h = 32000 / (z / 4 + 500);
+            D_800C9350[idx][i].x1 = D_800C9350[idx][i].x0 + w;
             D_800C9350[idx][i].y1 = D_800C9350[idx][i].y0;
             D_800C9350[idx][i].x2 = D_800C9350[idx][i].x0;
-            D_800C9350[idx][i].y2 = D_800C9350[idx][i].y0 + 32000 / tz;
-            D_800C9350[idx][i].x3 = D_800C9350[idx][i].x0 + k;
-            D_800C9350[idx][i].y3 = D_800C9350[idx][i].y0 + 32000 / tz;
+            D_800C9350[idx][i].y2 = D_800C9350[idx][i].y0 + h;
+            D_800C9350[idx][i].x3 = D_800C9350[idx][i].x0 + w;
+            D_800C9350[idx][i].y3 = D_800C9350[idx][i].y0 + h;
             sc = (len - age) * 100 / len;
             *(u32 *)&D_800C9350[idx][i].r0 = 0x2E000000 | (sc << 16) | (sc << 8) | sc;
-            z = a >> 6;
+            z >>= 6;
             if ((u32)z < 0x400) {
                 setaddr(&D_800C9350[idx][i], getaddr(&gOt1[gActiveBuffer].org[z]));
                 setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&D_800C9350[idx][i]));

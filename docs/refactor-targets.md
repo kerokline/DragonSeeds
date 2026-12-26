@@ -37,7 +37,6 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/SM.X` | `0x800BCF50` | `src/job/sm/800BCF50.c:64` | Two levels around `i = 0;`. They put `i` in `s1` before the `kx` giv of the panel loop. The JP twin needs it: one level gives 134 differences. Not measured as necessary on US. Round 9. |
 | `JOB/SM.X` | `0x800B8558` | `src/job/sm/800B8558.c:39` | `do { i = 0; } while (0);` raises `i` above `total`. `i` has 7 references and needs 8. About 35 plain forms did not match. |
 | `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:22` | Raises `mask` above `j` |
-| `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:102` | `do { k = i << 2; } while (0);` raises the scaled index above `w` in local allocation |
 | `JOB/CM.X` | `0x8009F43C` | `src/job/cm/8009F43C.c:42` | `do { total = 0; } while (0);` gives `total` one more reference. It then ranks between `i` and `arg0`, and gets `s2`. Round 5. |
 | `JOB/CM.X` | `0x8009F43C` | `src/job/cm/8009F43C.c:68` | A dead `n = i;`. It is not a block, but it has the weight tag. It makes the last use of `i` later than that of `total`, so cse2 keeps `i` in the loop entry test. 24 statement orders without it did not match. Round 5. |
 | `JOB/VS.X` | `0x800C276C` | `src/job/vs/800C276C.c:47` | A union `y` of an `s32` and a `POLY_FT4 *`. It is not a block, but it has the weight tag. Retail keeps the strip x offset and the sprite pointer of the last loop in one register (`s4`), so one object must hold both. Two plain locals give 10 differences. Round 10. |
@@ -45,7 +44,6 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/VS.X` | `0x800B7C54` | `src/job/vs/800B7C54.c:141` | `do { c = 0x26808080; } while (0);`. The loop notes keep the colour constant before `z` in sched1. It is a schedule barrier, not a count change. Round 5. |
 | `JOB/SM.X` | `Forest_Run` `0x800B5EDC` | `src/job/sm/800B5EDC.c:464` | Not a block, but it has the weight tag. The form names of `gSpeciesNames` (`0x800DFA00`) are read through a byte offset, `c = row * 24`, in sub-states 3 and 5. Seven plainer index forms give 7 to 74 differences (`drafts/notes/r14-fr.md`). Round 14. |
 | `JOB/TM.X` | `0x800A20F8` | `src/job/tm/800A20F8.c:105`, `:135` | Two blocks that raise the references of `k`, so that it gets `s0`. Without one or both, the count is 48. Rounds 10 and 14. |
-| `JOB/VS.X` | `0x800B1B58` | `src/job/vs/800B1B58.c:169` | A dead `sc = age / 8;`. It is not a block, but it has the weight tag. `sc` is set again below. The branch of the signed divide splits the basic block, so `tz` and `8000 / tz` live in two blocks and get their registers from global-alloc. The branch leaves no code. `if (tz < 0) { sc = 0; }` also matches, so the source statement is not known. Round 14. |
 | `JOB/VS.X` | `0x800BC248` | `src/job/vs/800BC248.c:89` | A dead `h = 0;` at the end of the player-0 KO block. It is not a block, but it has the weight tag. In the second CSE pass it removes `h` from the class of the memory value, so the next test loads again. flow then deletes the store. About 25 plainer forms give 4 to 16. Round 14. |
 | `JOB/CM.X` | `0x8009DF18` | `src/job/cm/8009DF18.c:331` | A dead set of `id` in each arm of the test before `Menu_DrawFrame` (`0x800A09E0`). It is not a block, but it has the weight tag. A second set in the arm stops the store-flag change of `jump.c`, so retail's branch stays. flow removes the set. Two separate calls give the retail instructions with `$s2` and `$s3` swapped. Round 14. |
 | Exe | `0x80018218` | `src/main/80018218.c:100` | A second store of the same value to `gCardPort[slot].unk24` in case `0x70`. It is not a block, but it has the weight tag. It keeps the `else` arm out of the cross-jump of jump2, and reorg deletes the store. Without it, the arm joins the same store of case `0x10` and the count is 6. Round 14 (`drafts/notes/r14-x4.md`). |
@@ -53,7 +51,6 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/SM.X` | `Breed_Menu` `0x800CCD78` | `src/job/sm/800CCD78.c:56` | Dead code: `p = gSprites;` (`gSprites` is `0x80092170`) and two tests of `p`. It is not a block, but it has the weight tag. jump2 deletes the tests, and the address load stays with no use, as in retail. The source statement is not known. Round 14 (`r14-s4.md`). |
 | `JOB/SM.X` | `0x800D49EC` | `src/job/sm/800D49EC.c:53` | `sp48 = (u8)(mode >> 8);`. It is not a block, but it has the weight tag. The value is always 0, because `mode` is a `u8`. cse does not know the value, so loop 1 reads `sp48` from its spill slot, as in retail. A plain `sp48 = 0` makes the loop start a constant. Round 14 (`r14-s5.md`). |
 | `JOB/SM.X` | `0x800D6158` | `src/job/sm/800D6158.c:41` | `if (j != 0) { j = 0; }` before `D_8010DA78[0] = 0`. It is not a block, but it has the weight tag. The test leaves no code. It keeps the first `j = 0` alive, as in retail. The JP port moved it into the first block, and both discs use that place. Round 14 (`r14-s6.md`, `r14-jp-sm2.md`). |
-| `JOB/VS.X` | `0x800B4364` | `src/job/vs/800B4364.c:277` | A dead load, `sx = gShotFrame[i];`. It is not a block, but it has the weight tag. Its `i * 2` is computed before the calls, as in retail. Rounds 12 and 14 (`r14-v3.md`). |
 | `JOB/VS.X` | `0x800C0508` | `src/job/vs/800C0508.c:33` | `do { x = *(s32 *)(p + 0x90); } while (0);` in the first loop. The loop notes keep the copy `q = p` after the load in sched1. About 100 scripted plain forms did not get below 5. Several places for the block give 0, so the code does not show the source form. Round 14 (`r14-v8.md`). |
 
 ## Count forms
@@ -80,7 +77,6 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:314`, `:361`, `:375`, `:387` | `flags \|= 1; flags \|= N;` as two statements |
 | `JOB/VM.X` | `0x8009E290` | `src/job/vm/8009E290.c:153` | The same as TM `0x8009E1E8`. Not measured as necessary on VM. |
 | `JOB/VM.X` | `0x800A5FB4` | `src/job/vm/800A5FB4.c:101`, `:233`, `:337`, `:384`, `:398`, `:411` | The same forms as TM `0x800A35E8` |
-| `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:93`, `:100` | A table-base local for each case |
 | `JOB/VS.X` | `0x800BF9E8` | `src/job/vs/800BF9E8.c:45`, `:51`, `:56` | `tmd += 2; f(tmd, ...);` for `f(tmd + 2, ...)`. `tmd` goes from 55 to 64 references and gets `s1`. This can be the original form. Round 5. |
 | `JOB/VS.X` | `0x800C4680` | `src/job/vs/800C4680.c:9` | `*e++`, then `*e`, for `e[0]` and `e[1]`. One more reference decides a `v0`/`v1` tie. This can be the original form. Round 5. |
 | Exe | `0x80019130` | `src/main/80019130.c:51` | Two names for the archive base (`arc`, `base`) and two for the entry pointer (`first`, `entry`). Retail keeps a register for each. Round 14 (`drafts/notes/r14-x5.md`). |
@@ -159,9 +155,6 @@ function does not. Measured in JP rounds 4 to 14, JP disc.
 
 | `JOB/VS.X` | `0x8009FCE0` (JP `0x8009E11C`) | `src/job/vs/8009FCE0.c:957` | count | A `do { } while (0);` around the block after the `gFxChargeTimer[i] < 38` (`gFxChargeTimer` is `0x800ECF78`) test in effect 2. JP needs it for its registers. US matches with it and without it. Round 14 (`drafts/notes/r14-jp-v0.md`) |
 | `JOB/VS.X` | `0x8009FCE0` (JP `0x8009E11C`) | `src/job/vs/8009FCE0.c:128`-`:136` | no tag | The macros `R_2D`, `R_5A`, `R_5B` and `N_16A` select a different shared variable on each disc, for a register choice only. The lane found no choice that is 0 on both discs. This can show that the true source form is different at those places |
-
-On JP, `JOB/VS.X` `0x800BEA9C` does not need its US weight block or its two
-base locals. They are in the US arm of the conditional.
 
 ## Order forms
 

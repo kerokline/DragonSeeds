@@ -66,49 +66,22 @@ void Fighter_InitModels(void);
 /* US 0x800BEA9C */
 void Battle_Init(void) {
     s32 i;
-    s32 x;
-    s32 k;
     s16 *q;
-    s32 *t;
-    s32 *u;
-    s32 *w;
 
     switch (gBattleSetup.unk2) {
     case 0:
         Snd_PlayXa(0x150000);
         D_800938AC = 0x150000;
         break;
-#ifdef VERSION_JP
     case 1:
-        x = D_800C9018[gBattleCtx[2]][gBattleCtx[3]];
-        goto set;
+        D_800938AC = D_800C9018[gBattleCtx[2]][gBattleCtx[3]];
+        Snd_PlayXa(D_800938AC);
+        break;
     case 2:
     case 3:
         i = rand() & 3;
-        x = D_800C907C[i];
-    set:
-        D_800938AC = x;
-#else
-    case 1:
-        /* REFACTOR(count): a local for the table base, local to this case, gives the base its own register. */
-        u = D_800C9018[0];
-        t = &u[gBattleCtx[2] * 5 + gBattleCtx[3]];
-        goto set;
-    case 2:
-    case 3:
-        i = rand() & 3;
-        /* REFACTOR(count): a second base local, as in case 1. */
-        w = D_800C907C;
-        /* REFACTOR(weight): raises the scaled index above w in local allocation */
-        do {
-            k = i << 2;
-        } while (0);
-        t = (s32 *)((u8 *)w + k);
-    set:
-        x = *t;
-        D_800938AC = x;
-#endif
-        Snd_PlayXa(x);
+        D_800938AC = D_800C907C[i];
+        Snd_PlayXa(D_800938AC);
         break;
     }
     Battle_InitCoords();
