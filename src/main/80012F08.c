@@ -748,7 +748,7 @@ done:
 #endif
 
 /* US 0x80014790: step the screen fade. The case 1 test of unk6 jumps past
- * the D_8008A756 test after the switch: retail does this jump, and GCC
+ * the second test of unk6 after the switch: retail does this jump, and GCC
  * does not find it from an if/else. */
 void Fade_Update(void) {
     GsBOXF *p = &gFadeBox;
@@ -796,13 +796,12 @@ void Fade_Update(void) {
     case 2:
         f->unk6 = 0;
         f->unk10 = 0;
-        D_8008A760 = 0;
-        break;
+        /* fall through */
     default:
-        D_8008A760 = 0;
+        gFade.unk10 = 0;
         break;
     }
-    if (D_8008A756 == 0) {
+    if (gFade.unk6 == 0) {
     chk:
         if (gFade.unk0 == 0) {
             return;
@@ -811,7 +810,7 @@ void Fade_Update(void) {
     p->r = gFadeLevel;
     p->g = gFadeLevel;
     p->b = gFadeLevel;
-    switch (D_8008A75C) {
+    switch (gFade.unkC) {
     case 0:
         GsSortBoxFill(p, &gOt0[gDrawBuffer], 0);
         break;

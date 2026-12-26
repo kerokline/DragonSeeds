@@ -520,11 +520,7 @@ void Snd_Shutdown(void) {
 /* US 0x800187F4 */
 void Snd_LoadBgm(s32 idx) {
     s32 n = idx;
-    /* REFACTOR(count): this first value is never read. The set before
-     * the third load makes base live from the top, so cse keeps base as
-     * the head of its constant and does not replace it with the copy of
-     * the first two loads. base then dies in a0 (move a0,s0). */
-    u8 *base = PS1_ADDR(0x80160000);
+    u8 *base;
     s32 off;
 
     if (gVabOpen[3] == 1 && gSndLoaded[3].a == 1 && gSndLoaded[3].b == idx) {
@@ -535,14 +531,16 @@ void Snd_LoadBgm(s32 idx) {
     if (gVabOpen[3] == 1) {
         Snd_Unload(4);
     }
-    File_Load(gBgmFiles[n], PS1_ADDR(0x80160000));
+    base = PS1_ADDR(0x80160000);
+    File_Load(gBgmFiles[n], base);
     /* REFACTOR(count): one variable for the three header words. It is
      * set three times, so it is not local, and it does not get the a0
      * hint of the sum (retail word in v0) */
     off = D_80160004;
     Lzss_Decode((u8 *)PS1_ADDR(0x80160000) + off, PS1_ADDR(0x801F8000), 0);
+    base = PS1_ADDR(0x80160000);
     off = D_80160008;
-    Lzss_Decode((u8 *)PS1_ADDR(0x80160000) + off, PS1_ADDR(0x80120000), 0);
+    Lzss_Decode(base + off, PS1_ADDR(0x80120000), 0);
     base = PS1_ADDR(0x80160000);
     off = D_8016000C;
     Lzss_Decode(base + off, PS1_ADDR(0x801FC000), 0);
@@ -1272,26 +1270,19 @@ void Model_MoveTexRows(s32 *p) {
     }
 }
 
-/* Retail reads x and y again and drops the value (a dead load in the
-   page == 1 arm). Only volatile x and y reproduce that. */
+/* The page == 1 arms add 0 to x and 0x100 to y. The compiler drops the store
+   of the 0, and the load stays. */
 #ifdef VERSION_JP
-/* JP fills a branch delay slot with the store of rect.h, so only the
-   accesses of x and y are volatile there. */
-typedef struct {
-    s16 x, y;
-    s16 w, h;
-} VRECT;
-#define RV(f) (*(volatile s16 *)&rect.f)
+#define ADD_X_0 rect.x += 0
+typedef RECT VRECT;
 #else
+/* REFACTOR(volatile): on US, a plain rect loses the two loads of x. */
+#define ADD_X_0 rect.x
 typedef struct {
     volatile s16 x, y;
     s16 w, h;
 } VRECT;
-#define RV(f) (rect.f)
 #endif
-
-/* REFACTOR(volatile): the same dead load of .x. */
-#define TEX(i) (((volatile TexInfo *)gTextures)[i])
 
 /* US 0x8001A098 */
 void Tex_Load(u32 *tim, s32 page, s32 idx) {
@@ -1299,32 +1290,32 @@ void Tex_Load(u32 *tim, s32 page, s32 idx) {
     GsIMAGE im;
 
     GsGetTimInfo(tim + 1, &im);
-    TEX(idx).mode = im.pmode;
-    RV(x) = im.px;
-    TEX(idx).x = im.px;
-    RV(y) = im.py;
-    TEX(idx).y = im.py;
+    gTextures[idx].mode = im.pmode;
+    rect.x = im.px;
+    gTextures[idx].x = im.px;
+    rect.y = im.py;
+    gTextures[idx].y = im.py;
     rect.w = im.pw;
     rect.h = im.ph;
     if (page == 1) {
-        RV(x);
-        TEX(idx).x;
-        RV(y) += 0x100;
-        TEX(idx).y += 0x100;
+        ADD_X_0;
+        gTextures[idx].x += 0;
+        rect.y += 0x100;
+        gTextures[idx].y += 0x100;
     }
     LoadImage((RECT *)&rect, im.pixel);
     if ((im.pmode >> 3) & 1) {
-        RV(x) = im.cx;
-        TEX(idx).cx = im.cx;
-        RV(y) = im.cy;
-        TEX(idx).cy = im.cy;
+        rect.x = im.cx;
+        gTextures[idx].cx = im.cx;
+        rect.y = im.cy;
+        gTextures[idx].cy = im.cy;
         rect.w = im.cw;
         rect.h = im.ch;
         if (page == 1) {
-            RV(x);
-            TEX(idx).cx;
-            RV(y) += 0x100;
-            TEX(idx).cy += 0x100;
+            ADD_X_0;
+            gTextures[idx].cx += 0;
+            rect.y += 0x100;
+            gTextures[idx].cy += 0x100;
         }
         LoadImage((RECT *)&rect, im.clut);
     }

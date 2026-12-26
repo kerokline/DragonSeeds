@@ -392,19 +392,6 @@ extern char D_800863AC[][0x68]; /* US 0x800863AC, JP 0x8009202C. It is gSession[
 #define D_800863AC ((char (*)[sizeof(SessionRec)])gSession[0].unk4C)
 #endif
 
-/* The exe itself uses the next three, and its C defines gFade. So the name in
-   the assembly is a place in gFade, and no symbol map needs these names.
-   gendata.py does not read __asm__. */
-#if defined(PSX) && !defined(GENDATA_SCAN)
-extern s16 D_8008A756 __asm__("gFade+6"); /* US 0x8008A756, JP 0x80098FC6 */
-extern s32 D_8008A75C __asm__("gFade+12"); /* US 0x8008A75C, JP 0x80098FCC */
-extern s32 D_8008A760 __asm__("gFade+16"); /* US 0x8008A760, JP 0x80098FD0 */
-#else
-#define D_8008A756 gFade.unk6
-#define D_8008A75C gFade.unkC
-#define D_8008A760 gFade.unk10
-#endif
-
 /* ------------------------------------------------- fixed addresses */
 
 /* Words of the files that the game loads at a fixed address. They are not
