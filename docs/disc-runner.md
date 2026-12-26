@@ -25,6 +25,8 @@ the `.cue` files are the names in [`discs.md`](discs.md).
 
 The script prints only the check results and the error lines of `make`. The full
 output can hold asm, which is game data. It stays in `build/disc-build-<disc>.log`.
+In a workflow it also writes one error for each disc that fails, with the first bad
+image. GitHub shows it on the page of the run.
 
 ## The risk, and the decisions
 
@@ -156,7 +158,8 @@ DS_DISCS=/srv/discs bash tools/disc-build.sh
 ```
 
 The last line must print `all images match.` Do not go on before it does. Run
-`tools/setup.sh` again after a change to its pins.
+`tools/setup.sh` again after a change to its pins. For most tools, that script tests
+only that the tool is there. So delete the folder of the changed tool first.
 
 ### 7. Register the runner
 

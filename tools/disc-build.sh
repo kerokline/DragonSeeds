@@ -82,7 +82,13 @@ build() {
         say "$version: make failed (exit $status)."
     fi
     say "$version: $ok of ${#images[@]} images OK. Full output: $log"
-    [ $status -eq 0 ] && [ $ok -eq ${#images[@]} ]
+    [ $status -eq 0 ] && [ $ok -eq ${#images[@]} ] && return 0
+    # In a workflow, show the failure on the page of the run too.
+    if [ "${GITHUB_ACTIONS:-}" = true ]; then
+        image=$(sed -nE "s#^build/$version/([A-Za-z0-9_./]+): FAILED.*#\\1#p" "$log" | head -n 1)
+        echo "::error title=Disc build ($version)::$ok of ${#images[@]} images OK. First image that does not match: ${image:-none. Read the full output on the runner}"
+    fi
+    return 1
 }
 
 # One disc after the other, never at the same time. A failure of one disc does
