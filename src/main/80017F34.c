@@ -791,35 +791,27 @@ void Tim_LoadAt(u32 *tim, s32 x, s32 y, s32 cx, s32 cy) {
     }
 }
 
-/* REFACTOR(weight): an empty loop before the DrawSync. Its end note stops the
- * first cse pass there, so each load is a cse block of its own. */
-#define END_ENTRY       \
-    do {                \
-    } while (0);        \
-    DrawSync(0)
-
-/* US 0x80019130: Tim_LoadAt is inlined. */
+/* US 0x80019130: Tim_LoadAt is inlined. Each load sets the archive pointer
+ * again. That gives retail its two registers for the base and the entry. */
 void Portrait_Load(s32 idx) {
-    /* REFACTOR(count): two names for the archive base and two for the
-     * entry pointer. Retail keeps a register for each. */
-    s32 *arc = PS1_ADDR(0x80160000);
-    s32 *first = arc + idx;
-    u8 *base = (u8 *)arc;
-    s32 *entry;
+    s32 *arc;
 
-    Lzss_Decode(base + first[1], PS1_ADDR(0x80120000), 0);
+    arc = PS1_ADDR(0x80160000);
+    Lzss_Decode((u8 *)PS1_ADDR(0x80160000) + arc[idx + 1], PS1_ADDR(0x80120000), 0);
     Tim_LoadAt(PS1_ADDR(0x80120000), 0x1C0, 0x100, 0x2C0, 0x1F2);
-    END_ENTRY;
-    entry = first;
-    Lzss_Decode(base + entry[4], PS1_ADDR(0x80120000), 0);
+    DrawSync(0);
+    arc = PS1_ADDR(0x80160000);
+    Lzss_Decode((u8 *)PS1_ADDR(0x80160000) + arc[idx + 4], PS1_ADDR(0x80120000), 0);
     Tim_LoadAt(PS1_ADDR(0x80120000), 0x240, 0x100, 0x2C0, 0x1F2);
-    END_ENTRY;
-    Lzss_Decode(base + entry[2], PS1_ADDR(0x80120000), 0);
+    DrawSync(0);
+    arc = PS1_ADDR(0x80160000);
+    Lzss_Decode((u8 *)PS1_ADDR(0x80160000) + arc[idx + 2], PS1_ADDR(0x80120000), 0);
     Tim_LoadAt(PS1_ADDR(0x80120000), 0x240, 0x120, 0x2C0, 0x1F2);
-    END_ENTRY;
-    Lzss_Decode(base + entry[3], PS1_ADDR(0x80120000), 0);
+    DrawSync(0);
+    arc = PS1_ADDR(0x80160000);
+    Lzss_Decode((u8 *)PS1_ADDR(0x80160000) + arc[idx + 3], PS1_ADDR(0x80120000), 0);
     Tim_LoadAt(PS1_ADDR(0x80120000), 0x240, 0x148, 0x2C0, 0x1F2);
-    END_ENTRY;
+    DrawSync(0);
 }
 
 /* US 0x8001ACC4 */
