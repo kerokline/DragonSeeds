@@ -24,7 +24,7 @@ take the values from the disc in two forms.
 #define DISC_DATA "job/o1/data.h"
 #include "disc_data.h"
 
-Rect16 D_8009E6AC[11] DISC_INIT(D_8009E6AC, SPRITE);
+Rect16 gPictureRects[11] DISC_INIT(gPictureRects, SPRITE);
 ```
 
 | File | Holds |
@@ -298,14 +298,14 @@ overlay object are correct only after the fill of that overlay, as on PS1.
 | Objects with a pointer | 0 | 0 |
 | Objects with a type that is not known | 3 | 3 |
 
-- The tags: `gStoryText` is `TEXT`, and `D_8009E6AC` is `SPRITE`. `gDlgWork`,
-  `gStorySceneStep` and `D_8009E738` are `STATE`. The three objects that no C
+- The tags: `gStoryText` is `TEXT`, and `gPictureRects` is `SPRITE`. `gDlgWork`,
+  `gStorySceneStep` and `gStoryVars` are `STATE`. The three objects that no C
   reads are `UNKNOWN`.
 - The three unknown objects are 4 bytes each, and no C reads them: US
   `0x8009E704`, `0x8009E72C` and `0x8009E734`. They are `u8 [4]`.
 - `gDlgTextDone` and `gDlgPageWait` are not objects. They are the members
   `unk18` and `unk1C` of `gDlgWork`. The C and the symbol maps now say so.
-- `Dlg_AnimateFace` read `D_8009E738` as a struct, and
+- `Dlg_AnimateFace` read `gStoryVars` as a struct, and
   `Story_RunAfterBattle` read it as an array of 15 words. Both now use the
   array.
 - After `gStoryText` there are 2 bytes of padding. GCC makes them.

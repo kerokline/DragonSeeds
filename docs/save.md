@@ -122,7 +122,7 @@ each call does is **inferred** from its name:
 The save messages (`0x800E4F44`-`0x800E5B64`) have
 lines for both: overwrite the data, or save new data, and a line for a
 missing load file. `0x80086360 + 0x4C` is the name of the file that was
-loaded (TM reads it as `D_800863AC`, 0x68 bytes for each port).
+loaded (`gSession[].unk4C`, 0x68 bytes for each port).
 
 ## The new file name
 
@@ -161,7 +161,7 @@ Read so far:
 | setup | `0x800A8334` | Clear `D_8010D230[0..14]`, set the sprites, copy the 12 bytes to `0xFE3`, set both `gCardPort[n].unk1C` to 8, copy `D_800863A0` to `gSaveNeedsName` |
 | 0 | `0x800A856C` | Put `gSaveNeedsName` back in `D_800863A0`, clear the request port |
 | 5, 7, 9, 11, 13, 21, 35, 37, 39, 41 | | Call `Card_Update` and wait for the card |
-| 7 | `0x800A8794` | Compare the names in the directory with the loaded file name (`D_800863AC`) and with `"BASLUS-00734"`. It has nine stores to the state word, and five of them store 0 |
+| 7 | `0x800A8794` | Compare the names in the directory with the loaded file name (`gSession[0].unk4C`) and with `"BASLUS-00734"`. It has nine stores to the state word, and five of them store 0 |
 | 10 | `0x800A8F4C` | Build the header, select the name and command, compute the checksum, and start the write |
 | 11 | | Wait for the first write. No error goes to state 12. An error goes to state 30 |
 | 12, 13 | `0x800A964C` | Write the same block again, with command 2 and file offset `0x1000`, and wait. No error goes to state 100. An error goes to state 30 |

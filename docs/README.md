@@ -17,6 +17,7 @@
 | [`names.md`](names.md) | How to name a function or an object, and the evidence for each name. |
 | [`names-exe.md`](names-exe.md) | The names of the exe pass, with the addresses and the evidence, and the exe objects that keep the splat name. |
 | [`names-sm-cm.md`](names-sm-cm.md) | The names of the CM and SM pass, with the addresses and the evidence. |
+| [`names-vm-tm-o1.md`](names-vm-tm-o1.md) | The names of the VM, TM and O1 pass, with the addresses and the evidence. |
 | [`overlays.md`](overlays.md) | The seven `JOB/*.X` code overlays: load base, loader, layout. |
 | [`text.md`](text.md) | The glyph-code text tables, the US and JP code maps, and the functions that use each table. |
 | [`sdk.md`](sdk.md) | The PsyQ library in the boot exe: objects, names, and the functions that the game calls. |
