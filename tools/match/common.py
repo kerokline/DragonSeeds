@@ -17,6 +17,7 @@ build/match/<version>/ only. Standard library only.
 """
 import difflib
 import glob
+import hashlib
 import os
 import re
 import shlex
@@ -27,6 +28,9 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 JOBS = ['cm', 'dm', 'o1', 'sm', 'tm', 'vm', 'vs']
 EXE_CONFIG = {'us': 'config/slus_007.34.yaml', 'jp': 'config/slps_015.14.yaml'}
+
+SHT_NOBITS = 8
+STT_FUNC, STT_SECTION = 2, 3
 
 GPR = ['zero', 'at', 'v0', 'v1', 'a0', 'a1', 'a2', 'a3',
        't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7',
@@ -265,6 +269,19 @@ def scratch(version, *parts):
     return d
 
 
+def object_dir(version, image, cfile, *parts):
+    """The folder for the object of CFILE. It has the image name, because two
+    images can have a file with the same name (data.c). A file outside src/
+    also gets a hash of its folder, because each lane can have a copy of one
+    file."""
+    path = os.path.abspath(cfile)
+    name = os.path.splitext(os.path.basename(path))[0]
+    folder = os.path.dirname(os.path.relpath(path, ROOT)).replace(os.sep, '/')
+    if not (folder + '/').startswith('src/'):
+        name += '-' + hashlib.sha256(folder.encode()).hexdigest()[:8]
+    return scratch(version, *parts, image.name if image else 'no-image', name)
+
+
 def src_twin(image, base):
     """The src path of BASE.c in IMAGE (src/main/X.c for the exe), or None."""
     for path in sorted(glob.glob(os.path.join(ROOT, image.src, '**', base + '.c'), recursive=True)):
@@ -298,7 +315,7 @@ def compile_c(cfile, version, image=None, extra_cc1=(), outdir=None, key=None, d
             inc.append('-I' + os.path.dirname(key))
     inc = ['-I' + d for d in includes] + inc
     var = mk.settings(key or '')
-    outdir = outdir or scratch(version, base)
+    outdir = outdir or object_dir(version, image, cfile)
     out = os.path.join(outdir, base)
     cpp = [mk.tool('cpp')] + shlex.split(_expand(var['CPPFLAGS'], var)) + inc + [cfile]
     cc1 = shlex.split(_expand(var['CC1'], var)) + shlex.split(_expand(var['CC1FLAGS'], var))
@@ -325,6 +342,74 @@ def compile_c(cfile, version, image=None, extra_cc1=(), outdir=None, key=None, d
 
 
 # --- Objects ----------------------------------------------------------------
+
+class Elf:
+    """The sections, symbols and relocations of a 32-bit little-endian ELF."""
+
+    def __init__(self, path):
+        data = open(path, 'rb').read()
+        if data[:6] != b'\x7fELF\x01\x01':
+            die('%s is not a 32-bit little-endian ELF' % path)
+        shoff, = struct.unpack_from('<I', data, 32)
+        shentsize, shnum, shstrndx = struct.unpack_from('<HHH', data, 46)
+        raw = [struct.unpack_from('<10I', data, shoff + i * shentsize) for i in range(shnum)]
+
+        def text(table, off):
+            start = raw[table][4] + off
+            return data[start:data.index(b'\0', start)].decode('latin-1')
+
+        self.names = [text(shstrndx, s[0]) for s in raw]
+        self.flags = [s[2] for s in raw]
+        self.types = [s[1] for s in raw]
+        self.sizes = [s[5] for s in raw]
+        self.data = [b'' if s[1] == SHT_NOBITS else data[s[4]:s[4] + s[5]] for s in raw]
+        self.syms = []      # (name, value, binding, type, section index)
+        self.relocs = {}    # {section index: [(offset, type, symbol index)]}
+        for s in raw:
+            if s[1] == 2:
+                for off in range(s[4], s[4] + s[5], 16):
+                    n, value, _, info, _, shndx = struct.unpack_from('<IIIBBH', data, off)
+                    typ = info & 15
+                    name = self.names[shndx] if typ == STT_SECTION else text(s[6], n)
+                    self.syms.append((name, value, info >> 4, typ, shndx))
+            elif s[1] == 9:
+                self.relocs[s[7]] = [
+                    (o, info & 0xFF, info >> 8)
+                    for o, info in struct.iter_unpack('<II', data[s[4]:s[4] + s[5]])]
+            elif s[1] == 4:
+                die('%s has RELA relocations. This tool reads REL only.' % path)
+
+    def globals(self):
+        """{name: address} of each symbol that a link can use."""
+        return {n: v for n, v, bind, _, shndx in self.syms if bind and shndx and n and
+                not n.endswith('.NON_MATCHING')}     # a second splat name
+
+
+def load_elf(im):
+    path = os.path.join(ROOT, im.elf)
+    if not os.path.exists(path):
+        die('%s is missing: run `make%s` first' % (
+            im.elf, '' if im.version == 'us' else ' VERSION=jp'))
+    return Elf(path)
+
+
+def not_in_link(obj, image):
+    """The symbols that the object OBJ needs and the last link of IMAGE does
+    not have. The link of an image has its own symbols, and only those other
+    symbols that its retail code refers to (HANDOFF, "Traps")."""
+    have = load_elf(image).globals()
+    return sorted({n for n, _, bind, _, shndx in Elf(obj).syms
+                   if bind and n and shndx == 0 and n not in have})
+
+
+def warn_link(obj, image):
+    """Print a warning for each name that not_in_link() gives."""
+    for name in not_in_link(obj, image):
+        print('warning: %s is not in the last link of %s (%s), so `make` can fail with this '
+              'object. Use a symbol that the retail code of the image refers to. If the name '
+              'is new in a symbol file, run `make` first.' % (name, image.name, image.version),
+              file=sys.stderr)
+
 
 def obj_funcs(obj, version):
     """{name: [(word, text, reloc)]} of each function in the .text of OBJ.
@@ -389,12 +474,22 @@ def alikey(w):
     return w & 0xFFFF0000
 
 
+def nobranch(w):
+    """The word with a branch offset masked."""
+    op = w >> 26
+    if op in (1, 4, 5, 6, 7) or (0x10 <= op <= 0x13 and (w >> 21) & 0x1F == 8):
+        return w & 0xFFFF0000
+    return w
+
+
 def loosekey(w):
     """The word with its register fields masked, for a compare of the shape
-    only. A base register `$sp` stays, so a frame access stays visible. The
-    sub-opcode of a REGIMM word and the coprocessor register of an `lwc2`,
-    `swc2` or `mfc2` word stay."""
-    op = w >> 26
+    only. A base register `$sp` stays, so a frame access stays visible, but
+    the register that it loads or stores is masked. A branch offset is
+    masked, because one insert changes them all. The sub-opcode of a REGIMM
+    word and the coprocessor register of an `lwc2`, `swc2` or `mfc2` word
+    stay. All loose counts use this key."""
+    w, op = nobranch(w), w >> 26
     rs = (w >> 21) & 0x1F
     if op == 0:
         return w & 0xFC0007FF
@@ -406,7 +501,7 @@ def loosekey(w):
         return w & 0xFFE0FFFF if rs < 0x10 else w
     if op in (0x32, 0x3A):
         return w if rs == 29 else w & 0xFC1FFFFF
-    return w if rs == 29 else w & 0xFC00FFFF
+    return w & 0xFFE0FFFF if rs == 29 else w & 0xFC00FFFF
 
 
 def compare(ours, retail, aligned=False, loose=False):

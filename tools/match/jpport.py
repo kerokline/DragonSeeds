@@ -22,9 +22,13 @@ syms    Compiles FILE.c with the JP compiler, compares it with the JP
                       hand (a `_jp` alias, or a rename)
           CONFLICT    the relocations give more than one address
           add         the name is not mapped
-        With --write it adds the `add` lines (and the function's own name)
+          UNPROVEN    the name is not mapped, and the body does not match.
+                      The rows can align at the wrong place, so the
+                      address can be wrong: check it by hand
+        The exit status is 0 only when the body matches. With --write it adds the `add` lines (and the function's own name)
         to the map of the exe or of the overlay, from the address. A name
-        goes in one file only, once.
+        goes in one file only, once. If the body does not match, --write
+        writes nothing and stops with an error.
 
 START and END are file offsets, or JP addresses (0x8...). Write to a COPY
 of a config or a map to test: --exe-map and --map give the map paths.
@@ -67,8 +71,12 @@ def insert(path, start, end, kind, name, after_name):
     lines = raw.split(nl)
     start, end = offset(raw, start), offset(raw, end)
     subs = subsegments(lines)
-    if any(s[4] == name for s in subs):
-        c.die('%s already has a subsegment %s' % (path, name))
+    # The .text and the .rodata of one C file have the same name.
+    others = ('.rodata', '.data', '.bss', '.sdata', '.sbss') if kind == 'c' else \
+        ('c', '.data', '.bss', '.sdata', '.sbss')
+    if any(s[4] == name and s[3] not in others for s in subs):
+        c.die('%s already has a `%s` subsegment %s' % (
+            path, 'c' if kind == 'c' else '.rodata', name))
     want = 'asm' if kind == 'c' else 'rodata'
     k = max((k for k, s in enumerate(subs) if s[2] <= start), default=None)
     if k is None:
@@ -141,7 +149,10 @@ def cmd_syms(args):
     size = next((s for a, s in im.funcs().values() if a == addr), 4 * len(ours))
     retail = im.words(addr, size)
     rows = c.compare(ours, retail, aligned=True)
-    print('%s 0x%08X: retail %d ours %d differences %d' % (name, addr, len(retail), len(ours), c.count(rows)))
+    bad = c.count(rows)
+    print('%s 0x%08X: retail %d ours %d differences %d' % (name, addr, len(retail), len(ours), bad))
+    if bad:
+        print('note: the body does not match. Each address below can be wrong.')
     syms = symbol_addresses(ours, retail, addr, rows)
     syms.setdefault(name, set()).add(addr)
     exe_map = args.exe_map or 'config/symbol_addrs.jp.txt'
@@ -169,8 +180,13 @@ def cmd_syms(args):
             print('ADDR-TAKEN %-24s 0x%08X by %s' % (n, a, ' '.join(byaddr[a])))
             continue
         path = exe_map if args.image == 'exe' or a < im.vram else ovl_map
+        if bad:
+            print('UNPROVEN   %-24s 0x%08X' % (n, a))
+            continue
         print('add        %-24s 0x%08X -> %s' % (n, a, path))
         add[path].append('%s = 0x%08X;' % (n, a))
+    if bad:
+        sys.exit('error: the body does not match, so --write wrote nothing' if args.write else 1)
     if args.write:
         for path, new in add.items():
             if new:

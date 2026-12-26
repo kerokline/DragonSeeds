@@ -29,8 +29,10 @@ retail index and address, the retail instruction and ours.
   --block A:B  compare one part of a large function: align only retail
                index A to B-1 with all of our code, and drop our rows
                before and after the part (aligned; values as in --range)
-  --loose      mask the register fields (not a base $sp), so the count
-               shows the shape only: opcodes, constants, frame offsets
+  --loose      mask the register fields (not a base $sp) and the branch
+               offsets, so the count shows the shape only: opcodes,
+               constants, frame offsets. With --aligned, the count is the
+               loose count of --counts
 
 The options below use an exact edit distance, not difflib. They print four
 counts. Each count is the smallest number of rows that differ, where a row
@@ -72,6 +74,9 @@ fields and branch offsets are masked in all four:
 
 With -q, --counts, --window and --blocks print only the four counts (the
 sum), in the order above. A wrong branch target does not count.
+
+The tool prints a warning if the object needs a symbol that the last link
+of the image does not have: `make` can fail, also when the count is 0.
 
 A file outside src/ (a draft) gets the settings of the src file with the
 same name in its image. --as-file names another one.
@@ -226,6 +231,7 @@ def main():
     area = read_pair(args.spill, '--spill') if args.spill else None
 
     obj, image = c.build(args.file, args)
+    c.warn_link(obj, image)
     of = c.obj_funcs(obj, args.version)
     total, sums = 0, [0] * 4
     funcs = c.target_funcs(of, args, image)
@@ -247,6 +253,8 @@ def main():
         if args.block:
             lo, hi = parse_range(args.block, addr)
             rows = c.compare_block(ours, retail, lo, hi, args.loose)
+        elif args.aligned and args.loose:       # the same rows as --counts
+            rows = align.rows_of(ours, retail, c.loosekey)
         else:
             rows = c.compare(ours, retail, args.aligned, args.loose)
         if args.range:
