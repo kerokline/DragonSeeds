@@ -1070,7 +1070,7 @@ These 14 objects keep the splat name:
 
 | Image | Object | Why |
 |---|---|---|
-| exe | `D_80092150`, `D_800863AC` | Each is a second name for a member of a struct ([`refactor-targets.md`](refactor-targets.md)). Remove it. Do not give it a name |
+| exe | `D_80092150`, `D_800863AC` | Each is a second name for a member of a struct ([`refactor-targets.md`](refactor-targets.md)). Remove it. Do not give it a name. The exe pass removed `D_80092150` |
 | TM, VM | `D_8009D718` | It is the first address of each overlay, so each one has another object there |
 | SM | `D_8010D230` | Each scene uses these words for its own purpose |
 | SM | `D_8010DBC0`, `D_8010DC50`, `D_8010DDA0`, `D_8010DDF0`, `D_8010DE60`, `D_8010DEA8`, `D_8010DF18` | The two training games use these sprites for different pictures |
@@ -1530,7 +1530,8 @@ The other addresses are in `JOB/SM.X`.
 
 ### Not named yet
 
-- `JOB/VM.X` (60 unnamed objects), `JOB/TM.X` (52) and `JOB/O1.X` (6). The counts are `D_` names in the C files.
+- `JOB/VM.X` (60 unnamed objects), `JOB/TM.X` (52) and `JOB/O1.X` (5). The counts are `D_` names in the C files.
+- The exe (178) has only objects with no clear role, second names and labels of the JP library ([`names-exe.md`](names-exe.md)).
 - `JOB/VS.X` (132) and `JOB/DM.X` (31) have only objects with no clear role ("Objects of VS and DM that keep the splat name"). The counts include the 49 and 15 objects that only JP has.
 - `JOB/CM.X` (6) and `JOB/SM.X` (491) have only objects with no clear role and single text lines ("Objects of CM and SM that keep the splat name"). The counts include the 1 and 47 objects that only JP has.
 
@@ -2027,9 +2028,9 @@ The dragon viewers:
 | DM | `gDebugXaTracks` | `0x800AFE30` | `0x800ACCE0` | read: `Debug_ViewModels` plays the CD sound with the number of the entry `gDebugXaIndex` |
 | DM | `gDebugXaIndex` | `0x800C2588` | `0x800BEEA8` | read: `Debug_ViewModels` moves it from 0 to 44 with two buttons. `Title_Options` sets it to 0 |
 | DM | `gDebugXaIndexFormat` | `0x8009D900` | `0x8009BF98` | read: the format that `Debug_ViewModels` prints `gDebugXaIndex` with |
-| DM | `gDebugXaStartFormat` | `0x8009D908` | `0x8009BFA0` | read: the same, for the first position of the CD sound (exe `D_800922E0`) |
+| DM | `gDebugXaStartFormat` | `0x8009D908` | `0x8009BFA0` | read: the same, for the first position of the CD sound (exe `gXaStart`) |
 | DM | `gDebugXaPositionFormat` | `0x8009D910` | `0x8009BFA8` | read: the same, for `gXaPosition` |
-| DM | `gDebugXaEndFormat` | `0x8009D918` | `0x8009BFB0` | read: the same, for the last position of the CD sound (exe `D_80091DF0`) |
+| DM | `gDebugXaEndFormat` | `0x8009D918` | `0x8009BFB0` | read: the same, for the last position of the CD sound (exe `gXaEnd`) |
 | DM | `gDebugXaDoneFormat` | `0x8009D920` | `0x8009BFB8` | read: the same, for `gXaDone` |
 | DM | `gDebugBodyLabels` | `0x800B00D4` | `0x800ACF6C` | read: `Debug_ViewDragons` draws the four rows at the left of the name, the size, the weight and the HP |
 | DM | `gDebugBodyUnits` | `0x800B00E4` | `0x800ACF7C` | read: the glyph that `Debug_ViewDragons` draws after each of these four values |
@@ -2200,6 +2201,20 @@ their own page because `tools/check-game-data.sh` accepts no file over 256 KB.
 - SM, 60 objects with the tag `UNKNOWN`: 32 of US, and 28 that only JP has. No C reads them.
 - SM, `D_8010D288` and `D_8010D150`: `TownMap_Run` writes them. No reader is found.
 - SM, the objects of "Objects that keep the splat name" and of the list after "The most-used objects". There is no new evidence for them.
+
+## Names of the exe pass
+
+Status: **read** 2026-12-26 from the matched C, which is one source for the two discs. No name was
+checked in the running game. After the renames, `make` and `make VERSION=jp` rebuild all 16 images
+to their retail SHA-1.
+
+The pass gave a name to 194 objects of the main program, and 2 of them are only on JP. It removed
+the second name `D_80092150`, and most uses of `D_80084670`. A name that ends in `DebugText` or
+`DebugFormat` is a string for the console of the developer. A name that ends in `File` is a path,
+and one that ends in `Rects` is a table of sprites.
+
+[`names-exe.md`](names-exe.md) has the addresses, the evidence, the leads that were wrong, and the
+objects that keep the splat name.
 
 ## Seen but not named yet
 

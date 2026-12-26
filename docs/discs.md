@@ -247,7 +247,7 @@ Status: **measured**, JP round 3. It ported 75 of the 77 round-3 US
 matches. 32 needed no conditional, and 43 needed one.
 
 - **US exe `0x8001D180` has no JP twin.** The menu handler table (US
-  `D_80052388`, JP `0x8005082C`) has 6 entries on US and 4 on JP. US
+  `gOptMenuPageFuncs`, JP `0x8005082C`) has 6 entries on US and 4 on JP. US
   `0x8001D180` and `0x8001D454` are the two that JP does not have.
 - **The JP menus differ.** The JP twins of US exe `0x8001BF7C` and
   `0x8001C25C` (JP `0x8001ACAC`, `0x8001AF44`) are mostly different code.
