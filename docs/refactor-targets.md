@@ -73,8 +73,8 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/SM.X` | `0x800D1F18` | `src/job/sm/800D1F18.c:526` (JP arm `:132`) | The name length `len` used again as the inner glyph counter. Round 6. |
 | `JOB/TM.X` | `0x8009E1E8` | `src/job/tm/8009E1E8.c:148` | One sum, byte and pointer for both checksum blocks |
 | `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:97` | A copy of `arg1` to a local |
-| `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:215` | `case 7` as a separate copy of the `case 1` body. Not measured as necessary on TM. |
-| `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:314`, `:361`, `:375`, `:387` | `flags \|= 1; flags \|= N;` as two statements |
+| `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:215` | `case 7` as a separate copy of the `case 1` body. One body for both cases gives 22 differences on US and 21 on JP (VM: 96 and 75). TM `0x8009E1E8` has the same two bodies, so this can be the original form. |
+| `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:314`, `:361`, `:375`, `:387` | `flags \|= 1; flags \|= N;` as two statements. One OR gives 68 differences on US and 234 on JP. The other cases also start with `flags \|= 1;`, so this can be the original form. |
 | `JOB/VM.X` | `0x8009E290` | `src/job/vm/8009E290.c:153` | The same as TM `0x8009E1E8`. Not measured as necessary on VM. |
 | `JOB/VM.X` | `0x800A5FB4` | `src/job/vm/800A5FB4.c:101`, `:233`, `:337`, `:384`, `:398`, `:411` | The same forms as TM `0x800A35E8` |
 | `JOB/VS.X` | `0x800BF9E8` | `src/job/vs/800BF9E8.c:45`, `:51`, `:56` | `tmd += 2; f(tmd, ...);` for `f(tmd + 2, ...)`. `tmd` goes from 55 to 64 references and gets `s1`. This can be the original form. Round 5. |
@@ -121,16 +121,16 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 | `JOB/VS.X` | `0x800B9F70` | `src/job/vs/800B9F70.c:31` | Reads the low half of the word `gBattleState[21]` |
 | `JOB/VS.X` | `0x800BCDE0` | `src/job/vs/800BCDE0.c:64` | The same half-word read |
 | `JOB/VS.X` | `Battle_EndTwoPlayerWin` `0x800BE254` | `src/job/vs/800BE254.c:25` | `BattleResult` gives words 6 and 7 of `gBattleCtx` as a member array. The plain index adds two instructions. |
-| `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:147` | Reads `gBattleSetup` as an array of `s16` |
+| `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:120` | Reads `gBattleSetup` as an array of `s16` |
 | `JOB/VS.X` | `0x800C0264` (JP) | `src/job/vs/800C0264.c:51`, `:63` | A cast without `const` reads `D_8009D778`. With the plain index, JP moves the load over the stores. US uses the plain index. |
 | `JOB/VS.X` | `0x800AF0EC` | `src/job/vs/800AF0EC.c:110` | A cast reads the `void *` table `D_800CB650` as rows of `POLY_FT3` |
 | `JOB/DM.X`, `JOB/SM.X` (US) | 8 functions | `src/job/dm/800A35B4.c`; `src/job/sm/800A32D4.c`, `800A4D80.c`, `800A82FC.c`, `800AAFC0.c`, `800ADF18.c`, `800B5EDC.c`, `800B8EF0.c` | `D_80092150` is a second name for `D_80092148.unk8`. The code matches with the member, but the US link of these overlays has no symbol for `D_80092148`. |
 | `JOB/TM.X`, `JOB/VM.X` (US) | 4 functions | The files that use `D_800863AC` | The same condition: a second name for `gSession[].unk4C` |
-| `JOB/TM.X` (US) | `0x8009E1E8` | `src/job/tm/8009E1E8.c:615` | Reads `D_800A823C[2][4]` of `tm.h` as a flat array from row 0. With `[arg1][n]`, US uses other registers for the address and each block copy changes. JP matches with `[arg1][n]`. |
-| `JOB/TM.X` (US) | `0x800A35E8` | `src/job/tm/800A35E8.c:361` | The same view of `D_800A823C` |
+| `JOB/TM.X` | `0x8009E1E8` | `src/job/tm/8009E1E8.c:611` | Reads `D_800A823C[2][4]` of `tm.h` as a flat array from row 0. With `[arg1][n]`, US uses other registers for the address and each block copy changes. JP matches with both forms, so one form is in the source. Also tried: a struct of four `s16` (US 594 and 791 differences, JP 0), and the type `s16 [8]` (US 0, JP 343 and 574). |
+| `JOB/TM.X` | `0x800A35E8` | `src/job/tm/800A35E8.c:357` | The same view of `D_800A823C` |
 | `JOB/VM.X` (US) | `0x8009E290` | `src/job/vm/8009E290.c:695` | The same view, of `D_800AA738[2][4]` of `vm.h` |
-| `JOB/VM.X` (US) | `0x800A5FB4` | `src/job/vm/800A5FB4.c:383` | The same view of `D_800AA738` |
-| `JOB/CM.X` (US) | `0x8009DF18` | `src/job/cm/8009DF18.c:38` | The same view, of `D_800A8028[2][4]` of `cm.h`, in the macro `WAIT_UV` |
+| `JOB/VM.X` | `0x800A5FB4` | `src/job/vm/800A5FB4.c:377` | The same view of `D_800AA738` |
+| `JOB/CM.X` | `0x8009DF18` | `src/job/cm/8009DF18.c:53` | The same view, of `D_800A8028[2][4]` of `cm.h`, in the macro `WAIT_UV` |
 
 ## JP-only forms
 
@@ -151,7 +151,6 @@ function does not. Measured in JP rounds 4 to 14, JP disc.
 | `JOB/TM.X` | `0x800A5B94` (JP `0x800A3D88`) | `src/job/tm/800A5B94.c:46` | weight | A `do { } while (0);` around the table index and the second glyph loop. It takes `i` from 29 to 33 references. `floor_log2` steps up at 32, so the priority of `i` goes between the two values of the row loop, and `i` gets `s2`. Round 14 (`drafts/notes/r14-jp-cd.md`). |
 | `JOB/TM.X` | `0x800A35E8` (JP `0x800A190C`) | `src/job/tm/800A35E8.c:51` | count | `s32 font = 3;` for the font number in the rows of 8 glyphs (macros `TM_ROW_FONT` and `TM_FONT`). `loop.c` moves its set out of the row loop, and lowers its threshold by 3 for each moved set. The add of `player * 160` then stays in the row loop, and `player` gets `s4`. With the form, US gives 76, so it is JP only. The lane did not read the dumps to confirm why `font` leaves no trace in the object. Round 14 (`r14-jp-cd.md`). |
 | `JOB/VM.X` | `0x800A5FB4` (JP `0x800A4584`) | `src/job/vm/800A5FB4.c:54` | count | The same `font` local as TM `0x800A35E8`. |
-| `JOB/VM.X` | `0x800A5FB4` | `src/job/vm/800A5FB4.c:434` | count | `(o = player * 4, q = gCardPanels, ...)` sets the order of expand, as in VM `0x8009E290`. Round 14 (`r14-jp-cd.md`). |
 
 | `JOB/VS.X` | `0x8009FCE0` (JP `0x8009E11C`) | `src/job/vs/8009FCE0.c:957` | count | A `do { } while (0);` around the block after the `gFxChargeTimer[i] < 38` (`gFxChargeTimer` is `0x800ECF78`) test in effect 2. JP needs it for its registers. US matches with it and without it. Round 14 (`drafts/notes/r14-jp-v0.md`) |
 | `JOB/VS.X` | `0x8009FCE0` (JP `0x8009E11C`) | `src/job/vs/8009FCE0.c:128`-`:136` | no tag | The macros `R_2D`, `R_5A`, `R_5B` and `N_16A` select a different shared variable on each disc, for a register choice only. The lane found no choice that is 0 on both discs. This can show that the true source form is different at those places |

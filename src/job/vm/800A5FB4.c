@@ -66,8 +66,6 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
     s32 t;
 #ifdef VERSION_JP
     u8 *p;
-    CardPanel *q;
-    s32 o;
 #endif
 
     flags = 0;
@@ -376,22 +374,11 @@ s32 Card_RunSavePanel(s32 arg0, s32 arg1) {
     }
 #endif
     if (flags & 1) {
-#ifdef VERSION_JP
-        Sprite_Set(1, 0, 0x280, 0, 0, D_800AA738[player][0], D_800AA738[player][1], 0x30, 0x40,
-                      D_800AA738[player][2], D_800AA738[player][3], 0x3B0, 0x1E0);
-#else
-        /* REFACTOR(view): a flat index from row 0. With [player][n], t0 is not
-           used for the address and each block copy changes. */
+        /* REFACTOR(view): a flat index from row 0. With [player][n], the US block
+           copies change. JP matches with both forms. */
         Sprite_Set(1, 0, 0x280, 0, 0, D_800AA738[0][player * 4], D_800AA738[0][player * 4 + 1], 0x30, 0x40,
                       D_800AA738[0][player * 4 + 2], D_800AA738[0][player * 4 + 3], 0x3B0, 0x1E0);
-#endif
-#ifdef VERSION_JP
-        /* REFACTOR(count): o and q set the order of expand, as in 8009E290.c.
-           o = player * 4 is emitted first, then the base in q. */
-        if ((o = player * 4, q = gCardPanels, q[player].unk1C == 2) && gCardPanels[player].unk8 < 10) {
-#else
         if (gCardPanels[player].unk1C == 2 && gCardPanels[player].unk8 < 10) {
-#endif
             t = gFrameCount + player * 8;
             i = t & 0xF;
             if (t & 8) {
