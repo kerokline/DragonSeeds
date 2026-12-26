@@ -1,0 +1,117 @@
+# The trade (JOB/TM.X). The two players refuse an offer: one with the back button, and one with the
+# second answer. Then they accept. After the exchange they trade again, and then the game saves.
+# JP disc.
+# It needs the two cards of tools/native/card_make.py: --player 1 in slot 1, and --player 2 in slot 2.
+port 1 digital
+port 2 digital
+60 start
+63 -
+120 start
+123 -
+268 down
+271 -
+285 circle
+288 -
+587 circle circle
+590 -
+609 circle circle
+612 -
+805 circle circle
+808 -
+827 circle circle
+830 -
+847 up left
+850 -
+861 left up
+864 -
+875 circle circle
+878 -
+897 cross down
+900 -
+917 - circle
+920 -
+937 - cross
+940 -
+957 circle circle
+960 -
+977 - circle
+980 -
+997 - circle
+1000 -
+1017 circle circle
+1020 -
+1041 -
+1044 -
+1055 -
+1058 -
+1069 -
+1072 -
+1083 -
+1086 -
+1097 -
+1100 -
+1111 -
+1114 -
+1125 -
+1128 -
+1139 -
+1142 -
+1153 -
+1156 -
+1167 -
+1170 -
+1181 -
+1184 -
+1195 -
+1198 -
+1209 -
+1212 -
+1226 circle
+1229 -
+1271 circle circle
+1274 -
+1292 circle circle
+1295 -
+1312 circle circle
+1315 -
+1332 circle circle
+1335 -
+1356 -
+1359 -
+1370 -
+1373 -
+1384 -
+1387 -
+1398 -
+1401 -
+1412 -
+1415 -
+1426 -
+1429 -
+1440 -
+1443 -
+1454 -
+1457 -
+1468 -
+1471 -
+1482 -
+1485 -
+1496 -
+1499 -
+1510 -
+1513 -
+1524 -
+1527 -
+1541 down
+1544 -
+1555 circle
+1558 -
+1751 circle circle
+1754 -
+1773 circle circle
+1776 -
+1795 circle circle
+1798 -
+1817 circle circle
+1820 -
+2089 end

@@ -1,0 +1,119 @@
+# The trade (JOB/TM.X). The two players refuse an offer: one with the back button, and one with the
+# second answer. Then they accept. After the exchange they trade again, and then the game saves.
+# US disc.
+# It needs the two cards of tools/native/card_make.py: --player 1 in slot 1, and --player 2 in slot 2.
+port 1 digital
+port 2 digital
+60 start
+63 -
+200 start
+203 -
+300 start
+303 -
+448 down
+451 -
+465 cross
+468 -
+767 cross cross
+770 -
+789 cross cross
+792 -
+985 cross cross
+988 -
+1007 cross cross
+1010 -
+1027 up left
+1030 -
+1041 left up
+1044 -
+1055 cross cross
+1058 -
+1077 triangle down
+1080 -
+1097 - cross
+1100 -
+1117 - triangle
+1120 -
+1137 cross cross
+1140 -
+1157 - cross
+1160 -
+1177 - cross
+1180 -
+1197 cross cross
+1200 -
+1221 -
+1224 -
+1235 -
+1238 -
+1249 -
+1252 -
+1263 -
+1266 -
+1277 -
+1280 -
+1291 -
+1294 -
+1305 -
+1308 -
+1319 -
+1322 -
+1333 -
+1336 -
+1347 -
+1350 -
+1361 -
+1364 -
+1375 -
+1378 -
+1389 -
+1392 -
+1406 cross
+1409 -
+1451 cross cross
+1454 -
+1472 cross cross
+1475 -
+1492 cross cross
+1495 -
+1512 cross cross
+1515 -
+1536 -
+1539 -
+1550 -
+1553 -
+1564 -
+1567 -
+1578 -
+1581 -
+1592 -
+1595 -
+1606 -
+1609 -
+1620 -
+1623 -
+1634 -
+1637 -
+1648 -
+1651 -
+1662 -
+1665 -
+1676 -
+1679 -
+1690 -
+1693 -
+1704 -
+1707 -
+1721 down
+1724 -
+1735 cross
+1738 -
+1931 cross cross
+1934 -
+1953 cross cross
+1956 -
+1975 cross cross
+1978 -
+1997 cross cross
+2000 -
+2269 end
