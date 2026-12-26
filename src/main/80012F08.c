@@ -163,10 +163,7 @@ void Game_Main(void) {
     Tim_LoadAt(PS1_ADDR(0x80120000), 0x3A0, MAIN_LOGO_Y, 0x380, 0x1ED);
     DrawSync(0);
 #ifndef VERSION_JP
-    /* REFACTOR(count): reuses i to lengthen its life, so global allocation
-     * ranks the clear-loop pointer above i (pointer v1, i a0) */
-    i = *(s32 *)PS1_ADDR(0x80160008);
-    Lzss_Decode(i + (u8 *)PS1_ADDR(0x80160000), PS1_ADDR(0x80120000), 0);
+    Lzss_Decode(*(s32 *)PS1_ADDR(0x80160008) + (u8 *)PS1_ADDR(0x80160000), PS1_ADDR(0x80120000), 0);
     Tim_LoadAt(PS1_ADDR(0x80120000), 0x380, 0x1A0, 0x390, 0x1EA);
     DrawSync(0);
     n = 1;
