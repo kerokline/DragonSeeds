@@ -86,6 +86,7 @@ add_executable(${GAME_PROGRAM}
   platform/data_load.c
   platform/data_check.c
   platform/data_make.c
+  platform/wdc_names.c
   platform/home.c
   platform/settings.c
   platform/rule_select.c
@@ -207,6 +208,17 @@ endfunction()
 foreach(disc IN LISTS GAME_DISCS)
   add_game(${disc})
 endforeach()
+
+# The names of the WDC dragons, for the rule dragon-names (platform/wdc_names.h).
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${ROOT}/native/data/wdc-names.json" "${ROOT}/tools/native/wdc_names.py")
+execute_process(
+  COMMAND "${Python3_EXECUTABLE}" "${ROOT}/tools/native/wdc_names.py" --c "${CMAKE_BINARY_DIR}/wdc_names_table.c"
+  RESULT_VARIABLE result)
+if(NOT result EQUAL 0)
+  message(FATAL_ERROR "tools/native/wdc_names.py stopped. Read its message above.")
+endif()
+target_sources(${GAME_PROGRAM} PRIVATE "${CMAKE_BINARY_DIR}/wdc_names_table.c")
 
 # The tests. Most programs test the platform layer of one disc, and their first word is the
 # disc. So each of these tests is there two times: us-NAME and jp-NAME.

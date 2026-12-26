@@ -6,8 +6,10 @@
 Most rules bring a thing of the US game to the JP game. For JP, the test plays the same buttons with no
 rule and with one rule, and it reads the RAM of the game from the state file (--state). Without the rule,
 the game must do what the JP disc does. For US, all rules together must change nothing in the menus: the two
-state files must be the same. One rule is for US: "trade-music". Its test removes a controller during the
-exchange of a trade, and measures the music after it. --ending does the ending of the JP game only, because the way to it is long.
+state files must be the same. Two rules are for US. The test of "trade-music" removes a controller during the
+exchange of a trade, and measures the music after it. The test of "dragon-names" catches a dragon in the forest,
+and reads its name and the table of names, also in the team battle and at the title.
+--ending does the ending of the JP game only, because the way to it is long.
 """
 import argparse
 import array
@@ -15,6 +17,7 @@ import concurrent.futures
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import wave
@@ -23,15 +26,23 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "tools", "native"))
 import card_make  # noqa: E402
 import state  # noqa: E402
+import textcodec  # noqa: E402
+import wdc_names  # noqa: E402
 
 LOGO, TITLE, DEMO = 0xD, 6, 5        # the low half of gDmModeState
 WAITS = range(0, 15, 3)
 MUSIC_SECONDS, QUIET, LOUD = 4, 50, 300        # the mean level of the samples at the end of the trade
+SPECIAL_DRAGON = 2862      # the pass of the button in forest-us.txt that selects it
+FOREST_CAUGHT, TEAM_SHOWN, TITLE_SHOWN = 3150, 800, 60     # a pass after the catch, with the teams, and with the title
 FIRST_LINE, LINES = 0x35, {0x35, 0x36, 0x37}     # of a lost title defense
 
 
-def address(name):
-    for file in ("config/symbol_addrs.jp.txt", "config/job/sm.symbol_addrs.jp.txt", "config/job/dm.symbol_addrs.jp.txt"):
+# The rules that change nothing in the US menus. "dragon-names" changes the table of names.
+US_NO_CHANGE = "caught-dragon,skip-logo,skip-demo,skip-ending,wdc-lines,trade-music"
+
+
+def address(name, version="jp", files=("symbol_addrs", "job/sm.symbol_addrs", "job/dm.symbol_addrs")):
+    for file in (f"config/{file}.{version}.txt" for file in files):
         with open(os.path.join(ROOT, file), encoding="utf-8") as f:
             found = re.search(rf"^{name} = 0x80(\w+)", f.read(), re.M)
         if found:
@@ -129,7 +140,8 @@ class Test:
 def us_test(t):
     with open(os.path.join(ROOT, "native", "tests", "menus-us.txt"), encoding="utf-8") as f:
         text = f.read()
-    paths = list(t.pool.map(lambda rules: t.play(f"us-{rules}", rules, text, 1), ("original", "recommended")))
+    paths = list(t.pool.map(lambda name, rules: t.play(name, rules, text, 1),
+                            ("us-original", "us-rules"), ("original", US_NO_CHANGE)))
     data = []
     for path in paths:
         with open(path, "rb") as f:
@@ -180,6 +192,49 @@ def trade_test(t):
     print("     levels:", {" ".join(key): round(value) for key, value in levels.items()})
     for path, _log in runs.values():
         os.remove(path)
+
+
+def names_test(t):
+    """The names of the WDC dragons: the table of the forest, of the team battle and of the title, and a caught dragon."""
+    rows, size = 464, wdc_names.LIMIT * 2
+    kind = card_make.Block("us").kind
+    name = address("gSave", "us") + card_make.gendata.part_of(kind, ".unk320[2].name")[1]
+    forest = {"table": (address("gRosterNames", "us", ("job/sm.symbol_addrs",)), rows * size), "name": (name, size)}
+    team = {"table": (address("gRosterNames", "us", ("job/cm.symbol_addrs",)), rows * size)}
+    viewer = {"table": (0xAB424, rows * size)}      # D_800AB424 of JOB/DM.X
+    names = wdc_names.load(wdc_names.FILE)["names"]
+
+    def text(value, count):
+        """COUNT names of the game."""
+        data = value.to_bytes(count * size, "little")
+        rows = [struct.unpack_from(f"<{size // 2}H", data, i * size) for i in range(count)]
+        return ["".join(textcodec.decode([code], "us") if code else " " for code in row).rstrip() for row in rows]
+
+    def buttons(place, last):
+        """The input file to the pass LAST. In the forest, with no move to the special dragon of the list."""
+        lines = start_of(f"{place}-us.txt", last).splitlines(True)
+        if place == "forest":
+            lines.remove(f"{SPECIAL_DRAGON} down\n")
+        return "".join(lines) + f"{last + 1} end\n"
+
+    runs = {(place, rule): t.run(f"names-{place}-{rule}", rule, buttons(place, last),
+                                 last - 20, places, players)
+            for place, last, places, players in (("forest", FOREST_CAUGHT, forest, (8, 11)), ("team", TEAM_SHOWN, team, (1, 2)),
+                                                 ("menus", TITLE_SHOWN, viewer, ()))
+            for rule in ("original", "dragon-names")}
+    last = {key: run.result()[0] for key, run in runs.items()}
+    for place in ("forest", "team", "menus"):
+        old, new = (text(last[place, rule]["table"], rows) for rule in ("original", "dragon-names"))
+        t.check(f"US: the names of the {place}, original", old[:wdc_names.COUNT] == wdc_names.KEYS, old[:3])
+        t.check("  with the rule, each WDC dragon has a name", new[:wdc_names.COUNT] == list(names.values()), new[:3])
+        old, new = old[wdc_names.COUNT:], new[wdc_names.COUNT:]
+        want = [name if name == "GTX" else " ".join(word.capitalize() for word in name.split()) for name in old]
+        t.check("  and the other 32 names have only the first letter of a word as a capital",
+                all(name.isupper() for name in old) and new == want, new)
+    print("     the caught dragon:", *(text(last["forest", rule]["name"], 1)[0] for rule in ("original", "dragon-names")))
+    old, new = (text(last["forest", rule]["name"], 1)[0] for rule in ("original", "dragon-names"))
+    t.check("US: a caught dragon is WDC and a number", old in names, old)
+    t.check("  with the rule, it has the name of the same row", new == names.get(old), new)
 
 
 def jp_tests(t):
@@ -274,6 +329,7 @@ def main():
     if args.version == "us":
         us_test(t)
         trade_test(t)
+        names_test(t)
     elif args.ending:
         ending_test(t)
     else:

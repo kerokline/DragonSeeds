@@ -22,6 +22,7 @@ enum {
     RULE_SKIP_ENDING,   /* the confirm button and START skip parts of the ending */
     RULE_WDC_LINES,     /* a lost WDC title defense has three possible lines, not one */
     RULE_TRADE_MUSIC,   /* US: a pause during the exchange of a trade does not end the music */
+    RULE_DRAGON_NAMES,     /* US: names for the WDC dragons, and no names all in capitals (native/platform/wdc_names.c) */
     RULE_COUNT
 };
 

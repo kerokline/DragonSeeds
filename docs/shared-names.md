@@ -1,6 +1,7 @@
 # One set of names for the two discs (design)
 
-Status: **design**, 2026-12-25. No code is written. The counts are **measured** on
+Status: **design**, 2026-12-26. The names of the `WDC` dragons and their check are
+written. The rule `dragon-names` shows them (2026-12-26). The counts are **measured** on
 US `SLUS_007.34` and JP `SLPS_015.14`, from the `sm` objects that
 `tools/native/nativedata.py json` makes. The matches of names between the
 languages are **inferred** from the decoded text.
@@ -118,15 +119,40 @@ of the lists of the other disc.
 
 ## The names of the 464 dragons
 
-The same record can give US the real names in place of `WDC` and a number. The row
+The US game can have real names in place of `WDC` and a number. The row
 is the key on the two discs: the species, the type, the form, the gear and the stats of
 all 464 rows are equal (measured 2026-12-25, `gWildDragonForms` and
-`gWildDragonStats`). The JP names have 2 to 6 characters, so most
-transliterations will probably fit in 10 letters (**guess**: write them to check).
+`gWildDragonStats`).
 
-This is a separate rule, because it changes what the player sees. It belongs with the
-new source for the forest dragons ([`HANDOFF.md`](HANDOFF.md), "One game from two
-discs").
+[`native/data/wdc-names.json`](../native/data/wdc-names.json) has a name for each of the
+432 `WDC` rows (2026-12-26). The key is the US text, and `WDC431` is row 0. The other 32
+rows have words on US, all in capitals.
+
+The rule `dragon-names` shows the names in the US game ([`regions.md`](regions.md)). It is one
+of the recommended rules. After the load of an overlay, `native/platform/wdc_names.c` puts
+them in the table of names. So the game C has no change, and a caught dragon gets the name
+in its record. The program has the names in it: the build makes a C file from the JSON file.
+The type and the growth rates of a dragon do not change.
+
+With the same rule, only the first letter of each word of the other 32 names is a capital
+letter (the owner, 2026-12-26). One of them is an abbreviation (row 455), and it stays in
+capitals. The program changes the names that it reads from the disc, so git does not hold them.
+
+**How a name was selected.** The first line that applies:
+
+1. The English or usual form, if the JP name is a known word or a known name: 118 names.
+   These are from memory, and the owner reviewed them.
+2. A simple romanization: 314 names. A long vowel is short (Abisu), and there are no
+   spaces and no marks.
+
+A name that is too long is cut after 10 letters: 22 names. The names that are also in
+the eight lists have the form that the owner reviewed for those lists.
+
+Four JP names are on two rows each, so 432 rows have 428 different names.
+`tools/native/wdc_names.py` checks the length, the letters and the rows. With `--discs`
+it also checks that two rows have one US name only if they have one JP name.
+
+This is a separate rule, because it changes what the player sees.
 
 ## The check
 
@@ -146,13 +172,14 @@ be the same for the two forms of a name. With the original rules, no byte change
 1. Write the records and the check. This is the largest part: 288 other forms, which
    a person who reads Japanese must review.
 2. Add the rule and the search, with the test of the game.
-3. Decide on the 464 dragon names, together with the forest dragons.
+3. The names of the 432 `WDC` dragons on US, and the rule that shows them. **Done**
+   2026-12-26.
 
-## Open decisions
+## Decisions
 
-| Decision | Recommendation | Reason |
-|---|---|---|
-| Real names for the 432 `WDC` dragons on US | Yes, as a separate rule and later | It needs the same work on names, but not the same code |
+The owner decided on 2026-12-26 to give real names to the 432 `WDC` dragons on US. A
+name with no clear translation gets a simple romanization. The owner reviewed all 432
+names.
 
 The owner decided these on 2026-12-25:
 
@@ -168,6 +195,3 @@ The owner decided these on 2026-12-25:
 - The exact number of names that the limit cuts. A first count from memory gives 8
   of the 93 US names on JP, and 1 JP name at most on US (**guess**: the records
   must confirm it).
-- The English forms of the 432 `WDC` dragons. Their JP names have 2 to 6 characters,
-  and 110 of them have 6 (measured on JP). A mechanical romanization of 29 of the 432
-  is longer than 10 letters. The correct English form of many of these is shorter.
