@@ -188,14 +188,6 @@ compiler's choices.
   macros for themselves (`gte_ldv1`, `gte_ldv2`, `gte_stsxy0`,
   `gte_stsxy3_ft4`, `gte_stsxy3_gt3`, `gte_stszotz`). Move them into
   `include/gte.h`.
-- `src/job/sm/800CC338.c` (US arm): the local `k` is set to `0x80000000`
-  in one block and read in a block that runs only when the first one did
-  not. So the C reads `k` with no value, and the host build sets `k` first.
-  The real source is `gLabRoom = D_8010D38B + 0x80000000;`, as in the JP
-  arm. Our build of GCC 2.8.0 has a fault, and gives `subu` for it
-  ([`matching.md`](matching.md), round 16). With a corrected compiler, the
-  plain form matches on US. The row stays until the setup corrects the
-  compiler.
 - `src/job/sm/800D1F18.c`: the array of the nine values is `float v[8]`,
   as the retail frame proves. `v[8]` is written over the saved `$s0`. The
   native build needs a seam and a `DIVERGENCE.md` entry (round 6).

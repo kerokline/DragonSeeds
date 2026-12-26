@@ -224,7 +224,8 @@ JP gives the same numbers, but for 28 single pointers in asm data.
 - **`k` in `800CC338.c`.** Only the first frame of the step sets `k`, and a
   later frame reads it (US arm). The PS1 compiler loads the constant at the
   start of the function (`build/us/src/job/sm/800CC338.s`, line 21), so the
-  PS1 build is correct. A modern compiler makes no such promise.
+  PS1 build is correct. A modern compiler makes no such promise. Corrected
+  2026-12-25: `k` is gone ([`toolchain.md`](toolchain.md), section 9).
 - **`v[8]` in `800D1F18.c`** (US line 710, JP line 315). The loop writes nine
   values into an array of eight. A comment in the file records it. On a host
   the ninth write goes to other stack memory.

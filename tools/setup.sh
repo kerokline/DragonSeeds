@@ -191,6 +191,12 @@ if [ ! -x "$TOOLS/gcc-2.8.0/cc1" ]; then
 	tar -xzf "$DL/gcc-2.8.0-psx.tar.gz" -C "$TOOLS/gcc-2.8.0"
 fi
 
+# --- Correct GCC 2.8.0 and 2.8.1 ----------------------------------------------
+# The two cc1 files have one fault from the compiler that built them
+# (tools/fix_cc1.py; docs/toolchain.md, section 9). This also corrects an install
+# that is already there. A file with an unknown SHA-256 stops the script.
+python3 tools/fix_cc1.py "$TOOLS"
+
 # --- GCC cygnus-2.7.2-970404 (JP) ----------------------------------------------
 if [ ! -x "$TOOLS/gcc-2.7.2-cdk/cc1" ]; then
 	step "GCC cygnus-2.7.2-970404 (JP)"

@@ -1087,7 +1087,8 @@ python3 tools/native/gpulog.py build/native/demo-us.txt build/native/demo-us.gpu
   2026-12-23). They are behind `PSX`, and the 8 images are the same on US and JP:
   - `Reception_Menu` (`src/job/sm/800CC338.c`, US arm) read the local `k`, which had no value.
     With GCC the program crashed at the next room. With clang on Windows the room did not load
-    its pictures. A host sets `k` first.
+    its pictures. A host sets `k` first. (Since 2026-12-25 the C has the plain constant for
+    all builds, and no seam: [`toolchain.md`](toolchain.md), section 9.)
   - `gNurseryBoosts` (`sm.h`) reads two objects as one array, and a host can put them apart.
     The loop in `Nursery_MakeDragon` (`800D1F18.c`) also reads the entry 2 before its test of
     the limit. GCC with `-O2` removed the test, and the loop did not end. A host has one array
