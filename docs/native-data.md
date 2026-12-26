@@ -95,6 +95,21 @@ the same mark in the header and in the data file.
 An object with `DISC_INIT` and a bare `const` is an error in each command. A
 `const` target of a pointer (`const u8 *gFiles[3]`) is correct.
 
+### Local tables
+
+The start values of a local array or struct are game data too, but the compiler
+puts them in the `.rodata` of the C file. `Fx_DrawFighterEffects` (`JOB/VS.X`
+`0x8009FCE0`) has two such tables. This is how they work:
+
+- A data file defines each table as an object with `DISC_INIT`, in an
+  `#if !defined(PSX) || defined(GENDATA_SCAN)` block. The PS1 build does not
+  compile the object, so the bytes are not in the image two times.
+- The splat config gives the bytes to the C file and names the data file in a
+  mark: `- [0x0, .rodata, 8009FCE0]  # objects: data_files`. `gendata.py` reads
+  the mark, and it joins the line with the next line of the same data file.
+- The C file has the values as the initializer on PS1 (`NAME_VALUE` from
+  `build/<version>/gen/`). On a host, the initializer is a copy of the object.
+
 ### Pointers
 
 The C type decides. A pointer member becomes a reference, and never a number.

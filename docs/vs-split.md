@@ -107,16 +107,14 @@ a controller is disconnected (`Pad_DisconnectPause`,
   `s16` and its address is taken, or the C is too large for GCC to keep
   it in a register.
 - No jump tables. No rodata other than the two `0x30`-byte tables at
-  `0x8009D718` and `0x8009D748`. For a C match these two tables must move
-  into the C file's `.rodata`. Today they are the first 0x60 bytes of
-  `vs_rodata` (`[0x0, rodata, vs_rodata]`). A config change for that:
-  a `[0x0, .rodata, 8009FCE0]` subsegment before `[0x60, rodata,
-  vs_rodata_60]`. This is a proposal only. Check it with a rebuild.
-  Round 14 did not do this: the matched C copies the two tables from
-  `extern` names (`gStormArcShapesMedium`, `gStormArcShapesSmall`), which gives the same
-  code, and the tables stay in the asm data
-  ([`refactor-targets.md`](refactor-targets.md)).
-- Callees, exe: `memset` (1), `RotMatrixZYX` (6), `ScaleMatrix` (5), `GsGetLw`
+  `0x8009D718` and `0x8009D748`. They are the start values of two local
+  tables of the C, and the compiler puts them in the `.rodata` of the C
+  file (`[0x0, .rodata, 8009FCE0]` in the config, since round 18 of
+  [`matching.md`](matching.md)). For the native build,
+  `src/job/vs/data_files.c` defines them as the objects
+  `gStormArcShapesMedium` and `gStormArcShapesSmall`
+  ([`native-data.md`](native-data.md), "Local tables").
+- Callees, exe: `memset` (1, from the initializer of the local `s16[2]`), `RotMatrixZYX` (6), `ScaleMatrix` (5), `GsGetLw`
   (`0x800385E0`, 8), `GsSetLightMatrix` (`0x80036858`, 3), `GsGetLs`
   (`0x800388A0`, 8), `GsSetLsMatrix` (`0x8003682C`, 8), `GsSortObject4` (3),
   `Model_SetObjPos` (`0x80017E1C`, 11), `GsSortPoly` (2). The prototypes are in

@@ -86,7 +86,8 @@ void Fx_DrawVirtualRing(void);
 /*
  * Four values are in a different shared variable on each disc: the radius
  * in the third loop of effect 2, a radius in two loops of effect 5, and the
- * loop counter of effect 16. This changes registers only.
+ * loop counter of effect 16. This changes registers only. No one variable
+ * matches on both discs (docs/refactor-targets.md).
  */
 #ifdef VERSION_JP
 #define R_2D W
