@@ -1324,8 +1324,8 @@ build/native/gcc/sound-replay us build/native/spu-us.txt
 - **Checks.** All 88 tests pass with clang on Windows, for the two discs. All 83 pass in WSL with
   GCC (US and JP) and clang (JP). The words to the GPU of the two story files are the same as
   before the change. `make` gives the retail bytes for all 8 images of each disc.
-- **Not checked.** The dialog for a busy card file on a screen. A pause in a JP battle: the drive
-  test runs for JP, but no input file opens that menu. The JP labels on a screen.
+- **Not checked.** The dialog for a busy card file on a screen. The JP labels on a
+  screen. A pause in a JP battle has a run since 2026-12-25: `pause-jp.txt`.
 
 The second part of the corrections (2026-12-24, US and JP):
 
@@ -1610,7 +1610,7 @@ needs the card of `--player 11` in slot 2. The first lines of each input file gi
   clang in WSL, and all 95 on Windows, for the two discs. `make` gives the retail bytes for all 8
   images of each disc.
 - **Not checked.** The passes between two samples, except in the dense runs. The
-  higher divisions of the tournament.
+  higher divisions of the tournament have runs since 2026-12-25 (below).
 - **A long emulator run** needs a high `DS_FRAMES`. These runs used 90,000.
 
 #### The choices in the shops, the Biobank and a new save (done 2026-12-24, US and JP)
@@ -1667,8 +1667,76 @@ give the command. `reload-*.txt` needs the card that the run `new-save-*.txt` wr
   `8009FCE0.c`.
 - **Checks.** All 95 tests pass with clang on Windows, and all 91 with GCC and clang in WSL, for the two
   discs. `make` gives the retail bytes for all 8 images of each disc.
-- **Not checked.** The passes between two samples, except in the dense runs. The higher divisions of the tournament. A trade that a player refuses, a full card, and a card
-  that a player removes. The JP pause menu.
+- **Not checked.** The passes between two samples, except in the dense runs. A full card, and a card
+  that a player removes. The next section has the higher divisions, a trade that a player refuses, and
+  the JP pause menu.
+
+#### The higher divisions, a refused trade and the JP pause (done 2026-12-25, US and JP)
+
+Each run has a file for each disc. The runs with one player need one card in slot 1.
+`trade-refused-*.txt` needs the two cards of `--player 1` and `--player 2`, and two digital
+controllers.
+
+| Input files | `--player` | What the run does |
+|---|---|---|
+| `junior-*.txt` | 16 | The Junior division, rank A. The player looks at the ranks, refuses one, and wins three matches. At 18:00 the tournament is closed. |
+| `fighter-*.txt` | 17 | The Fighter division, rank A, and the junk shop then wants the trophy. The next day, the first match of the WDC (rank E): the player refuses it once, and then wins it. |
+| `fighter-lost-*.txt` | 19 | The Fighter division, rank E. The dragon loses the first match and stays alive. |
+| `wdc-lost-*.txt` | 18 | The WDC, rank C. The player refuses it once. Then the dragon loses it and dies. |
+| `pause-*.txt` | 18 | The pause menu in a battle of the WDC. The player goes on, opens it again, and gives up. The JP run also changes the battle options and the sound options. |
+| `trade-refused-*.txt` | 1 and 2 | Each player refuses an offer: one with the back button, and one with the second answer. Then they trade two times, and the game saves. |
+
+- **The JP pause menu.** It opens only while the player gives commands, and only in a battle that is
+  not the first battle of a new game. That time is short: 44 passes in the first turn of the US run.
+  The older tries did not hit it, or they used the first battle (**inferred**).
+- **The objects**, with clang on Windows:
+
+| Input file | Disc | Passes compared | Last pass | Objects | Compares | Objects with a known cause | Objects that differ in time |
+|---|---|---|---|---|---|---|---|
+| `junior-us.txt` | US | 244 | 12,151 | 2,093 | 227,597 | 9 | 16 |
+| `junior-jp.txt` | JP | 256 | 12,751 | 2,063 | 230,048 | 10 | 0 |
+| `fighter-us.txt` | US | 336 | 16,751 | 2,093 | 310,689 | 9 | 15 |
+| `fighter-jp.txt` | JP | 326 | 16,251 | 2,063 | 293,266 | 10 | 1 |
+| `fighter-lost-us.txt` | US | 156 | 7,751 | 2,093 | 138,981 | 9 | 15 |
+| `fighter-lost-jp.txt` | JP | 148 | 7,351 | 2,063 | 127,432 | 10 | 0 |
+| `wdc-lost-us.txt` | US | 65 | 3,201 | 2,093 | 59,392 | 9 | 15 |
+| `wdc-lost-jp.txt` | JP | 64 | 3,151 | 2,063 | 56,620 | 10 | 0 |
+| `pause-us.txt` | US | 42 | 2,051 | 2,093 | 37,431 | 6 | 15 |
+| `pause-jp.txt` | JP | 50 | 2,451 | 2,063 | 43,240 | 10 | 0 |
+| `trade-refused-us.txt` | US | 46 | 2,251 | 553 | 18,815 | 3 | 16 |
+| `trade-refused-jp.txt` | JP | 42 | 2,051 | 525 | 15,994 | 4 | 3 |
+
+- **The last column.** The 15 US objects are the same 15 as in the shops, and they are only time.
+  The card at the end is the same as in PCSX-Redux in each run, in all sectors but 63.
+  - `trade-refused-us.txt` has `gCardPort` too. The three of `trade-refused-jp.txt` are the packet
+    area, `gCardPort` and `gCardPanels`. A card command ends one pass sooner or later there, as in
+    the first trade.
+  - `junior-us.txt` has `gRngSeed` too, from pass 8,315. A dense run (passes 8,301 to 8,351) shows
+    the cause. The input file releases circle at pass 8,313. In the emulator, the pad buffer still
+    has the button at pass 8,314, so `gPadHeld` keeps it for one more pass. Probably the driver of
+    the emulator lost a vertical blank, as in the wager battle of JP (**inferred**).
+  - The seed then makes the only difference that a player can see. With a chance of 1 in 20,
+    `Dlg_AnimateFace` closes the eyes of a face for 4 passes. After the battles, the eyes close at
+    other times. So the words of 20 passes differ, in 5 groups of 4. A second dense run (11,664 to
+    11,894) covers four of the groups, and `D_8010D230[2]` differs in just these passes.
+  - `fighter-jp.txt` has three words of the packet area in one pass (9,101). The words to the GPU
+    agree in that pass, so no drawn packet has them. Probably they are left from an older packet, as
+    in the first trade (**inferred**).
+- **The picture and the sound** of the 12 runs: 88,443 passes with 479,181,683 words, and only the
+  20 passes of `junior-us.txt` differ. Of 8,849 pictures, 2,114 are equal and 6,735 are inside the
+  limits of the GPU model. All 4,780 sound calls are equal. Of 8,319 sound windows, 29 are in short
+  parts and 1 differs.
+- **The one sound window that differs** is in `trade-refused-us.txt` (78.0 s). The music fades in
+  for the second trade. The native music is 13 vertical blanks from the emulator there. The emulator
+  lost 14 ticks of the music since the fade before it ("The causes of the short parts" below).
+- **Checks.** 211 of 212 tests pass on Windows, for the two discs. `media-compare` did not run
+  there, because that Python has no numpy. Its 17 cases pass with a Python that has it.
+- **No new row** in `state_expected.txt`, and no new entry in `DIVERGENCE.md`. No file of `src/` or
+  `native/platform/` changed.
+- **Not checked.** The passes between two samples. The other ranks of the Junior and the Fighter
+  division, and the ranks A, B and D of the WDC with these cards. The tournament with a dragon that
+  has no gear, a wild dragon or a cocoon. A full card, and a card that a player removes: an input
+  file has no line for that.
 
 #### The compare of the picture and the sound (done 2026-12-24, US and JP)
 
@@ -1718,12 +1786,12 @@ The reports go to `build/native/media/`, with a picture of the largest differenc
   away.
 - **The one run with a difference** is `new-save-jp.txt`: 1.5 seconds of sound after `SsSeqPause`
   (pass 5,918). The calls have the same times, and the writes to the chip are equal. The
-  notes stop there, and the reverb stays. So the cause is probably the JP reverb of the emulator
-  ("The sound" above). That is **inferred**.
+  notes stop there, and the reverb stays. The cause is the reverb (measured 2026-12-25): with a
+  reverb depth of 0 on the two sides, these windows agree.
 - **The short parts** are one or two windows alone, most at the end of a fade. On US, the emulator
   loses ticks of the music during a load: 524 ticks in 537 vertical blanks in one load of
   `trade-us.txt`. The JP game lost none in `trade-jp.txt`. So US music can be some vertical blanks
-  later there. The cause of each short part was not examined.
+  later there. "The causes of the short parts" below has the rest.
 - **The limits of the picture.** The emulator drops low bits sooner when it mixes a texture, and it
   does not dither a flat textured polygon. Layers of light add this up. Up to 6 % of the pixels then
   differ by more than 2 of 31 steps. A copy of the GPU model with the two rules of the emulator
@@ -1738,6 +1806,56 @@ The reports go to `build/native/media/`, with a picture of the largest differenc
   pass with a Python that has it. No file of `src/` changed.
 - **Not checked.** The pixels between two samples: there, only the words. The sound by ear after the
   correction. The window (`--window`) with the new songs.
+
+#### The causes of the short parts (2026-12-25, US and JP)
+
+The 84 short parts are in 36 of the 54 runs. `media.py` gives the same 84 from the kept files. The
+sound calls near each part give the groups. A part can have more than one cause.
+
+| Group | Parts | US | JP |
+|---|---|---|---|
+| At a fade of the music (`SsSeqSetDecrescendo` up to 1.3 seconds before) | 59 | 39 | 20 |
+| Music, with a sound effect or alone, and no fade | 18 | 5 | 13 |
+| At the start or the end of a CD sound (`DsMix`) | 6 | 2 | 4 |
+| After the game sets the volume of the CD to 0 (`final-jp.txt`, 302.6 s) | 1 | 0 | 1 |
+
+No part has a cause in the C of the game or in `native/`, as far as this work examined them. So
+nothing changed there. The three causes:
+
+- **The reverb of the emulator.** PCSX-Redux reads the reverb bit of a voice only when a note starts
+  (read in `src/spu/reverb.cc` and `src/spu/spu.cc`). LIBSND writes that bit after the start. So a
+  note can have the bit of the note before it. The native sound chip reads the bit at all times, as
+  in psx-spx. A PS1 was not measured.
+  - **The proof** is a run with a reverb depth of 0 on the two sides. Eleven runs (`trophy-us`,
+    `bets-jp`, `shops-poor-us`, `tournament-us`, `trade-us`, `home-us`, `lost-bet-us`,
+    `breeding-jp`, `biobank-lost-us`, `home-jp` and `new-save-jp`) have 31 of the parts. 24 of the
+    31 went away: 21 of 24 at a fade, and 3 of 7 of the others. New ones came: 2 in `trophy-us`, and
+    4 windows in `new-save-jp`. Nobody examined these.
+  - The rule of the emulator is not better for the compare. A test build with that rule had 216
+    short parts in the 36 runs. Probably the emulator sometimes sees the bit in time, and sometimes
+    not (**inferred**).
+- **The lost ticks of the US music.** The US game waits for the CD drive in `CD_sync` with the
+  interrupts off, so it loses vertical blanks. The sequencer of LIBSND runs in that interrupt.
+  - **The proof** is a count of the calls of `SsSeqCalledTbyT` and of the vertical blanks in the
+    emulator. `trophy-us` lost 185 ticks in 13,936 vertical blanks, 2 or 3 at a time in each load.
+    At all 57 lost ones in the first 5,200 frames, the interrupts were off and the CPU was in
+    `CD_sync` or in a function that it calls. `bets-jp` lost 0 in 13,478.
+  - The native drive answers at once, so the music loses no tick. From the next load, the music is 1
+    to 4 vertical blanks away. A fade, or a sound effect over the music, then falls on another part
+    of a note. Examples: `trophy-us` 65.1 s (3 ticks) and 110.6 s (2 ticks), `home-us` 56.1 s, and
+    `shops-poor-us` 205.1 s.
+  - This is the time of a load ([`DIVERGENCE.md`](DIVERGENCE.md), section 1). A PS1 has another
+    drive than the emulator, so its count of lost ticks can be different.
+- **The time of a CD sound.** The drive of the emulator starts the sound at another time. In
+  `breeding-jp`, the sound after the seek at 96.4 s comes 11,590 samples (0.26 seconds) later than
+  in the native program. The windows at the two ends of that sound differ, and the windows between
+  them agree. `tournament-jp` 349.6 s is the same (8,190 samples). The part of `final-jp` is the
+  known 130 ms after the volume 0.
+
+**Not checked.** The other 25 runs with short parts had no run without reverb. The first 0.2 seconds
+of the CD sound in `tournament-jp` (127.6 s) and `wdc-jp` (103.6 s). The end of the CD sound in
+`team-us` (154.0 s). The JP parts with music that is one vertical blank away: JP loses no tick, so
+they have another cause.
 
 ### 6. JP
 
