@@ -48,7 +48,7 @@ the result in the doc it belongs to.
        the owner's machine (WSL `~/gcc-src/`) is 2.8.1: get the 2.8.0
        source before you trust a `combine.c` rule.
 3. **Remove rows from [`refactor-targets.md`](refactor-targets.md).** Round 17
-   (2026-12-26) removed 4 tag lines, and 97 remain. [`matching.md`](matching.md),
+   (2026-12-26) removed 4 tag lines, the join of the exe files removed one more, and 96 remain. [`matching.md`](matching.md),
    rounds 16 and 17, has the real forms: try them first on each row that is left. Next:
    - The empty loop in `LoadTim` (exe `0x80019130`). It acts on the same
      pass as the one that SM `0x800A32D4` had, so try the round 17 forms on the code

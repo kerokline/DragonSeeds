@@ -152,7 +152,7 @@ The counts are from the syntax tree of clang.
 |---|---|---|---|---|---|
 | RAM address as a pointer constant | 27 | 147 | 27 | 144 | `src/job/cm/8009D7D0.c:38` |
 | RAM address as an integer constant | 26 | 75 | 26 | 75 | `src/job/cm/8009D7D0.c:44` |
-| RAM address above 2 MB (`0x80600000`, `0x80700000`) | 5 | 11 | 5 | 11 | `src/main/80015DB8.c:62` |
+| RAM address above 2 MB (`0x80600000`, `0x80700000`) | 5 | 11 | 5 | 11 | `src/main/800158AC.c:277` |
 | Scratchpad address | 6 | 12 | 6 | 12 | `src/job/vs/8009FCE0.c:895` |
 | Hardware register address | 0 | 0 | 0 | 0 | |
 | Pointer into the 24-bit address of a GPU packet | 10 | 43 | 10 | 43 | `src/job/sm/800A0040.c:413` |
@@ -185,7 +185,7 @@ The 17 names are `GsCOORDINATE2`, `GsDOBJ2`, `GsIMAGE`, `GsOT`, `GsRVIEW2`
 `Tbl8` and `Buf14`.
 
 **A Windows trap.** One more type has another size with the Microsoft layout:
-`GsOT_TAG` in `src/main/80012F08.c:3` and `src/main/80013844.c:3`. It has a
+`GsOT_TAG`, now in `include/psyq.h`. It has a
 24-bit `u32` field and then an 8-bit `u8` field. It is 4 bytes on PS1 and
 Linux, and 8 bytes on the Windows target. GCC for Windows uses the same
 layout by default (**inferred**, not tested).
