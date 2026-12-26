@@ -13,7 +13,7 @@ make VERSION=jp DISC="<the JP .cue file>"
 python3 tools/native/datamap.py --write
 ```
 
-Then move the tables below to [`docs/names.md`](../../docs/names.md), and delete these two files. Status of the proof: in a scratch copy with this list, `make` printed OK for all 8 images of the US disc. The JP build was not at its end.
+Then move the tables below to [`docs/names.md`](../../docs/names.md), and delete these two files. Status of the proof (2026-12-25): the list was applied in a scratch copy of commit `f5e24fe`. There, `make` printed OK for all 8 images of the US disc and all 8 images of the JP disc. `datamap.py --write` then changed 4 rows of `config/data-map.txt`. The tool prints "no JP map line" for the eight objects that are only in US code. This is correct. The native build also compiled and linked (GCC in WSL). Its tests were not run.
 
 "none" in the JP column means that the object is only in US code. An address with "exe" is in the main program. The other addresses are in `JOB/SM.X`.
 
