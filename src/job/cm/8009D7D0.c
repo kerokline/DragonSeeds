@@ -23,7 +23,7 @@ void Team_Load(void) {
     if (gCmStep.s.unk2 != 0) {
         Snd_Unload(4);
         Snd_LoadBgm(0xB);
-        File_Load(D_8009D718, PS1_ADDR(0x80160000));
+        File_Load(gTeamPicturesFile, PS1_ADDR(0x80160000));
         for (i = 0; i < 3; i++) {
             base = PS1_ADDR(0x80160000);
             ofs = ((s32 *)(base + 4))[i];

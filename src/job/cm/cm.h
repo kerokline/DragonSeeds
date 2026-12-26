@@ -174,18 +174,18 @@ LAYOUT_OFFSET(CardPoll, unkC, 0xC);
 
 /* ----------------------------------------------------------- .rodata */
 
-extern DISC_CONST u8 D_8009D718[10];
+extern DISC_CONST u8 gTeamPicturesFile[10];
 #ifdef VERSION_JP
-extern DISC_CONST char D_8009BB6C_jp[8];
+extern DISC_CONST char gTeamSlotFormat[8];
 #endif
-extern DISC_CONST char D_8009D7C0[6];
-extern DISC_CONST char D_8009D7C8[8]; /* a string of 6 bytes, and 2 more */
+extern DISC_CONST char gGearWeaponLevelFormat[6];
+extern DISC_CONST char gGearReflectorLevelFormat[8]; /* a string of 6 bytes, and 2 more */
 
 /* ------------------------------------------------------------- .data */
 
 extern GlyphS gTypeNames[4][TYPE_NAME_LEN];
-extern GlyphS D_800A1B38[100][GEAR_NAME_LEN];
-extern GlyphS D_800A2498[78][GEAR_NAME_LEN];
+extern GlyphS gWeaponNames[100][GEAR_NAME_LEN];
+extern GlyphS gReflectorNames[78][GEAR_NAME_LEN];
 extern WeaponStats gWeaponStats[101];
 extern ReflectorStats gReflectorStats[79];
 extern GlyphS gSpeciesNames[30][SPECIES_NAME_LEN];
@@ -193,12 +193,12 @@ extern s32 gRosterProductIds[32];
 extern GlyphS gRosterNames[ROSTER_LEN][ROSTER_NAME_LEN];
 extern RosterForm gRosterForms[ROSTER_LEN];
 extern RosterStats gRosterStats[ROSTER_LEN];
-extern s16 D_800A8028[2][4];
-extern GlyphS D_800A8038[7][STAT_NAME_LEN];
-extern GlyphS D_800A80A8[3];
-extern GlyphS D_800A80B0[PANEL_HEAD_LEN];
-extern GlyphS D_800A80D0[ROUND_TITLE_LEN];
-extern GlyphS D_800A80FC[3][PANEL_MENU_LEN];
+extern s16 gTeamWaitPictures[2][4];
+extern GlyphS gTeamStatLabels[7][STAT_NAME_LEN];
+extern GlyphS gTeamStatUnits[3];
+extern GlyphS gTeamHeadText[PANEL_HEAD_LEN];
+extern GlyphS gTeamRoundText[ROUND_TITLE_LEN];
+extern GlyphS gTeamPickText[3][PANEL_MENU_LEN];
 extern MenuButton gMenuButtons[10];
 extern u8 gModelForms[12][6];
 #ifndef VERSION_JP
@@ -206,11 +206,11 @@ extern NamePlace gSpeciesNamePlaces[30];
 #endif
 extern void (*gTeamSteps[4])(void);
 extern Rect16 gPictureRects[7];
-extern GlyphS D_800A8304[3][SETUP_LEN];
-extern GlyphS D_800A8394[4];
-extern GlyphS D_800A839C[PANEL_END_LEN];
-extern GlyphS D_800A83BC[PANEL_END_LEN];
-extern u8 D_800A83DC[3];
+extern GlyphS gTeamCardText[3][SETUP_LEN];
+extern GlyphS gTeamSlotLabel[4];
+extern GlyphS gTeamReadyText[PANEL_END_LEN];
+extern GlyphS gTeamRoundWaitText[PANEL_END_LEN];
+extern u8 gTeamArenas[3];
 extern u8 gMenuFramePalettes[14];
 extern DigitUv gDigitUv[10];
 extern s32 gWeaponGroupStarts[3];
@@ -224,8 +224,8 @@ extern s32 gPanelQuitFlags[2];
 extern s32 gTeamIds[2][3];
 extern s32 gMenuFrameTimer;
 extern u8 D_800A845C[4];
-extern Line D_800A8460[2];
-extern ModeStep D_800A8480;
+extern Line gTeamLostLines[2];
+extern ModeStep gTeamSubStep;
 extern u8 D_800A8488[8];
 extern s32 gCardPollStep;
 extern u8 D_800A8494[4];
@@ -233,8 +233,8 @@ extern CarryHp gTeamCarryHp[2];
 extern TeamPanel gTeamPanels[2];
 extern CardPoll gCardPoll;
 extern u8 D_800A8514[4];
-extern s32 D_800A8518[10];
-extern void (*D_800A8540)(void);
+extern s32 gTeamResultCursor[10];
+extern void (*gTeamStepFunc)(void);
 
 /* The steps of the mode, in gTeamSteps. */
 void Team_Load(void);

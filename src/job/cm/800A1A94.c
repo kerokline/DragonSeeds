@@ -9,6 +9,6 @@ void Team_Run(void) {
         gCmModeState.s.unk2 = 0;
     }
     fn = gTeamSteps[(s16)gCmStep.w];
-    D_800A8540 = fn;
+    gTeamStepFunc = fn;
     fn();
 }

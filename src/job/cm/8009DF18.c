@@ -50,9 +50,9 @@
 #define END_LEN 16
 #define END_X 0x10
 #endif
-/* REFACTOR(view): D_800A8028[p][k]. Only a flat index into row 0 gives the
+/* REFACTOR(view): gTeamWaitPictures[p][k]. Only a flat index into row 0 gives the
  * address code of the US exe. JP matches with both forms. */
-#define WAIT_UV(p, k) D_800A8028[0][(p) * 4 + (k)]
+#define WAIT_UV(p, k) gTeamWaitPictures[0][(p) * 4 + (k)]
 
 void Team_MakeFromCard(s32 arg0, s32 arg1);
 s32 Team_CalcStat(s32 arg0, s32 arg1);
@@ -116,7 +116,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
         }
         Team_MakeFromCard(p, gCardPoll.unkC[p][3]);
 #ifdef VERSION_JP
-        printf(D_8009BB6C_jp, p);
+        printf(gTeamSlotFormat, p);
 #endif
         gTeamPanels[p].unk4 = 0;
         gTeamPanels[p].unk10 = 0;
@@ -208,7 +208,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
     if (flags & 1) {
         x = p * 0xA0 + WAIT_X;
         for (i = 0; i < 4; i++) {
-            Text_DrawGlyph(D_800A8394[i], x + i * GLYPH_W, 0x50, 3);
+            Text_DrawGlyph(gTeamSlotLabel[i], x + i * GLYPH_W, 0x50, 3);
         }
         Text_DrawGlyph(p + DIGIT_GLYPH, p * 0xA0 + WAIT_MARK_X, 0x50, 3);
         Sprite_Set(1, 0, 0x280, 0, 0, WAIT_UV(p, 0), WAIT_UV(p, 1), 0x30, 0x40,
@@ -232,7 +232,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
             Text_DrawGlyph(p + DIGIT_GLYPH, x, 0x50, 3);
             j = 0x50;
             for (i = 0; i < HEAD_LEN; i++) {
-                Text_DrawGlyph(D_800A80B0[i], x + (s16)(i * GLYPH_W + HEAD_X), j, 3);
+                Text_DrawGlyph(gTeamHeadText[i], x + (s16)(i * GLYPH_W + HEAD_X), j, 3);
             }
             for (j = 0; j < 3; j++) {
                 n = gTeamIds[p][j];
@@ -258,7 +258,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
         GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         for (j = 0; j < 3; j++) {
             for (i = 0; i < MENU_LEN; i++) {
-                Text_DrawGlyph(D_800A80FC[j][i], MENU_GLYPH_X(x, i), y + (s16)(j * 16 + 0x50), 3);
+                Text_DrawGlyph(gTeamPickText[j][i], MENU_GLYPH_X(x, i), y + (s16)(j * 16 + 0x50), 3);
             }
         }
     }
@@ -300,11 +300,11 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
         y = 0x50;
         for (j = 0; j < 7; j++) {
             for (i = 0; i < LABEL_LEN; i++) {
-                Text_DrawGlyph(D_800A8038[j][i], LABEL_GLYPH_X(x, i), y + (s16)(j * 16 + 0x20), 3);
+                Text_DrawGlyph(gTeamStatLabels[j][i], LABEL_GLYPH_X(x, i), y + (s16)(j * 16 + 0x20), 3);
             }
         }
         for (j = 0; j < 3; j++) {
-            Text_DrawGlyph(D_800A80A8[j], x + COLON_X, y + (s16)(j * 16 + 0x60), 3);
+            Text_DrawGlyph(gTeamStatUnits[j], x + COLON_X, y + (s16)(j * 16 + 0x60), 3);
         }
         j = gTeamPanels[p].unk14;
         n = gTeamIds[p][j];
@@ -348,7 +348,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
 
     if (flags & 0x20) {
         for (i = 0; i < END_LEN; i++) {
-            Text_DrawGlyph(D_800A839C[i], i * GLYPH_W + END_X + p * 0xA0, 0xC0, 3);
+            Text_DrawGlyph(gTeamReadyText[i], i * GLYPH_W + END_X + p * 0xA0, 0xC0, 3);
         }
     }
     return ret;
