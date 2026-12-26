@@ -97,11 +97,17 @@ PYTHON_VERSION=3.14.4
 case $(uname -s)-$(uname -m) in
 Linux-x86_64)
 	host=linux
-	host_tools="make python3 cmake cc"
+	host_tools="unzip make python3 cmake cc"
 	;;
 MINGW*-x86_64 | MSYS*-x86_64)
 	host=windows
+	# Not each Git Bash has unzip, and its tar cannot read a .zip. The tar of Windows can.
 	host_tools=
+	windows_tar=$(cygpath -u "$SYSTEMROOT")/System32/tar.exe
+	if [ ! -x "$windows_tar" ]; then
+		echo "setup: $windows_tar is not there. Windows 10 version 1803 and later have it." >&2
+		exit 1
+	fi
 	if [ "$what" != native ]; then
 		echo "setup: on Windows, use: sh tools/setup.sh native. The other tools need WSL or Linux." >&2
 		exit 1
@@ -119,7 +125,7 @@ case $TOOLS in
 	;;
 esac
 missing=
-for tool in curl tar gzip unzip sha256sum patch $host_tools; do
+for tool in curl tar gzip sha256sum patch $host_tools; do
 	command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
 done
 if [ -n "$missing" ]; then
@@ -164,7 +170,8 @@ unzip_tool() {
 		step "$1 ($2)"
 		fetch "$3" "$4" "$DL/$1-$2.zip"
 		rm -rf -- "${TOOLS:?}/$1" "${TOOLS:?}/$1.new"
-		unzip -q "$DL/$1-$2.zip" -d "$TOOLS/$1.new"
+		mkdir -p "$TOOLS/$1.new"
+		"$windows_tar" -xf "$DL/$1-$2.zip" -C "$TOOLS/$1.new"
 		if [ "$5" = . ]; then
 			mv "$TOOLS/$1.new" "$TOOLS/$1"
 		else
