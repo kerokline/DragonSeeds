@@ -34,7 +34,7 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 
 #define DRAW_PRIZE()                                                                       \
     {                                                                                      \
-        s32 x = ((rsin(D_800AB2E0[1]) * 0x50) >> 12) + 0x50;                    \
+        s32 x = ((rsin(gDuelResultVars[1]) * 0x50) >> 12) + 0x50;                    \
         j = (gDuelWinner + 1) & 1;                                                          \
         Duel_DrawPrize(gVmWager[j].unk0, gVmWager[j].unk4, x, 0);                           \
     }
@@ -61,7 +61,7 @@ void Duel_Result(void) {
             if (gBattleCtx[9] == 1) {
                 BUMP(0, unk2C[3]);
             }
-            D_800AB2E0[1] = 0x400;
+            gDuelResultVars[1] = 0x400;
             gDuelWinner = 0;
             break;
         case 1:
@@ -70,7 +70,7 @@ void Duel_Result(void) {
             if (gBattleCtx[8] == 1) {
                 BUMP(1, unk2C[3]);
             }
-            D_800AB2E0[1] = 0xC00;
+            gDuelResultVars[1] = 0xC00;
             gDuelWinner = 1;
             break;
         default:
@@ -156,17 +156,17 @@ void Duel_Result(void) {
     case 3:
         switch (gVmSubStep.unk8) {
         case 2:
-            D_800AB2E0[2] = 0;
+            gDuelResultVars[2] = 0;
             gVmSubStep.unk8++;
         case 3:
 #ifndef VERSION_JP
             if (gPadPaused == 0)
 #endif
             {
-                D_800AB2E0[1] = (D_800AB2E0[1] + 0x40) & 0xFFF;
-                D_800AB2E0[2] += 0x40;
+                gDuelResultVars[1] = (gDuelResultVars[1] + 0x40) & 0xFFF;
+                gDuelResultVars[2] += 0x40;
             }
-            if (D_800AB2E0[2] >= 0x800) {
+            if (gDuelResultVars[2] >= 0x800) {
                 gVmSubStep.unk8++;
             }
             break;
@@ -174,12 +174,12 @@ void Duel_Result(void) {
             j = (gDuelWinner + 1) & 1;
             Snd_PlaySe(gVmWager[j].unk0 != 2 ? 10 : 9);
         case 0:
-            D_800AB2E0[2] = 0;
+            gDuelResultVars[2] = 0;
             gVmSubStep.unk8++;
         case 1:
         case 5:
-            D_800AB2E0[2]++;
-            if (D_800AB2E0[2] >= 0x20) {
+            gDuelResultVars[2]++;
+            if (gDuelResultVars[2] >= 0x20) {
                 gVmSubStep.unk8++;
             }
             break;
@@ -191,9 +191,9 @@ void Duel_Result(void) {
         break;
     case 4:
         if (gDuelLoserBroke != 0) {
-            D_800AB2E0[0] = 1;
+            gDuelResultVars[0] = 1;
         } else {
-            D_800AB2E0[0] = 0;
+            gDuelResultVars[0] = 0;
         }
         gVmSubStep.unk4++;
     case 5:
@@ -201,7 +201,7 @@ void Duel_Result(void) {
         if ((gPadPressed & 0x5000) || (gPad2Pressed & 0x5000)) {
             if (gDuelLoserBroke == 0) {
                 Snd_PlaySe(0);
-                D_800AB2E0[0] = (D_800AB2E0[0] + 1) & 1;
+                gDuelResultVars[0] = (gDuelResultVars[0] + 1) & 1;
             }
         } else if ((gPadPressed & PAD_OK) || (gPad2Pressed & PAD_OK)) {
             Snd_PlaySe(1);
@@ -218,7 +218,7 @@ void Duel_Result(void) {
         }
         break;
     default:
-        if (D_800AB2E0[0] == 0) {
+        if (gDuelResultVars[0] == 0) {
             gVmStep.w = 0x10002;
         } else {
             gVmStep.w = 0x10004;
@@ -262,7 +262,7 @@ void Duel_Result(void) {
     if (show & 1) {
         for (j = 0; j < 2; j++) {
             if (gDuelLoserBroke == 0 || j == 1) {
-                if (j == D_800AB2E0[0]) {
+                if (j == gDuelResultVars[0]) {
                     Menu_DrawFrame(1, gMenuButtons[j + 4].x, gMenuButtons[j + 4].y,
                                   gMenuButtons[j + 4].tall);
                 } else {
@@ -270,7 +270,7 @@ void Duel_Result(void) {
                                   gMenuButtons[j + 4].tall);
                 }
                 BOX(j + 4, 0, 0x1E0);
-                if (j == D_800AB2E0[0]) {
+                if (j == gDuelResultVars[0]) {
                     gSprites[6].r = gSprites[6].g = gSprites[6].b = 0xA0;
                 } else {
                     gSprites[6].r = gSprites[6].g = gSprites[6].b = 0x30;
@@ -286,13 +286,13 @@ void Duel_Result(void) {
         if (gDuelLoserBroke == 0) {
             for (i = 0; i < 3; i++) {
                 for (j = 0; j < ROW_LEN; j++) {
-                    Text_DrawGlyph(D_800AAF4C[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
+                    Text_DrawGlyph(gDuelRematchText[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
                 }
             }
         } else {
             for (i = 0; i < 3; i++) {
                 for (j = 0; j < ROW_LEN; j++) {
-                    Text_DrawGlyph(D_800AAFDC[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
+                    Text_DrawGlyph(gDuelEndText[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x18, 3);
                 }
             }
         }

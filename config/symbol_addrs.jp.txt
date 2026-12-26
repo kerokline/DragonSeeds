@@ -436,7 +436,6 @@ gBattleXaTrack = 0x80098E08;
 StCdIntrFlag = 0x8008F5F8;
 D_80093228 = 0x80099028;
 gCardFileDirIndex = 0x80091950;
-D_800863AC = 0x8009202C;
 D_80092194 = 0x80095A1C;
 gSaveTitleName = 0x8009AEC8;
 gPad2Repeat = 0x8009B950;
@@ -501,7 +500,7 @@ gPoseExtraCount = 0x8009BA68;
 rcossin_tbl = 0x800533F8;
 D_80084450 = 0x8008F700;
 D_800844D0 = 0x8008F780;
-gSession = 0x80091FE0;
+gSession = 0x80091FE0; // size:0xD0
 D_8008D790 = 0x80060108;
 // PsyQ 4.2 library, 0x8001C4B8-0x8004F598 (JP disc). The names are from the
 // object signatures: tools/psyq.py writes these lines (docs/sdk.md). A static

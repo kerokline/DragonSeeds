@@ -16,7 +16,7 @@ void Dlg_AnimateFace(s32 arg0) {
             t = gFrameCount & 3;
             if (t == 0) {
                 s32 v;
-                p = D_8009E738;
+                p = gStoryVars;
                 v = p[2] + 1;
                 t = v & 0xF;
                 p[2] = v;
@@ -28,7 +28,7 @@ void Dlg_AnimateFace(s32 arg0) {
             s32 *q;
             t = gFrameCount & 3;
             if (t == 0) {
-                q = D_8009E738;
+                q = gStoryVars;
                 q[2] = 0;
                 if (Rng_Range(0x14) == 0) {
                     q[2] = 0x10;

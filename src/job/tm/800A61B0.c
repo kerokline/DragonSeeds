@@ -9,6 +9,6 @@ void Trade_Run(void) {
         gTmModeState.s.unk2 = 0;
     }
     fn = gTradeSteps[(s16)gTmStep.w];
-    D_800A8B48 = fn;
+    gTradeStepFunc = fn;
     fn();
 }

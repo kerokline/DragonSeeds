@@ -385,11 +385,9 @@ extern GsSPRITE D_80092248; /* US 0x80092248, JP 0x80095AD0. It is gSprites[6]. 
 #ifdef VERSION_US
 extern u8 D_80084670[] __asm__("gSave+0x320"); /* US 0x80084670, JP -. It is gSave[0].unk320. */
 #endif
-extern char D_800863AC[][0x68]; /* US 0x800863AC, JP 0x8009202C. It is gSession[].unk4C, with the step of the record. */
 #else
 #define D_80092248 gSprites[6]
 #define D_80084670 ((u8 *)gSave[0].unk320)
-#define D_800863AC ((char (*)[sizeof(SessionRec)])gSession[0].unk4C)
 #endif
 
 /* ------------------------------------------------- fixed addresses */

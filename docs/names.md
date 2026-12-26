@@ -1070,7 +1070,7 @@ These 14 objects keep the splat name:
 
 | Image | Object | Why |
 |---|---|---|
-| exe | `D_80092150`, `D_800863AC` | Each is a second name for a member of a struct ([`refactor-targets.md`](refactor-targets.md)). Remove it. Do not give it a name. The exe pass removed `D_80092150` |
+| exe | `D_80092150`, `D_800863AC` | Each is a second name for a member of a struct ([`refactor-targets.md`](refactor-targets.md)). Remove it. Do not give it a name. The exe pass removed `D_80092150`, and the VM, TM and O1 pass removed `D_800863AC` |
 | TM, VM | `D_8009D718` | It is the first address of each overlay, so each one has another object there |
 | SM | `D_8010D230` | Each scene uses these words for its own purpose |
 | SM | `D_8010DBC0`, `D_8010DC50`, `D_8010DDA0`, `D_8010DDF0`, `D_8010DE60`, `D_8010DEA8`, `D_8010DF18` | The two training games use these sprites for different pictures |
@@ -1530,8 +1530,8 @@ The other addresses are in `JOB/SM.X`.
 
 ### Not named yet
 
-- `JOB/VM.X` (60 unnamed objects), `JOB/TM.X` (52) and `JOB/O1.X` (5). The counts are `D_` names in the C files.
-- The exe (178) has only objects with no clear role, second names and labels of the JP library ([`names-exe.md`](names-exe.md)).
+- `JOB/VM.X` (11), `JOB/TM.X` (7) and `JOB/O1.X` (3) have only objects with no clear role, and the first address of VM and TM ([`names-vm-tm-o1.md`](names-vm-tm-o1.md)). The counts include the 2 objects of VM that only JP has.
+- The exe (177) has only objects with no clear role, second names and labels of the JP library ([`names-exe.md`](names-exe.md)).
 - `JOB/VS.X` (132) and `JOB/DM.X` (31) have only objects with no clear role ("Objects of VS and DM that keep the splat name"). The counts include the 49 and 15 objects that only JP has.
 - `JOB/CM.X` (6) and `JOB/SM.X` (491) have only objects with no clear role and single text lines ("Objects of CM and SM that keep the splat name"). The counts include the 1 and 47 objects that only JP has.
 
@@ -2215,6 +2215,19 @@ and one that ends in `Rects` is a table of sprites.
 
 [`names-exe.md`](names-exe.md) has the addresses, the evidence, the leads that were wrong, and the
 objects that keep the splat name.
+
+## Names of the VM, TM and O1 pass
+
+Status: **read** 2026-12-26 from the matched C, which is one source for the two discs, and from the
+decoded texts of the two discs. No name was checked in the running game. After the renames, `make`
+and `make VERSION=jp` rebuild all 16 images to their retail SHA-1.
+
+The pass gave a name to 98 objects: 51 in `JOB/VM.X`, 45 in `JOB/TM.X` and 2 in `JOB/O1.X`. VM and TM
+have the same card panels, so 36 names are in the two overlays. The pass removed the second name
+`D_800863AC` from TM and VM.
+
+[`names-vm-tm-o1.md`](names-vm-tm-o1.md) has the addresses, the evidence, and the objects that keep
+the splat name.
 
 ## Seen but not named yet
 

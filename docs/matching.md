@@ -1552,7 +1552,7 @@ machine, under `~/ds-r4/`:
 |---|---|---|---|---|
 | `JOB/SM.X` `0x800C1D68` | `0x800BF694` | 1 | Retail tests `D_8010D29C` again at the branch target. Our build threads the jump past that test. | `jp-sm/open/800C1D68.c` |
 | `JOB/SM.X` `0x800CD6C4` | `0x800CAE80` | 3 | A sum goes to `a1` and is stored late. Retail has it in `v0` and stores it at once. JP has a different screen here. | `jp-sm/open/800CD6C4.c` |
-| `JOB/VM.X` `0x8009E290` | `0x8009C718` | 3 | Retail computes `arg1*4` before it loads the address of `gCardPanels` (`0x800AB290`). When it lands, name JP `0x800A8734` as `D_800AAD58`. | `jp-dmtmvm/open/8009E290.c` |
+| `JOB/VM.X` `0x8009E290` | `0x8009C718` | 3 | Retail computes `arg1*4` before it loads the address of `gCardPanels` (`0x800AB290`). When it lands, name JP `0x800A8734` as `gCardRemovedText`. | `jp-dmtmvm/open/8009E290.c` |
 | `JOB/TM.X` `0x800A35E8` | `0x800A190C` | 12 | Retail keeps `player<<2` and adds `player` in each row. Ours keeps `player*5`. | `jp-dmtmvm/open/800A35E8.c` |
 | `JOB/VM.X` `0x800A5FB4` | `0x800A4584` | 11 hunks | The two blockers above together | `jp-dmtmvm/open/800A5FB4.c` |
 
@@ -1611,7 +1611,7 @@ JP round 8 (2026-12-20, JP disc) ported `TownMap_Run` (US `0x800A0040`, JP
 `0x8009EE30`), `WeaponStorage_Run` (US `0x800A32D4`, JP `0x800A1CC8`) and
 `JOB/VM.X` US `0x8009E290` (JP `0x8009C718`), which was open since JP
 round 4. JP `0x800A8734` of `JOB/VM.X` now has the name of its US twin,
-`D_800AAD58`. The JP weapon scene has no confirm dialog and no jump
+`gCardRemovedText`. The JP weapon scene has no confirm dialog and no jump
 table, so its segment has no `.rodata` split.
 
 - `cse.c`, `cse_end_of_basic_block` and `cse_basic_block` (GCC 2.7.2): a

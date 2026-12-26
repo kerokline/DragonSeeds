@@ -177,23 +177,23 @@ LAYOUT_SIZE(TradeOffer, 0x24);
 /* ----------------------------------------------------------- .rodata */
 
 extern DISC_CONST u8 D_8009D718[10];
-extern DISC_CONST char D_8009D754[13];
-extern DISC_CONST char D_8009D764[BLANK_TITLE_SIZE];
-extern DISC_CONST char D_8009D77C[14];
-extern DISC_CONST char D_8009D78C[14];
-extern DISC_CONST char D_8009D79C[20];
-extern DISC_CONST char D_8009D7B0[9];
-extern DISC_CONST char D_8009D7BC[14];
-extern DISC_CONST char D_8009D7CC[14];
-extern DISC_CONST char D_8009D7DC[13];
-extern DISC_CONST char D_8009D7EC[7];
-extern DISC_CONST char D_8009D93C[SAVE_TITLE_SIZE];
+extern DISC_CONST char gSaveFilePrefix[13];
+extern DISC_CONST char gBlankSaveTitle[BLANK_TITLE_SIZE];
+extern DISC_CONST char gLoadFirstFileFormat[14];
+extern DISC_CONST char gLoadFirstNameFormat[14];
+extern DISC_CONST char gLoadFirstSumFormat[20];
+extern DISC_CONST char gLoadFirstErrorText[9];
+extern DISC_CONST char gLoadSecondFileFormat[14];
+extern DISC_CONST char gLoadSecondNameFormat[14];
+extern DISC_CONST char gLoadSecondSumFormat[13];
+extern DISC_CONST char gLoadDragonCountFormat[7];
+extern DISC_CONST char gSaveTitleStart[SAVE_TITLE_SIZE];
 #ifdef VERSION_JP
-extern DISC_CONST char D_8009BD68_jp[19];
+extern DISC_CONST char gSaveTitleEnd[19];
 #endif
-extern DISC_CONST char D_8009D958[11];
-extern DISC_CONST char D_8009D964[4];
-extern DISC_CONST char D_8009D968[4];
+extern DISC_CONST char gSaveSumFormat[11];
+extern DISC_CONST char gSaveFileNameFormat[4];
+extern DISC_CONST char gSaveSizeFormat[4];
 
 /* ------------------------------------------------------------- .data */
 
@@ -203,7 +203,7 @@ extern GlyphS gReflectorNames[78][GEAR_NAME_LEN];
 extern WeaponStats gWeaponStats[101];
 extern ReflectorStats gReflectorStats[79];
 extern GlyphS gSpeciesNames[30][SPECIES_NAME_LEN];
-extern IconTim D_800A7E3C[3];
+extern IconTim gSaveIcons[3];
 #ifdef VERSION_JP
 extern GlyphS gMonthNames[4]; /* one glyph for each unit of the date */
 #else
@@ -214,41 +214,41 @@ extern u8 gModelForms[12][6];
 #ifndef VERSION_JP
 extern NamePlace gSpeciesNamePlaces[30];
 #endif
-extern s16 D_800A823C[2][4];
+extern s16 gCardWaitPictures[2][4];
 extern MenuButton gMenuButtons[7];
 extern void (*gTradeSteps[5])(void);
 extern Rect16 gPictureRects[7];
-extern GlyphS D_800A8308[3][HEAD_LEN];
-extern GlyphS D_800A8398[3][HEAD_LEN];
-extern GlyphS D_800A8428[4];
-extern GlyphS D_800A8430[3][HEAD_LEN];
-extern GlyphS D_800A84C0[2][PANEL_LEN];
-extern GlyphS D_800A8500[2][PANEL_LEN];
-extern GlyphS D_800A8540[2][PANEL_LEN];
-extern GlyphS D_800A8580[2][PANEL_LEN];
-extern GlyphS D_800A85C0[4][PANEL_LEN];
-extern GlyphS D_800A8640[2][PANEL_SHORT_LEN];
-extern GlyphS D_800A8680[2][PANEL_SHORT_LEN];
-extern GlyphS D_800A86C0[2][PANEL_SHORT_LEN];
-extern GlyphS D_800A8700[2][PANEL_LEN];
-extern GlyphS D_800A8740[2][PANEL_SHORT_LEN];
-extern GlyphS D_800A8780[4][PANEL_LEN];
-extern GlyphS D_800A8800[2][PANEL_LEN];
-extern GlyphS D_800A8840[2][HEAD_OFFER_LEN];
-extern GlyphS D_800A88A0[OFFER_NONE_LEN];
-extern GlyphS D_800A88C0[2][OFFER_LABEL_LEN];
+extern GlyphS gCardLoadHeadText[3][HEAD_LEN];
+extern GlyphS gCardKeepHeadText[3][HEAD_LEN];
+extern GlyphS gCardSlotLabel[4];
+extern GlyphS gCardSaveHeadText[3][HEAD_LEN];
+extern GlyphS gCardNoDataText[2][PANEL_LEN];
+extern GlyphS gCardNoDragonText[2][PANEL_LEN];
+extern GlyphS gCardLoadFailedText[2][PANEL_LEN];
+extern GlyphS gCardLoadDoneText[2][PANEL_LEN];
+extern GlyphS gCardLoadAskText[4][PANEL_LEN];
+extern GlyphS gCardInsertText[2][PANEL_SHORT_LEN];
+extern GlyphS gCardCheckText[2][PANEL_SHORT_LEN];
+extern GlyphS gCardLoadingText[2][PANEL_SHORT_LEN];
+extern GlyphS gCardSelectText[2][PANEL_LEN];
+extern GlyphS gCardWaitText[2][PANEL_SHORT_LEN];
+extern GlyphS gCardMissingText[4][PANEL_LEN];
+extern GlyphS gCardRemovedText[2][PANEL_LEN];
+extern GlyphS gTradeOfferHeadText[2][HEAD_OFFER_LEN];
+extern GlyphS gTradeEmptySlotText[OFFER_NONE_LEN];
+extern GlyphS gTradeLabels[2][OFFER_LABEL_LEN];
 extern s16 gTradeLabelX[2];
-extern GlyphS D_800A8904[OFFER_END_LEN];
-extern GlyphS D_800A8924[3][HEAD_OFFER_LEN];
-extern GlyphS D_800A89B4[2][PANEL_LEN];
-extern GlyphS D_800A89F4[2][PANEL_LEN];
-extern GlyphS D_800A8A34[2][PANEL_LEN];
+extern GlyphS gTradeWaitText[OFFER_END_LEN];
+extern GlyphS gTradeDoneText[3][HEAD_OFFER_LEN];
+extern GlyphS gCardSavingText[2][PANEL_LEN];
+extern GlyphS gCardSaveFailedText[2][PANEL_LEN];
+extern GlyphS gCardSaveDoneText[2][PANEL_LEN];
 extern u8 gMenuFramePalettes[14];
-extern GlyphS D_800A8A84[4][STAT_NAME_LEN];
+extern GlyphS gTradeStatLabels[4][STAT_NAME_LEN];
 #ifndef VERSION_JP
 extern u8 D_800A8ABC[4];
 #endif
-extern TradeWork D_800A8AC0[2];
+extern TradeWork gTradeWork[2];
 extern s32 gCardBothReady[1];
 extern u8 D_800A8AE4[12];
 extern ListCursor gCardListCursors[2];
@@ -260,11 +260,11 @@ extern s32 gCardPanelFlags[2];
 extern s32 gMenuFrameTimer;
 extern u8 D_800A8B3C[4];
 extern s32 gPanelQuitFlags[2];
-extern void (*D_800A8B48)(void);
+extern void (*gTradeStepFunc)(void);
 extern u8 D_800A8B4C[4];
 extern TradeOffer gTradeOffers[2];
 extern CardPanel gCardPanels[2];
-extern s32 D_800A8BD8;
+extern s32 gTradeResultCursor;
 extern u8 D_800A8BDC[12];
 
 /* The steps of the mode, in gTradeSteps. */
