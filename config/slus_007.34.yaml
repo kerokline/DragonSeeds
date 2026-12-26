@@ -69,7 +69,7 @@ segments:
       - [0x800, .rodata, main/data]
       # The jump table of 80013B54 has an 8-byte alignment.
       - [0x861, pad]
-      - [0x868, .rodata, main/80013B54]
+      - [0x868, .rodata, main/80012F08]
       - [0x8A0, .rodata, main/data_load]
       # The linker aligns a file to 2 bytes only. So a gap of 2 bytes or more
       # after the last string of a file needs a pad line.
@@ -89,19 +89,6 @@ segments:
       - [0x2458, rodata, psyq/rodata]
       # .text: game code.
       - [0x3708, c, main/80012F08]
-      - [0x3E5C, c, main/8001365C]
-      - [0x4044, c, main/80013844]
-      - [0x41F8, c, main/800139F8]
-      - [0x4354, c, main/80013B54]
-      - [0x4F90, c, main/80014790]
-      - [0x51F4, c, main/800149F4]
-      - [0x5268, c, main/80014A68]
-      - [0x528C, c, main/80014A8C]
-      - [0x5358, c, main/80014B58]
-      - [0x53AC, c, main/80014BAC]
-      - [0x5484, c, main/80014C84]
-      - [0x557C, c, main/80014D7C]
-      - [0x5648, c, main/80014E48]
       - [0x566C, c, main/80014E6C]
       - [0x57E8, c, main/80014FE8]
       - [0x5868, c, main/80015068]
