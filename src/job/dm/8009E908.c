@@ -107,16 +107,16 @@ void Title_Menu(void) {
         case 2:
             gOptions = gOptionSets[1];
             gNowLoading = 1;
-            gMode.w = D_800AFCAC;
+            gMode.w = gModeWordVm;
             break;
         case 3:
             gOptions = gOptionSets[1];
             gNowLoading = 1;
-            gMode.w = D_800AFCB0;
+            gMode.w = gModeWordCm;
             break;
         case 4:
             gNowLoading = 1;
-            gMode.w = D_800AFCB4;
+            gMode.w = gModeWordTm;
             break;
         case 5:
             gDmModeState.w = 0x1000A;
@@ -278,18 +278,18 @@ void Title_Menu(void) {
             gPadCheckMode = 2;
             gOptions = gOptionSets[1];
             gNowLoading = 1;
-            gMode.w = D_800AFCAC;
+            gMode.w = gModeWordVm;
             break;
         case 3:
             gPadCheckMode = 3;
             gOptions = gOptionSets[1];
             gNowLoading = 1;
-            gMode.w = D_800AFCB0;
+            gMode.w = gModeWordCm;
             break;
         case 4:
             gPadCheckMode = 4;
             gNowLoading = 1;
-            gMode.w = D_800AFCB4;
+            gMode.w = gModeWordTm;
             break;
         case 5:
             gPadCheckMode = 6;

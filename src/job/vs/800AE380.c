@@ -19,15 +19,15 @@ void Fx_InitChargeAqua10(s32 arg0) {
 
     base = gFxPrimAlloc;
     gFxPrimAlloc = base + 0x2120;
-    Fx_MakeRingLevel(D_800C9490, 600, 500, 400, 8);
-    Fx_MakeRingLevel(D_800C9510, 600, 300, 0, 16);
+    Fx_MakeRingLevel(gChargeAquaWallVerts, 600, 500, 400, 8);
+    Fx_MakeRingLevel(gChargeAquaRingVerts, 600, 300, 0, 16);
     for (i = 0; i < 2; i++) {
         k = i + arg0 * 2;
-        D_800C9610[k] = (POLY_GT4 *)(base + i * 0x208);
-        D_800C9620[k] = (POLY_FT4 *)(base + 0x820 + i * 0x500);
-        D_800C9630[k] = (POLY_FT4 *)(base + 0x1C20 + i * 0x140);
-        src = &D_800C4A00;
-        for (p = D_800C9630[k], j = 0; j < 8; j++, p++) {
+        gChargeAquaUprightPrims[k] = (POLY_GT4 *)(base + i * 0x208);
+        gChargeAquaRingPrims[k] = (POLY_FT4 *)(base + 0x820 + i * 0x500);
+        gChargeAquaWallPrims[k] = (POLY_FT4 *)(base + 0x1C20 + i * 0x140);
+        src = &gAquaRingUv;
+        for (p = gChargeAquaWallPrims[k], j = 0; j < 8; j++, p++) {
             p->tag = 0x09000000;
             p->code = 0x2E;
             *(u32 *)&p->u0 = src->unk0;
@@ -35,8 +35,8 @@ void Fx_InitChargeAqua10(s32 arg0) {
             *(u16 *)&p->u2 = src->unk8;
             *(u16 *)&p->u3 = src->unkA;
         }
-        p2 = D_800C9620[k];
-        src2 = &D_800C49F4;
+        p2 = gChargeAquaRingPrims[k];
+        src2 = &gChargeAquaRingUv;
         for (j2 = 0; j2 < 32; j2++, p2++) {
             p2->tag = 0x09000000;
             p2->code = 0x2E;
@@ -46,7 +46,7 @@ void Fx_InitChargeAqua10(s32 arg0) {
             *(u16 *)&p2->u3 = src2->unkA;
         }
         for (m = 0; m < 10; m++) {
-            g = &D_800C9610[k][m];
+            g = &gChargeAquaUprightPrims[k][m];
             g->tag = 0x0C000000;
             g->code = 0x3E;
             *(u32 *)&g->u0 = 0x3F9CE140;

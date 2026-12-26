@@ -29,13 +29,13 @@ void Battle_ResolveRound(void) {
     }
     gBattleFlags &= ~0x600;
     gBattleFlags &= ~0x600000;
-    D_800EE0B8 = gCommandFuncs[n];
-    D_800EE0B8();
+    gCurCommandFunc = gCommandFuncs[n];
+    gCurCommandFunc();
     n = gCommands[gCommandTarget][gBattleRound];
     gCommandUser = gCommandTarget;
     gCommandTarget ^= 1;
-    D_800EE0B8 = gCommandFuncs[n];
-    D_800EE0B8();
+    gCurCommandFunc = gCommandFuncs[n];
+    gCurCommandFunc();
     gBattlePhase = 0x80000005;
     for (i = 0; i < 2; i++) {
         if (gFighterStatus[i].unk14 > 50) {

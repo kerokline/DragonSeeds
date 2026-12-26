@@ -13,10 +13,10 @@ void Fx_InitChargeFire10(s32 arg0) {
     base = (POLY_FT4 *)gFxPrimAlloc;
     for (i = 0; i < 2; i++) {
         k = arg0 * 2 + i;
-        D_800C9340[k] = base + i * 40;
-        D_800C9350[k] = base + 160 + i * 30;
-        src = &D_800C4A24;
-        for (j = 0, p = D_800C9340[k]; j < 40; j++, p++) {
+        gChargeFireRingPrims[k] = base + i * 40;
+        gChargeFireBeamPrims[k] = base + 160 + i * 30;
+        src = &gFireRingUv;
+        for (j = 0, p = gChargeFireRingPrims[k]; j < 40; j++, p++) {
             p->tag = 0x09000000;
             p->code = 0x2E;
             *(u32 *)&p->u0 = src->unk0;
@@ -24,8 +24,8 @@ void Fx_InitChargeFire10(s32 arg0) {
             *(u16 *)&p->u2 = src->unk8;
             *(u16 *)&p->u3 = src->unkA;
         }
-        p = D_800C9350[k];
-        src2 = &D_800C4A30;
+        p = gChargeFireBeamPrims[k];
+        src2 = &gChargeFireBeamUv;
         for (j = 0; j < 30; j++, p++) {
             p->tag = 0x09000000;
             p->code = 0x2E;

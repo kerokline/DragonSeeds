@@ -247,7 +247,7 @@ matched function, unless it says "near miss". All addresses are US.
 | `move v0, sN` kept at a shared exit | `break` out of the switch, not `return ret` | Exe `0x80017F34` |
 | A struct-return copy with `move v0` after it and a label before it | Two `return f;` statements | Exe `0x800158AC` |
 | A branch from inside a case into the middle of a test after the switch | `goto chk;` to a label inside that `if` | Exe `0x80014790` |
-| `return -1` after the open test, and the read error branches back to it | `if (fd < 0) { err: return -1; }` and `goto err` | Exe `0x80016234` |
+| `return -1` after the open test, and the read error branches back to it | `if (fd < 0) { err: return -1; }` and `goto err`. Since 2026-12-26 the C has two plain returns in `0x80016780`, and `-O3` puts that body here | Exe `0x80016234` |
 | `bgez x`, with `0x80000000` loaded early | `if (x & 0x80000000)`, not `x < 0` | Exe `0x8001BF7C` |
 | A jump table with a last case equal to the default | Write `case 10: default:`, so the table has the retail length | `JOB/TM.X` `0x800A2F60` |
 | `slt` with its operands loaded in the other order | Swap the comparison: `a > b`, not `b < a` | Exe `0x80051090`, `0x800512F0` |
@@ -301,7 +301,7 @@ matched function, unless it says "near miss". All addresses are US.
 | `jal` to exe `0x8001E2E0`, `0x8001F150` and others, with `double` constants | Plain `float`/`double` C. With `-msoft-float`, GCC calls the libgcc helpers. They are PsyQ LIBMATH, and their US addresses are in `config/symbol_addrs.us.txt`. This removes the round-1 soft-float blocker. | `JOB/SM.X` `0x800C8AEC` |
 | `break 7`/`break 6` after a `div` | maspsx `--expand-div` for that file ([`toolchain.md`](toolchain.md), section 6) | Exe `0x80051090` |
 | A `nop` in the epilogue before `jr ra`, in the LZSS file | GCC 2.7.2 and ASPSX 2.34 for that file | Exe `0x80016AE0`, `0x80016B78`, `0x80016E48` |
-| Three copies of one search loop in a function | One `static inline` function, called three times | Exe `0x80015DB8`, `0x80016234` |
+| Three copies of one search loop in a function | One function before its callers in the same file. `-O3` puts its body in each caller (`Str_Find`, `0x80016874`) | Exe `0x80015DB8`, `0x80016234` |
 | A symbol that splat names as a scalar | Check if it is a member of a struct or an array. That spelling changes addressing and scheduling. | `JOB/VS.X` (near misses `0x800BD314`, `0x800BE254`) |
 
 **Frost's BoF3 lessons in round 3.** Status: **measured**, but narrow. The
@@ -415,7 +415,7 @@ across them, so the block can fix or break a schedule (`JOB/SM.X`
 | The `%hi` of a global kept in a saved register across calls | `if (x != 0) { f(2); } else { f(3); }`, not `f(x != 0 ? 2 : 3)` | Exe `0x80012F08` |
 | Two cases load a table address and jump to one shared tail | A base local for each case, and `goto set;` to the shared load | `JOB/VS.X` `0x800BEA9C` |
 | A `beqz`/`beq` chain for an inner switch, with the wrong branch sense | Order the cases: `case 0: {...} break; case 8: break; default: ...` | `JOB/TM.X` `0x8009E1E8`; `JOB/VM.X` `0x8009E290` |
-| A read-error return that is not moved out of the entry tests | A `do { ... } while (0);` around the tests. The loop notes stop the move. It has a `REFACTOR(layout)` comment. | Exe `0x80016780` |
+| A read-error return that is not moved out of the entry tests | Put the last `close(fd); return n;` inside the loop, not after a `goto done`. It replaced a `do { ... } while (0);` block (2026-12-26). | Exe `0x80016780` |
 
 **Globals, arrays and structs**
 
@@ -1227,7 +1227,7 @@ What the second pass showed:
   shared load in CM `0x8009F830` (`r14-c1.md`). `rsin` and `rcos` (US
   `0x800340D0`, `0x800341A0`) return `s32`: the `s16` declaration cost 188
   rows in VS `0x800B7264` (`r14-v4.md`).
-- **Check the type of each table.** `s32 D_800C91E8[][3]` in place of one
+- **Check the type of each table.** `s32 gShotSounds[][3]` in place of one
   dimension and a hand-made index closed all 50 rows of VS `0x800C3608`.
   A constant load offset in retail is the sign (`r14-v9.md`).
 - **Index a table at each use, with no pointer variable.** A pointer to a
@@ -1736,7 +1736,7 @@ between the twins of `0x8001C954` and `0x8001D990`. Exe `0x8001D180` is
 US-only for the same reason.
 
 Names corrected in JP round 4: `D_800EB690_jp` is the twin of US
-`D_800EE0E8` (`JOB/VS.X`). `D_800F7A38_jp`, `D_800F8468_jp` and
+`gBattleOptions` (`JOB/VS.X`). `D_800F7A38_jp`, `D_800F8468_jp` and
 `D_800F48E0_jp` are the twins of US `D_801067A8`, `D_80107DA4` and
 `D_8010095C` (`JOB/SM.X`). The relocations of the ported twins prove each
 one.

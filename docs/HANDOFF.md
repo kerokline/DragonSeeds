@@ -119,9 +119,9 @@ the result in the doc it belongs to.
        ([`data-map.md`](data-map.md), section 8).
      - Tag `UNKNOWN`: 67 US and 74 JP objects in VS, 32 in SM, 16 US and 17
        JP in DM.
-     - Ends with weak evidence: VS `D_800EB8F8`, `D_800C689C`, `D_800C4ACC`,
-       `D_800C8E1C`, `D_800C9108`; exe `gScreenSizes`, `D_80051954`,
-       `D_80051E94`; DM `D_800B00EC`, `D_800B011C`; SM `D_8010D230` and
+     - Ends with weak evidence: VS `gFxVerts`, `gShotTrailSizes`, `gShotTrailDepths`,
+       `gEvadeStartFrames`, `gFormSoundClasses`; exe `gScreenSizes`, `D_80051954`,
+       `D_80051E94`; DM `gDebugStatLabels`, `gDebugStatUnits`; SM `D_8010D230` and
        `gSceneState`. The tags of exe `D_80051948` and `D_8005228C` are weak
        too.
      - The JP text objects of SM have the names of the US objects by their
@@ -140,19 +140,18 @@ the result in the doc it belongs to.
      with no name. Decide the form of the names before a pass on them.
    - `WeaponShop_RunStep`, `JunkShop_RunStep` and `Lab_RunRoom` call
      `ResetGraph(1)`: no doc says why.
-5. **Join the other source files of the exe** ([`exe-files.md`](exe-files.md)).
-   The three files of US `0x80017F34`-`0x8001BF7C` are joined (2026-12-25).
-   `80017E1C.c` and `80017104.c` are one file (measured in a scratch build, in
-   that source order). Then test the files before `0x80017104`, the file of
-   `0x8001BF7C` and the file of `0x80051090` in the same way: put the functions
-   in the JP order, and compare the US order at `-O3`. A join in which each
-   function matches is not a proof. The US order is the test.
+5. **Find evidence for the last two source files of the exe**
+   ([`exe-files.md`](exe-files.md)). All other game files of the exe are joined
+   (2026-12-26). The LZSS file (US `0x80016AE0`-`0x80017104`) and the option menu
+   (`0x8001BF7C`-`0x8001E2E0`) are still in parts. The function order is the same with
+   one file or more, so it cannot prove a join. Join them only with other evidence.
 6. **Name the objects that remain.** Every game function has a name
    ([`names.md`](names.md)). The main members of `DragonRec` have names too.
-   - `JOB/VS.X` has about 475 objects with no name. Its systems are in
-     [`battle-systems.md`](battle-systems.md) and [`vs-split.md`](vs-split.md).
-     DM, VM, TM, CM and O1 have about 280 more. In SM about 670 remain, and
-     about 410 of them are single text lines that a pointer table reads.
+   - VM (60), TM (52), CM (25) and O1 (6) have objects with no name. In SM
+     about 670 remain, and about 410 of them are single text lines that a
+     pointer table reads. VS (132) and DM (31) are done: the objects that
+     remain have no clear role ([`names.md`](names.md), "Names of the VS
+     and DM pass").
    - The members of `DragonRec` with evidence but no name: the battle counts
      (`unk2C`), the values (`unk36` to `unk48`) and the growth rates
      ([`breeding.md`](breeding.md), "The dragon record").
@@ -273,8 +272,8 @@ the result in the doc it belongs to.
   `warning: ... is not in the last link` for such a symbol. Read the warnings,
   also with `-q`. Only `make` proves the link.
 - **Do not sort the functions or the prototypes of a joined file**
-  (`src/main/80017F34.c`, `8001B3FC.c`, `8001B878.c`). The two orders make the
-  US text order.
+  (`src/main/80017F34.c`, `80012F08.c` and the others in
+  [`exe-files.md`](exe-files.md)). The two orders make the US text order.
 - **Run `make setup` again after a pull that changes `tools/setup.sh`.** With an
   old `cc1`, `make` stops and says so (2026-12-25).
 - **A change to a header in `include/` builds all of `src/` again.** Each

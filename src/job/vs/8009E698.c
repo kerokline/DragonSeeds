@@ -28,9 +28,9 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[6][i] = 0;
                 gFxChargeTimer[i] = 0;
                 gShotFrame[i] = 0;
-                D_800EC1F8[i] = 0;
+                gHitBurstFrame[i] = 0;
                 gFxActionPrev[0][i] = 0;
-                D_800EC6F8[0][i] = 1;
+                gFxActionDone[0][i] = 1;
                 D_800EB870[i] = 1;
                 gFxOn[11][i] = 0;
                 gFxOn[15][i] = 0;
@@ -40,7 +40,7 @@ void Fx_StartEffects(s32 arg0) {
             } else {
                 gFxActionPrev[0][i] = 1;
                 if (gFxFrame[i] == 0) {
-                    D_800EC6F8[0][i] = 0;
+                    gFxActionDone[0][i] = 0;
                     D_800EB870[i] = 0;
                     gFxDone[2][i] = 0;
                     gFxDone[6][i] = 0;
@@ -61,14 +61,14 @@ void Fx_StartEffects(s32 arg0) {
                 if (bits[j] == 0) {
                     if (gFxDone[2][i] == 1 && gFxDone[6][i] == 1) {
                         gFxAction[0][i] = 0;
-                        D_800EC6F8[0][i] = 1;
+                        gFxActionDone[0][i] = 1;
                         D_800EB870[i] = 1;
                         gFxActionPrev[0][i] = 0;
                     }
                 } else {
                     if (gFxDone[2][i] == 1 && gFxDone[1][i] == 1) {
                         gFxAction[0][i] = 0;
-                        D_800EC6F8[0][i] = 1;
+                        gFxActionDone[0][i] = 1;
                         D_800EB870[i] = 1;
                         gFxActionPrev[0][i] = 0;
                     }
@@ -81,9 +81,9 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[6][i] = 0;
                 gFxChargeTimer[i] = 0;
                 gShotFrame[i] = 0;
-                D_800EC1F8[i] = 0;
+                gHitBurstFrame[i] = 0;
                 gFxActionPrev[0][i] = 0;
-                D_800EC6F8[0][i] = 1;
+                gFxActionDone[0][i] = 1;
                 D_800EB870[i] = 1;
                 gFxOn[11][i] = 0;
                 gFxOn[15][i] = 0;
@@ -95,7 +95,7 @@ void Fx_StartEffects(s32 arg0) {
                 if (gFxFrame[i] == 0) {
                     gFxDone[6][i] = 0;
                     gFxDone[1][i] = 0;
-                    D_800EC6F8[0][i] = 0;
+                    gFxActionDone[0][i] = 0;
                     D_800EB870[i] = 0;
                     gFxOn[2][i] = 1;
                     gFxDone[1][i] = 0;
@@ -114,7 +114,7 @@ void Fx_StartEffects(s32 arg0) {
                 }
                 if (gFxDone[6][i] == 1 && gFxDone[1][i] == 1) {
                     gFxAction[0][i] = 0;
-                    D_800EC6F8[0][i] = 1;
+                    gFxActionDone[0][i] = 1;
                     D_800EB870[i] = 1;
                     gFxActionPrev[0][i] = 0;
                 }
@@ -124,21 +124,21 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[2][i] = 0;
                 gFxActionPrev[0][i] = 0;
                 gFxChargeTimer[i] = 0;
-                D_800EC6F8[0][i] = 1;
+                gFxActionDone[0][i] = 1;
                 D_800EB870[i] = 1;
                 gFxOn[11][i] = 0;
             } else {
                 gFxActionPrev[0][i] = 3;
                 if (gFxFrame[i] == 0) {
                     gFxDone[2][i] = 0;
-                    D_800EC6F8[0][i] = 0;
+                    gFxActionDone[0][i] = 0;
                     D_800EB870[i] = 0;
                     gFxDone[11][i] = 0;
                     gFxOn[2][i] = 4;
                 }
                 if (gFxDone[2][i] == 1) {
                     gFxAction[0][i] = 0;
-                    D_800EC6F8[0][i] = 1;
+                    gFxActionDone[0][i] = 1;
                     D_800EB870[i] = 1;
                     gFxActionPrev[0][i] = 0;
                 }
@@ -150,9 +150,9 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[7][i] = 0;
                 gFxChargeTimer[i] = 0;
                 gShotFrame[i] = 0;
-                D_800ED774[i] = 0;
+                gReflectBurstFrame[i] = 0;
                 gFxActionPrev[0][i] = 0;
-                D_800EC6F8[0][i] = 1;
+                gFxActionDone[0][i] = 1;
                 D_800EB870[i] = 1;
                 gFxOn[11][i] = 0;
                 gFxOn[18][i] = 0;
@@ -163,7 +163,7 @@ void Fx_StartEffects(s32 arg0) {
                 if (gFxFrame[i] == 0) {
                     gFxDone[7][i] = 0;
                     gFxDone[1][i] = 0;
-                    D_800EC6F8[0][i] = 0;
+                    gFxActionDone[0][i] = 0;
                     D_800EB870[i] = 0;
                     gFxOn[2][i] = 1;
                     gFxDone[11][i] = 0;
@@ -177,7 +177,7 @@ void Fx_StartEffects(s32 arg0) {
                 }
                 if (gFxDone[1][i] == 1 && gFxDone[7][i] == 1) {
                     gFxAction[0][i] = 0;
-                    D_800EC6F8[0][i] = 1;
+                    gFxActionDone[0][i] = 1;
                     D_800EB870[i] = 1;
                     gFxActionPrev[0][i] = 0;
                 }
@@ -190,10 +190,10 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[4][i] = 0;
                 gFxOn[6][i] = 0;
                 gFxChargeTimer[i] = 0;
-                D_800ED00C[i] = 0;
-                D_800EC1F8[i] = 0;
+                gAquaShotFrame[i] = 0;
+                gHitBurstFrame[i] = 0;
                 gFxActionPrev[1][i] = 0;
-                D_800EC6F8[1][i] = 1;
+                gFxActionDone[1][i] = 1;
                 D_800EB870[i] = 1;
                 gFxOn[12][i] = 0;
                 gFxOn[19][i] = 0;
@@ -205,7 +205,7 @@ void Fx_StartEffects(s32 arg0) {
                 if (gFxFrame[i] == 0) {
                     gFxDone[4][i] = 0;
                     gFxDone[6][i] = 0;
-                    D_800EC6F8[1][i] = 0;
+                    gFxActionDone[1][i] = 0;
                     D_800EB870[i] = 0;
                     gFxOn[2][i] = 2;
                     gFxDone[12][i] = 0;
@@ -222,14 +222,14 @@ void Fx_StartEffects(s32 arg0) {
                     }
                     if (gFxDone[4][i] == 1 && gFxDone[6][i] == 1) {
                         gFxAction[1][i] = 0;
-                        D_800EC6F8[1][i] = 1;
+                        gFxActionDone[1][i] = 1;
                         D_800EB870[i] = 1;
                         gFxActionPrev[1][i] = 0;
                     }
                 } else {
                     if (gFxDone[4][i] == 1 && gFxFrame[i] >= 0x32) {
                         gFxAction[1][i] = 0;
-                        D_800EC6F8[1][i] = 1;
+                        gFxActionDone[1][i] = 1;
                         D_800EB870[i] = 1;
                         gFxActionPrev[1][i] = 0;
                     }
@@ -242,11 +242,11 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[7][i] = 0;
                 gFxOn[6][i] = 0;
                 gFxChargeTimer[i] = 0;
-                D_800ED00C[i] = 0;
-                D_800EC1F8[i] = 0;
-                D_800ED774[i] = 0;
+                gAquaShotFrame[i] = 0;
+                gHitBurstFrame[i] = 0;
+                gReflectBurstFrame[i] = 0;
                 gFxActionPrev[1][i] = 0;
-                D_800EC6F8[1][i] = 1;
+                gFxActionDone[1][i] = 1;
                 D_800EB870[i] = 1;
                 gFxOn[12][i] = 0;
                 gFxOn[19][i] = 0;
@@ -258,7 +258,7 @@ void Fx_StartEffects(s32 arg0) {
                 if (gFxFrame[i] == 0) {
                     gFxDone[4][i] = 0;
                     gFxDone[6][i] = 0;
-                    D_800EC6F8[1][i] = 0;
+                    gFxActionDone[1][i] = 0;
                     D_800EB870[i] = 0;
                     gFxOn[2][i] = 2;
                     gFxDone[12][i] = 0;
@@ -275,7 +275,7 @@ void Fx_StartEffects(s32 arg0) {
                 }
                 if (gFxDone[4][i] == 1 && gFxDone[6][i] == 1) {
                     gFxAction[1][i] = 1;
-                    D_800EC6F8[1][i] = 1;
+                    gFxActionDone[1][i] = 1;
                     D_800EB870[i] = 1;
                     gFxActionPrev[1][i] = 0;
                 }
@@ -285,21 +285,21 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[2][i] = 0;
                 gFxChargeTimer[i] = 0;
                 gFxActionPrev[1][i] = 0;
-                D_800EC6F8[1][i] = 1;
+                gFxActionDone[1][i] = 1;
                 D_800EB870[i] = 1;
                 gFxOn[12][i] = 0;
             } else {
                 gFxActionPrev[1][i] = 3;
                 if (gFxFrame[i] == 0) {
                     gFxDone[2][i] = 0;
-                    D_800EC6F8[1][i] = 0;
+                    gFxActionDone[1][i] = 0;
                     D_800EB870[i] = 0;
                     gFxDone[12][i] = 0;
                     gFxOn[2][i] = 4;
                 }
                 if (gFxDone[2][i] == 1) {
                     gFxAction[1][i] = 0;
-                    D_800EC6F8[1][i] = 1;
+                    gFxActionDone[1][i] = 1;
                     D_800EB870[i] = 1;
                     gFxActionPrev[1][i] = 0;
                 }
@@ -310,10 +310,10 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[4][i] = 0;
                 gFxOn[7][i] = 0;
                 gFxChargeTimer[i] = 0;
-                D_800ED00C[i] = 0;
-                D_800ED774[i] = 0;
+                gAquaShotFrame[i] = 0;
+                gReflectBurstFrame[i] = 0;
                 gFxActionPrev[1][i] = 0;
-                D_800EC6F8[1][i] = 1;
+                gFxActionDone[1][i] = 1;
                 D_800EB870[i] = 1;
                 gFxOn[12][i] = 0;
                 gFxOn[19][i] = 0;
@@ -324,7 +324,7 @@ void Fx_StartEffects(s32 arg0) {
                 if (gFxFrame[i] == 0) {
                     gFxDone[7][i] = 0;
                     gFxDone[2][i] = 0;
-                    D_800EC6F8[1][i] = 0;
+                    gFxActionDone[1][i] = 0;
                     D_800EB870[i] = 0;
                     gFxDone[12][i] = 0;
                     gFxDone[19][i] = 0;
@@ -338,7 +338,7 @@ void Fx_StartEffects(s32 arg0) {
                 }
                 if (gFxDone[2][i] == 1 && gFxDone[7][i] == 1) {
                     gFxAction[1][i] = 0;
-                    D_800EC6F8[1][i] = 1;
+                    gFxActionDone[1][i] = 1;
                     D_800EB870[i] = 1;
                     gFxActionPrev[1][i] = 0;
                 }
@@ -351,10 +351,10 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[5][i] = 0;
                 gFxOn[6][i] = 0;
                 gFxChargeTimer[i] = 0;
-                D_800ED580[i] = 0;
-                D_800EC1F8[i] = 0;
+                gStormShotFrame[i] = 0;
+                gHitBurstFrame[i] = 0;
                 gFxActionPrev[2][i] = 0;
-                D_800EC6F8[2][i] = 1;
+                gFxActionDone[2][i] = 1;
                 D_800EB870[i] = 1;
                 gFxOn[13][i] = 0;
                 gFxOn[17][i] = 0;
@@ -366,7 +366,7 @@ void Fx_StartEffects(s32 arg0) {
                 if (gFxFrame[i] == 0) {
                     gFxDone[5][i] = 0;
                     gFxDone[6][i] = 0;
-                    D_800EC6F8[2][i] = 0;
+                    gFxActionDone[2][i] = 0;
                     D_800EB870[i] = 0;
                     gFxDone[13][i] = 0;
                     gFxDone[17][i] = 0;
@@ -383,14 +383,14 @@ void Fx_StartEffects(s32 arg0) {
                     }
                     if (gFxDone[5][i] == 1 && gFxDone[6][i] == 1) {
                         gFxAction[2][i] = 0;
-                        D_800EC6F8[2][i] = 1;
+                        gFxActionDone[2][i] = 1;
                         D_800EB870[i] = 1;
                         gFxActionPrev[2][i] = 0;
                     }
                 } else {
                     if (gFxDone[5][i] == 1 && gFxFrame[i] >= 0x26) {
                         gFxAction[2][i] = 0;
-                        D_800EC6F8[2][i] = 1;
+                        gFxActionDone[2][i] = 1;
                         D_800EB870[i] = 1;
                         gFxActionPrev[2][i] = 0;
                     }
@@ -403,11 +403,11 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[8][i] = 0;
                 gFxOn[6][i] = 0;
                 gFxChargeTimer[i] = 0;
-                D_800ED580[i] = 0;
+                gStormShotFrame[i] = 0;
                 gFxReflectFrame[i] = 0;
-                D_800EC1F8[i] = 0;
+                gHitBurstFrame[i] = 0;
                 gFxActionPrev[2][i] = 0;
-                D_800EC6F8[2][i] = 1;
+                gFxActionDone[2][i] = 1;
                 D_800EB870[i] = 1;
                 gFxOn[13][i] = 0;
                 gFxOn[17][i] = 0;
@@ -419,7 +419,7 @@ void Fx_StartEffects(s32 arg0) {
                 if (gFxFrame[i] == 0) {
                     gFxDone[5][i] = 0;
                     gFxDone[6][i] = 0;
-                    D_800EC6F8[2][i] = 0;
+                    gFxActionDone[2][i] = 0;
                     D_800EB870[i] = 0;
                     gFxOn[2][i] = 3;
                     gFxDone[13][i] = 0;
@@ -436,7 +436,7 @@ void Fx_StartEffects(s32 arg0) {
                 }
                 if (gFxDone[5][i] == 1 && gFxDone[6][i] == 1) {
                     gFxAction[2][i] = 0;
-                    D_800EC6F8[2][i] = 1;
+                    gFxActionDone[2][i] = 1;
                     D_800EB870[i] = 1;
                     gFxActionPrev[2][i] = 0;
                 }
@@ -446,21 +446,21 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[2][i] = 0;
                 gFxChargeTimer[i] = 0;
                 gFxActionPrev[2][i] = 0;
-                D_800EC6F8[2][i] = 1;
+                gFxActionDone[2][i] = 1;
                 D_800EB870[i] = 1;
                 gFxOn[13][i] = 0;
             } else {
                 gFxActionPrev[2][i] = 3;
                 if (gFxFrame[i] == 0) {
                     gFxDone[2][i] = 0;
-                    D_800EC6F8[2][i] = 0;
+                    gFxActionDone[2][i] = 0;
                     D_800EB870[i] = 0;
                     gFxDone[13][i] = 0;
                     gFxOn[2][i] = 4;
                 }
                 if (gFxDone[2][i] == 1) {
                     gFxAction[2][i] = 0;
-                    D_800EC6F8[2][i] = 1;
+                    gFxActionDone[2][i] = 1;
                     D_800EB870[i] = 1;
                     gFxActionPrev[2][i] = 0;
                 }
@@ -471,10 +471,10 @@ void Fx_StartEffects(s32 arg0) {
                 gFxOn[5][i] = 0;
                 gFxOn[8][i] = 0;
                 gFxChargeTimer[i] = 0;
-                D_800ED580[i] = 0;
-                D_800ED774[i] = 0;
+                gStormShotFrame[i] = 0;
+                gReflectBurstFrame[i] = 0;
                 gFxActionPrev[2][i] = 0;
-                D_800EC6F8[2][i] = 1;
+                gFxActionDone[2][i] = 1;
                 D_800EB870[i] = 1;
                 gFxOn[13][i] = 0;
                 gFxOn[20][i] = 0;
@@ -485,7 +485,7 @@ void Fx_StartEffects(s32 arg0) {
                 if (gFxFrame[i] == 0) {
                     gFxDone[8][i] = 0;
                     gFxDone[2][i] = 0;
-                    D_800EC6F8[2][i] = 0;
+                    gFxActionDone[2][i] = 0;
                     D_800EB870[i] = 0;
                     gFxDone[13][i] = 0;
                     gFxDone[20][i] = 0;
@@ -499,7 +499,7 @@ void Fx_StartEffects(s32 arg0) {
                 }
                 if (gFxDone[2][i] == 1 && gFxDone[8][i] == 1) {
                     gFxAction[2][i] = 0;
-                    D_800EC6F8[2][i] = 1;
+                    gFxActionDone[2][i] = 1;
                     D_800EB870[i] = 1;
                     gFxActionPrev[2][i] = 0;
                 }
@@ -512,10 +512,10 @@ void Fx_StartEffects(s32 arg0) {
                 if (!(a & 1)) {
                     gFxOn[10][i] = 0;
                     gFxOn[9][i] = 0;
-                    D_800EDAD4[i] = 0;
-                    D_800ECB48[i] = 0;
+                    gStrikeImpactFrame[i] = 0;
+                    gStrikeFrame[i] = 0;
                     gFxActionPrev[3][i] = 0;
-                    D_800EC6F8[3][i] = 1;
+                    gFxActionDone[3][i] = 1;
                     D_800EB870[i] = 1;
                     gFxCritical[i] = 0;
                 } else {
@@ -523,7 +523,7 @@ void Fx_StartEffects(s32 arg0) {
                     if (gFxFrame[i] == 0) {
                         gFxDone[10][i] = 0;
                         gFxDone[9][i] = 0;
-                        D_800EC6F8[3][i] = 0;
+                        gFxActionDone[3][i] = 0;
                         D_800EB870[i] = 0;
                         gFxOn[10][i] = 1;
                         if (gFxAction[3][i] == 3) {
@@ -541,7 +541,7 @@ void Fx_StartEffects(s32 arg0) {
                         }
                         if (gFxDone[9][i] == 1 && gFxDone[10][i] == 1) {
                             gFxAction[3][i] = 0;
-                            D_800EC6F8[3][i] = 1;
+                            gFxActionDone[3][i] = 1;
                             D_800EB870[i] = 1;
                             gFxActionPrev[3][i] = 0;
                             gFxCritical[i] = 0;
@@ -549,7 +549,7 @@ void Fx_StartEffects(s32 arg0) {
                     } else {
                         if (gFxDone[10][i] == 1) {
                             gFxAction[3][i] = 0;
-                            D_800EC6F8[3][i] = 1;
+                            gFxActionDone[3][i] = 1;
                             D_800EB870[i] = 1;
                             gFxActionPrev[3][i] = 0;
                         }
@@ -558,21 +558,21 @@ void Fx_StartEffects(s32 arg0) {
             } else if (a == 2 || b == 2) {
                 if (a != 2) {
                     gFxOn[10][i] = 0;
-                    D_800ECB48[i] = 0;
+                    gStrikeFrame[i] = 0;
                     gFxActionPrev[3][i] = 0;
-                    D_800EC6F8[3][i] = 1;
+                    gFxActionDone[3][i] = 1;
                     D_800EB870[i] = 1;
                 } else {
                     gFxActionPrev[3][i] = 2;
                     if (gFxFrame[i] == 0) {
                         gFxDone[10][i] = 0;
-                        D_800EC6F8[3][i] = 0;
+                        gFxActionDone[3][i] = 0;
                         D_800EB870[i] = 0;
                         gFxOn[10][i] = 2;
                     }
                     if (gFxDone[10][i] == 1) {
                         gFxAction[3][i] = 0;
-                        D_800EC6F8[3][i] = 1;
+                        gFxActionDone[3][i] = 1;
                         D_800EB870[i] = 1;
                         gFxActionPrev[3][i] = 0;
                     }
@@ -581,19 +581,19 @@ void Fx_StartEffects(s32 arg0) {
                 if (gFxAction[5][i] != 1) {
                     gFxOn[3][i] = 0;
                     gFxActionPrev[5][i] = 0;
-                    D_800EC6F8[5][i] = 1;
+                    gFxActionDone[5][i] = 1;
                     D_800EB870[i] = 1;
                 } else {
                     gFxActionPrev[5][i] = 1;
                     if (gFxFrame[i] == 0) {
                         gFxDone[3][i] = 0;
-                        D_800EC6F8[5][i] = 0;
+                        gFxActionDone[5][i] = 0;
                         D_800EB870[i] = 0;
                         gFxOn[3][i] = 1;
                     }
                     if (gFxDone[3][i] == 1) {
                         gFxAction[5][i] = 0;
-                        D_800EC6F8[5][i] = 1;
+                        gFxActionDone[5][i] = 1;
                         D_800EB870[i] = 1;
                         gFxActionPrev[5][i] = 0;
                     }
@@ -605,19 +605,19 @@ void Fx_StartEffects(s32 arg0) {
             if (gFxAction[4][i] != 1) {
                 gFxOn[14][i] = 0;
                 gFxActionPrev[4][i] = 0;
-                D_800EC6F8[4][i] = 1;
+                gFxActionDone[4][i] = 1;
                 D_800EB870[i] = 1;
             } else {
                 gFxActionPrev[4][i] = 1;
                 if (gFxFrame[i] == 0) {
                     gFxDone[14][i] = 0;
-                    D_800EC6F8[4][i] = 0;
+                    gFxActionDone[4][i] = 0;
                     D_800EB870[i] = 0;
                     gFxOn[14][i] = 1;
                 }
                 if (gFxDone[14][i] == 1) {
                     gFxAction[4][i] = 0;
-                    D_800EC6F8[4][i] = 1;
+                    gFxActionDone[4][i] = 1;
                     D_800EB870[i] = 1;
                     gFxActionPrev[4][i] = 0;
                 }

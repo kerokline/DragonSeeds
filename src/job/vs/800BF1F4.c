@@ -11,16 +11,16 @@ void Battle_InitLights(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        D_8008A9D8[i].vx = D_800C90A8[i].vx;
-        D_8008A9D8[i].vy = D_800C90A8[i].vy;
-        D_8008A9D8[i].vz = D_800C90A8[i].vz;
-        D_8008A9D8[i].r = D_800C90A8[i].r;
-        D_8008A9D8[i].g = D_800C90A8[i].g;
-        D_8008A9D8[i].b = D_800C90A8[i].b;
+        D_8008A9D8[i].vx = gBattleLights[i].vx;
+        D_8008A9D8[i].vy = gBattleLights[i].vy;
+        D_8008A9D8[i].vz = gBattleLights[i].vz;
+        D_8008A9D8[i].r = gBattleLights[i].r;
+        D_8008A9D8[i].g = gBattleLights[i].g;
+        D_8008A9D8[i].b = gBattleLights[i].b;
         GsSetFlatLight(i, &D_8008A9D8[i]);
     }
     GsSetAmbient(0x200, 0x200, 0x200);
     GsSetLightMode(1);
     SetFogNearFar(6000, 9000, 500);
-    SetFarColor(D_800C90F0[gArenaId], D_800C90F0[gArenaId], D_800C90F0[gArenaId]);
+    SetFarColor(gArenaFogColors[gArenaId], gArenaFogColors[gArenaId], gArenaFogColors[gArenaId]);
 }

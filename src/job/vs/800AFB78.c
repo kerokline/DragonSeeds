@@ -52,8 +52,8 @@ void Fx_InitShotStorm10(s32 arg0, u8 *arg1) {
     base = gFxPrimAlloc;
     for (i = 0; i < 2; i++) {
         k = arg0 * 2 + i;
-        D_800C9B70[k] = base + i * 0x200;
-        D_800C9D10[k] = base + 0x400 + i * 0x780;
+        gShotHeadTriPrims[k] = base + i * 0x200;
+        gShotHeadQuadPrims[k] = base + 0x400 + i * 0x780;
         gShotBeamTriPrims[k] = base + 0x1300 + i * 0x280;
         gShotBeamQuadPrims[k] = base + 0x1800 + i * 0x1040;
         gShotStormPrims[k] = (POLY_FT4 *)(base + 0x3880 + i * 0x438);
@@ -64,8 +64,8 @@ void Fx_InitShotStorm10(s32 arg0, u8 *arg1) {
     Fx_InitShotRings(arg0);
     for (i = 0; i < 2; i++) {
         k = arg0 * 2 + i;
-        Fx_LoadMeshFlat(arg1 + 0x9FA4, &D_800C9920, D_800C9930, &D_800C9B00, D_800C9B10,
-                      D_800C9B70[k], &D_800C9B80, D_800C9B90, D_800C9D10[k]);
+        Fx_LoadMeshFlat(arg1 + 0x9FA4, &gShotHeadVertCount, gShotHeadVerts, &gShotHeadTriCount, gShotHeadTris,
+                      gShotHeadTriPrims[k], &gShotHeadQuadCount, gShotHeadQuads, gShotHeadQuadPrims[k]);
         Fx_LoadMeshShaded(arg1 + 0x8A94, &gShotBeamVertCount, gShotBeamVerts, &gShotBeamTriCount, gShotBeamTris,
                       gShotBeamTriPrims[k], &gShotBeamQuadCount, gShotBeamQuads, gShotBeamQuadPrims[k]);
         for (j = 0; j < 27; j++) {

@@ -6,5 +6,5 @@
 #define DISC_DATA "job/dm/data_scenes.h"
 #include "disc_data.h"
 
-DISC_CONST char D_8009DBE8[4] DISC_INIT(D_8009DBE8, STRING);
-DISC_CONST char D_8009DBEC[4] DISC_INIT(D_8009DBEC, STRING);
+DISC_CONST char gNewGameNameFormat[4] DISC_INIT(gNewGameNameFormat, STRING);
+DISC_CONST char gNewGameBattleDebugText[4] DISC_INIT(gNewGameBattleDebugText, STRING);

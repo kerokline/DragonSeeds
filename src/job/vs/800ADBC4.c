@@ -33,8 +33,8 @@ void Fx_InitStormShotParts(s16 arg0, u8 *arg1, s16 arg2) {
         Fx_ReadUvSingle();
         for (i = 0; i < 2; i++) {
             for (j = 0; j < arg2; j++) {
-                D_800ED750[arg0 * 2 + i][k][j].tag = 0x09000000;
-                p = (Prim *)&D_800ED750[arg0 * 2 + i][k][j];
+                gStormShotPrims[arg0 * 2 + i][k][j].tag = 0x09000000;
+                p = (Prim *)&gStormShotPrims[arg0 * 2 + i][k][j];
                 p->rgbc = 0x2E808080;
                 gFxCurPrim = p;
                 p->uv0 = gFxUvSingle[2] + (gFxUvSingle[3] << 8) + (gFxUvSingle[0] << 16);

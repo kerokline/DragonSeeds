@@ -9,7 +9,7 @@ void Movie_WaitFrame(MovieWork *arg0) {
     while (arg0->unk34 == 0) {
         i--;
         if (i == 0) {
-            printf(D_8009DD1C);
+            printf(gMovieTimeoutText);
             arg0->unk34 = 1;
             arg0->unk28 = arg0->unk28 == 0;
             arg0->unk2C.x = arg0->unk18[arg0->unk28].x;

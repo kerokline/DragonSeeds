@@ -32,7 +32,7 @@ A comment on the line above the form gives its kind. Find all of them with
 | Exe | `0x8001B1A4` | `src/main/80017F34.c:1260` | Four levels around `len += 1;`. They raise `len` above `p` in global allocation. Levels 1 to 3 did not change the order. |
 | `JOB/SM.X` | `0x800ADDCC` | `src/job/sm/800ADDCC.c:18` | Raises `mask` above `j` One block stays, on both discs. Round 16 tried about 28 plain forms: the best is 5. |
 | `JOB/VS.X` | `0x800C276C` | `src/job/vs/800C276C.c:43` | A union `y` of an `s32` and a `POLY_FT4 *`. It is not a block, but it has the weight tag. Retail keeps the strip x offset and the sprite pointer of the last loop in one register (`s4`), so one object must hold both. Two plain locals give 10 differences. Round 10. Round 16: one `s32` with casts to `POLY_FT4 *` also gives 0 on both discs. The array form gives 283, and other locals of the function for the offset give 13 or more. |
-| `JOB/VS.X` | `0x800C276C` (JP) | `src/job/vs/800C276C.c:22` | The macro `ARENA_ROW(n)` has no tag. On JP it is a statement expression that puts the row address `D_800EE660[n]` in a local. On US it is the plain index, and the JP form gives 444 there. The JP compiler must see each row sum as a value of its own before it adds the column. Find one source form for both discs. Round 15. Round 16 tried nine other row forms: the best on JP is 154. |
+| `JOB/VS.X` | `0x800C276C` (JP) | `src/job/vs/800C276C.c:22` | The macro `ARENA_ROW(n)` has no tag. On JP it is a statement expression that puts the row address `gArenaPoints[n]` in a local. On US it is the plain index, and the JP form gives 444 there. The JP compiler must see each row sum as a value of its own before it adds the column. Find one source form for both discs. Round 15. Round 16 tried nine other row forms: the best on JP is 154. |
 | `JOB/SM.X` | `Forest_Run` `0x800B5EDC` | `src/job/sm/800B5EDC.c:464` | Not a block, but it has the weight tag. The form names of `gSpeciesNames` (`0x800DFA00`) are read through a byte offset, `c = row * 24`, in sub-states 3 and 5. Seven plainer index forms give 7 to 74 differences (`drafts/notes/r14-fr.md`). Round 14. |
 | `JOB/TM.X` | `0x800A20F8` | `src/job/tm/800A20F8.c:65`, `:95` | Two blocks that raise the references of `k`, so that it gets `s0`. Without one or both, the count is 48. Rounds 10 and 14. Round 16: a plain `switch` on the form in place of the second block also gives 48. In both cases one pseudo `k` needs more references. About 50 forms did not give less than 48. |
 | `JOB/VS.X` | `0x800BC248` | `src/job/vs/800BC248.c:89` | A dead `h = 0;` at the end of the player-0 KO block. It is not a block, but it has the weight tag. In the second CSE pass it removes `h` from the class of the memory value, so the next test loads again. flow then deletes the store. About 25 plainer forms give 4 to 16. Round 14. |
@@ -48,7 +48,7 @@ A comment on the line above the form gives its kind. Find all of them with
 
 | Image (US) | Function | File and line | What it does |
 |---|---|---|---|
-| Exe | `0x80012F08` | `src/main/80012F08.c:121`, `:128` | Uses the counter `i` again for two archive header words. The longer life puts the clear-loop pointer first. |
+| Exe | `0x80012F08` | `src/main/80012F08.c:159`, `:166` | Uses the counter `i` again for two archive header words. The longer life puts the clear-loop pointer first. |
 | `JOB/DM.X` | `0x8009E908` | `src/job/dm/8009E908.c:157`, `:338` | `p += 4; p += 4;` for `p += 8;`. It replaced a weight block. Round 16 tried 12 forms with a real loop: the best is 59 on US and 57 on JP. |
 | `JOB/CM.X`, `JOB/SM.X` | `0x8009F43C`, `0x800B8558` | `src/job/cm/8009F43C.c:79`, `src/job/sm/800B8558.c:79` | `i = 2;` and then `i` as the index of the last store, not the constant 2. The two functions have one body. `i` then has a later last use than `total`, so cse2 keeps `i` in the entry test of the card loop, and `i` gets 8 references. Each set of `i` to a constant after the loop gives 0 on both discs, so the code does not show the source form. SM `0x800A4D80` uses `i = 1;` as an index in the same way, and there retail has the instruction. Round 17. |
 | Exe | `0x800187F4` | `src/main/80017F34.c:523` | `base` is set at the top, and that value is never read. It is set again before the third load, so cse keeps it as the head of its constant. Round 7. |
@@ -80,7 +80,6 @@ A comment on the line above the form gives its kind. Find all of them with
 
 | Image (US) | Function | File and line | What it does |
 |---|---|---|---|
-| Exe | `0x80016780` | `src/main/80016780.c:25` | A `do { } while (0);` around the entry tests. `loop.c` then does not move the read-error return, and the reload pass keeps `move a2, zero`. |
 | `JOB/SM.X` | `Training_Run` `0x800B8EF0` | `src/job/sm/800B8EF0.c:847` | In step 29, a `do { } while (0);` around the store to record offset `0x78` and `cls = 0`. Without it, sched1 moves them, `k = 1` and a table base above the stores to the record. Round 12. Round 16 tried 8 forms: the best is 23. |
 
 ## Views of the shared exe objects
@@ -91,9 +90,9 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 
 | Image (US) | Function | File and line | What it does |
 |---|---|---|---|
-| Exe | `0x80012F08` | `src/main/80012F08.c:86` | `*(s32 *)&gFade.unk0 = 0`. One store clears `unk0` and `unk2`, and all other files use the two halves. |
-| Exe | `Fade_Start` `0x80014A68` | `src/main/80014A68.c:6` | The same word store, with the argument |
-| Exe | `Fade_Update` `0x80014790` | `src/main/80014790.c` | `D_8008A756`, `D_8008A75C` and `D_8008A760` are second names for `gFade.unk6`, `.unkC` and `.unk10`. With the members, cse joins the address with the pointer `f`, and the code is one instruction shorter. Since the BSS lane, each name is an `__asm__` name for a place in `gFade` on PS1 and a macro for the member on a host (`include/exe.h`). |
+| Exe | `0x80012F08` | `src/main/80012F08.c:124` | `*(s32 *)&gFade.unk0 = 0`. One store clears `unk0` and `unk2`, and all other files use the two halves. |
+| Exe | `Fade_Start` `0x80014A68` | `src/main/80012F08.c:832` | The same word store, with the argument |
+| Exe | `Fade_Update` `0x80014790` | `src/main/80012F08.c` | `D_8008A756`, `D_8008A75C` and `D_8008A760` are second names for `gFade.unk6`, `.unkC` and `.unk10`. With the members, cse joins the address with the pointer `f`, and the code is one instruction shorter. Since the BSS lane, each name is an `__asm__` name for a place in `gFade` on PS1 and a macro for the member on a host (`include/exe.h`). |
 | Exe | `Tex_Load` `0x8001A098` | `src/main/80017F34.c:1301` | `TEX(i)` reads `gTextures` as volatile, for the dead loads of retail. The tag is `volatile`. |
 | `JOB/DM.X` | `0x800A1624` | `src/job/dm/800A1624.c:362`, `:414` | A struct copy of the blank text into `gSaveTitleName` (`0x8008A858`) |
 | `JOB/DM.X` | `0x800A35B4` | `src/job/dm/800A35B4.c:325` | The same struct copy |
@@ -112,8 +111,8 @@ a second name (2026-12-22, both discs). A row with no other note applies to US a
 | `JOB/VS.X` | `0x800BCDE0` | `src/job/vs/800BCDE0.c:64` | The same half-word read |
 | `JOB/VS.X` | `Battle_EndTwoPlayerWin` `0x800BE254` | `src/job/vs/800BE254.c:25` | `BattleResult` gives words 6 and 7 of `gBattleCtx` as a member array. The plain index adds two instructions. |
 | `JOB/VS.X` | `0x800BEA9C` | `src/job/vs/800BEA9C.c:120` | Reads `gBattleSetup` as an array of `s16` |
-| `JOB/VS.X` | `0x800C0264` (JP) | `src/job/vs/800C0264.c:38`, `:50` | A cast without `const` reads `D_8009D778`. With the plain index, JP moves the load over the stores. US uses the plain index. |
-| `JOB/VS.X` | `0x800AF0EC` | `src/job/vs/800AF0EC.c:110` | A cast reads the `void *` table `D_800CB650` as rows of `POLY_FT3` |
+| `JOB/VS.X` | `0x800C0264` (JP) | `src/job/vs/800C0264.c:38`, `:50` | A cast without `const` reads `gScreenBufferTops`. With the plain index, JP moves the load over the stores. US uses the plain index. |
+| `JOB/VS.X` | `0x800AF0EC` | `src/job/vs/800AF0EC.c:110` | A cast reads the `void *` table `gShotStormBallTriPrims` as rows of `POLY_FT3` |
 | `JOB/DM.X`, `JOB/SM.X` (US) | 8 functions | `src/job/dm/800A35B4.c`; `src/job/sm/800A32D4.c`, `800A4D80.c`, `800A82FC.c`, `800AAFC0.c`, `800ADF18.c`, `800B5EDC.c`, `800B8EF0.c` | `D_80092150` is a second name for `D_80092148.unk8`. The code matches with the member, but the US link of these overlays has no symbol for `D_80092148`. |
 | `JOB/TM.X`, `JOB/VM.X` (US) | 4 functions | The files that use `D_800863AC` | The same condition: a second name for `gSession[].unk4C` |
 | `JOB/TM.X` | `0x8009E1E8` | `src/job/tm/8009E1E8.c:611` | Reads `D_800A823C[2][4]` of `tm.h` as a flat array from row 0. With `[arg1][n]`, US uses other registers for the address and each block copy changes. JP matches with both forms, so one form is in the source. Also tried: a struct of four `s16` (US 594 and 791 differences, JP 0), and the type `s16 [8]` (US 0, JP 343 and 574). |
@@ -151,7 +150,7 @@ address and an integer.
 | Image | Function | File and line | What it does |
 |---|---|---|---|
 | Exe | `Lzss_DecodeChunk`, `Lzss_DecodeAll` | `src/main/80016B78.c:7`, `src/main/80016E48.c:6` | The ring store is `*(ring + (r + 4) - 4)`. With `ring[r]`, GCC puts the operands of the `addu` the other way. |
-| Exe | US `0x80017104` | `src/main/80017104.c:62` | The inline function `Model_At(hdr, offset)` has the same form, for 7 places. |
+| Exe | US `0x80017104` | `src/main/80017104.c:67` | The inline function `Model_At(hdr, offset)` has the same form, for 7 places. |
 | `JOB/VS.X` | `Cam_Update` | `src/job/vs/800C0508.c:39` | Two sums of the form `base + (offset + 4) - 4`. Plain pointer forms, a local base and a union each left 1 or more rows different. |
 
 ## Pointers as integers
@@ -172,7 +171,7 @@ compiler's choices.
   table (alignment, [`matching.md`](matching.md) round 4).
 - `src/job/sm/800C7BFC.c`: an `if` with an empty first arm.
 - `src/job/vs/8009FCE0.c`: the two local tables `tblA` and `tblB` are
-  copied from the objects `D_8009D718` and `D_8009D748` (US; JP
+  copied from the objects `gStormArcShapesMedium` and `gStormArcShapesSmall` (US; JP
   `0x8009BB38` and `0x8009BB68`). The data is in `src/job/vs/data_files.c`.
   The retail code copies them with an alignment test, so the
   source probably has two local initialisers of a type with an

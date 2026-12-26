@@ -6,18 +6,18 @@
 #define DISC_DATA "job/dm/data_loadgame.h"
 #include "disc_data.h"
 
-DISC_CONST char D_8009D9B0[10] DISC_INIT(D_8009D9B0, STRING);
+DISC_CONST char gLoadGamePollFormat[10] DISC_INIT(gLoadGamePollFormat, STRING);
 #ifdef VERSION_JP
 /* The blank name. On US it is in data_entry.c. */
-DISC_CONST NameString D_8009DCAC DISC_INIT(D_8009DCAC, STRING);
+DISC_CONST NameString gBlankNameString DISC_INIT(gBlankNameString, STRING);
 #else
-DISC_CONST BlankTitle D_8009D9BC DISC_INIT(D_8009D9BC, STRING);
+DISC_CONST BlankTitle gBlankSaveTitle DISC_INIT(gBlankSaveTitle, STRING);
 #endif
-DISC_CONST char D_8009D9D4[14] DISC_INIT(D_8009D9D4, STRING);
-DISC_CONST char D_8009D9E4[14] DISC_INIT(D_8009D9E4, STRING);
-DISC_CONST char D_8009D9F4[13] DISC_INIT(D_8009D9F4, STRING);
-DISC_CONST char D_8009DA04[9] DISC_INIT(D_8009DA04, STRING);
-DISC_CONST char D_8009DA10[14] DISC_INIT(D_8009DA10, STRING);
-DISC_CONST char D_8009DA20[14] DISC_INIT(D_8009DA20, STRING);
-DISC_CONST char D_8009DA30[13] DISC_INIT(D_8009DA30, STRING);
-DISC_CONST char D_8009DA40[9] DISC_INIT(D_8009DA40, STRING);
+DISC_CONST char gLoadFirstFileFormat[14] DISC_INIT(gLoadFirstFileFormat, STRING);
+DISC_CONST char gLoadFirstNameFormat[14] DISC_INIT(gLoadFirstNameFormat, STRING);
+DISC_CONST char gLoadFirstSumFormat[13] DISC_INIT(gLoadFirstSumFormat, STRING);
+DISC_CONST char gLoadFirstErrorText[9] DISC_INIT(gLoadFirstErrorText, STRING);
+DISC_CONST char gLoadSecondFileFormat[14] DISC_INIT(gLoadSecondFileFormat, STRING);
+DISC_CONST char gLoadSecondNameFormat[14] DISC_INIT(gLoadSecondNameFormat, STRING);
+DISC_CONST char gLoadSecondSumFormat[13] DISC_INIT(gLoadSecondSumFormat, STRING);
+DISC_CONST char gLoadSecondErrorText[9] DISC_INIT(gLoadSecondErrorText, STRING);

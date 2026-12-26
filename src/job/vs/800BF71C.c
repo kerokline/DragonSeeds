@@ -16,10 +16,10 @@ void Battle_InitCoords(void) {
         GsInitCoordinate2(&gModelCoords[0], &gModelPartCoords[0][i]);
         GsInitCoordinate2(&gModelCoords[1], &gModelPartCoords[1][i]);
     }
-    GsInitCoordinate2(&gModelCoords[3], &D_800F0520);
+    GsInitCoordinate2(&gModelCoords[3], &gArenaFloorCoord);
     for (i = 0; i < 20; i++) {
-        GsInitCoordinate2(&gModelCoords[0], &D_800EF898[0][i]);
-        GsInitCoordinate2(&gModelCoords[1], &D_800EF898[1][i]);
+        GsInitCoordinate2(&gModelCoords[0], &gFighterEffectCoords[0][i]);
+        GsInitCoordinate2(&gModelCoords[1], &gFighterEffectCoords[1][i]);
     }
     D_80092058.vz = 0;
     D_80092058.vy = 0;
@@ -28,7 +28,7 @@ void Battle_InitCoords(void) {
     gModelRots[1] = D_80092058;
     gModelRots[2] = D_80092058;
     gModelRots[3] = D_80092058;
-    D_800FBA00 = D_80092058;
+    gArenaFloorRot = D_80092058;
     for (i = 0; i < 100; i++) {
         D_80091778[0][i] = D_80092058;
         D_80091778[1][i] = D_80092058;

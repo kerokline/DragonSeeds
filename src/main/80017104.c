@@ -1,6 +1,10 @@
 #include "common.h"
 #include "exe.h"
 
+/* One source file of the game: the pose of a model. The functions are in the
+ * order of the source file, which is the order on JP. On US, -O3 puts the small
+ * function at the end (docs/exe-files.md). Do not change the order. */
+
 typedef struct {
     s16 x;
     s16 y;
@@ -18,44 +22,45 @@ typedef struct {
     s32 unk3C;
 } S800EE5B8;
 
+void GsGetLs(GsCOORDINATE2 *c, MATRIX *m);
+void GsGetLw(GsCOORDINATE2 *c, MATRIX *m);
+void GsSetLightMatrix(MATRIX *m);
+void GsSetLsMatrix(MATRIX *m);
+void GsSortObject4(GsDOBJ2 *obj, GsOT *ot, s32 shift, u32 *scratch);
 void RotMatrixZYX(SVECTOR *r, MATRIX *m);
-void TransMatrix(MATRIX *m, VECTOR *v);
+void RotTrans(SVECTOR *v0, VECTOR *v1, s32 *flag);
 void ScaleMatrix(MATRIX *m, VECTOR *v);
 void SetRotMatrix(MATRIX *m);
 void SetTransMatrix(MATRIX *m);
-void RotTrans(SVECTOR *v0, VECTOR *v1, s32 *flag);
-void GsGetLw(GsCOORDINATE2 *c, MATRIX *m);
-void GsSetLightMatrix(MATRIX *m);
-void GsGetLs(GsCOORDINATE2 *c, MATRIX *m);
-void GsSetLsMatrix(MATRIX *m);
-void GsSortObject4(GsDOBJ2 *obj, GsOT *ot, s32 shift, u32 *scratch);
+void TransMatrix(MATRIX *m, VECTOR *v);
 
 /* An object of JOB/VS.X. On JP the exe gets its address from
  * config/overlay_funcs.symbol_addrs.jp.txt. */
 extern S800EE5B8 gFighterStats[2] IN_IMAGE(vs);
 
-static inline void Model_ResetCoord(GsDOBJ2 *obj) {
+/* US 0x80017E1C */
+void Model_SetObjPos(GsDOBJ2 *obj, s32 x, s32 y, s32 z) {
     MATRIX m;
-    MATRIX ls;
-    SVECTOR rot;
+    MATRIX lm;
+    SVECTOR r;
 
-    rot.vx = 0;
-    rot.vy = 0;
-    rot.vz = 0;
-    RotMatrixZYX(&rot, &m);
+    r.vx = 0;
+    r.vy = 0;
+    r.vz = 0;
+    RotMatrixZYX(&r, &m);
     gModelScale.vx = 0x1000;
     gModelScale.vy = 0x1000;
     gModelScale.vz = 0x1000;
     ScaleMatrix(&m, &gModelScale);
     obj->coord2->coord = m;
     obj->coord2->flg = 0;
-    obj->coord2->coord.t[0] = 0;
-    obj->coord2->coord.t[1] = 0;
-    obj->coord2->coord.t[2] = 0;
-    GsGetLw(obj->coord2, &ls);
-    GsSetLightMatrix(&ls);
-    GsGetLs(obj->coord2, &ls);
-    GsSetLsMatrix(&ls);
+    obj->coord2->coord.t[0] = x;
+    obj->coord2->coord.t[1] = y;
+    obj->coord2->coord.t[2] = z;
+    GsGetLw(obj->coord2, &lm);
+    GsSetLightMatrix(&lm);
+    GsGetLs(obj->coord2, &lm);
+    GsSetLsMatrix(&lm);
 }
 
 /* The place at an offset in the model file.
@@ -65,6 +70,7 @@ static inline u8 *Model_At(s32 *hdr, s32 offset) {
     return (u8 *)hdr + (offset + 4) - 4;
 }
 
+/* US 0x80017104 */
 void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
     MATRIX m10;
     MATRIX m30;
@@ -247,5 +253,5 @@ void Model_PoseAndDraw(s32 arg0, s16 arg1, s32 *hdr, s32 arg3, s32 arg4) {
         }
     }
 
-    Model_ResetCoord(obj);
+    Model_SetObjPos(obj, 0, 0, 0);
 }

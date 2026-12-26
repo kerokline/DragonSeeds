@@ -1,8 +1,8 @@
 #include "common.h"
-extern u32 D_800B13C8[];
-extern u32 D_800B13CC[];
-extern u32 D_800B140C[];
-extern u32 D_800B144C[];
+extern u32 gMdecQuantPacket[];
+extern u32 gMdecLumaQuant[];
+extern u32 gMdecChromaQuant[];
+extern u32 gMdecScalePacket[];
 void Mdec_StartDmaIn(u32 *, u32);
 /* US 0x800A8BDC (JOB/DM.X) */
 u32 *Mdec_SetTables(u32 *arg0) {
@@ -11,16 +11,16 @@ u32 *Mdec_SetTables(u32 *arg0) {
     s32 i;
 
     src = arg0;
-    dst = D_800B13CC;
+    dst = gMdecLumaQuant;
     for (i = 15; i != -1; i--) {
         *dst++ = *src++;
     }
-    dst = D_800B140C;
+    dst = gMdecChromaQuant;
     src = arg0 + 16;
     for (i = 15; i != -1; i--) {
         *dst++ = *src++;
     }
-    Mdec_StartDmaIn(D_800B13C8, 0x20);
-    Mdec_StartDmaIn(D_800B144C, 0x20);
+    Mdec_StartDmaIn(gMdecQuantPacket, 0x20);
+    Mdec_StartDmaIn(gMdecScalePacket, 0x20);
     return arg0;
 }

@@ -16,10 +16,10 @@ void Cam_ApplyOrbit(void) {
     s32 dz;
 
     RotMatrixZYX(&gCamOrbit.rot, &m);
-    ApplyMatrix(&m, &gCamOrbit.pos, &D_800EDB48);
-    gCamView.vpx = D_800EDB48.vx + gCamView.vrx;
-    gCamView.vpy = D_800EDB48.vy + gCamView.vry;
-    gCamView.vpz = D_800EDB48.vz + gCamView.vrz;
+    ApplyMatrix(&m, &gCamOrbit.pos, &gCamOrbitOffset);
+    gCamView.vpx = gCamOrbitOffset.vx + gCamView.vrx;
+    gCamView.vpy = gCamOrbitOffset.vy + gCamView.vry;
+    gCamView.vpz = gCamOrbitOffset.vz + gCamView.vrz;
     GsInitCoordinate2(&gModelCoords[2], &coord);
     coord.coord.t[0] = gCamView.vpx;
     coord.coord.t[1] = gCamView.vpy;

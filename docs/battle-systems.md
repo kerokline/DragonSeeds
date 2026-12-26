@@ -54,7 +54,7 @@ Measured transitions: 0 to 1 (`0x800B9F5C`), 1 to 2 (`800BEA9C.c`), 2 to
 
 | Bit | Meaning | Evidence |
 |---|---|---|
-| `0x1`, `0x2` | Animation of fighter 0, 1 runs | `Fighter_StepAnims` steps the frame of fighter `i` when `D_800C9190[i]` is set |
+| `0x1`, `0x2` | Animation of fighter 0, 1 runs | `Fighter_StepAnims` steps the frame of fighter `i` when `gAnimRunBits[i]` is set |
 | `0x8`, `0x10`, `0x2000` | HUD detail levels | `Battle_Init` sets them from option byte `gOptions[2]`. `Hud_Draw` tests `0x8` |
 | `0x20`, `0x40` | Player 1, player 2 uses the pad | `Battle_Init` sets them from bits 0 and 4 of `gOptions[0]`. `Battle_EnterCommands` reads the pad only with the bit, and runs the CPU only without it |
 | `0x80` | HUD on | Set at the end of the intro (`0x800BA29C`). `Hud_Draw` draws nothing without it |
@@ -75,7 +75,7 @@ Measured transitions: 0 to 1 (`0x800B9F5C`), 1 to 2 (`800BEA9C.c`), 2 to
    low half of 1 fades to black, 0 fades in. Bit 16 starts it.
 2. Stops sound channels 1 to 3 (`Snd_Unload(7)`). Loads sound bank 2
    into channel 1. Loads one bank for each fighter into channels 2 and 3:
-   `D_800C7988[species * 11 + form]`, with species less 10 when it is 10
+   `gFighterSoundBanks[species * 11 + form]`, with species less 10 when it is 10
    or more.
 3. `CD\EC.DAT` and `CD\EF\EF.DAT`: each file is a count, then offsets. Each
    entry is LZSS data (`Lzss_Decode` (`0x80016AE0`)) to `0x80160000`, then a
@@ -88,8 +88,8 @@ Measured transitions: 0 to 1 (`0x800B9F5C`), 1 to 2 (`800BEA9C.c`), 2 to
    motion block that `Fighter_SetAnim` reads. Entry 3 is the effects block. It
    goes to `0x801A2000`, for player 1 only ([`battle-files.md`](battle-files.md)). The other entries are TIMs, in VRAM
    page `p`.
-6. `CD\WP.DAT`, entry `record[0x6F] / 2`: two blocks to `D_800C7970`.
-7. `CD\RF.DAT`, entry `record[0x75] / 2`: one block to `D_800C7980[p]`,
+6. `CD\WP.DAT`, entry `record[0x6F] / 2`: two blocks to `gWeaponModelData`.
+7. `CD\RF.DAT`, entry `record[0x75] / 2`: one block to `gReflectorModelData[p]`,
    then TIMs.
 8. `CD\EF\EFFE.TMD` to `0x801B0000`.
 9. Phase 1 starts.
@@ -195,10 +195,10 @@ A human player:
 
 1. The pad word `gPadPressed` has player 1 in bits 0-15 and player 2 in
    bits 16-31 (`0x800BA62C`).
-2. The button layout is a row of 8 words in `D_800C7EC0`. The row is the
+2. The button layout is a row of 8 words in `gCommandButtons`. The row is the
    option byte `0x80088694 + p`. Words 0 to 6 are the 7 command buttons.
    Word 7 is the cancel button.
-3. A command button puts `D_800C7F40[i]` in the first empty slot and
+3. A command button puts `gButtonCommands[i]` in the first empty slot and
    plays sound 1. Cancel empties the last slot and plays sound 4. These
    are the confirm and cancel sounds of the SM menus (`names.md`,
    `Snd_PlaySe`).
@@ -214,13 +214,13 @@ When the turn time reaches 0, each empty slot gets command 6
 When both players have two commands, the function copies them to
 `gCommands[p][0..1]` (`gCommands` is `0x800EDB68`), adds 1 to the turn count
 `gBattleTurn` (`0x800EEDF0`), and starts phase 4. In mode 1 it also writes a
-row of 12 bytes to a ring of 100 rows at `D_800EDC08` (index `D_800EE0CC`):
+row of 12 bytes to a ring of 100 rows at `gRoundLog` (index `gRoundLogIndex`):
 the clock, both HP values, the two commands of player 1, the range and the
 ATTACKS of both players. **guess**: a log for a debug or replay feature. No
 reader was found in this pass.
 
 In mode 0, for the first two turns, the function draws a help panel with
-an animated cursor (`D_8009E39C`, `D_8009E33C`). **inferred**: it shows
+an animated cursor (`gHelpPanelTexIds`, `gHelpPanelSprites`). **inferred**: it shows
 the buttons. Check: play the first battle of a new game.
 
 ### The commands
@@ -246,9 +246,9 @@ delay. The loop starts with player 2 when player 1 has less HP (raw HP,
 
 1. It computes the HP percentage of the player: `HP * 100 / max HP`.
 2. It sets a mood `gAiMood[p]` (`gAiMood` is `0x800EEE48`) of 0, 1 or 2 from
-   both HP percentages and the thresholds `D_800C7F64`, `D_800C7F6C`,
-   `D_800C7F74`. The threshold row is `D_800EE0C0[0]`, from the opponent
-   table `D_800C908C` (`Battle_Init`). In mode 0 the rule is different: when
+   both HP percentages and the thresholds `gAiBehindGaps`, `gAiLowHpLimits`,
+   `gAiAheadGaps`. The threshold row is `gAiSettings[0]`, from the opponent
+   table `gOpponentAiLevels` (`Battle_Init`). In mode 0 the rule is different: when
    the HP percentage is below 80 or the clock is below 1800, the mood of
    player 1 becomes 0 and the mood of player 2 becomes 1 (`0x800BA7E8`).
 3. It calls `Ai_PickCommands(p, slot, mood)`.
@@ -258,22 +258,22 @@ delay. The loop starts with player 2 when player 1 has less HP (raw HP,
 1. When the other player has no second command yet, it waits, except in
    1 frame of 32 (`rand() & 0x1F`).
 2. It takes `r = rand() & 0x3FF` and walks a row of 6 weights until the
-   sum is more than `r`. The row is in `D_800C7F7C`: by a personality
-   (`D_800EE0C0[p + 1]`, a random 0 to 4 from phase 1), by who has
+   sum is more than `r`. The row is in `gAiCommandWeights`: by a personality
+   (`gAiSettings[p + 1]`, a random 0 to 4 from phase 1), by who has
    ATTACKS left (4 cases), and by the range that it expects (0 to 2).
-   The weights are 16-bit, and the command is `D_800C7F40[i]`.
+   The weights are 16-bit, and the command is `gButtonCommands[i]`.
 3. A forward command lowers the expected range by 1 and a back command
    raises it by 1 (`gBattleState[15]`, one halfword for each player).
 4. It removes some pairs: forward then back, back then forward, back then
    command 3, and command 3 then forward. The second slot is emptied, so
    it is picked again.
 5. Against a human, in mood 0, when the HP percentage of the other
-   player is above the threshold `D_800C8D20[D_800EE0C0[0]]`, and
-   `rand() & 0xFF` is below `D_800C8D18`, the mood becomes 1. The code
+   player is above the threshold `gAiCounterHpLimits[gAiSettings[0]]`, and
+   `rand() & 0xFF` is below `gAiCounterChances`, the mood becomes 1. The code
    does not compare the HP of the two players (the matched C,
    `src/job/vs/800BAF20.c`, round 14).
 6. In mood 1, 2 or 3, after the other player has entered both commands,
-   it picks both slots again from `D_800C82DC`. That table has one row
+   it picks both slots again from `gAiCounterWeights`. That table has one row
    of 6 weights for each mood, ATTACKS case, expected range and **command
    of the other player in the same slot**. In mode 0 the mood is 3 when
    the clock is below 900.
@@ -288,17 +288,17 @@ behind or late in the fight.
 
 - On entry it sets bits `0x1` and `0x2`, selects the camera with
   `Cam_SelectMode(0)`, and keeps each HP in `gFighterStatus[p].unk20`. It
-  also sets `D_8008D660` to the lower of `D_800C8D5C[command]` for the
+  also sets `D_8008D660` to the lower of `gCommandAnimFrames[command]` for the
   two commands of the round.
 - In mode 0 it draws the two commands of the round as icons.
-- At the frame `D_800C8D78[command of the other player]` of the round,
+- At the frame `gCommandDamageFrames[command of the other player]` of the round,
   a pending damage `gPendingDamage[p]` is subtracted from the HP of `p`.
 - When the HP of player 1 is 0 or less: the HP becomes 0, phase 6 starts,
   and the exe byte `D_8008A9B8` is set to 1. For player 2 the byte is
   `D_8008A9BC`. Then bit `0x4000` or `0x8000` is set (see the flag
   table).
-- At the frame `D_800C8DB0[command]` it starts the sequence of the
-  command (`D_800C8DF4`, see "Sequences").
+- At the frame `gCommandFxFrames[command]` it starts the sequence of the
+  command (`gCommandFxSeqs`, see "Sequences").
 - When the clock `gBattleState[0]` is 0 or less at the end of a round,
   phase 6 starts. The player with the more HP wins. The clock starts at
   3600 (`Battle_Init`). `Battle_PlayRound` takes 1 from it at the end of
@@ -336,13 +336,13 @@ player `p`. `o` is the other player.
 
 | Frame | What happens |
 |---|---|
-| 0 | Effect row `t` gets value 1. When `o` uses command 5: value 2 when `o` has charges (`unk2C > 0`), else 4. When `p` has no ATTACKS left: value 3. Sound `D_800C91E8[p]` |
+| 0 | Effect row `t` gets value 1. When `o` uses command 5: value 2 when `o` has charges (`unk2C > 0`), else 4. When `p` has no ATTACKS left: value 3. Sound `gShotSounds[p]` |
 | 13 | Screen flash mode 0, step 16 |
 | 17 | Camera select 1 |
-| 35 | When ATTACKS > 0, subtracts 1 and plays sound `D_800C91E8[(p + 1) * 3 + t]`. Flash mode 3. Camera select 5 |
-| 47 | When `o` did not evade: flash mode 3, camera select 3, 4 and 2. When `o` uses command 5: `gVibration[o] = 2` (`gVibration` is `0x800EDBA8`), one charge of `o` less (and flag `0x40000`), sound `D_800C91E8[15 + p]`. Else sound `D_800C91E8[(p + 3) * 3 + t]` |
+| 35 | When ATTACKS > 0, subtracts 1 and plays sound `gShotSounds[(p + 1) * 3 + t]`. Flash mode 3. Camera select 5 |
+| 47 | When `o` did not evade: flash mode 3, camera select 3, 4 and 2. When `o` uses command 5: `gVibration[o] = 2` (`gVibration` is `0x800EDBA8`), one charge of `o` less (and flag `0x40000`), sound `gShotSounds[15 + p]`. Else sound `gShotSounds[(p + 3) * 3 + t]` |
 | 57 | When `o` does not use command 5: flash mode 1, step 24, from level 255 |
-| 63 | Camera select 5. When flag `0x40000` is set: clears it, sound `D_800C91E8[(p + 1) * 3 + t]` |
+| 63 | Camera select 5. When flag `0x40000` is set: clears it, sound `gShotSounds[(p + 1) * 3 + t]` |
 | 73 | When `o` uses command 5 and `p` uses command 4: flash mode 3 and a sound |
 | 81 | When `o` uses command 5: flash mode 1 |
 | end | When effect row `t` is 0 again: camera select 5, sequence -1, and a flash mode 1 when needed |
@@ -358,11 +358,11 @@ sets both to -1 at the start of each frame. `Battle_PlaySeRequests` (matched)
 plays each one that is not -1 with `Snd_PlaySe`. When the two players
 request the same sound pair of a fixed offset (`a - 0x1C == b - 0x30`),
 it plays only the first. This happens below `0x2D`, or when both dragons
-are the same species and sound class (`D_800C9108[form]`).
+are the same species and sound class (`gFormSoundClasses[form]`).
 
 ## The camera
 
-`gCamView` (exe) is a `GsRVIEW2` (matched exe C, `800139F8.c`):
+`gCamView` (exe) is a `GsRVIEW2` (matched exe C, `80012F08.c`):
 `vpx, vpy, vpz` at 0-8, `vrx, vry, vrz` at `0xC`-`0x14`. The y axis points
 down, so a height is a negative y.
 
@@ -385,14 +385,14 @@ z4) + (z1 - z5)) / 2`.
 | Mode | View |
 |---|---|
 | 0 | Both fighters. Reference at the middle, at the middle height less `0x104`. The orbit distance grows with the gap between them |
-| 1 to 4 | Fighter `!(mode & 1)`. Pitch, yaw and height from `D_800C9120`, `D_800C9134`, `D_800C9148`. Distance 3500 |
+| 1 to 4 | Fighter `!(mode & 1)`. Pitch, yaw and height from `gCamShotPitches`, `gCamShotYaws`, `gCamShotHeights`. Distance 3500 |
 | 5, 6, and 24 or more | Keeps the angle when the arena turns: the yaw (`gBattleState[5]`) follows `gModelRots[2].vy` (`gModelRots` is `0x80092028`) |
 | 7, 17 | As mode 0, with a fixed height (`-0x2B2`, `-0x104`) |
 | 8, 9 | One time: fighter `mode & 1`, at the height of `gModelHitPos[f]` (`gModelHitPos` is `0x8008C8A0`). Distance 3500 |
 | 10 | Turns around the arena: the view is at the center, 2000 high. The reference goes around a circle of radius 3000, 8 units each frame |
 | 11 | No change. Another function sets the view (the intro uses this) |
 | 12 | No change |
-| 13, 14 | One time: a view from the child coordinate `mode - 9`, toward the coordinate in `D_800C915C` |
+| 13, 14 | One time: a view from the child coordinate `mode - 9`, toward the coordinate in `gCamEvadeTargets` |
 | 15, 16 | Distance 3500, then the orbit |
 | 18, 19 | Fighter `mode & 1`. The height follows the animation (`+0x80` table of the model block) |
 | 20, 21 | Fighter `mode & 1` |
@@ -445,7 +445,7 @@ part.
 2. Strips of a panorama (`Battle_DrawArenaStrip` (`0x800C4318`), matched): 4
    quads of 256 pixels for each strip, with an x offset that follows the
    camera. The arena number `gArenaId` selects extra strips for some arenas.
-3. Two more quads with heights from `D_800C9198`.
+3. Two more quads with heights from `gArenaTopStripUs`.
 
 **inferred**: the strips are the far background (sky and hills).
 
@@ -453,7 +453,7 @@ part.
 
 `Hud_Draw` draws the HUD when bit `0x80` is set. Read in part. It
 uses texture slots 0 to 6 and draws numbers with `Hud_DrawNumber`
-(matched: one sprite for each digit, font rows `D_8009E4F8`).
+(matched: one sprite for each digit, font rows `gHudDigitSprites`).
 
 - In phases 3 and 7 it draws the four command slots. An empty slot is
   dimmer.
@@ -461,7 +461,7 @@ uses texture slots 0 to 6 and draws numbers with `Hud_DrawNumber`
   blinks, faster as the time goes down: every 10 frames, every 5, then
   every 2 or every frame.
 - The damage values `gPendingDamage` (`0x800EDB38`) and `D_800EDB3C` when
-  bits `0x800` and `0x1000` are set (`D_800C8DCC`).
+  bits `0x800` and `0x1000` are set (`gDamageShownBits`).
 - More with the detail bits `0x8` and `0x10`.
 
 ## Effect 27
@@ -474,7 +474,7 @@ It is the effect of a critical hit. `Fx_StartEffects` (`0x8009E698`) sets
 the halfword of the target at frame 10 of a weapon attack, when the attack
 is critical (row 3 is 3) and the target did not evade (read 2026-12-21).
 
-- When the value is more than 0, it resets the frame `D_800C9328[p]` and
+- When the value is more than 0, it resets the frame `gCriticalArcsFrame[p]` and
   sets the value to -1. So a positive value starts the effect.
 - It puts the coordinate of `gFighterModels[p]` (320-byte rows) at the
   point `gModelHitPos[p]` of the fighter, and gets the screen matrix.
@@ -608,7 +608,7 @@ fields in field order.
   gFxAction[6][2]`, `s16 D_800EB870[2]`, `s32 gCommands[2][2]`, `s32
   gBattleRound` (`gBattleRound` is `0x800EDB78`), `Struct_800EE5B8
   gFighterStats[2]` (64 bytes: `unk0`, `unk4`, `unk2C`), `s32 gSeRequest[2]`,
-  `s32 D_800C91E8[][3]` (round 14: the second dimension is necessary for the
+  `s32 gShotSounds[][3]` (round 14: the second dimension is necessary for the
   match), `s32 gFlashMode`, `gFlashStep`, `gFlashLevel`, `gBattleFlags`,
   `s32 gEvadeBits[2]`, `Pair gVibration[2]`.
 - The code reloads `gFxSeqFighter` for each block. Index the globals with
@@ -621,7 +621,7 @@ fields in field order.
 
 Matched in round 14 (`src/job/vs/800B98B4.c`). Two corrections from the
 match: the header words at `0x801B1000` are not symbols, because the C
-reads them through a pointer. `D_800C7988` and `gBattleDragonFiles` are tables
+reads them through a pointer. `gFighterSoundBanks` and `gBattleDragonFiles` are tables
 with rows of 11 entries. Each file loop is
 `while (n > 0) { p++; ...; n--; }`.
 
@@ -635,8 +635,8 @@ with rows of 11 entries. Each file loop is
   `Tex_Load` (6).
 - Globals: `gBattleSetup` as `s16[]` (indexes 1, 3, 4, 5), the record base
   `gSave` (offsets `0x39C`, `0x39E`, `0x38F`, `0x395` and `+0x1000`
-  for player 2), `s32 *D_800C7988[]`, `char *gBattleDragonFiles[]`, `char
-  *gArenaFiles[]`, `s32 D_800C7970[4]`, `s32 D_800C7980[2]`, `s32
+  for player 2), `s32 *gFighterSoundBanks[]`, `char *gBattleDragonFiles[]`, `char
+  *gArenaFiles[]`, `s32 gWeaponModelData[4]`, `s32 gReflectorModelData[2]`, `s32
   gArenaId`, and `D_801B1000`, `D_801B1004`, `D_801B1008` (the file
   header words, used as symbols).
 - The record offsets are written as a multiply by `0x82` (`(i << 6) + i`,
@@ -667,9 +667,9 @@ the same code.
   asm uses `%lo(gCamView)` and the field symbol where it does not),
   `GsCOORDINATE2 gModelCoords[]` and `D_80091F38` (entry 4), `s16
   D_8009203A`, `Struct_800EDBE0 gCamOrbit` and `D_800EDBEC`, `s32
-  D_800EDB88`, `s32 D_800EEE4C`, `SVECTOR gModelHitPos[]`, and four `s32`
-  tables `D_800C9120`, `D_800C9134`, `D_800C9148`, `D_800C915C`,
-  `D_800C9164`.
+  D_800EDB88`, `s32 gCamLastArenaYaw`, `SVECTOR gModelHitPos[]`, and four `s32`
+  tables `gCamShotPitches`, `gCamShotYaws`, `gCamShotHeights`, `gCamEvadeTargets`,
+  `gCamEvadeOffsets`.
 - Look-alikes: `Cam_ApplyOrbit`, `Cam_SelectMode`, `Battle_ClipFloorToHorizon`.
 
 ### `Battle_EnterCommands` (phase 3)
@@ -681,11 +681,11 @@ the same code.
   `GsSortFastSprite` (6), `Ai_PickCommands`.
 - The CPU loop starts with `s0 = HP0 < HP1` and ends with `s0 ^= 1`.
 - Globals: `Pair gCommandInput[2]`, `gFighterStatus` (36-byte rows),
-  `gFighterStats` (64-byte rows), `s16 gAiMood[2]`, `s16 D_800EE0C0[3]`, `u8
-  D_800C7F64[]`, `D_800C7F6C[]`, `D_800C7F74[]`, `s32 D_800C7EC0[][8]`, `s32
-  D_800C7F40[7]`, `s32 D_800C7F5C[2]`, the option bytes `gOptions`
+  `gFighterStats` (64-byte rows), `s16 gAiMood[2]`, `s16 gAiSettings[3]`, `u8
+  gAiBehindGaps[]`, `gAiLowHpLimits[]`, `gAiAheadGaps[]`, `s32 gCommandButtons[][8]`, `s32
+  gButtonCommands[7]`, `s32 gPadControlBits[2]`, the option bytes `gOptions`
   (`0x80088690`), `D_80088694`, `D_80088695`, and a 12-byte log row at
-  `D_800EDC08`.
+  `gRoundLog`.
 - Look-alike: `Battle_ResolveRound` for the phase entry.
 
 ### `Ai_PickCommands` (CPU)
@@ -694,8 +694,8 @@ the same code.
   arguments: player, slot, mood.
 - The expected range is a `u16` read from `D_8008D64C >> (p * 16)` and
   clamped to 0..2 as `s16`.
-- Tables: `u16 D_800C7F7C[6][4][3][6]`, `u16 D_800C82DC[3][4][3][6][6]`,
-  `s32 D_800C8CFC[7]`, `u8 D_800C8D18[]`, `u8 D_800C8D20[]`.
+- Tables: `u16 gAiCommandWeights[6][4][3][6]`, `u16 gAiCounterWeights[3][4][3][6][6]`,
+  `s32 gAiRangeSteps[7]`, `u8 gAiCounterChances[]`, `u8 gAiCounterHpLimits[]`.
 
 ### `Battle_PlayRound` (phase 5)
 
@@ -703,9 +703,9 @@ the same code.
 - 574 instructions. Frame `0x38`. Saves `ra`, `fp`, `s0`-`s7`.
 - Callees: `Tex_SetSprite`, `GsSortFastSprite`, `rand` (`0x80049D70`, 2),
   `Cam_SelectMode`, `Battle_UpdateEvade` (`0x800C4508`), `Fighter_SetAnim` (2).
-- Tables by command: `s32 D_800C8D5C[]`, `D_800C8D78[]`, `D_800C8D94[]`,
-  `D_800C8DB0[]`, `s16 D_800C8DF4[]`, and `D_800C8DDC`, `D_800C8DE4`,
-  `D_800C8DEC` by player.
+- Tables by command: `s32 gCommandAnimFrames[]`, `gCommandDamageFrames[]`, `gCommandVibrations[]`,
+  `gCommandFxFrames[]`, `s16 gCommandFxSeqs[]`, and `gHitAnims`, `gStrikeAnims`,
+  `gWaitSounds` by player.
 
 ### `Hud_Draw` (HUD)
 

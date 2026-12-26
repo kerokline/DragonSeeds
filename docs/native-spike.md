@@ -133,7 +133,7 @@ One symbol can be in more than one row:
 |---|---|---|---|
 | Struct against a plain type | 88 | 87 | `gPanelQuitFlags` |
 | Pointer to another type | 48 | 47 | `gMdecStatusReg` |
-| Signed against unsigned | 43 | 43 | `D_800B13C8` |
+| Signed against unsigned | 43 | 43 | `gMdecQuantPacket` |
 | Struct against another struct | 39 | 39 | `gWeaponStats` |
 | Array against one object, or other bounds | 31 | 29 | `D_800A8518` |
 | Integer of another width | 20 | 20 | `gSave` |

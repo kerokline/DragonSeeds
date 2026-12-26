@@ -33,28 +33,28 @@ void Battle_ClipFloorToHorizon(void) {
         a = 120;
     }
     gBattleState[7] = a;
-    D_800EF0F0.x = 0;
+    gClipRect.x = 0;
 #ifdef VERSION_JP
     /* REFACTOR(view): a cast without const: with const, JP moves the load. */
-    D_800EF0F0.y = *(u16 *)&D_8009D778[gActiveBuffer][0] + a + 120;
+    gClipRect.y = *(u16 *)&gScreenBufferTops[gActiveBuffer][0] + a + 120;
 #endif
-    D_800EF0F0.w = 320;
-    D_800EF0F0.h = 120 - a;
+    gClipRect.w = 320;
+    gClipRect.h = 120 - a;
 #ifndef VERSION_JP
-    D_800EF0F0.y = D_8009D778[gActiveBuffer][0] + a + 120;
+    gClipRect.y = gScreenBufferTops[gActiveBuffer][0] + a + 120;
 #endif
-    SetDrawArea(&D_800EF0D0[gActiveBuffer], &D_800EF0F0);
-    AddPrim((u32 *)gOt0[gActiveBuffer].org + gOt2Point + 1, &D_800EF0D0[gActiveBuffer]);
-    D_800EF0F0.x = 0;
+    SetDrawArea(&gHorizonClipPrims[gActiveBuffer], &gClipRect);
+    AddPrim((u32 *)gOt0[gActiveBuffer].org + gOt2Point + 1, &gHorizonClipPrims[gActiveBuffer]);
+    gClipRect.x = 0;
 #ifdef VERSION_JP
     /* REFACTOR(view): a cast without const: with const, JP moves the load. */
-    D_800EF0F0.y = *(u16 *)&D_8009D778[gActiveBuffer][0];
+    gClipRect.y = *(u16 *)&gScreenBufferTops[gActiveBuffer][0];
 #endif
-    D_800EF0F0.w = 320;
-    D_800EF0F0.h = 240;
+    gClipRect.w = 320;
+    gClipRect.h = 240;
 #ifndef VERSION_JP
-    D_800EF0F0.y = D_8009D778[gActiveBuffer][0];
+    gClipRect.y = gScreenBufferTops[gActiveBuffer][0];
 #endif
-    SetDrawArea(&D_800FB9E8[gActiveBuffer], &D_800EF0F0);
-    AddPrim((u32 *)gOt0[gActiveBuffer].org + gOt2Point - 1, &D_800FB9E8[gActiveBuffer]);
+    SetDrawArea(&gScreenClipPrims[gActiveBuffer], &gClipRect);
+    AddPrim((u32 *)gOt0[gActiveBuffer].org + gOt2Point - 1, &gScreenClipPrims[gActiveBuffer]);
 }

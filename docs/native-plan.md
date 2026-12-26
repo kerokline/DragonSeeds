@@ -277,7 +277,7 @@ cmake --build build/native/gcc
   work is one struct now, `LzssWork` at `gLzssWork` (US `0x8008AA98`, JP
   `0x80092160`). A host test decoded 200 invented streams with the
   sanitizers, with 0 differences.
-- **`D_800C4750`** (VS, US `0x800C4750`, JP `0x800C2878`) is one `MATRIX` of
+- **`gZeroTransMatrix`** (VS, US `0x800C4750`, JP `0x800C2878`) is one `MATRIX` of
   0x20 bytes. It was a `VECTOR` and an object of unknown type.
   `SetTransMatrix` reads offsets 0x14 to 0x1C of it (US library asm,
   `psyq/libgte/mtx_12.s`).
@@ -309,7 +309,7 @@ cmake --build build/native/gcc
   (`src/main/80016B78.c`) does not end when `D_8008BAAD` is 1 and a stop flag
   is set: its clear loop saves the wrong counter. No C calls the function.
   Read from the C, not measured.
-- **A second one.** The backward copy of `Mem_Move` (`src/main/80016A44.c`) does
+- **A second one.** The backward copy of `Mem_Move` (`src/main/800158AC.c`) does
   not end, because its counter is unsigned and the test is `i >= 0`. No C calls
   the function, so it has no host form. Read from the C, not measured.
 - Not done: the check of the 17 struct types that have another size on
@@ -515,7 +515,7 @@ ctest --test-dir build/native/gcc -R picture
   `-DRECORDS=<folder>`.
 - **An object that was too small.** `D_800972D8` had the type `RECT` (8 bytes), and
   `PutDispEnv` reads and writes 0x14 bytes there. On a host that write goes into
-  the next object. The type is `DISPENV` now, and `src/main/80015520.c` still
+  the next object. The type is `DISPENV` now, and `src/main/80015388.c` still
   matches on both discs.
 - **Tests.** `picture-test` also has a check with invented values and three stops.
   All pass with GCC and clang in WSL and with clang on Windows, for both discs.
@@ -666,7 +666,7 @@ python3 tools/native/gpulog.py build/native/movie-us.txt build/native/gpu-us.log
 | US | 22 | 139 | 4 | 0 |
 | JP | 22 | 139 | 2 | 0 |
 
-- `Movie_Start` finds its file by a name in the data of DM (`D_8009DD0C`). The program
+- `Movie_Start` finds its file by a name in the data of DM (`gMovieFile`). The program
   comes to `DecDCTReset` only if that name is correct. So DM runs with its data.
 - `image_sha1` agrees with the SHA-1 of the file on the disc for the seven overlays of each
   disc.
@@ -689,7 +689,7 @@ build/native/gcc/movie-test us frames <folder> <cue>
 ```
 
 - The program plays the movie to its end. It stops at `GetTPage`, which
-  `Load_DrawNowLoading` calls (`src/main/80014A8C.c`). 13 more library functions are
+  `Load_DrawNowLoading` calls (`src/main/80012F08.c`). 13 more library functions are
   complete, and 57 stop now. On JP no button ends the movie, so the program cannot come to
   the title without it.
 - **The file.** `AV/J_BF.STR` is the only movie file, with the same SHA-1 on both discs. It
@@ -1014,8 +1014,7 @@ build/native/gcc/dragon-seeds --window --data build/us/native/data --disc <cue>
   and the docs. These are small changes. Give each part its own worktree, and let one person
   or one session join them.
 - The BIOS functions `lseek`, `read`, `write` and `close` are not part of the memory card.
-  Their users are the file reads from a development host (`src/main/80015DB8.c`,
-  `80016234.c`) and the screenshot (`80017F34.c`).
+  Their users are the file reads from a development host (`src/main/800158AC.c`) and the screenshot (`80017F34.c`).
 
 #### The 3D functions, and the battles (done 2026-12-23, US and JP)
 
@@ -1439,7 +1438,7 @@ python3 tools/native/state.py build/native/demo-us.nat build/native/demo-us.emu
 
 - The two demo runs also have 0 such objects with GCC and with clang in WSL.
 - **A difference that the GPU words do not show.** Effect 3 of `JOB/VS.X` `0x8009FCE0` reads the
-  entry -1 of `D_800C6944` for a point that is dead. The PS1 and a host have different bytes
+  entry -1 of `gWaitPartSpeedScales` for a point that is dead. The PS1 and a host have different bytes
   there, so the dead points move differently. The game does not draw them.
   [`DIVERGENCE.md`](DIVERGENCE.md) has it.
 - **The filler objects of the BSS** (`gUnused_*`) are in the compare. They agree in all runs.
@@ -1602,12 +1601,12 @@ needs the card of `--player 11` in slot 2. The first lines of each input file gi
 - **Two reads past the end of a table** can give another result on a host. The sanitizers found
   them: `DLG_NEXT_PAGE` (the forest, US) and `SHOT_LARGE_*` (a large shot of a battle).
   [`DIVERGENCE.md`](DIVERGENCE.md), section 2, has them. The PS1 build still matches.
-- **One new rule in `state.py`.** The effect memory of VS (`D_800CB870`) can hold `POLY_GT3`
+- **One new rule in `state.py`.** The effect memory of VS (`gFxPrimPool`) can hold `POLY_GT3`
   packets, so the tool now knows their links. The test `state-compare` has cases for it.
 - **One new row in `state_expected.txt`**: one more byte after the zero of a file name of 16
   letters, in the directory of the card in slot 2.
 - **The other reports of the sanitizers** are known, or they stay inside the same table:
-  `800B4E2C.c:224`, `800A6804.c:196`, and `8009FCE0.c` (`D_800C5A8C`).
+  `800B4E2C.c:224`, `800A6804.c:196`, and `8009FCE0.c` (`gShotTrailPaths`).
 - **All older runs** give the same results with the new program. All 91 tests pass with GCC and
   clang in WSL, and all 95 on Windows, for the two discs. `make` gives the retail bytes for all 8
   images of each disc.

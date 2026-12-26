@@ -49,7 +49,7 @@ SCRATCHPAD, SCRATCHPAD_SIZE = 0x1F800000, 0x400
 FIXED = 0x8010B000          # RAM_START in native/platform/ps1_addr.c
 NO_ADDRESS = 0xBAD0BAD0     # STATE_NO_ADDRESS in native/platform/state_file.h
 PACKETS = "D_8005B2F8"      # the packet areas of the two frame buffers
-POOL = "D_800CB870"         # the memory of the effects in VS, for packets of these types:
+POOL = "gFxPrimPool"         # the memory of the effects in VS, for packets of these types:
 # words after the tag -> codes: POLY_FT3, FT4, GT3 and GT4
 POOL_CODES = {7: (0x24,), 9: (0x2C, 0x34), 12: (0x3C,)}
 MOST_PACKET_WORDS = 16

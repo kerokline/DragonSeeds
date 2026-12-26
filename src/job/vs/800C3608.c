@@ -22,7 +22,7 @@ void Fx_SeqSpecial(void) {
             gFxAction[m][gFxSeqFighter] = 3;
         }
         D_800EB870[gFxSeqFighter] = 0;
-        gSeRequest[gFxSeqFighter] = D_800C91E8[0][gFxSeqFighter];
+        gSeRequest[gFxSeqFighter] = gShotSounds[0][gFxSeqFighter];
     }
     if (gFxFrame[gFxSeqFighter] == 0xD) {
         gFlashMode = 0;
@@ -34,7 +34,7 @@ void Fx_SeqSpecial(void) {
     if (gFxFrame[gFxSeqFighter] == 0x23) {
         if (gFighterStats[gFxSeqFighter].unk4 > 0) {
             gFighterStats[gFxSeqFighter].unk4--;
-            gSeRequest[gFxSeqFighter] = D_800C91E8[gFxSeqFighter + 1][gFighterStats[gFxSeqFighter].unk0];
+            gSeRequest[gFxSeqFighter] = gShotSounds[gFxSeqFighter + 1][gFighterStats[gFxSeqFighter].unk0];
         }
         gFlashMode = 3;
         gFlashStep = 0x80;
@@ -54,9 +54,9 @@ void Fx_SeqSpecial(void) {
                 gFighterStats[gFxSeqFighter ^ 1].unk2C--;
                 gBattleFlags |= 0x40000;
             }
-            gSeRequest[gFxSeqFighter] = D_800C91E8[5][gFxSeqFighter];
+            gSeRequest[gFxSeqFighter] = gShotSounds[5][gFxSeqFighter];
         } else {
-            gSeRequest[gFxSeqFighter] = D_800C91E8[gFxSeqFighter + 3][gFighterStats[gFxSeqFighter].unk0];
+            gSeRequest[gFxSeqFighter] = gShotSounds[gFxSeqFighter + 3][gFighterStats[gFxSeqFighter].unk0];
         }
     }
     if (gFxFrame[gFxSeqFighter] == 0x39) {
@@ -70,7 +70,7 @@ void Fx_SeqSpecial(void) {
         Cam_SelectMode(5);
         if (gBattleFlags & 0x40000) {
             gBattleFlags &= ~0x40000;
-            gSeRequest[gFxSeqFighter] = D_800C91E8[gFxSeqFighter + 1][gFighterStats[gFxSeqFighter].unk0];
+            gSeRequest[gFxSeqFighter] = gShotSounds[gFxSeqFighter + 1][gFighterStats[gFxSeqFighter].unk0];
         }
     }
     if (gFxFrame[gFxSeqFighter] == 0x49) {
@@ -78,7 +78,7 @@ void Fx_SeqSpecial(void) {
             gFlashMode = 3;
             gFlashStep = 0x80;
             gFlashLevel = 0;
-            gSeRequest[gFxSeqFighter] = D_800C91E8[gFxSeqFighter + 3][gFighterStats[gFxSeqFighter].unk0];
+            gSeRequest[gFxSeqFighter] = gShotSounds[gFxSeqFighter + 3][gFighterStats[gFxSeqFighter].unk0];
         }
     }
     if (gFxFrame[gFxSeqFighter] == 0x51) {

@@ -940,8 +940,8 @@ name now, on both discs.
 |---|---|---|---|---|
 | VS | `Battle_RunFrame` | `0x800B9644` | `0x800B7810` | read: does one frame of a battle. It sets the phase from the pads and the pause, calls `gBattlePhaseFuncs[gBattlePhase]`, then the draw functions. The five battle states of the exe call it, and no VS code does |
 | SM | `Sprite_Init` | `0x800D6FCC` | `0x800D3F34` | read: fills one `GsSPRITE` with the attribute, texture page, `u`, `v` and CLUT position of its arguments. It sets the colour to `0x80`, the scale to 1 and the rotation to 0. `Sprite_Set` (exe) fills an entry of `gSprites` |
-| DM | `Unused_CallStub` | `0x800A8A34` | `0x800A6468` | read: calls `D_800B13C0[D_800C287E]`. The two entries of the table are empty functions. No caller was found |
-| DM | `Unused_800A717C`, `Unused_800A7184` | `0x800A717C`, `0x800A7184` | `0x800A64A8`, `0x800A64B0` | read: empty. The table `D_800B13C0` of one disc has two of the four empty functions of this row and the next one |
+| DM | `Unused_CallStub` | `0x800A8A34` | `0x800A6468` | read: calls `gUnused_StubFuncs[gUnused_StubIndex]`. The two entries of the table are empty functions. No caller was found |
+| DM | `Unused_800A717C`, `Unused_800A7184` | `0x800A717C`, `0x800A7184` | `0x800A64A8`, `0x800A64B0` | read: empty. The table `gUnused_StubFuncs` of one disc has two of the four empty functions of this row and the next one |
 | DM | `Unused_800A8A74`, `Unused_800A8A7C` | `0x800A8A74`, `0x800A8A7C` | `0x8009C5B4`, `0x800A37A8` | read: empty, as the row above |
 | DM | `Unused_800A7134` | `0x800A7134` | `0x800A5180` | read: empty, with no caller |
 | CM | `Unused_800A198C`, `Unused_800A1AF8` | `0x800A198C`, `0x800A1AF8` | `0x8009F9AC`, `0x8009F9B4` | read: empty, with no caller |
@@ -1071,7 +1071,7 @@ These 15 objects keep the splat name:
 | Image | Object | Why |
 |---|---|---|
 | exe | `D_80092150`, `D_800863AC` | Each is a second name for a member of a struct ([`refactor-targets.md`](refactor-targets.md)). Remove it. Do not give it a name |
-| CM, TM, VM, VS | `D_8009D718` | It is the first address of each overlay, so each one has another object there |
+| CM, TM, VM | `D_8009D718` | It is the first address of each overlay, so each one has another object there |
 | SM | `D_8010D230` | Each scene uses these words for its own purpose |
 | SM | `D_8010DBC0`, `D_8010DC50`, `D_8010DDA0`, `D_8010DDF0`, `D_8010DE60`, `D_8010DEA8`, `D_8010DF18` | The two training games use these sprites for different pictures |
 | SM | `D_8010DB48`, `D_8010DAF8` | The shops, the Clone Lab and, for the first one, the ending use these sprites for different pictures |
@@ -1184,7 +1184,7 @@ and that has evidence. The data files take their names from the C, so the names 
 | `gBreedRefusedPhrases` | `JOB/SM.X` | JP `0x8009C924` | read: JP only. 365 phrase numbers. If the phrase of the player is one of them, `Breed_PhraseSelect` of JP asks again |
 | `gPauseItemRects` | exe | `0x80051890` | read: place and size of the pause menu items |
 | `gPauseConfirmRects` | exe | `0x800518C0` | read: place and size of the parts of the confirm question of the pause menu |
-| `gScreenSizes` | exe | `0x80051910` | read: width and height of a screen mode. `8001365C.c` uses entry 1 |
+| `gScreenSizes` | exe | `0x80051910` | read: width and height of a screen mode. `Gfx_InitDisplay` uses entry 1 |
 | `gDragonFiles` | exe | `0x80051F1C` | read: the file names that `Model_LoadDragon` gives to `File_Load` |
 | `gNurseryBoostTexts` | `JOB/SM.X` | `0x80107134` | read: the text of the nursery boost under the cursor |
 
@@ -1531,9 +1531,653 @@ The other addresses are in `JOB/SM.X`.
 
 ### Not named yet
 
-- `JOB/VS.X` (about 475 unnamed objects), `JOB/DM.X` (141), `JOB/VM.X` (60), `JOB/TM.X` (52), `JOB/CM.X` (25) and `JOB/O1.X` (6). The counts are `D_` names in the C files.
+- `JOB/VM.X` (60 unnamed objects), `JOB/TM.X` (52), `JOB/CM.X` (25) and `JOB/O1.X` (6). The counts are `D_` names in the C files.
+- `JOB/VS.X` (132) and `JOB/DM.X` (31) have only objects with no clear role ("Objects of VS and DM that keep the splat name"). The counts include the 49 and 15 objects that only JP has.
 - In `JOB/SM.X`: about 670 objects remain. About 410 are single text lines that only a pointer table reads. A name for the pointer table is sufficient for them.
 - The mini-game tables of `JOB/SM.X`, except the flame frames.
+
+## Names of the VS and DM pass
+
+Status: **read** 2026-12-26 from the matched C, which is one source for the two discs, so a name has
+the same role on both. "measured" means that the US image was read too. No name was checked in the
+running game. After the renames, `make` and `make VERSION=jp` rebuild all 16 images to their retail
+SHA-1.
+
+The pass gave a name to 496 objects: 377 in `JOB/VS.X` and 119 in `JOB/DM.X`. "none" in a disc
+column means that the object is not on that disc, or that its code does not read it. The number of
+an effect is its row in `gFxAction` ([`battle-systems.md`](battle-systems.md)).
+
+### JOB/VS.X
+
+Shared by the effects:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gFxVerts` | `0x800EB8F8` | `0x800E99B8` | read: `Fx_DrawFighterEffects` and the mesh functions write the points of one polygon or mesh here, and give them to the GTE |
+| VS | `gFxBufferSet` | `0x800EC322` | `0x800EA40A` | read: `gActiveBuffer + fighter * 2`: the index of each primitive table of the effects |
+| VS | `gFxActionDone` | `0x800EC6F8` | `0x800EA800` | read: one word for each row of `gFxAction`: 0 when the action starts and 1 when it ends |
+| VS | `gFxPrimPool` | `0x800CB870` | `0x800C9928` | read: `Fx_BuildPrims` sets `gFxPrimAlloc` to its start, and gives parts of it to the primitive tables |
+| VS | `gFxSeqFunc` | `0x800EE0C8` | `0x800EB604` | read: the function that runs the current effect sequence step: read from `gFxSeqFuncs` and called at once |
+
+The shot of a fighter: effects 1, 4 and 5:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gShotStartPos` | `0x800EDB08` | `0x800F9AE0` | read: effect 1 and `Fx_DrawShotLarge` copy `gModelShotPos` here at frame 0. A reflected shot writes the place of the reflector |
+| VS | `gShotLength` | `0x800ECA40` | `0x800EAB98` | read: the frames of the flight: 13 for a normal shot and 10 for a reflected one |
+| VS | `gShotHitFrame` | `0x800ED678` | `0x800ECA68` | read: the count of frames after the shot arrives. It is the index of the scale tables of the hit |
+| VS | `gShotReturning` | `0x800EDB00` | `0x800F9AB8` | read: 0 at the start of a shot, and 1 after the reflector sends it back |
+| VS | `gShotReturnFrame` | `0x800EC6F4` | `0x800EA7F0` | read: the frame count of the way back |
+| VS | `gShotReturnHitFrame` | `0x800ED660` | `0x800EC9F8` | read: the count of frames after the way back ends |
+| VS | `gFireShotPos` | `0x800ECF80` | `0x800EB118` | read: the place of the Fire shot in this frame |
+| VS | `gFireShotSteps` | `0x800EBC18` | `0x800E9CD8` | read: the age of each part of the trail of the Fire shot |
+| VS | `gFireShotAnglesX` | `0x800EBE08` | `0x800E9EC8` | read: effect 1, 4 or 5 makes the X offset of each part of the trail from this angle. `Fx_ResetState` sets steps of 1024 |
+| VS | `gFireShotAnglesY` | `0x800EC898` | `0x800EA9B8` | read: the same for the Y offset. `Fx_ResetState` sets steps of 128, and each frame adds `0x50` |
+| VS | `gFireShotCorePrims` | `0x800ED740` | `0x800ECDE0` | read: `Fx_InitFireShotCore` fills these polygons, and effect 1 draws them |
+| VS | `gFireShotCoreStep` | `0x800ED798` | `0x800ECE40` | read: a counter. Its low 3 bits select the picture of the core |
+| VS | `gFireShotPrims` | `0x800ED720` | `0x800ECDC0` | read: `Fx_InitFireShotParts` fills these polygons. Effect 1 draws the trail with them, and effect 9 uses the second picture |
+| VS | `gShotModelRot` | `0x800ED020` | `0x800EB6C0` | read: the angles that turn the mesh of the shot. The Z angle grows by `0xB4` in each frame |
+| VS | `gShotMediumPrims` | `0x800ED010` | `0x800EB6B0` | read: `Fx_InitShotPartsMedium` fills these polygons for size class 1 |
+| VS | `gShotMediumPictureCount` | `0x800ECBD2` | `0x800EAD52` | read: `Fx_InitShotPartsMedium` reads it from the effect file: the count of the pictures |
+| VS | `gShotTrailPaths` | `0x800C5A8C` | `0x800C3BB4` | read: three values (x, y, z) for each step and each part of the trail. Effects 1, 4 and 5 read it |
+| VS | `gShotTrailSizes` | `0x800C689C` | `0x800C49C4` | read: the size of each part of the trail, before the perspective division |
+| VS | `gShotTrailDepths` | `0x800C4ACC` | `0x800C2BF4` | read: the distance along the path for each step, for the Fire and the Aqua shot |
+| VS | `gStormShotTrailDepths` | `0x800C4AF4` | `0x800C2C1C` | read: the same for the Storm shot |
+| VS | `gShotHitScaleXy` | `0x800C4C20` | `0x800C2D48` | read: the X and Y scale of the mesh, by size class and `gShotHitFrame` |
+| VS | `gShotHitScaleZ` | `0x800C4BDC` | `0x800C2D04` | read: the Z scale of the mesh, by the same indexes |
+| VS | `gShotHitOffsets` | `0x800C4C64` | `0x800C2D8C` | read: the distance that the mesh moves on Z, by hit frame |
+| VS | `gAquaShotPos` | `0x800EC1E8` | `0x800EA2D0` | read: the place of the Aqua shot in this frame |
+| VS | `gAquaShotStartPos` | `0x800ED650` | `0x800EC9E8` | read: the place where the Aqua shot starts |
+| VS | `gAquaShotFrame` | `0x800ED00C` | `0x800EB6AC` | read: the frame count of the Aqua shot. 0 starts it |
+| VS | `gAquaShotHitFrame` | `0x800EDAF0` | `0x800F9A80` | read: the count of frames after the Aqua shot arrives |
+| VS | `gAquaShotLength` | `0x800ED648` | `0x800EC9D8` | read: the frames of the flight of the Aqua shot |
+| VS | `gAquaShotReturning` | `0x800ED008` | `0x800EB6A8` | read: 1 after the reflector sends the Aqua shot back |
+| VS | `gAquaShotReturnFrame` | `0x800EBEAC` | `0x800E9F7C` | read: the frame count of the way back |
+| VS | `gAquaShotReturnHitFrame` | `0x800EDAE4` | `0x800EE60C` | read: the count of frames after the way back ends |
+| VS | `gAquaShotSteps` | `0x800ED3B8` | `0x800EBBE8` | read: the age of each part of the trail, for size class 0 |
+| VS | `gAquaShotMediumSteps` | `0x800EC938` | `0x800EAA58` | read: the age of each part of the trail, for the other size classes |
+| VS | `gAquaShotAnglesX` | `0x800EC9A0` | `0x800EAAD0` | read: effect 1, 4 or 5 makes the X offset of each part of the trail from this angle. `Fx_ResetState` sets steps of 1024 |
+| VS | `gAquaShotAnglesY` | `0x800EC068` | `0x800EA138` | read: the same for the Y offset. `Fx_ResetState` sets steps of 128, and each frame adds `0x50` |
+| VS | `gAquaShotPrims` | `0x800ED778` | `0x800ECE20` | read: `Fx_InitAquaShotParts` fills these polygons |
+| VS | `gStormShotPos` | `0x800EC248` | `0x800EA330` | read: the place of the Storm shot in this frame |
+| VS | `gStormShotStartPos` | `0x800ED668` | `0x800ECA58` | read: the place where the Storm shot starts |
+| VS | `gStormShotFrame` | `0x800ED580` | `0x800EBDB0` | read: the frame count of the Storm shot. 0 starts it |
+| VS | `gStormShotHitFrame` | `0x800EDAF4` | `0x800F9A84` | read: the count of frames after the Storm shot arrives |
+| VS | `gStormShotLength` | `0x800ED64C` | `0x800EC9E0` | read: the frames of the flight of the Storm shot |
+| VS | `gStormShotReturning` | `0x800ED4BC` | `0x800EBCEC` | read: 1 after the reflector sends the Storm shot back |
+| VS | `gStormShotReturnFrame` | `0x800EC054` | `0x800EA124` | read: the frame count of the way back |
+| VS | `gStormShotReturnHitFrame` | `0x800EDAE8` | `0x800F9A78` | read: the count of frames after the way back ends |
+| VS | `gStormShotSteps` | `0x800EC258` | `0x800EA340` | read: the age of each part of the trail, for size class 0 |
+| VS | `gStormShotMediumSteps` | `0x800ED350` | `0x800EB9F0` | read: the age of each part of the trail, for the other size classes |
+| VS | `gStormShotAnglesX` | `0x800ED4C0` | `0x800EBCF0` | read: effect 1, 4 or 5 makes the X offset of each part of the trail from this angle. `Fx_ResetState` sets steps of 1024 |
+| VS | `gStormShotAnglesY` | `0x800EC738` | `0x800EA840` | read: the same for the Y offset. `Fx_ResetState` sets steps of 128, and each frame adds `0x50` |
+| VS | `gStormShotPrims` | `0x800ED750` | `0x800ECDF8` | read: `Fx_InitStormShotParts` fills these polygons |
+| VS | `gStormArcPicture` | `0x800ECA38` | `0x800EAB80` | read: a counter from 0 to 4. With `gStormArcPhases` it selects the picture of each arc |
+| VS | `gStormArcAngles` | `0x800ED598` | `0x800EBDC8` | read: the angle of each arc around the Storm shot |
+| VS | `gStormArcPhases` | `0x800ED480` | `0x800EBCB0` | read: `Fx_InitStormShotArcs` gives each arc its first picture here |
+| VS | `gStormArcPrims` | `0x800ECF98` | `0x800EB608` | read: `Fx_InitStormShotArcs` fills these polygons |
+| VS | `gStormArcShapesMedium` | `0x8009D718` | `0x8009BB38` | read: the points of the arcs, for the size classes that are not 0 |
+| VS | `gStormArcShapesSmall` | `0x8009D748` | `0x8009BB68` | read: the points of the arcs, for size class 0 |
+
+The charge before a shot: effect 2:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gChargeGlowPrims` | `0x800ED7A0` | `0x800ED5E8` | read: `Fx_InitChargeGlow` fills this polygon, and effect 2 draws it at the shot point |
+| VS | `gChargeLargeVertCount` | `0x800EC05C` | `0x800EA12C` | read: `Fx_InitChargeMeshLarge` reads it from the effect file: the count of the points |
+| VS | `gChargeLargeVerts` | `0x800ECA48` | `0x800EABA0` | read: the same function: the points. Effect 2 makes them smaller while the timer runs |
+| VS | `gChargeLargeFaceCount` | `0x800EC058` | `0x800EA128` | read: the same function: the count of the faces |
+| VS | `gChargeLargeFaces` | `0x800EC998` | `0x800EAAB8` | read: the same function: the faces, in the effect file |
+| VS | `gChargeLargePrims` | `0x800ECFF8` | `0x800EB680` | read: the same function: the polygons |
+| VS | `gChargeMediumVertCount` | `0x800EC060` | `0x800EA134` | read: `Fx_InitChargeMeshMedium` reads it from the effect file: the count of the points |
+| VS | `gChargeMediumVerts` | `0x800ECE30` | `0x800EAFC8` | read: the same function: the points |
+| VS | `gChargeMediumFaceCount` | `0x800EC05A` | `0x800EA12A` | read: the same function: the count of the faces |
+| VS | `gChargeMediumFaces` | `0x800ECA3C` | `0x800EAB84` | read: the same function: the faces, in the effect file |
+| VS | `gChargeMediumPrims` | `0x800ED638` | `0x800EC210` | read: the same function: the polygons |
+| VS | `gChargeRingPrims` | `0x800ECA18` | `0x800EAB58` | read: `Fx_InitChargeRings` fills these polygons |
+| VS | `gChargeRingAngles` | `0x800C4BBC` | `0x800C2CE4` | read: the first angle of each polygon that goes around the shot point |
+| VS | `gChargeRingTurns` | `0x800EC200` | `0x800EA2E8` | read: the angle that effect 2 adds to `gChargeRingAngles`. It grows by `0x1000` each time a part is too near |
+| VS | `gChargeRingSteps` | `0x800ECB50` | `0x800EACA8` | read: the age of each of these polygons |
+| VS | `gChargeRingRadii1` | `0x800C4B7C` | `0x800C2CA4` | read: the first of the two distances from the shot point at the start. Effect 2 makes it smaller, to 0 |
+| VS | `gChargeRingRadii2` | `0x800C4B9C` | `0x800C2CC4` | read: the second of these distances |
+| VS | `gChargeRingMinRadius` | `0x800EC320` | `0x800EA408` | read: `(38 - gFxChargeTimer) * 10`, and not below 0. Effect 2 does not draw a part that is nearer |
+| VS | `gChargeRayPrims` | `0x800ECA28` | `0x800EAB70` | read: `Fx_InitChargeRays` fills these polygons |
+| VS | `gChargeRayAngles` | `0x800C4B3C` | `0x800C2C64` | read: the first angle of each ray |
+| VS | `gChargeRaySpeeds` | `0x800C4B1C` | `0x800C2C44` | read: the change of the angle of each ray in one frame |
+| VS | `gChargeRayWidths` | `0x800C4B5C` | `0x800C2C84` | read: the width of each ray |
+
+The small parts of the wait command: effect 3:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gWaitFrame` | `0x800ECA10` | `0x800EAB50` | read: the frame count of effect 3. 0 starts it |
+| VS | `gWaitGroupCount` | `0x800EDAE0` | `0x800EE5B0` | read: the count of the groups of parts that effect 3 has started |
+| VS | `gWaitGroupMax` | `0x800EDAEC` | `0x800F9A7C` | read: 50 divided by the count of points of the model, and not above 10. It is also the life of one part |
+| VS | `gWaitPartAges` | `0x800EC118` | `0x800EA200` | read: the age of each part. -1 is a free entry |
+| VS | `gWaitPartX` | `0x800ECBD8` | `0x800EAD70` | read: the X place of each part |
+| VS | `gWaitPartY` | `0x800ECCA0` | `0x800EAE38` | read: the Y place of each part |
+| VS | `gWaitPartZ` | `0x800ECD68` | `0x800EAF00` | read: the Z place of each part |
+| VS | `gWaitPartSpeedX` | `0x800EC378` | `0x800EA470` | read: the X speed of each part. Effect 3 adds it to `gWaitPartX` |
+| VS | `gWaitPartSpeedY` | `0x800EC540` | `0x800EA638` | read: the Y speed of each part |
+| VS | `gWaitPartSpeedZ` | `0x800EC608` | `0x800EA700` | read: the Z speed of each part |
+| VS | `gWaitPartStartScales` | `0x800C6930` | `0x800C4A58` | read: multiplies the direction of a point of the model to make the speed of a new part |
+| VS | `gWaitPartSpeedScales` | `0x800C6944` | `0x800C4A6C` | read: multiplies the speed of a part, by its age |
+| VS | `gWaitPartSizes` | `0x800C6958` | `0x800C4A80` | read: the size of a part, by its age |
+| VS | `gWaitPartLights` | `0x800C691C` | `0x800C4A44` | read: the color of a part, by its age |
+| VS | `gWaitPartPrims` | `0x800EC7F8` | `0x800EA918` | read: `Fx_InitWaitParts` fills these polygons |
+
+The bursts: effects 6, 7 and 8:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gHitBurstFrame` | `0x800EC1F8` | `0x800EA2E0` | read: the frame count of effect 6. 0 starts it |
+| VS | `gHitBurstPartCount` | `0x800ED718` | `0x800ECB18` | read: effect 6 sets it to 6 and draws that count of parts |
+| VS | `gHitBurstPictureCount` | `0x800ECBD4` | `0x800EAD54` | read: the same function: the count of the pictures |
+| VS | `gHitBurstPictures` | `0x800C4CA0` | `0x800C2DC8` | read: the picture of each part, by frame. `0xFF` does not draw the part |
+| VS | `gHitBurstLights` | `0x800C4D38` | `0x800C2E60` | read: the brightness of each part, by frame |
+| VS | `gHitBurstOffsets` | `0x800C4C88` | `0x800C2DB0` | read: the X and Y offset of each part from the hit point |
+| VS | `gHitBurstSizes` | `0x800C4DD0` | `0x800C2EF8` | read: the size of each part, before the perspective division |
+| VS | `gHitBurstPrims` | `0x800EC808` | `0x800EA928` | read: `Fx_InitHitBurst` fills these polygons |
+| VS | `gReflectBurstFrame` | `0x800ED774` | `0x800ECE1C` | read: the frame count of effect 7 |
+| VS | `gReflectBurstVertCount` | `0x800ECF90` | `0x800EB600` | read: `Fx_InitReflectBurst` reads it from the effect file: the count of the points |
+| VS | `gReflectBurstVerts` | `0x800EBD08` | `0x800E9DC8` | read: the same function: the points |
+| VS | `gReflectBurstFaceCount` | `0x800ED664` | `0x800ECA50` | read: the same function: the count of the faces |
+| VS | `gReflectBurstFaces` | `0x800EB8F0` | `0x800E99AC` | read: the same function: the faces, in the effect file |
+| VS | `gReflectBurstPrims` | `0x800EC0E8` | `0x800EA1C8` | read: the same function: the polygons |
+| VS | `gReflectStormVertCount` | `0x800ED770` | `0x800ECE18` | read: `Fx_InitReflectBurstStorm` reads it from the effect file: the count of the points |
+| VS | `gReflectStormVerts` | `0x800EC440` | `0x800EA538` | read: the same function: the points |
+| VS | `gReflectStormFaceCount` | `0x800EDAF8` | `0x800F9AB0` | read: the same function: the count of the faces |
+| VS | `gReflectStormFaces` | `0x800EC1E4` | `0x800EA2CC` | read: the same function: the faces, in the effect file |
+| VS | `gReflectStormPrims` | `0x800ECA00` | `0x800EAB40` | read: the same function: the polygons |
+
+The weapon attack: effects 9 and 10:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gStrikeImpactFrame` | `0x800EDAD4` | `0x800ED920` | read: the frame count of effect 9. 0 starts it |
+| VS | `gStrikeImpactSpeeds` | `0x800ED030` | `0x800EB6D0` | read: the speed of each part of the impact |
+| VS | `gStrikeImpactPositions` | `0x800ED7B0` | `0x800ED600` | read: the place of each part. Effect 9 adds the speed to it |
+| VS | `gStrikeImpactStartX` | `0x800C4DDC` | `0x800C2F04` | read: the start speed on X of each part, for a normal hit |
+| VS | `gStrikeImpactStartY` | `0x800C4E40` | `0x800C2F68` | read: the same on Y |
+| VS | `gStrikeImpactStartZ` | `0x800C4EA4` | `0x800C2FCC` | read: the same on Z |
+| VS | `gCriticalImpactStartX` | `0x800C4F08` | `0x800C3030` | read: the start speed on X of each part, for a critical hit |
+| VS | `gCriticalImpactStartY` | `0x800C4F6C` | `0x800C3094` | read: the same on Y |
+| VS | `gCriticalImpactStartZ` | `0x800C4FD0` | `0x800C30F8` | read: the same on Z |
+| VS | `gCriticalImpactSizes` | `0x800C5034` | `0x800C315C` | read: the size of each part, for a critical hit |
+| VS | `gStrikeFrame` | `0x800ECB48` | `0x800EACA0` | read: the frame count of effect 10. 0 starts it |
+| VS | `gStrikeLength` | `0x800ECBD0` | `0x800EAD50` | read: effect 10 sets it to 12: the frames of the movement |
+| VS | `gStrikeTrailCount` | `0x800ECBD6` | `0x800EAD68` | read: the count of the polygons of the trail: 4, and 5 for a critical hit |
+| VS | `gStrikeAimOffsetX` | `0x800EC6EC` | `0x800EA7E8` | read: the X offset that effect 10 adds to the place that it aims at |
+| VS | `gStrikeTargetX` | `0x800EC6E0` | `0x800EA7DC` | read: the X of the place that the strike goes to |
+| VS | `gStrikeTargetY` | `0x800EC6E4` | `0x800EA7E0` | read: the Y of that place |
+| VS | `gStrikeTargetZ` | `0x800EC6E8` | `0x800EA7E4` | read: the Z of that place |
+| VS | `gStrikePos` | `0x800EC6D0` | `0x800EA7C8` | read: the place of the strike in this frame |
+| VS | `gStrikeStartPos` | `0x800ED680` | `0x800ECA78` | read: the place where the strike starts |
+| VS | `gStrikeDepth` | `0x800EC1E0` | `0x800EA2C8` | read: the target Z minus the start Z |
+| VS | `gStrikeTrailSmallPrims` | `0x800ED588` | `0x800EBDB8` | read: `Fx_InitStrikeTrailSmall` fills these polygons for size class 0 |
+| VS | `gStrikeTrailLargePrims` | `0x800ED690` | `0x800ECA88` | read: `Fx_InitStrikeTrailLarge` fills these polygons for the other size classes |
+| VS | `gCriticalTrailSmallCluts` | `0x800C696C` | `0x800C4A94` | read: the CLUT of the small trail of a critical hit, by the low 2 bits of `gStrikeFrame` |
+| VS | `gCriticalTrailLargeCluts` | `0x800C6974` | `0x800C4A9C` | read: the same for the large trail |
+| VS | `gStrikeSparkFrames` | `0x800C5098` | `0x800C31C0` | read: one row for each frame: the count of the sparks, then Y, Z and the brightness of each spark |
+| VS | `gStrikeSparkPrims` | `0x800ECB90` | `0x800EAD10` | read: `Fx_InitStrikeSparks` fills these polygons |
+
+The defeat: effect 14:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gDefeatFrame` | `0x800C9230` | `0x800C72E8` | read: the frame count of effect 14 |
+| VS | `gDefeatDomeVerts` | `0x800C9660` | `0x800C7718` | read: `Fx_InitDefeatDome` makes the points of the dome |
+| VS | `gDefeatRingVerts` | `0x800C9770` | `0x800C7828` | read: the same function: the points of the ring |
+| VS | `gDefeatDomeQuads` | `0x800C9650` | `0x800C7708` | read: the same function: the polygons of 4 points. The ring uses entries 24 to 31 |
+| VS | `gDefeatDomeTris` | `0x800C9640` | `0x800C76F8` | read: the same function: the polygons of 3 points |
+
+The hit after the burst: effects 15, 16 and 17:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gFireHitFrame` | `0x800C9234` | `0x800C72EC` | read: the frame count of effect 15 |
+| VS | `gFireHitTarget` | `0x800C9238` | `0x800C72F0` | read: the fighter that effect 15 draws on |
+| VS | `gFireHitScale` | `0x800C923C` | `0x800C72F4` | read: the scale of effect 15 |
+| VS | `gFireHitParts` | `0x800C697C` | `0x800C4AA4` | read: one record for each part of effect 15 |
+| VS | `gAquaHitFrame` | `0x800C9240` | `0x800C72F8` | read: the frame count of effect 16 |
+| VS | `gAquaHitTarget` | `0x800C9244` | `0x800C72FC` | read: the fighter that effect 16 draws on |
+| VS | `gAquaHitScale` | `0x800C9248` | `0x800C7300` | read: the scale of effect 16 |
+| VS | `gAquaHitParts` | `0x800C6AE4` | `0x800C4C0C` | read: one record for each part of effect 16 |
+| VS | `gAquaHitVert` | `0x800C9250` | `0x800C7308` | read: effect 16 makes one point here for each part, and gives it to the GTE |
+| VS | `gStormHitFrame` | `0x800C9258` | `0x800C7310` | read: the frame count of effect 17 |
+| VS | `gStormHitTarget` | `0x800C925C` | `0x800C7314` | read: the fighter that effect 17 draws on |
+| VS | `gStormHitScale` | `0x800C9260` | `0x800C7318` | read: the scale of effect 17 |
+| VS | `gStormHitSlots` | `0x800C9270` | `0x800C7328` | read: the index in `gStormHitParts` of each part on the screen. -1 is free |
+| VS | `gStormHitParts` | `0x800C6BFC` | `0x800C4D24` | read: one record for each part of effect 17 |
+| VS | `gStormHitLastFrame` | `0x800C6D1C` | none | read: the frame of the last call. New parts start only when the frame is different, so a pause starts none |
+| VS | `gStormHitCenter` | `0x800C6D20` | `0x800C4E44` | read: the point that effect 17 gives to the GTE for the center of its parts |
+| VS | `gHitPrims` | `0x800C97F0` | `0x800C78A8` | read: `Fx_BuildPrims` fills these polygons, and effects 15, 16 and 17 draw them |
+| VS | `gFireUvFrames` | `0x800C47F8` | `0x800C2920` | read: the texture places of the 8 pictures of a Fire part |
+| VS | `gAquaUvFrames` | `0x800C47B8` | `0x800C28E0` | read: the texture places of the 8 pictures of an Aqua part |
+| VS | `gStormUvFrames` | `0x800C4790` | `0x800C28B8` | read: the texture places of the 5 pictures of a Storm part |
+
+The charge of form 10: effects 11, 12 and 13:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gChargeFireRingAges` | `0x800C9290` | `0x800C7348` | read: the age of each ring of `Fx_DrawChargeFire10`. -1 is free |
+| VS | `gChargeFireRingStarts` | `0x800C92B0` | `0x800C7368` | read: the value of `gFxChargeTimer` when each ring starts |
+| VS | `gChargeFireLastFrame` | `0x800C6DEC` | none | read: the frame of the last call. A new ring starts only when the frame is different |
+| VS | `gChargeFireRingFrames` | `0x800C6DF0` | `0x800C4F10` | read: the frames at which a ring starts |
+| VS | `gChargeFireRingPrims` | `0x800C9340` | `0x800C73F8` | read: `Fx_InitChargeFire10` sets these addresses, and the draw function fills the ring polygons |
+| VS | `gChargeFireBeamPrims` | `0x800C9350` | `0x800C7408` | read: the same for the thin upright polygons |
+| VS | `gChargeFireBeamParts` | `0x800C6D38` | `0x800C4E5C` | read: one record for each thin upright polygon |
+| VS | `gFireRingUv` | `0x800C4A24` | `0x800C2B4C` | read: the texture place of the rings of `Fx_InitChargeFire10` and of `Fx_InitShotFireLarge` |
+| VS | `gChargeFireBeamUv` | `0x800C4A30` | `0x800C2B58` | read: the texture place of the thin upright polygons |
+| VS | `gChargeAquaRingAges` | `0x800C92C8` | `0x800C7380` | read: the age of each ring of `Fx_DrawChargeAqua10`. 0 is free |
+| VS | `gChargeAquaWallVerts` | `0x800C9490` | `0x800C7548` | read: `Fx_InitChargeAqua10` makes the points of the ring of 8 parts |
+| VS | `gChargeAquaWallPrims` | `0x800C9630` | `0x800C76E8` | read: the polygons of that ring |
+| VS | `gChargeAquaRingVerts` | `0x800C9510` | `0x800C75C8` | read: the same function makes the points of the rings of 16 parts |
+| VS | `gChargeAquaRingPrims` | `0x800C9620` | `0x800C76D8` | read: the polygons of these rings |
+| VS | `gChargeAquaUprightPrims` | `0x800C9610` | `0x800C76C8` | read: the upright polygons of `Fx_DrawChargeAqua10` |
+| VS | `gChargeAquaUprightParts` | `0x800C6E00` | `0x800C4F20` | read: one record for each of these: the start, the length, the place and the angle |
+| VS | `gChargeAquaLastFrame` | `0x800C6E50` | none | read: the frame of the last call, as `gChargeFireLastFrame` |
+| VS | `gChargeAquaRingFrames` | `0x800C6E54` | `0x800C4F70` | read: the frames at which a ring starts |
+| VS | `gAquaRingUv` | `0x800C4A00` | `0x800C2B28` | read: the texture place of the rings of `Fx_InitChargeAqua10` (8 parts) and of `Fx_InitShotAquaLarge` |
+| VS | `gChargeAquaRingUv` | `0x800C49F4` | `0x800C2B1C` | read: the texture place of the rings of 16 parts |
+| VS | `gChargeStormArcSlots` | `0x800C92E0` | `0x800C7398` | read: the index in `gChargeStormArcs` of each arc on the screen. -1 is free |
+| VS | `gChargeStormUprightSlots` | `0x800C9300` | `0x800C73B8` | read: the index in `gChargeStormUprightParts` of each part on the screen. -1 is free |
+| VS | `gChargeStormArcs` | `0x800C705C` | `0x800C5178` | read: one record for each arc of `Fx_DrawChargeStorm10` |
+| VS | `gChargeStormUprightParts` | `0x800C6E5C` | `0x800C4F78` | read: one record for each upright part of that function |
+| VS | `gChargeStormLastFrame` | `0x800C70EC` | none | read: the frame of the last call, as `gChargeFireLastFrame` |
+| VS | `gChargeStormRingFrames` | `0x800C70F0` | `0x800C5208` | read: the frames at which a ring starts |
+| VS | `gChargeStormRingVerts` | `0x800C9410` | `0x800C74C8` | read: `Fx_InitChargeStorm10` makes the points of the rings |
+| VS | `gChargeStormRingPrims` | `0x800C93E0` | `0x800C7498` | read: the polygons of the rings |
+| VS | `gChargeStormUprightPrims` | `0x800C93F0` | `0x800C74A8` | read: the polygons of the upright parts |
+| VS | `gChargeStormArcVerts` | `0x800C9360` | `0x800C7418` | read: the same function makes the points of the strip that turns around the fighter |
+| VS | `gChargeStormArcPrims` | `0x800C9400` | `0x800C74B8` | read: the polygons of the strip |
+| VS | `gStormRingUv` | `0x800C4A0C` | `0x800C2B34` | read: the texture place of the rings of `Fx_InitChargeStorm10` |
+
+The shots of forms 5 to 10: Fx_DrawShotLarge. n is its argument: 0 to 2 for form 10, 3 to 5 for forms 5 to 8, 6 to 8 for form 9, each in the order Fire, Aqua, Storm:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gShotLargeReach` | `0x800C7110` | `0x800C5228` | read: by n: the distance that the function takes from the length of the shot |
+| VS | `gShotLargeHeadLights` | `0x800C4A6C` | `0x800C2B94` | read: by n: the brightness of the head of the shot |
+| VS | `gShotLargeBeamLights` | `0x800C4A78` | `0x800C2BA0` | read: by n: the brightness of the beam and of the small rings |
+| VS | `gShotLargeScales` | `0x800C711C` | `0x800C5234` | read: by n: the scale of the mesh of the head |
+| VS | `gShotLargeRingColors` | `0x800C4A84` | `0x800C2BAC` | read: by n: red, green and blue of the rings that stay on the path |
+| VS | `gShotLargeDistances` | `0x800C483C` | `0x800C2964` | read: by range: the distance between the two fighters that the function uses |
+| VS | `gZeroTransMatrix` | `0x800C4750` | `0x800C2878` | read: the function gives it to `SetTransMatrix`. Its translation is 0 (measured on the US image) |
+| VS | `gShotLargeMeshes` | `0x800C7564` | `0x800C567C` | read: by n, 0 to 5: the addresses of the parts of the mesh of the head |
+| VS | `gShotLargeInsets` | `0x800C7624` | `0x800C573C` | read: by n - 3: the length that the function takes from the end of the small ring tube |
+| VS | `gShotLargeOrigin` | `0x800C7108` | `0x800C5220` | read: the function gives this point to the GTE for the center of the head. It is 0 (measured on the US image) |
+| VS | `gShotStormPartCounts` | `0x800C7134` | `0x800C524C` | read: by n: the count of the storm parts. 0 draws none |
+| VS | `gShotStorm10Parts` | `0x800C7148` | `0x800C5260` | read: the storm parts for n = 2 |
+| VS | `gShotStormLargeParts` | `0x800C72C4` | `0x800C53DC` | read: the storm parts for n = 5 |
+| VS | `gShotStorm9Parts` | `0x800C73A4` | `0x800C54BC` | read: the storm parts for n = 8 |
+| VS | `gShotFire9Puffs` | `0x800C762C` | `0x800C5744` | read: the parts along the path for n = 6. "Puff" is our word for one of these parts |
+| VS | `gShotAqua9Puffs` | `0x800C776C` | `0x800C5884` | read: the same for n = 7 |
+| VS | `gShotStorm9Puffs` | `0x800C78AC` | `0x800C59C4` | read: the same for n = 8 |
+| VS | `gShot9PuffTables` | `0x800C78D4` | `0x800C59EC` | read: by n - 6: the address of one of the three tables above |
+| VS | `gShot9PuffCounts` | `0x800C78E0` | `0x800C59F8` | read: by n - 6: the count of the parts in the table |
+| VS | `gShot9PuffFades` | `0x800C78E4` | `0x800C59FC` | read: by the value of the shot: multiplies the frame at which a part starts to fade |
+| VS | `gShot9PuffLives` | `0x800C78E8` | `0x800C5A00` | read: by the value of the shot: multiplies the life of a part |
+| VS | `gShot9CurPuffs` | `0x800C9320` | `0x800C73D8` | read: the table of this call, from `gShot9PuffTables` |
+| VS | `gShot9PuffPrims` | `0x800CB810` | `0x800C98C8` | read: the polygons of these parts. `Fx_BuildPrims` and `Fx_InitShotStorm9` fill them |
+| VS | `gShotLargeRingTimes` | `0x800C7100` | `0x800C5218` | read: the start frame and the life of each ring that stays on the path |
+| VS | `gShotLargeEndFrames` | `0x800C70F4` | `0x800C520C` | read: by the value of the shot: the frame at which the effect ends |
+| VS | `gShotHeadVertCount` | `0x800C9920` | `0x800C79D8` | read: row 0 to 2 of `gShotLargeMeshes` points to it: the count of the points of the head for form 10 |
+| VS | `gShotHeadVerts` | `0x800C9930` | `0x800C79E8` | read: the same: the points |
+| VS | `gShotHeadTriCount` | `0x800C9B00` | `0x800C7BB8` | read: the same: the count of the faces of 3 points |
+| VS | `gShotHeadTris` | `0x800C9B10` | `0x800C7BC8` | read: the same: the faces of 3 points |
+| VS | `gShotHeadTriPrims` | `0x800C9B70` | `0x800C7C28` | read: the same: the polygons of these faces |
+| VS | `gShotHeadQuadCount` | `0x800C9B80` | `0x800C7C38` | read: the same: the count of the faces of 4 points |
+| VS | `gShotHeadQuads` | `0x800C9B90` | `0x800C7C48` | read: the same: the faces of 4 points |
+| VS | `gShotHeadQuadPrims` | `0x800C9D10` | `0x800C7DC8` | read: the same: the polygons of these faces |
+| VS | `gShotFireLargeVertCount` | `0x800CA710` | `0x800C87C8` | read: row 3 of `gShotLargeMeshes` points to it, and `Fx_InitShotFireLarge` fills it: the count of the points |
+| VS | `gShotFireLargeVerts` | `0x800CA720` | `0x800C87D8` | read: the same: the points |
+| VS | `gShotFireLargeTriCount` | `0x800CA8F0` | `0x800C89A8` | read: the same: the count of the faces of 3 points |
+| VS | `gShotFireLargeTris` | `0x800CA900` | `0x800C89B8` | read: the same: the faces of 3 points |
+| VS | `gShotFireLargeTriPrims` | `0x800CA960` | `0x800C8A18` | read: the same: the polygons of these faces |
+| VS | `gShotFireLargeQuadCount` | `0x800CA970` | `0x800C8A28` | read: the same: the count of the faces of 4 points |
+| VS | `gShotFireLargeQuads` | `0x800CA980` | `0x800C8A38` | read: the same: the faces of 4 points |
+| VS | `gShotFireLargeQuadPrims` | `0x800CAB00` | `0x800C8BB8` | read: the same: the polygons of these faces |
+| VS | `gShotAquaLargeVertCount` | `0x800CAD10` | `0x800C8DC8` | read: row 4 of `gShotLargeMeshes` points to it, and `Fx_InitShotAquaLarge` fills it: the count of the points |
+| VS | `gShotAquaLargeVerts` | `0x800CAD20` | `0x800C8DD8` | read: the same: the points |
+| VS | `gShotAquaLargeTriCount` | `0x800CAE30` | `0x800C8EE8` | read: the same: the count of the faces of 3 points |
+| VS | `gShotAquaLargeTris` | `0x800CAE40` | `0x800C8EF8` | read: the same: the faces of 3 points |
+| VS | `gShotAquaLargeTriPrims` | `0x800CAFC0` | `0x800C9078` | read: the same: the polygons of these faces |
+| VS | `gShotAquaLargeQuadCount` | `0x800C4838` | `0x800C2960` | read: the same: the count of the faces of 4 points. This mesh has none, and the value is 0 |
+| VS | `gShotStormLargeVertCount` | `0x800CAFD0` | `0x800C9088` | read: row 5 of `gShotLargeMeshes` points to it, and `Fx_InitShotStormLarge` fills it: the count of the points |
+| VS | `gShotStormLargeVerts` | `0x800CAFE0` | `0x800C9098` | read: the same: the points |
+| VS | `gShotStormLargeTriCount` | `0x800CB1B0` | `0x800C9268` | read: the same: the count of the faces of 3 points |
+| VS | `gShotStormLargeTris` | `0x800CB1C0` | `0x800C9278` | read: the same: the faces of 3 points |
+| VS | `gShotStormLargeTriPrims` | `0x800CB220` | `0x800C92D8` | read: the same: the polygons of these faces |
+| VS | `gShotStormLargeQuadCount` | `0x800CB230` | `0x800C92E8` | read: the same: the count of the faces of 4 points |
+| VS | `gShotStormLargeQuads` | `0x800CB240` | `0x800C92F8` | read: the same: the faces of 4 points |
+| VS | `gShotStormLargeQuadPrims` | `0x800CB3C0` | `0x800C9478` | read: the same: the polygons of these faces |
+| VS | `gShotStormBallVertCount` | `0x800CB3D0` | `0x800C9488` | read: `Fx_InitShotStormLarge` calculates a second mesh, with one point and rings of 16 points around it: the count of the points |
+| VS | `gShotStormBallVerts` | `0x800CB3E0` | `0x800C9498` | read: the same mesh: the points |
+| VS | `gShotStormBallTriCount` | `0x800CB5E8` | `0x800C96A0` | read: the same mesh: the count of the faces of 3 points |
+| VS | `gShotStormBallTris` | `0x800CB5F0` | `0x800C96A8` | read: the same mesh: the faces of 3 points |
+| VS | `gShotStormBallTriPrims` | `0x800CB650` | `0x800C9708` | read: the same mesh: the polygons of these faces |
+| VS | `gShotStormBallQuadCount` | `0x800CB660` | `0x800C9718` | read: the same mesh: the count of the faces of 4 points |
+| VS | `gShotStormBallQuads` | `0x800CB670` | `0x800C9728` | read: the same mesh: the faces of 4 points |
+| VS | `gShotStormBallQuadPrims` | `0x800CB7F0` | `0x800C98A8` | read: the same mesh: the polygons of these faces |
+| VS | `gShotStormBallDepths` | `0x800C6D28` | `0x800C4E4C` | read: the Z of each ring of points of that mesh |
+| VS | `gShotStormBallRadii` | `0x800C6D30` | `0x800C4E54` | read: the radius of each ring of points of that mesh |
+| VS | `gShotFireLargeRingVerts1` | `0x800CA390` | `0x800C8448` | read: the points of the first ring of the shot for n = 3, with 16 parts |
+| VS | `gShotFireLargeRingVerts2` | `0x800CA490` | `0x800C8548` | read: the points of the second ring, with 8 parts |
+| VS | `gShotFireLargeRingVerts3` | `0x800CA590` | `0x800C8648` | read: the points of the third ring, with 8 parts |
+| VS | `gShotAquaLargeRingVerts1` | `0x800CAB10` | `0x800C8BC8` | read: the points of the first ring of the shot for n = 4, with 8 parts |
+| VS | `gShotAquaLargeRingVerts2` | `0x800CAC10` | `0x800C8CC8` | read: the points of the second ring, with 8 parts |
+| VS | `gShotLargeRingPrims1` | `0x800CA350` | `0x800C8408` | read: the polygons of the first ring for n = 3 and n = 4 |
+| VS | `gShotLargeRingPrims2` | `0x800CA360` | `0x800C8418` | read: the polygons of the second ring for n = 3 and n = 4 |
+| VS | `gShotLargeRingPrims3` | `0x800CA370` | `0x800C8428` | read: the polygons of the third ring for n = 3 |
+| VS | `gShotFireSmallRingUv` | `0x800C4A3C` | `0x800C2B64` | read: the texture place of `gShotSmallRingPrims` for the Fire shot of forms 5 to 8 |
+| VS | `gShotAquaSmallRingUv` | `0x800C4A48` | `0x800C2B70` | read: the same for the Aqua shot |
+| VS | `gShotStormSmallRingUv` | `0x800C4A54` | `0x800C2B7C` | read: the same for the Storm shot |
+
+Other effects:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gAuraMotes` | `0x800C4844` | `0x800C296C` | read: `Fx_DrawAuraMotes`: the 16 small lights around each fighter of form 10 |
+| VS | `gAuraPrims` | `0x800CB820` | `0x800C98D8` | read: the polygon that this function fills for each fighter and sorts again for each light |
+| VS | `gAuraUvIndices` | `0x800C78EC` | `0x800C5A04` | read: by element: the entry of `gShotGlowUvs` for these lights |
+| VS | `gCriticalArcsFrame` | `0x800C9328` | `0x800C73E0` | read: the frame count of effect 27, from 0 to 24 |
+| VS | `gVirtualRingUv` | `0x800C49E8` | `0x800C2B10` | read: `Fx_DrawVirtualRing` copies this texture place to a polygon |
+| VS | `gVirtualRingFrame` | `0x800C9330` | `0x800C73E8` | read: the frame count that turns this ring. It does not change during a pause |
+| VS | `gVirtualRingPhases` | `0x800C78FC` | `0x800C5A14` | read: the phase of each of the 8 parts of this ring. It gives the width and the color |
+
+The files and the models of a battle:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gScreenBufferTops` | `0x8009D778` | `0x8009BB98` | read: by screen buffer: the Y of its first line. `Battle_ClipFloorToHorizon` reads it |
+| VS | `gModelFileNames` | `0x8009D780` | `0x8009BBA0` | read: the file names that `gBattleDragonFiles` and `gArenaFiles` point into |
+| VS | `gBattleTexFile` | `0x8009E2B0` | `0x8009C6D0` | read: the file name of `CD\EC.DAT`, which `Battle_LoadAssets` loads |
+| VS | `gEffectTexFile` | `0x8009E2BC` | `0x8009C6E0` | read: the file name of `CD\EF\EF.DAT`, loaded after it |
+| VS | `gWeaponFile` | `0x8009E2CC` | `0x8009C6F0` | read: the file name of `CD\WP.DAT` |
+| VS | `gReflectorFile` | `0x8009E2D8` | `0x8009C6FC` | read: the file name of `CD\RF.DAT` |
+| VS | `gEffectModelFile` | `0x8009E2E4` | `0x8009C708` | read: the file name of `CD\EF\EFFE.TMD`, the model that `Fighter_InitModels` links to `gFighterModels` |
+| VS | `gFighterSoundBanks` | `0x800C7988` | `0x800C5A9C` | read: by species and form: the sound bank that `Battle_LoadAssets` loads for a fighter |
+| VS | `gWeaponModelData` | `0x800C7970` | `0x800C5A84` | read: the addresses of the two weapon models of each fighter. `Fighter_InitModels` links them to model parts 0 and 1 |
+| VS | `gReflectorModelData` | `0x800C7980` | `0x800C5A94` | read: the address of the reflector model of each fighter, for model part 2 |
+| VS | `gFighterModelData` | `0x800C9100` | `0x800C71B4` | read: the address of the dragon model of each fighter |
+| VS | `gModelPartCount` | `0x800EDBF4` | `0x800EB12C` | read: the count of the objects in the model file, which `Fighter_InitModels` reads |
+| VS | `gFighterPartCounts` | `0x800EDB20` | `0x800E9F70` | read: the count of the parts of each dragon that the function shows |
+| VS | `gEffectPartCount` | `0x800EDB30` | `0x800EA198` | read: the count of the objects in `CD\EF\EFFE.TMD` |
+| VS | `gFighterEffectCoords` | `0x800EF898` | `0x800ED930` | read: the coordinates of the parts of `gFighterModels`. Their parent is the coordinate of the fighter |
+
+The flow of a battle:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gCurPhaseFunc` | `0x800EF0EC` | `0x800ECDF0` | read: `Battle_RunFrame` copies an entry of `gBattlePhaseFuncs` here and calls it |
+| VS | `gCurCommandFunc` | `0x800EE0B8` | `0x800EB5F0` | read: the same for `gCommandFuncs` |
+| VS | `gCurEndFunc` | `0x800EE0D0` | `0x800EB65C` | read: the same for `gBattleEndFuncs` |
+| VS | `gCurEvadeFunc` | `0x800EE0FC` | `0x800EB6A4` | read: the same for `gEvadeFuncs` |
+| VS | `gPausedFlashStep` | `0x800FBA30` | none | read: US only: the pause keeps `gFlashStep` here, and writes it back at the end |
+| VS | `gBattleOptions` | `0x800EE0E8` | `0x800EB690` | read: `Battle_Init` copies the option values here. They set the bits of `gBattleFlags` and select the time limit |
+| VS | `gDemoFrame` | `0x800EDBA0` | `0x800EAB68` | read: `Battle_UpdateDemo` counts it. At `0x708` the demo battle fades out |
+| VS | `gRoundLog` | `0x800EDC08` | `0x800EB140` | read: 100 rows. In mode 1 each round writes the clock, the HP, two commands, the range and the attacks left |
+| VS | `gRoundLogIndex` | `0x800EE0CC` | `0x800EB658` | read: the row of `gRoundLog` for the next round. It goes from 99 back to 0 |
+| VS | `gCommandButtons` | `0x800C7EC0` | `0x800C5FD4` | read: by button layout: the button of each command, then the button that removes a command |
+| VS | `gButtonCommands` | `0x800C7F40` | `0x800C5FF4` | read: the command for each of these buttons |
+| VS | `gPadControlBits` | `0x800C7F5C` | `0x800C6010` | read: the bit of `gBattleFlags` that says that a pad controls the fighter |
+| VS | `gHelpPanelTexIds` | `0x8009E39C` | `0x8009C7BC` | read: by turn and page: the texture of the help panel in the first two turns of mode 0 |
+| VS | `gHelpPanelSprites` | `0x8009E33C` | `0x8009C75C` | read: by turn and page: the place, the size and the texture offset of the two sprites of this panel |
+| VS | `gCommandLabelSprites` | `0x8009E3BC` | `0x8009C7DC` | read: by command: the sprite that shows the command in mode 0 |
+| VS | `gHudDigitSprites` | `0x8009E4F8` | `0x8009C900` | read: by style and digit: the size and the texture place, which `Hud_DrawNumber` reads |
+| VS | `gVibrationPatterns` | `0x8009E674` | `0x8009CA7C` | read: by kind: the length and the values of the two motors, which `Battle_UpdateVibration` reads |
+| VS | `gFighterStepDistances` | `0x800C8D4C` | `0x800C6E00` | read: the distance of one step of the forward command. The back command reads the entry of the other fighter |
+| VS | `gCriticalBits` | `0x800C8D54` | `0x800C6E08` | read: the bit of `gBattleFlags` for a critical hit of each fighter |
+| VS | `gCommandAnimFrames` | `0x800C8D5C` | `0x800C6E10` | read: by command: the frame of the round at which the animation starts |
+| VS | `gCommandDamageFrames` | `0x800C8D78` | `0x800C6E2C` | read: by command: the frame of the round at which the damage goes to the other fighter |
+| VS | `gCommandVibrations` | `0x800C8D94` | `0x800C6E48` | read: by command: the vibration of the pad of the fighter that is hit |
+| VS | `gCommandFxFrames` | `0x800C8DB0` | `0x800C6E64` | read: by command: the frame of the round at which the effect sequence starts |
+| VS | `gCommandFxSeqs` | `0x800C8DF4` | `0x800C6EA8` | read: by command: the effect sequence |
+| VS | `gDamageShownBits` | `0x800C8DCC` | `0x800C6E80` | read: the bit of `gBattleFlags` that is set while `Hud_Draw` counts the damage down |
+| VS | `gHitSounds` | `0x800C8DD4` | `0x800C6E88` | read: by fighter: the sound at frame 10 of the animations 7 and 10 |
+| VS | `gHitAnims` | `0x800C8DDC` | `0x800C6E90` | read: the two animations of a hit. `Battle_PlayRound` selects one at random |
+| VS | `gStrikeAnims` | `0x800C8DE4` | `0x800C6E98` | read: the two animations of command 3. It selects one at random |
+| VS | `gWaitSounds` | `0x800C8DEC` | `0x800C6EA0` | read: by fighter: the sound of command 6 |
+| VS | `gEvadeStates` | `0x800C8E04` | `0x800C6EB8` | read: by the two evade bits of `gBattleFlags`: the first value of `gEvadeState` |
+| VS | `gEvadeSounds` | `0x800C8E14` | `0x800C6EC8` | read: by fighter: the sound at the start of the evade movement |
+| VS | `gEvadeStartFrames` | `0x800C8E1C` | `0x800C6ED0` | read: by animation: the frame at which the evade movement starts |
+| VS | `gEvadeTurns` | `0x800C8E3C` | `0x800C6EF0` | read: the first two entries are the angle that the arena turns in one frame, by fighter. The other two are the angle of the fighter |
+| VS | `gDefeatSounds` | `0x800C8E5C` | `0x800C6F10` | read: by fighter: the sound at the start of animation 8, the defeat |
+| VS | `gDefeatFxSounds` | `0x800C8E64` | `0x800C6F18` | read: by fighter: the sound when effect sequence 2 starts |
+| VS | `gDefeatFxFrames` | `0x800C8E74` | `0x800C6F28` | read: by species and form: the frame of animation 8 at which this sequence starts |
+| VS | `gVictorySounds` | `0x800C8E6C` | `0x800C6F20` | read: by fighter: the sound at frame `0x13` of animation 9, the victory |
+| VS | `gDefeatCamModes` | `0x800C8F14` | `0x800C6FC8` | read: by species and form: the camera mode of the defeat |
+| VS | `gDefeatCamYaws` | `0x800C8F84` | `0x800C7038` | read: by fighter: the camera angle of the defeat in a draw |
+| VS | `gBattleStartCoords` | `0x800C8F88` | `0x800C703C` | read: the place and the angles of each entry of `gModelCoords` at the start of a battle |
+| VS | `gBattleMusic` | `0x800C9018` | `0x800C70CC` | read: by league and opponent: the music of mode 1. `Battle_Init` gives it to `Snd_PlayXa` |
+| VS | `gVersusMusic` | `0x800C907C` | `0x800C7130` | read: the four pieces of music of modes 2 and 3. `Battle_Init` selects one at random |
+| VS | `gBattleLights` | `0x800C90A8` | `0x800C715C` | read: the direction and the color of the three lights |
+| VS | `gArenaFogColors` | `0x800C90F0` | `0x800C71A4` | read: by arena: the far color of the fog |
+| VS | `gFormSoundClasses` | `0x800C9108` | `0x800C71BC` | read: by form. When two fighters of one species have the same value and ask for the same sound, only one plays |
+| VS | `gStrikeSounds` | `0x800C91B0` | `0x800C7264` | read: the sounds of the weapon attack, by weapon group and fighter. Row 3 is the critical hit, and rows 4 to 6 are the hits |
+| VS | `gShotSounds` | `0x800C91E8` | `0x800C729C` | read: the sounds of the special attack: the charge, the shot and the hit by element, and the reflector |
+
+The computer player:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gAiSettings` | `0x800EE0C0` | `0x800EB5F8` | read: the first word is the level of the opponent. The other two are the random personality of each fighter |
+| VS | `gOpponentAiLevels` | `0x800C908C` | `0x800C7140` | read: by league and opponent: the level |
+| VS | `gAiBehindGaps` | `0x800C7F64` | `0x800C6018` | read: by level: the mood is 1 when the HP percentage is lower than that of the other fighter by this value |
+| VS | `gAiLowHpLimits` | `0x800C7F6C` | `0x800C6020` | read: by level: the mood is 1 when the HP percentage is below this value |
+| VS | `gAiAheadGaps` | `0x800C7F74` | `0x800C6028` | read: by level: the mood is 2 when the HP percentage is higher than that of the other fighter by this value |
+| VS | `gAiCommandWeights` | `0x800C7F7C` | `0x800C6030` | read: by personality, attacks left and range: the weight of each command |
+| VS | `gAiCounterWeights` | `0x800C82DC` | `0x800C6390` | read: the same weights when the function knows the command of the other fighter |
+| VS | `gAiRangeSteps` | `0x800C8CFC` | `0x800C6DB0` | read: by command: the change of the expected range |
+| VS | `gAiCounterChances` | `0x800C8D18` | `0x800C6DCC` | read: by level: the chance out of 256 that mood 0 becomes mood 1 |
+| VS | `gAiCounterHpLimits` | `0x800C8D20` | `0x800C6DD4` | read: by level: the HP percentage of the other fighter above which this can occur |
+
+The camera and the arena:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| VS | `gCamHideFighterModes` | `0x800C790C` | `0x800C5A24` | read: six pairs of camera modes that do not show fighter 0 or fighter 1 |
+| VS | `gCamShotPitches` | `0x800C9120` | `0x800C71D4` | read: by camera mode 1 to 4: the X angle |
+| VS | `gCamShotYaws` | `0x800C9134` | `0x800C71E8` | read: by camera mode 1 to 4: the Y angle |
+| VS | `gCamShotHeights` | `0x800C9148` | `0x800C71FC` | read: by camera mode 1 to 4: the height above the fighter |
+| VS | `gCamEvadeTargets` | `0x800C915C` | `0x800C7210` | read: for camera modes 13 and 14: the coordinate that the camera looks at |
+| VS | `gCamEvadeOffsets` | `0x800C9164` | `0x800C7218` | read: for camera modes 13 and 14: the X offsets of the view point and of the reference point |
+| VS | `gCamSwingPitches` | `0x800C9178` | `0x800C722C` | read: the four values of the X angle of the slow movement. `Cam_StepOrbit` selects one at random |
+| VS | `gCamOrbitSteps` | `0x800C9188` | `0x800C723C` | read: by fighter: the change of the Y angle in one frame when the camera goes around |
+| VS | `gAnimRunBits` | `0x800C9190` | `0x800C7244` | read: by fighter: the bit of `gBattleFlags` that lets the animation run |
+| VS | `gCamLastArenaYaw` | `0x800EEE4C` | `0x800ECA98` | read: `gModelRots[2].vy` of the last frame. `Cam_Update` uses the difference |
+| VS | `gCamOrbitOffset` | `0x800EDB48` | `0x800EA410` | read: `Cam_ApplyOrbit` turns `gCamOrbit.pos` and writes the result here. It adds it to the reference point |
+| VS | `gClipRect` | `0x800EF0F0` | `0x800ECE48` | read: the rectangle that `Battle_ClipFloorToHorizon` gives to `SetDrawArea` |
+| VS | `gHorizonClipPrims` | `0x800EF0D0` | `0x800ECDA0` | read: the primitive that limits the draw area to the part below the horizon |
+| VS | `gScreenClipPrims` | `0x800FB9E8` | `0x800F9A90` | read: the primitive that sets the full draw area again |
+| VS | `gArenaVert` | `0x800EE640` | `0x800EC228` | read: one point of the floor, which `Battle_DrawArena` gives to the GTE |
+| VS | `gArenaPoints` | `0x800EE660` | `0x800EC248` | read: the screen place of the 22 by 22 points of the floor |
+| VS | `gArenaDepthCues` | `0x800EF0F8` | `0x800ECE50` | read: the fog value of each point, for `DpqColor` |
+| VS | `gArenaFloorPrims` | `0x800F06B8` | `0x800EE750` | read: the polygons of the floor |
+| VS | `gArenaBackPrims` | `0x800EE100` | `0x800EBA58` | read: the polygons of the picture behind the floor |
+| VS | `gArenaNearPrims` | `0x800EE290` | `0x800EBE08` | read: the polygons of the second picture, which arenas 1 and 2 have |
+| VS | `gArenaFloorCoord` | `0x800F0520` | `0x800EE5B8` | read: the coordinate of the floor. It moves in steps of 2400 with the camera |
+| VS | `gArenaFloorRot` | `0x800FBA00` | `0x800F9AA8` | read: its angles |
+| VS | `gArenaTopStripUs` | `0x800C9198` | `0x800C724C` | read: the texture U of the two polygons above the second picture of arena 2 |
+
+### JOB/DM.X
+
+The title menu, its options and the choice of the mode:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| DM | `gTitlePicturesFile` | `0x8009D854` | `0x8009BEF4` | measured: the path of `D0.DAT`. `Title_Load` loads it and unpacks its pictures |
+| DM | `gTitlePicturePlaces` | `0x800AFCCC` | `0x800ACB7C` | read: `Title_Load` loads picture 3 to 6 of the file to the place `x`, `y` and its palette to `w`, `h` of the row |
+| DM | `gTitleGlowPalettes` | `0x800AFE20` | `0x800ACCD0` | read: `Title_DrawItemFrame` adds the entry of the glow frame (`gTitleGlowFrame`, 0 to 13) to the palette row of the frame |
+| DM | `gOptionsItemUvs` | `0x800AFEE4` | `0x800ACD94` | read: `Title_Options` takes the texture place of the two parts of each of its three items from the row |
+| DM | `gOptionsPicturePlaces` | `0x800AFEFC` | none | read: the US `Title_Options` loads the three pictures of the options menu to these places. The JP function has one fixed place, and JP does not read the table |
+| DM | `gModeWordStory` | `0x800AFCA4` | `0x800ACB54` | read: `NewGame_CheckCard` and `LoadGame_Run` copy it to `gMode`: mode 3 with the start flag |
+| DM | `gModeWordVm` | `0x800AFCAC` | `0x800ACB5C` | read: `Title_Menu` copies it to `gMode` for item 2: mode 4, which loads `VM.X` |
+| DM | `gModeWordCm` | `0x800AFCB0` | `0x800ACB60` | read: `Title_Menu` copies it to `gMode` for item 3: mode 5, which loads `CM.X` |
+| DM | `gModeWordTm` | `0x800AFCB4` | `0x800ACB64` | read: `Title_Menu` copies it to `gMode` for item 4: mode 6, which loads `TM.X` |
+| DM | `gStoryStartWords` | `0x800AFCC4` | `0x800ACB74` | read: `Story_SelectStart` copies word 0 (load a game) or 1 (new game) to `gStoryState` |
+
+The dragon viewers:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| DM | `gDebugSpecies` | `0x800AFF64` | `0x800ACDFC` | read: `Debug_ViewModels` adds the entry of the row that the player selects to the species for `Model_LoadDragon` |
+| DM | `gDebugForms` | `0x800AFF14` | `0x800ACDAC` | read: `Debug_ViewModels` gives the row to `Model_LoadDragon`: a number to add to the species, and the form |
+| DM | `gDebugSpeciesNames` | `0x800AFF74` | `0x800ACE0C` | read: `Debug_ViewModels` draws 5 glyphs of the row of the selected `gDebugSpecies` entry |
+| DM | `gDebugFormNames` | `0x800AFFC4` | `0x800ACE5C` | read: `Debug_ViewModels` draws 3 glyphs of the row of the selected `gDebugForms` entry |
+| DM | `gDebugXaTracks` | `0x800AFE30` | `0x800ACCE0` | read: `Debug_ViewModels` plays the CD sound with the number of the entry `gDebugXaIndex` |
+| DM | `gDebugXaIndex` | `0x800C2588` | `0x800BEEA8` | read: `Debug_ViewModels` moves it from 0 to 44 with two buttons. `Title_Options` sets it to 0 |
+| DM | `gDebugXaIndexFormat` | `0x8009D900` | `0x8009BF98` | read: the format that `Debug_ViewModels` prints `gDebugXaIndex` with |
+| DM | `gDebugXaStartFormat` | `0x8009D908` | `0x8009BFA0` | read: the same, for the first position of the CD sound (exe `D_800922E0`) |
+| DM | `gDebugXaPositionFormat` | `0x8009D910` | `0x8009BFA8` | read: the same, for `gXaPosition` |
+| DM | `gDebugXaEndFormat` | `0x8009D918` | `0x8009BFB0` | read: the same, for the last position of the CD sound (exe `D_80091DF0`) |
+| DM | `gDebugXaDoneFormat` | `0x8009D920` | `0x8009BFB8` | read: the same, for `gXaDone` |
+| DM | `gDebugBodyLabels` | `0x800B00D4` | `0x800ACF6C` | read: `Debug_ViewDragons` draws the four rows at the left of the name, the size, the weight and the HP |
+| DM | `gDebugBodyUnits` | `0x800B00E4` | `0x800ACF7C` | read: the glyph that `Debug_ViewDragons` draws after each of these four values |
+| DM | `gDebugStatLabels` | `0x800B00EC` | `0x800ACF84` | read: `Debug_ViewDragons` draws five rows at the left of the type, the special value, the attacks, the muscle and the speed |
+| DM | `gDebugStatUnits` | `0x800B011C` | `0x800ACFB4` | read: the glyph that `Debug_ViewDragons` draws after each of these five values |
+| DM | `gTypeNames` | `0x800A954C` | `0x800A76AC` | read: `Debug_ViewDragons` indexes it with the type of the dragon. Measured: the bytes of `gTypeNames` of VM |
+| DM | `gRosterNames` | `0x800AB424` | `0x800A9154` | read: `Debug_ViewDragons` draws a dragon name from it. Measured: the bytes of `gRosterNames` of CM |
+| DM | `gWeaponNames` | `0x800A9584` | `0x800A76BC` | measured: the bytes of `gWeaponNames` of VM. No C of DM reads it |
+| DM | `gReflectorNames` | `0x800A9EE4` | `0x800A7CFC` | measured: the bytes of `gReflectorNames` of VM. No C of DM reads it |
+
+The card check of a new game:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| DM | `gCardBlocksFormat` | `0x8009D958` | `0x8009BFF0` | read: the format that `NewGame_CheckCard` prints the count of used blocks with |
+| DM | `gSaveFilePrefix` | `0x8009D964` | `0x8009BFFC` | read: `NewGame_CheckCard` and `LoadGame_Run` compare the first 12 characters of each file name on the card with it |
+| DM | `gCardHasSaveDebugText` | `0x8009D974` | none | read: `NewGame_CheckCard` prints it when the card is full and has a save of this game (US only) |
+| DM | `gCardFullDebugText` | `0x8009D97C` | none | read: `NewGame_CheckCard` prints it when the card is full and has no save of this game (US only) |
+| DM | `gNewGameCardResult` | `0x800C26F0` | `0x800BF038` | read: `NewGame_CheckCard` writes 0 (no card or no free block), 1 or 2, and selects the text with it. JP has only 0 and 1 |
+| DM | `gNewGameCardTexts` | `0x800B0488` | none | read: the US `NewGame_CheckCard` draws the text of the entry `gNewGameCardResult` |
+| DM | `gNewGameNoCardText` | `0x800B0128` | none | measured: entry 0 of `gNewGameCardTexts`. The text says that no card is there |
+| DM | `gNewGameCardFullText` | `0x800B0248` | none | measured: entry 1 of `gNewGameCardTexts`. The text says that the card has no space |
+| DM | `gNewGameHasSaveText` | `0x800B0368` | none | measured: entries 2 and 3 of `gNewGameCardTexts`. The text asks to write over the save |
+| DM | `gNewGameCardText_jp` | none | `0x800ACFC0` | read: the JP `NewGame_CheckCard` draws it when `gNewGameCardResult` is 0 |
+| DM | `gNewGameHasSaveText_jp` | none | `0x800AD060` | read: the JP `NewGame_CheckCard` draws it when the card is full and has a save of this game |
+| DM | `gNewGameYesNoText` | `0x800B0498` | `0x800AD100` | read: `NewGame_CheckCard` draws it below the question. It shows the button for "yes" and the button for "no" |
+
+The load screen:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| DM | `gLoadGameTexts` | `0x800B09F4` | `0x800AD474` | read: `LoadGame_Run` draws three rows of the text of the entry `gLoadGameMessage[0]` |
+| DM | `gLoadGameCheckText` | `0x800B04AC` | `0x800AD110` | measured: entry 0 of `gLoadGameTexts`, for the check of the card |
+| DM | `gLoadGameNoCardText` | `0x800B053C` | `0x800AD16C` | measured: entry 1 of `gLoadGameTexts`, for no card |
+| DM | `gLoadGameReadErrorText` | `0x800B05CC` | `0x800AD1C8` | measured: entry 2 of `gLoadGameTexts`, for a card that the game cannot read |
+| DM | `gLoadGameNoSaveText` | `0x800B065C` | `0x800AD224` | measured: entry 3 of `gLoadGameTexts`, for no save of this game |
+| DM | `gLoadGameFailedText` | `0x800B06EC` | `0x800AD280` | measured: entry 4 of `gLoadGameTexts`, for a load with an error |
+| DM | `gLoadGameSelectText` | `0x800B077C` | `0x800AD2DC` | measured: entry 5 of `gLoadGameTexts`, for the list of saves |
+| DM | `gLoadGameConfirmText` | `0x800B080C` | `0x800AD338` | measured: entry 6 of `gLoadGameTexts`, for the question before the load |
+| DM | `gLoadGameLoadingText` | `0x800B089C` | `0x800AD394` | measured: entry 7 of `gLoadGameTexts`, for the time of the load |
+| DM | `gLoadGameKeepCardText` | `0x800B092C` | `0x800AD3F0` | read: `LoadGame_Run` draws its two rows below the message when `gLoadGameMessage[1]` is 0. The text says not to remove the card |
+| DM | `gLoadGameSaveHelpText` | `0x800B098C` | `0x800AD42C` | read: `LoadGame_Run` draws its two rows at the bottom in steps 12 to 16 and from step 100. The text says not to remove the card, because the game saves data |
+| DM | `gCardSlotLabel` | `0x800B0AEC` | `0x800AD49C` | read: `LoadGame_Run` draws it before the digit 1, the number of the card slot |
+| DM | `gDigitUv` | `0x800B0AF4` | `0x800AD4A4` | read: `Text_DrawNumber`, `LoadGame_Run` and `LoadGame_DrawSaveInfo` take the texture place of a digit from it. Measured: the bytes of `gDigitUv` of VM |
+| DM | `gMonthNames` | `0x800B0A14` | `0x800AD494` | read: `LoadGame_DrawSaveInfo` indexes it with the month of the save. The JP table has one glyph for each unit of the date |
+| DM | `gLoadGameDrawStep` | `0x800C2568` | none | read: the US `LoadGame_Run` copies its step to it when no pad pause is on, and the drawing code reads the copy |
+| DM | `gLoadGamePollCount` | `0x800C2570` | `0x800BED74` | read: `LoadGame_Run` counts the new polls of a card with no save of this game, up to 4 |
+| DM | `gLoadGameReadRetried` | `0x800C256C` | `0x800BED70` | read: `LoadGame_Run` sets it to 1 at the first read error of the save list. At the second error it stops |
+| DM | `gLoadGamePollFormat` | `0x8009D9B0` | `0x8009C038` | read: the format that `LoadGame_Run` prints `gLoadGamePollCount` with |
+| DM | `gBlankSaveTitle` | `0x8009D9BC` | none | read: `LoadGame_Run` and `NewGame_RunScenes` copy it over `gSaveTitleName` before the name. JP uses `gBlankNameString` there |
+| DM | `gLoadFirstFileFormat` | `0x8009D9D4` | `0x8009C058` | read: the format that `LoadGame_Run` prints the file name with after it reads the first copy of the save |
+| DM | `gLoadFirstNameFormat` | `0x8009D9E4` | `0x8009C068` | read: the same, for `gSaveTitleName` |
+| DM | `gLoadFirstSumFormat` | `0x8009D9F4` | `0x8009C078` | read: the same, for the sum and the last byte |
+| DM | `gLoadFirstErrorText` | `0x8009DA04` | `0x8009C088` | read: `LoadGame_Run` prints it when the read of the first copy has an error |
+| DM | `gLoadSecondFileFormat` | `0x8009DA10` | `0x8009C094` | read: as `gLoadFirstFileFormat`, for the second copy of the save |
+| DM | `gLoadSecondNameFormat` | `0x8009DA20` | `0x8009C0A4` | read: as `gLoadFirstNameFormat`, for the second copy |
+| DM | `gLoadSecondSumFormat` | `0x8009DA30` | `0x8009C0B4` | read: as `gLoadFirstSumFormat`, for the second copy |
+| DM | `gLoadSecondErrorText` | `0x8009DA40` | `0x8009C0C4` | read: as `gLoadFirstErrorText`, for the second copy |
+
+The first scenes of a new game:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| DM | `gNewGamePicturesFile` | `0x8009DC94` | `0x8009C314` | measured: the path of `G0.DAT`. `NewGame_LoadPictures` loads it and unpacks its pictures |
+| DM | `gNewGameScenesFile` | `0x8009DCA0` | `0x8009C320` | measured: the path of `S0.DAT`. `NewGame_LoadPictures` loads it last, and `NewGame_RunScenes` unpacks pictures from it |
+| DM | `gNewGamePicturePlaces` | `0x800AFD3C` | `0x800ACBEC` | read: `NewGame_LoadPictures` loads picture 3 to 9 of the file to the place `x`, `y` and its palette to `w`, `h` of the row |
+| DM | `gNewGameBands` | `0x800B12D8` | `0x800ADAE0` | read: `NewGame_RunScenes` draws the three parts of the first picture from it (`DrawBand`) |
+| DM | `gNewGameTownText` | `0x800B0B1C` | `0x800AD4CC` | read: `NewGame_RunScenes` shows it in step 7, before the first portrait. Its subject is the town ([`game-start.md`](game-start.md)) |
+| DM | `gNewGameGreetingText` | `0x800B0B7C` | `0x800AD4FC` | read: `NewGame_RunScenes` shows it in step 17, before the name entry |
+| DM | `gNewGameAfterNameText` | `0x800B0CD8` | `0x800AD62C` | read: `NewGame_RunScenes` shows it in step 25, after the name entry |
+| DM | `gNewGameDragonText` | `0x800B0E20` | `0x800AD72C` | read: `NewGame_RunScenes` shows it in step 33, with the dragon model |
+| DM | `gNewGameQuestionState` | `0x800C26D8` | `0x800BEFA8` | read: word 0 is the step of the question before the battle, and word 1 is the number of the question |
+| DM | `gNewGameChoice` | `0x800C254C` | `0x800BED64` | read: `NewGame_RunScenes` moves it between 0 (yes) and 1 (no), and gives it to `Menu_DrawChoiceBox` |
+| DM | `gNewGameQuestions` | `0x800B12C4` | `0x800ADACC` | read: `NewGame_RunScenes` shows the entry of the question number with the choice box |
+| DM | `gNewGameAnswers` | `0x800B12B0` | `0x800ADAB8` | read: `NewGame_RunScenes` shows the entry of the question number after the player selects "yes" |
+| DM | `gNewGameQuestion1Text` | `0x800B0EA0` | `0x800AD778` | measured: entry 0 of `gNewGameQuestions` |
+| DM | `gNewGameQuestion2Text` | `0x800B10C8` | `0x800AD928` | measured: entry 1 of `gNewGameQuestions` |
+| DM | `gNewGameQuestion3Text` | `0x800B117C` | `0x800AD988` | measured: entry 2 of `gNewGameQuestions` |
+| DM | `gNewGameQuestion4Text` | `0x800B1234` | `0x800AD9F4` | measured: entry 3 of `gNewGameQuestions` |
+| DM | `gNewGameQuestion5Text` | `0x800B1288` | `0x800ADA58` | measured: entry 4 of `gNewGameQuestions`. Its choice box has one row |
+| DM | `gNewGameAnswerEarlyText` | `0x800B1004` | `0x800AD8C4` | measured: entries 0 and 1 of `gNewGameAnswers` |
+| DM | `gNewGameAnswerLateText` | `0x800B106C` | `0x800AD8F8` | measured: entries 2 to 4 of `gNewGameAnswers` |
+| DM | `gNewGameNameFormat` | `0x8009DBE8` | `0x8009C268` | read: the format that `NewGame_RunScenes` prints `gSaveTitleName` with after the name entry |
+| DM | `gNewGameBattleDebugText` | `0x8009DBEC` | `0x8009C26C` | read: `NewGame_RunScenes` prints it before it sets the story state that loads `VS.X` |
+
+The name entry:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| DM | `gNameChars` | `0x8009D718` | `0x8009BB38` | measured: `gNameCellChars` points to its strings, one Shift-JIS character for each |
+| DM | `gNameCharsBlank` | `0x8009D7E8` | `0x8009BE58` | measured: `gNameCellChars` points to its strings too. `NameEntry_Run` writes the first string, the blank, to erase a character |
+| DM | `gNameCellChars` | `0x800AAF64` | `0x800A8C74` | read: `NameEntry_Run` copies the string of the entry `page * 90 + row * 10 + column` to `gPlayerNameString` |
+| DM | `gNameGrids` | `0x800AAEA4` | `0x800A8A4C` | measured: `gNameGridPages` points to it. It has the glyphs of 9 rows of 10 cells |
+| DM | `gNamePageLabels` | `0x800AB39C` | `0x800A90AC` | read: `NameEntry_Run` draws its rows below the grid. Measured: the US row 0 is the label of the cell that ends the entry |
+| DM | `gBlankNameString` | `0x8009DCAC` | `0x8009C044` | read: `NameEntry_Reset` copies it to `gPlayerNameString` |
+
+The movies:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| DM | `gLogoMovieFile` | `0x8009DCCC` | `0x8009C32C` | measured: the path of `JLOGO.STR`. `Movie_PlayLogo` gives it to `Movie_Start`, which does not read it |
+| DM | `gMovieFile` | `0x8009DD0C` | `0x8009C36C` | read: `Movie_Start` finds the file with this path, whatever its first parameter is |
+| DM | `gMovieTimeoutText` | `0x8009DD1C` | `0x8009C37C` | read: `Movie_WaitFrame` prints it when a picture takes too long |
+
+The prologue:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| DM | `gPrologueRows1` | `0x800B1314` | `0x800ADB1C` | read: `Prologue_ScrollText` draws a text row from each entry (a texture page and a row) until an entry of zeros. `Prologue_Run` gives it this table with picture 1 |
+| DM | `gPrologueRows2` | `0x800B1358` | `0x800ADB50` | read: the same, with picture 2 before it moves |
+| DM | `gPrologueRows3` | `0x800B1364` | `0x800ADB60` | read: the same, while picture 2 moves |
+| DM | `gPrologueRows4` | `0x800B1380` | `0x800ADB84` | read: the same, with picture 3 |
+| DM | `gPrologueRows5` | `0x800B13A0` | `0x800ADBA8` | read: the same, with picture 4 before it moves |
+| DM | `gPrologueRows6` | `0x800B13B0` | `0x800ADBB8` | read: the same, while picture 4 moves. The last text stops and does not go off the screen |
+| DM | `gPrologueHoldFrames` | `0x800C274C` | `0x800BED7C` | read: `Prologue_ScrollText` counts the frames after the last text stops |
+| DM | `gPrologueZoom` | `0x800C280E` | `0x800BEE3E` | read: `Prologue_LoadPicture1` sets it to `0xA00`, and `Prologue_DrawPicture1` adds 8 each frame up to `0x1000`. It is the scale of the back part of picture 1 |
+| DM | `gPrologueFrontY` | `0x800C280C` | `0x800BEE3C` | read: `Prologue_LoadPicture1` sets it to 8. `Prologue_DrawPicture1` subtracts `gPrologueFrontScroll / 4` from it for the y of the front parts of picture 1 |
+| DM | `gPrologueFrontScroll` | `0x800C2870` | `0x800BEE84` | read: `Prologue_Run` sets it to 0, and `Prologue_DrawPicture1` adds 1 for each front part until the parts are in place |
+| DM | `gUnused_StubFuncs` | `0x800B13C0` | `0x800ADBD4` | read: two empty functions. Only `Unused_CallStub`, with no caller, reads it |
+| DM | `gUnused_StubIndex` | `0x800C287E` | `0x800BEF30` | read: the index that `Unused_CallStub` reads `gUnused_StubFuncs` with |
+
+The MDEC library:
+
+| Image | Name | US | JP | Evidence |
+|---|---|---|---|---|
+| DM | `gMdecQuantPacket` | `0x800B13C8` | `0x800ADBDC` | read: `Mdec_SetTables` and `Mdec_Reset` send its `0x20` words to the MDEC: a command word and the two quantization tables |
+| DM | `gMdecLumaQuant` | `0x800B13CC` | `0x800ADBE0` | read: the first table in `gMdecQuantPacket`. `Mdec_GetTables` and `Mdec_SetTables` copy its 16 words |
+| DM | `gMdecChromaQuant` | `0x800B140C` | `0x800ADC20` | read: the second table in `gMdecQuantPacket`. The same functions copy its 16 words |
+| DM | `gMdecScalePacket` | `0x800B144C` | `0x800ADC60` | read: `Mdec_SetTables` and `Mdec_Reset` send its `0x20` words to the MDEC: a command word and the scale table |
+| DM | `gMdecScaleTable` | `0x800B1450` | `0x800ADC64` | read: the table in `gMdecScalePacket`. `Mdec_GetTables` copies its 32 words out |
+| DM | `gMdecResetErrorFormat` | `0x8009DD34` | `0x8009C394` | read: `Mdec_Reset` prints a mode that it does not know with it |
+| DM | `gMdecInSyncName` | `0x8009DD50` | `0x8009C3B0` | read: `Mdec_WaitIn` gives it to `Mdec_HandleTimeout` |
+| DM | `gMdecOutSyncName` | `0x8009DD60` | `0x8009C3C0` | read: `Mdec_WaitOut` gives it to `Mdec_HandleTimeout` |
+| DM | `gMdecTimeoutFormat` | `0x8009DD70` | `0x8009C3D0` | read: `Mdec_HandleTimeout` prints the name of the function with it |
+
+### Objects of VS and DM that keep the splat name
+
+- The objects with the tag `UNKNOWN`: no C reads them. There are 66 on US and 49 more that only JP
+  has in VS, and 16 and 15 in DM.
+- VS `D_8009E324`, `D_800EDBF0`: only JP code reads them. On US no C reads the table.
+- VS `D_800EBCE0`: it has two uses. `Fx_InitHitBurst` writes it, and `Fx_DrawChargeAqua10` keeps the
+  start of its rings in it.
+- VS `D_800C78F4`, `D_800EC240`, `D_800ED772`: the code only adds to them. Nothing uses the value.
+- VS `D_800EB870`, `D_800C92D0`, `D_800EDBF8`, `D_800EC328`, `D_800ECF38`, `D_800ED520`, `D_800EC798`,
+  `D_800ED5D8`, `D_800F0578`: the code only writes a start value to them.
+- VS `D_800EDAFA`, `D_800EDAFC`: counts that the code reads from a file. No reader was found.
 
 ## Seen but not named yet
 

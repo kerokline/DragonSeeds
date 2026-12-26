@@ -95,23 +95,23 @@ void Debug_ViewDragons(void) {
             y = 0x20;
             for (i = 0; i < 4; i++) {
                 for (j = 0; j < 2; j++) {
-                    Text_DrawGlyph(D_800B00D4[i][j], x + j * 16, y + i * 16, 3);
+                    Text_DrawGlyph(gDebugBodyLabels[i][j], x + j * 16, y + i * 16, 3);
                 }
-                Text_DrawGlyph(D_800B00E4[i], x + 0x78, y + i * 16, 3);
+                Text_DrawGlyph(gDebugBodyUnits[i], x + 0x78, y + i * 16, 3);
             }
             for (i = 0; i < 5; i++) {
                 for (j = 0; j < 4; j++) {
-                    Text_DrawGlyph(D_800B00EC[i][j], x + j * 16, y + 0x40 + i * 16, 3);
+                    Text_DrawGlyph(gDebugStatLabels[i][j], x + j * 16, y + 0x40 + i * 16, 3);
                 }
-                Text_DrawGlyph(D_800B011C[i], x + 0x78, y + 0x40 + i * 16, 3);
+                Text_DrawGlyph(gDebugStatUnits[i], x + 0x78, y + 0x40 + i * 16, 3);
             }
             Text_DrawGlyph(8, x + 0x68, y + 0x10, 3);
             for (k = 0; k < 6; k++) {
-                Text_DrawGlyph(D_800AB424[gDmVars[0]][k], x + 0x28 + k * 16, y, 3);
+                Text_DrawGlyph(gRosterNames[gDmVars[0]][k], x + 0x28 + k * 16, y, 3);
             }
             Text_DrawNumber(gRosterStats[gDmVars[0]].weight, x + 0x60, y + 0x20, 3);
             Text_DrawNumber(gRosterStats[gDmVars[0]].hp, x + 0x60, y + 0x30, 3);
-            Text_DrawGlyph(*D_800A954C[gRosterForms[gDmVars[0]].type], x + 0x68, y + 0x40, 3);
+            Text_DrawGlyph(*gTypeNames[gRosterForms[gDmVars[0]].type], x + 0x68, y + 0x40, 3);
             Text_DrawGlyph(0x4AB, x + 0x78, y + 0x40, 3);
             Text_DrawNumber(gRosterStats[gDmVars[0]].special, x + 0x60, y + 0x50, 3);
             Text_DrawNumber(gRosterStats[gDmVars[0]].attacks, x + 0x68, y + 0x60, 2);
@@ -128,7 +128,7 @@ void Debug_ViewDragons(void) {
                 }
             }
             for (k = 0; k < 6; k++) {
-                Text_DrawGlyph(D_800AB424[gDmVars[1]][k], x + 0x28 + k * 16, 0xD0, 3);
+                Text_DrawGlyph(gRosterNames[gDmVars[1]][k], x + 0x28 + k * 16, 0xD0, 3);
             }
             Model_Draw(0, 0);
             if (gPadPressed & 0x20) {

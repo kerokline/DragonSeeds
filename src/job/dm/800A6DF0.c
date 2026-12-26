@@ -27,7 +27,7 @@ void Movie_PlayLogo(void) {
 #endif
 
     if (gDmModeState.s.unk2 != 0) {
-        Movie_Start(D_8009DCCC, 0x3C);
+        Movie_Start(gLogoMovieFile, 0x3C);
         VSync(1);
         gDmModeState.s.unk2 = 0;
     }

@@ -53,24 +53,24 @@ void Fx_InitShotAquaLarge(s32 arg0, u8 *arg1) {
     base = gFxPrimAlloc;
     for (i = 0; i < 2; i++) {
         k = arg0 * 2 + i;
-        D_800CAFC0[k] = base + i * 0x800;
+        gShotAquaLargeTriPrims[k] = base + i * 0x800;
         q = base + 0x1000 + i * 0x280;
-        D_800CA350[k] = (POLY_FT4 *)q;
-        D_800CA360[k] = q + 0x140;
+        gShotLargeRingPrims1[k] = (POLY_FT4 *)q;
+        gShotLargeRingPrims2[k] = q + 0x140;
         gShotSmallRingPrims[k] = (POLY_FT4 *)(base + 0x1500 + i * 0x140);
         gShotRingPrims[k] = (POLY_FT4 *)(base + 0x1780 + i * 0x780);
     }
     gFxPrimAlloc += 0x2680;
-    Fx_MakeRingUpright(D_800CAB10, 500, 150, -320, 8);
-    Fx_MakeRingUpright(D_800CAC10, 500, 150, -824, 8);
+    Fx_MakeRingUpright(gShotAquaLargeRingVerts1, 500, 150, -320, 8);
+    Fx_MakeRingUpright(gShotAquaLargeRingVerts2, 500, 150, -824, 8);
     Fx_MakeRingUpright(gShotSmallRingVerts, 40, 40, 0x1000, 8);
     Fx_InitShotRings(arg0);
     for (i = 0; i < 2; i++) {
         k = arg0 * 2 + i;
-        Fx_LoadMeshFlat(arg1 + 0x5D08, &D_800CAD10, D_800CAD20, &D_800CAE30, D_800CAE40,
-                      D_800CAFC0[k], 0, 0, 0);
-        src = &D_800C4A00;
-        for (j = 0, p = D_800CA350[k]; j < 16; j++, p++) {
+        Fx_LoadMeshFlat(arg1 + 0x5D08, &gShotAquaLargeVertCount, gShotAquaLargeVerts, &gShotAquaLargeTriCount, gShotAquaLargeTris,
+                      gShotAquaLargeTriPrims[k], 0, 0, 0);
+        src = &gAquaRingUv;
+        for (j = 0, p = gShotLargeRingPrims1[k]; j < 16; j++, p++) {
             p->tag = 0x09000000;
             p->code = 0x2E;
             *(u32 *)&p->u0 = src->unk0;
@@ -79,7 +79,7 @@ void Fx_InitShotAquaLarge(s32 arg0, u8 *arg1) {
             *(u16 *)&p->u3 = src->unkA;
         }
         p2 = gShotSmallRingPrims[k];
-        src2 = &D_800C4A48;
+        src2 = &gShotAquaSmallRingUv;
         for (j2 = 0; j2 < 8; j2++, p2++) {
             p2->tag = 0x09000000;
             p2->code = 0x2E;

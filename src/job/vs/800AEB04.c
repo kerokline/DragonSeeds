@@ -53,27 +53,27 @@ void Fx_InitShotFireLarge(s32 arg0, u8 *arg1) {
     base = gFxPrimAlloc;
     for (i = 0; i < 2; i++) {
         k = arg0 * 2 + i;
-        D_800CA960[k] = base + i * 0x200;
-        D_800CAB00[k] = base + 0x400 + i * 0x780;
+        gShotFireLargeTriPrims[k] = base + i * 0x200;
+        gShotFireLargeQuadPrims[k] = base + 0x400 + i * 0x780;
         q = base + 0x1300 + i * 0x500;
-        D_800CA350[k] = (POLY_FT4 *)q;
-        D_800CA360[k] = q + 0x280;
-        D_800CA370[k] = q + 0x3C0;
+        gShotLargeRingPrims1[k] = (POLY_FT4 *)q;
+        gShotLargeRingPrims2[k] = q + 0x280;
+        gShotLargeRingPrims3[k] = q + 0x3C0;
         gShotSmallRingPrims[k] = (POLY_FT4 *)(base + 0x1D00 + i * 0x140);
         gShotRingPrims[k] = (POLY_FT4 *)(base + 0x1F80 + i * 0x780);
     }
     gFxPrimAlloc += 0x2E80;
-    Fx_MakeRingUpright(D_800CA390, 502, 192, -250, 16);
-    Fx_MakeRingUpright(D_800CA490, 360, 180, -400, 8);
-    Fx_MakeRingUpright(D_800CA590, 240, 140, -540, 8);
+    Fx_MakeRingUpright(gShotFireLargeRingVerts1, 502, 192, -250, 16);
+    Fx_MakeRingUpright(gShotFireLargeRingVerts2, 360, 180, -400, 8);
+    Fx_MakeRingUpright(gShotFireLargeRingVerts3, 240, 140, -540, 8);
     Fx_MakeRingUpright(gShotSmallRingVerts, 40, 40, 0x1000, 8);
     Fx_InitShotRings(arg0);
     for (i = 0; i < 2; i++) {
         k = arg0 * 2 + i;
-        Fx_LoadMeshFlat(arg1 + 0x2CAC, &D_800CA710, D_800CA720, &D_800CA8F0, D_800CA900,
-                      D_800CA960[k], &D_800CA970, D_800CA980, D_800CAB00[k]);
-        src = &D_800C4A24;
-        for (j = 0, p = D_800CA350[k]; j < 32; j++, p++) {
+        Fx_LoadMeshFlat(arg1 + 0x2CAC, &gShotFireLargeVertCount, gShotFireLargeVerts, &gShotFireLargeTriCount, gShotFireLargeTris,
+                      gShotFireLargeTriPrims[k], &gShotFireLargeQuadCount, gShotFireLargeQuads, gShotFireLargeQuadPrims[k]);
+        src = &gFireRingUv;
+        for (j = 0, p = gShotLargeRingPrims1[k]; j < 32; j++, p++) {
             p->tag = 0x09000000;
             p->code = 0x2E;
             *(u32 *)&p->u0 = src->unk0;
@@ -82,7 +82,7 @@ void Fx_InitShotFireLarge(s32 arg0, u8 *arg1) {
             *(u16 *)&p->u3 = src->unkA;
         }
         p2 = gShotSmallRingPrims[k];
-        src2 = &D_800C4A3C;
+        src2 = &gShotFireSmallRingUv;
         for (j2 = 0; j2 < 8; j2++, p2++) {
             p2->tag = 0x09000000;
             p2->code = 0x2E;

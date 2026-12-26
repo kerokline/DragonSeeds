@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern volatile u32 *gMdecStatusReg;
-extern char D_8009DD50[];
+extern char gMdecInSyncName[];
 s32 Mdec_HandleTimeout(char *);
 
 /* US 0x800A8FE8 (JOB/DM.X) */
@@ -10,7 +10,7 @@ s32 Mdec_WaitIn(void) {
 
     while (*gMdecStatusReg & 0x20000000) {
         if (--cnt == -1) {
-            Mdec_HandleTimeout(D_8009DD50);
+            Mdec_HandleTimeout(gMdecInSyncName);
             return -1;
         }
     }

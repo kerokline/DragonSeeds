@@ -39,7 +39,7 @@ void Debug_ViewModels(void) {
         switch (gDmSteps[2]) {
         case 0:
             Gfx_InitView();
-            Model_LoadDragon(0, D_800AFF64[gDmVars[0]] + D_800AFF14[gDmVars[1]].unk0, D_800AFF14[gDmVars[1]].unk2);
+            Model_LoadDragon(0, gDebugSpecies[gDmVars[0]] + gDebugForms[gDmVars[1]].unk0, gDebugForms[gDmVars[1]].unk2);
             Model_LoadGearFiles();
             Model_UnpackGear(0, 0, 0);
             Model_InitCoords();
@@ -118,15 +118,15 @@ void Debug_ViewModels(void) {
             }
             Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
             for (i = 0; i < 5; i++) {
-                Text_DrawGlyph(D_800AFF74[gDmVars[0]][i], i * 12 + 0xA0, 0x10, 3);
+                Text_DrawGlyph(gDebugSpeciesNames[gDmVars[0]][i], i * 12 + 0xA0, 0x10, 3);
             }
-            if (D_800AFF14[gDmVars[1]].unk0 == 0) {
+            if (gDebugForms[gDmVars[1]].unk0 == 0) {
                 Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
             } else {
                 Text_SetGlyphStyle(0, 0x80, 0x40, 0x40, 0, 0, 0x1000, 0x1000, 0);
             }
             for (i = 0; i < 3; i++) {
-                Text_DrawGlyph(D_800AFFC4[gDmVars[1]][i], i * 12 + 0xA0, 0x20, 3);
+                Text_DrawGlyph(gDebugFormNames[gDmVars[1]][i], i * 12 + 0xA0, 0x20, 3);
             }
             Model_Draw(0, 0);
             if (gPadPressed & 0x20) {
@@ -157,25 +157,25 @@ void Debug_ViewModels(void) {
         break;
     }
     if (gPadPressed & 8) {
-        Snd_PlayXa(D_800AFE30[D_800C2588]);
-        if (++D_800C2588 >= 0x2D) {
-            D_800C2588 = 0;
+        Snd_PlayXa(gDebugXaTracks[gDebugXaIndex]);
+        if (++gDebugXaIndex >= 0x2D) {
+            gDebugXaIndex = 0;
         }
     }
     if (gPadPressed & 4) {
-        Snd_PlayXa(D_800AFE30[D_800C2588]);
-        if (--D_800C2588 < 0) {
-            D_800C2588 = 0x2C;
+        Snd_PlayXa(gDebugXaTracks[gDebugXaIndex]);
+        if (--gDebugXaIndex < 0) {
+            gDebugXaIndex = 0x2C;
         }
     }
     if (gPadPressed & 2) {
-        Snd_PlayXa(D_800AFE30[D_800C2588]);
+        Snd_PlayXa(gDebugXaTracks[gDebugXaIndex]);
     }
-    FntPrint(D_8009D900, D_800C2588);
+    FntPrint(gDebugXaIndexFormat, gDebugXaIndex);
     Snd_UpdateXa();
-    FntPrint(D_8009D908, D_800922E0);
-    FntPrint(D_8009D910, gXaPosition);
-    FntPrint(D_8009D918, D_80091DF0);
-    FntPrint(D_8009D920, gXaDone);
+    FntPrint(gDebugXaStartFormat, D_800922E0);
+    FntPrint(gDebugXaPositionFormat, gXaPosition);
+    FntPrint(gDebugXaEndFormat, D_80091DF0);
+    FntPrint(gDebugXaDoneFormat, gXaDone);
     GsSortSprite(&gSprites[9], &gOt3[gActiveBuffer], 1);
 }

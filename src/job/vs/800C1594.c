@@ -226,11 +226,11 @@ void Hud_Draw(void) {
 #endif
     {
         for (s2 = 0; s2 < 2; s2++) {
-            if (gBattleFlags & D_800C8DCC[s2]) {
+            if (gBattleFlags & gDamageShownBits[s2]) {
                 gPendingDamage[s2]--;
                 if (gPendingDamage[s2] < 0) {
                     gPendingDamage[s2] = -1;
-                    gBattleFlags &= ~D_800C8DCC[s2];
+                    gBattleFlags &= ~gDamageShownBits[s2];
                 }
             }
         }

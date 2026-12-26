@@ -44,7 +44,7 @@ void Fx_DrawVirtualRing(void) {
     s16 a;
 
     p = ft4;
-    src = &D_800C49E8;
+    src = &gVirtualRingUv;
     for (k = 0; k < 1; k++, p++) {
         p->tag = 0x09000000;
         p->code = 0x2E;
@@ -68,12 +68,12 @@ void Fx_DrawVirtualRing(void) {
     GsGetLs(obj->coord2, &m);
     GsSetLsMatrix(&m);
     if (B7C54_RUNNING) {
-        D_800C9330++;
+        gVirtualRingFrame++;
     }
     r = 600;
     for (i = 0; i < 8; i++) {
-        a = (i << 9) + D_800C9330 * 4;
-        t = rsin((D_800C78FC[i] << 5) + 0x800) / 64 + 0x80;
+        a = (i << 9) + gVirtualRingFrame * 4;
+        t = rsin((gVirtualRingPhases[i] << 5) + 0x800) / 64 + 0x80;
         b = a + t;
         sv[0].vx = sv[2].vx = r * rsin(a) / 4096;
         sv[0].vz = sv[2].vz = r * rcos(a) / 4096;
@@ -90,8 +90,8 @@ void Fx_DrawVirtualRing(void) {
         gte_rtps();
         gte_stsxy(&gt4.x3);
         gte_stsz(&sz[1]);
-        *(u32 *)&gt4.r0 = *(u32 *)&gt4.r1 = Fx_CycleColor((D_800C78FC[i] * 4) & 0xFFFC) | 0x3E000000;
-        *(u32 *)&gt4.r2 = *(u32 *)&gt4.r3 = Fx_CycleColor((D_800C78FC[i] * 4 + 0x800) & 0xFFFC) | 0x3E000000;
+        *(u32 *)&gt4.r0 = *(u32 *)&gt4.r1 = Fx_CycleColor((gVirtualRingPhases[i] * 4) & 0xFFFC) | 0x3E000000;
+        *(u32 *)&gt4.r2 = *(u32 *)&gt4.r3 = Fx_CycleColor((gVirtualRingPhases[i] * 4 + 0x800) & 0xFFFC) | 0x3E000000;
         z = (sz[0] * 3 + sz[1]) >> 8;
         ok = (u32)z < 0x400;
         if (ok) {
@@ -108,7 +108,7 @@ void Fx_DrawVirtualRing(void) {
             GsSortPoly(&gt4, &gOt1[gActiveBuffer], z);
         }
         if (B7C54_RUNNING) {
-            D_800C78FC[i]++;
+            gVirtualRingPhases[i]++;
         }
     }
     r = 700;
@@ -118,7 +118,7 @@ void Fx_DrawVirtualRing(void) {
     gte_rtps();
     gte_stsxy(&sxy[0]);
     for (i = 0, vp = sv; i < 15; i += 3) {
-        a = i * 0x111 + D_800C9330 * 4;
+        a = i * 0x111 + gVirtualRingFrame * 4;
         for (j = 0, v = vp; j < 3; v++, j++, a += 0x111) {
             v->vx = r * rsin(a) / 4096;
             v->vz = r * rcos(a) / 4096;

@@ -412,8 +412,8 @@ data through a different symbol is not in it.
 |---|---|---|
 | `gActiveBuffer` (`0x800972FC`) | LIBGS `GS_001`, `GS_002`, `GS_003`, `GS_010`, `GS_133` to `GS_135` | 173. The index of the active draw buffer |
 | `D_80097260`, `D_80097264` | LIBGS `GS_001`, `GS_002`, `GS_003`, `GS_010`, `GS_103`, `GS_127` | `src/main/80017F34.c` |
-| `D_80097278` | LIBGS `GS_003` | `src/main/80015520.c` |
-| `D_800972D8` | LIBGS `GS_001`, `GS_010` | `src/main/80015520.c` |
+| `D_80097278` | LIBGS `GS_003` | `src/main/80015388.c` |
+| `D_800972D8` | LIBGS `GS_001`, `GS_010` | `src/main/80015388.c` |
 | `D_80097480` | LIBGS `GS_124`, `OBJT2` and the `GsSort` objects | `src/main/80012F08.c`. The packet address that `GsSetWorkBase` sets |
 | `D_80094BE4` | LIBCD `C_002`, `C_011` | `src/job/dm/800A8468.c` |
 | `D_8005509C` | LIBGTE `FGO_01`, `FGO_02`, `FGO_03` | `src/job/vs/8009FCE0.c`. A table that the `RotMatrix` functions read |

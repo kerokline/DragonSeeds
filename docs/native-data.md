@@ -317,13 +317,13 @@ overlay object are correct only after the fill of that overlay, as on PS1.
   `0x800ADBDC`-`0x800BED5C`. Only the `Mdec_` functions read these objects. The
   two ranges have the same length and the same bytes on both discs.
 - The `Mdec_` files declare the library data themselves. `dm.h` does not.
-- The tables from `D_800A954C` to `gReflectorStats` are those of VM, and the tables
+- The tables from `gTypeNames` to `gReflectorStats` are those of VM, and the tables
   from `gRosterProductIds` to `gRosterStats` are the roster of CM. Three of the VM and CM
   tables had no label in DM, because no C of DM reads them.
-- `D_800AAF64` has 270 pointers, one for each cell of the name entry: 3 pages of
-  9 rows of 10. Each one goes to the start of a string in `D_8009D718` or
-  `D_8009D7E8`. The strings are Shift-JIS: 2 bytes, in cells of 4. The grids of
-  `D_800AAEA4` have the glyph codes for the same cells.
+- `gNameCellChars` has 270 pointers, one for each cell of the name entry: 3 pages of
+  9 rows of 10. Each one goes to the start of a string in `gNameChars` or
+  `gNameCharsBlank`. The strings are Shift-JIS: 2 bytes, in cells of 4. The grids of
+  `gNameGrids` have the glyph codes for the same cells.
 - US has one grid, and its three page pointers go to it. JP has three.
 - `gDmStep`, `gDmSubStep`, `gDlgCurCode`, `gDlgPageDone`, `D_800C255C`,
   `D_800C2560`, `D_800C2564`, `D_800C2710`, `D_800C2714` and `D_800C28A8` are
@@ -354,12 +354,12 @@ overlay object are correct only after the fill of that overlay, as on PS1.
   `gendata.py` gives no warning for VS.
 - VS has no glyph text and no library data.
 - `gBattleDragonFiles` has 220 pointers: 20 rows of 11. `gArenaFiles` has 4. Each one
-  goes to the start of a string in `D_8009D780`. The strings are the names of
+  goes to the start of a string in `gModelFileNames`. The strings are the names of
   model files, and the exe has the same list in `D_80010BC4`.
-- `D_800C7564` has 6 meshes. Their pointers go to the points, the faces and the
+- `gShotLargeMeshes` has 6 meshes. Their pointers go to the points, the faces and the
   counts. A mesh with no faces of one type has a null pointer.
-- 10 words are fixed PS1 addresses: `gFighterMotionData`, `D_800C7970`,
-  `D_800C7980` and `D_800C9100`.
+- 10 words are fixed PS1 addresses: `gFighterMotionData`, `gWeaponModelData`,
+  `gReflectorModelData` and `gFighterModelData`.
 - US has one more phase in `gBattlePhaseFuncs`: `Battle_PadPause`.
 - `gFighterModels` (`0x800EEE50`) is `GsDOBJ2 [2][20]`: the model parts of the two fighters. Seven
   labels were in the middle of it.

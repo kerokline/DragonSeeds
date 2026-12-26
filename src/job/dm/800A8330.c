@@ -35,7 +35,7 @@ s32 Movie_Start(s32 arg0, u32 arg1) {
 
     bzero(PS1_ADDR(0x8012F800), 0x65A00);
     SsSetSerialVol(0, 0x40, 0x40);
-    if (Cd_FindFile(&file, D_8009DD0C) != 0) {
+    if (Cd_FindFile(&file, gMovieFile) != 0) {
         gMovieLastFrame = arg1;
         Movie_InitBuffers(&gMovie, 0, 0, 0, 0xF0);
         Movie_InitStream(&file, Movie_OnSliceDone);

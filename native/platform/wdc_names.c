@@ -26,7 +26,7 @@ static const struct {
 } sTables[] = {
     { "sm", "gRosterNames" }, /* the forest */
     { "cm", "gRosterNames" }, /* the team battle */
-    { "dm", "D_800AB424" },   /* the dragon viewer */
+    { "dm", "gRosterNames" },   /* the dragon viewer */
 };
 
 static void ToRow(const char *text, Row row)

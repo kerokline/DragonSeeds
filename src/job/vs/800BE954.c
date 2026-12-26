@@ -8,7 +8,7 @@ void Snd_ResumeXa();
 #ifdef VERSION_JP
 
 /* JP 0x800BCB08 (US 0x800BE954). The JP body is mostly different: JP
-   copies four bytes of gOptions into D_800EE0E8, sets flags of
+   copies four bytes of gOptions into gBattleOptions, sets flags of
    gBattleFlags from them, and has no early return. gOptMenuResult = 0 is in
    both branches: one store after them gives a new `lui`. */
 void Battle_PauseMenu(void) {
@@ -28,28 +28,28 @@ void Battle_PauseMenu(void) {
     }
     OptMenu_Run(flag, mode, 0);
     a = gOptions.unk0[0];
-    D_800EE0E8[0] = a & 1;
-    D_800EE0E8[1] = (a >> 4) & 1;
-    D_800EE0E8[2] = gOptions.unk0[1];
-    D_800EE0E8[3] = gOptions.unk0[2];
-    D_800EE0E8[4] = gOptions.unk0[3];
+    gBattleOptions[0] = a & 1;
+    gBattleOptions[1] = (a >> 4) & 1;
+    gBattleOptions[2] = gOptions.unk0[1];
+    gBattleOptions[3] = gOptions.unk0[2];
+    gBattleOptions[4] = gOptions.unk0[3];
     gBattleFlags &= 0xFF7FDF87;
-    if (D_800EE0E8[0] == 1) {
+    if (gBattleOptions[0] == 1) {
         gBattleFlags |= 0x20;
     }
-    if (D_800EE0E8[1] == 1) {
+    if (gBattleOptions[1] == 1) {
         gBattleFlags |= 0x40;
     }
-    if (D_800EE0E8[3] > 0) {
+    if (gBattleOptions[3] > 0) {
         gBattleFlags |= 8;
     }
-    if (D_800EE0E8[3] > 1) {
+    if (gBattleOptions[3] > 1) {
         gBattleFlags |= 0x10;
     }
-    if (D_800EE0E8[3] > 2) {
+    if (gBattleOptions[3] > 2) {
         gBattleFlags |= 0x2000;
     }
-    if (D_800EE0E8[4] == 1) {
+    if (gBattleOptions[4] == 1) {
         gBattleFlags |= 0x800000;
     }
     if (gOptMenuResult != 0) {

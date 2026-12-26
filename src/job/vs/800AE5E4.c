@@ -23,7 +23,7 @@ void Fx_InitChargeStorm10(s32 arg0) {
 
     base = gFxPrimAlloc;
     gFxPrimAlloc = base + 0x3700;
-    Fx_MakeRingLevel(D_800C9410, 0x960, 0x7D0, 0x190, 8);
+    Fx_MakeRingLevel(gChargeStormRingVerts, 0x960, 0x7D0, 0x190, 8);
     /* The scales live in variables: retail multiplies by a register and
        does not fold h / 4. */
     r0 = 1000;
@@ -31,22 +31,22 @@ void Fx_InitChargeStorm10(s32 arg0) {
     j = 0;
     h = 600;
     for (; j < 8; j++) {
-        D_800C9360[j * 2].vx = r0 * rcos(j << 8) / 4096;
-        D_800C9360[j * 2].vz = r0 * rsin(j << 8) / 4096;
+        gChargeStormArcVerts[j * 2].vx = r0 * rcos(j << 8) / 4096;
+        gChargeStormArcVerts[j * 2].vz = r0 * rsin(j << 8) / 4096;
         y = (9 - j) * h / 9;
-        D_800C9360[j * 2].vy = y;
-        D_800C9360[j * 2 | 1].vx = r1 * rcos(j << 8) / 4096;
-        D_800C9360[j * 2 | 1].vz = r1 * rsin(j << 8) / 4096;
-        D_800C9360[j * 2 | 1].vy = j * h / 9 + h / 4 + y;
+        gChargeStormArcVerts[j * 2].vy = y;
+        gChargeStormArcVerts[j * 2 | 1].vx = r1 * rcos(j << 8) / 4096;
+        gChargeStormArcVerts[j * 2 | 1].vz = r1 * rsin(j << 8) / 4096;
+        gChargeStormArcVerts[j * 2 | 1].vy = j * h / 9 + h / 4 + y;
     }
     for (i = 0; i < 2; i++) {
         idx = arg0 * 2 + i;
-        D_800C93E0[idx] = (POLY_FT4 *)(base + (i * 0x280 + 0x2D00));
-        D_800C93F0[idx] = (POLY_FT4 *)(base + (i * 0x140 + 0x2800));
-        D_800C9400[idx] = (POLY_FT4 *)(base + i * 0xA00);
+        gChargeStormRingPrims[idx] = (POLY_FT4 *)(base + (i * 0x280 + 0x2D00));
+        gChargeStormUprightPrims[idx] = (POLY_FT4 *)(base + (i * 0x140 + 0x2800));
+        gChargeStormArcPrims[idx] = (POLY_FT4 *)(base + i * 0xA00);
         for (k = 0; k < 8; k++) {
             for (j = 0; j < 7; j++) {
-                p = &D_800C9400[idx][j + k * 8];
+                p = &gChargeStormArcPrims[idx][j + k * 8];
                 p->clut = 0x3C5E;
                 p->tpage = 0x2A;
                 p->tag = 0x09000000;
@@ -62,14 +62,14 @@ void Fx_InitChargeStorm10(s32 arg0) {
             }
         }
         for (j = 0; j < 8; j++) {
-            p = &D_800C93F0[idx][j];
+            p = &gChargeStormUprightPrims[idx][j];
             p->tag = 0x09000000;
             p->clut = 0x3CDE;
             p->code = 0x2E;
             p->tpage = 0x29;
         }
-        r = D_800C93E0[idx];
-        q = &D_800C4A0C;
+        r = gChargeStormRingPrims[idx];
+        q = &gStormRingUv;
         for (n = 0; n < 16; n++, r++) {
             r->tag = 0x09000000;
             r->code = 0x2E;

@@ -27,8 +27,8 @@ void Fx_InitChargeRays(s16 arg0, u8 *arg1) {
     Fx_ReadUvSingle();
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 16; j++) {
-            D_800ECA28[arg0 * 2 + i][j].tag = 0x09000000;
-            gFxCurPrim = p = (Prim *)&D_800ECA28[arg0 * 2 + i][j];
+            gChargeRayPrims[arg0 * 2 + i][j].tag = 0x09000000;
+            gFxCurPrim = p = (Prim *)&gChargeRayPrims[arg0 * 2 + i][j];
             p->rgbc = 0x2E808080;
             p->uv0 = gFxUvSingle[2] + (gFxUvSingle[3] << 8) + (gFxUvSingle[0] << 16);
             p->uv1 = gFxUvSingle[4] + (gFxUvSingle[5] << 8) + ((gFxUvSingle[1] + 0x20) << 16);

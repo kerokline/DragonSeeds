@@ -50,7 +50,7 @@ void Battle_EndOnePlayer(void) {
                 gSprites[9].attribute = hi;
             } else {
                 Fighter_SetAnim(1, 8);
-                gCamMode = D_800C8F14[gFighterStats[1].unk38][gFighterStats[1].unk3C] + 1;
+                gCamMode = gDefeatCamModes[gFighterStats[1].unk38][gFighterStats[1].unk3C] + 1;
                 gCamOrbit.rot.vx = 0xC0;
                 gCamOrbit.rot.vy = 0x780;
                 Tex_SetSprite(3, &gSprites[9], 0, 0);
@@ -59,7 +59,7 @@ void Battle_EndOnePlayer(void) {
 #endif
                 gSprites[9].attribute = hi;
                 gBattleCtx[7] = 1;
-                gSeRequest[1] = D_800C8E5C[1];
+                gSeRequest[1] = gDefeatSounds[1];
                 if (gCommands[0][gBattleRound] != 5) {
                     for (n = 3; n >= 0; n--) {
                         gFxAction[n][1] = 0;
@@ -90,8 +90,8 @@ void Battle_EndOnePlayer(void) {
                 }
             } else {
                 Fighter_SetAnim(0, 8);
-                gCamMode = D_800C8F14[gFighterStats[0].unk38][gFighterStats[0].unk3C];
-                gSeRequest[0] = D_800C8E5C[0];
+                gCamMode = gDefeatCamModes[gFighterStats[0].unk38][gFighterStats[0].unk3C];
+                gSeRequest[0] = gDefeatSounds[0];
             }
             gCamOrbit.rot.vx = 0xC0;
             gCamOrbit.rot.vy = 0x80;
