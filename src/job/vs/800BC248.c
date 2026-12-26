@@ -21,7 +21,6 @@ void Battle_PlayRound(void) {
     s32 b;
     s32 n;
     s32 dmg;
-    s32 h;
 
     if (gBattlePhase < 0) {
         gBattleFlags |= 3;
@@ -80,15 +79,11 @@ void Battle_PlayRound(void) {
             gBattleFlags |= gDamageShownBits[i];
             a = dmg / s0;
             gPendingDamage[i] = a;
-            h = gFighterStatus[0].unk0;
-            if (h <= 0) {
+            if (gFighterStatus[0].unk0 <= 0) {
                 gVibration[0].unk0 = 3;
                 gBattlePhase = 0x80000006;
                 gBattleFlags &= ~0x4000;
                 gBattleCtx[8] = 1;
-                /* REFACTOR(weight): dead store. It ends the life of the value
-                   in cse2, so that the player-1 block loads unk0 again. */
-                h = 0;
             }
             if (gFighterStatus[1].unk0 <= 0) {
                 gVibration[1].unk0 = 3;
