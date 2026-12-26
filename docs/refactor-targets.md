@@ -1,6 +1,6 @@
 # Refactor targets
 
-Status: **measured**, US and JP rounds 4 to 17 (2026-12-19 to 2026-12-26). Each row is a place where
+Status: **measured**, US and JP rounds 4 to 18 (2026-12-19 to 2026-12-26). Each row is a place where
 the matching C has a form that exists only to make the compiler choose the
 retail registers or the retail order. The form is correct C, and the
 function matches. But the original source probably had something else
@@ -71,10 +71,10 @@ A comment on the line above the form gives its kind. Find all of them with
 | `JOB/VS.X` | `0x800C4680` | `src/job/vs/800C4680.c:9` | `*e++`, then `*e`, for `e[0]` and `e[1]`. One more reference decides a `v0`/`v1` tie. This can be the original form. Round 5. Round 16: all forms with `*e++` match, and all forms with an index give 7 or more. |
 | Exe | `0x80019130` | `src/main/80017F34.c:803` | Two names for the archive base (`arc`, `base`) and two for the entry pointer (`first`, `entry`). Retail keeps a register for each. Round 14 (`drafts/notes/r14-x5.md`). |
 | Exe | `0x800199AC` | `src/main/80017F34.c:1118` | `t` holds the archive address, and then the entry count. The second set makes cse forget that `p` is `t + 4`, so the first `++p` stays a separate add. The JP twin `0x80019398` uses the same form. Round 14 (`r14-x6.md`). |
-| `JOB/VS.X` | `0x8009FCE0` | `src/job/vs/8009FCE0.c:2206` | `c_6a = gFxOn[6][i];` (`gFxOn` is `0x800ED6A0`) in the last loop of effect 6: a read with no use, and no code. It is a second set of the address in another cse block. `loop.c` adds the two sets and moves the address out of the loop, as retail does. Another form gives the same count: two reads of the flags with a `do { } while (0);` between them. Round 14 (`drafts/notes/r14-cb.md`). Round 16: seven forms that read the flags again in the tests give 62 or more on US. |
-| `JOB/VS.X` | `0x8009FCE0` | `src/job/vs/8009FCE0.c`, effect 2, loop 3 (`x_2d`, `y_2d`) | Two loop-local `s16` hold the shifted products before the stores. They change one life by 1, and that breaks a priority tie between two products. No tag. A local for the first product only gives the same count, so the code does not show the source form. Round 14 (`drafts/notes/r14-cc.md`). |
-| `JOB/VS.X` | `0x8009FCE0` | `src/job/vs/8009FCE0.c`, effect 5, first ring loop (`h_5a`) | An `s32` local holds one product before its shift. It puts the `vy` product before the `vx` product in the allocation order. No tag. A local for both `vy` products gives the same count. Round 14 (`drafts/notes/r14-ca.md`). |
-| `JOB/VS.X` | `0x8009FCE0` | `src/job/vs/8009FCE0.c`, the declarations at the top | About ten function-wide variables (`K`, `T`, `N`, `A`, `C`, `KS`, `PX`, `Q`, `W`, `SZ` and others) hold values with no relation in different effects. Retail has one saved register for each. Several of the merges have only the count as evidence: the lane notes list them (`drafts/notes/r14-v0.md`, `r14-bb.md`, `r14-bc.md`, `r14-bd.md`). No tag. |
+| `JOB/VS.X` | `0x8009FCE0` | `src/job/vs/8009FCE0.c:2200` | `c_6a = gFxOn[6][i];` (`gFxOn` is `0x800ED6A0`) in the last loop of effect 6: a read with no use, and no code. It is a second set of the address in another cse block. `loop.c` adds the two sets and moves the address out of the loop, as retail does. Another form gives the same count: two reads of the flags with a `do { } while (0);` between them. Round 14 (`drafts/notes/r14-cb.md`). Round 16: seven forms that read the flags again in the tests give 62 or more on US. Round 18: about 250 more forms give 31 or more on US: the tail of the block in each arm, chains and a `switch` for the color, the conditional operator, extra range tests, direct reads. The tail in each arm moves the address out of the loop too, but it leaves a second real load. |
+| `JOB/VS.X` | `0x8009FCE0` | `src/job/vs/8009FCE0.c:931`, effect 2, loop 3 (`x_2d`) | One loop-local `s16` holds the first `vx` product before its store. It changes one life by 1, and that breaks a priority tie between two products. US needs it (4 without it), and JP matches with it and without it. No tag. Round 14 had two locals for all eight products. Round 18: one local for one product is enough on both discs, so the other `s16` and seven products went. |
+| `JOB/VS.X` | `0x8009FCE0` | `src/job/vs/8009FCE0.c`, effect 5, first ring loop (`h_5a`) | An `s32` local holds one product before its shift. It puts the `vy` product before the `vx` product in the allocation order. No tag. A local for both `vy` products gives the same count. Round 14 (`drafts/notes/r14-ca.md`). Round 18: without the local, US gives 9 and JP gives 4. About 500 forms (the order of the statements, the order of the operands, index variables, shared variables for the sine and the cosine) give 0 only when a `vy` product is in an `s32` before its shift. |
+| `JOB/VS.X` | `0x8009FCE0` | `src/job/vs/8009FCE0.c`, the declarations at the top | About ten function-wide variables (`K`, `T`, `N`, `A`, `C`, `KS`, `PX`, `Q`, `W`, `SZ` and others) hold values with no relation in different effects. Retail has one saved register for each. No tag. Round 18 measured the choice: at each of 155 places, a script changed the variable to each of 22 others, one place at a time. Only the variable in the C matches at 130 places on US and at 124 on JP. So the retail code supports most of the merges. At the other places more than one variable matches, and the code does not show which one the source had. |
 
 ## Layout forms
 
@@ -139,8 +139,8 @@ function does not. Measured in JP rounds 4 to 14, JP disc.
 | `JOB/TM.X` | `0x800A35E8` (JP `0x800A190C`) | `src/job/tm/800A35E8.c:20` | count | `s32 font = 3;` for the font number in the rows of 8 glyphs (macros `TM_ROW_FONT` and `TM_FONT`). `loop.c` moves its set out of the row loop, and lowers its threshold by 3 for each moved set. The add of `player * 160` then stays in the row loop, and `player` gets `s4`. With the form, US gives 76, so it is JP only. The lane did not read the dumps to confirm why `font` leaves no trace in the object. Round 14 (`r14-jp-cd.md`). Round 16: seven orders of the sum with no `font` give 157 or more on JP. |
 | `JOB/VM.X` | `0x800A5FB4` (JP `0x800A4584`) | `src/job/vm/800A5FB4.c:21` | count | The same `font` local as TM `0x800A35E8`. |
 
-| `JOB/VS.X` | `0x8009FCE0` (JP `0x8009E11C`) | `src/job/vs/8009FCE0.c:911` | count | A `do { } while (0);` around the block after the `gFxChargeTimer[i] < 38` (`gFxChargeTimer` is `0x800ECF78`) test in effect 2. JP needs it for its registers. US matches with it and without it. Round 14 (`drafts/notes/r14-jp-v0.md`) Round 16: six plain forms give 6 or more on JP. |
-| `JOB/VS.X` | `0x8009FCE0` (JP `0x8009E11C`) | `src/job/vs/8009FCE0.c:80`-`:92` | no tag | The macros `R_2D`, `R_5A`, `R_5B` and `N_16A` select a different shared variable on each disc, for a register choice only. The lane found no choice that is 0 on both discs. This can show that the true source form is different at those places |
+| `JOB/VS.X` | `0x8009FCE0` (JP `0x8009E11C`) | `src/job/vs/8009FCE0.c:919` | count | A `do { } while (0);` around the block after the `gFxChargeTimer[i] < 38` (`gFxChargeTimer` is `0x800ECF78`) test in effect 2. JP needs it for its registers. US matches with it and without it. Round 14 (`drafts/notes/r14-jp-v0.md`) Round 16: six plain forms give 6 or more on JP. Round 18: the cause is a tie. The sign-extended `i` and the high half of the address of `gChargeRingMinRadius` have 3 references and a life of 28 each. The lower pseudo number, `i`, then goes first and takes `$a2`, and retail has the address there. About 170 plain forms do not give 0 on JP. |
+| `JOB/VS.X` | `0x8009FCE0` (JP `0x8009E11C`) | `src/job/vs/8009FCE0.c:92`-`:102` | no tag | The macros `R_2D`, `R_5A`, `R_5B` and `N_16A` select a different shared variable on each disc, for a register choice only. The lane found no choice that is 0 on both discs. This can show that the true source form is different at those places. Round 18: US needs `PX` for `R_2D`, `R_5A` and `R_5B`, and `N` or `N2` for `N_16A`. JP needs `W` for `R_2D` and `R_5A`, `SX` or a new local for `R_5B`, and `LM2`, `w_3a` or a new local for `N_16A`. No variable is in the two lists. With the US choice on JP, one more change at another place (79 changes that keep US at 0) does not give 0. So the two discs differ in their source here, or the true form is different: the code does not show which. |
 
 ## Order forms
 
@@ -170,14 +170,6 @@ compiler's choices.
   (`src/job/sm/data_breed.c`), so that the C rodata holds only the jump
   table (alignment, [`matching.md`](matching.md) round 4).
 - `src/job/sm/800C7BFC.c`: an `if` with an empty first arm.
-- `src/job/vs/8009FCE0.c`: the two local tables `tblA` and `tblB` are
-  copied from the objects `gStormArcShapesMedium` and `gStormArcShapesSmall` (US; JP
-  `0x8009BB38` and `0x8009BB68`). The data is in `src/job/vs/data_files.c`.
-  The retail code copies them with an alignment test, so the
-  source probably has two local initialisers of a type with an
-  alignment of 2 ([`vs-split.md`](vs-split.md)). To change this, the
-  tables must go into the `.rodata` of the C file, with a config change.
-  Round 14.
 - `src/job/vs/8009FCE0.c` and the other VS effect files define GTE
   macros for themselves (`gte_ldv1`, `gte_ldv2`, `gte_stsxy0`,
   `gte_stsxy3_ft4`, `gte_stsxy3_gt3`, `gte_stszotz`). Move them into

@@ -12,7 +12,7 @@
  * US frame (measured from the retail offsets, see drafts/notes/r8-vs.md):
  *   0x010 MATRIX  ls      (GsGetLw / GsGetLs output)
  *   0x030 MATRIX  rot     (RotMatrixZYX / ScaleMatrix output, copied to coord)
- *   0x050 s16     big[2]  (memset(big, 0, 4), indexed by i)
+ *   0x050 s16     big[2]  (its initializer is the memset call; indexed by i)
  *   0x058 Tbl30   tblA    (copy of a 0x30-byte .rodata table)
  *   0x088 Tbl30   tblB    (copy of a 0x30-byte .rodata table)
  *   0x0B8 DVECTOR ring[34]    (effect 14) screen xy from gte_stsxy3c,
@@ -42,10 +42,21 @@ typedef struct {
 } PrimWords;
 
 /*
- * The two local tables, tblA and tblB. The retail code copies them from .rodata
- * (US 0x8009D718 and 0x8009D748, JP 0x8009BB38 and 0x8009BB68) with an
- * alignment test, so Tbl30 (vs.h) has an alignment of 2.
+ * The start values of the two local tables, tblA and tblB. They are game data,
+ * so src/job/vs/data_files.c defines them as two objects (docs/native-data.md).
+ * PS1 build: the values are an initializer, and the compiler puts them in the
+ * .rodata of this file (US 0x8009D718 and 0x8009D748, JP 0x8009BB38 and
+ * 0x8009BB68). Native build: a copy of the loaded object.
  */
+#ifdef PSX
+#if !__has_include("job/vs/data_files.h")
+#error "The values are not in build/<version>/gen/. They come from your disc. Run make (docs/native-data.md)."
+#endif
+#include "job/vs/data_files.h"
+#define LOCAL_TABLE(name) name##_VALUE
+#else
+#define LOCAL_TABLE(name) name
+#endif
 
 /* PSY-Q P_TAG and addPrim: the bit fields give the 0xFF000000 and
  * 0xFFFFFF masks of the retail code. */
@@ -59,7 +70,6 @@ typedef struct {
 #define addPrim(_ot, _p) setaddr(_p, getaddr(_ot)), setaddr(_ot, PS1_LINK(_p))
 
 void Model_SetObjPos(GsDOBJ2 *obj, s32 x, s32 y, s32 z);
-void *memset(void *arg0, s32 arg1, s32 arg2);
 void Fx_DrawChargeFire10(PS1_PARAM(s16, s32) arg0);
 void Fx_DrawChargeAqua10(PS1_PARAM(s16, s32) arg0);
 void Fx_DrawChargeStorm10(PS1_PARAM(s16, s32) arg0);
@@ -76,7 +86,8 @@ void Fx_DrawVirtualRing(void);
 /*
  * Four values are in a different shared variable on each disc: the radius
  * in the third loop of effect 2, a radius in two loops of effect 5, and the
- * loop counter of effect 16. This changes registers only.
+ * loop counter of effect 16. This changes registers only. No one variable
+ * matches on both discs (docs/refactor-targets.md).
  */
 #ifdef VERSION_JP
 #define R_2D W
@@ -105,9 +116,9 @@ void Fx_DrawRing8(SVECTOR *arg0, POLY_FT4 *arg1, s32 arg2);
 void Fx_DrawFighterEffects(s16 i) {
     MATRIX ls;
     MATRIX rot;
-    s16 big[2];
-    Tbl30 tblA;
-    Tbl30 tblB;
+    s16 big[2] = {0, 0};
+    Tbl30 tblA = LOCAL_TABLE(gStormArcShapesMedium);
+    Tbl30 tblB = LOCAL_TABLE(gStormArcShapesSmall);
     s32 otz;
     u16 other;
     u16 depth;
@@ -228,9 +239,6 @@ void Fx_DrawFighterEffects(s16 i) {
     s16 W;
 
     /* Setup: 0x8009FCE0-0x8009FF24 */
-    memset(big, 0, 4);
-    tblA = gStormArcShapesMedium;
-    tblB = gStormArcShapesSmall;
     SZ = 0;
     tz = 0;
     ty = 0;
@@ -921,7 +929,6 @@ void Fx_DrawFighterEffects(s16 i) {
                 s32 c_2d;
 #endif
                 s16 x_2d;
-                s16 y_2d;
                 e2ang_2a = gChargeRingAngles[K] + gChargeRingTurns[i][K];
                 a_2d = *(s32 *)&D_8005509C[e2ang_2a & 0xFFF];
                 KS = a_2d >> 16;
@@ -950,26 +957,19 @@ void Fx_DrawFighterEffects(s16 i) {
                 Q = c_2d;
 #endif
                 x_2d = R_2D * KS >> 12;
-                y_2d = R_2D * Q >> 12;
                 gFxVerts[0].vx = x_2d;
-                gFxVerts[0].vy = y_2d;
+                gFxVerts[0].vy = R_2D * Q >> 12;
                 gFxVerts[0].vz = 0;
-                x_2d = py_2d * KS >> 12;
-                y_2d = py_2d * Q >> 12;
-                gFxVerts[1].vx = x_2d;
-                gFxVerts[1].vy = y_2d;
+                gFxVerts[1].vx = py_2d * KS >> 12;
+                gFxVerts[1].vy = py_2d * Q >> 12;
                 gFxVerts[1].vz = 0;
                 e2s_2a = D_8005509C[(e2ang_2a + 0x1E) & 0xFFF].c;
                 e2c_2a = D_8005509C[(e2ang_2a + 0x1E) & 0xFFF].s;
-                x_2d = R_2D * e2s_2a >> 12;
-                y_2d = R_2D * e2c_2a >> 12;
-                gFxVerts[2].vx = x_2d;
-                gFxVerts[2].vy = y_2d;
+                gFxVerts[2].vx = R_2D * e2s_2a >> 12;
+                gFxVerts[2].vy = R_2D * e2c_2a >> 12;
                 gFxVerts[2].vz = 0;
-                x_2d = py_2d * e2s_2a >> 12;
-                y_2d = py_2d * e2c_2a >> 12;
-                gFxVerts[3].vx = x_2d;
-                gFxVerts[3].vy = y_2d;
+                gFxVerts[3].vx = py_2d * e2s_2a >> 12;
+                gFxVerts[3].vy = py_2d * e2c_2a >> 12;
                 gFxVerts[3].vz = 0;
                 gte_ldv3c(gFxVerts);
                 gte_rtpt();
@@ -1541,7 +1541,6 @@ e2_end:;
     /* BEGIN E5 BODY */
     if (gFxOn[5][i] != 0) {
         s16 j_5a;
-        s32 m_5a;
         s16 tt_5a;
         s16 d_5a;
         s32 a_5b;
@@ -1563,7 +1562,6 @@ e2_end:;
         s32 c_5d;
         s32 x_5b;
         s32 y_5b;
-        s16 *q_5a;
         s16 q1_5a;
         s16 q2_5a;
         s16 q3_5a;
@@ -2039,23 +2037,19 @@ e2_end:;
             for (K = 10; K < 14; K++) {
                 j_5a = K - 10;
                 if (gFxSizeClass[i] != 0) {
-                    m_5a = j_5a * 12;
-                    q_5a = (s16 *)((u8 *)tblA.v + m_5a);
-                    R_5B = q_5a[0];
-                    q1_5a = q_5a[1];
-                    q2_5a = q_5a[2];
-                    q3_5a = q_5a[3];
-                    za_5a = q_5a[4];
-                    zb_5a = q_5a[5];
+                    R_5B = tblA.v[j_5a][0];
+                    q1_5a = tblA.v[j_5a][1];
+                    q2_5a = tblA.v[j_5a][2];
+                    q3_5a = tblA.v[j_5a][3];
+                    za_5a = tblA.v[j_5a][4];
+                    zb_5a = tblA.v[j_5a][5];
                 } else {
-                    m_5a = j_5a * 12;
-                    q_5a = (s16 *)((u8 *)tblB.v + m_5a);
-                    R_5B = q_5a[0];
-                    q1_5a = q_5a[1];
-                    q2_5a = q_5a[2];
-                    q3_5a = q_5a[3];
-                    za_5a = q_5a[4];
-                    zb_5a = q_5a[5];
+                    R_5B = tblB.v[j_5a][0];
+                    q1_5a = tblB.v[j_5a][1];
+                    q2_5a = tblB.v[j_5a][2];
+                    q3_5a = tblB.v[j_5a][3];
+                    za_5a = tblB.v[j_5a][4];
+                    zb_5a = tblB.v[j_5a][5];
                 }
                 b_5d = LIM * zb_5a >> 10;
                 zb_5a = -b_5d;

@@ -6,8 +6,11 @@
 #define DISC_DATA "job/vs/data_files.h"
 #include "disc_data.h"
 
+/* In the PS1 build, 8009FCE0.c has these values as the initializers of two local tables. */
+#if !defined(PSX) || defined(GENDATA_SCAN)
 DISC_CONST Tbl30 gStormArcShapesMedium DISC_INIT(gStormArcShapesMedium, MODEL);
 DISC_CONST Tbl30 gStormArcShapesSmall DISC_INIT(gStormArcShapesSmall, MODEL);
+#endif
 DISC_CONST u16 gScreenBufferTops[2][2] DISC_INIT(gScreenBufferTops, MODEL);
 /* The names of the model files of all dragons. gBattleDragonFiles and gArenaFiles
    point to them. The exe has the same names in D_80010BC4. */

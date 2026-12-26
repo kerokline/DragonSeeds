@@ -1385,6 +1385,31 @@ Lessons:
   the code before the address and at the call. The cause was in the code
   after it.
 
+### Round 18 (US and JP, 2026-12-26): VS `0x8009FCE0`
+
+Status: **measured**. `make` prints `OK` for all 16 images, and `reloc.py` gives
+0 on both discs. The two tags of the function stay, so the number of tag lines did
+not change. Two forms went or became smaller.
+
+| Old form | Real form | Where |
+|---|---|---|
+| Two local tables with a struct copy from `extern` objects, and a call of `memset` on a local `s16[2]` | Local initializers: `s16 big[2] = {0, 0};` and `Tbl30 tblA = {...};`. The compiler makes the `memset` call and the two copies from `.rodata`. The type has two dimensions, and the code reads `tblA.v[j][n]`. The variable for the first index of a row then goes too. | `JOB/VS.X` `0x8009FCE0` |
+| Two `s16` locals for eight products | One `s16` for the first product. The other seven go directly to the vertices. This one can still be a form for the count. | `JOB/VS.X` `0x8009FCE0`, effect 2 |
+
+Lessons:
+
+- **A copy from `.rodata` at the start of a function is an initializer.** So is a
+  `memset` of a small local with zeros. Write the initializer first, before the copy.
+- **Measure a shared variable.** A script can change the variable at each place, one
+  place at a time, and compile each result. If only one variable gives 0, the merge
+  has evidence. Here that is so at 130 of 155 places on US and 124 on JP.
+- **A place with a different variable on each disc is not an error of the lane.** For the
+  four macros, no choice is in the lists of both discs. Look for a different
+  statement there, not for one more variable.
+- **A tie can explain a weight block.** In effect 2, two pseudos have the same number
+  of references and the same life, so the lower number goes first. A plain form must
+  change one of the two counts. None of about 170 did.
+
 ## Porting to JP
 
 A US match is ported to JP with the same C file. Status: **measured**, JP

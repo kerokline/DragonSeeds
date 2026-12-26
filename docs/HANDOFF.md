@@ -49,15 +49,15 @@ the result in the doc it belongs to.
        source before you trust a `combine.c` rule.
 3. **Remove rows from [`refactor-targets.md`](refactor-targets.md).** Round 17
    (2026-12-26) removed 4 tag lines, the join of the exe files removed one more, and 96 remain. [`matching.md`](matching.md),
-   rounds 16 and 17, has the real forms: try them first on each row that is left. Next:
+   rounds 16 to 18, has the real forms: try them first on each row that is left. Next:
    - The empty loop in `LoadTim` (exe `0x80019130`). It acts on the same
      pass as the one that SM `0x800A32D4` had, so try the round 17 forms on the code
      after each load. Not tried yet.
    - The dead statement in VS `0x800BC248`. Those in SM `0x800CCD78` and
      `0x800D6158` stay after two tries: read their rows first.
-   - VS `0x8009FCE0` last. Its rows include the two local tables that the C
-     reads through `extern` names, and four macros that select a variable for
-     a register choice on each disc.
+   - VS `0x8009FCE0` had its pass in round 18 (2026-12-26). The two local tables
+     are initializers now. Two tags, three untagged forms and the four macros stay:
+     read their rows first, because each has the forms that did not work.
 4. **Compare more of the game with the emulator.** This is step 4 of "The
    order of work" in [`native-data.md`](native-data.md). Milestones 1 to 5
    of [`native-plan.md`](native-plan.md) are done on both discs.

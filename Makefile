@@ -180,6 +180,9 @@ $(BUILD)/gen/%.h: src/%.c tools/native/gendata.py $(wildcard include/*.h) $(SPLI
 
 $(foreach f,$(DATA_FILES),$(eval $(BUILD)/$(f:.c=.o): $(BUILD)/gen/$(f:src/%.c=%.h)))
 
+# This file has local tables with values from the disc: data_files.c defines them as objects.
+$(BUILD)/src/job/vs/8009FCE0.o: $(BUILD)/gen/job/vs/data_files.h
+
 # An object depends on the headers in the folder of its C file.
 $(foreach f,$(C_FILES),$(if $(wildcard $(dir $(f))*.h),$(eval $(BUILD)/$(f:.c=.o): $(wildcard $(dir $(f))*.h))))
 $(foreach f,$(DATA_FILES),$(eval $(BUILD)/gen/$(f:src/%.c=%.h): $(wildcard $(dir $(f))*.h)))
