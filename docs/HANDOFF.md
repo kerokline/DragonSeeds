@@ -3,12 +3,13 @@
 What to pick up next, in order. Remove an item when it is done and record
 the result in the doc it belongs to.
 
-1. **Add a CI job that builds from a disc.** The overlays are split and
-   `make` checks all eight US images. CI has no disc, so it checks only
-   tools and docs. A disc job needs a runner that holds a disc.
-   Decided (owner, 2026-12-22): the owner's machine holds the discs, so
-   each job that needs a disc runs there, on a self-hosted runner. The
-   runner is not set up yet.
+1. **Turn on the disc build.** The script, the workflow and the guard are
+   done (2026-12-25, [`disc-runner.md`](disc-runner.md)). `tools/disc-build.sh`
+   builds both discs and fails unless all 16 images print `OK`. No runner is
+   registered, so the workflow has not run. The owner does the steps of
+   `disc-runner.md`, "Set up the runner". Step 1 is first: change the approval
+   setting for fork pull requests. Then test the guard on the real runner, and
+   set the variable `DISC_RUNNER` to `on`.
 2. **Keep JP complete.** Each game function is C on both discs since
    round 15 (2026-12-22, [`matching.md`](matching.md), "JP round 15").
    Keep the rule: a US match is done when its JP twin builds too, or
@@ -46,17 +47,15 @@ the result in the doc it belongs to.
        ([`toolchain.md`](toolchain.md), section 7). The GCC source on
        the owner's machine (WSL `~/gcc-src/`) is 2.8.1: get the 2.8.0
        source before you trust a `combine.c` rule.
-3. **Remove rows from [`refactor-targets.md`](refactor-targets.md).**
-   With the game code matched, each tagged form is the next question:
-   find the real source form for a weight block or a dead statement.
-   Round 14 added rows for 14 US functions and 4 JP twins. The rows for
-   VS `0x8009FCE0` include the two local tables that the C reads through
-   `extern` names, and four macros that select a variable for a register
-   choice on each disc. Start with the forms whose source statement is
-   not known (the dead statements), and with `JOB/SM.X` `0x800CC338`,
-   which reads a local with no value in its US
-   arm: find the real form. A host has a seam there
-   ([`DIVERGENCE.md`](DIVERGENCE.md)).
+3. **Remove rows from [`refactor-targets.md`](refactor-targets.md).** Round 16
+   (2026-12-25) removed 33 tag lines, and 101 remain. [`matching.md`](matching.md),
+   round 16, has the real forms: try them first on each row that is left. Next:
+   - Find the box macro of SM `0x800A32D4` and `0x800A4D80`.
+   - CM `0x8009F43C` and SM `0x800B8558`, which are twins.
+   - The dead statements in SM `0x800CCD78` and `0x800D6158`, and in VS `0x800BC248`.
+   - VS `0x8009FCE0` last. Its rows include the two local tables that the C
+     reads through `extern` names, and four macros that select a variable for
+     a register choice on each disc.
 4. **Compare more of the game with the emulator.** This is step 4 of "The
    order of work" in [`native-data.md`](native-data.md). Milestones 1 to 5
    of [`native-plan.md`](native-plan.md) are done on both discs.
@@ -66,25 +65,28 @@ the result in the doc it belongs to.
      the shops, the training, the breeding, a save at home, the tournament,
      the WDC with its ending, the wager place, the forest and the rest of
      the home have no difference with no known cause. So do a sale of gear, the
-     trophy, a player with no money, the Biobank with its remake, and a new save
-     file that the game itself makes. Each place of the town
-     has a run. Next: the choices in the "Not checked" lists of
-     `native-plan.md`, for example the higher divisions of the tournament.
+     trophy, a player with no money, the Biobank with its remake, a new save
+     file that the game itself makes, the Junior and the Fighter tournament, a defeat with and
+     without a death, a refused trade, and the pause menu of a battle. Each place of the town
+     has a run. Next: a full card, a card that a player
+     removes (the input files need a new line for it), and the tournament refusals (no gear, a wild
+     dragon, a cocoon).
      `tools/native/card_make.py` makes a card with a save to start from.
    - The two-player runs, and each US run with a memory card, differ in time
      from the emulator, so `state.py` gives exit code 1 for them. Compare with the list in `native-plan.md`, "The
      two-player modes".
    - `tools/native/media_run.py` compares the picture and the sound of each run
-     (`native-plan.md`, "The compare of the picture and the sound"). One run of 54 has a
-     difference: a reverb of 1.5 seconds (`new-save-jp`). Run it after each change
-     of the GPU, the sound or the clock. Open: 84 short parts of the sound, most at
-     the end of a fade. Nobody examined each one.
+     (`native-plan.md`, "The compare of the picture and the sound"). Three runs have a
+     difference with a known cause: `new-save-jp` (reverb), and `junior-us` and `trade-refused-us` (time). Run it after each change
+     of the GPU, the sound or the clock. The short parts of the sound have
+     three causes: the reverb bit in PCSX-Redux, the ticks that the US music loses in `CD_sync`, and
+     the time of the CD drive (`native-plan.md`, "The causes of the short parts"). Open: 25 runs with
+     no test without reverb, and JP music that is one vertical blank away.
    - A new row in `tools/native/state_expected.txt` hides an object, so it
      needs a cause that was measured or read in the code.
    - Not checked by ear: the JP sound, the sounds of a battle, and the songs with a
      pitch bend after the correction of 2026-12-24.
-   - The music after a pause was run on US only. Four tries with JP input
-     files did not open the pause menu. The drive test runs for both discs.
+   - `pause-us.txt` and `pause-jp.txt` open the pause menu of a battle. The drive test runs for both discs.
    - Read the "Found for the next" and "Not checked" lists in
      `native-plan.md` first. Use the Debug build.
    - A difference from the retail game needs an entry in
@@ -142,22 +144,25 @@ the result in the doc it belongs to.
      with no name. Decide the form of the names before a pass on them.
    - `WeaponShop_RunStep`, `JunkShop_RunStep` and `Lab_RunRoom` call
      `ResetGraph(1)`: no doc says why.
-5. **Prove the file edges in `0x80018218`-`0x8001BF7C`** (US,
-   [`exe-files.md`](exe-files.md)). All 75 functions of that range are C
-   now, so the edges can be tested with `-O3` builds of joined files.
-6. **Name more of the functions that [`text.md`](text.md) lists.**
-   The first 116 names and the rules are in [`names.md`](names.md).
-   All 20 entries of the scene table of SM (`gSmSceneFuncs`) have a
-   name. Ten of the 11 JP twins that `names.md` lists have their name
-   in the JP region map, and round 15 added `Save_Run` (JP `0x800A68EC`). The text
-   tables tell what each overlay is and which SM functions belong to
-   which place in the town. Give each function and table a name in the
-   US symbol file and the JP region map, and run `make` for both discs.
-   Start with breeding (SM `0x800CD6C4`, `0x800CE514`) and the name check
-   (SM `0x800CE924`), because they lead to the layout of the dragon
-   record. Then measure which mode loads each `JOB/*.X`: read the loader
-   (`0x8001501C`-`0x80015348` on the US disc) and its callers, or put a
-   breakpoint on it in an emulator.
+5. **Join the other source files of the exe** ([`exe-files.md`](exe-files.md)).
+   The three files of US `0x80017F34`-`0x8001BF7C` are joined (2026-12-25).
+   `80017E1C.c` and `80017104.c` are one file (measured in a scratch build, in
+   that source order). Then test the files before `0x80017104`, the file of
+   `0x8001BF7C` and the file of `0x80051090` in the same way: put the functions
+   in the JP order, and compare the US order at `-O3`. A join in which each
+   function matches is not a proof. The US order is the test.
+6. **Name the objects that remain.** Every game function has a name
+   ([`names.md`](names.md)). The main members of `DragonRec` have names too.
+   - `JOB/VS.X` has about 475 objects with no name. Its systems are in
+     [`battle-systems.md`](battle-systems.md) and [`vs-split.md`](vs-split.md).
+     DM, VM, TM, CM and O1 have about 280 more. In SM about 670 remain, and
+     about 410 of them are single text lines that a pointer table reads.
+   - The members of `DragonRec` with evidence but no name: the battle counts
+     (`unk2C`), the values (`unk36` to `unk48`) and the growth rates
+     ([`breeding.md`](breeding.md), "The dragon record").
+   - Check in an emulator that a wild dragon does not grow
+     ([`forest.md`](forest.md)).
+   - Each trace doc has a "Not done" list. No trace doc compares JP.
    - The owner's account of the game (not measured): three large systems
      and some small ones. Combat is a 3D arena with rock-paper-scissors
      rules. Breeding makes dragons from words and phrases. Training is a
@@ -165,35 +170,6 @@ the result in the doc it belongs to.
      storage, and the "memory forest", which makes random dragons or reads
      the memory card and makes specific dragons for the saves of some
      other games.
-   - More evidence to use: the SDK functions that an overlay calls
-     (memory card, GTE, sound) and the `DT/*.DAT` files that it loads.
-   - `JOB/VS.X` has no text. Find its systems from the SDK calls.
-   - Leads from round 3 (US, not confirmed): CM, DM, O1, TM and VM share
-     one archive load loop, and TM and VM share draw and state-machine
-     code. The round-3 lead for exe `0x80051090`-`0x8005186C` (a camera
-     and model module) was wrong: the matched C shows the seven `Shot_`
-     functions ([`exe-files.md`](exe-files.md)).
-   - Breeding is traced in [`breeding.md`](breeding.md), and
-     `Nursery_MakeDragon` and `Dragon_ApplyGrowth` are matched. Its "Not
-     done" list has the next steps: `Training_Run` (SM `0x800B8EF0`) makes
-     the three gains, and the two item tables are not identified.
-   - The trace pass (2026-12-20) answered the mode question
-     ([`modes.md`](modes.md)) and added 86 names for the exe and SM
-     ([`names.md`](names.md)). Next steps from it:
-     - The second naming pass (2026-12-21) applied names for the exe
-       and all seven overlays ([`names.md`](names.md)). The notes of
-       its lanes are `drafts/notes/names2-*.md`. Each has a "Notes"
-       list of errors in the trace docs, which are corrected
-       (2026-12-21), and an "Unclear" list of questions for the owner.
-     - The battle phases are settled: phase 7 is the START menu
-       (`Battle_PauseMenu`) and phase 8 is the pause when a pad is
-       disconnected (`Battle_PadPause`).
-     - Check this finding in an emulator: a wild dragon does not grow
-       ([`forest.md`](forest.md)). The other finding, SPEED and SPECIAL
-       in the row of the other on the result screen, was an error of the
-       trace: the matched C of `Training_Run` shows the correct rows
-       ([`training.md`](training.md)).
-     - Each trace doc has a "Not done" list. No trace doc compares JP.
 7. **Use and extend the matching tools.** `tools/match/` has the tools of
    the lanes as one set: compile and compare (`try.py`), a relocation
    check (`reloc.py`), the pair table (`pairs.py`), RTL dumps,
@@ -202,49 +178,27 @@ the result in the doc it belongs to.
    ([`tools/match/README.md`](../tools/match/README.md)). [`drafts/`](../drafts/README.md)
    holds no draft now. It has the notes of the lanes of rounds 5 to 15. Tell each lane to use these tools, to start from the
    draft, and to save its best draft there when it stops. Still open:
-   - Tell each lane to run `reloc.py` when `try.py` prints 0, and to use
-     `try.py --blocks` for a very large function.
-   - `reloc.py` stops when a function does not have the retail length.
-     It has no aligned mode.
-   - `loosekey()` in `tools/match/common.py` does not mask the stored or
-     loaded register of a word with base `$sp`. So `try.py --loose` is a
-     little high (686 against 602 rows on one old draft of VS US
-     `0x8009FCE0`). The `loose` count of `--counts`, `--window` and
-     `--blocks` is correct. A fix changes the numbers of `--loose`.
-   - `compile_c` in `common.py` writes to `build/match/<version>/<file>/`
-     with no image name. Two lanes that compile files with the same name
-     at the same time can overwrite each other's object (read from the
-     code, not seen in a run).
-   - `reloc.py` has its own ELF reader, symbol maps and link-map reader.
-     Move them to `common.py` when a second tool needs them.
-   - `jpport.py syms` can propose a wrong JP address while the body does
-     not match (`matching.md`, traps of JP round 7).
+   - Tell each lane to run `reloc.py` when `try.py` prints 0, to use
+     `reloc.py --aligned` for a draft with another length, and to use
+     `try.py --blocks` for a very large function. After a change to a tool,
+     run `tools/match/match_test.py`. CI does not run it yet.
    - The drafts of rounds 3 and 4 for functions that have a newer draft,
      and the variant files of a lane (`_n4`, `_i1`, `_h1`), are in the WSL
      scratch folders of the owner's machine only.
-8. **Check `gSndActive` (`0x800884DC`, US) in an emulator.**
-   From the matched C, bit 0 is set while the CD stream plays and bit 1
-   while the music sequence plays. The JP code does not have it.
-9. **Decompress the `DT/*.DAT` files.** 11 of them differ between the
-    discs, and they can hold text. The decompressor is probably the LZSS
-    file at US `0x80016AE0` ([`exe-files.md`](exe-files.md)). Entries 0
-    to 2 of `DT/D0.DAT` are LZSS-packed TIM pictures of the font
-    (unpacked in a scratch folder, 2026-12-22, [`text-codec.md`](text-codec.md)).
-    To raise the JP text that people can read, write the kanji of the
-    font picture into the JP map of `tools/native/textcodec.py`. By
-    eye, they are in the order of the Japanese school grades (not
-    confirmed). Two marks, JP `0x001` and `0x015`, are 481 of the 5,245
-    escapes.
-10. **When C files get more than one function, compile with `-O3`.**
-   One-function files are the same at `-O2` and `-O3`. A file with several
-   functions is not ([`toolchain.md`](toolchain.md)).
-11. **Decide whether to report the maspsx error to its project.** Our
-    patch makes maspsx keep a `nop` after a `lui` between `mflo`/`mfhi`
-    and `mult`/`div` ([`toolchain.md`](toolchain.md), section 8).
-    Upstream has no fix. The owner decides whether to send the patch
-    there. When upstream has it, pin that commit and remove the patch
-    step from `tools/setup.sh`.
-12. **One game from two discs.** The rules of [`regions.md`](regions.md)
+8. **Words in the pictures of `DT/`.** The archives are read
+   (`tools/dt_files.py`, [`dt-files.md`](dt-files.md)), and the JP kanji are in
+   the code map ([`text-codec.md`](text-codec.md)). The prologue, the ending and
+   many labels are pictures, so a change of the text tables does not change
+   them. New pictures are on hold (owner, 2026-12-25, [`ideas.md`](ideas.md)).
+   Open: look for words in the 15 files that are the same on both discs. 92
+   kanji that no text uses have only a reading by eye.
+9. **Decide whether to report two errors to other projects.**
+   - maspsx: our patch keeps a `nop` after a `lui` between `mflo`/`mfhi` and
+     `mult`/`div` ([`toolchain.md`](toolchain.md), section 8). When upstream has
+     it, pin that commit and remove the patch step from `tools/setup.sh`.
+   - old-gcc: the `cc1` files of GCC 2.8.0 and 2.8.1 have one wrong test.
+     `tools/fix_cc1.py` corrects it (section 9).
+10. **One game from two discs.** The rules of [`regions.md`](regions.md)
     ("One set of rules") bring single things of one disc to the other. The
     owner named two larger steps (2026-12-25). Each one needs a design first:
     - **One set of names.** A name with an effect on breeding is in the list
@@ -319,10 +273,14 @@ the result in the doc it belongs to.
 ### Matching build
 
 - **`try.py` and `reloc.py` can give 0 when the link fails.** An overlay
-  link has only the symbols that its retail code refers to. A C file that
-  names the parent of such a symbol (`D_80092148` for `D_80092150` in DM,
-  US) compiles and compares, but the overlay does not link. Only `make`
-  shows this.
+  link has only the symbols that its retail code refers to. The two tools print
+  `warning: ... is not in the last link` for such a symbol. Read the warnings,
+  also with `-q`. Only `make` proves the link.
+- **Do not sort the functions or the prototypes of a joined file**
+  (`src/main/80017F34.c`, `8001B3FC.c`, `8001B878.c`). The two orders make the
+  US text order.
+- **Run `make setup` again after a pull that changes `tools/setup.sh`.** With an
+  old `cc1`, `make` stops and says so (2026-12-25).
 - **A change to a header in `include/` builds all of `src/` again.** Each
   C object depends on the shared headers since the exe header.
 - **A lane must delete only its own scratch files.** In round 14 a lane
@@ -356,9 +314,6 @@ the result in the doc it belongs to.
 - **Never delete `build/<version>/job_<name>.ld` alone.** `make` then
   calls itself without end, as in the trap above. To split an overlay
   again, delete its `.split-job_<name>` stamp and its objects.
-- `tools/match/jpport.py rodata` refuses after `seg` has added the name
-  of the file, and `seg` refuses after `rodata` has added it (round 15).
-  Run one of them, and add the other lines by hand.
 - **Never `make -j`.** The exe split deletes `asm/us/`, which also holds
   the overlay asm, so parallel splits race and the link fails.
 - In a git worktree on `/mnt/c`, run git from Windows, not from WSL. The
