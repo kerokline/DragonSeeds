@@ -283,16 +283,16 @@ A second name is a splat name for a place in an object that has a name.
 | `D_80092150` | `gChoiceBox.unk8` | Removed from 8 files. The code matches on both discs. The symbol file gives `gChoiceBox` a size now, so the US link of the overlays has its symbol |
 | `D_800863AC` | `gSession[].unk4C` | Removed from TM and VM by the pass on those overlays ([`names-vm-tm-o1.md`](names-vm-tm-o1.md)) |
 | `D_80084670` | `gSave[0].unk320` | Removed from O1. One use stays, in the US arm of `WeaponShop_Greet`. Each of five member forms gave 30 or 36 differences (measured, US) |
-| `D_80092248` | `gSprites[6]` | Stays in `Title_Menu`. With the member, `JOB/DM.X` does not match on US and on JP (measured) |
-| `D_800922B4` | `gSprites[9]` | Stays in `Shop_DrawFace`. The 16 differences are from an earlier pass, and this pass did not measure them again |
+| `D_80092248` | `gSprites[6]` | Removed from `Title_Menu` in round 20 ([`matching.md`](matching.md)). The member matches when the loop has its plain form |
+| `D_800922B4` | `gSprites[9]` | Removed from `Shop_DrawFace` in round 20. A pointer to the sprite matches |
 
-The three that stay have the tag `REFACTOR(view)` and a row in
+The one that stays has the tag `REFACTOR(view)` and a row in
 [`refactor-targets.md`](refactor-targets.md).
 
 ## Objects that keep the splat name
 
-`src/main/` and `include/` hold 181 splat names (a count of the `D_` names). There were 377 before
-the pass. No C reads or writes 163 of the 177 names that are addresses in the exe.
+`src/main/` and `include/` hold 176 splat names (a count of the `D_` names). There were 377 before
+the pass. No C reads or writes 163 of the 172 names that are addresses in the exe.
 
 | Object (US) | Why |
 |---|---|
@@ -300,8 +300,7 @@ the pass. No C reads or writes 163 of the 177 names that are addresses in the ex
 | `D_800884D4`, `D_800884E0`, `D_8008A768`, `D_8008A968`, `D_8008A978` | The code only writes start values to them |
 | `D_8008BB50` | The code writes it. No reader was found |
 | `D_80091778` | VS only writes the start value 0 to it |
-| `D_80084670`, `D_80092248`, `D_800922B4` | Second names (see above) |
-| `D_8008A756`, `D_8008A75C`, `D_8008A760` | Second names for members of `gFade` ([`refactor-targets.md`](refactor-targets.md)) |
+| `D_80084670` | A second name (see above) |
 | `D_8001000C`, `D_80010144`, `D_8001014C`, `D_8005194C` | No C reads them |
 | `D_80160004`, `D_80160008`, `D_8016000C`, `D_801B0008` | Words of a file at a fixed address, not objects of the exe |
 | The others, in `src/main/bss_jp.c` | Labels of the JP library. No game code uses them |

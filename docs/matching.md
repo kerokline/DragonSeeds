@@ -1454,6 +1454,44 @@ Lessons:
   of an array gives the compiler alias facts that the source did not give.
 - **Put the set of the pointer in each copy of a block.** Pasted code sets it again each time.
 
+### Round 20 (US and JP, 2026-12-26): each tag against its plain form
+
+Status: **measured**. Each form below gives 0 differences on both discs with `try.py` and `reloc.py`,
+and `make` prints `OK` for all 16 images. A script compiled the plain form of each row of
+[`refactor-targets.md`](refactor-targets.md), and then about 700 variants. This round removed 27 tag
+lines (97 to 70) and five second names of `exe.h`. The rows that stay have the new counts.
+
+| Old form | Real form | Where |
+|---|---|---|
+| `gActiveBuffer` read as a struct member, so that each pass of a loop loads it again | The PsyQ `POLY_*` types, with a word store through a cast: `*(u32 *)&p->x0 = sxy[i];` and `*(u32 *)&p->r0 = color;`. The store then has no struct type, so it can change `gActiveBuffer`. A cast to the type of the member itself does not work: the compiler folds it back to the member. | `JOB/VS.X` `0x800B06F4`, `0x800B0918`, `0x800B1114`, `0x800B15B4` |
+| A `goto` loop, two half steps of a pointer, and a second name for `gSprites[6]` | One plain loop: `for (i = 0; i < 6; i++) { p = &T[i * 8]; ... gSprites[6].b = 0xA0; ... }` | `JOB/DM.X` `Title_Menu` |
+| A second name for `gSprites[9]` | A pointer: `q = &gSprites[9];`, then `q->attribute = ...` | `JOB/SM.X` `Shop_DrawFace` |
+| Three second names for members of `gFade` | A `case` that falls through to `default`. The two equal stores were in two `case` bodies, and only the second name kept them apart. | Exe `Fade_Update` |
+| A volatile struct for a dead load | `gTextures[i].x += 0;`. The compiler removes the store and keeps the load. The source is **inferred**: it can be a macro that adds an offset to `x` and to `y`. | Exe `Tex_Load` |
+| A volatile read, so that a test loads a byte again | A `switch` with `case 1` and `default`, in place of an `if` | `JOB/SM.X` `WeaponShop_Greet` |
+| A first value of a pointer that no code reads | Set the pointer again before each load, as in `Portrait_Load` (round 19). `File_Load` reads the first value. The first of the three loads has the constant and not the pointer. | Exe `Snd_LoadBgm` `0x800187F4` |
+| A struct copy through a cast, `*(W32 *)a = *(W32 *)b;` | `memcpy(a, b, sizeof(a));`. GCC makes the same block copy. | `JOB/SM.X` `Save_Run`; `JOB/DM.X` `0x800A1624`, `0x800A35B4` |
+| `*(u16 *)&word` in a `switch` | `switch (word & 0xFFFF)` | `JOB/VS.X` `0x800B9F70` |
+| A cast of an argument to `u8` | The real types in the prototype of the function: `u8` for the colors, and `s16` for the sizes | `JOB/SM.X` `Ending_DrawPoster` |
+| A cast of an object to another sign or pointer type | The declaration with the correct type: `u32 gShopFrameCount`, `POLY_FT3 *gShotStormBallTriPrims[4]` | `JOB/SM.X` `Breed_DrawTanks`; `JOB/VS.X` `0x800AF0EC` |
+| A cast that removes `const` | An object that is not `const` but is in `.rodata`: the mark `DISC_RODATA` of `include/disc_types.h`. With `const`, JP moves the load across a store. How the source put it in `.rodata` is not known. | `JOB/VS.X` `0x800C0264` (JP) |
+| A pointer set in the test of a loop (JP) | `gSave[0].unkFD4[j][n]`, on both discs | `JOB/SM.X` `0x800A6804` |
+
+These tags went with the plain form that the tag named, and no other change: `JOB/SM.X`
+`0x800D1F18` (`0` in place of `ok`, two tags), `JOB/VS.X` `0x800BCDE0` and `0x800BEA9C`, and one of the two tags of exe
+`0x80012F08`.
+
+Lessons:
+
+- **Remove all odd forms of a loop in one step.** In `Title_Menu`, each plain form alone gave 30 or more
+  differences. All of them together gave 0. A row that says "the member gives N" is true only
+  for the other forms that were in the C then.
+- **A joint grid is cheap.** 132 variants of `Title_Menu` compiled on both discs in 12 seconds. The
+  same method on the panels of TM and VM (64 forms) gave 0 only for the form in the C.
+- **When a global is loaded again, look at the stores before it.** A store to a struct member does not make
+  the compiler forget a scalar global. A store through a cast to another type, or to
+  an array element (round 19), does.
+
 ## Porting to JP
 
 A US match is ported to JP with the same C file. Status: **measured**, JP

@@ -49,13 +49,15 @@ the result in the doc it belongs to.
        source before you trust a `combine.c` rule.
 3. **Remove rows from [`refactor-targets.md`](refactor-targets.md).** Round 17
    (2026-12-26) removed 4 tag lines, the join of the exe files removed one more, and the exe pass added
-   4 for second names that had a row but no tag. Round 19 removed 3. 97 remain. [`matching.md`](matching.md),
-   rounds 16 to 19, has the real forms: try them first on each row that is left. Next:
-   - Test each row again with the plain form first. The types of many objects changed after the tags
-     were written, and a type can make a tag useless (round 19, VS `0x800BC248`). A script can
-     do this for all rows.
-   - Exe `0x800187F4` sets `base` two times (`refactor-targets.md`). `Portrait_Load` needed the
-     same statement again before each load (round 19), so this one can be the source. Not tried yet.
+   4 for second names that had a row but no tag. Round 19 removed 3, and round 20 removed 27. 70 remain.
+   [`matching.md`](matching.md), rounds 16 to 20, has the real forms: try them first on each row that is left. Next:
+   - Round 20 compiled the plain form of each row again on both discs, and the counts are in the rows.
+     Do not measure them again before a type or a neighbor form changes.
+   - A function with two or more tags needs a joint search: change all the odd forms in one step
+     (round 20, `Title_Menu`). TM and VM `Card_RunSavePanel` had one with 32 forms each, and no form gave 0.
+   - The rows with 1 to 9 differences are the nearest: JP SM `0x800C1D68` (1), VS `0x800C0508` order (1),
+     the two LZSS functions (2), JP VM `0x8009E290` (3), exe `0x800187F4` `off` (4), SM `0x800C490C` (4), SM `0x800BE048` (5),
+     JP VS `0x8009FCE0` (6), exe `0x80017104` (7), VS `0x800C4680` (7), SM `0x800ADDCC` (8), JP SM `0x800D1F18` (8).
    - The dead statements in SM `0x800CCD78` and `0x800D6158` stay after two tries: read their rows first.
    - VS `0x8009FCE0` had its pass in round 18 (2026-12-26). The two local tables
      are initializers now. Two tags, three untagged forms and the four macros stay:
@@ -155,7 +157,7 @@ the result in the doc it belongs to.
      the 409 single text lines of SM that a named pointer table reads
      ([`names.md`](names.md), "Names of the VS and DM pass" and "Names of the
      CM and SM pass").
-   - The exe is done since 2026-12-26 ([`names-exe.md`](names-exe.md)). The 177 names
+   - The exe is done since 2026-12-26 ([`names-exe.md`](names-exe.md)). The 172 names
      that remain are objects with no clear role, second names and labels of the JP
      library.
    - The members of `DragonRec` with evidence but no name: the battle counts
