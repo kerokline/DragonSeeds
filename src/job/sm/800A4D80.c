@@ -39,7 +39,6 @@ void ReflectorStorage_Run(void) {
     s32 k;
     s32 lim;
     s32 w;
-    s16 g;
 
     if (gSmScene.s.unk2 != 0) {
         File_Load(D_8009D950, PS1_ADDR(0x80160000));
@@ -331,23 +330,16 @@ void ReflectorStorage_Run(void) {
             } else {
                 Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
             }
-            /* REFACTOR(weight): a loop that runs once. Its notes raise the
-             * loop depth of the name loop and its preheader by one, so the
-             * two givs of the name loop go before k in global-alloc and take
-             * s0 and s1. k then takes s2 in all its rows. The k = buf[j] in
-             * it keeps the buf pointer giv before the j * 16 giv. */
-            do {
-                k = buf[j];
+            k = buf[j];
 #ifdef VERSION_JP
-                for (i = 0; i < 8; i++) {
-                    Text_DrawGlyph(gReflectorNames[k][i], i * 12 + 0x18, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
-                }
+            for (i = 0; i < 8; i++) {
+                Text_DrawGlyph(gReflectorNames[k][i], i * 12 + 0x18, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
+            }
 #else
-                for (i = 0; i < 12; i++) {
-                    Text_DrawGlyph(gReflectorNames[k][i], i * 8 + 0x18, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
-                }
+            for (i = 0; i < 12; i++) {
+                Text_DrawGlyph(gReflectorNames[k][i], i * 8 + 0x18, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
+            }
 #endif
-            } while (0);
             Text_DrawNumber(gSave[0].unk29D[k], 0x90, j * 16 + 0x28 - D_8010D230[1] * 16, 3);
         }
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 3);
@@ -368,13 +360,11 @@ void ReflectorStorage_Run(void) {
         gBoxes[i].g = k;
         gBoxes[i].b = k;
         GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
-        /* REFACTOR(weight): an empty loop; see src/job/sm/800A32D4.c. */
-        do {
-        } while (0);
         if (gSceneState[3] != RS_SELL) {
-            lim = 78;
             if (gSave[0].unk320[0].gear[1].unk0 < 78) {
                 lim = gSave[0].unk320[0].gear[1].unk0;
+            } else {
+                lim = 78;
             }
             w = buf[D_8010D230[0] + D_8010D230[1]];
             Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
@@ -389,12 +379,12 @@ void ReflectorStorage_Run(void) {
 #endif
             Text_DrawNumber(gReflectorStats[w].charges, 0x50, 0xB0, 3);
             k = gReflectorStats[w].charges - gReflectorStats[lim].charges;
-            g = 0x4D7;
             if (k < 0) {
                 k = -k;
-                g = 0x4DA;
+                Text_DrawGlyph(0x4DA, 0x80, 0xB0, 3);
+            } else {
+                Text_DrawGlyph(0x4D7, 0x80, 0xB0, 3);
             }
-            Text_DrawGlyph(g, 0x80, 0xB0, 3);
             Text_DrawNumber(k, 0x90, 0xB0, 2);
 #ifdef VERSION_JP
             Text_DrawGlyph(D_800E0354_jp[0], 0x68, 0xB0, 3);
@@ -414,12 +404,12 @@ void ReflectorStorage_Run(void) {
 #endif
             Text_DrawNumber(gReflectorStats[w].rate, 0x50, 0xC0, 3);
             k = gReflectorStats[w].rate - gReflectorStats[lim].rate;
-            g = 0x4D7;
             if (k < 0) {
                 k = -k;
-                g = 0x4DA;
+                Text_DrawGlyph(0x4DA, 0x80, 0xC0, 3);
+            } else {
+                Text_DrawGlyph(0x4D7, 0x80, 0xC0, 3);
             }
-            Text_DrawGlyph(g, 0x80, 0xC0, 3);
             Text_DrawNumber(k, 0x90, 0xC0, 3);
             Text_DrawGlyph(D_800E4848[4], 0x68, 0xC0, 3);
             Text_DrawGlyph(D_800E4F08[0], 0x70, 0xC0, 3);
@@ -443,11 +433,10 @@ void ReflectorStorage_Run(void) {
             k = (gReflectorStats[w].weight * 100 + gReflectorStats[w].weightFrac) - (gReflectorStats[lim].weight * 100 + gReflectorStats[lim].weightFrac);
             if (k < 0) {
                 k = -k;
-                g = 0x4DA;
+                Text_DrawGlyph(0x4DA, 0x80, 0xD0, 3);
             } else {
-                g = 0x4D7;
+                Text_DrawGlyph(0x4D7, 0x80, 0xD0, 3);
             }
-            Text_DrawGlyph(g, 0x80, 0xD0, 3);
             Text_DrawNumber(k / 100, 0x90, 0xD0, 2);
             Text_DrawNumber(k % 100 / 10, 0xA8, 0xD0, 1);
             Text_DrawGlyph(gPanelGlyphs[1], 0x68, 0xD0, 3);
