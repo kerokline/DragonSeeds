@@ -49,7 +49,10 @@ segments:
     start: 0x0
     vram: 0x8009BB38
     subsegments:
-      - [0x0, .rodata, data_files]
+      # The start values of two local tables. data_files.c defines them as objects for
+      # the native build: gendata.py reads the "objects:" mark.
+      - [0x0, .rodata, 8009FCE0]  # objects: data_files
+      - [0x60, .rodata, data_files]
       - [0xBF8, .rodata, 800B9F70]
       - [0xC0C, .rodata, data_menu]
       # A pad line fills each gap between the last object of a data file and the

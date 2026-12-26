@@ -72,9 +72,10 @@ LAYOUT_SIZE(POLY_GT4, 0x34);
 
 /* ------------------------------------------------------ types of .rodata */
 
-/* A radius table of effect 5 of Fx_DrawFighterEffects, which copies it. */
+/* The four arcs of effect 5 of Fx_DrawFighterEffects, which has a local copy: the y of
+   the four points, and the z of the two ends. */
 typedef struct {
-    s16 v[24];
+    s16 v[4][6];
 } Tbl30;
 LAYOUT_SIZE(Tbl30, 0x30);
 

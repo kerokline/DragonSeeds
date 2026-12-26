@@ -583,13 +583,19 @@ class Image:
             m = re.match(r"\s*- (?:\[|\{\s*start:\s*)(0x[0-9A-Fa-f]+)(?:,\s*(?:type:\s*)?([.\w]+))?"
                          r"(?:,\s*([\w./]+))?", line.split("#")[0])
             if m:
-                rows.append((int(m.group(1), 16), m.group(2), m.group(3)))
+                # `# objects: NAME`: the data file NAME defines the objects of this line, and the
+                # values are initializers of local variables in the C file of the line.
+                owner = re.search(r"#\s*objects:\s*([\w./]+)", line)
+                rows.append((int(m.group(1), 16), m.group(2), owner.group(1) if owner else m.group(3)))
         self.parts = {}         # section -> (address, end)
         for row, after in zip(rows, rows[1:]):
             if row[1] in (".data", ".rodata") and row[2] == base:
+                start = row[0] + self.delta
                 if row[1] in self.parts:
-                    raise Error(f"{config} has two {row[1]} lines for {base}")
-                self.parts[row[1]] = (row[0] + self.delta, after[0] + self.delta)
+                    start, end = self.parts[row[1]]
+                    if end != row[0] + self.delta:
+                        raise Error(f"{config} has two {row[1]} lines for {base}")
+                self.parts[row[1]] = (start, after[0] + self.delta)
 
         # All overlays load at one address, the end of the exe.
         self.overlay = self.vram if self.key != "exe" else self.overlay_base()
