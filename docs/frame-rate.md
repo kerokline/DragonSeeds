@@ -97,7 +97,7 @@ before the design of such a change. None is done.
    tells what the original picture is, so a new renderer has a reference.
 2. **Find the code that draws with a width of 320.** Two places are
    known: the box above (`src/main/80012F08.c`) and the rectangles in
-   `src/main/80019890.c`. `Battle_DrawArena` and
+   `src/main/80017F34.c`. `Battle_DrawArena` and
    `Battle_ClipFloorToHorizon` (VS) are not read for this.
 3. **Measure the frame rate of the scenes that are not measured** (the
    list in "Limits").

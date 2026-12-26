@@ -411,7 +411,7 @@ data through a different symbol is not in it.
 | Symbol (US) | Library objects that use it | Game files |
 |---|---|---|
 | `gActiveBuffer` (`0x800972FC`) | LIBGS `GS_001`, `GS_002`, `GS_003`, `GS_010`, `GS_133` to `GS_135` | 173. The index of the active draw buffer |
-| `D_80097260`, `D_80097264` | LIBGS `GS_001`, `GS_002`, `GS_003`, `GS_010`, `GS_103`, `GS_127` | `src/main/8001AA94.c` |
+| `D_80097260`, `D_80097264` | LIBGS `GS_001`, `GS_002`, `GS_003`, `GS_010`, `GS_103`, `GS_127` | `src/main/80017F34.c` |
 | `D_80097278` | LIBGS `GS_003` | `src/main/80015520.c` |
 | `D_800972D8` | LIBGS `GS_001`, `GS_010` | `src/main/80015520.c` |
 | `D_80097480` | LIBGS `GS_124`, `OBJT2` and the `GsSort` objects | `src/main/80012F08.c`. The packet address that `GsSetWorkBase` sets |

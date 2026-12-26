@@ -96,7 +96,7 @@ NAMES = {1: "ANNA", 2: "BENNO", 3: "ANNA", 4: "ANNA", 5: "ANNA", 6: "ANNA", 7: "
 # The JP text has no Latin letters of this form. These names are kana, in the same order.
 JP_NAMES = {"ANNA": "アンナ", "BENNO": "ベンノ", "ALPHA": "アルハ", "BRAVO": "フラホ", "CEDAR": "シタル",
             "DELTA": "テルタ", "ECHO": "エコ", "FLINT": "フリント", "GRANIT": "クラニト", "HAZEL": "ヘセル"}
-SOUND_OPTIONS = (0, 0x7F, 0x7F, 0)     # as src/main/8001872C.c: the volume of the music and of the effects
+SOUND_OPTIONS = (0, 0x7F, 0x7F, 0)     # as src/main/80017F34.c: the volume of the music and of the effects
 MONEY = {2: 23400, 13: POOR, 15: POOR}     # the others have 54300
 
 
