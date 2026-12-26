@@ -156,24 +156,6 @@ def _pair(rows, ours, retail):
 
 # --- Keys -------------------------------------------------------------------
 
-def nobranch(w):
-    """The word with a branch offset masked."""
-    op = w >> 26
-    if op in (1, 4, 5, 6, 7) or (0x10 <= op <= 0x13 and (w >> 21) & 0x1F == 8):
-        return w & 0xFFFF0000
-    return w
-
-
-def loose(w):
-    """The word with each register field masked, but not a base $sp. The
-    loosekey() of common.py also keeps the other register of a word with a
-    base $sp, so its count can be higher."""
-    w, op = nobranch(w), w >> 26
-    if (w >> 21) & 0x1F == SP and (8 <= op <= 0x0F or 0x20 <= op <= 0x2E):
-        return w & 0xFFE0FFFF
-    return c.loosekey(w)
-
-
 def nospill(area=None):
     """A key that masks the offset of each load and store with base $sp. With
     AREA (low, high), it masks only an offset from low to high-1."""
@@ -182,7 +164,7 @@ def nospill(area=None):
     def key(w):
         if w >> 26 >= 0x20 and (w >> 21) & 0x1F == SP and lo <= (w & 0xFFFF) < hi:
             return w & 0xFFFF0000 | lo
-        return nobranch(w)
+        return c.nobranch(w)
     return key
 
 
@@ -281,7 +263,7 @@ def register_map(ours, retail, saves, base):
     It is one-to-one. A saved register becomes a saved register, a temporary
     a temporary, and the other registers do not change."""
     votes = [[0] * 32 for _ in range(32)]
-    for mark, j, i in rows_of(ours, retail, loose):
+    for mark, j, i in rows_of(ours, retail, c.loosekey):
         if mark == ' ' and i + base not in saves:
             for s in fields(ours[i][0]):
                 votes[(ours[i][0] >> s) & 0x1F][(retail[j] >> s) & 0x1F] += 1
@@ -305,10 +287,10 @@ class Window:
         same = list(range(32))
         self.regs = register_map(self.ours, self.retail, saves, x)
         self.renamed = self._rename(saves)
-        n = {'loose': distance(self.ours, self.retail, loose),
+        n = {'loose': distance(self.ours, self.retail, c.loosekey),
              'nospill': distance(self.ours, self.retail, nospill(area)),
-             'strict': distance(self.ours, self.retail, nobranch)}
-        n['map'] = distance(self.renamed, self.retail, nobranch) if self.regs != same else n['strict']
+             'strict': distance(self.ours, self.retail, c.nobranch)}
+        n['map'] = distance(self.renamed, self.retail, c.nobranch) if self.regs != same else n['strict']
         if n['map'] >= n['strict']:
             n['map'], self.regs, self.renamed = n['strict'], same, self.ours
         self.counts = [n[k] for k in KINDS]
@@ -319,7 +301,7 @@ class Window:
 
     def rows(self, kind):
         """The rows for one of KINDS, with indexes of the full functions."""
-        key = {'loose': loose, 'nospill': nospill(self.area)}.get(kind, nobranch)
+        key = {'loose': c.loosekey, 'nospill': nospill(self.area)}.get(kind, c.nobranch)
         return rows_of(self.renamed if kind == 'map' else self.ours, self.retail, key,
                        self.a, self.x)
 
@@ -346,8 +328,8 @@ def _cuts(jumps, n):
     return out
 
 
-def _branch(w, i):
-    if nobranch(w) != w or w >> 26 in (1, 4, 5, 6, 7):
+def branch_target(w, i):
+    if c.nobranch(w) != w or w >> 26 in (1, 4, 5, 6, 7):
         d = w & 0xFFFF
         return i + 1 + (d - 0x10000 if d & 0x8000 else d)
     return None
@@ -356,7 +338,7 @@ def _branch(w, i):
 def retail_cuts(retail, addr):
     jumps = []
     for i, w in enumerate(retail):
-        t = _branch(w, i)
+        t = branch_target(w, i)
         if w >> 26 == 2:
             t = ((w & 0x3FFFFFF) * 4 - (addr & 0x0FFFFFFF)) // 4
         if t is not None and 0 <= t <= len(retail):
@@ -367,7 +349,7 @@ def retail_cuts(retail, addr):
 def our_cuts(ours):
     jumps = []
     for i, (w, text, _) in enumerate(ours):
-        t = _branch(w, i)
+        t = branch_target(w, i)
         if w >> 26 == 2:                        # objdump: j 1c <name+0x1c>
             m = re.search(r'<[^>+]+(?:\+0x([0-9a-f]+))?>', text)
             t = int(m.group(1) or '0', 16) // 4 if m else None
@@ -381,7 +363,7 @@ def our_edges(ours, retail, addr, edges):
     the full functions. If no jump crosses the retail edge, our edge moves to
     the nearest index that no jump crosses. Return (index, moved by) pairs."""
     at, last = {}, len(ours)
-    for _, j, i in reversed(rows_of(ours, retail, loose)):
+    for _, j, i in reversed(rows_of(ours, retail, c.loosekey)):
         if i is not None and j is not None:
             last = i
         if j is not None:
