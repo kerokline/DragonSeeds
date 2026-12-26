@@ -9,6 +9,6 @@ void Duel_Run(void) {
         gVmModeState.s.unk2 = 0;
     }
     f = gDuelSteps[gVmStep.s.unk0];
-    D_800AB234 = f;
+    gDuelStepFunc = f;
     f();
 }

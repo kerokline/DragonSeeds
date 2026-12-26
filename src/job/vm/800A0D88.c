@@ -131,7 +131,7 @@ void Duel_PlaceWagers(void) {
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < ROW_LEN; j++) {
-            Text_DrawGlyph(D_800AAD98[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x28, 3);
+            Text_DrawGlyph(gDuelWagerHeadText[i][j], j * ROW_GLYPH_W + 0x78, i * 16 + 0x28, 3);
         }
     }
     for (i = 0; i < 2; i++) {

@@ -213,7 +213,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
 #ifdef VERSION_JP
         i = 0;
         for (j = 0; j < gCardPort[arg1].unk18; j++) {
-            if (strncmp(&gCardDir[arg1][j], D_8009D754, 0xC) == 0) {
+            if (strncmp(&gCardDir[arg1][j], gSaveFilePrefix, 0xC) == 0) {
                 gCardFileDirIndex[arg1][i++] = j;
             }
         }
@@ -221,7 +221,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
 #else
         n = 0;
         for (j = 0; j < gCardPort[arg1].unk18; j++) {
-            if (strncmp(&gCardDir[arg1][j], D_8009D754, 0xC) == 0) {
+            if (strncmp(&gCardDir[arg1][j], gSaveFilePrefix, 0xC) == 0) {
                 gCardFileDirIndex[arg1][n++] = j;
             }
         }
@@ -487,19 +487,19 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         case 0:
             strcpy(D_800863AC[arg1],
                           (char *)&gCardDir[arg1][gCardFileDirIndex[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4]]);
-            memcpy(gSaveTitleName[arg1], D_8009D764, TM_TITLE_LEN);
+            memcpy(gSaveTitleName[arg1], gBlankSaveTitle, TM_TITLE_LEN);
             for (j = 0; j < TM_TITLE_N; j++) {
                 gSaveTitleName[arg1][j] = gSave[arg1].title[TM_TITLE_OFF + j];
             }
-            printf(D_8009D77C, D_800863AC[arg1]);
-            printf(D_8009D78C, gSaveTitleName[arg1]);
+            printf(gLoadFirstFileFormat, D_800863AC[arg1]);
+            printf(gLoadFirstNameFormat, gSaveTitleName[arg1]);
             sum = 0;
             p = (u8 *)&gSave[arg1];
             for (j = 0; j < gCardRequest.unk28 - 1; j++) {
                 sum += *p++;
             }
             c = *p;
-            printf(D_8009D79C, arg1, sum, c);
+            printf(gLoadFirstSumFormat, arg1, sum, c);
             if (sum == c) {
                 gCardPanels[arg1].unk8 = 0x1D;
             } else {
@@ -509,7 +509,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         case 8:
             break;
         default:
-            printf(D_8009D7B0);
+            printf(gLoadFirstErrorText);
             gCardPanels[arg1].unk8 = 0x19;
             break;
         }
@@ -532,19 +532,19 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         case 0:
             strcpy(D_800863AC[arg1],
                           (char *)&gCardDir[arg1][gCardFileDirIndex[arg1][gCardListCursors[arg1].unk0 + gCardListCursors[arg1].unk4]]);
-            memcpy(gSaveTitleName[arg1], D_8009D764, TM_TITLE_LEN);
+            memcpy(gSaveTitleName[arg1], gBlankSaveTitle, TM_TITLE_LEN);
             for (j = 0; j < TM_TITLE_N; j++) {
                 gSaveTitleName[arg1][j] = gSave[arg1].title[TM_TITLE_OFF + j];
             }
-            printf(D_8009D7BC, D_800863AC[arg1]);
-            printf(D_8009D7CC, gSaveTitleName[arg1]);
+            printf(gLoadSecondFileFormat, D_800863AC[arg1]);
+            printf(gLoadSecondNameFormat, gSaveTitleName[arg1]);
             sum = 0;
             p = (u8 *)&gSave[arg1];
             for (j = 0; j < gCardRequest.unk28 - 1; j++) {
                 sum += *p++;
             }
             c = *p;
-            printf(D_8009D7DC, sum, c);
+            printf(gLoadSecondSumFormat, sum, c);
             if (sum != c) {
                 gCardPanels[arg1].unk8 = 0x1B;
             } else {
@@ -586,7 +586,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
                 n++;
             }
         }
-        printf(D_8009D7EC, n);
+        printf(gLoadDragonCountFormat, n);
         if (n == 0) {
             gCardPanels[arg1].unk8 = 0x1F;
 #ifdef VERSION_JP
@@ -689,13 +689,13 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         s32 o;
         CardPanel *p;
 
-        Sprite_Set(1, 0, 0x280, 0, 0, D_800AA738[arg1][0], D_800AA738[arg1][1], 0x30, 0x40,
-                      D_800AA738[arg1][2], D_800AA738[arg1][3], 0x3B0, 0x1E0);
+        Sprite_Set(1, 0, 0x280, 0, 0, gCardWaitPictures[arg1][0], gCardWaitPictures[arg1][1], 0x30, 0x40,
+                      gCardWaitPictures[arg1][2], gCardWaitPictures[arg1][3], 0x3B0, 0x1E0);
 #else
         /* REFACTOR(view): a flat index from row 0. With [arg1][n], t0 is not
            used for the address and each block copy changes. */
-        Sprite_Set(1, 0, 0x280, 0, 0, D_800AA738[0][arg1 * 4], D_800AA738[0][arg1 * 4 + 1], 0x30, 0x40,
-                      D_800AA738[0][arg1 * 4 + 2], D_800AA738[0][arg1 * 4 + 3], 0x3B0, 0x1E0);
+        Sprite_Set(1, 0, 0x280, 0, 0, gCardWaitPictures[0][arg1 * 4], gCardWaitPictures[0][arg1 * 4 + 1], 0x30, 0x40,
+                      gCardWaitPictures[0][arg1 * 4 + 2], gCardWaitPictures[0][arg1 * 4 + 3], 0x3B0, 0x1E0);
 #endif
 #ifdef VERSION_JP
         /* REFACTOR(count): o and p set the order of expand. o = arg1 * 4 is
@@ -722,14 +722,14 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         case 2:
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < TM_N8; j++) {
-                    Text_DrawGlyph(D_800AAB58[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
+                    Text_DrawGlyph(gCardInsertText[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
                 }
             }
             break;
         case 1:
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < TM_N8; j++) {
-                    Text_DrawGlyph(D_800AAB98[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
+                    Text_DrawGlyph(gCardCheckText[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
                 }
             }
             break;
@@ -737,13 +737,13 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
             if (gCardPanels[arg1].unk8 >= 5) {
                 for (i = 0; i < 2; i++) {
                     for (j = 0; j < TM_N8; j++) {
-                        Text_DrawGlyph(D_800AAB98[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
+                        Text_DrawGlyph(gCardCheckText[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
                     }
                 }
             } else {
                 for (i = 0; i < 2; i++) {
                     for (j = 0; j < TM_N8; j++) {
-                        Text_DrawGlyph(D_800AAC98[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
+                        Text_DrawGlyph(gCardWaitText[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
                     }
                 }
             }
@@ -751,7 +751,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
         default:
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < TM_N11; j++) {
-                    Text_DrawGlyph(D_800AA9D8[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
+                    Text_DrawGlyph(gCardNoDataText[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
                 }
             }
             break;
@@ -761,13 +761,13 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
 #ifdef VERSION_JP
         for (i = 0; i < 1; i++) {
             for (j = 0; j < TM_N11; j++) {
-                Text_DrawGlyph(D_800AAC58[i][j], j * TM_STEP + 0x10 + arg1 * 160, i * 16 + 0xD0, 3);
+                Text_DrawGlyph(gCardNoWagerText[i][j], j * TM_STEP + 0x10 + arg1 * 160, i * 16 + 0xD0, 3);
             }
         }
 #else
         for (i = 0; i < 2; i++) {
             for (j = 0; j < TM_N11; j++) {
-                Text_DrawGlyph(D_800AAC58[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(gCardNoWagerText[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
             }
         }
 #endif
@@ -775,56 +775,56 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
     if (flags & 0x80) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < TM_N11; j++) {
-                Text_DrawGlyph(D_800AAC18[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(gCardSelectText[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 0x10) {
         for (i = 0; i < 4; i++) {
             for (j = 0; j < TM_N11; j++) {
-                Text_DrawGlyph(D_800AAAD8[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xA0, 3);
+                Text_DrawGlyph(gCardLoadAskText[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xA0, 3);
             }
         }
     }
     if (flags & 8) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < TM_N11; j++) {
-                Text_DrawGlyph(D_800AAA98[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(gCardLoadDoneText[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 0x40) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < TM_N11; j++) {
-                Text_DrawGlyph(D_800AAA18[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(gCardNoDragonText[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 0x20) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < TM_N8; j++) {
-                Text_DrawGlyph(D_800AABD8[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(gCardLoadingText[i][j], j * TM_STEP + TM_X8 + arg1 * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 4) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < TM_N11; j++) {
-                Text_DrawGlyph(D_800AAA58[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(gCardLoadFailedText[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
             }
         }
     }
     if (flags & 0x200) {
         for (i = 0; i < 4; i++) {
             for (j = 0; j < TM_N11; j++) {
-                Text_DrawGlyph(D_800AACD8[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xA0, 3);
+                Text_DrawGlyph(gCardMissingText[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xA0, 3);
             }
         }
     }
     if (flags & 0x400) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < TM_N11; j++) {
-                Text_DrawGlyph(D_800AAD58[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
+                Text_DrawGlyph(gCardRemovedText[i][j], j * TM_STEP + TM_X11 + arg1 * 160, i * 16 + 0xC0, 3);
             }
         }
     }
