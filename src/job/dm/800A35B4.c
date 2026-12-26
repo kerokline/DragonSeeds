@@ -494,7 +494,7 @@ void NewGame_RunScenes(void) {
             Dlg_DrawPages(gNewGameQuestions[gNewGameQuestionState[1]], 8, 0xB0);
             Dlg_DrawPageIcon(4);
             if (gDlgWork.unk18 == -1) {
-                if (D_80092150 != 0) {
+                if (gChoiceBox.unk8 != 0) {
                     if (gNewGameQuestionState[1] < 4 && (gPadRepeat & 0x5000)) {
                         Snd_PlaySe(0);
                         gNewGameChoice++;

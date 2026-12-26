@@ -156,7 +156,7 @@ extern u32 gPauseLastPad2; /* US 0x80086434, JP - */
 extern s32 gScreenCenterX; /* US 0x80086438, JP 0x800920B0 */
 extern s32 gScreenCenterY; /* US 0x8008643C, JP 0x800920B4 */
 extern s32 gScreenMode; /* US 0x80086440, JP 0x800920B8 */
-extern GsOT_TAG gOt2Tags[2][4]; /* US 0x80086448, JP 0x800920F8. The list of gOt0 */
+extern GsOT_TAG gOt2Tags[2][4]; /* US 0x80086448, JP 0x800920F8. The list of gOt2 */
 extern GsOT_TAG gOt3Tags[2][4]; /* US 0x80086468, JP 0x80092118. The list of gOt3 */
 extern s32 gDispEnvOnly; /* US 0x80086488, JP 0x80093190 */
 #ifdef VERSION_US
@@ -381,13 +381,13 @@ extern s32 gShotPathFrame; /* US -, JP 0x80097DF8 */
    a second name as an object. */
 
 #if defined(PSX) && !defined(GENDATA_SCAN)
-extern s32 D_80092150; /* US 0x80092150, JP 0x80093200. gChoiceBox.unk8 */
 extern GsSPRITE D_80092248; /* US 0x80092248, JP 0x80095AD0. It is gSprites[6]. */
 extern GsSPRITE D_800922B4; /* US 0x800922B4, JP 0x80095B3C. It is gSprites[9]. */
-extern u8 D_80084670[]; /* US 0x80084670, JP 0x8008F910. It is gSave[0].unk320. */
+#ifdef VERSION_US
+extern u8 D_80084670[] __asm__("gSave+0x320"); /* US 0x80084670, JP -. It is gSave[0].unk320. */
+#endif
 extern char D_800863AC[][0x68]; /* US 0x800863AC, JP 0x8009202C. It is gSession[].unk4C, with the step of the record. */
 #else
-#define D_80092150 gChoiceBox.unk8
 #define D_80092248 gSprites[6]
 #define D_800922B4 gSprites[9]
 #define D_80084670 ((u8 *)gSave[0].unk320)

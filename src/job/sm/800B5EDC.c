@@ -346,7 +346,7 @@ void Forest_Run(void) {
         Portrait_Draw(-8, -0x68, D_8010D230[2], 0x40);
         GsSortPoly(&gDlgWindow, &gOt0[gActiveBuffer], 4);
         if (gDlgTextDone != 0) {
-            if (D_80092150 != 0) {
+            if (gChoiceBox.unk8 != 0) {
                 if (gPadPressed & 0x5000) {
                     Snd_PlaySe(0);
                     D_8010D230[5]++;
@@ -609,7 +609,7 @@ void Forest_Run(void) {
             text = gForestWildConfirmText;
             Dlg_DrawText(text, 8, 0xB0, -1, -1);
             if (gDlgTextDone != 0) {
-                if (D_80092150 != 0) {
+                if (gChoiceBox.unk8 != 0) {
                     if (gPadPressed & 0x5000) {
                         Snd_PlaySe(0);
                         D_8010D230[1]++;

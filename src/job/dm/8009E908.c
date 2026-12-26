@@ -153,6 +153,7 @@ loop:
         spr[6].g = 0x30;
         spr[6].r = 0x30;
     }
+    /* REFACTOR(view): a second name for gSprites[6]. With the member, the registers differ. */
     GsSortSprite(&D_80092248, &gOt2[gActiveBuffer], 0);
     /* REFACTOR(count): two steps give p one more reference, so it outranks i in global allocation */
     p += 4;
@@ -334,6 +335,7 @@ loop:
         spr[6].g = 0x30;
         spr[6].r = 0x30;
     }
+    /* REFACTOR(view): a second name for gSprites[6]. With the member, the registers differ. */
     GsSortSprite(&D_80092248, &gOt2[gActiveBuffer], 0);
     /* REFACTOR(count): two steps give p one more reference, so it outranks i in global allocation */
     p += 4;
