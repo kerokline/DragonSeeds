@@ -166,7 +166,7 @@ s16 gAiSettings[3] DISC_INIT(gAiSettings, STATE);
 /* Type not known: no C reads it. */
 u16 D_800EB5FE_jp DISC_INIT(D_800EB5FE_jp, UNKNOWN);
 s16 gReflectBurstVertCount DISC_INIT(gReflectBurstVertCount, STATE);
-void (*D_800EE0C8)(void) DISC_INIT(D_800EE0C8, STATE);
+void (*gFxSeqFunc)(void) DISC_INIT(gFxSeqFunc, STATE);
 POLY_FT4 *gStormArcPrims[4][5] DISC_INIT(gStormArcPrims, MODEL);
 s32 gRoundLogIndex DISC_INIT(gRoundLogIndex, STATE);
 void (*gCurEndFunc)(void) DISC_INIT(gCurEndFunc, STATE);
@@ -522,7 +522,7 @@ void (*gCurCommandFunc)(void) DISC_INIT(gCurCommandFunc, STATE);
 /* Type not known: no C reads it. */
 u8 D_800EE0BC[4] DISC_INIT(D_800EE0BC, UNKNOWN);
 s16 gAiSettings[3] DISC_INIT(gAiSettings, STATE);
-void (*D_800EE0C8)(void) DISC_INIT(D_800EE0C8, STATE);
+void (*gFxSeqFunc)(void) DISC_INIT(gFxSeqFunc, STATE);
 s32 gRoundLogIndex DISC_INIT(gRoundLogIndex, STATE);
 void (*gCurEndFunc)(void) DISC_INIT(gCurEndFunc, STATE);
 /* Type not known: no C reads it. */

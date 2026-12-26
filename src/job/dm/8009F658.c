@@ -37,7 +37,7 @@ void Title_Options(void) {
         gTextures[0].cy = 0x1C0;
         gDmSteps[1] = 0;
         gDmSteps[2] = 0;
-        D_800C2588 = 0;
+        gDebugXaIndex = 0;
         Snd_Unload(4);
         Snd_LoadBgm(0xB);
         gDmModeState.s.unk2 = 0;
@@ -115,10 +115,10 @@ void Title_Options(void) {
         for (i = 0; i < 3; i++) {
             sel = i == gDmSteps[2];
             if (i != 2) {
-                Sprite_Set(2, 0, 0x280, 0x100, 0, 0x7C, i * 0x30 + 0x30, 0x48, 0x10, D_800AFEE4[i].x, D_800AFEE4[i].y, 0x280, sel + 0x1C0);
+                Sprite_Set(2, 0, 0x280, 0x100, 0, 0x7C, i * 0x30 + 0x30, 0x48, 0x10, gOptionsItemUvs[i].x, gOptionsItemUvs[i].y, 0x280, sel + 0x1C0);
                 GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
             }
-            Sprite_Set(2, 0, 0x280, 0x100, 0, 0x70, i * 0x30 + 0x40, 0x60, 0x10, D_800AFEE4[i].w, D_800AFEE4[i].h, 0x280, sel + 0x1C0);
+            Sprite_Set(2, 0, 0x280, 0x100, 0, 0x70, i * 0x30 + 0x40, 0x60, 0x10, gOptionsItemUvs[i].w, gOptionsItemUvs[i].h, 0x280, sel + 0x1C0);
             GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
         }
     }
@@ -139,18 +139,18 @@ void Title_Options(void) {
             base = PS1_ADDR(0x80160000);
             i = ((s32 *)(base + 0x54))[k];
             Lzss_Decode(i + base, PS1_ADDR(0x80120000), 0);
-            Tim_LoadAt(PS1_ADDR(0x80120000), D_800AFEFC[k].x, D_800AFEFC[k].y, D_800AFEFC[k].w, D_800AFEFC[k].h);
+            Tim_LoadAt(PS1_ADDR(0x80120000), gOptionsPicturePlaces[k].x, gOptionsPicturePlaces[k].y, gOptionsPicturePlaces[k].w, gOptionsPicturePlaces[k].h);
             DrawSync(0);
             GsGetTimInfo(PS1_ADDR(0x80120004), &image);
             gTextures[k].mode = image.pmode;
-            gTextures[k].x = D_800AFEFC[k].x;
-            gTextures[k].y = D_800AFEFC[k].y;
-            gTextures[k].cx = D_800AFEFC[k].w;
-            gTextures[k].cy = D_800AFEFC[k].h;
+            gTextures[k].x = gOptionsPicturePlaces[k].x;
+            gTextures[k].y = gOptionsPicturePlaces[k].y;
+            gTextures[k].cx = gOptionsPicturePlaces[k].w;
+            gTextures[k].cy = gOptionsPicturePlaces[k].h;
         }
         gDmSteps[1] = 0;
         gDmSteps[2] = 0;
-        D_800C2588 = 0;
+        gDebugXaIndex = 0;
         Snd_Unload(4);
         Snd_LoadBgm(0xB);
         gDmModeState.s.unk2 = 0;
@@ -231,12 +231,12 @@ void Title_Options(void) {
         for (i = 0; i < 3; i++) {
             sel = i == gDmSteps[2];
             if (i != 2) {
-                Sprite_Set(2, 0, 0x280, 0x100, 0, 0x7C, i * 0x30 + 0x30, 0x48, 0x10, D_800AFEE4[i].x, D_800AFEE4[i].y, 0x280, sel + 0x1FA);
+                Sprite_Set(2, 0, 0x280, 0x100, 0, 0x7C, i * 0x30 + 0x30, 0x48, 0x10, gOptionsItemUvs[i].x, gOptionsItemUvs[i].y, 0x280, sel + 0x1FA);
                 GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
-                Sprite_Set(2, 0, 0x280, 0x100, 0, 0x68, i * 0x30 + 0x40, 0x70, 0x10, D_800AFEE4[i].w, D_800AFEE4[i].h, 0x280, sel + 0x1FA);
+                Sprite_Set(2, 0, 0x280, 0x100, 0, 0x68, i * 0x30 + 0x40, 0x70, 0x10, gOptionsItemUvs[i].w, gOptionsItemUvs[i].h, 0x280, sel + 0x1FA);
                 GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
             } else {
-                Sprite_Set(2, 0, 0x280, 0x100, 0, 0x84, 0xA0, 0x38, 0x10, D_800AFEE4[i].w, D_800AFEE4[i].h, 0x280, sel + 0x1FA);
+                Sprite_Set(2, 0, 0x280, 0x100, 0, 0x84, 0xA0, 0x38, 0x10, gOptionsItemUvs[i].w, gOptionsItemUvs[i].h, 0x280, sel + 0x1FA);
                 GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
             }
         }

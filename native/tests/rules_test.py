@@ -201,7 +201,7 @@ def names_test(t):
     name = address("gSave", "us") + card_make.gendata.part_of(kind, ".unk320[2].name")[1]
     forest = {"table": (address("gRosterNames", "us", ("job/sm.symbol_addrs",)), rows * size), "name": (name, size)}
     team = {"table": (address("gRosterNames", "us", ("job/cm.symbol_addrs",)), rows * size)}
-    viewer = {"table": (0xAB424, rows * size)}      # D_800AB424 of JOB/DM.X
+    viewer = {"table": (0xAB424, rows * size)}      # gRosterNames of JOB/DM.X
     names = wdc_names.load(wdc_names.FILE)["names"]
 
     def text(value, count):

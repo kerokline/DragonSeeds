@@ -16,10 +16,10 @@ s32 Prologue_ScrollText(u16 (*arg0)[2], s32 arg1) {
     s16 i;
 
     if (arg1 == 0 || gPrologueRowY[3] - (gPrologueScroll >> 4) >= TOP_Y) {
-        D_800C274C = 0;
+        gPrologueHoldFrames = 0;
         gPrologueScroll += 9;
     } else {
-        D_800C274C++;
+        gPrologueHoldFrames++;
     }
     for (i = 0; arg0[i][0] + arg0[i][1] != 0; i++) {
         Prologue_InitSprite(gPrologueSprites, 0x50000000, arg0[i][0], 0, arg0[i][1] * 24, 0x3B0, 0x1E0);
@@ -37,7 +37,7 @@ s32 Prologue_ScrollText(u16 (*arg0)[2], s32 arg1) {
             GsSortFastSprite(gPrologueSprites, &gOt3[gActiveBuffer], 0);
         }
     }
-    if (gPrologueSprites[0].unk6 < -0x57 || D_800C274C > HOLD_FRAMES) {
+    if (gPrologueSprites[0].unk6 < -0x57 || gPrologueHoldFrames > HOLD_FRAMES) {
         return 1;
     }
     return 0;

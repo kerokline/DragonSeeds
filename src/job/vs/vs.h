@@ -443,15 +443,15 @@ LAYOUT_SIZE(ClipArea, 0xC);
 /* ------------------------------------------------------ data_files.c */
 
 #ifdef VERSION_JP
-#define D_8009E2B0_LEN 13
+#define BATTLE_TEX_FILE_LEN 13
 #else
-#define D_8009E2B0_LEN 10
+#define BATTLE_TEX_FILE_LEN 10
 #endif
 extern DISC_CONST Tbl30 gStormArcShapesMedium;
 extern DISC_CONST Tbl30 gStormArcShapesSmall;
 extern DISC_CONST u16 gScreenBufferTops[2][2];
 extern DISC_CONST u8 gModelFileNames[2862];
-extern DISC_CONST u8 gBattleTexFile[D_8009E2B0_LEN];
+extern DISC_CONST u8 gBattleTexFile[BATTLE_TEX_FILE_LEN];
 extern DISC_CONST u8 gEffectTexFile[13];
 extern DISC_CONST u8 gWeaponFile[10];
 extern DISC_CONST u8 gReflectorFile[10];
@@ -939,7 +939,7 @@ extern s32 gBattleFlags;
 extern LogRow gRoundLog[100];
 extern void (*gCurCommandFunc)(void);
 extern s16 gAiSettings[3];
-extern void (*D_800EE0C8)(void);
+extern void (*gFxSeqFunc)(void);
 extern s32 gRoundLogIndex;
 extern void (*gCurEndFunc)(void);
 extern s32 gBattleOptions[5];

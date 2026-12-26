@@ -15,7 +15,7 @@ void LoadGame_DrawSaveInfo(s32 arg0) {
     s32 n;
 
     for (n = 0; n < 4; n++) {
-        Text_DrawGlyph(D_800B0A14[n], n * 32 + 0xA0, 0x80, 3);
+        Text_DrawGlyph(gMonthNames[n], n * 32 + 0xA0, 0x80, 3);
     }
     Sprite_Set(0, 0, 0x312, 0x100, 0, 0, 0, 8, 0x10, 0, 0, 0x380, 0x1E4);
     n = gCardFileInfo[arg0][gDmVars[0] + gDmVars[1]].unk28;
@@ -23,8 +23,8 @@ void LoadGame_DrawSaveInfo(s32 arg0) {
     for (n = 0; n < 4; n++) {
         gSprites[0].y = 8;
         gSprites[0].x = n * 8 - 0x20;
-        gSprites[0].u = D_800B0AF4[buf[n + 4]].unk0;
-        gSprites[0].v = D_800B0AF4[buf[n + 4]].unk2;
+        gSprites[0].u = gDigitUv[buf[n + 4]].unk0;
+        gSprites[0].v = gDigitUv[buf[n + 4]].unk2;
         GsSortSprite(&gSprites[0], &gOt0[gActiveBuffer], 3);
     }
     Text_DrawNumber(n = gCardFileInfo[arg0][gDmVars[0] + gDmVars[1]].unk2C, 0xB0, 0x80, 2);
@@ -43,7 +43,7 @@ void LoadGame_DrawSaveInfo(s32 arg0) {
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     n = gCardFileInfo[arg0][gDmVars[0] + gDmVars[1]].unk2C - 1;
     for (i = 0; i < 9; i++) {
-        Text_DrawGlyph(D_800B0A14[n][i], i * 8 + 0x80, 0x81, 3);
+        Text_DrawGlyph(gMonthNames[n][i], i * 8 + 0x80, 0x81, 3);
     }
     Text_DrawNumber(n = gCardFileInfo[arg0][gDmVars[0] + gDmVars[1]].unk30, 0xC8, 0x80, 2);
     Text_DrawGlyph(0x5AF, 0xD8, 0x7F, 3);
@@ -53,8 +53,8 @@ void LoadGame_DrawSaveInfo(s32 arg0) {
     for (n = 0; n < 4; n++) {
         gSprites[0].y = 8;
         gSprites[0].x = n * 8 + 0x48;
-        gSprites[0].u = D_800B0AF4[buf[n + 4]].unk0;
-        gSprites[0].v = D_800B0AF4[buf[n + 4]].unk2;
+        gSprites[0].u = gDigitUv[buf[n + 4]].unk0;
+        gSprites[0].v = gDigitUv[buf[n + 4]].unk2;
         GsSortSprite(&gSprites[0], &gOt0[gActiveBuffer], 3);
     }
     for (n = 0; n < 10; n++) {

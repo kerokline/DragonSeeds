@@ -1227,7 +1227,7 @@ What the second pass showed:
   shared load in CM `0x8009F830` (`r14-c1.md`). `rsin` and `rcos` (US
   `0x800340D0`, `0x800341A0`) return `s32`: the `s16` declaration cost 188
   rows in VS `0x800B7264` (`r14-v4.md`).
-- **Check the type of each table.** `s32 D_800C91E8[][3]` in place of one
+- **Check the type of each table.** `s32 gShotSounds[][3]` in place of one
   dimension and a hand-made index closed all 50 rows of VS `0x800C3608`.
   A constant load offset in retail is the sign (`r14-v9.md`).
 - **Index a table at each use, with no pointer variable.** A pointer to a
@@ -1711,7 +1711,7 @@ between the twins of `0x8001C954` and `0x8001D990`. Exe `0x8001D180` is
 US-only for the same reason.
 
 Names corrected in JP round 4: `D_800EB690_jp` is the twin of US
-`D_800EE0E8` (`JOB/VS.X`). `D_800F7A38_jp`, `D_800F8468_jp` and
+`gBattleOptions` (`JOB/VS.X`). `D_800F7A38_jp`, `D_800F8468_jp` and
 `D_800F48E0_jp` are the twins of US `D_801067A8`, `D_80107DA4` and
 `D_8010095C` (`JOB/SM.X`). The relocations of the ported twins prove each
 one.

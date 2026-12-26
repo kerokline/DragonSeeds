@@ -568,3 +568,4 @@ gArenaNearPrims = 0x800EE290;
 gArenaFloorCoord = 0x800F0520;
 gArenaFloorRot = 0x800FBA00;
 gArenaTopStripUs = 0x800C9198;
+gFxSeqFunc = 0x800EE0C8;

@@ -23,5 +23,5 @@ void NameEntry_Reset(void) {
     for (i = NAME_CODES - 1; i >= 0; i--) {
         gPlayerNameCodes[i] = 0;
     }
-    gPlayerNameString = D_8009DCAC;
+    gPlayerNameString = gBlankNameString;
 }

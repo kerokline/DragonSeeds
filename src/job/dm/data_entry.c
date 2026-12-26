@@ -6,10 +6,10 @@
 #define DISC_DATA "job/dm/data_entry.h"
 #include "disc_data.h"
 
-DISC_CONST char D_8009DC94[10] DISC_INIT(D_8009DC94, FILES);
-DISC_CONST char D_8009DCA0[10] DISC_INIT(D_8009DCA0, FILES);
+DISC_CONST char gNewGamePicturesFile[10] DISC_INIT(gNewGamePicturesFile, FILES);
+DISC_CONST char gNewGameScenesFile[10] DISC_INIT(gNewGameScenesFile, FILES);
 #ifndef VERSION_JP
 /* The blank name. On JP it is in data_loadgame.c. */
-DISC_CONST NameString D_8009DCAC DISC_INIT(D_8009DCAC, STRING);
+DISC_CONST NameString gBlankNameString DISC_INIT(gBlankNameString, STRING);
 #endif
-DISC_CONST char D_8009DCCC[16] DISC_INIT(D_8009DCCC, FILES);
+DISC_CONST char gLogoMovieFile[16] DISC_INIT(gLogoMovieFile, FILES);
