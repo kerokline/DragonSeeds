@@ -30,18 +30,6 @@ and the self-test of the text codec in `checks`.
 - **Look again:** when the workflow `native` ran for some pull requests with no false
   failure.
 
-### Native build on Windows
-
-- **Idea:** build the native program with clang on a Windows runner, and run the tests that
-  need no disc.
-- **Value:** high. Most players use Windows. Some tests are for Windows only.
-- **Cost:** medium. `tools/setup.sh` is for Linux only, so json-c and SDL3 need a build
-  step for Windows with the same pins and hashes.
-- **Depends on:** the workflow `native`.
-- **Source:** CI review, 2026-12-25.
-- **Look again:** before the first release for players, or when a change breaks the build
-  on Windows only.
-
 ### Stop old runs of `checks`
 
 - **Idea:** a new push to a pull request stops the run of `checks` for the old push. The
@@ -83,7 +71,7 @@ and the self-test of the text codec in `checks`.
   the file.
 - **Cost:** medium. The job needs more permissions than read. The files must hold no
   game data.
-- **Depends on:** the Windows build, and a decision to publish a release.
+- **Depends on:** a decision to publish a release. The Windows build is there ([`windows-build.md`](windows-build.md)).
 - **Source:** CI review, 2026-12-25.
 - **Look again:** when the owner plans the first release.
 

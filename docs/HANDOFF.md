@@ -144,6 +144,9 @@ the result in the doc it belongs to.
      with no name. Decide the form of the names before a pass on them.
    - `WeaponShop_RunStep`, `JunkShop_RunStep` and `Lab_RunRoom` call
      `ResetGraph(1)`: no doc says why.
+   - **Give the Windows build to players.** The `.zip` file is ready and not published
+     ([`windows-build.md`](windows-build.md)). The owner decides where, and in what form. Before that,
+     a person tries it on a computer with no tools. Its "Not checked" list has the rest.
 5. **Find evidence for the last two source files of the exe**
    ([`exe-files.md`](exe-files.md)). All other game files of the exe are joined
    (2026-12-26). The LZSS file (US `0x80016AE0`-`0x80017104`) and the option menu
@@ -260,8 +263,8 @@ the result in the doc it belongs to.
   give other words. In the breeding and the training (US), they are in the GPU packets: the unused half word after the third texture place of a
   textured polygon. The game copies it from a local variable that it never set. The GPU does not use it
   (measured 2026-12-25). The 35 words of `lab-us` were not examined.
-- The Windows toolchain of the owner's machine has no `ctest`. Run the test
-  programs directly there.
+- The clang on the PATH of the owner's machine comes with no `ctest`. Use `tools/native-tests.sh`
+  in Git Bash: it uses the pinned tools ([`windows-build.md`](windows-build.md)).
 - `state.py` finds the end of the packets of a frame from their tags and commands. If it
   reports a difference in `gPacketAreas` after the last real packet, the walk went too far.
 - In a PCSX-Redux script, keep each event listener in a Lua global. If not,

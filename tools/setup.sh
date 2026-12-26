@@ -4,8 +4,9 @@
 #   sh tools/setup.sh           all tools
 #   sh tools/setup.sh native    only json-c and SDL3, for the native build
 #
-# Run it in WSL or Linux. The tools go to $DS_TOOLS, or by default to
-# ~/.local/share/dragonseeds/tools, on the Linux file system. Every pin is a
+# Run it in WSL or Linux. The form "native" also runs in Git Bash on Windows, and it
+# gets the compiler, CMake and Ninja too. The tools go to $DS_TOOLS, or by default to
+# ~/.local/share/dragonseeds/tools (in WSL, on the Linux file system). Every pin is a
 # release tag or a commit, and every download has a SHA-256 here. A hash that
 # does not match stops the script. Run it again at any time: a tool that is
 # already in place is not fetched again. A pin change is a commit of its own
@@ -73,6 +74,19 @@ SDL3_VERSION=3.4.22
 SDL3_URL=https://github.com/libsdl-org/SDL/releases/download/release-$SDL3_VERSION/SDL3-$SDL3_VERSION.tar.gz
 SDL3_SHA256=60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427
 
+# The compiler, CMake and Ninja of the native build on Windows. llvm-mingw has clang 22.1.8,
+# the version of the compares with the emulator on Windows (docs/native-plan.md). Hashes from
+# the release metadata.
+LLVM_MINGW_TAG=20260616
+LLVM_MINGW_URL=https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW_TAG/llvm-mingw-$LLVM_MINGW_TAG-ucrt-x86_64.zip
+LLVM_MINGW_SHA256=b9b68a4d276e16fa25802aaba458e4638f64b3884c290aaccdc2d87083b6ca35
+CMAKE_VERSION=3.31.12
+CMAKE_URL=https://github.com/Kitware/CMake/releases/download/v$CMAKE_VERSION/cmake-$CMAKE_VERSION-windows-x86_64.zip
+CMAKE_SHA256=0c4baa40f28b3f8225eb3fdf6946c987b4fe901403b4eaf2fbbd9378100aaa0c
+NINJA_VERSION=1.13.2
+NINJA_URL=https://github.com/ninja-build/ninja/releases/download/v$NINJA_VERSION/ninja-win.zip
+NINJA_SHA256=07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65
+
 # uv makes the Python environment. It installs the pinned Python and then
 # tools/requirements.txt with --require-hashes.
 UV_URL=https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz
@@ -81,7 +95,24 @@ PYTHON_VERSION=3.14.4
 
 # --- Checks ------------------------------------------------------------------
 case $(uname -s)-$(uname -m) in
-Linux-x86_64) ;;
+Linux-x86_64)
+	host=linux
+	host_tools="unzip make python3 cmake cc"
+	;;
+MINGW*-x86_64 | MSYS*-x86_64)
+	host=windows
+	# Not each Git Bash has unzip, and its tar cannot read a .zip. The tar of Windows can.
+	host_tools=
+	windows_tar=$(cygpath -u "$SYSTEMROOT")/System32/tar.exe
+	if [ ! -x "$windows_tar" ]; then
+		echo "setup: $windows_tar is not there. Windows 10 version 1803 and later have it." >&2
+		exit 1
+	fi
+	if [ "$what" != native ]; then
+		echo "setup: on Windows, use: sh tools/setup.sh native. The other tools need WSL or Linux." >&2
+		exit 1
+	fi
+	;;
 *)
 	echo "setup: run this script in WSL or Linux on x86-64 (this is $(uname -s)-$(uname -m))" >&2
 	exit 1
@@ -94,7 +125,7 @@ case $TOOLS in
 	;;
 esac
 missing=
-for tool in curl tar gzip unzip sha256sum make python3 patch cmake cc; do
+for tool in curl tar gzip sha256sum patch $host_tools; do
 	command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
 done
 if [ -n "$missing" ]; then
@@ -131,6 +162,35 @@ fetch() {
 DL=$TOOLS/downloads
 mkdir -p "$DL"
 
+# --- The Windows toolchain ----------------------------------------------------
+# unzip_tool NAME VERSION URL SHA256 ROOT: unpack the folder ROOT of a .zip to $TOOLS/NAME.
+# ROOT is "." for a .zip with no folder.
+unzip_tool() {
+	if [ ! -f "$TOOLS/$1/.tag" ] || [ "$(cat "$TOOLS/$1/.tag")" != "$2" ]; then
+		step "$1 ($2)"
+		fetch "$3" "$4" "$DL/$1-$2.zip"
+		rm -rf -- "${TOOLS:?}/$1" "${TOOLS:?}/$1.new"
+		mkdir -p "$TOOLS/$1.new"
+		"$windows_tar" -xf "$DL/$1-$2.zip" -C "$TOOLS/$1.new"
+		if [ "$5" = . ]; then
+			mv "$TOOLS/$1.new" "$TOOLS/$1"
+		else
+			mv "$TOOLS/$1.new/$5" "$TOOLS/$1"
+			rmdir "$TOOLS/$1.new"
+		fi
+		echo "$2" >"$TOOLS/$1/.tag"
+	fi
+}
+host_options=
+if [ "$host" = windows ]; then
+	unzip_tool llvm-mingw "$LLVM_MINGW_TAG" "$LLVM_MINGW_URL" "$LLVM_MINGW_SHA256" "llvm-mingw-$LLVM_MINGW_TAG-ucrt-x86_64"
+	unzip_tool cmake "$CMAKE_VERSION" "$CMAKE_URL" "$CMAKE_SHA256" "cmake-$CMAKE_VERSION-windows-x86_64"
+	unzip_tool ninja "$NINJA_VERSION" "$NINJA_URL" "$NINJA_SHA256" .
+	PATH=$TOOLS/llvm-mingw/bin:$TOOLS/cmake/bin:$TOOLS/ninja:$PATH
+	export PATH
+	host_options="-G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++"
+fi
+
 # --- json-c -------------------------------------------------------------------
 # A static library for the host, in $TOOLS/json-c. Release 0.19 has a call to
 # free memory inside assert(), so a release build frees no tree
@@ -141,13 +201,15 @@ if [ ! -f "$TOOLS/json-c/.tag" ] || [ "$(cat "$TOOLS/json-c/.tag")" != "$JSONC_T
 	fetch "$JSONC_URL" "$JSONC_SHA256" "$DL/$JSONC_TAG.tar.gz"
 	rm -rf -- "${TOOLS:?}/json-c" "${TOOLS:?}/json-c-src"
 	mkdir -p "$TOOLS/json-c-src"
-	tar -xzf "$DL/$JSONC_TAG.tar.gz" -C "$TOOLS/json-c-src" --strip-components=1
+	# Without its tests: some of them are links, and Git Bash cannot make these.
+	tar -xzf "$DL/$JSONC_TAG.tar.gz" -C "$TOOLS/json-c-src" --strip-components=1 --exclude='*.test'
 	patch -d "$TOOLS/json-c-src" -p1 <tools/patches/json-c-put.patch
-	cmake -S "$TOOLS/json-c-src" -B "$TOOLS/json-c-src/build" -DCMAKE_BUILD_TYPE=Release \
+	cmake -S "$TOOLS/json-c-src" -B "$TOOLS/json-c-src/build" $host_options -DCMAKE_BUILD_TYPE=Release \
 		-DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF -DBUILD_APPS=OFF -DDISABLE_WERROR=ON \
 		-DCMAKE_INSTALL_PREFIX="$TOOLS/json-c" >/dev/null
-	cmake --build "$TOOLS/json-c-src/build" >/dev/null
+	cmake --build "$TOOLS/json-c-src/build" --parallel "$(nproc)" >/dev/null
 	cmake --install "$TOOLS/json-c-src/build" >/dev/null
+	cp "$TOOLS/json-c-src/COPYING" "$TOOLS/json-c/COPYING"
 	echo "$JSONC_TAG" >"$TOOLS/json-c/.tag"
 fi
 
@@ -162,7 +224,7 @@ if [ ! -f "$TOOLS/sdl3/.tag" ] || [ "$(cat "$TOOLS/sdl3/.tag")" != "$SDL3_VERSIO
 	rm -rf -- "${TOOLS:?}/sdl3" "${TOOLS:?}/sdl3-src"
 	mkdir -p "$TOOLS/sdl3-src"
 	tar -xzf "$DL/SDL3-$SDL3_VERSION.tar.gz" -C "$TOOLS/sdl3-src" --strip-components=1
-	cmake -S "$TOOLS/sdl3-src" -B "$TOOLS/sdl3-src/build" -DCMAKE_BUILD_TYPE=Release \
+	cmake -S "$TOOLS/sdl3-src" -B "$TOOLS/sdl3-src/build" $host_options -DCMAKE_BUILD_TYPE=Release \
 		-DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF -DSDL_UNIX_CONSOLE_BUILD=ON -DSDL_X11_XTEST=OFF \
 		-DCMAKE_INSTALL_PREFIX="$TOOLS/sdl3" >/dev/null
 	cmake --build "$TOOLS/sdl3-src/build" --parallel "$(nproc)" >/dev/null

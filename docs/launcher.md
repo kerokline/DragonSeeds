@@ -111,4 +111,4 @@ window on Linux, the console on a Windows before 11 24H2, and a screen that is s
 
 - `recomplauncher.json`, and a try with that launcher.
 - A page for the saves, and slot 2 of the memory card.
-- An icon for the program.
+- An icon for the program on Linux. The one for Windows is done ([`windows-build.md`](windows-build.md)).
