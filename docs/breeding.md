@@ -595,10 +595,7 @@ matched since round 14 (`src/job/sm/800CCD78.c`).
 
 ## Next
 
-1. Apply the rename list
-   [`names3-sm.txt`](../drafts/notes/names3-sm.txt). It names the state,
-   the tables and the text of the Clone Lab and the two shops. The evidence
-   is in [`names3-sm.md`](../drafts/notes/names3-sm.md). This doc uses the
-   names that are in the source now.
+1. Done: the state, the tables and the text of the Clone Lab and the two
+   shops have names ([`names.md`](names.md), "Names of the third SM pass").
 2. Check in an emulator that a dragon of class 6 does not grow (see
    "The classes"). The code says so, but no play shows it yet.
