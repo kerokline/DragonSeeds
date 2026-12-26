@@ -17,20 +17,11 @@ void Shop_DrawButtonHelp(s32 arg0);
 /* US 0x800CC338 */
 void Reception_Menu(void) {
     s32 flag = 0x80000000;
-    /* Set only in the first block, but read in a later one. GCC 2.8.1
-       keeps the constant as a REG_EQUIV of `k` and loads it again at the
-       add (`lui; addu`), so the retail code always adds 0x80000000. With
-       the constant written at the add, cse makes a `subu`. A host build
-       has no such constant, so it sets `k` on each path below. */
-    s32 k;
     s16 i;
     s32 sel;
     Unk24 *p;
     Unk24 *q;
 
-#ifndef PSX
-    k = 0x80000000;
-#endif
     if (gReceptionStep < 0 && gFade.unk6 == 0) {
         gReceptionStep &= 0x7FFFFFFF;
         if (gFade.unk0 != 0) {
@@ -57,16 +48,10 @@ void Reception_Menu(void) {
         q[3].scaley = 0;
         q[2].scaley = 0;
         D_8010D38B = 0;
-        k = 0x80000000;
     }
     if (D_8010D38B != 0) {
         if (gFade.unk6 == 0 && gFade.unk0 != 0) {
-#ifdef VERSION_JP
-            /* Cygnus gives the subu of the constant that retail has. */
             gLabRoom = D_8010D38B + 0x80000000;
-#else
-            gLabRoom = D_8010D38B + k;
-#endif
             gSprites[7].x = gSprites[8].x = gSprites[9].x =
                 Shop_SlideDistance(0, 0);
             D_8010D38B = 0;

@@ -133,13 +133,18 @@ lc           = $(shell echo $(1) | tr A-Z a-z)
 JOB_CHECKS  := $(foreach j,$(JOBS),check-job_$(call lc,$(j)))
 JOB_STAMPS  := $(foreach j,$(JOBS),$(BUILD)/.split-job_$(call lc,$(j)))
 
-.PHONY: all setup extract split check clean link-objects-% check-job_%
+.PHONY: all setup extract split check clean check-cc1 link-objects-% check-job_%
 .DELETE_ON_ERROR:
 
 all: check $(JOB_CHECKS)
 
 setup:
 	sh tools/setup.sh
+
+# An install from before 2026-12-25 has a cc1 with a fault. Stop before the first
+# object, and not with a difference in JOB/SM.X (docs/toolchain.md, section 9).
+check-cc1:
+	@$(HOSTPY) tools/fix_cc1.py --check $(TOOLS)
 
 $(BASEROM):
 	@mkdir -p $(dir $@)
@@ -162,7 +167,7 @@ split: $(SPLIT_STAMP) $(JOB_STAMPS)
 
 # include/exe.h declares the objects of the exe for all images, so an object
 # depends on the shared headers too.
-$(BUILD)/src/%.o: src/%.c $(wildcard include/*.h) $(SPLIT_STAMP) $(JOB_STAMPS)
+$(BUILD)/src/%.o: src/%.c $(wildcard include/*.h) $(SPLIT_STAMP) $(JOB_STAMPS) | check-cc1
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPPFLAGS) $< | $(CC1) $(CC1FLAGS) -o $(BUILD)/src/$*.s0
 	$(MASPSX) $(MASPSXFLAGS) < $(BUILD)/src/$*.s0 > $(BUILD)/src/$*.s

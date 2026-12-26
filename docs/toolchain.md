@@ -57,8 +57,8 @@ The pins. `tools/setup.sh` holds the URLs and hashes, and
 
 | Tool | Pin | Used for |
 |---|---|---|
-| GCC 2.8.0 (old-gcc) | release `0.17`, `gcc-2.8.0-psx.tar.gz` | `cc1` for the US game code (section 7) |
-| GCC 2.8.1 (old-gcc) | release `0.17`, `gcc-2.8.1-psx.tar.gz` | `cc1` for the JP files of `GCC281_FILES` (section 5) |
+| GCC 2.8.0 (old-gcc) | release `0.17`, `gcc-2.8.0-psx.tar.gz` | `cc1` for the US game code (section 7), with one correction (section 9) |
+| GCC 2.8.1 (old-gcc) | release `0.17`, `gcc-2.8.1-psx.tar.gz` | `cc1` for the JP files of `GCC281_FILES` (section 5), with one correction (section 9) |
 | GCC 2.7.2 (old-gcc) | release `0.17`, `gcc-2.7.2-psx.tar.gz` | `cc1` for the US LZSS file (section 6) |
 | PSn00bSDK toolchain | release `v0.24`, `gcc-mipsel-none-elf-12.3.0-linux.zip` | `cpp` 12.3.0; `as`, `ld`, `objcopy` from binutils 2.40 |
 | maspsx | commit `670417cf5bd5d9dae4a962b18f400363670da5c5`, plus `tools/patches/maspsx-lui.patch` (section 8) | ASPSX emulation |
@@ -451,13 +451,80 @@ again on each machine.
 A report to the maspsx project is the owner's decision (`HANDOFF.md`).
 When upstream has the fix, pin that commit and remove the patch step.
 
+## 9. The correction of `cc1`: `x + 0x80000000` (round 16)
+
+Status: **measured** 2026-12-25, on both discs. **Decided (owner,
+2026-12-25):** the correction is part of the setup.
+
+**The fault.** For `x + 0x80000000`, retail US has `lui; addu`. The `cc1` files of
+GCC 2.8.0 and 2.8.1 in the old-gcc release give `lui; subu`. The two results are
+the same number, but the code is not the same. The game has it in `JOB/SM.X`
+`0x800CC338` (US). Before round 16, the C had a workaround there: a local
+that one path read with no value.
+
+**The source.** `fold_rtx` in `cse.c` (2.8.1, line 5661) changes `x + C` to a MINUS
+of `-C` for a negative constant. These are its conditions on the constant:
+
+```
+INTVAL (const_arg1) < 0  &&  - INTVAL (const_arg1) >= 0
+```
+
+The second one excludes `0x80000000`, because its negative is the same number. The
+comment in the source gives this reason.
+
+**The machine code.** Read with `objdump`. The instructions follow the source one by
+one in the two `cc1` files. But the second condition is `test eax,eax; jg`, which
+is `INTVAL <= 0`. After the first condition, it is always true.
+
+**The cause is inferred.** The `cc1` files have the mark of GCC 9.4.0 (Ubuntu) in
+`.comment`. In C, signed overflow is not defined, so a modern compiler can change
+`-x >= 0` to `x <= 0`. GCC 15.2 does this for a test function, also with `-O0`, and
+does not do it with `-fwrapv` (measured). No one compiled `cse.c` with GCC 9.4.0 to
+confirm the cause.
+
+**The correction.** `tools/fix_cc1.py` replaces 4 bytes in each file (3 of them change):
+
+| File | Offset (decimal) | Address | Before | After |
+|---|---|---|---|---|
+| `gcc-2.8.0/cc1` | 861178 | `0x811A3FA` | `85 C0 0F 8F` (`test eax,eax; jg`) | `F7 D8 0F 88` (`neg eax; js`) |
+| `gcc-2.8.1/cc1` | 864595 | `0x811B153` | the same | the same |
+
+The jump goes to the same place as before. `eax` is loaded again before its next
+use, on the two paths. So the change adds the missing condition, and does nothing
+else. A search of each file for the pair of tests found one place only. The 2.8.1
+source has one such condition too.
+
+The 2.8.0 source is not on the owner's machine. The machine code of 2.8.0 has the
+same instructions at this place as 2.8.1, in the same order. So the 2.8.1 source is
+good evidence for this one place, and not for the rest of 2.8.0.
+
+**The evidence**
+
+- With the corrected files and the plain sum in the C, `make` from clean objects
+  prints `OK` for all 8 images on US and on JP.
+- With the corrected files and the C from before the change (`main`, `f5e24fe`),
+  the two builds also print `OK` for all images. So the correction is safe for a
+  checkout that does not have the new C.
+- Retail JP has `subu` at this place. Its compiler, Cygnus 2.7.2, does not have the second
+  condition (read in the source of GCC 2.7.2). That `cc1` needs no correction.
+
+**How the build gets it.** `tools/setup.sh` runs the tool after it unpacks the two
+compilers. It compares the SHA-256 of each file before and after the change, and
+stops at an unknown file. It also corrects an install that is already there. The
+`Makefile` runs the tool with `--check` before it compiles. With an old install, it
+stops and tells you to run `make setup`. The files `cc1plus` of the same archives
+were not examined, because the build does not use them.
+
 ## Open
 
 - **The JP files of `GCC281_FILES`.** A lane of US round 14 reports that the
   7 files give the same objects with GCC 2.8.0. The JP build still uses
   2.8.1 for them, and no one measured this again.
 - **The GCC 2.8.0 source.** The source tree on the owner's machine is 2.8.1.
-  A rule that a lane reads in `combine.c` there can differ in 2.8.0.
+  A rule that a lane reads in `combine.c` there can differ in 2.8.0. For the
+  one test of section 9, the machine code of 2.8.0 agrees with the 2.8.1 source.
+- **The correction of `cc1` is not upstream** (section 9). A report to old-gcc is
+  the owner's decision.
 - **The maspsx patch is not upstream** (section 8).
 - **The ASPSX version.** 2.56 or later. The sample cannot tell those
   versions apart.

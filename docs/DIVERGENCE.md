@@ -47,7 +47,6 @@ gives that same result, so play does not change.
 
 | Place | Disc | The defect | The host form |
 |---|---|---|---|
-| `Reception_Menu` (`src/job/sm/800CC338.c`) | US | It reads the local `k` with no value. The US compiler loads the constant at the use. | `k` gets `0x80000000` first. |
 | `gNurseryBoosts` (`src/job/sm/sm.h`) | US, JP | Two objects are read as one array, and the loop reads entry 2 before it tests the limit. | One array of three entries, `gNurseryBoostsHost`. |
 | `STATUS_LABEL_JP` (`src/job/sm/sm.h`), used in `800A1E58.c` and `800B816C.c` | JP | `D_800E0350_jp[2]` is read as 6 entries, into the next object, `D_800E0354_jp`. | The macro selects the correct object. GCC puts 4 bytes between the two (`nm`, 2026-12-24). |
 | `Tournament_Run` (`WDC_WEIGHT_SPREAD`, `src/job/sm/sm.h`) | US, JP | The WDC bout of state 30 reads row 5 of `gTournamentStatSpread`, which has 4 rows. The number is a part of the weight of the opponent. | The macro reads the same two bytes of `D_800F1334`, the object after the table. |

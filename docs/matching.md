@@ -602,17 +602,17 @@ matched function, unless it says "near miss". All addresses are US.
 
 | Asm shows | Write | Where |
 |---|---|---|
-| `lui v1, 0x8000; addu` for `x + 0x80000000`, where our build has `subu` | Round 16: this is a fault in our `cc1`; the source is the plain sum. The workaround: set a local `k = 0x80000000` in an earlier block, and read it in a later block. cse does not know `k` there, so it cannot fold the add. `k` gets a `REG_EQUIV` note, and reload loads the constant again. See the warning below. | `JOB/SM.X` `0x800CC338` |
+| `lui v1, 0x8000; addu` for `x + 0x80000000`, where our build has `subu` | The plain sum. The `subu` was a fault in our `cc1`, and `tools/setup.sh` corrects it since round 16 ([`toolchain.md`](toolchain.md), section 9). Run `make setup`. | `JOB/SM.X` `0x800CC338` |
 | Constants in an index moved to another place by `fold()` | Assign the subterm inside the expression: `tail[(t = i - 4) - D]`, `(x >> 1) - (t = k * 39 - 0x37)` | `JOB/SM.X` `0x800C9A44` |
 | A field with its own `%hi` | A separate `extern` for the field (the round-3 row, measured again) | `JOB/SM.X` `0x800C9A44` |
 
 `JOB/SM.X` `0x800C9A44` is a sibling of `0x800C3144`. The lane started
 from that C file. Round 4 had it in the blocker list with no try.
 
-**Warning: `JOB/SM.X` `0x800CC338` reads a local with no value on one
-path.** The compiled code is correct, because reload loads the constant at
-the use. The C is not correct for another compiler. A native build needs a
-seam for this file ([`refactor-targets.md`](refactor-targets.md)).
+**Corrected in round 16:** the C of `JOB/SM.X` `0x800CC338` read a local with
+no value on one path, as a workaround. The cause was a fault in our `cc1`. The C
+has the plain sum now, and a native build needs no seam
+([`toolchain.md`](toolchain.md), section 9).
 
 **Measured, and different from what we thought**
 
@@ -1061,7 +1061,7 @@ What round 11 showed:
   function needs a K&R declaration (`r11-vh.md`).
 - A local that holds a constant address or a constant value gets no hard
   register, and reload loads it at each use (`r11-vr.md`, `r11-fr.md`).
-  This is the row for `0x800CC338` again.
+  `0x800CC338` had this form before round 16.
 - The last rows of four drafts come from the order of CSE and
   scheduling, and no plain C form is known for them. A second run of the
   same lane found the cause and no form.
@@ -1354,23 +1354,11 @@ Compare twins first. `NameEntry_Run` (`JOB/DM.X`) and `NameEntry_Update`
 (`JOB/SM.X`) are one function on JP. Each file had the plain form of a part
 that the other file had as a tagged form.
 
-**A fault in our GCC 2.8.0 and 2.8.1.** `x + 0x80000000` gives `subu` with our
-`cc1`, and retail US has `addu` (`JOB/SM.X` `0x800CC338`). `fold_rtx` in
-`cse.c` changes a PLUS of a negative constant to a MINUS only if
-`- INTVAL (const_arg1) >= 0`. For `0x80000000`, the negated value is still
-negative, so there is no change. But the host compiler of old-gcc can take
-signed overflow as impossible. It made the test `INTVAL <= 0`, which is true
-here. Read in the source, and in the code of the two `cc1` files.
-
-| `cc1` | File offset (decimal) | Bytes now | Correct bytes |
-|---|---|---|---|
-| gcc-2.8.0 | 861178 | `85 C0 0F 8F` (`test`, `jg`) | `F7 D8 0F 88` (`neg`, `js`) |
-| gcc-2.8.1 | 864595 | `85 C0 0F 8F` | `F7 D8 0F 88` |
-
-Measured with a private copy: with the corrected `cc1` and the plain form in
-`800CC338.c`, `make` prints OK for all 8 images on US and on JP. The setup does
-not make this change now. JP uses Cygnus 2.7.2, which has no such test, and
-gives `subu`, as retail JP does.
+**A fault in our GCC 2.8.0 and 2.8.1.** `x + 0x80000000` gave `subu`, and retail US
+has `addu` (`JOB/SM.X` `0x800CC338`). The setup corrects the two `cc1` files, and the
+C has the plain sum. [`toolchain.md`](toolchain.md), section 9, has the evidence. The
+lesson: when a plain form differs in one instruction, and the GCC source says that it
+must not, look at the machine code of our `cc1` too.
 
 ## Porting to JP
 
