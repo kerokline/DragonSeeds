@@ -28,6 +28,7 @@
 #include "sound.h"
 #include "sound_log.h"
 #include "state_file.h"
+#include "wide_select.h"
 #include "window.h"
 
 #define EXIT_WRONG_OPTIONS 2
@@ -133,6 +134,9 @@ static void PrintHelp(FILE *out)
             "    With --data or --input, it is then original. For a check, give names of single rules:\n"
             "    caught-dragon, skip-logo, skip-demo, skip-ending, wdc-lines, trade-music, dragon-names.\n"
             "    Put a comma between them.\n"
+            "    With --ratio 16:10, 16:9 or 21:9, the picture is wide in the battles. All other parts of the\n"
+            "    game keep their picture, and the two sides are black. Without --ratio, --window with --home\n"
+            "    uses the ratio of the settings. With --data or --input, the ratio is then 4:3.\n"
             "    With --card1 and --card2, the file is the memory card in slot 1 and in slot 2.\n"
             "    The program saves in this file. If there is no such file, the program makes a\n"
             "    new, empty card. The file has 131072 bytes, as in most emulators (.mcd, .mcr).\n"
@@ -198,7 +202,7 @@ static void NextHostFrame(void)
     State_Close();
     Media_Close();
     if (sPicturePath != NULL) {
-        Display_Read(&picture);
+        Display_ReadWide(&picture, Wide_PictureColumns());
         Display_WriteFile(&picture, sPicturePath);
     }
     exit(0);
@@ -247,6 +251,7 @@ static FILE *OpenLog(const char *path)
 
 int main(int argc, char **argv)
 {
+    const char *ratio = NULL;
     const char *data = NULL, *check = NULL, *checkDisc = NULL, *out = NULL, *soundLog = NULL, *disc = NULL, *gpuLog = NULL;
     const char *wave = NULL, *state = NULL, *statePasses = NULL, *media = NULL;
     const char *mediaPasses = NULL, *mediaTimes = NULL, *mediaLate = NULL;
@@ -283,6 +288,7 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--disc") == 0       ? &disc
                              : strcmp(argv[i], "--game") == 0       ? &game
                              : strcmp(argv[i], "--rules") == 0      ? &rules
+                             : strcmp(argv[i], "--ratio") == 0      ? &ratio
                              : strcmp(argv[i], "--frames") == 0     ? &frames
                              : strcmp(argv[i], "--input") == 0      ? &input
                              : strcmp(argv[i], "--picture") == 0    ? &sPicturePath
@@ -363,10 +369,11 @@ int main(int argc, char **argv)
         return EXIT_WRONG_OPTIONS;
     }
     if ((soundLog != NULL || gpuLog != NULL || wave != NULL || disc != NULL || frames != NULL || input != NULL ||
-         cards[0] != NULL || cards[1] != NULL || state != NULL || media != NULL || rules != NULL || sHasWindow) &&
+         cards[0] != NULL || cards[1] != NULL || state != NULL || media != NULL || rules != NULL || ratio != NULL ||
+         sHasWindow) &&
         data == NULL && home == NULL) {
         fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames, --card1, --card2, --state, --media,\n"
-              "--rules and --disc with --home or --data.\n\n",
+              "--rules, --ratio and --disc with --home or --data.\n\n",
               stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
@@ -411,10 +418,21 @@ int main(int argc, char **argv)
         if (input == NULL) {
             Rules_Select(settings.rules);
         }
+        /* Only a player gets the wide picture of the settings. A compare must ask for it. */
+        if (input == NULL && sHasWindow) {
+            Wide_Select(settings.ratio);
+        }
     }
     if (rules != NULL && !Rules_SelectText(rules)) {
         fprintf(stderr, "The rules %s are not correct. Give original, recommended, or names of include/rules.h.\n", rules);
         return EXIT_WRONG_OPTIONS;
+    }
+    if (ratio != NULL) {
+        if (Wide_FromName(ratio) < 0) {
+            fprintf(stderr, "The ratio %s is not correct. Give 4:3, 16:10, 16:9 or 21:9.\n", ratio);
+            return EXIT_WRONG_OPTIONS;
+        }
+        Wide_Select(Wide_FromName(ratio));
     }
     /* First, because the state file and the media file have the name of the disc. */
     if (disc != NULL) {
@@ -481,6 +499,7 @@ int main(int argc, char **argv)
         Clock_SetHostFrame(NextHostFrame);
     }
     if (sHasWindow) {
+        Window_UseSides(Wide_PictureColumns());
         Window_Open(input == NULL);
     }
     for (i = 0; i < CARD_SLOTS; i++) {

@@ -92,16 +92,16 @@ void Battle_DrawArena(void) {
     for (k = 0; k < 2; k++) {
         for (j = 0; j < 21; j++) {
             for (i = c; i < 21; p += 2, i += 2) {
-                if (ARENA_ROW(j)[i].vx < -0xA0 && ARENA_ROW(j + 1)[i].vx < -0xA0 &&
-                    ARENA_ROW(j)[i + 1].vx < -0xA0 && ARENA_ROW(j + 1)[i + 1].vx < -0xA0) {
+                if (ARENA_ROW(j)[i].vx < -0xA0 - WIDE_COLUMNS && ARENA_ROW(j + 1)[i].vx < -0xA0 - WIDE_COLUMNS &&
+                    ARENA_ROW(j)[i + 1].vx < -0xA0 - WIDE_COLUMNS && ARENA_ROW(j + 1)[i + 1].vx < -0xA0 - WIDE_COLUMNS) {
                     continue;
                 }
                 if (ARENA_ROW(j)[i].vy < gBattleState[7] && ARENA_ROW(j + 1)[i].vy < gBattleState[7] &&
                     ARENA_ROW(j)[i + 1].vy < gBattleState[7] && ARENA_ROW(j + 1)[i + 1].vy < gBattleState[7]) {
                     continue;
                 }
-                if (ARENA_ROW(j)[i].vx > 0xA0 && ARENA_ROW(j + 1)[i].vx > 0xA0 &&
-                    ARENA_ROW(j)[i + 1].vx > 0xA0 && ARENA_ROW(j + 1)[i + 1].vx > 0xA0) {
+                if (ARENA_ROW(j)[i].vx > 0xA0 + WIDE_COLUMNS && ARENA_ROW(j + 1)[i].vx > 0xA0 + WIDE_COLUMNS &&
+                    ARENA_ROW(j)[i + 1].vx > 0xA0 + WIDE_COLUMNS && ARENA_ROW(j + 1)[i + 1].vx > 0xA0 + WIDE_COLUMNS) {
                     continue;
                 }
                 if (ARENA_ROW(j)[i].vy > 0x78 && ARENA_ROW(j + 1)[i].vy > 0x78 &&
@@ -156,6 +156,10 @@ void Battle_DrawArena(void) {
     }
     x = -0x78 - h;
     Battle_DrawArenaStrip(x, 0xEF, -0x78, 0x78 - x, &gArenaBackPrims[gActiveBuffer][0], c, y.n);
+    /* Far from the center, the floor can end a few lines below this strip. The last line
+       that the strip shows (0xEE) goes on behind the floor. */
+    WIDE_DO(Wide_SortStrip(&gArenaBackPrims[gActiveBuffer][0], y.n, 0x78 - x, 0x78 - x + WIDE_STRIP_MORE, 0xEE, 0xEE,
+                           &gOt3[gActiveBuffer], c););
     gModelRots[3].vy &= 0xFFF;
     switch (gArenaId) {
     case 1:
@@ -167,6 +171,8 @@ void Battle_DrawArena(void) {
             h = 0x28;
         }
         Battle_DrawArenaStrip(0x40, 0x8F, h, h + 0x50, &gArenaNearPrims[gActiveBuffer][0], 0, y.n);
+        WIDE_DO(Wide_SortStrip(&gArenaNearPrims[gActiveBuffer][0], y.n, h + 0x50, h + 0x50 + WIDE_STRIP_MORE, 0x8E, 0x8E,
+                               &gOt3[gActiveBuffer], 0););
         break;
     case 2:
 #ifdef VERSION_JP
@@ -206,6 +212,8 @@ void Battle_DrawArena(void) {
             if (x > 0x90) {
                 x = 0x90;
             }
+            /* The two quads start at column 96 of their picture. */
+            WIDE_DO(Wide_SortStrip(y.q, -0x100, h - x, h, -0x70 - x, 0x8F, &gOt3[gActiveBuffer], 1););
             for (j = 0; j < 2; y.q++, j++) {
                 y.q->r0 = 0x80;
                 y.q->g0 = 0x80;

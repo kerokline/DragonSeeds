@@ -8,6 +8,8 @@
  *     game = us
  *     disc.us = D:/Games/my disc.cue
  *     full-screen = no
+ *     ratio = 16:9
+ *     whole-multiples = no
  *     rules = recommended
  *     key.cross = Z
  *     pad.cross = south
@@ -44,6 +46,8 @@ typedef struct {
     char discs[DISC_VERSION_COUNT][SETTINGS_PATH_ROOM];
     char old_disc[SETTINGS_PATH_ROOM]; /* of an older version: the file does not tell its game */
     int full_screen;
+    int ratio;           /* WIDE_4_3 and so on (wide_select.h) */
+    int whole_multiples; /* each pixel of the game has the same size on the screen */
     int rules; /* RULES_ORIGINAL or RULES_RECOMMENDED (rule_select.h) */
     /* In the order of gSettingsButtons. */
     int keys[SETTINGS_BUTTONS]; /* SDL_Scancode, or SETTINGS_NONE */

@@ -35,6 +35,8 @@ CONTROLS
 Open "Configure", and then "Controls", to see and change the keys and the
 buttons. F11 changes between the window and the full screen.
 
+Open "Configure", and then "Screen", to select a wide picture for the battles.
+
 
 YOUR SAVES AND SETTINGS
 

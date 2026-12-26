@@ -16,4 +16,7 @@ int Overlay_FindFile(const char *image, DiscFile *file);
    during a load. */
 const char *Overlay_Current(void);
 
+/* A function that gets each new result of Overlay_Current. Null removes it. */
+void Overlay_SetListener(void (*listener)(const char *image));
+
 #endif

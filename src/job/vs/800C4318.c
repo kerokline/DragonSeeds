@@ -10,6 +10,7 @@ void Battle_DrawArenaStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, POLY_FT4 *arg
     s32 w;
     s32 u;
 
+    WIDE_DO(Wide_SortStrip(arg4, arg6, arg2, arg3, arg0, arg1, &gOt3[gActiveBuffer], arg5););
     for (i = 0; i < 4; arg4++, i++, arg6 += 0x100) {
         if (arg6 >= -0x1A0 && arg6 <= 0xA0) {
             if (arg6 < -0xA0) {

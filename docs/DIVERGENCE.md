@@ -43,6 +43,15 @@ the US game.
 The evidence is `native/tests/rules_test.py` (2026-12-25), and for the retail side of `caught-dragon`
 also PCSX-Redux ([`regions.md`](regions.md)).
 
+### The wide picture
+
+Intentional (the owner, 2026-12-26), and off with the default ratio, 4:3.
+[`widescreen.md`](widescreen.md) has the design and the evidence (`native/tests/wide_test.py`).
+
+| Place | Disc | On the PS1 | On the host, with a wide ratio | Effect on play |
+|---|---|---|---|---|
+| The battles (`JOB/VS.X`): `Battle_DrawArena`, US `0x800C276C`, `Battle_DrawArenaStrip`, US `0x800C4318`, and the GPU model | US, JP | The picture has 320 columns. | It has 32, 53 or 120 more columns at each side (16:10, 16:9 or 21:9). The arena, the models, the effects, the fades and the flash go there. The last line of the background goes on behind the end of the floor there. The 320 columns in the center are the same. | The player sees more of the arena. No rule, no time and no sound changes. |
+
 ## 2. Defects of the retail C that the host form avoids
 
 The PS1 result is defined by its compiler or its memory layout. The host form

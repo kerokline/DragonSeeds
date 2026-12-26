@@ -35,6 +35,15 @@ static const char *sImage;
 static unsigned int sSize;
 
 static const char *sCurrent;
+static void (*sListener)(const char *image);
+
+static void SetCurrent(const char *image)
+{
+    sCurrent = image;
+    if (sListener != NULL) {
+        sListener(image);
+    }
+}
 
 /* "dm" becomes "\\JOB\\DM.X;1". */
 int Overlay_FindFile(const char *image, DiscFile *file)
@@ -72,7 +81,7 @@ static void ReadStarts(const CdRead *read)
                       gGame->images[i], file.size);
     }
     sImage = gGame->images[i];
-    sCurrent = NULL;
+    SetCurrent(NULL);
     sSize = file.size;
 }
 
@@ -98,12 +107,17 @@ static void ReadEnds(const CdRead *read)
         }
     }
     Data_FillImage(image);
-    sCurrent = image;
+    SetCurrent(image);
 }
 
 const char *Overlay_Current(void)
 {
     return sCurrent;
+}
+
+void Overlay_SetListener(void (*listener)(const char *image))
+{
+    sListener = listener;
 }
 
 void Overlay_Start(void)

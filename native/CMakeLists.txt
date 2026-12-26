@@ -76,6 +76,7 @@ add_executable(${GAME_PROGRAM}
   platform/home.c
   platform/settings.c
   platform/rule_select.c
+  platform/wide_select.c
   platform/launcher.c
   platform/ui.c
   platform/text_codes.c
@@ -91,6 +92,7 @@ add_executable(${GAME_PROGRAM}
   platform/libgpu.c
   platform/libgpu_font.c
   platform/display.c
+  platform/wide.c
   platform/window.c
   platform/gte.c
   platform/libgte.c
@@ -362,6 +364,8 @@ add_executable(picture-test
   platform/disc_image.c
   platform/sha1.c
   platform/gpu.c
+  platform/display.c
+  platform/wide_select.c
   platform/libgpu.c
   platform/gte.c
   platform/libgte.c
@@ -574,6 +578,7 @@ add_executable(window-test
   platform/window.c
   platform/settings.c
   platform/rule_select.c
+  platform/wide_select.c
   platform/sound.c
   platform/spu.c
   platform/xa.c)
@@ -583,6 +588,11 @@ target_compile_options(window-test PRIVATE -std=gnu99 -Wall -Wextra)
 add_test(NAME window-state COMMAND window-test state)
 # It measures the time of 60 frames, so no other test runs at the same time.
 set_tests_properties(window-state PROPERTIES RUN_SERIAL TRUE)
+add_test(NAME window-wide-16-10 COMMAND window-test wide 16:10)
+add_test(NAME window-wide-16-9 COMMAND window-test wide 16:9)
+add_test(NAME window-wide-21-9 COMMAND window-test wide 21:9)
+add_test(NAME window-whole COMMAND window-test whole)
+add_test(NAME window-full COMMAND window-test full)
 add_test(NAME window-controls COMMAND window-test controls)
 add_test(NAME window-stop COMMAND window-test stop)
 set_property(TEST window-stop PROPERTY PASS_REGULAR_EXPRESSION "The game called the library function Test")
@@ -708,6 +718,18 @@ foreach(disc IN LISTS GAME_DISCS)
     endif()
   else()
     message(STATUS "No test ${disc}-rules: it needs -D${cue}=<file>")
+  endif()
+endforeach()
+
+# The test of the wide picture (platform/wide_select.h). It needs the disc of the player, and numpy for
+# tools/native/media.py.
+foreach(disc IN LISTS GAME_DISCS)
+  string(TOUPPER "DISC_${disc}" cue)
+  if(${cue})
+    add_test(NAME ${disc}-wide COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/wide_test.py" --version ${disc}
+      --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/wide-${disc}")
+  else()
+    message(STATUS "No test ${disc}-wide: it needs -D${cue}=<file>")
   endif()
 endforeach()
 

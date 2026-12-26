@@ -16,6 +16,21 @@
 /* A pixel has 5 bits for red (the low bits), green and blue, and the mask bit. */
 extern unsigned short gGpuVram[GPU_VRAM_HEIGHT][GPU_VRAM_WIDTH];
 
+/*
+ * The sides of the wide picture (wide_select.h). The PS1 does not have them. The game keeps its
+ * textures in the VRAM next to the picture, so the sides have their own memory. Its lines are the
+ * lines of the VRAM, and it has the columns left of the picture, and then the columns right of it.
+ *
+ * A drawing command goes to the sides too if the drawing area has the full width of the picture,
+ * the columns 0 to 319. The pixels in the VRAM are the same with the sides and without them.
+ */
+#define GPU_PICTURE_WIDTH 320
+#define GPU_SIDE_MAX 120
+extern unsigned short gGpuSides[GPU_VRAM_HEIGHT][2 * GPU_SIDE_MAX];
+
+/* Set the number of columns at each side, and make them black. 0 is the PS1. */
+void Gpu_SetSides(int columns);
+
 /* The part of the VRAM that the screen shows, and the shape of the picture. */
 typedef struct {
     int on;
@@ -36,6 +51,8 @@ unsigned int Gpu_Read(void);
 
 /* The low 11 bits of the status: the texture page and the drawing mode. */
 unsigned int Gpu_DrawMode(void);
+
+int Gpu_Sides(void);
 
 const GpuDisplay *Gpu_GetDisplay(void);
 

@@ -108,6 +108,9 @@ the result in the doc it belongs to.
        person: the file dialog and a real controller.
      Later: a page for the saves (more than 15, or more than one set), and slot 2 for the trade and
      the two-player battles. Slot 2 is empty without `--card2`.
+   - **The wide picture** ([`widescreen.md`](widescreen.md)): the battles have 16:10, 16:9 and 21:9, and the
+     launcher selects the ratio and whole multiples. Next: a person plays some battles with each ratio, also in
+     arena 2. The health bars and the clock stay in the center (owner, 2026-12-26).
    - Declarations still disagree between files: 91 of 532 shared functions
      and 3 of 2,310 shared objects. 7 functions mix a pointer and an integer
      (`tools/native/spike.py --version us --cc clang`, 2026-12-26). Each

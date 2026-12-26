@@ -16,6 +16,10 @@ typedef struct {
 /* If the display is off, the picture is black. */
 void Display_Read(DisplayPicture *picture);
 
+/* The same with COLUMNS more columns at each side. They are black where the GPU has no sides
+   (Gpu_SetSides). */
+void Display_ReadWide(DisplayPicture *picture, int columns);
+
 /* Write a picture to a BMP file. */
 void Display_WriteFile(const DisplayPicture *picture, const char *path);
 
