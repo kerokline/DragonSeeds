@@ -68,7 +68,7 @@ s32 gTownPortraits[8] DISC_INIT(gTownPortraits, SPRITE);
 /* No C reads it. */
 s32 D_800E4904[8] DISC_INIT(D_800E4904, UNKNOWN);
 /* The picture of each wager opponent. The bytes are those of a part of
-   D_80051E94 of the exe. */
+   gSeBankVabIds of the exe. */
 s32 gWagerOpponentFiles[10] DISC_INIT(gWagerOpponentFiles, SPRITE);
 /* The names of the wager opponents. */
 GlyphS gWagerOpponentNames[10][WAGER_NAME_LEN] DISC_INIT(gWagerOpponentNames, NAMES);

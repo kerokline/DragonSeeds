@@ -19,12 +19,12 @@ void OptMenu_KeyConfig(void) {
     sel = gOptMenu.s.sel;
     for (i = 0; i < 9; i++) {
         Tex_SetSprite(gOptMenuTex, &gSprites[i], 0, 0);
-        gSprites[i].x = D_80011AFC[i].x;
-        gSprites[i].y = D_80011AFC[i].y;
-        gSprites[i].w = D_80011AFC[i].w;
-        gSprites[i].h = D_80011AFC[i].h;
-        gSprites[i].u = D_80011AFC[i].u;
-        gSprites[i].v = D_80011AFC[i].v;
+        gSprites[i].x = gOptKeyRects[i].x;
+        gSprites[i].y = gOptKeyRects[i].y;
+        gSprites[i].w = gOptKeyRects[i].w;
+        gSprites[i].h = gOptKeyRects[i].h;
+        gSprites[i].u = gOptKeyRects[i].u;
+        gSprites[i].v = gOptKeyRects[i].v;
         if (i < 2) {
             gSprites[i].cy++;
         }
@@ -34,12 +34,12 @@ void OptMenu_KeyConfig(void) {
         GsSortFastSprite(&gSprites[i], &gOt0[gActiveBuffer], 2);
     }
     Tex_SetSprite(gOptMenuTex, &gSprites[0], 0, 0);
-    gSprites[0].x = D_80011B68[sel].x;
-    gSprites[0].y = D_80011B68[sel].y;
-    gSprites[0].w = D_80011B68[sel].w;
-    gSprites[0].h = D_80011B68[sel].h;
-    gSprites[0].u = D_80011B68[sel].u;
-    gSprites[0].v = D_80011B68[sel].v;
+    gSprites[0].x = gOptKeyPlayerRects[sel].x;
+    gSprites[0].y = gOptKeyPlayerRects[sel].y;
+    gSprites[0].w = gOptKeyPlayerRects[sel].w;
+    gSprites[0].h = gOptKeyPlayerRects[sel].h;
+    gSprites[0].u = gOptKeyPlayerRects[sel].u;
+    gSprites[0].v = gOptKeyPlayerRects[sel].v;
     gSprites[0].cy++;
     GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 2);
     Tex_SetSprite(gOptMenuTex, &gSprites[0], 0, 0);
@@ -86,12 +86,12 @@ void OptMenu_KeyConfig(void) {
     i = gOptions.unk4[sel] >= 2;
     v = gOptions.unk4[sel] & 1;
     Tex_SetSprite(gOptMenuKeyTex + i, &gSprites[0], 0, 0);
-    gSprites[0].x = D_80011B80[v].x;
-    gSprites[0].y = D_80011B80[v].y;
-    gSprites[0].w = D_80011B80[v].w;
-    gSprites[0].h = D_80011B80[v].h;
-    gSprites[0].u += D_80011B80[v].u;
-    gSprites[0].v += D_80011B80[v].v;
+    gSprites[0].x = gOptKeyLayoutRects[v].x;
+    gSprites[0].y = gOptKeyLayoutRects[v].y;
+    gSprites[0].w = gOptKeyLayoutRects[v].w;
+    gSprites[0].h = gOptKeyLayoutRects[v].h;
+    gSprites[0].u += gOptKeyLayoutRects[v].u;
+    gSprites[0].v += gOptKeyLayoutRects[v].v;
     GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 2);
     if (gOptMenuPad & 0x100010) {
         Snd_PlaySe(4);

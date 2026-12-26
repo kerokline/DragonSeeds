@@ -90,7 +90,7 @@ void Pad_SetupVibration(s32 port) {
     }
     if (p->b[3] == 0) {
         PadSetAct(port, &p->b[1], 2);
-        if (r == 2 || (r == 6 && PadSetActAlign(port, D_80051908) != 0)) {
+        if (r == 2 || (r == 6 && PadSetActAlign(port, gPadActAlign) != 0)) {
             p->b[3] = 1;
         }
     }

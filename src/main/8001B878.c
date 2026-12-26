@@ -53,7 +53,7 @@ void DmMode_Run(void) {
         gDmModeState.w = 0x10000;
         gMode.s.unk2 = 0;
     }
-    gDmModeFunc = D_800522F4[gDmModeState.s.unk0];
+    gDmModeFunc = gDmModeFuncs[gDmModeState.s.unk0];
     gDmModeFunc();
     if (gDmModeState.s.unk0 >= 2 && gDmModeState.s.unk0 < 6 && (gPadPressed & BUTTONS)) {
         gAttractSkip.attractSkip = 1;
@@ -94,7 +94,7 @@ void StoryMode_Run(void) {
         gStoryState.w = 0x10000;
         gMode.s.unk2 = 0;
     }
-    gStoryModeFunc = D_8005232C[gStoryState.s.unk0];
+    gStoryModeFunc = gStoryModeFuncs[gStoryState.s.unk0];
     gStoryModeFunc();
 }
 
@@ -158,7 +158,7 @@ void VmMode_Run(void) {
         gVmModeState.w = 0x10000;
         gMode.s.unk2 = 0;
     }
-    gVmModeFunc = D_80052358[gVmModeState.s.unk0];
+    gVmModeFunc = gVmModeFuncs[gVmModeState.s.unk0];
     gVmModeFunc();
 }
 
@@ -200,7 +200,7 @@ void CmMode_Run(void) {
         gCmModeState.w = 0x10000;
         gMode.s.unk2 = 0;
     }
-    gCmModeFunc = D_8005236C[gCmModeState.s.unk0];
+    gCmModeFunc = gCmModeFuncs[gCmModeState.s.unk0];
     gCmModeFunc();
 }
 
@@ -241,7 +241,7 @@ void TmMode_Run(void) {
         gTmModeState.w = 0x10000;
         gMode.s.unk2 = 0;
     }
-    gTmModeFunc = D_80052380[gTmModeState.s.unk0];
+    gTmModeFunc = gTmModeFuncs[gTmModeState.s.unk0];
     gTmModeFunc();
 }
 

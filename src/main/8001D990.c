@@ -47,12 +47,12 @@ void OptMenu_SoundConfig(void) {
     }
     for (i = 0; i < 8; i++) {
         Tex_SetSprite(gOptMenuTex, &gSprites[i], 0, 0);
-        gSprites[i].x = D_80011B98[i].x;
-        gSprites[i].y = D_80011B98[i].y;
-        gSprites[i].w = D_80011B98[i].w;
-        gSprites[i].h = D_80011B98[i].h;
-        gSprites[i].u = D_80011B98[i].u;
-        gSprites[i].v = D_80011B98[i].v;
+        gSprites[i].x = gOptSoundRects[i].x;
+        gSprites[i].y = gOptSoundRects[i].y;
+        gSprites[i].w = gOptSoundRects[i].w;
+        gSprites[i].h = gOptSoundRects[i].h;
+        gSprites[i].u = gOptSoundRects[i].u;
+        gSprites[i].v = gOptSoundRects[i].v;
 #ifdef VERSION_JP
         if (i == 0) {
 #else
@@ -65,12 +65,12 @@ void OptMenu_SoundConfig(void) {
 #ifndef VERSION_JP
     for (i = 8; i < 12; i++) {
         Tex_SetSprite(gOptMenuTex, &gSprites[9], 0, 0);
-        gSprites[9].x = D_80011B98[i].x;
-        gSprites[9].y = D_80011B98[i].y;
-        gSprites[9].w = D_80011B98[i].w;
-        gSprites[9].h = D_80011B98[i].h;
-        gSprites[9].u = D_80011B98[i].u;
-        gSprites[9].v = D_80011B98[i].v;
+        gSprites[9].x = gOptSoundRects[i].x;
+        gSprites[9].y = gOptSoundRects[i].y;
+        gSprites[9].w = gOptSoundRects[i].w;
+        gSprites[9].h = gOptSoundRects[i].h;
+        gSprites[9].u = gOptSoundRects[i].u;
+        gSprites[9].v = gOptSoundRects[i].v;
         gSprites[9].cy += 2;
         GsSortFastSprite(&gSprites[9], &gOt0[gActiveBuffer], 2);
     }
@@ -168,21 +168,21 @@ void OptMenu_SoundConfig(void) {
     gSoundOptions.unk0[2] = gOptMenu.v[4];
     Snd_ApplyBgmVolume();
     Tex_SetSprite(gOptMenuTex, &gSprites[5], 0, 0);
-    gSprites[5].x = D_80011C28[gSoundOptions.unk0[3]].x;
-    gSprites[5].y = D_80011C28[gSoundOptions.unk0[3]].y;
-    gSprites[5].w = D_80011C28[gSoundOptions.unk0[3]].w;
-    gSprites[5].h = D_80011C28[gSoundOptions.unk0[3]].h;
-    gSprites[5].u = D_80011C28[gSoundOptions.unk0[3]].u;
-    gSprites[5].v = D_80011C28[gSoundOptions.unk0[3]].v;
+    gSprites[5].x = gOptSoundModeRects[gSoundOptions.unk0[3]].x;
+    gSprites[5].y = gOptSoundModeRects[gSoundOptions.unk0[3]].y;
+    gSprites[5].w = gOptSoundModeRects[gSoundOptions.unk0[3]].w;
+    gSprites[5].h = gOptSoundModeRects[gSoundOptions.unk0[3]].h;
+    gSprites[5].u = gOptSoundModeRects[gSoundOptions.unk0[3]].u;
+    gSprites[5].v = gOptSoundModeRects[gSoundOptions.unk0[3]].v;
     GsSortFastSprite(&gSprites[5], &gOt0[gActiveBuffer], 1);
     for (j = 6; i < 2; i++, j++) {
         Tex_SetSprite(gOptMenuTex, &gSprites[j], 0, 0);
-        gSprites[j].x = D_80011C40[i].x;
-        gSprites[j].y = D_80011C40[i].y;
+        gSprites[j].x = gOptSoundBarRects[i].x;
+        gSprites[j].y = gOptSoundBarRects[i].y;
         gSprites[j].w = D990_V3(i) + 8;
-        gSprites[j].h = D_80011C40[i].h;
-        gSprites[j].u = D_80011C40[i].u;
-        gSprites[j].v = D_80011C40[i].v;
+        gSprites[j].h = gOptSoundBarRects[i].h;
+        gSprites[j].u = gOptSoundBarRects[i].u;
+        gSprites[j].v = gOptSoundBarRects[i].v;
         GsSortFastSprite(&gSprites[j], &gOt0[gActiveBuffer], 1);
     }
     if (gOptMenuPad & 0x200020) {

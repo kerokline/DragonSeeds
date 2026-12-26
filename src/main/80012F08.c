@@ -155,7 +155,7 @@ void Game_Main(void) {
         *p++ = 0;
     }
     gNormalSpeed = -1;
-    File_Load(D_80010000, PS1_ADDR(0x80160000));
+    File_Load(gBootPicturesFile, PS1_ADDR(0x80160000));
     /* REFACTOR(count): reuses i to lengthen its life, so global allocation
      * ranks the clear-loop pointer above i (pointer v1, i a0) */
     i = *(s32 *)PS1_ADDR(0x80160004);
@@ -226,7 +226,7 @@ void Game_Main(void) {
 #ifndef VERSION_JP
         gPadPaused = Pad_DisconnectPause();
 #endif
-        gModeFunc = D_8005186C[gMode.s.unk0];
+        gModeFunc = gModeFuncs[gMode.s.unk0];
         gModeFunc();
         Load_DrawNowLoading();
         Fade_Update();
@@ -436,10 +436,10 @@ void Cd_Init(void) {
     DsInit();
     DsSetDebug(0);
     gHostPresent = -1;
-    D_80051938 = D_80010018;
+    gHostProbeFile = gHostProbePath;
     Host_IsPresent();
     gCdFileTablePtr = gCdFileTable;
-    Cd_ReadFileNoToc(D_8001002C, gCdFileTable);
+    Cd_ReadFileNoToc(gCdFileTableFile, gCdFileTable);
     DsControl(1, 0, gCdStatus);
     if (gCdStatus[0] & 0x10) {
         while (DsSystemStatus() != 1) {
@@ -448,7 +448,7 @@ void Cd_Init(void) {
     r = DsGetToc(gCdToc);
     gCdTocResult = r;
     if (r == 0) {
-        printf(D_80010038);
+        printf(gCdTocErrorDebugText);
         DsControlB(9, 0, 0);
         DsFlush();
     }
@@ -897,7 +897,7 @@ void Pad_SetPauseSprite(s32 tp, s32 tx, s32 ty, s32 attribute, s32 x, s32 y,
 void Snd_UpdatePause(void) {
     if (gPadPaused != gPadWasPaused) {
         if (gPadPaused == 0) {
-            printf(D_800100A0);
+            printf(gPauseEndDebugText);
             gPausedSounds &= 3;
             if (gPausedSounds & 1) {
                 Snd_ResumeXa();
@@ -908,7 +908,7 @@ void Snd_UpdatePause(void) {
             gPausedSounds = 0;
         } else {
             gPausedSounds = gSndActive;
-            printf(D_800100B0);
+            printf(gPauseStartDebugText);
             Snd_StopXa();
             Snd_PauseBgm(0);
             Snd_StopAllVoices();

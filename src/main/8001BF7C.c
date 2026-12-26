@@ -52,15 +52,15 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
     GsSortBoxFill(&gBoxes[gActiveBuffer], &gOt0[gActiveBuffer], 3);
     for (i = 0; i < 16; i++) {
         Tex_SetSprite(gOptMenuTex, &gSprites[0], 0, 0);
-        gSprites[0].x = D_800116D0[i].x;
-        gSprites[0].y = D_800116D0[i].y;
-        gSprites[0].w = D_800116D0[i].w;
-        gSprites[0].h = D_800116D0[i].h;
-        gSprites[0].u = D_800116D0[i].u;
-        gSprites[0].v = D_800116D0[i].v;
+        gSprites[0].x = gOptMenuRects[i].x;
+        gSprites[0].y = gOptMenuRects[i].y;
+        gSprites[0].w = gOptMenuRects[i].w;
+        gSprites[0].h = gOptMenuRects[i].h;
+        gSprites[0].u = gOptMenuRects[i].u;
+        gSprites[0].v = gOptMenuRects[i].v;
         GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 2);
     }
-    gOptMenuPageFunc = D_80052388[gOptMenu.s.flags & 0xF];
+    gOptMenuPageFunc = gOptMenuPageFuncs[gOptMenu.s.flags & 0xF];
     gOptMenuPageFunc();
 }
 #else
@@ -110,15 +110,15 @@ void OptMenu_Run(s32 mode, s32 kind, s32 tex) {
     GsSortBoxFill(&gBoxes[gActiveBuffer], &gOt0[gActiveBuffer], 3);
     for (i = 0; i < 18; i++) {
         Tex_SetSprite(gOptMenuTex, &gSprites[0], 0, 0);
-        gSprites[0].x = D_800116D0[i].x;
-        gSprites[0].y = D_800116D0[i].y;
-        gSprites[0].w = D_800116D0[i].w;
-        gSprites[0].h = D_800116D0[i].h;
-        gSprites[0].u = D_800116D0[i].u;
-        gSprites[0].v = D_800116D0[i].v;
+        gSprites[0].x = gOptMenuRects[i].x;
+        gSprites[0].y = gOptMenuRects[i].y;
+        gSprites[0].w = gOptMenuRects[i].w;
+        gSprites[0].h = gOptMenuRects[i].h;
+        gSprites[0].u = gOptMenuRects[i].u;
+        gSprites[0].v = gOptMenuRects[i].v;
         GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 2);
     }
-    gOptMenuPageFunc = D_80052388[gOptMenu.s.flags & 0xF];
+    gOptMenuPageFunc = gOptMenuPageFuncs[gOptMenu.s.flags & 0xF];
     gOptMenuPageFunc();
     if (gOptMenuPad & 0x08000800) {
         Snd_PlaySe(4);

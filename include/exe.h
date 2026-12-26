@@ -23,105 +23,105 @@
 
 /* ----------------------------------------------------------- .rodata */
 
-extern DISC_CONST u8 D_80010000[10]; /* US 0x80010000, JP 0x80010000 */
+extern DISC_CONST u8 gBootPicturesFile[10]; /* US 0x80010000, JP 0x80010000 */
 #ifdef VERSION_US
 extern DISC_CONST u8 D_8001000C[10]; /* US 0x8001000C, JP - */
 #endif
-extern DISC_CONST u8 D_80010018[17]; /* US 0x80010018, JP 0x8001000C */
-extern DISC_CONST u8 D_8001002C[11]; /* US 0x8001002C, JP 0x80010020 */
-extern DISC_CONST u8 D_80010038[41]; /* US 0x80010038, JP 0x8001002C */
+extern DISC_CONST u8 gHostProbePath[17]; /* US 0x80010018, JP 0x8001000C */
+extern DISC_CONST u8 gCdFileTableFile[11]; /* US 0x8001002C, JP 0x80010020 */
+extern DISC_CONST u8 gCdTocErrorDebugText[41]; /* US 0x80010038, JP 0x8001002C */
 #ifdef VERSION_US
-extern DISC_CONST u8 D_800100A0[13]; /* US 0x800100A0, JP - */
-extern DISC_CONST u8 D_800100B0[13]; /* US 0x800100B0, JP - */
+extern DISC_CONST u8 gPauseEndDebugText[13]; /* US 0x800100A0, JP - */
+extern DISC_CONST u8 gPauseStartDebugText[13]; /* US 0x800100B0, JP - */
 #endif
-extern DISC_CONST u8 D_800100C0[9]; /* US 0x800100C0, JP 0x80010058 */
-extern DISC_CONST u8 D_800100CC[9]; /* US 0x800100CC, JP 0x80010064 */
-extern DISC_CONST u8 D_800100D8[9]; /* US 0x800100D8, JP 0x80010070 */
-extern DISC_CONST u8 D_800100E4[13]; /* US 0x800100E4, JP 0x8001007C */
-extern DISC_CONST u8 D_800100F4[9]; /* US 0x800100F4, JP 0x8001008C */
-extern DISC_CONST u8 D_80010100[9]; /* US 0x80010100, JP 0x80010098 */
-extern DISC_CONST u8 D_8001010C[9]; /* US 0x8001010C, JP 0x800100A4 */
-extern DISC_CONST u8 D_80010118[9]; /* US 0x80010118, JP 0x800100B0 */
+extern DISC_CONST u8 gDmFile[9]; /* US 0x800100C0, JP 0x80010058 */
+extern DISC_CONST u8 gO1File[9]; /* US 0x800100CC, JP 0x80010064 */
+extern DISC_CONST u8 gSmFile[9]; /* US 0x800100D8, JP 0x80010070 */
+extern DISC_CONST u8 gSmLoadedDebugFormat[13]; /* US 0x800100E4, JP 0x8001007C */
+extern DISC_CONST u8 gVmFile[9]; /* US 0x800100F4, JP 0x8001008C */
+extern DISC_CONST u8 gCmFile[9]; /* US 0x80010100, JP 0x80010098 */
+extern DISC_CONST u8 gTmFile[9]; /* US 0x8001010C, JP 0x800100A4 */
+extern DISC_CONST u8 gVsFile[9]; /* US 0x80010118, JP 0x800100B0 */
 extern DISC_CONST u8 gDeviceSeparator[2]; /* US 0x80010124, JP 0x800100BC */
-extern DISC_CONST u8 D_80010128[2]; /* US 0x80010128, JP 0x800100C0 */
+extern DISC_CONST u8 gCdVersionMark[2]; /* US 0x80010128, JP 0x800100C0 */
 extern DISC_CONST u8 gCdVersionSuffix[3]; /* US 0x8001012C, JP 0x800100C4 */
-extern DISC_CONST u8 D_80010130[7] __attribute__((aligned(4))); /* US 0x80010130, JP 0x800100C8 */
-extern DISC_CONST u8 D_80010138[5] __attribute__((aligned(4))); /* US 0x80010138, JP 0x800100D0 */
+extern DISC_CONST u8 gCdDeviceName[7] __attribute__((aligned(4))); /* US 0x80010130, JP 0x800100C8 */
+extern DISC_CONST u8 gHostDeviceName[5] __attribute__((aligned(4))); /* US 0x80010138, JP 0x800100D0 */
 /* The load address of the overlays, not the address of an object. */
 extern DISC_CONST s32 gOverlayBase; /* US 0x80010140, JP 0x800100D8 */
 extern DISC_CONST u8 D_80010144[6]; /* US 0x80010144, JP 0x800100DC */
 extern DISC_CONST u8 D_8001014C[6]; /* US 0x8001014C, JP 0x800100E4 */
-extern DISC_CONST u8 D_80010394[1638]; /* US 0x80010394, JP 0x8001032C. The names of D_80051B9C */
-extern DISC_CONST u8 D_800109FC[238]; /* US 0x800109FC, JP 0x80010994. The names of D_80051D34 */
-extern DISC_CONST char D_80010AEC[62]; /* US 0x80010AEC, JP 0x80010A84. The names of D_80051D64 */
-extern DISC_CONST char D_80010B2C[9]; /* US 0x80010B2C, JP 0x80010AC4 */
-extern DISC_CONST char D_80010B38[5]; /* US 0x80010B38, JP 0x80010AD0 */
-extern DISC_CONST char D_80010B40[13]; /* US 0x80010B40, JP 0x80010AD8 */
-extern DISC_CONST char D_80010B50[13]; /* US 0x80010B50, JP 0x80010AE8 */
-extern DISC_CONST u8 D_80010B60[11]; /* US 0x80010B60, JP 0x80010AF8 */
-extern DISC_CONST u8 D_80010B6C[11]; /* US 0x80010B6C, JP 0x80010B04 */
-extern DISC_CONST u8 D_80010B78[24]; /* US 0x80010B78, JP 0x80010B10 */
-extern DISC_CONST u8 D_80010B90[17]; /* US 0x80010B90, JP 0x80010B28 */
-extern DISC_CONST u8 D_80010BA4[13]; /* US 0x80010BA4, JP 0x80010B3C */
-extern DISC_CONST u8 D_80010BB4[13]; /* US 0x80010BB4, JP 0x80010B4C */
+extern DISC_CONST u8 gSeBankFileNames[1638]; /* US 0x80010394, JP 0x8001032C. The names of gSeBankFiles */
+extern DISC_CONST u8 gBgmFileNames[238]; /* US 0x800109FC, JP 0x80010994. The names of gBgmFiles */
+extern DISC_CONST char gXaFileNames[62]; /* US 0x80010AEC, JP 0x80010A84. The names of gXaFiles */
+extern DISC_CONST char gBgmLoadedDebugText[9]; /* US 0x80010B2C, JP 0x80010AC4 */
+extern DISC_CONST char gBgmLoadDebugText[5]; /* US 0x80010B38, JP 0x80010AD0 */
+extern DISC_CONST char gBgmHeadErrorDebugFormat[13]; /* US 0x80010B40, JP 0x80010AD8 */
+extern DISC_CONST char gBgmBodyErrorDebugText[13]; /* US 0x80010B50, JP 0x80010AE8 */
+extern DISC_CONST u8 gSeHeadErrorDebugText[11]; /* US 0x80010B60, JP 0x80010AF8 */
+extern DISC_CONST u8 gSeBodyErrorDebugText[11]; /* US 0x80010B6C, JP 0x80010B04 */
+extern DISC_CONST u8 gScreenshotNameFormat[24]; /* US 0x80010B78, JP 0x80010B10 */
+extern DISC_CONST u8 gScreenshotErrorDebugText[17]; /* US 0x80010B90, JP 0x80010B28 */
+extern DISC_CONST u8 gScreenshotDoneDebugFormat[13]; /* US 0x80010BA4, JP 0x80010B3C */
+extern DISC_CONST u8 gMemClearDebugFormat[13]; /* US 0x80010BB4, JP 0x80010B4C */
 extern DISC_CONST u8 gDragonFileNames[2797]; /* US 0x80010BC4, JP 0x80010B5C. The names of gDragonFiles */
-extern DISC_CONST u8 D_800116B4[10]; /* US 0x800116B4, JP 0x8001164C */
-extern DISC_CONST u8 D_800116C0[10]; /* US 0x800116C0, JP 0x80011658 */
-extern DISC_CONST SpriteRect D_800116D0[OPT_MENU_SPRITES]; /* US 0x800116D0, JP 0x80011668 */
-extern DISC_CONST SpriteRect D_800117C0[OPT_MAIN_ROWS][OPT_MAIN_SPRITES]; /* US 0x800117C0, JP 0x80011728 */
-extern DISC_CONST SpriteRect D_80011838[OPT_SURRENDER_SPRITES]; /* US 0x80011838, JP 0x800117B8 */
-extern DISC_CONST SpriteRect D_8001188C[OPT_BATTLE_SPRITES]; /* US 0x8001188C, JP 0x800117F4 */
-extern DISC_CONST SpriteRect D_8001191C[5][6]; /* US 0x8001191C, JP 0x80011854 */
+extern DISC_CONST u8 gWeaponsFile[10]; /* US 0x800116B4, JP 0x8001164C */
+extern DISC_CONST u8 gReflectorsFile[10]; /* US 0x800116C0, JP 0x80011658 */
+extern DISC_CONST SpriteRect gOptMenuRects[OPT_MENU_SPRITES]; /* US 0x800116D0, JP 0x80011668 */
+extern DISC_CONST SpriteRect gOptMainRects[OPT_MAIN_ROWS][OPT_MAIN_SPRITES]; /* US 0x800117C0, JP 0x80011728 */
+extern DISC_CONST SpriteRect gOptSurrenderRects[OPT_SURRENDER_SPRITES]; /* US 0x80011838, JP 0x800117B8 */
+extern DISC_CONST SpriteRect gOptBattleRects[OPT_BATTLE_SPRITES]; /* US 0x8001188C, JP 0x800117F4 */
+extern DISC_CONST SpriteRect gOptBattleValueRects[5][6]; /* US 0x8001191C, JP 0x80011854 */
 #ifdef VERSION_US
-extern DISC_CONST SpriteRect D_80011A9C[8]; /* US 0x80011A9C, JP - */
-extern DISC_CONST SpriteRect D_80011AFC[9]; /* US 0x80011AFC, JP - */
-extern DISC_CONST SpriteRect D_80011B68[2]; /* US 0x80011B68, JP - */
-extern DISC_CONST SpriteRect D_80011B80[2]; /* US 0x80011B80, JP - */
+extern DISC_CONST SpriteRect gOptKeyPickRects[8]; /* US 0x80011A9C, JP - */
+extern DISC_CONST SpriteRect gOptKeyRects[9]; /* US 0x80011AFC, JP - */
+extern DISC_CONST SpriteRect gOptKeyPlayerRects[2]; /* US 0x80011B68, JP - */
+extern DISC_CONST SpriteRect gOptKeyLayoutRects[2]; /* US 0x80011B80, JP - */
 #endif
-extern DISC_CONST SpriteRect D_80011B98[OPT_SOUND_SPRITES]; /* US 0x80011B98, JP 0x800119BC */
-extern DISC_CONST SpriteRect D_80011C28[2]; /* US 0x80011C28, JP 0x80011A1C */
-extern DISC_CONST SpriteRect D_80011C40[2]; /* US 0x80011C40, JP 0x80011A34 */
+extern DISC_CONST SpriteRect gOptSoundRects[OPT_SOUND_SPRITES]; /* US 0x80011B98, JP 0x800119BC */
+extern DISC_CONST SpriteRect gOptSoundModeRects[2]; /* US 0x80011C28, JP 0x80011A1C */
+extern DISC_CONST SpriteRect gOptSoundBarRects[2]; /* US 0x80011C40, JP 0x80011A34 */
 
 /* ------------------------------------------------------------- .data */
 
-extern void (*D_8005186C[8])(void); /* US 0x8005186C, JP 0x8004FD88 */
+extern void (*gModeFuncs[8])(void); /* US 0x8005186C, JP 0x8004FD88 */
 extern u8 gBiobankLastCell; /* US 0x8005188C, JP 0x8004FDA8 */
 #ifdef VERSION_US
 extern PanelRect gPauseItemRects[4]; /* US 0x80051890, JP - */
 extern PanelRect gPauseConfirmRects[6]; /* US 0x800518C0, JP - */
 #endif
-extern u8 D_80051908[6]; /* US 0x80051908, JP 0x8004FDAC */
+extern u8 gPadActAlign[6]; /* US 0x80051908, JP 0x8004FDAC */
 extern ScreenSize gScreenSizes[10]; /* US 0x80051910, JP 0x8004FDB4 */
-extern u8 *D_80051938; /* US 0x80051938, JP 0x8004FDDC */
+extern u8 *gHostProbeFile; /* US 0x80051938, JP 0x8004FDDC */
 extern s32 gHostPresent; /* US 0x8005193C, JP 0x8004FDE0 */
-extern s32 D_80051940; /* US 0x80051940, JP 0x8004FDE4 */
+extern s32 gLoadFromCd; /* US 0x80051940, JP 0x8004FDE4 */
 extern s32 gCdReadPending; /* US 0x80051944, JP 0x8004FDE8 */
-extern u8 D_80051948[4]; /* US 0x80051948, JP 0x8004FDEC */
+extern u8 gCdReadMode[4]; /* US 0x80051948, JP 0x8004FDEC */
 extern u8 *D_8005194C[2]; /* US 0x8005194C, JP 0x8004FDF0 */
-extern IntPair D_80051954[73]; /* US 0x80051954, JP 0x8004FDF8 */
-extern u8 *D_80051B9C[51][2]; /* US 0x80051B9C, JP 0x80050040 */
-extern u8 *D_80051D34[12]; /* US 0x80051D34, JP 0x800501D8 */
-extern char *D_80051D64[4]; /* US 0x80051D64, JP 0x80050208 */
-extern s32 D_80051D74[4][16]; /* US 0x80051D74, JP 0x80050218 */
-extern u8 *PS1_FIXED D_80051E74[4]; /* US 0x80051E74, JP 0x80050318 */
-extern u8 *PS1_FIXED D_80051E84[4]; /* US 0x80051E84, JP 0x80050328 */
-extern s32 D_80051E94[16]; /* US 0x80051E94, JP 0x80050338 */
-extern TimHeader D_80051ED4; /* US 0x80051ED4, JP 0x80050378 */
-extern s32 D_80051EE8; /* US 0x80051EE8, JP 0x8005038C */
-extern ModelAnimList *PS1_FIXED D_80051EEC[2]; /* US 0x80051EEC, JP 0x80050390 */
-extern u32 *PS1_FIXED D_80051EF4[2]; /* US 0x80051EF4, JP 0x80050398 */
+extern IntPair gSeTones[73]; /* US 0x80051954, JP 0x8004FDF8 */
+extern u8 *gSeBankFiles[51][2]; /* US 0x80051B9C, JP 0x80050040 */
+extern u8 *gBgmFiles[12]; /* US 0x80051D34, JP 0x800501D8 */
+extern char *gXaFiles[4]; /* US 0x80051D64, JP 0x80050208 */
+extern s32 gXaLengths[4][16]; /* US 0x80051D74, JP 0x80050218 */
+extern u8 *PS1_FIXED gSeBankHeads[4]; /* US 0x80051E74, JP 0x80050318 */
+extern u8 *PS1_FIXED gSeBankBodies[4]; /* US 0x80051E84, JP 0x80050328 */
+extern s32 gSeBankVabIds[16]; /* US 0x80051E94, JP 0x80050338 */
+extern TimHeader gScreenshotHeader; /* US 0x80051ED4, JP 0x80050378 */
+extern s32 gScreenshotCount; /* US 0x80051EE8, JP 0x8005038C */
+extern ModelAnimList *PS1_FIXED gModelMotions[2]; /* US 0x80051EEC, JP 0x80050390 */
+extern u32 *PS1_FIXED gModelMeshes[2]; /* US 0x80051EF4, JP 0x80050398 */
 extern u8 *PS1_FIXED D_80051EFC[2]; /* US 0x80051EFC, JP 0x800503A0 */
-extern u32 *PS1_FIXED D_80051F04[4]; /* US 0x80051F04, JP 0x800503A8 */
-extern u32 *PS1_FIXED D_80051F14[2]; /* US 0x80051F14, JP 0x800503B8 */
+extern u32 *PS1_FIXED gWeaponMeshes[4]; /* US 0x80051F04, JP 0x800503A8 */
+extern u32 *PS1_FIXED gReflectorMeshes[2]; /* US 0x80051F14, JP 0x800503B8 */
 extern u8 *gDragonFiles[20][11]; /* US 0x80051F1C, JP 0x800503C0 */
-extern s16 D_8005228C[4][4]; /* US 0x8005228C, JP 0x80050730 */
-extern BoxFrame D_800522AC[9]; /* US 0x800522AC, JP 0x80050750 */
-extern void (*D_800522F4[14])(void); /* US 0x800522F4, JP 0x80050798 */
-extern void (*D_8005232C[11])(void); /* US 0x8005232C, JP 0x800507D0 */
-extern void (*D_80052358[5])(void); /* US 0x80052358, JP 0x800507FC */
-extern void (*D_8005236C[5])(void); /* US 0x8005236C, JP 0x80050810 */
-extern void (*D_80052380[2])(void); /* US 0x80052380, JP 0x80050824 */
-extern void (*D_80052388[OPT_MENU_PAGES])(void); /* US 0x80052388, JP 0x8005082C */
+extern s16 gChoiceTextUv[4][4]; /* US 0x8005228C, JP 0x80050730 */
+extern BoxFrame gChoiceBoxFrames[9]; /* US 0x800522AC, JP 0x80050750 */
+extern void (*gDmModeFuncs[14])(void); /* US 0x800522F4, JP 0x80050798 */
+extern void (*gStoryModeFuncs[11])(void); /* US 0x8005232C, JP 0x800507D0 */
+extern void (*gVmModeFuncs[5])(void); /* US 0x80052358, JP 0x800507FC */
+extern void (*gCmModeFuncs[5])(void); /* US 0x8005236C, JP 0x80050810 */
+extern void (*gTmModeFuncs[2])(void); /* US 0x80052380, JP 0x80050824 */
+extern void (*gOptMenuPageFuncs[OPT_MENU_PAGES])(void); /* US 0x80052388, JP 0x8005082C */
 
 /* --------------------------------------------------------------- BSS */
 

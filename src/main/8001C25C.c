@@ -20,12 +20,12 @@ void OptMenu_Main(void) {
     }
     for (; i < 6; i++) {
         Tex_SetSprite(gOptMenuTex, &gSprites[i], 0, 0);
-        gSprites[i].x = D_800117C0[row][i].x;
-        gSprites[i].y = D_800117C0[row][i].y;
-        gSprites[i].w = D_800117C0[row][i].w;
-        gSprites[i].h = D_800117C0[row][i].h;
-        gSprites[i].u = D_800117C0[row][i].u;
-        gSprites[i].v = D_800117C0[row][i].v;
+        gSprites[i].x = gOptMainRects[row][i].x;
+        gSprites[i].y = gOptMainRects[row][i].y;
+        gSprites[i].w = gOptMainRects[row][i].w;
+        gSprites[i].h = gOptMainRects[row][i].h;
+        gSprites[i].u = gOptMainRects[row][i].u;
+        gSprites[i].v = gOptMainRects[row][i].v;
         GsSortFastSprite(&gSprites[i], &gOt0[gActiveBuffer], 2);
     }
     if (gOptMenuPad & 0x10001000) {
@@ -80,12 +80,12 @@ void OptMenu_Main(void) {
 
     for (i = 0; i < 10; i++) {
         Tex_SetSprite(gOptMenuTex, &gSprites[i], 0, 0);
-        gSprites[i].x = D_800117C0[0][i].x;
-        gSprites[i].y = D_800117C0[0][i].y;
-        gSprites[i].w = D_800117C0[0][i].w;
-        gSprites[i].h = D_800117C0[0][i].h;
-        gSprites[i].u = D_800117C0[0][i].u;
-        gSprites[i].v = D_800117C0[0][i].v;
+        gSprites[i].x = gOptMainRects[0][i].x;
+        gSprites[i].y = gOptMainRects[0][i].y;
+        gSprites[i].w = gOptMainRects[0][i].w;
+        gSprites[i].h = gOptMainRects[0][i].h;
+        gSprites[i].u = gOptMainRects[0][i].u;
+        gSprites[i].v = gOptMainRects[0][i].v;
         if (i >= 7) {
             gSprites[i].cy += 2;
         }

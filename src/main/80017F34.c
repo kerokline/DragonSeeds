@@ -426,13 +426,13 @@ void Snd_PlaySe(s32 arg0) {
     u16 vol;
 
     vol = gSoundOptions.unk0[2] * 36 / 127;
-    SsVoKeyOff(D_80051954[arg0].a, D_80051954[arg0].b);
-    SsVoKeyOn(D_80051954[arg0].a, D_80051954[arg0].b, vol, vol);
+    SsVoKeyOff(gSeTones[arg0].a, gSeTones[arg0].b);
+    SsVoKeyOn(gSeTones[arg0].a, gSeTones[arg0].b, vol, vol);
 }
 
 /* US 0x8001A760 */
 void Snd_StopSe(s32 arg0) {
-    SsVoKeyOff(D_80051954[arg0].a, D_80051954[arg0].b);
+    SsVoKeyOff(gSeTones[arg0].a, gSeTones[arg0].b);
 }
 
 /* US 0x8001A798 */
@@ -528,14 +528,14 @@ void Snd_LoadBgm(s32 idx) {
     s32 off;
 
     if (gVabOpen[3] == 1 && gSndLoaded[3].a == 1 && gSndLoaded[3].b == idx) {
-        printf(D_80010B2C);
+        printf(gBgmLoadedDebugText);
         return;
     }
-    printf(D_80010B38);
+    printf(gBgmLoadDebugText);
     if (gVabOpen[3] == 1) {
         Snd_Unload(4);
     }
-    File_Load(D_80051D34[n], PS1_ADDR(0x80160000));
+    File_Load(gBgmFiles[n], PS1_ADDR(0x80160000));
     /* REFACTOR(count): one variable for the three header words. It is
      * set three times, so it is not local, and it does not get the a0
      * hint of the sum (retail word in v0) */
@@ -549,12 +549,12 @@ void Snd_LoadBgm(s32 idx) {
     gVabIds[3] = SsVabOpenHead(PS1_ADDR(0x801F8000), 3);
     if (gVabIds[3] < 0) {
         gSndLoadError = 1;
-        printf(D_80010B40, gVabIds[3]);
+        printf(gBgmHeadErrorDebugFormat, gVabIds[3]);
         return;
     }
     if (SsVabTransBody(PS1_ADDR(0x80120000), gVabIds[3]) != gVabIds[3]) {
         gSndLoadError = 2;
-        printf(D_80010B50);
+        printf(gBgmBodyErrorDebugText);
         return;
     }
     SsVabTransCompleted(1);
@@ -580,17 +580,17 @@ void Snd_LoadSeBank(s32 id, s32 ch) {
         }
         Snd_Unload(1 << (ch - 1));
     }
-    File_Load(D_80051B9C[id][0], D_80051E74[ch]);
-    File_Load(D_80051B9C[id][1], D_80051E84[ch]);
-    r = gVabIds[ch] = SsVabOpenHead(D_80051E74[ch], D_80051E94[ch]);
+    File_Load(gSeBankFiles[id][0], gSeBankHeads[ch]);
+    File_Load(gSeBankFiles[id][1], gSeBankBodies[ch]);
+    r = gVabIds[ch] = SsVabOpenHead(gSeBankHeads[ch], gSeBankVabIds[ch]);
     if (r < 0) {
         gSndLoadError = 1;
-        printf(D_80010B60, r);
+        printf(gSeHeadErrorDebugText, r);
         return;
     }
-    if (SsVabTransBody(D_80051E84[ch], r) != gVabIds[ch]) {
+    if (SsVabTransBody(gSeBankBodies[ch], r) != gVabIds[ch]) {
         gSndLoadError = 2;
-        printf(D_80010B6C);
+        printf(gSeBodyErrorDebugText);
         return;
     }
     SsVabTransCompleted(1);
@@ -634,7 +634,7 @@ s32 Snd_PlayXa(s32 arg) {
     track = arg & 0xFFFF;
     gXaCdMode[0] = 0xC8;
     DsCommand(0xE, gXaCdMode, 0, -1);
-    if (Cd_FindFile(&file, D_80051D64[track]) == 0) {
+    if (Cd_FindFile(&file, gXaFiles[track]) == 0) {
         ret = 1;
     } else {
         param[0] = 1;
@@ -642,7 +642,7 @@ s32 Snd_PlayXa(s32 arg) {
         DsControl(0xD, param, 0);
         pos = DsPosToInt(&file.pos);
         gXaStart = pos;
-        gXaEnd = pos + D_80051D74[track][gXaChannel];
+        gXaEnd = pos + gXaLengths[track][gXaChannel];
         gXaPosition = pos;
         gXaVolume.val1 = 0;
         gXaVolume.val3 = 0;
@@ -1047,24 +1047,24 @@ void Debug_SaveScreenshot(void) {
         StoreImage(&rect, PS1_ADDR(0x80600000));
     }
     DrawSync(0);
-    sprintf(name, D_80010B78, D_80051EE8);
+    sprintf(name, gScreenshotNameFormat, gScreenshotCount);
     fd = open(name, 0x202);
     if (fd == -1) {
-        printf(D_80010B90);
+        printf(gScreenshotErrorDebugText);
         return;
     }
-    write(fd, &D_80051ED4, 0x14);
+    write(fd, &gScreenshotHeader, 0x14);
     write(fd, PS1_ADDR(0x80600000), 0x25800);
     close(fd);
-    D_80051EE8++;
-    printf(D_80010BA4, name);
+    gScreenshotCount++;
+    printf(gScreenshotDoneDebugFormat, name);
 }
 
 /* US 0x8001AF98 */
 void Mem_Clear(u8 *buf, s32 size) {
     s32 i;
 
-    printf(D_80010BB4);
+    printf(gMemClearDebugFormat);
     for (i = 0; i < size; i++) {
         *buf++ = 0;
     }
@@ -1074,7 +1074,7 @@ void Mem_Clear(u8 *buf, s32 size) {
 void Model_SetAnim(s32 i, s32 j) {
     gModelAnims[i].unk0 = j;
     gModelAnims[i].unk4 = 0;
-    gModelAnims[i].unk8 = D_80051EEC[i]->e[j].b;
+    gModelAnims[i].unk8 = gModelMotions[i]->e[j].b;
 }
 
 /* US 0x8001B06C */
@@ -1085,8 +1085,8 @@ void Model_LoadDragon(s32 arg0, s32 arg1, s32 arg2) {
     File_Load(gDragonFiles[arg1][arg2], PS1_ADDR(0x80160000));
     p = PS1_ADDR(0x80160000);
     n = *p;
-    Lzss_Decode((u8 *)PS1_ADDR(0x80160000) + *++p, (u8 *)D_80051EF4[arg0], 0);
-    Lzss_Decode((u8 *)PS1_ADDR(0x80160000) + *++p, (u8 *)D_80051EEC[arg0], 0);
+    Lzss_Decode((u8 *)PS1_ADDR(0x80160000) + *++p, (u8 *)gModelMeshes[arg0], 0);
+    Lzss_Decode((u8 *)PS1_ADDR(0x80160000) + *++p, (u8 *)gModelMotions[arg0], 0);
     p++;
     if (arg0 == 0) {
         Lzss_Decode((u8 *)PS1_ADDR(0x80160000) + *p, D_80051EFC[0], 0);
@@ -1099,8 +1099,8 @@ void Model_LoadDragon(s32 arg0, s32 arg1, s32 arg2) {
 
 /* US 0x8001B034 */
 void Model_LoadGearFiles(void) {
-    File_Load(D_800116B4, PS1_ADDR(0x80160000));
-    File_Load(D_800116C0, PS1_ADDR(0x80170000));
+    File_Load(gWeaponsFile, PS1_ADDR(0x80160000));
+    File_Load(gReflectorsFile, PS1_ADDR(0x80170000));
 }
 
 #define WORK (PS1_ADDR(0x80150000))
@@ -1123,8 +1123,8 @@ void Model_UnpackGear(s32 idx, s32 a, s32 b) {
     arc = t;
     t = arc + 1;
     n = *arc;
-    Lzss_Decode((u8 *)arc + AL(arc[1]), D_80051F04[idx + 2], 0);
-    Lzss_Decode((u8 *)arc + AL(*++p), D_80051F04[idx], 0);
+    Lzss_Decode((u8 *)arc + AL(arc[1]), gWeaponMeshes[idx + 2], 0);
+    Lzss_Decode((u8 *)arc + AL(*++p), gWeaponMeshes[idx], 0);
     for (; n >= 3; n--) {
         Lzss_Decode((u8 *)arc + AL(*++p), WORK, 0);
         Tex_Load(WORK, idx, 0x13);
@@ -1136,7 +1136,7 @@ void Model_UnpackGear(s32 idx, s32 a, s32 b) {
     arc = t;
     t = arc + 1;
     n = *arc;
-    Lzss_Decode((u8 *)arc + AL(arc[1]), D_80051F14[idx], 0);
+    Lzss_Decode((u8 *)arc + AL(arc[1]), gReflectorMeshes[idx], 0);
     for (; n >= 2; n--) {
         Lzss_Decode((u8 *)arc + AL(*++p), WORK, 0);
         Tex_Load(WORK, idx, 0x13);
@@ -1157,7 +1157,7 @@ void Model_LinkObjects(s32 pl, s32 hide0, s32 hide2) {
         Model_MoveTexRows(PS1_ADDR(0x80119A88));
         Model_MoveTexRows(PS1_ADDR(0x8011A008));
     }
-    p = D_80051EF4[pl];
+    p = gModelMeshes[pl];
     i = 0;
     p++;
     GsMapModelingData(p);
@@ -1175,16 +1175,16 @@ void Model_LinkObjects(s32 pl, s32 hide0, s32 hide2) {
         o++;
     }
     i = 0;
-    cnt = D_80051EF4[pl][2];
+    cnt = gModelMeshes[pl][2];
     gModelObjCounts[pl] = cnt;
     for (; i < gModelObjCounts[pl]; i++) {
         gModelObjs[pl][i].attribute &= 0x7FFFFFFF;
     }
-    p = D_80051F04[pl];
+    p = gWeaponMeshes[pl];
     p++;
     GsMapModelingData(p);
     GsLinkObject4(p + 2, &gModelObjs[pl][0], 0);
-    p = D_80051F04[pl + 2];
+    p = gWeaponMeshes[pl + 2];
     p++;
     GsMapModelingData(p);
     GsLinkObject4(p + 2, &gModelObjs[pl][1], 0);
@@ -1192,7 +1192,7 @@ void Model_LinkObjects(s32 pl, s32 hide0, s32 hide2) {
         gModelObjs[pl][0].attribute = 0x80000000;
         gModelObjs[pl][1].attribute = 0x80000000;
     }
-    p = D_80051F14[pl];
+    p = gReflectorMeshes[pl];
     p++;
     GsMapModelingData(p);
     GsLinkObject4(p + 2, &gModelObjs[pl][2], 0);
@@ -1204,7 +1204,7 @@ void Model_LinkObjects(s32 pl, s32 hide0, s32 hide2) {
 /* US 0x80019E44 */
 void Model_Draw(s32 i, s32 hold) {
     Coord_SetRotation(&gModelRots[i], &gModelCoords[i]);
-    Model_PoseAndDraw(gModelAnims[i].unk0, gModelAnims[i].unk4, D_80051EEC[i], D_80051EFC[i], i);
+    Model_PoseAndDraw(gModelAnims[i].unk0, gModelAnims[i].unk4, gModelMotions[i], D_80051EFC[i], i);
 #ifdef VERSION_JP
     if (hold == 0) { /* JP does not test gPadPaused. */
 #else
@@ -1373,8 +1373,8 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
         gChoiceBox.idx = 0;
         gChoiceBox.state = 1;
     case 1:
-        scale = D_800522AC[gChoiceBox.idx].scale;
-        h = D_800522AC[gChoiceBox.idx].h;
+        scale = gChoiceBoxFrames[gChoiceBox.idx].scale;
+        h = gChoiceBoxFrames[gChoiceBox.idx].h;
         yoff = 10 - (h - 4) / 2;
 #ifndef VERSION_JP /* JP does not test gPadPaused. */
         if (gPadPaused == 0)
@@ -1401,7 +1401,7 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
         gSprites[5].y += 12;
         GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 1);
         Sprite_Set(5, 0, 0x300, 0x100, 0, 0xD0, i * 24 + 0xB4, 0x30, 0x10,
-                  D_8005228C[set][i * 2], D_8005228C[set][i * 2 + 1], 0x380, 0x1E4);
+                  gChoiceTextUv[set][i * 2], gChoiceTextUv[set][i * 2 + 1], 0x380, 0x1E4);
         gSprites[5].scaley = scale;
         gSprites[5].my = 8;
         gSprites[5].y += 8;
