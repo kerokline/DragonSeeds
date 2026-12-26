@@ -34,9 +34,12 @@ All are in the `.rodata` of `JOB/SM.X`.
 |---|---|---|---|
 | `gBreedPhraseStats` | `0x8009E400` | 256 rows of 9 unsigned bytes | Base values for each phrase number |
 | `gBreedSpeciesStats` | `0x8009ED00` | 8 rows of 9 signed bytes | Added to the phrase row |
-| (no name) | `0x8009ED48` | 256 rows of 5 unsigned bytes | A second set of five values for each phrase number |
-| (no name) | `0x8009FBC0` | rows of 5 bytes, one row for each species | When a byte is not 0, it replaces the value from `0x8009ED48` |
-| (no name) | `0x8009FBE8` | rows of 5 signed bytes, one row for each name category | Changes the second set (see below) |
+| `gBreedPhraseRates` | `0x8009ED48` | 256 rows of 5 unsigned bytes | A second set of five values for each phrase number |
+| `gBreedSpeciesRates` | `0x8009FBC0` | rows of 5 bytes, one row for each species | When a byte is not 0, it replaces the value from `0x8009ED48` |
+| `gBreedCategoryRates` | `0x8009FBE8` | rows of 5 signed bytes, one row for each name category | Changes the second set (see below) |
+
+The tables are the same on both discs (**measured** 2026-12-25, see
+"Compared with JP").
 
 `Breed_DrawStats` (`0x800D3F18`) draws columns 0 to 6 of the sum of the
 phrase row and the species row. This is the panel that the player sees
@@ -70,7 +73,7 @@ of the record.
 | `0x01` | 1 | from the species (`Breed_NameDragon`) | The species number. `Dragon_DrawSummary` (`0x800A18AC`) uses it, less 10 when it is 10 or more, times 3, as the row of the species name table `0x800DFA00` |
 | `0x02` | 1 | from `gBreedNameSum`, by species (see "The type") | The index of the TYPE label on the status panel: 0 Fire, 1 Aqua, 2 Storm. So the name selects the type |
 | `0x04` | 20 | the name | |
-| `0x36`, `0x38` | 2, 2 | whole part of `v[0]`, and its fraction times 100 | **inferred**: weight. It is the only main value left, WEIGHT is the only label left, and the panel shows it with one decimal |
+| `0x36`, `0x38` | 2, 2 | whole part of `v[0]`, and its fraction times 100 | Weight (**measured** 2026-12-25, see "Weight") |
 | `0x3A`, `0x3C` | 2, 2 | the same for `v[1]` | HP |
 | `0x3E`, `0x40` | 2, 2 | the same for `v[4]` | SPEED |
 | `0x42`, `0x44` | 2, 2 | the same for `v[2]` | MUSCLE |
@@ -80,7 +83,7 @@ of the record.
 | `0x60` | 1 | `v[6]` | ATTACKS: the count of special attacks |
 | `0x66` | 1 | 0 when a boost is value 3 (Muscle), 1 when a boost is value 6 (Special), and 2 when not. The first boost is tested first, so with both values the first boost decides | The branch of the form tree: 0 and 1 select a branch, and 2 lets the game select one at random (see "The form") |
 | `0x67` | 1 | 1 for the phrase numbers `0x20`, `0x23`, `0x24`, `0x25`, `0x2A` and `0x2B` (a `switch` with the jump table `0x8009FC3C`), 0 for all others | When it is 1, the fourth stage step always gives the third last form (see "The form") |
-| `0x68` | 1 | 0 | not known |
+| `0x68` | 1 | 0 | not known. No reader is found in the C of any image |
 | `0x69`, `0x6A` | 1, 1 | `v[7]`, `v[8]`. The array of the nine values has eight slots in the stack frame, so `v[8]` is written to the slot where the function saved `$s0` | The first two of six bytes, one for each stage step. A stage step adds the byte of the step before it to WISDOM (see "The form") |
 
 The meaning of SPEED, MUSCLE, SPECIAL, WISDOM and ATTACKS is measured:
@@ -88,6 +91,21 @@ the status panel `0x800A1E58` draws each of these labels beside the
 record field at that offset. HP is measured from `JunkShop_UseItem`:
 the item that shows the HP line of the table `0x8010036C` changes the
 field at `0x3A`.
+
+### Weight
+
+Status: **measured** 2026-12-25 from the matched C, and from the glyph
+codes of the JP disc.
+
+1. `Nursery_MakeDragon` multiplies `v[0]` by 1.2 when a boost is 1.
+2. The help text of boost 1 is row 1 of `gNurseryBoostTexts`. Its subject
+   is the weight, on both discs.
+3. `Nursery_MakeDragon` writes `v[0]` to record offset `0x36`.
+4. The JP `Dragon_DrawSummary` draws two label glyphs to the left of
+   record offset `0x36`. The JP help text of boost 1 starts with the same
+   two glyphs.
+
+So record offset `0x36` is the weight.
 
 ## The type
 
@@ -194,6 +212,96 @@ Other facts from the stage steps (read from the disassembly):
   count of fights, because the quotient is used as a percentage.
 - A step with a stage above 0 also adds `(100 - that percentage) / 20`
   to ATTACKS, 99 at most, when `0x2C` is more than 0.
+
+## The classes
+
+Status: **measured** 2026-12-25 on both discs. The two tables have the same
+bytes on US and JP. The row is `c`, which is `path % 3`, and the column is
+the stage.
+
+| Table | US | JP | Row 0 | Row 1 | Row 2 |
+|---|---|---|---|---|---|
+| `gDragonClassTable` | `0x800E46DC` | `0x800E02C8` | 0 1 2 3 4 4 | 0 1 2 3 5 5 | 0 1 2 3 6 6 |
+| `gStageNameIndex` | `0x800E46F0` | `0x800E02DC` | 0 1 2 3 4 4 | 0 1 2 3 5 4 | 0 1 2 3 6 6 |
+
+`Dragon_DrawSummary` draws row `gStageNameIndex` of `gStageNames`. In our
+words, the rows are: 0 and 1 baby, 2 adult, 3 senior, 4 old, 5 mutant,
+6 super, 7 wild. `Dragon_ApplyGrowth` also reads this table for the decline
+and for the end of the dragon (see "Each record"). The result:
+
+| `c` | Decline (10% each day) and the end at a stage sum |
+|---|---|
+| 0 | At stages 4 and 5 |
+| 1 | At stage 5 only |
+| 2 | Never. `gDragonClassTable` is 6, so the function makes no step for the record |
+
+## The dragon record
+
+Status: **read** from the matched C, except where another doc is named.
+The type is `DragonRec` in `include/exe_types.h`. The US record is `0x82`
+bytes. The JP record is `0x72` bytes, and its name has `0x10` bytes less.
+So each JP offset after the name is the US offset less `0x10`.
+
+| US | JP | Meaning |
+|---|---|---|
+| `0x00` | `0x00` | 0 is an empty record, 1 is a dragon, 2 is a wild dragon |
+| `0x01` | `0x01` | Species. Wild dragons have a value of 10 or more |
+| `0x02` | `0x02` | Type: 0 Fire, 1 Aqua, 2 Storm |
+| `0x03` | `0x03` | 0 while a stage step is pending (the cocoon), 1 when not |
+| `0x04` | `0x04` | Name: `0x20` bytes on US, `0x10` bytes on JP |
+| `0x24` | `0x14` | Age in days |
+| `0x26` | `0x16` | 3-hour steps of the current day |
+| `0x28`, `0x29` | `0x18`, `0x19` | Stage and path |
+| `0x2A`, `0x2B` | `0x1A`, `0x1B` | Division and best rank ([`tournament.md`](tournament.md)) |
+| `0x2C`-`0x34` | `0x1C`-`0x24` | Battles, wins, losses, KO wins, draws ([`two-player.md`](two-player.md)) |
+| `0x36`-`0x48` | `0x26`-`0x38` | Weight, HP, SPEED, MUSCLE, SPECIAL: a whole part and a fraction for each |
+| `0x4A`-`0x5C` | `0x3A`-`0x4C` | The growth rates, in the same order |
+| `0x5E` | `0x4E` | Greeting bits: `0x10` training, `0x20` weapon shop, `0x40` junk shop. A title sets them, and each place clears its bit. Bit 0: the champion entry is written |
+| `0x5F`, `0x60` | `0x4F`, `0x50` | WISDOM and ATTACKS |
+| `0x62`, `0x64` | `0x52`, `0x54` | Evasion and attack power, from `Dragon_ApplyGrowth` |
+| `0x66`, `0x67` | `0x56`, `0x57` | Branch of the form tree, and the byte that forces the third form |
+| `0x69`-`0x6E` | `0x59`-`0x5E` | The length of each stage in days |
+| `0x6F`-`0x74` | `0x5F`-`0x64` | The weapon (`GearSlot`). Byte 0 is the item, and 100 is none |
+| `0x75`-`0x7A` | `0x65`-`0x6A` | The reflector. Byte 0 is the item, and 78 is none |
+| `0x7C`, `0x7E` | `0x6C`, `0x6E` | Species and form for the battle |
+
+### The battle fields
+
+The scene that starts a battle copies offsets `0x70` to `0x7E` from the
+other fields and the gear tables. These functions write the species and
+the form (read, US):
+
+| Image | File | Use |
+|---|---|---|
+| SM | `src/job/sm/800AAFC0.c` | Wager battle |
+| SM | `src/job/sm/800ADF18.c` | Tournament |
+| SM | `src/job/sm/800B8EF0.c` | Training |
+| CM | `src/job/cm/8009F830.c` | Two players with memory cards |
+| VM | `src/job/vm/800A0D88.c` | `Duel_PlaceWagers` |
+| DM | `src/job/dm/8009DF50.c`, `800A35B4.c` | The demo |
+
+`JOB/VS.X` is the only reader: `src/job/vs/800B98B4.c` selects the sound
+bank and the model file, and `800BEA9C.c` selects the fighter values.
+
+## Compared with JP
+
+Status: **measured** 2026-12-25 with a byte compare of the two `JOB/SM.X`
+files. These tables have the same bytes on both discs:
+
+| Table | US | JP |
+|---|---|---|
+| `gBreedPhraseStats` | `0x8009E400` | `0x8009CC00` |
+| `gBreedSpeciesStats` | `0x8009ED00` | `0x8009D500` |
+| `gBreedPhraseRates` | `0x8009ED48` | `0x8009D548` |
+| `gBreedSpeciesRates` | `0x8009FBC0` | `0x8009E9AC` |
+| `gBreedCategoryRates` | `0x8009FBE8` | `0x8009E9D4` |
+| `gModelForms` | `0x800E4694` | `0x800E0280` |
+| `gWeaponStats` | `0x800DEC90` | `0x800DB6E4` |
+| `gReflectorStats` | `0x800DF14C` | `0x800DBBA0` |
+| `gMonthDays` | `0x800E486C` | `0x800E03E8` |
+
+The form tree is also in CM, DM, TM and VM. All copies have the same 72
+bytes on both discs. `JOB/VS.X` and `JOB/O1.X` do not have these bytes.
 
 ## The small tables
 
@@ -303,13 +411,23 @@ Only `0x800BB760` and the two at `0x800D8704` and `0x800DCA74` give mode
 
 For each step, the function adds 3 to the hour (save offset `0x234`). At
 24, the hour becomes 6 and the day (`0x230`) goes up by 1. The two bytes
-`D_8008A766[0]` and `[1]` also go up by 1. Their use is not known. When
+`D_8008A766[0]` and `[1]` also go up by 1. They are the age in days of the
+weapon stock and the reflector stock of the weapon shop (see below). When
 the day is more than the length of the month, the day becomes 1 and the
 month (`0x22C`) goes up by 1. After month 12 comes month 1 of the next
 year (`0x228`). After year 9999 comes year 0.
 
 The month lengths are 12 halfwords at `0x800E486C`. Their sum is 365, and
 the second is 28. So the year has no leap day.
+
+`WeaponShop_Init` (`0x800C010C`, read) uses the two bytes:
+
+- When byte 0 is not 0, the shop takes three new random weapons and sets
+  the byte to 0. If not, it reads the old ones from `D_8008A730`.
+- When byte 1 is 2 or more, the shop takes seven new random reflectors
+  and sets the byte to 0. If not, it reads the old ones from `D_8008A728`.
+
+A new game sets both bytes to 3 (`src/main/80012F08.c`).
 
 ### Each record
 
@@ -341,7 +459,7 @@ remainder.
 
 | Value | When | Gain, in hundredths | Limit |
 |---|---|---|---|
-| `0x36` (weight, **inferred**) | Mode 0 and a slot that is not 17, or slot 17 at stage 1 or more | `rate * steps * 3 / 10` | 99.90 (from 99.90 and more) |
+| Weight (`0x36`) | Mode 0 and a slot that is not 17, or slot 17 at stage 1 or more | `rate * steps * 3 / 10` | 99.90 (from 99.90 and more) |
 | HP (`0x3A`) | The same | `rate * steps * 3` | 999.90 (above 999.89) |
 | SPEED (`0x3E`) | Mode 1 and a slot that is not 17 | `rate * arg4 * 15 / 10` | 999.90 |
 | MUSCLE (`0x42`) | The same | `rate * arg5` | 999.90 |
@@ -367,9 +485,11 @@ function sets two halfwords:
   99. `b` is record `0x75`, 78 at most. `T2` is the table of 12-byte rows
   at `0x800DF14C`. `.w` is the pair at row offsets 6 and 8, in hundredths.
 
-**guess**: `0x6F` and `0x75` select two items that the dragon has, and
-`.w` is their weight. Then `0x64` is a power from MUSCLE, and `0x62` is a
-speed rating that a heavy load lowers.
+`T1` is `gWeaponStats` and `T2` is `gReflectorStats` (**read**: the shops,
+the gear panel and the battle use them). `0x6F` is the equipped weapon and
+`0x75` is the equipped reflector. `f2` is the power of the weapon, `fA` is
+its type, and `.w` is the weight. So `0x64` is the attack power, and `0x62`
+is the evasion. A heavy load makes the evasion lower.
 
 Other facts from `JunkShop_UseItem` (matched C):
 
@@ -466,27 +586,19 @@ matched since round 14 (`src/job/sm/800CCD78.c`).
 
 ## Not done
 
-- Weight is inferred. Read the code that draws the WEIGHT label to
-  measure it.
-- `Training_Run` is traced ([`training.md`](training.md)). It does not
-  make the three gains: the battle in `JOB/VS.X` writes them.
-- The two tables of 12-byte rows at `0x800DEC90` and `0x800DF14C` are the
-  values of the weapons and the reflectors. Record offset `0x6F` is the
-  equipped weapon (100 is none), and `0x75` is the equipped reflector (78
-  is none): the storage scenes write them ([`town.md`](town.md)). The
-  battle reads `0x62` as the evasion value and `0x64` as the attack power
-  ([`battle.md`](battle.md)).
-- The battle reads the species at record offset `0x7C` and the form at
-  `0x7E`, not at `0x01` ([`battle.md`](battle.md)). `Training_Run` writes
-  `0x70`-`0x7E` before a battle ([`training.md`](training.md)). The other
-  writers are not read.
-- The classes of `0x800E46F0` (class 4: decline and clearing) are not
-  read row by row.
-- Record offsets `0x2A` to `0x32` are the division, the best rank and the
-  battle counts ([`tournament.md`](tournament.md)).
-- `JOB/VS.X` has no form tree of its own. It has a table of model files,
-  20 rows of 11 forms ([`battle-systems.md`](battle-systems.md)). The
-  other overlays are not checked.
-- The stat tables of JP are not compared with the US tables, except the
-  category rows (see "The eight name lists"). JP names are 6 glyphs, so
-  the name sum can differ.
+- Record offsets `0x61`, `0x68`, `0x7B` and `0x80` have no known use. A
+  search of the C found no reader of `0x61` and `0x68` (2026-12-25).
+- `Breed_DrawTanks` is only an effect. Its tables are named in the list
+  below, but the meaning of each picture is not checked.
+- The JP list 2 of "The eight name lists" is not compared with the credits.
+- No check in the running game is done for this doc.
+
+## Next
+
+1. Apply the rename list
+   [`names3-sm.txt`](../drafts/notes/names3-sm.txt). It names the state,
+   the tables and the text of the Clone Lab and the two shops. The evidence
+   is in [`names3-sm.md`](../drafts/notes/names3-sm.md). This doc uses the
+   names that are in the source now.
+2. Check in an emulator that a dragon of class 6 does not grow (see
+   "The classes"). The code says so, but no play shows it yet.
