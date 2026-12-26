@@ -45,32 +45,32 @@ void Fx_DrawChargeFire10(s32 arg0) {
     obj = gFighterModels[arg0];
     if (gFxChargeTimer[arg0] == 0) {
         for (i = 0; i < 5; i++) {
-            D_800C9290[arg0][i] = -1;
+            gChargeFireRingAges[arg0][i] = -1;
         }
     }
     for (i = 0; i < 5; i++) {
-        if (D_800C9290[arg0][i] != -1) {
+        if (gChargeFireRingAges[arg0][i] != -1) {
 #ifndef VERSION_JP
             if (gFxPaused == 0)
 #endif
             {
-                D_800C9290[arg0][i]++;
+                gChargeFireRingAges[arg0][i]++;
             }
-            if (D_800C9290[arg0][i] >= 16) {
-                D_800C9290[arg0][i] = -1;
+            if (gChargeFireRingAges[arg0][i] >= 16) {
+                gChargeFireRingAges[arg0][i] = -1;
             }
         }
     }
 #ifndef VERSION_JP
-    if (D_800C6DEC[arg0] != gFxChargeTimer[arg0])
+    if (gChargeFireLastFrame[arg0] != gFxChargeTimer[arg0])
 #endif
     {
         for (i = 0; i < 7; i++) {
-            if (gFxChargeTimer[arg0] == D_800C6DF0[i]) {
+            if (gFxChargeTimer[arg0] == gChargeFireRingFrames[i]) {
                 for (s = 0; s < 5; s++) {
-                    if (D_800C9290[arg0][s] == -1) {
-                        D_800C9290[arg0][s] = 0;
-                        D_800C92B0[arg0][s] = gFxChargeTimer[arg0];
+                    if (gChargeFireRingAges[arg0][s] == -1) {
+                        gChargeFireRingAges[arg0][s] = 0;
+                        gChargeFireRingStarts[arg0][s] = gFxChargeTimer[arg0];
                         break;
                     }
                 }
@@ -78,10 +78,10 @@ void Fx_DrawChargeFire10(s32 arg0) {
         }
     }
     for (s = 0; s < 5; s++) {
-        if (D_800C9290[arg0][s] == -1) {
+        if (gChargeFireRingAges[arg0][s] == -1) {
             continue;
         }
-        age = gFxChargeTimer[arg0] - D_800C92B0[arg0][s];
+        age = gFxChargeTimer[arg0] - gChargeFireRingStarts[arg0][s];
         n = age * 75 + 200;
         if (age < 8) {
             sv.vy = age * 175;
@@ -117,27 +117,27 @@ void Fx_DrawChargeFire10(s32 arg0) {
             GsSetLsMatrix(&lw);
             gte_ldv0(&sv);
             gte_rtps();
-            gte_stsxy(&D_800C9340[idx][base + i].x0);
-            D_800C9340[idx][i == 0 ? last : base + (i - 1)].x1 = D_800C9340[idx][base + i].x0;
-            D_800C9340[idx][i == 0 ? last : base + (i - 1)].y1 = D_800C9340[idx][base + i].y0;
+            gte_stsxy(&gChargeFireRingPrims[idx][base + i].x0);
+            gChargeFireRingPrims[idx][i == 0 ? last : base + (i - 1)].x1 = gChargeFireRingPrims[idx][base + i].x0;
+            gChargeFireRingPrims[idx][i == 0 ? last : base + (i - 1)].y1 = gChargeFireRingPrims[idx][base + i].y0;
             gte_stsz(&z);
             scr[i] += z;
             scr[i == 0 ? 7 : i - 1] += z;
             gte_ldv0(&sv2);
             gte_rtps();
-            gte_stsxy(&D_800C9340[idx][base + i].x2);
-            D_800C9340[idx][i == 0 ? last : base + (i - 1)].x3 = D_800C9340[idx][base + i].x2;
-            D_800C9340[idx][i == 0 ? last : base + (i - 1)].y3 = D_800C9340[idx][base + i].y2;
+            gte_stsxy(&gChargeFireRingPrims[idx][base + i].x2);
+            gChargeFireRingPrims[idx][i == 0 ? last : base + (i - 1)].x3 = gChargeFireRingPrims[idx][base + i].x2;
+            gChargeFireRingPrims[idx][i == 0 ? last : base + (i - 1)].y3 = gChargeFireRingPrims[idx][base + i].y2;
             gte_stsz(&z);
             scr[i] += z;
             scr[i == 0 ? 7 : i - 1] += z;
-            *(u32 *)&D_800C9340[idx][base + i].r0 = col;
+            *(u32 *)&gChargeFireRingPrims[idx][base + i].r0 = col;
         }
         for (i = 0; i < 8; i++) {
             z = scr[i] >> 8;
             if ((u32)z < 0x400) {
-                setaddr(&D_800C9340[idx][i + base], getaddr(&gOt1[gActiveBuffer].org[z]));
-                setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&D_800C9340[idx][i + base]));
+                setaddr(&gChargeFireRingPrims[idx][i + base], getaddr(&gOt1[gActiveBuffer].org[z]));
+                setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&gChargeFireRingPrims[idx][i + base]));
             }
         }
     }
@@ -151,7 +151,7 @@ void Fx_DrawChargeFire10(s32 arg0) {
     GsGetLs(obj->coord2, &lw);
     GsSetLsMatrix(&lw);
     for (i = 0; i < 30; i++) {
-        e = &D_800C6D38[i];
+        e = &gChargeFireBeamParts[i];
         age = gFxChargeTimer[arg0] - e->unk0;
         len = e->unk1;
         if (age > 0 && age < len) {
@@ -160,27 +160,27 @@ void Fx_DrawChargeFire10(s32 arg0) {
             sv.vz = e->unk4;
             gte_ldv0(&sv);
             gte_rtps();
-            gte_stsxy(&D_800C9350[idx][i].x0);
+            gte_stsxy(&gChargeFireBeamPrims[idx][i].x0);
             gte_stsz(&z);
             w = 8000 / (z / 4 + 500);
             h = 32000 / (z / 4 + 500);
-            D_800C9350[idx][i].x1 = D_800C9350[idx][i].x0 + w;
-            D_800C9350[idx][i].y1 = D_800C9350[idx][i].y0;
-            D_800C9350[idx][i].x2 = D_800C9350[idx][i].x0;
-            D_800C9350[idx][i].y2 = D_800C9350[idx][i].y0 + h;
-            D_800C9350[idx][i].x3 = D_800C9350[idx][i].x0 + w;
-            D_800C9350[idx][i].y3 = D_800C9350[idx][i].y0 + h;
+            gChargeFireBeamPrims[idx][i].x1 = gChargeFireBeamPrims[idx][i].x0 + w;
+            gChargeFireBeamPrims[idx][i].y1 = gChargeFireBeamPrims[idx][i].y0;
+            gChargeFireBeamPrims[idx][i].x2 = gChargeFireBeamPrims[idx][i].x0;
+            gChargeFireBeamPrims[idx][i].y2 = gChargeFireBeamPrims[idx][i].y0 + h;
+            gChargeFireBeamPrims[idx][i].x3 = gChargeFireBeamPrims[idx][i].x0 + w;
+            gChargeFireBeamPrims[idx][i].y3 = gChargeFireBeamPrims[idx][i].y0 + h;
             sc = (len - age) * 100 / len;
-            *(u32 *)&D_800C9350[idx][i].r0 = 0x2E000000 | (sc << 16) | (sc << 8) | sc;
+            *(u32 *)&gChargeFireBeamPrims[idx][i].r0 = 0x2E000000 | (sc << 16) | (sc << 8) | sc;
             z >>= 6;
             if ((u32)z < 0x400) {
-                setaddr(&D_800C9350[idx][i], getaddr(&gOt1[gActiveBuffer].org[z]));
-                setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&D_800C9350[idx][i]));
+                setaddr(&gChargeFireBeamPrims[idx][i], getaddr(&gOt1[gActiveBuffer].org[z]));
+                setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&gChargeFireBeamPrims[idx][i]));
             }
         }
     }
 #ifndef VERSION_JP
-    D_800C6DEC[arg0] = gFxChargeTimer[arg0];
+    gChargeFireLastFrame[arg0] = gFxChargeTimer[arg0];
     if (gFxPaused == 0)
 #endif
     {
@@ -188,7 +188,7 @@ void Fx_DrawChargeFire10(s32 arg0) {
     }
     if (gFxChargeTimer[arg0] >= 0x25) {
 #ifndef VERSION_JP
-        D_800C6DEC[arg0] = -1;
+        gChargeFireLastFrame[arg0] = -1;
 #endif
         gFxOn[11][arg0] = 0;
         gFxDone[11][arg0] = 1;

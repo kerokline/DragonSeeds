@@ -268,11 +268,11 @@ void Fx_BuildPrims(u8 *arg0) {
                 if (gFxSizeClass[i] == 2) {
                     Fx_InitShotFireLarge(i, arg0);
                 } else {
-                    D_800CB810[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+                    gShot9PuffPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
                     gFxPrimAlloc += 0x500;
-                    D_800CB810[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+                    gShot9PuffPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
                     gFxPrimAlloc += 0x500;
-                    POLY_FILL(D_800CB810, i, 0x20, 0x3C1C, 0x27);
+                    POLY_FILL(gShot9PuffPrims, i, 0x20, 0x3C1C, 0x27);
                 }
             } else if (gFxType[i] == 1) {
                 for (j = 0; j < 2; j++) {
@@ -285,11 +285,11 @@ void Fx_BuildPrims(u8 *arg0) {
                 if (gFxSizeClass[i] == 2) {
                     Fx_InitShotAquaLarge(i, arg0);
                 } else {
-                    D_800CB810[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
+                    gShot9PuffPrims[i * 2] = (POLY_FT4 *)gFxPrimAlloc;
                     gFxPrimAlloc += 0x500;
-                    D_800CB810[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
+                    gShot9PuffPrims[i * 2 + 1] = (POLY_FT4 *)gFxPrimAlloc;
                     gFxPrimAlloc += 0x500;
-                    POLY_FILL(D_800CB810, i, 0x20, 0x3CDC, 0x29);
+                    POLY_FILL(gShot9PuffPrims, i, 0x20, 0x3CDC, 0x29);
                 }
             } else {
                 for (j = 0; j < 2; j++) {

@@ -39,14 +39,14 @@ void Fx_DrawAuraMotes(s16 arg0) {
     GsGetLw(obj->coord2, &m);
     GsGetLs(obj->coord2, &m);
     GsSetLsMatrix(&m);
-    p = &D_800CB820[arg0];
+    p = &gAuraPrims[arg0];
     p->tag = 0x09000000;
     p->code = 0x2E;
     w = gFxAuraType[arg0] - 1;
     if (w >= 3) {
         w = 0;
     }
-    n = D_800C78EC[(s16)w];
+    n = gAuraUvIndices[(s16)w];
     tbl = gShotGlowUvs;
     src = &tbl[n];
     *(u32 *)&p->u0 = src->unk0;
@@ -54,23 +54,23 @@ void Fx_DrawAuraMotes(s16 arg0) {
     *(u16 *)&p->u2 = src->unk8;
     *(u16 *)&p->u3 = src->unkA;
     for (i = 0; i < 16; i++) {
-        if (D_800C4844[arg0][i].unk4 >= 1000) {
+        if (gAuraMotes[arg0][i].unk4 >= 1000) {
             if (rand() & 0xF) {
                 continue;
             }
-            D_800C4844[arg0][i].unk0 = rand();
-            D_800C4844[arg0][i].unk8 = (rand() % 48 + 24) << 8;
-            D_800C4844[arg0][i].unk4 = 0;
-            D_800C4844[arg0][i].unk2 = gModelGroundPos[arg0].vx + (rand() & 0x3FF) - 0x200;
-            D_800C4844[arg0][i].unk6 = gModelGroundPos[arg0].vz + (rand() & 0x3FF) - 0x200;
-            D_800C4844[arg0][i].unkA = rand() % 4 + 1;
+            gAuraMotes[arg0][i].unk0 = rand();
+            gAuraMotes[arg0][i].unk8 = (rand() % 48 + 24) << 8;
+            gAuraMotes[arg0][i].unk4 = 0;
+            gAuraMotes[arg0][i].unk2 = gModelGroundPos[arg0].vx + (rand() & 0x3FF) - 0x200;
+            gAuraMotes[arg0][i].unk6 = gModelGroundPos[arg0].vz + (rand() & 0x3FF) - 0x200;
+            gAuraMotes[arg0][i].unkA = rand() % 4 + 1;
         }
-        a = D_800C4844[arg0][i].unk0;
-        ang = D_800C4844[arg0][i].unk0;
-        v.vx = D_800C4844[arg0][i].unk2 + rsin(a << 6) / 32;
-        v.vy = D_800C4844[arg0][i].unk4;
-        v.vz = D_800C4844[arg0][i].unk6 + rcos(a << 5) / 32;
-        b = D_800C4844[arg0][i].unk4;
+        a = gAuraMotes[arg0][i].unk0;
+        ang = gAuraMotes[arg0][i].unk0;
+        v.vx = gAuraMotes[arg0][i].unk2 + rsin(a << 6) / 32;
+        v.vy = gAuraMotes[arg0][i].unk4;
+        v.vz = gAuraMotes[arg0][i].unk6 + rcos(a << 5) / 32;
+        b = gAuraMotes[arg0][i].unk4;
         if (b < 0x80) {
             c = b * 2;
         } else if (b < 0x259) {
@@ -82,7 +82,7 @@ void Fx_DrawAuraMotes(s16 arg0) {
         gte_rtps();
         gte_stsxy(&sxy);
         gte_stsz(&sz);
-        w = D_800C4844[arg0][i].unkA;
+        w = gAuraMotes[arg0][i].unkA;
         p->x0 = sxy.vx;
         p->y0 = sxy.vy;
         p->x1 = sxy.vx + w;
@@ -98,14 +98,14 @@ void Fx_DrawAuraMotes(s16 arg0) {
         }
         for (j = 0; j < 4; j++) {
             r = rsin((ang << 6) - j * 8);
-            v.vx = D_800C4844[arg0][i].unk2 + r / 32;
-            v.vy = D_800C4844[arg0][i].unk4 - (j + 1) * 20;
-            v.vz = D_800C4844[arg0][i].unk6 + rcos((ang << 5) - j * 8) / 32;
+            v.vx = gAuraMotes[arg0][i].unk2 + r / 32;
+            v.vy = gAuraMotes[arg0][i].unk4 - (j + 1) * 20;
+            v.vz = gAuraMotes[arg0][i].unk6 + rcos((ang << 5) - j * 8) / 32;
             gte_ldv0(&v);
             gte_rtps();
             gte_stsxy(&sxy);
             gte_stsz(&sz);
-            w = D_800C4844[arg0][i].unkA;
+            w = gAuraMotes[arg0][i].unkA;
             p->x0 = sxy.vx;
             p->y0 = sxy.vy;
             p->x1 = sxy.vx + w;
@@ -126,9 +126,9 @@ void Fx_DrawAuraMotes(s16 arg0) {
 #else
         if ((gBattlePhase & 0xF) != 7 && gFxPaused == 0) {
 #endif
-            D_800C4844[arg0][i].unk8 += 0x180;
-            D_800C4844[arg0][i].unk4 += D_800C4844[arg0][i].unk8 >> 8;
-            D_800C4844[arg0][i].unk0++;
+            gAuraMotes[arg0][i].unk8 += 0x180;
+            gAuraMotes[arg0][i].unk4 += gAuraMotes[arg0][i].unk8 >> 8;
+            gAuraMotes[arg0][i].unk0++;
         }
     }
 }

@@ -57,7 +57,7 @@ void Battle_RunFrame(void) {
             t &= ~2;
             gBattleFlags = t;
             gBattlePausedPhase = a;
-            D_800FBA30 = b;
+            gPausedFlashStep = b;
         }
     } else {
         c = gBattlePausedPhase;
@@ -67,15 +67,15 @@ void Battle_RunFrame(void) {
             gBattleFlags &= ~0x100000;
             if ((u16)c != 7) {
                 gBattleFlags |= 3;
-                gFlashStep = D_800FBA30;
+                gFlashStep = gPausedFlashStep;
             }
         }
     }
 #endif
     /* Bit 31 of the phase means "first time". The PS1 address has 32 bits, so the bit
        goes away in the product. The cast does the same on a 64-bit host. */
-    D_800EF0EC = *(void (**)(void))((u8 *)gBattlePhaseFuncs + (u32)(gBattlePhase * sizeof(gBattlePhaseFuncs[0])));
-    D_800EF0EC();
+    gCurPhaseFunc = *(void (**)(void))((u8 *)gBattlePhaseFuncs + (u32)(gBattlePhase * sizeof(gBattlePhaseFuncs[0])));
+    gCurPhaseFunc();
     if (gBattleFlags & 0x10000) {
         Hud_Draw();
         Fighter_StepAnims();

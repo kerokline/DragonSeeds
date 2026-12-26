@@ -8,7 +8,7 @@ void Battle_End(void) {
 
     if (gBattlePhase < 0) {
         if (gBattleFlags & 0x1000000) {
-            D_800EDBA0 = 0x708;
+            gDemoFrame = 0x708;
         }
         gModelRots[0].vy = 0x800;
         gModelRots[1].vy = 0;
@@ -25,12 +25,12 @@ void Battle_End(void) {
             }
         }
     }
-    D_800EE0D0 = gBattleEndFuncs[PS1_INDEX(gBattleState[21])];
-    D_800EE0D0();
+    gCurEndFunc = gBattleEndFuncs[PS1_INDEX(gBattleState[21])];
+    gCurEndFunc();
     for (i = 0; i < 2; i++) {
         if (gFighterAnim[i].unk0 == 8 &&
-            gFighterAnim[i].unk4 == D_800C8E74[gFighterStats[i].unk38][gFighterStats[i].unk3C]) {
-            gSeRequest[i] = D_800C8E64[i];
+            gFighterAnim[i].unk4 == gDefeatFxFrames[gFighterStats[i].unk38][gFighterStats[i].unk3C]) {
+            gSeRequest[i] = gDefeatFxSounds[i];
             gFxSeq[i] = 0x8002;
             for (j = 0; j < 4; j++) {
                 gFxAction[j][i] = 0;

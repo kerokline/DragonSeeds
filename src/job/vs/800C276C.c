@@ -19,9 +19,9 @@ s32 rcos(s32 arg0);
 /* One row of the projected floor points. On JP the row address must be a value
    of its own before the column is added (US: a plain index). */
 #ifdef VERSION_JP
-#define ARENA_ROW(n) ({ DVECTOR *row = D_800EE660[n]; row; })
+#define ARENA_ROW(n) ({ DVECTOR *row = gArenaPoints[n]; row; })
 #else
-#define ARENA_ROW(n) D_800EE660[n]
+#define ARENA_ROW(n) gArenaPoints[n]
 #endif
 
 /* US 0x800C276C, JP 0x800C0BA8 */
@@ -64,31 +64,31 @@ void Battle_DrawArena(void) {
     i = (s16)v * 0x960;
     x = (v >> 16) * 0x960;
     gBattleState[14] = v;
-    D_800F0520.coord.t[0] = i;
-    D_800F0520.coord.t[1] = 0;
-    D_800F0520.coord.t[2] = x;
-    Coord_SetRotation(&D_800FBA00, &D_800F0520);
-    GsGetLws(&D_800F0520, &m1, &m0);
+    gArenaFloorCoord.coord.t[0] = i;
+    gArenaFloorCoord.coord.t[1] = 0;
+    gArenaFloorCoord.coord.t[2] = x;
+    Coord_SetRotation(&gArenaFloorRot, &gArenaFloorCoord);
+    GsGetLws(&gArenaFloorCoord, &m1, &m0);
     GsSetLsMatrix(&m0);
 
     c = 0x189C;
     x = -0x189C;
     for (i = 0; i < 22; i++) {
         for (j = 0; j < 22; j++, x += 0x258) {
-            D_800EE640.vx = x;
-            D_800EE640.vy = 0;
-            D_800EE640.vz = c;
-            gte_ldv0(&D_800EE640);
+            gArenaVert.vx = x;
+            gArenaVert.vy = 0;
+            gArenaVert.vz = c;
+            gte_ldv0(&gArenaVert);
             gte_rtps();
-            gte_stsxy(&D_800EE660[j][i]);
-            gte_stdp(&D_800EF0F8[j][i]);
+            gte_stsxy(&gArenaPoints[j][i]);
+            gte_stdp(&gArenaDepthCues[j][i]);
         }
         x = -0x189C;
         c -= 0x258;
     }
 
     c = 0;
-    p = D_800F06B8[gActiveBuffer];
+    p = gArenaFloorPrims[gActiveBuffer];
     for (k = 0; k < 2; k++) {
         for (j = 0; j < 21; j++) {
             for (i = c; i < 21; p += 2, i += 2) {
@@ -108,19 +108,19 @@ void Battle_DrawArena(void) {
                     ARENA_ROW(j)[i + 1].vy > 0x78 && ARENA_ROW(j + 1)[i + 1].vy > 0x78) {
                     continue;
                 }
-                DpqColor(&col, D_800EF0F8[j][i], &out);
+                DpqColor(&col, gArenaDepthCues[j][i], &out);
                 p->r0 = out.r;
                 p->g0 = out.g;
                 p->b0 = out.b;
-                DpqColor(&col, D_800EF0F8[j + 1][i], &out);
+                DpqColor(&col, gArenaDepthCues[j + 1][i], &out);
                 p->r1 = out.r;
                 p->g1 = out.g;
                 p->b1 = out.b;
-                DpqColor(&col, D_800EF0F8[j][i + 1], &out);
+                DpqColor(&col, gArenaDepthCues[j][i + 1], &out);
                 p->r2 = out.r;
                 p->g2 = out.g;
                 p->b2 = out.b;
-                DpqColor(&col, D_800EF0F8[j + 1][i + 1], &out);
+                DpqColor(&col, gArenaDepthCues[j + 1][i + 1], &out);
                 p->r3 = out.r;
                 p->g3 = out.g;
                 p->b3 = out.b;
@@ -141,7 +141,7 @@ void Battle_DrawArena(void) {
             c ^= 1;
         }
         c = 1;
-        p = D_800F06B8[gActiveBuffer];
+        p = gArenaFloorPrims[gActiveBuffer];
         p++;
     }
 
@@ -155,7 +155,7 @@ void Battle_DrawArena(void) {
         h = -0x78;
     }
     x = -0x78 - h;
-    Battle_DrawArenaStrip(x, 0xEF, -0x78, 0x78 - x, &D_800EE100[gActiveBuffer][0], c, y.n);
+    Battle_DrawArenaStrip(x, 0xEF, -0x78, 0x78 - x, &gArenaBackPrims[gActiveBuffer][0], c, y.n);
     gModelRots[3].vy &= 0xFFF;
     switch (gArenaId) {
     case 1:
@@ -166,7 +166,7 @@ void Battle_DrawArena(void) {
         if (h >= 0x28) {
             h = 0x28;
         }
-        Battle_DrawArenaStrip(0x40, 0x8F, h, h + 0x50, &D_800EE290[gActiveBuffer][0], 0, y.n);
+        Battle_DrawArenaStrip(0x40, 0x8F, h, h + 0x50, &gArenaNearPrims[gActiveBuffer][0], 0, y.n);
         break;
     case 2:
 #ifdef VERSION_JP
@@ -197,11 +197,11 @@ void Battle_DrawArena(void) {
             j = 0xA0;
         }
         h = j - 0x60;
-        Battle_DrawArenaStrip(0x90, gBattleState[7] - h + 0x90, h, gBattleState[7], &D_800EE290[gActiveBuffer][0], 1, y.n);
+        Battle_DrawArenaStrip(0x90, gBattleState[7] - h + 0x90, h, gBattleState[7], &gArenaNearPrims[gActiveBuffer][0], 1, y.n);
         if (h > -0x78) {
             i = -0xA0;
             x = j + 0x18;
-            y.q = D_800EE290[gActiveBuffer];
+            y.q = gArenaNearPrims[gActiveBuffer];
             y.q += 4;
             if (x > 0x90) {
                 x = 0x90;
@@ -210,13 +210,13 @@ void Battle_DrawArena(void) {
                 y.q->r0 = 0x80;
                 y.q->g0 = 0x80;
                 y.q->b0 = 0x80;
-                y.q->u0 = D_800C9198[j][0];
+                y.q->u0 = gArenaTopStripUs[j][0];
                 y.q->v0 = -0x70 - x;
-                y.q->u1 = D_800C9198[j][0] - 0x61;
+                y.q->u1 = gArenaTopStripUs[j][0] - 0x61;
                 y.q->v1 = -0x70 - x;
-                y.q->u2 = D_800C9198[j][0];
+                y.q->u2 = gArenaTopStripUs[j][0];
                 y.q->v2 = 0x8F;
-                y.q->u3 = D_800C9198[j][0] - 0x61;
+                y.q->u3 = gArenaTopStripUs[j][0] - 0x61;
                 y.q->v3 = 0x8F;
                 y.q->x0 = i;
                 y.q->x2 = i;

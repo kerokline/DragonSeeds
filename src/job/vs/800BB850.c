@@ -7,9 +7,9 @@ void Battle_CmdRetreat(void) {
             gCommands[gCommandUser][gBattleRound] = 6;
         } else {
             gBattleState[2]++;
-            gBattleState[gFighterPushSlots[gCommandUser]] = D_800C8D4C[gCommandUser ^ 1];
+            gBattleState[gFighterPushSlots[gCommandUser]] = gFighterStepDistances[gCommandUser ^ 1];
         }
     } else {
-        gBattleState[gFighterPushSlots[gCommandUser]] = D_800C8D4C[gCommandUser ^ 1];
+        gBattleState[gFighterPushSlots[gCommandUser]] = gFighterStepDistances[gCommandUser ^ 1];
     }
 }

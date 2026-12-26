@@ -17,38 +17,38 @@ void Fighter_InitModels(void) {
     Model_MoveTexRows(PS1_ADDR(0x80166AE8));
     Model_MoveTexRows(PS1_ADDR(0x80167028));
     for (i = 0; i < 2; i++) {
-        tmd = D_800C9100[i];
+        tmd = gFighterModelData[i];
         tmd++;
         GsMapModelingData(tmd);
         tmd++;
-        D_800EDBF4 = *tmd++;
-        for (j = 0; j < D_800EDBF4; j++) {
+        gModelPartCount = *tmd++;
+        for (j = 0; j < gModelPartCount; j++) {
             GsLinkObject4(tmd, &D_8008BB58[i][j], j);
         }
-        for (j = 0, o = D_8008BB58[i]; j <= D_800EDBF4; j++) {
+        for (j = 0, o = D_8008BB58[i]; j <= gModelPartCount; j++) {
             o->coord2 = &gModelPartCoords[i][j];
             o->attribute = 0x80000000;
             o++;
         }
-        D_800EDB20[i] = D_800C9100[i][2];
-        for (j = 0; j < D_800EDB20[i]; j++) {
+        gFighterPartCounts[i] = gFighterModelData[i][2];
+        for (j = 0; j < gFighterPartCounts[i]; j++) {
             D_8008BB58[i][j].attribute &= 0x7FFFFFFF;
         }
         if (gVirtualBattle == 1 && i == gVirtualBattle) {
             D_8008BB58[i][j - 1].attribute = 0x80000000;
         }
-        tmd = D_800C7970[i];
+        tmd = gWeaponModelData[i];
         tmd++;
         GsMapModelingData(tmd);
         /* REFACTOR(count): tmd is stepped in its own statement here and in the next two blocks. Each step is one more reference, and tmd then gets s1. */
         tmd += 2;
         GsLinkObject4(tmd, &D_8008BB58[i][0], 0);
-        tmd = D_800C7970[i + 2];
+        tmd = gWeaponModelData[i + 2];
         tmd++;
         GsMapModelingData(tmd);
         tmd += 2;
         GsLinkObject4(tmd, &D_8008BB58[i][1], 0);
-        tmd = D_800C7980[i];
+        tmd = gReflectorModelData[i];
         tmd++;
         GsMapModelingData(tmd);
         tmd += 2;
@@ -58,17 +58,17 @@ void Fighter_InitModels(void) {
     Fx_Init(0, PS1_ADDR(0x801A2000));
     GsMapModelingData((u32 *)PS1_ADDR(0x801B0004));
     tmd = (u32 *)PS1_ADDR(0x801B000C);
-    D_800EDB30 = D_801B0008;
+    gEffectPartCount = D_801B0008;
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < D_800EDB30; j++) {
+        for (j = 0; j < gEffectPartCount; j++) {
             GsLinkObject4(tmd, &gFighterModels[i][j], j);
         }
-        for (j = 0, o = gFighterModels[i]; j <= D_800EDB30; j++) {
-            o->coord2 = &D_800EF898[i][j];
+        for (j = 0, o = gFighterModels[i]; j <= gEffectPartCount; j++) {
+            o->coord2 = &gFighterEffectCoords[i][j];
             o->attribute = 0x80000000;
             o++;
         }
-        for (j = 0; j < D_800EDB30; j++) {
+        for (j = 0; j < gEffectPartCount; j++) {
             gFighterModels[i][j].attribute &= 0x7FFFFFFF;
         }
     }

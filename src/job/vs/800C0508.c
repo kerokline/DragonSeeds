@@ -88,10 +88,10 @@ void Cam_Update(void) {
     case 3:
     case 4:
         gCamView.vrx = gModelCoords[(gCamMode & 1) ^ 1].coord.t[0];
-        gCamView.vry = -gFighterAnim[(gCamMode & 1) ^ 1].unk10 - D_800C9148[gCamMode & 0xF];
+        gCamView.vry = -gFighterAnim[(gCamMode & 1) ^ 1].unk10 - gCamShotHeights[gCamMode & 0xF];
         gCamView.vrz = gModelCoords[(gCamMode & 1) ^ 1].coord.t[2];
-        gCamOrbit.rot.vx = D_800C9120[gCamMode & 0xF];
-        gCamOrbit.rot.vy = D_800C9134[gCamMode & 0xF];
+        gCamOrbit.rot.vx = gCamShotPitches[gCamMode & 0xF];
+        gCamOrbit.rot.vy = gCamShotYaws[gCamMode & 0xF];
         gCamOrbit.pos.vz = 0xDAC;
         Cam_ApplyOrbit();
         break;
@@ -153,7 +153,7 @@ void Cam_Update(void) {
         if (!(gCamMode & 0x80000000)) {
             a = gModelCoords[gCamMode - 9].coord.t[0];
             d = gModelCoords[gCamMode - 9].coord.t[2];
-            gModelCoords[gCamMode - 9].coord.t[0] += D_800C9164[gCamMode - 12];
+            gModelCoords[gCamMode - 9].coord.t[0] += gCamEvadeOffsets[gCamMode - 12];
             gModelCoords[gCamMode - 9].coord.t[2] -= 3000;
             GsGetLw(&gModelCoords[gCamMode] - 9, &m);
             gCamView.vpx = m.t[0];
@@ -162,14 +162,14 @@ void Cam_Update(void) {
             gModelCoords[gCamMode - 9].coord.t[2] = d;
             gModelCoords[gCamMode - 9].coord.t[0] = a;
             gModelCoords[gCamMode - 9].flg = 0;
-            a = gModelCoords[D_800C915C[gCamMode - 13]].coord.t[0];
-            gModelCoords[D_800C915C[gCamMode - 13]].coord.t[0] += D_800C9164[gCamMode - 10];
-            GsGetLw(&gModelCoords[D_800C915C[gCamMode - 13]], &m2);
+            a = gModelCoords[gCamEvadeTargets[gCamMode - 13]].coord.t[0];
+            gModelCoords[gCamEvadeTargets[gCamMode - 13]].coord.t[0] += gCamEvadeOffsets[gCamMode - 10];
+            GsGetLw(&gModelCoords[gCamEvadeTargets[gCamMode - 13]], &m2);
             gCamView.vrx = m2.t[0];
             gCamView.vry = 0x104 - gFighterAnim[gCamMode & 1].unk10;
             gCamView.vrz = m2.t[2];
-            gModelCoords[D_800C915C[gCamMode - 13]].coord.t[0] = a;
-            gModelCoords[D_800C915C[gCamMode - 13]].flg = 0;
+            gModelCoords[gCamEvadeTargets[gCamMode - 13]].coord.t[0] = a;
+            gModelCoords[gCamEvadeTargets[gCamMode - 13]].flg = 0;
             gCamMode |= 0x80000000;
             Cam_StoreView();
         }
@@ -181,10 +181,10 @@ void Cam_Update(void) {
         Cam_ApplyOrbit();
         break;
     default:
-        a = gModelRots[2].vy - D_800EEE4C;
+        a = gModelRots[2].vy - gCamLastArenaYaw;
         gBattleState[5] -= a;
         a = gBattleState[6];
-        D_800EEE4C = gModelRots[2].vy;
+        gCamLastArenaYaw = gModelRots[2].vy;
         gCamView.vpx = (rcos(gBattleState[5]) * a >> 12) + gCamView.vrx;
         gCamView.vpz = (rsin(gBattleState[5]) * a >> 12) + gCamView.vrz;
         break;

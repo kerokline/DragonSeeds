@@ -7,7 +7,7 @@ void Fighter_StepAnims(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        if (gBattleFlags & D_800C9190[i]) {
+        if (gBattleFlags & gAnimRunBits[i]) {
             gFighterAnim[i].unk4++;
             if (gFighterAnim[i].unk4 >= gFighterAnim[i].unk8) {
                 if (gFighterAnim[i].unk0 != 8) {
@@ -15,7 +15,7 @@ void Fighter_StepAnims(void) {
                     gBattleState[gFighterPushSlots[i]] = 0;
                     Fighter_SetAnim(i, 0);
                 } else {
-                    gBattleFlags &= ~D_800C9190[i];
+                    gBattleFlags &= ~gAnimRunBits[i];
                     gFighterAnim[i].unk4 = gFighterAnim[i].unk8 - 1;
                 }
             }

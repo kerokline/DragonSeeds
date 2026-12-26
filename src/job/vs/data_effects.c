@@ -23,38 +23,38 @@ s16 gStormHitScale[2] DISC_INIT(gStormHitScale, STATE);
 /* Type not known: no C reads it. */
 u8 D_800C9264[0xC] DISC_INIT(D_800C9264, UNKNOWN);
 s16 gStormHitSlots[2][8] DISC_INIT(gStormHitSlots, STATE);
-s16 D_800C9290[2][5] DISC_INIT(D_800C9290, STATE);
+s16 gChargeFireRingAges[2][5] DISC_INIT(gChargeFireRingAges, STATE);
 /* Type not known: no C reads it. */
 u8 D_800C92A4[0xC] DISC_INIT(D_800C92A4, UNKNOWN);
-s16 D_800C92B0[2][5] DISC_INIT(D_800C92B0, STATE);
+s16 gChargeFireRingStarts[2][5] DISC_INIT(gChargeFireRingStarts, STATE);
 /* Type not known: no C reads it. */
 u8 D_800C92C4[4] DISC_INIT(D_800C92C4, UNKNOWN);
-s16 D_800C92C8[2][2] DISC_INIT(D_800C92C8, STATE);
+s16 gChargeAquaRingAges[2][2] DISC_INIT(gChargeAquaRingAges, STATE);
 s16 D_800C92D0 DISC_INIT(D_800C92D0, STATE);
 /* Type not known: no C reads it. */
 u8 D_800C92D4[0xC] DISC_INIT(D_800C92D4, UNKNOWN);
-s16 D_800C92E0[2][8] DISC_INIT(D_800C92E0, STATE);
-s16 D_800C9300[2][8] DISC_INIT(D_800C9300, STATE);
-Rec10 *D_800C9320 DISC_INIT(D_800C9320, STATE);
+s16 gChargeStormArcSlots[2][8] DISC_INIT(gChargeStormArcSlots, STATE);
+s16 gChargeStormUprightSlots[2][8] DISC_INIT(gChargeStormUprightSlots, STATE);
+Rec10 *gShot9CurPuffs DISC_INIT(gShot9CurPuffs, STATE);
 /* Type not known: no C reads it. */
 u8 D_800C9324[4] DISC_INIT(D_800C9324, UNKNOWN);
-s32 D_800C9328[2] DISC_INIT(D_800C9328, STATE);
-s16 D_800C9330 DISC_INIT(D_800C9330, STATE);
+s32 gCriticalArcsFrame[2] DISC_INIT(gCriticalArcsFrame, STATE);
+s16 gVirtualRingFrame DISC_INIT(gVirtualRingFrame, STATE);
 u8 *gFxPrimAlloc DISC_INIT(gFxPrimAlloc, MEMORY);
 /* Type not known: no C reads it. */
 u8 D_800C9338[8] DISC_INIT(D_800C9338, UNKNOWN);
-POLY_FT4 *D_800C9340[4] DISC_INIT(D_800C9340, MODEL);
-POLY_FT4 *D_800C9350[4] DISC_INIT(D_800C9350, MODEL);
-SVECTOR D_800C9360[16] DISC_INIT(D_800C9360, MODEL);
-POLY_FT4 *D_800C93E0[4] DISC_INIT(D_800C93E0, MODEL);
-POLY_FT4 *D_800C93F0[4] DISC_INIT(D_800C93F0, MODEL);
-POLY_FT4 *D_800C9400[4] DISC_INIT(D_800C9400, MODEL);
-SVECTOR D_800C9410[16] DISC_INIT(D_800C9410, MODEL);
-SVECTOR D_800C9490[16] DISC_INIT(D_800C9490, MODEL);
-SVECTOR D_800C9510[32] DISC_INIT(D_800C9510, MODEL);
-POLY_GT4 *D_800C9610[4] DISC_INIT(D_800C9610, MODEL);
-POLY_FT4 *D_800C9620[4] DISC_INIT(D_800C9620, MODEL);
-POLY_FT4 *D_800C9630[4] DISC_INIT(D_800C9630, MODEL);
+POLY_FT4 *gChargeFireRingPrims[4] DISC_INIT(gChargeFireRingPrims, MODEL);
+POLY_FT4 *gChargeFireBeamPrims[4] DISC_INIT(gChargeFireBeamPrims, MODEL);
+SVECTOR gChargeStormArcVerts[16] DISC_INIT(gChargeStormArcVerts, MODEL);
+POLY_FT4 *gChargeStormRingPrims[4] DISC_INIT(gChargeStormRingPrims, MODEL);
+POLY_FT4 *gChargeStormUprightPrims[4] DISC_INIT(gChargeStormUprightPrims, MODEL);
+POLY_FT4 *gChargeStormArcPrims[4] DISC_INIT(gChargeStormArcPrims, MODEL);
+SVECTOR gChargeStormRingVerts[16] DISC_INIT(gChargeStormRingVerts, MODEL);
+SVECTOR gChargeAquaWallVerts[16] DISC_INIT(gChargeAquaWallVerts, MODEL);
+SVECTOR gChargeAquaRingVerts[32] DISC_INIT(gChargeAquaRingVerts, MODEL);
+POLY_GT4 *gChargeAquaUprightPrims[4] DISC_INIT(gChargeAquaUprightPrims, MODEL);
+POLY_FT4 *gChargeAquaRingPrims[4] DISC_INIT(gChargeAquaRingPrims, MODEL);
+POLY_FT4 *gChargeAquaWallPrims[4] DISC_INIT(gChargeAquaWallPrims, MODEL);
 POLY_FT3 *gDefeatDomeTris[4] DISC_INIT(gDefeatDomeTris, MODEL);
 POLY_FT4 *gDefeatDomeQuads[4] DISC_INIT(gDefeatDomeQuads, MODEL);
 SVECTOR gDefeatDomeVerts[34] DISC_INIT(gDefeatDomeVerts, MODEL);
@@ -63,20 +63,20 @@ POLY_FT4 *gHitPrims[4] DISC_INIT(gHitPrims, MODEL);
 SVECTOR gShotRingVerts[32] DISC_INIT(gShotRingVerts, MODEL);
 POLY_FT4 *gShotRingPrims[4] DISC_INIT(gShotRingPrims, MODEL);
 POLY_FT4 *gShotGlowPrims[4] DISC_INIT(gShotGlowPrims, MODEL);
-s16 D_800C9920 DISC_INIT(D_800C9920, MODEL);
+s16 gShotHeadVertCount DISC_INIT(gShotHeadVertCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800C9924[0xC] DISC_INIT(D_800C9924, UNKNOWN);
-SVECTOR D_800C9930[58] DISC_INIT(D_800C9930, MODEL);
-s16 D_800C9B00 DISC_INIT(D_800C9B00, MODEL);
+SVECTOR gShotHeadVerts[58] DISC_INIT(gShotHeadVerts, MODEL);
+s16 gShotHeadTriCount DISC_INIT(gShotHeadTriCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800C9B04[0xC] DISC_INIT(D_800C9B04, UNKNOWN);
-s16 D_800C9B10[16][3] DISC_INIT(D_800C9B10, MODEL);
-void *D_800C9B70[4] DISC_INIT(D_800C9B70, MODEL);
-s16 D_800C9B80 DISC_INIT(D_800C9B80, MODEL);
+s16 gShotHeadTris[16][3] DISC_INIT(gShotHeadTris, MODEL);
+void *gShotHeadTriPrims[4] DISC_INIT(gShotHeadTriPrims, MODEL);
+s16 gShotHeadQuadCount DISC_INIT(gShotHeadQuadCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800C9B84[0xC] DISC_INIT(D_800C9B84, UNKNOWN);
-s16 D_800C9B90[48][4] DISC_INIT(D_800C9B90, MODEL);
-void *D_800C9D10[4] DISC_INIT(D_800C9D10, MODEL);
+s16 gShotHeadQuads[48][4] DISC_INIT(gShotHeadQuads, MODEL);
+void *gShotHeadQuadPrims[4] DISC_INIT(gShotHeadQuadPrims, MODEL);
 s16 gShotBeamVertCount DISC_INIT(gShotBeamVertCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800C9D24[0xC] DISC_INIT(D_800C9D24, UNKNOWN);
@@ -91,68 +91,68 @@ s16 gShotBeamQuadCount DISC_INIT(gShotBeamQuadCount, MODEL);
 u8 D_800CA0B4[0xC] DISC_INIT(D_800CA0B4, UNKNOWN);
 s16 gShotBeamQuads[80][4] DISC_INIT(gShotBeamQuads, MODEL);
 void *gShotBeamQuadPrims[4] DISC_INIT(gShotBeamQuadPrims, MODEL);
-void *D_800CA350[4] DISC_INIT(D_800CA350, MODEL);
-void *D_800CA360[4] DISC_INIT(D_800CA360, MODEL);
-void *D_800CA370[4] DISC_INIT(D_800CA370, MODEL);
+void *gShotLargeRingPrims1[4] DISC_INIT(gShotLargeRingPrims1, MODEL);
+void *gShotLargeRingPrims2[4] DISC_INIT(gShotLargeRingPrims2, MODEL);
+void *gShotLargeRingPrims3[4] DISC_INIT(gShotLargeRingPrims3, MODEL);
 void *gShotSmallRingPrims[4] DISC_INIT(gShotSmallRingPrims, MODEL);
-SVECTOR D_800CA390[32] DISC_INIT(D_800CA390, MODEL);
-SVECTOR D_800CA490[32] DISC_INIT(D_800CA490, MODEL);
-SVECTOR D_800CA590[32] DISC_INIT(D_800CA590, MODEL);
+SVECTOR gShotFireLargeRingVerts1[32] DISC_INIT(gShotFireLargeRingVerts1, MODEL);
+SVECTOR gShotFireLargeRingVerts2[32] DISC_INIT(gShotFireLargeRingVerts2, MODEL);
+SVECTOR gShotFireLargeRingVerts3[32] DISC_INIT(gShotFireLargeRingVerts3, MODEL);
 SVECTOR gShotSmallRingVerts[16] DISC_INIT(gShotSmallRingVerts, MODEL);
-s16 D_800CA710 DISC_INIT(D_800CA710, MODEL);
+s16 gShotFireLargeVertCount DISC_INIT(gShotFireLargeVertCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800CA714[0xC] DISC_INIT(D_800CA714, UNKNOWN);
-SVECTOR D_800CA720[58] DISC_INIT(D_800CA720, MODEL);
-s16 D_800CA8F0 DISC_INIT(D_800CA8F0, MODEL);
+SVECTOR gShotFireLargeVerts[58] DISC_INIT(gShotFireLargeVerts, MODEL);
+s16 gShotFireLargeTriCount DISC_INIT(gShotFireLargeTriCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800CA8F4[0xC] DISC_INIT(D_800CA8F4, UNKNOWN);
-s16 D_800CA900[16][3] DISC_INIT(D_800CA900, MODEL);
-void *D_800CA960[4] DISC_INIT(D_800CA960, MODEL);
-s16 D_800CA970 DISC_INIT(D_800CA970, MODEL);
+s16 gShotFireLargeTris[16][3] DISC_INIT(gShotFireLargeTris, MODEL);
+void *gShotFireLargeTriPrims[4] DISC_INIT(gShotFireLargeTriPrims, MODEL);
+s16 gShotFireLargeQuadCount DISC_INIT(gShotFireLargeQuadCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800CA974[0xC] DISC_INIT(D_800CA974, UNKNOWN);
-s16 D_800CA980[48][4] DISC_INIT(D_800CA980, MODEL);
-void *D_800CAB00[4] DISC_INIT(D_800CAB00, MODEL);
-SVECTOR D_800CAB10[32] DISC_INIT(D_800CAB10, MODEL);
-SVECTOR D_800CAC10[32] DISC_INIT(D_800CAC10, MODEL);
-s16 D_800CAD10 DISC_INIT(D_800CAD10, MODEL);
+s16 gShotFireLargeQuads[48][4] DISC_INIT(gShotFireLargeQuads, MODEL);
+void *gShotFireLargeQuadPrims[4] DISC_INIT(gShotFireLargeQuadPrims, MODEL);
+SVECTOR gShotAquaLargeRingVerts1[32] DISC_INIT(gShotAquaLargeRingVerts1, MODEL);
+SVECTOR gShotAquaLargeRingVerts2[32] DISC_INIT(gShotAquaLargeRingVerts2, MODEL);
+s16 gShotAquaLargeVertCount DISC_INIT(gShotAquaLargeVertCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800CAD14[0xC] DISC_INIT(D_800CAD14, UNKNOWN);
-SVECTOR D_800CAD20[34] DISC_INIT(D_800CAD20, MODEL);
-s16 D_800CAE30 DISC_INIT(D_800CAE30, MODEL);
+SVECTOR gShotAquaLargeVerts[34] DISC_INIT(gShotAquaLargeVerts, MODEL);
+s16 gShotAquaLargeTriCount DISC_INIT(gShotAquaLargeTriCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800CAE34[0xC] DISC_INIT(D_800CAE34, UNKNOWN);
-s16 D_800CAE40[64][3] DISC_INIT(D_800CAE40, MODEL);
-void *D_800CAFC0[4] DISC_INIT(D_800CAFC0, MODEL);
-s16 D_800CAFD0 DISC_INIT(D_800CAFD0, MODEL);
+s16 gShotAquaLargeTris[64][3] DISC_INIT(gShotAquaLargeTris, MODEL);
+void *gShotAquaLargeTriPrims[4] DISC_INIT(gShotAquaLargeTriPrims, MODEL);
+s16 gShotStormLargeVertCount DISC_INIT(gShotStormLargeVertCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800CAFD4[0xC] DISC_INIT(D_800CAFD4, UNKNOWN);
-SVECTOR D_800CAFE0[58] DISC_INIT(D_800CAFE0, MODEL);
-s16 D_800CB1B0 DISC_INIT(D_800CB1B0, MODEL);
+SVECTOR gShotStormLargeVerts[58] DISC_INIT(gShotStormLargeVerts, MODEL);
+s16 gShotStormLargeTriCount DISC_INIT(gShotStormLargeTriCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800CB1B4[0xC] DISC_INIT(D_800CB1B4, UNKNOWN);
-s16 D_800CB1C0[16][3] DISC_INIT(D_800CB1C0, MODEL);
-void *D_800CB220[4] DISC_INIT(D_800CB220, MODEL);
-s16 D_800CB230 DISC_INIT(D_800CB230, MODEL);
+s16 gShotStormLargeTris[16][3] DISC_INIT(gShotStormLargeTris, MODEL);
+void *gShotStormLargeTriPrims[4] DISC_INIT(gShotStormLargeTriPrims, MODEL);
+s16 gShotStormLargeQuadCount DISC_INIT(gShotStormLargeQuadCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800CB234[0xC] DISC_INIT(D_800CB234, UNKNOWN);
-s16 D_800CB240[48][4] DISC_INIT(D_800CB240, MODEL);
-void *D_800CB3C0[4] DISC_INIT(D_800CB3C0, MODEL);
-s16 D_800CB3D0 DISC_INIT(D_800CB3D0, MODEL);
+s16 gShotStormLargeQuads[48][4] DISC_INIT(gShotStormLargeQuads, MODEL);
+void *gShotStormLargeQuadPrims[4] DISC_INIT(gShotStormLargeQuadPrims, MODEL);
+s16 gShotStormBallVertCount DISC_INIT(gShotStormBallVertCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800CB3D4[0xC] DISC_INIT(D_800CB3D4, UNKNOWN);
-SVECTOR D_800CB3E0[65] DISC_INIT(D_800CB3E0, MODEL);
-s16 D_800CB5E8 DISC_INIT(D_800CB5E8, MODEL);
+SVECTOR gShotStormBallVerts[65] DISC_INIT(gShotStormBallVerts, MODEL);
+s16 gShotStormBallTriCount DISC_INIT(gShotStormBallTriCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800CB5EC[4] DISC_INIT(D_800CB5EC, UNKNOWN);
-s16 D_800CB5F0[16][3] DISC_INIT(D_800CB5F0, MODEL);
-void *D_800CB650[4] DISC_INIT(D_800CB650, MODEL);
-s16 D_800CB660 DISC_INIT(D_800CB660, MODEL);
+s16 gShotStormBallTris[16][3] DISC_INIT(gShotStormBallTris, MODEL);
+void *gShotStormBallTriPrims[4] DISC_INIT(gShotStormBallTriPrims, MODEL);
+s16 gShotStormBallQuadCount DISC_INIT(gShotStormBallQuadCount, MODEL);
 /* Type not known: no C reads it. */
 u8 D_800CB664[0xC] DISC_INIT(D_800CB664, UNKNOWN);
-s16 D_800CB670[48][4] DISC_INIT(D_800CB670, MODEL);
-void *D_800CB7F0[4] DISC_INIT(D_800CB7F0, MODEL);
+s16 gShotStormBallQuads[48][4] DISC_INIT(gShotStormBallQuads, MODEL);
+void *gShotStormBallQuadPrims[4] DISC_INIT(gShotStormBallQuadPrims, MODEL);
 POLY_FT4 *gShotStormPrims[4] DISC_INIT(gShotStormPrims, MODEL);
-POLY_FT4 *D_800CB810[4] DISC_INIT(D_800CB810, MODEL);
-POLY_FT4 D_800CB820[2] DISC_INIT(D_800CB820, MODEL);
+POLY_FT4 *gShot9PuffPrims[4] DISC_INIT(gShot9PuffPrims, MODEL);
+POLY_FT4 gAuraPrims[2] DISC_INIT(gAuraPrims, MODEL);
 u8 gFxPrimPool[0x20000] DISC_INIT(gFxPrimPool, MEMORY);

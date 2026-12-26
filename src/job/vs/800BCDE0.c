@@ -13,7 +13,7 @@ void Battle_EvadeCircle(void) {
     s32 w;
 
     s = gEvadeState & 1;
-    if (gFighterAnim[s].unk4 < D_800C8E1C[gFighterAnim[s].unk0]) {
+    if (gFighterAnim[s].unk4 < gEvadeStartFrames[gFighterAnim[s].unk0]) {
         return;
     }
     if (gEvadeState < 0) {
@@ -44,11 +44,11 @@ void Battle_EvadeCircle(void) {
         if (gCommands[0][gBattleRound] == 4 || gCommands[1][gBattleRound] == 4) {
             gBattleFlags &= ~0x02000000;
         }
-        gSeRequest[s] = D_800C8E14[s];
+        gSeRequest[s] = gEvadeSounds[s];
     }
     if (gBattleState[22] >= 0) {
         gBattleState[22]--;
-        gModelRots[2].vy += D_800C8E3C[s];
+        gModelRots[2].vy += gEvadeTurns[s];
     } else {
         gCamMode = 0;
         gCamOrbitMotion = 1;
@@ -62,5 +62,5 @@ void Battle_EvadeCircle(void) {
         }
     }
     /* REFACTOR(view): retail reads the low half of the word. */
-    gModelRots[s].vy = *(u16 *)&gBattleState[21] - gModelRots[2].vy + D_800C8E3C[s + 2];
+    gModelRots[s].vy = *(u16 *)&gBattleState[21] - gModelRots[2].vy + gEvadeTurns[s + 2];
 }

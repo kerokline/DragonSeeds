@@ -28,7 +28,7 @@ void Battle_CmdAttack(void) {
         if (t < gFighterStats[gCommandUser].unk28 &&
             !(gBattleFlags & gEvadeBits[gCommandTarget])) {
             v += 50;
-            gBattleFlags |= D_800C8D54[gCommandUser];
+            gBattleFlags |= gCriticalBits[gCommandUser];
         }
         t = gFighterStats[gCommandUser].unk24 * (v + 100) / 100;
         gPendingDamage[gCommandTarget] = t;

@@ -449,59 +449,59 @@ LAYOUT_SIZE(ClipArea, 0xC);
 #endif
 extern DISC_CONST Tbl30 gStormArcShapesMedium;
 extern DISC_CONST Tbl30 gStormArcShapesSmall;
-extern DISC_CONST u16 D_8009D778[2][2];
-extern DISC_CONST u8 D_8009D780[2862];
-extern DISC_CONST u8 D_8009E2B0[D_8009E2B0_LEN];
-extern DISC_CONST u8 D_8009E2BC[13];
-extern DISC_CONST u8 D_8009E2CC[10];
-extern DISC_CONST u8 D_8009E2D8[10];
-extern DISC_CONST u8 D_8009E2E4[15];
+extern DISC_CONST u16 gScreenBufferTops[2][2];
+extern DISC_CONST u8 gModelFileNames[2862];
+extern DISC_CONST u8 gBattleTexFile[D_8009E2B0_LEN];
+extern DISC_CONST u8 gEffectTexFile[13];
+extern DISC_CONST u8 gWeaponFile[10];
+extern DISC_CONST u8 gReflectorFile[10];
+extern DISC_CONST u8 gEffectModelFile[15];
 extern DISC_CONST IntroPanel gIntroPanels[2];
 
 /* ------------------------------------------------------- data_menu.c */
 
 extern DISC_CONST Row12 D_8009E324[2];
-extern DISC_CONST Row24 D_8009E33C[2][2];
-extern DISC_CONST s32 D_8009E39C[2][2];
+extern DISC_CONST Row24 gHelpPanelSprites[2][2];
+extern DISC_CONST s32 gHelpPanelTexIds[2][2];
 extern DISC_CONST s32 gBattleTimeLimits[4];
-extern DISC_CONST Row12 D_8009E3BC[6];
+extern DISC_CONST Row12 gCommandLabelSprites[6];
 extern DISC_CONST EndSprite gEndSprites[END_SPRITES];
 
 /* -------------------------------------------------------- data_hud.c */
 
 extern DISC_CONST s32 gRangeMarkOrbits[3][2];
-extern DISC_CONST DigitSprite D_8009E4F8[3][10];
+extern DISC_CONST DigitSprite gHudDigitSprites[3][10];
 extern DISC_CONST s32 gHudDigitPalettes[3];
 
 /* -------------------------------------------------- data_vibration.c */
 
-extern DISC_CONST VibrationStep D_8009E674[3];
+extern DISC_CONST VibrationStep gVibrationPatterns[3];
 
 /* ------------------------------------------------------------ data.c */
 
 extern s16 gFxAuraType[2];
-extern MATRIX D_800C4750;
+extern MATRIX gZeroTransMatrix;
 extern MATRIX gIdentityMatrix;
 extern u16 gStormUvFrames[5][4];
 extern u16 gAquaUvFrames[8][4];
 extern u16 gFireUvFrames[8][4];
-extern s16 D_800C4838;
-extern u16 D_800C483C[3];
-extern AuraMote D_800C4844[2][16];
+extern s16 gShotAquaLargeQuadCount;
+extern u16 gShotLargeDistances[3];
+extern AuraMote gAuraMotes[2][16];
 extern PrimUv gShotGlowUvs[3];
-extern PrimUv D_800C49E8;
-extern PrimUv D_800C49F4;
-extern PrimUv D_800C4A00;
-extern PrimUv D_800C4A0C;
+extern PrimUv gVirtualRingUv;
+extern PrimUv gChargeAquaRingUv;
+extern PrimUv gAquaRingUv;
+extern PrimUv gStormRingUv;
 extern PrimUv gShotRingUv;
-extern PrimUv D_800C4A24;
-extern PrimUv D_800C4A30;
-extern PrimUv D_800C4A3C;
-extern PrimUv D_800C4A48;
-extern PrimUv D_800C4A54[2];
-extern u16 D_800C4A6C[6];
-extern u16 D_800C4A78[6];
-extern s32 D_800C4A84[6][3];
+extern PrimUv gFireRingUv;
+extern PrimUv gChargeFireBeamUv;
+extern PrimUv gShotFireSmallRingUv;
+extern PrimUv gShotAquaSmallRingUv;
+extern PrimUv gShotStormSmallRingUv[2];
+extern u16 gShotLargeHeadLights[6];
+extern u16 gShotLargeBeamLights[6];
+extern s32 gShotLargeRingColors[6][3];
 extern s16 gShotTrailDepths[20];
 extern s16 gStormShotTrailDepths[20];
 extern s16 gChargeRaySpeeds[16];
@@ -540,126 +540,126 @@ extern E17Part gStormHitParts[24];
 extern s16 gStormHitLastFrame[2];
 #endif
 extern SVECTOR gStormHitCenter;
-extern s16 D_800C6D28[4];
-extern s16 D_800C6D30[4];
-extern BeamPart D_800C6D38[30];
+extern s16 gShotStormBallDepths[4];
+extern s16 gShotStormBallRadii[4];
+extern BeamPart gChargeFireBeamParts[30];
 #ifndef VERSION_JP
-extern s16 D_800C6DEC[2];
+extern s16 gChargeFireLastFrame[2];
 #endif
-extern s16 D_800C6DF0[8];
-extern ArcPart D_800C6E00[10];
+extern s16 gChargeFireRingFrames[8];
+extern ArcPart gChargeAquaUprightParts[10];
 #ifndef VERSION_JP
-extern s16 D_800C6E50[2];
+extern s16 gChargeAquaLastFrame[2];
 #endif
-extern s16 D_800C6E54[4];
-extern StormPart D_800C6E5C[32];
-extern StormArc D_800C705C[8];
+extern s16 gChargeAquaRingFrames[4];
+extern StormPart gChargeStormUprightParts[32];
+extern StormArc gChargeStormArcs[8];
 #ifndef VERSION_JP
-extern s16 D_800C70EC[2];
+extern s16 gChargeStormLastFrame[2];
 #endif
-extern u16 D_800C70F0[2];
-extern s16 D_800C70F4[6];
-extern u8 D_800C7100[4][2];
-extern SVECTOR D_800C7108;
-extern s16 D_800C7110[6];
-extern s32 D_800C711C[6];
+extern u16 gChargeStormRingFrames[2];
+extern s16 gShotLargeEndFrames[6];
+extern u8 gShotLargeRingTimes[4][2];
+extern SVECTOR gShotLargeOrigin;
+extern s16 gShotLargeReach[6];
+extern s32 gShotLargeScales[6];
 /* Fx_DrawShotLarge gets 0 to 8, and these three tables have 6 entries. The PS1 reads the numbers
    for 6 to 8 in the object after each table, which a host can put in another place. */
 #ifdef PSX
-#define SHOT_LARGE_REACH(n) D_800C7110[n]
-#define SHOT_LARGE_COLOR(n) D_800C4A6C[n]
-#define SHOT_LARGE_COLOR2(n) D_800C4A78[n]
+#define SHOT_LARGE_REACH(n) gShotLargeReach[n]
+#define SHOT_LARGE_COLOR(n) gShotLargeHeadLights[n]
+#define SHOT_LARGE_COLOR2(n) gShotLargeBeamLights[n]
 #else
-#define SHOT_LARGE_REACH(n) ((n) < 6 ? D_800C7110[n] : ((const s16 *)D_800C711C)[(n) - 6])
-#define SHOT_LARGE_COLOR(n) ((n) < 6 ? D_800C4A6C[n] : D_800C4A78[(n) - 6])
-#define SHOT_LARGE_COLOR2(n) ((n) < 6 ? D_800C4A78[n] : ((const u16 *)D_800C4A84)[(n) - 6])
+#define SHOT_LARGE_REACH(n) ((n) < 6 ? gShotLargeReach[n] : ((const s16 *)gShotLargeScales)[(n) - 6])
+#define SHOT_LARGE_COLOR(n) ((n) < 6 ? gShotLargeHeadLights[n] : gShotLargeBeamLights[(n) - 6])
+#define SHOT_LARGE_COLOR2(n) ((n) < 6 ? gShotLargeBeamLights[n] : ((const u16 *)gShotLargeRingColors)[(n) - 6])
 #endif
-extern s16 D_800C7134[10];
-extern Rec14 D_800C7148[27];
-extern Rec14 D_800C72C4[16];
-extern Rec14 D_800C73A4[32];
-extern Mesh D_800C7564[6];
-extern s16 D_800C7624[4];
-extern Rec10 D_800C762C[32];
-extern Rec10 D_800C776C[32];
-extern Rec10 D_800C78AC[4];
-extern Rec10 *D_800C78D4[3];
-extern u8 D_800C78E0[4];
-extern u8 D_800C78E4[4];
-extern u8 D_800C78E8[4];
-extern s16 D_800C78EC[4];
+extern s16 gShotStormPartCounts[10];
+extern Rec14 gShotStorm10Parts[27];
+extern Rec14 gShotStormLargeParts[16];
+extern Rec14 gShotStorm9Parts[32];
+extern Mesh gShotLargeMeshes[6];
+extern s16 gShotLargeInsets[4];
+extern Rec10 gShotFire9Puffs[32];
+extern Rec10 gShotAqua9Puffs[32];
+extern Rec10 gShotStorm9Puffs[4];
+extern Rec10 *gShot9PuffTables[3];
+extern u8 gShot9PuffCounts[4];
+extern u8 gShot9PuffFades[4];
+extern u8 gShot9PuffLives[4];
+extern s16 gAuraUvIndices[4];
 extern s32 D_800C78F4[2];
-extern s16 D_800C78FC[8];
+extern s16 gVirtualRingPhases[8];
 
 /* ----------------------------------------------------- data_battle.c */
 
-extern s32 D_800C790C[12];
+extern s32 gCamHideFighterModes[12];
 extern void (*gBattlePhaseFuncs[BATTLE_PHASES])(void)
    ;
 extern u32 *PS1_FIXED gFighterMotionData[2];
 extern s32 gEvadeBits[2];
-extern u32 *PS1_FIXED D_800C7970[4];
-extern u32 *PS1_FIXED D_800C7980[2];
-extern s32 D_800C7988[10][11];
+extern u32 *PS1_FIXED gWeaponModelData[4];
+extern u32 *PS1_FIXED gReflectorModelData[2];
+extern s32 gFighterSoundBanks[10][11];
 extern u8 *gBattleDragonFiles[20][11];
 extern u8 *gArenaFiles[4];
-extern s32 D_800C7EC0[PAD_SETS][8];
-extern s32 D_800C7F40[7];
-extern s32 D_800C7F5C[2];
-extern u8 D_800C7F64[8];
-extern u8 D_800C7F6C[8];
-extern u8 D_800C7F74[8];
-extern u16 D_800C7F7C[6][4][3][6];
-extern u16 D_800C82DC[3][4][3][6][6];
-extern s32 D_800C8CFC[7];
-extern u8 D_800C8D18[8];
-extern u8 D_800C8D20[8];
+extern s32 gCommandButtons[PAD_SETS][8];
+extern s32 gButtonCommands[7];
+extern s32 gPadControlBits[2];
+extern u8 gAiBehindGaps[8];
+extern u8 gAiLowHpLimits[8];
+extern u8 gAiAheadGaps[8];
+extern u16 gAiCommandWeights[6][4][3][6];
+extern u16 gAiCounterWeights[3][4][3][6][6];
+extern s32 gAiRangeSteps[7];
+extern u8 gAiCounterChances[8];
+extern u8 gAiCounterHpLimits[8];
 extern void (*gCommandFuncs[7])(void);
 extern s32 gFighterPushSlots[2];
-extern s32 D_800C8D4C[2];
-extern s32 D_800C8D54[2];
-extern s32 D_800C8D5C[7];
-extern s32 D_800C8D78[7];
-extern s32 D_800C8D94[7];
-extern s32 D_800C8DB0[7];
-extern s32 D_800C8DCC[2];
-extern s32 D_800C8DD4[2];
-extern s32 D_800C8DDC[2];
-extern s32 D_800C8DE4[2];
-extern s32 D_800C8DEC[2];
-extern u16 D_800C8DF4[8];
-extern s32 D_800C8E04[4];
-extern s32 D_800C8E14[2];
-extern u8 D_800C8E1C[12];
+extern s32 gFighterStepDistances[2];
+extern s32 gCriticalBits[2];
+extern s32 gCommandAnimFrames[7];
+extern s32 gCommandDamageFrames[7];
+extern s32 gCommandVibrations[7];
+extern s32 gCommandFxFrames[7];
+extern s32 gDamageShownBits[2];
+extern s32 gHitSounds[2];
+extern s32 gHitAnims[2];
+extern s32 gStrikeAnims[2];
+extern s32 gWaitSounds[2];
+extern u16 gCommandFxSeqs[8];
+extern s32 gEvadeStates[4];
+extern s32 gEvadeSounds[2];
+extern u8 gEvadeStartFrames[12];
 extern void (*gEvadeFuncs[5])(void);
-extern s32 D_800C8E3C[4];
+extern s32 gEvadeTurns[4];
 extern void (*gBattleEndFuncs[4])(void);
-extern s32 D_800C8E5C[2];
-extern s32 D_800C8E64[2];
-extern s32 D_800C8E6C[2];
-extern u8 D_800C8E74[10][16];
-extern u8 D_800C8F14[10][11];
-extern u16 D_800C8F84[2];
-extern CoordStart D_800C8F88[6];
-extern s32 D_800C9018[5][5];
-extern s32 D_800C907C[4];
-extern u8 D_800C908C[5][5];
-extern LightStart D_800C90A8[3];
-extern s32 D_800C90F0[4];
-extern u32 *PS1_FIXED D_800C9100[2];
-extern s16 D_800C9108[12];
-extern s32 D_800C9120[5];
-extern s32 D_800C9134[5];
-extern s32 D_800C9148[5];
-extern s32 D_800C915C[2];
-extern s32 D_800C9164[5];
-extern s32 D_800C9178[4];
-extern s32 D_800C9188[2];
-extern u32 D_800C9190[2];
-extern u8 D_800C9198[2][4];
+extern s32 gDefeatSounds[2];
+extern s32 gDefeatFxSounds[2];
+extern s32 gVictorySounds[2];
+extern u8 gDefeatFxFrames[10][16];
+extern u8 gDefeatCamModes[10][11];
+extern u16 gDefeatCamYaws[2];
+extern CoordStart gBattleStartCoords[6];
+extern s32 gBattleMusic[5][5];
+extern s32 gVersusMusic[4];
+extern u8 gOpponentAiLevels[5][5];
+extern LightStart gBattleLights[3];
+extern s32 gArenaFogColors[4];
+extern u32 *PS1_FIXED gFighterModelData[2];
+extern s16 gFormSoundClasses[12];
+extern s32 gCamShotPitches[5];
+extern s32 gCamShotYaws[5];
+extern s32 gCamShotHeights[5];
+extern s32 gCamEvadeTargets[2];
+extern s32 gCamEvadeOffsets[5];
+extern s32 gCamSwingPitches[4];
+extern s32 gCamOrbitSteps[2];
+extern u32 gAnimRunBits[2];
+extern u8 gArenaTopStripUs[2][4];
 extern void (*gFxSeqFuncs[4])(void);
-extern s32 D_800C91B0[7][2];
-extern s32 D_800C91E8[6][3];
+extern s32 gStrikeSounds[7][2];
+extern s32 gShotSounds[6][3];
 
 /* ---------------------------------------------------- data_effects.c */
 
@@ -675,28 +675,28 @@ extern s16 gStormHitFrame[2];
 extern s16 gStormHitTarget[2];
 extern s16 gStormHitScale[2];
 extern s16 gStormHitSlots[2][8];
-extern s16 D_800C9290[2][5];
-extern s16 D_800C92B0[2][5];
-extern s16 D_800C92C8[2][2];
+extern s16 gChargeFireRingAges[2][5];
+extern s16 gChargeFireRingStarts[2][5];
+extern s16 gChargeAquaRingAges[2][2];
 extern s16 D_800C92D0;
-extern s16 D_800C92E0[2][8];
-extern s16 D_800C9300[2][8];
-extern Rec10 *D_800C9320;
-extern s32 D_800C9328[2];
-extern s16 D_800C9330;
+extern s16 gChargeStormArcSlots[2][8];
+extern s16 gChargeStormUprightSlots[2][8];
+extern Rec10 *gShot9CurPuffs;
+extern s32 gCriticalArcsFrame[2];
+extern s16 gVirtualRingFrame;
 extern u8 *gFxPrimAlloc;
-extern POLY_FT4 *D_800C9340[4];
-extern POLY_FT4 *D_800C9350[4];
-extern SVECTOR D_800C9360[16];
-extern POLY_FT4 *D_800C93E0[4];
-extern POLY_FT4 *D_800C93F0[4];
-extern POLY_FT4 *D_800C9400[4];
-extern SVECTOR D_800C9410[16];
-extern SVECTOR D_800C9490[16];
-extern SVECTOR D_800C9510[32];
-extern POLY_GT4 *D_800C9610[4];
-extern POLY_FT4 *D_800C9620[4];
-extern POLY_FT4 *D_800C9630[4];
+extern POLY_FT4 *gChargeFireRingPrims[4];
+extern POLY_FT4 *gChargeFireBeamPrims[4];
+extern SVECTOR gChargeStormArcVerts[16];
+extern POLY_FT4 *gChargeStormRingPrims[4];
+extern POLY_FT4 *gChargeStormUprightPrims[4];
+extern POLY_FT4 *gChargeStormArcPrims[4];
+extern SVECTOR gChargeStormRingVerts[16];
+extern SVECTOR gChargeAquaWallVerts[16];
+extern SVECTOR gChargeAquaRingVerts[32];
+extern POLY_GT4 *gChargeAquaUprightPrims[4];
+extern POLY_FT4 *gChargeAquaRingPrims[4];
+extern POLY_FT4 *gChargeAquaWallPrims[4];
 extern POLY_FT3 *gDefeatDomeTris[4];
 extern POLY_FT4 *gDefeatDomeQuads[4];
 extern SVECTOR gDefeatDomeVerts[34];
@@ -705,14 +705,14 @@ extern POLY_FT4 *gHitPrims[4];
 extern SVECTOR gShotRingVerts[32];
 extern POLY_FT4 *gShotRingPrims[4];
 extern POLY_FT4 *gShotGlowPrims[4];
-extern s16 D_800C9920;
-extern SVECTOR D_800C9930[58];
-extern s16 D_800C9B00;
-extern s16 D_800C9B10[16][3];
-extern void *D_800C9B70[4];
-extern s16 D_800C9B80;
-extern s16 D_800C9B90[48][4];
-extern void *D_800C9D10[4];
+extern s16 gShotHeadVertCount;
+extern SVECTOR gShotHeadVerts[58];
+extern s16 gShotHeadTriCount;
+extern s16 gShotHeadTris[16][3];
+extern void *gShotHeadTriPrims[4];
+extern s16 gShotHeadQuadCount;
+extern s16 gShotHeadQuads[48][4];
+extern void *gShotHeadQuadPrims[4];
 extern s16 gShotBeamVertCount;
 extern SVECTOR gShotBeamVerts[97];
 extern s16 gShotBeamTriCount;
@@ -721,48 +721,48 @@ extern void *gShotBeamTriPrims[4];
 extern s16 gShotBeamQuadCount;
 extern s16 gShotBeamQuads[80][4];
 extern void *gShotBeamQuadPrims[4];
-extern void *D_800CA350[4];
-extern void *D_800CA360[4];
-extern void *D_800CA370[4];
+extern void *gShotLargeRingPrims1[4];
+extern void *gShotLargeRingPrims2[4];
+extern void *gShotLargeRingPrims3[4];
 extern void *gShotSmallRingPrims[4];
-extern SVECTOR D_800CA390[32];
-extern SVECTOR D_800CA490[32];
-extern SVECTOR D_800CA590[32];
+extern SVECTOR gShotFireLargeRingVerts1[32];
+extern SVECTOR gShotFireLargeRingVerts2[32];
+extern SVECTOR gShotFireLargeRingVerts3[32];
 extern SVECTOR gShotSmallRingVerts[16];
-extern s16 D_800CA710;
-extern SVECTOR D_800CA720[58];
-extern s16 D_800CA8F0;
-extern s16 D_800CA900[16][3];
-extern void *D_800CA960[4];
-extern s16 D_800CA970;
-extern s16 D_800CA980[48][4];
-extern void *D_800CAB00[4];
-extern SVECTOR D_800CAB10[32];
-extern SVECTOR D_800CAC10[32];
-extern s16 D_800CAD10;
-extern SVECTOR D_800CAD20[34];
-extern s16 D_800CAE30;
-extern s16 D_800CAE40[64][3];
-extern void *D_800CAFC0[4];
-extern s16 D_800CAFD0;
-extern SVECTOR D_800CAFE0[58];
-extern s16 D_800CB1B0;
-extern s16 D_800CB1C0[16][3];
-extern void *D_800CB220[4];
-extern s16 D_800CB230;
-extern s16 D_800CB240[48][4];
-extern void *D_800CB3C0[4];
-extern s16 D_800CB3D0;
-extern SVECTOR D_800CB3E0[65];
-extern s16 D_800CB5E8;
-extern s16 D_800CB5F0[16][3];
-extern void *D_800CB650[4];
-extern s16 D_800CB660;
-extern s16 D_800CB670[48][4];
-extern void *D_800CB7F0[4];
+extern s16 gShotFireLargeVertCount;
+extern SVECTOR gShotFireLargeVerts[58];
+extern s16 gShotFireLargeTriCount;
+extern s16 gShotFireLargeTris[16][3];
+extern void *gShotFireLargeTriPrims[4];
+extern s16 gShotFireLargeQuadCount;
+extern s16 gShotFireLargeQuads[48][4];
+extern void *gShotFireLargeQuadPrims[4];
+extern SVECTOR gShotAquaLargeRingVerts1[32];
+extern SVECTOR gShotAquaLargeRingVerts2[32];
+extern s16 gShotAquaLargeVertCount;
+extern SVECTOR gShotAquaLargeVerts[34];
+extern s16 gShotAquaLargeTriCount;
+extern s16 gShotAquaLargeTris[64][3];
+extern void *gShotAquaLargeTriPrims[4];
+extern s16 gShotStormLargeVertCount;
+extern SVECTOR gShotStormLargeVerts[58];
+extern s16 gShotStormLargeTriCount;
+extern s16 gShotStormLargeTris[16][3];
+extern void *gShotStormLargeTriPrims[4];
+extern s16 gShotStormLargeQuadCount;
+extern s16 gShotStormLargeQuads[48][4];
+extern void *gShotStormLargeQuadPrims[4];
+extern s16 gShotStormBallVertCount;
+extern SVECTOR gShotStormBallVerts[65];
+extern s16 gShotStormBallTriCount;
+extern s16 gShotStormBallTris[16][3];
+extern void *gShotStormBallTriPrims[4];
+extern s16 gShotStormBallQuadCount;
+extern s16 gShotStormBallQuads[48][4];
+extern void *gShotStormBallQuadPrims[4];
 extern POLY_FT4 *gShotStormPrims[4];
-extern POLY_FT4 *D_800CB810[4];
-extern POLY_FT4 D_800CB820[2];
+extern POLY_FT4 *gShot9PuffPrims[4];
+extern POLY_FT4 gAuraPrims[2];
 extern u8 gFxPrimPool[0x20000];
 
 /* ------------------------------------------------------- data_work.c */
@@ -908,11 +908,11 @@ extern s16 gShotReturning[2];
 extern SVECTOR gShotStartPos[2];
 extern s32 gFlashStep;
 extern s32 gFlashMode;
-extern s32 D_800EDB20[2];
-extern s32 D_800EDB30;
+extern s32 gFighterPartCounts[2];
+extern s32 gEffectPartCount;
 extern s32 gPendingDamage[2];
 extern s32 gCamOrbitMotion;
-extern VECTOR D_800EDB48;
+extern VECTOR gCamOrbitOffset;
 extern s32 gEvadeState;
 extern s32 gFlashLevel;
 extern s32 gCommands[2][2];
@@ -927,58 +927,58 @@ extern CamSwing gCamSwing;
 #define END_FX_SEQ(n) (*((n) < 2 ? &gFxSeq[n] : (s16 *)&gCamSwing + ((n) - 2)))
 #endif
 extern s32 gCommandInput[2][2];
-extern s32 D_800EDBA0;
+extern s32 gDemoFrame;
 extern Vibration gVibration[2];
 extern FighterAnim gFighterAnim[2];
 extern CamOrbit gCamOrbit;
 extern s32 D_800EDBF0;
-extern s32 D_800EDBF4;
+extern s32 gModelPartCount;
 extern s32 D_800EDBF8;
 extern s32 gFxSeqFighter;
 extern s32 gBattleFlags;
-extern LogRow D_800EDC08[100];
-extern void (*D_800EE0B8)(void);
-extern s16 D_800EE0C0[3];
+extern LogRow gRoundLog[100];
+extern void (*gCurCommandFunc)(void);
+extern s16 gAiSettings[3];
 extern void (*D_800EE0C8)(void);
-extern s32 D_800EE0CC;
-extern void (*D_800EE0D0)(void);
-extern s32 D_800EE0E8[5];
-extern void (*D_800EE0FC)(void);
-extern POLY_FT4 D_800EE100[2][5];
-extern POLY_FT4 D_800EE290[2][10];
+extern s32 gRoundLogIndex;
+extern void (*gCurEndFunc)(void);
+extern s32 gBattleOptions[5];
+extern void (*gCurEvadeFunc)(void);
+extern POLY_FT4 gArenaBackPrims[2][5];
+extern POLY_FT4 gArenaNearPrims[2][10];
 extern s32 gCommandUser;
 extern FighterStats gFighterStats[2];
-extern SVECTOR D_800EE640;
-extern DVECTOR D_800EE660[22][22];
+extern SVECTOR gArenaVert;
+extern DVECTOR gArenaPoints[22][22];
 extern s32 gBattleTurn;
 extern FighterStatus gFighterStatus[2];
 extern s16 gAiMood[2];
-extern s32 D_800EEE4C;
+extern s32 gCamLastArenaYaw;
 extern GsDOBJ2 gFighterModels[2][20];
-extern ClipArea D_800EF0D0[2];
+extern ClipArea gHorizonClipPrims[2];
 extern s32 gCamMode;
-extern void (*D_800EF0EC)(void);
-extern Rect D_800EF0F0;
-extern s32 D_800EF0F8[22][22];
+extern void (*gCurPhaseFunc)(void);
+extern Rect gClipRect;
+extern s32 gArenaDepthCues[22][22];
 extern s32 gCommandTarget;
 extern s32 gSeRequest[2];
-extern GsCOORDINATE2 D_800EF898[2][20];
+extern GsCOORDINATE2 gFighterEffectCoords[2][20];
 extern s32 gBattlePhase;
-extern GsCOORDINATE2 D_800F0520;
+extern GsCOORDINATE2 gArenaFloorCoord;
 #ifndef VERSION_JP
 extern s32 gBattlePadPressed;
 #endif
 extern SVECTOR D_800F0578[2][20];
-extern POLY_GT4 D_800F06B8[2][441];
+extern POLY_GT4 gArenaFloorPrims[2][441];
 extern s32 gArenaId;
-extern ClipArea D_800FB9E8[2];
-extern SVECTOR D_800FBA00;
+extern ClipArea gScreenClipPrims[2];
+extern SVECTOR gArenaFloorRot;
 #ifndef VERSION_JP
 extern s32 gBattlePausedPhase;
 #endif
 extern ViewLine gCamLine;
 #ifndef VERSION_JP
-extern s32 D_800FBA30;
+extern s32 gPausedFlashStep;
 #endif
 
 /* ------------------------------------- bytes that no C reads (UNKNOWN) */

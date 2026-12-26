@@ -27,9 +27,9 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
                 v++;
             }
             for (; gCommandInput[arg0][arg1] <= 0; j++) {
-                r -= D_800C7F7C[D_800EE0C0[arg0 + 1]][v][level][j];
+                r -= gAiCommandWeights[gAiSettings[arg0 + 1]][v][level][j];
                 if (r < 0) {
-                    gCommandInput[arg0][arg1] = D_800C7F40[j];
+                    gCommandInput[arg0][arg1] = gButtonCommands[j];
                     if (j == 0) {
                         gBattleState[15] -= 1 << (arg0 * 16);
                     }
@@ -57,13 +57,13 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
             }
         }
     }
-    if (gBattleFlags & D_800C7F5C[arg0 ^ 1]) {
+    if (gBattleFlags & gPadControlBits[arg0 ^ 1]) {
         if (arg2 == 0 && gCommandInput[arg0 ^ 1][1] != -1) {
             FighterStatus *hp = gFighterStatus;
             FighterStats *stats = gFighterStats;
 
             level = hp[arg0 ^ 1].unk0 * 100 / stats[arg0 ^ 1].unkC;
-            if (D_800C8D20[D_800EE0C0[0]] < level && (rand() & 0xFF) < D_800C8D18[D_800EE0C0[0]]) {
+            if (gAiCounterHpLimits[gAiSettings[0]] < level && (rand() & 0xFF) < gAiCounterChances[gAiSettings[0]]) {
                 arg2 = 1;
                 gAiMood[arg0] = 1;
             }
@@ -80,7 +80,7 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
             arg2 = 3;
         }
         for (k = 0; k < 2; k++) {
-            level += D_800C8CFC[gCommandInput[arg0 ^ 1][k]];
+            level += gAiRangeSteps[gCommandInput[arg0 ^ 1][k]];
             if ((s16)level < 0) {
                 level = 0;
             }
@@ -90,9 +90,9 @@ void Ai_PickCommands(s32 arg0, s32 arg1, s32 arg2) {
             r = rand() & 0x3FF;
             v = gCommandInput[arg0 ^ 1][k] - 1;
             for (j = 0; r >= 0; j++) {
-                r -= D_800C82DC[arg2 - 1][idx][level][v][j];
+                r -= gAiCounterWeights[arg2 - 1][idx][level][v][j];
                 if (r < 0) {
-                    gCommandInput[arg0][k] = D_800C7F40[j];
+                    gCommandInput[arg0][k] = gButtonCommands[j];
                     if (j == 0) {
                         level--;
                         gBattleState[15] -= 1 << (arg0 * 16);

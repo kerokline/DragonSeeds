@@ -40,14 +40,14 @@ void Battle_Load(void) {
     if (n >= 10) {
         n -= 10;
     }
-    Snd_LoadSeBank(D_800C7988[n][gSave[0].unk320[gBattleSetup.unk8[0]].battleForm], 2);
+    Snd_LoadSeBank(gFighterSoundBanks[n][gSave[0].unk320[gBattleSetup.unk8[0]].battleForm], 2);
     n = gSave[1].unk320[gBattleSetup.unk8[1]].battleSpecies;
     if (n >= 10) {
         n -= 10;
     }
-    Snd_LoadSeBank(D_800C7988[n][gSave[1].unk320[gBattleSetup.unk8[1]].battleForm], 3);
+    Snd_LoadSeBank(gFighterSoundBanks[n][gSave[1].unk320[gBattleSetup.unk8[1]].battleForm], 3);
 
-    File_Load((void *)D_8009E2B0, BUF);
+    File_Load((void *)gBattleTexFile, BUF);
     p = BUF;
     n = *p;
     for (i = 0; n > 0; i++) {
@@ -57,7 +57,7 @@ void Battle_Load(void) {
         n--;
     }
 
-    File_Load((void *)D_8009E2BC, BUF);
+    File_Load((void *)gEffectTexFile, BUF);
     p = BUF;
     n = *p;
     while (n > 0) {
@@ -111,7 +111,7 @@ void Battle_Load(void) {
         n--;
     }
 
-    File_Load((void *)D_8009E2CC, BUF);
+    File_Load((void *)gWeaponFile, BUF);
     for (i = 0; i < 2; i++) {
         p = BUF;
         n = *p; /* the count, not used; JP needs the read */
@@ -120,12 +120,12 @@ void Battle_Load(void) {
         q = BUF + (*p >> 2);
         p = q;
         q++;
-        Lzss_Decode(p + (*q >> 2), (void *)D_800C7970[i + 2], 0);
+        Lzss_Decode(p + (*q >> 2), (void *)gWeaponModelData[i + 2], 0);
         q++;
-        Lzss_Decode(p + (*q >> 2), (void *)D_800C7970[i], 0);
+        Lzss_Decode(p + (*q >> 2), (void *)gWeaponModelData[i], 0);
     }
 
-    File_Load((void *)D_8009E2D8, BUF);
+    File_Load((void *)gReflectorFile, BUF);
     for (i = 0; i < 2; i++) {
         p = BUF + 1;
         p += gSave[i].unk320[gBattleSetup.unk8[i]].gear[1].unk0 >> 1;
@@ -133,7 +133,7 @@ void Battle_Load(void) {
         n = *block;
         q = block + 1;
         base = block;
-        Lzss_Decode(base + (*q >> 2), (void *)D_800C7980[i], 0);
+        Lzss_Decode(base + (*q >> 2), (void *)gReflectorModelData[i], 0);
         while (n >= 2) {
             q++;
             Lzss_Decode(base + (*q >> 2), PS1_ADDR(0x801B0000), 0);
@@ -142,7 +142,7 @@ void Battle_Load(void) {
         }
     }
 
-    File_Load((void *)D_8009E2E4, PS1_ADDR(0x801B0000));
+    File_Load((void *)gEffectModelFile, PS1_ADDR(0x801B0000));
     gBattlePhase = 0x80000001;
     gBattleFlags &= ~0x10000;
 }

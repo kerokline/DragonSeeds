@@ -33,7 +33,7 @@ void Fx_DrawCriticalArcs(s32 arg0) {
     s32 sz;
 
     if (gFxOn[27][arg0] > 0) {
-        D_800C9328[arg0] = 0;
+        gCriticalArcsFrame[arg0] = 0;
         gFxOn[27][arg0] = -1;
     }
     obj = gFighterModels[arg0];
@@ -49,7 +49,7 @@ void Fx_DrawCriticalArcs(s32 arg0) {
     *(u32 *)&p.u1 = 0x2880BE;
     *(s16 *)&p.u2 = -0x4077;
     *(s16 *)&p.u3 = -0x404A;
-    n = D_800C9328[arg0];
+    n = gCriticalArcsFrame[arg0];
     if (n < 6) {
         br = 0x7F;
         r1 = n * 150;
@@ -161,9 +161,9 @@ void Fx_DrawCriticalArcs(s32 arg0) {
     if (gFxPaused == 0)
 #endif
     {
-        D_800C9328[arg0]++;
+        gCriticalArcsFrame[arg0]++;
     }
-    if (D_800C9328[arg0] >= 25) {
+    if (gCriticalArcsFrame[arg0] >= 25) {
         gFxOn[27][arg0] = 0;
     }
 }

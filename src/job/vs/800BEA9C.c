@@ -74,13 +74,13 @@ void Battle_Init(void) {
         D_800938AC = 0x150000;
         break;
     case 1:
-        D_800938AC = D_800C9018[gBattleCtx[2]][gBattleCtx[3]];
+        D_800938AC = gBattleMusic[gBattleCtx[2]][gBattleCtx[3]];
         Snd_PlayXa(D_800938AC);
         break;
     case 2:
     case 3:
         i = rand() & 3;
-        D_800938AC = D_800C907C[i];
+        D_800938AC = gVersusMusic[i];
         Snd_PlayXa(D_800938AC);
         break;
     }
@@ -93,29 +93,29 @@ void Battle_Init(void) {
     FntLoad(0x380, 0x100);
     SetDumpFnt(FntOpen(-0x96, -0x44, 0x100, 0xB0, 0, 0x200));
     for (i = 0; i < 5; i++) {
-        gModelCoords[i].coord.t[0] = D_800C8F88[i].t[0];
-        gModelCoords[i].coord.t[1] = D_800C8F88[i].t[1];
-        gModelCoords[i].coord.t[2] = D_800C8F88[i].t[2];
-        gModelRots[i].vx = D_800C8F88[i].r[0];
-        gModelRots[i].vy = D_800C8F88[i].r[1];
-        gModelRots[i].vz = D_800C8F88[i].r[2];
+        gModelCoords[i].coord.t[0] = gBattleStartCoords[i].t[0];
+        gModelCoords[i].coord.t[1] = gBattleStartCoords[i].t[1];
+        gModelCoords[i].coord.t[2] = gBattleStartCoords[i].t[2];
+        gModelRots[i].vx = gBattleStartCoords[i].r[0];
+        gModelRots[i].vy = gBattleStartCoords[i].r[1];
+        gModelRots[i].vz = gBattleStartCoords[i].r[2];
     }
     gBattlePhase = 0x80000002;
     gEvadeState = 0;
-    D_800EDBA0 = 0;
+    gDemoFrame = 0;
     D_800EDBF0 = 1;
-    D_800EE0C0[0] = D_800C908C[gBattleCtx[2]][gBattleCtx[3]];
+    gAiSettings[0] = gOpponentAiLevels[gBattleCtx[2]][gBattleCtx[3]];
     i = rand() & 0xFF;
     i = i * 5 >> 8;
-    D_800EE0C0[1] = i;
+    gAiSettings[1] = i;
     i = rand() & 0xFF;
     i = i * 5 >> 8;
-    D_800EE0C0[2] = i;
-    D_800EE0E8[0] = gOptions.unk0[0] & 1;
-    D_800EE0E8[1] = (gOptions.unk0[0] >> 4) & 1;
-    D_800EE0E8[2] = gOptions.unk0[1];
-    D_800EE0E8[3] = gOptions.unk0[2];
-    D_800EE0E8[4] = gOptions.unk0[3];
+    gAiSettings[2] = i;
+    gBattleOptions[0] = gOptions.unk0[0] & 1;
+    gBattleOptions[1] = (gOptions.unk0[0] >> 4) & 1;
+    gBattleOptions[2] = gOptions.unk0[1];
+    gBattleOptions[3] = gOptions.unk0[2];
+    gBattleOptions[4] = gOptions.unk0[3];
     for (i = 0; i < 2; i++) {
         /* REFACTOR(view): the setup as an array of s16. */
         q = (s16 *)&gBattleSetup + i;
@@ -188,28 +188,28 @@ void Battle_Init(void) {
     gBattleState[9] = gCamView.vrz;
     if (VS_MODE == 3) {
         gBattleFlags = 0x03000003;
-        D_800EE0E8[0] = 0;
-        D_800EE0E8[1] = 0;
-        D_800EE0E8[2] = VS_MODE;
-        D_800EE0E8[3] = VS_MODE;
-        D_800EE0E8[4] = 0;
+        gBattleOptions[0] = 0;
+        gBattleOptions[1] = 0;
+        gBattleOptions[2] = VS_MODE;
+        gBattleOptions[3] = VS_MODE;
+        gBattleOptions[4] = 0;
     }
-    if (D_800EE0E8[0] == 1) {
+    if (gBattleOptions[0] == 1) {
         gBattleFlags |= 0x20;
     }
-    if (D_800EE0E8[1] == 1) {
+    if (gBattleOptions[1] == 1) {
         gBattleFlags |= 0x40;
     }
-    if (D_800EE0E8[3] > 0) {
+    if (gBattleOptions[3] > 0) {
         gBattleFlags |= 8;
     }
-    if (D_800EE0E8[3] >= 2) {
+    if (gBattleOptions[3] >= 2) {
         gBattleFlags |= 0x10;
     }
-    if (D_800EE0E8[3] >= 3) {
+    if (gBattleOptions[3] >= 3) {
         gBattleFlags |= 0x2000;
     }
-    if (D_800EE0E8[4] == 1) {
+    if (gBattleOptions[4] == 1) {
         gBattleFlags |= 0x800000;
     }
 #ifdef VERSION_JP

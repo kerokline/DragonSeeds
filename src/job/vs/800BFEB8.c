@@ -24,16 +24,16 @@ void Battle_UpdateDemo(void) {
 #else
     if (gPadPressed != 0) {
 #endif
-        D_800EDBA0 = 0x708;
+        gDemoFrame = 0x708;
     }
-    if (D_800EDBA0 == 0x708) {
+    if (gDemoFrame == 0x708) {
         Fade_Start(0x10001, 0x20, 0x60000000, 0);
         gFlashMode = -1;
     }
 #ifdef VERSION_JP
-    if (D_800EDBA0 >= 0x713) {
+    if (gDemoFrame >= 0x713) {
 #else
-    t = D_800EDBA0;
+    t = gDemoFrame;
     if (t >= 0x708) {
         gFlashMode = -1;
     }
@@ -45,5 +45,5 @@ void Battle_UpdateDemo(void) {
         gVibration[0].unk0 = -1;
         gVibration[1].unk0 = -1;
     }
-    D_800EDBA0++;
+    gDemoFrame++;
 }

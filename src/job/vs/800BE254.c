@@ -59,8 +59,8 @@ void Battle_EndTwoPlayerWin(void) {
                     gCamOrbit.rot.vx = 0xC0;
                     gCamOrbit.rot.vy = 0x780;
                     gCamOrbitMotion = 0;
-                    gSeRequest[1] = D_800C8E5C[1];
-                    gCamMode = D_800C8F14[gFighterStats[1].unk38][gFighterStats[1].unk3C] + 1;
+                    gSeRequest[1] = gDefeatSounds[1];
+                    gCamMode = gDefeatCamModes[gFighterStats[1].unk38][gFighterStats[1].unk3C] + 1;
                 }
             } else if (gFighterStatus[0].unk0 > 0) {
                 gBattleState[22] = 1;
@@ -71,8 +71,8 @@ void Battle_EndTwoPlayerWin(void) {
                 gCamOrbit.rot.vy = 0x80;
                 gCamOrbitMotion = 0;
                 gBattleState[23] = 0;
-                gSeRequest[0] = D_800C8E5C[0];
-                gCamMode = D_800C8F14[gFighterStats[0].unk38][gFighterStats[0].unk3C];
+                gSeRequest[0] = gDefeatSounds[0];
+                gCamMode = gDefeatCamModes[gFighterStats[0].unk38][gFighterStats[0].unk3C];
             }
             ((BattleResult *)gBattleCtx)->unk18[gBattleState[23]] = 1;
             ((BattleResult *)gBattleCtx)->unk18[gBattleState[23] ^ 1] = 0;
@@ -141,7 +141,7 @@ void Battle_EndTwoPlayerWin(void) {
             Snd_PlayXa(0x10001);
         }
         if (gFighterAnim[gBattleState[23]].unk0 == 9 && gFighterAnim[gBattleState[23]].unk4 == 0x13) {
-            gSeRequest[gBattleState[23]] = D_800C8E6C[gBattleState[23]];
+            gSeRequest[gBattleState[23]] = gVictorySounds[gBattleState[23]];
         }
         GsSortFastSprite(&gSprites[8], &gOt0[gActiveBuffer], 1);
         GsSortFastSprite(&gSprites[9], &gOt0[gActiveBuffer], 1);

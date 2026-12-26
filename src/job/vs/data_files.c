@@ -8,13 +8,13 @@
 
 DISC_CONST Tbl30 gStormArcShapesMedium DISC_INIT(gStormArcShapesMedium, MODEL);
 DISC_CONST Tbl30 gStormArcShapesSmall DISC_INIT(gStormArcShapesSmall, MODEL);
-DISC_CONST u16 D_8009D778[2][2] DISC_INIT(D_8009D778, MODEL);
+DISC_CONST u16 gScreenBufferTops[2][2] DISC_INIT(gScreenBufferTops, MODEL);
 /* The names of the model files of all dragons. gBattleDragonFiles and gArenaFiles
    point to them. The exe has the same names in D_80010BC4. */
-DISC_CONST u8 D_8009D780[2862] DISC_INIT(D_8009D780, FILES);
-DISC_CONST u8 D_8009E2B0[D_8009E2B0_LEN] DISC_INIT(D_8009E2B0, FILES);
-DISC_CONST u8 D_8009E2BC[13] DISC_INIT(D_8009E2BC, FILES);
-DISC_CONST u8 D_8009E2CC[10] DISC_INIT(D_8009E2CC, FILES);
-DISC_CONST u8 D_8009E2D8[10] DISC_INIT(D_8009E2D8, FILES);
-DISC_CONST u8 D_8009E2E4[15] DISC_INIT(D_8009E2E4, FILES);
+DISC_CONST u8 gModelFileNames[2862] DISC_INIT(gModelFileNames, FILES);
+DISC_CONST u8 gBattleTexFile[D_8009E2B0_LEN] DISC_INIT(gBattleTexFile, FILES);
+DISC_CONST u8 gEffectTexFile[13] DISC_INIT(gEffectTexFile, FILES);
+DISC_CONST u8 gWeaponFile[10] DISC_INIT(gWeaponFile, FILES);
+DISC_CONST u8 gReflectorFile[10] DISC_INIT(gReflectorFile, FILES);
+DISC_CONST u8 gEffectModelFile[15] DISC_INIT(gEffectModelFile, FILES);
 DISC_CONST IntroPanel gIntroPanels[2] DISC_INIT(gIntroPanels, LAYOUT);

@@ -56,10 +56,10 @@ void Fx_DrawChargeStorm10(s32 arg0) {
     scr = (s32 *)PS1_ADDR(0x1F800000);
     if (gFxChargeTimer[arg0] == 0) {
         for (i = 0; i < 8; i++) {
-            D_800C92E0[arg0][i] = -1;
+            gChargeStormArcSlots[arg0][i] = -1;
         }
         for (i = 0; i < 8; i++) {
-            D_800C9300[arg0][i] = -1;
+            gChargeStormUprightSlots[arg0][i] = -1;
         }
     }
 #ifdef VERSION_JP
@@ -71,41 +71,41 @@ void Fx_DrawChargeStorm10(s32 arg0) {
     }
 #endif
     for (j = 0; j < 8; j++) {
-        if (D_800C92E0[arg0][j] != -1) {
-            if ((s16)(gFxChargeTimer[arg0] - D_800C705C[D_800C92E0[arg0][j]].unk0) >
-                D_800C705C[D_800C92E0[arg0][j]].unk1) {
-                D_800C92E0[arg0][j] = -1;
+        if (gChargeStormArcSlots[arg0][j] != -1) {
+            if ((s16)(gFxChargeTimer[arg0] - gChargeStormArcs[gChargeStormArcSlots[arg0][j]].unk0) >
+                gChargeStormArcs[gChargeStormArcSlots[arg0][j]].unk1) {
+                gChargeStormArcSlots[arg0][j] = -1;
             }
         }
     }
 #ifndef VERSION_JP
-    if (D_800C70EC[arg0] != gFxChargeTimer[arg0])
+    if (gChargeStormLastFrame[arg0] != gFxChargeTimer[arg0])
 #endif
     {
         for (j = 0; j < 8; j++) {
-            if (gFxChargeTimer[arg0] == D_800C705C[j].unk0) {
+            if (gFxChargeTimer[arg0] == gChargeStormArcs[j].unk0) {
                 for (i = 0; i < 8; i++) {
-                    if (D_800C92E0[arg0][i] == -1) {
-                        D_800C92E0[arg0][i] = j;
+                    if (gChargeStormArcSlots[arg0][i] == -1) {
+                        gChargeStormArcSlots[arg0][i] = j;
                         break;
                     }
                 }
-            } else if (gFxChargeTimer[arg0] < D_800C705C[j].unk0) {
+            } else if (gFxChargeTimer[arg0] < gChargeStormArcs[j].unk0) {
                 break;
             }
         }
     }
     for (j = 0; j < 8; j++) {
-        if (D_800C92E0[arg0][j] == -1) {
+        if (gChargeStormArcSlots[arg0][j] == -1) {
             continue;
         }
-        k = D_800C92E0[arg0][j];
+        k = gChargeStormArcSlots[arg0][j];
         base = j * 8;
-        d = gFxChargeTimer[arg0] - D_800C705C[k].unk0;
-        fout = D_800C705C[k].unk3;
-        len = D_800C705C[k].unk1;
-        fin = D_800C705C[k].unk2;
-        w = D_800C705C[k].unk4;
+        d = gFxChargeTimer[arg0] - gChargeStormArcs[k].unk0;
+        fout = gChargeStormArcs[k].unk3;
+        len = gChargeStormArcs[k].unk1;
+        fin = gChargeStormArcs[k].unk2;
+        w = gChargeStormArcs[k].unk4;
         if (d < fin) {
             fade = (d << 7) / fin;
         } else if (fout < d) {
@@ -114,7 +114,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
             fade = 0x80;
         }
         col = 0x2E000000 | (fade << 16) | (fade << 8) | fade;
-        gFxRot.vy = (D_800C705C[k].unkE + d * D_800C705C[k].unkA) & 0xFFF;
+        gFxRot.vy = (gChargeStormArcs[k].unkE + d * gChargeStormArcs[k].unkA) & 0xFFF;
         gFxRot.vx = gFxRot.vz = 0;
         RotMatrixZYX(&gFxRot, &m);
         obj->coord2->coord = m;
@@ -122,14 +122,14 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         obj->coord2->coord.t[0] = gModelGroundPos[arg0].vx;
         obj->coord2->coord.t[1] = gModelGroundPos[arg0].vy;
         obj->coord2->coord.t[2] = gModelGroundPos[arg0].vz;
-        ang = d * D_800C705C[k].unkC + D_800C705C[k].unk10;
+        ang = d * gChargeStormArcs[k].unkC + gChargeStormArcs[k].unk10;
         vec.vx = (w / 8 * rcos(ang)) / 4096;
         t = d * 50;
-        vec.vy = D_800C705C[k].unk6 + (D_800C705C[k].unk4 * t) / 4096;
+        vec.vy = gChargeStormArcs[k].unk6 + (gChargeStormArcs[k].unk4 * t) / 4096;
         vec.vz = (w / 8 * rsin(ang)) / 4096;
         TransMatrix(&obj->coord2->coord, &vec);
         gModelScale.vy = gModelScale.vx = gModelScale.vz =
-            D_800C705C[k].unk4 + (D_800C705C[k].unk4 * d) / len;
+            gChargeStormArcs[k].unk4 + (gChargeStormArcs[k].unk4 * d) / len;
         ScaleMatrix(&obj->coord2->coord, &gModelScale);
         GsGetLw(obj->coord2, &lw);
         GsGetLs(obj->coord2, &lw);
@@ -138,81 +138,81 @@ void Fx_DrawChargeStorm10(s32 arg0) {
             scr[i] = 0;
         }
         for (i = 0; i < 7; i++) {
-            gte_ldv0(&D_800C9360[2 * i + 1]);
+            gte_ldv0(&gChargeStormArcVerts[2 * i + 1]);
             gte_rtps();
-            gte_stsxy(&D_800C9400[idx][i + base].x0);
+            gte_stsxy(&gChargeStormArcPrims[idx][i + base].x0);
             gte_stsz(&z);
             scr[i] += z;
             if (i != 0) {
                 scr[i - 1] += z;
-                D_800C9400[idx][i + base - 1].x1 = D_800C9400[idx][i + base].x0;
-                D_800C9400[idx][i + base - 1].y1 = D_800C9400[idx][i + base].y0;
+                gChargeStormArcPrims[idx][i + base - 1].x1 = gChargeStormArcPrims[idx][i + base].x0;
+                gChargeStormArcPrims[idx][i + base - 1].y1 = gChargeStormArcPrims[idx][i + base].y0;
             }
-            gte_ldv0(&D_800C9360[2 * i]);
+            gte_ldv0(&gChargeStormArcVerts[2 * i]);
             gte_rtps();
-            gte_stsxy(&D_800C9400[idx][i + base].x2);
+            gte_stsxy(&gChargeStormArcPrims[idx][i + base].x2);
             gte_stsz(&z);
             scr[i] += z;
             if (i != 0) {
                 scr[i - 1] += z;
-                D_800C9400[idx][i + base - 1].x3 = D_800C9400[idx][i + base].x2;
-                D_800C9400[idx][i + base - 1].y3 = D_800C9400[idx][i + base].y2;
+                gChargeStormArcPrims[idx][i + base - 1].x3 = gChargeStormArcPrims[idx][i + base].x2;
+                gChargeStormArcPrims[idx][i + base - 1].y3 = gChargeStormArcPrims[idx][i + base].y2;
             }
-            *(u32 *)&D_800C9400[idx][i + base].r0 = col;
+            *(u32 *)&gChargeStormArcPrims[idx][i + base].r0 = col;
         }
-        gte_ldv0(&D_800C9360[15]);
+        gte_ldv0(&gChargeStormArcVerts[15]);
         gte_rtps();
-        gte_stsxy(&D_800C9400[idx][base + 6].x1);
+        gte_stsxy(&gChargeStormArcPrims[idx][base + 6].x1);
         gte_stsz(&z);
         scr[6] += z;
-        gte_ldv0(&D_800C9360[14]);
+        gte_ldv0(&gChargeStormArcVerts[14]);
         gte_rtps();
-        gte_stsxy(&D_800C9400[idx][base + 6].x3);
+        gte_stsxy(&gChargeStormArcPrims[idx][base + 6].x3);
         gte_stsz(&z);
         scr[6] += z;
-        *(u32 *)&D_800C9400[idx][base + 6].r0 = col;
+        *(u32 *)&gChargeStormArcPrims[idx][base + 6].r0 = col;
         for (i = 0; i < 7; i++) {
             z = scr[i] >> 8;
             if ((u32)z < 0x400) {
-                setaddr(&D_800C9400[idx][i + base], getaddr(&gOt1[gActiveBuffer].org[z]));
-                setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&D_800C9400[idx][i + base]));
+                setaddr(&gChargeStormArcPrims[idx][i + base], getaddr(&gOt1[gActiveBuffer].org[z]));
+                setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&gChargeStormArcPrims[idx][i + base]));
             }
         }
     }
     for (j = 0; j < 8; j++) {
-        if (D_800C9300[arg0][j] != -1) {
-            if ((s16)(gFxChargeTimer[arg0] - D_800C6E5C[D_800C9300[arg0][j]].unk0) >=
-                D_800C6E5C[D_800C9300[arg0][j]].unk1) {
-                D_800C9300[arg0][j] = -1;
+        if (gChargeStormUprightSlots[arg0][j] != -1) {
+            if ((s16)(gFxChargeTimer[arg0] - gChargeStormUprightParts[gChargeStormUprightSlots[arg0][j]].unk0) >=
+                gChargeStormUprightParts[gChargeStormUprightSlots[arg0][j]].unk1) {
+                gChargeStormUprightSlots[arg0][j] = -1;
             }
         }
     }
 #ifndef VERSION_JP
-    if (D_800C70EC[arg0] != gFxChargeTimer[arg0])
+    if (gChargeStormLastFrame[arg0] != gFxChargeTimer[arg0])
 #endif
     {
         for (j = 0; j < 0x20; j++) {
-            if (gFxChargeTimer[arg0] == D_800C6E5C[j].unk0) {
+            if (gFxChargeTimer[arg0] == gChargeStormUprightParts[j].unk0) {
                 for (i = 0; i < 8; i++) {
-                    if (D_800C9300[arg0][i] == -1) {
-                        D_800C9300[arg0][i] = j;
+                    if (gChargeStormUprightSlots[arg0][i] == -1) {
+                        gChargeStormUprightSlots[arg0][i] = j;
                         break;
                     }
                 }
-            } else if (gFxChargeTimer[arg0] < D_800C6E5C[j].unk0) {
+            } else if (gFxChargeTimer[arg0] < gChargeStormUprightParts[j].unk0) {
                 break;
             }
         }
     }
     for (j = 0; j < 8; j++) {
-        k = D_800C9300[arg0][j];
+        k = gChargeStormUprightSlots[arg0][j];
         if (k == -1) {
             continue;
         }
-        i = gFxChargeTimer[arg0] - D_800C6E5C[k].unk0;
-        sc3 = ((D_800C6E5C[k].unk1 - i) << 7) / D_800C6E5C[k].unk1;
+        i = gFxChargeTimer[arg0] - gChargeStormUprightParts[k].unk0;
+        sc3 = ((gChargeStormUprightParts[k].unk1 - i) << 7) / gChargeStormUprightParts[k].unk1;
         gFxRot.vx = 0;
-        gFxRot.vy = D_800C6E5C[k].unkE;
+        gFxRot.vy = gChargeStormUprightParts[k].unkE;
         gFxRot.vz = 0;
         RotMatrixZYX(&gFxRot, &m);
         obj->coord2->coord = m;
@@ -223,23 +223,23 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         GsGetLw(obj->coord2, &lw);
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
-        q[0].vx = q[2].vx = D_800C6E5C[k].unk4 / 2;
-        q[1].vx = q[3].vx = -D_800C6E5C[k].unk4 / 2;
-        q[0].vy = q[1].vy = D_800C6E5C[k].unk8 + D_800C6E5C[k].unk6;
-        q[2].vy = q[3].vy = D_800C6E5C[k].unk8;
-        q[0].vz = q[1].vz = D_800C6E5C[k].unkA;
-        q[2].vz = q[3].vz = D_800C6E5C[k].unkC;
+        q[0].vx = q[2].vx = gChargeStormUprightParts[k].unk4 / 2;
+        q[1].vx = q[3].vx = -gChargeStormUprightParts[k].unk4 / 2;
+        q[0].vy = q[1].vy = gChargeStormUprightParts[k].unk8 + gChargeStormUprightParts[k].unk6;
+        q[2].vy = q[3].vy = gChargeStormUprightParts[k].unk8;
+        q[0].vz = q[1].vz = gChargeStormUprightParts[k].unkA;
+        q[2].vz = q[3].vz = gChargeStormUprightParts[k].unkC;
         gte_ldv3c(q);
         gte_rtpt();
-        gte_stsxy3_ft4(&D_800C93F0[idx][j]);
+        gte_stsxy3_ft4(&gChargeStormUprightPrims[idx][j]);
         gte_avsz3();
         gte_stsz(&sz0);
         gte_ldv0(&q[3]);
         gte_rtps();
-        gte_stsxy(&D_800C93F0[idx][j].x3);
+        gte_stsxy(&gChargeStormUprightPrims[idx][j].x3);
         gte_stsz(&sz1);
-        i = (i + D_800C6E5C[k].unk3) % 5;
-        p = &D_800C93F0[idx][j];
+        i = (i + gChargeStormUprightParts[k].unk3) % 5;
+        p = &gChargeStormUprightPrims[idx][j];
         *(u16 *)&p->u0 = gStormUvFrames[i][3];
         *(u16 *)&p->u1 = gStormUvFrames[i][1];
         *(u16 *)&p->u2 = gStormUvFrames[i][2];
@@ -253,7 +253,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
     }
     for (i = 0; i < 2; i++) {
         len = 0x13;
-        d = gFxChargeTimer[arg0] - D_800C70F0[i];
+        d = gFxChargeTimer[arg0] - gChargeStormRingFrames[i];
         if (d >= 0 && d < len) {
             peak = 10;
             if (d < peak) {
@@ -281,16 +281,16 @@ void Fx_DrawChargeStorm10(s32 arg0) {
             GsGetLw(obj->coord2, &lw);
             GsGetLs(obj->coord2, &lw);
             GsSetLsMatrix(&lw);
-            Fx_DrawRing8(D_800C9410, &D_800C93E0[idx][i * 8], col);
+            Fx_DrawRing8(gChargeStormRingVerts, &gChargeStormRingPrims[idx][i * 8], col);
         }
     }
 #ifndef VERSION_JP
-    D_800C70EC[arg0] = gFxChargeTimer[arg0];
+    gChargeStormLastFrame[arg0] = gFxChargeTimer[arg0];
     if (gFxPaused == 0) {
         gFxChargeTimer[arg0]++;
     }
     if (gFxChargeTimer[arg0] >= 0x25) {
-        D_800C70EC[arg0] = -1;
+        gChargeStormLastFrame[arg0] = -1;
         gFxOn[13][arg0] = 0;
         gFxDone[13][arg0] = 1;
     }

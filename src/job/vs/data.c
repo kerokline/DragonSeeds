@@ -9,30 +9,30 @@
 s16 gFxAuraType[2] DISC_INIT(gFxAuraType, STATE);
 /* The game uses only the translation: Fx_DrawShotLarge gives this object to
    SetTransMatrix. */
-MATRIX D_800C4750 DISC_INIT(D_800C4750, MODEL);
+MATRIX gZeroTransMatrix DISC_INIT(gZeroTransMatrix, MODEL);
 MATRIX gIdentityMatrix DISC_INIT(gIdentityMatrix, MODEL);
 u16 gStormUvFrames[5][4] DISC_INIT(gStormUvFrames, MODEL);
 u16 gAquaUvFrames[8][4] DISC_INIT(gAquaUvFrames, MODEL);
 u16 gFireUvFrames[8][4] DISC_INIT(gFireUvFrames, MODEL);
-/* The count of the faces of 4 points of the mesh in row 4 of D_800C7564: that
+/* The count of the faces of 4 points of the mesh in row 4 of gShotLargeMeshes: that
    mesh has none. */
-s16 D_800C4838 DISC_INIT(D_800C4838, MODEL);
-u16 D_800C483C[3] DISC_INIT(D_800C483C, MODEL);
-AuraMote D_800C4844[2][16] DISC_INIT(D_800C4844, MODEL);
+s16 gShotAquaLargeQuadCount DISC_INIT(gShotAquaLargeQuadCount, MODEL);
+u16 gShotLargeDistances[3] DISC_INIT(gShotLargeDistances, MODEL);
+AuraMote gAuraMotes[2][16] DISC_INIT(gAuraMotes, MODEL);
 PrimUv gShotGlowUvs[3] DISC_INIT(gShotGlowUvs, SPRITE);
-PrimUv D_800C49E8 DISC_INIT(D_800C49E8, SPRITE);
-PrimUv D_800C49F4 DISC_INIT(D_800C49F4, SPRITE);
-PrimUv D_800C4A00 DISC_INIT(D_800C4A00, SPRITE);
-PrimUv D_800C4A0C DISC_INIT(D_800C4A0C, SPRITE);
+PrimUv gVirtualRingUv DISC_INIT(gVirtualRingUv, SPRITE);
+PrimUv gChargeAquaRingUv DISC_INIT(gChargeAquaRingUv, SPRITE);
+PrimUv gAquaRingUv DISC_INIT(gAquaRingUv, SPRITE);
+PrimUv gStormRingUv DISC_INIT(gStormRingUv, SPRITE);
 PrimUv gShotRingUv DISC_INIT(gShotRingUv, SPRITE);
-PrimUv D_800C4A24 DISC_INIT(D_800C4A24, SPRITE);
-PrimUv D_800C4A30 DISC_INIT(D_800C4A30, SPRITE);
-PrimUv D_800C4A3C DISC_INIT(D_800C4A3C, SPRITE);
-PrimUv D_800C4A48 DISC_INIT(D_800C4A48, SPRITE);
-PrimUv D_800C4A54[2] DISC_INIT(D_800C4A54, SPRITE);
-u16 D_800C4A6C[6] DISC_INIT(D_800C4A6C, MODEL);
-u16 D_800C4A78[6] DISC_INIT(D_800C4A78, MODEL);
-s32 D_800C4A84[6][3] DISC_INIT(D_800C4A84, MODEL);
+PrimUv gFireRingUv DISC_INIT(gFireRingUv, SPRITE);
+PrimUv gChargeFireBeamUv DISC_INIT(gChargeFireBeamUv, SPRITE);
+PrimUv gShotFireSmallRingUv DISC_INIT(gShotFireSmallRingUv, SPRITE);
+PrimUv gShotAquaSmallRingUv DISC_INIT(gShotAquaSmallRingUv, SPRITE);
+PrimUv gShotStormSmallRingUv[2] DISC_INIT(gShotStormSmallRingUv, SPRITE);
+u16 gShotLargeHeadLights[6] DISC_INIT(gShotLargeHeadLights, MODEL);
+u16 gShotLargeBeamLights[6] DISC_INIT(gShotLargeBeamLights, MODEL);
+s32 gShotLargeRingColors[6][3] DISC_INIT(gShotLargeRingColors, MODEL);
 s16 gShotTrailDepths[20] DISC_INIT(gShotTrailDepths, MODEL);
 s16 gStormShotTrailDepths[20] DISC_INIT(gStormShotTrailDepths, MODEL);
 s16 gChargeRaySpeeds[16] DISC_INIT(gChargeRaySpeeds, MODEL);
@@ -71,42 +71,42 @@ E17Part gStormHitParts[24] DISC_INIT(gStormHitParts, MODEL);
 s16 gStormHitLastFrame[2] DISC_INIT(gStormHitLastFrame, STATE);
 #endif
 SVECTOR gStormHitCenter DISC_INIT(gStormHitCenter, MODEL);
-s16 D_800C6D28[4] DISC_INIT(D_800C6D28, MODEL);
-s16 D_800C6D30[4] DISC_INIT(D_800C6D30, MODEL);
-BeamPart D_800C6D38[30] DISC_INIT(D_800C6D38, MODEL);
+s16 gShotStormBallDepths[4] DISC_INIT(gShotStormBallDepths, MODEL);
+s16 gShotStormBallRadii[4] DISC_INIT(gShotStormBallRadii, MODEL);
+BeamPart gChargeFireBeamParts[30] DISC_INIT(gChargeFireBeamParts, MODEL);
 #ifndef VERSION_JP
-s16 D_800C6DEC[2] DISC_INIT(D_800C6DEC, STATE);
+s16 gChargeFireLastFrame[2] DISC_INIT(gChargeFireLastFrame, STATE);
 #endif
-s16 D_800C6DF0[8] DISC_INIT(D_800C6DF0, MODEL);
-ArcPart D_800C6E00[10] DISC_INIT(D_800C6E00, MODEL);
+s16 gChargeFireRingFrames[8] DISC_INIT(gChargeFireRingFrames, MODEL);
+ArcPart gChargeAquaUprightParts[10] DISC_INIT(gChargeAquaUprightParts, MODEL);
 #ifndef VERSION_JP
-s16 D_800C6E50[2] DISC_INIT(D_800C6E50, STATE);
+s16 gChargeAquaLastFrame[2] DISC_INIT(gChargeAquaLastFrame, STATE);
 #endif
-s16 D_800C6E54[4] DISC_INIT(D_800C6E54, MODEL);
-StormPart D_800C6E5C[32] DISC_INIT(D_800C6E5C, MODEL);
-StormArc D_800C705C[8] DISC_INIT(D_800C705C, MODEL);
+s16 gChargeAquaRingFrames[4] DISC_INIT(gChargeAquaRingFrames, MODEL);
+StormPart gChargeStormUprightParts[32] DISC_INIT(gChargeStormUprightParts, MODEL);
+StormArc gChargeStormArcs[8] DISC_INIT(gChargeStormArcs, MODEL);
 #ifndef VERSION_JP
-s16 D_800C70EC[2] DISC_INIT(D_800C70EC, STATE);
+s16 gChargeStormLastFrame[2] DISC_INIT(gChargeStormLastFrame, STATE);
 #endif
-u16 D_800C70F0[2] DISC_INIT(D_800C70F0, MODEL);
-s16 D_800C70F4[6] DISC_INIT(D_800C70F4, MODEL);
-u8 D_800C7100[4][2] DISC_INIT(D_800C7100, MODEL);
-SVECTOR D_800C7108 DISC_INIT(D_800C7108, MODEL);
-s16 D_800C7110[6] DISC_INIT(D_800C7110, MODEL);
-s32 D_800C711C[6] DISC_INIT(D_800C711C, MODEL);
-s16 D_800C7134[10] DISC_INIT(D_800C7134, MODEL);
-Rec14 D_800C7148[27] DISC_INIT(D_800C7148, MODEL);
-Rec14 D_800C72C4[16] DISC_INIT(D_800C72C4, MODEL);
-Rec14 D_800C73A4[32] DISC_INIT(D_800C73A4, MODEL);
-Mesh D_800C7564[6] DISC_INIT(D_800C7564, MODEL);
-s16 D_800C7624[4] DISC_INIT(D_800C7624, MODEL);
-Rec10 D_800C762C[32] DISC_INIT(D_800C762C, MODEL);
-Rec10 D_800C776C[32] DISC_INIT(D_800C776C, MODEL);
-Rec10 D_800C78AC[4] DISC_INIT(D_800C78AC, MODEL);
-Rec10 *D_800C78D4[3] DISC_INIT(D_800C78D4, MODEL);
-u8 D_800C78E0[4] DISC_INIT(D_800C78E0, MODEL);
-u8 D_800C78E4[4] DISC_INIT(D_800C78E4, MODEL);
-u8 D_800C78E8[4] DISC_INIT(D_800C78E8, MODEL);
-s16 D_800C78EC[4] DISC_INIT(D_800C78EC, MODEL);
+u16 gChargeStormRingFrames[2] DISC_INIT(gChargeStormRingFrames, MODEL);
+s16 gShotLargeEndFrames[6] DISC_INIT(gShotLargeEndFrames, MODEL);
+u8 gShotLargeRingTimes[4][2] DISC_INIT(gShotLargeRingTimes, MODEL);
+SVECTOR gShotLargeOrigin DISC_INIT(gShotLargeOrigin, MODEL);
+s16 gShotLargeReach[6] DISC_INIT(gShotLargeReach, MODEL);
+s32 gShotLargeScales[6] DISC_INIT(gShotLargeScales, MODEL);
+s16 gShotStormPartCounts[10] DISC_INIT(gShotStormPartCounts, MODEL);
+Rec14 gShotStorm10Parts[27] DISC_INIT(gShotStorm10Parts, MODEL);
+Rec14 gShotStormLargeParts[16] DISC_INIT(gShotStormLargeParts, MODEL);
+Rec14 gShotStorm9Parts[32] DISC_INIT(gShotStorm9Parts, MODEL);
+Mesh gShotLargeMeshes[6] DISC_INIT(gShotLargeMeshes, MODEL);
+s16 gShotLargeInsets[4] DISC_INIT(gShotLargeInsets, MODEL);
+Rec10 gShotFire9Puffs[32] DISC_INIT(gShotFire9Puffs, MODEL);
+Rec10 gShotAqua9Puffs[32] DISC_INIT(gShotAqua9Puffs, MODEL);
+Rec10 gShotStorm9Puffs[4] DISC_INIT(gShotStorm9Puffs, MODEL);
+Rec10 *gShot9PuffTables[3] DISC_INIT(gShot9PuffTables, MODEL);
+u8 gShot9PuffCounts[4] DISC_INIT(gShot9PuffCounts, MODEL);
+u8 gShot9PuffFades[4] DISC_INIT(gShot9PuffFades, MODEL);
+u8 gShot9PuffLives[4] DISC_INIT(gShot9PuffLives, MODEL);
+s16 gAuraUvIndices[4] DISC_INIT(gAuraUvIndices, MODEL);
 s32 D_800C78F4[2] DISC_INIT(D_800C78F4, STATE);
-s16 D_800C78FC[8] DISC_INIT(D_800C78FC, MODEL);
+s16 gVirtualRingPhases[8] DISC_INIT(gVirtualRingPhases, MODEL);
