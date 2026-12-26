@@ -56,7 +56,7 @@ The C files have the functions in the source order. Do not sort them by address.
 
 | C file | Too large to inline | Can be inlined | JP start |
 |---|---|---|---|
-| `80017F34.c` | `0x80017F34`-`0x8001A1E4`, 22 functions | `0x8001A624`-`0x8001B324`, 29 functions | `0x80016D2C` |
+| `80017F34.c` | `0x80017F34`-`0x8001A1E4`, 21 functions | `0x8001A624`-`0x8001B324`, 30 functions | `0x80016D2C` |
 | `8001B3FC.c` | `0x8001B3FC`, `0x8001B490` | `0x8001B5A4`-`0x8001B834`, 5 functions | `0x8001A134` |
 | `8001B878.c` | `0x8001B878` | `0x8001B948`-`0x8001BF58`, 19 functions | `0x8001A57C` |
 
@@ -79,7 +79,7 @@ functions. JP alone cannot show these edges.
 
 **What proves that no edge is inside a file.**
 
-- On US, all 22 large functions of `80017F34.c` come before its 29 small ones.
+- On US, all 21 large functions of `80017F34.c` come before its 30 small ones.
   On JP, small and large functions are mixed. JP starts with the small
   `0x8001A6A8` and ends with the large `0x8001A1E4`. No edge can divide the two
   orders into the same groups. This refutes the old candidates `0x800187F4`,
@@ -97,16 +97,23 @@ functions. JP alone cannot show these edges.
   has plain calls now, and `-O3` makes the retail code. With `-O2`, these three
   functions do not match and the US order is wrong. A copy written by hand could
   give the same code, so the inlining alone is not a proof. The two orders are.
-- On US, the work variables of each file are together, in the order of the
-  files. The variables that only `80017F34.c` uses end at `0x800937C4`. Those of
-  `8001B3FC.c` are at `0x800937C8` and `0x800937F8`, and those of `8001B878.c`
-  that no other exe file uses are at `0x80093840`-`0x80093858`. The exceptions
-  are the variables that `Game_Main` and its file use too, `D_8005AC40`, and two
-  variables of LIBGS.
+- On US, the work variables of the files are in blocks, in the order of the files:
+
+  | C file | Variables that no other exe C file uses |
+  |---|---|
+  | `80017F34.c` | `0x8008D770`-`0x800937C4` |
+  | `8001B3FC.c` | `0x800937C8`, `0x800937F8` |
+  | `8001B878.c` | `0x80093840`-`0x80093858` |
+  | the file of `0x8001BF7C` | `0x80093870`-`0x800938B4` |
+
+  Some variables with one user are not in these blocks: `D_8005AC40`, `0x80084340`,
+  `0x8008A998`, `0x80088690`, and two variables of LIBGS (`0x80097260`,
+  `0x80097264`). In the first block, some variables have other users too. So
+  this agrees with the edges, but it is not a proof.
 
 **Not proven.** The order of the prototypes in `80017F34.c` and `8001B878.c` is
-made from the US text order. The definition order alone does not give it: seven
-functions of `80017F34.c` are at other places. A header of the game with that
+made from the US text order. The definition order alone does not give it: at
+least eight functions of `80017F34.c` are at other places. A header of the game with that
 order is the likely source, and `0x8001B2E8` and `0x8001B324` were probably not
 in it (**inferred**, they come last).
 
