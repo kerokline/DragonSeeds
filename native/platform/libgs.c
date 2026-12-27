@@ -41,6 +41,7 @@ void Psx_GsGetTimInfo(u32 *tim, GsIMAGE *image);
 
 GsState gGs;
 static void (*sSwapListener)(void);
+static void (*sDrawListener)(const GsOT *table);
 
 /* VALUE * 4096. The PS1 drops the bits above 32. */
 static int Fixed(int value)
@@ -264,6 +265,14 @@ void Psx_GsClearOt(int offset, int point, GsOT *table)
 void Psx_GsDrawOt(GsOT *table)
 {
     LibGpu_DrawOTag(table->tag);
+    if (sDrawListener != NULL) {
+        sDrawListener(table);
+    }
+}
+
+void Gs_SetDrawListener(void (*listener)(const GsOT *table))
+{
+    sDrawListener = listener;
 }
 
 /* Put all packets of FROM in TO, at the place that the point of FROM gives. The two

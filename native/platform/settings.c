@@ -112,6 +112,7 @@ void Settings_SetDefaults(Settings *settings)
     settings->game = SETTINGS_NONE;
     settings->rules = RULES_RECOMMENDED;
     settings->ratio = WIDE_4_3;
+    settings->smooth_battles = 0;
     settings->filter = FILTER_SHARP;
     Settings_SetDefaultCrt(settings);
     Settings_SetDefaultControls(settings);
@@ -250,6 +251,10 @@ static int SetValue(Settings *settings, const char *name, const char *value)
         settings->ratio = Wide_FromName(value);
         return settings->ratio >= 0;
     }
+    if (strcmp(name, "smooth-battles") == 0) {
+        settings->smooth_battles = strcmp(value, "yes") == 0;
+        return settings->smooth_battles || strcmp(value, "no") == 0;
+    }
     if (strcmp(name, "rules") == 0) {
         settings->rules = Rules_FromName(value);
         return settings->rules >= 0;
@@ -362,6 +367,7 @@ void Settings_Save(const Settings *settings, const char *home)
     WriteDisc(file, "disc", "", settings->old_disc);
     fprintf(file, "full-screen = %s\n", settings->full_screen ? "yes" : "no");
     fprintf(file, "ratio = %s\n", Wide_Name(settings->ratio));
+    fprintf(file, "smooth-battles = %s\n", settings->smooth_battles ? "yes" : "no");
     fprintf(file, "whole-multiples = %s\n", settings->whole_multiples ? "yes" : "no");
     fprintf(file, "filter = %s\n", sFilters[settings->filter]);
     for (i = 0; i < CRT_OPTIONS; i++) {

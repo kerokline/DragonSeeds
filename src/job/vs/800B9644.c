@@ -1,4 +1,5 @@
 #include "vs.h"
+#include "smooth.h"
 
 void Snd_UpdateXa(void);
 s32 rand(void);
@@ -77,12 +78,13 @@ void Battle_RunFrame(void) {
     gCurPhaseFunc = *(void (**)(void))((u8 *)gBattlePhaseFuncs + (u32)(gBattlePhase * sizeof(gBattlePhaseFuncs[0])));
     gCurPhaseFunc();
     if (gBattleFlags & 0x10000) {
+        SMOOTH_FRAME(gNormalSpeed != 0);
         Hud_Draw();
         Fighter_StepAnims();
-        Battle_ClipFloorToHorizon();
+        SMOOTH_ARENA(Battle_ClipFloorToHorizon);
         if (gNormalSpeed != 0) {
             if (gBattleFlags & 0x02000000) {
-                Battle_DrawArena();
+                SMOOTH_ARENA(Battle_DrawArena);
             }
             Fx_UpdateScreenFlash();
         }

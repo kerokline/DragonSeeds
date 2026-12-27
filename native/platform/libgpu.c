@@ -364,6 +364,13 @@ void LibGpu_ClearOTagR(unsigned int *table, int count)
     table[0] = LibGpu_EndLink();
 }
 
+static void (*sPacketListener)(void *packet);
+
+void LibGpu_SetPacketListener(void (*listener)(void *packet))
+{
+    sPacketListener = listener;
+}
+
 /* Put a packet after an entry of a table. */
 void Psx_AddPrim(void *table, void *packet)
 {
@@ -372,6 +379,9 @@ void Psx_AddPrim(void *table, void *packet)
 
     PACKET_SET_LINK(*tag, *entry);
     PACKET_SET_LINK(*entry, PS1_LINK(packet));
+    if (sPacketListener != NULL) {
+        sPacketListener(packet);
+    }
 }
 
 /* More packets than the memory of a PS1 can hold: the list has a loop. */

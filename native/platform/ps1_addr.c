@@ -197,3 +197,21 @@ void *Ps1_LinkTarget(unsigned int link)
     }
     return (void *)sLinkPlaces[link];
 }
+
+unsigned int Ps1_NextLink(void)
+{
+    return sLinkCount;
+}
+
+/* The last number goes first. No other place moved to a later slot because of it, so its slot can be empty again. */
+void Ps1_ForgetLinks(unsigned int next)
+{
+    while (sLinkCount > next) {
+        size_t slot = LinkSlot(sLinkPlaces[--sLinkCount]);
+
+        while (sLinkSlots[slot] != sLinkCount) {
+            slot = (slot + 1) & (sLinkSlotCount - 1);
+        }
+        sLinkSlots[slot] = 0;
+    }
+}

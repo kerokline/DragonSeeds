@@ -72,6 +72,13 @@ unsigned int Gpu_DrawMode(void);
 
 int Gpu_Sides(void);
 
+/*
+ * Keep all of the GPU, with the VRAM and the sides, and put it back later. Between the two calls,
+ * the listener sees no word. smooth_battle.c draws a picture then that the game does not know.
+ */
+void Gpu_Save(void);
+void Gpu_PutBack(void);
+
 const GpuDisplay *Gpu_GetDisplay(void);
 
 /* A function that sees each word before the GPU does. A test uses it. PORT is

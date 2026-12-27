@@ -25,6 +25,7 @@
 #include "platform.h"
 #include "rule_select.h"
 #include "settings.h"
+#include "smooth_battle.h"
 #include "sound.h"
 #include "sound_log.h"
 #include "state_file.h"
@@ -139,6 +140,10 @@ static void PrintHelp(FILE *out)
             "    persons, the menus and the texts go to its edges. All other parts of the game keep their\n"
             "    picture, and the two sides are black. Without --ratio, --window with --home\n"
             "    uses the ratio of the settings. With --data or --input, the ratio is then 4:3.\n"
+            "    With --smooth-battles yes, the program draws one more picture between two pictures of a\n"
+            "    battle. The fighters, the camera and the arena then move 60 times a second, and the\n"
+            "    effects 30 times. The game does not change. --picture-passes also writes these pictures.\n"
+            "    Without this option, --window with --home uses the settings, and all others use no.\n"
             "    With --card1 and --card2, the file is the memory card in slot 1 and in slot 2.\n"
             "    The program saves in this file. If there is no such file, the program makes a\n"
             "    new, empty card. The file has 131072 bytes, as in most emulators (.mcd, .mcr).\n"
@@ -182,33 +187,47 @@ static PassRange sPictureRange; /* its step is 0 without --picture-passes */
 static int sHasWindow;
 static int sHasInput;
 
-static void WritePicture(const char *path)
+/* PICTURE is null for the picture of the game. */
+static void WritePicture(const DisplayPicture *picture, const char *path)
 {
-    static DisplayPicture picture;
+    static DisplayPicture game;
 
-    Display_ReadWide(&picture, Wide_PictureColumns());
-    Display_WriteFile(&picture, path);
+    if (picture == NULL) {
+        Display_ReadWide(&game, Wide_PictureColumns());
+        picture = &game;
+    }
+    Display_WriteFile(picture, path);
 }
 
-/* --picture-passes: a.bmp gives a-100.bmp in the pass 100. */
+/* The name a.bmp gives a-100.bmp in the pass 100. MORE comes after the number. */
+static void WriteNamedPicture(const DisplayPicture *picture, unsigned int pass, const char *more)
+{
+    char path[1024];
+    const char *end = strrchr(sPicturePath, '.');
+
+    if (end == NULL || strpbrk(end, "/\\") != NULL) {
+        end = sPicturePath + strlen(sPicturePath);
+    }
+    if (snprintf(path, sizeof(path), "%.*s-%u%s%s", (int)(end - sPicturePath), sPicturePath, pass, more, end) >=
+        (int)sizeof(path)) {
+        Platform_Stop("The name of the file %s is too long.", sPicturePath);
+    }
+    WritePicture(picture, path);
+}
+
+/* --picture-passes. A picture between this one and the next one is in a-100-between.bmp. */
 static void WritePassPicture(void)
 {
     static unsigned int pass;
-    char path[1024];
-    const char *end;
 
     pass++;
     if (sPictureRange.step == 0 || !State_IsInRange(&sPictureRange, pass)) {
         return;
     }
-    end = strrchr(sPicturePath, '.');
-    if (end == NULL || strpbrk(end, "/\\") != NULL) {
-        end = sPicturePath + strlen(sPicturePath);
+    WriteNamedPicture(NULL, pass, "");
+    if (Smooth_LastPicture() != NULL) {
+        WriteNamedPicture(Smooth_LastPicture(), pass, "-between");
     }
-    if (snprintf(path, sizeof(path), "%.*s-%u%s", (int)(end - sPicturePath), sPicturePath, pass, end) >= (int)sizeof(path)) {
-        Platform_Stop("The name of the file %s is too long.", sPicturePath);
-    }
-    WritePicture(path);
 }
 
 /* The main loop starts a pass. */
@@ -225,6 +244,7 @@ static void NextPass(void)
 
 static void NextHostFrame(void)
 {
+    Smooth_NextFrame();
     if (sHasWindow) {
         Window_NextFrame();
     }
@@ -234,7 +254,7 @@ static void NextHostFrame(void)
     State_Close();
     Media_Close();
     if (sPicturePath != NULL && sPictureRange.step == 0) {
-        WritePicture(sPicturePath);
+        WritePicture(NULL, sPicturePath);
     }
     exit(0);
 }
@@ -288,7 +308,7 @@ int main(int argc, char **argv)
     const char *picturePasses = NULL;
     const char *mediaPasses = NULL, *mediaTimes = NULL, *mediaLate = NULL;
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
-    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL;
+    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL, *smooth = NULL;
     static Settings settings;
     int i, prepare = 0, given = 0;
 
@@ -321,6 +341,7 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--game") == 0       ? &game
                              : strcmp(argv[i], "--rules") == 0      ? &rules
                              : strcmp(argv[i], "--ratio") == 0      ? &ratio
+                             : strcmp(argv[i], "--smooth-battles") == 0 ? &smooth
                              : strcmp(argv[i], "--frames") == 0     ? &frames
                              : strcmp(argv[i], "--input") == 0      ? &input
                              : strcmp(argv[i], "--picture") == 0    ? &sPicturePath
@@ -403,10 +424,10 @@ int main(int argc, char **argv)
     }
     if ((soundLog != NULL || gpuLog != NULL || wave != NULL || disc != NULL || frames != NULL || input != NULL ||
          cards[0] != NULL || cards[1] != NULL || state != NULL || media != NULL || rules != NULL || ratio != NULL ||
-         sHasWindow) &&
+         smooth != NULL || sHasWindow) &&
         data == NULL && home == NULL) {
         fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames, --card1, --card2, --state, --media,\n"
-              "--rules, --ratio and --disc with --home or --data.\n\n",
+              "--rules, --ratio, --smooth-battles and --disc with --home or --data.\n\n",
               stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
@@ -475,6 +496,15 @@ int main(int argc, char **argv)
             return EXIT_WRONG_OPTIONS;
         }
         Wide_Select(Wide_FromName(ratio));
+    }
+    if (smooth != NULL && strcmp(smooth, "yes") != 0 && strcmp(smooth, "no") != 0) {
+        fprintf(stderr, "The value %s of --smooth-battles is not correct. Give yes or no.\n", smooth);
+        return EXIT_WRONG_OPTIONS;
+    }
+    /* A compare must ask for the smooth battles, as for the wide picture. */
+    if (smooth != NULL ? strcmp(smooth, "yes") == 0 : sHasWindow && input == NULL && settings.smooth_battles) {
+        Smooth_Start();
+        Window_SetPictureFunction(Smooth_Picture);
     }
     /* First, because the state file and the media file have the name of the disc. */
     if (disc != NULL) {
