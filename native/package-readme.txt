@@ -26,8 +26,8 @@ START THE GAME
 The program has no digital signature, so Windows can show a warning at the
 first start.
 
-To play the two games, open "Configure" and select the second disc. You can
-then select the language on the title page.
+To play the two games, open "Configure" and then "Data", and select the
+second disc. You can then select the language in "Display".
 
 
 CONTROLS
@@ -35,7 +35,9 @@ CONTROLS
 Open "Configure", and then "Controls", to see and change the keys and the
 buttons. F11 changes between the window and the full screen.
 
-Open "Configure", and then "Screen", to select a wide picture for the battles.
+Open "Configure", and then "Display", to select a wide picture for the battles
+and the filter of the picture: Sharp, Smooth or CRT. The CRT filter needs
+Vulkan, which the driver of your graphics card has.
 
 
 YOUR SAVES AND SETTINGS

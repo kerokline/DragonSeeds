@@ -17,10 +17,10 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-# On Windows, 185 tests passed on 2026-12-26. Linux has 4 fewer: card-busy and
+# On Windows, 188 tests passed on 2026-12-26, with window-crt skipped. Linux has 4 fewer: card-busy and
 # card-stop-busy of each disc are for Windows only. media-compare is skipped with no numpy.
 # Raise this number when you add tests. Lower it only when you remove tests.
-MIN_PASSED=178
+MIN_PASSED=182
 
 build=build/native/ci
 cc=${CC:-gcc}

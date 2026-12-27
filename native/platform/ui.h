@@ -60,12 +60,19 @@ void Ui_Progress(int x, int y, int w, double part);
 
 /* The result is 1 in the frame when the player uses it. LABEL is the text, and NAME is the name. */
 int Ui_Button(const char *name, const char *label, int x, int y, int w);
-/* The same, with an arrow that shows that it opens a list, or closes it. */
-int Ui_ListButton(const char *name, const char *label, int x, int y, int w, int isOpen);
-/* 1 in the frame when the player clicked beside all widgets. Call it after the widgets of the page. */
-int Ui_ClickedOutside(void);
+/*
+ * A button with the text LABELS[*value], which opens a list of the COUNT labels. The result is 1 in the
+ * frame when *value changes. While the list is open, it lies over the page, and the other widgets do
+ * nothing. Its rows are widgets, and their names are the labels. LABELS must stay in memory.
+ */
+int Ui_Select(const char *name, const char *const *labels, int count, int x, int y, int w, int *value);
 /* A button that shows which page is open. */
 int Ui_Tab(const char *name, int x, int y, int w, int isOpen);
+/*
+ * A slider for *value, from LEAST to MOST. TEXT shows the value at its right. The left and right keys change it by
+ * STEP, and the mouse moves it. The result is 1 when a change ends, so that the page can save it.
+ */
+int Ui_Slider(const char *name, const char *text, int x, int y, int w, int least, int most, int step, int *value);
 /* The player changes *on. The result is 1 in the frame of a change. */
 int Ui_Check(const char *name, int x, int y, int *on);
 

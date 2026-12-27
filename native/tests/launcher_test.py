@@ -18,6 +18,8 @@ import path_test  # noqa: E402
 
 WORD = path_test.WORD
 LANGUAGES = {"us": "English (US)", "jp": "Japanese (JP)"}
+# The rows of the page "Data". No other text of that page has these words.
+DISCS = {"us": "US disc", "jp": "Japanese disc"}
 OK, FAILED_STEP, WRONG_OPTIONS, STOPPED = 0, 1, 2, 3
 
 
@@ -78,11 +80,22 @@ def language_tests(t, version):
         not {LANGUAGES["us"]}
         not {LANGUAGES["jp"]}
         press Configure
-        see Your disc file: {here}""")
+        see {here}
+        see Add your discs on the page Data.
+        press Language
+        not {there}
+        key Escape
+        press Data
+        see {DISCS[version]}
+        not {DISCS[other]}
+        see The program does not know the disc file.""")
 
     home = t.path("two languages")
     t.write_ready(home, other, version)
     t.steps("the list of the languages", home, f"""
+        see Play
+        not {here}
+        press Configure
         see {here}
         not {there}
         key Down
@@ -90,12 +103,10 @@ def language_tests(t, version):
         key Return
         focus {here}
         see {there}
-        not Configure
         key Escape
         focus Language
-        see Configure
         not {there}
-        click 160 152
+        click 180 43
         see {there}
         click 5 5
         not {there}
@@ -107,21 +118,38 @@ def language_tests(t, version):
         not {there}""")
     t.check("  no settings with no change", not os.path.exists(os.path.join(home, "settings.txt")))
     t.steps("another language", home, f"""
+        press Configure
         press Language
-        press {there}
+        focus {here}
+        key {"Down" if version == "us" else "Up"}
+        focus {there}
+        key Return
         focus Language
         see {there}
         not {here}
+        press Data
+        see {DISCS[version]}
+        see {DISCS[other]}
+        press Display
+        see {there}
+        not {here}
+        press Language
+        press {here}
+        see {here}
+        press Back
         press Configure
-        see Your disc file: {there}""")
+        see {here}
+        press Language
+        press {there}
+        see {there}
+        not Add your discs on the page Data.""")
     t.check("  the settings file", t.settings(home).get("game") == other, t.settings(home))
     t.steps("the language comes back, and its game starts", home, f"""
-        see {there}
         press Play
         wait
         see The game data is not ready
         see it does not know your disc file
-        see {there}
+        see this disc: {DISCS[other]}.
         press Back
         see Play""")
 
@@ -129,13 +157,16 @@ def language_tests(t, version):
     t.write_settings(home, f"disc = old {WORD}.cue\n".encode())
     t.steps("the disc file of an older version", home, f"""
         press Configure
-        see Your disc file: {here}
+        press Data
+        see {DISCS[version]}
         see old {WORD}.cue
-        press Back
+        see The file is not there now.
+        press Display
         press Language
         press {there}
-        press Configure
-        see You have not selected a disc file.""")
+        press Data
+        see old {WORD}.cue
+        see The program does not know the disc file.""")
     have = t.settings(home)
     t.check("  the settings file", have.get("disc." + version) == f"old {WORD}.cue" and "disc" not in have and
             "disc." + other not in have, have)
@@ -153,7 +184,7 @@ def page_tests(t, version):
         key Down
         focus Configure
         key Return
-        see You have not selected a disc file.
+        see Picture filter
         pad Pad right
         focus Controls
         pad Lower
@@ -176,7 +207,11 @@ def page_tests(t, version):
 
     t.steps("mouse", home, """
         click 160 152
-        see Your disc file
+        see Picture filter
+        click 230 17
+        see You have not added a disc.
+        click 180 17
+        see There are no extras yet.
         click 100 17
         see Use the default controls
         click 5 5
@@ -223,17 +258,76 @@ def page_tests(t, version):
         pad L trigger
         press Triangle pad
         key A
-        press Screen
+        press Display
         press Start the game in full screen
+        press Picture shape
         press 16:9
-        press 21:9
+        press Picture shape
+        focus 16:9
+        key Down
+        key Return
+        see 21:9
+        focus Picture shape
+        press Picture filter
+        see Smooth
+        key Escape
+        see Start the game in full screen
+        not Smooth
+        press Picture filter
+        not Options
+        press CRT: an old television
+        press CRT options
+        focus Light trail
+        key Escape
+        focus CRT options
+        key Return
+        see Light trail
+        press Back
         press Use only whole multiples of the picture
         press Rules
         press Use the recommended rules""")
-    want = {"full-screen": "yes", "ratio": "21:9", "whole-multiples": "yes", "rules": "original", "key.cross": "K", "key.circle": "X", "key.l1": "W", "key.r1": "Q", "key.l2": "none",
+    want = {"full-screen": "yes", "ratio": "21:9", "whole-multiples": "yes", "filter": "crt", "rules": "original", "key.cross": "K", "key.circle": "X", "key.l1": "W", "key.r1": "Q", "key.l2": "none",
             "key.start": "Return", "pad.square": "left-trigger", "pad.l2": "west", "pad.triangle": "north"}
     have = t.settings(home)
     t.check("  the settings file", {k: have.get(k) for k in want} == want and not any(k == "game" or k.startswith("disc") for k in have), have)
+    t.check("  the CRT options are the defaults", have.get("crt.trail") == "0.65" and have.get("crt.gamma") == "2.30" and
+            have.get("crt.dark-corners") == "yes" and have.get("crt.mask") == "off", have)
+    t.steps("the CRT options", home, """
+        press Configure
+        press CRT options
+        click 114 40
+        focus Light trail
+        see 0.00
+        key Left
+        see 0.00
+        key Right
+        key Right
+        see 0.10
+        key Down
+        focus Gamma
+        pad Pad right
+        see 2.40
+        click 269 82
+        focus Horizontal blur
+        see 5.00
+        press Screen mask
+        press Color stripes
+        press Dark corners
+        press Ghost picture""")
+    want = {"crt.trail": "0.10", "crt.gamma": "2.40", "crt.color-edges": "0.70", "crt.blur-across": "5.00",
+            "crt.blur-down": "0.00", "crt.mask": "colors", "crt.dark-corners": "no", "crt.ghost": "yes", "filter": "crt"}
+    have = t.settings(home)
+    t.check("  the settings file", {k: have.get(k) for k in want} == want, have)
+    t.steps("the CRT options come back", home, """
+        press Configure
+        press CRT options
+        see 0.10
+        see Color stripes
+        press Default options
+        see 0.65
+        not Color stripes""")
+    have = t.settings(home)
+    t.check("  the default CRT options", have.get("crt.trail") == "0.65" and have.get("crt.ghost") == "no", have)
     t.steps("the settings come back", home, """
         press Configure
         press Controls
@@ -256,9 +350,10 @@ def page_tests(t, version):
         press Configure
         press Controls
         see Left Shift""")
-    for name, data in {"an unknown name": b"key.crosses = Z", "an unknown key": b"key.cross = Zz", "an unknown button": b"pad.cross = up2",
+    for name, data in {"an unknown name": b"key.crosses = Z", "a CRT value that is too large": b"crt.gamma = 9",
+                       "a CRT value that is no number": b"crt.trail = 0.5x", "a wrong mask": b"crt.mask = on", "an unknown key": b"key.cross = Zz", "an unknown button": b"pad.cross = up2",
                        "no value": b"disc", "a wrong word": b"full-screen = maybe", "wrong rules": b"rules = new", "a wrong ratio": b"ratio = 16:8",
-                       "a wrong multiple": b"whole-multiples = 2", "a wrong game": b"game = eu", "a disc of a wrong game": b"disc.eu = a.cue",
+                       "a wrong filter": b"filter = crt2", "a wrong multiple": b"whole-multiples = 2", "a wrong game": b"game = eu", "a disc of a wrong game": b"disc.eu = a.cue",
                        "a long line": b"disc = " + b"a" * 5000}.items():
         t.write_settings(home, b"# One\n" + data + b"\n")
         t.steps(f"settings: {name}", home, "see Play", STOPPED, "The line 2 of the settings file")
@@ -291,26 +386,29 @@ def disc_tests(t, version, disc):
     t.steps("the game after a new version", home, "press Play\nwait\nend")
     with open(ready, encoding="utf-8") as f:
         t.check("  the data is new", len(f.read().strip()) == 40)
-    t.steps("the disc check", home, """
+    t.steps("the disc check", home, f"""
         press Configure
-        press Check disc
+        press Data
+        press Check {version}
         wait
         see Your disc is correct.
         press Back
         not Your disc is correct.""")
-    t.steps("an answer of the dialog during a preparation", home, """
+    t.steps("an answer of the dialog during a preparation", home, f"""
         press Configure
+        press Data
         press Select disc
-        press Check disc
+        press Check {version}
         pick
         see Checking your disc
         wait
         see Your disc is correct.""")
-    t.steps("a preparation that stops", home, """
+    t.steps("a preparation that stops", home, f"""
         press Configure
-        press Check disc
+        press Data
+        press Check {version}
         press Stop
-        see Your disc file""")
+        see {os.path.basename(disc)}""")
     code, output = t.run("--home", home, "--frames", "60")
     t.check("the game with the files of the launcher", code == OK, f"{code} {output}")
     t.write_settings(home, b"disc = a disc that is not there.cue\n")
@@ -327,13 +425,17 @@ def two_disc_tests(t, discs):
         pick {os.path.abspath(discs[first])}
         wait
         see The game data is ready.
-        not {LANGUAGES[first]}
         press Configure
+        press Data
         press Select disc
         pick {os.path.abspath(discs[second])}
         wait
-        see Your disc file: {LANGUAGES[second]}
-        press Back
+        see {os.path.basename(discs[first])}
+        see {os.path.basename(discs[second])}
+        press Check {first}
+        wait
+        see Your disc is correct.
+        press Display
         see {LANGUAGES[second]}""")
     have = t.settings(home)
     t.check("  the settings file", all(have.get("disc." + v) == os.path.abspath(discs[v]) for v in discs) and
@@ -343,8 +445,10 @@ def two_disc_tests(t, discs):
             with open(os.path.join(home, "cache", name, "ready.txt"), "w", encoding="utf-8") as f:
                 f.write("an older version\n")
         t.steps(f"play {version}", home, f"""
+            press Configure
             press Language
             press {LANGUAGES[version]}
+            press Back
             press Play
             wait
             end""")

@@ -12,6 +12,7 @@
 #include <SDL3/SDL_main.h>
 
 #include "controller.h"
+#include "crt.h"
 #include "display.h"
 #include "gpu.h"
 #include "platform.h"
@@ -61,6 +62,7 @@ static SDL_Window *sWindow;
 static SDL_Renderer *sRenderer;
 static SDL_Texture *sTexture;
 static int sTextureWidth, sTextureHeight;
+static int sHasCrt; /* the renderer has the CRT filter */
 static int sSides; /* the more columns at each side of the picture */
 static int sFailures; /* the frames that the program could not show, one after the other */
 static double sNextFrame; /* the time of the next vertical blank. 0: start now */
@@ -178,6 +180,23 @@ static void SetPictureSize(void)
           "set the size of the picture");
 }
 
+/* The CRT filter needs its own renderer. With no such renderer, the game still runs. */
+static bool OpenRenderer(void)
+{
+    sHasCrt = 0;
+    if (sSettings.filter == FILTER_CRT) {
+        sRenderer = Crt_CreateRenderer(sWindow, &sSettings);
+        if (sRenderer != NULL) {
+            sHasCrt = 1;
+            return true;
+        }
+        fprintf(stderr, "The program cannot use the CRT filter: %s. It uses the sharp filter.\n", SDL_GetError());
+        SDL_SetWindowTitle(sWindow, TITLE " (this computer cannot use the CRT filter)");
+    }
+    sRenderer = SDL_CreateRenderer(sWindow, NULL);
+    return sRenderer != NULL;
+}
+
 void Window_UseSettings(const Settings *settings)
 {
     sSettings = *settings;
@@ -201,11 +220,12 @@ void Window_Open(int hasControllers)
     Check(SDL_Init(SDL_INIT_VIDEO | (hasControllers ? SDL_INIT_GAMEPAD : 0)), "start SDL");
     atexit(SDL_Quit);
     scale = StartScale();
-    Check(SDL_CreateWindowAndRenderer(TITLE, ScreenWidth() * scale, SCREEN_LINES * scale,
-                                      SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY |
-                                          (sSettings.full_screen ? SDL_WINDOW_FULLSCREEN : 0),
-                                      &sWindow, &sRenderer),
-          "open the window");
+    /* SDL can make the window again for the renderer, so the player sees it only after that. */
+    sWindow = SDL_CreateWindow(TITLE, ScreenWidth() * scale, SCREEN_LINES * scale,
+                               SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY |
+                                   (sSettings.full_screen ? SDL_WINDOW_FULLSCREEN : 0));
+    Check(sWindow != NULL && OpenRenderer(), "open the window");
+    SDL_ShowWindow(sWindow);
     SetPictureSize();
     Platform_SetStopFunction(ShowStop);
     Platform_SetAskFunction(AskAgain);
@@ -231,10 +251,31 @@ static void DropTexture(void)
 static void ReplaceRenderer(void)
 {
     DropTexture();
+    Crt_Close();
     SDL_DestroyRenderer(sRenderer);
-    sRenderer = SDL_CreateRenderer(sWindow, NULL);
-    Check(sRenderer != NULL, "use the graphics device again");
+    Check(OpenRenderer(), "use the graphics device again");
     SetPictureSize();
+}
+
+static SDL_ScaleMode ScaleMode(void)
+{
+    if (sHasCrt) {
+        return SDL_SCALEMODE_NEAREST; /* the filter makes whole multiples */
+    }
+    return sSettings.filter == FILTER_SMOOTH ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_PIXELART;
+}
+
+/* PLACE is in the units of ScreenWidth. The CRT filter needs its size in pixels of the screen. */
+static bool DrawCrt(const SDL_FRect *place)
+{
+    SDL_FRect screen;
+    float scale;
+
+    if (!SDL_GetRenderLogicalPresentationRect(sRenderer, &screen)) {
+        return false;
+    }
+    scale = screen.w / (float)ScreenWidth();
+    return Crt_Draw(sTexture, sTextureWidth, sTextureHeight, place, place->w * scale, place->h * scale);
 }
 
 /* The result is false if the host cannot draw now. A lost graphics device does this until SDL
@@ -254,7 +295,7 @@ static bool DrawPicture(void)
             DropTexture();
             sTexture = SDL_CreateTexture(sRenderer, SDL_PIXELFORMAT_RGB24, SDL_TEXTUREACCESS_STREAMING, picture.width,
                                          picture.height);
-            if (sTexture == NULL || !SDL_SetTextureScaleMode(sTexture, SDL_SCALEMODE_PIXELART)) {
+            if (sTexture == NULL || !SDL_SetTextureScaleMode(sTexture, ScaleMode())) {
                 return false;
             }
             sTextureWidth = picture.width;
@@ -269,7 +310,7 @@ static bool DrawPicture(void)
         place.h = (float)(display->bottom - display->top);
         place.x = ((float)ScreenWidth() - place.w) / 2;
         place.y = (SCREEN_LINES - place.h) / 2;
-        return SDL_RenderTexture(sRenderer, sTexture, NULL, &place);
+        return sHasCrt ? DrawCrt(&place) : SDL_RenderTexture(sRenderer, sTexture, NULL, &place);
     }
     return true;
 }

@@ -34,14 +34,13 @@
 #define MARGIN 12
 #define PAGE_WIDTH (UI_WIDTH - 2 * MARGIN)
 
-typedef enum { PAGE_TITLE, PAGE_DISC, PAGE_CONTROLS, PAGE_SCREEN, PAGE_RULES, PAGE_CAPTURE, PAGE_PREPARE, PAGE_MESSAGE } Page;
+typedef enum { PAGE_TITLE, PAGE_DISPLAY, PAGE_CRT, PAGE_CONTROLS, PAGE_RULES, PAGE_EXTRAS, PAGE_DATA, PAGE_CAPTURE, PAGE_PREPARE, PAGE_MESSAGE } Page;
 
 static const char *sHome;
 static Settings sSettings;
 static Page sPage;
 static int sGame; /* the game to play: its place in gDiscVersions, or SETTINGS_NONE */
 static int sIsThere[DISC_VERSION_COUNT]; /* the games that the player prepared */
-static int sListIsOpen; /* the list of the languages, on the title page */
 static int sEnd; /* the player leaves, or the game ended */
 
 static char sNote[TEXT_ROOM]; /* a result, on the title page and on the disc page */
@@ -65,6 +64,8 @@ static double sChildPart;
 /* The disc that the preparation checks. The settings get it only if it is correct. */
 static char sNewDisc[SETTINGS_PATH_ROOM];
 static int sPlayAfter;
+static int sKeepsGame; /* a check of a disc in the list does not change the game to play */
+static int sIsMissing[DISC_VERSION_COUNT]; /* the disc file was not there when the page Data opened */
 static Page sPrepareBack;
 
 static FILE *sSteps;
@@ -89,8 +90,19 @@ static void Save(void)
     Settings_Save(&sSettings, sHome);
 }
 
-/* For the player, a game is its language. In the order of gDiscVersions. */
-static const char *const sLanguages[DISC_VERSION_COUNT] = { "English (US)", "Japanese (JP)" };
+/* In the order of gDiscVersions. */
+static const char *const sDiscNames[DISC_VERSION_COUNT] = { "US disc", "Japanese disc" };
+
+/*
+ * The languages that the player can select. DISC is the game that has the language. Now each disc has one
+ * language, so the settings keep only the game. A second language of a disc also needs a key in the settings.
+ */
+static const struct {
+    const char *label;
+    int disc;
+} sLanguages[] = { { "English (US)", 0 }, { "Japanese (JP)", 1 } };
+
+#define LANGUAGE_COUNT ((int)(sizeof sLanguages / sizeof sLanguages[0]))
 
 /* Find the games that are there, and the one to play. The settings have a disc file only after its
    preparation. So a game with a disc file is there, also if a later preparation stopped in the middle. */
@@ -129,8 +141,24 @@ static void ShowStop(const char *message)
     Ui_ErrorDialog("Dragon Seeds stopped", message);
 }
 
+/* Only when the page opens: a drive can be slow. */
+static void FindDiscFiles(void)
+{
+    int i;
+
+    for (i = 0; i < DISC_VERSION_COUNT; i++) {
+        SDL_PathInfo info;
+
+        sIsMissing[i] = sSettings.discs[i][0] != 0 &&
+                        !(SDL_GetPathInfo(sSettings.discs[i], &info) && info.type == SDL_PATHTYPE_FILE);
+    }
+}
+
 static void Open(Page page, const char *widget)
 {
+    if (page == PAGE_DATA) {
+        FindDiscFiles();
+    }
     sPage = page;
     Ui_NewPage(widget);
 }
@@ -294,6 +322,7 @@ static void StartPrepare(const char *disc, int playAfter, Page back)
         Set(sNewDisc, sizeof sNewDisc, "%s", disc);
     }
     sPlayAfter = playAfter;
+    sKeepsGame = 0;
     sPrepareBack = back;
     sNote[0] = 0;
     StartChild(arguments, 0);
@@ -314,7 +343,7 @@ static void StartGame(void)
 static void PrepareEnded(int code)
 {
     const char *name;
-    int i, game;
+    int i, game, play;
 
     if (code != 0) {
         ShowMessage(code == HOME_EXIT_WRONG_DISC ? "You cannot use this disc file" : "The game data is not ready",
@@ -327,7 +356,8 @@ static void PrepareEnded(int code)
         Platform_Stop("The preparation did not tell the game of the disc. This is an error of the program.");
     }
     game = Version_Find(name);
-    if (sSettings.game != game || strcmp(sSettings.discs[game], sNewDisc) != 0) {
+    play = sKeepsGame && sGame != SETTINGS_NONE ? sGame : game;
+    if (sSettings.game != play || strcmp(sSettings.discs[game], sNewDisc) != 0) {
         for (i = 0; i < DISC_VERSION_COUNT; i++) { /* the file can have another disc now */
             if (strcmp(sSettings.discs[i], sNewDisc) == 0) {
                 sSettings.discs[i][0] = 0;
@@ -335,7 +365,7 @@ static void PrepareEnded(int code)
         }
         Set(sSettings.discs[game], sizeof sSettings.discs[game], "%s", sNewDisc);
         sSettings.old_disc[0] = 0;
-        sSettings.game = game;
+        sSettings.game = play;
         Save();
     }
     FindGames();
@@ -360,7 +390,7 @@ static void GameEnded(int code)
         } else {
             Set(sChildMessage, sizeof sChildMessage,
                 "The program must make the game data again, and it does not know your disc file. Select the .cue file "
-                "of this game: %s.", sLanguages[sGame]);
+                "of this disc: %s.", sDiscNames[sGame]);
             ShowMessage("The game data is not ready", sChildMessage, 1, PAGE_TITLE);
         }
         return;
@@ -452,31 +482,35 @@ static void DrawPaper(void)
     Ui_Fill(0, 0, UI_WIDTH, UI_HEIGHT, paper);
 }
 
-/* The list covers the buttons below it, so the page does not have them while it is open. */
+static int LanguagesThere(void)
+{
+    int i, count = 0;
+
+    for (i = 0; i < LANGUAGE_COUNT; i++) {
+        count += sIsThere[sLanguages[i].disc];
+    }
+    return count;
+}
+
+/* The list of the languages whose disc is there. */
 static void LanguageList(int x, int y, int w)
 {
-    int i, closes = Ui_ListButton("Language", sLanguages[sGame], x, y, w, sListIsOpen);
+    static const char *labels[LANGUAGE_COUNT]; /* Ui_Select needs them after this call */
+    int discs[LANGUAGE_COUNT], i, count = 0, now = 0;
 
-    if (!sListIsOpen) {
-        if (closes) {
-            sListIsOpen = 1;
-            Ui_NewPage(sLanguages[sGame]);
-        }
-        return;
-    }
-    for (i = 0; i < DISC_VERSION_COUNT; i++) {
-        if (sIsThere[i] && Ui_Button(sLanguages[i], sLanguages[i], x, y + 15 + i * 13, w)) {
-            closes = 1;
-            if (i != sGame) {
-                sGame = sSettings.game = i;
-                sNote[0] = 0;
-                Save();
+    for (i = 0; i < LANGUAGE_COUNT; i++) {
+        if (sIsThere[sLanguages[i].disc]) {
+            if (sLanguages[i].disc == sGame) {
+                now = count;
             }
+            labels[count] = sLanguages[i].label;
+            discs[count++] = sLanguages[i].disc;
         }
     }
-    if (closes || Ui_Back() || Ui_ClickedOutside()) {
-        sListIsOpen = 0;
-        Ui_NewPage("Language");
+    if (count > 0 && Ui_Select("Language", labels, count, x, y, w, &now)) {
+        sGame = sSettings.game = discs[now];
+        sNote[0] = 0;
+        Save();
     }
 }
 
@@ -485,15 +519,11 @@ static void TitlePage(void)
     static const UiColor bright = { 255, 240, 176 }, deep = { 232, 104, 52 };
     const int w = 124, x = (UI_WIDTH - w) / 2;
     const char *disc = GameDisc();
-    int i, y = 126, games = 0, hasDisc = sGame != SETTINGS_NONE || disc[0] != 0;
+    int y = 126, hasDisc = sGame != SETTINGS_NONE || disc[0] != 0;
 
-    for (i = 0; i < DISC_VERSION_COUNT; i++) {
-        games += sIsThere[i];
-    }
     DrawScene();
     Ui_Banner(36, 4, "DRAGON SEEDS", bright, deep);
     if (Ui_Button("Play", hasDisc ? "Play" : "Select your disc", x, y, w)) {
-        sListIsOpen = 0;
         if (!hasDisc) {
             Ui_PickDisc();
         } else if (sGame == SETTINGS_NONE) { /* the settings of an older version, and no game data */
@@ -505,16 +535,11 @@ static void TitlePage(void)
             return;
         }
     }
-    if (games > 1) {
-        LanguageList(x, y += 19, w);
+    if (Ui_Button("Configure", "Configure", x, y += 19, w)) {
+        Open(PAGE_DISPLAY, NULL);
     }
-    if (!sListIsOpen) {
-        if (Ui_Button("Configure", "Configure", x, y += 19, w)) {
-            Open(PAGE_DISC, NULL);
-        }
-        if (Ui_Button("Exit", "Exit", x, y += 19, w)) {
-            sEnd = 1;
-        }
+    if (Ui_Button("Exit", "Exit", x, y += 19, w)) {
+        sEnd = 1;
     }
     Ui_TextCenter(206, hasDisc ? FileName(disc) : "Select the .cue file of your Dragon Seeds disc.", gUiText);
     if (hasDisc && sNote[0] != 0) {
@@ -528,54 +553,84 @@ static void ConfigureTop(void)
     static const struct {
         const char *name;
         Page page;
-    } tabs[] = { { "Disc", PAGE_DISC }, { "Controls", PAGE_CONTROLS }, { "Screen", PAGE_SCREEN },
-                 { "Rules", PAGE_RULES } };
+    } tabs[] = { { "Display", PAGE_DISPLAY }, { "Controls", PAGE_CONTROLS }, { "Rules", PAGE_RULES },
+                 { "Extras", PAGE_EXTRAS }, { "Data", PAGE_DATA } };
     static const UiColor line = { 84, 98, 122 };
     Page now = sPage;
     size_t i;
 
     DrawPaper();
     for (i = 0; i < sizeof tabs / sizeof tabs[0]; i++) {
-        if (Ui_Tab(tabs[i].name, MARGIN + (int)i * 58, 10, 55, now == tabs[i].page) && now != tabs[i].page) {
+        if (Ui_Tab(tabs[i].name, MARGIN + (int)i * 50, 10, 47, now == tabs[i].page) && now != tabs[i].page) {
             Open(tabs[i].page, tabs[i].name);
         }
     }
-    if (Ui_Button("Back", "Back", UI_WIDTH - MARGIN - 60, 10, 60) || Ui_Back()) {
+    if (Ui_Button("Back", "Back", UI_WIDTH - MARGIN - 42, 10, 42) || Ui_Back()) {
         sNote[0] = 0;
         Open(PAGE_TITLE, "Configure");
     }
     Ui_Fill(MARGIN, 28, PAGE_WIDTH, 1, line);
 }
 
-static void DiscPage(void)
+/* One disc of the list. DISC is empty if the program does not know the file. The result is the y after it. */
+static int DiscRow(int y, const char *label, const char *check, const char *disc, int isMissing)
 {
-    const char *disc = GameDisc();
-    char text[64] = "Your disc file";
-    int y, hasDisc = disc[0] != 0;
+    const int width = PAGE_WIDTH - 98;
+    char folder[SETTINGS_PATH_ROOM];
+
+    Ui_Text(MARGIN, y, width, label, gUiAccent);
+    if (disc[0] == 0) {
+        Ui_Text(MARGIN, y + UI_LINE, PAGE_WIDTH, "The program does not know the disc file. Add the disc again.", gUiError);
+        return y + 2 * UI_LINE + 6;
+    }
+    Ui_Text(MARGIN, y + UI_LINE, width, FileName(disc), gUiText);
+    if (isMissing) {
+        Ui_Text(MARGIN, y + 2 * UI_LINE, PAGE_WIDTH, "The file is not there now. Add the disc again.", gUiError);
+    } else {
+        Set(folder, sizeof folder, "%.*s", (int)(FileName(disc) - disc), disc);
+        Ui_Text(MARGIN, y + 2 * UI_LINE, PAGE_WIDTH, folder, gUiQuiet);
+        if (Ui_Button(check, "Check this disc", UI_WIDTH - MARGIN - 92, y, 92)) {
+            StartPrepare(disc, 0, PAGE_DATA);
+            sKeepsGame = 1;
+        }
+    }
+    return y + 3 * UI_LINE + 6;
+}
+
+static void DataPage(void)
+{
+    char check[32];
+    int i, y = 36, rows = 0;
 
     ConfigureTop();
-    if (sGame != SETTINGS_NONE) {
-        Set(text, sizeof text, "Your disc file: %s", sLanguages[sGame]);
+    for (i = 0; i < DISC_VERSION_COUNT; i++) {
+        if (sIsThere[i]) {
+            Set(check, sizeof check, "Check %s", gDiscVersions[i].name);
+            y = DiscRow(y, sDiscNames[i], check, sSettings.discs[i], sIsMissing[i]);
+            rows++;
+        }
     }
-    Ui_Text(MARGIN, 38, 0, text, gUiQuiet);
-    y = Ui_TextLines(MARGIN, 50, PAGE_WIDTH, hasDisc ? disc : "You have not selected a disc file.", gUiText) + 4;
-    if (Ui_Button("Select disc", hasDisc ? "Select another disc" : "Select your disc", MARGIN, y, 124)) {
+    if (sSettings.old_disc[0] != 0) { /* an older version did not write which game it is */
+        y = DiscRow(y, "Your disc", "Check old", sSettings.old_disc, 0);
+        rows++;
+    }
+    if (rows == 0) {
+        Ui_Text(MARGIN, y, 0, "You have not added a disc.", gUiText);
+        y += UI_LINE + 6;
+    }
+    if (Ui_Button("Select disc", rows == 0 ? "Add your disc" : "Add or replace a disc", MARGIN, y, 124)) {
         Ui_PickDisc();
     }
-    if (hasDisc && Ui_Button("Check disc", "Check this disc", MARGIN + 132, y, 124)) {
-        StartPrepare(disc, 0, PAGE_DISC);
-    }
-    y += 20;
+    y += 18;
     if (sNote[0] != 0) {
         Ui_Text(MARGIN, y, PAGE_WIDTH, sNote, gUiAccent);
     }
-    y += 16;
-    y = Ui_TextLines(MARGIN, y, PAGE_WIDTH,
-                     "You can use the US disc or the Japanese disc. Select its .cue file. The program copies the "
-                     "game files from it one time. The program does not change your disc file. If you select the "
-                     "two discs, one after the other, you can select the language on the title page.", gUiQuiet) + 6;
+    y = Ui_TextLines(MARGIN, y + 13, PAGE_WIDTH,
+                     "Select the .cue file of your disc, US or Japanese. You can add the two. Keep each file: a "
+                     "new version of the program can read it again to make the game data. The program does not change "
+                     "the file.", gUiQuiet) + 4;
     Ui_Text(MARGIN, y, 0, "The folder of your saves and settings", gUiQuiet);
-    Ui_TextLines(MARGIN, y + 12, PAGE_WIDTH, sHome, gUiText);
+    Ui_TextLines(MARGIN, y + 11, PAGE_WIDTH, sHome, gUiText);
 }
 
 static void StartBind(int button, int isPad)
@@ -678,33 +733,103 @@ static void CapturePage(void)
     }
 }
 
-static void ScreenPage(void)
+static void DisplayPage(void)
 {
-    int i, y;
+    static const char *const filters[FILTERS] = {
+        [FILTER_SHARP] = "Sharp: clear pixels",
+        [FILTER_SMOOTH] = "Smooth: soft pixels",
+        [FILTER_CRT] = "CRT: an old television",
+    };
+    static const char *const ratios[WIDE_RATIOS] = {
+        [WIDE_4_3] = "4:3, as the PlayStation",
+        [WIDE_16_10] = "16:10",
+        [WIDE_16_9] = "16:9",
+        [WIDE_21_9] = "21:9",
+    };
+    const int x = 118, w = 140;
+    int y = 36, isChanged;
 
     ConfigureTop();
-    if (Ui_Check("Start the game in full screen", MARGIN, 42, &sSettings.full_screen)) {
+    Ui_Text(MARGIN, y + 4, 0, "Language", gUiText);
+    if (LanguagesThere() > 0) {
+        LanguageList(x, y, w);
+    } else {
+        Ui_Text(x, y + 4, 0, "No disc", gUiQuiet);
+    }
+    y = Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH,
+                     LanguagesThere() < LANGUAGE_COUNT ? "Each disc has one language. Add your discs on the page Data."
+                                                       : "Each disc has one language.", gUiQuiet) + 6;
+    Ui_Text(MARGIN, y + 4, 0, "Picture filter", gUiText);
+    isChanged = Ui_Select("Picture filter", filters, FILTERS, x, y, w, &sSettings.filter);
+    if (sSettings.filter == FILTER_CRT &&
+        Ui_Button("CRT options", "Options", x + w + 4, y, UI_WIDTH - MARGIN - (x + w + 4))) {
+        Open(PAGE_CRT, NULL);
+    }
+    y = Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH, "For the CRT filter, your computer must have Vulkan.", gUiQuiet) + 6;
+    Ui_Text(MARGIN, y + 4, 0, "Picture shape", gUiText);
+    isChanged |= Ui_Select("Picture shape", ratios, WIDE_RATIOS, x, y, w, &sSettings.ratio);
+    y = Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH,
+                     "A wide picture shows more of the arena in a battle. In the town, the persons and the texts "
+                     "go to the edges. Other parts of the game have black sides.", gUiQuiet) + 7;
+    isChanged |= Ui_Check("Use only whole multiples of the picture", MARGIN, y, &sSettings.whole_multiples);
+    y = Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "The picture can then have a black border.", gUiQuiet) + 7;
+    isChanged |= Ui_Check("Start the game in full screen", MARGIN, y, &sSettings.full_screen);
+    Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "F11 changes this during the game.", gUiQuiet);
+    if (isChanged) {
         Save();
     }
-    y = Ui_TextLines(MARGIN, 60, PAGE_WIDTH, "During the game, F11 changes between the window and the full screen.",
-                     gUiQuiet) + 8;
-    Ui_Text(MARGIN, y, 0, "The shape of the picture in a battle", gUiText);
-    y += 13;
-    for (i = 0; i < WIDE_RATIOS; i++) {
-        if (Ui_Tab(Wide_Name(i), MARGIN + i * 58, y, 55, sSettings.ratio == i) && sSettings.ratio != i) {
-            sSettings.ratio = i;
-            Save();
-        }
+}
+
+/* The options of the CRT filter. Display opens this page, so it has no tabs. */
+static void CrtPage(void)
+{
+    static const char *const masks[CRT_MASKS] = {
+        [CRT_MASK_OFF] = "Off",
+        [CRT_MASK_LINES] = "Dark lines",
+        [CRT_MASK_COLORS] = "Color stripes",
+    };
+    const int x = 112;
+    int i, y = 36, isChanged = 0;
+
+    DrawPaper();
+    Ui_Text(MARGIN, 14, 0, "The options of the CRT filter", gUiAccent);
+    Ui_Fill(MARGIN, 28, PAGE_WIDTH, 1, gUiQuiet);
+    for (i = 0; i < CRT_SLIDERS; i++, y += 14) {
+        const SettingsCrtOption *option = &gSettingsCrtOptions[i];
+        char text[16];
+
+        Set(text, sizeof text, "%d.%02d", sSettings.crt[i] / 100, sSettings.crt[i] % 100);
+        Ui_Text(MARGIN, y + 1, 0, option->label, gUiText);
+        isChanged |= Ui_Slider(option->label, text, x, y, 160, option->least, option->most, option->step,
+                               &sSettings.crt[i]);
     }
-    y = Ui_TextLines(MARGIN, y + 20, PAGE_WIDTH,
-                     "The game has 4:3. A wide picture shows more of the arena at the left and at the right. Most other "
-                     "parts of the game keep 4:3, with black sides.", gUiQuiet) + 8;
-    if (Ui_Check("Use only whole multiples of the picture", MARGIN, y, &sSettings.whole_multiples)) {
+    y += 2;
+    Ui_Text(MARGIN, y + 4, 0, "Screen mask", gUiText);
+    isChanged |= Ui_Select("Screen mask", masks, CRT_MASKS, x, y, 110, &sSettings.crt_mask);
+    y += 22;
+    for (i = CRT_SLIDERS; i < CRT_OPTIONS; i++) {
+        int place = i - CRT_SLIDERS;
+
+        isChanged |= Ui_Check(gSettingsCrtOptions[i].label, MARGIN + place % 2 * 150, y + place / 2 * 14, &sSettings.crt[i]);
+    }
+    y = Ui_TextLines(MARGIN, y + 4 * 14 + 2, PAGE_WIDTH,
+                     "Gamma has an effect only with natural colors. A change starts with the next game.", gUiQuiet) + 4;
+    if (Ui_Button("Default options", "Use the default options", MARGIN, y, 140)) {
+        Settings_SetDefaultCrt(&sSettings);
+        isChanged = 1;
+    }
+    if (isChanged) {
         Save();
     }
-    Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH,
-                 "Each pixel of the game then has the same size, and the picture can have a black border. Without it, "
-                 "the picture fills the window.", gUiQuiet);
+    if (Ui_Button("Back", "Back", UI_WIDTH - MARGIN - 60, y, 60) || Ui_Back()) {
+        Open(PAGE_DISPLAY, "CRT options");
+    }
+}
+
+static void ExtrasPage(void)
+{
+    ConfigureTop();
+    Ui_TextCenter(110, "There are no extras yet.", gUiQuiet);
 }
 
 static void RulesPage(void)
@@ -764,10 +889,12 @@ static void DrawPage(void)
 {
     switch (sPage) {
     case PAGE_TITLE: TitlePage(); break;
-    case PAGE_DISC: DiscPage(); break;
+    case PAGE_DISPLAY: DisplayPage(); break;
+    case PAGE_CRT: CrtPage(); break;
     case PAGE_CONTROLS: ControlsPage(); break;
-    case PAGE_SCREEN: ScreenPage(); break;
     case PAGE_RULES: RulesPage(); break;
+    case PAGE_EXTRAS: ExtrasPage(); break;
+    case PAGE_DATA: DataPage(); break;
     case PAGE_CAPTURE: CapturePage(); break;
     case PAGE_PREPARE: PreparePage(); break;
     case PAGE_MESSAGE: MessagePage(); break;

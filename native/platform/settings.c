@@ -3,6 +3,7 @@
 
 #include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <SDL3/SDL.h>
@@ -59,6 +60,32 @@ static const struct {
     { SETTINGS_NONE, "none", "none" },
 };
 
+/*
+ * The ranges are those of CRT-SatPixie. The defaults are those of the preset, with the two changes of the
+ * owner's BoF3 PC port: no cut of the edges, because the game has texts there, and dark corners for the full
+ * picture and not for 4:3.
+ */
+const SettingsCrtOption gSettingsCrtOptions[CRT_OPTIONS] = {
+    [CRT_TRAIL] = { "trail", "Light trail", 0, 100, 5, 65 },
+    [CRT_GAMMA] = { "gamma", "Gamma", 180, 260, 10, 230 },
+    [CRT_COLOR_EDGES] = { "color-edges", "Color edges", 0, 500, 10, 70 },
+    [CRT_BLUR_ACROSS] = { "blur-across", "Horizontal blur", 0, 500, 25, 0 },
+    [CRT_BLUR_DOWN] = { "blur-down", "Vertical blur", 0, 500, 25, 0 },
+    [CRT_NATURAL_COLORS] = { "natural-colors", "Natural colors", 0, 1, 1, 1 },
+    [CRT_ROLLING_LINES] = { "rolling-lines", "Rolling scan lines", 0, 1, 1, 1 },
+    [CRT_DARK_CORNERS] = { "dark-corners", "Dark corners", 0, 1, 1, 1 },
+    [CRT_DARK_CORNERS_4_3] = { "dark-corners-4-3", "Dark corners of 4:3", 0, 1, 1, 0 },
+    [CRT_GHOST] = { "ghost", "Ghost picture", 0, 1, 1, 0 },
+    [CRT_WAVE] = { "wave", "Moving wave", 0, 1, 1, 0 },
+    [CRT_CUT_EDGES] = { "cut-edges", "Cut the edges", 0, 1, 1, 0 },
+};
+
+/* In the order of CRT_MASK_OFF and so on. */
+static const char *const sMasks[CRT_MASKS] = { "off", "lines", "colors" };
+
+/* In the order of FILTER_SHARP and so on. */
+static const char *const sFilters[FILTERS] = { "sharp", "smooth", "crt" };
+
 void Settings_SetDefaultControls(Settings *settings)
 {
     int i;
@@ -69,12 +96,24 @@ void Settings_SetDefaultControls(Settings *settings)
     }
 }
 
+void Settings_SetDefaultCrt(Settings *settings)
+{
+    int i;
+
+    for (i = 0; i < CRT_OPTIONS; i++) {
+        settings->crt[i] = gSettingsCrtOptions[i].value;
+    }
+    settings->crt_mask = CRT_MASK_OFF;
+}
+
 void Settings_SetDefaults(Settings *settings)
 {
     memset(settings, 0, sizeof *settings);
     settings->game = SETTINGS_NONE;
     settings->rules = RULES_RECOMMENDED;
     settings->ratio = WIDE_4_3;
+    settings->filter = FILTER_SHARP;
+    Settings_SetDefaultCrt(settings);
     Settings_SetDefaultControls(settings);
 }
 
@@ -139,6 +178,45 @@ static int SetPath(char *path, const char *value)
     return snprintf(path, SETTINGS_PATH_ROOM, "%s", value) < SETTINGS_PATH_ROOM;
 }
 
+static int SetChoice(int *choice, const char *const *names, int count, const char *value)
+{
+    for (*choice = 0; *choice < count; (*choice)++) {
+        if (strcmp(names[*choice], value) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int SetCrtOption(Settings *settings, const char *name, const char *value)
+{
+    int i;
+
+    if (strcmp(name, "mask") == 0) {
+        return SetChoice(&settings->crt_mask, sMasks, CRT_MASKS, value);
+    }
+    for (i = 0; i < CRT_OPTIONS; i++) {
+        const SettingsCrtOption *option = &gSettingsCrtOptions[i];
+        double number;
+        char *end;
+
+        if (strcmp(option->name, name) != 0) {
+            continue;
+        }
+        if (i >= CRT_SLIDERS) {
+            settings->crt[i] = strcmp(value, "yes") == 0;
+            return settings->crt[i] || strcmp(value, "no") == 0;
+        }
+        number = strtod(value, &end) * 100;
+        if (end == value || *end != 0 || !(number > option->least - 0.5 && number < option->most + 0.5)) {
+            return 0;
+        }
+        settings->crt[i] = (int)(number + 0.5);
+        return 1;
+    }
+    return 0;
+}
+
 static int SetValue(Settings *settings, const char *name, const char *value)
 {
     int i, isKey = strncmp(name, "key.", 4) == 0;
@@ -161,6 +239,12 @@ static int SetValue(Settings *settings, const char *name, const char *value)
     if (strcmp(name, "whole-multiples") == 0) {
         settings->whole_multiples = strcmp(value, "yes") == 0;
         return settings->whole_multiples || strcmp(value, "no") == 0;
+    }
+    if (strcmp(name, "filter") == 0) {
+        return SetChoice(&settings->filter, sFilters, FILTERS, value);
+    }
+    if (strncmp(name, "crt.", 4) == 0) {
+        return SetCrtOption(settings, name + 4, value);
     }
     if (strcmp(name, "ratio") == 0) {
         settings->ratio = Wide_FromName(value);
@@ -279,6 +363,15 @@ void Settings_Save(const Settings *settings, const char *home)
     fprintf(file, "full-screen = %s\n", settings->full_screen ? "yes" : "no");
     fprintf(file, "ratio = %s\n", Wide_Name(settings->ratio));
     fprintf(file, "whole-multiples = %s\n", settings->whole_multiples ? "yes" : "no");
+    fprintf(file, "filter = %s\n", sFilters[settings->filter]);
+    for (i = 0; i < CRT_OPTIONS; i++) {
+        if (i < CRT_SLIDERS) {
+            fprintf(file, "crt.%s = %d.%02d\n", gSettingsCrtOptions[i].name, settings->crt[i] / 100, settings->crt[i] % 100);
+        } else {
+            fprintf(file, "crt.%s = %s\n", gSettingsCrtOptions[i].name, settings->crt[i] ? "yes" : "no");
+        }
+    }
+    fprintf(file, "crt.mask = %s\n", sMasks[settings->crt_mask]);
     fprintf(file, "rules = %s\n", Rules_Name(settings->rules));
     for (i = 0; i < SETTINGS_BUTTONS; i++) {
         const char *key = Settings_KeyName(settings->keys[i]);
