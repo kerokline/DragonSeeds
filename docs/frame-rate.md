@@ -155,6 +155,8 @@ The original pictures have it too. In 157 pictures it comes and goes 16 times, w
 **Not done.** The pictures of an animated texture change 30 times a second. The numbers do not move: the life, the
 damage and the time only change their value, so there is nothing between two of them.
 
+The plan for the 2D scenes is in [`picture-pilots.md`](picture-pilots.md), "B. Smooth slides".
+
 ## Do before a change to the picture
 
 The smooth battles above keep the box and the old picture of the evade as they are, so they do not need item 1.

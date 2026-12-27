@@ -88,3 +88,23 @@ and the self-test of the text codec in `checks`.
 - **Source:** **on hold (owner, 2026-12-25).** Each disc has its own pictures, tied to its
   localization. That works for the two languages.
 - **Look again:** when something new must be drawn, or when we add a language.
+
+### Textures with the correct perspective
+
+- **Idea:** the PS1 bends a texture on a large triangle, because it does not use the depth of
+  the points. Keep the depth and draw the texture correctly, as an option.
+- **Value:** not known. The floor of the arena is probably the best place to see it (**guess**).
+- **Cost:** medium. The depth can go with the fractions of the points.
+- **Depends on:** step A2 of [`picture-pilots.md`](picture-pilots.md).
+- **Source:** the owner's question about a larger picture, 2026-12-27.
+- **Look again:** after step A2.
+
+### Draw the larger picture with the graphics card
+
+- **Idea:** draw the second picture on the graphics card in place of the CPU.
+- **Value:** higher scales, for example 4x and more.
+- **Cost:** high. The mix modes and the copies in the VRAM must work there too.
+- **Depends on:** the measured time of step A1 and the record of step D1 of
+  [`picture-pilots.md`](picture-pilots.md). Its part "The graphics card" has the two levels.
+- **Source:** the owner's question about a larger picture, 2026-12-27.
+- **Look again:** if 2x is too slow on the CPU, or if the owner wants more than 2x.
