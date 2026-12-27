@@ -1,5 +1,6 @@
 #include "vs.h"
 #include "gte.h"
+#include "smooth.h"
 
 /* 10 bytes. */
 typedef struct {
@@ -212,6 +213,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
         e = &gShotLargeMeshes[n];
+        SMOOTH_PLACE(36 + 64 * gShotReturning[i], i, 0);
         Fx_DrawMeshFlat(*e->pn, e->v, *e->pt, e->tri, e->tp[idx], *e->pq, e->quad, MESH_QP(e, idx), s3,
                       s3, s3);
         if (n < 3) {
@@ -237,6 +239,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
             z = z >> 6;
             if ((u32)z < 0x400) {
                 addPrim(&gOt1[gActiveBuffer].org[z], p);
+                SMOOTH_PART(p, 900, 0);
                 
             }
         }
@@ -261,6 +264,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         } else {
             hh = len - r - 600;
         }
+        SMOOTH_PLACE(37 + 64 * gShotReturning[i], i, 0);
         Fx_DrawBeamMesh(gShotBeamVertCount, gShotBeamVerts, gShotBeamTriCount, gShotBeamTris, gShotBeamTriPrims[idx], gShotBeamQuadCount,
                       gShotBeamQuads, gShotBeamQuadPrims[idx], s4, s4, s4, hh, 0);
     }
@@ -289,6 +293,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         GsGetLw(obj->coord2, &lw);
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
+        SMOOTH_PLACE(38 + 64 * gShotReturning[i], i, 0);
         Fx_DrawMeshFlat(gShotStormBallVertCount, gShotStormBallVerts, gShotStormBallTriCount, gShotStormBallTris, gShotStormBallTriPrims[idx], gShotStormBallQuadCount,
                       gShotStormBallQuads, gShotStormBallQuadPrims[idx], s4, s4, s4);
     }
@@ -306,6 +311,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
         col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
+        SMOOTH_PLACE(39 + 64 * gShotReturning[i], i, 0);
         Fx_DrawRing8(gShotSmallRingVerts, gShotSmallRingPrims[idx], col);
     }
     if (n >= 3 && n < 5) {
@@ -334,6 +340,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
         GsSetLsMatrix(&lw);
         if (n == 3) {
             col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
+            SMOOTH_PLACE(40 + 64 * gShotReturning[i], i, 0);
             Fx_DrawRing16(gShotFireLargeRingVerts1, gShotLargeRingPrims1[idx], col);
             m118.t[0] = pos->vx + trB.vx;
             m118.t[1] = pos->vy + trB.vy;
@@ -343,6 +350,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
             GsGetLw(obj->coord2, &lw);
             GsGetLs(obj->coord2, &lw);
             GsSetLsMatrix(&lw);
+            SMOOTH_PLACE(41 + 64 * gShotReturning[i], i, 0);
             Fx_DrawRing8(gShotFireLargeRingVerts2, gShotLargeRingPrims2[idx], col);
             m118.t[0] = pos->vx + trC.vx;
             m118.t[1] = pos->vy + trC.vy;
@@ -352,15 +360,19 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
             GsGetLw(obj->coord2, &lw);
             GsGetLs(obj->coord2, &lw);
             GsSetLsMatrix(&lw);
+            SMOOTH_PLACE(42 + 64 * gShotReturning[i], i, 0);
             Fx_DrawRing8(gShotFireLargeRingVerts3, gShotLargeRingPrims3[idx], col);
         } else {
             col = 0x2E000000 | ((s16)s4 << 16) | ((s16)s4 << 8) | (s16)s4;
+            SMOOTH_PLACE(40 + 64 * gShotReturning[i], i, 0);
             Fx_DrawRing8(gShotAquaLargeRingVerts1, gShotLargeRingPrims1[idx], col);
+            SMOOTH_PLACE(41 + 64 * gShotReturning[i], i, 0);
             Fx_DrawRing8(gShotAquaLargeRingVerts2, gShotLargeRingPrims2[idx], col);
         }
     }
 
     /* Ring parts (loop 1). */
+    SMOOTH_PLACE(43 + 64 * gShotReturning[i], i, 0);
     if (gShotStormPartCounts[n] != 0) {
         cnt = gShotStormPartCounts[n];
         if (n == 2) {
@@ -417,6 +429,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
                 z = (sz0 * 3 + sz1) / 256;
                 if ((u32)z < 0x400) {
                     addPrim(&gOt1[gActiveBuffer].org[z], p);
+                    SMOOTH_PART(p, j, t1);
                     
                 }
             }
@@ -424,6 +437,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
     }
 
     /* Parts (loop 2). */
+    SMOOTH_PLACE(44 + 64 * gShotReturning[i], i, 0);
     if (n - 6 < 2U || (n == 8 && gShotFrame[i] < 36)) {
         s16 st2;
 
@@ -532,6 +546,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
                 }
                 if ((u32)z < 0x400) {
                     addPrim(&gOt1[gActiveBuffer].org[z], p);
+                    SMOOTH_PART(p, j, sx);
                     
                 }
             }
@@ -569,6 +584,7 @@ void Fx_DrawShotLarge(s32 i, s32 k, s32 n) {
                     s32 w0 = gShotLargeRingColors[n][0] * (t3 - w) / t3;
                     col = 0x2E000000 | (w2 << 16) | (w1 << 8) | w0;
                 }
+                SMOOTH_PLACE(45 + j + 64 * gShotReturning[i], i, w);
                 Fx_DrawRing16(gShotRingVerts, (u8 *)gShotRingPrims[idx] + j * 640, col);
             }
         }

@@ -1,4 +1,5 @@
 #include "vs.h"
+#include "smooth.h"
 
 void Tex_SetSprite(s32 arg0, GsSPRITE *arg1, s32 arg2, s32 arg3);
 void GsSortFastSprite(GsSPRITE *arg0, GsOT *arg1, s32 arg2);
@@ -27,6 +28,7 @@ void Hud_Draw(void) {
     if (!(gBattleFlags & 0x80)) {
         return;
     }
+    SMOOTH_PLACE(1000, 0, 0);
     Tex_SetSprite(0, &gSprites[0], 1, 0);
     gSprites[0].u = 0;
     gSprites[0].x = -0x20;
@@ -47,6 +49,7 @@ void Hud_Draw(void) {
         gSprites[0].r = (u32)(rsin(ANG_HI) + 0x1000) >> 6;
         gSprites[0].g = (u32)(rsin(ANG_HI) + 0x1000) >> 6;
         gSprites[0].b = (u32)(rsin(ANG_HI) + 0x1000) >> 6;
+        SMOOTH_SPRITE(&gSprites[0], 0, 0);
         GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 2);
     }
     Tex_SetSprite(0, &gSprites[0], 1, 1);
@@ -61,9 +64,11 @@ void Hud_Draw(void) {
     gSprites[0].g = (u32)(rsin(ANG_HI) + 0x1000) >> 6;
     gSprites[0].b = (u32)(rsin(ANG_HI) + 0x1000) >> 6;
     gSprites[0].cy += 4;
+    SMOOTH_SPRITE(&gSprites[0], 1, 0);
     GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
     gSprites[0].x = (gRangeMarkOrbits[gBattleState[2]][1] * rsin(gBattleState[16] + 0x800) >> 12) - 8;
     gSprites[0].y = (gRangeMarkOrbits[gBattleState[2]][0] * rcos(gBattleState[16] + 0x800) >> 12) - 0x5C;
+    SMOOTH_SPRITE(&gSprites[0], 2, 0);
     GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
     gBattleState[16] = (gBattleState[16] + 0xB00040) & 0xFFF0FFF;
     Tex_SetSprite(SPR_GAUGE, &gSprites[0], 1, 0);
@@ -172,6 +177,7 @@ void Hud_Draw(void) {
             gSprites[0].x = gSprites[0].w - 0x92;
             gSprites[0].w = gPendingDamage[0];
             gSprites[0].v += 8;
+            SMOOTH_BAR(&gSprites[0], 3, -gPendingDamage[0]);
             GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
         }
         if (gFighterStats[0].unk34 > 0) {
@@ -207,6 +213,7 @@ void Hud_Draw(void) {
             gSprites[0].x = gSprites[0].x - gPendingDamage[1];
             gSprites[0].w = gPendingDamage[1];
             gSprites[0].v += 8;
+            SMOOTH_BAR(&gSprites[0], 4, -gPendingDamage[1]);
             GsSortFastSprite(&gSprites[0], &gOt0[gActiveBuffer], 1);
         }
         if (gFighterStats[1].unk34 > 0) {

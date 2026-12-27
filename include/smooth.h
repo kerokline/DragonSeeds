@@ -9,8 +9,19 @@
  *   SMOOTH_FRAME(gNormalSpeed != 0);         a picture of the battle starts. Not 0: the game clears it
  *   SMOOTH_ARENA(Battle_DrawArena);          call this function, which draws a part of the arena
  *   SMOOTH_FIGHTER(1); ... SMOOTH_FIGHTER(0);   the models between the two are a fighter
+ *   SMOOTH_MODEL(1); ... SMOOTH_MODEL(0);       the models between the two are an effect
+ *   SMOOTH_PLACE(effect, fighter, age);         the parts that come next are of this effect of this fighter
+ *   SMOOTH_PART(packet, number, age);           PACKET is the part NUMBER of the effect
+ *   SMOOTH_POLY(number, age);                   the same for the packet that the next GsSortPoly or GsSortBoxFill makes
+ *   SMOOTH_SPRITE(sprite, number, age);         the same for the next GsSortSprite or GsSortFastSprite of SPRITE
+ *   SMOOTH_BAR(sprite, number, age);            the same for a bar: its ends can be at a part of a column
  *
- * All other parts (the effects, the numbers and the bars) stay as the game drew them.
+ * A part moves from its place in the picture before if that picture has the same effect, fighter and number,
+ * and no age is smaller now. So an age is a count that starts again when the game uses a part again. Give 0
+ * if the game does not do that. For the sparks of a strike it is the light with a minus sign: a spark only
+ * goes darker, and it is brighter when the game uses it again (data of the US disc). The steps 12 and 13 of
+ * the small aqua and storm shots are in the row of the next part, so they have another number. For the bar of
+ * a hit it is the length with a minus sign: the bar only goes shorter. All other parts stay as the game drew them.
  *
  * PS1 build (PSX): SMOOTH_ARENA is only the call, and the others are nothing. So the retail code stays.
  *
@@ -20,6 +31,12 @@
 #define SMOOTH_FRAME(isCleared)
 #define SMOOTH_ARENA(function) function()
 #define SMOOTH_FIGHTER(isOn)
+#define SMOOTH_MODEL(isOn)
+#define SMOOTH_PLACE(effect, fighter, age)
+#define SMOOTH_PART(packet, number, age)
+#define SMOOTH_POLY(number, age)
+#define SMOOTH_SPRITE(sprite, number, age)
+#define SMOOTH_BAR(sprite, number, age)
 #else
 /* The objects of the game that move the arena. */
 typedef struct {
@@ -31,10 +48,21 @@ typedef struct {
 
 void Smooth_Frame(int isCleared);
 void Smooth_DrawArena(void (*draw)(void), const SmoothArena *arena);
-void Smooth_Fighter(int isOn);
+void Smooth_Models(int isOn, int isEffect);
+void Smooth_Place(int effect, int fighter, int age);
+/* Null for PACKET: the next packet of the library. */
+void Smooth_Part(void *packet, int number, int age);
+/* The next packet of the library. A sprite with no width or no height has none. */
+void Smooth_Sprite(const GsSPRITE *sprite, int number, int age, int isBar);
 
 #define SMOOTH_FRAME(isCleared) Smooth_Frame(isCleared)
-#define SMOOTH_FIGHTER(isOn) Smooth_Fighter(isOn)
+#define SMOOTH_FIGHTER(isOn) Smooth_Models(isOn, 0)
+#define SMOOTH_MODEL(isOn) Smooth_Models(isOn, 1)
+#define SMOOTH_PLACE(effect, fighter, age) Smooth_Place(effect, fighter, age)
+#define SMOOTH_PART(packet, number, age) Smooth_Part(packet, number, age)
+#define SMOOTH_POLY(number, age) Smooth_Part((void *)0, number, age)
+#define SMOOTH_SPRITE(sprite, number, age) Smooth_Sprite(sprite, number, age, 0)
+#define SMOOTH_BAR(sprite, number, age) Smooth_Sprite(sprite, number, age, 1)
 #define SMOOTH_ARENA(function)                                                        \
     do {                                                                              \
         SmoothArena arena = { &gBattleState[5], &gBattleState[10],                    \

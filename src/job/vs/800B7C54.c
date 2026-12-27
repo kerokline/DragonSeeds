@@ -1,5 +1,6 @@
 #include "vs.h"
 #include "gte.h"
+#include "smooth.h"
 
 s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);
@@ -95,6 +96,7 @@ void Fx_DrawVirtualRing(void) {
         z = (sz[0] * 3 + sz[1]) >> 8;
         ok = (u32)z < 0x400;
         if (ok) {
+            SMOOTH_POLY(i, 0);
             GsSortPoly(&gt4, &gOt1[gActiveBuffer], z);
         }
         sv[0].vy = sv[1].vy = 0;
@@ -105,6 +107,7 @@ void Fx_DrawVirtualRing(void) {
         gte_rtps();
         gte_stsxy(&gt4.x1);
         if (ok) {
+            SMOOTH_POLY(10 + i, 0);
             GsSortPoly(&gt4, &gOt1[gActiveBuffer], z);
         }
         if (B7C54_RUNNING) {
@@ -143,6 +146,7 @@ void Fx_DrawVirtualRing(void) {
             *(s32 *)&ft3.x1 = *(s32 *)((u8 *)sxy + i * 4 + 8);
         }
         *(s32 *)&ft3.x2 = sxy[0];
+        SMOOTH_POLY(20 + i, 0);
         GsSortPoly(&ft3, &gOt1[gActiveBuffer], z);
     }
 }

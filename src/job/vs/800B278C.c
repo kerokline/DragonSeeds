@@ -1,5 +1,6 @@
 #include "vs.h"
 #include "gte.h"
+#include "smooth.h"
 
 /* The 10-word primitive of Fx_DrawRing8 and Fx_DrawRing16. */
 typedef struct {
@@ -170,8 +171,10 @@ void Fx_DrawChargeAqua10(s32 arg0) {
         GsGetLw(obj->coord2, &lw);
         GsGetLs(obj->coord2, &lw);
         GsSetLsMatrix(&lw);
+        SMOOTH_PLACE(31 + i, arg0, ku);
         Fx_DrawRing16(gChargeAquaRingVerts, (Prim10 *)&gChargeAquaRingPrims[idx][i * 16], col);
     }
+    SMOOTH_PLACE(33, arg0, 0);
     for (i = 0; i < 10; i++) {
         n = i;
         d = gFxChargeTimer[arg0] - gChargeAquaUprightParts[i].unk0;
@@ -233,6 +236,7 @@ void Fx_DrawChargeAqua10(s32 arg0) {
             if ((u32)z < 0x400) {
                 setaddr(&gChargeAquaUprightPrims[idx][n], getaddr(&gOt1[gActiveBuffer].org[z]));
                 setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&gChargeAquaUprightPrims[idx][n]));
+                SMOOTH_PART(&gChargeAquaUprightPrims[idx][n], n, d);
             }
         }
     }

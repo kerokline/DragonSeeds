@@ -1,5 +1,6 @@
 #include "vs.h"
 #include "gte.h"
+#include "smooth.h"
 
 typedef struct {
     u32 addr : 24;
@@ -50,6 +51,7 @@ void Fx_DrawRing8(SVECTOR *arg0, POLY_FT4 *arg1, s32 arg2) {
         if ((u32)n < 0x400) {
             ot = &gOt1[gActiveBuffer];
             addPrim(&ot->org[n], p);
+            SMOOTH_PART(p, i, 0);
         }
     }
 }

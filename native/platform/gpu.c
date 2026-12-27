@@ -798,6 +798,24 @@ void Gpu_PutBack(void)
     sListener = sSaved.listener;
 }
 
+void Gpu_MixColumn(int x, int y, int height, int from, double part)
+{
+    int move = Signed11(sOffset), line, shift;
+
+    y += Signed11(sOffset >> 11);
+    for (line = y; line < y + height; line++) {
+        unsigned short *place = DrawPlace(x + move, line);
+        unsigned int old = *place, other = *DrawPlace(from + move, line), pixel = old & 0x8000;
+
+        for (shift = 0; shift < 15; shift += 5) {
+            double a = old >> shift & 0x1F, b = other >> shift & 0x1F;
+
+            pixel |= (unsigned int)(a + (b - a) * part + 0.5) << shift;
+        }
+        *place = (unsigned short)pixel;
+    }
+}
+
 void Gpu_SetListener(GpuListener listener)
 {
     sListener = listener;

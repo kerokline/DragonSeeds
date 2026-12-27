@@ -1,5 +1,6 @@
 #include "vs.h"
 #include "gte.h"
+#include "smooth.h"
 
 typedef struct {
     unsigned addr : 24;
@@ -176,6 +177,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
             if ((u32)z < 0x400) {
                 setaddr(&gChargeStormArcPrims[idx][i + base], getaddr(&gOt1[gActiveBuffer].org[z]));
                 setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&gChargeStormArcPrims[idx][i + base]));
+                SMOOTH_PART(&gChargeStormArcPrims[idx][i + base], k * 8 + i, d);
             }
         }
     }
@@ -249,6 +251,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
         if ((u32)z < 0x400) {
             setaddr(p, getaddr(&gOt1[gActiveBuffer].org[z]));
             setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(p));
+            SMOOTH_PART(p, 100 + k, 0);
         }
     }
     for (i = 0; i < 2; i++) {
@@ -281,6 +284,7 @@ void Fx_DrawChargeStorm10(s32 arg0) {
             GsGetLw(obj->coord2, &lw);
             GsGetLs(obj->coord2, &lw);
             GsSetLsMatrix(&lw);
+            SMOOTH_PLACE(34 + i, arg0, d);
             Fx_DrawRing8(gChargeStormRingVerts, &gChargeStormRingPrims[idx][i * 8], col);
         }
     }

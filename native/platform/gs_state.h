@@ -42,8 +42,8 @@ void Gs_MoveDrawing(int columns);
 /* A function that runs at the end of each GsSwapDispBuff. Null removes it. */
 void Gs_SetSwapListener(void (*listener)(void));
 
-/* A function that runs after each GsDrawOt (smooth_battle.c). Null removes it. */
-void Gs_SetDrawListener(void (*listener)(const GsOT *table));
+/* Functions that run before and after each GsDrawOt (smooth_battle.c). Null removes them. */
+void Gs_SetDrawListeners(void (*before)(void), void (*after)(const GsOT *table));
 
 /* A function that runs before each GsSortObject4 (smooth_battle.c). Null removes it. */
 void Gs_SetObjectListener(void (*listener)(const GsDOBJ2 *object, GsOT *table, int shift));

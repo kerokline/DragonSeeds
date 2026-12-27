@@ -1,10 +1,12 @@
 /*
  * The smooth battles (native/platform/smooth_battle.h, and include/smooth.h for the game C).
  *
- * For each picture, this file records the camera, the place of each model of the two fighters, and
- * the numbers that move the arena. After the game drew the picture, it takes the packets of these
- * parts out of the list, draws the parts again halfway from the picture before, and puts the new
- * packets at the same places of the list.
+ * For each picture, this file records the camera, the place of each model of the fighters and the effects,
+ * the packet of each part of an effect, and the numbers that move the arena. After the game drew the
+ * picture, it takes the packets of the models and the arena out of the list, draws these again halfway
+ * from the picture before, and puts the new packets at the same places of the list. A part of an effect
+ * keeps its packet: only the corners and the colors change, to those halfway. The bar of a hit and the
+ * boxes of the flash and the fade are parts too.
  */
 #include <math.h>
 #include <stdlib.h>
@@ -35,6 +37,9 @@ void Psx_GsSortObject4(GsDOBJ2 *object, GsOT *table, int shift, u32 *work);
 #define JUMP_DISTANCE 1500.0
 
 #define MODELS_MAX 256
+#define PARTS_MAX 4096
+#define PART_WORDS_MAX 13 /* of a POLY_GT4 */
+#define BETWEEN_MAX 2
 #define RANGES_MAX 64
 #define ARENA_PARTS_MAX 4
 #define PACKET_BYTES 0x20000 /* gPacketAreas has 0x14820 for all of a picture */
@@ -42,11 +47,21 @@ void Psx_GsSortObject4(GsDOBJ2 *object, GsOT *table, int shift, u32 *work);
 
 typedef struct {
     const GsDOBJ2 *key;
+    int isEffect; /* an effect uses the objects of the fighter again */
     GsDOBJ2 object;
     MATRIX world;
     GsOT *table;
     int shift;
 } Model;
+
+/* A packet of an effect, a sprite or a box. */
+typedef struct {
+    int effect, fighter, number;
+    int placeAge, age;
+    int isBar;
+    unsigned int *packet;
+    unsigned int words[PART_WORDS_MAX];
+} Part;
 
 typedef struct {
     int yaw, target[2], scroll[2];
@@ -54,12 +69,15 @@ typedef struct {
 } ArenaPlace;
 
 typedef struct {
-    int isGood; /* the game cleared this picture, and it drew a battle in it */
+    int isGood;    /* the game drew a battle in this picture */
+    int isCleared; /* 0 in an evade: the game draws on an old picture */
     int buffer;
     GsState gs;
     int control[GTE_CONTROL_COUNT];
     Model models[MODELS_MAX];
     int modelCount;
+    Part effects[PARTS_MAX];
+    int effectCount;
     void (*parts[ARENA_PARTS_MAX])(void);
     int partCount;
     SmoothArena arena;
@@ -73,11 +91,17 @@ typedef struct {
 
 static Record sRecords[2];
 static Record *sNow = &sRecords[0], *sBefore = &sRecords[1];
-static const u8 *sFighterStart;
+static const u8 *sModelStart;
+static int sIsEffect;
+static int sEffect, sFighter, sPlaceAge;
 
-static DisplayPicture sPicture;
+/* The VRAM before the game drew the picture of an evade. */
+static unsigned short sOldVram[GPU_VRAM_HEIGHT][GPU_VRAM_WIDTH];
+static unsigned short sOldSides[GPU_VRAM_HEIGHT][2 * GPU_SIDE_MAX];
+
+static DisplayPicture sPictures[BETWEEN_MAX];
 static GpuDisplay sShown; /* the display when the program made the picture */
-static int sIsReady;
+static int sPictureCount;
 static int sFrames; /* the vertical blanks after the last picture of the game */
 
 /* ---- The record of a picture ---- */
@@ -114,8 +138,10 @@ void Smooth_Frame(int isCleared)
     if (!sIsOn) {
         return;
     }
-    sNow->isGood = isCleared;
+    sNow->isGood = 1;
+    sNow->isCleared = isCleared;
     sNow->modelCount = 0;
+    sNow->effectCount = 0;
     sNow->partCount = 0;
     sNow->rangeCount = 0;
     KeepLibrary();
@@ -158,27 +184,91 @@ static void ObjectDrawn(const GsDOBJ2 *object, GsOT *table, int shift)
     }
     sNow->modelCount++;
     model->key = object;
+    model->isEffect = sIsEffect;
     model->object = *object;
     model->world = object->coord2->workm; /* GsGetLw made it immediately before */
     model->table = table;
     model->shift = shift;
 }
 
-void Smooth_Fighter(int isOn)
+void Smooth_Models(int isOn, int isEffect)
 {
     if (!sIsOn || !sNow->isGood) {
         return;
     }
     if (isOn) {
-        KeepLibrary();
-        sFighterStart = GsOUT_PACKET_P;
+        if (!isEffect) {
+            KeepLibrary();
+        }
+        sIsEffect = isEffect;
+        sModelStart = GsOUT_PACKET_P;
     } else {
-        AddRange(sFighterStart, GsOUT_PACKET_P);
+        AddRange(sModelStart, GsOUT_PACKET_P);
     }
     Gs_SetObjectListener(isOn ? ObjectDrawn : NULL);
 }
 
-/* ---- Halfway between two places ---- */
+void Smooth_Place(int effect, int fighter, int age)
+{
+    sEffect = effect;
+    sFighter = fighter;
+    sPlaceAge = age;
+}
+
+void Smooth_Part(void *packet, int number, int age)
+{
+    Part *part = &sNow->effects[sNow->effectCount];
+
+    if (!sIsOn || !sNow->isGood) {
+        return;
+    }
+    if (sNow->effectCount == PARTS_MAX) {
+        Platform_Stop("The effects of a battle have more than %d parts for the smooth picture.", PARTS_MAX);
+    }
+    sNow->effectCount++;
+    part->effect = sEffect;
+    part->fighter = sFighter;
+    part->placeAge = sPlaceAge;
+    part->number = number;
+    part->age = age;
+    part->isBar = 0;
+    part->packet = packet != NULL ? packet : (void *)GsOUT_PACKET_P;
+}
+
+void Smooth_Sprite(const GsSPRITE *sprite, int number, int age, int isBar)
+{
+    if (!sIsOn || !sNow->isGood || sprite->w == 0 || sprite->h == 0) {
+        return;
+    }
+    Smooth_Part(NULL, number, age);
+    sNow->effects[sNow->effectCount - 1].isBar = isBar;
+}
+
+/* The game writes the packets again two pictures later. */
+static void KeepParts(void)
+{
+    int i;
+
+    for (i = 0; i < sNow->effectCount; i++) {
+        Part *part = &sNow->effects[i];
+        unsigned int count = *part->packet >> 24;
+
+        if (count == 0 || count >= PART_WORDS_MAX) {
+            Platform_Stop("A part of the effect %d has a packet of %u words.", part->effect, count);
+        }
+        memcpy(part->words, part->packet, (count + 1) * sizeof(part->words[0]));
+    }
+}
+
+/* ---- Between two places ---- */
+
+/* The part of the way from the picture before to this one: one half, or one third and two thirds. */
+static double sPart;
+
+static double Between(double a, double b)
+{
+    return a + (b - a) * sPart;
+}
 
 /* The turn of a matrix, with no scale. The result is 0 if the matrix is not a turn and a scale. */
 static int Split(const MATRIX *matrix, double turn[3][3], double scale[3])
@@ -244,8 +334,8 @@ static s16 Number16(double value)
 }
 
 /*
- * The turn and the scale of OUT are halfway. Its place does not change. The mean of two turns is the
- * turn halfway, but smaller. The matrices of the game are not exact turns, and OUT keeps the mean of
+ * The turn and the scale of OUT are between those of A and B. Its place does not change. The mean of two
+ * turns is the turn between them, but smaller. The matrices of the game are not exact turns, and OUT keeps the mean of
  * their errors: so OUT is equal to A and B if these are equal, and a part with no movement stays still.
  */
 static void MeanMatrix(const MATRIX *a, const MATRIX *b, MATRIX *out)
@@ -256,7 +346,7 @@ static void MeanMatrix(const MATRIX *a, const MATRIX *b, MATRIX *out)
 
     for (i = 0; i < 3 && isTurn; i++) {
         for (j = 0; j < 3; j++) {
-            turn[i][j] = (turnA[i][j] + turnB[i][j]) / 2;
+            turn[i][j] = Between(turnA[i][j], turnB[i][j]);
         }
     }
     if (isTurn && !(NearestTurn(turnA) && NearestTurn(turnB) && NearestTurn(turn))) {
@@ -265,10 +355,10 @@ static void MeanMatrix(const MATRIX *a, const MATRIX *b, MATRIX *out)
     }
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            double mean = (a->m[i][j] + b->m[i][j]) / 2.0;
+            double mean = Between(a->m[i][j], b->m[i][j]);
 
             if (isTurn) {
-                mean += (turn[i][j] * (scaleA[j] + scaleB[j]) - turnA[i][j] * scaleA[j] - turnB[i][j] * scaleB[j]) * 2048;
+                mean += (turn[i][j] * Between(scaleA[j], scaleB[j]) - Between(turnA[i][j] * scaleA[j], turnB[i][j] * scaleB[j])) * 4096;
             }
             out->m[i][j] = Number16(mean);
         }
@@ -296,7 +386,7 @@ static void MeanWorld(const MATRIX *a, const MATRIX *b, MATRIX *out)
     }
     MeanMatrix(a, b, out);
     for (i = 0; i < 3; i++) {
-        out->t[i] = (s32)lrint((placeA[i] + placeB[i]) / 2);
+        out->t[i] = (s32)lrint(Between(placeA[i], placeB[i]));
     }
 }
 
@@ -332,10 +422,10 @@ static int MeanView(const MATRIX *a, const MATRIX *b, MATRIX *out)
     MeanMatrix(a, b, out);
     /* The mean of the errors stays, as in MeanMatrix. */
     for (i = 0; i < 3; i++) {
-        double sum = (a->t[i] + b->t[i]) / 2.0;
+        double sum = Between(a->t[i], b->t[i]);
 
         for (j = 0; j < 3; j++) {
-            sum += (a->m[i][j] * placeA[j] + b->m[i][j] * placeB[j] - out->m[i][j] * (placeA[j] + placeB[j])) / 8192.0;
+            sum += (Between(a->m[i][j] * placeA[j], b->m[i][j] * placeB[j]) - out->m[i][j] * Between(placeA[j], placeB[j])) / 4096.0;
         }
         out->t[i] = (s32)lrint(sum);
     }
@@ -345,12 +435,12 @@ static int MeanView(const MATRIX *a, const MATRIX *b, MATRIX *out)
 /* A and B can go around the end of 32 bits. */
 static int MeanNumber(int a, int b)
 {
-    return (int)((unsigned int)a + (unsigned int)((int)((unsigned int)b - (unsigned int)a) / 2));
+    return (int)((unsigned int)a + (unsigned int)(int)((int)((unsigned int)b - (unsigned int)a) * sPart));
 }
 
 static int MeanAngle(int a, int b)
 {
-    return (a + (((b - a + 0x800) & 0xFFF) - 0x800) / 2) & 0xFFF;
+    return (a + (int)((((b - a + 0x800) & 0xFFF) - 0x800) * sPart)) & 0xFFF;
 }
 
 /* ---- The objects of the game ---- */
@@ -508,7 +598,7 @@ static void PutPartsInPlace(void)
 
 /* ---- The picture between two pictures ---- */
 
-static void DrawArenaHalfway(const MATRIX *view)
+static void DrawArenaBetween(const MATRIX *view)
 {
     const SmoothArena *arena = &sNow->arena;
     const ArenaPlace *a = &sBefore->place, *b = &sNow->place;
@@ -532,11 +622,11 @@ static void DrawArenaHalfway(const MATRIX *view)
 }
 
 /*
- * The places on the screen are halfway, but the depth of each primitive is that of the picture N. The
- * effects are those of N too. With a depth halfway, a fighter could go in front of an effect that is
+ * The places on the screen are between the two, but the depth of each primitive is that of the picture N. The
+ * effects are those of N too. With a depth between the two, a fighter could go in front of an effect that is
  * behind it in N - 1 and in N, or the opposite.
  */
-static void DrawFightersHalfway(const MATRIX *view)
+static void DrawModelsBetween(const MATRIX *view)
 {
     int i, j;
 
@@ -545,7 +635,7 @@ static void DrawFightersHalfway(const MATRIX *view)
         MATRIX world = model->world, screen, later;
 
         for (j = 0; j < sBefore->modelCount; j++) {
-            if (sBefore->models[j].key == model->key) {
+            if (sBefore->models[j].key == model->key && sBefore->models[j].isEffect == model->isEffect) {
                 MeanWorld(&sBefore->models[j].world, &model->world, &world);
                 break;
             }
@@ -560,7 +650,158 @@ static void DrawFightersHalfway(const MATRIX *view)
     }
 }
 
-static void MakePicture(const GsOT *table)
+/* The colors of two words, with the code of B. */
+static unsigned int MeanColor(unsigned int a, unsigned int b)
+{
+    unsigned int color = b & 0xFF000000;
+    int shift;
+
+    for (shift = 0; shift < 24; shift += 8) {
+        color |= (unsigned int)lrint(Between(a >> shift & 0xFF, b >> shift & 0xFF)) << shift;
+    }
+    return color;
+}
+
+static unsigned int MeanCorner(unsigned int a, unsigned int b)
+{
+    int x = (int)lrint(Between((s16)a, (s16)b)), y = (int)lrint(Between((s16)(a >> 16), (s16)(b >> 16)));
+
+    return ((unsigned int)y & 0xFFFF) << 16 | ((unsigned int)x & 0xFFFF);
+}
+
+/* The part of the picture before that PART was. */
+static const Part *PartBefore(const Part *part)
+{
+    static int next; /* the game draws the parts in the same order, so the search starts at the one after the last */
+    int i;
+
+    for (i = 0; i < sBefore->effectCount; i++) {
+        const Part *other = &sBefore->effects[(next + i) % sBefore->effectCount];
+
+        if (other->number == part->number && other->effect == part->effect && other->fighter == part->fighter) {
+            next = (next + i + 1) % sBefore->effectCount;
+            return other->age <= part->age && other->placeAge <= part->placeAge ? other : NULL;
+        }
+    }
+    return NULL;
+}
+
+/* A column at the end of a bar that has only a part of the color of the bar. */
+typedef struct {
+    int x, y, height, from;
+    double part;
+} BarEnd;
+
+#define BAR_ENDS_MAX 8
+static BarEnd sBarEnds[BAR_ENDS_MAX];
+static int sBarEndCount;
+
+static void AddBarEnd(int x, int y, int height, int from, double part)
+{
+    if (part < 0.001) {
+        return;
+    }
+    if (sBarEndCount == BAR_ENDS_MAX) {
+        Platform_Stop("A battle has more than %d ends of bars for the smooth picture.", BAR_ENDS_MAX);
+    }
+    sBarEnds[sBarEndCount++] = (BarEnd){ x, y, height, from, part };
+}
+
+/* PLACE and SIZE are the two words of the sprite in the picture. A bar moves by one column in a picture of the
+   game, so halfway its end is at a part of a column. MixBarEnds draws that column. */
+static void MoveBar(const unsigned int *a, const unsigned int *b, unsigned int *place, unsigned int *size)
+{
+    double left = Between((s16)a[0], (s16)b[0]);
+    double right = Between((s16)a[0] + (s16)a[2], (s16)b[0] + (s16)b[2]);
+    int first = (int)ceil(left - 0.001), end = (int)floor(right + 0.001);
+    int y = (s16)(b[0] >> 16), height = (s16)(b[2] >> 16);
+
+    if (end <= first) {
+        return;
+    }
+    *place = (b[0] & 0xFFFF0000) | ((unsigned int)first & 0xFFFF);
+    *size = (b[2] & 0xFFFF0000) | (unsigned int)(end - first);
+    AddBarEnd(first - 1, y, height, first, first - left);
+    AddBarEnd(end, y, height, end - 1, right - end);
+}
+
+static void MixBarEnds(void)
+{
+    int i;
+
+    for (i = 0; i < sBarEndCount; i++) {
+        const BarEnd *end = &sBarEnds[i];
+
+        Gpu_MixColumn(end->x, end->y, end->height, end->from, end->part);
+    }
+}
+
+/* The packets of the library for a sprite and for a box start with the word of the mode. */
+static int IsRectangle(const Part *part)
+{
+    return part->words[1] >> 24 == 0xE1;
+}
+
+static void MoveRectangle(const Part *part, const Part *before)
+{
+    const unsigned int *a = before->words, *b = part->words;
+
+    /* The same way to mix, and the same form. */
+    if (a[0] >> 24 != b[0] >> 24 || a[1] != b[1] || (a[2] ^ b[2]) >> 24 != 0) {
+        return;
+    }
+    part->packet[2] = MeanColor(a[2], b[2]);
+    if (part->isBar) {
+        MoveBar(&a[3], &b[3], &part->packet[3], &part->packet[5]);
+    } else {
+        part->packet[3] = MeanCorner(a[3], b[3]);
+    }
+}
+
+/* The picture on a part is that of the picture N. */
+static void MoveParts(void)
+{
+    int i, corner;
+
+    sBarEndCount = 0;
+    for (i = 0; i < sNow->effectCount; i++) {
+        const Part *part = &sNow->effects[i], *before = PartBefore(part);
+        unsigned int code = part->words[1] >> 24;
+        int at = 1;
+
+        if (before != NULL && IsRectangle(part)) {
+            if (IsRectangle(before)) {
+                MoveRectangle(part, before);
+            }
+            continue;
+        }
+        /* The same form: triangle or quad, one color or more, with a picture or not. */
+        if (before == NULL || ((before->words[1] >> 24 ^ code) & 0xFC) != 0) {
+            continue;
+        }
+        for (corner = 0; corner < (code & 8 ? 4 : 3); corner++) {
+            if (corner == 0 || code & 0x10) {
+                part->packet[at] = MeanColor(before->words[at], part->words[at]);
+                at++;
+            }
+            part->packet[at] = MeanCorner(before->words[at], part->words[at]);
+            at += code & 4 ? 2 : 1;
+        }
+    }
+}
+
+static void PutPartsBack(void)
+{
+    int i;
+
+    for (i = 0; i < sNow->effectCount; i++) {
+        const Part *part = &sNow->effects[i];
+
+        memcpy(&part->packet[1], &part->words[1], (part->words[0] >> 24) * sizeof(part->words[0]));
+    }
+}
+
+static void MakePicture(const GsOT *table, DisplayPicture *picture)
 {
     static u8 packets[PACKET_BYTES] __attribute__((aligned(8)));
     static GsState gs;
@@ -580,26 +821,32 @@ static void MakePicture(const GsOT *table)
     memcpy(data, gGteData, sizeof(data));
 
     /* The packet of GsSortClear is in GGS, and it is in the list. */
+    MoveParts();
     TakePartsOut(table);
     memcpy(&sNow->gs.clear, &gGs.clear, sizeof(gGs.clear));
     gGs = sNow->gs;
     memcpy(gGteControl, sNow->control, sizeof(control));
     gActiveBuffer = (s16)sNow->buffer;
     GsOUT_PACKET_P = packets;
-    DrawArenaHalfway(&view);
-    DrawFightersHalfway(&view);
+    DrawArenaBetween(&view);
+    DrawModelsBetween(&view);
     if (GsOUT_PACKET_P > packets + sizeof(packets)) {
         Platform_Stop("The smooth picture has more packets than its memory can hold.");
     }
     PutPartsInPlace();
 
     Gpu_Save();
+    if (!sNow->isCleared) {
+        memcpy(gGpuVram, sOldVram, sizeof(sOldVram));
+        memcpy(gGpuSides, sOldSides, sizeof(sOldSides));
+    }
     /* The list needs the settings that GsSwapDispBuff sent, for example with no dither. */
     LibGpu_PutDrawEnv(&GsDRAWENV);
     LibGpu_DrawOTag(table->tag);
+    MixBarEnds();
     /* GsSwapDispBuff came before GsDrawOt, so the list draws in the buffer that is active now. */
     Gpu_Control(0x05000000u | ((unsigned int)PSDBASEY[buffer] & 0x3FF) << 10 | ((unsigned int)PSDBASEX[buffer] & 0x3FF));
-    Display_ReadWide(&sPicture, Wide_PictureColumns());
+    Display_ReadWide(picture, Wide_PictureColumns());
     Gpu_PutBack();
 
     gGs = gs;
@@ -607,10 +854,18 @@ static void MakePicture(const GsOT *table)
     memcpy(gGteData, data, sizeof(data));
     gActiveBuffer = buffer;
     GsOUT_PACKET_P = next;
+    PutPartsBack();
     KeepObjects(1);
     Ps1_ForgetLinks(link);
-    sShown = *Gpu_GetDisplay();
-    sIsReady = 1;
+    sPictureCount++;
+}
+
+static void PictureStarts(void)
+{
+    if (sNow->isGood && !sNow->isCleared) {
+        memcpy(sOldVram, gGpuVram, sizeof(sOldVram));
+        memcpy(sOldSides, gGpuSides, sizeof(sOldSides));
+    }
 }
 
 /* The game drew a picture, and the screen shows the one before from now on. */
@@ -619,9 +874,18 @@ static void PictureDrawn(const GsOT *table)
     Record *record = sBefore;
 
     sFrames = 0;
-    sIsReady = 0;
+    sPictureCount = 0;
+    sShown = *Gpu_GetDisplay();
+    if (sNow->isGood) {
+        KeepParts();
+    }
     if (sNow->isGood && sBefore->isGood) {
-        MakePicture(table);
+        int count = sNow->isCleared ? 1 : BETWEEN_MAX, i;
+
+        for (i = 0; i < count; i++) {
+            sPart = (i + 1.0) / (count + 1);
+            MakePicture(table, &sPictures[i]);
+        }
     }
     sBefore = sNow;
     sNow = record;
@@ -631,7 +895,7 @@ static void PictureDrawn(const GsOT *table)
 void Smooth_Start(void)
 {
     sIsOn = 1;
-    Gs_SetDrawListener(PictureDrawn);
+    Gs_SetDrawListeners(PictureStarts, PictureDrawn);
 }
 
 void Smooth_NextFrame(void)
@@ -639,17 +903,20 @@ void Smooth_NextFrame(void)
     sFrames++;
 }
 
-const DisplayPicture *Smooth_LastPicture(void)
+const DisplayPicture *Smooth_LastPicture(int number)
 {
     const char *image = Overlay_Current();
 
     /* The game can change the screen with no new picture, for a load or a movie. */
-    return sIsReady && image != NULL && strcmp(image, "vs") == 0 && memcmp(&sShown, Gpu_GetDisplay(), sizeof(sShown)) == 0
-               ? &sPicture : NULL;
+    return number < sPictureCount && image != NULL && strcmp(image, "vs") == 0 &&
+                   memcmp(&sShown, Gpu_GetDisplay(), sizeof(sShown)) == 0
+               ? &sPictures[number] : NULL;
 }
 
 const DisplayPicture *Smooth_Picture(void)
 {
-    /* The picture of the game has the first vertical blank. */
-    return sFrames >= 2 ? Smooth_LastPicture() : NULL;
+    /* The picture of the game has the first vertical blank. The last one stays if the game is late. */
+    int number = sFrames - 2;
+
+    return number >= 0 && sPictureCount > 0 ? Smooth_LastPicture(number < sPictureCount ? number : sPictureCount - 1) : NULL;
 }

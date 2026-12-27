@@ -1,5 +1,6 @@
 #include "vs.h"
 #include "gte.h"
+#include "smooth.h"
 
 typedef struct {
     u32 addr : 24;
@@ -51,6 +52,7 @@ void Fx_DrawMeshFlat(s16 n, SVECTOR *v, s16 ntri, s16 (*tri)[3], POLY_FT3 *tp, s
         if ((u32)z < 0x400) {
             ot = &gOt1[gActiveBuffer];
             addPrim(&ot->org[z], q);
+            SMOOTH_PART(q, i, 0);
         }
     }
     c &= 0xFFFFFF;
@@ -67,6 +69,7 @@ void Fx_DrawMeshFlat(s16 n, SVECTOR *v, s16 ntri, s16 (*tri)[3], POLY_FT3 *tp, s
         if ((u32)z < 0x400) {
             ot2 = &gOt1[gActiveBuffer];
             addPrim(&ot2->org[z], q);
+            SMOOTH_PART(q, 500 + i, 0);
         }
     }
 }

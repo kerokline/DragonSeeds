@@ -141,8 +141,8 @@ static void PrintHelp(FILE *out)
             "    picture, and the two sides are black. Without --ratio, --window with --home\n"
             "    uses the ratio of the settings. With --data or --input, the ratio is then 4:3.\n"
             "    With --smooth-battles yes, the program draws one more picture between two pictures of a\n"
-            "    battle. The fighters, the camera and the arena then move 60 times a second, and the\n"
-            "    effects 30 times. The game does not change. --picture-passes also writes these pictures.\n"
+            "    battle, and two in an evade. The fighters, the effects, the camera and the arena then\n"
+            "    move 60 times a second. The game does not change. --picture-passes also writes these pictures.\n"
             "    Without this option, --window with --home uses the settings, and all others use no.\n"
             "    With --card1 and --card2, the file is the memory card in slot 1 and in slot 2.\n"
             "    The program saves in this file. If there is no such file, the program makes a\n"
@@ -215,7 +215,8 @@ static void WriteNamedPicture(const DisplayPicture *picture, unsigned int pass, 
     WritePicture(picture, path);
 }
 
-/* --picture-passes. A picture between this one and the next one is in a-100-between.bmp. */
+/* --picture-passes. A picture between this one and the next one is in a-100-between.bmp. An evade has a
+   second one, in a-100-between2.bmp. */
 static void WritePassPicture(void)
 {
     static unsigned int pass;
@@ -225,8 +226,11 @@ static void WritePassPicture(void)
         return;
     }
     WriteNamedPicture(NULL, pass, "");
-    if (Smooth_LastPicture() != NULL) {
-        WriteNamedPicture(Smooth_LastPicture(), pass, "-between");
+    if (Smooth_LastPicture(0) != NULL) {
+        WriteNamedPicture(Smooth_LastPicture(0), pass, "-between");
+    }
+    if (Smooth_LastPicture(1) != NULL) {
+        WriteNamedPicture(Smooth_LastPicture(1), pass, "-between2");
     }
 }
 
