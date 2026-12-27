@@ -93,6 +93,7 @@ add_executable(${GAME_PROGRAM}
   platform/libgpu_font.c
   platform/display.c
   platform/wide.c
+  platform/wide_field.c
   platform/wide_text.c
   platform/window.c
   platform/crt.c
@@ -747,7 +748,7 @@ foreach(disc IN LISTS GAME_DISCS)
     add_test(NAME ${disc}-wide COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/wide_test.py" --version ${disc}
       --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/wide-${disc}")
     # The scenes of the town. 21:9 has the places of 16:9 there, so only the shops play all ratios.
-    foreach(input shops shops-poor breeding nursery biobank training tournament bets forest home)
+    foreach(input shops shops-poor breeding nursery biobank training tournament bets forest home lab)
       set(ratios --ratios 16:9)
       if(input STREQUAL "shops")
         set(ratios)

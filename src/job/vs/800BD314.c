@@ -175,6 +175,7 @@ void Battle_EndOnePlayer(void) {
             rect.w = 0x140;
             rect.h = 0xF0;
             MoveImage(&rect, 0x1C0, 0);
+            WIDE_KEEP_SIDES(rect.y);
             gBattleSetup.unk4 = -1;
         end:
             Snd_StopXa();

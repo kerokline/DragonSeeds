@@ -20,6 +20,9 @@
 unsigned short gGpuVram[GPU_VRAM_HEIGHT][GPU_VRAM_WIDTH];
 unsigned short gGpuSides[GPU_VRAM_HEIGHT][2 * GPU_SIDE_MAX];
 static int sSides;
+static unsigned short sKept[GPU_KEPT_LINES][2 * GPU_SIDE_MAX];
+static int sKeptSides; /* the columns at each side in sKept, 0 for none */
+static int sShowsKept;
 
 #define COMMAND_MAX 12 /* the words of the longest command that is ready */
 
@@ -112,6 +115,7 @@ static void Fill(void)
     int y = (int)(sWords[1] >> 16 & 0x1FF);
     int width = (int)(((sWords[2] & 0x3FF) + 0xF) & ~0xFu);
     int height = (int)(sWords[2] >> 16 & 0x1FF);
+    int keptStart = sKeptSides - sSides;
     int row, column;
 
     for (row = 0; row < height; row++) {
@@ -120,7 +124,8 @@ static void Fill(void)
         }
         /* A fill of the full width clears the sides too. */
         for (column = 0; x == 0 && width == GPU_PICTURE_WIDTH && column < 2 * sSides; column++) {
-            gGpuSides[(y + row) & (GPU_VRAM_HEIGHT - 1)][column] = color;
+            gGpuSides[(y + row) & (GPU_VRAM_HEIGHT - 1)][column] =
+                sShowsKept && sKeptSides >= sSides && row < GPU_KEPT_LINES ? sKept[row][keptStart + column] : color;
         }
     }
 }
@@ -707,11 +712,42 @@ const GpuDisplay *Gpu_GetDisplay(void)
 
 void Gpu_SetSides(int columns)
 {
+    int row;
+
     if (columns < 0 || columns > GPU_SIDE_MAX) {
         Platform_Stop("The picture cannot have %d more columns at each side. The most is %d.", columns, GPU_SIDE_MAX);
     }
+    for (row = 0; row < GPU_VRAM_HEIGHT; row++) {
+        unsigned short *line = gGpuSides[row];
+
+        if (columns != 0 && columns < sSides) {
+            memmove(line, line + sSides - columns, 2 * (size_t)columns * sizeof(*line));
+        } else {
+            memset(line, 0, sizeof(gGpuSides[row]));
+        }
+    }
     sSides = columns;
-    memset(gGpuSides, 0, sizeof(gGpuSides));
+}
+
+void Gpu_KeepSides(int line)
+{
+    int row;
+
+    sKeptSides = sSides;
+    for (row = 0; row < GPU_KEPT_LINES; row++) {
+        memcpy(sKept[row], gGpuSides[(line + row) & (GPU_VRAM_HEIGHT - 1)], sizeof(sKept[row]));
+    }
+}
+
+void Gpu_SetKeptSides(unsigned short pixels[GPU_KEPT_LINES][2 * GPU_SIDE_MAX], int columns)
+{
+    sKeptSides = columns;
+    memcpy(sKept, pixels, sizeof(sKept));
+}
+
+void Gpu_ShowKeptSides(int isOn)
+{
+    sShowsKept = isOn;
 }
 
 int Gpu_Sides(void)

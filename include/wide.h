@@ -10,11 +10,14 @@
  *   if (x < -0xA0 - WIDE_COLUMNS)          the left edge of the picture
  *   WIDE_DO(Wide_SortStrip(...);)          only with the wide picture
  *   WIDE_SCENE();                          this scene uses the sides in this pass of the main loop
+ *   WIDE_KEEP_SIDES(line);                 the game copies its picture: keep the sides of the picture too
+ *   WIDE_KEPT_SCENE();                     as WIDE_SCENE, and the kept sides are behind all that it draws
  *   WIDE_ANCHOR(WIDE_LEFT);                the next sprites, boxes and polygons go to the left edge
  *   WIDE_ANCHOR(WIDE_CENTER);              the next ones stay at their place
  *   WIDE_DO(Wide_CoverSides(...);)         the two sides are black over what the game draws next
  *   WIDE_DO(Wide_SortPanelSides(...);)    a blue panel is blue over the black sides too
  *   WIDE_TEXT(page, ...);                  the words of this page of a dialogue flow into longer rows
+ *   WIDE_TEXT_PAGE(page, count);           the same for a page whose rows end with a code (DM and O1)
  *   WIDE_TEXT_X(cell, x), WIDE_TEXT_Y      the place of one glyph of the page. X is the retail place.
  *   WIDE_TEXT_MORE                         the more columns of the picture that a row has
  *
@@ -26,8 +29,11 @@
 #define WIDE_COLUMNS 0
 #define WIDE_DO(...)
 #define WIDE_SCENE()
+#define WIDE_KEEP_SIDES(line)
+#define WIDE_KEPT_SCENE()
 #define WIDE_ANCHOR(side)
 #define WIDE_TEXT(page, player, playerName, dragon, dragonName)
+#define WIDE_TEXT_PAGE(page, count)
 #define WIDE_TEXT_X(cell, x) (x)
 #define WIDE_TEXT_Y(cell, y) (y)
 #define WIDE_TEXT_MORE 0
@@ -66,6 +72,16 @@ void Wide_SortPanelSides(int x, int y, int w, int h, void *table, int priority);
 void Wide_Scene(void);
 
 /*
+ * The first battle ends with a copy of its last picture, and the next scene shows the copy. LINE is the first
+ * line of the picture in the VRAM. The scene calls Wide_KeptScene in each pass, and the field goes on in the sides.
+ */
+void Wide_KeepSides(int line);
+void Wide_KeptScene(void);
+
+/* Make the kept sides for the picture of the field before the first battle, from the pictures of the arena. */
+void Wide_KeepField(void);
+
+/*
  * Move all that the game draws next: WIDE_LEFT to the left edge of the wide picture, and WIDE_RIGHT
  * to the right edge. The numbers of the game do not change, because the scenes test them. A panel
  * that comes in from its own edge moves as on the PS1. The function that sets an edge sets
@@ -82,23 +98,32 @@ void Wide_Anchor(int side);
  * full stops between their parts, so the game cannot join them.
  */
 void Wide_Text(const short *page, int player, const short *playerName, int dragon, const short *dragonName);
+/*
+ * The same for the dialogues of DM and O1. There, a page is COUNT codes. A code with its high 4 bits set
+ * ends a row. The cell of a glyph is its row * 19 + its place in the row.
+ */
+void Wide_TextPage(const unsigned short *page, int count);
 int Wide_TextX(int cell, int x);
 int Wide_TextY(int cell, int y);
 int Wide_TextMore(void);
 
 #ifdef VERSION_JP
 #define WIDE_TEXT(page, player, playerName, dragon, dragonName)
+#define WIDE_TEXT_PAGE(page, count)
 #define WIDE_TEXT_X(cell, x) (x)
 #define WIDE_TEXT_Y(cell, y) (y)
 #define WIDE_TEXT_MORE 0
 #else
 #define WIDE_TEXT(page, player, playerName, dragon, dragonName) Wide_Text(page, player, playerName, dragon, dragonName)
+#define WIDE_TEXT_PAGE(page, count) Wide_TextPage(page, count)
 #define WIDE_TEXT_X(cell, x) Wide_TextX(cell, x)
 #define WIDE_TEXT_Y(cell, y) Wide_TextY(cell, y)
 #define WIDE_TEXT_MORE Wide_TextMore()
 #endif
 
 #define WIDE_SCENE() Wide_Scene()
+#define WIDE_KEEP_SIDES(line) Wide_KeepSides(line)
+#define WIDE_KEPT_SCENE() Wide_KeptScene()
 #define WIDE_ANCHOR(side) Wide_Anchor(side)
 #define WIDE_COLUMNS Wide_Columns()
 /* The lines below the background, to the floor. With 21:9, the largest space that we measured has 4. */

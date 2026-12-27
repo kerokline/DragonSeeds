@@ -85,6 +85,7 @@ void NewGame_RunScenes(void) {
     s32 n;
     s32 x;
 
+    WIDE_SCENE();
     if (gStoryState.s.unk2 != 0) {
         Snd_Unload(4);
         Snd_LoadBgm(0);
@@ -295,6 +296,7 @@ void NewGame_RunScenes(void) {
         Portrait_Draw(gDmVars[6] - 8, -0x68, gDmVars[2], 0x30);
         i = (rsin(gDmVars[7]) * 198) >> 12;
         x = (rsin(gDmVars[7]) * 312) >> 12;
+        WIDE_DO(i -= WIDE_COLUMNS * (198 - i) / 198; x -= WIDE_COLUMNS * (312 - x) / 312;);
         NameEntry_Run(0, x - 0xA0, 0x18, i - 0xA0, 0xA8);
         GsSortBoxFill(&gBoxes[2], &gOt3[gActiveBuffer], 0);
         gSprites[5].x = i - 0x156;
@@ -358,6 +360,7 @@ void NewGame_RunScenes(void) {
         Portrait_Draw(gDmVars[6] - 8, -0x68, gDmVars[2], 0x30);
         i = (rsin(gDmVars[7]) * 214) >> 12;
         x = (rsin(gDmVars[7]) * 328) >> 12;
+        WIDE_DO(i -= WIDE_COLUMNS * (214 - i) / 214; x -= WIDE_COLUMNS * (328 - x) / 328;);
         NameEntry_Run(0, x - 0xB0, 0x18, i - 0xB0, 0xA8);
         GsSortBoxFill(&gBoxes[2], &gOt3[gActiveBuffer], 0);
         gSprites[5].x = i - 0x166;
@@ -403,6 +406,7 @@ void NewGame_RunScenes(void) {
     case 28:
         Portrait_Load(4);
         Tim_LoadBackground(9);
+        WIDE_DO(Wide_KeepField(););
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
         Snd_Unload(4);
         Snd_LoadBgm(1);
@@ -624,6 +628,10 @@ void NewGame_RunScenes(void) {
         gStoryState.w = 0x10002;
         break;
     }
+    /* The field before the battle goes on in the sides. */
+    WIDE_DO(if (gDmSteps[0] >= 29 && gDmSteps[0] < 0x28) {
+        Wide_KeptScene();
+    });
     if (gDmSteps[0] < 0x28) {
         for (i = 0; i < 2; i++) {
             GsSortSprite(&gSprites[i + 8], &gOt3[gActiveBuffer], 1);

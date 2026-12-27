@@ -14,10 +14,13 @@ only if it is one of these:
   end of a row before it.
 - The two columns of the drawing area that cuts the dragon of the map. They move by one side to the left.
 - With --input training, the place of the picture that slides in. It moves by one side or less.
+- With --input lab, the places of the name entry while it slides. They move to the left by one side or less.
 
 So nothing is drawn more or less. The passes, their times, the sound calls and the memory card must be the
-same too. An input with a battle ends before it, because wide_test.py tests the battles. With --input shops,
-the sides must have a picture on the map and in the junk shop. FOLDER then holds
+same too. An input with a battle ends before it, because wide_test.py tests the battles. The input lab is a new
+game with no card: its test has the scenes before and after the first battle, and not the words of the battle
+(BATTLE). There, the panels of the name entry slide by one side more. The sides must
+have a picture in some passes (SIDE_PASSES). FOLDER then holds
 pictures from the disc of the player (CLAUDE.md, rule 1).
 """
 import argparse
@@ -46,14 +49,21 @@ SCENES = {
     "bets": (6, 1900, 1950),
     "forest": (8, 0, 0),
     "home": (9, 0, 0),
+    "lab": (None, 6900, 7000),
 }
+BATTLE = {"lab": ((4082, 6229), (4462, 6339))}  # the first pass and the end of the battle, for the US disc and for the JP disc
 FOREST_CARD = 11                    # the player for the card in slot 2 of the forest
 PICTURE_WIDTH, PICTURE_HEIGHT = 320, 240
 BOX = 0x60                          # the code of the packet of a box. Its words: the color, the place, the size
 BLACK_BOX = BOX << 24
 PANEL_BOX = (BOX | 2) << 24 | 0x4B1900        # the box of Wide_SortPanelSides
 GP1_SHOW = 5                        # the command that shows a picture, one time in each pass
-MAP_PASS, SHOP_PASS = 700, 820      # the map, and a text of the junk shop, on the two discs
+# The passes where the sides have a picture, for the US disc and for the JP disc
+SIDE_PASSES = {
+    "shops": ({700: "on the map", 820: "in the junk shop"},) * 2,
+    "lab": ({3100: "on the field before the battle", 6250: "on the field after the battle"},
+            {3700: "on the field before the battle", 6360: "on the field after the battle"}),
+}
 SCENE_MAX = 53                      # with 21:9, the shop has the places of 16:9 (platform/wide.c)
 # The dialogue of the US disc, from the place of its first glyph: the glyph, its row, and the rows of a page
 GLYPH_WIDTH, ROW_HEIGHT, ROWS, ROW_GLYPHS = 8, 16, 3, 19
@@ -68,9 +78,11 @@ def read_words(path):
     """The ports and the words of a file of --gpu-log. Each line has the same length."""
     data = np.fromfile(path, "u1")
     data = data.reshape(-1, 12 if data[10] == 13 else 11)
-    digits = data[:, 2:10].astype(np.int64)
-    digits = np.where(digits > 57, digits - 87, digits - 48)
-    return data[:, 0], (digits << np.arange(28, -1, -4)).sum(1)
+    words = np.zeros(len(data), np.int64)
+    for i in range(2, 10):      # one digit at a time: a long run has 24 million words
+        digits = data[:, i]
+        words = words << 4 | np.where(digits > 57, digits - 87, digits - 48)
+    return data[:, 0].copy(), words
 
 
 def is_unused(words, others, at):
@@ -96,6 +108,14 @@ def is_area(words, others, columns):
     lines = 0xFFF7FC00      # the command and the lines
     return (np.isin(words >> 24, (0xE3, 0xE4)) & (words & lines == others & lines)
             & (area_column(others) == area_column(words) - columns))
+
+
+def without_battle(ports, words, first, end):
+    """The words with no words of the passes FIRST to END."""
+    shows = np.flatnonzero((ports == ord("1")) & (words >> 24 == GP1_SHOW))
+    keep = np.ones(len(words), bool)
+    keep[shows[first]:shows[end]] = False
+    return ports[keep], words[keep]
 
 
 def is_text(words, others, columns):
@@ -140,6 +160,7 @@ def main():
     home, bad = os.path.join(args.out, "home"), 0
     player, *ends = SCENES[args.input]
     last = ends[args.version == "jp"]
+    side_passes = SIDE_PASSES.get(args.input, ({}, {}))[args.version == "jp"]
     with open(os.path.join(ROOT, "native", "tests", f"{args.input}-{args.version}.txt"), encoding="utf-8") as f:
         lines = f.read().splitlines()
 
@@ -159,12 +180,14 @@ def main():
 
     def play(name, ratio, source, *options):
         path = os.path.join(args.out, name)
-        shutil.copyfile(os.path.join(args.out, "card.mcd"), path + ".mcd")
+        if player is not None:
+            shutil.copyfile(os.path.join(args.out, "card.mcd"), path + ".mcd")
+            options += ("--card1", path + ".mcd")
         if args.input == "forest":
             shutil.copyfile(os.path.join(args.out, "card2.mcd"), path + "-2.mcd")
             options += ("--card2", path + "-2.mcd")
         run(args.program, "--disc", args.disc, "--data", os.path.join(home, "cache", args.version, "data"), "--ratio", ratio,
-            "--input", source, "--card1", path + ".mcd", *options)
+            "--input", source, *options)
         return path
 
     def play_all(name, ratio):
@@ -182,8 +205,9 @@ def main():
         bad += not good
 
     run(args.program, "--disc", args.disc, "--prepare", "--home", home)
-    run(sys.executable, os.path.join(ROOT, "tools", "native", "card_make.py"), "--version", args.version, "--player", str(player),
-        os.path.join(args.out, "card.mcd"))
+    if player is not None:
+        run(sys.executable, os.path.join(ROOT, "tools", "native", "card_make.py"), "--version", args.version, "--player",
+            str(player), os.path.join(args.out, "card.mcd"))
     if args.input == "forest":
         run(sys.executable, os.path.join(ROOT, "tools", "native", "card_make.py"), "--version", args.version, "--player",
             str(FOREST_CARD), os.path.join(args.out, "card2.mcd"))
@@ -191,12 +215,16 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         runs = {ratio: pool.submit(play_all, "all-" + ratio.replace(":", "-"), ratio) for ratio in ("4:3", *args.ratios)}
         pictures = {(ratio, end): pool.submit(picture, ratio, end) for ratio in args.ratios
-                    for end in (MAP_PASS, SHOP_PASS) if args.input == "shops"}
+                    for end in side_passes}
     retail = runs["4:3"].result()
     ports, words = read_words(retail + ".gpu")
+    battle = BATTLE.get(args.input, (None, None))[args.version == "jp"]
+    if battle:
+        ports, words = without_battle(ports, words, *battle)
     a = media.Media(retail + ".media", "nat")
-    with open(retail + ".mcd", "rb") as f:
-        card = f.read()
+    if player is not None:
+        with open(retail + ".mcd", "rb") as f:
+            card = f.read()
     for ratio in args.ratios:
         picture_columns = RATIOS[ratio]
         print(ratio)
@@ -204,6 +232,8 @@ def main():
         outside = picture_columns - columns     # black columns next to the scene
         wide = runs[ratio].result()
         wide_ports, wide_words = read_words(wide + ".gpu")
+        if battle:
+            wide_ports, wide_words = without_battle(wide_ports, wide_words, *battle)
         b = media.Media(wide + ".media", "nat")
         wide_ports, wide_words, covers = without_covers(wide_ports, wide_words, columns)
         same = len(words) == len(wide_words) and bool((ports == wide_ports).all())
@@ -223,7 +253,10 @@ def main():
             same_row = words[at] >> 16 == wide_words[at] >> 16
             box = (same_row & (words[at] & 0xFFFF == PICTURE_WIDTH) & (wide_words[at] & 0xFFFF == PICTURE_WIDTH + 2 * columns)
                    & (words[at - 2] >> 24 & ~3 == BOX))
-            slide = (args.input == "training") & same_row & (np.abs(moves) < columns)
+            slide = same_row & (np.abs(moves) < columns) & (
+                (args.input == "training") | (args.input == "lab") & (moves < 0))
+            if args.input == "lab" and args.version == "jp":
+                text &= ~slide      # a glyph of the name entry can slide over the places of a dialogue
             area = is_area(words[at], wide_words[at], columns)
             wrong = at[~side & ~text & ~box & ~slide & ~area]
             check("each other word is a place that moves by one side, or a glyph", not len(wrong),
@@ -234,11 +267,10 @@ def main():
             check("places move to the two sides", left and right, f"{left} to the left, {right} to the right")
         check("the passes and their times are the same", a.ended and b.ended and a.times == b.times)
         check("the sound calls are the same", a.calls == b.calls)
-        with open(wide + ".mcd", "rb") as f:
-            check("the memory card is the same", f.read() == card)
-        for end, name in ((MAP_PASS, "on the map"), (SHOP_PASS, "in the junk shop")):
-            if args.input != "shops":
-                break
+        if player is not None:
+            with open(wide + ".mcd", "rb") as f:
+                check("the memory card is the same", f.read() == card)
+        for end, name in side_passes.items():
             rows = pictures[ratio, end].result()
             width = 320 + 2 * picture_columns
 

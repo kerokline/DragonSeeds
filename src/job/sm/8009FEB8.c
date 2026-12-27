@@ -18,6 +18,7 @@ void Town_Load(void) {
     s32 ofs;
     u8 *dst;
 
+    WIDE_SCENE();
     printf(gTownLoadDebugText);
     if (gSmScene.s.unk2 != 0) {
         FntLoad(0x380, 0x100);

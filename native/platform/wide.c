@@ -9,6 +9,7 @@
 #include "overlay.h"
 #include "platform.h"
 #include "wide.h"
+#include "wide_field.h"
 #include "wide_select.h"
 #include "wide_text.h"
 
@@ -32,6 +33,7 @@ static int sSelected;
 static int sNow;
 static int sIsBattle;
 static int sIsScene; /* a scene asked for the sides in this pass */
+static int sIsKept;  /* the scene shows the sides of Wide_KeepSides in this pass */
 static int sAnchor;
 
 /* The page of the dialogue that the game draws now. */
@@ -61,7 +63,10 @@ static void SetSides(int isOn)
 static void OverlayChanged(const char *image)
 {
     sIsBattle = image != NULL && strcmp(image, "vs") == 0;
-    SetSides(sIsBattle);
+    /* A pass that loads an overlay can ask for the sides first. The screen then keeps them during the load. */
+    if (!sIsScene) {
+        SetSides(sIsBattle);
+    }
 }
 
 /* The end of a pass of the main loop. The game then gives the GPU all that it drew in the pass. */
@@ -71,13 +76,34 @@ static void PassEnds(void)
         Platform_Stop("A function did not set WIDE_CENTER before it ended.");
     }
     SetSides(sIsBattle || sIsScene);
+    Gpu_ShowKeptSides(sIsKept);
     sIsScene = 0;
+    sIsKept = 0;
 }
 
 void Wide_Scene(void)
 {
     sIsScene = 1;
     SetSides(1);
+}
+
+void Wide_KeepSides(int line)
+{
+    Gpu_KeepSides(line);
+}
+
+void Wide_KeepField(void)
+{
+    static unsigned short sides[FIELD_LINES][2 * GPU_SIDE_MAX];
+
+    WideField_Make(sides, sNow);
+    Gpu_SetKeptSides(sides, sNow);
+}
+
+void Wide_KeptScene(void)
+{
+    Wide_Scene();
+    sIsKept = 1;
 }
 
 void Wide_Anchor(int side)
@@ -114,6 +140,29 @@ void Wide_Text(const short *page, int player, const short *playerName, int drago
     }
     if (playerName != NULL) {
         PutName(glyphs, player, playerName);
+    }
+    WideText_Flow(glyphs, TEXT_COLUMNS, TEXT_COLUMNS + Wide_TextMore() / TEXT_GLYPH_WIDTH, sText);
+}
+
+void Wide_TextPage(const unsigned short *page, int count)
+{
+    short glyphs[TEXT_ROWS * TEXT_COLUMNS];
+    int row = 0, column = 0, i;
+
+    if (sNow == 0) {
+        return;
+    }
+    memset(glyphs, 0, sizeof(glyphs));
+    for (i = 0; i < count; i++) {
+        if (page[i] >> 12 != 0) {
+            row++;
+            column = 0;
+            continue;
+        }
+        if (row >= TEXT_ROWS || column >= TEXT_COLUMNS) {
+            Platform_Stop("A page of a dialogue is larger than %d rows of %d glyphs.", TEXT_ROWS, TEXT_COLUMNS);
+        }
+        glyphs[row * TEXT_COLUMNS + column++] = (short)page[i];
     }
     WideText_Flow(glyphs, TEXT_COLUMNS, TEXT_COLUMNS + Wide_TextMore() / TEXT_GLYPH_WIDTH, sText);
 }

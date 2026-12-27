@@ -39,6 +39,7 @@ void Story_RunAfterBattle(void) {
     s32 n; /* a loop counter, and the offset of an entry in the file */
     u8 *dst;
 
+    WIDE_KEPT_SCENE();
     if (gStoryState.s.unk2 != 0) {
         for (n = 14; n >= 0; n--) {
             gStoryVars[n] = 0;

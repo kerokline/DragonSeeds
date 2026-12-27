@@ -266,6 +266,27 @@ static void CheckSides(int columns)
             memcpy(retail, gGpuVram, sizeof(retail));
         }
     }
+    /* The kept sides show after a clear, also with fewer columns. */
+    Gpu_SetSides(columns);
+    gGpuSides[241][0] = 0x1111;
+    gGpuSides[241][1] = 0x2222;
+    gGpuSides[241][2 * columns - 2] = 0x3333;
+    Gpu_KeepSides(240);
+    Gpu_SetSides(columns - 1);
+    for (pass = 0; pass < 2; pass++) {
+        Gpu_ShowKeptSides(pass);
+        Gpu_Write(0x020000F8);
+        Gpu_Write(0);
+        Gpu_Write(240 << 16 | 320);
+        Expect("the first kept column", gGpuSides[1][0], pass ? 0x2222 : 0x001F);
+        Expect("the last kept column", gGpuSides[1][2 * columns - 3], pass ? 0x3333 : 0x001F);
+        Expect("a kept line does not go to the next line", gGpuSides[2][0], pass ? 0 : 0x001F);
+        Expect("a clear with the kept sides", gGpuVram[1][0], 0x001F);
+    }
+    Gpu_ShowKeptSides(0);
+    Gpu_Write(0x02000000);
+    Gpu_Write(0);
+    Gpu_Write(240 << 16 | 320);
     Expect("the VRAM is the same with the sides", memcmp(retail, gGpuVram, sizeof(retail)) == 0, 1);
     Gpu_SetSides(0);
     Gpu_Control(0);
