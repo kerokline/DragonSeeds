@@ -32,8 +32,22 @@ extern unsigned short gGpuVram[GPU_VRAM_HEIGHT][GPU_VRAM_WIDTH];
 #define GPU_SIDE_MAX 120
 extern unsigned short gGpuSides[GPU_VRAM_HEIGHT][2 * GPU_SIDE_MAX];
 
-/* Set the number of columns at each side, and make them black. 0 is the PS1. */
+/* Set the number of columns at each side, and make them black. 0 is the PS1. If there are fewer columns than
+   before, but not 0, the ones next to the picture keep their pixels. */
 void Gpu_SetSides(int columns);
+
+/*
+ * The game can copy its picture to another place of the VRAM and show the copy later. The copy has no sides.
+ * Gpu_KeepSides keeps the sides of the picture that starts at LINE. After Gpu_ShowKeptSides(1), a clear of the
+ * full width gives the sides these pixels and not its color. The VRAM does not change. If there are now fewer
+ * columns at each side, the ones next to the picture show.
+ */
+void Gpu_KeepSides(int line);
+void Gpu_ShowKeptSides(int isOn);
+
+/* Give the kept sides other pixels, in the form of gGpuSides, with COLUMNS at each side. */
+#define GPU_KEPT_LINES 240
+void Gpu_SetKeptSides(unsigned short pixels[GPU_KEPT_LINES][2 * GPU_SIDE_MAX], int columns);
 
 /* The part of the VRAM that the screen shows, and the shape of the picture. */
 typedef struct {

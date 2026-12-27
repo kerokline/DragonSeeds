@@ -82,6 +82,7 @@ changed or added. The junk shop was the trial, and then the owner selected the o
 | Wager Place | The card of the selected opponent | The bet, the numbers of the opponent | The three cards |
 | Home | The menu | The help for the buttons | |
 | Map | The dragon and its picture, the help for the buttons | The date, the two panels with the data of the dragon | The map, its marks, the names of the places, the text at the bottom. The blue band behind this text goes over the full width. |
+| Opening of a new game, and the scene after the first battle | The text | The guard and the count, YES and NO | The name entry, the dragon. The field goes on in the sides (below). |
 | Storages of the home | The list, the first numbers | The picture, the other numbers, the money | EQUIP and DISCARD |
 
 These parts keep the picture of 320 columns and black sides: the records, the options, the rest
@@ -89,6 +90,8 @@ menu, the save, the title and the movies. Their boxes are in the center, or thei
 
 - **The tanks and the candles.** The game takes a tank away at the left edge of the retail picture, and the
   candles come in from the right edge. `Wide_CoverSides` draws the two sides black over them.
+- **The name entry** (owner, 2026-12-26) stays in the center. Its two panels come in from the left edge and go out
+  there, so they slide by the columns of one side more.
 - **The picture of a training program** comes in from behind the trainer. It moves by the columns of one side
   more, so it starts behind the trainer at the new place too.
 - **The dragon of the map** (owner, 2026-12-26) is a model. An anchor also moves the center of the GTE, so the
@@ -99,6 +102,28 @@ menu, the save, the title and the movies. Their boxes are in the center, or thei
   sides black.
 - **Some other blue panels are not visible over black.** The PS1 game subtracts red and green from the background
   there (the storages, the data of the Biobank and the list of the wild dragons). Black stays black. The texts are easy to read.
+
+### The field of the first battle
+
+The owner asked for this (2026-12-26): the field goes on in the sides before and after the first battle. In all other
+scenes, the sides behind the persons stay black.
+
+- **After the battle** (`JOB/O1.X`), the game shows a copy of the last picture of the battle. `Battle_EndOnePlayer`
+  (US `0x800BD314`) makes the copy with `MoveImage`, and it has 320 columns. `WIDE_KEEP_SIDES` keeps the sides at
+  the same time. `Load_O1` (US `0x80014E6C`) asks for them too, so they stay during the load.
+- **Before the battle** (`JOB/DM.X`), the field is a flat picture of 320 columns, `DT/S0.DAT` entry 9. It was made
+  from the pictures of the arena, `CD/BG/BG2.DAT`. The backdrop (entry 3) starts at column 96 and line 80. The trees
+  (entry 2) start at column 180, at line 86. The mean difference is less than 1 of 31 for each color, from the top to
+  line 151, on the US disc. The backdrop is at the same place on the JP disc.
+- `native/platform/wide_field.c` makes the sides from these two pictures. **The grass**, from line 152, has no wider
+  picture on the disc that we know of. Each side shows the grass next to it, mirrored. The program reads the disc
+  of the player for this, and does not use LIBCD. So the memory and the clock of the game do not change.
+- **The GPU model shows them.** `Gpu_ShowKeptSides` gives the sides these pixels at the clear of each pass, in place
+  of the color of the clear. So all that the game draws goes over them, and also the fades.
+
+**The way to the map.** Three functions run between that scene and the map: `StoryMode_EnterTown` (US `0x8001BAD0`),
+`Load_Sm` (US `0x800150E8`) and `Town_Load` (US `JOB/SM.X` `0x8009FEB8`). They ask for the sides too. Without this, the
+white picture had black sides for some passes, and then the map came in.
 
 **21:9 has the places of 16:9** (owner, 2026-12-26). With the full 120 columns, the person stood over black
 and the picture was not in balance. So a scene has at most 53 columns at each side (`SetSides`), and the window
@@ -126,9 +151,10 @@ the rows longer, in full glyphs of 8 columns. The other half is free space betwe
 help of the Biobank and the two games of the training. These cells have a place in the longer rows, and the
 button uses it (`WIDE_TEXT_X`).
 
-`native/tests/wide_shops_test.py` compares each word for the GPU with 4:3, for ten inputs on each disc. It
+`native/tests/wide_shops_test.py` compares each word for the GPU with 4:3, for eleven inputs on each disc. It
 passes for all of them (2026-12-26, on Windows). `shops` uses the three ratios, and the other inputs use 16:9. An input with a
-battle ends before the battle. The number of words is the same, except for the black boxes of
+battle ends before the battle. The input `lab` has the scenes before and after the first battle, and the test does
+not compare the words of that battle. The number of words is the same, except for the black boxes of
 `Wide_CoverSides` and the blue boxes of `Wide_SortPanelSides`. Each word that differs is a place that moves by
 one side, the width of a box that goes to the two edges, a glyph or a button in a longer row (US), or the
 picture of a training program. The passes, their times, the sound calls and the memory card are the same.
@@ -172,12 +198,11 @@ wide picture.
 - The 16 PS1 images still match (`tools/disc-build.sh`).
 - 2026-12-26, with the wide map: all 247 tests pass on Windows with the two discs, and the 16 PS1 images match.
   We looked at the map with 16:9 on US and JP, and with 21:9 on US.
+- 2026-12-26, with the opening and the field of the first battle: 254 of 256 tests pass on Windows with the two discs,
+  and the 16 PS1 images match. The two tests of the CRT filter did not run: the Vulkan of the computer has no headless surface.
 
 ## Not done
 
-- The title and its menus, the two-player menus and the first story scene (`JOB/DM.X`, `JOB/CM.X`,
-  `JOB/VM.X`, `JOB/TM.X`, `JOB/O1.X`). They stay as they are for now (owner, 2026-12-26).
-- The scene after a battle can start with a copy of the last picture (`MoveImage`, US `0x800BD314`). The
-  copy has 320 columns, so the sides go black there.
+- The title and its menus and the two-player menus (`JOB/DM.X`, `JOB/CM.X`, `JOB/VM.X`, `JOB/TM.X`). They stay as they are for now (owner, 2026-12-26).
 
-**Not checked.** The map in the evening and at night, and with a cocoon, by eye. The pictures of the gift and of a title in the junk shop, by eye. The two sizes on a real screen, arena 2 with 21:9, the WDC before its last match, and most weapons and effects by eye. Nobody has played with it yet.
+**Not checked.** The field before the first battle with 16:10, by eye. The map in the evening and at night, and with a cocoon, by eye. The pictures of the gift and of a title in the junk shop, by eye. The two sizes on a real screen, arena 2 with 21:9, the WDC before its last match, and most weapons and effects by eye. Nobody has played with it yet.

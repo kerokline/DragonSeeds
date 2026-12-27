@@ -63,6 +63,7 @@ void Load_Dm(void) {
 void Load_O1(void) {
     s32 i;
 
+    WIDE_KEPT_SCENE();
     if (gStoryState.s.unk2 != 0) {
         Sprite_Set(8, 2, 0x1C0, 0, 0x02000000, 0, 0, 0x100, 0xF0, 0, 0, 0x380, 0x1E4);
         Sprite_Set(9, 2, 0x2C0, 0, 0x02000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x380, 0x1E4);
@@ -85,6 +86,7 @@ void Load_O1(void) {
 
 /* US 0x800150E8 */
 void Load_Sm(void) {
+    WIDE_SCENE();
     if (gStoryState.s.unk2 != 0) {
         if (File_ReadSync(1) != 0) {
             return;

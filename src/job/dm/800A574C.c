@@ -15,6 +15,7 @@ void Snd_PlaySe(s32 arg0);
 #define BUTTONS 0x80
 #define GLYPH_W 8
 #endif
+#define CELL (dy / 0x10 * 19 + dx / GLYPH_W) /* for WIDE_TEXT_X: 19 cells in a row */
 
 /* US 0x800A574C (JOB/DM.X). The same code as JOB/O1.X 0x8009DF04. */
 void Dlg_DrawPages(u16 *text, s16 x, s16 y) {
@@ -103,6 +104,8 @@ void Dlg_DrawPages(u16 *text, s16 x, s16 y) {
         gDlgWork.unk18 = -1;
         break;
     }
+    WIDE_TEXT_PAGE(text + gDlgWork.unk4, gDlgWork.unkC - gDlgWork.unk4);
+    WIDE_ANCHOR(WIDE_LEFT);
     dy = dx = 0;
     for (i = gDlgWork.unk4; i < gDlgWork.unk8 + 1; i++) {
         code = text[i] >> 12;
@@ -126,10 +129,11 @@ void Dlg_DrawPages(u16 *text, s16 x, s16 y) {
             if (code == 0xFA0) {
                 code = 0;
             }
-            Text_DrawGlyph(code, x + dx, y + dy, 3);
+            Text_DrawGlyph(code, x + WIDE_TEXT_X(CELL, dx), y + WIDE_TEXT_Y(CELL, dy), 3);
 #endif
             dx += GLYPH_W;
             break;
         }
     }
+    WIDE_ANCHOR(WIDE_CENTER);
 }
