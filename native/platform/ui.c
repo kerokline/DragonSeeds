@@ -21,6 +21,7 @@
 
 #define BUTTON_HEIGHT 14
 #define CHECK_SIZE 9
+#define SLIDER_KNOB 5
 
 #define MOST_WIDGETS 64
 #define NAME_ROOM 48
@@ -28,6 +29,8 @@
 #define SEEN_ROOM 8192
 
 #define IDLE_MILLISECONDS 100
+#define HOLD_MILLISECONDS 400  /* before a direction of a controller repeats */
+#define REPEAT_MILLISECONDS 80
 #define TRIGGER_DOWN 16000 /* of 32767 */
 #define TRIGGER_UP 8000
 #define COLOR(c) (c).r, (c).g, (c).b, 255
@@ -41,6 +44,7 @@ static const UiColor sBox = { 34, 44, 62 }, sBoxSelected = { 62, 78, 106 }, sEdg
 typedef struct {
     char name[NAME_ROOM];
     int x, y, w, h;
+    int is_slider; /* the left and right keys change its value */
 } Widget;
 
 typedef enum { MOVE_NONE, MOVE_UP, MOVE_DOWN, MOVE_LEFT, MOVE_RIGHT } Move;
@@ -50,6 +54,14 @@ static SDL_Renderer *sRenderer;
 static SDL_Texture *sLetters;
 static int sWidths[LETTERS];
 static int sHidden, sClosed;
+
+/* The open list of Ui_Select. PICKED is the row that the player used, until its Ui_Select reads it, or -1. */
+static struct {
+    char name[NAME_ROOM];
+    const char *const *labels;
+    int count, value, x, y, w;
+    int is_open, is_drawing, picked;
+} sList = { .picked = -1 };
 
 /* The widgets of the last frame, or of this frame up to now. */
 static Widget sWidgets[MOST_WIDGETS];
@@ -69,6 +81,12 @@ static int sMouseDown;
 
 static int sCapture, sCaptureIsPad, sCaptured;
 static UiCapture sCaptureState;
+/* The direction that the player holds on a controller. A keyboard repeats its keys, and a controller does not. */
+static struct {
+    SDL_JoystickID pad;
+    int button;
+    Uint64 next; /* the time of the next move. 0: no direction */
+} sHeld;
 static int sTriggers[2]; /* 1 if it is down. The events have only its place. */
 
 static struct {
@@ -258,6 +276,19 @@ static void PadDown(int button)
     }
 }
 
+static void RepeatHeld(void)
+{
+    if (sHeld.next == 0) {
+        return;
+    }
+    if (sCapture || !SDL_GetGamepadButton(SDL_GetGamepadFromID(sHeld.pad), (SDL_GamepadButton)sHeld.button)) {
+        sHeld.next = 0;
+    } else if (sMove == MOVE_NONE && SDL_GetTicks() >= sHeld.next) {
+        PadDown(sHeld.button);
+        sHeld.next = SDL_GetTicks() + REPEAT_MILLISECONDS;
+    }
+}
+
 static void Trigger(const SDL_GamepadAxisEvent *axis)
 {
     int right = axis->axis == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
@@ -314,6 +345,11 @@ static void ReadEvent(SDL_Event *event)
         break;
     case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
         PadDown(event->gbutton.button);
+        if (event->gbutton.button >= SDL_GAMEPAD_BUTTON_DPAD_UP && event->gbutton.button <= SDL_GAMEPAD_BUTTON_DPAD_RIGHT) {
+            sHeld.pad = event->gbutton.which;
+            sHeld.button = event->gbutton.button;
+            sHeld.next = SDL_GetTicks() + HOLD_MILLISECONDS;
+        }
         break;
     case SDL_EVENT_GAMEPAD_AXIS_MOTION:
         Trigger(&event->gaxis);
@@ -364,7 +400,7 @@ static void MoveFocus(void)
             from = &sWidgets[i];
         }
     }
-    if (from == NULL) {
+    if (from == NULL || (from->is_slider && (sMove == MOVE_LEFT || sMove == MOVE_RIGHT))) {
         return;
     }
     for (i = 0; i < sWidgetCount; i++) {
@@ -397,13 +433,16 @@ int Ui_FrameBegin(void)
 
     sMove = MOVE_NONE;
     sUse = sBack = sMouseMoved = sMouseUp = 0;
-    if (SDL_WaitEventTimeout(&event, sHidden ? 1 : IDLE_MILLISECONDS)) {
+    if (SDL_WaitEventTimeout(&event, sHidden ? 1 : sHeld.next != 0 ? REPEAT_MILLISECONDS / 2 : IDLE_MILLISECONDS)) {
         do {
             ReadEvent(&event);
             /* One move or one use for each frame, so that a fast player loses none. */
         } while (sMove == MOVE_NONE && !sUse && !sBack && !sMouseUp && SDL_PollEvent(&event));
     }
-    if (sMouseMoved && (widget = WidgetAt(sMouseX, sMouseY)) != NULL) {
+    RepeatHeld();
+    /* While the button is down, the selection stays: the mouse can leave a slider that it moves. */
+    if (sMouseMoved && (widget = WidgetAt(sMouseX, sMouseY)) != NULL &&
+        (!sMouseDown || strcmp(widget->name, sMouseWidget) == 0)) {
         SetName(sFocus, widget->name);
     }
     if (sMove != MOVE_NONE) {
@@ -419,8 +458,15 @@ int Ui_FrameBegin(void)
     return !sClosed;
 }
 
+static void DrawList(void);
+
 void Ui_FrameEnd(void)
 {
+    if (sList.is_open) {
+        sList.is_drawing = 1;
+        DrawList();
+        sList.is_drawing = 0;
+    }
     if (sHasNextFocus) {
         SetName(sFocus, sNextFocus);
         sHasNextFocus = 0;
@@ -438,7 +484,7 @@ void Ui_FrameEnd(void)
 
 int Ui_Back(void)
 {
-    return sBack;
+    return sBack && !sList.is_open;
 }
 
 void Ui_NewPage(const char *widget)
@@ -446,6 +492,8 @@ void Ui_NewPage(const char *widget)
     SetName(sNextFocus, widget != NULL ? widget : "");
     sHasNextFocus = 1;
     sMouseWidget[0] = 0;
+    sList.is_open = 0;
+    sList.picked = -1;
 }
 
 /* ------------------------------------------------------------- the picture */
@@ -625,6 +673,10 @@ static int AddWidget(const char *name, int x, int y, int w, int h, int *isSelect
     Widget *widget = &sWidgets[sWidgetCount];
     int i, isUsed;
 
+    if (sList.is_open && !sList.is_drawing) {
+        *isSelected = 0;
+        return 0;
+    }
     if (sWidgetCount == MOST_WIDGETS || strlen(name) >= NAME_ROOM) {
         Platform_Stop("The page has too many widgets, or the name \"%s\" is too long. This is an error of the program.",
                       name);
@@ -639,6 +691,7 @@ static int AddWidget(const char *name, int x, int y, int w, int h, int *isSelect
     widget->y = y;
     widget->w = w;
     widget->h = h;
+    widget->is_slider = 0;
     sWidgetCount++;
     if (sFocus[0] == 0) {
         SetName(sFocus, name);
@@ -674,7 +727,8 @@ int Ui_Button(const char *name, const char *label, int x, int y, int w)
     return isUsed;
 }
 
-int Ui_ListButton(const char *name, const char *label, int x, int y, int w, int isOpen)
+/* The button of a list, with an arrow that shows that it opens the list, or closes it. */
+static int ListButton(const char *name, const char *label, int x, int y, int w, int isOpen)
 {
     int isUsed = Ui_Button(name, label, x, y, w), row;
 
@@ -686,9 +740,59 @@ int Ui_ListButton(const char *name, const char *label, int x, int y, int w, int 
     return isUsed;
 }
 
-int Ui_ClickedOutside(void)
+static void CloseList(void)
 {
-    return sMouseUp && sMouseWidget[0] == 0 && WidgetAt(sMouseX, sMouseY) == NULL;
+    sList.is_open = 0;
+    SetName(sFocus, sList.name);
+}
+
+/* Draw the open list over the page. From here, only its button and its rows are widgets. */
+static void DrawList(void)
+{
+    /* The rows must not cover each other: MoveFocus would not go from one to the next. */
+    const int step = BUTTON_HEIGHT, high = sList.count * step;
+    int below = sList.y + BUTTON_HEIGHT + 1, i;
+    int y = below + high <= UI_HEIGHT ? below : sList.y - 1 - high;
+
+    sWidgetCount = 0;
+    sFocusWasDrawn = 0;
+    if (ListButton(sList.name, sList.labels[sList.value], sList.x, sList.y, sList.w, 1)) {
+        CloseList();
+        return;
+    }
+    for (i = 0; i < sList.count; i++) {
+        if (Ui_Button(sList.labels[i], sList.labels[i], sList.x, y + i * step, sList.w)) {
+            sList.picked = i;
+            CloseList();
+            return;
+        }
+    }
+    if (sBack || (sMouseUp && sMouseWidget[0] == 0 && WidgetAt(sMouseX, sMouseY) == NULL)) {
+        CloseList();
+    }
+}
+
+int Ui_Select(const char *name, const char *const *labels, int count, int x, int y, int w, int *value)
+{
+    int isChanged = 0;
+
+    if (sList.picked >= 0 && strcmp(sList.name, name) == 0) {
+        isChanged = sList.picked != *value;
+        *value = sList.picked;
+        sList.picked = -1;
+    }
+    if (ListButton(name, labels[*value], x, y, w, 0)) {
+        SetName(sList.name, name);
+        sList.labels = labels;
+        sList.count = count;
+        sList.value = *value;
+        sList.x = x;
+        sList.y = y;
+        sList.w = w;
+        sList.is_open = 1; /* Ui_FrameEnd draws it */
+        SetName(sFocus, labels[*value]);
+    }
+    return isChanged;
 }
 
 int Ui_Tab(const char *name, int x, int y, int w, int isOpen)
@@ -699,6 +803,33 @@ int Ui_Tab(const char *name, int x, int y, int w, int isOpen)
         Ui_Fill(x, y + BUTTON_HEIGHT + 1, w, 2, gUiAccent);
     }
     return isUsed;
+}
+
+int Ui_Slider(const char *name, const char *text, int x, int y, int w, int least, int most, int step, int *value)
+{
+    int isMouse = (sMouseDown || sMouseUp) && strcmp(sMouseWidget, name) == 0, isDone = isMouse && sMouseUp;
+    int room = w - SLIDER_KNOB, isSelected, next = *value, at;
+
+    AddWidget(name, x, y, w, CHECK_SIZE, &isSelected);
+    if (!sList.is_open) {
+        sWidgets[sWidgetCount - 1].is_slider = 1;
+    }
+    if (isMouse) {
+        float part = SDL_clamp((sMouseX - (float)x - SLIDER_KNOB / 2.0f) / (float)room, 0.0f, 1.0f);
+
+        next = least + (int)(part * (float)(most - least) / (float)step + 0.5f) * step;
+    } else if (isSelected && (sMove == MOVE_LEFT || sMove == MOVE_RIGHT)) {
+        next += sMove == MOVE_LEFT ? -step : step;
+        next = SDL_clamp(next, least, most);
+        isDone = next != *value;
+    }
+    *value = next;
+    at = x + room * (next - least) / (most - least);
+    Ui_Fill(x, y + 3, w, 3, sEdge);
+    Ui_Fill(x, y + 3, at - x, 3, gUiAccent);
+    Ui_Fill(at, y, SLIDER_KNOB, CHECK_SIZE, isSelected ? gUiAccent : gUiText);
+    Ui_Text(x + w + 8, y + 1, 0, text, isSelected ? gUiAccent : gUiText);
+    return isDone;
 }
 
 int Ui_Check(const char *name, int x, int y, int *on)

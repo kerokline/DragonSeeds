@@ -95,6 +95,7 @@ add_executable(${GAME_PROGRAM}
   platform/wide.c
   platform/wide_text.c
   platform/window.c
+  platform/crt.c
   platform/gte.c
   platform/libgte.c
   platform/libgs.c
@@ -583,6 +584,7 @@ add_executable(window-test
   platform/interrupts.c
   platform/frame_clock.c
   platform/window.c
+  platform/crt.c
   platform/settings.c
   platform/rule_select.c
   platform/wide_select.c
@@ -600,6 +602,13 @@ add_test(NAME window-wide-16-9 COMMAND window-test wide 16:9)
 add_test(NAME window-wide-21-9 COMMAND window-test wide 21:9)
 add_test(NAME window-whole COMMAND window-test whole)
 add_test(NAME window-full COMMAND window-test full)
+add_test(NAME window-smooth COMMAND window-test smooth)
+add_test(NAME window-no-crt COMMAND window-test no-crt)
+set_property(TEST window-no-crt PROPERTY FAIL_REGULAR_EXPRESSION "ERROR")
+add_test(NAME window-crt COMMAND window-test crt)
+add_test(NAME window-crt-options COMMAND window-test crt-options)
+set_property(TEST window-crt window-crt-options PROPERTY SKIP_RETURN_CODE 77) # a computer with no Vulkan
+add_test(NAME crt-shaders COMMAND "${Python3_EXECUTABLE}" "${ROOT}/tools/native/shaders.py" --check)
 add_test(NAME window-controls COMMAND window-test controls)
 add_test(NAME window-stop COMMAND window-test stop)
 set_property(TEST window-stop PROPERTY PASS_REGULAR_EXPRESSION "The game called the library function Test")

@@ -44,12 +44,42 @@ file name with other letters shows a box for each of them.** The file still work
 The arrow keys and the d-pad select a widget. Enter, Space and the lower button of the controller use
 it. Escape and the right button go back. The mouse works too.
 
+**A list** (`Ui_Select`) is a button that opens its rows over the page. While it is open, the other widgets do
+nothing. Escape, the right button of the controller and a click outside close it with no change.
+
+## The pages of Configure
+
+**Decided (owner, 2026-12-26):** the tabs follow the launcher of the BoF3 PC port, and a choice of more than two
+is a list and not a row of buttons.
+
+| Tab | It has |
+|---|---|
+| Display | The language, the filter, the shape of the picture, whole multiples, the full screen. Configure opens here. |
+| Controls | The keys and the buttons of the controller. |
+| Rules | The recommended rules. |
+| Extras | Nothing up to now. |
+| Data | The list of the discs, and the folder of the saves and the settings. |
+
+**The list of the discs (owner, 2026-12-26).** Data has one row for each game that is there: its disc file, the
+folder of the file, and "Check this disc". The settings keep one disc file for each game (`disc.us`, `disc.jp`).
+When a new version of the program must make the data of a game again, "Play" uses the file of that game.
+
+- A row tells the player if the file is not there now, or if the program does not know it. The second case occurs
+  when `--prepare` made the data with no launcher: it does not write the settings.
+- The launcher looks for the files when the page opens, and not in each frame.
+- "Check this disc" does not change the game to play. A disc that the player adds becomes the game to play.
+
 ## The selection of the language
 
-The title page has a list of the languages below Play: English (US) and Japanese (JP) (idea of the owner,
-2026-12-25; done 2026-12-26).
+The page "Display" of Configure has a list of the languages: English (US) and Japanese (JP) (idea of the owner,
+2026-12-25). It was on the title page first, and the owner moved it (2026-12-26).
 
-- **The list is there only with two games.** The player selects the second disc on the page "Disc" of
+- **A language is not a disc.** The launcher has a table of the languages (`sLanguages` in `launcher.c`), and each
+  one names the disc that it needs. A later language can use a disc that we have, for example Spanish on the US
+  disc with a mod (idea of the owner). That is not made. It needs a row in the table, a key for the language in
+  the settings, and a way to give the texts to the game. Data shows the discs, and not the languages.
+
+- **The list has only the languages whose disc is there.** The player selects the second disc on the page "Data" of
   Configure. A new disc also becomes the selected game.
 - **A game is there** if the settings have its disc file, or if `cache/<disc>/ready.txt` is there. So a
   game does not go out of the list when a new preparation of it stops in the middle.
@@ -66,12 +96,65 @@ The title page has a list of the languages below Play: English (US) and Japanese
 Configure has a tab "Rules" with one checkbox, "Use the recommended rules". It is on in a new home
 folder. [`regions.md`](regions.md), "One set of rules", tells what each rule does.
 
-## The Screen page
+## The Display page
 
 - "Start the game in full screen".
-- "The shape of the picture in a battle": 4:3, 16:10, 16:9 or 21:9 ([`widescreen.md`](widescreen.md)). 4:3 is
+- "Picture shape": 4:3, 16:10, 16:9 or 21:9 ([`widescreen.md`](widescreen.md)). 4:3 is
   the default.
+- "Picture filter": Sharp, Smooth or CRT ("The filters" below). Sharp is the default.
 - "Use only whole multiples of the picture". It is off in a new home folder.
+
+## The filters
+
+They are the three looks of the owner's BoF3 PC port (owner, 2026-12-26). A filter changes only how the window
+makes the picture larger. The picture of the game (`--picture`) and the compares with the PS1 do not change.
+
+| Filter | `filter` in the settings | What it does |
+|---|---|---|
+| Sharp | `sharp` | Each pixel keeps its edges (`SDL_SCALEMODE_PIXELART`). The window did this before the filters too. |
+| Smooth | `smooth` | Bilinear: soft edges between the pixels. |
+| CRT | `crt` | CRT-SatPixie: scan lines, dark corners, color edges and a short trail of light. |
+
+- **The CRT shader** is a port of [CRT-SatPixie](https://github.com/Conkwer/satpixie-crt-shader), under the MIT
+  license (`NOTICE`). The GLSL comes from the owner's BoF3 PC port. The defaults are those of that port.
+  The two passes of the blur run only if a blur is not 0.
+- **The code** is `native/platform/crt.c`, on the renderer of SDL3 with our own fragment shaders
+  (`SDL_GPURenderState`). The shaders are in `native/shaders/`. After a change there, run
+  `tools/native/shaders.py`, which writes `crt_shaders.h`. The build needs no shader compiler.
+- **It needs Vulkan**, on Windows too, because the shaders are only there as SPIR-V. With no Vulkan, the game
+  uses the sharp filter, and the title of the window and stderr tell the player.
+- **The check.** `window-test smooth`, `no-crt`, `crt` and `crt-options` need no disc. The two `crt` runs are skipped if the host has no Vulkan
+  with no screen. Windows with an NVIDIA driver is such a host: there, run it in a window with
+  `SDL_VIDEO_DRIVER=windows window-test crt`.
+- **The results (2026-12-26).** On Windows with clang and the two discs, 252 of 253 tests pass, and `crt` is
+  skipped. In a window on the NVIDIA card of that computer, `crt` passes. In WSL, the `state`, `wide 16:9`, `smooth`,
+  `no-crt` and `crt` runs of `window-test` pass with GCC, and with clang and its checks for memory and undefined behavior.
+  US ran for 420 frames with CRT at 16:9 and at 21:9 in full screen, and with Smooth at 4:3, with no error.
+  Nobody has played with the filters yet.
+
+### The options of the CRT filter
+
+"Options" beside the filter opens them (owner, 2026-12-26). The button is there only with the filter CRT. They are
+the options of CRT-SatPixie, in `gSettingsCrtOptions` of `settings.c`. A change starts with the next game.
+
+| Option | In the settings | Default | Name in CRT-SatPixie |
+|---|---|---|---|
+| Light trail | `crt.trail`, 0 to 1 | 0.65 | `acc_modulate` |
+| Gamma (only with natural colors) | `crt.gamma`, 1.8 to 2.6 | 2.30 | `gamma` |
+| Color edges | `crt.color-edges`, 0 to 5 | 0.70 | `chroma_strength` |
+| Horizontal blur, Vertical blur | `crt.blur-across`, `crt.blur-down`, 0 to 5 | 0 | `blur_x`, `blur_y` |
+| Screen mask | `crt.mask`: `off`, `lines`, `colors` | `off` | `shadow_mask` |
+| Natural colors | `crt.natural-colors` | `yes` | `natural_vision` |
+| Rolling scan lines | `crt.rolling-lines` | `yes` | `scanroll` |
+| Dark corners | `crt.dark-corners` | `yes` | `vignette_on` |
+| Dark corners of 4:3 | `crt.dark-corners-4-3` | `no` | `vignette_aspect` |
+| Ghost picture | `crt.ghost` | `no` | `ghosting_on` |
+| Moving wave | `crt.wave` | `no` | `wiggle_toggle` |
+| Cut the edges | `crt.cut-edges` | `no` | `overscan_crop` |
+
+- `chroma_on` has no switch: a strength of 0 gives the same picture.
+- The left and right keys change a slider, and the mouse moves it. A direction that the player holds on a
+  controller repeats, because a controller does not repeat it for us.
 
 ## The settings file
 
@@ -79,7 +162,7 @@ folder. [`regions.md`](regions.md), "One set of rules", tells what each rule doe
 immediately. A line that is not correct stops the program with its number.
 
 - It has the selected game (`game = us` or `jp`), one disc file for each game (`disc.us`, `disc.jp`),
-  the full screen, the ratio (`ratio`), the whole multiples (`whole-multiples`), the rules (`rules = recommended` or `original`,
+  the full screen, the ratio (`ratio`), the whole multiples (`whole-multiples`), the filter (`filter`), the options of the CRT filter (`crt.*`), the rules (`rules = recommended` or `original`,
   [`regions.md`](regions.md), "One set of rules"), and one key and one controller button for each button of the PS1
   controller. The two controllers use the same buttons.
 - If the player selects a key that another button has, the two buttons exchange their keys.

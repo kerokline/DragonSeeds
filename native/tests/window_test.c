@@ -6,6 +6,10 @@
  *   window-test wide 16:9 the picture with more columns at each side, or 16:10, or 21:9
  *   window-test whole     the picture with only whole multiples
  *   window-test full      the picture with the full height of the window
+ *   window-test smooth    the picture with the smooth filter
+ *   window-test crt       the CRT filter. The exit code is 77 if this computer cannot use it
+ *   window-test crt-options  the same, with other options of the filter
+ *   window-test no-crt    a computer that cannot use the CRT filter: the sharp picture
  *   window-test stop      Platform_Stop with a window: the message goes to stderr too
  *   window-test close     the program ends with the code 0 when the player closes the window
  */
@@ -217,6 +221,159 @@ static void SendEvent(Uint32 type)
     SDL_PushEvent(&event);
 }
 
+/* The first pixel at the right of the edge between red and blue, in a window with a whole multiple. */
+static void CheckFilter(int isSmooth)
+{
+    unsigned int color;
+
+    CheckPicture();
+    Gpu_Control(0x07000000 | 0x10 | (0x10 + 240) << 10);
+    Window_NextFrame();
+    color = ColorAt(50, 50);
+    printf("The color at the edge is %06x.\n", color);
+    Check("the edge has red and blue", (color >> 16) != 0 && (color & 0xFF) != 0, (unsigned int)isSmooth);
+}
+
+/* The mean of one color (SHIFT 16, 8 or 0) in a part of the window. The CRT filter has scan lines and noise. */
+static unsigned int Mean(int x, int y, int shift)
+{
+    unsigned int sum = 0;
+    int i, j;
+    SDL_Window **windows = SDL_GetWindows(NULL);
+    SDL_Surface *surface = SDL_RenderReadPixels(SDL_GetRenderer(windows[0]), NULL);
+
+    SDL_free(windows);
+    if (surface == NULL) {
+        printf("ERROR: the test cannot read the window: %s.\n", SDL_GetError());
+        exit(1);
+    }
+    for (i = 0; i < 32; i++) {
+        for (j = 0; j < 32; j++) {
+            Uint8 c[4];
+
+            SDL_ReadSurfacePixel(surface, (surface->w - 32) * x / 100 + j, (surface->h - 32) * y / 100 + i, &c[0], &c[1],
+                                 &c[2], &c[3]);
+            sum += c[2 - shift / 8];
+        }
+    }
+    SDL_DestroySurface(surface);
+    return sum / 1024;
+}
+
+/* How much red the blue side has, in the columns 3 to 7 after the edge. */
+static int RedBesideEdge(void)
+{
+    int sum = 0, i, j;
+    SDL_Window **windows = SDL_GetWindows(NULL);
+    SDL_Surface *surface = SDL_RenderReadPixels(SDL_GetRenderer(windows[0]), NULL);
+
+    SDL_free(windows);
+    if (surface == NULL) {
+        printf("ERROR: the test cannot read the window: %s.\n", SDL_GetError());
+        exit(1);
+    }
+    for (i = 0; i < 64; i++) {
+        for (j = 3; j < 8; j++) {
+            Uint8 c[4];
+
+            SDL_ReadSurfacePixel(surface, surface->w / 2 + j, surface->h / 2 + i, &c[0], &c[1], &c[2], &c[3]);
+            sum += c[0] - c[1]; /* green was never there, so it is the black of the filter */
+        }
+    }
+    SDL_DestroySurface(surface);
+    return sum / (64 * 5);
+}
+
+static void Fill(int left, int right)
+{
+    int x, y;
+
+    for (y = 0; y < 240; y++) {
+        for (x = 0; x < 320; x++) {
+            gGpuVram[y][x] = (unsigned short)(x < 160 ? left : right);
+        }
+    }
+}
+
+/* Red at the left and blue at the right, or exit code 77 with no CRT filter. */
+static void StartCrt(void)
+{
+    SDL_Window **windows = SDL_GetWindows(NULL);
+    const char *name = SDL_GetRendererName(SDL_GetRenderer(windows[0]));
+    int i;
+
+    SDL_free(windows);
+    if (strcmp(name, SDL_GPU_RENDERER) != 0) {
+        printf("This computer cannot use the CRT filter, so there is no test of it.\n");
+        exit(77);
+    }
+    Fill(0x001F, 0x7C00);
+    Gpu_Control(0x05000000);
+    Gpu_Control(0x06000000 | 0x260 | (0x260 + 2560) << 12);
+    Gpu_Control(0x07000000 | 0x10 | (0x10 + 240) << 10);
+    Gpu_Control(0x08000001);
+    Gpu_Control(0x03000000);
+    for (i = 0; i < 4; i++) {
+        Window_NextFrame();
+    }
+}
+
+/* No dark corners, no trail and no color edges, but a blur to the side. */
+static void CheckCrtOptions(void)
+{
+    unsigned int center, corner;
+    int beside;
+
+    StartCrt();
+    center = Mean(25, 50, 16);
+    corner = Mean(0, 0, 16);
+    beside = RedBesideEdge();
+    printf("red: %u in the center of the left side, %u in the corner, %d beside the edge\n", center, corner, beside);
+    Check("the corner is not darker", corner + 10 >= center, 1);
+    Check("the blur brings red to the blue side", beside > 20, 1);
+    Fill(0, 0);
+    Window_NextFrame();
+    Check("there is no trail", Mean(25, 50, 16) <= Mean(25, 50, 8) + 2, 1);
+}
+
+static void CheckCrt(void)
+{
+    unsigned int center, corner, trail;
+    int i;
+
+    StartCrt();
+    printf("red beside the edge: %d\n", RedBesideEdge());
+    Check("no blur: the blue side has no red", RedBesideEdge() <= 5, 1);
+    center = Mean(25, 50, 16);
+    corner = Mean(0, 0, 16);
+    printf("red: %u in the center of the left side, %u in the corner\n", center, corner);
+    Check("the left side is red", center > 100 && center > 2 * Mean(25, 50, 0), 1);
+    Check("the right side is blue", Mean(75, 50, 0) > 2 * Mean(75, 50, 16), 1);
+    Check("the corner is darker", corner + 10 < center, 1);
+    /* The light stays for a short time after the picture goes to black. */
+    Fill(0, 0);
+    Window_NextFrame();
+    trail = Mean(25, 50, 16);
+    for (i = 0; i < 30; i++) {
+        Window_NextFrame();
+    }
+    printf("red after the picture: %u in the first frame, %u after 31 frames\n", trail, Mean(25, 50, 16));
+    Check("the trail is there", trail > 10 && trail < center, 1);
+    /* The filter makes black a little brighter. Green was never there, so it shows this black. */
+    Check("the trail ends", Mean(25, 50, 16) <= Mean(25, 50, 8) + 2, 1);
+    /* A picture with another size, and a new renderer. */
+    Fill(0x001F, 0x7C00);
+    Gpu_Control(0x08000000);
+    Window_NextFrame();
+    Window_NextFrame();
+    Check("the left side of a picture with 256 columns is red", Mean(25, 50, 16) > 100, 1);
+    Gpu_Control(0x08000001);
+    SendEvent(SDL_EVENT_RENDER_DEVICE_LOST);
+    Window_NextFrame();
+    Window_NextFrame();
+    Check("the left side with a new device is red", Mean(25, 50, 16) > 100, 1);
+}
+
 /* SDL sends these events when the graphics device is lost. The textures of the program have no
    use then. */
 static void CheckDevice(void)
@@ -359,16 +516,33 @@ static void CheckTime(void)
     }
 }
 
+static void UseFilter(int filter, int hasOptions)
+{
+    Settings settings;
+
+    Settings_SetDefaults(&settings);
+    settings.filter = filter;
+    if (hasOptions) {
+        settings.crt[CRT_DARK_CORNERS] = 0;
+        settings.crt[CRT_TRAIL] = 0;
+        settings.crt[CRT_COLOR_EDGES] = 0;
+        settings.crt[CRT_BLUR_ACROSS] = 500;
+    }
+    Window_UseSettings(&settings);
+}
+
 int main(int argc, char **argv)
 {
-    int ratio = argc == 3 && strcmp(argv[1], "wide") == 0 ? Wide_FromName(argv[2]) : -1;
+    int ratio = argc == 3 && strcmp(argv[1], "wide") == 0 ? Wide_FromName(argv[2]) : -1, isCrt;
 
     if (argc != 2 && ratio < 0) {
-        printf("Usage: window-test state | wide RATIO | whole | full | controls | stop | close\n");
+        printf("Usage: window-test state | wide RATIO | whole | full | smooth | crt | crt-options | no-crt | controls | stop | close\n");
         return 2;
     }
+    isCrt = strcmp(argv[1], "crt") == 0 || strcmp(argv[1], "crt-options") == 0;
     SDL_SetMainReady();
-    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    /* The driver "offscreen" has no screen too, but it can use the graphics device. */
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, isCrt ? "offscreen" : "dummy");
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
     /* The controllers of the computer must not change the test. */
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
@@ -386,7 +560,27 @@ int main(int argc, char **argv)
         settings.whole_multiples = 1;
         Window_UseSettings(&settings);
     }
+    if (strcmp(argv[1], "smooth") == 0) {
+        UseFilter(FILTER_SMOOTH, 0);
+    }
+    if (isCrt || strcmp(argv[1], "no-crt") == 0) {
+        UseFilter(FILTER_CRT, strcmp(argv[1], "crt-options") == 0);
+    }
     Window_Open(1);
+    if (isCrt) {
+        if (strcmp(argv[1], "crt") == 0) {
+            CheckCrt();
+        } else {
+            CheckCrtOptions();
+        }
+        printf("%d errors.\n", sErrors);
+        return sErrors != 0;
+    }
+    if (strcmp(argv[1], "smooth") == 0 || strcmp(argv[1], "no-crt") == 0) {
+        CheckFilter(strcmp(argv[1], "smooth") == 0);
+        printf("%d errors.\n", sErrors);
+        return sErrors != 0;
+    }
     if (ratio >= 0) {
         CheckWidePicture(Wide_RatioColumns(ratio));
         printf("%d errors.\n", sErrors);

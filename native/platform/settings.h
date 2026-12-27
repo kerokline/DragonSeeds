@@ -10,6 +10,10 @@
  *     full-screen = no
  *     ratio = 16:9
  *     whole-multiples = no
+ *     filter = sharp
+ *     crt.gamma = 2.30
+ *     crt.dark-corners = yes
+ *     crt.mask = off
  *     rules = recommended
  *     key.cross = Z
  *     pad.cross = south
@@ -30,6 +34,43 @@
 #define SETTINGS_PAD_LEFT_TRIGGER 100
 #define SETTINGS_PAD_RIGHT_TRIGGER 101
 
+/* How the window makes the picture larger. */
+enum {
+    FILTER_SHARP,  /* each pixel of the game keeps its edges */
+    FILTER_SMOOTH, /* soft edges between the pixels */
+    FILTER_CRT,    /* an old television (crt.h) */
+    FILTERS
+};
+
+/* The options of the CRT filter. Each value is a number of hundredths (65 is 0.65), or 0 and 1 for a switch. */
+enum {
+    CRT_TRAIL,
+    CRT_GAMMA,
+    CRT_COLOR_EDGES,
+    CRT_BLUR_ACROSS,
+    CRT_BLUR_DOWN,
+    CRT_SLIDERS, /* the options before this one have a slider, and the others are switches */
+    CRT_NATURAL_COLORS = CRT_SLIDERS,
+    CRT_ROLLING_LINES,
+    CRT_DARK_CORNERS,
+    CRT_DARK_CORNERS_4_3,
+    CRT_GHOST,
+    CRT_WAVE,
+    CRT_CUT_EDGES,
+    CRT_OPTIONS
+};
+
+typedef struct {
+    const char *name;  /* in the file, after "crt." */
+    const char *label; /* for the player */
+    int least, most, step, value; /* VALUE is the default */
+} SettingsCrtOption;
+
+extern const SettingsCrtOption gSettingsCrtOptions[CRT_OPTIONS];
+
+/* The mask of the CRT filter: the grid in front of the tube. */
+enum { CRT_MASK_OFF, CRT_MASK_LINES, CRT_MASK_COLORS, CRT_MASKS };
+
 /* One button of the PS1 controller. */
 typedef struct {
     const char *name;    /* in the file */
@@ -48,6 +89,9 @@ typedef struct {
     int full_screen;
     int ratio;           /* WIDE_4_3 and so on (wide_select.h) */
     int whole_multiples; /* each pixel of the game has the same size on the screen */
+    int filter;          /* FILTER_SHARP and so on */
+    int crt[CRT_OPTIONS]; /* in the order of gSettingsCrtOptions */
+    int crt_mask;        /* CRT_MASK_OFF and so on */
     int rules; /* RULES_ORIGINAL or RULES_RECOMMENDED (rule_select.h) */
     /* In the order of gSettingsButtons. */
     int keys[SETTINGS_BUTTONS]; /* SDL_Scancode, or SETTINGS_NONE */
@@ -56,6 +100,7 @@ typedef struct {
 
 void Settings_SetDefaults(Settings *settings);
 void Settings_SetDefaultControls(Settings *settings);
+void Settings_SetDefaultCrt(Settings *settings);
 
 /* Read the file of the folder HOME. With no file, the settings are the defaults. */
 void Settings_Load(Settings *settings, const char *home);

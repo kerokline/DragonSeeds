@@ -144,7 +144,7 @@ black sides, so the sides change between black and white in one pass there.
 ## The size in the window
 
 - **The full height** is the default: the picture fills the window as much as its ratio permits.
-- **Whole multiples** (`whole-multiples = yes`, a checkbox on the page "Screen"): each pixel of the game has
+- **Whole multiples** (`whole-multiples = yes`, a checkbox on the page "Display"): each pixel of the game has
   the same size on the screen, and the picture can have a black border. A window that is smaller than the
   picture has no whole multiple, and SDL then cuts the picture.
 - **The first size of the window** is the largest whole multiple that goes on the screen, 4 at most. Before
