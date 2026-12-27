@@ -152,6 +152,17 @@ def language_tests(t, version):
         see this disc: {DISCS[other]}.
         press Back
         see Play""")
+    t.steps("the gallery is there with a game", home, f"""
+        focus Play
+        key Down
+        focus Gallery
+        key Return
+        wait
+        see The game data is not ready
+        press Back
+        key Down
+        focus Gallery
+        shot {t.path("title.png")}""")
 
     # The settings of an older version: one disc file, of the last disc that it prepared.
     t.write_settings(home, f"disc = old {WORD}.cue\n".encode())
@@ -180,6 +191,7 @@ def page_tests(t, version):
     home = t.path("pages")
     t.steps("pages", home, """
         see Select your disc
+        not Gallery
         focus Play
         key Down
         focus Configure
@@ -365,8 +377,54 @@ def page_tests(t, version):
     t.steps("a wait for nothing", home, "wait", FAILED_STEP, "no program started")
     t.steps("no end", home, "end", FAILED_STEP, "the launcher did not end")
     t.steps("an early end", home, "press Exit\nsee Exit", FAILED_STEP, "the launcher ended before it")
+    for options in (("--gallery-view",), ("--gallery-view", "--gallery", home), ("--gallery-motion", "yes"),
+                    ("--gallery", home, "--gallery-family", "4"), ("--gallery", home, "--window")):
+        code, output = t.run("--home", home, *options)
+        t.check(f"wrong options: {' '.join(options[:1] + options[2:])}", code == WRONG_OPTIONS, f"{code} {output}")
     code, output = t.run("--home", home, "--window")
     t.check("the game with no disc", code == WRONG_OPTIONS and "Select it in the launcher" in output, f"{code} {output}")
+
+
+def gallery_tests(t, version, home):
+    """The gallery from the launcher, the live gallery with buttons, and the files of one family."""
+    ready = os.path.join(home, "cache", version, "ready.txt")
+    with open(ready, "w", encoding="utf-8") as f:
+        f.write("an older version\n")
+    t.steps("the gallery comes back to the launcher", home, """
+        press Gallery
+        wait
+        focus Gallery
+        press Gallery
+        wait
+        focus Gallery
+        press Play
+        wait
+        end""")
+    with open(ready, encoding="utf-8") as f:
+        t.check("  the data is new", len(f.read().strip()) == 40)
+
+    # A dragon at the start, the next form, its next movement, a turn, and the wild one. Circle ends the run.
+    buttons = t.path("gallery.txt")
+    with open(buttons, "w", encoding="utf-8") as f:
+        f.write("port 1 digital\n20 right\n22 -\n40 right\n42 -\n60 cross\n62 -\n80 r2\n95 -\n"
+                "100 square\n102 -\n120 circle\n400 end\n")
+    code, output = t.run("--home", home, "--gallery-view", "--input", buttons, "--picture", t.path("view.bmp"),
+                         "--picture-passes", "15-395/20")
+    names = [t.path(f"view-{n}.bmp") for n in range(15, 400, 20)]
+    there = [n for n in names if os.path.exists(n)]
+    pictures = set()
+    for name in there:
+        with open(name, "rb") as f:
+            pictures.add(f.read())
+    t.check("the live gallery", code == OK and there == names[:6] and len(pictures) == 6,
+            f"{code} {output} {there} {len(pictures)}")
+
+    folder = t.path("family")
+    os.makedirs(folder)
+    code, output = t.run("--home", home, "--gallery", folder, "--gallery-family", "9")
+    sizes = {os.path.getsize(os.path.join(folder, n)) for n in os.listdir(folder)}
+    t.check("the files of a family", code == OK and len(os.listdir(folder)) == 18 and sizes == {54 + 640 * 480 * 4},
+            f"{code} {output} {sizes}")
 
 
 def disc_tests(t, version, disc):
@@ -412,6 +470,7 @@ def disc_tests(t, version, disc):
         see {os.path.basename(disc)}""")
     code, output = t.run("--home", home, "--frames", "60")
     t.check("the game with the files of the launcher", code == OK, f"{code} {output}")
+    gallery_tests(t, version, home)
     t.write_settings(home, b"disc = a disc that is not there.cue\n")
     t.steps("the game with no disc file", home, "press Play\nwait\nend")
 
