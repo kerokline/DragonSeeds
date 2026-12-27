@@ -424,3 +424,27 @@ Odd things:
 - The `$s2 = 0` in many branch delay slots feeds the exit loop counter, so
   the C must jump into the exit loop with the counter at 0.
 - The two panel loops (sub-states 3 and 5) draw 10 and 5 species glyphs.
+
+## Random dragons in the native build
+
+The native build has no card of another game, unless the player gives one with `--card1` or
+`--card2`. So the rule `random-dragons` ([`regions.md`](regions.md), "One set of rules") selects the
+dragons at random (the owner, 2026-12-26). It is in
+[`include/random_dragons.h`](../include/random_dragons.h):
+
+- Two different usual dragons (rows 0 to 431) and one special dragon (rows 432 to 463), with
+  `Rng_Range`. The special one is in the third place, where the retail game puts it.
+- The forest selects them at the start of the visit. So a player who opens the list again sees the
+  same three dragons.
+- The two teams of the team battle come from the same function, at the start of the menu.
+- A card with a save of another game selects the dragons as on the PS1. The product number in the
+  name of a save tells the game: `00734` is this game on US, and `01514` on JP.
+
+**measured** (2026-12-26, US and JP, `native/tests/rules_test.py --dragons`): with no card in slot 2,
+four times of arrival give four different lists, and the player catches a dragon. The team battle
+goes to its teams with no card. With cards that hold saves of other games, the dragons are the same
+as with the original rules.
+
+The random numbers of the game depend on the number of the pass, and very little on the time of a
+button. A copy of the two formulas gave each of the 432 usual and 32 special dragons in 20,000 passes
+of arrival, and no two passes in a row gave the same three.

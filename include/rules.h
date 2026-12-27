@@ -23,6 +23,7 @@ enum {
     RULE_WDC_LINES,     /* a lost WDC title defense has three possible lines, not one */
     RULE_TRADE_MUSIC,   /* US: a pause during the exchange of a trade does not end the music */
     RULE_DRAGON_NAMES,     /* US: names for the WDC dragons, and no names all in capitals (native/platform/wdc_names.c) */
+    RULE_RANDOM_DRAGONS, /* random dragons in the forest and the team battle, when no card has a save of another game (random_dragons.h) */
     RULE_COUNT
 };
 

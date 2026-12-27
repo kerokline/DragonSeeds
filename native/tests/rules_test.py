@@ -9,7 +9,9 @@ the game must do what the JP disc does. For US, all rules together must change n
 state files must be the same. Two rules are for US. The test of "trade-music" removes a controller during the
 exchange of a trade, and measures the music after it. The test of "dragon-names" catches a dragon in the forest,
 and reads its name and the table of names, also in the team battle and at the title.
---ending does the ending of the JP game only, because the way to it is long.
+"random-dragons" has a test on the two discs: it reads the dragons of the forest and of the team battle.
+--ending does the ending of the JP game only, because the way to it is long. --dragons does the test of
+"random-dragons" only.
 """
 import argparse
 import array
@@ -34,6 +36,9 @@ WAITS = range(0, 15, 3)
 MUSIC_SECONDS, QUIET, LOUD = 4, 50, 300        # the mean level of the samples at the end of the trade
 SPECIAL_DRAGON = 2862      # the pass of the button in forest-us.txt that selects it
 FOREST_CAUGHT, TEAM_SHOWN, TITLE_SHOWN = 3150, 800, 60     # a pass after the catch, with the teams, and with the title
+USUAL, SPECIAL = 432, 32     # the rows of the list of dragons
+RANDOM_WAITS = (0, 1, 2, 7)
+AFTER_LOGO = 120
 FIRST_LINE, LINES = 0x35, {0x35, 0x36, 0x37}     # of a lost title defense
 
 
@@ -237,6 +242,68 @@ def names_test(t):
     t.check("  with the rule, it has the name of the same row", new == names.get(old), new)
 
 
+def later(buttons, wait):
+    """The input BUTTONS, with each line after the first long pause after the logo WAIT passes later."""
+    lines = buttons.splitlines()
+    steps = [(i, int(line.split()[0]), line.split()[1:]) for i, line in enumerate(lines) if line[:1].isdigit()]
+    for (_i, at, words), (following, then, _words) in zip(steps, steps[1:]):
+        if at >= AFTER_LOGO and set(words) == {"-"} and then - at >= 40:
+            for i, number, rest in steps:
+                if i >= following:
+                    lines[i] = " ".join((str(number + wait), *rest))
+            return "\n".join(lines) + "\n"
+    raise SystemExit("rules_test.py: the input file has no long pause")
+
+
+def dragons_test(t):
+    """The dragons of the forest and of the team battle, with no card and with a card of other games."""
+    version = t.args.version
+    kind = address("gSave", version) + card_make.gendata.part_of(card_make.Block(version).kind, ".unk320[2].kind")[1]
+    forest = {"ids": (address("gForestWildIds", version, ("job/sm.symbol_addrs",)), 12), "caught": (kind, 1)}
+    team = {"ids": (address("gTeamIds", version, ("job/cm.symbol_addrs",)), 24)}
+    rule = "random-dragons"
+
+    def play(place, name, rules, players, wait=0):
+        """The player comes WAIT passes later. The number of the pass is a part of the random numbers."""
+        last, places = (FOREST_CAUGHT, forest) if place == "forest" else (TEAM_SHOWN, team)
+        buttons = start_of(f"{place}-{version}.txt", last) + f"{last + 1} end\n"
+        buttons = later(buttons, wait)
+        return t.run(f"dragons-{place}-{name}", rules, buttons, last + wait - 20, places, players)
+
+    # In the forest, slot 2 is empty. In the team battle, slot 1 has a save of this game, or nothing.
+    runs = {}
+    for place, own, other in (("forest", (8,), (8, 11)), ("team", (5,), (1, 11))):
+        runs[place, "original"] = play(place, "original", "original", own)
+        for wait in RANDOM_WAITS:
+            runs[place, wait] = play(place, f"rule-{wait}", rule, own, wait)
+        runs[place, "other"] = play(place, "other", rule, other)
+        runs[place, "other original"] = play(place, "other-original", "original", other)
+    runs["team", "none"] = play("team", "none", rule, ())
+    last = {key: run.result()[0] for key, run in runs.items()}
+
+    def teams(key):
+        value = last[key]["ids"]
+        ids = [value >> 32 * i & 0xFFFFFFFF for i in range(3 if key[0] == "forest" else 6)]
+        return [tuple(ids[i:i + 3]) for i in range(0, len(ids), 3)]
+
+    def good(ids):
+        return ids[0] != ids[1] and max(ids[:2]) < USUAL <= ids[2] < USUAL + SPECIAL
+
+    for place in ("forest", "team"):
+        rolls = [teams((place, wait)) for wait in RANDOM_WAITS]
+        t.check(f"{version}: the {place} has two usual dragons and a special one", all(good(ids) for r in rolls for ids in r), rolls)
+        t.check("  and other ones each time", len({str(r) for r in rolls}) == len(rolls), rolls)
+        t.check("  a card with saves of other games selects them as on the PS1",
+                teams((place, "other")) == teams((place, "other original")) and
+                teams((place, "other"))[0] != (0, 1, 2), teams((place, "other")))
+        print("     ", *rolls)
+    t.check(f"{version}: the team battle needs no card", all(good(ids) for ids in teams(("team", "none"))), teams(("team", "none")))
+    t.check("  the two teams are different", teams(("team", "none"))[0] != teams(("team", "none"))[1])
+    t.check(f"{version}: with no card in slot 2, there is no catch, original", last["forest", "original"]["caught"] == 0,
+            last["forest", "original"])
+    t.check("  with the rule, the player catches a dragon", last["forest", 0]["caught"] == 2, last["forest", 0])
+
+
 def jp_tests(t):
     save, kind = address("gSave"), card_make.Block("jp").kind
 
@@ -319,6 +386,7 @@ def main():
     p.add_argument("--disc", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--ending", action="store_true")
+    p.add_argument("--dragons", action="store_true")
     p.add_argument("--cpp")
     args = p.parse_args()
     if args.cpp:
@@ -326,7 +394,9 @@ def main():
     args.program, args.disc, args.out = (os.path.abspath(p) for p in (args.program, args.disc, args.out))
     os.chdir(ROOT)      # card_make.py gives the preprocessor paths from here
     t = Test(args)
-    if args.version == "us":
+    if args.dragons:
+        dragons_test(t)
+    elif args.version == "us":
         us_test(t)
         trade_test(t)
         names_test(t)

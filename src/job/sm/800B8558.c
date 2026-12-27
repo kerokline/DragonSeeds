@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "random_dragons.h"
 
 #ifdef VERSION_JP
 #define CARD_CHAR(i, n) gCardDir[arg0][i].unk0[(n) + 7]
@@ -22,6 +23,8 @@ void Forest_PickWildDragons(s32 arg0, s32 arg1) {
     s32 mod;
     s32 v;
 
+    /* The dragons are there since the start of the visit (RandomDragons_Roll). */
+    RULE_DO(RULE_RANDOM_DRAGONS, if (!RandomDragons_HasOtherGame(arg0, arg1)) { return; });
     for (k = 0; k < 32; k++) {
         counts[k] = 0;
     }

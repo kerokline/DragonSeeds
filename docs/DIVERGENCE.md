@@ -27,8 +27,8 @@ of each disc with each change below ([`native-plan.md`](native-plan.md)).
 
 These are intentional (the owner, 2026-12-25). Each one is off with the rules "original", which `--data`
 and `--input` use. The launcher has the rules "recommended", and then all of them are on.
-[`regions.md`](regions.md) ("One set of rules") has the design. Only `trade-music` and `dragon-names` change
-the US game.
+[`regions.md`](regions.md) ("One set of rules") has the design. Only `trade-music`, `dragon-names` and
+`random-dragons` change the US game.
 
 | Rule (`include/rules.h`) | Disc | On the PS1 | On the host, with the rule | Effect on play |
 |---|---|---|---|---|
@@ -39,8 +39,9 @@ the US game.
 | `wdc-lines`: `Tournament_Run`, JP `0x800AC284` | JP | A lost title defense always shows the line `0x35`. | It shows one of the lines `0x35` to `0x37`, as on US. | Text only. It uses one more random number, so later random results differ. |
 | `trade-music`: `Trade_Exchange`, US `0x800A20F8` | US | A controller-disconnect pause during the exchange of a trade stops the music. The fade-out before it cleared bit 1 of `gSndActive`, so the return from the pause does not start the music again. The trade screen then has no music. | The game starts the sequence again immediately before the fade-in. | Sound only. With no pause, the sound has the same bytes with and without the rule. |
 | `dragon-names`: `gRosterNames` of `JOB/SM.X` (US `0x800DFD50`) and `JOB/CM.X` (US `0x800A37A8`), and `gRosterNames` of `JOB/DM.X` | US | 432 dragons of the forest and of the team battle have only `WDC` and a number for a name. The other 32 have names all in capitals. | The loader puts the names of `native/data/wdc-names.json` in the rows ([`shared-names.md`](shared-names.md)). In the other 32 rows, only the first letter of each word is a capital letter, except in one abbreviation. | Text only. A caught dragon keeps its name in the save, also with the original rules later. |
+| `random-dragons`: `Forest_Run`, US `0x800B5EDC`, `Forest_PickWildDragons`, US `0x800B8558`, `Team_Setup`, US `0x8009D950`, `Team_RunSetupPanel`, US `0x8009DF18`, and `Team_MakeFromCard`, US `0x8009F43C` | US, JP | The names of the save files on the card select the three wild dragons (slot 2) and each team (slots 1 and 2). With no save file, they are the dragons 0, 1 and 2. With no card in slot 2, there is no catch, and the team battle waits for a card. | When the card has no save of another game, or there is no card, the dragons are random: two different usual ones, and a special one in the third place. The game selects them one time for each visit to the forest and each start of the team menu. The catch and the team battle need no card. A card with a save of another game still selects the dragons as on the PS1. | The player can catch wild dragons, also a strong special one on each visit. It uses more random numbers, so later random results differ. The host of the forest still tells the player to use a card. |
 
-The evidence is `native/tests/rules_test.py` (2026-12-25), and for the retail side of `caught-dragon`
+The evidence is `native/tests/rules_test.py` (2026-12-25; `random-dragons` 2026-12-26), and for the retail side of `caught-dragon`
 also PCSX-Redux ([`regions.md`](regions.md)).
 
 ### The wide picture

@@ -1,4 +1,5 @@
 #include "cm.h"
+#include "random_dragons.h"
 
 #ifdef VERSION_JP
 #define F43C_CHAR(i, n) gCardDir[arg0][i].unk0[(n) + 7]
@@ -22,6 +23,8 @@ void Team_MakeFromCard(s32 arg0, s32 arg1) {
     s32 mod;
     s32 v;
 
+    /* The dragons are there since the start of the menu (RandomDragons_Roll). */
+    RULE_DO(RULE_RANDOM_DRAGONS, if (!RandomDragons_HasOtherGame(arg0, arg1)) { return; });
     for (k = 0; k < 32; k++) {
         counts[k] = 0;
     }

@@ -1,4 +1,8 @@
 #include "cm.h"
+#include "rules.h"
+
+/* The panel waits for a card. With random dragons, it needs no card. */
+#define WAITS_FOR_CARD(p) RULE(RULE_RANDOM_DRAGONS, 0, gCardPoll.unkC[p][3] == 4)
 
 /* JP (JP disc) draws other text: glyphs 16 pixels wide, or 12 pixels wide in
    the menu rows, with other lengths and places. The pad masks are the ones of
@@ -100,7 +104,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
         gTeamPanels[p].unk0++;
     case 1:
         if (gCardPoll.unk4[p] == 1) {
-            if (gCardPoll.unkC[p][3] == 4) {
+            if (WAITS_FOR_CARD(p)) {
                 gPanelQuitFlags[p] = 6;
             } else {
                 gTeamPanels[p].unk0++;
@@ -187,7 +191,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
             flags |= 4;
             break;
         }
-        if (gCardPoll.unk4[p] == 1 && gCardPoll.unkC[p][3] == 4) {
+        if (gCardPoll.unk4[p] == 1 && WAITS_FOR_CARD(p)) {
             gTeamPanels[p].unk0 = 0;
         }
         break;
@@ -213,7 +217,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
         Text_DrawGlyph(p + DIGIT_GLYPH, p * 0xA0 + WAIT_MARK_X, 0x50, 3);
         Sprite_Set(1, 0, 0x280, 0, 0, WAIT_UV(p, 0), WAIT_UV(p, 1), 0x30, 0x40,
                       WAIT_UV(p, 2), WAIT_UV(p, 3), 0x3B0, 0x1E0);
-        if (gCardPoll.unkC[p][3] == 4) {
+        if (WAITS_FOR_CARD(p)) {
             j = (gFrameCount + p * 8) & 0xF;
             if (j & 8) {
                 id = 0xF - j;
@@ -228,7 +232,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
     x = p * 0xA0 + 0x10;
     y = 0x60;
     if (flags & 2) {
-        if (gCardPoll.unkC[p][3] != 4 || gTeamPanels[p].unk0 >= 100) {
+        if (!WAITS_FOR_CARD(p) || gTeamPanels[p].unk0 >= 100) {
             Text_DrawGlyph(p + DIGIT_GLYPH, x, 0x50, 3);
             j = 0x50;
             for (i = 0; i < HEAD_LEN; i++) {
