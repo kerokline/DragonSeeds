@@ -117,6 +117,8 @@ add_executable(${GAME_PROGRAM}
   platform/cd_stream.c
   platform/libpress.c
   platform/overlay.c
+  platform/gallery.c
+  platform/gallery_view.c
   platform/state_file.c
   platform/media_file.c
   platform/sha1.c
@@ -199,6 +201,17 @@ function(add_game disc)
       APPEND PROPERTY OBJECT_DEPENDS "${names_dir}/names_${image}.h")
     target_link_libraries(${GAME_PROGRAM} PRIVATE ${game})
   endforeach()
+
+  # The part of the dragon gallery that uses the objects of the main program (platform/gallery.h).
+  set(gallery "gallery_${disc}")
+  add_library(${gallery} OBJECT platform/gallery_game.c)
+  target_include_directories(${gallery} PRIVATE platform "${ROOT}/include" "${ROOT}/tools/native" "${ROOT}")
+  target_compile_definitions(${gallery} PRIVATE VERSION_${version_name})
+  target_compile_options(${gallery} PRIVATE
+    -std=gnu89 -fno-strict-aliasing -fwrapv -fno-common -include "${names_dir}/names_exe.h" -Wall)
+  set_property(SOURCE platform/gallery_game.c TARGET_DIRECTORY ${gallery}
+    APPEND PROPERTY OBJECT_DEPENDS "${names_dir}/names_exe.h")
+  target_link_libraries(${GAME_PROGRAM} PRIVATE ${gallery})
 endfunction()
 foreach(disc IN LISTS GAME_DISCS)
   add_game(${disc})

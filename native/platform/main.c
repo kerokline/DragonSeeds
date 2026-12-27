@@ -15,6 +15,7 @@
 #include "disc_version.h"
 #include "display.h"
 #include "frame_clock.h"
+#include "gallery.h"
 #include "gpu.h"
 #include "home.h"
 #include "input_file.h"
@@ -41,11 +42,13 @@ void jp_Game_Main(void);
 static const struct {
     const GameSet *game;
     void (*start)(void);
+    const GalleryGame *gallery;
 } sGames[DISC_VERSION_COUNT] = {
-    { &gGame_us, us_Game_Main },
-    { &gGame_jp, jp_Game_Main },
+    { &gGame_us, us_Game_Main, &us_gGallery },
+    { &gGame_jp, jp_Game_Main, &jp_gGallery },
 };
 static void (*sStart)(void);
+static const GalleryGame *sGallery;
 
 /* The result is 0 if there is no such disc. */
 static int SelectGame(const char *disc)
@@ -59,6 +62,7 @@ static int SelectGame(const char *disc)
         if (strcmp(sGames[i].game->disc, disc) == 0) {
             gGame = sGames[i].game;
             sStart = sGames[i].start;
+            sGallery = sGames[i].gallery;
             return 1;
         }
     }
@@ -156,6 +160,15 @@ static void PrintHelp(FILE *out)
             "    end the program. With --picture, it then writes the picture of the screen\n"
             "    to FILE, a BMP file. With --picture-passes, it writes a picture in each of these passes.\n"
             "    PASSES is as for --state-passes, and the pass is at the end of the name of each file.\n"
+            "dragon-seeds --home HOME [--game us|jp] --gallery FOLDER [--gallery-motion yes] [--gallery-family DIGIT]\n"
+            "    Write a picture of each form of each dragon to FOLDER, and end. The game draws them.\n"
+            "    FOLDER must be there. The files are BMP files with 32 bits, and the background is clear.\n"
+            "    With --gallery-motion yes, a file has all pictures of the idle animation.\n"
+            "    tools/native/gallery.py makes GIF files with this option. DIGIT selects one family:\n"
+            "    0, 1, 2, 3, 5, 6, 8 or 9.\n"
+            "dragon-seeds --home HOME [--game us|jp] --gallery-view --window\n"
+            "    Show the dragons in a window. The buttons select the family, the form and the movement, and they\n"
+            "    turn the dragon. Escape closes the window. For a check, give --input or --frames.\n"
             "dragon-seeds --check-data FOLDER --check-disc us|jp --out OUTPUT\n"
             "    Load the data files in FOLDER, and write the objects of the program to\n"
             "    OUTPUT. nativedata.py check uses this option. The game does not start.\n"
@@ -186,12 +199,16 @@ static PassRange sPictureRange; /* its step is 0 without --picture-passes */
 
 static int sHasWindow;
 static int sHasInput;
+static int sHasGalleryView;
 
 /* PICTURE is null for the picture of the game. */
 static void WritePicture(const DisplayPicture *picture, const char *path)
 {
     static DisplayPicture game;
 
+    if (picture == NULL) {
+        picture = Gallery_Picture();
+    }
     if (picture == NULL) {
         Display_ReadWide(&game, Wide_PictureColumns());
         picture = &game;
@@ -312,7 +329,7 @@ int main(int argc, char **argv)
     const char *picturePasses = NULL;
     const char *mediaPasses = NULL, *mediaTimes = NULL, *mediaLate = NULL;
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
-    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL, *smooth = NULL;
+    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL, *smooth = NULL, *gallery = NULL, *motion = NULL, *family = NULL;
     static Settings settings;
     int i, prepare = 0, given = 0;
 
@@ -347,6 +364,9 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--ratio") == 0      ? &ratio
                              : strcmp(argv[i], "--smooth-battles") == 0 ? &smooth
                              : strcmp(argv[i], "--frames") == 0     ? &frames
+                             : strcmp(argv[i], "--gallery") == 0    ? &gallery
+                             : strcmp(argv[i], "--gallery-motion") == 0 ? &motion
+                             : strcmp(argv[i], "--gallery-family") == 0 ? &family
                              : strcmp(argv[i], "--input") == 0      ? &input
                              : strcmp(argv[i], "--picture") == 0    ? &sPicturePath
                              : strcmp(argv[i], "--picture-passes") == 0 ? &picturePasses
@@ -362,6 +382,10 @@ int main(int argc, char **argv)
             sHasWindow = 1;
             continue;
         }
+        if (equal == NULL && strcmp(argv[i], "--gallery-view") == 0) {
+            sHasGalleryView = 1;
+            continue;
+        }
         if (equal == NULL && strcmp(argv[i], "--prepare") == 0) {
             prepare = 1;
             continue;
@@ -373,6 +397,12 @@ int main(int argc, char **argv)
         }
         *value = equal != NULL ? equal + 1 : argv[++i];
         given++;
+    }
+    if (sHasGalleryView && (gallery != NULL || dump != NULL || prepare || steps != NULL || check != NULL ||
+                            (!sHasWindow && input == NULL && frames == NULL))) {
+        fputs("Use --gallery-view with --window, --input or --frames.\n\n", stderr);
+        PrintHelp(stderr);
+        return EXIT_WRONG_OPTIONS;
     }
     if (dump != NULL) {
         if (given != 1 || prepare || sHasWindow) {
@@ -407,6 +437,25 @@ int main(int argc, char **argv)
             return EXIT_WRONG_OPTIONS;
         }
         return Launcher_Run(home, steps);
+    }
+    if (gallery == NULL && (motion != NULL || family != NULL)) {
+        fputs("Use --gallery-motion and --gallery-family with --gallery.\n\n", stderr);
+        PrintHelp(stderr);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (motion != NULL && strcmp(motion, "yes") != 0 && strcmp(motion, "no") != 0) {
+        fprintf(stderr, "The value %s of --gallery-motion is not correct. Give yes or no.\n", motion);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (!Gallery_SelectFamily(family)) {
+        fprintf(stderr, "The family %s is not correct. Give 0, 1, 2, 3, 5, 6, 8 or 9.\n", family);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (gallery != NULL && (given != 1 + (home != NULL) + (game != NULL) + (motion != NULL) + (family != NULL) ||
+                            sHasWindow)) {
+        fputs("Use --gallery with --home and --game, and with no other option.\n\n", stderr);
+        PrintHelp(stderr);
+        return EXIT_WRONG_OPTIONS;
     }
     if (home != NULL && (data != NULL || check != NULL)) {
         fputs("Use --home without --data and --check-data.\n\n", stderr);
@@ -486,7 +535,7 @@ int main(int argc, char **argv)
             Rules_Select(settings.rules);
         }
         /* Only a player gets the wide picture of the settings. A compare must ask for it. */
-        if (input == NULL && sHasWindow) {
+        if (input == NULL && sHasWindow && !sHasGalleryView) {
             Wide_Select(settings.ratio);
         }
     }
@@ -506,7 +555,7 @@ int main(int argc, char **argv)
         return EXIT_WRONG_OPTIONS;
     }
     /* A compare must ask for the smooth battles, as for the wide picture. */
-    if (smooth != NULL ? strcmp(smooth, "yes") == 0 : sHasWindow && input == NULL && settings.smooth_battles) {
+    if (smooth != NULL ? strcmp(smooth, "yes") == 0 : sHasWindow && input == NULL && settings.smooth_battles && !sHasGalleryView) {
         Smooth_Start();
         Window_SetPictureFunction(Smooth_Picture);
     }
@@ -583,12 +632,19 @@ int main(int argc, char **argv)
             CardFile_Insert(i, cards[i]);
         }
     }
-    if (home != NULL && cards[0] == NULL) {
+    /* The gallery has no saves, and many runs of it can use one home folder at the same time. */
+    if (home != NULL && cards[0] == NULL && gallery == NULL && !sHasGalleryView) {
         CardFile_InsertFolder(0, Home_SavesFolder(home));
     }
     Data_Open(data);
     Data_FillImage("exe");
     Overlay_Start();
+    if (sHasGalleryView) {
+        Gallery_StartView(sGallery);
+    }
+    if (gallery != NULL) {
+        Gallery_Start(sGallery, gallery, motion != NULL && strcmp(motion, "yes") == 0);
+    }
     sStart();
     Platform_Stop("The main function of the game returned. This is an error.");
 }

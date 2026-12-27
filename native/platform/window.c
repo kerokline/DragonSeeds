@@ -75,6 +75,7 @@ static unsigned int sHeldKeys;
 static Settings sSettings;
 static int sHasSettings;
 static const DisplayPicture *(*sPictureFunction)(void);
+static int sEndsWithEscape;
 
 static void Check(bool ok, const char *work)
 {
@@ -207,6 +208,24 @@ void Window_UseSettings(const Settings *settings)
 void Window_SetPictureFunction(const DisplayPicture *(*function)(void))
 {
     sPictureFunction = function;
+}
+
+void Window_EndWithEscape(void)
+{
+    sEndsWithEscape = 1;
+}
+
+const char *Window_ButtonLabel(unsigned int button)
+{
+    const char *label = NULL;
+    int i;
+
+    for (i = 0; i < SETTINGS_BUTTONS; i++) {
+        if (gSettingsButtons[i].button == button) {
+            label = sPorts[0].pad != NULL ? Settings_PadLabel(sSettings.pads[i]) : Settings_KeyName(sSettings.keys[i]);
+        }
+    }
+    return label != NULL ? label : "none";
 }
 
 void Window_UseSides(int columns)
@@ -393,6 +412,9 @@ static void ReadKey(const SDL_KeyboardEvent *key)
 {
     int i;
 
+    if (key->scancode == SDL_SCANCODE_ESCAPE && key->down && sEndsWithEscape) {
+        exit(0);
+    }
     if (key->scancode == SDL_SCANCODE_F11 && key->down && !key->repeat) {
         /* If the host has no full screen, the window stays as it is. */
         SDL_SetWindowFullscreen(sWindow, !(SDL_GetWindowFlags(sWindow) & SDL_WINDOW_FULLSCREEN));

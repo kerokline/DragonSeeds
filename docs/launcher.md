@@ -13,7 +13,7 @@ folder and the preparation that it uses.
 |---|---|---|
 | Widgets | Our own, in C, on the renderer of SDL3. Not Dear ImGui. | No C++ and no new library. We write the text, the selection and the controller support ourselves. A list that scrolls does not exist yet, and a page for the saves needs one. |
 | Program | One program. `dragon-seeds` with no option opens the launcher. | The other options do not change, so the tests and the compares stay the same. |
-| Layout | A title page with Play, Configure and Exit. All settings are behind Configure. | This is the form of the owner's BoF3 PC port. |
+| Layout | A title page with Play, Gallery, Configure and Exit. All settings are behind Configure. | This is the form of the owner's BoF3 PC port. |
 | Code of the BoF3 PC port | The owner permits a copy of parts of its launcher (`src/launcher/ui/`) here, under the MIT license. | **Nothing is copied up to now.** The port is C++ on Dear ImGui, so it was only read. Name each copied file in `NOTICE` if that changes. |
 
 The compare with the PS1 is not weaker: the launcher starts the same program with `--home` and
@@ -35,6 +35,38 @@ The compare with the PS1 is not weaker: the launcher starts the same program wit
   and shows the cause.
 - **No console window.** `windows_utf8.manifest` has the policy `detached`, which Windows 11 24H2 and
   later know. An older Windows opens a console window behind the launcher.
+
+## The gallery
+
+**Decided (owner, 2026-12-27).** The title page has the button "Gallery". It opens a live viewer of the dragons, and
+not a page of still pictures. The owner plans four entries for the title page: Play, Gallery, Jukebox and Settings.
+The jukebox is not made, and "Configure" keeps its name up to now.
+
+- **The game draws the dragons.** The launcher starts the program with `--gallery-view --window`. The main loop of
+  the game runs, and the gallery is in the place of its modes (`gModeFuncs`). It uses the functions, the angle and
+  the light of the town map (`gallery_game.c`). No game C changed, and no overlay loads.
+- **144 forms.** `gDragonFiles` has 8 families. Each has 10 raised forms and 8 wild ones. The two discs give the
+  same pictures (measured 2026-12-27, the 144 files of `--gallery`).
+- **The dragons have no gear**, as on the town map with no gear.
+- **The movements** are the animations of [`battle-files.md`](battle-files.md), without 9, which is the same as 3.
+- **The buttons** are those of the settings. The words at the bottom show the keys, or the buttons of the controller
+  when there is one. Escape also closes the viewer, and the launcher comes back.
+- **The picture is always 4:3**, and all forms have the same scale.
+- **The gallery does not open the saves.**
+- Without a game, the button is not there.
+
+| Button of the PS1 | What it does |
+|---|---|
+| Left, right | The form |
+| Up, down | The family |
+| Square | Raised or wild |
+| Cross | The next movement |
+| L2, R2 | Turn the dragon, as on the town map |
+| L1, R1 | The distance |
+| Circle | Back to the launcher |
+
+`--gallery FOLDER` writes each form to a picture file, and `tools/native/gallery.py` makes a GIF file of each idle
+animation. These files are game data. Keep them in a folder that git ignores.
 
 ## The widgets
 
@@ -183,6 +215,7 @@ immediately. A line that is not correct stops the program with its number.
   the errors of the settings file, and the list of the languages with invented `ready.txt` files.
 - `us-launcher-game` and `jp-launcher-game` need the disc: they prepare the data and start the game.
 - `launcher-languages` needs the two discs: it prepares them, and it plays each game from the list.
+- The same tests open the gallery from the launcher, press its buttons, and write the files of one family.
 - `window-controls` checks changed controls in the window of the game.
 
 To look at a page, use the step `shot FILE.png`.
@@ -201,6 +234,7 @@ window on Linux, the console on a Windows before 11 24H2, and a screen that is s
 
 ## Later
 
+- The jukebox on the title page, and the name "Settings" for "Configure" (idea of the owner, 2026-12-27).
 - `recomplauncher.json`, and a try with that launcher.
 - A page for the saves, and slot 2 of the memory card.
 - An icon for the program on Linux. The one for Windows is done ([`windows-build.md`](windows-build.md)).

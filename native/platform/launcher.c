@@ -28,7 +28,7 @@
 #define GAME_CHECK_FRAMES "120"
 
 #define TEXT_ROOM 2048
-#define MOST_ARGUMENTS 8
+#define MOST_ARGUMENTS 10
 #define WAIT_LIMIT_MILLISECONDS 120000
 
 #define MARGIN 12
@@ -64,6 +64,7 @@ static double sChildPart;
 /* The disc that the preparation checks. The settings get it only if it is correct. */
 static char sNewDisc[SETTINGS_PATH_ROOM];
 static int sPlayAfter;
+static int sIsGallery; /* the player started the gallery, and not the game */
 static int sKeepsGame; /* a check of a disc in the list does not change the game to play */
 static int sIsMissing[DISC_VERSION_COUNT]; /* the disc file was not there when the page Data opened */
 static Page sPrepareBack;
@@ -329,11 +330,14 @@ static void StartPrepare(const char *disc, int playAfter, Page back)
     Open(PAGE_PREPARE, NULL);
 }
 
+/* The game, or the gallery (sIsGallery): both are the same program with the same game data. */
 static void StartGame(void)
 {
     const char *game = gDiscVersions[sGame].name;
-    const char *window[MOST_ARGUMENTS] = { OwnPath(), "--home", sHome, "--game", game, "--window", NULL };
-    const char *check[MOST_ARGUMENTS] = { OwnPath(), "--home", sHome, "--game", game, "--frames", GAME_CHECK_FRAMES, NULL };
+    const char *window[MOST_ARGUMENTS] = { OwnPath(), "--home", sHome, "--game", game, "--window",
+                                           sIsGallery ? "--gallery-view" : NULL, NULL };
+    const char *check[MOST_ARGUMENTS] = { OwnPath(), "--home", sHome, "--game", game, "--frames", GAME_CHECK_FRAMES,
+                                          sIsGallery ? "--gallery-view" : NULL, NULL };
 
     sNote[0] = 0;
     StartChild(sSteps != NULL ? check : window, 1);
@@ -378,11 +382,15 @@ static void PrepareEnded(int code)
 
 static void GameEnded(int code)
 {
-    if (code == 0) {
+    if (code == 0 && !sIsGallery) {
         sEnd = 1;
         return;
     }
     Ui_Show(1);
+    if (code == 0) {
+        Open(PAGE_TITLE, "Gallery");
+        return;
+    }
     if (code == HOME_EXIT_NOT_READY && !sPlayAfter) {
         /* A new version of the program, or another disc: make the data, and start again one time. */
         if (GameDisc()[0] != 0) {
@@ -397,9 +405,10 @@ static void GameEnded(int code)
     }
     if (sChildMessage[0] == 0) {
         Set(sChildMessage, sizeof sChildMessage,
-            "The game ended with an error, and it gave no cause. The exit code is 0x%X.", (unsigned int)code);
+            "The %s ended with an error, and it gave no cause. The exit code is 0x%X.", sIsGallery ? "gallery" : "game",
+            (unsigned int)code);
     }
-    ShowMessage("The game stopped", sChildMessage, 0, PAGE_TITLE);
+    ShowMessage(sIsGallery ? "The gallery stopped" : "The game stopped", sChildMessage, 0, PAGE_TITLE);
 }
 
 /* --------------------------------------------------------------- the pages */
@@ -520,10 +529,14 @@ static void TitlePage(void)
     const int w = 124, x = (UI_WIDTH - w) / 2;
     const char *disc = GameDisc();
     int y = 126, hasDisc = sGame != SETTINGS_NONE || disc[0] != 0;
+    int play, gallery;
 
     DrawScene();
     Ui_Banner(36, 4, "DRAGON SEEDS", bright, deep);
-    if (Ui_Button("Play", hasDisc ? "Play" : "Select your disc", x, y, w)) {
+    play = Ui_Button("Play", hasDisc ? "Play" : "Select your disc", x, y, w);
+    gallery = hasDisc && Ui_Button("Gallery", "Gallery", x, y += 19, w);
+    if (play || gallery) {
+        sIsGallery = gallery;
         if (!hasDisc) {
             Ui_PickDisc();
         } else if (sGame == SETTINGS_NONE) { /* the settings of an older version, and no game data */

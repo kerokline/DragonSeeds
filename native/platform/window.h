@@ -29,6 +29,13 @@ void Window_Open(int hasControllers);
    (smooth_battle.h). It has the sides of Window_UseSides. */
 void Window_SetPictureFunction(const DisplayPicture *(*function)(void));
 
+/* The program ends when the player presses Escape. */
+void Window_EndWithEscape(void);
+
+/* What the player presses for a button (the BUTTON_ bits of controller.h): the label of the button of the
+   first controller of the host, or the name of the key if there is no controller. */
+const char *Window_ButtonLabel(unsigned int button);
+
 /*
  * One vertical blank: show the picture, wait for the time of the next one, and read the
  * buttons. Clock_SetHostFrame calls it. The program ends if the player closes the window.
