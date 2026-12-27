@@ -38,6 +38,8 @@ static int sMove; /* the columns of Gs_MoveDrawing */
 void Gs_MoveDrawing(int columns)
 {
     sMove = columns;
+    /* The GTE gives the points of the models and of the turned sprites. */
+    Gte_SetOffset(gGs.position[0] + columns, gGs.position[1]);
 }
 
 /* The place of the column 0 of the game in the drawing area. */
@@ -186,11 +188,12 @@ static void SortRectangle(const GsSPRITE *sprite, int x, int y, GsOT *table, int
     EndPacket(table, priority, 5);
 }
 
+/* The offset of the GTE has the columns of Gs_MoveDrawing. */
 static unsigned int ProjectCorner(const SVECTOR *corner)
 {
     unsigned int place = Gte_Project(corner);
 
-    return PlaceWord((int)(place & 0xFFFF) + sMove, (int)(place >> 16));
+    return PlaceWord((int)(place & 0xFFFF), (int)(place >> 16));
 }
 
 /* A sprite with a scale, a rotation or a reversed side is a polygon with four corners.

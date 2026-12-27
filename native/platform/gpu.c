@@ -88,10 +88,16 @@ static int HasSides(void)
     return sSides != 0 && (sAreaStart & 0x3FF) == 0 && (sAreaEnd & 0x3FF) == GPU_PICTURE_WIDTH - 1;
 }
 
+/* The column of a word of the drawing area. It is below 0 in the left side. */
+static int AreaColumn(unsigned int word)
+{
+    return (int)(word & 0x3FF) - (sSides != 0 && (word & GPU_AREA_LEFT) ? 1024 : 0);
+}
+
 /* The place of a drawn pixel: in the VRAM, or in the sides. */
 static unsigned short *DrawPlace(int x, int y)
 {
-    if ((x < 0 || x >= GPU_PICTURE_WIDTH) && HasSides()) {
+    if ((x < 0 && (HasSides() || AreaColumn(sAreaStart) < 0)) || (x >= GPU_PICTURE_WIDTH && HasSides())) {
         return &gGpuSides[y & (GPU_VRAM_HEIGHT - 1)][x < 0 ? x + sSides : x - GPU_PICTURE_WIDTH + sSides];
     }
     return VramPlace(x, y);
@@ -152,9 +158,9 @@ static Area DrawingArea(void)
 {
     Area area;
 
-    area.left = (int)(sAreaStart & 0x3FF);
+    area.left = AreaColumn(sAreaStart);
     area.top = (int)(sAreaStart >> 10 & 0x1FF);
-    area.right = (int)(sAreaEnd & 0x3FF);
+    area.right = AreaColumn(sAreaEnd);
     area.bottom = (int)(sAreaEnd >> 10 & 0x1FF);
     if (HasSides()) {
         area.left -= sSides;

@@ -23,7 +23,11 @@ extern unsigned short gGpuVram[GPU_VRAM_HEIGHT][GPU_VRAM_WIDTH];
  *
  * A drawing command goes to the sides too if the drawing area has the full width of the picture,
  * the columns 0 to 319. The pixels in the VRAM are the same with the sides and without them.
+ *
+ * A smaller area can start in the left side. The commands 0xE3 and 0xE4 have no negative column, so
+ * the bit GPU_AREA_LEFT, which the PS1 does not use, makes the column 1024 less.
  */
+#define GPU_AREA_LEFT 0x80000u
 #define GPU_PICTURE_WIDTH 320
 #define GPU_SIDE_MAX 120
 extern unsigned short gGpuSides[GPU_VRAM_HEIGHT][2 * GPU_SIDE_MAX];

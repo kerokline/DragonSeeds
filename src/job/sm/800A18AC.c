@@ -88,7 +88,7 @@ void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2) {
         }
         Text_DrawNumber(i, arg1 + 0xF8, arg2 + 0x18, 6);
         Text_DrawGlyph(gPanelGlyphs[4], arg1 + 0x128, arg2 + 0x18, 3);
-        Box_Set(0, 0x60000000, arg1 - 0xA0, arg2 - 0x74, 0x140, 0x34, 0x96, 0x32, 0);
+        Box_Set(0, 0x60000000, arg1 - 0xA0 - WIDE_COLUMNS, arg2 - 0x74, 0x140 + WIDE_COLUMNS * 2, 0x34, 0x96, 0x32, 0);
         GsSortBoxFill(gBoxes, &gOt0[gActiveBuffer], 4);
     }
 #else
@@ -161,7 +161,7 @@ void Dragon_DrawSummary(s32 arg0, s32 arg1, s32 arg2) {
         }
         Text_DrawNumber(i, arg1 + 0xF8, arg2 + 0x18, 6);
         Text_DrawGlyph(gPanelGlyphs[4], arg1 + 0x128, arg2 + 0x18, 3);
-        Box_Set(0, 0x60000000, arg1 - 0xA0, arg2 - 0x74, 0x140, 0x34, 0x96, 0x32, 0);
+        Box_Set(0, 0x60000000, arg1 - 0xA0 - WIDE_COLUMNS, arg2 - 0x74, 0x140 + WIDE_COLUMNS * 2, 0x34, 0x96, 0x32, 0);
         GsSortBoxFill(gBoxes, &gOt0[gActiveBuffer], 4);
     }
 #endif

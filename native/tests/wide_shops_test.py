@@ -4,18 +4,20 @@
     python3 native/tests/wide_shops_test.py --input shops --version us --program PROGRAM --disc CUE --out FOLDER
 
 It plays one input (SCENES) with 4:3 and with each wide ratio, and compares each word for the GPU. The
-number of the words must be the same, except for the two black boxes of Wide_CoverSides. A word can differ
+number of the words must be the same, except for the two black boxes of Wide_CoverSides and the blue boxes of
+Wide_SortPanelSides. A word can differ
 only if it is one of these:
 
 - The place of a corner or of a sprite. Its line is the same, and its column moves by the columns of one side.
 - The width of a box that goes to the two edges.
 - The place of a glyph of a dialogue on the US disc, or of a button in that dialogue. It can also go up to the
   end of a row before it.
+- The two columns of the drawing area that cuts the dragon of the map. They move by one side to the left.
 - With --input training, the place of the picture that slides in. It moves by one side or less.
 
 So nothing is drawn more or less. The passes, their times, the sound calls and the memory card must be the
 same too. An input with a battle ends before it, because wide_test.py tests the battles. With --input shops,
-the sides must have a picture in the junk shop, and they must be black on the map. FOLDER then holds
+the sides must have a picture on the map and in the junk shop. FOLDER then holds
 pictures from the disc of the player (CLAUDE.md, rule 1).
 """
 import argparse
@@ -49,6 +51,7 @@ FOREST_CARD = 11                    # the player for the card in slot 2 of the f
 PICTURE_WIDTH, PICTURE_HEIGHT = 320, 240
 BOX = 0x60                          # the code of the packet of a box. Its words: the color, the place, the size
 BLACK_BOX = BOX << 24
+PANEL_BOX = (BOX | 2) << 24 | 0x4B1900        # the box of Wide_SortPanelSides
 GP1_SHOW = 5                        # the command that shows a picture, one time in each pass
 MAP_PASS, SHOP_PASS = 700, 820      # the map, and a text of the junk shop, on the two discs
 SCENE_MAX = 53                      # with 21:9, the shop has the places of 16:9 (platform/wide.c)
@@ -83,6 +86,18 @@ def row(words):
     return ((words >> 16) ^ 0x8000) - 0x8000
 
 
+def area_column(words):
+    """The column of a drawing area. The bit 19 makes it 1024 less (platform/gpu.h)."""
+    return (words & 0x3FF) - (words >> 19 & 1) * 1024
+
+
+def is_area(words, others, columns):
+    """The words 0xE3 and 0xE4 of an area that moves by one side to the left."""
+    lines = 0xFFF7FC00      # the command and the lines
+    return (np.isin(words >> 24, (0xE3, 0xE4)) & (words & lines == others & lines)
+            & (area_column(others) == area_column(words) - columns))
+
+
 def is_text(words, others, columns):
     """The places that are glyphs of a dialogue in a longer row, or the arrow after it."""
     more = columns // GLYPH_WIDTH * GLYPH_WIDTH
@@ -99,11 +114,12 @@ def is_text(words, others, columns):
 
 
 def without_covers(ports, words, columns):
-    """The words with no black boxes of Wide_CoverSides, and the number of these boxes."""
+    """The words with no boxes of Wide_CoverSides and Wide_SortPanelSides, and the number of these boxes."""
     size = PICTURE_HEIGHT << 16 | columns
     places = [(-PICTURE_HEIGHT // 2 & 0xFFFF) << 16 | x & 0xFFFF
               for x in (-PICTURE_WIDTH // 2 - columns, PICTURE_WIDTH // 2)]
-    at = np.flatnonzero((words[:-2] == BLACK_BOX) & np.isin(words[1:-1], places) & (words[2:] == size))
+    at = np.flatnonzero((words[:-2] == BLACK_BOX) & np.isin(words[1:-1], places) & (words[2:] == size)
+                        | (words[:-2] == PANEL_BOX))
     keep = np.ones(len(words), bool)
     for i in range(-COVER_BEFORE, 3):
         keep[at + i] = False
@@ -191,7 +207,7 @@ def main():
         b = media.Media(wide + ".media", "nat")
         wide_ports, wide_words, covers = without_covers(wide_ports, wide_words, columns)
         same = len(words) == len(wide_words) and bool((ports == wide_ports).all())
-        check("the number of the GPU words is the same", same, f"{len(words)} and {len(wide_words)}, and {covers} black boxes")
+        check("the number of the GPU words is the same", same, f"{len(words)} and {len(wide_words)}, and {covers} boxes of the sides")
         if not same:
             shows = [np.flatnonzero((p == ord("1")) & (w >> 24 == GP1_SHOW)) for p, w in
                      ((ports, words), (wide_ports, wide_words))]
@@ -208,7 +224,8 @@ def main():
             box = (same_row & (words[at] & 0xFFFF == PICTURE_WIDTH) & (wide_words[at] & 0xFFFF == PICTURE_WIDTH + 2 * columns)
                    & (words[at - 2] >> 24 & ~3 == BOX))
             slide = (args.input == "training") & same_row & (np.abs(moves) < columns)
-            wrong = at[~side & ~text & ~box & ~slide]
+            area = is_area(words[at], wide_words[at], columns)
+            wrong = at[~side & ~text & ~box & ~slide & ~area]
             check("each other word is a place that moves by one side, or a glyph", not len(wrong),
                   f"{len(wrong)} are not {[(hex(words[i]), hex(wide_words[i])) for i in wrong[:5]]}")
             check("the glyphs go to longer rows only on the US disc", bool(text.sum()) == (args.version == "us"),
@@ -219,7 +236,7 @@ def main():
         check("the sound calls are the same", a.calls == b.calls)
         with open(wide + ".mcd", "rb") as f:
             check("the memory card is the same", f.read() == card)
-        for end, name in ((MAP_PASS, "black on the map"), (SHOP_PASS, "not black in the junk shop")):
+        for end, name in ((MAP_PASS, "on the map"), (SHOP_PASS, "in the junk shop")):
             if args.input != "shops":
                 break
             rows = pictures[ratio, end].result()
@@ -229,7 +246,7 @@ def main():
                 return all(pixel == b"\0\0\0" for line in rows for pixel in line[start:stop])
 
             for start in (outside, width - outside - columns):
-                check(f"a side is {name}", is_black(start, start + columns) == (end == MAP_PASS))
+                check(f"a side is not black {name}", not is_black(start, start + columns))
             check("the columns next to the scene are black", is_black(0, outside) and is_black(width - outside, width))
     for path in [retail] + [run.result() for run in runs.values()]:
         if os.path.exists(path + ".gpu"):
