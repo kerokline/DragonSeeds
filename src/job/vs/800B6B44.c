@@ -1,5 +1,6 @@
 #include "vs.h"
 #include "gte.h"
+#include "smooth.h"
 
 s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);
@@ -94,6 +95,7 @@ void Fx_DrawAuraMotes(s16 arg0) {
         *(u32 *)&p->r0 = 0x2E000000 | (c << 16) | (c << 8) | c;
         sz >>= 6;
         if ((u32)sz < 0x400) {
+            SMOOTH_POLY(i * 5, gAuraMotes[arg0][i].unk4);
             GsSortPoly(p, &gOt1[gActiveBuffer], sz);
         }
         for (j = 0; j < 4; j++) {
@@ -118,6 +120,7 @@ void Fx_DrawAuraMotes(s16 arg0) {
             *(u32 *)&p->r0 = 0x2E000000 | (t << 16) | (t << 8) | t;
             sz >>= 6;
             if ((u32)sz < 0x400) {
+                SMOOTH_POLY(i * 5 + j + 1, gAuraMotes[arg0][i].unk4);
                 GsSortPoly(p, &gOt1[gActiveBuffer], sz);
             }
         }

@@ -5,7 +5,9 @@
 
 It plays the demo battle with and without them, with 4:3 and with 16:9. The game must not change: its memory,
 its GPU words, its pictures, its sound calls and its times are the same. The pictures between two pictures of
-the game must be there, and each must be between its two neighbors. FOLDER then holds pictures and memory from
+the game must be there, and each must be between its two neighbors. The flash of the screen and the bar of a hit
+must be halfway in them. Then it plays a battle to an evade, where each pass has two pictures between two
+others. FOLDER then holds pictures and memory from
 the disc of the player (CLAUDE.md, rule 1).
 """
 import argparse
@@ -26,6 +28,13 @@ FIRST, LAST = 1786, 1846    # these passes have a camera that turns, two fighter
 # On US, an explosion is in front of a fighter in these passes, at these rows and columns. With a wrong depth, the
 # fighter comes in front of it only in the pictures between two others: 64 to 146 pixels (2026-12-27).
 EXPLOSION, EXPLOSION_PLACE, MOST_WRONG = range(1786, 1789), (slice(115, 150), slice(75, 105)), 20
+# An evade: the input, the player of its card (tools/native/card_make.py), the vertical blank to stop at, and the passes.
+EVADE = {"us": ("story", None, 11000, range(4796, 4816)), "jp": ("junior", 16, 11000, range(3013, 3033))}
+# The flash and the bar of a hit in the demo battle. In these passes, the flash is one gray over all of the picture. The bar
+# goes one column shorter in each picture, so the one between two others has half of its color in this column.
+FLASH = {"us": range(1546, 1549), "jp": range(1466, 1469)}
+BAR = {"us": {1549: 108, 1550: 107}, "jp": {1469: 211, 1470: 212, 1471: 213}}
+BAR_LINE, BAR_RED = 32, 123     # a line of the bar, and its red. The red behind it is below 60
 MOST_FARTHER = 1.25         # a picture between two others is not farther from one of them than this part of their distance
 
 
@@ -60,12 +69,12 @@ def main():
         if done.returncode:
             raise SystemExit(f"FAIL {options}: {done.returncode} {ascii(done.stdout[-500:])}")
 
-    def play(ratio, smooth):
-        path = os.path.join(args.out, f"{ratio.replace(':', '-')}-{smooth}")
+    def play(ratio, smooth, run="demo", first=FIRST, last=LAST, *options, name=""):
+        path = os.path.join(args.out, f"{name or run}-{ratio.replace(':', '-')}-{smooth}")
         program("--data", os.path.join(home, "cache", args.version, "data"), "--ratio", ratio, "--smooth-battles", smooth,
-                "--input", os.path.join(ROOT, "native", "tests", f"demo-{args.version}.txt"), "--state", path + ".state",
+                "--input", os.path.join(ROOT, "native", "tests", f"{run}-{args.version}.txt"), "--state", path + ".state",
                 "--state-passes", "1-9999/20", "--media", path + ".media", "--media-passes", "1-9999/20",
-                "--picture", path + ".bmp", "--picture-passes", f"{FIRST}-{LAST}/1")
+                "--picture", path + ".bmp", "--picture-passes", f"{first}-{last}/1", *options)
         return path
 
     def check(name, good, text=""):
@@ -74,9 +83,47 @@ def main():
         bad += not good
 
     program("--prepare", "--home", home)
-    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+    with concurrent.futures.ThreadPoolExecutor(6) as pool:
         runs = {(ratio, smooth): pool.submit(play, ratio, smooth) for ratio in ("4:3", "16:9") for smooth in ("no", "yes")}
+        flash, bar = FLASH[args.version], BAR[args.version]
+        light = pool.submit(play, "4:3", "yes", "demo", flash[0], max(bar) + 1, name="flash")
+        run, player, frames, evade = EVADE[args.version]
+        evades = []
+        for smooth in ("no", "yes"):
+            options = ["--frames", str(frames)]
+            if player is not None:
+                # The game writes to its card.
+                card = os.path.join(args.out, f"card-{smooth}.mcd")
+                subprocess.run([sys.executable, os.path.join(ROOT, "tools", "native", "card_make.py"), "--version", args.version,
+                                "--player", str(player), card], check=True, stdout=subprocess.DEVNULL)
+                options += ["--card1", card]
+            evades.append(pool.submit(play, "4:3", smooth, run, evade[0], evade[-1] + 1, *options))
         paths = {key: run.result() for key, run in runs.items()}
+        off, on = (run.result() for run in evades)
+        light = light.result()
+
+    print("the evade")
+    check("the memory of the game is the same", filecmp.cmp(off + ".state", on + ".state", False))
+    check("the GPU words, the pictures, the sound and the times are the same", filecmp.cmp(off + ".media", on + ".media", False))
+    check("each picture of the game is the same", all(filecmp.cmp(f"{off}-{n}.bmp", f"{on}-{n}.bmp", False) for n in evade))
+    names = {n: [f"{on}-{n}{end}.bmp" for end in ("", "-between", "-between2")] + [f"{on}-{n + 1}.bmp"] for n in evade}
+    two = [n for n in evade if all(map(os.path.exists, names[n]))]
+    # The camera can cut at the start and near the end. A cut has no picture between two others.
+    check("two pictures between two others", len(two) >= len(evade) - 2, f"{len(two)} of {len(evade)}")
+    # The game shows two old pictures in turn, so a whole picture is not between its neighbors. The first one is
+    # nearer to the picture before than the second one is, where the two neighbors are not the same.
+    good = 0
+    for n in two:
+        before, one, second, after = map(read_bmp, names[n])
+        good += abs(one - after).mean() > abs(second - after).mean() and (one != second).any()
+    check("the second one is nearer to the picture after", good >= len(two) * 3 // 4, f"{good} of {len(two)}")
+
+    print("the flash and the bar")
+    lights = [[read_bmp(f"{light}-{n}{end}.bmp").mean() for n, end in ((n, ""), (n, "-between"), (n + 1, ""))] for n in flash]
+    check("the flash is halfway", all(abs(b - (a + c) / 2) < 5 and abs(a - c) > 50 for a, b, c in lights),
+          " ".join(f"{a:.0f}-{b:.0f}-{c:.0f}" for a, b, c in lights))
+    reds = [read_bmp(f"{light}-{n}-between.bmp")[BAR_LINE, column][2] for n, column in bar.items()]
+    check("the end of the bar has half of its color", all(BAR_RED // 2 <= red <= BAR_RED - 20 for red in reds), f"{list(map(int, reds))}")
 
     middles = {}
     for ratio in ("4:3", "16:9"):

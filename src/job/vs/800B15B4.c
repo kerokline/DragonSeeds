@@ -1,5 +1,6 @@
 #include "vs.h"
 #include "gte.h"
+#include "smooth.h"
 
 typedef struct {
     u32 addr : 24;
@@ -80,6 +81,7 @@ void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], POLY_GT3 *t
         if ((u32)z < 0x400) {
             ot = &gOt1[gActiveBuffer];
             addPrim(&ot->org[z], p);
+            SMOOTH_PART(p, i, 0);
         }
     }
     c &= 0xFFFFFF;
@@ -103,6 +105,7 @@ void Fx_DrawBeamMesh(s16 n, SVECTOR *verts, s16 ntri, s16 (*tri)[3], POLY_GT3 *t
         if ((u32)z < 0x400) {
             ot2 = &gOt1[gActiveBuffer];
             addPrim(&ot2->org[z], q);
+            SMOOTH_PART(q, 500 + i, 0);
         }
     }
 }

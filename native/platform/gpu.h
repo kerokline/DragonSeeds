@@ -73,6 +73,12 @@ unsigned int Gpu_DrawMode(void);
 int Gpu_Sides(void);
 
 /*
+ * Mix a column of HEIGHT drawn pixels with the column FROM: PART is the part of FROM, from 0 to 1. The places
+ * are those of a drawing command. smooth_battle.c draws the end of a bar at a part of a column with it.
+ */
+void Gpu_MixColumn(int x, int y, int height, int from, double part);
+
+/*
  * Keep all of the GPU, with the VRAM and the sides, and put it back later. Between the two calls,
  * the listener sees no word. smooth_battle.c draws a picture then that the game does not know.
  */

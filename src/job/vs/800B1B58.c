@@ -1,5 +1,6 @@
 #include "vs.h"
 #include "gte.h"
+#include "smooth.h"
 
 typedef struct {
     unsigned addr : 24;
@@ -138,6 +139,7 @@ void Fx_DrawChargeFire10(s32 arg0) {
             if ((u32)z < 0x400) {
                 setaddr(&gChargeFireRingPrims[idx][i + base], getaddr(&gOt1[gActiveBuffer].org[z]));
                 setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&gChargeFireRingPrims[idx][i + base]));
+                SMOOTH_PART(&gChargeFireRingPrims[idx][i + base], i + base, age);
             }
         }
     }
@@ -176,6 +178,7 @@ void Fx_DrawChargeFire10(s32 arg0) {
             if ((u32)z < 0x400) {
                 setaddr(&gChargeFireBeamPrims[idx][i], getaddr(&gOt1[gActiveBuffer].org[z]));
                 setaddr(&gOt1[gActiveBuffer].org[z], PS1_LINK(&gChargeFireBeamPrims[idx][i]));
+                SMOOTH_PART(&gChargeFireBeamPrims[idx][i], 100 + i, age);
             }
         }
     }

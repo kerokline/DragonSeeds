@@ -1,5 +1,6 @@
 #include "vs.h"
 #include "gte.h"
+#include "smooth.h"
 
 s32 rsin(s32 arg0);
 s32 rcos(s32 arg0);
@@ -152,6 +153,7 @@ void Fx_DrawCriticalArcs(s32 arg0) {
             *(u32 *)&p.r3 = col;
             sz = z[i >> 1] >> 6;
             if ((u32)sz < 0x400) {
+                SMOOTH_POLY(k * 7 + i, 0);
                 GsSortPoly(&p, &gOt1[gActiveBuffer], sz);
             }
         }

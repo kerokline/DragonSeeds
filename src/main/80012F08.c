@@ -1,5 +1,6 @@
 #include "common.h"
 #include "exe.h"
+#include "smooth.h"
 
 /* One source file of the game: the main loop, the display, the fade, the
  * random numbers and the pause at a disconnected pad. The functions are in the
@@ -807,6 +808,8 @@ void Fade_Update(void) {
     p->r = gFadeLevel;
     p->g = gFadeLevel;
     p->b = gFadeLevel;
+    SMOOTH_PLACE(1002, 0, 0);
+    SMOOTH_POLY(0, 0);
     switch (gFade.unkC) {
     case 0:
         GsSortBoxFill(p, &gOt0[gDrawBuffer], 0);

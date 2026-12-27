@@ -1,5 +1,6 @@
 #include "vs.h"
 #include "gte.h"
+#include "smooth.h"
 
 /*
  * US JOB/VS.X 0x8009FCE0, JP 0x8009E11C: draws the effects of one fighter
@@ -269,6 +270,7 @@ void Fx_DrawFighterEffects(s16 i) {
     }
 
     /* BEGIN E1 BODY */
+    SMOOTH_PLACE(1, i, 0);
     if (gFxOn[1][i] != 0) {
         s32 a_1b;
         s32 a_1c;
@@ -461,7 +463,9 @@ void Fx_DrawFighterEffects(s16 i) {
                 GsSetLightMatrix(&ls);
                 GsGetLs(obj->coord2, &ls);
                 GsSetLsMatrix(&ls);
+                SMOOTH_MODEL(1);
                 GsSortObject4(obj, &gOt1[gActiveBuffer], 4, (s32 *)PS1_ADDR(0x1F800000));
+                SMOOTH_MODEL(0);
             }
             Model_SetObjPos(obj, gFireShotPos[i].vx, gFireShotPos[i].vy, gFireShotPos[i].vz);
 #ifndef VERSION_JP
@@ -498,6 +502,7 @@ void Fx_DrawFighterEffects(s16 i) {
                 gte_stsxy0(&gFireShotCorePrims[gFxBufferSet][a_1c].x3);
                 setaddr(&gFireShotCorePrims[gFxBufferSet][a_1c], getaddr(&gOt1[gActiveBuffer].org[otz]));
                 setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gFireShotCorePrims[gFxBufferSet][a_1c]));
+                SMOOTH_PART(&gFireShotCorePrims[gFxBufferSet][a_1c], 0, 0);
             }
             C = 6;
             if (gFxSizeClass[i] == 0) {
@@ -597,6 +602,7 @@ void Fx_DrawFighterEffects(s16 i) {
                         ((u32 *)gFxCurPrim)[1] = A;
                         setaddr(&gFireShotPrims[gFxBufferSet][c][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                         setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gFireShotPrims[gFxBufferSet][c][K]));
+                        SMOOTH_PART(&gFireShotPrims[gFxBufferSet][c][K], K + 1000 * gShotReturning[i], T);
                     }
                 }
             } else {
@@ -697,6 +703,7 @@ void Fx_DrawFighterEffects(s16 i) {
                         ((u32 *)gFxCurPrim)[1] = A;
                         setaddr(&gShotMediumPrims[gFxBufferSet][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                         setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gShotMediumPrims[gFxBufferSet][K]));
+                        SMOOTH_PART(&gShotMediumPrims[gFxBufferSet][K], 100 + K + 1000 * gShotReturning[i], gFireShotSteps[i][K]);
                     }
                 }
             }
@@ -705,6 +712,7 @@ void Fx_DrawFighterEffects(s16 i) {
     /* END E1 BODY */
     /* BEGIN E2 BODY */
     /* Effect 2: 0x800A1960-0x800A30EC */
+    SMOOTH_PLACE(2, i, 0);
     if (gFxOn[2][i] != 0) {
         s16 r_2a;
         POLY_FT4 *p_2a;
@@ -796,6 +804,7 @@ void Fx_DrawFighterEffects(s16 i) {
                     ((u32 *)p_2a)[1] = A;
                     setaddr(gChargeGlowPrims[gFxBufferSet], getaddr(&gOt1[gActiveBuffer].org[otz]));
                     setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(gChargeGlowPrims[gFxBufferSet]));
+                    SMOOTH_PART(gChargeGlowPrims[gFxBufferSet], 0, 0);
                 }
             } else if (gFxOn[2][i] == 2) {
                 gte_stsxy0(&gAquaShotPrims[gFxBufferSet][1]->x0);
@@ -816,6 +825,7 @@ void Fx_DrawFighterEffects(s16 i) {
                     ((u32 *)p_2b)[1] = A;
                     setaddr(gAquaShotPrims[gFxBufferSet][1], getaddr(&gOt1[gActiveBuffer].org[otz]));
                     setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(gAquaShotPrims[gFxBufferSet][1]));
+                    SMOOTH_PART(gAquaShotPrims[gFxBufferSet][1], 0, 0);
                 }
             } else if (gFxOn[2][i] == 3) {
                 gte_stsxy0(&gStormShotPrims[gFxBufferSet][0]->x0);
@@ -836,6 +846,7 @@ void Fx_DrawFighterEffects(s16 i) {
                     ((u32 *)p_2c)[1] = A;
                     setaddr(gStormShotPrims[gFxBufferSet][0], getaddr(&gOt1[gActiveBuffer].org[otz]));
                     setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(gStormShotPrims[gFxBufferSet][0]));
+                    SMOOTH_PART(gStormShotPrims[gFxBufferSet][0], 0, 0);
                 }
             }
         }
@@ -869,6 +880,7 @@ void Fx_DrawFighterEffects(s16 i) {
                             gte_rtpt();
                             gte_stsxy0(&gChargeLargePrims[gFxBufferSet][K].x3);
                             addPrim(&gOt1[gActiveBuffer].org[otz], &gChargeLargePrims[gFxBufferSet][K]);
+                            SMOOTH_PART(&gChargeLargePrims[gFxBufferSet][K], 100 + K, T);
                         }
                         gFxReadPtr += 26;
                     }
@@ -909,6 +921,7 @@ void Fx_DrawFighterEffects(s16 i) {
                             ((PrimWords *)e2gt_2a)->w[10] = B;
                             setaddr(&gChargeMediumPrims[gFxBufferSet][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                             setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gChargeMediumPrims[gFxBufferSet][K]));
+                            SMOOTH_PART(&gChargeMediumPrims[gFxBufferSet][K], 100 + K, T);
                         }
                         gFxReadPtr += 26;
                     }
@@ -988,6 +1001,7 @@ void Fx_DrawFighterEffects(s16 i) {
                     setaddr(&gChargeRingPrims[gFxBufferSet][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                     gFxCurPrim = p_2d;
                     setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gChargeRingPrims[gFxBufferSet][K]));
+                    SMOOTH_PART(&gChargeRingPrims[gFxBufferSet][K], 200 + K, T);
                 }
             }
             if (gFxOn[2][i] != 4) {
@@ -1029,6 +1043,7 @@ void Fx_DrawFighterEffects(s16 i) {
                         setaddr(&gChargeRayPrims[gFxBufferSet][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                         gFxCurPrim = p_2e;
                         setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gChargeRayPrims[gFxBufferSet][K]));
+                        SMOOTH_PART(&gChargeRayPrims[gFxBufferSet][K], 300 + K, 0);
                     }
                 }
             }
@@ -1046,6 +1061,7 @@ e2_end:;
     /* END E2 BODY */
     /* BEGIN E3 BODY */
     /* Effect 3: 0x800A30F0-0x800A3B50 */
+    SMOOTH_PLACE(3, i, 0);
     if (gFxOn[3][i] != 0) {
         s32 a_3a;
         s16 n_3b;
@@ -1136,6 +1152,7 @@ e2_end:;
                     ((u32 *)p_3a)[1] = A;
                     setaddr(&gWaitPartPrims[gFxBufferSet][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                     setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gWaitPartPrims[gFxBufferSet][K]));
+                    SMOOTH_PART(&gWaitPartPrims[gFxBufferSet][K], K, gWaitPartAges[i][K]);
                 }
             }
         }
@@ -1151,6 +1168,7 @@ e2_end:;
     }
     /* END E3 BODY */
     /* BEGIN E4 BODY */
+    SMOOTH_PLACE(4, i, 0);
     if (gFxOn[4][i] != 0) {
         s32 a_4b;
         s16 w_4a;
@@ -1340,7 +1358,9 @@ e2_end:;
                 GsSetLightMatrix(&ls);
                 GsGetLs(obj->coord2, &ls);
                 GsSetLsMatrix(&ls);
+                SMOOTH_MODEL(1);
                 GsSortObject4(obj, &gOt1[gActiveBuffer], 4, (s32 *)PS1_ADDR(0x1F800000));
+                SMOOTH_MODEL(0);
             }
             Model_SetObjPos(obj, gAquaShotPos[i].vx, gAquaShotPos[i].vy, gAquaShotPos[i].vz);
             if (gFxSizeClass[i] == 0) {
@@ -1441,6 +1461,7 @@ e2_end:;
                         ((u32 *)gFxCurPrim)[1] = A;
                         setaddr(&gAquaShotPrims[gFxBufferSet][c][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                         setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gAquaShotPrims[gFxBufferSet][c][K]));
+                        SMOOTH_PART(&gAquaShotPrims[gFxBufferSet][c][K], K + 500 * (T >= 12) + 1000 * gAquaShotReturning[i], T);
                     }
                 }
             } else if (gFxSizeClass[i] == 1) {
@@ -1532,6 +1553,7 @@ e2_end:;
                         ((u32 *)gFxCurPrim)[1] = A;
                         setaddr(&gShotMediumPrims[gFxBufferSet][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                         setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gShotMediumPrims[gFxBufferSet][K]));
+                        SMOOTH_PART(&gShotMediumPrims[gFxBufferSet][K], 100 + K + 1000 * gAquaShotReturning[i], gAquaShotMediumSteps[i][K]);
                     }
                 }
             }
@@ -1539,6 +1561,7 @@ e2_end:;
     }
     /* END E4 BODY */
     /* BEGIN E5 BODY */
+    SMOOTH_PLACE(5, i, 0);
     if (gFxOn[5][i] != 0) {
         s16 j_5a;
         s16 tt_5a;
@@ -1745,7 +1768,9 @@ e2_end:;
                 GsSetLightMatrix(&ls);
                 GsGetLs(obj->coord2, &ls);
                 GsSetLsMatrix(&ls);
+                SMOOTH_MODEL(1);
                 GsSortObject4(obj, &gOt1[gActiveBuffer], 4, (s32 *)PS1_ADDR(0x1F800000));
+                SMOOTH_MODEL(0);
             }
             Model_SetObjPos(obj, gStormShotPos[i].vx, gStormShotPos[i].vy, gStormShotPos[i].vz);
             C = 6;
@@ -1844,6 +1869,7 @@ e2_end:;
                         ((u32 *)gFxCurPrim)[1] = A;
                         setaddr(&gStormShotPrims[gFxBufferSet][c][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                         setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gStormShotPrims[gFxBufferSet][c][K]));
+                        SMOOTH_PART(&gStormShotPrims[gFxBufferSet][c][K], K + 500 * (T >= 12) + 1000 * gStormShotReturning[i], T);
                     }
                 }
             } else {
@@ -1935,6 +1961,7 @@ e2_end:;
                         ((u32 *)gFxCurPrim)[1] = A;
                         setaddr(&gShotMediumPrims[gFxBufferSet][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                         setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gShotMediumPrims[gFxBufferSet][K]));
+                        SMOOTH_PART(&gShotMediumPrims[gFxBufferSet][K], 100 + K + 1000 * gStormShotReturning[i], gStormShotMediumSteps[i][K]);
                     }
                 }
             }
@@ -2013,6 +2040,7 @@ e2_end:;
                     gte_stsxy0(&gStormArcPrims[gFxBufferSet][tt_5a][K].x3);
                     setaddr(&gStormArcPrims[gFxBufferSet][tt_5a][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                     setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gStormArcPrims[gFxBufferSet][tt_5a][K]));
+                    SMOOTH_PART(&gStormArcPrims[gFxBufferSet][tt_5a][K], 200 + K + 1000 * gStormShotReturning[i], 0);
                 }
             }
             LIM = 0x7D0;
@@ -2093,6 +2121,7 @@ e2_end:;
                     gte_stsxy0(&gStormArcPrims[gFxBufferSet][tt_5a][K].x3);
                     setaddr(&gStormArcPrims[gFxBufferSet][tt_5a][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                     setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gStormArcPrims[gFxBufferSet][tt_5a][K]));
+                    SMOOTH_PART(&gStormArcPrims[gFxBufferSet][tt_5a][K], 200 + K + 1000 * gStormShotReturning[i], 0);
                 }
             }
         }
@@ -2100,6 +2129,7 @@ e2_end:;
     /* END E5 BODY */
     /* BEGIN E6 BODY */
     /* Effect 6: 0x800A7468-0x800A7C0C */
+    SMOOTH_PLACE(6, i, 0);
     if (gFxOn[6][i] != 0) {
         u16 e6f_6a;
         s32 a_6a;
@@ -2215,6 +2245,7 @@ e2_end:;
                         gHitBurstPrims[gFxBufferSet][PX][K].b0 = T;
                         setaddr(&gHitBurstPrims[gFxBufferSet][PX][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                         setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gHitBurstPrims[gFxBufferSet][PX][K]));
+                        SMOOTH_PART(&gHitBurstPrims[gFxBufferSet][PX][K], K, 0);
                     }
                 }
             }
@@ -2226,6 +2257,7 @@ e2_end:;
 e6_end:
     /* END E6 BODY */
     /* Effect 7: 0x800A7C10-0x800A8050 */
+    SMOOTH_PLACE(7, i, 0);
     if (gFxOn[7][i] != 0) {
         s32 a_7a;
         s32 b_7a;
@@ -2284,11 +2316,13 @@ e6_end:
                 ((PrimWords *)gFxCurPrim)->w[1] = A;
                 setaddr(&gReflectBurstPrims[gFxBufferSet][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                 setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gReflectBurstPrims[gFxBufferSet][K]));
+                SMOOTH_PART(&gReflectBurstPrims[gFxBufferSet][K], K, 0);
             }
             gFxReadPtr += 26;
         }
     }
     /* Effect 8: 0x800A8050-0x800A8438 */
+    SMOOTH_PLACE(8, i, 0);
     if (gFxOn[8][i] != 0) {
         s32 f_8a;
         s32 a_8a;
@@ -2337,11 +2371,13 @@ e6_end:
                 ((PrimWords *)gFxCurPrim)->w[1] = A;
                 setaddr(&gReflectStormPrims[gFxBufferSet][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                 setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gReflectStormPrims[gFxBufferSet][K]));
+                SMOOTH_PART(&gReflectStormPrims[gFxBufferSet][K], K, 0);
             }
             gFxReadPtr += 26;
         }
     }
     /* Effect 9: 0x800A843C-0x800A8A1C */
+    SMOOTH_PLACE(9, i, 0);
     if (gFxOn[9][i] != 0) {
         s32 tm_9a;
         s16 n_9a;
@@ -2416,6 +2452,7 @@ e6_end:
                 ((u32 *)gFxCurPrim)[1] = A;
                 setaddr(&gFireShotPrims[gFxBufferSet][1][K], getaddr(&gOt1[gActiveBuffer].org[otz]));
                 setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gFireShotPrims[gFxBufferSet][1][K]));
+                SMOOTH_PART(&gFireShotPrims[gFxBufferSet][1][K], K, 0);
             }
         }
         if (NOT_PAUSED) {
@@ -2429,6 +2466,7 @@ e6_end:
     }
 /* BEGIN E10 BODY */
     /* Effect 10: 0x800A8A1C-0x800A9F08 */
+    SMOOTH_PLACE(10, i, 0);
     if (gFxOn[10][i] != 0) {
         s16 n_10a;
         s16 z_10a;
@@ -2607,6 +2645,7 @@ e6_end:
                     }
                     setaddr(&gStrikeTrailSmallPrims[gFxBufferSet][LIM], getaddr(&gOt1[gActiveBuffer].org[otz]));
                     setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gStrikeTrailSmallPrims[gFxBufferSet][LIM]));
+                    SMOOTH_PART(&gStrikeTrailSmallPrims[gFxBufferSet][LIM], LIM, 0);
                 }
             }
         } else {
@@ -2697,6 +2736,7 @@ e6_end:
                     }
                     setaddr(&gStrikeTrailLargePrims[gFxBufferSet][LIM], getaddr(&gOt1[gActiveBuffer].org[otz]));
                     setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gStrikeTrailLargePrims[gFxBufferSet][LIM]));
+                    SMOOTH_PART(&gStrikeTrailLargePrims[gFxBufferSet][LIM], LIM, 0);
                 }
             }
         }
@@ -2750,6 +2790,7 @@ e6_end:
                 setaddr(&gStrikeSparkPrims[gFxBufferSet][KS & 3][KS >> 2], getaddr(&gOt1[gActiveBuffer].org[otz]));
                 gFxCurPrim = p_10c;
                 setaddr(&gOt1[gActiveBuffer].org[otz], PS1_LINK(&gStrikeSparkPrims[gFxBufferSet][KS & 3][KS >> 2]));
+                SMOOTH_PART(&gStrikeSparkPrims[gFxBufferSet][KS & 3][KS >> 2], 100 + KS, -(u8)gStrikeSparkFrames[r_10c][T - 1]);
             }
         }
         if (NOT_PAUSED) {
@@ -2764,17 +2805,21 @@ e6_end:
 /* END E10 BODY */
 
     /* Effects 11-13: 0x800A9F0C-0x800A9F70 */
+    SMOOTH_PLACE(11, i, 0);
     if (gFxOn[11][i] != 0) {
         Fx_DrawChargeFire10(i);
     }
+    SMOOTH_PLACE(12, i, 0);
     if (gFxOn[12][i] != 0) {
         Fx_DrawChargeAqua10(i);
     }
+    SMOOTH_PLACE(13, i, 0);
     if (gFxOn[13][i] != 0) {
         Fx_DrawChargeStorm10(i);
     }
 
     /* BEGIN E14 BODY */
+    SMOOTH_PLACE(14, i, 0);
     if (gFxOn[14][i] != 0) {
         DVECTOR ring[34];
         s32 ringxy[34];
@@ -2856,6 +2901,7 @@ e6_end:
                         ((u32 *)p_14a)[1] = A;
                         otz = e14z_14a >> 8;
                         if ((u32)otz < 0x400) {
+                            SMOOTH_POLY(100 * k_14a + K * 3 + e14m_14a, 0);
                             GsSortPoly(p_14a, &gOt1[gActiveBuffer], otz);
                         }
                     }
@@ -2880,6 +2926,7 @@ e6_end:
                     ((u32 *)e14p3_14a)[1] = A;
                     otz = (e14z_14a >> 6) / 3;
                     if ((u32)otz < 0x400) {
+                        SMOOTH_POLY(100 * k_14a + 50 + K, 0);
                         GsSortPoly(e14p3_14a, &gOt1[gActiveBuffer], otz);
                     }
                 }
@@ -2905,6 +2952,7 @@ e6_end:
             GsGetLs(obj->coord2, &ls);
             GsSetLsMatrix(&ls);
             e14col_14c = 0x2E000000 | (e14c2_14a << 16) | (e14c2_14a << 8) | e14c2_14a;
+            SMOOTH_PLACE(30, i, 0);
             Fx_DrawRing8(gDefeatRingVerts, gDefeatDomeQuads[e14idx_14a] + 24, e14col_14c);
         }
         if (NOT_PAUSED) {
@@ -2920,6 +2968,7 @@ e6_end:
     /* One frame: each of the 30 parts is a textured quad around one
      * projected point. x, y: offset from the point; a: half width at the
      * top; b: half width at the bottom; c: half height; w: brightness. */
+    SMOOTH_PLACE(15, i, 0);
     if (gFxOn[15][i] != 0) {
         SVECTOR v15a;
         SVECTOR v15b;
@@ -2997,6 +3046,7 @@ e6_end:
                 *(u32 *)&p_15a->r0 = 0x2E000000 | (w_15a << 16) | (w_15a << 8) | w_15a;
                 if ((u32)g_15a < 0x400) {
                     addPrim(&gOt1[gActiveBuffer].org[g_15a], p_15a);
+                    SMOOTH_PART(p_15a, k_15a, 0);
                 }
             }
         }
@@ -3013,6 +3063,7 @@ e6_end:
     /* One frame: each of the 20 parts is a textured quad that stands on one
      * projected point. a: half width; c: height; w: brightness. g_16a part that
      * goes below the ground stays at y = 0, moves in z and turns its UVs. */
+    SMOOTH_PLACE(16, i, 0);
     if (gFxOn[16][i] != 0) {
         SVECTOR v16;
         s16 buf_16a;
@@ -3101,6 +3152,7 @@ e6_end:
                 *(u32 *)&p_16a->r0 = 0x2E000000 | (w_16a << 16) | (w_16a << 8) | w_16a;
                 if ((u32)g_16a < 0x400) {
                     addPrim(&gOt1[gActiveBuffer].org[g_16a], p_16a);
+                    SMOOTH_PART(p_16a, N_16A, 0);
                 }
             }
         }
@@ -3116,6 +3168,7 @@ e6_end:
 /* BEGIN E17 BODY */
     /* Up to 8 parts run at a time. gStormHitSlots holds the part index of each
      * slot, or -1. A part starts when the timer is at its start value. */
+    SMOOTH_PLACE(17, i, 0);
     if (gFxOn[17][i] != 0) {
         SVECTOR v17;
         s16 n_17a;
@@ -3217,6 +3270,7 @@ e6_end:
                 *(u32 *)&p_17a->r0 = 0x2E000000 | (w_17a << 16) | (w_17a << 8) | w_17a;
                 if ((u32)g_17a < 0x400) {
                     addPrim(&gOt1[gActiveBuffer].org[g_17a], p_17a);
+                    SMOOTH_PART(p_17a, sl_17a, 0);
                 }
             }
         }
@@ -3237,41 +3291,53 @@ e6_end:
 /* END E17 BODY */
 
     /* Effects 18-26: 0x800ABCC0-0x800ABDD4 */
+    SMOOTH_PLACE(18, i, 0);
     if (gFxOn[18][i] != 0) {
         Fx_DrawShotLarge(i, 18, 0);
     }
+    SMOOTH_PLACE(19, i, 0);
     if (gFxOn[19][i] != 0) {
         Fx_DrawShotLarge(i, 19, 1);
     }
+    SMOOTH_PLACE(20, i, 0);
     if (gFxOn[20][i] != 0) {
         Fx_DrawShotLarge(i, 20, 2);
     }
+    SMOOTH_PLACE(21, i, 0);
     if (gFxOn[21][i] != 0) {
         Fx_DrawShotLarge(i, 21, 3);
     }
+    SMOOTH_PLACE(22, i, 0);
     if (gFxOn[22][i] != 0) {
         Fx_DrawShotLarge(i, 22, 4);
     }
+    SMOOTH_PLACE(23, i, 0);
     if (gFxOn[23][i] != 0) {
         Fx_DrawShotLarge(i, 23, 5);
     }
+    SMOOTH_PLACE(24, i, 0);
     if (gFxOn[24][i] != 0) {
         Fx_DrawShotLarge(i, 24, 6);
     }
+    SMOOTH_PLACE(25, i, 0);
     if (gFxOn[25][i] != 0) {
         Fx_DrawShotLarge(i, 25, 7);
     }
+    SMOOTH_PLACE(26, i, 0);
     if (gFxOn[26][i] != 0) {
         Fx_DrawShotLarge(i, 26, 8);
     }
 
     /* Tail: 0x800ABDD4-0x800ABE68 */
+    SMOOTH_PLACE(28, i, 0);
     if (gFxAuraType[i] != 0) {
         Fx_DrawAuraMotes(i);
     }
+    SMOOTH_PLACE(27, i, 0);
     if (gFxOn[27][i] != 0) {
         Fx_DrawCriticalArcs(i);
     }
+    SMOOTH_PLACE(29, i, 0);
     if (i == 1 && gVirtualBattle != 0) {
         Fx_DrawVirtualRing();
     }

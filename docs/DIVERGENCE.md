@@ -62,7 +62,7 @@ battles", has the design and the evidence (`native/tests/smooth_test.py`).
 
 | Place | Disc | On the PS1 | On the host, with the option | Effect on play |
 |---|---|---|---|---|
-| The battles (`JOB/VS.X`): `Battle_RunFrame`, US `0x800B9644`, and `Fighter_DrawBoth`, US `0x800BFFF4` | US, JP | The screen shows each picture for two vertical blanks. | The second vertical blank shows a picture between this one and the next one. The fighters, the camera and the arena are halfway in it. The evade and the cuts of the camera have none. | The movement is smoother. No rule, no time and no sound changes, and the memory of the game is the same. |
+| The battles (`JOB/VS.X`): `Battle_RunFrame`, US `0x800B9644`, `Fighter_DrawBoth`, US `0x800BFFF4`, the functions that draw the effects, US `0x8009FCE0` and `0x800B06F4` to `0x800B7C54`, `Hud_Draw`, US `0x800C1594`, `Fx_UpdateScreenFlash`, US `0x800C3E58`, and `Fade_Update` of the exe, US `0x80014790` | US, JP | The screen shows each picture for two vertical blanks, and for three in the evade. | The second vertical blank shows a picture between this one and the next one. The fighters, the effects, the camera, the arena, the bar of a hit, the flash and the fade are halfway in it. In the evade, the second and the third vertical blank show pictures at one third and two thirds of the way. The cuts of the camera have none. | The movement is smoother. No rule, no time and no sound changes, and the memory of the game is the same. |
 
 ## 2. Defects of the retail C that the host form avoids
 
