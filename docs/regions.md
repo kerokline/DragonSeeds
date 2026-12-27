@@ -27,7 +27,7 @@ An address without a disc name is a US address.
 |---|---|---|---|
 | A caught wild dragon | Record offsets `0x2A` and `0x2B` (division, best rank) become 3 and 5, as for a new dragon | `0x2A` becomes 5, and `0x2B` stays 0. See the next section | `Forest_Run` (`0x800B5EDC`, `0x800B3EAC`), [source](../src/job/sm/800B5EDC.c) |
 | The numbers of the forest card | `gForestProductIds` has 32 numbers | It has 32 other numbers, so the same card can give other dragons | `Forest_PickWildDragons` (`0x800B8558`, `0x800B62DC`), [source](../src/job/sm/800B8558.c) |
-| The breeding phrase | Each phrase is accepted | A phrase in `gBreedRefusedPhrases` (365 numbers, JP `0x8009C924`) is refused, and the player selects again | `Breed_PhraseSelect` (`0x800CD6C4`, `0x800CAE80`), [source](../src/job/sm/800CD6C4.c) |
+| The breeding phrase | Each phrase is accepted | A phrase in `gBreedRefusedPhrases` (365 numbers, JP `0x8009C924`) is refused, and the player selects again ([`breeding.md`](breeding.md), "The phrases that JP refuses") | `Breed_PhraseSelect` (`0x800CD6C4`, `0x800CAE80`), [source](../src/job/sm/800CD6C4.c) |
 | The name lists of a new dragon | 100 names. The check compares 10 codes | 226 names. The check compares 6 codes. The effects are the same ([`breeding.md`](breeding.md)) | `Breed_NameDragon` (`0x800CE924`, `0x800CC2E8`), [source](../src/job/sm/800CE924.c) |
 | A change of weapon in the storage | A dialog comes before the change, and another dialog tells of a refusal | The change comes at once. A refusal has a sound only | `WeaponStorage_Run` (`0x800A32D4`, `0x800A1CC8`), [source](../src/job/sm/800A32D4.c) |
 | A change of reflector in the storage | The same | The same | `ReflectorStorage_Run` (`0x800A4D80`, `0x800A34F0`), [source](../src/job/sm/800A4D80.c) |
@@ -319,7 +319,6 @@ So the selection of the language in the launcher ([`launcher.md`](launcher.md),
 ## Not checked
 
 - One run on JP from the catch to the tournament, with one dragon.
-- What is in the 365 refused phrases, and why JP refuses them.
 - What the differences in the two sound objects do.
 - The conditionals that only steer the compiler are not listed. See
   [`refactor-targets.md`](refactor-targets.md).

@@ -308,6 +308,50 @@ files. These tables have the same bytes on both discs:
 The form tree is also in CM, DM, TM and VM. All copies have the same 72
 bytes on both discs. `JOB/VS.X` and `JOB/O1.X` do not have these bytes.
 
+## The phrases that JP refuses
+
+Status: **measured** 2026-12-27 on the JP disc, from the tables of
+`JOB/SM.X`, decoded with `tools/native/textcodec.py`. The reason for the
+list is **inferred**.
+
+A JP phrase has three parts. The player also selects the link word, which
+is always "is" on US:
+
+| Bits of `gBreedPhrase` | Part | JP table | Count |
+|---|---|---|---|
+| 8-11 | First word | `gBreedWordsFirst` `0x8009C7D8` | 16 |
+| 4-7 | Link word | `gBreedWordLink` `0x8009C878` | 5: で, に, は, の, が |
+| 0-3 | Second word | `gBreedWordsSecond` `0x8009C884` | 16 |
+
+So there are 1,280 phrases. `Breed_PhraseSelect` (JP `0x800CAE80`)
+compares the phrase with the 365 numbers of `gBreedRefusedPhrases`
+(`0x8009C924`), which are sorted and all different. When it finds the
+phrase, it shows the text at `0x800F602C`: the host says that the phrase
+is strange, and asks the player to think again.
+
+| Link | Refused, of 256 | Pattern |
+|---|---|---|
+| の | 144 | Exactly the second words that are verbs (0 to 6, 11 and 14), with all 16 first words |
+| で | 118 | Most second words that are nouns: 10 with all first words, 12 with 15, 8 and 9 with 14, 7 with 12. Also first words 0 and 1 with all second words, and 4 with 15 |
+| に | 53 | No single rule. Second words 10 (10 times) and 13 (9 times) are the most frequent |
+| が | 30 | First words 13 and 14 (10 times each), second word 10, and three others |
+| は | 20 | First word 13 (11 times), and second word 10 with 9 other first words |
+
+**Inferred:** the list removes bad grammar and strange Japanese. The の
+rule is exact, because の cannot join a noun to a verb at the end of a
+phrase. The others have exceptions, so a person probably selected them.
+
+A refusal has no effect on the dragons that are possible:
+
+- `Breed_Combine` drops bits 4-7 when it makes the phrase number. So the
+  link word does not change the values.
+- No pair of words is refused with all five link words. So the player can
+  select each of the 256 rows on JP.
+
+The words are not a translation of each other, row by row. For example,
+first word 9 is 炎 (flame) on JP and "The ice" on US. Compare phrases
+between the discs by number, not by meaning.
+
 ## The small tables
 
 - `gBreedSpeciesStats`: the Saurian row is all 0. Wisdom and the count of
