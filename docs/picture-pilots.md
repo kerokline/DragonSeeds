@@ -9,7 +9,7 @@ Pilots A and B are two features, and neither needs the other. Pilot D is the str
 | Pilot | What the player gets | First step |
 |---|---|---|
 | A. Sharper picture | The models have more pixels: 640 x 480 in place of 320 x 240 | One battle picture at 2x |
-| B. Smooth slides | The panels and persons of the 2D scenes move 60 times a second | The host of the forest |
+| B. Smooth slides | The panels and persons of the 2D scenes move 60 times a second | A count of the parts that the program knows again, then the host of the forest |
 | C. The two together | A slide can stop at a half of a retail pixel | After A and B |
 | D. A frame record for the renderer | Nothing new at first. Then: any rate of pictures, a second thread, the graphics card | The record of a battle, on one thread |
 
@@ -124,6 +124,39 @@ The drawing at a halfway place gives the same picture for a slide with a constan
   pixel for each vertical blank at 2x.
 - At 1x, round a half in the direction of the old place. So a step of 1 looks as it does on the PS1.
 
+### How the program knows the same part again
+
+The battles have marks that a person wrote (`include/smooth.h`). `JOB/SM.X` has more than 450 direct calls that draw a
+sprite, a box or a polygon, so the scenes need an automatic tag. The owner's *Breath of Fire III* PC port has a method
+of this kind (the owner, 2026-12-27, from memory). Read it before B1.
+
+`native/platform/psyq_api.h` gives each library function its host name with a macro. For the draw functions, that macro can also
+give the file and the line of the call. The game C and the PS1 build do not change. The proposed tag:
+
+| Part of the tag | Reason |
+|---|---|
+| The file and the line of the call | `Portrait_Draw` (`src/main/80017F34.c`) draws `gSprites[6]` two times in one picture, on two lines |
+| The address of the object | One line can draw different objects |
+| The count in this picture | A loop draws many parts from one line, for example letters |
+| The same texture and size | A check that it is the same part |
+
+If one of them is different, or the step is too large, the part stays as in the later picture. A missed pair looks as the
+game does now. A wrong pair goes across the screen. So the rule must prefer a missed pair.
+
+A mark by hand has priority over the automatic tag. It is necessary for:
+
+- the tanks, which change their place in the row,
+- a list that loses an entry: the count of each entry after it changes,
+- parts that look the same, for example the bubbles,
+- a part that slides while its texture changes, for example the mouth of a host.
+
+The battles keep their marks. The frame record of pilot D holds the tags too.
+
+### Step B0: count the pairs
+
+Record the tags in the saved runs of the scenes, and draw nothing new. Report for each scene the pairs, the parts with no
+pair, and the large steps. This shows which scenes need marks. The limit for a large step comes from this report.
+
 ### Step B1: the host of the forest
 
 The scene is `src/job/sm/800B5EDC.c`, state 1. The word `D_8010D230[0]` goes from `0xB0` to 0 by `0x10`, so the slide
@@ -133,7 +166,8 @@ has 11 steps. `Portrait_Draw` draws the host at that place.
    code with a width of 320.
 2. Let `smooth_battle.c` work in a scene with no battle. Now `Smooth_LastPicture` gives a picture only while `vs` is
    loaded, and a record starts with the marks of a battle.
-3. Mark the parts of the host with `SMOOTH_SPRITE`. All other parts stay as in the later picture.
+3. Use the automatic tags for the host, and a mark for its mouth if B0 shows that it needs one. All other parts stay as in
+   the later picture.
 4. Test with `forest-us.txt` and `forest-jp.txt`.
 
 **Check.** With and without the option, the memory, the GPU words, the pictures of the game, the sound calls and the
@@ -143,9 +177,7 @@ times are the same. In each step of the slide, the host is exactly 8 pixels from
 
 - **B2, the shops.** Odd steps, and many parts that move together.
 - **B3, the tanks.** They need C to look different.
-- Then decide: marks in each scene, or an automatic way. `src/job/sm` has 576 lines with a `GsSort` call or
-  declaration. An automatic way can use the address of the `GsSPRITE` as the key. It fails where one object is drawn
-  many times in one picture, as each bubble of the tanks is. Count these cases first.
+- Then the other scenes, in the order that the report of B0 gives.
 
 ### Traps
 
@@ -245,13 +277,13 @@ SDL3 has a GPU interface, and the CRT filter uses it already. So no new library 
 
 ## The order of the pilots
 
-Proposed: B1, A1, D1, A2, and then the rest. B1 and A1 are small, and they show if the look is good. Do D1 before the smooth
+Proposed: B0, B1, A1, D1, A2, and then the rest. B1 and A1 are small, and they show if the look is good. Do D1 before the smooth
 slides go into many scenes, so that no more code draws with the objects of the game. After A1, the measured time tells
 if D3 or the graphics card is next.
 
 ## Open decisions for the owner
 
-1. Which pilot is first. Proposed: B1, because it uses code that is there and is easy to see.
+1. Which pilot is first. Proposed: B0 and B1, because they use code that is there, and the result is easy to see.
 2. The name of each setting in the launcher, and one switch or two for the battles and the scenes at 60.
 3. After A1: is the look good with sharp models on 2D art of the retail size?
 4. After A2: the dither pattern.
