@@ -104,6 +104,7 @@ and the self-test of the text codec in `checks`.
 - **Idea:** draw the second picture on the graphics card in place of the CPU.
 - **Value:** higher scales, for example 4x and more.
 - **Cost:** high. The mix modes and the copies in the VRAM must work there too.
-- **Depends on:** the measured time of step A1 of [`picture-pilots.md`](picture-pilots.md).
+- **Depends on:** the measured time of step A1 and the record of step D1 of
+  [`picture-pilots.md`](picture-pilots.md). Its part "The graphics card" has the two levels.
 - **Source:** the owner's question about a larger picture, 2026-12-27.
 - **Look again:** if 2x is too slow on the CPU, or if the owner wants more than 2x.

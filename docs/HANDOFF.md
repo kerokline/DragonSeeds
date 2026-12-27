@@ -173,7 +173,7 @@ the result in the doc it belongs to.
      ([`breeding.md`](breeding.md), "The dragon record").
    - Check in an emulator that a wild dragon does not grow
      ([`forest.md`](forest.md)).
-7. **Try a sharper picture and smooth slides** (owner, 2026-12-27, for later sessions).
+7. **Try a sharper picture, smooth slides and a separate renderer** (owner, 2026-12-27, for later sessions).
    [`picture-pilots.md`](picture-pilots.md) has the plans and the traps. Do one pilot in each session. The
    owner selects the first one. The plan proposes the host of the forest at 60 pictures a second.
    - Each trace doc has a "Not done" list. No trace doc compares JP.

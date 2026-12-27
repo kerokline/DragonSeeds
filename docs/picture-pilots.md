@@ -1,16 +1,17 @@
-# Pilot plans: a sharper picture and smooth slides
+# Pilot plans: a sharper picture, smooth slides and a separate renderer
 
 Status: **plan** (2026-12-27). Nothing here is built. The owner asked for the plans, and selects a pilot for a
 later session. Addresses are US. Facts about the code are read from the C in this repo, except where a line
 says something else. No run was made for this page.
 
-There are two features, and neither needs the other:
+Pilots A and B are two features, and neither needs the other. Pilot D is the structure below them:
 
 | Pilot | What the player gets | First step |
 |---|---|---|
 | A. Sharper picture | The models have more pixels: 640 x 480 in place of 320 x 240 | One battle picture at 2x |
 | B. Smooth slides | The panels and persons of the 2D scenes move 60 times a second | The host of the forest |
 | C. The two together | A slide can stop at a half of a retail pixel | After A and B |
+| D. A frame record for the renderer | Nothing new at first. Then: any rate of pictures, a second thread, the graphics card | The record of a battle, on one thread |
 
 ## Rules for all pilots
 
@@ -165,9 +166,93 @@ by one pixel of the larger grid.
 On a screen of 120 Hz, a step of 2 needs quarters, which are half pixels, so 2x is needed there too. This is not part
 of the pilots.
 
+## D. A frame record for the renderer
+
+### The idea
+
+At the end of each step, the game side gives the renderer a **frame record**: a copy that does not change again. It
+has the camera, the models with their places, the sprites, the order of the drawing, and the changes of the VRAM.
+The renderer keeps the last two records and draws any moment between them. The game does not wait for the renderer and
+does not read its result.
+
+The record separates the rate of the pictures from the rate of the game. A thread does not do that. It only lets the
+two sides work at the same time.
+
+### What stays together
+
+| Part | Place | Reason |
+|---|---|---|
+| The game C, the clock and the PsyQ functions | One thread, as now | The game C shares its objects with no locks, and the order is fixed. More threads would make runs that differ. |
+| The retail picture | With the game | It is the reference, and the game copies parts of it. |
+| The sound | As now | `frame_clock.c` runs it for each vertical blank, so each run gives the same sound. |
+| The larger picture and the pictures between two others | The renderer | They need only the records. |
+
+`frame_clock.c` is the only time of the game now. It stays so.
+
+### What is in the way
+
+`MakePicture` (`native/platform/smooth_battle.c`) draws a picture between two others with the objects of the game. It
+changes the arena objects, the state of LIBGS, the GTE, the GPU and the packets, and it calls the draw functions of the
+arena in the game C again. Then it puts all back. On one thread this is safe. With two threads, the game can use the same
+objects at the same time.
+
+So the record must hold the arena as finished geometry, or the numbers and the code to make it with no object of the game.
+This is the difficult part of the pilot. The pictures of the evade also start from an old picture, so the record must
+name it.
+
+### Steps
+
+1. **D1, the record on one thread.** Put the data of a battle picture in one record, and draw the picture between two
+   others from two records only. **Check:** the pictures of `smooth_test.py` are the same bytes as before. The renderer
+   writes no object of the game.
+2. **D2, any moment.** Draw at any part between two records, not only at one half or one third. This allows 120 Hz and
+   144 Hz.
+3. **D3, a thread.** Move the renderer to its own thread. If it is late, it skips a picture, and the game does not wait.
+   A run with `--input` uses one thread, so a test always gives the same result. **Check:** the memory, the GPU words,
+   the sound and the times of the game are the same with and without the thread.
+
+**Do D3 only if a measurement asks for it.** One picture between two others takes 2.5 ms now, and a vertical blank has
+16.7 ms. At 2x it can be about 10 ms (**guess**: four times the pixels). That is near the limit at 60 Hz, and too much
+at 120 Hz (8.3 ms).
+
+### The graphics card
+
+Now the CPU does all of the game and all of the drawing: the points (`gte.c`) and the pixels (`gpu.c`). The graphics
+card only shows the finished picture in the window, and it runs the CRT filter (`window.c`, `crt.c`).
+
+The record is also the first step to a renderer on the graphics card. The card then gets the same record in place of
+the software renderer. There are two levels:
+
+| Level | The CPU does | The card does | Gives |
+|---|---|---|---|
+| 1. Triangles | The points, with their fractions (step A2) | The pixels | High scales at a low cost |
+| 2. Models | The game only | The points, the light and the pixels | Also many pictures a second. The correct perspective is easier. |
+
+Level 1 is first. It keeps the light, the fog and the order of the game. The record of D1 should keep the models
+and their matrices too, so level 2 stays possible.
+
+What the card must copy from the PS1, at each level:
+
+- **The order.** The game sorts whole primitives and has no depth for each pixel. The card draws in the order of the list.
+- **The four ways to mix.** A bit in each texel turns the mix on, so one textured triangle can need two passes.
+- **The palettes.** The shader reads the index and then the CLUT. A normal filter for textures gives wrong colors.
+- **The copies in the VRAM**, and the old picture of the evade.
+
+The software model stays the reference on each computer, and the fallback if the card cannot do the work. The pictures of
+two cards can differ in some pixels, so a test of the card needs limits and not the same bytes.
+
+SDL3 has a GPU interface, and the CRT filter uses it already. So no new library is necessary (**guess**, not tried for this).
+
+## The order of the pilots
+
+Proposed: B1, A1, D1, A2, and then the rest. B1 and A1 are small, and they show if the look is good. Do D1 before the smooth
+slides go into many scenes, so that no more code draws with the objects of the game. After A1, the measured time tells
+if D3 or the graphics card is next.
+
 ## Open decisions for the owner
 
 1. Which pilot is first. Proposed: B1, because it uses code that is there and is easy to see.
 2. The name of each setting in the launcher, and one switch or two for the battles and the scenes at 60.
 3. After A1: is the look good with sharp models on 2D art of the retail size?
 4. After A2: the dither pattern.
+5. After A1: a thread (D3), the graphics card, or none of the two.
