@@ -427,8 +427,9 @@ the second is 28. So the year has no leap day.
 
 `WeaponShop_Init` (`0x800C010C`, read) uses the two bytes:
 
-- When byte 0 is not 0, the shop takes three new random weapons and sets
-  the byte to 0. If not, it reads the old ones from `gWeaponShopStock`.
+- When byte 0 is not 0, the shop takes six new random weapons (two loops of
+  three) and sets the byte to 0. If not, it reads the old ones from
+  `gWeaponShopStock`.
 - When byte 1 is 2 or more, the shop takes seven new random reflectors
   and sets the byte to 0. If not, it reads the old ones from `gReflectorShopStock`.
 
