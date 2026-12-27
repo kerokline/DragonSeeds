@@ -127,35 +127,53 @@ The drawing at a halfway place gives the same picture for a slide with a constan
 ### How the program knows the same part again
 
 The battles have marks that a person wrote (`include/smooth.h`). `JOB/SM.X` has more than 450 direct calls that draw a
-sprite, a box or a polygon, so the scenes need an automatic tag. The owner's *Breath of Fire III* PC port has a method
-of this kind (the owner, 2026-12-27, from memory). Read it before B1.
+sprite, a box or a polygon, so the scenes need an automatic way too.
 
-`native/platform/psyq_api.h` gives each library function its host name with a macro. For the draw functions, that macro can also
-give the file and the line of the call. The game C and the PS1 build do not change. The proposed tag:
+**What the BoF3 PC port found.** The owner's port has the same feature: one picture between two others, with no more delay
+(<https://github.com/kerokline/BreathOfFire3PCPort>, `docs/frame-interpolation.md` and `src/render/interp.cpp`, read at
+`3ec1244`). We take only its ideas. Its license is not MIT, so no code is copied. Its measurements:
 
-| Part of the tag | Reason |
+| Lesson | Its place in that document |
 |---|---|
-| The file and the line of the call | `Portrait_Draw` (`src/main/80017F34.c`) draws `gSprites[6]` two times in one picture, on two lines |
-| The address of the object | One line can draw different objects |
-| The count in this picture | A loop draws many parts from one line, for example letters |
-| The same texture and size | A check that it is the same part |
+| The function that draws does not help. One function draws all figures, and it stays the same when the picture of a figure changes. | Section 6, item 20 |
+| The object of the game helps. A figure moves by the step of the place of its object, whole, also if its texture and its box change. On one route, 127 of 3,090 draws were wrong without this and 0 with it. | Item 20 |
+| The ground needs the same. As the camera turned, its look-alike tiles took the tile next to them. The number of the map item corrected this. | Item 22 |
+| The memory of an object can get another figure. Then the pair is wrong, and the step can be below the limit. | Item 24 |
+| Only the look is not sufficient. Letters, the rows of a list and rows of tiles took their neighbors. | Items 3, 15 and 21 |
+| A line of letters moves as one, or not at all. | Section 3, rule 7 |
+| A picture with too many parts without a pair is a cut. It is shown with no movement. | Section 3, rule 8 |
 
-If one of them is different, or the step is too large, the part stays as in the later picture. A missed pair looks as the
-game does now. A wrong pair goes across the screen. So the rule must prefer a missed pair.
+That port must find most pairs from the look. Here the C gives the names, so we do not need its rules for the look.
 
-A mark by hand has priority over the automatic tag. It is necessary for:
+**The proposed rule**, in this order:
 
-- the tanks, which change their place in the row,
-- a list that loses an entry: the count of each entry after it changes,
-- parts that look the same, for example the bubbles,
-- a part that slides while its texture changes, for example the mouth of a host.
+1. **A mark by hand** has priority.
+2. **A group with a place.** A function that draws one thing from several sprites gives the thing and its place, and
+   all its sprites move by the step of that place. One mark in `Portrait_Draw` (`src/main/80017F34.c`) is sufficient for
+   each scene that calls it. It is also necessary: the function draws the eyes and the mouth with the same `gSprites[6]`,
+   and the eyes are not in each picture.
+3. **The address of the object**, for a `GsSPRITE` or `GsBOXF` that the game draws one time in the two pictures. Its texture
+   and size can change. The macros in `native/platform/psyq_api.h` can also give the file and the line of the call. That
+   is good for the report of B0, but it is not part of the name: the mouth comes from two lines for its two pictures.
+4. **All other parts stay** as in the later picture. An object on the stack and an object that is drawn many times
+   are here, until they have a mark.
 
-The battles keep their marks. The frame record of pilot D holds the tags too.
+A missed pair looks as the game does now. A wrong pair goes across the screen. So the rule must prefer a missed pair.
+These checks refuse a pair:
+
+- the step is too large,
+- two objects changed their places with each other,
+- the scene or its state is new, because all scenes use `gSprites` again (**inferred** from the C).
+
+A mark by hand is necessary for the tanks, which change their place in the row, and for a list that loses an entry. Text
+moves as one line.
+
+The battles keep their marks. The frame record of pilot D holds the names too.
 
 ### Step B0: count the pairs
 
-Record the tags in the saved runs of the scenes, and draw nothing new. Report for each scene the pairs, the parts with no
-pair, and the large steps. This shows which scenes need marks. The limit for a large step comes from this report.
+Record the names in the saved runs of the scenes, and draw nothing new. Report for each scene the pairs, the parts with no
+pair, the objects that are drawn many times, and the large steps, with the line of each call. This shows which scenes need marks. The limit for a large step comes from this report.
 
 ### Step B1: the host of the forest
 
@@ -166,12 +184,12 @@ has 11 steps. `Portrait_Draw` draws the host at that place.
    code with a width of 320.
 2. Let `smooth_battle.c` work in a scene with no battle. Now `Smooth_LastPicture` gives a picture only while `vs` is
    loaded, and a record starts with the marks of a battle.
-3. Use the automatic tags for the host, and a mark for its mouth if B0 shows that it needs one. All other parts stay as in
-   the later picture.
+3. Put the mark of a group in `Portrait_Draw`. All other parts stay as in the later picture.
 4. Test with `forest-us.txt` and `forest-jp.txt`.
 
 **Check.** With and without the option, the memory, the GPU words, the pictures of the game, the sound calls and the
 times are the same. In each step of the slide, the host is exactly 8 pixels from its two neighbors.
+The mouth and the eyes stay at their place on the face.
 
 ### Steps after B1
 
@@ -186,6 +204,9 @@ times are the same. In each step of the slide, the host is exactly 8 pixels from
   mark can tell this, as for the sparks of a battle.
 - **A new part has no old place.** It stays where the later picture has it.
 - **Anchors of the wide picture** move the parts too. Compare the places after the anchor.
+- **The CRT filter** has a trail and lines that move with each picture. In the BoF3 port, 60 pictures a second made the
+  trail longer and the lines unsteady (its item 10). Look at this in B1.
+- **A late picture.** The BoF3 port shows no picture between two others after a late one (its item 18).
 - **Not smooth after this:** a face that talks, a flame, and text that comes letter by letter. They have no picture
   between two others.
 
