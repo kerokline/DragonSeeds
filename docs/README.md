@@ -48,6 +48,7 @@
 | [`two-player.md`](two-player.md) | `JOB/CM.X`, `JOB/TM.X` and `JOB/VM.X`: team battle, trade and wager battle. |
 | [`widescreen.md`](widescreen.md) | The wide picture of the native build: the sizes, how it works, and its check. |
 | [`frame-rate.md`](frame-rate.md) | The frame rate of the game, and what to check before a change to the picture. |
+| [`picture-pilots.md`](picture-pilots.md) | Pilot plans, not built: models at 2x, and slides at 60 pictures a second. |
 | `<topic>.md` | A finding: one subject for each file, lowercase with hyphens (`overlay-loader.md`). |
 
 The `wiki` branch (published at <https://kerokline.github.io/DragonSeeds/>)

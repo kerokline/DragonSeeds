@@ -1,0 +1,173 @@
+# Pilot plans: a sharper picture and smooth slides
+
+Status: **plan** (2026-12-27). Nothing here is built. The owner asked for the plans, and selects a pilot for a
+later session. Addresses are US. Facts about the code are read from the C in this repo, except where a line
+says something else. No run was made for this page.
+
+There are two features, and neither needs the other:
+
+| Pilot | What the player gets | First step |
+|---|---|---|
+| A. Sharper picture | The models have more pixels: 640 x 480 in place of 320 x 240 | One battle picture at 2x |
+| B. Smooth slides | The panels and persons of the 2D scenes move 60 times a second | The host of the forest |
+| C. The two together | A slide can stop at a half of a retail pixel | After A and B |
+
+## Rules for all pilots
+
+1. **The retail picture stays.** The GPU model still draws 320 x 240 in `gGpuVram`, with the same words. The new
+   picture is one more output. So the compares with PCSX-Redux stay valid.
+2. **The game does not know.** Its steps, its numbers and its memory do not change. A mark in the game C is
+   nothing in the PS1 build, as in `include/smooth.h`.
+3. **Off by default.** A run with `--input` does not use the setting of the launcher. It needs the option, as
+   for the wide picture.
+4. A pilot that lands gets an entry in [`DIVERGENCE.md`](DIVERGENCE.md), and a test that shows rules 1 and 2.
+   `native/tests/smooth_test.py` is the model for this test.
+
+## A. Sharper picture
+
+### What it can give
+
+| Part | At 2x |
+|---|---|
+| Edges and small parts of a model | More detail. A model is points and triangles, and the pixels come last. |
+| A texture that is small on the screen | More of its texels show. |
+| A texture that is large on the screen | No more detail. Its texels have sharper edges. |
+| Sprites, backgrounds and text | No more detail. Each pixel becomes a block of 2 x 2. |
+
+The count of triangles does not change.
+
+### The points have no fraction
+
+`Project` (`native/platform/gte.c`) calculates each place on the screen with 16 bits after the point. Then
+`sum >> 16` drops them, as the PS1 does. If only the grid is larger, the edges are finer, but each point still
+goes from one retail pixel to the next. So the pilot has two steps, and the owner can compare them.
+
+### Step A1: a larger grid
+
+- Keep a second VRAM at the scale: 2048 x 1024 pixels at 2x, which is 4 MB. It holds both display buffers, and a
+  copy in the VRAM works the same way there.
+- Each command that writes to `gGpuVram` also writes to it: the fill, the copies, and all drawing commands.
+- Read the textures and the CLUTs from `gGpuVram`. There is one exception, in "Traps".
+- Pilot limits: 4:3 only, smooth battles off, and `--picture` for one pass of the demo battle.
+
+**Check.** The retail picture and the GPU words are the same with and without the option. In a picture with only
+sprites and boxes, each 2 x 2 block has one color, the color of the retail pixel. This needs no eye.
+
+### Step A2: points with a fraction
+
+- Keep the fraction next to each result of the GTE.
+- Two ways bring points into packets:
+  1. LIBGS: `native/platform/libgs_3d.c` reads `GTE_SXY0` to `GTE_SXY2` and builds the packet. All models go this way.
+  2. The game C: `gte_stsxy` and the like store into a packet. 13 files of `JOB/VS.X` use the GTE themselves: the
+     floor and the effects.
+- Start with way 1. It is one file of ours, and the fighters are what the owner wants to see.
+- A packet has no room for a fraction. Proposed: a table on the side. The key is the address of the word in the
+  packet, and the entry has the whole number too. Use the fraction only if the word still has that whole number.
+  `LibGpu_DrawOTag` knows the address of each word when it sends the packet.
+- The retail decisions stay on whole numbers: the test for the back of a triangle (`GTE_NCLIP`) and the depth.
+
+**Check.** Two pictures of one pass, A1 and A2, for the owner. Then a slow turn of the camera: the points must
+move with less shake in A2.
+
+### Traps
+
+- **The game draws its own old picture.** At the end of the first battle, `Battle_EndOnePlayer` (`0x800BD314`)
+  copies the picture to column `0x1C0`. `JOB/O1.X` then draws it as sprites (`src/job/o1/8009D748.c`). The sprites
+  must read the second VRAM there, or the picture goes back to 1x. Proposed: a mark for each part of the VRAM that a
+  drawing or a copy of a drawing made.
+- **The evade** draws on the old picture. The second VRAM must keep it too.
+- **The smooth battles** keep and put back the GPU (`Gpu_Save`, `Gpu_PutBack`). The second VRAM must go with it.
+- **`DISPLAY_WIDTH_MAX` is 1024.** A picture of 21:9 at 2x has 1,120 columns.
+- **`IsTooLarge` (`gpu.c`)** has the limits of the PS1. Test the retail places, not the larger ones.
+- **Small triangles.** One that has no area on whole numbers is dropped, so A2 can show a small hole (**guess**).
+- **Mixed points.** If one of two neighbors has fractions and the other does not, a thin line can open between
+  them (**guess**). The feet of a fighter and the floor do not share points, so way 1 alone is a fair trial.
+- **The CRT filter** makes its lines from the height of the picture (`crt.c`). It must still get 240 lines.
+- **The dither pattern** can follow the retail pixels or the new ones. The owner selects by eye.
+
+### Cost
+
+Four times the pixels at 2x, and 16 times at 4x. The time is not measured. For comparison: one more picture of
+the smooth battles takes 2.5 ms, and 6.4 ms at most, on the computer of the owner ([`frame-rate.md`](frame-rate.md)).
+Measure A1 before any work on a higher scale.
+
+## B. Smooth slides
+
+### The rule
+
+The game keeps its 30 steps a second. For the second vertical blank, the program draws each part that slides
+halfway between its last two places. The art is the real art, and no pixels are mixed. This is the design of the
+smooth battles, so there is no more delay ([`frame-rate.md`](frame-rate.md), "The smooth battles").
+
+**Rejected: half steps in the game itself.** The idea was to move each slide by half of its distance, two times.
+
+- Each count of frames would end in half of the time. The logic does one step for each picture.
+- An odd step loses a pixel: half of 5, rounded down, is 2, and 2 + 2 is 4.
+- Scenes wait for an exact place, for example `gSprites[7].x == 0` (`src/job/sm/800CBDB8.c`).
+- The retail C must match.
+
+The drawing at a halfway place gives the same picture for a slide with a constant speed.
+
+### Which slides need 2x
+
+| Slide | Step in retail pixels | At 1x | At 2x |
+|---|---|---|---|
+| Host of the forest | 16 | Exact | Exact |
+| Host of the tournament ([`tournament.md`](tournament.md)) | 2 | Exact | Exact |
+| Shops, `Shop_SlideDistance` (`0x800D7080`) | 29, 27, 25 ... 1: always odd | Half a pixel off | Exact on the grid |
+| Tanks of the Clone Lab, `gTankScrollStep` | 1 | No step between | Exact |
+
+- The shops use the square of the steps that remain. The point halfway is 1/4 pixel from that curve, always. Nobody
+  can see this.
+- The tanks are the case that the owner described: one pixel for each two vertical blanks at 1x, and one half of a
+  pixel for each vertical blank at 2x.
+- At 1x, round a half in the direction of the old place. So a step of 1 looks as it does on the PS1.
+
+### Step B1: the host of the forest
+
+The scene is `src/job/sm/800B5EDC.c`, state 1. The word `D_8010D230[0]` goes from `0xB0` to 0 by `0x10`, so the slide
+has 11 steps. `Portrait_Draw` draws the host at that place.
+
+1. Do the two open items of `frame-rate.md`, "Do before a change to the picture", for this scene: the rate, and the
+   code with a width of 320.
+2. Let `smooth_battle.c` work in a scene with no battle. Now `Smooth_LastPicture` gives a picture only while `vs` is
+   loaded, and a record starts with the marks of a battle.
+3. Mark the parts of the host with `SMOOTH_SPRITE`. All other parts stay as in the later picture.
+4. Test with `forest-us.txt` and `forest-jp.txt`.
+
+**Check.** With and without the option, the memory, the GPU words, the pictures of the game, the sound calls and the
+times are the same. In each step of the slide, the host is exactly 8 pixels from its two neighbors.
+
+### Steps after B1
+
+- **B2, the shops.** Odd steps, and many parts that move together.
+- **B3, the tanks.** They need C to look different.
+- Then decide: marks in each scene, or an automatic way. `src/job/sm` has 576 lines with a `GsSort` call or
+  declaration. An automatic way can use the address of the `GsSPRITE` as the key. It fails where one object is drawn
+  many times in one picture, as each bubble of the tanks is. Count these cases first.
+
+### Traps
+
+- **The tanks change their place in the row.** At the left edge, the tank and its base jump by `0x82` (130 pixels), and
+  each part then stands for the next tank. The part between two pictures must not go across the screen. An age in the
+  mark can tell this, as for the sparks of a battle.
+- **A new part has no old place.** It stays where the later picture has it.
+- **Anchors of the wide picture** move the parts too. Compare the places after the anchor.
+- **Not smooth after this:** a face that talks, a flame, and text that comes letter by letter. They have no picture
+  between two others.
+
+## C. The two together
+
+A place between two pictures then needs a fraction, in units of the larger grid. With A2, packets already have a
+table for fractions, so the slides can use the same table. Test with the tanks: at 2x, each vertical blank moves them
+by one pixel of the larger grid.
+
+On a screen of 120 Hz, a step of 2 needs quarters, which are half pixels, so 2x is needed there too. This is not part
+of the pilots.
+
+## Open decisions for the owner
+
+1. Which pilot is first. Proposed: B1, because it uses code that is there and is easy to see.
+2. The name of each setting in the launcher, and one switch or two for the battles and the scenes at 60.
+3. After A1: is the look good with sharp models on 2D art of the retail size?
+4. After A2: the dither pattern.
