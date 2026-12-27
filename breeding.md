@@ -97,7 +97,8 @@ value[i] = phrase row[i] + species row[i]
 | 4 | Speed | A number with two decimals |
 | 5 | Special | A number with two decimals |
 | 6 | The count of special attacks | A whole number |
-| 7, 8 | Not known | Whole numbers |
+| 7 | The length of the Baby stage, in days | A whole number |
+| 8 | The length of the Adult stage, in days | A whole number |
 
 The panel in the breeding room and in the Nursery shows columns 0 to 6 of
 this sum.
@@ -183,8 +184,10 @@ first stage step. Training does not change it.
 A dragon gets one day older for each 6 steps, up to an age of 999 days.
 One action adds one day at most.
 
-Each stage has a length in days. The lengths come from the starting
-values of the dragon: the same numbers that a stage step adds to Wisdom.
+Each stage has a length in days. The lengths of the Baby stage and the
+Adult stage are columns 7 and 8 of the starting values. The game selects
+the later lengths as the dragon grows. The length of a stage is also the
+number that the game adds to Wisdom when the stage ends (see "The form").
 When the age reaches the end of a stage, the next day gives the next
 stage step (see "The form").
 
@@ -193,8 +196,8 @@ Some dragons get weaker with age. Muscle, HP and Special then each lose
 
 | Form | When it gets weaker |
 |---|---|
-| A usual form | At stages 4 and 5 |
-| The first special form | At stage 5 only |
+| A usual form | At stage 4, its last stage |
+| The first special form | At stage 5, its last stage |
 | The second special form | Never. It also does not grow or get older. This comes from the code and is not checked in play |
 
 ### Attack power and evasion
@@ -345,12 +348,32 @@ this when it is made.
 Each species has three names. The two special forms have their own
 names, and all the other forms have the first name.
 
-A step also adds to Wisdom. Columns 7 and 8 of the starting values are
-the Wisdom gains of the first two steps.
+The game shows a label for each stage:
 
-When a dragon at stage 5 gets one more step, the game removes it from
-your dragons and shows a scene of the forest keeper. The
-second special form does not get more steps.
+| Stage | Label |
+|---|---|
+| 0 and 1 | `BABY`. The first step, from stage 0 to stage 1, comes on the first new day |
+| 2 | `ADLT` |
+| 3 | `SNR` |
+| 4 | `OLD` for a usual form, `MTNT` for the first special form, `SUPR` for the second |
+| 5 | `OLD`. Only the first special form gets to this stage |
+
+Each step after the first also adds to Wisdom, up to 99. The number is the
+length in days of the stage that ends:
+
+| Step | Added to Wisdom |
+|---|---|
+| Stage 0 to 1 | Nothing |
+| Baby to Adult | Column 7 of the starting values, after the Nursery |
+| Adult to Senior | Column 8 of the starting values, after the Nursery |
+| Senior to Old, Mutant or Super | 8 to 12. More wins for each fight give a higher number (the count of fights is probable, not confirmed) |
+| Mutant to Old | 4 to 6, at random |
+
+An Old dragon leaves at the end of its last stage. This is stage 4 for a
+usual form, and stage 5 for a dragon that was a Mutant. The game removes it
+from your dragons and shows a scene of the forest keeper. A Super dragon
+makes no more steps, so it does not leave. This comes from the code and is
+not checked in play.
 
 ## Compared with community research
 
