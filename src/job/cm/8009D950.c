@@ -1,4 +1,5 @@
 #include "cm.h"
+#include "random_dragons.h"
 
 /* JP tests other button bits, and draws fewer and wider glyphs from a
    shorter row of codes (JP disc). */
@@ -47,6 +48,7 @@ void Team_Setup(void) {
         gPanelQuitFlags[1] = 0;
         gCardPort[0].unk1C = 8;
         gCardPort[1].unk1C = 8;
+        RULE_DO(RULE_RANDOM_DRAGONS, RandomDragons_Roll(gTeamIds[0]); RandomDragons_Roll(gTeamIds[1]););
         Card_ResetPoll();
         gCmStep.s.unk2 = 0;
     }

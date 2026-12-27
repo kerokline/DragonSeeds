@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "random_dragons.h"
 
 /* Functions in the US exe. */
 void File_Load(char *name, void *dst);
@@ -99,6 +100,7 @@ void Forest_Run(void) {
         gSceneState[1] = 0;
         gCardPort[0].unk1C = 8;
         gCardPort[1].unk1C = 8;
+        RULE_DO(RULE_RANDOM_DRAGONS, RandomDragons_Roll(gForestWildIds););
         gNowLoading = 0;
         gSmScene.s.unk2 = 0;
     }
@@ -147,7 +149,7 @@ void Forest_Run(void) {
                 break;
             }
         }
-        if (D_8010D230[10] == 1 && j != 0 &&
+        if (RULE(RULE_RANDOM_DRAGONS, 1, D_8010D230[10] == 1) && j != 0 &&
             ((gSave[0].unkC4E & 8) || (gSave[0].unk320[0].awake != 0 && gSave[0].unk320[0].stage[0] == 3))) {
         } else {
             D_8010D228 |= 2;

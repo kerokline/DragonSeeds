@@ -719,6 +719,8 @@ foreach(disc IN LISTS GAME_DISCS)
     set(test "${ROOT}/native/tests/rules_test.py" --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>"
       --disc "${${cue}}" --cpp "\"${CMAKE_C_COMPILER}\" -E")
     add_test(NAME ${disc}-rules COMMAND "${Python3_EXECUTABLE}" ${test} --out "${CMAKE_BINARY_DIR}/rules-${disc}")
+    add_test(NAME ${disc}-rules-dragons COMMAND "${Python3_EXECUTABLE}" ${test} --dragons
+      --out "${CMAKE_BINARY_DIR}/rules-dragons-${disc}")
     if(disc STREQUAL "jp")
       add_test(NAME jp-rules-ending COMMAND "${Python3_EXECUTABLE}" ${test} --ending
         --out "${CMAKE_BINARY_DIR}/rules-ending-jp")

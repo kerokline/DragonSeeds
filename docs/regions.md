@@ -279,6 +279,7 @@ player selects this in the launcher. A rule can also correct a defect of one dis
 | `wdc-lines` | A lost title defense shows one of three lines. JP has the texts of all three | `Tournament_Run` | No change |
 | `trade-music` | A controller-disconnect pause during the exchange of a trade does not end the music | No change: JP has no such pause | `Trade_Exchange` |
 | `dragon-names` | A dragon of the forest or of the team battle has a real name, not `WDC` and a number, and no name is all in capitals ([`shared-names.md`](shared-names.md)) | No change: JP has real names | The loader (`native/platform/wdc_names.c`), not the game C |
+| `random-dragons` | When no memory card has a save of another game, the forest and the two teams of the team battle have random dragons: two usual ones and a special one | `Forest_Run`, `Forest_PickWildDragons`, `Team_Setup`, `Team_RunSetupPanel`, `Team_MakeFromCard` | The same functions |
 
 The confirm button is Circle on JP and Cross on US.
 
@@ -292,6 +293,9 @@ original, so a compare with PCSX-Redux needs no option.
 and without each rule of JP, and with and without `trade-music` and `dragon-names` on US. On US, all rules together, without
 `dragon-names`, change no byte of the game objects in the menus. With the original rules, no picture of the 54 saved runs differs
 from PCSX-Redux outside the limits of the compare. [`DIVERGENCE.md`](DIVERGENCE.md) has the entry of each rule.
+
+**measured** (2026-12-26): `rules_test.py --dragons` tests `random-dragons` on the two discs
+([`forest.md`](forest.md), "Random dragons in the native build").
 
 To add a rule: a name in `include/rules.h` and in
 `native/platform/rule_select.c`, the use in the game C, a test, and an entry in
