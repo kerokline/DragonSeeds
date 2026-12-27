@@ -19,7 +19,8 @@ discs: the one that writes a new dragon, and the one that makes a dragon
 grow. The Japanese disc has the same rules for the Nursery and for
 growth. The phrase tables, the species tables and the growth tables are
 the same, byte for byte. It also has the same eight name lists, with
-other names (see "The name"). The Japanese game refuses some phrases
+other names (see "The name"). The Japanese game has a third part in each
+phrase, and it refuses some phrases. This does not change the values
 ([How the two versions differ](versions.html)).
 
 ## The inputs

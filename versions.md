@@ -25,7 +25,7 @@ more table is only on the Japanese disc (see "The breeding phrase").
 |---|---|---|
 | A caught wild dragon | Gets the division and the rank of a new dragon | Gets a division that does not exist (see below) |
 | The 32 special dragons of [the forest](forest.html) | 32 product numbers | 32 other product numbers |
-| The breeding phrase | Each phrase is accepted | Some phrases are refused, and you select again |
+| The breeding phrase | Two words. Each phrase is accepted | Two words and a link word. 365 of the 1,280 phrases are refused, and you select again |
 | The [name lists](breeding.html) of a new dragon | 100 names, compared to 10 characters | 226 entries, compared to 6 characters |
 | A change of gear in the storage | The game asks first, and tells you why it refuses | The change comes at once. A refusal has only a sound |
 | Battle commands | Four button layouts | One layout. SELECT shows or hides a help panel |
@@ -71,9 +71,35 @@ the two games cannot share a save.
 
 ## The breeding phrase
 
-The Japanese game has a list of 365 phrase numbers. When your phrase is
-in the list, the host refuses it and asks again. What the refused phrases
-have in common is not checked.
+On the North American disc, the word between your two words is always "is".
+In the Japanese game, you also select this link word. There are five link
+words, so there are 1,280 Japanese phrases.
+
+The game has a list of 365 of these phrases. When your phrase is in the
+list, the host says that the phrase is strange, and asks again.
+
+The refused phrases are almost all bad grammar or strange Japanese:
+
+| Link word | Refused, of 256 | Which phrases |
+|---|---|---|
+| の ("of") | 144 | All phrases with a verb as the second word, and no others. There are nine verbs |
+| で ("at", "by") | 118 | Most phrases with a noun as the second word. Also almost all phrases that start with "old", "eternity" or "now" |
+| に ("to", "in") | 53 | No single rule. "Days" and "sold out" are the most frequent second words |
+| が (subject) | 30 | Most start with "special" or "ordinary", or end with "days" |
+| は (topic) | 20 | All start with "special" or end with "days" |
+
+The rule for の is exact. The disc has the list only, and it does not give
+a reason. So the grammar is our explanation of the pattern.
+
+A refusal does not keep a dragon from you:
+
+- The game does not use the link word to find the values of the dragon.
+- Each pair of words has a minimum of one link word that the game accepts.
+
+**Compare phrases by number, not by meaning.** The two discs have the same
+values for each [phrase number](breeding.html), but some words changed in
+the translation. For example, first word 9 is "flame" in the Japanese game
+and "The ice" in the North American game.
 
 ## A defect of the Japanese game
 
@@ -106,5 +132,4 @@ defects.
 
 ## What is not known
 
-- Which phrases the Japanese game refuses, and why.
 - What the differences in two sound tables do.
