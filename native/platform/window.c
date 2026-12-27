@@ -74,6 +74,7 @@ static HostPort sPorts[CONTROLLER_PORTS];
 static unsigned int sHeldKeys;
 static Settings sSettings;
 static int sHasSettings;
+static const DisplayPicture *(*sPictureFunction)(void);
 
 static void Check(bool ok, const char *work)
 {
@@ -203,6 +204,11 @@ void Window_UseSettings(const Settings *settings)
     sHasSettings = 1;
 }
 
+void Window_SetPictureFunction(const DisplayPicture *(*function)(void))
+{
+    sPictureFunction = function;
+}
+
 void Window_UseSides(int columns)
 {
     sSides = columns;
@@ -282,31 +288,35 @@ static bool DrawCrt(const SDL_FRect *place)
    has a new one. */
 static bool DrawPicture(void)
 {
-    static DisplayPicture picture;
+    static DisplayPicture game;
     const GpuDisplay *display = Gpu_GetDisplay();
+    const DisplayPicture *picture = sPictureFunction != NULL ? sPictureFunction() : NULL;
     SDL_FRect place;
 
-    Display_ReadWide(&picture, sSides);
+    if (picture == NULL) {
+        Display_ReadWide(&game, sSides);
+        picture = &game;
+    }
     if (!SDL_SetRenderDrawColor(sRenderer, 0, 0, 0, 255) || !SDL_RenderClear(sRenderer)) {
         return false;
     }
-    if (picture.width > 0 && picture.height > 0) {
-        if (picture.width != sTextureWidth || picture.height != sTextureHeight) {
+    if (picture->width > 0 && picture->height > 0) {
+        if (picture->width != sTextureWidth || picture->height != sTextureHeight) {
             DropTexture();
-            sTexture = SDL_CreateTexture(sRenderer, SDL_PIXELFORMAT_RGB24, SDL_TEXTUREACCESS_STREAMING, picture.width,
-                                         picture.height);
+            sTexture = SDL_CreateTexture(sRenderer, SDL_PIXELFORMAT_RGB24, SDL_TEXTUREACCESS_STREAMING, picture->width,
+                                         picture->height);
             if (sTexture == NULL || !SDL_SetTextureScaleMode(sTexture, ScaleMode())) {
                 return false;
             }
-            sTextureWidth = picture.width;
-            sTextureHeight = picture.height;
+            sTextureWidth = picture->width;
+            sTextureHeight = picture->height;
         }
-        if (!SDL_UpdateTexture(sTexture, NULL, picture.pixels, sizeof(picture.pixels[0]))) {
+        if (!SDL_UpdateTexture(sTexture, NULL, picture->pixels, sizeof(picture->pixels[0]))) {
             return false;
         }
         /* A smaller range is a smaller picture on a television. It is in the center here. */
         place.w = (float)(display->right - display->left) * GPU_PICTURE_WIDTH / SCREEN_CLOCKS;
-        place.w = place.w * (float)picture.width / (float)(picture.width - 2 * sSides);
+        place.w = place.w * (float)picture->width / (float)(picture->width - 2 * sSides);
         place.h = (float)(display->bottom - display->top);
         place.x = ((float)ScreenWidth() - place.w) / 2;
         place.y = (SCREEN_LINES - place.h) / 2;

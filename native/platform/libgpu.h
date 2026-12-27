@@ -41,4 +41,7 @@ DRAWENV *LibGpu_PutDrawEnv(DRAWENV *env);
 void LibGpu_ClearOTagR(unsigned int *table, int count);
 void LibGpu_DrawOTag(const void *table);
 
+/* A function that gets each packet of Psx_AddPrim (smooth_battle.c). Null removes it. */
+void LibGpu_SetPacketListener(void (*listener)(void *packet));
+
 #endif

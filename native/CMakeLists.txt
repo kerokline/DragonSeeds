@@ -94,6 +94,7 @@ add_executable(${GAME_PROGRAM}
   platform/display.c
   platform/wide.c
   platform/wide_field.c
+  platform/smooth_battle.c
   platform/wide_text.c
   platform/window.c
   platform/crt.c
@@ -130,6 +131,9 @@ endif()
 target_compile_options(${GAME_PROGRAM} PRIVATE -std=gnu99 -Wall -Wextra)
 # The check of the disc reads 257 MB. This file has no game C, so the compiler can optimize it.
 set_source_files_properties(platform/sha1.c PROPERTIES COMPILE_OPTIONS -O2)
+# The same for the model of the GPU and the picture of the screen. With the smooth battles, the program
+# draws two pictures in the time of one (platform/smooth_battle.h).
+set_source_files_properties(platform/gpu.c platform/display.c PROPERTIES COMPILE_OPTIONS -O2)
 
 # Each image is one object library, because each one has its own rename header.
 #
@@ -759,6 +763,17 @@ foreach(disc IN LISTS GAME_DISCS)
     endforeach()
   else()
     message(STATUS "No test ${disc}-wide: it needs -D${cue}=<file>")
+  endif()
+endforeach()
+
+# The test of the smooth battles (platform/smooth_battle.h). It needs the disc of the player, and numpy.
+foreach(disc IN LISTS GAME_DISCS)
+  string(TOUPPER "DISC_${disc}" cue)
+  if(${cue})
+    add_test(NAME ${disc}-smooth COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/smooth_test.py" --version ${disc}
+      --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/smooth-${disc}")
+  else()
+    message(STATUS "No test ${disc}-smooth: it needs -D${cue}=<file>")
   endif()
 endforeach()
 

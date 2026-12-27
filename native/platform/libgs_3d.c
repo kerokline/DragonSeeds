@@ -43,8 +43,7 @@ void Psx_GsInitCoordinate2(GsCOORDINATE2 *super, GsCOORDINATE2 *c)
     }
 }
 
-/* OUT = A * B for two systems with a translation. OUT can be A or B. */
-static void Combine(const MATRIX *a, const MATRIX *b, MATRIX *out)
+void Gs_Combine(const MATRIX *a, const MATRIX *b, MATRIX *out)
 {
     MATRIX result = *a;
     s32 place[3];
@@ -98,7 +97,7 @@ void Psx_GsGetLw(GsCOORDINATE2 *c, MATRIX *world)
     }
     while (count > 0) {
         count--;
-        Combine(world, &path[count]->coord, world);
+        Gs_Combine(world, &path[count]->coord, world);
         path[count]->workm = *world;
         path[count]->flg = gGs.frameCount;
     }
@@ -108,14 +107,14 @@ void Psx_GsGetLw(GsCOORDINATE2 *c, MATRIX *world)
 void Psx_GsGetLs(GsCOORDINATE2 *c, MATRIX *screen)
 {
     Psx_GsGetLw(c, screen);
-    Combine(&gGs.view, screen, screen);
+    Gs_Combine(&gGs.view, screen, screen);
 }
 
 void Psx_GsGetLws(GsCOORDINATE2 *c, MATRIX *world, MATRIX *screen)
 {
     Psx_GsGetLw(c, world);
     *screen = *world;
-    Combine(&gGs.view, screen, screen);
+    Gs_Combine(&gGs.view, screen, screen);
 }
 
 void Gs_FollowSystem(GsCOORDINATE2 *super)
@@ -135,7 +134,7 @@ void Gs_FollowSystem(GsCOORDINATE2 *super)
     for (row = 0; row < 3; row++) {
         back.t[row] = (s32)(0u - (u32)place[row]);
     }
-    Combine(&gGs.view, &back, &gGs.view);
+    Gs_Combine(&gGs.view, &back, &gGs.view);
 }
 
 void Psx_GsSetLsMatrix(MATRIX *matrix)
@@ -435,6 +434,40 @@ static void LinkPacket(const Drawing *drawing, const Layout *layout, unsigned in
     PACKET_SET_LINK(*place, PS1_LINK(packet));
 }
 
+static const MATRIX *sDepthMatrix, *sScreenMatrix;
+
+void Gs_SetDepthMatrix(const MATRIX *depth, const MATRIX *screen)
+{
+    sDepthMatrix = depth;
+    sScreenMatrix = screen;
+}
+
+/* Put the depth of the primitive with the depth matrix in OTZ. If the GTE has an error there, OTZ stays. */
+static void FindOtherDepth(const Drawing *drawing, const Layout *layout, const u8 *primitive)
+{
+    MATRIX matrix = *sDepthMatrix;
+    u32 depth = gGteData[GTE_OTZ];
+    int isGood, i;
+
+    Psx_GsSetLsMatrix(&matrix);
+    for (i = 0; i < 3; i++) {
+        Gte_LoadPoint(i, Corner(drawing->points, primitive, layout->points, layout->pointStep, i));
+    }
+    Gte_Command(GTE_RTPT);
+    isGood = !(Gte_Flag() & GTE_FLAG_ERROR);
+    if (layout->corners == 4) {
+        Gte_LoadPoint(0, Corner(drawing->points, primitive, layout->points, layout->pointStep, 3));
+        Gte_Command(GTE_RTPS);
+        isGood &= !(Gte_Flag() & GTE_FLAG_ERROR);
+    }
+    Gte_Command(layout->corners == 3 ? GTE_AVSZ3 : GTE_AVSZ4);
+    if (!isGood) {
+        gGteData[GTE_OTZ] = depth;
+    }
+    matrix = *sScreenMatrix;
+    Psx_GsSetLsMatrix(&matrix);
+}
+
 static void DrawPrimitive(const Drawing *drawing, const Layout *layout, const u8 *primitive)
 {
     unsigned int *packet = (unsigned int *)(void *)GsOUT_PACKET_P;
@@ -467,8 +500,18 @@ static void DrawPrimitive(const Drawing *drawing, const Layout *layout, const u8
             packet[count++] = ReadWord(primitive + 4 + i * 4);
         }
     }
+    if (sDepthMatrix != NULL) {
+        FindOtherDepth(drawing, layout, primitive);
+    }
     LinkPacket(drawing, layout, packet, count - 1);
     GsOUT_PACKET_P = (u8 *)&packet[count];
+}
+
+static void (*sObjectListener)(const GsDOBJ2 *object, GsOT *table, int shift);
+
+void Gs_SetObjectListener(void (*listener)(const GsDOBJ2 *object, GsOT *table, int shift))
+{
+    sObjectListener = listener;
 }
 
 /*
@@ -485,6 +528,9 @@ void Psx_GsSortObject4(GsDOBJ2 *object, GsOT *table, int shift, u32 *work)
     Drawing drawing;
 
     (void)work;
+    if (sObjectListener != NULL) {
+        sObjectListener(object, table, shift);
+    }
     if (attribute >> 31) {
         return;
     }

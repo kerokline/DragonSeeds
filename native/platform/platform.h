@@ -62,6 +62,11 @@ void Ps1_SetPlace(unsigned int address, void *place);
    PS1_LINK_END and for a number that Ps1_LinkOf did not give. */
 void *Ps1_LinkTarget(unsigned int link);
 
+/* The next new number, and a return to it: the numbers from NEXT on have no place then. smooth_battle.c
+   uses the two for packets that the game does not know. */
+unsigned int Ps1_NextLink(void);
+void Ps1_ForgetLinks(unsigned int next);
+
 /* 1 if Ps1_LinkOf gave this number. */
 int Ps1_IsLink(unsigned int link);
 

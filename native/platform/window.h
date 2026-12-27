@@ -7,6 +7,7 @@
  * The settings of the player give the keys and the buttons (settings.h). F11 changes between the
  * window and the full screen.
  */
+#include "display.h"
 #include "settings.h"
 
 /* Use these settings from the start. Call it before Window_Open. Without it, the window uses the
@@ -23,6 +24,10 @@ void Window_UseSides(int columns);
  * From here, Platform_Stop also shows its message in a dialog.
  */
 void Window_Open(int hasControllers);
+
+/* A function that gives the picture for the next frame in place of the one of the GPU, or null
+   (smooth_battle.h). It has the sides of Window_UseSides. */
+void Window_SetPictureFunction(const DisplayPicture *(*function)(void));
 
 /*
  * One vertical blank: show the picture, wait for the time of the next one, and read the

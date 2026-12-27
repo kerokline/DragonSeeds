@@ -755,6 +755,49 @@ int Gpu_Sides(void)
     return sSides;
 }
 
+/* The words of a command that is not complete do not count: a list has only complete commands. */
+static struct {
+    unsigned short vram[GPU_VRAM_HEIGHT][GPU_VRAM_WIDTH];
+    unsigned short sides[GPU_VRAM_HEIGHT][2 * GPU_SIDE_MAX];
+    unsigned int mode, textureWindow, areaStart, areaEnd, offset, mask, answer;
+    GpuDisplay display;
+    GpuListener listener;
+} sSaved;
+
+void Gpu_Save(void)
+{
+    if (sWordCount != 0 || sToVram.left != 0 || sFromVram.left != 0) {
+        Platform_Stop("The program kept the GPU in the middle of a command.");
+    }
+    memcpy(sSaved.vram, gGpuVram, sizeof(sSaved.vram));
+    memcpy(sSaved.sides, gGpuSides, sizeof(sSaved.sides));
+    sSaved.mode = sMode;
+    sSaved.textureWindow = sTextureWindow;
+    sSaved.areaStart = sAreaStart;
+    sSaved.areaEnd = sAreaEnd;
+    sSaved.offset = sOffset;
+    sSaved.mask = sMask;
+    sSaved.answer = sAnswer;
+    sSaved.display = sDisplay;
+    sSaved.listener = sListener;
+    sListener = NULL;
+}
+
+void Gpu_PutBack(void)
+{
+    memcpy(gGpuVram, sSaved.vram, sizeof(sSaved.vram));
+    memcpy(gGpuSides, sSaved.sides, sizeof(sSaved.sides));
+    sMode = sSaved.mode;
+    sTextureWindow = sSaved.textureWindow;
+    sAreaStart = sSaved.areaStart;
+    sAreaEnd = sSaved.areaEnd;
+    sOffset = sSaved.offset;
+    sMask = sSaved.mask;
+    sAnswer = sSaved.answer;
+    sDisplay = sSaved.display;
+    sListener = sSaved.listener;
+}
+
 void Gpu_SetListener(GpuListener listener)
 {
     sListener = listener;

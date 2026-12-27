@@ -758,23 +758,25 @@ static void DisplayPage(void)
     }
     y = Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH,
                      LanguagesThere() < LANGUAGE_COUNT ? "Each disc has one language. Add your discs on the page Data."
-                                                       : "Each disc has one language.", gUiQuiet) + 6;
+                                                       : "Each disc has one language.", gUiQuiet) + 4;
     Ui_Text(MARGIN, y + 4, 0, "Picture filter", gUiText);
     isChanged = Ui_Select("Picture filter", filters, FILTERS, x, y, w, &sSettings.filter);
     if (sSettings.filter == FILTER_CRT &&
         Ui_Button("CRT options", "Options", x + w + 4, y, UI_WIDTH - MARGIN - (x + w + 4))) {
         Open(PAGE_CRT, NULL);
     }
-    y = Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH, "For the CRT filter, your computer must have Vulkan.", gUiQuiet) + 6;
+    y = Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH, "For the CRT filter, your computer must have Vulkan.", gUiQuiet) + 4;
     Ui_Text(MARGIN, y + 4, 0, "Picture shape", gUiText);
     isChanged |= Ui_Select("Picture shape", ratios, WIDE_RATIOS, x, y, w, &sSettings.ratio);
     y = Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH,
                      "A wide picture shows more of the arena in a battle. In the town, the persons and the texts "
-                     "go to the edges. Other parts of the game have black sides.", gUiQuiet) + 7;
+                     "go to the edges. Other parts of the game have black sides.", gUiQuiet) + 4;
     isChanged |= Ui_Check("Use only whole multiples of the picture", MARGIN, y, &sSettings.whole_multiples);
-    y = Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "The picture can then have a black border.", gUiQuiet) + 7;
+    y = Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "The picture can then have a black border.", gUiQuiet) + 4;
     isChanged |= Ui_Check("Start the game in full screen", MARGIN, y, &sSettings.full_screen);
-    Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "F11 changes this during the game.", gUiQuiet);
+    y = Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "F11 changes this during the game.", gUiQuiet) + 4;
+    isChanged |= Ui_Check("Battles at 60 pictures a second (trial)", MARGIN, y, &sSettings.smooth_battles);
+    Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "The effects stay at 30.", gUiQuiet);
     if (isChanged) {
         Save();
     }

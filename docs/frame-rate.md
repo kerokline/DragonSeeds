@@ -75,11 +75,66 @@ are 63 vblanks, about one second.
   The open point in [`training.md`](training.md) (the unit of the muscle
   game) stays open.
 
+## The smooth battles
+
+Status: a trial (2026-12-26), off by default. The owner looked at the demo battles of
+the US disc (2026-12-27), before the change of the depth below. In the launcher, it is
+"Battles at 60 pictures a second (trial)". The option is `--smooth-battles yes`, and the setting is
+`smooth-battles = yes`.
+
+**What it does.** The game keeps its 30 steps a second. The native build draws one more picture between two
+pictures of a battle. The fighters, the camera and the arena are halfway there. The effects, the numbers
+and the bars are those of the later picture, so they change 30 times a second.
+
+**No more delay.** The game draws the picture N while the screen shows the picture N - 1 for two vertical
+blanks. So the program knows N before the second one, and it shows the picture between the two there.
+
+**How it works.**
+
+- `include/smooth.h` has three marks in the game C, in `Battle_RunFrame` and `Fighter_DrawBoth`. The PS1
+  build does not see them.
+- `native/platform/smooth_battle.c` records the camera, each model of the fighters and the numbers of the
+  arena. After `GsDrawOt`, it takes the packets of these parts out of the list. It draws the parts again
+  halfway, and puts the new packets at the same places.
+- Each primitive of a fighter keeps the depth that it has in the later picture. The effects are those of
+  that picture too, so a fighter does not go in front of an explosion for one picture (2026-12-27).
+- It then puts back all objects of the game, the GTE, the GPU and the numbers of the packet links.
+
+**When there is no picture between two others.**
+
+| Case | Reason |
+|---|---|
+| The evade | The game does not clear the picture, so one more box would change the trails. |
+| The camera turns more than 20 degrees or moves more than 900 in one picture | It is a cut. |
+| All scenes with no battle | They are 2D. |
+
+A model that moves more than 1,500 in one picture goes to its new place with no step between.
+
+**The limits of a cut** come from 4,110 steps of the camera in runs of the US disc. No turn is between 8 and 45
+degrees. No distance is between 400 and 1,200.
+
+**The evidence** (`native/tests/smooth_test.py`, both discs, the demo battle, with 4:3 and 16:9):
+
+- With and without the option, the memory of the game, the GPU words, the pictures, the sound calls and
+  the times are the same.
+- 61 of 61 passes have a picture between two others, and each one is between its neighbors.
+- One evade (JP, `junior-jp.txt`, passes 7,700 to 7,770) has the same memory and the same pictures. No picture
+  comes between two others in its 21 passes.
+
+**The cost.** One more picture takes 2.5 ms, and at most 6.9 ms, on the computer of the owner. For this,
+`gpu.c` and `display.c` now compile with `-O2`. The demo battle with no window took 17.2 s before, and 9.4 s
+now with the option off.
+
+**Not a defect of this.** The game sorts whole primitives, so a part of a dragon can show through another
+part for some pictures. One example is the green neck in the orange spikes of a dragon in the demo battle.
+The original pictures have it too. In 157 pictures it comes and goes 16 times, with and without the option.
+
+**Not done.** The effects stay at 30. A fast effect can look rough next to a smooth fighter.
+
 ## Do before a change to the picture
 
-The native build can later draw more frames than the game makes (frames
-between two steps of the logic) or a wider picture. Do each item below
-before the design of such a change. None is done.
+The smooth battles above do not touch the evade, so they do not need item 1.
+Do each item below before a change to the evade or to other scenes. None is done.
 
 1. **Capture the VRAM for each pass of one evade.** In the evade the loop
    does not clear the picture, so the picture of each pass depends on the

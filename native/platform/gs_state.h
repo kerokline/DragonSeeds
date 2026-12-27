@@ -42,6 +42,19 @@ void Gs_MoveDrawing(int columns);
 /* A function that runs at the end of each GsSwapDispBuff. Null removes it. */
 void Gs_SetSwapListener(void (*listener)(void));
 
+/* A function that runs after each GsDrawOt (smooth_battle.c). Null removes it. */
+void Gs_SetDrawListener(void (*listener)(const GsOT *table));
+
+/* A function that runs before each GsSortObject4 (smooth_battle.c). Null removes it. */
+void Gs_SetObjectListener(void (*listener)(const GsDOBJ2 *object, GsOT *table, int shift));
+
+/* The primitives of each GsSortObject4 get their depth from the matrix DEPTH, and their places on the
+   screen from SCREEN, which is the matrix of the GTE. Null for DEPTH: both come from the GTE. */
+void Gs_SetDepthMatrix(const MATRIX *depth, const MATRIX *screen);
+
+/* OUT = A * B for two systems with a translation. OUT can be A or B. */
+void Gs_Combine(const MATRIX *a, const MATRIX *b, MATRIX *out);
+
 /* Make the camera VIEW follow the system SUPER (GsSetRefView2, libgs_3d.c). */
 void Gs_FollowSystem(GsCOORDINATE2 *super);
 
