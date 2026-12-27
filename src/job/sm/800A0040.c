@@ -70,6 +70,7 @@ void TownMap_Run(void) {
     s32 y;
     GsCOORDINATE2 *rec;
 
+    WIDE_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Snd_Unload(7);
         Snd_LoadSeBank(1, 2);
@@ -152,7 +153,7 @@ void TownMap_Run(void) {
         }
         Snd_PlayBgm(0);
         Sprite_Set(7, 1, 0x1C0, 0x100, 0x1000000, 0x10, 0x30, 0x50, 0x70, 0, 0, 0x2C0, 0x1F2);
-        Gfx_SetClipAreas(D_8010D0C0, 8, 0x38, 0x60, 0xA8);
+        Gfx_SetClipAreas(D_8010D0C0, 8 - WIDE_COLUMNS, 0x38, 0x60 - WIDE_COLUMNS, 0xA8);
         Gfx_SetClipAreas(D_8010D0E0, 0, 0, 0x140, 0xF0);
         Dragon_ApplyGrowth(0, 0, 0, 0, 0, 0, 0);
         if (gSave[0].unk228[3] == 6) {
@@ -205,7 +206,11 @@ void TownMap_Run(void) {
             }
             break;
         case 1:
+            WIDE_ANCHOR(WIDE_RIGHT);
+            /* The place of the box of the panel. */
+            WIDE_DO(Wide_SortPanelSides(-0xC, -0x54, 0x98, 0x98, &gOt0[gActiveBuffer], 4););
             Dragon_DrawStatusPanel(0, 0x90, 0x20);
+            WIDE_ANCHOR(WIDE_CENTER);
 #ifdef VERSION_JP
             /* JP has one button for the next panel, and no back test. */
             if (gPadPressed & TM_PAD_PANEL) {
@@ -220,7 +225,11 @@ void TownMap_Run(void) {
 #endif
             break;
         case 2:
+            WIDE_ANCHOR(WIDE_RIGHT);
+            /* The place of the box of the panel. */
+            WIDE_DO(Wide_SortPanelSides(-0xC, -0x54, 0x98, 0x98, &gOt0[gActiveBuffer], 4););
             Dragon_DrawGearPanel(0, 0x90, 0x20);
+            WIDE_ANCHOR(WIDE_CENTER);
 #ifdef VERSION_JP
             if (gPadPressed & TM_PAD_PANEL) {
                 D_8010D228 = 0;
@@ -252,6 +261,7 @@ void TownMap_Run(void) {
         TownMap_Enter(gSceneState[0]);
         break;
     }
+    WIDE_ANCHOR(WIDE_LEFT);
 #ifdef VERSION_JP
     /* JP draws one help panel, and only on the map. */
     if (gSave[0].unk320[0].kind != 0) {
@@ -307,6 +317,7 @@ void TownMap_Run(void) {
             }
         }
     }
+    WIDE_ANCHOR(WIDE_RIGHT);
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
 #ifdef VERSION_JP
     for (i = 0; i < 4; i++) {
@@ -355,7 +366,12 @@ void TownMap_Run(void) {
     Text_DrawGlyph(0x5AF, 0xC8, 0xF, 3);
     Text_DrawGlyph(0x5AD, 0x110, 0xF, 3);
 #endif
+    WIDE_DO(Wide_SortPanelSides(gBoxes[1].x, gBoxes[1].y, gBoxes[1].w, gBoxes[1].h, &gOt0[gActiveBuffer], 4););
     GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
+    WIDE_ANCHOR(WIDE_CENTER);
+    WIDE_DO(if (gSave[0].unk320[0].kind != 0) {
+        Wide_SortPanelSides(-0xA0 - WIDE_COLUMNS, 0x44, 0x140 + WIDE_COLUMNS * 2, 0x34, &gOt0[gActiveBuffer], 4);
+    });
     Dragon_DrawSummary(0, 0, 0xB8);
     D_8010D190[1] = 0;
     D_8010D190[0] = 0;
@@ -376,6 +392,8 @@ void TownMap_Run(void) {
         }
         GsSortSprite(&gSprites[2], &gOt3[gActiveBuffer], 0);
     }
+    /* The light of the hour is over all of the picture. The sides stay black. */
+    WIDE_DO(Wide_CoverSides(&gOt3[gActiveBuffer], 0););
     j = gSave[0].unk228[3] / 3 - 2;
     if (j != 2 && j != 3) {
         i = 2;

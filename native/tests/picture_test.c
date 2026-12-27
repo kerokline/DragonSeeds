@@ -220,6 +220,20 @@ static void CheckSides(int columns)
         Gpu_Write(340 << 16 | ((unsigned int)-columns & 0xFFFF));
         Expect("the first column of a triangle", gGpuSides[300][0], pass * 0x7C00);
         Expect("the last column of a triangle", gGpuSides[300][2 * columns - 1], pass * 0x7C00);
+        /* An area that starts in the left side has only its own columns. */
+        if (pass != 0) {
+            Gpu_Write(0xE3000000 | GPU_AREA_LEFT | 240 << 10 | (unsigned int)(1024 - 20));
+            Gpu_Write(0xE4000000 | 479 << 10 | 9);
+            Box(0x0000F8, -30, 280, 60, 4);
+            Expect("the column -20 of a left area", gGpuSides[280][columns - 20], 0x001F);
+            Expect("the column -21 of a left area", gGpuSides[280][columns - 21], 0x03E0);
+            Expect("the column 9 of a left area", gGpuVram[280][9], 0x001F);
+            Expect("the column 10 of a left area", gGpuVram[280][10], 0x03E0);
+            /* The VRAM after the two passes must be the same. */
+            Gpu_Write(0xE3000000 | 240 << 10);
+            Gpu_Write(0xE4000000 | 479 << 10 | 319);
+            Box(0x00F800, 0, 280, 320, 4);
+        }
         /* An area that is not as wide as the picture has no sides. */
         Gpu_Write(0xE4000000 | 479 << 10 | 318);
         Box(0x0000F8, -10, 270, 340, 4);

@@ -195,6 +195,37 @@ void Wide_SortStrip(const void *pages, int start, int top, int bottom, int vTop,
     }
 }
 
+/* The color of the first line of the blue band of a dialogue over black: one half of 0, 0x32, 0x96. */
+#define PANEL_ADDS 0x50000000 /* the attribute of a box that adds its color */
+#define PANEL_GREEN 0x19
+#define PANEL_BLUE 0x4B
+
+void Wide_SortPanelSides(int x, int y, int w, int h, void *table, int priority)
+{
+    int left = x + sAnchor * sNow, right = left + w;
+    GsBOXF box;
+    int side;
+
+    memset(&box, 0, sizeof(box));
+    box.attribute = PANEL_ADDS;
+    box.y = (short)y;
+    box.h = (unsigned short)h;
+    box.g = PANEL_GREEN;
+    box.b = PANEL_BLUE;
+    Gs_MoveDrawing(0);
+    for (side = 0; side < 2; side++) {
+        int start = side == 0 || left > PICTURE_HALF ? left : PICTURE_HALF;
+        int end = side == 1 || right < -PICTURE_HALF ? right : -PICTURE_HALF;
+
+        if (start < end) {
+            box.x = (short)start;
+            box.w = (unsigned short)(end - start);
+            Psx_GsSortBoxFill(&box, table, priority);
+        }
+    }
+    Gs_MoveDrawing(sAnchor * sNow);
+}
+
 void Wide_CoverSides(void *table, int priority)
 {
     GsBOXF box;

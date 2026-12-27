@@ -34,11 +34,15 @@ static int Limit(int value, int low, int high)
 
 /* ---- The settings of the GPU, as words ---- */
 
+/* The area of a picture at the left side of the wide picture has columns below 0 (gpu.h). */
 static unsigned int AreaWord(unsigned int command, int x, int y)
 {
     unsigned int column = (unsigned int)Limit((s16)x, 0, GPU_VRAM_WIDTH - 1);
     unsigned int line = (unsigned int)Limit((s16)y, 0, GPU_VRAM_HEIGHT - 1);
 
+    if (Gpu_Sides() != 0 && (s16)x < 0) {
+        column = GPU_AREA_LEFT | ((unsigned int)Limit((s16)x, -Gpu_Sides(), 0) & 0x3FF);
+    }
     return command << 24 | line << 10 | column;
 }
 

@@ -81,16 +81,23 @@ changed or added. The junk shop was the trial, and then the owner selected the o
 | Forest | The list of the wild dragons | The numbers of a wild dragon | |
 | Wager Place | The card of the selected opponent | The bet, the numbers of the opponent | The three cards |
 | Home | The menu | The help for the buttons | |
+| Map | The dragon and its picture, the help for the buttons | The date, the two panels with the data of the dragon | The map, its marks, the names of the places, the text at the bottom. The blue band behind this text goes over the full width. |
 | Storages of the home | The list, the first numbers | The picture, the other numbers, the money | EQUIP and DISCARD |
 
-These parts keep the picture of 320 columns and black sides: the map, the records, the options, the rest
+These parts keep the picture of 320 columns and black sides: the records, the options, the rest
 menu, the save, the title and the movies. Their boxes are in the center, or their art fills the picture.
 
 - **The tanks and the candles.** The game takes a tank away at the left edge of the retail picture, and the
   candles come in from the right edge. `Wide_CoverSides` draws the two sides black over them.
 - **The picture of a training program** comes in from behind the trainer. It moves by the columns of one side
   more, so it starts behind the trainer at the new place too.
-- **Some blue panels are not visible over black.** The PS1 game subtracts red and green from the background
+- **The dragon of the map** (owner, 2026-12-26) is a model. An anchor also moves the center of the GTE, so the
+  dragon has the same shape at its new place. The game cuts it at the edges of its picture with a drawing
+  area. That area now starts in the left side: `GPU_AREA_LEFT` (`native/platform/gpu.h`).
+- **The blue panels of the map** are blue over the black sides too. `Wide_SortPanelSides` adds the blue of the
+  first line of the dialogue band there. The light of the hour stays on the map: `Wide_CoverSides` keeps the
+  sides black.
+- **Some other blue panels are not visible over black.** The PS1 game subtracts red and green from the background
   there (the storages, the data of the Biobank and the list of the wild dragons). Black stays black. The texts are easy to read.
 
 **21:9 has the places of 16:9** (owner, 2026-12-26). With the full 120 columns, the person stood over black
@@ -122,18 +129,17 @@ button uses it (`WIDE_TEXT_X`).
 `native/tests/wide_shops_test.py` compares each word for the GPU with 4:3, for ten inputs on each disc. It
 passes for all of them (2026-12-26, on Windows). `shops` uses the three ratios, and the other inputs use 16:9. An input with a
 battle ends before the battle. The number of words is the same, except for the black boxes of
-`Wide_CoverSides`. Each word that differs is a place that moves by one side, the width of a box that goes to
-the two edges, a glyph or a button in a longer row (US), or the picture of a training program. The passes,
-their times, the sound calls and the memory card are the same. `native/tests/wide_text_test.c` tests the flow
-of the words with invented texts, and it needs no disc.
+`Wide_CoverSides` and the blue boxes of `Wide_SortPanelSides`. Each word that differs is a place that moves by
+one side, the width of a box that goes to the two edges, a glyph or a button in a longer row (US), or the
+picture of a training program. The passes, their times, the sound calls and the memory card are the same.
+`native/tests/wide_text_test.c` tests the flow of the words with invented texts, and it needs no disc.
 
 We looked at each scene in the table with 16:9 on US. We looked at the training and the junk shop with 21:9.
 On JP, we looked at the junk shop, the Clone Lab, the training and the tournament with 16:9.
 `--picture FILE --picture-passes FIRST-LAST/STEP` writes the pictures of a run.
 
-**The fades.** The map keeps black sides when it fades to white, and a scene fades from white with its
-sides. So the sides change from black to white in one pass when the player goes in, and back when the player
-goes out.
+**The fades.** The map and the scenes fade with their sides. The load picture and the scenes of the center keep
+black sides, so the sides change between black and white in one pass there.
 
 ## The size in the window
 
@@ -164,11 +170,14 @@ wide picture.
   pass in WSL with GCC, and with clang and its checks for memory and undefined behavior. The first 3,300
   vertical blanks of the demo battle of each disc have no message of these checks with 21:9.
 - The 16 PS1 images still match (`tools/disc-build.sh`).
+- 2026-12-26, with the wide map: all 247 tests pass on Windows with the two discs, and the 16 PS1 images match.
+  We looked at the map with 16:9 on US and JP, and with 21:9 on US.
 
 ## Not done
 
-- The other scenes of the town, the home and the menus. The owner first looks at the junk shop.
+- The title and its menus, the two-player menus and the first story scene (`JOB/DM.X`, `JOB/CM.X`,
+  `JOB/VM.X`, `JOB/TM.X`, `JOB/O1.X`). They stay as they are for now (owner, 2026-12-26).
 - The scene after a battle can start with a copy of the last picture (`MoveImage`, US `0x800BD314`). The
   copy has 320 columns, so the sides go black there.
 
-**Not checked.** The pictures of the gift and of a title in the junk shop, by eye. The two sizes on a real screen, arena 2 with 21:9, the WDC before its last match, and most weapons and effects by eye. Nobody has played with it yet.
+**Not checked.** The map in the evening and at night, and with a cocoon, by eye. The pictures of the gift and of a title in the junk shop, by eye. The two sizes on a real screen, arena 2 with 21:9, the WDC before its last match, and most weapons and effects by eye. Nobody has played with it yet.

@@ -13,6 +13,7 @@
  *   WIDE_ANCHOR(WIDE_LEFT);                the next sprites, boxes and polygons go to the left edge
  *   WIDE_ANCHOR(WIDE_CENTER);              the next ones stay at their place
  *   WIDE_DO(Wide_CoverSides(...);)         the two sides are black over what the game draws next
+ *   WIDE_DO(Wide_SortPanelSides(...);)    a blue panel is blue over the black sides too
  *   WIDE_TEXT(page, ...);                  the words of this page of a dialogue flow into longer rows
  *   WIDE_TEXT_X(cell, x), WIDE_TEXT_Y      the place of one glyph of the page. X is the retail place.
  *   WIDE_TEXT_MORE                         the more columns of the picture that a row has
@@ -49,6 +50,13 @@ void Wide_SortStrip(const void *pages, int start, int top, int bottom, int vTop,
  * lower priority. For a picture that the game cuts at the edges of the retail picture. TABLE is a GsOT.
  */
 void Wide_CoverSides(void *table, int priority);
+
+/*
+ * The parts of a blue panel that are over the two black sides. Such a panel subtracts red and green from
+ * the picture behind it, so it shows nothing over black. This function adds blue there. The place is that
+ * of the panel, and the anchor moves it too. Call it before the panel, with the same table and priority.
+ */
+void Wide_SortPanelSides(int x, int y, int w, int h, void *table, int priority);
 
 /*
  * A scene of the town has sides only if it asks for them in each pass. The battles have them always.
