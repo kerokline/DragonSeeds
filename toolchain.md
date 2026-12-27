@@ -6,14 +6,14 @@ nav_order: 5
 # Toolchain
 
 *Summary of [`docs/toolchain.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/toolchain.md),
-measured from 2026-12-18 to 2026-12-21 on both discs. That file has the method and the full
+measured from 2026-12-18 to 2026-12-25 on both discs. That file has the method and the full
 numbers.*
 
 | | Finding |
 |---|---|
 | Compiler, North American disc | **GCC 2.8.0**. Two functions match only with 2.8.0. All other files compile the same with 2.8.0 and 2.8.1. |
 | Compiler, Japanese disc | **Cygnus GCC `cygnus-2.7.2-970404`**, the SN Systems build for PS1 |
-| Flags | `-O3 -G0`. A file with one function compiles the same at `-O2`, and the build uses `-O2` until files hold more than one function. |
+| Flags | `-O3 -G0`. A file with one function compiles the same at `-O2`. The build uses `-O3` for all C since 2026-12-25. |
 | Assembler | Sony's ASPSX, version 2.56 or later. The build emulates it with maspsx, with one patch of the project (see below). |
 | Division | No divide-by-zero checks, except in one file (see below) |
 | SDK libraries | PsyQ **4.3** on the North American disc, **4.2** on the Japanese disc |
@@ -81,8 +81,23 @@ The game has this case one time on each disc, in the largest function of
 `tools/setup.sh` applies the patch. With the patch, no other object file
 of the two discs changes, and the 165 unit tests of maspsx pass.
 
-After you pull this change, run `make setup` again. The setup needs the
-host tool `patch`.
+The setup needs the host tool `patch`.
+
+## The compiler correction
+
+The pinned copies of GCC 2.8.0 and 2.8.1 have a small fault. For one
+constant, `0x80000000`, they subtract where the retail code adds. The
+result is the same number, but the machine code is different. The game
+has this case one time, in `JOB/SM.X`.
+
+The GCC source has a test that prevents this. The test does not work in
+the pinned copies. The likely cause is the modern compiler that built
+them. That cause is inferred.
+
+`tools/fix_cc1.py` corrects the two files, and `tools/setup.sh` runs it.
+With the correction, all 16 program files of the two discs still match.
+If your setup is older, the build stops and tells you to run
+`make setup` again.
 
 ## Pinned tools
 

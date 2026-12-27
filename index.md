@@ -36,8 +36,8 @@ The project makes two things:
 - [The JOB overlays](overlays.html): the seven code overlays, where
   they load, and what each one does.
 - [Toolchain](toolchain.html): the compiler and SDK that built the game.
-- [The native build](native.html): how the same C becomes a PC program,
-  and how far that work is.
+- [The native build](native.html): the PC program, its launcher and its
+  rules, and how far that work is.
 - [Breeding](breeding.html): the arithmetic that makes a new dragon from
   a species, a phrase and a name.
 - [Battle](battle.html): the turns, the commands, the damage rules and
@@ -51,6 +51,8 @@ The project makes two things:
 - [The town](town.html): the map, the home, the shops and the save file.
 - [Two-player modes](two-player.html): the team battle, the trade and
   the wager battle.
+- [How the two versions differ](versions.html): what is different in play
+  between the North American game and the Japanese game.
 - [Community research](community.html): the GameFAQs guide and breeding
   research by players.
 - [Editing this wiki](editing.html)

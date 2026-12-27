@@ -1,26 +1,26 @@
 # The project phases (docs/PLAN.md, section 3, on main) and their state.
 # docs/STATUS.md on main is the authoritative state. Update this file when
 # STATUS.md changes. state: done, active or not started.
-updated: 2026-12-24
+updated: 2026-12-26
 phases:
   - name: "0. Disc inventory"
     state: done
     note: Both discs are listed and compared. All seven JOB files are code overlays.
   - name: "1. Toolchain"
     state: done
-    note: "US: GCC 2.8.0, -O2 -G0 (the game used -O3), ASPSX 2.56. JP: Cygnus GCC 2.7.2-970404, the same flags. Matched functions confirm both. Some files use other settings, for example GCC 2.7.2 for the LZSS decompressor. Every tool is pinned, and maspsx has one patch of the project."
+    note: "US: GCC 2.8.0, -O3 -G0, ASPSX 2.56. JP: Cygnus GCC 2.7.2-970404, the same flags. Matched functions confirm both. Some files use other settings, for example GCC 2.7.2 for the LZSS decompressor. Every tool is pinned. The project corrects one fault in maspsx and one in the GCC 2.8 files."
   - name: "2. Split"
-    state: active
-    note: Both exes and all fourteen overlays rebuild to their retail SHA-1. The US exe game code is split into 8 source files. One part and the SDK are not split into files yet.
+    state: done
+    note: "Both exes and all fourteen overlays rebuild to their retail SHA-1. The US exe game code is split into 11 source files, and the library code into its PsyQ objects. The LZSS file and the option menu stay in parts."
   - name: "3. Matching"
     state: active
-    note: "All 543 US game functions are matched after fourteen rounds. Two more functions are hand-written assembly, and the SDK library stays assembly. The US game text is decoded, and a second naming pass gave names to 418 functions and 235 objects. The next work on this C is the refactor targets."
+    note: "All 543 US game functions are matched since round 14. Two more functions are hand-written assembly, and the SDK library stays assembly. Each game function has a name, and 861 data objects do not have one yet. The work now makes the C easier to read: 70 compiler workarounds remain after round 20."
   - name: "4. Japanese disc"
     state: active
-    note: "The Japanese disc builds from the same C. All 534 Japanese game functions match since round 15. 219 C files have a VERSION_JP conditional. The Japanese codes for kana, letters and digits are decoded. The kanji are not."
+    note: "The Japanese disc builds from the same C. All 534 Japanese game functions match since round 15. 211 source files have a VERSION_JP conditional. The Japanese text codes are decoded, with 994 kanji."
   - name: "5. Native build"
     state: active
-    note: "The game C of each disc runs as a 64-bit program in a window, with picture, sound, input and memory card files. The menus, the demo battle, a new game and the Lab agree with an emulator on both discs. Most of the other parts are not tested. It is not ready for players. See the Native build page."
+    note: "One 64-bit program plays the game of both discs, with picture, sound, input and saves. 80 test runs agree with an emulator, except for differences with a known cause. They go to each place of the town and to each two-player mode. It has optional rules, wide pictures and filters. No build is published. See the Native build page."
   - name: "6. Launcher"
-    state: not started
-    note: Finds your disc, checks it, and starts the game.
+    state: active
+    note: "The launcher checks your disc, makes the game data, and starts the game. It has pages for the display, the controls, the rules and the discs. A page for the saves is not made yet."

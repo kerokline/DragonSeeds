@@ -12,8 +12,8 @@ addresses and the evidence.*
 
 This page shows the rules of the two places where your dragon fights for
 money: the tournament and the wager place. It comes from the game's code
-on the North American disc, not from play. It is not checked in an
-emulator or on the Japanese disc.
+on the North American disc, not from play. Only the refusals in "Who can
+enter" are also checked in an emulator, on both discs.
 
 Some facts on this page are inferred from the code and not measured.
 The page says "probably" or "the code suggests" for these facts.
@@ -53,8 +53,7 @@ gives its own refusal line.
 
 1. The hour is 18:00 or later.
 2. You have no dragon.
-3. Your dragon is a wild dragon. This meaning of the record value is
-   inferred from the order of the refusal lines.
+3. Your dragon is a wild dragon.
 4. Your dragon is in a cocoon.
 5. Your dragon has no weapon or no reflector.
 
@@ -302,4 +301,5 @@ When the host refuses you, or when you leave from the menu, 3 hours pass.
 - Whether time passes when you say no to a wager opponent.
 - Whether the weight, SPEED and MUSCLE of a wager opponent can come from
   a tournament opponent. Both use the same record.
-- The Japanese code of the two places is not compared.
+- The Japanese code of the two places is not compared in full.
+  [How the two versions differ](versions.html) has the known differences.

@@ -6,7 +6,7 @@ nav_order: 3
 # The retail discs
 
 *Summary of [`docs/discs.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/discs.md),
-measured 2026-12-18 to 2026-12-20. That file has the method and the full numbers.*
+measured 2026-12-18 to 2026-12-26. That file has the method and the full numbers.*
 
 | | North America | Japan |
 |---|---|---|
@@ -23,7 +23,7 @@ different dump or revision, and the project's numbers may not apply to it.
 - **288 of 315 files are byte-identical.** 97 % of the bytes of the files
   that both discs have are the same.
 - The files that differ are the boot executable, the seven `JOB/*.X` files,
-  about half of the `DT/*.DAT` files, two XA streams and one sound bank. This is
+  11 of the 26 `DT` files, two XA streams and one sound bank. This is
   what a localization changes.
 - In the boot executable, **about three quarters of the functions are the
   same** once addresses are masked. The US executable file is 250 KB
@@ -32,11 +32,15 @@ different dump or revision, and the project's numbers may not apply to it.
 - The seven `JOB/*.X` files are code overlays. See
   [The JOB overlays](overlays.html).
 
-The two discs are one code base, and one decomp builds both. After
-five rounds of matching, 464 Japanese functions build from the same C
-files as their North American twins.
+The two discs are one code base, and one decomp builds both. All 534
+Japanese game functions build from the same C files as their North
+American twins. Nine more game functions are on the North American disc
+only.
 
 ## How the code differs
+
+[How the two versions differ](versions.html) shows what the differences do
+when you play.
 
 These differences come from the functions that match on both discs.
 
@@ -53,12 +57,11 @@ These differences come from the functions that match on both discs.
 - **A few functions exist on one disc only.** In some places the Japanese
   code holds the body of a function that is separate on the North
   American disc.
-- 217 of the 543 matched C files need a `VERSION_JP` conditional. The
+- 211 files of the game source have a `VERSION_JP` conditional. The
   other files are the same for both discs.
 - **Text codes:** the two discs use different codes for their glyphs. On
   the Japanese disc, the digits, the capital letters and the small letters
   are three runs of codes in order. Hiragana is one run in the order of
-  Unicode, and katakana is two runs with one unknown code between them.
-  The other Japanese codes are not decoded: most are probably kanji and
-  symbols. [`docs/text.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/text.md)
+  Unicode, and katakana is two runs. The other codes are marks and 994
+  kanji. All of them are decoded since 2026-12-25. [`docs/text.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/text.md)
   has the code map.

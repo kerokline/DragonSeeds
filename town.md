@@ -10,13 +10,14 @@ nav_order: 11
 [`docs/save.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/save.md),
 [`docs/game-start.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/game-start.md)
 and the scene table of [`docs/names.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/names.md),
-measured 2026-12-20 on the North American disc. Those files have the
-addresses and the evidence.*
+measured 2026-12-20 on the North American disc. The section "Saving" was
+also measured in an emulator on both discs, up to 2026-12-26. Those files
+have the addresses and the evidence.*
 
 This page shows the town map, the home menu, saving and the start of a
 new game. It comes from the game's code on the North American disc, not
-from play. It is not checked in an emulator or on the Japanese disc. The
-names of the scenes come from the code and are not checked in the game.
+from play. Only the section "Saving" is also checked in an emulator and on
+the Japanese disc. The names of the scenes come from the code and are not checked in the game.
 
 A dragon record has a byte that is 0 while a stage step is due. This page
 calls that state a **cocoon**. The link between the byte and the cocoon
@@ -159,6 +160,16 @@ and the stage of your dragon selects one (see "Equip an item"). One line
 of the shop owner starts a **sale**. After that line, the prices are 20%
 less. The game drops the fraction of the price.
 
+Each list has some fixed items and some random items. The game selects
+the random items when you go into the shop:
+
+- Six new weapons, when one day or more has passed since the last
+  selection.
+- Seven new reflectors, when two days or more have passed.
+
+The random items can go into any of the three lists. So you do not always
+see all of them.
+
 The junk shop has two **items of the day**. The game selects two
 different items from a list of 10, at random. It selects new items only
 when a shop flag is clear. One line of the weapon shop sets the flag.
@@ -195,13 +206,13 @@ A tool that changes a save must also change this byte.
 A new save file gets a new name. The name has three parts:
 
 1. The product code of the North American disc, `BASLUS-00734`.
-2. Four characters, 0 to 9 and A to F, from two numbers that the game
-   keeps for the session. Their meaning is not known.
+2. Four characters, 0 to 9 and A to F, from the letters of your name. The
+   game adds the character codes at the even places and at the odd
+   places. It keeps the low byte of each sum.
 3. One character, 0 to 9 or A to E: the first one that no file on the
    card has.
 
-So the game never uses a name that the card has already. The game can
-probably also write over the file that you loaded.
+So the game never uses a name that the card has already.
 
 ### Load a game
 
@@ -214,8 +225,26 @@ its checksum. When that copy is bad, it reads the copy at the start.
 When both copies are bad, the load fails, and you go back to the title
 menu.
 
-The save code that is read so far writes one copy, at the start of the
-file. The code that writes the second copy is not found yet.
+### Two copies in each save
+
+A save writes the block at the start of the file, and then the same block
+again. The Japanese game does the same, with a block of 3,456 bytes.
+
+The two copies protect your save. When the card goes out during a save,
+the game tells you that the save failed. One copy is still good, and the
+game can load the file:
+
+| The card goes out during | What the file then has |
+|---|---|
+| The first copy | Your old save |
+| The second copy | Your new save |
+
+### A full card
+
+- When the card is full and has no save of this game, the game tells you
+  that there is no space. It does not change the card.
+- When the card is full and has saves of this game, the game shows them.
+  You can select one, and the game asks before it writes over it.
 
 ## The start of a new game
 
@@ -254,9 +283,7 @@ of year 201. On that day the map cursor starts on the Clone Lab.
   its own scene.
 - The items of the options menu.
 - When the weapon shop sale starts and stops.
-- The code that writes the second copy of the save, and the two session
-  numbers of the file name.
 - What the tournament writes to the trophies and the champion list, and
   when.
-- The Japanese disc. Its save block is smaller, and its fields are not
-  measured.
+- Most of the Japanese disc. [How the two versions differ](versions.html)
+  has the known differences.

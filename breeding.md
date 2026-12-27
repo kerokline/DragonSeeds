@@ -7,7 +7,7 @@ nav_order: 6
 
 *Summary of [`docs/breeding.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/breeding.md),
 measured 2026-12-20 on the North American disc. The name lists were
-measured 2026-12-21 on both discs. That file has the addresses and the
+measured 2026-12-21 on both discs, and the tables 2026-12-25 on both discs. That file has the addresses and the
 evidence.*
 
 This page shows the arithmetic that makes a new dragon. It comes from the
@@ -17,9 +17,10 @@ the table contents are game data.
 The two functions that this page depends on most are matched on both
 discs: the one that writes a new dragon, and the one that makes a dragon
 grow. The Japanese disc has the same rules for the Nursery and for
-growth. It also has the same eight name lists, with other names (see
-"The name"). Its other tables and its name arithmetic are not compared
-yet.
+growth. The phrase tables, the species tables and the growth tables are
+the same, byte for byte. It also has the same eight name lists, with
+other names (see "The name"). The Japanese game refuses some phrases
+([How the two versions differ](versions.html)).
 
 ## The inputs
 
@@ -88,7 +89,7 @@ value[i] = phrase row[i] + species row[i]
 
 | Column | Value | Kept as |
 |---|---|---|
-| 0 | Weight (inferred) | A number with two decimals. The game divides this column by 10 first |
+| 0 | Weight | A number with two decimals. The game divides this column by 10 first |
 | 1 | HP | A number with two decimals |
 | 2 | Muscle | A number with two decimals |
 | 3 | Wisdom | A whole number |
@@ -186,8 +187,25 @@ values of the dragon: the same numbers that a stage step adds to Wisdom.
 When the age reaches the end of a stage, the next day gives the next
 stage step (see "The form").
 
-Some forms get weaker with age. For these forms, Muscle, HP and Special
-each lose 10% on each new day. Which forms these are is not read yet.
+Some dragons get weaker with age. Muscle, HP and Special then each lose
+10% on each new day. This depends on the form (see "The form"):
+
+| Form | When it gets weaker |
+|---|---|
+| A usual form | At stages 4 and 5 |
+| The first special form | At stage 5 only |
+| The second special form | Never. It also does not grow or get older. This comes from the code and is not checked in play |
+
+### Attack power and evasion
+
+The game calculates two more values each time that a dragon grows. They
+use the equipped weapon and reflector.
+
+- **Attack power** is `(Muscle + 3 * power of the weapon) / 20`. When the
+  weapon has the same type as the dragon, the game adds 10%.
+- **Evasion** goes up with Speed. It goes down with the total weight of
+  the dragon, the weapon and the reflector. So heavy gear makes evasion
+  lower. The value is from 0 to 99.
 
 ## The name
 
@@ -261,7 +279,7 @@ The game stops at the first list that has the name.
 
 The Japanese disc has the same eight lists with the same changes to the
 growth rates. It has 226 entries. Many words are there two times, one
-time in hiragana and one time in katakana, so about 190 entries are
+time in hiragana and one time in katakana, so 202 entries are
 different names. The game compares the first 6 characters of a name on
 this disc.
 
@@ -367,10 +385,7 @@ item count that goes back to 0 at 256, and the list of 16 champions.
 
 - Which count divides the branch at the third step of the form.
 - How the Training Center makes the three training gains.
-- Which forms get weaker with age.
-- Two more values that the game calculates for each dragon, from Muscle,
-  Speed, weight and two tables. Their use is not known.
-- The stat tables and the name arithmetic of the Japanese disc. Its
-  names are 6 characters, and its text codes are different.
-- The full Japanese name lists as text. The kana, letters and digits of
-  the Japanese disc are decoded, but no tool prints the lists yet.
+- A table for the type of a name on the Japanese disc. Its text codes are
+  different, so the table in "The name selects the type" is for the North
+  American disc only.
+- The Japanese name lists are decoded, but they are not on this page yet.

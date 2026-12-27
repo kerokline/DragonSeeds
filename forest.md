@@ -7,13 +7,14 @@ nav_order: 10
 
 *Summary of [`docs/forest.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/forest.md)
 and [`docs/biobank.md`](https://github.com/kerokline/DragonSeeds/blob/main/docs/biobank.md),
-measured 2026-12-20 on the North American disc. Those files have the
+measured 2026-12-20 on the North American disc, with checks in an emulator
+on both discs from 2026-12-24 to 2026-12-26. Those files have the
 addresses and the evidence.*
 
 This page shows how the forest gives wild dragons, and how the Biobank
 keeps dragons. It comes from the game's code on the North American disc,
-not from play. It is not checked in an emulator or on the Japanese disc.
-It gives the rules and not the game's tables: the table contents are game
+not from play. Two parts are also checked in an emulator on both discs:
+the selection of the wild dragons, and the remake. This page gives the rules and not the game's tables: the table contents are game
 data.
 
 A dragon record has a byte that is 0 while a stage step is due. This page
@@ -112,6 +113,9 @@ When a save file on the card has one of these numbers, the third wild
 dragon is a special dragon. When the card has more than one of these
 numbers, the game uses the number that comes first in its own list.
 
+The Japanese disc has 32 other numbers in this list. So the same card can
+give another special dragon there.
+
 A special dragon has high values. For example, the Muscle of a usual wild
 dragon is 302 to 590. The Muscle of a special dragon is 420 to 999.
 
@@ -150,8 +154,8 @@ a wild dragon probably does not age, grow or change form. Its values
 probably stay as caught. This is inferred from the code, not checked in
 play.
 
-The game's text says that a wild dragon cannot enter the official bouts.
-The code that does this test is not found yet.
+The tournament refuses a wild dragon. This is checked in an emulator on
+both discs. The wager place accepts one.
 
 ## Release
 
@@ -207,10 +211,13 @@ a release in the forest, a new dragon from the Nursery, and the end of a
 remake. The growth code also cancels it when it removes a dragon, for
 example an old dragon that leaves.
 
-A wild dragon does not start the memory, so a wild dragon cannot be made
-again. The remake is probably for a dragon that died in battle. This is
-a guess: the code that clears your dragon after a battle is not found
-yet.
+A dragon that dies in a tournament match can come back this way. This is
+checked in an emulator on both discs.
+
+On the North American disc, a wild dragon does not start the memory, so a
+wild dragon cannot be made again. The Japanese disc does not have this
+test, and that causes a defect
+([How the two versions differ](versions.html)).
 
 The remake has a chance of 1 in 2, and you get one try. On success, the
 dragon comes back from its old data in the cell. It has the age and the
@@ -218,11 +225,18 @@ values that it had when it left the cell. It has no weapon and no
 reflector. On failure, nothing changes. After either result, the memory
 is cleared.
 
+## In the native build
+
+The [native build](native.html) has a rule for players who have no saves of
+other games. With the recommended rules, the forest then has two usual
+dragons and one special dragon, selected at random for each visit. A
+catch does not need a memory card. A card with a save of another game
+still selects the dragons as on the PlayStation.
+
 ## What is not known
 
 - Which game each of the 32 product numbers names, and which special
   dragon each one gives.
 - The full meaning of the tournament flag that opens the catch.
 - The meaning of the second species code in the list of wild dragons.
-- Where the game refuses a wild dragon in the official bouts.
 - The code that clears your dragon after a lost battle.

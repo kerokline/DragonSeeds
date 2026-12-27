@@ -67,6 +67,9 @@ can be saves of other games.
 So a card with the same save files gives the same team each time. The
 order of the team is fixed, and you cannot change it.
 
+The [native build](native.html) has a rule that gives random teams when
+no card has a save of another game.
+
 Before the match, each player can look at the team. The stat page of a
 dragon shows HP, damage, speed, special, attacks, and two values of the
 reflector. The damage comes from MUSCLE and the weapon value, 999 at
@@ -132,6 +135,10 @@ dragon. A player cannot give money only.
 
 After the exchange, a menu lets the players trade again, or save. The
 trade does not write to the memory card until the players save.
+
+The North American game has a small defect here: a controller that is
+disconnected during the exchange can stop the music
+([How the two versions differ](versions.html)).
 
 ## Wager battle
 
