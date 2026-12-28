@@ -59,6 +59,19 @@ void Gte_LoadPoint(int number, const SVECTOR *point);
 /* Do one command. A command that is not in the list above stops the program. */
 void Gte_Command(unsigned int command);
 
+/*
+ * Only the renderer has this part (GPU_HAS_FINE_PICTURE, gpu.h). The PS1 drops the part of a pixel of each place on the
+ * screen, and all decisions of the game use the full pixels. The model of the renderer keeps the parts too.
+ *
+ * gGteFinePlaces has the last three places as Gpu_FinePlace gives them. Psx_gte_stsxy keeps the parts of each place that
+ * it stores, until Gte_ForgetParts. Gte_FindParts puts them on WORD, a place in a packet that comes from the place FROM.
+ * All corners with the same place get the same parts, so no line opens between two neighbors.
+ */
+extern int gGteIsFine; /* LIBGS puts the parts in its packets. The renderer sets it */
+extern unsigned int gGteFinePlaces[3];
+void Gte_ForgetParts(void);
+unsigned int Gte_FindParts(unsigned int from, unsigned int word);
+
 /* FLAG, the control register 31. */
 unsigned int Gte_Flag(void);
 

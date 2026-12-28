@@ -11,13 +11,14 @@
 #include "platform.h"
 #include "workers.h"
 
-#define THREADS_MAX 3 /* and the thread that calls Workers_Run */
+#define THREADS_MAX 15 /* and the thread that calls Workers_Run */
 
 static SDL_Semaphore *sStart, *sDone;
 static int sThreads;
 static void (*sWork)(int number);
 static int sCount;
 static SDL_AtomicInt sNext;
+static unsigned long long sTime;
 
 static void TakeNumbers(void)
 {
@@ -41,7 +42,7 @@ static int SDLCALL RunThread(void *data)
 
 void Workers_Start(void)
 {
-    int most = SDL_GetNumLogicalCPUCores() - 1, i;
+    int most = SDL_GetNumLogicalCPUCores() - 2, i; /* the game and the caller have their own */
 
     sStart = SDL_CreateSemaphore(0);
     sDone = SDL_CreateSemaphore(0);
@@ -61,6 +62,7 @@ void Workers_Start(void)
 
 void Workers_Run(void (*work)(int number), int count)
 {
+    Uint64 start = SDL_GetTicksNS();
     int i;
 
     sWork = work;
@@ -73,4 +75,10 @@ void Workers_Run(void (*work)(int number), int count)
     for (i = 0; i < sThreads; i++) {
         SDL_WaitSemaphore(sDone);
     }
+    sTime += SDL_GetTicksNS() - start;
+}
+
+unsigned long long Workers_Time(void)
+{
+    return sTime;
 }

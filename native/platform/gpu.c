@@ -187,7 +187,10 @@ static Area DrawingArea(void)
 
 /* ---- The fine picture (gpu.h) ---- */
 
-unsigned short gGpuFine[GPU_FINE_LINES][GPU_FINE_COLUMNS];
+#define FINE_COLUMNS_MAX (GPU_FINE_COLUMNS * GPU_SCALE_MAX)
+static unsigned short *sFine[GPU_FINE_BUFFERS]; /* the pixels of each fine picture. Gpu_SetFineScale makes them */
+static int sFineBuffer; /* the one that the commands draw in */
+static int sScale = 1;  /* the pixels for each pixel of the PS1, in the two directions */
 static int sFineLine; /* the line of the VRAM that the fine picture starts at */
 static GPU_THREAD int sBandTop, sBandEnd; /* the lines of the VRAM that this thread draws */
 
@@ -213,14 +216,15 @@ unsigned int Gpu_FinePlace(double x, double y)
 /* A place of a command, in pixels of the fine picture. Its line 0 is the line 0 of the VRAM. */
 static void ReadFinePlace(unsigned int word, int *x, int *y)
 {
-    *x = (Signed11(word) + Signed11(sOffset)) * GPU_FINE + (FinePart(word) * GPU_FINE + 16) / 32;
-    *y = (Signed11(word >> 16) + Signed11(sOffset >> 11)) * GPU_FINE + (FinePart(word >> 16) * GPU_FINE + 16) / 32;
+    *x = (Signed11(word) + Signed11(sOffset)) * sScale + (FinePart(word) * sScale + 16) / 32;
+    *y = (Signed11(word >> 16) + Signed11(sOffset >> 11)) * sScale + (FinePart(word >> 16) * sScale + 16) / 32;
 }
 
 /* The place of a pixel of the fine picture. X and Y must be in FineArea. */
 static unsigned short *FinePlace(int x, int y)
 {
-    return &gGpuFine[y - sFineLine * GPU_FINE][x + GPU_SIDE_MAX * GPU_FINE];
+    return &sFine[sFineBuffer][(size_t)(y - sFineLine * sScale) * (size_t)(GPU_FINE_COLUMNS * sScale) +
+                               (size_t)(x + GPU_SIDE_MAX * sScale)];
 }
 
 static int AtLeast(int value, int low)
@@ -238,10 +242,10 @@ static Area FineArea(void)
 {
     Area area = DrawingArea();
 
-    area.left = AtLeast(area.left, -GPU_SIDE_MAX) * GPU_FINE;
-    area.right = (AtMost(area.right, GPU_PICTURE_WIDTH + GPU_SIDE_MAX - 1) + 1) * GPU_FINE - 1;
-    area.top = AtLeast(area.top, sBandTop) * GPU_FINE;
-    area.bottom = AtMost(area.bottom + 1, sBandEnd) * GPU_FINE - 1;
+    area.left = AtLeast(area.left, -GPU_SIDE_MAX) * sScale;
+    area.right = (AtMost(area.right, GPU_PICTURE_WIDTH + GPU_SIDE_MAX - 1) + 1) * sScale - 1;
+    area.top = AtLeast(area.top, sBandTop) * sScale;
+    area.bottom = AtMost(area.bottom + 1, sBandEnd) * sScale - 1;
     return area;
 }
 
@@ -253,10 +257,10 @@ static void FillFine(int x, int y, unsigned short color)
     if (y < sBandTop || y >= sBandEnd) {
         return;
     }
-    for (row = 0; row < GPU_FINE; row++) {
-        unsigned short *place = FinePlace(x * GPU_FINE, y * GPU_FINE + row);
+    for (row = 0; row < sScale; row++) {
+        unsigned short *place = FinePlace(x * sScale, y * sScale + row);
 
-        for (column = 0; column < GPU_FINE; column++) {
+        for (column = 0; column < sScale; column++) {
             place[column] = color;
         }
     }
@@ -355,13 +359,11 @@ static const signed char kDither[4][4] = { { -4, 0, -3, 1 }, { 2, -2, 3, -1 }, {
 
 /* The color of one pixel, before it mixes with the one that is there. The color has 8 bits, and the last step
    drops 3 of them. The pattern of the dither makes that loss less visible. */
-static inline int ShadePixel(int x, int y, const int color[3], int u, int v, const Paint *paint, unsigned int *pixel)
+static inline int ShadeTexel(int dither, const int color[3], unsigned int texel, const Paint *paint, unsigned int *pixel)
 {
-    unsigned int texel = 0;
     int i;
 
     if (paint->textured) {
-        texel = ReadTexture(u, v, paint->clut);
         if (texel == 0) {
             return NO_PIXEL;
         }
@@ -380,12 +382,17 @@ static inline int ShadePixel(int x, int y, const int color[3], int u, int v, con
             part = paint->raw ? own << 3 : own * color[i] >> 4;
         }
         if (paint->dither) {
-            part += kDither[y & 3][x & 3];
+            part += dither;
         }
         part = (part < 0 ? 0 : part > 0xFF ? 0xFF : part) >> 3;
         *pixel |= (unsigned int)part << i * 5;
     }
     return paint->transparent && (!paint->textured || (texel & 0x8000)) ? MIXED_PIXEL : FULL_PIXEL;
+}
+
+static inline int ShadePixel(int dither, const int color[3], int u, int v, const Paint *paint, unsigned int *pixel)
+{
+    return ShadeTexel(dither, color, paint->textured ? ReadTexture(u, v, paint->clut) : 0, paint, pixel);
 }
 
 static inline void PutShaded(unsigned short *place, int kind, unsigned int pixel)
@@ -405,7 +412,7 @@ static inline void PutShaded(unsigned short *place, int kind, unsigned int pixel
 static void DrawPixel(int x, int y, const int color[3], int u, int v, const Paint *paint)
 {
     unsigned int pixel;
-    int kind = ShadePixel(x, y, color, u, v, paint, &pixel);
+    int kind = ShadePixel(kDither[y & 3][x & 3], color, u, v, paint, &pixel);
     int row, column;
 
     if (kind == NO_PIXEL) {
@@ -416,20 +423,22 @@ static void DrawPixel(int x, int y, const int color[3], int u, int v, const Pain
         return;
     }
     /* A line. Its pixels are as large as on the PS1. */
-    for (row = 0; row < GPU_FINE && y >= sBandTop && y < sBandEnd; row++) {
-        for (column = 0; column < GPU_FINE; column++) {
-            PutShaded(FinePlace(x * GPU_FINE + column, y * GPU_FINE + row), kind, pixel);
+    for (row = 0; row < sScale && y >= sBandTop && y < sBandEnd; row++) {
+        for (column = 0; column < sScale; column++) {
+            PutShaded(FinePlace(x * sScale + column, y * sScale + row), kind, pixel);
         }
     }
 }
 
 /* ---- The rectangles: 0x60 to 0x7F ---- */
 
+#define TEXEL_ROOM 12 /* KeepTexel writes steps of 4 pixels, so it can write after the end of the row */
+
 /* A row of the fine picture. The two masks are 0 or 0xFFFF for each pixel. */
 typedef struct FineRow {
-    unsigned short pixel[GPU_FINE_COLUMNS];
-    unsigned short shown[GPU_FINE_COLUMNS];
-    unsigned short mixed[GPU_FINE_COLUMNS];
+    unsigned short pixel[FINE_COLUMNS_MAX + TEXEL_ROOM];
+    unsigned short shown[FINE_COLUMNS_MAX + TEXEL_ROOM];
+    unsigned short mixed[FINE_COLUMNS_MAX + TEXEL_ROOM];
     int isFull;   /* no pixel has a hole, and no pixel mixes */
     int hasMixed;
 } FineRow;
@@ -445,21 +454,24 @@ static inline void KeepInRow(int place, int kind, unsigned int pixel)
     sRow.hasMixed |= kind == MIXED_PIXEL;
 }
 
-/* The same for the GPU_FINE pixels of a texel. This is one write for each part of the row. */
+/* The same for the pixels of a texel, sScale of them. It writes steps of 4 pixels, and the next texel writes over the rest. */
 static inline void KeepTexel(int place, int kind, unsigned int pixel)
 {
     const unsigned long long all = 0x0001000100010001ull;
     unsigned long long pixels = (pixel & 0xFFFF) * all, shown = kind == NO_PIXEL ? 0 : ~0ull;
     unsigned long long mixed = kind == MIXED_PIXEL ? ~0ull : 0;
+    int i;
 
-    memcpy(&sRow.pixel[place], &pixels, sizeof(pixels));
-    memcpy(&sRow.shown[place], &shown, sizeof(shown));
-    memcpy(&sRow.mixed[place], &mixed, sizeof(mixed));
+    for (i = 0; i < sScale; i += 4) {
+        memcpy(&sRow.pixel[place + i], &pixels, sizeof(pixels));
+        memcpy(&sRow.shown[place + i], &shown, sizeof(shown));
+        memcpy(&sRow.mixed[place + i], &mixed, sizeof(mixed));
+    }
     sRow.isFull &= kind == FULL_PIXEL;
     sRow.hasMixed |= kind == MIXED_PIXEL;
 }
 
-_Static_assert(GPU_FINE * sizeof(unsigned short) == sizeof(unsigned long long), "KeepTexel writes GPU_FINE pixels");
+_Static_assert(TEXEL_ROOM >= GPU_SCALE_MAX, "KeepTexel can write TEXEL_ROOM pixels");
 
 /* The same result as Mix, with MODE as a constant and no branch. So the compiler can do many pixels at a time. */
 static inline unsigned short MixInRow(unsigned short back, unsigned short front, int mode)
@@ -516,32 +528,32 @@ static void PutRow(unsigned short *place, int count)
     }
 }
 
-/* Each pixel of the texture is GPU_FINE pixels wide and high, so a rectangle at a full pixel looks as on the PS1. */
+/* Each pixel of the texture is sScale pixels wide and high, so a rectangle at a full pixel looks as on the PS1. */
 static void FineRectangle(int left, int top, int width, int height, const int color[3], unsigned int texture,
                           const Paint *paint)
 {
     Area area = FineArea();
-    int first = AtLeast(left, area.left), end = AtMost(left + width * GPU_FINE, area.right + 1);
-    int bottom = AtMost(top + height * GPU_FINE, area.bottom + 1);
+    int first = AtLeast(left, area.left), end = AtMost(left + width * sScale, area.right + 1);
+    int bottom = AtMost(top + height * sScale, area.bottom + 1);
     int row = -1, x, y;
 
     if (first >= end) {
         return;
     }
     for (y = AtLeast(top, area.top); y < bottom; y++) {
-        if ((y - top) / GPU_FINE != row && (row < 0 || paint->textured)) {
-            int column = (first - left) / GPU_FINE;
+        if ((y - top) / sScale != row && (row < 0 || paint->textured)) {
+            int column = (first - left) / sScale;
 
-            row = (y - top) / GPU_FINE;
+            row = (y - top) / sScale;
             sRow.isFull = 1;
             sRow.hasMixed = 0;
             for (x = first; x < end; column++) {
-                const int next = AtMost(left + (column + 1) * GPU_FINE, end);
+                const int next = AtMost(left + (column + 1) * sScale, end);
                 unsigned int pixel = 0;
-                int kind = ShadePixel(0, 0, color, (int)(texture & 0xFF) + column, (int)(texture >> 8 & 0xFF) + row,
+                int kind = ShadePixel(0, color, (int)(texture & 0xFF) + column, (int)(texture >> 8 & 0xFF) + row,
                                       paint, &pixel);
 
-                if (next - x == GPU_FINE) {
+                if (next - x == sScale) {
                     KeepTexel(x - first, kind, pixel);
                     x = next;
                 }
@@ -587,7 +599,7 @@ static void Rectangle(void)
         top + height > area.bottom) {
         left = area.left;
         width = area.right + 1 - left;
-        fineLeft = left * GPU_FINE;
+        fineLeft = left * sScale;
     }
     if (sIsFine) {
         /* 0x80 is the color that does not change a texture. */
@@ -699,15 +711,22 @@ static void Triangle(const Vertex *a, const Vertex *b, const Vertex *c, const Pa
 
 #define MOST_STEP (64 * ONE) /* a value in ShadeRow has 32 bits. A larger step is only in a very thin triangle */
 
+/* The pattern of the dither for a row of the fine picture. It follows the pixels of the PS1. */
+static short sDitherRows[4][FINE_COLUMNS_MAX + 4 * GPU_SCALE_MAX];
+static const short sNoDither[FINE_COLUMNS_MAX];
+
+static const short *DitherRow(int x, int y, const Paint *paint)
+{
+    return paint->dither ? &sDitherRows[y / sScale & 3][(x + GPU_SIDE_MAX * sScale) % (4 * sScale)] : sNoDither;
+}
+
 /* Shade COUNT pixels with no texture, from the column X of the fine picture. The result is the one of ShadePixel,
    but the compiler can do many pixels at a time. */
 static void ShadeRow(int x, int y, int count, const long long value[3], const long long step[3], const Paint *paint)
 {
-    int dither[4 * GPU_FINE], i, n;
+    const short *dither = DitherRow(x, y, paint);
+    int i, n;
 
-    for (n = 0; n < 4 * GPU_FINE; n++) {
-        dither[n] = paint->dither ? kDither[y / GPU_FINE & 3][(x + n + GPU_SIDE_MAX * GPU_FINE) / GPU_FINE & 3] : 0;
-    }
     memset(sRow.pixel, 0, (size_t)count * sizeof(sRow.pixel[0]));
     for (i = 0; i < 3; i++) {
         const int start = (int)value[i], move = (int)step[i];
@@ -717,7 +736,7 @@ static void ShadeRow(int x, int y, int count, const long long value[3], const lo
 
             part = part < 0 ? 0 : part;
             part = part > 0xFF ? 0xFF : part;
-            part += dither[n & (4 * GPU_FINE - 1)];
+            part += dither[n];
             part = part < 0 ? 0 : part;
             part = part > 0xFF ? 0xFF : part;
             sRow.pixel[n] |= (unsigned short)(part >> 3 << i * 5);
@@ -730,7 +749,31 @@ static void ShadeRow(int x, int y, int count, const long long value[3], const lo
 }
 
 /*
- * The same triangle with GPU_FINE pixels for each pixel. The middle of a pixel of the PS1 has the values that the
+ * The texels that a fine triangle can show. The PS1 does not draw the right and the lower edge, so the largest place in the
+ * texture is the first texel after the part. A fine pixel is so near to the edge that it can round to that texel, or to the one
+ * before the part. Then a line of another picture shows, for example between the squares of the floor. A part that is
+ * turned over goes from its last texel down, so it keeps that one.
+ */
+static void TexelLimits(const Vertex *const corner[3], const double stepX[], const double stepY[], int least[], int most[])
+{
+    int i;
+
+    for (i = 0; i < VALUE_COUNT; i++) {
+        int low = AtMost(AtMost(corner[0]->value[i], corner[1]->value[i]), corner[2]->value[i]);
+        int high = AtLeast(AtLeast(corner[0]->value[i], corner[1]->value[i]), corner[2]->value[i]);
+        int isTurned = (stepX[i] == 0 && stepY[i] < 0) || (stepY[i] == 0 && stepX[i] < 0);
+
+        least[i] = 0;
+        most[i] = 0xFF;
+        if (i >= VALUE_U && sScale > 1) {
+            least[i] = low;
+            most[i] = high > low && !isTurned ? high - 1 : high;
+        }
+    }
+}
+
+/*
+ * The same triangle with sScale pixels for each pixel. The middle of a pixel of the PS1 has the values that the
  * PS1 gives this pixel. So a picture with its full size looks as on the PS1.
  */
 static void FineTriangle(const Vertex *a, const Vertex *b, const Vertex *c, const Paint *paint)
@@ -738,12 +781,13 @@ static void FineTriangle(const Vertex *a, const Vertex *b, const Vertex *c, cons
     const Vertex *corner[3] = { a, b, c };
     Area area = FineArea();
     double stepX[VALUE_COUNT], stepY[VALUE_COUNT], size;
+    int least[VALUE_COUNT], most[VALUE_COUNT];
     int hasRows = !paint->textured, y, i;
 
     for (i = 0; i < 3; i++) {
         const Vertex *other = corner[(i + 1) % 3];
 
-        if (abs(corner[i]->x - other->x) > 0x3FF * GPU_FINE || abs(corner[i]->y - other->y) > 0x1FF * GPU_FINE) {
+        if (abs(corner[i]->x - other->x) > 0x3FF * sScale || abs(corner[i]->y - other->y) > 0x1FF * sScale) {
             return;
         }
     }
@@ -771,11 +815,15 @@ static void FineTriangle(const Vertex *a, const Vertex *b, const Vertex *c, cons
         stepY[i] = (ac * (b->x - a->x) - ab * (c->x - a->x)) / size * ONE;
         hasRows &= stepX[i] < MOST_STEP && stepX[i] > -MOST_STEP;
     }
+    TexelLimits(corner, stepX, stepY, least, most);
     for (y = AtLeast(a->y, area.top); y < c->y && y <= area.bottom; y++) {
         const Vertex *from = y < b->y ? a : b, *to = y < b->y ? b : c;
         int side = EdgeColumn(from, to, y), other = EdgeColumn(a, c, y);
         int x = AtLeast(size < 0 ? side : other, area.left), end = AtMost(size < 0 ? other : side, area.right + 1);
-        const double middle = (GPU_FINE - 1) / 2.0;
+        const double middle = (sScale - 1) / 2.0;
+        const short *dither = DitherRow(x, y, paint);
+        unsigned int texel = 0;
+        int lastU = -1, lastV = -1; /* many pixels in a row have the same texel */
         int first = x;
         long long value[VALUE_COUNT], step[VALUE_COUNT];
 
@@ -799,11 +847,16 @@ static void FineTriangle(const Vertex *a, const Vertex *b, const Vertex *c, cons
             unsigned int pixel;
 
             for (i = 0; i < VALUE_COUNT; i++) {
-                now[i] = AtMost(AtLeast((int)(value[i] >> 16), 0), 0xFF);
+                now[i] = AtMost(AtLeast((int)(value[i] >> 16), least[i]), most[i]);
                 value[i] += step[i];
             }
             pixel = 0;
-            kind = ShadePixel((x + GPU_SIDE_MAX * GPU_FINE) / GPU_FINE, y / GPU_FINE, now, now[VALUE_U], now[VALUE_V], paint, &pixel);
+            if (paint->textured && (now[VALUE_U] != lastU || now[VALUE_V] != lastV)) {
+                lastU = now[VALUE_U];
+                lastV = now[VALUE_V];
+                texel = ReadTexture(lastU, lastV, paint->clut);
+            }
+            kind = ShadeTexel(dither[x - first], now, texel, paint, &pixel);
             KeepInRow(x - first, kind, pixel);
         }
         PutRow(FinePlace(first, y), end - first);
@@ -1022,7 +1075,7 @@ static void RunCommand(void)
  * The commands of the fine picture wait in sFineWords. Then each band runs all of them, and it draws only its lines.
  * The bands do not write in the VRAM, so they can run at the same time.
  */
-#define FINE_BANDS 8
+#define FINE_BANDS 16
 #define FINE_WORDS_MAX 0x40000
 
 static GpuRunner sRunner;
@@ -1292,17 +1345,76 @@ void Gpu_GetKeptSides(unsigned short pixels[GPU_KEPT_LINES][2 * GPU_SIDE_MAX])
 }
 
 #ifdef GPU_HAS_FINE_PICTURE
-static void ClearBand(int band)
+static size_t FineBytes(int lines)
 {
-    SetBand(band);
-    memset(gGpuFine[(sBandTop - sFineLine) * GPU_FINE], 0, (size_t)(sBandEnd - sBandTop) * GPU_FINE * sizeof(gGpuFine[0]));
+    return (size_t)(lines * sScale) * (size_t)(GPU_FINE_COLUMNS * sScale) * sizeof(*sFine[0]);
 }
 
-void Gpu_StartFine(int line)
+void Gpu_SetFineScale(int scale)
+{
+    int i, x;
+
+    if (scale < 1 || scale > GPU_SCALE_MAX) {
+        Platform_Stop("The picture cannot have %d pixels for each pixel of the PS1. The most is %d.", scale, GPU_SCALE_MAX);
+    }
+    if (scale == sScale && sFine[0] != NULL) {
+        return;
+    }
+    sScale = scale;
+    for (i = 0; i < GPU_FINE_BUFFERS; i++) {
+        free(sFine[i]);
+        sFine[i] = calloc(1, FineBytes(GPU_PICTURE_HEIGHT));
+        if (sFine[i] == NULL) {
+            Platform_Stop("There is not sufficient memory for a picture of %d times the size.", scale);
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        for (x = 0; x < FINE_COLUMNS_MAX + 4 * GPU_SCALE_MAX; x++) {
+            sDitherRows[i][x] = kDither[i][x / scale & 3];
+        }
+    }
+}
+
+static int sStartsFrom;
+
+static void StartBand(int band)
+{
+    int x, y;
+
+    SetBand(band);
+    if (sStartsFrom == GPU_FINE_BLACK) {
+        memset(FinePlace(-GPU_SIDE_MAX * sScale, sBandTop * sScale), 0, FineBytes(sBandEnd - sBandTop));
+        return;
+    }
+    if (sStartsFrom != GPU_FINE_VRAM) {
+        memcpy(FinePlace(-GPU_SIDE_MAX * sScale, sBandTop * sScale),
+               &sFine[sStartsFrom][FineBytes(sBandTop - sFineLine) / sizeof(*sFine[0])], FineBytes(sBandEnd - sBandTop));
+        return;
+    }
+    for (y = sBandTop; y < sBandEnd; y++) {
+        for (x = -GPU_SIDE_MAX; x < GPU_PICTURE_WIDTH + GPU_SIDE_MAX; x++) {
+            const unsigned short *side = gGpuSides[y & (GPU_VRAM_HEIGHT - 1)];
+
+            if (x >= 0 && x < GPU_PICTURE_WIDTH) {
+                FillFine(x, y, *VramPlace(x, y));
+            } else if (x < -sSides || x >= GPU_PICTURE_WIDTH + sSides) {
+                FillFine(x, y, 0);
+            } else {
+                FillFine(x, y, side[x < 0 ? x + sSides : x - GPU_PICTURE_WIDTH + sSides]);
+            }
+        }
+    }
+}
+
+void Gpu_StartFine(int line, int buffer, int from)
 {
     sIsFine = 1;
     sFineLine = line;
-    Gpu_Run(ClearBand, FINE_BANDS);
+    sFineBuffer = buffer;
+    sStartsFrom = from;
+    if (from != buffer) {
+        Gpu_Run(StartBand, FINE_BANDS);
+    }
 }
 
 void Gpu_EndFine(void)
@@ -1310,23 +1422,50 @@ void Gpu_EndFine(void)
     DrawFineWords();
     sIsFine = 0;
 }
+
+const unsigned short *Gpu_FineRow(int row)
+{
+    return &sFine[sFineBuffer][(size_t)row * (size_t)(GPU_FINE_COLUMNS * sScale)];
+}
+
+int Gpu_FineScale(void)
+{
+    return sScale;
+}
 #endif
+
+static void MixPixel(unsigned short *place, unsigned int other, double part)
+{
+    unsigned int old = *place, pixel = old & 0x8000;
+    int shift;
+
+    for (shift = 0; shift < 15; shift += 5) {
+        double a = old >> shift & 0x1F, b = other >> shift & 0x1F;
+
+        pixel |= (unsigned int)(a + (b - a) * part + 0.5) << shift;
+    }
+    *place = (unsigned short)pixel;
+}
 
 void Gpu_MixColumn(int x, int y, int height, int from, double part)
 {
-    int move = Signed11(sOffset), line, shift;
+    int move, line, i;
 
+    if (sIsFine) {
+        DrawFineWords(); /* the column mixes with the pixels that the commands draw, and they can set the offset */
+    }
+    move = Signed11(sOffset);
     y += Signed11(sOffset >> 11);
-    for (line = y; line < y + height; line++) {
-        unsigned short *place = DrawPlace(x + move, line);
-        unsigned int old = *place, other = *DrawPlace(from + move, line), pixel = old & 0x8000;
-
-        for (shift = 0; shift < 15; shift += 5) {
-            double a = old >> shift & 0x1F, b = other >> shift & 0x1F;
-
-            pixel |= (unsigned int)(a + (b - a) * part + 0.5) << shift;
+    if (sIsFine) {
+        for (line = y * sScale; line < (y + height) * sScale; line++) {
+            for (i = 0; i < sScale && line >= sFineLine * sScale && line < (sFineLine + GPU_PICTURE_HEIGHT) * sScale; i++) {
+                MixPixel(FinePlace((x + move) * sScale + i, line), *FinePlace((from + move) * sScale + i, line), part);
+            }
         }
-        *place = (unsigned short)pixel;
+        return;
+    }
+    for (line = y; line < y + height; line++) {
+        MixPixel(DrawPlace(x + move, line), *DrawPlace(from + move, line), part);
     }
 }
 

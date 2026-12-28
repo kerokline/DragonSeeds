@@ -14,6 +14,7 @@
 #define Psx_ResetCallback render_Psx_ResetCallback
 #define Wide_Columns render_Wide_Columns
 #define Wide_SortStrip render_Wide_SortStrip
+#define Display_MakeFine render_Display_MakeFine
 #define Display_Read render_Display_Read
 #define Display_ReadWide render_Display_ReadWide
 #define Display_ReadFine render_Display_ReadFine
@@ -23,6 +24,8 @@
 #define Gpu_DrawMode render_Gpu_DrawMode
 #define Gpu_EndFine render_Gpu_EndFine
 #define Gpu_FinePlace render_Gpu_FinePlace
+#define Gpu_FineRow render_Gpu_FineRow
+#define Gpu_FineScale render_Gpu_FineScale
 #define Gpu_GetDisplay render_Gpu_GetDisplay
 #define Gpu_GetKeptSides render_Gpu_GetKeptSides
 #define Gpu_GetSettings render_Gpu_GetSettings
@@ -30,6 +33,7 @@
 #define Gpu_MixColumn render_Gpu_MixColumn
 #define Gpu_Read render_Gpu_Read
 #define Gpu_Run render_Gpu_Run
+#define Gpu_SetFineScale render_Gpu_SetFineScale
 #define Gpu_SetKeptSides render_Gpu_SetKeptSides
 #define Gpu_SetListener render_Gpu_SetListener
 #define Gpu_SetRunner render_Gpu_SetRunner
@@ -51,7 +55,9 @@
 #define Gs_SetSwapListener render_Gs_SetSwapListener
 #define Gte_ApplyMatrixLV render_Gte_ApplyMatrixLV
 #define Gte_Command render_Gte_Command
+#define Gte_FindParts render_Gte_FindParts
 #define Gte_Flag render_Gte_Flag
+#define Gte_ForgetParts render_Gte_ForgetParts
 #define Gte_LoadPoint render_Gte_LoadPoint
 #define Gte_MulMatrix render_Gte_MulMatrix
 #define Gte_Project render_Gte_Project
@@ -165,11 +171,12 @@
 #define Psx_rsin render_Psx_rsin
 #define StCdIntrFlag render_StCdIntrFlag
 #define gActiveBuffer render_gActiveBuffer
-#define gGpuFine render_gGpuFine
 #define gGpuSides render_gGpuSides
 #define gGpuVram render_gGpuVram
 #define gGs render_gGs
 #define gGteControl render_gGteControl
 #define gGteData render_gGteData
+#define gGteFinePlaces render_gGteFinePlaces
+#define gGteIsFine render_gGteIsFine
 
 #endif

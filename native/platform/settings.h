@@ -9,6 +9,7 @@
  *     disc.us = D:/Games/my disc.cue
  *     full-screen = no
  *     ratio = 16:9
+ *     resolution = 1
  *     smooth-battles = no
  *     whole-multiples = no
  *     filter = sharp
@@ -90,6 +91,7 @@ typedef struct {
     int full_screen;
     int ratio;           /* WIDE_4_3 and so on (wide_select.h) */
     int smooth_battles;  /* one more picture between two of the battles and some scenes (smooth_battle.h) */
+    int resolution;      /* the pixels for each pixel of the PS1, in the two directions: 1 to GPU_SCALE_MAX (gpu.h) */
     int whole_multiples; /* each pixel of the game has the same size on the screen */
     int filter;          /* FILTER_SHARP and so on */
     int crt[CRT_OPTIONS]; /* in the order of gSettingsCrtOptions */
@@ -103,6 +105,9 @@ typedef struct {
 void Settings_SetDefaults(Settings *settings);
 void Settings_SetDefaultControls(Settings *settings);
 void Settings_SetDefaultCrt(Settings *settings);
+
+/* "1" to "9" give the number, and all others give 0. */
+int Settings_ResolutionFromName(const char *name);
 
 /* Read the file of the folder HOME. With no file, the settings are the defaults. */
 void Settings_Load(Settings *settings, const char *home);

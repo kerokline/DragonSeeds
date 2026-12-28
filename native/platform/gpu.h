@@ -92,9 +92,12 @@ void Gpu_GetSettings(GpuSettings *settings);
 void Gpu_SetSettings(const GpuSettings *settings);
 
 /*
- * The fine picture: GPU_FINE pixels for each pixel of the PS1, in the two directions. After Gpu_StartFine, all drawing
- * commands draw in gGpuFine and not in the VRAM. The picture has 240 lines of the VRAM, from LINE. Its columns are
+ * The fine picture: 1 to GPU_SCALE_MAX pixels for each pixel of the PS1, in the two directions. After Gpu_StartFine, all
+ * drawing commands draw in it and not in the VRAM. The picture has 240 lines of the VRAM, from LINE. Its columns are
  * those of the left side (GPU_SIDE_MAX), of the picture and of the right side.
+ *
+ * There are three fine pictures. BUFFER is the one that the commands draw in. It starts black, or with the pixels of the
+ * VRAM and the sides, or with those of the fine picture FROM. If FROM is BUFFER, it keeps its pixels.
  *
  * The place in a command can then have a part of a pixel, in 1/32. The PS1 uses only 11 bits of each number, and the
  * other 5 are copies of the sign. Gpu_FinePlace changes these 5 bits, so a usual place has no part.
@@ -102,12 +105,15 @@ void Gpu_SetSettings(const GpuSettings *settings);
  *
  * Only the GPU of the renderer has it (GPU_HAS_FINE_PICTURE, in CMakeLists.txt). The GPU of the game has no Gpu_StartFine.
  */
-#define GPU_FINE 4
-#define GPU_FINE_COLUMNS ((GPU_PICTURE_WIDTH + 2 * GPU_SIDE_MAX) * GPU_FINE)
-#define GPU_FINE_LINES (GPU_PICTURE_HEIGHT * GPU_FINE)
-extern unsigned short gGpuFine[GPU_FINE_LINES][GPU_FINE_COLUMNS];
-void Gpu_StartFine(int line);
+#define GPU_SCALE_MAX 9 /* 240 lines are then 2160 lines, as on a screen of 4K */
+#define GPU_FINE_COLUMNS (GPU_PICTURE_WIDTH + 2 * GPU_SIDE_MAX) /* times the scale */
+#define GPU_FINE_BUFFERS 3
+enum { GPU_FINE_BLACK = -1, GPU_FINE_VRAM = -2 };
+void Gpu_SetFineScale(int scale); /* the fine pictures lose their pixels */
+int Gpu_FineScale(void);
+void Gpu_StartFine(int line, int buffer, int from);
 void Gpu_EndFine(void);
+const unsigned short *Gpu_FineRow(int row); /* of the last fine picture */
 unsigned int Gpu_FinePlace(double x, double y);
 
 /*

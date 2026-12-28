@@ -89,7 +89,8 @@ enum { ARENA_CLIP_FLOOR, ARENA_DRAW, ARENA_CALL_COUNT };                 /* the 
 typedef struct {
     unsigned int number; /* each record of a run has another one, and none has 0 */
     int isGood;          /* the game drew a battle or a smooth scene in this picture */
-    int isScene;         /* it is a scene, with a fine picture (gpu.h) */
+    int isScene;
+    int scale;           /* the pixels for each pixel of the PS1. With 1, the picture has the form of the PS1 (gpu.h) */
     int isCleared;       /* 0 in an evade: the game draws on an old picture */
     int isJp;
 

@@ -40,6 +40,8 @@ static int sEffect, sFighter, sPlaceAge;
 static const char *sOverlay; /* the overlay when the program made the picture */
 static GpuDisplay sShown; /* the display when the program made the picture */
 static int sFrames; /* the vertical blanks after the last picture of the game */
+static int sHasBetween, sScale = 1;
+static int sHasWhole[2]; /* the renderer draws the picture that the screen shows now, and the next one */
 
 /* ---- The record of a picture ---- */
 
@@ -81,6 +83,7 @@ void Smooth_Frame(int isCleared)
     }
     sNow->isGood = 1;
     sNow->isScene = 0;
+    sNow->scale = sScale;
     sNow->isCleared = isCleared;
     sNow->modelCount = 0;
     sNow->partCount = 0;
@@ -94,6 +97,7 @@ void Smooth_Scene(void)
     Smooth_Frame(1);
     if (sNow != NULL) {
         sNow->isScene = 1;
+        sNow->scale = sHasBetween && sScale < SMOOTH_SCENE_SCALE ? SMOOTH_SCENE_SCALE : sScale;
     }
 }
 
@@ -425,6 +429,8 @@ static void PictureDrawn(const GsOT *table)
     sShown = *Gpu_GetDisplay();
     sOverlay = Overlay_Current();
     Jobs_NextStep();
+    sHasWhole[0] = sHasWhole[1];
+    sHasWhole[1] = 0;
     if (sNow->isGood) {
         sNow->number = ++number;
         sNow->isJp = Version_IsJp();
@@ -434,8 +440,10 @@ static void PictureDrawn(const GsOT *table)
         KeepGpu();
         Ps1_GetRam(sNow->ram);
         count = !sBefore->isGood || sBefore->isScene != sNow->isScene ? 0 : sNow->isCleared ? 1 : JOB_PICTURES_MAX;
-        if (count != 0 || sNow->isScene) {
-            Jobs_Draw(sBefore, sNow, count, sNow->isScene);
+        count = sHasBetween ? count : 0;
+        sHasWhole[1] = sNow->scale > 1;
+        if (count != 0 || sHasWhole[1]) {
+            Jobs_Draw(sBefore, sNow, count, sHasWhole[1]);
         }
     }
     Jobs_Release(sBefore);
@@ -445,9 +453,11 @@ static void PictureDrawn(const GsOT *table)
 
 /* ---- The pictures ---- */
 
-void Smooth_Start(int hasThread)
+void Smooth_Start(int hasThread, int hasBetween, int scale)
 {
-    Jobs_Start(hasThread);
+    sHasBetween = hasBetween;
+    sScale = scale;
+    Jobs_Start(hasThread, hasBetween && scale < SMOOTH_SCENE_SCALE ? SMOOTH_SCENE_SCALE : scale);
     sBefore = Jobs_NewRecord();
     sNow = Jobs_NewRecord();
     Gs_SetDrawListeners(PictureStarts, PictureDrawn);
@@ -485,14 +495,36 @@ const DisplayPicture *Smooth_WholePicture(void)
     return IsShown() ? Jobs_WholePicture() : NULL;
 }
 
+/* If the renderer is late for more vertical blanks than this, the picture of the game comes back. */
+#define MOST_LATE 4
+
 const DisplayPicture *Smooth_Picture(void)
 {
+    static DisplayPicture last; /* with no pixels */
+    static int late;
     /* The picture of the game has the first vertical blank. The last one stays if the game is late. */
     int number = sFrames - 2, ready;
+    const DisplayPicture *picture;
 
     if (!IsShown()) {
+        last.number = 0;
         return NULL;
     }
     ready = Jobs_ReadyCount();
-    return number < 0 || ready == 0 ? Jobs_WholePicture() : Jobs_Picture(number < ready ? number : ready - 1);
+    picture = number < 0 || ready == 0 ? Jobs_WholePicture() : Jobs_Picture(number < ready ? number : ready - 1);
+    if (picture != NULL) {
+        last.width = picture->width;
+        last.height = picture->height;
+        last.scale = picture->scale;
+        last.number = picture->number;
+        late = 0;
+        return picture;
+    }
+    /* A picture with large pixels between two fine ones is worse than the last one again. */
+    if (sHasWhole[0] && last.number != 0 && last.scale > 1 && late < MOST_LATE) {
+        late++;
+        return &last;
+    }
+    last.number = 0;
+    return NULL;
 }

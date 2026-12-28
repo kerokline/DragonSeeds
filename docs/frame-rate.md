@@ -227,16 +227,16 @@ again, with the exact places. The second one shows the picture halfway to the ne
 `Gpu_FinePlace` puts the part of a pixel, in 1/32, in these 5 bits.
 
 **The special training has finer edges.** The program draws its dragon and its shot as models. In the fine picture, their
-edges have 4 times the detail of the PS1. The battles keep the resolution of the PS1.
+edges have 4 times the detail of the PS1. The battles do this only with a higher resolution ("The resolution", below).
 
 **The filters.** With the Sharp filter, the window shows all the pixels. The CRT and the Smooth filter make their look from
 the lines of the PS1. For them, the window makes a picture of 240 lines: each pixel is the mean of 16.
 
 **A late picture.** The renderer draws the halfway picture first, and then the picture N for the next step. If the
-picture N is not ready when the screen needs it, the screen shows the picture of the game until it is.
+picture N is not ready when the screen needs it, the screen shows the last fine picture again ("The resolution", below).
 
 **The threads.** The two pictures of a step have 32 times the pixels of one picture. The program keeps the commands, and up
-to 4 threads draw them in 8 bands (`native/platform/workers.h`). The result does not depend on the number of threads.
+to 16 threads draw them in 16 bands (`native/platform/workers.h`). Two cores stay free for the game and the system. The result does not depend on the number of threads.
 
 **The cost** of the two pictures of a step, on the computer of the owner (US disc, a debug build, three runs at the same
 time with a window that does not show, 2026-12-27). A step has 33 ms. The halfway picture must be ready in 16.7 ms:
@@ -268,6 +268,62 @@ No picture was late: 6,591 of 6,591 pictures N and 6,586 of 6,586 halfway pictur
 
 **Not done.** The other scenes of the game, for example the town and the menus, have no marks. The pictures of an animated
 texture change 30 times a second.
+
+## The resolution
+
+Status: a trial (2026-12-27), 1x by default, which is the picture as before. In the launcher, it is "Resolution", from 1x to 9x.
+The option is `--resolution 9`, and the setting is `resolution = 9`. 9 times 240 lines is 2,160 lines, the height of a 4K screen.
+
+**What it does.** The renderer draws the battles and the smooth scenes with that many times the width and the height. The
+game and its own picture do not change. The town, the menus and the movies stay at 1x: they have no record. It
+also works with no smooth battles. Then each step has only its whole picture. With the smooth battles, the scenes always have
+4x or more, because their slow parts need it.
+
+**The points have fractions.** The PS1 cuts each point to a full pixel. In the renderer, the GTE keeps the fraction of the last three points
+(`gte_model.h`), and `ScreenPlace` of `libgs_3d.c` puts it in the packet, as for the smooth scenes. The models and the floor of the
+arena use it. The effects do not. The test for the back of a triangle and the depth stay on whole numbers, as on the PS1.
+
+**The filters.** CRT and Smooth make a picture of 240 lines first. So with them, a high number gives only softer edges. Use Sharp to
+see it.
+
+**A late picture.** If a picture is not ready, the window shows the last fine picture again, for 4 vertical blanks at most.
+After that, it shows the picture of the game at 1x. An evade draws on its old pictures. If the
+program skipped one of them, it starts from the picture of the game, and the trails have large pixels until they go away.
+
+**The cost** on the computer of the owner (Ryzen 5 7600X, 6 cores, US disc, a debug build with `gpu.c` at `-O2`, no window, no other
+program, 2026-12-27). A step of the game has 33.3 ms for its two pictures:
+
+| Run | Size | One step, mean | One step, most | Steps of more than 33.3 ms |
+|---|---|---|---|---|
+| `demo-us.txt`, 16:9, 1x (only the halfway picture) | 426 x 240 | 3.4 ms | 6.2 ms | 0 of 1,012 |
+| `demo-us.txt`, 16:9, 2x | 852 x 480 | 4.9 ms | 9.6 ms | 0 of 1,014 |
+| `demo-us.txt`, 16:9, 4x | 1704 x 960 | 10.0 ms | 16.8 ms | 0 of 1,014 |
+| `demo-us.txt`, 16:9, 6x | 2556 x 1440 | 19.2 ms | 32.9 ms | 0 of 1,014 |
+| `demo-us.txt`, 4:3, 9x | 2880 x 2160 | 31.4 ms | 58.4 ms | 458 of 1,014 |
+| `demo-us.txt`, 16:9, 9x | 3834 x 2160 | 39.1 ms | 66.9 ms | 840 of 1,014 |
+| `demo-us.txt`, 21:9, 9x | 5040 x 2160 | 48.5 ms | 88.0 ms | 847 of 1,014 |
+| `story-us.txt`, 16:9, 9x | 3834 x 2160 | 34.1 ms | 64.0 ms | 332 of 501 |
+| `prologue-us.txt`, 16:9, 9x | 3834 x 2160 | 7.2 ms | 16.2 ms | 0 of 3,019 |
+| `training-us.txt`, 21:9, 9x | 5040 x 2160 | 9.2 ms | 33.5 ms | 1 of 2,461 |
+| `breeding-us.txt`, 21:9, 9x | 5040 x 2160 | 10.8 ms | 20.4 ms | 0 of 746 |
+
+So this processor draws the scenes at 9x in time, and the battles up to 6x. It cannot draw the battles at 9x with 60 pictures a second.
+The graphics card can ([`picture-pilots.md`](picture-pilots.md), "The graphics card").
+
+**In a window, at the real speed** (US demo battle, 16:9, the renderer on its own thread, 60 Hz): at 6x, the window got 2,025 fine pictures of
+2,028. At 9x it got only 483, and the battle changes between sharp and large pixels. So do not use 9x for battles with this processor.
+
+**The evidence** (`native/tests/resolution_test.py`, both discs, 2026-12-27; the demo battle at 3x and 9x, and an evade at 5x):
+
+- With 1x and with more, the memory of the game, the GPU words, the pictures, the sound calls and the times are the same.
+- Each picture of the battle has its fine pictures, with the correct size. Made small again, they are near to the picture of the game,
+  and they have no new dark lines.
+- With the renderer on its own thread, the pictures are the same.
+
+**The lines of the floor.** The first form of this had thin dark lines between the squares of the floor, which the PS1 does not show. A fine
+pixel is so near to the edge of a triangle that it can round to the texel after its part of the texture. So a fine triangle now shows
+only the texels of its own part (`TexelLimits`, `gpu.c`). `resolution_test.py` looks for such lines: before, 2.7 % of the pixels
+were too dark (US, before the evade), and now it is 0.1 % at most.
 
 ## Do before a change to the picture
 

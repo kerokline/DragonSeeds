@@ -28,6 +28,10 @@ Pilots A and B are two features, and neither needs the other. Pilot D is the str
 
 ## A. Sharper picture
 
+**Status: built for the battles and four scenes** (2026-12-27): A1 and way 1 of A2, in the renderer only, from 1x to 9x.
+[`frame-rate.md`](frame-rate.md), "The resolution", has the design, the times and the evidence. The text below is the plan as it was
+before. The points of the effects (way 2 of A2) have no fractions yet.
+
 ### What it can give
 
 | Part | At 2x |
@@ -303,7 +307,40 @@ What the card must copy from the PS1, at each level:
 The software model stays the reference on each computer, and the fallback if the card cannot do the work. The pictures of
 two cards can differ in some pixels, so a test of the card needs limits and not the same bytes.
 
-SDL3 has a GPU interface, and the CRT filter uses it already. So no new library is necessary (**guess**, not tried for this).
+SDL3 has a GPU interface, and the CRT filter uses it already. So no new library is necessary.
+
+**A pilot of level 1** (2026-12-27, `tools/native/gpu_bench`). It takes the commands of the renderer from a run, draws them with the card,
+and compares each picture with the CPU. The game does not use it. The two interfaces use one shader source.
+
+The time for one picture at 9x, as mean and most, on the computer of the owner (US disc, 70 pictures: each fourth or eighth one of the
+capture). The card is an RTX 3060 Ti:
+
+| Capture | Size | CPU, 6 cores | Vulkan | Direct3D 12 | Pixels that differ, most |
+|---|---|---|---|---|---|
+| The demo battle | 5040 x 2160 | 20 / 35 ms | 0.63 / 1.24 ms | 0.69 / 1.32 ms | 0.14 % |
+| The story battle | 3834 x 2160 | 11 / 20 ms | 0.37 / 0.47 ms | 0.45 / 0.58 ms | 0.08 % |
+| The training | 5040 x 2160 | 2.6 / 6.8 ms | 0.38 / 0.48 ms | 0.41 / 0.54 ms | 0.01 % |
+| The row of tanks | 5040 x 2160 | 2.6 / 5.5 ms | 0.44 / 0.55 ms | 0.49 / 0.63 ms | 0.01 % |
+| The prologue | 2880 x 2160 | 1.7 / 5.5 ms | 0.28 / 0.32 ms | 0.33 / 0.40 ms | 0.02 % |
+
+- **The card is about 30 times as fast as the CPU in a battle.** The time has the copy of the whole VRAM to the card. Add 0.2 ms
+  on the CPU to make the triangles.
+- **Vulkan is 7 to 18 % faster than Direct3D 12.** That is less than 0.1 ms, so the choice is not about speed.
+- **The graphics part of the processor** (AMD Radeon) draws the demo battle at 9x in 10.5 ms (Vulkan) and 9.8 ms (Direct3D 12), and
+  in 16 ms and 15 ms at most.
+- **The pictures of the two interfaces have the same bytes** in the picture of the demo battle that was compared. The pixels that differ
+  from the CPU are lines of one pixel at the edges of texels.
+- **Not in the pilot:** lines, the mask bits, and the picture of an evade that stays on the card. None of the 70 pictures has a line or a mask bit.
+
+**OpenGL.** The GPU interface of SDL3 has Vulkan, Direct3D 12 and Metal, and no OpenGL. A drawing side for OpenGL needs its own code and
+its own shaders. SDL can use OpenGL to show a finished picture, and that is a different job.
+
+**To show a finished picture.** Now the CPU draws, and SDL copies the picture to the card. The time of this copy with a picture of
+3834 x 2160 in a window (US demo battle, as the mean): Direct3D 11, the default on Windows, 1.3 ms, Direct3D 12 2.7 ms, OpenGL 7.7 ms and
+Vulkan 22 ms. The last one can contain a wait for the screen (not measured apart). A renderer on the card has no such copy.
+
+**Proposed next step:** a renderer on the card for the game, with Vulkan and Direct3D 12 as one choice, "Automatic" by default. The CPU renderer
+stays as the reference and the fallback.
 
 ## The order of the pilots
 

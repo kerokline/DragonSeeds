@@ -14,6 +14,7 @@
  * A picture between two others starts from the same old picture as N, so the trails stay as they are.
  *
  * A scene with SMOOTH_SCENE has fine pictures (Gpu_StartFine), because its parts move by a pixel or less in one step.
+ * The player can also select fine pictures for all of this (the resolution in settings.h).
  * The renderer draws such a picture for the first vertical blank too, in place of the one of the game.
  *
  * The game does not see this: smooth_battle.c only copies its objects to a record (frame_record.h), and the
@@ -22,14 +23,20 @@
 #include "display.h"
 
 /* Make the pictures. With no call, the program makes none. Call it before the game starts. With HAS_THREAD, the
-   renderer has its own thread, and the game does not wait for it (picture_jobs.h). */
-void Smooth_Start(int hasThread);
+   renderer has its own thread, and the game does not wait for it (picture_jobs.h). With HAS_BETWEEN, it draws the
+   pictures between two others. With a SCALE of more than 1, the pictures of the battles and the scenes above have SCALE
+   pixels for each pixel of the PS1, in the two directions, also without HAS_BETWEEN. */
+void Smooth_Start(int hasThread, int hasBetween, int scale);
+
+/* The scale of a scene is at least this with HAS_BETWEEN. Its parts move by less than a pixel of the PS1. */
+#define SMOOTH_SCENE_SCALE 4
 
 /* A vertical blank comes. Call it before the window shows its picture. */
 void Smooth_NextFrame(void);
 
-/* The picture for this vertical blank in place of the one of the game, or null. It does not wait: if the renderer
-   is late, the picture of the game stays. */
+/* The picture for this vertical blank in place of the one of the game, or null. It does not wait. If the renderer is
+   late, the result has the number of the last picture and no pixels, so the window shows that one again. After some
+   vertical blanks, it is null. */
 const DisplayPicture *Smooth_Picture(void);
 
 /* The last pictures that the program made, if they are for the picture that the screen shows now. NUMBER is 0,
