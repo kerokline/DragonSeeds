@@ -103,7 +103,7 @@ typedef struct {
     int smooth_battles;  /* one more picture between two of the battles and some scenes (smooth_battle.h) */
     int resolution;      /* the pixels for each pixel of the PS1, in the two directions: 1 to GPU_SCALE_MAX (gpu.h) */
     Graphics graphics;
-    int whole_multiples; /* each pixel of the game has the same size on the screen */
+    int whole_multiples; /* each pixel of the game has the same size on the screen (window_drag.h) */
     int filter;          /* FILTER_SHARP and so on */
     int crt[CRT_OPTIONS]; /* in the order of gSettingsCrtOptions */
     int crt_mask;        /* CRT_MASK_OFF and so on */

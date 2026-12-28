@@ -6,6 +6,9 @@
  *   window-test wide 16:9 the picture with more columns at each side, or 16:10, or 21:9
  *   window-test whole     the picture with only whole multiples
  *   window-test full      the picture with the full height of the window
+ *   window-test drag      the rule for the size of the window during a drag (window_drag.h)
+ *   window-test drag-steps    Windows only: a real window gets the message of a drag, with only whole multiples
+ *   window-test drag-shape    the same without them
  *   window-test smooth    the picture with the smooth filter
  *   window-test crt       the CRT filter. The exit code is 77 if this computer cannot use it
  *   window-test crt-options  the same, with other options of the filter
@@ -33,6 +36,11 @@
 #include "settings.h"
 #include "wide_select.h"
 #include "window.h"
+#include "window_drag.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 static int sErrors;
 
@@ -214,6 +222,8 @@ static void CheckPlace(int whole, int x, int y, int w, int h)
     SDL_FRect place = { 0, 0, 0, 0 };
 
     CheckPicture();
+    /* As a host that does not keep the shape: a full screen, or a window that fills a half of the screen. */
+    SDL_SetWindowAspectRatio(windows[0], 0, 0);
     Check("the window has another size", SDL_SetWindowSize(windows[0], 1000, 700) && SDL_SyncWindow(windows[0]), 1);
     Window_NextFrame();
     Check("SDL gives the place", SDL_GetRenderLogicalPresentationRect(SDL_GetRenderer(windows[0]), &place), 1);
@@ -233,6 +243,78 @@ static void SendEvent(Uint32 type)
     event.type = type;
     SDL_PushEvent(&event);
 }
+
+/* The player drags the EDGES of a window until its inner part is PLACE. The screen has room for 1900 x 1000. */
+static void CheckDrag(const char *name, const DragPicture *picture, int edges, SDL_Rect place, SDL_Rect must)
+{
+    Drag_Rule(picture, edges, 1900, 1000, &place);
+    printf("%s: %d x %d at %d, %d\n", name, place.w, place.h, place.x, place.y);
+    Check(name, SDL_RectsEqual(&place, &must), 1);
+}
+
+static void CheckDragRule(void)
+{
+    static const DragPicture whole = { 320, 240, 1 }, wholeWide = { 560, 240, 1 };
+    static const DragPicture free = { 320, 240, 0 }, freeWide = { 426, 240, 0 };
+    const int corner = DRAG_BOTTOM | DRAG_RIGHT;
+
+#define AT(...) (SDL_Rect){ __VA_ARGS__ }
+    CheckDrag("before the middle of two steps", &whole, DRAG_BOTTOM, AT(100, 100, 640, 599), AT(100, 100, 640, 480));
+    CheckDrag("the middle of two steps", &whole, DRAG_BOTTOM, AT(100, 100, 640, 600), AT(100, 100, 960, 720));
+    CheckDrag("a side uses the width", &whole, DRAG_RIGHT, AT(100, 100, 900, 480), AT(100, 100, 960, 720));
+    CheckDrag("the right edge stays", &whole, DRAG_LEFT, AT(100, 100, 900, 480), AT(40, 100, 960, 720));
+    CheckDrag("the other corner stays", &whole, DRAG_TOP | DRAG_LEFT, AT(100, 100, 700, 500), AT(160, 120, 640, 480));
+    CheckDrag("the smallest step", &whole, corner, AT(100, 100, 50, 20), AT(100, 100, 320, 240));
+    CheckDrag("the height of the screen", &whole, DRAG_BOTTOM, AT(100, 100, 1280, 1090), AT(100, 100, 1280, 960));
+    CheckDrag("the width of the screen", &wholeWide, DRAG_BOTTOM, AT(100, 100, 1680, 960), AT(100, 100, 1680, 720));
+    CheckDrag("the shape from the height", &free, DRAG_BOTTOM, AT(100, 100, 640, 600), AT(100, 100, 800, 600));
+    CheckDrag("the shape from the width", &free, DRAG_LEFT, AT(100, 100, 1000, 480), AT(100, 100, 1000, 750));
+    CheckDrag("the wide shape", &freeWide, corner, AT(100, 100, 900, 480), AT(100, 100, 852, 480));
+    CheckDrag("the smallest size", &free, DRAG_RIGHT, AT(100, 100, 9, 480), AT(100, 100, 320, 240));
+    CheckDrag("the shape on the screen", &freeWide, DRAG_RIGHT, AT(100, 100, 1890, 480), AT(100, 100, 1775, 1000));
+#undef AT
+}
+
+#ifdef _WIN32
+/* Windows asks the window for the inner size W x H, as it does while the player drags the lower right corner. */
+static void CheckMessage(int w, int h, int mustWidth, int mustHeight)
+{
+    SDL_Window **windows = SDL_GetWindows(NULL);
+    HWND window = SDL_GetPointerProperty(SDL_GetWindowProperties(windows[0]), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+    RECT area, inner;
+    int frameWidth, frameHeight;
+
+    SDL_free(windows);
+    if (window == NULL) {
+        printf("ERROR: this is not a window of Windows.\n");
+        exit(1);
+    }
+    GetWindowRect(window, &area);
+    GetClientRect(window, &inner);
+    frameWidth = (area.right - area.left) - inner.right;
+    frameHeight = (area.bottom - area.top) - inner.bottom;
+    area.right = area.left + w + frameWidth;
+    area.bottom = area.top + h + frameHeight;
+    Check("the answer to the message", (unsigned int)SendMessageW(window, WM_SIZING, WMSZ_BOTTOMRIGHT, (LPARAM)&area), TRUE);
+    SetWindowPos(window, NULL, area.left, area.top, area.right - area.left, area.bottom - area.top,
+                 SWP_NOZORDER | SWP_NOACTIVATE);
+    Window_NextFrame();
+    GetClientRect(window, &inner);
+    printf("a drag to %d x %d gives %ld x %ld.\n", w, h, inner.right, inner.bottom);
+    Check("the width after the drag", (unsigned int)inner.right, (unsigned int)mustWidth);
+    Check("the height after the drag", (unsigned int)inner.bottom, (unsigned int)mustHeight);
+}
+
+static void CheckDragMessage(int isWhole)
+{
+    CheckMessage(700, 500, isWhole ? 640 : 667, isWhole ? 480 : 500);
+    CheckMessage(400, 300, isWhole ? 320 : 400, isWhole ? 240 : 300);
+    SendEvent(SDL_EVENT_RENDER_DEVICE_LOST); /* SDL can make the window again for the new renderer */
+    Window_NextFrame();
+    Window_NextFrame();
+    CheckMessage(700, 500, isWhole ? 640 : 667, isWhole ? 480 : 500);
+}
+#endif
 
 /* The first pixel at the right of the edge between red and blue, in a window with a whole multiple. */
 static void CheckFilter(int isSmooth)
@@ -706,9 +788,29 @@ int main(int argc, char **argv)
         return TestCard(argv[1], argv[2]);
     }
     if (argc != 2 && ratio < 0) {
-        printf("Usage: window-test state | wide RATIO | whole | full | smooth | card vulkan | crt | crt-options | no-crt | controls | stop | close\n");
+        printf("Usage: window-test state | wide RATIO | whole | full | drag | smooth | card vulkan | crt | crt-options | no-crt | controls | stop | close\n");
         return 2;
     }
+    if (strcmp(argv[1], "drag") == 0) {
+        CheckDragRule();
+        printf("%d errors.\n", sErrors);
+        return sErrors != 0;
+    }
+#ifdef _WIN32
+    if (strcmp(argv[1], "drag-steps") == 0 || strcmp(argv[1], "drag-shape") == 0) {
+        static Settings settings;
+
+        Settings_SetDefaults(&settings);
+        settings.whole_multiples = strcmp(argv[1], "drag-steps") == 0;
+        Window_UseSettings(&settings);
+        SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "windows");
+        SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
+        Window_Open(0);
+        CheckDragMessage(settings.whole_multiples);
+        printf("%d errors.\n", sErrors);
+        return sErrors != 0;
+    }
+#endif
     isCrt = strcmp(argv[1], "crt") == 0 || strcmp(argv[1], "crt-options") == 0;
     SDL_SetMainReady();
     /* The driver "offscreen" has no screen too, but it can use the graphics device. */

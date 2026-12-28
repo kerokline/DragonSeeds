@@ -111,6 +111,7 @@ the result in the doc it belongs to.
    - **The wide picture** ([`widescreen.md`](widescreen.md)): the battles have 16:10, 16:9 and 21:9, and the
      launcher selects the ratio and whole multiples. Next: a person plays some battles with each ratio, also in
      arena 2. The health bars and the clock stay in the center (owner, 2026-12-26).
+     A drag of the window keeps the shape of the picture, or goes in whole multiples. The owner tries it by hand.
      In the scenes of the town, the persons, menus and texts go to the edges. The owner looks at them.
      An idea for later: longer rows for the JP dialogue, with marks that a tokenizer makes offline.
    - Declarations still disagree between files: 91 of 532 shared functions

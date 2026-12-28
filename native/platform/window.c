@@ -22,6 +22,7 @@
 #include "sound.h"
 #include "spu.h"
 #include "window.h"
+#include "window_drag.h"
 
 #define TITLE "Dragon Seeds"
 
@@ -194,6 +195,14 @@ static void SetPictureSize(void)
           "set the size of the picture");
 }
 
+/* SDL can make the window again for a renderer, so call this after each OpenRenderer. */
+static void UseDrag(void)
+{
+    const DragPicture picture = { ScreenWidth(), SCREEN_LINES, sSettings.whole_multiples };
+
+    Drag_Use(sWindow, &picture);
+}
+
 /* The CRT filter needs its own renderer. With no such renderer, the game still runs. The renderer has the device that
    draws the fine pictures, so these pictures stay on the graphics card. */
 static bool OpenRenderer(void)
@@ -312,6 +321,7 @@ void Window_Open(int hasControllers)
                                SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY |
                                    (sSettings.full_screen ? SDL_WINDOW_FULLSCREEN : 0));
     Check(sWindow != NULL && OpenRenderer(), "open the window");
+    UseDrag();
     SDL_ShowWindow(sWindow);
     SetPictureSize();
     Platform_SetStopFunction(ShowStop);
@@ -344,6 +354,7 @@ static void ReplaceRenderer(void)
     Crt_Close();
     SDL_DestroyRenderer(sRenderer);
     Check(OpenRenderer(), "use the graphics device again");
+    UseDrag();
     SetPictureSize();
 }
 
