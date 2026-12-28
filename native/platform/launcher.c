@@ -64,7 +64,18 @@ static double sChildPart;
 /* The disc that the preparation checks. The settings get it only if it is correct. */
 static char sNewDisc[SETTINGS_PATH_ROOM];
 static int sPlayAfter;
-static int sIsGallery; /* the player started the gallery, and not the game */
+/* What the player started. All are the same program with the same game data. */
+typedef enum { STARTS_GAME, STARTS_GALLERY, STARTS_JUKEBOX } Start;
+static Start sStart;
+static const struct {
+    const char *button; /* the name of its button on the title page */
+    const char *option;
+    const char *title, *name; /* for a stop */
+} sStarts[] = {
+    { "Play", NULL, "The game stopped", "game" },
+    { "Gallery", "--gallery-view", "The gallery stopped", "gallery" },
+    { "Jukebox", "--jukebox", "The jukebox stopped", "jukebox" },
+};
 static int sKeepsGame; /* a check of a disc in the list does not change the game to play */
 static int sIsMissing[DISC_VERSION_COUNT]; /* the disc file was not there when the page Data opened */
 static Page sPrepareBack;
@@ -330,14 +341,14 @@ static void StartPrepare(const char *disc, int playAfter, Page back)
     Open(PAGE_PREPARE, NULL);
 }
 
-/* The game, or the gallery (sIsGallery): both are the same program with the same game data. */
+/* The game, the gallery or the jukebox (sStart). */
 static void StartGame(void)
 {
     const char *game = gDiscVersions[sGame].name;
     const char *window[MOST_ARGUMENTS] = { OwnPath(), "--home", sHome, "--game", game, "--window",
-                                           sIsGallery ? "--gallery-view" : NULL, NULL };
+                                           sStarts[sStart].option, NULL };
     const char *check[MOST_ARGUMENTS] = { OwnPath(), "--home", sHome, "--game", game, "--frames", GAME_CHECK_FRAMES,
-                                          sIsGallery ? "--gallery-view" : NULL, NULL };
+                                          sStarts[sStart].option, NULL };
 
     sNote[0] = 0;
     StartChild(sSteps != NULL ? check : window, 1);
@@ -382,13 +393,13 @@ static void PrepareEnded(int code)
 
 static void GameEnded(int code)
 {
-    if (code == 0 && !sIsGallery) {
+    if (code == 0 && sStart == STARTS_GAME) {
         sEnd = 1;
         return;
     }
     Ui_Show(1);
     if (code == 0) {
-        Open(PAGE_TITLE, "Gallery");
+        Open(PAGE_TITLE, sStarts[sStart].button);
         return;
     }
     if (code == HOME_EXIT_NOT_READY && !sPlayAfter) {
@@ -405,10 +416,10 @@ static void GameEnded(int code)
     }
     if (sChildMessage[0] == 0) {
         Set(sChildMessage, sizeof sChildMessage,
-            "The %s ended with an error, and it gave no cause. The exit code is 0x%X.", sIsGallery ? "gallery" : "game",
+            "The %s ended with an error, and it gave no cause. The exit code is 0x%X.", sStarts[sStart].name,
             (unsigned int)code);
     }
-    ShowMessage(sIsGallery ? "The gallery stopped" : "The game stopped", sChildMessage, 0, PAGE_TITLE);
+    ShowMessage(sStarts[sStart].title, sChildMessage, 0, PAGE_TITLE);
 }
 
 /* --------------------------------------------------------------- the pages */
@@ -528,15 +539,17 @@ static void TitlePage(void)
     static const UiColor bright = { 255, 240, 176 }, deep = { 232, 104, 52 };
     const int w = 124, x = (UI_WIDTH - w) / 2;
     const char *disc = GameDisc();
-    int y = 126, hasDisc = sGame != SETTINGS_NONE || disc[0] != 0;
-    int play, gallery;
+    int hasDisc = sGame != SETTINGS_NONE || disc[0] != 0;
+    int y = hasDisc ? 107 : 126; /* the last button has the same place */
+    int play, gallery, jukebox;
 
     DrawScene();
     Ui_Banner(36, 4, "DRAGON SEEDS", bright, deep);
     play = Ui_Button("Play", hasDisc ? "Play" : "Select your disc", x, y, w);
     gallery = hasDisc && Ui_Button("Gallery", "Gallery", x, y += 19, w);
-    if (play || gallery) {
-        sIsGallery = gallery;
+    jukebox = hasDisc && Ui_Button("Jukebox", "Jukebox", x, y += 19, w);
+    if (play || gallery || jukebox) {
+        sStart = gallery ? STARTS_GALLERY : jukebox ? STARTS_JUKEBOX : STARTS_GAME;
         if (!hasDisc) {
             Ui_PickDisc();
         } else if (sGame == SETTINGS_NONE) { /* the settings of an older version, and no game data */

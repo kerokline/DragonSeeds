@@ -13,6 +13,7 @@
  *     cache/shared/files/      the game files that the two discs have
  *     saves/                   the saves of the player, one file for each (card_file.h)
  *     settings.txt             the settings of the player (settings.h)
+ *     track-names.txt          the names that the player gave to the music (tracks.h)
  *
  * The program can make all of cache/ again from the disc, so no backup needs it. The names agree
  * with the guide of RecompLauncher: that launcher gives its folder in RECOMPLAUNCHER_DATA.

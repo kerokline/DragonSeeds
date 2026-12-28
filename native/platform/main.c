@@ -19,6 +19,7 @@
 #include "gpu.h"
 #include "home.h"
 #include "input_file.h"
+#include "jukebox.h"
 #include "launcher.h"
 #include "libpad.h"
 #include "media_file.h"
@@ -43,12 +44,14 @@ static const struct {
     const GameSet *game;
     void (*start)(void);
     const GalleryGame *gallery;
+    const JukeboxGame *jukebox;
 } sGames[DISC_VERSION_COUNT] = {
-    { &gGame_us, us_Game_Main, &us_gGallery },
-    { &gGame_jp, jp_Game_Main, &jp_gGallery },
+    { &gGame_us, us_Game_Main, &us_gGallery, &us_gJukebox },
+    { &gGame_jp, jp_Game_Main, &jp_gGallery, &jp_gJukebox },
 };
 static void (*sStart)(void);
 static const GalleryGame *sGallery;
+static const JukeboxGame *sJukebox;
 
 /* The result is 0 if there is no such disc. */
 static int SelectGame(const char *disc)
@@ -63,6 +66,7 @@ static int SelectGame(const char *disc)
             gGame = sGames[i].game;
             sStart = sGames[i].start;
             sGallery = sGames[i].gallery;
+            sJukebox = sGames[i].jukebox;
             return 1;
         }
     }
@@ -169,6 +173,10 @@ static void PrintHelp(FILE *out)
             "dragon-seeds --home HOME [--game us|jp] --gallery-view --window\n"
             "    Show the dragons in a window. The buttons select the family, the form and the movement, and they\n"
             "    turn the dragon. Escape closes the window. For a check, give --input or --frames.\n"
+            "dragon-seeds --home HOME [--game us|jp] --jukebox --window\n"
+            "    Play the music of the game in a window. The buttons select a track and play it. You can give each\n"
+            "    track a name. The names are in the file track-names.txt in HOME. Escape closes the window. For a\n"
+            "    check, give --input or --frames.\n"
             "dragon-seeds --check-data FOLDER --check-disc us|jp --out OUTPUT\n"
             "    Load the data files in FOLDER, and write the objects of the program to\n"
             "    OUTPUT. nativedata.py check uses this option. The game does not start.\n"
@@ -200,6 +208,7 @@ static PassRange sPictureRange; /* its step is 0 without --picture-passes */
 static int sHasWindow;
 static int sHasInput;
 static int sHasGalleryView;
+static int sHasJukebox;
 
 /* PICTURE is null for the picture of the game. */
 static void WritePicture(const DisplayPicture *picture, const char *path)
@@ -207,7 +216,7 @@ static void WritePicture(const DisplayPicture *picture, const char *path)
     static DisplayPicture game;
 
     if (picture == NULL) {
-        picture = Gallery_Picture();
+        picture = sHasJukebox ? Jukebox_Picture() : Gallery_Picture();
     }
     if (picture == NULL) {
         Display_ReadWide(&game, Wide_PictureColumns());
@@ -386,6 +395,10 @@ int main(int argc, char **argv)
             sHasGalleryView = 1;
             continue;
         }
+        if (equal == NULL && strcmp(argv[i], "--jukebox") == 0) {
+            sHasJukebox = 1;
+            continue;
+        }
         if (equal == NULL && strcmp(argv[i], "--prepare") == 0) {
             prepare = 1;
             continue;
@@ -401,6 +414,12 @@ int main(int argc, char **argv)
     if (sHasGalleryView && (gallery != NULL || dump != NULL || prepare || steps != NULL || check != NULL ||
                             (!sHasWindow && input == NULL && frames == NULL))) {
         fputs("Use --gallery-view with --window, --input or --frames.\n\n", stderr);
+        PrintHelp(stderr);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (sHasJukebox && (sHasGalleryView || gallery != NULL || dump != NULL || prepare || steps != NULL || check != NULL ||
+                        data != NULL || (!sHasWindow && input == NULL && frames == NULL))) {
+        fputs("Use --jukebox with --home, and with --window, --input or --frames.\n\n", stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
@@ -535,7 +554,7 @@ int main(int argc, char **argv)
             Rules_Select(settings.rules);
         }
         /* Only a player gets the wide picture of the settings. A compare must ask for it. */
-        if (input == NULL && sHasWindow && !sHasGalleryView) {
+        if (input == NULL && sHasWindow && !sHasGalleryView && !sHasJukebox) {
             Wide_Select(settings.ratio);
         }
     }
@@ -555,7 +574,7 @@ int main(int argc, char **argv)
         return EXIT_WRONG_OPTIONS;
     }
     /* A compare must ask for the smooth battles, as for the wide picture. */
-    if (smooth != NULL ? strcmp(smooth, "yes") == 0 : sHasWindow && input == NULL && settings.smooth_battles && !sHasGalleryView) {
+    if (smooth != NULL ? strcmp(smooth, "yes") == 0 : sHasWindow && input == NULL && settings.smooth_battles && !sHasGalleryView && !sHasJukebox) {
         Smooth_Start();
         Window_SetPictureFunction(Smooth_Picture);
     }
@@ -632,8 +651,8 @@ int main(int argc, char **argv)
             CardFile_Insert(i, cards[i]);
         }
     }
-    /* The gallery has no saves, and many runs of it can use one home folder at the same time. */
-    if (home != NULL && cards[0] == NULL && gallery == NULL && !sHasGalleryView) {
+    /* The gallery and the jukebox have no saves, and many runs of them can use one home folder at the same time. */
+    if (home != NULL && cards[0] == NULL && gallery == NULL && !sHasGalleryView && !sHasJukebox) {
         CardFile_InsertFolder(0, Home_SavesFolder(home));
     }
     Data_Open(data);
@@ -641,6 +660,9 @@ int main(int argc, char **argv)
     Overlay_Start();
     if (sHasGalleryView) {
         Gallery_StartView(sGallery);
+    }
+    if (sHasJukebox) {
+        Jukebox_StartView(sJukebox, sGallery, home);
     }
     if (gallery != NULL) {
         Gallery_Start(sGallery, gallery, motion != NULL && strcmp(motion, "yes") == 0);

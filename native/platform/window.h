@@ -7,6 +7,8 @@
  * The settings of the player give the keys and the buttons (settings.h). F11 changes between the
  * window and the full screen.
  */
+#include <stddef.h>
+
 #include "display.h"
 #include "settings.h"
 
@@ -35,6 +37,16 @@ void Window_EndWithEscape(void);
 /* What the player presses for a button (the BUTTON_ bits of controller.h): the label of the button of the
    first controller of the host, or the name of the key if there is no controller. */
 const char *Window_ButtonLabel(unsigned int button);
+
+/*
+ * The player writes a text with the keyboard. TEXT has the text at the start, and it changes with each key. It
+ * takes ROOM bytes, and only the letters of the font (ASCII). The keys then do not press the buttons of the PS1.
+ * Enter ends the entry, and Escape cancels it. The result of Window_StartEntry is 0 if there is no window.
+ */
+typedef enum { WINDOW_ENTRY_WAITS, WINDOW_ENTRY_DONE, WINDOW_ENTRY_CANCELED } WindowEntry;
+int Window_StartEntry(char *text, size_t room);
+WindowEntry Window_Entry(void);
+void Window_StopEntry(void);
 
 /*
  * One vertical blank: show the picture, wait for the time of the next one, and read the

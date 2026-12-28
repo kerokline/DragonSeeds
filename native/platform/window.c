@@ -6,6 +6,7 @@
  */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL.h>
@@ -76,6 +77,9 @@ static Settings sSettings;
 static int sHasSettings;
 static const DisplayPicture *(*sPictureFunction)(void);
 static int sEndsWithEscape;
+static char *sEntry; /* the text that the player writes, or null */
+static size_t sEntryRoom;
+static WindowEntry sEntryState;
 
 static void Check(bool ok, const char *work)
 {
@@ -213,6 +217,30 @@ void Window_SetPictureFunction(const DisplayPicture *(*function)(void))
 void Window_EndWithEscape(void)
 {
     sEndsWithEscape = 1;
+}
+
+int Window_StartEntry(char *text, size_t room)
+{
+    if (sWindow == NULL) {
+        return 0;
+    }
+    Check(SDL_StartTextInput(sWindow), "read a text from the keyboard");
+    sEntry = text;
+    sEntryRoom = room;
+    sEntryState = WINDOW_ENTRY_WAITS;
+    sHeldKeys = 0;
+    return 1;
+}
+
+WindowEntry Window_Entry(void)
+{
+    return sEntryState;
+}
+
+void Window_StopEntry(void)
+{
+    SDL_StopTextInput(sWindow);
+    sEntry = NULL;
 }
 
 const char *Window_ButtonLabel(unsigned int button)
@@ -408,16 +436,54 @@ static void RemovePad(SDL_JoystickID id)
     }
 }
 
+/* The letters come in ReadText. */
+static void ReadEntryKey(const SDL_KeyboardEvent *key)
+{
+    size_t length = strlen(sEntry);
+
+    if (key->scancode == SDL_SCANCODE_BACKSPACE && length > 0) {
+        sEntry[length - 1] = 0;
+    } else if ((key->scancode == SDL_SCANCODE_RETURN || key->scancode == SDL_SCANCODE_KP_ENTER) && !key->repeat) {
+        sEntryState = WINDOW_ENTRY_DONE;
+    } else if (key->scancode == SDL_SCANCODE_ESCAPE && !key->repeat) {
+        sEntryState = WINDOW_ENTRY_CANCELED;
+    }
+}
+
+static void ReadText(const char *text)
+{
+    size_t length;
+
+    if (sEntry == NULL || sEntryState != WINDOW_ENTRY_WAITS) {
+        return;
+    }
+    for (length = strlen(sEntry); *text != 0 && length + 1 < sEntryRoom; text++) {
+        if (*text >= ' ' && *text <= '~') {
+            sEntry[length++] = *text;
+            sEntry[length] = 0;
+        }
+    }
+}
+
 static void ReadKey(const SDL_KeyboardEvent *key)
 {
     int i;
 
-    if (key->scancode == SDL_SCANCODE_ESCAPE && key->down && sEndsWithEscape) {
+    if (sEntry != NULL && key->down) {
+        if (sEntryState == WINDOW_ENTRY_WAITS) {
+            ReadEntryKey(key);
+        }
+        return;
+    }
+    if (key->scancode == SDL_SCANCODE_ESCAPE && key->down && !key->repeat && sEndsWithEscape) {
         exit(0);
     }
     if (key->scancode == SDL_SCANCODE_F11 && key->down && !key->repeat) {
         /* If the host has no full screen, the window stays as it is. */
         SDL_SetWindowFullscreen(sWindow, !(SDL_GetWindowFlags(sWindow) & SDL_WINDOW_FULLSCREEN));
+    }
+    if (key->repeat) {
+        return; /* a key that the player holds after an entry is not a button */
     }
     for (i = 0; i < SETTINGS_BUTTONS; i++) {
         if ((int)key->scancode == sSettings.keys[i]) {
@@ -439,6 +505,9 @@ static void ReadEvents(void)
         case SDL_EVENT_KEY_DOWN:
         case SDL_EVENT_KEY_UP:
             ReadKey(&event.key);
+            break;
+        case SDL_EVENT_TEXT_INPUT:
+            ReadText(event.text.text);
             break;
         case SDL_EVENT_WINDOW_FOCUS_LOST:
             sHeldKeys = 0;

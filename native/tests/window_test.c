@@ -10,6 +10,7 @@
  *   window-test crt       the CRT filter. The exit code is 77 if this computer cannot use it
  *   window-test crt-options  the same, with other options of the filter
  *   window-test no-crt    a computer that cannot use the CRT filter: the sharp picture
+ *   window-test entry     a text that the player writes with the keyboard
  *   window-test stop      Platform_Stop with a window: the message goes to stderr too
  *   window-test close     the program ends with the code 0 when the player closes the window
  */
@@ -425,6 +426,59 @@ static void CheckKeys(void)
     Check("port 1 after another window is in front", Held(0, 0), 0);
 }
 
+static void SendText(const char *text)
+{
+    SDL_Event event;
+
+    SDL_zero(event);
+    event.type = SDL_EVENT_TEXT_INPUT;
+    event.text.text = text;
+    SDL_PushEvent(&event);
+}
+
+static void CheckText(const char *name, const char *is, const char *must)
+{
+    if (strcmp(is, must) != 0) {
+        printf("ERROR: %s is \"%s\", and it must be \"%s\".\n", name, is, must);
+        sErrors++;
+    }
+}
+
+/* Z is the cross button, and X is the circle button. */
+static void CheckEntry(void)
+{
+    char text[8] = "Town";
+
+    Check("the entry starts", (unsigned int)Window_StartEntry(text, sizeof text), 1);
+    SendKey(SDL_SCANCODE_BACKSPACE, true);
+    SendKey(SDL_SCANCODE_BACKSPACE, false);
+    SendKey(SDL_SCANCODE_Z, true);
+    SendText("z\xC3\xA9!");
+    Window_NextFrame();
+    CheckText("the text", text, "Towz!");
+    Check("the buttons during the entry", Held(0, 0), 0);
+    SendText("123456");
+    Window_NextFrame();
+    CheckText("the full text", text, "Towz!12");
+    Check("the entry waits", Window_Entry(), WINDOW_ENTRY_WAITS);
+    SendKey(SDL_SCANCODE_RETURN, true);
+    SendText("x");
+    Window_NextFrame();
+    Check("the end with Enter", Window_Entry(), WINDOW_ENTRY_DONE);
+    CheckText("the text after the end", text, "Towz!12");
+    Window_StopEntry();
+    /* Escape cancels the entry, and it does not end the program. */
+    Window_EndWithEscape();
+    Window_StartEntry(text, sizeof text);
+    SendKey(SDL_SCANCODE_ESCAPE, true);
+    Window_NextFrame();
+    Check("the end with Escape", Window_Entry(), WINDOW_ENTRY_CANCELED);
+    Window_StopEntry();
+    SendKey(SDL_SCANCODE_X, true);
+    Window_NextFrame();
+    Check("a button after the entry", Held(0, 0), BUTTON_CIRCLE);
+}
+
 static void CheckControllers(void)
 {
     SDL_Joystick *first = AddController();
@@ -608,6 +662,10 @@ int main(int argc, char **argv)
     if (strcmp(argv[1], "controls") == 0) {
         CheckChangedControls();
         printf("%d errors.\n", sErrors);
+        return sErrors != 0;
+    }
+    if (strcmp(argv[1], "entry") == 0) {
+        CheckEntry();
         return sErrors != 0;
     }
     if (strcmp(argv[1], "stop") == 0) {

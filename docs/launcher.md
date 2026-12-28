@@ -13,7 +13,7 @@ folder and the preparation that it uses.
 |---|---|---|
 | Widgets | Our own, in C, on the renderer of SDL3. Not Dear ImGui. | No C++ and no new library. We write the text, the selection and the controller support ourselves. A list that scrolls does not exist yet, and a page for the saves needs one. |
 | Program | One program. `dragon-seeds` with no option opens the launcher. | The other options do not change, so the tests and the compares stay the same. |
-| Layout | A title page with Play, Gallery, Configure and Exit. All settings are behind Configure. | This is the form of the owner's BoF3 PC port. |
+| Layout | A title page with Play, Gallery, Jukebox, Configure and Exit. All settings are behind Configure. | This is the form of the owner's BoF3 PC port. |
 | Code of the BoF3 PC port | The owner permits a copy of parts of its launcher (`src/launcher/ui/`) here, under the MIT license. | **Nothing is copied up to now.** The port is C++ on Dear ImGui, so it was only read. Name each copied file in `NOTICE` if that changes. |
 
 The compare with the PS1 is not weaker: the launcher starts the same program with `--home` and
@@ -40,7 +40,7 @@ The compare with the PS1 is not weaker: the launcher starts the same program wit
 
 **Decided (owner, 2026-12-27).** The title page has the button "Gallery". It opens a live viewer of the dragons, and
 not a page of still pictures. The owner plans four entries for the title page: Play, Gallery, Jukebox and Settings.
-The jukebox is not made, and "Configure" keeps its name up to now.
+"Configure" keeps its name up to now.
 
 - **The game draws the dragons.** The launcher starts the program with `--gallery-view --window`. The main loop of
   the game runs, and the gallery is in the place of its modes (`gModeFuncs`). It uses the functions, the angle and
@@ -67,6 +67,53 @@ The jukebox is not made, and "Configure" keeps its name up to now.
 
 `--gallery FOLDER` writes each form to a picture file, and `tools/native/gallery.py` makes a GIF file of each idle
 animation. These files are game data. Keep them in a folder that git ignores.
+
+## The jukebox
+
+The title page has the button "Jukebox" (owner, 2026-12-27). It plays the music of the game, and the player can give
+each track a name.
+
+- **The game plays the music.** The launcher starts the program with `--jukebox --window`. The jukebox is in the place
+  of the modes of the game, as the gallery. It uses `Snd_LoadBgm`, `Snd_PlayXa` and the start of the sound of mode 1
+  (`jukebox_game.c`). No game C changed, and no overlay loads.
+- **The two discs have the same 25 tracks.** The files `SND/BGM/*`, `XA/ALL0.XA` and `XA/ALL1.XA` are the same.
+- **The jukebox does not open the saves.** Without a game, the button is not there.
+
+### Music and sound effects
+
+The disc has no mark on a single sound, but the form and the file tell them apart (measured 2026-12-27, US files):
+
+| Files | What they are | In the jukebox |
+|---|---|---|
+| `SND/BGM/`, 12 files | Songs: notes and instruments. Each one repeats | Yes, "Places" |
+| `XA/ALL0.XA`, 8 channels | The music of the battles, 249 to 386 seconds. Each one repeats | Yes, "Battles" |
+| `XA/ALL1.XA`, channels 0 to 4 | The prologue, the victory, the defeat, the ending and the draw. They play one time | Yes, "Scenes and results" |
+| `XA/ALL1.XA`, channels 5 to 7 | The same sound data as channel 0. The game does not play them | No |
+| `XA/ALL2.XA`, `XA/ALL3.XA`, 32 channels | Voices of about 2 seconds for the breeding (`800CE22C.c`) | No |
+| `SND/SE/` | The banks of the sound effects (`Snd_LoadSeBank`) | No |
+
+### The names
+
+The disc has no names for the tracks. The names in `tracks.c` are ours. They tell where the game plays a track, from
+the calls in `src/` and from `gBattleMusic` and `gVersusMusic`. They are not the titles of the composer.
+
+- Triangle changes the name of the selected track. The player writes it with the keyboard, in ASCII and with 35 letters
+  at most. An empty name brings our name back.
+- The names of the player are in `track-names.txt` of the home folder, one line for each: `bgm04 = My town song`. The
+  player can also change this file with a text editor. A wrong line stops the jukebox with its number.
+- To give all players a better name, change the table in `tracks.c`.
+
+| Button of the PS1 | What it does |
+|---|---|
+| Up, down | The track |
+| Left, right | The group |
+| Cross | Play the track from its start, or stop it |
+| Triangle | Change the name |
+| Circle | Back to the launcher |
+
+**Checked (2026-12-27).** Each of the 25 tracks plays for 15 seconds on the two discs, with sound in the WAV file. The
+defeat and the draw stop at their ends, and the music of the WDC starts again at its end. **Not checked:** the
+sound by ear, and the entry of a name with a real keyboard.
 
 ## The widgets
 
@@ -216,6 +263,8 @@ immediately. A line that is not correct stops the program with its number.
 - `us-launcher-game` and `jp-launcher-game` need the disc: they prepare the data and start the game.
 - `launcher-languages` needs the two discs: it prepares them, and it plays each game from the list.
 - The same tests open the gallery from the launcher, press its buttons, and write the files of one family.
+- They also open the jukebox, listen to a song and a stream, and read the file of the names.
+- `window-entry` checks the text that the player writes, and `tracks` checks the file of the names.
 - `window-controls` checks changed controls in the window of the game.
 
 To look at a page, use the step `shot FILE.png`.
@@ -234,7 +283,7 @@ window on Linux, the console on a Windows before 11 24H2, and a screen that is s
 
 ## Later
 
-- The jukebox on the title page, and the name "Settings" for "Configure" (idea of the owner, 2026-12-27).
+- The name "Settings" for "Configure" (idea of the owner, 2026-12-27).
 - `recomplauncher.json`, and a try with that launcher.
 - A page for the saves, and slot 2 of the memory card.
 - An icon for the program on Linux. The one for Windows is done ([`windows-build.md`](windows-build.md)).
