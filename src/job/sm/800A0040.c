@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void Snd_Unload(s32 arg0);
@@ -71,6 +72,7 @@ void TownMap_Run(void) {
     GsCOORDINATE2 *rec;
 
     WIDE_SCENE();
+    SMOOTH_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Snd_Unload(7);
         Snd_LoadSeBank(1, 2);

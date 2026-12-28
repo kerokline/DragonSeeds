@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void Snd_LoadBgm(s32 arg0);
@@ -85,6 +86,7 @@ void Wager_Run(void) {
     s32 *q;
 
     WIDE_SCENE();
+    SMOOTH_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Snd_LoadBgm(9);
         File_Load(gWagerPicturesFile, PS1_ADDR(0x80160000));
@@ -378,6 +380,8 @@ void Wager_Run(void) {
             gSprites[4].g = 0x80;
             gSprites[4].r = 0x80;
             gSprites[4].scalex = Menu_OpenScale(D_8010D230[3], 0);
+            SMOOTH_PLACE(2044, 0, 0);
+            SMOOTH_SPRITE(&gSprites[4], i, 0);
             GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
         }
         if (WG_UNPAUSED) {
@@ -508,6 +512,8 @@ void Wager_Run(void) {
             WAGER_LOST_SPRITE(i).g = 0x80;
             gSprites[4].r = 0x80;
             gSprites[4].scalex = Menu_OpenScale(D_8010D230[3], 0);
+            SMOOTH_PLACE(2044, 0, 0);
+            SMOOTH_SPRITE(&gSprites[4], i, 0);
             GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
         }
         if (WG_UNPAUSED) {
@@ -792,6 +798,8 @@ void Wager_Run(void) {
         Sprite_Set(4, 1, k * 0x40 + 0x280, 0, 0x1000000, 0x78, 0x28, 0x50, 0x80, 0, 0,
                       0x2C0, k + 0x1F3);
         gSprites[4].scalex = Menu_OpenScale(D_8010D230[3], 0);
+        SMOOTH_PLACE(2044, 0, 0);
+        SMOOTH_SPRITE(&gSprites[4], k, 0);
         GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
         if (WG_UNPAUSED) {
             if (D_8010D230[3] > 0) {

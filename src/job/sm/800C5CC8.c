@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* A name has NAME_LEN glyphs of GLYPH_W pixels. */
 #ifdef VERSION_JP
@@ -55,6 +56,8 @@ void Ending_DrawPoster(s32 arg0) {
     p.y2 = (s16)(gEndingPosterZoom + 0x40) - gEndingPosterZoom / 2;
     p.x3 = (s16)((gEndingPosterZoom + 0x80) * 0x90 / 128 - 0x48) - gEndingPosterZoom / 2;
     p.y3 = (s16)(gEndingPosterZoom + 0x40) - gEndingPosterZoom / 2;
+    SMOOTH_PLACE(2047, 0, -gEndingPosterZoom);
+    SMOOTH_POLY(0, 0);
     GsSortPoly(&p, &gOt3[gActiveBuffer], 0);
     if (gEndingPosterZoom != 0) {
         return;

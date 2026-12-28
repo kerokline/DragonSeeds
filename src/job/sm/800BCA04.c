@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
 
@@ -16,6 +17,7 @@ void Menu_DrawList(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     count = arg1;
 
     WIDE_ANCHOR(WIDE_LEFT);
+    SMOOTH_PLACE(2040, 0, last);
     for (i = 0; i < count; i++) {
         v = 0;
         if (i <= last) {
@@ -30,6 +32,7 @@ void Menu_DrawList(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         gSprites[2].v = arg0[2];
         gSprites[2].x = -0x8C;
         gSprites[2].y = i * 0x18 - 0x54;
+        SMOOTH_SPRITE(&gSprites[2], i * 2, 0);
         GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
         if (arg2 == i) {
             gSprites[3].cy = 0x1E7;
@@ -38,6 +41,7 @@ void Menu_DrawList(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
         gSprites[3].y = i * 0x18 - 0x54;
         gSprites[3].x = -0x90;
+        SMOOTH_SPRITE(&gSprites[3], i * 2 + 1, 0);
         GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
         arg0 += 4;
     }

@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* JP names have 8 glyphs, 12 pixels apart (US 12, 8 apart), and JP stops at
  * the first zero glyph. */
@@ -57,6 +58,7 @@ void WeaponShop_DrawStock(s32 arg0) {
     D_8010DAF8.x = p.x = gPanelBox.x + 0x28;
     p.v = (gShopGearKind & 1) * 32 + 0x60;
     WIDE_ANCHOR(WIDE_LEFT);
+    SMOOTH_SLIDE(2, gPanelBox.x, 0);
     GsSortFastSprite(&p, &gOt2[gActiveBuffer], 1);
     p.u = -0x10 - (gShopStockList & 1) * 16;
     if (gShopStockList == 0) {
@@ -106,10 +108,12 @@ void WeaponShop_DrawStock(s32 arg0) {
     WIDE_ANCHOR(WIDE_CENTER);
     gShopPictureSprite.x = r->x = Shop_SlidePos(arg0, 1, gShopSlideFrame, 0x28);
     WIDE_ANCHOR(WIDE_RIGHT);
+    SMOOTH_SLIDE(3, r->x, 0);
     GsSortFastSprite(&gShopPictureSprite, &gOt2[gActiveBuffer], 1);
     r->y = -0x48;
     r->h = 0x68;
     r->w = 0x68;
     GsSortBoxFill(r, &gOt3[gActiveBuffer], 0);
+    SMOOTH_SLIDE_END();
     WIDE_ANCHOR(WIDE_CENTER);
 }

@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void Snd_PlaySe(s32 arg0);
@@ -109,8 +110,10 @@ void WeaponShop_OldGear(void) {
         gPanelBox.h = 0x68;
         gPanelBox.w = 0x68;
         WIDE_ANCHOR(WIDE_LEFT);
+        SMOOTH_SLIDE(7, gPanelBox.x, 0);
         GsSortFastSprite(&gShopPictureSprite, &gOt2[gActiveBuffer], 1);
         GsSortBoxFill(&gPanelBox, &gOt2[gActiveBuffer], 1);
+        SMOOTH_SLIDE_END();
         WIDE_ANCHOR(WIDE_CENTER);
         if (gDlgTextDone != 0) {
             ok = Menu_DrawChoices(gChoiceCursor, 0, 2);

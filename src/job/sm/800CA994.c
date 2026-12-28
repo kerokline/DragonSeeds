@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void Text_DrawGlyph(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -37,6 +38,7 @@ void JunkShop_DrawGearOffer(void) {
         gPanelBox.y = i * 0x6C - 0x4C;
         gPanelBox.h = 0x68 - i * 0x58;
         gPanelBox.x = t - (s16)(i * 16 - 0x6C) - (s16)(off + 0xA0);
+        SMOOTH_SLIDE(4, t, 0);
         if (i != 0) {
             switch (gShopGearKind) {
             case 0:
@@ -74,5 +76,6 @@ void JunkShop_DrawGearOffer(void) {
         }
         GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 1);
     }
+    SMOOTH_SLIDE_END();
     WIDE_ANCHOR(WIDE_CENTER);
 }

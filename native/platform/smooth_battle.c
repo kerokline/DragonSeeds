@@ -37,6 +37,7 @@ static const u8 *sModelStart;
 static int sIsEffect;
 static int sEffect, sFighter, sPlaceAge;
 static int sIsGroup, sGroupX, sGroupY;
+static int sIsSlide, sSlide, sSlideX, sSlideY;
 
 static const char *sOverlay; /* the overlay when the program made the picture */
 static GpuDisplay sShown; /* the display when the program made the picture */
@@ -90,11 +91,15 @@ void Smooth_Frame(int isCleared)
     sNow->partCount = 0;
     sNow->arenaCallCount = 0;
     sRangeCount = 0;
+    sIsSlide = 0;
     KeepLibrary();
 }
 
 void Smooth_Scene(void)
 {
+    if (IsOn() && sNow->isScene) {
+        return; /* a function of the scene has the mark too, and the picture has parts now */
+    }
     Smooth_Frame(1);
     if (sNow != NULL) {
         sNow->isScene = 1;
@@ -190,6 +195,19 @@ void Smooth_Group(int x, int y)
     sGroupY = y;
 }
 
+void Smooth_Slide(int number, int x, int y)
+{
+    sIsSlide = 1;
+    sSlide = number;
+    sSlideX = x;
+    sSlideY = y;
+}
+
+void Smooth_SlideEnd(void)
+{
+    sIsSlide = 0;
+}
+
 void Smooth_Part(void *packet, int number, int age)
 {
     RecordPart *part;
@@ -212,8 +230,37 @@ void Smooth_Part(void *packet, int number, int age)
     part->isGroup = sIsGroup;
     part->groupX = sGroupX;
     part->groupY = sGroupY;
+    part->isSlide = 0;
     part->x = 0;
     part->y = 0;
+}
+
+/* The library makes a packet now. If it is on a panel and it has no mark, it is a part of the panel. */
+static void PacketComes(void)
+{
+    RecordPart *part;
+
+    if (!sIsSlide || !IsOn() || !sNow->isScene ||
+        (sNow->partCount != 0 && sPartPackets[sNow->partCount - 1] == (const void *)GsOUT_PACKET_P)) {
+        return;
+    }
+    Smooth_Part(NULL, 0, 0);
+    part = &sNow->parts[sNow->partCount - 1];
+    part->effect = sSlide;
+    part->fighter = 0;
+    part->placeAge = 0;
+    part->isGroup = 1;
+    part->isSlide = 1;
+    part->groupX = sSlideX;
+    part->groupY = sSlideY;
+}
+
+void Smooth_Box(int number, int age)
+{
+    if (IsOn()) {
+        Smooth_Part(NULL, number, age);
+        sNow->parts[sNow->partCount - 1].kind = SMOOTH_IS_BOX;
+    }
 }
 
 void Smooth_Sprite(const void *data, int number, int age, SmoothKind kind)
@@ -473,6 +520,7 @@ void Smooth_Start(int hasThread, int hasBetween, int scale, const GpuFineDrawer 
     sBefore = Jobs_NewRecord();
     sNow = Jobs_NewRecord();
     Gs_SetDrawListeners(PictureStarts, PictureDrawn);
+    Gs_SetPacketListener(PacketComes);
 }
 
 void Smooth_NextFrame(void)

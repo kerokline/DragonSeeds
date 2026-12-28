@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The test of the smooth scenes: the prologue, the two training games, the row of tanks and the forest (docs/frame-rate.md).
+"""The test of the smooth scenes: the prologue, the two training games, the row of tanks, the forest and the panels of the town (docs/frame-rate.md).
 
     python3 native/tests/smooth_scenes_test.py --version us --run prologue --program PROGRAM --disc CUE --out FOLDER
 
@@ -22,19 +22,23 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "native", "tests"))
+sys.path.insert(0, os.path.join(ROOT, "tools", "native"))
+import state  # noqa: E402
 from smooth_test import read_bmp  # noqa: E402
 
 FINE = 4
 RATIOS = ("4:3", "21:9")
 # Each run: the input, and the players of its cards (tools/native/card_make.py).
-RUNS = {"prologue": (), "training": (3,), "breeding": (4,), "forest": (8, 11)}
+RUNS = {"prologue": (), "training": (3,), "breeding": (4,), "forest": (8, 11), "shops": (3,), "home": (9,), "lab": ()}
 # The passes with pictures. Each range is in one scene, and parts move in all of it.
-# In the last one of the training, the shot of the special training flies.
+# In the last one of the training, the shot of the special training flies. In the shops, the stock of the weapon shop goes
+# out, and the items of the junk shop go out. In the home, the records go to the left. After that, the panels of the
+# tournament come. In the lab run, the two panels of the name of the player go out.
 PASSES = {
     "us": {"prologue": (400, 1000, 1700, 3000), "training": (1660, 2130, 4066), "breeding": (2200, 2300),
-           "forest": (722, 3809)},
+           "forest": (722, 3809), "shops": (2389, 4006), "home": (800, 1850), "lab": (2482,)},
     "jp": {"prologue": (400, 1000, 1700, 3000), "training": (1524, 1884, 3358), "breeding": (1960, 2200),
-           "forest": (732, 3369)},
+           "forest": (732, 3369), "shops": (2063, 2822), "home": (811, 2045), "lab": (3192,)},
 }
 COUNT = 8           # the passes of each range
 # In the forest, the host comes in from the right by 16 pixels in a pass. In the last range, the picture of its eyes comes
@@ -63,9 +67,44 @@ def host_steps(shown, ratio):
     return steps
 
 
+# gPacketAreas (docs/names-exe.md): the packets of the two frame buffers.
+PACKET_AREAS = {"us": 0x8005B2F8, "jp": 0x800657A0}
+PACKET_AREA_SIZE = 0x14820
+
+
+def memory_differences(one, other):
+    """The passes and the places where the memory of two runs is different.
+
+    The game does not write the last half of some texture words of a packet, and the GPU does not use it. The half has
+    an old value of the stack, which changes with the program (state.FREE_HALVES). Only these halves can be different."""
+    a, b, found = state.State(one, "nat"), state.State(other, "nat"), []
+    for number in state.passes(a, b):
+        if a.overlay != b.overlay or a.scratchpad != b.scratchpad:
+            found.append((number, "the overlay or the scratchpad"))
+        if a.memory == b.memory:
+            continue
+        start = PACKET_AREAS[a.disc] - state.RAM
+        tags = set()
+        for area in (start, start + PACKET_AREA_SIZE):
+            tags |= state.packet_tags(b.memory, area, area + PACKET_AREA_SIZE)[0]
+        for page in range(0, state.RAM_SIZE, state.PAGE):
+            if a.memory[page:page + state.PAGE] == b.memory[page:page + state.PAGE]:
+                continue
+            for at in range(page, page + state.PAGE, 4):
+                if a.memory[at:at + 4] != b.memory[at:at + 4] and (
+                        a.memory[at:at + 2] != b.memory[at:at + 2] or not state.is_free_half(b.memory, tags, at)):
+                    found.append((number, hex(state.RAM + at)))
+    for run in (a, b):
+        while run.number is not None and run.next():
+            found.append((run.number, "a pass of one run only"))
+        if not run.ended:
+            found.append((run.path, "no end"))
+    return found
+
+
 def frames(first):
     """The vertical blank to stop at. A pass has two of them, and a load has more."""
-    return str((first + COUNT) * 2 + 1500)
+    return str((first + COUNT) * 2 + 4000)
 
 
 def main():
@@ -123,7 +162,8 @@ def main():
     for ratio in RATIOS:
         print(run, ratio)
         off, on = (os.path.join(args.out, f"{ratio.replace(':', '-')}-{smooth}") for smooth in ("no", "yes"))
-        check("the memory of the game is the same", filecmp.cmp(off + ".state", on + ".state", False))
+        different = memory_differences(off + ".state", on + ".state")
+        check("the memory of the game is the same", not different, f"{different[:4]}")
         check("the GPU words, the pictures, the sound and the times are the same", filecmp.cmp(off + ".media", on + ".media", False))
         for first in all_first:
             on = paths[ratio, first]

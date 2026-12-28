@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 s32 Rng_Range(s32 arg0);
@@ -127,7 +128,9 @@ void Breed_NameDragon(void) {
         gNameEntryX = Shop_SlidePos(gBreedNameDone, 1, gLabSlideFrame, 0x140);
     }
     WIDE_ANCHOR(WIDE_LEFT);
+    SMOOTH_SLIDE(11, gBreedNamePanel.x, 0);
     GsSortSprite(&gBreedNamePanel, &gOt3[gActiveBuffer], 0);
+    SMOOTH_SLIDE_END();
     WIDE_ANCHOR(WIDE_CENTER);
     if (gNameEntryX == 0x140) {
         r = NameEntry_Update(1, 0xA0, 0x18, gBreedNamePanel.x + 0xAE, 0x88);

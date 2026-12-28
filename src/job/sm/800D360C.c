@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* A PsyQ POLY_FT4 (libgpu.h layout). */
 typedef struct {
@@ -30,6 +31,7 @@ s32 Shop_DrawMenu(Pos *arg0, s32 count, s32 sel, s32 lim) {
     s16 y;
 
     WIDE_ANCHOR(WIDE_LEFT);
+    SMOOTH_PLACE(2041, 0, lim);
     for (i = 0; i < count; i++) {
         SetPolyFT4(&p);
         SetSemiTrans(&p, 0);
@@ -78,6 +80,7 @@ s32 Shop_DrawMenu(Pos *arg0, s32 count, s32 sel, s32 lim) {
             p.x3 = -0x44;
             p.y3 = i * 24 - (0x4C - LIST_DY);
         }
+        SMOOTH_POLY(i * 2, 0);
         GsSortPoly(&p, &gOt3[gActiveBuffer], 0);
         p.u0 = 0;
         p.v0 = 0x20;
@@ -125,6 +128,7 @@ s32 Shop_DrawMenu(Pos *arg0, s32 count, s32 sel, s32 lim) {
         } else {
             p.clut = GetClut(0x380, 0x1E6);
         }
+        SMOOTH_POLY(i * 2 + 1, 0);
         GsSortPoly(&p, &gOt3[gActiveBuffer], 0);
     }
     WIDE_ANCHOR(WIDE_CENTER);

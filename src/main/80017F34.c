@@ -1389,17 +1389,20 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
         break;
     }
     WIDE_ANCHOR(WIDE_RIGHT);
+    SMOOTH_PLACE(2043, 0, 0);
     for (i = 0; i < n; i++) {
         Sprite_Set(5, 0, 0x2C0, 0x100, 0, 0xC8, i * 24 + 0xB0, 0x40, 0x18, 0, 0x70, 0x380, 0x1E9);
         gSprites[5].scaley = scale;
         gSprites[5].my = 12;
         gSprites[5].y += 12;
+        SMOOTH_SPRITE(&gSprites[5], i * 2, 0);
         GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 1);
         Sprite_Set(5, 0, 0x300, 0x100, 0, 0xD0, i * 24 + 0xB4, 0x30, 0x10,
                   gChoiceTextUv[set][i * 2], gChoiceTextUv[set][i * 2 + 1], 0x380, 0x1E4);
         gSprites[5].scaley = scale;
         gSprites[5].my = 8;
         gSprites[5].y += 8;
+        SMOOTH_SPRITE(&gSprites[5], i * 2 + 1, 0);
         GsSortSprite(&gSprites[5], &gOt0[gActiveBuffer], 1);
         if (cur == i) {
             Box_Set(2, 0x40000000, -0xA0, -0x78, 0x3C, h - 4, 0xFF, 0, 0);
@@ -1408,6 +1411,7 @@ s32 Menu_DrawChoiceBox(s32 sel, s32 set, s32 n) {
         }
         gBoxes[2].x = 0x2A;
         gBoxes[2].y = i * 24 + 0x3A + yoff;
+        SMOOTH_BOX(100 + i, 0);
         GsSortBoxFill(&gBoxes[2], &gOt0[gActiveBuffer], 1);
     }
     WIDE_ANCHOR(WIDE_CENTER);

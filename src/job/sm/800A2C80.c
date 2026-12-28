@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
@@ -16,6 +17,7 @@ void Home_Run(void) {
     s32 i;
 
     WIDE_SCENE();
+    SMOOTH_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Sprite_Set(2, 0, 0x300, 0x100, 0, 0, 0, 0x48, 0x10, 0, 0, 0x380, 0x1E4);
         Sprite_Set(3, 0, 0x380, 0x120, 0, 0, 0, 0x50, 0x18, 0, 0x20, 0x380, 0x1E6);
@@ -114,6 +116,7 @@ void Home_Run(void) {
         gSmScene.w = 0x10001;
         break;
     }
+    SMOOTH_PLACE(2040, 0, D_8010D230[0]);
     for (i = 0; i < 7; i++) {
         gSprites[2].scaley = gSprites[3].scaley = Menu_OpenScale(D_8010D230[0], i);
         gSprites[2].u = gHomeMenuRects[i][0];
@@ -121,6 +124,7 @@ void Home_Run(void) {
         WIDE_ANCHOR(WIDE_LEFT);
         gSprites[2].x = -0x8C;
         gSprites[2].y = i * 0x18 - 0x54;
+        SMOOTH_SPRITE(&gSprites[2], i * 2, 0);
         GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
         if (gSceneState[2] == i && D_8010D230[1] != 0) {
             gSprites[3].cy = 0x1E7;
@@ -129,6 +133,7 @@ void Home_Run(void) {
         }
         gSprites[3].y = i * 0x18 - 0x54;
         gSprites[3].x = -0x90;
+        SMOOTH_SPRITE(&gSprites[3], i * 2 + 1, 0);
         GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
         WIDE_ANCHOR(WIDE_CENTER);
     }

@@ -14,10 +14,13 @@
  *   SMOOTH_PLACE(effect, fighter, age);         the parts that come next are of this effect of this fighter
  *   SMOOTH_GROUP(x, y);                         the parts that come next, up to the next SMOOTH_PLACE, are one thing at
  *                                               X, Y: each one moves by the step of the thing
+ *   SMOOTH_SLIDE(number, x, y); ... SMOOTH_SLIDE_END();   all that the library draws between the two is on the panel
+ *                                               NUMBER, which is at X, Y. No part of it needs a mark
  *   SMOOTH_PART(packet, number, age);           PACKET is the part NUMBER of the effect
  *   SMOOTH_POLY(number, age);                   the same for the packet that the next GsSortPoly or GsSortBoxFill makes
  *   SMOOTH_SPRITE(sprite, number, age);         the same for the next GsSortSprite or GsSortFastSprite of SPRITE
  *   SMOOTH_BAR(sprite, number, age);            the same for a bar: its ends can be at a part of a column
+ *   SMOOTH_BOX(number, age);                    as SMOOTH_POLY, for a box of one color that grows. The color does not move
  *   SMOOTH_FINE(x, y);                          the last mark is of a part that is at X, Y more, in 1/4096 of a pixel
  *   SMOOTH_PAN(sprite, number, age);            as SMOOTH_SPRITE, for a sprite that shows another part of its picture
  *                                               in each step: the picture moves, and not the edge of the sprite
@@ -36,6 +39,10 @@
  * A group is for a thing with parts that come and go, for example the eyes of a face that opens and closes them. A part
  * with no picture before it then moves with the others. If the thing itself is new, or its step is large, it stays.
  *
+ * A panel (SMOOTH_SLIDE) is a group for a scene, also with text that changes. Only the step of X and Y counts, so they can
+ * be the place of any part of the panel, or the distance that it still has to go. Each panel has its own number, and each
+ * call with this number must give the same kind of place. A mark between the two has priority for its part.
+ *
  * PS1 build (PSX): SMOOTH_ARENA is only the call, and the others are nothing. So the retail code stays.
  *
  * Host build: the platform layer defines the functions (native/platform/smooth_battle.c).
@@ -52,6 +59,9 @@
 #define SMOOTH_SPRITE(sprite, number, age)
 #define SMOOTH_BAR(sprite, number, age)
 #define SMOOTH_SCENE()
+#define SMOOTH_SLIDE(number, x, y)
+#define SMOOTH_SLIDE_END()
+#define SMOOTH_BOX(number, age)
 #define SMOOTH_FINE(x, y)
 #define SMOOTH_PAN(sprite, number, age)
 #define SMOOTH_SCALED(sprite, number, age, x)
@@ -69,12 +79,15 @@ void Smooth_DrawArena(void (*draw)(void), const SmoothArena *arena);
 void Smooth_Models(int isOn, int isEffect);
 void Smooth_Place(int effect, int fighter, int age);
 void Smooth_Group(int x, int y);
+void Smooth_Slide(int number, int x, int y);
+void Smooth_SlideEnd(void);
 /* Null for PACKET: the next packet of the library. */
 void Smooth_Part(void *packet, int number, int age);
 /* The next packet of the library. A sprite with no width or no height has none. */
-typedef enum { SMOOTH_IS_SPRITE, SMOOTH_IS_BAR, SMOOTH_IS_PAN } SmoothKind;
+typedef enum { SMOOTH_IS_SPRITE, SMOOTH_IS_BAR, SMOOTH_IS_PAN, SMOOTH_IS_BOX } SmoothKind;
 /* SPRITE is a GsSPRITE. Some files of the game have their own type for it. */
 void Smooth_Sprite(const void *sprite, int number, int age, SmoothKind kind);
+void Smooth_Box(int number, int age);
 void Smooth_Scaled(const void *sprite, int number, int age, int x);
 void Smooth_Fine(int x, int y);
 void Smooth_Scene(void);
@@ -89,6 +102,9 @@ void Smooth_Scene(void);
 #define SMOOTH_SPRITE(sprite, number, age) Smooth_Sprite(sprite, number, age, SMOOTH_IS_SPRITE)
 #define SMOOTH_BAR(sprite, number, age) Smooth_Sprite(sprite, number, age, SMOOTH_IS_BAR)
 #define SMOOTH_SCENE() Smooth_Scene()
+#define SMOOTH_SLIDE(number, x, y) Smooth_Slide(number, x, y)
+#define SMOOTH_SLIDE_END() Smooth_SlideEnd()
+#define SMOOTH_BOX(number, age) Smooth_Box(number, age)
 #define SMOOTH_FINE(x, y) Smooth_Fine(x, y)
 #define SMOOTH_PAN(sprite, number, age) Smooth_Sprite(sprite, number, age, SMOOTH_IS_PAN)
 #define SMOOTH_SCALED(sprite, number, age, x) Smooth_Scaled(sprite, number, age, x)

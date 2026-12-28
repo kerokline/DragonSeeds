@@ -101,8 +101,8 @@ Measure A1 before any work on a higher scale.
 
 ## B. Smooth slides
 
-**Status: B0 is done, and B1 is built** (2026-12-28). "Step B0" below has the count, and [`frame-rate.md`](frame-rate.md),
-"The smooth scenes", has the forest. B2 is next.
+**Status: B0 is done, and B1, B2 and the other scenes are built** (2026-12-28). "Step B0" below has the count, and [`frame-rate.md`](frame-rate.md),
+"The smooth scenes", has the scenes. B3 was built with the row of tanks (2026-12-27).
 
 ### The rule
 
@@ -230,6 +230,9 @@ times are the same. In each step of the slide, the host is exactly 8 pixels from
 The mouth and the eyes stay at their place on the face.
 
 ### Steps after B1
+
+**Status: built** (2026-12-28). The panels did not need the automatic names of rule 3. One mark for each panel
+(`SMOOTH_SLIDE`) gives its place, and the library adds each part that it draws there. The list below is the plan as it was before.
 
 - **B2, the shops.** Odd steps, and many parts that move together.
 - **B3, the tanks.** They need C to look different.

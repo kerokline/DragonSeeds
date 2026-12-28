@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
@@ -18,6 +19,7 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
     s16 y;
 
     WIDE_ANCHOR(WIDE_RIGHT);
+    SMOOTH_PLACE(2042, 0, gChoiceFrames);
     for (i = 0; i < count; i++) {
         SetPolyFT4(&p);
         SetSemiTrans(&p, 0);
@@ -66,6 +68,7 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
             p.x3 = 0x60;
             p.y3 = i * 24 + 0x4C;
         }
+        SMOOTH_POLY(i * 2, 0);
         GsSortPoly(&p, &gOt0[gActiveBuffer], 1);
         p.u0 = 0;
         p.v0 = 0x70;
@@ -109,6 +112,7 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
             p.y3 = i * 24 + 0x50;
         }
         p.clut = GetClut(0x380, 0x1E9);
+        SMOOTH_POLY(i * 2 + 1, 0);
         GsSortPoly(&p, &gOt0[gActiveBuffer], 0);
     }
     for (i = 0; i < count; i++) {
@@ -138,6 +142,7 @@ s32 Menu_DrawChoices(s32 sel, s32 row, s32 count) {
         }
         gPanelBox.g = 0;
         gPanelBox.b = 0;
+        SMOOTH_BOX(100 + i, 0);
         GsSortBoxFill(&gPanelBox, &gOt2[gActiveBuffer], 1);
     }
 #ifdef VERSION_JP

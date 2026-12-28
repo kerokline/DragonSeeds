@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void GsSortSprite(Unk24 *arg0, void *arg1, s32 arg2);
@@ -21,6 +22,7 @@ void Breed_DrawStats(void) {
     Sprite_Init(&D_8010DB48, 0x40000000, 0x1B, 0, 0x60, 0x380, 0x1E9);
     D_8010DB48.h = 0x10;
     WIDE_ANCHOR(WIDE_LEFT);
+    SMOOTH_SLIDE(8, D_8010DAF8.x, 0);
     for (i = 0; i < 6; i++) {
         D_8010DB48.u = u[i];
 #ifdef VERSION_JP
@@ -145,5 +147,6 @@ void Breed_DrawStats(void) {
         D_8010DAF8.y = -0x58;
     }
     GsSortSprite(&D_8010DAF8, &gOt3[gActiveBuffer], 0);
+    SMOOTH_SLIDE_END();
     WIDE_ANCHOR(WIDE_CENTER);
 }

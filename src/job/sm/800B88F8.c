@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void Snd_LoadBgm(s32 arg0);
@@ -30,6 +31,7 @@ void ForestFarewell_Run(void) {
     GlyphS *arg;
 
     WIDE_SCENE();
+    SMOOTH_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Snd_LoadBgm(6);
         File_Load(gForestPicturesFile, PS1_ADDR(0x80160000));

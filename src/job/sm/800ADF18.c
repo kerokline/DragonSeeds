@@ -1,5 +1,6 @@
 /* Tournament_Run (US 0x800ADF18, JOB/SM.X). */
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void Snd_LoadBgm(s32 arg0);
@@ -253,6 +254,7 @@ void Tournament_Run(void) {
     s32 my;
 
     WIDE_SCENE();
+    SMOOTH_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Snd_LoadBgm(0xA);
         File_Load(gTournamentPicturesFile, PS1_ADDR(0x80160000));
@@ -312,6 +314,7 @@ void Tournament_Run(void) {
         Dlg_AnimateFace(0);
         Portrait_Draw(TN_TALK_X, D_8010D230[0] - 0x68, D_8010D230[2], 0x48);
         PANEL_DLG();
+        SMOOTH_SLIDE(14, 0, D_8010D230[0]);
         for (i = 0; i < 2; i++) {
             Sprite_Set(8, 1, gTournamentPanelSprites[i].x, gTournamentPanelSprites[i].y, 0x1000000, 0,
                           gTournamentPanelSprites[i].unk6 + D_8010D230[0], 0x100, gTournamentPanelSprites[i].unk4, 0,
@@ -322,6 +325,7 @@ void Tournament_Run(void) {
             GsSortSprite(&gSprites[8], &gOt2[gActiveBuffer], 0);
             GsSortSprite(&gSprites[9], &gOt2[gActiveBuffer], 0);
         }
+        SMOOTH_SLIDE_END();
         Sprite_Set(8, 1, 0x1C0, 0, 0x1000000, 0, 0, 0x100, 0xF0, 0, 0, 0x2C0, 0x1F0);
         Sprite_Set(9, 1, 0x240, 0, 0x1000000, 0x100, 0, 0x40, 0xF0, 0, 0, 0x2C0, 0x1F0);
         break;
@@ -474,6 +478,7 @@ void Tournament_Run(void) {
     case 7:
         Dlg_DrawText(gTournamentMenuText, 8, 0xB0, -1, -1);
         if (gDlgTextDone != 0) {
+            SMOOTH_PLACE(2040, 0, D_8010D230[3]);
             for (i = 0; i < 3; i++) {
                 gSprites[2].scaley = gSprites[3].scaley = Menu_OpenScale(D_8010D230[3], i);
                 gSprites[2].u = gTournamentMenuUv[i][0];
@@ -481,10 +486,12 @@ void Tournament_Run(void) {
                 WIDE_ANCHOR(WIDE_LEFT);
                 gSprites[2].x = -0x8C;
                 gSprites[2].y = i * 0x18 - 0x54;
+                SMOOTH_SPRITE(&gSprites[2], i * 2, 0);
                 GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
                 gSprites[3].cy = 0x1E6;
                 gSprites[3].x = -0x90;
                 gSprites[3].y = i * 0x18 - 0x54;
+                SMOOTH_SPRITE(&gSprites[3], i * 2 + 1, 0);
                 GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
                 WIDE_ANCHOR(WIDE_CENTER);
             }
@@ -1871,8 +1878,10 @@ void Tournament_Run(void) {
         gSmScene.w = 0x10001;
         break;
     }
+    SMOOTH_SLIDE(15, 0, D_8010D230[0]);
     for (i = 0; i < 2; i++) {
         gSprites[8 + i].y = D_8010D230[0] - 0x78;
         GsSortSprite(&gSprites[8 + i], &gOt3[gActiveBuffer], 1);
     }
+    SMOOTH_SLIDE_END();
 }

@@ -213,7 +213,14 @@ compiled with no part of it.
 | The special training | `src/job/sm/800D71EC.c` | The portraits, the dragon and its shot |
 | The muscle training | `src/job/sm/800DB6F4.c` | The parts of the machine, the flames, the covers and the portraits |
 | The row of tanks, after the player selects a dragon and a phrase | `src/job/sm/800D49EC.c` | The tanks, their creatures and their bubbles |
-| The forest (2026-12-28) | `src/job/sm/800B5EDC.c` | The host, the wild dragon and the fade |
+| The forest (2026-12-28) | `src/job/sm/800B5EDC.c` | The host, the wild dragon and its panel, the menus and the fade |
+| The two shops (2026-12-28) | `src/job/sm/800C62E8.c`, `800CB25C.c` | The host, the stock, the pictures of the gear and the items, and the menus |
+| The Clone Lab (2026-12-28) | `src/job/sm/800D7184.c` | The host, the numbers of the dragon, the name entry, the menus and the code of the remake |
+| The new game (2026-12-28) | `src/job/dm/800A35B4.c`, `src/job/o1/8009D748.c` | The sky, the name entry, the host and the dragon |
+| The tournament and the ending (2026-12-28) | `src/job/sm/800ADF18.c` | The host, the panels, the menus and the text of the ending |
+| The wager place, the training menu, the home, the two storages, the map and the farewell (2026-12-28) | `src/job/sm/800AAFC0.c`, `800B8EF0.c`, `800A2C80.c`, `800A32D4.c`, `800A4D80.c`, `800A0040.c`, `800B88F8.c` | The hosts, the menus, the pictures of the fighters and the dragon of the map |
+| The records (2026-12-28) | `src/job/sm/800A6804.c` | The full page, when it goes to the other page |
+| The card panels of the two-player modes and of the teams (2026-12-28) | `src/job/vm/8009E290.c`, `src/job/tm/8009E1E8.c`, `src/job/cm/8009DF18.c` | The picture that waits for a card |
 
 **Why these scenes need more pixels.** Most parts move by one pixel or less in a step of the game. In a picture of 320 by
 240, a part that is halfway is then at the same pixel as before or after. So the program draws these scenes in a
@@ -234,6 +241,15 @@ edges have 4 times the detail of the PS1. The battles do this only with a higher
 the mouth on it only in some pictures. A new part has no old place, so the eyes were 8 pixels away from the face in a halfway
 picture. `SMOOTH_GROUP(x, y)` gives the place of the full thing, and each part moves by the step of that place. `Portrait_Draw` has
 this mark, so it is ready for each scene that calls it.
+
+**A panel.** A panel has a box, pictures and much text, and `Text_DrawGlyph` draws each letter with the same sprite.
+`SMOOTH_SLIDE(number, x, y)` gives the place of the panel. Until `SMOOTH_SLIDE_END`, each part that the library draws is on
+this panel, and it moves by the step of the panel. So the letters need no marks, and a text that changes stays on its panel. A
+step of more than 40 pixels is a new place, and there the panel does not move.
+
+**A menu that opens.** Each entry grows from a line to its full height. The corners of its packet are halfway, and
+`SMOOTH_BOX` does the same for the size of a box. The last step has no halfway picture: the full entry is a sprite, and the
+one before it is a polygon.
 
 **The filters.** With the Sharp filter, the window shows all the pixels. The CRT and the Smooth filter make their look from
 the lines of the PS1. For them, the window makes a picture of 240 lines: each pixel is the mean of 16.
@@ -275,10 +291,22 @@ No picture was late: 6,591 of 6,591 pictures N and 6,586 of 6,586 halfway pictur
   each picture to the next one. In the second slide, the picture of the eyes starts on the way (pass 3,814 on US, 3,374 on JP).
   With no `SMOOTH_GROUP`, the steps there are 16 and 0, and the test fails.
 
-**Not done.** In the forest, the panel of the wild dragon goes out by 16 pixels in a step while the host comes in, and the panel
-has no mark. The first picture of a host that comes in has no picture before it, so its first half step stays. The other scenes of the
-game, for example the shops and the menus, have no marks ([`picture-pilots.md`](picture-pilots.md), "Step B0"). The pictures of an animated
-texture change 30 times a second.
+**The evidence for the town** (2026-12-28, the two discs, 4:3 and 21:9):
+
+- The PS1 build still matches: 8 images of each disc.
+- In the shops, the home and the name entry, the game does not change with the option. Its GPU words, its pictures, its sound
+  calls and its times are the same.
+- The memory is the same, but for 8 halfwords in the JP shops (pass 2,351). They are the last halfword of a `POLY_FT4`. The
+  game does not write it, and the GPU does not use it. Its old value comes from the stack, and it also changes from one
+  build to another with the option off. The test accepts only these halfwords (`FREE_HALVES` in `tools/native/state.py`).
+- In 10 ranges of 8 passes, 5 on each disc, each picture of the game has two fine pictures. The two medians of the half steps
+  differ by 8 % at most.
+- The renderer took 2.0 ms for a picture in the shops and 1.8 ms in the home (US, 21:9, 4x, a debug build, no window). The most
+  was 17.4 ms and 14.9 ms.
+
+**Not done.** The first picture of a host or a panel that comes in has no picture before it, so its first half step stays. The
+cursors have no marks: they jump from one entry to the next one. The option menu, the title and the loads have no marks. The
+pictures of an animated texture change 30 times a second.
 
 ## The resolution
 
@@ -286,7 +314,8 @@ Status: a trial (2026-12-27), 1x by default, which is the picture as before. In 
 The option is `--resolution 9`, and the setting is `resolution = 9`. 9 times 240 lines is 2,160 lines, the height of a 4K screen.
 
 **What it does.** The renderer draws the battles and the smooth scenes with that many times the width and the height. The
-game and its own picture do not change. The town, the menus and the movies stay at 1x: they have no record. It
+game and its own picture do not change. The title, the option menu, the loads and the movies stay at 1x: they have no record. Since
+2026-12-28, the town has the resolution too, because its scenes are smooth scenes. It
 also works with no smooth battles. Then each step has only its whole picture. With the smooth battles, the scenes always have
 4x or more, because their slow parts need it.
 

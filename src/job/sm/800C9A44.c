@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void Snd_PlaySe(s32 arg0);
@@ -110,8 +111,10 @@ void JunkShop_OldGear(void) {
         gPanelBox.w = 0x68;
         gShopPictureSprite.x = gPanelBox.x = (14 - gShopSlideFrame) * (gShopSlideFrame - 14) - 0x70;
         WIDE_ANCHOR(WIDE_LEFT);
+        SMOOTH_SLIDE(7, gPanelBox.x, 0);
         GsSortFastSprite(&gShopPictureSprite, &gOt2[gActiveBuffer], 1);
         GsSortBoxFill(&gPanelBox, &gOt2[gActiveBuffer], 1);
+        SMOOTH_SLIDE_END();
         WIDE_ANCHOR(WIDE_CENTER);
         if (gJunkCanEquip != 0) {
             if (gDlgTextDone != 0) {

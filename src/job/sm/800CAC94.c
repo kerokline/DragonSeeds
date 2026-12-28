@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* JP names have 5 glyphs, 12 pixels apart (US 10, 8 apart), and JP stops at
  * the first zero glyph. JP has the same frame width for the two rows. */
@@ -37,6 +38,7 @@ void JunkShop_DrawItems(void) {
         WIDE_ANCHOR(i == 0 ? WIDE_LEFT : WIDE_RIGHT);
         gShopPictureSprite.x = gPanelBox.x =
             i * 0x98 + dir[i] * (gShopSlideFrame - 14) * (gShopSlideFrame - 14) - 0x80;
+        SMOOTH_SLIDE(5 + i, gPanelBox.x, 0);
         if (gJunkItemsLeft - 1 == i || gJunkItemsLeft == 3) {
             switch (gJunkItemsLeft) {
                 case 1:
@@ -135,5 +137,6 @@ void JunkShop_DrawItems(void) {
             GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 1);
         }
     }
+    SMOOTH_SLIDE_END();
     WIDE_ANCHOR(WIDE_CENTER);
 }
