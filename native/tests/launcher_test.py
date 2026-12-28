@@ -233,7 +233,7 @@ def page_tests(t, version):
         click 230 17
         see You have not added a disc.
         click 180 17
-        see There are no extras yet.
+        see 2x speed mode
         click 100 17
         see Use the default controls
         click 5 5
@@ -280,6 +280,16 @@ def page_tests(t, version):
         pad L trigger
         press Triangle pad
         key A
+        press Extras
+        press 2x speed mode key
+        see Press a key for 2x speed mode.
+        key F2
+        focus 2x speed mode key
+        see F2
+        press 2x speed mode pad
+        pad R stick
+        focus 2x speed mode pad
+        see R stick
         press Display
         press Start the game in full screen (F11)
         press Picture shape
@@ -316,7 +326,8 @@ def page_tests(t, version):
         press Rules
         press Use the recommended rules""")
     want = {"full-screen": "yes", "ratio": "21:9", "smooth-battles": "yes", "resolution": "9", "graphics": "vulkan", "whole-multiples": "yes", "filter": "crt", "rules": "original", "key.cross": "K", "key.circle": "X", "key.l1": "W", "key.r1": "Q", "key.l2": "none",
-            "key.start": "Return", "pad.square": "left-trigger", "pad.l2": "west", "pad.triangle": "north"}
+            "key.start": "Return", "pad.square": "left-trigger", "pad.l2": "west", "pad.triangle": "north",
+            "key.2x-speed": "F2", "pad.2x-speed": "right-stick", "pad.r3": "none"}
     have = t.settings(home)
     t.check("  the settings file", {k: have.get(k) for k in want} == want and not any(k == "game" or k.startswith("disc") for k in have), have)
     t.check("  the CRT options are the defaults", have.get("crt.trail") == "0.65" and have.get("crt.gamma") == "2.30" and
@@ -364,8 +375,15 @@ def page_tests(t, version):
         press Default controls
         see Backspace""")
     have = t.settings(home)
-    t.check("  the default controls", have["key.cross"] == "Z" and have["pad.l2"] == "left-trigger" and
+    t.check("  the default controls", have["key.cross"] == "Z" and have["key.2x-speed"] == "F1" and have["pad.2x-speed"] == "none" and have["pad.l2"] == "left-trigger" and
             have["full-screen"] == "yes" and have["ratio"] == "21:9" and have["rules"] == "original", have)
+
+    # An older file with F1 for a button: the button keeps it.
+    t.write_settings(home, b"key.cross = F1\npad.r3 = right-stick\npad.2x-speed = right-stick\n")
+    t.steps("an input with two uses", home, "press Configure\npress Use only whole multiples of the picture")
+    have = t.settings(home)
+    t.check("  the button keeps it", have["key.cross"] == "F1" and have["key.2x-speed"] == "none" and
+            have["pad.r3"] == "right-stick" and have["pad.2x-speed"] == "none", have)
 
     # A person can change the file: other line ends, a comment, and the first bytes of some editors.
     t.write_settings(home, f"\ufeff# A comment\r\ndisc=none {WORD}.cue\r\n\r\nkey.cross  =  Left Shift\r\n".encode())

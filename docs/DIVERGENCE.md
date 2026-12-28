@@ -75,6 +75,16 @@ design and the evidence (`native/tests/resolution_test.py`).
 |---|---|---|---|---|
 | The battles, the prologue, the new game, the two training games, the scenes of the town and the card panels (the functions of "The smooth battles", above) | US, JP | The picture has 240 lines. The points of the models are at full pixels. | The picture has 480 to 2,160 lines. The points of the models and of the floor are at a part of a pixel. If a picture is late, the last one stays for 4 vertical blanks at most. The graphics card can draw these pictures ([`frame-rate.md`](frame-rate.md), "The renderer on the graphics card"). Some pixels at the edges are then different from those of the processor. | The models have finer edges. No rule, no time and no sound changes, and the memory of the game is the same. |
 
+### The double speed
+
+Intentional (the owner, 2026-12-28), and off at each start. A key (F1) or a controller button turns it on and off. [`double-speed.md`](double-speed.md) has
+the design and the evidence (`native/tests/double_speed_test.py`).
+
+| Place | Disc | On the PS1 | On the host, at double speed | Effect on play |
+|---|---|---|---|---|
+| The frame clock, the window and the CD drive (`native/platform/frame_clock.c`, `window.c`, `libcd.c`) | US, JP | The screen shows 59.8 frames in one second. | It shows two times as many. The sound chip, LIBSND and the music from the disc go on in each second frame only, so the sound keeps its speed. The movies have their normal speed. | The player has half of the time for each action. The memory of the game is the same, but not the place of the music on the disc (`gXaPosition`). |
+| The end of the prologue: `Prologue_Run`, US `0x800A718C` | US, JP | It ends when its music ends. | Its timer ends it, before the end of the music. | The title comes 15 passes later (measured). Random results after it can differ. |
+
 ## 2. Defects of the retail C that the host form avoids
 
 The PS1 result is defined by its compiler or its memory layout. The host form

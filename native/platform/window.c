@@ -16,6 +16,7 @@
 #include "crt.h"
 #include "display.h"
 #include "fine_card.h"
+#include "frame_clock.h"
 #include "gpu.h"
 #include "platform.h"
 #include "settings.h"
@@ -37,6 +38,10 @@
 #define FRAME_NANOSECONDS (3413.0 * 263.0 / 0.053693175)
 /* After a stop of this length, the program does not try to make up for the lost time. */
 #define MOST_LATE_NANOSECONDS 100000000.0
+
+/* The note about the speed, in frames of the window. */
+#define SPEED_NOTE_FRAMES 90
+#define SPEED_NOTE_PLACE 8
 
 #define TRIGGER_HELD 8000 /* of 32767 */
 #define RUMBLE_MILLISECONDS 1000
@@ -60,6 +65,7 @@ typedef struct {
     SDL_Gamepad *pad; /* null if the port has no controller of the host */
     int small, large; /* the motors that the host has now */
     int frames;       /* since the last call for the motors */
+    int holdsSpeed;   /* the player holds the button of the 2x speed mode */
 } HostPort;
 
 static SDL_Window *sWindow;
@@ -85,6 +91,8 @@ static Settings sSettings;
 static int sHasSettings;
 static const DisplayPicture *(*sPictureFunction)(void);
 static int sEndsWithEscape;
+static int sHasSpeedKey;
+static int sSpeedNote; /* the frames that the note about the speed stays */
 static char *sEntry; /* the text that the player writes, or null */
 static size_t sEntryRoom;
 static WindowEntry sEntryState;
@@ -237,6 +245,11 @@ void Window_SetPictureFunction(const DisplayPicture *(*function)(void))
 void Window_SetNote(const char *note)
 {
     sNote = note;
+}
+
+void Window_UseSpeedKey(void)
+{
+    sHasSpeedKey = 1;
 }
 
 void Window_EndWithEscape(void)
@@ -478,6 +491,21 @@ static bool DrawPicture(void)
     return true;
 }
 
+/* White letters with a black shadow, at the top left corner. An error has no effect on the game. */
+static void DrawSpeedNote(void)
+{
+    const char *text = Clock_IsDouble() ? "2x speed" : "1x speed";
+
+    if (sSpeedNote == 0) {
+        return;
+    }
+    sSpeedNote--;
+    SDL_SetRenderDrawColor(sRenderer, 0, 0, 0, 255);
+    SDL_RenderDebugText(sRenderer, SPEED_NOTE_PLACE + 1, SPEED_NOTE_PLACE + 1, text);
+    SDL_SetRenderDrawColor(sRenderer, 255, 255, 255, 255);
+    SDL_RenderDebugText(sRenderer, SPEED_NOTE_PLACE, SPEED_NOTE_PLACE, text);
+}
+
 static FILE *sLog;
 
 void Window_SetLog(const char *path)
@@ -494,6 +522,7 @@ static void ShowPicture(void)
     Uint64 start = SDL_GetTicksNS(), drawn;
 
     if (DrawPicture()) {
+        DrawSpeedNote();
         sFailures = 0;
     } else {
         sFailures++;
@@ -513,6 +542,21 @@ static void ShowPicture(void)
     }
 }
 
+static double FrameTime(void)
+{
+    return Clock_IsFastStep() ? FRAME_NANOSECONDS / 2 : FRAME_NANOSECONDS;
+}
+
+/* At double speed, a slow computer can need more time for a picture than the frame has. The window then leaves out this
+   picture, but never two pictures one after the other. */
+static bool LeavesOutPicture(void)
+{
+    static bool wasLeftOut;
+
+    wasLeftOut = !wasLeftOut && Clock_IsFastStep() && sNextFrame != 0 && (double)SDL_GetTicksNS() > sNextFrame;
+    return wasLeftOut;
+}
+
 static void WaitForFrame(void)
 {
     double now = (double)SDL_GetTicksNS();
@@ -523,7 +567,7 @@ static void WaitForFrame(void)
     if (sNextFrame > now) {
         SDL_DelayPrecise((Uint64)(sNextFrame - now));
     }
-    sNextFrame += FRAME_NANOSECONDS;
+    sNextFrame += FrameTime();
 }
 
 static void AddPad(SDL_JoystickID id)
@@ -593,6 +637,14 @@ static void ReadText(const char *text)
     }
 }
 
+static void ChangeSpeed(void)
+{
+    if (sHasSpeedKey) {
+        Clock_SetDouble(!Clock_IsDouble());
+        sSpeedNote = SPEED_NOTE_FRAMES;
+    }
+}
+
 static void ReadKey(const SDL_KeyboardEvent *key)
 {
     int i;
@@ -609,6 +661,9 @@ static void ReadKey(const SDL_KeyboardEvent *key)
     if (key->scancode == SDL_SCANCODE_F11 && key->down && !key->repeat) {
         /* If the host has no full screen, the window stays as it is. */
         SDL_SetWindowFullscreen(sWindow, !(SDL_GetWindowFlags(sWindow) & SDL_WINDOW_FULLSCREEN));
+    }
+    if ((int)key->scancode == sSettings.keys[SETTINGS_2X_SPEED] && key->down && !key->repeat) {
+        ChangeSpeed();
     }
     if (key->repeat) {
         return; /* a key that the player holds after an entry is not a button */
@@ -685,6 +740,16 @@ static unsigned int ReadPad(SDL_Gamepad *pad)
     return buttons;
 }
 
+static void ReadSpeedButton(HostPort *host)
+{
+    int isHeld = IsHeld(host->pad, sSettings.pads[SETTINGS_2X_SPEED]);
+
+    if (isHeld && !host->holdsSpeed) {
+        ChangeSpeed();
+    }
+    host->holdsSpeed = isHeld;
+}
+
 static void RunMotors(int port)
 {
     HostPort *host = &sPorts[port];
@@ -707,7 +772,9 @@ void Window_NextFrame(void)
 {
     int port;
 
-    ShowPicture();
+    if (!LeavesOutPicture()) {
+        ShowPicture();
+    }
     WaitForFrame();
     /* Read the buttons last: LIBPAD reads the ports immediately after this function. */
     ReadEvents();
@@ -716,6 +783,7 @@ void Window_NextFrame(void)
 
         if (sPorts[port].pad != NULL) {
             buttons |= ReadPad(sPorts[port].pad);
+            ReadSpeedButton(&sPorts[port]);
             RunMotors(port);
         }
         Controller_SetButtons(port, buttons);

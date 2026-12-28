@@ -18,6 +18,7 @@ typedef void (*ClockCallback)(void);
 /* The number of callbacks for one vertical blank. The library uses slot 0 for
    LIBDS, slot 4 for LIBSND and slot 7 for LIBMCRD (measured, US). */
 #define CLOCK_CALLBACK_COUNT 8
+#define CLOCK_SOUND_SLOT 4
 
 /* The PS1 shows 59.826 frames in one second (psx-spx, NTSC with 263 lines). The CD drive and
    the sound chip use this number. PCSX-Redux gives 2.507 sectors for each frame at double
@@ -38,8 +39,25 @@ typedef void (*ClockCallback)(void);
  *
  * If the interrupts are off, 3 to 5 wait until they are on. A library function
  * that must wait for the hardware (the CD, a movie) also calls this function.
+ *
+ * At double speed, the host shows two frames in the time of one (docs/double-speed.md). The sound
+ * keeps its speed: 1 and the callback CLOCK_SOUND_SLOT do not run in each second step.
  */
 void Clock_Step(void);
+
+/* Turn the double speed on or off, from the next step. It is off at the start. */
+void Clock_SetDouble(int isDouble);
+int Clock_IsDouble(void);
+
+/* With HOLDS, the steps have the normal speed, also if the double speed is on. libcd.c uses it for a movie:
+   its pictures and its sound are in one stream. */
+void Clock_HoldSpeed(int holds);
+
+/* 1 if this step has half of the usual time. The host function reads it. */
+int Clock_IsFastStep(void);
+
+/* For the callbacks: 1 if the sound also goes on in this vertical blank. */
+int Clock_HasSound(void);
 
 /* The number of steps from the start of the program. A file with recorded input
    uses this number. */

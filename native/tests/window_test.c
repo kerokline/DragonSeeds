@@ -14,6 +14,7 @@
  *   window-test card-smooth vulkan   the same with the smooth filter
  *   window-test card-crt vulkan      the same with the CRT filter
  *   window-test no-crt    a computer that cannot use the CRT filter: the sharp picture
+ *   window-test speed     the key F1 and the double speed
  *   window-test entry     a text that the player writes with the keyboard
  *   window-test stop      Platform_Stop with a window: the message goes to stderr too
  *   window-test close     the program ends with the code 0 when the player closes the window
@@ -28,6 +29,7 @@
 
 #include "controller.h"
 #include "fine_card.h"
+#include "frame_clock.h"
 #include "gpu.h"
 #include "platform.h"
 #include "settings.h"
@@ -621,9 +623,12 @@ static void SetControls(void)
         case BUTTON_UP: settings.keys[i] = SETTINGS_NONE; break;
         case BUTTON_SQUARE: settings.pads[i] = SETTINGS_PAD_LEFT_TRIGGER; break;
         case BUTTON_L2: settings.pads[i] = SETTINGS_NONE; break;
+        case BUTTON_R3: settings.pads[i] = SETTINGS_NONE; break;
         default: break;
         }
     }
+    settings.keys[SETTINGS_2X_SPEED] = SDL_SCANCODE_F2;
+    settings.pads[SETTINGS_2X_SPEED] = SDL_GAMEPAD_BUTTON_RIGHT_STICK;
     Window_UseSettings(&settings);
 }
 
@@ -642,6 +647,25 @@ static void CheckChangedControls(void)
     SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MAX);
     Window_NextFrame();
     Check("the new use of a trigger", Held(0, 0), BUTTON_CROSS | BUTTON_SQUARE);
+    /* The 2x speed mode: one change for each press, and no button for the game. */
+    Window_UseSpeedKey();
+    SendKey(SDL_SCANCODE_F1, true);
+    Window_NextFrame();
+    Check("the old key of the 2x speed mode", (unsigned int)Clock_IsDouble(), 0);
+    SendKey(SDL_SCANCODE_F2, true);
+    Window_NextFrame();
+    Check("the new key of the 2x speed mode", (unsigned int)Clock_IsDouble(), 1);
+    SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_RIGHT_STICK, true);
+    Window_NextFrame();
+    Check("the controller button of the 2x speed mode", (unsigned int)Clock_IsDouble(), 0);
+    Window_NextFrame();
+    Check("a button that the player holds", (unsigned int)Clock_IsDouble(), 0);
+    Check("the buttons of the game with it", Held(0, 0), BUTTON_CROSS | BUTTON_SQUARE);
+    SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_RIGHT_STICK, false);
+    Window_NextFrame();
+    SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_RIGHT_STICK, true);
+    Window_NextFrame();
+    Check("the controller button again", (unsigned int)Clock_IsDouble(), 1);
     RemoveController(pad);
 }
 
@@ -663,6 +687,51 @@ static void CheckTime(void)
         printf("ERROR: this time must be about 1003.\n");
         sErrors++;
     }
+}
+
+static unsigned int TimeOf(int steps)
+{
+    Uint64 start;
+    int i;
+
+    Clock_Step();
+    start = SDL_GetTicksNS();
+    for (i = 0; i < steps; i++) {
+        Clock_Step();
+    }
+    return (unsigned int)((SDL_GetTicksNS() - start) / 1000000);
+}
+
+static void PressSpeedKey(void)
+{
+    SendKey(SDL_SCANCODE_F1, true);
+    SendKey(SDL_SCANCODE_F1, false);
+    Clock_Step();
+}
+
+/* 60 steps need about one second, and half of it at double speed. */
+static void CheckSpeed(void)
+{
+    unsigned int normal, fast, held;
+
+    Clock_SetHostFrame(Window_NextFrame);
+    PressSpeedKey();
+    Check("the speed key before the game has it", (unsigned int)Clock_IsDouble(), 0);
+    Window_UseSpeedKey();
+    CheckPicture(); /* the note goes away before the next one */
+    normal = TimeOf(60);
+    PressSpeedKey();
+    Check("the speed key", (unsigned int)Clock_IsDouble(), 1);
+    fast = TimeOf(60);
+    Clock_HoldSpeed(1);
+    held = TimeOf(60);
+    Clock_HoldSpeed(0);
+    PressSpeedKey();
+    Check("the speed key again", (unsigned int)Clock_IsDouble(), 0);
+    printf("60 steps: %u milliseconds, %u at double speed, %u while a movie plays.\n", normal, fast, held);
+    Check("the time at normal speed", normal >= 980 && normal < 1500, 1);
+    Check("the time at double speed", fast >= 490 && fast < 750, 1);
+    Check("the time while a movie plays", held >= 970 && held < 1500, 1);
 }
 
 static void UseFilter(int filter, int hasOptions)
@@ -706,7 +775,7 @@ int main(int argc, char **argv)
         return TestCard(argv[1], argv[2]);
     }
     if (argc != 2 && ratio < 0) {
-        printf("Usage: window-test state | wide RATIO | whole | full | smooth | card vulkan | crt | crt-options | no-crt | controls | stop | close\n");
+        printf("Usage: window-test state | wide RATIO | whole | full | smooth | card vulkan | crt | crt-options | no-crt | controls | speed | entry | stop | close\n");
         return 2;
     }
     isCrt = strcmp(argv[1], "crt") == 0 || strcmp(argv[1], "crt-options") == 0;
@@ -777,6 +846,11 @@ int main(int argc, char **argv)
     }
     if (strcmp(argv[1], "controls") == 0) {
         CheckChangedControls();
+        printf("%d errors.\n", sErrors);
+        return sErrors != 0;
+    }
+    if (strcmp(argv[1], "speed") == 0) {
+        CheckSpeed();
         printf("%d errors.\n", sErrors);
         return sErrors != 0;
     }

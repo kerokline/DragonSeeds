@@ -15,7 +15,9 @@
  * interrupt of the drive, at some time in that frame.
  *
  * The sound of the CD (XA). The drive goes through the sectors at the correct speed, and gives
- * those with the file and the channel of the filter to the decoder (xa.c).
+ * those with the file and the channel of the filter to the decoder (xa.c). At double speed
+ * (frame_clock.h), the drive then goes on only with the sound, so the player hears it at its normal
+ * speed. A movie has its normal speed.
  */
 #include <stddef.h>
 #include <stdio.h>
@@ -650,7 +652,9 @@ static void PlaySound(void)
 static void ReadSectors(void)
 {
     if (sSound) {
-        PlaySound();
+        if (Clock_HasSound()) {
+            PlaySound();
+        }
         return;
     }
     if (sStreaming) {
@@ -678,6 +682,7 @@ static void StepDrive(void)
 {
     ReadSectors();
     StepQueue();
+    Clock_HoldSpeed(sStreaming && !sSound);
 }
 
 /* Start to read at the last position. The result is 1, or 0 for no sectors. */

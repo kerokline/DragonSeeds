@@ -214,7 +214,7 @@ static const char *OpenHead(unsigned char *head, int slot)
 
 /* ---- The voices ---- */
 
-#define CALLBACK_SLOT 4 /* the VBlank callback of the library */
+#define CALLBACK_SLOT CLOCK_SOUND_SLOT /* the VBlank callback of the library */
 #define TICKS_IN_SECOND 60
 
 /* The sequence number of the notes that the game plays itself: the sound effects. */
