@@ -4,12 +4,10 @@
  */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 #include "controller.h"
 #include "gallery.h"
-#include "gpu.h"
-#include "ui_font.h"
+#include "picture_text.h"
 #include "window.h"
 
 #define FIRST_RAISED 1
@@ -29,12 +27,7 @@
 #define LINE 11
 #define MARGIN 10
 
-typedef struct {
-    unsigned char part[3];
-} Color;
-
-static const Color sBright = { { 255, 240, 176 } }, sText = { { 235, 238, 245 } }, sQuiet = { { 160, 172, 196 } },
-                   sShadow = { { 16, 20, 30 } };
+static const PictureColor sBright = { { 255, 240, 176 } }, sText = { { 235, 238, 245 } }, sQuiet = { { 160, 172, 196 } };
 static const unsigned char sBack[3] = { 40, 48, 64 };
 
 static const struct {
@@ -138,60 +131,9 @@ static void Frame(void)
 
 /* ---- The words ---- */
 
-static const char *Letter(char c)
+static void PutRight(DisplayPicture *picture, int y, const char *text, const PictureColor *color)
 {
-    int i = (unsigned char)c - UI_FONT_FIRST;
-
-    return sFontLetters[i >= 0 && i <= UI_FONT_LAST - UI_FONT_FIRST ? i : UI_FONT_LAST - UI_FONT_FIRST + 1];
-}
-
-static int TextWidth(const char *text, int scale)
-{
-    int width = 0;
-
-    for (; *text != '\0'; text++) {
-        width += ((int)strcspn(Letter(*text), " ") + 1) * scale;
-    }
-    return width;
-}
-
-static void PutPixel(DisplayPicture *picture, int x, int y, const Color *color)
-{
-    if (x >= 0 && x < picture->width && y >= 0 && y < picture->height) {
-        memcpy(picture->pixels[y][x], color->part, 3);
-    }
-}
-
-static void PutLetters(DisplayPicture *picture, int x, int y, int scale, const char *text, const Color *color)
-{
-    for (; *text != '\0'; text++) {
-        const char *p = Letter(*text);
-        int width = (int)strcspn(p, " "), column = 0, row = 0, i;
-
-        for (; *p != '\0'; p++) {
-            if (*p == ' ') {
-                column = 0;
-                row++;
-                continue;
-            }
-            for (i = 0; *p == '1' && i < scale * scale; i++) {
-                PutPixel(picture, x + column * scale + i % scale, y + row * scale + i / scale, color);
-            }
-            column++;
-        }
-        x += (width + 1) * scale;
-    }
-}
-
-static void PutText(DisplayPicture *picture, int x, int y, int scale, const char *text, const Color *color)
-{
-    PutLetters(picture, x + 1, y + 1, scale, text, &sShadow);
-    PutLetters(picture, x, y, scale, text, color);
-}
-
-static void PutRight(DisplayPicture *picture, int y, const char *text, const Color *color)
-{
-    PutText(picture, picture->width - MARGIN - TextWidth(text, 1), y, 1, text, color);
+    PictureText_Put(picture, picture->width - MARGIN - PictureText_Width(text, 1), y, 1, text, color);
 }
 
 const DisplayPicture *Gallery_Picture(void)
@@ -206,9 +148,9 @@ const DisplayPicture *Gallery_Picture(void)
     if (picture.width == 0) {
         return &picture;
     }
-    PutText(&picture, MARGIN, 8, 2, sFamilies[sFamily].name, &sBright);
+    PictureText_Put(&picture, MARGIN, 8, 2, sFamilies[sFamily].name, &sBright);
     snprintf(text, sizeof(text), "%s%s", sForms[sForm], sIsWild ? ", wild" : "");
-    PutText(&picture, MARGIN, 26, 1, text, &sText);
+    PictureText_Put(&picture, MARGIN, 26, 1, text, &sText);
     snprintf(text, sizeof(text), "Form %d of %d", sForm - FirstForm() + 1, LAST_FORM - FirstForm() + 1);
     PutRight(&picture, 8, text, &sQuiet);
     PutRight(&picture, 8 + LINE, sMoves[sMove].name, &sText);
@@ -216,11 +158,11 @@ const DisplayPicture *Gallery_Picture(void)
     snprintf(text, sizeof(text), "%s, %s: form    %s, %s: family    %s: %s", Window_ButtonLabel(BUTTON_LEFT),
              Window_ButtonLabel(BUTTON_RIGHT), Window_ButtonLabel(BUTTON_UP), Window_ButtonLabel(BUTTON_DOWN),
              Window_ButtonLabel(BUTTON_SQUARE), sIsWild ? "raised" : "wild");
-    PutText(&picture, MARGIN, 216, 1, text, &sQuiet);
+    PictureText_Put(&picture, MARGIN, 216, 1, text, &sQuiet);
     snprintf(text, sizeof(text), "%s, %s: turn    %s, %s: distance    %s: movement    %s: back",
              Window_ButtonLabel(BUTTON_L2), Window_ButtonLabel(BUTTON_R2), Window_ButtonLabel(BUTTON_L1),
              Window_ButtonLabel(BUTTON_R1), Window_ButtonLabel(BUTTON_CROSS), Window_ButtonLabel(BUTTON_CIRCLE));
-    PutText(&picture, MARGIN, 216 + LINE, 1, text, &sQuiet);
+    PictureText_Put(&picture, MARGIN, 216 + LINE, 1, text, &sQuiet);
     return &picture;
 }
 

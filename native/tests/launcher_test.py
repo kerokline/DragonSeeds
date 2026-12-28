@@ -8,10 +8,13 @@ disc of the player, it also prepares the game data and starts the game. No windo
 two forms.
 """
 import argparse
+import array
 import os
+import re
 import shutil
 import subprocess
 import sys
+import wave
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import path_test  # noqa: E402
@@ -33,8 +36,9 @@ class Test:
     def path(self, *names):
         return os.path.join(self.out, *names).replace("\\", "/")
 
-    def run(self, *options):
-        done = subprocess.run([self.program, *options], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+    def run(self, *options, **more):
+        done = subprocess.run([self.program, *options], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120,
+                              env={**os.environ, **more})
         return done.returncode, (done.stdout + done.stderr).decode("utf-8", "backslashreplace")
 
     def check(self, name, good, text=""):
@@ -162,7 +166,12 @@ def language_tests(t, version):
         press Back
         key Down
         focus Gallery
-        shot {t.path("title.png")}""")
+        key Down
+        focus Jukebox
+        shot {t.path("title.png")}
+        key Return
+        wait
+        see The game data is not ready""")
 
     # The settings of an older version: one disc file, of the last disc that it prepared.
     t.write_settings(home, f"disc = old {WORD}.cue\n".encode())
@@ -192,6 +201,7 @@ def page_tests(t, version):
     t.steps("pages", home, """
         see Select your disc
         not Gallery
+        not Jukebox
         focus Play
         key Down
         focus Configure
@@ -377,7 +387,8 @@ def page_tests(t, version):
     t.steps("a wait for nothing", home, "wait", FAILED_STEP, "no program started")
     t.steps("no end", home, "end", FAILED_STEP, "the launcher did not end")
     t.steps("an early end", home, "press Exit\nsee Exit", FAILED_STEP, "the launcher ended before it")
-    for options in (("--gallery-view",), ("--gallery-view", "--gallery", home), ("--gallery-motion", "yes"),
+    for options in (("--jukebox",), ("--jukebox", "--gallery-view", "--window"), ("--jukebox", "--window", "--data", home),
+                    ("--gallery-view",), ("--gallery-view", "--gallery", home), ("--gallery-motion", "yes"),
                     ("--gallery", home, "--gallery-family", "4"), ("--gallery", home, "--window")):
         code, output = t.run("--home", home, *options)
         t.check(f"wrong options: {' '.join(options[:1] + options[2:])}", code == WRONG_OPTIONS, f"{code} {output}")
@@ -427,6 +438,67 @@ def gallery_tests(t, version, home):
             f"{code} {output} {sizes}")
 
 
+def loudest(path):
+    """The loudest sample of a WAV file, for each second."""
+    with wave.open(path, "rb") as f:
+        rate, data = f.getframerate(), array.array("h", f.readframes(f.getnframes()))
+    size = rate * 2
+    return [max(map(abs, data[i:i + size])) for i in range(0, len(data) - size + 1, size)]
+
+
+def jukebox_tests(t, version, home):
+    """The jukebox from the launcher, the names of the player, and the sound of a song and of a stream."""
+    t.steps("the jukebox comes back to the launcher", home, """
+        press Jukebox
+        wait
+        focus Jukebox""")
+
+    # A window with no screen. The filter smooth takes the same way as CRT, but it needs no Vulkan. The jukebox
+    # does not use the filter.
+    with open(os.path.join(home, "settings.txt"), "rb") as f:
+        settings = f.read()
+    for name in ("sharp", "smooth"):
+        t.write_settings(home, re.sub(rb"(?m)^filter = \w+", b"filter = " + name.encode(), settings))
+        for option in ("--jukebox", "--gallery-view"):
+            code, output = t.run("--home", home, option, "--window", "--frames", "60", SDL_VIDEO_DRIVER="dummy",
+                                 SDL_AUDIO_DRIVER="dummy", SDL_RENDER_DRIVER="software")
+            t.check(f"{option} in a window, {name}", code == OK, f"{code} {output}")
+    t.write_settings(home, settings)
+
+    names = os.path.join(home, "track-names.txt")
+    buttons, sound = t.path("jukebox.txt"), t.path("jukebox.wav")
+
+    def run(steps, end):
+        with open(buttons, "w", encoding="utf-8") as f:
+            f.write(f"port 1 digital\n{steps}")
+        code, output = t.run("--home", home, "--jukebox", "--input", buttons, "--wave", sound,
+                             "--picture", t.path("jukebox.bmp"), "--picture-passes", f"{end}-{end}/1")
+        with open(t.path(f"jukebox-{end}.bmp"), "rb") as f:
+            return code, output, loudest(sound), f.read()
+
+    # A pass is 1/30 second. A song from the pass 30, a stop at 150, and a stream (the prologue) from 280.
+    code, output, loud, first = run("30 cross\n32 -\n150 cross\n152 -\n170 right\n172 -\n180 right\n182 -\n"
+                                    "280 cross\n282 -\n460 circle\n900 end\n", 440)
+    t.check("the jukebox plays and stops", code == OK and loud[0] == 0 and min(loud[3:5]) > 1000 and loud[8] < 50 and
+            max(loud[10:14]) > 1000 and len(loud) == 16, f"{code} {output} {loud}")
+
+    # The result of a battle has an end, and then it does not start again: 11 seconds for the defeat.
+    code, output, loud, _ = run("30 right\n32 -\n40 right\n42 -\n50 down\n52 -\n60 down\n62 -\n70 cross\n72 -\n"
+                                "600 end\n", 590)
+    t.check("a track ends", code == OK and max(loud[3:9]) > 500 and max(loud[16:]) < 50, f"{code} {output} {loud}")
+
+    with open(names, "w", encoding="utf-8", newline="\n") as f:
+        f.write("# a comment\n\nbgm02 = A name of the player\n")
+    code, output, _, second = run("460 circle\n900 end\n", 440)
+    t.check("a name of the player", code == OK and second != first, f"{code} {output}")
+    for wrong in ("bgm01 = No such track\n", "bgm02\n", f"bgm02 = {'x' * 36}\n"):
+        with open(names, "w", encoding="utf-8", newline="\n") as f:
+            f.write("bgm03 = Good\n" + wrong)
+        code, output = t.run("--home", home, "--jukebox", "--frames", "10")
+        t.check(f"a wrong line: {wrong[:9].strip()}", code == STOPPED and "The line 2 of the file" in output, f"{code} {output}")
+    os.remove(names)
+
+
 def disc_tests(t, version, disc):
     home = t.path(f"game {WORD}")
     t.steps("the first game", home, f"""
@@ -471,6 +543,7 @@ def disc_tests(t, version, disc):
     code, output = t.run("--home", home, "--frames", "60")
     t.check("the game with the files of the launcher", code == OK, f"{code} {output}")
     gallery_tests(t, version, home)
+    jukebox_tests(t, version, home)
     t.write_settings(home, b"disc = a disc that is not there.cue\n")
     t.steps("the game with no disc file", home, "press Play\nwait\nend")
 

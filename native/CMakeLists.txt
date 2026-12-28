@@ -122,6 +122,9 @@ add_executable(${GAME_PROGRAM}
   platform/overlay.c
   platform/gallery.c
   platform/gallery_view.c
+  platform/jukebox.c
+  platform/tracks.c
+  platform/picture_text.c
   platform/state_file.c
   platform/media_file.c
   platform/sha1.c
@@ -205,14 +208,15 @@ function(add_game disc)
     target_link_libraries(${GAME_PROGRAM} PRIVATE ${game})
   endforeach()
 
-  # The part of the dragon gallery that uses the objects of the main program (platform/gallery.h).
+  # The parts of the dragon gallery and of the jukebox that use the objects of the main program
+  # (platform/gallery.h, platform/jukebox.h).
   set(gallery "gallery_${disc}")
-  add_library(${gallery} OBJECT platform/gallery_game.c)
+  add_library(${gallery} OBJECT platform/gallery_game.c platform/jukebox_game.c)
   target_include_directories(${gallery} PRIVATE platform "${ROOT}/include" "${ROOT}/tools/native" "${ROOT}")
   target_compile_definitions(${gallery} PRIVATE VERSION_${version_name})
   target_compile_options(${gallery} PRIVATE
     -std=gnu89 -fno-strict-aliasing -fwrapv -fno-common -include "${names_dir}/names_exe.h" -Wall)
-  set_property(SOURCE platform/gallery_game.c TARGET_DIRECTORY ${gallery}
+  set_property(SOURCE platform/gallery_game.c platform/jukebox_game.c TARGET_DIRECTORY ${gallery}
     APPEND PROPERTY OBJECT_DEPENDS "${names_dir}/names_exe.h")
   target_link_libraries(${GAME_PROGRAM} PRIVATE ${gallery})
 endfunction()
@@ -675,9 +679,17 @@ add_test(NAME window-crt-options COMMAND window-test crt-options)
 set_property(TEST window-crt window-crt-options PROPERTY SKIP_RETURN_CODE 77) # a computer with no Vulkan
 add_test(NAME crt-shaders COMMAND "${Python3_EXECUTABLE}" "${ROOT}/tools/native/shaders.py" --check)
 add_test(NAME window-controls COMMAND window-test controls)
+add_test(NAME window-entry COMMAND window-test entry)
 add_test(NAME window-stop COMMAND window-test stop)
 set_property(TEST window-stop PROPERTY PASS_REGULAR_EXPRESSION "The game called the library function Test")
 add_test(NAME window-close COMMAND window-test close)
+
+# The test of the names of the music.
+add_executable(tracks-test tests/tracks_test.c platform/tracks.c platform/stop.c)
+target_include_directories(tracks-test PRIVATE platform)
+target_link_libraries(tracks-test PRIVATE SDL3::SDL3-static)
+target_compile_options(tracks-test PRIVATE -std=gnu99 -Wall -Wextra)
+add_test(NAME tracks COMMAND tracks-test "${CMAKE_BINARY_DIR}")
 
 # The test of the 3D part: the GTE, the points of LIBGTE, and the models of LIBGS. The
 # compare needs a record from the emulator: tools/native/model_record.lua makes it.
