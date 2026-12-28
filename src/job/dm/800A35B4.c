@@ -1,5 +1,6 @@
 /* NewGame_RunScenes, JOB/DM.X US 0x800A35B4: the first scenes of a new game. */
 #include "dm.h"
+#include "smooth.h"
 
 /* JP (JP disc): the save is smaller (0xD80 bytes, the fields after the name are
    0x10 or 0x20 lower), names have 8 glyphs, the pad masks are other, and there
@@ -86,6 +87,7 @@ void NewGame_RunScenes(void) {
     s32 x;
 
     WIDE_SCENE();
+    SMOOTH_SCENE();
     if (gStoryState.s.unk2 != 0) {
         Snd_Unload(4);
         Snd_LoadBgm(0);
@@ -136,13 +138,16 @@ void NewGame_RunScenes(void) {
         Fade_Start(0x10000, 0x20, 0x60000000, 0);
         gDmSteps[0]++;
     case 1:
+        SMOOTH_SLIDE(13, 0, gSprites[2].y);
         GsSortSprite(&gSprites[2], &gOt3[gActiveBuffer], 0);
         GsSortSprite(&gSprites[3], &gOt3[gActiveBuffer], 0);
+        SMOOTH_SLIDE(14, 0, gDmVars[5]);
         for (i = 0; i < 2; i++) {
             DrawBand(gNewGameBands, i);
             GsSortSprite(&gSprites[8], &gOt3[gActiveBuffer], 1);
             GsSortSprite(&gSprites[9], &gOt3[gActiveBuffer], 1);
         }
+        SMOOTH_SLIDE_END();
         DrawBand(gNewGameBands, 2);
         if (++gDmVars[4] >= 60) {
             gDmSteps[0]++;
@@ -165,13 +170,16 @@ void NewGame_RunScenes(void) {
         }
         gSprites[2].y = gSprites[3].y = ((rsin(gDmVars[6]) * 104) >> 12) - 0x78;
         gDmVars[5] = -((rsin(gDmVars[6]) * 272) >> 12);
+        SMOOTH_SLIDE(13, 0, gSprites[2].y);
         GsSortSprite(&gSprites[2], &gOt3[gActiveBuffer], 0);
         GsSortSprite(&gSprites[3], &gOt3[gActiveBuffer], 0);
+        SMOOTH_SLIDE(14, 0, gDmVars[5]);
         for (i = 0; i < 2; i++) {
             DrawBand(gNewGameBands, i);
             GsSortSprite(&gSprites[8], &gOt3[gActiveBuffer], 1);
             GsSortSprite(&gSprites[9], &gOt3[gActiveBuffer], 1);
         }
+        SMOOTH_SLIDE_END();
         DrawBand(gNewGameBands, 2);
         break;
     case 4:
@@ -300,7 +308,9 @@ void NewGame_RunScenes(void) {
         NameEntry_Run(0, x - 0xA0, 0x18, i - 0xA0, 0xA8);
         GsSortBoxFill(&gBoxes[2], &gOt3[gActiveBuffer], 0);
         gSprites[5].x = i - 0x156;
+        SMOOTH_SLIDE(12, i, 0);
         GsSortSprite(&gSprites[5], &gOt2[gActiveBuffer], 0);
+        SMOOTH_SLIDE_END();
         if (gDmVars[7] >= 0x400) {
             gDmVars[7] = 0x400;
         } else if (NOT_PAUSED) {
@@ -364,7 +374,9 @@ void NewGame_RunScenes(void) {
         NameEntry_Run(0, x - 0xB0, 0x18, i - 0xB0, 0xA8);
         GsSortBoxFill(&gBoxes[2], &gOt3[gActiveBuffer], 0);
         gSprites[5].x = i - 0x166;
+        SMOOTH_SLIDE(12, i, 0);
         GsSortSprite(&gSprites[5], &gOt2[gActiveBuffer], 0);
+        SMOOTH_SLIDE_END();
         if (gDmVars[7] >= 0x800) {
             gDmVars[7] = 0x800;
         } else if (NOT_PAUSED) {
@@ -633,8 +645,10 @@ void NewGame_RunScenes(void) {
         Wide_KeptScene();
     });
     if (gDmSteps[0] < 0x28) {
+        SMOOTH_SLIDE(15, 0, gSprites[8].y);
         for (i = 0; i < 2; i++) {
             GsSortSprite(&gSprites[i + 8], &gOt3[gActiveBuffer], 1);
         }
+        SMOOTH_SLIDE_END();
     }
 }

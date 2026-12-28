@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void Snd_LoadBgm(s32 arg0);
@@ -88,6 +89,7 @@ void Training_Run(void) {
     s32 digits[8];
 
     WIDE_SCENE();
+    SMOOTH_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Snd_LoadBgm(8);
         File_Load(gTrainingPicturesFile, PS1_ADDR(0x80160000));
@@ -257,6 +259,7 @@ void Training_Run(void) {
     case 5:
         Dlg_DrawText(gTrainingMenuText, 8, 0xB0, -1, -1);
         if (gDlgTextDone) {
+            SMOOTH_PLACE(2040, 0, W[3]);
             for (it = 0; it < 3; it++) {
                 gSprites[2].scaley = gSprites[3].scaley = Menu_OpenScale(W[3], it);
                 gSprites[2].u = gTrainingMenuUv[it][0];
@@ -264,10 +267,12 @@ void Training_Run(void) {
                 WIDE_ANCHOR(WIDE_LEFT);
                 gSprites[2].x = -0x8C;
                 gSprites[2].y = it * 0x18 - 0x54;
+                SMOOTH_SPRITE(&gSprites[2], it * 2, 0);
                 GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
                 gSprites[3].cy = 0x1E6;
                 gSprites[3].x = -0x90;
                 gSprites[3].y = it * 0x18 - 0x54;
+                SMOOTH_SPRITE(&gSprites[3], it * 2 + 1, 0);
                 GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
                 WIDE_ANCHOR(WIDE_CENTER);
             }
@@ -503,6 +508,7 @@ void Training_Run(void) {
             D_8010D230[3] = 0;
             S[2]++;
         case 5:
+            SMOOTH_PLACE(2040, 0, W[3]);
             for (it = 0; it < 3; it++) {
                 gSprites[2].scaley = gSprites[3].scaley = Menu_OpenScale(W[3], it);
                 gSprites[2].u = gTrainingProgramMenuUv[it][0];
@@ -510,10 +516,12 @@ void Training_Run(void) {
                 WIDE_ANCHOR(WIDE_LEFT);
                 gSprites[2].x = -0x8C;
                 gSprites[2].y = it * 0x18 - 0x54;
+                SMOOTH_SPRITE(&gSprites[2], it * 2, 0);
                 GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
                 gSprites[3].cy = 0x1E6;
                 gSprites[3].x = -0x90;
                 gSprites[3].y = it * 0x18 - 0x54;
+                SMOOTH_SPRITE(&gSprites[3], it * 2 + 1, 0);
                 GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
                 WIDE_ANCHOR(WIDE_CENTER);
             }
@@ -662,6 +670,7 @@ void Training_Run(void) {
         Dlg_DrawText(tx, 8, 0xB0, -1, -1);
         Dlg_DrawPageIconIfMore(4);
         if (gDlgTextDone) {
+            SMOOTH_PLACE(2040, 0, W[3]);
             for (it = 0; it < 3; it++) {
                 gSprites[2].scaley = gSprites[3].scaley = Menu_OpenScale(W[3], it);
                 gSprites[2].u = gTrainingStartMenuUv[it][0];
@@ -669,10 +678,12 @@ void Training_Run(void) {
                 WIDE_ANCHOR(WIDE_LEFT);
                 gSprites[2].x = -0x8C;
                 gSprites[2].y = it * 0x18 - 0x54;
+                SMOOTH_SPRITE(&gSprites[2], it * 2, 0);
                 GsSortSprite(&gSprites[2], &gOt2[gActiveBuffer], 0);
                 gSprites[3].cy = 0x1E6;
                 gSprites[3].x = -0x90;
                 gSprites[3].y = it * 0x18 - 0x54;
+                SMOOTH_SPRITE(&gSprites[3], it * 2 + 1, 0);
                 GsSortSprite(&gSprites[3], &gOt2[gActiveBuffer], 0);
                 WIDE_ANCHOR(WIDE_CENTER);
             }

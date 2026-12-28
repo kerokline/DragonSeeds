@@ -48,6 +48,7 @@ typedef struct {
     SmoothKind kind;
     int isScaled;
     int isGroup, groupX, groupY; /* the place of the thing that the part belongs to (SMOOTH_GROUP) */
+    int isSlide;         /* the thing is a panel (SMOOTH_SLIDE): the part has no name of its own */
     double x, y;         /* the parts of a pixel that the packet does not have */
     double corner[4][2]; /* the exact corners of a scaled sprite */
     int node; /* its packet in NODES, or -1 if the list does not have it */

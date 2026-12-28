@@ -56,6 +56,13 @@ void Gs_SetSortListener(void (*listener)(const GsSortedPart *part))
     sSortListener = listener;
 }
 
+static void (*sPacketListener)(void);
+
+void Gs_SetPacketListener(void (*listener)(void))
+{
+    sPacketListener = listener;
+}
+
 /* The caller of the function that has this macro. */
 #define TELL(kind, object, x, y, w, h, texture)                                                                   \
     do {                                                                                                          \
@@ -63,6 +70,9 @@ void Gs_SetSortListener(void (*listener)(const GsSortedPart *part))
             GsSortedPart part = { kind, object, __builtin_return_address(0), (x) + Left(),                        \
                                   (y) + gGs.position[1], w, h, texture };                                         \
             sSortListener(&part);                                                                                 \
+        }                                                                                                         \
+        if (sPacketListener != NULL) {                                                                            \
+            sPacketListener();                                                                                    \
         }                                                                                                         \
     } while (0)
 

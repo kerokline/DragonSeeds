@@ -1,5 +1,6 @@
 #include "cm.h"
 #include "rules.h"
+#include "smooth.h"
 
 /* The panel waits for a card. With random dragons, it needs no card. */
 #define WAITS_FOR_CARD(p) RULE(RULE_RANDOM_DRAGONS, 0, gCardPoll.unkC[p][3] == 4)
@@ -226,6 +227,9 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
             }
             gSprites[1].y += id;
         }
+        SMOOTH_SCENE();
+        SMOOTH_PLACE(2048, 0, 0);
+        SMOOTH_SPRITE(&gSprites[1], p, 0);
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 5);
     }
 

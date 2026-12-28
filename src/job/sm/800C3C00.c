@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void GsSortFastSprite(Unk24 *arg0, void *arg1, s32 arg2);
@@ -14,12 +15,14 @@ void Shop_DrawHost(void) {
     POLY_G4 *p;
 
     WIDE_ANCHOR(WIDE_RIGHT);
+    SMOOTH_SLIDE(1, gSprites[7].x, 0);
     if (gSprites[7].x == 0 && gDlgText != gDlgEmptyLine) {
         Shop_DrawFace(gSprites[8], gSprites[9]);
     }
     if (gSprites[7].x != 0x100) {
         GsSortFastSprite(&gSprites[7], &gOt3[gActiveBuffer], 0);
     }
+    SMOOTH_SLIDE_END();
     WIDE_ANCHOR(WIDE_CENTER);
     if (gSprites[7].x == 0) {
         p = &gShopDlgWindow;

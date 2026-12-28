@@ -1,4 +1,5 @@
 #include "vm.h"
+#include "smooth.h"
 
 /* The JP save block is 0xD80 bytes, the US one 0x1000. */
 #ifdef VERSION_JP
@@ -717,6 +718,9 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
             }
             gSprites[1].y += c;
         }
+        SMOOTH_SCENE();
+        SMOOTH_PLACE(2048, 0, 0);
+        SMOOTH_SPRITE(&gSprites[1], arg1, 0);
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 5);
         switch (gCardPanels[arg1].unk1C) {
         case 2:

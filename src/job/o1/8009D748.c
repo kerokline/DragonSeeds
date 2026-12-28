@@ -1,5 +1,6 @@
 #include "o1.h"
 #include "exe.h"
+#include "smooth.h"
 
 /* The JP exe has a shorter layout of this struct: the fields are 0x10
    lower, and an element is 0xD80 bytes, not 0x1000 (JP disc). */
@@ -40,6 +41,7 @@ void Story_RunAfterBattle(void) {
     u8 *dst;
 
     WIDE_KEPT_SCENE();
+    SMOOTH_SCENE();
     if (gStoryState.s.unk2 != 0) {
         for (n = 14; n >= 0; n--) {
             gStoryVars[n] = 0;

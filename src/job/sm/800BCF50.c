@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void Snd_PlaySe(s32 arg0);
@@ -205,6 +206,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
     }
     i = (rsin((gFrameCount << 7) & 0xF80) * 2) >> 12;
     WIDE_ANCHOR(WIDE_RIGHT);
+    SMOOTH_SLIDE(9, arg1, 0);
     if (gNameEntryState[1] < 9) {
         gSprites[0].y = gNameEntryState[1] * 14 + (s16)(arg2 - 0x78);
         gSprites[0].x = gNameEntryState[0] * 14 + (s16)(arg1 - 0xA0) + (s16)(i + 0x10);
@@ -237,6 +239,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
         }
     }
     WIDE_ANCHOR(WIDE_LEFT);
+    SMOOTH_SLIDE(10, arg3, 0);
     for (i = 0; i < 6; i++) {
         Text_DrawGlyphOt2(gNameEntryText[i], PS1_ARG(s16, arg3 + i * 14), PS1_ARG(s16, arg4));
     }
@@ -252,6 +255,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
         }
     }
     WIDE_ANCHOR(WIDE_RIGHT);
+    SMOOTH_SLIDE(9, arg1, 0);
     Sprite_Set(4, 0, 0x300, 0x100, 0, arg1, arg2 - 4, 0x10, 8, 0xF0, 0x60, 0x380, 0x1E4);
     for (i = 0; i < 10; i++) {
         gSprites[4].x = arg1 + (s16)(i * 14 - 0xA0);
@@ -282,6 +286,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
     GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     Box_Set(3, 0x60000000, arg1 - 0xA2, arg2 - 0x7A, 0x92, 0xB8, 0x96, 0x32, 0);
     GsSortBoxFill((Unk24 *)&gBoxes[3], &gOt2[gActiveBuffer], 0);
+    SMOOTH_SLIDE_END();
     WIDE_ANCHOR(WIDE_CENTER);
     return ret;
 }
@@ -460,6 +465,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
     }
     i = (rsin((gFrameCount << 7) & 0xF80) * 2) >> 12;
     WIDE_ANCHOR(WIDE_RIGHT);
+    SMOOTH_SLIDE(9, arg1, 0);
     if (gNameEntryState[1] < 9) {
         gSprites[0].y = gNameEntryState[1] * 14 + (s16)(arg2 - 0x78);
         gSprites[0].x = gNameEntryState[0] * 14 + (s16)(arg1 - 0xA0) + (s16)(i + 0x10);
@@ -491,6 +497,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
         }
     }
     WIDE_ANCHOR(WIDE_LEFT);
+    SMOOTH_SLIDE(10, arg3, 0);
     for (i = 0; i < 10; i++) {
         Text_DrawGlyphOt2(gNameEntryText[i], PS1_ARG(s16, arg3 + i * 8), PS1_ARG(s16, arg4));
     }
@@ -506,6 +513,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
         }
     }
     WIDE_ANCHOR(WIDE_RIGHT);
+    SMOOTH_SLIDE(9, arg1, 0);
     Sprite_Set(4, 0, 0x300, 0x100, 0, arg1, arg2 - 4, 0x10, 8, 0xF0, 0x60, 0x380, 0x1E4);
     for (i = 0; i < 10; i++) {
         gSprites[4].x = arg1 + (s16)(i * 14 - 0xA0);
@@ -536,6 +544,7 @@ s32 NameEntry_Update(s32 arg0, s32 x, s32 y, s32 x2, s32 y2) {
     GsSortSprite(&gSprites[4], &gOt2[gActiveBuffer], 0);
     Box_Set(3, 0x60000000, arg1 - 0xA2, arg2 - 0x7A, 0x92, 0x98, 0x96, 0x32, 0);
     GsSortBoxFill((Unk24 *)&gBoxes[3], &gOt2[gActiveBuffer], 0);
+    SMOOTH_SLIDE_END();
     WIDE_ANCHOR(WIDE_CENTER);
     return ret;
 }

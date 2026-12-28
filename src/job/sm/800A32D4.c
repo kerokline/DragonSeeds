@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void File_Load(char *, void *);
@@ -41,6 +42,7 @@ void WeaponStorage_Run(void) {
     s32 w;
 
     WIDE_SCENE();
+    SMOOTH_SCENE();
     if (gSmScene.s.unk2 != 0) {
         File_Load(gWeaponStoragePicturesFile, PS1_ADDR(0x80160000));
         for (i = 14; i >= 0; i--) {

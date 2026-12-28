@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 s32 Rng_Range(s32 arg0);
@@ -63,6 +64,7 @@ s32 Biobank_DrawRemake(void) {
     }
 
     gRemakeTextFrames++;
+    SMOOTH_PLACE(2045, 0, gRemakeTextFrames);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 24; j++) {
             p.r0 = col[i * 3];
@@ -114,6 +116,7 @@ s32 Biobank_DrawRemake(void) {
             p.y2 = w + (s16)(y + 0x10);
             p.x3 = w + (s16)(x + 0x10);
             p.y3 = w + (s16)(y + 0x10);
+            SMOOTH_POLY(i * 24 + j, 0);
             GsSortPoly(&p, &gOt2[gActiveBuffer], side);
         }
     }

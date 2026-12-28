@@ -561,6 +561,11 @@ static void MoveRectangle(const RecordPart *part, const RecordPart *before, unsi
         before = part;
         a = b;
     }
+    if (part->kind == SMOOTH_IS_BOX) {
+        packet[3] = MoveCorner(before, part, 0, a[3], b[3]);
+        packet[4] = MeanCorner(a[4], b[4]);
+        return;
+    }
     packet[2] = MeanColor(a[2], b[2]);
     if (part->kind == SMOOTH_IS_BAR) {
         MoveBar(&a[3], &b[3], &packet[3], &packet[5]);
@@ -572,7 +577,7 @@ static void MoveRectangle(const RecordPart *part, const RecordPart *before, unsi
 }
 
 /*
- * PART belongs to a thing (SMOOTH_GROUP). Put in OUT the same part at its place in the picture before: it moved as the
+ * PART belongs to a thing (SMOOTH_GROUP, SMOOTH_SLIDE). Put in OUT the same part at its place in the picture before: it moved as the
  * thing did, also if that picture does not have this part. OWN is the part there, or null. The color of a sprite starts
  * from that of OWN. The result is 0 if the thing is new or its step is large.
  */
@@ -584,7 +589,7 @@ static int GroupBefore(const RecordPart *part, const RecordPart *own, RecordPart
     for (i = 0; i < sBefore->partCount && IsSameKind(); i++) {
         const RecordPart *other = &sBefore->parts[i];
 
-        if (other->isGroup && other->effect == part->effect && other->fighter == part->fighter) {
+        if (other->isGroup && other->isSlide == part->isSlide && other->effect == part->effect && other->fighter == part->fighter) {
             break;
         }
     }
@@ -621,7 +626,7 @@ static void MoveParts(void)
 
     sBarEndCount = 0;
     for (i = 0; i < sNow->partCount; i++) {
-        const RecordPart *part = &sNow->parts[i], *before = PartBefore(part, &next);
+        const RecordPart *part = &sNow->parts[i], *before = part->isSlide ? NULL : PartBefore(part, &next);
         unsigned int *packet = part->node < 0 ? none : sNodes[part->node];
         unsigned int code = part->words[1] >> 24;
         int at = 1;

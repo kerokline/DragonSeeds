@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void File_Load(char *name, void *dst);
@@ -146,6 +147,8 @@ void Records_Run(void) {
     }
     x = D_8010D230[2];
     y = D_8010D230[3];
+    SMOOTH_SCENE();
+    SMOOTH_SLIDE(17, x, y);
     Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
     n = gFrameCount & 8;
     if (D_8010D230[8] > 0 && n == 0) {
@@ -301,6 +304,7 @@ void Records_Run(void) {
         }
 #endif
     }
+    SMOOTH_SLIDE_END();
     for (n = 0; n < 2; n++) {
         GsSortSprite(&gSprites[n + 8], &gOt3[gActiveBuffer], 1);
     }

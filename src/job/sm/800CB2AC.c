@@ -1,5 +1,6 @@
 #include "sm.h"
 #include "ps1_addr.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void GsSortPoly(void *arg0, void *arg1, s32 arg2);
@@ -98,13 +99,17 @@ void Lab_RunRoom(void) {
     if (gSprites[7].x == 0 && gSprites[6].r == 0x80 && gDlgLineDone != 2 &&
         (gLabRoom != 4 || gNurseryStep != 3)) {
         WIDE_ANCHOR(WIDE_RIGHT);
+        SMOOTH_SLIDE(1, gSprites[7].x, 0);
         Shop_DrawFace(gSprites[8], gSprites[9]);
+        SMOOTH_SLIDE_END();
         WIDE_ANCHOR(WIDE_CENTER);
     }
     if (gSprites[7].x != 0xC4 && gSprites[6].r == 0x80 && gDlgLineDone != 2 &&
         (gLabRoom != 4 || gNurseryStep != 3)) {
         WIDE_ANCHOR(WIDE_RIGHT);
+        SMOOTH_SLIDE(1, gSprites[7].x, 0);
         GsSortFastSprite(&gSprites[7], &gOt3[gActiveBuffer], 0);
+        SMOOTH_SLIDE_END();
         WIDE_ANCHOR(WIDE_CENTER);
     }
     if (gSprites[7].x == 0 && gSprites[6].r == 0x80 && gDlgLineDone != 2 &&

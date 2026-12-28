@@ -60,6 +60,9 @@ typedef struct {
 /* A function that gets each part that is not hidden (sort_log.c). Null removes it. */
 void Gs_SetSortListener(void (*listener)(const GsSortedPart *part));
 
+/* A function that the library calls before it makes the packet of each part that is not hidden (smooth_battle.c). */
+void Gs_SetPacketListener(void (*listener)(void));
+
 /* The primitives of each GsSortObject4 get their depth from the matrix DEPTH, and their places on the
    screen from SCREEN, which is the matrix of the GTE. Null for DEPTH: both come from the GTE. */
 void Gs_SetDepthMatrix(const MATRIX *depth, const MATRIX *screen);
