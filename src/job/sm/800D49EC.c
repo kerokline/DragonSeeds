@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 void Sprite_Init(Unk24 *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s16 arg5,
                    s16 arg6);
@@ -33,6 +34,7 @@ void Snd_PlaySe(s32 arg0);
         } else if (gSprites[6].r > 0x40) {                                        \
             (spr).r = (spr).g = (spr).b = gSprites[6].r;              \
         }                                                                      \
+        SMOOTH_SPRITE(&(spr), m + gTankPassCount, 0);                        \
         GsSortSprite(&(spr), &gOt3[gActiveBuffer], 1);                      \
     }
 
@@ -54,6 +56,7 @@ void Breed_DrawTanks(u8 mode) {
        value, so loop 1 reads sp48 from its spill slot; combine makes the 0.
        With a plain `sp48 = 0`, cse makes the loop start a constant. */
     sp48 = (u8)(mode >> 8);
+    SMOOTH_SCENE();
     if (gBreedTanksReady == 0) {
         gBreedTanksReady = 1;
         Sprite_Init(&gTankSprite, 0x51000000, 9, 0x40, 0x60, 0x2C0, 0x1F8);
@@ -211,11 +214,15 @@ void Breed_DrawTanks(u8 mode) {
     sp40 = gTankCreatureSprites[0].y;
     sp48 = gTankBubbleBox.x;
 
+    /* Each tank and its bubbles keep their number when the row goes back by one tank. */
+    SMOOTH_PLACE(2020, 0, 0);
     SPRITE_COLOR(gTankSprite, sp28)
     gTankSprite.x = sp28;
+    SMOOTH_PLACE(2021, 0, 0);
     SPRITE_COLOR(gTankBaseSprite, sp30)
     gTankBaseSprite.x = sp30;
 
+    SMOOTH_PLACE(2022, 0, 0);
     for (m = 0; m < 4; m++) {
         gTankCreatureSprites[0].x = sp38 + m * 0x82;
         if (BF_UNPAUSED) {
@@ -233,10 +240,12 @@ void Breed_DrawTanks(u8 mode) {
         } else if (gTankBobOffset[m] < -3) {
             gTankBobDir[m] = 1;
         }
+        SMOOTH_SPRITE(&gTankCreatureSprites[m], m, -gTankCreatureSprites[m].x);
         GsSortSprite(&gTankCreatureSprites[m], &gOt3[gActiveBuffer], 1);
     }
     gTankCreatureSprites[0].x = sp38;
 
+    SMOOTH_PLACE(2023, 0, 0);
     for (k = 0; k < 0x3C; k++) {
         for (i = 0; i < 3; i++) {
             r0 = Rng_Range(3);
@@ -284,6 +293,7 @@ void Breed_DrawTanks(u8 mode) {
                 gTankBubbleBox.x = gTankBubbleX[i + k * 3] + m * 0x82;
                 if (gTankBubbleBox.y > gTankSprite.y + 8 &&
                     gTankBubbleBox.y < gTankSprite.y + 0x90) {
+                    SMOOTH_POLY((i + k * 3) * 256 + m + gTankPassCount, -gTankBubbleY[i + k * 3]);
                     GsSortBoxFill(&gTankBubbleBox, &gOt3[gActiveBuffer],
                                   (u16)(((i + 1) * (k + 1)) % 2));
                 }

@@ -1,6 +1,8 @@
 # Pilot plans: a sharper picture, smooth slides and a separate renderer
 
-Status: **plan** (2026-12-27). Nothing here is built. The owner asked for the plans, and selects a pilot for a
+Status: **plan** (2026-12-27). Pilot D is built (see its "Status"). Four scenes have
+smooth slides and a picture of 4 times the width and the height ([`frame-rate.md`](frame-rate.md), "The smooth scenes"). They
+are a first part of pilots A, B and C. The owner asked for the plans, and selects a pilot for a
 later session. Addresses are US. Facts about the code are read from the C in this repo, except where a line
 says something else. No run was made for this page.
 
@@ -77,7 +79,7 @@ move with less shake in A2.
   must read the second VRAM there, or the picture goes back to 1x. Proposed: a mark for each part of the VRAM that a
   drawing or a copy of a drawing made.
 - **The evade** draws on the old picture. The second VRAM must keep it too.
-- **The smooth battles** keep and put back the GPU (`Gpu_Save`, `Gpu_PutBack`). The second VRAM must go with it.
+- **The smooth battles** have a GPU of their own in the renderer (pilot D). The record gives it the VRAM of the game.
 - **`DISPLAY_WIDTH_MAX` is 1024.** A picture of 21:9 at 2x has 1,120 columns.
 - **`IsTooLarge` (`gpu.c`)** has the limits of the PS1. Test the retail places, not the larger ones.
 - **Small triangles.** One that has no area on whole numbers is dropped, so A2 can show a small hole (**guess**).
@@ -220,6 +222,13 @@ On a screen of 120 Hz, a step of 2 needs quarters, which are half pixels, so 2x 
 of the pilots.
 
 ## D. A frame record for the renderer
+
+**Status: built for the battles and four scenes** (2026-12-27): D1, D3, and the part of D2 in the renderer. [`frame-rate.md`](frame-rate.md),
+"The record and the renderer", has the design, the evidence and the times. The text below is the plan as it was before.
+
+- The owner asked for the thread before the measurement that D3 names, so that pilots A and B can use the same renderer.
+- **Not done:** more than 60 pictures a second in the window (D2), most of the scenes with no battle, and the graphics card.
+- `MakePicture`, `Gpu_Save` and `Gpu_PutBack` are not there now. In A, the second VRAM goes in the renderer only.
 
 ### The idea
 

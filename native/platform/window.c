@@ -335,7 +335,7 @@ static bool DrawCrt(const SDL_FRect *place)
    has a new one. */
 static bool DrawPicture(void)
 {
-    static DisplayPicture game;
+    static DisplayPicture game, small;
     const GpuDisplay *display = Gpu_GetDisplay();
     const DisplayPicture *picture = sPictureFunction != NULL ? sPictureFunction() : NULL;
     SDL_FRect place;
@@ -343,6 +343,11 @@ static bool DrawPicture(void)
     if (picture == NULL) {
         Display_ReadWide(&game, sSides);
         picture = &game;
+    }
+    /* These filters make the look of a picture from its lines, so give them the lines of the PS1. */
+    if (picture->scale != 1 && (sHasCrt || sSettings.filter == FILTER_SMOOTH)) {
+        Display_Shrink(picture, &small);
+        picture = &small;
     }
     if (!SDL_SetRenderDrawColor(sRenderer, 0, 0, 0, 255) || !SDL_RenderClear(sRenderer)) {
         return false;
@@ -363,7 +368,7 @@ static bool DrawPicture(void)
         }
         /* A smaller range is a smaller picture on a television. It is in the center here. */
         place.w = (float)(display->right - display->left) * GPU_PICTURE_WIDTH / SCREEN_CLOCKS;
-        place.w = place.w * (float)picture->width / (float)(picture->width - 2 * sSides);
+        place.w = place.w * (float)picture->width / (float)(picture->width - 2 * sSides * picture->scale);
         place.h = (float)(display->bottom - display->top);
         place.x = ((float)ScreenWidth() - place.w) / 2;
         place.y = (SCREEN_LINES - place.h) / 2;

@@ -1,0 +1,3 @@
+# The full prologue of the JP disc: it comes first, and Start would skip it. So there is no button.
+port 1 digital
+7500 end

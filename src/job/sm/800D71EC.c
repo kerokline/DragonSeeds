@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -47,6 +48,7 @@ void Dlg_DrawPageIconIfMore(s32 arg0);
  * cursor glyphs, and other tests for the dialog states. */
 void MuscleTraining_Run(void) {
     WIDE_SCENE();
+    SMOOTH_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Fade_Start(0x10000, 0x1E, 0x60000000, 0);
         MuscleGame_Reset();
@@ -442,6 +444,7 @@ void MuscleTraining_Run(void) {
     s32 i;
 
     WIDE_SCENE();
+    SMOOTH_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Fade_Start(0x10000, 0x1E, 0x60000000, 0);
         MuscleGame_Reset();

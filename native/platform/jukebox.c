@@ -228,6 +228,7 @@ const DisplayPicture *Jukebox_Picture(void)
     }
     picture.width = WIDTH;
     picture.height = HEIGHT;
+    picture.scale = 1;
     Fill(&picture, 0, 0, WIDTH, HEIGHT, &sBack);
     PictureText_Put(&picture, MARGIN, 8, 2, "Jukebox", &sBright);
     DrawList(&picture);

@@ -77,6 +77,7 @@ each track a name.
   of the modes of the game, as the gallery. It uses `Snd_LoadBgm`, `Snd_PlayXa` and the start of the sound of mode 1
   (`jukebox_game.c`). No game C changed, and no overlay loads.
 - **The two discs have the same 25 tracks.** The files `SND/BGM/*`, `XA/ALL0.XA` and `XA/ALL1.XA` are the same.
+- **The page looks as the launcher does** (owner, 2026-12-27): it does not use the picture filter.
 - **The jukebox does not open the saves.** Without a game, the button is not there.
 
 ### Music and sound effects
@@ -182,7 +183,7 @@ folder. [`regions.md`](regions.md), "One set of rules", tells what each rule doe
   the default.
 - "Picture filter": Sharp, Smooth or CRT ("The filters" below). Sharp is the default.
 - "Use only whole multiples of the picture". It is off in a new home folder.
-- "Battles at 60 pictures a second (trial)" ([`frame-rate.md`](frame-rate.md), "The smooth battles"). It is off
+- "Show 60 pictures a second (trial)" ([`frame-rate.md`](frame-rate.md), "The smooth battles"). It is off
   in a new home folder.
 
 ## The filters

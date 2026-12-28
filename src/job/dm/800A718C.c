@@ -1,4 +1,5 @@
 #include "dm.h"
+#include "smooth.h"
 
 void Fade_Start(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void Snd_StopXa(void);
@@ -28,6 +29,7 @@ void Prologue_Run(void) {
         Snd_StopXa();
         Snd_PlayXa(1);
     }
+    SMOOTH_SCENE();
     Snd_UpdateXa();
     gPrologueTimer++;
     switch (gPrologueStep) {

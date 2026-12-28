@@ -12,6 +12,7 @@
  * from the same place gets the new pixels at once.
  */
 #include <stddef.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "gpu.h"
@@ -35,20 +36,54 @@ typedef struct {
 
 static GpuListener sListener;
 
+/*
+ * Only the GPU of the renderer has the fine picture (gpu.h). In the GPU of the game, sIsFine is the constant 0, so the
+ * compiler leaves out that code. Each thread that draws a band of the fine picture has its own command and its own
+ * settings.
+ */
+#ifdef GPU_HAS_FINE_PICTURE
+#define GPU_THREAD __thread
+static int sIsFine;
+#else
+#define GPU_THREAD
+#define sIsFine 0
+#endif
+
 /* The command that waits for more words. */
-static unsigned int sWords[COMMAND_MAX];
+static GPU_THREAD unsigned int sWords[COMMAND_MAX];
 static int sWordCount;
 static Transfer sToVram;
 static Transfer sFromVram;
 static unsigned int sAnswer;
 
 /* The settings of the commands 0xE1 to 0xE6, with no command number. */
-static unsigned int sMode;
-static unsigned int sTextureWindow;
-static unsigned int sAreaStart;
-static unsigned int sAreaEnd;
-static unsigned int sOffset;
-static unsigned int sMask;
+static GPU_THREAD unsigned int sMode;
+static GPU_THREAD unsigned int sTextureWindow;
+static GPU_THREAD unsigned int sAreaStart;
+static GPU_THREAD unsigned int sAreaEnd;
+static GPU_THREAD unsigned int sOffset;
+static GPU_THREAD unsigned int sMask;
+
+typedef struct {
+    unsigned int mode, textureWindow, areaStart, areaEnd, offset, mask;
+} Settings;
+
+static Settings GetSettings(void)
+{
+    Settings settings = { sMode, sTextureWindow, sAreaStart, sAreaEnd, sOffset, sMask };
+
+    return settings;
+}
+
+static void SetSettings(const Settings *settings)
+{
+    sMode = settings->mode;
+    sTextureWindow = settings->textureWindow;
+    sAreaStart = settings->areaStart;
+    sAreaEnd = settings->areaEnd;
+    sOffset = settings->offset;
+    sMask = settings->mask;
+}
 
 /* The values of a reset. */
 static const GpuDisplay sDisplayAtReset = { 0, 0, 0, 0x200, 0xC00, 0x10, 0x100, 0 };
@@ -106,30 +141,6 @@ static unsigned short *DrawPlace(int x, int y)
     return VramPlace(x, y);
 }
 
-/* Command 0x02. It has steps of 16 pixels, and it uses no mask, no area and no
-   offset. */
-static void Fill(void)
-{
-    unsigned short color = ColorTo15Bits(sWords[0]);
-    int x = (int)(sWords[1] & 0x3F0);
-    int y = (int)(sWords[1] >> 16 & 0x1FF);
-    int width = (int)(((sWords[2] & 0x3FF) + 0xF) & ~0xFu);
-    int height = (int)(sWords[2] >> 16 & 0x1FF);
-    int keptStart = sKeptSides - sSides;
-    int row, column;
-
-    for (row = 0; row < height; row++) {
-        for (column = 0; column < width; column++) {
-            *VramPlace(x + column, y + row) = color;
-        }
-        /* A fill of the full width clears the sides too. */
-        for (column = 0; x == 0 && width == GPU_PICTURE_WIDTH && column < 2 * sSides; column++) {
-            gGpuSides[(y + row) & (GPU_VRAM_HEIGHT - 1)][column] =
-                sShowsKept && sKeptSides >= sSides && row < GPU_KEPT_LINES ? sKept[row][keptStart + column] : color;
-        }
-    }
-}
-
 /* ---- The pixels of a drawing command ---- */
 
 #define COMMAND_RAW 0x01         /* the texture with no color */
@@ -172,6 +183,119 @@ static Area DrawingArea(void)
         area.right += sSides;
     }
     return area;
+}
+
+/* ---- The fine picture (gpu.h) ---- */
+
+unsigned short gGpuFine[GPU_FINE_LINES][GPU_FINE_COLUMNS];
+static int sFineLine; /* the line of the VRAM that the fine picture starts at */
+static GPU_THREAD int sBandTop, sBandEnd; /* the lines of the VRAM that this thread draws */
+
+/* The parts of a pixel, in 1/32, that Gpu_FinePlace put in the high 5 bits of HALF. */
+static int FinePart(unsigned int half)
+{
+    return (int)((half >> 11 & 0x1F) ^ (half & 0x400 ? 0x1F : 0));
+}
+
+static unsigned int FineHalf(double value)
+{
+    int number = (int)(value * 32 + 32768.5) - 32768; /* to the nearest 1/32, also below 0 */
+    unsigned int whole = (unsigned int)((number - (number & 31)) / 32) & 0x7FF;
+
+    return whole | ((unsigned int)(number & 31) ^ (whole & 0x400 ? 0x1F : 0)) << 11;
+}
+
+unsigned int Gpu_FinePlace(double x, double y)
+{
+    return FineHalf(y) << 16 | FineHalf(x);
+}
+
+/* A place of a command, in pixels of the fine picture. Its line 0 is the line 0 of the VRAM. */
+static void ReadFinePlace(unsigned int word, int *x, int *y)
+{
+    *x = (Signed11(word) + Signed11(sOffset)) * GPU_FINE + (FinePart(word) * GPU_FINE + 16) / 32;
+    *y = (Signed11(word >> 16) + Signed11(sOffset >> 11)) * GPU_FINE + (FinePart(word >> 16) * GPU_FINE + 16) / 32;
+}
+
+/* The place of a pixel of the fine picture. X and Y must be in FineArea. */
+static unsigned short *FinePlace(int x, int y)
+{
+    return &gGpuFine[y - sFineLine * GPU_FINE][x + GPU_SIDE_MAX * GPU_FINE];
+}
+
+static int AtLeast(int value, int low)
+{
+    return value < low ? low : value;
+}
+
+static int AtMost(int value, int high)
+{
+    return value > high ? high : value;
+}
+
+/* The drawing area, in pixels of the fine picture, and not more than this band. */
+static Area FineArea(void)
+{
+    Area area = DrawingArea();
+
+    area.left = AtLeast(area.left, -GPU_SIDE_MAX) * GPU_FINE;
+    area.right = (AtMost(area.right, GPU_PICTURE_WIDTH + GPU_SIDE_MAX - 1) + 1) * GPU_FINE - 1;
+    area.top = AtLeast(area.top, sBandTop) * GPU_FINE;
+    area.bottom = AtMost(area.bottom + 1, sBandEnd) * GPU_FINE - 1;
+    return area;
+}
+
+/* Give all pixels of the fine picture that are in one pixel of the VRAM the same color. */
+static void FillFine(int x, int y, unsigned short color)
+{
+    int row, column;
+
+    if (y < sBandTop || y >= sBandEnd) {
+        return;
+    }
+    for (row = 0; row < GPU_FINE; row++) {
+        unsigned short *place = FinePlace(x * GPU_FINE, y * GPU_FINE + row);
+
+        for (column = 0; column < GPU_FINE; column++) {
+            place[column] = color;
+        }
+    }
+}
+
+/* Command 0x02. It has steps of 16 pixels, and it uses no mask, no area and no
+   offset. */
+static void Fill(void)
+{
+    unsigned short color = ColorTo15Bits(sWords[0]);
+    int x = (int)(sWords[1] & 0x3F0);
+    int y = (int)(sWords[1] >> 16 & 0x1FF);
+    int width = (int)(((sWords[2] & 0x3FF) + 0xF) & ~0xFu);
+    int height = (int)(sWords[2] >> 16 & 0x1FF);
+    int keptStart = sKeptSides - sSides;
+    int row, column;
+
+    if (sIsFine) {
+        for (row = 0; row < height; row++) {
+            for (column = 0; column < width && x + column < GPU_PICTURE_WIDTH; column++) {
+                FillFine(x + column, y + row, color);
+            }
+            for (column = 0; x == 0 && width == GPU_PICTURE_WIDTH && column < 2 * sSides; column++) {
+                FillFine(column < sSides ? column - sSides : column - sSides + GPU_PICTURE_WIDTH, y + row,
+                         sShowsKept && sKeptSides >= sSides && row < GPU_KEPT_LINES ? sKept[row][keptStart + column] : color);
+            }
+        }
+        return;
+    }
+    for (row = 0; row < height; row++) {
+        for (column = 0; column < width; column++) {
+            *VramPlace(x + column, y + row) = color;
+        }
+        /* A fill of the full width clears the sides too. */
+        for (column = 0; x == 0 && width == GPU_PICTURE_WIDTH && column < 2 * sSides; column++) {
+            gGpuSides[(y + row) & (GPU_VRAM_HEIGHT - 1)][column] =
+                sShowsKept && sKeptSides >= sSides && row < GPU_KEPT_LINES ? sKept[row][keptStart + column] : color;
+        }
+    }
 }
 
 /* A place with the drawing offset. */
@@ -225,21 +349,28 @@ static int Mix(int back, int front)
     return result < 0 ? 0 : result > 31 ? 31 : result;
 }
 
-/* Draw one pixel. The color has 8 bits, and the last step drops 3 of them. The
-   pattern of the dither makes that loss less visible. */
-static void DrawPixel(int x, int y, const int color[3], int u, int v, const Paint *paint)
+enum { NO_PIXEL, FULL_PIXEL, MIXED_PIXEL };
+
+static const signed char kDither[4][4] = { { -4, 0, -3, 1 }, { 2, -2, 3, -1 }, { -3, 1, -4, 0 }, { 3, -1, 2, -2 } };
+
+/* The color of one pixel, before it mixes with the one that is there. The color has 8 bits, and the last step
+   drops 3 of them. The pattern of the dither makes that loss less visible. */
+static inline int ShadePixel(int x, int y, const int color[3], int u, int v, const Paint *paint, unsigned int *pixel)
 {
-    static const signed char dither[4][4] = { { -4, 0, -3, 1 }, { 2, -2, 3, -1 }, { -3, 1, -4, 0 }, { 3, -1, 2, -2 } };
-    unsigned short *place = DrawPlace(x, y);
-    unsigned int texel = 0, back = *place, pixel = 0;
+    unsigned int texel = 0;
     int i;
 
     if (paint->textured) {
         texel = ReadTexture(u, v, paint->clut);
         if (texel == 0) {
-            return;
+            return NO_PIXEL;
         }
     }
+    if (paint->textured && paint->raw && !paint->dither) {
+        *pixel = texel;
+        return paint->transparent && (texel & 0x8000) ? MIXED_PIXEL : FULL_PIXEL;
+    }
+    *pixel = texel & 0x8000;
     for (i = 0; i < 3; i++) {
         int part = color[i];
 
@@ -249,18 +380,179 @@ static void DrawPixel(int x, int y, const int color[3], int u, int v, const Pain
             part = paint->raw ? own << 3 : own * color[i] >> 4;
         }
         if (paint->dither) {
-            part += dither[y & 3][x & 3];
+            part += kDither[y & 3][x & 3];
         }
         part = (part < 0 ? 0 : part > 0xFF ? 0xFF : part) >> 3;
-        if (paint->transparent && (!paint->textured || (texel & 0x8000))) {
-            part = Mix((int)(back >> i * 5 & 0x1F), part);
-        }
-        pixel |= (unsigned int)part << i * 5;
+        *pixel |= (unsigned int)part << i * 5;
     }
-    PutPixel(place, pixel | (texel & 0x8000));
+    return paint->transparent && (!paint->textured || (texel & 0x8000)) ? MIXED_PIXEL : FULL_PIXEL;
+}
+
+static inline void PutShaded(unsigned short *place, int kind, unsigned int pixel)
+{
+    if (kind == MIXED_PIXEL) {
+        unsigned int back = *place, mixed = pixel & 0x8000;
+        int i;
+
+        for (i = 0; i < 15; i += 5) {
+            mixed |= (unsigned int)Mix((int)(back >> i & 0x1F), (int)(pixel >> i & 0x1F)) << i;
+        }
+        pixel = mixed;
+    }
+    PutPixel(place, pixel);
+}
+
+static void DrawPixel(int x, int y, const int color[3], int u, int v, const Paint *paint)
+{
+    unsigned int pixel;
+    int kind = ShadePixel(x, y, color, u, v, paint, &pixel);
+    int row, column;
+
+    if (kind == NO_PIXEL) {
+        return;
+    }
+    if (!sIsFine) {
+        PutShaded(DrawPlace(x, y), kind, pixel);
+        return;
+    }
+    /* A line. Its pixels are as large as on the PS1. */
+    for (row = 0; row < GPU_FINE && y >= sBandTop && y < sBandEnd; row++) {
+        for (column = 0; column < GPU_FINE; column++) {
+            PutShaded(FinePlace(x * GPU_FINE + column, y * GPU_FINE + row), kind, pixel);
+        }
+    }
 }
 
 /* ---- The rectangles: 0x60 to 0x7F ---- */
+
+/* A row of the fine picture. The two masks are 0 or 0xFFFF for each pixel. */
+typedef struct FineRow {
+    unsigned short pixel[GPU_FINE_COLUMNS];
+    unsigned short shown[GPU_FINE_COLUMNS];
+    unsigned short mixed[GPU_FINE_COLUMNS];
+    int isFull;   /* no pixel has a hole, and no pixel mixes */
+    int hasMixed;
+} FineRow;
+
+static GPU_THREAD FineRow sRow;
+
+static inline void KeepInRow(int place, int kind, unsigned int pixel)
+{
+    sRow.pixel[place] = (unsigned short)pixel;
+    sRow.shown[place] = kind == NO_PIXEL ? 0 : 0xFFFF;
+    sRow.mixed[place] = kind == MIXED_PIXEL ? 0xFFFF : 0;
+    sRow.isFull &= kind == FULL_PIXEL;
+    sRow.hasMixed |= kind == MIXED_PIXEL;
+}
+
+/* The same for the GPU_FINE pixels of a texel. This is one write for each part of the row. */
+static inline void KeepTexel(int place, int kind, unsigned int pixel)
+{
+    const unsigned long long all = 0x0001000100010001ull;
+    unsigned long long pixels = (pixel & 0xFFFF) * all, shown = kind == NO_PIXEL ? 0 : ~0ull;
+    unsigned long long mixed = kind == MIXED_PIXEL ? ~0ull : 0;
+
+    memcpy(&sRow.pixel[place], &pixels, sizeof(pixels));
+    memcpy(&sRow.shown[place], &shown, sizeof(shown));
+    memcpy(&sRow.mixed[place], &mixed, sizeof(mixed));
+    sRow.isFull &= kind == FULL_PIXEL;
+    sRow.hasMixed |= kind == MIXED_PIXEL;
+}
+
+_Static_assert(GPU_FINE * sizeof(unsigned short) == sizeof(unsigned long long), "KeepTexel writes GPU_FINE pixels");
+
+/* The same result as Mix, with MODE as a constant and no branch. So the compiler can do many pixels at a time. */
+static inline unsigned short MixInRow(unsigned short back, unsigned short front, int mode)
+{
+    unsigned short mixed = front & 0x8000;
+    int i;
+
+    if (mode == 0) {
+        /* The mask drops the low bit of each color, so it does not go into the color below. */
+        return (unsigned short)(mixed | ((back & front & 0x7FFF) + (((back ^ front) & 0x7BDE) >> 1)));
+    }
+    for (i = 0; i < 15; i += 5) {
+        short one = (short)(back >> i & 0x1F), other = (short)(front >> i & 0x1F);
+        short sum = (short)(mode == 1 ? one + other : mode == 2 ? one - other : one + other / 4);
+
+        sum = sum < 0 ? 0 : sum;
+        sum = sum > 31 ? 31 : sum;
+        mixed |= (unsigned short)(sum << i);
+    }
+    return mixed;
+}
+
+static inline void PutRowInMode(unsigned short *place, int count, int mode)
+{
+    const unsigned short test = sMask & 2 ? 0x8000 : 0, set = (unsigned short)((sMask & 1) << 15);
+    int i;
+
+    for (i = 0; i < count; i++) {
+        unsigned short back = place[i], front = sRow.pixel[i], shown = back & test ? 0 : sRow.shown[i];
+
+        if (mode >= 0) {
+            front = (unsigned short)((front & ~sRow.mixed[i]) | (MixInRow(back, front, mode) & sRow.mixed[i]));
+        }
+        place[i] = (unsigned short)((back & ~shown) | ((front | set) & shown));
+    }
+}
+
+/* Put the first COUNT pixels of the row at PLACE. */
+static void PutRow(unsigned short *place, int count)
+{
+    if (sRow.isFull && sMask == 0) {
+        memcpy(place, sRow.pixel, (size_t)count * sizeof(*place));
+        return;
+    }
+    if (!sRow.hasMixed) {
+        PutRowInMode(place, count, -1);
+        return;
+    }
+    switch (sMode >> 5 & 3) {
+    case 0: PutRowInMode(place, count, 0); break;
+    case 1: PutRowInMode(place, count, 1); break;
+    case 2: PutRowInMode(place, count, 2); break;
+    default: PutRowInMode(place, count, 3); break;
+    }
+}
+
+/* Each pixel of the texture is GPU_FINE pixels wide and high, so a rectangle at a full pixel looks as on the PS1. */
+static void FineRectangle(int left, int top, int width, int height, const int color[3], unsigned int texture,
+                          const Paint *paint)
+{
+    Area area = FineArea();
+    int first = AtLeast(left, area.left), end = AtMost(left + width * GPU_FINE, area.right + 1);
+    int bottom = AtMost(top + height * GPU_FINE, area.bottom + 1);
+    int row = -1, x, y;
+
+    if (first >= end) {
+        return;
+    }
+    for (y = AtLeast(top, area.top); y < bottom; y++) {
+        if ((y - top) / GPU_FINE != row && (row < 0 || paint->textured)) {
+            int column = (first - left) / GPU_FINE;
+
+            row = (y - top) / GPU_FINE;
+            sRow.isFull = 1;
+            sRow.hasMixed = 0;
+            for (x = first; x < end; column++) {
+                const int next = AtMost(left + (column + 1) * GPU_FINE, end);
+                unsigned int pixel = 0;
+                int kind = ShadePixel(0, 0, color, (int)(texture & 0xFF) + column, (int)(texture >> 8 & 0xFF) + row,
+                                      paint, &pixel);
+
+                if (next - x == GPU_FINE) {
+                    KeepTexel(x - first, kind, pixel);
+                    x = next;
+                }
+                for (; x < next; x++) {
+                    KeepInRow(x - first, kind, pixel);
+                }
+            }
+        }
+        PutRow(FinePlace(first, y), end - first);
+    }
+}
 
 static void Rectangle(void)
 {
@@ -271,7 +563,7 @@ static void Rectangle(void)
     Paint paint = { 0 };
     Area area = DrawingArea();
     int color[3];
-    int left, top, width, height, x, y;
+    int left, top, width, height, x, y, fineLeft, fineTop;
 
     paint.textured = (command & COMMAND_TEXTURE) != 0;
     paint.raw = (command & COMMAND_RAW) != 0;
@@ -282,6 +574,7 @@ static void Rectangle(void)
     }
     ReadColor(sWords[0], color);
     ReadPlace(sWords[1], &left, &top);
+    ReadFinePlace(sWords[1], &fineLeft, &fineTop);
     width = height = size;
     if (size == 0) {
         unsigned int word = sWords[paint.textured ? 3 : 2];
@@ -294,6 +587,13 @@ static void Rectangle(void)
         top + height > area.bottom) {
         left = area.left;
         width = area.right + 1 - left;
+        fineLeft = left * GPU_FINE;
+    }
+    if (sIsFine) {
+        /* 0x80 is the color that does not change a texture. */
+        paint.raw |= paint.textured && color[0] == 0x80 && color[1] == 0x80 && color[2] == 0x80;
+        FineRectangle(fineLeft, fineTop, width, height, color, texture, &paint);
+        return;
     }
     for (y = top < area.top ? area.top : top; y < top + height && y <= area.bottom; y++) {
         for (x = left < area.left ? area.left : left; x < left + width && x <= area.right; x++) {
@@ -397,6 +697,119 @@ static void Triangle(const Vertex *a, const Vertex *b, const Vertex *c, const Pa
     }
 }
 
+#define MOST_STEP (64 * ONE) /* a value in ShadeRow has 32 bits. A larger step is only in a very thin triangle */
+
+/* Shade COUNT pixels with no texture, from the column X of the fine picture. The result is the one of ShadePixel,
+   but the compiler can do many pixels at a time. */
+static void ShadeRow(int x, int y, int count, const long long value[3], const long long step[3], const Paint *paint)
+{
+    int dither[4 * GPU_FINE], i, n;
+
+    for (n = 0; n < 4 * GPU_FINE; n++) {
+        dither[n] = paint->dither ? kDither[y / GPU_FINE & 3][(x + n + GPU_SIDE_MAX * GPU_FINE) / GPU_FINE & 3] : 0;
+    }
+    memset(sRow.pixel, 0, (size_t)count * sizeof(sRow.pixel[0]));
+    for (i = 0; i < 3; i++) {
+        const int start = (int)value[i], move = (int)step[i];
+
+        for (n = 0; n < count; n++) {
+            int part = (start + move * n) >> 16;
+
+            part = part < 0 ? 0 : part;
+            part = part > 0xFF ? 0xFF : part;
+            part += dither[n & (4 * GPU_FINE - 1)];
+            part = part < 0 ? 0 : part;
+            part = part > 0xFF ? 0xFF : part;
+            sRow.pixel[n] |= (unsigned short)(part >> 3 << i * 5);
+        }
+    }
+    memset(sRow.shown, 0xFF, (size_t)count * sizeof(sRow.shown[0]));
+    memset(sRow.mixed, paint->transparent ? 0xFF : 0, (size_t)count * sizeof(sRow.mixed[0]));
+    sRow.isFull = !paint->transparent;
+    sRow.hasMixed = paint->transparent;
+}
+
+/*
+ * The same triangle with GPU_FINE pixels for each pixel. The middle of a pixel of the PS1 has the values that the
+ * PS1 gives this pixel. So a picture with its full size looks as on the PS1.
+ */
+static void FineTriangle(const Vertex *a, const Vertex *b, const Vertex *c, const Paint *paint)
+{
+    const Vertex *corner[3] = { a, b, c };
+    Area area = FineArea();
+    double stepX[VALUE_COUNT], stepY[VALUE_COUNT], size;
+    int hasRows = !paint->textured, y, i;
+
+    for (i = 0; i < 3; i++) {
+        const Vertex *other = corner[(i + 1) % 3];
+
+        if (abs(corner[i]->x - other->x) > 0x3FF * GPU_FINE || abs(corner[i]->y - other->y) > 0x1FF * GPU_FINE) {
+            return;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        int upper = i == 1 ? 1 : 0;
+
+        if (corner[upper]->y > corner[upper + 1]->y) {
+            const Vertex *other = corner[upper];
+
+            corner[upper] = corner[upper + 1];
+            corner[upper + 1] = other;
+        }
+    }
+    a = corner[0];
+    b = corner[1];
+    c = corner[2];
+    size = (double)(b->x - a->x) * (c->y - a->y) - (double)(c->x - a->x) * (b->y - a->y);
+    if (size == 0) {
+        return;
+    }
+    for (i = 0; i < VALUE_COUNT; i++) {
+        double ab = b->value[i] - a->value[i], ac = c->value[i] - a->value[i];
+
+        stepX[i] = (ab * (c->y - a->y) - ac * (b->y - a->y)) / size * ONE;
+        stepY[i] = (ac * (b->x - a->x) - ab * (c->x - a->x)) / size * ONE;
+        hasRows &= stepX[i] < MOST_STEP && stepX[i] > -MOST_STEP;
+    }
+    for (y = AtLeast(a->y, area.top); y < c->y && y <= area.bottom; y++) {
+        const Vertex *from = y < b->y ? a : b, *to = y < b->y ? b : c;
+        int side = EdgeColumn(from, to, y), other = EdgeColumn(a, c, y);
+        int x = AtLeast(size < 0 ? side : other, area.left), end = AtMost(size < 0 ? other : side, area.right + 1);
+        const double middle = (GPU_FINE - 1) / 2.0;
+        int first = x;
+        long long value[VALUE_COUNT], step[VALUE_COUNT];
+
+        if (x >= end) {
+            continue;
+        }
+        sRow.isFull = 1;
+        sRow.hasMixed = 0;
+
+        for (i = 0; i < VALUE_COUNT; i++) {
+            value[i] = (long long)(a->value[i] * (double)ONE + ONE / 2 + stepX[i] * (x - a->x - middle) +
+                                   stepY[i] * (y - a->y - middle));
+            step[i] = (long long)stepX[i];
+        }
+        if (hasRows && value[0] == (int)value[0] && value[1] == (int)value[1] && value[2] == (int)value[2]) {
+            ShadeRow(x, y, end - x, value, step, paint);
+            x = end;
+        }
+        for (; x < end; x++) {
+            int now[VALUE_COUNT], kind;
+            unsigned int pixel;
+
+            for (i = 0; i < VALUE_COUNT; i++) {
+                now[i] = AtMost(AtLeast((int)(value[i] >> 16), 0), 0xFF);
+                value[i] += step[i];
+            }
+            pixel = 0;
+            kind = ShadePixel((x + GPU_SIDE_MAX * GPU_FINE) / GPU_FINE, y / GPU_FINE, now, now[VALUE_U], now[VALUE_V], paint, &pixel);
+            KeepInRow(x - first, kind, pixel);
+        }
+        PutRow(FinePlace(first, y), end - first);
+    }
+}
+
 static void Polygon(void)
 {
     unsigned int command = sWords[0] >> 24;
@@ -413,7 +826,7 @@ static void Polygon(void)
         unsigned int texture;
 
         ReadColor(i > 0 && (command & COMMAND_SHADED) ? *word++ : sWords[0], corner[i].value);
-        ReadPlace(*word++, &corner[i].x, &corner[i].y);
+        (sIsFine ? ReadFinePlace : ReadPlace)(*word++, &corner[i].x, &corner[i].y);
         texture = paint.textured ? *word++ : 0;
         corner[i].value[VALUE_U] = (int)(texture & 0xFF);
         corner[i].value[VALUE_V] = (int)(texture >> 8 & 0xFF);
@@ -426,9 +839,9 @@ static void Polygon(void)
     }
     paint.dither = (sMode & MODE_DITHER) != 0 && (paint.textured ? !paint.raw : (command & COMMAND_SHADED) != 0);
     if (count == 4) {
-        Triangle(&corner[1], &corner[3], &corner[2], &paint);
+        (sIsFine ? FineTriangle : Triangle)(&corner[1], &corner[3], &corner[2], &paint);
     }
-    Triangle(&corner[0], &corner[1], &corner[2], &paint);
+    (sIsFine ? FineTriangle : Triangle)(&corner[0], &corner[1], &corner[2], &paint);
 }
 
 /* ---- The lines: 0x40 to 0x47, and 0x50 to 0x57 ---- */
@@ -605,6 +1018,78 @@ static void RunCommand(void)
     }
 }
 
+/*
+ * The commands of the fine picture wait in sFineWords. Then each band runs all of them, and it draws only its lines.
+ * The bands do not write in the VRAM, so they can run at the same time.
+ */
+#define FINE_BANDS 8
+#define FINE_WORDS_MAX 0x40000
+
+static GpuRunner sRunner;
+static unsigned int sFineWords[FINE_WORDS_MAX];
+static int sFineWordCount;
+static Settings sFineStart, sFineEnd;
+
+void Gpu_SetRunner(GpuRunner runner)
+{
+    sRunner = runner;
+}
+
+void Gpu_Run(void (*work)(int number), int count)
+{
+    int i;
+
+    if (sRunner != NULL) {
+        sRunner(work, count);
+        return;
+    }
+    for (i = 0; i < count; i++) {
+        work(i);
+    }
+}
+
+static void SetBand(int band)
+{
+    sBandTop = sFineLine + GPU_PICTURE_HEIGHT * band / FINE_BANDS;
+    sBandEnd = sFineLine + GPU_PICTURE_HEIGHT * (band + 1) / FINE_BANDS;
+}
+
+static void DrawBand(int band)
+{
+    int i = 0, length;
+
+    SetBand(band);
+    SetSettings(&sFineStart);
+    while (i < sFineWordCount) {
+        length = CommandLength(sFineWords[i] >> 24);
+        memcpy(sWords, &sFineWords[i], (size_t)length * sizeof(sWords[0]));
+        RunCommand();
+        i += length;
+    }
+    if (band == 0) {
+        sFineEnd = GetSettings();
+    }
+}
+
+static void DrawFineWords(void)
+{
+    if (sFineWordCount != 0) {
+        sFineStart = GetSettings();
+        Gpu_Run(DrawBand, FINE_BANDS);
+        SetSettings(&sFineEnd);
+        sFineWordCount = 0;
+    }
+}
+
+static void KeepFineCommand(int length)
+{
+    if (sFineWordCount + length > FINE_WORDS_MAX) {
+        Platform_Stop("The smooth picture has more commands than its memory can hold.");
+    }
+    memcpy(&sFineWords[sFineWordCount], sWords, (size_t)length * sizeof(sWords[0]));
+    sFineWordCount += length;
+}
+
 void Gpu_Write(unsigned int word)
 {
     if (sListener != NULL) {
@@ -616,8 +1101,22 @@ void Gpu_Write(unsigned int word)
     }
     sWords[sWordCount++] = word;
     if (sWordCount == CommandLength(sWords[0] >> 24)) {
+        unsigned int command = sWords[0] >> 24;
+
         sWordCount = 0;
-        RunCommand();
+        if (!sIsFine) {
+            RunCommand();
+        } else if (command == 0x80 || command == 0xA0 || command == 0xC0) {
+            /* A copy changes the VRAM, so the commands before it must be complete. They use sWords. */
+            unsigned int words[COMMAND_MAX];
+
+            memcpy(words, sWords, sizeof(words));
+            DrawFineWords();
+            memcpy(sWords, words, sizeof(words));
+            RunCommand();
+        } else {
+            KeepFineCommand(CommandLength(command));
+        }
     }
 }
 
@@ -756,47 +1255,62 @@ int Gpu_Sides(void)
 }
 
 /* The words of a command that is not complete do not count: a list has only complete commands. */
-static struct {
-    unsigned short vram[GPU_VRAM_HEIGHT][GPU_VRAM_WIDTH];
-    unsigned short sides[GPU_VRAM_HEIGHT][2 * GPU_SIDE_MAX];
-    unsigned int mode, textureWindow, areaStart, areaEnd, offset, mask, answer;
-    GpuDisplay display;
-    GpuListener listener;
-} sSaved;
-
-void Gpu_Save(void)
+void Gpu_GetSettings(GpuSettings *settings)
 {
     if (sWordCount != 0 || sToVram.left != 0 || sFromVram.left != 0) {
         Platform_Stop("The program kept the GPU in the middle of a command.");
     }
-    memcpy(sSaved.vram, gGpuVram, sizeof(sSaved.vram));
-    memcpy(sSaved.sides, gGpuSides, sizeof(sSaved.sides));
-    sSaved.mode = sMode;
-    sSaved.textureWindow = sTextureWindow;
-    sSaved.areaStart = sAreaStart;
-    sSaved.areaEnd = sAreaEnd;
-    sSaved.offset = sOffset;
-    sSaved.mask = sMask;
-    sSaved.answer = sAnswer;
-    sSaved.display = sDisplay;
-    sSaved.listener = sListener;
-    sListener = NULL;
+    settings->mode = sMode;
+    settings->textureWindow = sTextureWindow;
+    settings->areaStart = sAreaStart;
+    settings->areaEnd = sAreaEnd;
+    settings->offset = sOffset;
+    settings->mask = sMask;
+    settings->display = sDisplay;
+    settings->sides = sSides;
+    settings->keptSides = sKeptSides;
+    settings->showsKept = sShowsKept;
 }
 
-void Gpu_PutBack(void)
+void Gpu_SetSettings(const GpuSettings *settings)
 {
-    memcpy(gGpuVram, sSaved.vram, sizeof(sSaved.vram));
-    memcpy(gGpuSides, sSaved.sides, sizeof(sSaved.sides));
-    sMode = sSaved.mode;
-    sTextureWindow = sSaved.textureWindow;
-    sAreaStart = sSaved.areaStart;
-    sAreaEnd = sSaved.areaEnd;
-    sOffset = sSaved.offset;
-    sMask = sSaved.mask;
-    sAnswer = sSaved.answer;
-    sDisplay = sSaved.display;
-    sListener = sSaved.listener;
+    sMode = settings->mode;
+    sTextureWindow = settings->textureWindow;
+    sAreaStart = settings->areaStart;
+    sAreaEnd = settings->areaEnd;
+    sOffset = settings->offset;
+    sMask = settings->mask;
+    sDisplay = settings->display;
+    sSides = settings->sides;
+    sKeptSides = settings->keptSides;
+    sShowsKept = settings->showsKept;
 }
+
+void Gpu_GetKeptSides(unsigned short pixels[GPU_KEPT_LINES][2 * GPU_SIDE_MAX])
+{
+    memcpy(pixels, sKept, sizeof(sKept));
+}
+
+#ifdef GPU_HAS_FINE_PICTURE
+static void ClearBand(int band)
+{
+    SetBand(band);
+    memset(gGpuFine[(sBandTop - sFineLine) * GPU_FINE], 0, (size_t)(sBandEnd - sBandTop) * GPU_FINE * sizeof(gGpuFine[0]));
+}
+
+void Gpu_StartFine(int line)
+{
+    sIsFine = 1;
+    sFineLine = line;
+    Gpu_Run(ClearBand, FINE_BANDS);
+}
+
+void Gpu_EndFine(void)
+{
+    DrawFineWords();
+    sIsFine = 0;
+}
+#endif
 
 void Gpu_MixColumn(int x, int y, int height, int from, double part)
 {

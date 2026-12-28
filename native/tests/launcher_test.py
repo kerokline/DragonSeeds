@@ -10,6 +10,7 @@ two forms.
 import argparse
 import array
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -35,8 +36,9 @@ class Test:
     def path(self, *names):
         return os.path.join(self.out, *names).replace("\\", "/")
 
-    def run(self, *options):
-        done = subprocess.run([self.program, *options], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+    def run(self, *options, **more):
+        done = subprocess.run([self.program, *options], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120,
+                              env={**os.environ, **more})
         return done.returncode, (done.stdout + done.stderr).decode("utf-8", "backslashreplace")
 
     def check(self, name, good, text=""):
@@ -303,7 +305,7 @@ def page_tests(t, version):
         key Return
         see Light trail
         press Back
-        press Battles at 60 pictures a second (trial)
+        press Show 60 pictures a second (trial)
         press Use only whole multiples of the picture
         press Rules
         press Use the recommended rules""")
@@ -450,6 +452,18 @@ def jukebox_tests(t, version, home):
         press Jukebox
         wait
         focus Jukebox""")
+
+    # A window with no screen. The filter smooth takes the same way as CRT, but it needs no Vulkan. The jukebox
+    # does not use the filter.
+    with open(os.path.join(home, "settings.txt"), "rb") as f:
+        settings = f.read()
+    for name in ("sharp", "smooth"):
+        t.write_settings(home, re.sub(rb"(?m)^filter = \w+", b"filter = " + name.encode(), settings))
+        for option in ("--jukebox", "--gallery-view"):
+            code, output = t.run("--home", home, option, "--window", "--frames", "60", SDL_VIDEO_DRIVER="dummy",
+                                 SDL_AUDIO_DRIVER="dummy", SDL_RENDER_DRIVER="software")
+            t.check(f"{option} in a window, {name}", code == OK, f"{code} {output}")
+    t.write_settings(home, settings)
 
     names = os.path.join(home, "track-names.txt")
     buttons, sound = t.path("jukebox.txt"), t.path("jukebox.wav")
