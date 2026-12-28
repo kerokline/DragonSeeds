@@ -389,6 +389,7 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
             gBoxes[j].g = c;
             gBoxes[j].b = c;
         }
+        SMOOTH_PULSE(18 + arg1, gCardListCursors[arg1].unk0);
         GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         break;
     case 16:
@@ -718,7 +719,6 @@ s32 Card_RunLoadPanel(s32 arg0, s32 arg1) {
             }
             gSprites[1].y += c;
         }
-        SMOOTH_SCENE();
         SMOOTH_PLACE(2048, 0, 0);
         SMOOTH_SPRITE(&gSprites[1], arg1, 0);
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 5);

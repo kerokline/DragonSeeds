@@ -222,6 +222,9 @@ compiled with no part of it.
 | The wager place, the training menu, the home, the two storages, the map and the farewell (2026-12-28) | `src/job/sm/800AAFC0.c`, `800B8EF0.c`, `800A2C80.c`, `800A32D4.c`, `800A4D80.c`, `800A0040.c`, `800B88F8.c` | The hosts, the menus, the pictures of the fighters and the dragon of the map |
 | The records (2026-12-28) | `src/job/sm/800A6804.c` | The full page, when it goes to the other page |
 | The card panels of the two-player modes and of the teams (2026-12-28) | `src/job/vm/8009E290.c`, `src/job/tm/8009E1E8.c`, `src/job/cm/8009DF18.c` | The picture that waits for a card |
+| The title, its menu and its options, the load of a game and the card check (2026-12-28) | `src/job/dm/8009E3A4.c`, `8009E908.c`, `8009F658.c`, `800A1624.c`, `800A0F84.c` | The fades and the pulses |
+| The save (2026-12-28) | `src/job/sm/800A82FC.c` | The menu that opens, the fades and the pulses |
+| The wager battle, the trade and the team battle (2026-12-28) | `src/job/vm/800A8698.c`, `src/job/tm/800A61B0.c`, `src/job/cm/800A1A94.c` | The prize of the wager battle, the fades and the pulses |
 
 **Why these scenes need more pixels.** Most parts move by one pixel or less in a step of the game. In a picture of 320 by
 240, a part that is halfway is then at the same pixel as before or after. So the program draws these scenes in a
@@ -251,6 +254,9 @@ step of more than 40 pixels is a new place, and there the panel does not move.
 **A menu that opens.** Each entry grows from a line to its full height. The corners of its packet are halfway, and
 `SMOOTH_BOX` does the same for the size of a box. The last step has no halfway picture: the full entry is a sprite, and the
 one before it is a polygon.
+
+**A pulse.** A highlight goes brighter and darker at one place. `SMOOTH_PULSE(number, row)` gives the next part the color that is
+halfway. When the highlight goes to another row, it has no halfway picture, so it jumps as on the PS1.
 
 **The filters.** With the Sharp filter, the window shows all the pixels. The CRT and the Smooth filter make their look from
 the lines of the PS1. For them, the window makes a picture of 240 lines: each pixel is the mean of 16.
@@ -305,8 +311,18 @@ No picture was late: 6,591 of 6,591 pictures N and 6,586 of 6,586 halfway pictur
 - The renderer took 2.0 ms for a picture in the shops and 1.8 ms in the home (US, 21:9, 4x, a debug build, no window). The most
   was 17.4 ms and 14.9 ms.
 
+**The evidence for the last screens** (2026-12-28, the two discs, 4:3 and 21:9):
+
+- The PS1 build still matches: 8 images of each disc.
+- In the wager battle, from the title to the result, the memory of the game, its GPU words, its pictures, its sound calls and
+  its times are the same with and without the option. The same is true for the training menu.
+- The colors of the title pulse are halfway: the mean place is 0.52 (US) and 0.42 (JP) of the way from one picture to the next. One color can round to a neighbor.
+- The prize of the wager battle and the picture of the training program move by even half steps.
+- In 215 pictures of the wager battle, the trade, the team battle and the title menu, the fine picture differs from the picture
+  of the game in 1.2 % of the pixels at most (16:9). The largest part is the edges of a dragon model.
+
 **Not done.** The first picture of a host or a panel that comes in has no picture before it, so its first half step stays. The
-cursors have no marks: they jump from one entry to the next one. The option menu, the title and the loads have no marks. The
+cursors have no marks: they jump from one entry to the next one. The option menu of the town and the loading screens have no marks. The
 pictures of an animated texture change 30 times a second.
 
 ## The resolution

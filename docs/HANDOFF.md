@@ -177,13 +177,14 @@ the result in the doc it belongs to.
    [`picture-pilots.md`](picture-pilots.md) has the plans and the traps. Do one pilot in each session. The
    owner selects the first one. Pilot D is built for the battles (2026-12-27): the renderer draws from records, on its
    own thread. The smooth scenes (the prologue, the two training games and the scenes of the town) use the same
-   renderer. The option menu and the title have no marks (`include/smooth.h`). Pilot A is built too, from 1x to 9x, on the CPU and on the graphics card.
+   renderer. The option menu has no marks (`include/smooth.h`). Pilot A is built too, from 1x to 9x, on the CPU and on the graphics card.
    - The renderer on the graphics card is built (2026-12-27, [`frame-rate.md`](frame-rate.md), "The renderer on the graphics
      card"). To do: the owner plays with it, also with the CRT filter. A test on an AMD or an Intel card, and on Linux with
      a card, is not done. Then the owner can select the default resolution.
    - Smooth slides (pilot B) are built for all scenes of the town, the new game and the card panels (2026-12-28). The owner
-     looked at the forest and at the other scenes, and they are good. [`smooth-catalog.md`](smooth-catalog.md) is the checklist of what is
-     left: three parts that slide, and then the fades and the pulses.
+     looked at the forest and at the other scenes, and they are good. [`smooth-catalog.md`](smooth-catalog.md) is the checklist. Its
+     sections 1 to 3 are done (2026-12-28), and the owner did not look at them yet. In section 4, the
+     owner decided that the highlights keep their jump. Two decisions are left.
    - Each trace doc has a "Not done" list. No trace doc compares JP.
    - The owner's account of the game (not measured): three large systems
      and some small ones. Combat is a 3D arena with rock-paper-scissors

@@ -21,6 +21,7 @@
 #include "wide_select.h"
 
 #define RANGES_MAX 64
+#define PULSE_EFFECT 2049 /* the effect of each SMOOTH_PULSE. The marks in the C have other numbers */
 
 static FrameRecord *sNow, *sBefore; /* null before Smooth_Start */
 
@@ -253,6 +254,22 @@ static void PacketComes(void)
     part->isSlide = 1;
     part->groupX = sSlideX;
     part->groupY = sSlideY;
+}
+
+/* It does not change the place of the marks that come next. */
+void Smooth_Pulse(int number, int row)
+{
+    RecordPart *part;
+
+    if (!IsOn()) {
+        return;
+    }
+    Smooth_Part(NULL, row, 0);
+    part = &sNow->parts[sNow->partCount - 1];
+    part->effect = PULSE_EFFECT;
+    part->fighter = number;
+    part->placeAge = 0;
+    part->isGroup = 0;
 }
 
 SmoothMark Smooth_NextMark(void)

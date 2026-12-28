@@ -886,7 +886,7 @@ foreach(disc IN LISTS GAME_DISCS)
   if(${cue})
     add_test(NAME ${disc}-smooth COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/smooth_test.py" --version ${disc}
       --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/smooth-${disc}")
-    foreach(run prologue training breeding forest shops home lab)
+    foreach(run prologue training breeding forest shops home lab wager)
       add_test(NAME ${disc}-smooth-${run} COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/smooth_scenes_test.py"
         --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
         --out "${CMAKE_BINARY_DIR}/smooth-${run}-${disc}")

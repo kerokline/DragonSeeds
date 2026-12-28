@@ -367,6 +367,7 @@ void ReflectorStorage_Run(void) {
         gBoxes[i].r = k;
         gBoxes[i].g = k;
         gBoxes[i].b = k;
+        SMOOTH_PULSE(3, D_8010D230[0]);
         GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         if (gSceneState[3] != RS_SELL) {
             if (gSave[0].unk320[0].gear[1].unk0 < 78) {

@@ -1,4 +1,5 @@
 #include "dm.h"
+#include "smooth.h"
 
 void Lzss_Decode(void *src, void *dst, u8 *arg2);
 void Tim_LoadAt(void *dst, PS1_PARAM(s16, s32) x, PS1_PARAM(s16, s32) y,
@@ -23,6 +24,7 @@ void Title_Options(void) {
     u8 *base;
     GsIMAGE image;
 
+    SMOOTH_SCENE();
     if (gDmModeState.s.unk2 != 0) {
         base = PS1_ADDR(0x80160000);
         i = ((s32 *)(base + 0x54))[0];
@@ -134,6 +136,7 @@ void Title_Options(void) {
     s32 k;
     GsIMAGE image;
 
+    SMOOTH_SCENE();
     if (gDmModeState.s.unk2 != 0) {
         for (k = 0; k < 3; k++) {
             base = PS1_ADDR(0x80160000);

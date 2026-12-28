@@ -29,16 +29,19 @@ from smooth_test import read_bmp  # noqa: E402
 FINE = 4
 RATIOS = ("4:3", "21:9")
 # Each run: the input, and the players of its cards (tools/native/card_make.py).
-RUNS = {"prologue": (), "training": (3,), "breeding": (4,), "forest": (8, 11), "shops": (3,), "home": (9,), "lab": ()}
+RUNS = {"prologue": (), "training": (3,), "breeding": (4,), "forest": (8, 11), "shops": (3,), "home": (9,), "lab": (), "wager": (1, 2)}
 # The passes with pictures. Each range is in one scene, and parts move in all of it.
-# In the last one of the training, the shot of the special training flies. In the shops, the stock of the weapon shop goes
+# In the first one of the training, the picture of the program comes in, and in the last one, the shot of the special
+# training flies. In the shops, the stock of the weapon shop goes
 # out, and the items of the junk shop go out. In the home, the records go to the left. After that, the panels of the
-# tournament come. In the lab run, the two panels of the name of the player go out.
+# tournament come. In the lab run, the two panels of the name of the player go out. In the wager run, the title goes brighter
+# and darker (nothing moves), and then the prize comes in.
+PULSE_RUN = "wager"  # in its first range, only colors change
 PASSES = {
-    "us": {"prologue": (400, 1000, 1700, 3000), "training": (1660, 2130, 4066), "breeding": (2200, 2300),
-           "forest": (722, 3809), "shops": (2389, 4006), "home": (800, 1850), "lab": (2482,)},
-    "jp": {"prologue": (400, 1000, 1700, 3000), "training": (1524, 1884, 3358), "breeding": (1960, 2200),
-           "forest": (732, 3369), "shops": (2063, 2822), "home": (811, 2045), "lab": (3192,)},
+    "us": {"prologue": (400, 1000, 1700, 3000), "training": (1202, 1660, 2130, 4066), "breeding": (2200, 2300),
+           "forest": (722, 3809), "shops": (2389, 4006), "home": (800, 1850), "lab": (2482,), "wager": (240, 2115)},
+    "jp": {"prologue": (400, 1000, 1700, 3000), "training": (1170, 1524, 1884, 3358), "breeding": (1960, 2200),
+           "forest": (732, 3369), "shops": (2063, 2822), "home": (811, 2045), "lab": (3192,), "wager": (80, 2498)},
 }
 COUNT = 8           # the passes of each range
 # In the forest, the host comes in from the right by 16 pixels in a pass. In the last range, the picture of its eyes comes
@@ -100,6 +103,18 @@ def memory_differences(one, other):
         if not run.ended:
             found.append((run.path, "no end"))
     return found
+
+
+def pulse_places(shown):
+    """How far each halfway color is from the picture before it (0) to the picture after it (1).
+
+    A color of the screen has 32 levels, so the steps of a slow pulse are not even. This takes the mean of the pixels that
+    change the most. That mean can change by less than one level, but not by almost nothing.
+    """
+    pictures = np.stack(shown).astype(int)
+    change = (pictures.max(0) - pictures.min(0)).max(2)
+    levels = pictures[:, change >= change.max() * 0.8].mean((1, 2))
+    return [(half - old) / (new - old) for old, half, new in zip(levels[0::2], levels[1::2], levels[2::2]) if abs(new - old) >= 3]
 
 
 def frames(first):
@@ -183,6 +198,12 @@ def main():
             if run == "forest":
                 host = host_steps(shown, ratio)
                 check(f"the host from {first} moves by 8 pixels in each picture", len(host) == 2 * COUNT - 3 and set(host) == {HOST_STEP * FINE // 2}, f"{host}")
+            if run == PULSE_RUN and first == all_first[0]:
+                places = pulse_places(shown)
+                # One color can round to a neighbor. With no mark, all places are 0 or all are 1.
+                good = len(places) >= COUNT // 2 and 0 <= min(places) and max(places) <= 1 and 0.3 <= np.mean(places) <= 0.7
+                check(f"the colors from {first} are halfway", good, f"{[round(float(place), 2) for place in places]}")
+                continue
             # A halfway picture that does not move, or that moves too far, makes one of the two steps larger. The
             # median drops a step with a new picture of an animated texture: that has no halfway picture.
             odd, even = np.median(steps[0::2]), np.median(steps[1::2])

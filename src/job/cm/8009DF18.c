@@ -227,7 +227,6 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
             }
             gSprites[1].y += id;
         }
-        SMOOTH_SCENE();
         SMOOTH_PLACE(2048, 0, 0);
         SMOOTH_SPRITE(&gSprites[1], p, 0);
         GsSortSprite(&gSprites[1], &gOt0[gActiveBuffer], 5);
@@ -263,6 +262,7 @@ s32 Team_RunSetupPanel(s32 p, s32 noInput) {
         gBoxes[1].x = x - BAR_X;
         gBoxes[1].y = y + (s16)(gTeamPanels[p].unk14 * 16 - 0x70);
         gBoxes[1].r = gBoxes[1].g = gBoxes[1].b = id;
+        SMOOTH_PULSE(24 + p, gTeamPanels[p].unk14);
         GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         for (j = 0; j < 3; j++) {
             for (i = 0; i < MENU_LEN; i++) {

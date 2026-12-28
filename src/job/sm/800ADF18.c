@@ -719,6 +719,7 @@ void Tournament_Run(void) {
                 gBoxes[1].r = gBoxes[1].g = gBoxes[1].b = species;
                 gBoxes[1].x = D_8010D230[6] * 0x18 - 0x80;
                 WIDE_ANCHOR(WIDE_LEFT);
+                SMOOTH_PULSE(1, D_8010D230[6]);
                 GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
                 WIDE_ANCHOR(WIDE_CENTER);
             }
@@ -765,6 +766,7 @@ void Tournament_Run(void) {
             gBoxes[1].r = gBoxes[1].g = gBoxes[1].b = 0x80;
             gBoxes[1].x = D_8010D230[6] * 0x18 - 0x80;
             WIDE_ANCHOR(WIDE_LEFT);
+            SMOOTH_PULSE(1, D_8010D230[6]);
             GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
             WIDE_ANCHOR(WIDE_CENTER);
             break;

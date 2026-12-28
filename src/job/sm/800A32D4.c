@@ -365,6 +365,7 @@ void WeaponStorage_Run(void) {
         gBoxes[i].r = k;
         gBoxes[i].g = k;
         gBoxes[i].b = k;
+        SMOOTH_PULSE(2, D_8010D230[0]);
         GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         if (gSceneState[3] != WS_SELL) {
             if (gSave[0].unk320[0].gear[0].unk0 < 100) {

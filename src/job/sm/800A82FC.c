@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 typedef struct {
     u8 magic[4];
@@ -71,6 +72,7 @@ void Save_Run(void) {
     s32 t2;
     s32 t3;
 
+    SMOOTH_SCENE();
     if (gSmScene.s.unk2 != 0) {
         for (j = 14; j >= 0; j--) {
             D_8010D230[j] = 0;
@@ -647,6 +649,7 @@ void Save_Run(void) {
         Save_DrawFileInfo(gSavePort);
         j = 2;
         Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x40, 0x40, 0x40);
+        SMOOTH_PULSE(11, 0);
         GsSortBoxFill(&gBoxes[j], &gOt0[gActiveBuffer], 4);
         t2 = gSaveFileCount - gSaveListCursor[1];
         rows = 6;
@@ -687,6 +690,7 @@ void Save_Run(void) {
         gBoxes[j].r = n;
         gBoxes[j].g = n;
         gBoxes[j].b = n;
+        SMOOTH_PULSE(10, gSaveListCursor[0]);
         GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
@@ -737,6 +741,7 @@ void Save_Run(void) {
         gBoxes[j].r = n;
         gBoxes[j].g = n;
         gBoxes[j].b = n;
+        SMOOTH_PULSE(11, 0);
         GsSortBoxFill(&gBoxes[j], &gOt0[gActiveBuffer], 4);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {
@@ -858,6 +863,7 @@ void Save_Run(void) {
             gBoxes[j].g = n;
             gBoxes[j].b = n;
         }
+        SMOOTH_PULSE(11, 0);
         GsSortBoxFill(&gBoxes[j], &gOt0[gActiveBuffer], 4);
     }
     if (gSaveMessages[2] == 2) {
@@ -913,6 +919,7 @@ void Save_Run(void) {
         gBoxes[j].r = n;
         gBoxes[j].g = n;
         gBoxes[j].b = n;
+        SMOOTH_PULSE(10, gSaveListCursor[0]);
         GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         Text_SetGlyphStyle(0, 0x80, 0x80, 0x80, 0, 0, 0x1000, 0x1000, 0);
         for (i = 0; i < 3; i++) {

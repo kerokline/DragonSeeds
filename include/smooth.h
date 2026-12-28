@@ -21,6 +21,9 @@
  *   SMOOTH_SPRITE(sprite, number, age);         the same for the next GsSortSprite or GsSortFastSprite of SPRITE
  *   SMOOTH_BAR(sprite, number, age);            the same for a bar: its ends can be at a part of a column
  *   SMOOTH_BOX(number, age);                    as SMOOTH_POLY, for a box of one color that grows. The color does not move
+ *   SMOOTH_PULSE(number, row);                  the next part of the library goes brighter and darker, for example the
+ *                                               highlight of a row. NUMBER is one for each highlight of the game. The color
+ *                                               is halfway, but not if the highlight goes to another ROW. No place is necessary
  *   SMOOTH_FINE(x, y);                          the last mark is of a part that is at X, Y more, in 1/4096 of a pixel
  *   SMOOTH_PAN(sprite, number, age);            as SMOOTH_SPRITE, for a sprite that shows another part of its picture
  *                                               in each step: the picture moves, and not the edge of the sprite
@@ -62,6 +65,7 @@
 #define SMOOTH_SLIDE(number, x, y)
 #define SMOOTH_SLIDE_END()
 #define SMOOTH_BOX(number, age)
+#define SMOOTH_PULSE(number, row)
 #define SMOOTH_FINE(x, y)
 #define SMOOTH_PAN(sprite, number, age)
 #define SMOOTH_SCALED(sprite, number, age, x)
@@ -88,6 +92,7 @@ typedef enum { SMOOTH_IS_SPRITE, SMOOTH_IS_BAR, SMOOTH_IS_PAN, SMOOTH_IS_BOX } S
 /* SPRITE is a GsSPRITE. Some files of the game have their own type for it. */
 void Smooth_Sprite(const void *sprite, int number, int age, SmoothKind kind);
 void Smooth_Box(int number, int age);
+void Smooth_Pulse(int number, int row);
 void Smooth_Scaled(const void *sprite, int number, int age, int x);
 void Smooth_Fine(int x, int y);
 void Smooth_Scene(void);
@@ -105,6 +110,7 @@ void Smooth_Scene(void);
 #define SMOOTH_SLIDE(number, x, y) Smooth_Slide(number, x, y)
 #define SMOOTH_SLIDE_END() Smooth_SlideEnd()
 #define SMOOTH_BOX(number, age) Smooth_Box(number, age)
+#define SMOOTH_PULSE(number, row) Smooth_Pulse(number, row)
 #define SMOOTH_FINE(x, y) Smooth_Fine(x, y)
 #define SMOOTH_PAN(sprite, number, age) Smooth_Sprite(sprite, number, age, SMOOTH_IS_PAN)
 #define SMOOTH_SCALED(sprite, number, age, x) Smooth_Scaled(sprite, number, age, x)

@@ -1,4 +1,5 @@
 #include "dm.h"
+#include "smooth.h"
 
 /* JP (JP disc): the save is smaller (0xD80 bytes), the text rows have other
    lengths and glyphs 12 pixels wide, the pad masks are other, and there is no
@@ -64,6 +65,7 @@ void LoadGame_Run(void) {
     s16 *tbl;
     u8 *p;
 
+    SMOOTH_SCENE();
     if (gDmModeState.s.unk2 != 0) {
         for (i = 14; i >= 0; i--) {
             gDmVars[i] = 0;
@@ -256,6 +258,7 @@ void LoadGame_Run(void) {
         LoadGame_DrawSaveInfo(port);
         Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x40, 0x40, 0x40);
         i = 2;
+        SMOOTH_PULSE(13, 0);
         GsSortBoxFill(&gBoxes[i], &gOt0[gActiveBuffer], 4);
         m = gDmVars[3] - gDmVars[1];
         n = 6;
@@ -295,6 +298,7 @@ void LoadGame_Run(void) {
         gBoxes[i].r = c;
         gBoxes[i].g = c;
         gBoxes[i].b = c;
+        SMOOTH_PULSE(12, gDmVars[0]);
         GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
 #endif
         if (gCardPort[port].unk0 == 3 || gCardPort[port].unk0 == 1) {
@@ -333,6 +337,7 @@ void LoadGame_Run(void) {
         gBoxes[i].r = c;
         gBoxes[i].g = c;
         gBoxes[i].b = c;
+        SMOOTH_PULSE(13, 0);
         GsSortBoxFill(&gBoxes[i], &gOt0[gActiveBuffer], 4);
 #endif
         if (gCardPort[port].unk0 == 3 || gCardPort[port].unk0 == 1) {
@@ -394,6 +399,7 @@ void LoadGame_Run(void) {
         LoadGame_DrawSaveInfo(port);
         Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x80, 0x80, 0x80);
         i = 2;
+        SMOOTH_PULSE(13, 0);
         GsSortBoxFill(&gBoxes[i], &gOt0[gActiveBuffer], 4);
 #endif
         break;
@@ -445,6 +451,7 @@ void LoadGame_Run(void) {
         LoadGame_DrawSaveInfo(port);
         Box_Set(2, 0x50000000, -0x24, 4, 0x98, 0x28, 0x80, 0x80, 0x80);
         i = 2;
+        SMOOTH_PULSE(13, 0);
         GsSortBoxFill(&gBoxes[i], &gOt0[gActiveBuffer], 4);
 #endif
         break;
@@ -553,6 +560,7 @@ void LoadGame_Run(void) {
             gBoxes[i].g = c;
             gBoxes[i].b = c;
         }
+        SMOOTH_PULSE(13, 0);
         GsSortBoxFill(&gBoxes[i], &gOt0[gActiveBuffer], 4);
     }
     if (gLoadGameMessage[3] != 0) {
@@ -594,6 +602,7 @@ void LoadGame_Run(void) {
         gBoxes[i].r = c;
         gBoxes[i].g = c;
         gBoxes[i].b = c;
+        SMOOTH_PULSE(12, gDmVars[0]);
         GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
     }
 #endif
