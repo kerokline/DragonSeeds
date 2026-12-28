@@ -308,10 +308,10 @@ program, 2026-12-27). A step of the game has 33.3 ms for its two pictures:
 | `breeding-us.txt`, 21:9, 9x | 5040 x 2160 | 10.8 ms | 20.4 ms | 0 of 746 |
 
 So this processor draws the scenes at 9x in time, and the battles up to 6x. It cannot draw the battles at 9x with 60 pictures a second.
-The graphics card can ([`picture-pilots.md`](picture-pilots.md), "The graphics card").
+The graphics card can ("The renderer on the graphics card", below).
 
 **In a window, at the real speed** (US demo battle, 16:9, the renderer on its own thread, 60 Hz): at 6x, the window got 2,025 fine pictures of
-2,028. At 9x it got only 483, and the battle changes between sharp and large pixels. So do not use 9x for battles with this processor.
+2,028. At 9x it got only 483, and the battle changes between sharp and large pixels. So do not use 9x for battles with this processor alone.
 
 **The evidence** (`native/tests/resolution_test.py`, both discs, 2026-12-27; the demo battle at 3x and 9x, and an evade at 5x):
 
@@ -324,6 +324,77 @@ The graphics card can ([`picture-pilots.md`](picture-pilots.md), "The graphics c
 pixel is so near to the edge of a triangle that it can round to the texel after its part of the texture. So a fine triangle now shows
 only the texels of its own part (`TexelLimits`, `gpu.c`). `resolution_test.py` looks for such lines: before, 2.7 % of the pixels
 were too dark (US, before the evade), and now it is 0.1 % at most.
+
+## The renderer on the graphics card
+
+Status: built (2026-12-27). In the launcher, it is "Draw it with". The option is `--graphics`, and the setting is `graphics`. The values are
+`automatic` (the default), `processor`, `vulkan` and `direct3d12`. The code is `native/platform/fine_card.c`, on the GPU interface of SDL3.
+
+**What it does.** The graphics card draws the fine pictures: the battles and the smooth scenes with 2x or more, or with 60 pictures a second. The
+renderer sends it the same commands as to `gpu.c`, so the points, the order and the light are the same. The game and its own picture do not
+use the card. The two interfaces give the same pixels.
+
+**Automatic** takes Vulkan, then Direct3D 12, and then the processor: the first one that works. It does not take a Vulkan that runs on the
+processor. A run with `--input` or `--data` and no `--graphics` uses the processor, so the compares do not depend on a driver.
+
+**The parts of the PS1.**
+
+- The four ways to mix, the palettes, the texture window, the dither and the texel limits of `TexelLimits` are in the shader (`native/shaders/fine.hlsl`).
+- A line is a list of boxes, with one box for each pixel of the PS1, as in `gpu.c`.
+- The mask bit is in a stencil. The card uses it only for a picture that tests the bit. The game does not do this.
+- When a command changes the VRAM during a picture, the card gets the new VRAM before the next command.
+- An evade starts from the older whole picture. This picture stays on the card.
+
+**The limits.** The card rounds the edge of a triangle in another way than `gpu.c`, so some pixels are different. If a picture starts from an
+older one and also tests the mask bit, it takes the old mask bits from the VRAM of the game. No picture of the game does this.
+
+**The window.** The window uses the same device, so no pixel goes back to the memory of the program. For CRT and Smooth, the card first
+makes the picture of 240 lines. The renderer thread draws and waits for the card. Only the thread of the window shows a picture, as
+SDL asks.
+
+**The fallback.** If the card cannot start, the processor draws. With a selected interface, the title of the window and stderr tell the player.
+If the card has an error during the game, stderr tells it, the window gets a new renderer, and the processor draws the next pictures.
+`gpu.c` stays the reference.
+
+**The shaders.** `tools/native/shaders.py` compiles the HLSL files of `native/shaders/` to SPIR-V and to DXIL. It writes `fine_shaders.h` and
+`crt_shaders.h`, which are in git. So the build needs no shader compiler, and a player needs no more DLL.
+
+**In a window, at the real speed** (US disc, 2026-12-27, Ryzen 5 7600X and RTX 3060 Ti, 60 Hz, a debug build, 60 pictures a second, the
+renderer on its own thread, one run for each row). "New" is the number of different fine pictures that the window showed. "One picture" is
+the time of the renderer for one picture, with the wait for the card. A step has 33.3 ms for its two pictures:
+
+| Run | Draws | Size | Pictures of the renderer | New | One picture, mean | One picture, most |
+|---|---|---|---|---|---|---|
+| `demo-us.txt`, 16:9, 9x | Processor | 3834 x 2160 | 1,279 | 365 | 19.2 ms | 35.9 ms |
+| `demo-us.txt`, 16:9, 9x | Vulkan | 3834 x 2160 | 1,625 | 1,622 | 6.0 ms | 16.4 ms |
+| `demo-us.txt`, 16:9, 9x | Direct3D 12 | 3834 x 2160 | 1,625 | 1,623 | 6.1 ms | 10.8 ms |
+| `demo-us.txt`, 21:9, 9x | Vulkan | 5040 x 2160 | 1,625 | 1,622 | 5.8 ms | 10.2 ms |
+| `demo-us.txt`, 16:9, 6x | Vulkan | 2556 x 1440 | 1,625 | 1,621 | 5.3 ms | 9.7 ms |
+| `demo-us.txt`, 16:9, 6x | Direct3D 12 | 2556 x 1440 | 1,625 | 1,623 | 4.3 ms | 9.0 ms |
+| The prologue, 16:9, 9x, CRT, full screen | Vulkan | 3834 x 2160 | 4,179 | 4,176 | 3.3 ms | 10.9 ms |
+| The prologue, 16:9, 9x, CRT, full screen | Direct3D 12 | 3834 x 2160 | 4,179 | 4,177 | 3.0 ms | 11.8 ms |
+
+- With the card, no battle went back to the large pixels of 1x after it started.
+- One picture takes longer than the 0.6 ms of the pilot ([`picture-pilots.md`](picture-pilots.md)). The pilot draws one picture after the
+  other. Here the card waits between two pictures, and it can then run at a lower clock (**guess**, not measured).
+- The thread of the game needs 0.2 ms (Vulkan) and 0.4 ms (Direct3D 12) as the mean to give a picture to the window in the 16:9 battle.
+- CRT was not measured in a battle. Its pictures of a battle were looked at, with both interfaces.
+
+**The evidence** (2026-12-27):
+
+- `native/tests/graphics_test.py`, both discs: the demo battle (16:9, 9x), an evade (21:9, 5x) and the row of tanks (21:9, 9x), with 60 pictures
+  a second. With the card, the memory of the game, the GPU words, the pictures, the sound calls and the times are the same.
+- In that test, a pixel is wrong if a color is more than 16 of 255 from the processor. At most, 0.02 % of the pixels were wrong in the
+  demo battle and 0.10 % in the evade (US). In the row of tanks, it was less than 0.001 %. The two interfaces gave the same numbers.
+- `fine-card-test` draws random commands with the card and with `gpu.c`: polygons, sprites, lines, mask bits, copies and older pictures. It
+  needs no disc. It also makes an error of the card, and then the processor draws.
+- `window-test card`, `card-smooth` and `card-crt` show a picture of the card, and then the picture after an error of the card. They pass on
+  Windows in a window with both interfaces, and in WSL with Vulkan. On Windows with no window, they are skipped.
+- The CRT filter gives the same bytes as before the change of its shaders (Vulkan, 15 pictures of `window-test`).
+- ThreadSanitizer (Linux, clang) found no data race in the demo battle at 2x: with the processor (US), with the card (US), and with the
+  card and a window (JP). It reports the order of some locks in the X11 and LLVM libraries at the start.
+
+**Not done.** No test on an AMD or an Intel card with this renderer, and no test on Linux with a real card (WSL draws with its processor).
 
 ## Do before a change to the picture
 

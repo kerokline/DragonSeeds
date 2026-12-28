@@ -9,6 +9,10 @@
  *   window-test smooth    the picture with the smooth filter
  *   window-test crt       the CRT filter. The exit code is 77 if this computer cannot use it
  *   window-test crt-options  the same, with other options of the filter
+ *   window-test card vulkan          fine pictures on the graphics card (fine_card.h), or direct3d12. The exit code is 77 if
+ *                                    this computer cannot draw them
+ *   window-test card-smooth vulkan   the same with the smooth filter
+ *   window-test card-crt vulkan      the same with the CRT filter
  *   window-test no-crt    a computer that cannot use the CRT filter: the sharp picture
  *   window-test entry     a text that the player writes with the keyboard
  *   window-test stop      Platform_Stop with a window: the message goes to stderr too
@@ -23,6 +27,7 @@
 #include <SDL3/SDL_main.h>
 
 #include "controller.h"
+#include "fine_card.h"
 #include "gpu.h"
 #include "platform.h"
 #include "settings.h"
@@ -30,6 +35,13 @@
 #include "window.h"
 
 static int sErrors;
+
+/* fine_card.c uses it in the thread of the renderer. */
+void Renderer_Stop(const char *format, ...)
+{
+    printf("ERROR: %s\n", format);
+    exit(1);
+}
 static int sLow, sHigh; /* the motors of the last controller that the program made */
 
 static void Check(const char *name, unsigned int is, unsigned int must)
@@ -479,6 +491,89 @@ static void CheckEntry(void)
     Check("a button after the entry", Held(0, 0), BUTTON_CIRCLE);
 }
 
+/* ---- The fine pictures on the graphics card ---- */
+
+#define CARD_SCALE 3
+static DisplayPicture sCardPicture;
+
+static const DisplayPicture *CardPicture(void)
+{
+    return &sCardPicture;
+}
+
+/* Draw a new fine picture: the left half has the color LEFT, and the right half has the color RIGHT. */
+static void DrawOnCard(unsigned int left, unsigned int right)
+{
+    const GpuFineDrawer *drawer = FineCard_Drawer();
+    const unsigned int words[] = { 0xE3000000u, 0xE4000000u | 239u << 10 | 319u, 0x60000000u | left, 0, 240u << 16 | 160u,
+                                   0x60000000u | right, 160u, 240u << 16 | 160u };
+    GpuFineStart start = { 0, 0, GPU_FINE_BLACK, CARD_SCALE, 0, gGpuVram[0], gGpuSides[0], gGpuVram[0] };
+    GpuSettings settings;
+
+    SDL_zero(settings);
+    drawer->release(sCardPicture.card);
+    drawer->start(&start);
+    drawer->draw(words, SDL_arraysize(words), &settings);
+    sCardPicture.card = drawer->end();
+    Check("the card has a picture", sCardPicture.card != NULL, 1);
+    sCardPicture.width = GPU_PICTURE_WIDTH * CARD_SCALE;
+    sCardPicture.height = GPU_PICTURE_HEIGHT * CARD_SCALE;
+    sCardPicture.scale = CARD_SCALE;
+    sCardPicture.number++;
+}
+
+static void CheckCardPicture(int filter)
+{
+    SDL_Window **windows = SDL_GetWindows(NULL);
+    static DisplayPicture again;
+    int i;
+
+    if (strcmp(SDL_GetRendererName(SDL_GetRenderer(windows[0])), SDL_GPU_RENDERER) != 0) {
+        /* Windows is like this. Set SDL_VIDEO_DRIVER to "windows" for a test with a window on the screen. */
+        printf("The graphics card cannot show a picture with no screen, so there is no test of it.\n");
+        exit(77);
+    }
+    SDL_free(windows);
+    Fill(0x03E0, 0x03E0); /* the picture of the game is green */
+    Gpu_Control(0x05000000);
+    Gpu_Control(0x06000000 | 0x260 | (0x260 + 2560) << 12);
+    Gpu_Control(0x07000000 | 0x10 | (0x10 + 240) << 10);
+    Gpu_Control(0x08000001);
+    Gpu_Control(0x03000000);
+    Window_SetPictureFunction(CardPicture);
+    for (i = 0; i < 8; i++) { /* the pictures go around in the memory of the card */
+        DrawOnCard(i & 1 ? 0x0000FF : 0xFF0000, i & 1 ? 0xFF0000 : 0x0000FF);
+        Window_NextFrame();
+    }
+    if (filter == FILTER_CRT) {
+        for (i = 0; i < 40; i++) {
+            Window_NextFrame();
+        }
+        printf("CRT: %u and %u red, %u and %u blue\n", Mean(25, 50, 16), Mean(75, 50, 16), Mean(25, 50, 0), Mean(75, 50, 0));
+        Check("CRT: the left side is red", Mean(25, 50, 16) > 100 && Mean(25, 50, 16) > 2 * Mean(25, 50, 0), 1);
+        Check("CRT: the right side is blue", Mean(75, 50, 0) > 2 * Mean(75, 50, 16), 1);
+    } else {
+        Check("the left side", ColorAt(25, 50), 0xFF0000);
+        Check("the right side", ColorAt(75, 50), 0x0000FF);
+        Check("the edge has red and blue", (ColorAt(50, 50) >> 16) != 0 && (ColorAt(50, 50) & 0xFF) != 0, filter == FILTER_SMOOTH);
+    }
+    /* The last picture again (Smooth_Picture): it has no pixels, and the renderer can make new pictures at that time. */
+    again = sCardPicture;
+    again.card = NULL;
+    Window_SetPictureFunction(NULL);
+    FineCard_Release(sCardPicture.card);
+    sCardPicture = again;
+    Window_SetPictureFunction(CardPicture);
+    Window_NextFrame();
+    Check("the last picture again", Mean(25, 50, 16) > 100, 1);
+    /* An error of the card: the window has another renderer, and it shows the picture of the game. */
+    FineCard_Fail("the test asked for it");
+    for (i = 0; i < 40; i++) {
+        Window_NextFrame();
+    }
+    Check("the picture after an error of the card is green", Mean(25, 50, 8) > 100 && Mean(25, 50, 8) > 2 * Mean(25, 50, 16), 1);
+}
+
 static void CheckControllers(void)
 {
     SDL_Joystick *first = AddController();
@@ -585,12 +680,33 @@ static void UseFilter(int filter, int hasOptions)
     Window_UseSettings(&settings);
 }
 
+static int TestCard(const char *name, const char *graphics)
+{
+    int filter = strcmp(name, "card-crt") == 0 ? FILTER_CRT : strcmp(name, "card-smooth") == 0 ? FILTER_SMOOTH : FILTER_SHARP;
+
+    SDL_SetMainReady();
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    if (!FineCard_Start((Graphics)Settings_GraphicsFromName(graphics), true)) {
+        printf("This computer cannot use %s for the pictures, so there is no test of it: %s.\n", graphics, SDL_GetError());
+        return 77;
+    }
+    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software"); /* after an error of the card */
+    UseFilter(filter, 0);
+    Window_Open(0);
+    CheckCardPicture(filter);
+    printf("%d errors.\n", sErrors);
+    return sErrors != 0;
+}
+
 int main(int argc, char **argv)
 {
     int ratio = argc == 3 && strcmp(argv[1], "wide") == 0 ? Wide_FromName(argv[2]) : -1, isCrt;
 
+    if (argc == 3 && strncmp(argv[1], "card", 4) == 0) {
+        return TestCard(argv[1], argv[2]);
+    }
     if (argc != 2 && ratio < 0) {
-        printf("Usage: window-test state | wide RATIO | whole | full | smooth | crt | crt-options | no-crt | controls | stop | close\n");
+        printf("Usage: window-test state | wide RATIO | whole | full | smooth | card vulkan | crt | crt-options | no-crt | controls | stop | close\n");
         return 2;
     }
     isCrt = strcmp(argv[1], "crt") == 0 || strcmp(argv[1], "crt-options") == 0;

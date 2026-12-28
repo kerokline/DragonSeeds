@@ -26,6 +26,7 @@
 #include "overlay.h"
 #include "platform.h"
 #include "rule_select.h"
+#include "fine_card.h"
 #include "settings.h"
 #include "picture_jobs.h"
 #include "renderer.h"
@@ -159,6 +160,9 @@ static void PrintHelp(FILE *out)
             "    two times the width and the height of the PlayStation, and 9 is a picture of 4K. The other parts of\n"
             "    the game do not change. With --smooth-battles yes, the scenes always have 4 or more.\n"
             "    Without this option, --window with --home uses the settings, and all others use 1.\n"
+            "    With --graphics vulkan or direct3d12, the graphics card draws all these pictures. With processor,\n"
+            "    the processor does it. With automatic, the program selects what this computer has. Without this\n"
+            "    option, --window with --home uses the settings, and all others use processor.\n"
             "    With --render-log, the program writes the time of each of these pictures to FILE, a CSV file. With\n"
             "    --window-log, it does the same for the work of the window. With --render-capture, it writes the\n"
             "    commands of each picture to FILE, for tools/native/gpu_bench. That file has data of your disc.\n"
@@ -222,10 +226,31 @@ static int sHasInput;
 static int sHasGalleryView;
 static int sHasJukebox;
 
+/* Open the graphics card for the fine pictures. If this computer cannot use it, the processor draws them. */
+static void StartGraphics(Graphics graphics)
+{
+    if (graphics == GRAPHICS_PROCESSOR) {
+        return;
+    }
+    if (FineCard_Start(graphics, sHasWindow)) {
+        fprintf(stderr, "The graphics card draws the pictures: %s, %s.\n", FineCard_Interface(), FineCard_Name());
+        return;
+    }
+    if (graphics == GRAPHICS_AUTOMATIC) {
+        fprintf(stderr, "The processor draws the pictures. This computer has no graphics card with Vulkan or Direct3D 12: %s.\n",
+                SDL_GetError());
+        return;
+    }
+    fprintf(stderr, "The program cannot use %s: %s. The processor draws the pictures.\n",
+            graphics == GRAPHICS_VULKAN ? "Vulkan" : "Direct3D 12", SDL_GetError());
+    Window_SetNote(graphics == GRAPHICS_VULKAN ? "this computer cannot use Vulkan" : "this computer cannot use Direct3D 12");
+}
+
 /* PICTURE is null for the picture of the game. */
 static void WritePicture(const DisplayPicture *picture, const char *path)
 {
-    static DisplayPicture game;
+    static DisplayPicture game, fine;
+    static unsigned int *pixels;
 
     if (picture == NULL) {
         picture = sHasJukebox ? Jukebox_Picture() : Gallery_Picture();
@@ -233,6 +258,18 @@ static void WritePicture(const DisplayPicture *picture, const char *path)
     if (picture == NULL) {
         Display_ReadWide(&game, Wide_PictureColumns());
         picture = &game;
+    }
+    if (picture->scale > 1 && picture->card != NULL) { /* the pixels are on the graphics card */
+        fine = *picture;
+        fine.fine = pixels;
+        if (pixels == NULL) {
+            Display_MakeFine(&fine, GPU_SCALE_MAX);
+            pixels = fine.fine;
+        }
+        if (!FineCard_Read(picture->card, pixels)) {
+            Platform_Stop("The program cannot read the picture of the graphics card.");
+        }
+        picture = &fine;
     }
     Display_WriteFile(picture, path);
 }
@@ -353,7 +390,8 @@ int main(int argc, char **argv)
     const char *picturePasses = NULL;
     const char *mediaPasses = NULL, *mediaTimes = NULL, *mediaLate = NULL;
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
-    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL, *smooth = NULL, *thread = NULL, *resolution = NULL;
+    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL, *smooth = NULL, *thread = NULL, *resolution = NULL, *graphicsName = NULL;
+    Graphics graphics = GRAPHICS_PROCESSOR;
     const char *renderLog = NULL, *windowLog = NULL, *capture = NULL;
     int scale = 1, hasBetween = 0;
     const char *gallery = NULL, *motion = NULL, *family = NULL;
@@ -391,6 +429,7 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--ratio") == 0      ? &ratio
                              : strcmp(argv[i], "--smooth-battles") == 0 ? &smooth
                              : strcmp(argv[i], "--resolution") == 0 ? &resolution
+                             : strcmp(argv[i], "--graphics") == 0   ? &graphicsName
                              : strcmp(argv[i], "--render-log") == 0 ? &renderLog
                              : strcmp(argv[i], "--render-capture") == 0 ? &capture
                              : strcmp(argv[i], "--window-log") == 0 ? &windowLog
@@ -519,10 +558,10 @@ int main(int argc, char **argv)
     }
     if ((soundLog != NULL || gpuLog != NULL || wave != NULL || disc != NULL || frames != NULL || input != NULL ||
          cards[0] != NULL || cards[1] != NULL || state != NULL || media != NULL || rules != NULL || ratio != NULL ||
-         smooth != NULL || resolution != NULL || sHasWindow) &&
+         smooth != NULL || resolution != NULL || graphicsName != NULL || sHasWindow) &&
         data == NULL && home == NULL) {
         fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames, --card1, --card2, --state, --media,\n"
-              "--rules, --ratio, --smooth-battles, --resolution and --disc with --home or --data.\n\n",
+              "--rules, --ratio, --smooth-battles, --resolution, --graphics and --disc with --home or --data.\n\n",
               stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
@@ -608,12 +647,19 @@ int main(int argc, char **argv)
         fprintf(stderr, "The resolution %s is not correct. Give a number from 1 to %d.\n", resolution, GPU_SCALE_MAX);
         return EXIT_WRONG_OPTIONS;
     }
+    if (graphicsName != NULL && Settings_GraphicsFromName(graphicsName) < 0) {
+        fprintf(stderr, "The value %s of --graphics is not correct. Give automatic, processor, vulkan or direct3d12.\n",
+                graphicsName);
+        return EXIT_WRONG_OPTIONS;
+    }
     /* A compare must ask for these, as for the wide picture. */
     if (sHasWindow && input == NULL && !sHasGalleryView && !sHasJukebox && home != NULL) {
         hasBetween = settings.smooth_battles;
         scale = settings.resolution;
+        graphics = settings.graphics;
     }
     hasBetween = smooth != NULL ? strcmp(smooth, "yes") == 0 : hasBetween;
+    graphics = graphicsName != NULL ? (Graphics)Settings_GraphicsFromName(graphicsName) : graphics;
     scale = resolution != NULL ? Settings_ResolutionFromName(resolution) : scale;
     if ((renderLog != NULL || capture != NULL) && !hasBetween && scale == 1) {
         fputs("Use --render-log and --render-capture with --resolution or --smooth-battles yes.\n", stderr);
@@ -626,9 +672,10 @@ int main(int argc, char **argv)
         if (capture != NULL) {
             Renderer_SetCapture(capture);
         }
+        StartGraphics(graphics);
         /* The pictures are the same with the thread and without it. But a picture that is late does not show,
            so a run with an input file has no thread. A test can ask for it. */
-        Smooth_Start(thread != NULL ? strcmp(thread, "yes") == 0 : input == NULL, hasBetween, scale);
+        Smooth_Start(thread != NULL ? strcmp(thread, "yes") == 0 : input == NULL, hasBetween, scale, FineCard_Drawer());
         Window_SetPictureFunction(Smooth_Picture);
     }
     /* First, because the state file and the media file have the name of the disc. */

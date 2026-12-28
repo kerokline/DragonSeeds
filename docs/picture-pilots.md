@@ -29,6 +29,7 @@ Pilots A and B are two features, and neither needs the other. Pilot D is the str
 ## A. Sharper picture
 
 **Status: built for the battles and four scenes** (2026-12-27): A1 and way 1 of A2, in the renderer only, from 1x to 9x.
+The graphics card draws them too ([`frame-rate.md`](frame-rate.md), "The renderer on the graphics card").
 [`frame-rate.md`](frame-rate.md), "The resolution", has the design, the times and the evidence. The text below is the plan as it was
 before. The points of the effects (way 2 of A2) have no fractions yet.
 
@@ -283,8 +284,11 @@ at 120 Hz (8.3 ms).
 
 ### The graphics card
 
-Now the CPU does all of the game and all of the drawing: the points (`gte.c`) and the pixels (`gpu.c`). The graphics
-card only shows the finished picture in the window, and it runs the CRT filter (`window.c`, `crt.c`).
+**Status: level 1 is built** (2026-12-27, `native/platform/fine_card.c`). [`frame-rate.md`](frame-rate.md), "The renderer on the graphics
+card", has the design, the times and the evidence. The text below is the plan and the pilot, as they were before that work.
+
+The CPU did all of the game and all of the drawing: the points (`gte.c`) and the pixels (`gpu.c`). The graphics
+card only showed the finished picture in the window, and it ran the CRT filter (`window.c`, `crt.c`).
 
 The record is also the first step to a renderer on the graphics card. The card then gets the same record in place of
 the software renderer. There are two levels:
@@ -339,8 +343,8 @@ its own shaders. SDL can use OpenGL to show a finished picture, and that is a di
 3834 x 2160 in a window (US demo battle, as the mean): Direct3D 11, the default on Windows, 1.3 ms, Direct3D 12 2.7 ms, OpenGL 7.7 ms and
 Vulkan 22 ms. The last one can contain a wait for the screen (not measured apart). A renderer on the card has no such copy.
 
-**Proposed next step:** a renderer on the card for the game, with Vulkan and Direct3D 12 as one choice, "Automatic" by default. The CPU renderer
-stays as the reference and the fallback.
+**Next step, now built:** a renderer on the card for the game, with Vulkan and Direct3D 12 as one choice, "Automatic" by default. The CPU
+renderer stays as the reference and the fallback.
 
 ## The order of the pilots
 

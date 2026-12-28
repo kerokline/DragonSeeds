@@ -10,7 +10,7 @@
 /* The two times of the shader come back to 0 together after this number of frames (849 x 640). */
 #define FRAMES 543360
 
-/* The block "Values" of the shaders crt_accumulate.frag and crt_picture.frag. */
+/* The block "Values" of the shaders crt_accumulate.hlsl and crt_picture.hlsl. */
 typedef struct {
     float output_width, output_height;
     float frame, acc_modulate;
@@ -74,15 +74,19 @@ void Crt_Close(void)
     sRenderer = NULL;
 }
 
-static SDL_GPUShader *MakeShader(const Uint32 *code, size_t size, Uint32 samplers)
+#define MAKE_SHADER(name, samplers) \
+    MakeShader(s##name##Spirv, sizeof s##name##Spirv, s##name##Dxil, sizeof s##name##Dxil, samplers)
+
+static SDL_GPUShader *MakeShader(const Uint32 *spirv, size_t spirvSize, const Uint32 *dxil, size_t dxilSize, Uint32 samplers)
 {
+    bool isSpirv = (SDL_GetGPUShaderFormats(sDevice) & SDL_GPU_SHADERFORMAT_SPIRV) != 0;
     SDL_GPUShaderCreateInfo info;
 
     SDL_zero(info);
-    info.code = (const Uint8 *)code;
-    info.code_size = size;
+    info.code = (const Uint8 *)(isSpirv ? spirv : dxil);
+    info.code_size = isSpirv ? spirvSize : dxilSize;
     info.entrypoint = "main";
-    info.format = SDL_GPU_SHADERFORMAT_SPIRV;
+    info.format = isSpirv ? SDL_GPU_SHADERFORMAT_SPIRV : SDL_GPU_SHADERFORMAT_DXIL;
     info.stage = SDL_GPU_SHADERSTAGE_FRAGMENT;
     info.num_samplers = samplers;
     info.num_uniform_buffers = 1;
@@ -101,9 +105,9 @@ static bool MakeParts(void)
     sampler.address_mode_v = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
     sampler.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
     sSampler = SDL_CreateGPUSampler(sDevice, &sampler);
-    sAccumulateShader = MakeShader(sAccumulate, sizeof sAccumulate, 2);
-    sBlurShader = MakeShader(sBlur, sizeof sBlur, 1);
-    sPictureShader = MakeShader(sPicture, sizeof sPicture, 1);
+    sAccumulateShader = MAKE_SHADER(Accumulate, 2);
+    sBlurShader = MAKE_SHADER(Blur, 1);
+    sPictureShader = MAKE_SHADER(Picture, 1);
     if (sSampler == NULL || sAccumulateShader == NULL || sBlurShader == NULL || sPictureShader == NULL) {
         return false;
     }
@@ -141,17 +145,30 @@ static bool HasBlur(void)
     return sBlurAcross > 0 || sBlurDown > 0;
 }
 
-SDL_Renderer *Crt_CreateRenderer(SDL_Window *window, const Settings *settings)
+/* The form of the shaders selects the interface: SPIR-V is for Vulkan, and DXIL is for Direct3D 12. */
+static SDL_Renderer *MakeRenderer(SDL_Window *window, const char *form)
 {
     SDL_PropertiesID properties = SDL_CreateProperties();
     SDL_Renderer *renderer;
 
     SDL_SetStringProperty(properties, SDL_PROP_RENDERER_CREATE_NAME_STRING, SDL_GPU_RENDERER);
     SDL_SetPointerProperty(properties, SDL_PROP_RENDERER_CREATE_WINDOW_POINTER, window);
-    /* Only this form of the shaders is there, so SDL takes Vulkan. */
-    SDL_SetBooleanProperty(properties, SDL_PROP_RENDERER_CREATE_GPU_SHADERS_SPIRV_BOOLEAN, true);
+    SDL_SetBooleanProperty(properties, form, true);
     renderer = SDL_CreateRendererWithProperties(properties);
     SDL_DestroyProperties(properties);
+    return renderer;
+}
+
+SDL_Renderer *Crt_CreateRenderer(SDL_Window *window, const Settings *settings, SDL_GPUDevice *device)
+{
+    static const char *const forms[] = { SDL_PROP_RENDERER_CREATE_GPU_SHADERS_SPIRV_BOOLEAN,
+                                         SDL_PROP_RENDERER_CREATE_GPU_SHADERS_DXIL_BOOLEAN };
+    int first = settings->graphics == GRAPHICS_DIRECT3D12;
+    SDL_Renderer *renderer = device != NULL ? SDL_CreateGPURenderer(device, window) : MakeRenderer(window, forms[first]);
+
+    if (renderer == NULL && device == NULL) {
+        renderer = MakeRenderer(window, forms[!first]);
+    }
     if (renderer == NULL) {
         return NULL;
     }

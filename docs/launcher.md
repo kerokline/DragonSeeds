@@ -178,11 +178,14 @@ folder. [`regions.md`](regions.md), "One set of rules", tells what each rule doe
 
 ## The Display page
 
-- "Start the game in full screen".
+- "Start the game in full screen (F11)". F11 changes this during the game.
 - "Picture shape": 4:3, 16:10, 16:9 or 21:9 ([`widescreen.md`](widescreen.md)). 4:3 is
   the default.
 - "Picture filter": Sharp, Smooth or CRT ("The filters" below). Sharp is the default.
 - "Resolution": 1x to 9x ([`frame-rate.md`](frame-rate.md), "The resolution"). 1x is the default.
+- "Draw it with": Automatic, Processor, Vulkan or Direct3D 12 ([`frame-rate.md`](frame-rate.md), "The renderer on the
+  graphics card"). Automatic is the default. Direct3D 12 is only in the list on Windows. If this computer cannot use the
+  selected one, the processor draws the pictures, and the title of the window and stderr tell the player.
 - "Use only whole multiples of the picture". It is off in a new home folder.
 - "Show 60 pictures a second (trial)" ([`frame-rate.md`](frame-rate.md), "The smooth battles"). It is off
   in a new home folder.
@@ -199,14 +202,15 @@ makes the picture larger. The picture of the game (`--picture`) and the compares
 | CRT | `crt` | CRT-SatPixie: scan lines, dark corners, color edges and a short trail of light. |
 
 - **The CRT shader** is a port of [CRT-SatPixie](https://github.com/Conkwer/satpixie-crt-shader), under the MIT
-  license (`NOTICE`). The GLSL comes from the owner's BoF3 PC port. The defaults are those of that port.
+  license (`NOTICE`). The code comes from the GLSL of the owner's BoF3 PC port, and it is HLSL now. The defaults are those of that port.
   The two passes of the blur run only if a blur is not 0.
 - **The code** is `native/platform/crt.c`, on the renderer of SDL3 with our own fragment shaders
   (`SDL_GPURenderState`). The shaders are in `native/shaders/`. After a change there, run
   `tools/native/shaders.py`, which writes `crt_shaders.h`. The build needs no shader compiler.
-- **It needs Vulkan**, on Windows too, because the shaders are only there as SPIR-V. With no Vulkan, the game
+- **It needs Vulkan or Direct3D 12.** The shaders are there as SPIR-V and as DXIL. "Draw it with" selects the one that
+  the program tries first, and Vulkan is the default. With none of them, the game
   uses the sharp filter, and the title of the window and stderr tell the player.
-- **The check.** `window-test smooth`, `no-crt`, `crt` and `crt-options` need no disc. The two `crt` runs are skipped if the host has no Vulkan
+- **The check.** `window-test smooth`, `no-crt`, `crt` and `crt-options` need no disc. The two `crt` runs are skipped if the host cannot use the graphics card
   with no screen. Windows with an NVIDIA driver is such a host: there, run it in a window with
   `SDL_VIDEO_DRIVER=windows window-test crt`.
 - **The results (2026-12-26).** On Windows with clang and the two discs, 252 of 253 tests pass, and `crt` is
@@ -245,7 +249,7 @@ the options of CRT-SatPixie, in `gSettingsCrtOptions` of `settings.c`. A change 
 immediately. A line that is not correct stops the program with its number.
 
 - It has the selected game (`game = us` or `jp`), one disc file for each game (`disc.us`, `disc.jp`),
-  the full screen, the ratio (`ratio`), the whole multiples (`whole-multiples`), the smooth battles (`smooth-battles`), the resolution (`resolution`, 1 to 9), the filter (`filter`), the options of the CRT filter (`crt.*`), the rules (`rules = recommended` or `original`,
+  the full screen, the ratio (`ratio`), the whole multiples (`whole-multiples`), the smooth battles (`smooth-battles`), the resolution (`resolution`, 1 to 9), the graphics (`graphics = automatic`, `processor`, `vulkan` or `direct3d12`), the filter (`filter`), the options of the CRT filter (`crt.*`), the rules (`rules = recommended` or `original`,
   [`regions.md`](regions.md), "One set of rules"), and one key and one controller button for each button of the PS1
   controller. The two controllers use the same buttons.
 - If the player selects a key that another button has, the two buttons exchange their keys.

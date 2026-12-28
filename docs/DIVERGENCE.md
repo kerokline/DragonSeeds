@@ -73,7 +73,7 @@ design and the evidence (`native/tests/resolution_test.py`).
 
 | Place | Disc | On the PS1 | On the host, with 2x to 9x | Effect on play |
 |---|---|---|---|---|
-| The battles, the prologue, the two training games and the row of tanks (the functions of "The smooth battles", above) | US, JP | The picture has 240 lines. The points of the models are at full pixels. | The picture has 480 to 2,160 lines. The points of the models and of the floor are at a part of a pixel. If a picture is late, the last one stays for 4 vertical blanks at most. | The models have finer edges. No rule, no time and no sound changes, and the memory of the game is the same. |
+| The battles, the prologue, the two training games and the row of tanks (the functions of "The smooth battles", above) | US, JP | The picture has 240 lines. The points of the models are at full pixels. | The picture has 480 to 2,160 lines. The points of the models and of the floor are at a part of a pixel. If a picture is late, the last one stays for 4 vertical blanks at most. The graphics card can draw these pictures ([`frame-rate.md`](frame-rate.md), "The renderer on the graphics card"). Some pixels at the edges are then different from those of the processor. | The models have finer edges. No rule, no time and no sound changes, and the memory of the game is the same. |
 
 ## 2. Defects of the retail C that the host form avoids
 

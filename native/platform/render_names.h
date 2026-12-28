@@ -23,6 +23,7 @@
 #define Gpu_Control render_Gpu_Control
 #define Gpu_DrawMode render_Gpu_DrawMode
 #define Gpu_EndFine render_Gpu_EndFine
+#define Gpu_FineDrawer render_Gpu_FineDrawer
 #define Gpu_FinePlace render_Gpu_FinePlace
 #define Gpu_FineRow render_Gpu_FineRow
 #define Gpu_FineScale render_Gpu_FineScale
@@ -33,6 +34,7 @@
 #define Gpu_MixColumn render_Gpu_MixColumn
 #define Gpu_Read render_Gpu_Read
 #define Gpu_Run render_Gpu_Run
+#define Gpu_SetFineDrawer render_Gpu_SetFineDrawer
 #define Gpu_SetFineScale render_Gpu_SetFineScale
 #define Gpu_SetKeptSides render_Gpu_SetKeptSides
 #define Gpu_SetListener render_Gpu_SetListener
@@ -42,6 +44,7 @@
 #define Gpu_ShowKeptSides render_Gpu_ShowKeptSides
 #define Gpu_StartFine render_Gpu_StartFine
 #define Gpu_Sides render_Gpu_Sides
+#define Gpu_TakeFineTexture render_Gpu_TakeFineTexture
 #define Gpu_Write render_Gpu_Write
 #define GsDISPENV render_GsDISPENV
 #define GsDRAWENV render_GsDRAWENV

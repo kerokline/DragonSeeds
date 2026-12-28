@@ -704,7 +704,7 @@ static double TimeModel(void)
         Gpu_SetKeptSides((unsigned short(*)[2 * GPU_SIDE_MAX])(void *)&sData[KEPT_START], sHeader.settings.keptSides);
         Gpu_SetSettings(&sHeader.settings);
         start = SDL_GetTicksNS();
-        Gpu_StartFine(sHeader.line, 0, sHeader.isBlack ? GPU_FINE_BLACK : GPU_FINE_VRAM);
+        Gpu_StartFine(sHeader.line, 0, sHeader.isBlack ? GPU_FINE_BLACK : GPU_FINE_VRAM, sSides);
         for (i = 0; i < sHeader.wordCount; i++) {
             Gpu_Write(sWords[i]);
         }

@@ -25,8 +25,9 @@
 /* Make the pictures. With no call, the program makes none. Call it before the game starts. With HAS_THREAD, the
    renderer has its own thread, and the game does not wait for it (picture_jobs.h). With HAS_BETWEEN, it draws the
    pictures between two others. With a SCALE of more than 1, the pictures of the battles and the scenes above have SCALE
-   pixels for each pixel of the PS1, in the two directions, also without HAS_BETWEEN. */
-void Smooth_Start(int hasThread, int hasBetween, int scale);
+   pixels for each pixel of the PS1, in the two directions, also without HAS_BETWEEN. DRAWER draws them (gpu.h), or it is
+   null. */
+void Smooth_Start(int hasThread, int hasBetween, int scale, const GpuFineDrawer *drawer);
 
 /* The scale of a scene is at least this with HAS_BETWEEN. Its parts move by less than a pixel of the PS1. */
 #define SMOOTH_SCENE_SCALE 4

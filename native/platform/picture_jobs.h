@@ -13,8 +13,8 @@
 #define JOB_PICTURES_MAX 2
 
 /* Call it one time, before all others. With no thread, Jobs_Draw draws the pictures itself. SCALE is the largest scale of a
-   record (frame_record.h). */
-void Jobs_Start(int hasThread, int scale);
+   record (frame_record.h). DRAWER draws the fine pictures (gpu.h). It can be null. */
+void Jobs_Start(int hasThread, int scale, const GpuFineDrawer *drawer);
 
 /* Write a line to the file PATH for each picture: its record, its part of the way, its size and its times. */
 void Jobs_SetLog(const char *path);

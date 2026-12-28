@@ -2058,7 +2058,8 @@ The audio backend with no device was an exception to rule 4 of CLAUDE.md for a
 limited time. It ended on 2026-12-23 with the sound part of milestone 4. No
 sound function is without effect now.
 
-**The renderer later.** A renderer for the graphics card (Vulkan or DX12) can
+**The renderer later.** Built for the fine pictures (2026-12-27, [`frame-rate.md`](frame-rate.md), "The renderer on the
+graphics card"). The picture of the game itself still comes from the software model. The text below is the plan as it was. A renderer for the graphics card (Vulkan or DX12) can
 come after the software model. The game gives the platform layer a list of
 draw commands for each frame, and a second renderer reads the same list. The
 game C does not change. The software model stays as the reference: its VRAM

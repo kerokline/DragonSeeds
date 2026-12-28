@@ -1,7 +1,7 @@
 # The graphics card pilot
 
 `gpu-bench` draws the pictures of a run with the graphics card, and not with the CPU. It gives the time of the card with
-Vulkan and with Direct3D 12. It also compares each picture with the picture of the CPU. The game does not use this code.
+Vulkan and with Direct3D 12. It also compares each picture with the picture of the CPU. The game does not use this code: its renderer on the card is `native/platform/fine_card.c`.
 [`docs/picture-pilots.md`](../../../docs/picture-pilots.md), "The graphics card", has the results.
 
 | File | It has |

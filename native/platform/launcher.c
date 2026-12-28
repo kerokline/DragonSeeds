@@ -777,8 +777,19 @@ static void DisplayPage(void)
         "1x: as the PlayStation", "2x: 640 x 480", "3x: 960 x 720", "4x: 1280 x 960", "5x: 1600 x 1200",
         "6x: 1920 x 1440", "7x: 2240 x 1680", "8x: 2560 x 1920", "9x: 2880 x 2160, for 4K",
     };
+    static const char *const graphics[GRAPHICS_COUNT] = {
+        [GRAPHICS_AUTOMATIC] = "Automatic",
+        [GRAPHICS_PROCESSOR] = "Processor: slow",
+        [GRAPHICS_VULKAN] = "Vulkan",
+        [GRAPHICS_DIRECT3D12] = "Direct3D 12",
+    };
+#ifdef _WIN32
+    const int hasDirect3d = 1;
+#else
+    const int hasDirect3d = sSettings.graphics == GRAPHICS_DIRECT3D12; /* only from a file of Windows */
+#endif
     const int x = 118, w = 140;
-    int y = 36, isChanged, resolution = sSettings.resolution - 1;
+    int y = 36, isChanged, resolution = sSettings.resolution - 1, drawer = (int)sSettings.graphics;
 
     ConfigureTop();
     Ui_Text(MARGIN, y + 4, 0, "Language", gUiText);
@@ -787,20 +798,25 @@ static void DisplayPage(void)
     } else {
         Ui_Text(x, y + 4, 0, "No disc", gUiQuiet);
     }
-    y = Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH,
-                     LanguagesThere() < LANGUAGE_COUNT ? "Each disc has one language. Add your discs on the page Data."
-                                                       : "Each disc has one language.", gUiQuiet) + 4;
+    /* The page is full with the text of the first two rows, so the program shows them only when the player needs them. */
+    y += 19;
+    if (LanguagesThere() < LANGUAGE_COUNT) {
+        y = Ui_TextLines(MARGIN, y - 1, PAGE_WIDTH, "Each disc has one language. Add your discs on the page Data.", gUiQuiet) + 3;
+    }
     Ui_Text(MARGIN, y + 4, 0, "Picture filter", gUiText);
     isChanged = Ui_Select("Picture filter", filters, FILTERS, x, y, w, &sSettings.filter);
     if (sSettings.filter == FILTER_CRT &&
         Ui_Button("CRT options", "Options", x + w + 4, y, UI_WIDTH - MARGIN - (x + w + 4))) {
         Open(PAGE_CRT, NULL);
     }
-    y = Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH, "For the CRT filter, your computer must have Vulkan.", gUiQuiet) + 4;
+    y += 19;
+    if (sSettings.filter == FILTER_CRT) {
+        y = Ui_TextLines(MARGIN, y - 1, PAGE_WIDTH, "This filter needs Vulkan or Direct3D 12.", gUiQuiet) + 3;
+    }
     Ui_Text(MARGIN, y + 4, 0, "Picture shape", gUiText);
     isChanged |= Ui_Select("Picture shape", ratios, WIDE_RATIOS, x, y, w, &sSettings.ratio);
     y = Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH,
-                     "A wide picture shows more of the battles and of the town.", gUiQuiet) + 4;
+                     "A wide picture shows more of the battles and of the town.", gUiQuiet) + 3;
     Ui_Text(MARGIN, y + 4, 0, "Resolution", gUiText);
     if (Ui_Select("Resolution", resolutions, GPU_SCALE_MAX, x, y, w, &resolution)) {
         sSettings.resolution = resolution + 1;
@@ -808,13 +824,19 @@ static void DisplayPage(void)
     }
     y = Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH,
                      sSettings.filter == FILTER_SHARP
-                         ? "For battles and some scenes. 9x needs a fast computer."
+                         ? "For battles and some scenes. 9x needs a graphics card."
                          : "For battles and some scenes. This filter hides most of it.",
-                     gUiQuiet) + 4;
+                     gUiQuiet) + 3;
+    Ui_Text(MARGIN, y + 4, 0, "Draw it with", gUiText);
+    if (Ui_Select("Draw it with", graphics, hasDirect3d ? GRAPHICS_COUNT : GRAPHICS_DIRECT3D12, x, y, w, &drawer)) {
+        sSettings.graphics = (Graphics)drawer;
+        isChanged = 1;
+    }
+    y += 20;
     isChanged |= Ui_Check("Use only whole multiples of the picture", MARGIN, y, &sSettings.whole_multiples);
-    y += 18;
-    isChanged |= Ui_Check("Start the game in full screen", MARGIN, y, &sSettings.full_screen);
-    y = Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "F11 changes this during the game.", gUiQuiet) + 4;
+    y += 16;
+    isChanged |= Ui_Check("Start the game in full screen (F11)", MARGIN, y, &sSettings.full_screen);
+    y += 16;
     isChanged |= Ui_Check("Show 60 pictures a second (trial)", MARGIN, y, &sSettings.smooth_battles);
     Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "This is for battles, the prologue, training and breeding.", gUiQuiet);
     if (isChanged) {

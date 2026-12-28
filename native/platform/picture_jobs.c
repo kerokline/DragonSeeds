@@ -158,12 +158,20 @@ void Jobs_SetLog(const char *path)
     fputs("record,scene,cleared,part,width,height,ms,threads_ms\n", sLog);
 }
 
+static int sScale; /* of the memory for a fine picture */
+static const GpuFineDrawer *sDrawer;
+
 static int Draw(double part, DisplayPicture *picture)
 {
     static unsigned int number;
     Uint64 start = SDL_GetTicksNS(), threads = Workers_Time();
-    int isGood = Renderer_Draw(sRuns.before, sRuns.now, part, picture);
+    int isGood;
 
+    /* A picture of the drawer has no pixels here. It needs them after an error of the drawer. */
+    if (sScale > 1 && picture->fine == NULL && (sDrawer == NULL || !sDrawer->isReady())) {
+        Display_MakeFine(picture, sScale);
+    }
+    isGood = Renderer_Draw(sRuns.before, sRuns.now, part, picture);
     picture->number = isGood ? ++number : 0;
     if (sLog != NULL && isGood) {
         fprintf(sLog, "%u,%d,%d,%.3f,%d,%d,%.3f,%.3f\n", sRuns.now->number, sRuns.now->isScene, sRuns.now->isCleared, part,
@@ -215,7 +223,7 @@ static int SDLCALL RunThread(void *data)
     return 0; /* not reached: some compilers want it */
 }
 
-void Jobs_Start(int hasThread, int scale)
+void Jobs_Start(int hasThread, int scale, const GpuFineDrawer *drawer)
 {
     SDL_Thread *thread;
     int i;
@@ -226,14 +234,11 @@ void Jobs_Start(int hasThread, int scale)
             Platform_Stop("There is not sufficient memory for the smooth battles.");
         }
     }
-    for (i = 0; i < JOB_PICTURES_MAX && scale > 1; i++) {
-        Display_MakeFine(&sPictures[i], scale);
-    }
-    for (i = 0; i < 2 && scale > 1; i++) {
-        Display_MakeFine(&sWhole[i], scale);
-    }
+    sScale = scale;
+    sDrawer = drawer;
     Workers_Start();
     Renderer_SetRunner(Workers_Run);
+    Renderer_SetDrawer(drawer);
     if (!hasThread) {
         return;
     }
