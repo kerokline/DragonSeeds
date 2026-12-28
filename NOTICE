@@ -15,8 +15,8 @@ interoperability.
 Third-party SDK headers or libraries, if any are added later, keep their own
 terms. Each one is listed here with its source when it is added.
 
-CRT-SatPixie (https://github.com/Conkwer/satpixie-crt-shader): the shaders in
-native/shaders/ and native/platform/crt_shaders.h are a port of this CRT
+CRT-SatPixie (https://github.com/Conkwer/satpixie-crt-shader): the shaders
+native/shaders/crt_*.hlsl and native/platform/crt_shaders.h are a port of this CRT
 shader, a fork of "newpixie" by Mattias Gustavsson, as hunterk adapted it.
 Its authors offer it under the MIT license or as public domain. We use it
 under the MIT license:

@@ -630,10 +630,16 @@ void Renderer_SetRunner(GpuRunner runner)
     Gpu_SetRunner(runner);
 }
 
+void Renderer_SetDrawer(const GpuFineDrawer *drawer)
+{
+    Gpu_SetFineDrawer(drawer);
+}
+
 /* The fine pictures of the last two whole pictures, one for each place in the VRAM, and one for a picture between two others. */
 #define BETWEEN_BUFFER 2
 static unsigned int sWholeNumber[2]; /* the records that they are from, or 0 */
 static int sWholeScale;
+static const GpuFineDrawer *sWholeDrawer;
 
 /* ---- The capture (renderer.h) ---- */
 
@@ -698,7 +704,7 @@ int Renderer_Draw(const FrameRecord *before, const FrameRecord *now, double part
     const int isFine = now->scale != 1, slot = drawing.clip.y != 0;
     MATRIX view;
     unsigned int link;
-    int buffer, from;
+    int buffer, from, isGood = 1;
 
     sBefore = before;
     sNow = now;
@@ -729,15 +735,16 @@ int Renderer_Draw(const FrameRecord *before, const FrameRecord *now, double part
     LibGpu_PutDrawEnv(&drawing);
     if (isFine) {
         Gpu_SetFineScale(now->scale);
-        if (sWholeScale != now->scale) {
+        if (sWholeScale != now->scale || sWholeDrawer != Gpu_FineDrawer()) {
             sWholeNumber[0] = sWholeNumber[1] = 0;
             sWholeScale = now->scale;
+            sWholeDrawer = Gpu_FineDrawer();
         }
         /* In an evade, the game draws on its picture before the last one, which has the same place in the VRAM. If the
            renderer did not draw that picture, take the one of the game. Then the old picture has large pixels. */
         from = now->isCleared ? GPU_FINE_BLACK : sWholeNumber[slot] + 2 == now->number ? slot : GPU_FINE_VRAM;
         buffer = part == 1 ? slot : BETWEEN_BUFFER;
-        Gpu_StartFine(drawing.clip.y, buffer, from);
+        Gpu_StartFine(drawing.clip.y, buffer, from, now->pictureColumns);
         if (part == 1) {
             sWholeNumber[slot] = now->number;
         }
@@ -750,7 +757,11 @@ int Renderer_Draw(const FrameRecord *before, const FrameRecord *now, double part
     MixBarEnds();
     Gpu_EndFine();
     Gpu_Control(0x05000000u | ((unsigned int)now->shownY & 0x3FF) << 10 | ((unsigned int)now->shownX & 0x3FF));
-    (isFine ? Display_ReadFine : Display_ReadWide)(picture, now->pictureColumns);
+    if (isFine) {
+        isGood = Display_ReadFine(picture, now->pictureColumns);
+    } else {
+        Display_ReadWide(picture, now->pictureColumns);
+    }
     Ps1_ForgetLinks(link);
-    return 1;
+    return isGood;
 }

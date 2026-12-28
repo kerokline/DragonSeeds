@@ -135,12 +135,22 @@ static void ReadFineBand(int band)
     }
 }
 
-void Display_ReadFine(DisplayPicture *picture, int columns)
+int Display_ReadFine(DisplayPicture *picture, int columns)
 {
     const int scale = Gpu_FineScale();
     static int isReady;
     unsigned int x;
 
+    picture->scale = scale;
+    picture->width = (GPU_PICTURE_WIDTH + 2 * columns) * scale;
+    picture->height = GPU_PICTURE_HEIGHT * scale;
+    picture->card = Gpu_TakeFineTexture(picture->card);
+    if (picture->card != NULL) {
+        return 1;
+    }
+    if (Gpu_FineRow(0) == NULL || picture->fine == NULL) {
+        return 0; /* the card stopped in this picture. The next one comes from the model */
+    }
     for (x = 0; !isReady && x < 0x10000; x++) {
         sColors[x] = (unsigned int)ColorPart(x, 0) << 16 | (unsigned int)ColorPart(x, 1) << 8 | ColorPart(x, 2);
     }
@@ -149,10 +159,8 @@ void Display_ReadFine(DisplayPicture *picture, int columns)
     sFine.sides = Gpu_Sides() < columns ? Gpu_Sides() : columns;
     sFine.black = (columns - sFine.sides) * scale;
     sFine.width = (GPU_PICTURE_WIDTH + 2 * sFine.sides) * scale;
-    picture->scale = scale;
-    picture->width = sFine.width + 2 * sFine.black;
-    picture->height = GPU_PICTURE_HEIGHT * scale;
     Gpu_Run(ReadFineBand, FINE_BANDS);
+    return 1;
 }
 #endif
 

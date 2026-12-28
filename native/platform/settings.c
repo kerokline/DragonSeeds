@@ -87,6 +87,9 @@ static const char *const sMasks[CRT_MASKS] = { "off", "lines", "colors" };
 /* In the order of FILTER_SHARP and so on. */
 static const char *const sFilters[FILTERS] = { "sharp", "smooth", "crt" };
 
+/* In the order of GRAPHICS_AUTOMATIC and so on. */
+static const char *const sGraphics[GRAPHICS_COUNT] = { "automatic", "processor", "vulkan", "direct3d12" };
+
 void Settings_SetDefaultControls(Settings *settings)
 {
     int i;
@@ -112,6 +115,18 @@ int Settings_ResolutionFromName(const char *name)
     return name[0] >= '1' && name[0] <= '0' + GPU_SCALE_MAX && name[1] == '\0' ? name[0] - '0' : 0;
 }
 
+int Settings_GraphicsFromName(const char *name)
+{
+    int i;
+
+    for (i = 0; i < GRAPHICS_COUNT; i++) {
+        if (strcmp(sGraphics[i], name) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 void Settings_SetDefaults(Settings *settings)
 {
     memset(settings, 0, sizeof *settings);
@@ -120,6 +135,7 @@ void Settings_SetDefaults(Settings *settings)
     settings->ratio = WIDE_4_3;
     settings->smooth_battles = 0;
     settings->resolution = 1;
+    settings->graphics = GRAPHICS_AUTOMATIC;
     settings->filter = FILTER_SHARP;
     Settings_SetDefaultCrt(settings);
     Settings_SetDefaultControls(settings);
@@ -266,6 +282,11 @@ static int SetValue(Settings *settings, const char *name, const char *value)
         settings->resolution = Settings_ResolutionFromName(value);
         return settings->resolution != 0;
     }
+    if (strcmp(name, "graphics") == 0) {
+        i = Settings_GraphicsFromName(value);
+        settings->graphics = i < 0 ? GRAPHICS_AUTOMATIC : (Graphics)i;
+        return i >= 0;
+    }
     if (strcmp(name, "rules") == 0) {
         settings->rules = Rules_FromName(value);
         return settings->rules >= 0;
@@ -380,6 +401,7 @@ void Settings_Save(const Settings *settings, const char *home)
     fprintf(file, "ratio = %s\n", Wide_Name(settings->ratio));
     fprintf(file, "smooth-battles = %s\n", settings->smooth_battles ? "yes" : "no");
     fprintf(file, "resolution = %d\n", settings->resolution);
+    fprintf(file, "graphics = %s\n", sGraphics[settings->graphics]);
     fprintf(file, "whole-multiples = %s\n", settings->whole_multiples ? "yes" : "no");
     fprintf(file, "filter = %s\n", sFilters[settings->filter]);
     for (i = 0; i < CRT_OPTIONS; i++) {

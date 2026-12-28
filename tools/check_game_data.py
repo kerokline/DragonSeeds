@@ -33,7 +33,8 @@ ASM_LINE_LIMIT = 32     # .word lines in one .s or .inc file
 KNOWN_TABLES = {
     "native/platform/spu.c": 68,     # the interpolation table of the sound chip
     "native/platform/libsnd.c": 40,  # the tables of our own LIBSND
-    "native/platform/crt_shaders.h": 548,  # our own shaders, compiled (tools/native/shaders.py)
+    "native/platform/crt_shaders.h": 748,  # our own shaders, compiled (tools/native/shaders.py)
+    "native/platform/fine_shaders.h": 655,  # the same
     "native/platform/libpress.c": 18,  # the code tables of MPEG-1
 }
 

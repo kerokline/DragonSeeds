@@ -281,7 +281,7 @@ def page_tests(t, version):
         press Triangle pad
         key A
         press Display
-        press Start the game in full screen
+        press Start the game in full screen (F11)
         press Picture shape
         press 16:9
         press Picture shape
@@ -293,7 +293,7 @@ def page_tests(t, version):
         press Picture filter
         see Smooth
         key Escape
-        see Start the game in full screen
+        see Start the game in full screen (F11)
         not Smooth
         press Picture filter
         not Options
@@ -307,11 +307,15 @@ def page_tests(t, version):
         press Back
         press Resolution
         press 9x: 2880 x 2160, for 4K
+        press Draw it with
+        press Processor: slow
+        press Draw it with
+        press Vulkan
         press Show 60 pictures a second (trial)
         press Use only whole multiples of the picture
         press Rules
         press Use the recommended rules""")
-    want = {"full-screen": "yes", "ratio": "21:9", "smooth-battles": "yes", "resolution": "9", "whole-multiples": "yes", "filter": "crt", "rules": "original", "key.cross": "K", "key.circle": "X", "key.l1": "W", "key.r1": "Q", "key.l2": "none",
+    want = {"full-screen": "yes", "ratio": "21:9", "smooth-battles": "yes", "resolution": "9", "graphics": "vulkan", "whole-multiples": "yes", "filter": "crt", "rules": "original", "key.cross": "K", "key.circle": "X", "key.l1": "W", "key.r1": "Q", "key.l2": "none",
             "key.start": "Return", "pad.square": "left-trigger", "pad.l2": "west", "pad.triangle": "north"}
     have = t.settings(home)
     t.check("  the settings file", {k: have.get(k) for k in want} == want and not any(k == "game" or k.startswith("disc") for k in have), have)
@@ -378,7 +382,7 @@ def page_tests(t, version):
     for name, data in {"an unknown name": b"key.crosses = Z", "a CRT value that is too large": b"crt.gamma = 9",
                        "a CRT value that is no number": b"crt.trail = 0.5x", "a wrong mask": b"crt.mask = on", "an unknown key": b"key.cross = Zz", "an unknown button": b"pad.cross = up2",
                        "no value": b"disc", "a wrong word": b"full-screen = maybe", "wrong rules": b"rules = new", "a wrong ratio": b"ratio = 16:8",
-                       "a wrong filter": b"filter = crt2", "a wrong multiple": b"whole-multiples = 2", "wrong smooth battles": b"smooth-battles = 60", "a wrong resolution": b"resolution = 10", "a wrong game": b"game = eu", "a disc of a wrong game": b"disc.eu = a.cue",
+                       "a wrong filter": b"filter = crt2", "a wrong multiple": b"whole-multiples = 2", "wrong smooth battles": b"smooth-battles = 60", "a wrong resolution": b"resolution = 10", "wrong graphics": b"graphics = opengl", "a wrong game": b"game = eu", "a disc of a wrong game": b"disc.eu = a.cue",
                        "a long line": b"disc = " + b"a" * 5000}.items():
         t.write_settings(home, b"# One\n" + data + b"\n")
         t.steps(f"settings: {name}", home, "see Play", STOPPED, "The line 2 of the settings file")

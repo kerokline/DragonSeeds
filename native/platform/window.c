@@ -15,6 +15,7 @@
 #include "controller.h"
 #include "crt.h"
 #include "display.h"
+#include "fine_card.h"
 #include "gpu.h"
 #include "platform.h"
 #include "settings.h"
@@ -48,8 +49,10 @@
 #define SOUND_CHANGE 0.005f
 #define SOUND_FRAME_BYTES 4 /* left and right */
 
-/* A lost graphics device comes back after some frames. After this number, the program stops. */
+/* A lost graphics device comes back after some frames. After this number, the program stops. If the device draws the fine
+   pictures too, the program first tries a renderer with no such device. */
 #define MOST_FAILURES 300
+#define CARD_FAILURES 120
 
 #define COUNT(array) (sizeof(array) / sizeof((array)[0]))
 
@@ -65,6 +68,9 @@ static SDL_Texture *sTexture;
 static int sTextureWidth, sTextureHeight;
 static unsigned int sTextureNumber; /* the number of the picture in the texture (display.h), or 0 */
 static bool sTextureIsFine;
+static FineTexture *sCardPicture; /* the pixels of sTexture if they are of fine_card.h, or null */
+static bool sUsesCard; /* the renderer has the device of fine_card.h */
+static const char *sNote;
 static int sHasCrt; /* the renderer has the CRT filter */
 static int sSides; /* the more columns at each side of the picture */
 static int sFailures; /* the frames that the program could not show, one after the other */
@@ -188,18 +194,30 @@ static void SetPictureSize(void)
           "set the size of the picture");
 }
 
-/* The CRT filter needs its own renderer. With no such renderer, the game still runs. */
+/* The CRT filter needs its own renderer. With no such renderer, the game still runs. The renderer has the device that
+   draws the fine pictures, so these pictures stay on the graphics card. */
 static bool OpenRenderer(void)
 {
+    SDL_GPUDevice *device = FineCard_HasFailed() ? NULL : FineCard_Device();
+
     sHasCrt = 0;
+    sUsesCard = device != NULL;
     if (sSettings.filter == FILTER_CRT) {
-        sRenderer = Crt_CreateRenderer(sWindow, &sSettings);
+        sRenderer = Crt_CreateRenderer(sWindow, &sSettings, device);
         if (sRenderer != NULL) {
             sHasCrt = 1;
             return true;
         }
         fprintf(stderr, "The program cannot use the CRT filter: %s. It uses the sharp filter.\n", SDL_GetError());
         SDL_SetWindowTitle(sWindow, TITLE " (this computer cannot use the CRT filter)");
+    }
+    if (sUsesCard) {
+        sRenderer = SDL_CreateGPURenderer(device, sWindow);
+        if (sRenderer != NULL) {
+            return true;
+        }
+        FineCard_Fail(SDL_GetError());
+        sUsesCard = false;
     }
     sRenderer = SDL_CreateRenderer(sWindow, NULL);
     return sRenderer != NULL;
@@ -214,6 +232,11 @@ void Window_UseSettings(const Settings *settings)
 void Window_SetPictureFunction(const DisplayPicture *(*function)(void))
 {
     sPictureFunction = function;
+}
+
+void Window_SetNote(const char *note)
+{
+    sNote = note;
 }
 
 void Window_EndWithEscape(void)
@@ -263,8 +286,16 @@ void Window_UseSides(int columns)
     sSides = columns;
 }
 
+/* The other thread must not use the graphics card while SDL closes the window. */
+static void Quit(void)
+{
+    FineCard_Stop();
+    SDL_Quit();
+}
+
 void Window_Open(int hasControllers)
 {
+    char title[256];
     int scale;
 
     if (!sHasSettings) {
@@ -273,10 +304,11 @@ void Window_Open(int hasControllers)
     SDL_SetMainReady();
     SDL_SetHint(SDL_HINT_APP_NAME, TITLE);
     Check(SDL_Init(SDL_INIT_VIDEO | (hasControllers ? SDL_INIT_GAMEPAD : 0)), "start SDL");
-    atexit(SDL_Quit);
+    atexit(Quit);
     scale = StartScale();
     /* SDL can make the window again for the renderer, so the player sees it only after that. */
-    sWindow = SDL_CreateWindow(TITLE, ScreenWidth() * scale, SCREEN_LINES * scale,
+    SDL_snprintf(title, sizeof(title), sNote != NULL ? TITLE " (%s)" : TITLE, sNote);
+    sWindow = SDL_CreateWindow(title, ScreenWidth() * scale, SCREEN_LINES * scale,
                                SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY |
                                    (sSettings.full_screen ? SDL_WINDOW_FULLSCREEN : 0));
     Check(sWindow != NULL && OpenRenderer(), "open the window");
@@ -298,6 +330,8 @@ static void DropTexture(void)
 {
     SDL_DestroyTexture(sTexture);
     sTexture = NULL;
+    FineCard_Release(sCardPicture); /* after the texture that uses it */
+    sCardPicture = NULL;
     sTextureWidth = 0;
     sTextureHeight = 0;
     sTextureNumber = 0;
@@ -334,48 +368,95 @@ static bool DrawCrt(const SDL_FRect *place)
     return Crt_Draw(sTexture, sTextureWidth, sTextureHeight, place, place->w * scale, place->h * scale);
 }
 
+/* Make sTexture from a picture of the graphics card. No pixel goes to the memory of the program. */
+static bool UseCardPicture(const DisplayPicture *picture)
+{
+    /* These filters make the look of a picture from its lines, so give them the lines of the PS1. */
+    bool isSmall = sHasCrt || sSettings.filter == FILTER_SMOOTH;
+    FineTexture *next = isSmall ? FineCard_Shrink(picture->card) : picture->card;
+    SDL_PropertiesID properties;
+
+    if (next == NULL) {
+        return false;
+    }
+    if (!isSmall) {
+        FineCard_Keep(next);
+    }
+    DropTexture();
+    sCardPicture = next;
+    sTextureWidth = isSmall ? picture->width / picture->scale : picture->width;
+    sTextureHeight = isSmall ? picture->height / picture->scale : picture->height;
+    properties = SDL_CreateProperties();
+    SDL_SetPointerProperty(properties, SDL_PROP_TEXTURE_CREATE_GPU_TEXTURE_POINTER, FineCard_Texture(next));
+    SDL_SetNumberProperty(properties, SDL_PROP_TEXTURE_CREATE_FORMAT_NUMBER, SDL_PIXELFORMAT_RGBA32);
+    SDL_SetNumberProperty(properties, SDL_PROP_TEXTURE_CREATE_ACCESS_NUMBER, SDL_TEXTUREACCESS_STATIC);
+    SDL_SetNumberProperty(properties, SDL_PROP_TEXTURE_CREATE_WIDTH_NUMBER, sTextureWidth);
+    SDL_SetNumberProperty(properties, SDL_PROP_TEXTURE_CREATE_HEIGHT_NUMBER, sTextureHeight);
+    sTexture = SDL_CreateTextureWithProperties(sRenderer, properties);
+    SDL_DestroyProperties(properties);
+    return sTexture != NULL && SDL_SetTextureBlendMode(sTexture, SDL_BLENDMODE_NONE) &&
+           SDL_SetTextureScaleMode(sTexture, ScaleMode());
+}
+
+/* The same from the pixels in the memory. */
+static bool UsePixels(const DisplayPicture *picture)
+{
+    static DisplayPicture small;
+    bool isFine;
+
+    if (picture->scale != 1 && (sHasCrt || sSettings.filter == FILTER_SMOOTH)) {
+        Display_Shrink(picture, &small);
+        picture = &small;
+    }
+    isFine = picture->scale > 1;
+    if (sCardPicture != NULL || picture->width != sTextureWidth || picture->height != sTextureHeight || sTextureIsFine != isFine) {
+        DropTexture();
+        sTexture = SDL_CreateTexture(sRenderer, isFine ? SDL_PIXELFORMAT_XRGB8888 : SDL_PIXELFORMAT_RGB24,
+                                     SDL_TEXTUREACCESS_STREAMING, picture->width, picture->height);
+        if (sTexture == NULL || !SDL_SetTextureScaleMode(sTexture, ScaleMode())) {
+            return false;
+        }
+        sTextureWidth = picture->width;
+        sTextureHeight = picture->height;
+        sTextureIsFine = isFine;
+    }
+    return isFine ? SDL_UpdateTexture(sTexture, NULL, picture->fine, picture->width * (int)sizeof(*picture->fine))
+                  : SDL_UpdateTexture(sTexture, NULL, picture->pixels, sizeof(picture->pixels[0]));
+}
+
+/* 1 if the window can show the pixels of PICTURE. The last picture again (smooth_battle.h) has none. */
+static bool HasPixels(const DisplayPicture *picture)
+{
+    return picture->scale == 1 || (picture->card != NULL ? sUsesCard : picture->fine != NULL);
+}
+
 /* The result is false if the host cannot draw now. A lost graphics device does this until SDL
    has a new one. */
 static bool DrawPicture(void)
 {
-    static DisplayPicture game, small;
+    static DisplayPicture game;
     const GpuDisplay *display = Gpu_GetDisplay();
-    const DisplayPicture *picture = sPictureFunction != NULL ? sPictureFunction() : NULL;
-    bool isShown = picture != NULL && picture->number != 0 && picture->number == sTextureNumber;
-    bool isFine;
+    const DisplayPicture *picture;
+    bool isShown;
     SDL_FRect place, screen;
 
-    if (picture != NULL && !isShown && picture->scale != 1 && picture->fine == NULL) {
-        picture = NULL; /* the last picture again (smooth_battle.h), but the texture is lost */
+    if (sUsesCard && FineCard_HasFailed()) {
+        ReplaceRenderer();
+    }
+    picture = sPictureFunction != NULL ? sPictureFunction() : NULL;
+    isShown = picture != NULL && picture->number != 0 && picture->number == sTextureNumber;
+    if (picture != NULL && !isShown && !HasPixels(picture)) {
+        picture = NULL;
     }
     if (picture == NULL) {
         Display_ReadWide(&game, sSides);
         picture = &game;
     }
-    /* These filters make the look of a picture from its lines, so give them the lines of the PS1. */
-    if (!isShown && picture->scale != 1 && (sHasCrt || sSettings.filter == FILTER_SMOOTH)) {
-        Display_Shrink(picture, &small);
-        small.number = picture->number;
-        picture = &small;
-    }
-    isFine = picture->scale > 1;
     if (!SDL_SetRenderDrawColor(sRenderer, 0, 0, 0, 255) || !SDL_RenderClear(sRenderer)) {
         return false;
     }
     if (picture->width > 0 && picture->height > 0) {
-        if (!isShown && (picture->width != sTextureWidth || picture->height != sTextureHeight || sTextureIsFine != isFine)) {
-            DropTexture();
-            sTexture = SDL_CreateTexture(sRenderer, isFine ? SDL_PIXELFORMAT_XRGB8888 : SDL_PIXELFORMAT_RGB24,
-                                         SDL_TEXTUREACCESS_STREAMING, picture->width, picture->height);
-            if (sTexture == NULL || !SDL_SetTextureScaleMode(sTexture, ScaleMode())) {
-                return false;
-            }
-            sTextureWidth = picture->width;
-            sTextureHeight = picture->height;
-            sTextureIsFine = isFine;
-        }
-        if (!isShown && !(isFine ? SDL_UpdateTexture(sTexture, NULL, picture->fine, picture->width * (int)sizeof(*picture->fine))
-                                 : SDL_UpdateTexture(sTexture, NULL, picture->pixels, sizeof(picture->pixels[0])))) {
+        if (!isShown && !(picture->scale > 1 && picture->card != NULL ? UseCardPicture(picture) : UsePixels(picture))) {
             return false;
         }
         sTextureNumber = picture->number;
@@ -416,6 +497,9 @@ static void ShowPicture(void)
         sFailures = 0;
     } else {
         sFailures++;
+        if (sFailures == CARD_FAILURES && sUsesCard) {
+            FineCard_Fail(SDL_GetError()); /* the next frame has another renderer */
+        }
         Check(sFailures < MOST_FAILURES, "draw the picture");
         DropTexture();
     }

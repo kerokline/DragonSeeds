@@ -453,11 +453,11 @@ static void PictureDrawn(const GsOT *table)
 
 /* ---- The pictures ---- */
 
-void Smooth_Start(int hasThread, int hasBetween, int scale)
+void Smooth_Start(int hasThread, int hasBetween, int scale, const GpuFineDrawer *drawer)
 {
     sHasBetween = hasBetween;
     sScale = scale;
-    Jobs_Start(hasThread, hasBetween && scale < SMOOTH_SCENE_SCALE ? SMOOTH_SCENE_SCALE : scale);
+    Jobs_Start(hasThread, hasBetween && scale < SMOOTH_SCENE_SCALE ? SMOOTH_SCENE_SCALE : scale, drawer);
     sBefore = Jobs_NewRecord();
     sNow = Jobs_NewRecord();
     Gs_SetDrawListeners(PictureStarts, PictureDrawn);

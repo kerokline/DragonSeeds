@@ -101,6 +101,7 @@ add_executable(${GAME_PROGRAM}
   platform/wide_text.c
   platform/window.c
   platform/crt.c
+  platform/fine_card.c
   platform/gte.c
   platform/libgte.c
   platform/libgs.c
@@ -667,6 +668,7 @@ add_executable(window-test
   platform/frame_clock.c
   platform/window.c
   platform/crt.c
+  platform/fine_card.c
   platform/settings.c
   platform/rule_select.c
   platform/wide_select.c
@@ -689,13 +691,33 @@ add_test(NAME window-no-crt COMMAND window-test no-crt)
 set_property(TEST window-no-crt PROPERTY FAIL_REGULAR_EXPRESSION "ERROR")
 add_test(NAME window-crt COMMAND window-test crt)
 add_test(NAME window-crt-options COMMAND window-test crt-options)
-set_property(TEST window-crt window-crt-options PROPERTY SKIP_RETURN_CODE 77) # a computer with no Vulkan
+set_property(TEST window-crt window-crt-options PROPERTY SKIP_RETURN_CODE 77) # a computer with no graphics card
+foreach(graphics IN ITEMS vulkan direct3d12)
+  foreach(case IN ITEMS card card-smooth card-crt)
+    add_test(NAME window-${case}-${graphics} COMMAND window-test ${case} ${graphics})
+    set_property(TEST window-${case}-${graphics} PROPERTY SKIP_RETURN_CODE 77)
+  endforeach()
+endforeach()
 add_test(NAME crt-shaders COMMAND "${Python3_EXECUTABLE}" "${ROOT}/tools/native/shaders.py" --check)
 add_test(NAME window-controls COMMAND window-test controls)
 add_test(NAME window-entry COMMAND window-test entry)
 add_test(NAME window-stop COMMAND window-test stop)
 set_property(TEST window-stop PROPERTY PASS_REGULAR_EXPRESSION "The game called the library function Test")
 add_test(NAME window-close COMMAND window-test close)
+
+# The test of the fine pictures on the graphics card: the commands of the PS1, drawn by gpu.c and by the card. It needs no disc.
+add_executable(fine-card-test tests/fine_card_test.c platform/fine_card.c platform/gpu.c platform/workers.c platform/stop.c)
+target_include_directories(fine-card-test PRIVATE platform "${ROOT}/include")
+target_compile_definitions(fine-card-test PRIVATE GPU_HAS_FINE_PICTURE)
+target_compile_options(fine-card-test PRIVATE -std=gnu99 -Wall -Wextra)
+target_link_libraries(fine-card-test PRIVATE SDL3::SDL3-static)
+if(NOT WIN32)
+  target_link_libraries(fine-card-test PRIVATE m)
+endif()
+foreach(graphics IN ITEMS vulkan direct3d12)
+  add_test(NAME fine-card-${graphics} COMMAND fine-card-test ${graphics})
+  set_tests_properties(fine-card-${graphics} PROPERTIES SKIP_RETURN_CODE 77) # a computer with no such interface
+endforeach()
 
 # The test of the names of the music.
 add_executable(tracks-test tests/tracks_test.c platform/tracks.c platform/stop.c)
@@ -870,8 +892,14 @@ foreach(disc IN LISTS GAME_DISCS)
     endforeach()
     add_test(NAME ${disc}-resolution COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/resolution_test.py" --version ${disc}
       --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/resolution-${disc}")
+    foreach(scene IN ITEMS demo evade tanks)
+      add_test(NAME ${disc}-graphics-${scene} COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/graphics_test.py"
+        --version ${disc} --scene ${scene} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
+        --out "${CMAKE_BINARY_DIR}/graphics-${scene}-${disc}")
+      set_property(TEST ${disc}-graphics-${scene} PROPERTY SKIP_RETURN_CODE 77) # a computer with no graphics card
+    endforeach()
   else()
-    message(STATUS "No tests ${disc}-smooth* and ${disc}-resolution: they need -D${cue}=<file>")
+    message(STATUS "No tests ${disc}-smooth*, ${disc}-resolution and ${disc}-graphics-*: they need -D${cue}=<file>")
   endif()
 endforeach()
 

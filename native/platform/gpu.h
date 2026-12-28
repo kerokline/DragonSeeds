@@ -111,9 +111,9 @@ void Gpu_SetSettings(const GpuSettings *settings);
 enum { GPU_FINE_BLACK = -1, GPU_FINE_VRAM = -2 };
 void Gpu_SetFineScale(int scale); /* the fine pictures lose their pixels */
 int Gpu_FineScale(void);
-void Gpu_StartFine(int line, int buffer, int from);
+void Gpu_StartFine(int line, int buffer, int from, int columns); /* the screen shows COLUMNS at each side */
 void Gpu_EndFine(void);
-const unsigned short *Gpu_FineRow(int row); /* of the last fine picture */
+const unsigned short *Gpu_FineRow(int row); /* of the last fine picture. Not with a drawer */
 unsigned int Gpu_FinePlace(double x, double y);
 
 /*
@@ -123,6 +123,30 @@ unsigned int Gpu_FinePlace(double x, double y);
 typedef void (*GpuRunner)(void (*work)(int number), int count);
 void Gpu_SetRunner(GpuRunner runner);
 void Gpu_Run(void (*work)(int number), int count);
+
+/*
+ * A drawer can draw the fine picture in place of this model, for example with the graphics card (fine_card.h). It gets the
+ * commands and the settings at the first of them. The memory of a GpuFineStart stays the same from the start to the end
+ * of a picture. Only ChangeVram comes before a change of it.
+ */
+typedef struct FineTexture FineTexture; /* a picture of the drawer */
+typedef struct {
+    int line, buffer, from, scale, columns;                /* of Gpu_StartFine */
+    const unsigned short *vram, *sides, *kept;             /* gGpuVram, gGpuSides and the kept sides */
+} GpuFineStart;
+typedef struct {
+    int (*isReady)(void);                                  /* 0: the model draws the next pictures */
+    void (*start)(const GpuFineStart *start);
+    void (*draw)(const unsigned int *words, int count, const GpuSettings *settings);
+    void (*changeVram)(void);
+    void (*mixColumn)(int x, int y, int height, int from, double part); /* the places in the VRAM, with no offset */
+    FineTexture *(*end)(void);                             /* null after an error. The caller must release it */
+    void (*release)(FineTexture *texture);                 /* it can be null */
+} GpuFineDrawer;
+void Gpu_SetFineDrawer(const GpuFineDrawer *drawer);
+const GpuFineDrawer *Gpu_FineDrawer(void); /* null if the model draws the fine picture */
+/* The picture of the last Gpu_EndFine for the caller, one time, or null. The drawer gets OLD back, if it is not null. */
+FineTexture *Gpu_TakeFineTexture(FineTexture *old);
 
 const GpuDisplay *Gpu_GetDisplay(void);
 

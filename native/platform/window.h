@@ -2,7 +2,7 @@
 #define WINDOW_H
 /*
  * The window of the player: the picture, the sound, the keyboard and the controllers of the host.
- * It is the only part of the program that uses SDL and the time of the host.
+ * It is the part of the program that uses SDL and the time of the host. fine_card.h draws with the same graphics device.
  *
  * The settings of the player give the keys and the buttons (settings.h). F11 changes between the
  * window and the full screen.
@@ -26,6 +26,9 @@ void Window_UseSides(int columns);
  * From here, Platform_Stop also shows its message in a dialog.
  */
 void Window_Open(int hasControllers);
+
+/* Put NOTE in the title of the window, for a problem that does not stop the game. Call it before Window_Open. */
+void Window_SetNote(const char *note);
 
 /* A function that gives the picture for the next frame in place of the one of the GPU, or null
    (smooth_battle.h). It has the sides of Window_UseSides. */

@@ -20,6 +20,10 @@ int Renderer_Draw(const FrameRecord *before, const FrameRecord *now, double part
    a cut: all parts are then at their place in NOW. RUNNER runs the bands of a fine picture (Gpu_SetRunner). */
 void Renderer_SetRunner(GpuRunner runner);
 
+/* DRAWER can draw the fine pictures in place of the GPU of the renderer (gpu.h). After an error of the drawer, one picture
+   has the result 0, and the next ones come from the GPU of the renderer. */
+void Renderer_SetDrawer(const GpuFineDrawer *drawer);
+
 /*
  * Write one of 16 fine pictures with the part 1, and all of an evade, to the file PATH: a CaptureHeader, the VRAM, the sides, the kept sides, and the
  * words of the commands. tools/native/gpu_bench draws them with a graphics card. The file holds data of the disc.

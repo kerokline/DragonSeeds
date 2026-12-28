@@ -863,6 +863,14 @@ static void FineTriangle(const Vertex *a, const Vertex *b, const Vertex *c, cons
     }
 }
 
+/* The mode after a polygon with a texture. Its second corner has the texture page, which stays for the next sprites. */
+static unsigned int PolygonMode(unsigned int mode, const unsigned int *words)
+{
+    unsigned int page = words[words[0] >> 24 & COMMAND_SHADED ? 5 : 4];
+
+    return (mode & ~0x9FFu) | (page >> 16 & 0x9FF);
+}
+
 static void Polygon(void)
 {
     unsigned int command = sWords[0] >> 24;
@@ -887,7 +895,7 @@ static void Polygon(void)
             paint.clut = texture >> 16;
         } else if (i == 1 && paint.textured) {
             /* The texture page stays for the next sprites, also if the polygon is too large. */
-            sMode = (sMode & ~0x9FFu) | (texture >> 16 & 0x9FF);
+            sMode = PolygonMode(sMode, sWords);
         }
     }
     paint.dither = (sMode & MODE_DITHER) != 0 && (paint.textured ? !paint.raw : (command & COMMAND_SHADED) != 0);
@@ -1124,8 +1132,37 @@ static void DrawBand(int band)
     }
 }
 
+static const GpuFineDrawer *sDrawer;
+static int sHasDrawer; /* for this picture */
+
+/* The settings after the commands in sFineWords. A drawer has these commands, so nothing draws here. */
+static void FollowFineWords(void)
+{
+    int i = 0;
+
+    while (i < sFineWordCount) {
+        const unsigned int *words = &sFineWords[i], command = words[0] >> 24;
+
+        if (command >= 0xE1 && command <= 0xE6) {
+            sWords[0] = words[0];
+            RunCommand();
+        } else if (command >> 5 == 1 && (command & COMMAND_TEXTURE)) {
+            sMode = PolygonMode(sMode, words);
+        }
+        i += CommandLength(command);
+    }
+}
+
 static void DrawFineWords(void)
 {
+    if (sFineWordCount != 0 && sHasDrawer) {
+        GpuSettings settings;
+
+        Gpu_GetSettings(&settings);
+        sDrawer->draw(sFineWords, sFineWordCount, &settings);
+        FollowFineWords();
+        sFineWordCount = 0;
+    }
     if (sFineWordCount != 0) {
         sFineStart = GetSettings();
         Gpu_Run(DrawBand, FINE_BANDS);
@@ -1166,6 +1203,10 @@ void Gpu_Write(unsigned int word)
             memcpy(words, sWords, sizeof(words));
             DrawFineWords();
             memcpy(sWords, words, sizeof(words));
+            /* The game ends each picture with copies of two pixels to their own place. They change nothing. */
+            if (sHasDrawer && (command == 0x80 ? words[1] != words[2] || sMask != 0 : command == 0xA0)) {
+                sDrawer->changeVram();
+            }
             RunCommand();
         } else {
             KeepFineCommand(CommandLength(command));
@@ -1357,10 +1398,17 @@ void Gpu_SetFineScale(int scale)
     if (scale < 1 || scale > GPU_SCALE_MAX) {
         Platform_Stop("The picture cannot have %d pixels for each pixel of the PS1. The most is %d.", scale, GPU_SCALE_MAX);
     }
-    if (scale == sScale && sFine[0] != NULL) {
+    if (scale == sScale && (sFine[0] == NULL) == (Gpu_FineDrawer() != NULL)) {
         return;
     }
     sScale = scale;
+    if (Gpu_FineDrawer() != NULL) {
+        for (i = 0; i < GPU_FINE_BUFFERS; i++) {
+            free(sFine[i]); /* the drawer has its own memory */
+            sFine[i] = NULL;
+        }
+        return;
+    }
     for (i = 0; i < GPU_FINE_BUFFERS; i++) {
         free(sFine[i]);
         sFine[i] = calloc(1, FineBytes(GPU_PICTURE_HEIGHT));
@@ -1376,6 +1424,7 @@ void Gpu_SetFineScale(int scale)
 }
 
 static int sStartsFrom;
+static FineTexture *sFineTexture; /* of the drawer, from the last Gpu_EndFine */
 
 static void StartBand(int band)
 {
@@ -1406,12 +1455,41 @@ static void StartBand(int band)
     }
 }
 
-void Gpu_StartFine(int line, int buffer, int from)
+void Gpu_SetFineDrawer(const GpuFineDrawer *drawer)
+{
+    sDrawer = drawer;
+}
+
+const GpuFineDrawer *Gpu_FineDrawer(void)
+{
+    return sDrawer != NULL && sDrawer->isReady() ? sDrawer : NULL;
+}
+
+FineTexture *Gpu_TakeFineTexture(FineTexture *old)
+{
+    FineTexture *texture = sFineTexture;
+
+    if (old != NULL) {
+        sDrawer->release(old);
+    }
+    sFineTexture = NULL;
+    return texture;
+}
+
+/* Gpu_SetFineScale must come before it, because the drawer can stop between two pictures. */
+void Gpu_StartFine(int line, int buffer, int from, int columns)
 {
     sIsFine = 1;
     sFineLine = line;
     sFineBuffer = buffer;
     sStartsFrom = from;
+    sHasDrawer = sFine[buffer] == NULL;
+    if (sHasDrawer) {
+        GpuFineStart start = { line, buffer, from, sScale, columns, gGpuVram[0], gGpuSides[0], sKept[0] };
+
+        sDrawer->start(&start);
+        return;
+    }
     if (from != buffer) {
         Gpu_Run(StartBand, FINE_BANDS);
     }
@@ -1421,6 +1499,10 @@ void Gpu_EndFine(void)
 {
     DrawFineWords();
     sIsFine = 0;
+    if (sHasDrawer) {
+        sFineTexture = sDrawer->end();
+        sHasDrawer = 0;
+    }
 }
 
 const unsigned short *Gpu_FineRow(int row)
@@ -1456,6 +1538,10 @@ void Gpu_MixColumn(int x, int y, int height, int from, double part)
     }
     move = Signed11(sOffset);
     y += Signed11(sOffset >> 11);
+    if (sIsFine && sHasDrawer) {
+        sDrawer->mixColumn(x + move, y, height, from + move, part);
+        return;
+    }
     if (sIsFine) {
         for (line = y * sScale; line < (y + height) * sScale; line++) {
             for (i = 0; i < sScale && line >= sFineLine * sScale && line < (sFineLine + GPU_PICTURE_HEIGHT) * sScale; i++) {
