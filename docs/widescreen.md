@@ -176,6 +176,27 @@ black sides, so the sides change between black and white in one pass there.
 - **The first size of the window** is the largest whole multiple that goes on the screen, 4 at most. Before
   2026-12-26 it was always 4, and a 21:9 window (2240 columns) is too wide for a screen of 1920.
 
+### A drag of the window
+
+Since 2026-12-28, the window always has the shape of the picture while the player drags an edge of it. The rule is
+that of the owner's BoF3 PC port (DIV-0042 there). The code is `native/platform/window_drag.c`.
+
+- **With whole multiples**, the size of the window goes from one multiple of the picture to the next. It uses the
+  nearest one, so the window has no black border.
+- **Without them**, the window can have each size, but it keeps the ratio of the picture.
+- A side of the window gives the width. The top, the bottom and the corners give the height. The edges that the
+  player does not drag stay in their place.
+- The smallest size is 1x. The largest size is the one that goes on the screen without the taskbar. The BoF3 port
+  has no such limit: its limit is 8x.
+- A window that Windows puts on a half of the screen, a window of maximum size and the full screen do not use this
+  rule. The picture is then in the center, with black borders.
+- **On Linux**, SDL only keeps the shape (`SDL_SetWindowAspectRatio`). There are no steps, because the host gives no
+  message for a drag. The picture still uses only whole multiples, with a black border.
+
+**The check.** `window-test drag` checks the rule on each host. On Windows, `drag-steps` and `drag-shape` send the
+message of a drag (`WM_SIZING`) to a real window, also after a new renderer. **Not checked:** a drag by hand, two
+screens with different scales, and a window on Linux.
+
 ## The check against the retail game
 
 The 320 columns in the center must not change. So the compares with PCSX-Redux are also a check of the

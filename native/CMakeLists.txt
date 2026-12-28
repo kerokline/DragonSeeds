@@ -101,6 +101,7 @@ add_executable(${GAME_PROGRAM}
   platform/workers.c
   platform/wide_text.c
   platform/window.c
+  platform/window_drag.c
   platform/crt.c
   platform/fine_card.c
   platform/gte.c
@@ -668,6 +669,7 @@ add_executable(window-test
   platform/interrupts.c
   platform/frame_clock.c
   platform/window.c
+  platform/window_drag.c
   platform/crt.c
   platform/fine_card.c
   platform/settings.c
@@ -687,6 +689,11 @@ add_test(NAME window-wide-16-9 COMMAND window-test wide 16:9)
 add_test(NAME window-wide-21-9 COMMAND window-test wide 21:9)
 add_test(NAME window-whole COMMAND window-test whole)
 add_test(NAME window-full COMMAND window-test full)
+add_test(NAME window-drag COMMAND window-test drag)
+if(WIN32) # it needs a real window, so it is on the screen for a short time
+  add_test(NAME window-drag-steps COMMAND window-test drag-steps)
+  add_test(NAME window-drag-shape COMMAND window-test drag-shape)
+endif()
 add_test(NAME window-smooth COMMAND window-test smooth)
 add_test(NAME window-no-crt COMMAND window-test no-crt)
 set_property(TEST window-no-crt PROPERTY FAIL_REGULAR_EXPRESSION "ERROR")

@@ -186,7 +186,8 @@ folder. [`regions.md`](regions.md), "One set of rules", tells what each rule doe
 - "Draw it with": Automatic, Processor, Vulkan or Direct3D 12 ([`frame-rate.md`](frame-rate.md), "The renderer on the
   graphics card"). Automatic is the default. Direct3D 12 is only in the list on Windows. If this computer cannot use the
   selected one, the processor draws the pictures, and the title of the window and stderr tell the player.
-- "Use only whole multiples of the picture". It is off in a new home folder.
+- "Use only whole multiples of the picture". It is off in a new home folder. When it is on, a drag of the window
+  goes from one multiple to the next ([`widescreen.md`](widescreen.md), "A drag of the window").
 - "Show 60 pictures a second (trial)" ([`frame-rate.md`](frame-rate.md), "The smooth battles"). It is off
   in a new home folder.
 
