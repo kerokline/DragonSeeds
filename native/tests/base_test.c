@@ -95,6 +95,65 @@ static void CheckWait(int mode, int gone, int expected)
     Expect("the result of VSync(1) after a wait", Psx_VSync(1), 0);
 }
 
+static int sSoundFrames, sFastSteps;
+
+static void SoundFrame(void)
+{
+    sSoundFrames++;
+}
+
+static void CountFast(void)
+{
+    sFastSteps += Clock_IsFastStep();
+}
+
+/* COUNT steps: the vertical blanks must be COUNT, with SOUNDS frames of sound and FAST short steps. Slot 4 has its callback. */
+static void CheckSteps(const char *name, int count, int sounds, int fast)
+{
+    int start = Psx_VSync(-1), calls = 0, i;
+    const char *event;
+
+    sSoundFrames = sFastSteps = 0;
+    sEvents[0] = '\0';
+    for (i = 0; i < count; i++) {
+        Clock_Step();
+    }
+    for (event = sEvents; (event = strstr(event, "slot4")) != NULL; event++) {
+        calls++;
+    }
+    sEvents[0] = '\0';
+    Expect(name, Psx_VSync(-1) - start, count);
+    Expect("the frames of sound", sSoundFrames, sounds);
+    Expect("the calls of slot 4", calls, sounds);
+    Expect("the short steps", sFastSteps, fast);
+}
+
+/* The game goes on at each step, and the sound at each second one. */
+static void CheckDoubleSpeed(void)
+{
+    Clock_SetSoundFrame(SoundFrame);
+    Clock_SetHostFrame(CountFast);
+    CheckSteps("the normal speed", 6, 6, 0);
+    Clock_SetDouble(1);
+    CheckSteps("the double speed", 6, 3, 6);
+    Clock_HoldSpeed(1);
+    CheckSteps("the double speed while a movie plays", 6, 6, 0);
+    Clock_HoldSpeed(0);
+    CheckSteps("the double speed again", 6, 3, 6);
+    /* The interrupts are off at three steps, and only the second one has sound. Its callback then runs one time later. */
+    Psx_EnterCriticalSection();
+    Clock_Step();
+    Clock_Step();
+    Clock_Step();
+    Expect("the callback waits", strstr(sEvents, "slot4") == NULL, 1);
+    Psx_ExitCriticalSection();
+    Expect("the callback that waited", strstr(sEvents, "slot4") != NULL, 1);
+    Clock_SetDouble(0);
+    CheckSteps("the normal speed again", 6, 6, 0);
+    Clock_SetSoundFrame(NULL);
+    Clock_SetHostFrame(NULL);
+}
+
 static int CheckClock(void)
 {
     unsigned int steps;
@@ -170,6 +229,7 @@ static int CheckClock(void)
     Psx_ExitCriticalSection();
     Expect("the count after the critical section", Psx_VSync(-1), count + 1);
     sEvents[0] = '\0';
+    CheckDoubleSpeed();
     Clock_SetCallback(4, NULL);
 
     /* The DMA callbacks. */

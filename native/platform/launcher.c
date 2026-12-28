@@ -51,6 +51,7 @@ static Page sMessageBack;
 
 /* The button of the PS1 that gets a new key or a new controller button. */
 static int sBindButton, sBindIsPad;
+static Page sBindBack;
 static char sBindNote[128];
 
 /* The program that the launcher started. */
@@ -665,14 +666,30 @@ static void StartBind(int button, int isPad)
     sBindButton = button;
     sBindIsPad = isPad;
     sBindNote[0] = 0;
+    sBindBack = sPage;
     Ui_StartCapture(isPad);
     Open(PAGE_CAPTURE, NULL);
+}
+
+/* The two buttons for the inputs of one row. */
+static void BindButtons(int i, int x, int y, int cell)
+{
+    const SettingsButton *button = &gSettingsButtons[i];
+    char name[48];
+
+    Set(name, sizeof name, "%s key", button->label);
+    if (Ui_Button(name, Settings_KeyName(sSettings.keys[i]), x, y, cell - 1)) {
+        StartBind(i, 0);
+    }
+    Set(name, sizeof name, "%s pad", button->label);
+    if (Ui_Button(name, Settings_PadLabel(sSettings.pads[i]), x + cell, y, cell - 1)) {
+        StartBind(i, 1);
+    }
 }
 
 static void ControlsPage(void)
 {
     const int rows = SETTINGS_BUTTONS / 2, column = 151, cell = 54, label = 37;
-    char name[48];
     int i, side;
 
     ConfigureTop();
@@ -681,18 +698,10 @@ static void ControlsPage(void)
         Ui_Text(MARGIN + side * column + label + cell, 33, 0, "Controller", gUiQuiet);
     }
     for (i = 0; i < SETTINGS_BUTTONS; i++) {
-        const SettingsButton *button = &gSettingsButtons[i];
         int x = MARGIN + i / rows * column, y = 44 + i % rows * 17;
 
-        Ui_Text(x, y + 4, label - 2, button->label, gUiText);
-        Set(name, sizeof name, "%s key", button->label);
-        if (Ui_Button(name, Settings_KeyName(sSettings.keys[i]), x + label, y, cell - 1)) {
-            StartBind(i, 0);
-        }
-        Set(name, sizeof name, "%s pad", button->label);
-        if (Ui_Button(name, Settings_PadLabel(sSettings.pads[i]), x + label + cell, y, cell - 1)) {
-            StartBind(i, 1);
-        }
+        Ui_Text(x, y + 4, label - 2, gSettingsButtons[i].label, gUiText);
+        BindButtons(i, x + label, y, cell);
     }
     if (Ui_Button("Default controls", "Use the default controls", MARGIN, 185, 140)) {
         Settings_SetDefaultControls(&sSettings);
@@ -708,7 +717,7 @@ static void Bind(int input)
 {
     int *inputs = sBindIsPad ? sSettings.pads : sSettings.keys, i;
 
-    for (i = 0; i < SETTINGS_BUTTONS && input != SETTINGS_NONE; i++) {
+    for (i = 0; i < SETTINGS_INPUTS && input != SETTINGS_NONE; i++) {
         if (inputs[i] == input) {
             inputs[i] = inputs[sBindButton];
         }
@@ -756,7 +765,7 @@ static void CapturePage(void)
     if (ends) {
         Ui_StopCapture();
         Set(text, sizeof text, "%s %s", button->label, sBindIsPad ? "pad" : "key");
-        Open(PAGE_CONTROLS, text);
+        Open(sBindBack, text);
     }
 }
 
@@ -892,8 +901,20 @@ static void CrtPage(void)
 
 static void ExtrasPage(void)
 {
+    const int x = 118, cell = 71;
+    int y;
+
     ConfigureTop();
-    Ui_TextCenter(110, "There are no extras yet.", gUiQuiet);
+    Ui_Text(x, 36, 0, "Keyboard", gUiQuiet);
+    Ui_Text(x + cell, 36, 0, "Controller", gUiQuiet);
+    Ui_Text(MARGIN, 51, x - MARGIN, gSettingsButtons[SETTINGS_2X_SPEED].label, gUiText);
+    BindButtons(SETTINGS_2X_SPEED, x, 47, cell);
+    y = Ui_TextLines(MARGIN, 68, PAGE_WIDTH,
+                     "In this mode, the game goes two times as fast. The music and the movies keep their speed. Press the "
+                     "key or the controller button during the game to turn the mode on or off.", gUiQuiet) + 4;
+    Ui_TextLines(MARGIN, y, PAGE_WIDTH,
+                 "If a button of the game has the same key or controller button, the two exchange them. The game does not use "
+                 "L stick and R stick, so you can select one of them.", gUiQuiet);
 }
 
 static void RulesPage(void)

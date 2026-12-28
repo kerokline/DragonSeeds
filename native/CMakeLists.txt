@@ -708,6 +708,8 @@ foreach(graphics IN ITEMS vulkan direct3d12)
 endforeach()
 add_test(NAME crt-shaders COMMAND "${Python3_EXECUTABLE}" "${ROOT}/tools/native/shaders.py" --check)
 add_test(NAME window-controls COMMAND window-test controls)
+add_test(NAME window-speed COMMAND window-test speed)
+set_tests_properties(window-speed PROPERTIES RUN_SERIAL TRUE) # it measures the time too
 add_test(NAME window-entry COMMAND window-test entry)
 add_test(NAME window-stop COMMAND window-test stop)
 set_property(TEST window-stop PROPERTY PASS_REGULAR_EXPRESSION "The game called the library function Test")
@@ -893,6 +895,11 @@ foreach(disc IN LISTS GAME_DISCS)
   if(${cue})
     add_test(NAME ${disc}-smooth COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/smooth_test.py" --version ${disc}
       --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/smooth-${disc}")
+    foreach(run demo prologue)
+      add_test(NAME ${disc}-double-speed-${run} COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/double_speed_test.py"
+        --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
+        --out "${CMAKE_BINARY_DIR}/double-speed-${run}-${disc}" --cpp "\"${CMAKE_C_COMPILER}\" -E")
+    endforeach()
     foreach(run prologue training breeding forest shops home lab)
       add_test(NAME ${disc}-smooth-${run} COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/smooth_scenes_test.py"
         --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"

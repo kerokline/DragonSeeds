@@ -18,6 +18,12 @@ int Psx_VSync(int mode);
 static unsigned int sSteps;
 static ClockCallback sHostFrame;
 static ClockCallback sSoundFrame;
+static int sIsDouble;   /* the player wants the double speed */
+static int sHoldsSpeed;
+static int sIsFastStep;
+static int sIsSilentStep; /* the second one of two fast steps: no sound */
+static int sSoundWaits;   /* a step had sound, and the callbacks did not run yet */
+static int sHasSound;     /* the sound goes on in the callbacks of now */
 static int sStarted;
 static ClockCallback sCallbacks[CLOCK_CALLBACK_COUNT];
 
@@ -32,8 +38,10 @@ static void VBlankHandler(void)
     int slot;
 
     sVBlanks++;
+    sHasSound = sSoundWaits;
+    sSoundWaits = 0;
     for (slot = 0; slot < CLOCK_CALLBACK_COUNT; slot++) {
-        if (sCallbacks[slot] != NULL) {
+        if (sCallbacks[slot] != NULL && (slot != CLOCK_SOUND_SLOT || sHasSound)) {
             sCallbacks[slot]();
         }
     }
@@ -78,11 +86,41 @@ unsigned int Clock_StepCount(void)
     return sSteps;
 }
 
+void Clock_SetDouble(int isDouble)
+{
+    sIsDouble = isDouble;
+}
+
+int Clock_IsDouble(void)
+{
+    return sIsDouble;
+}
+
+void Clock_HoldSpeed(int holds)
+{
+    sHoldsSpeed = holds;
+}
+
+int Clock_IsFastStep(void)
+{
+    return sIsFastStep;
+}
+
+int Clock_HasSound(void)
+{
+    return sHasSound;
+}
+
 void Clock_Step(void)
 {
     sSteps++;
-    if (sSoundFrame != NULL) {
-        sSoundFrame();
+    sIsFastStep = sIsDouble && !sHoldsSpeed;
+    sIsSilentStep = sIsFastStep && !sIsSilentStep;
+    if (!sIsSilentStep) {
+        sSoundWaits = 1;
+        if (sSoundFrame != NULL) {
+            sSoundFrame();
+        }
     }
     if (sHostFrame != NULL) {
         sHostFrame();

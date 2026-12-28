@@ -19,7 +19,7 @@
 #define COUNT(array) (sizeof(array) / sizeof((array)[0]))
 
 /* For a controller, the place of the button counts, not its name: the lower one is the cross. */
-const SettingsButton gSettingsButtons[SETTINGS_BUTTONS] = {
+const SettingsButton gSettingsButtons[SETTINGS_INPUTS] = {
     { "up", "Up", BUTTON_UP, SDL_SCANCODE_UP, SDL_GAMEPAD_BUTTON_DPAD_UP },
     { "down", "Down", BUTTON_DOWN, SDL_SCANCODE_DOWN, SDL_GAMEPAD_BUTTON_DPAD_DOWN },
     { "left", "Left", BUTTON_LEFT, SDL_SCANCODE_LEFT, SDL_GAMEPAD_BUTTON_DPAD_LEFT },
@@ -36,6 +36,8 @@ const SettingsButton gSettingsButtons[SETTINGS_BUTTONS] = {
     { "r3", "R3", BUTTON_R3, SETTINGS_NONE, SDL_GAMEPAD_BUTTON_RIGHT_STICK },
     { "start", "Start", BUTTON_START, SDL_SCANCODE_RETURN, SDL_GAMEPAD_BUTTON_START },
     { "select", "Select", BUTTON_SELECT, SDL_SCANCODE_BACKSPACE, SDL_GAMEPAD_BUTTON_BACK },
+    /* The buttons use all inputs of a usual controller, so the player selects one for this. */
+    [SETTINGS_2X_SPEED] = { "2x-speed", "2x speed mode", 0, SDL_SCANCODE_F1, SETTINGS_NONE },
 };
 
 static const struct {
@@ -94,7 +96,7 @@ void Settings_SetDefaultControls(Settings *settings)
 {
     int i;
 
-    for (i = 0; i < SETTINGS_BUTTONS; i++) {
+    for (i = 0; i < SETTINGS_INPUTS; i++) {
         settings->keys[i] = gSettingsButtons[i].key;
         settings->pads[i] = gSettingsButtons[i].pad;
     }
@@ -294,12 +296,27 @@ static int SetValue(Settings *settings, const char *name, const char *value)
     if (!isKey && strncmp(name, "pad.", 4) != 0) {
         return 0;
     }
-    for (i = 0; i < SETTINGS_BUTTONS; i++) {
+    for (i = 0; i < SETTINGS_INPUTS; i++) {
         if (strcmp(gSettingsButtons[i].name, name + 4) == 0) {
             return isKey ? SetKey(&settings->keys[i], value) : SetPad(&settings->pads[i], value);
         }
     }
     return 0;
+}
+
+/* An older file, or a person, can give a button the input of the 2x speed mode. The button keeps it. */
+static void FreeButtons(Settings *settings)
+{
+    int i;
+
+    for (i = 0; i < SETTINGS_BUTTONS; i++) {
+        if (settings->keys[i] == settings->keys[SETTINGS_2X_SPEED]) {
+            settings->keys[SETTINGS_2X_SPEED] = SETTINGS_NONE;
+        }
+        if (settings->pads[i] == settings->pads[SETTINGS_2X_SPEED]) {
+            settings->pads[SETTINGS_2X_SPEED] = SETTINGS_NONE;
+        }
+    }
 }
 
 void Settings_Load(Settings *settings, const char *home)
@@ -348,6 +365,7 @@ void Settings_Load(Settings *settings, const char *home)
         Platform_Stop("The program cannot read the settings file %s.", path);
     }
     fclose(file);
+    FreeButtons(settings);
 }
 
 /* ------------------------------------------------------------------- write */
@@ -413,7 +431,7 @@ void Settings_Save(const Settings *settings, const char *home)
     }
     fprintf(file, "crt.mask = %s\n", sMasks[settings->crt_mask]);
     fprintf(file, "rules = %s\n", Rules_Name(settings->rules));
-    for (i = 0; i < SETTINGS_BUTTONS; i++) {
+    for (i = 0; i < SETTINGS_INPUTS; i++) {
         const char *key = Settings_KeyName(settings->keys[i]);
 
         if (key == NULL) {
