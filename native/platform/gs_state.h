@@ -48,6 +48,18 @@ void Gs_SetDrawListeners(void (*before)(void), void (*after)(const GsOT *table))
 /* A function that runs before each GsSortObject4 (smooth_battle.c). Null removes it. */
 void Gs_SetObjectListener(void (*listener)(const GsDOBJ2 *object, GsOT *table, int shift));
 
+/* A line, a box, a polygon or a sprite that the game draws. */
+typedef struct {
+    char kind;          /* S and F: GsSortSprite and GsSortFastSprite. B: GsSortBoxFill. G: GsSortPoly. L: GsSortLine */
+    const void *object; /* the argument of the game */
+    const void *caller; /* the place in the code after the call */
+    int x, y, w, h;     /* on the screen. For G, W and H are to the last corner */
+    unsigned int texture; /* its place in the VRAM, or 0 */
+} GsSortedPart;
+
+/* A function that gets each part that is not hidden (sort_log.c). Null removes it. */
+void Gs_SetSortListener(void (*listener)(const GsSortedPart *part));
+
 /* The primitives of each GsSortObject4 get their depth from the matrix DEPTH, and their places on the
    screen from SCREEN, which is the matrix of the GTE. Null for DEPTH: both come from the GTE. */
 void Gs_SetDepthMatrix(const MATRIX *depth, const MATRIX *screen);

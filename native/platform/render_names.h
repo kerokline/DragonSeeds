@@ -55,6 +55,7 @@
 #define Gs_SetDepthMatrix render_Gs_SetDepthMatrix
 #define Gs_SetDrawListeners render_Gs_SetDrawListeners
 #define Gs_SetObjectListener render_Gs_SetObjectListener
+#define Gs_SetSortListener render_Gs_SetSortListener
 #define Gs_SetSwapListener render_Gs_SetSwapListener
 #define Gte_ApplyMatrixLV render_Gte_ApplyMatrixLV
 #define Gte_Command render_Gte_Command

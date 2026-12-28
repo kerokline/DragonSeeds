@@ -45,7 +45,7 @@ def main():
     scenes = {
         "demo": ("demo", None, None, range(1786, 1792), "16:9", 9, 0.1),
         "evade": (evade_run, player, frames, range(evade[0] - 4, evade[-1] + 2), "21:9", 5, 0.3),
-        "tanks": ("breeding", RUNS["breeding"], scene_frames(first), range(first, first + COUNT), "21:9", 9, 0.1),
+        "tanks": ("breeding", RUNS["breeding"][0], scene_frames(first), range(first, first + COUNT), "21:9", 9, 0.1),
     }
     scenes = {args.scene: scenes[args.scene]}
 

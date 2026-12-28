@@ -31,6 +31,7 @@
 #include "picture_jobs.h"
 #include "renderer.h"
 #include "smooth_battle.h"
+#include "sort_log.h"
 #include "sound.h"
 #include "sound_log.h"
 #include "state_file.h"
@@ -115,7 +116,7 @@ static void PrintHelp(FILE *out)
             "    on the memory card in slot 1.\n"
             "dragon-seeds --check-dump DISC\n"
             "    Check your disc, and make nothing.\n"
-            "dragon-seeds --data FOLDER --disc DISC [--sound-log FILE] [--gpu-log FILE]\n"
+            "dragon-seeds --data FOLDER --disc DISC [--sound-log FILE] [--gpu-log FILE] [--sort-log FILE]\n"
             "                [--window] [--input FILE] [--frames COUNT] [--picture FILE [--picture-passes PASSES]]\n"
             "                [--wave FILE]\n"
             "                [--card1 FILE] [--card2 FILE] [--state FILE [--state-passes PASSES]]\n"
@@ -126,6 +127,8 @@ static void PrintHelp(FILE *out)
             "    With --sound-log, it writes each call of a sound function to FILE.\n"
             "    With --gpu-log, it writes each word for the GPU to FILE.\n"
             "    tools/native/gpulog.py compares that file with a record of the emulator.\n"
+            "    With --sort-log, it writes the place of each sprite, box and polygon to FILE.\n"
+            "    tools/native/slide_report.py reads that file.\n"
             "    With --state, it writes the objects of the game to FILE, in some passes of the\n"
             "    main loop. tools/native/state.py compares that file with a record of the\n"
             "    emulator. PASSES is FIRST-LAST/STEP. For example, 100-900/10 is each tenth pass\n"
@@ -153,8 +156,8 @@ static void PrintHelp(FILE *out)
             "    uses the ratio of the settings. With --data or --input, the ratio is then 4:3.\n"
             "    With --smooth-battles yes, the program draws one more picture between two pictures of a\n"
             "    battle, and two in an evade. The fighters, the effects, the camera and the arena then\n"
-            "    move 60 times a second. The prologue, the two training games and the row of tanks also\n"
-            "    do this. The game does not change. --picture-passes also writes these pictures.\n"
+            "    move 60 times a second. The prologue, the two training games, the row of tanks and the\n"
+            "    forest also do this. The game does not change. --picture-passes also writes these pictures.\n"
             "    Without this option, --window with --home uses the settings, and all others use no.\n"
             "    With --resolution 2 to 9, the program draws the battles and these scenes with more pixels: 2 is\n"
             "    two times the width and the height of the PlayStation, and 9 is a picture of 4K. The other parts of\n"
@@ -316,6 +319,7 @@ static void WritePassPicture(void)
 static void NextPass(void)
 {
     WritePassPicture();
+    SortLog_NextPass();
     /* First, because it can wait (--media-times), and the buttons of this pass must not come sooner. */
     Media_NextPass();
     if (sHasInput) {
@@ -335,6 +339,7 @@ static void NextHostFrame(void)
     }
     State_Close();
     Media_Close();
+    SortLog_Close();
     if (sPicturePath != NULL && sPictureRange.step == 0) {
         WritePicture(NULL, sPicturePath);
     }
@@ -392,7 +397,7 @@ int main(int argc, char **argv)
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
     const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL, *smooth = NULL, *thread = NULL, *resolution = NULL, *graphicsName = NULL;
     Graphics graphics = GRAPHICS_PROCESSOR;
-    const char *renderLog = NULL, *windowLog = NULL, *capture = NULL;
+    const char *renderLog = NULL, *sortLog = NULL, *windowLog = NULL, *capture = NULL;
     int scale = 1, hasBetween = 0;
     const char *gallery = NULL, *motion = NULL, *family = NULL;
     static Settings settings;
@@ -416,6 +421,7 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--out") == 0        ? &out
                              : strcmp(argv[i], "--sound-log") == 0  ? &soundLog
                              : strcmp(argv[i], "--gpu-log") == 0    ? &gpuLog
+                             : strcmp(argv[i], "--sort-log") == 0   ? &sortLog
                              : strcmp(argv[i], "--wave") == 0       ? &wave
                              : strcmp(argv[i], "--state") == 0      ? &state
                              : strcmp(argv[i], "--state-passes") == 0 ? &statePasses
@@ -595,6 +601,11 @@ int main(int argc, char **argv)
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
     }
+    if (sortLog != NULL && data == NULL && home == NULL) {
+        fputs("Use --sort-log with --data or --home.\n\n", stderr);
+        PrintHelp(stderr);
+        return EXIT_WRONG_OPTIONS;
+    }
     if (check != NULL) {
         if (!SelectGame(checkDisc)) {
             fprintf(stderr, "The disc %s is not correct. Give us or jp.\n", checkDisc);
@@ -664,6 +675,9 @@ int main(int argc, char **argv)
     if ((renderLog != NULL || capture != NULL) && !hasBetween && scale == 1) {
         fputs("Use --render-log and --render-capture with --resolution or --smooth-battles yes.\n", stderr);
         return EXIT_WRONG_OPTIONS;
+    }
+    if (sortLog != NULL) {
+        SortLog_Start(sortLog);
     }
     if (hasBetween || scale > 1) {
         if (renderLog != NULL) {
