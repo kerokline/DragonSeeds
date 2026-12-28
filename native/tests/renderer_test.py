@@ -13,12 +13,12 @@ import subprocess
 import sys
 
 # The prefix of the renderer, and its functions for the other parts of the program.
-OWN = re.compile(r"(render_\w+|Renderer_Draw|Renderer_SetRunner)$")
+OWN = re.compile(r"(render_\w+|Renderer_Draw|Renderer_SetRunner|Renderer_SetCapture)$")
 # picture_jobs.c has it: the renderer stops the program there.
 STOP = "Renderer_Stop"
 # The C library, and the helpers that the compiler calls.
 LIBRARY = set("""atan ceil fabs floor lrint sin sqrt memcpy memmove memset calloc free realloc fopen fclose fwrite
-                 fprintf stderr fputs""".split())
+                 fprintf stderr fputs fflush""".split())
 COMPILER = re.compile(r"(__.*|\.refptr\..*|_GLOBAL_OFFSET_TABLE_|_fltused|_tls_index|\.weak\..*)$")
 
 

@@ -16,6 +16,7 @@
 #include <SDL3/SDL.h>
 
 #include "disc_version.h"
+#include "gpu.h"
 #include "home.h"
 #include "platform.h"
 #include "rule_select.h"
@@ -772,8 +773,12 @@ static void DisplayPage(void)
         [WIDE_16_9] = "16:9",
         [WIDE_21_9] = "21:9",
     };
+    static const char *const resolutions[GPU_SCALE_MAX] = {
+        "1x: as the PlayStation", "2x: 640 x 480", "3x: 960 x 720", "4x: 1280 x 960", "5x: 1600 x 1200",
+        "6x: 1920 x 1440", "7x: 2240 x 1680", "8x: 2560 x 1920", "9x: 2880 x 2160, for 4K",
+    };
     const int x = 118, w = 140;
-    int y = 36, isChanged;
+    int y = 36, isChanged, resolution = sSettings.resolution - 1;
 
     ConfigureTop();
     Ui_Text(MARGIN, y + 4, 0, "Language", gUiText);
@@ -795,10 +800,19 @@ static void DisplayPage(void)
     Ui_Text(MARGIN, y + 4, 0, "Picture shape", gUiText);
     isChanged |= Ui_Select("Picture shape", ratios, WIDE_RATIOS, x, y, w, &sSettings.ratio);
     y = Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH,
-                     "A wide picture shows more of the arena in a battle. In the town, the persons and the texts "
-                     "go to the edges. Other parts of the game have black sides.", gUiQuiet) + 4;
+                     "A wide picture shows more of the battles and of the town.", gUiQuiet) + 4;
+    Ui_Text(MARGIN, y + 4, 0, "Resolution", gUiText);
+    if (Ui_Select("Resolution", resolutions, GPU_SCALE_MAX, x, y, w, &resolution)) {
+        sSettings.resolution = resolution + 1;
+        isChanged = 1;
+    }
+    y = Ui_TextLines(MARGIN, y + 18, PAGE_WIDTH,
+                     sSettings.filter == FILTER_SHARP
+                         ? "For battles and some scenes. 9x needs a fast computer."
+                         : "For battles and some scenes. This filter hides most of it.",
+                     gUiQuiet) + 4;
     isChanged |= Ui_Check("Use only whole multiples of the picture", MARGIN, y, &sSettings.whole_multiples);
-    y = Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "The picture can then have a black border.", gUiQuiet) + 4;
+    y += 18;
     isChanged |= Ui_Check("Start the game in full screen", MARGIN, y, &sSettings.full_screen);
     y = Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "F11 changes this during the game.", gUiQuiet) + 4;
     isChanged |= Ui_Check("Show 60 pictures a second (trial)", MARGIN, y, &sSettings.smooth_battles);

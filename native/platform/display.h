@@ -6,15 +6,18 @@
 
 #include "gpu.h"
 
-/* The largest picture is a fine one (Gpu_StartFine), or one from the VRAM. */
-#define DISPLAY_WIDTH_MAX GPU_FINE_COLUMNS
-#define DISPLAY_HEIGHT_MAX GPU_FINE_LINES
+#define DISPLAY_WIDTH_MAX GPU_VRAM_WIDTH
+#define DISPLAY_HEIGHT_MAX GPU_VRAM_HEIGHT
 
-/* Three bytes for each pixel: red, green and blue. */
 typedef struct {
     int width, height;
-    int scale; /* the pixels for each pixel of the PS1, in the two directions: 1, or GPU_FINE */
+    int scale; /* the pixels for each pixel of the PS1, in the two directions. It is more than 1 only with FINE */
+    /* Three bytes for each pixel: red, green and blue. */
     unsigned char pixels[DISPLAY_HEIGHT_MAX][DISPLAY_WIDTH_MAX][3];
+    /* With a SCALE of more than 1, the pixels of the fine picture (Gpu_StartFine) in place of the ones above: WIDTH in
+       each line, as 0x00RRGGBB. A graphics card takes this form with no change. */
+    unsigned int *fine;
+    unsigned int number; /* two pictures with the same number are the same. 0: the program does not know */
 } DisplayPicture;
 
 /* If the display is off, the picture is black. */
@@ -24,7 +27,10 @@ void Display_Read(DisplayPicture *picture);
    (Gpu_SetSides). */
 void Display_ReadWide(DisplayPicture *picture, int columns);
 
-/* The same from the fine picture. The display must show 320 columns and 240 lines. */
+/* Give PICTURE the memory for a fine picture with the largest scale that it can have, SCALE. */
+void Display_MakeFine(DisplayPicture *picture, int scale);
+
+/* The same as Display_ReadWide, from the fine picture of the renderer (GPU_HAS_FINE_PICTURE). The display must show 320 columns and 240 lines. */
 void Display_ReadFine(DisplayPicture *picture, int columns);
 
 /* SMALL gets one pixel for each pixel of the PS1. It is the mean of those of PICTURE. */

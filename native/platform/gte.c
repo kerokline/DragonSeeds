@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "gte.h"
+#include "gpu.h"
 #include "gte_model.h"
 #include "libgte.h"
 #include "platform.h"
@@ -184,6 +185,53 @@ static unsigned int Divide(unsigned int distance, unsigned int z)
     return result > 0x1FFFF ? 0x1FFFF : (unsigned int)result;
 }
 
+#ifdef GPU_HAS_FINE_PICTURE
+int gGteIsFine;
+unsigned int gGteFinePlaces[3];
+static double sParts[2]; /* of the last place */
+
+#define PART_SLOTS 2048 /* the floor of the arena has 484 points */
+static struct {
+    unsigned int isUsed, from;
+    double parts[2];
+} sPlaces[PART_SLOTS];
+
+void Gte_ForgetParts(void)
+{
+    memset(sPlaces, 0, sizeof(sPlaces));
+}
+
+static unsigned int PartSlot(unsigned int from)
+{
+    unsigned int slot = from * 0x9E3779B9u >> 21, count;
+
+    for (count = 0; sPlaces[slot].isUsed && sPlaces[slot].from != from; count++) {
+        if (count == PART_SLOTS - 1) {
+            Platform_Stop("The arena has more than %d places for the fine picture.", PART_SLOTS - 1);
+        }
+        slot = (slot + 1) % PART_SLOTS;
+    }
+    return slot;
+}
+
+static void KeepParts(unsigned int from)
+{
+    unsigned int slot = PartSlot(from);
+
+    sPlaces[slot].isUsed = 1;
+    sPlaces[slot].from = from;
+    memcpy(sPlaces[slot].parts, sParts, sizeof(sParts));
+}
+
+unsigned int Gte_FindParts(unsigned int from, unsigned int word)
+{
+    unsigned int slot = PartSlot(from);
+
+    return !sPlaces[slot].isUsed ? word
+                                 : Gpu_FinePlace((s16)word + sPlaces[slot].parts[0], (s16)(word >> 16) + sPlaces[slot].parts[1]);
+}
+#endif
+
 /* RTPS for one point. Only the last point gives IR0, the depth for the fog. */
 static void Project(int number, int last)
 {
@@ -202,10 +250,19 @@ static void Project(int number, int last)
         long long sum = SetMac0(gGteControl[GTE_OFFSET_X + i] + scale * Data(GTE_IR0 + 1 + i));
 
         place[i] = Limit(sum >> 16, -0x400, 0x3FF, FLAG_SCREEN >> i);
+#ifdef GPU_HAS_FINE_PICTURE
+        /* 31/32 is the largest part of a pixel in a command. */
+        sParts[i] = place[i] != sum >> 16 ? 0 : (double)((sum & 0xFFFF) >> 11) / 32;
+#endif
     }
     gGteData[GTE_SXY0] = gGteData[GTE_SXY0 + 1];
     gGteData[GTE_SXY0 + 1] = gGteData[GTE_SXY2];
     gGteData[GTE_SXY2] = ((unsigned int)place[0] & 0xFFFF) | (unsigned int)place[1] << 16;
+#ifdef GPU_HAS_FINE_PICTURE
+    gGteFinePlaces[0] = gGteFinePlaces[1];
+    gGteFinePlaces[1] = gGteFinePlaces[2];
+    gGteFinePlaces[2] = Gpu_FinePlace(place[0] + sParts[0], place[1] + sParts[1]);
+#endif
     if (last) {
         long long fog = SetMac0(gGteControl[GTE_DQB] + scale * (s16)gGteControl[GTE_DQA]);
 
@@ -431,6 +488,9 @@ void Psx_gte_avsz3(void)
 void Psx_gte_stsxy(void *r0)
 {
     Store(r0, 0, gGteData[GTE_SXY2]);
+#ifdef GPU_HAS_FINE_PICTURE
+    KeepParts(gGteData[GTE_SXY2]);
+#endif
 }
 
 void Psx_gte_stsxy0(void *r0)

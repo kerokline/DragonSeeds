@@ -27,6 +27,8 @@
 #include "platform.h"
 #include "rule_select.h"
 #include "settings.h"
+#include "picture_jobs.h"
+#include "renderer.h"
 #include "smooth_battle.h"
 #include "sound.h"
 #include "sound_log.h"
@@ -153,6 +155,13 @@ static void PrintHelp(FILE *out)
             "    move 60 times a second. The prologue, the two training games and the row of tanks also\n"
             "    do this. The game does not change. --picture-passes also writes these pictures.\n"
             "    Without this option, --window with --home uses the settings, and all others use no.\n"
+            "    With --resolution 2 to 9, the program draws the battles and these scenes with more pixels: 2 is\n"
+            "    two times the width and the height of the PlayStation, and 9 is a picture of 4K. The other parts of\n"
+            "    the game do not change. With --smooth-battles yes, the scenes always have 4 or more.\n"
+            "    Without this option, --window with --home uses the settings, and all others use 1.\n"
+            "    With --render-log, the program writes the time of each of these pictures to FILE, a CSV file. With\n"
+            "    --window-log, it does the same for the work of the window. With --render-capture, it writes the\n"
+            "    commands of each picture to FILE, for tools/native/gpu_bench. That file has data of your disc.\n"
             "    --render-thread yes draws these pictures on another thread. It is the default, but not with\n"
             "    --input. The pictures are the same with the two.\n"
             "    With --card1 and --card2, the file is the memory card in slot 1 and in slot 2.\n"
@@ -344,7 +353,9 @@ int main(int argc, char **argv)
     const char *picturePasses = NULL;
     const char *mediaPasses = NULL, *mediaTimes = NULL, *mediaLate = NULL;
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
-    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL, *smooth = NULL, *thread = NULL;
+    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL, *smooth = NULL, *thread = NULL, *resolution = NULL;
+    const char *renderLog = NULL, *windowLog = NULL, *capture = NULL;
+    int scale = 1, hasBetween = 0;
     const char *gallery = NULL, *motion = NULL, *family = NULL;
     static Settings settings;
     int i, prepare = 0, given = 0;
@@ -379,6 +390,10 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--rules") == 0      ? &rules
                              : strcmp(argv[i], "--ratio") == 0      ? &ratio
                              : strcmp(argv[i], "--smooth-battles") == 0 ? &smooth
+                             : strcmp(argv[i], "--resolution") == 0 ? &resolution
+                             : strcmp(argv[i], "--render-log") == 0 ? &renderLog
+                             : strcmp(argv[i], "--render-capture") == 0 ? &capture
+                             : strcmp(argv[i], "--window-log") == 0 ? &windowLog
                              : strcmp(argv[i], "--render-thread") == 0 ? &thread
                              : strcmp(argv[i], "--frames") == 0     ? &frames
                              : strcmp(argv[i], "--gallery") == 0    ? &gallery
@@ -504,10 +519,10 @@ int main(int argc, char **argv)
     }
     if ((soundLog != NULL || gpuLog != NULL || wave != NULL || disc != NULL || frames != NULL || input != NULL ||
          cards[0] != NULL || cards[1] != NULL || state != NULL || media != NULL || rules != NULL || ratio != NULL ||
-         smooth != NULL || sHasWindow) &&
+         smooth != NULL || resolution != NULL || sHasWindow) &&
         data == NULL && home == NULL) {
         fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames, --card1, --card2, --state, --media,\n"
-              "--rules, --ratio, --smooth-battles and --disc with --home or --data.\n\n",
+              "--rules, --ratio, --smooth-battles, --resolution and --disc with --home or --data.\n\n",
               stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
@@ -589,11 +604,31 @@ int main(int argc, char **argv)
         fprintf(stderr, "The value %s of --render-thread is not correct. Give yes or no.\n", thread);
         return EXIT_WRONG_OPTIONS;
     }
-    /* A compare must ask for the smooth battles, as for the wide picture. */
-    if (smooth != NULL ? strcmp(smooth, "yes") == 0 : sHasWindow && input == NULL && settings.smooth_battles && !sHasGalleryView && !sHasJukebox) {
+    if (resolution != NULL && Settings_ResolutionFromName(resolution) == 0) {
+        fprintf(stderr, "The resolution %s is not correct. Give a number from 1 to %d.\n", resolution, GPU_SCALE_MAX);
+        return EXIT_WRONG_OPTIONS;
+    }
+    /* A compare must ask for these, as for the wide picture. */
+    if (sHasWindow && input == NULL && !sHasGalleryView && !sHasJukebox && home != NULL) {
+        hasBetween = settings.smooth_battles;
+        scale = settings.resolution;
+    }
+    hasBetween = smooth != NULL ? strcmp(smooth, "yes") == 0 : hasBetween;
+    scale = resolution != NULL ? Settings_ResolutionFromName(resolution) : scale;
+    if ((renderLog != NULL || capture != NULL) && !hasBetween && scale == 1) {
+        fputs("Use --render-log and --render-capture with --resolution or --smooth-battles yes.\n", stderr);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (hasBetween || scale > 1) {
+        if (renderLog != NULL) {
+            Jobs_SetLog(renderLog);
+        }
+        if (capture != NULL) {
+            Renderer_SetCapture(capture);
+        }
         /* The pictures are the same with the thread and without it. But a picture that is late does not show,
            so a run with an input file has no thread. A test can ask for it. */
-        Smooth_Start(thread != NULL ? strcmp(thread, "yes") == 0 : input == NULL);
+        Smooth_Start(thread != NULL ? strcmp(thread, "yes") == 0 : input == NULL, hasBetween, scale);
         Window_SetPictureFunction(Smooth_Picture);
     }
     /* First, because the state file and the media file have the name of the disc. */
@@ -661,6 +696,9 @@ int main(int argc, char **argv)
         Clock_SetHostFrame(NextHostFrame);
     }
     if (sHasWindow) {
+        if (windowLog != NULL) {
+            Window_SetLog(windowLog);
+        }
         Window_UseSides(Wide_PictureColumns());
         Window_Open(input == NULL);
     }

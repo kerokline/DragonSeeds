@@ -6,13 +6,15 @@
  * the same places of the list. A part of an effect keeps its packet: only the corners and the colors change. The
  * bar of a hit and the boxes of the flash and the fade are parts too.
  *
- * A scene with no battle has slow parts: most of them move by one pixel or less in a step of the game. So the renderer
- * draws these scenes in the fine picture (Gpu_StartFine), where a part can be at a part of a pixel. It draws the
- * picture N there too, because the screen must show each part at its exact place in all pictures.
+ * A record with a scale of more than 1 gives a fine picture (Gpu_StartFine). There, a part, a model and the floor of the
+ * arena can be at a part of a pixel. The renderer draws the picture N there too, because the screen must show each part
+ * at its exact place in all pictures. A scene with no battle needs this for 60 pictures a second: most of its parts move
+ * by one pixel or less in a step of the game.
  *
  * The build gives this file the names of render_names.h.
  */
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -430,7 +432,7 @@ static unsigned int MoveCorner(const RecordPart *before, const RecordPart *part,
 {
     double from[2], to[2];
 
-    if (!sNow->isScene) {
+    if (sNow->scale == 1) {
         return MeanCorner(a, b);
     }
     ExactCorner(before, number, a, from);
@@ -628,18 +630,81 @@ void Renderer_SetRunner(GpuRunner runner)
     Gpu_SetRunner(runner);
 }
 
+/* The fine pictures of the last two whole pictures, one for each place in the VRAM, and one for a picture between two others. */
+#define BETWEEN_BUFFER 2
+static unsigned int sWholeNumber[2]; /* the records that they are from, or 0 */
+static int sWholeScale;
+
+/* ---- The capture (renderer.h) ---- */
+
+static FILE *sCapture;
+static unsigned int sCaptureWords[CAPTURE_WORDS_MAX];
+static unsigned int sCaptureCount;
+static CaptureHeader sCaptureHeader;
+static int sIsCaptured;
+
+static void CaptureWord(int port, unsigned int word)
+{
+    if (port == 0 && sCaptureCount < CAPTURE_WORDS_MAX) {
+        sCaptureWords[sCaptureCount++] = word;
+    }
+}
+
+static void StartCapture(int from)
+{
+    /* One picture has 2 MB. Take some of them, and all of an evade. */
+    sIsCaptured = sCapture != NULL && sPart == 1 && (sNow->number % 16 == 0 || !sNow->isCleared);
+    if (!sIsCaptured) {
+        return;
+    }
+    memset(&sCaptureHeader, 0, sizeof(sCaptureHeader));
+    memcpy(sCaptureHeader.mark, CAPTURE_MARK, sizeof(sCaptureHeader.mark));
+    Gpu_GetSettings(&sCaptureHeader.settings);
+    sCaptureHeader.line = sNow->drawing.clip.y;
+    sCaptureHeader.isBlack = from == GPU_FINE_BLACK;
+    sCaptureHeader.isScene = sNow->isScene;
+    sCaptureHeader.number = sNow->number;
+    sCaptureCount = 0;
+    Gpu_SetListener(CaptureWord);
+}
+
+static void EndCapture(void)
+{
+    if (!sIsCaptured) {
+        return;
+    }
+    Gpu_SetListener(NULL);
+    sCaptureHeader.wordCount = sCaptureCount;
+    if (sCaptureCount == CAPTURE_WORDS_MAX || fwrite(&sCaptureHeader, sizeof(sCaptureHeader), 1, sCapture) != 1 ||
+        fwrite(sNow->vram, sizeof(sNow->vram), 1, sCapture) != 1 || fwrite(sNow->sides, sizeof(sNow->sides), 1, sCapture) != 1 ||
+        fwrite(sNow->kept, sizeof(sNow->kept), 1, sCapture) != 1 ||
+        fwrite(sCaptureWords, sizeof(sCaptureWords[0]), sCaptureCount, sCapture) != sCaptureCount || fflush(sCapture) != 0) {
+        Platform_Stop("The program cannot write the capture of the renderer.");
+    }
+}
+
+void Renderer_SetCapture(const char *path)
+{
+    sCapture = fopen(path, "wb");
+    if (sCapture == NULL) {
+        Platform_Stop("The program cannot write the file %s.", path);
+    }
+}
+
 int Renderer_Draw(const FrameRecord *before, const FrameRecord *now, double part, DisplayPicture *picture)
 {
     static u8 packets[PACKET_BYTES] __attribute__((aligned(8)));
     DRAWENV drawing = now->drawing;
+    const int isFine = now->scale != 1, slot = drawing.clip.y != 0;
     MATRIX view;
     unsigned int link;
+    int buffer, from;
 
     sBefore = before;
     sNow = now;
     sPart = part;
-    if (!before->isGood || !MeanView(&before->gs.view, &now->gs.view, &view)) {
-        if (!now->isScene) {
+    if (!before->isGood || !MeanView(&before->gs.view, &now->gs.view, &view) || (part == 1 && !now->isScene)) {
+        if (!now->isScene && part != 1) {
             return 0;
         }
         view = now->gs.view;
@@ -649,6 +714,8 @@ int Renderer_Draw(const FrameRecord *before, const FrameRecord *now, double part
     LoadLibrary();
     LoadList();
     MoveParts();
+    gGteIsFine = isFine;
+    Gte_ForgetParts();
     GsOUT_PACKET_P = packets;
     DrawArenaBetween(&view);
     DrawModelsBetween(&view);
@@ -660,14 +727,30 @@ int Renderer_Draw(const FrameRecord *before, const FrameRecord *now, double part
     LoadGpu();
     /* The list needs the settings that GsSwapDispBuff sent, for example with no dither. */
     LibGpu_PutDrawEnv(&drawing);
-    if (now->isScene) {
-        Gpu_StartFine(drawing.clip.y);
+    if (isFine) {
+        Gpu_SetFineScale(now->scale);
+        if (sWholeScale != now->scale) {
+            sWholeNumber[0] = sWholeNumber[1] = 0;
+            sWholeScale = now->scale;
+        }
+        /* In an evade, the game draws on its picture before the last one, which has the same place in the VRAM. If the
+           renderer did not draw that picture, take the one of the game. Then the old picture has large pixels. */
+        from = now->isCleared ? GPU_FINE_BLACK : sWholeNumber[slot] + 2 == now->number ? slot : GPU_FINE_VRAM;
+        buffer = part == 1 ? slot : BETWEEN_BUFFER;
+        Gpu_StartFine(drawing.clip.y, buffer, from);
+        if (part == 1) {
+            sWholeNumber[slot] = now->number;
+        }
+        StartCapture(from);
     }
     LibGpu_DrawOTag(sNodes[0]);
+    if (isFine) {
+        EndCapture();
+    }
     MixBarEnds();
     Gpu_EndFine();
     Gpu_Control(0x05000000u | ((unsigned int)now->shownY & 0x3FF) << 10 | ((unsigned int)now->shownX & 0x3FF));
-    (now->isScene ? Display_ReadFine : Display_ReadWide)(picture, now->pictureColumns);
+    (isFine ? Display_ReadFine : Display_ReadWide)(picture, now->pictureColumns);
     Ps1_ForgetLinks(link);
     return 1;
 }

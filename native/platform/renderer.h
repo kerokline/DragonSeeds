@@ -16,9 +16,25 @@
  */
 int Renderer_Draw(const FrameRecord *before, const FrameRecord *now, double part, DisplayPicture *picture);
 
-/* The picture is a fine one if NOW is a scene (gpu.h). A scene has a picture also if BEFORE is not good, or if there is
+/* The picture is a fine one if the scale of NOW is more than 1 (gpu.h). PART 1 always gives a picture then. A scene has a picture also if BEFORE is not good, or if there is
    a cut: all parts are then at their place in NOW. RUNNER runs the bands of a fine picture (Gpu_SetRunner). */
 void Renderer_SetRunner(GpuRunner runner);
+
+/*
+ * Write one of 16 fine pictures with the part 1, and all of an evade, to the file PATH: a CaptureHeader, the VRAM, the sides, the kept sides, and the
+ * words of the commands. tools/native/gpu_bench draws them with a graphics card. The file holds data of the disc.
+ */
+#define CAPTURE_MARK "DSFINE1"
+#define CAPTURE_WORDS_MAX 0x40000
+typedef struct {
+    char mark[8];
+    GpuSettings settings; /* at the first command */
+    int line;             /* of the VRAM, where the picture starts */
+    int isBlack;          /* 0 in an evade: the picture starts from the VRAM or from an older picture */
+    int isScene;
+    unsigned int number, wordCount;
+} CaptureHeader;
+void Renderer_SetCapture(const char *path);
 
 /* Platform_Stop of the renderer (picture_jobs.c). */
 void Renderer_Stop(const char *format, ...) PLATFORM_FORMAT(1, 2) PLATFORM_NORETURN;

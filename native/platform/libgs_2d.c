@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include "gs_state.h"
+#include "gte_model.h"
 #include "libgpu.h"
 #include "libgte.h"
 #include "platform.h"
@@ -164,6 +165,12 @@ void Psx_GsSortPoly(void *polygon, GsOT *table, int priority)
             at++;
         }
         packet[at] = PlaceWord((int)(from[at] & 0xFFFF) + Left(), (int)(from[at] >> 16) + gGs.position[1]);
+#ifdef GPU_HAS_FINE_PICTURE
+        /* The floor of the arena is the only part here that comes from the GTE, and that has these packets. */
+        if (gGteIsFine && textured && shaded) {
+            packet[at] = Gte_FindParts(from[at], packet[at]);
+        }
+#endif
         at++;
         if (textured) {
             packet[at] = from[at];

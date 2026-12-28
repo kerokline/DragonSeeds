@@ -11,4 +11,7 @@ void Workers_Start(void);
  */
 void Workers_Run(void (*work)(int number), int count);
 
+/* The time of all calls of Workers_Run, in nanoseconds. */
+unsigned long long Workers_Time(void);
+
 #endif

@@ -320,6 +320,17 @@ static const SVECTOR *Corner(const SVECTOR *list, const u8 *primitive, int first
     return &list[number];
 }
 
+/* The place I of the last three. In a fine picture of the renderer, it has the part of a pixel too. */
+static u32 ScreenPlace(int i)
+{
+#ifdef GPU_HAS_FINE_PICTURE
+    if (gGteIsFine) {
+        return gGteFinePlaces[i];
+    }
+#endif
+    return gGteData[GTE_SXY0 + i];
+}
+
 /* Find the corners on the screen, and the depth in OTZ. The result is 0 if the GTE has an
    error or the camera sees the back. */
 static int ProjectPrimitive(const Drawing *drawing, const Layout *layout, const u8 *primitive, u32 places[4])
@@ -338,7 +349,7 @@ static int ProjectPrimitive(const Drawing *drawing, const Layout *layout, const 
         return 0;
     }
     for (i = 0; i < 3; i++) {
-        places[i] = gGteData[GTE_SXY0 + i];
+        places[i] = ScreenPlace(i);
     }
     if (layout->corners == 3) {
         Gte_Command(GTE_AVSZ3);
@@ -349,7 +360,7 @@ static int ProjectPrimitive(const Drawing *drawing, const Layout *layout, const 
     if (Gte_Flag() & GTE_FLAG_ERROR) {
         return 0;
     }
-    places[3] = gGteData[GTE_SXY2];
+    places[3] = ScreenPlace(2);
     Gte_Command(GTE_AVSZ4);
     return 1;
 }

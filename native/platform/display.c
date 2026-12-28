@@ -6,6 +6,7 @@
  * does not have the shape of a television.
  */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "display.h"
@@ -107,78 +108,88 @@ void Display_ReadWide(DisplayPicture *picture, int columns)
     }
 }
 
+#ifdef GPU_HAS_FINE_PICTURE
 /* The work of Display_ReadFine, for its threads. */
-#define FINE_BANDS 8
+#define FINE_BANDS 16
 static struct {
     DisplayPicture *picture;
     int sides, black, width;
 } sFine;
-static unsigned char sColors[0x8000][3];
+static unsigned int sColors[0x10000]; /* also for a pixel with the mask bit */
 
 static void ReadFineBand(int band)
 {
+    const int lines = sFine.picture->height, scale = sFine.picture->scale;
     int y, x;
 
-    for (y = GPU_FINE_LINES * band / FINE_BANDS; y < GPU_FINE_LINES * (band + 1) / FINE_BANDS; y++) {
-        const unsigned short *from = &gGpuFine[y][(GPU_SIDE_MAX - sFine.sides) * GPU_FINE];
-        unsigned char(*line)[3] = sFine.picture->pixels[y];
+    for (y = lines * band / FINE_BANDS; y < lines * (band + 1) / FINE_BANDS; y++) {
+        const unsigned short *from = Gpu_FineRow(y) + (GPU_SIDE_MAX - sFine.sides) * scale;
+        unsigned int *line = &sFine.picture->fine[(size_t)y * (size_t)sFine.picture->width];
 
-        memset(line, 0, (size_t)sFine.black * 3);
+        memset(line, 0, (size_t)sFine.black * sizeof(*line));
         line += sFine.black;
         for (x = 0; x < sFine.width; x++) {
-            const unsigned char *color = sColors[from[x] & 0x7FFF];
-
-            line[x][0] = color[0];
-            line[x][1] = color[1];
-            line[x][2] = color[2];
+            line[x] = sColors[from[x]];
         }
-        memset(line[sFine.width], 0, (size_t)sFine.black * 3);
+        memset(line + sFine.width, 0, (size_t)sFine.black * sizeof(*line));
     }
 }
 
 void Display_ReadFine(DisplayPicture *picture, int columns)
 {
+    const int scale = Gpu_FineScale();
     static int isReady;
-    int x, i;
+    unsigned int x;
 
-    for (x = 0; !isReady && x < 0x8000; x++) {
-        for (i = 0; i < 3; i++) {
-            sColors[x][i] = ColorPart((unsigned int)x, i);
-        }
+    for (x = 0; !isReady && x < 0x10000; x++) {
+        sColors[x] = (unsigned int)ColorPart(x, 0) << 16 | (unsigned int)ColorPart(x, 1) << 8 | ColorPart(x, 2);
     }
     isReady = 1;
     sFine.picture = picture;
     sFine.sides = Gpu_Sides() < columns ? Gpu_Sides() : columns;
-    sFine.black = (columns - sFine.sides) * GPU_FINE;
-    sFine.width = (GPU_PICTURE_WIDTH + 2 * sFine.sides) * GPU_FINE;
-    picture->scale = GPU_FINE;
+    sFine.black = (columns - sFine.sides) * scale;
+    sFine.width = (GPU_PICTURE_WIDTH + 2 * sFine.sides) * scale;
+    picture->scale = scale;
     picture->width = sFine.width + 2 * sFine.black;
-    picture->height = GPU_FINE_LINES;
+    picture->height = GPU_PICTURE_HEIGHT * scale;
     Gpu_Run(ReadFineBand, FINE_BANDS);
+}
+#endif
+
+void Display_MakeFine(DisplayPicture *picture, int scale)
+{
+    picture->fine = calloc((size_t)(GPU_FINE_COLUMNS * scale) * (size_t)(GPU_PICTURE_HEIGHT * scale), sizeof(*picture->fine));
+    if (picture->fine == NULL) {
+        Platform_Stop("There is not sufficient memory for a picture of %d times the size.", scale);
+    }
 }
 
 void Display_Shrink(const DisplayPicture *picture, DisplayPicture *small)
 {
-    int scale = picture->scale, x, y, i, row, column;
+    const unsigned int scale = (unsigned int)picture->scale, count = scale * scale;
+    unsigned int sum[DISPLAY_WIDTH_MAX][3];
+    int x, y, i, row, column;
 
     small->scale = 1;
-    small->width = picture->width / scale;
-    small->height = picture->height / scale;
+    small->fine = NULL;
+    small->width = picture->width / picture->scale;
+    small->height = picture->height / picture->scale;
     for (y = 0; y < small->height; y++) {
-        for (x = 0; x < small->width; x++) {
-            int sum[3] = { 0, 0, 0 };
+        memset(sum, 0, sizeof(sum));
+        for (row = 0; row < picture->scale; row++) {
+            const unsigned int *from = &picture->fine[(size_t)(y * picture->scale + row) * (size_t)picture->width];
 
-            for (row = 0; row < scale; row++) {
-                const unsigned char(*from)[3] = &picture->pixels[y * scale + row][x * scale];
-
-                for (column = 0; column < scale; column++) {
-                    for (i = 0; i < 3; i++) {
-                        sum[i] += from[column][i];
-                    }
+            for (x = 0; x < small->width; x++) {
+                for (column = 0; column < picture->scale; column++, from++) {
+                    sum[x][0] += *from >> 16 & 0xFF;
+                    sum[x][1] += *from >> 8 & 0xFF;
+                    sum[x][2] += *from & 0xFF;
                 }
             }
+        }
+        for (x = 0; x < small->width; x++) {
             for (i = 0; i < 3; i++) {
-                small->pixels[y][x][i] = (unsigned char)((sum[i] + scale * scale / 2) / (scale * scale));
+                small->pixels[y][x][i] = (unsigned char)((sum[x][i] + count / 2) / count);
             }
         }
     }
@@ -196,7 +207,7 @@ static void Put32(unsigned char *place, unsigned int value)
 void Display_WriteFile(const DisplayPicture *picture, const char *path)
 {
     unsigned char header[54] = { 'B', 'M' };
-    unsigned char line[DISPLAY_WIDTH_MAX * 3];
+    unsigned char line[GPU_FINE_COLUMNS * GPU_SCALE_MAX * 3]; /* wider than a picture of the VRAM */
     size_t size = (size_t)(picture->width * 3 + 3) & ~(size_t)3;
     FILE *file = fopen(path, "wb");
     int ok, x, y;
@@ -211,7 +222,14 @@ void Display_WriteFile(const DisplayPicture *picture, const char *path)
     /* The first line of the file is the lowest one, and blue is the first byte. */
     memset(line, 0, sizeof(line));
     for (y = picture->height - 1; y >= 0 && ok; y--) {
-        for (x = 0; x < picture->width; x++) {
+        for (x = 0; x < picture->width && picture->scale > 1; x++) {
+            unsigned int pixel = picture->fine[(size_t)y * (size_t)picture->width + (size_t)x];
+
+            line[x * 3] = (unsigned char)pixel;
+            line[x * 3 + 1] = (unsigned char)(pixel >> 8);
+            line[x * 3 + 2] = (unsigned char)(pixel >> 16);
+        }
+        for (x = 0; x < picture->width && picture->scale <= 1; x++) {
             line[x * 3] = picture->pixels[y][x][2];
             line[x * 3 + 1] = picture->pixels[y][x][1];
             line[x * 3 + 2] = picture->pixels[y][x][0];

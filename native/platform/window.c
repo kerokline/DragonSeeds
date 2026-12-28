@@ -63,6 +63,8 @@ static SDL_Window *sWindow;
 static SDL_Renderer *sRenderer;
 static SDL_Texture *sTexture;
 static int sTextureWidth, sTextureHeight;
+static unsigned int sTextureNumber; /* the number of the picture in the texture (display.h), or 0 */
+static bool sTextureIsFine;
 static int sHasCrt; /* the renderer has the CRT filter */
 static int sSides; /* the more columns at each side of the picture */
 static int sFailures; /* the frames that the program could not show, one after the other */
@@ -298,6 +300,7 @@ static void DropTexture(void)
     sTexture = NULL;
     sTextureWidth = 0;
     sTextureHeight = 0;
+    sTextureNumber = 0;
 }
 
 /* SDL cannot get this graphics device back, so the window needs a new one. */
@@ -338,47 +341,77 @@ static bool DrawPicture(void)
     static DisplayPicture game, small;
     const GpuDisplay *display = Gpu_GetDisplay();
     const DisplayPicture *picture = sPictureFunction != NULL ? sPictureFunction() : NULL;
-    SDL_FRect place;
+    bool isShown = picture != NULL && picture->number != 0 && picture->number == sTextureNumber;
+    bool isFine;
+    SDL_FRect place, screen;
 
+    if (picture != NULL && !isShown && picture->scale != 1 && picture->fine == NULL) {
+        picture = NULL; /* the last picture again (smooth_battle.h), but the texture is lost */
+    }
     if (picture == NULL) {
         Display_ReadWide(&game, sSides);
         picture = &game;
     }
     /* These filters make the look of a picture from its lines, so give them the lines of the PS1. */
-    if (picture->scale != 1 && (sHasCrt || sSettings.filter == FILTER_SMOOTH)) {
+    if (!isShown && picture->scale != 1 && (sHasCrt || sSettings.filter == FILTER_SMOOTH)) {
         Display_Shrink(picture, &small);
+        small.number = picture->number;
         picture = &small;
     }
+    isFine = picture->scale > 1;
     if (!SDL_SetRenderDrawColor(sRenderer, 0, 0, 0, 255) || !SDL_RenderClear(sRenderer)) {
         return false;
     }
     if (picture->width > 0 && picture->height > 0) {
-        if (picture->width != sTextureWidth || picture->height != sTextureHeight) {
+        if (!isShown && (picture->width != sTextureWidth || picture->height != sTextureHeight || sTextureIsFine != isFine)) {
             DropTexture();
-            sTexture = SDL_CreateTexture(sRenderer, SDL_PIXELFORMAT_RGB24, SDL_TEXTUREACCESS_STREAMING, picture->width,
-                                         picture->height);
+            sTexture = SDL_CreateTexture(sRenderer, isFine ? SDL_PIXELFORMAT_XRGB8888 : SDL_PIXELFORMAT_RGB24,
+                                         SDL_TEXTUREACCESS_STREAMING, picture->width, picture->height);
             if (sTexture == NULL || !SDL_SetTextureScaleMode(sTexture, ScaleMode())) {
                 return false;
             }
             sTextureWidth = picture->width;
             sTextureHeight = picture->height;
+            sTextureIsFine = isFine;
         }
-        if (!SDL_UpdateTexture(sTexture, NULL, picture->pixels, sizeof(picture->pixels[0]))) {
+        if (!isShown && !(isFine ? SDL_UpdateTexture(sTexture, NULL, picture->fine, picture->width * (int)sizeof(*picture->fine))
+                                 : SDL_UpdateTexture(sTexture, NULL, picture->pixels, sizeof(picture->pixels[0])))) {
             return false;
         }
+        sTextureNumber = picture->number;
         /* A smaller range is a smaller picture on a television. It is in the center here. */
         place.w = (float)(display->right - display->left) * GPU_PICTURE_WIDTH / SCREEN_CLOCKS;
         place.w = place.w * (float)picture->width / (float)(picture->width - 2 * sSides * picture->scale);
         place.h = (float)(display->bottom - display->top);
         place.x = ((float)ScreenWidth() - place.w) / 2;
         place.y = (SCREEN_LINES - place.h) / 2;
-        return sHasCrt ? DrawCrt(&place) : SDL_RenderTexture(sRenderer, sTexture, NULL, &place);
+        if (sHasCrt) {
+            return DrawCrt(&place);
+        }
+        /* With no mix, a picture that is larger than the window would lose some of its columns and lines. */
+        return SDL_GetRenderLogicalPresentationRect(sRenderer, &screen) &&
+               SDL_SetTextureScaleMode(sTexture, (float)sTextureHeight * SCREEN_LINES > screen.h * place.h ? SDL_SCALEMODE_LINEAR
+                                                                                                           : ScaleMode()) &&
+               SDL_RenderTexture(sRenderer, sTexture, NULL, &place);
     }
     return true;
 }
 
+static FILE *sLog;
+
+void Window_SetLog(const char *path)
+{
+    sLog = fopen(path, "w");
+    if (sLog == NULL) {
+        Platform_Stop("The program cannot write the file %s.", path);
+    }
+    fputs("renderer,texture_width,texture_height,number,draw_ms,present_ms\n", sLog);
+}
+
 static void ShowPicture(void)
 {
+    Uint64 start = SDL_GetTicksNS(), drawn;
+
     if (DrawPicture()) {
         sFailures = 0;
     } else {
@@ -387,7 +420,13 @@ static void ShowPicture(void)
         DropTexture();
     }
     /* This can fail while the window is not on the screen. The next frame draws all again. */
+    SDL_FlushRenderer(sRenderer);
+    drawn = SDL_GetTicksNS();
     SDL_RenderPresent(sRenderer);
+    if (sLog != NULL) {
+        fprintf(sLog, "%s,%d,%d,%u,%.3f,%.3f\n", SDL_GetRendererName(sRenderer), sTextureWidth, sTextureHeight, sTextureNumber,
+                (double)(drawn - start) / 1e6, (double)(SDL_GetTicksNS() - drawn) / 1e6);
+    }
 }
 
 static void WaitForFrame(void)

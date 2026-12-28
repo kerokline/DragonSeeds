@@ -31,6 +31,9 @@ void Window_Open(int hasControllers);
    (smooth_battle.h). It has the sides of Window_UseSides. */
 void Window_SetPictureFunction(const DisplayPicture *(*function)(void));
 
+/* Write a line to the file PATH for each vertical blank: the renderer of SDL, and the time to draw and to show the picture. */
+void Window_SetLog(const char *path);
+
 /* The program ends when the player presses Escape. */
 void Window_EndWithEscape(void);
 

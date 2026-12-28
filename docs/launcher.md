@@ -182,6 +182,7 @@ folder. [`regions.md`](regions.md), "One set of rules", tells what each rule doe
 - "Picture shape": 4:3, 16:10, 16:9 or 21:9 ([`widescreen.md`](widescreen.md)). 4:3 is
   the default.
 - "Picture filter": Sharp, Smooth or CRT ("The filters" below). Sharp is the default.
+- "Resolution": 1x to 9x ([`frame-rate.md`](frame-rate.md), "The resolution"). 1x is the default.
 - "Use only whole multiples of the picture". It is off in a new home folder.
 - "Show 60 pictures a second (trial)" ([`frame-rate.md`](frame-rate.md), "The smooth battles"). It is off
   in a new home folder.
@@ -244,7 +245,7 @@ the options of CRT-SatPixie, in `gSettingsCrtOptions` of `settings.c`. A change 
 immediately. A line that is not correct stops the program with its number.
 
 - It has the selected game (`game = us` or `jp`), one disc file for each game (`disc.us`, `disc.jp`),
-  the full screen, the ratio (`ratio`), the whole multiples (`whole-multiples`), the smooth battles (`smooth-battles`), the filter (`filter`), the options of the CRT filter (`crt.*`), the rules (`rules = recommended` or `original`,
+  the full screen, the ratio (`ratio`), the whole multiples (`whole-multiples`), the smooth battles (`smooth-battles`), the resolution (`resolution`, 1 to 9), the filter (`filter`), the options of the CRT filter (`crt.*`), the rules (`rules = recommended` or `original`,
   [`regions.md`](regions.md), "One set of rules"), and one key and one controller button for each button of the PS1
   controller. The two controllers use the same buttons.
 - If the player selects a key that another button has, the two buttons exchange their keys.

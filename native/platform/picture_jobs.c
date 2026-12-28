@@ -147,13 +147,40 @@ static unsigned int Age(void)
     return age;
 }
 
+static FILE *sLog;
+
+void Jobs_SetLog(const char *path)
+{
+    sLog = fopen(path, "w");
+    if (sLog == NULL) {
+        Platform_Stop("The program cannot write the file %s.", path);
+    }
+    fputs("record,scene,cleared,part,width,height,ms,threads_ms\n", sLog);
+}
+
+static int Draw(double part, DisplayPicture *picture)
+{
+    static unsigned int number;
+    Uint64 start = SDL_GetTicksNS(), threads = Workers_Time();
+    int isGood = Renderer_Draw(sRuns.before, sRuns.now, part, picture);
+
+    picture->number = isGood ? ++number : 0;
+    if (sLog != NULL && isGood) {
+        fprintf(sLog, "%u,%d,%d,%.3f,%d,%d,%.3f,%.3f\n", sRuns.now->number, sRuns.now->isScene, sRuns.now->isCleared, part,
+                picture->width, picture->height, (double)(SDL_GetTicksNS() - start) / 1e6,
+                (double)(Workers_Time() - threads) / 1e6);
+        fflush(sLog);
+    }
+    return isGood;
+}
+
 /* Draw the pictures of sRuns. An old picture is not for the screen. */
 static void RunJob(void)
 {
     int i;
 
     for (i = 0; i < sRuns.count && Age() == 0; i++) {
-        if (!Renderer_Draw(sRuns.before, sRuns.now, (i + 1.0) / (sRuns.count + 1), &sPictures[i])) {
+        if (!Draw((i + 1.0) / (sRuns.count + 1), &sPictures[i])) {
             break;
         }
         Enter();
@@ -162,7 +189,7 @@ static void RunJob(void)
         }
         Leave();
     }
-    if (sRuns.hasWhole && Age() <= 1 && Renderer_Draw(sRuns.before, sRuns.now, 1, &sWhole[sRuns.step & 1])) {
+    if (sRuns.hasWhole && Age() <= 1 && Draw(1, &sWhole[sRuns.step & 1])) {
         Enter();
         sWholeStep[sRuns.step & 1] = sRuns.step;
         Leave();
@@ -188,7 +215,7 @@ static int SDLCALL RunThread(void *data)
     return 0; /* not reached: some compilers want it */
 }
 
-void Jobs_Start(int hasThread)
+void Jobs_Start(int hasThread, int scale)
 {
     SDL_Thread *thread;
     int i;
@@ -198,6 +225,12 @@ void Jobs_Start(int hasThread)
         if (sRecords[i] == NULL) {
             Platform_Stop("There is not sufficient memory for the smooth battles.");
         }
+    }
+    for (i = 0; i < JOB_PICTURES_MAX && scale > 1; i++) {
+        Display_MakeFine(&sPictures[i], scale);
+    }
+    for (i = 0; i < 2 && scale > 1; i++) {
+        Display_MakeFine(&sWhole[i], scale);
     }
     Workers_Start();
     Renderer_SetRunner(Workers_Run);

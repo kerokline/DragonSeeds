@@ -268,6 +268,19 @@ foreach(disc IN LISTS GAME_DISCS)
   endforeach()
 endforeach()
 
+# A pilot: the fine picture with a graphics card (tools/native/gpu_bench/README.md). "cmake --build FOLDER --target
+# gpu-bench" makes it.
+add_executable(gpu-bench EXCLUDE_FROM_ALL "${ROOT}/tools/native/gpu_bench/gpu_bench.c" platform/gpu.c platform/workers.c
+  platform/stop.c)
+target_include_directories(gpu-bench PRIVATE platform "${ROOT}/include")
+target_compile_definitions(gpu-bench PRIVATE GPU_HAS_FINE_PICTURE)
+target_compile_options(gpu-bench PRIVATE -std=gnu99 -Wall -Wextra)
+target_link_libraries(gpu-bench PRIVATE SDL3::SDL3-static)
+if(WIN32)
+  target_sources(gpu-bench PRIVATE "${ROOT}/tools/native/gpu_bench/hlsl.c")
+  target_link_libraries(gpu-bench PRIVATE d3dcompiler_47)
+endif()
+
 # The names of the WDC dragons, for the rule dragon-names (platform/wdc_names.h).
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${ROOT}/native/data/wdc-names.json" "${ROOT}/tools/native/wdc_names.py")
@@ -855,8 +868,10 @@ foreach(disc IN LISTS GAME_DISCS)
         --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
         --out "${CMAKE_BINARY_DIR}/smooth-${run}-${disc}")
     endforeach()
+    add_test(NAME ${disc}-resolution COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/resolution_test.py" --version ${disc}
+      --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/resolution-${disc}")
   else()
-    message(STATUS "No tests ${disc}-smooth*: they need -D${cue}=<file>")
+    message(STATUS "No tests ${disc}-smooth* and ${disc}-resolution: they need -D${cue}=<file>")
   endif()
 endforeach()
 
