@@ -93,8 +93,11 @@ add_executable(${GAME_PROGRAM}
   platform/libgpu_font.c
   platform/display.c
   platform/wide.c
+  platform/wide_strip.c
   platform/wide_field.c
   platform/smooth_battle.c
+  platform/picture_jobs.c
+  platform/workers.c
   platform/wide_text.c
   platform/window.c
   platform/crt.c
@@ -215,6 +218,50 @@ function(add_game disc)
 endfunction()
 foreach(disc IN LISTS GAME_DISCS)
   add_game(${disc})
+endforeach()
+
+# The renderer of the pictures between two others (platform/renderer.h). It has its own library, its own GPU and its
+# own arena: the same C files, compiled one more time with other names. So it shares no object with the game.
+add_library(renderer OBJECT
+  platform/renderer.c
+  platform/gpu.c
+  platform/display.c
+  platform/gte.c
+  platform/libgte.c
+  platform/libgpu.c
+  platform/libgs.c
+  platform/libgs_2d.c
+  platform/libgs_3d.c
+  platform/ps1_addr.c
+  platform/psyq_data.c
+  platform/wide_strip.c)
+target_include_directories(renderer PRIVATE platform "${ROOT}/include")
+target_compile_options(renderer PRIVATE -std=gnu99 -Wall -Wextra -fno-common
+  -include "${CMAKE_CURRENT_SOURCE_DIR}/platform/render_names.h")
+# Only the renderer has the fine picture (platform/gpu.h).
+target_compile_definitions(renderer PRIVATE GPU_HAS_FINE_PICTURE)
+target_link_libraries(${GAME_PROGRAM} PRIVATE renderer)
+foreach(disc IN LISTS GAME_DISCS)
+  string(TOUPPER "VERSION_${disc}" version_name)
+  # The three functions of the game C that draw the arena, and the objects that they use.
+  add_library(renderer_arena_${disc} OBJECT
+    platform/arena_render.c
+    "${ROOT}/src/job/vs/800C0264.c"
+    "${ROOT}/src/job/vs/800C276C.c"
+    "${ROOT}/src/job/vs/800C4318.c")
+  target_compile_options(renderer_arena_${disc} PRIVATE
+    -include "${CMAKE_CURRENT_SOURCE_DIR}/platform/render_arena_names.h")
+  # The side of the game: it copies the objects of the arena to a record.
+  add_library(arena_record_${disc} OBJECT platform/arena_record.c)
+  target_compile_options(arena_record_${disc} PRIVATE -include "${CMAKE_BINARY_DIR}/names-${disc}/names_vs.h")
+  set_property(SOURCE platform/arena_record.c TARGET_DIRECTORY arena_record_${disc}
+    APPEND PROPERTY OBJECT_DEPENDS "${CMAKE_BINARY_DIR}/names-${disc}/names_vs.h")
+  foreach(part IN ITEMS renderer_arena_${disc} arena_record_${disc})
+    target_include_directories(${part} PRIVATE platform "${ROOT}/include" "${ROOT}/src/job/vs" "${ROOT}")
+    target_compile_definitions(${part} PRIVATE ${version_name})
+    target_compile_options(${part} PRIVATE -std=gnu89 -fno-strict-aliasing -fwrapv -fno-common -Wall)
+    target_link_libraries(${GAME_PROGRAM} PRIVATE ${part})
+  endforeach()
 endforeach()
 
 # The names of the WDC dragons, for the rule dragon-names (platform/wdc_names.h).
@@ -668,6 +715,11 @@ add_model_stop(not-linked "a model that GsLinkObject4 did not prepare")
 add_model_stop(path "more than 32 systems above it")
 add_record_test(model-record model-@disc@.txt model-test record "@record@")
 
+# The renderer uses no object of the game (platform/renderer.h). The test reads the names in its object files.
+add_test(NAME renderer-border COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/renderer_test.py"
+  --nm "${CMAKE_NM}" $<TARGET_OBJECTS:renderer> $<TARGET_OBJECTS:renderer_arena_us> $<TARGET_OBJECTS:renderer_arena_jp>
+  COMMAND_EXPAND_LISTS)
+
 # The test of the compare of the game objects (tools/native/state.py). It makes its own state
 # files, so it needs no disc and no record.
 foreach(disc IN LISTS GAME_DISCS)
@@ -779,14 +831,20 @@ foreach(disc IN LISTS GAME_DISCS)
   endif()
 endforeach()
 
-# The test of the smooth battles (platform/smooth_battle.h). It needs the disc of the player, and numpy.
+# The tests of the smooth battles and the smooth scenes (platform/smooth_battle.h). They need the disc of the player,
+# and numpy.
 foreach(disc IN LISTS GAME_DISCS)
   string(TOUPPER "DISC_${disc}" cue)
   if(${cue})
     add_test(NAME ${disc}-smooth COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/smooth_test.py" --version ${disc}
       --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/smooth-${disc}")
+    foreach(run prologue training breeding)
+      add_test(NAME ${disc}-smooth-${run} COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/smooth_scenes_test.py"
+        --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
+        --out "${CMAKE_BINARY_DIR}/smooth-${run}-${disc}")
+    endforeach()
   else()
-    message(STATUS "No test ${disc}-smooth: it needs -D${cue}=<file>")
+    message(STATUS "No tests ${disc}-smooth*: they need -D${cue}=<file>")
   endif()
 endforeach()
 

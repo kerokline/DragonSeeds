@@ -788,8 +788,8 @@ static void DisplayPage(void)
     y = Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "The picture can then have a black border.", gUiQuiet) + 4;
     isChanged |= Ui_Check("Start the game in full screen", MARGIN, y, &sSettings.full_screen);
     y = Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "F11 changes this during the game.", gUiQuiet) + 4;
-    isChanged |= Ui_Check("Battles at 60 pictures a second (trial)", MARGIN, y, &sSettings.smooth_battles);
-    Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "The effects stay at 30.", gUiQuiet);
+    isChanged |= Ui_Check("Show 60 pictures a second (trial)", MARGIN, y, &sSettings.smooth_battles);
+    Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "This is for battles, the prologue, training and breeding.", gUiQuiet);
     if (isChanged) {
         Save();
     }

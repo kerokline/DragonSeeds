@@ -32,12 +32,13 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "platform.h"
 #include "ps1_addr.h"
 
 #define RAM_START 0x8010B000u
-#define RAM_END 0x80200000u
+#define RAM_END (RAM_START + PS1_RAM_BYTES)
 #define SCRATCHPAD_START 0x1F800000u
 #define SCRATCHPAD_END 0x1F800400u
 
@@ -65,6 +66,16 @@ void *Ps1_FindAddress(unsigned int address)
         }
     }
     return NULL;
+}
+
+void Ps1_GetRam(unsigned char bytes[PS1_RAM_BYTES])
+{
+    memcpy(bytes, sRam, sizeof(sRam));
+}
+
+void Ps1_SetRam(const unsigned char bytes[PS1_RAM_BYTES])
+{
+    memcpy(sRam, bytes, sizeof(sRam));
 }
 
 static unsigned int sPlaceAddress;

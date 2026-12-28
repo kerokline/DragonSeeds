@@ -1,4 +1,5 @@
 #include "dm.h"
+#include "smooth.h"
 
 void Prologue_InitSprite(PrologueSprite *, s32, u16, u8, u8, s16, s16);
 void GsSortFastSprite(PrologueSprite *, GsOT *, s32);
@@ -16,6 +17,7 @@ s32 Prologue_DrawPicture1(s32 arg0) {
 #ifndef VERSION_JP
     gPrologueSprites[1].unk14 = gPrologueSprites[1].unk15 = gPrologueSprites[1].unk16 = 0x80;
 #endif
+    SMOOTH_PLACE(2001, 0, 0);
     v = gPrologueZoom;
     gPrologueSprites[1].unk8 = 0x80;
     gPrologueSprites[1].unkA = 0xE8;
@@ -41,6 +43,8 @@ s32 Prologue_DrawPicture1(s32 arg0) {
         for (j = 0; j < 2; j++) {
             gPrologueSprites[1].unkC = j + (0x19 - i * 2);
             gPrologueSprites[1].unk4 = ((j - i * 2) * (gPrologueSprites[1].unk1C << 7)) / 4096 + i * (1 - j);
+            SMOOTH_SCALED(&gPrologueSprites[1], i * 2 + j, 0,
+                          (j - i * 2) * (gPrologueSprites[1].unk1C << 7) + i * (1 - j) * 4096);
             GsSortSprite(&gPrologueSprites[1], &gOt3[gActiveBuffer], 1);
         }
     }
@@ -68,6 +72,8 @@ s32 Prologue_DrawPicture1(s32 arg0) {
         if (i == 0) {
             gPrologueSprites[1].unk6 = -0x38;
         }
+        SMOOTH_SPRITE(&gPrologueSprites[1], 4 + i, 0);
+        SMOOTH_FINE(0, i != 0 && arg0 != 0 ? -((gPrologueFrontScroll & 3) << 10) : 0);
         GsSortFastSprite(&gPrologueSprites[1], &gOt3[gActiveBuffer], 1);
     }
     return done;

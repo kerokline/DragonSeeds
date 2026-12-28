@@ -1,5 +1,6 @@
 #include "common.h"
 #include "exe.h"
+#include "smooth.h"
 
 /* One source file of the game: the memory card, the sound, the pictures and
  * the models. The functions are in the order of the source file, which is the
@@ -863,11 +864,13 @@ void Portrait_Draw(s32 x, s32 y, s32 flags, s32 dy) {
     s32 t;
 
     WIDE_ANCHOR(WIDE_RIGHT);
+    SMOOTH_PLACE(2030, 0, 0);
     t = (flags >> 4) & 1;
     if (t) {
         gSprites[6].x = x;
         gSprites[6].y = y + dy;
         gSprites[6].v = 0;
+        SMOOTH_SPRITE(&gSprites[6], 0, 0);
         GsSortSprite(&gSprites[6], &gOt0[gActiveBuffer], 2);
     }
     t = flags & 0xF;
@@ -876,17 +879,20 @@ void Portrait_Draw(s32 x, s32 y, s32 flags, s32 dy) {
         gSprites[6].x = x;
         gSprites[6].y = y + dy + 0x20;
         gSprites[6].v = 0x20;
+        SMOOTH_SPRITE(&gSprites[6], 1, 0);
         GsSortSprite(&gSprites[6], &gOt0[gActiveBuffer], 2);
         break;
     case 2:
         gSprites[6].x = x;
         gSprites[6].y = y + dy + 0x20;
         gSprites[6].v = 0x48;
+        SMOOTH_SPRITE(&gSprites[6], 1, 0);
         GsSortSprite(&gSprites[6], &gOt0[gActiveBuffer], 2);
         break;
     }
     gSprites[7].x = x;
     gSprites[7].y = y;
+    SMOOTH_SPRITE(&gSprites[7], 2, 0);
     GsSortSprite(&gSprites[7], &gOt0[gActiveBuffer], 2);
     WIDE_ANCHOR(WIDE_CENTER);
 }

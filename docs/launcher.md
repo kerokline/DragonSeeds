@@ -135,7 +135,7 @@ folder. [`regions.md`](regions.md), "One set of rules", tells what each rule doe
   the default.
 - "Picture filter": Sharp, Smooth or CRT ("The filters" below). Sharp is the default.
 - "Use only whole multiples of the picture". It is off in a new home folder.
-- "Battles at 60 pictures a second (trial)" ([`frame-rate.md`](frame-rate.md), "The smooth battles"). It is off
+- "Show 60 pictures a second (trial)" ([`frame-rate.md`](frame-rate.md), "The smooth battles"). It is off
   in a new home folder.
 
 ## The filters

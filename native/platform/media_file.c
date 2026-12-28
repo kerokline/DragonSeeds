@@ -197,7 +197,7 @@ static void WritePicture(void)
     WriteNumber((unsigned int)picture.height, 4);
     WriteNumber((unsigned int)bits, 4);
     for (y = 0; y < picture.height; y++) {
-        unsigned char line[DISPLAY_WIDTH_MAX * 3];
+        unsigned char line[GPU_VRAM_WIDTH * 3];
 
         if (bits == 24) {
             Write(picture.pixels[y], (size_t)picture.width * 3);

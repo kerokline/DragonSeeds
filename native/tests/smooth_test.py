@@ -7,7 +7,8 @@ It plays the demo battle with and without them, with 4:3 and with 16:9. The game
 its GPU words, its pictures, its sound calls and its times are the same. The pictures between two pictures of
 the game must be there, and each must be between its two neighbors. The flash of the screen and the bar of a hit
 must be halfway in them. Then it plays a battle to an evade, where each pass has two pictures between two
-others. FOLDER then holds pictures and memory from
+others. It plays the two again with the renderer on its own thread (platform/picture_jobs.h): all must be the same as
+with no thread, also the pictures between two others. FOLDER then holds pictures and memory from
 the disc of the player (CLAUDE.md, rule 1).
 """
 import argparse
@@ -95,11 +96,21 @@ def main():
                 # The game writes to its card.
                 card = os.path.join(args.out, f"card-{smooth}.mcd")
                 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "native", "card_make.py"), "--version", args.version,
-                                "--player", str(player), card], check=True, stdout=subprocess.DEVNULL)
+                                "--player", str(player), os.path.abspath(card)], check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
+                shutil.copyfile(card, os.path.join(args.out, "card-made.mcd"))
                 options += ["--card1", card]
             evades.append(pool.submit(play, "4:3", smooth, run, evade[0], evade[-1] + 1, *options))
+        thread = [pool.submit(play, "16:9", "yes", "demo", FIRST, LAST, "--render-thread", "yes", name="demo-thread")]
+        # The evade writes to its card, so this run has a card of its own.
+        if player is not None:
+            card = os.path.join(args.out, "card-thread.mcd")
+            shutil.copyfile(os.path.join(args.out, "card-made.mcd"), card)
+            options[-1] = card
+        thread.append(pool.submit(play, "4:3", "yes", run, evade[0], evade[-1] + 1, *options, "--render-thread", "yes",
+                                  name=run + "-thread"))
         paths = {key: run.result() for key, run in runs.items()}
         off, on = (run.result() for run in evades)
+        thread = [run.result() for run in thread]
         light = light.result()
 
     print("the evade")
@@ -117,6 +128,17 @@ def main():
         before, one, second, after = map(read_bmp, names[n])
         good += abs(one - after).mean() > abs(second - after).mean() and (one != second).any()
     check("the second one is nearer to the picture after", good >= len(two) * 3 // 4, f"{good} of {len(two)}")
+
+    print("the renderer on its own thread")
+    for name, one, other, passes in (("demo", paths["16:9", "yes"], thread[0], range(FIRST, LAST + 1)), ("evade", on, thread[1], evade)):
+        check(f"{name}: the memory, the GPU words, the pictures, the sound and the times are the same",
+              all(filecmp.cmp(one + end, other + end, False) for end in (".state", ".media")))
+        files = [f"-{n}{end}.bmp" for n in passes for end in ("", "-between", "-between2")]
+        there = [f for f in files if os.path.exists(one + f)]
+        good = [f for f in files if os.path.exists(one + f) == os.path.exists(other + f)
+                and (f not in there or filecmp.cmp(one + f, other + f, False))]
+        check(f"{name}: each picture is the same, also between two others", len(good) == len(files) and len(there) > len(passes),
+              f"{len(there)} pictures")
 
     print("the flash and the bar")
     lights = [[read_bmp(f"{light}-{n}{end}.bmp").mean() for n, end in ((n, ""), (n, "-between"), (n + 1, ""))] for n in flash]

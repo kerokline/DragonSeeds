@@ -1,4 +1,5 @@
 #include "dm.h"
+#include "smooth.h"
 
 void Prologue_InitSprite(PrologueSprite *, s32, u16, u8, u8, s16, s16);
 void GsSortFastSprite(PrologueSprite *, GsOT *, s32);
@@ -21,6 +22,7 @@ s32 Prologue_ScrollText(u16 (*arg0)[2], s32 arg1) {
     } else {
         gPrologueHoldFrames++;
     }
+    SMOOTH_PLACE(2000, 0, gPrologueScroll);
     for (i = 0; arg0[i][0] + arg0[i][1] != 0; i++) {
         Prologue_InitSprite(gPrologueSprites, 0x50000000, arg0[i][0], 0, arg0[i][1] * 24, 0x3B0, 0x1E0);
         gPrologueSprites[0].unk8 = 0x100;
@@ -34,6 +36,8 @@ s32 Prologue_ScrollText(u16 (*arg0)[2], s32 arg1) {
         }
         gPrologueSprites[0].unk14 = gPrologueSprites[0].unk15 = gPrologueSprites[0].unk16 = gPrologueRowLight[i];
         if ((u16)(gPrologueSprites[0].unk6 + 0x77) < 0xEF && arg0[i][0] != 0) {
+            SMOOTH_SPRITE(gPrologueSprites, i, 0);
+            SMOOTH_FINE(0, -((gPrologueScroll & 15) << 8));
             GsSortFastSprite(gPrologueSprites, &gOt3[gActiveBuffer], 0);
         }
     }

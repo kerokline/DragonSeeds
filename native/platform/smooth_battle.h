@@ -13,21 +13,30 @@
  * and at two thirds. The game does not clear the picture there: it makes the old one darker and draws on it.
  * A picture between two others starts from the same old picture as N, so the trails stay as they are.
  *
- * The game does not see this: smooth_battle.c puts back each object of the game, the GTE and the GPU.
+ * A scene with SMOOTH_SCENE has fine pictures (Gpu_StartFine), because its parts move by a pixel or less in one step.
+ * The renderer draws such a picture for the first vertical blank too, in place of the one of the game.
+ *
+ * The game does not see this: smooth_battle.c only copies its objects to a record (frame_record.h), and the
+ * renderer draws from the records with a library and a GPU of its own (renderer.h).
  */
 #include "display.h"
 
-/* Make the pictures. With no call, the program makes none. Call it before the game starts. */
-void Smooth_Start(void);
+/* Make the pictures. With no call, the program makes none. Call it before the game starts. With HAS_THREAD, the
+   renderer has its own thread, and the game does not wait for it (picture_jobs.h). */
+void Smooth_Start(int hasThread);
 
 /* A vertical blank comes. Call it before the window shows its picture. */
 void Smooth_NextFrame(void);
 
-/* The picture for this vertical blank in place of the one of the game, or null. */
+/* The picture for this vertical blank in place of the one of the game, or null. It does not wait: if the renderer
+   is late, the picture of the game stays. */
 const DisplayPicture *Smooth_Picture(void);
 
 /* The last pictures that the program made, if they are for the picture that the screen shows now. NUMBER is 0,
-   or 1 for the second one of an evade. Null if there is none. */
+   or 1 for the second one of an evade. Null if there is none. It waits for the renderer. */
 const DisplayPicture *Smooth_LastPicture(int number);
+
+/* The fine picture of what the screen shows now, in place of the one of the game. Null if there is none. It waits too. */
+const DisplayPicture *Smooth_WholePicture(void);
 
 #endif

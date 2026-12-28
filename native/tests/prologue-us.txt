@@ -1,0 +1,5 @@
+# The full prologue of the US disc: Start skips the logo movie, and then there is no button.
+port 1 digital
+60 start
+63 -
+7500 end

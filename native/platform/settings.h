@@ -89,7 +89,7 @@ typedef struct {
     char old_disc[SETTINGS_PATH_ROOM]; /* of an older version: the file does not tell its game */
     int full_screen;
     int ratio;           /* WIDE_4_3 and so on (wide_select.h) */
-    int smooth_battles;  /* one more picture between two pictures of a battle (smooth_battle.h) */
+    int smooth_battles;  /* one more picture between two of the battles and some scenes (smooth_battle.h) */
     int whole_multiples; /* each pixel of the game has the same size on the screen */
     int filter;          /* FILTER_SHARP and so on */
     int crt[CRT_OPTIONS]; /* in the order of gSettingsCrtOptions */

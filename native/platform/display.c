@@ -49,15 +49,16 @@ void Display_Read(DisplayPicture *picture)
     const GpuDisplay *display = Gpu_GetDisplay();
     int x, y, i;
 
-    memset(picture->pixels, 0, sizeof(picture->pixels));
+    picture->scale = 1;
     /* The GPU makes the width a multiple of 4. */
     picture->width = ((display->right - display->left) / PixelClocks(display->mode) + 2) & ~3;
     picture->height = display->bottom - display->top;
     if ((display->mode & MODE_480_LINES) == MODE_480_LINES) {
         picture->height *= 2;
     }
-    picture->width = Limit(picture->width, DISPLAY_WIDTH_MAX);
-    picture->height = Limit(picture->height, DISPLAY_HEIGHT_MAX);
+    picture->width = Limit(picture->width, GPU_VRAM_WIDTH);
+    picture->height = Limit(picture->height, GPU_VRAM_HEIGHT);
+    memset(picture->pixels, 0, (size_t)picture->height * sizeof(picture->pixels[0]));
     if (!display->on) {
         return;
     }
@@ -83,7 +84,7 @@ void Display_ReadWide(DisplayPicture *picture, int columns)
 
     Display_Read(picture);
     width = picture->width;
-    if (columns == 0 || width == 0 || width + 2 * columns > DISPLAY_WIDTH_MAX) {
+    if (columns == 0 || width == 0 || width + 2 * columns > GPU_VRAM_WIDTH) {
         return;
     }
     picture->width += 2 * columns;
@@ -101,6 +102,83 @@ void Display_ReadWide(DisplayPicture *picture, int columns)
             for (i = 0; i < 3; i++) {
                 line[columns - sides + (x < sides ? x : x + width)][i] =
                     ColorPart(gGpuSides[(display->y + y) & (GPU_VRAM_HEIGHT - 1)][x], i);
+            }
+        }
+    }
+}
+
+/* The work of Display_ReadFine, for its threads. */
+#define FINE_BANDS 8
+static struct {
+    DisplayPicture *picture;
+    int sides, black, width;
+} sFine;
+static unsigned char sColors[0x8000][3];
+
+static void ReadFineBand(int band)
+{
+    int y, x;
+
+    for (y = GPU_FINE_LINES * band / FINE_BANDS; y < GPU_FINE_LINES * (band + 1) / FINE_BANDS; y++) {
+        const unsigned short *from = &gGpuFine[y][(GPU_SIDE_MAX - sFine.sides) * GPU_FINE];
+        unsigned char(*line)[3] = sFine.picture->pixels[y];
+
+        memset(line, 0, (size_t)sFine.black * 3);
+        line += sFine.black;
+        for (x = 0; x < sFine.width; x++) {
+            const unsigned char *color = sColors[from[x] & 0x7FFF];
+
+            line[x][0] = color[0];
+            line[x][1] = color[1];
+            line[x][2] = color[2];
+        }
+        memset(line[sFine.width], 0, (size_t)sFine.black * 3);
+    }
+}
+
+void Display_ReadFine(DisplayPicture *picture, int columns)
+{
+    static int isReady;
+    int x, i;
+
+    for (x = 0; !isReady && x < 0x8000; x++) {
+        for (i = 0; i < 3; i++) {
+            sColors[x][i] = ColorPart((unsigned int)x, i);
+        }
+    }
+    isReady = 1;
+    sFine.picture = picture;
+    sFine.sides = Gpu_Sides() < columns ? Gpu_Sides() : columns;
+    sFine.black = (columns - sFine.sides) * GPU_FINE;
+    sFine.width = (GPU_PICTURE_WIDTH + 2 * sFine.sides) * GPU_FINE;
+    picture->scale = GPU_FINE;
+    picture->width = sFine.width + 2 * sFine.black;
+    picture->height = GPU_FINE_LINES;
+    Gpu_Run(ReadFineBand, FINE_BANDS);
+}
+
+void Display_Shrink(const DisplayPicture *picture, DisplayPicture *small)
+{
+    int scale = picture->scale, x, y, i, row, column;
+
+    small->scale = 1;
+    small->width = picture->width / scale;
+    small->height = picture->height / scale;
+    for (y = 0; y < small->height; y++) {
+        for (x = 0; x < small->width; x++) {
+            int sum[3] = { 0, 0, 0 };
+
+            for (row = 0; row < scale; row++) {
+                const unsigned char(*from)[3] = &picture->pixels[y * scale + row][x * scale];
+
+                for (column = 0; column < scale; column++) {
+                    for (i = 0; i < 3; i++) {
+                        sum[i] += from[column][i];
+                    }
+                }
+            }
+            for (i = 0; i < 3; i++) {
+                small->pixels[y][x][i] = (unsigned char)((sum[i] + scale * scale / 2) / (scale * scale));
             }
         }
     }

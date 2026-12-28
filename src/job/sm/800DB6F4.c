@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void Dlg_DrawText(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
@@ -54,6 +55,7 @@ void SpecialGame_DrawStartIcon(void);
 /* US 0x800DB6F4 */
 void SpecialTraining_Run(void) {
     WIDE_SCENE();
+    SMOOTH_SCENE();
     if (gSmScene.s.unk2 != 0) {
         Fade_Start(0x10000, 0x1E, 0x60000000, 0);
         SpecialGame_Reset();

@@ -146,8 +146,11 @@ static void PrintHelp(FILE *out)
             "    uses the ratio of the settings. With --data or --input, the ratio is then 4:3.\n"
             "    With --smooth-battles yes, the program draws one more picture between two pictures of a\n"
             "    battle, and two in an evade. The fighters, the effects, the camera and the arena then\n"
-            "    move 60 times a second. The game does not change. --picture-passes also writes these pictures.\n"
+            "    move 60 times a second. The prologue, the two training games and the row of tanks also\n"
+            "    do this. The game does not change. --picture-passes also writes these pictures.\n"
             "    Without this option, --window with --home uses the settings, and all others use no.\n"
+            "    --render-thread yes draws these pictures on another thread. It is the default, but not with\n"
+            "    --input. The pictures are the same with the two.\n"
             "    With --card1 and --card2, the file is the memory card in slot 1 and in slot 2.\n"
             "    The program saves in this file. If there is no such file, the program makes a\n"
             "    new, empty card. The file has 131072 bytes, as in most emulators (.mcd, .mcr).\n"
@@ -233,7 +236,7 @@ static void WriteNamedPicture(const DisplayPicture *picture, unsigned int pass, 
 }
 
 /* --picture-passes. A picture between this one and the next one is in a-100-between.bmp. An evade has a
-   second one, in a-100-between2.bmp. */
+   second one, in a-100-between2.bmp. The fine picture of a scene is in a-100-whole.bmp. */
 static void WritePassPicture(void)
 {
     static unsigned int pass;
@@ -243,6 +246,9 @@ static void WritePassPicture(void)
         return;
     }
     WriteNamedPicture(NULL, pass, "");
+    if (Smooth_WholePicture() != NULL) {
+        WriteNamedPicture(Smooth_WholePicture(), pass, "-whole");
+    }
     if (Smooth_LastPicture(0) != NULL) {
         WriteNamedPicture(Smooth_LastPicture(0), pass, "-between");
     }
@@ -329,7 +335,8 @@ int main(int argc, char **argv)
     const char *picturePasses = NULL;
     const char *mediaPasses = NULL, *mediaTimes = NULL, *mediaLate = NULL;
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
-    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL, *smooth = NULL, *gallery = NULL, *motion = NULL, *family = NULL;
+    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL, *smooth = NULL, *thread = NULL;
+    const char *gallery = NULL, *motion = NULL, *family = NULL;
     static Settings settings;
     int i, prepare = 0, given = 0;
 
@@ -363,6 +370,7 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--rules") == 0      ? &rules
                              : strcmp(argv[i], "--ratio") == 0      ? &ratio
                              : strcmp(argv[i], "--smooth-battles") == 0 ? &smooth
+                             : strcmp(argv[i], "--render-thread") == 0 ? &thread
                              : strcmp(argv[i], "--frames") == 0     ? &frames
                              : strcmp(argv[i], "--gallery") == 0    ? &gallery
                              : strcmp(argv[i], "--gallery-motion") == 0 ? &motion
@@ -554,9 +562,15 @@ int main(int argc, char **argv)
         fprintf(stderr, "The value %s of --smooth-battles is not correct. Give yes or no.\n", smooth);
         return EXIT_WRONG_OPTIONS;
     }
+    if (thread != NULL && strcmp(thread, "yes") != 0 && strcmp(thread, "no") != 0) {
+        fprintf(stderr, "The value %s of --render-thread is not correct. Give yes or no.\n", thread);
+        return EXIT_WRONG_OPTIONS;
+    }
     /* A compare must ask for the smooth battles, as for the wide picture. */
     if (smooth != NULL ? strcmp(smooth, "yes") == 0 : sHasWindow && input == NULL && settings.smooth_battles && !sHasGalleryView) {
-        Smooth_Start();
+        /* The pictures are the same with the thread and without it. But a picture that is late does not show,
+           so a run with an input file has no thread. A test can ask for it. */
+        Smooth_Start(thread != NULL ? strcmp(thread, "yes") == 0 : input == NULL);
         Window_SetPictureFunction(Smooth_Picture);
     }
     /* First, because the state file and the media file have the name of the disc. */

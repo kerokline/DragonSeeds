@@ -79,7 +79,7 @@ are 63 vblanks, about one second.
 
 Status: a trial (2026-12-26), off by default. The effects and the evade are new on 2026-12-27. The owner looked
 at the demo battles of the US disc before that. In the launcher, it is
-"Battles at 60 pictures a second (trial)". The option is `--smooth-battles yes`, and the setting is
+"Show 60 pictures a second (trial)". The option is `--smooth-battles yes`, and the setting is
 `smooth-battles = yes`.
 
 **What it does.** The game keeps its 30 steps a second. The native build draws one more picture between two
@@ -95,8 +95,8 @@ blanks. So the program knows N before the second one, and it shows the picture b
 - `include/smooth.h` has the marks in the game C: in `Battle_RunFrame`, in `Fighter_DrawBoth`, in the 12 files
   that draw the effects, in `Hud_Draw`, in `Fx_UpdateScreenFlash` and in `Fade_Update`. The PS1 build does not see them.
 - `native/platform/smooth_battle.c` records the camera, each model of the fighters and the numbers of the
-  arena. After `GsDrawOt`, it takes the packets of these parts out of the list. It draws the parts again
-  halfway, and puts the new packets at the same places.
+  arena. After `GsDrawOt`, it copies the list with no packets of these parts. The renderer draws the parts again
+  halfway, and puts the new packets at the same places ("The record and the renderer", below).
 - Each primitive of a fighter keeps the depth that it has in the later picture. The effects are those of
   that picture too, so a fighter does not go in front of an explosion for one picture (2026-12-27).
 - Each part of an effect has a mark with its effect, its fighter, its number and its age. The program finds the
@@ -110,14 +110,14 @@ blanks. So the program knows N before the second one, and it shows the picture b
 - The bar of a hit goes one column shorter in each picture, so halfway its end is at a half of a column. The
   program gives this column half of the color of the bar. The green bar of the life jumps to its new length at
   the hit, as on the PS1.
-- It then puts back all objects of the game, the GTE, the GPU and the numbers of the packet links.
+- The renderer changes no object of the game, so there is nothing to put back (2026-12-27).
 
 **When there is no picture between two others.**
 
 | Case | Reason |
 |---|---|
 | The camera turns more than 20 degrees or moves more than 900 in one picture | It is a cut. |
-| All scenes with no battle | They are 2D. |
+| The scenes with no battle, but for those in "The smooth scenes" below | They have no marks. |
 
 A model that moves more than 1,500 in one picture goes to its new place with no step between.
 
@@ -148,6 +148,49 @@ degrees. No distance is between 400 and 1,200.
 `gpu.c` and `display.c` now compile with `-O2`. The demo battle with no window took 17.2 s before, and 9.4 s
 now with the option off.
 
+### The record and the renderer
+
+Since 2026-12-27 (pilot D of [`picture-pilots.md`](picture-pilots.md)), the game and the pictures between two
+others are two sides. They share only the records.
+
+| Side | Files in `native/platform/` | Work |
+|---|---|---|
+| The game | `smooth_battle.c`, `arena_record.c` | It fills one record for each picture of a battle or of a smooth scene (`frame_record.h`). |
+| The jobs | `picture_jobs.c` | It has the five records, the job that waits and the thread. |
+| The renderer | `renderer.c`, `arena_render.c` | It draws a picture at any part of the way between two records. |
+
+- **The record** has the camera, the models with their places, the parts of the effects, the numbers of the arena,
+  the list of the packets, the VRAM, and the game RAM with the models. One record has 3.8 MB.
+- **The renderer has its own library.** The build compiles the GPU, the GTE, LIBGS and the three arena functions
+  of the game C one more time, with other names (`render_names.h`, `render_arena_names.h`). The code that the compares
+  with the PS1 use does not change. `native/tests/renderer_test.py` reads the names in the object files. It fails if the
+  renderer uses a function or an object of the game.
+- **The thread.** With a window, the renderer has its own thread, and the game does not wait for it. If the renderer
+  is late, the picture of the game stays, and the renderer goes on with the newest records. A run with `--input` has no
+  thread. `--render-thread yes` or `no` selects it.
+- **The rate.** `Renderer_Draw` takes any part of the way. But the window still shows 60 pictures a second, so a screen
+  of 120 Hz or 144 Hz gets no more pictures.
+
+**The evidence** (2026-12-27, the two discs):
+
+- 18 runs with battles (4:3, 16:9 and 21:9) gave the same bytes as the program before this change, for each of the 5,525
+  pictures between two others and for each picture of the game. The state files are the same, but for two words of
+  `gPacketAreas` in two JP runs. These two words are different in each run of the old program too.
+- With the thread and without it, the memory, the GPU words, the pictures, the sound calls and the times are the same,
+  and so are the pictures between two others (`smooth_test.py`, the demo battle and one evade on each disc).
+- ThreadSanitizer found no race in the demo battle of each disc (Linux, clang).
+
+**The time for each picture** (US demo battle, 883 pictures, a debug build on the computer of the owner):
+
+| | 4:3, mean | 21:9, mean | 21:9, most |
+|---|---|---|---|
+| The thread of the game, before this change | 2.6 ms | 3.6 ms | 6.3 ms |
+| The thread of the game, with no thread for the renderer | 2.9 ms | 3.9 ms | 8.2 ms |
+| The thread of the game, with a thread for the renderer | not measured | 0.15 ms | 0.35 ms |
+
+With a window, 2 of the 883 pictures were not ready at their vertical blank. The count includes the cuts of the
+camera, which have no picture.
+
 **Not a defect of this.** The game sorts whole primitives, so a part of a dragon can show through another
 part for some pictures. One example is the green neck in the orange spikes of a dragon in the demo battle.
 The original pictures have it too. In 157 pictures it comes and goes 16 times, with and without the option.
@@ -155,7 +198,76 @@ The original pictures have it too. In 157 pictures it comes and goes 16 times, w
 **Not done.** The pictures of an animated texture change 30 times a second. The numbers do not move: the life, the
 damage and the time only change their value, so there is nothing between two of them.
 
-The plan for the 2D scenes is in [`picture-pilots.md`](picture-pilots.md), "B. Smooth slides".
+The plan for the other 2D scenes is in [`picture-pilots.md`](picture-pilots.md), "B. Smooth slides".
+
+## The smooth scenes
+
+Status: a trial (2026-12-27), off by default. It is a part of the smooth battles, and it uses the same option and the
+same setting. The owner did not look at it yet. The renderer draws these scenes from the records, as for the battles
+("The record and the renderer", above). Only the GPU of the renderer has the fine picture. The GPU of the game is
+compiled with no part of it.
+
+| Scene | The function with `SMOOTH_SCENE` | What moves |
+|---|---|---|
+| The prologue | `src/job/dm/800A718C.c` | The text, the planet, the island and the tower |
+| The special training | `src/job/sm/800D71EC.c` | The portraits, the dragon and its shot |
+| The muscle training | `src/job/sm/800DB6F4.c` | The parts of the machine, the flames, the covers and the portraits |
+| The row of tanks, after the player selects a dragon and a phrase | `src/job/sm/800D49EC.c` | The tanks, their creatures and their bubbles |
+
+**Why these scenes need more pixels.** Most parts move by one pixel or less in a step of the game. In a picture of 320 by
+240, a part that is halfway is then at the same pixel as before or after. So the program draws these scenes in a
+picture with 4 times the width and 4 times the height (`Gpu_StartFine`, `native/platform/gpu.h`). Each pixel
+of a texture is a square of 4 by 4 there, so the look stays the same. A part can be at a quarter of a pixel.
+
+**Each vertical blank has a fine picture.** The game cuts the place of a slow part to a full pixel. If only each second
+picture had the exact place, the part would shake. So the first vertical blank shows the picture of the game
+again, with the exact places. The second one shows the picture halfway to the next one.
+
+**The place of a part.** A place in a GPU command has 11 bits, and the other 5 bits are copies of the sign.
+`Gpu_FinePlace` puts the part of a pixel, in 1/32, in these 5 bits.
+
+**The special training has finer edges.** The program draws its dragon and its shot as models. In the fine picture, their
+edges have 4 times the detail of the PS1. The battles keep the resolution of the PS1.
+
+**The filters.** With the Sharp filter, the window shows all the pixels. The CRT and the Smooth filter make their look from
+the lines of the PS1. For them, the window makes a picture of 240 lines: each pixel is the mean of 16.
+
+**A late picture.** The renderer draws the halfway picture first, and then the picture N for the next step. If the
+picture N is not ready when the screen needs it, the screen shows the picture of the game until it is.
+
+**The threads.** The two pictures of a step have 32 times the pixels of one picture. The program keeps the commands, and up
+to 4 threads draw them in 8 bands (`native/platform/workers.h`). The result does not depend on the number of threads.
+
+**The cost** of the two pictures of a step, on the computer of the owner (US disc, a debug build, three runs at the same
+time with a window that does not show, 2026-12-27). A step has 33 ms. The halfway picture must be ready in 16.7 ms:
+
+| Run | The renderer, mean | The renderer, most | The thread of the game, mean | The thread of the game, most |
+|---|---|---|---|---|
+| `prologue-us.txt`, 4:3 | 3.2 ms | 10.6 ms | 0.14 ms | 0.53 ms |
+| `training-us.txt`, 21:9 | 4.7 ms | 19.9 ms | 0.15 ms | 0.61 ms |
+| `breeding-us.txt`, 21:9 | 5.8 ms | 9.9 ms | 0.17 ms | 0.87 ms |
+
+No picture was late: 6,591 of 6,591 pictures N and 6,586 of 6,586 halfway pictures were ready at their vertical blank.
+
+**The evidence** (`native/tests/smooth_scenes_test.py`, both discs, with 4:3 and 21:9, 2026-12-27):
+
+- With and without the option, the memory of the game, the GPU words, the pictures, the sound calls and the times are
+  the same.
+- In 9 ranges of 8 passes on each disc, each picture of the game has two fine pictures.
+- In each range, the step from a picture of the game to the halfway one is as large as the next step. The two medians
+  differ by 19 % at most, in the row of tanks on JP. In the prologue and the shot of the special training, they
+  differ by 3 % at most (US) and 5 % at most (JP).
+- The threads and the faster drawing changed no pixel: 155 pictures of the prologue, the muscle training and the row
+  of tanks are the same as before (US).
+- With the renderer on its own thread, the pictures are the same. A run that is faster than real time can skip a
+  picture N, but no picture is different.
+- The first form of these scenes drew with the objects of the game. The renderer gives the same bytes for 2,508
+  pictures of the game, whole and halfway (US and JP, 4:3 and 21:9).
+- ThreadSanitizer found no race in the prologue (US), the row of tanks (US) and the muscle training (JP).
+- The PS1 build still matches: 8 images of each disc.
+
+**Not done.** The other scenes of the game, for example the town and the menus, have no marks. The pictures of an animated
+texture change 30 times a second.
 
 ## Do before a change to the picture
 
