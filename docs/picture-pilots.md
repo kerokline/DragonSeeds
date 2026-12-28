@@ -101,6 +101,9 @@ Measure A1 before any work on a higher scale.
 
 ## B. Smooth slides
 
+**Status: B0 is done, and B1 is built** (2026-12-28). "Step B0" below has the count, and [`frame-rate.md`](frame-rate.md),
+"The smooth scenes", has the forest. B2 is next.
+
 ### The rule
 
 The game keeps its 30 steps a second. For the second vertical blank, the program draws each part that slides
@@ -182,7 +185,35 @@ The battles keep their marks. The frame record of pilot D holds the names too.
 Record the names in the saved runs of the scenes, and draw nothing new. Report for each scene the pairs, the parts with no
 pair, the objects that are drawn many times, and the large steps, with the line of each call. This shows which scenes need marks. The limit for a large step comes from this report.
 
+**The result** (2026-12-28, 14 runs on each disc). `tools/native/slide_report.py` plays the runs with `--sort-log` and prints
+the full tables. "Paired" is an object that the game draws one time in the two pictures. "Shared" is an object that it
+draws more than one time, or one on the stack. These rows are of the US disc:
+
+| Scene | Pictures | Paired parts that move | Shared parts that move | What moves |
+|---|---|---|---|---|
+| `Lab_Run` | 13,010 | 5,519 | 312,782 | The tanks (they have marks), the name entry, the panels |
+| `NewGame_RunScenes` | 6,450 | 1,226 | 11,336 | The name entry, the host, the cursor |
+| `WeaponShop_Run` | 3,557 | 521 | 9,431 | The host, the stock and its text, 29 pixels at most |
+| `JunkShop_Run` | 3,286 | 482 | 4,565 | As the weapon shop |
+| `Tournament_Run` | 4,430 | 586 | 4,094 | The host and three panels, by 2 pixels |
+| `Home_Run` | 1,064 | 0 | 2,200 | The cursor only |
+| `Forest_Run` | 3,245 | 45 | 1,825 | The host, and the panel of a wild dragon |
+| `Wager_Run` | 1,394 | 77 | 284 | The host, by 16 pixels |
+
+- **The address of the object is not sufficient.** Most parts that move are shared: `Text_DrawGlyph` draws each letter with
+  the same sprite. A line of text and a panel need the mark of a group (`SMOOTH_GROUP`).
+- **40 pixels is a good limit.** All slides of the town have steps of 1 to 32 pixels. The larger steps are new places, for
+  example 176 pixels when the host goes away. The town map is the exception: its steps go up to 80.
+- **JP has the same scenes and the same steps.** The counts differ, because the runs differ.
+- **Limits.** The count has no part that the game gives to `AddPrim` itself, and no battle. A shared part has the number of
+  its call as its name, so a line that gets one more letter is not in the count.
+
 ### Step B1: the host of the forest
+
+**Status: built** (2026-12-28), with the renderer of pilot D and the marks of the smooth scenes. So the items 1 and 2 below were
+not necessary: the renderer draws in a scene with no battle, and it uses the columns of the record. The eyes and the mouth
+needed `SMOOTH_GROUP`: at the second visit, the picture of the eyes starts in the middle of the slide. The text below is the
+plan as it was before.
 
 The scene is `src/job/sm/800B5EDC.c`, state 1. The word `D_8010D230[0]` goes from `0xB0` to 0 by `0x10`, so the slide
 has 11 steps. `Portrait_Draw` draws the host at that place.

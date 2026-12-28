@@ -49,6 +49,23 @@ static int Left(void)
     return gGs.position[0] + sMove;
 }
 
+static void (*sSortListener)(const GsSortedPart *part);
+
+void Gs_SetSortListener(void (*listener)(const GsSortedPart *part))
+{
+    sSortListener = listener;
+}
+
+/* The caller of the function that has this macro. */
+#define TELL(kind, object, x, y, w, h, texture)                                                                   \
+    do {                                                                                                          \
+        if (sSortListener != NULL) {                                                                              \
+            GsSortedPart part = { kind, object, __builtin_return_address(0), (x) + Left(),                        \
+                                  (y) + gGs.position[1], w, h, texture };                                         \
+            sSortListener(&part);                                                                                 \
+        }                                                                                                         \
+    } while (0)
+
 /* The words of the next packet. The word 0 is its tag. */
 static unsigned int *NextPacket(void)
 {
@@ -125,6 +142,7 @@ void Psx_GsSortLine(GsLINE *line, GsOT *table, int priority)
     if (IsHidden(line->attribute)) {
         return;
     }
+    TELL('L', line, line->x0, line->y0, line->x1 - line->x0, line->y1 - line->y0, 0);
     packet[1] = ModeWord(line->attribute);
     packet[2] = ColorWord(0x40, line->attribute, line->r, line->g, line->b);
     packet[3] = PlaceWord(line->x0 + Left(), line->y0 + gGs.position[1]);
@@ -139,6 +157,7 @@ void Psx_GsSortBoxFill(GsBOXF *box, GsOT *table, int priority)
     if (IsHidden(box->attribute)) {
         return;
     }
+    TELL('B', box, box->x, box->y, box->w, box->h, 0);
     /* The library also has the type of a texture here. It has no effect on a box. */
     packet[1] = ModeWord(box->attribute) | (box->attribute >> 17 & 0x180);
     packet[2] = ColorWord(0x60, box->attribute, box->r, box->g, box->b);
@@ -156,9 +175,13 @@ void Psx_GsSortPoly(void *polygon, GsOT *table, int priority)
     unsigned int code = from[1] >> 24;
     int textured = (code & 4) != 0, shaded = (code & 0x10) != 0;
     int corners = code & 8 ? 4 : 3;
+    int step = 1 + textured + shaded; /* the words from one corner to the next one */
+    int last = 2 + (corners - 1) * step;
     int at = 1;
     int i;
 
+    TELL('G', polygon, (s16)from[2], (s16)(from[2] >> 16), (s16)from[last] - (s16)from[2],
+         (s16)(from[last] >> 16) - (s16)(from[2] >> 16), textured ? from[3] : 0);
     for (i = 0; i < corners; i++) {
         if (i == 0 || shaded) {
             packet[at] = from[at];
@@ -181,6 +204,11 @@ void Psx_GsSortPoly(void *polygon, GsOT *table, int priority)
 }
 
 /* ---- The sprites ---- */
+
+static unsigned int SpriteTexture(const GsSPRITE *sprite)
+{
+    return TextureWord(sprite->u, sprite->v, (unsigned int)sprite->tpage << 16);
+}
 
 /* A sprite of the GPU: its left top corner is at X, Y. */
 static void SortRectangle(const GsSPRITE *sprite, int x, int y, GsOT *table, int priority)
@@ -268,6 +296,8 @@ void Psx_GsSortSprite(GsSPRITE *sprite, GsOT *table, int priority)
     if (IsHidden(sprite->attribute) || sprite->w == 0 || sprite->h == 0) {
         return;
     }
+    TELL('S', sprite, sprite->x - sprite->mx * sprite->scalex / SCALE_ONE, sprite->y - sprite->my * sprite->scaley / SCALE_ONE,
+         sprite->w * sprite->scalex / SCALE_ONE, sprite->h * sprite->scaley / SCALE_ONE, SpriteTexture(sprite));
     if (plain || (sprite->attribute >> 27 & 1)) {
         SortRectangle(sprite, sprite->x - sprite->mx, sprite->y - sprite->my, table, priority);
     } else {
@@ -281,5 +311,6 @@ void Psx_GsSortFastSprite(GsSPRITE *sprite, GsOT *table, int priority)
     if (IsHidden(sprite->attribute) || sprite->w == 0 || sprite->h == 0) {
         return;
     }
+    TELL('F', sprite, sprite->x, sprite->y, sprite->w, sprite->h, SpriteTexture(sprite));
     SortRectangle(sprite, sprite->x, sprite->y, table, priority);
 }

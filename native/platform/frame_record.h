@@ -47,6 +47,7 @@ typedef struct {
     int placeAge, age;
     SmoothKind kind;
     int isScaled;
+    int isGroup, groupX, groupY; /* the place of the thing that the part belongs to (SMOOTH_GROUP) */
     double x, y;         /* the parts of a pixel that the packet does not have */
     double corner[4][2]; /* the exact corners of a scaled sprite */
     int node; /* its packet in NODES, or -1 if the list does not have it */

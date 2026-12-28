@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 #include "random_dragons.h"
 
 /* Functions in the US exe. */
@@ -81,6 +82,7 @@ void Forest_Run(void) {
     s32 arg;
 
     WIDE_SCENE();
+    SMOOTH_SCENE();
     if (gSmScene.s.unk2 != 0) {
         File_Load(gForestPicturesFile, PS1_ADDR(0x80160000));
         for (i = 14; i >= 0; i--) {

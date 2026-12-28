@@ -865,6 +865,7 @@ void Portrait_Draw(s32 x, s32 y, s32 flags, s32 dy) {
 
     WIDE_ANCHOR(WIDE_RIGHT);
     SMOOTH_PLACE(2030, 0, 0);
+    SMOOTH_GROUP(x, y);
     t = (flags >> 4) & 1;
     if (t) {
         gSprites[6].x = x;

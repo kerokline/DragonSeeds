@@ -36,6 +36,7 @@ static int sRangeCount;
 static const u8 *sModelStart;
 static int sIsEffect;
 static int sEffect, sFighter, sPlaceAge;
+static int sIsGroup, sGroupX, sGroupY;
 
 static const char *sOverlay; /* the overlay when the program made the picture */
 static GpuDisplay sShown; /* the display when the program made the picture */
@@ -179,6 +180,14 @@ void Smooth_Place(int effect, int fighter, int age)
     sEffect = effect;
     sFighter = fighter;
     sPlaceAge = age;
+    sIsGroup = 0;
+}
+
+void Smooth_Group(int x, int y)
+{
+    sIsGroup = 1;
+    sGroupX = x;
+    sGroupY = y;
 }
 
 void Smooth_Part(void *packet, int number, int age)
@@ -200,6 +209,9 @@ void Smooth_Part(void *packet, int number, int age)
     part->age = age;
     part->kind = SMOOTH_IS_SPRITE;
     part->isScaled = 0;
+    part->isGroup = sIsGroup;
+    part->groupX = sGroupX;
+    part->groupY = sGroupY;
     part->x = 0;
     part->y = 0;
 }

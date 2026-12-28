@@ -12,6 +12,8 @@
  *   SMOOTH_FIGHTER(1); ... SMOOTH_FIGHTER(0);   the models between the two are a fighter
  *   SMOOTH_MODEL(1); ... SMOOTH_MODEL(0);       the models between the two are an effect
  *   SMOOTH_PLACE(effect, fighter, age);         the parts that come next are of this effect of this fighter
+ *   SMOOTH_GROUP(x, y);                         the parts that come next, up to the next SMOOTH_PLACE, are one thing at
+ *                                               X, Y: each one moves by the step of the thing
  *   SMOOTH_PART(packet, number, age);           PACKET is the part NUMBER of the effect
  *   SMOOTH_POLY(number, age);                   the same for the packet that the next GsSortPoly or GsSortBoxFill makes
  *   SMOOTH_SPRITE(sprite, number, age);         the same for the next GsSortSprite or GsSortFastSprite of SPRITE
@@ -31,6 +33,9 @@
  * the small aqua and storm shots are in the row of the next part, so they have another number. For the bar of
  * a hit it is the length with a minus sign: the bar only goes shorter. All other parts stay as the game drew them.
  *
+ * A group is for a thing with parts that come and go, for example the eyes of a face that opens and closes them. A part
+ * with no picture before it then moves with the others. If the thing itself is new, or its step is large, it stays.
+ *
  * PS1 build (PSX): SMOOTH_ARENA is only the call, and the others are nothing. So the retail code stays.
  *
  * Host build: the platform layer defines the functions (native/platform/smooth_battle.c).
@@ -41,6 +46,7 @@
 #define SMOOTH_FIGHTER(isOn)
 #define SMOOTH_MODEL(isOn)
 #define SMOOTH_PLACE(effect, fighter, age)
+#define SMOOTH_GROUP(x, y)
 #define SMOOTH_PART(packet, number, age)
 #define SMOOTH_POLY(number, age)
 #define SMOOTH_SPRITE(sprite, number, age)
@@ -62,6 +68,7 @@ void Smooth_Frame(int isCleared);
 void Smooth_DrawArena(void (*draw)(void), const SmoothArena *arena);
 void Smooth_Models(int isOn, int isEffect);
 void Smooth_Place(int effect, int fighter, int age);
+void Smooth_Group(int x, int y);
 /* Null for PACKET: the next packet of the library. */
 void Smooth_Part(void *packet, int number, int age);
 /* The next packet of the library. A sprite with no width or no height has none. */
@@ -76,6 +83,7 @@ void Smooth_Scene(void);
 #define SMOOTH_FIGHTER(isOn) Smooth_Models(isOn, 0)
 #define SMOOTH_MODEL(isOn) Smooth_Models(isOn, 1)
 #define SMOOTH_PLACE(effect, fighter, age) Smooth_Place(effect, fighter, age)
+#define SMOOTH_GROUP(x, y) Smooth_Group(x, y)
 #define SMOOTH_PART(packet, number, age) Smooth_Part(packet, number, age)
 #define SMOOTH_POLY(number, age) Smooth_Part((void *)0, number, age)
 #define SMOOTH_SPRITE(sprite, number, age) Smooth_Sprite(sprite, number, age, SMOOTH_IS_SPRITE)

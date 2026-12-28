@@ -213,6 +213,7 @@ compiled with no part of it.
 | The special training | `src/job/sm/800D71EC.c` | The portraits, the dragon and its shot |
 | The muscle training | `src/job/sm/800DB6F4.c` | The parts of the machine, the flames, the covers and the portraits |
 | The row of tanks, after the player selects a dragon and a phrase | `src/job/sm/800D49EC.c` | The tanks, their creatures and their bubbles |
+| The forest (2026-12-28) | `src/job/sm/800B5EDC.c` | The host, the wild dragon and the fade |
 
 **Why these scenes need more pixels.** Most parts move by one pixel or less in a step of the game. In a picture of 320 by
 240, a part that is halfway is then at the same pixel as before or after. So the program draws these scenes in a
@@ -228,6 +229,11 @@ again, with the exact places. The second one shows the picture halfway to the ne
 
 **The special training has finer edges.** The program draws its dragon and its shot as models. In the fine picture, their
 edges have 4 times the detail of the PS1. The battles do this only with a higher resolution ("The resolution", below).
+
+**A thing with parts that come and go.** The face of a host is one large sprite. The game draws the open or closed eyes and
+the mouth on it only in some pictures. A new part has no old place, so the eyes were 8 pixels away from the face in a halfway
+picture. `SMOOTH_GROUP(x, y)` gives the place of the full thing, and each part moves by the step of that place. `Portrait_Draw` has
+this mark, so it is ready for each scene that calls it.
 
 **The filters.** With the Sharp filter, the window shows all the pixels. The CRT and the Smooth filter make their look from
 the lines of the PS1. For them, the window makes a picture of 240 lines: each pixel is the mean of 16.
@@ -265,8 +271,13 @@ No picture was late: 6,591 of 6,591 pictures N and 6,586 of 6,586 halfway pictur
   pictures of the game, whole and halfway (US and JP, 4:3 and 21:9).
 - ThreadSanitizer found no race in the prologue (US), the row of tanks (US) and the muscle training (JP).
 - The PS1 build still matches: 8 images of each disc.
+- **The forest** (2026-12-28, the two discs, 4:3 and 21:9): in two slides of the host, its face moves by exactly 8 pixels from
+  each picture to the next one. In the second slide, the picture of the eyes starts on the way (pass 3,814 on US, 3,374 on JP).
+  With no `SMOOTH_GROUP`, the steps there are 16 and 0, and the test fails.
 
-**Not done.** The other scenes of the game, for example the town and the menus, have no marks. The pictures of an animated
+**Not done.** In the forest, the panel of the wild dragon goes out by 16 pixels in a step while the host comes in, and the panel
+has no mark. The first picture of a host that comes in has no picture before it, so its first half step stays. The other scenes of the
+game, for example the shops and the menus, have no marks ([`picture-pilots.md`](picture-pilots.md), "Step B0"). The pictures of an animated
 texture change 30 times a second.
 
 ## The resolution

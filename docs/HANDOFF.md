@@ -176,11 +176,13 @@ the result in the doc it belongs to.
 7. **Try a sharper picture, smooth slides and a separate renderer** (owner, 2026-12-27, for later sessions).
    [`picture-pilots.md`](picture-pilots.md) has the plans and the traps. Do one pilot in each session. The
    owner selects the first one. Pilot D is built for the battles (2026-12-27): the renderer draws from records, on its
-   own thread. The smooth scenes (the prologue, the two training games and the row of tanks) use the same
+   own thread. The smooth scenes (the prologue, the two training games, the row of tanks and the forest) use the same
    renderer. The other 2D scenes have no marks (`include/smooth.h`). Pilot A is built too, from 1x to 9x, on the CPU and on the graphics card.
    - The renderer on the graphics card is built (2026-12-27, [`frame-rate.md`](frame-rate.md), "The renderer on the graphics
      card"). To do: the owner plays with it, also with the CRT filter. A test on an AMD or an Intel card, and on Linux with
      a card, is not done. Then the owner can select the default resolution.
+   - Smooth slides (pilot B): the count of the parts (B0) and the forest (B1) are done (2026-12-28). Next is B2, the shops: their
+     text and their panels need `SMOOTH_GROUP`. The panel of the wild dragon in the forest needs it too. The owner looked at the forest (2026-12-28), and it is good.
    - Each trace doc has a "Not done" list. No trace doc compares JP.
    - The owner's account of the game (not measured): three large systems
      and some small ones. Combat is a 3D arena with rock-paper-scissors

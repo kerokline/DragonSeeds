@@ -8,6 +8,7 @@
 #include "gs_state.h"
 #include "overlay.h"
 #include "platform.h"
+#include "sort_log.h"
 #include "wide.h"
 #include "wide_field.h"
 #include "wide_select.h"
@@ -72,6 +73,7 @@ static void PassEnds(void)
 
 void Wide_Scene(void)
 {
+    SortLog_Scene(__builtin_return_address(0));
     sIsScene = 1;
     SetSides(1);
 }
@@ -92,6 +94,7 @@ void Wide_KeepField(void)
 void Wide_KeptScene(void)
 {
     Wide_Scene();
+    SortLog_Scene(__builtin_return_address(0));
     sIsKept = 1;
 }
 

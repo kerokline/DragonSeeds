@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The test of the smooth scenes: the prologue, the two training games and the row of tanks (docs/frame-rate.md).
+"""The test of the smooth scenes: the prologue, the two training games, the row of tanks and the forest (docs/frame-rate.md).
 
     python3 native/tests/smooth_scenes_test.py --version us --run prologue --program PROGRAM --disc CUE --out FOLDER
 
@@ -26,15 +26,41 @@ from smooth_test import read_bmp  # noqa: E402
 
 FINE = 4
 RATIOS = ("4:3", "21:9")
-# Each run: the input, and the player of its card (tools/native/card_make.py).
-RUNS = {"prologue": None, "training": 3, "breeding": 4}
+# Each run: the input, and the players of its cards (tools/native/card_make.py).
+RUNS = {"prologue": (), "training": (3,), "breeding": (4,), "forest": (8, 11)}
 # The passes with pictures. Each range is in one scene, and parts move in all of it.
 # In the last one of the training, the shot of the special training flies.
 PASSES = {
-    "us": {"prologue": (400, 1000, 1700, 3000), "training": (1660, 2130, 4066), "breeding": (2200, 2300)},
-    "jp": {"prologue": (400, 1000, 1700, 3000), "training": (1524, 1884, 3358), "breeding": (1960, 2200)},
+    "us": {"prologue": (400, 1000, 1700, 3000), "training": (1660, 2130, 4066), "breeding": (2200, 2300),
+           "forest": (722, 3809)},
+    "jp": {"prologue": (400, 1000, 1700, 3000), "training": (1524, 1884, 3358), "breeding": (1960, 2200),
+           "forest": (732, 3369)},
 }
 COUNT = 8           # the passes of each range
+# In the forest, the host comes in from the right by 16 pixels in a pass. In the last range, the picture of its eyes comes
+# in the middle of the way: it must move with the face.
+HOST_STEP = 16
+# The left edge of the host in the first picture of a range, in columns from the center of the picture.
+HOST_START = {"4:3": 120, "21:9": 120 + 54}     # the persons of the town have the places of 16:9 there
+HOST_EDGE = {"4:3": 160, "21:9": 160 + 54}
+FACE = 24, 88, 64, 96                           # its columns and lines, from the place of the host
+FACE_LEAST = 32                                 # the columns that must show. With fewer, many steps look the same
+
+
+def host_steps(shown, ratio):
+    """The step of the face of the host between two pictures, in fine pixels. It is the one with the smallest difference."""
+    steps = []
+    for i, (a, b) in enumerate(zip(shown, shown[1:])):
+        place = HOST_START[ratio] - i * HOST_STEP // 2
+        center = a.shape[1] // 2
+        left, right = center + (place + FACE[0]) * FINE, center + min(place + FACE[1], HOST_EDGE[ratio]) * FINE
+        if right - left < FACE_LEAST * FINE:
+            continue
+        rows = slice((16 + FACE[2]) * FINE, (16 + FACE[3]) * FINE)
+        face = a[rows, left:right].astype(int)
+        errors = {step: abs(face - b[rows, left - step:right - step]).mean() for step in range(0, 81, 4)}
+        steps.append(min(errors, key=errors.get))
+    return steps
 
 
 def frames(first):
@@ -61,12 +87,13 @@ def main():
 
     def play(ratio, smooth, first, *options, name=None):
         path = os.path.join(args.out, f"{ratio.replace(':', '-')}-{name or smooth}-{first}")
-        if RUNS[run] is not None:
+        for slot, player in enumerate(RUNS[run], 1):
             # The game writes to its card.
+            card = f"{path}.{slot}.mcd"
             subprocess.run([sys.executable, os.path.join(ROOT, "tools", "native", "card_make.py"), "--version", args.version,
-                            "--player", str(RUNS[run]), os.path.abspath(path + ".mcd")], check=True,
+                            "--player", str(player), os.path.abspath(card)], check=True,
                             cwd=ROOT, stdout=subprocess.DEVNULL)
-            options += "--card1", path + ".mcd"
+            options += f"--card{slot}", card
         program("--data", os.path.join(home, "cache", args.version, "data"), "--ratio", ratio, "--smooth-battles", smooth,
                 "--input", os.path.join(ROOT, "native", "tests", f"{run}-{args.version}.txt"),
                 "--picture", path + ".bmp", "--picture-passes", f"{first}-{first + COUNT - 1}/1" if first != "all" else "1-1/1", *options)
@@ -113,6 +140,9 @@ def main():
             steps = [abs(a - b).mean() for a, b in zip(shown, shown[1:])]
             new = sum(step > 0 for step in steps)
             check(f"the pictures from {first} move", new >= len(steps) * 3 // 4, f"{new} of {len(steps)}")
+            if run == "forest":
+                host = host_steps(shown, ratio)
+                check(f"the host from {first} moves by 8 pixels in each picture", len(host) == 2 * COUNT - 3 and set(host) == {HOST_STEP * FINE // 2}, f"{host}")
             # A halfway picture that does not move, or that moves too far, makes one of the two steps larger. The
             # median drops a step with a new picture of an animated texture: that has no halfway picture.
             odd, even = np.median(steps[0::2]), np.median(steps[1::2])

@@ -508,6 +508,12 @@ static void MixBarEnds(void)
     }
 }
 
+/* WORD is the place of a corner. */
+static unsigned int MoveWord(unsigned int word, int x, int y)
+{
+    return ((word >> 16) + (unsigned int)y) << 16 | ((word + (unsigned int)x) & 0xFFFF);
+}
+
 /* The packets of the library for a sprite and for a box start with the word of the mode. */
 static int IsRectangle(const RecordPart *part)
 {
@@ -565,6 +571,48 @@ static void MoveRectangle(const RecordPart *part, const RecordPart *before, unsi
     }
 }
 
+/*
+ * PART belongs to a thing (SMOOTH_GROUP). Put in OUT the same part at its place in the picture before: it moved as the
+ * thing did, also if that picture does not have this part. OWN is the part there, or null. The color of a sprite starts
+ * from that of OWN. The result is 0 if the thing is new or its step is large.
+ */
+static int GroupBefore(const RecordPart *part, const RecordPart *own, RecordPart *out)
+{
+    unsigned int code = part->words[1] >> 24;
+    int i, x, y, at, corner;
+
+    for (i = 0; i < sBefore->partCount && IsSameKind(); i++) {
+        const RecordPart *other = &sBefore->parts[i];
+
+        if (other->isGroup && other->effect == part->effect && other->fighter == part->fighter) {
+            break;
+        }
+    }
+    if (i == sBefore->partCount || !IsSameKind()) {
+        return 0;
+    }
+    x = sBefore->parts[i].groupX - part->groupX;
+    y = sBefore->parts[i].groupY - part->groupY;
+    if (abs(x) > SPRITE_MAX || abs(y) > SPRITE_MAX) {
+        return 0;
+    }
+    *out = *part;
+    if (IsRectangle(part)) {
+        out->words[3] = MoveWord(part->words[3], x, y);
+        if (own != NULL && IsRectangle(own) && own->words[2] >> 24 == part->words[2] >> 24) {
+            out->words[2] = own->words[2];
+        }
+        return 1;
+    }
+    for (corner = 0, at = 2; corner < (code & 8 ? 4 : 3); corner++) {
+        out->words[at] = MoveWord(part->words[at], x, y);
+        out->corner[corner][0] += x;
+        out->corner[corner][1] += y;
+        at += 1 + (code & 4 ? 1 : 0) + (code & 0x10 ? 1 : 0);
+    }
+    return 1;
+}
+
 /* The picture on a part is that of the picture N. */
 static void MoveParts(void)
 {
@@ -577,7 +625,11 @@ static void MoveParts(void)
         unsigned int *packet = part->node < 0 ? none : sNodes[part->node];
         unsigned int code = part->words[1] >> 24;
         int at = 1;
+        RecordPart moved;
 
+        if (part->isGroup) {
+            before = GroupBefore(part, before, &moved) ? &moved : NULL;
+        }
         if (sNow->isScene && (before == NULL || IsRectangle(before) != IsRectangle(part))) {
             before = part; /* with no movement, but at its exact place */
         }
