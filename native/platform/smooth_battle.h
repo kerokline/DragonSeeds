@@ -29,6 +29,12 @@
    null. */
 void Smooth_Start(int hasThread, int hasBetween, int scale, const GpuFineDrawer *drawer);
 
+/* For the log of the parts (sort_log.c): the mark of the packet that the library makes now. */
+typedef enum { SMOOTH_MARK_NONE, SMOOTH_MARK_PART, SMOOTH_MARK_PANEL } SmoothMark;
+SmoothMark Smooth_NextMark(void);
+/* 1 if the picture that the game draws now has a record: a battle, or a scene with SMOOTH_SCENE. */
+int Smooth_HasRecord(void);
+
 /* The scale of a scene is at least this with HAS_BETWEEN. Its parts move by less than a pixel of the PS1. */
 #define SMOOTH_SCENE_SCALE 4
 

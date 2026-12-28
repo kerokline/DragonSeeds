@@ -182,7 +182,8 @@ the result in the doc it belongs to.
      card"). To do: the owner plays with it, also with the CRT filter. A test on an AMD or an Intel card, and on Linux with
      a card, is not done. Then the owner can select the default resolution.
    - Smooth slides (pilot B) are built for all scenes of the town, the new game and the card panels (2026-12-28). The owner
-     looked at the forest, and it is good. To do: the owner looks at the other scenes.
+     looked at the forest and at the other scenes, and they are good. [`smooth-catalog.md`](smooth-catalog.md) is the checklist of what is
+     left: three parts that slide, and then the fades and the pulses.
    - Each trace doc has a "Not done" list. No trace doc compares JP.
    - The owner's account of the game (not measured): three large systems
      and some small ones. Combat is a 3D arena with rock-paper-scissors

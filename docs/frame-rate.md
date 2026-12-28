@@ -203,7 +203,8 @@ The plan for the other 2D scenes is in [`picture-pilots.md`](picture-pilots.md),
 ## The smooth scenes
 
 Status: a trial (2026-12-27), off by default. It is a part of the smooth battles, and it uses the same option and the
-same setting. The owner did not look at it yet. The renderer draws these scenes from the records, as for the battles
+same setting. The owner looked at the test build with the scenes of the
+town (2026-12-28), and it is good. [`smooth-catalog.md`](smooth-catalog.md) lists what has no marks yet. The renderer draws these scenes from the records, as for the battles
 ("The record and the renderer", above). Only the GPU of the renderer has the fine picture. The GPU of the game is
 compiled with no part of it.
 

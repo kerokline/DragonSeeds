@@ -55,6 +55,7 @@ typedef struct {
     const void *caller; /* the place in the code after the call */
     int x, y, w, h;     /* on the screen. For G, W and H are to the last corner */
     unsigned int texture; /* its place in the VRAM, or 0 */
+    unsigned int color;   /* blue, green and red. For G, the color of the first corner */
 } GsSortedPart;
 
 /* A function that gets each part that is not hidden (sort_log.c). Null removes it. */

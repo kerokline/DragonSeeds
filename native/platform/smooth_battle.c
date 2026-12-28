@@ -255,6 +255,19 @@ static void PacketComes(void)
     part->groupY = sSlideY;
 }
 
+SmoothMark Smooth_NextMark(void)
+{
+    if (!IsOn() || sNow->partCount == 0 || sPartPackets[sNow->partCount - 1] != (const void *)GsOUT_PACKET_P) {
+        return SMOOTH_MARK_NONE;
+    }
+    return sNow->parts[sNow->partCount - 1].isSlide ? SMOOTH_MARK_PANEL : SMOOTH_MARK_PART;
+}
+
+int Smooth_HasRecord(void)
+{
+    return IsOn();
+}
+
 void Smooth_Box(int number, int age)
 {
     if (IsOn()) {

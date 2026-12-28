@@ -185,8 +185,8 @@ The battles keep their marks. The frame record of pilot D holds the names too.
 Record the names in the saved runs of the scenes, and draw nothing new. Report for each scene the pairs, the parts with no
 pair, the objects that are drawn many times, and the large steps, with the line of each call. This shows which scenes need marks. The limit for a large step comes from this report.
 
-**The result** (2026-12-28, 14 runs on each disc). `tools/native/slide_report.py` plays the runs with `--sort-log` and prints
-the full tables. "Paired" is an object that the game draws one time in the two pictures. "Shared" is an object that it
+**The result** (2026-12-28, 14 runs on each disc), before the marks of the town. The tool now has other columns, and
+[`smooth-catalog.md`](smooth-catalog.md) has what is left. `tools/native/slide_report.py` made these rows. "Paired" is an object that the game draws one time in the two pictures. "Shared" is an object that it
 draws more than one time, or one on the stack. These rows are of the US disc:
 
 | Scene | Pictures | Paired parts that move | Shared parts that move | What moves |
