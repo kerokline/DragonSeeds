@@ -29,6 +29,7 @@ extern unsigned short gGpuVram[GPU_VRAM_HEIGHT][GPU_VRAM_WIDTH];
  */
 #define GPU_AREA_LEFT 0x80000u
 #define GPU_PICTURE_WIDTH 320
+#define GPU_PICTURE_HEIGHT 240
 #define GPU_SIDE_MAX 120
 extern unsigned short gGpuSides[GPU_VRAM_HEIGHT][2 * GPU_SIDE_MAX];
 
@@ -48,6 +49,7 @@ void Gpu_ShowKeptSides(int isOn);
 /* Give the kept sides other pixels, in the form of gGpuSides, with COLUMNS at each side. */
 #define GPU_KEPT_LINES 240
 void Gpu_SetKeptSides(unsigned short pixels[GPU_KEPT_LINES][2 * GPU_SIDE_MAX], int columns);
+void Gpu_GetKeptSides(unsigned short pixels[GPU_KEPT_LINES][2 * GPU_SIDE_MAX]);
 
 /* The part of the VRAM that the screen shows, and the shape of the picture. */
 typedef struct {
@@ -74,16 +76,47 @@ int Gpu_Sides(void);
 
 /*
  * Mix a column of HEIGHT drawn pixels with the column FROM: PART is the part of FROM, from 0 to 1. The places
- * are those of a drawing command. smooth_battle.c draws the end of a bar at a part of a column with it.
+ * are those of a drawing command. renderer.c draws the end of a bar at a part of a column with it.
  */
 void Gpu_MixColumn(int x, int y, int height, int from, double part);
 
+/* All settings of the GPU. gGpuVram, gGpuSides and the kept sides have the pixels. */
+typedef struct {
+    unsigned int mode, textureWindow, areaStart, areaEnd, offset, mask;
+    GpuDisplay display;
+    int sides, keptSides, showsKept;
+} GpuSettings;
+
+/* The renderer (renderer.h) has a GPU of its own, and it starts from the settings of the one of the game. */
+void Gpu_GetSettings(GpuSettings *settings);
+void Gpu_SetSettings(const GpuSettings *settings);
+
 /*
- * Keep all of the GPU, with the VRAM and the sides, and put it back later. Between the two calls,
- * the listener sees no word. smooth_battle.c draws a picture then that the game does not know.
+ * The fine picture: GPU_FINE pixels for each pixel of the PS1, in the two directions. After Gpu_StartFine, all drawing
+ * commands draw in gGpuFine and not in the VRAM. The picture has 240 lines of the VRAM, from LINE. Its columns are
+ * those of the left side (GPU_SIDE_MAX), of the picture and of the right side.
+ *
+ * The place in a command can then have a part of a pixel, in 1/32. The PS1 uses only 11 bits of each number, and the
+ * other 5 are copies of the sign. Gpu_FinePlace changes these 5 bits, so a usual place has no part.
+ * renderer.c moves the parts of a scene by less than a pixel with it.
+ *
+ * Only the GPU of the renderer has it (GPU_HAS_FINE_PICTURE, in CMakeLists.txt). The GPU of the game has no Gpu_StartFine.
  */
-void Gpu_Save(void);
-void Gpu_PutBack(void);
+#define GPU_FINE 4
+#define GPU_FINE_COLUMNS ((GPU_PICTURE_WIDTH + 2 * GPU_SIDE_MAX) * GPU_FINE)
+#define GPU_FINE_LINES (GPU_PICTURE_HEIGHT * GPU_FINE)
+extern unsigned short gGpuFine[GPU_FINE_LINES][GPU_FINE_COLUMNS];
+void Gpu_StartFine(int line);
+void Gpu_EndFine(void);
+unsigned int Gpu_FinePlace(double x, double y);
+
+/*
+ * The GPU draws the fine picture in bands, at Gpu_EndFine. RUNNER can run the bands on some threads: it calls WORK one
+ * time for each number below COUNT, and it returns after the last call. With no runner, this thread runs all bands.
+ */
+typedef void (*GpuRunner)(void (*work)(int number), int count);
+void Gpu_SetRunner(GpuRunner runner);
+void Gpu_Run(void (*work)(int number), int count);
 
 const GpuDisplay *Gpu_GetDisplay(void);
 

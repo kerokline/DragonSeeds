@@ -175,7 +175,9 @@ the result in the doc it belongs to.
      ([`forest.md`](forest.md)).
 7. **Try a sharper picture, smooth slides and a separate renderer** (owner, 2026-12-27, for later sessions).
    [`picture-pilots.md`](picture-pilots.md) has the plans and the traps. Do one pilot in each session. The
-   owner selects the first one. The plan proposes the host of the forest at 60 pictures a second.
+   owner selects the first one. Pilot D is built for the battles (2026-12-27): the renderer draws from records, on its
+   own thread. The smooth scenes (the prologue, the two training games and the row of tanks) use the same
+   renderer. The other 2D scenes have no marks (`include/smooth.h`).
    - Each trace doc has a "Not done" list. No trace doc compares JP.
    - The owner's account of the game (not measured): three large systems
      and some small ones. Combat is a 3D arena with rock-paper-scissors

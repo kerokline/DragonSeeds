@@ -13,7 +13,7 @@
 
 #if defined(__GNUC__)
 #define PLATFORM_NORETURN __attribute__((noreturn))
-#define PLATFORM_FORMAT(text, first) __attribute__((format(printf, text, first)))
+#define PLATFORM_FORMAT(text, first) __attribute__((format(__printf__, text, first)))
 #else
 #define PLATFORM_NORETURN
 #define PLATFORM_FORMAT(text, first)
@@ -50,6 +50,11 @@ void *Ps1_FindAddress(unsigned int address);
 /* The PS1 address of a place in that memory, or 0 if the place is not there. */
 unsigned int Ps1_AddressOf(const void *place);
 
+/* All bytes of the RAM where the game loads files, 0x8010B000 to 0x801FFFFF (ps1_addr.c). */
+#define PS1_RAM_BYTES 0xF5000
+void Ps1_GetRam(unsigned char bytes[PS1_RAM_BYTES]);
+void Ps1_SetRam(const unsigned char bytes[PS1_RAM_BYTES]);
+
 /* Give the memory PLACE to one more PS1 address. Only Ps1_MapAddress uses it. */
 void Ps1_SetPlace(unsigned int address, void *place);
 
@@ -62,8 +67,8 @@ void Ps1_SetPlace(unsigned int address, void *place);
    PS1_LINK_END and for a number that Ps1_LinkOf did not give. */
 void *Ps1_LinkTarget(unsigned int link);
 
-/* The next new number, and a return to it: the numbers from NEXT on have no place then. smooth_battle.c
-   uses the two for packets that the game does not know. */
+/* The next new number, and a return to it: the numbers from NEXT on have no place then. renderer.c
+   uses the two for the packets of one picture. */
 unsigned int Ps1_NextLink(void);
 void Ps1_ForgetLinks(unsigned int next);
 

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "exe.h"
+#include "smooth.h"
 
 /* One source file of the game: the flying object of the special training. The
  * functions are in the order of the source file, which is the order on JP. On
@@ -57,6 +58,7 @@ s32 Shot_Update(void *ot, u16 shift, s32 hold) {
         return 0;
     }
     GsSetRefView2(&gShotView);
+    SMOOTH_FIGHTER(1);
     obj = gShotObjs;
     for (i = 0; i < gShotObjCount; obj++, i++) {
         if (gShotFramesLeft == 0) {
@@ -67,6 +69,7 @@ s32 Shot_Update(void *ot, u16 shift, s32 hold) {
         GsSetLsMatrix(&m);
         GsSortObject4(obj, ot, 14 - shift, PS1_ADDR(0x1F800000));
     }
+    SMOOTH_FIGHTER(0);
 #ifdef VERSION_JP
     gShotPathFrame++;
     if (gShotFramesLeft != 0) {

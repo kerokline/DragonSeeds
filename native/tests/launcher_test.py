@@ -295,7 +295,7 @@ def page_tests(t, version):
         key Return
         see Light trail
         press Back
-        press Battles at 60 pictures a second (trial)
+        press Show 60 pictures a second (trial)
         press Use only whole multiples of the picture
         press Rules
         press Use the recommended rules""")
