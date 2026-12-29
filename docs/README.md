@@ -44,6 +44,7 @@
 | [`save.md`](save.md) | The save scene, the card file and its checksum. |
 | [`battle.md`](battle.md) | The battle in `JOB/VS.X`: the frame, the fighter values, the turn and damage rules. |
 | [`battle-systems.md`](battle-systems.md) | The battle phases, the commands, the CPU, the camera and loading. |
+| [`evolved-combat.md`](evolved-combat.md) | A design, not built: the stats of a CPU dragon change its choices. |
 | [`vs-split.md`](vs-split.md) | Proof that `JOB/VS.X` `0x8009FCE0` is one function, and its 27 effect blocks. |
 | [`two-player.md`](two-player.md) | `JOB/CM.X`, `JOB/TM.X` and `JOB/VM.X`: team battle, trade and wager battle. |
 | [`widescreen.md`](widescreen.md) | The wide picture of the native build: the sizes, how it works, and its check. |

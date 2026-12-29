@@ -108,3 +108,16 @@ and the self-test of the text codec in `checks`.
   [`picture-pilots.md`](picture-pilots.md). Its part "The graphics card" has the two levels.
 - **Source:** the owner's question about a larger picture, 2026-12-27.
 - **Look again:** if 2x is too slow on the CPU, or if the owner wants more than 2x.
+
+### Evolved combat: a CPU that fights to its strengths
+
+- **Idea:** a new rule, off by default, where the stats of a CPU dragon change its choices.
+  A physical dragon comes near, a special dragon stays back, and a dragon with no ATTACKS
+  left comes near. The design, with worked odds, is in [`evolved-combat.md`](evolved-combat.md).
+- **Value:** the dragon of the opponent tells the player what to expect, so the player can
+  plan. Now the stats do not change the choices.
+- **Cost:** medium (**guess**). Two small steps in the game C behind a seam, a switch and a
+  test. The balance is most of the work.
+- **Depends on:** the decisions at the end of the design.
+- **Source:** the owner, 2026-12-29. **On hold (owner, 2026-12-29):** keep the design, build nothing now.
+- **Look again:** when the owner decides them.

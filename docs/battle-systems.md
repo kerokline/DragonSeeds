@@ -279,8 +279,82 @@ delay. The loop starts with player 2 when player 1 has less HP (raw HP,
    the clock is below 900.
 
 So the CPU reads the commands of the other player before it picks, in
-moods 1 to 3. **inferred**: this makes a harder opponent when it is
-behind or late in the fight.
+moods 1 to 3. In mood 0 it does not.
+
+### The moods in practice
+
+Read 2026-12-29 in the matched C (`src/job/vs/800BA3B4.c`, `800BAF20.c`,
+`800BB920.c`, `800BBC78.c`, `800BEA9C.c`), and measured in the tables of the
+retail `JOB/VS.X` of the two discs with a scratch script. All the AI tables
+are the same on US and JP. Nothing here is checked in an emulator.
+
+| Mood | Name on the wiki | When (mode 1 to 3) | Evasion |
+|---|---|---|---|
+| 0 | Normal | No other case | The usual test |
+| 1 | Trying hard | Behind by `gAiBehindGaps`, or HP below `gAiLowHpLimits`, or the random change of step 5, or three turns of mood 2 in a row (`gFighterStatus[p].unk1C`) | The other fighter cannot evade. Its own chance is about double |
+| 2 | Easing off | Ahead by `gAiAheadGaps`, and no case of mood 1 | It cannot evade. The chance of the other fighter is about double |
+| 3 | (first battle only) | Mode 0, clock below 900 | That of mood 1. `gAiMood` stays 1, and 3 is only the row of `gAiCounterWeights` |
+
+- **inferred**: mood 1 is a harder fight and mood 2 an easier one. The
+  evidence is the evasion rule and the answers. When both have ATTACKS, the
+  CPU reflects a special at middle and far range in 44% and 54% of the
+  picks in mood 1, and in 10% in mood 2.
+- The random change of step 5 is tested each time that `Ai_PickCommands`
+  runs in mood 0 with both commands of the player entered. That is one time
+  when the CPU has picked both commands already, and two or more times when
+  it has not.
+- The clock is `gBattleState[0]`. It starts at 3600, and only
+  `Battle_PlayRound` counts it down, by 1 each frame. The screen shows it
+  divided by 30, as minutes and seconds (`800C1594.c`): 3600 is 2:00.
+- Outside mode 0, no choice of the CPU reads the clock.
+
+### The levels
+
+`gAiSettings[0]` = `gOpponentAiLevels[gBattleCtx[2]][gBattleCtx[3]]`:
+
+| Battle | Level |
+|---|---|
+| Baby (division 3), ranks E to A | 3, 3, 4, 4, 4 |
+| Junior (2), ranks E to A | 3, 4, 4, 5, 5 |
+| Fighter (1), ranks E to A | 4, 5, 5, 5, 5 |
+| WDC (0), ranks E to A | 5, 5, 5, 6, 7 |
+| Wager opponents 0, 1, 2 (row 4) | 3, 4, 5 |
+| Virtual battle (row 4, column 3) | 5 |
+| First battle, demo, two players (row 4, column 4) | 5 |
+
+No battle uses levels 0 to 2. The names of the divisions and ranks are
+those of [`tournament.md`](tournament.md). The limits, in points of HP
+percent (the chance is out of 256):
+
+| Level | Behind by | HP below | Ahead by | Chance of mood 1 | When the HP of the player is above |
+|---|---|---|---|---|---|
+| 3 | 30 | none | 10 | 0 | - |
+| 4 | 25 | none | 15 | 0 | - |
+| 5 | 25 | 5 | 20 | 8 | 30 |
+| 6 | 20 | 5 | 25 | 8 | 20 |
+| 7 | 20 | 10 | 35 | 16 | 20 |
+
+The level does not change the weights of the commands.
+
+### The weights of mood 0
+
+The last command with a weight in a row takes all that is left of 1024. The
+average of the five personalities, in percent:
+
+| Range | ATTACKS left | Forward | Back | Attack | Special | Reflect | Wait |
+|---|---|---|---|---|---|---|---|
+| Near | Both | 3 | 35 | 43 | 12 | 6 | 0 |
+| Near | Not the CPU | 6 | 28 | 56 | 0 | 10 | 0 |
+| Middle | Both | 19 | 10 | 15 | 28 | 27 | 2 |
+| Middle | Not the CPU | 34 | 5 | 27 | 0 | 30 | 4 |
+| Far | Both | 24 | 0 | 0 | 28 | 36 | 12 |
+| Far | Not the CPU | 39 | 8 | 0 | 0 | 39 | 13 |
+
+- `gAiCommandWeights` has six personalities. `Battle_Init` picks 0 to 4, so
+  the sixth is not used.
+- **The stats of a dragon do not change its choices.** `Ai_PickCommands`
+  reads the HP and the ATTACKS left, and no power, evasion, reflector or
+  type.
 
 ## Phase 5: the round
 
