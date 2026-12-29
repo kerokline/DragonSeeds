@@ -777,22 +777,27 @@ add_test(NAME renderer-border COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/te
   --nm "${CMAKE_NM}" $<TARGET_OBJECTS:renderer> $<TARGET_OBJECTS:renderer_arena_us> $<TARGET_OBJECTS:renderer_arena_jp>
   COMMAND_EXPAND_LISTS)
 
+# The tests below write to a folder of their own. run_test.py deletes that folder if the test passes.
+# To keep it, set DS_KEEP_TEST_OUTPUT=1.
+set(RUN_TEST "${Python3_EXECUTABLE}" "${ROOT}/native/tests/run_test.py")
+add_test(NAME run-test COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/run_test_test.py")
+
 # The test of the compare of the game objects (tools/native/state.py). It makes its own state
 # files, so it needs no disc and no record.
 foreach(disc IN LISTS GAME_DISCS)
-  add_test(NAME ${disc}-state-compare COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/state_test.py"
+  add_test(NAME ${disc}-state-compare COMMAND ${RUN_TEST} "${ROOT}/native/tests/state_test.py"
     --version ${disc} --cpp "\"${CMAKE_C_COMPILER}\" -E" --out "${CMAKE_BINARY_DIR}/state-test-${disc}")
 endforeach()
 
 # The test of the compare of the picture and the sound (tools/native/media.py). It makes its own
 # files, so it needs no disc. With no numpy, CTest skips it.
-add_test(NAME media-compare COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/media_test.py"
+add_test(NAME media-compare COMMAND ${RUN_TEST} "${ROOT}/native/tests/media_test.py"
   --out "${CMAKE_BINARY_DIR}/media-test")
 set_tests_properties(media-compare PROPERTIES SKIP_RETURN_CODE 77)
 
 # The test of file names with letters of other languages. It makes its own disc.
 foreach(disc IN LISTS GAME_DISCS)
-  add_test(NAME ${disc}-paths COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/path_test.py"
+  add_test(NAME ${disc}-paths COMMAND ${RUN_TEST} "${ROOT}/native/tests/path_test.py"
     --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --card-test "$<TARGET_FILE:card-test>"
     --out "${CMAKE_BINARY_DIR}/path-test-${disc}")
 endforeach()
@@ -802,11 +807,11 @@ endforeach()
 # the program with those of nativedata.py.
 foreach(disc IN LISTS GAME_DISCS)
   set(test "${ROOT}/native/tests/prepare_test.py" --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>")
-  add_test(NAME ${disc}-prepare-stop COMMAND "${Python3_EXECUTABLE}" ${test}
+  add_test(NAME ${disc}-prepare-stop COMMAND ${RUN_TEST} ${test}
     --out "${CMAKE_BINARY_DIR}/prepare-stop-${disc}")
   string(TOUPPER "DISC_${disc}" cue)
   if(${cue})
-    add_test(NAME ${disc}-prepare COMMAND "${Python3_EXECUTABLE}" ${test} --disc "${${cue}}"
+    add_test(NAME ${disc}-prepare COMMAND ${RUN_TEST} ${test} --disc "${${cue}}"
       --cpp "\"${CMAKE_C_COMPILER}\" -E" --out "${CMAKE_BINARY_DIR}/prepare-${disc}")
   else()
     message(STATUS "No test ${disc}-prepare: it needs -D${cue}=<file>")
@@ -818,7 +823,7 @@ endforeach()
 foreach(disc IN LISTS GAME_DISCS)
   string(TOUPPER "DISC_${disc}" cue)
   if(${cue})
-    add_test(NAME ${disc}-saves COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/save_test.py"
+    add_test(NAME ${disc}-saves COMMAND ${RUN_TEST} "${ROOT}/native/tests/save_test.py"
       --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
       --out "${CMAKE_BINARY_DIR}/saves-${disc}")
   else()
@@ -830,10 +835,10 @@ endforeach()
 # needs the disc of the player: it prepares the game data and starts the game from the launcher.
 foreach(disc IN LISTS GAME_DISCS)
   set(test "${ROOT}/native/tests/launcher_test.py" --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>")
-  add_test(NAME ${disc}-launcher COMMAND "${Python3_EXECUTABLE}" ${test} --out "${CMAKE_BINARY_DIR}/launcher-${disc}")
+  add_test(NAME ${disc}-launcher COMMAND ${RUN_TEST} ${test} --out "${CMAKE_BINARY_DIR}/launcher-${disc}")
   string(TOUPPER "DISC_${disc}" cue)
   if(${cue})
-    add_test(NAME ${disc}-launcher-game COMMAND "${Python3_EXECUTABLE}" ${test} --disc "${${cue}}"
+    add_test(NAME ${disc}-launcher-game COMMAND ${RUN_TEST} ${test} --disc "${${cue}}"
       --out "${CMAKE_BINARY_DIR}/launcher-game-${disc}")
   else()
     message(STATUS "No test ${disc}-launcher-game: it needs -D${cue}=<file>")
@@ -842,7 +847,7 @@ endforeach()
 
 # The change of the language in the launcher needs the two discs.
 if(DISC_US AND DISC_JP)
-  add_test(NAME launcher-languages COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/launcher_test.py" --version us
+  add_test(NAME launcher-languages COMMAND ${RUN_TEST} "${ROOT}/native/tests/launcher_test.py" --version us
     --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${DISC_US}" --other-disc "${DISC_JP}"
     --out "${CMAKE_BINARY_DIR}/launcher-languages")
 endif()
@@ -854,11 +859,11 @@ foreach(disc IN LISTS GAME_DISCS)
   if(${cue})
     set(test "${ROOT}/native/tests/rules_test.py" --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>"
       --disc "${${cue}}" --cpp "\"${CMAKE_C_COMPILER}\" -E")
-    add_test(NAME ${disc}-rules COMMAND "${Python3_EXECUTABLE}" ${test} --out "${CMAKE_BINARY_DIR}/rules-${disc}")
-    add_test(NAME ${disc}-rules-dragons COMMAND "${Python3_EXECUTABLE}" ${test} --dragons
+    add_test(NAME ${disc}-rules COMMAND ${RUN_TEST} ${test} --out "${CMAKE_BINARY_DIR}/rules-${disc}")
+    add_test(NAME ${disc}-rules-dragons COMMAND ${RUN_TEST} ${test} --dragons
       --out "${CMAKE_BINARY_DIR}/rules-dragons-${disc}")
     if(disc STREQUAL "jp")
-      add_test(NAME jp-rules-ending COMMAND "${Python3_EXECUTABLE}" ${test} --ending
+      add_test(NAME jp-rules-ending COMMAND ${RUN_TEST} ${test} --ending
         --out "${CMAKE_BINARY_DIR}/rules-ending-jp")
     endif()
   else()
@@ -871,7 +876,7 @@ endforeach()
 foreach(disc IN LISTS GAME_DISCS)
   string(TOUPPER "DISC_${disc}" cue)
   if(${cue})
-    add_test(NAME ${disc}-wide COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/wide_test.py" --version ${disc}
+    add_test(NAME ${disc}-wide COMMAND ${RUN_TEST} "${ROOT}/native/tests/wide_test.py" --version ${disc}
       --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/wide-${disc}")
     # The scenes of the town. 21:9 has the places of 16:9 there, so only the shops play all ratios.
     foreach(input shops shops-poor breeding nursery biobank training tournament bets forest home lab)
@@ -879,7 +884,7 @@ foreach(disc IN LISTS GAME_DISCS)
       if(input STREQUAL "shops")
         set(ratios)
       endif()
-      add_test(NAME ${disc}-wide-${input} COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/wide_shops_test.py"
+      add_test(NAME ${disc}-wide-${input} COMMAND ${RUN_TEST} "${ROOT}/native/tests/wide_shops_test.py"
         --input ${input} ${ratios} --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
         --out "${CMAKE_BINARY_DIR}/wide-${input}-${disc}")
     endforeach()
@@ -893,22 +898,22 @@ endforeach()
 foreach(disc IN LISTS GAME_DISCS)
   string(TOUPPER "DISC_${disc}" cue)
   if(${cue})
-    add_test(NAME ${disc}-smooth COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/smooth_test.py" --version ${disc}
+    add_test(NAME ${disc}-smooth COMMAND ${RUN_TEST} "${ROOT}/native/tests/smooth_test.py" --version ${disc}
       --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/smooth-${disc}")
     foreach(run demo prologue)
-      add_test(NAME ${disc}-double-speed-${run} COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/double_speed_test.py"
+      add_test(NAME ${disc}-double-speed-${run} COMMAND ${RUN_TEST} "${ROOT}/native/tests/double_speed_test.py"
         --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
         --out "${CMAKE_BINARY_DIR}/double-speed-${run}-${disc}" --cpp "\"${CMAKE_C_COMPILER}\" -E")
     endforeach()
     foreach(run prologue training breeding forest shops home lab wager)
-      add_test(NAME ${disc}-smooth-${run} COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/smooth_scenes_test.py"
+      add_test(NAME ${disc}-smooth-${run} COMMAND ${RUN_TEST} "${ROOT}/native/tests/smooth_scenes_test.py"
         --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
         --out "${CMAKE_BINARY_DIR}/smooth-${run}-${disc}")
     endforeach()
-    add_test(NAME ${disc}-resolution COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/resolution_test.py" --version ${disc}
+    add_test(NAME ${disc}-resolution COMMAND ${RUN_TEST} "${ROOT}/native/tests/resolution_test.py" --version ${disc}
       --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/resolution-${disc}")
     foreach(scene IN ITEMS demo evade tanks)
-      add_test(NAME ${disc}-graphics-${scene} COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/graphics_test.py"
+      add_test(NAME ${disc}-graphics-${scene} COMMAND ${RUN_TEST} "${ROOT}/native/tests/graphics_test.py"
         --version ${disc} --scene ${scene} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
         --out "${CMAKE_BINARY_DIR}/graphics-${scene}-${disc}")
       set_property(TEST ${disc}-graphics-${scene} PROPERTY SKIP_RETURN_CODE 77) # a computer with no graphics card

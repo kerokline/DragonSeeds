@@ -44,6 +44,8 @@ jobs:
       - run: python tools/native/textcodec.py selftest
       # The tests of the matching tools, on invented code words. They need no disc and no compiler.
       - run: python tools/match/match_test.py
+      # The tests of the script that removes worktrees, on a repo of their own.
+      - run: python tools/clean_worktrees_test.py
       - run: python -m py_compile tools/*.py
       - run: python tools/disc.py --help
       - run: python native/tests/wdc_names_test.py
