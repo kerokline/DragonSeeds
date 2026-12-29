@@ -71,6 +71,9 @@ A match that you do not win ends the tournament.
 
 ## How the opponents are made
 
+The division and the rank also set the level of the CPU
+([The level of the opponent](battle.html#the-level-of-the-opponent)).
+
 The game makes a new opponent for each match. The opponent comes from a
 table row for the division, the rank and the match number.
 

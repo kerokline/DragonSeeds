@@ -12,7 +12,7 @@ addresses and the evidence.*
 
 This page shows the rules of a battle. They come from the game's code on
 the North American disc, not from play. They are not checked in an
-emulator or on the Japanese disc. The battle code is in the overlay
+emulator. Only the tables of the CPU are also checked on the Japanese disc. The battle code is in the overlay
 `VS.X` ([The JOB overlays](overlays.html)).
 
 ## How a battle starts
@@ -76,9 +76,9 @@ At the near distance, the game first makes an evasion test:
 3. When the target also makes a physical attack, it cannot evade.
 4. When the target evades, the attacker loses 5 points of bonus.
 
-The value that the CPU uses as its mood (see "The CPU") also changes this
-test. In some moods the test is skipped. In others the random number is
-halved, so evasion is easier. What this means in play is not known.
+The mood of the CPU also changes this test (see "The three moods"). In some
+moods there is no test, and the attack cannot be evaded. In others the
+random number is halved, so evasion is easier.
 
 Then the game calculates the damage:
 
@@ -154,8 +154,8 @@ Each fighter has a bonus from -50 to +50. It starts at 0. Each point adds
   round, the fighter with more HP wins. With the same HP, the battle is
   a draw.
 
-The clock starts at 3600. Where it counts down is not read yet, so its
-unit is not known.
+The clock starts at 2:00. It counts down only while the rounds play. It does
+not count down while you enter commands.
 
 After the battle, the game gives the result and the HP of both fighters
 to the mode that started it. It also gives three counts of fighter 1.
@@ -200,32 +200,137 @@ is inferred and not checked.
 
 ## How the CPU picks commands
 
-A CPU player waits 30 frames before it picks. It usually waits until the
-other player has entered both commands.
+*Read on 2026-12-29 in the matched code
+([`800BAF20.c`](https://github.com/kerokline/DragonSeeds/blob/main/src/job/vs/800BAF20.c),
+[`800BA3B4.c`](https://github.com/kerokline/DragonSeeds/blob/main/src/job/vs/800BA3B4.c),
+[`800BEA9C.c`](https://github.com/kerokline/DragonSeeds/blob/main/src/job/vs/800BEA9C.c))
+and in the tables of the two discs. The tables of the CPU are the same on
+the two discs. The rules are not checked in play.*
 
-1. The CPU calculates the HP of each fighter in percent.
-2. It sets a **mood** of 0, 1 or 2 from the two percentages. The limits
-   come from a table for each opponent.
-3. It picks each command from a **weighted table** of the six commands.
-   The table depends on a personality, on which fighters have ATTACKS
-   left, and on the distance that it expects. Each fighter gets one of
-   five personalities at random when the battle starts.
-4. The CPU removes some pairs and picks again, for example "move nearer,
-   then move away".
+The CPU picks at random, but the commands do not have equal chances. In
+some turns, it reads your two commands before it picks. The HP of the two
+fighters decides which of these occurs.
 
-A fourth mood, mood 3, comes in one battle mode only (see below). In
-moods 1 to 3, the CPU picks both commands again after the other player
-has entered both. It then uses a second table that also depends on the
-**command of the other player** in the same round. So the CPU can read
-your commands. It probably does this to give a harder fight when it is
-behind.
+### The three moods
 
-Against a human player, a CPU in mood 0 can change to mood 1 at random.
-This happens only when the human has more HP.
+In each turn, the CPU compares the HP of the two fighters in percent. The
+result is its **mood**. The names of the moods are ours.
 
-In one battle mode, which is not named yet, the rules are different. The
-mood depends on the HP and the clock, and a help panel shows for the
-first two turns.
+| Mood | When | Reads your commands | Evasion |
+|---|---|---|---|
+| Normal | The HP is almost equal | No | The usual test |
+| Trying hard | The CPU is far behind, or its HP is very low | Yes | You cannot evade its attacks. Its own chance to evade is about two times as high |
+| Easing off | The CPU is far ahead | Yes, but its answers are weaker | It cannot evade your attacks. Your chance to evade is about two times as high |
+
+After three turns of "easing off" in a row, the CPU plays one turn in
+"trying hard".
+
+The clock does not change the mood. The first battle of a new game is the
+only exception.
+
+### The normal mood
+
+The chances depend on three things:
+
+- The distance that the CPU expects.
+- Which fighters have ATTACKS left.
+- A personality. Each CPU fighter gets one of five personalities at
+  random when the battle starts.
+
+This table shows the average of the five personalities, when the two
+fighters have ATTACKS left:
+
+| Distance | Nearer | Away | Physical | Special | Reflect | Wait |
+|---|---|---|---|---|---|---|
+| Near | 3% | 35% | 43% | 12% | 6% | 0% |
+| Middle | 19% | 10% | 15% | 28% | 27% | 2% |
+| Far | 24% | 0% | 0% | 28% | 36% | 12% |
+
+The CPU removes some pairs and picks again, for example "move nearer,
+then move away".
+
+### The answers to your commands
+
+In the other two moods, the CPU waits for your two commands. Then it picks
+an answer to each one. The answer is also random, with chances that depend
+on your command and on the distance.
+
+This table shows how frequently the CPU reflects your special attack, when
+the two fighters have ATTACKS left:
+
+| Distance | Normal | Trying hard | Easing off |
+|---|---|---|---|
+| Near | 6% | 32% | 10% |
+| Middle | 27% | 44% | 10% |
+| Far | 36% | 54% | 10% |
+
+### What a player can use
+
+You cannot know the next command of the CPU. But you can know its mood
+from the HP, and thus its chances. These rules are for a battle where the
+two fighters have ATTACKS left:
+
+- **At the far distance, the CPU does not use a physical attack.** This is
+  true in each mood.
+- **At the middle and far distances, a special attack has the lowest risk of
+  a reflect when the CPU eases off.** When it tries hard, the risk is the
+  highest.
+- **At the near distance, the CPU frequently uses a physical attack.** That
+  attack stops your special attack.
+- **When the CPU tries hard, it moves away from about half of your physical
+  attacks at the near distance.** Your attack then misses.
+- **When the CPU tries hard, it does not use a special attack against your
+  reflect at the near or far distance.** At the middle distance, the chance
+  is 5%. So a reflect rarely gives you a hit in that mood.
+
+### The level of the opponent
+
+Each opponent has a level. The level changes the limits of the moods. It
+does not change the chances of the commands.
+
+| Battle | Level |
+|---|---|
+| Baby, ranks E and D | 3 |
+| Baby, ranks C to A | 4 |
+| Junior, rank E | 3 |
+| Junior, ranks D and C | 4 |
+| Junior, ranks B and A | 5 |
+| Fighter, rank E | 4 |
+| Fighter, ranks D to A | 5 |
+| WDC, ranks E to C | 5 |
+| WDC, rank B | 6 |
+| WDC, rank A | 7 |
+| The three opponents of the wager place | 3, 4 and 5 |
+| The virtual battle of the Training Center | 5 |
+
+The limits are in points of HP percent:
+
+| Level | Tries hard when it is behind by | Or when its HP is below | Eases off when it is ahead by |
+|---|---|---|---|
+| 3 | 30 | No limit | 10 |
+| 4 | 25 | No limit | 15 |
+| 5 | 25 | 5% | 20 |
+| 6 | 20 | 5% | 25 |
+| 7 | 20 | 10% | 35 |
+
+From level 5, a CPU in the normal mood can also change to "trying hard" at
+random. The game makes this test one or more times in each turn, after you
+enter your commands. The chance of each test is about 3% at levels 5 and
+6, and about 6% at level 7. Your HP must be above 30% at level 5, and above
+20% at levels 6 and 7. It does not matter which fighter has more HP.
+
+### The first battle of a new game
+
+The first battle has its own rules:
+
+- The CPU never eases off.
+- The random change to "trying hard" is that of level 5.
+- It tries hard when its HP is below 80%, or when the clock is below 1:00.
+- When the clock is below 0:30, it uses a third table of answers. No other
+  battle uses this table. With it, the CPU makes more attacks.
+- The opponent has 420 HP and 99 ATTACKS. Your dragon has 160 HP and 4
+  ATTACKS.
+- A help panel shows for the first two turns.
 
 ## Arenas and models
 
@@ -249,8 +354,6 @@ A dragon in form 10 probably has a glow in the colour of its type.
 
 - The difference between the two "move nearer" commands.
 - Which setting selects the time limit of a turn.
-- Where the clock counts down, and its unit.
-- What the moods mean for the evasion test in play.
 - Which code writes the critical chance and the two reflect values.
 - What each effect looks like on screen.
 - The battle rules of the Japanese disc.

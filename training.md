@@ -172,7 +172,9 @@ In these cases, and when the value is already 999, the host says a
 
 In the virtual battle, your dragon fights an image of itself. The code
 copies your whole dragon record to the opponent slot. So the opponent is
-probably an exact copy of your dragon.
+probably an exact copy of your dragon. The CPU always has level 5, which is
+higher than in the Baby division
+([The level of the opponent](battle.html#the-level-of-the-opponent)).
 
 The battle counts three things for your dragon. The meaning of each
 count is inferred from the battle code, not from play.
