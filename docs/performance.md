@@ -95,6 +95,12 @@ same: about each 5.5 seconds, the pictures go across a refresh. All the lost pic
 
 The run with 23 late frames had a short disturbance, and then VSync was good again. Its cause is not known.
 
+**When the mailbox waits.** In three runs one after the other with Vulkan (US, 2026-12-29), each present waited 16.7 ms (mean), and the game had 55 frames a second.
+Later runs with the same options were good. The cause is not known: a window that covers the game does not do it (9 runs). So `CheckPresent` counts the presents
+that need more than 4 ms. After 20 of them, the window gives the pictures at once (the present mode of Immediate), at the same times as before. In full screen,
+the screen can then show parts of two pictures. The next change of the screen tries the mailbox again. A build with a present mode that always
+waits had its last late frame before frame 85 of 900, with Vulkan and with Direct3D 12. The program has not met the true condition with this change yet.
+
 **Three ways that did not work:**
 
 - **The VSync of the graphics card** (`SDL_SetRenderVSync`). It keeps the pictures in a line. With Vulkan, the demo battle had 49.7 frames a second, and

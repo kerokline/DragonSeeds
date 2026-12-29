@@ -49,6 +49,11 @@
 /* In each frame, the program corrects this part of the distance to that place. */
 #define SCREEN_CORRECTS 0.1
 
+/* A present that does not wait for the screen needs less than 1 ms. After this number of presents that wait, less the number of
+   those that do not, the mailbox does not work now (SetSync). */
+#define PRESENT_WAITS 4000000 /* nanoseconds */
+#define MOST_WAITS 20
+
 /* The note about the speed, in frames of the window. */
 #define SPEED_NOTE_FRAMES 90
 #define SPEED_NOTE_PLACE 8
@@ -93,6 +98,8 @@ static int sFailures; /* the frames that the program could not show, one after t
 static double sFrameTime = FRAME_NANOSECONDS; /* of a vertical blank at the normal speed */
 static ScreenSync sSync; /* the setting, or the mailbox if this screen cannot have VSync */
 static double sRefreshTime; /* with VSync, the time between two refreshes of the screen */
+static bool sIsMailboxBad; /* its presents wait for the screen */
+static int sPresentWaits;
 static bool sWasLeftOut; /* the window did not show the last frame */
 static FILE *sLog; /* or null (Window_SetLog) */
 static double sNextFrame; /* the time of the next vertical blank. 0: start now */
@@ -261,21 +268,24 @@ static bool MakeRenderer(void)
    same result, because the system makes the picture of the screen from the newest picture of each window.
 
    VSync uses the mailbox too, and not the VSync of the graphics card. That one keeps the pictures in a line. The card then holds
-   the work of the renderer (fine_card.c) until the line moves, and the pictures are late (docs/performance.md, "Screen sync"). */
+   the work of the renderer (fine_card.c) until the line moves, and the pictures are late (docs/performance.md, "Screen sync").
+
+   In some runs, the driver makes the mailbox wait too. The window then gives the pictures at once, at the same times as before. */
 static void SetSync(void)
 {
     SDL_GPUDevice *device = SDL_GetGPURendererDevice(sRenderer);
+    const SDL_GPUPresentMode mode = sIsMailboxBad ? SDL_GPU_PRESENTMODE_IMMEDIATE : SDL_GPU_PRESENTMODE_MAILBOX;
 
     /* The time of the program still gives the pictures. So an error does not stop it. */
     if (sSync == SYNC_IMMEDIATE || device == NULL ||
-        !SDL_WindowSupportsGPUPresentMode(device, sWindow, SDL_GPU_PRESENTMODE_MAILBOX)) {
+        !SDL_WindowSupportsGPUPresentMode(device, sWindow, mode)) {
         return;
     }
     /* The mailbox needs three pictures: one on the screen, one that waits and one to draw in. SDL makes two, and then Direct3D
        12 waits for the screen. Set this first, because the second call makes the pictures. */
     if (!SDL_SetGPUAllowedFramesInFlight(device, 3) ||
-        !SDL_SetGPUSwapchainParameters(device, sWindow, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_MAILBOX)) {
-        fprintf(stderr, "The program cannot use the mailbox: %s.\n", SDL_GetError());
+        !SDL_SetGPUSwapchainParameters(device, sWindow, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode)) {
+        fprintf(stderr, "The program cannot use the selected screen sync: %s.\n", SDL_GetError());
     }
 }
 
@@ -304,8 +314,25 @@ static void ReadScreen(void)
 /* The window can go to another screen, so call this again after such a move. */
 static void UseScreen(void)
 {
+    sIsMailboxBad = false;
+    sPresentWaits = 0;
     ReadScreen();
     SetSync();
+}
+
+/* A present had the time LENGTH, in nanoseconds. */
+static void CheckPresent(Uint64 length)
+{
+    if (sSync == SYNC_IMMEDIATE || sIsMailboxBad) {
+        return;
+    }
+    if (length < PRESENT_WAITS) {
+        sPresentWaits = SDL_max(sPresentWaits - 1, 0);
+    } else if (++sPresentWaits >= MOST_WAITS) {
+        fputs("The pictures wait for the screen, so the program now gives them at once.\n", stderr);
+        sIsMailboxBad = true;
+        SetSync();
+    }
 }
 
 static bool OpenRenderer(void)
@@ -648,6 +675,7 @@ static void ShowPicture(void)
     sTimes.drawn = SDL_GetTicksNS();
     SDL_RenderPresent(sRenderer);
     sTimes.presented = SDL_GetTicksNS();
+    CheckPresent(sTimes.presented - sTimes.drawn);
 }
 
 /* END is the end of the frame before, or 0. A frame with no picture (LeavesOutPicture) has no time for it. */
