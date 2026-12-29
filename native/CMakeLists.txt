@@ -101,6 +101,7 @@ add_executable(${GAME_PROGRAM}
   platform/workers.c
   platform/wide_text.c
   platform/window.c
+  platform/window_drag.c
   platform/crt.c
   platform/fine_card.c
   platform/gte.c
@@ -668,6 +669,7 @@ add_executable(window-test
   platform/interrupts.c
   platform/frame_clock.c
   platform/window.c
+  platform/window_drag.c
   platform/crt.c
   platform/fine_card.c
   platform/settings.c
@@ -687,6 +689,11 @@ add_test(NAME window-wide-16-9 COMMAND window-test wide 16:9)
 add_test(NAME window-wide-21-9 COMMAND window-test wide 21:9)
 add_test(NAME window-whole COMMAND window-test whole)
 add_test(NAME window-full COMMAND window-test full)
+add_test(NAME window-drag COMMAND window-test drag)
+if(WIN32) # it needs a real window, so it is on the screen for a short time
+  add_test(NAME window-drag-steps COMMAND window-test drag-steps)
+  add_test(NAME window-drag-shape COMMAND window-test drag-shape)
+endif()
 add_test(NAME window-smooth COMMAND window-test smooth)
 add_test(NAME window-no-crt COMMAND window-test no-crt)
 set_property(TEST window-no-crt PROPERTY FAIL_REGULAR_EXPRESSION "ERROR")
@@ -701,6 +708,8 @@ foreach(graphics IN ITEMS vulkan direct3d12)
 endforeach()
 add_test(NAME crt-shaders COMMAND "${Python3_EXECUTABLE}" "${ROOT}/tools/native/shaders.py" --check)
 add_test(NAME window-controls COMMAND window-test controls)
+add_test(NAME window-speed COMMAND window-test speed)
+set_tests_properties(window-speed PROPERTIES RUN_SERIAL TRUE) # it measures the time too
 add_test(NAME window-entry COMMAND window-test entry)
 add_test(NAME window-stop COMMAND window-test stop)
 set_property(TEST window-stop PROPERTY PASS_REGULAR_EXPRESSION "The game called the library function Test")
@@ -886,6 +895,11 @@ foreach(disc IN LISTS GAME_DISCS)
   if(${cue})
     add_test(NAME ${disc}-smooth COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/smooth_test.py" --version ${disc}
       --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/smooth-${disc}")
+    foreach(run demo prologue)
+      add_test(NAME ${disc}-double-speed-${run} COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/double_speed_test.py"
+        --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
+        --out "${CMAKE_BINARY_DIR}/double-speed-${run}-${disc}" --cpp "\"${CMAKE_C_COMPILER}\" -E")
+    endforeach()
     foreach(run prologue training breeding forest shops home lab wager)
       add_test(NAME ${disc}-smooth-${run} COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/smooth_scenes_test.py"
         --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"

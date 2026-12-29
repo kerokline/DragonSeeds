@@ -20,6 +20,8 @@
  *     rules = recommended
  *     key.cross = Z
  *     pad.cross = south
+ *     key.2x-speed = F1
+ *     pad.2x-speed = none
  *
  * An older version wrote one file, "disc = FILE", for the two games. The program still reads it.
  *
@@ -30,6 +32,9 @@
 #include "disc_version.h"
 
 #define SETTINGS_BUTTONS 16
+/* The inputs that the player sets: the buttons, and then the ones for the program. */
+#define SETTINGS_2X_SPEED SETTINGS_BUTTONS
+#define SETTINGS_INPUTS (SETTINGS_BUTTONS + 1)
 #define SETTINGS_PATH_ROOM 1024
 #define SETTINGS_NONE (-1)
 
@@ -83,15 +88,15 @@ extern const SettingsCrtOption gSettingsCrtOptions[CRT_OPTIONS];
 /* The mask of the CRT filter: the grid in front of the tube. */
 enum { CRT_MASK_OFF, CRT_MASK_LINES, CRT_MASK_COLORS, CRT_MASKS };
 
-/* One button of the PS1 controller. */
+/* One button of the PS1 controller, or an input for the program. */
 typedef struct {
     const char *name;    /* in the file */
     const char *label;   /* for the player */
-    unsigned int button; /* the BUTTON_ bit (controller.h) */
+    unsigned int button; /* the BUTTON_ bit (controller.h), or 0 for the program */
     int key, pad;        /* the default values */
 } SettingsButton;
 
-extern const SettingsButton gSettingsButtons[SETTINGS_BUTTONS];
+extern const SettingsButton gSettingsButtons[SETTINGS_INPUTS];
 
 typedef struct {
     int game; /* the place in gDiscVersions, or SETTINGS_NONE */
@@ -103,14 +108,14 @@ typedef struct {
     int smooth_battles;  /* one more picture between two of the battles and some scenes (smooth_battle.h) */
     int resolution;      /* the pixels for each pixel of the PS1, in the two directions: 1 to GPU_SCALE_MAX (gpu.h) */
     Graphics graphics;
-    int whole_multiples; /* each pixel of the game has the same size on the screen */
+    int whole_multiples; /* each pixel of the game has the same size on the screen (window_drag.h) */
     int filter;          /* FILTER_SHARP and so on */
     int crt[CRT_OPTIONS]; /* in the order of gSettingsCrtOptions */
     int crt_mask;        /* CRT_MASK_OFF and so on */
     int rules; /* RULES_ORIGINAL or RULES_RECOMMENDED (rule_select.h) */
     /* In the order of gSettingsButtons. */
-    int keys[SETTINGS_BUTTONS]; /* SDL_Scancode, or SETTINGS_NONE */
-    int pads[SETTINGS_BUTTONS]; /* SDL_GamepadButton, a trigger, or SETTINGS_NONE */
+    int keys[SETTINGS_INPUTS]; /* SDL_Scancode, or SETTINGS_NONE */
+    int pads[SETTINGS_INPUTS]; /* SDL_GamepadButton, a trigger, or SETTINGS_NONE */
 } Settings;
 
 void Settings_SetDefaults(Settings *settings);

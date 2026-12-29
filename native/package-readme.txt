@@ -35,6 +35,10 @@ CONTROLS
 Open "Configure", and then "Controls", to see and change the keys and the
 buttons. F11 changes between the window and the full screen.
 
+Press F1 to turn the 2x speed mode on, and press it again to turn it off. The
+music and the movies keep their speed. To select another key or a controller
+button, open "Configure", and then "Extras".
+
 Open "Configure", and then "Display", to select a wide picture for the battles
 and the filter of the picture: Sharp, Smooth or CRT. The CRT filter needs
 Vulkan, which the driver of your graphics card has.

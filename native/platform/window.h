@@ -5,7 +5,7 @@
  * It is the part of the program that uses SDL and the time of the host. fine_card.h draws with the same graphics device.
  *
  * The settings of the player give the keys and the buttons (settings.h). F11 changes between the
- * window and the full screen.
+ * window and the full screen. The input of the 2x speed mode turns the double speed on and off (Window_UseSpeedKey).
  */
 #include <stddef.h>
 
@@ -36,6 +36,9 @@ void Window_SetPictureFunction(const DisplayPicture *(*function)(void));
 
 /* Write a line to the file PATH for each vertical blank: the renderer of SDL, and the time to draw and to show the picture. */
 void Window_SetLog(const char *path);
+
+/* The key and the controller button SETTINGS_2X_SPEED turn the double speed on and off (Clock_SetDouble). */
+void Window_UseSpeedKey(void);
 
 /* The program ends when the player presses Escape. */
 void Window_EndWithEscape(void);

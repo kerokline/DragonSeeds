@@ -49,6 +49,7 @@
 | [`widescreen.md`](widescreen.md) | The wide picture of the native build: the sizes, how it works, and its check. |
 | [`frame-rate.md`](frame-rate.md) | The frame rate of the game, and what to check before a change to the picture. |
 | [`smooth-catalog.md`](smooth-catalog.md) | The checklist of the parts outside the battles that moved 30 times a second, and what is left. |
+| [`double-speed.md`](double-speed.md) | The double speed of the native build (F1): how the sound keeps its speed, and the evidence. |
 | [`picture-pilots.md`](picture-pilots.md) | Pilot plans, not built: models at 2x, slides at 60 pictures a second, and a frame record for a separate renderer. |
 | `<topic>.md` | A finding: one subject for each file, lowercase with hyphens (`overlay-loader.md`). |
 

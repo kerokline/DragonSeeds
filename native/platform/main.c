@@ -143,7 +143,8 @@ static void PrintHelp(FILE *out)
             "    the arrows, Z (cross), X (circle), A (square), S (triangle), Q (L1), W (R1),\n"
             "    1 (L2), 2 (R2), Enter (start), Backspace (select). The first controller of your\n"
             "    computer is also in port 1, and the second one is in port 2. F11 changes\n"
-            "    between the window and the full screen. You can change the controls in the\n"
+            "    between the window and the full screen. F1 turns the 2x speed mode on and off.\n"
+            "    You can change the controls in the\n"
             "    launcher. With --data, the game always uses the controls above.\n"
             "    With --rules original, the game plays as on its disc. With --rules recommended, it has\n"
             "    our improvements, for example more skips. Without --rules, the launcher selects this.\n"
@@ -160,6 +161,8 @@ static void PrintHelp(FILE *out)
             "    training games and the two-player menus also do this. The game does not change.\n"
             "    --picture-passes also writes these pictures.\n"
             "    Without this option, --window with --home uses the settings, and all others use no.\n"
+            "    With --double-speed yes, the game starts in the 2x speed mode. The music and the movies keep their speed.\n"
+            "    --wave then has the sound as the player hears it.\n"
             "    With --resolution 2 to 9, the program draws the battles and these scenes with more pixels: 2 is\n"
             "    two times the width and the height of the PlayStation, and 9 is a picture of 4K. The other parts of\n"
             "    the game do not change. With --smooth-battles yes, the scenes always have 4 or more.\n"
@@ -400,6 +403,7 @@ int main(int argc, char **argv)
     Graphics graphics = GRAPHICS_PROCESSOR;
     const char *renderLog = NULL, *sortLog = NULL, *windowLog = NULL, *capture = NULL;
     int scale = 1, hasBetween = 0;
+    const char *speed = NULL;
     const char *gallery = NULL, *motion = NULL, *family = NULL;
     static Settings settings;
     int i, prepare = 0, given = 0;
@@ -435,6 +439,7 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--rules") == 0      ? &rules
                              : strcmp(argv[i], "--ratio") == 0      ? &ratio
                              : strcmp(argv[i], "--smooth-battles") == 0 ? &smooth
+                             : strcmp(argv[i], "--double-speed") == 0 ? &speed
                              : strcmp(argv[i], "--resolution") == 0 ? &resolution
                              : strcmp(argv[i], "--graphics") == 0   ? &graphicsName
                              : strcmp(argv[i], "--render-log") == 0 ? &renderLog
@@ -565,10 +570,10 @@ int main(int argc, char **argv)
     }
     if ((soundLog != NULL || gpuLog != NULL || wave != NULL || disc != NULL || frames != NULL || input != NULL ||
          cards[0] != NULL || cards[1] != NULL || state != NULL || media != NULL || rules != NULL || ratio != NULL ||
-         smooth != NULL || resolution != NULL || graphicsName != NULL || sHasWindow) &&
+         smooth != NULL || speed != NULL || resolution != NULL || graphicsName != NULL || sHasWindow) &&
         data == NULL && home == NULL) {
         fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames, --card1, --card2, --state, --media,\n"
-              "--rules, --ratio, --smooth-battles, --resolution, --graphics and --disc with --home or --data.\n\n",
+              "--rules, --ratio, --smooth-battles, --double-speed, --resolution, --graphics and --disc with --home or --data.\n\n",
               stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
@@ -649,6 +654,14 @@ int main(int argc, char **argv)
     }
     if (smooth != NULL && strcmp(smooth, "yes") != 0 && strcmp(smooth, "no") != 0) {
         fprintf(stderr, "The value %s of --smooth-battles is not correct. Give yes or no.\n", smooth);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (speed != NULL && strcmp(speed, "yes") != 0 && strcmp(speed, "no") != 0) {
+        fprintf(stderr, "The value %s of --double-speed is not correct. Give yes or no.\n", speed);
+        return EXIT_WRONG_OPTIONS;
+    }
+    if (speed != NULL && (sHasJukebox || sHasGalleryView)) {
+        fputs("Use --double-speed without --jukebox and --gallery-view.\n", stderr);
         return EXIT_WRONG_OPTIONS;
     }
     if (thread != NULL && strcmp(thread, "yes") != 0 && strcmp(thread, "no") != 0) {
@@ -757,11 +770,15 @@ int main(int argc, char **argv)
     if (frames != NULL || input != NULL || sHasWindow) {
         Clock_SetHostFrame(NextHostFrame);
     }
+    Clock_SetDouble(speed != NULL && strcmp(speed, "yes") == 0);
     if (sHasWindow) {
         if (windowLog != NULL) {
             Window_SetLog(windowLog);
         }
         Window_UseSides(Wide_PictureColumns());
+        if (!sHasJukebox && !sHasGalleryView) { /* the jukebox shows the time of the music from the frame clock */
+            Window_UseSpeedKey();
+        }
         Window_Open(input == NULL);
     }
     for (i = 0; i < CARD_SLOTS; i++) {

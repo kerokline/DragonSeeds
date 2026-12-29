@@ -137,7 +137,7 @@ is a list and not a row of buttons.
 | Display | The language, the filter, the shape of the picture, whole multiples, the full screen. Configure opens here. |
 | Controls | The keys and the buttons of the controller. |
 | Rules | The recommended rules. |
-| Extras | Nothing up to now. |
+| Extras | The 2x speed mode: its key and its controller button (the owner, 2026-12-28, [`double-speed.md`](double-speed.md)). |
 | Data | The list of the discs, and the folder of the saves and the settings. |
 
 **The list of the discs (owner, 2026-12-26).** Data has one row for each game that is there: its disc file, the
@@ -186,7 +186,8 @@ folder. [`regions.md`](regions.md), "One set of rules", tells what each rule doe
 - "Draw it with": Automatic, Processor, Vulkan or Direct3D 12 ([`frame-rate.md`](frame-rate.md), "The renderer on the
   graphics card"). Automatic is the default. Direct3D 12 is only in the list on Windows. If this computer cannot use the
   selected one, the processor draws the pictures, and the title of the window and stderr tell the player.
-- "Use only whole multiples of the picture". It is off in a new home folder.
+- "Use only whole multiples of the picture". It is off in a new home folder. When it is on, a drag of the window
+  goes from one multiple to the next ([`widescreen.md`](widescreen.md), "A drag of the window").
 - "Show 60 pictures a second (trial)" ([`frame-rate.md`](frame-rate.md), "The smooth battles"). It is off
   in a new home folder.
 
@@ -254,6 +255,8 @@ immediately. A line that is not correct stops the program with its number.
   controller. The two controllers use the same buttons.
 - If the player selects a key that another button has, the two buttons exchange their keys.
 - Escape and F11 cannot be a control: Escape cancels, and F11 is for the full screen.
+- The 2x speed mode has one key and one controller button too (`key.2x-speed`, `pad.2x-speed`). If a file gives a
+  button the same input, the button keeps it, and the mode has none.
 - The program still reads `disc`, the one disc file of an older version.
 - The disc files are for the preparation. `--home` with no `--disc` plays the last disc that is ready, or the
   one of `--game`. `--window` with `--home` uses its controls. With
