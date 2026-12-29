@@ -233,8 +233,10 @@ the result in the doc it belongs to.
       one list of names, each with an English form and a Japanese form, so
       that a name has the same effect in the two games. One set of glyphs
       for the two games is possible too, but it is probably too difficult.
-      The design is in [`shared-names.md`](shared-names.md). The names of the
-      432 `WDC` dragons on US are done, and the other 32 are not all in capitals (the rule `dragon-names`).
+      The names that the US game shows are done (2026-12-26): the recommended rule `dragon-names` gives
+      names to the 432 `WDC` dragons, and changes the capitals of the other 32. The effect on breeding is
+      only a design ([`shared-names.md`](shared-names.md)): `Breed_NameDragon` still reads only the lists
+      of the player's disc, with each rule setting. Next: the records with the two forms of each name, and their check.
 
 ## Traps
 
