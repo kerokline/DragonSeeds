@@ -119,5 +119,5 @@ and the self-test of the text codec in `checks`.
 - **Cost:** medium (**guess**). Two small steps in the game C behind a seam, a switch and a
   test. The balance is most of the work.
 - **Depends on:** the decisions at the end of the design.
-- **Source:** the owner, 2026-12-29.
+- **Source:** the owner, 2026-12-29. **On hold (owner, 2026-12-29):** keep the design, build nothing now.
 - **Look again:** when the owner decides them.

@@ -1,6 +1,6 @@
 # Evolved combat: a design
 
-Status: **design, not decided and not built** (2026-12-29). The facts about the
+Status: **design, on hold (owner, 2026-12-29)**. Nothing is built. The facts about the
 retail game are read in the matched C and measured in the tables of the US
 `JOB/SM.X` and `JOB/VS.X`. The odds are worked from those tables. The win rates
 come from a model of the battle in a scratch script, not from the game (see "The
