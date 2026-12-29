@@ -1,7 +1,8 @@
-# One set of names for the two discs (design)
+# One set of names for the two discs
 
-Status: **design**, 2026-12-26. The names of the `WDC` dragons and their check are
-written. The rule `dragon-names` shows them (2026-12-26). The counts are **measured** on
+Status: **done**, 2026-12-29. The rule `dragon-names` shows the names of the `WDC` dragons
+(2026-12-26), and the rule `shared-names` gives a name the same effect on a new dragon in the
+two games (2026-12-29). The counts are **measured** on
 US `SLUS_007.34` and JP `SLPS_015.14`, from the `sm` objects that
 `tools/native/nativedata.py json` makes. The matches of names between the
 languages are **inferred** from the decoded text.
@@ -32,7 +33,9 @@ Facts that shape the design:
 - **Only seven names are on the two discs**: six companies and one fighter. Four
   have the same list. Three do not: Sony (US 3, JP 2), Sega (US 3, JP 6) and the
   fighter (US 8, JP 6).
-- So one set has 295 names: 100 + 202 - 7. US gets 195 names, and JP gets 93.
+- Five rude words are also on the two discs, with the same meaning and the same list.
+- So 12 names are on the two discs. US gets 186 names, and JP gets 88 (measured, the
+  count of `tools/native/shared_names.py`).
 - **The row matters too.** In lists 4 and 6 the reply of the host depends on the row:
   rows 0 to 8 of list 4 and rows 0 to 9 of list 6 have their own replies.
 - **The game does not store the list.** It stores the rates and the type in the
@@ -48,11 +51,16 @@ Facts that shape the design:
 
 | Field | Meaning |
 |---|---|
-| `id` | A stable word for the name |
-| `list` | 1 to 8: the effect |
-| `reply` | The group of host replies, for lists 4 and 6 |
-| `en` | The spellings that the US game accepts, 10 letters at most |
-| `ja` | The spellings that the JP game accepts, 6 characters at most |
+| `at` | The places of the name on its own disc: the list (1 to 8) and the row (from 0). A name has two places if the disc has two spellings of it |
+| `forms` | The spellings that the other game accepts |
+
+`names` has the records of the names of each disc. `same` has the 12 names that are on
+the two discs, with their places on each one and no form.
+
+The place gives the effect. It also gives the reply of the host, because the replies of
+lists 4 and 6 divide at the same row on the two discs, with the same meaning (read, the
+reply texts). So a record needs no field for the reply. The place is not the text of the
+name, so the file has no name of a disc.
 
 **How to select the other form.** Use the first line that applies:
 
@@ -82,16 +90,20 @@ US names). A name with that sound uses バ, ビ, ブ, ベ or ボ.
 A rude word gets a word of the same kind, not a transliteration. A form of address
 or a company rank gets its translation.
 
-**The search.** A new rule, `shared-names`, does this in order:
+**The search.** The rule `shared-names` is one of the recommended rules
+([`regions.md`](regions.md)). `native/platform/shared_names.c` does this in order:
 
-1. Search the shared records.
-2. If there is no match, search the eight lists of the disc, as today.
+1. Search the forms of the names of the other disc.
+2. If there is no match, search the eight lists of the disc.
+3. On US, if the match is a name that JP has in another list, use the JP list.
 
-The first step must come first, because it corrects the names that have a
-different list on each disc. It gives the two numbers that the code uses after a
-match: the list, and a row with the correct group of replies. The replies, the
-rates and the PS1 build do not change. With the original rules, the search is the
-retail search.
+The result is a row of the disc's own lists that has the correct effect and the correct
+group of replies. `Breed_NameDragon` then compares that row, not the typed name, with
+its lists. So the replies, the rates and the PS1 build do not change. With the original
+rules, the search is the retail search. The build makes the C tables from the JSON file.
+
+Each game keeps its own limit: a name has 10 letters on US and 6 characters on JP. The dragon
+keeps the name as the player typed it.
 
 **The compare.** Retail needs the exact capital letters on US and the exact kana set
 on JP. The shared search ignores the two, and it ignores spaces. JP already has 19
@@ -106,16 +118,15 @@ selects a type.
 ## Where the names live
 
 A player has one disc, so the native program cannot read the other list. The
-additions must come with our program: a file of our own, for example
-`native/data/shared-names.json`, in UTF-8. `textcodec.py` has the code maps to
+additions must come with our program: a file of our own,
+[`native/data/shared-names.json`](../native/data/shared-names.json), in UTF-8. `textcodec.py` has the code maps to
 make the glyph codes.
 
-The file has only the forms that a disc does not have, and the three names with two
-lists. The names of the player's own disc still come from that disc.
+The file has only the forms that a disc does not have, and the places of the 12 names
+that are on the two discs. The names of the player's own disc still come from that disc.
 
-This needs a decision under hard rule 1. The names are facts, and the wiki already
-gives the US names in full. But together, the translated forms are close to a copy
-of the lists of the other disc.
+The names are facts, and the wiki already gives the US names in full. The owner decided
+that our forms can be in git ("Decisions").
 
 ## The names of the 464 dragons
 
@@ -156,22 +167,27 @@ This is a separate rule, because it changes what the player sees.
 
 ## The check
 
-A test must stop on each of these:
+`tools/native/shared_names.py` has the check, and `native/tests/shared_names_test.py`
+makes each error to test it. The check stops on each of these:
 
 - A form that is too long, or that has a character that the name entry does not have.
 - Two records with the same form, after the compare removes capital letters,
   kana sets and spaces.
-- A record with no list, or with a reply group that its list does not have.
+- A record with no place, or with places in two lists.
+- A form that the other disc already has.
+- A row that the program uses for an effect, if an earlier list has the same name.
 - A name of a disc list that no record has, with the disc present.
 
-A test of the game then breeds one dragon for each list on each disc. The rates must
-be the same for the two forms of a name. With the original rules, no byte changes.
+`native/tests/rules_test.py --names` tests the game on each disc. It types a name for each
+list with the buttons of the name entry, and compares the list and the reply of the host. The
+rates of the lists are the same on the two discs, so the same list gives the same rates.
+`--all-names` types each form of the file and each name of the player's disc.
 
 ## Steps
 
-1. Write the records and the check. This is the largest part: 288 other forms, which
-   a person who reads Japanese must review.
-2. Add the rule and the search, with the test of the game.
+1. Write the records and the check. **Done** 2026-12-25. The owner reviewed the
+   uncertain forms. The other forms are from memory.
+2. Add the rule and the search, with the test of the game. **Done** 2026-12-29.
 3. The names of the 432 `WDC` dragons on US, and the rule that shows them. **Done**
    2026-12-26.
 
@@ -189,9 +205,3 @@ The owner decided these on 2026-12-25:
 - The file with our new forms is in git. It has no copy of a disc list.
 - The shared search ignores capital letters and kana sets, with the recommended
   rules only.
-
-## Not checked
-
-- The exact number of names that the limit cuts. A first count from memory gives 8
-  of the 93 US names on JP, and 1 JP name at most on US (**guess**: the records
-  must confirm it).

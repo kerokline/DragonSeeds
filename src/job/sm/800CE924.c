@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "rules.h"
 #include "smooth.h"
 
 /* Functions in the US exe. */
@@ -23,6 +24,25 @@ s16 Shop_SlidePos(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 #define CODE_LEN 6
 #else
 #define CODE_LEN 10
+#endif
+
+/* The name that the check of the eight lists compares. With the rule "shared-names", it is the row of
+ * the lists that has the effect of the typed name. The typed name itself does not change. */
+#ifdef PSX
+#define CHECKED_NAME gNameEntryText
+#else
+#include "shared_names_find.h"
+#define CHECKED_NAME checked
+
+static const GlyphS *CheckedName(const NameLists *tbl) {
+    const GlyphS *lists[SHARED_LISTS];
+    s32 i;
+
+    for (i = 0; i < SHARED_LISTS; i++) {
+        lists[i] = tbl->v[i][0];
+    }
+    return SharedNames_Find(gNameEntryText, lists, BREED_NAME_LEN, CODE_LEN);
+}
 #endif
 
 /* US 0x800CE924 */
@@ -150,14 +170,17 @@ void Breed_NameDragon(void) {
     } else {
         NameEntry_Update(0, gNameEntryX - 0xA0, 0x18, gBreedNamePanel.x + 0xAE, 0x88);
         if (gBreedNameDone != 0 && gBreedNamePhase == 1) {
+#ifndef PSX
+            const GlyphS *checked = RULE(RULE_SHARED_NAMES, CheckedName(&tbl), gNameEntryText);
+#endif
             gBreedNameCategory = 0;
             for (j = 0; j < 8; j++) {
                 for (i = 0; tbl.v[j][i][0] != 0; i++) {
-                    if (gNameEntryText[0] != tbl.v[j][i][0]) {
+                    if (CHECKED_NAME[0] != tbl.v[j][i][0]) {
                         continue;
                     }
                     for (n = 1; n < CODE_LEN; n++) {
-                        if (gNameEntryText[n] != tbl.v[j][i][n]) {
+                        if (CHECKED_NAME[n] != tbl.v[j][i][n]) {
                             goto next;
                         }
                     }

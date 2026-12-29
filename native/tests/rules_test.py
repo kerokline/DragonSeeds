@@ -11,11 +11,14 @@ exchange of a trade, and measures the music after it. The test of "dragon-names"
 and reads its name and the table of names, also in the team battle and at the title.
 "random-dragons" has a test on the two discs: it reads the dragons of the forest and of the team battle.
 --ending does the ending of the JP game only, because the way to it is long. --dragons does the test of
-"random-dragons" only.
+"random-dragons" only. --names does the test of "shared-names" only, on the two discs: it types names for a
+new dragon and reads their effect. --all-names types each name of native/data/shared-names.json.
 """
 import argparse
 import array
+import collections
 import concurrent.futures
+import json
 import os
 import re
 import shutil
@@ -27,6 +30,7 @@ import wave
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools", "native"))
 import card_make  # noqa: E402
+import shared_names  # noqa: E402
 import state  # noqa: E402
 import textcodec  # noqa: E402
 import wdc_names  # noqa: E402
@@ -39,6 +43,9 @@ FOREST_CAUGHT, TEAM_SHOWN, TITLE_SHOWN = 3150, 800, 60     # a pass after the ca
 USUAL, SPECIAL = 432, 32     # the rows of the list of dragons
 RANDOM_WAITS = (0, 1, 2, 7)
 AFTER_LOGO = 120
+# The names of a new dragon: the passes from one button to the next one, the passes from one state to the next one, the
+# buttons to the next name, the passes for the name entry to come back, and the most names in one run.
+STEP, GRID, AGAIN, BACK, BATCH = 8, 32, 20, 48, 50
 FIRST_LINE, LINES = 0x35, {0x35, 0x36, 0x37}     # of a lost title defense
 
 
@@ -95,13 +102,13 @@ class Test:
             self.bad += 1
             print(ascii(text))
 
-    def play(self, name, rules, buttons, first, players=(), change=(), more=()):
+    def play(self, name, rules, buttons, first, players=(), change=(), more=(), step=1):
         """Play the text BUTTONS. The result is the path of the state file, from the pass FIRST."""
         path = os.path.join(self.out, name)
         with open(path + ".txt", "w", encoding="utf-8", newline="\n") as f:
             f.write(buttons)
         options = ["--data", self.data, "--rules", rules, "--input", path + ".txt", "--state", path + ".state",
-                   "--state-passes", f"{first}-999999/1", *more]
+                   "--state-passes", f"{first}-999999/{step}", *more]
         for slot, player in enumerate(players, 1):
             card = f"{path}-{slot}.mcd"
             subprocess.run([sys.executable, card_make.__file__, "--version", self.args.version, "--player", str(player),
@@ -305,6 +312,173 @@ def dragons_test(t):
     t.check("  with the rule, the player catches a dragon", last["forest", 0]["caught"] == 2, last["forest", 0])
 
 
+class NameEntry:
+    """The letters of the name entry (NameEntry_Update), and the buttons that type a name."""
+
+    def __init__(self, t):
+        with open(os.path.join(t.data, "text.json"), encoding="utf-8") as f:
+            pages = json.load(f)["images"]["sm"]["objects"]["gNameGrids"]["value"]
+        self.version = t.args.version
+        self.pages = [[[*self.cells(row)] for row in page] for page in pages]
+        self.last = 12 if self.version == "jp" else 9       # the row of the button that ends the entry
+
+    @staticmethod
+    def cells(row):
+        """The ten letters of a row. A cell with no letter is an empty text, and {04D6} is the space."""
+        for item in re.findall(r"\{[^}]*\}|.", row):
+            count = re.fullmatch(r"\{0(?:\*(\d+))?\}", item)
+            yield from [""] * int(count.group(1) or 1) if count else [" " if item == "{04D6}" else item]
+
+    def moves(self, at):
+        """[(button, place)] from the place (page, row, column)."""
+        page, row, column = at
+        grid = self.pages[page]
+        if row < 9:
+            for button, step in (("left", -1), ("right", 1)):
+                to = (column + step) % 10
+                while not grid[row][to]:
+                    to = (to + step) % 10
+                yield button, (page, row, to)
+            if column < 6:
+                yield "up", (page, (row - 1) % 9, column)
+            elif row > 0:
+                to = row - 1
+                while to and not grid[to][column]:
+                    to -= 1
+                if grid[to][column]:
+                    yield "up", (page, to, column)
+        elif self.version == "jp" and row < 12:
+            yield "circle", (row - 9, row, column)
+        if column < 6:
+            if row < 9:
+                yield "down", (page, (row + 1) % 9, column)
+            return
+        to = row + 1
+        while to < 9 and not grid[to][column]:
+            to += 1
+        yield "down", (page, to if to <= self.last else 0, column)
+
+    def buttons(self, name):
+        """The buttons that type NAME and end the entry."""
+        ok, at, out = "circle" if self.version == "jp" else "cross", (0, 0, 0), []
+        for letter in name:
+            ways, places = {at: []}, collections.deque([at])
+            while places:
+                at = places.popleft()
+                if at[1] < 9 and self.pages[at[0]][at[1]][at[2]] == letter:
+                    break
+                for button, to in self.moves(at):
+                    if to not in ways:
+                        ways[to] = ways[at] + [button]
+                        places.append(to)
+            else:
+                raise SystemExit(f"rules_test.py: the name entry has no {ascii(letter)}")
+            out += ways[at] + [ok]
+        # After the last letter that fits, the game goes to the button that ends the entry.
+        return out + ([] if len(name) == shared_names.LIMIT[self.version] else ["start"]) + [ok]
+
+
+def shared_names_test(t, everything):
+    """Type names for a new dragon. A name must have the same list and the same replies in the two games."""
+    version, data = t.args.version, shared_names.load(shared_names.FILE)
+    entry, other = NameEntry(t), shared_names.OTHER[version]
+    files, first = ("job/sm.symbol_addrs", "symbol_addrs"), {"us": 2945, "jp": 2520}[version]
+    way = start_of(f"breeding-{version}.txt", first)
+    limit = shared_names.LIMIT[version]
+    places = {name: (address(symbol, version, files), size) for name, symbol, size in
+              (("list", "gBreedNameCategory", 1), ("phase", "gBreedNamePhase", 1), ("text", "gNameEntryText", limit * 2),
+               ("reply", "gDlgText", 4))}
+    comments = {n: (address(f"gBreedNameComments{n}", version, files), count) for n, count in
+                enumerate((7, 5, 5, 4, 5, 7, 5, 6), 1)}
+    places.update({f"replies{n}": (at, count * 4) for n, (at, count) in comments.items()})
+    with open(os.path.join(t.data, "names.json"), encoding="utf-8") as f:
+        lists = json.load(f)["images"]["sm"]["objects"]
+
+    def disc_name(at):
+        """The name of the player's disc at a place of the lists, with a space for each code of 0 in it."""
+        row = lists[f"gBreedNameList{at[0]}"]["value"][at[1]]
+        return re.sub(r"\{0(\*\d+)?\}$", "", row).replace("{0}", " ")[:limit]
+
+    def second(at):
+        return shared_names.stand_in(at)[1] > 0
+
+    names = []      # (the typed name, the rules, the place in the lists with its effect, or None)
+    for record in data["names"][other]:
+        at = tuple(record["at"][0])
+        names += [(form, "shared-names", at) for form in record["forms"]]
+    chosen = {}
+    for name in names:
+        chosen.setdefault((name[2][0], second(name[2])), name)
+    if not everything:
+        names = list(chosen.values())
+    names += [(form, "original", None) for form, _rules, _at in list(chosen.values())[:2]]
+    own = data["names"][version]
+    if not everything:
+        own = [next(r for r in own if r["at"][0][0] == n) for n in (4, 7)]
+    names += [(disc_name(at), "shared-names", tuple(at)) for record in own for at in record["at"]]
+    for pair in data["same"]:
+        differs = shared_names.stand_in(pair["us"][0]) != shared_names.stand_in(pair["jp"][0])
+        if everything or differs:
+            for rules, disc in (("original", version), ("shared-names", "jp")):
+                names.append((disc_name(pair[version][0]), rules, tuple(pair[disc][0])))
+    # Other capital letters or the other kana set, and a name with a space at another place.
+    name = disc_name(own[0]["at"][0])
+    changed = name.swapcase() if version == "us" else "".join(
+        chr(ord(c) + 0x60) if "ぁ" <= c <= "ゖ" else chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in name)
+    names += [(changed, "original", None), (changed, "shared-names", tuple(own[0]["at"][0]))]
+    unknown = "Zqxj" if version == "us" else "ぬぬぬ"
+    names += [(unknown, "original", None), (unknown, "shared-names", None)]
+
+    def play(number, rules, batch):
+        """Type the names of BATCH in one run, and answer no after each one. The result has the memory after each name."""
+        at, presses_, ends = first, [], []
+        again = ("cross",) if version == "jp" else ("square", "triangle")      # go on, and go back at the question
+        for name in batch:
+            steps = entry.buttons(name)
+            presses_ += [(at + STEP * i, button) for i, button in enumerate(steps, 1)]
+            # The state file has one pass of each GRID passes.
+            ends.append(-(-(at + STEP * len(steps) + 6 - first) // GRID) * GRID + first)
+            presses_ += [(ends[-1] + STEP * i, again[i % len(again)]) for i in range(1, AGAIN + 1)]
+            at = ends[-1] + STEP * AGAIN + BACK
+        path = t.play(f"shared-{number}", rules, way + presses([p for p in presses_ if p[0] < ends[-1]]) + f"{ends[-1] + 2} end\n", first, (4,),
+                      step=GRID)
+        file, found = state.State(path, "nat"), {}
+        while file.next():
+            if file.number in ends:
+                found[file.number] = {key: int.from_bytes(file.memory[a:a + size], "little")
+                                      for key, (a, size) in places.items()}
+        file.file.close()
+        os.remove(path)
+        return [found[end] for end in ends]
+
+    results = {}
+    batches = []
+    for rules in ("original", "shared-names"):
+        rows = [i for i, name in enumerate(names) if name[1] == rules]
+        count = -(-len(rows) // BATCH)
+        batches += [(rules, rows[i::count]) for i in range(count)]
+    runs = [t.pool.submit(play, number, rules, [names[i][0] for i in rows]) for number, (rules, rows) in enumerate(batches)]
+    for (_rules, rows), run in zip(batches, runs):
+        results.update(zip(rows, run.result()))
+    counts = collections.Counter()
+    for i, (name, rules, at) in enumerate(names):
+        last = results[i]
+        codes = struct.unpack(f"<{limit}H", last["text"].to_bytes(limit * 2, "little"))
+        typed = "".join(textcodec.decode([code], version) if code else " " for code in codes).rstrip()
+        good = typed == name and last["phase"] >= 2 and last["list"] == (at[0] if at else 0)
+        if at:
+            replies = struct.unpack(f"<{comments[at[0]][1]}I", last[f"replies{at[0]}"].to_bytes(comments[at[0]][1] * 4, "little"))
+            split = {4: 3, 6: 2}.get(at[0])
+            if split is not None:
+                replies = replies[split:] if second(at) else replies[:split]
+            good = good and last["reply"] in replies
+        counts[rules, bool(at)] += 1
+        if not everything or not good:
+            t.check(f"{version}: {ascii(name)}, {rules}: list {at[0] if at else 'none'}", good, (typed, last, at))
+    t.check(f"{version}: {len(names)} names were typed", counts["shared-names", True] >= 14 and counts["original", False] >= 3,
+            counts)
+
+
 def jp_tests(t):
     save, kind = address("gSave"), card_make.Block("jp").kind
 
@@ -388,6 +562,8 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--ending", action="store_true")
     p.add_argument("--dragons", action="store_true")
+    p.add_argument("--names", action="store_true")
+    p.add_argument("--all-names", action="store_true")
     p.add_argument("--cpp")
     p.add_argument("--home", help="a home folder with the game data of the disc. The default is a new one in FOLDER")
     args = p.parse_args()
@@ -398,6 +574,8 @@ def main():
     t = Test(args)
     if args.dragons:
         dragons_test(t)
+    elif args.names or args.all_names:
+        shared_names_test(t, args.all_names)
     elif args.version == "us":
         us_test(t)
         trade_test(t)

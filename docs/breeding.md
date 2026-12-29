@@ -406,7 +406,7 @@ What the comparison shows:
 - The two discs have the same eight lists with the same effects. JP has
   more than two times the entries of US. 202 of the JP entries are
   different names (measured 2026-12-25), because a word in both kana sets is
-  two entries. [`shared-names.md`](shared-names.md) is the design for one set.
+  two entries. [`shared-names.md`](shared-names.md) has the one set of the native build.
 - Each US list keeps the idea of its JP list, but with names that a US
   player knows. Four company names are in list 3 of both discs.
 - On JP, Sony is in list 2 and Sega is in list 6. On US, both are in

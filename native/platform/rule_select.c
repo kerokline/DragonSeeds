@@ -12,6 +12,7 @@ static const char *const sRules[RULE_COUNT] = {
     [RULE_CAUGHT_DRAGON] = "caught-dragon", [RULE_SKIP_LOGO] = "skip-logo",     [RULE_SKIP_DEMO] = "skip-demo",
     [RULE_SKIP_ENDING] = "skip-ending",     [RULE_WDC_LINES] = "wdc-lines",     [RULE_TRADE_MUSIC] = "trade-music",
     [RULE_DRAGON_NAMES] = "dragon-names",   [RULE_RANDOM_DRAGONS] = "random-dragons",
+    [RULE_SHARED_NAMES] = "shared-names",
 };
 
 static int sIsOn[RULE_COUNT];
