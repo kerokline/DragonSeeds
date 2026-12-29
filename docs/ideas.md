@@ -112,24 +112,12 @@ and the self-test of the text codec in `checks`.
 ### Evolved combat: a CPU that fights to its strengths
 
 - **Idea:** a new rule, off by default, where the stats of a CPU dragon change its choices.
-  - A dragon with more attack power comes near and uses physical attacks.
-  - A dragon with more special power stays back, reflects, and uses specials.
-  - A dragon with no ATTACKS left comes near for physical attacks.
+  A physical dragon comes near, a special dragon stays back, and a dragon with no ATTACKS
+  left comes near. The design, with worked odds, is in [`evolved-combat.md`](evolved-combat.md).
 - **Value:** the dragon of the opponent tells the player what to expect, so the player can
-  plan. Now the choices come from the HP, the ATTACKS left, the range and a random
-  personality, and not from the stats
-  ([`battle-systems.md`](battle-systems.md), "The weights of mood 0"). The third part is in
-  the game in a weak form. With no ATTACKS, the CPU comes nearer in 34% of its picks at the
-  middle range and not 19%, and in 39% at the far range and not 24%. But at the far range it
-  still reflects in 39%, and at the near range it moves back in 28% (measured, mood 0).
-- **Cost:** medium (**guess**). The code is one step in `Ai_PickCommands`, behind a seam: it
-  changes a copy of the row of weights before the random pick. The two powers go into the
-  same damage formula ([`battle.md`](battle.md)), so the step can compare them directly. The
-  balance is most of the work.
-- **Depends on:** three decisions of the owner. Does the rule also change the answers of moods
-  1 and 2? Does the random personality stay, as a small difference between dragons? Which
-  battles use the rule? It also needs an entry in [`DIVERGENCE.md`](DIVERGENCE.md). With the
-  rule off, the number of `rand` calls and the picks must stay the same.
+  plan. Now the stats do not change the choices.
+- **Cost:** medium (**guess**). Two small steps in the game C behind a seam, a switch and a
+  test. The balance is most of the work.
+- **Depends on:** the decisions at the end of the design.
 - **Source:** the owner, 2026-12-29.
-- **Look again:** when the owner wants new rules for the battles. A first step can be the
-  third part only, because it changes the least.
+- **Look again:** when the owner decides them.
