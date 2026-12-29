@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void GsSortBoxFill(void *arg0, void *arg1, s32 arg2);
@@ -54,6 +55,7 @@ void Breed_DrawSpecies(void) {
             gPanelBox.r = gPanelBox.g = gPanelBox.b =
                 gBreedSpecies >> 4;
             WIDE_ANCHOR(WIDE_LEFT);
+            SMOOTH_PULSE(5, 0);
             GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
             WIDE_ANCHOR(WIDE_CENTER);
 #ifdef VERSION_JP

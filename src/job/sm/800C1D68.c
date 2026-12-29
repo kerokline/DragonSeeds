@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /*
  * This function uses float arithmetic. Under -msoft-float the compiler
@@ -119,6 +120,7 @@ void WeaponShop_Buy(void) {
                 gWeaponCursorBox.b = 0x80;
             }
             WIDE_ANCHOR(WIDE_LEFT);
+            SMOOTH_PULSE(4, gShopGearIndex);
             GsSortBoxFill(&gWeaponCursorBox, &gOt3[gActiveBuffer], 0);
             WIDE_ANCHOR(WIDE_CENTER);
         }

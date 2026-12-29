@@ -1,5 +1,6 @@
 /* Duel_RunWagerPanel, JOB/VM.X US 0x800A195C. */
 #include "vm.h"
+#include "smooth.h"
 
 /* JP (JP disc) draws other text: names of 6 glyphs 16 pixels wide, and lines
    of glyphs 12 pixels wide. The pad masks are the ones of 800A2F60.c in
@@ -83,6 +84,7 @@ void Menu_DrawFrame(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
         gBoxes[j].g = n;                     \
         gBoxes[j].b = n;                     \
     }                                               \
+    SMOOTH_PULSE(20 + arg1, gDuelCursors[arg1][0]); \
     GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4)
 
 #define ARROW(x, y, v)                                                               \

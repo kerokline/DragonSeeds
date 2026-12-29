@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void Snd_PlaySe(s32 arg0);
@@ -187,6 +188,7 @@ void Breed_PhraseSelect(void) {
             break;
         }
 #endif
+        SMOOTH_PULSE(6, i * 2 + (gBreedPhraseCursor == i));
         GsSortBoxFill(&gPanelBox, &gOt3[gActiveBuffer], 0);
     }
     WIDE_ANCHOR(WIDE_CENTER);

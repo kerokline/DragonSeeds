@@ -515,6 +515,7 @@ void Forest_Run(void) {
             gBoxes[1].g = c;
             gBoxes[1].r = c;
             gBoxes[1].y = y - 0x78 + gForestWildCursor[0] * 16;
+            SMOOTH_PULSE(0, gForestWildCursor[0]);
             GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
             Box_Set(1, 0x60000000, x - 0xA4, y - 0x7C, 0x80, 0x38, 0x96, 0x32, 0);
             GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);

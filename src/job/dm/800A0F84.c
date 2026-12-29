@@ -1,4 +1,5 @@
 #include "dm.h"
+#include "smooth.h"
 
 /* JP (JP disc) reads other button bits. */
 #ifdef VERSION_JP
@@ -31,6 +32,7 @@ void NewGame_CheckCard(void) {
     s32 k;
     u8 *p;
 
+    SMOOTH_SCENE();
     if (gDmModeState.s.unk2 != 0) {
         gNewGameCardResult = 0;
         gDmVars[2] = 0;

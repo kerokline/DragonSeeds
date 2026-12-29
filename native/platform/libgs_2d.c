@@ -64,15 +64,15 @@ void Gs_SetPacketListener(void (*listener)(void))
 }
 
 /* The caller of the function that has this macro. */
-#define TELL(kind, object, x, y, w, h, texture)                                                                   \
+#define TELL(kind, object, x, y, w, h, texture, color)                                                            \
     do {                                                                                                          \
-        if (sSortListener != NULL) {                                                                              \
-            GsSortedPart part = { kind, object, __builtin_return_address(0), (x) + Left(),                        \
-                                  (y) + gGs.position[1], w, h, texture };                                         \
-            sSortListener(&part);                                                                                 \
-        }                                                                                                         \
         if (sPacketListener != NULL) {                                                                            \
             sPacketListener();                                                                                    \
+        }                                                                                                         \
+        if (sSortListener != NULL) {                                                                              \
+            GsSortedPart part = { kind, object, __builtin_return_address(0), (x) + Left(),                        \
+                                  (y) + gGs.position[1], w, h, texture, (color) & 0xFFFFFF };                     \
+            sSortListener(&part);                                                                                 \
         }                                                                                                         \
     } while (0)
 
@@ -152,7 +152,8 @@ void Psx_GsSortLine(GsLINE *line, GsOT *table, int priority)
     if (IsHidden(line->attribute)) {
         return;
     }
-    TELL('L', line, line->x0, line->y0, line->x1 - line->x0, line->y1 - line->y0, 0);
+    TELL('L', line, line->x0, line->y0, line->x1 - line->x0, line->y1 - line->y0, 0,
+         ColorWord(0, 0, line->r, line->g, line->b));
     packet[1] = ModeWord(line->attribute);
     packet[2] = ColorWord(0x40, line->attribute, line->r, line->g, line->b);
     packet[3] = PlaceWord(line->x0 + Left(), line->y0 + gGs.position[1]);
@@ -167,7 +168,7 @@ void Psx_GsSortBoxFill(GsBOXF *box, GsOT *table, int priority)
     if (IsHidden(box->attribute)) {
         return;
     }
-    TELL('B', box, box->x, box->y, box->w, box->h, 0);
+    TELL('B', box, box->x, box->y, box->w, box->h, 0, ColorWord(0, 0, box->r, box->g, box->b));
     /* The library also has the type of a texture here. It has no effect on a box. */
     packet[1] = ModeWord(box->attribute) | (box->attribute >> 17 & 0x180);
     packet[2] = ColorWord(0x60, box->attribute, box->r, box->g, box->b);
@@ -191,7 +192,7 @@ void Psx_GsSortPoly(void *polygon, GsOT *table, int priority)
     int i;
 
     TELL('G', polygon, (s16)from[2], (s16)(from[2] >> 16), (s16)from[last] - (s16)from[2],
-         (s16)(from[last] >> 16) - (s16)(from[2] >> 16), textured ? from[3] : 0);
+         (s16)(from[last] >> 16) - (s16)(from[2] >> 16), textured ? from[3] : 0, from[1]);
     for (i = 0; i < corners; i++) {
         if (i == 0 || shaded) {
             packet[at] = from[at];
@@ -307,7 +308,8 @@ void Psx_GsSortSprite(GsSPRITE *sprite, GsOT *table, int priority)
         return;
     }
     TELL('S', sprite, sprite->x - sprite->mx * sprite->scalex / SCALE_ONE, sprite->y - sprite->my * sprite->scaley / SCALE_ONE,
-         sprite->w * sprite->scalex / SCALE_ONE, sprite->h * sprite->scaley / SCALE_ONE, SpriteTexture(sprite));
+         sprite->w * sprite->scalex / SCALE_ONE, sprite->h * sprite->scaley / SCALE_ONE, SpriteTexture(sprite),
+         ColorWord(0, 0, sprite->r, sprite->g, sprite->b));
     if (plain || (sprite->attribute >> 27 & 1)) {
         SortRectangle(sprite, sprite->x - sprite->mx, sprite->y - sprite->my, table, priority);
     } else {
@@ -321,6 +323,7 @@ void Psx_GsSortFastSprite(GsSPRITE *sprite, GsOT *table, int priority)
     if (IsHidden(sprite->attribute) || sprite->w == 0 || sprite->h == 0) {
         return;
     }
-    TELL('F', sprite, sprite->x, sprite->y, sprite->w, sprite->h, SpriteTexture(sprite));
+    TELL('F', sprite, sprite->x, sprite->y, sprite->w, sprite->h, SpriteTexture(sprite),
+         ColorWord(0, 0, sprite->r, sprite->g, sprite->b));
     SortRectangle(sprite, sprite->x, sprite->y, table, priority);
 }

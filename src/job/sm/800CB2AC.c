@@ -146,6 +146,7 @@ void Lab_RunRoom(void) {
         gSprites[6].h = 0xF0;
         gSprites[6].x = i * 256 - 0xA0;
         gSprites[6].y = -0x78;
+        SMOOTH_PULSE(7, i);
         GsSortFastSprite(&gSprites[6], &gOt3[gActiveBuffer], 1);
     }
     DrawSync(0);

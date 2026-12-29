@@ -6,6 +6,7 @@
 #include "gs_state.h"
 #include "overlay.h"
 #include "platform.h"
+#include "smooth_battle.h"
 #include "sort_log.h"
 
 /* An object this near to a local variable is on the stack. No object of the game is. */
@@ -14,6 +15,7 @@
 static FILE *sFile;
 static const void *sScene;
 static unsigned int sPass;
+static int sIsSmooth; /* the picture of this pass has a record */
 
 static void PartDrawn(const GsSortedPart *part)
 {
@@ -26,8 +28,9 @@ static void PartDrawn(const GsSortedPart *part)
     } else {
         fprintf(sFile, "%llx", (unsigned long long)object);
     }
-    fprintf(sFile, " %llx %d %d %d %d %x\n", (unsigned long long)(size_t)part->caller, part->x, part->y, part->w,
-            part->h, part->texture);
+    fprintf(sFile, " %llx %d %d %d %d %x %x %d\n", (unsigned long long)(size_t)part->caller, part->x, part->y, part->w,
+            part->h, part->texture, part->color, (int)Smooth_NextMark());
+    sIsSmooth |= Smooth_HasRecord();
 }
 
 void SortLog_Start(const char *path)
@@ -52,8 +55,10 @@ void SortLog_NextPass(void)
     if (sFile == NULL) {
         return;
     }
-    fprintf(sFile, "P %u %s %llx\n", ++sPass, overlay != NULL ? overlay : "-", (unsigned long long)(size_t)sScene);
+    fprintf(sFile, "P %u %s %llx %d\n", ++sPass, overlay != NULL ? overlay : "-",
+            (unsigned long long)(size_t)sScene, sIsSmooth);
     sScene = NULL;
+    sIsSmooth = 0;
 }
 
 void SortLog_Close(void)

@@ -1,5 +1,6 @@
 /* Trade_RunOfferPanel, JOB/TM.X US 0x800A0E18. */
 #include "tm.h"
+#include "smooth.h"
 
 /* JP (JP disc) draws other text: names of 6 glyphs 16 pixels wide, and lines
    of glyphs 12 pixels wide. The pad masks are the ones of 800A2F60.c. */
@@ -152,6 +153,7 @@ s32 Trade_RunOfferPanel(s32 arg0, s32 arg1) {
         gBoxes[i].r = n;
         gBoxes[i].g = n;
         gBoxes[i].b = n;
+        SMOOTH_PULSE(16 + arg1, gTradeOffers[arg1].cursor[0]);
         GsSortBoxFill(&gBoxes[1], &gOt0[gActiveBuffer], 4);
         break;
     case 3:

@@ -1,4 +1,5 @@
 #include "dm.h"
+#include "smooth.h"
 
 /* The JP entries of gOptionSets are 4 bytes. */
 
@@ -20,6 +21,7 @@ void Title_Menu(void) {
     s32 sel;
     u8 *p;
 
+    SMOOTH_SCENE();
     if (gDmModeState.s.unk2 != 0) {
         for (i = 9; i >= 0; i--) {
             gDmVars[i] = 0;
@@ -170,6 +172,7 @@ void Title_Menu(void) {
     u8 *p;
     s32 c;
 
+    SMOOTH_SCENE();
     if (gDmModeState.s.unk2 != 0) {
         for (i = 9; i >= 0; i--) {
             gDmVars[i] = 0;

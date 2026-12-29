@@ -900,7 +900,7 @@ foreach(disc IN LISTS GAME_DISCS)
         --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
         --out "${CMAKE_BINARY_DIR}/double-speed-${run}-${disc}" --cpp "\"${CMAKE_C_COMPILER}\" -E")
     endforeach()
-    foreach(run prologue training breeding forest shops home lab)
+    foreach(run prologue training breeding forest shops home lab wager)
       add_test(NAME ${disc}-smooth-${run} COMMAND "${Python3_EXECUTABLE}" "${ROOT}/native/tests/smooth_scenes_test.py"
         --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
         --out "${CMAKE_BINARY_DIR}/smooth-${run}-${disc}")

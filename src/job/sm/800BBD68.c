@@ -1,4 +1,5 @@
 #include "sm.h"
+#include "smooth.h"
 
 /* Functions in the US exe. */
 void Sprite_Set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
@@ -13,6 +14,7 @@ void Training_DrawProgramPicture(s32 arg0, s32 arg1, s32 arg2) {
 
     /* The picture comes in from behind the trainer, who is at the right edge. */
     WIDE_DO(arg1 += arg1 * WIDE_COLUMNS / 200;);
+    SMOOTH_SLIDE(19 + arg0, arg1, arg2);
     switch (arg0) {
     case 0:
         arg1 += 0x78;
@@ -55,4 +57,5 @@ void Training_DrawProgramPicture(s32 arg0, s32 arg1, s32 arg2) {
         GsSortSprite(&gSprites[5], &gOt2[gActiveBuffer], 1);
         break;
     }
+    SMOOTH_SLIDE_END();
 }

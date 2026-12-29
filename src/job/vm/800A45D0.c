@@ -1,5 +1,6 @@
 /* Duel_Result, JOB/VM.X US 0x800A45D0. */
 #include "vm.h"
+#include "smooth.h"
 
 /* JP (JP disc) has shorter names, so the save block and its records are
    smaller. The text rows have 13 glyphs, 12 pixels wide. */
@@ -36,7 +37,9 @@ void Text_DrawGlyph(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
     {                                                                                      \
         s32 x = ((rsin(gDuelResultVars[1]) * 0x50) >> 12) + 0x50;                    \
         j = (gDuelWinner + 1) & 1;                                                          \
+        SMOOTH_SLIDE(18, x, 0);                                                             \
         Duel_DrawPrize(gVmWager[j].unk0, gVmWager[j].unk4, x, 0);                           \
+        SMOOTH_SLIDE_END();                                                                 \
     }
 
 #define BOX(n, dx, clutY)                                                                  \

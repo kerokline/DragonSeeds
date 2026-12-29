@@ -306,6 +306,7 @@ void NewGame_RunScenes(void) {
         x = (rsin(gDmVars[7]) * 312) >> 12;
         WIDE_DO(i -= WIDE_COLUMNS * (198 - i) / 198; x -= WIDE_COLUMNS * (312 - x) / 312;);
         NameEntry_Run(0, x - 0xA0, 0x18, i - 0xA0, 0xA8);
+        SMOOTH_PULSE(9, 0);
         GsSortBoxFill(&gBoxes[2], &gOt3[gActiveBuffer], 0);
         gSprites[5].x = i - 0x156;
         SMOOTH_SLIDE(12, i, 0);
@@ -346,6 +347,7 @@ void NewGame_RunScenes(void) {
             }
         }
         GsSortSprite(&gSprites[5], &gOt2[gActiveBuffer], 0);
+        SMOOTH_PULSE(9, 0);
         GsSortBoxFill(&gBoxes[2], &gOt3[gActiveBuffer], 0);
         break;
     case 22:
@@ -372,6 +374,7 @@ void NewGame_RunScenes(void) {
         x = (rsin(gDmVars[7]) * 328) >> 12;
         WIDE_DO(i -= WIDE_COLUMNS * (214 - i) / 214; x -= WIDE_COLUMNS * (328 - x) / 328;);
         NameEntry_Run(0, x - 0xB0, 0x18, i - 0xB0, 0xA8);
+        SMOOTH_PULSE(9, 0);
         GsSortBoxFill(&gBoxes[2], &gOt3[gActiveBuffer], 0);
         gSprites[5].x = i - 0x166;
         SMOOTH_SLIDE(12, i, 0);
