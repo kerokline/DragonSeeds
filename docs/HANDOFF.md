@@ -227,16 +227,11 @@ the result in the doc it belongs to.
     ("One set of rules") bring single things of one disc to the other. The
     owner named two larger steps (2026-12-25). The new source for the forest dragons is done: with no save of
     another game, the dragons are random (2026-12-26, [`forest.md`](forest.md), "Random dragons in the native
-    build"). One step is left:
-    - **One set of names.** A name with an effect on breeding is in the list
-      of only one disc ([`breeding.md`](breeding.md)). The owner prefers
-      one list of names, each with an English form and a Japanese form, so
-      that a name has the same effect in the two games. One set of glyphs
-      for the two games is possible too, but it is probably too difficult.
-      The names that the US game shows are done (2026-12-26): the recommended rule `dragon-names` gives
-      names to the 432 `WDC` dragons, and changes the capitals of the other 32. The effect on breeding is
-      only a design ([`shared-names.md`](shared-names.md)): `Breed_NameDragon` still reads only the lists
-      of the player's disc, with each rule setting. Next: the records with the two forms of each name, and their check.
+    build"). The set of names is done too:
+    - **One set of names** (2026-12-29, [`shared-names.md`](shared-names.md)). `dragon-names` gives
+      names to the 432 `WDC` dragons of US, and changes the capitals of the other 32.
+      `shared-names` gives a name the same effect on breeding in the two games. One set of glyphs
+      for the two games is possible too, but it is probably too difficult. No work is planned for it.
 
 ## Traps
 

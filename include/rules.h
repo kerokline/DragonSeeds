@@ -24,6 +24,7 @@ enum {
     RULE_TRADE_MUSIC,   /* US: a pause during the exchange of a trade does not end the music */
     RULE_DRAGON_NAMES,     /* US: names for the WDC dragons, and no names all in capitals (native/platform/wdc_names.c) */
     RULE_RANDOM_DRAGONS, /* random dragons in the forest and the team battle, when no card has a save of another game (random_dragons.h) */
+    RULE_SHARED_NAMES,   /* a name has the same effect on a new dragon in the two games (native/platform/shared_names.c) */
     RULE_COUNT
 };
 

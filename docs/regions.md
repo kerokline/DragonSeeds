@@ -280,6 +280,7 @@ player selects this in the launcher. A rule can also correct a defect of one dis
 | `trade-music` | A controller-disconnect pause during the exchange of a trade does not end the music | No change: JP has no such pause | `Trade_Exchange` |
 | `dragon-names` | A dragon of the forest or of the team battle has a real name, not `WDC` and a number, and no name is all in capitals ([`shared-names.md`](shared-names.md)) | No change: JP has real names | The loader (`native/platform/wdc_names.c`), not the game C |
 | `random-dragons` | When no memory card has a save of another game, the forest and the two teams of the team battle have random dragons: two usual ones and a special one | `Forest_Run`, `Forest_PickWildDragons`, `Team_Setup`, `Team_RunSetupPanel`, `Team_MakeFromCard` | The same functions |
+| `shared-names` | A name has the same effect on the growth of a new dragon in the two games. Capital letters, the kana set and spaces are not important ([`shared-names.md`](shared-names.md)) | `Breed_NameDragon` | The same function |
 
 The confirm button is Circle on JP and Cross on US.
 
@@ -296,6 +297,9 @@ from PCSX-Redux outside the limits of the compare. [`DIVERGENCE.md`](DIVERGENCE.
 
 **measured** (2026-12-26): `rules_test.py --dragons` tests `random-dragons` on the two discs
 ([`forest.md`](forest.md), "Random dragons in the native build").
+
+**measured** (2026-12-29): `rules_test.py --names` tests `shared-names` on the two discs
+([`shared-names.md`](shared-names.md), "The check").
 
 To add a rule: a name in `include/rules.h` and in
 `native/platform/rule_select.c`, the use in the game C, a test, and an entry in

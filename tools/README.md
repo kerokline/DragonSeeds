@@ -38,6 +38,7 @@
 | `native/icon.py --out FILE.ico` | Makes the icon of the program from the drawing in this file. CMake runs it on Windows. |
 | `native/wdc_names.py` | Checks `native/data/wdc-names.json`, the US names of the 432 `WDC` dragons ([`docs/shared-names.md`](../docs/shared-names.md)). `--discs build` also compares it with the name table of the two discs. |
 | `native/textcodec.py` | Changes glyph codes to text and back with no loss. `selftest` needs no disc. `check --version us\|jp` proves the round trip on each data object of the built images ([`docs/text-codec.md`](../docs/text-codec.md)). `gendata.py` uses it for text objects. |
+| `native/shared_names.py` | Checks [`native/data/shared-names.json`](../native/data/shared-names.json), the names with an effect on breeding for the two games ([`docs/shared-names.md`](../docs/shared-names.md)). `--discs build` also compares it with the name lists of the two discs. `--c FILE` writes the tables of the native build. |
 | `rename.py LIST` | Gives names to functions and objects: it changes the US symbol file, the JP region map and the C (`docs/names.md`). Run `make` for both discs after it. |
 | `match/` | The matching tools: compile and compare one file, a relocation check, the US and JP pair table, RTL dumps, register priority, line-order and form search, twin search, JP port helpers and m2c ([`match/README.md`](match/README.md)). Run them in WSL or Linux after `make`. |
 | `pad_exe.py EXE` | Pads a built PS-X EXE with zeros to the size in its header. The build uses it. |

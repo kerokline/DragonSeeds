@@ -73,6 +73,7 @@ add_executable(${GAME_PROGRAM}
   platform/data_check.c
   platform/data_make.c
   platform/wdc_names.c
+  platform/shared_names.c
   platform/home.c
   platform/settings.c
   platform/rule_select.c
@@ -294,6 +295,17 @@ if(NOT result EQUAL 0)
   message(FATAL_ERROR "tools/native/wdc_names.py stopped. Read its message above.")
 endif()
 target_sources(${GAME_PROGRAM} PRIVATE "${CMAKE_BINARY_DIR}/wdc_names_table.c")
+
+# The names of the breeding for the two games, for the rule shared-names (platform/shared_names.h).
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${ROOT}/native/data/shared-names.json" "${ROOT}/tools/native/shared_names.py")
+execute_process(
+  COMMAND "${Python3_EXECUTABLE}" "${ROOT}/tools/native/shared_names.py" --c "${CMAKE_BINARY_DIR}/shared_names_table.c"
+  RESULT_VARIABLE result)
+if(NOT result EQUAL 0)
+  message(FATAL_ERROR "tools/native/shared_names.py stopped. Read its message above.")
+endif()
+target_sources(${GAME_PROGRAM} PRIVATE "${CMAKE_BINARY_DIR}/shared_names_table.c")
 
 # The tests. Most programs test the platform layer of one disc, and their first word is the
 # disc. So each of these tests is there two times: us-NAME and jp-NAME.
@@ -872,6 +884,16 @@ function(use_test_home disc)
   set_tests_properties(${ARGN} PROPERTIES FIXTURES_REQUIRED test-home-${disc})
 endfunction()
 
+# The test of the names of the breeding for the two games (native/data/shared-names.json). The second one needs
+# `make extract` for the two discs: it compares the file with the name lists of the discs.
+set(test "${ROOT}/native/tests/shared_names_test.py")
+add_test(NAME shared-names COMMAND "${Python3_EXECUTABLE}" "${test}")
+if(EXISTS "${ROOT}/build/us/baserom/JOB/SM.X" AND EXISTS "${ROOT}/build/jp/baserom/JOB/SM.X")
+  add_test(NAME shared-names-discs COMMAND "${Python3_EXECUTABLE}" "${test}" --discs "${ROOT}/build")
+else()
+  message(STATUS "No test shared-names-discs: it needs `make extract` for US and for JP")
+endif()
+
 # The test of the rules of play (include/rules.h). It needs the disc of the player. The ending of the JP
 # game is a test of its own, because the way to it is long.
 foreach(disc IN LISTS GAME_DISCS)
@@ -882,7 +904,9 @@ foreach(disc IN LISTS GAME_DISCS)
     add_test(NAME ${disc}-rules COMMAND ${RUN_TEST} ${test} --out "${CMAKE_BINARY_DIR}/rules-${disc}")
     add_test(NAME ${disc}-rules-dragons COMMAND ${RUN_TEST} ${test} --dragons
       --out "${CMAKE_BINARY_DIR}/rules-dragons-${disc}")
-    use_test_home(${disc} ${disc}-rules ${disc}-rules-dragons)
+    add_test(NAME ${disc}-rules-names COMMAND ${RUN_TEST} ${test} --names
+      --out "${CMAKE_BINARY_DIR}/rules-names-${disc}")
+    use_test_home(${disc} ${disc}-rules ${disc}-rules-dragons ${disc}-rules-names)
     if(disc STREQUAL "jp")
       add_test(NAME jp-rules-ending COMMAND ${RUN_TEST} ${test} --ending
         --out "${CMAKE_BINARY_DIR}/rules-ending-jp")

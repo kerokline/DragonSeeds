@@ -150,7 +150,7 @@ static void PrintHelp(FILE *out)
             "    our improvements, for example more skips. Without --rules, the launcher selects this.\n"
             "    With --data or --input, it is then original. For a check, give names of single rules:\n"
             "    caught-dragon, skip-logo, skip-demo, skip-ending, wdc-lines, trade-music, dragon-names,\n"
-            "    random-dragons. Put a comma between them.\n"
+            "    random-dragons, shared-names. Put a comma between them.\n"
             "    With --ratio 16:10, 16:9 or 21:9, the picture is wide in the battles. In the scenes, the\n"
             "    persons, the menus and the texts go to its edges. All other parts of the game keep their\n"
             "    picture, and the two sides are black. Without --ratio, --window with --home\n"

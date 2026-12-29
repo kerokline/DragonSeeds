@@ -49,5 +49,6 @@ jobs:
       - run: python -m py_compile tools/*.py
       - run: python tools/disc.py --help
       - run: python native/tests/wdc_names_test.py
+      - run: python native/tests/shared_names_test.py
       # The checks of the .zip file for players, on invented programs.
       - run: python native/tests/package_test.py
