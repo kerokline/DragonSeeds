@@ -77,8 +77,9 @@ class Test:
         self.args, self.out, self.bad = args, args.out, 0
         shutil.rmtree(self.out, ignore_errors=True)
         os.makedirs(self.out)
-        self.home = os.path.join(self.out, "home")
-        self.program("--prepare", "--home", self.home)
+        self.home = os.path.abspath(args.home or os.path.join(self.out, "home"))
+        if not args.home:
+            self.program("--prepare", "--home", self.home)
         self.data = os.path.join(self.home, "cache", args.version, "data")
         self.pool = concurrent.futures.ThreadPoolExecutor(4)
 
@@ -388,6 +389,7 @@ def main():
     p.add_argument("--ending", action="store_true")
     p.add_argument("--dragons", action="store_true")
     p.add_argument("--cpp")
+    p.add_argument("--home", help="a home folder with the game data of the disc. The default is a new one in FOLDER")
     args = p.parse_args()
     if args.cpp:
         os.environ["CPP"] = args.cpp

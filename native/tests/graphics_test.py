@@ -34,10 +34,11 @@ def main():
     parser.add_argument("--scene", choices=("demo", "evade", "tanks"), required=True)
     for name in ("--program", "--disc", "--out"):
         parser.add_argument(name, required=True)
+    parser.add_argument("--home", help="a home folder with the game data of the disc. The default is a new one in FOLDER")
     args = parser.parse_args()
     shutil.rmtree(args.out, ignore_errors=True)
     os.makedirs(args.out)
-    home, bad = os.path.join(args.out, "home"), 0
+    home, bad = os.path.abspath(args.home or os.path.join(args.out, "home")), 0
     evade_run, player, frames, evade = EVADE[args.version]
     first = PASSES[args.version]["breeding"][0]
     # The first pictures of the evade start from older pictures, and the later ones start from those.
@@ -82,7 +83,8 @@ def main():
         new = read_bmp(os.path.join(args.out, f"{scene}-{name}{end}")).astype(np.int16)
         return 100.0 if old.shape != new.shape else (abs(old - new).max(2) > FAR).mean() * 100
 
-    program("--prepare", "--home", home)
+    if not args.home:
+        program("--prepare", "--home", home)
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         jobs = {(scene, name): pool.submit(play, scene, name, *options) for scene in scenes for name, *options in (
             ("processor", "processor"), ("vulkan", "vulkan"), ("direct3d12", "direct3d12"),

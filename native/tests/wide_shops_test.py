@@ -153,11 +153,12 @@ def main():
     parser.add_argument("--ratios", nargs="+", choices=RATIOS, default=list(RATIOS))
     for name in ("--program", "--disc", "--out"):
         parser.add_argument(name, required=True)
+    parser.add_argument("--home", help="a home folder with the game data of the disc. The default is a new one in FOLDER")
     args = parser.parse_args()
     args.out, args.program, args.disc = (os.path.abspath(path) for path in (args.out, args.program, args.disc))
     shutil.rmtree(args.out, ignore_errors=True)
     os.makedirs(args.out)
-    home, bad = os.path.join(args.out, "home"), 0
+    home, bad = os.path.abspath(args.home or os.path.join(args.out, "home")), 0
     player, *ends = SCENES[args.input]
     last = ends[args.version == "jp"]
     side_passes = SIDE_PASSES.get(args.input, ({}, {}))[args.version == "jp"]
@@ -204,7 +205,8 @@ def main():
         print(f"{'ok  ' if good else 'FAIL'} {name} {text}")
         bad += not good
 
-    run(args.program, "--disc", args.disc, "--prepare", "--home", home)
+    if not args.home:
+        run(args.program, "--disc", args.disc, "--prepare", "--home", home)
     if player is not None:
         run(sys.executable, os.path.join(ROOT, "tools", "native", "card_make.py"), "--version", args.version, "--player",
             str(player), os.path.join(args.out, "card.mcd"))

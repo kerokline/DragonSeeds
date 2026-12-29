@@ -60,10 +60,11 @@ def main():
     parser.add_argument("--version", choices=("us", "jp"), required=True)
     for name in ("--program", "--disc", "--out"):
         parser.add_argument(name, required=True)
+    parser.add_argument("--home", help="a home folder with the game data of the disc. The default is a new one in FOLDER")
     args = parser.parse_args()
     shutil.rmtree(args.out, ignore_errors=True)
     os.makedirs(args.out)
-    home, bad = os.path.join(args.out, "home"), 0
+    home, bad = os.path.abspath(args.home or os.path.join(args.out, "home")), 0
 
     def program(*options):
         done = subprocess.run([args.program, "--disc", args.disc, *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -83,7 +84,8 @@ def main():
         print(f"{'ok  ' if good else 'FAIL'} {name} {text}")
         bad += not good
 
-    program("--prepare", "--home", home)
+    if not args.home:
+        program("--prepare", "--home", home)
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
         runs = {(ratio, smooth): pool.submit(play, ratio, smooth) for ratio in ("4:3", "16:9") for smooth in ("no", "yes")}
         flash, bar = FLASH[args.version], BAR[args.version]
