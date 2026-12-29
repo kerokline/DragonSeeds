@@ -183,6 +183,7 @@ folder. [`regions.md`](regions.md), "One set of rules", tells what each rule doe
   the default.
 - "Picture filter": Sharp, Smooth or CRT ("The filters" below). Sharp is the default.
 - "Resolution": 1x to 9x ([`frame-rate.md`](frame-rate.md), "The resolution"). 1x is the default.
+- "Screen sync": VSync, Mailbox or Immediate ([`performance.md`](performance.md), "Screen sync"). VSync is the default.
 - "Draw it with": Automatic, Processor, Vulkan or Direct3D 12 ([`frame-rate.md`](frame-rate.md), "The renderer on the
   graphics card"). Automatic is the default. Direct3D 12 is only in the list on Windows. If this computer cannot use the
   selected one, the processor draws the pictures, and the title of the window and stderr tell the player.
@@ -250,7 +251,7 @@ the options of CRT-SatPixie, in `gSettingsCrtOptions` of `settings.c`. A change 
 immediately. A line that is not correct stops the program with its number.
 
 - It has the selected game (`game = us` or `jp`), one disc file for each game (`disc.us`, `disc.jp`),
-  the full screen, the ratio (`ratio`), the whole multiples (`whole-multiples`), the smooth battles (`smooth-battles`), the resolution (`resolution`, 1 to 9), the graphics (`graphics = automatic`, `processor`, `vulkan` or `direct3d12`), the filter (`filter`), the options of the CRT filter (`crt.*`), the rules (`rules = recommended` or `original`,
+  the full screen, the ratio (`ratio`), the whole multiples (`whole-multiples`), the smooth battles (`smooth-battles`), the resolution (`resolution`, 1 to 9), the graphics (`graphics = automatic`, `processor`, `vulkan` or `direct3d12`), the screen sync (`screen-sync = vsync`, `mailbox` or `immediate`), the filter (`filter`), the options of the CRT filter (`crt.*`), the rules (`rules = recommended` or `original`,
   [`regions.md`](regions.md), "One set of rules"), and one key and one controller button for each button of the PS1
   controller. The two controllers use the same buttons.
 - If the player selects a key that another button has, the two buttons exchange their keys.

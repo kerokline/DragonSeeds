@@ -83,8 +83,17 @@ the design and the evidence (`native/tests/double_speed_test.py`).
 
 | Place | Disc | On the PS1 | On the host, at double speed | Effect on play |
 |---|---|---|---|---|
-| The frame clock, the window and the CD drive (`native/platform/frame_clock.c`, `window.c`, `libcd.c`) | US, JP | The screen shows 59.8 frames in one second. | It shows two times as many. The sound chip, LIBSND and the music from the disc go on in each second frame only, so the sound keeps its speed. The movies have their normal speed. | The player has half of the time for each action. The memory of the game is the same, but not the place of the music on the disc (`gXaPosition`). |
+| The frame clock, the window and the CD drive (`native/platform/frame_clock.c`, `window.c`, `libcd.c`) | US, JP | The screen shows 59.8 frames in one second. | It shows two times as many. The sound chip, LIBSND and the music from the disc go on in each second frame only, so the sound keeps its speed. The movies have their normal speed. The smooth pictures stop. | The player has half of the time for each action. The memory of the game is the same, but not the place of the music on the disc (`gXaPosition`). |
 | The end of the prologue: `Prologue_Run`, US `0x800A718C` | US, JP | It ends when its music ends. | Its timer ends it, before the end of the music. | The title comes 15 passes later (measured). Random results after it can differ. |
+
+### The screen sync
+
+Intentional (the owner asked for the option, 2026-12-29). "Screen sync" of the launcher and `--screen-sync` select it, and VSync is the default.
+[`performance.md`](performance.md) has the design and the measurements.
+
+| Place | Disc | On the PS1 | On the host, with VSync | Effect on play |
+|---|---|---|---|---|
+| The time of a vertical blank (`ReadScreen` and `FollowScreen`, `window.c`) | US, JP | The game has 59.826 vertical blanks in one second. | On Windows, the game follows a screen that has 1 % of difference at most. With 60 Hz, it is 0.3 % faster, and the sound too. Mailbox and Immediate keep 59.826. | None that a player can see. The memory of the game is the same. |
 
 ## 2. Defects of the retail C that the host form avoids
 

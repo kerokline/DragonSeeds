@@ -30,12 +30,19 @@ void Window_Open(int hasControllers);
 /* Put NOTE in the title of the window, for a problem that does not stop the game. Call it before Window_Open. */
 void Window_SetNote(const char *note);
 
+/* Use SYNC in place of the setting. Call it before Window_Open and after Window_UseSettings. */
+void Window_UseSync(ScreenSync sync);
+
 /* A function that gives the picture for the next frame in place of the one of the GPU, or null
    (smooth_battle.h). It has the sides of Window_UseSides. */
 void Window_SetPictureFunction(const DisplayPicture *(*function)(void));
 
-/* Write a line to the file PATH for each vertical blank: the renderer of SDL, and the time to draw and to show the picture. */
+/* Write a line to the file PATH for each vertical blank: the renderer of SDL, the picture, and where the time went
+   (docs/performance.md). */
 void Window_SetLog(const char *path);
+
+/* The pass of the main loop and the overlay that the next lines of the log have. */
+void Window_SetPass(unsigned int pass, const char *image);
 
 /* The key and the controller button SETTINGS_2X_SPEED turn the double speed on and off (Clock_SetDouble). */
 void Window_UseSpeedKey(void);

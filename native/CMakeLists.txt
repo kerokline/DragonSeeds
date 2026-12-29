@@ -102,6 +102,7 @@ add_executable(${GAME_PROGRAM}
   platform/workers.c
   platform/wide_text.c
   platform/window.c
+  platform/refresh.c
   platform/window_drag.c
   platform/crt.c
   platform/fine_card.c
@@ -681,6 +682,7 @@ add_executable(window-test
   platform/interrupts.c
   platform/frame_clock.c
   platform/window.c
+  platform/refresh.c
   platform/window_drag.c
   platform/crt.c
   platform/fine_card.c
@@ -722,6 +724,10 @@ add_test(NAME crt-shaders COMMAND "${Python3_EXECUTABLE}" "${ROOT}/tools/native/
 add_test(NAME window-controls COMMAND window-test controls)
 add_test(NAME window-speed COMMAND window-test speed)
 set_tests_properties(window-speed PROPERTIES RUN_SERIAL TRUE) # it measures the time too
+foreach(sync IN ITEMS vsync mailbox immediate)
+  add_test(NAME window-sync-${sync} COMMAND window-test sync ${sync})
+  set_tests_properties(window-sync-${sync} PROPERTIES RUN_SERIAL TRUE)
+endforeach()
 add_test(NAME window-entry COMMAND window-test entry)
 add_test(NAME window-stop COMMAND window-test stop)
 set_property(TEST window-stop PROPERTY PASS_REGULAR_EXPRESSION "The game called the library function Test")
