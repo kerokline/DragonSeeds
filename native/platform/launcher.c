@@ -792,13 +792,18 @@ static void DisplayPage(void)
         [GRAPHICS_VULKAN] = "Vulkan",
         [GRAPHICS_DIRECT3D12] = "Direct3D 12",
     };
+    static const char *const syncs[SYNC_COUNT] = {
+        [SYNC_VSYNC] = "VSync: even movement",
+        [SYNC_MAILBOX] = "Mailbox: newest picture",
+        [SYNC_IMMEDIATE] = "Immediate: least delay",
+    };
 #ifdef _WIN32
     const int hasDirect3d = 1;
 #else
     const int hasDirect3d = sSettings.graphics == GRAPHICS_DIRECT3D12; /* only from a file of Windows */
 #endif
     const int x = 118, w = 140;
-    int y = 36, isChanged, resolution = sSettings.resolution - 1, drawer = (int)sSettings.graphics;
+    int y = 36, isChanged, resolution = sSettings.resolution - 1, drawer = (int)sSettings.graphics, sync = (int)sSettings.screen_sync;
 
     ConfigureTop();
     Ui_Text(MARGIN, y + 4, 0, "Language", gUiText);
@@ -841,13 +846,18 @@ static void DisplayPage(void)
         sSettings.graphics = (Graphics)drawer;
         isChanged = 1;
     }
+    y += 19;
+    Ui_Text(MARGIN, y + 4, 0, "Screen sync", gUiText);
+    if (Ui_Select("Screen sync", syncs, SYNC_COUNT, x, y, w, &sync)) {
+        sSettings.screen_sync = (ScreenSync)sync;
+        isChanged = 1;
+    }
     y += 20;
     isChanged |= Ui_Check("Use only whole multiples of the picture", MARGIN, y, &sSettings.whole_multiples);
-    y += 16;
+    y += 14;
     isChanged |= Ui_Check("Start the game in full screen (F11)", MARGIN, y, &sSettings.full_screen);
-    y += 16;
+    y += 14;
     isChanged |= Ui_Check("Show 60 pictures a second (trial)", MARGIN, y, &sSettings.smooth_battles);
-    Ui_TextLines(MARGIN, y + 14, PAGE_WIDTH, "This is for battles, the prologue, training and breeding.", gUiQuiet);
     if (isChanged) {
         Save();
     }

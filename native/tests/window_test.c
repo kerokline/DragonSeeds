@@ -18,6 +18,7 @@
  *   window-test card-crt vulkan      the same with the CRT filter
  *   window-test no-crt    a computer that cannot use the CRT filter: the sharp picture
  *   window-test speed     the key F1 and the double speed
+ *   window-test sync vsync   the times with a screen sync: vsync, mailbox or immediate
  *   window-test entry     a text that the player writes with the keyboard
  *   window-test stop      Platform_Stop with a window: the message goes to stderr too
  *   window-test close     the program ends with the code 0 when the player closes the window
@@ -856,8 +857,8 @@ int main(int argc, char **argv)
     if (argc == 3 && strncmp(argv[1], "card", 4) == 0) {
         return TestCard(argv[1], argv[2]);
     }
-    if (argc != 2 && ratio < 0) {
-        printf("Usage: window-test state | wide RATIO | whole | full | drag | smooth | card vulkan | crt | crt-options | no-crt | controls | speed | entry | stop | close\n");
+    if (argc != 2 && ratio < 0 && strcmp(argv[1], "sync") != 0) {
+        printf("Usage: window-test state | wide RATIO | whole | full | drag | smooth | card vulkan | crt | crt-options | no-crt | controls | speed | sync vsync | entry | stop | close\n");
         return 2;
     }
     if (strcmp(argv[1], "drag") == 0) {
@@ -907,6 +908,13 @@ int main(int argc, char **argv)
     if (isCrt || strcmp(argv[1], "no-crt") == 0) {
         UseFilter(FILTER_CRT, strcmp(argv[1], "crt-options") == 0);
     }
+    if (strcmp(argv[1], "sync") == 0) {
+        if (argc != 3 || Settings_SyncFromName(argv[2]) < 0) {
+            printf("Give vsync, mailbox or immediate.\n");
+            return 2;
+        }
+        Window_UseSync((ScreenSync)Settings_SyncFromName(argv[2]));
+    }
     Window_Open(1);
     if (isCrt) {
         if (strcmp(argv[1], "crt") == 0) {
@@ -951,7 +959,7 @@ int main(int argc, char **argv)
         printf("%d errors.\n", sErrors);
         return sErrors != 0;
     }
-    if (strcmp(argv[1], "speed") == 0) {
+    if (strcmp(argv[1], "speed") == 0 || strcmp(argv[1], "sync") == 0) {
         CheckSpeed();
         printf("%d errors.\n", sErrors);
         return sErrors != 0;

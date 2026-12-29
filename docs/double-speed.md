@@ -24,6 +24,11 @@ The game counts frames and reads no clock ([`frame-rate.md`](frame-rate.md)). So
   drive goes on only in the steps with sound (`Clock_HasSound`, `libcd.c`). All other reads have the double speed.
 - **The movies** have the normal speed (`Clock_HoldSpeed`), because their pictures and their sound are in one stream.
 - **A slow computer.** If a picture is late, the window leaves out the next one, but never two pictures one after the other.
+- **The smooth pictures** stop at double speed (the owner, 2026-12-29). The game then has 60 pictures a second itself, and 40 in an
+  evade. The renderer would have only 8.4 ms for a picture between two others (`PictureDrawn`, `smooth_battle.c`). The resolution
+  stays. When the normal speed comes back, or a movie holds it, the smooth pictures come back too. A faster mode must do the same.
+- **The screen sync.** The game has 120 frames in one second, but only 60 pictures. With VSync on a screen of 60 Hz, the window leaves
+  out each second frame, so each picture has its own refresh (`LeavesOutPicture`, `window.c`).
 - **The note.** The window shows "2x speed" or "1x speed" for 90 frames.
 
 The jukebox and the gallery do not have this mode.

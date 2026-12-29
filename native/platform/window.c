@@ -19,6 +19,7 @@
 #include "frame_clock.h"
 #include "gpu.h"
 #include "platform.h"
+#include "refresh.h"
 #include "settings.h"
 #include "sound.h"
 #include "spu.h"
@@ -35,10 +36,18 @@
 #define START_SCALE 4
 
 /* The time of one vertical blank: 263 lines of 3413 clocks, at 53.693175 MHz (psx-spx,
-   "GPU Timings"). This is about 59.8 in one second. */
+   "GPU Timings"). This is about 59.8 in one second. With VSync, it is the time of the screen (ReadScreen). */
 #define FRAME_NANOSECONDS (3413.0 * 263.0 / 0.053693175)
 /* After a stop of this length, the program does not try to make up for the lost time. */
 #define MOST_LATE_NANOSECONDS 100000000.0
+
+/* With VSync, the game follows a screen that has this part of difference at most: 60 Hz is 0.3 % faster. */
+#define SCREEN_DIFFERENCE 0.01
+/* The place of a present between two refreshes. The system takes a picture some time before the refresh, so the middle is not
+   the best place: a present can come late, but not soon. */
+#define SCREEN_PLACE 0.25
+/* In each frame, the program corrects this part of the distance to that place. */
+#define SCREEN_CORRECTS 0.1
 
 /* The note about the speed, in frames of the window. */
 #define SPEED_NOTE_FRAMES 90
@@ -81,6 +90,11 @@ static const char *sNote;
 static int sHasCrt; /* the renderer has the CRT filter */
 static int sSides; /* the more columns at each side of the picture */
 static int sFailures; /* the frames that the program could not show, one after the other */
+static double sFrameTime = FRAME_NANOSECONDS; /* of a vertical blank at the normal speed */
+static ScreenSync sSync; /* the setting, or the mailbox if this screen cannot have VSync */
+static double sRefreshTime; /* with VSync, the time between two refreshes of the screen */
+static bool sWasLeftOut; /* the window did not show the last frame */
+static FILE *sLog; /* or null (Window_SetLog) */
 static double sNextFrame; /* the time of the next vertical blank. 0: start now */
 
 static SDL_AudioStream *sSound; /* null if the host has no audio device */
@@ -155,7 +169,8 @@ static void PlaySound(const short *samples, int frames)
     }
     change = (float)(waits - target) / (float)target;
     change = change < -1 ? -1 : change > 1 ? 1 : change;
-    SDL_SetAudioStreamFrequencyRatio(sSound, 1 + change * SOUND_CHANGE);
+    /* A game that follows the screen gives its samples at the speed of the screen. */
+    SDL_SetAudioStreamFrequencyRatio(sSound, (float)(FRAME_NANOSECONDS / sFrameTime) * (1 + change * SOUND_CHANGE));
     SDL_PutAudioStreamData(sSound, samples, frames * SOUND_FRAME_BYTES);
 }
 
@@ -213,7 +228,7 @@ static void UseDrag(void)
 
 /* The CRT filter needs its own renderer. With no such renderer, the game still runs. The renderer has the device that
    draws the fine pictures, so these pictures stay on the graphics card. */
-static bool OpenRenderer(void)
+static bool MakeRenderer(void)
 {
     SDL_GPUDevice *device = FineCard_HasFailed() ? NULL : FineCard_Device();
 
@@ -238,6 +253,77 @@ static bool OpenRenderer(void)
     }
     sRenderer = SDL_CreateRenderer(sWindow, NULL);
     return sRenderer != NULL;
+}
+
+/* ---- The screen ---- */
+
+/* The way that the screen gets a picture. Only the GPU renderer of SDL has the mailbox. With another renderer, a window has the
+   same result, because the system makes the picture of the screen from the newest picture of each window.
+
+   VSync uses the mailbox too, and not the VSync of the graphics card. That one keeps the pictures in a line. The card then holds
+   the work of the renderer (fine_card.c) until the line moves, and the pictures are late (docs/performance.md, "Screen sync"). */
+static void SetSync(void)
+{
+    SDL_GPUDevice *device = SDL_GetGPURendererDevice(sRenderer);
+
+    /* The time of the program still gives the pictures. So an error does not stop it. */
+    if (sSync == SYNC_IMMEDIATE || device == NULL ||
+        !SDL_WindowSupportsGPUPresentMode(device, sWindow, SDL_GPU_PRESENTMODE_MAILBOX)) {
+        return;
+    }
+    /* The mailbox needs three pictures: one on the screen, one that waits and one to draw in. SDL makes two, and then Direct3D
+       12 waits for the screen. Set this first, because the second call makes the pictures. */
+    if (!SDL_SetGPUAllowedFramesInFlight(device, 3) ||
+        !SDL_SetGPUSwapchainParameters(device, sWindow, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_MAILBOX)) {
+        fprintf(stderr, "The program cannot use the mailbox: %s.\n", SDL_GetError());
+    }
+}
+
+/* With VSync, a vertical blank of the game has the time of one or more refreshes of the screen. That is possible only if the two
+   times are near, and if the host tells the refreshes. If not, the mailbox is the best way. */
+static void ReadScreen(void)
+{
+    const SDL_DisplayMode *mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(sWindow));
+    const double rate = mode != NULL ? mode->refresh_rate : 0;
+    const bool hasRefreshes = (sSettings.screen_sync == SYNC_VSYNC || sLog != NULL) && Refresh_Follow(sWindow, rate);
+    const double count = SDL_floor(FRAME_NANOSECONDS * rate / 1e9 + 0.5);
+
+    sSync = sSettings.screen_sync;
+    sFrameTime = FRAME_NANOSECONDS;
+    if (sSync != SYNC_VSYNC) {
+        return;
+    }
+    if (hasRefreshes && count >= 1 && SDL_fabs(count * 1e9 / rate / FRAME_NANOSECONDS - 1) < SCREEN_DIFFERENCE) {
+        sRefreshTime = 1e9 / rate;
+        sFrameTime = count * sRefreshTime;
+    } else {
+        sSync = SYNC_MAILBOX;
+    }
+}
+
+/* The window can go to another screen, so call this again after such a move. */
+static void UseScreen(void)
+{
+    ReadScreen();
+    SetSync();
+}
+
+static bool OpenRenderer(void)
+{
+    if (!MakeRenderer()) {
+        return false;
+    }
+    UseScreen();
+    return true;
+}
+
+void Window_UseSync(ScreenSync sync)
+{
+    if (!sHasSettings) {
+        Settings_SetDefaults(&sSettings);
+        sHasSettings = 1;
+    }
+    sSettings.screen_sync = sync;
 }
 
 void Window_UseSettings(const Settings *settings)
@@ -517,7 +603,21 @@ static void DrawSpeedNote(void)
     SDL_RenderDebugText(sRenderer, SPEED_NOTE_PLACE, SPEED_NOTE_PLACE, text);
 }
 
-static FILE *sLog;
+/* The line of --window-log for one vertical blank. The times are in nanoseconds of SDL_GetTicksNS. */
+static struct {
+    unsigned int pass;
+    const char *image;
+    Uint64 start;   /* the game gave the frame to the window */
+    Uint64 draws, drawn, presented, waits, waited;
+    double late;    /* the time after the vertical blank that this frame is for. Less than 0: in time */
+    Uint64 end;     /* the game goes on */
+} sTimes;
+
+void Window_SetPass(unsigned int pass, const char *image)
+{
+    sTimes.pass = pass;
+    sTimes.image = image;
+}
 
 void Window_SetLog(const char *path)
 {
@@ -525,13 +625,13 @@ void Window_SetLog(const char *path)
     if (sLog == NULL) {
         Platform_Stop("The program cannot write the file %s.", path);
     }
-    fputs("renderer,texture_width,texture_height,number,draw_ms,present_ms\n", sLog);
+    fputs("renderer,texture_width,texture_height,number,draw_ms,present_ms,pass,image,start_ms,game_ms,wait_ms,late_ms,shown_ms,refresh\n",
+          sLog);
 }
 
 static void ShowPicture(void)
 {
-    Uint64 start = SDL_GetTicksNS(), drawn;
-
+    sTimes.draws = SDL_GetTicksNS();
     if (DrawPicture()) {
         DrawSpeedNote();
         sFailures = 0;
@@ -545,33 +645,69 @@ static void ShowPicture(void)
     }
     /* This can fail while the window is not on the screen. The next frame draws all again. */
     SDL_FlushRenderer(sRenderer);
-    drawn = SDL_GetTicksNS();
+    sTimes.drawn = SDL_GetTicksNS();
     SDL_RenderPresent(sRenderer);
-    if (sLog != NULL) {
-        fprintf(sLog, "%s,%d,%d,%u,%.3f,%.3f\n", SDL_GetRendererName(sRenderer), sTextureWidth, sTextureHeight, sTextureNumber,
-                (double)(drawn - start) / 1e6, (double)(SDL_GetTicksNS() - drawn) / 1e6);
-    }
+    sTimes.presented = SDL_GetTicksNS();
+}
+
+/* END is the end of the frame before, or 0. A frame with no picture (LeavesOutPicture) has no time for it. */
+static void WriteTimes(Uint64 end)
+{
+    Refresh refresh;
+    /* The number of the refresh before the present, and the part of the time to the next one */
+    const bool hasRefresh = Refresh_Read(&refresh);
+
+    fprintf(sLog, "%s,%d,%d,%u,%.3f,%.3f,%u,%s,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f\n", SDL_GetRendererName(sRenderer), sTextureWidth,
+            sTextureHeight, sTextureNumber, (double)(sTimes.drawn - sTimes.draws) / 1e6,
+            (double)(sTimes.presented - sTimes.drawn) / 1e6, sTimes.pass, sTimes.image != NULL ? sTimes.image : "",
+            (double)sTimes.start / 1e6, end != 0 ? (double)(sTimes.start - end) / 1e6 : 0.0,
+            (double)(sTimes.waited - sTimes.waits) / 1e6, sTimes.late / 1e6, (double)sTimes.presented / 1e6,
+            hasRefresh ? (double)refresh.number + ((double)sTimes.presented - refresh.at) / refresh.time : 0.0);
 }
 
 static double FrameTime(void)
 {
-    return Clock_IsFastStep() ? FRAME_NANOSECONDS / 2 : FRAME_NANOSECONDS;
+    return Clock_IsFastStep() ? sFrameTime / 2 : sFrameTime;
+}
+
+/* At double speed, two frames have the time of one refresh of a usual screen. */
+static bool HasHalfRefreshes(void)
+{
+    return sSync == SYNC_VSYNC && FrameTime() < sRefreshTime * (1 - SCREEN_DIFFERENCE);
 }
 
 /* At double speed, a slow computer can need more time for a picture than the frame has. The window then leaves out this
-   picture, but never two pictures one after the other. */
+   picture, but never two pictures one after the other. With VSync, it leaves out each second frame if the screen has no refresh
+   for it. */
 static bool LeavesOutPicture(void)
 {
-    static bool wasLeftOut;
+    sWasLeftOut = !sWasLeftOut && Clock_IsFastStep() &&
+                  (HasHalfRefreshes() || (sNextFrame != 0 && (double)SDL_GetTicksNS() > sNextFrame));
+    return sWasLeftOut;
+}
 
-    wasLeftOut = !wasLeftOut && Clock_IsFastStep() && sNextFrame != 0 && (double)SDL_GetTicksNS() > sNextFrame;
-    return wasLeftOut;
+/* Move the time of the next frame to its place between two refreshes. The clocks of the computer and of the screen are not the
+   same, so this is necessary in each frame. */
+static void FollowScreen(void)
+{
+    Refresh refresh;
+    double away;
+
+    /* This frame is not on the screen yet. If the last one was, and each second one is left out, the next one will be. */
+    if (sSync != SYNC_VSYNC || (HasHalfRefreshes() && sWasLeftOut) || !Refresh_Read(&refresh)) {
+        return;
+    }
+    away = (sNextFrame - refresh.at) / refresh.time - SCREEN_PLACE;
+    away -= SDL_floor(away + 0.5);
+    sNextFrame -= away * refresh.time * SCREEN_CORRECTS;
 }
 
 static void WaitForFrame(void)
 {
     double now = (double)SDL_GetTicksNS();
 
+    sTimes.waits = (Uint64)now;
+    sTimes.late = sNextFrame == 0 ? 0 : now - sNextFrame;
     if (sNextFrame == 0 || now - sNextFrame > MOST_LATE_NANOSECONDS) {
         sNextFrame = now;
     }
@@ -579,6 +715,8 @@ static void WaitForFrame(void)
         SDL_DelayPrecise((Uint64)(sNextFrame - now));
     }
     sNextFrame += FrameTime();
+    FollowScreen();
+    sTimes.waited = SDL_GetTicksNS();
 }
 
 static void AddPad(SDL_JoystickID id)
@@ -712,6 +850,12 @@ static void ReadEvents(void)
         case SDL_EVENT_GAMEPAD_REMOVED:
             RemovePad(event.gdevice.which);
             break;
+        case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
+        case SDL_EVENT_DISPLAY_CURRENT_MODE_CHANGED:
+        case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:
+        case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
+            UseScreen();
+            break;
         case SDL_EVENT_RENDER_DEVICE_RESET: /* a new device, with no textures */
             DropTexture();
             break;
@@ -781,12 +925,21 @@ static void RunMotors(int port)
 
 void Window_NextFrame(void)
 {
+    const Uint64 end = sTimes.end;
     int port;
 
+    sTimes.start = sTimes.draws = sTimes.drawn = sTimes.presented = SDL_GetTicksNS();
+    /* The game needs more time in some vertical blanks than in others. The mailbox has room for one picture only, so it must get
+       the pictures at even times: after the wait. */
+    if (sSync != SYNC_IMMEDIATE) {
+        WaitForFrame();
+    }
     if (!LeavesOutPicture()) {
         ShowPicture();
     }
-    WaitForFrame();
+    if (sSync == SYNC_IMMEDIATE) {
+        WaitForFrame();
+    }
     /* Read the buttons last: LIBPAD reads the ports immediately after this function. */
     ReadEvents();
     for (port = 0; port < CONTROLLER_PORTS && sHasControllers; port++) {
@@ -798,5 +951,9 @@ void Window_NextFrame(void)
             RunMotors(port);
         }
         Controller_SetButtons(port, buttons);
+    }
+    sTimes.end = SDL_GetTicksNS();
+    if (sLog != NULL) {
+        WriteTimes(end);
     }
 }

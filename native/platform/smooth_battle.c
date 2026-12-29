@@ -11,6 +11,7 @@
 
 #include "arena_record.h"
 #include "disc_version.h"
+#include "frame_clock.h"
 #include "libgpu.h"
 #include "overlay.h"
 #include "picture_jobs.h"
@@ -529,7 +530,8 @@ static void PictureDrawn(const GsOT *table)
         KeepGpu();
         Ps1_GetRam(sNow->ram);
         count = !sBefore->isGood || sBefore->isScene != sNow->isScene ? 0 : sNow->isCleared ? 1 : JOB_PICTURES_MAX;
-        count = sHasBetween ? count : 0;
+        /* At double speed, the game itself has 60 pictures a second (40 in an evade), and the renderer would have half the time. */
+        count = sHasBetween && !Clock_IsFastStep() ? count : 0;
         sHasWhole[1] = sNow->scale > 1;
         if (count != 0 || sHasWhole[1]) {
             Jobs_Draw(sBefore, sNow, count, sHasWhole[1]);

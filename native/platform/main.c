@@ -170,6 +170,9 @@ static void PrintHelp(FILE *out)
             "    With --graphics vulkan or direct3d12, the graphics card draws all these pictures. With processor,\n"
             "    the processor does it. With automatic, the program selects what this computer has. Without this\n"
             "    option, --window with --home uses the settings, and all others use processor.\n"
+            "    With --screen-sync, --window shows the pictures in one of three ways. With vsync, the game follows\n"
+            "    the screen, so each picture has its own refresh. mailbox shows the newest picture at each refresh. immediate shows a picture at\n"
+            "    once. Without this option, the program uses the settings, and with no settings it uses vsync.\n"
             "    With --render-log, the program writes the time of each of these pictures to FILE, a CSV file. With\n"
             "    --window-log, it does the same for the work of the window. With --render-capture, it writes the\n"
             "    commands of each picture to FILE, for tools/native/gpu_bench. That file has data of your disc.\n"
@@ -322,7 +325,10 @@ static void WritePassPicture(void)
 /* The main loop starts a pass. */
 static void NextPass(void)
 {
+    static unsigned int pass;
+
     WritePassPicture();
+    Window_SetPass(++pass, Overlay_Current());
     SortLog_NextPass();
     /* First, because it can wait (--media-times), and the buttons of this pass must not come sooner. */
     Media_NextPass();
@@ -399,7 +405,7 @@ int main(int argc, char **argv)
     const char *picturePasses = NULL;
     const char *mediaPasses = NULL, *mediaTimes = NULL, *mediaLate = NULL;
     const char *frames = NULL, *input = NULL, *cards[CARD_SLOTS] = { NULL };
-    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL, *smooth = NULL, *thread = NULL, *resolution = NULL, *graphicsName = NULL;
+    const char *home = NULL, *dump = NULL, *steps = NULL, *game = NULL, *rules = NULL, *smooth = NULL, *thread = NULL, *resolution = NULL, *graphicsName = NULL, *syncName = NULL;
     Graphics graphics = GRAPHICS_PROCESSOR;
     const char *renderLog = NULL, *sortLog = NULL, *windowLog = NULL, *capture = NULL;
     int scale = 1, hasBetween = 0;
@@ -442,6 +448,7 @@ int main(int argc, char **argv)
                              : strcmp(argv[i], "--double-speed") == 0 ? &speed
                              : strcmp(argv[i], "--resolution") == 0 ? &resolution
                              : strcmp(argv[i], "--graphics") == 0   ? &graphicsName
+                             : strcmp(argv[i], "--screen-sync") == 0 ? &syncName
                              : strcmp(argv[i], "--render-log") == 0 ? &renderLog
                              : strcmp(argv[i], "--render-capture") == 0 ? &capture
                              : strcmp(argv[i], "--window-log") == 0 ? &windowLog
@@ -570,10 +577,10 @@ int main(int argc, char **argv)
     }
     if ((soundLog != NULL || gpuLog != NULL || wave != NULL || disc != NULL || frames != NULL || input != NULL ||
          cards[0] != NULL || cards[1] != NULL || state != NULL || media != NULL || rules != NULL || ratio != NULL ||
-         smooth != NULL || speed != NULL || resolution != NULL || graphicsName != NULL || sHasWindow) &&
+         smooth != NULL || speed != NULL || resolution != NULL || graphicsName != NULL || syncName != NULL || sHasWindow) &&
         data == NULL && home == NULL) {
         fputs("Use --sound-log, --gpu-log, --wave, --window, --input, --frames, --card1, --card2, --state, --media,\n"
-              "--rules, --ratio, --smooth-battles, --double-speed, --resolution, --graphics and --disc with --home or --data.\n\n",
+              "--rules, --ratio, --smooth-battles, --double-speed, --resolution, --graphics, --screen-sync and --disc with --home or --data.\n\n",
               stderr);
         PrintHelp(stderr);
         return EXIT_WRONG_OPTIONS;
@@ -677,6 +684,13 @@ int main(int argc, char **argv)
                 graphicsName);
         return EXIT_WRONG_OPTIONS;
     }
+    if (syncName != NULL) {
+        if (Settings_SyncFromName(syncName) < 0 || !sHasWindow) {
+            fputs("Use --screen-sync with --window. Give vsync, mailbox or immediate.\n", stderr);
+            return EXIT_WRONG_OPTIONS;
+        }
+        Window_UseSync((ScreenSync)Settings_SyncFromName(syncName));
+    }
     /* A compare must ask for these, as for the wide picture. */
     if (sHasWindow && input == NULL && !sHasGalleryView && !sHasJukebox && home != NULL) {
         hasBetween = settings.smooth_battles;
@@ -764,7 +778,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "The count %s of --media-late is not correct. Give a number from 1 to 100.\n", mediaLate);
         return EXIT_WRONG_OPTIONS;
     }
-    if (input != NULL || state != NULL || media != NULL) {
+    if (input != NULL || state != NULL || media != NULL || windowLog != NULL) {
         Pad_SetPassFunction(NextPass);
     }
     if (frames != NULL || input != NULL || sHasWindow) {

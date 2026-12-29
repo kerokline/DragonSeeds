@@ -11,6 +11,7 @@
  *     ratio = 16:9
  *     resolution = 1
  *     graphics = automatic
+ *     screen-sync = vsync
  *     smooth-battles = no
  *     whole-multiples = no
  *     filter = sharp
@@ -58,6 +59,14 @@ typedef enum {
     GRAPHICS_DIRECT3D12, /* the last one, because only Windows has it */
     GRAPHICS_COUNT
 } Graphics;
+
+/* When the screen changes to a new picture (window.c, "The screen"). */
+typedef enum {
+    SYNC_VSYNC,     /* at a refresh, and the game follows the screen, so each picture gets its own one */
+    SYNC_MAILBOX,   /* at a refresh, with the newest picture */
+    SYNC_IMMEDIATE, /* at once. In full screen, the screen can show parts of two pictures */
+    SYNC_COUNT
+} ScreenSync;
 
 /* The options of the CRT filter. Each value is a number of hundredths (65 is 0.65), or 0 and 1 for a switch. */
 enum {
@@ -108,6 +117,7 @@ typedef struct {
     int smooth_battles;  /* one more picture between two of the battles and some scenes (smooth_battle.h) */
     int resolution;      /* the pixels for each pixel of the PS1, in the two directions: 1 to GPU_SCALE_MAX (gpu.h) */
     Graphics graphics;
+    ScreenSync screen_sync;
     int whole_multiples; /* each pixel of the game has the same size on the screen (window_drag.h) */
     int filter;          /* FILTER_SHARP and so on */
     int crt[CRT_OPTIONS]; /* in the order of gSettingsCrtOptions */
@@ -127,6 +137,9 @@ int Settings_ResolutionFromName(const char *name);
 
 /* "automatic", "processor", "vulkan" or "direct3d12". All others give -1. */
 int Settings_GraphicsFromName(const char *name);
+
+/* "vsync", "mailbox" or "immediate". All others give -1. */
+int Settings_SyncFromName(const char *name);
 
 /* Read the file of the folder HOME. With no file, the settings are the defaults. */
 void Settings_Load(Settings *settings, const char *home);

@@ -92,6 +92,9 @@ static const char *const sFilters[FILTERS] = { "sharp", "smooth", "crt" };
 /* In the order of GRAPHICS_AUTOMATIC and so on. */
 static const char *const sGraphics[GRAPHICS_COUNT] = { "automatic", "processor", "vulkan", "direct3d12" };
 
+/* In the order of SYNC_VSYNC and so on. */
+static const char *const sSyncs[SYNC_COUNT] = { "vsync", "mailbox", "immediate" };
+
 void Settings_SetDefaultControls(Settings *settings)
 {
     int i;
@@ -129,6 +132,18 @@ int Settings_GraphicsFromName(const char *name)
     return -1;
 }
 
+int Settings_SyncFromName(const char *name)
+{
+    int i;
+
+    for (i = 0; i < SYNC_COUNT; i++) {
+        if (strcmp(sSyncs[i], name) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 void Settings_SetDefaults(Settings *settings)
 {
     memset(settings, 0, sizeof *settings);
@@ -138,6 +153,7 @@ void Settings_SetDefaults(Settings *settings)
     settings->smooth_battles = 0;
     settings->resolution = 1;
     settings->graphics = GRAPHICS_AUTOMATIC;
+    settings->screen_sync = SYNC_VSYNC;
     settings->filter = FILTER_SHARP;
     Settings_SetDefaultCrt(settings);
     Settings_SetDefaultControls(settings);
@@ -289,6 +305,11 @@ static int SetValue(Settings *settings, const char *name, const char *value)
         settings->graphics = i < 0 ? GRAPHICS_AUTOMATIC : (Graphics)i;
         return i >= 0;
     }
+    if (strcmp(name, "screen-sync") == 0) {
+        i = Settings_SyncFromName(value);
+        settings->screen_sync = i < 0 ? SYNC_VSYNC : (ScreenSync)i;
+        return i >= 0;
+    }
     if (strcmp(name, "rules") == 0) {
         settings->rules = Rules_FromName(value);
         return settings->rules >= 0;
@@ -420,6 +441,7 @@ void Settings_Save(const Settings *settings, const char *home)
     fprintf(file, "smooth-battles = %s\n", settings->smooth_battles ? "yes" : "no");
     fprintf(file, "resolution = %d\n", settings->resolution);
     fprintf(file, "graphics = %s\n", sGraphics[settings->graphics]);
+    fprintf(file, "screen-sync = %s\n", sSyncs[settings->screen_sync]);
     fprintf(file, "whole-multiples = %s\n", settings->whole_multiples ? "yes" : "no");
     fprintf(file, "filter = %s\n", sFilters[settings->filter]);
     for (i = 0; i < CRT_OPTIONS; i++) {
