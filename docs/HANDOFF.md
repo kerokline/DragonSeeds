@@ -344,6 +344,10 @@ the result in the doc it belongs to.
   with the discs needs tens of gigabytes. To look at the pictures of a test that passes, set
   `DS_KEEP_TEST_OUTPUT=1`, or run its script with no CTest. `python tools/clean_worktrees.py --remove`
   removes the worktrees whose pull request is merged.
+- The tests that play the game from the disc read one home folder, `test-home` in the build folder. The
+  tests `us-test-home` and `jp-test-home` make it, and CTest starts them first. A new test that only reads
+  the data files uses it with `--home` and `use_test_home` (`native/CMakeLists.txt`). A test that writes to
+  its home folder makes its own.
 - In a git worktree on `/mnt/c`, run git from Windows, not from WSL. The
   worktree's `.git` file holds a Windows path.
 - `tools/disc.py` run by Windows Python cannot follow an `inputs/discs`

@@ -49,10 +49,11 @@ def main():
     parser.add_argument("--version", choices=("us", "jp"), required=True)
     for name in ("--program", "--disc", "--out"):
         parser.add_argument(name, required=True)
+    parser.add_argument("--home", help="a home folder with the game data of the disc. The default is a new one in FOLDER")
     args = parser.parse_args()
     shutil.rmtree(args.out, ignore_errors=True)
     os.makedirs(args.out)
-    home, bad = os.path.join(args.out, "home"), 0
+    home, bad = os.path.abspath(args.home or os.path.join(args.out, "home")), 0
     evade_run, player, frames, evade = EVADE[args.version]
     # An evade draws on its own old pictures. A run with a thread can skip pictures before the first one of the range, so the
     # range starts before the evade. The camera cuts at the first pass of the evade: it has no picture between two others.
@@ -84,7 +85,8 @@ def main():
         print(f"{'ok  ' if good else 'FAIL'} {name} {text}")
         bad += not good
 
-    program("--prepare", "--home", home)
+    if not args.home:
+        program("--prepare", "--home", home)
     # The name: the input, the passes, the ratio, the scale, the pictures between two others, more options.
     runs = {
         "demo-1": ("demo", DEMO, "16:9", 1, "no"),

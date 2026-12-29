@@ -852,19 +852,41 @@ if(DISC_US AND DISC_JP)
     --out "${CMAKE_BINARY_DIR}/launcher-languages")
 endif()
 
+# The tests below play the game from the disc with the data files of one home folder, and they only read it. The first
+# test of each disc makes the folder, or finds that it is ready. The two discs use the same folder, as in the home folder
+# of a player: most game files are the same. JP waits for US, because the two write to cache/shared (platform/home.h).
+# Each build folder has its own: another build of the program can need other data files. The tests of the preparation,
+# of the saves and of the launcher change their home folders, so each one makes its own.
+set(TEST_HOME "${CMAKE_BINARY_DIR}/test-home")
+foreach(disc IN LISTS GAME_DISCS)
+  string(TOUPPER "DISC_${disc}" cue)
+  if(${cue})
+    add_test(NAME ${disc}-test-home COMMAND ${GAME_PROGRAM} --prepare --disc "${${cue}}" --home "${TEST_HOME}")
+    set_tests_properties(${disc}-test-home PROPERTIES FIXTURES_SETUP test-home-${disc})
+  endif()
+endforeach()
+if(DISC_US AND DISC_JP)
+  set_tests_properties(jp-test-home PROPERTIES DEPENDS us-test-home)
+endif()
+function(use_test_home disc)
+  set_tests_properties(${ARGN} PROPERTIES FIXTURES_REQUIRED test-home-${disc})
+endfunction()
+
 # The test of the rules of play (include/rules.h). It needs the disc of the player. The ending of the JP
 # game is a test of its own, because the way to it is long.
 foreach(disc IN LISTS GAME_DISCS)
   string(TOUPPER "DISC_${disc}" cue)
   if(${cue})
     set(test "${ROOT}/native/tests/rules_test.py" --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>"
-      --disc "${${cue}}" --cpp "\"${CMAKE_C_COMPILER}\" -E")
+      --home "${TEST_HOME}" --disc "${${cue}}" --cpp "\"${CMAKE_C_COMPILER}\" -E")
     add_test(NAME ${disc}-rules COMMAND ${RUN_TEST} ${test} --out "${CMAKE_BINARY_DIR}/rules-${disc}")
     add_test(NAME ${disc}-rules-dragons COMMAND ${RUN_TEST} ${test} --dragons
       --out "${CMAKE_BINARY_DIR}/rules-dragons-${disc}")
+    use_test_home(${disc} ${disc}-rules ${disc}-rules-dragons)
     if(disc STREQUAL "jp")
       add_test(NAME jp-rules-ending COMMAND ${RUN_TEST} ${test} --ending
         --out "${CMAKE_BINARY_DIR}/rules-ending-jp")
+      use_test_home(jp jp-rules-ending)
     endif()
   else()
     message(STATUS "No test ${disc}-rules: it needs -D${cue}=<file>")
@@ -877,7 +899,8 @@ foreach(disc IN LISTS GAME_DISCS)
   string(TOUPPER "DISC_${disc}" cue)
   if(${cue})
     add_test(NAME ${disc}-wide COMMAND ${RUN_TEST} "${ROOT}/native/tests/wide_test.py" --version ${disc}
-      --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/wide-${disc}")
+      --program "$<TARGET_FILE:${GAME_PROGRAM}>" --home "${TEST_HOME}" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/wide-${disc}")
+    use_test_home(${disc} ${disc}-wide)
     # The scenes of the town. 21:9 has the places of 16:9 there, so only the shops play all ratios.
     foreach(input shops shops-poor breeding nursery biobank training tournament bets forest home lab)
       set(ratios --ratios 16:9)
@@ -885,8 +908,9 @@ foreach(disc IN LISTS GAME_DISCS)
         set(ratios)
       endif()
       add_test(NAME ${disc}-wide-${input} COMMAND ${RUN_TEST} "${ROOT}/native/tests/wide_shops_test.py"
-        --input ${input} ${ratios} --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
+        --input ${input} ${ratios} --version ${disc} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --home "${TEST_HOME}" --disc "${${cue}}"
         --out "${CMAKE_BINARY_DIR}/wide-${input}-${disc}")
+      use_test_home(${disc} ${disc}-wide-${input})
     endforeach()
   else()
     message(STATUS "No test ${disc}-wide: it needs -D${cue}=<file>")
@@ -899,23 +923,28 @@ foreach(disc IN LISTS GAME_DISCS)
   string(TOUPPER "DISC_${disc}" cue)
   if(${cue})
     add_test(NAME ${disc}-smooth COMMAND ${RUN_TEST} "${ROOT}/native/tests/smooth_test.py" --version ${disc}
-      --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/smooth-${disc}")
+      --program "$<TARGET_FILE:${GAME_PROGRAM}>" --home "${TEST_HOME}" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/smooth-${disc}")
+    use_test_home(${disc} ${disc}-smooth)
     foreach(run demo prologue)
       add_test(NAME ${disc}-double-speed-${run} COMMAND ${RUN_TEST} "${ROOT}/native/tests/double_speed_test.py"
-        --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
+        --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --home "${TEST_HOME}" --disc "${${cue}}"
         --out "${CMAKE_BINARY_DIR}/double-speed-${run}-${disc}" --cpp "\"${CMAKE_C_COMPILER}\" -E")
+      use_test_home(${disc} ${disc}-double-speed-${run})
     endforeach()
     foreach(run prologue training breeding forest shops home lab wager)
       add_test(NAME ${disc}-smooth-${run} COMMAND ${RUN_TEST} "${ROOT}/native/tests/smooth_scenes_test.py"
-        --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
+        --version ${disc} --run ${run} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --home "${TEST_HOME}" --disc "${${cue}}"
         --out "${CMAKE_BINARY_DIR}/smooth-${run}-${disc}")
+      use_test_home(${disc} ${disc}-smooth-${run})
     endforeach()
     add_test(NAME ${disc}-resolution COMMAND ${RUN_TEST} "${ROOT}/native/tests/resolution_test.py" --version ${disc}
-      --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/resolution-${disc}")
+      --program "$<TARGET_FILE:${GAME_PROGRAM}>" --home "${TEST_HOME}" --disc "${${cue}}" --out "${CMAKE_BINARY_DIR}/resolution-${disc}")
+    use_test_home(${disc} ${disc}-resolution)
     foreach(scene IN ITEMS demo evade tanks)
       add_test(NAME ${disc}-graphics-${scene} COMMAND ${RUN_TEST} "${ROOT}/native/tests/graphics_test.py"
-        --version ${disc} --scene ${scene} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --disc "${${cue}}"
+        --version ${disc} --scene ${scene} --program "$<TARGET_FILE:${GAME_PROGRAM}>" --home "${TEST_HOME}" --disc "${${cue}}"
         --out "${CMAKE_BINARY_DIR}/graphics-${scene}-${disc}")
+      use_test_home(${disc} ${disc}-graphics-${scene})
       set_property(TEST ${disc}-graphics-${scene} PROPERTY SKIP_RETURN_CODE 77) # a computer with no graphics card
     endforeach()
   else()

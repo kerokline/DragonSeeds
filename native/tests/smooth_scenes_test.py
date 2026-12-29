@@ -128,10 +128,11 @@ def main():
     parser.add_argument("--run", choices=tuple(RUNS), required=True)
     for name in ("--program", "--disc", "--out"):
         parser.add_argument(name, required=True)
+    parser.add_argument("--home", help="a home folder with the game data of the disc. The default is a new one in FOLDER")
     args = parser.parse_args()
     shutil.rmtree(args.out, ignore_errors=True)
     os.makedirs(args.out)
-    home, bad = os.path.join(args.out, "home"), 0
+    home, bad = os.path.abspath(args.home or os.path.join(args.out, "home")), 0
     run, all_first = args.run, PASSES[args.version][args.run]
 
     def program(*options):
@@ -158,7 +159,8 @@ def main():
         print(f"{'ok  ' if good else 'FAIL'} {name} {text}")
         bad += not good
 
-    program("--prepare", "--home", home)
+    if not args.home:
+        program("--prepare", "--home", home)
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         plays = {}
         for ratio in RATIOS:
