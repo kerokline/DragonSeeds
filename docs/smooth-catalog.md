@@ -13,7 +13,7 @@ changes its color. Function names are the same on both discs, and pass numbers a
 | 1. Parts that slide | 3 | 0 |
 | 2. Screens with fades and pulses only | 9 | 0 |
 | 3. Pulses in scenes that are smooth now | 9 | 0 |
-| 4. Decisions of the owner | 3 | 2 |
+| 4. Decisions of the owner | 3 | 0 |
 
 Sections 1 to 3 are done (2026-12-28). After the marks, the tool played the 13 runs that go to these screens again, on each
 disc. Each line of the three sections is gone. The owner did not look at these marks yet. The text of the three sections below tells what the tool found **before** the marks.
@@ -70,13 +70,13 @@ The scene is smooth, but its highlight or color has no mark, so it changes 30 ti
 
 ## 4. Decisions of the owner
 
-These jump on the PS1. A slide here is a new look, and not only more pictures. So nobody builds them before the owner says yes.
+These jump on the PS1. A slide here is a new look, and not only more pictures. The owner decided that all three keep the jump.
 
 | Decided | What jumps | Where |
 |---|---|---|
 | 2026-12-28: it keeps the jump | The highlight of a row, by 16 pixels. The halfway picture shows it at the new row | The lists of sections 2 and 3 |
-| [ ] | The name of a place on the town map, by 28 to 80 pixels | `TownMap_Run`, `sm/800A0040.c:386` |
-| [ ] | The cursors of the option menu | `OptMenu_Main`, `OptMenu_BattleConfig`, `OptMenu_SoundConfig` |
+| 2026-12-29: it keeps the jump | The name of a place on the town map, by 28 to 80 pixels | `TownMap_Run`, `sm/800A0040.c:386` |
+| 2026-12-29: they keep the jump | The cursors of the option menu | `OptMenu_Main`, `OptMenu_BattleConfig`, `OptMenu_SoundConfig` |
 
 ## Not to do
 

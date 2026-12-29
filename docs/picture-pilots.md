@@ -1,9 +1,7 @@
 # Pilot plans: a sharper picture, smooth slides and a separate renderer
 
-Status: **plan** (2026-12-27). Pilot D is built (see its "Status"). Four scenes have
-smooth slides and a picture of 4 times the width and the height ([`frame-rate.md`](frame-rate.md), "The smooth scenes"). They
-are a first part of pilots A, B and C. The owner asked for the plans, and selects a pilot for a
-later session. Addresses are US. Facts about the code are read from the C in this repo, except where a line
+Status: pilots A, B and D are **built** (2026-12-28). Each has its own "Status" below, and
+[`frame-rate.md`](frame-rate.md) has the designs. The rest of this page is the plan of 2026-12-27. Addresses are US. Facts about the code are read from the C in this repo, except where a line
 says something else. No run was made for this page.
 
 Pilots A and B are two features, and neither needs the other. Pilot D is the structure below them:
@@ -388,8 +386,8 @@ if D3 or the graphics card is next.
 
 ## Open decisions for the owner
 
-1. Which pilot is first. Proposed: B0 and B1, because they use code that is there, and the result is easy to see.
+1. Done: pilots A, B and D are built.
 2. The name of each setting in the launcher, and one switch or two for the battles and the scenes at 60.
 3. After A1: is the look good with sharp models on 2D art of the retail size?
 4. After A2: the dither pattern.
-5. After A1: a thread (D3), the graphics card, or none of the two.
+5. Done: the renderer has its own thread, and the graphics card can draw.

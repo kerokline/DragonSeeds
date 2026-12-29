@@ -322,7 +322,7 @@ No picture was late: 6,591 of 6,591 pictures N and 6,586 of 6,586 halfway pictur
   of the game in 1.2 % of the pixels at most (16:9). The largest part is the edges of a dragon model.
 
 **Not done.** The first picture of a host or a panel that comes in has no picture before it, so its first half step stays. The
-cursors have no marks: they jump from one entry to the next one. The option menu of the town and the loading screens have no marks. The
+cursors have no marks: they jump from one entry to the next one, and the owner keeps this (2026-12-29). The option menu of the town and the loading screens have no marks. The
 pictures of an animated texture change 30 times a second.
 
 ## The resolution

@@ -226,4 +226,4 @@ wide picture.
 
 - The title and its menus and the two-player menus (`JOB/DM.X`, `JOB/CM.X`, `JOB/VM.X`, `JOB/TM.X`). They stay as they are for now (owner, 2026-12-26).
 
-**Not checked.** The field before the first battle with 16:10, by eye. The map in the evening and at night, and with a cocoon, by eye. The pictures of the gift and of a title in the junk shop, by eye. The two sizes on a real screen, arena 2 with 21:9, the WDC before its last match, and most weapons and effects by eye. Nobody has played with it yet.
+**Not checked.** The field before the first battle with 16:10, by eye. The map in the evening and at night, and with a cocoon, by eye. The pictures of the gift and of a title in the junk shop, by eye. The two sizes on a real screen, arena 2 with 21:9, the WDC before its last match, and most weapons and effects by eye. The owner looked at the scenes of the town (2026-12-26). No play of the battles with each ratio is recorded.

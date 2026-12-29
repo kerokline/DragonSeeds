@@ -112,7 +112,7 @@ the result in the doc it belongs to.
      launcher selects the ratio and whole multiples. Next: a person plays some battles with each ratio, also in
      arena 2. The health bars and the clock stay in the center (owner, 2026-12-26).
      A drag of the window keeps the shape of the picture, or goes in whole multiples. The owner tries it by hand.
-     In the scenes of the town, the persons, menus and texts go to the edges. The owner looks at them.
+     In the scenes of the town, the persons, menus and texts go to the edges. The owner looked at them (2026-12-26).
      An idea for later: longer rows for the JP dialogue, with marks that a tokenizer makes offline.
    - Declarations still disagree between files: 91 of 532 shared functions
      and 3 of 2,310 shared objects. 7 functions mix a pointer and an integer
@@ -175,8 +175,8 @@ the result in the doc it belongs to.
    - Check in an emulator that a wild dragon does not grow
      ([`forest.md`](forest.md)).
 7. **Try a sharper picture, smooth slides and a separate renderer** (owner, 2026-12-27, for later sessions).
-   [`picture-pilots.md`](picture-pilots.md) has the plans and the traps. Do one pilot in each session. The
-   owner selects the first one. Pilot D is built for the battles (2026-12-27): the renderer draws from records, on its
+   [`picture-pilots.md`](picture-pilots.md) has the plans and the traps. Pilots A, B and D
+   are built, and the points below are what is left. Pilot D is built for the battles (2026-12-27): the renderer draws from records, on its
    own thread. The smooth scenes (the prologue, the two training games and the scenes of the town) use the same
    renderer. The option menu has no marks (`include/smooth.h`). Pilot A is built too, from 1x to 9x, on the CPU and on the graphics card.
    - The renderer on the graphics card is built (2026-12-27, [`frame-rate.md`](frame-rate.md), "The renderer on the graphics
@@ -184,8 +184,9 @@ the result in the doc it belongs to.
      a card, is not done. Then the owner can select the default resolution.
    - Smooth slides (pilot B) are built for all scenes of the town, the new game and the card panels (2026-12-28). The owner
      looked at the forest and at the other scenes, and they are good. [`smooth-catalog.md`](smooth-catalog.md) is the checklist. Its
-     sections 1 to 3 are done (2026-12-28), and the owner did not look at them yet. In section 4, the
-     owner decided that the highlights keep their jump. Two decisions are left.
+     sections 1 to 3 are done (2026-12-28), and the owner did not look at them yet: the title, the
+     saves and the two-player menus. Section 4 is decided: the highlights, the names on the town map and the
+     cursors of the option menu keep their jump (owner, 2026-12-28 and 2026-12-29).
    - Each trace doc has a "Not done" list. No trace doc compares JP.
    - The owner's account of the game (not measured): three large systems
      and some small ones. Combat is a 3D arena with rock-paper-scissors
@@ -194,7 +195,7 @@ the result in the doc it belongs to.
      storage, and the "memory forest", which makes random dragons or reads
      the memory card and makes specific dragons for the saves of some
      other games.
-7. **Use and extend the matching tools.** `tools/match/` has the tools of
+8. **Use and extend the matching tools.** `tools/match/` has the tools of
    the lanes as one set: compile and compare (`try.py`), a relocation
    check (`reloc.py`), the pair table (`pairs.py`), RTL dumps,
    register priorities, a line permuter, a source-variant runner, a twin
@@ -209,22 +210,24 @@ the result in the doc it belongs to.
    - The drafts of rounds 3 and 4 for functions that have a newer draft,
      and the variant files of a lane (`_n4`, `_i1`, `_h1`), are in the WSL
      scratch folders of the owner's machine only.
-8. **Words in the pictures of `DT/`.** The archives are read
+9. **Words in the pictures of `DT/`.** The archives are read
    (`tools/dt_files.py`, [`dt-files.md`](dt-files.md)), and the JP kanji are in
    the code map ([`text-codec.md`](text-codec.md)). The prologue, the ending and
    many labels are pictures, so a change of the text tables does not change
    them. New pictures are on hold (owner, 2026-12-25, [`ideas.md`](ideas.md)).
    Open: look for words in the 15 files that are the same on both discs. 92
    kanji that no text uses have only a reading by eye.
-9. **Decide whether to report two errors to other projects.**
-   - maspsx: our patch keeps a `nop` after a `lui` between `mflo`/`mfhi` and
-     `mult`/`div` ([`toolchain.md`](toolchain.md), section 8). When upstream has
-     it, pin that commit and remove the patch step from `tools/setup.sh`.
-   - old-gcc: the `cc1` files of GCC 2.8.0 and 2.8.1 have one wrong test.
-     `tools/fix_cc1.py` corrects it (section 9).
-10. **One game from two discs.** The rules of [`regions.md`](regions.md)
+10. **Decide whether to report two errors to other projects.**
+    - maspsx: our patch keeps a `nop` after a `lui` between `mflo`/`mfhi` and
+      `mult`/`div` ([`toolchain.md`](toolchain.md), section 8). When upstream has
+      it, pin that commit and remove the patch step from `tools/setup.sh`.
+    - old-gcc: the `cc1` files of GCC 2.8.0 and 2.8.1 have one wrong test.
+      `tools/fix_cc1.py` corrects it (section 9).
+11. **One game from two discs.** The rules of [`regions.md`](regions.md)
     ("One set of rules") bring single things of one disc to the other. The
-    owner named two larger steps (2026-12-25). Each one needs a design first:
+    owner named two larger steps (2026-12-25). The new source for the forest dragons is done: with no save of
+    another game, the dragons are random (2026-12-26, [`forest.md`](forest.md), "Random dragons in the native
+    build"). One step is left:
     - **One set of names.** A name with an effect on breeding is in the list
       of only one disc ([`breeding.md`](breeding.md)). The owner prefers
       one list of names, each with an English form and a Japanese form, so
@@ -232,11 +235,6 @@ the result in the doc it belongs to.
       for the two games is possible too, but it is probably too difficult.
       The design is in [`shared-names.md`](shared-names.md). The names of the
       432 `WDC` dragons on US are done, and the other 32 are not all in capitals (the rule `dragon-names`).
-    - **A new source for the forest dragons.** The numbers of
-      `gForestProductIds` are the product numbers of other PS1 games, and the
-      game looks for their saves on the memory card ([`forest.md`](forest.md)).
-      A player of the native build has no such saves. A new system must give
-      the same dragons, and it must be the same for the two games.
 
 ## Traps
 
