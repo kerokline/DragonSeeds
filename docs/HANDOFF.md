@@ -340,6 +340,10 @@ the result in the doc it belongs to.
   again, delete its `.split-job_<name>` stamp and its objects.
 - **Never `make -j`.** The exe split deletes `asm/us/`, which also holds
   the overlay asm, so parallel splits race and the link fails.
+- CTest deletes the output folder of a Python test that passes (`native/tests/run_test.py`). One full run
+  with the discs needs tens of gigabytes. To look at the pictures of a test that passes, set
+  `DS_KEEP_TEST_OUTPUT=1`, or run its script with no CTest. `python tools/clean_worktrees.py --remove`
+  removes the worktrees whose pull request is merged.
 - In a git worktree on `/mnt/c`, run git from Windows, not from WSL. The
   worktree's `.git` file holds a Windows path.
 - `tools/disc.py` run by Windows Python cannot follow an `inputs/discs`

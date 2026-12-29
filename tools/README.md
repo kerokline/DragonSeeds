@@ -14,6 +14,8 @@
 | `fix_cc1.py` | Corrects one fault in `cc1` of GCC 2.8.0 and 2.8.1 ([`docs/toolchain.md`](../docs/toolchain.md), section 9). `setup.sh` runs it. With `--check` it changes nothing, and the `Makefile` runs that before it compiles. |
 | `patches/` | Our patches for the pinned tools. `maspsx-lui.patch` makes maspsx keep a `nop` that ASPSX writes ([`docs/toolchain.md`](../docs/toolchain.md), section 8). |
 | `native-tests.sh` | Builds the native program in `build/native/ci` and runs the tests that need no disc. It fails if too few tests pass. CI runs it for each pull request (`.github/workflows/native.yml`). |
+| `clean_worktrees.py [--remove] [--hours N]` | Lists the worktrees in `.claude/worktrees/` whose pull request is merged. With `--remove`, it removes them with their build folders. It keeps a worktree that has changes, that has commits that are not in the pull request, or that had a commit or a checkout in the last 24 hours. It needs `gh`. |
+| `clean_worktrees_test.py` | The tests of `clean_worktrees.py`. They need git, and no network. |
 | `requirements.txt` | The Python packages for the build, with exact versions and hashes. `setup.sh` installs them. |
 | `progress.py [--format yaml]` | Counts the matched functions and bytes in the built exe and in each `JOB/*.X` overlay. In the exe, game code and the PsyQ SDK are counted apart. Run it after `make` prints `OK`. The YAML form is the wiki's `_data/progress.yml`. |
 | `disc-build.sh [--clean] [us] [jp]` | Builds both discs, and fails unless all 8 images of each disc print `OK`. It prints no other output of `make`. `DS_DISCS` gives the folder of the discs ([`docs/disc-runner.md`](../docs/disc-runner.md)). |
