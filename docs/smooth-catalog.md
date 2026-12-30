@@ -16,7 +16,7 @@ changes its color. Function names are the same on both discs, and pass numbers a
 | 4. Decisions of the owner | 3 | 0 |
 
 Sections 1 to 3 are done (2026-12-28). After the marks, the tool played the 13 runs that go to these screens again, on each
-disc. Each line of the three sections is gone. The owner did not look at these marks yet. The text of the three sections below tells what the tool found **before** the marks.
+disc. Each line of the three sections is gone. The owner looked at these marks, and they are good (2026-12-30). The text of the three sections below tells what the tool found **before** the marks.
 
 In these runs, no other 2D part slides at 30 steps a second. "Slides" means that it moves in two pictures or more, one
 after the other, by 40 pixels at most in each one.

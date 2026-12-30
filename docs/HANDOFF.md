@@ -90,8 +90,9 @@ the result in the doc it belongs to.
      no test without reverb, and JP music that is one vertical blank away.
    - A new row in `tools/native/state_expected.txt` hides an object, so it
      needs a cause that was measured or read in the code.
-   - Not checked by ear: the JP sound, the sounds of a battle, and the songs with a
-     pitch bend after the correction of 2026-12-24.
+   - Not checked by ear: the JP sound, and the songs with a pitch bend after the correction of
+     2026-12-24. The owner played JP and heard no difference up to now, but did not do a full check
+     (2026-12-30). The sounds of a battle are good (owner, US, 2026-12-30).
    - `pause-us.txt` and `pause-jp.txt` open the pause menu of a battle. The drive test runs for both discs.
    - Read the "Found for the next" and "Not checked" lists in
      `native-plan.md` first. Use the Debug build.
@@ -104,14 +105,14 @@ the result in the doc it belongs to.
      The home folder has a default place, and the saves are plain files in its folder `saves/`
      ("The saves"). The launcher selects the language since 2026-12-26. Next:
      - `recomplauncher.json`, and a try with that launcher. The settings file and the window of our own
-       launcher are done (2026-12-24, [`launcher.md`](launcher.md)). Its "Not checked" list needs a
-       person: the file dialog and a real controller.
+       launcher are done (2026-12-24, [`launcher.md`](launcher.md)). The owner used the file dialog and
+       a real controller in it, and they work (2026-12-30).
      Later: a page for the saves (more than 15, or more than one set), and slot 2 for the trade and
      the two-player battles. Slot 2 is empty without `--card2`.
    - **The wide picture** ([`widescreen.md`](widescreen.md)): the battles have 16:10, 16:9 and 21:9, and the
-     launcher selects the ratio and whole multiples. Next: a person plays some battles with each ratio, also in
-     arena 2. The health bars and the clock stay in the center (owner, 2026-12-26).
-     A drag of the window keeps the shape of the picture, or goes in whole multiples. The owner tries it by hand.
+     launcher selects the ratio and whole multiples. The owner played battles with each ratio, also in
+     arena 2, and they are good (2026-12-30). The health bars and the clock stay in the center (owner, 2026-12-26).
+     A drag of the window keeps the shape of the picture, or goes in whole multiples. The owner tried it by hand (2026-12-30).
      In the scenes of the town, the persons, menus and texts go to the edges. The owner looked at them (2026-12-26).
      An idea for later: longer rows for the JP dialogue, with marks that a tokenizer makes offline.
    - Declarations still disagree between files: 91 of 532 shared functions
@@ -180,12 +181,13 @@ the result in the doc it belongs to.
    own thread. The smooth scenes (the prologue, the two training games and the scenes of the town) use the same
    renderer. The option menu has no marks (`include/smooth.h`). Pilot A is built too, from 1x to 9x, on the CPU and on the graphics card.
    - The renderer on the graphics card is built (2026-12-27, [`frame-rate.md`](frame-rate.md), "The renderer on the graphics
-     card"). To do: the owner plays with it, also with the CRT filter. A test on an AMD or an Intel card, and on Linux with
-     a card, is not done. Then the owner can select the default resolution.
+     card"). The owner played with it for several days of the game, also with the CRT filter, and it is good (2026-12-30).
+     The default resolution stays 1x (owner, 2026-12-30). A test on an AMD or an Intel card, and on Linux with a card, is
+     not done.
    - Smooth slides (pilot B) are built for all scenes of the town, the new game and the card panels (2026-12-28). The owner
      looked at the forest and at the other scenes, and they are good. [`smooth-catalog.md`](smooth-catalog.md) is the checklist. Its
-     sections 1 to 3 are done (2026-12-28), and the owner did not look at them yet: the title, the
-     saves and the two-player menus. Section 4 is decided: the highlights, the names on the town map and the
+     sections 1 to 3 are done (2026-12-28): the title, the saves and the two-player menus. The owner looked at
+     them, and they are good (2026-12-30). Section 4 is decided: the highlights, the names on the town map and the
      cursors of the option menu keep their jump (owner, 2026-12-28 and 2026-12-29).
    - Each trace doc has a "Not done" list. No trace doc compares JP.
    - The owner's account of the game (not measured): three large systems

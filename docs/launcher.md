@@ -113,8 +113,8 @@ the calls in `src/` and from `gBattleMusic` and `gVersusMusic`. They are not the
 | Circle | Back to the launcher |
 
 **Checked (2026-12-27).** Each of the 25 tracks plays for 15 seconds on the two discs, with sound in the WAV file. The
-defeat and the draw stop at their ends, and the music of the WDC starts again at its end. **Not checked:** the
-sound by ear, and the entry of a name with a real keyboard.
+defeat and the draw stop at their ends, and the music of the WDC starts again at its end. The owner
+listened to the tracks and typed a name with a real keyboard, and the two are good (2026-12-30).
 
 ## The widgets
 
@@ -288,8 +288,9 @@ message on Play started the game with no console window, and the end of the game
 window pass on Windows with clang, and in WSL with GCC and with clang and its checks for memory and
 undefined behavior. Nobody used the list in a real window up to now.
 
-**Not checked.** The file dialog of the host with a person, a real controller in the launcher, a
-window on Linux, the console on a Windows before 11 24H2, and a screen that is smaller than the window.
+The owner used the file dialog of the host and a real controller in the launcher, and they work (2026-12-30).
+
+**Not checked.** A window on Linux, the console on a Windows before 11 24H2, and a screen that is smaller than the window.
 
 ## Later
 

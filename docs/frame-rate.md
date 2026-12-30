@@ -77,8 +77,8 @@ are 63 vblanks, about one second.
 
 ## The smooth battles
 
-Status: a trial (2026-12-26), off by default. The effects and the evade are new on 2026-12-27. The owner looked
-at the demo battles of the US disc before that. In the launcher, it is
+Status: a trial (2026-12-26), off by default. The effects and the evade are new on 2026-12-27. The owner played
+battles of the US disc with them, and they are good (2026-12-30). In the launcher, it is
 "Show 60 pictures a second (trial)". The option is `--smooth-battles yes`, and the setting is
 `smooth-battles = yes`.
 
@@ -450,6 +450,9 @@ the time of the renderer for one picture, with the wait for the card. A step has
 - The CRT filter gives the same bytes as before the change of its shaders (Vulkan, 15 pictures of `window-test`).
 - ThreadSanitizer (Linux, clang) found no data race in the demo battle at 2x: with the processor (US), with the card (US), and with the
   card and a window (JP). It reports the order of some locks in the X11 and LLVM libraries at the start.
+
+**Played.** The owner played several days of the game with this renderer, also with the CRT filter, and it is good
+(Vulkan, RTX 3060 Ti, 2026-12-30).
 
 **Not done.** No test on an AMD or an Intel card with this renderer, and no test on Linux with a real card (WSL draws with its processor).
 

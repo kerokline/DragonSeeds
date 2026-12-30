@@ -194,7 +194,8 @@ that of the owner's BoF3 PC port (DIV-0042 there). The code is `native/platform/
   message for a drag. The picture still uses only whole multiples, with a black border.
 
 **The check.** `window-test drag` checks the rule on each host. On Windows, `drag-steps` and `drag-shape` send the
-message of a drag (`WM_SIZING`) to a real window, also after a new renderer. **Not checked:** a drag by hand, two
+message of a drag (`WM_SIZING`) to a real window, also after a new renderer. The owner
+dragged the window by hand, and it is good (2026-12-30). **Not checked:** two
 screens with different scales, and a window on Linux.
 
 ## The check against the retail game
@@ -226,4 +227,12 @@ wide picture.
 
 - The title and its menus and the two-player menus (`JOB/DM.X`, `JOB/CM.X`, `JOB/VM.X`, `JOB/TM.X`). They stay as they are for now (owner, 2026-12-26).
 
-**Not checked.** The field before the first battle with 16:10, by eye. The map in the evening and at night, and with a cocoon, by eye. The pictures of the gift and of a title in the junk shop, by eye. The two sizes on a real screen, arena 2 with 21:9, the WDC before its last match, and most weapons and effects by eye. The owner looked at the scenes of the town (2026-12-26). No play of the battles with each ratio is recorded.
+**Checked by the owner, by eye.** The scenes of the town (2026-12-26). On 2026-12-30, all of these were good:
+
+- The field before the first battle with 16:10.
+- The map in the evening and at night, and with a cocoon.
+- The pictures of the gift and of a title in the junk shop.
+- Battles with each ratio, also arena 2 with 21:9, with the weapons and effects of these battles.
+- The WDC before its last match.
+
+**Not checked.** The two sizes on a real screen.
