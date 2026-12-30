@@ -1,6 +1,6 @@
 # The double speed
 
-Status: **done** 2026-12-28 for US and JP, on Windows. Not checked: Linux, and the sound by ear.
+Status: **done** 2026-12-28 for US and JP, on Windows. The sound is good by ear (owner, 2026-12-30). Not checked: Linux.
 
 The launcher calls it "2x speed mode". F1 turns it on and off during the game. The game and its pictures then go two
 times as fast. The music, the voices and the sound effects keep their speed and their pitch. It is off at each start, and

@@ -1302,7 +1302,9 @@ build/native/gcc/sound-replay us build/native/spu-us.txt
   of the chip. The game does not use them in the records.
 - **By ear.** The owner played the US disc in the window on Windows, from the boot through the
   name of the player and the first dialogue. The sound was good (2026-12-23).
-- **Not checked.** The JP sound by ear. The sounds of a battle by ear.
+  The sounds of the battles are good too (US, 2026-12-30). The owner also played JP and heard no
+  difference up to now, but did not do a full check.
+- **Not checked.** A full check of the JP sound by ear.
   `SsSeqReplay`, `SsSeqSetCrescendo`, `SsSetMono`, `SsSetStereo`, `SsEnd` and `SsQuit` are
   not in the records: they come only from the asm. The sound of a window on Linux.
 
